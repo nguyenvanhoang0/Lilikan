@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N15 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 4) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0 (Codex) · (tài khoản nào cũng nhận và vẽ mẫu HTML tĩnh ở `docs/thiet-ke/mau/`; không cần canvas; Claude 1 chỉnh hợp một lượt cuối ở P-T21)
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 4) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0 (Codex) · (tài khoản nào cũng nhận và vẽ mẫu HTML tĩnh ở `docs/thiet-ke/mau/`; không cần canvas; Claude 1 chỉnh hợp một lượt cuối ở P-T21)
 - **Cần có trước** [P-T11](P-T11-thiet-ke-ghep-a10-bo-cong-cu.md); **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -66,15 +66,17 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 
 ## Tiến độ
 
-- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
-- [ ] Vẽ màn và trạng thái
-- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
-- [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+- [x] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
+- [x] Vẽ màn và trạng thái
+- [x] Đặc tả màn, Bảng tương tác, số đo trước → sau
+- [x] Cập nhật F1, F2, F4, F5; Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
-- [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
+- [x] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+  - §11.4.5 không phát sinh phím mới. Đã đối chiếu phím dùng lại theo §A6.
+  - §11.4.1 và §11.4.3 dùng các hàng cập nhật F1–F5 trong mẫu HTML. Các lát cắt có số đo riêng ở mục 11. Đo lại toàn màn Soạn thảo khi ghép ở P-T21.
+- [ ] **Người kiểm:** chủ dự án xem mẫu và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
 ## Không làm
 
@@ -82,4 +84,10 @@ Số liệu thật của Hành trình viết (dữ liệu theo 09). Mã giao di�
 
 ## Bàn giao
 
-- **Đã đọc** (điền khi làm)
+- **Đã đọc** 3/3 mục bước, 2/2 mục phiếu. Tra cứu §A1–A7, §B1–B3, §C1–C2, §D (main và PR #361/#363/#365/#369). Trong `vb/`: T11 30–52, 74–89, 105–118, 136–175; L3 31–94, 135–147; T4 8–26, 35–52; A3 331–349, 584–597; A13 45–51; M03 10–22, 41–49; M07 24–33; M08 19–51; Trang-thai 7–29, 53–56; F9 58–75; A1.1 7–41; A11 78–99; B1 10–25; B4 255–275. F1 17–60, F2 16–29, F4 15–48 và đoạn chứa w13–w15 của F2 HTML. A10 HTML 58, 122, 891–913, 998–1001, 1036–1057. P-T18 PR #362, mục 2 và 5. 09 218, 294–316, 1079–1176, 1212–1321; 16 155–169, 183–213; 17 §6.6. Tra DDL journal N6/M8, workspace M10, danh mục mã và `loi.toml` theo bảng đối chiếu. A0 không cần mở vì T11, L3 và F5 đủ xác định lối ghép.
+- **Mẫu** [HTML tự chứa](../thiet-ke/mau/P-T19/trang-mo-dun.html) và [đặc tả đối chiếu](../thiet-ke/dac-ta/P-T19-doi-chieu-ban-dich.md). F1–F5 có hàng cập nhật ở mục 11 của mẫu, theo bản đối chiếu 16–18/12.
+- **Số đo trước → sau** F2 w13–w15 3 tới toast → 2 tới đích khi biết bản dịch, 3 khi phải chọn. P09 mới 8/402 ở Phiên, tối đa 11 điều khiển và 1.067 ký tự qua các trạng thái đã đo. Đích nhỏ nhất 28 px. Kiểm Chromium ở 1440 × 900, 1100 px và Tương phản cao.
+- **Thành phần mới** Hàng ánh xạ cảnh, dòng phạm vi tiết lộ, dòng độ phủ theo dõi. Đăng ký trước khi vẽ ở PR #371 (chờ TL gộp). **Phím mới** Không.
+- **Cần chốt** Đọc lịch sử theo Quyển, mở đúng revision từ phiên, đọc tiến độ, giữ snapshot gói và hợp đồng Hoàn tác. Đối chiếu dữ liệu theo mục 7 của mẫu và mục 9 của đặc tả.
+- **Tiêu hao** % hạn mức 5 giờ và đỉnh ngữ cảnh không có số đo trong phiên Codex. 1 phiên.
+- **Câu hỏi cho chủ dự án** F25 lưu theo Chương hay Truyện? F10 mở từ bản gốc cụ thể có lấy mốc hiện chọn thay mặc định bản chính? Ray Ý tưởng chỉ hiện sau ghim theo T11 được không?

@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lilikan · Các mô-đun cạnh bản văn và Hành trình viết</title>
+<style>
+/* Khuôn A10: trang tài liệu, khối bản thử, nút đoạn và bộ chọn. */
+.tkx {
+  --bg:#f3f5f2; --bg2:#e9eee9; --surface:#fff; --ink:#20302a; --ink2:#3a4a42;
+  --muted:#58655e; --line:#cbd4cd; --line2:#e0e6e1; --ctl:#77857d;
+  --accent:#325f4b; --sel:#e3eae4; --onaccent:#fff; --focus:#1d5fd0; --warn:#8f5409;
+  font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  color:var(--ink); background:var(--bg); min-height:100vh;
+}
+.tkx[data-chu-de="warm"] { --bg:#f4efe3; --bg2:#efe9db; --surface:#fffaee; --ink:#2c332a; --ink2:#3e483d; --muted:#5c6558; --ctl:#7a8274; --accent:#3c624f; --sel:#e6e2d0; }
+.tkx[data-chu-de="ivory"] { --bg:#faf8f0; --bg2:#f2f4ec; --surface:#fffcf4; --ink:#26382c; --ink2:#36483a; --muted:#5f6f62; --ctl:#7a887d; --accent:#3e6b56; --sel:#e9eee5; }
+.tkx[data-chu-de="meadow"] { --bg:#eef2e8; --bg2:#e4eee3; --surface:#fcfaf4; --ink:#24312b; --ink2:#36463d; --muted:#56655c; --ctl:#76857b; --accent:#3e6b56; --sel:#dae8dd; }
+.tkx[data-chu-de="dark"] { --bg:#19231f; --bg2:#141c18; --surface:#232f28; --ink:#e7efe8; --ink2:#c8d6cb; --muted:#a9b8ad; --line:#52665a; --line2:#3b4c42; --ctl:#8c9c92; --accent:#abd2b8; --sel:#2d4034; --onaccent:#19231f; --focus:#8db8ff; --warn:#e8c27a; }
+.tkx[data-chu-de="contrast"] { --bg:#000; --bg2:#000; --surface:#000; --ink:#fff; --ink2:#fff; --muted:#fff; --line:#fff; --line2:#fff; --ctl:#fff; --accent:#ff0; --sel:#202020; --onaccent:#000; --focus:#0ff; --warn:#ff0; }
+@media (forced-colors:active) {
+  .tkx[data-chu-de] { --bg:Canvas; --bg2:Canvas; --surface:Canvas; --ink:CanvasText; --ink2:CanvasText; --muted:CanvasText; --line:CanvasText; --line2:CanvasText; --ctl:ButtonText; --accent:LinkText; --sel:Canvas; --onaccent:Canvas; --focus:Highlight; --warn:CanvasText; }
+  .tkx [aria-selected="true"] { border-bottom:3px solid Highlight; }
+  .tkx .bar { forced-color-adjust:none; background:Highlight; }
+}
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; }
+a { color:var(--accent); text-underline-offset:3px; }
+.tk-pg { max-width:1380px; margin:auto; padding:48px 30px 90px; display:flex; flex-direction:column; gap:36px; }
+h1 { margin:0; font:500 38px/1.15 "Source Serif 4",Georgia,serif; max-width:1000px; }
+h2 { margin:0 0 6px; font-size:21px; font-weight:600; }
+h3,h4,p { margin:0; }
+.tk-kick { margin:0 0 8px; color:var(--muted); font-size:12px; letter-spacing:.1em; text-transform:uppercase; font-weight:600; }
+.tk-lead { margin:12px 0 0; color:var(--ink2); font-size:15px; line-height:1.65; max-width:900px; }
+.tk-sub { margin:0 0 14px; font-size:13.5px; line-height:1.6; color:var(--muted); max-width:1100px; }
+.tk-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.controls { margin-top:18px; font-size:13px; }
+.tk-box { border:1px solid var(--line); border-radius:14px; background:var(--surface); }
+.tk-app { overflow:hidden; font-size:14px; line-height:1.45; }
+.tk-top { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:14px 20px; border-bottom:1px solid var(--line); background:var(--bg2); }
+.crumb,.small { font-size:13px; color:var(--muted); }
+.tk-top h3 { margin:2px 0 0; font-size:19px; font-weight:600; }
+.tk-note { margin:10px 0 0; font-size:12px; line-height:1.5; color:var(--muted); }
+.btn,.dd,.seg button, .field {
+  min-height:32px; min-width:32px; border:1px solid var(--ctl); border-radius:8px;
+  background:var(--surface); color:var(--ink); font:inherit; font-size:13px; padding:4px 10px;
+}
+.btn { display:inline-flex; align-items:center; justify-content:center; text-align:left; text-decoration:none; cursor:pointer; }
+.btn:hover,.seg button:hover { background:var(--sel); }
+.btn.primary { background:var(--accent); color:var(--onaccent); border-color:var(--accent); }
+.btn[aria-pressed="true"] { background:var(--sel); border-color:var(--accent); font-weight:600; }
+:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+.field { width:100%; }
+.seg { display:inline-flex; flex-wrap:wrap; border:1px solid var(--ctl); border-radius:8px; }
+.seg button { border:0; border-radius:6px; cursor:pointer; }
+.seg [aria-selected="true"] { background:var(--sel); color:var(--accent); box-shadow:inset 0 -2px var(--accent); font-weight:600; }
+.inset { padding:18px 20px; }
+.slices { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.slot { min-width:0; padding:12px; border:1px solid var(--line); border-radius:8px; }
+.slot h4 { margin:0 0 8px; font-size:14px; }
+.stack { display:grid; gap:9px; align-content:start; }
+.stack .btn { justify-content:flex-start; }
+.slot p + p { margin-top:6px; }
+.status { border-left:3px solid var(--accent); padding:8px 12px; background:var(--bg); }
+.status.warn { border-color:var(--warn); }
+.journey { background:var(--bg); }
+.journey-tools { padding:12px 20px; border-bottom:1px solid var(--line); background:var(--surface); }
+.journey-tools .seg { margin-left:auto; }
+.journey-content { padding:18px 20px; }
+.journey-content h4 { margin-bottom:6px; font-size:16px; }
+.summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:9px 0; }
+.metric { padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--surface); }
+.metric strong { display:block; font-size:19px; }
+.list { background:var(--surface); margin:12px 0 0; padding:0; list-style:none; border:1px solid var(--line); border-radius:8px; }
+.list > li { display:grid; gap:5px 12px; grid-template-columns:minmax(90px,.6fr) minmax(0,2.5fr) minmax(0,1fr); align-items:center; padding:10px 12px; overflow-wrap:anywhere; }
+.list > li + li { border-top:1px solid var(--line2); }
+.list .end { justify-self:end; text-align:right; }
+.list .actions { opacity:0; }
+.list li:hover .actions,.list li:focus-within .actions { opacity:1; }
+.list .block { grid-column:1/-1; }
+.list.long { max-height:286px; overflow:auto; }
+.detail { padding:12px; border:1px solid var(--line); border-radius:8px; background:var(--surface); margin-top:12px; }
+.detail summary { min-height:28px; cursor:pointer; }
+.detail label { display:block; margin-bottom:8px; }
+.detail .tk-row { margin-top:8px; }
+.detail button[disabled] { opacity:.6; cursor:default; }
+.pop { position:relative; }
+.pop .options { display:grid; gap:4px; margin-top:6px; align-content:start; }
+.scope-note { margin:0 0 10px; }
+.chart { display:grid; gap:10px; margin:12px 0; }
+.chart-row { display:grid; grid-template-columns:112px minmax(130px,1fr) minmax(84px,auto); gap:12px; align-items:center; }
+.track { height:12px; border-radius:3px; border:1px solid var(--line); background:var(--bg2); }
+.bar { height:100%; background:var(--accent); display:block; border-radius:2px; }
+.track.gap { border-style:dashed; border-color:var(--ctl); }
+.table-wrap { max-width:100%; overflow:auto; }
+table { width:100%; border-collapse:collapse; font-size:13px; line-height:1.5; }
+caption { text-align:left; font-weight:700; padding:8px 12px; }
+th,td { border-bottom:1px solid var(--line2); padding:8px 12px; text-align:left; vertical-align:top; overflow-wrap:anywhere; }
+thead { background:var(--bg2); }
+.doc { display:grid; gap:12px; }
+.doc article { padding:12px; border:1px solid var(--line); border-radius:8px; }
+.doc ul,.doc ol { padding-left:24px; }
+.principles { display:grid; gap:10px; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.principles p { padding:12px; font-size:14px; }
+@media (max-width:1100px) {
+  .journey-tools .seg { margin-left:0; }
+  .list > li { grid-template-columns:minmax(80px,.7fr) minmax(0,2fr) minmax(0,1.2fr); }
+}
+@media (max-width:700px) {
+  .tk-pg { padding:28px 16px 60px; }
+  .slices,.principles,.summary { grid-template-columns:1fr; }
+  .list > li { grid-template-columns:1fr; }
+  .list .end { justify-self:start; text-align:left; }
+}
+</style>
+</head>
+<body>
+<main class="tkx" data-chu-de="light">
+<div class="tk-pg">
+<header>
+  <p class="tk-kick">Soạn thảo và Thư viện · từ Chương đến Truyện</p>
+  <h1>Mở ý tưởng và bản dịch cạnh bản văn, xem lại phiên đã viết ở Hành trình viết.</h1>
+  <p class="tk-lead">Ba việc mở ngay từ Chương đang viết. Hành trình viết gom phiên, cột mốc, tiến độ và sản lượng theo phạm vi và kỳ. Ví dụ dùng dữ liệu mẫu tạm của Mùa gió chướng, không phải hợp đồng.</p>
+  <div class="tk-row controls">
+    <label>Chủ đề <select class="dd" id="theme">
+      <option value="light">Sáng</option><option value="warm">Giấy ấm</option><option value="ivory">Ngà</option>
+      <option value="meadow">Đồng cỏ</option><option value="dark">Tối</option><option value="contrast">Tương phản cao</option>
+    </select></label>
+    <button class="btn" type="button" id="reset">Đặt lại</button>
+  </div>
+</header>
+
+<section id="y-tuong">
+  <h2>1 · Ý tưởng cạnh bản văn</h2>
+  <p class="tk-sub">Theo 09 M1 §§2–4, 16 P05, L3 §4 và T11 §4. Ví dụ Mùa gió chướng · Chương 12 «Cầu Bến Gió». Lát cắt chỉ hiện hai lối mở trong A0.</p>
+  <div class="tk-box tk-app">
+    <div class="tk-top"><div><p class="crumb">Soạn thảo › Cầu Bến Gió</p><h3>Thêm công cụ</h3></div></div>
+    <div class="inset slices">
+      <div class="slot stack"><h4>Thêm công cụ</h4><button class="btn" type="button" data-show="idea-result" aria-controls="idea-result" aria-expanded="false">Ý tưởng cạnh bản văn</button></div>
+      <div class="slot stack"><h4>Cột công cụ</h4><button class="btn" type="button" data-show="idea-ray-result" aria-controls="idea-ray-result" aria-expanded="false">Ý tưởng</button></div>
+      <p id="idea-result" class="status" tabindex="-1" hidden>Khung Tài liệu › Ý tưởng · Gắn với Chương này</p>
+      <p id="idea-ray-result" class="status" tabindex="-1" hidden>Cột công cụ › Ý tưởng · Gắn với Chương này</p>
+    </div>
+  </div>
+  <p class="tk-note">Mở theo Chương của khung đang viết. Danh sách và thẻ dùng mục Ý tưởng của <a href="https://github.com/nguyenvanhoang0/Lilikan/pull/362">P-T18 §2</a>. Tại Chương chưa có ý, giữ bộ lọc và cho bỏ lọc về danh sách của Truyện.</p>
+</section>
+
+<section id="mo-ban-dich">
+  <h2>2 · Mở bản dịch cạnh bản gốc</h2>
+  <p class="tk-sub">Theo 09 M10 §3, 16 · Studio, L3 §§4, 6–7, A13 §4 và A3 F10. Lát cắt là dòng mới trong Thêm công cụ và lối tạo bản dịch khi danh sách trống.</p>
+  <div class="tk-box tk-app">
+    <div class="tk-top"><div><p class="crumb">Soạn thảo › Cầu Bến Gió</p><h3>Thêm công cụ</h3></div></div>
+    <div class="inset slices">
+      <div class="slot stack">
+        <h4>Có bản dịch</h4>
+        <button class="btn" type="button" data-show="translations" aria-controls="translations" aria-expanded="false">Đối chiếu bản dịch…</button>
+        <div id="translations" class="stack" tabindex="-1" hidden>
+          <a class="btn" href="#theo-canh">English · EN v1 · Dịch thô</a>
+          <a class="btn" href="#theo-canh">English · EN v2 · Rà giọng thoại</a>
+        </div>
+      </div>
+      <div class="slot stack"><h4>Chưa có bản dịch</h4><button class="btn" type="button" data-show="translation-empty" aria-controls="translation-empty" aria-expanded="false">Đối chiếu bản dịch…</button>
+        <div id="translation-empty" tabindex="-1" hidden><p>Chưa có bản dịch cho bản gốc này.</p><a class="btn" href="../../van-ban/A3-Form-thiet-ke-lai.md">Tạo bản dịch…</a></div>
+      </div>
+    </div>
+  </div>
+  <p class="tk-note">Lối nhanh từ Bảng lệnh mở cặp đã ghim nếu còn đúng nguồn. Nếu chưa có cặp đã ghim, chọn đúng bản trước khi mở. Bản gốc đang viết giữ quyền sửa.</p>
+</section>
+
+<section id="theo-canh">
+  <h2>3 · Rà theo cảnh và chuẩn bị ngữ cảnh</h2>
+  <p class="tk-sub">Theo 09 M10 §§2–5, 16 · Studio, L3 §7 và B4 §§5, 8. Đây là các lát cắt cạnh khung Phụ; <a href="../../dac-ta/P-T19-doi-chieu-ban-dich.md">Đặc tả màn và Bảng tương tác</a> mô tả cách ghép vào khung và hộp có sẵn.</p>
+  <div class="tk-row controls scope-note"><label>Trạng thái mẫu <select class="dd" id="comparison-state">
+    <option value="normal">Bình thường</option><option value="first">Chưa có ánh xạ</option><option value="empty">Lọc trống</option>
+    <option value="loading">Đang tải</option><option value="exporting">Đang xuất</option><option value="cancelled">Đã dừng xuất</option><option value="error">Lỗi nguồn</option>
+    <option value="disk">Lỗi nơi lưu</option><option value="readonly">Kho chỉ đọc</option><option value="locked">Kho đang khóa</option>
+    <option value="basic">Mức Cơ bản</option><option value="off">Mô-đun tắt</option><option value="many">Nhiều dữ liệu</option>
+  </select></label></div>
+  <div class="tk-box tk-app" id="comparison">
+    <div class="tk-top"><div><p class="crumb" id="compare-crumb">Soạn thảo › Cầu Bến Gió › Đối chiếu</p><h3 id="compare-heading">EN v1 · Dịch thô</h3></div>
+      <button class="btn" type="button" data-show="translation-actions" aria-expanded="false" aria-controls="translation-actions">Phiên bản &amp; bản dịch</button>
+    </div>
+    <div class="inset stack">
+      <p class="status" data-compare-state="first" hidden>Chưa có cảnh tương ứng. Hai khung cuộn độc lập.</p>
+      <div class="status" data-compare-state="empty" hidden>Không có cảnh khớp. <button class="btn" type="button" data-compare-next="normal">Bỏ lọc</button></div>
+      <p class="status" data-compare-state="loading" role="status" hidden>Đang đọc các cảnh tương ứng…</p>
+      <div class="status" data-compare-state="exporting" hidden>Đang xuất gói… <button class="btn" type="button" data-compare-next="cancelled">Dừng</button></div>
+      <div class="status" data-compare-state="cancelled" hidden>Việc đang chạy đã dừng. Bạn có thể chạy lại. <button class="btn" type="button" data-compare-next="exporting">Chạy lại</button></div>
+      <p class="status warn" data-compare-state="error" hidden>Thiếu bản nguồn. Chọn lại mốc còn đọc được.</p>
+      <div class="status warn" data-compare-state="disk" hidden>Ổ đích đã đầy nên chưa sao lưu hoặc xuất được. <button class="btn" type="button" data-show="new-destination" aria-controls="new-destination" aria-expanded="false">Đổi nơi lưu…</button>
+        <p class="small" id="new-destination" tabindex="-1" hidden>Chọn nơi lưu khác trước khi xuất gói.</p></div>
+      <p class="status warn" data-compare-state="readonly" hidden>Kho chỉ đọc. Bạn vẫn có thể xem các bản đã lưu.</p>
+      <div class="status warn" data-compare-state="locked" hidden>Kho đang được một chương trình khác sử dụng. <button class="btn" type="button" data-compare-next="normal">Thử mở lại kho</button></div>
+      <p class="status" data-compare-state="basic" hidden>EN v1 · Chỉ đọc · Cuộn độc lập</p>
+      <p class="status" data-compare-state="off" hidden>Cầu Bến Gió · VI v2</p>
+      <div class="status" data-compare-state="many" hidden><label>Lọc cảnh <input type="search" class="field" placeholder="Tên hoặc số cảnh"></label><p>Cảnh Đầu cầu, khi ngọn đèn trên mũi ghe tắt và Hạnh nghe tiếng ông Sáu gọi từ phía bến cũ.</p></div>
+      <div class="slot stack" id="translation-actions" tabindex="-1" hidden>
+        <p>Bản thảo English · Nháp chưa liên kết</p>
+        <button class="btn" type="button" data-compare-write data-show="source-snapshot" aria-expanded="false" aria-controls="source-snapshot">Đánh dấu là bản dịch…</button>
+        <p class="status" id="source-snapshot" tabindex="-1" hidden>Chọn ngôn ngữ đích và đúng bản nguồn đã lưu trong Phiên bản &amp; bản dịch.</p>
+      </div>
+      <div class="slices" id="compare-slices">
+        <div class="slot stack" id="scene-slice">
+          <h4>Cảnh tương ứng</h4>
+          <div class="tk-row"><button class="btn" type="button" id="sync" aria-pressed="true">Cuộn đồng bộ</button><button class="btn" type="button" data-scene="mapped" aria-pressed="true">Đầu cầu</button><button class="btn" type="button" data-scene="unmapped" aria-pressed="false">Sau cơn mưa</button></div>
+          <div data-scene-view="mapped"><p>VI v2 · Đầu cầu</p><p>EN v1 · The bridge / The lantern goes out</p><p class="small" aria-live="polite" id="sync-status">Một cảnh nguồn, hai đoạn dịch.</p>
+            <button class="btn" type="button" data-compare-write id="review" aria-pressed="false">Đánh dấu đã rà</button>
+          </div>
+          <div data-scene-view="unmapped" hidden><p>Chưa có cảnh tương ứng. Hai khung cuộn độc lập.</p><button class="btn" type="button" data-compare-write data-show="alignment" aria-expanded="false" aria-controls="alignment">Chọn cảnh tương ứng…</button>
+            <p class="status" id="alignment" tabindex="-1" hidden>Chọn một hoặc nhiều cảnh từ bản dịch EN v1.</p>
+          </div>
+        </div>
+        <div class="slot stack" id="context-slice">
+          <h4>Chuẩn bị chương</h4>
+          <button class="btn" type="button" data-show="preview-package" aria-expanded="false" aria-controls="preview-package">Xem trước gói…</button>
+          <div id="preview-package" class="stack" tabindex="-1" hidden>
+            <p>Người dịch · English · VI v2, mốc v2.3</p>
+            <label>Mốc tiết lộ <select class="dd" id="reveal"><option value="chapter">Đến Cầu Bến Gió</option><option value="manual">Không có mốc kể</option></select></label>
+            <p class="status" id="reveal-note">Đã tiết lộ đến Chương này.</p>
+            <p>Cầu Bến Gió · Bản gốc</p>
+            <p id="term-in-package">Bến Gió — Ben Gio Pier · Tên đã duyệt</p>
+            <button class="btn" type="button" id="approve-term" aria-pressed="false" hidden>Duyệt tên Bến Gió cho người nhận</button>
+            <button class="btn" type="button" data-show="export-snapshot" aria-controls="export-snapshot" aria-expanded="false">Xuất Markdown…</button>
+            <p class="status" id="export-snapshot" tabindex="-1" hidden>Chọn nơi lưu gói. Bản văn và tên đã duyệt ở trên sẽ đi cùng tệp.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="tk-note">F6 và Shift+F6 chuyển vùng theo L3. Mẫu chỉ mô phỏng điều khiển trên lát cắt. Cuộn, thay đổi dữ liệu và xuất tệp được đặc tả ở đích tương ứng.</p>
+</section>
+
+<section id="hanh-trinh">
+  <h2>4 · Hành trình viết</h2>
+  <p class="tk-sub">Theo 09 M8 §§2–4, N2 LIB-09, 16 P09, 17 §6.6 và M08. Chọn một thẻ để xem phiên, cột mốc, tiến độ hoặc sản lượng. Chọn Trạng thái mẫu để kiểm các tình huống của cùng trang.</p>
+  <div class="tk-row controls scope-note">
+    <label>Trạng thái mẫu <select class="dd" id="journey-state">
+      <option value="normal">Bình thường</option><option value="first">Lần đầu</option><option value="loading">Đang tải</option>
+      <option value="error">Lỗi đọc</option><option value="readonly">Kho chỉ đọc</option><option value="locked">Kho đang khóa</option>
+      <option value="off">Mô-đun tắt</option><option value="recordingoff">Đã tắt ghi</option><option value="basic">Mức Cơ bản</option>
+      <option value="many">Nhiều dữ liệu</option>
+    </select></label>
+  </div>
+  <div class="tk-box tk-app journey" id="journey-app">
+    <div class="tk-top" id="journey-top">
+      <div><p class="crumb" id="journey-crumb">Thư viện › Mùa gió chướng</p><h3 tabindex="-1" id="journey-heading">Hành trình viết</h3></div>
+      <button class="btn" type="button" id="journey-back">Quay lại vùng viết</button>
+    </div>
+    <div id="journey-entry" class="inset stack" hidden>
+      <h3 tabindex="-1" id="writer">Soạn thảo · Cầu Bến Gió</h3>
+      <p class="small">Chương 12 · Mùa gió chướng</p>
+      <div class="tk-row"><button class="btn" type="button" data-show="journey-tools-open" aria-expanded="false" aria-controls="journey-tools-open">Thêm công cụ</button>
+        <div id="journey-tools-open" tabindex="-1" hidden><button class="btn" type="button" id="open-journey">Hành trình viết</button></div>
+      </div>
+      <p id="open-journal-history" hidden><a class="btn" href="../../van-ban/F9-Thu-vien-chuc-nang.md#3--nhật-ký-cá-nhân-sao-lưu-thời-hạn-chuỗi-ngày-viết">Cài đặt › Dữ liệu › Ghi hoạt động</a></p>
+    </div>
+    <div id="journey-page">
+      <div class="journey-tools tk-row" id="journey-filters">
+        <label>Phạm vi <select class="dd" id="scope">
+          <option value="all">Tất cả</option><option value="story" selected>Mùa gió chướng</option>
+          <option value="volume">Quyển 2 · Gió chướng</option><option value="standalone">Bản thảo độc lập</option>
+        </select></label>
+        <label id="period-label">Kỳ <select class="dd" id="period">
+          <option value="current">17–23/11</option><option value="previous">10–16/11</option>
+        </select></label>
+        <div class="seg" role="tablist" aria-label="Hành trình viết">
+          <button id="tab-sessions" type="button" role="tab" aria-selected="true" aria-controls="sessions" data-tab="sessions">Phiên</button>
+          <button id="tab-milestones" type="button" role="tab" aria-selected="false" aria-controls="milestones" data-tab="milestones">Cột mốc</button>
+          <button id="tab-progress" type="button" role="tab" aria-selected="false" aria-controls="progress" data-tab="progress">Tiến độ</button>
+          <button id="tab-output" type="button" role="tab" aria-selected="false" aria-controls="output" data-tab="output">Sản lượng</button>
+        </div>
+      </div>
+      <div class="journey-content">
+        <p class="status warn scope-note" id="read-only" role="status" hidden>Kho chỉ đọc. Bạn vẫn có thể xem các bản đã lưu.</p>
+        <p class="status" id="loading" role="status" hidden>Đang đọc dữ liệu Hành trình viết…</p>
+        <div class="status warn" id="load-error" role="status" hidden><p>Chưa đọc được dữ liệu. Kho đang bận.</p><button class="btn" type="button" id="retry">Thử lại</button></div>
+        <div class="status warn" id="vault-locked" role="status" hidden><p>Kho đang được một chương trình khác sử dụng.</p><button class="btn" type="button" id="retry-lock">Thử mở lại kho</button></div>
+        <div class="status" id="first-empty" hidden><h4>Chưa có phiên được ghi</h4><p>Bạn có thể quay lại viết. Phiên sẽ hiện khi có hoạt động viết được ghi nhận.</p></div>
+        <div class="status" id="filter-empty" hidden><h4>Chưa có dữ liệu cho phạm vi và kỳ này</h4><button class="btn" type="button" id="clear-filters">Đặt lại bộ lọc</button></div>
+        <div id="journey-tabs">
+          <div id="sessions" role="tabpanel" aria-labelledby="tab-sessions">
+            <h4>Phiên làm việc</h4>
+            <p class="small">Thời gian viết tích cực từ 17 đến 23/11</p>
+            <ul class="list" id="session-list">
+              <li data-scope="story volume all"><span>21/11 · 09:58</span><span><button class="btn" type="button" data-show="session-revision" aria-expanded="false" aria-controls="session-revision">Chương 12 · Cầu Bến Gió</button><br><span class="small">Đã viết xong cảnh đầu cầu.</span></span><strong class="end">38 phút</strong></li>
+              <li data-scope="story volume all"><span>19–20/11</span><span>Chưa đo <span class="small">· Đã tắt ghi</span></span><span></span></li>
+              <li data-scope="story volume all"><span>18/11 · 20:40</span><span>Đã ghi nhận thao tác, không đủ khoảng tính phút</span><strong class="end">0 phút</strong></li>
+              <li data-scope="story all"><span>17/11 · 21:10</span><span>Chương 11 · Lá thư gấp tư</span><strong class="end">62 phút</strong></li>
+              <li data-scope="standalone all" hidden><span>17/11 · 18:40</span><span>Bản thảo · Một chiều ven sông</span><strong class="end">12 phút</strong></li>
+            </ul>
+            <div class="detail" id="session-revision" tabindex="-1" hidden><h4>Cầu Bến Gió · VI v2</h4><p>Mốc v2.3 · Đoạn đầu cầu</p><p class="small">Mở ở khung Phụ để đọc lại.</p></div>
+            <ul class="list long" id="many-sessions" aria-label="Phiên làm việc bổ sung của dữ liệu mẫu" hidden></ul>
+            <template id="long-row"><li><span>23/11</span><span data-row-name></span><span class="end">Đã ghi</span></li></template>
+          </div>
+          <div id="milestones" role="tabpanel" aria-labelledby="tab-milestones" hidden>
+            <div class="tk-row"><h4>Cột mốc</h4><button class="btn primary" id="create-milestone" type="button" data-show="milestone-form" aria-expanded="false" aria-controls="milestone-form">Tạo cột mốc…</button></div>
+            <div class="detail" id="milestone-form" tabindex="-1" hidden>
+              <label>Tên cột mốc <input id="milestone-name" class="field" autocomplete="off"></label>
+              <label>Phạm vi <select class="dd" id="milestone-scope"><option>Mùa gió chướng</option><option>Cá nhân</option></select></label>
+              <p id="name-error" class="status warn" hidden>Nhập tên cột mốc.</p>
+              <div class="tk-row"><button type="button" class="btn primary" id="save-milestone">Lưu cột mốc</button>
+                <button type="button" class="btn" data-close="milestone-form">Hủy</button></div>
+            </div>
+            <ul class="list">
+              <li id="sample-milestone" data-milestone-scope="story volume all"><span>14/11</span><span><strong id="milestone-title">Xong bản thô Quyển 1</strong><br><span id="pin-label" class="small">Đã ghim ở Thư viện</span></span>
+                <div class="pop end">
+                  <button class="btn actions" type="button" aria-label="Tùy chọn cột mốc" data-show="milestone-menu" aria-expanded="false" aria-controls="milestone-menu">⋯</button>
+                  <div class="options" id="milestone-menu" tabindex="-1" hidden>
+                    <button class="btn" id="rename-milestone" type="button">Đổi tên…</button>
+                    <button class="btn" id="pin-milestone" type="button" aria-pressed="true">Bỏ ghim</button>
+                    <button class="btn" id="hide-milestone" type="button">Ẩn cột mốc</button>
+                  </div>
+                </div></li>
+              <li id="new-milestone" hidden><span>23/11</span><span id="new-milestone-title"></span><span id="new-milestone-scope" class="end"></span></li>
+              <li data-milestone-scope="story volume all"><span>17/11</span><span>Viết lại cảnh lá thư</span><span></span></li>
+            </ul>
+            <div class="detail" id="milestone-message" hidden><span id="milestone-status" role="status"></span> <button class="btn" type="button" id="undo-milestone">Hoàn tác</button></div>
+          </div>
+          <div id="progress" role="tabpanel" aria-labelledby="tab-progress" hidden>
+            <h4>Tiến độ hiện tại</h4><p id="progress-scope" class="small">Mùa gió chướng · Toàn Truyện</p>
+            <div class="summary" id="progress-cards">
+              <div class="metric">Xong nháp<strong id="progress-draft">12 Chương</strong></div>
+              <div class="metric">Đã biên tập<strong id="progress-edit">8 Chương</strong></div>
+              <div class="metric">Sẵn sàng đăng<strong id="progress-ready">2 Chương</strong></div>
+            </div>
+            <div class="tk-row" id="progress-links">
+              <button class="btn" type="button" data-show="chapter-progress" aria-expanded="false" aria-controls="chapter-progress">Mở Chương 12</button>
+              <button class="btn" type="button" data-show="publication-progress" aria-expanded="false" aria-controls="publication-progress">Tiến độ và lần đăng</button>
+            </div>
+            <p class="detail" id="chapter-progress" tabindex="-1" hidden>Chi tiết Chương › Cầu Bến Gió › Tiến độ.</p>
+            <p class="detail" id="publication-progress" tabindex="-1" hidden>Đã đăng · 5 Chương · Đích đang theo dõi. Lần đăng của Cầu Bến Gió mở đúng VI v2, mốc đã xác nhận. <a href="https://github.com/nguyenvanhoang0/Lilikan/pull/362">Xem mẫu Tiến độ</a>.</p>
+          </div>
+          <div id="output" role="tabpanel" aria-labelledby="tab-output" hidden>
+            <h4>Sản lượng · 17–23/11</h4><p class="small">Mùa gió chướng · Tiếng viết thêm từ các lượt gõ đã ghi</p>
+            <div class="summary">
+              <div class="metric">Phần đã đo<strong>1.652 tiếng</strong></div>
+              <div class="metric">Thời gian viết tích cực<strong>100 phút</strong></div>
+              <div class="metric">Phiên có hoạt động viết<strong>2 phiên</strong></div>
+            </div>
+            <div class="chart" role="list" aria-label="Sản lượng từng ngày và độ phủ theo dõi">
+              <div class="chart-row" role="listitem"><span>17/11</span><span class="track" aria-hidden="true"><span class="bar" style="width:100%"></span></span><strong>1.240 tiếng</strong></div>
+              <div class="chart-row" role="listitem"><span>18/11</span><span class="track" aria-hidden="true"></span><strong>0 tiếng</strong></div>
+              <div class="chart-row" role="listitem"><span>19–20/11</span><span class="track gap" aria-hidden="true"></span><strong>Chưa đo</strong></div>
+              <div class="chart-row" role="listitem"><span>21/11</span><span class="track" aria-hidden="true"><span class="bar" style="width:33.23%"></span></span><strong>412 tiếng</strong></div>
+            </div>
+            <p class="status">19–20/11 chưa đo vì đã tắt ghi. Số tổng chỉ gồm phần đã đo.</p>
+            <details class="detail"><summary>Chi tiết cách đọc</summary><p>Tốc độ gõ: Chưa đủ dữ liệu. Thói quen viết: 2 phiên quan sát được trong kỳ. Số tiếng đang có trong Chương nằm ở Soạn thảo.</p></details>
+            <div class="tk-row" style="margin-top:10px"><a class="btn" href="../../van-ban/F9-Thu-vien-chuc-nang.md#3--nhật-ký-cá-nhân-sao-lưu-thời-hạn-chuỗi-ngày-viết">Tùy chọn nhật ký</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="tk-note">Số mẫu dựa trên Trang-thai §6. Khi xem ở Quyển hoặc Nháp độc lập, mẫu cho thấy bộ lọc và đích quay lại. Xem §7 để đối chiếu phạm vi và trường dữ liệu.</p>
+</section>
+
+<section id="muc-tieu">
+  <h2>5 · Mục tiêu viết của Chương</h2>
+  <p class="tk-sub">Theo A3 F25, L3 §3, F5 N15. Lát cắt chỉ gồm mục trong ⋯ tài liệu và vị trí số ở thanh trạng thái.</p>
+  <div class="tk-box tk-app">
+    <div class="tk-top"><div><p class="crumb">Soạn thảo › Cầu Bến Gió</p><h3>Tài liệu</h3></div></div>
+    <div class="inset slices">
+      <div class="slot stack"><h4>⋯ tài liệu</h4><button class="btn" type="button" data-show="goal-form" aria-expanded="false" aria-controls="goal-form">Mục tiêu viết…</button><p class="status" id="goal-form" tabindex="-1" hidden>Mục tiêu viết · Cầu Bến Gió · Số tiếng mỗi ngày</p></div>
+      <div class="slot stack"><h4>Thanh trạng thái</h4><button class="btn" type="button" data-show="goal-progress" aria-expanded="false" aria-controls="goal-progress">412 / 800 tiếng hôm nay</button><p class="status" id="goal-progress" tabindex="-1" hidden>412 tiếng đã ghi hôm nay · Mục tiêu 800 tiếng.</p></div>
+    </div>
+  </div>
+  <p class="tk-note">Chỉ hiện giá trị khi có mục tiêu và đủ số đo. Khi đã tắt ghi, hiện «Chưa đo» nếu mục tiêu còn hiển thị theo cấu hình. Phạm vi mặc định của F25 và nguồn lưu ở cấp Chương cần chủ dự án chốt.</p>
+</section>
+
+<section id="luong">
+  <h2>6 · Luồng ghép vào A0</h2>
+  <p class="tk-sub">Theo F5 N15, L3 §§4, 6–7, T4 §§1–2 và T11 §4. Lát cắt ở mục 1, 2 và 5 tương ứng từng hàng.</p>
+  <div class="tk-box table-wrap">
+    <table>
+      <thead><tr><th>Việc</th><th>Thiết kế đã có</th><th>Lối vào từ A0</th><th>Hiện ở đâu</th><th>Số thao tác</th><th>Lối ra, focus</th><th>Chỗ lệch</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Ý tưởng cạnh bản văn</th><td>L3 §4, 45–60. T3/T4 §1. P-T18 §2</td><td>Thêm công cụ › Ý tưởng cạnh bản văn. Ray › Ý tưởng nếu đã ghim. Bảng lệnh có cùng lệnh.</td><td>Khung Tài liệu. Ray ghim mở cùng danh sách ở cột. Lọc mục gắn đúng Chương hoặc Nháp đang viết.</td><td>2 / 1 / 2</td><td>Đóng khung, hoặc Esc tại cột, trở về nút mở và giữ điểm viết. Nếu mô-đun tắt khi đang mở, focus về Thêm công cụ.</td><td>T4 mặc định có bảy bảng. Đề nghị chỉ có nút Ý tưởng trên ray sau khi ghim theo T11. Cần chốt vị trí.</td></tr>
+        <tr><th scope="row">Đối chiếu bản dịch</th><td>L3 §§4, 6–7, 45–60, 73–94. M07 24–33. A13 §4, 45–51. A3 F10, 331–349. T20 · Dải chuyển chỗ khác nhau (§D)</td><td>Thêm công cụ › Đối chiếu bản dịch. Bảng lệnh. Nếu có nhiều bản và chưa có cặp đã ghim, thêm một lần chọn hàng A11 kể từ menu.</td><td>Khung Phụ bên bản gốc. Cũng có thể mở lại cặp đã chọn trong tab đối chiếu L3 §6. Wiki thuật ngữ chỉ thêm khi Wiki bật.</td><td>2 nếu có một đích hoặc cặp ghim; 3 nếu phải chọn. Bảng lệnh 2 khi chọn trực tiếp dòng ghi đúng cặp.</td><td>Đóng khung Phụ trả focus nút mở. Đóng tab đối chiếu bằng Ctrl+W quay về tab viết, giữ vị trí. Esc đóng bộ chọn và trả focus.</td><td>F10 đoán sẵn nguồn bản chính và phạm vi Truyện. Khi mở từ một bản gốc cụ thể, cần giữ Doc/mốc đang chọn và ghi phạm vi trước khi tạo. Cần chốt mặc định.</td></tr>
+        <tr><th scope="row">Mục tiêu viết của Chương</th><td>A3 F25, 584–597. L3 §3, 31–44</td><td>⋯ tài liệu › Mục tiêu viết…. Bảng lệnh có cùng đường khi đủ điều kiện. Thanh trạng thái mở lại F25 nếu có mục tiêu.</td><td>F25 trong hộp sẵn có, số hôm nay ở thanh trạng thái sau khi lưu. Thiếu số đo hiện «Chưa đo».</td><td>2 / 2 / 1</td><td>Hủy hoặc Esc về điều khiển mở. Lưu xong trả focus đúng chỗ mở. Số tiến độ cập nhật tại chỗ.</td><td>F25 mặc định Truyện, DDL chưa có đích Chapter. Cần chốt phạm vi trước khi nối. Dùng «Mục tiêu viết» và hiển thị phạm vi rõ trên F25.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tk-note">Nếu nút mở đã biến mất, trả focus về Thêm công cụ, ⋯ tài liệu hoặc vùng viết theo vị trí còn hợp lệ gần nhất.</p>
+</section>
+
+<section id="dac-ta">
+  <h2>7 · Đặc tả màn Hành trình viết</h2>
+  <p class="tk-sub">Theo 09 M8, N2 §4 và 17 §6.6. Mục 4 là bản thử của đặc tả này.</p>
+  <div class="tk-box inset doc">
+    <article><h3>1. Màn</h3><p>Hành trình viết (P09), mở ở vùng nội dung chính. Phạm vi Tất cả, Truyện, Quyển hoặc Bản thảo độc lập. Phiên và cột mốc theo M8, tổng hợp Tiến độ theo trạng thái lõi, Sản lượng theo kỳ đủ mức. Cài đặt giữ lối đọc lịch sử khi tắt ghi.</p></article>
+    <article><h3>2. Lối vào và lối ra</h3><p>Soạn thảo › Thêm công cụ › Hành trình viết (2), hoặc Ctrl+Shift+P › Hành trình viết (2, tính phím và chọn lệnh). Từ Truyện/Kệ có mục Hành trình viết hoặc thẻ tổng đã ghim (1), giữ đúng phạm vi và kỳ đi kèm. Quay lại hoặc Esc ở gốc trang (1) về nút gọi, giữ tab và vị trí viết. Nếu đã đóng tab nguồn, về phạm vi Truyện/Thư viện. Mở phiên (1) đọc đúng Doc/phiên bản trong khung Phụ khi có mốc. Đóng khung hoặc Quay lại về hàng phiên, giữ kỳ và cuộn.</p></article>
+    <article><h3>3. Bố cục</h3><p>Đọc từ dòng vị trí và Quay lại, đến phạm vi, kỳ, bốn tab chức năng và danh sách hoặc thông tin tab. Tab Phiên là đích mặc định khi vào từ vùng viết. Thẻ ghim Sản lượng mở đúng tab. Ở 1100 px, điều khiển có thể xuống hàng. Cột mốc mở form theo mảnh ghép A3 ngay dưới tiêu đề. Lối chọn nơi ghi hay mở chi tiết dùng A11. Tiến độ hiện ảnh chụp trạng thái tại thời điểm đọc, độc lập với kỳ của nhật ký.</p></article>
+    <article><h3>4. Thành phần tái dùng</h3><p>Nút Button, trường TextField, Dropdown A12, Tabs L3, SelectableList và khuôn B1. EmptyState, LoadingState, ErrorState. MenuButton/MenuList/ContextMenu và tầng nhập A3. Trạng thái lỗi theo mã có sẵn. Phần mới là dòng độ phủ theo dõi theo kỳ, dùng tại Sản lượng và thẻ tóm tắt Thư viện.</p></article>
+    <article><h3>5. Bảng tương tác</h3><p>Xem mục 10, các hàng thuộc Hành trình viết. Bấm nút, dùng menu hoặc bàn phím đều thao tác cùng một mục. Hành động cập nhật dùng phản hồi tại chỗ và Hoàn tác khi đã lưu. Trang này đưa tác giả về nơi sở hữu nếu muốn sửa tiến độ Chương.</p></article>
+    <article><h3>6. Phím mới</h3><p>Không có. Ctrl+Shift+P, F6, Shift+F6, Esc, phím trong menu và tab theo §A6, A11 và L3. Nhường Enter, Esc và mũi tên khi Telex/VNI đang ghép chữ.</p></article>
+    <article><h3>7. Trạng thái</h3><p>Bình thường «Thời gian viết tích cực từ 17 đến 23/11». Lần đầu «Chưa có phiên được ghi». Sau lọc «Chưa có dữ liệu cho phạm vi và kỳ này». Tải «Đang đọc dữ liệu Hành trình viết…». Lỗi đọc <code>db.busy</code> «Chưa đọc được dữ liệu. Kho đang bận.» → Thử lại. Kho chỉ đọc <code>vault.read_only</code> «Kho chỉ đọc. Bạn vẫn có thể xem các bản đã lưu.». Khóa <code>vault.locked</code> «Kho đang được một chương trình khác sử dụng.» → Thử mở lại kho. Khi M8 tắt, lối thực thi ẩn. Khi ghi tắt, «Chưa đo» tại khoảng lịch sử, lối P09 của phạm vi ẩn, P10 vẫn đọc được lịch sử. Mức Cơ bản giữ Phiên, Cột mốc và Tiến độ. Mức Nâng cao có Sản lượng. Nhiều dữ liệu: nhóm theo ngày, tên dài xuống dòng, cuộn và giữ tiêu điểm khi nạp thêm. Xem ca 500 mục. Năm chủ đề và Tương phản cao dùng chung chữ và ký hiệu.</p></article>
+    <article><h3>8. Chỉ số</h3><p>F2 w14 có 3 thao tác tới toast và chưa có màn đích. Mẫu có 2 thao tác tới trang. Số điều khiển và ký tự theo trạng thái ghi ở mục 11. Tiến độ, mở phiên, xem Sản lượng hay Cột mốc thêm 1 thao tác kể từ trang. Các việc này tối đa 3 từ vùng viết. Bấm tối thiểu 24 px, tối đa 4 cỡ chữ trong khung ứng dụng.</p></article>
+    <article><h3>9. Bảng đối chiếu dữ liệu</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Chữ hoặc số</th><th>Trường và nguồn</th><th>Cần chốt</th></tr></thead>
+        <tbody>
+          <tr><td>Tên phạm vi, kỳ và ngày/giờ phiên</td><td>17 §§2.4, 6.6; <code>act_sessions.scope_id/local_day/started_utc_ms/ended_utc_ms/tz_offset_min</code>. Tên lấy từ cây Thư viện, chọn Quyển ở báo cáo cấu trúc.</td><td>Cách đọc độ phủ hoặc gom nhật ký theo Quyển khi nguồn chỉ có phạm vi Truyện và khi Doc đã chuyển. Kỳ mặc định lấy kỳ người dùng chọn hoặc kỳ của thẻ ghim. Nếu chưa có, cần chốt.</td></tr>
+          <tr><td>Phiên, thời gian viết tích cực, ghi chú và đích mở</td><td><code>act_sessions.session_kind/doc_id</code>, <code>act_spans.measured_ms/doc_id</code>, <code>act_counts.version_id</code>, <code>journey_session_notes.body</code>. Chỉ mở đúng mốc nếu nguồn có mốc còn đọc được. Thiếu mốc hiển thị «Không còn mốc để mở lại» và cho về Chương để tác giả chọn bản.</td><td>Hợp đồng ghép phiên đa Doc với đúng mốc revision và vị trí (cả phiên cũ), không suy từ phiên bản chính hiện tại.</td></tr>
+          <tr><td>Chưa đo, 0, sản lượng và tốc độ</td><td><code>act_unmeasured.start_utc_ms/end_utc_ms/scope_kind</code>; <code>act_counts.txn_kind/added/removed/rule_version</code>; <code>act_daily_totals.active_min/words_added/sessions/hour_hist/rule_version</code>. Tổng theo ngày tránh đếm lại phần đã gộp. V0 hiển thị tiếng viết thêm từ lượt gõ có số, không gộp lần dán, hoàn tác hay số chữ hiện tại. Không có hàng đo không suy ra 0.</td><td>Hợp đồng tổng hợp cùng quy tắc đếm cho số tốc độ gõ và lịch có lẫn các phiên bản quy tắc. Cách đọc độ phủ ở Tất cả. Thiếu căn cứ hiện «Chưa đủ dữ liệu».</td></tr>
+          <tr><td>Tên cột mốc, ngày, ghim và ẩn</td><td><code>journey_milestones.name/reached_day/scope_kind/scope_id/hidden</code>, <code>journey_pins.pin_kind/target_id</code>. Ghim hoặc ẩn có thể Hoàn tác cho cùng cột mốc.</td><td>Hợp đồng Hoàn tác sau cập nhật cột mốc. Mẫu dùng phạm vi Truyện hoặc cá nhân như DDL.</td></tr>
+          <tr><td>Xong nháp, Đã biên tập, Sẵn sàng đăng, Đã đăng</td><td>09 M8 §4, M9 và 16 P09. Đọc trạng thái đã xác nhận từ nguồn Tiến độ của Chapter. Lần đăng đọc <code>pub_records</code> theo đích, ngôn ngữ, nhánh và mốc đã xác nhận. Dùng lại P-T18 §5. Một Chương đếm một lần trong mốc cấu trúc.</td><td>Hợp đồng đọc tổng hợp Tiến độ theo Truyện/Quyển. Số theo lần đăng chỉ hiện khi M9 bật và có đích đủ dữ liệu.</td></tr>
+          <tr><td>Ghi hoạt động, tùy chọn nhật ký và mục tiêu</td><td><code>journal.enabled</code> hiệu lực qua N6; <code>journey_prefs.streak_enabled/streak_rule/rest_days</code>, <code>journey_goals</code> và <code>journey_goal_periods</code> chỉ cho phạm vi đã định nghĩa. Tùy chọn sao lưu, giữ dữ liệu và chuỗi ngày lấy F9 §3.</td><td>Đích Chương của F25 và cách tính «hôm nay» nếu một phiên chuyển giữa nhiều Chương (xem mục 6).</td></tr>
+        </tbody>
+      </table></div>
+    </article>
+  </div>
+  <p class="tk-note">Nguồn vật lý tra theo DDL journal của N6 và M8, cùng 09 M8 và 17 §6.6. Các số trong mẫu để đọc luồng.</p>
+</section>
+
+<section id="nguyen-tac">
+  <h2>8 · Nguyên tắc</h2>
+  <p class="tk-sub">Theo 09 M8/M10, T11 §4, L3 §§4–7 và F9 §3.</p>
+  <div class="principles">
+    <p class="tk-box"><strong>Về đúng chỗ đang viết.</strong> Đóng khung, trang hoặc bộ chọn trả focus về lối mở và giữ bản, đoạn, cùng quyền sửa đang dùng.</p>
+    <p class="tk-box"><strong>Hiện theo phạm vi hiệu lực.</strong> Tắt mô-đun ẩn nút trên ray, danh sách, Bảng lệnh và lối thực thi đã ghim. Ghi hoạt động tắt riêng chỉ ẩn P09 trong phạm vi đó. Lịch sử đọc ở Cài đặt, Viết tiếp và Tiến độ vẫn theo nguồn lõi.</p>
+    <p class="tk-box"><strong>Đọc số kèm độ phủ.</strong> Hiện 0 khi đã đo, ghi «Chưa đo» khi tắt ghi, «Chưa có dữ liệu» khi nguồn chưa đủ. Tiến độ đã xác nhận đọc riêng với sản lượng.</p>
+    <p class="tk-box"><strong>Xuất đúng phần đã duyệt.</strong> Xem trước gói sau khi áp phạm vi tiết lộ, người nhận và khả năng đọc nguồn. Giữ đúng mốc đã duyệt khi xuất. Nhật ký cá nhân chỉ đi vào bản sao lưu riêng theo F9.</p>
+  </div>
+</section>
+
+<section id="loi-vao">
+  <h2>9 · Lối vào và số thao tác</h2>
+  <p class="tk-sub">Theo F1 §2 và F2 §2. Đếm từ vị trí ghi ở đầu dòng. Một phím tắt hoặc một lần bấm tính một thao tác.</p>
+  <div class="tk-box table-wrap"><table>
+    <thead><tr><th>Lối vào</th><th>Đường đi, cách hiện</th><th>Thao tác</th></tr></thead>
+    <tbody>
+      <tr><td>Soạn thảo</td><td>Thêm công cụ › Ý tưởng cạnh bản văn / Đối chiếu bản dịch / Hành trình viết, khi đủ mức.</td><td>2. Thêm 1 nếu phải chọn một bản dịch trong bộ chọn.</td></tr>
+      <tr><td>Soạn thảo</td><td>Ray đã ghim › Ý tưởng; ⋯ tài liệu › Mục tiêu viết…. Thanh trạng thái › số mục tiêu.</td><td>1 / 2 / 1</td></tr>
+      <tr><td>Bảng lệnh</td><td>Ctrl+Shift+P › Ý tưởng cạnh bản văn, Hành trình viết, Đối chiếu bản dịch (dòng ghi đúng cặp) hoặc Mục tiêu viết. Gõ để lọc theo A11.</td><td>2 từ vùng viết.</td></tr>
+      <tr><td>Thư viện, Truyện hoặc Quyển</td><td>Hành trình viết hoặc thẻ tóm tắt đã ghim. Quay lại giữ cuộn. Tiến độ từ Hành trình viết dẫn đến Chương hoặc Tiến độ đã có.</td><td>1 từ trang đang xem; 1 từ màn đích về nơi mở.</td></tr>
+      <tr><td>Đang đối chiếu</td><td>Chọn cảnh tương ứng. Chuẩn bị chương… mở hộp nhiều bước B4.</td><td>1 từ khung Phụ.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="tuong-tac">
+  <h2>10 · Bảng tương tác</h2>
+  <p class="tk-sub">Theo L3, A11, A12, A3 và thiet-ke-man §5. Chuột phải tại thành phần có ⋯ mở đúng các mục của nó. Dấu — là thao tác không áp dụng.</p>
+  <div class="tk-box table-wrap"><table>
+    <thead><tr><th>Phần tử</th><th>Chuột: bấm · nhấp đôi · chuột phải · kéo</th><th>Rê chuột, focus</th><th>Bàn phím</th><th>Phản hồi</th><th>Hoàn tác</th></tr></thead>
+    <tbody>
+      <tr><td>Thêm công cụ, ⋯ tài liệu</td><td>Mở menu · — · menu tại tiêu đề tài liệu · —</td><td>Viền focus, chú giải tên nút</td><td>Tab, Enter; ↑↓ chọn, Esc đóng. Shift+F10 tại tiêu đề</td><td>Tô mục đang chọn, focus về lối mở khi đóng</td><td>—</td></tr>
+      <tr><td>Mục Ý tưởng, nút trên ray</td><td>Mở khung Tài liệu hoặc cột · — · menu ray T4 · —</td><td>Tên nút và focus cùng hiện</td><td>Enter mở. Esc ở cột</td><td>Giữ Chương, bộ lọc cùng đích. Nhấn lại ray đóng cột</td><td>—</td></tr>
+      <tr><td>Mục Đối chiếu, hàng bản dịch, Tạo bản dịch</td><td>Mở cặp hoặc bộ chọn, bấm hàng mở Phụ, Tạo mở F10 · nhấp đôi hàng mở cùng cặp · — · —</td><td>Tên đủ của bản khi rê/focus</td><td>↑↓, Enter. Esc về nút gọi</td><td>Focus khung Phụ ở vị trí đầu. Thiếu nguồn giữ bản dịch và mở lựa chọn nguồn hợp lệ</td><td>— cho điều hướng. Lưu theo F10/A13</td></tr>
+      <tr><td>Mục Mục tiêu viết và chỉ số thanh trạng thái</td><td>Mở F25 · — · — · —</td><td>Chú giải phạm vi, giá trị và kỳ</td><td>Enter mở, Esc hủy, Tab vòng trong hộp</td><td>Số cập nhật sau lưu. Lỗi nhập dưới trường F25. Chưa đo ghi ngay trên thanh</td><td>Theo F25. Cần chốt nếu lưu mục tiêu ở cấp Chương</td></tr>
+      <tr><td>Nút mở P09 hoặc Quay lại</td><td>Đi tới đích / về nguồn · — · — · —</td><td>Viền focus</td><td>Enter. Esc thoát trang ở gốc khi không ghép chữ</td><td>Đọc tiêu đề đích, trả focus lên nút gọi</td><td>—</td></tr>
+      <tr><td>Phạm vi, kỳ</td><td>Mở bộ chọn, chọn dòng · — · — · —</td><td>Viền focus, nhãn đủ</td><td>↑↓, Enter, Esc</td><td>Đọc lại vùng dữ liệu. Giữ tab. Lọc trống có nút quay về kỳ trước</td><td>Chọn lại giá trị cũ</td></tr>
+      <tr><td>Tab Phiên, Cột mốc, Tiến độ, Sản lượng</td><td>Chọn tab · — · — · —</td><td>Viền focus, đường nhấn ở tab đã chọn</td><td>←→, Home/End, Tab vào nội dung</td><td>Giữ phạm vi, kỳ. Không hiện tab Nâng cao thiếu mức</td><td>Chọn lại tab cũ</td></tr>
+      <tr><td>Hàng phiên có mốc</td><td>Mở bản được ghi ở khung Phụ chỉ đọc · nhấp đôi mở cùng bản · — · —</td><td>Viền focus, tên đủ</td><td>Tab, Enter. F6/Shift+F6 đổi vùng khi ở Soạn thảo</td><td>Chỉ mở mốc còn đọc được. Nếu thiếu mốc, hướng tới Chương để chọn bản. Không đổi Viết tiếp</td><td>—</td></tr>
+      <tr><td>Tạo cột mốc, Tên, Phạm vi, Lưu, Hủy</td><td>Mở và nhập, chọn phạm vi, Lưu/Hủy · — · — · —</td><td>Focus trường Tên khi mở. Focus trả nút gọi sau đóng</td><td>Tab. Enter tại Lưu. Esc Hủy khi IME rảnh</td><td>Lỗi <code>input.invalid</code> dưới trường. Lưu xong thêm dòng đúng phạm vi và phản hồi kèm Hoàn tác</td><td>Hoàn tác lượt tạo/đổi tên theo hợp đồng mốc</td></tr>
+      <tr><td>⋯ / Đổi tên / Ghim hoặc Bỏ ghim / Ẩn cột mốc</td><td>Chọn mục · — · mở đúng menu ⋯ · —</td><td>⋯ hiện khi rê hoặc khi hàng nhận focus</td><td>Shift+F10; ↑↓, Enter, Esc</td><td>Menu cho biết ghim hiện tại. Phản hồi kèm Hoàn tác. Ẩn trả focus sang hàng sau, nếu hết thì về tiêu đề</td><td>Hoàn tác khôi phục vị trí, ghim và tên trước lượt</td></tr>
+      <tr><td>Mở Chương, Tiến độ và lần đăng</td><td>Đi đến chi tiết đã có · — · — · —</td><td>Viền focus và nhãn đích</td><td>Enter, Quay lại</td><td>Giữ phạm vi. Sửa ở trang sở hữu. Lần đăng mở đúng mốc, nhánh, đích và ngôn ngữ đã xác nhận</td><td>— cho mở</td></tr>
+      <tr><td>Chi tiết cách đọc, Tùy chọn nhật ký</td><td>Thu/mở chú giải, mở F9/P10 · — · — · —</td><td>Viền focus, nhãn đủ</td><td>Space hoặc Enter trên tóm tắt. Enter mở Cài đặt</td><td>Chú giải ngay dưới. Cài đặt quay về Sản lượng có đúng kỳ</td><td>—</td></tr>
+      <tr><td>Thử lại, Thử mở lại kho, về bộ lọc Truyện</td><td>Chạy lại yêu cầu hoặc lấy lại phạm vi/kỳ ban đầu · — · — · —</td><td>Viền focus</td><td>Tab, Enter</td><td>Đang tải tại chỗ, giữ phạm vi nếu thử lại. Khi xong focus vào tiêu đề</td><td>—</td></tr>
+      <tr><td>Điều khiển của lát cắt rà và gói</td><td colspan="5">Xem các hàng riêng theo phần tử trong <a href="../../dac-ta/P-T19-doi-chieu-ban-dich.md#5-bảng-tương-tác">Bảng tương tác của đặc tả đối chiếu</a>.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="ban-ghep">
+  <h2>11 · Ca kiểm và các hàng cập nhật F1–F5</h2>
+  <p class="tk-sub">Theo F1 §2, F2 §2, F4 §§2–3 và F5 N15. Dùng các hàng này khi ghép. Bản thử giữ tách khỏi A0.</p>
+  <div class="tk-box table-wrap">
+    <table><caption>F1 · Nhánh thêm và đường về</caption>
+      <thead><tr><th>Nút gốc</th><th>Nhánh thay thế hoặc thêm</th><th>Đường về</th></tr></thead>
+      <tbody>
+        <tr><td>Thêm công cụ › Ý tưởng, Hành trình, Đối chiếu, AI</td><td>Tách ba nhánh có đích: Ý tưởng → Tài liệu. Đối chiếu → Phụ. Hành trình viết → P09. Cột công cụ → Ý tưởng khi ghim. Bảng lệnh đi tới cùng đích theo phạm vi hiệu lực.</td><td>Nút mở, tab và vị trí viết trước.</td></tr>
+        <tr><td>Thư viện, Truyện hoặc Quyển · thẻ tóm tắt</td><td>Hành trình viết ở phạm vi/kỳ của nguồn. P09 → Chương hoặc Tiến độ đã có.</td><td>Thẻ hoặc mục nguồn. P09 giữ vị trí khi quay lại từ Chi tiết.</td></tr>
+        <tr><td>⋯ tài liệu và thanh trạng thái</td><td>Mục tiêu viết → F25. Phiên bản &amp; bản dịch → cảnh tương ứng và hộp Chuẩn bị chương khi đủ mức.</td><td>Điều khiển gọi hộp hoặc hàng khung Phụ.</td></tr>
+      </tbody>
+    </table>
+    <table><caption>F2 và F5 · Dòng cần cập nhật khi ghép</caption>
+      <thead><tr><th>Hàng chức năng</th><th>Đường vào và thao tác trước → sau (F2)</th><th>Nhãn và đích của mẫu (F5 N15)</th></tr></thead>
+      <tbody>
+        <tr><td>w13 · Ý tưởng cạnh bản văn</td><td>3 tới toast → 2 Thêm công cụ / 1 ray đã ghim / 2 Bảng lệnh</td><td>[Luồng] · mục 1, 6. Có mẫu luồng. Đích ý tưởng P-T18.</td></tr>
+        <tr><td>w15 · Đối chiếu bản dịch</td><td>3 tới toast → 2 mở cặp, 3 nếu chọn bản; 2 qua Bảng lệnh chọn đúng cặp</td><td>[Luồng] · mục 2, 6. Có mẫu luồng. Khung Phụ L3.</td></tr>
+        <tr><td>NDO-03, 05, 07 · phần thêm</td><td>Chưa có → từ khung Phụ 1 tới cảnh, 1 tới hộp Chuẩn bị chương. Chi tiết trong đặc tả</td><td>[Đặc tả] · mục 3. Có đặc tả và lát cắt, gồm tách/gộp, lượt rà và giới hạn tiết lộ.</td></tr>
+        <tr><td>w14 · Hành trình viết. HTV-01, 03, 04, LIB-09</td><td>3 tới toast → 2 từ Soạn thảo / 1 từ thẻ. Thêm 1 từ P09 tới các tab</td><td>[Vẽ mới] · mục 4, 7. Hai dòng cũ về Hành trình viết cùng chỉ về trang và đặc tả này.</td></tr>
+        <tr><td>Mục tiêu viết của Chương</td><td>2 tới toast (F5: ⋯ tài liệu và mục lệnh) → 2 tới F25 / 1 từ thanh trạng thái khi đã đặt</td><td>[Luồng] · mục 5, 6. Có mẫu luồng. Phạm vi lưu còn cần chốt.</td></tr>
+      </tbody>
+    </table>
+    <table id="density"><caption>F4 · Số đo ở 1440 × 900</caption>
+      <thead><tr><th>Màn hoặc lát cắt</th><th>Điều khiển trước → sau</th><th>Ký tự trước → sau</th><th>Điều kiện đo</th></tr></thead>
+      <tbody>
+        <tr><td>Ý tưởng cạnh bản văn</td><td>— → 2</td><td>— → 90</td><td>Lát cắt nút mở và ray đã ghim.</td></tr>
+        <tr><td>Mở bản dịch: lối vào / bộ chọn</td><td>— → 2 / 4</td><td>— → 105 / 165</td><td>Lát cắt có hai bản. Màn Phụ dùng L3.</td></tr>
+        <tr><td>Rà cảnh / mở xem trước gói</td><td>— → 6 / 9</td><td>— → 256 / 469</td><td>Lát cắt khung Phụ. Ghi cả khi mở lựa chọn phạm vi.</td></tr>
+        <tr><td>Phiên / mở mốc / nhiều dữ liệu</td><td>— → 8 / 8 / 8</td><td>— → 402 / 473 / 1.067</td><td>500 hàng mẫu trong danh sách cuộn.</td></tr>
+        <tr><td>Cột mốc / menu mở / lỗi nhập</td><td>— → 7 / 11 / 11</td><td>— → 209 / 239 / 278</td><td>Menu phụ được tính khi hiện do hover hoặc focus.</td></tr>
+        <tr><td>Tiến độ</td><td>— → 8</td><td>— → 258</td><td>Một phạm vi đang có trạng thái và đích theo dõi.</td></tr>
+        <tr><td>Sản lượng / mở chú giải</td><td>— → 9 / 9</td><td>— → 451 / 574</td><td>Kỳ có ngày đã đo và khoảng chưa đo.</td></tr>
+        <tr><td>Lần đầu / lọc trống / tải / lỗi đọc</td><td>— → 7 / 8 / 1 / 2</td><td>— → 227 / 180 / 94 / 105</td><td>Đo từng trạng thái trong khung trang.</td></tr>
+        <tr><td>Chỉ đọc / khóa / mức Cơ bản</td><td>— → 9 / 2 / 7</td><td>— → 622 / 120 / 392</td><td>Chỉ đọc đo khi đang mở chú giải Sản lượng.</td></tr>
+        <tr><td>Tắt mô-đun / tắt ghi</td><td>— → 1 / 2</td><td>— → 63 / 97</td><td>Lối thực thi P09 đã ẩn. Còn đường cấu hình hay lịch sử tương ứng.</td></tr>
+        <tr><td>Mục tiêu viết: lối vào / mở lát cắt</td><td>— → 2 / 2</td><td>— → 99 / 147</td><td>Lát cắt menu và thanh trạng thái. F25 dùng lại.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tk-note">Dấu — ở cột trước là chưa có màn đích hoặc chưa có lát cắt tương ứng. Đo phần bản thử hiện trong khung nhìn bằng Chromium, không tính đầu trang tài liệu, chữ lựa chọn đang ẩn hay hàng ngoài khung cuộn. Mọi trạng thái đo ở mức Thoáng. Đích thấp nhất 28 px. Số của lát cắt chỉ dùng để kiểm phần thêm. Cần đo cả Soạn thảo khi ghép vào A0.</p>
+  <p class="tk-note">Cần kiểm khi ghép: tắt M1/M8/M10 khi đích đang mở. Cấp Quyển kế thừa và chỉnh riêng. Giữ focus ở 1100 px. Telex và VNI đang ghép chữ. Nguồn dịch đổi sau lượt rà. Gói xem trước khi Wiki hoặc Dữ kiện theo mốc tắt. Hiển thị 0 có căn cứ bên cạnh khoảng Chưa đo.</p>
+</section>
+</div>
+</main>
+<script>
+(() => {
+  const root = document.querySelector(".tkx");
+  const byId = id => document.getElementById(id);
+  const all = selector => [...root.querySelectorAll(selector)];
+  const pressed = (control, value) => control.setAttribute("aria-pressed", String(value));
+  const isPressed = control => control.getAttribute("aria-pressed") === "true";
+  const theme = byId("theme");
+  const state = byId("journey-state");
+  const scope = byId("scope");
+  const period = byId("period");
+  const tabs = all("[data-tab]");
+  const forms = all("[data-show]");
+  let tab = "sessions";
+  let inWriter = false;
+  let undo;
+  let rename = false;
+
+  function toggle(control, open) {
+    const panel = byId(control.dataset.show);
+    panel.hidden = !open;
+    control.setAttribute("aria-expanded", String(open));
+    if (open) panel.focus();
+    else if (panel.contains(document.activeElement)) control.focus();
+  }
+
+  function selectTab(name, moveFocus = false) {
+    tab = name;
+    tabs.forEach(button => {
+      const selected = button.dataset.tab === tab;
+      button.setAttribute("aria-selected", String(selected));
+      button.tabIndex = selected ? 0 : -1;
+      byId(button.dataset.tab).hidden = !selected;
+      if (selected && moveFocus) button.focus();
+    });
+    renderJourney();
+  }
+
+  function renderJourney() {
+    const mode = state.value;
+    const picked = scope.value;
+    const terminal = ["loading", "error", "locked"].includes(mode);
+    const recordingOff = mode === "recordingoff";
+    const off = mode === "off";
+    const writer = inWriter || off || recordingOff;
+    const showPeriod = tab === "sessions" || tab === "output";
+    const empty = (showPeriod && period.value === "previous") ||
+      (tab === "output" && picked !== "story") ||
+      (tab === "progress" && ["all", "standalone"].includes(picked));
+    byId("journey-top").hidden = writer;
+    byId("journey-page").hidden = writer;
+    byId("journey-entry").hidden = !writer;
+    byId("open-journey").hidden = off || recordingOff;
+    byId("open-journal-history").hidden = !recordingOff;
+    byId("journey-crumb").textContent = picked === "all" ? "Thư viện" :
+      "Thư viện › " + scope.selectedOptions[0].textContent;
+    byId("journey-filters").hidden = terminal;
+    byId("period-label").hidden = !showPeriod;
+    byId("tab-output").hidden = mode === "basic";
+    byId("journey-tabs").hidden = terminal || empty || mode === "first";
+    byId("loading").hidden = mode !== "loading";
+    byId("load-error").hidden = mode !== "error";
+    byId("vault-locked").hidden = mode !== "locked";
+    byId("read-only").hidden = mode !== "readonly";
+    byId("first-empty").hidden = mode !== "first";
+    byId("filter-empty").hidden = terminal || mode === "first" || !empty;
+    byId("create-milestone").hidden = mode === "readonly";
+    byId("milestone-form").hidden = mode === "readonly" || byId("create-milestone").getAttribute("aria-expanded") !== "true";
+    all('#milestones [data-show="milestone-menu"], #milestone-menu, #milestone-message').forEach(control => {
+      if (mode === "readonly") control.hidden = true;
+    });
+    byId("sample-milestone").querySelector("button[data-show]").hidden = mode === "readonly";
+    all("[data-scope]").forEach(row => { row.hidden = !row.dataset.scope.split(" ").includes(picked); });
+    all("[data-milestone-scope]").forEach(row => {
+      row.hidden = row.dataset.dismissed === "true" || !row.dataset.milestoneScope.split(" ").includes(picked);
+    });
+    byId("progress-scope").textContent = picked === "volume" ? "Quyển 2 · Gió chướng" : "Mùa gió chướng · Toàn Truyện";
+    byId("progress-draft").textContent = picked === "volume" ? "4 Chương" : "12 Chương";
+    byId("progress-edit").textContent = picked === "volume" ? "2 Chương" : "8 Chương";
+    byId("progress-ready").textContent = picked === "volume" ? "1 Chương" : "2 Chương";
+    byId("publication-progress").hidden ||= picked === "volume";
+    byId("progress-links").querySelector('[aria-controls="publication-progress"]').hidden = picked === "volume";
+    byId("many-sessions").hidden = mode !== "many" || !["all", "story"].includes(picked);
+  }
+
+  function chooseScene(name) {
+    all("[data-scene]").forEach(button => pressed(button, button.dataset.scene === name));
+    all("[data-scene-view]").forEach(panel => { panel.hidden = panel.dataset.sceneView !== name; });
+    byId("sync").disabled = name !== "mapped";
+  }
+
+  function showComparison(mode) {
+    const base = ["normal", "first", "readonly", "many"].includes(mode);
+    const translationActions = forms.find(control => control.dataset.show === "translation-actions");
+    translationActions.hidden = !base && mode !== "error";
+    byId("compare-heading").textContent = mode === "off" ? "Cầu Bến Gió" : "EN v1 · Dịch thô";
+    byId("compare-crumb").textContent = mode === "off" ? "Soạn thảo" : "Soạn thảo › Cầu Bến Gió › Đối chiếu";
+    if (!base) toggle(translationActions, false);
+    byId("compare-slices").hidden = !base;
+    all("[data-compare-state]").forEach(panel => { panel.hidden = panel.dataset.compareState !== mode; });
+    all("[data-compare-write]").forEach(control => { control.hidden = mode === "readonly"; });
+    chooseScene(mode === "first" ? "unmapped" : "mapped");
+  }
+
+  function showScope() {
+    const manual = byId("reveal").value === "manual";
+    const approved = isPressed(byId("approve-term"));
+    byId("approve-term").hidden = !manual;
+    byId("term-in-package").hidden = manual && !approved;
+    byId("reveal-note").textContent = manual ? "Chỉ gồm phần đã duyệt cho người nhận." : "Đã tiết lộ đến Chương này.";
+  }
+
+  function milestoneFeedback(message, reverse) {
+    undo = reverse;
+    byId("milestone-status").textContent = message;
+    byId("milestone-message").hidden = false;
+    byId("undo-milestone").focus();
+  }
+
+  forms.forEach(control => control.addEventListener("click", () => {
+    toggle(control, control.getAttribute("aria-expanded") !== "true");
+    if (["create-milestone", "rename-milestone"].includes(control.id)) byId("milestone-name").focus();
+  }));
+  all("[data-close]").forEach(control => control.addEventListener("click", () => {
+    toggle(forms.find(trigger => trigger.dataset.show === control.dataset.close), false);
+  }));
+  all("[data-scene]").forEach(control => control.addEventListener("click", () => chooseScene(control.dataset.scene)));
+  byId("sync").addEventListener("click", event => {
+    const control = event.currentTarget;
+    pressed(control, !isPressed(control));
+    byId("sync-status").textContent = isPressed(control) ?
+      "Một cảnh nguồn, hai đoạn dịch." : "Đã dừng cuộn đồng bộ.";
+  });
+  byId("review").addEventListener("click", event => {
+    const control = event.currentTarget;
+    pressed(control, !isPressed(control));
+    control.textContent = isPressed(control) ? "Hoàn tác lượt rà" : "Đánh dấu đã rà";
+  });
+  byId("approve-term").addEventListener("click", event => {
+    pressed(event.currentTarget, !isPressed(event.currentTarget));
+    showScope();
+  });
+  byId("reveal").addEventListener("change", showScope);
+  byId("comparison-state").addEventListener("change", event => showComparison(event.currentTarget.value));
+  all("[data-compare-next]").forEach(button => button.addEventListener("click", () => {
+    byId("comparison-state").value = button.dataset.compareNext;
+    showComparison(button.dataset.compareNext);
+    byId("comparison-state").focus();
+  }));
+  theme.addEventListener("change", () => { root.dataset.chuDe = theme.value; });
+  state.addEventListener("change", () => {
+    inWriter = false;
+    forms.filter(control => byId("journey-app").contains(control)).forEach(control => toggle(control, false));
+    if (state.value === "basic" && tab === "output") selectTab("sessions");
+    renderJourney();
+  });
+  scope.addEventListener("change", renderJourney);
+  period.addEventListener("change", renderJourney);
+  tabs.forEach(button => {
+    button.addEventListener("click", () => selectTab(button.dataset.tab));
+    button.addEventListener("keydown", event => {
+      if (event.isComposing || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      const visible = tabs.filter(item => !item.hidden);
+      const current = visible.indexOf(button);
+      const index = {ArrowLeft:(current + visible.length - 1) % visible.length,
+        ArrowRight:(current + 1) % visible.length, Home:0, End:visible.length - 1}[event.key];
+      selectTab(visible[index].dataset.tab, true);
+    });
+  });
+  byId("journey-back").addEventListener("click", () => {
+    inWriter = true;
+    renderJourney();
+    const open = all('[data-show="journey-tools-open"]')[0];
+    toggle(open, true);
+    byId("open-journey").focus();
+  });
+  byId("open-journey").addEventListener("click", () => {
+    inWriter = false;
+    renderJourney();
+    byId("journey-heading").focus();
+  });
+  ["retry", "retry-lock"].forEach(id => byId(id).addEventListener("click", () => {
+    state.value = "normal";
+    renderJourney();
+    byId("journey-heading").focus();
+  }));
+  byId("clear-filters").addEventListener("click", () => {
+    scope.value = "story";
+    period.value = "current";
+    renderJourney();
+    scope.focus();
+  });
+
+  byId("create-milestone").addEventListener("click", () => {
+    rename = false;
+    byId("milestone-name").value = "";
+    byId("name-error").hidden = true;
+  });
+  byId("rename-milestone").addEventListener("click", () => {
+    rename = true;
+    const trigger = forms.find(control => control.dataset.show === "milestone-menu");
+    toggle(trigger, false);
+    toggle(byId("create-milestone"), true);
+    byId("milestone-name").value = byId("milestone-title").textContent;
+    byId("name-error").hidden = true;
+    byId("milestone-name").focus();
+  });
+  byId("save-milestone").addEventListener("click", () => {
+    const input = byId("milestone-name");
+    const name = input.value.trim();
+    byId("name-error").hidden = Boolean(name);
+    input.setAttribute("aria-invalid", String(!name));
+    if (!name) { input.focus(); return; }
+    const title = byId("milestone-title");
+    const newTitle = byId("new-milestone-title");
+    const newScope = byId("new-milestone-scope");
+    const newRow = byId("new-milestone");
+    const previous = [title.textContent, newTitle.textContent, newScope.textContent, newRow.hidden];
+    if (rename) title.textContent = name;
+    else {
+      newTitle.textContent = name;
+      newScope.textContent = byId("milestone-scope").value;
+      newRow.hidden = false;
+    }
+    toggle(byId("create-milestone"), false);
+    milestoneFeedback(rename ? "Đã đổi tên cột mốc." : "Đã tạo cột mốc.", () => {
+      [title.textContent, newTitle.textContent, newScope.textContent, newRow.hidden] = previous;
+    });
+  });
+  byId("pin-milestone").addEventListener("click", event => {
+    const control = event.currentTarget;
+    const before = isPressed(control);
+    const setPin = value => {
+      pressed(control, value);
+      control.textContent = value ? "Bỏ ghim" : "Ghim";
+      byId("pin-label").textContent = value ? "Đã ghim ở Thư viện" : "";
+    };
+    setPin(!before);
+    toggle(forms.find(trigger => trigger.dataset.show === "milestone-menu"), false);
+    milestoneFeedback(before ? "Đã bỏ ghim." : "Đã ghim ở Thư viện.", () => setPin(before));
+  });
+  byId("hide-milestone").addEventListener("click", () => {
+    const row = byId("sample-milestone");
+    toggle(forms.find(trigger => trigger.dataset.show === "milestone-menu"), false);
+    row.dataset.dismissed = "true";
+    renderJourney();
+    milestoneFeedback("Đã ẩn cột mốc.", () => { row.dataset.dismissed = "false"; renderJourney(); });
+  });
+  byId("undo-milestone").addEventListener("click", () => {
+    if (undo) undo();
+    byId("milestone-message").hidden = true;
+    byId("create-milestone").focus();
+  });
+  byId("sample-milestone").addEventListener("contextmenu", event => {
+    if (state.value === "readonly") return;
+    event.preventDefault();
+    toggle(forms.find(control => control.dataset.show === "milestone-menu"), true);
+  });
+  root.addEventListener("keydown", event => {
+    if (event.isComposing || event.key !== "Escape") return;
+    const trigger = forms.find(control => !byId(control.dataset.show).hidden &&
+      (byId(control.dataset.show).contains(event.target) || control === event.target));
+    if (trigger) { event.preventDefault(); toggle(trigger, false); }
+    else if (byId("journey-page").contains(event.target)) byId("journey-back").click();
+  });
+
+  const list = byId("many-sessions");
+  const template = byId("long-row");
+  for (let item = 1; item <= 500; item++) {
+    const row = template.content.cloneNode(true);
+    row.querySelector("[data-row-name]").textContent = "Chương " + item +
+      " · Những ngày gió trở về trên bến sông và câu chuyện người chèo đò để lại";
+    list.append(row);
+  }
+
+  byId("reset").addEventListener("click", () => {
+    theme.value = "light";
+    root.dataset.chuDe = "light";
+    state.value = "normal";
+    scope.value = "story";
+    period.value = "current";
+    inWriter = false;
+    all("[data-show]").forEach(control => toggle(control, false));
+    byId("sample-milestone").dataset.dismissed = "false";
+    byId("milestone-title").textContent = "Xong bản thô Quyển 1";
+    byId("pin-label").textContent = "Đã ghim ở Thư viện";
+    byId("pin-milestone").textContent = "Bỏ ghim";
+    pressed(byId("pin-milestone"), true);
+    byId("new-milestone").hidden = true;
+    byId("milestone-message").hidden = true;
+    byId("review").textContent = "Đánh dấu đã rà";
+    pressed(byId("review"), false);
+    pressed(byId("sync"), true);
+    byId("sync-status").textContent = "Một cảnh nguồn, hai đoạn dịch.";
+    byId("reveal").value = "chapter";
+    pressed(byId("approve-term"), false);
+    showScope();
+    byId("comparison-state").value = "normal";
+    showComparison("normal");
+    selectTab("sessions");
+  });
+  selectTab("sessions");
+})();
+</script>
+</body>
+</html>
