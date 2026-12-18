@@ -121,7 +121,8 @@ pub fn summarize_progress(
             .collect::<Result<_, _>>()?;
 
         // Chọn mốc hiện hành như N2, rồi mới lọc đích. Lọc đích trước có thể hồi sinh mốc cũ.
-        // Phiên bản và chuỗi cha cùng bản giữ được thứ tự kể cả khi đồng hồ lùi hoặc dựng lại kho.
+        // Dùng thứ tự ghi trong Workspace như N4 (A08-Q1). Dọn mốc kỹ thuật
+        // có thể cắt chuỗi cha. Gói v2 hiện chưa mang lần đăng của M9 qua dựng lại.
         let mut ready = conn.prepare(
             &format!("WITH active_chapters AS ({ACTIVE_CHAPTERS}), current_ready AS (
                 SELECT progress_id, chapter_id, doc_id, revision_id,
@@ -137,19 +138,9 @@ pub fn summarize_progress(
                         JOIN doc_revisions bound USING (revision_id)
                         JOIN doc_versions bound_version ON bound_version.version_id = bound.version_id
                         WHERE entry.publication_id = p.publication_id AND entry.doc_id = r.doc_id
+                          AND bound.context_id = candidate.context_id
                           AND (candidate_version.version_no > bound_version.version_no
-                               OR (candidate.version_id = bound.version_id AND EXISTS (
-                                   WITH RECURSIVE ancestors(revision_id) AS (
-                                       VALUES (candidate.parent_revision_id)
-                                       UNION
-                                       SELECT parent.parent_revision_id
-                                       FROM ancestors JOIN doc_revisions parent USING (revision_id)
-                                       WHERE parent.doc_id = r.doc_id AND parent.context_id = ?1
-                                         AND parent.version_id = candidate.version_id
-                                         AND parent.parent_revision_id IS NOT NULL
-                                   )
-                                   SELECT 1 FROM ancestors WHERE revision_id = bound.revision_id
-                               )))
+                               OR (candidate.version_id = bound.version_id AND candidate.rowid > bound.rowid))
                     ) AND NOT EXISTS (
                         SELECT 1 FROM pub_record_revisions entry
                         JOIN pub_records prior USING (publication_id)
