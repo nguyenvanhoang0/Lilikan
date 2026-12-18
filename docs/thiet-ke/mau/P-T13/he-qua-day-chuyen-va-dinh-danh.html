@@ -1,0 +1,648 @@
+<!doctype html>
+<!-- Dữ liệu mẫu, không phải hợp đồng. Tên, giờ, số lượt và nội dung ở đây chỉ dùng để thử mẫu. -->
+<html lang="vi" data-chu-de="sang">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lilikan · Hệ quả dây chuyền và định danh</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg:#f3f5f2; --bg2:#e9eee9; --surface:#fff; --ink:#20302a; --muted:#58655e;
+  --ctl:#77857d; --accent:#325f4b; --sel:#e3eae4; --btn:#233d32; --onbtn:#fff;
+  --focus:#1d5fd0; --warn:#8f5409; --err:#8a2a1d;
+  --ink2:color-mix(in srgb,var(--ink) 85%,var(--surface));
+  --line:color-mix(in srgb,var(--ink) 17%,var(--surface));
+  --line2:color-mix(in srgb,var(--ink) 8%,var(--surface));
+  --color-toast:var(--bg2);
+}
+[data-chu-de="giay-am"] {--bg:#f4efe3;--bg2:#efe9db;--surface:#fffaee;--ink:#2c332a;--muted:#5c6558;--ctl:#7a8274;--accent:#3c624f;--sel:#e6e2d0}
+[data-chu-de="nga"] {--bg:#faf8f0;--bg2:#f2f4ec;--surface:#fffcf4;--ink:#26382c;--muted:#5f6f62;--ctl:#7a887d;--accent:#3e6b56;--sel:#e9eee5}
+[data-chu-de="dong-co"] {--bg:#eef2e8;--bg2:#e4eee3;--surface:#fcfaf4;--ink:#24312b;--muted:#56655c;--ctl:#76857b;--accent:#3e6b56;--sel:#dae8dd;--btn:#24312b}
+[data-chu-de="toi"] {color-scheme:dark;--bg:#19231f;--bg2:#141c18;--surface:#232f28;--ink:#e7efe8;--muted:#a9b8ad;--ctl:#8c9c92;--accent:#abd2b8;--sel:#2d4034;--btn:#abd2b8;--onbtn:#19231f;--focus:#8db8ff;--warn:#e8c27a;--err:#f4b3a6}
+@media (forced-colors:active) {
+  :root[data-chu-de] {--bg:Canvas;--bg2:Canvas;--surface:Canvas;--ink:CanvasText;--ink2:CanvasText;--muted:CanvasText;--ctl:ButtonText;--line:CanvasText;--line2:Canvas;--accent:LinkText;--sel:Canvas;--btn:Highlight;--onbtn:HighlightText;--focus:Highlight;--warn:CanvasText;--err:CanvasText;--color-toast:Canvas}
+}
+body {margin:0;background:var(--bg)}
+.tkx {font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100%;line-height:1.5}
+.tkx * {box-sizing:border-box}
+.tkx .tk-pg {max-width:1380px;margin:0 auto;padding:48px 30px 90px;display:flex;flex-direction:column;gap:36px}
+.tkx h1 {margin:0;max-width:990px;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:38px;line-height:1.15}
+.tkx h2 {margin:0 0 6px;font-size:21px;font-weight:600}
+.tk-kick {margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tk-lead {margin:12px 0 0;font-size:15px;line-height:1.65;color:var(--ink2);max-width:1080px}
+.tk-sub {margin:0 0 14px;font-size:13px;line-height:1.6;color:var(--muted);max-width:1100px}
+.tk-row {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tk-lbl,.tk-note {font-size:13px;color:var(--muted)}
+.tk-box {border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.tk-app {overflow:hidden;font-size:14px}
+.tk-top {display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.tk-top .crumb {font-size:13px;color:var(--muted)}
+.tk-top h3 {margin:2px 0 0;font-size:19px;font-weight:600}
+.tk-note {margin:8px 0 12px}
+.tk-rules {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}
+.tk-rule {padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.tk-rule b {display:block;margin-bottom:4px}
+.tk-tb {width:100%;border-collapse:collapse;font-size:13px}
+.tk-tb th,.tk-tb td {padding:8px 11px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.tk-tb th {background:var(--bg2);color:var(--ink);font-weight:600}
+.tk-tb tr:last-child td {border-bottom:0}
+.table-wrap {overflow:auto;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+.table-wrap .tk-tb {min-width:590px}
+button,input,select {font:inherit;color:inherit}
+.btn,.dd,input[type="text"] {min-height:32px;padding:4px 11px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface)}
+.btn,.dd,summary,.check {cursor:pointer}
+.btn:hover,.dd:hover,summary:hover,.check:hover {background:var(--sel)}
+.btn.primary {background:var(--btn);color:var(--onbtn);border-color:var(--btn)}
+.btn.danger {border-color:var(--err);color:var(--err)}
+.btn:disabled {cursor:default;opacity:.65}
+a {color:var(--accent);text-underline-offset:3px}
+a.btn {display:inline-flex;align-items:center;text-decoration:none}
+:focus-visible {outline:2px solid var(--focus);outline-offset:2px}
+[hidden] {display:none!important}
+.toolbar {margin:14px 0 8px}
+.toolbar .reset {margin-left:auto}
+.bar,.actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.actions {justify-content:flex-end;margin-top:14px}
+.stack {display:grid;gap:9px}
+.stack > * {margin:0}
+.stage {background:var(--bg2);padding:18px 20px 22px}
+.sheet {max-width:720px;margin:0 auto;padding:18px 20px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+.sheet h4 {margin:0;font-size:17px;font-weight:650}
+.sheet + .sheet {margin-top:10px}
+.sheet p {margin:6px 0}
+.seg {display:flex;flex-wrap:wrap;gap:7px;border:0;padding:0;margin:6px 0}
+.seg legend {padding:0;margin-bottom:6px}
+.seg label,.check {display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:3px 8px;border:1px solid var(--ctl);border-radius:8px}
+.seg label:has(:checked) {background:var(--sel);border-color:var(--accent);font-weight:600}
+.seg label:has(:focus-visible),.check:has(:focus-visible) {outline:2px solid var(--focus);outline-offset:2px}
+input[type="radio"],input[type="checkbox"] {accent-color:var(--accent)}
+.field {display:grid;gap:4px;margin:8px 0;max-width:410px}
+.effects {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0}
+.effects details,.group {border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+summary {min-height:32px;padding:5px 9px;overflow-wrap:anywhere}
+summary b {border-radius:1em;padding:1px 7px;background:var(--sel);color:var(--ink)}
+.scroll-list {max-height:139px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ctl) var(--bg2);margin:0;padding:4px 10px 8px 28px}
+.scroll-list li {padding:3px 0}
+.hint {color:var(--muted);font-size:13px}
+.alert,.toast {padding:9px 11px;border-left:3px solid var(--warn);background:var(--bg2)}
+.error {border-color:var(--err);color:var(--err)}
+.toast {background:var(--color-toast);border-color:var(--accent)}
+.toast .bar {margin-top:5px}
+.row {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.row > :first-child {min-width:0;overflow-wrap:anywhere}
+.row .btn {flex:none}
+.slices {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:8px;padding:12px 16px}
+.slice {min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg)}
+.slice p {margin:3px 0}
+.slice details {margin-top:3px}
+.release {margin-top:12px}
+.release > summary {font-weight:600}
+.release .table-wrap {margin:8px 0}
+.section-nav {display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:13px}
+.section-nav a {display:inline-flex;align-items:center;min-height:28px}
+kbd {font:inherit;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+@media(max-width:650px) {
+  .tkx .tk-pg {padding:24px 12px 44px}
+  .tkx h1 {font-size:30px}
+  .stage {padding:10px}
+  .sheet {padding:12px}
+  .effects {grid-template-columns:1fr}
+}
+</style>
+</head>
+<body class="tkx">
+<main class="tk-pg">
+<header>
+  <p class="tk-kick">Thư viện và Soạn thảo · theo Truyện và kho</p>
+  <h1>Thấy trước chỗ bị ảnh hưởng và biết sẽ quay về đâu sau mỗi thay đổi.</h1>
+  <p class="tk-lead">Một hồ sơ, một cảnh hay một đoạn văn có thể được nhiều nơi sử dụng. Hộp xem trước gom hệ quả theo nhóm. Phần cần tác giả quyết định dẫn đến đúng việc trong Cần xử lý, còn khi mở lại ứng dụng, mốc đã lưu và phần chữ cứu được có lối vào riêng.</p>
+  <div class="tk-row toolbar">
+    <label class="tk-lbl" for="theme">Chủ đề</label>
+    <select class="dd" id="theme">
+      <option value="sang">Sáng</option><option value="giay-am">Giấy ấm</option>
+      <option value="nga">Ngà</option><option value="dong-co">Đồng cỏ</option><option value="toi">Tối</option>
+    </select>
+    <button class="btn reset" type="button" id="reset">Đặt lại</button>
+  </div>
+  <p class="tk-note">Dữ liệu mẫu, không phải hợp đồng. Mọi tác động chỉ hiển thị trong bảng thử.</p>
+  <nav class="section-nav" aria-label="Mục trong bảng">
+    <a href="#luong">Lối mở</a><a href="#xoa">Xóa hồ sơ</a><a href="#doi-ten">Đổi tên</a>
+    <a href="#neo">Gắn lại</a><a href="#mo-lai">Mở lại</a><a href="#hoan-tac">Hoàn tác</a>
+    <a href="#dac-ta">Đặc tả màn</a>
+  </nav>
+</header>
+
+<section id="luong">
+  <h2>1 · Luồng ghép vào A0</h2>
+  <p class="tk-sub">Theo 17 §3, §5.5, §6.1, F7 §3 và F8 §2–4. Các lát cắt ở Truyện «Mùa gió chướng» chỉ minh họa phần lối mở sẽ ghép. Hộp đích nằm ở bảng nguồn ghi trong từng hàng.</p>
+  <div class="tk-box tk-app" data-measure="lối mở">
+    <div class="tk-top"><div><div class="crumb">Mùa gió chướng · Quyển 2</div><h3>Chương, Wiki và Timeline</h3></div></div>
+    <div class="slices">
+      <div class="slice"><b>Chương 12 · Cầu Bến Gió</b><details><summary aria-label="Thêm thao tác cho Chương">⋯</summary><a class="btn" href="#f8-chuong">Xóa Chương…</a></details></div>
+      <div class="slice"><b>Cảnh 12.3 · Ông Sáu ở đầu cầu</b><details><summary aria-label="Thêm thao tác cho cảnh">⋯</summary><a class="btn" href="#f8-canh">Xóa cảnh…</a></details></div>
+      <div class="slice"><b>Ông Sáu · Nhân vật</b><details><summary aria-label="Thêm thao tác cho hồ sơ">⋯</summary><a class="btn" href="#f7-gop">Gộp với hồ sơ khác…</a></details></div>
+      <div class="slice"><b>Có thể trùng hồ sơ «Ông Sáu»</b><p class="hint">Nhân vật · Mùa gió chướng</p><a class="btn" href="#f7-gop">Xem để gộp…</a></div>
+      <div class="slice"><b>Ông Sáu ↔ Hạnh</b><details><summary aria-label="Thêm thao tác cho quan hệ">⋯</summary><a class="btn" href="#f8-quan-he">Gỡ quan hệ…</a></details></div>
+      <div class="slice"><b>Lịch nước</b><p class="hint">Lịch và thời gian thế giới</p><a class="btn" href="#f8-lich">Bỏ lịch này…</a></div>
+    </div>
+  </div>
+  <p class="tk-note">Các lối mở mẫu dẫn đến dòng bàn giao nguồn. Khi ghép, menu ⋯, chuột phải và Shift+F10 mở cùng thứ tự. Hộp đích nhận đúng Chương, cảnh, hồ sơ, cạnh hoặc lịch đang chọn.</p>
+  <div class="table-wrap">
+  <table class="tk-tb">
+    <thead><tr><th>Việc</th><th>Thiết kế đã có</th><th>Lối vào từ A0</th><th>Hiện ở đâu</th><th>Số thao tác</th><th>Lối ra, focus</th><th>Chỗ lệch</th></tr></thead>
+    <tbody>
+      <tr id="f8-chuong"><th scope="row">Xóa Chương</th><td>F8 §2, 18–38; T09 §2–3</td><td>Trang Quyển › hàng Chương › ⋯ › Xóa Chương…; cùng mục ở Mục lục Soạn thảo.</td><td>Xem trước A11 trên trang hiện tại.</td><td>2 mở, 3 xong từ hàng; 4 xong từ Bảng lệnh với hàng đã chọn.</td><td>Hủy/Esc về ⋯. Xong sang hàng kế; Hoàn tác về hàng gốc. Xem trong Cần xử lý nếu có việc gắn lại.</td><td>Giữ danh sách mục vào Lưu trữ; đếm riêng mục đi cùng, lượt cần rà và neo cần gắn lại; lối mở đúng việc. Lượt mệnh đề còn trong Mệnh đề theo F8.</td></tr>
+      <tr id="f8-canh"><th scope="row">Xóa cảnh</th><td>F8 §2, 18–38; A11 §2, 49–53</td><td>Soạn thảo › cột Timeline › hàng cảnh › ⋯ › Xóa cảnh…</td><td>Xem trước A11 tại cột Timeline.</td><td>2 mở, 3 xong từ hàng; 4 xong qua Bảng lệnh có cảnh đã chọn.</td><td>Hủy/Esc về ⋯. Xong focus cảnh kế hoặc tiêu đề cột; Hoàn tác về cảnh gốc.</td><td>Giữ chữ bản văn theo A11; đếm theo nhóm neo và lượt mệnh đề. Cần chốt cách phân loại việc theo F8 và 17 §6.1.</td></tr>
+      <tr id="f7-gop"><th scope="row">Gộp hai hồ sơ</th><td>F7 §3, 88–152; A15 §1, 9–18</td><td>Hồ sơ › ⋯ › Gộp với hồ sơ khác…; hoặc gợi ý «Có thể trùng» khi tạo, Duyệt Wiki, Kiểm tra, Cần xử lý.</td><td>F7 trong cửa sổ lớn A11. Chọn cặp và xem đích trong cùng cửa sổ.</td><td>2 mở từ hồ sơ; 1 từ gợi ý; 4 để xong từ hồ sơ nếu cần chọn một hồ sơ nữa; 2 từ gợi ý với cặp đã điền sẵn. Bảng lệnh mở với hồ sơ đang đứng trong 3.</td><td>Hủy/Esc về nơi mở; xong focus tiêu đề hồ sơ đích. Hoàn tác trả cả cặp; việc lệch dẫn sang Cần xử lý.</td><td>F7 nêu độ khớp thấp cần xác nhận lần hai; đưa cảnh báo vào bước xem trước hiện có, chờ chốt thêm bước riêng nếu cần. Giữ chi tiết và việc tồn theo F7.</td></tr>
+      <tr id="f8-quan-he"><th scope="row">Gỡ quan hệ hai chiều</th><td>F8 §3, 39–59; A18 §2, 60–67</td><td>Quan hệ › khung bên phải › hàng cạnh › ⋯ › Gỡ quan hệ…</td><td>Xem trước A11, hai nửa cạnh trong cùng hộp.</td><td>2 mở, tối thiểu 4 xong nếu cần chọn nửa; mở qua Bảng lệnh khi cạnh đã chọn trong 3.</td><td>Hủy/Esc về ⋯. Xong focus cạnh kế hoặc hồ sơ; có Hoàn tác và lối mở Cần xử lý khi phát sinh việc đối chiếu.</td><td>Giữ các lựa chọn phạm vi của F8. Đếm riêng nửa gỡ, mục suy ra mất và lượt cần đối chiếu. Loại quan hệ là việc riêng.</td></tr>
+      <tr id="f8-lich"><th scope="row">Bỏ lịch đang dùng</th><td>F8 §4, 60–76; A16 §1–2, 22–30, 47–53</td><td>Lịch và thời gian thế giới › chọn lịch › Bỏ lịch này…</td><td>Xem trước A11 trên trang lịch.</td><td>1 mở từ lịch đang chọn, 3 xong nếu cần chọn cách bỏ; 4 gồm chọn lịch. Bảng lệnh mở trong 3 với lịch đang chọn.</td><td>Hủy/Esc về nút mở. Xong focus lịch liền kề; xem đúng cảnh thiếu giờ trong Cần xử lý hoặc khôi phục từ Lưu trữ.</td><td>Đếm riêng cảnh, sự kiện lặp, lịch mượn và cảnh cần xử lý theo F8. Chặn khi còn lịch mượn; hiện đường tách ngay trong A16. Tách lịch là một việc riêng.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="xoa">
+  <h2>2 · Xóa hồ sơ Wiki đang được dùng</h2>
+  <p class="tk-sub">Theo 17 §3, P-T04 #4 (KT-03), A3 F24 và T09 §3, §6. Hai nơi mở dùng chung vỏ xem trước. Hồ sơ đang dùng ưu tiên Lưu trữ. Hộp xác nhận xóa vĩnh viễn bổ sung số chỗ trỏ tới và số việc phải xử lý.</p>
+  <div class="tk-row toolbar"><label class="tk-lbl" for="purge-state">Tình huống</label>
+    <select class="dd" id="purge-state" data-fixture="purge">
+      <option value="archived">Trong Lưu trữ · 30 chỗ dùng</option><option value="active">Hồ sơ đang dùng</option>
+      <option value="empty">Hồ sơ chưa được dùng</option><option value="loading">Đang tính ảnh hưởng</option>
+      <option value="stale">Ảnh hưởng đã đổi</option><option value="readonly">Kho chỉ đọc</option><option value="off">Wiki tắt</option>
+    </select>
+  </div>
+  <div class="tk-box tk-app" data-demo="purge" data-state="archived">
+    <div class="tk-top"><div><div class="crumb">Mùa gió chướng · Wiki</div><h3>Ông Sáu · Nhân vật</h3></div></div>
+    <div class="stage">
+      <div class="sheet" data-panel="archived" data-measure="xóa vĩnh viễn · 30 chỗ">
+        <p class="hint">Thư viện › Lưu trữ</p>
+        <h4>Xóa vĩnh viễn «Ông Sáu»?</h4>
+        <p>Xóa hồ sơ khỏi kho. Không thể hoàn tác.</p>
+        <div class="effects" aria-label="Chỗ đang dùng hồ sơ">
+          <details><summary>Liên kết trong chữ <b>12</b></summary><ol class="scroll-list" tabindex="0" aria-label="12 liên kết trong chữ">
+            <li>Ch. 7 · Người bên sông</li><li>Ch. 7 · Sau cơn mưa</li><li>Ch. 8 · Đầu con nước</li><li>Ch. 8 · Buổi chợ tan</li><li>Ch. 9 · Người viết thư</li><li>Ch. 10 · Về lại bến</li><li>Ch. 11 · Lá thư gấp tư</li><li>Ch. 11 · Bên giếng</li><li>Ch. 12 · Cầu Bến Gió</li><li>Ch. 12 · Dưới chân cầu</li><li>Ch. 13 · Con nước ròng</li><li>Ch. 15 · Mũi ghe</li>
+          </ol></details>
+          <details><summary>Mệnh đề <b>8</b></summary><ol class="scroll-list" tabindex="0" aria-label="8 mệnh đề">
+            <li>Ai giữ lá thư?</li><li>Con đò ở đâu?</li><li>Ai thấy nước dâng?</li><li>Ai đóng cửa chợ?</li><li>Hạnh đã gặp ai?</li><li>Ai là người đưa tin?</li><li>Ai giữ chìa khóa?</li><li>Ai về trước đêm lũ?</li>
+          </ol></details>
+          <details><summary>Quan hệ <b>6</b></summary><ol class="scroll-list" tabindex="0" aria-label="6 quan hệ">
+            <li>Hạnh · cha nuôi</li><li>Bà Tư · láng giềng</li><li>Chị Năm · biết mặt</li><li>Ông Bảy · bạn cũ</li><li>Bé Tí · người đưa đò</li><li>Chợ nổi · làm việc ở</li>
+          </ol></details>
+          <details><summary>Bản ghi theo mốc <b>4</b></summary><ol class="scroll-list" tabindex="0" aria-label="4 bản ghi theo mốc">
+            <li>Ch. 7 · Đến bến</li><li>Ch. 10 · Rời bến</li><li>Ch. 12 · Gặp Hạnh</li><li>Ch. 15 · Giữ con đò</li>
+          </ol></details>
+        </div>
+        <p class="alert"><strong>30 việc</strong> sẽ vào Cần xử lý. Chỗ trỏ tới hồ sơ sẽ hiện «Hồ sơ đã xóa».</p>
+        <div class="actions"><button class="btn" type="button" data-to="closed" data-dismiss>Hủy</button><button class="btn danger" type="button" data-to="deleted">Xóa vĩnh viễn</button></div>
+      </div>
+      <div class="sheet" data-panel="active" data-measure="lưu trữ Wiki" hidden>
+        <h4>Lưu trữ «Ông Sáu»?</h4><p>Hồ sơ rời danh sách đang dùng và có thể khôi phục từ Lưu trữ.</p>
+        <div class="effects" aria-label="Chỗ đang dùng hồ sơ">
+          <p>Liên kết trong chữ <b>12</b></p><p>Mệnh đề <b>8</b></p><p>Quan hệ <b>6</b></p><p>Bản ghi theo mốc <b>4</b></p>
+        </div>
+        <p>30 chỗ vẫn trỏ tới hồ sơ đã lưu trữ.</p>
+        <div class="actions"><button class="btn" type="button" data-to="active-closed" data-dismiss>Hủy</button><button class="btn primary" type="button" data-to="stored">Lưu trữ</button></div>
+      </div>
+      <div class="sheet" data-panel="active-closed" hidden><p>Ông Sáu · Nhân vật</p><button class="btn" type="button" data-to="active">Lưu trữ…</button></div>
+      <div class="sheet toast" data-panel="stored" hidden><p role="status">Đã lưu trữ «Ông Sáu».</p><div class="bar"><button class="btn" type="button" data-to="active-closed">Hoàn tác</button><button class="btn" type="button" data-to="closed">Xem trong Lưu trữ</button></div></div>
+      <div class="sheet" data-panel="closed" hidden><p>Thư viện › Lưu trữ · Ông Sáu</p><button class="btn danger" type="button" data-to="archived">Xóa vĩnh viễn…</button></div>
+      <div class="sheet" data-panel="deleted" hidden><p role="status">Đã xóa vĩnh viễn «Ông Sáu».</p><button class="btn" type="button" data-to="review">Xem 30 việc trong Cần xử lý</button></div>
+      <div class="sheet" data-panel="review" hidden><p class="hint">Thư viện › Cần xử lý</p><h4>Tham chiếu tới «Ông Sáu» · 30 việc</h4><p>Liên kết trong chữ, mệnh đề, quan hệ và bản ghi theo mốc.</p><button class="btn" type="button" data-to="deleted">Quay lại</button></div>
+      <div class="sheet" data-panel="empty" data-measure="xóa vĩnh viễn · 0 chỗ" hidden><h4>Xóa vĩnh viễn «Người giữ đèn»?</h4><p>Chỉ xóa mục này. Không có chỗ đang dùng hồ sơ. Không thể hoàn tác.</p><div class="actions"><button class="btn" type="button" data-to="empty-closed" data-dismiss>Hủy</button><button class="btn danger" type="button" data-to="empty-deleted">Xóa vĩnh viễn</button></div></div>
+      <div class="sheet" data-panel="empty-closed" hidden><p>Thư viện › Lưu trữ · Người giữ đèn</p><button class="btn danger" type="button" data-to="empty">Xóa vĩnh viễn…</button></div>
+      <div class="sheet" data-panel="empty-deleted" hidden><p role="status">Đã xóa vĩnh viễn «Người giữ đèn».</p></div>
+      <div class="sheet" data-panel="loading" hidden><p role="status">Đang kiểm tra các chỗ dùng hồ sơ…</p><button class="btn" type="button" data-to="closed" data-dismiss>Hủy</button></div>
+      <div class="sheet" data-panel="stale" hidden><p class="alert error" role="alert">Các chỗ dùng hồ sơ đã đổi. Xem lại ảnh hưởng trước khi xóa.</p><button class="btn" type="button" data-to="archived">Xem trước lại</button> <button class="btn" type="button" data-to="closed" data-dismiss>Hủy</button></div>
+      <div class="sheet" data-panel="readonly" hidden><p class="alert">Kho chỉ mở đọc. Bạn có thể xem hồ sơ đã lưu trữ.</p></div>
+      <div class="sheet" data-panel="off" hidden><p>Thư viện › Lưu trữ</p><p>Wiki đang tắt ở Truyện này.</p></div>
+    </div>
+  </div>
+  <p class="tk-note">Các nhóm mở riêng, mỗi danh sách cuộn trong nhóm. Nhận thông báo có lối mở Cần xử lý sau khi ghi thành công; xóa vĩnh viễn dùng phản hồi tại hàng hoặc dải trạng thái, theo mức phản hồi của §5.</p>
+</section>
+
+<section id="doi-ten">
+  <h2>3 · Đổi tên hồ sơ</h2>
+  <p class="tk-sub">Theo 17 §6.9, A15 §2 và A11 §3. Dùng một cửa sổ cho hai cách. Sửa tên có thể áp vào chữ ở neo xác nhận. Đổi tên từ mốc thêm tên có hiệu lực trong truyện; thao tác này không sửa bản văn.</p>
+  <div class="tk-row toolbar"><label class="tk-lbl" for="rename-state">Tình huống</label>
+    <select class="dd" id="rename-state" data-fixture="rename">
+      <option value="edit">Có chỗ đã xác nhận</option><option value="empty">Chưa có chỗ đã xác nhận</option>
+      <option value="loading">Đang tìm chỗ dùng</option><option value="stale">Neo đã đổi</option>
+      <option value="readonly">Kho chỉ đọc</option><option value="off">Wiki tắt</option>
+    </select>
+  </div>
+  <div class="tk-box tk-app" data-demo="rename" data-state="edit" data-mode="retro">
+    <div class="tk-top"><div><div class="crumb">Mùa gió chướng · Wiki · Nhân vật ở bến</div><h3>Đổi tên «Ông Sáu»</h3></div></div>
+    <div class="stage">
+      <form class="sheet" data-panel="edit" data-measure="đổi tên" autocomplete="off">
+        <fieldset class="seg"><legend>Cách đổi tên</legend>
+          <label><input type="radio" name="rename-mode" value="retro" checked>Sửa tên</label>
+          <label><input type="radio" name="rename-mode" value="dated">Đổi tên từ mốc…</label>
+        </fieldset>
+        <label class="field" for="new-name">Tên mới <input type="text" id="new-name" value="Ông Sáu Bến Gió" pattern=".*\S.*" data-first required></label>
+        <div data-mode-panel="retro">
+          <p class="hint">Sửa tên trên hồ sơ. Chỉ thay chữ nếu bật tùy chọn bên dưới.</p>
+          <div class="bar">
+            <label class="check"><input type="checkbox" id="alias" checked>Giữ tên cũ làm bí danh</label>
+            <label class="check"><input type="checkbox" id="replace" checked>Thay chữ ở 30 vị trí</label>
+          </div>
+          <div data-replacement>
+            <p><b>30 vị trí sẽ thay</b> · chỉ các neo đã xác nhận của hồ sơ này.<br>Ông Sáu → <span id="preview-name">Ông Sáu Bến Gió</span></p>
+            <div class="effects">
+              <details><summary>Quyển 1 <b>10</b></summary><ol class="scroll-list" tabindex="0" aria-label="10 vị trí ở Quyển 1">
+                <li>Ch. 1 · Bên mép nước</li><li>Ch. 1 · Người chèo ghe</li><li>Ch. 2 · Mùa gió về</li><li>Ch. 2 · Tiếng gọi bên kia</li><li>Ch. 3 · Bến cũ</li><li>Ch. 4 · Nước đục</li><li>Ch. 4 · Con đò nhỏ</li><li>Ch. 5 · Chợ chiều</li><li>Ch. 6 · Đèn bão</li><li>Ch. 6 · Chỗ trống ven sông</li>
+              </ol></details>
+              <details><summary>Quyển 2 <b>20</b></summary><ol class="scroll-list" tabindex="0" aria-label="20 vị trí ở Quyển 2">
+                <li>Ch. 7 · Cây bần</li><li>Ch. 7 · Người bên sông</li><li>Ch. 7 · Sau cơn mưa</li><li>Ch. 8 · Đầu con nước</li><li>Ch. 8 · Buổi chợ tan</li><li>Ch. 9 · Người viết thư</li><li>Ch. 9 · Bên kia bờ</li><li>Ch. 10 · Về lại bến</li><li>Ch. 10 · Bóng xuồng</li><li>Ch. 11 · Lá thư gấp tư</li><li>Ch. 11 · Bên giếng</li><li>Ch. 12 · Cầu Bến Gió</li><li>Ch. 12 · Dưới chân cầu</li><li>Ch. 12 · Tiếng máy đò xa dần</li><li>Ch. 13 · Con nước ròng</li><li>Ch. 13 · Cái neo gãy</li><li>Ch. 14 · Ngọn đèn dầu</li><li>Ch. 14 · Sân gạch sau trận mưa đêm qua</li><li>Ch. 15 · Mũi ghe</li><li>Ch. 16 · Người ở lại</li>
+              </ol></details>
+            </div>
+          </div>
+          <p class="hint">Hồ sơ trùng tên và chữ chưa xác nhận giữ nguyên.</p>
+        </div>
+        <div data-mode-panel="dated" hidden>
+          <label class="field" for="rename-point">Mốc đổi tên
+            <select class="dd" id="rename-point">
+              <option value="">Chọn mốc…</option><option>Ch. 12 · Cầu Bến Gió</option><option>Ch. 13 · Con nước ròng</option>
+              <option>Ch. 14 · Ngọn đèn dầu</option><option>Ch. 15 · Mũi ghe</option>
+            </select>
+          </label>
+          <p class="alert">Tên cũ vẫn tra được. Tên mới có hiệu lực từ mốc đã chọn. 0 vị trí trong bản văn bị thay.</p>
+        </div>
+        <div class="actions"><button class="btn" type="button" data-to="closed" data-dismiss>Hủy</button><button class="btn primary" type="submit" id="rename-apply">Lưu tên</button></div>
+      </form>
+      <div class="sheet" data-panel="closed" hidden><p>Wiki › Ông Sáu</p><button class="btn" type="button" data-to="edit">Đổi tên…</button></div>
+      <div class="sheet toast" data-panel="saved" hidden><p role="status" id="rename-result">Đã đổi tên «Ông Sáu».</p><button class="btn" type="button" data-to="undone">Hoàn tác</button></div>
+      <div class="sheet" data-panel="undone" hidden><p role="status" id="rename-undone">Đã khôi phục tên «Ông Sáu» và 30 vị trí.</p><button class="btn" type="button" data-to="edit">Đổi tên…</button></div>
+      <form class="sheet" data-panel="empty" hidden><h4>Sửa tên «Bà Tư»</h4><label class="field" for="empty-name">Tên mới <input type="text" id="empty-name" value="Bà Tư Bến Chợ" pattern=".*\S.*" data-first required></label><label class="check"><input type="checkbox" checked>Giữ tên cũ làm bí danh</label><p>Chưa có vị trí đã xác nhận. Chỉ cập nhật tên hồ sơ.</p><div class="actions"><button class="btn" type="button" data-to="empty-closed" data-dismiss>Hủy</button><button class="btn primary" type="submit">Lưu tên</button></div></form>
+      <div class="sheet" data-panel="empty-closed" hidden><p>Wiki › Bà Tư</p><button class="btn" type="button" data-to="empty">Đổi tên…</button></div>
+      <div class="sheet toast" data-panel="empty-saved" hidden><p role="status">Đã đổi tên «Bà Tư».</p><button class="btn" type="button" data-to="empty-closed">Hoàn tác</button></div>
+      <div class="sheet" data-panel="loading" hidden><p role="status">Đang tìm các vị trí đã xác nhận…</p><button class="btn" type="button" data-to="closed" data-dismiss>Hủy</button></div>
+      <div class="sheet" data-panel="stale" hidden><p class="alert error" role="alert">Bản văn đã đổi ở vị trí cần thay. Xem lại danh sách trước khi lưu.</p><button class="btn" type="button" data-to="edit">Xem trước lại</button> <button class="btn" type="button" data-to="closed" data-dismiss>Hủy</button></div>
+      <div class="sheet" data-panel="readonly" hidden><p class="alert">Kho chỉ mở đọc. Tên và bí danh vẫn xem được trong hồ sơ.</p></div>
+      <div class="sheet" data-panel="off" hidden><p>Wiki đang tắt ở Truyện này.</p></div>
+    </div>
+  </div>
+  <p class="tk-note">Mẫu đã bật «Thay chữ» để kiểm 30 vị trí. Khi mở thật, đề xuất bỏ chọn mặc định. Khi tắt, chỉ đổi tên hồ sơ và bí danh theo lựa chọn.</p>
+</section>
+
+<section id="neo">
+  <h2>4 · Neo cần gắn lại</h2>
+  <p class="tk-sub">Theo 17 §6.1, A12 §4 và trang Cần xử lý ở P-T18. Lát cắt chỉ thêm tên nhóm, dấu hiệu mất đoạn và lối gắn lại ở đúng hàng.</p>
+  <div class="tk-box tk-app" data-demo="anchor" data-state="open" data-measure="neo · lát cắt">
+    <div class="tk-top"><div><div class="crumb">Mùa gió chướng · Thư viện › Cần xử lý</div><h3>Neo cần gắn lại</h3></div></div>
+    <div class="stage">
+      <div class="sheet">
+        <div class="row"><span><b>Cầu Bến Gió · Ông Sáu ở đầu cầu</b><br><span class="hint">Đoạn gốc đã bị xóa · Bản văn</span></span><a class="btn" href="#f6-neo">Gắn lại…</a></div>
+        <div class="row"><span><b>Ngọn đèn dầu · Ngồi chờ nước xuống</b><br><span class="hint">Vị trí chưa xác định · Dàn ý</span></span><a class="btn" href="#f6-neo">Gắn lại…</a></div>
+      </div>
+    </div>
+  </div>
+  <p class="tk-note">Lát cắt dẫn tới dòng luồng của bộ chọn. Giữ mốc và trích dẫn gốc để đối chiếu. Nếu đoạn đã mất và chưa có một vị trí chắc chắn, để việc chờ tới khi tác giả chọn vị trí mới.</p>
+  <div class="table-wrap"><table class="tk-tb">
+    <thead><tr><th>Việc</th><th>Thiết kế đã có</th><th>Lối vào từ A0</th><th>Hiện ở đâu</th><th>Số thao tác</th><th>Lối ra, focus</th><th>Chỗ lệch</th></tr></thead>
+    <tbody><tr id="f6-neo"><th scope="row">Gắn lại neo lệch hoặc mất đoạn</th><td>P-T18 · Cần xử lý; A12 §4, 65–74; 17 §6.1, 303–315</td><td>Từ Thư viện › Cần xử lý › Gắn lại…; hoặc thông báo › Xem trong Cần xử lý › Gắn lại…</td><td>Cửa sổ A11, bộ chọn A12 theo Doc và vai trò của lần gắn gốc. Mở mốc gốc trong khung xem trước; lấy vùng mới từ bản đang làm việc.</td><td>3 mở từ thanh điều hướng; 3 từ hàng để chọn vùng và lưu, tính cả nút Gắn lại; tối thiểu 5 từ thanh điều hướng. Từ Bảng lệnh mở Cần xử lý trong 3 rồi thêm lối theo hàng.</td><td>Esc/Hủy về nút mở. Lưu xong focus hàng kế hoặc tiêu đề nhóm. Hoàn tác giữ hai mốc lịch sử, trả việc về đúng hàng nếu lần gắn mới vẫn hoàn tác được.</td><td>Chưa vẽ trang hoặc bộ chọn riêng. Không gắn tự động vào đoạn gần nhất hay vào Chương. Chương chỉ là ngữ cảnh để tìm; ứng viên chỉ được tự dùng nếu 17 §6.1 cho phép.</td></tr></tbody>
+  </table></div>
+</section>
+
+<section id="mo-lai">
+  <h2>5 · Mở lại sau khi tắt đột ngột</h2>
+  <p class="tk-sub">Theo 17 §5.2, 16 dòng 42–54, 88–94 và A19 §2. Mở mốc đã lưu trước. Khi còn bản cứu cục bộ, tác giả xem trước khi chép phần viết vào đúng đích hoặc đối chiếu khi bản đang mở đã đổi.</p>
+  <div class="tk-row toolbar"><label class="tk-lbl" for="recovery-state">Tình huống</label>
+    <select class="dd" id="recovery-state" data-fixture="recovery">
+      <option value="ready">Có phần chữ cứu được</option><option value="conflict">Bản hiện tại đã đổi</option>
+      <option value="no-buffer">Không có phần chữ cứu được</option><option value="missing">Chưa có vị trí hợp lệ</option>
+      <option value="loading">Đang mở lại</option><option value="read-error">Lỗi đọc điểm Viết tiếp</option><option value="locked">Kho đang bị giữ</option>
+      <option value="readonly">Kho chỉ đọc</option><option value="off">Công cụ ở tab phụ đã tắt</option>
+      <option value="many">Nhiều tab và tên dài</option>
+    </select>
+  </div>
+  <div class="tk-box tk-app" data-demo="recovery" data-state="ready">
+    <div class="tk-top"><div><div class="crumb">Lilikan · Mùa gió chướng › Quyển 2</div><h3>Mở lại phiên viết</h3></div></div>
+    <div class="stage">
+      <div class="sheet" data-panel="ready" data-measure="mở lại · có bản cứu">
+        <h4>Đã mở lại theo lần lưu lúc 14:32</h4>
+        <div class="row"><span><b>Chương 12 · Cầu Bến Gió</b><br><span class="hint">Tab đang viết · Cảnh 12.3, cuối đoạn</span></span><button class="btn" type="button" data-to="continue">Viết tiếp</button></div>
+        <details class="group"><summary>Tab đã mở lại <b>2</b></summary><ul class="scroll-list"><li>Cầu Bến Gió · Soạn thảo</li><li>Ông Sáu · Wiki · chỉ đọc</li></ul></details>
+        <p class="alert">Có phần chữ cứu được sau lần lưu này. Bạn có thể viết tiếp theo bản đã lưu và xem bản cứu sau.</p>
+        <div class="actions"><button class="btn primary" type="button" data-to="preview">Xem phần chưa lưu</button></div>
+      </div>
+      <div class="sheet" data-panel="preview" data-measure="mở lại · xem bản cứu" hidden>
+        <h4>Phần chưa lưu · Cầu Bến Gió</h4><p class="hint">Bản đã lưu lúc 14:32 · Cảnh 12.3</p>
+        <p class="alert">«Gió thổi giạt tiếng mái chèo. Hạnh dừng lại dưới chân cầu, nghe ông Sáu gọi.»</p><p>Áp dụng vào bản đang viết. Bạn vẫn cần lưu phần vừa khôi phục.</p>
+        <div class="actions"><button class="btn" type="button" data-to="ready" data-dismiss>Để sau</button><button class="btn primary" type="button" data-to="applied">Áp dụng phần cứu được</button></div>
+      </div>
+      <div class="sheet" data-panel="applied" hidden><p role="status">Đã đưa phần cứu được vào bản đang viết. Chưa lưu.</p><button class="btn" type="button" data-to="writing">Về chỗ viết</button></div>
+      <div class="sheet" data-panel="writing" hidden><h4>Cầu Bến Gió · Cảnh 12.3</h4><p>Đã đưa phần cứu được vào bản đang viết. Chưa lưu.</p></div>
+      <div class="sheet" data-panel="continue" hidden><h4>Cầu Bến Gió</h4><p>Cảnh 12.3 · Chỗ đang viết</p><button class="btn" type="button" data-to="preview">Xem phần chưa lưu</button></div>
+      <div class="sheet" data-panel="conflict" data-measure="mở lại · đầu đã đổi" hidden><h4>Bản đang mở đã thay đổi</h4><p>Có phần chữ cứu được từ mốc 14:32. Mở đối chiếu để chọn phần cần giữ.</p><div class="actions"><button class="btn" type="button" data-to="conflict-continue" data-dismiss>Viết tiếp theo bản đã lưu</button><button class="btn primary" type="button" data-to="compare">Mở đối chiếu</button></div></div>
+      <div class="sheet" data-panel="compare" hidden><h4>Cầu Bến Gió · Đối chiếu</h4><p><b>Bản đang mở</b> · «Hạnh dừng lại dưới chân cầu.»</p><p><b>Phần cứu được</b> · «Gió thổi giạt tiếng mái chèo. Hạnh dừng lại dưới chân cầu, nghe ông Sáu gọi.»</p><div class="actions"><button class="btn" type="button" data-to="conflict" data-dismiss>Quay lại</button></div></div>
+      <div class="sheet" data-panel="conflict-continue" hidden><h4>Cầu Bến Gió · Bản đã lưu</h4><button class="btn" type="button" data-to="compare">Mở đối chiếu</button></div>
+      <div class="sheet" data-panel="no-buffer" hidden><h4>Đã mở lại theo lần lưu lúc 14:32</h4><p>Không tìm thấy phần chữ cứu được sau lần lưu này.</p><button class="btn" type="button" data-to="clean-continue">Viết tiếp</button></div>
+      <div class="sheet" data-panel="clean-continue" hidden><h4>Cầu Bến Gió · Bản đã lưu</h4><p>Chương 12 · Cảnh 12.3</p></div>
+      <div class="sheet" data-panel="missing" hidden><h4>Chưa có chỗ viết để mở lại</h4><p>Chọn bản thảo trong Thư viện để tiếp tục.</p><button class="btn" type="button" data-to="library">Về Thư viện</button></div>
+      <div class="sheet" data-panel="library" hidden><h4>Thư viện · Mùa gió chướng</h4><p>Bản thảo của Truyện</p></div>
+      <div class="sheet" data-panel="loading" hidden><p role="status">Đang mở lại chỗ bạn đang viết…</p></div>
+      <div class="sheet" data-panel="read-error" hidden><p class="alert error" role="alert">Chưa đọc được vị trí viết tiếp.</p><button class="btn" type="button" data-to="ready">Đọc lại</button> <button class="btn" type="button" data-to="library">Chọn trong Thư viện</button></div>
+      <div class="sheet" data-panel="locked" hidden><p class="alert error" role="alert">Kho đang bị một chương trình khác giữ.</p><p>Đóng chương trình đó rồi thử lại.</p><button class="btn" type="button" data-to="ready">Thử lại</button></div>
+      <div class="sheet" data-panel="readonly" hidden><p class="alert">Kho chỉ mở đọc. Bạn vẫn có thể xem phần chữ cứu được.</p><button class="btn" type="button" data-to="read-preview">Xem phần chưa lưu</button></div>
+      <div class="sheet" data-panel="read-preview" hidden><h4>Phần chưa lưu · Chỉ đọc</h4><p>«Gió thổi giạt tiếng mái chèo.»</p><button class="btn" type="button" data-to="readonly" data-dismiss>Quay lại</button></div>
+      <div class="sheet" data-panel="off" hidden><h4>Đã mở lại theo lần lưu lúc 14:32</h4><p>Chương 12 · Cầu Bến Gió</p><button class="btn" type="button" data-to="clean-continue">Viết tiếp</button></div>
+      <div class="sheet" data-panel="many" data-measure="mở lại · tab tên dài" hidden>
+        <h4>Đã mở lại theo lần lưu lúc 14:32</h4>
+        <div class="row"><span><b>Cầu Bến Gió vào đêm nước dâng, khi người ở bến đợi con đò cuối cùng quay về</b><br><span class="hint">Tab đang viết · Cảnh 12.3, cuối đoạn</span></span><button class="btn" type="button" data-to="continue">Viết tiếp</button></div>
+        <details class="group"><summary>Tab đã mở lại <b>6</b></summary><ul class="scroll-list" tabindex="0" aria-label="6 tab đã mở lại"><li>Cầu Bến Gió vào đêm nước dâng, khi người ở bến đợi con đò cuối cùng quay về</li><li>Ngọn đèn dầu ở cuối bờ kè · Soạn thảo</li><li>Hạnh và ông Sáu · Wiki</li><li>Giờ nước ròng dưới chân cầu · Timeline</li><li>Bản nháp tiếng Anh · Đối chiếu</li><li>Bến đợi khi trời vừa hửng · Tài liệu</li></ul></details>
+        <div class="actions"><button class="btn primary" type="button" data-to="preview">Xem phần chưa lưu</button></div>
+      </div>
+    </div>
+  </div>
+  <p class="tk-note">Quyền sửa và vị trí được kiểm lại trước khi trả focus về vùng viết. Tab phụ chỉ mở khi còn hợp lệ. Nếu mất neo con trỏ, dùng vị trí dự phòng trên đúng bản đã chọn theo 16; khi đọc điểm lỗi, hiện Thử lại và giữ đích cũ.</p>
+</section>
+
+<section id="hoan-tac">
+  <h2>6 · Hoàn tác thao tác cấu trúc</h2>
+  <p class="tk-sub">Theo 17 §5.5 và A11 §2. Đề xuất hẹp cho giao diện lượt đầu: hoàn tác một lượt nghiệp vụ nguyên vẹn trong phiên đang mở. Lịch sử giao dịch vẫn dùng để kiểm xung đột và phục hồi theo hợp đồng.</p>
+  <div class="tk-box tk-app" data-demo="undo" data-state="done" data-measure="hoàn tác · lát cắt">
+    <div class="tk-top"><div><div class="crumb">Mùa gió chướng · Soạn thảo</div><h3>Sau một lượt gộp</h3></div></div>
+    <div class="stage">
+      <div class="sheet toast" data-panel="done"><p role="status">Đã gộp «Ông lái đò» vào «Ông Sáu».</p><div class="bar"><button class="btn" type="button" data-to="undone">Hoàn tác</button><button class="btn" type="button" data-to="review-merge">Xem trong Cần xử lý</button></div></div>
+      <div class="sheet" data-panel="review-merge" hidden><p class="hint">Thư viện › Cần xử lý</p><h4>Cần đối chiếu · Lượt gộp vào Ông Sáu</h4><button class="btn" type="button" data-to="done">Quay lại</button></div>
+      <div class="sheet" data-panel="undone" hidden><p role="status">Đã hoàn tác lượt gộp. Hai hồ sơ và các chỗ trỏ về như trước.</p></div>
+    </div>
+  </div>
+  <p class="tk-note">Lát cắt thông báo, không vẽ trang Lịch sử cấu trúc. Khi quyền, mốc hay vị trí đã xung đột, giữ cả thao tác đã ghi và dữ liệu mới; đưa lý do tại chỗ, cho xem lại nguồn.</p>
+  <div class="tk-rules">
+    <div class="tk-rule"><b>Một lượt cấu trúc</b>Hoàn tác một lượt đã commit, còn hợp lệ trong phiên và đúng phạm vi. Dời, gom, đổi thứ tự theo một biên nhận. Lượt gộp trả ID, chuyển hướng, trường và mọi tham chiếu của lượt; lượt đổi tên trả tên, bí danh và đúng số vị trí đã thay. Lượt xóa mềm, gỡ quan hệ hay bỏ lịch theo F7, F8, T09 và bên sở hữu.</div>
+    <div class="tk-rule"><b>Thứ tự và nơi dùng phím</b>Một bước cấu trúc gần nhất còn hợp lệ tại phạm vi đang đứng; có thể làm lại lượt đó nếu lõi còn cho phép theo 17 §5.5. Ctrl+Z trong vùng gõ luôn là hoàn tác sửa chữ; dùng Hoàn tác trên thông báo hoặc lệnh theo ngữ cảnh khi focus ngoài vùng gõ. Ctrl+Y theo cùng ranh giới.</div>
+    <div class="tk-rule"><b>Qua lần mở lại</b>Lượt đầu không đưa Hoàn tác cấu trúc qua phiên vào giao diện. Mục đã vào Lưu trữ dùng Khôi phục của T09. Xóa vĩnh viễn không có Hoàn tác. Giữ dấu lịch sử của lõi và căn cứ đã ghim theo 17.</div>
+  </div>
+</section>
+
+<section id="dac-ta">
+  <h2>7 · Đặc tả màn</h2>
+  <p class="tk-sub">Theo 17 §3, §5.2, §5.5, §6.1, §6.9 và quy trình thiết kế §8.2. Các khối dưới nối đúng mẫu nguồn, hành vi, số đo và dữ liệu của từng màn mới hoặc lát cắt thay đổi.</p>
+
+  <details class="release" open>
+    <summary>Xem trước Lưu trữ và xác nhận Xóa vĩnh viễn hồ sơ</summary>
+    <ol>
+      <li><b>Màn.</b> Wiki theo Truyện hoặc phạm vi hồ sơ được quyền dùng. Lát cắt §2 trên T09 và A3 F24; hậu quả xóa đi vào Cần xử lý theo phạm vi tương ứng.</li>
+      <li><b>Lối vào và lối ra.</b> Xem §9. Hủy/Esc về nút mở. Lưu trữ hoặc xóa xong focus hàng kế, nếu hết hàng về tên nhóm. Hoàn tác Lưu trữ về hàng cũ. Mở Cần xử lý về mục đầu của đúng lượt xóa, quay lại giữ lọc Lưu trữ.</li>
+      <li><b>Bố cục.</b> A11 một lớp. Tên hồ sơ → hệ quả → bốn nhóm có số → số việc tiếp theo → chân hộp. Nhóm có mục mở được, cao giới hạn và cuộn riêng; trạng thái chưa có mục dùng «Chỉ xóa mục này» theo T09. Mở xác nhận vào Hủy, mở xem trước vào Hủy theo T09. Xóa Wiki không đòi gõ tên, T09 chỉ yêu cầu gõ tên với Truyện.</li>
+      <li><b>Thành phần tái dùng.</b> Button, MenuButton cùng ContextMenu, Dialog; dải đếm A3 F24, phản hồi T09, danh sách cuộn và khối thu gọn A1.1. Thành phần mới: nội dung riêng cho F24 đã có, dùng đúng bốn nhóm KT-03.</li>
+      <li><b>Bảng tương tác.</b> Các hàng «Lưu trữ và xóa» ở §10.</li>
+      <li><b>Phím mới.</b> 0. A6, T09 và A11; IME đang ghép thì nhận Esc, Enter và mũi tên trước ứng dụng.</li>
+      <li><b>Trạng thái.</b> Bình thường «30 việc sẽ vào Cần xử lý»; trống trước khi tạo và sau lọc dùng T09 «Chưa có mục lưu trữ» / «Không tìm thấy mục khớp»; hồ sơ không ai dùng «Chỉ xóa mục này»; tải «Đang kiểm tra các chỗ dùng hồ sơ…»; lỗi xung đột «Các chỗ dùng hồ sơ đã đổi» kèm Xem trước lại; kho chỉ đọc «Kho chỉ mở đọc»; kho khóa về A19 «Kho đang bị một chương trình khác giữ»; Wiki tắt ẩn lối mở của Wiki; 30 mục gom nhóm, tên dài xuống dòng; dùng năm chủ đề và Tương phản cao Windows.</li>
+      <li><b>Chỉ số.</b> F5 ghi thiếu hộp đúng loại, nên đường cũ đến hộp riêng và số đo cũ là «—». Số đo mẫu xem §11. Ở Lưu trữ, xóa vĩnh viễn 2 thao tác đến kết quả; Xem trong Cần xử lý thêm 1. Nhóm không cần mở khi chỉ đọc tổng.</li>
+      <li><b>Bảng đối chiếu dữ liệu.</b><div class="table-wrap"><table class="tk-tb"><thead><tr><th>Chữ, số</th><th>Nguồn</th></tr></thead><tbody>
+        <tr><td>Tên và vòng đời hồ sơ</td><td>17 §3: wiki_profiles, objects, archive_ops; Lưu trữ qua vault_archive.</td></tr>
+        <tr><td>Bốn số và tổng việc thực sự sẽ tạo</td><td>17 §3: wiki_text_links, prop_participants, rel_relations, moc_fact_states là các nguồn liên quan; số việc từ kế hoạch của những bên sở hữu. Ví dụ 12 + 8 + 6 + 4 và 30 việc là dữ liệu mẫu, không lấy tổng chỗ dùng thay số việc từ hợp đồng.</td></tr>
+        <tr><td>«Hồ sơ đã xóa», Xem trong Cần xử lý</td><td>KT-03 chốt dấu purged_stub và một việc cho mỗi giá trị còn trỏ. Cần chốt hợp đồng preview, biên nhận gắn các việc thuộc đúng lượt xóa và chữ dịch cho lỗi conflict.state. Trang nhận kết quả thuộc P-T18.</td></tr>
+      </tbody></table></div></li>
+    </ol>
+  </details>
+
+  <details class="release" open>
+    <summary>Đổi tên hồ sơ</summary>
+    <ol>
+      <li><b>Màn.</b> Hộp Đổi tên hồ sơ, §3, trên hồ sơ Wiki hợp lệ ở Truyện hoặc Dùng chung.</li>
+      <li><b>Lối vào và lối ra.</b> §9. Đóng trả focus nút đã mở trong hồ sơ. Xong focus tên hồ sơ, giữ tab và vị trí. Hoàn tác giữ focus tên hồ sơ và đọc kết quả cạnh đó.</li>
+      <li><b>Bố cục.</b> A11 một lớp. Cách đổi → tên mới → bí danh và lựa chọn thay chữ hoặc chọn mốc → xem trước → nút Lưu. Ở màn nhỏ danh sách ở dưới nhóm đã mở. Khi chọn mốc, dùng A12 ngay tại trường trong cửa sổ; cần xem mốc thì mở ngăn xem trước trong cùng hộp.</li>
+      <li><b>Thành phần tái dùng.</b> Dialog, Button, TextField, Checkbox, Dropdown, thẻ thu gọn A1.1, nhóm đếm A3 F24. <b>Thành phần mới.</b> Hộp Đổi tên hồ sơ kết hợp hai cách trên cùng vỏ A3/A11; tên hồi tố luôn phân biệt với bí danh/hiệu lực theo mốc.</li>
+      <li><b>Bảng tương tác.</b> Các hàng «Đổi tên» ở §10.</li>
+      <li><b>Phím mới.</b> 0. Tab, Space, phím A12 và Esc theo A6. Tôn trọng Telex/VNI; IME chốt trước khi kiểm tên hoặc xử lý Enter, Esc và mũi tên.</li>
+      <li><b>Trạng thái.</b> Bình thường «30 vị trí sẽ thay»; không có neo «Chưa có vị trí đã xác nhận»; lọc mốc rỗng «Không có mốc khớp» và Bỏ lọc theo A12; tải «Đang tìm các vị trí đã xác nhận…»; lỗi conflict.stale «Bản văn đã đổi ở vị trí cần thay» và Xem trước lại giữ tên đã nhập; kho chỉ đọc/khóa như §2; Wiki tắt ẩn lệnh; nhiều vị trí gom theo Quyển và cuộn, hồ sơ trùng tên tách bằng ngữ cảnh; năm chủ đề và Tương phản cao.</li>
+      <li><b>Chỉ số.</b> Hộp trước chưa có trong F5. Sau xem §11. Việc dùng thường xuyên vẫn là sửa tên trên hồ sơ; thao tác bổ sung thay chữ hoặc chọn mốc là việc chuyên biệt, có Bảng lệnh.</li>
+      <li><b>Bảng đối chiếu dữ liệu.</b><div class="table-wrap"><table class="tk-tb"><thead><tr><th>Chữ, số</th><th>Nguồn</th></tr></thead><tbody>
+        <tr><td>Hồ sơ đang sửa, tên cũ, tên mới, bí danh</td><td>17 §3, §6.9: wiki_profiles, wiki_names; phân biệt bằng ID và phạm vi được phép, không theo chữ trùng.</td></tr>
+        <tr><td>30 vị trí, nhóm theo Quyển, đoạn có thể sửa</td><td>17 §6.1, §6.9: wiki_text_links.confirm_code = confirmed, lần gắn từ text_anchors/anchor_revisions, đối chiếu revision/đầu nguồn. Chỉ đếm vị trí thật sự thay, loại trùng và đánh dấu neo lỗi thời.</td></tr>
+        <tr><td>Tên hiệu lực từ mốc và biên nhận hoàn tác</td><td>Cần chốt hợp đồng biểu diễn mốc theo ngữ cảnh, danh sách neo trả từ preview, quyền ghi nhiều Doc và một biên nhận nguyên tử để trả đủ tên, bí danh, số vị trí; conflict.stale lấy câu dịch từ danh mục khi dựng.</td></tr>
+      </tbody></table></div></li>
+    </ol>
+  </details>
+
+  <details class="release" open>
+    <summary>Mở lại phiên viết</summary>
+    <ol>
+      <li><b>Màn.</b> Khối sau khi mở kho, §5, phạm vi trên máy, theo Truyện/Doc/nhánh và quyền tại đích. Tái dùng A19 khi WebView sống; xử lý WebView chết hoặc kho bị khóa theo A19.</li>
+      <li><b>Lối vào và lối ra.</b> §9. Mở lại vị trí đã lưu tự động, báo không chặn viết. Xem phần chưa lưu mở khung xem trước; Esc/Để sau về nút mở, ứng viên còn đó. Xong đưa focus vào vị trí hợp lệ trong vùng viết. Mất điểm nhưng Doc hợp lệ thì mở vị trí dự phòng, thành công với điểm rỗng thì về Thư viện.</li>
+      <li><b>Bố cục.</b> Dải vị trí đã lưu, tab chính, thời điểm và vị trí, danh sách tab phụ thu gọn, dải bản cứu và nút xem. Dùng khung Phụ/đối chiếu đã có khi đầu đã đổi. Hiển thị trước khi cho áp và thông báo trạng thái chưa lưu tại nơi viết. Giữ bản cứu đến khi ghi bền, tác giả bỏ theo luồng đã chốt hoặc có bản cứu thay thế đủ căn cứ.</li>
+      <li><b>Thành phần tái dùng.</b> A19 2a/2b/2d và màn kho khóa; Button, EmptyState, LoadingState, ErrorState, Tabs, L3 và A13 (khung Phụ/đối chiếu). <b>Thành phần mới.</b> Khối khôi phục phiên sau gián đoạn, tách mốc đã lưu, tab hợp lệ và phần chữ cứu được.</li>
+      <li><b>Bảng tương tác.</b> Các hàng «Mở lại» ở §10.</li>
+      <li><b>Phím mới.</b> 0. Tab/Enter trên nút, Esc đóng phần xem, Ctrl+Z của vùng viết chỉ áp sau khi phần cứu đã vào editor và chưa lưu; vẫn nhường phím cho IME như A6.</li>
+      <li><b>Trạng thái.</b> «Đã mở lại theo lần lưu lúc 14:32»; trống «Chưa có chỗ viết để mở lại» hoặc «Không tìm thấy phần chữ cứu được»; lọc không áp dụng vì không có ô lọc; tải «Đang mở lại chỗ bạn đang viết…»; lỗi đọc mốc giữ đích và nút Đọc lại; khóa A19 với Thử lại, chỉ đọc giữ nút xem nhưng không cho áp; đầu đổi dùng Đối chiếu; công cụ tắt thì tab phụ bị loại, Doc chính vẫn mở; tab dài gom/thu gọn; năm chủ đề và Tương phản cao Windows.</li>
+      <li><b>Chỉ số.</b> A19 2d đã có dải sự cố, 1 nút Đã hiểu; chưa có lối xem/áp phần cứu. Sau xem §11; 0 thao tác cho mốc lưu, 1 để xem, 2 để áp nếu đầu còn khớp.</li>
+      <li><b>Bảng đối chiếu dữ liệu.</b><div class="table-wrap"><table class="tk-tb"><thead><tr><th>Chữ, số</th><th>Nguồn</th></tr></thead><tbody>
+        <tr><td>Chương, Doc/nhánh, revision, vị trí và cuộn</td><td>ed_resume_get / ed_resume_set, local_resume_points; doc_heads và doc_revisions (17 §3, §5.2). Hiện giờ lưu bền nếu có căn cứ, không suy từ giờ mở.</td></tr>
+        <tr><td>Tab còn mở và khung phụ</td><td>16 dòng 88–94 và L3. Cần chốt trường danh sách tab và thứ tự, phân biệt tab chính với khung tham chiếu, phạm vi dữ liệu cục bộ và dấu tắt đột ngột.</td></tr>
+        <tr><td>Phần chưa lưu, Xem/Áp dụng hoặc Đối chiếu</td><td>17 §5.2 giữ đích và base_revision_id của bộ đệm cứu nếu khả dụng. Cần chốt hợp đồng đọc/áp/phát hiện bản cứu và thông báo lỗi đọc. Khi chưa có tính năng hoặc không thấy ứng viên thì chỉ hiện thông tin mốc đã lưu.</td></tr>
+      </tbody></table></div></li>
+    </ol>
+  </details>
+
+  <details class="release">
+    <summary>Lát cắt lối vào, gắn lại và hoàn tác</summary>
+    <ol>
+      <li><b>Màn.</b> §1 và §4 là lối mở trên A0/P-T18; §6 là phản hồi sau thao tác cấu trúc trong đúng phạm vi.</li>
+      <li><b>Lối vào và lối ra.</b> Theo từng hàng luồng §1, §4 và số thao tác ở §9. Giữ focus nơi mở nếu hủy, sang mục còn hợp lệ nếu đối tượng đã rời danh sách.</li>
+      <li><b>Bố cục.</b> Lối mở nằm trong menu/hàng hiện có. Từ thông báo mở trang đích đúng bộ lọc; gắn lại mở A12 trong A11, bên xem trước giữ mốc cũ, bên chọn là phiên bản làm việc đã kiểm quyền.</li>
+      <li><b>Thành phần tái dùng.</b> MenuButton, ContextMenu, Button, Dialog, Picker, hàng B1 và toast T09. Dùng lại bảng F7/F8 và A12. Hàng «Gắn lại…» mang dữ liệu P-T18.</li>
+      <li><b>Bảng tương tác.</b> Các hàng lối mở, gắn lại và hoàn tác ở §10.</li>
+      <li><b>Phím mới.</b> 0. Ctrl+Z, Ctrl+Y, Ctrl+Shift+P, Shift+F10 và các phím điều hướng như A6, A11, T09. Nhường IME theo §8.</li>
+      <li><b>Trạng thái.</b> «Đoạn gốc đã bị xóa» / «Vị trí chưa xác định»; trang P-T18 lo lần đầu trống và hết lọc; cửa sổ chọn «Đang tìm vị trí…», «Đoạn đã thay đổi, chọn lại vị trí» khi lỗi; giữ đọc lịch sử khi chỉ đọc; ẩn lệnh thuộc mô-đun đã tắt; 500 Chương và 300 hồ sơ dùng danh sách/lọc có sẵn của A12 trong các nguồn liên quan; năm chủ đề và Tương phản cao.</li>
+      <li><b>Chỉ số.</b> Trước thiếu lối vào A0 được F5 chỉ rõ. Sau §9 và §11, chỉ đo phần thêm. Đo hộp đích F7/F8 tại lượt ghép; dữ liệu của P-T18 dùng khuôn riêng.</li>
+      <li><b>Bảng đối chiếu dữ liệu.</b><div class="table-wrap"><table class="tk-tb"><thead><tr><th>Chữ, số</th><th>Nguồn</th></tr></thead><tbody>
+        <tr><td>Neo gốc, vai trò Dàn ý/Bản văn, dấu mất đoạn</td><td>17 §6.1: text_anchors, anchor_revisions, tl_scene_parts, tl_anchor_issues. Cần chốt trường lọc tổng hợp theo lượt và cách trỏ đến đúng việc P-T18.</td></tr>
+        <tr><td>Số mục trong xem trước và việc còn lại ở F7/F8</td><td>Dùng biên nhận, tập ảnh hưởng và bên ghi của bảng nguồn. Cần chốt nguồn số đếm chính thức cho mỗi kiểu gỡ và cho việc so sánh sau gộp.</td></tr>
+        <tr><td>Hoàn tác cấu trúc</td><td>17 §3, §5.5: structure_ops, vị trí trước–sau, mục và ngữ cảnh; wiki_merges là nhật ký nghiệp vụ M2. Cần chốt khả năng hoàn tác theo lệnh và tín hiệu đủ điều kiện để hiện nút, không suy từ tuổi của mốc kỹ thuật.</td></tr>
+      </tbody></table></div></li>
+    </ol>
+  </details>
+</section>
+
+<section id="nguyen-tac">
+  <h2>8 · Nguyên tắc</h2>
+  <p class="tk-sub">Theo 17 §3, §5.2, §5.5, §6.1, §6.9 và A11 §3. Dùng cùng thứ tự xem trước, ghi và điều hướng giữa các loại dữ liệu.</p>
+  <div class="tk-rules">
+    <div class="tk-rule"><b>Đếm thứ sẽ đổi, rồi đếm việc còn lại</b>Ca có dây chuyền mở Xem trước tác động. Chip cho biết nhóm và số, mặc định gập; hộp xóa vĩnh viễn tích hợp cùng nội dung vào một bước xác nhận. Lõi kiểm lại mốc, quyền và tập tác động khi ghi; dữ liệu đổi thì xem trước lại.</div>
+    <div class="tk-rule"><b>Mở đúng việc còn chờ</b>Khi ghi thành công có việc mới, thông báo dẫn thẳng tới Cần xử lý đã lọc theo lượt/phạm vi. Việc hoàn tác được dùng toast có Hoàn tác. Xóa vĩnh viễn hiện kết quả và lối mở việc tại nơi vừa làm; việc còn lại vẫn tìm được trong Cần xử lý.</div>
+    <div class="tk-rule"><b>Định danh theo nguồn</b>Tên giống nhau có thể là hai hồ sơ. Neo lịch sử luôn mở đúng lần gắn và mốc đã ghim. Lần gắn mới ghi qua bên sở hữu; không tự nối một neo mơ hồ vào đoạn gần nhất hoặc vào Chương.</div>
+    <div class="tk-rule"><b>Giữ chỗ tác giả đang làm</b>Tab và vị trí đã lưu phải hợp lệ theo quyền, Doc và nhánh. Khi dữ liệu cũ không còn dùng được, báo rõ lý do và cho chọn đường tiếp. Hộp mở có focus đầu, Tab nằm trong hộp, Esc đóng và trả focus; phím bộ gõ dùng trước lệnh ứng dụng.</div>
+  </div>
+</section>
+
+<section id="loi-vao">
+  <h2>9 · Lối vào và số thao tác</h2>
+  <p class="tk-sub">Theo F1 §2, F2 §2, T09 §8, A19 và 16 dòng 38–54. Một lần bấm, một tổ hợp phím, mỗi lần gõ vào một trường hoặc khoanh một vùng là một thao tác. Hàng ghi «trong ngữ cảnh» tính từ chỗ đã có đối tượng đích như F2; lối từ thanh điều hướng ghi riêng.</p>
+  <div class="table-wrap"><table class="tk-tb">
+    <thead><tr><th>Lối vào</th><th>Đường đi, cách hiện</th><th>Thao tác</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">F1/F2 · Chương, cảnh, gộp, quan hệ, lịch</th><td>Thêm các cạnh từ trang Quyển/Mục lục, cột Timeline, hồ sơ Wiki và gợi ý, khung Quan hệ, trang lịch vào F7/F8 theo §1. Cạnh ra sang Cần xử lý, hoặc Lưu trữ khi có mục theo T09/F8.</td><td>Trước — → sau 1–2 mở trong ngữ cảnh; số xong từng đường ở §1. Các bước chọn trường khi gộp và tách lịch mượn phụ thuộc dữ liệu.</td></tr>
+      <tr><th scope="row">F1/F2 · Lưu trữ hồ sơ</th><td>Hồ sơ › ⋯ › Lưu trữ… › Lưu trữ; cùng lối qua chuột phải/Shift+F10. Hộp hiện khi có ảnh hưởng.</td><td>Trước toast chưa xem tác động → 2 mở, 3 xong từ hồ sơ.</td></tr>
+      <tr><th scope="row">F1/F2 · Xóa vĩnh viễn hồ sơ</th><td>Thư viện › Lưu trữ › Xóa vĩnh viễn… ở hàng đã thấy › Xóa vĩnh viễn; focus/rê hàng hiện nút. Bảng lệnh mở Lưu trữ theo T09, không phát lệnh xóa trực tiếp.</td><td>Trước — → 3 mở, 4 xong từ thanh điều hướng; 2 xong từ hàng. Việc hiếm; Bảng lệnh mở trang đích trong 3 thao tác. Lọc thêm tính riêng.</td></tr>
+      <tr><th scope="row">F1/F2 · Đổi tên hồ sơ</th><td>Hồ sơ › ⋯ › Đổi tên… hoặc Shift+F10/click phải › Đổi tên…; Bảng lệnh › gõ «Đổi tên» › Enter trên hồ sơ đang mở. Chọn mốc hoặc thay chữ ở ngay trong hộp.</td><td>Trước — → 2 mở từ hồ sơ, 3 qua Bảng lệnh; 4 xong tối thiểu khi sửa tên. Thêm 1 nếu bật thay chữ. Tên theo mốc cần chọn cách và mốc hiệu lực trước khi áp, nên vượt 4 thao tác.</td></tr>
+      <tr><th scope="row">F1/F2 · Gắn lại</th><td>Thư viện › Cần xử lý › Gắn lại…; hoặc từ thông báo tới đúng nhóm. Chọn vùng và lưu trong bộ chọn. Trang đầy đủ theo P-T18.</td><td>Trước — → 2 mở Cần xử lý, 3 mở bộ chọn và tối thiểu 5 xong. Vượt 4 vì tác giả phải chọn vùng và lưu riêng khi mất căn cứ gắn. Chọn đích khác hoặc nhập lọc tính thêm.</td></tr>
+      <tr><th scope="row">F1/F2 · Mở lại phiên viết</th><td>Khởi động › đọc điểm Viết tiếp › Soạn thảo; chỉ mở thêm xem trước nếu có phần cứu. Nếu đầu đổi, nút mở đối chiếu ở khung Phụ; nếu điểm rỗng mở Thư viện.</td><td>Trước 0 mở bản đã lưu, — xem bản cứu → sau 0 mở bản đã lưu, 1 xem/đối chiếu, 2 áp. Nút Chủ đề và Đặt lại thuộc bảng thiết kế.</td></tr>
+      <tr><th scope="row">F1/F2 · Hoàn tác</th><td>Thông báo của lượt đang làm › Hoàn tác; Ctrl+Z khi focus ở ngữ cảnh cấu trúc và lượt còn hiệu lực. Ctrl+Z trong vùng gõ xử lý chữ. Lượt có Lưu trữ còn đường Khôi phục T09 sau lần mở lại.</td><td>Trước có ở vài toast → sau 1 cho một lượt trong ngữ cảnh; Khôi phục theo T09.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="tk-note">Các đường từ Thư viện tới hồ sơ, Quyển, cột Timeline, khung Quan hệ hoặc trang lịch dùng F1 hiện có. Nếu hộp cần xác minh thêm trường, mốc hoặc vùng neo để đảm bảo đúng đích, các lần chọn đó tính riêng.</p>
+</section>
+
+<section id="tuong-tac">
+  <h2>10 · Bảng tương tác</h2>
+  <p class="tk-sub">Theo A11 §3–4, A12 §4, T09 và quy trình thiết kế §5. Chuột ghi theo thứ tự bấm · nhấp đôi · chuột phải · kéo. Dấu «—» dành cho tương tác không áp dụng. Chủ đề, Đặt lại và bộ chọn tình huống là điều khiển của tài liệu thử.</p>
+  <div class="table-wrap"><table class="tk-tb">
+    <thead><tr><th>Phần tử</th><th>Chuột</th><th>Rê và focus</th><th>Bàn phím</th><th>Phản hồi</th><th>Hoàn tác</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Lối mở · Hàng có ⋯</th><td>Mở đối tượng theo bảng nguồn · — · mở cùng menu ⋯ · —</td><td>Hiện ⋯ khi rê hoặc focus hàng.</td><td>Tab tới nút; Shift+F10 mở cùng menu.</td><td>Chọn mục mở hộp F7/F8/A11 đúng hàng.</td><td>—</td></tr>
+      <tr><th scope="row">Lối mở · Menu, gợi ý gộp, Bỏ lịch này</th><td>Chọn hoặc mở hộp nguồn · — · — · —</td><td>Nhấn rõ mục đang focus; gợi ý trùng vẫn mở được từ bàn phím.</td><td>↑↓/Enter trong menu; Tab/Enter cho nút; Esc đóng.</td><td>Giữ đối tượng, cảnh, hai nửa cạnh hoặc lịch đã chọn. Chọn xong hiện hệ quả và đường về.</td><td>Theo F7/F8 sau áp.</td></tr>
+      <tr><th scope="row">Lưu trữ và xóa, Đổi tên · Nhóm có số</th><td>Mở/gập nhóm · — · — · —</td><td>Tên nhóm và số luôn thấy; báo trạng thái đóng/mở.</td><td>Tab/Enter/Space; nhóm cuộn bằng bàn phím nếu dài.</td><td>Hiện mục và giữ tổng ở tiêu đề.</td><td>—</td></tr>
+      <tr><th scope="row">Lưu trữ và xóa · Lưu trữ</th><td>Áp từ xem trước · — · — · —</td><td>Focus đầu vào Hủy; nút hành động có tên việc.</td><td>Tab/Space hoặc Enter tại nút.</td><td>Hàng rời danh sách; toast có Hoàn tác, Xem trong Lưu trữ.</td><td>Cả lượt theo T09.</td></tr>
+      <tr><th scope="row">Lưu trữ và xóa · Xóa vĩnh viễn</th><td>Mở từ hàng Lưu trữ, bấm rõ lần nữa trong xác nhận · — · — · —</td><td>Nút hàng hiện khi rê/focus; mở xác nhận luôn focus Hủy.</td><td>Tab đến nút nguy hiểm rồi Space hoặc Enter khi nút đã có focus; Enter khi mở không xóa.</td><td>Chỉ xóa sau kiểm lại chỗ dùng; báo kết quả tại hàng hoặc dải trạng thái, kèm Xem trong Cần xử lý nếu có việc.</td><td>—</td></tr>
+      <tr><th scope="row">Lưu trữ, Đổi tên, A12 · Hủy/Esc</th><td>Đóng hộp · — · — · —</td><td>Trả focus theo lối ra của màn.</td><td>Esc khi IME rảnh; Tab/Enter tại Hủy.</td><td>Về ngữ cảnh cũ; khi xem trước lại giữ các giá trị đã nhập.</td><td>—</td></tr>
+      <tr><th scope="row">Lưu trữ và xóa, Đổi tên · Xem trước lại</th><td>Tính lại ảnh hưởng · — · — · —</td><td>Vòng focus trên nút, rồi báo vùng cập nhật.</td><td>Tab/Space hoặc Enter.</td><td>Hiện số và phạm vi mới, giữ lựa chọn hợp lệ; để tác giả lưu lại một lần.</td><td>—</td></tr>
+      <tr><th scope="row">Đổi tên · Hai cách</th><td>Chọn cách · — · — · —</td><td>Vòng focus, nền và chữ chỉ cách đã chọn.</td><td>Tab vào nhóm, ↑↓ chọn, Space khi phù hợp.</td><td>Giữ tên nhập; hiện trường tương ứng. Tựa phần xem trước báo tác động.</td><td>—</td></tr>
+      <tr><th scope="row">Đổi tên · Tên mới</th><td>Đặt con trỏ · chọn chữ theo ô nhập · menu chữ của hệ · —</td><td>Focus đầu vào tên khi mở; tên hồ sơ đang sửa luôn có ở đầu.</td><td>Gõ, Tab sang tùy chọn; Ctrl+Z sửa chữ của ô.</td><td>Chữ trống hoặc trùng ràng buộc báo dưới ô. Tên mới xuất hiện cạnh tên cũ trong xem trước.</td><td>Ctrl+Z của ô.</td></tr>
+      <tr><th scope="row">Đổi tên · Bí danh và thay chữ</th><td>Bật/tắt riêng · — · — · —</td><td>Hiện rõ ô đã chọn và phạm vi.</td><td>Tab/Space.</td><td>Thay chữ cập nhật số; nếu không có neo hợp lệ ẩn ô và hiện câu giải thích.</td><td>— trước khi lưu.</td></tr>
+      <tr><th scope="row">Đổi tên · Mốc</th><td>Mở A12, chọn mốc · — · — · —</td><td>Hiện mốc đang chọn, preview phạm vi.</td><td>↑↓/Enter, Esc đóng bộ chọn trước.</td><td>Cho thấy mốc bắt đầu hiệu lực và 0 vị trí văn bản bị thay.</td><td>— trước khi lưu.</td></tr>
+      <tr><th scope="row">Đổi tên · Lưu tên</th><td>Áp lựa chọn đã xem · — · — · —</td><td>Giữ ở hộp nếu dữ liệu đổi; sau áp focus tên hồ sơ.</td><td>Tab rồi Space/Enter; IME chốt trước.</td><td>Lỗi tại chỗ; thành công báo tên mới và số vị trí thực đổi.</td><td>Trả tên, bí danh và đúng các vị trí đã thay trong cùng lượt.</td></tr>
+      <tr><th scope="row">Gắn lại · Lối mở, mốc gốc và vùng mới</th><td>Mở A12 / xem mốc gốc / chọn vùng mới · — · — · có thể khoanh chọn trong vùng viết, đường thay thế là chọn bằng phím ở cùng vùng</td><td>Focus vào ô lọc hoặc điều khiển đầu; hàng nguồn dài gập theo A12.</td><td>↑↓/Enter để đi tới nguồn; dùng bàn phím theo editor để khoanh vùng; Esc về hàng.</td><td>So lại hai biên, vai trò và ngữ cảnh trước khi cho lưu.</td><td>— trước khi lưu.</td></tr>
+      <tr><th scope="row">Gắn lại · Lưu lần gắn</th><td>Áp vùng đã chọn · — · — · —</td><td>Lưu xong focus hàng kế/tiêu đề nhóm.</td><td>Tab/Enter tại nút.</td><td>Nếu revision đổi, giữ việc, chọn lại. Thành công gỡ việc chờ khi lần gắn hợp lệ.</td><td>Theo lệnh bên sở hữu khi khả dụng, giữ lịch sử gắn.</td></tr>
+      <tr><th scope="row">Mở lại · Viết tiếp, Về Thư viện, Quay lại</th><td>Chuyển về đích · — · — · —</td><td>Về vùng viết đã kiểm quyền, nút mở hoặc tiêu đề Thư viện.</td><td>Tab/Enter; Esc trên khung xem về nơi mở.</td><td>Giữ ứng viên để xem lại khi chọn Để sau/Viết tiếp.</td><td>—</td></tr>
+      <tr><th scope="row">Mở lại · Tab đã mở lại</th><td>Mở/gập danh sách · — · — · —</td><td>Tên và số còn thấy khi gập; tên dài xuống dòng.</td><td>Tab/Enter/Space; phím Tabs có sẵn ở Studio.</td><td>Danh sách chỉ chứa tab hợp lệ, nêu khung chỉ đọc.</td><td>—</td></tr>
+      <tr><th scope="row">Mở lại · Xem phần chưa lưu, Mở đối chiếu</th><td>Mở bản cứu đọc hoặc cạnh bản hiện hành · — · — · —</td><td>Focus tiêu đề khung xem.</td><td>Tab/Enter; Esc/Quay lại về nơi mở.</td><td>Đầu khớp thì có nút áp; đầu khác thì vào khung Phụ và để tác giả chọn phần giữ.</td><td>—</td></tr>
+      <tr><th scope="row">Mở lại · Áp dụng phần cứu được</th><td>Đưa vào vùng viết đã kiểm · — · — · —</td><td>Về vùng viết; báo «Chưa lưu» tại chỗ.</td><td>Tab/Enter ở nút, không tự áp khi mở.</td><td>Kiểm lại quyền và revision. Chỉ báo Đã lưu sau commit; hết chỗ ghi giữ bản cứu và phần đang viết.</td><td>Hoàn tác của editor cho phần vừa đưa vào; bản cứu vẫn còn cho tới khi có căn cứ dọn.</td></tr>
+      <tr><th scope="row">Mở lại · Thử lại/Đọc lại</th><td>Đọc lại đúng đích · — · — · —</td><td>Giữ focus ở vùng lỗi khi tiếp tục lỗi.</td><td>Tab/Enter.</td><td>Đang tải hoặc lỗi theo mã A19/17 §5.2; lỗi đọc điểm giữ lựa chọn, không giả điểm rỗng.</td><td>—</td></tr>
+      <tr><th scope="row">Thông báo · Xem trong Cần xử lý / Lưu trữ</th><td>Mở đúng danh sách đã lọc · — · — · —</td><td>Focus mục đầu thuộc đúng lượt, nếu không còn việc về tiêu đề nhóm.</td><td>Tab/Enter; theo lối quay lại của trang.</td><td>Lọc theo việc đang chờ, giữ lịch sử quay lại.</td><td>—</td></tr>
+      <tr><th scope="row">Thông báo · Hoàn tác / lệnh theo ngữ cảnh</th><td>Hoàn tác một lượt · — · — · —</td><td>Điểm focus trở lại hàng/hồ sơ/vùng trước đó nếu còn hợp lệ.</td><td>Tab/Enter; Ctrl+Z ngoài vùng gõ trong ngữ cảnh cấu trúc, Ctrl+Y làm lại nếu còn hiệu lực.</td><td>Thành công cập nhật cùng lượt. Xung đột hiển thị tại chỗ kèm lối xem lại ảnh hưởng.</td><td>Một lượt; điều kiện của §6.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="ban-giao">
+  <h2>11 · Ca kiểm và dòng cập nhật bảng nguồn</h2>
+  <p class="tk-sub">Theo F4 §2–3, F5 N14 và quy trình thiết kế §3, §8.3. Dòng dưới là phần đối chiếu để ghép từng bảng. Mọi số trong bản thử là mẫu, đo điều khiển và chữ trong khung nhìn có tương tác.</p>
+  <div class="table-wrap"><table class="tk-tb">
+    <caption>F4 · Mật độ trước → sau ở 1440 × 900</caption>
+    <thead><tr><th>Khung</th><th>Điều khiển trước → sau</th><th>Ký tự trước → sau</th><th>Đích bấm và ghi chú</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Xóa Wiki · 30 chỗ, gập hết / mở hết</th><td>— → 6 / 10</td><td>— → 259 / 592</td><td>32 px. Danh sách cuộn trong nhóm, tổng và nút vẫn thấy.</td></tr>
+      <tr><th scope="row">Đổi tên · 30 vị trí, gập hết / mở hết</th><td>— → 9 / 11</td><td>— → 357 / 552</td><td>32 px. Các đích con của cùng một nhãn tính một điều khiển.</td></tr>
+      <tr><th scope="row">Mở lại · bình thường / tên dài mở nhóm</th><td>1 nút A19 2d → 3 / 4</td><td>— → 277 / 437</td><td>32 px. A19 2d chỉ đối chiếu dải thông báo; chưa có màn cùng phạm vi.</td></tr>
+      <tr><th scope="row">Lát cắt lối vào, gắn lại, hoàn tác</th><td>— → 6–10 / 2 / 2</td><td>— → 247–297 / 189 / 103</td><td>Đích bấm 32 px ở phần thêm. Mật độ hộp F7/F8 kiểm tại lượt ghép, cùng ngưỡng với xem trước có 30 mục.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="tk-note">«—» là F5 chưa có mẫu tương ứng hoặc nguồn khác phạm vi. Cỡ chữ trong bản thử tối đa 4; danh sách dài thu gọn, phần cảnh báo và hành động vẫn đọc ở 1100 px. Đo phần trong hộp bằng Chromium, không tính bộ chọn của tài liệu. Khi bung nhóm chỉ tính chữ nhìn thấy trong vùng cuộn; đếm mỗi tóm tắt/hàng nút/nhãn trường một lần.</p>
+
+  <details class="release" open>
+    <summary>F5 · N14 và câu thay ở A11</summary>
+    <div class="table-wrap"><table class="tk-tb">
+      <thead><tr><th>Hàng F5 N14</th><th>Nhãn sau khi có mẫu</th><th>Đầu ra để ghép</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Xóa hồ sơ Wiki đang dùng</th><td>Đặc tả + lát cắt F24/T09</td><td>§2, số chỗ theo loại và số việc trong Cần xử lý.</td></tr>
+        <tr><th scope="row">Xóa Chương, cảnh</th><td>Luồng</td><td>§1, trang Quyển, Mục lục, cột Timeline → F8 §2.</td></tr>
+        <tr><th scope="row">Gộp hai hồ sơ trùng</th><td>Luồng</td><td>§1, hồ sơ và gợi ý trước khi gộp → F7 §3.</td></tr>
+        <tr><th scope="row">Gỡ quan hệ hai chiều; bỏ lịch</th><td>Luồng</td><td>§1, A18/A16 → F8 §3/§4.</td></tr>
+        <tr><th scope="row">Đổi tên hồ sơ</th><td>Đã có mẫu · chưa ghép</td><td>§3, sửa hồi tố và tên từ mốc, chỉ thay chữ ở vị trí đã xác nhận.</td></tr>
+        <tr><th scope="row">Neo lệch và đoạn có neo bị xóa</th><td>Luồng</td><td>§4, một nhóm trong Cần xử lý P-T18 và mở bộ chọn A12.</td></tr>
+        <tr><th scope="row">Mở lại sau khi tắt đột ngột</th><td>Đã có mẫu · chưa ghép</td><td>§5, khối trên A19, bản đã lưu và phần cứu.</td></tr>
+        <tr><th scope="row">Hoàn tác thao tác cấu trúc</th><td>Đặc tả · có lát cắt</td><td>§6. Ghi lựa chọn lượt đầu ở A1.2 khi chủ dự án chốt.</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>A11 §2 · hộp «Xóa 3 cảnh khỏi Chương 12?».</b> Neo chữ: «Hoàn tác được trong 30 ngày ở Lịch sử cấu trúc.» Câu thay để ghép khi chốt phương án một phiên: «Bạn có thể hoàn tác lượt xóa này trong phiên đang mở.» Nếu muốn hỗ trợ qua phiên, cần chốt quyền, thời hạn và lối vào trước khi vẽ Lịch sử cấu trúc.</p>
+  </details>
+
+  <details class="release">
+    <summary>Ca kiểm khi ghép</summary>
+    <ul>
+      <li>Mở và gập bốn nhóm xóa và hai nhóm đổi tên với 30 mục. Kiểm kiểm đếm, số việc phát sinh khác số mục phụ thuộc, tên dài, phần thấy ở 1440 × 900 và bố cục 1100 px. Dùng cùng ngưỡng cho F7, F8, P-T18.</li>
+      <li>Hai hồ sơ «Ông Sáu» có ID khác nhau: chỉ thay chữ ở neo xác nhận của hồ sơ đang sửa. Đổi tên từ mốc để bản văn nguyên. Sửa một neo giữa preview và lưu thì kiểm lại; Hoàn tác trả đúng tập đã áp hoặc báo xung đột cả lượt.</li>
+      <li>Xóa hồ sơ từ Lưu trữ với và không có tham chiếu; Enter khi hộp vừa mở chọn Hủy. Kiểm dấu thay thế và từng việc Cần xử lý sau khi ghi. Kiểm mất đoạn có hai ứng viên: giữ mốc gốc và chờ tác giả. Kiểm gộp, dời, gỡ, bỏ lịch có đường bàn phím và hoàn tác nguyên lượt khi hợp lệ.</li>
+      <li>Mở lại trên mốc đã lưu; Tab phụ thiếu quyền; mất neo con trỏ; bản cứu vắng, còn, đầu đổi và lỗi ghi; không dọn khi chỉ xem hoặc mở đối chiếu. Ngắt lần nữa trước khi ghi bền, bản cứu vẫn đọc được theo 17 §5.2.</li>
+      <li>Kiểm năm chủ đề, Tương phản cao Windows, focus nhìn thấy, thoát mọi cửa sổ và giao diện chỉ đọc. Thử gõ Telex/VNI khi có cửa sổ; Enter, Esc và mũi tên còn thuộc bộ gõ trong lúc ghép chữ.</li>
+    </ul>
+  </details>
+</section>
+</main>
+<script>
+const root = document.documentElement;
+const theme = document.querySelector('#theme');
+const demos = [...document.querySelectorAll('[data-demo]')];
+const fixtures = [...document.querySelectorAll('[data-fixture]')];
+const rename = document.querySelector('[data-demo="rename"]');
+const replace = document.querySelector('#replace');
+const nameField = document.querySelector('#new-name');
+const pointField = document.querySelector('#rename-point');
+const applyRename = document.querySelector('#rename-apply');
+
+function show(demo, state, focus = false) {
+  demo.dataset.state = state;
+  for (const panel of demo.querySelectorAll('[data-panel]')) {
+    panel.hidden = panel.dataset.panel !== state;
+  }
+  const panel = demo.querySelector('[data-panel="' + state + '"]');
+  if (focus) {
+    const target = panel?.querySelector('[data-first]') ?? panel?.querySelector('button, a, input');
+    if (target) target.focus();
+    else panel?.closest('section').querySelector('[data-fixture]')?.focus();
+  }
+}
+
+function updateRename() {
+  const mode = rename.querySelector('[name="rename-mode"]:checked').value;
+  rename.dataset.mode = mode;
+  for (const panel of rename.querySelectorAll('[data-mode-panel]')) {
+    panel.hidden = panel.dataset.modePanel !== mode;
+  }
+  rename.querySelector('[data-replacement]').hidden = !replace.checked;
+  applyRename.toggleAttribute('disabled', mode === 'dated' && !pointField.value);
+  document.querySelector('#preview-name').textContent = nameField.value.trim() || 'Tên mới';
+}
+
+theme.addEventListener('change', () => { root.dataset.chuDe = theme.value; });
+for (const fixture of fixtures) {
+  fixture.addEventListener('change', () => {
+    show(demos.find(demo => demo.dataset.demo === fixture.dataset.fixture), fixture.value);
+  });
+}
+document.querySelector('#reset').addEventListener('click', () => {
+  for (const form of document.forms) form.reset();
+  for (const details of document.querySelectorAll('.tk-app details')) details.removeAttribute('open');
+  for (const select of [theme, ...fixtures]) select.selectedIndex = 0;
+  root.dataset.chuDe = theme.value;
+  for (const fixture of fixtures) fixture.dispatchEvent(new Event('change'));
+  show(demos.find(demo => demo.dataset.demo === 'undo'), 'done');
+  updateRename();
+});
+for (const demo of demos) {
+  demo.addEventListener('click', event => {
+    const button = event.target.closest('[data-to]');
+    if (button) show(demo, button.dataset.to, true);
+  });
+  demo.addEventListener('keydown', event => {
+    if (event.isComposing || event.key !== 'Escape') return;
+    const panel = event.target.closest('[data-panel]');
+    panel?.querySelector('[data-dismiss]')?.click();
+  });
+}
+rename.addEventListener('change', updateRename);
+nameField.addEventListener('input', updateRename);
+rename.addEventListener('submit', event => {
+  event.preventDefault();
+  if (event.target.dataset.panel === 'empty') {
+    show(rename, 'empty-saved', true);
+    return;
+  }
+  const dated = rename.dataset.mode === 'dated';
+  const replaced = !dated && replace.checked;
+  document.querySelector('#rename-result').textContent = dated
+    ? 'Đã thêm tên «' + nameField.value.trim() + '» từ mốc đã chọn.'
+    : 'Đã đổi tên «Ông Sáu» thành «' + nameField.value.trim() + '».' + (replaced ? ' Đã thay chữ ở 30 vị trí.' : '');
+  document.querySelector('#rename-undone').textContent = dated
+    ? 'Đã bỏ tên vừa thêm theo mốc.'
+    : 'Đã khôi phục tên «Ông Sáu»' + (replaced ? ' và 30 vị trí.' : '.');
+  show(rename, 'saved', true);
+});
+updateRename();
+</script>
+</body>
+</html>

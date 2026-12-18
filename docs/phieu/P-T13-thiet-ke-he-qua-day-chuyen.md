@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N14 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 2) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0 (tài khoản nào cũng nhận và vẽ mẫu HTML tĩnh ở `docs/thiet-ke/mau/`; không cần canvas; Claude 1 chỉnh hợp một lượt cuối ở P-T21)
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 2) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0 (tài khoản nào cũng nhận và vẽ mẫu HTML tĩnh ở `docs/thiet-ke/mau/`; không cần canvas; Claude 1 chỉnh hợp một lượt cuối ở P-T21)
 - **Cần có trước** [P-T08](P-T08-thiet-ke-chot-muc-mac-dinh-a0.md), [P-T09](P-T09-thiet-ke-xoa-luu-tru-khoi-phuc.md); **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -68,14 +68,17 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 
 ## Tiến độ
 
-- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
-- [ ] Vẽ màn và trạng thái
-- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
-- [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+- [x] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
+- [x] Vẽ màn và trạng thái
+- [x] Đặc tả màn, Bảng tương tác, số đo trước → sau
+- [x] Cập nhật F1, F2, F4, F5; Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+- [x] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+  - Ô 1, F5 trên canvas gốc: §11 của mẫu có đủ tám hàng N14 để P-T21 ghi nhãn khi ghép. F1/F2 ở §1, §4, §9; F4 ở §11.
+  - Ô 5, phím mới: không áp dụng vì dùng phím đã có trong §A6.
+  - Ô 3, số đo cả màn F7/F8 và Cần xử lý: các màn đích do bảng nguồn và P-T18 đảm nhiệm. Đã đo phần mới; §11 ghi số đo và ca đo lại khi ghép.
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
 ## Không làm
@@ -84,4 +87,10 @@ Trang Cần xử lý đầy đủ (P-T18); quy tắc dữ liệu mới (theo 17)
 
 ## Bàn giao
 
-- **Đã đọc** (điền khi làm)
+- **Đã đọc** 3/3 mục bước thiết kế, 2/2 mục phiếu. Tra tra cứu §A–C và §D, PR mở; vb/ F6 17–48, F7 88–152, F8 18–76, T09 112–134/179–202/222–247, A3 77–121/556–583, A11 33–57/78–99, A12 65–74, A19 9–24/64–118/159–165/173–188, A15 9–31/49–67, A16 22–41/47–62, A18 22–51/60–86, B3 25–37, T4 28–34, A1.1 7–41, F1 17–67, F2 16–29, F4 15–48; A10 khối kiểu, đầu trang, mục 1. Tra 17 §3/§5.2/§5.5/§6.1/§6.9, 16 dòng 38–54/88–94, P-T04 KT-03, P-T18 dòng 38/53/57, hợp đồng lỗi và điểm Viết tiếp, tham số giữ lịch sử. Không cần đọc A0.
+- **Mẫu** [Hệ quả dây chuyền và định danh](../thiet-ke/mau/P-T13/he-qua-day-chuyen-va-dinh-danh.html). Các hàng F1, F2, F4, F5 và neo sửa chữ A11 nằm trong mẫu để ghép. Dùng lại T09/F24, F7/F8, A11/A12, A19 và điều khiển §A.
+- **Số đo trước → sau** tại 1440 × 900: chưa có hộp đúng loại → xóa 10 điều khiển/592 ký tự, đổi tên 11/552 với 30 mục mở nhóm; A19 2d có 1 nút → mở lại tối đa 4/437 ở hai ca đo. Đích ≥ 32 px. Lối mở mới 1–3 thao tác theo mốc ở bảng; các bước chọn theo ngữ cảnh ghi riêng. Đã thử 1100 px, năm chủ đề và mô phỏng Tương phản cao bằng Chromium.
+- **Thành phần mới** Hộp Đổi tên hồ sơ và Khối khôi phục phiên, §D [PR #361](https://github.com/nguyenvanhoang0/Lilikan/pull/361). **Phím mới** 0.
+- **Cần chốt** Biên nhận tác động và việc theo lượt, hợp đồng thay chữ/hiệu lực bí danh theo mốc, danh sách tab và bộ đệm cứu. Neo mất đoạn chờ tác giả chọn lại, giữ mốc gốc.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau không có số đo trong phiên; 1 phiên, ngữ cảnh đỉnh không có số đo.
+- **Câu hỏi cho chủ dự án** Hoàn tác cấu trúc một lượt trong phiên và dùng câu thay ở A11 như mẫu, hay cần Lịch sử cấu trúc qua phiên? Gộp độ khớp thấp có cần bước xác nhận riêng ngoài F7?
