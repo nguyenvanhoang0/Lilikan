@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `vault_import` (P-B24 nối adapter), hộp chọn ZIP của P-B24.
 - **Bản sửa của** Không có. Tách từ Chặn B2 của PR #279 (P-B24) theo quyết định TL 18/12 (issuecomment trên #279).
 
-- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** Codex (@nguyenvanhoang0)
+- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** — ([P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md), [P-A26](P-A26-nhap-goi-thu-lai-huy-don-va-moc.md), [P-A28](P-A28-nhap-goi-zip-doc-an-toan-va-tran-ti-le-nen.md) đã gộp); **Mở khóa** ca ZIP của [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md)
 
 ## Mục lục đọc
@@ -59,7 +59,7 @@ MHT-02, MHT-06, MHT-13.
 - [x] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
 - [x] Ca đỏ theo Bảng ca
 - [x] Vùng tạm từ ZIP, gửi lại và hủy
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -72,12 +72,12 @@ Adapter và hộp chọn (P-B24); định dạng tệp rời .docx, .md, .txt.
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 4/4 mục phiếu + 1/1 mục Rust. Đọc thêm phần nội dung công việc của P-A36, quyết định B2 ở PR #279 và PR TL #375 để xác định phạm vi N1 và lượt nối IPC. Đối chiếu P-A26 (Bất biến, Bảng ca, Bàn giao), các đoạn liên quan trong `import/{staging,archive,apply,resume}.rs`, `import/apply/receipts.rs`, bộ thử ZIP và gửi lại, cùng hạ tầng điểm ngắt và lỗi tệp để đặt biên ca đỏ. Tra mẫu PR, phần Bàn giao và Phiếu Cơ chế của `phieu-viec.md`, quyền sở hữu N1 và các dòng danh mục về nhập gói để kiểm quy trình và hợp đồng.
-- **Đã xong** Nhận phiếu ở `1dbdd9b`; đã nộp [kế hoạch bảy ca trên PR nháp #379](https://github.com/nguyenvanhoang0/Lilikan/pull/379#issuecomment-7829835047).
-- **Kiểm** Cổng `bat-dau` đạt trên `main` tại `4f2a94a`. Ca đỏ và bộ kiểm đầy đủ thuộc phiên viết mã.
-- **Còn mở** Chờ «Xác nhận kế hoạch» trước ca đỏ và triển khai. P-B24 kiểm IPC sau khi P-A36 lên `main`.
-- **Tiêu hao** 1 phiên. Môi trường không cung cấp số đo hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
+- **Đã đọc** 12/12 mục bước bắt đầu + 5/5 mục tiếp tục + 4/4 mục phiếu + 1/1 mục Rust. Đọc thêm Bất biến và Bảng ca của P-A36, P-A26, quyết định tách ở #279/#375 và quyết định cùng điều kiện duyệt trên #379. Đối chiếu mục tự duyệt, mẫu PR, quyền sở hữu và danh mục để kiểm phạm vi và hợp đồng. Đọc các đoạn liên quan trong `import/`, `package/reader.rs`, hạ tầng điểm ngắt và tạo Chương để xác định biên thử và bộ đọc dùng chung. Đối chiếu đoạn gọi tiến trình con của hai bộ thử hồi phục và dấu Wiki để kiểm lỗi lần chạy nhanh.
+- **Đã xong** Commit `f23d6a4`: ZIP hợp lệ nhập được qua N1. P-A28 kiểm tên mục, manifest, hash và trần trước khi dựng bản riêng. Vùng tạm và căn cứ nguồn theo `job_id` công bố cùng lúc, dùng lại được trước khi gắn căn cứ yêu cầu P-A26. Gửi lại chỉ đọc manifest. Sau Done trả biên nhận cũ. Manifest đổi xung đột ở cả hai biên. Hủy trong lúc đọc hoặc chép dọn lượt dở, giữ dữ liệu trước lượt.
+- **Kiểm** Bảy ca ZIP đỏ trên mã cũ, ca 7 hồi quy xanh. Tám ca nghiệm thu và 46 ca nhập đạt sau sửa. Fmt, Clippy, 1.051 ca Rust (3 bỏ qua theo bộ thử), SQLite 2.318 ca, hợp đồng 224 ca, mọi `tools/check_*.py` và ba lệnh pnpm đạt. CI theo PR.
+- **Còn mở** Lượt nối P-B24 dùng `stage_import_package_with_cancel` và kiểm ZIP qua IPC sau khi P-A36 lên `main`.
+- **Tiêu hao** 2 phiên. Môi trường không cung cấp số đo hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
 
-Khi gửi lại cùng `job_id` sau khi dọn vùng tạm, đề xuất nhận diện cùng ZIP bằng dấu byte nén. ZIP được đóng nén lại dù giữ nguyên manifest được xem là nguồn khác. TL xác nhận cách hiểu này?
+Không có.
