@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `app/src/app/` (trang Cài đặt mới, thanh điều hướng, màn 4c), `app/src/lib/bridge/` (cầu sao lưu và bản mẫu), `app/src/lib/i18n/vi.json`, [P-T05](P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md) (nguồn thiết kế).
 - **Bản sửa của** Không có.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** [P-T05](P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md) (đã đạt 15/12 16:17); **Mở khóa** P-B28 (nối lệnh thật, sau [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md)) và phiếu dựng màn nhập, xuất
 
 ## Mục lục đọc
@@ -70,21 +70,21 @@ Không migration, không bảng mới. Bản mẫu chỉ ở `app/`.
 
 ## Tiến độ
 
-- [ ] Trang Cài đặt, thẻ sao lưu, bảng độ phủ, nơi lưu, công tắc nhật ký
-- [ ] Phục hồi ba bước và thẻ việc nền
-- [ ] Màn 4c mở rộng, câu lỗi, cầu mẫu
-- [ ] `vi.json`, ca Playwright, Bàn giao
+- [x] Trang Cài đặt, thẻ sao lưu, bảng độ phủ, nơi lưu, công tắc nhật ký
+- [x] Phục hồi ba bước và thẻ việc nền
+- [x] Màn 4c mở rộng, câu lỗi, cầu mẫu
+- [x] `vi.json`, ca Playwright, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca: bốn giá trị `backup_state` → đúng chữ, hình dạng và nút của mục 2; `failed` có Thử lại và Đổi nơi lưu; Thử lại sau `op.timeout` khi lượt đầu chưa trả kết quả gửi lại cùng `op_id`; Thử lại sau `failed` đã trả dùng `op_id` mới.
-- [ ] Ca: chưa có gói → «Chưa có», «Chờ sao lưu»; đang chạy → Sao lưu ngay vô hiệu, độ phủ giữ gói cũ.
-- [ ] Ca: phục hồi từ 3 gói (thẻ chọn) và từ 5 gói (danh sách thả xuống); gói hỏng → không thêm kho, có câu lỗi; kho đang mở không đổi.
-- [ ] Ca: mỗi mã lỗi ở mục 8 hiện đúng một câu và một nút; không hiện mã; `synced_destination` → «Chọn thư mục trên máy…».
-- [ ] Ca: 4c có bản làm việc có hai đường mới, nút chính nhận focus đầu; `vault.id_mismatch` → «Chưa ghi gì»; chưa có bản làm việc → giữ nguyên P-B36.
-- [ ] Ca: bàn phím tới đủ nút; năm chủ đề (Sáng, Giấy ấm, Ngà, Đồng cỏ, Tối) đọc được; trạng thái có chữ và hình, không chỉ màu.
-- [ ] **Người kiểm:** chủ dự án xem trên Windows (hộp chọn thư mục tiếng Việt, hình theo B4); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md).
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Ca: bốn giá trị `backup_state` → đúng chữ, hình dạng và nút của mục 2; `failed` có Thử lại và Đổi nơi lưu; Thử lại sau `op.timeout` khi lượt đầu chưa trả kết quả gửi lại cùng `op_id`; Thử lại sau `failed` đã trả dùng `op_id` mới.
+- [x] Ca: chưa có gói → «Chưa có», «Chờ sao lưu»; đang chạy → Sao lưu ngay vô hiệu, độ phủ giữ gói cũ.
+- [x] Ca: phục hồi từ 3 gói (thẻ chọn) và từ 5 gói (danh sách thả xuống); gói hỏng → không thêm kho, có câu lỗi; kho đang mở không đổi.
+- [x] Ca: mỗi mã lỗi ở mục 8 hiện đúng một câu và một nút; không hiện mã; `synced_destination` → «Chọn thư mục trên máy…».
+- [x] Ca: 4c có bản làm việc có hai đường mới, nút chính nhận focus đầu; `vault.id_mismatch` → «Chưa ghi gì»; chưa có bản làm việc → giữ nguyên P-B36.
+- [x] Ca: bàn phím tới đủ nút; năm chủ đề (Sáng, Giấy ấm, Ngà, Đồng cỏ, Tối) đọc được; trạng thái có chữ và hình, không chỉ màu.
+- [ ] **Người kiểm:** chủ dự án xem trên Windows (hộp chọn thư mục tiếng Việt, hình theo B4); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md). (chờ người kiểm)
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh ([kiểm tra PR #378](https://github.com/nguyenvanhoang0/Lilikan/pull/378/checks))
 
 ## Không làm
 
@@ -92,9 +92,25 @@ Màn nhập gói, mục trùng, xuất Markdown và bảng lỗi của chúng (p
 
 ## Bàn giao
 
-- Đã đọc: 8/8 (ghi phần đọc thêm và lý do)
-- Phiên bản canvas của B4 đã dựng theo:
-- Đã xong:
-- Kiểm:
-- Còn mở:
-- Tiêu hao:
+- **Đã đọc** 12/12 mục bước + 8/8 mục phiếu + 1/1 mục TypeScript. Đọc thêm CSS B4/phiên bản, Bàn giao P-B36, quyết định và kiểu sinh P-B24/#281/#373 để đối chiếu bố cục, 4c và hợp đồng. Tra danh mục, mẫu PR/Bàn giao, tiêu chí L2 và bảng nợ hình.
+- **Đã xong** Cài đặt › Dữ liệu, trạng thái và độ phủ, nơi lưu/nhật ký, phục hồi mới, thẻ việc nền có hủy/thu gọn, 4c nối lại/dựng lại. [Ảnh Chromium](../../app/tests/fixtures/p-b26).
+- **Kiểm** 25 ca P-B26, đỏ ở điểm vào trên main. Giữ IPC/đồng hồ giả để kiểm độ phủ, op_id và tiến độ. Fmt/Clippy/Rust, SQLite/hợp đồng, check_*.py và pnpm đạt. Windows chờ người kiểm.
+- **Còn mở** P-B28 nối lệnh thật. Hình B4 1797323672-45cb vào [nợ hình](../phat-trien/Lilikan-No-hinh.md). [Ca tách đoạn B04-1 I3 cũng tái hiện trên main](https://github.com/nguyenvanhoang0/Lilikan/pull/378#issuecomment-7830045150).
+- **Tiêu hao** 1 phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo trong phiên.
+
+| Khối B4 | Cha | Hình học / thành phần |
+|---|---|---|
+| Dải tiêu đề, điều hướng | Vỏ | 36 px, TitleBar, Navbar |
+| Tiêu đề → Dữ liệu → trở lại | Cột trái | 272 px, token khoảng cách |
+| Dữ liệu → tab → Kho → Sao lưu | Trang | Tabs, đệm ngang 40 px |
+| Thẻ → bảng → đích → giữ → nhật ký → phục hồi | Sao lưu | Biểu tượng 34 px, bảng cột 200/170/130 px, Switch |
+| Chọn → xem lại → kết quả | Phục hồi | Dialog, thẻ chọn, Dropdown |
+| Thẻ việc, ô trạng thái | Vùng làm việc | 340 px, cách phải 20 px, đáy 44 px |
+| Nối lại, dựng lại | 4c | VaultGate, Dialog |
+
+### Chỗ lệch bản sao
+
+- Cột trái dùng vỏ hiện hành và nhóm Dữ liệu. Ô tìm thuộc khung nhiều nhóm. Tab/hộp thoại dùng thành phần chung. Nút quay lại giữ tuyến, Studio chưa cấp tên Chương.
+- Chọn đích và đăng ký kho qua cầu mẫu. Số Truyện, mở thư mục/chuyển kho và nhập/xuất theo phạm vi phiếu.
+
+**Câu hỏi cho chủ dự án** P-B28 dùng vault_folder_pick hiện có cho «Đổi nơi lưu…», hay giao việc chọn đích cho adapter từng lệnh? Cầu mẫu hiện chọn đích rồi ghi backup.destination.
