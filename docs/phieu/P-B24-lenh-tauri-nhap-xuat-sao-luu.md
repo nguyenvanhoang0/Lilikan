@@ -112,8 +112,8 @@ Màn giao diện sao lưu, nhập, xuất (P-B26, P-B28); hàm lõi (P-A16 đế
 
 ## Bàn giao
 
-- **Đã đọc** 6/6 mục bước + 4/4 mục phiếu. Đọc thêm quyết định TL trên #279/#375, `duyet-pr.md` §1 và trạng thái P-A36/P-B52 để xác định phạm vi ZIP và cổng Windows. Tra danh mục lỗi và điểm nối Tauri/N1 để giữ đường xem trước, hủy và nhập thư mục.
-- **Đã xong** Rebase lên `main` tại `4f2a94a`. Commit `e792e22` dùng hộp chọn thư mục ở cả hai lệnh, trả `input.invalid` trước khi cấp việc nhập tệp ZIP, giữ đường xem trước ZIP gửi thẳng. Commit `5e40bfc` giữ hai ca IPC xuất Chương cũ thiếu Doc chính và hủy C13 sau khi đăng ký kho.
-- **Kiểm** `cargo test -p lilikan --bin lilikan tests::package_jobs::`: trên mã trước sửa, ca thư mục nhận hai `cancelled` và ca ZIP bị cấp việc. Sau sửa đạt 16/16. Ca phục hồi của lượt đỏ đạt khi chạy riêng và trong bộ sau sửa. Kiểm nhanh đạt 10/10. Bộ kiểm SQLite đạt 2.318 ca và hợp đồng đạt 224 ca. [CI của PR](https://github.com/nguyenvanhoang0/Lilikan/pull/279/checks).
-- **Còn mở** [P-A36](P-A36-nhap-zip-qua-vung-tam.md) xây vùng tạm và mở lượt nối IPC cho cùng ZIP qua xem trước, nhập, đọc dữ liệu đã chốt và gửi lại cùng ID (MHT-06, MHT-13). P-B52 xử lý nhóm ca Windows. Hai ca IPC vòng 1 chờ Hà duyệt lại. Giờ công bố và đích sao lưu theo B26. Codec, lỗi nền chi tiết và vòng đời handle theo chủ M2/N5/N1.
-- **Tiêu hao** 7 phiên làm phiếu. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
+- **Đã đọc** 6/6 mục bước + 4/4 mục phiếu. Đọc thêm duyệt vòng 2, quyết định TL trên #279, `duyet-pr.md` §1, mục chờ và log Windows để đối chiếu phạm vi cổng CI với P-B52.
+- **Đã xong** Rebase lên `main` tại `d273c9e`. Duyệt vòng 2 xác nhận `35617eb` đúng quyết định hộp chọn thư mục và `7d6e5a8` đủ hai ca IPC xuất Chương cũ thiếu Doc chính và hủy C13 sau đăng ký. Bản mã của P-B24 giữ đúng nội dung đã duyệt. [Duyệt vòng 2](https://github.com/nguyenvanhoang0/Lilikan/pull/279#issuecomment-7834135416).
+- **Kiểm** Ca thư mục và ca từ chối ZIP từng đỏ ở biên nhận việc trên mã cũ, bộ gói sau sửa đạt 16/16. Trên `bb22495`, sáu ca B16 cùng báo `native close test timed out` tại `incident.rs:491`. Cả sáu đạt trên base `4f2a94a` và `main` tại `d273c9e`. Linux đạt 1.080 ca Rust, 3 bỏ qua, SQLite 2.318 và hợp đồng 224 ca. Fmt, Clippy, công cụ kiểm và ba lệnh pnpm đều đạt. [CI của PR](https://github.com/nguyenvanhoang0/Lilikan/pull/279/checks).
+- **Còn mở** B1 theo lượt CI trên nhánh đã rebase, áp dụng đúng phạm vi §1. [P-A36](P-A36-nhap-zip-qua-vung-tam.md) xây vùng tạm và nối IPC nhập ZIP kèm gửi lại cùng ID (MHT-06, MHT-13). P-B52 theo dõi ổn định ca Tauri Windows. Các phần giao B26, M2, N5 và N1 theo quyết định TL.
+- **Tiêu hao** 8 phiên làm phiếu. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
