@@ -22,7 +22,7 @@ Số ghi chú của một phiên không bao giờ cấp lại: cấp 1, 2, xóa 
 
 ## Phạm vi sửa
 
-`modules/m08_journey/` và migration mới số kế tiếp ở `docs/phat-trien/sqlite/journal/m08_journey/`.
+`modules/m08_journey/` và migration mới số kế tiếp ở `docs/phat-trien/sqlite/journal/m08_journey/`. Kèm theo migration (quyết định TL 18/12, PR #389): mục sinh bằng `kiem_tra.py --tao-so` trong `docs/phat-trien/sqlite/so_chu_so_huu.toml`, và hai số kỳ vọng Journal (16 bảng, 5 migration) ở `foundation/n1_vault/storage/tests.rs`; không đổi gì khác ở N1.
 
 ## Hợp đồng
 
