@@ -332,12 +332,14 @@ fn preview_and_import_errors_follow_job_assignment() {
     std::fs::create_dir(&folder).unwrap();
     let app = Harness::with_picker(&root.path().join("data"), Some(folder));
     app.open_vault();
+    let package = root.path().join("missing-manifest");
+    std::fs::create_dir(&package).unwrap();
     let job_id = Uuid::new_v4();
     let preview = app
         .invoke(
             "vault_import_preview",
             json!({"op_id": job_id,
-        "package_path": root.path().join("missing.zip")}),
+        "package_path": package}),
         )
         .unwrap_err();
     assert_eq!(preview["code"], "io.unreadable");
@@ -347,13 +349,50 @@ fn preview_and_import_errors_follow_job_assignment() {
     assert_eq!(unassigned["code"], "notfound.object");
     let accepted = app.call(
         "vault_import",
-        json!({ "op_id": job_id, "package_path": root.path().join("missing.zip"),
+        json!({ "op_id": job_id, "package_path": package,
                 "decisions": {}, "allow_partial": false }),
     );
     assert_eq!(accepted["job_id"], job_id.to_string());
     let outcome = finish(&app, job_id);
     assert_eq!(outcome["phase"], "failed");
     assert_eq!(outcome["error"]["code"], "io.unreadable");
+}
+
+#[test]
+fn rejects_zip_import_before_assigning_a_job() {
+    // Nghiệm thu P-B24: tệp ZIP gửi thẳng chỉ được chuyển cho bộ kiểm xem trước.
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("vault");
+    std::fs::create_dir(&folder).unwrap();
+    let app = Harness::with_picker(&root.path().join("data"), Some(folder));
+    app.open_vault();
+
+    for name in ["package.zip", "package.ZIP"] {
+        let archive = root.path().join(name);
+        std::fs::write(&archive, []).unwrap();
+        let job_id = Uuid::new_v4();
+        let preview = app
+            .invoke(
+                "vault_import_preview",
+                json!({"op_id": job_id, "package_path": archive}),
+            )
+            .unwrap_err();
+        assert_eq!(preview["code"], "io.unreadable");
+        let error = app
+            .invoke(
+                "vault_import",
+                json!({"op_id": job_id, "package_path": archive,
+                    "decisions": {}, "allow_partial": false}),
+            )
+            .unwrap_err();
+        assert_eq!(error["code"], "input.invalid");
+        assert!(!error["retry"].as_bool().unwrap());
+        assert!(error["detail"].as_str().unwrap().contains("ZIP"));
+        let unassigned = app
+            .invoke("vault_job_status", json!({"job_id": job_id}))
+            .unwrap_err();
+        assert_eq!(unassigned["code"], "notfound.object");
+    }
 }
 
 #[test]
@@ -407,23 +446,32 @@ fn previews_and_imports_a_story_package() {
     assert_eq!(matched["can_reuse"], false);
     assert!(matched["conflict"].is_null());
 
-    let target = Harness::with_picker(&root.path().join("target-data"), Some(target_folder));
-    target.open_vault();
+    // Đuôi tên không đổi loại của thư mục gói mà tác giả chọn.
+    let picked = root.path().join("thư-mục-gói.zip");
+    std::fs::rename(package.directory, &picked).unwrap();
+    let target = Harness::with_picker(&root.path().join("target-data"), Some(picked));
+    assert_eq!(
+        target.call(
+            "vault_open",
+            json!({"op_id": Uuid::new_v4(), "vault_folder": target_folder})
+        )["status"],
+        "opened"
+    );
     let job_id = Uuid::new_v4();
     let preview = target.call(
         "vault_import_preview",
-        json!({"op_id": job_id,
-        "package_path": package.directory}),
+        json!({"op_id": job_id, "package_path": null}),
+    );
+    let submission = target.call(
+        "vault_import",
+        json!({"op_id": job_id, "package_path": null, "decisions": {}, "allow_partial": false}),
+    );
+    assert_eq!(
+        (preview["status"].as_str(), submission["status"].as_str()),
+        (Some("ready"), Some("accepted"))
     );
     assert_eq!(preview["scope"], json!({"kind": "story", "id": story_id}));
-    assert_eq!(
-        target.call(
-            "vault_import",
-            json!({"op_id": job_id, "package_path": package.directory,
-        "decisions": {}, "allow_partial": false})
-        )["job_id"],
-        job_id.to_string()
-    );
+    assert_eq!(submission["job_id"], job_id.to_string());
     let status = finish(&target, job_id);
     assert_eq!(status["phase"], "done", "{status}");
     let imported = target.call("lib_story_get", json!({"story_id": story_id}));
