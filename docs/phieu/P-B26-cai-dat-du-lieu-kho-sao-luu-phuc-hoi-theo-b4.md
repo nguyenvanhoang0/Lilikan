@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `app/src/app/` (trang Cài đặt mới, thanh điều hướng, màn 4c), `app/src/lib/bridge/` (cầu sao lưu và bản mẫu), `app/src/lib/i18n/vi.json`, [P-T05](P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md) (nguồn thiết kế).
 - **Bản sửa của** Không có.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** [P-T05](P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md) (đã đạt 15/12 16:17); **Mở khóa** P-B28 (nối lệnh thật, sau [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md)) và phiếu dựng màn nhập, xuất
 
 ## Mục lục đọc
@@ -83,8 +83,8 @@ Không migration, không bảng mới. Bản mẫu chỉ ở `app/`.
 - [x] Ca: mỗi mã lỗi ở mục 8 hiện đúng một câu và một nút; không hiện mã; `synced_destination` → «Chọn thư mục trên máy…».
 - [x] Ca: 4c có bản làm việc có hai đường mới, nút chính nhận focus đầu; `vault.id_mismatch` → «Chưa ghi gì»; chưa có bản làm việc → giữ nguyên P-B36.
 - [x] Ca: bàn phím tới đủ nút; năm chủ đề (Sáng, Giấy ấm, Ngà, Đồng cỏ, Tối) đọc được; trạng thái có chữ và hình, không chỉ màu.
-- [ ] **Người kiểm:** chủ dự án xem trên Windows (hộp chọn thư mục tiếng Việt, hình theo B4); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md). (chờ người kiểm)
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh ([kiểm tra PR #378](https://github.com/nguyenvanhoang0/Lilikan/pull/378/checks))
+- [ ] **Người kiểm:** chủ dự án xem trên Windows (hộp chọn thư mục tiếng Việt, hình theo B4); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md). Chuyển sang nợ hình (quyết định 16/12 của chủ dự án, phien-code.md §1).
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
@@ -95,6 +95,7 @@ Màn nhập gói, mục trùng, xuất Markdown và bảng lỗi của chúng (p
 - **Đã đọc** 6/6 mục bước + 8/8 mục phiếu. Đọc thêm Nghiệm thu P-B28 về lưu đích, duyệt PR §1 về CI. Vòng trước tra Hợp đồng P-B28 và loi.toml.
 - **Đã xong** Rebase giữ Tìm kiếm P-B27. Cầu mẫu lưu đích hợp lệ lần đầu, đọc độ phủ và gói phục hồi tại đó, gửi lại cùng việc khi mất phản hồi. [Ảnh Chromium](../../app/tests/fixtures/p-b26).
 - **Kiểm** Hai ca B6 đỏ sau «Xong». Ca B7 đỏ khi quay lại nhầm Cài đặt. Sau sửa, 44 ca P-B26 đạt. Rust, SQLite, hợp đồng, check_*.py, pnpm và 149 ca Node đạt. [CI của PR #378](https://github.com/nguyenvanhoang0/Lilikan/pull/378/checks).
+- **Đã gộp** PR #378 (`9dd4bf1`), lethihaha Đạt vòng 3 trên `fef2fc6`, [CI 5/5](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50301403468).
 - **Còn mở** P-B28 nối lệnh thật. Nợ hình B4 1797323672-45cb, chờ Người kiểm trên Windows. [Ca tách đoạn B04-1 I3 tái hiện trên main](https://github.com/nguyenvanhoang0/Lilikan/pull/378#issuecomment-7830045150).
 - **Tiêu hao** 3 phiên. Hạn mức 5 giờ trước/sau và ngữ cảnh cao nhất thiếu số đo.
 

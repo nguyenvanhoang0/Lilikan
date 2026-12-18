@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `search_query` (lệnh, kiểu TS sinh), màn B5 của [P-B27](P-B27-man-tim-kiem-co-ban-nang-cao-theo-b5.md), [P-B29](P-B29-noi-man-tim-lenh-that.md).
 - **Bản sửa của** Không có. Tách từ dòng Cần chốt (a), (b) của P-B27, chủ dự án chốt 18/12. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`.
 
-- **Làn** C · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** C · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** —; **Mở khóa** [P-B29](P-B29-noi-man-tim-lenh-that.md)
 
 ## Mục lục đọc
@@ -63,6 +63,7 @@ Giờ cập nhật chỉ mục; «n chỗ khớp trong đoạn»; Toàn kho; l�
 - **Đã xong** Commit `8a8c136` lọc Chương/Nháp trước giới hạn, bỏ Doc của Chương đã Lưu trữ và trả bốn số đếm trên toàn phạm vi. Ca 120 đoạn trả 50 hit Chương, 105 đoạn và 7/40 Chương. Phạm vi một Doc tính Chương chứa Doc nếu có. Đã sinh kiểu TS và cập nhật bốn lời gọi M01/M02 theo phạm vi chủ dự án cho phép.
 - **Kiểm** Mã cũ `be81954` đỏ 5 ca ở đúng điểm lọc, Lưu trữ hoặc số đếm còn thiếu. Truy vấn rỗng và hit chỉ khớp tiêu đề giữ hành vi cũ. Mã mới đạt 7/7 ca P-C18. `quick_check.py` đạt 10/10. `kiem_tra.py` và `kiem_hop_dong.py` đạt. Dùng bộ công cụ Cloud có sẵn vì cache mặc định của `setup_env.sh` chỉ đọc.
 - **Tự kiểm** Đã đọc các quyết định hiện có trên phiếu và PR. Ca thứ tự xác nhận 60 hit Chương xếp trước Nháp. Ca Lưu trữ giữ posting và Doc active rồi mới truy vấn. Đã sửa ở chỗ đối chiếu Doc và duyệt kết quả FTS5, dùng chung giao dịch đọc cho hit và số đếm. Đã phủ các hành vi đã chốt trong phạm vi phiếu.
+- **Đã gộp** PR #388 (`edac245`), lethihaha Đạt vòng 1 trên `2f04d13`, [CI 5/5](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50300046540).
 - **Còn mở** P-B29 nối lệnh thật vào B5. Mảng lọc rỗng của cầu B5 cần chuyển thành `None` khi có nghĩa «mọi loại».
 - **Tiêu hao** 1 phiên. Codex không cung cấp % hạn mức 5 giờ trước → sau hoặc số đo ngữ cảnh cao nhất.
 

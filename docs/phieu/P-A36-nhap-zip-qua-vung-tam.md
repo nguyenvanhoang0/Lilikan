@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `vault_import` (P-B24 nối adapter), hộp chọn ZIP của P-B24.
 - **Bản sửa của** Không có. Tách từ Chặn B2 của PR #279 (P-B24) theo quyết định TL 18/12 (issuecomment trên #279).
 
-- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** Codex (@nguyenvanhoang0)
+- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** xong · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** — ([P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md), [P-A26](P-A26-nhap-goi-thu-lai-huy-don-va-moc.md), [P-A28](P-A28-nhap-goi-zip-doc-an-toan-va-tran-ti-le-nen.md) đã gộp); **Mở khóa** ca ZIP của [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md)
 
 ## Mục lục đọc
@@ -64,7 +64,7 @@ MHT-02, MHT-06, MHT-13.
 ## Nghiệm thu
 
 - [x] Tám ca của Bảng ca đạt. Ca 7 hồi quy chạy xanh trên mã cũ, bảy ca ZIP báo đỏ.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -75,7 +75,8 @@ Adapter và hộp chọn (P-B24); định dạng tệp rời .docx, .md, .txt.
 - **Đã đọc** 6/6 mục bước + 4/4 mục phiếu. Đọc báo cáo vòng 1, các quyết định chủ dự án và kiểm góp ý gắn dòng trên #379. Đọc thêm P-A23 (Đã chốt, Bất biến), P-A26 (ca dọn và thử lại), `ImportProof::finish`, bộ ánh xạ I/O và hạ tầng thử để xác định quyền dọn và biên thử lại. Xem đoạn bộ thử lưu ảnh để đối chiếu lỗi mở lại kho khi chạy toàn bộ.
 - **Đã xong** Commit `2615b53` sửa hai Chặn. Với Done, đối chiếu manifest với biên nhận đã lưu rồi xác thực căn cứ yêu cầu trước khi dọn tiếp, kể cả khi dấu nguồn trong vùng tạm đã bị xóa. Vùng tạm chờ ghi vẫn cần dấu nguồn. Đọc ZIP khi staging dùng ánh xạ và ngân sách P-A23. Hai đường dùng chung bộ đọc danh sách codec từ biên nhận. Đã cập nhật dòng và số chữ trong mục lục P-A36.
 - **Kiểm** `cargo test --locked -p lilikan-core --lib review_b` đỏ trên mã trước sửa vì thiếu dấu nguồn sau dọn dở, ánh xạ nhầm lỗi quyền và bỏ qua điểm tiêm khóa chia sẻ. Các hồi quy và ca kề bên đã xanh. Fmt, Clippy, 1.054 ca Rust (3 bỏ qua theo bộ thử), SQLite 2.319 ca, hợp đồng 225 ca, mọi `tools/check_*.py` và ba lệnh pnpm đạt. Lượt Rust đầy đủ chạy lại với 4 luồng sau khi ca lưu ảnh gặp `vault.locked`. Mục lục P-A36 hết cảnh báo. CI theo PR.
-- **Còn mở** Hà kiểm lại bản sửa vòng 1. P-B24 nối cờ hủy và kiểm ZIP qua IPC sau khi P-A36 lên `main`.
+- **Đã gộp** PR #379 (`6ce2e05`), lethihaha Đạt vòng 2 trên `8bb95e4`, [CI 5/5](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50298670701).
+- **Còn mở** P-B24 nối cờ hủy và kiểm ZIP qua IPC sau khi P-A36 lên `main`.
 - **Tiêu hao** 3 phiên. Môi trường không cung cấp số đo hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
