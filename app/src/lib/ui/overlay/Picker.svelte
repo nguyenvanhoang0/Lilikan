@@ -11,6 +11,9 @@
     unit: string;
     groups: readonly PickerGroup[];
     disabled?: boolean;
+    open?: boolean;
+    compact?: boolean;
+    searchable?: boolean;
   }
 
   type Props = SharedProps &
@@ -28,6 +31,9 @@
     unit,
     groups,
     disabled = false,
+    open = $bindable(false),
+    compact = false,
+    searchable = true,
     value = $bindable(),
     ...mode
   }: Props = $props();
@@ -38,12 +44,19 @@
 
   let trigger = $state<HTMLButtonElement>();
   let search = $state<HTMLInputElement>();
-  let open = $state(false);
   let query = $state("");
   let active = $state<string>();
 
   $effect(() => {
-    if (disabled) open = false;
+    if (disabled) {
+      open = false;
+    } else if (open) {
+      query = "";
+      active = undefined;
+      void tick().then(() => {
+        if (open) focusEntry();
+      });
+    }
   });
 
   // Số đếm hiển thị bắt đầu bằng số nguyên, có thể có dấu phân nhóm hàng nghìn tiếng Việt.
@@ -99,6 +112,7 @@
     const names = Array.from(selected, (key) => optionLabels.get(key)).filter(
       (name) => name !== undefined,
     );
+    if (!names.length && compact) return t("ui.overlay.picker.none");
     if (!names.length)
       return t(
         mode.multiple
@@ -116,13 +130,15 @@
       : firstNames;
   });
 
-  async function show(): Promise<void> {
-    if (disabled || open) return;
-    query = "";
-    active = undefined;
-    open = true;
-    await tick();
-    search?.focus();
+  function focusEntry(): void {
+    const first = trigger?.ownerDocument
+      .getElementById(panelId)
+      ?.querySelector<HTMLButtonElement>("[data-picker-option]");
+    (search ?? first)?.focus();
+  }
+
+  function show(): void {
+    if (!disabled) open = true;
   }
 
   function close(): void {
@@ -160,8 +176,8 @@
       close();
     } else if (["ArrowUp", "ArrowDown"].includes(event.key)) {
       event.preventDefault();
-      if (open) search?.focus();
-      else void show();
+      if (open) focusEntry();
+      else show();
     }
   }
 
@@ -179,9 +195,7 @@
     }
 
     const rows = Array.from(
-      currentTarget.querySelectorAll<HTMLButtonElement>(
-        'button[role="option"]',
-      ),
+      currentTarget.querySelectorAll<HTMLButtonElement>("[data-picker-option]"),
     );
     const index = rows.findIndex((row) => row === target);
     if (target === search) {
@@ -198,7 +212,7 @@
     if (index < 0 || !["ArrowUp", "ArrowDown", "Home", "End"].includes(key))
       return;
     event.preventDefault();
-    if (key === "ArrowUp" && index === 0) search?.focus();
+    if (key === "ArrowUp" && index === 0 && search) search.focus();
     else rows[stepIndex(rows.length, index, key)]?.focus();
   }
 
@@ -212,7 +226,7 @@
   }
 </script>
 
-<div class="picker" onfocusout={onFocusOut}>
+<div class="picker" class:compact onfocusout={onFocusOut}>
   <button
     bind:this={trigger}
     class="trigger"
@@ -222,12 +236,14 @@
     aria-expanded={open}
     aria-controls={panelId}
     {disabled}
-    onclick={() => (open ? close() : void show())}
+    onclick={() => (open ? close() : show())}
     onkeydown={onTriggerKeydown}
   >
-    <span class="label">{t("ui.overlay.dropdown.label", { label })}</span>
+    <span class="label">
+      {compact ? label : t("ui.overlay.dropdown.label", { label })}
+    </span>
     <span class="value">{summary}</span>
-    <span class="chevron" aria-hidden="true"></span>
+    {#if !compact}<span class="chevron" aria-hidden="true"></span>{/if}
   </button>
 
   <Floating
@@ -242,37 +258,41 @@
     aria-label={label}
     onkeydown={onPanelKeydown}
   >
-    <input
-      bind:this={search}
-      bind:value={query}
-      class="filter"
-      type="search"
-      aria-label={t("ui.overlay.picker.filter")}
-      placeholder={t("ui.overlay.picker.filter_placeholder")}
-      onfocus={() => (active = undefined)}
-    />
+    {#if searchable}
+      <input
+        bind:this={search}
+        bind:value={query}
+        class="filter"
+        type="search"
+        aria-label={t("ui.overlay.picker.filter")}
+        placeholder={t("ui.overlay.picker.filter_placeholder")}
+        onfocus={() => (active = undefined)}
+      />
+    {/if}
 
     {#each visible as group (group.index)}
-      <p class="group-title">
-        {t("ui.overlay.picker.group", {
-          title: group.title,
-          count: group.options.length,
-        })}
-      </p>
+      {#if !compact}<p class="group-title">
+          {t("ui.overlay.picker.group", {
+            title: group.title,
+            count: group.options.length,
+          })}
+        </p>{/if}
       <div
         class="options"
-        role="listbox"
+        role={compact ? "group" : "listbox"}
         aria-label={group.title}
-        aria-multiselectable={!!mode.multiple}
+        aria-multiselectable={compact ? undefined : !!mode.multiple}
       >
         {#each group.options as { option } (option.value)}
           {@const checked = selected.has(option.value)}
           <button
             class="row"
             type="button"
-            role="option"
-            aria-selected={checked}
-            tabindex="-1"
+            role={compact ? "checkbox" : "option"}
+            aria-selected={compact ? undefined : checked}
+            aria-checked={compact ? checked : undefined}
+            tabindex={compact ? 0 : -1}
+            data-picker-option
             data-overlay-active={active === option.value ? "" : undefined}
             onfocus={() => (active = option.value)}
             onclick={() => choose(option)}
@@ -305,7 +325,7 @@
       </p>
     {/each}
 
-    {#if mode.multiple}
+    {#if mode.multiple && !compact}
       <div class="footer">
         <span role="status">
           {selected.size
@@ -357,6 +377,29 @@
     font: inherit;
     font-size: var(--font-size-secondary);
     cursor: pointer;
+  }
+
+  .compact {
+    min-inline-size: 0;
+  }
+
+  .compact .trigger {
+    min-inline-size: 0;
+    block-size: calc(var(--control-height) - var(--border-width) * 2);
+    padding-inline: var(--space-2);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+  }
+
+  .compact .label {
+    color: var(--color-text);
+    font-weight: var(--font-weight-strong);
+  }
+
+  .compact .value {
+    color: var(--color-text-muted);
+    font-weight: var(--font-weight-regular);
   }
 
   .trigger:hover:not(:disabled) {
@@ -470,7 +513,8 @@
   }
 
   .row:hover,
-  .row[aria-selected="true"] {
+  .row[aria-selected="true"],
+  .row[aria-checked="true"] {
     background: var(--color-selected);
   }
 
@@ -492,7 +536,8 @@
     border-radius: 50%;
   }
 
-  .row[aria-selected="true"] .mark {
+  .row[aria-selected="true"] .mark,
+  .row[aria-checked="true"] .mark {
     border-color: var(--color-accent);
     background: var(--color-accent);
     color: var(--color-on-accent);
