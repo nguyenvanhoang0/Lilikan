@@ -20,7 +20,7 @@
 
 ## Mục tiêu
 
-Mô-đun khác gắn được một vùng chữ của một revision làm neo, đọc lại đúng vùng ở lần gắn hiện hành, gắn lại sang revision mới mà vẫn giữ lần gắn cũ để mở căn cứ lịch sử. Kiểm bằng: gắn «chậu mai» ở đoạn p7 revision r3 (offset 12–19), gắn lại sang r5 offset 14–21: lần gắn 1 vẫn đọc r3 12–19, lần gắn hiện hành là 2.
+Mô-đun khác gắn được một vùng chữ của một revision làm neo, đọc lại đúng vùng ở lần gắn hiện hành, gắn lại sang revision mới mà vẫn giữ lần gắn cũ để mở căn cứ lịch sử. Gắn «chậu me» ở đoạn p7 revision r3 với offset 12–19, rồi gắn lại sang r5 với offset 14–21. Lần gắn 1 vẫn đọc r3 12–19, lần gắn hiện hành là 2.
 
 ## Phạm vi sửa
 
@@ -68,7 +68,8 @@ Chỉ các mã MHT. Trong miền: Doc một nhánh, vài nghìn neo mỗi Doc. *
 ## Nghiệm thu
 
 - [x] Chín ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca hồi quy ghi rõ).
-- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Ô CI chờ lượt kiểm của bản sửa. Theo [quyết định TL 18/12](https://github.com/nguyenvanhoang0/Lilikan/pull/353#issuecomment-7827744093), P-A33 được duyệt khi CI Windows còn đỏ ở B17, B33 hoặc B35.
 
 ## Không làm
 

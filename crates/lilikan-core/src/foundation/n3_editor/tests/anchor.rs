@@ -1,6 +1,9 @@
 use std::num::NonZeroUsize;
 
-use rusqlite::Connection;
+use rusqlite::{
+    Connection, Transaction,
+    hooks::{AuthAction, AuthContext, Authorization, TransactionOperation},
+};
 
 use super::*;
 use crate::{
@@ -153,6 +156,7 @@ fn relinks_atomically_and_preserves_the_original_binding() {
             let error =
                 anchor::relink(tx, id, OWNER, &second, Attachment::Relinked, 2).unwrap_err();
             assert!(is_breakpoint(&error, point));
+            assert!(!tx.is_autocommit());
             assert_eq!(stored(tx)?, (1, 1, Some(1)));
             assert_eq!(anchor::read_current(tx, id)?.as_ref(), Some(&first));
             Err::<(), _>(error)
@@ -189,6 +193,115 @@ fn relinks_atomically_and_preserves_the_original_binding() {
         .read(DbFile::Workspace, |conn| {
             assert_eq!(stored(conn)?, (1, 2, Some(2)));
             assert_eq!(anchor::read_binding(conn, id, 1)?, Some(first));
+            Ok(())
+        })
+        .unwrap();
+}
+
+fn assert_disk_full(
+    write: impl FnOnce(&Transaction<'_>, DocTarget, Uuid, &AnchorRange) -> Result<(), AppError>,
+) {
+    let (_directory, editor, target, token) = setup_editing();
+    let r1 = save(
+        &editor,
+        target,
+        token,
+        opened(&editor, target).revision_id,
+        doc(vec![paragraph("p7", "abc")]),
+    );
+    let id = create(&editor, target, &range(r1, ("p7", 0), ("p7", 3)));
+    let first = current(&editor, id);
+    let length = 65_536;
+    let r2 = save(
+        &editor,
+        target,
+        token,
+        r1,
+        doc(vec![paragraph("long", &"x".repeat(length))]),
+    );
+    let long = range(r2, ("long", 0), ("long", length.try_into().unwrap()));
+    let error = editor
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            let pages: i64 = tx.pragma_query_value(None, "page_count", |row| row.get(0))?;
+            let maximum: i64 =
+                tx.pragma_update_and_check(None, "max_page_count", pages, |row| row.get(0))?;
+            assert_eq!(maximum, pages);
+            let result = write(tx, target, id, &long);
+            assert!(
+                tx.is_autocommit(),
+                "SQLite must have aborted the transaction"
+            );
+            result
+        })
+        .unwrap_err();
+    editor
+        .vault
+        .read(DbFile::Workspace, |conn| {
+            assert_eq!(stored(conn)?, (1, 1, Some(1)));
+            assert_eq!(anchor::read_current(conn, id)?.as_ref(), Some(&first));
+            assert_eq!(anchor::read_binding(conn, id, 1)?.as_ref(), Some(&first));
+            assert!(anchor::read_binding(conn, id, 2)?.is_none());
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(error.code, "db.disk_full", "{error:?}");
+    assert!(error.retry);
+}
+
+// Duyệt P-A33 B1: SQLite tự lùi cả giao dịch khi không còn trang cho lần gắn đầu.
+#[test]
+fn create_reports_disk_full_without_replacing_the_error() {
+    assert_disk_full(|tx, target, _, range| {
+        anchor::create(tx, target, ROLE, OWNER, range, 2).map(|_| ())
+    });
+}
+
+// Duyệt P-A33 B1: lỗi hết chỗ khi thêm lần gắn giữ nguyên con trỏ và lịch sử.
+#[test]
+fn relink_reports_disk_full_without_replacing_the_error() {
+    assert_disk_full(|tx, _, id, range| {
+        anchor::relink(tx, id, OWNER, range, Attachment::Relinked, 2).map(|_| ())
+    });
+}
+
+// Duyệt P-A33 B1: khi SQLite từ chối lùi điểm lưu, phải lùi cả lượt ghi bên gọi.
+#[test]
+fn failed_savepoint_cleanup_aborts_the_caller_transaction() {
+    let (_directory, editor, target, r3, r5) = revisions();
+    let original = range(r3, ("p7", 12), ("p7", 19));
+    let id = create(&editor, target, &original);
+    let first = current(&editor, id);
+    let second = range(r5, ("p7", 14), ("p7", 21));
+    let point = "n3.anchor.before_current_binding";
+    let result = editor.vault.write(DbFile::Workspace, |tx| {
+        anchor::create(tx, target, ROLE, OWNER, &original, 2)?;
+        tx.authorizer(Some(|context: AuthContext<'_>| match context.action {
+            AuthAction::Savepoint {
+                operation: TransactionOperation::Rollback,
+                savepoint_name: "n3_anchor_write",
+            } => Authorization::Deny,
+            _ => Authorization::Allow,
+        }))?;
+        let (result, visits) = with_breakpoints(&[(point, NonZeroUsize::MIN)], || {
+            anchor::relink(tx, id, OWNER, &second, Attachment::Relinked, 3)
+        })?;
+        assert_eq!(visits[point], 1);
+        let error = result.unwrap_err();
+        assert_eq!(error.code, "db.integrity", "{error:?}");
+        assert!(
+            tx.is_autocommit(),
+            "failed cleanup must roll back the caller"
+        );
+        Err::<(), _>(error)
+    });
+    assert_eq!(result.unwrap_err().code, "db.integrity");
+    editor
+        .vault
+        .read(DbFile::Workspace, |conn| {
+            assert_eq!(stored(conn)?, (1, 1, Some(1)));
+            assert_eq!(anchor::read_current(conn, id)?.as_ref(), Some(&first));
+            assert!(anchor::read_binding(conn, id, 2)?.is_none());
             Ok(())
         })
         .unwrap();

@@ -1,4 +1,5 @@
 //! Ca dùng neo văn bản của N3. Mỗi lần gắn đã ghi còn đọc được theo số.
+//! Nếu SQLite đã hủy giao dịch hoặc dọn điểm lưu thất bại, bên gọi phải trả lỗi để kết thúc lượt ghi.
 
 use std::{collections::BTreeMap, sync::OnceLock};
 
@@ -241,16 +242,23 @@ fn with_anchor_write<T>(
 ) -> Result<T, AppError> {
     // Một ca dùng lỗi không được để lại nửa lần gắn, kể cả khi bên gọi tiếp tục giao dịch.
     tx.execute_batch("SAVEPOINT n3_anchor_write")?;
-    match write() {
-        Ok(value) => {
-            tx.execute_batch("RELEASE n3_anchor_write")?;
-            Ok(value)
+    let result = write().and_then(|value| {
+        tx.execute_batch("RELEASE n3_anchor_write")?;
+        Ok(value)
+    });
+    // SQLITE_FULL có thể đã lùi cả giao dịch. Khi đó giữ lỗi ghi ban đầu.
+    if result.is_err()
+        && !tx.is_autocommit()
+        && let Err(cleanup_error) =
+            tx.execute_batch("ROLLBACK TO n3_anchor_write; RELEASE n3_anchor_write")
+    {
+        // Nếu không còn lùi riêng được lần gắn dở, hủy cả lượt ghi của bên gọi.
+        if !tx.is_autocommit() {
+            tx.execute_batch("ROLLBACK")?;
         }
-        Err(error) => {
-            tx.execute_batch("ROLLBACK TO n3_anchor_write; RELEASE n3_anchor_write")?;
-            Err(error)
-        }
+        return Err(cleanup_error.into());
     }
+    result
 }
 
 fn append_binding(
