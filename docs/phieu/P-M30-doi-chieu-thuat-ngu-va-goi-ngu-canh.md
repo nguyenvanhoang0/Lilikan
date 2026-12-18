@@ -1,0 +1,58 @@
+# P-M30 · Đối chiếu bản dịch: thuật ngữ đã duyệt, tên Wiki theo ngôn ngữ và gói ngữ cảnh duyệt tay
+
+- **Tạo lúc** 2026-12-18 11:20 (UTC+07:00)
+- **Ảnh hưởng đến** `modules/m10_tr/`, lệnh Đối chiếu bản dịch (P-B45), giao diện (P-B50).
+- **Bản sửa của** Không có. Dự kiến đợt 3 (7F bước 3), viết 18/12 sau khi P-M19 gộp.
+
+- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) đã gộp); **Mở khóa** P-B45, P-B50 (dự kiến)
+
+## Mục lục đọc
+
+**3 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M30`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | 4. Wiki đa ngôn ngữ và gói ngữ cảnh | 1269–1287 | 528 |
+| 2 | `docs/phat-trien/sqlite/workspace/m10_tr/0001_khoi_tao.sql` | dòng 44–92 | 44–92 | 243 |
+| 3 | `crates/lilikan-core/src/contracts/wiki.rs` | dòng 1–183 | 1–183 | 936 |
+
+## Mục tiêu
+
+Người dịch Truyện A (vi → en) có bảng thuật ngữ: «Kiếm Tâm» → «Heart Sword» đã duyệt, «Lão Lục» → «Old Six» đề xuất. Chuẩn bị Chương 3 kèm ngữ cảnh: chọn bảng tên và thuật ngữ gợi ý từ hồ sơ Wiki đã gắn, bỏ một mục ở bước xem trước, xuất gói Markdown UTF-8 chỉ chứa bản văn chọn và các mục đã duyệt đích danh, kèm ID revision nguồn và ngày xuất; mở lại gói cũ thấy đúng nội dung đã chốt.
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m10_tr/` (tệp mới cho thuật ngữ và gói ngữ cảnh, bộ thử). Đọc Wiki chỉ qua `crate::contracts::wiki` (P-M19).
+
+## Hợp đồng
+
+- Bảng `tr_terms`, `tr_context_packages`, `tr_context_items` có sẵn. Trạng thái thuật ngữ theo DDL (`approved`, `pending`, `rejected`). Gắn thuật ngữ vào hồ sơ qua `profile_id`, `profile_kind`.
+- Tên Wiki theo ngôn ngữ đọc qua `WikiProvider` (tên, bí danh); thiếu tên đã duyệt ở ngôn ngữ đích thì hiện tên gốc kèm dấu «chưa có tên đích». M10 không ghi bảng Wiki.
+- Gói ngữ cảnh: chỉ bản văn đã chọn và mục tác giả duyệt đích danh (Dữ kiện theo mốc chưa có nên không có «Đã tiết lộ đến chương này»). Gói đã xuất cố định nội dung; xuất là Markdown UTF-8, ghi ID revision nguồn và ngày xuất. Ghi tệp đi qua adapter, M10 trả chuỗi và siêu dữ liệu.
+- Mã mới (loại mục gói…) TL thêm vào danh mục khi kế hoạch cần; không tự đặt.
+
+## Miền hỗ trợ
+
+MHT-02, MHT-05.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Nghiệm thu
+- [ ] Thuật ngữ: thêm, sửa, duyệt, từ chối, gắn hồ sơ
+- [ ] Gói ngữ cảnh: chọn, xem trước, chốt, xuất chuỗi, mở lại
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Ca ở Mục tiêu: bảng thuật ngữ đúng trạng thái; gói chỉ chứa mục đã duyệt đích danh, không chứa mục đã bỏ.
+- [ ] Hồ sơ thiếu tên tiếng Anh: gói hiện tên gốc kèm dấu thiếu, không tự dịch.
+- [ ] Hồ sơ Wiki ẩn hoặc Wiki tắt: không vào gợi ý, không vào gói.
+- [ ] Sửa thuật ngữ sau khi xuất: mở lại gói cũ vẫn thấy cách dịch cũ.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Giới hạn tiết lộ theo mốc (M7, đợt 4); ánh xạ cảnh; lệnh Tauri (P-B45); giao diện (P-B50).
+
+## Bàn giao

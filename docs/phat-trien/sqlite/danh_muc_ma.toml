@@ -316,6 +316,11 @@ target_status = ["khop", "da_doi", "bi_xoa", "ban_cu_da_don"]
 # Loại bản thảo để lọc search_query trước khi cắt giới hạn (TL 18/12, P-B27 (b)). Dùng: P-C18, P-B27, P-B29.
 doc_kind = ["chapter", "draft"]
 
+[m04.anchor]
+# tl_anchor_issues.issue_code và resolution_code (TL 18/12, P-M21). DDL không có CHECK IN; app kiểm theo mục này.
+issue_code = ["lost", "ambiguous"]
+resolution_code = ["relinked", "unlinked"]
+
 [m02.attribute]
 # wiki_attribute_defs.value_kind (P-M02, chốt 12/12). DDL không có CHECK IN cho tập sẽ còn tăng; app kiểm theo mục này.
 value_kind = ["text", "number", "date", "option", "ref"]
