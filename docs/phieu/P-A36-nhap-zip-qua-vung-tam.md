@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A36`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A36`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-A28-nhap-goi-zip-doc-an-toan-va-tran-ti-le-nen.md` | Bất biến | 31–37 | 257 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/staging.rs` | dòng 70–110 | 70–110 | 121 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/staging.rs` | dòng 163–198 | 163–198 | 116 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 85–105 | 85–105 | 77 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/archive.rs` | dòng 55–70 | 55–70 | 62 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/archive.rs` | dòng 64–112 | 64–112 | 208 |
 
 ## Mục tiêu
 
@@ -26,7 +26,7 @@ Gói ZIP đã qua xem trước thì nhập được: cùng tệp `goi.zip` hợp
 
 1. Vùng tạm của ZIP dựng từ đúng các mục bộ kiểm P-A28 đã duyệt: cùng kiểm đường dẫn, manifest, hash và giới hạn `[goi] giai_nen_*`; không giải nén mục nào chưa qua kiểm.
 2. Mọi bước sau vùng tạm (hòa giải, ghi, biên nhận, thử lại, hủy, dọn) giống hệt gói thư mục; N1 lo vùng tạm, hủy và gửi lại, adapter chỉ chuyển yêu cầu và trạng thái.
-3. Gửi lại cùng `job_id` sau khi đã có vùng tạm không giải nén lại và không ghi trùng; sau khi Done trả cùng kết quả.
+3. Sau khi vùng tạm đã công bố hoặc việc đã Done, gửi lại cùng `job_id` đối chiếu SHA-256 của byte gốc `manifest.json` và giữ kiểm quyết định của P-A26. Chỉ mở manifest trong ZIP, dùng lại vùng tạm đã xác thực, không ghi trùng; sau Done trả cùng biên nhận. ZIP nén lại có cùng byte manifest vẫn là cùng gói. Manifest đổi trả `conflict.state`.
 4. Hủy giữa lúc giải nén để lại kho như trước lượt; vùng tạm dở bị dọn theo P-A26.
 
 ## Bảng ca
@@ -40,6 +40,7 @@ Gói ZIP đã qua xem trước thì nhập được: cùng tệp `goi.zip` hợp
 | 5 | ZIP vượt tỷ lệ nén | — | từ chối như P-A28 |
 | 6 | Cùng ZIP | hủy giữa giải nén | kho như trước, vùng tạm dọn |
 | 7 | Gói thư mục (hồi quy) | — | như trước, không đổi |
+| 8 | Thay `goi.zip` bằng gói khác | gửi lại cùng `job_id` trước ghi và sau Done | `conflict.state`, vùng tạm hoặc biên nhận cũ giữ nguyên, 0 bản ghi mới |
 
 ## Phạm vi sửa
 
@@ -56,13 +57,13 @@ MHT-02, MHT-06, MHT-13.
 ## Tiến độ
 
 - [x] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Vùng tạm từ ZIP, gửi lại và hủy
+- [x] Ca đỏ theo Bảng ca
+- [x] Vùng tạm từ ZIP, gửi lại và hủy
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Bảy ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca hồi quy ghi rõ).
+- [x] Tám ca của Bảng ca đạt. Ca 7 hồi quy chạy xanh trên mã cũ, bảy ca ZIP báo đỏ.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

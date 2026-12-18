@@ -1,5 +1,5 @@
 //! Kiểm gói ZIP theo luồng: duyệt cả thư mục trung tâm trước khi mở mục nào, rồi
-//! chuyển các mục cho bộ đọc toàn vẹn dùng chung. Không giải nén ra đĩa.
+//! chuyển các mục cho bộ đọc toàn vẹn dùng chung và cho bước dựng vùng tạm.
 
 use std::{
     cell::Cell,
@@ -7,6 +7,7 @@ use std::{
     fs::File,
     io::{self, BufReader, Read, Seek, SeekFrom},
     path::Path,
+    sync::atomic::{AtomicBool, Ordering},
 };
 
 use flate2::read::DeflateDecoder;
@@ -23,7 +24,7 @@ use super::{
 use crate::{
     common::error::AppError,
     foundation::n1_vault::package::{
-        CodecRegistry, EntrySource, VerifiedPackage, open_package_entries,
+        CodecRegistry, EntrySource, PackageManifest, VerifiedPackage, open_package_entries,
     },
 };
 
@@ -66,6 +67,24 @@ pub(super) fn check_zip(
     limits: Limits,
     probe: &mut ZipProbe,
 ) -> Result<VerifiedPackage, AppError> {
+    let cancel = AtomicBool::new(false);
+    let mut source = open_zip(path, limits, probe, &cancel)?;
+    let result = source
+        .read_manifest(limits)
+        .and_then(|manifest| source.verify(&manifest, codecs));
+    probe.opens = source.opens;
+    probe.bytes_read = source.read.get();
+    result
+}
+
+/// Kiểm thư mục trung tâm một lần trước mọi lượt mở nội dung của ZIP.
+pub(super) fn open_zip<'a>(
+    path: &Path,
+    limits: Limits,
+    probe: &mut ZipProbe,
+    cancel: &'a AtomicBool,
+) -> Result<ZipSource<'a>, AppError> {
+    check_cancel(cancel)?;
     let display = path.display().to_string();
     let file = File::open(path).map_err(|error| unreadable(&display, error))?;
     let size = file
@@ -104,7 +123,7 @@ pub(super) fn check_zip(
         ));
     }
     check_index(&archive, &raw)?;
-    let mut source = ZipSource {
+    Ok(ZipSource {
         archive,
         files: entries
             .keys()
@@ -116,11 +135,8 @@ pub(super) fn check_zip(
         read: Cell::new(0),
         opens: 0,
         manifest: None,
-    };
-    let result = read_package(&mut source, codecs, limits);
-    probe.opens = source.opens;
-    probe.bytes_read = source.read.get();
-    result
+        cancel,
+    })
 }
 
 // Bản ghi cuối phải kết thúc đúng ở cuối tệp; có bộ định vị ZIP64 thì dùng bản ghi
@@ -315,52 +331,73 @@ fn utf8_name(entry: &RawEntry) -> Result<&str, AppError> {
     }
 }
 
-fn read_package(
-    source: &mut ZipSource,
-    codecs: &CodecRegistry<'_>,
-    limits: Limits,
-) -> Result<VerifiedPackage, AppError> {
-    let mut bytes = Vec::new();
-    source
-        .open(MANIFEST)
-        .and_then(|mut reader| reader.read_to_end(&mut bytes))
-        .map_err(|error| io_error(MANIFEST, error))?;
-    let manifest = manifest_from_slice(&bytes, limits)?;
-    for entry in &manifest.files {
-        validate_relative_path(&entry.path)?;
+impl ZipSource<'_> {
+    pub(super) fn read_manifest(&mut self, limits: Limits) -> Result<PackageManifest, AppError> {
+        let mut bytes = Vec::new();
+        self.open(MANIFEST)
+            .and_then(|mut reader| reader.read_to_end(&mut bytes))
+            .map_err(|error| io_error(MANIFEST, error))?;
+        let manifest = manifest_from_slice(&bytes, limits)?;
+        for entry in &manifest.files {
+            validate_relative_path(&entry.path)?;
+        }
+        // Thư mục tường minh chỉ hợp lệ khi là cha của một tệp kê khai (quyết định TL §2).
+        // Tệp thừa do bộ đọc chung đối chiếu; cả hai trước khi mở nội dung còn lại.
+        let parents: BTreeSet<&str> = manifest
+            .files
+            .iter()
+            .flat_map(|entry| {
+                entry
+                    .path
+                    .match_indices('/')
+                    .map(|(at, _)| &entry.path[..=at])
+            })
+            .collect();
+        if let Some(stray) = self
+            .entries
+            .keys()
+            .find(|name| name.ends_with('/') && !parents.contains(name.as_str()))
+        {
+            return Err(unreadable(
+                stray,
+                "Directory is not a parent of a declared file",
+            ));
+        }
+        self.manifest = Some(bytes);
+        Ok(manifest)
     }
-    // Thư mục tường minh chỉ hợp lệ khi là cha của một tệp kê khai (quyết định TL §2).
-    // Tệp thừa do bộ đọc chung đối chiếu; cả hai trước khi mở nội dung còn lại.
-    let parents: BTreeSet<&str> = manifest
-        .files
-        .iter()
-        .flat_map(|entry| {
-            entry
-                .path
-                .match_indices('/')
-                .map(|(at, _)| &entry.path[..=at])
-        })
-        .collect();
-    if let Some(stray) = source
-        .entries
-        .keys()
-        .find(|name| name.ends_with('/') && !parents.contains(name.as_str()))
-    {
-        return Err(unreadable(
-            stray,
-            "Directory is not a parent of a declared file",
-        ));
+
+    pub(super) fn verify(
+        &mut self,
+        manifest: &PackageManifest,
+        codecs: &CodecRegistry<'_>,
+    ) -> Result<VerifiedPackage, AppError> {
+        open_package_entries(self, codecs)
+            .map_err(|error| legacy_if_verified(|path| self.open(path), manifest, error))
     }
-    source.manifest = Some(bytes);
-    open_package_entries(source, codecs)
-        .map_err(|error| legacy_if_verified(|path| source.open(path), &manifest, error))
+
+    pub(super) fn manifest_bytes(&self) -> &[u8] {
+        self.manifest.as_deref().unwrap_or_default()
+    }
+
+    pub(super) fn start_copy(&self) {
+        // Mỗi lượt kiểm cùng trần cho một bản gói; manifest lấy từ bộ nhớ.
+        self.read.set(self.manifest_bytes().len() as u64);
+    }
 }
 
-fn io_error(path: &str, error: io::Error) -> AppError {
+pub(super) fn io_error(path: &str, error: io::Error) -> AppError {
     carried_error(&error).unwrap_or_else(|| unreadable(path, error))
 }
 
-struct ZipSource {
+pub(super) fn check_cancel(cancel: &AtomicBool) -> Result<(), AppError> {
+    if cancel.load(Ordering::Relaxed) {
+        return Err(AppError::new("op.cancelled"));
+    }
+    Ok(())
+}
+
+pub(super) struct ZipSource<'a> {
     archive: Archive,
     entries: BTreeMap<String, Entry>,
     files: Vec<String>,
@@ -369,14 +406,16 @@ struct ZipSource {
     read: Cell<u64>,
     opens: usize,
     manifest: Option<Vec<u8>>,
+    cancel: &'a AtomicBool,
 }
 
-impl EntrySource for ZipSource {
+impl EntrySource for ZipSource<'_> {
     fn file_names(&self) -> Vec<String> {
         self.files.clone()
     }
 
     fn open(&mut self, relative: &str) -> io::Result<Box<dyn Read + '_>> {
+        check_cancel(self.cancel).map_err(io::Error::other)?;
         // Manifest đã đọc và đã tính vào trần thì đọc lại từ bộ nhớ.
         if relative == MANIFEST
             && let Some(bytes) = &self.manifest
@@ -393,6 +432,13 @@ impl EntrySource for ZipSource {
                 "Required file missing",
             ));
         };
+        #[cfg(test)]
+        crate::common::breakpoint::hit(if relative == MANIFEST {
+            "import.zip_manifest_open"
+        } else {
+            "import.zip_payload_open"
+        })
+        .map_err(io::Error::other)?;
         self.opens += 1;
         // Đọc byte nén thô rồi tự giải nén: kích thước giải nén khai báo không giới hạn
         // gì ở đây, bộ đếm thấy đúng byte thực ra khỏi bộ giải nén.
@@ -413,6 +459,7 @@ impl EntrySource for ZipSource {
             crc: crc32fast::Hasher::new(),
             expected: entry.crc32,
             done: false,
+            cancel: self.cancel,
         }))
     }
 }
@@ -426,6 +473,7 @@ struct Metered<'a> {
     crc: crc32fast::Hasher,
     expected: u32,
     done: bool,
+    cancel: &'a AtomicBool,
 }
 
 impl Read for Metered<'_> {
@@ -433,6 +481,7 @@ impl Read for Metered<'_> {
         if buffer.is_empty() || self.done {
             return Ok(0);
         }
+        check_cancel(self.cancel).map_err(io::Error::other)?;
         let total = self.read.get();
         // Xin tối đa phần còn lại cộng một byte: vượt trần thì dừng ở đúng byte đó.
         let room = self.cap.saturating_sub(total).saturating_add(1);
@@ -455,5 +504,33 @@ impl Read for Metered<'_> {
         }
         self.crc.update(&buffer[..count]);
         Ok(count)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Cờ đổi giữa hai lần đọc của bộ kiểm thì byte tiếp theo chưa được đọc.
+    #[test]
+    fn metered_validation_can_stop_between_reads() {
+        let cancel = AtomicBool::new(false);
+        let count = Cell::new(0);
+        let mut reader = Metered {
+            inner: Box::new(&b"two blocks"[..]),
+            path: MANIFEST.to_owned(),
+            read: &count,
+            cap: 10,
+            crc: crc32fast::Hasher::new(),
+            expected: 0,
+            done: false,
+            cancel: &cancel,
+        };
+        let mut block = [0; 3];
+        assert_eq!(reader.read(&mut block).unwrap(), block.len());
+        cancel.store(true, Ordering::Relaxed);
+        let error = reader.read(&mut block).unwrap_err();
+        assert_eq!(io_error(MANIFEST, error).code, "op.cancelled");
+        assert_eq!(count.get(), 3);
     }
 }

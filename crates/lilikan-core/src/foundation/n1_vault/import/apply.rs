@@ -14,7 +14,7 @@ use uuid::Uuid;
 use super::{
     super::{
         jobs::{JobBatch, JobPhase, JobRequest, JobStatus},
-        package::{PackageManifest, PackageScope, RestoreCodecRegistry},
+        package::{PackageManifest, PackageScope, RestoreCodecRegistry, RestorePackage},
         rebuild::rows::RestoreRows,
         storage::{DbFile, Vault},
     },
@@ -110,7 +110,7 @@ pub fn vault_import_with_cancel(
     if !request.allow_partial && !unsupported_codecs.is_empty() {
         return Err(conflict("Partial import requires approval"));
     }
-    let source = &staged.source;
+    let (source, path) = staged.staged_source()?;
     for (name, records) in &source.module_records {
         let codec = codecs
             .get(name)
@@ -120,8 +120,8 @@ pub fn vault_import_with_cancel(
         }
     }
     proof.bind(&staged, has_job, &clock)?;
-    let foreign_records = foreign::read(source, staged.directory())?;
-    let mut assets = assets::prepare(vault, &staged)?;
+    let foreign_records = foreign::read(source, path)?;
+    let mut assets = assets::prepare(vault, source, path)?;
     vault.enqueue_job(JobRequest {
         job_id: staged.job_id,
         job_kind: "vault_import",
@@ -131,6 +131,7 @@ pub fn vault_import_with_cancel(
     let mut import = ImportRun {
         vault,
         staged: &staged,
+        source,
         probe: CompareRows::default(),
         reconciliation: None,
         changed: false,
@@ -257,6 +258,7 @@ fn require_matching_library(vault: &Vault, manifest: &PackageManifest) -> Result
 struct ImportRun<'a, 'b> {
     vault: &'a Vault,
     staged: &'a StagedImport,
+    source: &'a RestorePackage,
     probe: CompareRows,
     reconciliation: Option<Reconciliation<'b>>,
     changed: bool,
@@ -275,7 +277,7 @@ impl<'b> ImportRun<'_, 'b> {
         assets: &mut assets::Prepared,
         now: UtcMs,
     ) -> Result<u32, AppError> {
-        let source = &self.staged.source;
+        let source = self.source;
         let accepted = accepted_heads(tx, self.staged)?;
         let plan =
             Reconciliation::inspect(tx, source, decisions, &mut self.probe, &accepted, &|id| {
@@ -337,7 +339,7 @@ impl<'b> ImportRun<'_, 'b> {
         assets: &mut assets::Prepared,
         now: UtcMs,
     ) -> Result<Option<bool>, AppError> {
-        let source = &self.staged.source;
+        let source = self.source;
         let kind = text(original, "kind")?;
         if original["codec_version"].as_u64() != Some(1) {
             return Err(unreadable(format!("Unsupported version of record: {kind}")));

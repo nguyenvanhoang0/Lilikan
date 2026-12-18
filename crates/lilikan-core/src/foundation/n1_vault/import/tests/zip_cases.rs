@@ -558,3 +558,5 @@ fn legacy_scan_keeps_the_limit_error() {
     assert_limit(result, CORE);
     assert_eq!(probe.bytes_read, total);
 }
+
+mod staging;
