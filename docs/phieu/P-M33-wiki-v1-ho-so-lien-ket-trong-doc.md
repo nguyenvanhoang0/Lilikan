@@ -66,3 +66,13 @@ MHT-02, MHT-05.
 Gợi ý tên chưa liên kết (bí danh xuất hiện trong chữ); liên kết của cảnh hay Chương qua Timeline (P-M28); lệnh Tauri.
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 4/4 mục phiếu**, thêm `ma-rust` 1/1. Đọc Mục tiêu–Không làm của phiếu, `SO_HUU.toml`, danh mục và lỗi để xác định phạm vi. Đối chiếu PR TL #384, Hợp đồng P-A33, thân `append_binding` của N3, điểm đọc Wiki và dòng mẫu SQL để kiểm cách liên kết theo lần gắn. Xem khung Bàn giao và mẫu PR để ghi chỗ dừng.
+- **Đã xong** Nhận phiếu ở `349b68a`. Đã xác định trường hợp dừng theo mục Hợp đồng.
+- **Kiểm** Cổng bắt đầu đạt. Nạp migration và dữ liệu mẫu của repo vào SQLite trong bộ nhớ. Trước khi gắn lại, liên kết xác nhận `F5` và neo `17` cùng ở lần 1, revision `16`. Sau hai thao tác ghi của `append_binding`, liên kết vẫn ở lần 1, revision `16`, còn con trỏ hiện hành ở lần 2, revision `100`, trạng thái `relinked`. Các ID viết tắt theo hex. `PRAGMA foreign_key_check` trả rỗng.
+- **Còn mở** Ca đỏ nghiệm thu, hợp đồng, bản giả, cài đặt M2 và bộ kiểm đầy đủ chờ TL chốt. Phiếu giữ `dang_lam`.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau: không có số đo. Số phiên: 1. Ngữ cảnh cao nhất: không có số đo.
+
+**Câu hỏi cho chủ dự án:** Khi `wiki_text_links.binding_no = 1` còn `text_anchors.current_binding_no = 2`, liên kết xác nhận cũ có được tính cho revision của lần 2 theo `anchor_id`, hay phải có hàng Wiki xác nhận cho chính lần 2? Nếu hàng riêng là bắt buộc, phiếu nào chịu trách nhiệm ghi hàng đó khi neo được gắn lại?
+
+**Tự kiểm** Đã đọc các quyết định trên phiếu và PR TL #384. Ca SQLite xác nhận chênh lệch; chưa chạy ca đỏ nghiệm thu. Chưa sửa mã. Hành vi cần TL chốt là cách tính sau khi gắn lại; hợp đồng mới và các hành vi nghiệm thu còn mở.
