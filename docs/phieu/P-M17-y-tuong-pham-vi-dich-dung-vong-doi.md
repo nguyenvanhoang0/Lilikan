@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phiếu duyệt thẻ (P-M26, dự kiến), lệnh Tauri Ý tưởng (P-B41, dự kiến).
 - **Bản sửa của** Không có. Bước 7A §2 của [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md), danh sách đợt 3 ngày 17/12. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`.
 
-- **Làn** D · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** Codex (nguyenvanhoang0)
+- **Làn** D · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Codex (nguyenvanhoang0)
 - **Cần có trước** [P-M16](P-M16-y-tuong-ghi-nhanh-tag-danh-sach-tim.md) (đã xong), [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md); **Mở khóa** P-M26, P-B41 (dự kiến)
 
 ## Mục lục đọc
@@ -58,22 +58,23 @@ Chỉ các mã MHT. **Ngoài miền:** neo đoạn của lượt dùng (sau P-A3
 ## Tiến độ
 
 - [ ] Ca đỏ theo Nghiệm thu
-- [ ] Migration 0002 và bộ kiểm DDL
-- [ ] Vòng đời, lượt dùng, đặt theo Quyển
-- [ ] Dùng chung và sao chép
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+  - Có hai ca đỏ khi chạy trên main. Ca gọi API mới dừng ở lỗi biên dịch.
+- [x] Migration 0002 và bộ kiểm DDL
+- [x] Vòng đời, lượt dùng, đặt theo Quyển
+- [x] Dùng chung và sao chép
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Kho có `idea_uses` cũ (`planned`, `used`) kèm một hàng `idea_use_milestones` trỏ tới lượt đó, nâng cấp lên 0002: COMMIT thành công, hàng và khóa ngoại giữ nguyên (`pragma_foreign_key_check` rỗng); thêm lượt `reference` được.
-- [ ] Câu lệnh `INSERT` của ca dùng thêm lượt ghi `use_code` tường minh (đọc mã), không dựa vào `DEFAULT` của lược đồ.
-- [ ] Ý gắn hai bản thảo rời, một Đã dùng, một Dự định dùng: tóm tắt «Đã dùng 1 · Dự định dùng 1».
-- [ ] Đổi vòng đời Mới → Để sau → Giữ; mã ngoài danh mục: `input.invalid`.
-- [ ] Đặt ý của Truyện A vào Quyển của Truyện B: `input.invalid`.
-- [ ] Ý ở Thư viện tham chiếu từ Truyện A: hiện trong danh sách của A với nguồn Dùng chung, cùng ID.
-- [ ] Sao chép ý sang Truyện C: ID mới, tag và nội dung giống, dấu nguồn trỏ ý gốc; sửa bản sao không đổi bản gốc.
-- [ ] Bản thảo đích Lưu trữ: lượt dùng còn đọc được kèm tình trạng; khôi phục bản thảo thì lượt hoạt động lại.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Kho có `idea_uses` cũ (`planned`, `used`) kèm một hàng `idea_use_milestones` trỏ tới lượt đó, nâng cấp lên 0002: COMMIT thành công, hàng và khóa ngoại giữ nguyên (`pragma_foreign_key_check` rỗng); thêm lượt `reference` được.
+- [x] Câu lệnh `INSERT` của ca dùng thêm lượt ghi `use_code` tường minh (đọc mã), không dựa vào `DEFAULT` của lược đồ.
+- [x] Ý gắn hai bản thảo rời, một Đã dùng, một Dự định dùng: tóm tắt «Đã dùng 1 · Dự định dùng 1».
+- [x] Đổi vòng đời Mới → Để sau → Giữ; mã ngoài danh mục: `input.invalid`.
+- [x] Đặt ý của Truyện A vào Quyển của Truyện B: `input.invalid`.
+- [x] Ý ở Thư viện tham chiếu từ Truyện A: hiện trong danh sách của A với nguồn Dùng chung, cùng ID.
+- [x] Sao chép ý sang Truyện C: ID mới, tag và nội dung giống, dấu nguồn trỏ ý gốc; sửa bản sao không đổi bản gốc.
+- [x] Bản thảo đích Lưu trữ: lượt dùng còn đọc được kèm tình trạng; khôi phục bản thảo thì lượt hoạt động lại.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -81,3 +82,14 @@ Duyệt thẻ, hàng đợi (P-M26); neo đoạn; đưa vào Wiki; lệnh Tauri,
 
 ## Bàn giao
 
+- **Đã đọc 12/12 mục bước + 5/5 mục phiếu**, thêm 1/1 mục Rust. Đọc thêm `SO_HUU.toml`, danh mục, DDL nền và chữ ký ca dùng N1–N3 để đối chiếu quyền ghi, mã và khóa ngoại. Xem thân hàm tạo/đọc Ý tưởng, tag, Doc body, cấu hình và bộ chạy migration để dùng lại giao dịch và dựng kho 0001. Đọc quy trình Bàn giao, danh sách tự duyệt L2, mẫu PR và quyết định ở #354 để xác nhận cổng Dùng chung.
+- **Đã xong.** Migration 0002 đổi cột tại chỗ, giữ lượt và mốc cũ. Bản sao chép cây Doc, tag và ghi dấu nguồn cùng giao dịch. Gỡ lượt giữ hàng, thời điểm gỡ và dấu từng Đã dùng. Lượt đã gỡ được đọc trong lịch sử và bỏ khỏi tóm tắt hiện hành. Chủ dự án cho phép khai rõ cột ở đúng câu INSERT mẫu. Mã và dữ liệu mẫu ở `1069e7e`, `76cabbb`.
+- **Kiểm.** Rust lõi 948 ca đạt, 1 ca bỏ qua sẵn, gồm 7/7 ca P-M17. Clippy lõi và fmt đạt. Cloud thiếu GLib cho Tauri. Xem các job Rust và giao diện Linux/Windows trên PR #396. DDL 2.319/2.319, hợp đồng 225/225, các `tools/check_*.py` đạt. App đạt `check`, `lint` và `format:check`.
+- **Tự kiểm.** Đã đọc quyết định trong phiếu và #354. Hai ca chạy đỏ thật trên main: CHECK cũ chặn `reference` và danh sách Truyện thiếu ý Dùng chung. Các ca gọi API mới dừng ở lỗi biên dịch trên main. Đã sửa ở migration và ca dùng sở hữu dữ liệu. Hành vi lõi đã chốt có ca nghiệm thu. Lối cho tác giả thuộc P-B41 sau P-M32/P-A37.
+- **Còn mở.** Cổng P-M32/P-A37 trước khi P-B41 nối Dùng chung cho tác giả.
+- **Tiêu hao.** 1 phiên. Môi trường không có số đo % hạn mức 5 giờ hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án**
+
+- Ý Thư viện gắn mới vào đích thuộc Truyện hiện cần tham chiếu Dùng chung có sẵn. Có cần hỗ trợ gắn trực tiếp trong một lượt ở P-B41?
+- Khi Truyện đích đã có tag trùng tên chuẩn hóa nhưng khác cách viết hoặc màu, bản sao dùng tag đích. Có cần giữ cả cách viết hoặc màu ở nguồn?

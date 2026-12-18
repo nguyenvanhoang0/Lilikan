@@ -36,7 +36,7 @@ pub fn restore_idea(vault: &Vault, request: &ArchiveOperation<'_>) -> Result<(),
     })
 }
 
-/// Đổi vòng đời của ý đang hoạt động. Mã lạ trả `input.invalid`; ý Lưu trữ
+/// Đổi vòng đời của ý đang hoạt động. Mã lạ trả `input.invalid`. Ý Lưu trữ
 /// hoặc tắt `idea.review` trả `conflict.state`. Gửi lại cùng giá trị giữ nguyên mốc sửa.
 pub fn set_idea_lifecycle(
     vault: &Vault,

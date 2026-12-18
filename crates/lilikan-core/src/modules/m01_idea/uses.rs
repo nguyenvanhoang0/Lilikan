@@ -41,7 +41,7 @@ pub struct IdeaUseSummary {
 }
 
 /// Gắn một bản thảo, Chương hoặc cảnh ở ngữ cảnh gốc dưới dạng Tham khảo.
-/// Đích sai loại hoặc sai phạm vi trả `input.invalid`; ý hay đích Lưu trữ trả `conflict.state`.
+/// Đích sai loại hoặc phạm vi trả `input.invalid`. Ý hay đích Lưu trữ trả `conflict.state`.
 /// Gửi lại cùng thao tác giữ ID và trạng thái lượt đã ghi.
 pub fn attach_idea_use(
     vault: &Vault,
@@ -85,7 +85,7 @@ pub fn attach_idea_use(
             return Err(invalid("target_id", "invalid"));
         }
         let context = root_context(tx, scope_id)?.ok_or_else(|| invalid("target_id", "invalid"))?;
-        // Một đích hiện hành có một trạng thái; lần gắn sau khi gỡ tạo lượt riêng.
+        // Một đích hiện hành có một trạng thái. Lần gắn sau khi gỡ tạo lượt riêng.
         let linked = tx
             .query_row(
                 "SELECT use_id FROM idea_uses
@@ -144,7 +144,7 @@ pub fn set_idea_use_code(
 }
 
 /// Gỡ một lượt khỏi các đích hiện hành, giữ ID, trạng thái dùng và mốc liên quan.
-/// Lượt không tồn tại trả `notfound.object`; gỡ lại giữ dấu thời gian đầu.
+/// Lượt không tồn tại trả `notfound.object`. Gỡ lại giữ dấu thời gian đầu.
 pub fn detach_idea_use(vault: &Vault, op_id: OpId, id: Uuid, now: UtcMs) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
         let (idea_id, scope_id, detached) = writable_use(tx, id)?;

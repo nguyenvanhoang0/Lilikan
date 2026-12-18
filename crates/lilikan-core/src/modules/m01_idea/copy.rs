@@ -22,7 +22,7 @@ use crate::{
 };
 
 /// Cho Truyện đọc bản gốc Ý tưởng ở Thư viện qua quan hệ của N2.
-/// Sai phạm vi trả `input.invalid`; không thêm quan hệ mới với bản gốc Lưu trữ.
+/// Sai phạm vi trả `input.invalid`. Bản gốc Lưu trữ chặn việc thêm quan hệ.
 pub fn share_idea(
     vault: &Vault,
     idea_id: Uuid,
@@ -43,7 +43,7 @@ pub fn unshare_idea(vault: &Vault, idea_id: Uuid, story_scope_id: Uuid) -> Resul
 }
 
 /// Sao chép Doc và tag sang phạm vi khác, ghi dấu nguồn cùng giao dịch với bản mới.
-/// Đích cùng phạm vi trả `input.invalid`; mã thao tác đã dùng cho đích khác trả `conflict.state`.
+/// Đích cùng phạm vi trả `input.invalid`. Mã thao tác đã dùng cho đích khác trả `conflict.state`.
 pub fn copy_idea(
     vault: &Vault,
     op_id: OpId,
