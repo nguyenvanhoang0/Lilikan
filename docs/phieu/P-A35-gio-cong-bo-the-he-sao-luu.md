@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `vault_backup_list` (P-B24 nối adapter, P-B28 dùng), màn B4 của [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md).
 - **Bản sửa của** Không có. Tách từ dòng Cần chốt (a) của P-B26, chủ dự án chốt 18/12.
 
-- **Làn** A · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** [P-B28](P-B28-noi-man-sao-luu-lenh-that.md)
 
 ## Mục lục đọc
