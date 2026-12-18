@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md), lệnh Tauri Hành trình (P-B44, dự kiến) dùng `(session_id, note_no)` làm khóa sửa và xóa.
 - **Bản sửa của** Không có. Tách từ PR #323 theo quyết định TL trên #323 (issuecomment-7798862002).
 
-- **Làn** D · **Bước** Đợt 3 (7D) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7D) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** linhLan22
 - **Cần có trước** [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md); **Mở khóa** P-B44 (dự kiến)
 
 ## Mục lục đọc
