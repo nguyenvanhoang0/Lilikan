@@ -297,7 +297,7 @@
     const aliases = preferences.aliasProfile?.aliases;
     const matching = mode;
     const pageSize = size;
-    const kinds = activeFilters.doc_kind === undefined ? [] : docKinds;
+    const kinds = docKinds;
     const labels = [...(activeFilters.wiki_type ?? [])];
     const showDrafts = searchesDrafts;
     const showWiki = searchesWiki;

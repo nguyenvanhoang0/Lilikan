@@ -5,20 +5,13 @@ import type { ContextId } from "../types/gen/ContextId";
 import type { DocId } from "../types/gen/DocId";
 import type { LibStoryGetRes } from "../types/gen/LibStoryGetRes";
 import type { SearchResultHit } from "../types/gen/SearchResultHit";
-import {
-  libChapterList,
-  libShelfList,
-  libStoryGet,
-  edDocOpen,
-} from "./gen/commands";
+import { libChapterList, libShelfList, libStoryGet } from "./gen/commands";
 import {
   SEARCH_TAURI_COMMANDS,
   type DocResult,
   type ScopeOption,
   type SearchCommands,
 } from "./search";
-import { ERROR_RETRY } from "../types/gen/codes";
-import type { AppError } from "../types/gen/AppError";
 
 function toDocResult(
   hit: SearchResultHit,
@@ -37,7 +30,7 @@ function toDocResult(
         revision_id: hit.revision_id,
         title: hit.chapter_title ?? hit.title ?? "",
       },
-      kind: chapter ? "chapter" : "draft",
+      kind: chapter || hit.chapter_title !== null ? "chapter" : "draft",
       position: chapter?.position_no ?? Number.MAX_SAFE_INTEGER,
       volumeId: chapter?.volume_id ?? null,
       rank,
@@ -46,10 +39,7 @@ function toDocResult(
   ];
 }
 
-export function tauriSearchCommands(
-  workspaceKey: string,
-  paneId: string,
-): SearchCommands {
+export function tauriSearchCommands(): SearchCommands {
   const stories = new Map<ContextId, LibStoryGetRes>();
 
   return {
@@ -122,7 +112,7 @@ export function tauriSearchCommands(
           query: matchMode === "folded" ? foldVi(query) : query,
           scope,
           limit: pageSize ?? limit,
-          doc_kinds: doc_kinds.length ? [...doc_kinds] : null,
+          doc_kinds: [...doc_kinds],
         }),
         story
           ? libChapterList({
@@ -170,7 +160,7 @@ export function tauriSearchCommands(
         hit: { ...hit, match_utf16: match_utf16 ? [...match_utf16] : null },
         version,
       });
-      const { doc_id, revision_id, position, status } = resolved;
+      const { doc_id, revision_id, position, snapshot, status } = resolved;
       if (status === "bi_xoa" || status === "ban_cu_da_don") {
         return {
           target: { doc_id, revision_id: null, position: null, status },
@@ -180,31 +170,16 @@ export function tauriSearchCommands(
       if (!revision_id || !position)
         throw new Error("Search target lacks a revision or position");
       const target = { context_id: hit.context_id, doc_id };
-      if (version === "hit_revision") {
-        // Đường Studio hiện có chỉ mở bản chính. Đọc trước không lấy quyền sửa
-        // hay ghi lịch sử, để mốc cũ không vô tình mở thành bản đang viết.
-        const current = await edDocOpen({
-          ...target,
-          pane_id: paneId,
-          is_main_pane: false,
-          workspace_key: workspaceKey,
-        });
-        if (current.revision_id !== revision_id) {
-          throw Object.assign(
-            new Error("Search hit is not in the working revision"),
-            {
-              code: "notfound.object",
-              retry: ERROR_RETRY["notfound.object"],
-              detail: "Search hit is not in the working revision",
-              fields: null,
-            } satisfies AppError,
-          );
-        }
+      if (
+        snapshot &&
+        (snapshot.can_edit || snapshot.revision_id !== revision_id)
+      ) {
+        throw new Error("Invalid read-only search snapshot");
       }
       return {
         target: { doc_id, revision_id, position, status },
         mainRevision: revision_id,
-        open: { target, revision: revision_id, position },
+        open: { target, revision: revision_id, position, snapshot },
       };
     },
   };

@@ -7,7 +7,7 @@ use std::{num::NonZeroU32, sync::atomic::AtomicBool};
 use lilikan_core::{
     common::error::AppError,
     foundation::n5_search::{
-        self, SearchIndex, SearchProjectors, resolve_search_target, run_search_index,
+        self, SearchIndex, SearchProjectors, resolve_search_target_for_open, run_search_index,
     },
 };
 use tauri::{State, async_runtime::spawn_blocking};
@@ -80,7 +80,7 @@ pub(crate) async fn search_target_resolve(
     let session = state.session()?;
     spawn_blocking(move || {
         let hit = req.hit.into();
-        let target = resolve_search_target(&session.vault, &hit, req.version.into())?;
+        let target = resolve_search_target_for_open(&session.vault, &hit, req.version.into())?;
         Ok(target.into())
     })
     .await

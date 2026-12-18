@@ -109,9 +109,34 @@ async function start(page, scenario = "khop") {
                     counts,
                   };
             case "search_target_resolve": {
-              const usable = scenario === "khop" || scenario === "da_doi";
-              return {
-                status: scenario,
+              const status = ["da_doi", "bi_xoa", "ban_cu_da_don"].includes(
+                scenario,
+              )
+                ? scenario
+                : "khop";
+              const usable = status === "khop" || status === "da_doi";
+              const resolution = {
+                snapshot:
+                  scenario === "old"
+                    ? {
+                        revision_id: revisionId,
+                        version_id: revisionId,
+                        can_edit: false,
+                        resume: null,
+                        resume_relocated: false,
+                        content: {
+                          type: "doc",
+                          content: [
+                            {
+                              type: "paragraph",
+                              attrs: { id: paragraphId },
+                              content: [{ type: "text", text: hit.excerpt }],
+                            },
+                          ],
+                        },
+                      }
+                    : null,
+                status,
                 doc_id: docId,
                 revision_id: usable ? revisionId : null,
                 position: usable
@@ -122,12 +147,22 @@ async function start(page, scenario = "khop") {
                     }
                   : null,
               };
+              if (scenario === "held") {
+                return new Promise((resolve) => {
+                  window.releaseSearchResolve = () => resolve(resolution);
+                });
+              }
+              return resolution;
             }
             case "ed_doc_save":
               return { revision_id: revisionId };
             case "ed_doc_open":
               return {
-                revision_id: revisionId,
+                revision_id:
+                  scenario === "old" ||
+                  (scenario === "stale" && args.req.is_main_pane)
+                    ? contextId
+                    : revisionId,
                 version_id: revisionId,
                 can_edit: true,
                 resume: null,
@@ -138,7 +173,12 @@ async function start(page, scenario = "khop") {
                     {
                       type: "paragraph",
                       attrs: { id: paragraphId },
-                      content: [{ type: "text", text: hit.excerpt }],
+                      content: [
+                        {
+                          type: "text",
+                          text: scenario === "old" ? "Mốc mới" : hit.excerpt,
+                        },
+                      ],
                     },
                   ],
                 },
@@ -258,3 +298,65 @@ for (const [state, message] of [
     expect(await calls(page, "ed_doc_open")).toEqual([]);
   });
 }
+
+test("P-B29 rejects a different revision at the Studio open boundary", async ({
+  page,
+}) => {
+  await start(page, "stale");
+  await search(page);
+  await preview(page)
+    .getByRole("button", { name: "Mở ở đoạn này", exact: true })
+    .click();
+  await expect(page).toHaveURL(/#\/studio\//);
+  await expect(
+    page.getByText("Không tìm thấy mục này", { exact: false }),
+  ).toBeVisible();
+  await expect(page.locator(".tiptap")).toHaveCount(0);
+});
+
+test("P-B29 discards a resolver response after selecting another segment", async ({
+  page,
+}) => {
+  await start(page, "held");
+  await search(page);
+  await preview(page)
+    .getByRole("button", { name: "Mở ở đoạn này", exact: true })
+    .click();
+  await expect.poll(() => calls(page, "search_target_resolve")).toHaveLength(1);
+  await preview(page).getByRole("button", { name: "Đoạn khớp sau" }).click();
+  await expect(preview(page)).toContainText(/Đoạn 2 \/ 25/);
+  await page.evaluate(async () => {
+    window.releaseSearchResolve();
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+  });
+  expect(await calls(page, "ed_doc_open")).toEqual([]);
+  await expect(page).toHaveURL(/#\/search$/);
+});
+
+test("P-B29 opens the actual older revision read-only", async ({ page }) => {
+  await start(page, "old");
+  await search(page);
+  await preview(page)
+    .getByRole("button", { name: "Mở ở đoạn này", exact: true })
+    .click();
+  await expect(page).toHaveURL(/#\/studio\//);
+  await expect(page.getByText("Đang mở mốc cũ")).toBeVisible();
+  const editor = page.locator(".tiptap");
+  await expect(editor).toHaveAttribute("contenteditable", "false");
+  await expect(editor).toHaveText(text);
+  expect(await calls(page, "ed_doc_open")).toEqual([]);
+  expect(await calls(page, "ed_doc_save")).toEqual([]);
+
+  await page
+    .getByRole("button", { name: "Mở bản chính hiện tại", exact: true })
+    .click();
+  await expect(editor).toHaveAttribute("contenteditable", "true");
+  await expect(editor).toHaveText("Mốc mới");
+  expect(await calls(page, "ed_doc_open")).toEqual([
+    {
+      command: "ed_doc_open",
+      req: expect.objectContaining({ is_main_pane: true }),
+    },
+  ]);
+});

@@ -4,10 +4,14 @@ use std::num::NonZeroU32;
 
 use lilikan_core::{
     common::id::{ContextId, DocId, VolumeId},
-    foundation::n5_search::{
-        ResolvedSearchTarget, SearchCounts, SearchDocKind, SearchHit, SearchQueryReq as CoreQuery,
-        SearchScope as CoreScope, SearchStatus, SearchTargetPosition as CorePosition,
-        SearchTargetStatus as CoreStatus, SearchTargetVersion as CoreVersion,
+    foundation::{
+        n3_editor::EdDocOpenRes,
+        n5_search::{
+            ResolvedSearchTarget, SearchCounts, SearchDocKind, SearchHit,
+            SearchQueryReq as CoreQuery, SearchScope as CoreScope, SearchStatus,
+            SearchTargetPosition as CorePosition, SearchTargetStatus as CoreStatus,
+            SearchTargetVersion as CoreVersion,
+        },
     },
 };
 use serde::{Deserialize, Serialize};
@@ -203,13 +207,14 @@ impl From<CorePosition> for SearchOpenPosition {
     }
 }
 
-/// Kết quả P-C15. Mốc và vị trí rỗng khi đích không dùng được.
+/// Kết quả P-C15. Mốc và vị trí rỗng khi đích không dùng được; snapshot chỉ có cho mốc cũ.
 #[derive(Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) struct SearchTargetResolveRes {
     doc_id: DocId,
     revision_id: Option<Uuid>,
     position: Option<SearchOpenPosition>,
+    snapshot: Option<EdDocOpenRes>,
     #[cfg_attr(
         test,
         ts(type = "\"khop\" | \"da_doi\" | \"bi_xoa\" | \"ban_cu_da_don\"")
@@ -217,12 +222,13 @@ pub(crate) struct SearchTargetResolveRes {
     status: &'static str,
 }
 
-impl From<ResolvedSearchTarget> for SearchTargetResolveRes {
-    fn from(target: ResolvedSearchTarget) -> Self {
+impl From<(ResolvedSearchTarget, Option<EdDocOpenRes>)> for SearchTargetResolveRes {
+    fn from((target, snapshot): (ResolvedSearchTarget, Option<EdDocOpenRes>)) -> Self {
         Self {
             doc_id: target.doc_id,
             revision_id: target.revision_id,
             position: target.position.map(Into::into),
+            snapshot,
             status: CoreStatus::code(target.status),
         }
     }

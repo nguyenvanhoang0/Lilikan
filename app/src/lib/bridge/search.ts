@@ -7,6 +7,7 @@ import type { SearchCounts } from "../types/gen/SearchCounts";
 import type { SearchScope } from "../types/gen/SearchScope";
 import type { SearchDocKind } from "../types/gen/SearchDocKind";
 import type { SearchStatusRes } from "../types/gen/SearchStatusRes";
+import type { EdDocOpenRes } from "../types/gen/EdDocOpenRes";
 import type { DocTarget } from "../types/gen/DocTarget";
 import type { OpId } from "../types/gen/OpId";
 import type { StoryId } from "../types/gen/StoryId";
@@ -125,6 +126,7 @@ export interface SearchOpenTarget {
   target: DocTarget;
   revision: string;
   position: TargetPosition;
+  snapshot: EdDocOpenRes | null;
 }
 
 export type TargetResult =

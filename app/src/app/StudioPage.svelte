@@ -59,6 +59,7 @@
     // Điểm của không gian khi Studio mở từ Viết tiếp lúc khởi động, cùng đích với `target`.
     resume: StartupResume | null;
     searchOpening: SearchOpenTarget | null;
+    onopenmain: () => void;
     libraryHref: string;
     notice: IncidentNotice | null;
     onacknowledge: () => void;
@@ -69,6 +70,7 @@
     target,
     resume,
     searchOpening,
+    onopenmain,
     libraryHref,
     notice,
     onacknowledge,
@@ -97,31 +99,33 @@
       commands,
     }));
     let alive = true;
-    current.commands
-      .edDocOpen({
-        pane_id: MAIN_PANE_ID,
-        is_main_pane: true,
-        workspace_key: WORKSPACE_KEY,
-        ...current.target,
-      })
-      .then(
-        (res) => {
-          if (!alive) return;
-          if (
-            current.searchOpening &&
-            current.searchOpening.revision !== res.revision_id
-          ) {
-            invalidSearchPosition("Revision changed before Studio opened");
-            return;
-          }
-          opened = res;
-        },
-        (received: unknown) => {
-          if (!alive) return;
-          error = received;
-          current.resume?.measure.settle("open_failed", false);
-        },
-      );
+    const snapshot = current.searchOpening?.snapshot;
+    const loading = snapshot
+      ? Promise.resolve(snapshot)
+      : current.commands.edDocOpen({
+          pane_id: MAIN_PANE_ID,
+          is_main_pane: true,
+          workspace_key: WORKSPACE_KEY,
+          ...current.target,
+        });
+    void loading.then(
+      (res) => {
+        if (!alive) return;
+        if (
+          current.searchOpening &&
+          current.searchOpening.revision !== res.revision_id
+        ) {
+          invalidSearchPosition("Revision changed before Studio opened");
+          return;
+        }
+        opened = res;
+      },
+      (received: unknown) => {
+        if (!alive) return;
+        error = received;
+        current.resume?.measure.settle("open_failed", false);
+      },
+    );
     const leave = () => void session?.end();
     const stopWatching = onPageHide(leave);
     globalThis.addEventListener(WINDOW_ACTIVATION, focusCloseDialog);
@@ -301,7 +305,10 @@
         }}
       />
     {/if}
-    {#if !opened.can_edit}
+    {#if searchOpening?.snapshot}
+      <p class="notice" role="status">{t("search.target.old")}</p>
+      <Button label={t("search.target.open_tip")} onclick={onopenmain} />
+    {:else if !opened.can_edit}
       <p class="notice">{t("studio.read_only")}</p>
     {/if}
     {#if saveError !== null}

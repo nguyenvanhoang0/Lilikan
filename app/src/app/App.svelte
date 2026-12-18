@@ -216,6 +216,12 @@
     openDoc(opening.target);
   }
 
+  function openMainFromSnapshot() {
+    if (!searchOpening?.snapshot || isWindowClosing()) return;
+    searchOpening = null;
+    routeVersion += 1;
+  }
+
   const startupScreens: StartupScreen[] = [];
 
   function observeStartupScreen(screen: StartupScreen) {
@@ -647,6 +653,7 @@
         target={route.target}
         resume={startupResume}
         {searchOpening}
+        onopenmain={openMainFromSnapshot}
         {libraryHref}
         {notice}
         onacknowledge={dismissNotice}

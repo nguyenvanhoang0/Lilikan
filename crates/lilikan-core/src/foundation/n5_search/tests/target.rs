@@ -4,7 +4,8 @@ use crate::foundation::n4_versions::prune_history;
 
 use super::super::{
     SearchHit, SearchQueryReq, SearchScope, SearchTargetPosition, SearchTargetStatus,
-    SearchTargetVersion, resolve_search_target, search_query, start_search_rebuild,
+    SearchTargetVersion, resolve_search_target, resolve_search_target_for_open, search_query,
+    start_search_rebuild,
 };
 use super::{
     ArchiveOperation, BATCH_LIMIT, DbFile, NOW, OpId, SaveKind, Workspace, archive,
@@ -40,6 +41,11 @@ fn opens_captured_revision_after_a_new_save() {
     let hit = workspace.query("X").remove(0);
     // Hồi quy P-C12, xanh trên mã cũ: UTF-16 của cụm ZWJ là 5 đơn vị.
     assert_eq!(hit.match_utf16, Some(5..6));
+    // Nghiệm thu P-B29: mốc chính đi theo đường mở thường, mốc cũ mang blob chỉ đọc.
+    let (_, snapshot) =
+        resolve_search_target_for_open(workspace.vault(), &hit, SearchTargetVersion::HitRevision)
+            .unwrap();
+    assert!(snapshot.is_none());
     let tip = save(&editor, doc, "Mốc mới");
     assert_ne!(old, tip);
     assert!(workspace.query("X").is_empty());
@@ -48,6 +54,19 @@ fn opens_captured_revision_after_a_new_save() {
     assert_eq!(opened.revision_id, Some(old));
     assert_eq!(opened.status, SearchTargetStatus::Matched);
     assert_eq!(opened.position, position("/content/0", 5));
+
+    let (target, snapshot) =
+        resolve_search_target_for_open(workspace.vault(), &hit, SearchTargetVersion::HitRevision)
+            .unwrap();
+    assert_eq!(target, opened);
+    let snapshot = snapshot.unwrap();
+    assert_eq!(snapshot.revision_id, old);
+    assert!(!snapshot.can_edit);
+    assert!(snapshot.resume.is_none());
+    assert_eq!(
+        snapshot.content.pointer("/content/0/content/0/text"),
+        Some(&json!("👩‍💻X"))
+    );
 }
 
 // Nghiệm thu P-C15: hit của đích nhận còn đúng mốc sau các lần lưu ở ngữ cảnh mới.

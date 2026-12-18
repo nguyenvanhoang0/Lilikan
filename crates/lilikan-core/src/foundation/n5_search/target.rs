@@ -11,6 +11,7 @@ use uuid::Uuid;
 use crate::common::{error::AppError, id::DocId};
 use crate::foundation::{
     n1_vault::storage::{DbFile, Vault},
+    n3_editor::EdDocOpenRes,
     n4_versions::{Revision, find_revision, read_content, read_main_tip},
 };
 
@@ -72,6 +73,26 @@ pub fn resolve_search_target(
     hit: &SearchHit,
     version: SearchTargetVersion,
 ) -> Result<ResolvedSearchTarget, AppError> {
+    resolve_target(vault, hit, version, false).map(|(target, _)| target)
+}
+
+/// Giải đích cho Studio. Chỉ trả thêm nội dung khi mở mốc cũ còn tồn tại.
+/// Nội dung chỉ đọc lấy trong cùng snapshot với đích, không cấp quyền hay ghi lịch sử.
+/// Lỗi và trạng thái giống `resolve_search_target`.
+pub fn resolve_search_target_for_open(
+    vault: &Vault,
+    hit: &SearchHit,
+    version: SearchTargetVersion,
+) -> Result<(ResolvedSearchTarget, Option<EdDocOpenRes>), AppError> {
+    resolve_target(vault, hit, version, true)
+}
+
+fn resolve_target(
+    vault: &Vault,
+    hit: &SearchHit,
+    version: SearchTargetVersion,
+    include_snapshot: bool,
+) -> Result<(ResolvedSearchTarget, Option<EdDocOpenRes>), AppError> {
     let source_id = hit
         .revision_id
         .filter(|_| hit.source_part == DOC_PART && hit.source_kind == "doc")
@@ -89,7 +110,7 @@ pub fn resolve_search_target(
             check_revision_context(conn, hit, doc_id, source)?;
         }
         if archived {
-            return Ok(unavailable(doc_id, SearchTargetStatus::Deleted));
+            return Ok((unavailable(doc_id, SearchTargetStatus::Deleted), None));
         }
 
         let tip = match version {
@@ -97,7 +118,10 @@ pub fn resolve_search_target(
             SearchTargetVersion::MainTip => Some(read_main_tip(conn, hit.context_id, doc_id)?),
         };
         let Some(target) = tip.as_ref().or(source.as_ref()) else {
-            return Ok(unavailable(doc_id, SearchTargetStatus::RevisionPruned));
+            return Ok((
+                unavailable(doc_id, SearchTargetStatus::RevisionPruned),
+                None,
+            ));
         };
         let content = read_content(conn, &target.content_key)?;
         let (status, position) = if target.revision_id == source_id {
@@ -108,12 +132,30 @@ pub fn resolve_search_target(
                 relocated_position(conn, hit, source.as_ref(), &content)?,
             )
         };
-        Ok(ResolvedSearchTarget {
-            doc_id,
-            revision_id: Some(target.revision_id),
-            position: Some(position),
-            status,
-        })
+        let snapshot = if include_snapshot
+            && version == SearchTargetVersion::HitRevision
+            && read_main_tip(conn, hit.context_id, doc_id)?.revision_id != target.revision_id
+        {
+            Some(EdDocOpenRes {
+                revision_id: target.revision_id,
+                version_id: target.version_id,
+                can_edit: false,
+                content,
+                resume: None,
+                resume_relocated: false,
+            })
+        } else {
+            None
+        };
+        Ok((
+            ResolvedSearchTarget {
+                doc_id,
+                revision_id: Some(target.revision_id),
+                position: Some(position),
+                status,
+            },
+            snapshot,
+        ))
     })
 }
 
