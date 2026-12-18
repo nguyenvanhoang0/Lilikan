@@ -1271,6 +1271,27 @@ test("P-B25 pastes literal text and keeps a blank line and tabs", async ({
   ]);
 });
 
+test("P-B25 pastes only text when the clipboard offers only HTML", async ({
+  page,
+}) => {
+  await mountEditor(page);
+  await paste(
+    page,
+    {
+      "text/html":
+        "<h2><strong>Chữ đậm</strong></h2><p></p><p><i>Chữ nghiêng</i></p>",
+    },
+    true,
+  );
+  const content = await getContent(page);
+  expectValidContent(content);
+  expect(stripIds(content).content).toEqual([
+    { type: "paragraph", content: [{ type: "text", text: "Chữ đậm" }] },
+    { type: "paragraph" },
+    { type: "paragraph", content: [{ type: "text", text: "Chữ nghiêng" }] },
+  ]);
+});
+
 for (const { name, clipboard, plain } of [
   {
     name: "lone surrogate in plain text",

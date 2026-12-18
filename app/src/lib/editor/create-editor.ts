@@ -1,8 +1,12 @@
 // Tạo editor Tiptap cho một Doc và các lệnh định dạng của editor tối thiểu (phiếu P-B04).
 // Không lưu: nơi gọi nhận nội dung qua onChange và tự quyết định ghi (P-B05).
-import { Editor, type JSONContent } from "@tiptap/core";
-import { Fragment, Slice, type ResolvedPos } from "@tiptap/pm/model";
-import type { EditorView } from "@tiptap/pm/view";
+import {
+  Editor,
+  getText,
+  getTextSerializersFromSchema,
+  type JSONContent,
+} from "@tiptap/core";
+import { Fragment, Slice, type Schema } from "@tiptap/pm/model";
 import {
   inputIntent,
   keyIntent,
@@ -63,13 +67,7 @@ const INVALID_CLIPBOARD_TEXT = /(?![\t\n\r])[\p{Cc}\p{Cs}]/u;
 
 // Dán thuần (Ctrl+Shift+V) và dán chỉ có chữ thuần: mỗi dòng là một đoạn, dòng rỗng là đoạn rỗng.
 // Ngược với bộ chép chữ thuần của editor (blockSeparator "\n"), nên đoạn trống được giữ (ED-03).
-function parsePlainText(
-  text: string,
-  _context: ResolvedPos,
-  _plain: boolean,
-  view: EditorView,
-): Slice {
-  const { schema } = view.state;
+function parsePlainText(text: string, schema: Schema): Slice {
   const paragraphs = text
     .replace(/\r\n?/g, "\n")
     .split("\n")
@@ -100,10 +98,10 @@ export function createDocEditor(options: EditorOptions): DocEditor {
   let reloading = false;
   // Ý định của sự kiện nhập gần nhất, để phân loại dấu (B14 bất biến 2; duyệt #93 C1).
   let intent: InputIntent = "typing";
-  let invalidClipboardSource = false;
-  const checkClipboardSource = (text: string) => {
+  let clipboardSource = { html: false, invalid: false };
+  const checkClipboardSource = (text: string, html: boolean) => {
     // Bộ đọc HTML có thể bỏ ký tự lỗi, như NUL, trước khi dựng cây.
-    invalidClipboardSource = INVALID_CLIPBOARD_TEXT.test(text);
+    clipboardSource = { html, invalid: INVALID_CLIPBOARD_TEXT.test(text) };
     return text;
   };
   const report = () => {
@@ -126,12 +124,22 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     },
     editorProps: {
       attributes,
-      clipboardTextParser: parsePlainText,
-      transformPastedText: checkClipboardSource,
-      transformPastedHTML: checkClipboardSource,
+      clipboardTextParser: (text, _context, _plain, view) =>
+        parsePlainText(text, view.state.schema),
+      transformPastedText: (text) => checkClipboardSource(text, false),
+      transformPastedHTML: (html) => checkClipboardSource(html, true),
+      transformPasted: (slice, { state: { schema } }, plain) => {
+        if (!plain || !clipboardSource.html || slice.size === 0) return slice;
+        // Ctrl+Shift+V vẫn bỏ định dạng khi clipboard chỉ có HTML.
+        const text = getText(schema.nodes.doc.create(null, slice.content), {
+          blockSeparator: "\n",
+          textSerializers: getTextSerializersFromSchema(schema),
+        });
+        return parsePlainText(text, schema);
+      },
       handlePaste: (_view, _event, slice) => {
-        let invalid = invalidClipboardSource;
-        invalidClipboardSource = false;
+        let { invalid } = clipboardSource;
+        clipboardSource = { html: false, invalid: false };
         // Mã thực thể HTML cũng có thể tạo ký tự lỗi sau khi giải mã.
         slice.content.descendants((node) => {
           if (node.text && INVALID_CLIPBOARD_TEXT.test(node.text))

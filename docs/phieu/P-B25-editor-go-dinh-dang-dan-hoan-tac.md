@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `app/src/lib/editor/`, ca nghiệm thu KT-ED-01, KT-ED-02 của tài liệu 03.
 - **Bản sửa của** Không có. Dự kiến «Hoàn thiện editor Việt–Anh theo 03» (09/12), viết 18/12 và tách hai phiếu: phiếu này và [P-B51](P-B51-sao-chep-va-xuat-chuong-tu-soan-thao.md).
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** Codex (nguyenvanhoang0)
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Codex (nguyenvanhoang0)
 - **Cần có trước** — (P-B04, P-B05, P-B10, P-B31 đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -21,7 +21,7 @@
 
 ## Mục tiêu
 
-Một Chương Việt thật khoảng 2.000 tiếng đi trọn phần gõ và dán của KT-ED-01, KT-ED-02: gõ Telex/VNI giữa câu, gõ đè vùng chọn, Enter và Backspace quanh danh sách, trích dẫn, dấu phân cảnh đúng ED-01; dán từ Word và trang web giữ chữ nghiêng, danh sách, liên kết, ranh giới đoạn, bỏ định dạng ngoài lược đồ; mỗi lần dán hoàn tác bằng một Ctrl+Z.
+Một Chương Việt thật khoảng 2.000 tiếng đi trọn phần gõ và dán của KT-ED-01, KT-ED-02 trong phạm vi lược đồ editor hiện hành. Gõ Telex/VNI giữa câu, gõ đè vùng chọn và xử lý phím cạnh dấu phân cảnh theo thiết lập. Dán từ Word hoặc trang web giữ chữ nghiêng, nguyên văn và ranh giới đoạn, bỏ định dạng ngoài lược đồ. Mỗi lần dán hoàn tác bằng một Ctrl+Z.
 
 ## Phạm vi sửa
 
@@ -40,21 +40,38 @@ Chỉ các mã MHT. Bộ gõ ngoài Telex/VNI qua Unikey và bộ gõ tiếng Vi
 ## Tiến độ
 
 - [x] Ca đỏ theo Nghiệm thu (Node cho dán và lược đồ, Playwright cho phím)
-- [ ] Bàn phím và cấu trúc (ED-01, ED-02)
+- [x] Bàn phím và cấu trúc trong lược đồ hiện hành (ED-01, ED-02)
 - [x] Dán và hoàn tác (ED-03)
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Enter ở cuối mục danh sách tạo mục mới; Enter ở mục trống thoát danh sách; Backspace ở đầu đoạn sau dấu phân cảnh chọn dấu trước (mặc định `select`).
-- [x] Dán HTML mẫu từ Word (chữ nghiêng, danh sách hai cấp, liên kết, «ế» NFD, emoji 👩‍👩‍👧): lưu ra JSON đúng lược đồ, chữ giữ nguyên từng điểm mã, không còn thẻ ngoài lược đồ.
-- [x] Dán văn bản thuần (Ctrl+Shift+V): không mang định dạng, ranh giới đoạn theo dòng trống.
+- [x] Backspace ở đầu đoạn sau dấu phân cảnh chọn dấu trước (mặc định `select`). Delete ở cuối đoạn trước xử lý đối xứng. Thiết lập `delete` xóa ngay.
+- [x] Dán HTML mẫu Word lưu đúng lược đồ và giữ chữ nghiêng, «ế» NFD, emoji 👩‍👩‍👧 và khoảng trắng không ngắt. Danh sách hai cấp và trích dẫn giữ chữ, thứ tự và ranh giới đoạn. Liên kết giữ nhãn chữ, bỏ đích.
+- [x] Dán văn bản thuần (Ctrl+Shift+V) bỏ định dạng, giữ ranh giới đoạn và dòng trống, kể cả khi Clipboard chỉ có HTML.
 - [x] Mỗi lần dán là một bước hoàn tác; hoàn tác rồi làm lại trả đúng nội dung trước và sau.
+- [x] Lượt dán có surrogate lẻ hoặc ký tự điều khiển ngoài MHT-12 giữ nguyên bản văn và vùng chọn.
 - [ ] **Người kiểm:** trên Windows, gõ Telex và VNI qua Unikey giữa câu và gõ đè vùng chọn trên Chương thật, dán một đoạn từ Word; ghi bộ gõ và phiên bản. (chờ người kiểm)
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+Theo [quyết định của chủ dự án](https://github.com/nguyenvanhoang0/Lilikan/pull/376#issuecomment-7829998313), Enter ở mục danh sách, tạo danh sách và trích dẫn, và giữ đích liên kết khi dán chuyển sang [đề xuất phiếu đổi hợp đồng lưu #383](https://github.com/nguyenvanhoang0/Lilikan/issues/383).
 
 ## Không làm
 
 Tìm và thay (ED-04); xuất, sao chép toàn Chương (P-B51); neo Wiki (ED-09); hiệu năng (ED-13); ngôn ngữ ngoài Việt và Anh.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 5/5 mục phiếu và 1/1 mục TypeScript.
+- **Đọc thêm** 17 §5.2, §6.8, hai lược đồ, PR #28, #373 và quyết định trên #376 để đối chiếu Clipboard và cấu trúc. Tra danh mục `ed.scene_break_backspace`, quy trình Bàn giao, mẫu PR và tự duyệt. Xem `create-editor.ts`, `extensions.ts` và bộ thử để tìm nơi đọc Clipboard, cấp ID và ghi lịch sử. Xem vùng viết T1, thông tin phiên bản và `DocEditor.svelte` để ghi nợ hình.
+- **Đã xong** Mỗi lượt dán là một bước hoàn tác riêng. Làm lại trả đúng cây và ID. Dán thuần từ HTML giữ dòng trống. Dán HTML mẫu Word giữ chữ nghiêng, điểm mã Unicode và ranh giới đoạn theo MHT-12. Lượt dán có Unicode lỗi bị từ chối trước khi sửa vùng chọn.
+- **Kiểm** 9 ca đỏ trên mã cũ, 3 ca hồi quy xanh sẵn. Playwright 272/272 ở bộ đầu, 13/13 ca đích ở bản cuối. Ca Home/Enter cũ chập chờn 3/6 trên `main`. Rust fmt, clippy, test (1.029 đạt), kiểm hợp đồng, `tools/check_*.py`, pnpm check, lint, format:check, build và Node đều đạt.
+- **Còn mở** Người kiểm chạy Telex/VNI và Word thật trên Chương thật ở Windows. Hỗ trợ đủ danh sách, trích dẫn và liên kết theo [#383](https://github.com/nguyenvanhoang0/Lilikan/issues/383).
+- **Tiêu hao** 2 phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh đỉnh không có số đo.
+- **Chỗ lệch bản sao** T1 `1797521026-cef4`. Dấu phân cảnh nằm giữa các đoạn trong vùng viết. Bản sao dùng lề dọc 14 px, editor dùng `--space-6`. Ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md) để đối chiếu trên WebView2.
+
+**Tự kiểm** Đã đọc quyết định trên phiếu và PR. Ca đỏ chạm lượt thay vùng chọn, định dạng hoặc thứ tự hoàn tác. Sửa tại biên Clipboard và lịch sử giao dịch. Hành vi ngoài lược đồ đã được chủ dự án chuyển sang #383.
+
+### Câu hỏi cho chủ dự án
+
+Phạm vi lược đồ đã chốt trên PR #376. Các câu hỏi về nút, dấu và khả năng lưu lại được theo dõi tại [#383](https://github.com/nguyenvanhoang0/Lilikan/issues/383).
