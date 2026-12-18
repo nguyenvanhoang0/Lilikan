@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N10 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 4) · **Cỡ** L · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** dang_lam · **Nhận** linhLan22 (tài khoản nào cũng nhận và vẽ mẫu HTML tĩnh ở `docs/thiet-ke/mau/`; không cần canvas; Claude 1 chỉnh hợp một lượt cuối ở P-T21)
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 4) · **Cỡ** L · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho_duyet · **Nhận** linhLan22 (tài khoản nào cũng nhận và vẽ mẫu HTML tĩnh ở `docs/thiet-ke/mau/`; không cần canvas; Claude 1 chỉnh hợp một lượt cuối ở P-T21)
 - **Cần có trước** [P-T11](P-T11-thiet-ke-ghep-a10-bo-cong-cu.md); **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -70,14 +70,16 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 
 ## Tiến độ
 
-- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
-- [ ] Vẽ màn và trạng thái
-- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
-- [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+- [x] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
+- [x] Vẽ màn và trạng thái
+- [x] Đặc tả màn, Bảng tương tác, số đo trước → sau
+- [x] Chuẩn bị cập nhật F1, F2, F4, F5 trong bảng mẫu; Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+- [x] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+  - Ô 1: mục 13 của mẫu ghi các hàng F5 cần đổi khi chỉnh hợp. Tìm toàn kho giữ «Một phần» tới khi lượt rà B5 được ghép vào A0.
+  - Ô 3 và 5: đo trong Chromium; Tương phản cao được mô phỏng bằng `forced-colors`. Telex/VNI trên Windows còn để chủ dự án thử.
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
 ## Không làm
@@ -86,4 +88,11 @@ Trang mô-đun Ý tưởng cạnh bản văn (P-T19). Mã giao diện và nối 
 
 ## Bàn giao
 
-- **Đã đọc** (điền khi làm)
+- **Đã đọc** 3/3 mục bước thiết kế và 2/2 mục phiếu. Tra `tra-cuu-thiet-ke.md` 9–155, 173–241 và PR #361; `16` 120–125, 155–169, 219–223; `09` 578–695, 1177–1211; `17` §6.1, §6.9. Bảng nguồn (bản chữ): B1 10–25; T09 11–56, 222–249; T11 30–89, 136–173; M03 10–49; M03b 7–24; Main 59–73; A3 197–220; A5 111–137; A11 78–99; A12 36–64; A13 39–44; A16 §3 (lát thiếu giờ); L3 31–44; P10b 57–62; B5 162–182; Trang-thai 7–30; F6 30–43; F1 17–82; F2 16–29 và dòng dữ liệu 999; F4 10–48 và dòng dữ liệu/chủ đề 1026. A10 chỉ xem style cần dùng, header và đầu mục 1. Tra riêng trường trong `review_queue`, `work_progress`, `ideas`, `idea_uses`, `pub_*`, `wiki_suggestion_marks`, danh mục lệnh và chữ lỗi. Không cần đọc A0 vì các bảng rời đủ cho điểm ghép.
+- **Mẫu** [Cần xử lý, Ý tưởng và Tiến độ](../thiet-ke/mau/P-T18/can-xu-ly-y-tuong-tien-do.html). Mục 13 chứa hàng cập nhật F1/F2/F4/F5 để ghép ở lượt chỉnh hợp.
+- **Số đo trước → sau** (điều khiển/ký tự, 1440 × 900, ca 100 mục): Cần xử lý toast → 17/909; Ý tưởng 35/758 → 25/1.048; Duyệt nhanh chưa có lối A0 → 11/441; Tiến độ toast → 24/1.031. Cần xử lý mở trong 2 thao tác; ghi nhanh 1 phím + gõ + Enter. Đã kiểm ở 1100 px, đích bấm từ 24 px.
+- **Thành phần mới** Hàng Cần xử lý có lối về nguồn, thẻ duyệt từng mục, hàng đối chiếu lần đăng với bản đã lưu (đăng ký §D qua PR #363). Tái dùng B1/T09, Button, SelectableList, Tabs, Dropdown, ContextMenu, A3/A11/A12 và trạng thái chuẩn.
+- **Phím mới** Đề xuất Ctrl+Shift+I theo F04; trong lượt duyệt giữ G/S/→/A của M03b. Đã đối chiếu §A6 và mô phỏng IME trong Chromium.
+- **Cần chốt** Hợp đồng mở/hoàn tác việc nguồn, vòng đời và bộ lọc lưu Ý tưởng, nhãn mặc định V-24, ghi và hoàn tác lần đăng, ứng viên tên Wiki chưa có hồ sơ.
+- **Tiêu hao** % hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo trong phiên Codex này. 1 phiên.
+- **Câu hỏi cho chủ dự án** Chủ dự án chốt Ctrl+Shift+I cho Ghi ý nhanh sau khi thử Telex/VNI trên Windows và dùng quy tắc nào cho nhãn gốc bị ẩn khi không có nhãn bật trước trong cùng trục (V-24)?
