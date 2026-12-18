@@ -21,6 +21,8 @@ Một lượt chỉnh hợp cuối, sau khi mọi phiếu thiết kế của F5 
 
 **Quyết định 18/12 (chủ dự án):** Claude 1 sắp hết hạn mức nên không chỉnh hợp sau từng lô nữa. Các phiếu T13, T14, T17, T18, T19 do tài khoản khác vẽ mẫu HTML tĩnh; Claude 1 không vẽ lại từng mẫu thành bảng mà làm một lượt cuối này. Việc còn lại từ Lô 2 đã biết (bảng «Đối chiếu 7 phiếu T», `vb/P-kiem-tra-7-phieu.md`): ghép T10, T11, T12, T15, T16, T20 vào A0; F1, F2, F4, F5 còn trạng thái cũ; A11 và A3 F19 còn dùng `#` cho Chương; phím Delete (T09) và ← → (T20) chưa vào danh mục phím của T12; điều khiển chọn mặc định của trình duyệt trong bảy bảng.
 
+**Đóng Lô 3–4 (18/12 09:33, chủ dự án):** P-T13, T14, T17, T18, T19 đã xong, PR mẫu đã đóng như Lô 2. Nguồn cho lượt này là mẫu HTML trên năm nhánh `lam/P-T13-he-qua-day-chuyen`, `lam/P-T14-ghep-wiki`, `lam/P-T17-timeline-va-thoi-gian`, `lam/P-T18-cac-trang-con-trong`, `lam/P-T19-trang-mo-dun` (đọc bằng `git show origin/<nhánh>:docs/thiet-ke/mau/<mã>/…`); mỗi mẫu có mục hàng cập nhật F1, F2, F4, F5. Câu hỏi còn mở của người làm ghi ở đoạn đóng của từng phiếu. Phiếu hết phụ thuộc; TL chuyển sẵn sàng khi Claude 1 có hạn mức.
+
 ## Tra khi cần
 
 Đọc đúng đoạn khi tới bước dùng, không đọc trước (`vb/` = `docs/thiet-ke/van-ban/`; `16`, `09`, `17` = đặc tả hiện hành, xem [tra-cuu-thiet-ke.md](../quy-trinh/tra-cuu-thiet-ke.md) §B). Thành phần dùng chung (nút, trường, dropdown, hộp, toast…) tra ở [tra-cuu-thiet-ke.md](../quy-trinh/tra-cuu-thiet-ke.md) §A. Bảng ghi không kèm dòng thì tra mục con ở §C rồi đọc đúng mục đó.
