@@ -51,6 +51,10 @@ impl Session {
 pub(crate) struct AppState {
     data_directory: PathBuf,
     pick_folder: FolderPicker,
+    pub(crate) jobs: crate::jobs::Jobs,
+    #[cfg(test)]
+    pub(crate) backup_codec:
+        Option<Arc<dyn lilikan_core::foundation::n1_vault::package::PackageCodec>>,
     session: Mutex<Option<Arc<Session>>>,
     /// Đích đã biết của lượt mở kho gần nhất, kể cả khi lượt đó trả lỗi.
     pub(crate) last_vault_attempt: Mutex<Option<String>>,
@@ -71,6 +75,9 @@ impl AppState {
         Self {
             data_directory,
             pick_folder,
+            jobs: crate::jobs::Jobs::default(),
+            #[cfg(test)]
+            backup_codec: None,
             session: Mutex::new(None),
             last_vault_attempt: Mutex::new(None),
             recorder: Mutex::new(recorder),
@@ -87,6 +94,14 @@ impl AppState {
 
     pub(crate) fn pick_folder(&self) -> Option<PathBuf> {
         (self.pick_folder)()
+    }
+
+    /// Kho hiện tại để đọc việc đã lưu, kể cả khi chưa có phiên đang mở.
+    pub(crate) fn current_vault(&self) -> Result<Option<Vault>, AppError> {
+        Ok(self
+            .lock_session()?
+            .as_ref()
+            .map(|session| session.vault.clone()))
     }
 
     /// Phiên đang mở. Lệnh gọi trước `vault_open` nhận `conflict.state`.

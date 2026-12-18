@@ -12,6 +12,8 @@ import type { CfgDiagMarkReq } from "../../types/gen/CfgDiagMarkReq";
 import type { CfgDiagMarkRes } from "../../types/gen/CfgDiagMarkRes";
 import type { CfgIncidentGetReq } from "../../types/gen/CfgIncidentGetReq";
 import type { CfgIncidentGetRes } from "../../types/gen/CfgIncidentGetRes";
+import type { CfgLocalSetReq } from "../../types/gen/CfgLocalSetReq";
+import type { CfgLocalSetRes } from "../../types/gen/CfgLocalSetRes";
 import type { EdDocCreateReq } from "../../types/gen/EdDocCreateReq";
 import type { EdDocCreateRes } from "../../types/gen/EdDocCreateRes";
 import type { EdDocOpenReq } from "../../types/gen/EdDocOpenReq";
@@ -38,10 +40,30 @@ import type { LibVolumeCreateReq } from "../../types/gen/LibVolumeCreateReq";
 import type { LibVolumeCreateRes } from "../../types/gen/LibVolumeCreateRes";
 import type { LibVolumeDeleteReq } from "../../types/gen/LibVolumeDeleteReq";
 import type { LibVolumeDeleteRes } from "../../types/gen/LibVolumeDeleteRes";
+import type { VaultBackupListReq } from "../../types/gen/VaultBackupListReq";
+import type { VaultBackupListRes } from "../../types/gen/VaultBackupListRes";
+import type { VaultBackupNowReq } from "../../types/gen/VaultBackupNowReq";
+import type { VaultBackupNowRes } from "../../types/gen/VaultBackupNowRes";
+import type { VaultBackupRestoreReq } from "../../types/gen/VaultBackupRestoreReq";
+import type { VaultBackupRestoreRes } from "../../types/gen/VaultBackupRestoreRes";
+import type { VaultExportReq } from "../../types/gen/VaultExportReq";
+import type { VaultExportRes } from "../../types/gen/VaultExportRes";
+import type { VaultFolderRelinkReq } from "../../types/gen/VaultFolderRelinkReq";
+import type { VaultFolderRelinkRes } from "../../types/gen/VaultFolderRelinkRes";
+import type { VaultImportReq } from "../../types/gen/VaultImportReq";
+import type { VaultImportRes } from "../../types/gen/VaultImportRes";
+import type { VaultImportPreviewReq } from "../../types/gen/VaultImportPreviewReq";
+import type { VaultImportPreviewRes } from "../../types/gen/VaultImportPreviewRes";
+import type { VaultJobCancelReq } from "../../types/gen/VaultJobCancelReq";
+import type { VaultJobCancelRes } from "../../types/gen/VaultJobCancelRes";
+import type { VaultJobStatusReq } from "../../types/gen/VaultJobStatusReq";
+import type { VaultJobStatusRes } from "../../types/gen/VaultJobStatusRes";
 import type { VaultLastGetReq } from "../../types/gen/VaultLastGetReq";
 import type { VaultLastGetRes } from "../../types/gen/VaultLastGetRes";
 import type { VaultOpenReq } from "../../types/gen/VaultOpenReq";
 import type { VaultOpenRes } from "../../types/gen/VaultOpenRes";
+import type { VaultRebuildFolderReq } from "../../types/gen/VaultRebuildFolderReq";
+import type { VaultRebuildFolderRes } from "../../types/gen/VaultRebuildFolderRes";
 import type { VaultStatusReq } from "../../types/gen/VaultStatusReq";
 import type { VaultStatusRes } from "../../types/gen/VaultStatusRes";
 import type { VerCompareReq } from "../../types/gen/VerCompareReq";
@@ -59,8 +81,6 @@ type CfgKitApplyReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgKitApplyRes = unknown; // Chờ ts-rs sinh kiểu.
 type CfgLocalGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgLocalGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type CfgLocalSetReq = unknown; // Chờ ts-rs sinh kiểu.
-type CfgLocalSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type CfgModuleSetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgModuleSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type CfgScopeGetReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -85,28 +105,8 @@ type SearchTargetResolveReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchTargetResolveRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultBackupListReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultBackupListRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultBackupNowReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultBackupNowRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultBackupRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultBackupRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultChapterMarkdownGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultChapterMarkdownGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultExportReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultExportRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultFolderRelinkReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultFolderRelinkRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultImportReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultImportRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultImportPreviewReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultImportPreviewRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultJobCancelReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultJobCancelRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultJobStatusReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultJobStatusRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultRebuildFolderReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultRebuildFolderRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
 

@@ -1,0 +1,240 @@
+//! Cầu IPC A16. Bên lõi giữ hàng đợi, chụp dữ liệu và xác thực thế hệ đã công bố.
+
+use std::path::{Path, PathBuf};
+
+use lilikan_core::{
+    common::{clock::SystemClock, error::AppError, id::OpId},
+    foundation::n1_vault::{
+        backup::{
+            Backup, BackupCoverage, BackupGeneration, BackupPolicy, BackupRequest, BackupState,
+            DependencyStamp,
+        },
+        package::{CodecRegistry, PackageScope},
+    },
+    modules::m02_wiki::shared_wiki_stamp,
+};
+use serde::{Deserialize, Serialize};
+use serde_json::json;
+use tauri::State;
+use uuid::Uuid;
+
+use crate::{
+    import_export::choose_path, jobs::JobSubmission, state::AppState,
+    vault::package_scope::VaultPackageScope,
+};
+
+#[derive(Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultBackupNowReq {
+    op_id: OpId,
+    destination: Option<String>,
+    scope: VaultPackageScope,
+    policy_version: u32,
+    config_version: u32,
+}
+
+#[derive(Serialize)]
+#[serde(transparent)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultBackupNowRes(JobSubmission);
+
+/// Nhận việc sao lưu theo phạm vi và trả ID. Lõi chốt biên nhận và đọc cờ hủy.
+#[tauri::command(async)]
+pub(crate) fn vault_backup_now(
+    state: State<'_, AppState>,
+    req: VaultBackupNowReq,
+) -> Result<VaultBackupNowRes, AppError> {
+    let Some(destination) = choose_path(req.destination, || state.pick_folder())? else {
+        return Ok(VaultBackupNowRes(JobSubmission::Cancelled));
+    };
+    let session = state.session()?;
+    let vault = session.vault.clone();
+    let job_id = req.op_id.0;
+    let identity = json!([
+        "vault_backup_now",
+        session.vault_id,
+        destination,
+        req.scope,
+        req.policy_version,
+        req.config_version
+    ]);
+    #[cfg(test)]
+    let codec = state.backup_codec.clone();
+    state.jobs.start(
+        job_id,
+        identity,
+        Some(vault.clone()),
+        true,
+        || {
+            if session.vault.is_read_only() {
+                return Err(AppError::new("vault.read_only"));
+            }
+            Ok(())
+        },
+        move |cancel| {
+            let clock = SystemClock::default();
+            let backup = Backup::new(&vault, &clock);
+            let codecs = CodecRegistry::default();
+            #[cfg(test)]
+            let codecs = with_test_codec(codecs, codec.as_deref())?;
+            with_backup_request(
+                &destination,
+                req.scope.into(),
+                req.policy_version,
+                req.config_version,
+                |request| backup.run(job_id, request, &codecs, cancel),
+            )?;
+            vault.job_status(job_id)
+        },
+    )?;
+    Ok(VaultBackupNowRes(JobSubmission::Accepted { job_id }))
+}
+
+#[derive(Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultBackupListReq {
+    destination: String,
+    scope: VaultPackageScope,
+    policy_version: u32,
+    config_version: u32,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+enum VaultBackupState {
+    UpToDate,
+    Pending,
+    Running,
+    Failed,
+}
+
+impl From<BackupState> for VaultBackupState {
+    fn from(state: BackupState) -> Self {
+        match state {
+            BackupState::UpToDate => Self::UpToDate,
+            BackupState::Pending => Self::Pending,
+            BackupState::Running => Self::Running,
+            BackupState::Failed => Self::Failed,
+        }
+    }
+}
+
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+struct VaultBackupGeneration {
+    id: Uuid,
+    directory: PathBuf,
+    commit_seq: i64,
+    journal_included: bool,
+}
+
+impl From<BackupGeneration> for VaultBackupGeneration {
+    fn from(generation: BackupGeneration) -> Self {
+        Self {
+            id: generation.id,
+            directory: generation.directory,
+            commit_seq: generation.commit_seq,
+            journal_included: generation.journal_included,
+        }
+    }
+}
+
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+struct VaultBackupCoverage {
+    generation_id: Uuid,
+    source_vault_id: Uuid,
+    scope: VaultPackageScope,
+    commit_seq: i64,
+    shared_deps_stamp: Option<String>,
+    policy_version: u32,
+}
+
+impl From<BackupCoverage> for VaultBackupCoverage {
+    fn from(coverage: BackupCoverage) -> Self {
+        Self {
+            generation_id: coverage.generation_id,
+            source_vault_id: coverage.source_vault_id,
+            scope: coverage.scope.into(),
+            commit_seq: coverage.commit_seq,
+            shared_deps_stamp: coverage.shared_deps_stamp,
+            policy_version: coverage.policy_version,
+        }
+    }
+}
+
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultBackupListRes {
+    state: VaultBackupState,
+    generations: Vec<VaultBackupGeneration>,
+    coverage: Option<VaultBackupCoverage>,
+}
+
+/// Đọc trạng thái và độ phủ đã xác thực của đúng phạm vi và đích bên gọi gửi.
+#[tauri::command(async)]
+pub(crate) fn vault_backup_list(
+    state: State<'_, AppState>,
+    req: VaultBackupListReq,
+) -> Result<VaultBackupListRes, AppError> {
+    if req.destination.is_empty() {
+        return Err(AppError::new("input.invalid").with_detail("Empty backup destination"));
+    }
+    let session = state.session()?;
+    let clock = SystemClock::default();
+    let backup = Backup::new(&session.vault, &clock);
+    let codecs = CodecRegistry::default();
+    #[cfg(test)]
+    let codecs = with_test_codec(codecs, state.backup_codec.as_deref())?;
+    let status = with_backup_request(
+        Path::new(&req.destination),
+        req.scope.into(),
+        req.policy_version,
+        req.config_version,
+        |request| backup.status(request, &codecs),
+    )?;
+    Ok(VaultBackupListRes {
+        state: status.state.into(),
+        generations: status.generations.into_iter().map(Into::into).collect(),
+        coverage: status.coverage.map(Into::into),
+    })
+}
+
+/// Dùng chung chính sách và dấu phụ thuộc cho lượt chụp và lượt đọc độ phủ.
+fn with_backup_request<T>(
+    destination: &Path,
+    scope: PackageScope,
+    policy_version: u32,
+    config_version: u32,
+    action: impl FnOnce(&BackupRequest<'_>) -> Result<T, AppError>,
+) -> Result<T, AppError> {
+    // Dấu tính tại giao dịch A16 cấp cho lần chụp hoặc kiểm độ phủ của Truyện.
+    let read_stamp: &DependencyStamp<'_> = &|tx| match scope {
+        PackageScope::Story(id) => shared_wiki_stamp(tx, id),
+        PackageScope::LibraryItem(_) | PackageScope::Library => Ok(None),
+    };
+    action(&BackupRequest {
+        destination,
+        scope,
+        policy: if scope == PackageScope::Library {
+            BackupPolicy::FullLibrary
+        } else {
+            BackupPolicy::Manual
+        },
+        policy_version,
+        config_version,
+        shared_dependencies: Some(read_stamp),
+    })
+}
+
+#[cfg(test)]
+fn with_test_codec<'a>(
+    mut codecs: CodecRegistry<'a>,
+    codec: Option<&'a dyn lilikan_core::foundation::n1_vault::package::PackageCodec>,
+) -> Result<CodecRegistry<'a>, AppError> {
+    if let Some(codec) = codec {
+        codecs.register(codec)?;
+    }
+    Ok(codecs)
+}

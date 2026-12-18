@@ -1,8 +1,12 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod activity;
+mod backup;
+mod configuration;
 mod diagnostics;
 mod editor;
+mod import_export;
+mod jobs;
 mod journal;
 mod library;
 mod state;
@@ -60,6 +64,17 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         vault::desktop::vault_folder_pick,
         vault::desktop::vault_folder_show,
         vault::vault_status,
+        backup::manual::vault_backup_list,
+        backup::manual::vault_backup_now,
+        backup::vault_backup_restore,
+        configuration::cfg_local_set,
+        backup::vault_folder_relink,
+        backup::vault_rebuild_folder,
+        jobs::vault_job_status,
+        jobs::vault_job_cancel,
+        import_export::vault_export,
+        import_export::vault_import_preview,
+        import_export::vault_import,
         library::lib_shelf_list,
         library::lib_story_create,
         library::lib_story_get,
