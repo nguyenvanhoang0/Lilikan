@@ -6,17 +6,19 @@ use super::*;
 use crate::{
     common::{
         file_ops::TempDir,
-        id::{ChapterId, ContextId, DocId, OpId, StoryId},
+        id::{ChapterId, ContextId, DocId, OpId, StoryId, VolumeId},
     },
     foundation::{
         n1_vault::{
+            archive::{ArchiveOperation, restore},
             object_registry::create_object,
             storage::{DbFile, Vault},
         },
         n2_library::{
             ConfirmProgress, LibChapterCreateReq, LibStoryCreateReq, LibStoryGetReq,
-            confirm_progress, current_progress, lib_chapter_create, lib_story_create,
-            lib_story_get,
+            LibVolumeCreateReq, LibVolumeDeleteReq, VolumeDeleteMode, confirm_progress,
+            current_progress, lib_chapter_create, lib_story_create, lib_story_get,
+            lib_volume_create, lib_volume_delete,
         },
         n3_editor::{
             DocKind, DocTarget, EdDocCreateReq, EdDocOpenReq, EdDocSaveReq, Editor, SaveKind,
@@ -72,14 +74,31 @@ impl Fixture {
         .unwrap();
     }
 
+    fn volume(&self) -> VolumeId {
+        lib_volume_create(
+            &self.vault,
+            LibVolumeCreateReq {
+                op_id: OpId::new(),
+                story_id: self.story_id,
+            },
+            3,
+        )
+        .unwrap()
+        .volume_id
+    }
+
     fn chapter(&self) -> (ChapterId, PublishedRevision) {
+        self.chapter_in(None)
+    }
+
+    fn chapter_in(&self, volume_id: Option<VolumeId>) -> (ChapterId, PublishedRevision) {
         let created = lib_chapter_create(
             &self.vault,
             LibChapterCreateReq {
                 op_id: OpId::new(),
                 story_id: self.story_id,
                 context_id: Some(self.context_id),
-                volume_id: None,
+                volume_id,
             },
             3,
         )
@@ -339,6 +358,114 @@ fn reports_an_update_separately_and_keeps_the_published_revision() {
             Ok(())
         })
         .unwrap();
+}
+
+// Duyệt P-M24 B1: mốc cũ, bằng hoặc khác Doc không đủ để báo bản cập nhật.
+#[test]
+fn requires_ready_to_be_newer_than_the_published_revision_of_its_doc() {
+    let f = Fixture::new();
+    let target = create_target(&f.vault, f.story_id, "Đích", 3).unwrap();
+    let (chapter, v1) = f.chapter();
+    let scope = f.scope(chapter, target, "vi");
+    let v2 = f.fork_version(v1, 10);
+    let v3 = f.fork_version(v2, 9);
+    let other_doc = f.attach_doc(chapter, "vi");
+    let other = f.save(other_doc, "Doc đăng trước trong danh sách");
+    confirm_readiness(&f.vault, scope, v2, 15).unwrap();
+    record_publication(&f.vault, scope, &[other, v3], 25).unwrap();
+    let summary = f.summary(target, "vi");
+    assert_eq!(summary.published, 1);
+    assert!(summary.backlog.is_empty());
+    assert!(summary.pending_updates.is_empty(), "{summary:?}");
+
+    confirm_readiness(&f.vault, scope, v3, 30).unwrap();
+    assert!(f.summary(target, "vi").pending_updates.is_empty());
+
+    f.save(v3.doc_id, "Sửa một đoạn");
+    let newer = f.save(v3.doc_id, "Sửa đoạn nữa");
+    confirm_readiness(&f.vault, scope, newer, 35).unwrap();
+    assert_eq!(f.summary(target, "vi").pending_updates, vec![chapter]);
+
+    record_publication(&f.vault, scope, &[newer], 40).unwrap();
+    assert!(f.summary(target, "vi").pending_updates.is_empty());
+    record_publication(&f.vault, scope, &[v3], 45).unwrap();
+    assert!(f.summary(target, "vi").pending_updates.is_empty());
+
+    let additional_doc = f.attach_doc(chapter, "vi");
+    let additional = f.save(additional_doc, "Chưa có bản đối chiếu");
+    confirm_readiness(&f.vault, scope, additional, 50).unwrap();
+    assert!(f.summary(target, "vi").pending_updates.is_empty());
+}
+
+// Duyệt P-M24 B2: cất Quyển rút tiến độ và kho, giữ lịch sử đăng; khôi phục trả lại các nhóm.
+#[test]
+fn archives_and_restores_volume_progress_without_changing_publication_history() {
+    let f = Fixture::new();
+    let volume = f.volume();
+    let (published, first) = f.chapter_in(Some(volume));
+    let (unpublished, second) = f.chapter_in(Some(volume));
+    let target = create_target(&f.vault, f.story_id, "Đích", 4).unwrap();
+    let published_scope = f.scope(published, target, "vi");
+    for (chapter, revision) in [(published, first), (unpublished, second)] {
+        let scope = f.scope(chapter, target, "vi");
+        f.confirm(scope, "draft_done", revision);
+        f.confirm(scope, "edited", revision);
+        confirm_readiness(&f.vault, scope, revision, 15).unwrap();
+    }
+    record_publication(&f.vault, published_scope, &[first], 20).unwrap();
+    let update = f.fork_version(first, 22);
+    confirm_readiness(&f.vault, published_scope, update, 24).unwrap();
+    let active = f.summary(target, "vi");
+    assert_eq!(
+        (active.draft_done, active.edited, active.published),
+        (2, 2, 1)
+    );
+    assert_eq!(active.backlog, vec![unpublished]);
+    assert_eq!(active.pending_updates, vec![published]);
+    let history = list_publications(&f.vault, published_scope).unwrap();
+    assert_eq!(history[0].revisions, Some(vec![first]));
+
+    let deletion = lib_volume_delete(
+        &f.vault,
+        LibVolumeDeleteReq {
+            op_id: OpId::new(),
+            story_id: f.story_id,
+            volume_id: volume,
+            context_id: Some(f.context_id),
+            mode: Some(VolumeDeleteMode::Archive),
+        },
+        25,
+    )
+    .unwrap();
+    assert!(deletion.archived);
+    assert_eq!(
+        f.summary(target, "vi"),
+        ProgressSummary {
+            published: 1,
+            ..ProgressSummary::default()
+        }
+    );
+    assert_eq!(
+        list_publications(&f.vault, published_scope).unwrap(),
+        history
+    );
+
+    let restoration = ArchiveOperation {
+        op_id: OpId::new(),
+        root_object_id: volume.0,
+        reason: None,
+        now: 30,
+    };
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            restore(tx, &restoration, |_, _| Ok(()))
+        })
+        .unwrap();
+    assert_eq!(f.summary(target, "vi"), active);
+    assert_eq!(
+        list_publications(&f.vault, published_scope).unwrap(),
+        history
+    );
 }
 
 // Nghiệm thu P-M24: ghi lần đăng đã xác nhận dù tác giả chưa chọn bản.
