@@ -155,7 +155,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-T18](P-T18-thiet-ke-cac-trang-con-trong.md) | Thiết kế trên canvas: Các trang còn trống: Cần xử lý, Ý tưởng, Tiến độ | TL | Thiết kế F5 (Lô 4) | L | TL | UI/UX (thiết kế trên canvas) | P-T11 |
 | [P-T19](P-T19-thiet-ke-trang-mo-dun-chua-co-bang.md) | Thiết kế trên canvas: Trang của mô-đun chưa có bảng | TL | Thiết kế F5 (Lô 4) | M | TL | UI/UX (thiết kế trên canvas) | P-T11 |
 | [P-T20](P-T20-thiet-ke-phien-ban-va-nhanh.md) | Thiết kế trên canvas: Phiên bản và nhánh | TL | Thiết kế F5 (Lô 4) | S | TL | UI/UX (thiết kế trên canvas) | — |
-| [P-T21](P-T21-thiet-ke-chinh-hop-sau-moi-lo.md) | Thiết kế trên canvas: Chỉnh hợp các bảng sau mỗi lô | TL | Thiết kế F5 (Lô 2–4) | S | TL | UI/UX (thiết kế trên canvas) | P-T08, P-T10, P-T11, P-T12, P-T13 |
+| [P-T21](P-T21-thiet-ke-chinh-hop-sau-moi-lo.md) | Thiết kế trên canvas: Chỉnh hợp các bảng sau mỗi lô | TL | Thiết kế F5 (một lượt cuối, sau Lô 4) | S | TL | UI/UX (thiết kế trên canvas) | P-T13, P-T14, P-T17, P-T18, P-T19, P-T08, P-T12, P-T15, P-T16, P-T20 |
 
 <!-- het-bang-phieu -->
 
