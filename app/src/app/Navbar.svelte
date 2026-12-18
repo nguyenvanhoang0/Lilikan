@@ -11,9 +11,15 @@
     inLibrary: boolean;
     libraryHref: string;
     vaultClosed?: boolean;
+    position?: "left" | "right" | "top" | "bottom";
   }
 
-  let { inLibrary, libraryHref, vaultClosed = false }: Props = $props();
+  let {
+    inLibrary,
+    libraryHref,
+    vaultClosed = false,
+    position = "left",
+  }: Props = $props();
 </script>
 
 {#snippet icon(path: string)}
@@ -32,6 +38,7 @@
 <nav
   class="rail"
   class:vault-closed={vaultClosed}
+  data-position={position}
   aria-label={t("shell.nav.label")}
 >
   {#if !vaultClosed}
@@ -102,6 +109,8 @@
     /* Vùng bấm tối thiểu 40 px ở mọi cỡ thanh (L3 §2; bất biến vỏ 2 ở Tổng hợp quyết định XII), dựng từ
        thang khoảng cách: 40 = 32 + 8. */
     --rail-target: calc(var(--space-6) + var(--space-2));
+    --rail-line-x: calc(-1 * var(--border-width));
+    --rail-line-y: 0px;
 
     box-sizing: border-box;
     display: flex;
@@ -111,17 +120,68 @@
     block-size: 100%;
     padding: var(--space-3) var(--space-2);
     background: var(--color-rail);
+    /* Nét kẻ nằm trong thanh, giữ nguyên vùng bấm và sát vùng trang (A0). */
+    box-shadow: inset var(--rail-line-x) var(--rail-line-y) 0
+      var(--color-rail-line);
     color: var(--color-rail-text);
     font-family: var(--font-ui);
     font-size: var(--font-size-label);
     line-height: var(--line-height-label);
   }
 
+  .rail[data-position="right"] {
+    --rail-line-x: var(--border-width);
+  }
+
+  .rail:is([data-position="top"], [data-position="bottom"]) {
+    --rail-line-x: 0px;
+
+    flex-direction: row;
+    align-items: center;
+    block-size: auto;
+    padding: var(--space-2);
+  }
+
+  .rail[data-position="top"] {
+    --rail-line-y: calc(-1 * var(--border-width));
+  }
+
+  .rail[data-position="bottom"] {
+    --rail-line-y: var(--border-width);
+  }
+
   .logo {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
     align-self: center;
+    box-sizing: border-box;
+    inline-size: var(--rail-logo-size);
+    block-size: var(--rail-logo-size);
     margin-block-end: var(--space-3);
-    font-size: var(--font-size-heading);
-    font-weight: var(--font-weight-strong);
+    border: var(--border-width) solid var(--color-logo-line);
+    border-radius: var(--rail-logo-radius);
+    background: var(--color-logo-bg);
+    color: var(--color-logo-text);
+    font: var(--font-weight-medium) var(--rail-logo-font-size) / 1
+      var(--font-writing);
+  }
+
+  .logo::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: var(--space-2);
+    inset-block-end: var(--space-2);
+    inline-size: calc(var(--space-1) + var(--border-width));
+    aspect-ratio: 1;
+    border-radius: var(--radius-pill);
+    background: var(--color-logo-dot);
+  }
+
+  .rail:is([data-position="top"], [data-position="bottom"]) .logo {
+    margin-block-end: 0;
+    margin-inline-end: var(--space-2);
   }
 
   .item {
@@ -132,7 +192,6 @@
     min-block-size: var(--rail-target);
     padding: 0 var(--space-3);
     border: 0;
-    border-radius: var(--radius-control);
     background: none;
     color: inherit;
     font: inherit;
@@ -141,12 +200,20 @@
     cursor: pointer;
   }
 
-  .item:hover {
-    background: var(--color-rail-active);
+  .item:not([aria-disabled="true"]):is(:hover, :focus-visible) {
+    border-radius: var(--space-3);
   }
 
-  .item[aria-current="page"] {
+  .item:not([aria-disabled="true"]):hover {
+    background: var(--color-rail-hover);
+    color: var(--color-rail-hover-text);
+  }
+
+  .item[aria-current="page"],
+  .item[aria-current="page"]:hover {
+    border-radius: var(--space-3);
     background: var(--color-rail-active);
+    color: var(--color-rail-active-text);
     font-weight: var(--font-weight-strong);
   }
 
@@ -155,13 +222,13 @@
     cursor: default;
   }
 
-  .item[aria-disabled="true"]:hover {
-    background: none;
-  }
-
   .item:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+
+  .item[aria-current="page"]:focus-visible {
+    outline-color: var(--color-rail-active-text);
   }
 
   .spacer {
@@ -175,9 +242,9 @@
   }
 
   /* Gọn dưới 840 px (L3 §1): chỉ biểu tượng. Cỡ Gọn theo L3 §2 và A1 quyết định 18: thanh 56 px
-     (= 40 + 2 × 8), mỗi mục vuông 40 × 40 px. */
+     (= 40 + 2 × 8), mỗi mục vuông 40 × 40 px. Vỏ chưa mở kho giữ thanh 52 px (A19). */
   @media (width < 840px) {
-    .rail {
+    .rail:where([data-position="left"], [data-position="right"]) {
       inline-size: calc(var(--rail-target) + 2 * var(--space-2));
       padding-inline: var(--space-2);
     }
@@ -209,10 +276,17 @@
     block-size: var(--vault-nav-icon);
     border-radius: var(--radius-control);
     padding: 0;
-    background: var(--color-rail-active);
+    background: var(--color-rail-hover);
   }
 
   .vault-closed [data-nav-label] {
     display: none;
+  }
+
+  @media (forced-colors: active) {
+    /* Giữ cặp Highlight/HighlightText cho cả liên kết, thay vì để trình duyệt dùng LinkText. */
+    .rail {
+      forced-color-adjust: none;
+    }
   }
 </style>

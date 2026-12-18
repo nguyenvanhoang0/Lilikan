@@ -60,11 +60,21 @@
   --border-width: 1px;
   --focus-ring-width: 2px;
   --selected-ring-width: 1.5px;
+
+  /* Logo thanh điều hướng theo A0; trạng thái nút Đóng theo A19. */
+  --rail-logo-size: 38px;
+  --rail-logo-radius: 11px;
+  --rail-logo-font-size: 26px;
+  --color-logo-dot: #e0ae8a;
+  --frame-close: #b13a2b;
+  --frame-close-pressed: #962f22;
+  --color-on-frame-close: #fff;
+  --color-rail-hover-text: var(--color-rail-text);
 }
 
 /*
- * Ba bảng màu của He-thiet-ke: Sáng (khi `sys` và Windows đang Sáng), Giấy ấm, Tối.
- * --color-text-muted là chữ phụ; mọi cặp chữ/nền đạt 4,5 : 1 (tests/tokens.spec.js).
+ * Bảng màu thanh theo A0 và quyết định P-B40 về chữ Ngà.
+ * --color-text-muted là chữ phụ; ca tương phản đọc màu tính ra trên trang.
  */
 :root[data-chu-de="sys"][data-kieu] {
   color-scheme: light;
@@ -80,8 +90,16 @@
   --color-error: #a83a2a;
   --color-error-bg: #fbe9e3;
   --color-rail: #233d32;
-  --color-rail-text: rgb(235 242 230 / 0.8);
+  --color-rail-text: rgb(235 242 230 / 0.82);
+  --color-rail-hover: rgb(235 242 230 / 0.1);
   --color-rail-active: rgb(210 231 201 / 0.22);
+  --color-rail-active-text: #fff;
+  --color-logo-bg: rgb(255 255 255 / 0.09);
+  --color-logo-line: rgb(255 255 255 / 0.2);
+  --color-logo-text: #f3efe3;
+  --color-rail-line: transparent;
+  --color-toast: #233d32;
+  --color-on-toast: #fff;
   --color-margin-line: rgb(164 87 47 / 0.25);
   --shadow-rgb: 30 45 38;
 }
@@ -99,14 +117,23 @@
   --color-selected: #e6e2d0;
   --color-error: #a83a2a;
   --color-error-bg: #fbe9e3;
-  --color-rail: #233d32;
-  --color-rail-text: rgb(235 242 230 / 0.8);
-  --color-rail-active: rgb(210 231 201 / 0.22);
+  --color-rail: #eae1cc;
+  --color-rail-text: #5c6558;
+  --color-rail-hover: rgb(44 51 42 / 0.09);
+  --color-rail-hover-text: var(--color-text);
+  --color-rail-active: #3c624f;
+  --color-rail-active-text: #fff;
+  --color-logo-bg: #3c624f;
+  --color-logo-line: transparent;
+  --color-logo-text: #fff;
+  --color-rail-line: rgb(44 51 42 / 0.09);
+  --color-toast: #2c332a;
+  --color-on-toast: #fffaee;
   --color-margin-line: rgb(164 87 47 / 0.25);
   --shadow-rgb: 46 60 44;
 }
 
-/* Ngà và Đồng cỏ theo bảng màu A0 ngày 15/12, để thử thanh cuộn trên đủ năm chủ đề. */
+/* Ngà và Đồng cỏ dùng chung màu nhấn và màu lỗi của A0. */
 :root:is([data-chu-de="nga"], [data-chu-de="dong_co"])[data-kieu] {
   color-scheme: light;
   --color-accent: #3e6b56;
@@ -125,9 +152,18 @@
   --color-text-muted: #5f6f62;
   --color-line: rgb(50 74 57 / 0.15);
   --color-selected: #e9eee5;
-  --color-rail: #233d32;
-  --color-rail-text: rgb(236 242 229 / 0.8);
-  --color-rail-active: rgb(210 231 201 / 0.2);
+  --color-rail: #efeada;
+  --color-rail-text: #5c6c5f;
+  --color-rail-hover: rgb(50 74 57 / 0.09);
+  --color-rail-hover-text: var(--color-text);
+  --color-rail-active: #3e6b56;
+  --color-rail-active-text: #fff;
+  --color-logo-bg: #3e6b56;
+  --color-logo-line: transparent;
+  --color-logo-text: #fff;
+  --color-rail-line: rgb(50 74 57 / 0.09);
+  --color-toast: #26382c;
+  --color-on-toast: #fffcf4;
 }
 
 :root[data-chu-de="dong_co"][data-kieu] {
@@ -137,9 +173,18 @@
   --color-text-muted: #56655c;
   --color-line: rgb(36 49 43 / 0.15);
   --color-selected: #dae8dd;
-  --color-rail: #f7f5ee;
+  --color-rail: #dee8d7;
   --color-rail-text: #56655c;
+  --color-rail-hover: rgb(36 49 43 / 0.09);
+  --color-rail-hover-text: var(--color-text);
   --color-rail-active: #3e6b56;
+  --color-rail-active-text: #fff;
+  --color-logo-bg: #3e6b56;
+  --color-logo-line: transparent;
+  --color-logo-text: #fff;
+  --color-rail-line: rgb(36 49 43 / 0.09);
+  --color-toast: #24312b;
+  --color-on-toast: #fcfaf4;
 }
 
 :root[data-chu-de="dark"][data-kieu] {
@@ -156,8 +201,16 @@
   --color-error: #f0a394;
   --color-error-bg: #3a2622;
   --color-rail: #12231c;
-  --color-rail-text: rgb(231 239 232 / 0.78);
-  --color-rail-active: rgb(171 210 184 / 0.2);
+  --color-rail-text: rgb(231 239 232 / 0.84);
+  --color-rail-hover: rgb(231 239 232 / 0.1);
+  --color-rail-active: rgb(231 239 232 / 0.2);
+  --color-rail-active-text: #fff;
+  --color-logo-bg: rgb(255 255 255 / 0.07);
+  --color-logo-line: rgb(255 255 255 / 0.18);
+  --color-logo-text: #f3efe3;
+  --color-rail-line: transparent;
+  --color-toast: #abd2b8;
+  --color-on-toast: #12231c;
   --color-margin-line: rgb(224 174 138 / 0.3);
   --shadow-rgb: 0 0 0;
 }
@@ -178,8 +231,16 @@
     --color-error: #f0a394;
     --color-error-bg: #3a2622;
     --color-rail: #12231c;
-    --color-rail-text: rgb(231 239 232 / 0.78);
-    --color-rail-active: rgb(171 210 184 / 0.2);
+    --color-rail-text: rgb(231 239 232 / 0.84);
+    --color-rail-hover: rgb(231 239 232 / 0.1);
+    --color-rail-active: rgb(231 239 232 / 0.2);
+    --color-rail-active-text: #fff;
+    --color-logo-bg: rgb(255 255 255 / 0.07);
+    --color-logo-line: rgb(255 255 255 / 0.18);
+    --color-logo-text: #f3efe3;
+    --color-rail-line: transparent;
+    --color-toast: #abd2b8;
+    --color-on-toast: #12231c;
     --color-margin-line: rgb(224 174 138 / 0.3);
     --shadow-rgb: 0 0 0;
   }
@@ -267,5 +328,18 @@
     --shadow-chrome: none;
     --shadow-overlay: none;
     --color-focus: Highlight;
+    --color-rail: Canvas;
+    --color-rail-text: ButtonText;
+    --color-rail-hover: transparent;
+    --color-rail-hover-text: var(--color-rail-text);
+    --color-rail-active: Highlight;
+    --color-rail-active-text: HighlightText;
+    --color-logo-bg: Canvas;
+    --color-logo-line: ButtonText;
+    --color-logo-text: ButtonText;
+    --color-logo-dot: ButtonText;
+    --color-rail-line: transparent;
+    --color-toast: Canvas;
+    --color-on-toast: ButtonText;
   }
 }
