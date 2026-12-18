@@ -60,7 +60,7 @@ MHT-02, MHT-05.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Codec chụp, kiểm, nạp
 - [ ] Bộ kiểm đầy đủ, Bàn giao
@@ -76,3 +76,13 @@ MHT-02, MHT-05.
 Dấu nguồn và tham chiếu Dùng chung ở lõi gói (P-A37); lệnh Tauri; giao diện.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 4/4 mục phiếu, thêm 1/1 mục Rust.
+- **Đọc thêm** Khung Bàn giao và mục Phiếu Cơ chế trong `phieu-viec.md`, `SO_HUU.toml` và mẫu PR để giữ đúng phạm vi, quy trình. Các dòng liên quan trong bốn danh mục TOML và DDL M1 để tra mã, lỗi và khóa ngoại. Quyết định và ca B1 ở #354, #375, #393, Bàn giao P-A34 và Điểm nối P-A37 để đối chiếu thứ tự việc. Chữ ký, điểm kiểm và nhánh xung đột trong `n1_vault/{package,backup,rebuild,import}`, cùng chữ ký và ca mẫu của M1, M2, N2 để định vị phép kiểm.
+- **Đã xong** Nhận phiếu ở commit `39b2146`. Đã đăng [kế hoạch bảy ca trên PR nháp #394](https://github.com/nguyenvanhoang0/Lilikan/pull/394#issuecomment-7842469506).
+- **Kiểm** Cổng `bat-dau` đạt tại `70fbe0a`. `python3 tools/quick_check.py` đạt 2/2. Phiên này chỉ nộp kế hoạch. Ca đỏ và bộ kiểm đầy đủ thuộc phiên viết mã.
+- **Còn mở** Chờ xác nhận kế hoạch. Ca trọn luồng B→X cần phối hợp phần tham chiếu của P-A37.
+- **Tiêu hao** 1 phiên kế hoạch. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
+- **Tự kiểm §4** Đã đối chiếu quyết định liên quan trên phiếu và PR được dẫn. Bảy ca mới ở mức kế hoạch, chưa chạy đỏ. Chưa sửa mã. Mặc định `keep_local` của ô 7 còn cần chốt nơi thực hiện.
+
+**Câu hỏi cho chủ dự án** Mặc định `keep_local` ở ô 7 thuộc phiếu nào? N1 hiện ghi `unresolved` nếu thiếu lựa chọn. Danh mục đặt `import_decision` trong `[n1.package]`. Ca 6 dự kiến đo `db.integrity` tại loader vì N1 đổi thành `io.unreadable` ở biên dựng kho. Nếu lượt dùng của X trỏ tới đích ngoài gói và kho đích thiếu đối tượng đó, đề nghị chốt hành vi ở điểm nối N1/M1.
