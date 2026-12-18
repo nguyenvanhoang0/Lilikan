@@ -62,6 +62,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A32](P-A32-diem-noi-vong-doi-quyen.md) | Xóa, Lưu trữ và hoàn tác Quyển đưa cảnh dự kiến về Truyện trong cùng giao dịch | A | Đợt 3 (7C) | M | Cơ chế | — | P-M20 |
 | [P-A33](P-A33-neo-van-ban-tao-doc-gan-lai.md) | Soạn thảo: tạo neo văn bản, đọc lần gắn hiện hành và gắn lại có lịch sử | A | Đợt 3 (7C) | M | Cơ chế | — | — |
 | [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md) | Thư viện: tham chiếu Dùng chung và ghi dấu nguồn khi sao chép | A | Đợt 3 (7A, 7B) | M | Thường | — | — |
+| [P-A35](P-A35-gio-cong-bo-the-he-sao-luu.md) | Thế hệ sao lưu trả giờ công bố | A | Đợt 2 (2d) | S | Thường | — | — |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
@@ -86,8 +87,11 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B22](P-B22-man-chua-mo-kho-theo-a19.md) | Màn Chưa mở kho theo canvas A19 | B | 4 | M | Thường | UI/UX | P-B17 |
 | [P-B23](P-B23-khung-cua-so-rieng.md) | Khung cửa sổ riêng theo canvas A19 | B | 4 | M | Thường | UI/UX | P-B16 |
 | [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) | Lệnh Tauri nhập, xuất, sao lưu và hộp chọn tệp | B | Đợt 2 (2c) | M | Thường | — | P-M15, P-A16, P-A17, P-A18, P-A25, P-A26, P-A19, P-C13 |
+| [P-B25](P-B25-editor-go-dinh-dang-dan-hoan-tac.md) | Editor Việt–Anh: gõ, định dạng, dán và hoàn tác trên Chương thật | B | Đợt 2 (2d) | M | Thường | — | P-B04, P-B05, P-B10, P-B31 |
 | [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md) | Cài đặt › Dữ liệu: kho, sao lưu và phục hồi theo canvas B4 | B | Đợt 2 (2d) | M | Thường | UI/UX | P-T05 |
 | [P-B27](P-B27-man-tim-kiem-co-ban-nang-cao-theo-b5.md) | Màn Tìm kiếm Cơ bản và Nâng cao theo canvas B5 | B | Đợt 2 (2d) | M | Thường | UI/UX | P-T06, P-C12, P-C15 |
+| [P-B28](P-B28-noi-man-sao-luu-lenh-that.md) | Nối màn Cài đặt › Dữ liệu với lệnh thật | B | Đợt 2 (2d) | S | Thường | UI/UX | P-B24, P-B26, P-A35 |
+| [P-B29](P-B29-noi-man-tim-lenh-that.md) | Nối màn Tìm kiếm với lệnh thật và mở đích kết quả | B | Đợt 2 (2d) | S | Thường | UI/UX | P-B27, P-C18, P-C15 |
 | [P-B30](P-B30-sua-ca-3-and-5-chap-chon-khi-gui-lai-den-cham.md) | Ca "P-B19 3 and 5" không đỏ chập chờn khi lượt gửi lại đến chậm | B | 4 | S | Thẳng | — | — |
 | [P-B31](P-B31-phong-chu-viet-dau-chong.md) | Chữ Việt có dấu chồng hiện đúng trong vùng viết: đóng gói phông Source Serif 4 | B | 4 | S | Thường | UI/UX | — |
 | [P-B32](P-B32-on-dinh-ca-3-and-5-lan-hai.md) | Ca "P-B19 3 and 5" ổn định trên CI Linux và Windows: có bằng chứng trước, sửa sau | B | 4 | S | Thường | — | P-B30 |
@@ -99,6 +103,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B38](P-B38-thanh-cuon-gon-va-che-do-thanh-cuon.md) | Thanh cuộn gọn 8 px và ba chế độ Thanh cuộn | B | Đợt 2 (2d) | S | Thường | UI/UX | P-B02 |
 | [P-B39](P-B39-bo-chon-co-o-loc-nhom-va-chon-nhieu.md) | Bộ chọn dropdown có ô lọc, nhóm và chọn nhiều | B | Đợt 2 (2d) | M | Thường | UI/UX | P-B07 |
 | [P-B40](P-B40-mau-thanh-theo-chu-de.md) | Màu thanh điều hướng, dải tiêu đề và toast theo chủ đề | B | Đợt 2 (2d) | S | Thường | UI/UX | P-B02 |
+| [P-B51](P-B51-sao-chep-va-xuat-chuong-tu-soan-thao.md) | Sao chép toàn Chương và xuất Markdown từ Soạn thảo | B | Đợt 2 (2d) | S | Thường | UI/UX | P-B24, P-B26 |
 | [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | S | — | — | — |
 | [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | M | — | — | P-A02 |
 | [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | — | — | P-A01 |
@@ -115,6 +120,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-C15](P-C15-mo-dung-ban-va-doan-tu-ket-qua-tim.md) | Mở đúng bản và đoạn từ kết quả tìm | C | Đợt 2 (2c) | S | Thường | — | P-C12, P-D04 |
 | [P-C16](P-C16-on-dinh-ca-tien-trinh-con-c10-tren-windows.md) | Các ca tiến trình con của P-C10 không đỏ chập chờn trên Windows | C | S3 | S | Thường | — | — |
 | [P-C17](P-C17-tong-phien-da-chot-va-do-phu.md) | Bộ ghi phiên giữ tổng thời gian viết đã chốt kèm căn cứ độ phủ | C | Đợt 3 (7D) | M | Cơ chế | — | P-M23 |
+| [P-C18](P-C18-tim-loc-loai-ban-thao-va-so-dem.md) | Tìm kiếm: lọc Loại bản thảo trước giới hạn và trả số đếm toàn phạm vi | C | Đợt 2 (2d) | S | Thường | — | — |
 | [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | — | — | P-B01 |
 | [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | — | — |
 | [P-D03](P-D03-mau-vong-sqlite-bo-tep.md) | Mẫu vòng SQLite ↔ bộ tệp | D | Đợt 2 (2a) | S | Thường | — | P-T01, P-T02 |
@@ -141,7 +147,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-T04](P-T04-thao-luan-du-lieu-wiki-linh-hoat.md) | Thảo luận: dữ liệu Wiki linh hoạt (trường, ba cách nối, gói thư viện) | TL | Đợt 3 (chuẩn bị) | M | TL | — | — |
 | [P-T05](P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md) | Thiết kế trên canvas: sao lưu, phục hồi, nhập gói và xuất | TL | Đợt 2 (2b) | S | TL | UI/UX (thiết kế trên canvas) | — |
 | [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) | Thiết kế trên canvas: Tìm toàn kho | TL | Đợt 2 (2c) | S | TL | UI/UX (thiết kế trên canvas) | P-C12 |
-| [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md) | Thiết kế trên canvas: Tìm kiếm mức Chuyên sâu | TL | Đợt 3 (7B) | M | TL | UI/UX (thiết kế trên canvas) | P-T06 |
+| [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md) | Thiết kế trên canvas: Tìm kiếm mức Chuyên sâu | TL | Đợt 4 | M | TL | UI/UX (thiết kế trên canvas) | P-T06, P-M19, P-M22 |
 | [P-T08](P-T08-thiet-ke-chot-muc-mac-dinh-a0.md) | Thiết kế trên canvas: Chốt mức mặc định của bản mẫu A0 | TL | Thiết kế F5 (Lô 0) | S | TL | UI/UX (thiết kế trên canvas) | — |
 | [P-T09](P-T09-thiet-ke-xoa-luu-tru-khoi-phuc.md) | Thiết kế trên canvas: Xóa, Lưu trữ và Khôi phục cho mọi loại | TL | Thiết kế F5 (Lô 1) | S | TL | UI/UX (thiết kế trên canvas) | P-T08 |
 | [P-T10](P-T10-thiet-ke-hop-chon-dich-xem-truoc.md) | Thiết kế trên canvas: Hộp chọn đích, xem trước và xác nhận | TL | Thiết kế F5 (Lô 2) | M | TL | UI/UX (thiết kế trên canvas) | P-T08 |

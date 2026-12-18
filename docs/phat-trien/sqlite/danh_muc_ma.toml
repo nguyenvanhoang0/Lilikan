@@ -263,6 +263,7 @@ trans = { nhom = "pub", ten = "Dịch, Song ngữ", tinh_nang = ["lang.pair", "l
 "journal.enabled" = { chu = "n6", kieu = "bool", mac_dinh = true, ten = "Ghi hoạt động viết trên máy" }
 "journal.span_retention" = { chu = "n6", kieu = "enum", mac_dinh = "12m", chon = ["3m", "12m", "all"], ten = "Giữ quãng viết chi tiết" }
 "journal.in_backup" = { chu = "n6", kieu = "bool", mac_dinh = true, ten = "Đưa nhật ký vào bản sao lưu kho" }
+"backup.destination" = { chu = "n6", kieu = "string", mac_dinh = "", ten = "Thư mục lưu gói sao lưu (rỗng: hỏi khi sao lưu; TL 18/12, P-B26 (b))" }
 "journey.streak" = { chu = "m08_journey", kieu = "bool", mac_dinh = false, ten = "Chuỗi ngày" }
 
 [journal_gap_reason]
@@ -312,6 +313,8 @@ import_decision = ["reuse", "keep_local", "take_incoming", "copy"]
 [n5.search]
 # Trạng thái đích mở kết quả tìm trong lõi (P-C15). Dùng: P-C15, P-B27, P-B29.
 target_status = ["khop", "da_doi", "bi_xoa", "ban_cu_da_don"]
+# Loại bản thảo để lọc search_query trước khi cắt giới hạn (TL 18/12, P-B27 (b)). Dùng: P-C18, P-B27, P-B29.
+doc_kind = ["chapter", "draft"]
 
 [m02.attribute]
 # wiki_attribute_defs.value_kind (P-M02, chốt 12/12). DDL không có CHECK IN cho tập sẽ còn tăng; app kiểm theo mục này.
