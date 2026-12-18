@@ -48,11 +48,21 @@ impl Job {
     pub(super) fn with_command(data: &Path, command: Command) -> Self {
         let mut job = Self::spawn(data, command);
         if let Err(error) = job.await_ready(clock::now, thread::sleep) {
+            if !error.timed_out() {
+                panic!("job-ready: {error}");
+            }
             let after_wait = job.snapshot();
             if measure_startup() {
                 trace_startup("job-owner", "job-ready", Some(&error), &after_wait);
             }
-            panic!("job-ready: {error}\nJOB after diagnostic wait: {after_wait}");
+            let progress = after_wait.job.unwrap_or_default();
+            let ms = |mark: Option<Duration>| mark.map(|at| at.as_millis());
+            panic!(
+                "job-ready: {error}\nJOB after diagnostic wait: job-started={:?} ms, job-compiled={:?} ms, job-ready={:?} ms",
+                ms(progress.started),
+                ms(progress.compiled),
+                ms(after_wait.prepared)
+            );
         }
         job
     }

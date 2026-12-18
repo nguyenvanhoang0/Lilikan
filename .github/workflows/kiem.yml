@@ -100,7 +100,10 @@ jobs:
   # Soạn sẵn cho P-B01: tự chạy khi app/package.json đã có. app/package.json phải có script `check` (svelte-check), `lint` (ESLint), `format:check` (Prettier) và `build`.
   lap-tauri-windows:
     name: Lặp Tauri Windows (${{ matrix.luot }}/30)
-    if: github.event_name == 'pull_request' && github.event.pull_request.draft && startsWith(github.head_ref, 'lam/P-B52-')
+    if: >-
+      github.event_name == 'pull_request' && github.event.pull_request.draft &&
+      startsWith(github.head_ref, 'lam/P-B52-') &&
+      contains(github.event.pull_request.title, '[đo Windows]')
     runs-on: windows-latest
     strategy:
       fail-fast: false

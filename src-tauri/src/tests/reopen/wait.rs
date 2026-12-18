@@ -299,6 +299,11 @@ fn unexpected_exit(readings: &[Reading]) -> bool {
 }
 
 impl Failure {
+    #[cfg(windows)]
+    pub(in crate::tests) fn timed_out(&self) -> bool {
+        matches!(self.category, "cham_khoi_dong" | "khong_tin_hieu")
+    }
+
     /// Chỉ bổ sung mốc muộn. Ảnh chụp và quyết định tại hạn giữ nguyên.
     pub(in crate::tests) fn observe_late(
         &mut self,
