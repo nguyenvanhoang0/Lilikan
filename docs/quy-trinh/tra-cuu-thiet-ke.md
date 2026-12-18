@@ -239,3 +239,6 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 | Trang Trợ giúp ngoại tuyến và giấy phép | P-T12 | đã vẽ | T12 · Cài đặt còn lại | Cài đặt › Trợ giúp | Dòng thiết lập và khối thu gọn A1.1; tài liệu đọc trong bản cài. |
 | Mốc trên sơ đồ A13 | P-T20 | đã vẽ | T20 · Phiên bản và nhánh | Bản đồ phiên bản, sơ đồ nhánh | Biến thể chấm A13: vùng bấm 24 px trở lên tách khỏi kích thước chấm; một menu cho chuột và bàn phím. |
 | Dải chuyển chỗ khác nhau | P-T20 | đã vẽ | T20 · Phiên bản và nhánh | So sánh phiên bản; đối chiếu bản dịch | Nút chung Chỗ trước / Chỗ kế tiếp, số thứ tự ở giữa; phím ← → khi focus trong dải. |
+| Hàng Cần xử lý có lối về nguồn | P-T18 | đang vẽ | Cần xử lý, Ý tưởng và Tiến độ · Cần xử lý | Kiểm tra, Wiki × Timeline, neo lệch, cảnh thiếu giờ | Biến thể hàng B1/T09: nguyên nhân, nguồn, một việc làm tiếp và trạng thái xử lý. |
+| Thẻ duyệt từng mục | P-T18 | đang vẽ | Cần xử lý, Ý tưởng và Tiến độ · Duyệt nhanh | Ý tưởng; tham chiếu cho lượt duyệt Wiki sau Chương | M03b cập nhật: một thẻ, vị trí trong lượt, hành động và hoàn tác quay đúng thẻ. |
+| Hàng đối chiếu lần đăng với bản đã lưu | P-T18 | đang vẽ | Cần xử lý, Ý tưởng và Tiến độ · Tiến độ | Tiến độ, lịch sử Chương và Hành trình viết | Biến thể B1 với đích, bản đã lưu và dấu lần đăng, kể cả khi đã gỡ. |
