@@ -51,9 +51,12 @@ Chỉ các mã MHT. **Ngoài miền:** tham chiếu giữa hai Truyện (không 
 - [x] X Lưu trữ: tham chiếu cũ còn liệt kê kèm tình trạng; tham chiếu mới bị từ chối.
 - [x] Ghi dấu nguồn `copy` X → Y; gửi lại cùng `operation_id`: một hàng; đọc nguồn của Y ra X.
 - [x] Bên gọi hủy giao dịch: không còn hàng nào.
-- [ ] B1 (MHT-02/05): sao lưu Truyện B tham chiếu Ý tưởng X ở Thư viện công bố được gói. Phục hồi gói giữ tham chiếu và đủ dữ liệu của X.
-- [ ] B2 (MHT-02/05): phục hồi gói Truyện chứa bản sao Y giữ dấu `copy`, ID và loại của nguồn X, kể cả khi X nằm ngoài gói.
+- B1 (MHT-02/05) chuyển sang [P-M32](P-M32-codec-y-tuong-trong-goi.md) (quyết định TL 18/12). Ca sao lưu và phục hồi Truyện B phải giữ tham chiếu và đủ dữ liệu của Ý tưởng X ở Thư viện. Ca đỏ chờ P-M32.
+- B2 (MHT-02/05) chuyển sang [P-A37](P-A37-dau-nguon-va-tham-chieu-dung-chung-qua-goi.md) (quyết định TL 18/12). Ca phục hồi gói Truyện chứa bản sao Y phải giữ dấu `copy`, ID và loại của nguồn X, kể cả khi X nằm ngoài gói. Ca đỏ chờ P-A37.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (B3).
+  - Lần kiểm trước, job Lõi Rust Windows hết giờ ở `b33_native_close_latency`. Kết quả của đầu nhánh xem trong Checks của PR #354. Lỗi nhóm Tauri áp dụng quy tắc tạm 18/12 tại [duyet-pr.md §1](../quy-trinh/duyet-pr.md#1-máy-kiểm).
+
+Luồng tham chiếu Ý tưởng Dùng chung của P-M17 chỉ bật cho tác giả sau khi cả P-M32 và P-A37 đã gộp.
 
 ## Không làm
 
@@ -61,13 +64,9 @@ Sao chép nội dung (mỗi mô-đun tự chép bảng của mình); giao diện
 
 ## Bàn giao
 
-- **Đã đọc** 6/6 mục bước + 4/4 mục phiếu. Đọc thêm phạm vi và Nghiệm thu của P-A34, khung Bàn giao, 17 §§6.10 và 7.3–7.4, sổ chủ bảng và `duyet-pr.md` §1 để đối chiếu quy tắc Truyện trống, chủ codec, phục hồi và cổng CI. Tra đoạn chọn và kiểm gói, chữ ký mở kho, sao lưu và phục hồi để dựng lại B1/B2.
-- **Đã xong** Rebase lên `d437958`. Hai hồi quy tại `6389a89` đọc dấu nguồn cũ có metadata và mã thao tác `NULL`, mở lại Truyện chỉ tham chiếu X và tạo Truyện mới khi Truyện cũ sở hữu bản sao. Ô B3 đã bỏ tick. Việc dùng chung hàm tạo lỗi theo #324.
-- **Kiểm** `cargo test -p lilikan-core a34_` đạt 8/8. Qua fmt, clippy, cargo test (989 đạt, 3 bỏ qua theo bộ thử), bộ kiểm Python và pnpm check/lint/format cục bộ. Hai ca tạm chạy `cargo test -p lilikan-core a34_review_open_` đỏ đúng điểm: B1 `io.unreadable` vì thiếu bản ghi trao đổi sau khi thêm tham chiếu, B2 phục hồi được Y rồi đọc 0 dấu nguồn. Kết quả CI của đầu nhánh xem ở Checks trên PR #354.
-- **Tự kiểm §4** Đã đọc các quyết định TL. Ca B1 có lượt đối chứng trước khi thêm và sau khi gỡ. Ca B2 đi qua công bố và phục hồi thật với X ngoài gói. Bất biến cần giữ là gói phục hồi đủ X và tham chiếu ở B1, đủ dấu nguồn của Y ở B2. Phần codec thuộc đúng chủ bảng.
-- **Còn mở** B1 chờ codec M1 và điểm nối N1. B2 chờ codec N1. Hai ca vẫn chặn nghiệm thu theo quyết định TL. B3 chờ CI đủ job. Lối đọc `&Connection` thuộc lượt tích hợp P-M17.
-- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
-
-**Câu hỏi cho chủ dự án**
-
-Mã phiếu riêng nào sẽ theo dõi B1 và B2?
+- **Đã đọc** 6/6 mục bước + 4/4 mục phiếu. Đọc thêm phạm vi và Nghiệm thu của P-A34, đoạn phụ thuộc và nghiệm thu trong P-M32/P-A37, và `duyet-pr.md` §1 để đối chiếu việc chuyển ca, cổng P-M17 và quy tắc CI Windows của quyết định TL 18/12.
+- **Đã xong** Rebase lên `4f2a94a`. Chuyển B1 sang P-M32, B2 sang P-A37 theo #375. Hai hồi quy tại `f654c2b` bảo toàn việc đọc dấu nguồn cũ và mở lại Truyện chỉ có tham chiếu Dùng chung. Hàm tạo lỗi dùng chung theo #324.
+- **Kiểm** Tám ca `a34_` đạt. Fmt, clippy, cargo test (1.037 đạt, 3 bỏ qua theo bộ thử), các bộ kiểm Python và pnpm check/lint/format đều đạt cục bộ. Kết quả CI của đầu nhánh xem ở Checks trên PR #354.
+- **Tự kiểm §4** Đã đọc các quyết định TL. Giữ bằng chứng từ `cargo test -p lilikan-core a34_review_open_`: B1 đỏ khi kiểm gói trước công bố sau khi thêm tham chiếu vì thiếu bản ghi trao đổi, B2 phục hồi được Y rồi đọc 0 dấu nguồn. Hai ca chờ phiếu nhận việc để kiểm trọn bất biến về phụ thuộc của gói và dấu nguồn với X ngoài gói. Đối chiếu nơi gọi cho thấy P-A34 hiện chỉ cung cấp hàm lõi.
+- **Còn mở** P-M17 chỉ bật luồng tham chiếu Ý tưởng Dùng chung sau khi cả P-M32 và P-A37 gộp. Điểm đọc `&Connection` thuộc lượt tích hợp luồng chỉ đọc của P-M17. B3 theo quy tắc tạm CI Windows tới khi P-B52 gộp.
+- **Tiêu hao** 3 phiên có sửa phiếu. Chưa có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
