@@ -14,6 +14,29 @@ pub(in crate::tests) struct JobProgress {
     pub(in crate::tests) compiled: Option<Duration>,
 }
 
+#[derive(Clone, Copy, Debug, Default)]
+pub(in crate::tests) struct Startup {
+    pub(in crate::tests) job_enrolled: Option<Duration>,
+    pub(in crate::tests) fixture_entered: Option<Duration>,
+    pub(in crate::tests) webview_requested: Option<Duration>,
+    pub(in crate::tests) webview_built: Option<Duration>,
+    pub(in crate::tests) webview_loaded: Option<Duration>,
+}
+
+impl Startup {
+    fn at_cutoff(&mut self, elapsed: Duration) {
+        for mark in [
+            &mut self.job_enrolled,
+            &mut self.fixture_entered,
+            &mut self.webview_requested,
+            &mut self.webview_built,
+            &mut self.webview_loaded,
+        ] {
+            *mark = mark.filter(|at| *at < elapsed);
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub(in crate::tests) struct Reading {
     pub(in crate::tests) role: String,
@@ -26,6 +49,7 @@ pub(in crate::tests) struct Reading {
     pub(in crate::tests) ready_signal_seen: Option<Duration>,
     pub(in crate::tests) prepares: bool,
     pub(in crate::tests) job: Option<JobProgress>,
+    pub(in crate::tests) startup: Startup,
     pub(in crate::tests) exit: Option<(Duration, Option<i32>, bool)>,
     pub(in crate::tests) stderr: Option<PathBuf>,
 }
@@ -38,6 +62,7 @@ impl Reading {
         self.ready = self.ready.filter(|at| *at < self.elapsed);
         self.prepared_seen = self.prepared.and(self.prepared_seen);
         self.ready_signal_seen = self.ready_signal.and(self.ready_signal_seen);
+        self.startup.at_cutoff(self.elapsed);
         if let Some(job) = &mut self.job {
             job.started = job.started.filter(|at| *at < self.elapsed);
             job.compiled = job.compiled.filter(|at| *at < self.elapsed);
@@ -57,6 +82,16 @@ impl fmt::Display for Reading {
             "started"
         } else if self.prepared.is_some() {
             "prepared"
+        } else if self.startup.webview_loaded.is_some() {
+            "webview_loaded"
+        } else if self.startup.webview_built.is_some() {
+            "webview_built"
+        } else if self.startup.webview_requested.is_some() {
+            "webview_requested"
+        } else if self.startup.fixture_entered.is_some() {
+            "fixture_entered"
+        } else if self.startup.job_enrolled.is_some() {
+            "enrolled"
         } else {
             "spawned"
         };
@@ -93,6 +128,15 @@ impl fmt::Display for Reading {
                 mark(job.compiled)
             )?;
         }
+        write!(
+            log,
+            ", job_enrolled={:?} ms, fixture_entered={:?} ms, webview_requested={:?} ms, webview_built={:?} ms, webview_loaded={:?} ms",
+            mark(self.startup.job_enrolled),
+            mark(self.startup.fixture_entered),
+            mark(self.startup.webview_requested),
+            mark(self.startup.webview_built),
+            mark(self.startup.webview_loaded),
+        )?;
         if let Some(path) = &self.stderr {
             let stderr = fs::read(path).unwrap_or_default();
             let stderr = String::from_utf8_lossy(&stderr);
@@ -271,6 +315,42 @@ impl Failure {
             pause(TICK.min(remaining));
         }
     }
+}
+
+#[cfg(windows)]
+pub(in crate::tests) fn trace_startup(
+    mode: &str,
+    target: &str,
+    failure: Option<&Failure>,
+    reading: &Reading,
+) {
+    use std::io::{self, Write};
+
+    let us = |mark: Option<Duration>| mark.map(|at| at.as_micros());
+    let startup = &reading.startup;
+    let late = failure.and_then(|failure| failure.late_signal);
+    let trace = serde_json::json!({
+        "mode": mode,
+        "target": target,
+        "role": reading.role,
+        "classification": failure.map_or("on_time", |failure| failure.category),
+        "job_enrolled_us": us(startup.job_enrolled),
+        "fixture_entered_us": us(startup.fixture_entered),
+        "webview_requested_us": us(startup.webview_requested),
+        "webview_built_us": us(startup.webview_built),
+        "webview_loaded_us": us(startup.webview_loaded),
+        "prepared_us": us(reading.prepared),
+        "prepared_seen_us": us(reading.prepared_seen),
+        "elapsed_us": reading.elapsed.as_micros(),
+        "late_written_us": us(late.map(|(written, _)| written)),
+        "late_seen_us": us(late.map(|(_, seen)| seen)),
+    });
+    writeln!(io::stderr().lock(), "B52_STARTUP {trace}").unwrap();
+}
+
+#[cfg(windows)]
+pub(in crate::tests) fn measure_startup() -> bool {
+    std::env::var_os("LILIKAN_MEASURE_TAURI").is_some()
 }
 
 #[cfg(test)]

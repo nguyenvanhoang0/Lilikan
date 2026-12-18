@@ -7,7 +7,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-mod clock;
+pub(super) mod clock;
 mod fixture;
 mod job;
 mod measure;

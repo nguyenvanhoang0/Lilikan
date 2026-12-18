@@ -21,6 +21,7 @@ fn reading(role: &str, now: u64, prepared_at: u64) -> Reading {
         ready_signal_seen: prepared.map(|_| ms(now)),
         prepares: role == "A",
         job: None,
+        startup: Default::default(),
         exit: None,
         stderr: None,
     }

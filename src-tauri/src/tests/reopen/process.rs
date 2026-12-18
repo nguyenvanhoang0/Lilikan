@@ -74,6 +74,7 @@ pub(super) struct TrackedChild {
     pub(super) started: Duration,
     prepared_mark: PathBuf,
     ready_mark: PathBuf,
+    startup_marks: Option<[PathBuf; 5]>,
     job_marks: Option<(PathBuf, PathBuf)>,
     allows_successful_exit: bool,
     pub(super) reading: Reading,
@@ -138,11 +139,21 @@ impl TrackedChild {
         let job_marks =
             (role == "job").then(|| (data.join("job-started"), data.join("job-compiled")));
         let job = job_marks.as_ref().map(|_| JobProgress::default());
+        let startup_marks = (role != "job").then(|| {
+            [
+                data.join(format!("job-enrolled-{}", child.id())),
+                data.join(format!("{role}-setup-entered")),
+                data.join(format!("{role}-webview-requested")),
+                data.join(format!("{role}-webview-built")),
+                data.join(format!("{role}-webview-loaded")),
+            ]
+        });
         Self {
             child,
             started,
             prepared_mark,
             ready_mark,
+            startup_marks,
             job_marks,
             allows_successful_exit: matches!(role, "b" | "c" | "d"),
             reading: Reading {
@@ -156,6 +167,7 @@ impl TrackedChild {
                 ready_signal_seen: None,
                 prepares: matches!(role, "a" | "receiver" | "foreign" | "job"),
                 job,
+                startup: Default::default(),
                 exit: None,
                 stderr: Some(stderr),
             },
@@ -196,6 +208,16 @@ impl TrackedChild {
                 |path: &Path| clock::read(path).map(|at| at.saturating_sub(self.started));
             job.started = job.started.or_else(|| relative(started_mark));
             job.compiled = job.compiled.or_else(|| relative(compiled_mark));
+        }
+        if let Some([enrolled, entered, requested, built, loaded]) = &self.startup_marks {
+            let startup = &mut self.reading.startup;
+            let relative =
+                |path: &Path| clock::read(path).map(|at| at.saturating_sub(self.started));
+            startup.job_enrolled = startup.job_enrolled.or_else(|| relative(enrolled));
+            startup.fixture_entered = startup.fixture_entered.or_else(|| relative(entered));
+            startup.webview_requested = startup.webview_requested.or_else(|| relative(requested));
+            startup.webview_built = startup.webview_built.or_else(|| relative(built));
+            startup.webview_loaded = startup.webview_loaded.or_else(|| relative(loaded));
         }
         self.reading.elapsed = age;
         let status = self.child.try_wait().unwrap();

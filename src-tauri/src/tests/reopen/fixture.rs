@@ -22,7 +22,7 @@ use super::{
     job::await_enrollment,
     process::{TestDirectory, mark_failure_reported, page_error, readings},
     replacement_fixture,
-    wait::{LATE_OBSERVATION, LIMIT, Signal, TICK, wait},
+    wait::{Failure, LATE_OBSERVATION, LIMIT, Signal, TICK, measure_startup, trace_startup, wait},
 };
 
 pub(super) use super::process::Process;
@@ -108,7 +108,7 @@ fn b17_desktop_child() {
     let app = desktop_builder(builder)
         .unwrap()
         .setup(move |app| {
-            fs::write(directory.join(format!("{role}-setup-entered")), []).unwrap();
+            clock::publish(&directory.join(format!("{role}-setup-entered")));
             let started = Instant::now();
             let vault = directory.join("vault");
             let flags = directory.clone();
@@ -235,6 +235,7 @@ fn b17_desktop_child() {
                         .advance(app.handle(), Duration::from_millis(delay))
                 );
             }
+            clock::publish(&flags.join(format!("{role}-webview-requested")));
             let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
                 .title("Lilikan B17")
                 .data_directory(webview_data)
@@ -242,6 +243,7 @@ fn b17_desktop_child() {
                 .maximized(a && mode == "maximized")
                 .fullscreen(a && mode == "foreground")
                 .build()?;
+            clock::publish(&flags.join(format!("{role}-webview-built")));
             fs::write(&stage, "WebView built").unwrap();
             setup_desktop(
                 app,
@@ -446,7 +448,7 @@ pub(super) fn wait_for(message: &str, mut ready: impl FnMut() -> bool) {
     );
 }
 
-fn report_wait(message: &str, result: Result<(), Box<super::wait::Failure>>) {
+fn report_wait(message: &str, result: Result<(), Box<Failure>>) {
     if let Err(error) = result {
         mark_failure_reported();
         panic!("{message}: {error}");
@@ -454,10 +456,13 @@ fn report_wait(message: &str, result: Result<(), Box<super::wait::Failure>>) {
 }
 
 pub(super) fn wait_for_vault_stage(data: &Path, marker: &str) {
-    report_wait(
-        marker,
-        await_vault_stage(data, marker, clock::now, thread::sleep),
-    );
+    let result = await_vault_stage(data, marker, clock::now, thread::sleep);
+    if marker == "foreign-locked" {
+        report_startup("foreign-holder", marker, "FOREIGN", &result);
+    } else {
+        report_startup("locked-vault", marker, "A", &result);
+    }
+    report_wait(marker, result);
 }
 
 fn await_vault_stage(
@@ -465,15 +470,8 @@ fn await_vault_stage(
     marker: &str,
     now: impl Fn() -> Duration,
     pause: impl FnMut(Duration),
-) -> Result<(), Box<super::wait::Failure>> {
-    let marker = data.join(marker);
-    wait(
-        now(),
-        now,
-        pause,
-        || page_error().map_or_else(|| Signal::from(marker.is_file()), Signal::PageError),
-        readings,
-    )
+) -> Result<(), Box<Failure>> {
+    await_startup_marker(&data.join(marker), now(), now, pause)
 }
 
 pub(super) fn test_directory() -> (MutexGuard<'static, ()>, TestDirectory) {
@@ -489,10 +487,9 @@ pub(super) fn test_directory() -> (MutexGuard<'static, ()>, TestDirectory) {
 pub(super) fn started(mode: &str) -> (MutexGuard<'static, ()>, TestDirectory, Process) {
     let (desktop, dir) = test_directory();
     let primary = launch(dir.path(), mode, "a");
-    report_wait(
-        "A completed setup",
-        await_prepared(dir.path(), &primary, clock::now, thread::sleep),
-    );
+    let result = await_prepared(dir.path(), &primary, clock::now, thread::sleep);
+    report_startup(mode, "prepared", "A", &result);
+    report_wait("A waiting for prepared", result);
     (desktop, dir, primary)
 }
 
@@ -500,11 +497,18 @@ fn await_prepared(
     data: &Path,
     primary: &Process,
     now: impl Fn() -> Duration,
+    pause: impl FnMut(Duration),
+) -> Result<(), Box<Failure>> {
+    await_startup_marker(&data.join("prepared"), primary.started(), now, pause)
+}
+
+fn await_startup_marker(
+    marker: &Path,
+    start: Duration,
+    now: impl Fn() -> Duration,
     mut pause: impl FnMut(Duration),
-) -> Result<(), Box<super::wait::Failure>> {
-    let marker = data.join("prepared");
-    let start = primary.started();
-    let written = || clock::read(&marker).map(|mark| mark.saturating_sub(start));
+) -> Result<(), Box<Failure>> {
+    let written = || clock::read(marker).map(|mark| mark.saturating_sub(start));
     wait(
         start,
         &now,
@@ -524,6 +528,19 @@ fn await_prepared(
         );
         error
     })
+}
+
+fn report_startup(mode: &str, marker: &str, role: &str, result: &Result<(), Box<Failure>>) {
+    if measure_startup()
+        && let Some(reading) = readings().into_iter().find(|reading| reading.role == role)
+    {
+        trace_startup(
+            mode,
+            marker,
+            result.as_ref().err().map(Box::as_ref),
+            &reading,
+        );
+    }
 }
 
 #[path = "startup_test.rs"]

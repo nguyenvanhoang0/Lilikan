@@ -8,7 +8,7 @@ use std::{
     fs,
     io::{self, BufRead, BufReader, Write},
     process::{Child, Command, Stdio},
-    sync::{Arc, OnceLock},
+    sync::{Arc, Mutex, OnceLock},
     thread,
     time::Duration,
 };
@@ -21,11 +21,20 @@ use crate::window_recovery::{self, CloseCheckpoint, WindowRecovery, webview::Act
 #[path = "reopen/wait.rs"]
 pub(super) mod desktop_wait;
 
-use desktop_wait::{LIMIT, Reading, TICK};
+#[cfg(windows)]
+use super::reopen::clock as desktop_clock;
+use desktop_wait::{LATE_OBSERVATION, Reading, Signal, wait};
 
 const DATA_DIR: &str = "LILIKAN_TEST_B16_DATA";
 const READY: &str = "b16.ready";
 const CLOSE_ARMED: &str = "b16.close-armed";
+const FIXTURE_ENTERED: &str = "b16.fixture-entered";
+#[cfg(windows)]
+const WEBVIEW_REQUESTED: &str = "b16.webview-requested";
+#[cfg(windows)]
+const WEBVIEW_BUILT: &str = "b16.webview-built";
+#[cfg(windows)]
+const WEBVIEW_LOADED: &str = "b16.webview-loaded";
 const ARM_OBSERVED: &str = "b16.arm-observed";
 const MODE: &str = "LILIKAN_TEST_B16_MODE";
 const RETURN_AT_US: &str = "LILIKAN_TEST_B35_RETURN_AT_US";
@@ -207,8 +216,9 @@ impl RecorderControl {
 fn b16_window_child() {
     let directory = PathBuf::from(std::env::var_os(DATA_DIR).unwrap());
     let mode = std::env::var(MODE).unwrap();
+    publish_close_marker(&directory.join(FIXTURE_ENTERED));
     if mode == "b52-exit-101" {
-        eprintln!("injected startup exit");
+        writeln!(io::stderr().lock(), "injected startup exit").unwrap();
         std::process::exit(101);
     }
     if mode == "backfill" {
@@ -459,7 +469,7 @@ fn observe_close<R: tauri::Runtime>(
 fn arm_close<R: tauri::Runtime>(app: &tauri::App<R>, control: &Arc<RecorderControl>) {
     app.manage(observe_close(app.handle().clone(), Arc::clone(control)));
     window_recovery::listen(app.handle());
-    fs::write(control.directory.join(READY), "ready").unwrap();
+    publish_close_marker(&control.directory.join(READY));
     wait_for(|| control.directory.join(CLOSE_ARMED).is_file());
     control.armed_at.set(Instant::now()).unwrap();
     writeln!(io::stdout().lock(), "{ARM_OBSERVED}").unwrap();
@@ -477,14 +487,22 @@ fn run_busy_native_close(state: AppState, control: &Arc<RecorderControl>) {
     let result = crate::vault::open_vault(&state, open_request(None)).unwrap();
     assert!(matches!(result, crate::vault::VaultOpenRes::Opened { .. }));
     assert!(app.manage(state));
+    let loaded = control.directory.join(WEBVIEW_LOADED);
+    publish_close_marker(&control.directory.join(WEBVIEW_REQUESTED));
     let window = tauri::WebviewWindowBuilder::new(
         &app,
         "main",
         tauri::WebviewUrl::External("about:blank".parse().unwrap()),
     )
     .data_directory(control.directory.join("webview"))
+    .on_page_load(move |_, payload| {
+        if payload.event() == tauri::webview::PageLoadEvent::Finished {
+            publish_close_marker(&loaded);
+        }
+    })
     .build()
     .unwrap();
+    publish_close_marker(&control.directory.join(WEBVIEW_BUILT));
     arm_close(&app, control);
     app.run_return(move |app, event| {
         if matches!(event, tauri::RunEvent::Ready) {
@@ -503,34 +521,62 @@ impl Drop for TestChild {
     }
 }
 
-fn wait_for(mut condition: impl FnMut() -> bool) {
-    let deadline = Instant::now() + Duration::from_secs(15);
+fn wait_for(condition: impl FnMut() -> bool) {
+    assert!(poll_until(condition), "native close test timed out");
+}
+
+fn poll_until(mut condition: impl FnMut() -> bool) -> bool {
+    let deadline = Instant::now() + desktop_wait::LIMIT;
     while !condition() {
-        assert!(Instant::now() < deadline, "native close test timed out");
-        thread::sleep(Duration::from_millis(10));
+        if Instant::now() >= deadline {
+            return false;
+        }
+        thread::sleep(desktop_wait::TICK);
     }
+    true
 }
 
 fn wait_for_ready(
-    _mode: &str,
+    mode: &str,
+    sample: &str,
     start: Duration,
     now: impl Fn() -> Duration,
     mut pause: impl FnMut(Duration),
     mut written: impl FnMut() -> Option<Duration>,
-    _inspect: impl FnMut() -> Reading,
+    mut inspect: impl FnMut() -> Reading,
 ) -> Result<(), String> {
-    while written().is_none() {
-        if now().saturating_sub(start) >= LIMIT {
-            return Err("native close test timed out".into());
-        }
-        pause(TICK);
+    let relative = |at: Duration| at.saturating_sub(start);
+    let outcome = wait(
+        start,
+        &now,
+        &mut pause,
+        || written().map_or(Signal::Unwritten, |at| Signal::Written(relative(at))),
+        || vec![inspect()],
+    )
+    .map_err(|mut failure| {
+        failure.observe_late(
+            || relative(now()),
+            &mut pause,
+            || written().map(relative),
+            LATE_OBSERVATION,
+        );
+        failure
+    });
+    #[cfg(windows)]
+    if desktop_wait::measure_startup() {
+        desktop_wait::trace_startup(
+            mode,
+            READY,
+            outcome.as_ref().err().map(Box::as_ref),
+            &inspect(),
+        );
     }
-    Ok(())
+    outcome.map_err(|failure| format!("{mode} {sample} waiting for READY: {failure}"))
 }
 
 #[cfg(windows)]
 fn close_clock() -> Duration {
-    Duration::from_nanos(zeitstempel::now())
+    desktop_clock::now()
 }
 
 #[cfg(not(windows))]
@@ -551,9 +597,24 @@ fn close_reading(mode: &str, start: Duration, elapsed: Duration) -> Reading {
         ready_signal_seen: None,
         prepares: true,
         job: None,
+        startup: Default::default(),
         exit: None,
         stderr: None,
     }
+}
+
+fn publish_close_marker(path: &Path) {
+    #[cfg(windows)]
+    desktop_clock::publish(path);
+    #[cfg(not(windows))]
+    fs::write(path, []).unwrap();
+}
+
+fn read_close_marker(path: &Path) -> Option<Duration> {
+    #[cfg(windows)]
+    return desktop_clock::read(path);
+    #[cfg(not(windows))]
+    path.is_file().then(close_clock)
 }
 
 #[path = "incident_startup_test.rs"]
@@ -791,7 +852,7 @@ fn b33_native_close_latency() {
         {
             let mut attempt_group = ExitSample::default();
             let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                exercise_exit(case, &mut attempt_group)
+                exercise_exit(case, sample, &mut attempt_group)
             }));
             observed.push(attempt_group);
             match result {
@@ -867,13 +928,13 @@ fn b35_release_slot_exits_on_the_confirmed_receipt() {
 }
 
 #[cfg(windows)]
-fn sample_release_slot_at(target_ms: u64, _pair: usize) -> ExitTiming {
+fn sample_release_slot_at(target_ms: u64, pair: usize) -> ExitTiming {
     let mut attempts = Vec::new();
     for index in 1..=3 {
         let mut sample = ExitSample::default();
         let target = Duration::from_micros(target_ms * 1_000 + 100);
-        let outcome =
-            sample.measure(|| try_exercise_exit_with_return(RELEASE_SLOT, Some(target), None));
+        let probe = ExitProbe::release_slot(pair, index, target, None);
+        let outcome = sample.measure(|| try_exercise_exit_with_return(RELEASE_SLOT, &probe));
         sample.report_retries(&mut io::stderr().lock(), RELEASE_SLOT.0, index);
         if let Some(timing) = sample.attempts.pop().unwrap().timing
             && let Some(confirmed_us) = timing.recorder_confirmed_us
@@ -1429,7 +1490,9 @@ fn b35_hard_limit_while_waiting_for_the_child_is_reported_in_the_sample() {
             sample.measure(|| match before_limit.next() {
                 Some(elapsed) => simulated_exit(elapsed),
                 None => {
-                    let waited = wait_for_child_exit(|| false, || Some(hidden_at)).unwrap();
+                    let waited = wait_for_child_exit(|| false, || Some(hidden_at))
+                        .unwrap()
+                        .unwrap();
                     hard_limit_attempt("close: child still running".into(), waited)
                 }
             })
@@ -1616,22 +1679,27 @@ impl ExitSample {
 
 fn exercise_single_exit(case: ExitCase, index: usize) -> bool {
     let mut sample = ExitSample::default();
-    let covered = exercise_exit(case, &mut sample);
+    let covered = exercise_exit(case, index, &mut sample);
     sample.report_retries(&mut io::stderr().lock(), case.0, index);
     covered
 }
 
-fn exercise_exit(case: ExitCase, sample: &mut ExitSample) -> bool {
-    require_sample_evidence(|| sample.measure(|| try_exercise_exit_with_return(case, None, None)))
+fn exercise_exit(case: ExitCase, index: usize, sample: &mut ExitSample) -> bool {
+    let probe = ExitProbe {
+        run: format!("sample={index}"),
+        return_at: None,
+        hold_after_confirmation: None,
+    };
+    require_sample_evidence(|| sample.measure(|| try_exercise_exit_with_return(case, &probe)))
 }
 
 /// Chờ tiến trình con thoát. Trả số ms đã chờ kể từ mốc ẩn nếu con còn sống ở trần cứng.
 fn wait_for_child_exit(
     mut exited: impl FnMut() -> bool,
     hidden_at: impl Fn() -> Option<Instant>,
-) -> Option<u128> {
+) -> Result<Option<u128>, &'static str> {
     let mut waited_ms = None;
-    wait_for(|| {
+    let finished = poll_until(|| {
         if exited() {
             return true;
         }
@@ -1641,7 +1709,9 @@ fn wait_for_child_exit(
             .filter(|waited| *waited >= EXIT_HARD_LIMIT_MS);
         waited_ms.is_some()
     });
-    waited_ms
+    finished
+        .then_some(waited_ms)
+        .ok_or("khong_tin_hieu waiting for child exit")
 }
 
 /// Lượt con còn sống ở trần cứng (Chặn 2, vòng 1 #159): ghi vào mẫu, không vào phân bố,
@@ -1662,27 +1732,56 @@ fn exit_detail(trace: &str, stages: ExitStages) -> String {
     format!("{trace}; {stages:?}")
 }
 
+struct ExitProbe<'a> {
+    run: String,
+    return_at: Option<Duration>,
+    hold_after_confirmation: Option<&'a Path>,
+}
+
+impl<'a> ExitProbe<'a> {
+    fn release_slot(pair: usize, attempt: usize, target: Duration, held: Option<&'a Path>) -> Self {
+        Self {
+            run: format!(
+                "pair={pair} attempt={attempt} target_us={}",
+                target.as_micros()
+            ),
+            return_at: Some(target),
+            hold_after_confirmation: held,
+        }
+    }
+}
+
 fn try_exercise_exit_with_return(
     case: ExitCase,
-    return_at: Option<Duration>,
-    hold_after_confirmation: Option<&Path>,
+    probe: &ExitProbe<'_>,
 ) -> (ExitAttempt, Result<bool, String>) {
     let (mode, outcome, _) = case;
     let directory = tempfile::tempdir().unwrap();
     let folder = directory.path().join("vault-files");
     fs::create_dir(&folder).unwrap();
     let spawned_at = Instant::now();
+    let launched = close_clock();
+    let stderr = directory.path().join("stderr");
+    let label = format!("{mode} {}", probe.run);
     let mut command = window_child_command(directory.path(), mode);
-    if let Some(return_at) = return_at {
+    if let Some(return_at) = probe.return_at {
         command.env(RETURN_AT_US, return_at.as_micros().to_string());
     }
-    if let Some(held) = hold_after_confirmation {
+    if let Some(held) = probe.hold_after_confirmation {
         command.env(HOLD_CONFIRMED, held);
     }
-    let mut child = TestChild(command.stdout(Stdio::piped()).spawn().unwrap());
+    let mut child = TestChild(
+        command
+            .stdout(Stdio::piped())
+            .stderr(fs::File::create(&stderr).unwrap())
+            .spawn()
+            .unwrap(),
+    );
     let stdout = child.0.stdout.take().unwrap();
     let hide_observed = Arc::new(OnceLock::new());
     let hide_signal = Arc::clone(&hide_observed);
+    let last_stage = Arc::new(Mutex::new("armed".to_owned()));
+    let stage_signal = Arc::clone(&last_stage);
     let observer = thread::spawn(move || {
         let mut arm_observed_at = None;
         let mut trace = None;
@@ -1693,8 +1792,10 @@ fn try_exercise_exit_with_return(
                 arm_observed_at = Some(Instant::now());
             } else if line == HIDE_CALLED {
                 hide_signal.set(Instant::now()).unwrap();
+                *stage_signal.lock().unwrap() = "hidden".into();
             } else if let Some(timing) = line.strip_prefix(CLOSE_TIMINGS) {
                 trace = Some(serde_json::from_str::<Value>(timing).unwrap());
+                *stage_signal.lock().unwrap() = "recorder_returned".into();
             } else if let Some(checkpoint) = line.strip_prefix(EXIT_CHECKPOINT) {
                 let (name, micros) = checkpoint.split_once(' ').unwrap();
                 let elapsed: u64 = micros.parse().unwrap();
@@ -1703,19 +1804,53 @@ fn try_exercise_exit_with_return(
                         .insert(name.to_owned(), json!(elapsed))
                         .is_none()
                 );
+                *stage_signal.lock().unwrap() = name.to_owned();
             }
         }
         (arm_observed_at, trace, checkpoints, Instant::now())
     });
     let ready = directory.path().join(READY);
+    let entered = directory.path().join(FIXTURE_ENTERED);
+    #[cfg(windows)]
+    let (requested, built, loaded) = (
+        directory.path().join(WEBVIEW_REQUESTED),
+        directory.path().join(WEBVIEW_BUILT),
+        directory.path().join(WEBVIEW_LOADED),
+    );
     let start = close_clock();
+    let mut startup_progress = close_reading(&label, launched, Duration::ZERO);
+    let relative = |at: Duration| at.saturating_sub(launched);
     wait_for_ready(
         mode,
+        &probe.run,
         start,
         close_clock,
         thread::sleep,
-        || ready.is_file().then(close_clock),
-        || close_reading(mode, start, close_clock().saturating_sub(start)),
+        || read_close_marker(&ready),
+        || {
+            let entered = read_close_marker(&entered).map(relative);
+            startup_progress.startup.fixture_entered =
+                startup_progress.startup.fixture_entered.or(entered);
+            #[cfg(windows)]
+            {
+                startup_progress.startup.webview_requested =
+                    read_close_marker(&requested).map(relative);
+                startup_progress.startup.webview_built = read_close_marker(&built).map(relative);
+                startup_progress.startup.webview_loaded = read_close_marker(&loaded).map(relative);
+            }
+            let written = read_close_marker(&ready).map(relative);
+            let status = child.0.try_wait().unwrap();
+            let age = relative(close_clock());
+            if startup_progress.prepared.is_none() {
+                startup_progress.prepared = written;
+                startup_progress.prepared_seen = written.map(|_| age);
+                startup_progress.ready = written;
+            }
+            startup_progress.elapsed = age;
+            startup_progress.exit = status.map(|status| (age, status.code(), false));
+            startup_progress.stderr = status.map(|_| stderr.clone());
+            startup_progress.clone()
+        },
     )
     .unwrap_or_else(|error| panic!("{error}"));
 
@@ -1731,24 +1866,43 @@ fn try_exercise_exit_with_return(
     let armed_at = Instant::now();
     let start_close_ms = (armed_at - spawned_at).as_millis();
     fs::write(directory.path().join(CLOSE_ARMED), []).unwrap();
-    if let Some(waited_ms) = wait_for_child_exit(
+    let waited_ms = wait_for_child_exit(
         || child.0.try_wait().unwrap().is_some(),
         || hide_observed.get().copied(),
-    ) {
+    )
+    .unwrap_or_else(|error| {
+        panic!(
+            "{label}: {error}, last stage {}, elapsed={} ms",
+            last_stage.lock().unwrap(),
+            spawned_at.elapsed().as_millis()
+        )
+    });
+    if let Some(waited_ms) = waited_ms {
         // Không chờ luồng đọc pipe: tiến trình cháu có thể còn giữ pipe. Con bị dừng khi
         // `child` ra khỏi phạm vi.
         return hard_limit_attempt(
-            format!("{mode}: child still running; start_close_ms={start_close_ms}"),
+            format!(
+                "{label}: child still running; last stage {}; start_close_ms={start_close_ms}",
+                last_stage.lock().unwrap()
+            ),
             waited_ms,
         );
     }
     let exit_observed_at = Instant::now();
     let status = child.0.wait().unwrap();
+    if !status.success() {
+        let stage = last_stage.lock().unwrap();
+        panic!(
+            "{label}: thoat_som with {status}, last stage {stage}, elapsed={} ms\n{}",
+            (exit_observed_at - spawned_at).as_millis(),
+            fs::read_to_string(&stderr).unwrap_or_default()
+        );
+    }
     let (arm_observed_at, trace, checkpoints, pipe_closed_at) = observer.join().unwrap();
     let exit_observed_ms = (exit_observed_at - spawned_at).as_millis();
     let pipe_closed_ms = (pipe_closed_at - spawned_at).as_millis();
     let trace = trace.unwrap_or_else(|| {
-        panic!("{mode}: no recorder trace; start_close_ms={start_close_ms} exit_observed_ms={exit_observed_ms}")
+        panic!("{label}: thoat_som with {status}; no recorder trace; last stage {}; start_close_ms={start_close_ms} exit_observed_ms={exit_observed_ms}", last_stage.lock().unwrap())
     });
     let hidden_at = *hide_observed.get().expect("child did not report hide");
     let hide_since_arm = Duration::from_micros(trace["hide_since_arm_us"].as_u64().unwrap());
@@ -1780,7 +1934,7 @@ fn try_exercise_exit_with_return(
     let detail = || {
         exit_detail(
             &format!(
-                "{mode}: deadline_ms={deadline_ms} start_close_ms={start_close_ms} \
+                "{label}: deadline_ms={deadline_ms} start_close_ms={start_close_ms} \
              exit_observed_ms={exit_observed_ms} pipe_closed_ms={pipe_closed_ms} \
              exit_after_hide_ms={elapsed} exit_after_hide_upper_ms={elapsed_upper} \
              hide_pipe_delay_ms={pipe_delay_min}..{pipe_delay_max}; since child hide: {trace}; \
@@ -1849,7 +2003,6 @@ fn try_exercise_exit_with_return(
             detail()
         );
     }
-    assert!(status.success(), "child {status}; {}", detail());
     assert_eq!(trace["recorder_taken"], true, "{}", detail());
     if mode == LATE_RECEIPT.0 {
         assert!(
@@ -1885,7 +2038,7 @@ fn try_exercise_exit_with_return(
             ReceiptOutcome::Confirmed => (false, outcome),
             ReceiptOutcome::TimedOut => (true, "unknown"),
             ReceiptOutcome::Inconclusive => {
-                if return_at.is_none() {
+                if probe.return_at.is_none() {
                     timing = None;
                 }
                 return finish(

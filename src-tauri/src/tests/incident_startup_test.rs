@@ -1,8 +1,8 @@
 use std::{cell::Cell, fs, time::Duration};
 
 use super::{
-    LIMIT, RELEASE_SLOT, close_reading, try_exercise_exit_with_return, wait_for_ready,
-    window_child_command,
+    ExitProbe, RELEASE_SLOT, close_reading, desktop_wait::LIMIT, try_exercise_exit_with_return,
+    wait_for_ready, window_child_command,
 };
 
 fn ms(value: u64) -> Duration {
@@ -15,6 +15,7 @@ fn b52_close_busy_identifies_the_held_ready_wait() {
     let time = Cell::new(Duration::ZERO);
     let failure = wait_for_ready(
         "close-busy",
+        "sample=1",
         Duration::ZERO,
         || time.get(),
         |step| time.set((time.get() + step).max(LIMIT)),
@@ -39,7 +40,8 @@ fn b52_release_slot_reports_the_hold_after_recorder_confirmation() {
     let directory = tempfile::tempdir().unwrap();
     let held = directory.path().join("release-confirmed");
     let target = Duration::from_micros(480_100);
-    let (attempt, result) = try_exercise_exit_with_return(RELEASE_SLOT, Some(target), Some(&held));
+    let probe = ExitProbe::release_slot(2, 1, target, Some(&held));
+    let (attempt, result) = try_exercise_exit_with_return(RELEASE_SLOT, &probe);
     let reached_at =
         fs::read_to_string(&held).expect("the real recorder confirmation was not reached");
     assert!(reached_at.parse::<u128>().unwrap() >= target.as_micros());
@@ -47,7 +49,7 @@ fn b52_release_slot_reports_the_hold_after_recorder_confirmation() {
     assert!(result.is_err());
     for evidence in [
         "release-slot",
-        "target_us=480100",
+        "pair=2 attempt=1 target_us=480100",
         "last stage recorder_confirmed",
     ] {
         assert!(
@@ -71,6 +73,7 @@ fn b52_incident_exit_101_wins_on_the_poll_that_detects_it() {
     let time = Cell::new(Duration::ZERO);
     let failure = wait_for_ready(
         "close-busy",
+        "sample=1",
         Duration::ZERO,
         || time.get(),
         |_| time.set(if time.get().is_zero() { ms(800) } else { LIMIT }),
@@ -103,6 +106,7 @@ fn b52_incident_ready_uses_the_write_time_and_preserves_the_cutoff() {
         let time = Cell::new(Duration::ZERO);
         let result = wait_for_ready(
             "close-busy",
+            "sample=1",
             Duration::ZERO,
             || time.get(),
             |_| {
