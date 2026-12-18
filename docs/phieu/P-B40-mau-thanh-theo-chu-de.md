@@ -85,11 +85,11 @@ Thiết lập chọn kiểu thanh; thành phần toast; màu thanh ở các bả
 
 ## Bàn giao
 
-- **Đã đọc** 6/6 mục bước + 3/3 mục phiếu. Đọc thêm CSS Navbar và bộ thử màu để tìm nguồn lỗi rê, [#232](https://github.com/nguyenvanhoang0/Lilikan/issues/232) và [#327](https://github.com/nguyenvanhoang0/Lilikan/issues/327) để đối chiếu CI Windows.
-- **Đã xong** `9aab117`. Năm chủ đề áp màu cho thanh, tiêu đề và token toast. Chữ mục thường khi rê ở ba chủ đề nhạt lấy màu chữ chính, giữ màu ở trạng thái nghỉ. [Ảnh catalog Giấy ấm](../../app/tests/fixtures/p-b40/warm-catalog.png).
-- **Kiểm** `pnpm test rail-theme.spec.js -g 'legible at rest and on hover'` đỏ trên `d2a426c` ở Giấy ấm/Ngà/Đồng cỏ (4,00/4,03/4,16 : 1), xanh ở 8,57/9,00/9,17 : 1. Playwright 262/262, Node 149/149, Rust, SQLite, hợp đồng, `tools/check_*.py`, check/lint/format:check/build đều đạt. [CI](https://github.com/nguyenvanhoang0/Lilikan/pull/355/checks).
-- **Còn mở** Chủ dự án xem hình trên WebView2 theo [nợ hình](../phat-trien/Lilikan-No-hinh.md). B17 chờ `job-ready` theo [#327](https://github.com/nguyenvanhoang0/Lilikan/issues/327).
-- **Tiêu hao** 2 phiên. Cloud thiếu số đo hạn mức 5 giờ và đỉnh ngữ cảnh.
+- **Đã đọc** 6/6 mục bước + 3/3 mục phiếu. Xem thêm `duyet-pr.md` §1 và log Rust Windows của PR và `main` để đối chiếu lỗi chặn vòng 2.
+- **Đã xong** Rebase lên `f714594`. `git range-diff` xác nhận nội dung sáu bản vá P-B40 giữ nguyên. Bản sửa tương phản khi rê sau rebase là `07f2b9a`. [Ảnh catalog Giấy ấm](../../app/tests/fixtures/p-b40/warm-catalog.png).
+- **Kiểm** Ca `legible at rest and on hover` đã đỏ trên `d2a426c` ở 4,00/4,03/4,16 : 1 và xanh ở 8,57/9,00/9,17 : 1. Sau rebase, Rust fmt/clippy/test, SQLite, hợp đồng, `tools/check_*.py`, check/lint/format, Node 149/149 và Playwright liên quan 40/40 đều đạt. [CI của PR](https://github.com/nguyenvanhoang0/Lilikan/pull/355/checks).
+- **Còn mở** Rust Windows trên `main` tại `f714594` tái hiện B17 hết hạn 15 giây chờ `job-ready` và B33 hết giờ ở `close-busy` mẫu 1. Theo dõi B17 ở [#327](https://github.com/nguyenvanhoang0/Lilikan/issues/327). Chủ dự án xem hình trên WebView2 theo [nợ hình](../phat-trien/Lilikan-No-hinh.md). [Log CI của `main`](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50211835296/job/154858014110)
+- **Tiêu hao** 3 phiên. Cloud thiếu số đo hạn mức 5 giờ và đỉnh ngữ cảnh.
 
 ### Bảng khối
 
