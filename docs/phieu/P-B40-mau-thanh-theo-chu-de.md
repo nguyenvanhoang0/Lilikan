@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `app/src/lib/ui/token/tokens.css` (bộ màu thanh của năm chủ đề), `app/src/app/Navbar.svelte`, `app/src/app/TitleBar.svelte`, `app/tests/`, [A1.2 mục 5](../thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md) và [README thiết kế](../thiet-ke/README.md) mục «16/12 chiều» (nguồn thiết kế).
 - **Bản sửa của** Không có. Cập nhật phần mã giao diện đã gộp ở [P-B02](P-B02-bo-ui-chung.md) cho khớp quyết định 16/12 của chủ dự án: kiểu thanh đi kèm chủ đề, không có thiết lập chọn riêng.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** — (P-B02 đã gộp); **Mở khóa** các màn dùng toast và nút chính theo chủ đề (chưa viết)
 
 ## Mục lục đọc
@@ -75,9 +75,8 @@ Không migration, không bảng mới.
 - [x] Ca: `sys` theo hệ thống Sáng ra thanh Sáng, hệ thống Tối ra thanh Tối; đổi chủ đề không tải lại trang.
 - [x] Ca: `forced-colors: active` → thanh, dải tiêu đề và mục đang mở dùng màu hệ thống.
 - [x] Ca: cả bốn vị trí thanh điều hướng có đường kẻ đúng mép phía vùng trang ở chủ đề có đường kẻ, và không kẻ ở Sáng, Tối.
-- [ ] **Người kiểm:** chủ dự án xem năm chủ đề trên Windows (thanh, dải tiêu đề, logo hài hòa với nền); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md), không chặn `xong` ([phien-code.md](../quy-trinh/phien-code.md) §1). (chờ người kiểm)
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
-  - Bộ kiểm tại máy đã đạt. Kết quả CI hiển thị trên [PR #355](https://github.com/nguyenvanhoang0/Lilikan/pull/355/checks).
+- [ ] **Người kiểm:** chủ dự án xem năm chủ đề trên Windows (thanh, dải tiêu đề, logo hài hòa với nền); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md), không chặn `xong` ([phien-code.md](../quy-trinh/phien-code.md) §1). Chuyển sang nợ hình (quyết định 16/12 của chủ dự án, phien-code.md §1).
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
@@ -88,6 +87,7 @@ Thiết lập chọn kiểu thanh; thành phần toast; màu thanh ở các bả
 - **Đã đọc** 6/6 mục bước + 3/3 mục phiếu. Xem thêm `duyet-pr.md` §1 và log Rust Windows của PR và `main` để đối chiếu lỗi chặn vòng 2.
 - **Đã xong** Rebase lên `f714594`. `git range-diff` xác nhận nội dung sáu bản vá P-B40 giữ nguyên. Bản sửa tương phản khi rê sau rebase là `07f2b9a`. [Ảnh catalog Giấy ấm](../../app/tests/fixtures/p-b40/warm-catalog.png).
 - **Kiểm** Ca `legible at rest and on hover` đã đỏ trên `d2a426c` ở 4,00/4,03/4,16 : 1 và xanh ở 8,57/9,00/9,17 : 1. Sau rebase, Rust fmt/clippy/test, SQLite, hợp đồng, `tools/check_*.py`, check/lint/format, Node 149/149 và Playwright liên quan 40/40 đều đạt. [CI của PR](https://github.com/nguyenvanhoang0/Lilikan/pull/355/checks).
+- **Đã gộp** PR #355 (`085dd99`), lethihaha Đạt vòng 3 trên `f70e8d5`, [CI 5/5](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50214091118).
 - **Còn mở** Rust Windows trên `main` tại `f714594` tái hiện B17 hết hạn 15 giây chờ `job-ready` và B33 hết giờ ở `close-busy` mẫu 1. Theo dõi B17 ở [#327](https://github.com/nguyenvanhoang0/Lilikan/issues/327). Chủ dự án xem hình trên WebView2 theo [nợ hình](../phat-trien/Lilikan-No-hinh.md). [Log CI của `main`](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50211835296/job/154858014110)
 - **Tiêu hao** 3 phiên. Cloud thiếu số đo hạn mức 5 giờ và đỉnh ngữ cảnh.
 
