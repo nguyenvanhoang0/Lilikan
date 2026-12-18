@@ -68,3 +68,13 @@ Lệnh Tauri; gợi ý tên trong bản văn; thay bản giả ở bộ thử c�
 
 ## Bàn giao
 
+
+- **Đã đọc** 12/12 mục bước + 4/4 mục phiếu + 1/1 mục Rust. Đọc thêm phần Hợp đồng và Phạm vi ngay trên phiếu, khung Bàn giao trong `phieu-viec.md`, quyết định trên PR #336 và #320, JSON Schema và đoạn tạo hồ sơ/ghi tên của M18 để xác minh điểm lệch.
+- **Đã xong** Nhận phiếu ở `d0aee50`; xác định chỗ lệch ở dữ liệu nghiệm thu trước khi viết mã.
+- **Kiểm** Gate `bat-dau` đạt. Đối chiếu `create_profile`, `insert_name`, DDL và ca `profile_get` của bản giả. Chưa chạy ca đỏ hay bộ kiểm đầy đủ.
+- **Còn mở** TL chốt trường `names`; sau đó tiếp tục từ ca đỏ của P-M19.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo; 1 phiên.
+
+**Câu hỏi cho chủ dự án**
+
+- Tạo «Hạnh» bằng `create_profile` ghi một hàng `primary` có `review_code = confirmed`. Bản giả trả `title = "Hạnh"` và `names = []`. «Ông Sáu» cũng có hàng chính khi tạo mới, nhưng bản giả chỉ trả bí danh «ông lái đò». TL chốt `ProfileCard.names` bỏ hàng tên chính trùng `title` để khớp bản giả, hay gồm hàng đó và cập nhật dữ liệu mẫu/bản giả ở phía sở hữu hợp đồng?
