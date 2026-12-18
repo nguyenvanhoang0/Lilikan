@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M20](P-M20-timeline-canh-du-kien-arc.md) (B2 chuyển sang đây), P-M17 (ý tưởng đặt ở Quyển sẽ đăng ký cùng điểm nối).
 - **Bản sửa của** Không có. Tách từ B2 của PR #321 theo quyết định TL trên #321 (issuecomment-7798860507) và Dừng vá vòng 2.
 
-- **Làn** A · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-M20](P-M20-timeline-canh-du-kien-arc.md); **Mở khóa** không
 
 ## Mục lục đọc
@@ -81,9 +81,9 @@ Giao diện chọn giữ cảnh; ý tưởng và Wiki đặt ở Quyển; đổi
 ## Bàn giao
 
 - **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 4/4 mục phiếu, 1/1 mục Rust. Đọc thêm `duyet-pr.md` §1–6 và §7, khung Bàn giao và PR, sổ sở hữu, danh mục, đặc tả 17 §5.5 và quyết định B2 trên #321. Đối chiếu `archive.rs`, `object_registry.rs`, `structure.rs`, `chapter.rs`, `scene.rs` và bộ thử N2/M4 để kiểm chủ ghi, lịch sử, dời tiếp và điểm ngắt. Xem bộ thử tiến trình con N5/N6/M2 để đối chiếu lỗi runner.
-- **Đã xong** Commit `2f0ead5` hoàn tất giao dịch xóa, Lưu trữ và hoàn tác N2–M4. Hoàn tác dùng `op_id` xóa thật để mở lại đúng ID qua N1 và chỉ trả cảnh chưa dời tiếp. Giữ ID, khóa xếp, Arc. Khôi phục Lưu trữ giữ cảnh ở Truyện. Lượt tự động kiểm toàn vẹn, lệnh tác giả vẫn kiểm `tl.lin` và đọc vẫn dùng được khi tắt tính năng.
+- **Đã xong** Các commit `2f0ead5` và `6d5da01` hoàn tất xóa, Lưu trữ và hoàn tác trong giao dịch N2–M4. Lưu trữ giữ cả Quyển chỉ có cảnh. Hoàn tác dùng `op_id` xóa thật để mở đúng ID qua N1 và chỉ trả cảnh chưa dời tiếp. Giữ ID, khóa xếp, Arc. Khôi phục Lưu trữ giữ cảnh ở Truyện. Lượt tự động kiểm toàn vẹn, lệnh tác giả vẫn kiểm `tl.lin` và đọc vẫn dùng được khi tắt tính năng.
 - **Kiểm** Ca 1–6 đỏ ở `eb08292`, ca 7 đỏ ở `63a5dd3`, ca kề Lưu trữ Quyển chỉ có cảnh đỏ ở `da13c3d`. Tất cả xanh sau sửa, gồm hai ca B2. Ca 4 kiểm mất phản hồi sau chốt và không gọi lại điểm nối hay cập nhật cảnh. Ca 5 dùng lượt xóa thật và giữ cảnh đã dời. `cargo fmt`, Clippy, bộ thử lõi trên host và bộ thử Tauri/WebView2 trong container đạt. Kiểm SQLite, hợp đồng, `tools/check_*.py` và ba lệnh `pnpm` đạt.
-- **Còn mở** Xác nhận CI trên PR #352.
+- **Còn mở** Duyệt PR #352. Kết quả và lỗi chặn của CI Windows theo dõi trên PR.
 - **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo. Số phiên 2.
 
 **Câu hỏi cho chủ dự án**
