@@ -47,6 +47,8 @@ Một câu: sau phiếu này, ai làm được gì, kiểm bằng cách nào.
 ## Phạm vi sửa
 Thư mục được sửa. Thư mục không được chạm.
 
+Phiếu thêm migration thì phạm vi luôn gồm hai chỗ đi kèm, không cần ghi riêng (TL 18/12, từ PR #389): mục sinh bằng `python3 docs/phat-trien/sqlite/kiem_tra.py --tao-so` trong `so_chu_so_huu.toml`, và các số kỳ vọng số bảng, số migration của tệp đó trong bộ thử `foundation/n1_vault/storage/tests.rs` (chỉ đổi số). Ghi lý do chạm ngoài làn trong PR.
+
 ## Hợp đồng
 Lệnh, kiểu, lỗi, sự kiện, bảng được ghi. Có đổi hợp đồng không (mặc định: không).
 
