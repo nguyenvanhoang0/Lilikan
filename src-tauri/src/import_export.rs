@@ -162,7 +162,7 @@ pub(crate) fn vault_import_preview(
     state: State<'_, AppState>,
     req: VaultImportPreviewReq,
 ) -> Result<VaultImportPreviewRes, AppError> {
-    let Some(source) = choose_path(req.package_path, || state.pick_zip())? else {
+    let Some(source) = choose_path(req.package_path, || state.pick_folder())? else {
         return Ok(VaultImportPreviewRes::Cancelled);
     };
     let preview =
@@ -215,14 +215,24 @@ pub(crate) struct VaultImportReq {
 pub(crate) struct VaultImportRes(JobSubmission);
 
 /// Dựng vùng tạm và nhập qua lõi, dùng cùng ID việc khi gửi lại.
+/// Tệp ZIP trả `input.invalid` trước khi cấp việc tới khi có vùng tạm P-A36.
 #[tauri::command(async)]
 pub(crate) fn vault_import(
     state: State<'_, AppState>,
     req: VaultImportReq,
 ) -> Result<VaultImportRes, AppError> {
-    let Some(source) = choose_path(req.package_path, || state.pick_zip())? else {
+    let Some(source) = choose_path(req.package_path, || state.pick_folder())? else {
         return Ok(VaultImportRes(JobSubmission::Cancelled));
     };
+    if source
+        .extension()
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("zip"))
+        && !source.is_dir()
+    {
+        return Err(AppError::new("input.invalid").with_detail(
+            "ZIP packages can only be previewed. Import a package directory instead.",
+        ));
+    }
     let job_id = req.op_id.0;
     let session = state.session()?;
     let vault = session.vault.clone();

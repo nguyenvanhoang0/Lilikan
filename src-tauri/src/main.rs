@@ -140,11 +140,10 @@ fn setup_desktop<R: tauri::Runtime>(
     app: &tauri::App<R>,
     directory: PathBuf,
     pick_folder: FolderPicker,
-    pick_zip: FolderPicker,
     started: Instant,
 ) -> Result<(), AppError> {
     // Đọc kết cục lần trước trước khi luồng ghi tạo dòng cho lần chạy mới.
-    let state = AppState::new(directory, pick_folder, None).with_zip_picker(pick_zip);
+    let state = AppState::new(directory, pick_folder, None);
     if let Ok(mut recorder) = state.lock_recorder() {
         // Còn lại: B05-Q3, chưa có khóa bật tắt chẩn đoán; không mở được bộ ghi vẫn viết được.
         *recorder = diagnostics_queue_capacity().ok().and_then(|capacity| {
@@ -180,16 +179,7 @@ fn main() -> Result<(), AppError> {
                     .blocking_pick_folder()
                     .and_then(|folder| folder.into_path().ok())
             });
-            let handle = app.handle().clone();
-            let pick_zip = Box::new(move || {
-                handle
-                    .dialog()
-                    .file()
-                    .add_filter("ZIP", &["zip"])
-                    .blocking_pick_file()
-                    .and_then(|file| file.into_path().ok())
-            });
-            setup_desktop(app, directory, pick_folder, pick_zip, started)?;
+            setup_desktop(app, directory, pick_folder, started)?;
             Ok(())
         })
         .build(tauri::generate_context!())
