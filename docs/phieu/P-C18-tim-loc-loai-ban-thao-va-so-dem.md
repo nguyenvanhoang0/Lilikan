@@ -4,16 +4,16 @@
 - **Ảnh hưởng đến** `search_query` (lệnh, kiểu TS sinh), màn B5 của [P-B27](P-B27-man-tim-kiem-co-ban-nang-cao-theo-b5.md), [P-B29](P-B29-noi-man-tim-lenh-that.md).
 - **Bản sửa của** Không có. Tách từ dòng Cần chốt (a), (b) của P-B27, chủ dự án chốt 18/12. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`.
 
-- **Làn** C · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** —; **Mở khóa** [P-B29](P-B29-noi-man-tim-lenh-that.md)
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C18`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C18`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 30–240 | 30–240 | 848 |
+| 1 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 30–315 | 30–315 | 1.076 |
 | 2 | `docs/thiet-ke/van-ban/B5-Tim-toan-kho.md` | Kết quả và số đếm | 69–87 | 381 |
 | 3 | `docs/phieu/P-B27-man-tim-kiem-co-ban-nang-cao-theo-b5.md` | Miền hỗ trợ › khối Đã chốt 18/12 | 59–67 | 177 |
 
@@ -38,23 +38,32 @@ Chỉ các mã MHT (MHT-02, MHT-04). Chỉ mục đang dựng lại: số đếm
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Lọc Loại bản thảo trong truy vấn
-- [ ] Số đếm toàn phạm vi
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Lọc Loại bản thảo trong truy vấn
+- [x] Số đếm toàn phạm vi
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu: giới hạn 50, 120 đoạn khớp → 50 hit, số đếm đúng toàn phạm vi; lọc `chapter` không còn hit Nháp và `drafts_matched` = 0.
-- [ ] Lọc `draft` khi 60 hit Chương đứng trước hit Nháp trong thứ tự xếp: vẫn trả đủ hit Nháp (lọc trước giới hạn).
-- [ ] Chương đã Lưu trữ không vào `chapters_in_scope`; phạm vi Quyển chỉ đếm Chương của Quyển đó.
-- [ ] Một Chương đã Lưu trữ có đoạn khớp (Doc của nó vẫn `active`): không có hit, `chapters_matched` và `segments` không tính.
-- [ ] Doc dàn ý của Chương 2 có đoạn khớp: lọc `chapter` không trả hit này; `segments` không tính nó.
-- [ ] Truy vấn rỗng: không hit, mọi số đếm 0.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Ca ở Mục tiêu: giới hạn 50, 120 đoạn khớp → 50 hit, số đếm đúng toàn phạm vi; lọc `chapter` không còn hit Nháp và `drafts_matched` = 0.
+- [x] Lọc `draft` khi 60 hit Chương đứng trước hit Nháp trong thứ tự xếp: vẫn trả đủ hit Nháp (lọc trước giới hạn).
+- [x] Chương đã Lưu trữ không vào `chapters_in_scope`; phạm vi Quyển chỉ đếm Chương của Quyển đó.
+- [x] Một Chương đã Lưu trữ có đoạn khớp (Doc của nó vẫn `active`): không có hit, `chapters_matched` và `segments` không tính.
+- [x] Doc dàn ý của Chương 2 có đoạn khớp: lọc `chapter` không trả hit này; `segments` không tính nó.
+- [x] Truy vấn rỗng: không hit, mọi số đếm 0.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
 Giờ cập nhật chỉ mục; «n chỗ khớp trong đoạn»; Toàn kho; lệnh Tauri (P-B29); giao diện (P-B27).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 3/3 mục phiếu và 1/1 mục Rust. Đọc thêm Hợp đồng, Nghiệm thu, khung Bàn giao, mục tự duyệt và mẫu PR để làm và bàn giao đúng phiếu. Tra `SO_HUU.toml`, các dòng danh mục/hợp đồng N5 và DDL SQLite 0001/0002/0003/0005 để đối chiếu mã, vòng đời, vị trí. Xem giao dịch đọc trong `n1_vault/storage/mod.rs`, lối đặt Nháp trong `n3_editor/mod.rs` và `sample-search.ts` để kiểm ảnh chụp đọc, dữ liệu thử và cách màn B5 dùng bộ lọc.
+- **Đã xong** Commit `8a8c136` lọc Chương/Nháp trước giới hạn, bỏ Doc của Chương đã Lưu trữ và trả bốn số đếm trên toàn phạm vi. Ca 120 đoạn trả 50 hit Chương, 105 đoạn và 7/40 Chương. Phạm vi một Doc tính Chương chứa Doc nếu có. Đã sinh kiểu TS và cập nhật bốn lời gọi M01/M02 theo phạm vi chủ dự án cho phép.
+- **Kiểm** Mã cũ `be81954` đỏ 5 ca ở đúng điểm lọc, Lưu trữ hoặc số đếm còn thiếu. Truy vấn rỗng và hit chỉ khớp tiêu đề giữ hành vi cũ. Mã mới đạt 7/7 ca P-C18. `quick_check.py` đạt 10/10. `kiem_tra.py` và `kiem_hop_dong.py` đạt. Dùng bộ công cụ Cloud có sẵn vì cache mặc định của `setup_env.sh` chỉ đọc.
+- **Tự kiểm** Đã đọc các quyết định hiện có trên phiếu và PR. Ca thứ tự xác nhận 60 hit Chương xếp trước Nháp. Ca Lưu trữ giữ posting và Doc active rồi mới truy vấn. Đã sửa ở chỗ đối chiếu Doc và duyệt kết quả FTS5, dùng chung giao dịch đọc cho hit và số đếm. Đã phủ các hành vi đã chốt trong phạm vi phiếu.
+- **Còn mở** P-B29 nối lệnh thật vào B5. Mảng lọc rỗng của cầu B5 cần chuyển thành `None` khi có nghĩa «mọi loại».
+- **Tiêu hao** 1 phiên. Codex không cung cấp % hạn mức 5 giờ trước → sau hoặc số đo ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án** Doc `prose` tạo ngoài Quyển có thể chưa có `doc_placements`. Hiện phiếu giữ hit khi `doc_kinds: None` và chỉ tính Nháp khi có vị trí, theo Hợp đồng. Có cần một phiếu riêng để các Doc chưa có vị trí cũng được lọc và đếm như Nháp không?
