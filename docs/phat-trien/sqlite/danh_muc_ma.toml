@@ -186,6 +186,7 @@ route_merge_broken = { chu = "n4", ten = "Điểm gộp tuyến bị lệch sau 
 tr_review_needed = { chu = "m10_tr", ten = "Bản dịch cần rà", dedupe = "tr:<id>" }
 note_open = { chu = "n3", ten = "Ghi chú cần xử lý", dedupe = "note:<id>" }
 asset_missing = { chu = "n1", ten = "Thiếu tài nguyên ảnh", dedupe = "asset:<id>" }
+shared_ref_missing = { chu = "n1", ten = "Tham chiếu Dùng chung thiếu đích sau khi nhập gói (TL 18/12, P-A37)", dedupe = "shared:<scope>:<object>" }
 rule_hit = { chu = "*", ten = "Vi phạm quy tắc kiểm tra (mã quy tắc trong payload)", dedupe = "rule:<rule_code>:<object>" }
 
 [rule]

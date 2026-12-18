@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-18 11:20 (UTC+07:00)
 - **Ảnh hưởng đến** `modules/m10_tr/`, lệnh Đối chiếu bản dịch (P-B45), giao diện (P-B50).
-- **Bản sửa của** Không có. Dự kiến đợt 3 (7F bước 3), viết 18/12 sau khi P-M19 gộp.
+- **Bản sửa của** Không có. Dự kiến đợt 3 (7F bước 3), viết 18/12 sau khi P-M19 gộp. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`.
 
-- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) đã gộp); **Mở khóa** P-B45, P-B50 (dự kiến)
+- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-M33](P-M33-wiki-v1-ho-so-lien-ket-trong-doc.md) ([P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) đã gộp); **Mở khóa** P-B45, P-B50 (dự kiến)
 
 ## Mục lục đọc
 
@@ -28,7 +28,10 @@ Người dịch Truyện A (vi → en) có bảng thuật ngữ: «Kiếm Tâm»
 ## Hợp đồng
 
 - Bảng `tr_terms`, `tr_context_packages`, `tr_context_items` có sẵn. Trạng thái thuật ngữ theo DDL (`approved`, `pending`, `rejected`). Gắn thuật ngữ vào hồ sơ qua `profile_id`, `profile_kind`.
+- Gợi ý «hồ sơ Wiki đã gắn» của Chương đọc qua `wiki.v1.linked_profiles` (P-M33) trên Doc và revision đã chọn; `WikiProvider` hiện không có cách khác để hỏi điều này.
 - Tên Wiki theo ngôn ngữ đọc qua `WikiProvider` (tên, bí danh); thiếu tên đã duyệt ở ngôn ngữ đích thì hiện tên gốc kèm dấu «chưa có tên đích». M10 không ghi bảng Wiki.
+- Tên dịch có hai nguồn: thuật ngữ `approved` trong `tr_terms` gắn `profile_id` thắng; tên Wiki vai `translated` chỉ dùng khi chưa có thuật ngữ. Khi hai bên lệch, xem trước hiện cả hai. V0 không chép ngược tên về Wiki (TL 18/12).
+- Thuật ngữ mới luôn tạo ở `pending`: ca dùng truyền `status` tường minh, không dựa vào `DEFAULT 'approved'` của DDL; chỉ ca dùng duyệt riêng mới đặt `approved`. Đổi DEFAULT để cho migration `m10_tr` kế tiếp, không thuộc phiếu này.
 - Gói ngữ cảnh: chỉ bản văn đã chọn và mục tác giả duyệt đích danh (Dữ kiện theo mốc chưa có nên không có «Đã tiết lộ đến chương này»). Gói đã xuất cố định nội dung; xuất là Markdown UTF-8, ghi ID revision nguồn và ngày xuất. Ghi tệp đi qua adapter, M10 trả chuỗi và siêu dữ liệu.
 - Mã mới (loại mục gói…) TL thêm vào danh mục khi kế hoạch cần; không tự đặt.
 
@@ -47,12 +50,15 @@ MHT-02, MHT-05.
 
 - [ ] Ca ở Mục tiêu: bảng thuật ngữ đúng trạng thái; gói chỉ chứa mục đã duyệt đích danh, không chứa mục đã bỏ.
 - [ ] Hồ sơ thiếu tên tiếng Anh: gói hiện tên gốc kèm dấu thiếu, không tự dịch.
-- [ ] Hồ sơ Wiki ẩn hoặc Wiki tắt: không vào gợi ý, không vào gói.
+- [ ] Hồ sơ Wiki đã Lưu trữ hoặc Wiki tắt: không vào gợi ý, không vào gói.
+- [ ] Chương 3 có liên kết xác nhận tới Hạnh và Lão Lục, liên kết bị từ chối tới Hồ Tâm: gợi ý gồm Hạnh và Lão Lục, không có Hồ Tâm.
+- [ ] Hạnh có thuật ngữ đã duyệt «Hanh» và tên Wiki tiếng Anh «Hannah»: gói dùng «Hanh», xem trước hiện cả hai.
+- [ ] Thêm thuật ngữ không chọn trạng thái: đọc ra `pending`, không vào gói cho tới khi duyệt.
 - [ ] Sửa thuật ngữ sau khi xuất: mở lại gói cũ vẫn thấy cách dịch cũ.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
-Giới hạn tiết lộ theo mốc (M7, đợt 4); ánh xạ cảnh; lệnh Tauri (P-B45); giao diện (P-B50).
+Giới hạn tiết lộ theo mốc (M7, đợt 4); ánh xạ cảnh; chép tên dịch ngược về Wiki; đổi DEFAULT của `tr_terms.status`; lệnh Tauri (P-B45); giao diện (P-B50).
 
 ## Bàn giao
