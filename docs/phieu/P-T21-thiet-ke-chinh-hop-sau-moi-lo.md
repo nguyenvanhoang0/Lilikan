@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 2–4) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** Claude 1 (tài khoản mở được canvas gốc; **chỉ Claude 1 nhận**, tài khoản khác không mở PR cho phiếu này)
-- **Cần có trước** [P-T08](P-T08-thiet-ke-chot-muc-mac-dinh-a0.md), [P-T10](P-T10-thiet-ke-hop-chon-dich-xem-truoc.md), [P-T11](P-T11-thiet-ke-ghep-a10-bo-cong-cu.md), [P-T12](P-T12-thiet-ke-cai-dat-con-lai.md), [P-T13](P-T13-thiet-ke-he-qua-day-chuyen.md) (Lô 2: lượt chỉnh hợp đầu; quyết định chủ dự án 17/12 21:07, sau PR #349); **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
+- **Làn** TL · **Bước** Thiết kế F5 (một lượt cuối, sau Lô 4) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** Claude 1 (tài khoản mở được canvas gốc; **chỉ Claude 1 nhận**, tài khoản khác không mở PR cho phiếu này)
+- **Cần có trước** [P-T13](P-T13-thiet-ke-he-qua-day-chuyen.md), [P-T14](P-T14-thiet-ke-ghep-wiki-ho-so-goi-y.md), [P-T17](P-T17-thiet-ke-timeline-va-thoi-gian.md), [P-T18](P-T18-thiet-ke-cac-trang-con-trong.md), [P-T19](P-T19-thiet-ke-trang-mo-dun-chua-co-bang.md) (cùng P-T08…P-T12, P-T15, P-T16, P-T20 đã xong; quyết định chủ dự án 18/12 08:15: dời xuống cuối vì Claude 1 sắp hết hạn mức); **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
 
@@ -17,7 +17,9 @@
 
 ## Mục tiêu
 
-Sau mỗi lô, rà chéo các bảng vừa đổi để một việc một tên, một thành phần một hình, một phím một lệnh; đo lại F1, F2, F4, F5. Nhận được khi Lô 2 (P-T10…P-T13) xong; làm một lượt khi mỗi lô (2, 3, 4) có đủ phiếu xong, ghi từng lượt vào Bàn giao; phiếu đóng sau lượt lô 4.
+Một lượt chỉnh hợp cuối, sau khi mọi phiếu thiết kế của F5 (Lô 2, 3, 4) đã xong: rà chéo mọi bảng T và mẫu HTML tĩnh để một việc một tên, một thành phần một hình, một phím một lệnh; ghép các màn đã chốt vào A0; đo lại F1, F2, F4, F5. Làm một lượt, ghi vào Bàn giao rồi đóng phiếu.
+
+**Quyết định 18/12 (chủ dự án):** Claude 1 sắp hết hạn mức nên không chỉnh hợp sau từng lô nữa. Các phiếu T13, T14, T17, T18, T19 do tài khoản khác vẽ mẫu HTML tĩnh; Claude 1 không vẽ lại từng mẫu thành bảng mà làm một lượt cuối này. Việc còn lại từ Lô 2 đã biết (bảng «Đối chiếu 7 phiếu T», `vb/P-kiem-tra-7-phieu.md`): ghép T10, T11, T12, T15, T16, T20 vào A0; F1, F2, F4, F5 còn trạng thái cũ; A11 và A3 F19 còn dùng `#` cho Chương; phím Delete (T09) và ← → (T20) chưa vào danh mục phím của T12; điều khiển chọn mặc định của trình duyệt trong bảy bảng.
 
 ## Tra khi cần
 
