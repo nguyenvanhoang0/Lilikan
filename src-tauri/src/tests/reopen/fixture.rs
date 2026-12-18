@@ -115,6 +115,8 @@ fn b17_desktop_child() {
             let a = role == "a";
             let mode_for_page = serde_json::to_string(&mode).unwrap();
             let webview_data = flags.join(format!("{role}-webview"));
+            let webview_requested = flags.join(format!("{role}-webview-requested"));
+            let webview_built = flags.join(format!("{role}-webview-built"));
             fs::create_dir(&webview_data).unwrap();
             let stage = flags.join(format!("{role}-stage"));
             fs::write(&stage, "building the WebView").unwrap();
@@ -235,7 +237,7 @@ fn b17_desktop_child() {
                         .advance(app.handle(), Duration::from_millis(delay))
                 );
             }
-            clock::publish(&flags.join(format!("{role}-webview-requested")));
+            clock::publish(&webview_requested);
             let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
                 .title("Lilikan B17")
                 .data_directory(webview_data)
@@ -243,7 +245,7 @@ fn b17_desktop_child() {
                 .maximized(a && mode == "maximized")
                 .fullscreen(a && mode == "foreground")
                 .build()?;
-            clock::publish(&flags.join(format!("{role}-webview-built")));
+            clock::publish(&webview_built);
             fs::write(&stage, "WebView built").unwrap();
             setup_desktop(
                 app,
