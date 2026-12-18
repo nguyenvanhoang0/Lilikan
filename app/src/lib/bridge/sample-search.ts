@@ -1,0 +1,403 @@
+import { SAMPLE_WORKSPACE } from "../samples/workspace";
+import { foldVi } from "../text/fold-vi";
+import type { ContextId } from "../types/gen/ContextId";
+import type { DocId } from "../types/gen/DocId";
+import type { VolumeId } from "../types/gen/VolumeId";
+import { fail, wrapSampleCommands } from "./sample-commands";
+import type {
+  DocKindFilter,
+  DocResult,
+  SearchInput,
+  SearchQuery,
+  SearchScope,
+  SearchCommands,
+  ScopeOption,
+  TargetResult,
+  WikiProfile,
+  WikiType,
+} from "./search";
+import { phraseRange } from "./search-matches";
+
+const sampleStory = SAMPLE_WORKSPACE.stories[0];
+const libraryContext = SAMPLE_WORKSPACE.library_context_id;
+const mainVolume = SAMPLE_WORKSPACE.volumes[0];
+const mainDoc = SAMPLE_WORKSPACE.docs[0];
+const libraryDoc = SAMPLE_WORKSPACE.docs[1];
+const changedRevision = "00000000-0000-4000-8000-000000002900";
+
+interface SampleDoc {
+  id: DocId;
+  title: string;
+  contextId: ContextId;
+  volumeId: VolumeId | null;
+  volumeTitle: string | null;
+  kind: DocKindFilter;
+  archived?: boolean;
+  position: number;
+  paragraphs: string[];
+  rev: string;
+}
+
+function sampleId(number: number) {
+  return `00000000-0000-4000-8000-${String(number).padStart(12, "0")}`;
+}
+
+const firstVolume = { id: sampleId(2700) as VolumeId, title: "Quyển 1" };
+const sampleDocs: SampleDoc[] = [
+  {
+    id: mainDoc.doc_id,
+    title: mainDoc.title,
+    contextId: mainDoc.context_id,
+    volumeId: mainVolume.volume_id,
+    volumeTitle: mainVolume.title,
+    kind: "chapter",
+    position: 7,
+    rev: mainDoc.rev,
+    paragraphs: [
+      "🧑‍🚀 山 Ông Sáu đứng đợi bên cầu, mắt nhìn con nước.",
+      "Ông Sáu nghe người giữ bến gọi.",
+      "Đến tối, chú Sáu mới quay lại.",
+      "Dưới bến, ông ông ông Sáu cất tiếng gọi.",
+      ...Array.from(
+        { length: 11 },
+        (_, index) => `Ông Sáu chép dòng thứ ${index + 5} vào sổ.`,
+      ),
+    ],
+  },
+  ...Array.from({ length: 20 }, (_, index): SampleDoc => ({
+    id: sampleId(2701 + index) as DocId,
+    title: `Chương ${8 + index}`,
+    contextId: sampleStory.context_id,
+    volumeId: index < 8 ? mainVolume.volume_id : firstVolume.id,
+    volumeTitle: index < 8 ? mainVolume.title : firstVolume.title,
+    kind: "chapter",
+    position: 8 + index,
+    rev: sampleId(2801 + index),
+    paragraphs:
+      index === 19
+        ? ["Một buổi sớm vắng lặng bên bến."]
+        : [
+            "Ông Sáu về bờ khi nước lên.",
+            "Đến trưa, ông Sáu mang lưới ra phơi.",
+          ],
+  })),
+  {
+    id: sampleId(2739) as DocId,
+    title: "Chương đã lưu trữ",
+    contextId: sampleStory.context_id,
+    volumeId: mainVolume.volume_id,
+    volumeTitle: mainVolume.title,
+    kind: "chapter",
+    archived: true,
+    position: 29,
+    rev: sampleId(2839),
+    paragraphs: ["Ông Sáu giữ lá thư ở bến."],
+  },
+  {
+    id: sampleId(2740) as DocId,
+    title: "Nháp ở bến",
+    contextId: sampleStory.context_id,
+    volumeId: null,
+    volumeTitle: null,
+    kind: "draft",
+    position: 28,
+    rev: sampleId(2840),
+    paragraphs: ["Ông Sáu đã về bến."],
+  },
+  {
+    id: libraryDoc.doc_id,
+    title: libraryDoc.title,
+    contextId: libraryContext,
+    volumeId: null,
+    volumeTitle: null,
+    kind: "draft",
+    position: 1,
+    rev: libraryDoc.rev,
+    paragraphs: ["Ông Sáu qua Bến Gió từ sáng."],
+  },
+];
+
+const profiles: WikiProfile[] = [
+  {
+    id: sampleId(2751),
+    title: "Ông Sáu",
+    summary: "Người giữ bến đò ở Bến Gió.",
+    typeCode: "character",
+    aliases: ["chú Sáu", "ông lái đò"],
+  },
+  {
+    id: sampleId(2752),
+    title: "Bến Gió",
+    summary: "Bến đò ở hạ lưu.",
+    typeCode: "place",
+    aliases: [],
+  },
+  {
+    id: sampleId(2753),
+    title: "Bộ pháp qua sông",
+    summary: "Bộ pháp được truyền ở Bến Gió.",
+    typeCode: sampleId(2754),
+    aliases: [],
+  },
+];
+
+const typeCatalog: WikiType[] = [
+  ...[
+    "character",
+    "creature",
+    "item",
+    "place",
+    "organization",
+    "term",
+    "system",
+  ].map((code) => ({ code })),
+  { code: sampleId(2754), title: "Công pháp" },
+];
+
+function inScope(doc: SampleDoc, scope: SearchScope) {
+  if (doc.contextId !== scope.context_id) return false;
+  if (scope.kind === "volume") return doc.volumeId === scope.volume_id;
+  if (scope.kind === "doc") return doc.id === scope.doc_id;
+  return true;
+}
+
+function searchDrafts(req: SearchQuery, input: SearchInput) {
+  const docs = sampleDocs.filter(
+    (doc) => !doc.archived && inScope(doc, req.scope),
+  );
+  const rows: DocResult[] = [];
+  let chaptersMatched = 0;
+  let draftsMatched = 0;
+  let chaptersInScope = 0;
+  const coverage = new Map<
+    VolumeId | null,
+    { id: VolumeId | null; title: string | null; chapters: number }
+  >();
+  for (const doc of docs) {
+    // Mẫu số tính trên phạm vi Chương chưa Lưu trữ, trước điều kiện Loại bản thảo.
+    if (doc.kind === "chapter") {
+      chaptersInScope += 1;
+      const volume = coverage.get(doc.volumeId) ?? {
+        id: doc.volumeId,
+        title: doc.volumeTitle,
+        chapters: 0,
+      };
+      volume.chapters += 1;
+      coverage.set(doc.volumeId, volume);
+    }
+    if (req.doc_kinds.length && !req.doc_kinds.includes(doc.kind)) continue;
+    const start = rows.length;
+    for (const [index, excerpt] of doc.paragraphs.entries()) {
+      const direct = phraseRange(excerpt, req.query, input.matchMode);
+      const alias = input.aliases?.reduce<[number, number] | null>(
+        (first, term) => {
+          const found = phraseRange(excerpt, term, input.matchMode);
+          return found && (!first || found[0] < first[0]) ? found : first;
+        },
+        null,
+      );
+      const viaAlias = Boolean(alias && (!direct || alias[0] < direct[0]));
+      const range = viaAlias ? alias : direct;
+      if (!range) continue;
+      rows.push({
+        hit: {
+          source_part: "n3",
+          source_kind: "doc",
+          source_id: doc.id,
+          context_id: doc.contextId,
+          revision_id: doc.rev,
+          segment_key: `/content/${index}`,
+          excerpt,
+          match_utf16: range,
+          title: doc.title,
+          volume_title: doc.volumeTitle,
+          chapter_title: doc.kind === "chapter" ? doc.title : null,
+        },
+        kind: doc.kind,
+        position: doc.position,
+        rank: range[0],
+        volumeId: doc.volumeId,
+        match: viaAlias ? "alias" : input.matchMode,
+      });
+    }
+    if (rows.length > start) {
+      if (doc.kind === "chapter") chaptersMatched += 1;
+      else draftsMatched += 1;
+    }
+  }
+  return {
+    rows: rows.slice(0, req.limit),
+    counts: {
+      segments: rows.length,
+      chapters_matched: chaptersMatched,
+      chapters_in_scope: chaptersInScope,
+      drafts_matched: draftsMatched,
+    },
+    volumes: [...coverage.values()],
+  };
+}
+
+export function sampleSearchCommands(params: URLSearchParams): SearchCommands {
+  const scenario = params.get("search_target");
+  const statusParam = params.get("search_index");
+  let rebuilding = statusParam === "rebuilding";
+  let generation = rebuilding || statusParam === "missing" ? null : 1;
+  const updatingUntil = statusParam === "updating" ? Date.now() + 1500 : 0;
+  let rebuildEndsAt = 0;
+
+  const commands: SearchCommands = {
+    searchScopes(hint) {
+      const doc = sampleDocs.find(({ id }) => id === hint.target?.doc_id);
+      const story =
+        SAMPLE_WORKSPACE.stories.find(({ story_id, context_id }) =>
+          hint.storyId
+            ? story_id === hint.storyId
+            : context_id === hint.target?.context_id,
+        ) ?? sampleStory;
+      const options: ScopeOption[] = [
+        {
+          kind: "story",
+          title: story.title,
+          scope: { kind: "context", context_id: story.context_id },
+          storyId: story.story_id,
+        },
+      ];
+      const volume = hint.volumeId
+        ? SAMPLE_WORKSPACE.volumes.find(
+            ({ volume_id }) => volume_id === hint.volumeId,
+          )
+        : null;
+      const volumeId =
+        volume?.volume_id ??
+        doc?.volumeId ??
+        (story.story_id === sampleStory.story_id ? mainVolume.volume_id : null);
+      const volumeTitle = volume?.title ?? doc?.volumeTitle ?? mainVolume.title;
+      if (volumeId && story.context_id !== libraryContext)
+        options.push({
+          kind: "volume",
+          title: volumeTitle,
+          scope: {
+            kind: "volume",
+            context_id: story.context_id,
+            volume_id: volumeId,
+          },
+        });
+      const chapter =
+        doc ?? (story.story_id === sampleStory.story_id ? sampleDocs[0] : null);
+      if (chapter?.kind === "chapter")
+        options.push({
+          kind: "doc",
+          title: chapter.title,
+          scope: {
+            kind: "doc",
+            context_id: chapter.contextId,
+            doc_id: chapter.id,
+          },
+        });
+      options.push({
+        kind: "library",
+        title: "",
+        scope: { kind: "context", context_id: libraryContext },
+      });
+      return Promise.resolve(options);
+    },
+    searchQuery(req) {
+      return Promise.resolve(searchDrafts(req, req));
+    },
+    findByName(req) {
+      const relevant =
+        req.scope_id === sampleStory.story_id
+          ? profiles.filter(
+              ({ typeCode }) =>
+                !req.types.length || req.types.includes(typeCode),
+            )
+          : [];
+      const needle = foldVi(req.text.trim());
+      const names = relevant.flatMap(({ title, aliases, id }) =>
+        [title, ...aliases, ...aliases].flatMap((name, index) => {
+          if (foldVi(name) !== needle) return [];
+          return [
+            {
+              profile_id: id,
+              matched_text: name,
+              role: index === 0 ? ("primary" as const) : ("alias" as const),
+              exact: name.toLowerCase() === req.text.toLowerCase(),
+            },
+          ];
+        }),
+      );
+      return Promise.resolve({
+        names: names.slice(0, req.limit),
+        profiles: relevant,
+      });
+    },
+    wikiTypes() {
+      return Promise.resolve(typeCatalog);
+    },
+    searchStatus() {
+      if (rebuildEndsAt > 0 && Date.now() >= rebuildEndsAt) {
+        generation = 1;
+        rebuilding = false;
+        rebuildEndsAt = 0;
+      }
+      return Promise.resolve({
+        index: {
+          generation,
+          updating: Date.now() < updatingUntil,
+          analyzer_version: generation,
+        },
+        rebuilding,
+      });
+    },
+    searchIndexRebuild({ op_id }) {
+      if (!rebuilding) {
+        rebuilding = true;
+        rebuildEndsAt = Date.now() + 2000;
+      }
+      return Promise.resolve({ job_id: op_id });
+    },
+    searchTargetResolve({ hit, version }) {
+      const doc_id = hit.source_id;
+      const tip = version === "main_tip";
+      const changed = ["changed", "pruned", "moved"].includes(scenario ?? "");
+      const mainRevision = changed ? changedRevision : hit.revision_id;
+      let target: TargetResult;
+      if (scenario === "deleted") {
+        target = {
+          status: "bi_xoa",
+          doc_id,
+          revision_id: null,
+          position: null,
+        };
+      } else if (!tip && scenario === "pruned") {
+        target = {
+          status: "ban_cu_da_don",
+          doc_id,
+          revision_id: null,
+          position: null,
+        };
+      } else if (!tip && scenario === "moved") {
+        fail("notfound.object");
+      } else {
+        target = {
+          status: changed && tip ? "da_doi" : "khop",
+          doc_id,
+          revision_id: tip ? mainRevision : hit.revision_id,
+          position:
+            (changed && tip && scenario === "moved") || !hit.segment_key
+              ? { kind: "start" }
+              : {
+                  kind: "segment",
+                  segment_key: hit.segment_key,
+                  offset_utf16: hit.match_utf16?.[0] ?? 0,
+                },
+        };
+      }
+      return Promise.resolve({
+        target,
+        mainRevision: scenario === "deleted" ? null : mainRevision,
+      });
+    },
+  };
+  return wrapSampleCommands(commands);
+}

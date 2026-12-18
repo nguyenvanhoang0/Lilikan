@@ -17,6 +17,7 @@ import {
   vaultLastGet,
   vaultOpen,
 } from "./gen/commands";
+import { SEARCH_TAURI_COMMANDS } from "./search";
 import type { OpId } from "../types/gen/OpId";
 
 // `op_id` mới cho một mutation; giữ lại và gửi lại khi lượt trước chưa có kết quả (MHT-06).
@@ -41,7 +42,8 @@ export interface WritingCommands {
   readonly cfgActivityMark: typeof cfgActivityMark;
 }
 
-export const TAURI_COMMANDS: WritingCommands = {
+export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
+  ...SEARCH_TAURI_COMMANDS,
   vaultLastGet,
   vaultOpen,
   libShelfList,

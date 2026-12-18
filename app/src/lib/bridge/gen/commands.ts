@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 83b565f68ac7fc064afbd3fa6756ea562b952280a46abeffbcee8c3cdd00b4a7
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 1bc4382665a56c765b6aab0977688b91551f3c09d9d56219f9034931f5e079c0
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 bbdc2c6eb6ba030f72f1adfb3109d3897ad6012b02a42d8c44cfdabc67e0d65b
 
 import { invoke } from "@tauri-apps/api/core";
@@ -105,6 +105,8 @@ type SearchTargetResolveReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchTargetResolveRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
+type VaultChapterMarkdownGetReq = unknown; // Chờ ts-rs sinh kiểu.
+type VaultChapterMarkdownGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
 
@@ -283,6 +285,10 @@ export function vaultBackupNow(req: VaultBackupNowReq): Promise<VaultBackupNowRe
 
 export function vaultBackupRestore(req: VaultBackupRestoreReq): Promise<VaultBackupRestoreRes> {
   return invoke<VaultBackupRestoreRes>("vault_backup_restore", { req }).catch(throwAppError);
+}
+
+export function vaultChapterMarkdownGet(req: VaultChapterMarkdownGetReq): Promise<VaultChapterMarkdownGetRes> {
+  return invoke<VaultChapterMarkdownGetRes>("vault_chapter_markdown_get", { req }).catch(throwAppError);
 }
 
 export function vaultExport(req: VaultExportReq): Promise<VaultExportRes> {

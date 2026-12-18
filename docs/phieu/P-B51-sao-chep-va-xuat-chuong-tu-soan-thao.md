@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-18 10:40 (UTC+07:00)
 - **Ảnh hưởng đến** menu ⋯ của Chương trong Soạn thảo, cầu `app/src/lib/bridge/`; dùng lõi xuất của [P-A19](P-A19-xuat-chuong-markdown.md) qua lệnh `vault_export` của [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md).
-- **Bản sửa của** Không có. Tách từ dự kiến P-B25 (18/12), phần ED-07.
+- **Bản sửa của** Không có. Tách từ dự kiến P-B25 (18/12), phần ED-07. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`.
 
 - **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md), [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md) (thẻ việc nền dùng chung); **Mở khóa** —
@@ -24,12 +24,13 @@ Từ Chương đang mở, tác giả sao chép cả Chương ra clipboard (Markd
 
 ## Phạm vi sửa
 
-`app/src/app/` (menu ⋯ và Bảng lệnh của Soạn thảo), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`.
+`app/src/app/` (menu ⋯ và Bảng lệnh của Soạn thảo), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `src-tauri/src/` (đăng ký lệnh `vault_chapter_markdown_get`). Ngoại lệ lõi có tên (TL 18/12): trong `crates/lilikan-core/src/foundation/n1_vault/export/` chỉ được thêm một hàm đọc công khai trả chuỗi Markdown của một Chương ở một revision, gọi lại `markdown::to_markdown` của P-A19; không đổi hành vi xuất tệp, bộ thử P-A19 phải đạt trước và sau.
 
 ## Hợp đồng
 
-- Xuất gọi `vault_export` với phạm vi một Chương; tiến độ và lỗi dùng thẻ việc nền của P-B26. Không thêm lệnh.
-- Sao chép dựng chuỗi ở giao diện từ nội dung đã lưu của Chương theo đúng quy tắc biểu diễn của P-A19 (cùng ca mẫu), không gọi lõi. Có thay đổi chưa lưu thì chờ lượt lưu xong rồi mới sao chép.
+- Xuất gọi `vault_export` với phạm vi một Chương; tiến độ và lỗi dùng thẻ việc nền của P-B26.
+- Sao chép Markdown (sửa 18/12, TL): chuỗi do lõi dựng bằng cùng bộ chuyển của P-A19, lấy qua lệnh query `vault_chapter_markdown_get` (đã thêm vào `lenh_nen_v0.toml`); giao diện chỉ chép vào clipboard, không có bộ chuyển Markdown thứ hai bằng TS. Lý do: hai bộ phải khớp từng byte (thoát ký tự, `<br>`, `&#9;`, nhấn sát biên) và sẽ lệch dần khi editor thêm nút.
+- Sao chép văn bản thuần dựng ở giao diện từ nội dung đã lưu. Có thay đổi chưa lưu thì chờ lượt lưu xong rồi mới sao chép (cả hai cách).
 
 ## Miền hỗ trợ
 
@@ -44,7 +45,7 @@ Chỉ các mã MHT (MHT-02, MHT-06).
 
 ## Nghiệm thu
 
-- [ ] Chương mẫu của P-A19 (tiêu đề, dấu phân cảnh, ngắt dòng cứng, chữ NFD): chuỗi sao chép Markdown trùng byte với tệp lõi P-A19 xuất cho cùng revision.
+- [ ] Chương mẫu của P-A19 (tiêu đề, dấu phân cảnh, ngắt dòng cứng, chữ NFD): chuỗi `vault_chapter_markdown_get` trả và chuỗi trong clipboard trùng byte với tệp lõi P-A19 xuất cho cùng revision.
 - [ ] Sao chép văn bản thuần: không còn ký hiệu Markdown, ranh giới đoạn là một dòng trống.
 - [ ] Đang có thay đổi chưa lưu: lệnh sao chép chờ lượt lưu và chép bản vừa lưu.
 - [ ] Xuất: thẻ việc nền hiện tiến độ; hủy hộp chọn thì không gọi lệnh.

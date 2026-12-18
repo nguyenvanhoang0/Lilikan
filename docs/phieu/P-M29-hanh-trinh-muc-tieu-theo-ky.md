@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-18 11:20 (UTC+07:00)
 - **Ảnh hưởng đến** `modules/m08_journey/`, lệnh Hành trình (P-B44), trang Hành trình (P-B49).
-- **Bản sửa của** Không có. Dự kiến đợt 3 (7D bước 3), viết 18/12 sau khi P-M23 gộp.
+- **Bản sửa của** Không có. Dự kiến đợt 3 (7D bước 3), viết 18/12 sau khi P-M23 gộp. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`.
 
 - **Làn** D · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-C17](P-C17-tong-phien-da-chot-va-do-phu.md) (đo theo phút); **Mở khóa** P-B44, P-B49 (dự kiến)
@@ -19,7 +19,7 @@
 
 ## Mục tiêu
 
-Tác giả đặt mục tiêu 500 chữ mỗi ngày cho Truyện A từ 01/12; ngày 05/12 đổi thành 800 thì 01–04/12 vẫn đọc theo 500, từ 05/12 theo 800; tạm dừng 10–12/12 thì ba ngày đó hiện «Tạm dừng», không tính là trượt. Đo theo chữ, phút, số phiên hoặc số Chương đã xác nhận mốc trong kỳ.
+Tác giả đặt mục tiêu 500 chữ mỗi ngày cho Truyện A từ 01/12; ngày 05/12 đổi thành 800 và chọn hiệu lực từ hôm đó thì 01–04/12 vẫn đọc theo 500, từ 05/12 theo 800 (không chọn thì hiệu lực từ đầu kỳ kế tiếp, tức 06/12); tạm dừng 10–12/12 thì ba ngày đó hiện «Tạm dừng», không tính là trượt. Đo theo chữ, phút, số phiên hoặc số Chương đã xác nhận mốc trong kỳ.
 
 ## Phạm vi sửa
 
@@ -27,11 +27,12 @@ Tác giả đặt mục tiêu 500 chữ mỗi ngày cho Truyện A từ 01/12; n
 
 ## Hợp đồng
 
-- Bảng `journey_goals`, `journey_goal_periods` có sẵn. Đổi chỉ tiêu đóng kỳ hiện hành (`end_day`) và mở kỳ mới số kế tiếp; không sửa kỳ cũ.
-- Tạm dừng và tiếp tục là kỳ có `paused = 1`; `state` của mục tiêu theo DDL (`active`, `paused`, `done`, `archived`).
-- Đo: `words` từ số đếm của bộ ghi phiên N6 theo ngày bắt đầu phiên; `minutes` từ tổng phiên đã chốt của P-C17 (rỗng là chưa có dữ liệu, không tính 0); `sessions` đếm phiên đã khép; `chapters` đếm Chương xác nhận mốc trong kỳ qua tiến độ N2 (P-A31), mỗi Chương một lần mỗi kỳ.
+- Bảng `journey_goals`, `journey_goal_periods` có sẵn. Hai chữ khác nhau: **kỳ** là chu kỳ đo theo `period_kind` (ngày, tuần, tháng, tùy chọn); mỗi dòng `journey_goal_periods` là một **đoạn chỉ tiêu**. Đổi chỉ tiêu hay tạm dừng đóng đoạn đang mở (`end_day`) và mở đoạn mới số kế tiếp; không sửa đoạn cũ.
+- Đổi chỉ tiêu có hiệu lực từ đầu kỳ kế tiếp (mặc định) hoặc từ ngày tác giả chọn. Kỳ bị cắt bởi đổi chỉ tiêu hay tạm dừng: chỉ tiêu của kỳ tính theo từng đoạn, theo tỷ lệ số ngày không tạm dừng của đoạn trong kỳ.
+- Tạm dừng và tiếp tục là đoạn có `paused = 1`. `state = 'paused'` khi và chỉ khi đoạn đang mở có `paused = 1`; hai giá trị đổi trong cùng giao dịch; đọc tiến độ theo đoạn. `state` theo DDL (`active`, `paused`, `done`, `archived`).
+- Đo: `words` từ số đếm của bộ ghi phiên N6 theo ngày bắt đầu phiên; `minutes` từ tổng phiên đã chốt của P-C17 (rỗng là chưa có dữ liệu, không tính 0) cộng bản ghi thủ công `journey_manual_entries` cùng ngày và cùng phạm vi (mục tiêu Truyện nhận bản ghi `story` của Truyện đó và `volume` thuộc Truyện đó; mục tiêu `all` nhận mọi bản ghi; ngày chỉ có bản ghi thủ công thì vẫn có số); `sessions` đếm phiên đã khép; `chapters` đếm Chương xác nhận mốc trong kỳ qua tiến độ N2 (P-A31), mỗi Chương một lần mỗi kỳ.
 - Ngày theo múi giờ lúc bắt đầu phiên (17 §6.6); phiên qua nửa đêm tính cho ngày bắt đầu.
-- Khi theo dõi tắt ở phạm vi: không tạo phiên mới, mục tiêu hiện «Tạm dừng do tắt theo dõi», không tính trượt.
+- Khi theo dõi tắt ở phạm vi: không tạo phiên mới; mục tiêu đo `words`, `minutes`, `sessions` hiện «Tạm dừng do tắt theo dõi», không tính trượt. Mục tiêu đo `chapters` vẫn đếm vì lấy từ tiến độ N2, không phụ thuộc bộ ghi phiên.
 
 ## Miền hỗ trợ
 
@@ -46,11 +47,14 @@ MHT-02, MHT-04 (đồng hồ, múi giờ).
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu: kỳ 1 (01–04/12, 500), kỳ 2 (từ 05/12, 800), tạm dừng 10–12/12 đọc đúng từng ngày.
+- [ ] Ca ở Mục tiêu: đoạn 1 (01–04/12, 500), đoạn 2 (từ 05/12, 800), tạm dừng 10–12/12 đọc đúng từng ngày.
 - [ ] Phiên bắt đầu 23:50 ngày 03/12, kết thúc 00:20 ngày 04/12: chữ và phút tính cho 03/12.
 - [ ] Phiên thiếu căn cứ (tổng P-C17 rỗng): mục tiêu theo phút hiện «Chưa có dữ liệu» cho ngày đó, không tính 0.
 - [ ] Một Chương xác nhận mốc hai lần trong cùng kỳ: đếm 1.
-- [ ] Tắt theo dõi rồi bật lại: lịch sử kỳ giữ nguyên.
+- [ ] Tắt theo dõi rồi bật lại: lịch sử đoạn giữ nguyên. Trong lúc tắt, mục tiêu `chapters` vẫn đếm Chương xác nhận mốc; mục tiêu `words` hiện «Tạm dừng do tắt theo dõi».
+- [ ] Mục tiêu tuần 3.500 chữ (Thứ Hai–Chủ Nhật): thứ Tư đổi thành 7.000 mặc định → tuần này vẫn 3.500, tuần sau 7.000. Tạm dừng thứ Năm–Thứ Bảy (3 ngày) tuần sau → chỉ tiêu tuần đó 7.000 × 4/7 = 4.000.
+- [ ] Tạm dừng rồi tiếp tục: sau mỗi lệnh, `state = 'paused'` đúng khi đoạn đang mở có `paused = 1`.
+- [ ] Ngày có 30 phút ghi thủ công cho Truyện A, không có phiên: mục tiêu phút của Truyện A đọc 30; mục tiêu của Truyện B không đổi.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

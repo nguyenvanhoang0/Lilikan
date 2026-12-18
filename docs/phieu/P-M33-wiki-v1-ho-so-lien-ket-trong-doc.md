@@ -1,0 +1,68 @@
+# P-M33 · Hợp đồng đọc Wiki v1: hồ sơ có liên kết trong một Doc
+
+- **Tạo lúc** 2026-12-18 14:53 (UTC+07:00)
+- **Ảnh hưởng đến** [P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md) (gợi ý hồ sơ đã gắn của Chương), bên đọc Wiki đợt 4.
+- **Bản sửa của** Không có. Tách 18/12 từ lượt kiểm 13:30 (🔴 P-M30): `WikiProvider` chỉ có `profile_get`, `find_by_name`, `profiles_list`, `resolve`, không hỏi được một Doc đang gắn những hồ sơ nào.
+
+- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M19](P-M19-hop-dong-doc-wiki-v1-that.md), [P-A33](P-A33-neo-van-ban-tao-doc-gan-lai.md) đã gộp); **Mở khóa** P-M30
+
+## Mục lục đọc
+
+**4 mục · khoảng 700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M33`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phat-trien/hop-dong/doc/wiki.v1.toml` | dòng 1–35 | 1–35 | 276 |
+| 2 | `crates/lilikan-core/src/contracts/wiki.rs` | dòng 150–183 | 150–183 | 191 |
+| 3 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 115–126 | 115–126 | 65 |
+| 4 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 30–62 | 30–62 | 177 |
+
+## Mục tiêu
+
+Chương 3 (Doc D, revision r7) có liên kết xác nhận tới Hạnh (hai chỗ) và Lão Lục, một liên kết bị từ chối tới Hồ Tâm. `wiki.v1.linked_profiles(D, r7)` trả Hạnh (2 liên kết) và Lão Lục (1), không có Hồ Tâm. Hồ sơ X đã gộp vào Hạnh thì liên kết tới X tính cho Hạnh.
+
+## Điểm nối
+
+- `modules/m02_wiki/wiki_reader.rs` `WikiReadProvider` (cài `WikiProvider` cho `Transaction` và `Connection`, P-M19).
+- `modules/m02_wiki/lifecycle.rs` `resolve_profile_in` cho chuyển hướng gộp.
+- `contracts/fixture.rs` `FixtureProvider` là bản giả của bên đọc.
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/contracts/wiki.rs` (thêm phương thức và kiểu), `contracts/fixture.rs` (bản giả), `docs/phat-trien/hop-dong/doc/wiki.v1.toml`, `json/wiki.v1.schema.json`, `gia/wiki.v1.json`, `modules/m02_wiki/wiki_reader.rs` và bộ thử. Ngoại lệ hợp đồng có tên: chỉ thêm, không đổi phương thức đã có (TL 18/12).
+
+## Hợp đồng
+
+- Phương thức `linked_profiles` (tên TL đặt 18/12): tham số `doc_id`, `revision_id` tùy chọn; kết quả là danh sách `{ profile_id, link_count }`, xếp theo `link_count` giảm dần rồi `profile_id`.
+- Liên kết được tính khi `confirm_code = 'confirmed'` và lần gắn hiện hành của neo (`text_anchors.current_binding_no`) nằm trên `doc_id`, không phải `lost`. Có `revision_id` thì lần gắn đó phải ở đúng revision này.
+- `profile_id` là ID hiện hành sau gộp; hai ID cùng đích gộp thành một dòng, cộng số liên kết. Đích là `purged_stub` thì bỏ. Hồ sơ đã Lưu trữ vẫn trả; bên đọc tự lọc theo `lifecycle` của `profile_get`.
+- Wiki tắt: `contract.provider_off` như các phương thức khác.
+- `nguon` trong `wiki.v1.toml` ghi đủ cột đọc; `kiem_hop_dong.py` phải đạt.
+- Dữ liệu thật trái với hợp đồng này (ví dụ liên kết không đi theo lần gắn hiện hành) thì dừng và hỏi TL.
+
+## Miền hỗ trợ
+
+MHT-02, MHT-05.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Nghiệm thu
+- [ ] Hợp đồng, bản giả, schema
+- [ ] Cài ở M2
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Ca ở Mục tiêu trên kho thật và trên bản giả cho cùng kết quả.
+- [ ] Neo của một liên kết tới Hạnh bị đánh dấu `lost`: Hạnh còn 1 liên kết.
+- [ ] Gọi với revision r6 (trước khi gắn Lão Lục): chỉ có Hạnh.
+- [ ] Hồ sơ đích bị xóa vĩnh viễn: không có dòng.
+- [ ] Wiki tắt: `contract.provider_off`.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Gợi ý tên chưa liên kết (bí danh xuất hiện trong chữ); liên kết của cảnh hay Chương qua Timeline (P-M28); lệnh Tauri.
+
+## Bàn giao

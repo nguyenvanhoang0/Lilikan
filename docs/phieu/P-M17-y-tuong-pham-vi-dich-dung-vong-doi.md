@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-17 20:20 (UTC+07:00)
 - **Ảnh hưởng đến** phiếu duyệt thẻ (P-M26, dự kiến), lệnh Tauri Ý tưởng (P-B41, dự kiến).
-- **Bản sửa của** Không có. Bước 7A §2 của [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md), danh sách đợt 3 ngày 17/12.
+- **Bản sửa của** Không có. Bước 7A §2 của [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md), danh sách đợt 3 ngày 17/12. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`.
 
 - **Làn** D · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M16](P-M16-y-tuong-ghi-nhanh-tag-danh-sach-tim.md) (đã xong), [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md); **Mở khóa** P-M26, P-B41 (dự kiến)
@@ -37,7 +37,7 @@ Tác giả đặt vòng đời Mới / Giữ / Để sau cho ý, gắn một ý 
 DDL 0001 lệch 09 M1 §3 ở hai chỗ; migration 0002 sửa:
 
 - **Vòng đời:** thêm cột `ideas.lifecycle_code TEXT NOT NULL DEFAULT 'new'`, mã ở `[m01.idea] lifecycle_code` của `danh_muc_ma.toml` (`new`, `keep`, `later`); **không** `CHECK IN` (tập còn có thể tăng), ca dùng kiểm theo danh mục. Lưu trữ vẫn qua `objects`.
-- **Lượt dùng:** dựng lại `idea_uses` để bỏ `CHECK (use_code IN ('planned', 'used'))`, mã ở `[m01.idea] use_code` (`reference`, `planned`, `used`); giữ mọi cột, khóa, chỉ mục và hàng cũ. Dựng lại bằng bảng mới, chép, bỏ bảng cũ, đổi tên, tạo lại chỉ mục trong một giao dịch; nếu khóa ngoại chặn (như P-M03 gặp) thì dừng và hỏi TL, không tự đổi cách.
+- **Lượt dùng (sửa 18/12, TL):** bỏ `CHECK (use_code IN ('planned', 'used'))` bằng cách **đổi cột** như P-M03, không dựng lại bảng: `idea_use_milestones.use_id REFERENCES idea_uses` làm cách dựng lại báo `FOREIGN KEY constraint failed` lúc COMMIT kể cả với `defer_foreign_keys` (P-M03 mục «TL đã chạy thử cả hai cách»; lượt kiểm 21:30 17/12 chạy lại trên SQLite 3.45). Các bước trong một giao dịch: `ALTER TABLE idea_uses ADD COLUMN use_code_new TEXT NOT NULL DEFAULT 'reference'`, `UPDATE idea_uses SET use_code_new = use_code`, `ALTER TABLE idea_uses DROP COLUMN use_code`, `ALTER TABLE idea_uses RENAME COLUMN use_code_new TO use_code`. `use_code` không nằm trong chỉ mục nào nên chỉ mục giữ nguyên. Mã ở `[m01.idea] use_code` (`reference`, `planned`, `used`), ca dùng kiểm theo danh mục. Hệ quả như P-M03: cột `use_code` dời xuống cuối bảng; `DEFAULT` còn trong lược đồ nên ca dùng luôn truyền `use_code`. Cột mới khác nếu cần thì thêm bằng `ADD COLUMN` trong cùng migration.
 - `ideas.status_code` giữ nguyên, không ghi ở phiếu này; trạng thái dùng tổng đọc dẫn xuất từ `idea_uses` (09 M1 §3 «Trạng thái sử dụng theo nhánh»).
 
 ## Hợp đồng
@@ -64,7 +64,8 @@ Chỉ các mã MHT. **Ngoài miền:** neo đoạn của lượt dùng (sau P-A3
 
 ## Nghiệm thu
 
-- [ ] Kho có `idea_uses` cũ (`planned`, `used`) nâng cấp lên 0002: hàng giữ nguyên; thêm lượt `reference` được.
+- [ ] Kho có `idea_uses` cũ (`planned`, `used`) kèm một hàng `idea_use_milestones` trỏ tới lượt đó, nâng cấp lên 0002: COMMIT thành công, hàng và khóa ngoại giữ nguyên (`pragma_foreign_key_check` rỗng); thêm lượt `reference` được.
+- [ ] Câu lệnh `INSERT` của ca dùng thêm lượt ghi `use_code` tường minh (đọc mã), không dựa vào `DEFAULT` của lược đồ.
 - [ ] Ý gắn hai bản thảo rời, một Đã dùng, một Dự định dùng: tóm tắt «Đã dùng 1 · Dự định dùng 1».
 - [ ] Đổi vòng đời Mới → Để sau → Giữ; mã ngoài danh mục: `input.invalid`.
 - [ ] Đặt ý của Truyện A vào Quyển của Truyện B: `input.invalid`.
