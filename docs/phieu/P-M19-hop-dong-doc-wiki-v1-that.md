@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phiếu đợt 4 đọc Wiki (Quan hệ, Mệnh đề, P-T07), [P-M28](../phieu/README.md) (Timeline × Wiki, dự kiến), [P-M30](../phieu/README.md) (dự kiến).
 - **Bản sửa của** Không có. Bước 7B, danh sách đợt 3 ngày 17/12.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md), [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md) (đã xong); **Mở khóa** P-M28, P-M30, phiếu đọc Wiki của đợt 4
 
 ## Mục lục đọc
@@ -51,7 +51,7 @@ Chỉ các mã MHT. Trong miền: vài nghìn hồ sơ, một nhánh chính. **N
 - [x] Ca đỏ theo Nghiệm thu
 - [x] Cài bốn phương thức
 - [x] Bộ ca khớp bản giả
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -68,13 +68,19 @@ Lệnh Tauri; gợi ý tên trong bản văn; thay bản giả ở bộ thử c�
 
 ## Bàn giao
 
+- **Đã đọc** 12/12 mục bắt đầu + 5/5 mục tiếp tục + 4/4 mục phiếu + 1/1 mục Rust. Đọc thêm khung Bàn giao, danh sách tự duyệt L2, PR #336, #320 và quyết định TL trên #359. Tra JSON mẫu, Schema, DDL, danh mục và các đoạn M18 về tạo/đổi tên, chuyển hướng, cấu hình Wiki để kiểm cách chiếu dữ liệu thật.
+- **Đã xong** Bốn phương thức chạy trên kết nối/giao dịch của bên gọi (mã ở `7455803`). Thẻ bỏ đúng hàng `primary` trùng chữ gốc với `title`. Tên chính vẫn tìm được và bí danh đã xác nhận của hồ sơ gộp tra về đích.
+- **Kiểm** 5 ca Wiki đạt, gồm đối chiếu từng kết quả mẫu qua JSON Schema. Đạt bộ Rust (997 đạt, 3 bỏ qua), SQLite, hợp đồng, các `tools/check_*.py` và ba lệnh pnpm. Cloud dùng thư viện Tauri đã có sẵn vì `setup_env.sh` cần `sudo`. Nhật ký ca đỏ và CI ở PR #359.
+- **Còn mở** Kết quả CI của commit hiện tại theo dõi trên PR #359. Các phiếu đợt 4 tiếp tục nối bên gọi.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo. Hai phiên.
 
-- **Đã đọc** 12/12 mục bước + 4/4 mục phiếu + 1/1 mục Rust. Đọc thêm phần Hợp đồng và Phạm vi ngay trên phiếu, khung Bàn giao trong `phieu-viec.md`, quyết định trên PR #336 và #320, JSON Schema và đoạn tạo hồ sơ/ghi tên của M18 để xác minh điểm lệch.
-- **Đã xong** Nhận phiếu ở `d0aee50`; xác định chỗ lệch ở dữ liệu nghiệm thu trước khi viết mã.
-- **Kiểm** Gate `bat-dau` đạt. Đối chiếu `create_profile`, `insert_name`, DDL và ca `profile_get` của bản giả. Chưa chạy ca đỏ hay bộ kiểm đầy đủ.
-- **Còn mở** TL chốt trường `names`; sau đó tiếp tục từ ca đỏ của P-M19.
-- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo; 1 phiên.
+**Tự kiểm §4**
+
+1. Đã đọc quyết định TL trên PR và phiếu. Quy tắc tên chính đã có ca trên dữ liệu thật cả khi chuyển hướng.
+2. Ca đỏ chạy trên bản giả trước khi cài provider. Ca phân trang kiểm thêm độ nhạy với `OFFSET` khi commit chèn giữa hai trang.
+3. Lõi đọc áp dụng cùng một quy tắc chiếu thẻ, kiểm cờ và theo chuyển hướng trên dữ liệu thật.
+4. Các hành vi đã chốt có ca tương ứng. Hồ sơ Lưu trữ vẫn đọc qua ID và được loại khỏi tìm kiếm, danh sách.
 
 **Câu hỏi cho chủ dự án**
 
-- Tạo «Hạnh» bằng `create_profile` ghi một hàng `primary` có `review_code = confirmed`. Bản giả trả `title = "Hạnh"` và `names = []`. «Ông Sáu» cũng có hàng chính khi tạo mới, nhưng bản giả chỉ trả bí danh «ông lái đò». TL chốt `ProfileCard.names` bỏ hàng tên chính trùng `title` để khớp bản giả, hay gồm hàng đó và cập nhật dữ liệu mẫu/bản giả ở phía sở hữu hợp đồng?
+- `profile_get` xếp ID lạ vào `missing`. `resolve` giữ nguyên ID lạ. Hai yêu cầu theo ID không mang phạm vi nên chỉ kiểm `wiki.prof` khi tìm được phạm vi sở hữu. Nếu cần trả `contract.provider_off` cả khi toàn bộ ID đều lạ, TL cần chốt nguồn phạm vi của yêu cầu.

@@ -97,7 +97,7 @@ fn matches_wiki_fixture_and_reads_the_callers_transaction() {
     .unwrap();
     let reader = provider();
 
-    vault
+    let rollback = vault
         .write(DbFile::Workspace, |tx| {
             for case in fixture["ca"].as_array().unwrap() {
                 let request = case["tham_so"].clone();
@@ -147,17 +147,17 @@ fn matches_wiki_fixture_and_reads_the_callers_transaction() {
                 serde_json::from_value(fixture["ca"][0]["tham_so"].clone()).unwrap();
             let actual = reader.profile_get(tx, original)?;
             assert_eq!(actual.profiles[1].summary.as_deref(), Some("Uncommitted"));
-            Err::<(), _>(AppError::new("conflict.state"))
+            Err::<(), _>(AppError::new("conflict.state").with_detail("Intentional caller rollback"))
         })
         .expect_err("caller rolls back");
+    assert_eq!(
+        rollback.detail.as_deref(),
+        Some("Intentional caller rollback")
+    );
     vault
         .read(DbFile::Workspace, |conn| {
-            let summary: Option<String> = conn.query_row(
-                "SELECT summary FROM wiki_profiles WHERE profile_id = ?1",
-                [HANH.as_bytes()],
-                |row| row.get(0),
-            )?;
-            assert_eq!(summary, None);
+            let actual = WikiReadProvider.profile_get(conn, get(vec![HANH]))?;
+            assert_eq!(actual.profiles[0].summary, None);
             Ok(())
         })
         .unwrap();
