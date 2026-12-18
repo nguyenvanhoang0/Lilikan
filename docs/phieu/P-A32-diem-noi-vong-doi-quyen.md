@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 54–73 | 54–73 | 487 |
 | 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 2.4. Vị trí Ý tưởng, Wiki và cảnh dự kiến theo Quyển | 72–82 | 286 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 140–353 | 140–353 | 726 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 140–353 | 140–353 | 742 |
 | 4 | `docs/phieu/P-M20-timeline-canh-du-kien-arc.md` | Quyết định TL 17/12 (gỡ Dừng vá sau vòng 2, PR #321) | 46–54 | 272 |
 
 ## Mục tiêu
@@ -35,6 +35,7 @@ Xóa mặc định Quyển chỉ có cảnh dự kiến, hoặc Lưu trữ Quy�
 - N2 khai trait điểm nối vòng đời Quyển (tên người làm chọn), gọi với `&Transaction`, `story_id`, `volume_id`, loại thao tác (xóa, Lưu trữ, hoàn tác) và `op_id`. N2 gọi mọi điểm nối đã truyền **trước** bước kiểm khóa ngoại và xóa Quyển, trong cùng giao dịch, ở mọi đường gọi xóa, Lưu trữ, hoàn tác của Quyển. Điểm nối lỗi thì cả giao dịch quay lui.
 - Không có danh sách toàn cục: lớp hợp thành truyền danh sách điểm nối; bộ thử N2 dùng điểm nối giả.
 - M4 cài điểm nối: dời cảnh `volume_id` = Quyển đó sang NULL, ghi lại để hoàn tác trả về Quyển những cảnh chưa bị dời tiếp. Khôi phục Quyển từ Lưu trữ không kéo cảnh về.
+- Có cảnh dự kiến thì Quyển được tính là có nội dung khi tác giả chọn Lưu trữ, kể cả khi chưa có Chương (02/12 §3).
 - Lượt dời theo thao tác Quyển và lượt trả cảnh khi hoàn tác chỉ kiểm toàn vẹn Truyện, Quyển và giao dịch. Kiểm `tl.lin` hai đầu của P-M20 vẫn áp dụng cho lệnh dời do tác giả gọi. Khi Truyện tắt `tl.lin`, vẫn đọc được cảnh ở «Chưa phân bổ», còn tạo, sửa hoặc dời cảnh bằng lệnh của tác giả bị chặn.
 - Gửi lại cùng `op_id`: một lượt dời.
 
@@ -64,13 +65,13 @@ Chỉ các mã MHT (MHT-02, MHT-06). Truyện ở nhánh chính. **Ngoài miền
 
 - [x] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
 - [x] Ca đỏ theo Bảng ca
-- [ ] Điểm nối N2, cài M4, lớp hợp thành
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Điểm nối N2, cài M4, lớp hợp thành
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Bảy ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
-- [ ] Hai ca gốc B2 của PR #321 đạt.
+- [x] Bảy ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [x] Hai ca gốc B2 của PR #321 đạt.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -79,15 +80,13 @@ Giao diện chọn giữ cảnh; ý tưởng và Wiki đặt ở Quyển; đổi
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 4/4 mục phiếu, 1/1 mục Rust. Đọc thêm `duyet-pr.md` §1–6 và §7 (Cơ chế, độ sâu), mẫu Bàn giao và PR, sổ sở hữu, danh mục, đặc tả 17 §5.5 và quyết định B2 trên #321 để kiểm phạm vi, giao dịch và lịch sử. Xem phần liên quan trong `n1_vault/archive.rs` và `object_registry.rs` để xác định đường mở lại ID, `n2_library/structure.rs` và bộ thử N2/M4 để xác định biên nhận và điểm ngắt.
-- **Đã xong** N2 gọi M4 trong giao dịch xóa hoặc Lưu trữ, rồi ghi vị trí trước–sau. Giữ ID, khóa xếp và Arc. Lượt gửi lại cùng `op_id` trả kết quả đã lưu trước khi gọi điểm nối. Khôi phục từ Lưu trữ giữ cảnh ở Truyện.
-- **Kiểm** Cổng `tiep-tuc` và hai đối chiếu GitHub đạt. Sáu ca đỏ ở `eb08292`, ca 5 dùng dữ liệu sau xóa để cô lập lỗi mở lại ID. Ca 1–4, 6 xanh sau sửa, gồm hai ca B2. Ca 4 kiểm mất phản hồi sau chốt và không gọi lại điểm nối. Bộ kiểm SQLite, hợp đồng, `tools/check_*.py` và ba lệnh `pnpm` đạt.
-- **Còn mở** Ca 5 cần điểm nối N1 được TL cho phép, dùng `op_id` xóa thật để hoàn tác và bỏ qua cảnh đã dời tiếp. P-A32 giữ `dang_lam` trên PR nháp #352.
+- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 4/4 mục phiếu, 1/1 mục Rust. Đọc thêm `duyet-pr.md` §1–6 và §7, khung Bàn giao và PR, sổ sở hữu, danh mục, đặc tả 17 §5.5 và quyết định B2 trên #321. Đối chiếu `archive.rs`, `object_registry.rs`, `structure.rs`, `chapter.rs`, `scene.rs` và bộ thử N2/M4 để kiểm chủ ghi, lịch sử, dời tiếp và điểm ngắt. Xem bộ thử tiến trình con N5/N6/M2 để đối chiếu lỗi runner.
+- **Đã xong** Commit `2f0ead5` hoàn tất giao dịch xóa, Lưu trữ và hoàn tác N2–M4. Hoàn tác dùng `op_id` xóa thật để mở lại đúng ID qua N1 và chỉ trả cảnh chưa dời tiếp. Giữ ID, khóa xếp, Arc. Khôi phục Lưu trữ giữ cảnh ở Truyện. Lượt tự động kiểm toàn vẹn, lệnh tác giả vẫn kiểm `tl.lin` và đọc vẫn dùng được khi tắt tính năng.
+- **Kiểm** Ca 1–6 đỏ ở `eb08292`, ca 7 đỏ ở `63a5dd3`, ca kề Lưu trữ Quyển chỉ có cảnh đỏ ở `da13c3d`. Tất cả xanh sau sửa, gồm hai ca B2. Ca 4 kiểm mất phản hồi sau chốt và không gọi lại điểm nối hay cập nhật cảnh. Ca 5 dùng lượt xóa thật và giữ cảnh đã dời. `cargo fmt`, Clippy, bộ thử lõi trên host và bộ thử Tauri/WebView2 trong container đạt. Kiểm SQLite, hợp đồng, `tools/check_*.py` và ba lệnh `pnpm` đạt.
+- **Còn mở** Xác nhận CI trên PR #352.
 - **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo. Số phiên 2.
 
 **Câu hỏi cho chủ dự án**
 
-- Ca 5 cần mở lại cùng ID Quyển đã thành `purged_stub`. Điểm nối nào của N1 được phép dùng? Tạm giữ nguyên quy tắc một chủ ghi và phạm vi phiếu.
-- Nếu cảnh dời sang Quyển khác rồi trở về «Chưa phân bổ», lưu dấu lượt dời ở đâu trong lịch sử hiện có? Hoàn tác chỉ nhận cảnh còn đủ căn cứ chưa dời tiếp.
-- Khi Truyện tắt `tl.lin` và Quyển bật, lượt dời theo thao tác Quyển có theo kiểm quyền hai đầu của P-M20 không? Tạm giữ kiểm hiện có và quay lui khi lỗi.
+- Nếu khóa xếp cũ của Quyển đã có mục khác dùng, có cần cho tác giả chọn chỗ đặt mới không? Hiện hoàn tác trả `conflict.state` và giữ dữ liệu.
 

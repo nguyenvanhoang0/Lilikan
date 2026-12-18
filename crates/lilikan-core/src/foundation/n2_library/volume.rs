@@ -204,9 +204,10 @@ fn delete_volume(
     hooks: &[&dyn VolumeLifecycleHook],
 ) -> Result<bool, AppError> {
     let context_id = story_context(tx, req.story_id, None)?;
+    let archive_requested = matches!(req.mode, Some(VolumeDeleteMode::Archive));
     if let Some(requested) = req.context_id {
         let requested = story_context(tx, req.story_id, Some(requested))?;
-        if requested != context_id && matches!(req.mode, Some(VolumeDeleteMode::Archive)) {
+        if requested != context_id && archive_requested {
             return Err(AppError::new("conflict.state")
                 .with_detail("Archiving a volume requires its main context"));
         }
@@ -244,14 +245,12 @@ fn delete_volume(
         })?
         .collect::<Result<Vec<_>, _>>()?;
 
-    let archive_volume = placements.iter().any(|entry| entry.3)
-        && matches!(req.mode, Some(VolumeDeleteMode::Archive));
     let lifecycle = VolumeLifecycleOperation {
         story_id: req.story_id,
         volume_id: req.volume_id,
         context_id,
         op_id: req.op_id,
-        action: if archive_volume {
+        action: if archive_requested {
             VolumeLifecycleAction::Archive
         } else {
             VolumeLifecycleAction::Delete
@@ -259,7 +258,8 @@ fn delete_volume(
     };
     let moved = move_placements(tx, &lifecycle, hooks)?;
 
-    if archive_volume {
+    // Cảnh dự kiến cũng làm Quyển có nội dung, dù Quyển chưa có Chương.
+    if archive_requested && (placements.iter().any(|entry| entry.3) || !moved.is_empty()) {
         let children = archive_children(tx, &operation)?;
         archive(tx, &operation, &children)?;
         let mut changes = vec![Change {

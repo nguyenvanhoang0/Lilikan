@@ -8,7 +8,7 @@ use crate::common::{
     id::{ContextId, OpId, StoryId, VolumeId},
 };
 
-/// Thao tác N2 đã xác định trước khi gọi phần sở hữu vị trí.
+/// Thao tác được yêu cầu. Quyển rỗng vẫn xóa trực tiếp khi điểm nối không có mục để dời.
 #[derive(Clone, Copy)]
 pub enum VolumeLifecycleAction<'a> {
     Delete,
