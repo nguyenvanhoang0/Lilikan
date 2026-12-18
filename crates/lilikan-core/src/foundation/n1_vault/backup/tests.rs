@@ -34,6 +34,7 @@ use crate::foundation::n3_editor::{
 
 mod failures;
 mod interruption;
+mod publication_time;
 mod workflow;
 
 struct Fixture {
