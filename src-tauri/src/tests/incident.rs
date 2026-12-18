@@ -18,12 +18,18 @@ use tauri::Emitter;
 use super::*;
 use crate::window_recovery::{self, CloseCheckpoint, WindowRecovery, webview::Action};
 
+#[path = "reopen/wait.rs"]
+pub(super) mod desktop_wait;
+
+use desktop_wait::{LIMIT, Reading, TICK};
+
 const DATA_DIR: &str = "LILIKAN_TEST_B16_DATA";
 const READY: &str = "b16.ready";
 const CLOSE_ARMED: &str = "b16.close-armed";
 const ARM_OBSERVED: &str = "b16.arm-observed";
 const MODE: &str = "LILIKAN_TEST_B16_MODE";
 const RETURN_AT_US: &str = "LILIKAN_TEST_B35_RETURN_AT_US";
+const HOLD_CONFIRMED: &str = "LILIKAN_TEST_B52_HOLD_CONFIRMED";
 const HIDE_CALLED: &str = "b16.hide-called";
 const QUEUE_PAUSED: &str = "b16.queue-paused";
 const CLOSE_TIMINGS: &str = "b16.close-timings ";
@@ -201,6 +207,10 @@ impl RecorderControl {
 fn b16_window_child() {
     let directory = PathBuf::from(std::env::var_os(DATA_DIR).unwrap());
     let mode = std::env::var(MODE).unwrap();
+    if mode == "b52-exit-101" {
+        eprintln!("injected startup exit");
+        std::process::exit(101);
+    }
     if mode == "backfill" {
         Recorder::start(
             &directory,
@@ -368,6 +378,14 @@ fn observe_close<R: tauri::Runtime>(
                         while Instant::now() < target {
                             std::hint::spin_loop();
                         }
+                        if let Some(path) = std::env::var_os(HOLD_CONFIRMED) {
+                            let held_at =
+                                control.hide_called_at.get().unwrap().elapsed().as_micros();
+                            fs::write(path, held_at.to_string()).unwrap();
+                            loop {
+                                thread::park();
+                            }
+                        }
                     }
                     return;
                 }
@@ -492,6 +510,54 @@ fn wait_for(mut condition: impl FnMut() -> bool) {
         thread::sleep(Duration::from_millis(10));
     }
 }
+
+fn wait_for_ready(
+    _mode: &str,
+    start: Duration,
+    now: impl Fn() -> Duration,
+    mut pause: impl FnMut(Duration),
+    mut written: impl FnMut() -> Option<Duration>,
+    _inspect: impl FnMut() -> Reading,
+) -> Result<(), String> {
+    while written().is_none() {
+        if now().saturating_sub(start) >= LIMIT {
+            return Err("native close test timed out".into());
+        }
+        pause(TICK);
+    }
+    Ok(())
+}
+
+#[cfg(windows)]
+fn close_clock() -> Duration {
+    Duration::from_nanos(zeitstempel::now())
+}
+
+#[cfg(not(windows))]
+fn close_clock() -> Duration {
+    static START: OnceLock<Instant> = OnceLock::new();
+    START.get_or_init(Instant::now).elapsed()
+}
+
+fn close_reading(mode: &str, start: Duration, elapsed: Duration) -> Reading {
+    Reading {
+        role: mode.into(),
+        elapsed,
+        started_at: start,
+        prepared: None,
+        prepared_seen: None,
+        ready: None,
+        ready_signal: None,
+        ready_signal_seen: None,
+        prepares: true,
+        job: None,
+        exit: None,
+        stderr: None,
+    }
+}
+
+#[path = "incident_startup_test.rs"]
+mod startup_test;
 
 fn window_child_command(directory: &Path, mode: &str) -> Command {
     let mut command = Command::new(std::env::current_exe().unwrap());
@@ -779,9 +845,9 @@ fn b33_native_close_latency() {
 fn b35_release_slot_exits_on_the_confirmed_receipt() {
     // Nghiệm thu P-B35, ca 4–5: hồi quy, đo lượt adapter trả ở hai mốc trước hạn.
     let mut pairs = Vec::new();
-    for _ in 0..3 {
-        let later = sample_release_slot_at(499);
-        let earlier = sample_release_slot_at(480);
+    for pair in 1..=3 {
+        let later = sample_release_slot_at(499, pair);
+        let earlier = sample_release_slot_at(480, pair);
         let (early_exit, late_exit) = earlier.before_exit_us.zip(later.before_exit_us).unwrap();
         assert!(
             early_exit < late_exit && early_exit < outcome_timeout().as_micros(),
@@ -801,12 +867,13 @@ fn b35_release_slot_exits_on_the_confirmed_receipt() {
 }
 
 #[cfg(windows)]
-fn sample_release_slot_at(target_ms: u64) -> ExitTiming {
+fn sample_release_slot_at(target_ms: u64, _pair: usize) -> ExitTiming {
     let mut attempts = Vec::new();
     for index in 1..=3 {
         let mut sample = ExitSample::default();
         let target = Duration::from_micros(target_ms * 1_000 + 100);
-        let outcome = sample.measure(|| try_exercise_exit_with_return(RELEASE_SLOT, Some(target)));
+        let outcome =
+            sample.measure(|| try_exercise_exit_with_return(RELEASE_SLOT, Some(target), None));
         sample.report_retries(&mut io::stderr().lock(), RELEASE_SLOT.0, index);
         if let Some(timing) = sample.attempts.pop().unwrap().timing
             && let Some(confirmed_us) = timing.recorder_confirmed_us
@@ -1555,7 +1622,7 @@ fn exercise_single_exit(case: ExitCase, index: usize) -> bool {
 }
 
 fn exercise_exit(case: ExitCase, sample: &mut ExitSample) -> bool {
-    require_sample_evidence(|| sample.measure(|| try_exercise_exit_with_return(case, None)))
+    require_sample_evidence(|| sample.measure(|| try_exercise_exit_with_return(case, None, None)))
 }
 
 /// Chờ tiến trình con thoát. Trả số ms đã chờ kể từ mốc ẩn nếu con còn sống ở trần cứng.
@@ -1598,6 +1665,7 @@ fn exit_detail(trace: &str, stages: ExitStages) -> String {
 fn try_exercise_exit_with_return(
     case: ExitCase,
     return_at: Option<Duration>,
+    hold_after_confirmation: Option<&Path>,
 ) -> (ExitAttempt, Result<bool, String>) {
     let (mode, outcome, _) = case;
     let directory = tempfile::tempdir().unwrap();
@@ -1607,6 +1675,9 @@ fn try_exercise_exit_with_return(
     let mut command = window_child_command(directory.path(), mode);
     if let Some(return_at) = return_at {
         command.env(RETURN_AT_US, return_at.as_micros().to_string());
+    }
+    if let Some(held) = hold_after_confirmation {
+        command.env(HOLD_CONFIRMED, held);
     }
     let mut child = TestChild(command.stdout(Stdio::piped()).spawn().unwrap());
     let stdout = child.0.stdout.take().unwrap();
@@ -1636,7 +1707,17 @@ fn try_exercise_exit_with_return(
         }
         (arm_observed_at, trace, checkpoints, Instant::now())
     });
-    wait_for(|| directory.path().join(READY).is_file());
+    let ready = directory.path().join(READY);
+    let start = close_clock();
+    wait_for_ready(
+        mode,
+        start,
+        close_clock,
+        thread::sleep,
+        || ready.is_file().then(close_clock),
+        || close_reading(mode, start, close_clock().saturating_sub(start)),
+    )
+    .unwrap_or_else(|error| panic!("{error}"));
 
     let app = Harness::with_picker(directory.path(), Some(folder.clone()));
     let locked = app

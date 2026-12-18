@@ -19,7 +19,7 @@ mod wait;
 
 use fixture::{
     Process, app_identifier, diagnostics, expect_foreground_or_attention, expect_secondary_exit,
-    launch, started, test_directory, wait_for,
+    launch, started, test_directory, wait_for, wait_for_vault_stage,
 };
 
 // Nghiệm thu P-B17, ca 1: A đã mở kho và dòng của A chưa có kết cục.
@@ -570,12 +570,8 @@ fn wait_until_idle(data: &Path) {
 fn b17_an_external_vault_holder_still_produces_vault_locked() {
     let (_desktop, data) = test_directory();
     let _holder = launch(data.path(), "foreign-holder", "foreign");
-    wait_for("the helper holds the vault before desktop startup", || {
-        data.path().join("foreign-locked").is_file()
-    });
+    wait_for_vault_stage(data.path(), "foreign-locked");
     let a = launch(data.path(), "locked-vault", "a");
-    wait_for("the desktop reports vault.locked", || {
-        data.path().join("a-vault-locked").is_file()
-    });
+    wait_for_vault_stage(data.path(), "a-vault-locked");
     assert!(a.try_wait().is_none());
 }

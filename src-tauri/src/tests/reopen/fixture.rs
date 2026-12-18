@@ -34,7 +34,17 @@ use crate::{
 const ENV_DATA: &str = "LILIKAN_TEST_B17_DATA";
 const ENV_MODE: &str = "LILIKAN_TEST_B17_MODE";
 const ENV_ROLE: &str = "LILIKAN_TEST_B17_ROLE";
+const HOLD_STAGE: &str = "LILIKAN_TEST_B52_HOLD_STAGE";
 pub(super) static DESKTOP: Mutex<()> = Mutex::new(());
+
+fn hold_stage(data: &Path, stage: &str) {
+    if std::env::var(HOLD_STAGE).as_deref() == Ok(stage) {
+        fs::write(data.join("b52-stage-held"), stage).unwrap();
+        loop {
+            thread::park();
+        }
+    }
+}
 
 struct FixtureAssets;
 
@@ -66,12 +76,14 @@ fn b17_desktop_child() {
     if mode == "foreign-holder" {
         let holder = crate::tests::Harness::with_picker(&directory, Some(directory.join("vault")));
         assert_eq!(holder.open_vault()["status"], "opened");
+        hold_stage(&directory, "foreign-locked");
         clock::publish(&directory.join("foreign-locked"));
         // Tiến trình trợ giúp giữ kho nhưng không tạo ứng dụng Tauri thật.
         loop {
             thread::park();
         }
     }
+    hold_stage(&directory, "webview");
     let mut context = tauri::generate_context!();
     context.config_mut().identifier = app_identifier(&directory);
     context.config_mut().build.dev_url = None;
@@ -113,7 +125,9 @@ fn b17_desktop_child() {
             let markers = flags.clone();
             app.listen("b17-test://checkpoint", move |event| {
                 let name: String = serde_json::from_str(event.payload()).unwrap();
-                clock::publish(&markers.join(format!("{role}-{name}")));
+                let name = format!("{role}-{name}");
+                hold_stage(&markers, &name);
+                clock::publish(&markers.join(name));
             });
             let startup = mode.starts_with("startup-");
             let replacement = replacement_fixture::is_case(&mode);
@@ -417,19 +431,49 @@ pub(super) fn launch(data: &Path, mode: &str, role: &str) -> Process {
 
 pub(super) fn wait_for(message: &str, mut ready: impl FnMut() -> bool) {
     let start = clock::now();
-    if let Err(error) = wait(
-        start,
-        clock::now,
-        thread::sleep,
-        || {
-            let signal = ready().into();
-            page_error().map_or(signal, Signal::PageError)
-        },
-        readings,
-    ) {
+    report_wait(
+        message,
+        wait(
+            start,
+            clock::now,
+            thread::sleep,
+            || {
+                let signal = ready().into();
+                page_error().map_or(signal, Signal::PageError)
+            },
+            readings,
+        ),
+    );
+}
+
+fn report_wait(message: &str, result: Result<(), Box<super::wait::Failure>>) {
+    if let Err(error) = result {
         mark_failure_reported();
         panic!("{message}: {error}");
     }
+}
+
+pub(super) fn wait_for_vault_stage(data: &Path, marker: &str) {
+    report_wait(
+        marker,
+        await_vault_stage(data, marker, clock::now, thread::sleep),
+    );
+}
+
+fn await_vault_stage(
+    data: &Path,
+    marker: &str,
+    now: impl Fn() -> Duration,
+    pause: impl FnMut(Duration),
+) -> Result<(), Box<super::wait::Failure>> {
+    let marker = data.join(marker);
+    wait(
+        now(),
+        now,
+        pause,
+        || page_error().map_or_else(|| Signal::from(marker.is_file()), Signal::PageError),
+        readings,
+    )
 }
 
 pub(super) fn test_directory() -> (MutexGuard<'static, ()>, TestDirectory) {
@@ -445,30 +489,45 @@ pub(super) fn test_directory() -> (MutexGuard<'static, ()>, TestDirectory) {
 pub(super) fn started(mode: &str) -> (MutexGuard<'static, ()>, TestDirectory, Process) {
     let (desktop, dir) = test_directory();
     let primary = launch(dir.path(), mode, "a");
-    let marker = dir.path().join("prepared");
+    report_wait(
+        "A completed setup",
+        await_prepared(dir.path(), &primary, clock::now, thread::sleep),
+    );
+    (desktop, dir, primary)
+}
+
+fn await_prepared(
+    data: &Path,
+    primary: &Process,
+    now: impl Fn() -> Duration,
+    mut pause: impl FnMut(Duration),
+) -> Result<(), Box<super::wait::Failure>> {
+    let marker = data.join("prepared");
     let start = primary.started();
     let written = || clock::read(&marker).map(|mark| mark.saturating_sub(start));
-    if let Err(mut error) = wait(
+    wait(
         start,
-        clock::now,
-        thread::sleep,
+        &now,
+        &mut pause,
         || {
             let signal = written().map_or(Signal::Unwritten, Signal::Written);
             page_error().map_or(signal, Signal::PageError)
         },
         readings,
-    ) {
+    )
+    .map_err(|mut error| {
         error.observe_late(
-            || clock::now().saturating_sub(start),
-            thread::sleep,
+            || now().saturating_sub(start),
+            &mut pause,
             written,
             LATE_OBSERVATION,
         );
-        mark_failure_reported();
-        panic!("A completed setup: {error}");
-    }
-    (desktop, dir, primary)
+        error
+    })
 }
+
+#[path = "startup_test.rs"]
+mod startup_test;
 
 pub(super) fn diagnostics(data: &Path) -> (i64, Option<String>) {
     // Đọc kết cục của đúng dòng đầu. Bộ quan sát không tham gia ghi hay chạy migration.
