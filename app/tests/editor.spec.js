@@ -75,7 +75,7 @@ async function paste(page, data, plain = false) {
   if (plain) await page.keyboard.down("Shift");
   await page.evaluate((entries) => {
     const transfer = new DataTransfer();
-    for (const [type, value] of Object.entries(entries))
+    for (const [type, value] of Object.entries(JSON.parse(entries)))
       transfer.setData(type, value);
     window.docEditor.editor.view.dom.dispatchEvent(
       new ClipboardEvent("paste", {
@@ -84,7 +84,7 @@ async function paste(page, data, plain = false) {
         cancelable: true,
       }),
     );
-  }, data);
+  }, JSON.stringify(data));
   if (plain) await page.keyboard.up("Shift");
 }
 
@@ -1023,10 +1023,7 @@ test("undoes typing beside a selected scene break in one step", async ({
   expect(content).toEqual(RUN);
 });
 
-// Nên sửa vòng 2: bỏ prop sceneBreakBackspace của thành phần Svelte thì về mặc định select.
-test("falls back to select when the component prop is cleared", async ({
-  page,
-}) => {
+async function mountEditorComponent(page, content) {
   await page.goto("/");
   await page.evaluate(async (initial) => {
     const source = await (
@@ -1056,7 +1053,15 @@ test("falls back to select when the component prop is cleared", async ({
       props.sceneBreakBackspace = undefined;
       flushSync();
     };
-  }, SCENE);
+  }, content);
+  return page.getByRole("textbox", { name: "editor" });
+}
+
+// Nên sửa vòng 2: bỏ prop sceneBreakBackspace của thành phần Svelte thì về mặc định select.
+test("falls back to select when the component prop is cleared", async ({
+  page,
+}) => {
+  await mountEditorComponent(page, SCENE);
   await page.evaluate(() => window.clearProp());
   await page.getByRole("textbox", { name: "editor" }).click();
   await caretAt(page, "start-after");
@@ -1203,3 +1208,440 @@ test("undoing a structure-only change gives no mark", async ({ page }) => {
   await page.keyboard.press("ControlOrMeta+z");
   expect((await takeMarks(page)).map(([kind]) => kind)).toEqual(["undo"]);
 });
+
+// Mẫu Clipboard HTML kiểu Word có hai cấp danh sách và định dạng ngoài lược đồ.
+const WORD_CLIPBOARD = {
+  "text/html": `<html xmlns:o="urn:schemas-microsoft-com:office:office"><head>
+    <style>.MsoNormal { color: red }</style></head><body>
+    <!--StartFragment--><p class="MsoNormal"><span style="font-style:italic">e\u0302\u0301\u00a0Việt</span></p>
+    <ol><li>Cầu Bến Gió<ul><li><a href="https://example.com/">Bến\u202fGió</a></li></ul></li>
+    <li><u>Gia đình 👩‍👩‍👧\u2007về</u></li></ol>
+    <blockquote><p><s>Đêm xuống.</s></p></blockquote>
+    <p><span style="color:red">Về nhà.</span></p><!--EndFragment-->
+    </body></html>`,
+};
+
+test("P-B25 keeps Word text and allowed marks within the published schema", async ({
+  page,
+}) => {
+  await mountEditor(page);
+  await paste(page, WORD_CLIPBOARD);
+  const content = await getContent(page);
+  expectValidContent(content);
+  const paragraphs = stripIds(content).content;
+  expect(paragraphs).toEqual(
+    [
+      "e\u0302\u0301\u00a0Việt",
+      "Cầu Bến Gió",
+      "Bến\u202fGió",
+      "Gia đình 👩‍👩‍👧\u2007về",
+      "Đêm xuống.",
+      "Về nhà.",
+    ].map((text, index) => ({
+      type: "paragraph",
+      content: [
+        {
+          type: "text",
+          text,
+          ...(index === 0 ? { marks: [{ type: "italic" }] } : {}),
+        },
+      ],
+    })),
+  );
+  await page.evaluate((json) => window.docEditor.setContent(json), content);
+  expect(await getContent(page)).toEqual(content);
+});
+
+test("P-B25 pastes literal text and keeps a blank line and tabs", async ({
+  page,
+}) => {
+  await mountEditor(page);
+  await paste(
+    page,
+    {
+      "text/html": "<p><strong>HTML</strong></p>",
+      "text/plain": "A\tB\r\n\r\ne\u0302\u0301\u00a0👩‍👩‍👧",
+    },
+    true,
+  );
+  const content = await getContent(page);
+  expectValidContent(content);
+  expect(stripIds(content).content).toEqual([
+    { type: "paragraph", content: [{ type: "text", text: "A\tB" }] },
+    { type: "paragraph" },
+    {
+      type: "paragraph",
+      content: [{ type: "text", text: "e\u0302\u0301\u00a0👩‍👩‍👧" }],
+    },
+  ]);
+});
+
+test("P-B25 pastes only text when the clipboard offers only HTML", async ({
+  page,
+}) => {
+  await mountEditor(page);
+  await paste(
+    page,
+    {
+      "text/html":
+        "<h2><strong>Chữ đậm</strong></h2><p></p><p><i>Chữ nghiêng</i></p>",
+    },
+    true,
+  );
+  const content = await getContent(page);
+  expectValidContent(content);
+  expect(stripIds(content).content).toEqual([
+    { type: "paragraph", content: [{ type: "text", text: "Chữ đậm" }] },
+    { type: "paragraph" },
+    { type: "paragraph", content: [{ type: "text", text: "Chữ nghiêng" }] },
+  ]);
+});
+
+for (const { name, clipboard, plain } of [
+  {
+    name: "lone surrogate in plain text",
+    clipboard: { "text/plain": "Y\ud800" },
+  },
+  { name: "NUL in plain text", clipboard: { "text/plain": "Y\0" } },
+  {
+    name: "control in HTML text",
+    clipboard: { "text/html": "<p>Y\u0085</p>" },
+  },
+  {
+    name: "encoded control in HTML text",
+    clipboard: { "text/html": "<p>Y&#x81;</p>" },
+  },
+  { name: "NUL in HTML text", clipboard: { "text/html": "<p>Y\0</p>" } },
+  {
+    name: "invalid plain text with valid HTML",
+    clipboard: { "text/html": "<p>Hợp lệ</p>", "text/plain": "Y\0" },
+    plain: true,
+  },
+]) {
+  test(`P-B25 rejects ${name} before replacing a selection`, async ({
+    page,
+  }) => {
+    await mountEditor(page);
+    await page.keyboard.insertText("X");
+    await page.evaluate(() => {
+      window.docEditor.editor.commands.setTextSelection({ from: 1, to: 2 });
+      window.changes = [];
+    });
+    const before = await getContent(page);
+
+    await paste(page, clipboard, plain);
+    expect(await getContent(page)).toEqual(before);
+    expect(await page.evaluate(() => window.changes)).toEqual([]);
+    expect(
+      await page.evaluate(() => window.docEditor.editor.state.selection.empty),
+    ).toBe(false);
+  });
+}
+
+test("P-B25 undoes each paste independently of typing and adjacent pastes", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-12-18T00:00:00Z"));
+  await mountEditor(page);
+  await page.keyboard.insertText("Trước ");
+  const before = await getContent(page);
+  await paste(page, { "text/html": "<em>e\u0302\u0301</em>" });
+  const first = await getContent(page);
+  await paste(page, { "text/plain": "\u00a0👩‍👩‍👧" });
+  const second = await getContent(page);
+  await page.keyboard.insertText(" sau");
+  const after = await getContent(page);
+  expectValidContent(after);
+  expect(await getText(page)).toBe("Trước e\u0302\u0301\u00a0👩‍👩‍👧 sau");
+
+  for (const expected of [second, first, before]) {
+    await page.keyboard.press("ControlOrMeta+z");
+    expect(await getContent(page)).toEqual(expected);
+  }
+  for (const expected of [first, second, after]) {
+    await page.keyboard.press("ControlOrMeta+Shift+z");
+    expect(await getContent(page)).toEqual(expected);
+  }
+});
+
+test("P-B25 restores a multi-paragraph rich paste with the same block IDs", async ({
+  page,
+}) => {
+  await mountEditor(page);
+  await page.keyboard.insertText("Đoạn cũ");
+  await page.keyboard.press("ControlOrMeta+a");
+  const before = await getContent(page);
+  await paste(page, { "text/html": "<p>Đoạn mới</p><p><i>Đoạn thêm</i></p>" });
+  const after = await getContent(page);
+  expectValidContent(after);
+  expect(blockIds(after)).toHaveLength(2);
+  expect(new Set(blockIds(after)).size).toBe(2);
+  await page.keyboard.press("ControlOrMeta+z");
+  expect(await getContent(page)).toEqual(before);
+  await page.keyboard.press("ControlOrMeta+Shift+z");
+  expect(await getContent(page)).toEqual(after);
+});
+
+const DECOMPOSED = "Trước e\u0302\u0301\u00a0👩‍👩‍👧";
+const STARTING_DOC = {
+  type: "doc",
+  content: [{ type: "paragraph", content: [{ type: "text", text: "Gốc" }] }],
+};
+const plainParagraph = (text) =>
+  text
+    ? { type: "paragraph", content: [{ type: "text", text }] }
+    : { type: "paragraph" };
+
+async function writeHtmlClipboard(page, context, html) {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.evaluate(
+    (value) =>
+      navigator.clipboard.write([
+        new ClipboardItem({
+          "text/html": new Blob([value], { type: "text/html" }),
+        }),
+      ]),
+    html,
+  );
+}
+
+test("P-B25 R1 pastes HTML-only from the native keyboard shortcut", async ({
+  page,
+  context,
+}) => {
+  const area = await mountEditor(page, STARTING_DOC);
+  const before = await getContent(page);
+  await writeHtmlClipboard(
+    page,
+    context,
+    `<p><i>${DECOMPOSED}</i></p><p></p><p>Sau</p>`,
+  );
+  await area.evaluate((element) => {
+    window.pasteEvents = [];
+    element.addEventListener(
+      "paste",
+      (event) => {
+        if (event.isTrusted)
+          window.pasteEvents.push([...event.clipboardData.types]);
+      },
+      true,
+    );
+  });
+
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("ControlOrMeta+v");
+  expect(await page.evaluate(() => window.pasteEvents[0])).toContain(
+    "text/html",
+  );
+  expect((await getContent(page)).content[0].content[0].marks).toEqual([
+    { type: "italic" },
+  ]);
+  await page.keyboard.press("ControlOrMeta+z");
+  expect(await getContent(page)).toEqual(before);
+
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("ControlOrMeta+Shift+v");
+  expect(await page.evaluate(() => window.pasteEvents)).toHaveLength(2);
+  await expect.poll(() => getText(page)).toBe(`${DECOMPOSED}\n\nSau`);
+  const after = await getContent(page);
+  expectValidContent(after);
+  expect(stripIds(after).content).toEqual([
+    plainParagraph(DECOMPOSED),
+    plainParagraph(""),
+    plainParagraph("Sau"),
+  ]);
+  await page.keyboard.press("ControlOrMeta+z");
+  expect(await getContent(page)).toEqual(before);
+  await page.keyboard.press("ControlOrMeta+Shift+z");
+  expect(await getContent(page)).toEqual(after);
+});
+
+for (const browserHtml of [true, false]) {
+  test(`P-B25 R1 keeps a blank paragraph from ${browserHtml ? "native editable HTML" : "an explicit empty paragraph"}`, async ({
+    page,
+  }) => {
+    await mountEditor(page, STARTING_DOC);
+    const before = await getContent(page);
+    let html = `<p><strong>${DECOMPOSED}</strong></p><p></p><p>Sau</p>`;
+    if (browserHtml) {
+      await page.evaluate(() => {
+        const source = document.createElement("div");
+        source.id = "clipboard-source";
+        source.contentEditable = "true";
+        document.body.append(source);
+        source.focus();
+      });
+      await page.keyboard.insertText(DECOMPOSED);
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Enter");
+      await page.keyboard.insertText("Sau");
+      html = await page.locator("#clipboard-source").innerHTML();
+      expect(html).toContain("<div><br></div>");
+      await page
+        .locator("#clipboard-source")
+        .evaluate((source) => source.remove());
+    }
+    await page.evaluate(() => {
+      window.docEditor.editor.view.focus();
+      window.docEditor.editor.commands.selectAll();
+    });
+    await paste(page, { "text/html": html }, true);
+    const after = await getContent(page);
+    expectValidContent(after);
+    expect(stripIds(after).content).toEqual([
+      plainParagraph(DECOMPOSED),
+      plainParagraph(""),
+      plainParagraph("Sau"),
+    ]);
+    await page.keyboard.press("ControlOrMeta+z");
+    expect(await getContent(page)).toEqual(before);
+    await page.keyboard.press("ControlOrMeta+Shift+z");
+    expect(await getContent(page)).toEqual(after);
+  });
+}
+
+test("P-B25 R1 leaves the selection when a copied separator has no plain content", async ({
+  page,
+  context,
+}) => {
+  await mountEditor(page, SCENE);
+  await selectBreak(page, 0);
+  const copied = await copySelection(page);
+  expect(copied["text/html"]).toContain("<hr");
+  expect(copied["text/plain"]).toBe("");
+  await page.evaluate((content) => {
+    window.docEditor.setContent(content);
+    window.docEditor.editor.commands.selectAll();
+    window.changes = [];
+  }, STARTING_DOC);
+  const before = await getContent(page);
+  const selection = () =>
+    page.evaluate(() => window.docEditor.editor.state.selection.toJSON());
+  const beforeSelection = await selection();
+  await paste(page, copied, true);
+  expect(await getContent(page)).toEqual(before);
+  expect(await selection()).toEqual(beforeSelection);
+  expect(await page.evaluate(() => window.changes)).toEqual([]);
+  await writeHtmlClipboard(page, context, copied["text/html"]);
+  await page.evaluate(() => {
+    const read = navigator.clipboard.read.bind(navigator.clipboard);
+    navigator.clipboard.read = async () =>
+      (await read()).map((item) => ({
+        types: item.types,
+        getType: async (type) => {
+          const blob = await item.getType(type);
+          return {
+            text: async () => {
+              const html = await blob.text();
+              window.sceneClipboardRead = true;
+              return html;
+            },
+          };
+        },
+      }));
+    window.docEditor.editor.view.dom.addEventListener(
+      "paste",
+      (event) => {
+        if (event.isTrusted)
+          window.sceneNativeFormats = event.clipboardData.types.length;
+      },
+      { capture: true, once: true },
+    );
+  });
+  await page.keyboard.press("ControlOrMeta+Shift+v");
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => !!window.sceneClipboardRead || window.sceneNativeFormats > 0,
+      ),
+    )
+    .toBe(true);
+  expect(await getContent(page)).toEqual(before);
+  expect(await selection()).toEqual(beforeSelection);
+  expect(await page.evaluate(() => window.changes)).toEqual([]);
+});
+
+for (const width of [760, 1200]) {
+  test(`P-B25 R1 fits a pasted scene break between paragraphs at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 950 });
+    const area = await mountEditorComponent(page, STARTING_DOC);
+    await area.click();
+    await page.keyboard.press("ControlOrMeta+a");
+    await paste(page, { "text/html": "<p>Trước</p><hr><p>Sau</p>" });
+    expect(types(await getContent(page))).toEqual([
+      "paragraph",
+      "sceneBreak",
+      "paragraph",
+    ]);
+    const geometry = await area.evaluate((element) => {
+      const [before, separator, after] = element.children;
+      const bounds = element.getBoundingClientRect();
+      const line = separator.getBoundingClientRect();
+      return {
+        centerOffset: (line.left + line.right - bounds.left - bounds.right) / 2,
+        alignment: getComputedStyle(separator, "::after").textAlign,
+        beforeGap: line.top - before.getBoundingClientRect().bottom,
+        afterGap: after.getBoundingClientRect().top - line.bottom,
+        expectedGap: parseFloat(
+          getComputedStyle(separator).getPropertyValue("--space-6"),
+        ),
+      };
+    });
+    expect(geometry.centerOffset).toBeCloseTo(0);
+    expect(geometry.alignment).toBe("center");
+    expect(geometry.beforeGap).toBeCloseTo(geometry.expectedGap);
+    expect(geometry.afterGap).toBeCloseTo(geometry.expectedGap);
+  });
+}
+
+for (const denied of [false, true]) {
+  test(`P-B25 R1 preserves the document when clipboard reading ${denied ? "is denied" : "finishes after an edit"}`, async ({
+    page,
+    context,
+  }) => {
+    const html = "<p>Chờ dán</p>";
+    await mountEditor(page, STARTING_DOC);
+    await writeHtmlClipboard(page, context, html);
+    await page.evaluate((text) => {
+      navigator.clipboard.read = () =>
+        new Promise((resolve, reject) => {
+          window.finishClipboard = (rejectRead) => {
+            if (rejectRead) {
+              reject(new DOMException("Permission denied", "NotAllowedError"));
+            } else {
+              resolve([
+                {
+                  types: ["text/html"],
+                  getType: async () => ({ text: async () => text }),
+                },
+              ]);
+            }
+          };
+        });
+      window.docEditor.editor.commands.selectAll();
+      window.changes = [];
+    }, html);
+    await page.keyboard.press("ControlOrMeta+Shift+v");
+    await expect
+      .poll(() => page.evaluate(() => typeof window.finishClipboard))
+      .toBe("function");
+    if (!denied) {
+      await page.keyboard.insertText("Lượt gõ mới");
+      await expect.poll(() => getText(page)).toBe("Lượt gõ mới");
+    }
+    const snapshot = () =>
+      page.evaluate(() => ({
+        content: window.docEditor.getContent(),
+        selection: window.docEditor.editor.state.selection.toJSON(),
+        changes: window.changes,
+      }));
+    const before = await snapshot();
+    await page.evaluate(async (rejectRead) => {
+      window.finishClipboard(rejectRead);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }, denied);
+    expect(await snapshot()).toEqual(before);
+  });
+}
