@@ -38,7 +38,7 @@ Chỉ các mã MHT (MHT-02, MHT-05).
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
+- [x] Ca đỏ theo Nghiệm thu
 - [ ] Migration và cấp số
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
