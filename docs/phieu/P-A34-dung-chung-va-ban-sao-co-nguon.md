@@ -51,7 +51,9 @@ Chỉ các mã MHT. **Ngoài miền:** tham chiếu giữa hai Truyện (không 
 - [x] X Lưu trữ: tham chiếu cũ còn liệt kê kèm tình trạng; tham chiếu mới bị từ chối.
 - [x] Ghi dấu nguồn `copy` X → Y; gửi lại cùng `operation_id`: một hàng; đọc nguồn của Y ra X.
 - [x] Bên gọi hủy giao dịch: không còn hàng nào.
-- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] B1 (MHT-02/05): sao lưu Truyện B tham chiếu Ý tưởng X ở Thư viện công bố được gói. Phục hồi gói giữ tham chiếu và đủ dữ liệu của X.
+- [ ] B2 (MHT-02/05): phục hồi gói Truyện chứa bản sao Y giữ dấu `copy`, ID và loại của nguồn X, kể cả khi X nằm ngoài gói.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (B3).
 
 ## Không làm
 
@@ -59,14 +61,13 @@ Sao chép nội dung (mỗi mô-đun tự chép bảng của mình); giao diện
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 4/4 mục phiếu + 1/1 mục Rust. Đọc thêm phạm vi và nghiệm thu của P-A34, `SO_HUU.toml`, sổ chủ bảng, DDL `objects`/`scopes`, các đoạn danh mục liên quan, khung Bàn giao, danh sách tự duyệt L2 và mẫu PR để đối chiếu chủ ghi, mã, kiểm và bàn giao. Đối chiếu chữ ký và đoạn liên quan của sổ đối tượng, giao dịch kho, vòng đời Lưu trữ và codec gói để dùng lại đúng điểm nối. Đọc bù đầu dòng MHT-01 sau commit nhận phiếu do đầu ra bị cắt, trước mã triển khai. Xem quyết định mở phiếu trên PR #337 và Điểm nối của P-M17.
-- **Đã xong** N2 thêm, gỡ và liệt kê quan hệ theo hai chiều với tình trạng hiện tại của bản gốc. N1 ghi năm loại dấu nguồn, chống trùng theo đích và `operation_id`, đọc toàn bộ dấu của đích. Mã tại `c85542b`.
-- **Kiểm** Sáu ca `a34_` đỏ với chữ ký tạm trên mã cũ, xanh khi có ca dùng. `quick_check.py`, fmt, clippy, cargo test, các bộ kiểm Python và pnpm check/lint/format đều đạt. Kết quả CI trên PR #354.
-- **Tự kiểm §4** Đã đọc quyết định trên phiếu và PR. Ca Lưu trữ chạy thao tác thật trước lượt thêm mới. Ca hủy thấy cả hai hàng trong giao dịch trước khi trả lỗi rồi đọc được 0 hàng sau hủy. Bất biến nằm ở kiểm phạm vi và câu SQL chống trùng. Sáu hành vi nghiệm thu của phiếu đã có mã và bộ thử.
-- **Còn mở** P-M17 và P-M27 (dự kiến) nối ca dùng vào mô-đun sở hữu.
-- **Tiêu hao** 1 phiên. Phiên này không có số đo tỷ lệ hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Đã đọc** 6/6 mục bước + 4/4 mục phiếu. Đọc thêm phạm vi và Nghiệm thu của P-A34, khung Bàn giao, 17 §§6.10 và 7.3–7.4, sổ chủ bảng và `duyet-pr.md` §1 để đối chiếu quy tắc Truyện trống, chủ codec, phục hồi và cổng CI. Tra đoạn chọn và kiểm gói, chữ ký mở kho, sao lưu và phục hồi để dựng lại B1/B2.
+- **Đã xong** Rebase lên `d437958`. Hai hồi quy tại `6389a89` đọc dấu nguồn cũ có metadata và mã thao tác `NULL`, mở lại Truyện chỉ tham chiếu X và tạo Truyện mới khi Truyện cũ sở hữu bản sao. Ô B3 đã bỏ tick. Việc dùng chung hàm tạo lỗi theo #324.
+- **Kiểm** `cargo test -p lilikan-core a34_` đạt 8/8. Qua fmt, clippy, cargo test (989 đạt, 3 bỏ qua theo bộ thử), bộ kiểm Python và pnpm check/lint/format cục bộ. Hai ca tạm chạy `cargo test -p lilikan-core a34_review_open_` đỏ đúng điểm: B1 `io.unreadable` vì thiếu bản ghi trao đổi sau khi thêm tham chiếu, B2 phục hồi được Y rồi đọc 0 dấu nguồn. Kết quả CI của đầu nhánh xem ở Checks trên PR #354.
+- **Tự kiểm §4** Đã đọc các quyết định TL. Ca B1 có lượt đối chứng trước khi thêm và sau khi gỡ. Ca B2 đi qua công bố và phục hồi thật với X ngoài gói. Bất biến cần giữ là gói phục hồi đủ X và tham chiếu ở B1, đủ dấu nguồn của Y ở B2. Phần codec thuộc đúng chủ bảng.
+- **Còn mở** B1 chờ codec M1 và điểm nối N1. B2 chờ codec N1. Hai ca vẫn chặn nghiệm thu theo quyết định TL. B3 chờ CI đủ job. Lối đọc `&Connection` thuộc lượt tích hợp P-M17.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 
-- Sổ chủ bảng đánh dấu `provenance` đóng gói theo phạm vi. Codec gói hiện bỏ qua bảng này. Có giao phiếu kiểm bảo toàn dấu nguồn qua sao lưu và phục hồi trước khi nối P-M17?
-- Hàm liệt kê giữ `&Transaction` theo phiếu. Khi nối P-M17 vào luồng chỉ đọc, có cần mở điểm nối giao dịch đọc cho mô-đun? `Vault::read` hiện trao `&Connection`.
+Mã phiếu riêng nào sẽ theo dõi B1 và B2?
