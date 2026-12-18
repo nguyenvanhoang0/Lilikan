@@ -35,9 +35,14 @@ fn test_vault_stage(marker: &str, role: &str, last_stage: &str) {
     )
     .expect_err("held vault marker unexpectedly appeared");
     let log = failure.to_string();
-    let stage = format!("{role} alive, last stage {last_stage}");
-    assert!(log.contains(&stage), "{marker}: missing {stage}: {log}");
-    assert!(log.contains("job_enrolled=Some("), "{marker}: {log}");
+    let stage = format!("startup stage {last_stage}");
+    assert!(
+        log.lines()
+            .any(|line| line.starts_with(&format!("{role} alive"))
+                && line.contains(&stage)
+                && line.contains("job_enrolled=Some(")),
+        "{marker}: missing {stage}: {log}"
+    );
 }
 
 // Nghiệm thu P-B52, ca 1: hai điểm chờ của B17 thuộc hai tiến trình khác nhau.
@@ -66,7 +71,8 @@ fn test_prepared_stage(mode: &str) {
     assert_eq!(failure.category, "cham_khoi_dong");
     let log = failure.to_string();
     for evidence in [
-        "A alive, last stage enrolled",
+        "A alive, last stage spawned",
+        "startup stage enrolled",
         "job_enrolled=Some(",
         "webview_loaded=None",
         "prepared=None",

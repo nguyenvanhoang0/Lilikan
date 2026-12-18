@@ -35,6 +35,18 @@ impl Startup {
             *mark = mark.filter(|at| *at < elapsed);
         }
     }
+
+    fn stage(&self) -> Option<&'static str> {
+        [
+            (self.webview_loaded, "webview_loaded"),
+            (self.webview_built, "webview_built"),
+            (self.webview_requested, "webview_requested"),
+            (self.fixture_entered, "fixture_entered"),
+            (self.job_enrolled, "enrolled"),
+        ]
+        .into_iter()
+        .find_map(|(at, stage)| at.map(|_| stage))
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -82,16 +94,6 @@ impl fmt::Display for Reading {
             "started"
         } else if self.prepared.is_some() {
             "prepared"
-        } else if self.startup.webview_loaded.is_some() {
-            "webview_loaded"
-        } else if self.startup.webview_built.is_some() {
-            "webview_built"
-        } else if self.startup.webview_requested.is_some() {
-            "webview_requested"
-        } else if self.startup.fixture_entered.is_some() {
-            "fixture_entered"
-        } else if self.startup.job_enrolled.is_some() {
-            "enrolled"
         } else {
             "spawned"
         };
@@ -127,6 +129,11 @@ impl fmt::Display for Reading {
                 mark(job.started),
                 mark(job.compiled)
             )?;
+        }
+        // P-B37 dùng last stage cho trạng thái fixture. Các mốc bên trong
+        // startup vẫn hữu ích khi fixture chưa prepared hoặc đã thoát.
+        if let Some(startup_stage) = self.startup.stage() {
+            write!(log, ", startup stage {startup_stage}")?;
         }
         write!(
             log,
