@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Tách từ dự kiến P-B25 (18/12), phần ED-07. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`.
 
 - **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md), [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md) (thẻ việc nền dùng chung); **Mở khóa** —
+- **Cần có trước** [P-A39](P-A39-xuat-markdown-hoi-truoc-khi-thay-tep.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md), [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md) (thẻ việc nền dùng chung); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -46,9 +46,10 @@ Chỉ các mã MHT (MHT-02, MHT-06).
 ## Nghiệm thu
 
 - [ ] Chương mẫu của P-A19 (tiêu đề, dấu phân cảnh, ngắt dòng cứng, chữ NFD): chuỗi `vault_chapter_markdown_get` trả và chuỗi trong clipboard trùng byte với tệp lõi P-A19 xuất cho cùng revision.
-- [ ] Sao chép văn bản thuần: không còn ký hiệu Markdown, ranh giới đoạn là một dòng trống.
+- [ ] Sao chép văn bản thuần theo cách Ctrl+C của editor (P-B25): mỗi đoạn một dòng, đoạn rỗng là dòng trống, không còn ký hiệu Markdown. Chép thuần rồi dán thuần vào Chương trống ra cùng số đoạn.
 - [ ] Đang có thay đổi chưa lưu: lệnh sao chép chờ lượt lưu và chép bản vừa lưu.
-- [ ] Xuất: thẻ việc nền hiện tiến độ; hủy hộp chọn thì không gọi lệnh.
+- [ ] Xuất: hộp chọn thư mục (không phải «Lưu thành…»); tên tệp theo Bất biến 3 của P-A19; thẻ việc nền hiện tiến độ và tên tệp đã tạo; hủy hộp chọn thì không gọi lệnh.
+- [ ] Tệp cùng tên đã có (P-A39 trả `conflict.state` kèm tên tệp): hỏi «Thay tệp cũ?»; đồng ý thì gửi lại với cờ thay, không thì không ghi.
 - [ ] **Người kiểm:** trên Windows, xuất một Chương thật và mở tệp bằng Notepad, dán bản sao chép vào Word.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
