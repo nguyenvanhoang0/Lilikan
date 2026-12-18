@@ -2,19 +2,21 @@ use std::{
     cell::Cell,
     num::NonZeroUsize,
     sync::atomic::{AtomicBool, Ordering},
+    time::Duration,
 };
 
 use super::*;
 use crate::{
     common::{
         breakpoint::{is_breakpoint, with_breakpoints},
-        clock::SystemClock,
+        clock::{Clock, SystemClock, TestClock},
+        file_ops::Fault,
     },
     foundation::{
         n1_vault::{
             import::{
                 resume::proof_path,
-                staging::{StageControl, stage},
+                staging::{StageControl, stage, stage_with_clock},
             },
             jobs::JobPhase,
             package::{PackageScope, RestoreCodecRegistry},
@@ -440,4 +442,167 @@ fn keeps_unproven_stage_and_rejects_changed_request() {
     assert_eq!(result.unwrap_err().code, "conflict.state");
     assert_eq!(state(&target), original);
     assert!(staged_path(&target, job).is_dir());
+}
+
+// B1: dọn dở có thể mất dấu nguồn trong khi căn cứ yêu cầu và kết quả vẫn bền.
+#[test]
+fn review_b1_replays_done_after_partial_cleanup() {
+    let source = Fixture::new();
+    let replacement = Fixture::new();
+    let target = receiver();
+    let (zip, chapters) = compressed_story(&source);
+    let (different, _) = compressed_story(&replacement);
+    let job = Uuid::new_v4();
+    let directory = staged_path(&target, job);
+    let request_proof = proof_path(&directory);
+    let request = ImportRequest::default();
+
+    let point = "import.after_final_commit";
+    let (result, visits) = with_breakpoints(&[(point, NonZeroUsize::MIN)], || {
+        import(&target, &zip, job, &request)
+    })
+    .unwrap();
+    assert!(is_breakpoint(&result.unwrap_err(), point));
+    assert_eq!(visits[point], 1);
+    let done = target.vault().job_status(job).unwrap();
+    assert_eq!(done.phase, JobPhase::Done);
+    assert!(done.receipt.is_some());
+    let before = state(&target);
+    assert_eq!(before.0, chapters);
+    assert_eq!(before.2, 1);
+    let proof_before = fs::read(&request_proof).unwrap();
+
+    // Dựng đúng trạng thái sau khi đã xóa các con nhưng chưa xóa thư mục job.
+    fs::remove_dir_all(directory.join("package")).unwrap();
+    fs::remove_file(directory.join("source.json")).unwrap();
+    assert!(fs::read_dir(&directory).unwrap().next().is_none());
+
+    let changed = ImportRequest {
+        decisions: [(chapters[0], ImportDecision::KeepLocal)].into(),
+        ..ImportRequest::default()
+    };
+    let wrong_manifest = manifest_only(|| import(&target, &different, job, &request)).unwrap_err();
+    let wrong_request = manifest_only(|| import(&target, &zip, job, &changed)).unwrap_err();
+    assert!(fs::read_dir(&directory).unwrap().next().is_none());
+    assert_eq!(fs::read(&request_proof).unwrap(), proof_before);
+    assert_eq!(state(&target), before);
+
+    fs::remove_file(&request_proof).unwrap();
+    let unowned = manifest_only(|| import(&target, &zip, job, &request)).unwrap_err();
+    assert_eq!(unowned.code, "conflict.state");
+    assert_eq!(
+        unowned.detail.as_deref(),
+        Some("Import staging ownership proof is missing")
+    );
+    assert!(fs::read_dir(&directory).unwrap().next().is_none());
+    assert_eq!(state(&target), before);
+    fs::write(&request_proof, proof_before).unwrap();
+
+    let replay = manifest_only(|| import(&target, &zip, job, &request)).unwrap();
+    assert_eq!(wrong_manifest.code, "conflict.state");
+    assert_eq!(
+        wrong_manifest.detail.as_deref(),
+        Some("Import package has changed")
+    );
+    assert_eq!(wrong_request.code, "conflict.state");
+    assert_eq!(
+        wrong_request.detail.as_deref(),
+        Some("Import request differs from the staged request")
+    );
+    assert_eq!(replay.status.phase, JobPhase::Done);
+    assert_eq!(replay.status.receipt, done.receipt);
+    assert_eq!(replay.status.item_count, done.item_count);
+    assert_eq!(state(&target), before);
+    assert!(!directory.exists());
+    assert!(!request_proof.exists());
+}
+
+// B2: lỗi quyền trên byte nguồn ở bước nhập đi qua bộ ánh xạ tệp của gói.
+#[cfg(unix)]
+#[test]
+fn review_b2_maps_denied_archive_open_after_preview() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let source = Fixture::new();
+    let target = receiver();
+    let (zip, _) = compressed_story(&source);
+    basic_preview(&target, &zip).unwrap();
+    let before = state(&target);
+    let files = listing(&target);
+    let original_mode = fs::metadata(&zip).unwrap().permissions();
+    fs::set_permissions(&zip, fs::Permissions::from_mode(0o000)).unwrap();
+    // Tiến trình đặc quyền có thể đọc mode 000, khi đó dùng ca tiêm PermissionDenied.
+    if fs::File::open(&zip).is_ok() {
+        fs::set_permissions(&zip, original_mode).unwrap();
+        return;
+    }
+    let result = stage_import_package(
+        target.vault(),
+        &zip,
+        Uuid::new_v4(),
+        &RestoreCodecRegistry::default(),
+    );
+    fs::set_permissions(&zip, original_mode).unwrap();
+    let error = result
+        .err()
+        .expect("opening a ZIP with denied access succeeded");
+    assert_eq!(error.code, "io.permission");
+    assert_eq!(state(&target), before);
+    assert_eq!(listing(&target), files);
+}
+
+// B2: cùng thao tác mở tệp nhận cả lỗi không thử lại và lỗi khóa chia sẻ.
+#[test]
+fn review_b2_retries_archive_open_only_for_sharing_locks() {
+    let source = Fixture::new();
+    let target = receiver();
+    let (zip, _) = compressed_story(&source);
+    let before = state(&target);
+    let files = listing(&target);
+    let point = "import.zip_open";
+    let codecs = RestoreCodecRegistry::default();
+    for (faults, visits, wait, expected_code) in [
+        (vec![Fault::PermissionDenied], 1, 0, Some("io.permission")),
+        (vec![Fault::SharingViolation; 2], 3, 300, None),
+        (
+            vec![Fault::SharingViolation; 5],
+            5,
+            3_000,
+            Some("op.timeout"),
+        ),
+    ] {
+        let clock = TestClock::new(1);
+        let schedule = faults
+            .into_iter()
+            .enumerate()
+            .map(|(index, fault)| (point, NonZeroUsize::new(index + 1).unwrap(), fault))
+            .collect::<Vec<_>>();
+        let job = Uuid::new_v4();
+        let (result, observed) = with_faults(&schedule, || {
+            stage_with_clock(target.vault(), &zip, job, &codecs, &clock)
+        })
+        .unwrap();
+        assert_eq!(observed[point], visits);
+        assert_eq!(clock.monotonic_elapsed(), Duration::from_millis(wait));
+        if let Some(code) = expected_code {
+            let error = result
+                .err()
+                .expect("staging succeeded after a terminal open error");
+            assert_eq!(error.code, code);
+            assert_eq!(error.retry, code == "op.timeout");
+            if code == "op.timeout" {
+                assert_eq!(
+                    error.detail.as_deref(),
+                    Some(r#"{"reason":"share_violation"}"#)
+                );
+            }
+            assert_eq!(listing(&target), files);
+        } else {
+            let staged = result.unwrap();
+            assert_eq!(staged.directory(), staged_path(&target, job));
+            assert!(staged.directory().is_dir());
+            fs::remove_dir_all(staged.directory()).unwrap();
+        }
+        assert_eq!(state(&target), before);
+    }
 }

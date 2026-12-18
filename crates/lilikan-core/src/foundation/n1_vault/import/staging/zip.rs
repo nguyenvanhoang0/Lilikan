@@ -23,7 +23,7 @@ use crate::{
             archive::{ZipSource, check_cancel, io_error, open_zip},
             directory::validate_location,
             limits::Limits,
-            resume::{exists, job_status, require_owned_directory},
+            resume::{completed_codec_names, exists, job_status, require_owned_directory},
         },
         jobs::JobPhase,
         package::{
@@ -54,27 +54,24 @@ pub(super) fn stage_zip(
 ) -> Result<StagedImport, AppError> {
     let clock = control.clock;
     validate_location(path)?;
-    let mut zip = open_zip(path, limits, &mut ZipProbe::default(), control.cancel)?;
+    let mut zip = open_zip(
+        path,
+        limits,
+        &mut ZipProbe::default(),
+        control.cancel,
+        Some(clock),
+    )?;
     let manifest = zip.read_manifest(limits)?;
     let proof = SourceProof {
         job_id,
         manifest_sha256: Sha256::digest(zip.manifest_bytes()).into(),
     };
     let job = job_status(vault, job_id)?;
-    let is_staged = exists(&directory, clock)?;
-    if is_staged {
-        require_source_proof(&directory, &proof, clock)?;
-    }
     if let Some(done) = job.as_ref().filter(|status| status.phase == JobPhase::Done) {
+        // Dọn dở có thể đã xóa dấu nguồn. P-A26 đối chiếu yêu cầu và quyền dọn
+        // bằng căn cứ yêu cầu còn giữ ngoài thư mục cùng biên nhận đã commit.
         require_receipt_source(vault, &manifest, &proof)?;
-        let unsupported_codecs = done
-            .receipt
-            .as_ref()
-            .and_then(|report| report.get("unsupported_codecs"))
-            .and_then(|codecs| serde_json::from_value(codecs.clone()).ok())
-            .ok_or_else(|| {
-                AppError::new("db.integrity").with_detail("Invalid import codec receipt")
-            })?;
+        let unsupported_codecs = completed_codec_names(done)?;
         return Ok(StagedImport {
             directory,
             source: ImportSource::Completed {
@@ -87,7 +84,8 @@ pub(super) fn stage_zip(
         });
     }
     let package_path = directory.join(PACKAGE_DIRECTORY);
-    let package = if is_staged {
+    let package = if exists(&directory, clock)? {
+        require_source_proof(&directory, &proof, clock)?;
         require_owned_directory(&package_path, clock)?;
         let package = open_package_for_restore(&package_path, codecs, clock)?;
         if package.manifest_sha256 != proof.manifest_sha256 {

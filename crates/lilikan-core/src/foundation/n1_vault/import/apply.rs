@@ -21,7 +21,7 @@ use super::{
     StagedImport, foreign,
     reconcile::{Reconciliation, apply_head},
     records::{self, CompareRows, Match, require_uuid, text, unreadable, uuid},
-    resume::{ImportProof, job_status},
+    resume::{ImportProof, completed_codec_names, job_status},
 };
 use crate::{
     common::{UtcMs, clock::SystemClock, error::AppError},
@@ -90,14 +90,7 @@ pub fn vault_import_with_cancel(
     let previous = job_status(vault, staged.job_id)?;
     let has_job = previous.is_some();
     if let Some(status) = previous.filter(|status| status.phase == JobPhase::Done) {
-        let unsupported_codecs = status
-            .receipt
-            .as_ref()
-            .and_then(|report| report.get("unsupported_codecs"))
-            .and_then(|codecs| serde_json::from_value(codecs.clone()).ok())
-            .ok_or_else(|| {
-                AppError::new("db.integrity").with_detail("Invalid import codec receipt")
-            })?;
+        let unsupported_codecs = completed_codec_names(&status)?;
         proof.finish(vault, &staged, &status, &clock)?;
         return Ok(ImportResult {
             scope,
