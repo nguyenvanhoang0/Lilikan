@@ -594,9 +594,11 @@ fn hits_in(vault: &Vault, context: ContextId, text: &str) -> Vec<Uuid> {
             query: text,
             scope: SearchScope::Context(context),
             limit: NonZeroU32::new(20).unwrap(),
+            doc_kinds: None,
         },
     )
     .unwrap()
+    .hits
     .into_iter()
     .filter(|hit| hit.source_kind == "wiki_profile")
     .map(|hit| hit.source_id)

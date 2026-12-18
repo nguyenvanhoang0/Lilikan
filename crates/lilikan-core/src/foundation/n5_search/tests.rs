@@ -27,10 +27,11 @@ use crate::foundation::{
 
 use super::index::consumer_state;
 use super::{
-    SearchIndex, SearchProjectors, SearchQueryReq, SearchScope, search_query, search_status,
-    update_search_index,
+    SearchCounts, SearchDocKind, SearchIndex, SearchProjectors, SearchQueryReq, SearchScope,
+    search_query, search_status, update_search_index,
 };
 
+mod counts;
 mod projectors;
 mod rebuild_faults;
 mod rebuild_jobs;
@@ -148,9 +149,11 @@ impl Workspace {
                 query: text,
                 scope: SearchScope::Context(self.context),
                 limit,
+                doc_kinds: None,
             },
         )
         .unwrap()
+        .hits
     }
 }
 
@@ -550,6 +553,18 @@ fn hides_disabled_module_sources_and_keeps_their_postings() {
     let before = workspace.query("ho so");
     assert_eq!(before.len(), 1);
     assert_eq!(before[0].source_id, object);
+    let filtered = search_query(
+        workspace.vault(),
+        SearchQueryReq {
+            query: "ho so",
+            scope: SearchScope::Context(workspace.context),
+            limit: BATCH_LIMIT,
+            doc_kinds: Some(vec![SearchDocKind::Chapter]),
+        },
+    )
+    .unwrap();
+    assert_eq!(filtered.hits, before);
+    assert_eq!(filtered.counts, SearchCounts::default());
 
     set_level(ModuleLevel::Off);
     workspace.update();

@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C18`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C18`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 30–240 | 30–240 | 848 |
+| 1 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 30–315 | 30–315 | 1.076 |
 | 2 | `docs/thiet-ke/van-ban/B5-Tim-toan-kho.md` | Kết quả và số đếm | 69–87 | 381 |
 | 3 | `docs/phieu/P-B27-man-tim-kiem-co-ban-nang-cao-theo-b5.md` | Miền hỗ trợ › khối Đã chốt 18/12 | 59–67 | 177 |
 
@@ -38,19 +38,19 @@ Chỉ các mã MHT (MHT-02, MHT-04). Chỉ mục đang dựng lại: số đếm
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Lọc Loại bản thảo trong truy vấn
-- [ ] Số đếm toàn phạm vi
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Lọc Loại bản thảo trong truy vấn
+- [x] Số đếm toàn phạm vi
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu: giới hạn 50, 120 đoạn khớp → 50 hit, số đếm đúng toàn phạm vi; lọc `chapter` không còn hit Nháp và `drafts_matched` = 0.
-- [ ] Lọc `draft` khi 60 hit Chương đứng trước hit Nháp trong thứ tự xếp: vẫn trả đủ hit Nháp (lọc trước giới hạn).
-- [ ] Chương đã Lưu trữ không vào `chapters_in_scope`; phạm vi Quyển chỉ đếm Chương của Quyển đó.
-- [ ] Một Chương đã Lưu trữ có đoạn khớp (Doc của nó vẫn `active`): không có hit, `chapters_matched` và `segments` không tính.
-- [ ] Doc dàn ý của Chương 2 có đoạn khớp: lọc `chapter` không trả hit này; `segments` không tính nó.
-- [ ] Truy vấn rỗng: không hit, mọi số đếm 0.
+- [x] Ca ở Mục tiêu: giới hạn 50, 120 đoạn khớp → 50 hit, số đếm đúng toàn phạm vi; lọc `chapter` không còn hit Nháp và `drafts_matched` = 0.
+- [x] Lọc `draft` khi 60 hit Chương đứng trước hit Nháp trong thứ tự xếp: vẫn trả đủ hit Nháp (lọc trước giới hạn).
+- [x] Chương đã Lưu trữ không vào `chapters_in_scope`; phạm vi Quyển chỉ đếm Chương của Quyển đó.
+- [x] Một Chương đã Lưu trữ có đoạn khớp (Doc của nó vẫn `active`): không có hit, `chapters_matched` và `segments` không tính.
+- [x] Doc dàn ý của Chương 2 có đoạn khớp: lọc `chapter` không trả hit này; `segments` không tính nó.
+- [x] Truy vấn rỗng: không hit, mọi số đếm 0.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

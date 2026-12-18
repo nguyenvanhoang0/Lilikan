@@ -187,7 +187,8 @@ pub fn search_ideas(
             query: text,
             scope: SearchScope::Context(context_id),
             limit: NonZeroU32::MAX,
-        })?;
+            doc_kinds: None,
+        })?.hits;
         let mut ideas = HashSet::new();
         let mut docs = HashSet::new();
         for hit in hits {

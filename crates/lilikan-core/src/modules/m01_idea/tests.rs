@@ -307,9 +307,11 @@ fn archives_and_restores_idea_and_body() {
                         .unwrap()
                 ),
                 limit: LIMIT,
+                doc_kinds: None,
             }
         )
         .unwrap()
+        .hits
         .iter()
         .any(|hit| hit.source_id == id)
     );
@@ -560,9 +562,11 @@ fn disabled_quick_ideas_preserve_title_body_and_tag_search() {
                     query: term,
                     scope: SearchScope::Context(context_id),
                     limit: LIMIT,
+                    doc_kinds: None,
                 },
             )
-            .unwrap();
+            .unwrap()
+            .hits;
             assert_eq!(matches.iter().any(|hit| hit.source_id == id), enabled);
         }
     }

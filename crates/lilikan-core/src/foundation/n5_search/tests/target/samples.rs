@@ -189,9 +189,11 @@ fn run_queries(workspace: &Workspace, queries: &[Query], docs: &[LoadedDoc], sta
                     query: &query.text,
                     scope: SearchScope::Doc(doc.target.context_id, doc.target.doc_id),
                     limit: BATCH_LIMIT,
+                    doc_kinds: None,
                 },
             )
-            .unwrap();
+            .unwrap()
+            .hits;
             for hit in hits {
                 let opened = exact(workspace, &hit);
                 assert_eq!(opened.status, SearchTargetStatus::Matched, "{}", query.id);
@@ -302,9 +304,11 @@ fn opens_all_d04_sample_query_destinations() {
             query: &moved.sample.paragraphs[0],
             scope: SearchScope::Doc(moved.target.context_id, moved.target.doc_id),
             limit: BATCH_LIMIT,
+            doc_kinds: None,
         },
     )
     .unwrap()
+    .hits
     .remove(0);
     move_docs(&workspace, &stories, &mut docs, true);
     assert_eq!(
