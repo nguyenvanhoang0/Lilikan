@@ -6,6 +6,7 @@ mod empty_items;
 mod progress;
 pub(super) mod rebuild_rows;
 pub(crate) mod review;
+pub mod shared_refs;
 mod storage;
 mod story;
 mod structure;

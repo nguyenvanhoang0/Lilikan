@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md) (ý tưởng Dùng chung và bản sao), phiếu Wiki theo phạm vi (P-M27, dự kiến), bộ danh sách mặc định Chép hoặc Tham chiếu ([P-T12](P-T12-thiet-ke-cai-dat-con-lai.md) mục 3).
 - **Bản sửa của** Không có. Tách 17/12: `scope_shared_refs` (N2) và `provenance` (N1) chưa có ca dùng ghi.
 
-- **Làn** A · **Bước** Đợt 3 (7A, 7B) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (7A, 7B) · **Cỡ** M · **Hạng** Thường · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** không; **Mở khóa** P-M17, P-M27 (dự kiến)
 
 ## Mục lục đọc
@@ -38,20 +38,24 @@ Chỉ các mã MHT. **Ngoài miền:** tham chiếu giữa hai Truyện (không 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Tham chiếu Dùng chung
-- [ ] Dấu nguồn
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Tham chiếu Dùng chung
+- [x] Dấu nguồn
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] X ở Thư viện, tham chiếu từ A và B: nơi dùng X ra A, B; danh sách của A có X.
-- [ ] Tham chiếu X từ A lần hai: một hàng.
-- [ ] Tham chiếu một đối tượng thuộc Truyện B từ A: `input.invalid`.
-- [ ] X Lưu trữ: tham chiếu cũ còn liệt kê kèm tình trạng; tham chiếu mới bị từ chối.
-- [ ] Ghi dấu nguồn `copy` X → Y; gửi lại cùng `operation_id`: một hàng; đọc nguồn của Y ra X.
-- [ ] Bên gọi hủy giao dịch: không còn hàng nào.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] X ở Thư viện, tham chiếu từ A và B: nơi dùng X ra A, B; danh sách của A có X.
+- [x] Tham chiếu X từ A lần hai: một hàng.
+- [x] Tham chiếu một đối tượng thuộc Truyện B từ A: `input.invalid`.
+- [x] X Lưu trữ: tham chiếu cũ còn liệt kê kèm tình trạng; tham chiếu mới bị từ chối.
+- [x] Ghi dấu nguồn `copy` X → Y; gửi lại cùng `operation_id`: một hàng; đọc nguồn của Y ra X.
+- [x] Bên gọi hủy giao dịch: không còn hàng nào.
+- B1 (MHT-02/05) chuyển sang [P-M32](P-M32-codec-y-tuong-trong-goi.md) (quyết định TL 18/12). Ca sao lưu và phục hồi Truyện B phải giữ tham chiếu và đủ dữ liệu của Ý tưởng X ở Thư viện. Ca đỏ chờ P-M32.
+- B2 (MHT-02/05) chuyển sang [P-A37](P-A37-dau-nguon-va-tham-chieu-dung-chung-qua-goi.md) (quyết định TL 18/12). Ca phục hồi gói Truyện chứa bản sao Y phải giữ dấu `copy`, ID và loại của nguồn X, kể cả khi X nằm ngoài gói. Ca đỏ chờ P-A37.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (B3).
+
+Luồng tham chiếu Ý tưởng Dùng chung của P-M17 chỉ bật cho tác giả sau khi cả P-M32 và P-A37 đã gộp.
 
 ## Không làm
 
@@ -59,3 +63,10 @@ Sao chép nội dung (mỗi mô-đun tự chép bảng của mình); giao diện
 
 ## Bàn giao
 
+- **Đã đọc** 6/6 mục bước + 4/4 mục phiếu. Đọc thêm phạm vi và Nghiệm thu của P-A34, đoạn phụ thuộc và nghiệm thu trong P-M32/P-A37, và `duyet-pr.md` §1 để đối chiếu việc chuyển ca, cổng P-M17 và quy tắc CI Windows của quyết định TL 18/12.
+- **Đã xong** Rebase lên `4f2a94a`. Chuyển B1 sang P-M32, B2 sang P-A37 theo #375. Hai hồi quy tại `f654c2b` bảo toàn việc đọc dấu nguồn cũ và mở lại Truyện chỉ có tham chiếu Dùng chung. Hàm tạo lỗi dùng chung theo #324.
+- **Kiểm** Tám ca `a34_` đạt. Fmt, clippy, cargo test (1.037 đạt, 3 bỏ qua theo bộ thử), các bộ kiểm Python và pnpm check/lint/format đều đạt cục bộ. Kết quả CI của đầu nhánh xem ở Checks trên PR #354.
+- **Tự kiểm §4** Đã đọc các quyết định TL. Giữ bằng chứng từ `cargo test -p lilikan-core a34_review_open_`: B1 đỏ khi kiểm gói trước công bố sau khi thêm tham chiếu vì thiếu bản ghi trao đổi, B2 phục hồi được Y rồi đọc 0 dấu nguồn. Hai ca chờ phiếu nhận việc để kiểm trọn bất biến về phụ thuộc của gói và dấu nguồn với X ngoài gói. Đối chiếu nơi gọi cho thấy P-A34 hiện chỉ cung cấp hàm lõi.
+- **Đã gộp** PR #354 (`10e6e15`), lethihaha Đạt vòng 2 trên `f120184`, [CI 5/5](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50223124561).
+- **Còn mở** P-M17 chỉ bật luồng tham chiếu Ý tưởng Dùng chung sau khi cả P-M32 và P-A37 gộp. Điểm đọc `&Connection` thuộc lượt tích hợp luồng chỉ đọc của P-M17. B3 theo quy tắc tạm CI Windows tới khi P-B52 gộp.
+- **Tiêu hao** 3 phiên có sửa phiếu. Chưa có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.

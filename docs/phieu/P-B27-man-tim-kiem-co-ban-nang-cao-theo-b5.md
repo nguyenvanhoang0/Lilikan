@@ -85,6 +85,7 @@ Không migration. Bản mẫu chỉ ở `app/`.
 - [x] Ca: bàn phím (↑ ↓ ← →, Tab) tới đủ điều khiển; năm chủ đề đọc được.
 - [ ] **Người kiểm:** chủ dự án xem trên Windows (độ mượt khi gõ, hình theo B5); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md). (chờ người kiểm)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (xem Checks trên PR)
+  - Để trống theo quy tắc tạm CI Windows (`duyet-pr.md` §1): CI 4/5 trên `591ee3c`, job Lõi Rust Windows chỉ đỏ ở nhóm ca b17, b33, b34 sau hai lần chạy lại, cùng các ca đỏ trên `main`; PR không chạm `src-tauri`. Các lệnh kiểm khác đạt (duyệt vòng 2 của Hà). Ghi 18/12 khi chủ dự án nói gộp.
 
 ## Không làm
 

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-18 10:40 (UTC+07:00)
 - **Ảnh hưởng đến** `search_query` (lệnh, kiểu TS sinh), màn B5 của [P-B27](P-B27-man-tim-kiem-co-ban-nang-cao-theo-b5.md), [P-B29](P-B29-noi-man-tim-lenh-that.md).
-- **Bản sửa của** Không có. Tách từ dòng Cần chốt (a), (b) của P-B27, chủ dự án chốt 18/12.
+- **Bản sửa của** Không có. Tách từ dòng Cần chốt (a), (b) của P-B27, chủ dự án chốt 18/12. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`.
 
 - **Làn** C · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-B29](P-B29-noi-man-tim-lenh-that.md)
@@ -23,13 +23,14 @@ Dòng đếm của màn Tìm đúng khi kết quả vượt giới hạn: phạm
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n5_search/` (query và bộ thử). Kiểu TS sinh lại nếu đổi kiểu công khai.
+`crates/lilikan-core/src/foundation/n5_search/` (query, `resolve_doc` và bộ thử). Kiểu TS sinh lại nếu đổi kiểu công khai.
 
 ## Hợp đồng
 
-- `SearchQueryReq` thêm `doc_kinds: Option<Vec<DocKind>>` theo `[n5.search] doc_kind` (`chapter`, `draft`); `None` là cả hai. Lọc trong lõi, trước khi cắt `limit`. Hit không phải Doc (hồ sơ Wiki…) không bị lọc bởi trường này.
-- Kết quả thêm `counts`: `segments` (tổng đoạn Doc khớp sau lọc), `chapters_matched` (số Chương có ít nhất một đoạn khớp), `chapters_in_scope` (số Chương chưa Lưu trữ trong phạm vi, mẫu số), `drafts_matched` (số Nháp có khớp; không vào mẫu số). Tính trên toàn phạm vi trong cùng ảnh chụp đọc với danh sách hit, không trên phần đã cắt.
-- Tên kiểu Rust người làm chọn; tên trường JSON đúng như trên (`lenh_nen_v0.toml`, TL 18/12). Không đổi `SearchHit`.
+- `SearchQueryReq` thêm `doc_kinds: Option<Vec<SearchDocKind>>` theo `[n5.search] doc_kind` (`chapter`, `draft`). Kiểu riêng `SearchDocKind` (TL 18/12), không dùng `n3_editor::DocKind` (prose, outline, material, body). `chapter` là Doc `prose` vai `main` hoặc `part` trong `chapter_docs`; `draft` là Doc `prose` chỉ đặt ở `doc_placements`, không thuộc Chương nào. Doc dàn ý, tư liệu và Doc vai `translation` không thuộc giá trị nào: có `doc_kinds` thì bị lọc bỏ, `None` thì giữ như hiện nay; không vào `counts` trong mọi trường hợp. Lọc trong lõi, trước khi cắt `limit`. Hit không phải Doc (hồ sơ Wiki…) không bị lọc bởi trường này.
+- Hit của Doc thuộc Chương đã Lưu trữ bị bỏ khỏi danh sách hit và mọi số đếm, cùng điều kiện với mẫu số. Hiện `resolve_doc` chỉ lọc `lifecycle` của Doc, không lọc Chương; sửa ở đó (TL 18/12).
+- Kết quả thêm `counts`: `segments` (tổng đoạn Doc khớp sau lọc), `chapters_matched` (số Chương có ít nhất một đoạn khớp), `chapters_in_scope` (số Chương chưa Lưu trữ trong phạm vi, mẫu số; không đổi theo `doc_kinds` hay điều kiện khác, B5 sửa theo nghĩa này), `drafts_matched` (số Nháp có khớp; không vào mẫu số). Tính trên toàn phạm vi trong cùng ảnh chụp đọc với danh sách hit, không trên phần đã cắt.
+- Tên kiểu Rust của `counts` người làm chọn; tên trường JSON đúng như trên (`lenh_nen_v0.toml`, TL 18/12). Không đổi `SearchHit`.
 
 ## Miền hỗ trợ
 
@@ -47,6 +48,8 @@ Chỉ các mã MHT (MHT-02, MHT-04). Chỉ mục đang dựng lại: số đếm
 - [ ] Ca ở Mục tiêu: giới hạn 50, 120 đoạn khớp → 50 hit, số đếm đúng toàn phạm vi; lọc `chapter` không còn hit Nháp và `drafts_matched` = 0.
 - [ ] Lọc `draft` khi 60 hit Chương đứng trước hit Nháp trong thứ tự xếp: vẫn trả đủ hit Nháp (lọc trước giới hạn).
 - [ ] Chương đã Lưu trữ không vào `chapters_in_scope`; phạm vi Quyển chỉ đếm Chương của Quyển đó.
+- [ ] Một Chương đã Lưu trữ có đoạn khớp (Doc của nó vẫn `active`): không có hit, `chapters_matched` và `segments` không tính.
+- [ ] Doc dàn ý của Chương 2 có đoạn khớp: lọc `chapter` không trả hit này; `segments` không tính nó.
 - [ ] Truy vấn rỗng: không hit, mọi số đếm 0.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

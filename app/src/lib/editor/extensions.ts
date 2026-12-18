@@ -9,6 +9,7 @@ import Italic from "@tiptap/extension-italic";
 import Paragraph from "@tiptap/extension-paragraph";
 import Text from "@tiptap/extension-text";
 import { UndoRedo } from "@tiptap/extensions";
+import { closeHistory } from "@tiptap/pm/history";
 import type { Node as PmNode } from "@tiptap/pm/model";
 import {
   NodeSelection,
@@ -87,6 +88,21 @@ function idOf(node: PmNode): string | null {
   return typeof id === "string" && id.length > 0 ? id : null;
 }
 
+const isPaste = (transaction: Transaction) =>
+  transaction.docChanged && transaction.getMeta("uiEvent") === "paste";
+
+const PasteUndoRedo = UndoRedo.extend({
+  dispatchTransaction({ transaction, next }) {
+    if (!isPaste(transaction)) {
+      next(transaction);
+      return;
+    }
+    // Khép nhóm ở cả hai phía, kể cả khi lượt gõ hoặc dán kế tiếp đến cùng nhịp.
+    next(closeHistory(transaction));
+    if (!this.editor.isDestroyed) next(closeHistory(this.editor.state.tr));
+  },
+});
+
 // Trả giao dịch cấp ID cho khối chưa có hoặc trùng ID; null khi mọi khối đã có ID không trùng.
 // Khi trùng, khối mang ID đó ở trạng thái trước (theo bản đồ vị trí) giữ ID; bản sao nhận ID mới.
 export function assignBlockIds(
@@ -125,7 +141,9 @@ export function assignBlockIds(
     tr.setNodeAttribute(block.pos, "id", newBlockId());
     changed = true;
   }
-  return changed ? tr.setMeta("addToHistory", false) : null;
+  if (!changed) return null;
+  // ID của khối vừa dán thuộc bước dán để làm lại trả đúng cây đã báo lưu.
+  return transactions.some(isPaste) ? tr : tr.setMeta("addToHistory", false);
 }
 
 // Giữ `attrs.id` có sẵn và cấp ID cho đoạn mới sau mỗi giao dịch.
@@ -292,6 +310,6 @@ export function createExtensions(
     SceneBreak.configure({ backspace }),
     BlockId,
     // Độ sâu hoàn tác dùng mặc định của Tiptap đến phiếu thanh công cụ (quyết định 05/12).
-    UndoRedo,
+    PasteUndoRedo,
   ];
 }

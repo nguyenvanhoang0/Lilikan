@@ -17,4 +17,5 @@ Mỗi PR gộp theo chế độ khung tạm thêm một dòng. Tài khoản Clau
 | P-B38 | #267 | A0 `1797323672-45cb` | Màu ngón ở năm chủ đề, trạng thái rê/kéo và thanh 8 px khi bật Tương phản trên WebView2 Windows 10/11 | chưa duyệt |
 | P-B39 | #268 | A8 N12 `1797323672-45cb` | Catalog Picker chọn một/nhiều, rỗng và cửa sổ hẹp; đối chiếu màu, chữ và khoảng cách trên Windows/WebView2 | chưa duyệt |
 | P-B40 | #355 | A0/A19 `1797472615-e7f8`, bảng màu `1797408574-7b73` | Màu thanh, dải tiêu đề, logo và Tương phản cao của năm chủ đề trên Windows/WebView2; chữ thanh Ngà áp màu TL đã chỉnh | chưa duyệt |
+| P-B25 | #376 | T1 `1797521026-cef4` | Vùng viết và dấu phân cảnh sau dán trên WebView2. Bản sao dùng lề dọc 14 px cho dấu phân cảnh, editor hiện dùng `--space-6`. | chưa duyệt |
 | P-B27 | #381 | B5 `1797521026-cef4` (B5 đồng bộ `1797408574-7b73`) | Cơ bản, Nâng cao và dải mật độ, rỗng, lỗi đích, cửa sổ 360 px. Đối chiếu màu, khoảng cách và bố cục trên Windows/WebView2 theo B5 | chưa duyệt |
