@@ -22,12 +22,14 @@ pub mod search;
 pub mod section;
 mod shared_stamp;
 pub mod value;
+mod wiki_reader;
 
 #[cfg(test)]
 mod tests;
 
 pub use restore::{WikiProfileRecord, load_wiki_profile};
 pub use shared_stamp::shared_wiki_stamp;
+pub use wiki_reader::WikiReadProvider;
 
 const PROFILE_KIND: &str = "wiki_profile";
 const WIKI_FEATURE: &str = "wiki.prof";

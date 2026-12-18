@@ -49,17 +49,17 @@ Chỉ các mã MHT. Trong miền: vài nghìn hồ sơ, một nhánh chính. **N
 ## Tiến độ
 
 - [x] Ca đỏ theo Nghiệm thu
-- [ ] Cài bốn phương thức
-- [ ] Bộ ca khớp bản giả
+- [x] Cài bốn phương thức
+- [x] Bộ ca khớp bản giả
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Dữ liệu của `gia/wiki.v1.json` dựng bằng ca dùng thật: bốn phương thức trả kết quả trùng bản giả.
-- [ ] `profile_get` với 0 hoặc 501 ID: `input.invalid`; với một ID đã gộp: trả hồ sơ đích; với ID lạ: vào `missing`.
-- [ ] Hai hồ sơ «Alex»: `find_by_name("alex")` trả 2 ứng viên.
-- [ ] `profiles_list` limit 2 qua 3 trang, thêm một hồ sơ giữa trang 1 và 2: không lặp, không sót hồ sơ đã có.
-- [ ] Wiki tắt: bốn phương thức trả `contract.provider_off`.
+- [x] Dữ liệu của `gia/wiki.v1.json` dựng bằng ca dùng thật: bốn phương thức trả kết quả trùng bản giả.
+- [x] `profile_get` với 0 hoặc 501 ID: `input.invalid`; với một ID đã gộp: trả hồ sơ đích; với ID lạ: vào `missing`.
+- [x] Hai hồ sơ «Alex»: `find_by_name("alex")` trả 2 ứng viên.
+- [x] `profiles_list` limit 2 qua 3 trang, thêm một hồ sơ giữa trang 1 và 2: không lặp, không sót hồ sơ đã có.
+- [x] Wiki tắt: bốn phương thức trả `contract.provider_off`.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
