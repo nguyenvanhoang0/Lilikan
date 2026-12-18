@@ -236,6 +236,7 @@ interface SampleFault {
   readonly hold?: boolean;
   readonly after?: boolean;
   readonly reasonKey?: string;
+  readonly detail?: string;
 }
 
 interface SampleCallKey {
@@ -299,6 +300,7 @@ async function viaHook(
     if (fault?.code === undefined) return await run(req);
     if (fault.after) await run(req);
     const error = appError(fault.code);
+    if (fault.detail !== undefined) error.detail = fault.detail;
     if (fault.reasonKey !== undefined)
       error.fields = [{ field: "destination", reason_key: fault.reasonKey }];
     return await rejectWith(error);
@@ -389,34 +391,40 @@ export function sampleCommands(
       title: story.title,
     })),
   );
-  let missing = options.backup?.missing;
-  let lastOpened: VaultLastTarget | null =
-    missing === undefined
-      ? null
-      : { vault_folder: backup.folder(), folder_exists: false };
+  let hasVaultTarget = options.backup?.missing !== undefined;
+  const vaultTarget = (): VaultLastTarget | null =>
+    hasVaultTarget
+      ? {
+          vault_folder: backup.folder(),
+          folder_exists: backup.folderAvailable(),
+        }
+      : null;
   const commands: WritingCommands = {
     vaultLastGet: () =>
-      Promise.resolve({ last_opened: lastOpened, last_attempt: lastOpened }),
+      Promise.resolve({
+        last_opened: vaultTarget(),
+        last_attempt: vaultTarget(),
+      }),
     vaultOpen: ({ vault_folder }) => {
-      if (missing === "no-workspace" && vault_folder === null) {
+      if (
+        options.backup?.missing === "no-workspace" &&
+        !backup.folderAvailable() &&
+        vault_folder === null
+      ) {
         return rejectWith(appError("vault.not_found"));
       }
       backup.open(vault_folder);
-      if (vault_folder !== null) {
-        missing = undefined;
-      }
-      if (vault_folder !== null) {
-        lastOpened = { vault_folder, folder_exists: true };
-      }
+      if (vault_folder !== null) hasVaultTarget = true;
+      const target = vaultTarget();
       return Promise.resolve({
         status: "opened",
         vault_id: null,
         format_version: 1,
         unknown_capabilities: [],
         vault_status: {
-          folder_exists: missing === undefined,
-          vault_folder: lastOpened?.vault_folder ?? null,
-          folder_state: missing === undefined ? "ok" : "missing",
+          folder_exists: backup.folderAvailable(),
+          vault_folder: target?.vault_folder ?? null,
+          folder_state: backup.folderAvailable() ? "ok" : "missing",
           folder_error: null,
           read_only: false,
           last_backup_utc_ms: null,

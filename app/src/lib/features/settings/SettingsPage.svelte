@@ -1,7 +1,10 @@
 <script lang="ts">
   import { tick, untrack } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
-  import type { BackupGeneration } from "../../bridge/backup-commands";
+  import {
+    scopeKey,
+    type BackupGeneration,
+  } from "../../bridge/backup-commands";
   import type {
     BackupJobStatus,
     BackupListing,
@@ -26,6 +29,7 @@
     backupError,
     BACKUP_MARK,
     middlePath,
+    unansweredSubmission,
     type BackupErrorAction,
   } from "./backup-text";
 
@@ -46,7 +50,7 @@
 
   type Intent =
     | { kind: "backup"; row: ScopeRow; destination: string }
-    | { kind: "restore"; directory: string };
+    | { kind: "restore"; directory: string; folder: string | null };
 
   type Job = {
     intent: Intent;
@@ -69,10 +73,12 @@
   let journal = $state(true);
   let rows = $state.raw<ScopeRow[]>([]);
   let loading = $state(false);
+  let refreshId = 0;
   let settingBusy = $state(false);
   let settingsError = $state<AppError | null>(null);
   let errorOpen = $state(false);
   let restoreOpen = $state(false);
+  let restoreFolder = $state<string | null>(null);
   let restored = $state<string | null>(null);
   let job = $state.raw<Job | null>(null);
   let minimized = $state(false);
@@ -113,9 +119,10 @@
       : t("settings.restore.title"),
   );
 
-  function scopeKey(scope: BackupScope) {
-    return scope.kind === "library" ? scope.kind : scope.id;
-  }
+  const backupPaused = $derived(sample?.folderAvailable() === false);
+  const backupDisabled = $derived(
+    backupPaused || loading || !!polling || submitBusy,
+  );
 
   function markScope(scope: BackupScope, next: BackupListing["state"]) {
     rows = rows.map((row) =>
@@ -130,15 +137,22 @@
     errorOpen = true;
   }
 
-  async function refresh() {
-    if (!backup || !sample || loading) return;
+  async function refresh(savedDestination?: string) {
+    if (!backup || !sample || (loading && savedDestination === undefined))
+      return;
+    const id = ++refreshId;
     loading = true;
     try {
       const [location, include] = await Promise.all([
-        backup.cfgLocalGet({ key: "backup.destination", target: null }),
+        savedDestination ??
+          backup
+            .cfgLocalGet({ key: "backup.destination", target: null })
+            .then(({ value }) => value),
         backup.cfgLocalGet({ key: "journal.in_backup", target: null }),
       ]);
-      destination = location.value;
+      if (id !== refreshId) return;
+      if (location !== destination) rows = [];
+      destination = location;
       journal = include.value;
       const scopes: Omit<ScopeRow, "listing">[] = [
         { scope: fullScope, title: t("settings.backup.library") },
@@ -147,19 +161,20 @@
           title,
         })),
       ];
-      rows = await Promise.all(
+      const listings = await Promise.all(
         scopes.map(async (row) => ({
           ...row,
           listing: await backup.vaultBackupList({
             scope: row.scope,
-            destination: location.value,
+            destination: location,
           }),
         })),
       );
+      if (id === refreshId) rows = listings;
     } catch (reason) {
-      showSettingsError(reason);
+      if (id === refreshId) showSettingsError(reason);
     } finally {
-      loading = false;
+      if (id === refreshId) loading = false;
     }
   }
 
@@ -183,7 +198,9 @@
           value: path,
           op_id: newOpId(),
         });
+        if (value !== destination) rows = [];
         destination = value;
+        await refresh(value);
       }
     } catch (reason) {
       showSettingsError(reason);
@@ -217,7 +234,14 @@
   }
 
   async function submit(request: Intent) {
-    if (!backup || submitBusy || polling) return;
+    if (
+      !backup ||
+      submitBusy ||
+      polling ||
+      (request.kind === "backup" &&
+        (loading || sample?.folderAvailable() === false))
+    )
+      return;
     const key =
       request.kind === "backup"
         ? scopeKey(request.row.scope)
@@ -233,7 +257,8 @@
             ({ scope }) => scopeKey(scope) === scopeKey(intent.row.scope),
           )?.listing.state ?? intent.row.listing.state)
         : null;
-    if (intent.kind === "backup") markScope(intent.row.scope, "running");
+    if (intent.kind === "backup" && intent.destination === destination)
+      markScope(intent.row.scope, "running");
     try {
       let result: JobSubmission;
       if (intent.kind === "backup") {
@@ -247,13 +272,17 @@
       } else {
         result = await backup.vaultBackupRestore({
           package_directory: intent.directory,
-          vault_folder: null,
+          vault_folder: intent.folder,
           op_id: opId,
         });
       }
       unanswered.delete(key);
       if (result.status === "cancelled") {
-        if (intent.kind === "backup" && original)
+        if (
+          intent.kind === "backup" &&
+          original &&
+          intent.destination === destination
+        )
           markScope(intent.row.scope, original);
         job = null;
         return;
@@ -265,15 +294,10 @@
       };
     } catch (reason) {
       const error = asAppError(reason);
-      if (intent.kind === "backup") {
+      if (intent.kind === "backup" && intent.destination === destination) {
         markScope(intent.row.scope, "failed");
       }
-      if (
-        error.code === "op.timeout" &&
-        !error.fields?.some(
-          ({ reason_key }) => reason_key === "share_violation",
-        )
-      ) {
+      if (unansweredSubmission(error)) {
         unanswered.set(key, { intent, opId });
       } else {
         unanswered.delete(key);
@@ -291,7 +315,8 @@
   function finish(current: Job, status: BackupJobStatus) {
     if (current.intent.kind === "backup") {
       if (status.phase === "failed") {
-        markScope(current.intent.row.scope, "failed");
+        if (current.intent.destination === destination)
+          markScope(current.intent.row.scope, "failed");
       } else {
         void refresh();
       }
@@ -348,9 +373,26 @@
     }
   }
 
-  function startRestore() {
+  function startRestore(folder: string | null = null) {
     restored = null;
+    restoreFolder = folder;
     restoreOpen = true;
+  }
+
+  async function chooseRestoreFolder(current: Job) {
+    if (!sample || submitBusy) return;
+    submitBusy = true;
+    try {
+      const folder = await sample.chooseFolder("restore");
+      if (folder !== null && job === current) {
+        job = null;
+        startRestore(folder);
+      }
+    } catch (reason) {
+      showSettingsError(reason);
+    } finally {
+      submitBusy = false;
+    }
   }
 
   function jobAction(action: BackupErrorAction) {
@@ -363,7 +405,8 @@
           : current.intent,
       );
     } else if (action === "choose") {
-      void changeDestination();
+      if (current.intent.kind === "restore") void chooseRestoreFolder(current);
+      else void changeDestination();
     } else if (action === "review") {
       job = null;
       if (current.intent.kind === "restore") startRestore();
@@ -457,6 +500,9 @@
             {#if sample}
               <section class="block" aria-label={t("settings.backup.title")}>
                 <h3>{t("settings.backup.title")}</h3>
+                {#if backupPaused}
+                  <p role="status">{t("shell.vault.missing_hint")}</p>
+                {/if}
                 {#if rows.length > 0}
                   <div
                     class="backup-card"
@@ -481,13 +527,13 @@
                       {#if backupState === "pending"}
                         <Button
                           label={t("settings.backup.now")}
-                          disabled={!!polling || submitBusy}
+                          disabled={backupDisabled}
                           onclick={() => beginBackup(statusRow)}
                         />
                       {:else if backupState === "failed"}
                         <Button
                           label={t("settings.backup.retry")}
-                          disabled={!!polling || submitBusy}
+                          disabled={backupDisabled}
                           onclick={() => {
                             if (
                               job?.status.phase === "failed" &&
@@ -541,8 +587,7 @@
                           <Button
                             label={t("settings.backup.now")}
                             disabled={row.listing.state === "running" ||
-                              !!polling ||
-                              submitBusy}
+                              backupDisabled}
                             onclick={() => beginBackup(row)}
                           />
                         </span>
@@ -603,7 +648,7 @@
                     <Button
                       label={t("settings.restore.entry")}
                       disabled={loading || !!polling || submitBusy}
-                      onclick={startRestore}
+                      onclick={() => startRestore()}
                     />
                   </span>
                 {/snippet}
@@ -711,6 +756,10 @@
         {#if jobError}
           <Button
             label={jobError.label}
+            busy={submitBusy}
+            disabled={jobError.action === "retry" &&
+              job?.intent.kind === "backup" &&
+              backupPaused}
             onclick={() => jobAction(jobError.action)}
           />
         {:else if polling && job?.intent.kind === "backup"}
@@ -759,8 +808,13 @@
   bind:open={restoreOpen}
   generations={libraryRow.listing.generations}
   {restored}
+  {backupDisabled}
   onrestore={(generation: BackupGeneration) =>
-    void submit({ kind: "restore", directory: generation.directory })}
+    void submit({
+      kind: "restore",
+      directory: generation.directory,
+      folder: restoreFolder,
+    })}
   onbackup={() => beginBackup(libraryRow)}
   {onopen}
   onclose={() => {

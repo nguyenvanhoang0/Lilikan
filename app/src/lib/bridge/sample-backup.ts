@@ -1,10 +1,10 @@
+import { scopeKey } from "./backup-commands";
 import type {
   BackupCommands,
   BackupGeneration,
   BackupJobStatus,
   BackupListing,
   BackupSample,
-  BackupScope,
   BackupSettings,
   BackupStory,
   JobSubmission,
@@ -67,14 +67,12 @@ const MISSING_BACKUP: BackupListing = {
 
 interface SampleJob {
   status: BackupJobStatus;
-  scope: string | null;
-  cancellable: boolean;
+  onCancel?: () => void;
   onFinish: () => void;
 }
 
-function scopeKey(scope: BackupScope): string {
-  return scope.kind === "library" ? "library" : scope.id;
-}
+type VaultListings = Map<string, Map<string, BackupListing>>;
+type JobOutcome = Pick<BackupJobStatus, "receipt" | "error">;
 
 export function sampleBackup(
   storage: Storage,
@@ -86,12 +84,20 @@ export function sampleBackup(
     stored === null
       ? { "backup.destination": "", "journal.in_backup": true }
       : (JSON.parse(stored) as BackupSettings);
-  let listings = new Map<string, BackupListing>();
+  let destinations: VaultListings = new Map();
   const jobs = new Map<string, SampleJob>();
   const submissions = new Map<OpId, JobSubmission>();
-  const vaultBackups = new Map<string, Map<string, BackupListing>>();
+  const vaultBackups = new Map<string, VaultListings>();
   let activeFolder = INITIAL_VAULT;
-  vaultBackups.set(activeFolder, listings);
+  let folderAvailable = options.missing === undefined;
+  vaultBackups.set(activeFolder, destinations);
+
+  function connectFolder(folder: string) {
+    vaultBackups.delete(activeFolder);
+    vaultBackups.set(folder, destinations);
+    activeFolder = folder;
+    folderAvailable = true;
+  }
   const fixtureTime = Date.UTC(2026, 11, 12, 4, 44);
   const failingStory = options.failOnce ? stories()[1]?.id : undefined;
   let failedOnce = false;
@@ -99,7 +105,10 @@ export function sampleBackup(
     if (options.picker === "cancel") return null;
     if (options.picker === "onedrive") return "D:\\OneDrive\\Sao lưu";
     if (options.picker === "dropbox") return "D:\\Dropbox\\Sao lưu";
+    if (options.picker === "local-other" && kind === "backup")
+      return "E:\\Sao lưu";
     if (options.picker === "other-vault") return "E:\\Viết\\Kho khác";
+    if (kind === "restore") return "E:\\Viết\\Kho phục hồi";
     if (kind === "relink") return "E:\\Viết\\Kho Lilikan";
     if (kind === "rebuild") return "E:\\Viết\\Kho Lilikan (dựng lại)";
     return DEFAULT_DESTINATION;
@@ -145,7 +154,9 @@ export function sampleBackup(
     };
   }
 
-  listings.set(
+  const initialListings = new Map<string, BackupListing>();
+  destinations.set(DEFAULT_DESTINATION, initialListings);
+  initialListings.set(
     "library",
     covered(
       seed(options.generations ?? 3),
@@ -153,15 +164,12 @@ export function sampleBackup(
     ),
   );
   const story = stories()[0];
-  if (story) listings.set(story.id, covered(seed(1), "pending"));
+  if (story) initialListings.set(story.id, covered(seed(1), "pending"));
 
   function queue(
     opId: OpId,
-    cancellable: boolean,
-    onFinish: () => void,
-    failure: AppError | null = null,
-    receipt: BackupJobStatus["receipt"] = null,
-    scope: string | null = null,
+    onFinish: () => Partial<JobOutcome> | void,
+    onCancel?: () => void,
   ): JobSubmission {
     const job = {
       status: {
@@ -170,10 +178,9 @@ export function sampleBackup(
         receipt: null,
         error: null,
       } as BackupJobStatus,
-      scope,
-      cancellable,
+      onCancel,
       onFinish: () => {
-        onFinish();
+        const { error: failure = null, receipt = null } = onFinish() ?? {};
         job.status = {
           phase: failure ? "failed" : "done",
           item_count: failure ? 0 : 3,
@@ -221,16 +228,26 @@ export function sampleBackup(
       storage.setItem(STORAGE_KEY, JSON.stringify(settings));
       return Promise.resolve({ value });
     },
-    vaultBackupList({ scope }) {
-      return Promise.resolve(listings.get(scopeKey(scope)) ?? MISSING_BACKUP);
+    vaultBackupList({ scope, destination }) {
+      const listings = destinations.get(destination || DEFAULT_DESTINATION);
+      return Promise.resolve(listings?.get(scopeKey(scope)) ?? MISSING_BACKUP);
     },
     async vaultBackupNow({ scope, destination, op_id }) {
       const prior = submissions.get(op_id);
       if (prior) return prior;
+      if (!folderAvailable) {
+        // eslint-disable-next-line @typescript-eslint/only-throw-error -- Cùng kiểu AppError với cầu thật.
+        throw error("conflict.state");
+      }
       const path = destination ?? (await folderPicker("backup"));
       if (path === null) return { status: "cancelled" };
       checkDestination(path);
       const key = scopeKey(scope);
+      let listings = destinations.get(path);
+      if (!listings) {
+        listings = new Map();
+        destinations.set(path, listings);
+      }
       const original = listings.get(key) ?? MISSING_BACKUP;
       listings.set(key, { ...original, state: "running" });
       const failure =
@@ -240,11 +257,10 @@ export function sampleBackup(
       if (failure) failedOnce = true;
       return queue(
         op_id,
-        true,
         () => {
           if (failure) {
             listings.set(key, { ...original, state: "failed" });
-            return;
+            return { error: failure };
           }
           const next = generation(
             (original.coverage?.commit_seq ?? 0) + 1,
@@ -263,33 +279,29 @@ export function sampleBackup(
             ),
           );
         },
-        failure,
-        null,
-        key,
+        () => listings.set(key, { ...original, state: "pending" }),
       );
     },
-    vaultBackupRestore({ op_id, package_directory }) {
+    vaultBackupRestore({ op_id, package_directory, vault_folder }) {
       const prior = submissions.get(op_id);
       if (prior) return Promise.resolve(prior);
-      const selected = listings
-        .get("library")
-        ?.generations.find((entry) => entry.directory === package_directory);
-      const failure =
-        selected === undefined || options.corrupt
-          ? error("io.unreadable")
-          : null;
-      const folder = `${INITIAL_VAULT} (${selected?.commit_seq ?? 0})`;
+      if (vault_folder !== null) checkDestination(vault_folder);
+      const selected = [...destinations.values()]
+        .flatMap((listings) => listings.get("library")?.generations ?? [])
+        .find((entry) => entry.directory === package_directory);
       return Promise.resolve(
-        queue(
-          op_id,
-          false,
-          () => {
-            if (!failure && !vaultBackups.has(folder))
-              vaultBackups.set(folder, new Map());
-          },
-          failure,
-          { vault_folder: folder },
-        ),
+        queue(op_id, () => {
+          if (selected === undefined || options.corrupt)
+            return { error: error("io.unreadable") };
+          const base = `${INITIAL_VAULT} (${selected.commit_seq})`;
+          let folder = vault_folder ?? base;
+          if (vault_folder !== null && vaultBackups.has(folder))
+            return { error: error("conflict.state") };
+          for (let copy = 2; vaultBackups.has(folder); copy += 1)
+            folder = `${base} (${copy})`;
+          vaultBackups.set(folder, new Map());
+          return { receipt: { vault_folder: folder } };
+        }),
       );
     },
     vaultJobStatus({ job_id }) {
@@ -304,13 +316,11 @@ export function sampleBackup(
       const job = jobs.get(job_id);
       if (
         !job ||
-        !job.cancellable ||
+        !job.onCancel ||
         (job.status.phase !== "queued" && job.status.phase !== "running")
       )
         return Promise.resolve({ cancelled: false });
-      const backup = job.scope === null ? undefined : listings.get(job.scope);
-      if (job.scope !== null && backup)
-        listings.set(job.scope, { ...backup, state: "pending" });
+      job.onCancel();
       job.status = {
         ...job.status,
         phase: "cancelled",
@@ -319,33 +329,23 @@ export function sampleBackup(
       return Promise.resolve({ cancelled: true });
     },
     vaultFolderRelink({ op_id, vault_folder }) {
-      const failure =
-        options.picker === "other-vault" ? error("vault.id_mismatch") : null;
       return Promise.resolve(
         submissions.get(op_id) ??
-          queue(
-            op_id,
-            false,
-            () => {
-              if (!failure) activeFolder = vault_folder;
-            },
-            failure,
-            { vault_folder },
-          ),
+          queue(op_id, () => {
+            if (options.picker === "other-vault")
+              return { error: error("vault.id_mismatch") };
+            connectFolder(vault_folder);
+            return { receipt: { vault_folder } };
+          }),
       );
     },
     vaultRebuildFolder({ op_id, destination }) {
       return Promise.resolve(
         submissions.get(op_id) ??
-          queue(
-            op_id,
-            false,
-            () => {
-              activeFolder = destination;
-            },
-            null,
-            { vault_folder: destination },
-          ),
+          queue(op_id, () => {
+            connectFolder(destination);
+            return { receipt: { vault_folder: destination } };
+          }),
       );
     },
   };
@@ -353,13 +353,15 @@ export function sampleBackup(
     commands,
     chooseFolder: folderPicker,
     folder: () => activeFolder,
+    folderAvailable: () => folderAvailable,
     stories,
     open(folder: string | null) {
       if (folder === null) return;
       const registered = vaultBackups.get(folder);
-      if (registered) listings = registered;
-      else vaultBackups.set(folder, listings);
+      if (registered) destinations = registered;
+      else vaultBackups.set(folder, destinations);
       activeFolder = folder;
+      folderAvailable = true;
     },
   };
 }

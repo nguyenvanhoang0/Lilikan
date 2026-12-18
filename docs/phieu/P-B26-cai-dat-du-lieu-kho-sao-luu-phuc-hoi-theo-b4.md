@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**8 mục · khoảng 6.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B26`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao. Bản sao bảng B4 ở `docs/thiet-ke/bang/B4-Cai-dat.dc.html` (có từ 15/12, PR #257); chữ của bảng ở mục 1.
+**8 mục · khoảng 6.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B26`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao. Bản sao bảng B4 ở `docs/thiet-ke/bang/B4-Cai-dat.dc.html` (có từ 15/12, PR #257); chữ của bảng ở mục 1.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@
 | 5 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.4. Nhập, sao chép và tương thích › khối Phục hồi Toàn Thư viện. | 652–656 | 274 |
 | 6 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 26–39 | 26–39 | 571 |
 | 7 | `app/src/lib/bridge/commands.ts` | toàn tệp | 1–59 | 197 |
-| 8 | `app/src/app/Navbar.svelte` | toàn tệp | 1–292 | 767 |
+| 8 | `app/src/app/Navbar.svelte` | toàn tệp | 1–311 | 798 |
 
 Ngoài bảng: `docs/phieu/P-B36-man-4c-mo-kho-khac-khi-chua-co-ban-lam-viec.md` Bàn giao (tên tệp màn 4c sau khi gộp, cách giữ quyền lượt mở); `docs/quy-trinh/mien-ho-tro.md` MHT-06, MHT-09.
 
@@ -92,11 +92,11 @@ Màn nhập gói, mục trùng, xuất Markdown và bảng lỗi của chúng (p
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 8/8 mục phiếu + 1/1 mục TypeScript. Đọc thêm CSS B4/phiên bản, Bàn giao P-B36, quyết định và kiểu sinh P-B24/#281/#373 để đối chiếu bố cục, 4c và hợp đồng. Tra danh mục, mẫu PR/Bàn giao, tiêu chí L2 và bảng nợ hình.
-- **Đã xong** Cài đặt › Dữ liệu, trạng thái và độ phủ, nơi lưu/nhật ký, phục hồi mới, thẻ việc nền có hủy/thu gọn, 4c nối lại/dựng lại. [Ảnh Chromium](../../app/tests/fixtures/p-b26).
-- **Kiểm** 25 ca P-B26, đỏ ở điểm vào trên main. Giữ IPC/đồng hồ giả để kiểm độ phủ, op_id và tiến độ. Fmt/Clippy/Rust, SQLite/hợp đồng, check_*.py và pnpm đạt. Windows chờ người kiểm.
-- **Còn mở** P-B28 nối lệnh thật. Hình B4 1797323672-45cb vào [nợ hình](../phat-trien/Lilikan-No-hinh.md). [Ca tách đoạn B04-1 I3 cũng tái hiện trên main](https://github.com/nguyenvanhoang0/Lilikan/pull/378#issuecomment-7830045150).
-- **Tiêu hao** 1 phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo trong phiên.
+- **Đã đọc** 6/6 mục bước + 8/8 mục phiếu. Đọc thêm phạm vi, miền P-B26, loi.toml và Hợp đồng/Nghiệm thu P-B28 để đối chiếu lỗi tệp và hộp chọn.
+- **Đã xong** Cầu mẫu đọc detail và fields, tạm dừng sao lưu khi mất thư mục, giữ đích và op_id của lượt 4c chưa trả. Hai xác nhận phục hồi tạo hai kho. Nơi phục hồi độc lập với nơi sao lưu. Đổi nơi lưu tải lại danh sách. Quay lại trả focus. [Ảnh Chromium](../../app/tests/fixtures/p-b26).
+- **Kiểm** Playwright backup-settings.spec.js --grep 'review round 1' có 10 đỏ và 2 hồi quy xanh trên mã cũ. Bản sửa đạt 38 ca P-B26 và 81 ca hồi quy. Rust, SQLite, hợp đồng, check_*.py và pnpm đạt.
+- **Còn mở** P-B28 nối lệnh thật. Nợ hình B4 1797323672-45cb, chờ Windows. [Ca tách đoạn B04-1 I3 tái hiện trên main](https://github.com/nguyenvanhoang0/Lilikan/pull/378#issuecomment-7830045150).
+- **Tiêu hao** 2 phiên. Hạn mức 5 giờ và ngữ cảnh cao nhất thiếu số đo.
 
 | Khối B4 | Cha | Hình học / thành phần |
 |---|---|---|
@@ -110,7 +110,7 @@ Màn nhập gói, mục trùng, xuất Markdown và bảng lỗi của chúng (p
 
 ### Chỗ lệch bản sao
 
-- Cột trái dùng vỏ hiện hành và nhóm Dữ liệu. Ô tìm thuộc khung nhiều nhóm. Tab/hộp thoại dùng thành phần chung. Nút quay lại giữ tuyến, Studio chưa cấp tên Chương.
-- Chọn đích và đăng ký kho qua cầu mẫu. Số Truyện, mở thư mục/chuyển kho và nhập/xuất theo phạm vi phiếu.
+- Vỏ hiện hành chỉ hiện nhóm Dữ liệu. Tab/hộp thoại dùng thành phần chung. Nút quay lại giữ tuyến, chưa có tên Chương.
+- B4 §7 vẽ nút Hủy khi phục hồi. Theo chốt P-B24, việc phục hồi không có biên hủy nên thẻ chỉ hiện tiến độ. Chọn đích và đăng ký kho qua cầu mẫu.
 
-**Câu hỏi cho chủ dự án** P-B28 dùng vault_folder_pick hiện có cho «Đổi nơi lưu…», hay giao việc chọn đích cho adapter từng lệnh? Cầu mẫu hiện chọn đích rồi ghi backup.destination.
+**Câu hỏi cho chủ dự án** Đã chốt trên #378. P-B28 dùng pickVaultFolder khi đổi nơi lưu, ghi backup.destination rồi tải lại danh sách. Đích rỗng do vault_backup_now mở hộp chọn.

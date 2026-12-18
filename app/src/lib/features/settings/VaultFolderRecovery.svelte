@@ -7,10 +7,16 @@
   import { newOpId } from "../../bridge/commands";
   import { t } from "../../i18n/translate";
   import type { AppError } from "../../types/gen/AppError";
+  import type { OpId } from "../../types/gen/OpId";
   import { PARAMS } from "../../types/gen/params";
   import Button from "../../ui/basic/Button.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
-  import { asAppError, backupError, middlePath } from "./backup-text";
+  import {
+    asAppError,
+    backupError,
+    middlePath,
+    unansweredSubmission,
+  } from "./backup-text";
 
   interface Props {
     sample: BackupSample;
@@ -34,11 +40,24 @@
   let failureOpen = $state(false);
   let result = $state<string | null>(null);
   let resultOpen = $state(false);
-  let retryKind = $state<"relink" | "rebuild">("relink");
+  type RecoveryKind = "relink" | "rebuild";
+  interface RecoveryAttempt {
+    kind: RecoveryKind;
+    folder: string;
+    opId: OpId;
+    jobId: string | null;
+  }
 
-  async function runResult(submission: JobSubmission) {
-    if (submission.status === "cancelled") return;
-    const req = { job_id: submission.job_id };
+  let retryKind = $state<RecoveryKind>("relink");
+  let attempt: RecoveryAttempt | null = null;
+
+  function showError(failure: AppError) {
+    error = failure;
+    failureOpen = true;
+  }
+
+  async function runResult(jobId: string) {
+    const req = { job_id: jobId };
     let status = await sample.commands.vaultJobStatus(req);
     while (status.phase === "queued" || status.phase === "running") {
       await new Promise<void>((resolve) =>
@@ -46,32 +65,64 @@
       );
       status = await sample.commands.vaultJobStatus(req);
     }
+    attempt = null;
     if (status.error) {
-      error = status.error;
-      failureOpen = true;
+      showError(status.error);
     } else if (status.phase === "done" && status.receipt?.vault_folder) {
       result = status.receipt.vault_folder;
       resultOpen = true;
     }
   }
 
-  async function pickAndRelink() {
+  async function recover(kind: RecoveryKind) {
     if (pending) return;
-    pending = true;
-    retryKind = "relink";
-    try {
-      const path = await sample.chooseFolder("relink");
-      if (path === null) onclose();
-      else
-        await runResult(
-          await sample.commands.vaultFolderRelink({
-            vault_folder: path,
-            op_id: newOpId(),
-          }),
-        );
-    } catch (reason) {
-      error = asAppError(reason);
+    if (attempt !== null && attempt.kind !== kind) {
       failureOpen = true;
+      return;
+    }
+    pending = true;
+    retryKind = kind;
+    try {
+      if (attempt === null) {
+        const folder =
+          kind === "relink" ? await sample.chooseFolder("relink") : destination;
+        if (folder === null) {
+          onclose();
+          return;
+        }
+        attempt = { kind, folder, opId: newOpId(), jobId: null };
+      }
+      if (attempt.jobId === null) {
+        const { folder, opId } = attempt;
+        let submission: JobSubmission;
+        try {
+          submission = await (kind === "relink"
+            ? sample.commands.vaultFolderRelink({
+                vault_folder: folder,
+                op_id: opId,
+              })
+            : sample.commands.vaultRebuildFolder({
+                destination: folder,
+                op_id: opId,
+              }));
+        } catch (reason) {
+          const failure = asAppError(reason);
+          // Giữ cả đích lẫn ID tới khi có kết quả cho lượt gửi (MHT-06).
+          if (!unansweredSubmission(failure)) attempt = null;
+          showError(failure);
+          return;
+        }
+        if (submission.status === "cancelled") {
+          attempt = null;
+          onclose();
+          return;
+        }
+        attempt.jobId = submission.job_id;
+      }
+      // Có biên nhận rồi thì lỗi đọc chỉ yêu cầu đọc lại việc cũ.
+      await runResult(attempt.jobId);
+    } catch (reason) {
+      showError(asAppError(reason));
     } finally {
       pending = false;
     }
@@ -80,7 +131,7 @@
   $effect(() => {
     if (relink) {
       relink = false;
-      untrack(() => void pickAndRelink());
+      untrack(() => void recover("relink"));
     }
   });
 
@@ -88,24 +139,9 @@
     destination = (await sample.chooseFolder("rebuild")) ?? destination;
   }
 
-  async function startRebuild() {
-    if (pending || destination === null) return;
-    pending = true;
-    retryKind = "rebuild";
+  function startRebuild() {
     rebuild = false;
-    try {
-      await runResult(
-        await sample.commands.vaultRebuildFolder({
-          destination,
-          op_id: newOpId(),
-        }),
-      );
-    } catch (reason) {
-      error = asAppError(reason);
-      failureOpen = true;
-    } finally {
-      pending = false;
-    }
+    void recover("rebuild");
   }
 
   function closeRebuild() {
@@ -138,7 +174,7 @@
       variant="primary"
       label={t("settings.recovery.rebuild_confirm")}
       disabled={destination === null || pending}
-      onclick={() => void startRebuild()}
+      onclick={startRebuild}
     />
   {/snippet}
 </Dialog>
@@ -171,7 +207,8 @@
         onclick={() => {
           failureOpen = false;
           if (presentation.action === "close") onclose();
-          else if (retryKind === "relink") void pickAndRelink();
+          else if (attempt !== null || retryKind === "relink")
+            void recover(retryKind);
           else rebuild = true;
         }}
       />

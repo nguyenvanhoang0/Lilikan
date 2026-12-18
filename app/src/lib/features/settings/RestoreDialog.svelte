@@ -12,6 +12,7 @@
     open: boolean;
     generations: readonly BackupGeneration[];
     restored: string | null;
+    backupDisabled: boolean;
     onrestore: (generation: BackupGeneration) => void;
     onbackup: () => void;
     onopen: (folder: string) => void;
@@ -22,6 +23,7 @@
     open = $bindable(),
     generations,
     restored,
+    backupDisabled,
     onrestore,
     onbackup,
     onopen,
@@ -30,6 +32,7 @@
   let choice = $state("");
   let reviewing = $state(false);
   let details = $state<HTMLElement>();
+  let selector = $state<HTMLElement>();
   const selected = $derived(
     generations.find((generation) => generation.id === choice) ??
       generations[0],
@@ -60,6 +63,14 @@
     reviewing = true;
     await tick();
     details?.focus();
+  }
+
+  async function back() {
+    reviewing = false;
+    await tick();
+    selector
+      ?.querySelector<HTMLElement>("input:checked, [role=combobox]")
+      ?.focus();
   }
 
   function close() {
@@ -103,22 +114,24 @@
     <p>{t("settings.restore.safety")}</p>
   {:else}
     <p>{t("settings.restore.choose_description")}</p>
-    {#if generations.length >= 4}
-      <Dropdown
-        label={t("settings.restore.generation")}
-        bind:value={choice}
-        options={cards.map(({ id, title, description }) => ({
-          value: id,
-          label: t("settings.restore.option", { title, description }),
-        }))}
-      />
-    {:else}
-      <SelectionCards
-        label={t("settings.restore.generation")}
-        {cards}
-        bind:value={choice}
-      />
-    {/if}
+    <div bind:this={selector}>
+      {#if generations.length >= 4}
+        <Dropdown
+          label={t("settings.restore.generation")}
+          bind:value={choice}
+          options={cards.map(({ id, title, description }) => ({
+            value: id,
+            label: t("settings.restore.option", { title, description }),
+          }))}
+        />
+      {:else}
+        <SelectionCards
+          label={t("settings.restore.generation")}
+          {cards}
+          bind:value={choice}
+        />
+      {/if}
+    </div>
   {/if}
   {#snippet footer()}
     {#if !selected}
@@ -126,6 +139,7 @@
       <Button
         variant="primary"
         label={t("settings.restore.backup_library")}
+        disabled={backupDisabled}
         onclick={() => {
           close();
           onbackup();
@@ -133,12 +147,7 @@
       />
     {:else if reviewing}
       {@const generation = selected}
-      <Button
-        label={t("settings.common.back")}
-        onclick={() => {
-          reviewing = false;
-        }}
-      />
+      <Button label={t("settings.common.back")} onclick={() => void back()} />
       <Button
         variant="primary"
         label={t("settings.restore.confirm")}

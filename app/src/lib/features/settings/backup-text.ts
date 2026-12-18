@@ -32,11 +32,35 @@ export function asAppError(reason: unknown): AppError {
 
 export type BackupErrorAction = "close" | "choose" | "retry" | "review";
 
+function backupReason(error: AppError): string | undefined {
+  const fieldReason = error.fields?.find(({ reason_key }) =>
+    Object.hasOwn(messages, `loi.${error.code}.${reason_key}`),
+  )?.reason_key;
+  if (fieldReason !== undefined || error.detail === null) return fieldReason;
+
+  // P-A23 đưa lý do lỗi tệp vào JSON trong detail. Chỉ nhận các cặp đã có trong hợp đồng.
+  try {
+    const detail: unknown = JSON.parse(error.detail);
+    if (typeof detail === "object" && detail !== null && "reason" in detail) {
+      if (error.code === "io.unreadable" && detail.reason === "target_lost")
+        return detail.reason;
+      if (error.code === "op.timeout" && detail.reason === "share_violation")
+        return detail.reason;
+    }
+  } catch {
+    // Detail có thể chỉ là chữ chẩn đoán. Khi đó dùng câu của mã mẹ.
+  }
+}
+
+export function unansweredSubmission(error: AppError): boolean {
+  return (
+    error.code === "op.timeout" && backupReason(error) !== "share_violation"
+  );
+}
+
 export function backupError(error: AppError, restoring = false) {
   const base = `loi.${error.code}`;
-  const reason = error.fields?.find(({ reason_key }) =>
-    Object.hasOwn(messages, `${base}.${reason_key}`),
-  )?.reason_key;
+  const reason = backupReason(error);
   const message = t(reason === undefined ? base : `${base}.${reason}`);
   if (error.code === "op.timeout")
     return {

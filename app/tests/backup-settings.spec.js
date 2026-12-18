@@ -438,3 +438,298 @@ test("measures the B4 backup badge, controls, and floating job card", async ({
   expect(narrow.x).toBeGreaterThanOrEqual(0);
   expect(narrow.x + narrow.width).toBeLessThanOrEqual(390);
 });
+
+test.describe("review round 1", () => {
+  const job = (page) => page.getByRole("region", { name: "Việc nền" });
+  const dialog = (page) => page.getByRole("dialog");
+  const requests = async (ipc, command) =>
+    (await ipc.calls())
+      .filter((call) => call.command === command)
+      .map((call) => call.req);
+  const openRestore = (page) => button(page, "Phục hồi toàn Thư viện…").click();
+
+  async function confirmRestore(page, point = 355) {
+    const choice = dialog(page).getByRole("radio", {
+      name: new RegExp(`Mốc ${point}`),
+    });
+    await choice.check();
+    await button(dialog(page), "Tiếp").click();
+    await expect(
+      dialog(page).getByText(String(point), { exact: true }),
+    ).toBeVisible();
+    await button(dialog(page), "Phục hồi").click();
+  }
+
+  test("B1 reads catalog reasons from JSON detail and field errors", async ({
+    page,
+  }) => {
+    await settings(page);
+    const cases = [
+      [
+        "io.unreadable",
+        false,
+        "target_lost",
+        "Không còn tới được nơi lưu",
+        "Chọn lại nơi lưu…",
+      ],
+      [
+        "op.timeout",
+        true,
+        "share_violation",
+        "Một chương trình khác đang giữ tệp",
+        "Thử lại",
+      ],
+    ];
+    const presentations = await page.evaluate(async (inputs) => {
+      const { backupError } =
+        await import("/src/lib/features/settings/backup-text.ts");
+      return inputs.map(([code, retry, reason]) => [
+        backupError({
+          code,
+          retry,
+          detail: JSON.stringify({ reason }),
+          fields: null,
+        }),
+        backupError({
+          code,
+          retry,
+          detail: null,
+          fields: [{ field: "destination", reason_key: reason }],
+        }),
+        backupError({ code, retry, detail: "{broken", fields: null }),
+      ]);
+    }, cases);
+    for (const [index, [code, , reason, copy, label]] of cases.entries()) {
+      const [detail, field, invalid] = presentations[index];
+      expect(detail).toEqual(field);
+      expect(detail.message).toContain(copy);
+      expect(detail.label).toBe(label);
+      expect(invalid.message).not.toContain(reason);
+      expect(invalid.message).not.toContain(code);
+    }
+  });
+
+  test("B1 starts a new submission after a confirmed sharing violation in detail", async ({
+    page,
+  }) => {
+    const ipc = await settings(page);
+    await ipc.fail("vaultBackupNow", 1, "op.timeout", {
+      detail: JSON.stringify({ reason: "share_violation" }),
+    });
+    await button(row(page, "Mùa gió chướng"), "Sao lưu ngay").click();
+    await expect(job(page)).toContainText("Một chương trình khác đang giữ tệp");
+    await button(job(page), "Thử lại").click();
+    const attempts = await requests(ipc, "vaultBackupNow");
+    expect(attempts).toHaveLength(2);
+    expect(attempts[0].op_id).not.toBe(attempts[1].op_id);
+  });
+
+  test("B2 keeps writing and pauses backups until the vault folder is recovered", async ({
+    page,
+  }) => {
+    await page.addInitScript(installSampleHook);
+    await page.goto("/?backup-missing=workspace");
+    const ipc = sampleIpc(page.evaluate.bind(page));
+    await button(page, "Để sau, vẫn viết").click();
+    await expect(
+      page.getByRole("heading", { name: "Thư viện", exact: true }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Cài đặt", exact: true }).click();
+    const scope = row(page, "Mùa gió chướng");
+    await expect(button(scope, "Sao lưu ngay")).toBeDisabled();
+    await expect(
+      page.getByText(/sao lưu tạm dừng tới khi nối lại thư mục/i),
+    ).toBeVisible();
+    await expect(scope.getByRole("cell").nth(1)).toContainText("12/12/2026");
+    expect(await requests(ipc, "vaultBackupNow")).toEqual([]);
+  });
+
+  test("B2 relinking re-enables backups and keeps existing coverage", async ({
+    page,
+  }) => {
+    await page.goto("/?backup-missing=workspace");
+    await button(page, "Chỉ chỗ mới…").click();
+    await expect(dialog(page)).toContainText("Đã nối lại thư mục kho");
+    await button(dialog(page), "Xong").click();
+    await page.getByRole("link", { name: "Cài đặt", exact: true }).click();
+    const scope = row(page, "Mùa gió chướng");
+    await expect(button(scope, "Sao lưu ngay")).toBeEnabled();
+    await expect(scope.getByRole("cell").nth(1)).toContainText("12/12/2026");
+  });
+
+  for (const command of ["vaultFolderRelink", "vaultRebuildFolder"]) {
+    test(`B3 replays an unanswered ${command} once with the same target and ID`, async ({
+      page,
+    }) => {
+      await page.addInitScript(installSampleHook);
+      await page.goto("/?backup-missing=workspace");
+      const ipc = sampleIpc(page.evaluate.bind(page));
+      await ipc.fail(command, 1, "op.timeout", { after: true });
+      if (command === "vaultFolderRelink") {
+        await button(page, "Chỉ chỗ mới…").click();
+      } else {
+        await button(page, "Dựng lại bộ tệp từ bản làm việc…").click();
+        await button(dialog(page), "Chọn…").click();
+        await button(dialog(page), "Dựng lại").click();
+      }
+      await button(dialog(page), "Thử lại").click();
+      const confirm = button(dialog(page), "Dựng lại");
+      await expect
+        .poll(
+          async () =>
+            (await requests(ipc, command)).length === 2 ||
+            (await confirm.isVisible()),
+        )
+        .toBe(true);
+      if (await confirm.isVisible()) await confirm.click();
+      const attempts = await requests(ipc, command);
+      expect(attempts).toHaveLength(2);
+      expect(attempts[1]).toEqual(attempts[0]);
+      await expect(dialog(page)).toContainText(
+        command === "vaultFolderRelink"
+          ? "Đã nối lại thư mục kho"
+          : "Đã dựng lại bộ tệp kho",
+      );
+      const jobs = await requests(ipc, "vaultJobStatus");
+      expect([...new Set(jobs.map(({ job_id }) => job_id))]).toEqual([
+        attempts[0].op_id,
+      ]);
+    });
+  }
+
+  test("B4 independent confirmations of a generation register distinct vaults", async ({
+    page,
+  }) => {
+    const ipc = await settings(page, "?backup-generations=3");
+    const paths = [];
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      await openRestore(page);
+      await confirmRestore(page);
+      await expect(dialog(page)).toContainText(
+        "Kho mới đã thêm vào danh sách chọn kho",
+      );
+      paths.push(await dialog(page).locator("dd[title]").getAttribute("title"));
+      await button(dialog(page).locator("footer"), "Đóng").click();
+    }
+    expect(paths[0]).toBeTruthy();
+    expect(paths[1]).toBeTruthy();
+    expect(paths[1]).not.toBe(paths[0]);
+    expect(await requests(ipc, "vaultOpen")).toHaveLength(1);
+    const attempts = await requests(ipc, "vaultBackupRestore");
+    expect(attempts[1].package_directory).toBe(attempts[0].package_directory);
+    expect(attempts[1].op_id).not.toBe(attempts[0].op_id);
+  });
+
+  test("B4 an unanswered restoration reuses the existing job", async ({
+    page,
+  }) => {
+    const ipc = await settings(page);
+    await ipc.fail("vaultBackupRestore", 1, "op.timeout", { after: true });
+    await openRestore(page);
+    await confirmRestore(page);
+    await button(job(page), "Thử lại").click();
+    await expect(dialog(page)).toContainText(
+      "Kho mới đã thêm vào danh sách chọn kho",
+    );
+    const attempts = await requests(ipc, "vaultBackupRestore");
+    expect(attempts).toHaveLength(2);
+    expect(attempts[1]).toEqual(attempts[0]);
+    const jobs = await requests(ipc, "vaultJobStatus");
+    expect([...new Set(jobs.map(({ job_id }) => job_id))]).toEqual([
+      attempts[0].op_id,
+    ]);
+  });
+
+  test("B5 choosing another restore folder returns to restore without writing the backup setting", async ({
+    page,
+  }) => {
+    const ipc = await settings(page);
+    await button(page, "Đổi nơi lưu…").click();
+    await expect(page.locator("[data-backup-destination]")).toHaveText(
+      "D:\\Sao lưu\\Lilikan",
+    );
+    const writes = await requests(ipc, "cfgLocalSet");
+    await ipc.fail("vaultBackupRestore", 1, "io.permission");
+    await openRestore(page);
+    await confirmRestore(page);
+    await expect(job(page)).toContainText("Máy không cho phép đọc hoặc ghi");
+    await button(job(page), "Chọn thư mục khác…").click();
+    await expect(dialog(page)).toContainText("Chọn một thế hệ gói");
+    expect(await requests(ipc, "cfgLocalSet")).toEqual(writes);
+    await confirmRestore(page);
+    await expect(dialog(page)).toContainText(
+      "Kho mới đã thêm vào danh sách chọn kho",
+    );
+    const attempts = await requests(ipc, "vaultBackupRestore");
+    expect(attempts).toHaveLength(2);
+    expect(attempts[1].op_id).not.toBe(attempts[0].op_id);
+    expect(attempts[1].vault_folder).toBeTruthy();
+    expect(attempts[1].vault_folder).not.toBe(attempts[0].vault_folder);
+    expect(await requests(ipc, "cfgLocalSet")).toEqual(writes);
+  });
+
+  test("B5 refuses a synced restore destination without changing the backup setting", async ({
+    page,
+  }) => {
+    const ipc = await settings(page, "?backup-picker=onedrive");
+    await ipc.fail("vaultBackupRestore", 1, "io.permission");
+    await openRestore(page);
+    await confirmRestore(page);
+    await button(job(page), "Chọn thư mục khác…").click();
+    await confirmRestore(page);
+    await expect(job(page)).toContainText("OneDrive hoặc Dropbox");
+    await expect(button(dialog(page), "Mở kho mới")).toHaveCount(0);
+    expect(await requests(ipc, "cfgLocalSet")).toEqual([]);
+    expect(await requests(ipc, "vaultOpen")).toHaveLength(1);
+  });
+
+  for (const count of [3, 5]) {
+    test(`returns keyboard focus to the generation selector for ${count} generations`, async ({
+      page,
+    }) => {
+      await settings(page, `?backup-generations=${count}`);
+      await openRestore(page);
+      const selector =
+        count === 3
+          ? dialog(page).getByRole("radio", { name: /Mốc 355/ })
+          : dialog(page).getByRole("combobox", { name: "Thế hệ" });
+      if (count === 3) await selector.check();
+      await button(dialog(page), "Tiếp").click();
+      await button(dialog(page), "Quay lại").focus();
+      await page.keyboard.press("Enter");
+      await expect(selector).toBeFocused();
+      if (count === 3) await expect(selector).toBeChecked();
+    });
+  }
+
+  test("refreshes coverage and restore generations after changing the backup destination", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      sessionStorage.setItem(
+        "lilikan.backup-sample",
+        JSON.stringify({
+          "backup.destination": "D:\\Sao lưu\\Lilikan",
+          "journal.in_backup": true,
+        }),
+      );
+    });
+    const ipc = await settings(page, "?backup-picker=local-other");
+    const library = row(page, "Toàn Thư viện");
+    await expect(library).toContainText("12/12/2026");
+    await button(page, "Đổi nơi lưu…").click();
+    await expect(page.locator("[data-backup-destination]")).toHaveText(
+      "E:\\Sao lưu",
+    );
+    await expect(library).toContainText("Chưa có");
+    await openRestore(page);
+    await expect(dialog(page)).toContainText(
+      "Phục hồi cần một gói Toàn Thư viện",
+    );
+    expect(await requests(ipc, "vaultBackupList")).toContainEqual({
+      scope: { kind: "library" },
+      destination: "E:\\Sao lưu",
+    });
+    expect(await requests(ipc, "vaultBackupNow")).toEqual([]);
+  });
+});

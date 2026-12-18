@@ -16,6 +16,10 @@ import type { AppError } from "../types/gen/AppError";
 import type { OpId } from "../types/gen/OpId";
 
 export type BackupScope = { kind: "library" } | { kind: "story"; id: string };
+export function scopeKey(scope: BackupScope): string {
+  return scope.kind === "library" ? scope.kind : scope.id;
+}
+
 export type BackupState = "up_to_date" | "pending" | "running" | "failed";
 
 export interface BackupGeneration {
@@ -72,7 +76,7 @@ export interface BackupCommands {
   }): Promise<JobSubmission>;
   vaultBackupRestore(req: {
     package_directory: string;
-    vault_folder: null;
+    vault_folder: string | null;
     op_id: OpId;
   }): Promise<JobSubmission>;
   vaultJobStatus(req: { job_id: string }): Promise<BackupJobStatus>;
@@ -98,6 +102,9 @@ export interface BackupStory {
 export interface BackupSample {
   commands: BackupCommands;
   folder(): string;
+  folderAvailable(): boolean;
   stories(): BackupStory[];
-  chooseFolder(kind: "backup" | "relink" | "rebuild"): Promise<string | null>;
+  chooseFolder(
+    kind: "backup" | "restore" | "relink" | "rebuild",
+  ): Promise<string | null>;
 }
