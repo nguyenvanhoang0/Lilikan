@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md) (gợi ý hồ sơ đã gắn của Chương), bên đọc Wiki đợt 4.
 - **Bản sửa của** Không có. Tách 18/12 từ lượt kiểm 13:30 (🔴 P-M30): `WikiProvider` chỉ có `profile_get`, `find_by_name`, `profiles_list`, `resolve`, không hỏi được một Doc đang gắn những hồ sơ nào.
 
-- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** — ([P-M19](P-M19-hop-dong-doc-wiki-v1-that.md), [P-A33](P-A33-neo-van-ban-tao-doc-gan-lai.md) đã gộp); **Mở khóa** P-M30
 
 ## Mục lục đọc
@@ -51,7 +51,7 @@ MHT-02, MHT-05.
 - [x] Ca đỏ theo Nghiệm thu
 - [x] Hợp đồng, bản giả, schema
 - [x] Cài ở M2
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -63,6 +63,7 @@ MHT-02, MHT-05.
 - [x] Hồ sơ đích bị xóa vĩnh viễn: không có dòng.
 - [x] Wiki tắt: `contract.provider_off`.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  - Bộ kiểm tại máy đạt. Kết quả CI theo commit hiện hành trên [PR #395](https://github.com/nguyenvanhoang0/Lilikan/pull/395/checks).
 
 ## Không làm
 
@@ -70,12 +71,12 @@ Gợi ý tên chưa liên kết (bí danh xuất hiện trong chữ); liên kế
 
 ## Bàn giao
 
-- **Đã đọc 12/12 mục bước + 4/4 mục phiếu**, thêm `ma-rust` 1/1. Đọc Mục tiêu–Không làm của phiếu, `SO_HUU.toml`, danh mục và lỗi để xác định phạm vi. Đối chiếu PR TL #384, Hợp đồng P-A33, thân `append_binding` của N3, điểm đọc Wiki và dòng mẫu SQL để kiểm cách liên kết theo lần gắn. Xem khung Bàn giao và mẫu PR để ghi chỗ dừng.
-- **Đã xong** Nhận phiếu ở `349b68a`. Đã xác định trường hợp dừng theo mục Hợp đồng.
-- **Kiểm** Cổng bắt đầu đạt. Nạp migration và dữ liệu mẫu của repo vào SQLite trong bộ nhớ. Trước khi gắn lại, liên kết xác nhận `F5` và neo `17` cùng ở lần 1, revision `16`. Sau hai thao tác ghi của `append_binding`, liên kết vẫn ở lần 1, revision `16`, còn con trỏ hiện hành ở lần 2, revision `100`, trạng thái `relinked`. Các ID viết tắt theo hex. `PRAGMA foreign_key_check` trả rỗng.
-- **Còn mở** Ca đỏ nghiệm thu, hợp đồng, bản giả, cài đặt M2 và bộ kiểm đầy đủ chờ TL chốt. Phiếu giữ `dang_lam`.
-- **Tiêu hao** Hạn mức 5 giờ trước → sau: không có số đo. Số phiên: 1. Ngữ cảnh cao nhất: không có số đo.
+- **Đã đọc 12/12 mục bước + 4/4 mục phiếu**, `tiep-tuc` 5/5 và `ma-rust` 1/1. Đọc thêm Hợp đồng P-A33, 17 §6.1 và hàng về neo Wiki trong §6.9 để đối chiếu quyết định TL. Xem `anchor.rs` (`append_binding`), `lifecycle.rs` (`resolve_profile_in`), `wiki_reader.rs`, `fixture.rs` và dữ liệu mẫu để tái hiện, dùng lại đường đọc và dựng ca. Xem `SO_HUU.toml`, danh mục, lỗi, `kiem_hop_dong.py`, danh sách tự duyệt và khung Bàn giao để so phạm vi và bộ kiểm.
+- **Đã xong** `6c8f4c1` thêm `wiki.v1.linked_profiles` cho kho thật và bản giả. Quyết định Wiki hợp lệ mới nhất đi theo vị trí hiện hành của neo. Kết quả gộp theo hồ sơ đích, giữ hồ sơ đã Lưu trữ và bỏ đích đã xóa vĩnh viễn.
+- **Kiểm** 7 ca Rust P-M33 đạt. Các ca dữ liệu so kho thật với bản giả và kiểm schema. `quick_check.py` 7/7. Rust, kiểm DDL (2.319), hợp đồng (276), mọi `tools/check_*.py` và `pnpm run check`, `lint`, `format:check` đạt tại máy. Bộ kiểm mục lục cảnh báo cột tham khảo của P-B24 và P-M30. `setup_env.sh` vướng quyền cài gói hệ thống; các lệnh kiểm chạy trên bộ công cụ sẵn có của môi trường.
+- **Còn mở** Duyệt PR #395. P-M30 dùng hợp đồng sau khi gộp.
+- **Tiêu hao** 2 phiên. Môi trường không có số đo % hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
 
-**Câu hỏi cho chủ dự án:** Khi `wiki_text_links.binding_no = 1` còn `text_anchors.current_binding_no = 2`, liên kết xác nhận cũ có được tính cho revision của lần 2 theo `anchor_id`, hay phải có hàng Wiki xác nhận cho chính lần 2? Nếu hàng riêng là bắt buộc, phiếu nào chịu trách nhiệm ghi hàng đó khi neo được gắn lại?
+**Câu hỏi cho chủ dự án** Doc không tìm thấy hoặc không có phạm vi hiện trả `[]`. TL có muốn trả `notfound.object` cho trường hợp này không?
 
-**Tự kiểm** Đã đọc các quyết định trên phiếu và PR TL #384. Ca SQLite xác nhận chênh lệch; chưa chạy ca đỏ nghiệm thu. Chưa sửa mã. Hành vi cần TL chốt là cách tính sau khi gắn lại; hợp đồng mới và các hành vi nghiệm thu còn mở.
+**Tự kiểm** Đã đọc toàn bộ quyết định trên phiếu, PR TL #384 và PR #395. Mã cũ thiếu phương thức; cả 7 ca đỏ với chữ ký tạm trả rỗng. Đối chiếu SQLite làm đỏ các trường hợp sai thứ tự chọn quyết định, sai ngữ cảnh, bỏ lọc `lost`, đếm lặp và buộc quyết định trùng số lần gắn. Mã chọn đúng một quyết định mỗi neo trước khi lọc và gộp. Các hành vi đã chốt trong phạm vi đều có ca kiểm.
