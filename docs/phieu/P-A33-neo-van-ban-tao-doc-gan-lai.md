@@ -68,8 +68,7 @@ Chỉ các mã MHT. Trong miền: Doc một nhánh, vài nghìn neo mỗi Doc. *
 ## Nghiệm thu
 
 - [x] Chín ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca hồi quy ghi rõ).
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
-  Bốn job CI đã xanh. Job Lõi Rust trên Windows từng đỏ ở B17, B33 và B35. [Quyết định TL 18/12](https://github.com/nguyenvanhoang0/Lilikan/pull/353#issuecomment-7827744093) cho phép duyệt vòng 1 khi CI còn đỏ ở các ca này.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -80,7 +79,7 @@ Tự dò neo khi lưu; Cần gắn lại; phần cảnh (P-M21); lệnh Tauri; g
 - **Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục bước tiếp tục, 4/4 mục phiếu và 1/1 mục Rust. Tra thêm phần Bàn giao và Phiếu Cơ chế, danh sách tự duyệt L3, mẫu PR, PR #337 và quyết định trên #353. Đối chiếu sổ chủ ghi, danh mục mã, lỗi, tham số, chữ ký N3/N4, ca giữ revision và `referenced_revisions` của N4 để dùng khóa ngoại hiện có. Xem `n3_editor/tests.rs`, `resume.rs` và `common/breakpoint.rs` để dựng fixture, lấy quy ước nút đoạn và đặt điểm ngắt P-A14.
 - **Đã xong** Bản mã và bộ thử ở `d8adb43`. N3 nhận giao dịch bên gọi, tạo lần `exact`, đọc hiện hành hoặc lịch sử, gắn lại `relinked`/`fuzzy` và thêm lần `lost` từ lần ngay trước. Chỉ chủ neo được đổi lần gắn. Con trỏ và lịch sử cùng lùi khi ngắt. Các điều kiện #353 đã có ca: r3/r5 thật, sai Doc hoặc ngữ cảnh, biên 30/40, NFD và trích qua đoạn bằng một LF, lỗi giữa hai câu ghi, và dọn mốc đối chứng trong khi r3 vẫn đọc được.
 - **Kiểm** Đối chứng SQLite trên mã cũ đỏ ở ca 1–7. Ca 8 xanh khi hủy giao dịch. Ca giữ revision của N4 trên mã cũ xanh cho ca 9. Mười bộ thử N3 đạt. Bộ kiểm Rust toàn workspace, SQLite, hợp đồng, mọi `tools/check_*.py` và ba kiểm tra app đều đạt. Kết quả CI theo PR.
-- **Còn mở** Duyệt vòng 1 theo hạng Cơ chế. Theo dõi CI sau khi cập nhật `main` trên PR #353. P-M21 dùng điểm nối N3 khi đủ điều kiện của phiếu đó.
+- **Còn mở** Duyệt vòng 1 theo hạng Cơ chế trên PR #353. P-M21 dùng điểm nối N3 khi đủ điều kiện của phiếu đó.
 - **Tiêu hao** 3 phiên. Không có số đo phần trăm hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
