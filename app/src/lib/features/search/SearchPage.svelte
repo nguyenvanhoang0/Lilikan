@@ -7,6 +7,7 @@
     ScopeOption,
     SearchCommands,
     SearchHint,
+    SearchOpenTarget,
     WikiType,
   } from "../../bridge/search";
   import { t } from "../../i18n/translate";
@@ -44,9 +45,16 @@
     preferences: SearchPreferences;
     hint: SearchHint;
     onback: () => void;
+    onopen: (target: SearchOpenTarget) => void;
   }
 
-  let { commands, preferences = $bindable(), hint, onback }: Props = $props();
+  let {
+    commands,
+    preferences = $bindable(),
+    hint,
+    onback,
+    onopen,
+  }: Props = $props();
 
   // Tần suất chỉ dùng cho mô phỏng tiến độ; P-B29 nhận vòng đời nền thật.
   const SAMPLE_STATUS_INTERVAL_MS = 250;
@@ -104,7 +112,9 @@
         activeFilters.doc_kind.includes(kind),
     ),
   );
-  const wantsWiki = $derived(sources.includes("wiki"));
+  const wantsWiki = $derived(
+    Boolean(commands?.findByName) && sources.includes("wiki"),
+  );
   const searchesDrafts = $derived(
     sources.includes("drafts") && docKinds.length > 0,
   );
@@ -130,7 +140,9 @@
     ].join(" · ") || t("search.summary.no_sources"),
   );
   const options = $derived({
-    source: SOURCES.map((value) => ({
+    source: SOURCES.filter(
+      (value) => value !== "wiki" || commands?.findByName,
+    ).map((value) => ({
       value,
       label: t(`search.source.${value}`),
     })),
@@ -224,7 +236,7 @@
     const adapter = commands;
     const story = storyId;
     types = [];
-    if (!adapter || !story) return;
+    if (!adapter?.wikiTypes || !story) return;
     let current = true;
     void adapter.wikiTypes(story).then(
       (next) => {
@@ -284,6 +296,7 @@
     const text = query;
     const aliases = preferences.aliasProfile?.aliases;
     const matching = mode;
+    const pageSize = size;
     const kinds = activeFilters.doc_kind === undefined ? [] : docKinds;
     const labels = [...(activeFilters.wiki_type ?? [])];
     const showDrafts = searchesDrafts;
@@ -308,13 +321,14 @@
             query: text,
             scope: base.scope,
             limit,
+            pageSize,
             doc_kinds: kinds,
             matchMode: matching,
             aliases,
           })
         : null,
       showWiki && base.storyId
-        ? adapter.findByName({
+        ? adapter.findByName?.({
             scope_id: base.storyId,
             text,
             types: labels,
@@ -387,7 +401,7 @@
   }
 
   async function rebuild() {
-    if (!commands || busyRebuild) return;
+    if (!commands?.searchIndexRebuild || busyRebuild) return;
     busyRebuild = true;
     rebuildOp ??= newOpId();
     try {
@@ -741,7 +755,7 @@
             else retry += 1;
           }}
         />
-        {#if indexState === "missing" && statusError}
+        {#if indexState === "missing" && statusError && commands?.searchIndexRebuild}
           <Button
             label={t("search.index.build")}
             busy={busyRebuild}
@@ -756,7 +770,7 @@
         {#if emptyState === "rebuilding"}
           <progress aria-label={t("search.index.rebuilding")}></progress>
           <Button label={t("search.back")} onclick={onback} />
-        {:else if emptyState === "missing"}
+        {:else if emptyState === "missing" && commands?.searchIndexRebuild}
           <Button
             variant="primary"
             label={t("search.index.build")}
@@ -912,6 +926,7 @@
         onmentions={useAliases}
         onchapter={showChapter}
         {typeTitle}
+        {onopen}
       />
     {/if}
   </div>

@@ -38,6 +38,12 @@ import type { LibVolumeCreateReq } from "../../types/gen/LibVolumeCreateReq";
 import type { LibVolumeCreateRes } from "../../types/gen/LibVolumeCreateRes";
 import type { LibVolumeDeleteReq } from "../../types/gen/LibVolumeDeleteReq";
 import type { LibVolumeDeleteRes } from "../../types/gen/LibVolumeDeleteRes";
+import type { SearchQueryReq } from "../../types/gen/SearchQueryReq";
+import type { SearchQueryRes } from "../../types/gen/SearchQueryRes";
+import type { SearchStatusReq } from "../../types/gen/SearchStatusReq";
+import type { SearchStatusRes } from "../../types/gen/SearchStatusRes";
+import type { SearchTargetResolveReq } from "../../types/gen/SearchTargetResolveReq";
+import type { SearchTargetResolveRes } from "../../types/gen/SearchTargetResolveRes";
 import type { VaultLastGetReq } from "../../types/gen/VaultLastGetReq";
 import type { VaultLastGetRes } from "../../types/gen/VaultLastGetRes";
 import type { VaultOpenReq } from "../../types/gen/VaultOpenReq";
@@ -77,12 +83,6 @@ type LibStoryUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibStoryUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildRes = unknown; // Chờ ts-rs sinh kiểu.
-type SearchQueryReq = unknown; // Chờ ts-rs sinh kiểu.
-type SearchQueryRes = unknown; // Chờ ts-rs sinh kiểu.
-type SearchStatusReq = unknown; // Chờ ts-rs sinh kiểu.
-type SearchStatusRes = unknown; // Chờ ts-rs sinh kiểu.
-type SearchTargetResolveReq = unknown; // Chờ ts-rs sinh kiểu.
-type SearchTargetResolveRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultBackupListReq = unknown; // Chờ ts-rs sinh kiểu.

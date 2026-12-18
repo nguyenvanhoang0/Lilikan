@@ -2,6 +2,7 @@
   import type {
     DocResult,
     SearchCommands,
+    SearchOpenTarget,
     TargetVersion,
   } from "../../bridge/search";
   import { isAppError } from "../../bridge/gen/commands";
@@ -20,6 +21,7 @@
     onmentions: (row: WikiRow) => void;
     onchapter: (key: string) => void;
     typeTitle: (code: string) => string;
+    onopen: (target: SearchOpenTarget) => void;
   }
   let {
     commands,
@@ -31,6 +33,7 @@
     onmentions,
     onchapter,
     typeTitle,
+    onopen,
   }: Props = $props();
 
   type OpenNotice = {
@@ -39,6 +42,7 @@
     tip: boolean;
     error: boolean;
     revision?: string;
+    open?: SearchOpenTarget;
     position?: { segment_key: string; offset_utf16: number };
   };
 
@@ -79,13 +83,19 @@
     busy = true;
     notice = null;
     try {
-      const { target, mainRevision } = await commands.searchTargetResolve({
-        hit: result.hit,
-        version,
-      });
+      const { target, mainRevision, open } = await commands.searchTargetResolve(
+        {
+          hit: result.hit,
+          version,
+        },
+      );
       if (active !== id) return;
       // P-C15 giữ khop cho mốc cũ khi mốc đó còn đọc được; tip mới báo da_doi.
       if (target.status === "khop") {
+        if (open) {
+          onopen(open);
+          return;
+        }
         const old =
           version === "hit_revision" && target.revision_id !== mainRevision;
         notice = explanation(
@@ -98,6 +108,7 @@
         notice = explanation("deleted", false, true);
       } else {
         notice = explanation("changed");
+        if (open?.position.kind === "segment") notice.open = open;
       }
       notice.revision = target.revision_id ?? undefined;
       if (target.position?.kind === "segment")
@@ -159,7 +170,13 @@
           label={t("search.target.stay")}
           onclick={() => (notice = null)}
         />
-        {#if notice.tip && current}
+        {#if notice.open}
+          {@const location = notice.open}
+          <Button
+            label={t("search.target.open_tip")}
+            onclick={() => onopen(location)}
+          />
+        {:else if notice.tip && current}
           <Button
             label={t("search.target.open_tip")}
             {busy}

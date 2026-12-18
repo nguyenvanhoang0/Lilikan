@@ -14,7 +14,12 @@ import {
   sampleOptionsFor,
 } from "../lib/bridge/sample-commands";
 import { sampleSearchCommands } from "../lib/bridge/sample-search";
-import { requestWindowClose } from "../lib/workspace/writing-session";
+import { tauriSearchCommands } from "../lib/bridge/tauri-search";
+import {
+  MAIN_PANE_ID,
+  WORKSPACE_KEY,
+  requestWindowClose,
+} from "../lib/workspace/writing-session";
 import App from "./App.svelte";
 import { listenForWindowActivation } from "./window-activation";
 import { trackClose } from "./window-close";
@@ -84,7 +89,9 @@ if (incidentWindow && (incident === "crash" || incident === "unresponsive")) {
     target,
     props: {
       commands,
-      searchCommands: desktop ? null : sampleSearchCommands(params),
+      searchCommands: desktop
+        ? tauriSearchCommands(WORKSPACE_KEY, MAIN_PANE_ID)
+        : sampleSearchCommands(params),
       backupSample: sample?.backup,
       initialHash: location.hash,
       frame: windowFrame(closeWindow),
