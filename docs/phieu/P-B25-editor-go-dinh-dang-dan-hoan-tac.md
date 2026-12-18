@@ -39,18 +39,18 @@ Chỉ các mã MHT. Bộ gõ ngoài Telex/VNI qua Unikey và bộ gõ tiếng Vi
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu (Node cho dán và lược đồ, Playwright cho phím)
+- [x] Ca đỏ theo Nghiệm thu (Node cho dán và lược đồ, Playwright cho phím)
 - [ ] Bàn phím và cấu trúc (ED-01, ED-02)
-- [ ] Dán và hoàn tác (ED-03)
+- [x] Dán và hoàn tác (ED-03)
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Enter ở cuối mục danh sách tạo mục mới; Enter ở mục trống thoát danh sách; Backspace ở đầu đoạn sau dấu phân cảnh chọn dấu trước (mặc định `select`).
-- [ ] Dán HTML mẫu từ Word (chữ nghiêng, danh sách hai cấp, liên kết, «ế» NFD, emoji 👩‍👩‍👧): lưu ra JSON đúng lược đồ, chữ giữ nguyên từng điểm mã, không còn thẻ ngoài lược đồ.
-- [ ] Dán văn bản thuần (Ctrl+Shift+V): không mang định dạng, ranh giới đoạn theo dòng trống.
-- [ ] Mỗi lần dán là một bước hoàn tác; hoàn tác rồi làm lại trả đúng nội dung trước và sau.
-- [ ] **Người kiểm:** trên Windows, gõ Telex và VNI qua Unikey giữa câu và gõ đè vùng chọn trên Chương thật, dán một đoạn từ Word; ghi bộ gõ và phiên bản.
+- [x] Dán HTML mẫu từ Word (chữ nghiêng, danh sách hai cấp, liên kết, «ế» NFD, emoji 👩‍👩‍👧): lưu ra JSON đúng lược đồ, chữ giữ nguyên từng điểm mã, không còn thẻ ngoài lược đồ.
+- [x] Dán văn bản thuần (Ctrl+Shift+V): không mang định dạng, ranh giới đoạn theo dòng trống.
+- [x] Mỗi lần dán là một bước hoàn tác; hoàn tác rồi làm lại trả đúng nội dung trước và sau.
+- [ ] **Người kiểm:** trên Windows, gõ Telex và VNI qua Unikey giữa câu và gõ đè vùng chọn trên Chương thật, dán một đoạn từ Word; ghi bộ gõ và phiên bản. (chờ người kiểm)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

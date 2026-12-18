@@ -75,7 +75,7 @@ async function paste(page, data, plain = false) {
   if (plain) await page.keyboard.down("Shift");
   await page.evaluate((entries) => {
     const transfer = new DataTransfer();
-    for (const [type, value] of Object.entries(entries))
+    for (const [type, value] of Object.entries(JSON.parse(entries)))
       transfer.setData(type, value);
     window.docEditor.editor.view.dom.dispatchEvent(
       new ClipboardEvent("paste", {
@@ -84,7 +84,7 @@ async function paste(page, data, plain = false) {
         cancelable: true,
       }),
     );
-  }, data);
+  }, JSON.stringify(data));
   if (plain) await page.keyboard.up("Shift");
 }
 
@@ -1202,4 +1202,156 @@ test("undoing a structure-only change gives no mark", async ({ page }) => {
   expect((await takeMarks(page)).map(([kind]) => kind)).toEqual(["typing"]);
   await page.keyboard.press("ControlOrMeta+z");
   expect((await takeMarks(page)).map(([kind]) => kind)).toEqual(["undo"]);
+});
+
+// Mẫu Clipboard HTML kiểu Word có hai cấp danh sách và định dạng ngoài lược đồ.
+const WORD_CLIPBOARD = {
+  "text/html": `<html xmlns:o="urn:schemas-microsoft-com:office:office"><head>
+    <style>.MsoNormal { color: red }</style></head><body>
+    <!--StartFragment--><p class="MsoNormal"><span style="font-style:italic">e\u0302\u0301\u00a0Việt</span></p>
+    <ol><li>Cầu Bến Gió<ul><li><a href="https://example.com/">Bến\u202fGió</a></li></ul></li>
+    <li><u>Gia đình 👩‍👩‍👧\u2007về</u></li></ol>
+    <blockquote><p><s>Đêm xuống.</s></p></blockquote>
+    <p><span style="color:red">Về nhà.</span></p><!--EndFragment-->
+    </body></html>`,
+};
+
+test("P-B25 keeps Word text and allowed marks within the published schema", async ({
+  page,
+}) => {
+  await mountEditor(page);
+  await paste(page, WORD_CLIPBOARD);
+  const content = await getContent(page);
+  expectValidContent(content);
+  const paragraphs = stripIds(content).content;
+  expect(paragraphs).toEqual(
+    [
+      "e\u0302\u0301\u00a0Việt",
+      "Cầu Bến Gió",
+      "Bến\u202fGió",
+      "Gia đình 👩‍👩‍👧\u2007về",
+      "Đêm xuống.",
+      "Về nhà.",
+    ].map((text, index) => ({
+      type: "paragraph",
+      content: [
+        {
+          type: "text",
+          text,
+          ...(index === 0 ? { marks: [{ type: "italic" }] } : {}),
+        },
+      ],
+    })),
+  );
+  await page.evaluate((json) => window.docEditor.setContent(json), content);
+  expect(await getContent(page)).toEqual(content);
+});
+
+test("P-B25 pastes literal text and keeps a blank line and tabs", async ({
+  page,
+}) => {
+  await mountEditor(page);
+  await paste(
+    page,
+    {
+      "text/html": "<p><strong>HTML</strong></p>",
+      "text/plain": "A\tB\r\n\r\ne\u0302\u0301\u00a0👩‍👩‍👧",
+    },
+    true,
+  );
+  const content = await getContent(page);
+  expectValidContent(content);
+  expect(stripIds(content).content).toEqual([
+    { type: "paragraph", content: [{ type: "text", text: "A\tB" }] },
+    { type: "paragraph" },
+    {
+      type: "paragraph",
+      content: [{ type: "text", text: "e\u0302\u0301\u00a0👩‍👩‍👧" }],
+    },
+  ]);
+});
+
+for (const { name, clipboard, plain } of [
+  {
+    name: "lone surrogate in plain text",
+    clipboard: { "text/plain": "Y\ud800" },
+  },
+  { name: "NUL in plain text", clipboard: { "text/plain": "Y\0" } },
+  {
+    name: "control in HTML text",
+    clipboard: { "text/html": "<p>Y\u0085</p>" },
+  },
+  {
+    name: "encoded control in HTML text",
+    clipboard: { "text/html": "<p>Y&#x81;</p>" },
+  },
+  { name: "NUL in HTML text", clipboard: { "text/html": "<p>Y\0</p>" } },
+  {
+    name: "invalid plain text with valid HTML",
+    clipboard: { "text/html": "<p>Hợp lệ</p>", "text/plain": "Y\0" },
+    plain: true,
+  },
+]) {
+  test(`P-B25 rejects ${name} before replacing a selection`, async ({
+    page,
+  }) => {
+    await mountEditor(page);
+    await page.keyboard.insertText("X");
+    await page.evaluate(() => {
+      window.docEditor.editor.commands.setTextSelection({ from: 1, to: 2 });
+      window.changes = [];
+    });
+    const before = await getContent(page);
+
+    await paste(page, clipboard, plain);
+    expect(await getContent(page)).toEqual(before);
+    expect(await page.evaluate(() => window.changes)).toEqual([]);
+    expect(
+      await page.evaluate(() => window.docEditor.editor.state.selection.empty),
+    ).toBe(false);
+  });
+}
+
+test("P-B25 undoes each paste independently of typing and adjacent pastes", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-12-18T00:00:00Z"));
+  await mountEditor(page);
+  await page.keyboard.insertText("Trước ");
+  const before = await getContent(page);
+  await paste(page, { "text/html": "<em>e\u0302\u0301</em>" });
+  const first = await getContent(page);
+  await paste(page, { "text/plain": "\u00a0👩‍👩‍👧" });
+  const second = await getContent(page);
+  await page.keyboard.insertText(" sau");
+  const after = await getContent(page);
+  expectValidContent(after);
+  expect(await getText(page)).toBe("Trước e\u0302\u0301\u00a0👩‍👩‍👧 sau");
+
+  for (const expected of [second, first, before]) {
+    await page.keyboard.press("ControlOrMeta+z");
+    expect(await getContent(page)).toEqual(expected);
+  }
+  for (const expected of [first, second, after]) {
+    await page.keyboard.press("ControlOrMeta+Shift+z");
+    expect(await getContent(page)).toEqual(expected);
+  }
+});
+
+test("P-B25 restores a multi-paragraph rich paste with the same block IDs", async ({
+  page,
+}) => {
+  await mountEditor(page);
+  await page.keyboard.insertText("Đoạn cũ");
+  await page.keyboard.press("ControlOrMeta+a");
+  const before = await getContent(page);
+  await paste(page, { "text/html": "<p>Đoạn mới</p><p><i>Đoạn thêm</i></p>" });
+  const after = await getContent(page);
+  expectValidContent(after);
+  expect(blockIds(after)).toHaveLength(2);
+  expect(new Set(blockIds(after)).size).toBe(2);
+  await page.keyboard.press("ControlOrMeta+z");
+  expect(await getContent(page)).toEqual(before);
+  await page.keyboard.press("ControlOrMeta+Shift+z");
+  expect(await getContent(page)).toEqual(after);
 });

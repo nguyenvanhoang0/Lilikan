@@ -58,6 +58,9 @@ export interface DocEditor {
   destroy(): void;
 }
 
+// 17 §6.8: tab và xuống dòng hợp lệ; surrogate lẻ hoặc ký tự điều khiển khác làm hỏng cả lượt dán.
+const INVALID_CLIPBOARD_TEXT = /(?![\t\n\r])[\p{Cc}\p{Cs}]/u;
+
 // Dán thuần (Ctrl+Shift+V) và dán chỉ có chữ thuần: mỗi dòng là một đoạn, dòng rỗng là đoạn rỗng.
 // Ngược với bộ chép chữ thuần của editor (blockSeparator "\n"), nên đoạn trống được giữ (ED-03).
 function parsePlainText(
@@ -97,6 +100,12 @@ export function createDocEditor(options: EditorOptions): DocEditor {
   let reloading = false;
   // Ý định của sự kiện nhập gần nhất, để phân loại dấu (B14 bất biến 2; duyệt #93 C1).
   let intent: InputIntent = "typing";
+  let invalidClipboardSource = false;
+  const checkClipboardSource = (text: string) => {
+    // Bộ đọc HTML có thể bỏ ký tự lỗi, như NUL, trước khi dựng cây.
+    invalidClipboardSource = INVALID_CLIPBOARD_TEXT.test(text);
+    return text;
+  };
   const report = () => {
     if (editor.view.composing) return;
     tracker?.settleComposition(editor.state.doc);
@@ -118,6 +127,19 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     editorProps: {
       attributes,
       clipboardTextParser: parsePlainText,
+      transformPastedText: checkClipboardSource,
+      transformPastedHTML: checkClipboardSource,
+      handlePaste: (_view, _event, slice) => {
+        let invalid = invalidClipboardSource;
+        invalidClipboardSource = false;
+        // Mã thực thể HTML cũng có thể tạo ký tự lỗi sau khi giải mã.
+        slice.content.descendants((node) => {
+          if (node.text && INVALID_CLIPBOARD_TEXT.test(node.text))
+            invalid = true;
+          return !invalid;
+        });
+        return invalid;
+      },
       // Chạy trước keymap của các phần mở rộng; chỉ ghi ý định, không chặn phím.
       handleKeyDown: (_view, event) => {
         intent = keyIntent(event);
