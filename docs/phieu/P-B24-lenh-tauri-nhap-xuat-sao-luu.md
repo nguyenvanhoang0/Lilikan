@@ -5,13 +5,13 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 5.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B24`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 5.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B24`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B22-man-chua-mo-kho-theo-a19.md` | Đã chốt (11/12 chiều, sửa 12/12 theo duyệt vòng 1 của #154, TL) | 33–41 | 392 |
-| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | toàn tệp | 1–74 | 1.671 |
-| 3 | `src-tauri/src/vault.rs` | toàn tệp | 1–539 | 2.214 |
+| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | toàn tệp | 1–75 | 1.759 |
+| 3 | `src-tauri/src/vault.rs` | toàn tệp | 1–564 | 2.269 |
 | 4 | `docs/quy-trinh/quy-uoc-ma.md` | toàn tệp | 1–99 | 1.496 |
 
 Ngoài bảng: Bàn giao của P-A16, P-A17, P-A18, P-A25, P-A26, P-A19 và P-C13 sau khi gộp (chữ ký hàm lõi); `src-tauri/src/state.rs`; `docs/phat-trien/hop-dong/loi.toml` cho `hien` của từng mã.
@@ -47,10 +47,10 @@ Mọi hàm ở `crates/lilikan-core/src/foundation/n1_vault/` (đã đối chi�
 - **Sao lưu (P-A16):** `Backup::new(&Vault, &dyn Clock)`; `status(&BackupRequest, &CodecRegistry) -> BackupStatus { state, generations: Vec<BackupGeneration>, coverage }` cho `vault_backup_list`; `run(job_id, &BackupRequest, &CodecRegistry, &AtomicBool) -> BackupGeneration` cho `vault_backup_now`. `BackupRequest { destination, scope: PackageScope, policy: BackupPolicy, policy_version, config_version, shared_dependencies: Option<&DependencyStamp> }`; `BackupPolicy` gồm `SessionEnd`, `CatchUp`, `Manual`, `FullLibrary`: lệnh tay dùng `Manual`, bản Toàn Thư viện dùng `FullLibrary`. `after_save` và `after_resume` nhận hàng đợi nền do adapter cấp. `DependencyStamp` là hàm `Fn(&Transaction) -> Result<Option<String>, AppError>` (kiểu ở `backup/mod.rs`): adapter dùng `m02_wiki::shared_wiki_stamp(tx, story_id)` của P-M15 trong đúng giao dịch A16 cho phạm vi Truyện. Mục cấp Thư viện và Toàn Thư viện dùng mốc của phạm vi, không có dấu tham chiếu riêng theo Truyện. Lỗi `destination` hoặc `synced_destination` đi nguyên theo mục 9.
 - **Phục hồi (P-A17):** `vault_backup_restore(&RestoreVaultRequest { job_id, package_directory, vault_folder, staging_root }, &RestoreCodecRegistry, &dyn RestoreRegistry) -> RestoredVault { vault_id, unsupported_codecs }`. Adapter cài `RestoreRegistry` (`lookup`, `reserve`, `publish(VerifiedWorkspace)`) trên sổ `vaults.json` của P-B11 dưới khóa sổ hiện có. Các mã lỗi và thứ tự thao tác tệp nằm ở Bàn giao P-A17. Chỗ kho: `vault_folder_relink(&Vault, &Path, &CodecRegistry) -> Uuid` (sai ID trả `vault.id_mismatch`) và `vault_rebuild_folder(&Vault, &RebuildFolderRequest { destination, job_id, policy_version, config_version }, &CodecRegistry) -> PackageManifest`.
 - **Lập lại chỉ mục (P-C13):** sau khi `publish` đăng ký thành công, `n5_search::start_search_after_restore(&SearchIndex, NonZeroU32, UtcMs) -> Option<Uuid>` (None nếu đã có Index hợp lệ). Theo dõi bằng `Vault::job_status`, hủy bằng `cancel_search_rebuild(&SearchIndex, Uuid)`; màn tìm đọc `search_status.updating`. Đăng ký lỗi thì không gọi.
-- **Nhập gói (P-A18, P-A25, P-A26, P-A28):** `import::vault_import_preview(&Vault, &Path, &CodecRegistry) -> ImportPreview` (nhận gói thư mục; ZIP đi qua cùng bộ kiểm ở `import/archive.rs`, nên hộp chọn `.zip` được mở). Rồi `stage_import_package(&Vault, &Path, job_id, &RestoreCodecRegistry) -> StagedImport` và `vault_import(&Vault, StagedImport, &RestoreCodecRegistry, &ImportRequest { decisions: BTreeMap<Uuid, ImportDecision>, allow_partial }) -> ImportResult { scope, unsupported_codecs, status }`; `vault_import_with_cancel(..., &AtomicBool)` nhận cờ hủy. Gửi lại cùng `job_id` tiếp tục từ biên nhận đã commit (P-A26). **Cảnh báo về `ImportMatch.can_reuse` (15/12, TL):** với đối tượng không phải revision, `can_reuse = false` kèm `conflict = None` nghĩa là «chưa so» (P-A25 so ở vùng tạm), không phải «không dùng lại được»; chỉ revision có `conflict.state` (`detail.kind = "identity"`) mới là «khác». Adapter chuyển nguyên hai trường, không suy ra cờ hay chữ «không dùng lại». Ví dụ: xem trước gói của chính kho, Chương `c1` không đổi → `Res` mang `can_reuse: false`, `conflict: null`. P-B24 đọc `JobStatus.receipt.unresolved_items`.
+- **Nhập gói (P-A18, P-A25, P-A26, P-A28):** `import::vault_import_preview(&Vault, &Path, &CodecRegistry) -> ImportPreview` (nhận gói thư mục; ZIP gửi thẳng vào lệnh đi qua bộ kiểm ở `import/archive.rs`). Rồi `stage_import_package(&Vault, &Path, job_id, &RestoreCodecRegistry) -> StagedImport` và `vault_import(&Vault, StagedImport, &RestoreCodecRegistry, &ImportRequest { decisions: BTreeMap<Uuid, ImportDecision>, allow_partial }) -> ImportResult { scope, unsupported_codecs, status }`; `vault_import_with_cancel(..., &AtomicBool)` nhận cờ hủy. Gửi lại cùng `job_id` tiếp tục từ biên nhận đã commit (P-A26). **Cảnh báo về `ImportMatch.can_reuse` (15/12, TL):** với đối tượng không phải revision, `can_reuse = false` kèm `conflict = None` nghĩa là «chưa so» (P-A25 so ở vùng tạm), không phải «không dùng lại được»; chỉ revision có `conflict.state` (`detail.kind = "identity"`) mới là «khác». Adapter chuyển nguyên hai trường, không suy ra cờ hay chữ «không dùng lại». Ví dụ: xem trước gói của chính kho, Chương `c1` không đổi → `Res` mang `can_reuse: false`, `conflict: null`. P-B24 đọc `JobStatus.receipt.unresolved_items`.
 - **Xuất Markdown (P-A19):** `Vault::enqueue_markdown_export(MarkdownExportRequest { job_id, story_id, context_id, scope: ExportScope, include_archived, directory }) -> Uuid`, rồi `run_markdown_export(job_id, &AtomicBool) -> JobStatus`. `ExportScope` là `Chapter`, `Volume` hoặc `Story`. Chương cũ thiếu Doc chính trả `notfound.object` trước khi ghi: TL chốt giữ nguyên cách báo này (16/12), adapter chuyển mã.
 - **Việc nền:** `Vault::job_status(job_id) -> JobStatus { phase: JobPhase, item_count, receipt }` cho `vault_job_status`; `JobPhase` gồm `Queued`, `Running`, `Done`, `Failed`, `Cancelled`. Cờ hủy là `AtomicBool` mà lõi đọc ở biên lô (`op.cancelled`): adapter giữ một cờ theo `job_id` trong `state.rs`. Lệnh hủy: Quyết định TL mục 3.
-- **Hộp chọn (mục 2):** `lenh_nen_v0.toml` không có lệnh `pick_*`. Adapter đã có `AppState::pick_folder` (`FolderPicker`, plugin `tauri_plugin_dialog` ở `main.rs`) mà `vault_open` gọi khi `Req` không mang đường dẫn. **Mặc định TL (16/12):** không thêm lệnh; mở rộng chỗ chọn nội bộ này (thêm chọn tệp có bộ lọc `.zip`) và gọi trong lệnh khi `Req` không mang đường dẫn, theo mẫu `vault_open`. Cần tên lệnh riêng cho giao diện thì ghi **Cần chốt**.
+- **Hộp chọn (mục 2):** `lenh_nen_v0.toml` không có lệnh `pick_*`. Adapter đã có `AppState::pick_folder` (`FolderPicker`, plugin `tauri_plugin_dialog` ở `main.rs`) mà `vault_open` gọi khi `Req` không mang đường dẫn. Theo quyết định TL 18/12, `vault_import_preview` và `vault_import` dùng hộp chọn thư mục này khi `Req` không mang đường dẫn. Hủy trả `cancelled` trước khi gọi lõi.
 - **Wiki (P-M13, P-M14):** `m02_wiki::WikiProfileRecord::from_package_record(&Value)` và `load_wiki_profile(&Transaction, &WikiProfileRecord)` do đường dựng P-A17 gọi sẵn qua `RestoreCodec`; adapter chỉ cấp `RestoreCodecRegistry` đủ codec.
 
 ### Quyết định TL (16/12, trả lời ba Cần chốt ở kế hoạch #279)
@@ -73,6 +73,11 @@ Giờ công bố của từng thế hệ do A16 cung cấp. Đích cấu hình d
 - A16 phụ trách giờ công bố thế hệ. N6/TL phụ trách cấu hình đích sao lưu trên máy. Hai điểm này theo dõi ở B26.
 - M2 phụ trách codec Wiki sản xuất, N5 phụ trách chi tiết lỗi bất đồng bộ và N1/Tauri phụ trách vòng đời handle sau khi nối lại. Nghiệm thu P-B24 dùng codec thử.
 
+### Chốt phạm vi sửa vòng 1 (18/12, [quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/279#issuecomment-7829671557))
+
+- Tới khi [P-A36](P-A36-nhap-zip-qua-vung-tam.md) gộp, đường dẫn tệp ZIP gửi thẳng vào `vault_import` trả `input.invalid` kèm chi tiết trước khi cấp việc. Lệnh xem trước vẫn nhận đường dẫn ZIP gửi thẳng. Ca nhập và gửi lại cùng ID qua IPC chuyển sang lượt nối sau P-A36.
+- Lượt kiểm Windows áp dụng [quy tắc tạm 18/12](../quy-trinh/duyet-pr.md#1-máy-kiểm) tới khi P-B52 gộp.
+
 ## Dữ liệu
 
 Không migration. Không SQL ở adapter.
@@ -80,7 +85,7 @@ Không migration. Không SQL ở adapter.
 ## Miền hỗ trợ
 
 - Trong miền: Windows cục bộ, thư mục NTFS, tên có dấu (MHT-07 đến MHT-11) theo hàm lõi.
-- **Ngoài miền:** thư mục OneDrive, Dropbox (lõi từ chối, adapter chỉ chuyển mã lỗi); hộp chọn trên ổ mạng; đo hiệu năng; nhập `.docx`, `.md`, `.txt` (lõi chưa có hàm nhập tệp, thuộc phiếu nhập tệp riêng; `vault_import` v0 chỉ nhận gói thư mục và ZIP).
+- **Ngoài miền:** thư mục OneDrive, Dropbox (lõi từ chối, adapter chỉ chuyển mã lỗi); hộp chọn trên ổ mạng; đo hiệu năng; nhập `.docx`, `.md`, `.txt` (lõi chưa có hàm nhập tệp, thuộc phiếu nhập tệp riêng).
 
 ## Tiến độ
 
@@ -97,7 +102,9 @@ Không migration. Không SQL ở adapter.
 - [x] Ca thật của `vault_backup_restore` qua P-A17: đăng ký thành công mới khởi động đúng một việc dựng chỉ mục C13, quan sát `updating`; đăng ký lỗi thì không khởi động
 - [x] Lặp ca 3–4 của A17 với gói thật, `vaults.json` thật và trạng thái adapter mở lại từ đĩa. Ngắt trước công bố → chưa có mục kho; thử lại công bố đúng một mục. Ngắt sau công bố trước trả kết quả → cùng `job_id` trả đúng ID đã lưu, không thêm bản làm việc. Kiểm ca kề đổi gói hoặc đích và chạy lại các ca P-B11 (kể cả sổ cũ).
 - [x] Mọi lệnh đã đăng ký ở `main.rs`
-- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Hai hộp chọn nhập dùng thư mục. Tệp ZIP gửi thẳng vào lệnh nhập trả `input.invalid` trước khi có việc.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+  Kết quả CI theo PR #279 và [quy tắc tạm cho Tauri Windows](../quy-trinh/duyet-pr.md#1-máy-kiểm).
 
 ## Không làm
 
@@ -105,10 +112,8 @@ Màn giao diện sao lưu, nhập, xuất (P-B26, P-B28); hàm lõi (P-A16 đế
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 6/6 mục sửa góp ý, 4/4 mục phiếu và mục Rust. Đọc thêm báo cáo vòng 1, quyết định TL trên #279 và các nhánh mã N1/N5 để lần theo nơi kiểm ZIP, mốc xuất Chương và biên hủy C13.
-- **Đã xong** 10 lệnh IPC và hai phần hợp đồng B26 đã có API. B3 kiểm Chương cũ có thật mà thiếu Doc chính, trả lỗi trước khi cấp việc hay ghi tệp. B4 hủy việc C13 bằng ID trong biên nhận phục hồi IPC, dừng tại biên lô và giữ sổ cùng Truyện đã phục hồi. Giữ quy tắc ID MHT-06 và ngoại lệ phục hồi A17.
-- **Kiểm** `cargo test -p lilikan --bin lilikan rejects_export_of_existing_chapter_without_main_doc_before_assigning_job` đỏ khi A19 bỏ qua Chương thiếu Doc chính. `cargo test -p lilikan --bin lilikan cancels_the_index_job_from_restore_receipt_and_keeps_registered_data` đỏ khi nhánh IPC không chuyển đúng ID cho C13. Cả hai xanh trên mã hiện hành. Ca ZIP qua hộp chọn đỏ trên mã hiện hành sau khi xem trước trả `ready`. [CI của PR](https://github.com/nguyenvanhoang0/Lilikan/pull/279/checks).
-- **Còn mở** B2 chờ điểm nối N1 để nhập ZIP. B1 theo job Rust Windows. B26 theo dõi giờ công bố A16 và thiết lập đích N6/TL. Codec sản xuất thuộc M2, lỗi nền chi tiết thuộc N5, vòng đời handle thuộc N1/Tauri.
-- **Tiêu hao** 6 phiên làm phiếu. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
-
-**Câu hỏi cho chủ dự án** TL mở phạm vi N1 cho B2 để bước dựng vùng tạm dùng chung bộ đọc ZIP đã kiểm của P-A28 được không? Khi điểm nối lên `main`, P-B24 sẽ kiểm qua IPC cả dữ liệu đã commit và việc gửi lại cùng ID. [Quyết định duyệt vòng 1](https://github.com/nguyenvanhoang0/Lilikan/pull/279#issuecomment-7810457904).
+- **Đã đọc** 6/6 mục bước + 4/4 mục phiếu. Đọc thêm quyết định TL trên #279/#375, `duyet-pr.md` §1 và trạng thái P-A36/P-B52 để xác định phạm vi ZIP và cổng Windows. Tra danh mục lỗi và điểm nối Tauri/N1 để giữ đường xem trước, hủy và nhập thư mục.
+- **Đã xong** Rebase lên `main` tại `4f2a94a`. Commit `e792e22` dùng hộp chọn thư mục ở cả hai lệnh, trả `input.invalid` trước khi cấp việc nhập tệp ZIP, giữ đường xem trước ZIP gửi thẳng. Commit `5e40bfc` giữ hai ca IPC xuất Chương cũ thiếu Doc chính và hủy C13 sau khi đăng ký kho.
+- **Kiểm** `cargo test -p lilikan --bin lilikan tests::package_jobs::`: trên mã trước sửa, ca thư mục nhận hai `cancelled` và ca ZIP bị cấp việc. Sau sửa đạt 16/16. Ca phục hồi của lượt đỏ đạt khi chạy riêng và trong bộ sau sửa. Kiểm nhanh đạt 10/10. Bộ kiểm SQLite đạt 2.318 ca và hợp đồng đạt 224 ca. [CI của PR](https://github.com/nguyenvanhoang0/Lilikan/pull/279/checks).
+- **Còn mở** [P-A36](P-A36-nhap-zip-qua-vung-tam.md) xây vùng tạm và mở lượt nối IPC cho cùng ZIP qua xem trước, nhập, đọc dữ liệu đã chốt và gửi lại cùng ID (MHT-06, MHT-13). P-B52 xử lý nhóm ca Windows. Hai ca IPC vòng 1 chờ Hà duyệt lại. Giờ công bố và đích sao lưu theo B26. Codec, lỗi nền chi tiết và vòng đời handle theo chủ M2/N5/N1.
+- **Tiêu hao** 7 phiên làm phiếu. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
