@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phiếu duyệt thẻ (P-M26, dự kiến), lệnh Tauri Ý tưởng (P-B41, dự kiến).
 - **Bản sửa của** Không có. Bước 7A §2 của [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md), danh sách đợt 3 ngày 17/12. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`.
 
-- **Làn** D · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-M16](P-M16-y-tuong-ghi-nhanh-tag-danh-sach-tim.md) (đã xong), [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md); **Mở khóa** P-M26, P-B41 (dự kiến)
 
 ## Mục lục đọc
@@ -26,7 +26,8 @@ Tác giả đặt vòng đời Mới / Giữ / Để sau cho ý, gắn một ý 
 ## Điểm nối
 
 - `P-M16` (#322) → `modules/m01_idea/ideas.rs` (`create_idea`, `edit_idea`, `read_idea`, `list_ideas`), `lifecycle.rs` (Lưu trữ qua N1), `search.rs` (bộ chiếu), `tests.rs`.
-- `P-A34` → ca dùng tham chiếu Dùng chung (N2) và dấu nguồn (N1); TL điền tên khi P-A34 gộp.
+- `P-A34` (#354, `10e6e15`) → `foundation/n2_library/shared_refs.rs` (`add_shared_ref`, `remove_shared_ref`, `list_shared_refs`, `list_using_scopes`), `foundation/n1_vault/provenance.rs` (`record_provenance`, `list_provenance`); gói đã chọn đối tượng được tham chiếu ở `n1_vault/package/snapshot.rs`, nạp lại ở `n2_library/rebuild_rows.rs`, `n1_vault/import/records.rs`.
+- **Cổng Dùng chung (quyết định TL 18/12 trên #354):** phiếu này làm đủ ca dùng lõi cho tham chiếu Dùng chung; lối cho tác giả (lệnh Tauri P-B41, giao diện) chỉ mở khi [P-M32](P-M32-codec-y-tuong-trong-goi.md) và [P-A37](P-A37-dau-nguon-va-tham-chieu-dung-chung-qua-goi.md) đã gộp, để sao lưu không hỏng.
 
 ## Phạm vi sửa
 
