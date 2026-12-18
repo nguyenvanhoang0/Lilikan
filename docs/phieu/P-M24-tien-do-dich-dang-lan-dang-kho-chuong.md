@@ -37,14 +37,15 @@ Tác giả đặt một đích đăng mặc định có tên cho Truyện, xác 
 
 - **Đích:** tạo `objects` kind `pub_target` và hàng `pub_targets` cho Truyện; đặt tên; đích đầu tiên của Truyện là mặc định (`is_default = 1`), đặt đích khác làm mặc định thì bỏ cờ của đích cũ cùng giao dịch.
 - **Sẵn sàng đăng:** một ca dùng gọi ca xác nhận của P-A31 với `stage_code = ready` rồi ghi `pub_readiness (progress_id, target_id)` cùng giao dịch; thu hồi qua P-A31, hàng `pub_readiness` giữ để tra lịch sử.
-- **Lần đăng:** ghi `pub_records` `record_kind = publish` cho Chương, ngôn ngữ, đích, kèm danh sách revision có thứ tự ở `pub_record_revisions`; không có revision thì ghi `unbound = 1` («Có lần đăng đã xác nhận · Chưa gắn bản»), gắn bản sau bằng ca dùng bổ sung revision (đổi `unbound` về 0). Ghi `stage_code = published` qua P-A31 cùng giao dịch khi có revision.
-- **Tổng hợp:** theo ngữ cảnh, ngôn ngữ, đích: số Chương có mốc hiện hành `draft_done`, `edited`, số Chương đã đăng ở đích, **kho** = Chương có `ready` hiện hành ở đích mà chưa có lần đăng nào ở đích đó; đếm một lần mỗi Chương. Chương đã đăng có `ready` hiện hành ở revision khác lần đăng cuối là **bản cập nhật chờ đăng**, đếm riêng, không vào kho (09 M9 «lối đọc riêng»).
-- Ghi kiểm `lib.pub` bật; tắt thì `conflict.state`, đọc tổng hợp vẫn chạy.
+- **Lần đăng:** ghi `pub_records` `record_kind = publish` cho Chương, ngôn ngữ, đích, kèm danh sách revision có thứ tự ở `pub_record_revisions`; không có revision thì ghi `unbound = 1` («Có lần đăng đã xác nhận · Chưa gắn bản»), gắn bản sau bằng ca dùng bổ sung revision (đổi `unbound` về 0). Revision đầu của lần đăng đã gắn bản mới nhất là mốc đại diện N2 (`stage_code = published` qua P-A31 trong cùng giao dịch). Gắn bản cho lần cũ giữ mốc đại diện mới hơn.
+- **Tổng hợp:** theo ngữ cảnh, ngôn ngữ và đích. Tính `draft_done`, `edited`, kho và bản cập nhật cho Chương còn trong mạch theo N2. Kho gồm Chương có `ready` hiện hành tại đích và chưa từng đăng tại đó. Đếm một lần mỗi Chương. Giữ lịch sử và số đã đăng khi Chương hoặc Quyển rời mạch.
+- **Bản cập nhật chờ đăng:** mốc `ready` hiện hành của chính Doc phải mới hơn revision của Doc đó trong lần đăng cuối tại đích. So số phiên bản hoặc chuỗi cha trong cùng phiên bản. Revision đã đăng tại đích vẫn nằm trong lịch sử. Thiếu bản đối chiếu hoặc lần đăng cuối chưa gắn bản thì tạm ẩn bản cập nhật, vẫn tính vào số đã đăng và báo riêng lần chưa gắn.
+- Thao tác đích kiểm `lib.pub` tại Truyện. Thao tác mốc kiểm ở Quyển đặt Chương, hoặc ở Truyện nếu Chương nằm ngoài Quyển. Tắt tính năng trả `module.off` với `detail = "lib.pub"`. Tổng hợp vẫn đọc được.
 - Không phát sự kiện mới.
 
 ## Miền hỗ trợ
 
-Chỉ các mã MHT. Trong miền: một đích mặc định mỗi Truyện, một nhánh chính, nhiều ngôn ngữ. **Ngoài miền:** nhiều đích dùng cùng lúc, edition, lịch đăng (`pub_schedule`), gỡ và đăng lại (`unpublish`, `republish`), nhánh phụ (mức Nâng cao).
+Áp dụng MHT-02, MHT-04, MHT-05 và MHT-10. Trong miền: một đích mặc định mỗi Truyện, một nhánh chính, nhiều ngôn ngữ. **Ngoài miền:** nhiều đích dùng cùng lúc, edition, lịch đăng (`pub_schedule`), gỡ và đăng lại (`unpublish`, `republish`), nhánh phụ (mức Nâng cao).
 
 ## Tiến độ
 
@@ -61,7 +62,9 @@ Chỉ các mã MHT. Trong miền: một đích mặc định mỗi Truyện, m�
 - [x] Ghi lần đăng không có revision: `unbound = 1`; gắn revision sau: `unbound = 0`, cùng `publication_id`.
 - [x] Đặt đích B làm mặc định: đích A hết mặc định trong cùng giao dịch.
 - [x] Ngôn ngữ `en` không làm đổi số của `vi`.
-- [x] `lib.pub` tắt: ghi bị từ chối, tổng hợp vẫn đọc được.
+- [x] `lib.pub` tắt: ghi trả `module.off`, tổng hợp vẫn đọc được. Có thể bật lại thao tác mốc tại Quyển qua cấu hình hiệu lực.
+- [x] Ready v2 rồi đăng v3 cho cùng Doc: không hiện bản cập nhật. Ready mới hơn trong cùng phiên bản hiện khi lần cuối đã gắn bản và revision chưa đăng tại đích.
+- [x] Lưu trữ rồi khôi phục Quyển: ẩn rồi trả lại tiến độ, kho và bản cập nhật. Lịch sử và số đã đăng giữ nguyên.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
   Bộ kiểm cục bộ đạt. Kết quả CI hiện trên PR.
 
@@ -71,13 +74,8 @@ Lịch đăng, edition, gỡ và đăng lại; lệnh Tauri, giao diện Tiến 
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 5/5 mục phiếu + 1/1 mục Rust. Đọc thêm Quyết định TL của P-A31 và PR #319, #331 để xác nhận thẻ ngôn ngữ và MHT. Tra sổ chủ, danh mục, `duyet-pr.md` §1–6 và phần hạng phiếu của §7, khung Bàn giao và mẫu PR để kiểm phạm vi và nghiệm thu. Đọc đoạn cần dùng của N1 (giao dịch, sổ đối tượng), N2 (xác nhận, tạo Chương), N3/N4 (tạo bản, giữ mốc theo khóa ngoại), N6 và M10 (cấu hình hiệu lực) để nối và thử các ca dùng.
-- **Đã xong** Đích mặc định có tên, xác nhận và thu hồi Sẵn sàng đăng, ghi lần đăng và bổ sung mốc trên cùng ID. Ca 60/48/32 cho 16 Chương trong kho. Bản cập nhật chờ đăng có nhóm riêng và lịch sử giữ tập revision theo thứ tự. Mã ở `1fb6bf3`.
-- **Kiểm** Bảy ca M9 đỏ trên nền ở `975badb` và xanh với mã mới. Hai ca giao dịch kiểm đúng trigger khi nâng đích B và thêm revision thứ hai. `quick_check.py`, fmt, Clippy, bộ thử Rust, các bộ kiểm Python và ba lệnh pnpm đạt. CI theo PR.
-- **Còn mở** P-B44 nối IPC, P-B49 nối giao diện.
-- **Tiêu hao** Một phiên. Môi trường không cung cấp số đo hạn mức 5 giờ đầu/cuối hoặc đỉnh ngữ cảnh.
-
-**Câu hỏi cho chủ dự án**
-
-- Phiếu ghi `conflict.state` khi tắt `lib.pub`. M9 dùng `module.off` theo `loi.toml`, xét Truyện khi thao tác đích và cấu hình hiệu lực nơi đặt Chương khi thao tác mốc. TL có chốt các quy tắc này cho P-B44?
-- Lần đăng mới nhất chưa gắn bản tính vào số đã đăng và danh sách chưa gắn bản. Chưa đối chiếu bản cập nhật với lần đó. Mốc N2 dùng revision đầu của lần có bản mới nhất. TL có chốt cách hiển thị này?
+- **Đã đọc** 6/6 mục bước + 5/5 mục phiếu. Đọc thêm quyết định TL và báo cáo vòng 1 trên #332, đặc tả 02/12 §3.2 để xác định dữ liệu rời mạch, DDL và đường đọc N2/N4 để đối chiếu trạng thái, thứ tự revision và cấu hình hiệu lực. Tra `loi.toml`, #324 và `duyet-pr.md` §1 cho góp ý về mã lỗi, helper và CI.
+- **Đã xong** Rebase lên `be81954`. Commit `615eb50` dùng điều kiện còn trong mạch của N2 cho tiến độ và kho. Chỉ báo cập nhật khi Ready mới hơn bản đã đăng của cùng Doc theo số phiên bản hoặc chuỗi cha. Nếu chuỗi cha cùng phiên bản bị đứt thì chưa đủ căn cứ kết luận. Giữ lịch sử, số đã đăng và quyết định TL về lần chưa gắn bản, mốc đại diện N2 và `module.off`.
+- **Kiểm** `cargo test -p lilikan-core --lib modules::m09_pub::tests` đỏ ở `3d6127f`: Ready v2 bị báo cập nhật sau khi đăng v3, và Lưu trữ Quyển vẫn cho tiến độ 2/2, còn kho và bản cập nhật. Sau sửa đạt 11/11, gồm khôi phục Quyển, gắn bản qua API và bật lại ở Quyển. Kiểm nhanh đạt 6/6, SQLite đạt 2.319 ca, hợp đồng 225 ca và ba lệnh pnpm đạt. [CI của PR](https://github.com/nguyenvanhoang0/Lilikan/pull/332/checks)
+- **Còn mở** P-B44 nối IPC và chuyển nguyên `module.off`; P-B49 nối giao diện. Helper tạo lỗi một trường theo phiếu TL [#324](https://github.com/nguyenvanhoang0/Lilikan/issues/324).
+- **Tiêu hao** Hai phiên làm phiếu. Môi trường chưa cung cấp số đo tỷ lệ hạn mức 5 giờ hoặc đỉnh ngữ cảnh.
