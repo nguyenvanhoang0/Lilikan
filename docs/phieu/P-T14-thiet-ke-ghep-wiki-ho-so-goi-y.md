@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N4 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 3) · **Cỡ** L · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0 (Codex) (tài khoản nào cũng nhận và vẽ mẫu HTML tĩnh ở `docs/thiet-ke/mau/`; không cần canvas; Claude 1 chỉnh hợp một lượt cuối ở P-T21)
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 3) · **Cỡ** L · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0 (Codex) (tài khoản nào cũng nhận và vẽ mẫu HTML tĩnh ở `docs/thiet-ke/mau/`; không cần canvas; Claude 1 chỉnh hợp một lượt cuối ở P-T21)
 - **Cần có trước** [P-T08](P-T08-thiet-ke-chot-muc-mac-dinh-a0.md), [P-T11](P-T11-thiet-ke-ghep-a10-bo-cong-cu.md); **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -81,14 +81,18 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 
 ## Tiến độ
 
-- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
-- [ ] Vẽ màn và trạng thái
-- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
-- [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+- [x] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
+- [x] Vẽ màn và trạng thái
+- [x] Đặc tả màn, Bảng tương tác, số đo trước → sau
+- [x] Cập nhật F1, F2, F4, F5; Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+- [x] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+  - §11.4.1: Mục 13 của mẫu ghi nội dung cập nhật F1, F2, F4, F5 theo neo; TL áp lên canvas khi ghép và đổi nhãn F5 theo trạng thái ghép thực tế.
+  - §11.4.3: Số sau đo trên lát cắt HTML. Đo lại A15/A7 toàn bảng cùng bộ dữ liệu F4 khi áp các neo, vì số trước là phép quy đổi khung cũ và không có mẫu thử toàn bảng có cùng phạm vi.
+  - §11.4.5: Không phát sinh phím mới. Đối chiếu §A6, A9 và A11, giữ hành vi Telex/VNI trong ô nhập.
+
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
 ## Không làm
@@ -97,4 +101,10 @@ Wiki × Timeline (đã có ở A0, N7); Mệnh đề (P-T15). Mã giao diện v�
 
 ## Bàn giao
 
-- **Đã đọc** (điền khi làm)
+- **Đã đọc** 3/3 mục bước và 2/2 mục phiếu. Tra tra-cuu §A1–A7, §B2, §C1, §D và PR #363/#365. `vb/`: A1.1 7–32; A1.2 #44, #83, §4; A1.0 12–16; T11 134–162; T16 61–72, 99–111; L3 45–94; B1 9–25; A3 221–265, 414–435, 464–484; A4 99–122; A6 10–22; A7 17–46, 56–80; A9 19–58, 73–130; A11 78–99; A15 9–160; A18 60–128; Trang-thai 7–30; F1 17–34, 68–83; F2 16–29; F4 17–47. A10 xem style khuôn, header và đầu mục 1. Đặc tả 16 155–169, 09 705–764/785–819, 17 523–541, 30/11 50–68/390–391, P-T04 128–140; DDL Wiki 0001 28–150, 0002 1–47, Quan hệ 0001 235–255; `wiki.v1.toml` 6–36, `loi.toml` 19–38. Dùng bảng rời cho các lối ghép.
+- **Mẫu** [HTML ghép Wiki](../thiet-ke/mau/P-T14/ghep-wiki.html). Mục 13 ghi chỗ cập nhật F1/F2/F4/F5. WIKI-05 chỉ chừa điểm nối.
+- **Số đo** A15 62/2.157/10 → 10/499/0; A7 68/2.126/0 → 6/376/0 (điều khiển/ký tự/đích nhỏ). Hai vế khác phạm vi: mốc toàn khung F4 và lát cắt HTML 1440 × 900. Cùng ba thẻ A7, đích thường trực 12 → 6. Tạo từ chữ chọn 2–3 thao tác. Kiểm Chromium 1440 × 900, 1100 px, 300 hồ sơ và forced-colors.
+- **Thành phần mới** Ba hàng §D qua PR #369 trước khi vẽ: hàng rà cặp, hàng chọn tên trùng, dấu gạch Wiki. **Phím mới** Không.
+- **Cần chốt** Dấu chưa xác định và giao dịch/Hoàn tác A7–M3, số #n ổn định, cảnh gần nhất, truy vấn mục dẫn xuất và hợp đồng ghi căn cứ F05.
+- **Câu hỏi cho chủ dự án** Xác nhận từ F05/F06 dùng dữ liệu điền sẵn và mở thẳng tab A15? Mẫu để Thành viên trong Cơ cấu và chức vụ để giữ 18 mục lưu.
+- **Tiêu hao** % hạn mức 5 giờ trước → sau và ngữ cảnh đỉnh: Codex không có số đo hiển thị. 1 phiên.
