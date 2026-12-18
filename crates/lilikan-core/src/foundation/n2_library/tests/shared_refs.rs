@@ -1,11 +1,13 @@
 use rusqlite::Transaction;
 
-use super::{DbFile, OpId, TestVault, Uuid, Vault, story};
+use super::{DbFile, LibStoryCreateReq, OpId, TestVault, Uuid, Vault, lib_story_create, story};
 use crate::common::error::AppError;
 use crate::foundation::n1_vault::{
     archive::{ArchiveOperation, archive},
     object_registry::create_object,
-    provenance::{NewProvenance, ProvenanceOperation, list_provenance, record_provenance},
+    provenance::{
+        NewProvenance, Provenance, ProvenanceOperation, list_provenance, record_provenance,
+    },
 };
 use crate::foundation::n2_library::shared_refs::{
     add_shared_ref, list_shared_refs, list_using_scopes, remove_shared_ref,
@@ -99,6 +101,52 @@ fn a34_repeating_a_reference_preserves_one_row_and_its_timestamp() {
             Ok(())
         })
         .unwrap();
+}
+
+// Quyết định TL P-A34: hồi quy, xanh trên mã trước sửa. Chỉ tham chiếu vẫn mở lại Truyện trống.
+#[test]
+fn a34_reuses_empty_story_with_shared_idea_until_it_owns_a_copy() {
+    let temp = TestVault::new();
+    let vault = temp.vault();
+    let request = || LibStoryCreateReq { op_id: OpId::new() };
+    let original = lib_story_create(vault, request(), 1).unwrap();
+    let consumer = original.story_id.0;
+    let source = library_idea(vault);
+    vault
+        .write(DbFile::Workspace, |tx| {
+            add_shared_ref(tx, consumer, source, "idea", 2)
+        })
+        .unwrap();
+
+    let reused = lib_story_create(vault, request(), 3).unwrap();
+    assert!(reused.reused);
+    assert_eq!(reused.story_id, original.story_id);
+
+    vault
+        .write(DbFile::Workspace, |tx| {
+            let references = list_shared_refs(tx, consumer)?;
+            assert_eq!(references.len(), 1);
+            assert_eq!(references[0].object_id, source);
+            let copy = idea(tx, consumer);
+            record_provenance(
+                tx,
+                &NewProvenance {
+                    dest_object_id: copy,
+                    source_object_id: source,
+                    source_kind: "idea",
+                    source_vault_id: None,
+                    source_revision_id: None,
+                    operation_kind: ProvenanceOperation::Copy,
+                    operation_id: OpId::new(),
+                    recorded_utc_ms: 4,
+                },
+            )
+        })
+        .unwrap();
+
+    let created = lib_story_create(vault, request(), 5).unwrap();
+    assert!(!created.reused);
+    assert_ne!(created.story_id, original.story_id);
 }
 
 // Nghiệm thu P-A34: nguồn phải thuộc Thư viện, nơi dùng phải là Truyện và loại phải khớp.
@@ -240,6 +288,44 @@ fn a34_records_copy_source_once_per_operation_and_destination() {
             Ok(())
         })
         .unwrap();
+}
+
+// Nghiệm thu P-A34: hồi quy, xanh trên mã trước sửa. Đọc được dấu cũ thiếu nguồn và mã thao tác.
+#[test]
+fn a34_reads_legacy_provenance_with_nullable_source_and_operation_id() {
+    let temp = TestVault::new();
+    let vault = temp.vault();
+    let consumer = story(vault).0;
+    let provenance_id = Uuid::new_v4();
+    let target = vault
+        .write(DbFile::Workspace, |tx| {
+            let target = idea(tx, consumer);
+            tx.execute(
+                "INSERT INTO provenance (provenance_id, dest_object_id, operation_kind, recorded_utc_ms)
+                 VALUES (?1, ?2, 'import', 2)",
+                (provenance_id.as_bytes(), target.as_bytes()),
+            )?;
+            Ok(target)
+        })
+        .unwrap();
+
+    let stamps = vault
+        .write(DbFile::Workspace, |tx| list_provenance(tx, target))
+        .unwrap();
+    assert_eq!(
+        stamps,
+        [Provenance {
+            provenance_id,
+            dest_object_id: target,
+            source_object_id: None,
+            source_kind: None,
+            source_vault_id: None,
+            source_revision_id: None,
+            operation_kind: "import".into(),
+            operation_id: None,
+            recorded_utc_ms: 2,
+        }]
+    );
 }
 
 // Nghiệm thu P-A34: hủy giao dịch sau khi cả hai bảng đã có hàng chưa commit.
