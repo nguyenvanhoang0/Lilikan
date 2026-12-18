@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `app/src/lib/editor/`, ca nghiệm thu KT-ED-01, KT-ED-02 của tài liệu 03.
 - **Bản sửa của** Không có. Dự kiến «Hoàn thiện editor Việt–Anh theo 03» (09/12), viết 18/12 và tách hai phiếu: phiếu này và [P-B51](P-B51-sao-chep-va-xuat-chuong-tu-soan-thao.md).
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Codex (nguyenvanhoang0)
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Trạng thái** xong · **Nhận** Codex (nguyenvanhoang0)
 - **Cần có trước** — (P-B04, P-B05, P-B10, P-B31 đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -66,6 +66,7 @@ Tìm và thay (ED-04); xuất, sao chép toàn Chương (P-B51); neo Wiki (ED-09
 - **Đã đọc** 12/12 mục bước đầu + 5/5 mục phiếu, 1/1 mục TypeScript và 6/6 mục sửa theo góp ý. Đọc báo cáo vòng 1 và các quyết định trên #376. Đối chiếu 17 §5.2, §6.8, hai lược đồ và vùng viết T1. Xem nơi đọc Clipboard, ghi lịch sử và bộ thử để tái hiện lỗi.
 - **Đã xong** Ctrl+Shift+V nhận Clipboard chỉ có HTML ngay cả khi sự kiện dán thiếu định dạng. Khôi phục dòng trống trước khi phân tích HTML. Lượt đọc bị từ chối, dữ liệu đến sau một lần sửa, hoặc kết quả rỗng giữ nguyên vùng chọn và bản văn. Mỗi lượt dán có nội dung dùng một bước hoàn tác, giữ Unicode và ID khi làm lại.
 - **Kiểm** `pnpm exec playwright test tests/editor.spec.js -g 'P-B25 R1'` trên Chromium kiểm phím thật, đoạn rỗng, mỗi lượt hoàn tác, Clipboard rỗng, quyền và lượt đọc đến muộn. Mã cũ đỏ 5 ca, xanh hồi quy 3 ca. Bản sửa đạt 8/8 ca. Xem CI của đầu nhánh trên PR.
+- **Đã gộp** PR #376 (`67c4391`), lethihaha Đạt vòng 2 trên `b01399b`, [CI 5/5](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50254351949).
 - **Còn mở** Người kiểm chạy Telex/VNI, Word trên Chương thật và Ctrl+Shift+V trên Windows/WebView2 với quyền mặc định. Chromium tự động kiểm ở hai hệ điều hành. Hợp đồng lưu mở rộng theo [#383](https://github.com/nguyenvanhoang0/Lilikan/issues/383).
 - **Tiêu hao** 3 phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh đỉnh không có số đo.
 - **Chỗ lệch bản sao** T1 `1797521026-cef4` có lề dọc 14 px quanh dấu phân cảnh. Editor dùng `--space-6`. Ca Playwright đo tâm và hai khoảng cách ở 760 và 1.200 px. Đối chiếu WebView2 theo [nợ hình](../phat-trien/Lilikan-No-hinh.md).
