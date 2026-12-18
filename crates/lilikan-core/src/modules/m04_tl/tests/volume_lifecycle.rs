@@ -208,6 +208,30 @@ fn archiving_volume_moves_scenes_but_keeps_its_chapter() {
 }
 
 #[test]
+fn explicit_archive_does_not_delete_a_volume_containing_only_scenes() {
+    // Đặc tả 02/12 §3: Quyển có cảnh dự kiến vẫn là Quyển có nội dung.
+    let story = VolumeScenes::new();
+    let request = story.request(Some(VolumeDeleteMode::Archive));
+    assert!(story.delete(request).unwrap().archived);
+    let stored = story
+        .fixture
+        .vault
+        .read_object(story.volume.0)
+        .unwrap()
+        .unwrap();
+    assert_eq!(stored.lifecycle, "archived");
+    assert_eq!(
+        scene_ids(&story.fixture.view(story.timeline).unallocated),
+        story.scenes
+    );
+    story.archive_restore().unwrap();
+    assert_eq!(
+        story.fixture.view(story.timeline).volumes[0].volume_id,
+        story.volume
+    );
+}
+
+#[test]
 fn interruption_after_scene_moves_rolls_back_volume_and_scenes() {
     // Nghiệm thu P-A32 ca 3: dấu lỗi chỉ xuất hiện sau khi hai cảnh đã được dời.
     let story = VolumeScenes::new();
