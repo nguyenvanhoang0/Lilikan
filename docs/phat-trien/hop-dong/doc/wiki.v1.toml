@@ -33,3 +33,19 @@ mo_ta = "ID hiện hành sau gộp hồ sơ"
 tham_so = { id = "Id" }
 ket_qua = "Id"
 nguon = ["wiki_redirects.from_profile_id", "wiki_redirects.to_profile_id"]
+
+[phuong_thuc.linked_profiles]
+mo_ta = """
+Đếm theo lần gắn hiện hành của neo trong Doc, bỏ lần lost. Có revision_id thì chỉ xét lần hiện hành ở đúng revision đó. Một lần fuzzy đã gắn vào vị trí duy nhất được xét như relinked.
+Mỗi neo dùng quyết định Wiki mới nhất trong cùng ngữ cảnh có binding_no không vượt lần hiện hành. Chỉ quyết định confirmed được tính, mỗi neo tối đa một liên kết. binding_no của quyết định là căn cứ xác nhận, giữ qua lần gắn lại.
+Đi theo chuyển hướng gộp rồi cộng theo ID đích. Bỏ purged_stub, giữ hồ sơ đã Lưu trữ. Xếp link_count giảm dần rồi profile_id tăng dần. Wiki tắt ở phạm vi của Doc trả contract.provider_off.
+"""
+tham_so = { doc_id = "Id", revision_id = "Id?" }
+ket_qua = "LinkedProfile[]"
+nguon = [
+    "text_anchors.anchor_id", "text_anchors.doc_id", "text_anchors.context_id", "text_anchors.current_binding_no",
+    "anchor_revisions.anchor_id", "anchor_revisions.binding_no", "anchor_revisions.revision_id", "anchor_revisions.attachment_code",
+    "wiki_text_links.anchor_id", "wiki_text_links.context_id", "wiki_text_links.binding_no", "wiki_text_links.profile_id", "wiki_text_links.confirm_code",
+    "wiki_redirects.from_profile_id", "wiki_redirects.to_profile_id",
+    "objects.object_id", "objects.kind", "objects.owner_scope_id", "objects.lifecycle",
+]

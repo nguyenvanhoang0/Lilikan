@@ -179,5 +179,32 @@ pub mod v1 {
 
         /// Đọc ID hiện hành của hồ sơ sau khi đi theo chuyển hướng gộp.
         fn resolve(&self, tx: &Tx, request: ResolveRequest) -> Result<Uuid, AppError>;
+
+        /// Đếm neo có quyết định mới nhất là xác nhận, theo lần gắn hiện hành chưa mất.
+        /// Gộp theo ID đích, xếp số giảm dần rồi ID tăng dần. Wiki tắt trả `contract.provider_off`.
+        fn linked_profiles(
+            &self,
+            tx: &Tx,
+            request: LinkedProfilesRequest,
+        ) -> Result<Vec<LinkedProfile>, AppError>;
+    }
+
+    /// Doc cần đọc trong ảnh chụp dữ liệu của bên gọi.
+    #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct LinkedProfilesRequest {
+        /// ID của Doc chứa neo.
+        pub doc_id: Uuid,
+        /// Nếu có, chỉ xét neo đang gắn vào revision này.
+        pub revision_id: Option<Uuid>,
+    }
+
+    /// Một hồ sơ có ít nhất một neo đã xác nhận trong Doc.
+    #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+    pub struct LinkedProfile {
+        /// ID hiện hành sau khi đi theo chuyển hướng gộp.
+        pub profile_id: Uuid,
+        /// Số neo khác nhau có quyết định xác nhận còn hiệu lực.
+        pub link_count: i64,
     }
 }

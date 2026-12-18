@@ -1,6 +1,9 @@
 //! Hợp đồng đọc Wiki v1 của M2 trên kết nối do bên gọi giữ.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+    cmp::Reverse,
+    collections::{BTreeMap, BTreeSet},
+};
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use uuid::Uuid;
@@ -8,9 +11,9 @@ use uuid::Uuid;
 use crate::{
     common::error::AppError,
     contracts::wiki::v1::{
-        FindByNameRequest, Lifecycle, Name, NameMatch, NameRole, ProfileCard, ProfileGetRequest,
-        ProfileGetResult, ProfileListItem, ProfilePage, ProfilesListRequest, ResolveRequest,
-        WikiProvider,
+        FindByNameRequest, Lifecycle, LinkedProfile, LinkedProfilesRequest, Name, NameMatch,
+        NameRole, ProfileCard, ProfileGetRequest, ProfileGetResult, ProfileListItem, ProfilePage,
+        ProfilesListRequest, ResolveRequest, WikiProvider,
     },
     foundation::n5_search::{fold_accents, keep_accents},
 };
@@ -61,6 +64,14 @@ impl WikiProvider<Transaction<'_>> for WikiReadProvider {
     fn resolve(&self, tx: &Transaction<'_>, request: ResolveRequest) -> Result<Uuid, AppError> {
         <Self as WikiProvider<Connection>>::resolve(self, tx, request)
     }
+
+    fn linked_profiles(
+        &self,
+        tx: &Transaction<'_>,
+        request: LinkedProfilesRequest,
+    ) -> Result<Vec<LinkedProfile>, AppError> {
+        <Self as WikiProvider<Connection>>::linked_profiles(self, tx, request)
+    }
 }
 
 impl WikiProvider<Connection> for WikiReadProvider {
@@ -80,7 +91,7 @@ impl WikiProvider<Connection> for WikiReadProvider {
         };
         for id in request.ids {
             let current = resolve_profile_in(conn, id)?;
-            if let Some(scope) = owner_scope(conn, current)?
+            if let Some(scope) = owner_scope(conn, current, PROFILE_KIND)?
                 && checked_scopes.insert(scope)
             {
                 require_provider(conn, scope)?;
@@ -225,10 +236,69 @@ impl WikiProvider<Connection> for WikiReadProvider {
 
     fn resolve(&self, conn: &Connection, request: ResolveRequest) -> Result<Uuid, AppError> {
         let id = resolve_profile_in(conn, request.id)?;
-        if let Some(scope) = owner_scope(conn, id)? {
+        if let Some(scope) = owner_scope(conn, id, PROFILE_KIND)? {
             require_provider(conn, scope)?;
         }
         Ok(id)
+    }
+
+    fn linked_profiles(
+        &self,
+        conn: &Connection,
+        request: LinkedProfilesRequest,
+    ) -> Result<Vec<LinkedProfile>, AppError> {
+        let Some(scope) = owner_scope(conn, request.doc_id, "doc")? else {
+            return Ok(Vec::new());
+        };
+        require_provider(conn, scope)?;
+
+        // Chọn quyết định trước khi lọc từ chối để không làm sống lại xác nhận cũ.
+        let mut statement = conn.prepare(
+            "SELECT link.profile_id, COUNT(*)
+             FROM text_anchors AS anchor
+             JOIN anchor_revisions AS current ON current.anchor_id = anchor.anchor_id
+                 AND current.binding_no = anchor.current_binding_no
+             JOIN wiki_text_links AS link ON link.anchor_id = anchor.anchor_id
+                 AND link.binding_no = (
+                     SELECT decision.binding_no FROM wiki_text_links AS decision
+                     WHERE decision.anchor_id = anchor.anchor_id
+                       AND decision.context_id = anchor.context_id
+                       AND decision.binding_no <= anchor.current_binding_no
+                     ORDER BY decision.binding_no DESC LIMIT 1
+                 )
+             WHERE anchor.doc_id = ?1
+               AND (?2 IS NULL OR current.revision_id = ?2)
+               AND current.attachment_code <> 'lost'
+               AND link.confirm_code = 'confirmed'
+             GROUP BY link.profile_id",
+        )?;
+        let counts = statement.query_map(
+            params![
+                request.doc_id.as_bytes(),
+                request.revision_id.as_ref().map(Uuid::as_bytes),
+            ],
+            |row| Ok((Uuid::from_bytes(row.get(0)?), row.get::<_, i64>(1)?)),
+        )?;
+        let mut counts_by_destination = BTreeMap::new();
+        for count in counts {
+            let (id, link_count) = count?;
+            let destination = resolve_profile_in(conn, id)?;
+            *counts_by_destination.entry(destination).or_insert(0) += link_count;
+        }
+
+        let mut available = conn
+            .prepare("SELECT 1 FROM objects WHERE object_id = ?1 AND lifecycle <> 'purged_stub'")?;
+        let mut result = Vec::new();
+        for (profile_id, link_count) in counts_by_destination {
+            if available.exists([profile_id.as_bytes()])? {
+                result.push(LinkedProfile {
+                    profile_id,
+                    link_count,
+                });
+            }
+        }
+        result.sort_unstable_by_key(|profile| (Reverse(profile.link_count), profile.profile_id));
+        Ok(result)
     }
 }
 
@@ -242,11 +312,11 @@ fn require_provider(conn: &Connection, scope: Uuid) -> Result<(), AppError> {
     })
 }
 
-fn owner_scope(conn: &Connection, id: Uuid) -> Result<Option<Uuid>, AppError> {
+fn owner_scope(conn: &Connection, id: Uuid, kind: &str) -> Result<Option<Uuid>, AppError> {
     let scope: Option<Option<[u8; 16]>> = conn
         .query_row(
             "SELECT owner_scope_id FROM objects WHERE object_id = ?1 AND kind = ?2",
-            params![id.as_bytes(), PROFILE_KIND],
+            params![id.as_bytes(), kind],
             |row| row.get(0),
         )
         .optional()?;

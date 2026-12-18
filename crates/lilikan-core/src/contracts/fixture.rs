@@ -156,6 +156,14 @@ impl<Tx: ?Sized> wiki::WikiProvider<Tx> for FixtureProvider {
     fn resolve(&self, _tx: &Tx, request: wiki::ResolveRequest) -> Result<Uuid, AppError> {
         self.wiki.find("resolve", &request)
     }
+
+    fn linked_profiles(
+        &self,
+        _tx: &Tx,
+        request: wiki::LinkedProfilesRequest,
+    ) -> Result<Vec<wiki::LinkedProfile>, AppError> {
+        self.wiki.find("linked_profiles", &request)
+    }
 }
 
 impl<Tx: ?Sized> timeline::TimelineProvider<Tx> for FixtureProvider {

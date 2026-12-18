@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/hop-dong/doc/wiki.v1.toml` | dòng 1–35 | 1–35 | 276 |
-| 2 | `crates/lilikan-core/src/contracts/wiki.rs` | dòng 150–183 | 150–183 | 191 |
+| 2 | `crates/lilikan-core/src/contracts/wiki.rs` | dòng 150–183 | 150–183 | 207 |
 | 3 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 115–126 | 115–126 | 65 |
 | 4 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 30–62 | 30–62 | 177 |
 
@@ -35,7 +35,8 @@ Chương 3 (Doc D, revision r7) có liên kết xác nhận tới Hạnh (hai ch
 ## Hợp đồng
 
 - Phương thức `linked_profiles` (tên TL đặt 18/12): tham số `doc_id`, `revision_id` tùy chọn; kết quả là danh sách `{ profile_id, link_count }`, xếp theo `link_count` giảm dần rồi `profile_id`.
-- Liên kết được tính khi `confirm_code = 'confirmed'` và lần gắn hiện hành của neo (`text_anchors.current_binding_no`) nằm trên `doc_id`, không phải `lost`. Có `revision_id` thì lần gắn đó phải ở đúng revision này.
+- Chỉ xét lần gắn hiện hành của neo (`text_anchors.current_binding_no`) trong `doc_id`. Bỏ lần `lost`. Có `revision_id` thì lần gắn hiện hành phải ở đúng revision này.
+- [Quyết định TL trên PR #395](https://github.com/nguyenvanhoang0/Lilikan/pull/395#issuecomment-7843368907). Với mỗi `anchor_id` và ngữ cảnh của neo, lấy quyết định Wiki gần nhất có `binding_no` không vượt lần hiện hành rồi kiểm `confirm_code = 'confirmed'`. Từ chối mới hơn che xác nhận cũ. Tính tối đa một liên kết mỗi neo. `wiki_text_links.binding_no` giữ căn cứ xác nhận. Gắn lại qua P-A33 giữ liên kết mà không cần thêm hàng Wiki. Lần `fuzzy` đã ghi cho một vị trí duy nhất được tính. Ứng viên mơ hồ còn ở «Cần gắn lại» không được tính.
 - `profile_id` là ID hiện hành sau gộp; hai ID cùng đích gộp thành một dòng, cộng số liên kết. Đích là `purged_stub` thì bỏ. Hồ sơ đã Lưu trữ vẫn trả; bên đọc tự lọc theo `lifecycle` của `profile_get`.
 - Wiki tắt: `contract.provider_off` như các phương thức khác.
 - `nguon` trong `wiki.v1.toml` ghi đủ cột đọc; `kiem_hop_dong.py` phải đạt.
@@ -47,18 +48,20 @@ MHT-02, MHT-05.
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Hợp đồng, bản giả, schema
-- [ ] Cài ở M2
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Hợp đồng, bản giả, schema
+- [x] Cài ở M2
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu trên kho thật và trên bản giả cho cùng kết quả.
-- [ ] Neo của một liên kết tới Hạnh bị đánh dấu `lost`: Hạnh còn 1 liên kết.
-- [ ] Gọi với revision r6 (trước khi gắn Lão Lục): chỉ có Hạnh.
-- [ ] Hồ sơ đích bị xóa vĩnh viễn: không có dòng.
-- [ ] Wiki tắt: `contract.provider_off`.
+- [x] Ca ở Mục tiêu trên kho thật và trên bản giả cho cùng kết quả.
+- [x] Neo của một liên kết tới Hạnh bị đánh dấu `lost`: Hạnh còn 1 liên kết.
+- [x] Gọi với revision r6 khi chỉ neo Hạnh đang gắn ở r6: chỉ có Hạnh.
+- [x] Neo 17 gắn lại từ revision `0x16` sang `0x100`, liên kết F5 giữ lần 1. Tra revision `0x100` hoặc bỏ revision trả Ông Sáu (1); tra `0x16` không còn tính neo đó. Bản giả trả cùng kết quả.
+- [x] Quyết định từ chối mới hơn che xác nhận cũ. Xác nhận hai lần trên cùng neo chỉ tính một liên kết, kể cả khi lần gắn hiện hành là `fuzzy` đã ghi.
+- [x] Hồ sơ đích bị xóa vĩnh viễn: không có dòng.
+- [x] Wiki tắt: `contract.provider_off`.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
