@@ -25,6 +25,7 @@ giu_su_kien_nen = { gia_tri = 90, don_vi = "ngày", trang_thai = "chot", nguon =
 
 [goi]
 # Gói sao lưu và chia sẻ (17 §7.2)
+chu_ky_hoi_tien_do = { gia_tri = 500, don_vi = "ms", trang_thai = "thu", nguon = "TL 18/12 (P-B26 (e))", mo_ta = "Chu kỳ giao diện hỏi vault_job_status khi thẻ việc nền đang hiện; dừng hỏi khi việc xong hoặc thẻ đóng. Dùng: B26, B28" }
 lo_byte = { gia_tri = 16, don_vi = "MiB", trang_thai = "thu", nguon = "17 §7.2", mo_ta = "Giới hạn chưa nén mỗi lô" }
 lo_ban_ghi = { gia_tri = 512, don_vi = "bản ghi", trang_thai = "thu", nguon = "17 §7.2", mo_ta = "Giới hạn bản ghi mỗi lô; cắt tại biên bản ghi" }
 the_he_sao_luu = { gia_tri = 5, don_vi = "thế hệ", trang_thai = "thu", nguon = "đề xuất, duyệt 03/12", mo_ta = "Số thế hệ sao lưu cuối phiên giữ cho mỗi Truyện hoặc mục cấp Thư viện" }

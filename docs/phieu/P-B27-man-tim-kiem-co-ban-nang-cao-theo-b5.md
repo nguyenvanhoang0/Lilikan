@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `app/src/app/` (trang Tìm kiếm mới, thanh điều hướng), `app/src/lib/bridge/` (cầu tìm và bản mẫu), `app/src/lib/i18n/vi.json`, [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) (nguồn thiết kế).
 - **Bản sửa của** Không có.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) (đã đạt 15/12 16:17), [P-C12](P-C12-tim-co-dau-khong-dau-dung-unicode.md), [P-C15](P-C15-mo-dung-ban-va-doan-tu-ket-qua-tim.md) (đã xong); **Mở khóa** P-B29 (đăng ký lệnh `search_*` ở adapter, nối vòng đời chỉ mục); P-T07 chờ thêm hợp đồng đọc M3, M5, M7
 
 ## Mục lục đọc
@@ -56,7 +56,15 @@ Không migration. Bản mẫu chỉ ở `app/`.
 
 - Trong miền: truy vấn có dấu và không dấu theo `bo_dau.py` v1; đoạn dài, nhiều chỗ khớp (chỉ tô vùng đầu tiên hoặc vùng gộp); vùng tô UTF-16 với ký tự ngoài BMP; Chương đã xóa, đã dời, mốc cũ đã dọn (P-C15).
 - Ngoài miền: Toàn kho nhiều Truyện; lọc Trạng thái Chương, Bản, Thẻ; số lần khớp trong một đoạn; tìm quan hệ, cảnh, mốc (P-T07).
-- **Cần chốt trước `san_sang`** (dòng Cần chốt của B5): (a) dòng đếm «N đoạn trong M Chương (trên X)»: `search_query` chưa trả tổng số đoạn, số Chương có khớp và mẫu số; chủ dự án quyết mở rộng hay chỉ hiện số đã nhận kèm câu ghi rõ; (b) lọc Loại bản thảo ở lõi trước khi cắt giới hạn (lọc sau làm số đếm sai); (c) giờ cập nhật chỉ mục (`search_meta.built_utc_ms`, `search_status` chưa trả; cho tới khi có, hiện «Chỉ mục đã cập nhật» không giờ); (d) «2 chỗ khớp trong đoạn này»: đề xuất bỏ ở v0; (e) số thứ tự đoạn «Đoạn k» từ `segment_key`; (f) Toàn kho (đề xuất TL: chưa làm đợt này); (g) khóa `vi.json` cho nhãn loại Wiki đọc từ danh mục; (h) tên lệnh để giao diện mở đích kết quả qua `resolve_search_target` (P-C15): `lenh_nen_v0.toml` chưa có lệnh nào gọi hàm này, nên dòng «Đích khi mở · Đủ» của B5 thực ra là Cần chốt.
+- **Đã chốt 18/12 (chủ dự án đồng ý đề xuất TL; trước là dòng Cần chốt của B5):**
+  - (a) Dòng đếm: `search_query` trả thêm `counts` gồm `segments` (tổng đoạn khớp), `chapters_matched`, `chapters_in_scope` (mẫu số X) và `drafts_matched`, tính trên toàn phạm vi, không trên phần đã cắt giới hạn (lõi ở [P-C18](P-C18-tim-loc-loai-ban-thao-va-so-dem.md)). Hiện «N đoạn trong M Chương (trên X)»; Nháp đếm riêng, không vào mẫu số. Cầu mẫu có `counts`.
+  - (b) Lọc Loại bản thảo: `search_query` nhận `doc_kinds` theo `[n5.search] doc_kind` (`chapter`, `draft`), lõi lọc trước khi cắt giới hạn (P-C18).
+  - (c) Giờ cập nhật chỉ mục: không hiện ở v0; hiện «Chỉ mục đã cập nhật» không giờ.
+  - (d) «2 chỗ khớp trong đoạn này»: bỏ ở v0.
+  - (e) «Đoạn k» lấy từ `segment_key`.
+  - (f) Toàn kho: chưa làm đợt này.
+  - (g) Nhãn loại Wiki: đọc từ danh mục, khóa `vi.json` theo mã loại.
+  - (h) Mở đích: lệnh `search_target_resolve` (đã thêm vào `lenh_nen_v0.toml`) gọi `resolve_search_target` của P-C15; adapter ở [P-B29](P-B29-noi-man-tim-lenh-that.md). Phiếu này gọi qua cầu mẫu.
 
 ## Tiến độ
 

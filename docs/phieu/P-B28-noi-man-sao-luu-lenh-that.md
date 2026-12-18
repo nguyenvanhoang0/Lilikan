@@ -1,0 +1,60 @@
+# P-B28 · Nối màn Cài đặt › Dữ liệu với lệnh thật
+
+- **Tạo lúc** 2026-12-18 10:40 (UTC+07:00)
+- **Ảnh hưởng đến** màn của [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md), cầu `app/src/lib/bridge/`, adapter sao lưu của [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md).
+- **Bản sửa của** Không có. Dự kiến từ kế hoạch đợt 2 (09/12), viết 18/12.
+
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md), [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md), [P-A35](P-A35-gio-cong-bo-the-he-sao-luu.md); **Mở khóa** —
+
+## Mục lục đọc
+
+**5 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B28`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phieu/P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md` | Hợp đồng | 49–52 | 32 |
+| 2 | `docs/phieu/P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md` | Miền hỗ trợ › khối Đã chốt 18/12 | 61–69 | 220 |
+| 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 33–41 | 33–41 | 440 |
+| 4 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | Thẻ việc nền | 231–254 | 164 |
+| 5 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | Bảng lỗi | 255–275 | 350 |
+
+## Mục tiêu
+
+Màn Cài đặt › Dữ liệu chạy trên lệnh thật: Sao lưu ngay tạo thế hệ mới và thẻ sao lưu hiện đúng giờ công bố; Phục hồi, Hủy, công tắc nhật ký và nơi lưu đi qua adapter, không còn cầu mẫu ở luồng thật.
+
+## Phạm vi sửa
+
+`app/src/lib/bridge/` (thay cầu mẫu bằng lệnh sinh), `app/src/app/` phần màn của P-B26 chỉ khi cần đổi chỗ gọi, `src-tauri/src/` phần sao lưu chỉ để truyền `published_utc_ms` của P-A35 ra Res.
+
+## Hợp đồng
+
+- Lệnh `vault_backup_now`, `vault_backup_list`, `vault_backup_restore`, `vault_job_status`, `vault_job_cancel`, `cfg_local_get`, `cfg_local_set` như P-B24 và `lenh_nen_v0.toml`.
+- Nơi lưu: thiết lập máy `backup.destination`; rỗng thì không gửi đích để adapter mở hộp chọn. Chu kỳ hỏi tiến độ `[goi] chu_ky_hoi_tien_do`.
+- Lỗi hiện theo bảng lỗi B4 và khóa `loi.<mã>.<lý do>`.
+
+## Miền hỗ trợ
+
+Chỉ các mã MHT (MHT-02, MHT-05, MHT-06).
+
+## Tiến độ
+
+- [ ] Ca Playwright đỏ trên cầu mẫu cho từng lệnh
+- [ ] Nối sao lưu, danh sách thế hệ, nơi lưu, nhật ký
+- [ ] Nối phục hồi, tiến độ, hủy
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Sao lưu ngay khi `backup.destination` rỗng: adapter mở hộp chọn; chọn xong thì thiết lập ghi đúng đường dẫn, lần sau không hỏi lại.
+- [ ] Thẻ sao lưu hiện giờ công bố của thế hệ hiện hành từ `vault_backup_list`, không dùng giờ máy lúc bấm.
+- [ ] Thẻ việc nền hỏi `vault_job_status` mỗi 500 ms khi đang hiện; việc xong hoặc thẻ đóng thì ngừng hỏi (đếm lần gọi bằng đồng hồ giả P-B19).
+- [ ] Hủy trả `cancelled = false`: thẻ giữ tiến độ đang có, không báo lỗi.
+- [ ] **Người kiểm:** trên Windows, sao lưu ra thư mục mới, đóng mở ứng dụng, thẻ vẫn hiện đúng giờ; phục hồi vào thư mục trống mở được kho mới.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Màn nhập gói và xuất (phiếu dựng màn riêng); «Mở thư mục», «Mở thư mục kho», «Chuyển kho…» (ẩn ở v0).
+
+## Bàn giao

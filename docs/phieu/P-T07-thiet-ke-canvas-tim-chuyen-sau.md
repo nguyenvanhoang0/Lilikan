@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** [phân tích tìm kiếm 14/12](../phat-trien/Lilikan-Phan-tich-tim-kiem-voi-wiki-timeline-lich-2026-12-14.md) (§5, §7), bảng B5 trên canvas gốc (thêm mức Chuyên sâu), [docs/thiet-ke](../thiet-ke/README.md), `app/src/lib/i18n/vi.json`, phiếu dựng tìm kiếm P-B27 và P-B29 (dự kiến).
 - **Bản sửa của** Không có. Tách từ phân tích tìm kiếm 14/12 sau quyết định của chủ dự án.
 
-- **Làn** TL · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
-- **Cần có trước** [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) (hai mức Cơ bản, Nâng cao); hợp đồng đọc của M3, M5, M7 (chưa có phiếu, TL viết khi tới đợt 3); **Mở khóa** phiếu dựng mức Chuyên sâu
+- **Làn** TL · **Bước** Đợt 4 · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
+- **Cần có trước** [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) (hai mức Cơ bản, Nâng cao); hợp đồng đọc thật của Wiki ([P-M19](P-M19-hop-dong-doc-wiki-v1-that.md)), Timeline (P-M22, dự kiến đợt 3) và M7 (đợt 4) (dời sang đợt 4 theo chủ dự án 18/12); **Mở khóa** phiếu dựng mức Chuyên sâu
 
 ## Mục lục đọc
 
