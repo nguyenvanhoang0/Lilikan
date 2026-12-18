@@ -5,6 +5,7 @@ use uuid::Uuid;
 use super::*;
 use crate::{
     common::{
+        clock::{Clock, SystemClock},
         file_ops::TempDir,
         id::{ChapterId, ContextId, DocId, OpId, StoryId, VolumeId},
     },
@@ -23,7 +24,10 @@ use crate::{
             DocKind, DocTarget, EdDocCreateReq, EdDocOpenReq, EdDocSaveReq, Editor, SaveKind,
             create_doc,
         },
-        n4_versions::{VerCreateReq, ver_create},
+        n4_versions::{
+            VerCompareReq, VerCreateReq, VerListReq, VerRestoreReq, prune_history, ver_compare,
+            ver_create, ver_list, ver_restore,
+        },
         n6_framework::configuration::{CfgModuleSetReq, ModuleChange, ScopeTarget, cfg_module_set},
     },
 };
@@ -107,6 +111,10 @@ impl Fixture {
     }
 
     fn save(&self, doc_id: DocId, text: &str) -> PublishedRevision {
+        self.save_as(doc_id, text, SaveKind::Manual)
+    }
+
+    fn save_as(&self, doc_id: DocId, text: &str, save_kind: SaveKind) -> PublishedRevision {
         let target = DocTarget {
             context_id: self.context_id,
             doc_id,
@@ -128,7 +136,7 @@ impl Fixture {
             pane_id,
             edit_token,
             expected_rev: opened.revision_id,
-            save_kind: SaveKind::Manual,
+            save_kind,
             content: json!({"type":"doc","content":[{"type":"paragraph","attrs":{"id":"p"},"content":[{"type":"text","text":text}]}]}),
         }).unwrap();
         self.editor.release_edit_rights(edit_token).unwrap();
@@ -362,6 +370,123 @@ fn requires_ready_to_be_newer_than_the_published_revision_of_its_doc() {
     let additional_doc = f.attach_doc(chapter, "vi");
     let additional = f.save(additional_doc, "Chưa có bản đối chiếu");
     confirm_readiness(&f.vault, scope, additional, 50).unwrap();
+    assert!(f.summary(target, "vi").pending_updates.is_empty());
+}
+
+// Duyệt P-M24 B3: dọn tự lưu giữa hai mốc nghiệp vụ vẫn giữ thứ tự cập nhật.
+#[test]
+fn keeps_a_pending_update_after_pruning_intermediate_autosaves() {
+    let f = Fixture::new();
+    let target = create_target(&f.vault, f.story_id, "Đích", 3).unwrap();
+    let (chapter, published) = f.chapter();
+    let scope = f.scope(chapter, target, "vi");
+    let publication = record_publication(&f.vault, scope, &[published], 20).unwrap();
+    let defaults: toml::Value = toml::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/phat-trien/sqlite/tham_so_mac_dinh.toml"
+    )))
+    .unwrap();
+    let limit = defaults["lich_su"]["moc_ky_thuat_so_luong"]["gia_tri"]
+        .as_integer()
+        .unwrap();
+    let oldest = f.save_as(published.doc_id, "Tự lưu đầu tiên", SaveKind::Auto);
+    for index in 1..=limit {
+        f.save_as(published.doc_id, &format!("Tự lưu {index}"), SaveKind::Auto);
+    }
+    let ready = f.save(published.doc_id, "Mốc sẵn sàng đăng");
+    let progress_id = confirm_readiness(&f.vault, scope, ready, 40).unwrap();
+    let before = f.summary(target, "vi");
+    assert_eq!(before.published, 1);
+    assert_eq!(before.pending_updates, vec![chapter]);
+
+    let cleanup = prune_history(&f.vault, SystemClock::default().utc_now_ms().unwrap()).unwrap();
+    assert_eq!(cleanup.revisions_deleted, 1);
+    let list = ver_list(
+        &f.vault,
+        VerListReq {
+            context_id: f.context_id,
+            doc_id: ready.doc_id,
+        },
+    )
+    .unwrap();
+    assert!(
+        list.revisions
+            .iter()
+            .all(|rev| rev.revision_id != oldest.revision_id)
+    );
+    let retained_versions: Vec<_> = list
+        .revisions
+        .iter()
+        .filter(|rev| [published.revision_id, ready.revision_id].contains(&rev.revision_id))
+        .map(|rev| rev.version_id)
+        .collect();
+    assert_eq!(retained_versions.len(), 2);
+    assert_eq!(retained_versions[0], retained_versions[1]);
+    let comparison = ver_compare(
+        &f.vault,
+        VerCompareReq {
+            context_id: f.context_id,
+            doc_id: ready.doc_id,
+            before_revision_id: published.revision_id,
+            after_revision_id: ready.revision_id,
+        },
+    )
+    .unwrap();
+    assert_eq!(comparison.changed.len(), 1);
+    let progress = f
+        .vault
+        .read(DbFile::Workspace, |conn| {
+            current_progress(conn, f.context_id, chapter, "vi")
+        })
+        .unwrap();
+    assert!(progress.iter().any(|row| row.progress_id == progress_id
+        && row.stage_code == "ready"
+        && row.revision_id == Some(ready.revision_id)));
+    assert_eq!(
+        list_publications(&f.vault, scope).unwrap()[0].publication_id,
+        publication
+    );
+    assert_eq!(f.summary(target, "vi"), before);
+}
+
+// Duyệt P-M24 B3: thứ tự cùng phiên bản dùng được với giờ UTC trùng hoặc lùi.
+#[test]
+fn orders_same_version_updates_when_utc_is_equal_or_moves_backwards() {
+    let f = Fixture::new();
+    let target = create_target(&f.vault, f.story_id, "Đích", 3).unwrap();
+    let (chapter, initial) = f.chapter();
+    let scope = f.scope(chapter, target, "vi");
+    let mut parent = initial.revision_id;
+    let [first, same_time, earlier_time] = [100, 100, 99].map(|now| {
+        let result = ver_restore(
+            &f.editor,
+            VerRestoreReq {
+                op_id: OpId::new(),
+                context_id: f.context_id,
+                doc_id: initial.doc_id,
+                expected_rev: parent,
+                source_revision_id: initial.revision_id,
+            },
+            now,
+        )
+        .unwrap();
+        parent = result.revision_id;
+        PublishedRevision {
+            doc_id: initial.doc_id,
+            revision_id: parent,
+        }
+    });
+
+    record_publication(&f.vault, scope, &[first], 110).unwrap();
+    confirm_readiness(&f.vault, scope, first, 120).unwrap();
+    assert!(f.summary(target, "vi").pending_updates.is_empty());
+    confirm_readiness(&f.vault, scope, same_time, 125).unwrap();
+    assert_eq!(f.summary(target, "vi").pending_updates, vec![chapter]);
+    confirm_readiness(&f.vault, scope, earlier_time, 130).unwrap();
+    assert_eq!(f.summary(target, "vi").pending_updates, vec![chapter]);
+
+    record_publication(&f.vault, scope, &[earlier_time], 140).unwrap();
+    confirm_readiness(&f.vault, scope, same_time, 150).unwrap();
     assert!(f.summary(target, "vi").pending_updates.is_empty());
 }
 
