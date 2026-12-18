@@ -55,3 +55,13 @@ Tổng thời gian phiên (P-C17); lệnh Tauri.
 
 ## Bàn giao
 
+- **Đã đọc** 12/12 mục bước + 2/2 mục phiếu + 1/1 mục Rust. Đọc thêm quyết định về P-M31 ở #323, #331, #377 để đối chiếu phạm vi. Tra danh mục và sổ chủ để giữ mã lỗi, xác định chủ bảng. Đọc phần migration của README SQLite, các đoạn cấp số, giao dịch và ca N1 để kiểm đường nâng cấp. Đọc khung Bàn giao, danh sách tự duyệt L1–L2 và mẫu PR để bàn giao.
+- **Đã xong** `8a7dc86` thêm migration Journal 0002 và giữ số cuối theo phiên. Cấp số và chèn ghi chú cùng giao dịch. Kho cũ lấy số lớn nhất còn lưu làm mốc.
+- **Kiểm** M8 14/14. Trên mã cũ, ca mở lại cấp 1 thay vì 3, ca xóa số lớn nhất sau nâng cấp cấp 2 thay vì 6. Ca hủy ở lệnh chèn là hồi quy xanh trên mã cũ. Format Rust, Clippy lõi, hợp đồng, `tools/check_*.py` và ba lệnh kiểm app đạt. Kiểm SQLite thiếu mục sổ chủ, hai ca N1 còn kỳ vọng 15 bảng và 4 migration. Cloud thiếu thư viện Tauri cho Clippy và test toàn workspace.
+- **Còn mở** Đăng ký bảng mới và cập nhật kỳ vọng schema N1 sau khi phạm vi được chốt. P-B44 dùng khóa ghi chú khi P-M31 xong.
+- **Tiêu hao** 1 phiên. Phiên Cloud không cung cấp số đo hạn mức 5 giờ và đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án**
+
+Có đưa mục sinh từ `kiem_tra.py --tao-so` và các kỳ vọng Journal trong bộ thử N1 vào phạm vi P-M31 không? Migration thêm một bảng và một mục sổ migration, nên Journal có 16 bảng và 5 migration.
+
