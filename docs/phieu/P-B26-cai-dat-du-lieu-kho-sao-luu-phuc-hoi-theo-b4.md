@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `app/src/app/` (trang Cài đặt mới, thanh điều hướng, màn 4c), `app/src/lib/bridge/` (cầu sao lưu và bản mẫu), `app/src/lib/i18n/vi.json`, [P-T05](P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md) (nguồn thiết kế).
 - **Bản sửa của** Không có.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** [P-T05](P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md) (đã đạt 15/12 16:17); **Mở khóa** P-B28 (nối lệnh thật, sau [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md)) và phiếu dựng màn nhập, xuất
 
 ## Mục lục đọc
