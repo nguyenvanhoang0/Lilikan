@@ -22,7 +22,10 @@ use super::{
     job::await_enrollment,
     process::{TestDirectory, mark_failure_reported, page_error, readings},
     replacement_fixture,
-    wait::{Failure, LATE_OBSERVATION, LIMIT, Signal, TICK, measure_startup, trace_startup, wait},
+    wait::{
+        Failure, LATE_OBSERVATION, LIMIT, RUNNER_LATE_OBSERVATION, Signal, TICK, measure_startup,
+        trace_startup, wait,
+    },
 };
 
 pub(super) use super::process::Process;
@@ -522,11 +525,16 @@ fn await_startup_marker(
         readings,
     )
     .map_err(|mut error| {
+        let observation = if measure_startup() {
+            RUNNER_LATE_OBSERVATION
+        } else {
+            LATE_OBSERVATION
+        };
         error.observe_late(
             || now().saturating_sub(start),
             &mut pause,
             written,
-            LATE_OBSERVATION,
+            observation,
         );
         error
     })

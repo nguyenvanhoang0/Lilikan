@@ -7,6 +7,8 @@ pub(in crate::tests) const LIMIT: Duration = Duration::from_secs(15);
 const STDERR_LINES: usize = 20;
 // Cửa sổ lấy bằng chứng sau hạn, tách khỏi quyết định của lượt chờ.
 pub(in crate::tests) const LATE_OBSERVATION: Duration = Duration::from_millis(200);
+#[cfg(windows)]
+pub(in crate::tests) const RUNNER_LATE_OBSERVATION: Duration = Duration::from_secs(5);
 
 #[derive(Clone, Copy, Debug, Default)]
 pub(in crate::tests) struct JobProgress {
@@ -21,6 +23,7 @@ pub(in crate::tests) struct Startup {
     pub(in crate::tests) webview_requested: Option<Duration>,
     pub(in crate::tests) webview_built: Option<Duration>,
     pub(in crate::tests) webview_loaded: Option<Duration>,
+    pub(in crate::tests) page_status_read: Option<Duration>,
 }
 
 impl Startup {
@@ -31,6 +34,7 @@ impl Startup {
             &mut self.webview_requested,
             &mut self.webview_built,
             &mut self.webview_loaded,
+            &mut self.page_status_read,
         ] {
             *mark = mark.filter(|at| *at < elapsed);
         }
@@ -137,12 +141,13 @@ impl fmt::Display for Reading {
         }
         write!(
             log,
-            ", job_enrolled={:?} ms, fixture_entered={:?} ms, webview_requested={:?} ms, webview_built={:?} ms, webview_loaded={:?} ms",
+            ", job_enrolled={:?} ms, fixture_entered={:?} ms, webview_requested={:?} ms, webview_built={:?} ms, webview_loaded={:?} ms, page_status_read={:?} ms",
             mark(self.startup.job_enrolled),
             mark(self.startup.fixture_entered),
             mark(self.startup.webview_requested),
             mark(self.startup.webview_built),
             mark(self.startup.webview_loaded),
+            mark(self.startup.page_status_read),
         )?;
         if let Some(path) = &self.stderr {
             let stderr = fs::read(path).unwrap_or_default();
@@ -337,17 +342,22 @@ pub(in crate::tests) fn trace_startup(
     let startup = &reading.startup;
     let late = failure.and_then(|failure| failure.late_signal);
     let trace = serde_json::json!({
+        "test": std::thread::current().name(),
         "mode": mode,
         "target": target,
         "role": reading.role,
         "classification": failure.map_or("on_time", |failure| failure.category),
         "job_enrolled_us": us(startup.job_enrolled),
+        "job_started_us": us(reading.job.and_then(|job| job.started)),
+        "job_compiled_us": us(reading.job.and_then(|job| job.compiled)),
         "fixture_entered_us": us(startup.fixture_entered),
         "webview_requested_us": us(startup.webview_requested),
         "webview_built_us": us(startup.webview_built),
         "webview_loaded_us": us(startup.webview_loaded),
+        "page_status_read_us": us(startup.page_status_read),
         "prepared_us": us(reading.prepared),
         "prepared_seen_us": us(reading.prepared_seen),
+        "ready_signal_us": us(reading.ready_signal),
         "elapsed_us": reading.elapsed.as_micros(),
         "late_written_us": us(late.map(|(written, _)| written)),
         "late_seen_us": us(late.map(|(_, seen)| seen)),

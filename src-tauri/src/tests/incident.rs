@@ -554,11 +554,18 @@ fn wait_for_ready(
         || vec![inspect()],
     )
     .map_err(|mut failure| {
+        let observation = LATE_OBSERVATION;
+        #[cfg(windows)]
+        let observation = if mode == CLOSE_BUSY.0 && desktop_wait::measure_startup() {
+            desktop_wait::RUNNER_LATE_OBSERVATION
+        } else {
+            observation
+        };
         failure.observe_late(
             || relative(now()),
             &mut pause,
             || written().map(relative),
-            LATE_OBSERVATION,
+            observation,
         );
         failure
     });

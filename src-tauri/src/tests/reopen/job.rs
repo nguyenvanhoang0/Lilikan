@@ -11,11 +11,13 @@ use std::{
 use super::{
     clock,
     process::{TrackedChild, page_error},
-    wait::{Failure, LIMIT, Reading, Signal, TICK, wait},
+    wait::{
+        Failure, LIMIT, RUNNER_LATE_OBSERVATION, Reading, Signal, TICK, measure_startup,
+        trace_startup, wait,
+    },
 };
 
 pub(super) const JOB_DATA: &str = "LILIKAN_REOPEN_JOB_DATA";
-const JOB_LATE_OBSERVATION: Duration = Duration::from_secs(5);
 
 pub(super) struct Job {
     data: PathBuf,
@@ -36,13 +38,21 @@ impl Job {
             .env(JOB_DATA, data)
             .env("LILIKAN_REOPEN_JOB_LIMIT", LIMIT.as_millis().to_string())
             .env("LILIKAN_REOPEN_JOB_POLL", TICK.as_millis().to_string());
-        Self::with_command(data, command)
+        let mut job = Self::with_command(data, command);
+        if measure_startup() {
+            trace_startup("job-owner", "job-ready", None, &job.snapshot());
+        }
+        job
     }
 
     pub(super) fn with_command(data: &Path, command: Command) -> Self {
         let mut job = Self::spawn(data, command);
         if let Err(error) = job.await_ready(clock::now, thread::sleep) {
-            panic!("job-ready: {error}");
+            let after_wait = job.snapshot();
+            if measure_startup() {
+                trace_startup("job-owner", "job-ready", Some(&error), &after_wait);
+            }
+            panic!("job-ready: {error}\nJOB after diagnostic wait: {after_wait}");
         }
         job
     }
@@ -68,7 +78,7 @@ impl Job {
                     || now().saturating_sub(start),
                     &mut pause,
                     || clock::read(&marker).map(|at| at.saturating_sub(start)),
-                    JOB_LATE_OBSERVATION,
+                    RUNNER_LATE_OBSERVATION,
                 );
                 error
             })

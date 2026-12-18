@@ -74,7 +74,7 @@ pub(super) struct TrackedChild {
     pub(super) started: Duration,
     prepared_mark: PathBuf,
     ready_mark: PathBuf,
-    startup_marks: Option<[PathBuf; 5]>,
+    startup_marks: Option<[PathBuf; 6]>,
     job_marks: Option<(PathBuf, PathBuf)>,
     allows_successful_exit: bool,
     pub(super) reading: Reading,
@@ -146,6 +146,7 @@ impl TrackedChild {
                 data.join(format!("{role}-webview-requested")),
                 data.join(format!("{role}-webview-built")),
                 data.join(format!("{role}-webview-loaded")),
+                data.join(format!("{role}-page-1-reloaded-0")),
             ]
         });
         Self {
@@ -209,7 +210,9 @@ impl TrackedChild {
             job.started = job.started.or_else(|| relative(started_mark));
             job.compiled = job.compiled.or_else(|| relative(compiled_mark));
         }
-        if let Some([enrolled, entered, requested, built, loaded]) = &self.startup_marks {
+        if let Some([enrolled, entered, requested, built, loaded, page_status]) =
+            &self.startup_marks
+        {
             let startup = &mut self.reading.startup;
             let relative =
                 |path: &Path| clock::read(path).map(|at| at.saturating_sub(self.started));
@@ -218,6 +221,7 @@ impl TrackedChild {
             startup.webview_requested = startup.webview_requested.or_else(|| relative(requested));
             startup.webview_built = startup.webview_built.or_else(|| relative(built));
             startup.webview_loaded = startup.webview_loaded.or_else(|| relative(loaded));
+            startup.page_status_read = startup.page_status_read.or_else(|| relative(page_status));
         }
         self.reading.elapsed = age;
         let status = self.child.try_wait().unwrap();
