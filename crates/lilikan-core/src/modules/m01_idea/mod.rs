@@ -1,6 +1,9 @@
 //! M1 · Ý tưởng. M1 chỉ ghi bảng nghiệp vụ của Ý tưởng; vòng đời dùng N1.
 
+use std::sync::OnceLock;
+
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
+use serde::Deserialize;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -16,18 +19,28 @@ use crate::{
     },
 };
 
+mod copy;
 mod ideas;
 mod lifecycle;
+mod placement;
 mod search;
 mod tags;
+mod uses;
 
+pub use copy::{copy_idea, share_idea, unshare_idea};
 pub use ideas::{
-    CreateIdea, EditIdea, Idea, IdeaCursor, IdeaSummary, ListIdeas, create_idea, edit_idea,
-    list_ideas, read_idea,
+    CreateIdea, EditIdea, Idea, IdeaCursor, IdeaSource, IdeaSummary, ListIdeas, create_idea,
+    edit_idea, list_ideas, read_idea,
 };
-pub use lifecycle::{archive_idea, restore_idea};
+pub use lifecycle::{archive_idea, restore_idea, set_idea_lifecycle};
+pub use placement::{idea_volume, place_idea_in_volume};
 pub use search::{IdeaSearchProjector, search_ideas};
 pub use tags::{Tag, create_tag, link_tag, list_tags, remove_tag, rename_tag, tags_for_idea};
+
+pub use uses::{
+    IdeaUse, IdeaUseSummary, IdeaUseTargetState, attach_idea_use, detach_idea_use, list_idea_uses,
+    set_idea_use_code, summarize_idea_uses,
+};
 
 #[cfg(test)]
 mod tests;
@@ -75,12 +88,16 @@ fn scope_target(conn: &Connection, scope_id: Uuid) -> Result<ScopeTarget, AppErr
 }
 
 fn require_quick(conn: &Connection, scope_id: Uuid) -> Result<(), AppError> {
+    require_feature(conn, scope_id, "idea.quick")
+}
+
+fn require_feature(conn: &Connection, scope_id: Uuid, feature: &str) -> Result<(), AppError> {
     let target = scope_target(conn, scope_id)?;
     if !read_scope_features(conn, target)?
-        .get("idea.quick")
+        .get(feature)
         .is_some_and(|enabled| enabled.value)
     {
-        return Err(AppError::new("conflict.state").with_detail("idea.quick"));
+        return Err(AppError::new("conflict.state").with_detail(feature));
     }
     Ok(())
 }
@@ -129,4 +146,53 @@ fn invalid(field: &str, reason: &str) -> AppError {
         reason_key: reason.into(),
     }]);
     error
+}
+
+fn require_active_idea(target: &IdeaTarget) -> Result<(), AppError> {
+    if target.archived {
+        return Err(AppError::new("conflict.state").with_detail("Archived idea"));
+    }
+    Ok(())
+}
+
+#[derive(Deserialize)]
+struct IdeaCodes {
+    lifecycle_code: Vec<String>,
+    use_code: Vec<String>,
+}
+
+fn validate_code(
+    field: &str,
+    code: &str,
+    allowed: impl FnOnce(&IdeaCodes) -> &[String],
+) -> Result<(), AppError> {
+    #[derive(Deserialize)]
+    struct Catalog {
+        m01: Module,
+    }
+
+    #[derive(Deserialize)]
+    struct Module {
+        idea: IdeaCodes,
+    }
+
+    static CODES: OnceLock<Result<IdeaCodes, AppError>> = OnceLock::new();
+    let codes = CODES
+        .get_or_init(|| {
+            toml::from_str::<Catalog>(include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../docs/phat-trien/sqlite/danh_muc_ma.toml"
+            )))
+            .map(|catalog| catalog.m01.idea)
+            .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))
+        })
+        .as_ref()
+        .map_err(Clone::clone)?;
+    if !allowed(codes)
+        .iter()
+        .any(|allowed_code| allowed_code == code)
+    {
+        return Err(invalid(field, "invalid"));
+    }
+    Ok(())
 }
