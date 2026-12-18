@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md) (gợi ý hồ sơ đã gắn của Chương), bên đọc Wiki đợt 4.
 - **Bản sửa của** Không có. Tách 18/12 từ lượt kiểm 13:30 (🔴 P-M30): `WikiProvider` chỉ có `profile_get`, `find_by_name`, `profiles_list`, `resolve`, không hỏi được một Doc đang gắn những hồ sơ nào.
 
-- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** — ([P-M19](P-M19-hop-dong-doc-wiki-v1-that.md), [P-A33](P-A33-neo-van-ban-tao-doc-gan-lai.md) đã gộp); **Mở khóa** P-M30
 
 ## Mục lục đọc
