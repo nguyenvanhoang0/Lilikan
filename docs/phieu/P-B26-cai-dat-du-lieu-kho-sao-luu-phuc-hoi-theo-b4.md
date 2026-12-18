@@ -19,8 +19,8 @@
 | 4 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.3. Tự sao lưu, nhất quán và dung lượng đỉnh | 630–643 | 624 |
 | 5 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.4. Nhập, sao chép và tương thích › khối Phục hồi Toàn Thư viện. | 652–656 | 274 |
 | 6 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 26–39 | 26–39 | 571 |
-| 7 | `app/src/lib/bridge/commands.ts` | toàn tệp | 1–59 | 197 |
-| 8 | `app/src/app/Navbar.svelte` | toàn tệp | 1–311 | 798 |
+| 7 | `app/src/lib/bridge/commands.ts` | toàn tệp | 1–61 | 207 |
+| 8 | `app/src/app/Navbar.svelte` | toàn tệp | 1–322 | 808 |
 
 Ngoài bảng: `docs/phieu/P-B36-man-4c-mo-kho-khac-khi-chua-co-ban-lam-viec.md` Bàn giao (tên tệp màn 4c sau khi gộp, cách giữ quyền lượt mở); `docs/quy-trinh/mien-ho-tro.md` MHT-06, MHT-09.
 
@@ -92,11 +92,11 @@ Màn nhập gói, mục trùng, xuất Markdown và bảng lỗi của chúng (p
 
 ## Bàn giao
 
-- **Đã đọc** 6/6 mục bước + 8/8 mục phiếu. Đọc thêm phạm vi, miền P-B26, loi.toml và Hợp đồng/Nghiệm thu P-B28 để đối chiếu lỗi tệp và hộp chọn.
-- **Đã xong** Cầu mẫu đọc detail và fields, tạm dừng sao lưu khi mất thư mục, giữ đích và op_id của lượt 4c chưa trả. Hai xác nhận phục hồi tạo hai kho. Nơi phục hồi độc lập với nơi sao lưu. Đổi nơi lưu tải lại danh sách. Quay lại trả focus. [Ảnh Chromium](../../app/tests/fixtures/p-b26).
-- **Kiểm** Playwright backup-settings.spec.js --grep 'review round 1' có 10 đỏ và 2 hồi quy xanh trên mã cũ. Bản sửa đạt 38 ca P-B26 và 81 ca hồi quy. Rust, SQLite, hợp đồng, check_*.py và pnpm đạt.
-- **Còn mở** P-B28 nối lệnh thật. Nợ hình B4 1797323672-45cb, chờ Windows. [Ca tách đoạn B04-1 I3 tái hiện trên main](https://github.com/nguyenvanhoang0/Lilikan/pull/378#issuecomment-7830045150).
-- **Tiêu hao** 2 phiên. Hạn mức 5 giờ và ngữ cảnh cao nhất thiếu số đo.
+- **Đã đọc** 6/6 mục bước + 8/8 mục phiếu. Đọc thêm Nghiệm thu P-B28 về lưu đích, duyệt PR §1 về CI. Vòng trước tra Hợp đồng P-B28 và loi.toml.
+- **Đã xong** Rebase giữ Tìm kiếm P-B27. Cầu mẫu lưu đích hợp lệ lần đầu, đọc độ phủ và gói phục hồi tại đó, gửi lại cùng việc khi mất phản hồi. [Ảnh Chromium](../../app/tests/fixtures/p-b26).
+- **Kiểm** Hai ca B6 đỏ sau «Xong». Ca B7 đỏ khi quay lại nhầm Cài đặt. Sau sửa, 44 ca P-B26 đạt. Rust, SQLite, hợp đồng, check_*.py, pnpm và 149 ca Node đạt. [CI của PR #378](https://github.com/nguyenvanhoang0/Lilikan/pull/378/checks).
+- **Còn mở** P-B28 nối lệnh thật. Nợ hình B4 1797323672-45cb, chờ Người kiểm trên Windows. [Ca tách đoạn B04-1 I3 tái hiện trên main](https://github.com/nguyenvanhoang0/Lilikan/pull/378#issuecomment-7830045150).
+- **Tiêu hao** 3 phiên. Hạn mức 5 giờ trước/sau và ngữ cảnh cao nhất thiếu số đo.
 
 | Khối B4 | Cha | Hình học / thành phần |
 |---|---|---|
@@ -113,4 +113,4 @@ Màn nhập gói, mục trùng, xuất Markdown và bảng lỗi của chúng (p
 - Vỏ hiện hành chỉ hiện nhóm Dữ liệu. Tab/hộp thoại dùng thành phần chung. Nút quay lại giữ tuyến, chưa có tên Chương.
 - B4 §7 vẽ nút Hủy khi phục hồi. Theo chốt P-B24, việc phục hồi không có biên hủy nên thẻ chỉ hiện tiến độ. Chọn đích và đăng ký kho qua cầu mẫu.
 
-**Câu hỏi cho chủ dự án** Đã chốt trên #378. P-B28 dùng pickVaultFolder khi đổi nơi lưu, ghi backup.destination rồi tải lại danh sách. Đích rỗng do vault_backup_now mở hộp chọn.
+**Câu hỏi cho chủ dự án** Đã chốt trên #378. P-B28 dùng pickVaultFolder khi đổi nơi lưu, ghi backup.destination rồi tải lại danh sách. Đích rỗng do vault_backup_now mở hộp chọn, lưu đích hợp lệ và giữ đích của lượt chưa trả.

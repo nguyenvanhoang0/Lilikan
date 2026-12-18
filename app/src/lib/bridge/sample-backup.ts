@@ -214,6 +214,10 @@ export function sampleBackup(
     }
   }
 
+  function saveSettings() {
+    storage.setItem(STORAGE_KEY, JSON.stringify(settings));
+  }
+
   const commands: BackupCommands = {
     cfgLocalGet({ key }) {
       return Promise.resolve({ value: settings[key] });
@@ -225,7 +229,7 @@ export function sampleBackup(
       } else if (key === "journal.in_backup" && typeof value === "boolean") {
         settings[key] = value;
       }
-      storage.setItem(STORAGE_KEY, JSON.stringify(settings));
+      saveSettings();
       return Promise.resolve({ value });
     },
     vaultBackupList({ scope, destination }) {
@@ -242,6 +246,10 @@ export function sampleBackup(
       const path = destination ?? (await folderPicker("backup"));
       if (path === null) return { status: "cancelled" };
       checkDestination(path);
+      if (destination === undefined) {
+        settings["backup.destination"] = path;
+        saveSettings();
+      }
       const key = scopeKey(scope);
       let listings = destinations.get(path);
       if (!listings) {

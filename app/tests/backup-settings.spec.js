@@ -10,6 +10,13 @@ const table = (page) =>
   page.getByRole("table", { name: "Độ phủ sao lưu theo phạm vi" });
 const row = (page, name) =>
   table(page).getByRole("row", { name: new RegExp(name) });
+const job = (page) => page.getByRole("region", { name: "Việc nền" });
+const dialog = (page) => page.getByRole("dialog");
+const requests = async (ipc, command) =>
+  (await ipc.calls())
+    .filter((call) => call.command === command)
+    .map((call) => call.req);
+const openRestore = (page) => button(page, "Phục hồi toàn Thư viện…").click();
 
 async function settings(page, query = "") {
   await page.addInitScript(installSampleHook);
@@ -440,14 +447,6 @@ test("measures the B4 backup badge, controls, and floating job card", async ({
 });
 
 test.describe("review round 1", () => {
-  const job = (page) => page.getByRole("region", { name: "Việc nền" });
-  const dialog = (page) => page.getByRole("dialog");
-  const requests = async (ipc, command) =>
-    (await ipc.calls())
-      .filter((call) => call.command === command)
-      .map((call) => call.req);
-  const openRestore = (page) => button(page, "Phục hồi toàn Thư viện…").click();
-
   async function confirmRestore(page, point = 355) {
     const choice = dialog(page).getByRole("radio", {
       name: new RegExp(`Mốc ${point}`),
@@ -731,5 +730,161 @@ test.describe("review round 1", () => {
       destination: "E:\\Sao lưu",
     });
     expect(await requests(ipc, "vaultBackupNow")).toEqual([]);
+  });
+});
+
+test.describe("review round 2", () => {
+  const alternateFolder = "E:\\Sao lưu";
+  const alternateSample =
+    "?sample=empty&backup-generations=0&backup-picker=local-other";
+  const destination = (page) => page.locator("[data-backup-destination]");
+
+  test("B6 shows the first published generation at the picked destination and reuses the setting", async ({
+    page,
+  }) => {
+    const ipc = await settings(page, alternateSample);
+    const library = row(page, "Toàn Thư viện");
+    await expect(destination(page)).toHaveText("Hỏi khi sao lưu");
+    await expect(library).toContainText("Chưa có");
+    await button(library, "Sao lưu ngay").click();
+    await expect(job(page)).toContainText("Xong");
+    expect((await requests(ipc, "vaultBackupNow"))[0]).not.toHaveProperty(
+      "destination",
+    );
+    await expect(library).toContainText("Đã sao lưu");
+    await expect(destination(page)).toHaveText(alternateFolder);
+    expect(await requests(ipc, "vaultBackupList")).toContainEqual({
+      scope: { kind: "library" },
+      destination: alternateFolder,
+    });
+    await openRestore(page);
+    await expect(
+      dialog(page).getByRole("radio", { name: /Mốc 1/ }),
+    ).toHaveCount(1);
+    await button(dialog(page), "Hủy").click();
+    await button(library, "Sao lưu ngay").click();
+    await expect
+      .poll(async () => (await requests(ipc, "vaultBackupNow"))[1])
+      .toMatchObject({ destination: alternateFolder });
+  });
+
+  test("B6 an unanswered first backup replays its job and generation at the picked destination", async ({
+    page,
+  }) => {
+    const ipc = await settings(page, alternateSample);
+    await ipc.fail("vaultBackupNow", 1, "op.timeout", { after: true });
+    await button(row(page, "Toàn Thư viện"), "Sao lưu ngay").click();
+    await button(job(page), "Thử lại").click();
+    await expect(job(page)).toContainText("Xong");
+    const submissions = await requests(ipc, "vaultBackupNow");
+    expect(submissions).toHaveLength(2);
+    expect(submissions[1]).toEqual(submissions[0]);
+    expect(submissions[0]).not.toHaveProperty("destination");
+    const polls = await requests(ipc, "vaultJobStatus");
+    expect(polls.length).toBeGreaterThan(0);
+    expect(new Set(polls.map(({ job_id }) => job_id))).toEqual(
+      new Set([submissions[0].op_id]),
+    );
+    await expect(destination(page)).toHaveText(alternateFolder);
+    await openRestore(page);
+    const generations = dialog(page).getByRole("radio");
+    await expect(generations).toHaveCount(1);
+    await expect(generations.first()).toHaveAccessibleName(/Mốc 1/);
+    await button(dialog(page), "Tiếp").click();
+    await button(dialog(page), "Phục hồi").click();
+    await expect
+      .poll(async () => (await requests(ipc, "vaultBackupRestore"))[0])
+      .toMatchObject({
+        package_directory: `${alternateFolder}\\${submissions[0].op_id}`,
+      });
+  });
+
+  test("B6 cancelling the first backup leaves the setting empty and starts no job", async ({
+    page,
+  }) => {
+    const ipc = await settings(
+      page,
+      "?sample=empty&backup-generations=0&backup-picker=cancel",
+    );
+    const library = row(page, "Toàn Thư viện");
+    const backup = button(library, "Sao lưu ngay");
+    await backup.click();
+    await expect(backup).toBeEnabled();
+    await expect(library).toContainText("Chưa có");
+    await expect(destination(page)).toHaveText("Hỏi khi sao lưu");
+    await expect(job(page)).toHaveCount(0);
+    expect(await requests(ipc, "vaultBackupNow")).toHaveLength(1);
+    expect(await requests(ipc, "vaultJobStatus")).toEqual([]);
+  });
+
+  test("B6 dismissing the picker to change a saved destination preserves coverage", async ({
+    page,
+  }) => {
+    await page.addInitScript(
+      (path) =>
+        sessionStorage.setItem(
+          "lilikan.backup-sample",
+          JSON.stringify({
+            "backup.destination": path,
+            "journal.in_backup": true,
+          }),
+        ),
+      "D:\\Sao lưu\\Lilikan",
+    );
+    const ipc = await settings(page, "?backup-picker=cancel");
+    const library = row(page, "Toàn Thư viện");
+    await expect(library).toContainText("12/12/2026");
+    const change = button(page, "Đổi nơi lưu…");
+    await change.click();
+    await expect(change).toBeEnabled();
+    await expect(library).toContainText("12/12/2026");
+    await expect(destination(page)).toHaveText("D:\\Sao lưu\\Lilikan");
+    expect(await requests(ipc, "cfgLocalSet")).toEqual([]);
+    expect(await requests(ipc, "vaultBackupNow")).toEqual([]);
+  });
+
+  test("B6 an implicit synced destination is rejected before saving or queuing", async ({
+    page,
+  }) => {
+    const ipc = await settings(
+      page,
+      "?sample=empty&backup-generations=0&backup-picker=onedrive",
+    );
+    await button(row(page, "Toàn Thư viện"), "Sao lưu ngay").click();
+    await expect(job(page)).toContainText("OneDrive");
+    await expect(destination(page)).toHaveText("Hỏi khi sao lưu");
+    expect(await requests(ipc, "vaultJobStatus")).toEqual([]);
+  });
+
+  test("B7 settings preserves search results and the original back destination", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const searchLink = page.getByRole("link", {
+      name: "Tìm kiếm",
+      exact: true,
+    });
+    const settingsLink = page.getByRole("link", {
+      name: "Cài đặt",
+      exact: true,
+    });
+    await searchLink.click();
+    await expect(searchLink).toHaveAttribute("aria-current", "page");
+    const query = page.getByRole("searchbox", { name: "Truy vấn" });
+    await query.fill("ông Sáu");
+    const results = page.getByRole("region", {
+      name: "Kết quả tìm",
+      exact: true,
+    });
+    await expect(results).toContainText("14 đoạn");
+    await settingsLink.click();
+    await expect(settingsLink).toHaveAttribute("aria-current", "page");
+    await expect(table(page)).toBeVisible();
+    await button(page, "Trở lại trang trước").click();
+    await expect(searchLink).toHaveAttribute("aria-current", "page");
+    await expect(query).toHaveValue("ông Sáu");
+    await expect(results).toContainText("14 đoạn");
+    await button(page, "← Trở lại vùng viết").click();
+    await expect(page).toHaveURL(/#\/library$/);
   });
 });

@@ -73,7 +73,8 @@
     frame: WindowFrame;
   }
 
-  let { commands, searchCommands, backupSample, initialHash, frame }: Props = $props();
+  let { commands, searchCommands, backupSample, initialHash, frame }: Props =
+    $props();
 
   const shelfAdapter = libraryAdapter(untrack(() => commands));
   let shelfLoad = 0;
@@ -181,7 +182,7 @@
               t("settings.page.data"),
               t("settings.backup.tab"),
             ]
-        : [t("shell.frame.app_name")],
+          : [t("shell.frame.app_name")],
   );
 
   function storyHref(storyId: StoryId): string {
@@ -247,7 +248,9 @@
       settingsReturnLabel =
         route.page === "studio"
           ? t("settings.page.return_writing")
-          : route.page === "story" || route.page === "volume"
+          : route.page === "story" ||
+              route.page === "volume" ||
+              route.page === "search"
             ? t("settings.page.return_previous")
             : t("settings.page.return_library");
     }
@@ -260,7 +263,11 @@
       dismissNotice();
     }
 
-    if (next.page === "search" && route.page !== "search") {
+    if (
+      next.page === "search" &&
+      route.page !== "search" &&
+      !(route.page === "settings" && settingsReturn.page === "search")
+    ) {
       searchReturn = lastStudio ?? route;
       if (route.page === "studio") searchHint = { target: route.target };
       else if (route.page === "volume")
@@ -515,7 +522,11 @@
         {inSettings}
       />
     </div>
-    <main class="content" class:search-content={inSearch} class:settings={inSettings}>
+    <main
+      class="content"
+      class:search-content={inSearch}
+      class:settings={inSettings}
+    >
       {#if !inSettings}{@render page()}{/if}
       <SettingsPage
         active={inSettings}

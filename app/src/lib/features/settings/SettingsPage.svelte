@@ -314,7 +314,7 @@
 
   function finish(current: Job, status: BackupJobStatus) {
     if (current.intent.kind === "backup") {
-      if (status.phase === "failed") {
+      if (status.phase === "failed" && current.intent.destination !== "") {
         if (current.intent.destination === destination)
           markScope(current.intent.row.scope, "failed");
       } else {
