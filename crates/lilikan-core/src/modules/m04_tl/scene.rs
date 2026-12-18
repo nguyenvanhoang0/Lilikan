@@ -320,7 +320,7 @@ fn require_scene(
     find_scene(conn, context_id, scene_id)?.ok_or_else(not_found)
 }
 
-fn require_placement_write(
+pub(super) fn require_placement_write(
     conn: &Connection,
     scope: ScopeTarget,
     volume_id: Option<VolumeId>,

@@ -1,6 +1,9 @@
 use super::{TestVault, chapter, chapters, story, volume};
 use crate::{
-    common::id::{OpId, StoryId, VolumeId},
+    common::{
+        error::AppError,
+        id::{OpId, StoryId, VolumeId},
+    },
     foundation::{
         n1_vault::{
             archive::{ArchiveOperation, archive, restore},
@@ -8,10 +11,71 @@ use crate::{
         },
         n2_library::{
             ChapterListScope, LibChapterListReq, LibStoryGetReq, LibVolumeDeleteReq,
-            VolumeDeleteMode, lib_chapter_list, lib_story_get, lib_volume_delete,
+            VolumeDeleteMode, VolumeLifecycleAction, VolumeLifecycleHook, VolumeLifecycleOperation,
+            VolumePlacement, lib_chapter_list, lib_story_get, lib_volume_delete,
+            lib_volume_delete_with_hooks,
         },
     },
 };
+
+struct WriteThenCheckTitle(bool);
+
+impl VolumeLifecycleHook for WriteThenCheckTitle {
+    fn apply(
+        &self,
+        tx: &rusqlite::Transaction<'_>,
+        operation: &VolumeLifecycleOperation,
+    ) -> Result<Vec<VolumePlacement>, AppError> {
+        assert!(matches!(operation.action, VolumeLifecycleAction::Delete));
+        let volume = operation.volume_id.to_bytes();
+        if self.0 {
+            tx.execute(
+                "UPDATE volumes SET title = 'Changed' WHERE volume_id = ?1",
+                [volume],
+            )?;
+            return Ok(Vec::new());
+        }
+        let title: String = tx.query_row(
+            "SELECT title FROM volumes WHERE volume_id = ?1",
+            [volume],
+            |row| row.get(0),
+        )?;
+        assert_eq!(title, "Changed");
+        Err(AppError::new("conflict.state"))
+    }
+}
+
+#[test]
+fn volume_hook_error_rolls_back_previous_hooks() {
+    // Nghiệm thu P-A32: điểm nối sau nhìn thấy lượt ghi của điểm nối trước.
+    let test = TestVault::new();
+    let vault = test.vault();
+    let story_id = story(vault);
+    let volume_id = volume(vault, story_id);
+    let read_title = || {
+        vault
+            .read(DbFile::Workspace, |conn| {
+                Ok(conn.query_row(
+                    "SELECT title FROM volumes WHERE volume_id = ?1",
+                    [volume_id.to_bytes()],
+                    |row| row.get::<_, String>(0),
+                )?)
+            })
+            .unwrap()
+    };
+    let title = read_title();
+    let req = delete_req(story_id, volume_id);
+    let error = lib_volume_delete_with_hooks(
+        vault,
+        req,
+        4,
+        &[&WriteThenCheckTitle(true), &WriteThenCheckTitle(false)],
+    )
+    .unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    assert_eq!(read_title(), title);
+    assert!(!lib_volume_delete(vault, req, 5).unwrap().archived);
+}
 
 fn delete_req(story_id: StoryId, volume_id: VolumeId) -> LibVolumeDeleteReq {
     LibVolumeDeleteReq {

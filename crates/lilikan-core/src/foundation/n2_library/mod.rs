@@ -10,6 +10,7 @@ mod storage;
 mod story;
 mod structure;
 mod volume;
+mod volume_lifecycle;
 
 pub use chapter::*;
 pub(in crate::foundation) use draft_placement::{
@@ -19,6 +20,9 @@ pub use progress::*;
 pub(super) use storage::ensure_library_scope;
 pub use story::*;
 pub use volume::*;
+pub use volume_lifecycle::{
+    VolumeLifecycleAction, VolumeLifecycleHook, VolumeLifecycleOperation, VolumePlacement,
+};
 
 #[cfg(test)]
 mod tests;

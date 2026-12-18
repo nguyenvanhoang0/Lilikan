@@ -8,6 +8,7 @@ use lilikan_core::{
         LibStoryCreateRes, LibStoryGetReq, LibStoryGetRes, LibVolumeCreateReq, LibVolumeCreateRes,
         LibVolumeDeleteReq, LibVolumeDeleteRes,
     },
+    modules::m04_tl::TimelineVolumeLifecycle,
 };
 use tauri::State;
 
@@ -50,7 +51,12 @@ pub(crate) fn lib_volume_delete(
     state: State<'_, AppState>,
     req: LibVolumeDeleteReq,
 ) -> Result<LibVolumeDeleteRes, AppError> {
-    n2_library::lib_volume_delete(&state.session()?.vault, req, utc_now_ms()?)
+    n2_library::lib_volume_delete_with_hooks(
+        &state.session()?.vault,
+        req,
+        utc_now_ms()?,
+        &[&TimelineVolumeLifecycle],
+    )
 }
 
 #[tauri::command]

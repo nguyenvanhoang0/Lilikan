@@ -10,6 +10,9 @@ use super::{
     empty_items::empty_volume,
     storage::{creation_recorded, require_volume, sort_key_between, story_context},
     structure::{Change, publish_creation, publish_move, record_changes},
+    volume_lifecycle::{
+        VolumeLifecycleAction, VolumeLifecycleHook, VolumeLifecycleOperation, move_placements,
+    },
 };
 use crate::{
     common::{
@@ -142,11 +145,22 @@ pub fn lib_volume_delete(
     req: LibVolumeDeleteReq,
     now: UtcMs,
 ) -> Result<LibVolumeDeleteRes, AppError> {
+    lib_volume_delete_with_hooks(vault, req, now, &[])
+}
+
+/// Xóa hoặc Lưu trữ Quyển cùng các điểm nối do lớp hợp thành truyền vào.
+/// Gửi lại cùng `op_id` dùng biên nhận cũ, lỗi của điểm nối hủy cả lượt.
+pub fn lib_volume_delete_with_hooks(
+    vault: &Vault,
+    req: LibVolumeDeleteReq,
+    now: UtcMs,
+    hooks: &[&dyn VolumeLifecycleHook],
+) -> Result<LibVolumeDeleteRes, AppError> {
     vault.write(DbFile::Workspace, |tx| {
         let archived = if let Some(archived) = previous_delete(tx, &req)? {
             archived
         } else {
-            delete_volume(tx, &req, now)?
+            delete_volume(tx, &req, now, hooks)?
         };
         Ok(LibVolumeDeleteRes {
             volume_id: req.volume_id,
@@ -187,6 +201,7 @@ fn delete_volume(
     tx: &Transaction<'_>,
     req: &LibVolumeDeleteReq,
     now: UtcMs,
+    hooks: &[&dyn VolumeLifecycleHook],
 ) -> Result<bool, AppError> {
     let context_id = story_context(tx, req.story_id, None)?;
     if let Some(requested) = req.context_id {
@@ -229,24 +244,33 @@ fn delete_volume(
         })?
         .collect::<Result<Vec<_>, _>>()?;
 
-    if placements.iter().any(|entry| entry.3) && matches!(req.mode, Some(VolumeDeleteMode::Archive))
-    {
+    let archive_volume = placements.iter().any(|entry| entry.3)
+        && matches!(req.mode, Some(VolumeDeleteMode::Archive));
+    let lifecycle = VolumeLifecycleOperation {
+        story_id: req.story_id,
+        volume_id: req.volume_id,
+        context_id,
+        op_id: req.op_id,
+        action: if archive_volume {
+            VolumeLifecycleAction::Archive
+        } else {
+            VolumeLifecycleAction::Delete
+        },
+    };
+    let moved = move_placements(tx, &lifecycle, hooks)?;
+
+    if archive_volume {
         let children = archive_children(tx, &operation)?;
         archive(tx, &operation, &children)?;
-        record_changes(
-            tx,
-            req.op_id,
-            context_id,
-            "volume_archive",
-            &[Change {
-                object_id: req.volume_id.0,
-                kind: "volume",
-                before: Some(json!({ "lifecycle": "active" })),
-                after: Some(json!({ "lifecycle": "archived" })),
-                neighbors: None,
-            }],
-            now,
-        )?;
+        let mut changes = vec![Change {
+            object_id: req.volume_id.0,
+            kind: "volume",
+            before: Some(json!({ "lifecycle": "active" })),
+            after: Some(json!({ "lifecycle": "archived" })),
+            neighbors: None,
+        }];
+        changes.extend(moved);
+        record_changes(tx, req.op_id, context_id, "volume_archive", &changes, now)?;
         return Ok(true);
     }
 
@@ -271,7 +295,7 @@ fn delete_volume(
         after: Some(json!({ "lifecycle": "purged_stub" })),
         neighbors: None,
     };
-    if !placements.is_empty() {
+    if !placements.is_empty() || !moved.is_empty() {
         publish_move(tx, req.op_id, req.story_id, None, &volume_change, now)?;
     }
     let mut changes = vec![volume_change];
@@ -282,6 +306,7 @@ fn delete_volume(
         after: Some(json!({ "context_id": context_id, "volume_id": null, "sort_key": sort_key })),
         neighbors: None,
     }));
+    changes.extend(moved);
     if !placements.is_empty() {
         tx.execute(
             "UPDATE chapter_placements SET volume_id = NULL WHERE volume_id = ?1",

@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A32`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A32`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 54–73 | 54–73 | 487 |
 | 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 2.4. Vị trí Ý tưởng, Wiki và cảnh dự kiến theo Quyển | 72–82 | 286 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 137–330 | 137–330 | 642 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 140–353 | 140–353 | 726 |
 | 4 | `docs/phieu/P-M20-timeline-canh-du-kien-arc.md` | Quyết định TL 17/12 (gỡ Dừng vá sau vòng 2, PR #321) | 46–54 | 272 |
 
 ## Mục tiêu
@@ -61,7 +61,7 @@ Chỉ các mã MHT (MHT-02, MHT-06). Truyện ở nhánh chính. **Ngoài miền
 ## Tiến độ
 
 - [x] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca
 - [ ] Điểm nối N2, cài M4, lớp hợp thành
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
@@ -77,11 +77,11 @@ Giao diện chọn giữ cảnh; ý tưởng và Wiki đặt ở Quyển; đổi
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước, 4/4 mục phiếu, 1/1 mục Rust. Đọc thêm khung Bàn giao và quy tắc Cơ chế trong `phieu-viec.md`, mẫu PR và `SO_HUU.toml` để kiểm phạm vi. Đối chiếu hai ca B2 và quyết định TL trên #321, 17 §5.5, các mục liên quan trong danh mục, hợp đồng, DDL và sổ chủ sở hữu. Xem các đoạn liên quan của `n2_library/structure.rs`, `n2_library/tests/volume.rs`, `m04_tl/scene.rs`, `m04_tl/tests.rs`, `n1_vault/archive.rs`, `n1_vault/object_registry.rs` và `src-tauri/src/library.rs` để xác định đường gọi, biên nhận và cách đặt điểm ngắt cho kế hoạch.
-- **Đã xong** Nhận phiếu ở commit `7cb4ef4` và lập kế hoạch cho sáu ca để chủ dự án xác nhận trên PR nháp.
-- **Kiểm** Cổng `bat-dau` đạt trên `main` tại `f29cc2a`. `python3 tools/quick_check.py` đạt 2/2 cho thay đổi phiếu, `git diff --check` đạt. Ca đỏ và bộ kiểm triển khai chuyển sang phiên sau theo quy trình phiếu Cơ chế.
-- **Còn mở** Xác nhận kế hoạch, chạy sáu ca trên mã cũ, cài điểm nối và chạy bộ kiểm đầy đủ.
-- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo trong phiên này. Số phiên 1.
+- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 4/4 mục phiếu, 1/1 mục Rust. Đọc thêm `duyet-pr.md` §1–6 và §7 (Cơ chế, độ sâu), mẫu Bàn giao và PR, sổ sở hữu, danh mục, đặc tả 17 §5.5 và quyết định B2 trên #321 để kiểm phạm vi, giao dịch và lịch sử. Xem phần liên quan trong `n1_vault/archive.rs` và `object_registry.rs` để xác định đường mở lại ID, `n2_library/structure.rs` và bộ thử N2/M4 để xác định biên nhận và điểm ngắt.
+- **Đã xong** N2 gọi M4 trong giao dịch xóa hoặc Lưu trữ, rồi ghi vị trí trước–sau. Giữ ID, khóa xếp và Arc. Lượt gửi lại cùng `op_id` trả kết quả đã lưu trước khi gọi điểm nối. Khôi phục từ Lưu trữ giữ cảnh ở Truyện.
+- **Kiểm** Cổng `tiep-tuc` và hai đối chiếu GitHub đạt. Sáu ca đỏ ở `eb08292`, ca 5 dùng dữ liệu sau xóa để cô lập lỗi mở lại ID. Ca 1–4, 6 xanh sau sửa, gồm hai ca B2. Ca 4 kiểm mất phản hồi sau chốt và không gọi lại điểm nối. Bộ kiểm SQLite, hợp đồng, `tools/check_*.py` và ba lệnh `pnpm` đạt.
+- **Còn mở** Ca 5 cần điểm nối N1 được TL cho phép, dùng `op_id` xóa thật để hoàn tác và bỏ qua cảnh đã dời tiếp. P-A32 giữ `dang_lam` trên PR nháp #352.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo. Số phiên 2.
 
 **Câu hỏi cho chủ dự án**
 
