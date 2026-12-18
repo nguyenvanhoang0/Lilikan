@@ -39,14 +39,14 @@ Chỉ các mã MHT (MHT-02, MHT-05).
 ## Tiến độ
 
 - [x] Ca đỏ theo Nghiệm thu
-- [ ] Migration và cấp số
+- [x] Migration và cấp số
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Cấp 1, 2; xóa cả hai; mở lại kho; thêm → 3.
-- [ ] Kho có sẵn ghi chú 1, 3 trước migration: ghi chú mới là 4.
-- [ ] Giao dịch thêm bị hủy: lần thêm sau vẫn nhận số kế tiếp đúng, không nhảy.
+- [x] Cấp 1, 2; xóa cả hai; mở lại kho; thêm → 3.
+- [x] Kho có sẵn ghi chú 1, 3 trước migration: ghi chú mới là 4.
+- [x] Giao dịch thêm bị hủy: lần thêm sau vẫn nhận số kế tiếp đúng, không nhảy.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
