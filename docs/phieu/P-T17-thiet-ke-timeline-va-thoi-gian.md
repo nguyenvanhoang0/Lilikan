@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N6 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 4) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 4) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** [P-T11](P-T11-thiet-ke-ghep-a10-bo-cong-cu.md); **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -73,14 +73,15 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 
 ## Tiến độ
 
-- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
-- [ ] Vẽ màn và trạng thái
-- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
-- [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+- [x] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
+- [x] Vẽ màn và trạng thái
+- [x] Đặc tả màn, Bảng tương tác, số đo trước → sau
+- [x] Cập nhật F1, F2, F4, F5; Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+- [x] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+  - §11.4.5: không phát sinh phím mới. Dùng Bảng lệnh và phím menu ngữ cảnh; đã đối chiếu §A6 và quy tắc bộ gõ.
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
 ## Không làm
@@ -89,4 +90,10 @@ Tìm theo mốc (P-T07). Mã giao diện và nối lệnh (phiếu làn B sau).
 
 ## Bàn giao
 
-- **Đã đọc** (điền khi làm)
+- **Đã đọc** 3/3 mục bước `thiet-ke`, 2/2 mục phiếu. Tra cứu 13–204, 228–241 (§A–D), PR #361/#363; A10 style, đầu trang/mục 1; A1.1 7–41,125–137, A1.2 180–214, P10b 57–62, T11 30–89,105–118,136–162, T2 51–56,83–89, T4 28–45. A3 266–330,436–451,556–583; A5 55–61,84–137; A11 22–48,78–99; A13 52–87; A16 22–76,95–115,155–300; A17 22–69; B1 10–25, B2 9–29, Trang-thai 7–30; F1 17–54, F2 §2 và t1–t7, F4 §2–3 và hai hàng tab, F5 43–50,63–64,74–76, F6 17–29, F8 24–40,60–76.
+- **Đã tra thêm** A0 bản chữ 8–26,66–99,137–256 vì thiếu bảng rời của Timeline và cần định vị cột/luồng sau ghép; 16 170–182, 09 824–903,928–969,979–986,1019–1063; 17 303–328. Đối chiếu lỗi `loi.toml` 1–44, chủ bảng 651–704, DDL M04 dòng 7–14,38–121.
+- **Mẫu** [HTML tĩnh](../thiet-ke/mau/P-T17/timeline-va-thoi-gian.html), [đặc tả TL‑09](../thiet-ke/dac-ta/P-T17-truc-thoi-gian.md). §19 của mẫu ghi cập nhật F1/F2/F4/F5 và nhãn mẫu N6 cho lượt ghép P‑T21. Nguồn T11 theo PR #356, số gốc F4 bản 17/12.
+- **Đo** A16 Bộ lịch 83 điều khiển/48 đích nhỏ (gốc), 67/0 (17/12) → 39/0 quy đổi. Gắn giờ 2.565 → 511 ký tự quy đổi. Wiki × Timeline 66 → 0 nút dấu, dự tính 115 → 49 điều khiển toàn tab. Timeline 49/1.672 → lát cắt 6/145; cần đo lại hai tab toàn khung khi ghép. Lịch 2 thao tác từ tab. Đã thử 1440 × 900, 1100 px, năm chủ đề và mô phỏng Tương phản cao trong Chromium.
+- **Thành phần mới** Danh sách Arc; dấu nhánh/lượt/tầng/cặp đi–đến; hàng hồ sơ có dấu Chương, đăng ký [#365](https://github.com/nguyenvanhoang0/Lilikan/pull/365). **Phím mới** không có; Shift+F10 hoặc Bảng lệnh cho vùng chọn.
+- **Cần chốt** Hợp đồng mốc/lịch, quan hệ TL‑09, gỡ/sửa bản ghi, bậc và vòng đời Arc, đầu vào Cảnh thiếu giờ. **Câu hỏi** Sự kiện lặp cần mức nào khi Wiki bật? Khi gỡ bản ghi giữa khoảng có nối lại hay giữ trống? Arc có mở cho Timeline Độc lập không?
+- **Tiêu hao** Hạn mức 5 giờ trước → sau: số liệu không được cung cấp. Một phiên, ngữ cảnh cao nhất không có số đo.

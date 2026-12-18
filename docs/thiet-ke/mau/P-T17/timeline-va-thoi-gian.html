@@ -1,0 +1,1157 @@
+<!doctype html>
+<html lang="vi" data-chu-de="sang">
+<head>
+  <!-- Dữ liệu mẫu tạm, không phải hợp đồng. Mọi tên, mốc, số đếm trong bản thử chỉ minh họa. -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lilikan · Timeline và thời gian</title>
+  <style>
+    :root {
+      --bg:#f3f5f2; --bg2:#e9eee9; --surface:#fff; --ink:#20302a;
+      --muted:#58655e; --ctl:#77857d; --accent:#325f4b; --sel:#e3eae4;
+      --focus:#1d5fd0; --warn:#8f5409; --err:#a83a2a; --errText:#8a2a1d;
+      --onaccent:#fff; --toast:#233d32; --onToast:#fff;
+      --ink2:color-mix(in srgb,var(--ink) 82%,var(--surface));
+      --line:color-mix(in srgb,var(--ink) 19%,transparent);
+      --line2:color-mix(in srgb,var(--ink) 10%,transparent);
+    }
+    :root[data-chu-de="am"] {
+      --bg:#f4efe3; --bg2:#efe9db; --surface:#fffaee; --ink:#2c332a;
+      --muted:#5c6558; --ctl:#7a8274; --accent:#3c624f; --sel:#e6e2d0; --toast:var(--ink);
+    }
+    :root[data-chu-de="nga"] {
+      --bg:#faf8f0; --bg2:#f2f4ec; --surface:#fffcf4; --ink:#26382c;
+      --muted:#5f6f62; --ctl:#7a887d; --accent:#3e6b56; --sel:#e9eee5; --toast:var(--ink);
+    }
+    :root[data-chu-de="co"] {
+      --bg:#eef2e8; --bg2:#e4eee3; --surface:#fcfaf4; --ink:#24312b;
+      --muted:#56655c; --ctl:#76857b; --accent:#3e6b56; --sel:#dae8dd; --toast:var(--ink);
+    }
+    :root[data-chu-de="toi"] {
+      --bg:#19231f; --bg2:#141c18; --surface:#232f28; --ink:#e7efe8;
+      --muted:#a9b8ad; --ctl:#8c9c92; --accent:#abd2b8; --sel:#2d4034;
+      --focus:#8db8ff; --warn:#e8c27a; --err:#f09a8a; --errText:#f4b3a6;
+      --onaccent:#19231f; --toast:#abd2b8; --onToast:#19231f;
+      color-scheme:dark;
+    }
+    @media (forced-colors:active) {
+      :root[data-chu-de], :root {
+        --bg:Canvas; --bg2:Canvas; --surface:Canvas; --ink:CanvasText; --ink2:CanvasText;
+        --muted:CanvasText; --line:ButtonText; --line2:ButtonText; --ctl:ButtonText;
+        --accent:Highlight; --onaccent:HighlightText; --sel:Canvas; --focus:Highlight;
+        --warn:CanvasText; --err:CanvasText; --errText:CanvasText; --toast:Canvas; --onToast:CanvasText;
+      }
+      .marker::before, .dot::before { forced-color-adjust:none }
+      .pill, .status-box { border:1px solid ButtonText }
+      [aria-pressed="true"] { outline:2px solid Highlight; outline-offset:-2px }
+    }
+    [hidden] { display:none!important }
+    * { box-sizing:border-box }
+    body { margin:0 }
+    .tkx { font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; color:var(--ink); background:var(--bg); min-height:100%; font-size:14px; line-height:1.5 }
+    .tk-pg { max-width:1380px; margin:0 auto; padding:48px 30px 90px; display:flex; flex-direction:column; gap:36px }
+    .tkx h1 { margin:0; font-family:'Source Serif 4',Georgia,serif; font-weight:500; font-size:clamp(30px,4vw,52px); line-height:1.1; max-width:21em; letter-spacing:-.025em }
+    .tkx h2 { margin:0 0 6px; font-size:21px; font-weight:650 }
+    .tkx h3,.tkx h4,.tkx p { margin-top:0 }
+    .tk-kick { margin:0 0 8px; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); font-weight:650 }
+    .tk-lead { margin:12px 0 0; font-size:15px; line-height:1.65; color:var(--ink2); max-width:68ch }
+    .tk-sub { margin:0 0 14px; font-size:13px; line-height:1.6; color:var(--muted); max-width:100ch }
+    .tk-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+    .main-header { display:grid; gap:12px; padding:0 0 22px; border-bottom:1px solid var(--line) }
+    .main-header p,.tkx .tk-top h3 { margin-bottom:0 }
+    .page-nav { gap:6px 16px; color:var(--ink2); font-size:13px }
+    .page-nav a { display:inline-flex; align-items:center; min-height:24px }
+    a { color:var(--accent); text-underline-offset:3px }
+    .tk-box { border:1px solid var(--line); border-radius:14px; background:var(--surface) }
+    .tk-app { overflow:hidden; font-size:14px }
+    .tk-top { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; padding:14px 20px; border-bottom:1px solid var(--line); background:var(--bg2) }
+    .tk-top .crumb { font-size:12px; color:var(--muted) }
+    .tk-top h3 { margin:2px 0 0; font-size:18px; font-weight:650 }
+    .tk-main { padding:18px 20px 20px; min-width:0 }
+    .tk-main > :last-child { margin-bottom:0 }
+    .tk-note { margin:8px 0 0; font-size:13px; color:var(--muted) }
+    .tk-rules { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px }
+    .tk-rule { border:1px solid var(--line); border-radius:12px; padding:12px; background:var(--surface); color:var(--ink2) }
+    .tk-rule b { display:block; color:var(--ink); margin-bottom:4px }
+    .table-box { overflow:auto; border:1px solid var(--line); border-radius:12px; background:var(--surface) }
+    .tk-tb { width:100%; border-collapse:collapse; font-size:13px }
+    .tk-tb th,.tk-tb td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line2); vertical-align:top }
+    .tk-tb th { font-size:12px; color:var(--muted); font-weight:650; background:var(--bg2) }
+    .tk-tb tbody tr:last-child > * { border-bottom:0 }
+    .tk-tb tr:target { background:var(--sel) }
+    .tk-tb td:first-child { font-weight:650 }
+    .btn,.dd,input,summary { font:inherit; color:var(--ink); min-height:32px }
+    .btn,.dd,input { border:1px solid var(--ctl); border-radius:8px; background:var(--surface); padding:4px 11px }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; text-decoration:none; min-width:32px }
+    .btn:hover,summary:hover, .matrix tbody tr:hover { background:var(--sel) }
+    .btn.pri { border-color:var(--accent); background:var(--accent); color:var(--onaccent); font-weight:650 }
+    .btn.ghost { border-color:transparent; background:transparent }
+    .btn.ghost:hover { background:var(--line2) }
+    .btn.danger { border-color:var(--err); color:var(--errText) }
+    .btn[aria-pressed="true"] { border-color:var(--accent); background:var(--sel); font-weight:650 }
+    .seg { display:inline-flex; max-width:100%; flex-wrap:wrap; gap:2px }
+    :focus-visible { outline:2px solid var(--focus); outline-offset:2px }
+    button:disabled { cursor:default; opacity:.65 }
+    .subtle { color:var(--muted); font-size:12px }
+    .grow { flex:1 }
+    .bar { padding:9px 12px; border:1px solid var(--line); border-radius:9px; background:var(--bg2) }
+    .two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px }
+    .stack { display:grid; gap:12px }
+    details.fold { border:1px solid var(--line); border-radius:9px; background:var(--surface) }
+    details.fold > summary { padding:6px 12px; cursor:pointer; font-weight:650; border-radius:8px }
+    details.fold > div { padding:10px 12px }
+    .disclosure { position:relative; min-width:0 }
+    .disclosure > summary { list-style:none }
+    .disclosure > summary::-webkit-details-marker { display:none }
+    .menu { display:grid; gap:3px; padding:6px; min-width:162px; width:max-content; max-width:100%; background:var(--surface); border:1px solid var(--line); border-radius:9px }
+    .menu > * { justify-content:start; border-color:transparent; text-align:left }
+    .menu-pack { align-items:start }
+    .pill { display:inline-flex; align-items:center; gap:6px; padding:2px 9px; border-radius:100px; background:var(--sel); color:var(--ink2); font-size:12px }
+    .badge { display:inline-grid; place-items:center; min-width:24px; min-height:24px; font-size:12px; padding:2px 5px; border:1px solid var(--ctl); border-radius:50% }
+    .list { list-style:none; padding:0; margin:0; border:1px solid var(--line); border-radius:9px; overflow:hidden }
+    .list li { display:flex; align-items:start; gap:10px; padding:8px 10px; border-bottom:1px solid var(--line2) }
+    .list li:last-child { border:0 }
+    .list .row-name { display:block; overflow-wrap:anywhere; min-width:0; text-align:left; justify-content:start }
+    .list .row-note { padding-left:11px }
+    .list .secondary { opacity:0 }
+    .list li:hover .secondary,.list li:focus-within .secondary,.list .secondary[open] { opacity:1 }
+    .status-box { border:1px solid var(--line); border-radius:9px; padding:10px 12px; background:var(--bg2) }
+    .status-box p { margin:0 0 5px }
+    .status-box .error { color:var(--errText) }
+    .mini-form { display:grid; gap:8px; align-items:start; max-width:650px }
+    .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(138px,1fr)); gap:8px }
+    .fields label { display:grid; gap:4px }
+    .fields select,.fields input { width:100%; min-width:0 }
+    .chapter-list { max-height:180px; overflow:auto; margin:0; padding-left:24px }
+    .axis-layout { display:grid; grid-template-columns:minmax(0,2fr) minmax(255px,1fr); gap:12px }
+    .axis-window { overflow:auto; max-height:455px; border:1px solid var(--ctl); border-radius:10px; background:var(--surface); overscroll-behavior:contain }
+    .axis { position:relative; min-width:820px; padding:0 14px 12px }
+    [data-scale="rong"] .axis { min-width:1140px }
+    [data-scale="gon"] .axis { min-width:700px }
+    .local-layer { grid-column:2/-1; padding:4px 8px; border:1px dashed var(--ctl); border-radius:6px }
+    .axis-scale,.axis-lane { display:grid; grid-template-columns:128px repeat(5,minmax(110px,1fr)); align-items:center; column-gap:6px }
+    .axis-scale { position:sticky; top:0; z-index:2; border-bottom:1px solid var(--line); padding:7px 0; background:var(--surface); color:var(--muted); font-size:12px }
+    .axis-lane { min-height:67px; border-bottom:1px solid var(--line); background-image:linear-gradient(90deg,var(--line2) 1px,transparent 1px); background-size:calc((100% - 130px) / 5) 100%; background-position:130px 0 }
+    .axis-lane b,.axis-scale b { padding:4px 6px }
+    .axis-lane[data-layer="lap"] { border-bottom-style:dashed }
+    .axis-lane[data-layer="tang"] { border-bottom-style:dotted }
+    .axis-lane[data-layer="nhanh"] { border-left:3px solid var(--accent) }
+    .axis-lane[data-layer="di-den"] { border-bottom:3px double var(--line) }
+    .event { display:inline-flex; align-items:center; justify-self:start; max-width:100%; text-align:left; white-space:normal }
+    .travel-link { grid-column:4; display:flex; align-items:center; gap:4px; color:var(--accent); font-weight:650 }
+    .travel-link::after { content:''; flex:1; border-top:2px dashed var(--accent) }
+    #chapter-long { min-width:24px; height:24px; vertical-align:middle }
+    .marker::before,.dot::before { content:''; display:inline-block; flex:none; width:8px; height:8px; border-radius:100%; border:2px solid var(--accent); background:var(--accent) }
+    .marker.arrive::before,.dot.mentioned::before { background:var(--surface) }
+    .marker.cluster::before,.dot.both::before { border-radius:2px; transform:rotate(45deg) }
+    .marker .tip { display:none; position:absolute; z-index:1; margin-top:55px; padding:3px 6px; border:1px solid var(--ctl); border-radius:5px; background:var(--surface); color:var(--ink); font-size:12px }
+    .marker:hover .tip,.marker:focus-visible .tip { display:block }
+    .reading { border:1px solid var(--line); border-radius:10px; padding:12px; background:var(--bg2) }
+    .reading p { margin:0 0 7px }
+    .reading p:last-child { margin-bottom:0 }
+    .date-lane { display:grid; grid-template-columns:145px repeat(4,minmax(100px,1fr)); gap:8px; align-items:center; min-width:595px; padding:8px 10px; border-bottom:1px solid var(--line); background:var(--surface) }
+    .date-lane:last-child { border:0 }
+    .date-lane .rail { position:relative; grid-column:2/-1; display:flex; justify-content:space-around; gap:6px; align-items:center; min-height:38px }
+    .date-lane .rail::before { content:''; position:absolute; border-top:2px solid var(--line); inset:50% 0 auto }
+    .date-lane .rail > * { position:relative }
+    .matrix-wrap { overflow:auto; max-height:345px }
+    .matrix { border-collapse:collapse; width:100%; min-width:690px; table-layout:fixed }
+    .matrix th,.matrix td { border:1px solid var(--line); text-align:center; min-height:29px; padding:0 }
+    .matrix thead { position:sticky; top:0; z-index:1; background:var(--bg2) }
+    .matrix thead th:first-child,.matrix tbody th { width:182px; text-align:left }
+    .matrix thead button { width:100% }
+    .matrix tbody th button { width:100%; text-align:left; justify-content:start; overflow-wrap:anywhere }
+    .matrix tbody tr { cursor:pointer }
+    .matrix [data-picked="true"] { background:var(--sel) }
+    .dot { display:inline-flex; align-items:center; justify-content:center; min-width:24px; min-height:24px }
+    .toast { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px; padding:8px 10px; border-radius:8px; background:var(--toast); color:var(--onToast) }
+    .toast p { margin:0 }
+    .toast .btn { color:var(--ink); background:var(--surface) }
+    .stats { font-variant-numeric:tabular-nums }
+    .doc-links > li { margin-bottom:6px }
+    @media (max-width:1100px) {
+      .tk-pg { padding:36px 24px 60px }
+      .axis-layout { grid-template-columns:minmax(0,1fr) }
+      .axis-window { max-height:290px }
+    }
+    @media (max-width:720px) {
+      .tk-pg { padding:24px 16px 48px }
+      .two,.tk-rules { grid-template-columns:1fr }
+      .tk-top,.tk-main { padding:12px }
+    }
+  </style>
+</head>
+<body>
+<div class="tkx"><main class="tk-pg">
+  <header class="main-header">
+    <p class="tk-kick">Soạn thảo và Thư viện · Timeline của Truyện</p>
+    <h1>Một cảnh có chỗ trong lời kể, trong thế giới và trong ký ức nhân vật.</h1>
+    <p class="tk-lead">Từ Timeline, mở Lịch bằng hai thao tác. Mỗi cảnh giữ vị trí kể riêng với mốc xảy ra, kể cả khi Hạnh đi ngược thời gian, đi qua một tầng thực tại khác hoặc sống lại cùng một ngày.</p>
+    <div class="tk-row">
+      <label for="theme">Chủ đề</label>
+      <select form="sample-values" class="dd" id="theme">
+        <option value="sang">Sáng</option><option value="am">Giấy ấm</option><option value="nga">Ngà</option>
+        <option value="co">Đồng cỏ</option><option value="toi">Tối</option>
+      </select>
+      <button type="button" class="btn" id="reset">Đặt lại</button>
+    </div>
+    <p class="subtle">Dữ liệu mẫu tạm, không phải hợp đồng.</p>
+    <nav class="tk-row page-nav" aria-label="Mục trong bảng">
+      <a href="#lich">Menu Lịch</a><a href="#arc">Danh sách Arc</a><a href="#truc">Trục thế giới</a>
+      <a href="#mat-do">Thu gọn màn</a><a href="#wiki">Wiki × Timeline</a><a href="#luong">Luồng ghép vào A0</a>
+    </nav>
+  </header>
+
+  <section id="lich">
+    <h2>1 · Mở lịch và thời gian đặc biệt</h2>
+    <p class="tk-sub">Theo 09 M5 §1, §3, A16 §1–2, §5, A17 §1–3, F8 §4 và T11 §1–2. Ví dụ dùng Truyện Mùa gió chướng, Chương 12 «Cầu Bến Gió». Bấm ⋯ rồi Lịch… để sang Bộ lịch.</p>
+    <div class="tk-box tk-app" data-screen="menu">
+      <div class="tk-top"><div><div class="crumb">Soạn thảo › Mùa gió chướng</div><h3>Timeline</h3></div><span class="pill">Thứ tự kể</span></div>
+      <div class="tk-main two">
+        <div class="stack">
+          <div class="bar tk-row"><b class="grow">Mùa gió chướng</b>
+            <details class="disclosure">
+              <summary class="btn" aria-label="Menu Timeline">⋯</summary>
+              <div class="menu"><a class="btn" href="#bo-lich">Lịch…</a><a class="btn" href="#arc">Arc…</a></div>
+            </details>
+          </div>
+          <div class="bar tk-row"><b class="grow">Bộ công cụ của Truyện</b><a class="btn" href="#bo-lich">Lịch…</a></div>
+        </div>
+        <div class="stack">
+          <div class="bar tk-row"><b class="grow">Bộ lịch</b><a class="btn" href="#flow-special">Thời gian đặc biệt</a><a class="btn" href="#flow-repeat">Sự kiện lặp</a></div>
+          <div class="bar tk-row"><b class="grow">Lịch nước</b><a class="btn danger" href="#flow-remove-calendar">Bỏ lịch này…</a></div>
+        </div>
+      </div>
+    </div>
+    <p class="tk-note">A0 thêm mục Lịch… và đường từ Bộ công cụ. Chọn mục thời gian đặc biệt, sự kiện lặp hoặc bỏ lịch để xem hàng bàn giao tương ứng. Sự kiện lặp chỉ hiện khi Wiki bật.</p>
+  </section>
+
+  <section id="doc-lap">
+    <h2>2 · Tạo Timeline độc lập từ Thư viện</h2>
+    <p class="tk-sub">Theo 09 M4 §4, 16 P07 và A3 F07. Lát cắt là nút mở và trường phạm vi chỉnh ở F07.</p>
+    <div class="tk-box tk-app" data-screen="independent">
+      <div class="tk-top"><div><div class="crumb">Thư viện</div><h3>Timeline</h3></div>
+        <button type="button" class="btn pri" data-toggle="scope-form" aria-controls="scope-form" aria-expanded="false">+ Timeline</button>
+      </div>
+      <div class="tk-main mini-form" id="scope-form" hidden>
+        <label for="scope">Phạm vi</label>
+        <select form="sample-values" class="dd" id="scope"><option value="truyen">Thuộc Truyện</option><option value="doclap">Độc lập</option></select>
+        <label for="story" id="story-label">Truyện</label>
+        <select form="sample-values" class="dd" id="story"><option>Mùa gió chướng</option><option>Chậu mai của ông Bảy</option></select>
+        <label for="tl-name" id="story-name-label">Tên</label><input form="sample-values" id="tl-name" value="Mùa gió chướng">
+        <label for="independent-name" id="independent-name-label" hidden>Tên</label><input form="sample-values" id="independent-name" placeholder="Tên Timeline" hidden>
+        <p class="subtle" id="independent-help" hidden>Bắt đầu trống theo thứ tự kể.</p>
+        <a class="btn" href="#flow-independent">Đi tiếp trong Timeline mới</a>
+      </div>
+    </div>
+    <p class="tk-note">Mở từ Truyện vẫn dùng Truyện đang xem. Phạm vi Độc lập không lấy Chương, cảnh hay lịch của một Truyện khác.</p>
+  </section>
+
+  <section id="arc">
+    <h2>3 · Xem, tạo, sửa và xóa Arc</h2>
+    <p class="tk-sub">Theo 09 M4 §1, A3 F09, F24 và A11 §3. Danh sách trong khung trượt của Timeline cho thấy các Arc theo Truyện, kể cả Arc đi qua nhiều Quyển.</p>
+    <div class="tk-row" style="margin-bottom:10px">
+      <label for="arc-state">Trạng thái danh sách</label>
+      <select class="dd" id="arc-state" form="sample-values">
+        <option value="normal">Bình thường</option><option value="empty">Lần đầu</option>
+        <option value="loading">Đang tải</option><option value="archived">Arc ở Lưu trữ</option>
+        <option value="readonly">Chỉ đọc</option><option value="off">Timeline tắt</option><option value="long">Truyện dài</option>
+      </select>
+    </div>
+    <div class="tk-box tk-app" data-screen="arc">
+      <div class="tk-top">
+        <div><div class="crumb">Timeline › Mùa gió chướng</div><h3>Arc</h3></div>
+        <div class="tk-row"><a class="btn" href="#lich">Quay lại Timeline</a><a class="btn pri" href="#int-create-arc" id="arc-create">+ Arc</a></div>
+      </div>
+      <div class="tk-main stack">
+        <div class="status-box" data-arc-state="empty" hidden><p>Chưa có Arc nào trong Mùa gió chướng.</p></div>
+        <div class="status-box" data-arc-state="loading" hidden><p role="status" aria-busy="true">Đang tải Arc…</p></div>
+        <div class="status-box" data-arc-state="archived" hidden><p>Arc này đang ở Lưu trữ.</p><a class="btn" href="#state-archive">Mở lối Lưu trữ</a></div>
+        <div class="status-box" data-arc-state="readonly" hidden><p>Kho đang mở chỉ đọc. Bạn vẫn có thể xem các Chương thuộc Arc.</p></div>
+        <div class="status-box" data-arc-state="off" hidden><p>Thứ tự kể</p><a class="btn" href="#state-off">Công cụ và kiểm tra</a></div>
+        <div class="status-box" data-arc-state="long" hidden><p>500 Chương · Arc có thể đi qua nhiều Quyển.</p><a class="btn" href="#map-details">Xem bản đồ Chương</a></div>
+        <div class="stack" id="arc-browser">
+        <div class="tk-row">
+          <label for="arc-filter">Tìm Arc</label><input form="sample-values" id="arc-filter" type="search" placeholder="Tên Arc">
+          <label for="arc-book">Phạm vi xem</label><select form="sample-values" class="dd" id="arc-book"><option value="all">Cả Truyện</option><option value="two">Quyển 2 · Gió chướng</option></select>
+        </div>
+        <ul class="list" id="arc-list" aria-label="Các Arc">
+          <li data-book="two"><div class="grow">
+            <button type="button" class="btn ghost row-name" data-arc="Mùa nước nổi" aria-pressed="true">Mùa nước nổi</button>
+            <span class="row-note subtle">Chương 1–12 · Qua hai Quyển</span></div>
+            <details class="disclosure secondary"><summary class="btn" aria-label="Menu Arc Mùa nước nổi">⋯</summary>
+              <div class="menu"><a class="btn" href="#int-edit-arc">Sửa Arc…</a><a class="btn" href="#int-delete-arc">Xóa Arc…</a></div></details>
+          </li>
+          <li data-book="two"><div class="grow">
+            <button type="button" class="btn ghost row-name" data-arc="Lá thư của cha" aria-pressed="false">Lá thư của cha</button>
+            <span class="row-note subtle">Chương 7–12 · Quyển 2</span></div>
+            <details class="disclosure secondary"><summary class="btn" aria-label="Menu Arc Lá thư của cha">⋯</summary>
+              <div class="menu"><a class="btn" href="#int-edit-arc">Sửa Arc…</a><a class="btn" href="#int-delete-arc">Xóa Arc…</a></div></details>
+          </li>
+          <li data-book="one"><div class="grow">
+            <button type="button" class="btn ghost row-name" data-arc="Người lái đò ở bến Cầu Gió trong mùa nước sắp về" aria-pressed="false">Người lái đò ở bến Cầu Gió trong mùa nước sắp về</button>
+            <span class="row-note subtle">Chương 2–5 · Quyển 1</span></div>
+            <details class="disclosure secondary"><summary class="btn" aria-label="Menu Arc Người lái đò">⋯</summary>
+              <div class="menu"><a class="btn" href="#int-edit-arc">Sửa Arc…</a><a class="btn" href="#int-delete-arc">Xóa Arc…</a></div></details>
+          </li>
+        </ul>
+        <p id="arc-empty" role="status" hidden>Không có Arc nào khớp. Đổi tên tìm hoặc mở rộng phạm vi.</p>
+        <div class="bar tk-row"><p style="margin:0" aria-live="polite">Arc đang xem · <strong id="arc-current">Mùa nước nổi</strong></p><a class="btn" href="#mat-do">Xem trên Timeline</a></div>
+        </div>
+      </div>
+    </div>
+    <p class="tk-note">Chọn một Arc để xem các mục thuộc chặng. Menu ⋯ dùng lại F09 và F24; khoảng Chương cũng có thể nhập bằng hai bộ chọn đầu, cuối theo A12.</p>
+  </section>
+
+  <section id="canh">
+    <h2>4 · Làm việc với cảnh tại nơi đang viết</h2>
+    <p class="tk-sub">Theo 09 M4 §1, 17 §6.1, T2 §3, T4 §3–4, A3 F08, F15 và A11 §2. Chỉ các mục lệnh sẽ thêm ở Timeline, cột Timeline hoặc vùng viết được minh họa.</p>
+    <div class="tk-box tk-app" data-screen="scene-flow">
+      <div class="tk-top"><div><div class="crumb">Soạn thảo › Mùa gió chướng › Chương 12</div><h3>Cầu Bến Gió</h3></div></div>
+      <div class="tk-main two">
+        <div class="stack">
+          <div class="bar tk-row menu-pack"><b class="grow">Cảnh · Hạnh qua cầu</b>
+            <details class="disclosure"><summary class="btn" aria-label="Menu cảnh Hạnh qua cầu">⋯</summary>
+              <div class="menu"><a class="btn" href="#flow-edit-scene">Sửa cảnh…</a><a class="btn" href="#flow-delete-scene">Xóa cảnh…</a></div>
+            </details>
+          </div>
+          <div class="bar tk-row"><b class="grow">Cột Timeline</b><a class="btn" href="#flow-plan-scene">+ Cảnh dự kiến</a></div>
+        </div>
+        <div class="stack">
+          <p style="margin:0">Hạnh đứng ở đầu cầu, <mark>nhìn con đò của ông Sáu cập bến</mark>.</p>
+          <div class="tk-row" role="group" aria-label="Thanh nổi của vùng chọn"><a class="btn pri" href="#flow-selection">Tạo cảnh từ vùng chọn…</a>
+            <details class="disclosure"><summary class="btn" aria-label="Menu vùng chọn">⋯</summary>
+              <div class="menu"><a class="btn" href="#flow-selection">Tạo cảnh từ vùng chọn…</a></div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="tk-note">Chuột phải và Shift+F10 mở cùng menu vùng chọn. Sau đó dùng ↑↓, Enter; Ctrl+Shift+P có lệnh cùng tên. Tạo và xóa cảnh có Hoàn tác theo mẫu nguồn.</p>
+  </section>
+
+  <section id="ban-ghi">
+    <h2>5 · Sửa và gỡ bản ghi đúng mốc</h2>
+    <p class="tk-sub">Theo 09 M7 §2–3, 17 §6.1 và A5 §4–6. Lát cắt ở lớp Trạng thái, cùng mốc và cùng dòng của bản ghi đã chọn.</p>
+    <div class="tk-box tk-app" data-screen="record-flow">
+      <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Wiki × Timeline</div><h3>Tại mốc · Chương 12</h3></div><span class="pill">Trạng thái</span></div>
+      <div class="tk-main">
+        <div class="bar tk-row menu-pack" id="record-row"><div class="grow"><b>Hạnh · Nơi ở</b><br><span>Bến Gió · từ Chương 12</span></div>
+          <details class="disclosure"><summary class="btn" aria-label="Menu bản ghi Nơi ở của Hạnh">⋯</summary>
+            <div class="menu"><a class="btn" href="#flow-edit-record">Sửa bản ghi…</a>
+              <button type="button" class="btn" id="remove-record">Gỡ bản ghi</button></div>
+          </details>
+        </div>
+        <p class="status-box" id="record-none" hidden>Chưa có bản ghi Nơi ở tại mốc này.</p>
+        <div class="toast" id="record-toast" hidden><p role="status">Đã gỡ bản ghi Nơi ở của Hạnh.</p><button type="button" class="btn" id="undo-record">Hoàn tác</button></div>
+      </div>
+    </div>
+    <p class="tk-note">Bấm Gỡ để thử Hoàn tác. Khi gỡ xong, trạng thái tại mốc đọc lại khoảng hiệu lực và hiển thị giá trị còn hiệu lực, nếu có.</p>
+  </section>
+
+  <section id="thieu-gio">
+    <h2>6 · Quay lại cảnh thiếu giờ từ Cần xử lý</h2>
+    <p class="tk-sub">Theo 16 P07, 09 M5 §3, A16 §3 và F6. Lát cắt dùng hàng Cần xử lý có lối về nguồn của nhóm trang Thư viện.</p>
+    <div class="tk-box tk-app" data-screen="missing-flow">
+      <div class="tk-top"><div><div class="crumb">Thư viện › Mùa gió chướng › Cần xử lý</div><h3>Cảnh thiếu giờ</h3></div><span class="pill">1 việc</span></div>
+      <div class="tk-main"><div class="bar tk-row"><div class="grow"><b>Hạnh qua cầu</b><br><span class="subtle">Chương 12 · Chưa biết giờ bắt đầu</span></div><a class="btn" href="#gan-gio">Điền giờ…</a></div></div>
+    </div>
+    <p class="tk-note">Sửa giờ ở A16 §3. Làm xong quay về nhóm với bộ lọc đang dùng; nếu chưa sửa, hàng vẫn ở danh sách.</p>
+  </section>
+
+  <section id="truc">
+    <h2>7 · Nhánh, lượt lặp, tầng thực tại và cặp điểm đi–đến</h2>
+    <p class="tk-sub">Theo 09 M4 §3, M5 §4, M7 §2–3, 17 §6.1, A13 §5 và A17 §1–3. Lát cắt trên trục thời gian thế giới. Chọn «Đi» để xem nơi đến và hai thứ tự.</p>
+    <div class="tk-box tk-app" data-screen="axis">
+      <div class="tk-top"><div><div class="crumb">Timeline › Mùa gió chướng › Thời gian thế giới</div><h3>Các mạch quanh Cầu Bến Gió</h3></div><span class="pill">Nâng cao</span></div>
+      <div class="tk-main stack">
+        <div class="tk-row">
+          <label for="axis-filter">Hiện mạch</label>
+          <select form="sample-values" class="dd" id="axis-filter">
+            <option value="all">Tất cả mạch</option><option value="nhanh">Nhánh</option><option value="lap">Vòng lặp</option>
+            <option value="tang">Tầng thực tại</option><option value="di-den">Du hành</option>
+          </select>
+          <label for="axis-scale">Khoảng cách</label>
+          <select form="sample-values" class="dd" id="axis-scale"><option value="vua">Vừa</option><option value="rong">Rộng</option><option value="gon">Gọn</option></select>
+        </div>
+        <div class="axis-layout">
+          <div class="axis-window" tabindex="0" role="region" aria-label="Lát cắt trục thời gian thế giới, cuộn được hai chiều">
+            <div class="axis">
+              <div class="axis-scale"><b>Mạch</b><span>Năm 159</span><span>Năm 160</span><span>Năm 161</span><span>Năm 220</span><span>Năm 221</span></div>
+              <div class="axis-lane"><b>Nhánh chính</b>
+                <button type="button" class="btn ghost event marker" style="grid-column:3" data-axis="branch">Mở bến<span class="tip">Mở bến · năm 160</span></button>
+                <button type="button" class="btn ghost event marker cluster" style="grid-column:5" data-axis="cluster">2 cảnh<span class="tip">Cầu Bến Gió · năm 220</span></button>
+              </div>
+              <div class="axis-lane" data-layer="nhanh"><b>Nhánh giả định</b>
+                <button type="button" class="btn ghost event marker" style="grid-column:3" data-axis="branch">Điểm rẽ<span class="tip">Ở lại bến · năm 160</span></button>
+                <span class="pill" style="grid-column:4">Ở lại bến</span>
+              </div>
+              <div class="axis-lane" data-layer="lap"><b>Lượt 1</b>
+                <button type="button" class="btn ghost event marker" style="grid-column:5" data-axis="loop">Ngày nước lên<span class="tip">Năm 220 · lượt 1</span></button>
+              </div>
+              <div class="axis-lane" data-layer="lap"><b>Lượt 2</b>
+                <button type="button" class="btn ghost event marker arrive" style="grid-column:5" data-axis="loop">Đặt lại<span class="tip">Năm 220 · lượt 2</span></button>
+              </div>
+              <div class="axis-lane" data-layer="tang"><b>Giấc mơ</b>
+                <div class="local-layer tk-row"><button type="button" class="btn ghost event marker" data-axis="layer">Tiếng đò<span class="tip">Giấc mơ · mốc tương đối</span></button><span class="subtle">Mốc trong giấc mơ · Chương 12</span></div>
+              </div>
+              <div class="axis-lane" data-layer="di-den"><b>Du hành của Hạnh</b>
+                <button type="button" class="btn ghost event marker arrive" style="grid-column:3" data-axis="travel" data-endpoint="arrive" aria-label="Đến Bến cũ, năm 160">Đến · Bến cũ<span class="tip">Điểm đến · năm 160</span></button>
+                <span class="travel-link" aria-hidden="true">←</span>
+                <button type="button" class="btn ghost event marker" style="grid-column:5" data-axis="travel" data-endpoint="depart" aria-label="Đi từ Cầu Bến Gió, năm 220">Đi · Cầu Bến Gió<span class="tip">Điểm đi · năm 220</span></button>
+              </div>
+            </div>
+          </div>
+          <aside class="reading" aria-label="Mốc đang chọn" aria-live="polite" id="axis-reading">
+            <div id="axis-travel" data-axis-card>
+              <p><strong>Hành trình của Hạnh</strong></p>
+              <p><span class="subtle">Theo năm</span><br>Năm 160 · Đến. Năm 220 · Đi.</p>
+              <p><span class="subtle">Theo Hạnh</span><br>Đi ở Cầu Bến Gió → đến Bến cũ.</p>
+              <p><span class="subtle">Được kể</span><br>Chương 12 · Cầu Bến Gió.</p>
+              <button type="button" class="btn" id="other-end">Đến điểm còn lại</button>
+            </div>
+            <div id="axis-branch" data-axis-card hidden>
+              <p><strong>Điểm rẽ · Mở bến</strong></p><p>Nhánh chính → Ở lại bến.</p>
+              <p>Phạm vi giả định · từ năm 160.</p>
+              <a class="btn" href="#int-travel-branch">Xem luồng mở Nhánh</a>
+            </div>
+            <div id="axis-loop" data-axis-card hidden>
+              <p><strong>Ngày nước lên</strong></p><p>Cùng một ngày năm 220 · Lượt 1 và Lượt 2.</p>
+              <p>Lượt 2 bắt đầu ở mốc Đặt lại. Hai sự kiện vẫn có căn cứ riêng.</p>
+            </div>
+            <div id="axis-layer" data-axis-card hidden>
+              <p><strong>Tiếng đò · Giấc mơ</strong></p><p>Được kể trong Chương 12 · Cầu Bến Gió.</p>
+              <p>Hệ quả đã xác nhận · Hạnh nhớ tiếng đò.</p>
+            </div>
+            <div id="axis-cluster" data-axis-card hidden>
+              <p><strong>2 cảnh gần nhau · năm 220</strong></p>
+              <ul><li><a href="#gan-gio">Hạnh qua cầu</a></li><li><a href="#flow-edit-scene">Ông Sáu ở đầu cầu</a></li></ul>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+    <p class="tk-note">Rê hoặc focus điểm để thấy cảnh và mốc. Trục mẫu cuộn hai chiều bằng thanh cuộn hoặc bàn phím. Bánh xe, kéo nền, thu phóng và cách lưu mốc được chốt trong <a href="../../dac-ta/P-T17-truc-thoi-gian.md">đặc tả trục</a>.</p>
+  </section>
+
+  <section id="mat-do">
+    <h2>8 · Để phần đang làm ở trước</h2>
+    <p class="tk-sub">Theo 16 P07, 09 M4 §2, A1.1 §5, A16 §1 và F4 §2–3. So hai lát cắt: bản đồ Chương ở tab Timeline và các điều khiển phụ trong Bộ lịch.</p>
+    <div class="stack">
+      <div class="tk-box tk-app" data-screen="chapter-map">
+        <div class="tk-top"><div><div class="crumb">Soạn thảo › Mùa gió chướng</div><h3>Timeline</h3></div><a class="btn" href="#lich" aria-label="Menu Timeline">⋯</a></div>
+        <div class="tk-main stack">
+          <div class="tk-row"><label for="timeline-view">Chế độ xem</label>
+            <select form="sample-values" class="dd" id="timeline-view">
+              <option>Danh sách mục</option><option>Cây</option><option>Chữ T</option><option>Lưới</option><option>Ngang</option><option>Làn</option>
+            </select>
+            <a class="btn" href="#arc">Arc…</a><a class="btn" href="#flow-plan-scene">+ Cảnh dự kiến</a>
+          </div>
+          <details class="fold" id="map-details"><summary>Bản đồ Chương · <span id="chapter-count">31 Chương</span></summary>
+            <div class="stack">
+              <div class="tk-row"><label><input form="sample-values" type="checkbox" id="chapter-long"> Truyện dài</label>
+                <a class="btn" href="#canh">Về Chương 12</a></div>
+              <ol class="chapter-list" id="chapter-map-list" aria-label="Các Chương trên bản đồ">
+                <li>Quyển 1 · Mùa nước nổi</li><li>Quyển 2 · Gió chướng</li><li>Chương 12 · Cầu Bến Gió</li>
+              </ol>
+              <template id="chapter-template"><li></li></template>
+            </div>
+          </details>
+          <div class="bar tk-row"><b class="grow">Chương 12 · Cầu Bến Gió</b><a class="btn" href="#canh">Hạnh qua cầu</a></div>
+        </div>
+      </div>
+      <div class="tk-box tk-app" data-screen="calendar" id="bo-lich">
+        <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Timeline › Lịch</div><h3>Bộ lịch của Truyện</h3></div><a class="btn" href="#lich">Về Timeline</a></div>
+        <div class="tk-main stack">
+          <div class="tk-row"><label for="calendar-region">Khu vực</label>
+            <select form="sample-values" class="dd" id="calendar-region"><option>Miệt vườn</option><option>Bến Cầu Gió</option><option>Chợ nổi</option></select>
+            <a class="btn" href="#flow-calendar">+ Thêm lịch</a><a class="btn" href="#flow-special">Thời gian đặc biệt</a><a class="btn" href="#flow-repeat">Sự kiện lặp</a>
+          </div>
+          <div class="axis-window" tabindex="0" role="region" aria-label="Các làn lịch theo thời gian thế giới">
+            <div class="date-lane"><b>Khu vực đang dùng</b><span>Đầu nước</span><span>Nước lên</span><span>Nước đứng</span><span>Nước rút</span></div>
+            <div class="date-lane"><a class="btn" href="#flow-calendar">Lịch nước</a><div class="rail">
+              <button type="button" class="btn ghost marker" data-point="Đầu nước · Lịch nước">Đầu nước</button>
+              <button type="button" class="btn ghost marker cluster" data-point="2 mốc · Nước lên">2 mốc</button>
+              <button type="button" class="btn ghost marker" data-point="Nước đứng · Lịch nước">Nước đứng</button>
+              <button type="button" class="btn ghost marker" data-point="Nước rút · Lịch nước">Nước rút</button>
+            </div></div>
+            <div class="date-lane"><a class="btn" href="#flow-calendar">Lịch triều đình</a><div class="rail">
+              <button type="button" class="btn ghost marker" data-point="Tháng 7 · Lịch triều đình">Tháng 7</button>
+              <button type="button" class="btn ghost marker" data-point="Tháng 8 · Lịch triều đình">Tháng 8</button>
+              <button type="button" class="btn ghost marker" data-point="Tháng 9 · Lịch triều đình">Tháng 9</button>
+            </div></div>
+            <div class="date-lane"><b>Cảnh</b><div class="rail">
+              <button type="button" class="btn ghost marker arrive" data-point="Hạnh qua cầu · Nước lên">Hạnh qua cầu</button>
+              <button type="button" class="btn ghost marker arrive" data-point="Ông Sáu ở đầu cầu · Nước đứng">Ông Sáu ở đầu cầu</button>
+            </div></div>
+          </div>
+          <div class="bar tk-row"><b>Con trỏ</b><span class="grow" id="calendar-point" role="status">Nước lên · Lịch nước</span>
+            <button type="button" class="btn" data-point="Mốc trước · Đầu nước">Mốc trước</button><button type="button" class="btn" data-point="Mốc sau · Nước đứng">Mốc sau</button>
+          </div>
+          <details class="fold"><summary>Nơi dùng lịch · 3 khu vực</summary><div class="tk-row">
+            <span class="grow">Lịch nước · đang dùng ở Miệt vườn</span><a class="btn" href="#flow-calendar">Sửa nơi dùng…</a>
+            <a class="btn" href="#flow-remove-calendar">Bỏ lịch này…</a>
+          </div></details>
+          <details class="fold"><summary>Mốc ngoài khoảng xem</summary><div><a class="btn" href="#flow-calendar">Xem mốc và neo…</a></div></details>
+        </div>
+      </div>
+    </div>
+    <p class="tk-note">Bản đồ và chi tiết cảnh thu khi mới mở tab. Bộ lịch giữ làn, con trỏ và lượt chuyển mốc hiện hành. Dòng «Nơi dùng lịch» và «Mốc ngoài khoảng xem» mở khi cần; giữ lượt chỉnh đang làm nếu đổi khối.</p>
+  </section>
+
+  <section id="doi-lich">
+    <h2>9 · Đổi lịch từ trang Truyện</h2>
+    <p class="tk-sub">Theo 09 M5 §3, A16 §2, §7 và F6. Chọn lịch khác để mở bước ánh xạ của A16 trước khi áp.</p>
+    <div class="tk-box tk-app" data-screen="calendar-change">
+      <div class="tk-top"><div><div class="crumb">Thư viện › Truyện</div><h3>Mùa gió chướng</h3></div></div>
+      <div class="tk-main stack">
+        <div class="bar tk-row"><label class="grow" for="story-calendar">Lịch đang dùng · Miệt vườn</label>
+          <select form="sample-values" class="dd" id="story-calendar"><option value="old">Lịch nước</option><option value="new">Lịch triều đình</option></select>
+        </div>
+        <p class="status-box" id="calendar-mapping" hidden>Lịch triều đình đã chọn. <a class="btn" href="#flow-change-calendar">Xem ánh xạ lịch…</a></p>
+      </div>
+    </div>
+    <p class="tk-note">Bản thử giữ một dấu báo đã chọn để dẫn đến hàng luồng. Trong app, chọn lịch khác mở ngay bước ánh xạ; Hủy trả focus về dòng Lịch và giữ lịch cũ.</p>
+  </section>
+
+  <section id="wiki">
+    <h2>10 · Chọn hồ sơ theo hàng, đọc dấu theo Chương</h2>
+    <p class="tk-sub">Theo 09 M4 §1 TL‑04, A5 §2, §4–6 và F4. Chọn hồ sơ theo hàng và đổi Chương ở đầu cột. Dấu trong ô cho biết Có mặt và Được nhắc.</p>
+    <div class="tk-box tk-app" data-screen="matrix">
+      <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Wiki × Timeline</div><h3>Có mặt / Được nhắc</h3></div>
+        <details class="disclosure"><summary class="btn">Hiển thị · Gọn ▾</summary>
+          <div class="menu"><a class="btn" href="#int-matrix-display">Góc nhìn và Cột</a></div>
+        </details>
+      </div>
+      <div class="tk-main stack">
+        <div class="tk-row">
+          <label for="wiki-filter">Hồ sơ</label><input form="wiki-values" type="search" id="wiki-filter" placeholder="Tìm trong hồ sơ">
+          <span class="grow"></span><span class="tk-row subtle"><i class="dot" aria-hidden="true"></i>Có mặt</span>
+          <span class="tk-row subtle"><i class="dot mentioned" aria-hidden="true"></i>Được nhắc</span>
+          <span class="tk-row subtle"><i class="dot both" aria-hidden="true"></i>Cả hai</span>
+        </div>
+        <div class="matrix-wrap" tabindex="0" role="region" aria-label="Lưới Có mặt và Được nhắc">
+          <table class="matrix">
+            <thead><tr><th scope="col">Hồ sơ</th>
+              <th scope="col"><button type="button" class="btn ghost" data-chapter="7" aria-label="Chương 7" aria-pressed="false">7</button></th>
+              <th scope="col"><button type="button" class="btn ghost" data-chapter="8" aria-label="Chương 8" aria-pressed="false">8</button></th>
+              <th scope="col"><button type="button" class="btn ghost" data-chapter="9" aria-label="Chương 9" aria-pressed="false">9</button></th>
+              <th scope="col"><button type="button" class="btn ghost" data-chapter="10" aria-label="Chương 10" aria-pressed="false">10</button></th>
+              <th scope="col"><button type="button" class="btn ghost" data-chapter="11" aria-label="Chương 11" aria-pressed="false">11</button></th>
+              <th scope="col"><button type="button" class="btn ghost" data-chapter="12" aria-label="Chương 12" aria-pressed="true">12</button></th>
+              <th scope="col"><button type="button" class="btn ghost" data-chapter="13" aria-label="Chương 13" aria-pressed="false">13</button></th>
+              <th scope="col"><button type="button" class="btn ghost" data-chapter="14" aria-label="Chương 14" aria-pressed="false">14</button></th>
+              <th scope="col"><button type="button" class="btn ghost" data-chapter="15" aria-label="Chương 15" aria-pressed="false">15</button></th>
+              <th scope="col"><button type="button" class="btn ghost" data-chapter="16" aria-label="Chương 16" aria-pressed="false">16</button></th>
+              <th scope="col"><button type="button" class="btn ghost" data-chapter="17" aria-label="Chương 17" aria-pressed="false">17</button></th>
+            </tr></thead>
+            <tbody id="wiki-rows">
+              <tr data-profile="Hạnh"><th scope="row"><button type="button" class="btn ghost" data-profile-button aria-pressed="true">Hạnh</button></th>
+                <td data-cell="7" data-kind="Có mặt" aria-label="Hạnh, Chương 7 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="8" data-kind="Được nhắc" aria-label="Hạnh, Chương 8 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="9" data-kind="Có mặt" aria-label="Hạnh, Chương 9 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="10" data-kind="Được nhắc" aria-label="Hạnh, Chương 10 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="11" data-kind="Có mặt" aria-label="Hạnh, Chương 11 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="12" data-kind="Có mặt và Được nhắc" aria-label="Hạnh, Chương 12 · Có mặt và Được nhắc" data-picked="true"><span class="dot both" aria-hidden="true"></span></td>
+                <td data-cell="13" data-kind="Có mặt" aria-label="Hạnh, Chương 13 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="14" data-kind="Có mặt" aria-label="Hạnh, Chương 14 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="15" data-kind="Được nhắc" aria-label="Hạnh, Chương 15 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="16" data-kind="Có mặt" aria-label="Hạnh, Chương 16 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="17" data-kind="Được nhắc" aria-label="Hạnh, Chương 17 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+              </tr>
+              <tr data-profile="Ông Sáu"><th scope="row"><button type="button" class="btn ghost" data-profile-button aria-pressed="false">Ông Sáu</button></th>
+                <td data-cell="7" data-kind="Được nhắc" aria-label="Ông Sáu, Chương 7 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="8" data-kind="Có mặt" aria-label="Ông Sáu, Chương 8 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="9" data-kind="Được nhắc" aria-label="Ông Sáu, Chương 9 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="10" data-kind="Có mặt" aria-label="Ông Sáu, Chương 10 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="11" data-kind="Được nhắc" aria-label="Ông Sáu, Chương 11 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="12" data-kind="Có mặt" aria-label="Ông Sáu, Chương 12 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="13" data-kind="Được nhắc" aria-label="Ông Sáu, Chương 13 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="14" data-kind="Có mặt và Được nhắc" aria-label="Ông Sáu, Chương 14 · Có mặt và Được nhắc"><span class="dot both" aria-hidden="true"></span></td>
+                <td data-cell="15" data-kind="Được nhắc" aria-label="Ông Sáu, Chương 15 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="16" data-kind="Có mặt" aria-label="Ông Sáu, Chương 16 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="17" data-kind="Có mặt" aria-label="Ông Sáu, Chương 17 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+              </tr>
+              <tr data-profile="Bà ngoại"><th scope="row"><button type="button" class="btn ghost" data-profile-button aria-pressed="false">Bà ngoại</button></th>
+                <td data-cell="7" data-kind="Có mặt" aria-label="Bà ngoại, Chương 7 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="8" data-kind="Được nhắc" aria-label="Bà ngoại, Chương 8 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="9" data-kind="Có mặt" aria-label="Bà ngoại, Chương 9 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="10" data-kind="Được nhắc" aria-label="Bà ngoại, Chương 10 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="11" data-kind="Có mặt" aria-label="Bà ngoại, Chương 11 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="12" data-kind="Có mặt" aria-label="Bà ngoại, Chương 12 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="13" data-kind="Có mặt" aria-label="Bà ngoại, Chương 13 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="14" data-kind="Được nhắc" aria-label="Bà ngoại, Chương 14 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="15" data-kind="Được nhắc" aria-label="Bà ngoại, Chương 15 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="16" data-kind="Có mặt" aria-label="Bà ngoại, Chương 16 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="17" data-kind="Được nhắc" aria-label="Bà ngoại, Chương 17 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+              </tr>
+              <tr data-profile="Lão Tư"><th scope="row"><button type="button" class="btn ghost" data-profile-button aria-pressed="false">Lão Tư</button></th>
+                <td data-cell="7" data-kind="Được nhắc" aria-label="Lão Tư, Chương 7 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="8" data-kind="Có mặt" aria-label="Lão Tư, Chương 8 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="9" data-kind="Có mặt" aria-label="Lão Tư, Chương 9 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="10" data-kind="Được nhắc" aria-label="Lão Tư, Chương 10 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="11" data-kind="Được nhắc" aria-label="Lão Tư, Chương 11 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="12" data-kind="Có mặt" aria-label="Lão Tư, Chương 12 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="13" data-kind="Được nhắc" aria-label="Lão Tư, Chương 13 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="14" data-kind="Có mặt" aria-label="Lão Tư, Chương 14 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="15" data-kind="Được nhắc" aria-label="Lão Tư, Chương 15 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="16" data-kind="Được nhắc" aria-label="Lão Tư, Chương 16 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="17" data-kind="Có mặt và Được nhắc" aria-label="Lão Tư, Chương 17 · Có mặt và Được nhắc"><span class="dot both" aria-hidden="true"></span></td>
+              </tr>
+              <tr data-profile="Lá thư của cha"><th scope="row"><button type="button" class="btn ghost" data-profile-button aria-pressed="false">Lá thư của cha</button></th>
+                <td data-cell="7" data-kind="Được nhắc" aria-label="Lá thư của cha, Chương 7 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="8" data-kind="Được nhắc" aria-label="Lá thư của cha, Chương 8 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="9" data-kind="Có mặt" aria-label="Lá thư của cha, Chương 9 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="10" data-kind="Được nhắc" aria-label="Lá thư của cha, Chương 10 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="11" data-kind="Có mặt và Được nhắc" aria-label="Lá thư của cha, Chương 11 · Có mặt và Được nhắc"><span class="dot both" aria-hidden="true"></span></td>
+                <td data-cell="12" data-kind="Có mặt và Được nhắc" aria-label="Lá thư của cha, Chương 12 · Có mặt và Được nhắc"><span class="dot both" aria-hidden="true"></span></td>
+                <td data-cell="13" data-kind="Có mặt" aria-label="Lá thư của cha, Chương 13 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="14" data-kind="Được nhắc" aria-label="Lá thư của cha, Chương 14 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="15" data-kind="Có mặt và Được nhắc" aria-label="Lá thư của cha, Chương 15 · Có mặt và Được nhắc"><span class="dot both" aria-hidden="true"></span></td>
+                <td data-cell="16" data-kind="Được nhắc" aria-label="Lá thư của cha, Chương 16 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="17" data-kind="Có mặt" aria-label="Lá thư của cha, Chương 17 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+              </tr>
+              <tr data-profile="Chiếc đò bên bến Cầu Gió"><th scope="row"><button type="button" class="btn ghost" data-profile-button aria-pressed="false">Chiếc đò bên bến Cầu Gió</button></th>
+                <td data-cell="7" data-kind="Có mặt" aria-label="Chiếc đò bên bến Cầu Gió, Chương 7 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="8" data-kind="Có mặt" aria-label="Chiếc đò bên bến Cầu Gió, Chương 8 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="9" data-kind="Có mặt" aria-label="Chiếc đò bên bến Cầu Gió, Chương 9 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="10" data-kind="Có mặt" aria-label="Chiếc đò bên bến Cầu Gió, Chương 10 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="11" data-kind="Có mặt" aria-label="Chiếc đò bên bến Cầu Gió, Chương 11 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="12" data-kind="Có mặt" aria-label="Chiếc đò bên bến Cầu Gió, Chương 12 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="13" data-kind="Được nhắc" aria-label="Chiếc đò bên bến Cầu Gió, Chương 13 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="14" data-kind="Được nhắc" aria-label="Chiếc đò bên bến Cầu Gió, Chương 14 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="15" data-kind="Có mặt" aria-label="Chiếc đò bên bến Cầu Gió, Chương 15 · Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="16" data-kind="Được nhắc" aria-label="Chiếc đò bên bến Cầu Gió, Chương 16 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="17" data-kind="Được nhắc" aria-label="Chiếc đò bên bến Cầu Gió, Chương 17 · Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+              </tr>
+            </tbody>
+          </table>
+          <template id="profile-template"><table><tbody>
+              <tr data-profile="Người lái đò ở bến Cầu Gió trong mùa nước sắp về"><th scope="row"><button type="button" class="btn ghost" data-profile-button aria-pressed="false">Người lái đò ở bến Cầu Gió trong mùa nước sắp về</button></th>
+                <td data-cell="7" data-kind="Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="8" data-kind="Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="9" data-kind="Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="10" data-kind="Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="11" data-kind="Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="12" data-kind="Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="13" data-kind="Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="14" data-kind="Có mặt và Được nhắc"><span class="dot both" aria-hidden="true"></span></td>
+                <td data-cell="15" data-kind="Được nhắc"><span class="dot mentioned" aria-hidden="true"></span></td>
+                <td data-cell="16" data-kind="Có mặt"><span class="dot" aria-hidden="true"></span></td>
+                <td data-cell="17" data-kind="Có mặt"><span class="dot" aria-hidden="true"></span></td>
+              </tr>
+          </tbody></table></template>
+        </div>
+        <p class="status-box" id="wiki-empty" hidden>Không có hồ sơ nào khớp. <button type="button" class="btn" id="clear-wiki">Bỏ lọc</button></p>
+        <div class="bar tk-row"><strong id="wiki-result" class="grow" role="status">Hạnh · Chương 12 · Có mặt và Được nhắc</strong><a class="btn" href="#ban-ghi">Xem tại mốc</a></div>
+      </div>
+    </div>
+    <p class="tk-note">Bấm hàng giữ Chương đang xem, bấm đầu cột giữ hồ sơ đang xem. Cách chọn bằng phím dùng nút tên hồ sơ và số Chương. <button type="button" class="btn" id="long-wiki" aria-pressed="false">Thử 300 hồ sơ</button></p>
+  </section>
+
+  <section id="gan-gio">
+    <h2>11 · Gắn giờ vào cảnh với phần giải thích bên ngoài form</h2>
+    <p class="tk-sub">Theo 09 M5 §3, 17 §6.1 và A16 §3. Phần chỉnh đầu, cuối và thời lượng nằm trong lát cắt. Các quy tắc suy ra cuối và ghi việc cần làm đặt dưới hộp.</p>
+    <div class="tk-box tk-app" data-screen="scene-time">
+      <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Chương 12 › Cầu Bến Gió</div><h3>Gắn thời gian · Hạnh qua cầu</h3></div><a class="btn" href="#thieu-gio">Về Cần xử lý</a></div>
+      <div class="tk-main stack">
+        <div class="seg" role="group" aria-label="Phần thời gian của cảnh">
+          <button type="button" class="btn" data-time="start" aria-pressed="true" aria-controls="time-start">Đầu</button>
+          <button type="button" class="btn" data-time="end" aria-pressed="false" aria-controls="time-end">Cuối</button>
+          <button type="button" class="btn" data-time="duration" aria-pressed="false" aria-controls="time-duration">Thời lượng</button>
+        </div>
+        <div class="fields" id="time-kind-row">
+          <label for="time-kind">Độ chính xác<select form="time-values" class="dd" id="time-kind">
+            <option value="exact">Theo lịch</option><option value="relative">Tương đối</option><option value="estimate">Ước lượng</option>
+            <option value="range">Khoảng</option><option value="order">Thứ tự</option><option value="text">Chữ tự do</option><option value="unknown">Chưa biết</option>
+          </select></label>
+        </div>
+        <div id="time-start" data-time-panel class="stack">
+          <div class="fields" data-time-fields="exact">
+            <label>Ghi theo lịch<select form="time-values" class="dd"><option>Lịch nước</option><option>Lịch triều đình</option></select></label>
+            <label>Bậc<select form="time-values" class="dd"><option>Nước lên</option><option>Nước đứng</option></select></label>
+            <label>Phần<select form="time-values" class="dd"><option>Sáng</option><option>Chiều</option></select></label>
+          </div>
+          <div class="fields" data-time-fields="relative" hidden><label>Sau cảnh<select form="time-values" class="dd"><option>Ông Sáu ở đầu cầu</option></select></label><label>Bao lâu<input form="time-values" value="Một canh"></label></div>
+          <div class="fields" data-time-fields="estimate" hidden><label>Ước lượng<input form="time-values" value="Sáng"></label><label>Sai số ±<input form="time-values" value="Một canh"></label><label>Ai ước lượng<input form="time-values" value="Hạnh"></label></div>
+          <div class="fields" data-time-fields="range" hidden><label>Sau cảnh<select form="time-values" class="dd"><option>Ông Sáu ở đầu cầu</option></select></label><label>Trước cảnh<select form="time-values" class="dd"><option>Gió chướng về</option></select></label></div>
+          <div class="fields" data-time-fields="order" hidden><label>Sau cảnh<select form="time-values" class="dd"><option>Ông Sáu ở đầu cầu</option></select></label></div>
+          <div class="fields" data-time-fields="text" hidden><label>Nhãn<input form="time-values" value="Trời vừa sáng"></label></div>
+          <p class="status-box" data-time-fields="unknown" hidden>Cảnh vào Cần xử lý để điền giờ sau.</p>
+        </div>
+        <div id="time-end" data-time-panel hidden><p class="status-box">→ Lấy đầu cảnh sau nếu đủ điều kiện.</p><div class="fields">
+          <label>Ghi theo lịch<select form="time-values" class="dd"><option>Lịch nước</option><option>Lịch triều đình</option></select></label>
+          <label>Bậc<select form="time-values" class="dd"><option>Chưa đặt</option><option>Nước lên</option><option>Nước đứng</option></select></label>
+          <label>Phần<select form="time-values" class="dd"><option>Chưa đặt</option><option>Sáng</option><option>Chiều</option></select></label>
+        </div></div>
+        <div id="time-duration" data-time-panel hidden><p class="status-box">Tính từ hai biên khi đã đủ mốc.</p><div class="fields"><label>Bao lâu<input form="time-values" placeholder="Chưa đặt"></label><label>Đơn vị<select form="time-values" class="dd"><option>Canh</option><option>Ngày</option></select></label></div></div>
+        <div class="tk-row"><button type="button" class="btn pri" id="save-time">Lưu</button><button type="button" class="btn" id="reset-time">Bỏ</button>
+          <span id="time-status" role="status"></span></div>
+      </div>
+    </div>
+    <p class="tk-note">Thời gian đã ghi dùng lịch theo khu vực để hiển thị. Cuối để trống có thể lấy đầu cảnh tiếp theo theo thứ tự kể. Nếu cảnh sau chưa gắn, sớm hơn hoặc quá ngưỡng đã đặt, cuối vẫn trống và cần xử lý. «Chưa biết» giữ cảnh ngoài trục xảy ra.</p>
+    <p class="tk-note">Lát cắt đo mật độ dùng biến thể Đầu. Cuối dùng cùng bộ trường của mốc, kèm giá trị suy ra khi đang trống. Các thiết lập ngưỡng và lịch hiển thị ở vị trí A16 đã quy định.</p>
+  </section>
+
+  <section id="trang-thai">
+    <h2>12 · Trạng thái ở đúng chỗ</h2>
+    <p class="tk-sub">Theo 09 M4 §1, M5 §3, A11 §4, T11 §4 và Trang-thai §1–3. Bộ chọn dưới đây đổi lát cắt để kiểm chữ và lối tiếp theo.</p>
+    <div class="tk-row" style="margin-bottom:10px"><label for="state">Trạng thái mẫu</label>
+      <select form="sample-values" class="dd" id="state">
+        <option value="normal">Bình thường</option><option value="empty">Lần đầu</option><option value="filtered">Lọc trống</option>
+        <option value="loading">Đang tải</option><option value="error">Lỗi</option><option value="readonly">Chỉ đọc</option>
+        <option value="locked">Kho khóa</option><option value="off">Mô-đun tắt</option><option value="basic">Mức Cơ bản</option><option value="many">Nhiều dữ liệu</option>
+      </select>
+    </div>
+    <div class="tk-box tk-app" data-screen="state">
+      <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Timeline</div><h3>Thứ tự kể</h3></div></div>
+      <div class="tk-main">
+        <div class="status-box" data-state="normal"><p><b>Chương 12 · Cầu Bến Gió</b></p><a class="btn" href="#canh">Hạnh qua cầu</a></div>
+        <div class="status-box" data-state="empty" hidden><p>Timeline này chưa có cảnh.</p><a class="btn" href="#flow-plan-scene">+ Cảnh dự kiến</a></div>
+        <div class="status-box" data-state="filtered" hidden><p>Không có cảnh nào khớp với phạm vi đang xem.</p><a class="btn" href="#arc-filter">Đổi bộ lọc</a></div>
+        <div class="status-box" data-state="loading" hidden><p role="status" aria-busy="true">Đang tải Timeline của Mùa gió chướng…</p><a class="btn" href="#lich">Về Timeline</a></div>
+        <div class="status-box" data-state="error" hidden><p class="error" role="alert">Mục đang ở Lưu trữ.</p><a class="btn" href="#state-archive">Xem cách mở Lưu trữ</a></div>
+        <div class="status-box" data-state="readonly" hidden><p>Kho đang mở chỉ đọc. Bạn vẫn có thể xem cảnh và mốc.</p><a class="btn" href="#truc">Xem trục thời gian</a></div>
+        <div class="status-box" data-state="locked" hidden><p>Kho đang được một chương trình khác sử dụng.</p><a class="btn" href="#state-lock">Cách mở lại kho</a></div>
+        <div class="status-box" data-state="off" hidden><p>Thứ tự kể</p><a class="btn" href="#state-off">Công cụ và kiểm tra</a></div>
+        <div class="status-box" data-state="basic" hidden><p>Thứ tự kể · Cơ bản</p><a class="btn" href="#state-basic">Bật Ngang, Làn</a></div>
+        <div class="status-box" data-state="many" hidden><p>500 Chương · 300 hồ sơ</p><div class="tk-row"><a class="btn" href="#map-details">Bản đồ Chương</a><a class="btn" href="#long-wiki">Wiki × Timeline</a></div></div>
+      </div>
+    </div>
+    <p class="tk-note" id="state-archive">Lưu trữ mở theo B1/T09 và giữ ngữ cảnh trả về nếu mục được khôi phục. Hộp kho khóa dùng mã <code>vault.locked</code>: sau khi chương trình kia đóng kho, chọn Thử lại.</p>
+    <p class="tk-note" id="state-lock">Hộp kho khóa và lỗi phục hồi dùng A11. <span id="state-off">Khi tắt Timeline, ẩn lệnh thực thi, giữ lối Công cụ và kiểm tra.</span> <span id="state-basic">T11 §2 mở xem trước Bật Ngang, Làn tại nơi đang đứng.</span></p>
+  </section>
+
+  <section id="luong">
+    <h2>13 · Luồng ghép vào A0</h2>
+    <p class="tk-sub">Theo 16 P07, T11 §1–4, A3, A5, A11, A16, A17 và F8. Số dưới đây tính từ nơi nêu trong cột lối vào. Từ thanh điều hướng, cộng các thao tác mở nơi đó theo mục 16.</p>
+    <div class="table-box"><table class="tk-tb">
+      <thead><tr><th>Việc</th><th>Thiết kế đã có</th><th>Lối vào từ A0</th><th>Hiện ở đâu</th><th>Số thao tác</th><th>Lối ra, focus trả về</th><th>Chỗ lệch</th></tr></thead>
+      <tbody>
+        <tr id="flow-calendar"><td>Lịch hư cấu</td><td>A16 §1–2 · 22–191; T11 §1 · 30–51</td><td>Timeline › ⋯ › Lịch…; hoặc A10 của Truyện › Lịch…</td><td>Tab nội dung của Truyện, mở Bộ lịch</td><td>2 từ Timeline; 1 từ A10</td><td>Quay lại hoặc Esc về nơi mở, giữ Quyển, trục và vị trí cuộn.</td><td>A0 thêm mục Lịch… và Bộ công cụ thêm lối cùng tên. A16 giữ luồng chỉnh lịch.</td></tr>
+        <tr id="flow-special"><td>Thời gian đặc biệt</td><td>A17 §1–3 · 22–69</td><td>Timeline › ⋯ › Lịch… › Thời gian đặc biệt</td><td>Trong tab Lịch, mục A17; đủ mức Nâng cao</td><td>3</td><td>Về Bộ lịch, focus mục Thời gian đặc biệt.</td><td>A17 đã có nội dung, A16 thêm điểm vào.</td></tr>
+        <tr id="flow-repeat"><td>Sự kiện lặp, sinh nhật, ngày giỗ</td><td>A16 §5 · 254–289</td><td>Timeline › ⋯ › Lịch… › Sự kiện lặp</td><td>Trong tab Lịch; Wiki bật</td><td>3</td><td>Về Bộ lịch, trả focus về Sự kiện lặp; giữ con trỏ lịch.</td><td>Chỉ hiện khi Wiki bật. Mức tối thiểu với TL‑11 cần chốt; xem §14.</td></tr>
+        <tr id="flow-remove-calendar"><td>Bỏ lịch đang dùng</td><td>F8 §4 · 60–76; A16 §1–2 · 22–54</td><td>Bộ lịch › lịch đã chọn › Bỏ lịch này…</td><td>Xem trước tác động A11, cùng tab Lịch</td><td>1 từ lịch đang sửa; 2 nếu chọn lịch trước</td><td>Hủy trả nút Bỏ lịch này. Áp về danh sách lịch, focus lịch kế hoặc + Thêm lịch. Khôi phục qua Lưu trữ.</td><td>Điều hướng sang F8. Lịch mượn cần tách trước; cảnh thiếu giờ về Cần xử lý.</td></tr>
+        <tr id="flow-independent"><td>Tạo Timeline ngoài Truyện</td><td>A3 F07 · 266–294</td><td>Thư viện › Timeline › + Timeline › Độc lập</td><td>Form F07 trong Thư viện, rồi Timeline vừa tạo</td><td>2 tới lựa chọn từ nhóm; nhập tên và Tạo để hoàn tất</td><td>Hủy về + Timeline; Tạo xong focus tên Timeline mới; Quay lại nhóm giữ lọc.</td><td>F07 thêm phạm vi, giữ mẫu form; không cần chọn Truyện với Độc lập.</td></tr>
+        <tr id="flow-edit-scene"><td>Sửa cảnh</td><td>A3 F15 · 436–451</td><td>⋯ của cảnh trên trục, cột Timeline hoặc chuột phải cảnh › Sửa cảnh…</td><td>Khung F15 cùng ngữ cảnh của cảnh</td><td>2</td><td>Lưu, Hủy hoặc Esc về cảnh gốc; giữ mốc và nơi cuộn.</td><td>—</td></tr>
+        <tr id="flow-delete-scene"><td>Xóa cảnh</td><td>A11 §2 · 23–32; A3 F24 · 556–583</td><td>⋯ của cảnh trên trục hoặc cột Timeline › Xóa cảnh…</td><td>Xem trước tác động sẵn có khi có liên kết chịu ảnh hưởng</td><td>2 tới hộp; 3 tới áp trong ca ảnh hưởng</td><td>Hủy về cảnh gốc. Áp về cảnh kế, cảnh trước nếu ở cuối, hoặc đầu nhóm. Hoàn tác về cảnh đã phục hồi.</td><td>Chi tiết phụ thuộc đọc theo mẫu A11. Xóa đơn lẻ có Hoàn tác dùng phản hồi tại chỗ hoặc toast theo F24.</td></tr>
+        <tr id="flow-plan-scene"><td>Thêm cảnh dự kiến</td><td>A3 F08 · 295–312; T4 §3 · 28–34; A0 · 224–236</td><td>Cột Timeline › + Cảnh dự kiến; hoặc Timeline › Chưa phân bổ › + Cảnh dự kiến</td><td>F08, điền vị trí Chưa phân bổ hoặc vị trí đang xem</td><td>1 tới F08 nếu nút đang hiện</td><td>Hủy về nút +. Tạo xong về hàng vừa tạo, hiện Hoàn tác.</td><td>Cảnh dự kiến chưa có văn bản vẫn mở được, kể cả Truyện chưa có Chương.</td></tr>
+        <tr id="flow-selection"><td>Tạo cảnh từ vùng chọn</td><td>A3 F08 · 295–312; T2 §3 · 51–56; T4 §4 · 35–45</td><td>Đã chọn văn bản › thanh nổi hoặc chuột phải › Tạo cảnh từ vùng chọn…; Bảng lệnh cùng tên</td><td>F08, điền sẵn neo Bản văn và vị trí theo Chương đang sửa</td><td>1 thanh nổi; 2 chuột phải; 2 qua Bảng lệnh cộng gõ lọc</td><td>Hủy về vùng chọn; tạo xong focus vùng viết ở neo, chọn cảnh mới trong cột; Hoàn tác một lượt.</td><td>Shift+F10 mở menu, mũi tên chọn, Enter mở. Áp điều kiện gắn cảnh theo Quyển của T11.</td></tr>
+        <tr id="flow-edit-record"><td>Sửa bản ghi theo mốc</td><td>A5 §4, §6 · 84–99, 111–137; 09 M7 §2</td><td>Lớp Trạng thái › menu của ô/băng đã có dữ liệu › Sửa bản ghi…</td><td>Khung Tại mốc, dùng hàng Thuộc tính, Giá trị, Hiệu lực, Căn cứ của A5</td><td>2</td><td>Ghi, Hủy hoặc Esc trả focus đúng ô/băng và mốc.</td><td>A5 mô tả Ghi. Sửa đề xuất mở chính bản ghi và điền sẵn; hợp đồng ghi cần chốt.</td></tr>
+        <tr id="flow-remove-record"><td>Gỡ bản ghi theo mốc</td><td>A5 §4, §6; A3 F24 · 556–583</td><td>Menu của bản ghi › Gỡ bản ghi</td><td>Khung Tại mốc đọc lại; toast có Hoàn tác</td><td>2</td><td>Focus ô/băng kế hoặc vùng Tại mốc; hoàn tác trả ô từng gỡ.</td><td>Ca một bản ghi độc lập gỡ trực tiếp. Khi có ảnh hưởng chéo thì xem trước theo A11; chính sách nối hai khoảng cần chốt.</td></tr>
+        <tr id="flow-missing"><td>Cảnh thiếu giờ</td><td>A16 §3 · 192–234; hàng Cần xử lý của nhóm Thư viện</td><td>Truyện › Cần xử lý › Cảnh thiếu giờ › Điền giờ…; hoặc cột Timeline của Chương đó</td><td>A16 §3 mở đúng cảnh và đúng biên đang thiếu</td><td>2 từ Truyện nếu nhóm đã hiện; 1 từ hàng trong cột</td><td>Lưu hoặc Esc về nguồn mở, giữ bộ lọc. Nếu đã đủ giờ, chuyển focus sang hàng kế hoặc tên nhóm.</td><td>Nối Cảnh thiếu giờ với hàng Cần xử lý dùng chung của Thư viện. Đọc tình trạng xử lý từ Timeline.</td></tr>
+        <tr id="flow-change-calendar"><td>Đổi lịch giữa chừng</td><td>A16 §2, §7 · 47–191, 291–298</td><td>Trang Truyện › Lịch đang dùng › chọn lịch khác</td><td>Bước Quy đổi và neo của A16, sau đó xem trước theo khu vực</td><td>2 tới ánh xạ từ Truyện</td><td>Hủy về dòng Lịch với lịch cũ; áp về dòng đó với lịch mới, có Hoàn tác nếu giao dịch đã ghi.</td><td>Giữ giá trị mốc thế giới. Neo lệch hoặc không quy đổi được phải hiện từng trường hợp, chưa áp khi chưa chốt.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="dac-ta">
+    <h2>14 · Đặc tả màn</h2>
+    <p class="tk-sub">Theo 09 M4–M5, M7, 17 §6.1 và các mẫu dùng chung ở tra cứu §A. Các lát cắt chỉ mô tả phần thay đổi. Màn nguồn cung cấp những phần còn lại.</p>
+    <div class="stack">
+      <details class="fold" open><summary>Timeline, danh sách Arc và F07</summary><div>
+        <ol>
+          <li><b>Màn.</b> Tab Timeline ở Truyện/Quyển, khung trượt Arc ở Truyện và phạm vi Độc lập của F07 trong Thư viện.</li>
+          <li><b>Vào và ra.</b> Tab › ⋯ › Arc… (2), rồi chọn hàng để lọc (1). Thư viện › Timeline › + Timeline (3 từ điều hướng). Esc đóng lớp nổi gần nhất, Quay lại giữ Truyện, Quyển, Arc lọc và vị trí cuộn. Trở về danh sách sau khi mở F09/F24, focus hàng gốc hoặc hàng lân cận.</li>
+          <li><b>Bố cục.</b> Tab giữ thanh Chế độ xem và phần Chương, bản đồ thu mặc định, chi tiết cảnh mở khi chọn. Arc mở trong khung trượt A11, thứ tự Tìm → Phạm vi → danh sách → thao tác. F07 chỉ thêm trường Phạm vi trước Truyện; Với Độc lập, điểm Tab kế tiếp là Tên.</li>
+          <li><b>Thành phần.</b> Nút, hàng, ô tìm, tab, khối thu gọn A1.1, menu và khung trượt A11, A3 F07/F09/F24, bộ chọn A12. Mới: danh sách Arc cùng phạm vi và lối về trục.</li>
+          <li><b>Bảng tương tác.</b> Mục 17, các hàng Bản đồ Chương, Phạm vi F07 và Danh sách Arc. Xóa Arc chỉ gỡ chặng và liên kết thành viên; xem trước khi có ảnh hưởng, kể cả khi bộ lọc đang dùng Arc đó.</li>
+          <li><b>Phím mới.</b> Không gán mới. Shift+F10 mở menu hàng, Escape đóng, Tab đi qua khung; ↑↓ chỉ trong danh sách đang focus. Đã đối chiếu §A6, A1.1 §5 và P10b §3.</li>
+          <li><b>Trạng thái.</b> «Chưa có Arc nào.» có + Arc nếu ghi được. «Không có Arc nào khớp.» giữ truy vấn. «Đang tải Arc…» đọc tại chỗ. «Arc đang ở Lưu trữ.» theo <code>notfound.archived</code>. Kho chỉ đọc giữ chọn Arc và xem Chương. Timeline tắt ẩn các lối thực thi theo T11, Arc thiếu ngữ cảnh Truyện thì ẩn. Truyện dài thử 500 Chương và tên Arc dài. Năm chủ đề và màu hệ thống dùng chung mục 12.</li>
+          <li><b>Chỉ số.</b> F4 tab Timeline 49 điều khiển, 1.672 ký tự → xem số mẫu mục 18. Arc và F07 Độc lập chưa có mẫu trước; thao tác, kích thước mẫu và số đích nhỏ ở mục 18.</li>
+          <li><b>Đối chiếu dữ liệu.</b> F07 «Tên» ↔ <code>tl_timelines.name</code>; «Thuộc Truyện/Độc lập» ↔ <code>timeline_kind</code> và <code>context_id</code>. Arc ↔ <code>tl_arcs.title/color/open_mark/close_mark</code> và thành viên <code>tl_arc_members.chapter_id/scene_id</code>. Bản đồ đọc thứ tự hiện hành từ <code>chapter_placements</code>. Cần chốt cách ghi bậc Arc trong F09 và điều kiện mở Arc của Timeline độc lập.</li>
+        </ol>
+      </div></details>
+      <details class="fold"><summary>Lịch, đổi lịch và gắn thời gian vào cảnh</summary><div>
+        <ol>
+          <li><b>Màn.</b> Lát cắt A16 §1 và §3 theo Truyện/cảnh; dòng Lịch đang dùng ở trang Truyện.</li>
+          <li><b>Vào và ra.</b> Timeline › ⋯ › Lịch… (2); chọn lịch khác tại Truyện (2) mở ánh xạ. Cần xử lý › Điền giờ… (1) vào A16 §3. Lưu, Hủy, Esc trả focus về nơi mở; nếu nguồn đã xử lý chuyển hàng kế.</li>
+          <li><b>Bố cục.</b> Bộ lịch: Khu vực, làn, con trỏ; khối phụ Nơi dùng lịch và Mốc ngoài khoảng xem thu gọn. Gắn giờ: nhãn cảnh, Đầu/Cuối/Thời lượng, loại mốc, trường theo loại, Lưu/Bỏ. Giải thích dưới khung; lỗi của trường vẫn cạnh trường.</li>
+          <li><b>Thành phần.</b> A16 §1–3, §7, A17, F8, ô chọn A12, khối A1.1, xem trước A11, hàng Cần xử lý của nhóm Thư viện. Nhóm chấm dùng quy tắc N12. Khi bỏ lịch mượn chưa tách, F8 mở lối tách và giữ dữ liệu gốc của những mốc chưa quy đổi.</li>
+          <li><b>Bảng tương tác.</b> Mục 17, các hàng Bộ lịch, Lịch đang dùng và Gắn thời gian. Chỉ xem trước khi thao tác ảnh hưởng nhiều mục; F8 liệt kê cảnh, sự kiện lặp, lịch mượn. Lưu mốc đánh dấu việc đã xử lý nếu đủ dữ liệu.</li>
+          <li><b>Phím mới.</b> Không gán. Tab và phím bộ chọn A12; trục dùng điều hướng địa phương trong đặc tả TL‑09.</li>
+          <li><b>Trạng thái.</b> «Truyện này chưa có lịch.» và + Thêm lịch. «Không có lịch đang dùng ở khu vực này.» và đổi khu vực. «Đang tải Bộ lịch…». «Mốc cuối cần ở sau mốc đầu.» cạnh trường (<code>input.invalid</code>). Chỉ đọc xem được lịch. Timeline hoặc Lịch tắt ẩn lối thực thi, Wiki tắt ẩn Sự kiện lặp. Thử trục dài và tên lịch dài ở năm chủ đề/Tương phản cao.</li>
+          <li><b>Chỉ số.</b> Bộ lịch 83 điều khiển và 48 đích nhỏ (F4 cũ), 67 và 0 (17/12) → mẫu mục 18. Gắn giờ 35 điều khiển và 2.565 ký tự (quy đổi F4) → mẫu mục 18.</li>
+          <li><b>Đối chiếu dữ liệu.</b> Cảnh, Quyển và tiêu đề ↔ <code>tl_scenes.scene_id/volume_id/title</code>. Đầu/cuối/độ chính xác ↔ mốc thế giới của cảnh theo 09 M5 §3; lịch ↔ sáu khối, khu vực và neo A16 §7. Cần chốt hợp đồng đọc/ghi biên cảnh, kết quả ánh xạ/neo lệch, mức tối thiểu Sự kiện lặp và trường nhóm cảnh thiếu giờ.</li>
+        </ol>
+      </div></details>
+      <details class="fold"><summary>Cảnh, vùng chọn và Cần xử lý</summary><div>
+        <ol>
+          <li><b>Màn.</b> Lát cắt menu cảnh trên trục và cột Timeline, thanh nổi trong Soạn thảo, hàng Cảnh thiếu giờ.</li>
+          <li><b>Vào và ra.</b> Hai thao tác để Sửa/Xóa cảnh từ cảnh đang thấy. Một để mở F08 từ thanh nổi, hai qua chuột phải. Cần xử lý › Điền giờ (1). Esc về điều khiển gọi hoặc vùng chọn đang giữ; lưu về mục đúng ngữ cảnh.</li>
+          <li><b>Bố cục.</b> Menu A11 bên cạnh cảnh, cùng mục ở chuột phải. Thanh nổi giới hạn T2 §3; ưu tiên thêm một mục Tạo cảnh trong nhóm lệnh của vùng chọn. Hàng Cần xử lý dùng đúng khuôn của nhóm Thư viện.</li>
+          <li><b>Thành phần.</b> Cột Timeline T4, Thanh nổi T2, menu A11, F08/F15, xem trước Xóa cảnh A11/F24, toast có Hoàn tác.</li>
+          <li><b>Bảng tương tác.</b> Mục 17, các hàng Menu cảnh, Cảnh dự kiến, Vùng chọn và Điền giờ. Khi tạo cảnh từ vùng chọn, giữ cả hai biên của ngoặc neo Bản văn.</li>
+          <li><b>Phím mới.</b> Không gán. Shift+F10 → ↑↓ → Enter ngoài IME, hoặc Ctrl+Shift+P với lệnh cùng tên. T11 §3 điều phối gắn cảnh Nâng cao.</li>
+          <li><b>Trạng thái.</b> «Chưa có cảnh dự kiến.» cho tạo. «Không có cảnh thiếu giờ.» khi hết hàng; «Đang tải các việc của Timeline…» khi đọc. Nếu neo đứt: «Cần gắn lại» và mở nguồn/neo cũ. Khi chỉ đọc hoặc chưa có quyền sửa, ẩn ghi. Khi mô-đun/Quyển thiếu mức giữ Thứ tự kể và nút cấu hình theo T11. Tên cảnh dài xuống dòng.</li>
+          <li><b>Chỉ số.</b> Mẫu §4 và §6, mục 18. Đường tạo từ vùng chọn trước thiếu lối → 1 từ thanh nổi hoặc 2 qua chuột phải.</li>
+          <li><b>Đối chiếu dữ liệu.</b> <code>tl_scenes</code> giữ định danh và tình trạng. <code>tl_scene_parts.prose_anchor_id/prose_binding_no</code> trỏ <code>anchor_revisions</code> theo 17 §6.1. Cảnh dự kiến có thể thiếu phần văn bản. Cần chốt việc xóa mềm Arc và cảnh có đưa vào Lưu trữ hay chỉ phục hồi qua hoàn tác của nghiệp vụ tương ứng.</li>
+        </ol>
+      </div></details>
+      <details class="fold"><summary>Wiki × Timeline và bản ghi theo mốc</summary><div>
+        <ol>
+          <li><b>Màn.</b> Tab Wiki × Timeline theo Truyện/Quyển, lớp Có mặt/Được nhắc và menu của bản ghi thuộc lớp Trạng thái.</li>
+          <li><b>Vào và ra.</b> Soạn thảo › + tab › Wiki × Timeline (3). Chọn tên hồ sơ hoặc đầu cột (1); đổi cả hồ sơ và Chương (2). Menu bản ghi › Sửa/Gỡ (2). Quay lại tab mở trước đó; khi đóng thao tác trả về ô/cặp còn đọc được.</li>
+          <li><b>Bố cục.</b> Hiển thị theo T11/N7, đầu cột dính khi cuộn, danh sách hồ sơ theo hàng, dấu không lấy focus. Khung Tại mốc đọc lựa chọn và cho mở hồ sơ. Hành động của bản ghi ở băng thuộc tính trong lớp Trạng thái.</li>
+          <li><b>Thành phần.</b> Menu A11, A12 chọn/lọc hồ sơ, A5 §2, §4–6, thao tác gỡ theo F24. Mới: vùng bấm theo hàng/ô ở lưới Có mặt/Được nhắc.</li>
+          <li><b>Bảng tương tác.</b> Mục 17, các hàng Lưới Có mặt/Được nhắc và Menu bản ghi. Chọn một hàng giữ Chương đang đọc; đổi Chương giữ hồ sơ. Bấm trong thân hàng thực hiện cùng thao tác với tên hồ sơ của hàng.</li>
+          <li><b>Phím mới.</b> Không gán. Tab tới điều khiển tên hàng và đầu cột; Enter/Space chọn; ←→ thay mốc khi vùng lưới có focus, theo A5. Shift+F10 chỉ gọi menu tại vị trí có bản ghi.</li>
+          <li><b>Trạng thái.</b> «Chưa có mục Có mặt hoặc Được nhắc.»; «Không có hồ sơ nào khớp.» và Bỏ lọc; «Đang tải hồ sơ…»; «Bản ghi đang ở Lưu trữ.» và Lưu trữ theo mã nguồn; chỉ đọc vẫn xem được. Wiki tắt ẩn các lối thực thi Wiki theo T11. Điều kiện của từng lớp theo A5 §5. Thử 300 hồ sơ, tên dài, năm chủ đề và Tương phản cao.</li>
+          <li><b>Chỉ số.</b> F4: 115 điều khiển, 66 nút dấu → 0 nút dấu, 49 điều khiển dự tính khi tái dùng hàng/đầu cột sẵn có. Mẫu tính riêng ở mục 18.</li>
+          <li><b>Đối chiếu dữ liệu.</b> <code>tl_mentions.subject_id/mention_code/chapter_id/scene_id</code> theo nhánh, lấy tên từ Wiki. Bản ghi theo 09 M7 §2 có chủ thể, thuộc tính, giá trị, khoảng, dòng và căn cứ. Cần chốt mã/lệnh sửa, gỡ, và tác động khi gỡ khoảng đứng giữa.</li>
+        </ol>
+      </div></details>
+      <details class="fold"><summary>Trục thời gian thế giới và thời gian đặc biệt</summary><div>
+        <ol>
+          <li><b>Màn.</b> Lát cắt TL‑09 của trục thời gian thế giới (Truyện, Nâng cao).</li>
+          <li><b>Vào và ra.</b> Trên Timeline mở Thời gian thế giới. Bật một mạch từ bộ chọn. Một thao tác để mở điểm, một thao tác tiếp để đến đầu còn lại; Esc về điểm gọi, quay lại giữ mốc thế giới đã chốt.</li>
+          <li><b>Bố cục.</b> Trục cũ ở trên, làn có tên và dấu có chữ, bên cạnh là khung đọc mục đang chọn. Ở 1100 px khung đọc xuống dưới.</li>
+          <li><b>Thành phần.</b> A16/A17 trục hiện có, A13 điểm rẽ, A11 khung chi tiết, A12 bộ chọn; mới là dấu/làn cho lớp TL‑09.</li>
+          <li><b>Bảng tương tác.</b> Mục 17 và <a href="../../dac-ta/P-T17-truc-thoi-gian.md">đặc tả trục</a> §5.</li>
+          <li><b>Phím mới.</b> Không gán. Pan bằng phím cuộn khi khung trục giữ focus. Thu phóng bằng bộ chọn Khoảng cách của A17.</li>
+          <li><b>Trạng thái.</b> «Chưa có thời gian đặc biệt cho mạch này.»; «Không có mốc nào khớp.»; «Đang tải các mạch…»; «Không thấy mốc này trong mạch.»; «Kho đang mở chỉ đọc.»; ẩn lớp khi thiếu mức. Trục dài và tên dài ở năm chủ đề/Tương phản cao.</li>
+          <li><b>Chỉ số.</b> Chưa có lát cắt TL‑09 trước. Sau xem mục 18, yêu cầu mọi dấu mở được ít nhất 24 px.</li>
+          <li><b>Đối chiếu dữ liệu.</b> 09 M5 §4 và 17 §6.1 nêu dữ liệu cần giữ. Quan hệ đi–đến, lần lặp tương ứng và hệ quả qua tầng cần hợp đồng đọc/ghi. Dùng luồng A13/A3 và quy tắc trường tối thiểu trong đặc tả trục khi có hợp đồng.</li>
+        </ol>
+      </div></details>
+    </div>
+  </section>
+
+  <section id="nguyen-tac">
+    <h2>15 · Nguyên tắc</h2>
+    <p class="tk-sub">Theo 09 M4 §3, M5 §2–4, M7 §2–3, 17 §6.1, T11 và A1.1 §5.</p>
+    <div class="tk-rules">
+      <div class="tk-rule"><b>Giữ riêng ba ngữ cảnh</b>Xảy ra dùng mốc thế giới, Được kể dùng Chương/phần cảnh, Được biết dùng trạng thái theo người và mốc tiết lộ.</div>
+      <div class="tk-rule"><b>Gọi từ đúng nơi</b>Mở Lịch ở menu Timeline, Arc ở đúng Truyện, và Gắn giờ ở đúng cảnh. Quay lại giữ ngữ cảnh và điều khiển gọi.</div>
+      <div class="tk-rule"><b>Thu phần phụ</b>Giữ các làn, con trỏ, cảnh và việc đang làm ở trước. Bản đồ Chương, mốc ngoài tầm và nơi dùng lịch mở khi cần.</div>
+      <div class="tk-rule"><b>Dấu có chữ và vùng bấm</b>Dùng chấm đặc/rỗng, dạng cạnh và chữ. Đích ít nhất 24 px, hai đích gần nhau dùng cụm và danh sách thành viên.</div>
+      <div class="tk-rule"><b>Xem ảnh hưởng tại nguồn</b>Đổi lịch và thao tác dây chuyền đi qua xem trước của bảng nguồn. Việc hoàn tác được cho lối Hoàn tác ngay sau khi áp.</div>
+      <div class="tk-rule"><b>Quyền và mức đi cùng ngữ cảnh</b>Đọc theo Truyện/Quyển hiệu lực. Mô-đun tắt thì ẩn lệnh thực thi, giữ lối điều chỉnh công cụ.</div>
+    </div>
+  </section>
+
+  <section id="loi-vao">
+    <h2>16 · Lối vào và số thao tác</h2>
+    <p class="tk-sub">Theo 16 P07, F1 §2, F2 §2 và T11 §6. Một bấm hoặc một phím kích hoạt là một thao tác; các bước nhập tên, chọn thông số và gõ lọc ghi rõ bên cạnh đích.</p>
+    <div class="table-box"><table class="tk-tb">
+      <thead><tr><th>Lối vào</th><th>Đường đi, cách hiện</th><th>Thao tác tới đích</th></tr></thead>
+      <tbody>
+        <tr><td>Thanh điều hướng</td><td>Thư viện › Timeline mở danh sách của phạm vi vừa xem; Quyển/Truyện có điểm vào theo nguồn T11.</td><td>2 tới nhóm; 3 tới F07; 4 tới Bộ lịch nếu mở thẳng Timeline của Truyện, 5 nếu phải chọn từ danh sách</td></tr>
+        <tr><td>Tab Timeline</td><td>⋯ › Lịch…; tiếp theo Thời gian đặc biệt hoặc Sự kiện lặp.</td><td>2 tới Bộ lịch; 3 tới một trong hai mục con</td></tr>
+        <tr><td>Bảng lệnh</td><td>Ctrl+Shift+P › gõ Lịch hư cấu, Thời gian đặc biệt, Sự kiện lặp, Bỏ lịch này, Đổi lịch, hoặc Arc; chỉ hiện các đích áp dụng cho phạm vi.</td><td>2 phím kích hoạt (mở, Enter) và gõ lọc</td></tr>
+        <tr><td>Bộ công cụ</td><td>A10 Truyện › Lịch… mở A16 cùng phạm vi. Chọn lịch khác tại dòng lịch của Truyện mở thẳng Quy đổi và neo.</td><td>1 từ A10; 2 từ trang Truyện tới ánh xạ</td></tr>
+        <tr><td>Cảnh trên Timeline hoặc cột</td><td>⋯ hoặc chuột phải › Sửa cảnh…/Xóa cảnh…; + Cảnh dự kiến mở F08.</td><td>2 sửa/xóa tới đích; 1 tạo từ nút đang thấy</td></tr>
+        <tr><td>Vùng viết</td><td>Vùng chọn › thanh nổi › Tạo cảnh từ vùng chọn…; hoặc chuột phải, hoặc Bảng lệnh.</td><td>1 / 2 / 2 và gõ lọc</td></tr>
+        <tr><td>Tab Wiki × Timeline</td><td>Soạn thảo › + tab › Wiki × Timeline; chọn cặp ở lớp Có mặt/Được nhắc; lớp Trạng thái mở menu bản ghi.</td><td>3 tới tab; 1 đổi một chiều, 2 đổi cả hồ sơ và Chương; 2 tới thao tác bản ghi</td></tr>
+        <tr><td>Truyện › Cần xử lý</td><td>Chọn nhóm Cảnh thiếu giờ › Điền giờ… mở A16 ở cảnh.</td><td>2 từ Truyện khi nhóm đã hiện; 1 từ hàng trong cột Timeline</td></tr>
+        <tr><td>Trục thời gian thế giới</td><td>Chọn mạch trong bộ chọn › bấm điểm; chọn Điểm đến/điểm đi tương ứng trong khung đọc.</td><td>1–2 để xem điểm nếu mạch đang hiện; 1 tiếp để sang đầu còn lại</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="tuong-tac">
+    <h2>17 · Bảng tương tác</h2>
+    <p class="tk-sub">Theo A11 §3–4, T2 §3, T4 §4, A5 §6 và 17 §6.1. Dấu «—» ứng với cử chỉ không áp dụng. Đặc tả trục §5 diễn giải riêng hành vi kéo, cuộn và mốc.</p>
+    <div class="table-box"><table class="tk-tb">
+      <thead><tr><th>Phần tử</th><th>Chuột · bấm / nhấp đôi / phải / kéo</th><th>Rê và focus</th><th>Bàn phím</th><th>Phản hồi</th><th>Hoàn tác</th></tr></thead>
+      <tbody>
+        <tr id="e-menu"><td>⋯ Timeline, Lịch trong Bộ công cụ và mục trong Lịch</td><td>Bấm mở menu hoặc đích / — / cùng menu trên tiêu đề Timeline / —</td><td>Hiện viền và tên lệnh</td><td>Enter/Space mở; ↑↓ chọn mục; Esc về nút</td><td>Mở đúng phạm vi, chuyển focus đến đầu tab Lịch hoặc mục A16/A17</td><td>—</td></tr>
+        <tr id="e-scope"><td>+ Timeline, phạm vi F07</td><td>Bấm mở F07 và chọn phạm vi / — / — / —</td><td>Focus ô Phạm vi hoặc tên Truyện nếu đã định</td><td>Tab, Enter/Space A12; Esc hủy</td><td>Độc lập ẩn Truyện và phần Lấy Chương; lỗi Tên ngay tại trường</td><td>Tạo theo vòng đời Timeline của A3</td></tr>
+        <tr id="int-create-arc"><td>+ Arc</td><td>Bấm mở F09 / — / — / —</td><td>Giữ ngữ cảnh Chương đã chọn</td><td>Enter/Space; Esc hủy</td><td>F09 nhận khoảng đang chọn nếu có, báo lỗi tại trường. Tạo xong hiện hàng mới.</td><td>Hoàn tác tạo tại Timeline</td></tr>
+        <tr id="e-arc-filter"><td>Tìm Arc và Phạm vi xem</td><td>Bấm ô, chọn Quyển / — / — / —</td><td>Giữ nhãn đầy đủ</td><td>Tab tới tìm; gõ và Tab sang kết quả; Esc đóng khung trượt</td><td>Lọc giữ thứ tự; báo không có kết quả; Arc qua nhiều Quyển xuất hiện ở Quyển có phần thuộc Arc</td><td>—</td></tr>
+        <tr id="e-arc-row"><td>Hàng Arc và xem trên trục</td><td>Bấm chọn/lọc / mở Arc / cùng menu ⋯ / —</td><td>Hiện toàn tên dài, menu phụ hiện khi rê hoặc focus</td><td>Enter chọn; Shift+F10 mở menu; Esc về tên hàng</td><td>Trục giữ thứ tự kể, hiện bộ lọc và phạm vi. Mở Arc cho thấy các mục thuộc Arc.</td><td>—</td></tr>
+        <tr id="int-edit-arc"><td>Sửa Arc và khoảng Chương</td><td>Bấm Sửa mở F09, chọn đầu/cuối / — / mở từ menu hàng / kéo hai đầu hoặc dùng hai bộ chọn</td><td>Nêu Chương đầu, cuối và số phần chịu tác động</td><td>Tab tới hai bộ chọn, Enter/Space chọn; Esc hủy</td><td>Trường sai báo cạnh trường. Xem tác động khi thay đổi nhiều thành viên; lưu đưa về hàng.</td><td>Hoàn tác sửa một lượt nếu chỉ đổi thông tin của cùng Arc; kiểm bản mới trước khi áp</td></tr>
+        <tr id="int-delete-arc"><td>Xóa Arc</td><td>Bấm Xóa Arc / — / cùng thứ tự menu hàng / —</td><td>Focus nút đúng tên hành động</td><td>Tab tới xem trước và nút Xóa; Enter tại trường không kích hoạt Xóa; Esc hủy</td><td>F24: nếu có thành viên/lọc đang bật, xem trước tác động. Cảnh và Chương vẫn còn; bỏ lọc Arc đã xóa.</td><td>Toast có Hoàn tác, phục hồi Arc, thành viên và bộ lọc nếu còn hợp lệ</td></tr>
+        <tr id="e-scene"><td>Menu của cảnh</td><td>Bấm Sửa mở F15, Xóa theo A11/F24 / mở cảnh / cùng menu / —</td><td>Hiện tên cảnh, mốc và ⋯</td><td>Enter mở cảnh; Shift+F10 mở menu và ↑↓; Esc về cảnh</td><td>Giữ phạm vi, vị trí và biên; xóa dây chuyền có xem trước tác động.</td><td>Hoàn tác lần xóa và phục hồi liên kết cho phép</td></tr>
+        <tr id="e-plan"><td>+ Cảnh dự kiến</td><td>Bấm mở F08 / — / — / —</td><td>Hiện Chưa phân bổ hoặc vị trí dự kiến</td><td>Enter/Space mở; Esc hủy</td><td>Cảnh mới hiện đúng thứ tự dự kiến, viền đứt, không tạo Chương/Doc</td><td>Toast có Hoàn tác; Ctrl+Z theo T4</td></tr>
+        <tr id="e-selection"><td>Tạo cảnh từ vùng chọn…</td><td>Bấm thanh nổi / — / cùng mục menu chữ / —</td><td>Giữ vùng chọn khi focus đang ở thanh hoặc menu</td><td>Shift+F10 rồi ↑↓, Enter; Ctrl+Shift+P cùng tên. Nhường phím cho Telex/VNI khi đang ghép.</td><td>F08 điền hai biên neo Bản văn; nếu nguồn đổi buộc kiểm lại vùng, dùng Cần gắn lại nếu mất căn cứ.</td><td>Toast có Hoàn tác và Ctrl+Z một lượt tạo/gắn</td></tr>
+        <tr id="e-record"><td>Menu bản ghi theo mốc</td><td>Bấm Sửa hoặc Gỡ / — / cùng menu ô/băng / —</td><td>Nêu thuộc tính, giá trị và biên đang sửa</td><td>Tab vào băng; Shift+F10 mở menu; Esc về băng/mốc</td><td>Sửa điền sẵn form A5; Gỡ đơn lẻ cập nhật Tại mốc và toast; trường hợp chéo có xem trước.</td><td>Hoàn tác phục hồi đúng bản ghi, căn cứ, dòng và khoảng</td></tr>
+        <tr id="e-missing"><td>Điền giờ…</td><td>Bấm mở cảnh và biên / mở cùng đích / — / —</td><td>Hiện Chương, nguyên nhân, bản ghi nguồn</td><td>Enter mở; Esc về hàng</td><td>Xử lý xong cập nhật nhóm đếm. Nếu hàng rời nhóm, focus hàng kế hoặc tên nhóm.</td><td>Cùng lượt hoàn tác sửa mốc</td></tr>
+        <tr id="e-axis"><td>Vùng nền trục và Khoảng cách</td><td>Bánh xe cuộn dọc; Shift+bánh xe ngang; Ctrl+bánh xe thu phóng tại con trỏ / — / — / kéo vùng nền theo hai chiều; dùng thanh cuộn và Khoảng cách thay kéo</td><td>Tên vùng và vòng focus rõ, con trỏ kéo chỉ ở nền</td><td>Các phím cuộn khi focus nền; Tab tới Khoảng cách, ↑↓ và Enter theo bộ chọn. Phím trong trình nhập dành cho IME.</td><td>Cuộn, phóng giữ điểm đang chọn và ngữ cảnh, không thay mốc ghi</td><td>—</td></tr>
+        <tr id="e-axis-point"><td>Cảnh, mốc, cụm và cặp đi–đến</td><td>Bấm mở chi tiết/danh sách cụm / mở cảnh / cùng menu cảnh nếu là cảnh / —</td><td>Hiện tên, mốc và ngữ cảnh; vùng bấm ≥24 px</td><td>Tab tới đích, Enter/Space chọn, Esc về chỗ mở; cùng cách xoay đầu đi/đến</td><td>Dùng nét, chữ và mốc; chuyển đầu kia cuộn tới điểm và giữ focus tương ứng.</td><td>—</td></tr>
+        <tr id="int-travel-branch"><td>Hiện mạch và điểm rẽ</td><td>Bấm chọn mạch hoặc điểm; chọn mở qua A13 nếu cần sửa nhánh / — / — / —</td><td>Hiện phạm vi nhánh chính thống/giả định và mốc rẽ</td><td>Bộ chọn A12, Enter mở; Esc trả focus</td><td>Đọc mốc đã chốt. Mở nhánh bằng luồng A13, giữ phạm vi xuất phát nếu hủy.</td><td>—</td></tr>
+        <tr id="e-map"><td>Bản đồ Chương, Chế độ xem và chi tiết cảnh</td><td>Bấm tiêu đề để mở/thu, chọn chế độ xem hoặc cảnh / mở cảnh / cùng menu cảnh / —</td><td>Tiêu đề thu báo số Chương, cảnh dài xuống dòng</td><td>Enter/Space mở; Tab vào phần mở, không Tab vào phần đóng</td><td>Giữ Chương, lọc và vị trí sau khi mở/thu. Chi tiết chỉ hiện khi đã chọn cảnh.</td><td>—</td></tr>
+        <tr id="e-calendar"><td>Khu vực, làn lịch, con trỏ và khối phụ</td><td>Bấm chọn khu vực, lịch, mốc hay mở khối / — / cùng menu mốc có sẵn / kéo nền, có cuộn</td><td>Hiện tên lịch, mốc và trường đang dùng; khối đóng để lại số</td><td>Tab/Enter vào khối; bộ chọn A12; Mốc trước/sau là nút</td><td>Con trỏ hiện cùng thời điểm theo lịch. Chỉ mở khối mốc cần dùng; khi cần xử lý thì mở một lần.</td><td>Chỉ thay điểm xem, Hoàn tác dành cho thao tác ghi</td></tr>
+        <tr id="e-calendar-change"><td>Lịch đang dùng và Bỏ lịch này…</td><td>Bấm chọn lịch mới hoặc mở F8 / — / — / —</td><td>Hiện lịch/truyện/khu vực đang chọn</td><td>Bộ chọn A12; Esc/Hủy về tên lịch hiện hành; Tab qua tác động</td><td>Ánh xạ, neo lệch và trường hợp không quy đổi được hiện trước Áp. F8 hiện lịch mượn và mục Cần xử lý.</td><td>Hoàn tác lần áp nếu còn hợp lệ; lịch bỏ có Khôi phục ở Lưu trữ</td></tr>
+        <tr id="int-matrix-display"><td>Hiển thị và bộ lọc hồ sơ</td><td>Bấm mở Hiển thị hoặc lọc tên / — / — / —</td><td>Theo dõi Gọn/Chi tiết, kết quả theo quyền</td><td>Tab, ↑↓ trong menu; Esc về Hiển thị</td><td>Duy trì Chương hoặc chọn cột hợp lệ gần nhất nếu đích biến mất do lọc.</td><td>—</td></tr>
+        <tr id="e-matrix"><td>Hàng hồ sơ và đầu Chương</td><td>Bấm hàng giữ Chương, bấm đầu cột giữ hồ sơ / mở hồ sơ từ nút riêng / — / —</td><td>Cả hàng/cột có dấu focus và nhãn quan hệ, chấm không là điểm nhận focus</td><td>Tab tới tên hàng/đầu cột, Enter/Space chọn; ←→ đổi mốc khi lưới giữ focus</td><td>Khung Tại mốc đọc kết quả Có mặt, Được nhắc, Cả hai hoặc Chưa có liên kết.</td><td>—</td></tr>
+        <tr id="e-time"><td>Đầu, Cuối, Thời lượng và các trường mốc</td><td>Bấm chọn phần và loại, Lưu/Bỏ / — / — / —</td><td>Giữ nhãn trường và biên đang nhập</td><td>Tab qua nhãn và trường; Enter ở nút Lưu đã focus; Esc hủy nếu IME đã chốt</td><td>Lỗi ngay dưới biên. Nếu chưa biết hiện việc Cần xử lý; nếu đủ thì cập nhật hàng và lát cắt trục.</td><td>Hoàn tác một lượt mốc cảnh, Cần xử lý đọc lại</td></tr>
+        <tr id="e-page"><td>Chủ đề, trạng thái mẫu, Đặt lại</td><td>Bấm đổi hoặc đặt lại mẫu / — / — / —</td><td>Tên trường và vòng focus</td><td>Tab, Enter/Space, phím chọn của Windows</td><td>Ví dụ cập nhật tại chỗ, trả các mẫu về trạng thái đầu khi đặt lại.</td><td>—</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="so-do">
+    <h2>18 · Số đo và ca kiểm</h2>
+    <p class="tk-sub">Theo F4 §2–3, khung 1440 × 900. Đếm phần đang hiện của mỗi lát cắt, kể cả nút mở của khối đã thu. Số F4 của A0 và số mẫu khác phạm vi đo. Cột Đích nhỏ dùng ngưỡng 24 px. Riêng hai khung A16 có thêm số quy đổi theo diện tích và ngưỡng tối thiểu 35% của F4 §3.</p>
+    <div class="table-box"><table class="tk-tb stats">
+      <thead><tr><th>Màn / lát cắt</th><th>Trước (điều khiển · ký tự)</th><th>Sau trong mẫu</th><th>Đích nhỏ</th><th>Diễn giải</th></tr></thead>
+      <tbody>
+        <tr><td>Timeline, bản đồ Chương thu</td><td>49 · 1.672</td><td data-measure="chapter-map">6 · 145</td><td data-small="chapter-map">0</td><td>Khối thu và chi tiết chưa chọn. Đo lại trên A0 sau ghép vì F4 cũ tính cả vỏ app.</td></tr>
+        <tr><td>Bộ lịch</td><td>83 · —; 67 · 1.487 sau N12</td><td data-measure="calendar">21 · 393</td><td data-small="calendar">0</td><td>F4 cũ 48 đích nhỏ; bản 17/12 có 0. Mẫu 1320 × 522 px quy đổi thành 39 điều khiển · 739 ký tự. Hai khối phụ đóng ở lần mở đầu.</td></tr>
+        <tr><td>Wiki × Timeline</td><td>115 · 1.377</td><td data-measure="matrix">21 · 270</td><td data-small="matrix">0</td><td>66 → 0 nút dấu. Trên nền F4, 115 − 66 = 49 nếu dùng lại cả hàng và đầu cột. Mức Dày do các điều khiển vỏ/lớp xem còn được dùng. Đo lại chữ và tổng điều khiển sau ghép.</td></tr>
+        <tr><td>Gắn thời gian · Đầu</td><td>35 · 2.565</td><td data-measure="scene-time">10 · 179</td><td data-small="scene-time">0</td><td>Mẫu 1320 × 330 px quy đổi thành 29 điều khiển · 511 ký tự. Trường theo loại mốc nằm trong khung, phần giải thích nằm bên dưới.</td></tr>
+        <tr><td>Danh sách Arc</td><td>Chưa có</td><td data-measure="arc">13 · 309</td><td data-small="arc">0</td><td>Danh sách đủ ba tên mẫu; thử rê/focus và mở menu từng hàng.</td></tr>
+        <tr><td>Trục TL‑09</td><td>Chưa có</td><td data-measure="axis">12 · 505</td><td data-small="axis">0</td><td>Phần trục và khung đọc, tính riêng mỗi lần đổi lớp mở.</td></tr>
+        <tr><td>F07 · Độc lập</td><td>Chưa có lựa chọn</td><td data-measure="independent">4 · 118</td><td data-small="independent">0</td><td>Lát cắt khi đã mở và chọn Độc lập, tên trống.</td></tr>
+        <tr><td>Menu Lịch</td><td>Lối Timeline chưa có</td><td data-measure="menu">7 · 163</td><td data-small="menu">0</td><td>Menu mở gồm lối Lịch và Arc; các nút còn lại ở lát cắt đích.</td></tr>
+        <tr><td>Menu cảnh, bản ghi và Cần xử lý</td><td>Chưa nối đầy đủ</td><td><span data-measure="scene-flow">6 · 200</span> / <span data-measure="record-flow">3 · 125</span> / <span data-measure="missing-flow">1 · 116</span></td><td><span data-small="scene-flow">0</span> / <span data-small="record-flow">0</span> / <span data-small="missing-flow">0</span></td><td>Đếm lát cắt với menu dùng trong từng ca mở.</td></tr>
+        <tr><td>Đổi lịch và trạng thái</td><td>Chưa nối đầy đủ</td><td><span data-measure="calendar-change">2 · 117</span> / <span data-measure="state">1 · 72</span></td><td><span data-small="calendar-change">0</span> / <span data-small="state">0</span></td><td>Dòng chọn lịch đã chọn; trạng thái có thể đổi theo mục 12.</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="doc-links">
+      <li>Từ tab Timeline, bấm ⋯ và Lịch…; về đúng tab và focus nơi mở. Gọi cùng đích từ Bộ công cụ của Truyện.</li>
+      <li>Ở trục Nâng cao, mốc đến năm 160 nằm trước điểm đi năm 220; đọc trải nghiệm của Hạnh theo Đi → Đến. Thu hẹp khoảng cách, các mốc gần nhau chung một điểm bấm và danh sách thành viên.</li>
+      <li>Chọn văn bản bằng bàn phím, mở menu bằng Shift+F10, tạo từ biên đang chọn; Hủy giữ vùng chọn. Khi Telex/VNI còn ghép, Enter/Esc/mũi tên thuộc bộ gõ.</li>
+      <li>Mở mẫu ở 1100 px và thử năm chủ đề, Tương phản cao, tên tiếng Việt dài, 500 Chương và 300 hồ sơ. Chỉ vùng trục/lưới tự cuộn; trang tài liệu giữ trong bề rộng.</li>
+    </ul>
+  </section>
+
+  <section id="so-ghep">
+    <h2>19 · Cập nhật F1, F2, F4 và F5 khi ghép</h2>
+    <p class="tk-sub">Theo F1 §2, F2 §2, F4 §2–3 và F5 N6. Đây là các hàng cập nhật để đưa vào nguồn canvas cùng lượt ghép.</p>
+    <div class="table-box"><table class="tk-tb">
+      <thead><tr><th>Bảng, hàng</th><th>Cập nhật</th><th>Nơi kiểm mẫu</th></tr></thead>
+      <tbody>
+        <tr><td>F1 · Timeline và Lịch</td><td>Thêm cạnh Timeline › ⋯ › Lịch, Bộ công cụ › Lịch. Từ A16 nối Thời gian đặc biệt, Sự kiện lặp và Bỏ lịch; từ trang Truyện nối A16 Quy đổi và neo. Bỏ nét đứt của các cạnh đã có mẫu.</td><td>§1, §9, §13</td></tr>
+        <tr><td>F1 · Thư viện và Soạn thảo</td><td>Thêm Thư viện › Timeline › + Timeline › F07; Timeline › ⋯ › Arc › F09/F24; cảnh › F15/A11; vùng chọn › F08; bản ghi › Sửa/Gỡ; Cần xử lý › Cảnh thiếu giờ › A16 §3.</td><td>§2–6, §13</td></tr>
+        <tr><td>F2 · t4, t5, t7</td><td>t4 có lối, 2 từ Timeline và 1 từ Bộ công cụ. t5 và t7 có lối, 3 từ Timeline. Tính từ điều hướng và Bảng lệnh theo §16.</td><td>§13, §16</td></tr>
+        <tr><td>F2 · các hàng N6 còn thiếu</td><td>Bổ sung đường vào và số thao tác cho các việc ở §13; Arc và lớp TL‑09 dùng §16. Giữ t2/t3 và luồng đổi mức theo T11.</td><td>§13, §16</td></tr>
+        <tr><td>F4 · tab-tl, tab-wt, Bộ lịch, Gắn thời gian</td><td>Ghi hàng số đo trước/sau theo §18. Tab Timeline thu bản đồ và chi tiết; Wiki × Timeline bỏ 66 nút dấu; Bộ lịch giữ 0 đích nhỏ; A16 §3 chuyển chữ giải thích.</td><td>§8, §10–11, §18</td></tr>
+        <tr><td>F5 N6 · Lịch, thời gian đặc biệt, sự kiện lặp, Bỏ lịch</td><td>Đã có mẫu luồng, chờ ghép A0; giữ A16/A17 và F8 làm màn đích.</td><td>§1, §13</td></tr>
+        <tr><td>F5 N6 · Timeline độc lập, Arc, cảnh, bản ghi, cảnh thiếu giờ</td><td>Độc lập và Arc có mẫu thêm trường/danh sách. Sửa/Xóa cảnh, tạo cảnh dự kiến/vùng chọn, Sửa/Gỡ bản ghi và cảnh thiếu giờ có mẫu luồng.</td><td>§2–6, §13</td></tr>
+        <tr><td>F5 N6 · TL‑09, bản đồ Chương, đổi lịch, Wiki × Timeline, A16 §3</td><td>TL‑09 có đặc tả và lát cắt. Thu bản đồ và Bộ lịch, chọn theo hàng, và rút chữ A16 có mẫu sửa theo neo. Đổi lịch giữa chừng có mẫu luồng.</td><td>§7–11</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</main></div>
+<form id="sample-values" hidden></form>
+<form id="time-values" hidden></form>
+<form id="wiki-values" hidden></form>
+<script>
+  const byId = id => document.getElementById(id);
+  const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const pressed = (selector, active) => all(selector).forEach(button =>
+    button.setAttribute('aria-pressed', String(button === active)));
+  const on = (id, event, action) => byId(id).addEventListener(event, action);
+  const fold = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('đ', 'd');
+
+  on('theme', 'change', event => document.documentElement.dataset.chuDe = event.target.value);
+  all('[data-toggle]').forEach(button => button.addEventListener('click', () => {
+    const panel = byId(button.dataset.toggle);
+    panel.hidden = !panel.hidden;
+    button.setAttribute('aria-expanded', String(!panel.hidden));
+    if (!panel.hidden) panel.querySelector('select, input, button').focus();
+  }));
+  all('.disclosure').forEach(menu => {
+    menu.addEventListener('keydown', event => {
+      if (event.isComposing || !menu.open) return;
+      if (event.key === 'Escape') {
+        menu.removeAttribute('open');
+        menu.querySelector('summary').focus();
+      }
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        const items = all('.menu > *', menu);
+        const current = items.indexOf(document.activeElement);
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        const index = current === -1 && step < 0 ? items.length - 1 : (current + step + items.length) % items.length;
+        event.preventDefault();
+        items[index]?.focus();
+      }
+    });
+    const openMenu = event => {
+      event.preventDefault();
+      menu.setAttribute('open', '');
+      menu.querySelector('.menu > *').focus();
+    };
+    menu.parentElement.addEventListener('contextmenu', openMenu);
+    menu.parentElement.addEventListener('keydown', event => {
+      if (!event.isComposing && event.shiftKey && event.key === 'F10') openMenu(event);
+    });
+  });
+  const showScope = () => {
+    const independent = byId('scope').value === 'doclap';
+    ['independent-help', 'independent-name', 'independent-name-label'].forEach(id => byId(id).hidden = !independent);
+    ['story-label', 'story', 'tl-name', 'story-name-label'].forEach(id => byId(id).hidden = independent);
+  };
+  on('scope', 'change', showScope);
+
+  const filterArcs = () => {
+    const query = fold(byId('arc-filter').value);
+    const book = byId('arc-book').value;
+    all('#arc-list li').forEach(row => row.hidden =
+      !fold(row.querySelector('[data-arc]').dataset.arc).includes(query) || (book !== 'all' && row.dataset.book !== book));
+    byId('arc-empty').hidden = Boolean(byId('arc-list').querySelector('li:not([hidden])'));
+  };
+  const showArcState = () => {
+    const variant = byId('arc-state').value;
+    all('[data-arc-state]').forEach(box => box.hidden = box.dataset.arcState !== variant);
+    byId('arc-browser').hidden = ['empty', 'loading', 'archived', 'off'].includes(variant);
+    byId('arc-create').hidden = ['loading', 'archived', 'readonly', 'off'].includes(variant);
+    all('#arc-list .secondary').forEach(menu => menu.hidden = variant === 'readonly');
+  };
+  on('arc-state', 'change', showArcState);
+  on('arc-filter', 'input', filterArcs);
+  on('arc-book', 'change', filterArcs);
+  all('[data-arc]').forEach(button => button.addEventListener('click', () => {
+    pressed('[data-arc]', button);
+    byId('arc-current').textContent = button.dataset.arc;
+  }));
+  const showRecord = removed => {
+    byId('record-row').hidden = removed;
+    byId('record-none').hidden = byId('record-toast').hidden = !removed;
+  };
+  on('remove-record', 'click', () => {
+    byId('remove-record').closest('details').removeAttribute('open');
+    showRecord(true);
+    byId('undo-record').focus();
+  });
+  on('undo-record', 'click', () => {
+    showRecord(false);
+    document.querySelector('#record-row summary').focus();
+  });
+
+  const axisWindow = document.querySelector('#truc .axis-window');
+  const showAxis = key => all('[data-axis-card]').forEach(card => card.hidden = card.id !== 'axis-' + key);
+  const filterAxis = () => {
+    const layer = byId('axis-filter').value;
+    all('[data-layer]').forEach(lane => lane.hidden = layer !== 'all' && lane.dataset.layer !== layer);
+    showAxis(({ nhanh:'branch', lap:'loop', tang:'layer' })[layer] || 'travel');
+  };
+  on('axis-filter', 'change', filterAxis);
+  on('axis-scale', 'change', event => axisWindow.dataset.scale = event.target.value);
+  all('[data-axis]').forEach(button => button.addEventListener('click', () => {
+    pressed('[data-axis]', button);
+    showAxis(button.dataset.axis);
+    byId('other-end').dataset.endpoint = button.dataset.endpoint === 'arrive' ? 'depart' : 'arrive';
+  }));
+  on('other-end', 'click', event => {
+    const layer = document.querySelector('[data-layer="di-den"]');
+    if (layer.hidden) return;
+    const endpoint = layer.querySelector('[data-endpoint="' + (event.target.dataset.endpoint || 'arrive') + '"]');
+    endpoint.click();
+    endpoint.focus();
+  });
+  all('[data-point]').forEach(button => button.addEventListener('click', () => {
+    pressed('[data-point]', button);
+    byId('calendar-point').textContent = button.dataset.point;
+  }));
+  on('story-calendar', 'change', event => byId('calendar-mapping').hidden = event.target.value === 'old');
+
+  const showChapters = () => {
+    const long = byId('chapter-long').checked;
+    const list = byId('chapter-map-list');
+    const template = byId('chapter-template');
+    if (long && !list.querySelector('[data-sample]')) {
+      for (let index = 1; index <= 500; index += 1) {
+        const node = template.content.cloneNode(true);
+        const row = node.firstElementChild;
+        row.dataset.sample = 'true';
+        row.textContent = index === 12 ? 'Chương 12 · Cầu Bến Gió' : 'Chương ' + index + ' · Mùa nước dâng ở bến bên kia sông';
+        list.append(node);
+      }
+    }
+    all('li', list).forEach(row => row.hidden = long !== Boolean(row.dataset.sample));
+    byId('chapter-count').textContent = long ? '500 Chương' : '31 Chương';
+  };
+  on('chapter-long', 'change', showChapters);
+
+  const wiki = byId('wiki-rows');
+  const filterWiki = () => {
+    const query = fold(byId('wiki-filter').value);
+    const long = byId('long-wiki').getAttribute('aria-pressed') === 'true';
+    all('tr', wiki).forEach(row => row.hidden = (!long && Boolean(row.dataset.sample)) || !fold(row.dataset.profile).includes(query));
+    byId('wiki-empty').hidden = Boolean(wiki.querySelector('tr:not([hidden])'));
+  };
+  const selectWiki = (row, chapter) => {
+    if (!row || row.hidden) {
+      row = wiki.querySelector('tr[aria-current="true"]:not([hidden])') || wiki.querySelector('tr:not([hidden])');
+    }
+    const activeChapter = chapter || document.querySelector('[data-chapter][aria-pressed="true"]');
+    pressed('[data-chapter]', activeChapter);
+    pressed('[data-profile-button]', row?.querySelector('[data-profile-button]'));
+    all('tr', wiki).forEach(item => item.setAttribute('aria-current', String(item === row)));
+    all('[data-picked]', wiki).forEach(cell => cell.dataset.picked = 'false');
+    const cell = row?.querySelector('[data-cell="' + activeChapter.dataset.chapter + '"]');
+    if (cell) cell.dataset.picked = 'true';
+    byId('wiki-result').textContent = cell
+      ? row.dataset.profile + ' · Chương ' + activeChapter.dataset.chapter + ' · ' + cell.dataset.kind
+      : 'Chưa chọn hồ sơ';
+  };
+  on('wiki-filter', 'input', () => { filterWiki(); selectWiki(); });
+  on('clear-wiki', 'click', () => {
+    byId('wiki-values').reset();
+    filterWiki(); selectWiki(); byId('wiki-filter').focus();
+  });
+  wiki.addEventListener('click', event => {
+    const row = event.target.closest('tr');
+    if (row) selectWiki(row);
+  });
+  const chapters = all('[data-chapter]');
+  chapters.forEach(button => button.addEventListener('click', () => selectWiki(null, button)));
+  document.querySelector('.matrix-wrap').addEventListener('keydown', event => {
+    if (event.isComposing || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
+    if (event.target !== event.currentTarget && !event.target.matches('[data-chapter]')) return;
+    const current = chapters.findIndex(button => button.getAttribute('aria-pressed') === 'true');
+    const step = event.key === 'ArrowLeft' ? -1 : 1;
+    const next = chapters[current + step];
+    if (next) { event.preventDefault(); selectWiki(null, next); next.focus(); }
+  });
+  on('long-wiki', 'click', event => {
+    const long = event.target.getAttribute('aria-pressed') !== 'true';
+    if (long && !wiki.querySelector('[data-sample]')) {
+      for (let index = 7; index <= 300; index += 1) {
+        const row = byId('profile-template').content.querySelector('tr').cloneNode(true);
+        row.dataset.sample = 'true';
+        row.dataset.profile += ' · ' + index;
+        row.querySelector('button').textContent = row.dataset.profile;
+        all('[data-cell]', row).forEach(cell => cell.setAttribute('aria-label',
+          row.dataset.profile + ', Chương ' + cell.dataset.cell + ' · ' + cell.dataset.kind));
+        wiki.append(row);
+      }
+    }
+    event.target.setAttribute('aria-pressed', String(long));
+    filterWiki(); selectWiki();
+  });
+
+  const chooseTime = active => {
+    pressed('[data-time]', active);
+    all('[data-time-panel]').forEach(panel => panel.hidden = panel.id !== active.getAttribute('aria-controls'));
+    byId('time-kind-row').hidden = active.dataset.time !== 'start';
+    byId('time-status').textContent = '';
+  };
+  const showTimeFields = () => all('[data-time-fields]').forEach(fields =>
+    fields.hidden = fields.dataset.timeFields !== byId('time-kind').value);
+  all('[data-time]').forEach(button => button.addEventListener('click', () => chooseTime(button)));
+  on('time-kind', 'change', showTimeFields);
+  on('save-time', 'click', () => byId('time-status').textContent = byId('time-kind').value === 'unknown'
+    ? 'Đã lưu Chưa biết. Cảnh còn trong Cần xử lý.' : 'Đã lưu thời gian của Hạnh qua cầu.');
+  const resetTime = () => {
+    byId('time-values').reset();
+    chooseTime(document.querySelector('[data-time="start"]'));
+    showTimeFields();
+  };
+  on('reset-time', 'click', resetTime);
+
+  const showState = () => all('[data-state]').forEach(state => state.hidden = state.dataset.state !== byId('state').value);
+  on('state', 'change', showState);
+  on('reset', 'click', () => {
+    byId('sample-values').reset();
+    byId('wiki-values').reset();
+    document.documentElement.dataset.chuDe = 'sang';
+    all('.tk-app details[open]').forEach(details => details.removeAttribute('open'));
+    const scope = document.querySelector('[data-toggle="scope-form"]');
+    scope.setAttribute('aria-expanded', 'false');
+    byId('scope-form').hidden = true;
+    showScope(); showArcState(); filterArcs(); document.querySelector('[data-arc]').click(); showRecord(false);
+    axisWindow.dataset.scale = 'vua'; filterAxis(); pressed('[data-axis]', null);
+    byId('other-end').dataset.endpoint = 'arrive';
+    pressed('[data-point]', null); byId('calendar-point').textContent = 'Nước lên · Lịch nước';
+    byId('calendar-mapping').hidden = true; showChapters();
+    byId('long-wiki').setAttribute('aria-pressed', 'false');
+    filterWiki(); selectWiki(wiki.querySelector('tr'), document.querySelector('[data-chapter="12"]'));
+    resetTime(); showState();
+  });
+</script>
+</body>
+</html>
