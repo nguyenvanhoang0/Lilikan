@@ -828,3 +828,5 @@ fn rejects_old_title_at_the_same_revision_and_keeps_the_committed_edit() {
     assert_eq!(updated.title, "C");
     assert_eq!(updated.body, stale.body);
 }
+
+mod package;

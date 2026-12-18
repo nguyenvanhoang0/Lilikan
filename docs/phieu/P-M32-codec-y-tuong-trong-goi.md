@@ -61,8 +61,8 @@ MHT-02, MHT-05.
 ## Tiến độ
 
 - [x] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Codec chụp, kiểm, nạp
+- [x] Ca đỏ theo Bảng ca
+- [x] Codec chụp, kiểm, nạp
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -77,12 +77,11 @@ Dấu nguồn và tham chiếu Dùng chung ở lõi gói (P-A37); lệnh Tauri; 
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 4/4 mục phiếu, thêm 1/1 mục Rust.
-- **Đọc thêm** Khung Bàn giao và mục Phiếu Cơ chế trong `phieu-viec.md`, `SO_HUU.toml` và mẫu PR để giữ đúng phạm vi, quy trình. Các dòng liên quan trong bốn danh mục TOML và DDL M1 để tra mã, lỗi và khóa ngoại. Quyết định và ca B1 ở #354, #375, #393, Bàn giao P-A34 và Điểm nối P-A37 để đối chiếu thứ tự việc. Chữ ký, điểm kiểm và nhánh xung đột trong `n1_vault/{package,backup,rebuild,import}`, cùng chữ ký và ca mẫu của M1, M2, N2 để định vị phép kiểm.
-- **Đã xong** Nhận phiếu ở commit `39b2146`. Đã đăng [kế hoạch bảy ca trên PR nháp #394](https://github.com/nguyenvanhoang0/Lilikan/pull/394#issuecomment-7842469506).
-- **Kiểm** Cổng `bat-dau` đạt tại `70fbe0a`. `python3 tools/quick_check.py` đạt 2/2. Phiên này chỉ nộp kế hoạch. Ca đỏ và bộ kiểm đầy đủ thuộc phiên viết mã.
-- **Còn mở** Chờ xác nhận kế hoạch. Ca trọn luồng B→X cần phối hợp phần tham chiếu của P-A37.
-- **Tiêu hao** 1 phiên kế hoạch. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
-- **Tự kiểm §4** Đã đối chiếu quyết định liên quan trên phiếu và PR được dẫn. Bảy ca mới ở mức kế hoạch, chưa chạy đỏ. Chưa sửa mã. Mặc định `keep_local` của ô 7 còn cần chốt nơi thực hiện.
+- **Đã đọc** 12/12 mục bước đầu, 5/5 mục tiếp tục, 4/4 mục phiếu và 1/1 mục Rust. Đọc thêm [quyết định duyệt](https://github.com/nguyenvanhoang0/Lilikan/pull/394#issuecomment-7842517017), `duyet-pr.md` §1–6 và độ sâu L3 để tự kiểm, danh mục và DDL M1 để đối chiếu kiểu, mã và khóa ngoại. Đọc điểm nối N1 chụp, kiểm, dựng kho và nhập để lần theo lỗi, cùng `m01_idea/ideas.rs` và N3 để xác định nguồn ID trùng.
+- **Đã xong** `IdeaPackageCodec` v1 nối hai registry trong bộ thử. Giữ ID, Doc, thẻ, lượt dùng và cấu hình tắt. Giữ tham chiếu có kiểu trong gói và chỉ nạp lượt dùng ngoài gói khi đủ đích, ngữ cảnh. Dùng lại dòng sổ khớp. Sai loại hoặc phạm vi trả `db.integrity` trong loader, rollback cả dấu ghi và ra `io.unreadable` ở biên dựng kho.
+- **Kiểm** Bộ ca codec có 11 ca đạt. Chạy riêng hai ca chờ N1 xác nhận đúng lỗi bên dưới. Clippy và test `lilikan-core` đạt (952 ca và doctest, 3 bỏ qua). Kiểm DDL, hợp đồng, mọi `check_*.py` và ba lệnh app đạt. Kiểm nhanh 4/6 vì Clippy và test toàn workspace thiếu `glib-2.0`.
+- **Còn mở** Ca B1 với Ý tưởng tạo qua M1 và ô 7 giữ mở. P-A37 phụ trách luồng tham chiếu và dấu nguồn. PR #394 vẫn là nháp và phiếu giữ `dang_lam`.
+- **Tiêu hao** 2 phiên (kế hoạch và viết mã). Không có số đo hạn mức 5 giờ hoặc ngữ cảnh cao nhất.
+- **Tự kiểm §4** Đã đọc quyết định trên phiếu và PR. Ca đỏ đi qua sao lưu, trình kiểm gói, loader hoặc biên nhận tương ứng. Codec sửa ở biên dữ liệu M1. Hai hành vi còn vướng nằm ở N1.
 
-**Câu hỏi cho chủ dự án** Mặc định `keep_local` ở ô 7 thuộc phiếu nào? N1 hiện ghi `unresolved` nếu thiếu lựa chọn. Danh mục đặt `import_decision` trong `[n1.package]`. Ca 6 dự kiến đo `db.integrity` tại loader vì N1 đổi thành `io.unreadable` ở biên dựng kho. Nếu lượt dùng của X trỏ tới đích ngoài gói và kho đích thiếu đối tượng đó, đề nghị chốt hành vi ở điểm nối N1/M1.
+**Câu hỏi cho chủ dự án** Phiếu N1 nào sẽ xử lý B1? Ý tưởng tạo thật trùng ID hợp lệ với revision Doc đầu vì dùng chung `op_id`. Reader đang từ chối `Duplicate ID`, nên gói chưa công bố được. Ô 7 cần mặc định hẹp của N1 theo quyết định duyệt. Biên nhận hiện là `conflict.state` khi thiếu lựa chọn, dù giữ X ở mốc 7 và vẫn có B→X, C→X.

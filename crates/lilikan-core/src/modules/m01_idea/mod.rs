@@ -18,6 +18,7 @@ use crate::{
 
 mod ideas;
 mod lifecycle;
+mod package;
 mod search;
 mod tags;
 
@@ -26,6 +27,7 @@ pub use ideas::{
     list_ideas, read_idea,
 };
 pub use lifecycle::{archive_idea, restore_idea};
+pub use package::IdeaPackageCodec;
 pub use search::{IdeaSearchProjector, search_ideas};
 pub use tags::{Tag, create_tag, link_tag, list_tags, remove_tag, rename_tag, tags_for_idea};
 
