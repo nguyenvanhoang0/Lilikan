@@ -1,6 +1,6 @@
 // Định tuyến của vỏ app theo địa chỉ hash (phiếu P-B03, 16 §2): Thư viện → Chi tiết Truyện → Chi tiết Quyển,
 // và Studio mở một Doc theo nhánh (phiếu P-B10).
-// Dùng hash vì cửa sổ Tauri nạp một tệp tĩnh; tự viết vì chỉ có ba tuyến, chưa cần thư viện định tuyến.
+// Dùng hash vì cửa sổ Tauri nạp một tệp tĩnh.
 import type { ContextId } from "../lib/types/gen/ContextId";
 import type { DocId } from "../lib/types/gen/DocId";
 import type { DocTarget } from "../lib/types/gen/DocTarget";
@@ -9,6 +9,7 @@ import type { VolumeId } from "../lib/types/gen/VolumeId";
 
 export type Route =
   | { page: "library" }
+  | { page: "search" }
   | { page: "story"; storyId: StoryId }
   | { page: "volume"; storyId: StoryId; volumeId: VolumeId }
   | { page: "studio"; target: DocTarget }
@@ -22,6 +23,7 @@ const VAULT_STATUS_PATH = "vault-status";
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#\/?/, "");
   if (path === "" || path === "library") return { page: "library" };
+  if (path === "search") return { page: "search" };
   if (path === VAULT_STATUS_PATH) return { page: "vault_status" };
 
   let parts: string[];
@@ -62,6 +64,8 @@ export function routeHref(route: Route): string {
     case "library":
     case "not_found":
       return "#/library";
+    case "search":
+      return "#/search";
     case "story":
       return `#/story/${encodeURIComponent(route.storyId)}`;
     case "volume":

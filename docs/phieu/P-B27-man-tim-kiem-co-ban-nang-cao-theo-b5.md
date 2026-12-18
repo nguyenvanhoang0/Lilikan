@@ -68,9 +68,9 @@ Không migration. Bản mẫu chỉ ở `app/`.
 
 ## Tiến độ
 
-- [ ] Trang Tìm kiếm, ô tìm, «Trong», trạng thái chỉ mục
-- [ ] Kết quả, vùng tô, dòng bốn cấp, phân trang
-- [ ] Nâng cao, xem nhanh, hai nút mở và bốn trạng thái đích
+- [x] Trang Tìm kiếm, ô tìm, «Trong», trạng thái chỉ mục
+- [x] Kết quả, vùng tô, dòng bốn cấp, phân trang
+- [x] Nâng cao, xem nhanh, hai nút mở và bốn trạng thái đích
 - [ ] `vi.json`, ca Playwright, Bàn giao
 
 ## Nghiệm thu
@@ -83,7 +83,7 @@ Không migration. Bản mẫu chỉ ở `app/`.
 - [ ] Ca: «Trở lại vùng viết» rồi quay lại vẫn giữ truy vấn; Esc cùng hiệu quả.
 - [ ] Ca: Nâng cao có điều kiện, «Kết quả theo» đổi Đoạn, Chương, Quyển giữ lựa chọn; về Cơ bản thì điều kiện giữ nhưng không áp và băng báo số điều kiện; không có Trạng thái Chương, Bản, Thẻ, Toàn kho.
 - [ ] Ca: bàn phím (↑ ↓ ← →, Tab) tới đủ điều khiển; năm chủ đề đọc được.
-- [ ] **Người kiểm:** chủ dự án xem trên Windows (độ mượt khi gõ, hình theo B5); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md).
+- [ ] **Người kiểm:** chủ dự án xem trên Windows (độ mượt khi gõ, hình theo B5); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md). (chờ người kiểm)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm

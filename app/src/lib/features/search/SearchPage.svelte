@@ -1,0 +1,1197 @@
+<script lang="ts">
+  import { tick } from "svelte";
+  import { newOpId } from "../../bridge/commands";
+  import type {
+    DraftResults,
+    SampleIndexStatus,
+    ScopeOption,
+    SearchCommands,
+    SearchHint,
+    WikiType,
+  } from "../../bridge/search";
+  import { t } from "../../i18n/translate";
+  import Button from "../../ui/basic/Button.svelte";
+  import ErrorState from "../../ui/basic/ErrorState.svelte";
+  import Pagination from "../../ui/basic/Pagination.svelte";
+  import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
+  import MenuButton from "../../ui/overlay/MenuButton.svelte";
+  import ConditionChip from "./ConditionChip.svelte";
+  import SearchPreview from "./SearchPreview.svelte";
+  import SearchResults from "./SearchResults.svelte";
+  import {
+    CONDITIONS,
+    DOC_KINDS,
+    LEVELS,
+    PAGE_SIZES,
+    SORTS,
+    SOURCES,
+    UNITS,
+    draftRows,
+    groupChapters,
+    groupWiki,
+    matchMode,
+    type Condition,
+    type ResultRow,
+    type SearchPreferences,
+    type Sort,
+    type Unit,
+    type WikiRow,
+  } from "./results";
+
+  interface Props {
+    commands: SearchCommands | null;
+    preferences: SearchPreferences;
+    hint: SearchHint;
+    onback: () => void;
+  }
+
+  let { commands, preferences = $bindable(), hint, onback }: Props = $props();
+
+  // Tần suất chỉ dùng cho mô phỏng tiến độ; P-B29 nhận vòng đời nền thật.
+  const SAMPLE_STATUS_INTERVAL_MS = 250;
+  const limit = Math.max(...PAGE_SIZES);
+  const wikiLimit = 20;
+
+  let scopes = $state<ScopeOption[]>([]);
+  let index = $state<SampleIndexStatus | null>(null);
+  let data = $state.raw<DraftResults | null>(null);
+  let wiki = $state.raw<WikiRow[]>([]);
+  let types = $state<WikiType[]>([]);
+  let error = $state<unknown>(null);
+  let statusError = $state<unknown>(null);
+  let retry = $state(0);
+  let busyRebuild = $state(false);
+  let rebuildOp = $state<ReturnType<typeof newOpId>>();
+  let loadedStatus = $state(0);
+  let editing = $state<Condition | undefined>();
+  let page = $state(1);
+  let selectedKey = $state("");
+  let segment = $state(0);
+  let input = $state<HTMLInputElement>();
+  let resultList = $state<HTMLElement>();
+
+  const query = $derived(preferences.query.trim());
+  const advanced = $derived(preferences.level === "advanced");
+  const unit = $derived(advanced ? preferences.unit : "chapter");
+  const sorts = $derived(
+    SORTS.filter(
+      (sort) =>
+        sort === "story" ||
+        (sort === "rank" ? unit !== "volume" : unit !== "segment"),
+    ),
+  );
+  const sort = $derived(
+    advanced && sorts.includes(preferences.sort) ? preferences.sort : "story",
+  );
+  const size = $derived(advanced ? preferences.size : PAGE_SIZES[0]);
+  const scope = $derived(
+    scopes.find((option) => option.kind === preferences.scope) ?? scopes[0],
+  );
+  const mode = $derived(preferences.override ?? matchMode(query));
+  const opposite = $derived(mode === "accented" ? "folded" : "accented");
+  const activeFilters = $derived(advanced ? preferences.filters : {});
+  const activeConditions = $derived(
+    CONDITIONS.filter((key) => key in activeFilters),
+  );
+  const filterCount = $derived(
+    CONDITIONS.filter((key) => preferences.filters[key]?.length).length,
+  );
+  const sources = $derived(activeFilters.source ?? []);
+  const wantsDrafts = $derived(!sources.length || sources.includes("drafts"));
+  const wantsWiki = $derived(!sources.length || sources.includes("wiki"));
+  const storyId = $derived(scope?.storyId);
+  const options = $derived({
+    source: SOURCES.map((value) => ({
+      value,
+      label: t(`search.source.${value}`),
+    })),
+    doc_kind: DOC_KINDS.map((value) => ({
+      value,
+      label: t(`search.doc_kind.${value}`),
+    })),
+    wiki_type: types.map(({ code }) => ({
+      value: code,
+      label: typeTitle(code),
+    })),
+  });
+  const visibleConditions = $derived(
+    CONDITIONS.filter((key) => key !== "wiki_type" || types.length > 0),
+  );
+  const pageRows = $derived(data ? draftRows(data, unit, sort) : []);
+  const density = $derived(
+    data
+      ? groupChapters(data.rows).filter((row) => row.hits[0].kind === "chapter")
+      : [],
+  );
+  const maxDensity = $derived(
+    Math.max(1, ...density.map((row) => row.hits.length)),
+  );
+  const pages = $derived(Math.max(1, Math.ceil(pageRows.length / size)));
+  const currentPage = $derived(Math.min(page, pages));
+  const visibleRows = $derived(
+    pageRows.slice((currentPage - 1) * size, currentPage * size),
+  );
+  const rows = $derived<ResultRow[]>([...wiki, ...visibleRows]);
+  const selected = $derived(
+    rows.find((row) => row.key === selectedKey) ?? visibleRows[0] ?? wiki[0],
+  );
+  const emptyState = $derived(
+    !commands
+      ? "unavailable"
+      : index?.rebuilding
+        ? "rebuilding"
+        : index?.index.generation === null
+          ? "missing"
+          : !index
+            ? "loading"
+            : !query
+              ? "blank"
+              : null,
+  );
+  const indexState = $derived(
+    !commands
+      ? "unavailable"
+      : !index
+        ? "loading"
+        : index.rebuilding
+          ? "rebuilding"
+          : index.index.generation === null
+            ? "missing"
+            : index.index.updating
+              ? "updating"
+              : "ready",
+  );
+
+  function typeTitle(code: string) {
+    return (
+      types.find((item) => item.code === code)?.title ??
+      t(`search.wiki_type.${code}`)
+    );
+  }
+
+  function scopeTitle(option: ScopeOption) {
+    return t(`search.scope.${option.kind}`, { title: option.title });
+  }
+
+  $effect(() => {
+    const adapter = commands;
+    const selectedHint = hint;
+    if (!adapter) return;
+    let current = true;
+    void adapter.searchScopes(selectedHint).then(
+      (next) => {
+        if (current) scopes = next;
+      },
+      (received: unknown) => {
+        if (current) error = received;
+      },
+    );
+    return () => {
+      current = false;
+    };
+  });
+
+  $effect(() => {
+    const adapter = commands;
+    const story = storyId;
+    types = [];
+    if (!adapter || !story) return;
+    let current = true;
+    void adapter.wikiTypes(story).then(
+      (next) => {
+        if (current) types = next;
+      },
+      (received: unknown) => {
+        if (current) error = received;
+      },
+    );
+    return () => {
+      current = false;
+    };
+  });
+
+  $effect(() => {
+    const adapter = commands;
+    void loadedStatus;
+    if (!adapter) return;
+    let current = true;
+    let poll: ReturnType<typeof globalThis.setTimeout> | undefined;
+    async function readStatus() {
+      if (!adapter) return;
+      try {
+        const next = await adapter.searchStatus({});
+        if (!current) return;
+        const previous = index;
+        // Chỉ kích hoạt tìm lại khi ảnh chụp chỉ mục thực sự đổi trạng thái.
+        if (
+          !previous ||
+          previous.rebuilding !== next.rebuilding ||
+          previous.index.updating !== next.index.updating ||
+          previous.index.generation !== next.index.generation
+        )
+          index = next;
+        statusError = null;
+        if (next.rebuilding || next.index.updating)
+          poll = globalThis.setTimeout(
+            () => void readStatus(),
+            SAMPLE_STATUS_INTERVAL_MS,
+          );
+      } catch (received) {
+        if (current) statusError = received;
+      }
+    }
+    void readStatus();
+    return () => {
+      current = false;
+      globalThis.clearTimeout(poll);
+    };
+  });
+
+  $effect(() => {
+    void retry;
+    const adapter = commands;
+    const base = scope;
+    const status = index;
+    const text = query;
+    const aliases = preferences.aliasProfile?.aliases;
+    const matching = mode;
+    const kinds = DOC_KINDS.filter((kind) =>
+      activeFilters.doc_kind?.includes(kind),
+    );
+    const labels = [...(activeFilters.wiki_type ?? [])];
+    const showDrafts = wantsDrafts;
+    const showWiki = wantsWiki;
+    error = null;
+    if (
+      !adapter ||
+      !base ||
+      !status ||
+      status.rebuilding ||
+      status.index.generation === null ||
+      !text
+    ) {
+      data = null;
+      wiki = [];
+      return;
+    }
+    let current = true;
+    void Promise.all([
+      showDrafts
+        ? adapter.searchQuery({
+            query: text,
+            scope: base.scope,
+            limit,
+            doc_kinds: kinds,
+            matchMode: matching,
+            aliases,
+          })
+        : null,
+      showWiki && base.storyId && !aliases
+        ? adapter.findByName({
+            scope_id: base.storyId,
+            text,
+            types: labels,
+            limit: wikiLimit,
+          })
+        : null,
+    ]).then(
+      ([drafts, profiles]) => {
+        if (!current) return;
+        data = drafts;
+        wiki = profiles ? groupWiki(profiles) : [];
+      },
+      (received: unknown) => {
+        if (!current) return;
+        error = received;
+        data = null;
+        wiki = [];
+      },
+    );
+    return () => {
+      current = false;
+    };
+  });
+
+  function resetPosition() {
+    page = 1;
+    selectedKey = "";
+    segment = 0;
+  }
+
+  function writeQuery(text: string) {
+    if (preferences.query === text && !preferences.aliasProfile) return;
+    preferences.query = text;
+    preferences.override = null;
+    preferences.aliasProfile = null;
+    resetPosition();
+  }
+
+  function clearQuery() {
+    writeQuery("");
+    input?.focus();
+  }
+
+  function switchMode() {
+    preferences.override = opposite;
+    resetPosition();
+  }
+
+  function updateFilter(key: Condition, value: string[]) {
+    preferences.filters = { ...preferences.filters, [key]: value };
+    resetPosition();
+  }
+
+  function removeFilter(key: Condition) {
+    const remaining = { ...preferences.filters };
+    delete remaining[key];
+    preferences.filters = remaining;
+    editing = undefined;
+    resetPosition();
+  }
+
+  function clearFilters() {
+    preferences.filters = {};
+    editing = undefined;
+    resetPosition();
+  }
+
+  async function rebuild() {
+    if (!commands || busyRebuild) return;
+    busyRebuild = true;
+    rebuildOp ??= newOpId();
+    try {
+      await commands.searchIndexRebuild({ op_id: rebuildOp });
+      rebuildOp = undefined;
+      loadedStatus += 1;
+    } catch (received) {
+      statusError = received;
+    } finally {
+      busyRebuild = false;
+    }
+  }
+
+  function select(row: ResultRow, nextSegment = 0) {
+    selectedKey = row.key;
+    segment = nextSegment;
+  }
+
+  function focusResult(key: string) {
+    void tick().then(() => {
+      const buttons = resultList?.querySelectorAll<HTMLButtonElement>(
+        "[data-search-result]",
+      );
+      Array.from(buttons ?? [])
+        .find((button) => button.dataset.searchResult === key)
+        ?.focus();
+    });
+  }
+
+  function showChapter(key: string) {
+    preferences.unit = "chapter";
+    if (data) {
+      const index = draftRows(data, "chapter", sort).findIndex(
+        (item) => item.key === key,
+      );
+      page = Math.max(1, Math.floor(index / size) + 1);
+    }
+    selectedKey = key;
+    segment = 0;
+    focusResult(key);
+  }
+
+  function stepSegment(delta: number) {
+    if (selected && "hits" in selected)
+      segment = Math.max(
+        0,
+        Math.min(segment + delta, selected.hits.length - 1),
+      );
+  }
+
+  function stepResult(delta: number, fromKey = selected?.key) {
+    const buttons = Array.from(
+      resultList?.querySelectorAll<HTMLButtonElement>("[data-search-result]") ??
+        [],
+    );
+    const index = buttons.findIndex(
+      (button) => button.dataset.searchResult === fromKey,
+    );
+    const next = buttons[index + delta];
+    const row = rows.find((item) => item.key === next?.dataset.searchResult);
+    if (!row) return;
+    select(row);
+    next?.focus();
+  }
+
+  function searchKeys(event: KeyboardEvent) {
+    if (event.isComposing || event.defaultPrevented) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      onback();
+      return;
+    }
+    if (!(event.target instanceof HTMLElement)) return;
+    const rowButton = event.target.closest<HTMLElement>("[data-search-result]");
+    if (!rowButton) return;
+    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      event.preventDefault();
+      stepResult(
+        event.key === "ArrowDown" ? 1 : -1,
+        rowButton.dataset.searchResult,
+      );
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      const row = rows.find(
+        (item) => item.key === rowButton.dataset.searchResult,
+      );
+      if (row && row.key !== selected?.key) select(row);
+      stepSegment(event.key === "ArrowRight" ? 1 : -1);
+    }
+  }
+
+  function useAliases(row: WikiRow) {
+    preferences.query = row.profile.title;
+    preferences.aliasProfile = row.profile;
+    preferences.override = null;
+    resetPosition();
+    input?.focus();
+  }
+
+  function goToPage(next: number) {
+    page = next;
+    selectedKey = "";
+    segment = 0;
+    if (resultList) resultList.scrollTop = 0;
+  }
+</script>
+
+<svelte:window onkeydown={searchKeys} />
+
+<section class="search-page" data-search-page aria-labelledby="search-title">
+  <header class="header" data-search-header>
+    <h1 id="search-title">{t("search.title")}</h1>
+    <SegmentedControl
+      label={t("search.level.label")}
+      value={preferences.level}
+      options={LEVELS.map((value) => ({
+        value,
+        label: t(`search.level.${value}`),
+      }))}
+      onchange={(value: SearchPreferences["level"]) => {
+        preferences.level = value;
+        editing = undefined;
+        resetPosition();
+      }}
+    />
+    <button type="button" class="link back" onclick={onback}>
+      ← {t("search.back")}
+    </button>
+  </header>
+
+  <div class="query" role="search">
+    <span aria-hidden="true" class="query-icon">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+      >
+        <circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" />
+      </svg>
+    </span>
+    <input
+      type="search"
+      bind:this={input}
+      value={preferences.query}
+      class:with-alias={preferences.aliasProfile !== null}
+      aria-label={t("search.query.label")}
+      placeholder={t("search.query.placeholder")}
+      oninput={(event) => writeQuery(event.currentTarget.value)}
+    />
+    {#if preferences.aliasProfile}
+      <span class="alias" aria-hidden="true">
+        <strong>{preferences.query}</strong><small>
+          {t("search.query.aliases", {
+            count: preferences.aliasProfile.aliases.length,
+          })}
+        </small>
+      </span>
+    {/if}
+    {#if preferences.query}
+      <button
+        type="button"
+        aria-label={t("search.query.clear")}
+        class="clear"
+        onclick={clearQuery}
+      >
+        ✕
+      </button>
+    {/if}
+  </div>
+  <div class="controls">
+    <label class="control">
+      <span>{t("search.scope.label")}</span>
+      <select
+        aria-label={t("search.scope.label")}
+        value={scope?.kind}
+        disabled={!scopes.length}
+        onchange={(event) => {
+          const { value } = event.currentTarget;
+          const next = scopes.find((option) => option.kind === value);
+          if (next) preferences.scope = next.kind;
+          editing = undefined;
+          resetPosition();
+        }}
+      >
+        {#each scopes as option (option.kind)}<option value={option.kind}>
+            {scopeTitle(option)}
+          </option>{/each}
+      </select>
+    </label>
+    <div class="control">
+      <span class="mode">
+        {preferences.aliasProfile
+          ? t("search.match.alias")
+          : t(
+              `search.match.${mode}_${preferences.override ? "chosen" : "natural"}`,
+            )}
+      </span>
+      {#if query}
+        <button type="button" class="link" onclick={switchMode}>
+          {t(`search.match.switch_${opposite}`)}
+        </button>
+      {/if}
+    </div>
+    <span class="index" role="status" data-index-status data-state={indexState}>
+      <i aria-hidden="true"></i>{t(`search.index.${indexState}`)}
+    </span>
+  </div>
+
+  {#if advanced}
+    <div class="filters" role="group" aria-label={t("search.filters.label")}>
+      <span>{t("search.filters.label")}</span>
+      {#each activeConditions.filter( (key) => visibleConditions.includes(key) ) as key (key)}
+        <ConditionChip
+          label={t(`search.filters.${key}`)}
+          options={options[key]}
+          value={preferences.filters[key] ?? []}
+          filterable={key === "wiki_type"}
+          editing={editing === key}
+          onopen={(open) => (editing = open ? key : undefined)}
+          onchange={(value: string[]) => updateFilter(key, value)}
+          onremove={() => removeFilter(key)}
+        />
+      {/each}
+      <MenuButton
+        label={t("search.filters.add")}
+        items={visibleConditions.map((key) => ({
+          id: key,
+          label: t(`search.filters.${key}`),
+          disabled: key in preferences.filters,
+          shortcut:
+            key in preferences.filters ? t("search.filters.added") : undefined,
+        }))}
+        onselect={(id) => {
+          const key = CONDITIONS.find((condition) => condition === id);
+          if (key) {
+            updateFilter(key, []);
+            editing = key;
+          }
+        }}
+      />
+      <span class="spacer"></span>
+      {#if activeConditions.length}
+        <button type="button" class="link" onclick={clearFilters}>
+          {t("search.filters.clear")}
+        </button>
+      {/if}
+    </div>
+    <div class="controls display">
+      <div class="control">
+        <span>{t("search.unit.label")}</span>
+        <SegmentedControl
+          label={t("search.unit.label")}
+          value={unit}
+          options={UNITS.map((value) => ({
+            value,
+            label: t(`search.unit.${value}`),
+          }))}
+          onchange={(value: Unit) => {
+            preferences.unit = value;
+            resetPosition();
+          }}
+        />
+      </div>
+      <div class="control">
+        <span>{t("search.sort.label")}</span>
+        <SegmentedControl
+          label={t("search.sort.label")}
+          value={sort}
+          options={sorts.map((value) => ({
+            value,
+            label: t(`search.sort.${value}`),
+          }))}
+          onchange={(value: Sort) => {
+            preferences.sort = value;
+            resetPosition();
+          }}
+        />
+      </div>
+      <div class="control">
+        <span>{t("search.size")}</span>
+        <SegmentedControl
+          label={t("search.size")}
+          value={String(size)}
+          options={PAGE_SIZES.map((value) => ({
+            value: String(value),
+            label: String(value),
+          }))}
+          onchange={(value) => {
+            preferences.size = Number(value);
+            resetPosition();
+          }}
+        />
+      </div>
+    </div>
+  {/if}
+  {#if !advanced && filterCount > 0}
+    <div class="banner" role="status">
+      <span>{t("search.filters.suspended", { count: filterCount })}</span>
+      <Button
+        label={t("search.filters.resume")}
+        onclick={() => {
+          preferences.level = "advanced";
+          resetPosition();
+        }}
+      />
+    </div>
+  {/if}
+  {#if indexState === "updating"}
+    <div class="banner" role="status">{t("search.index.updating_note")}</div>
+  {/if}
+
+  <div class="grid" data-search-grid>
+    {#if statusError || error}
+      <div class="empty" data-search-empty>
+        <ErrorState error={statusError || error} />
+        <Button
+          label={t("search.retry")}
+          onclick={() => {
+            if (statusError) loadedStatus += 1;
+            else retry += 1;
+          }}
+        />
+        {#if indexState === "missing" && statusError}
+          <Button
+            label={t("search.index.build")}
+            busy={busyRebuild}
+            onclick={() => void rebuild()}
+          />
+        {/if}
+      </div>
+    {:else if emptyState}
+      <div class="empty" data-search-empty role="status">
+        <h2>{t(`search.empty.${emptyState}`)}</h2>
+        <p>{t(`search.empty.${emptyState}_detail`)}</p>
+        {#if emptyState === "rebuilding"}
+          <progress aria-label={t("search.index.rebuilding")}></progress>
+          <Button label={t("search.back")} onclick={onback} />
+        {:else if emptyState === "missing"}
+          <Button
+            variant="primary"
+            label={t("search.index.build")}
+            busy={busyRebuild}
+            onclick={() => void rebuild()}
+          />
+        {/if}
+      </div>
+    {:else if scope && commands}
+      <div class="column" data-search-column>
+        <dl class="summary" aria-label={t("search.summary.label")}>
+          <div>
+            <dt>{t("search.summary.query")}</dt>
+            <dd>
+              {t(
+                preferences.aliasProfile
+                  ? "search.summary.alias_query"
+                  : "search.summary.text_query",
+                { query },
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt>{t("search.summary.scope")}</dt>
+            <dd>{scopeTitle(scope)}</dd>
+          </div>
+          <div>
+            <dt>{t("search.summary.match")}</dt>
+            <dd>{t(`search.match.${mode}`)}</dd>
+          </div>
+          <div>
+            <dt>{t("search.summary.result")}</dt>
+            <dd>
+              {t(`search.summary.${unit}`)}{wantsWiki && storyId
+                ? t("search.summary.wiki")
+                : ""}
+            </dd>
+          </div>
+        </dl>
+        {#if data || wiki.length || !wantsDrafts}
+          <p class="counts">
+            {#if data}<strong>
+                {t(
+                  data.counts.drafts_matched
+                    ? "search.results.counts_with_drafts"
+                    : "search.results.counts",
+                  { ...data.counts },
+                )}
+              </strong>{/if}
+            {#if wantsWiki && !storyId}
+              <span>
+                {t("search.results.wiki_not_applicable", {
+                  scope: scopeTitle(scope),
+                })}
+              </span>
+            {:else if wantsWiki && !preferences.aliasProfile}
+              <span>
+                {t("search.results.wiki_total", { count: wiki.length })}
+              </span>
+            {/if}
+          </p>
+        {/if}
+        {#if advanced && density.length}
+          <div class="density" data-search-density>
+            <span>{t("search.results.density")}</span>
+            <div class="bars">
+              {#each density as chapter (chapter.key)}
+                <button
+                  type="button"
+                  class="density-bar"
+                  style:--share={chapter.hits.length / maxDensity}
+                  aria-label={t("search.results.density_chapter", {
+                    chapter: chapter.title,
+                    count: chapter.hits.length,
+                  })}
+                  title={t("search.results.density_chapter", {
+                    chapter: chapter.title,
+                    count: chapter.hits.length,
+                  })}
+                  onclick={() => showChapter(chapter.key)}
+                ></button>
+              {/each}
+            </div>
+          </div>
+        {/if}
+        <section
+          class="results"
+          aria-label={t("search.results.label")}
+          bind:this={resultList}
+        >
+          {#if rows.length}
+            <SearchResults
+              {wiki}
+              drafts={visibleRows}
+              {selected}
+              {segment}
+              groupByVolume={unit === "chapter" && sort === "story"}
+              onselect={select}
+              onchapter={showChapter}
+              {typeTitle}
+            />
+          {:else if data || !wantsDrafts}
+            <div class="no-hits" role="status">
+              <strong>{t("search.results.none")}</strong>
+              <span>
+                {t("search.results.none_detail", {
+                  query,
+                  scope: scopeTitle(scope),
+                  count: advanced ? filterCount : 0,
+                })}
+              </span>
+              <div class="empty-actions">
+                {#if mode === "accented"}<Button
+                    label={t("search.match.switch_folded")}
+                    onclick={switchMode}
+                  />{/if}
+                {#if advanced && activeConditions.length}<Button
+                    label={t("search.filters.clear")}
+                    onclick={clearFilters}
+                  />{/if}
+              </div>
+            </div>
+          {/if}
+        </section>
+        {#if pageRows.length}
+          <Pagination
+            label={t("search.results.pagination")}
+            summary={t("search.results.page_range", {
+              first: (currentPage - 1) * size + 1,
+              last: Math.min(currentPage * size, pageRows.length),
+              total: pageRows.length,
+            })}
+            page={currentPage}
+            {pages}
+            onchange={goToPage}
+          />
+        {/if}
+      </div>
+      <SearchPreview
+        {commands}
+        row={selected}
+        {segment}
+        onsegment={stepSegment}
+        onresult={stepResult}
+        onmentions={useAliases}
+        onchapter={showChapter}
+        {typeTitle}
+      />
+    {/if}
+  </div>
+
+  <footer class="status-bar">
+    <span>
+      {t("search.footer.scope", {
+        scope: scope ? scopeTitle(scope) : t("search.title"),
+      })}
+    </span>
+    <span>{t(`search.index.${indexState}`)}</span>
+  </footer>
+</section>
+
+<style>
+  .search-page {
+    --search-gap: calc(var(--space-4) + var(--space-1) / 2);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    block-size: calc(100dvh - var(--frame-height));
+    overflow: auto;
+    padding: calc(var(--space-4) + var(--space-1))
+      calc(var(--space-5) + var(--space-1)) 0;
+    color: var(--color-text);
+    font-family: var(--font-ui);
+    font-size: var(--font-size-body);
+  }
+  .header,
+  .controls,
+  .control,
+  .filters,
+  .banner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .header {
+    gap: var(--space-3);
+  }
+  h1 {
+    flex: 1;
+    margin: 0;
+    font-size: var(--font-size-page-title);
+    line-height: var(--line-height-page-title);
+  }
+  .query {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-block-start: var(--space-3);
+  }
+  .query-icon {
+    position: absolute;
+    inset-inline-start: calc(var(--space-3) + var(--space-1) / 2);
+    inline-size: calc(var(--space-4) + var(--space-1));
+    color: var(--color-text-muted);
+    pointer-events: none;
+  }
+  .query-icon svg {
+    display: block;
+  }
+  .query input {
+    appearance: none;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: calc(var(--space-6) + var(--space-3) + var(--space-1) / 2);
+    padding: 0 var(--space-7) 0 calc(var(--space-6) + var(--space-3));
+    border: var(--selected-ring-width) solid var(--color-line);
+    border-radius: var(--radius-panel);
+    background: var(--color-paper);
+    color: var(--color-text);
+    font: inherit;
+  }
+  .query input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .query input.with-alias:not(:focus) {
+    color: transparent;
+  }
+  .query input:focus ~ .alias {
+    display: none;
+  }
+  .alias {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    inset-inline: calc(var(--space-6) + var(--space-3)) var(--space-7);
+    overflow: hidden;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .alias strong,
+  .mode {
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--color-selected);
+    color: var(--color-text);
+    font-weight: var(--font-weight-strong);
+  }
+  .clear {
+    position: absolute;
+    inset-inline-end: var(--space-2);
+    inline-size: var(--control-height);
+    block-size: var(--control-height);
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+  }
+  .clear:hover {
+    background: var(--color-selected);
+  }
+  .controls {
+    gap: var(--space-2) var(--search-gap);
+    margin-block-start: calc(var(--space-2) + var(--space-1) / 2);
+    font-size: var(--font-size-secondary);
+    color: var(--color-text-muted);
+  }
+  .control {
+    min-inline-size: 0;
+  }
+  select {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: var(--control-height);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-control);
+    padding-inline: var(--space-2);
+    background: var(--color-paper);
+    color: var(--color-text);
+    font: inherit;
+  }
+  .link {
+    min-block-size: var(--space-5);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-accent);
+    font: inherit;
+    font-weight: var(--font-weight-strong);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .index {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: calc(var(--control-height) - var(--space-1));
+    margin-inline-start: auto;
+    padding-inline: var(--space-2);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-pill);
+    background: var(--color-paper);
+  }
+  .index i {
+    inline-size: var(--space-2);
+    block-size: var(--space-2);
+    border: var(--border-width) solid var(--color-accent);
+    border-radius: var(--radius-pill);
+  }
+  .index[data-state="ready"] i {
+    background: var(--color-accent);
+  }
+  .filters,
+  .banner {
+    margin-block-start: calc(var(--space-2) + var(--space-1) / 2);
+    padding: var(--space-2) var(--space-3);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: var(--color-paper);
+    font-size: var(--font-size-secondary);
+    color: var(--color-text-muted);
+  }
+  .banner {
+    justify-content: space-between;
+  }
+  .spacer {
+    flex: 1;
+  }
+  .display {
+    gap: var(--space-2) var(--space-4);
+    margin-block-start: var(--space-2);
+  }
+  .grid {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: var(--search-gap);
+    min-block-size: calc(var(--space-8) * 3);
+    margin-block: var(--space-3);
+  }
+  .column {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+  .summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    padding: var(--space-2);
+    border-radius: var(--radius-control);
+    background: var(--color-selected);
+    font-size: var(--font-size-secondary);
+    overflow-wrap: anywhere;
+  }
+  .summary div {
+    display: inline;
+  }
+  dt {
+    display: inline;
+    margin-inline-end: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    font-weight: var(--font-weight-strong);
+    text-transform: uppercase;
+  }
+  dd {
+    display: inline;
+    margin: 0;
+  }
+  .counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+    margin: 0;
+    padding: var(--space-2) 0;
+    font-size: var(--font-size-secondary);
+    color: var(--color-text-muted);
+  }
+  .density {
+    margin-block-end: var(--space-2);
+    padding: var(--space-2);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: var(--color-paper);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+  }
+  .bars {
+    display: flex;
+    align-items: stretch;
+    gap: var(--border-width);
+    block-size: calc(var(--control-height) - var(--space-1) / 2);
+    margin-block-start: var(--space-1);
+  }
+  .density-bar {
+    position: relative;
+    flex: 1;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .density-bar::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    block-size: max(var(--space-1), calc(var(--share) * 100%));
+    border-radius: var(--space-1) var(--space-1) 0 0;
+    background: var(--color-accent);
+  }
+  .density-bar:hover::after {
+    background: var(--color-warm);
+  }
+  .results {
+    flex: 1;
+    min-block-size: 0;
+    overflow: auto;
+    padding-inline-end: var(--space-1);
+    scrollbar-gutter: stable;
+  }
+  .empty,
+  .no-hits {
+    box-sizing: border-box;
+    border: var(--border-width) dashed var(--color-line);
+    border-radius: var(--radius-panel);
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+  }
+  .empty {
+    grid-column: 1 / -1;
+    align-self: start;
+    justify-self: center;
+    inline-size: min(100%, calc(var(--content-max-width) / 2));
+    margin-block-start: var(--space-6);
+    padding: var(--space-6);
+    text-align: center;
+  }
+  .empty h2 {
+    margin: 0;
+    color: var(--color-text);
+    font-size: var(--font-size-writing);
+  }
+  .empty progress {
+    display: block;
+    inline-size: min(100%, calc(var(--space-6) * 10));
+    block-size: calc(var(--space-2) - var(--space-1) / 2);
+    margin: var(--space-3) auto;
+    accent-color: var(--color-accent);
+  }
+  .no-hits {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-4);
+  }
+  .no-hits strong {
+    color: var(--color-text);
+  }
+  .empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block-start: var(--space-2);
+  }
+  .status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-2);
+    padding-block: var(--space-1);
+    border-block-start: var(--border-width) solid var(--color-line);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+  }
+
+  @media (width < 840px) {
+    .search-page {
+      block-size: auto;
+      min-block-size: calc(100dvh - var(--frame-height));
+      padding-inline: var(--space-3);
+    }
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .results {
+      max-block-size: calc(var(--space-8) * 5);
+    }
+    .index {
+      margin-inline-start: 0;
+    }
+  }
+</style>

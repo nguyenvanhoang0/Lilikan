@@ -79,7 +79,7 @@ function appError(code: ErrorCode, detail: string | null = null): AppError {
 }
 
 // Từ chối như lõi: bên gọi nhận đúng `AppError`, `attempt`/`libraryRead` đổi thành Promise bị từ chối.
-function fail(code: ErrorCode): never {
+export function fail(code: ErrorCode): never {
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- Lệnh mẫu từ chối bằng AppError như bridge.
   throw appError(code);
 }
@@ -655,6 +655,12 @@ export function sampleCommands(
     // Bản mẫu không có nhật ký: nhận dấu rồi bỏ (P-B14).
     cfgActivityMark: (req) => once(req.op_id, () => ({ accepted: true })),
   };
+  return wrapSampleCommands(commands);
+}
+
+export function wrapSampleCommands<Commands extends object>(
+  commands: Commands,
+): Commands {
   // Yêu cầu qua IPC thật được tuần tự hóa JSON; bản mẫu nhận bản sao giống vậy, không giữ tham chiếu của
   // giao diện (kể cả proxy trạng thái của Svelte).
   const viaJson = Object.fromEntries(
@@ -666,5 +672,5 @@ export function sampleCommands(
         ),
     ]),
   );
-  return viaJson as unknown as WritingCommands;
+  return viaJson as unknown as Commands;
 }

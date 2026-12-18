@@ -58,7 +58,7 @@ const titleBar = (page) =>
     has: page.getByRole("group", { name: "Điều khiển cửa sổ" }),
   });
 const current = (nav) => nav.getByRole("link", { name: "Thư viện" });
-const regular = (nav) => nav.getByRole("button", { name: "Tìm kiếm" });
+const regular = (nav) => nav.getByRole("link", { name: "Tìm kiếm" });
 
 async function setTheme(page, theme) {
   await page.locator("html").evaluate((root, value) => {
