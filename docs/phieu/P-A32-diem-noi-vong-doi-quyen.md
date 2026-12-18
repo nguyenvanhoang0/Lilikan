@@ -28,13 +28,14 @@ Xóa mặc định Quyển chỉ có cảnh dự kiến, hoặc Lưu trữ Quy�
 
 ## Phạm vi sửa
 
-`foundation/n2_library/` (điểm nối), `modules/m04_tl/` (cài điểm nối cho cảnh), lớp hợp thành ở `src-tauri/src/library.rs` (truyền các điểm nối vào lệnh Quyển). Ba phần là ngoại lệ có chủ đích của phiếu này: ghi lý do trong PR.
+`foundation/n2_library/` (điểm nối), `modules/m04_tl/` (cài điểm nối cho cảnh), lớp hợp thành ở `src-tauri/src/library.rs` (truyền các điểm nối vào lệnh Quyển). Chủ dự án cho phép thêm một ca dùng trong `foundation/n1_vault/archive.rs` để mở lại đúng ID Quyển đã xóa khi hoàn tác cấu trúc.
 
 ## Hợp đồng
 
 - N2 khai trait điểm nối vòng đời Quyển (tên người làm chọn), gọi với `&Transaction`, `story_id`, `volume_id`, loại thao tác (xóa, Lưu trữ, hoàn tác) và `op_id`. N2 gọi mọi điểm nối đã truyền **trước** bước kiểm khóa ngoại và xóa Quyển, trong cùng giao dịch, ở mọi đường gọi xóa, Lưu trữ, hoàn tác của Quyển. Điểm nối lỗi thì cả giao dịch quay lui.
 - Không có danh sách toàn cục: lớp hợp thành truyền danh sách điểm nối; bộ thử N2 dùng điểm nối giả.
 - M4 cài điểm nối: dời cảnh `volume_id` = Quyển đó sang NULL, ghi lại để hoàn tác trả về Quyển những cảnh chưa bị dời tiếp. Khôi phục Quyển từ Lưu trữ không kéo cảnh về.
+- Lượt dời theo thao tác Quyển và lượt trả cảnh khi hoàn tác chỉ kiểm toàn vẹn Truyện, Quyển và giao dịch. Kiểm `tl.lin` hai đầu của P-M20 vẫn áp dụng cho lệnh dời do tác giả gọi. Khi Truyện tắt `tl.lin`, vẫn đọc được cảnh ở «Chưa phân bổ», còn tạo, sửa hoặc dời cảnh bằng lệnh của tác giả bị chặn.
 - Gửi lại cùng `op_id`: một lượt dời.
 
 ## Miền hỗ trợ
@@ -57,6 +58,7 @@ Chỉ các mã MHT (MHT-02, MHT-06). Truyện ở nhánh chính. **Ngoài miền
 | 4 | Gửi lại `op_id` ca 1 | — | một lượt dời |
 | 5 | Hoàn tác ca 1 sau khi dời tiếp 1 cảnh sang Quyển khác | — | 1 cảnh về Quyển cũ, cảnh kia giữ chỗ mới |
 | 6 | Khôi phục Quyển ở ca 2 | — | Quyển, Chương mở lại; cảnh vẫn ở Truyện |
+| 7 | Truyện tắt `tl.lin`, Quyển 7 bật và có 2 cảnh. Xóa Quyển, đọc nhóm «Chưa phân bổ», thử tạo cảnh mới rồi hoàn tác lượt xóa | — | Xóa chốt, đọc được 2 cảnh với cùng ID và Arc. Tạo cảnh mới trả `conflict.state`. Hoàn tác trả cả 2 cảnh về Quyển 7 |
 
 ## Tiến độ
 
@@ -67,7 +69,7 @@ Chỉ các mã MHT (MHT-02, MHT-06). Truyện ở nhánh chính. **Ngoài miền
 
 ## Nghiệm thu
 
-- [ ] Sáu ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [ ] Bảy ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Hai ca gốc B2 của PR #321 đạt.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

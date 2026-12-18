@@ -276,8 +276,8 @@ fn restoring_archived_volume_does_not_return_scenes() {
 }
 
 #[test]
-fn disabled_story_timeline_rolls_back_volume_delete_with_scenes() {
-    // P-M20 kiểm quyền tại cả Quyển đi và Truyện đến.
+fn volume_delete_moves_scenes_even_if_story_timeline_is_disabled() {
+    // Nghiệm thu P-A32 ca 7: vòng đời Quyển giữ dữ liệu khi Truyện tắt tl.lin.
     let story = VolumeScenes::new();
     set_feature(
         &story.fixture.vault,
@@ -290,11 +290,31 @@ fn disabled_story_timeline_rolls_back_volume_delete_with_scenes() {
         true,
     );
     let request = story.request(None);
-    let before_view = story.fixture.view(story.timeline);
     let before_positions = story.placements();
-    let error = story.delete(request).unwrap_err();
+    assert!(!story.delete(request).unwrap().archived);
+    let after_delete = story.fixture.view(story.timeline);
+    assert_eq!(scene_ids(&after_delete.unallocated), story.scenes);
+    assert_eq!(
+        story.placements(),
+        before_positions.clone().map(|(_, key)| (None, key))
+    );
+    for scene in &after_delete.unallocated {
+        assert_eq!(scene.arc_ids, [story.arc]);
+    }
+    let error = create_scene(
+        &story.fixture.vault,
+        story.timeline,
+        OpId::new(),
+        fields("Cảnh mới"),
+        ScenePosition {
+            volume_id: None,
+            before_scene_id: None,
+        },
+        NOW,
+    )
+    .unwrap_err();
     assert_eq!(error.code, "conflict.state");
-    assert_eq!(story.fixture.view(story.timeline), before_view);
+    assert_eq!(story.fixture.view(story.timeline), after_delete);
+    story.archive_restore().unwrap();
     assert_eq!(story.placements(), before_positions);
-    assert_eq!(story.receipts(request.op_id), (0, 0));
 }
