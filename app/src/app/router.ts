@@ -10,6 +10,7 @@ import type { VolumeId } from "../lib/types/gen/VolumeId";
 export type Route =
   | { page: "library" }
   | { page: "search" }
+  | { page: "settings" }
   | { page: "story"; storyId: StoryId }
   | { page: "volume"; storyId: StoryId; volumeId: VolumeId }
   | { page: "studio"; target: DocTarget }
@@ -24,6 +25,7 @@ export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#\/?/, "");
   if (path === "" || path === "library") return { page: "library" };
   if (path === "search") return { page: "search" };
+  if (path === "settings/data") return { page: "settings" };
   if (path === VAULT_STATUS_PATH) return { page: "vault_status" };
 
   let parts: string[];
@@ -66,6 +68,8 @@ export function routeHref(route: Route): string {
       return "#/library";
     case "search":
       return "#/search";
+    case "settings":
+      return "#/settings/data";
     case "story":
       return `#/story/${encodeURIComponent(route.storyId)}`;
     case "volume":

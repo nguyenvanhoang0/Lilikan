@@ -1,4 +1,6 @@
 <script lang="ts">
+  import type { BackupSample } from "../lib/bridge/backup-commands";
+  import VaultFolderRecovery from "../lib/features/settings/VaultFolderRecovery.svelte";
   import { onMount } from "svelte";
   import { t } from "../lib/i18n/translate";
   import Button from "../lib/ui/basic/Button.svelte";
@@ -9,6 +11,7 @@
     screen: "closed" | "locked" | "missing";
     folder: string | null;
     workspaceOpened: boolean;
+    backupSample?: BackupSample;
     openingVault: boolean;
     vaultLookupError: unknown;
     canRetry: boolean;
@@ -22,6 +25,7 @@
     screen,
     folder,
     workspaceOpened,
+    backupSample,
     openingVault,
     vaultLookupError,
     canRetry,
@@ -35,7 +39,17 @@
   let footer = $state<HTMLParagraphElement>();
   let desktopBusy = $state(false);
   let desktopError = $state<unknown>(null);
-  const busy = $derived(openingVault || desktopBusy);
+  let relink = $state(false);
+  let rebuild = $state(false);
+  let recoveryBusy = $state(false);
+  const canRecover = $derived(
+    screen === "missing" && workspaceOpened && backupSample !== undefined,
+  );
+  const busy = $derived(openingVault || desktopBusy || recoveryBusy);
+
+  function focusPrimary() {
+    primary?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
+  }
 
   async function runDesktop(action: () => Promise<void>) {
     if (busy) return;
@@ -130,6 +144,12 @@
         {busy}
         onclick={() => void runDesktop(choose)}
       />
+    {:else if canRecover}
+      <Button
+        label={t("shell.vault.close_missing")}
+        {busy}
+        onclick={continueWriting}
+      />
     {:else if !workspaceOpened}
       <Button label={t("shell.vault.close_missing")} disabled />
     {/if}
@@ -149,6 +169,15 @@
           {busy}
           onclick={retry}
         />
+      {:else if canRecover}
+        <Button
+          variant="primary"
+          label={t("settings.recovery.relink")}
+          {busy}
+          onclick={() => {
+            relink = true;
+          }}
+        />
       {:else if workspaceOpened}
         <Button
           variant="primary"
@@ -166,6 +195,27 @@
       {/if}
     </span>
   </div>
+
+  {#if canRecover && backupSample}
+    <button
+      class="link"
+      type="button"
+      disabled={busy}
+      onclick={() => {
+        rebuild = true;
+      }}
+    >
+      {t("settings.recovery.rebuild")}
+    </button>
+    <VaultFolderRecovery
+      sample={backupSample}
+      bind:relink
+      bind:rebuild
+      bind:pending={recoveryBusy}
+      onclose={focusPrimary}
+      ondone={continueWriting}
+    />
+  {/if}
 
   {#if screen === "closed" && folder !== null}
     {@const recent = folder}

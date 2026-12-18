@@ -4,6 +4,12 @@
 // gửi lại cùng `op_id` trả lại kết quả cũ (MHT-06), lưu sai `expected_rev` trả `conflict.stale`.
 // Khi chạy dev, `?sample=empty` dựng kho rỗng và `?sample=error&code=<mã loi.toml>` làm mọi lệnh đọc Thư viện
 // trả lỗi (mã ngoài danh mục giữ lỗi mẫu `db.busy`), để kiểm và chụp các trạng thái rỗng, lỗi (P-B03).
+import type { BackupSample } from "./backup-commands";
+import {
+  backupSampleOptions,
+  sampleBackup,
+  type BackupSampleOptions,
+} from "./sample-backup";
 import type { AppError } from "../types/gen/AppError";
 import type { CfgDiagMarkReq } from "../types/gen/CfgDiagMarkReq";
 import type { Chapter } from "../types/gen/Chapter";
@@ -66,6 +72,7 @@ interface SampleState {
 
 export interface SampleOptions {
   readonly empty: boolean;
+  readonly backup?: BackupSampleOptions;
   readonly failLibraryWith: ErrorCode | null;
 }
 
@@ -207,6 +214,7 @@ export function sampleOptionsFor(search: string): SampleOptions {
   const code = params.get("code");
   return {
     empty: params.get("sample") === "empty",
+    backup: backupSampleOptions(params),
     failLibraryWith:
       params.get("sample") === "error"
         ? code !== null && Object.hasOwn(ERROR_CODE, code)
@@ -226,6 +234,8 @@ interface SampleFault {
   readonly match?: Record<string, unknown>;
   readonly code?: ErrorCode;
   readonly hold?: boolean;
+  readonly after?: boolean;
+  readonly reasonKey?: string;
 }
 
 interface SampleCallKey {
@@ -286,9 +296,12 @@ async function viaHook(
     });
   }
   try {
-    return await (fault?.code === undefined
-      ? run(req)
-      : rejectWith(appError(fault.code)));
+    if (fault?.code === undefined) return await run(req);
+    if (fault.after) await run(req);
+    const error = appError(fault.code);
+    if (fault.reasonKey !== undefined)
+      error.fields = [{ field: "destination", reason_key: fault.reasonKey }];
+    return await rejectWith(error);
   } finally {
     call.done = true;
   }
@@ -297,7 +310,7 @@ async function viaHook(
 export function sampleCommands(
   storage: Storage,
   options: SampleOptions,
-): WritingCommands {
+): WritingCommands & { backup: BackupSample } {
   const stored = storage.getItem(STORAGE_KEY);
   const state: SampleState =
     stored === null
@@ -370,11 +383,28 @@ export function sampleCommands(
     }
   }
 
-  let lastOpened: VaultLastTarget | null = null;
+  const backup = sampleBackup(storage, options.backup ?? {}, () =>
+    state.stories.map(({ story }) => ({
+      id: story.story_id,
+      title: story.title,
+    })),
+  );
+  let missing = options.backup?.missing;
+  let lastOpened: VaultLastTarget | null =
+    missing === undefined
+      ? null
+      : { vault_folder: backup.folder(), folder_exists: false };
   const commands: WritingCommands = {
     vaultLastGet: () =>
       Promise.resolve({ last_opened: lastOpened, last_attempt: lastOpened }),
     vaultOpen: ({ vault_folder }) => {
+      if (missing === "no-workspace" && vault_folder === null) {
+        return rejectWith(appError("vault.not_found"));
+      }
+      backup.open(vault_folder);
+      if (vault_folder !== null) {
+        missing = undefined;
+      }
       if (vault_folder !== null) {
         lastOpened = { vault_folder, folder_exists: true };
       }
@@ -384,9 +414,9 @@ export function sampleCommands(
         format_version: 1,
         unknown_capabilities: [],
         vault_status: {
-          folder_exists: true,
+          folder_exists: missing === undefined,
           vault_folder: lastOpened?.vault_folder ?? null,
-          folder_state: "ok",
+          folder_state: missing === undefined ? "ok" : "missing",
           folder_error: null,
           read_only: false,
           last_backup_utc_ms: null,
@@ -655,7 +685,10 @@ export function sampleCommands(
     // Bản mẫu không có nhật ký: nhận dấu rồi bỏ (P-B14).
     cfgActivityMark: (req) => once(req.op_id, () => ({ accepted: true })),
   };
-  return wrapSampleCommands(commands);
+  return {
+    ...wrapSampleCommands(commands),
+    backup: { ...backup, commands: wrapSampleCommands(backup.commands) },
+  };
 }
 
 export function wrapSampleCommands<Commands extends object>(

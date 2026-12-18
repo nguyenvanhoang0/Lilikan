@@ -4,6 +4,8 @@
      trang (tải lại một tuyến) thì giữ trang đó. -->
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
+  import type { BackupSample } from "../lib/bridge/backup-commands";
+  import SettingsPage from "../lib/features/settings/SettingsPage.svelte";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import type { SearchCommands, SearchHint } from "../lib/bridge/search";
   import SearchPage from "../lib/features/search/SearchPage.svelte";
@@ -64,13 +66,14 @@
   interface Props {
     commands: WritingCommands;
     searchCommands: SearchCommands | null;
+    backupSample?: BackupSample;
     // `location.hash` lúc mở app; sau đó tuyến đổi theo sự kiện hashchange.
     initialHash: string;
     // Ba nút và tiêu đề của dải khung riêng (P-B23).
     frame: WindowFrame;
   }
 
-  let { commands, searchCommands, initialHash, frame }: Props = $props();
+  let { commands, searchCommands, backupSample, initialHash, frame }: Props = $props();
 
   const shelfAdapter = libraryAdapter(untrack(() => commands));
   let shelfLoad = 0;
@@ -126,6 +129,9 @@
   let vaultLookupError = $state<unknown>(null);
   let vaultTargets = $state<VaultLastGetRes | null>(null);
   let workspaceOpened = $state(false);
+  let vaultFolder = $state<string | null>(null);
+  let settingsReturn = $state.raw<Route>({ page: "library" });
+  let settingsReturnLabel = $state(t("settings.page.return_library"));
   const vaultGate = $derived(
     phase === "closed" || phase === "locked" || phase === "missing"
       ? phase
@@ -153,6 +159,8 @@
     inSearch && lastStudio ? routeHref(lastStudio) : undefined,
   );
 
+  const settingsHref = routeHref({ page: "settings" });
+  const inSettings = $derived(route.page === "settings");
   // Vỏ có thanh điều hướng: kho đã mở và không ở trang thử lệnh.
   const inShell = $derived(route.page !== "vault_status" && phase === "ready");
   const inLibrary = $derived(
@@ -167,6 +175,12 @@
       ? [t("shell.nav.library")]
       : inShell && inSearch
         ? [t("shell.nav.search")]
+        : inShell && inSettings
+          ? [
+              t("shell.nav.settings"),
+              t("settings.page.data"),
+              t("settings.backup.tab"),
+            ]
         : [t("shell.frame.app_name")],
   );
 
@@ -228,6 +242,15 @@
   }
 
   function show(next: Route) {
+    if (next.page === "settings" && route.page !== "settings") {
+      settingsReturn = route;
+      settingsReturnLabel =
+        route.page === "studio"
+          ? t("settings.page.return_writing")
+          : route.page === "story" || route.page === "volume"
+            ? t("settings.page.return_previous")
+            : t("settings.page.return_library");
+    }
     // Dải 2d thuộc đích mở đầu. Chỉ kết thúc khi tuyến mới thật sự được nhận.
     if (
       phase === "ready" &&
@@ -282,12 +305,12 @@
     startError = null;
     try {
       const resume = await findStartupResume(commands);
-      if (resume !== null) {
+      if (resume !== null && route.page !== "settings") {
         startupResume = resume;
         route = { page: "studio", target: resume.target };
         lastStudio = route;
         replaceRoute(route);
-      } else if (reopening) {
+      } else if (reopening && route.page !== "settings") {
         route = { page: "library" };
         replaceRoute(route);
       }
@@ -360,6 +383,7 @@
         return;
       }
       workspaceOpened = true;
+      vaultFolder = opened.vault_status.vault_folder;
       if (
         !opened.vault_status.folder_exists ||
         opened.vault_status.folder_state === "missing"
@@ -462,6 +486,7 @@
               : null
             : (vaultTargets?.last_attempt?.vault_folder ?? null)}
           {workspaceOpened}
+          {backupSample}
           openingVault={activeVaultAction !== null}
           {vaultLookupError}
           canRetry={retryFolder !== null}
@@ -486,10 +511,21 @@
         {inSearch}
         {inStudio}
         {writeHref}
+        {settingsHref}
+        {inSettings}
       />
     </div>
-    <main class="content" class:search-content={inSearch}>
-      {@render page()}
+    <main class="content" class:search-content={inSearch} class:settings={inSettings}>
+      {#if !inSettings}{@render page()}{/if}
+      <SettingsPage
+        active={inSettings}
+        sample={backupSample}
+        {vaultFolder}
+        returnLabel={settingsReturnLabel}
+        onreturn={() => navigate(settingsReturn)}
+        onopen={(folder: string) =>
+          void start({ op_id: newOpId(), vault_folder: folder }, "library")}
+      />
     </main>
   </div>
 {/if}
@@ -661,6 +697,11 @@
 
   .gate p {
     margin: 0;
+  }
+
+  .content.settings {
+    max-inline-size: none;
+    padding: 0;
   }
 
   .content {

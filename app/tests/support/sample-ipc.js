@@ -13,8 +13,8 @@ export function sampleIpc(evaluate = (run, arg) => run(arg)) {
   return {
     hold: (command, callNumber, match) =>
       addFault({ command, callNumber, match, hold: true }),
-    fail: (command, callNumber, code) =>
-      addFault({ command, callNumber, code }),
+    fail: (command, callNumber, code, extras = {}) =>
+      addFault({ command, callNumber, code, ...extras }),
     held: () =>
       evaluate(() =>
         globalThis.lilikanSample.held.map(({ command, callNumber }) => ({

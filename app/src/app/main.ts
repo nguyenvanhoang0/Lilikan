@@ -58,9 +58,10 @@ if (incidentWindow && (incident === "crash" || incident === "unresponsive")) {
   narrowLayout.addEventListener("change", applyShellAppearance);
 
   // Trong cửa sổ Tauri dùng lõi thật; trên trình duyệt dùng bộ lệnh mẫu cùng kiểu, dữ liệu giữ theo tab.
-  const commands = desktop
-    ? TAURI_COMMANDS
+  const sample = desktop
+    ? undefined
     : sampleCommands(sessionStorage, sampleOptionsFor(location.search));
+  const commands = sample ?? TAURI_COMMANDS;
   // Mọi đường đóng (Alt+F4, nút Đóng của dải khung, thanh tác vụ) chờ cùng cổng kết phiên; dải khung báo khi
   // cổng chạy lâu (P-B23).
   const closeWindow = trackClose(requestWindowClose);
@@ -84,6 +85,7 @@ if (incidentWindow && (incident === "crash" || incident === "unresponsive")) {
     props: {
       commands,
       searchCommands: desktop ? null : sampleSearchCommands(params),
+      backupSample: sample?.backup,
       initialHash: location.hash,
       frame: windowFrame(closeWindow),
     },
