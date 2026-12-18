@@ -55,7 +55,7 @@ MHT-02, MHT-06, MHT-13.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Vùng tạm từ ZIP, gửi lại và hủy
 - [ ] Bộ kiểm đầy đủ, Bàn giao
@@ -70,3 +70,13 @@ MHT-02, MHT-06, MHT-13.
 Adapter và hộp chọn (P-B24); định dạng tệp rời .docx, .md, .txt.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 4/4 mục phiếu + 1/1 mục Rust. Đọc thêm phần nội dung công việc của P-A36, quyết định B2 ở PR #279 và PR TL #375 để xác định phạm vi N1 và lượt nối IPC. Đối chiếu P-A26 (Bất biến, Bảng ca, Bàn giao), các đoạn liên quan trong `import/{staging,archive,apply,resume}.rs`, `import/apply/receipts.rs`, bộ thử ZIP và gửi lại, cùng hạ tầng điểm ngắt và lỗi tệp để đặt biên ca đỏ. Tra mẫu PR, phần Bàn giao và Phiếu Cơ chế của `phieu-viec.md`, quyền sở hữu N1 và các dòng danh mục về nhập gói để kiểm quy trình và hợp đồng.
+- **Đã xong** Nhận phiếu ở `1dbdd9b`; đã nộp [kế hoạch bảy ca trên PR nháp #379](https://github.com/nguyenvanhoang0/Lilikan/pull/379#issuecomment-7829835047).
+- **Kiểm** Cổng `bat-dau` đạt trên `main` tại `4f2a94a`. Ca đỏ và bộ kiểm đầy đủ thuộc phiên viết mã.
+- **Còn mở** Chờ «Xác nhận kế hoạch» trước ca đỏ và triển khai. P-B24 kiểm IPC sau khi P-A36 lên `main`.
+- **Tiêu hao** 1 phiên. Môi trường không cung cấp số đo hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án**
+
+Khi gửi lại cùng `job_id` sau khi dọn vùng tạm, đề xuất nhận diện cùng ZIP bằng dấu byte nén. ZIP được đóng nén lại dù giữ nguyên manifest được xem là nguồn khác. TL xác nhận cách hiểu này?
