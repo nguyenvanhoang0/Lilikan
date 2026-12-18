@@ -37,15 +37,15 @@ Chỉ các mã MHT (MHT-02, MHT-05). Thế hệ do bản Lilikan cũ công bố 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Thêm trường và nối mọi đường trả
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Thêm trường và nối mọi đường trả
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Hai thế hệ công bố ở 1.000 và 2.000 ms (đồng hồ thử P-A14): đọc trạng thái trả theo thứ tự công bố với đúng hai giờ đó.
-- [ ] Đóng rồi mở lại kho: giờ của từng thế hệ không đổi.
-- [ ] Lượt sao lưu trả thế hệ vừa công bố và lượt gửi lại cùng việc trả cùng `published_utc_ms`.
+- [x] Hai thế hệ công bố ở 1.000 và 2.000 ms (đồng hồ thử P-A14): đọc trạng thái trả theo thứ tự công bố với đúng hai giờ đó.
+- [x] Đóng rồi mở lại kho: giờ của từng thế hệ không đổi.
+- [x] Lượt sao lưu trả thế hệ vừa công bố và lượt gửi lại cùng việc trả cùng `published_utc_ms`.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
