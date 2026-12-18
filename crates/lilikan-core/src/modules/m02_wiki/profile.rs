@@ -260,7 +260,8 @@ fn validated_types<'a>(
     Ok(codes)
 }
 
-fn read_types(conn: &Connection, id: Uuid) -> Result<Vec<String>, AppError> {
+/// Đọc mã nhãn của hồ sơ theo thứ tự mã.
+pub(super) fn read_types(conn: &Connection, id: Uuid) -> Result<Vec<String>, AppError> {
     let mut types = conn.prepare(
         "SELECT type_code FROM wiki_profile_types WHERE profile_id = ?1 ORDER BY type_code",
     )?;
