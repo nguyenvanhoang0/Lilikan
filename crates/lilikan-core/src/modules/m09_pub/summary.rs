@@ -32,6 +32,17 @@ pub struct ProgressSummary {
     pub unbound_publications: Vec<Uuid>,
 }
 
+// Giữ cùng điều kiện Chương và Quyển còn trong mạch như danh sách N2.
+const ACTIVE_CHAPTERS: &str = "
+    SELECT cp.chapter_id, cp.sort_key
+    FROM chapter_placements cp
+    JOIN chapters c USING (chapter_id)
+    JOIN objects o ON o.object_id = c.chapter_id
+    LEFT JOIN volumes v ON v.volume_id = cp.volume_id
+    LEFT JOIN objects vo ON vo.object_id = v.volume_id
+    WHERE cp.context_id = ?1 AND c.detached = 0 AND o.lifecycle = 'active' AND o.presence = 'present'
+      AND (cp.volume_id IS NULL OR (v.detached = 0 AND vo.lifecycle = 'active' AND vo.presence = 'present'))";
+
 /// Đọc lịch sử đúng mốc ở đích, kể cả khi tính năng tắt hoặc Chương lưu trữ.
 /// Đích khác Truyện hay Chương ngoài nhánh trả `notfound.object`.
 pub fn list_publications(
@@ -72,7 +83,8 @@ pub fn list_publications(
     })
 }
 
-/// Đọc tổng hợp, Chương trong kho và bản cập nhật chờ đăng, kể cả khi tính năng tắt.
+/// Đọc tiến độ và kho của Chương còn trong mạch, cả khi tính năng tắt.
+/// Số đã đăng và danh sách chưa gắn bản giữ cả lịch sử đã rời mạch.
 /// Đích ngoài Truyện hoặc ngữ cảnh ngoài nhánh chính trả `notfound.object`.
 pub fn summarize_progress(
     vault: &Vault,
@@ -84,11 +96,12 @@ pub fn summarize_progress(
         target_in_context(conn, context_id, target_id)?;
         let scope = params![context_id.to_bytes(), language_tag, target_id.as_bytes()];
         let (draft_done, edited) = conn.query_row(
-            "SELECT count(DISTINCT CASE WHEN stage_code = 'draft_done' THEN chapter_id END),
+            &format!("WITH active_chapters AS ({ACTIVE_CHAPTERS})
+             SELECT count(DISTINCT CASE WHEN stage_code = 'draft_done' THEN chapter_id END),
                     count(DISTINCT CASE WHEN stage_code = 'edited' THEN chapter_id END)
-             FROM work_progress
+             FROM work_progress JOIN active_chapters USING (chapter_id)
              WHERE context_id = ?1 AND language_tag = ?2 AND revoked_utc_ms IS NULL
-               AND stage_code IN ('draft_done', 'edited')",
+               AND stage_code IN ('draft_done', 'edited')"),
             params![context_id.to_bytes(), language_tag],
             |row| Ok((row.get(0)?, row.get(1)?)),
         )?;
@@ -108,9 +121,10 @@ pub fn summarize_progress(
             .collect::<Result<_, _>>()?;
 
         // Chọn mốc hiện hành như N2, rồi mới lọc đích. Lọc đích trước có thể hồi sinh mốc cũ.
+        // Phiên bản và chuỗi cha cùng bản giữ được thứ tự kể cả khi đồng hồ lùi hoặc dựng lại kho.
         let mut ready = conn.prepare(
-            "WITH current_ready AS (
-                SELECT progress_id, chapter_id, revision_id,
+            &format!("WITH active_chapters AS ({ACTIVE_CHAPTERS}), current_ready AS (
+                SELECT progress_id, chapter_id, doc_id, revision_id,
                        row_number() OVER (PARTITION BY chapter_id
                            ORDER BY confirmed_utc_ms DESC, progress_id DESC) AS rank
                 FROM work_progress
@@ -118,12 +132,36 @@ pub fn summarize_progress(
                   AND stage_code = 'ready' AND revoked_utc_ms IS NULL
              )
              SELECT r.chapter_id, p.publication_id IS NULL,
-                    COALESCE(p.unbound = 0 AND NOT EXISTS (
-                        SELECT 1 FROM pub_record_revisions rev
-                        WHERE rev.publication_id = p.publication_id AND rev.revision_id = r.revision_id
+                    COALESCE(p.unbound = 0 AND EXISTS (
+                        SELECT 1 FROM pub_record_revisions entry
+                        JOIN doc_revisions bound USING (revision_id)
+                        JOIN doc_versions bound_version ON bound_version.version_id = bound.version_id
+                        WHERE entry.publication_id = p.publication_id AND entry.doc_id = r.doc_id
+                          AND (candidate_version.version_no > bound_version.version_no
+                               OR (candidate.version_id = bound.version_id AND EXISTS (
+                                   WITH RECURSIVE ancestors(revision_id) AS (
+                                       VALUES (candidate.parent_revision_id)
+                                       UNION
+                                       SELECT parent.parent_revision_id
+                                       FROM ancestors JOIN doc_revisions parent USING (revision_id)
+                                       WHERE parent.doc_id = r.doc_id AND parent.context_id = ?1
+                                         AND parent.version_id = candidate.version_id
+                                         AND parent.parent_revision_id IS NOT NULL
+                                   )
+                                   SELECT 1 FROM ancestors WHERE revision_id = bound.revision_id
+                               )))
+                    ) AND NOT EXISTS (
+                        SELECT 1 FROM pub_record_revisions entry
+                        JOIN pub_records prior USING (publication_id)
+                        WHERE entry.doc_id = r.doc_id AND entry.revision_id = r.revision_id
+                          AND prior.context_id = ?1 AND prior.chapter_id = r.chapter_id
+                          AND prior.language_tag = ?2 AND prior.target_id = ?3
+                          AND prior.record_kind = 'publish' AND prior.edition_id IS NULL
                     ), 0)
              FROM current_ready r JOIN pub_readiness pr USING (progress_id)
-             JOIN chapter_placements cp ON cp.context_id = ?1 AND cp.chapter_id = r.chapter_id
+             JOIN active_chapters cp USING (chapter_id)
+             JOIN doc_revisions candidate USING (revision_id)
+             JOIN doc_versions candidate_version ON candidate_version.version_id = candidate.version_id
              LEFT JOIN pub_records p ON p.publication_id = (
                  SELECT latest.publication_id FROM pub_records latest
                  WHERE latest.context_id = ?1 AND latest.language_tag = ?2
@@ -132,7 +170,7 @@ pub fn summarize_progress(
                  ORDER BY latest.published_utc_ms DESC, latest.publication_id DESC LIMIT 1
              )
              WHERE r.rank = 1 AND pr.target_id = ?3
-             ORDER BY cp.sort_key, r.chapter_id",
+             ORDER BY cp.sort_key, r.chapter_id"),
         )?;
         let mut backlog = Vec::new();
         let mut pending_updates = Vec::new();

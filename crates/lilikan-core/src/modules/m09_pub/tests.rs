@@ -11,7 +11,6 @@ use crate::{
     foundation::{
         n1_vault::{
             archive::{ArchiveOperation, restore},
-            object_registry::create_object,
             storage::{DbFile, Vault},
         },
         n2_library::{
@@ -54,16 +53,16 @@ impl Fixture {
             story_id,
             context_id,
         };
-        fixture.set_enabled(true);
+        fixture.set_enabled(ScopeTarget::Story(story_id), true);
         fixture
     }
 
-    fn set_enabled(&self, enabled: bool) {
+    fn set_enabled(&self, target: ScopeTarget, enabled: bool) {
         cfg_module_set(
             &self.vault,
             CfgModuleSetReq {
                 op_id: OpId::new(),
-                target: ScopeTarget::Story(self.story_id),
+                target,
                 change: ModuleChange::Feature {
                     feature_key: "lib.pub".into(),
                     enabled: enabled.into(),
@@ -221,37 +220,6 @@ impl Fixture {
             .unwrap();
     }
 
-    fn seed_target(&self, name: &str, is_default: bool) -> Uuid {
-        let id = Uuid::new_v4();
-        self.vault
-            .write(DbFile::Workspace, |tx| {
-                create_object(tx, id, "pub_target", Some(self.story_id.0), 3)?;
-                tx.execute(
-                "INSERT INTO pub_targets (target_id, story_id, name, is_default, created_utc_ms)
-                 VALUES (?1, ?2, ?3, ?4, 3)",
-                params![id.as_bytes(), self.story_id.to_bytes(), name, is_default],
-            )?;
-                Ok(())
-            })
-            .unwrap();
-        id
-    }
-
-    fn seed_unbound(&self, scope: PublicationScope<'_>) -> Uuid {
-        let id = Uuid::new_v4();
-        self.vault.write(DbFile::Workspace, |tx| {
-            tx.execute(
-                "INSERT INTO pub_records
-                   (publication_id, context_id, chapter_id, target_id, language_tag, published_utc_ms, unbound)
-                 VALUES (?1, ?2, ?3, ?4, ?5, 20, 1)",
-                params![id.as_bytes(), scope.context_id.to_bytes(), scope.chapter_id.to_bytes(),
-                        scope.target_id.as_bytes(), scope.language_tag],
-            )?;
-            Ok(())
-        }).unwrap();
-        id
-    }
-
     fn unbound(&self, publication: Uuid) -> Option<bool> {
         self.vault
             .read(DbFile::Workspace, |conn| {
@@ -322,7 +290,7 @@ fn counts_the_specified_progress_and_backlog() {
 #[test]
 fn reports_an_update_separately_and_keeps_the_published_revision() {
     let f = Fixture::new();
-    let target = f.seed_target("Đích", true);
+    let target = create_target(&f.vault, f.story_id, "Đích", 3).unwrap();
     for _ in 0..7 {
         f.chapter();
     }
@@ -473,13 +441,65 @@ fn archives_and_restores_volume_progress_without_changing_publication_history() 
 fn records_a_confirmed_publication_without_a_revision() {
     let f = Fixture::new();
     let (chapter, _) = f.chapter();
-    let target = f.seed_target("Đích", true);
+    let target = create_target(&f.vault, f.story_id, "Đích", 3).unwrap();
     let scope = f.scope(chapter, target, "vi");
     let publication = record_publication(&f.vault, scope, &[], 20).unwrap();
     assert_eq!(f.unbound(publication), Some(true));
     let summary = f.summary(target, "vi");
     assert_eq!(summary.published, 1);
     assert_eq!(summary.unbound_publications, vec![publication]);
+}
+
+// Quyết định TL P-M24: chờ gắn bản mới nhất; gắn lần cũ giữ mốc đại diện mới hơn.
+#[test]
+fn latest_unbound_publication_defers_updates_and_old_binding_keeps_n2_marker() {
+    for bind_ready in [false, true] {
+        let f = Fixture::new();
+        let target = create_target(&f.vault, f.story_id, "Đích", 3).unwrap();
+        let (chapter, v1) = f.chapter();
+        let scope = f.scope(chapter, target, "vi");
+        let v2 = f.fork_version(v1, 10);
+        let v3 = f.fork_version(v2, 12);
+        let old = record_publication(&f.vault, scope, &[], 15).unwrap();
+        record_publication(&f.vault, scope, &[v2], 20).unwrap();
+        let latest = record_publication(&f.vault, scope, &[], 25).unwrap();
+        confirm_readiness(&f.vault, scope, v3, 26).unwrap();
+        assert_eq!(
+            f.summary(target, "vi"),
+            ProgressSummary {
+                published: 1,
+                unbound_publications: vec![latest, old],
+                ..ProgressSummary::default()
+            }
+        );
+
+        let bound = if bind_ready { v3 } else { v2 };
+        bind_publication(&f.vault, latest, &[bound], 30).unwrap();
+        let after_latest = f.summary(target, "vi");
+        assert_eq!(after_latest.unbound_publications, vec![old]);
+        assert_eq!(
+            after_latest.pending_updates,
+            if bind_ready { vec![] } else { vec![chapter] }
+        );
+        bind_publication(&f.vault, old, &[v1], 35).unwrap();
+        assert_eq!(
+            f.summary(target, "vi"),
+            ProgressSummary {
+                unbound_publications: vec![],
+                ..after_latest
+            }
+        );
+        let published = f
+            .vault
+            .read(DbFile::Workspace, |conn| {
+                Ok(current_progress(conn, f.context_id, chapter, "vi")?
+                    .into_iter()
+                    .find(|row| row.stage_code == "published"))
+            })
+            .unwrap()
+            .unwrap();
+        assert_eq!(published.revision_id, Some(bound.revision_id));
+    }
 }
 
 // Nghiệm thu P-M24: bổ sung bản vào cùng ID, lưu thứ tự, và giữ lịch sử khi lỗi giữa chừng.
@@ -489,9 +509,9 @@ fn binds_exact_revisions_to_the_existing_publication_atomically() {
     let (chapter, first) = f.chapter();
     let second_doc = f.attach_doc(chapter, "vi");
     let second = f.save(second_doc, "Phần hai");
-    let target = f.seed_target("Đích", true);
+    let target = create_target(&f.vault, f.story_id, "Đích", 3).unwrap();
     let scope = f.scope(chapter, target, "vi");
-    let publication = f.seed_unbound(scope);
+    let publication = record_publication(&f.vault, scope, &[], 20).unwrap();
     let revisions = [second, first];
 
     f.vault.write(DbFile::Workspace, |tx| {
@@ -545,8 +565,9 @@ fn binds_exact_revisions_to_the_existing_publication_atomically() {
 #[test]
 fn switches_the_default_target_in_one_transaction() {
     let f = Fixture::new();
-    let a = f.seed_target("A", true);
-    let b = f.seed_target("B", false);
+    let a = create_target(&f.vault, f.story_id, "A", 3).unwrap();
+    let b = create_target(&f.vault, f.story_id, "B", 4).unwrap();
+    assert_eq!(f.default_target(), Some(a));
     f.vault
         .write(DbFile::Workspace, |tx| {
             tx.execute_batch(
@@ -590,7 +611,7 @@ fn switches_the_default_target_in_one_transaction() {
 #[test]
 fn keeps_progress_and_publications_separate_by_language() {
     let f = Fixture::new();
-    let target = f.seed_target("Đích", true);
+    let target = create_target(&f.vault, f.story_id, "Đích", 3).unwrap();
     let (chapter, vi) = f.chapter();
     let en_doc = f.attach_doc(chapter, "en");
     let en = f.save(en_doc, "English");
@@ -635,13 +656,13 @@ fn keeps_progress_and_publications_separate_by_language() {
 fn keeps_reading_and_blocks_writes_when_the_feature_is_off() {
     let f = Fixture::new();
     let (chapter, rev) = f.chapter();
-    let a = f.seed_target("A", true);
-    let b = f.seed_target("B", false);
+    let a = create_target(&f.vault, f.story_id, "A", 3).unwrap();
+    let b = create_target(&f.vault, f.story_id, "B", 4).unwrap();
     let scope = f.scope(chapter, a, "vi");
-    let publication = f.seed_unbound(scope);
+    let publication = record_publication(&f.vault, scope, &[], 20).unwrap();
     let progress = confirm_readiness(&f.vault, scope, rev, 15).unwrap();
-    f.set_enabled(false);
-    let codes = [
+    f.set_enabled(ScopeTarget::Story(f.story_id), false);
+    let errors = [
         create_target(&f.vault, f.story_id, "C", 40).err(),
         rename_target(&f.vault, a, "Đổi tên").err(),
         set_default_target(&f.vault, b).err(),
@@ -649,12 +670,43 @@ fn keeps_reading_and_blocks_writes_when_the_feature_is_off() {
         revoke_readiness(&f.vault, progress, 40).err(),
         record_publication(&f.vault, scope, &[rev], 40).err(),
         bind_publication(&f.vault, publication, &[rev], 40).err(),
-    ]
-    .map(|err| err.map(|err| err.code));
-    assert_eq!(codes, std::array::from_fn(|_| Some("module.off".into())));
+    ];
+    for error in errors {
+        let error = error.expect("Publishing mutation must reject a disabled feature");
+        assert_eq!(error.code, "module.off");
+        assert_eq!(error.detail.as_deref(), Some("lib.pub"));
+    }
     assert_eq!(f.summary(a, "vi").unbound_publications, vec![publication]);
     assert_eq!(
         list_publications(&f.vault, scope).unwrap()[0].revisions,
         None
     );
+}
+
+// Duyệt P-M24: bật lại ở Quyển cho thao tác mốc theo nơi Chương đang đặt.
+#[test]
+fn re_enables_chapter_writes_in_a_volume_with_its_own_setting() {
+    let f = Fixture::new();
+    let volume = f.volume();
+    let (in_volume, volume_rev) = f.chapter_in(Some(volume));
+    let (outside, story_rev) = f.chapter();
+    let target = create_target(&f.vault, f.story_id, "Đích", 4).unwrap();
+    let volume_scope = f.scope(in_volume, target, "vi");
+    let story_scope = f.scope(outside, target, "vi");
+
+    f.set_enabled(ScopeTarget::Story(f.story_id), false);
+    let error = confirm_readiness(&f.vault, volume_scope, volume_rev, 15).unwrap_err();
+    assert_eq!(error.code, "module.off");
+    f.set_enabled(ScopeTarget::Volume(volume), true);
+    confirm_readiness(&f.vault, volume_scope, volume_rev, 20).unwrap();
+    let error = confirm_readiness(&f.vault, story_scope, story_rev, 20).unwrap_err();
+    assert_eq!(error.code, "module.off");
+    let error = rename_target(&f.vault, target, "Đổi tên").unwrap_err();
+    assert_eq!(error.code, "module.off");
+    assert_eq!(f.summary(target, "vi").backlog, vec![in_volume]);
+
+    f.set_enabled(ScopeTarget::Story(f.story_id), true);
+    confirm_readiness(&f.vault, story_scope, story_rev, 25).unwrap();
+    rename_target(&f.vault, target, "Đích mới").unwrap();
+    assert_eq!(f.summary(target, "vi").backlog, vec![in_volume, outside]);
 }
