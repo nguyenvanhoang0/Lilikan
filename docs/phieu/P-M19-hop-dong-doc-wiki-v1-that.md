@@ -35,11 +35,11 @@ Bên đọc Wiki (đợt 4) gọi `WikiProvider` trên kho thật và nhận đ�
 ## Hợp đồng
 
 - Cài `WikiProvider<Transaction>` (và đọc trên `Connection` nếu trait cho phép) trong M2; chạy trong giao dịch của bên gọi, không mở giao dịch riêng.
-- `profile_get`: 1–500 ID, ngoài cận `input.invalid`; ID đã gộp trả hồ sơ đích; ID không có vào `missing`.
+- `profile_get`: 1–500 ID, ngoài cận `input.invalid`; ID đã gộp trả hồ sơ đích và lấy `names` từ đích. ID không có vào `missing`.
 - `find_by_name`: khớp trọn chuỗi sau bỏ dấu v1 trên tên chính và bí danh đã xác nhận, trong phạm vi; trả mọi ứng viên, không chọn hộ; `limit` mặc định 20.
-- `profiles_list`: lọc theo nhãn khi danh sách nhãn có phần tử. Con trỏ ổn định khi chèn giữa hai trang và dùng cùng khóa `(bo_dau(title), title, id)` với thứ tự xếp. `limit` mặc định 50, nhận 1–500. Ngoài cận trả `input.invalid` cho trường `limit`.
-- `resolve`: ID hiện hành sau gộp.
-- Wiki tắt ở phạm vi (`wiki.prof`): mọi phương thức trả `contract.provider_off`.
+- `profiles_list`: liệt kê trong phạm vi yêu cầu và lọc theo nhãn khi danh sách nhãn có phần tử. Con trỏ ổn định khi chèn giữa hai trang và dùng cùng khóa `(bo_dau(title), title, id)` với thứ tự xếp. `limit` mặc định 50, nhận 1–500. Ngoài cận trả `input.invalid` cho trường `limit`.
+- `resolve`: ID hiện hành sau gộp, giữ nguyên ID lạ.
+- Wiki tắt ở phạm vi (`wiki.prof`): trả `contract.provider_off` theo phạm vi yêu cầu hoặc phạm vi sở hữu của hồ sơ hiện hành. Yêu cầu chỉ có ID lạ giữ kết quả tra ID đã nêu.
 - Hồ sơ Lưu trữ: theo `wiki.v1.toml`; tệp không nói thì không trả ở `find_by_name`, `profiles_list`, vẫn trả ở `profile_get` và `resolve`; ghi lựa chọn vào Bàn giao.
 
 ## Miền hỗ trợ
@@ -68,19 +68,17 @@ Lệnh Tauri; gợi ý tên trong bản văn; thay bản giả ở bộ thử c�
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu + 5/5 mục tiếp tục + 4/4 mục phiếu + 1/1 mục Rust. Đọc thêm khung Bàn giao, danh sách tự duyệt L2, PR #336, #320 và quyết định TL trên #359. Tra JSON mẫu, Schema, DDL, danh mục và các đoạn M18 về tạo/đổi tên, chuyển hướng, cấu hình Wiki để kiểm cách chiếu dữ liệu thật.
-- **Đã xong** Bốn phương thức chạy trên kết nối/giao dịch của bên gọi (mã ở `7455803`). Thẻ bỏ đúng hàng `primary` trùng chữ gốc với `title`. Tên chính vẫn tìm được và bí danh đã xác nhận của hồ sơ gộp tra về đích.
-- **Kiểm** 5 ca Wiki đạt, gồm đối chiếu từng kết quả mẫu qua JSON Schema. Đạt bộ Rust (997 đạt, 3 bỏ qua), SQLite, hợp đồng, các `tools/check_*.py` và ba lệnh pnpm. Cloud dùng thư viện Tauri đã có sẵn vì `setup_env.sh` cần `sudo`. Nhật ký ca đỏ và CI ở PR #359.
-- **Còn mở** Kết quả CI của commit hiện tại theo dõi trên PR #359. Các phiếu đợt 4 tiếp tục nối bên gọi.
-- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo. Hai phiên.
+- **Đã đọc** 6/6 mục bước + 4/4 mục phiếu. Đọc thêm báo cáo vòng 1 và quyết định TL trên #359, Hợp đồng giao tiếp §7 và truy vấn tham chiếu Wiki để đối chiếu khóa xếp, cận trang và điều kiện lọc.
+- **Đã xong** Phân trang dùng khóa `(bo_dau(title), title, id)` và áp bộ lọc nhãn khi có lựa chọn. Tra tên chọn một kết quả cho mỗi hồ sơ rồi xếp theo độ khớp và ID trước khi cắt giới hạn. Trang nhận `limit` 1–500. Trường `names` lấy từ hồ sơ đích. Tra ID lạ giữ kết quả theo hợp đồng.
+- **Kiểm** `cargo test -p lilikan-core modules::m02_wiki::tests::wiki_reader` đỏ đúng 4 ca trên `a10be0b` trước khi sửa. Sau sửa, 90/90 ca M2 đạt. Bộ Rust đầy đủ (1.002 đạt, 3 bỏ qua), SQLite, hợp đồng, `tools/check_*.py` và ba lệnh pnpm đạt.
+- **Còn mở** Xem nghiệm thu CI Windows và phản hồi vòng duyệt trên PR #359.
+- **Tiêu hao** Ba phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo.
 
 **Tự kiểm §4**
 
-1. Đã đọc quyết định TL trên PR và phiếu. Quy tắc tên chính đã có ca trên dữ liệu thật cả khi chuyển hướng.
-2. Ca đỏ chạy trên bản giả trước khi cài provider. Ca phân trang kiểm thêm độ nhạy với `OFFSET` khi commit chèn giữa hai trang.
-3. Lõi đọc áp dụng cùng một quy tắc chiếu thẻ, kiểm cờ và theo chuyển hướng trên dữ liệu thật.
-4. Các hành vi đã chốt có ca tương ứng. Hồ sơ Lưu trữ vẫn đọc qua ID và được loại khỏi tìm kiếm, danh sách.
+1. Đã đọc báo cáo duyệt mới nhất và các quyết định của TL trên PR.
+2. Ca đỏ tái hiện trang tiếng Việt, nhãn rỗng, bí danh bị cắt ở giới hạn 1 và giới hạn trang 0. Ca kề kiểm lượt chèn trước con trỏ, trùng tiêu đề, cận trang và tên chỉ khớp sau bỏ dấu.
+3. Cùng một khóa được dùng để xếp, so và sinh con trỏ. Xếp giữa hồ sơ sau khi đã chọn tên trong từng hồ sơ.
+4. Bộ thử giữ quy tắc ID lạ và tên đích sau gộp, đối chiếu bản giả theo tham số công bố và kiểm thẻ gộp/Lưu trữ bằng schema.
 
-**Câu hỏi cho chủ dự án**
-
-- `profile_get` xếp ID lạ vào `missing`. `resolve` giữ nguyên ID lạ. Hai yêu cầu theo ID không mang phạm vi nên chỉ kiểm `wiki.prof` khi tìm được phạm vi sở hữu. Nếu cần trả `contract.provider_off` cả khi toàn bộ ID đều lạ, TL cần chốt nguồn phạm vi của yêu cầu.
+**Câu hỏi cho chủ dự án** Đã chốt trên PR #359.
