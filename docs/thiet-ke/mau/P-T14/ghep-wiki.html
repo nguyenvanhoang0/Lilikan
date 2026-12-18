@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="vi" data-chu-de="sang">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lilikan · Ghép Wiki, hồ sơ và gợi ý</title>
+<!-- Dữ liệu mẫu tạm: Mùa gió chướng, Alex và các số đếm chỉ để thử mẫu, không phải hợp đồng. -->
+<style>
+:root { --bg:#f3f5f2; --bg2:#e9eee9; --surface:#fff; --ink:#20302a; --muted:#58655e; --line:#c6d0c9; --ctl:#77857d; --accent:#325f4b; --sel:#e3eae4; --onAccent:#fff; --ink2:var(--ink); --line2:var(--bg2); --color-toast:var(--sel) }
+[data-chu-de="giay"] { --bg:#f4efe3; --bg2:#efe9db; --surface:#fffaee; --ink:#2c332a; --muted:#5c6558; --line:#d6cdbb; --ctl:#7a8274; --accent:#3c624f; --sel:#e6e2d0 }
+[data-chu-de="nga"] { --bg:#faf8f0; --bg2:#f2f4ec; --surface:#fffcf4; --ink:#26382c; --muted:#5f6f62; --line:#d4d9cc; --ctl:#7a887d; --accent:#3e6b56; --sel:#e9eee5 }
+[data-chu-de="dong"] { --bg:#eef2e8; --bg2:#e4eee3; --surface:#fcfaf4; --ink:#24312b; --muted:#56655c; --line:#c9d6c5; --ctl:#76857b; --accent:#3e6b56; --sel:#dae8dd }
+[data-chu-de="toi"] { color-scheme:dark; --bg:#19231f; --bg2:#141c18; --surface:#232f28; --ink:#e7efe8; --muted:#a9b8ad; --line:#476052; --ctl:#8c9c92; --accent:#abd2b8; --onAccent:#19231f; --sel:#2d4034 }
+[data-chu-de="tuong-phan"] { --high-fill:Highlight; --high-ink:HighlightText; --bg:Canvas; --bg2:Canvas; --surface:Canvas; --ink:CanvasText; --muted:CanvasText; --line:CanvasText; --ctl:ButtonText; --accent:LinkText; --sel:Highlight; --onAccent:Canvas }
+@media (forced-colors:active) {
+  :root[data-chu-de] { --bg:Canvas; --bg2:Canvas; --surface:Canvas; --ink:CanvasText; --muted:CanvasText; --line:CanvasText; --ctl:ButtonText; --accent:LinkText; --sel:Highlight; --onAccent:HighlightText }
+  [aria-pressed="true"], [aria-selected="true"], .primary { forced-color-adjust:none; color:HighlightText!important; background:Highlight!important }
+}
+* { box-sizing:border-box }
+body { margin:0 }
+[hidden] { display:none!important }
+:where(button,summary,input,select,a,[tabindex]):focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+:where(button,input,select) { font:inherit; color:inherit }
+button,summary { cursor:pointer }
+a { color:var(--accent); text-underline-offset:3px }
+.tkx { font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; color:var(--ink); background:var(--bg); min-height:100vh; line-height:1.45 }
+.tkx .tk-pg { max-width:1380px; margin:0 auto; padding:48px 30px 90px; display:flex; flex-direction:column; gap:36px }
+.tkx h1 { margin:0; font-family:'Source Serif 4',Georgia,serif; font-weight:500; font-size:38px; line-height:1.15 }
+.tkx h2 { margin:0 0 6px; font-size:21px; font-weight:600 }
+.tk-kick { margin:0 0 8px; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:600 }
+.tk-lead { margin:12px 0 0; font-size:15px; line-height:1.65; color:var(--ink2); max-width:1080px }
+.tk-sub { margin:0 0 14px; font-size:13.5px; line-height:1.6; color:var(--muted); max-width:1100px }
+.tk-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+.tk-box { border:1px solid var(--line); border-radius:14px; background:var(--surface) }
+.tk-app { font-size:14px; overflow:hidden; container-type:inline-size }
+.tk-app:has(details.actions[open]) { overflow:visible }
+.tk-app a { display:inline-flex; align-items:center; width:fit-content; min-width:24px; min-height:28px }
+.tk-note { font-size:12px; line-height:1.5; color:var(--muted) }
+.tk-top { display:flex; align-items:center; gap:14px; flex-wrap:wrap; justify-content:space-between; padding:14px 20px; border-bottom:1px solid var(--line); background:var(--bg2) }
+.tk-top .crumb { font-size:12px; color:var(--muted) }
+.tk-top h3 { margin:2px 0 0; font-size:19px; font-weight:600 }
+.tk-body { padding:16px 20px; display:grid; gap:14px; min-width:0 }
+.tk-body h4, .tk-body p { margin:0 }
+.tk-body h4 { font-size:15px }
+.tk-body small { font-size:12px; color:var(--muted) }
+.btn,.dd,summary { min-height:32px; padding:4px 10px; border:1px solid var(--ctl); border-radius:8px; background:var(--surface); color:var(--ink); font-size:14px }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; max-width:100%; white-space:normal; text-align:left }
+.btn:hover,.dd:hover,summary:hover { background:var(--line2) }
+.btn[aria-pressed="true"],.btn[aria-selected="true"],.dd:focus-visible { border-color:var(--accent); background:var(--sel) }
+.btn.primary { background:var(--accent); color:var(--onAccent); border-color:var(--accent); font-weight:600 }
+
+.btn:disabled { cursor:default; color:var(--muted); border-color:var(--line); background:var(--bg2) }
+[data-chu-de="tuong-phan"] :is([aria-pressed="true"],[aria-selected="true"],.btn.primary:not(:disabled)) {
+  background:var(--high-fill)!important; color:var(--high-ink)!important
+}
+[data-chu-de="tuong-phan"] [aria-selected="true"] small { color:inherit }
+@media (forced-colors:active) {
+  [aria-selected="true"] small { color:inherit!important }
+  .btn:disabled { color:GrayText!important; background:Canvas!important }
+}
+.seg { display:inline-flex; flex-wrap:wrap; border:1px solid var(--ctl); border-radius:9px; background:var(--surface); padding:2px; gap:2px }
+.seg .btn { border-color:transparent }
+.seg .btn:is([aria-selected="true"],[aria-pressed="true"]) { border-color:var(--accent) }
+.field { display:grid; gap:4px }
+.field input { min-height:34px; width:100%; padding:4px 10px; border:1px solid var(--ctl); border-radius:8px; background:var(--surface) }
+.icon { min-width:32px; min-height:32px; flex:none }
+.split { display:grid; grid-template-columns:minmax(0,1fr) minmax(240px,340px); gap:14px; align-items:start }
+.tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px }
+.tile,.sample-row { border:1px solid var(--line); border-radius:10px; padding:12px; display:grid; gap:6px; overflow-wrap:anywhere }
+.sample-row { grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:8px; position:relative }
+.sample-row > :first-child { min-width:0 }
+.sample-row .subline,.muted { color:var(--muted) }
+.sample-row .subline { display:block; font-size:12px }
+details > summary { width:fit-content; margin-bottom:4px }
+details.actions { position:relative }
+details.actions > summary { min-width:32px; text-align:center; list-style:none; font-weight:600 }
+details.actions > summary::-webkit-details-marker { display:none }
+details.actions > div { position:absolute; z-index:3; inset-inline-end:0; top:100%; display:grid; background:var(--surface); padding:4px; border:1px solid var(--ctl); border-radius:8px; min-width:190px; box-shadow:0 8px 20px color-mix(in srgb,var(--ink) 12%,transparent) }
+details.actions .btn { justify-content:start; border-color:transparent }
+.notice,.toast { border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:var(--bg2) }
+.toast { background:var(--color-toast); display:flex; gap:8px; flex-wrap:wrap; align-items:center }
+.route { border-radius:8px; border:1px solid var(--line); padding:8px 10px; background:var(--bg2); font-size:12px; color:var(--ink) }
+.sticky { position:sticky; top:0; z-index:2; background:var(--surface); padding:9px 0; border-bottom:1px solid var(--line) }
+.scroller { max-height:780px; overflow:auto; scroll-padding-block-start:100px }
+.app-queue { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px }
+.app-queue .sample-row { padding:7px 9px }
+.toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap }
+.square { display:inline-grid; place-items:center; width:32px; height:32px; flex:none; border:1px solid var(--line); border-radius:8px; color:var(--accent); background:var(--bg2) }
+.word { border:0; background:transparent; min-height:24px; padding:0 2px; color:var(--accent); text-decoration:underline dotted 2px; text-underline-offset:4px }
+.word[data-neo="confirmed"] { text-decoration-style:solid }
+.preview { display:grid; gap:8px; border:1px solid var(--line); border-radius:9px; background:var(--bg); padding:12px }
+.preview h4,.preview p { margin:0 }
+.picker-list { max-height:320px; overflow:auto; display:grid; gap:5px; padding:4px }
+.picker-list button { display:grid; grid-template-columns:32px minmax(0,1fr); gap:8px; text-align:left; align-items:center; border:1px solid var(--line); background:var(--surface); border-radius:8px; padding:7px; min-height:52px; width:100%; overflow-wrap:anywhere }
+.picker-list button:hover,.picker-list button[aria-selected="true"] { background:var(--sel); border-color:var(--accent) }
+.picker-list button small { display:block }
+.app-footer { padding:10px 20px; border-top:1px solid var(--line); display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; align-items:center }
+.demo-dialog { position:relative; margin:0; max-width:none; width:100%; border:0; border-radius:0; padding:0; background:var(--surface); color:var(--ink) }
+.demo-dialog::backdrop { background:color-mix(in srgb,var(--ink) 38%,transparent) }
+.tk-tb { width:100%; border-collapse:collapse; font-size:13px; line-height:1.55 }
+.tk-tb th,.tk-tb td { text-align:left; vertical-align:top; padding:9px 10px; border-bottom:1px solid var(--line); overflow-wrap:anywhere }
+.tk-tb th { background:var(--bg2) }
+.table-wrap { overflow:auto }
+.spec { font-size:14px; padding:12px 16px; border:1px solid var(--line); border-radius:10px; background:var(--surface); margin:10px 0 }
+.spec li { padding:3px 0 }
+nav a { display:inline-flex; align-items:center; min-height:32px }
+@container (max-width:1100px) {
+  .split { grid-template-columns:1fr }
+  .preview { grid-column:1 }
+}
+@container (max-width:760px) {
+  .tiles,.app-queue { grid-template-columns:1fr }
+  .tk-body,.tk-top,.app-footer { padding-inline:12px }
+}
+</style>
+</head>
+<body class="tkx">
+<main class="tk-pg">
+<header>
+  <p class="tk-kick">Thư viện và Soạn thảo · Wiki theo Truyện</p>
+  <h1>Mở hồ sơ ngay từ chỗ đang viết và tự chốt từng gợi ý.</h1>
+  <p class="tk-lead">Trong «Mùa gió chướng», mở hồ sơ để đọc bên cạnh Chương 12 hoặc sang tab Wiki để soạn. Lượt duyệt giữ quyết định theo từng thẻ cho tới khi ghi. Dữ liệu mẫu tạm, không phải hợp đồng.</p>
+  <div class="tk-row" style="margin-top:16px">
+    <label for="theme">Chủ đề</label>
+    <select class="dd" id="theme"><option value="sang">Sáng</option><option value="giay">Giấy ấm</option><option value="nga">Ngà</option><option value="dong">Đồng cỏ</option><option value="toi">Tối</option><option value="tuong-phan">Tương phản cao</option></select>
+    <button class="btn" id="reset">Đặt lại</button>
+  </div>
+  <nav class="tk-row" aria-label="Mục trên bảng"><a href="#loi-vao-a0">Luồng ghép</a><a href="#mat-do">Mật độ A15 và A7</a><a href="#ra-cap">Rà cặp đồng hiện</a><a href="#chon-ten">Chọn hồ sơ trùng tên</a><a href="#doi-chieu">Đặc tả màn</a></nav>
+</header>
+
+<section id="loi-vao-a0">
+  <h2>1 · Luồng ghép vào A0</h2>
+  <p class="tk-sub">Theo 09 M2 §1, M3 §1 và 16 P06, các lát cắt đi từ Chương 12 «Cầu Bến Gió» tới bảng nguồn. Dòng dưới từng nhóm cho biết đích của lần bấm.</p>
+  <div class="tk-box tk-app">
+    <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Chương 12 · Cầu Bến Gió</div><h3>Wiki trong Thư viện và Soạn thảo</h3></div></div>
+    <div class="tk-body tiles">
+      <div class="tile"><h4>Hồ sơ chi tiết</h4><div class="toolbar"><button class="btn word" data-reveal="route-read" aria-expanded="false" data-neo="confirmed">Ông Sáu</button><button class="btn" data-reveal="route-full" aria-expanded="false">Mở đầy đủ</button></div><p class="route" id="route-read" hidden>Tài liệu › Ông Sáu · đọc tại Cảnh 2.</p><p class="route" id="route-full" hidden>Chi tiết Wiki › Ông Sáu · giữ mốc đang xem.</p></div>
+      <div class="tile"><h4>Tạo từ vùng chọn</h4><small>Chữ đang chọn · Bà Tư</small><div class="toolbar"><button class="btn" data-reveal="route-create" aria-expanded="false">Tạo hồ sơ “Bà Tư”</button><button class="btn" data-reveal="route-picker" aria-expanded="false">Liên kết · Ctrl+K</button></div><p class="route" id="route-create" hidden>Tab Wiki › Bà Tư · focus ô tên, căn cứ tại chữ chọn.</p><div class="route" id="route-picker" hidden><p>Cửa sổ Chọn hồ sơ</p><a href="#chon-ten">Xem phần chọn và tạo hồ sơ</a></div></div>
+      <div class="tile"><h4>Biểu tượng và Quan hệ</h4><div class="toolbar"><button class="btn icon" aria-label="Đổi biểu tượng" data-reveal="route-icon" aria-expanded="false">◇</button><button class="btn" data-reveal="route-rel" aria-expanded="false">Quan hệ</button><details class="actions"><summary>＋ tab</summary><div><button class="btn" data-reveal="route-global" aria-expanded="false">Quan hệ</button></div></details></div><p class="route" id="route-icon" hidden>Biểu tượng · mở F27 tại ô Biểu tượng.</p><p class="route" id="route-rel" hidden>Quan hệ › Xung quanh Ông Sáu.</p><p class="route" id="route-global" hidden>Quan hệ › Mùa gió chướng.</p></div>
+      <div class="tile"><h4>Thư viện › Wiki</h4><div class="toolbar"><button class="btn" data-reveal="route-list" aria-expanded="false">Danh sách có lọc</button><button class="btn" data-reveal="route-lib-create" aria-expanded="false">＋ Tạo hồ sơ</button></div><p class="route" id="route-list" hidden>Danh sách Wiki · giữ phạm vi Truyện. <a href="#kieu-xem">Xem phần lọc và xếp</a></p><p class="route" id="route-lib-create" hidden>Tab Wiki › hồ sơ mới · focus ô tên.</p></div>
+      <div class="tile"><h4>Gợi ý và duyệt</h4><div class="toolbar"><button class="btn" data-reveal="route-suggest" aria-expanded="false">Gợi ý Wiki</button><button class="btn" data-reveal="route-review" aria-expanded="false">Duyệt Wiki</button><button class="btn" data-reveal="route-done" aria-expanded="false">Xong</button></div><p class="route" id="route-suggest" hidden>Gợi ý Wiki › Bà Tư · mở tại đoạn chọn.</p><p class="route" id="route-review" hidden>Duyệt Wiki › Chương 12. <a href="#mat-do">Xem phần duyệt</a></p><p class="route" id="route-done" hidden>Chương 12 · Xong. Mở lượt Duyệt Wiki của bản đã lưu.</p></div>
+      <div class="tile"><h4>Hồ sơ và liên kết</h4><div class="toolbar"><button class="btn" data-reveal="route-sections" aria-expanded="false">Mục Wiki</button><details class="actions"><summary aria-label="Thao tác liên kết">⋯</summary><div><button class="btn" data-reveal="route-change" aria-expanded="false">Đổi đích…</button><button class="btn" data-reveal="route-remove" aria-expanded="false">Bỏ gán, giữ chữ</button></div></details></div><p class="route" id="route-sections" hidden>Mục Wiki › Nhãn, Đi tới, Thêm hoặc bỏ mục.</p><p class="route" id="route-change" hidden>Chọn hồ sơ · đang chọn Ông Sáu.</p><p class="route" id="route-remove" hidden>Đã bỏ liên kết. Chữ “Ông Sáu” vẫn ở trong bản văn.</p></div>
+    </div>
+  </div>
+  <p class="tk-note">Đích ghi dưới nút là chú thích đường ghép. Bảng Chi tiết, form và sơ đồ giữ theo bảng nguồn.</p>
+  <div class="tk-box table-wrap">
+  <table class="tk-tb"><thead><tr><th>Việc</th><th>Thiết kế đã có</th><th>Lối vào từ A0</th><th>Hiện ở đâu</th><th>Số thao tác</th><th>Lối ra, focus</th><th>Chỗ lệch</th></tr></thead><tbody>
+    <tr><td>1. Hồ sơ chi tiết</td><td>A9 §1–2, 19–58, 73–76 · A15 §2, 42–125 · L3 §4, 45–57</td><td>Neo đã xác nhận, kết quả Bảng lệnh @ hoặc Tài liệu › Wiki › chọn. Thư viện › Wiki › hồ sơ, hoặc Tài liệu › Mở đầy đủ.</td><td>Đọc trong khung Tài liệu theo mốc con trỏ, có khóa giữ mốc. Quản lý/sửa trong Chi tiết Wiki; Soạn hồ sơ mở A15 trong tab Wiki.</td><td>1 trực tiếp, 3 từ thanh điều hướng qua Thư viện, 3 qua Bảng lệnh.</td><td>Đóng Tài liệu trả focus về neo/kết quả; Quay lại trả đúng hàng và bộ lọc; từ A15 trả hồ sơ và mục đang đọc.</td><td>Khung Tài liệu chỉ đọc theo L3. A9 giữ cách đọc, A15 giữ quyền soạn.</td></tr>
+    <tr><td>2. Tạo hồ sơ</td><td>A15 §1, 9–41 · A3 F05/F06, 221–265 · A11 §3–4, 78–99 · T16 61–71</td><td>Chọn chữ › thanh nổi › Tạo hồ sơ “Bà Tư”; Ctrl+K mở Chọn hồ sơ › + Tạo hồ sơ ‘…’ khi không khớp; Wiki › + Tạo hồ sơ; Tài liệu › Wiki › + Hồ sơ.</td><td>Tab Wiki A15. Tên và căn cứ đi cùng vùng chọn. Thư viện lấy Truyện đang xem; Độc lập là Dùng chung. Ctrl+K giữ nghĩa Liên kết.</td><td>2 từ khi chọn chữ, hoặc 3 nếu mở nhóm Wiki. 2 từ lúc phím Ctrl+K với tên sẵn. 3 từ thanh điều hướng qua Thư viện.</td><td>Focus ô tên khi mở. Hủy chọn hồ sơ về vùng chọn. Quay lại tab Chương về con trỏ cũ, giữ văn bản và bố cục.</td><td>A15/09 mở trang trống. Cần chốt với F05/F06: dùng phần điền sẵn và kiểm trùng, bỏ bước đi qua form trước tab. Với đích tạo từ Ctrl+K, tạo hồ sơ thành công mới đề nghị gắn đúng vùng chọn.</td></tr>
+    <tr><td>3. Biểu tượng, Quan hệ, gia phả, nơi chốn</td><td>A4 F27, 99–122 · A18 §1–2, 22–115 · A1.2 #83, dòng 93</td><td>Hồ sơ › Biểu tượng hoặc chuột phải › Đổi biểu tượng; tab Quan hệ tại hồ sơ; ＋ tab › Quan hệ; Wiki › Sơ đồ quan hệ.</td><td>F27 áp ngay; A18 theo hồ sơ hoặc toàn Truyện, giữ các cách xem mạng, gia phả, cấp bậc, kỹ năng, nơi chốn.</td><td>1 mở F27, 2 áp biểu tượng trực tiếp; 1 mở tab hồ sơ, 2 từ ＋ tab.</td><td>Đóng F27 về ô Biểu tượng. Đóng sơ đồ về tab/nút mở, giữ hồ sơ và mốc.</td><td>F27 theo A4; Xóa và hoàn tác vẫn mang số F24.</td></tr>
+    <tr><td>4. Trang Wiki đầy đủ</td><td>B1, 10–25 · A12 §3, 36–64 · A1.2 §4 hàng 20 · 16 P06</td><td>Thư viện › Wiki › Danh sách có lọc khi đang ở Kệ; lối gần nhất bấm hồ sơ trực tiếp ở Kệ.</td><td>Dùng khuôn B1. Chỉ thêm tìm tên/bí danh, lọc Loại, Thẻ, Xuất hiện, rõ Riêng của Truyện / Dùng chung, lối Sơ đồ quan hệ, mở hồ sơ.</td><td>3 tới danh sách từ thanh điều hướng khi Kệ là mặc định; 3 mở một hồ sơ sẵn ở Kệ, 4 từ danh sách lần đầu, 3 nếu đã ở kiểu danh sách.</td><td>Quay lại giữ truy vấn, bộ lọc, kiểu xem, hàng có focus.</td><td>Thêm bước khi vào danh sách từ Kệ. Lối trực tiếp/Bảng lệnh @ cho việc thường dùng.</td></tr>
+    <tr><td>5. Gợi ý và Duyệt Wiki</td><td>A6 §1, 10–22 · A7 §1–3, 17–80 · A1.2 §4 hàng 11–12</td><td>Bôi tên › Gợi ý Wiki ở thanh nổi; nối khung Gợi ý hiện có của tab Wiki × Timeline khi khả dụng. Duyệt Wiki ở cuối Chương hoặc cột công cụ; hiện khi lưu thành công nhãn Xong.</td><td>Gợi ý A6 ở đoạn đang xét; Duyệt A7 theo phiên bản Chương đã lưu. Cột Wiki theo thẻ chỉ giữ hồ sơ đã xác nhận; ứng viên ở A7.</td><td>2 từ vùng viết gồm bôi tên; 1 từ nút Duyệt; 2 từ bộ chọn nhãn Chương.</td><td>Đóng giữ lựa chọn; focus về đoạn, nút Duyệt hoặc nhãn Xong. Đóng sau ghi về cùng Chương.</td><td>Thêm đúng lối vào Gợi ý, phần Wiki × Timeline giữ theo A5.</td></tr>
+    <tr><td>6. Soạn, trường và liên kết Wiki</td><td>A9 §1, §4–5 · A15 §2–3 · A3 F14/F17, 414–435, 464–484</td><td>Chi tiết › bấm tên/giá trị hoặc Mục Wiki › mục. ⋯ của trường › Ẩn trường. Neo gạch liền › ⋯ hoặc chuột phải › Đổi đích… / Bỏ gán, giữ chữ.</td><td>Sửa tại chỗ A9 hoặc A15 Điền trường; Đổi đích dùng A11 và giữ neo/văn bản. Ẩn trường giữ giá trị, kiểu và mã bất biến.</td><td>1 mở ô sửa, thêm Enter để ghi; 2 để ẩn; 3 để đổi đích từ neo gồm mở menu, chọn lệnh, chọn hồ sơ với tên sẵn. Gõ tìm thêm 1.</td><td>Về trường hoặc tiêu đề mục nếu trường ẩn; về neo hoặc đoạn khi bỏ gán.</td><td>Đổi chữ Xóa trường thành Ẩn trường. Tạo trường dùng lại ô nhập theo kiểu.</td></tr>
+    <tr><td>17. Tách, trích dẫn, bỏ mục, tên trùng</td><td>A15 §2–4, 66–90, 126–160</td><td>⋯ mục › Tách thành hồ sơ riêng / Trích dẫn từ hồ sơ khác… / Bỏ mục. Tên trùng báo ngay ở đầu tab Wiki mới.</td><td>Dùng mục và cảnh báo A15. Tách đổi mục cũ thành trích dẫn trong một lượt, theo bản gốc. Bỏ mục chỉ ẩn.</td><td>2 mở lệnh; +1 chọn đích có sẵn khi trích dẫn; 1 chọn một phương án trên cảnh báo.</td><td>Về đầu mục, tiêu đề cha nếu đã ẩn, hoặc nút mở khi hủy; Mở hồ sơ đó có đường về mục cũ.</td><td>Giữ ba lối xử lý tên trùng theo A15. Lát cắt tại mục 7.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="mat-do">
+  <h2>2 · Rút mật độ ở Soạn hồ sơ và Duyệt Wiki</h2>
+  <p class="tk-sub">Theo A1.2 #44, A15 §2–3, A7 §1–3 và F4 ngày 17/12, đây là hai phần sửa theo neo. Cuộn phần soạn để thấy thanh công cụ giữ trên cùng. Mở dấu ⋯ để xem thao tác của một thẻ.</p>
+  <div class="tk-box tk-app" id="compact-profile">
+    <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Wiki › Vật phẩm</div><h3>Con đò của ông Sáu</h3></div><span class="muted">Đã lưu</span></div>
+    <div class="tk-body scroller" data-sticky-scroll>
+      <div class="sticky toolbar">
+        <strong data-scroll-title hidden>Con đò của ông Sáu</strong>
+        <button class="btn icon" aria-label="Mốc trước" data-text="Mốc xem · Chương 11" data-output="profile-moment">‹</button><span id="profile-moment" role="status">Mốc xem · Chương 12</span><button class="btn icon" aria-label="Mốc sau" data-text="Mốc xem · Chương 12" data-output="profile-moment">›</button>
+        <label class="field"><input type="search" placeholder="Gõ nhanh" aria-label="Gõ nhanh tên trường"></label>
+        <button class="btn" data-reveal="profile-tools" aria-expanded="false">Tùy chọn</button>
+        <div class="toolbar" id="profile-tools" hidden><select class="dd" aria-label="Cách soạn"><option>Bản thảo</option><option>Điền trường</option></select><select class="dd" aria-label="Bố cục"><option>Lưới đều</option><option>Danh sách</option><option>Cột so le</option></select><button class="btn" data-reveal="section-options" aria-expanded="false">Mục Wiki</button></div>
+        <p id="section-options" class="notice" hidden>Dùng chung · Theo nhãn của hồ sơ · Nhãn khác</p>
+      </div>
+      <div class="tile">
+        <h4>Tổng quan</h4><p>Thuyền gỗ dùng để đưa người và hàng qua Bến Gió.</p>
+        <div class="toolbar"><button class="btn icon" aria-label="Trường trước" data-text="Đang xem Tên" data-output="field-message">‹</button><button class="btn icon" aria-label="Trường sau" data-text="Đang xem Bí danh" data-output="field-message">›</button><span id="field-message" role="status">Tên và bí danh</span></div>
+        <details><summary>Xem trích dẫn · Ông Sáu</summary><p>Ông Sáu giữ đò ở Bến Gió. Trích dẫn theo Tổng quan của hồ sơ nguồn.</p></details>
+      </div>
+      <div class="tile"><h4>Đặc tính và công dụng</h4><p>Thân gỗ, đáy phẳng. Qua được bãi cạn lúc nước ròng.</p><details><summary>Hiện căn cứ</summary><p>Cầu Bến Gió · Cảnh 2 · Đoạn 3–8.</p></details></div>
+      <div class="tile"><h4>Chủ sở hữu</h4><p>Ông Sáu · từ Quan hệ</p><a href="#quan-he-chua-ro">Mở Quan hệ</a></div>
+      <div class="tile"><h4>Hành trình và dấu vết</h4><p>Chương 12 · Cầu Bến Gió</p><details><summary>Xuất hiện đã xác nhận</summary><p>Cảnh 2 · tại bến, lời kể của Hạnh.</p></details></div>
+      <div class="tile"><h4>Nguồn và ghi chú</h4><p>Căn cứ từ Chương 12 và trích dẫn hồ sơ Ông Sáu.</p></div>
+      <div class="tile"><h4>Tình trạng</h4><p>Đang neo cạnh chân cầu.</p></div>
+      <div class="tile"><h4>Quan hệ</h4><p>Ông Sáu · Bến Gió</p></div>
+      <div class="tile"><h4>Ai biết gì</h4><p>Chưa có dữ kiện ở mốc này.</p></div>
+    </div>
+  </div>
+  <p class="tk-note">A15 §2: nới vùng nhận bấm của mũi tên, mắt ẩn, tay nắm kéo, Đóng, Hoàn tác và nút dải mốc tại chỗ cũ lên tối thiểu 24 px. Nút biểu tượng ở mẫu có khung 32 × 32 px. Một dòng trích dẫn, xem đủ khi mở. Thanh dính giữ tên, mốc và gõ nhanh; gom Bố cục, Màu thẻ, Mỗi thẻ và Sắp xếp vào Tùy chọn khi cuộn. Quy tắc đẩy focus theo giá trị của A15 giữ nguyên.</p>
+  <div class="tk-box tk-app" id="compact-review">
+    <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Cầu Bến Gió</div><h3>Duyệt Wiki sau Chương</h3></div><small>Chương 12 · thay đổi chưa ghi</small></div>
+    <div class="tk-body">
+      <div class="toolbar"><label for="review-step">Bước</label><select class="dd" id="review-step"><option>Thuộc tính thay đổi</option><option>Nhận ra hồ sơ</option><option>Tạo hồ sơ thiếu</option><option>Điều giấu và manh mối</option><option>Rà cặp đồng hiện</option></select><a href="#ra-cap">Rà cặp đồng hiện</a></div>
+      <p id="step-reading" role="status">Các thẻ dưới đây thuộc bước Thuộc tính thay đổi.</p>
+      <div class="app-queue" id="review-cards">
+        <article class="sample-row decision"><div><strong>Ông Sáu · Đang ở</strong><span class="subline">Cảnh 2 · Từ nhà ra bến</span><span class="decision-status" role="status">Chờ duyệt</span></div><details class="actions"><summary aria-label="Thao tác thẻ Ông Sáu">⋯</summary><div><button class="btn" data-decide="Đã nhận">Nhận</button><button class="btn" data-reveal="edit-review" aria-expanded="false">Sửa…</button><button class="btn" data-decide="Đã bỏ qua">Bỏ qua</button><button class="btn" data-decide="Chờ duyệt">Hoàn tác lựa chọn</button></div></details></article>
+        <article class="sample-row decision"><div><strong>Hạnh · Đồ mang theo</strong><span class="subline">Cảnh 2 · Lá thư gấp tư</span><span class="decision-status" role="status">Chờ duyệt</span></div><details class="actions"><summary aria-label="Thao tác thẻ Hạnh">⋯</summary><div><button class="btn" data-decide="Đã nhận">Nhận</button><button class="btn" data-reveal="edit-review" aria-expanded="false">Sửa…</button><button class="btn" data-decide="Đã bỏ qua">Bỏ qua</button><button class="btn" data-decide="Chờ duyệt">Hoàn tác lựa chọn</button></div></details></article>
+        <article class="sample-row decision"><div><strong>Con đò · Tình trạng</strong><span class="subline">Cảnh 3 · Buộc lại dây</span><span class="decision-status" role="status">Chờ duyệt</span></div><details class="actions"><summary aria-label="Thao tác thẻ Con đò">⋯</summary><div><button class="btn" data-decide="Đã nhận">Nhận</button><button class="btn" data-reveal="edit-review" aria-expanded="false">Sửa…</button><button class="btn" data-decide="Đã bỏ qua">Bỏ qua</button><button class="btn" data-decide="Chờ duyệt">Hoàn tác lựa chọn</button></div></details></article>
+      </div>
+      <div class="tile" id="edit-review" hidden><label class="field">Giá trị đề xuất<input aria-label="Giá trị đề xuất"></label><button class="btn" data-finish-edit>Giữ thay đổi trong lượt duyệt</button></div>
+      <p class="notice" data-no-review hidden>Chưa có thay đổi đã chọn để ghi.</p>
+      <div class="toast" id="review-toast" role="status" hidden><span>Đã ghi lượt duyệt vào Wiki.</span><button class="btn" data-undo-review>Hoàn tác</button></div>
+    </div>
+    <footer class="app-footer"><span>Chỉ ghi các thay đổi đã duyệt.</span><button class="btn primary" data-save-review>Ghi vào Wiki</button></footer>
+  </div>
+  <p class="tk-note">A7 › mỗi thay đổi một thẻ, menu có Nhận, Sửa, Bỏ qua; xem căn cứ bằng hàng gọn. Từ 3 nút luôn hiện còn 1 nút mỗi thẻ, +1 lần mở menu khi thao tác.</p>
+</section>
+
+<section id="chinh-nguon">
+  <h2>3 · Sửa chữ và dữ liệu ở hồ sơ</h2>
+  <p class="tk-sub">Theo 09 M2 §1, quyết định 12/12 ở đặc tả 30/11 §1.2, §4.2 và 17 §6.9, các lát cắt giữ đúng chỗ của từng điều khiển hiện có.</p>
+  <div class="tk-box tk-app">
+    <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Wiki</div><h3>Mục hồ sơ, trường và liên kết</h3></div></div>
+    <div class="tk-body tiles">
+      <div class="tile"><h4>Sắp xếp và chia khung</h4><p>Hiện các mục của hồ sơ.</p><p class="muted">Toàn hồ sơ · Theo nhãn</p></div>
+      <div class="tile"><h4>Họ quan hệ</h4><label class="field">Họ<select class="dd"><option>Tất cả họ</option><option>Gia đình và tông môn</option><option>Thành viên và phe phái</option><option>Khác</option></select></label><p>Khác · loại tự đặt · không suy luận</p></div>
+      <div class="tile decision"><h4>Trường · Màu sơn</h4><details class="actions"><summary aria-label="Thao tác trường Màu sơn">⋯</summary><div><button class="btn" data-decide="Đang sửa tên trường">Sửa tên</button><button class="btn" data-decide="Đã ẩn trường Màu sơn. Giá trị vẫn được giữ." data-undo="hidden-field-undo">Ẩn trường</button></div></details><p class="decision-status" role="status">Màu nâu sẫm</p><div class="toast" id="hidden-field-undo" hidden><button class="btn" data-text="Màu nâu sẫm" data-undo-field>Hoàn tác</button></div></div>
+      <div class="tile"><h4>Chủ sở hữu · Con đò</h4><p>Chủ hiện tại · Ông Sáu</p><p>Các đời chủ · từ Quan hệ</p><a href="#quan-he-chua-ro">Mở Quan hệ để sửa</a></div>
+      <div class="tile"><h4>Cơ cấu và chức vụ · Đội ghe Bến Gió</h4><p>Người đứng đầu · Bà Tư · từ Quan hệ</p><label class="field">Thành viên · từ Quan hệ<select class="dd" data-choice-for="members"><option value="current-members">Hiện tại</option><option value="past-members">Từng thuộc</option></select></label><div id="members"><p id="current-members">Hạnh · Ông Sáu</p><p id="past-members" hidden>Chú Tám</p></div><a href="#quan-he-chua-ro">Mở Quan hệ để sửa</a></div>
+      <div class="tile" id="neo-wiki"><h4>Trong bản văn</h4><p><button class="word" data-open-picker aria-label="Alex, ứng viên chờ xác nhận">Alex</button> gặp <button class="word" data-neo="confirmed" data-reveal="confirmed-where" aria-label="Ông Sáu, liên kết đã xác nhận" aria-expanded="false">Ông Sáu</button> ở bến.</p><p class="route" id="confirmed-where" hidden>Tài liệu › Ông Sáu · Cảnh 2.</p><p id="anchor-status" role="status">Wiki theo thẻ · Ông Sáu</p></div>
+    </div>
+  </div>
+  <p class="tk-note">Ứng viên gạch chấm, neo đã xác nhận gạch liền. Nhãn ở focus phân biệt hai trạng thái và không dựa riêng vào màu. Dùng Mục 6 để thử chọn Alex.</p>
+  <div class="tk-box table-wrap">
+    <table class="tk-tb"><thead><tr><th>Neo sửa tại bảng nguồn</th><th>Nội dung thay</th><th>Trước → sau</th></tr></thead><tbody>
+      <tr><td>A15 §3 · “Thứ tự mục”</td><td>“Bảng Sắp xếp và chia khung hiện các mục của hồ sơ”. Các mục theo nhãn, mục con và khung giữ theo A15.</td><td>Cùng điều khiển, rút chữ “cả 8”.</td></tr>
+      <tr><td>A9 §3 · “Mục lớn theo loại hồ sơ” và A7 §2</td><td>A9 đổi “8 mục lớn” thành “8 nhóm khi đọc” và dùng bảng đối chiếu dưới. A7 ghi “Mục của hồ sơ tại mốc này”, chỉ nhóm trình bày khi kiểu đọc A9 khả dụng. Wiki đầu tiên dùng trực tiếp mục theo nhãn.</td><td>0 điều khiển thêm. Tám nhóm đọc không sinh mục lưu.</td></tr>
+      <tr><td>A18 tiêu đề, bộ lọc Họ, §3 và A1.0 dòng A18</td><td>“Mười bảy họ quan hệ”; hàng 17 “Khác · loại tự đặt · không suy luận”; thêm cùng nhãn vào lọc Họ và lựa chọn họ khi tạo loại. Chỉ hiện và tra cứu, không bắc cầu; không áp diễn giải của 16 họ còn lại.</td><td>+1 lựa chọn trong bộ chọn, 0 nút ở trạng thái đóng.</td></tr>
+      <tr><td>A9 §4, menu trường</td><td>“Ẩn trường”; trả focus về tiêu đề mục, cho hiện lại từ phần trường ẩn. Đổi tên không đổi mã và kiểu; giữ mọi giá trị đã nhập.</td><td>1 lệnh → 1 lệnh, 2 bấm từ mục.</td></tr>
+      <tr><td>A15 §2 và A9 §3</td><td>Chủ hiện tại, Các đời chủ, Người đứng đầu, Thành viên chỉ đọc, ghi “từ Quan hệ”. Thành viên nằm trong Cơ cấu và chức vụ của Tổ chức, có Hiện tại / Từng thuộc. Mở đúng chủ thể và mốc A18; tắt Quan hệ thì ẩn phần dẫn xuất.</td><td>Bỏ ô nhập các giá trị quan hệ. Một liên kết nguồn mỗi khối, thêm một bộ lọc Thành viên.</td></tr>
+      <tr><td>A9 §5 · Ứng viên và neo; Wiki theo thẻ</td><td>Trạng thái gạch chấm → gạch liền chỉ sau khi xác nhận; từ chối thì gỡ gạch và giữ dấu từ chối. Chỉ tính “xuất hiện” từ neo đã xác nhận trong phạm vi/mốc phù hợp. Ứng viên đi A7, cột Wiki theo thẻ chỉ liệt kê đã xác nhận. Phần bên viết giữ lối tra cứu, không thêm nút xác nhận hàng loạt.</td><td>0 điều khiển thường trực thêm ở cột; bỏ các nút ứng viên từng hàng. F4 hiện đo cột Mệnh đề thay cho cột ứng viên, xem mục 13.</td></tr>
+    </tbody></table>
+  </div>
+  <details class="spec">
+    <summary>18 mục lưu trong tám nhóm khi đọc</summary>
+    <table class="tk-tb"><thead><tr><th>Nhóm A9</th><th>Mục lưu A15</th></tr></thead><tbody>
+      <tr><td>Tổng quan</td><td>Tổng quan, Định nghĩa và cách dùng</td></tr>
+      <tr><td>Tình trạng tại mốc</td><td>Tình trạng, Tập tính và môi trường, Vị trí và địa lý</td></tr>
+      <tr><td>Chỉ số và năng lực</td><td>Chỉ số và năng lực, Đặc tính và công dụng, Quy tắc và giới hạn, Thang bậc</td></tr>
+      <tr><td>Tính cách và động cơ</td><td>Tính cách và động cơ, Mục tiêu và quy tắc</td></tr>
+      <tr><td>Quan hệ</td><td>Quan hệ, Chủ sở hữu, Dân cư và cai quản, Cơ cấu và chức vụ</td></tr>
+      <tr><td>Ai biết gì</td><td>Ai biết gì</td></tr>
+      <tr><td>Hành trình và dấu vết</td><td>Hành trình và dấu vết</td></tr>
+      <tr><td>Nguồn và ghi chú</td><td>Nguồn và ghi chú</td></tr>
+    </tbody></table>
+  </details>
+</section>
+
+<section id="quan-he-chua-ro">
+  <h2>4 · Quan hệ chưa xác định</h2>
+  <p class="tk-sub">Theo 09 M3 §2 và 17 §6.9, lát cắt A18 mở quanh một hồ sơ. Nếu chưa chọn cặp, danh sách mặc định giấu các cặp đã đánh dấu.</p>
+  <div class="tk-box tk-app" id="pair-sample">
+    <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Wiki › Ông Sáu › Quan hệ</div><h3>Quan hệ quanh Ông Sáu</h3></div></div>
+    <div class="tk-body">
+      <div class="toolbar"><button class="btn" id="pair-pick" data-reveal="selected-pair" aria-expanded="true">Chọn cặp Ông Sáu và Hạnh</button><button class="btn" data-reveal="pair-filter" aria-pressed="false">Hiện cặp chưa xác định</button></div>
+      <p class="notice" id="pair-filter" hidden>Đã duyệt, chưa xác định · Bà Tư và Ông Sáu.<span id="pair-filter-selected" hidden> Ông Sáu và Hạnh.</span></p>
+      <article class="sample-row decision" id="selected-pair">
+        <div><h4>Ông Sáu và Hạnh</h4><p>Cầu Bến Gió · Cảnh 2</p><p class="decision-status" role="status">Chưa duyệt</p></div>
+        <details class="actions"><summary aria-label="Thao tác cho cặp Ông Sáu và Hạnh">⋯</summary><div><button class="btn" data-decide="Đã duyệt, chưa xác định" data-undo="pair-undo">Đánh dấu chưa xác định</button><button class="btn" data-reveal="pair-source" aria-expanded="false">Xem căn cứ</button></div></details>
+        <p id="pair-source" hidden>Ông Sáu và Hạnh cùng có mặt khi con đò cập bến.</p>
+        <div class="toast" id="pair-undo" hidden><button class="btn" data-text="Chưa duyệt" data-undo-field>Hoàn tác</button></div>
+      </article>
+      <details><summary>Khi có chứng cứ mới</summary><p class="notice">Có căn cứ mới · Cảnh 3 · Đến cầu. Rà lại cặp Ông Sáu và Hạnh.</p><a href="#ra-cap">Rà cặp đồng hiện</a></details>
+    </div>
+  </div>
+  <p class="tk-note">Lát cắt dùng vòng focus và menu A11. Không thêm cạnh vào sơ đồ và không tạo hàng cho mọi cặp.</p>
+</section>
+
+<section id="ra-cap">
+  <h2>5 · Rà cặp đồng hiện cuối lượt duyệt</h2>
+  <p class="tk-sub">Theo 17 §6.9 và A7 §3, đưa cặp mới hoặc có căn cứ đổi vào bước cuối. Hai hồ sơ phải có mặt được xác nhận trong cùng một cảnh, theo cùng ngữ cảnh/nội dung đang duyệt.</p>
+  <div class="tk-box tk-app" id="review-pairs">
+    <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Chương 12 › Duyệt Wiki</div><h3>Rà cặp đồng hiện</h3></div><small>Chỉ hiện cặp mới hoặc có căn cứ đổi</small></div>
+    <div class="tk-body">
+      <article class="sample-row decision">
+        <div><h4>Ông Sáu và Hạnh</h4><p>Cảnh 2 · Bến Gió</p><p class="decision-status" role="status">Chưa chọn</p></div>
+        <details class="actions"><summary aria-label="Thao tác cặp Ông Sáu và Hạnh">⋯</summary><div><button class="btn" data-reveal="pair-edit" aria-expanded="false">Thêm quan hệ…</button><button class="btn" data-decide="Sẽ đánh dấu chưa xác định">Chưa xác định</button><button class="btn" data-decide="Đã bỏ qua trong lượt này">Bỏ qua</button><button class="btn" data-decide="Chưa chọn">Hoàn tác lựa chọn</button></div></details>
+        <p class="route" id="pair-edit" hidden>Thêm quan hệ · A18 mở với hai hồ sơ đã điền. Hủy trở lại cặp; giữ lựa chọn vào lượt duyệt.</p>
+      </article>
+      <article class="sample-row decision">
+        <div><h4>Bà Tư và Hạnh</h4><p>Cảnh 3 · Đến cầu</p><p class="decision-status" role="status">Chưa chọn</p></div>
+        <details class="actions"><summary aria-label="Thao tác cặp Bà Tư và Hạnh">⋯</summary><div><button class="btn" data-reveal="pair-edit-two" aria-expanded="false">Thêm quan hệ…</button><button class="btn" data-decide="Sẽ đánh dấu chưa xác định">Chưa xác định</button><button class="btn" data-decide="Đã bỏ qua trong lượt này">Bỏ qua</button><button class="btn" data-decide="Chưa chọn">Hoàn tác lựa chọn</button></div></details>
+        <p class="route" id="pair-edit-two" hidden>Thêm quan hệ · A18 mở với hai hồ sơ đã điền. Hủy trở lại cặp; giữ lựa chọn vào lượt duyệt.</p>
+      </article>
+      <p class="notice" data-no-review hidden>Chưa có cặp đã chọn để ghi.</p>
+      <div class="toast" id="pair-review-toast" role="status" hidden><span>Đã ghi lượt duyệt vào Wiki.</span><button class="btn" data-undo-review>Hoàn tác</button></div>
+    </div>
+    <footer class="app-footer"><a class="btn" href="#compact-review">Bước trước</a><button class="btn primary" data-save-review>Ghi vào Wiki</button></footer>
+  </div>
+  <p class="tk-note">Thêm quan hệ mở form A18 hiện có với hai đích cố định. Bỏ qua chỉ bỏ qua ứng viên, khác với lưu dấu đã duyệt chưa xác định. Ca quy tắc 12 nhân vật, sáu cảnh → 19 cặp đáng rà thay vì 66.</p>
+</section>
+
+<section id="chon-ten">
+  <h2>6 · Chọn hồ sơ khi tên trùng</h2>
+  <p class="tk-sub">Theo 09 M2 §1, 17 §6.9, A11 §3–4 và A3 F17, thử tên «Alex». Cửa sổ A11 lọc theo phạm vi và có phần xem trước cùng cửa sổ. Mẫu lớn có 300 hồ sơ tạm.</p>
+  <div class="tk-box tk-app" id="picker-launch">
+    <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Cầu Bến Gió › Cảnh 2</div><h3>Liên kết trong bản văn</h3></div></div>
+    <div class="tk-body">
+      <p><button class="word" id="ambiguous-word" data-open-picker aria-label="Alex, ứng viên chờ xác nhận">Alex</button> đưa lá thư cho Hạnh.</p>
+      <div class="toolbar"><button class="btn" data-open-picker>Chọn hồ sơ · Ctrl+K</button><button class="btn" data-open-picker data-many>Mở với 300 hồ sơ</button></div>
+      <p id="picker-result" role="status" class="notice">Hai hồ sơ khớp. Chưa có lần xuất hiện được xác nhận cho tên này.</p>
+      <div id="picker-undo" class="toast" hidden><button class="btn" id="undo-anchor">Hoàn tác liên kết</button></div>
+    </div>
+  </div>
+  <dialog id="picker" class="tk-box tk-app" style="width:min(1100px,calc(100% - 60px));max-height:calc(100% - 28px);padding:0;color:var(--ink)" aria-labelledby="picker-title">
+    <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Cầu Bến Gió</div><h3 id="picker-title">Chọn hồ sơ cho “Alex”</h3></div><button class="btn icon" aria-label="Đóng cửa sổ chọn hồ sơ" data-close-picker>×</button></div>
+    <div class="tk-body">
+      <div class="toolbar">
+        <label class="field" style="flex:1">Tìm theo tên hoặc bí danh<input id="profile-search" type="search" value="Alex" autofocus></label>
+        <label class="field">Phạm vi<select id="profile-scope" class="dd"><option value="scene">Cảnh này</option><option value="chapter" selected>Chương này</option><option value="story">Cả Truyện</option><option value="shared">Dùng chung</option></select></label>
+      </div>
+      <p id="picker-count" role="status">2 hồ sơ</p>
+      <div class="split" id="picker-found">
+        <div class="picker-list" id="picker-list" role="listbox" aria-label="Hồ sơ khớp">
+          <button role="option" aria-selected="false" data-profile data-scopes="scene chapter story"><span class="square" aria-hidden="true">♙</span><span><strong>Alex #2</strong><small>Nhân vật · Cảnh 2 · Bến Gió</small></span></button>
+          <button role="option" aria-selected="false" data-profile data-scopes="chapter story"><span class="square" aria-hidden="true">♙</span><span><strong>Alex #1</strong><small>Nhân vật · Cảnh 1 · Sân nhà</small></span></button>
+        </div>
+        <div class="preview" aria-live="polite"><h4 id="picked-name">Xem trước hồ sơ</h4><p id="picked-cue">Chọn một hàng để xem loại và cảnh gần nhất.</p></div>
+      </div>
+      <div class="notice" id="picker-empty" hidden><p>Không có hồ sơ khớp.</p><div class="toolbar"><button class="btn" id="clear-scope">Xem cả Truyện</button><button class="btn" id="picker-create">＋ Tạo hồ sơ ‘Alex’…</button></div></div>
+      <div class="tile" id="picker-create-destination" tabindex="-1" hidden><h4 id="create-title">Hồ sơ Wiki mới</h4><p>Mở tab Wiki, focus ô tên. Giữ căn cứ ở đoạn nguồn.</p></div>
+    </div>
+    <footer class="app-footer">
+      <button class="btn" id="skip-picker">Không phải ai trong số này</button>
+      <div class="toolbar"><button class="btn" data-close-picker>Hủy</button><button class="btn primary" id="confirm-profile" disabled>Chọn hồ sơ</button></div>
+    </footer>
+  </dialog>
+  <template id="candidate-template"><button role="option" aria-selected="false" data-profile data-extra data-scopes="story"><span class="square" aria-hidden="true">♙</span><span><strong></strong><small></small></span></button></template>
+  <p class="tk-note">Số nhận diện đứng sau tên không đổi khi thay phạm vi hoặc thứ tự. Chọn hồ sơ mới tạo đúng một liên kết; đóng, hủy hoặc chọn “Không phải ai trong số này” giữ nguyên chữ và để trống đích.</p>
+</section>
+
+<section id="kieu-xem">
+  <h2>7 · Menu mục hồ sơ và kiểu xem Wiki</h2>
+  <p class="tk-sub">Theo A15 §2–3, A1.2 §4 hàng 9, 14, A4 F27 và B1, các lát cắt chỉ có phần cần nối và các trường riêng của danh sách Wiki.</p>
+  <div class="tk-box tk-app">
+    <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Thư viện › Wiki</div><h3>Mục hồ sơ và danh sách Wiki</h3></div></div>
+    <div class="tk-body split">
+      <div class="tile">
+        <div class="toolbar"><h4>Chèo đò ngược con nước</h4><details class="actions"><summary aria-label="Thao tác mục Chèo đò ngược con nước">⋯</summary><div><button class="btn" data-reveal="split-section" aria-expanded="false">Tách thành hồ sơ riêng…</button><button class="btn" data-reveal="cite-section" aria-expanded="false">Trích dẫn từ hồ sơ khác…</button><button class="btn" data-reveal="hide-section" aria-expanded="false">Bỏ mục</button></div></details></div>
+        <p class="route" id="split-section" hidden>Tạo hồ sơ từ mục này; mục nguồn chuyển thành trích dẫn sau khi lưu.</p><p class="route" id="cite-section" hidden>Chọn hồ sơ · trích dẫn Tổng quan từ bản gốc.</p><p class="route" id="hide-section" hidden>Mục đã ẩn. Nội dung vẫn giữ.</p>
+        <p class="notice">Đã có hồ sơ tên “Ông Sáu”.</p><div class="toolbar"><button class="btn" data-text="Chi tiết Wiki › Ông Sáu" data-output="duplicate-result">Mở hồ sơ đó</button><button class="btn" data-text="Tên này sẽ được thêm làm bí danh của Ông Sáu." data-output="duplicate-result">Thêm làm bí danh</button><button class="btn" data-text="Tab Wiki › Hồ sơ mới, cùng tên Ông Sáu." data-output="duplicate-result">Vẫn tạo hồ sơ mới</button></div><p id="duplicate-result" role="status"></p>
+      </div>
+      <div class="tile">
+        <div class="toolbar"><div class="seg" aria-label="Kiểu xem"><button class="btn" aria-pressed="true" data-layout="text">Chữ T</button><button class="btn" aria-pressed="false" data-layout="grid">Lưới</button></div><select class="dd" aria-label="Sắp xếp theo" data-sort><option value="name">Tên</option><option value="last">Xuất hiện gần nhất</option><option value="type">Loại</option></select></div>
+        <div class="toolbar"><label>Loại <select class="dd" data-filter="type"><option value="">Tất cả</option><option>Nhân vật</option><option>Vật phẩm</option></select></label><label>Thẻ <select class="dd" data-filter="tag"><option value="">Tất cả</option><option>Bến Gió</option></select></label><label>Xuất hiện <select class="dd" data-filter="last"><option value="">Tất cả</option><option value="12">Chương 12</option><option value="11">Chương 11</option></select></label></div>
+        <div id="wiki-layout" data-layout-mode="text">
+          <p class="wiki-row" data-name="Bà Tư" data-last="11" data-type="Nhân vật" data-tag=""><button class="btn" data-reveal="card-batu" aria-expanded="false"><span class="square" aria-hidden="true">♙</span> Bà Tư</button></p>
+          <p class="wiki-row" data-name="Con đò" data-last="12" data-type="Vật phẩm" data-tag="Bến Gió"><button class="btn" data-reveal="card-ferry" aria-expanded="false"><span class="square" aria-hidden="true">◇</span> Con đò của ông Sáu</button></p>
+        </div>
+        <p id="wiki-empty" class="notice" hidden>Không có hồ sơ khớp bộ lọc.</p><p class="route" id="card-batu" hidden>Chi tiết Wiki › Bà Tư.</p><p class="route" id="card-ferry" hidden>Chi tiết Wiki › Con đò của ông Sáu.</p>
+      </div>
+    </div>
+  </div>
+  <p class="tk-note">Dùng cùng biểu tượng Kệ nếu hồ sơ có biểu tượng, nếu bỏ biểu tượng thì hiện chữ cái đầu theo F27. Đổi cách xếp giữ kiểu xem và phạm vi.</p>
+</section>
+
+<section id="trang-thai">
+  <h2>8 · Trạng thái</h2>
+  <p class="tk-sub">Theo 09 M2 §1, M3 §3, 17 §6.9 và Trang-thai 7–30, đổi trạng thái để thử hành vi ở đúng đích. Dùng mục 6 cho ca 300 hồ sơ, mục 5 cho ca rà sau Chương.</p>
+  <div class="tk-box tk-app">
+    <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Wiki</div><h3>Trạng thái của Wiki và lượt duyệt</h3></div><label>Trạng thái <select class="dd" data-choice-for="state-deck"><option value="normal-state">Bình thường</option><option value="blank-state">Lần đầu</option><option value="filter-state">Sau khi lọc</option><option value="loading-state">Đang tải</option><option value="error-state">Lỗi</option><option value="read-state">Chỉ đọc</option><option value="lock-state">Kho khóa</option><option value="off-state">Mô-đun tắt</option><option value="large-state">Nhiều dữ liệu</option></select></label></div>
+    <div class="tk-body" id="state-deck">
+      <div id="normal-state" class="tile"><p>Wiki đã sẵn sàng.</p><a href="#loi-vao-a0">Mở hồ sơ</a></div>
+      <div id="blank-state" class="tile" hidden><p>Truyện này chưa có hồ sơ. Chương này chưa có thay đổi để duyệt.</p><a href="#loi-vao-a0">Tạo hồ sơ</a></div>
+      <div id="filter-state" class="tile" hidden><p>Không có hồ sơ hoặc cặp nào khớp bộ lọc.</p><button class="btn" data-restore-state>Bỏ lọc</button></div>
+      <div id="loading-state" class="tile" hidden><p role="status">Đang đọc hồ sơ và đối chiếu bản Chương đã lưu…</p></div>
+      <div id="error-state" class="tile" hidden><p role="alert">Kho đang bận. Lựa chọn của bạn vẫn còn.</p><button class="btn" data-restore-state>Thử lại</button></div>
+      <div id="read-state" class="tile" hidden><p>Kho đang mở chỉ đọc. Bạn vẫn có thể xem hồ sơ và căn cứ.</p><a href="#loi-vao-a0">Xem hồ sơ</a></div>
+      <div id="lock-state" class="tile" hidden><p>Kho đang bị khóa.</p><button class="btn" data-restore-state>Mở lại kho</button></div>
+      <div id="off-state" class="tile" hidden><p>Soạn thảo · Cầu Bến Gió</p><p>Lilikan đã lưu Chương.</p></div>
+      <div id="large-state" class="tile" hidden><p>Trần Nguyễn Thu Hạnh · người giữ thư ở Cầu Bến Gió trong mùa con nước lớn</p><button class="btn" data-open-picker data-many>Chọn trong 300 hồ sơ</button></div>
+    </div>
+  </div>
+  <p class="tk-note">Khi Wiki tắt ở Quyển, liên kết đã lưu vẫn mở dữ kiện theo quyền. Khi Quan hệ tắt, ẩn tab Quan hệ, bước rà cặp và phần dẫn xuất, giữ hồ sơ Wiki nền.</p>
+</section>
+
+<section id="doi-chieu">
+  <h2>9 · Đặc tả màn</h2>
+  <p class="tk-sub">Theo 09 M2–M3, 17 §6.9 và thiet-ke-man §8.2. Mục 12 ghi thao tác theo đúng thành phần và mục 13 giữ phương pháp đo.</p>
+  <details class="spec" open>
+    <summary>Soạn hồ sơ · A15 và Chi tiết Wiki · A9</summary>
+    <ol>
+      <li><strong>Màn.</strong> Chi tiết Wiki đọc hoặc sửa giá trị tại mốc, Soạn hồ sơ là tab Wiki A15 trong phạm vi Truyện, Quyển hoặc Dùng chung. Khung Tài liệu ở Soạn thảo dùng L3 để đọc hồ sơ cùng Chương.</li>
+      <li><strong>Lối vào và lối ra.</strong> Một bấm từ neo mở đọc, thêm một bấm Mở đầy đủ. Thư viện › Wiki › hồ sơ là 3 bấm. Bôi chữ › Tạo hồ sơ là 2, hoặc 3 qua nhóm Wiki. Esc đóng lớp tạm, Quay lại giữ hàng, mốc, vị trí hoặc vùng chọn gốc.</li>
+      <li><strong>Bố cục.</strong> Đường dẫn, tên, thanh dính trên cùng, thân theo mục. Khi cuộn xuống, giữ một dòng tên, mốc, gõ nhanh, tùy chọn. Đọc thẻ A9, soạn theo mục A15. Mục trống gập thành “+ Thêm”, phần trích dẫn chỉ hiện tên và một dòng. Tham chiếu đầy đủ mở theo nguồn.</li>
+      <li><strong>Tái dùng.</strong> Button, TextField, Tabs, MenuButton/ContextMenu, Dropdown, A9, A15, A4 F27 và A3 F05/F06/F14/F17. Thành phần mới dùng ở đây là dấu ứng viên và neo tại vùng viết.</li>
+      <li><strong>Bảng tương tác.</strong> Mục 12, các dòng Hồ sơ, Liên kết, Tên mơ hồ, Trường, Sắp xếp và Tài liệu. Các lát cắt sửa mật độ ở mục 2.</li>
+      <li><strong>Phím mới.</strong> Không. Ctrl+K giữ Liên kết. Phím A9 / J K E P V chỉ chạy ở hồ sơ ngoài ô nhập; kiểm §A6 và A1.2 #44, #83. Telex/VNI đang ghép giữ Enter, Esc, mũi tên.</li>
+      <li><strong>Trạng thái.</strong> “Đã lưu”, “Chưa có dữ kiện ở mốc này”, “Không có hồ sơ khớp bộ lọc”, “Đang đọc hồ sơ…”, “Kho đang bận”, “Kho đang mở chỉ đọc”, “Kho đang bị khóa”. Mục 8 điều khiển trạng thái. Mục theo mốc ẩn khi tắt Dữ kiện theo mốc. Tên dài xuống dòng, không che nút.</li>
+      <li><strong>Chỉ số.</strong> A15 trước 62 điều khiển/2.157 ký tự/10 đích nhỏ theo F4 17/12. Đích thay đổi ≥32 px trên lát cắt và ≥24 px ở bảng đích. Phép đo lát cắt ở mục 13. Mở và tạo hồ sơ thường dùng trong 1–3 thao tác.</li>
+      <li><strong>Bảng đối chiếu dữ liệu.</strong> Tên, phạm vi → <code>wiki_profiles.title</code>, đối tượng/phạm vi, bí danh → <code>wiki_names</code>; loại → <code>wiki_profile_types</code>; thẻ → <code>wiki_tag_links</code>. Mục và trường → <code>wiki_sections</code>, <code>wiki_attributes</code>, <code>wiki_attribute_defs.hidden</code>. Xem căn cứ → <code>wiki_citations</code> và liên kết nguồn đã lưu. Xuất hiện → <code>wiki_text_links.confirm_code</code>, hoặc <code>tl_mentions</code> cho có mặt/được nhắc/góc nhìn, đọc tách theo ngữ cảnh. Giá trị từ Quan hệ truy vấn M3 theo chủ thể, mốc, góc nhìn. <strong>Cần chốt</strong> ánh xạ trình đọc tên và biểu tượng của bộ chọn, hợp đồng cho các trường quan hệ dẫn xuất và đường gắn nguồn từ F05 khi tạo trực tiếp.</li>
+    </ol>
+  </details>
+  <details class="spec" open>
+    <summary>Duyệt Wiki sau Chương và rà cặp · A7</summary>
+    <ol>
+      <li><strong>Màn.</strong> Một lượt duyệt Wiki cho phiên bản Chương đã lưu, theo Truyện và ngữ cảnh đang viết; rà cặp là bước cuối.</li>
+      <li><strong>Lối vào và lối ra.</strong> Duyệt Wiki ở ray hoặc cuối Chương (1), hoặc lưu nhãn Xong (2). Mở bước rà từ bộ chọn Bước (2) hoặc Bước kế khi ở bước trước (1). Quay lại/Hủy A18 về đúng cặp, lưu xong về Chương và trả focus về nút hoặc nhãn mở lượt duyệt.</li>
+      <li><strong>Bố cục.</strong> Đầu ghi tên Chương và trạng thái lượt. Thân mỗi thay đổi một thẻ, một nút ⋯, căn cứ để trong dòng phụ hoặc phần thu gọn. Thêm cặp ở A18 đi vào phần thay thế nội dung của bước đang mở, giữ đường quay lại; không lồng thoại. Ghi ở chân, kết quả và hoàn tác cạnh lượt đã ghi.</li>
+      <li><strong>Tái dùng và mới.</strong> A7/A6, Button, SelectableList, MenuList/ContextMenu, A18 form Thêm quan hệ. Hàng rà cặp hồ sơ dùng chung với A18, biến thể có căn cứ và trạng thái dự kiến lưu.</li>
+      <li><strong>Bảng tương tác.</strong> Mục 12, các dòng Thẻ A7, Rà cặp, Ghi và hoàn tác.</li>
+      <li><strong>Phím mới.</strong> Không. Tab tới ⋯, Enter mở, ↑↓/Enter chọn, Shift+F10 cùng menu, Esc đóng lớp hiện tại. §A6 và A11. Nhường phím đang ghép cho Telex/VNI.</li>
+      <li><strong>Trạng thái.</strong> “Chờ duyệt”, “Chương này chưa có thay đổi để duyệt”, “Không có cặp mới”, “Đang đối chiếu bản Chương đã lưu…”, “Kho đang bận. Lựa chọn của bạn vẫn còn”, “Kho đang mở chỉ đọc”. Khi mở lại kho, đối chiếu revision. Tắt Quan hệ giấu bước cuối; nhiều cặp cuộn danh sách, nút Ghi vẫn thấy.</li>
+      <li><strong>Chỉ số.</strong> A7 trước 68 điều khiển, 2.126 ký tự, 0 đích nhỏ theo F4 17/12. Một thẻ hết ba nút còn một, +1 lần mở menu. Từ bước đang xem tới quyết định mỗi thẻ 2 bấm. Kết quả đo lát cắt ở mục 13.</li>
+      <li><strong>Bảng đối chiếu dữ liệu.</strong> Chương, bản duyệt → <code>wiki_chapter_reviews.chapter_id</code>, <code>reviewed_revision_id</code>; phần giữ/bỏ → bản ghi nguồn của mô-đun tương ứng sau Ghi, ứng viên đến từ lần rà đúng revision. Cặp mới/đổi → chiếu cùng cảnh từ dữ kiện đã xác nhận, khử trùng theo cặp ID và ngữ cảnh. <strong>Cần chốt</strong> hợp đồng A7–M3 cho căn cứ mới, giá trị quyết định chưa xác định, giao dịch và phạm vi Hoàn tác qua một chủ ghi. Giữ lựa chọn trong bản thử, không mô phỏng ghi một phần khi có lỗi.</li>
+    </ol>
+  </details>
+  <details class="spec" open>
+    <summary>Chưa xác định quanh hồ sơ · A18</summary>
+    <ol>
+      <li><strong>Màn.</strong> Lát cắt xem cặp ở tab Quan hệ A18 theo hồ sơ, mốc và Truyện.</li>
+      <li><strong>Lối vào và lối ra.</strong> Tab Quan hệ (1), chọn hai đầu/cặp (1 từ danh sách cặp), ⋯ › Đánh dấu chưa xác định (2 từ cặp). Có thể từ lượt duyệt mở A18 với hai đầu đã điền. Quay lại giữ mốc, bộ lọc, cặp đang chọn và focus.</li>
+      <li><strong>Bố cục.</strong> Bộ lọc hiện có, thêm điều khiển Hiện cặp chưa xác định mặc định tắt. Chi tiết của cặp được chọn hiển thị ngay trong khung kết quả A18, kèm căn cứ nếu còn mở được.</li>
+      <li><strong>Tái dùng và mới.</strong> A18 §2, A12, Button, MenuList/ContextMenu, LoadingState/EmptyState. Hàng rà cặp hồ sơ chia với A7.</li>
+      <li><strong>Bảng tương tác.</strong> Mục 12, các dòng Chọn cặp, Hiện cặp chưa xác định và Rà cặp.</li>
+      <li><strong>Phím mới.</strong> Không; Tab, Enter, Shift+F10, Esc theo §A6 và A11; bộ gõ ưu tiên ở ô lọc.</li>
+      <li><strong>Trạng thái.</strong> “Chưa duyệt”, “Đã duyệt, chưa xác định”, “Có căn cứ mới”, “Chưa có cặp trong phạm vi này”, “Không có cặp khớp”, “Đang đọc quan hệ…”, “Kho đang bận”, “Kho đang mở chỉ đọc”. Mô-đun tắt giấu cả lối vào; nhiều cặp chỉ mở chi tiết cặp đang chọn.</li>
+      <li><strong>Chỉ số.</strong> Trước chưa có lối đánh dấu. Sau 2 bấm từ cặp được chọn, 4 từ tab hồ sơ qua chọn cặp (việc hiếm); đường Bảng lệnh mở Quan hệ, đưa focus vào chọn cặp. Mật độ lát cắt ở mục 13.</li>
+      <li><strong>Bảng đối chiếu dữ liệu.</strong> Hai đầu → ID hồ sơ Wiki và ngữ cảnh M3; cặp chưa duyệt không có dấu. Dấu đã duyệt dự kiến ở <code>rel_inference_marks.decision</code> theo 17 §6.9, không ghi cạnh trong <code>rel_relations</code>. <strong>Cần chốt</strong> giá trị quyết định và nhận diện căn cứ mới trước khi làm phiếu dựng.</li>
+    </ol>
+  </details>
+  <details class="spec" open>
+    <summary>Chọn hồ sơ trùng tên · A11</summary>
+    <ol>
+      <li><strong>Màn.</strong> Cửa sổ lớn Chọn hồ sơ, bật từ tên mơ hồ hoặc Ctrl+K trong vùng viết, theo Cảnh, Chương, Truyện hoặc Dùng chung.</li>
+      <li><strong>Lối vào và lối ra.</strong> Bấm tên mơ hồ hoặc phím Ctrl+K (1), chọn hàng và nút Chọn hồ sơ (2); gõ là một bước riêng nếu chưa có tên. Không phải ai trong số này hoặc Esc trả focus về vùng chọn; tạo từ cửa sổ thay nội dung đích và chuyển sang tab Wiki, không lồng form.</li>
+      <li><strong>Bố cục.</strong> A11 cửa sổ lớn, ô tìm trên và dropdown phạm vi. Bên trái hàng có số, loại, cảnh gần nhất, bên phải xem trước. Ở 1100 px phần xem trước xuống dòng dưới vùng chọn hiện hành, cửa sổ dùng toàn bề rộng khung. Khi tên trùng đặt hàng theo ngữ cảnh, giữ số ổn định theo ID giữa các lần lọc.</li>
+      <li><strong>Tái dùng và mới.</strong> A11 Picker/Dialog, A12 Dropdown, TextField, Button; biến thể mới là hàng chọn hồ sơ trùng tên; dấu gạch chia với vùng viết A9 §5.</li>
+      <li><strong>Bảng tương tác.</strong> Mục 12, các dòng Ô tìm, Phạm vi, Hàng chọn, Chọn hồ sơ, Tạo khi không khớp.</li>
+      <li><strong>Phím mới.</strong> Không. Ctrl+K mở theo A1.2 #83, Ctrl+F vào ô tìm trong A11, ↑↓ duyệt hàng, Space chọn, Enter ở hàng chọn hồ sơ, Tab giới hạn trong cửa sổ, Esc đóng. Chờ bộ gõ chốt mới lọc và nhận Enter/Esc.</li>
+      <li><strong>Trạng thái.</strong> “2 hồ sơ”, “Không có hồ sơ khớp”, “Truyện này chưa có hồ sơ”, “Đang đọc hồ sơ…”, “Kho đang bận”, “Kho đang mở chỉ đọc”, “Kho đang bị khóa”. Chỉ đọc giữ thao tác xem trước, giấu nút Chọn/Tạo nếu ghi, mô-đun tắt giấu lối thêm liên kết. 300 hồ sơ cuộn trong cửa sổ, gõ tìm không đổi focus.</li>
+      <li><strong>Chỉ số.</strong> Trước chưa có bộ chọn theo ngữ cảnh tên trùng, sau 3 từ chữ đã có tên hoặc phím Liên kết; 1 lối “Không phải ai trong số này” giữ trống. Chỉ số khung thường và 300 hồ sơ ở mục 13.</li>
+      <li><strong>Bảng đối chiếu dữ liệu.</strong> Ứng viên lấy tên/bí danh từ <code>wiki.v1.find_by_name</code>; <code>profiles_list</code> phục vụ liệt kê, <code>profile_get</code> phục vụ xem trước, <code>wiki_names.name_text</code> và ID; loại từ <code>wiki_profile_types</code>. Cảnh gần nhất đọc neo đã xác nhận theo đúng ngữ cảnh, thiếu hiện “Chưa có căn cứ”. Chọn → <code>wiki_text_links</code> liên kết đúng neo với đúng ID. <strong>Cần chốt</strong> quy tắc cấp số #n ổn định và dữ liệu xếp theo ngữ cảnh. “Không phải ai trong số này” chỉ đóng và giữ trống; tác giả chọn Bỏ qua ở khung gợi ý mới ghi dấu từ chối.</li>
+    </ol>
+  </details>
+  <p class="tk-note">Trạng thái dùng chung theo Trang-thai 7–30 và loi.toml 19–38: <code>db.busy</code> → thử lại, <code>vault.locked</code> → mở lại kho, <code>vault.read_only</code> → xem, <code>conflict.stale</code> → đối chiếu bản mới trước khi chốt. Lát cắt không đặt mã lỗi hay lệnh mới.</p>
+</section>
+
+<section id="nguyen-tac">
+  <h2>10 · Nguyên tắc</h2>
+  <p class="tk-sub">Theo 09 M2 §1–3, M3 §3, A7 §3 và 17 §6.9, bốn quy tắc đi cùng lựa chọn của tác giả.</p>
+  <div class="tiles">
+    <div class="tk-box tile"><strong>Đọc ở chỗ đang viết</strong><span>Mở neo đã xác nhận vào Tài liệu theo con trỏ. Sang Chi tiết Wiki khi cần sửa và giữ đường về.</span></div>
+    <div class="tk-box tile"><strong>Mỗi cặp cần căn cứ</strong><span>Đồng hiện chỉ đưa ra ứng viên. Đánh dấu chưa xác định chỉ lưu trạng thái cho cặp đó.</span></div>
+    <div class="tk-box tile"><strong>Giữ một nguồn</strong><span>Quan hệ ghi ở M3, trường Wiki ở M2. Trích dẫn và thành viên đọc lại từ nguồn, không nhân bản.</span></div>
+    <div class="tk-box tile"><strong>Một lượt duyệt, một lần ghi</strong><span>Chỉ ghi những lựa chọn đã chốt ở bản Chương đang duyệt. Sửa Chương sau đó chỉ đưa lại phần đổi.</span></div>
+  </div>
+</section>
+
+<section id="thao-tac">
+  <h2>11 · Lối vào và số thao tác</h2>
+  <p class="tk-sub">Theo A1.2 #83, 16 P06 và F2, đếm từ điểm ghi ở cột đầu. Một lần gõ truy vấn là một thao tác.</p>
+  <div class="tk-box table-wrap"><table class="tk-tb"><thead><tr><th>Lối vào</th><th>Đường đi, cách hiện</th><th>Thao tác</th></tr></thead><tbody>
+    <tr><td>Thanh điều hướng</td><td>Thư viện › Wiki › mở hàng hồ sơ hoặc Tạo hồ sơ</td><td>3</td></tr>
+    <tr><td>Vùng viết đã có chữ</td><td>Bôi chữ › Tạo hồ sơ “…” trên thanh nổi hoặc qua nhóm Wiki</td><td>2–3</td></tr>
+    <tr><td>Tên trong bản văn</td><td>Đã xác nhận: mở Tài liệu; mơ hồ: mở A11 › hàng › Chọn hồ sơ</td><td>1 / 3</td></tr>
+    <tr><td>Tài liệu</td><td>Đọc hồ sơ › Mở đầy đủ; hoặc Wiki › Xem tất cả, mở A11</td><td>1 / 2 từ Tài liệu</td></tr>
+    <tr><td>Bảng lệnh</td><td>Ctrl+Shift+P › @ tên › Enter mở Tài liệu; “Quan hệ” mở A18 theo ngữ cảnh</td><td>3</td></tr>
+    <tr><td>Chương</td><td>Duyệt Wiki ở ray hoặc cuối Chương; bộ chọn nhãn › Xong mở lượt sau khi lưu</td><td>1 / 2</td></tr>
+    <tr><td>Hồ sơ đang mở</td><td>Tab Quan hệ › chọn cặp › ⋯ › Đánh dấu chưa xác định</td><td>4, việc hiếm; 2 từ cặp</td></tr>
+    <tr><td>Cần xử lý</td><td>Mở nguồn của hồ sơ hoặc ứng viên, giữ đường về và hàng</td><td>1 từ mục nguồn khả dụng</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="bang-tuong-tac">
+  <h2>12 · Bảng tương tác</h2>
+  <p class="tk-sub">Theo A11 §3–4, A15 §3, A7 §3 và thiet-ke-man §5. Mỗi ô chuột ghi theo thứ tự bấm · nhấp đôi · chuột phải · kéo; “—” là không có thao tác riêng.</p>
+  <div class="tk-box table-wrap"><table class="tk-tb"><thead><tr><th>Phần tử</th><th>Chuột</th><th>Rê và focus</th><th>Phím</th><th>Phản hồi và xem trước</th><th>Hoàn tác</th></tr></thead><tbody>
+    <tr><td>Hồ sơ · tên, giá trị, mục và thanh dính</td><td>Mở/đọc hoặc sửa tại chỗ · — · cùng menu ⋯ · nếu dời mục, chọn Lên/Xuống trong ⋯ thay cho kéo</td><td>Hiện cùng hành động phụ ở rê/focus; vùng cuộn giữ tên, mốc và gõ nhanh</td><td>Tab, Enter, Esc; Alt+↑/↓ của A15 trên tiêu đề nếu đã soạn; phím A9 ngoài ô nhập</td><td>Sửa giá trị ở mốc đang xem. Tác động hồ sơ Dùng chung xem các Truyện trước khi ghi theo A15</td><td>Ctrl+Z ở nơi có quyền sửa</td></tr>
+    <tr><td>Tài liệu · Mở đầy đủ; Thư viện Wiki, kiểu xem, bộ lọc</td><td>Mở hoặc đổi cách xem · — · cùng menu hàng hồ sơ · —</td><td>Giữ hàng cố định khi rê; icon nhỏ đứng trong vùng bấm ≥24 px</td><td>Tab, Enter; phím A12 trong bộ chọn</td><td>Lọc/xếp cập nhật danh sách tại chỗ, giữ phạm vi, báo khi trống</td><td>—</td></tr>
+    <tr><td>Biểu tượng / Quan hệ</td><td>F27 hoặc tab Quan hệ · — · Đổi biểu tượng cùng thứ tự menu · —</td><td>Hiện tên biểu tượng và đường nguồn</td><td>Tab, Enter, Esc; Shift+F10 ở ô biểu tượng</td><td>Chọn F27 áp tại chỗ. Quan hệ theo hồ sơ hoặc toàn Truyện</td><td>Ctrl+Z sau đổi biểu tượng</td></tr>
+    <tr><td>Liên kết · Tạo, Đổi đích, Bỏ gán, giữ chữ</td><td>Mở A15/A11 hoặc bỏ gán · — · menu tương đương ⋯ · —</td><td>Tên đích và loại gạch chân có chữ tại focus</td><td>Ctrl+K mở A11; Shift+F10; Esc về vùng chọn</td><td>Đổi đích chỉ sau khi chọn. Bỏ gán để nguyên chữ, cập nhật nơi dùng; toast có Hoàn tác cho lần vừa đổi</td><td>Ctrl+Z hoặc Hoàn tác</td></tr>
+    <tr><td>Trường và Thành viên</td><td>Sửa/ẩn, lọc Hiện tại/Từng thuộc, mở nguồn A18 · — · menu trường như ⋯ · —</td><td>Hiện “từ Quan hệ” ở giá trị đọc</td><td>Tab, Enter, Shift+F10</td><td>Ẩn trường trả focus về mục, hiện lại được. Dẫn xuất sửa ở A18</td><td>Toast Hoàn tác sau Ẩn trường</td></tr>
+    <tr><td>Sắp xếp và Tách/Trích dẫn/Bỏ mục</td><td>Chọn lệnh · — · menu như ⋯ · dời mục có Lên/Xuống trong menu</td><td>Hiện tại tiêu đề mục khi rê hoặc focus</td><td>Tab, Shift+F10, Enter, Esc</td><td>Tách xem trước mục và đích. Trích dẫn tự cập nhật; Bỏ mục ẩn khỏi bố cục. Tên trùng có ba đích A15</td><td>Hoàn tác cả lượt tách, hoặc thêm lại mục</td></tr>
+    <tr><td>Thẻ A7 và bước duyệt</td><td>Mở ⋯, Nhận/Sửa/Bỏ qua · — · cùng menu ⋯ · —</td><td>Menu còn thấy khi focus; chọn xong trả focus về nút của thẻ</td><td>Tab, Shift+F10, ↑↓/Enter ở menu, Esc</td><td>Đổi trạng thái trên thẻ ngay; Sửa giữ căn cứ và vị trí. Lượt thiếu hồ sơ giữ phần chưa thể áp</td><td>Hoàn tác lựa chọn trong menu lượt</td></tr>
+    <tr><td>Chọn cặp / Hiện cặp chưa xác định</td><td>Chọn cặp hoặc bật lọc, ⋯ Đánh dấu chưa xác định · — · như ⋯ · —</td><td>Đọc hai đầu và căn cứ, focus không nhảy khi đổi nhãn</td><td>Tab, Enter, Shift+F10 khi menu có mặt</td><td>Chỉ cặp đã chọn hiện trạng thái mới khi lọc mặc định tắt. Dấu chưa xác định không thêm cạnh</td><td>Toast Hoàn tác về trạng thái trước</td></tr>
+    <tr><td>Rà cặp đồng hiện</td><td>⋯ › Thêm quan hệ/Chưa xác định/Bỏ qua · — · cùng menu ⋯ · —</td><td>Đọc cảnh căn cứ ở dòng phụ, về cùng cặp sau form</td><td>Tab, Enter, Shift+F10, Esc</td><td>A18 điền sẵn hai đầu. Không tự ghi quan hệ khi phát hiện đồng hiện. Đổi quyết định giữ tại chỗ trước Ghi</td><td>Hoàn tác lựa chọn từng cặp trước Ghi</td></tr>
+    <tr><td>Ghi vào Wiki và thông báo</td><td>Ghi hoặc Hoàn tác · — · — · —</td><td>Giữ focus ở nút Ghi; thông báo không giành focus</td><td>Tab, Enter. Không nhận Enter nếu IME đang ghép</td><td>Xem trước tác động theo lượt; lỗi giữ bản lựa chọn. Chương đổi revision phải rà lại phần đổi trước khi ghi</td><td>Hoàn tác một lượt, trả về đúng thẻ và căn cứ</td></tr>
+    <tr><td>Ô tìm / Phạm vi / Hàng chọn A11</td><td>Gõ, đổi phạm vi hoặc chọn hàng xem trước · mở đúng hàng · — · —</td><td>Focus ô tìm khi mở. Hàng đọc tên, loại, cảnh; biểu tượng chỉ phụ họa</td><td>Ctrl+F, ↑↓, Space/Enter, Tab vòng trong cửa sổ, Esc về nút mở</td><td>Đếm kết quả trong phạm vi. Đổi hàng chưa ghi. Khi IME đang ghép không lọc giữa vần</td><td>—</td></tr>
+    <tr><td>Chọn hồ sơ / Không phải ai / Tạo khi không khớp</td><td>Xác nhận một đích, đóng để trống, hoặc chuyển tab Wiki · — · — · —</td><td>Đọc tên đích trước khi xác nhận, focus ô tên sau khi vào tab mới</td><td>Enter ở nút Chọn, Esc đóng; Tab tới Tạo</td><td>Chọn thành công đổi dấu gạch, cập nhật số xuất hiện. Hủy giữ nguyên chữ và đích. Tạo mới kiểm tên trùng theo A15</td><td>Ctrl+Z hoặc Hoàn tác gỡ neo vừa xác nhận, số đếm giảm</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="cap-nhat-bang">
+  <h2>13 · Chỗ ghép vào F1, F2, F4 và F5</h2>
+  <p class="tk-sub">Theo F1 §2–3, F2 §2, F4 §3 và F5 N4, các hàng dưới ghi nội dung để ghép khi tổng hợp bảng. Chỉ số trong khung nhìn loại phần giải thích ở ngoài ứng dụng.</p>
+  <div class="tk-box table-wrap"><table class="tk-tb"><thead><tr><th>Bảng</th><th>Neo</th><th>Nội dung ghép</th></tr></thead><tbody>
+    <tr><td>F1</td><td>Thư viện › Wiki; Soạn thảo › Wiki và Quan hệ</td><td>Thư viện › Wiki → Chi tiết Wiki; Tài liệu/neo đã xác nhận → đọc bên cạnh → Mở đầy đủ; chữ chọn → tab Wiki A15; chữ mơ hồ → A11; nhãn Xong hoặc Duyệt Wiki → A7 → Rà cặp → A18. Tab Quan hệ ở hồ sơ và ＋ tab › Quan hệ.</td></tr>
+    <tr><td>F2</td><td>Wiki, quan hệ, cửa sổ, gợi ý và duyệt</td><td>Mở ở Tài liệu 1, mở từ Thư viện 3, tạo từ chữ chọn 2–3, chọn tên trùng 3, F27 áp sau 2, Quan hệ theo hồ sơ 1 hoặc toàn Truyện 2, Gợi ý từ vùng chọn 2, Duyệt Wiki 1/2, ghi chưa xác định 2 từ cặp, thẻ duyệt chọn qua menu 2. Lối ra và số thao tác đầy đủ ở mục 1 và 11.</td></tr>
+    <tr><td>F4</td><td>A15 Soạn hồ sơ; A7 Duyệt Wiki; Wiki theo thẻ</td><td>Dùng số đo dưới. Ở cột Wiki theo thẻ chỉ còn hồ sơ xác nhận, ứng viên chuyển A7. F4 17/12 đo cột Mệnh đề thay cột Wiki theo thẻ, nên trước → sau cho cột là có ứng viên → 0 ứng viên, chưa có số đo định lượng so được.</td></tr>
+    <tr><td>F5</td><td>N4 · hồ sơ, tạo, biểu tượng, quan hệ, Wiki đầy đủ, gợi ý, duyệt, F3, các ca A15</td><td>Mẫu luồng tại mục 1 và 7. Giữ nhãn gốc cho đến khi ghép A0. Bốn hàng A1.2 #9, #11, #12, #20 dẫn về các mục tương ứng ở đây.</td></tr>
+    <tr><td>F5</td><td>N4 · mật độ, 18 mục, họ Khác, Ẩn trường, dẫn xuất Quan hệ, dấu neo, icon/sắp xếp</td><td>Mẫu sửa theo neo tại mục 2, 3, 7, số đo tại mục 13. Cập nhật hàng nguồn theo các neo ghi trong mục 3.</td></tr>
+    <tr><td>F5</td><td>N4 · chưa xác định, rà cặp, tên trùng</td><td>Có mẫu riêng tại mục 4, 5, 6. Giữ chỗ hợp đồng dữ liệu phải chốt ở mục 9.</td></tr>
+    <tr><td>F5</td><td>N4 · duyệt ý tưởng thành hồ sơ WIKI-05</td><td>Chờ trang Ý tưởng theo phiếu nhóm N10. Chừa hợp điểm từ Duyệt nhanh › Thành hồ sơ Wiki… sang A15, theo 09 M2 §2; không đưa nút vào các lát cắt hiện tại.</td></tr>
+  </tbody></table></div>
+  <details class="spec" open>
+    <summary>Số đo trước → sau</summary>
+    <p>Đường cơ sở là F4 17/12, quy đổi khung cũ về màn 1440 × 900. Dấu → đối chiếu mốc gốc với lát cắt sau khi sửa, hai bên khác nhau về lượng dữ liệu và phạm vi đo. Phiếu nêu thêm lượt cũ A15 2.242 ký tự/23 đích nhỏ và A7 2.134 ký tự. Số sau đo trực tiếp từng khung HTML ở viewport 1440 × 900. Khi định lượng hiệu quả toàn bảng nguồn lúc ghép, đo lại cùng bộ dữ liệu F4 và dùng cả trạng thái mở.</p>
+    <table class="tk-tb"><thead><tr><th>Khung</th><th>Điều khiển</th><th>Ký tự thấy được</th><th>Đích dưới 24 px</th><th>Thao tác</th></tr></thead><tbody>
+      <tr><td>A15 Soạn hồ sơ</td><td id="measure-profile-controls">62 → 10</td><td id="measure-profile-text">2.157 → 499</td><td>10 → 0</td><td>≤3 → ≤3 với việc thường dùng</td></tr>
+      <tr><td>A7 Duyệt Wiki</td><td id="measure-review-controls">68 → 6</td><td id="measure-review-text">2.126 → 376</td><td>0 → 0</td><td>Nhận/Sửa/Bỏ: 1 → 2 mỗi thay đổi</td></tr>
+      <tr><td>A18 cặp chưa xác định</td><td id="measure-pair-controls">Chưa có → 4</td><td id="measure-pair-text">Chưa có → 181</td><td>Chưa có → 0</td><td>Chưa có → 2 từ cặp</td></tr>
+      <tr><td>A7 bước rà cặp</td><td id="measure-review-pair-controls">Chưa có → 4</td><td id="measure-review-pair-text">Chưa có → 204</td><td>Chưa có → 0</td><td>Chưa có → 2 từ cặp</td></tr>
+      <tr><td>A11 tên trùng, 300 hồ sơ</td><td id="measure-picker-controls">Chưa có → 12</td><td id="measure-picker-text">Chưa có → 590</td><td>Chưa có → 0</td><td>Chưa có → 3 từ chữ mơ hồ</td></tr>
+    </tbody></table>
+    <p>Ngân sách khi ghép đủ A15 và A7 là ≤70 điều khiển, ≤2.000 ký tự và 0 đích dưới 24 px. Gom ba lệnh thành một trên từng thẻ A7, rút trích dẫn và giữ nội dung dài trong mục thu gọn ở A15. Cùng ba thẻ minh họa A7, số đích thao tác thường trực giảm từ 9 còn 3, cộng các nút dùng chung là 12 → 6. Khi mở menu một thẻ, các lệnh nhóm hiện trở lại trong khung. Thiết kế này chỉ thay các neo nêu ở mục 2 và 3.</p>
+  </details>
+</section>
+
+<section id="ca-kiem">
+  <h2>14 · Ca kiểm</h2>
+  <p class="tk-sub">Theo 17 §6.9, A7 §3, A11 §4 và thiet-ke-man §11.4, thử với chuột và bàn phím, ở 1440 × 900 và 1100 px.</p>
+  <div class="tk-box table-wrap"><table class="tk-tb"><thead><tr><th>Ca</th><th>Kết quả cần thấy</th></tr></thead><tbody>
+    <tr><td>Hai hồ sơ Alex, chọn #2</td><td>Ban đầu 0 lần xuất hiện. Mở tên, focus vào ô tìm. Chọn #2, tên gạch liền, 1 lần cho #2, #1 không đổi. Esc/hủy về đúng nút, giữ chữ. Xóa chuỗi tìm hiển thị hàng mẫu ở đúng phạm vi.</td></tr>
+    <tr><td>Nhập tên chưa có</td><td>Hiện Tạo hồ sơ với đúng chữ vừa gõ; khi ghép Telex/VNI, chưa đổi danh sách và Enter không xác nhận giữa vần. Sau khi chốt mới cho tạo.</td></tr>
+    <tr><td>Thử đánh dấu một cặp</td><td>Chỉ đổi trạng thái cặp đã chọn. Khi đóng chi tiết và tắt lọc, cặp đã đánh dấu ẩn theo quy tắc A18; bật lọc mới thấy. Hoàn tác trả trạng thái cũ. Căn cứ mới làm cặp được rà lại.</td></tr>
+    <tr><td>12 nhân vật, sáu cảnh</td><td>Rà 19 cặp mới/đổi thay cho 66; 0 cạnh khi chưa chọn và ghi. Hai nhân vật có mặt ở hai cảnh khác nhau trong cùng Chương không vào hàng.</td></tr>
+    <tr><td>Duyệt lại phần Chương đã đổi</td><td>Giữ bản lựa chọn nếu lỗi, chỉ đưa phần đổi, công bố khi revision vẫn khớp, hoàn tác một lượt theo A7.</td></tr>
+    <tr><td>Wiki/Quan hệ tắt và kho chỉ đọc</td><td>Các lối ghi ẩn. Hồ sơ nền vẫn đọc theo quyền và thao tác phần còn lại trên Chương vẫn hoạt động.</td></tr>
+    <tr><td>Chủ đề, 1100 px, tên dài</td><td>Chuyển cả năm chủ đề, nhận forced-colors, thứ tự đọc và focus giữ nguyên. Danh sách chọn cuộn, tên xuống dòng, không tràn ngang. Đặt lại về trạng thái đầu.</td></tr>
+  </tbody></table></div>
+</section>
+</main>
+<style>
+#wiki-layout { display:flex; flex-direction:column; gap:6px }
+#wiki-layout[data-sort-by="last"] [data-last="12"] { order:-1 }
+#wiki-layout[data-layout-mode="grid"] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
+.wiki-row .btn { align-items:center; min-width:0 }
+#picker { container-type:normal }
+@media (max-width:1100px) {
+  #picker { width:100%!important; max-width:100%; margin-inline:0 }
+  #picker .split { grid-template-columns:1fr }
+  #picker .preview { padding-block:6px }
+}
+</style>
+<script>
+const byId = id => document.getElementById(id);
+const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+const picker = byId('picker');
+const search = byId('profile-search');
+const scope = byId('profile-scope');
+const choice = byId('confirm-profile');
+const fold = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('đ','d');
+let opener, selected, editing, composing = false;
+byId('theme').onchange = event => document.documentElement.dataset.chuDe = event.target.value;
+byId('reset').onclick = () => location.reload();
+function chooseProfile(row) {
+  selected = row;
+  all('[data-profile]', picker).forEach(item => item.setAttribute('aria-selected', String(item === row)));
+  byId('picked-name').textContent = row?.querySelector('strong').textContent || 'Xem trước hồ sơ';
+  byId('picked-cue').textContent = row?.querySelector('small').textContent || 'Chọn một hàng để xem loại và cảnh gần nhất.';
+  choice.disabled = !row;
+}
+function filterProfiles() {
+  if (composing) return;
+  const term = fold(search.value.trim());
+  const visible = all('[data-profile]', picker).filter(row => {
+    row.hidden = !row.dataset.scopes.split(' ').includes(scope.value) || !fold(row.textContent).includes(term);
+    return !row.hidden;
+  });
+  if (selected?.hidden) chooseProfile(null);
+  byId('picker-count').textContent = visible.length + ' hồ sơ';
+  byId('picker-empty').hidden = visible.length > 0;
+  byId('picker-found').hidden = visible.length === 0;
+  byId('picker-create').hidden = !term;
+  byId('picker-create').textContent = '＋ Tạo hồ sơ ‘' + search.value.trim() + '’…';
+}
+function openPicker(button) {
+  opener = button;
+  const large = button.hasAttribute('data-many');
+  if (large && !picker.querySelector('[data-extra]')) {
+    for (let i = 3; i <= 300; i++) {
+      const item = byId('candidate-template').content.cloneNode(true);
+      item.querySelector('strong').textContent = 'Trần Nguyễn Thu Hạnh · người giữ thư ở Cầu Bến Gió · ' + i;
+      item.querySelector('small').textContent = 'Nhân vật · Chưa có căn cứ';
+      if (i % 20 === 0) item.querySelector('button').dataset.scopes = 'story shared';
+      byId('picker-list').append(item);
+    }
+  }
+  search.value = large ? '' : 'Alex';
+  scope.value = large ? 'story' : 'chapter';
+  byId('picker-create-destination').hidden = true;
+  chooseProfile(null);
+  filterProfiles();
+  picker.showModal();
+  search.focus();
+}
+picker.addEventListener('close', () => opener?.focus());
+picker.addEventListener('cancel', event => { if (composing) event.preventDefault(); });
+search.addEventListener('compositionstart', () => composing = true);
+search.addEventListener('compositionend', () => { composing = false; filterProfiles(); });
+search.addEventListener('input', filterProfiles);
+scope.addEventListener('change', filterProfiles);
+byId('picker-create').onclick = () => {
+  byId('create-title').textContent = 'Hồ sơ mới · ' + search.value.trim();
+  byId('picker-create-destination').hidden = false;
+  byId('picker-create-destination').focus();
+};
+byId('clear-scope').onclick = () => { scope.value = 'story'; filterProfiles(); search.focus(); };
+byId('skip-picker').onclick = () => {
+  if (byId('picker-undo').hidden) byId('picker-result').textContent = 'Chưa gắn hồ sơ cho “Alex”.';
+  picker.close();
+};
+choice.onclick = () => {
+  if (!selected || composing) return;
+  const name = selected.querySelector('strong').textContent;
+  all('[data-open-picker].word').forEach(button => {
+    button.dataset.neo = 'confirmed';
+    button.setAttribute('aria-label', 'Alex, liên kết với ' + name);
+  });
+  byId('picker-result').textContent = 'Đã liên kết với ' + name + ' · 1 lần xuất hiện từ đoạn này.';
+  byId('anchor-status').textContent = 'Wiki theo thẻ · Ông Sáu, ' + name;
+  byId('picker-undo').hidden = false;
+  picker.close();
+};
+byId('undo-anchor').onclick = () => {
+  all('[data-open-picker].word').forEach(button => {
+    delete button.dataset.neo;
+    button.setAttribute('aria-label', 'Alex, ứng viên chờ xác nhận');
+  });
+  byId('picker-result').textContent = 'Đã hoàn tác. Chưa có lần xuất hiện được xác nhận cho tên này.';
+  byId('anchor-status').textContent = 'Wiki theo thẻ · Ông Sáu';
+  byId('picker-undo').hidden = true;
+  byId('ambiguous-word').focus();
+};
+function showChoice(select) {
+  all(':scope > *', byId(select.dataset.choiceFor)).forEach(item => item.hidden = item.id !== select.value);
+}
+function updateWikiList() {
+  const container = byId('wiki-layout');
+  container.dataset.sortBy = document.querySelector('[data-sort]').value;
+  const rows = all('.wiki-row', container);
+  const filters = all('[data-filter]');
+  rows.forEach(row => row.hidden = filters.some(filter => filter.value && row.dataset[filter.dataset.filter] !== filter.value));
+  byId('wiki-empty').hidden = rows.some(row => !row.hidden);
+}
+function closeMenu(button) {
+  const menu = button.closest('details.actions');
+  if (!menu) return;
+  menu.open = false;
+  menu.querySelector('summary').focus();
+}
+document.addEventListener('click', event => {
+  all('details.actions[open]').forEach(menu => { if (!menu.contains(event.target)) menu.open = false; });
+  const button = event.target.closest('button');
+  if (!button) return;
+  const data = button.dataset;
+  if (button.hasAttribute('data-open-picker')) openPicker(button);
+  if (button.hasAttribute('data-close-picker')) picker.close();
+  if (button.hasAttribute('data-profile')) chooseProfile(button);
+  if (data.reveal) {
+    const target = byId(data.reveal);
+    target.hidden = !target.hidden;
+    const stateAttribute = button.hasAttribute('aria-pressed') ? 'aria-pressed' : 'aria-expanded';
+    button.setAttribute(stateAttribute, String(!target.hidden));
+    if (data.reveal === 'edit-review') {
+      editing = button.closest('.decision');
+      target.querySelector('input').focus();
+    } else closeMenu(button);
+  }
+  if (data.output) byId(data.output).textContent = data.text;
+  if (data.decide) {
+    const row = button.closest('.decision');
+    const status = row.querySelector('.decision-status');
+    row.dataset.previous = status.textContent;
+    status.textContent = data.decide;
+    if (row.id === 'selected-pair') byId('pair-filter-selected').hidden = false;
+    if (data.undo) byId(data.undo).hidden = false;
+    closeMenu(button);
+  }
+  if (button.hasAttribute('data-undo-field')) {
+    const row = button.closest('.decision');
+    row.querySelector('.decision-status').textContent = row.dataset.previous;
+    if (row.id === 'selected-pair') byId('pair-filter-selected').hidden = row.dataset.previous === 'Chưa duyệt';
+    button.closest('.toast').hidden = true;
+    row.querySelector('summary').focus();
+  }
+  if (button.hasAttribute('data-finish-edit') && editing) {
+    editing.querySelector('.decision-status').textContent = 'Đã giữ thay đổi trong lượt duyệt';
+    byId('edit-review').hidden = true;
+    editing.querySelector('details').open = false;
+    editing.querySelector('summary').focus();
+  }
+  if (button.hasAttribute('data-save-review')) {
+    const panel = button.closest('.tk-app');
+    const statuses = all('.decision-status', panel);
+    const pending = statuses.filter(status => !['Chờ duyệt','Chưa chọn','Đã bỏ qua','Đã bỏ qua trong lượt này'].includes(status.textContent));
+    const toast = panel.querySelector('.toast');
+    if (!toast.hidden) return;
+    panel.querySelector('[data-no-review]').hidden = pending.length > 0;
+    if (pending.length) {
+      pending.forEach(status => { status.dataset.saved = status.textContent; status.textContent = 'Đã ghi'; });
+      toast.hidden = false;
+    }
+  }
+  if (button.hasAttribute('data-undo-review')) {
+    const panel = button.closest('.tk-app');
+    all('[data-saved]',panel).forEach(status => { status.textContent = status.dataset.saved; delete status.dataset.saved; });
+    button.closest('.toast').hidden = true;
+    panel.querySelector('[data-save-review]').focus();
+  }
+  if (data.layout) {
+    all('[data-layout]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    byId('wiki-layout').dataset.layoutMode = data.layout;
+  }
+  if (button.hasAttribute('data-restore-state')) {
+    const select = document.querySelector('[data-choice-for="state-deck"]');
+    select.value = 'normal-state';
+    showChoice(select);
+    select.focus();
+  }
+});
+document.addEventListener('change', event => {
+  if (event.target.dataset.choiceFor) showChoice(event.target);
+  if (event.target.matches('[data-sort],[data-filter]')) updateWikiList();
+});
+document.addEventListener('keydown', event => {
+  if (event.isComposing || composing || event.keyCode === 229) return;
+  const menu = event.target.closest('details.actions[open]');
+  if (event.key === 'Escape' && menu) { event.preventDefault(); closeMenu(event.target); }
+  const rowMenu = event.target.closest('.decision')?.querySelector('details.actions');
+  if (rowMenu && ((event.shiftKey && event.key === 'F10') || event.key === 'ContextMenu')) {
+    event.preventDefault();
+    rowMenu.open = true;
+    rowMenu.querySelector('button').focus();
+  }
+  if (menu && ['ArrowDown','ArrowUp'].includes(event.key)) {
+    const actions = all('button', menu);
+    const index = actions.indexOf(event.target);
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    event.preventDefault();
+    actions[(index + step + actions.length) % actions.length].focus();
+  }
+  if (!picker.open) {
+    if (event.ctrlKey && event.key.toLowerCase() === 'k' && event.target.closest('#picker-launch,#neo-wiki')) {
+      event.preventDefault(); openPicker(event.target);
+    }
+    return;
+  }
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    picker.close();
+    return;
+  }
+  if (event.ctrlKey && event.key.toLowerCase() === 'f') {
+    event.preventDefault(); search.focus();
+  }
+  if (event.target === search || event.target.matches('[data-profile]')) {
+    const rows = all('[data-profile]:not([hidden])', picker);
+    const index = rows.indexOf(event.target);
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      event.preventDefault();
+      (rows[index + step] || search).focus();
+    } else if (event.key === 'Enter' && index >= 0) {
+      event.preventDefault(); chooseProfile(rows[index]); choice.click();
+    }
+  }
+});
+document.addEventListener('contextmenu', event => {
+  const menu = event.target.closest('.decision')?.querySelector('details.actions');
+  if (!menu) return;
+  event.preventDefault();
+  menu.open = true;
+  menu.querySelector('button').focus();
+});
+byId('review-step').onchange = event => {
+  byId('step-reading').textContent = event.target.value === 'Thuộc tính thay đổi'
+    ? 'Các thẻ dưới đây thuộc bước Thuộc tính thay đổi.'
+    : 'Bước ' + event.target.value + ' mở trong lượt duyệt.';
+};
+document.querySelector('[data-sticky-scroll]').addEventListener('scroll', event => {
+  const title = event.currentTarget.querySelector('[data-scroll-title]');
+  title.hidden = event.currentTarget.scrollTop < 45;
+});
+</script>
+</body>
+</html>
