@@ -77,12 +77,12 @@ Tự dò neo khi lưu; Cần gắn lại; phần cảnh (P-M21); lệnh Tauri; g
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục bước tiếp tục, 4/4 mục phiếu và 1/1 mục Rust. Tra thêm phần Bàn giao và Phiếu Cơ chế, danh sách tự duyệt L3, mẫu PR, PR #337 và quyết định trên #353. Đối chiếu sổ chủ ghi, danh mục mã, lỗi, tham số, chữ ký N3/N4, ca giữ revision và `referenced_revisions` của N4 để dùng khóa ngoại hiện có. Xem `n3_editor/tests.rs`, `resume.rs` và `common/breakpoint.rs` để dựng fixture, lấy quy ước nút đoạn và đặt điểm ngắt P-A14.
-- **Đã xong** Bản mã và bộ thử ở `d8adb43`. N3 nhận giao dịch bên gọi, tạo lần `exact`, đọc hiện hành hoặc lịch sử, gắn lại `relinked`/`fuzzy` và thêm lần `lost` từ lần ngay trước. Chỉ chủ neo được đổi lần gắn. Con trỏ và lịch sử cùng lùi khi ngắt. Các điều kiện #353 đã có ca: r3/r5 thật, sai Doc hoặc ngữ cảnh, biên 30/40, NFD và trích qua đoạn bằng một LF, lỗi giữa hai câu ghi, và dọn mốc đối chứng trong khi r3 vẫn đọc được.
-- **Kiểm** Đối chứng SQLite trên mã cũ đỏ ở ca 1–7. Ca 8 xanh khi hủy giao dịch. Ca giữ revision của N4 trên mã cũ xanh cho ca 9. Mười bộ thử N3 đạt. Bộ kiểm Rust toàn workspace, SQLite, hợp đồng, mọi `tools/check_*.py` và ba kiểm tra app đều đạt. Kết quả CI theo PR.
-- **Còn mở** Duyệt vòng 1 theo hạng Cơ chế trên PR #353. P-M21 dùng điểm nối N3 khi đủ điều kiện của phiếu đó.
-- **Tiêu hao** 3 phiên. Không có số đo phần trăm hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Đã đọc** 6/6 mục bước sửa góp ý + 4/4 mục phiếu. Đã rà báo cáo vòng 1 và quyết định chủ dự án. Tra thêm 17 §7.5 và `loi.toml` cho MHT-10. Xem N1 `storage/mod.rs`, `workspace_marks.rs` và `backup/tests.rs` để đối chiếu hủy giao dịch, điểm chặn SQLite và cách giới hạn trang.
+- **Đã xong** `de6c6aa`. N3 giữ lỗi ghi khi SQLite đã hủy giao dịch, lùi phần ghi neo khi giao dịch còn hoạt động và hủy cả lượt ghi khi dọn điểm lưu lỗi. Tạo và gắn lại khi hết chỗ trả `db.disk_full` với `retry = true`, giữ con trỏ và lịch sử đã commit. Ví dụ bảy scalar dùng «chậu me», ca NFC «chậu mai» vẫn thử tám scalar.
+- **Kiểm** `cargo test --locked -p lilikan-core foundation::n3_editor::tests::anchor` đỏ 3 ca trên mã trước sửa. Hai ca hết chỗ trả `db.integrity` và ca lỗi dọn điểm lưu còn giao dịch mở. Sau sửa 13/13 ca đạt. Rust toàn workspace, SQLite, hợp đồng, các `tools/check_*.py` và ba kiểm tra app đều đạt. CI theo PR #353.
+- **Còn mở** Duyệt vòng 2. Theo quyết định TL, việc dùng chung duyệt cây đoạn, trích chữ và tải danh mục `[phan]` thuộc lượt dọn mã riêng. Khi dùng chung phải giữ đơn vị offset của từng bên gọi. P-M21 dùng điểm nối N3 khi đủ điều kiện của phiếu đó.
+- **Tiêu hao** 4 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh chưa có số đo.
 
 **Câu hỏi cho chủ dự án**
 
-Không còn câu hỏi mở. Theo quyết định trên #353, giữ vai trò do bên gọi cung cấp, lưu nguyên trích đoạn, chèn một LF giữa hai đoạn và dùng «chậu mai» NFC cho vùng 8 scalar.
+Không có câu hỏi mở theo quyết định của vòng 1.
