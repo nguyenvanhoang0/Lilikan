@@ -48,7 +48,7 @@ Chỉ các mã MHT. Trong miền: vài nghìn hồ sơ, một nhánh chính. **N
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
+- [x] Ca đỏ theo Nghiệm thu
 - [ ] Cài bốn phương thức
 - [ ] Bộ ca khớp bản giả
 - [ ] Bộ kiểm đầy đủ, Bàn giao

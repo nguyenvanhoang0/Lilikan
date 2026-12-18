@@ -20,6 +20,7 @@ mod migration;
 mod profile;
 mod section;
 mod value;
+mod wiki_reader;
 
 const SAMPLE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
