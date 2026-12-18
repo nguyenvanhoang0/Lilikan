@@ -80,6 +80,37 @@ function parsePlainText(text: string, schema: Schema): Slice {
   return new Slice(Fragment.from(paragraphs), 1, 1);
 }
 
+// Chromium dùng div chứa một br làm dòng trống. ProseMirror bỏ br ở cuối khối,
+// nên biểu diễn dòng này bằng đoạn rỗng trước khi đưa HTML vào bộ đọc.
+function preserveBlankHtmlParagraphs(html: string, document: Document): string {
+  if (!/<div[\s>]/i.test(html)) return html;
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  let changed = false;
+  for (const block of template.content.querySelectorAll("div")) {
+    if (
+      block.childElementCount === 1 &&
+      block.firstElementChild?.tagName === "BR" &&
+      !/[^\t\n\r ]/.test(block.textContent)
+    ) {
+      block.replaceWith(document.createElement("p"));
+      changed = true;
+    }
+  }
+  return changed ? template.innerHTML : html;
+}
+
+async function readClipboardHtml(): Promise<string | null> {
+  try {
+    const items = await navigator.clipboard?.read?.();
+    const item = items?.find((entry) => entry.types.includes("text/html"));
+    return item ? await (await item.getType("text/html")).text() : null;
+  } catch {
+    // Khi quyền đọc bị từ chối hoặc Clipboard đã đổi, giữ bản văn và vùng chọn.
+    return null;
+  }
+}
+
 export function createDocEditor(options: EditorOptions): DocEditor {
   let sceneBreakBackspace =
     options.sceneBreakBackspace ?? DEFAULT_SCENE_BREAK_BACKSPACE;
@@ -99,6 +130,9 @@ export function createDocEditor(options: EditorOptions): DocEditor {
   // Ý định của sự kiện nhập gần nhất, để phân loại dấu (B14 bất biến 2; duyệt #93 C1).
   let intent: InputIntent = "typing";
   let clipboardSource = { html: false, invalid: false };
+  let plainPasteShortcut = false;
+  let forcePlainPaste = false;
+  let pendingPaste: Promise<string | null> | null = null;
   const checkClipboardSource = (text: string, html: boolean) => {
     // Bộ đọc HTML có thể bỏ ký tự lỗi, như NUL, trước khi dựng cây.
     clipboardSource = { html, invalid: INVALID_CLIPBOARD_TEXT.test(text) };
@@ -127,15 +161,24 @@ export function createDocEditor(options: EditorOptions): DocEditor {
       clipboardTextParser: (text, _context, _plain, view) =>
         parsePlainText(text, view.state.schema),
       transformPastedText: (text) => checkClipboardSource(text, false),
-      transformPastedHTML: (html) => checkClipboardSource(html, true),
+      transformPastedHTML: (html, view) =>
+        preserveBlankHtmlParagraphs(
+          checkClipboardSource(html, true),
+          view.dom.ownerDocument,
+        ),
       transformPasted: (slice, { state: { schema } }, plain) => {
-        if (!plain || !clipboardSource.html || slice.size === 0) return slice;
+        if (
+          !(plain || forcePlainPaste) ||
+          !clipboardSource.html ||
+          slice.size === 0
+        )
+          return slice;
         // Ctrl+Shift+V vẫn bỏ định dạng khi clipboard chỉ có HTML.
         const text = getText(schema.nodes.doc.create(null, slice.content), {
           blockSeparator: "\n",
           textSerializers: getTextSerializersFromSchema(schema),
         });
-        return parsePlainText(text, schema);
+        return text.length === 0 ? Slice.empty : parsePlainText(text, schema);
       },
       handlePaste: (_view, _event, slice) => {
         let { invalid } = clipboardSource;
@@ -146,14 +189,65 @@ export function createDocEditor(options: EditorOptions): DocEditor {
             invalid = true;
           return !invalid;
         });
-        return invalid;
+        return invalid || slice.size === 0;
       },
-      // Chạy trước keymap của các phần mở rộng; chỉ ghi ý định, không chặn phím.
+      // Chạy trước keymap, để trình duyệt gửi sự kiện dán với định dạng nó hỗ trợ.
       handleKeyDown: (_view, event) => {
         intent = keyIntent(event);
+        pendingPaste = null;
+        plainPasteShortcut =
+          (event.ctrlKey || event.metaKey) &&
+          event.shiftKey &&
+          !event.altKey &&
+          event.key.toLowerCase() === "v";
         return false;
       },
       handleDOMEvents: {
+        keyup: () => {
+          plainPasteShortcut = false;
+          return false;
+        },
+        paste: (view, event) => {
+          const plain = plainPasteShortcut;
+          plainPasteShortcut = false;
+          pendingPaste = null;
+          if (
+            !plain ||
+            !event.isTrusted ||
+            event.clipboardData?.types.length ||
+            view.composing ||
+            !view.editable
+          )
+            return false;
+
+          // Clipboard chỉ có HTML có thể tới phím dán thuần dưới dạng sự kiện rỗng.
+          event.preventDefault();
+          const { doc, selection } = view.state;
+          const request = readClipboardHtml();
+          pendingPaste = request;
+          void request.then((html) => {
+            if (pendingPaste !== request) return;
+            pendingPaste = null;
+            if (
+              !html ||
+              view.isDestroyed ||
+              !view.editable ||
+              view.composing ||
+              !view.hasFocus() ||
+              view.state.doc !== doc ||
+              !view.state.selection.eq(selection)
+            )
+              return;
+            // Đi lại qua bộ đọc Clipboard và lịch sử dán dùng chung.
+            forcePlainPaste = true;
+            try {
+              view.pasteHTML(html, event);
+            } finally {
+              forcePlainPaste = false;
+            }
+          });
+          return true;
+        },
         beforeinput: (_view, event) => {
           intent = inputIntent(event);
           return false;

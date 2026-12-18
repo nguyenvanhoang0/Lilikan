@@ -48,10 +48,11 @@ Chỉ các mã MHT. Bộ gõ ngoài Telex/VNI qua Unikey và bộ gõ tiếng Vi
 
 - [x] Backspace ở đầu đoạn sau dấu phân cảnh chọn dấu trước (mặc định `select`). Delete ở cuối đoạn trước xử lý đối xứng. Thiết lập `delete` xóa ngay.
 - [x] Dán HTML mẫu Word lưu đúng lược đồ và giữ chữ nghiêng, «ế» NFD, emoji 👩‍👩‍👧 và khoảng trắng không ngắt. Danh sách hai cấp và trích dẫn giữ chữ, thứ tự và ranh giới đoạn. Liên kết giữ nhãn chữ, bỏ đích.
-- [x] Dán văn bản thuần (Ctrl+Shift+V) bỏ định dạng, giữ ranh giới đoạn và dòng trống, kể cả khi Clipboard chỉ có HTML.
+- [x] Dán văn bản thuần (Ctrl+Shift+V) bỏ định dạng, giữ ranh giới đoạn và dòng trống từ cả đoạn rỗng tường minh lẫn HTML do trình duyệt tạo. Kiểm phím thật trên Chromium khi Clipboard chỉ có HTML. Dán thuần phần chép chỉ có dấu phân cảnh giữ bản văn và vùng chọn.
 - [x] Mỗi lần dán là một bước hoàn tác; hoàn tác rồi làm lại trả đúng nội dung trước và sau.
 - [x] Lượt dán có surrogate lẻ hoặc ký tự điều khiển ngoài MHT-12 giữ nguyên bản văn và vùng chọn.
 - [ ] **Người kiểm:** trên Windows, gõ Telex và VNI qua Unikey giữa câu và gõ đè vùng chọn trên Chương thật, dán một đoạn từ Word; ghi bộ gõ và phiên bản. (chờ người kiểm)
+- [ ] **Người kiểm:** trên Windows/WebView2 với quyền mặc định của Lilikan, Ctrl+Shift+V từ Clipboard chỉ có HTML đưa vào ba đoạn «Trước», rỗng, «Sau», giữ Unicode gốc và hoàn tác bằng một Ctrl+Z. Ghi phiên bản WebView2 và việc có yêu cầu cấp quyền. (chờ người kiểm)
 - [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 Theo [quyết định của chủ dự án](https://github.com/nguyenvanhoang0/Lilikan/pull/376#issuecomment-7829998313), Enter ở mục danh sách, tạo danh sách và trích dẫn, và giữ đích liên kết khi dán chuyển sang [đề xuất phiếu đổi hợp đồng lưu #383](https://github.com/nguyenvanhoang0/Lilikan/issues/383).
@@ -62,16 +63,15 @@ Tìm và thay (ED-04); xuất, sao chép toàn Chương (P-B51); neo Wiki (ED-09
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 5/5 mục phiếu và 1/1 mục TypeScript.
-- **Đọc thêm** 17 §5.2, §6.8, hai lược đồ, PR #28, #373 và quyết định trên #376 để đối chiếu Clipboard và cấu trúc. Tra danh mục `ed.scene_break_backspace`, quy trình Bàn giao, mẫu PR và tự duyệt. Xem `create-editor.ts`, `extensions.ts` và bộ thử để tìm nơi đọc Clipboard, cấp ID và ghi lịch sử. Xem vùng viết T1, thông tin phiên bản và `DocEditor.svelte` để ghi nợ hình.
-- **Đã xong** Mỗi lượt dán là một bước hoàn tác riêng. Làm lại trả đúng cây và ID. Dán thuần từ HTML giữ dòng trống. Dán HTML mẫu Word giữ chữ nghiêng, điểm mã Unicode và ranh giới đoạn theo MHT-12. Lượt dán có Unicode lỗi bị từ chối trước khi sửa vùng chọn.
-- **Kiểm** 9 ca đỏ trên mã cũ, 3 ca hồi quy xanh sẵn. Playwright 272/272 ở bộ đầu, 13/13 ca đích ở bản cuối. Ca Home/Enter cũ chập chờn 3/6 trên `main`. Rust fmt, clippy, test (1.029 đạt), kiểm hợp đồng, `tools/check_*.py`, pnpm check, lint, format:check, build và Node đều đạt.
-- **Còn mở** Người kiểm chạy Telex/VNI và Word thật trên Chương thật ở Windows. Hỗ trợ đủ danh sách, trích dẫn và liên kết theo [#383](https://github.com/nguyenvanhoang0/Lilikan/issues/383).
-- **Tiêu hao** 2 phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh đỉnh không có số đo.
-- **Chỗ lệch bản sao** T1 `1797521026-cef4`. Dấu phân cảnh nằm giữa các đoạn trong vùng viết. Bản sao dùng lề dọc 14 px, editor dùng `--space-6`. Ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md) để đối chiếu trên WebView2.
+- **Đã đọc** 12/12 mục bước đầu + 5/5 mục phiếu, 1/1 mục TypeScript và 6/6 mục sửa theo góp ý. Đọc báo cáo vòng 1 và các quyết định trên #376. Đối chiếu 17 §5.2, §6.8, hai lược đồ và vùng viết T1. Xem nơi đọc Clipboard, ghi lịch sử và bộ thử để tái hiện lỗi.
+- **Đã xong** Ctrl+Shift+V nhận Clipboard chỉ có HTML ngay cả khi sự kiện dán thiếu định dạng. Khôi phục dòng trống trước khi phân tích HTML. Lượt đọc bị từ chối, dữ liệu đến sau một lần sửa, hoặc kết quả rỗng giữ nguyên vùng chọn và bản văn. Mỗi lượt dán có nội dung dùng một bước hoàn tác, giữ Unicode và ID khi làm lại.
+- **Kiểm** `pnpm exec playwright test tests/editor.spec.js -g 'P-B25 R1'` trên Chromium kiểm phím thật, đoạn rỗng, mỗi lượt hoàn tác, Clipboard rỗng, quyền và lượt đọc đến muộn. Mã cũ đỏ 5 ca, xanh hồi quy 3 ca. Bản sửa đạt 8/8 ca. Xem CI của đầu nhánh trên PR.
+- **Còn mở** Người kiểm chạy Telex/VNI, Word trên Chương thật và Ctrl+Shift+V trên Windows/WebView2 với quyền mặc định. Chromium tự động kiểm ở hai hệ điều hành. Hợp đồng lưu mở rộng theo [#383](https://github.com/nguyenvanhoang0/Lilikan/issues/383).
+- **Tiêu hao** 3 phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh đỉnh không có số đo.
+- **Chỗ lệch bản sao** T1 `1797521026-cef4` có lề dọc 14 px quanh dấu phân cảnh. Editor dùng `--space-6`. Ca Playwright đo tâm và hai khoảng cách ở 760 và 1.200 px. Đối chiếu WebView2 theo [nợ hình](../phat-trien/Lilikan-No-hinh.md).
 
-**Tự kiểm** Đã đọc quyết định trên phiếu và PR. Ca đỏ chạm lượt thay vùng chọn, định dạng hoặc thứ tự hoàn tác. Sửa tại biên Clipboard và lịch sử giao dịch. Hành vi ngoài lược đồ đã được chủ dự án chuyển sang #383.
+**Tự kiểm** Đã đọc quyết định trên phiếu và PR. Ca đỏ chạm phím thật, bộ đọc HTML và giao dịch trước khi sửa. Sửa tại đường lấy và đọc Clipboard. Ca đã chốt về Windows/WebView2 còn ở lượt Người kiểm.
 
 ### Câu hỏi cho chủ dự án
 
-Phạm vi lược đồ đã chốt trên PR #376. Các câu hỏi về nút, dấu và khả năng lưu lại được theo dõi tại [#383](https://github.com/nguyenvanhoang0/Lilikan/issues/383).
+Phạm vi lược đồ đã chốt trên PR #376. Các câu hỏi về nút, dấu và lưu lại theo [#383](https://github.com/nguyenvanhoang0/Lilikan/issues/383).

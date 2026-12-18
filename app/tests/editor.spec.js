@@ -1023,10 +1023,7 @@ test("undoes typing beside a selected scene break in one step", async ({
   expect(content).toEqual(RUN);
 });
 
-// Nên sửa vòng 2: bỏ prop sceneBreakBackspace của thành phần Svelte thì về mặc định select.
-test("falls back to select when the component prop is cleared", async ({
-  page,
-}) => {
+async function mountEditorComponent(page, content) {
   await page.goto("/");
   await page.evaluate(async (initial) => {
     const source = await (
@@ -1056,7 +1053,15 @@ test("falls back to select when the component prop is cleared", async ({
       props.sceneBreakBackspace = undefined;
       flushSync();
     };
-  }, SCENE);
+  }, content);
+  return page.getByRole("textbox", { name: "editor" });
+}
+
+// Nên sửa vòng 2: bỏ prop sceneBreakBackspace của thành phần Svelte thì về mặc định select.
+test("falls back to select when the component prop is cleared", async ({
+  page,
+}) => {
+  await mountEditorComponent(page, SCENE);
   await page.evaluate(() => window.clearProp());
   await page.getByRole("textbox", { name: "editor" }).click();
   await caretAt(page, "start-after");
@@ -1376,3 +1381,267 @@ test("P-B25 restores a multi-paragraph rich paste with the same block IDs", asyn
   await page.keyboard.press("ControlOrMeta+Shift+z");
   expect(await getContent(page)).toEqual(after);
 });
+
+const DECOMPOSED = "Trước e\u0302\u0301\u00a0👩‍👩‍👧";
+const STARTING_DOC = {
+  type: "doc",
+  content: [{ type: "paragraph", content: [{ type: "text", text: "Gốc" }] }],
+};
+const plainParagraph = (text) =>
+  text
+    ? { type: "paragraph", content: [{ type: "text", text }] }
+    : { type: "paragraph" };
+
+async function writeHtmlClipboard(page, context, html) {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.evaluate(
+    (value) =>
+      navigator.clipboard.write([
+        new ClipboardItem({
+          "text/html": new Blob([value], { type: "text/html" }),
+        }),
+      ]),
+    html,
+  );
+}
+
+test("P-B25 R1 pastes HTML-only from the native keyboard shortcut", async ({
+  page,
+  context,
+}) => {
+  const area = await mountEditor(page, STARTING_DOC);
+  const before = await getContent(page);
+  await writeHtmlClipboard(
+    page,
+    context,
+    `<p><i>${DECOMPOSED}</i></p><p></p><p>Sau</p>`,
+  );
+  await area.evaluate((element) => {
+    window.pasteEvents = [];
+    element.addEventListener(
+      "paste",
+      (event) => {
+        if (event.isTrusted)
+          window.pasteEvents.push([...event.clipboardData.types]);
+      },
+      true,
+    );
+  });
+
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("ControlOrMeta+v");
+  expect(await page.evaluate(() => window.pasteEvents[0])).toContain(
+    "text/html",
+  );
+  expect((await getContent(page)).content[0].content[0].marks).toEqual([
+    { type: "italic" },
+  ]);
+  await page.keyboard.press("ControlOrMeta+z");
+  expect(await getContent(page)).toEqual(before);
+
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("ControlOrMeta+Shift+v");
+  expect(await page.evaluate(() => window.pasteEvents)).toHaveLength(2);
+  await expect.poll(() => getText(page)).toBe(`${DECOMPOSED}\n\nSau`);
+  const after = await getContent(page);
+  expectValidContent(after);
+  expect(stripIds(after).content).toEqual([
+    plainParagraph(DECOMPOSED),
+    plainParagraph(""),
+    plainParagraph("Sau"),
+  ]);
+  await page.keyboard.press("ControlOrMeta+z");
+  expect(await getContent(page)).toEqual(before);
+  await page.keyboard.press("ControlOrMeta+Shift+z");
+  expect(await getContent(page)).toEqual(after);
+});
+
+for (const browserHtml of [true, false]) {
+  test(`P-B25 R1 keeps a blank paragraph from ${browserHtml ? "native editable HTML" : "an explicit empty paragraph"}`, async ({
+    page,
+  }) => {
+    await mountEditor(page, STARTING_DOC);
+    const before = await getContent(page);
+    let html = `<p><strong>${DECOMPOSED}</strong></p><p></p><p>Sau</p>`;
+    if (browserHtml) {
+      await page.evaluate(() => {
+        const source = document.createElement("div");
+        source.id = "clipboard-source";
+        source.contentEditable = "true";
+        document.body.append(source);
+        source.focus();
+      });
+      await page.keyboard.insertText(DECOMPOSED);
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Enter");
+      await page.keyboard.insertText("Sau");
+      html = await page.locator("#clipboard-source").innerHTML();
+      expect(html).toContain("<div><br></div>");
+      await page
+        .locator("#clipboard-source")
+        .evaluate((source) => source.remove());
+    }
+    await page.evaluate(() => {
+      window.docEditor.editor.view.focus();
+      window.docEditor.editor.commands.selectAll();
+    });
+    await paste(page, { "text/html": html }, true);
+    const after = await getContent(page);
+    expectValidContent(after);
+    expect(stripIds(after).content).toEqual([
+      plainParagraph(DECOMPOSED),
+      plainParagraph(""),
+      plainParagraph("Sau"),
+    ]);
+    await page.keyboard.press("ControlOrMeta+z");
+    expect(await getContent(page)).toEqual(before);
+    await page.keyboard.press("ControlOrMeta+Shift+z");
+    expect(await getContent(page)).toEqual(after);
+  });
+}
+
+test("P-B25 R1 leaves the selection when a copied separator has no plain content", async ({
+  page,
+  context,
+}) => {
+  await mountEditor(page, SCENE);
+  await selectBreak(page, 0);
+  const copied = await copySelection(page);
+  expect(copied["text/html"]).toContain("<hr");
+  expect(copied["text/plain"]).toBe("");
+  await page.evaluate((content) => {
+    window.docEditor.setContent(content);
+    window.docEditor.editor.commands.selectAll();
+    window.changes = [];
+  }, STARTING_DOC);
+  const before = await getContent(page);
+  const selection = () =>
+    page.evaluate(() => window.docEditor.editor.state.selection.toJSON());
+  const beforeSelection = await selection();
+  await paste(page, copied, true);
+  expect(await getContent(page)).toEqual(before);
+  expect(await selection()).toEqual(beforeSelection);
+  expect(await page.evaluate(() => window.changes)).toEqual([]);
+  await writeHtmlClipboard(page, context, copied["text/html"]);
+  await page.evaluate(() => {
+    const read = navigator.clipboard.read.bind(navigator.clipboard);
+    navigator.clipboard.read = async () =>
+      (await read()).map((item) => ({
+        types: item.types,
+        getType: async (type) => {
+          const blob = await item.getType(type);
+          return {
+            text: async () => {
+              const html = await blob.text();
+              window.sceneClipboardRead = true;
+              return html;
+            },
+          };
+        },
+      }));
+    window.docEditor.editor.view.dom.addEventListener(
+      "paste",
+      (event) => {
+        if (event.isTrusted)
+          window.sceneNativeFormats = event.clipboardData.types.length;
+      },
+      { capture: true, once: true },
+    );
+  });
+  await page.keyboard.press("ControlOrMeta+Shift+v");
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => !!window.sceneClipboardRead || window.sceneNativeFormats > 0,
+      ),
+    )
+    .toBe(true);
+  expect(await getContent(page)).toEqual(before);
+  expect(await selection()).toEqual(beforeSelection);
+  expect(await page.evaluate(() => window.changes)).toEqual([]);
+});
+
+for (const width of [760, 1200]) {
+  test(`P-B25 R1 fits a pasted scene break between paragraphs at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 950 });
+    const area = await mountEditorComponent(page, STARTING_DOC);
+    await area.click();
+    await page.keyboard.press("ControlOrMeta+a");
+    await paste(page, { "text/html": "<p>Trước</p><hr><p>Sau</p>" });
+    expect(types(await getContent(page))).toEqual([
+      "paragraph",
+      "sceneBreak",
+      "paragraph",
+    ]);
+    const geometry = await area.evaluate((element) => {
+      const [before, separator, after] = element.children;
+      const bounds = element.getBoundingClientRect();
+      const line = separator.getBoundingClientRect();
+      return {
+        centerOffset: (line.left + line.right - bounds.left - bounds.right) / 2,
+        alignment: getComputedStyle(separator, "::after").textAlign,
+        beforeGap: line.top - before.getBoundingClientRect().bottom,
+        afterGap: after.getBoundingClientRect().top - line.bottom,
+        expectedGap: parseFloat(
+          getComputedStyle(separator).getPropertyValue("--space-6"),
+        ),
+      };
+    });
+    expect(geometry.centerOffset).toBeCloseTo(0);
+    expect(geometry.alignment).toBe("center");
+    expect(geometry.beforeGap).toBeCloseTo(geometry.expectedGap);
+    expect(geometry.afterGap).toBeCloseTo(geometry.expectedGap);
+  });
+}
+
+for (const denied of [false, true]) {
+  test(`P-B25 R1 preserves the document when clipboard reading ${denied ? "is denied" : "finishes after an edit"}`, async ({
+    page,
+    context,
+  }) => {
+    const html = "<p>Chờ dán</p>";
+    await mountEditor(page, STARTING_DOC);
+    await writeHtmlClipboard(page, context, html);
+    await page.evaluate((text) => {
+      navigator.clipboard.read = () =>
+        new Promise((resolve, reject) => {
+          window.finishClipboard = (rejectRead) => {
+            if (rejectRead) {
+              reject(new DOMException("Permission denied", "NotAllowedError"));
+            } else {
+              resolve([
+                {
+                  types: ["text/html"],
+                  getType: async () => ({ text: async () => text }),
+                },
+              ]);
+            }
+          };
+        });
+      window.docEditor.editor.commands.selectAll();
+      window.changes = [];
+    }, html);
+    await page.keyboard.press("ControlOrMeta+Shift+v");
+    await expect
+      .poll(() => page.evaluate(() => typeof window.finishClipboard))
+      .toBe("function");
+    if (!denied) {
+      await page.keyboard.insertText("Lượt gõ mới");
+      await expect.poll(() => getText(page)).toBe("Lượt gõ mới");
+    }
+    const snapshot = () =>
+      page.evaluate(() => ({
+        content: window.docEditor.getContent(),
+        selection: window.docEditor.editor.state.selection.toJSON(),
+        changes: window.changes,
+      }));
+    const before = await snapshot();
+    await page.evaluate(async (rejectRead) => {
+      window.finishClipboard(rejectRead);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }, denied);
+    expect(await snapshot()).toEqual(before);
+  });
+}
