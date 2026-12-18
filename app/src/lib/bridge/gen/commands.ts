@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 1bc4382665a56c765b6aab0977688b91551f3c09d9d56219f9034931f5e079c0
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 76072dac87aa4069089f2eebf6ef06e43970adc559acd81d0f09d4bc71cc2bc8
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 bbdc2c6eb6ba030f72f1adfb3109d3897ad6012b02a42d8c44cfdabc67e0d65b
 
 import { invoke } from "@tauri-apps/api/core";
@@ -95,6 +95,8 @@ type VaultChapterMarkdownGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultChapterMarkdownGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultExportReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultExportRes = unknown; // Chờ ts-rs sinh kiểu.
+type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
+type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderRelinkReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderRelinkRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultImportReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -293,6 +295,10 @@ export function vaultChapterMarkdownGet(req: VaultChapterMarkdownGetReq): Promis
 
 export function vaultExport(req: VaultExportReq): Promise<VaultExportRes> {
   return invoke<VaultExportRes>("vault_export", { req }).catch(throwAppError);
+}
+
+export function vaultFolderPick(req: VaultFolderPickReq): Promise<VaultFolderPickRes> {
+  return invoke<VaultFolderPickRes>("vault_folder_pick", { req }).catch(throwAppError);
 }
 
 export function vaultFolderRelink(req: VaultFolderRelinkReq): Promise<VaultFolderRelinkRes> {

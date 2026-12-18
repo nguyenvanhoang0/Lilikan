@@ -126,6 +126,10 @@ Quyết định 08/12, sau tổng kết đợt đầu: 12 lần Dừng vá và 1
 - **Tách theo nhóm bất biến** (sổ kho, kết phiên, quy mốc…), mỗi nhóm một phiếu; không gom nhiều nhóm thành một phiếu có hàng chục phiếu phụ thuộc như P-B05.
 - **Bộ thử dùng hạ tầng chung**: đồng hồ và điểm ngắt điều khiển được ([P-A14](../phieu/P-A14-dong-ho-va-diem-ngat-cho-bo-thu-rust.md) cho lõi Rust, [P-B19](../phieu/P-B19-dong-ho-va-giu-lenh-cho-bo-thu-giao-dien.md) cho giao diện); không tự dựng lại trong từng phiếu.
 
+## Codec gói trước lệnh ghi của mô-đun
+
+Quyết định 18/12 (lượt kiểm 20:30, PR #332 B4): mọi đối tượng có `owner_part` của mô-đun làm sao lưu thất bại nếu mô-đun chưa có codec gói (`snapshot.rs` báo «Missing module exchange record»). Vì vậy phiếu lệnh Tauri hay giao diện cho tác giả **tạo dữ liệu** của một mô-đun luôn ghi phiếu codec của mô-đun đó vào Cần có trước: M1 [P-M32](../phieu/P-M32-codec-y-tuong-trong-goi.md), M2 [P-M34](../phieu/P-M34-codec-goi-wiki.md), M4 [P-M35](../phieu/P-M35-codec-goi-timeline.md), M9 [P-M36](../phieu/P-M36-codec-goi-tien-do-dang-ky.md); mô-đun khác viết phiếu codec trước phiếu lệnh. Phiếu lõi của mô-đun không bị chặn.
+
 ## Phiếu UI/UX
 
 Phiếu UI/UX do tài khoản Claude mở được canvas gốc nhận; khi đang ở chế độ khung tạm thì tài khoản nào cũng nhận ([phien-code.md](phien-code.md) §1). Để Claude không thành chỗ nghẽn: phần logic, adapter, trạng thái và bộ thử không cần nhìn canvas tách thành phiếu riêng không có dấu UI/UX (tài khoản nào cũng nhận); phiếu UI/UX chỉ giữ phần hiển thị và tương tác. Duyệt phần hình bằng ảnh chụp đặt cạnh bảng canvas, không đọc lại toàn bộ diff logic.
