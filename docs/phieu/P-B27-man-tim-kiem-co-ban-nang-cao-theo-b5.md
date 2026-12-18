@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `app/src/app/` (trang Tìm kiếm mới, thanh điều hướng), `app/src/lib/bridge/` (cầu tìm và bản mẫu), `app/src/lib/i18n/vi.json`, [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) (nguồn thiết kế).
 - **Bản sửa của** Không có.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** linhLan22
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) (đã đạt 15/12 16:17), [P-C12](P-C12-tim-co-dau-khong-dau-dung-unicode.md), [P-C15](P-C15-mo-dung-ban-va-doan-tu-ket-qua-tim.md) (đã xong); **Mở khóa** P-B29 (đăng ký lệnh `search_*` ở adapter, nối vòng đời chỉ mục); P-T07 chờ thêm hợp đồng đọc M3, M5, M7
 
 ## Mục lục đọc
@@ -84,6 +84,7 @@ Không migration. Bản mẫu chỉ ở `app/`.
 - [x] Ca: Nâng cao có điều kiện, «Kết quả theo» đổi Đoạn, Chương, Quyển giữ lựa chọn; về Cơ bản thì điều kiện giữ nhưng không áp và băng báo số điều kiện; không có Trạng thái Chương, Bản, Thẻ, Toàn kho.
 - [x] Ca: bàn phím (↑ ↓ ← →, Tab) tới đủ điều khiển; năm chủ đề đọc được.
 - [ ] **Người kiểm:** chủ dự án xem trên Windows (độ mượt khi gõ, hình theo B5); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md). (chờ người kiểm)
+  - Để trống khi đóng 18/12: chủ dự án chưa xem trên Windows; phần hình đã ghi dòng P-B27 vào sổ nợ hình, không chặn đóng.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (xem Checks trên PR)
   - Để trống theo quy tắc tạm CI Windows (`duyet-pr.md` §1): CI 4/5 trên `591ee3c`, job Lõi Rust Windows chỉ đỏ ở nhóm ca b17, b33, b34 sau hai lần chạy lại, cùng các ca đỏ trên `main`; PR không chạm `src-tauri`. Các lệnh kiểm khác đạt (duyệt vòng 2 của Hà). Ghi 18/12 khi chủ dự án nói gộp.
 
@@ -106,3 +107,5 @@ Nối lệnh thật và vòng đời chỉ mục (P-B29); mức Chuyên sâu ([P
 - Dải dùng hit của fixture. P-B29 chỉ hiện số 0 khi có đủ dữ kiện cho Chương đó. Cửa sổ 360 px xếp hai vùng dọc, dùng token gần nhất. Nhãn giờ chỉ mục bỏ theo chốt 18/12.
 
 **Câu hỏi cho chủ dự án:** Nguồn thứ tự và ID đã chốt ở trên. Nếu P-B29 cần số đoạn đủ từng Chương khi hit bị cắt, ghi việc bổ sung hợp đồng N5.
+
+**Đóng 18/12 (TL):** Đã gộp 18/12 16:17 (`be81954`, PR #381) theo lệnh chủ dự án, sau duyệt vòng 2 Đạt của Hà trên `591ee3c` (Thường, L3; TL giữ Hạng Thường ở [quyết định trên #381](https://github.com/nguyenvanhoang0/Lilikan/pull/381#issuecomment-7835676475)). TL gộp `main` vào nhánh (`1ef9308`) để gỡ xung đột sổ nợ hình. CI 4/5: Lõi Rust Windows đỏ b17, b33 theo quy tắc tạm `duyet-pr.md` §1. Còn ô Người kiểm hình trên Windows. Mở khóa P-B29 (còn chờ P-C18).
