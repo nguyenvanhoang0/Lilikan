@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phiếu đợt 4 đọc Wiki (Quan hệ, Mệnh đề, P-T07), [P-M28](../phieu/README.md) (Timeline × Wiki, dự kiến), [P-M30](../phieu/README.md) (dự kiến).
 - **Bản sửa của** Không có. Bước 7B, danh sách đợt 3 ngày 17/12.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md), [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md) (đã xong); **Mở khóa** P-M28, P-M30, phiếu đọc Wiki của đợt 4
 
 ## Mục lục đọc
