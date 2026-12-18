@@ -197,6 +197,16 @@ fn uuid_from_digest(digest: [u8; 32]) -> Uuid {
     Builder::from_custom_bytes(bytes).into_uuid()
 }
 
+/// Lấy danh sách codec từ kết quả đã lưu của việc nhập hoàn tất.
+pub(super) fn completed_codec_names(status: &JobStatus) -> Result<Vec<String>, AppError> {
+    status
+        .receipt
+        .as_ref()
+        .and_then(|report| report.get("unsupported_codecs"))
+        .and_then(|codecs| serde_json::from_value(codecs.clone()).ok())
+        .ok_or_else(|| AppError::new("db.integrity").with_detail("Invalid import codec receipt"))
+}
+
 pub(super) fn job_status(vault: &Vault, job: Uuid) -> Result<Option<JobStatus>, AppError> {
     match vault.job_status(job) {
         Ok(status) => Ok(Some(status)),

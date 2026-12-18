@@ -15,7 +15,7 @@ mod staging;
 pub use apply::{
     ImportDecision, ImportRequest, ImportResult, vault_import, vault_import_with_cancel,
 };
-pub use staging::{StagedImport, stage_import_package};
+pub use staging::{StagedImport, stage_import_package, stage_import_package_with_cancel};
 
 use std::path::Path;
 

@@ -1,27 +1,31 @@
 //! Lấy byte ảnh từ vùng tạm đã xác thực và công bố theo hash của N1.
 
-use std::{collections::BTreeMap, fs::File};
+use std::{collections::BTreeMap, fs::File, path::Path};
 
 use rusqlite::Transaction;
 use serde_json::Value;
 
 use super::{
-    StagedImport, Vault,
+    Vault,
     records::{text, unreadable},
 };
 use crate::{
     common::error::AppError,
     foundation::n1_vault::{
         assets::{AssetInput, StagedAsset},
-        package::PackageFileKind,
+        package::{PackageFileKind, RestorePackage},
     },
 };
 
 pub(super) type Prepared = BTreeMap<String, StagedAsset>;
 
-pub(super) fn prepare(vault: &Vault, staged: &StagedImport) -> Result<Prepared, AppError> {
+pub(super) fn prepare(
+    vault: &Vault,
+    source: &RestorePackage,
+    path: &Path,
+) -> Result<Prepared, AppError> {
     let mut mime = BTreeMap::<&str, &str>::new();
-    for record in &staged.source.package.records {
+    for record in &source.package.records {
         if matches!(record["kind"].as_str(), Some("asset" | "asset_version"))
             && let Some(kind) = record["mime"].as_str()
         {
@@ -32,8 +36,9 @@ pub(super) fn prepare(vault: &Vault, staged: &StagedImport) -> Result<Prepared, 
         }
     }
     let mut result = BTreeMap::new();
-    for file in staged
-        .manifest()
+    for file in source
+        .package
+        .manifest
         .files
         .iter()
         .filter(|file| file.kind == PackageFileKind::Asset)
@@ -42,7 +47,7 @@ pub(super) fn prepare(vault: &Vault, staged: &StagedImport) -> Result<Prepared, 
             .get(file.sha256.as_str())
             .ok_or_else(|| unreadable(format!("Missing MIME type for {}", file.sha256)))?;
         let asset = vault.stage_asset(
-            File::open(staged.directory().join(&file.path))?,
+            File::open(path.join(&file.path))?,
             AssetInput {
                 byte_size: file.bytes,
                 mime_type,
