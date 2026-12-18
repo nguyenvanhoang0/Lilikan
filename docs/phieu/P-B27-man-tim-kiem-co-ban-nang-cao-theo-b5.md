@@ -92,16 +92,16 @@ Nối lệnh thật và vòng đời chỉ mục (P-B29); mức Chuyên sâu ([P
 
 ## Bàn giao
 
-- Đã đọc: 12/12 mục bước + 6/6 mục phiếu + 1/1 mục TypeScript. Đọc thêm B5 HTML và README để lập bảng khối và xác định phiên bản, các mục danh mục/hợp đồng và chữ ký Wiki/P-C15 để dựng mẫu, SO_HUU, quy trình Bàn giao/duyệt, mẫu PR và phạm vi P-B29 để đối chiếu. Đọc đoạn vỏ, cầu mẫu, thành phần, bộ thử hiện hành để nối đúng điểm.
+- Đã đọc: 6/6 mục bước + 6/6 mục phiếu. Đọc thêm B5 HTML (điều kiện, dải và chế độ chữ), mục phạm vi của phiếu, Picker, cầu mẫu và ca hiện hành để sửa tại điểm nối. Áp dụng báo cáo vòng 1 và các chốt ngày 18/12 trên PR #381.
 - Phiên bản canvas của B5 đã dựng theo: bản sao `1797521026-cef4` (B5 chép ở lần `1797408574-7b73`).
-- Đã xong: tuyến Tìm, bốn phạm vi và cấp truy vấn, kết quả Wiki/Bản thảo, số đếm, điều kiện Nâng cao, xem nhanh và giải đích trên mẫu. Truy vấn giữ trong bộ nhớ khi về Studio. Mã giao diện ở `fe71aee`.
-- Kiểm: Playwright Chromium 43/43, gồm 28 ca P-B27 đỏ trên `main` `4f2a94a` và 15 ca thanh điều hướng. `cargo fmt/clippy` đạt tại máy làm, `cargo test` đạt trên CI Linux. SQLite 2318, hợp đồng 224, các `check_*.py` và `pnpm check/lint/format:check` đạt. Xem Checks trên PR #381. Người kiểm Windows còn chờ.
-- Còn mở: P-B29 nối IPC, vòng đời chỉ mục và mở bản thật. Duyệt hình Windows theo dòng nợ hình #381.
-- Tiêu hao: hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo trong phiên Codex; 1 phiên.
+- Đã xong: bộ lọc thêm mới chọn hết, bỏ chọn hết trả 0 cho nguồn tương ứng và vẫn tính khi tạm ngưng ở Cơ bản. Dải mật độ nhận phím, mở nhóm và đặt focus khi kích hoạt. Bí danh ghi «chưa xác nhận», có «Về tìm chữ». Picker dùng chung, phân trang ẩn ở một trang, Quyển hiện 5 Chương đầu. Đã cập nhật 5 ảnh.
+- Kiểm: Playwright `tests/search.spec.js --grep 'R1 '` đỏ 8 ca trên `941ef50`, xanh 8 ca sau sửa. `cargo fmt/clippy/test`, SQLite, hợp đồng, `tools/check_*.py`, `pnpm check/lint/format:check` đạt. CI xem trên PR #381. Người kiểm Windows còn chờ.
+- Còn mở: P-B29 nối adapter và mở đích thật. Đã chốt dùng `lib_chapter_list` theo phạm vi/ngữ cảnh, nối `SearchHit.source_id` với `Chapter.doc_id`, lấy thông tin Quyển từ `lib_story_get`.
+- Tiêu hao: hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo trong phiên Codex; 2 phiên.
 
 ### Chỗ lệch bản sao
 
-- B5 dùng nhãn giờ và hành động Cài đặt chỉ mục. App bỏ giờ theo chốt 18/12, giữ khung chỉ mục và nút dựng vì tuyến Cài đặt chưa có. Vỏ hiện hành giữ thanh riêng của app.
-- Ở 360 px, kết quả và xem nhanh xếp dọc để đọc đủ. Một số cỡ chữ và bán kính dùng token gần nhất. Dải mật độ vẽ Chương có khớp trong dữ liệu cầu mẫu, chưa có độ phủ từng Chương từ adapter.
+- Theo P-C18, mẫu số là Chương chưa Lưu trữ trong phạm vi. Cầu mẫu bỏ hit Lưu trữ, giữ mẫu số trước khi lọc, và bỏ phần Chương trong Thư viện hoặc khi chỉ lọc Nháp.
+- Dải dùng hit của fixture. P-B29 chỉ hiện số 0 khi có đủ dữ kiện cho Chương đó. Cửa sổ 360 px xếp hai vùng dọc, dùng token gần nhất. Nhãn giờ chỉ mục bỏ theo chốt 18/12.
 
-**Câu hỏi cho chủ dự án:** P-B29 sẽ nhận số Chương không khớp, ID Quyển và thứ tự kể từ hợp đồng đọc nào để dựng dải mật độ đầy đủ? Mẫu hiện nhóm theo ID và dùng độ phủ do fixture cấp.
+**Câu hỏi cho chủ dự án:** Nguồn thứ tự và ID đã chốt ở trên. Nếu P-B29 cần số đoạn đủ từng Chương khi hit bị cắt, ghi việc bổ sung hợp đồng N5.

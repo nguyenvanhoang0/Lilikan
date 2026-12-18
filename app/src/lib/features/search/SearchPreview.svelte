@@ -14,6 +14,7 @@
     commands: SearchCommands;
     row: ResultRow | undefined;
     segment: number;
+    chapterCounts: boolean;
     onsegment: (delta: number) => void;
     onresult: (delta: number) => void;
     onmentions: (row: WikiRow) => void;
@@ -24,6 +25,7 @@
     commands,
     row,
     segment,
+    chapterCounts,
     onsegment,
     onresult,
     onmentions,
@@ -217,13 +219,18 @@
     {:else if row?.kind === "volume"}
       <h2>{row.title || t("search.results.no_volume")}</h2>
       <p class="path">
-        {t("search.results.volume_count", {
-          segments: row.count,
-          matched: row.chapters.filter(
-            (chapter) => chapter.hits[0].kind === "chapter",
-          ).length,
-          total: row.chaptersInScope,
-        })}
+        {t(
+          chapterCounts
+            ? "search.results.volume_count"
+            : "search.results.volume_draft_count",
+          {
+            segments: row.count,
+            matched: row.chapters.filter(
+              (chapter) => chapter.hits[0].kind === "chapter",
+            ).length,
+            total: row.chaptersInScope,
+          },
+        )}
       </p>
       <ul>
         {#each row.chapters as chapter (chapter.key)}

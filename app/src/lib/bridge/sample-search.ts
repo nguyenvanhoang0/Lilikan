@@ -32,6 +32,7 @@ interface SampleDoc {
   volumeId: VolumeId | null;
   volumeTitle: string | null;
   kind: DocKindFilter;
+  archived?: boolean;
   position: number;
   paragraphs: string[];
   rev: string;
@@ -80,6 +81,18 @@ const sampleDocs: SampleDoc[] = [
             "Đến trưa, ông Sáu mang lưới ra phơi.",
           ],
   })),
+  {
+    id: sampleId(2739) as DocId,
+    title: "Chương đã lưu trữ",
+    contextId: sampleStory.context_id,
+    volumeId: mainVolume.volume_id,
+    volumeTitle: mainVolume.title,
+    kind: "chapter",
+    archived: true,
+    position: 29,
+    rev: sampleId(2839),
+    paragraphs: ["Ông Sáu giữ lá thư ở bến."],
+  },
   {
     id: sampleId(2740) as DocId,
     title: "Nháp ở bến",
@@ -150,19 +163,20 @@ function inScope(doc: SampleDoc, scope: SearchScope) {
 
 function searchDrafts(req: SearchQuery, input: SearchInput) {
   const docs = sampleDocs.filter(
-    (doc) =>
-      inScope(doc, req.scope) &&
-      (req.doc_kinds.length === 0 || req.doc_kinds.includes(doc.kind)),
+    (doc) => !doc.archived && inScope(doc, req.scope),
   );
   const rows: DocResult[] = [];
   let chaptersMatched = 0;
   let draftsMatched = 0;
+  let chaptersInScope = 0;
   const coverage = new Map<
     VolumeId | null,
     { id: VolumeId | null; title: string | null; chapters: number }
   >();
   for (const doc of docs) {
+    // Mẫu số tính trên phạm vi Chương chưa Lưu trữ, trước điều kiện Loại bản thảo.
     if (doc.kind === "chapter") {
+      chaptersInScope += 1;
       const volume = coverage.get(doc.volumeId) ?? {
         id: doc.volumeId,
         title: doc.volumeTitle,
@@ -171,6 +185,7 @@ function searchDrafts(req: SearchQuery, input: SearchInput) {
       volume.chapters += 1;
       coverage.set(doc.volumeId, volume);
     }
+    if (req.doc_kinds.length && !req.doc_kinds.includes(doc.kind)) continue;
     const start = rows.length;
     for (const [index, excerpt] of doc.paragraphs.entries()) {
       const direct = phraseRange(excerpt, req.query, input.matchMode);
@@ -215,7 +230,7 @@ function searchDrafts(req: SearchQuery, input: SearchInput) {
     counts: {
       segments: rows.length,
       chapters_matched: chaptersMatched,
-      chapters_in_scope: docs.filter((doc) => doc.kind === "chapter").length,
+      chapters_in_scope: chaptersInScope,
       drafts_matched: draftsMatched,
     },
     volumes: [...coverage.values()],

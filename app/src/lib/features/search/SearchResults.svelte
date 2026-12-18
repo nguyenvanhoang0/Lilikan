@@ -10,6 +10,7 @@
     selected: ResultRow | undefined;
     segment: number;
     groupByVolume: boolean;
+    chapterCounts: boolean;
     onselect: (row: ResultRow, segment?: number) => void;
     onchapter: (key: string) => void;
     typeTitle: (code: string) => string;
@@ -21,6 +22,7 @@
     selected,
     segment,
     groupByVolume,
+    chapterCounts,
     onselect,
     onchapter,
     typeTitle,
@@ -57,6 +59,15 @@
       shown = FIRST_EXCERPTS;
     }
   });
+
+  export function revealChapter(key: string) {
+    const volume = groupByVolume
+      ? volumes.find(([, group]) =>
+          group.rows.some((row) => row.key === key),
+        )?.[0]
+      : undefined;
+    closed = closed.filter((group) => group !== "drafts" && group !== volume);
+  }
 
   function segmentTitle(hit: DocRow["hits"][number]) {
     const number = segmentNumber(hit.hit.segment_key);
@@ -106,13 +117,18 @@
       <span class="excerpt">{row.profile.summary}</span>
     {:else if row.kind === "volume"}
       <span class="path">
-        {t("search.results.volume_count", {
-          segments: row.count,
-          matched: row.chapters.filter(
-            (chapter) => chapter.hits[0].kind === "chapter",
-          ).length,
-          total: row.chaptersInScope,
-        })}
+        {t(
+          chapterCounts
+            ? "search.results.volume_count"
+            : "search.results.volume_draft_count",
+          {
+            segments: row.count,
+            matched: row.chapters.filter(
+              (chapter) => chapter.hits[0].kind === "chapter",
+            ).length,
+            total: row.chaptersInScope,
+          },
+        )}
       </span>
     {:else}
       {@const { hit, kind } = row.hits[0]}
@@ -164,9 +180,11 @@
     <div
       class="occurrences"
       role="group"
-      aria-label={t("search.results.chapters")}
+      aria-label={t(
+        chapterCounts ? "search.results.chapters" : "search.results.drafts",
+      )}
     >
-      {#each row.chapters as chapter (chapter.key)}
+      {#each row.chapters.slice(0, shown) as chapter (chapter.key)}
         <button
           type="button"
           class="occurrence"
@@ -177,6 +195,23 @@
           </small>
         </button>
       {/each}
+      {#if row.chapters.length > shown}
+        <button
+          type="button"
+          class="link"
+          onclick={() => (shown += MORE_EXCERPTS)}
+        >
+          {t(
+            chapterCounts
+              ? "search.results.more_chapters"
+              : "search.results.more_drafts",
+            {
+              next: Math.min(MORE_EXCERPTS, row.chapters.length - shown),
+              remaining: row.chapters.length - shown,
+            },
+          )}
+        </button>
+      {/if}
     </div>
   {/if}
 {/snippet}

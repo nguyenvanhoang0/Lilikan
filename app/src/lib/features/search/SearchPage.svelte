@@ -15,6 +15,7 @@
   import Pagination from "../../ui/basic/Pagination.svelte";
   import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
+  import { isComposing, stepIndex } from "../../ui/overlay/keyboard";
   import ConditionChip from "./ConditionChip.svelte";
   import SearchPreview from "./SearchPreview.svelte";
   import SearchResults from "./SearchResults.svelte";
@@ -69,6 +70,7 @@
   let segment = $state(0);
   let input = $state<HTMLInputElement>();
   let resultList = $state<HTMLElement>();
+  let resultView = $state<{ revealChapter(key: string): void }>();
 
   const query = $derived(preferences.query.trim());
   const advanced = $derived(preferences.level === "advanced");
@@ -93,13 +95,40 @@
   const activeConditions = $derived(
     CONDITIONS.filter((key) => key in activeFilters),
   );
-  const filterCount = $derived(
-    CONDITIONS.filter((key) => preferences.filters[key]?.length).length,
+  const filterCount = $derived(Object.keys(preferences.filters).length);
+  const sources = $derived(activeFilters.source ?? SOURCES);
+  const docKinds = $derived(
+    DOC_KINDS.filter(
+      (kind) =>
+        activeFilters.doc_kind === undefined ||
+        activeFilters.doc_kind.includes(kind),
+    ),
   );
-  const sources = $derived(activeFilters.source ?? []);
-  const wantsDrafts = $derived(!sources.length || sources.includes("drafts"));
-  const wantsWiki = $derived(!sources.length || sources.includes("wiki"));
+  const wantsWiki = $derived(sources.includes("wiki"));
+  const searchesDrafts = $derived(
+    sources.includes("drafts") && docKinds.length > 0,
+  );
   const storyId = $derived(scope?.storyId);
+  const searchesWiki = $derived(
+    wantsWiki &&
+      Boolean(storyId) &&
+      !preferences.aliasProfile &&
+      activeFilters.wiki_type?.length !== 0,
+  );
+  const chapterCounts = $derived(
+    scope?.kind !== "library" && docKinds.includes("chapter"),
+  );
+  const matchSummary = $derived(
+    preferences.aliasProfile
+      ? t("search.summary.alias_match")
+      : t(`search.match.${mode}`),
+  );
+  const resultSummary = $derived(
+    [
+      ...(searchesDrafts ? [t(`search.summary.${unit}`)] : []),
+      ...(searchesWiki ? [t("search.summary.wiki")] : []),
+    ].join(" · ") || t("search.summary.no_sources"),
+  );
   const options = $derived({
     source: SOURCES.map((value) => ({
       value,
@@ -255,12 +284,10 @@
     const text = query;
     const aliases = preferences.aliasProfile?.aliases;
     const matching = mode;
-    const kinds = DOC_KINDS.filter((kind) =>
-      activeFilters.doc_kind?.includes(kind),
-    );
+    const kinds = activeFilters.doc_kind === undefined ? [] : docKinds;
     const labels = [...(activeFilters.wiki_type ?? [])];
-    const showDrafts = wantsDrafts;
-    const showWiki = wantsWiki;
+    const showDrafts = searchesDrafts;
+    const showWiki = searchesWiki;
     error = null;
     if (
       !adapter ||
@@ -286,7 +313,7 @@
             aliases,
           })
         : null,
-      showWiki && base.storyId && !aliases
+      showWiki && base.storyId
         ? adapter.findByName({
             scope_id: base.storyId,
             text,
@@ -332,6 +359,10 @@
   }
 
   function switchMode() {
+    if (preferences.aliasProfile) {
+      writeQuery(preferences.query);
+      return;
+    }
     preferences.override = opposite;
     resetPosition();
   }
@@ -386,17 +417,40 @@
     });
   }
 
-  function showChapter(key: string) {
+  function showChapter(key: string, focus = true) {
+    if (!data) return;
     preferences.unit = "chapter";
-    if (data) {
-      const index = draftRows(data, "chapter", sort).findIndex(
-        (item) => item.key === key,
-      );
-      page = Math.max(1, Math.floor(index / size) + 1);
-    }
+    const index = draftRows(data, "chapter", sort).findIndex(
+      (item) => item.key === key,
+    );
+    if (index < 0) return;
+    page = Math.floor(index / size) + 1;
     selectedKey = key;
     segment = 0;
-    focusResult(key);
+    // Đổi trang và cấp kết quả trước, mở nhóm xong rồi mới tìm nút để đặt focus.
+    void tick().then(() => {
+      resultView?.revealChapter(key);
+      if (focus) focusResult(key);
+    });
+  }
+
+  function densityKey(
+    event: KeyboardEvent & { currentTarget: HTMLButtonElement },
+    index: number,
+  ) {
+    if (isComposing(event)) return;
+    const key =
+      event.key === "ArrowLeft"
+        ? "ArrowUp"
+        : event.key === "ArrowRight"
+          ? "ArrowDown"
+          : event.key;
+    if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(key)) return;
+    event.preventDefault();
+    const next = stepIndex(density.length, index, key);
+    showChapter(density[next].key, false);
+    const bars = event.currentTarget.parentElement?.querySelectorAll("button");
+    bars?.[next]?.focus();
   }
 
   function stepSegment(delta: number) {
@@ -557,7 +611,11 @@
       </span>
       {#if query}
         <button type="button" class="link" onclick={switchMode}>
-          {t(`search.match.switch_${opposite}`)}
+          {t(
+            preferences.aliasProfile
+              ? "search.match.return_to_text"
+              : `search.match.switch_${opposite}`,
+          )}
         </button>
       {/if}
     </div>
@@ -593,7 +651,10 @@
         onselect={(id) => {
           const key = CONDITIONS.find((condition) => condition === id);
           if (key) {
-            updateFilter(key, []);
+            updateFilter(
+              key,
+              options[key].map(({ value }) => value),
+            );
             editing = key;
           }
         }}
@@ -724,24 +785,22 @@
           </div>
           <div>
             <dt>{t("search.summary.match")}</dt>
-            <dd>{t(`search.match.${mode}`)}</dd>
+            <dd>{matchSummary}</dd>
           </div>
           <div>
             <dt>{t("search.summary.result")}</dt>
-            <dd>
-              {t(`search.summary.${unit}`)}{wantsWiki && storyId
-                ? t("search.summary.wiki")
-                : ""}
-            </dd>
+            <dd>{resultSummary}</dd>
           </div>
         </dl>
-        {#if data || wiki.length || !wantsDrafts}
+        {#if data || wiki.length || !searchesDrafts}
           <p class="counts">
             {#if data}<strong>
                 {t(
-                  data.counts.drafts_matched
-                    ? "search.results.counts_with_drafts"
-                    : "search.results.counts",
+                  !chapterCounts
+                    ? "search.results.counts_drafts"
+                    : data.counts.drafts_matched
+                      ? "search.results.counts_with_drafts"
+                      : "search.results.counts",
                   { ...data.counts },
                 )}
               </strong>{/if}
@@ -759,10 +818,14 @@
           </p>
         {/if}
         {#if advanced && density.length}
+          {@const current = Math.max(
+            0,
+            density.findIndex(({ key }) => key === selected?.key),
+          )}
           <div class="density" data-search-density>
             <span>{t("search.results.density")}</span>
             <div class="bars">
-              {#each density as chapter (chapter.key)}
+              {#each density as chapter, index (chapter.key)}
                 <button
                   type="button"
                   class="density-bar"
@@ -775,6 +838,9 @@
                     chapter: chapter.title,
                     count: chapter.hits.length,
                   })}
+                  tabindex={index === current ? 0 : -1}
+                  aria-pressed={selected?.key === chapter.key}
+                  onkeydown={(event) => densityKey(event, index)}
                   onclick={() => showChapter(chapter.key)}
                 ></button>
               {/each}
@@ -788,16 +854,18 @@
         >
           {#if rows.length}
             <SearchResults
+              bind:this={resultView}
               {wiki}
               drafts={visibleRows}
               {selected}
               {segment}
               groupByVolume={unit === "chapter" && sort === "story"}
+              {chapterCounts}
               onselect={select}
               onchapter={showChapter}
               {typeTitle}
             />
-          {:else if data || !wantsDrafts}
+          {:else if data || !searchesDrafts}
             <div class="no-hits" role="status">
               <strong>{t("search.results.none")}</strong>
               <span>
@@ -808,7 +876,7 @@
                 })}
               </span>
               <div class="empty-actions">
-                {#if mode === "accented"}<Button
+                {#if !preferences.aliasProfile && mode === "accented"}<Button
                     label={t("search.match.switch_folded")}
                     onclick={switchMode}
                   />{/if}
@@ -820,7 +888,7 @@
             </div>
           {/if}
         </section>
-        {#if pageRows.length}
+        {#if pages > 1}
           <Pagination
             label={t("search.results.pagination")}
             summary={t("search.results.page_range", {
@@ -838,6 +906,7 @@
         {commands}
         row={selected}
         {segment}
+        {chapterCounts}
         onsegment={stepSegment}
         onresult={stepResult}
         onmentions={useAliases}
@@ -1114,7 +1183,8 @@
     border-radius: var(--space-1) var(--space-1) 0 0;
     background: var(--color-accent);
   }
-  .density-bar:hover::after {
+  .density-bar:hover::after,
+  .density-bar[aria-pressed="true"]::after {
     background: var(--color-warm);
   }
   .results {

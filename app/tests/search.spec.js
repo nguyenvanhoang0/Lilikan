@@ -194,7 +194,7 @@ test("keeps advanced filters and result level but suspends them in basic mode", 
     name: "Bản thảo",
     exact: true,
   });
-  await draftSource.check();
+  await page.getByRole("checkbox", { name: "Hồ sơ Wiki", exact: true }).click();
   await draftSource.press("Escape");
   await page.getByRole("radio", { name: "Đoạn", exact: true }).check();
   await expect(
@@ -375,10 +375,8 @@ test("scopes results to a chapter or the library and filters draft kinds before 
   await page.getByRole("radio", { name: "Nâng cao" }).check();
   await page.getByRole("button", { name: /Thêm điều kiện/ }).click();
   await page.getByRole("menuitem", { name: "Loại bản thảo" }).click();
-  await page.getByRole("checkbox", { name: "Nháp", exact: true }).check();
-  await expect(
-    page.getByText("Bản thảo · 1 đoạn trong 0 Chương (trên 0) và 1 nháp"),
-  ).toBeVisible();
+  await page.getByRole("checkbox", { name: "Chương", exact: true }).click();
+  await expect(page.getByText("Bản thảo · 1 đoạn trong 1 nháp")).toBeVisible();
   await expect(results(page)).toContainText("Nháp ở bến");
   await expect(results(page)).not.toContainText("Cầu Bến Gió");
 });
@@ -390,7 +388,7 @@ test("filters the dynamic Wiki catalog and finds confirmed alias mentions as tex
   await page.getByRole("radio", { name: "Nâng cao" }).check();
   await page.getByRole("button", { name: /Thêm điều kiện/ }).click();
   await page.getByRole("menuitem", { name: "Nhãn hồ sơ" }).click();
-  const filter = page.getByRole("searchbox", { name: "Lọc lựa chọn" });
+  const filter = page.getByRole("searchbox", { name: "Lọc theo tên" });
   await filter.fill("cong phap");
   await expect(page.getByRole("checkbox", { name: "Công pháp" })).toBeVisible();
   await filter.press("Escape");
@@ -435,4 +433,198 @@ test("measures the advanced toolbar, density and empty panel", async ({
   const right = gridBox.x + gridBox.width - emptyBox.x - emptyBox.width;
   expect(Math.abs(left - right)).toBeLessThan(1);
   expect(emptyBox.width).toBeLessThan(gridBox.width);
+});
+
+async function addCondition(page, label) {
+  await page.getByRole("button", { name: /Thêm điều kiện/ }).click();
+  await page.getByRole("menuitem", { name: label, exact: true }).click();
+  return page.getByRole("dialog", { name: label, exact: true });
+}
+
+for (const [name, inspected, kept] of [
+  ["Nguồn", null, null],
+  ["Loại bản thảo", "Cầu Bến Gió", "Ông Sáu"],
+  ["Nhãn hồ sơ", "khớp tên", "Cầu Bến Gió"],
+]) {
+  test(`R1 filters ${name} starts selected and keeps an empty choice until removed`, async ({
+    page,
+  }) => {
+    await search(page);
+    await page.getByRole("radio", { name: "Nâng cao" }).check();
+    const dialog = await addCondition(page, name);
+    const choices = dialog.getByRole("checkbox");
+    await expect(choices.first()).toBeVisible();
+    for (const choice of await choices.all()) {
+      expect.soft(await choice.isChecked()).toBe(true);
+      if (await choice.isChecked()) await choice.click();
+    }
+    if (inspected) {
+      await expect(results(page)).toContainText(kept);
+      await expect(results(page)).not.toContainText(inspected);
+    } else {
+      await expect(results(page)).toContainText("Không có kết quả");
+      await expect(results(page).locator("[data-search-result]")).toHaveCount(
+        0,
+      );
+    }
+    await choices.last().press("Escape");
+    await page.getByRole("radio", { name: "Cơ bản" }).check();
+    await expect(page.getByText("Đang có 1 điều kiện Nâng cao")).toBeVisible();
+    await expect(results(page)).toContainText("khớp tên");
+    await expect(results(page)).toContainText("Cầu Bến Gió");
+    await page.getByRole("button", { name: "Về Nâng cao" }).click();
+    await page.getByRole("button", { name: `Bỏ điều kiện ${name}` }).click();
+    await expect(results(page)).toContainText("khớp tên");
+    await expect(results(page)).toContainText("Cầu Bến Gió");
+  });
+}
+
+test("R1 density arrows select adjacent chapters and activation reveals the focused result", async ({
+  page,
+}) => {
+  await search(page);
+  await page.getByRole("radio", { name: "Nâng cao" }).check();
+  const strip = page.locator("[data-search-density]");
+  const bars = strip.getByRole("button");
+  await bars.first().focus();
+  await bars.first().press("ArrowRight");
+  await expect
+    .soft(preview(page).getByRole("heading", { name: "Chương 8", exact: true }))
+    .toBeVisible();
+  await expect.soft(bars.nth(1)).toBeFocused();
+  await page.keyboard.press("End");
+  await expect
+    .soft(
+      preview(page).getByRole("heading", { name: "Chương 26", exact: true }),
+    )
+    .toBeVisible();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowLeft");
+  await expect(
+    preview(page).getByRole("heading", { name: "Cầu Bến Gió", exact: true }),
+  ).toBeVisible();
+  const manuscript = results(page).getByRole("button", {
+    name: "Bản thảo",
+    exact: true,
+  });
+  const volume = results(page).getByRole("button", {
+    name: "Quyển 2",
+    exact: true,
+  });
+  await volume.click();
+  await manuscript.click();
+  await bars.first().press("Enter");
+  const row = results(page)
+    .locator("[data-search-result]")
+    .filter({ hasText: "Cầu Bến Gió" });
+  await expect(row).toBeFocused();
+  await expect(row).toHaveAttribute("aria-pressed", "true");
+});
+
+test("R1 alias mode summarizes unconfirmed text and returns to plain text in one action", async ({
+  page,
+}) => {
+  await search(page);
+  const summary = page.getByLabel("Bốn cấp của truy vấn");
+  const wikiResult = results(page)
+    .locator("[data-search-result]")
+    .filter({ hasText: "khớp tên" });
+  await wikiResult.click();
+  await preview(page)
+    .getByRole("button", { name: "Tìm chỗ nhắc tên và bí danh" })
+    .click();
+  await expect.soft(summary).toContainText("chưa xác nhận");
+  await expect.soft(summary).not.toContainText("Hồ sơ Wiki");
+  await expect(
+    results(page).getByText("Đoạn 3", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: /Về tìm chữ/ }).click();
+  await expect(wikiResult).toBeVisible();
+  await expect(summary).toContainText("Có dấu, cả cụm");
+  await expect(results(page).getByText("Đoạn 3", { exact: true })).toHaveCount(
+    0,
+  );
+});
+
+test("R1 counts omit the chapter denominator in the Library and for draft-only filtering", async ({
+  page,
+}) => {
+  await search(page);
+  const scope = page.getByRole("combobox", { name: "Trong", exact: true });
+  const counts = page
+    .locator("[data-search-column] p")
+    .filter({ hasText: /Bản thảo · .* đoạn/ });
+  await scope.selectOption("library");
+  await expect.soft(counts).toContainText("1 đoạn trong 1 nháp");
+  await expect.soft(counts).not.toContainText("Chương");
+  await page.getByRole("radio", { name: "Nâng cao" }).check();
+  await expect(page.locator("[data-search-density]")).toHaveCount(0);
+  await scope.selectOption("story");
+  const dialog = await addCondition(page, "Loại bản thảo");
+  const chapter = dialog.getByRole("checkbox", { name: "Chương", exact: true });
+  const draft = dialog.getByRole("checkbox", { name: "Nháp", exact: true });
+  if (await chapter.isChecked()) await chapter.click();
+  if (!(await draft.isChecked())) await draft.click();
+  await expect.soft(counts).toContainText("1 đoạn trong 1 nháp");
+  await expect.soft(counts).not.toContainText("Chương");
+  await chapter.click();
+  await draft.click();
+  await expect(counts).toContainText("52 đoạn trong 20 Chương (trên 21)");
+  await expect(counts).not.toContainText("nháp");
+
+  const sampleCounts = await page.evaluate(async () => {
+    const { sampleSearchCommands } =
+      await import("/src/lib/bridge/sample-search.ts");
+    const commands = sampleSearchCommands(new URLSearchParams());
+    const [story] = await commands.searchScopes({});
+    const { counts } = await commands.searchQuery({
+      query: "ông Sáu",
+      scope: story.scope,
+      limit: 1,
+      doc_kinds: ["draft"],
+      matchMode: "accented",
+    });
+    return counts;
+  });
+  expect(sampleCounts).toEqual({
+    segments: 1,
+    chapters_matched: 0,
+    chapters_in_scope: 21,
+    drafts_matched: 1,
+  });
+});
+
+test("R1 single-page results omit pagination", async ({ page }) => {
+  await search(page);
+  await expect(
+    results(page).locator("[data-search-result]").first(),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Phân trang kết quả Bản thảo" }),
+  ).toHaveCount(0);
+});
+
+test("R1 volume chapter disclosure shows the first five and reveals the remaining links", async ({
+  page,
+}) => {
+  await search(page);
+  await page.getByRole("radio", { name: "Nâng cao" }).check();
+  await page.getByRole("radio", { name: "Quyển", exact: true }).check();
+  await results(page)
+    .locator("[data-search-result]")
+    .filter({ hasText: /^Quyển 1 / })
+    .click();
+  const chapters = results(page).getByRole("group", {
+    name: "Chương có kết quả",
+  });
+  const links = chapters.getByRole("button", { name: /^Chương \d+/ });
+  await expect(links).toHaveCount(5);
+  await chapters
+    .getByRole("button", { name: "Hiện thêm 6 Chương · còn 6" })
+    .click();
+  await expect(links).toHaveCount(11);
+  await links.last().click();
+  await expect(
+    preview(page).getByRole("heading", { name: "Chương 26", exact: true }),
+  ).toBeVisible();
 });
