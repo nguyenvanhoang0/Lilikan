@@ -251,7 +251,10 @@ thead { background:var(--bg2); }
       <h3 tabindex="-1" id="writer">Soạn thảo · Cầu Bến Gió</h3>
       <p class="small">Chương 12 · Mùa gió chướng</p>
       <div class="tk-row"><button class="btn" type="button" data-show="journey-tools-open" aria-expanded="false" aria-controls="journey-tools-open">Thêm công cụ</button>
-        <div id="journey-tools-open" tabindex="-1" hidden><button class="btn" type="button" id="open-journey">Hành trình viết</button></div>
+        <div id="journey-tools-open" class="stack" tabindex="-1" hidden>
+          <button class="btn" type="button" id="open-journey">Hành trình viết</button>
+          <a class="btn" id="journey-settings" href="../../van-ban/T11-Cong-cu-theo-pham-vi.md" hidden>Công cụ và kiểm tra</a>
+        </div>
       </div>
       <p id="open-journal-history" hidden><a class="btn" href="../../van-ban/F9-Thu-vien-chuc-nang.md#3--nhật-ký-cá-nhân-sao-lưu-thời-hạn-chuỗi-ngày-viết">Cài đặt › Dữ liệu › Ghi hoạt động</a></p>
     </div>
@@ -560,6 +563,7 @@ thead { background:var(--bg2); }
     byId("journey-page").hidden = writer;
     byId("journey-entry").hidden = !writer;
     byId("open-journey").hidden = off || recordingOff;
+    byId("journey-settings").hidden = !off && !recordingOff;
     byId("open-journal-history").hidden = !recordingOff;
     byId("journey-crumb").textContent = picked === "all" ? "Thư viện" :
       "Thư viện › " + scope.selectedOptions[0].textContent;
