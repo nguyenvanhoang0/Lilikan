@@ -17,6 +17,7 @@ use crate::{
             object_registry::create_object,
             storage::{DbFile, Vault},
         },
+        n2_library::invalidate_volume_undo_placement,
         n6_framework::configuration::ScopeTarget,
     },
 };
@@ -222,11 +223,14 @@ pub fn move_scene(
             scene.timeline_id
         };
         let sort_key = plan_key(tx, context_id, timeline_id, is_story, Some(scene_id), position)?;
-        tx.execute(
+        let changed = tx.execute(
             "UPDATE tl_scenes SET volume_id = ?3, plan_sort_key = ?4
-             WHERE context_id = ?1 AND scene_id = ?2",
+             WHERE context_id = ?1 AND scene_id = ?2 AND (volume_id IS NOT ?3 OR plan_sort_key != ?4)",
             params![context_id.to_bytes(), scene_id.as_bytes(), position.volume_id.map(|id| id.to_bytes()), sort_key],
         )?;
+        if changed != 0 && scene.volume_id.is_none() {
+            invalidate_volume_undo_placement(tx, context_id, scene_id)?;
+        }
         Ok(())
     })
 }
@@ -320,7 +324,7 @@ fn require_scene(
     find_scene(conn, context_id, scene_id)?.ok_or_else(not_found)
 }
 
-pub(super) fn require_placement_write(
+fn require_placement_write(
     conn: &Connection,
     scope: ScopeTarget,
     volume_id: Option<VolumeId>,
@@ -329,7 +333,7 @@ pub(super) fn require_placement_write(
     require_linear_feature(conn, volume_id.map_or(scope, ScopeTarget::Volume))
 }
 
-fn require_volume(
+pub(super) fn require_volume(
     conn: &Connection,
     scope: ScopeTarget,
     volume_id: Option<VolumeId>,

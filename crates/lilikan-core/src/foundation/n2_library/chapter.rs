@@ -14,6 +14,7 @@ use super::{
         story_context,
     },
     structure::{Change, move_recorded, publish_creation, publish_move, record_changes},
+    volume_lifecycle::invalidate_volume_undo_placement,
 };
 use crate::{
     common::{
@@ -324,6 +325,11 @@ pub fn lib_chapter_move(
         )?;
         let after = read_chapters(tx, context_id)?;
         let moved_after = find_chapter(tx, &after, req.chapter_id)?;
+        if moved_before.volume_id.is_none()
+            && (moved_after.volume_id.is_some() || moved_before.sort_key != moved_after.sort_key)
+        {
+            invalidate_volume_undo_placement(tx, context_id, req.chapter_id.0)?;
+        }
         let mut target = chapter_change(context_id, moved_before, moved_after);
         target.neighbors = Some(json!({
             "before": chapter_neighbors(&before, req.chapter_id),

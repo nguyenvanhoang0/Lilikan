@@ -9,6 +9,7 @@ use crate::foundation::{
     n2_library::{
         LibVolumeDeleteReq, LibVolumeDeleteRes, VolumeDeleteMode, VolumeLifecycleHook,
         VolumeLifecycleOperation, VolumePlacement, lib_volume_delete_with_hooks,
+        undo_volume_delete,
     },
 };
 
@@ -71,6 +72,29 @@ impl VolumeScenes {
 
     fn delete(&self, req: LibVolumeDeleteReq) -> Result<LibVolumeDeleteRes, AppError> {
         lib_volume_delete_with_hooks(&self.fixture.vault, req, NOW, &[&TimelineVolumeLifecycle])
+    }
+
+    fn undo(&self, op_id: OpId, deletion_op_id: OpId) -> Result<VolumeId, AppError> {
+        undo_volume_delete(
+            &self.fixture.vault,
+            op_id,
+            deletion_op_id,
+            NOW,
+            &[&TimelineVolumeLifecycle],
+        )
+    }
+
+    fn move_to(&self, scene: Uuid, volume_id: Option<VolumeId>) {
+        move_scene(
+            &self.fixture.vault,
+            self.fixture.context,
+            scene,
+            ScenePosition {
+                volume_id,
+                before_scene_id: None,
+            },
+        )
+        .unwrap();
     }
 
     fn placements(&self) -> [(Option<VolumeId>, String); 2] {
@@ -221,7 +245,7 @@ fn losing_the_delete_reply_replays_receipt_without_moving_scenes_twice() {
         fn apply(
             &self,
             _tx: &Transaction<'_>,
-            _operation: &VolumeLifecycleOperation,
+            _operation: &VolumeLifecycleOperation<'_>,
         ) -> Result<Vec<VolumePlacement>, AppError> {
             self.0.set(self.0.get() + 1);
             Ok(Vec::new())
@@ -261,12 +285,103 @@ fn losing_the_delete_reply_replays_receipt_without_moving_scenes_twice() {
 }
 
 #[test]
+fn undo_delete_returns_only_the_scene_that_has_not_moved_again() {
+    // Nghiệm thu P-A32 ca 5: hoàn tác cấu trúc dùng đúng op_id của lượt xóa.
+    let story = VolumeScenes::new();
+    let destination = story.fixture.volume();
+    let request = story.request(None);
+    let before = story.placements();
+    story.delete(request).unwrap();
+    story.move_to(story.scenes[1], Some(destination));
+    let moved_position = story.placements()[1].clone();
+    let undo = OpId::new();
+    assert_eq!(story.undo(undo, request.op_id).unwrap(), story.volume);
+    assert_eq!(story.undo(undo, request.op_id).unwrap(), story.volume);
+    assert_eq!(story.receipts(undo), (1, 1));
+    let object = story
+        .fixture
+        .vault
+        .read_object(story.volume.0)
+        .unwrap()
+        .unwrap();
+    assert_eq!(object.lifecycle, "active");
+    assert_eq!(story.placements(), [before[0].clone(), moved_position]);
+    for scene in story
+        .fixture
+        .view(story.timeline)
+        .volumes
+        .iter()
+        .flat_map(|volume| &volume.planned_scenes)
+    {
+        assert_eq!(scene.arc_ids, [story.arc]);
+    }
+}
+
+#[test]
+fn undo_skips_a_scene_moved_back_to_the_same_unallocated_position() {
+    // Lịch sử phải phân biệt được lượt dời tiếp dù vị trí hiện hành giống hệt.
+    let story = VolumeScenes::new();
+    let destination = story.fixture.volume();
+    let request = story.request(None);
+    story.delete(request).unwrap();
+    let after_delete = story.placements();
+    story.move_to(story.scenes[1], Some(destination));
+    story.move_to(story.scenes[1], None);
+    assert_eq!(story.placements(), after_delete);
+    story.undo(OpId::new(), request.op_id).unwrap();
+    assert_eq!(
+        story.placements().map(|(volume, _)| volume),
+        [Some(story.volume), None]
+    );
+}
+
+#[test]
+fn undo_rolls_back_volume_and_scene_placements_if_returning_a_scene_fails() {
+    // Một cảnh phải đã về Quyển trước khi ngắt ở cảnh thứ hai.
+    let story = VolumeScenes::new();
+    let request = story.request(None);
+    story.delete(request).unwrap();
+    let after_delete = story.placements();
+    story.sql(
+        "CREATE TRIGGER a32_abort_return BEFORE UPDATE OF volume_id ON tl_scenes
+         WHEN NEW.volume_id IS NOT NULL
+          AND (SELECT COUNT(*) FROM tl_scenes WHERE volume_id = NEW.volume_id) = 1
+         BEGIN SELECT RAISE(ABORT, 'P-A32 interrupted while returning scenes'); END;",
+    );
+    let undo = OpId::new();
+    let error = story.undo(undo, request.op_id).unwrap_err();
+    assert_eq!(error.code, "db.integrity");
+    assert_eq!(
+        error.detail.as_deref(),
+        Some("P-A32 interrupted while returning scenes")
+    );
+    assert_eq!(story.placements(), after_delete);
+    assert_eq!(story.receipts(undo), (0, 0));
+    assert_eq!(
+        story
+            .fixture
+            .vault
+            .read_object(story.volume.0)
+            .unwrap()
+            .unwrap()
+            .lifecycle,
+        "purged_stub"
+    );
+    story.sql("DROP TRIGGER a32_abort_return");
+    assert_eq!(story.undo(undo, request.op_id).unwrap(), story.volume);
+}
+
+#[test]
 fn restoring_archived_volume_does_not_return_scenes() {
     // Nghiệm thu P-A32 ca 6: khôi phục thông thường mở Quyển và Chương, cảnh vẫn ở Truyện.
     let story = VolumeScenes::new();
     let chapter = story.fixture.chapter(Some(story.volume));
     let request = story.request(Some(VolumeDeleteMode::Archive));
     story.delete(request).unwrap();
+    assert_eq!(
+        story.undo(OpId::new(), request.op_id).unwrap_err().code,
+        "conflict.state"
+    );
     story.archive_restore().unwrap();
     let view = story.fixture.view(story.timeline);
     assert_eq!(view.volumes[0].volume_id, story.volume);
@@ -314,7 +429,33 @@ fn volume_delete_moves_scenes_even_if_story_timeline_is_disabled() {
     )
     .unwrap_err();
     assert_eq!(error.code, "conflict.state");
+    let update = update_scene(
+        &story.fixture.vault,
+        story.fixture.context,
+        story.scenes[0],
+        fields("Đổi tên cảnh"),
+    );
+    assert_eq!(update.unwrap_err().code, "conflict.state");
+    let moved = move_scene(
+        &story.fixture.vault,
+        story.fixture.context,
+        story.scenes[1],
+        ScenePosition {
+            volume_id: None,
+            before_scene_id: Some(story.scenes[0]),
+        },
+    );
+    assert_eq!(moved.unwrap_err().code, "conflict.state");
     assert_eq!(story.fixture.view(story.timeline), after_delete);
-    story.archive_restore().unwrap();
+    assert_eq!(
+        story.undo(OpId::new(), request.op_id).unwrap(),
+        story.volume
+    );
     assert_eq!(story.placements(), before_positions);
+    let restored = story.fixture.view(story.timeline);
+    assert!(restored.unallocated.is_empty());
+    assert_eq!(scene_ids(&restored.volumes[0].planned_scenes), story.scenes);
+    for scene in &restored.volumes[0].planned_scenes {
+        assert_eq!(scene.arc_ids, [story.arc]);
+    }
 }

@@ -119,6 +119,57 @@ pub fn restore(
     record_operation(tx, Action::Restore, request, Some(archive_op_id), &items)
 }
 
+/// Mở lại đúng ID Quyển đã xóa trực tiếp trong lượt cấu trúc do N2 chỉ định.
+/// Gửi lại cùng hai mã lượt giữ nguyên kết quả. Trả `conflict.state` khi lượt
+/// xóa hoặc trạng thái không còn khớp, `notfound.object` khi thiếu đối tượng.
+pub(in crate::foundation) fn restore_deleted_volume(
+    tx: &Transaction<'_>,
+    request: &ArchiveOperation<'_>,
+    deletion_op_id: OpId,
+) -> Result<(), AppError> {
+    if already_done(tx, Action::Restore, request)? {
+        let matches: bool = tx.query_row(
+            "SELECT undo_of_op_id IS ?2 FROM archive_ops WHERE op_id = ?1",
+            params![request.op_id.to_bytes(), deletion_op_id.to_bytes()],
+            |row| row.get(0),
+        )?;
+        return if matches {
+            Ok(())
+        } else {
+            Err(conflict("Restore receipt belongs to another deletion"))
+        };
+    }
+    let volume =
+        read_object(tx, request.root_object_id)?.ok_or_else(|| AppError::new("notfound.object"))?;
+    if volume.kind != "volume" || volume.lifecycle != "purged_stub" || volume.presence != "present"
+    {
+        return Err(conflict("Expected the stub of a directly deleted volume"));
+    }
+    let can_restore: bool = tx.query_row(
+        "SELECT EXISTS (
+             SELECT 1 FROM archive_ops op JOIN archive_op_items item USING (op_id)
+             WHERE op.op_id = ?1 AND op.op_kind = 'purge' AND op.done_utc_ms IS NOT NULL
+               AND op.root_object_id = ?2 AND item.object_id = ?2
+               AND item.item_role = 'root' AND item.prev_lifecycle = 'active'
+               AND NOT EXISTS (SELECT 1 FROM archive_ops undo WHERE undo.undo_of_op_id = op.op_id)
+         )",
+        params![deletion_op_id.to_bytes(), request.root_object_id.as_bytes()],
+        |row| row.get(0),
+    )?;
+    if !can_restore {
+        return Err(conflict(
+            "Volume deletion is not available for structural undo",
+        ));
+    }
+    record_operation(
+        tx,
+        Action::Restore,
+        request,
+        Some(deletion_op_id),
+        &[volume],
+    )
+}
+
 /// Xóa vĩnh viễn cả lượt của gốc đã lưu trữ, giữ ID và loại dưới dạng `purged_stub`.
 /// Gốc phải ở Lưu trữ (`conflict.state`) và chưa bị xóa vĩnh viễn (`notfound.object`).
 /// Bên gọi cung cấp bộ dọn của mọi phần đã cài, kể cả đang tắt. Trả lỗi bộ dọn cho

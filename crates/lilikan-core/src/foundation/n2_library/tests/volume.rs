@@ -13,7 +13,7 @@ use crate::{
             ChapterListScope, LibChapterListReq, LibStoryGetReq, LibVolumeDeleteReq,
             VolumeDeleteMode, VolumeLifecycleAction, VolumeLifecycleHook, VolumeLifecycleOperation,
             VolumePlacement, lib_chapter_list, lib_story_get, lib_volume_delete,
-            lib_volume_delete_with_hooks,
+            lib_volume_delete_with_hooks, undo_volume_delete,
         },
     },
 };
@@ -24,7 +24,7 @@ impl VolumeLifecycleHook for WriteThenCheckTitle {
     fn apply(
         &self,
         tx: &rusqlite::Transaction<'_>,
-        operation: &VolumeLifecycleOperation,
+        operation: &VolumeLifecycleOperation<'_>,
     ) -> Result<Vec<VolumePlacement>, AppError> {
         assert!(matches!(operation.action, VolumeLifecycleAction::Delete));
         let volume = operation.volume_id.to_bytes();
@@ -75,6 +75,30 @@ fn volume_hook_error_rolls_back_previous_hooks() {
     assert_eq!(error.code, "conflict.state");
     assert_eq!(read_title(), title);
     assert!(!lib_volume_delete(vault, req, 5).unwrap().archived);
+}
+
+#[test]
+fn volume_undo_restores_unmoved_main_chapters_in_place() {
+    // §5.5: hoàn tác cấu trúc giữ nguyên khóa thứ tự Chương ở nhánh chính.
+    let test = TestVault::new();
+    let vault = test.vault();
+    let story_id = story(vault);
+    let volume_id = volume(vault, story_id);
+    chapter(vault, story_id, Some(volume_id));
+    chapter(vault, story_id, None);
+    let before = chapters(vault, story_id, None);
+    let deletion = delete_req(story_id, volume_id);
+    assert!(!lib_volume_delete(vault, deletion, 4).unwrap().archived);
+    assert!(
+        chapters(vault, story_id, None)
+            .iter()
+            .all(|chapter| chapter.volume_id.is_none())
+    );
+    assert_eq!(
+        undo_volume_delete(vault, OpId::new(), deletion.op_id, 5, &[]).unwrap(),
+        volume_id
+    );
+    assert_eq!(chapters(vault, story_id, None), before);
 }
 
 fn delete_req(story_id: StoryId, volume_id: VolumeId) -> LibVolumeDeleteReq {
