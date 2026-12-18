@@ -53,7 +53,7 @@ MHT-04, MHT-05; tải runner GitHub Windows ngoài miền sản phẩm nhưng tr
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
 - [ ] Nhật ký giai đoạn và phân loại
 - [ ] Sửa theo bằng chứng
 - [ ] 30 lượt Windows, Bàn giao
@@ -69,3 +69,11 @@ MHT-04, MHT-05; tải runner GitHub Windows ngoài miền sản phẩm nhưng tr
 Đổi hạn sản phẩm; điều tra ngoài nhóm ca trên.
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 3/3 mục phiếu** và 1/1 mục `ma-rust`. Đọc thêm các mục Mục tiêu–Không làm của P-B52, khung Bàn giao và mục Phiếu Cơ chế của `phieu-viec.md`, `docs/AGENTS.md` về cập nhật tài liệu, mẫu PR và dòng `src-tauri` trong `SO_HUU.toml` để xác định phạm vi và cách nộp. Đọc issue #232, bình luận TL trên #219 và mô tả #375 để đối chiếu quyết định và bằng chứng Windows.
+- **Đã xong.** Nhận phiếu tại `e6126c9`; đã đăng [kế hoạch sáu ca](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7829871445).
+- **Kiểm.** Cổng `bat-dau` đạt trên `main` tại `4f2a94a`. Bộ kiểm phiếu báo 138 đạt, 0 lỗi và ba cảnh báo cột Dòng/Chữ đã có trên `main`. Đã đối chiếu các quyết định trên phiếu và đường chờ hiện tại trong `reopen.rs`, `reopen/{fixture,job,process,replacement,wait,wait_tests,process_test}.rs` và `incident.rs` để đặt điểm tiêm lỗi. Đã xem trigger và bước Rust trong `kiem.yml` để dự kiến cách lặp Windows.
+- **Còn mở.** Khi có «Xác nhận kế hoạch», chạy đỏ trên mã cũ ở các điểm ngắt đã nêu, sửa tại đường chờ hoặc đo nếu bằng chứng quy lỗi về bộ thử, rồi đo lại và chạy bộ kiểm đầy đủ. Ca đỏ và hành vi trong bốn bất biến mới ở mức kế hoạch.
+- **Tiêu hao.** 1 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án.** Cần bằng chứng đối chiếu nào để xác nhận đoạn chậm thuộc runner trước khi xét đổi hạn bộ thử? Trong lúc đo dùng hạn 15.000 ms.
