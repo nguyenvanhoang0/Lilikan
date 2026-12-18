@@ -92,6 +92,8 @@ pub struct BackupGeneration {
     pub directory: PathBuf,
     /// Mốc duy nhất của giao dịch chụp Workspace.
     pub commit_seq: i64,
+    /// Giờ công bố đã ghi bền, tính bằng mili giây UTC.
+    pub published_utc_ms: i64,
     /// Thế hệ có kèm ảnh chụp SQLite của nhật ký.
     pub journal_included: bool,
 }

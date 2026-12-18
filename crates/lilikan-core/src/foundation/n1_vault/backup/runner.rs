@@ -19,6 +19,7 @@ use crate::foundation::n1_vault::{
         BackupPreparation, CaptureRequest, CodecRegistry, HistoryPolicy, PackageScope, StagingIo,
         capture_for_backup,
     },
+    storage::Vault,
 };
 
 use super::{
@@ -60,7 +61,7 @@ impl Backup<'_> {
             format_code: Some("package"),
         })?;
         if job.phase == JobPhase::Done {
-            let saved = read_receipt(job.receipt)?;
+            let saved = read_receipt(self.vault, source, job.receipt)?;
             let io = StagingIo(Some(self.clock));
             let base = support::destination(io, req.destination)?;
             let root = support::root(io, &base, source)?;
@@ -82,7 +83,7 @@ impl Backup<'_> {
                     write_receipt(tx, job_id, generation)
                 })))
             })
-            .and_then(|status| read_receipt(status.receipt));
+            .and_then(|status| read_receipt(self.vault, source, status.receipt));
         turn.record(&result);
         result
     }
@@ -210,8 +211,27 @@ impl Backup<'_> {
     }
 }
 
-fn read_receipt(receipt: Option<serde_json::Value>) -> Result<BackupGeneration, AppError> {
-    serde_json::from_value(receipt.unwrap_or_default())
+fn read_receipt(
+    vault: &Vault,
+    source: Source,
+    receipt: Option<serde_json::Value>,
+) -> Result<BackupGeneration, AppError> {
+    let mut receipt = receipt.unwrap_or_default();
+    if let Some(fields) = receipt.as_object_mut()
+        && !fields.contains_key("published_utc_ms")
+    {
+        // Biên nhận cũ thiếu giờ. Bản ghi công bố còn giữ giờ kể cả khi gói đã được dọn.
+        let generation_id = fields
+            .get("id")
+            .and_then(serde_json::Value::as_str)
+            .and_then(|id| Uuid::parse_str(id).ok())
+            .ok_or_else(|| {
+                AppError::new("db.integrity").with_detail("Invalid backup receipt ID")
+            })?;
+        let time = publications::recorded_publication_time(vault, source, generation_id)?;
+        fields.insert("published_utc_ms".into(), time.into());
+    }
+    serde_json::from_value(receipt)
         .map_err(|error| AppError::new("db.integrity").with_detail(error.to_string()))
 }
 
