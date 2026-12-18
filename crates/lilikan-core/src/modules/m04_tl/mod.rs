@@ -25,6 +25,9 @@ pub use timeline::{
     rename_timeline, update_scene_type,
 };
 pub use view::{TimelineChapter, TimelineView, TimelineVolume, read_timeline};
+pub use volume_lifecycle::TimelineVolumeLifecycle;
+
+mod volume_lifecycle;
 
 const LINEAR_FEATURE: &str = "tl.lin";
 const SCENE_KIND: &str = "tl_scene";

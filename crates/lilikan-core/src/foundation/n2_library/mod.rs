@@ -10,6 +10,8 @@ mod storage;
 mod story;
 mod structure;
 mod volume;
+mod volume_lifecycle;
+mod volume_undo;
 
 pub use chapter::*;
 pub(in crate::foundation) use draft_placement::{
@@ -19,6 +21,11 @@ pub use progress::*;
 pub(super) use storage::ensure_library_scope;
 pub use story::*;
 pub use volume::*;
+pub use volume_lifecycle::{
+    PreviousVolumePlacement, VolumeLifecycleAction, VolumeLifecycleHook, VolumeLifecycleOperation,
+    VolumePlacement, invalidate_volume_undo_placement,
+};
+pub use volume_undo::undo_volume_delete;
 
 #[cfg(test)]
 mod tests;

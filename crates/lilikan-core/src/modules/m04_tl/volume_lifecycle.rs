@@ -1,0 +1,122 @@
+//! Điểm nối vị trí cảnh dự kiến vào vòng đời Quyển của N2.
+
+use rusqlite::{OptionalExtension, Transaction, params};
+use uuid::Uuid;
+
+use super::{SCENE_KIND, context_scope, scene::require_volume};
+use crate::{
+    common::error::AppError,
+    foundation::{
+        n2_library::{
+            PreviousVolumePlacement, VolumeLifecycleAction, VolumeLifecycleHook,
+            VolumeLifecycleOperation, VolumePlacement,
+        },
+        n6_framework::configuration::ScopeTarget,
+    },
+};
+
+/// M4 dời cảnh theo Quyển trong cùng giao dịch của N2, giữ nguyên khóa và Arc.
+pub struct TimelineVolumeLifecycle;
+
+impl VolumeLifecycleHook for TimelineVolumeLifecycle {
+    fn apply(
+        &self,
+        tx: &Transaction<'_>,
+        operation: &VolumeLifecycleOperation<'_>,
+    ) -> Result<Vec<VolumePlacement>, AppError> {
+        let scope = ScopeTarget::Story(operation.story_id);
+        if context_scope(tx, operation.context_id)? != scope {
+            return Err(AppError::new("input.invalid")
+                .with_detail("Volume context belongs to another story"));
+        }
+        // Vòng đời Quyển giữ toàn vẹn vị trí kể cả khi tính năng bị tắt.
+        require_volume(tx, scope, Some(operation.volume_id))?;
+        let scenes = match operation.action {
+            VolumeLifecycleAction::Delete | VolumeLifecycleAction::Archive => {
+                release_scenes(tx, operation)?
+            }
+            VolumeLifecycleAction::UndoDelete { placements } => {
+                restore_scenes(tx, operation, placements)?
+            }
+        };
+        Ok(scenes
+            .into_iter()
+            .map(|id| VolumePlacement {
+                object_id: id,
+                object_kind: SCENE_KIND,
+            })
+            .collect())
+    }
+}
+
+fn release_scenes(
+    tx: &Transaction<'_>,
+    operation: &VolumeLifecycleOperation<'_>,
+) -> Result<Vec<Uuid>, AppError> {
+    let context = operation.context_id.to_bytes();
+    let volume = operation.volume_id.to_bytes();
+    let mut stmt = tx.prepare(
+        "SELECT s.scene_id, o.owner_scope_id IS ?3 AND o.kind = 'tl_scene'
+         FROM tl_scenes s JOIN objects o ON o.object_id = s.scene_id
+         WHERE s.context_id = ?1 AND s.volume_id = ?2 ORDER BY s.scene_id",
+    )?;
+    let rows = stmt.query_map(
+        params![context, volume, operation.story_id.to_bytes()],
+        |row| Ok((Uuid::from_bytes(row.get(0)?), row.get::<_, bool>(1)?)),
+    )?;
+    let mut scenes = Vec::new();
+    for row in rows {
+        let (id, belongs_to_story) = row?;
+        if !belongs_to_story {
+            return Err(scene_owner_mismatch());
+        }
+        scenes.push(id);
+    }
+    if !scenes.is_empty() {
+        tx.execute(
+            "UPDATE tl_scenes SET volume_id = NULL WHERE context_id = ?1 AND volume_id = ?2",
+            params![context, volume],
+        )?;
+    }
+    Ok(scenes)
+}
+
+fn restore_scenes(
+    tx: &Transaction<'_>,
+    operation: &VolumeLifecycleOperation<'_>,
+    placements: &[PreviousVolumePlacement],
+) -> Result<Vec<Uuid>, AppError> {
+    let context = operation.context_id.to_bytes();
+    let volume = operation.volume_id.to_bytes();
+    let mut scenes = Vec::new();
+    for placement in placements
+        .iter()
+        .filter(|item| item.object_kind == SCENE_KIND)
+    {
+        let scene = placement.object_id.as_bytes();
+        let belongs_to_story: Option<bool> = tx
+            .query_row(
+                "SELECT o.owner_scope_id IS ?3 AND o.kind = 'tl_scene'
+             FROM tl_scenes s JOIN objects o ON o.object_id = s.scene_id
+             WHERE s.context_id = ?1 AND s.scene_id = ?2 AND s.volume_id IS NULL",
+                params![context, scene, operation.story_id.to_bytes()],
+                |row| row.get(0),
+            )
+            .optional()?;
+        match belongs_to_story {
+            None => continue,
+            Some(false) => return Err(scene_owner_mismatch()),
+            Some(true) => {}
+        }
+        tx.execute(
+            "UPDATE tl_scenes SET volume_id = ?3 WHERE context_id = ?1 AND scene_id = ?2",
+            params![context, scene, volume],
+        )?;
+        scenes.push(placement.object_id);
+    }
+    Ok(scenes)
+}
+
+fn scene_owner_mismatch() -> AppError {
+    AppError::new("db.integrity").with_detail("Volume scene belongs to another story")
+}
