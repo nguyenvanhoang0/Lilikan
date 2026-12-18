@@ -14,6 +14,15 @@ pub(in crate::tests) const RUNNER_LATE_OBSERVATION: Duration = Duration::from_se
 pub(in crate::tests) struct JobProgress {
     pub(in crate::tests) started: Option<Duration>,
     pub(in crate::tests) compiled: Option<Duration>,
+    #[cfg(windows)]
+    pub(in crate::tests) trial: Option<JobTrial>,
+}
+
+#[cfg(windows)]
+#[derive(Clone, Copy, Debug)]
+pub(in crate::tests) struct JobTrial {
+    pub(in crate::tests) limit: Duration,
+    pub(in crate::tests) cold: bool,
 }
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -22,6 +31,7 @@ pub(in crate::tests) struct Startup {
     pub(in crate::tests) fixture_entered: Option<Duration>,
     pub(in crate::tests) webview_requested: Option<Duration>,
     pub(in crate::tests) webview_built: Option<Duration>,
+    pub(in crate::tests) webview_failed: Option<Duration>,
     pub(in crate::tests) webview_loaded: Option<Duration>,
     pub(in crate::tests) page_status_read: Option<Duration>,
 }
@@ -33,6 +43,7 @@ impl Startup {
             &mut self.fixture_entered,
             &mut self.webview_requested,
             &mut self.webview_built,
+            &mut self.webview_failed,
             &mut self.webview_loaded,
             &mut self.page_status_read,
         ] {
@@ -43,6 +54,7 @@ impl Startup {
     fn stage(&self) -> Option<&'static str> {
         [
             (self.webview_loaded, "webview_loaded"),
+            (self.webview_failed, "webview_failed"),
             (self.webview_built, "webview_built"),
             (self.webview_requested, "webview_requested"),
             (self.fixture_entered, "fixture_entered"),
@@ -141,11 +153,12 @@ impl fmt::Display for Reading {
         }
         write!(
             log,
-            ", job_enrolled={:?} ms, fixture_entered={:?} ms, webview_requested={:?} ms, webview_built={:?} ms, webview_loaded={:?} ms, page_status_read={:?} ms",
+            ", job_enrolled={:?} ms, fixture_entered={:?} ms, webview_requested={:?} ms, webview_built={:?} ms, webview_failed={:?} ms, webview_loaded={:?} ms, page_status_read={:?} ms",
             mark(self.startup.job_enrolled),
             mark(self.startup.fixture_entered),
             mark(self.startup.webview_requested),
             mark(self.startup.webview_built),
+            mark(self.startup.webview_failed),
             mark(self.startup.webview_loaded),
             mark(self.startup.page_status_read),
         )?;
@@ -218,6 +231,17 @@ impl From<bool> for Signal {
 pub(in crate::tests) fn wait<S: Into<Signal>>(
     start: Duration,
     now: impl Fn() -> Duration,
+    pause: impl FnMut(Duration),
+    probe: impl FnMut() -> S,
+    inspect: impl FnMut() -> Vec<Reading>,
+) -> Result<(), Box<Failure>> {
+    wait_with_limit(start, LIMIT, now, pause, probe, inspect)
+}
+
+pub(in crate::tests) fn wait_with_limit<S: Into<Signal>>(
+    start: Duration,
+    limit: Duration,
+    now: impl Fn() -> Duration,
     mut pause: impl FnMut(Duration),
     mut probe: impl FnMut() -> S,
     mut inspect: impl FnMut() -> Vec<Reading>,
@@ -236,12 +260,12 @@ pub(in crate::tests) fn wait<S: Into<Signal>>(
         // Luồng có thể bị tạm dừng trong khi đọc hoặc chụp trạng thái tiến trình.
         // Marker vắng hoặc muộn cần một lần đọc bắt đầu từ hạn trở đi.
         let needs_cutoff_read = match &signal {
-            Signal::Unwritten => began < LIMIT,
-            Signal::Written(at) => began < LIMIT && *at >= LIMIT,
-            Signal::Pending => seen < LIMIT,
+            Signal::Unwritten => began < limit,
+            Signal::Written(at) => began < limit && *at >= limit,
+            Signal::Pending => seen < limit,
             Signal::Seen | Signal::PageError(_) => false,
         };
-        if !early_exit && needs_cutoff_read && observed >= LIMIT {
+        if !early_exit && needs_cutoff_read && observed >= limit {
             (_, signal, seen, readings, observed) = sample();
             early_exit = unexpected_exit(&readings);
         }
@@ -253,13 +277,13 @@ pub(in crate::tests) fn wait<S: Into<Signal>>(
             ("a-error", observed, Some(error.clone()))
         } else if early_exit {
             ("thoat_som", observed, None)
-        } else if matches!(signal, Signal::Written(at) if at < LIMIT)
-            || matches!(signal, Signal::Seen if seen < LIMIT)
+        } else if matches!(signal, Signal::Written(at) if at < limit)
+            || matches!(signal, Signal::Seen if seen < limit)
         {
             return Ok(());
-        } else if observed >= LIMIT {
+        } else if observed >= limit {
             for reading in &mut readings {
-                reading.at_cutoff(start + LIMIT);
+                reading.at_cutoff(start + limit);
             }
             let slow_start = readings.iter().any(|reading| {
                 reading.prepares && reading.exit.is_none() && reading.prepared.is_none()
@@ -270,15 +294,15 @@ pub(in crate::tests) fn wait<S: Into<Signal>>(
                 } else {
                     "khong_tin_hieu"
                 },
-                LIMIT,
+                limit,
                 None,
             )
         } else {
-            pause(TICK.min(LIMIT - observed));
+            pause(TICK.min(limit - observed));
             continue;
         };
         let late_signal = match signal {
-            Signal::Written(at) if at >= LIMIT => Some((at, seen)),
+            Signal::Written(at) if at >= limit => Some((at, seen)),
             _ => None,
         };
         return Err(Box::new(Failure {
@@ -317,11 +341,12 @@ impl Failure {
         {
             return;
         }
-        let end = LIMIT + window;
+        let cutoff = self.elapsed;
+        let end = cutoff + window;
         loop {
             let marker = written();
             let seen = elapsed();
-            if let Some(at) = marker.filter(|at| (LIMIT..=end).contains(at)) {
+            if let Some(at) = marker.filter(|at| (cutoff..=end).contains(at)) {
                 self.late_signal = Some((at, seen));
                 return;
             }
@@ -346,6 +371,15 @@ pub(in crate::tests) fn trace_startup(
     let us = |mark: Option<Duration>| mark.map(|at| at.as_micros());
     let startup = &reading.startup;
     let late = failure.and_then(|failure| failure.late_signal);
+    let job_started = reading.job.and_then(|job| job.started);
+    let trial = reading.job.and_then(|job| job.trial);
+    let webview_error = startup.webview_failed.and_then(|_| {
+        let stderr = fs::read_to_string(reading.stderr.as_ref()?).ok()?;
+        stderr.lines().find_map(|line| {
+            line.strip_prefix("close-busy WebView creation failed: ")
+                .map(str::to_owned)
+        })
+    });
     let trace = serde_json::json!({
         "test": std::thread::current().name(),
         "mode": mode,
@@ -353,11 +387,16 @@ pub(in crate::tests) fn trace_startup(
         "role": reading.role,
         "classification": failure.map_or("on_time", |failure| failure.category),
         "job_enrolled_us": us(startup.job_enrolled),
-        "job_started_us": us(reading.job.and_then(|job| job.started)),
+        "job_started_us": us(job_started),
         "job_compiled_us": us(reading.job.and_then(|job| job.compiled)),
+        "job_ready_limit_us": us(trial.map(|trial| trial.limit)),
+        "job_run": trial.map(|trial| if trial.cold { "cold" } else { "warm" }),
+        "job_started_after_baseline": job_started.map(|started| started >= LIMIT),
         "fixture_entered_us": us(startup.fixture_entered),
         "webview_requested_us": us(startup.webview_requested),
         "webview_built_us": us(startup.webview_built),
+        "webview_failed_us": us(startup.webview_failed),
+        "webview_error": webview_error,
         "webview_loaded_us": us(startup.webview_loaded),
         "page_status_read_us": us(startup.page_status_read),
         "prepared_us": us(reading.prepared),

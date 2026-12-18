@@ -70,10 +70,10 @@ MHT-04, MHT-05; tải runner GitHub Windows ngoài miền sản phẩm nhưng tr
 
 ## Bàn giao
 
-- **Đã đọc 5/5 mục Tiếp tục**, 12/12 mục Bắt đầu, 3/3 mục phiếu và 1/1 mục `ma-rust`. Đọc thêm `duyet-pr.md` §2–7 để tự duyệt, khung Bàn giao, các điểm chờ trong `tests/reopen/` và `tests/incident.rs` để đặt tiêm lỗi, log #232 và [điều kiện TL trên #380](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7829999224).
-- **Đã xong.** Bộ thử ghi mốc vào Job, WebView, `prepared`, ghi/thấy tín hiệu và kết cục đóng. Ca B35 giữ adapter sau khi bộ ghi đã xác nhận, ở mốc 480,1 ms tính từ lúc ẩn. Ca mã 101 kiểm stderr và quyết định khi phát hiện. Ca ranh giới kiểm mốc 14.999, 15.000 và 15.149 ms cùng ảnh tại hạn. Hạn bộ thử là 15.000 ms.
+- **Đã đọc 5/5 mục Tiếp tục**, 12/12 mục Bắt đầu, 3/3 mục phiếu và 1/1 mục `ma-rust`. Đọc thêm `duyet-pr.md` §2–7 để tự duyệt, khung Bàn giao, các điểm chờ trong `tests/reopen/` và `tests/incident.rs` để đặt tiêm lỗi, log #232 và [quyết định thử hạn của TL](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7834132454).
+- **Đã xong.** Bộ thử ghi mốc vào Job, WebView, `prepared`, ghi/thấy tín hiệu và kết cục đóng. Phép đo so sánh hạn `job-ready` 15.000 và 25.000 ms trên cùng runner theo hai thứ tự. Nhật ký đánh dấu Job đầu tiên trong mỗi tiến trình thử, các Job kế tiếp và mốc `job-started` qua 15.000 ms. B33 ghi kết quả dựng WebView hoặc lỗi từ lời gọi dựng. CI thường, bước vào Job và các hạn sản phẩm dùng hạn hiện hành.
 - **Kiểm.** Tám ca tiêm lỗi phủ sáu ô Bảng ca [đỏ tại `bee4839`](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50225006883/job/154901333700) và [xanh trên Windows](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50227029111/job/154907876665). Bộ Rust đầy đủ, kiểm tài liệu/hợp đồng và ba lệnh pnpm đạt trên Linux. Lượt đo nguyên trạng còn đỏ. [Lượt đo 30 job](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50227029111)
-- **Còn mở.** B17 có lượt mất 16,360 s trước dòng đầu PowerShell, `job-ready` ở 17,462 s. B33 có mẫu chậm trong dựng WebView, cùng các mẫu còn thiếu mốc kết thúc chặng đó. Chưa đạt chuỗi 30 job xanh. Đặt dấu `[đo Windows]` trong tiêu đề PR nháp trước lần đẩy cần đo. [Log bổ sung](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50228321967/job/154912083962)
-- **Tiêu hao.** 2 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc đỉnh ngữ cảnh.
+- **Còn mở.** Phép thử 25.000 ms cần số đo Windows và quyết định của TL trước khi áp dụng ở CI thường. Chưa đạt chuỗi 30 job xanh. Đặt dấu `[đo Windows]` trong tiêu đề PR nháp trước lần đẩy cần đo.
+- **Tiêu hao.** 3 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc đỉnh ngữ cảnh.
 
-**Câu hỏi cho chủ dự án.** Theo bất biến 9 của P-B37, cần quyết định xử lý tải runner hay cho phép thử hạn riêng cho khởi động Job. Hạn hiện tại là 15.000 ms.
+**Câu hỏi cho chủ dự án.** Quyết định áp dụng hạn riêng ở CI thường căn cứ vào kết quả đo theo phê duyệt của TL trên #380.

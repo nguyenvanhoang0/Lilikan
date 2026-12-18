@@ -34,6 +34,8 @@ const WEBVIEW_REQUESTED: &str = "b16.webview-requested";
 #[cfg(windows)]
 const WEBVIEW_BUILT: &str = "b16.webview-built";
 #[cfg(windows)]
+const WEBVIEW_FAILED: &str = "b16.webview-failed";
+#[cfg(windows)]
 const WEBVIEW_LOADED: &str = "b16.webview-loaded";
 const ARM_OBSERVED: &str = "b16.arm-observed";
 const MODE: &str = "LILIKAN_TEST_B16_MODE";
@@ -501,7 +503,15 @@ fn run_busy_native_close(state: AppState, control: &Arc<RecorderControl>) {
         }
     })
     .build()
-    .unwrap();
+    .unwrap_or_else(|error| {
+        writeln!(
+            io::stderr().lock(),
+            "close-busy WebView creation failed: {error:#}"
+        )
+        .unwrap();
+        publish_close_marker(&control.directory.join(WEBVIEW_FAILED));
+        panic!("close-busy WebView creation failed");
+    });
     publish_close_marker(&control.directory.join(WEBVIEW_BUILT));
     arm_close(&app, control);
     app.run_return(move |app, event| {
@@ -1819,9 +1829,10 @@ fn try_exercise_exit_with_return(
     let ready = directory.path().join(READY);
     let entered = directory.path().join(FIXTURE_ENTERED);
     #[cfg(windows)]
-    let (requested, built, loaded) = (
+    let (requested, built, failed, loaded) = (
         directory.path().join(WEBVIEW_REQUESTED),
         directory.path().join(WEBVIEW_BUILT),
+        directory.path().join(WEBVIEW_FAILED),
         directory.path().join(WEBVIEW_LOADED),
     );
     let start = close_clock();
@@ -1843,6 +1854,7 @@ fn try_exercise_exit_with_return(
                 startup_progress.startup.webview_requested =
                     read_close_marker(&requested).map(relative);
                 startup_progress.startup.webview_built = read_close_marker(&built).map(relative);
+                startup_progress.startup.webview_failed = read_close_marker(&failed).map(relative);
                 startup_progress.startup.webview_loaded = read_close_marker(&loaded).map(relative);
             }
             let written = read_close_marker(&ready).map(relative);
