@@ -37,7 +37,7 @@ Bên đọc Wiki (đợt 4) gọi `WikiProvider` trên kho thật và nhận đ�
 - Cài `WikiProvider<Transaction>` (và đọc trên `Connection` nếu trait cho phép) trong M2; chạy trong giao dịch của bên gọi, không mở giao dịch riêng.
 - `profile_get`: 1–500 ID, ngoài cận `input.invalid`; ID đã gộp trả hồ sơ đích; ID không có vào `missing`.
 - `find_by_name`: khớp trọn chuỗi sau bỏ dấu v1 trên tên chính và bí danh đã xác nhận, trong phạm vi; trả mọi ứng viên, không chọn hộ; `limit` mặc định 20.
-- `profiles_list`: lọc phạm vi và nhãn loại; con trỏ ổn định khi thêm hồ sơ giữa hai trang (con trỏ theo khóa xếp, không theo số thứ tự); `limit` mặc định 50, tối đa 500.
+- `profiles_list`: lọc theo nhãn khi danh sách nhãn có phần tử. Con trỏ ổn định khi chèn giữa hai trang và dùng cùng khóa `(bo_dau(title), title, id)` với thứ tự xếp. `limit` mặc định 50, nhận 1–500. Ngoài cận trả `input.invalid` cho trường `limit`.
 - `resolve`: ID hiện hành sau gộp.
 - Wiki tắt ở phạm vi (`wiki.prof`): mọi phương thức trả `contract.provider_off`.
 - Hồ sơ Lưu trữ: theo `wiki.v1.toml`; tệp không nói thì không trả ở `find_by_name`, `profiles_list`, vẫn trả ở `profile_get` và `resolve`; ghi lựa chọn vào Bàn giao.

@@ -15,13 +15,18 @@ use crate::{
     foundation::n5_search::{fold_accents, keep_accents},
 };
 
-use super::{PROFILE_KIND, invalid, lifecycle::resolve_profile_in, require_wiki_enabled};
+use super::{
+    PROFILE_KIND, invalid, lifecycle::resolve_profile_in, profile::read_types, require_wiki_enabled,
+};
 
 // Giá trị của hợp đồng đọc wiki.v1.
 const MAX_BATCH: usize = 500;
 const DEFAULT_FIND_LIMIT: u32 = 20;
 const DEFAULT_LIST_LIMIT: u32 = 50;
 const MAX_LIST_LIMIT: u32 = 500;
+
+// Cùng thứ tự khóa xếp và con trỏ của truy vấn tham chiếu wiki.v1.
+type ProfileSortKey = (String, String, Uuid);
 
 /// Đọc Wiki từ kho thật, trong ảnh chụp dữ liệu do bên gọi giữ.
 /// Khi Wiki tắt ở phạm vi của hồ sơ hoặc yêu cầu, trả `contract.provider_off`.
@@ -144,13 +149,14 @@ impl WikiProvider<Connection> for WikiReadProvider {
                 role: name_role(&role)?,
             };
             let best = matches.entry(profile_id).or_insert_with(|| item.clone());
-            if match_priority(&item) < match_priority(best) {
+            if priority_within_profile(&item) < priority_within_profile(best) {
                 *best = item;
             }
         }
 
         let mut matches: Vec<_> = matches.into_values().collect();
-        matches.sort_by_key(|item| (match_priority(item), item.profile_id));
+        // Mọi ứng viên đã có cùng khóa bỏ dấu của truy vấn.
+        matches.sort_by_key(|item| (!item.exact, item.profile_id));
         matches.truncate(request.limit.unwrap_or(DEFAULT_FIND_LIMIT) as usize);
         Ok(matches)
     }
@@ -162,20 +168,21 @@ impl WikiProvider<Connection> for WikiReadProvider {
     ) -> Result<ProfilePage, AppError> {
         require_provider(conn, request.scope_id)?;
         let limit = request.limit.unwrap_or(DEFAULT_LIST_LIMIT);
-        if limit > MAX_LIST_LIMIT {
+        if !(1..=MAX_LIST_LIMIT).contains(&limit) {
             return Err(invalid("limit"));
         }
-        let after = request.after.as_deref().map(parse_cursor).transpose()?;
-        if limit == 0 {
-            return Ok(ProfilePage {
-                items: Vec::new(),
-                next: None,
-            });
-        }
-
+        let limit = limit as usize;
+        let after: Option<ProfileSortKey> = request
+            .after
+            .as_deref()
+            .map(|after| serde_json::from_str(after).map_err(|_| invalid("after")))
+            .transpose()?;
         let types = request
             .types
+            .filter(|types| !types.is_empty())
             .map(|types| serde_json::json!(types).to_string());
+
+        // Tính khóa bỏ dấu bằng cùng bộ phân tích với tìm tên, trên số hồ sơ trong phạm vi.
         let mut query = conn.prepare(
             "SELECT p.profile_id, p.title
              FROM wiki_profiles p JOIN objects o ON o.object_id = p.profile_id
@@ -184,30 +191,28 @@ impl WikiProvider<Connection> for WikiReadProvider {
                AND (?2 IS NULL OR EXISTS (
                  SELECT 1 FROM wiki_profile_types t JOIN json_each(?2) f ON f.value = t.type_code
                  WHERE t.profile_id = p.profile_id
-               ))
-               AND (?3 IS NULL OR (p.title, p.profile_id) > (?3, ?4))
-             ORDER BY p.title, p.profile_id LIMIT ?5",
+               ))",
         )?;
-        let heads = query.query_map(
-            params![
-                request.scope_id.as_bytes(),
-                types,
-                after.as_ref().map(|(_, title)| title),
-                after.as_ref().map(|(id, _)| id.as_bytes().as_slice()),
-                limit + 1,
-            ],
-            |row| Ok((Uuid::from_bytes(row.get(0)?), row.get::<_, String>(1)?)),
-        )?;
-        let mut heads = heads.collect::<Result<Vec<_>, _>>()?;
-        let next = if heads.len() > limit as usize {
-            heads.pop();
-            heads.last().map(|(id, title)| format!("{id}:{title}"))
+        let rows = query.query_map(params![request.scope_id.as_bytes(), types], |row| {
+            let id = Uuid::from_bytes(row.get(0)?);
+            let title = row.get::<_, String>(1)?;
+            Ok((fold_accents(&title), title, id))
+        })?;
+        let mut keys = rows.collect::<Result<Vec<_>, _>>()?;
+        if let Some(after) = after {
+            keys.retain(|key| key > &after);
+        }
+        keys.sort_unstable();
+        let has_more = keys.len() > limit;
+        keys.truncate(limit);
+        let next = if has_more {
+            keys.last().map(|key| serde_json::json!(key).to_string())
         } else {
             None
         };
-        let items = heads
+        let items = keys
             .into_iter()
-            .map(|(id, title)| {
+            .map(|(_, title, id)| {
                 Ok(ProfileListItem {
                     id,
                     title,
@@ -298,15 +303,6 @@ fn read_card(
     }))
 }
 
-fn read_types(conn: &Connection, id: Uuid) -> Result<Vec<String>, AppError> {
-    let mut query = conn.prepare(
-        "SELECT type_code FROM wiki_profile_types WHERE profile_id = ?1 ORDER BY type_code",
-    )?;
-    Ok(query
-        .query_map([id.as_bytes()], |row| row.get(0))?
-        .collect::<Result<_, _>>()?)
-}
-
 fn name_role(role: &str) -> Result<NameRole, AppError> {
     match role {
         "primary" => Ok(NameRole::Primary),
@@ -318,11 +314,32 @@ fn name_role(role: &str) -> Result<NameRole, AppError> {
     }
 }
 
-fn match_priority(item: &NameMatch) -> (bool, bool) {
+fn priority_within_profile(item: &NameMatch) -> (bool, bool) {
     (!item.exact, item.role != NameRole::Primary)
 }
 
-fn parse_cursor(cursor: &str) -> Result<(Uuid, &str), AppError> {
-    let (id, title) = cursor.split_once(':').ok_or_else(|| invalid("after"))?;
-    Ok((id.parse().map_err(|_| invalid("after"))?, title))
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn read_limits_match_the_wiki_contract_catalog() {
+        let wiki: toml::Value = toml::from_str(include_str!(
+            "../../../../../docs/phat-trien/hop-dong/doc/wiki.v1.toml"
+        ))
+        .unwrap();
+        let methods = &wiki["phuong_thuc"];
+        assert_eq!(
+            methods["profile_get"]["tham_so"]["ids"].as_str(),
+            Some(format!("Id[] (1–{MAX_BATCH})").as_str()),
+        );
+        assert_eq!(
+            methods["find_by_name"]["tham_so"]["limit"].as_str(),
+            Some(format!("int (mặc định {DEFAULT_FIND_LIMIT})").as_str()),
+        );
+        assert_eq!(
+            methods["profiles_list"]["tham_so"]["limit"].as_str(),
+            Some(format!("int (mặc định {DEFAULT_LIST_LIMIT}, tối đa {MAX_LIST_LIMIT})").as_str()),
+        );
+    }
 }

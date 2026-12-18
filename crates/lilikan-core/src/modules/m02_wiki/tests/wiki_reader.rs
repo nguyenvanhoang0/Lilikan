@@ -79,6 +79,18 @@ fn page(after: Option<String>, limit: Option<u32>) -> ProfilesListRequest {
     }
 }
 
+fn validate_output(mut result_schema: Value, actual: &Value) {
+    let schema: Value = serde_json::from_str(include_str!(
+        "../../../../../../docs/phat-trien/hop-dong/json/wiki.v1.schema.json"
+    ))
+    .unwrap();
+    result_schema["$defs"] = schema["$defs"].clone();
+    jsonschema::validator_for(&result_schema)
+        .unwrap()
+        .validate(actual)
+        .unwrap();
+}
+
 #[test]
 fn matches_wiki_fixture_and_reads_the_callers_transaction() {
     // Nghiệm thu P-M19: so từng kết quả công bố trên dữ liệu tạo bằng ca dùng thật.
@@ -89,10 +101,6 @@ fn matches_wiki_fixture_and_reads_the_callers_transaction() {
     add_alias(&vault, OpId::new(), OTHER_PROFILE, "ông lái đò", 3).unwrap();
     let fixture: Value = serde_json::from_str(include_str!(
         "../../../../../../docs/phat-trien/hop-dong/gia/wiki.v1.json"
-    ))
-    .unwrap();
-    let schema: Value = serde_json::from_str(include_str!(
-        "../../../../../../docs/phat-trien/hop-dong/json/wiki.v1.schema.json"
     ))
     .unwrap();
     let reader = provider();
@@ -106,38 +114,35 @@ fn matches_wiki_fixture_and_reads_the_callers_transaction() {
                         json!(reader.profile_get(tx, serde_json::from_value(request).unwrap())?),
                         json!({"$ref":"#/$defs/ProfileGetResult"}),
                     ),
-                    "find_by_name" => {
-                        let mut request: FindByNameRequest =
-                            serde_json::from_value(request).unwrap();
-                        request.limit = None;
-                        (
-                            json!(reader.find_by_name(tx, request)?),
-                            json!({"type":"array","items":{"$ref":"#/$defs/NameMatch"}}),
-                        )
-                    }
-                    "profiles_list" => {
-                        let mut request: ProfilesListRequest =
-                            serde_json::from_value(request).unwrap();
-                        request.limit = None;
-                        (
-                            json!(reader.profiles_list(tx, request)?),
-                            json!({"$ref":"#/$defs/ProfilePage"}),
-                        )
-                    }
+                    "find_by_name" => (
+                        json!(reader.find_by_name(tx, serde_json::from_value(request).unwrap())?),
+                        json!({"type":"array","items":{"$ref":"#/$defs/NameMatch"}}),
+                    ),
+                    "profiles_list" => (
+                        json!(reader.profiles_list(tx, serde_json::from_value(request).unwrap())?),
+                        json!({"$ref":"#/$defs/ProfilePage"}),
+                    ),
                     "resolve" => (
                         json!(reader.resolve(tx, serde_json::from_value(request).unwrap())?),
                         json!({"$ref":"#/$defs/Id"}),
                     ),
                     method => panic!("Unknown Wiki fixture method: {method}"),
                 };
-                let mut result_schema = result_schema;
-                result_schema["$defs"] = schema["$defs"].clone();
-                jsonschema::validator_for(&result_schema)
-                    .unwrap()
-                    .validate(&actual)
-                    .unwrap();
+                validate_output(result_schema, &actual);
                 assert_eq!(actual, case["ket_qua"], "Wiki fixture: {case}");
             }
+
+            let default_find = find("ong lai do");
+            let mut explicit_find = default_find.clone();
+            explicit_find.limit = Some(20);
+            assert_eq!(
+                reader.find_by_name(tx, default_find)?,
+                reader.find_by_name(tx, explicit_find)?
+            );
+            assert_eq!(
+                reader.profiles_list(tx, page(None, None))?,
+                reader.profiles_list(tx, page(None, Some(50)))?
+            );
 
             tx.execute(
                 "UPDATE wiki_profiles SET summary = ?1 WHERE profile_id = ?2",
@@ -169,6 +174,9 @@ fn checks_batch_bounds_and_reads_redirects_missing_and_archived_cards() {
     let (_dir, vault) = vault();
     create(&vault, STORY, HANH, "Hạnh", &["character"]);
     create(&vault, STORY, OTHER_PROFILE, "Ông Bẩy", &["character"]);
+    add_alias(&vault, OpId::new(), HANH, "Bảy Chậu", 3)
+        .unwrap()
+        .unwrap();
     rename_profile(&vault, OpId::new(), OTHER_PROFILE, "Ông Bảy", 3).unwrap();
     merge_profiles(&vault, OpId::new(), HANH, OTHER_PROFILE, 4).unwrap();
     archive_profile(
@@ -193,6 +201,7 @@ fn checks_batch_bounds_and_reads_redirects_missing_and_archived_cards() {
             }
             let result = reader.profile_get(tx, get(vec![HANH, unknown])).unwrap();
             assert_eq!(result.missing, [unknown]);
+            validate_output(json!({"$ref":"#/$defs/ProfileGetResult"}), &json!(result));
             let [card] = result.profiles.as_slice() else {
                 panic!("Expected one card")
             };
@@ -343,9 +352,14 @@ fn disabled_wiki_returns_provider_off_on_all_four_methods() {
     let reader = provider();
     vault
         .write(DbFile::Workspace, |tx| {
+            let unknown = Uuid::from_u128(0x99);
+            let absent = reader.profile_get(tx, get(vec![unknown]))?;
+            assert_eq!(absent.profiles, []);
+            assert_eq!(absent.missing, [unknown]);
+            assert_eq!(reader.resolve(tx, ResolveRequest { id: unknown })?, unknown);
             let errors = [
                 reader
-                    .profile_get(tx, get(vec![HANH]))
+                    .profile_get(tx, get(vec![unknown, HANH]))
                     .err()
                     .map(|error| error.code),
                 reader
@@ -365,6 +379,138 @@ fn disabled_wiki_returns_provider_off_on_all_four_methods() {
                 errors.each_ref().map(|code| code.as_deref()),
                 [Some("contract.provider_off"); 4]
             );
+            Ok(())
+        })
+        .unwrap();
+}
+
+#[test]
+fn pages_vietnamese_titles_in_folded_order() {
+    // B2: thứ tự trang và ranh giới dùng cùng một khóa bỏ dấu, chữ gốc và ID.
+    let (_dir, vault) = vault();
+    create(&vault, STORY, HANH, "Ánh", &[]);
+    create(&vault, STORY, OTHER_PROFILE, "Bến", &[]);
+    create(&vault, STORY, PLACE, "Alex", &[]);
+    let list = |after| {
+        vault
+            .read(DbFile::Workspace, |conn| {
+                WikiReadProvider.profiles_list(conn, page(after, Some(2)))
+            })
+            .unwrap()
+    };
+    let first = list(None);
+    assert_eq!(
+        first.items.iter().map(|item| item.id).collect::<Vec<_>>(),
+        [PLACE, HANH]
+    );
+    let next = first.next.unwrap();
+    assert_eq!(
+        serde_json::from_str::<Value>(&next).unwrap(),
+        json!(["anh", "Ánh", HANH])
+    );
+    // Cùng khóa bỏ dấu, chữ gốc đứng trước ranh giới đã trả.
+    create(&vault, STORY, Uuid::from_u128(0x24), "Anh", &[]);
+    let last = list(Some(next));
+    assert_eq!(
+        last.items.iter().map(|item| item.id).collect::<Vec<_>>(),
+        [OTHER_PROFILE]
+    );
+    assert_eq!(last.next, None);
+}
+
+#[test]
+fn empty_label_selection_has_the_same_page_as_no_filter() {
+    // B3: chỉ lọc khi có nhãn được chọn, khớp bất kỳ nhãn nào trong danh sách.
+    let (_dir, vault) = vault();
+    create(&vault, STORY, HANH, "Ánh", &["character"]);
+    create(&vault, STORY, OTHER_PROFILE, "Bến", &["place"]);
+    create(&vault, STORY, PLACE, "Alex", &[]);
+    let list = |types: Option<Vec<String>>| {
+        let mut request = page(None, Some(500));
+        request.types = types;
+        vault
+            .read(DbFile::Workspace, |conn| {
+                WikiReadProvider.profiles_list(conn, request)
+            })
+            .unwrap()
+    };
+    let unfiltered = list(None);
+    assert_eq!(unfiltered.items.len(), 3);
+    assert_eq!(list(Some(vec![])), unfiltered);
+    assert_eq!(list(Some(vec!["place".into()])).items[0].id, OTHER_PROFILE);
+    let selected = list(Some(vec!["place".into(), "character".into()]));
+    assert_eq!(
+        selected
+            .items
+            .iter()
+            .map(|item| item.id)
+            .collect::<Vec<_>>(),
+        [HANH, OTHER_PROFILE]
+    );
+}
+
+#[test]
+fn ranks_distinct_profiles_by_exactness_and_id_before_limiting_names() {
+    // B4: vai trò chỉ giúp chọn tên trong một hồ sơ, không xếp hạng giữa hồ sơ.
+    let (_dir, vault) = vault();
+    create(&vault, STORY, HANH, "Ánh", &[]);
+    create(&vault, STORY, PLACE, "Alex", &[]);
+    let lower = Uuid::from_u128(0x20);
+    create(&vault, STORY, lower, "Àlex", &[]);
+    add_alias(&vault, OpId::new(), HANH, "Alex", 3)
+        .unwrap()
+        .unwrap();
+    let lookup = |limit| {
+        let mut request = find("Alex");
+        request.limit = Some(limit);
+        vault
+            .read(DbFile::Workspace, |conn| {
+                WikiReadProvider.find_by_name(conn, request)
+            })
+            .unwrap()
+    };
+    let alias = NameMatch {
+        profile_id: HANH,
+        matched_text: "Alex".into(),
+        role: NameRole::Alias,
+        exact: true,
+    };
+    assert_eq!(lookup(1), [alias]);
+    let both = lookup(2);
+    assert_eq!(
+        both.iter().map(|item| item.profile_id).collect::<Vec<_>>(),
+        [HANH, PLACE]
+    );
+    assert_eq!(both[1].role, NameRole::Primary);
+    assert!(both[1].exact);
+    let all = lookup(3);
+    assert_eq!(all[2].profile_id, lower);
+    assert!(!all[2].exact);
+}
+
+#[test]
+fn page_limit_rejects_zero_and_accepts_both_inclusive_bounds() {
+    // Quyết định TL: trang rỗng hợp lệ nghĩa là đã hết kết quả.
+    let (_dir, vault) = vault();
+    create(&vault, STORY, HANH, "Ánh", &[]);
+    create(&vault, STORY, OTHER_PROFILE, "Bến", &[]);
+    vault
+        .read(DbFile::Workspace, |conn| {
+            for limit in [0, 501] {
+                let error = WikiReadProvider
+                    .profiles_list(conn, page(None, Some(limit)))
+                    .unwrap_err();
+                assert_eq!(error.code, "input.invalid");
+                assert_eq!(error.fields.unwrap()[0].field, "limit");
+            }
+            let first = WikiReadProvider.profiles_list(conn, page(None, Some(1)))?;
+            assert_eq!(first.items.len(), 1);
+            let last = WikiReadProvider.profiles_list(conn, page(first.next, Some(1)))?;
+            assert_eq!(last.items.len(), 1);
+            assert!(last.next.is_none());
+            let all = WikiReadProvider.profiles_list(conn, page(None, Some(500)))?;
+            assert_eq!(all.items.len(), 2);
+            assert!(all.next.is_none());
             Ok(())
         })
         .unwrap();
