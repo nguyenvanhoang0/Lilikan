@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** đọc, dựng lại và nhập gói của N1; [P-M32](P-M32-codec-y-tuong-trong-goi.md) (#394, chờ phiếu này), mọi codec mô-đun có đối tượng mang cùng UUID với revision thân.
 - **Bản sửa của** Không có. Chặn B1 của #354, chuyển sang P-M32 rồi tách khỏi P-M32 theo chốt TL trên #394 (19/12 14:24). Ý tưởng tạo qua M1 có ID ý tưởng trùng UUID với revision thân do cùng thao tác tạo; `package/reader/references.rs:31-35` gom mọi `"id"` vào một tập nên từ chối gói với `records/: Duplicate ID`. Chủ dự án đồng ý 19/12 16:29.
 
-- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** linhLan22
 - **Cần có trước** —; **Mở khóa** P-M32
 
 ## Mục lục đọc
@@ -53,7 +53,7 @@ MHT-02, MHT-05.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Không gian định danh theo bảng, ánh xạ theo (loại, ID)
 - [ ] Bộ kiểm đầy đủ, Bàn giao
@@ -68,3 +68,14 @@ MHT-02, MHT-05.
 Codec mô-đun; thứ tự nạp (P-A42); đối tượng ngoài gói (P-A44).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 3/3 mục phiếu + 1/1 mục Rust. Đọc thêm mẫu PR và mục Bàn giao, Phiếu Cơ chế của `phieu-viec.md` để nộp đúng bước. Đối chiếu quyết định B1 ở #394, phiếu TL #423, báo cáo #426, mục Hòa giải và Điểm nối P-A25. Tra `SO_HUU.toml`, danh mục và các đoạn `package/reader.rs`, `package/snapshot.rs`, `import/reconcile.rs`, `import/resume.rs`, `import/apply.rs`, `rebuild/payload.rs`, `rebuild/restore.rs` cùng bộ thử D03 để xác định bảng đích, điểm đỏ và đường Copy.
+- **Đã xong** Nhận phiếu ở `4d78a4e`. Đã nộp [kế hoạch cho sáu ca](https://github.com/nguyenvanhoang0/Lilikan/pull/428#issuecomment-7865141113).
+- **Kiểm** Cổng `bat-dau` đạt, GitHub chỉ có PR mô phỏng trước khi nhận. `check_phieu_doc.py` báo 160 đạt, 0 lỗi, 4 cảnh báo ở phiếu khác. Phiên kế hoạch chưa chạy ca hay bộ kiểm đầy đủ.
+- **Còn mở** Chờ “Xác nhận kế hoạch” trên #428 để viết và chạy ca đỏ. P-M32 giữ ca nghiệm thu M1 thật.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo. Số phiên 1.
+
+**Câu hỏi cho chủ dự án**
+
+- `seed_objects` đưa `doc_version`, `context`, `asset` vào sổ `objects`. Xin xác nhận dùng bảng đích thực tế, đồng thời dùng `object_kind` trên dòng sổ để nhận diện bản ghi mô-đun và tra `body_revision_id` trong revision khi trường này có mặt.
+- Ca 2 dự kiến chọn Copy cả Ý tưởng và Doc thân, giữ quy tắc lan Copy hiện có. Xin xác nhận cách chọn. Các tập UUID phẳng trong `package/snapshot.rs` nằm ngoài phạm vi hiện hành. Nếu chúng chặn ca sao lưu trong miền, xin chốt phạm vi với P-A44.
