@@ -28,7 +28,7 @@ Người dịch Truyện A (vi → en) có bảng thuật ngữ: «Kiếm Tâm»
 ## Hợp đồng
 
 - Bảng `tr_terms`, `tr_context_packages`, `tr_context_items` có sẵn. Trạng thái thuật ngữ theo DDL (`approved`, `pending`, `rejected`). Gắn thuật ngữ vào hồ sơ qua `profile_id`, `profile_kind`.
-- Gợi ý «hồ sơ Wiki đã gắn» của Chương đọc qua `wiki.v1.linked_profiles` (P-M33) trên Doc và revision đã chọn; `WikiProvider` hiện không có cách khác để hỏi điều này.
+- Gợi ý «hồ sơ Wiki đã gắn» của Chương đọc qua `wiki.v1.linked_profiles` (P-M33) trên Doc và revision đã chọn; `WikiProvider` hiện không có cách khác để hỏi điều này. Ở v0 chưa có mã ghi `wiki_text_links` (xác nhận liên kết ở đợt 5) nên gợi ý trên kho thật rỗng: tác giả tự chọn hồ sơ qua `profiles_list`. Bộ thử dựng liên kết bằng bản giả.
 - Tên Wiki theo ngôn ngữ đọc qua `WikiProvider` (tên, bí danh); thiếu tên đã duyệt ở ngôn ngữ đích thì hiện tên gốc kèm dấu «chưa có tên đích». M10 không ghi bảng Wiki.
 - Tên dịch có hai nguồn: thuật ngữ `approved` trong `tr_terms` gắn `profile_id` thắng; tên Wiki vai `translated` chỉ dùng khi chưa có thuật ngữ. Khi hai bên lệch, xem trước hiện cả hai. V0 không chép ngược tên về Wiki (TL 18/12).
 - Thuật ngữ mới luôn tạo ở `pending`: ca dùng truyền `status` tường minh, không dựa vào `DEFAULT 'approved'` của DDL; chỉ ca dùng duyệt riêng mới đặt `approved`. Đổi DEFAULT để cho migration `m10_tr` kế tiếp, không thuộc phiếu này.
