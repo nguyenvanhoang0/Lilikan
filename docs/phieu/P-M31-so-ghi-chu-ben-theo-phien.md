@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md), lệnh Tauri Hành trình (P-B44, dự kiến) dùng `(session_id, note_no)` làm khóa sửa và xóa.
 - **Bản sửa của** Không có. Tách từ PR #323 theo quyết định TL trên #323 (issuecomment-7798862002).
 
-- **Làn** D · **Bước** Đợt 3 (7D) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** D · **Bước** Đợt 3 (7D) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md); **Mở khóa** P-B44 (dự kiến)
 
 ## Mục lục đọc
@@ -41,7 +41,7 @@ Chỉ các mã MHT (MHT-02, MHT-05).
 
 - [x] Ca đỏ theo Nghiệm thu
 - [x] Migration và cấp số
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -49,7 +49,7 @@ Chỉ các mã MHT (MHT-02, MHT-05).
 - [x] Kho có sẵn ghi chú 1, 3 trước migration: ghi chú mới là 4.
 - [x] Kho cũ có 1, 2, 3 và xóa 3 trước migration. Lần thêm đầu sau migration cấp lại 3. Xóa 3 và mở lại lần nữa thì lần thêm tiếp theo cấp 4.
 - [x] Giao dịch thêm bị hủy: lần thêm sau vẫn nhận số kế tiếp đúng, không nhảy.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -58,7 +58,7 @@ Tổng thời gian phiên (P-C17); lệnh Tauri.
 ## Bàn giao
 
 - **Đã đọc** 12/12 mục bắt đầu + 5/5 mục tiếp tục + 2/2 mục phiếu + 1/1 mục Rust. Đối chiếu quyết định TL ở #323, #331, #377, #389 và phần đổi phạm vi của #392. Tra sổ chủ, danh mục và README SQLite để đối chiếu bảng Journal. Đọc đoạn cấp số, giao dịch và ca N1 để kiểm đường nâng cấp. Dùng khung Bàn giao, danh sách tự duyệt L1–L2 và mẫu PR.
-- **Đã xong** Journal 0002 giữ số cuối theo phiên và cấp số cùng giao dịch chèn ghi chú. Kho cũ lấy số lớn nhất còn lưu làm mốc. Bảng mới có trong sổ chủ, hai ca N1 dùng 16 bảng và 5 migration theo TL.
-- **Kiểm** M8 15/15, hai ca N1, kiểm SQLite, hợp đồng, các `tools/check_*.py` và ba lệnh kiểm app đã đạt. Các ca cấp lại đã đỏ trên mã cũ. Ca hủy tại lệnh chèn là hồi quy xanh trên mã cũ.
-- **Còn mở** Chờ bộ kiểm đầy đủ và CI. P-B44 dùng khóa ghi chú khi P-M31 xong.
+- **Đã xong** `b9b0911` hoàn tất Journal 0002. Migration giữ số cuối theo phiên và cấp số cùng giao dịch chèn ghi chú. Kho cũ lấy số lớn nhất còn lưu làm mốc. Bảng mới có trong sổ chủ, hai ca N1 dùng 16 bảng và 5 migration theo TL.
+- **Kiểm** CI Linux và Windows 5/5. Format Rust, Clippy và bộ thử `lilikan-core` đạt trên Cloud, gồm 15 ca M8 và hai ca N1. Kiểm SQLite, hợp đồng, các `tools/check_*.py` và ba lệnh app đạt. Cloud thiếu thư viện hệ thống Tauri để chạy Clippy và test toàn workspace. Các ca cấp lại đã đỏ trên mã cũ. Ca hủy tại lệnh chèn là hồi quy xanh trên mã cũ.
+- **Còn mở** Duyệt vòng 1. P-B44 dùng khóa ghi chú khi P-M31 xong.
 - **Tiêu hao** 2 phiên. Cloud không cung cấp số đo hạn mức 5 giờ và đỉnh ngữ cảnh.
