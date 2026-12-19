@@ -2,20 +2,22 @@
 
 - **Tạo lúc** 2026-12-19 14:10 (UTC+07:00)
 - **Ảnh hưởng đến** codec gói mọi mô-đun ([P-M32](P-M32-codec-y-tuong-trong-goi.md), [P-M34](P-M34-codec-goi-wiki.md), [P-M35](P-M35-codec-goi-timeline.md), [P-M36](P-M36-codec-goi-tien-do-dang-ky.md)), lệnh `vault_import` (P-B24).
-- **Bản sửa của** [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md). Mô phỏng P-M35 ([#411](https://github.com/nguyenvanhoang0/Lilikan/pull/411)) chỉ ra: đường nhập gọi `codec.load` cho **từng bản ghi một** (`import/apply.rs:444-451`), theo thứ tự chuỗi JSON (`snapshot.rs:205`), trong khi đường dựng lại gọi `load` một lần cho cả nhóm. Codec có bản ghi phụ thuộc nhau (cảnh trỏ Timeline, gộp hồ sơ trỏ hồ sơ) có thể vỡ khóa ngoại khi nhập. Chủ dự án đồng ý 19/12 14:04. Mở rộng 19/12 16:29 (chủ dự án đồng ý): thêm kiểm xung đột trước lô nền, ca 5 của P-M34 (chốt TL trên #399): nhập gói mang trường «Nhóm máu» kiểu tùy chọn vào kho có trường cùng mã kiểu chữ phải dừng `conflict.state` trước khi ghi gì, hiện lô nền đã ghi (đếm 5 dòng sổ, 1 ảnh thay vì 4 và 0).
+- **Bản sửa của** [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md). Mô phỏng P-M35 ([#411](https://github.com/nguyenvanhoang0/Lilikan/pull/411)) chỉ ra: đường nhập gọi `codec.load` cho **từng bản ghi một** (`import/apply.rs:444-451`), theo thứ tự chuỗi JSON (`snapshot.rs:205`), trong khi đường dựng lại gọi `load` một lần cho cả nhóm. Codec có bản ghi phụ thuộc nhau (cảnh trỏ Timeline, gộp hồ sơ trỏ hồ sơ) có thể vỡ khóa ngoại khi nhập. Chủ dự án đồng ý 19/12 14:04. Mở rộng 19/12 16:29 (chủ dự án đồng ý): thêm kiểm xung đột trước lô nền, ca 5 của P-M34 (chốt TL trên #399): nhập gói mang trường «Nhóm máu» kiểu tùy chọn vào kho có trường cùng mã kiểu chữ phải dừng `conflict.state` trước khi ghi gì, hiện lô nền đã ghi (đếm 5 dòng sổ, 1 ảnh thay vì 4 và 0). Sửa 19/12 theo mô phỏng #425, chủ dự án đồng ý 19:40 (mục Chốt 19/12).
 
 - **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** gỡ yêu cầu «bản ghi tự đủ, thứ tự bất kỳ» khỏi P-M34, P-M35; ca 5 của P-M34
 
 ## Mục lục đọc
 
-**3 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A42`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**5 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A42`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 100–120 | 100–120 | 68 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 380–480 | 380–480 | 308 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 100–195 | 100–195 | 315 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 435–476 | 435–476 | 118 |
 | 3 | `docs/phieu/P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md` | Bất biến | 30–42 | 570 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 85–105 | 85–105 | 119 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 75–90 | 75–90 | 53 |
 
 ## Mục tiêu
 
@@ -43,11 +45,20 @@ Codec giả có hai bản ghi `parent` và `child` (child có khóa ngoại tớ
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/import/` và bộ thử.
+`crates/lilikan-core/src/foundation/n1_vault/import/`, `package/codecs.rs` (phương thức mới của `RestoreCodec`) và bộ thử.
 
 ## Hợp đồng
 
 `RestoreCodec` thêm một phương thức kiểm xung đột chỉ đọc có cài mặc định (codec hiện có không phải sửa). Không đổi lệnh, mã lỗi.
+
+**Chốt 19/12** (mô phỏng [#425](https://github.com/nguyenvanhoang0/Lilikan/pull/425), chủ dự án đồng ý 19:40):
+
+- Phép kiểm xung đột là phương thức `RestoreCodec::check_conflicts(&self, workspace: &Connection, records: &[Value]) -> Result<(), AppError>`, mặc định `Ok(())`, nhận bản ghi **gốc** (trước `remap`), bỏ qua khi rỗng.
+- Gọi trong giao dịch lô đầu, sau `enqueue_job`, trước `import.core`; `assets::prepare` giữ ở ngoài nếu tệp tạm được dọn khi lượt dừng (ghi vào Bàn giao), không công bố ảnh.
+- «Rollback» ở Bất biến 3 và ca 3 nghĩa là rollback **lô mô-đun hiện tại**, chưa ghi `import_receipts`; giữ cơ chế commit theo lô của P-A25, P-A26 (lô nền đã commit không quay lui). Kiểm xung đột ở lô đầu là để lô nền không ghi khi có xung đột.
+- Không đổi `vault_import_preview`.
+- Lô mô-đun có `to_load` rỗng thì không gọi `load`, `verify`; mục đã có vẫn `verify` riêng như hiện nay.
+- Ca 2 có tiền điều kiện: `child` đã có trong `objects` của kho đích với nội dung khác.
 
 ## Miền hỗ trợ
 

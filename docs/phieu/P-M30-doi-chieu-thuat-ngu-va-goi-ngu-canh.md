@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | 4. Wiki đa ngôn ngữ và gói ngữ cảnh | 1269–1287 | 528 |
 | 2 | `docs/phat-trien/sqlite/workspace/m10_tr/0001_khoi_tao.sql` | dòng 44–92 | 44–92 | 243 |
-| 3 | `crates/lilikan-core/src/contracts/wiki.rs` | dòng 1–183 | 1–183 | 936 |
+| 3 | `crates/lilikan-core/src/contracts/wiki.rs` | dòng 1–183 | 1–183 | 952 |
 
 ## Mục tiêu
 

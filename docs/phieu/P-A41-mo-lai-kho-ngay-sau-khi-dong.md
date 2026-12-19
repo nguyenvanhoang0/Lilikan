@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-19 10:20 (UTC+07:00)
 - **Ảnh hưởng đến** job Lõi Rust (ubuntu-latest) của mọi PR; mọi chỗ đóng rồi mở lại cùng kho trong một tiến trình (phục hồi, dời kho, bộ thử N1).
-- **Bản sửa của** Không có. Chủ dự án đồng ý 19/12 10:14. Trên CI Ubuntu của PR TL #406 (chỉ tài liệu và công cụ Python), hai ca N1 khác nhau đỏ cùng kiểu: `Vault::open` ngay sau `drop(vault)` trả `vault.locked`.
+- **Bản sửa của** Không có. Chủ dự án đồng ý 19/12 10:14. Trên CI Ubuntu của PR TL #406 (chỉ tài liệu và công cụ Python), hai ca N1 khác nhau đỏ cùng kiểu: `Vault::open` ngay sau `drop(vault)` trả `vault.locked`. Sửa 19/12 theo mô phỏng #422, chủ dự án đồng ý 19:40 (mục Chốt 19/12).
   - `storage::tests::assets::breakpoint::stops_before_reusing_a_published_file_without_a_row` (`breakpoint.rs:92`), lượt chạy 50432344373 lần 1;
   - `backup::tests::publication_time::reopening_preserves_publication_times` (`publication_time.rs:56`), cùng lượt chạy lần 2.
   
@@ -36,7 +36,8 @@
 
 | # | Ca | Được |
 |---|---|---|
-| 1 | Bằng chứng: vòng lặp 1.000 lần mở, ghi, drop, mở lại, có việc nền N5 đang chạy | trước sửa có lượt `vault.locked`; ghi luồng nào còn giữ `VaultStorage` |
+| 1a | Bằng chứng: vòng lặp mở, ghi, drop, mở lại sau khi N5 thả handle cuối | ghi có lượt `vault.locked` không, luồng nào còn giữ |
+| 1b | Bằng chứng: ba ca đỏ chạy lặp dưới tải song song có tiến trình con, so với chạy riêng | tỉ lệ đỏ hai điều kiện |
 | 2 | Như ca 1 sau sửa, Linux và Windows | 0 lượt `vault.locked` |
 | 3 | Hai ca đỏ ở mục Bản sửa, 30 lượt CI Ubuntu | 30 xanh |
 | 4 | Tiến trình khác giữ kho | vẫn `vault.locked` |
@@ -49,6 +50,13 @@
 ## Hợp đồng
 
 Không đổi lệnh, không đổi mã lỗi, không migration.
+
+**Chốt 19/12** (mô phỏng [#422](https://github.com/nguyenvanhoang0/Lilikan/pull/422), chốt TL 16:14, đưa vào phiếu 19/12 19:40):
+
+- **Giả thuyết ở Mục tiêu chưa khớp:** `Writer` nhận kết nối và kênh ghi, `JobClaim` mượn sổ việc; cả hai không giữ `Arc<VaultStorage>` riêng; ba ca đỏ là ca đơn luồng không gắn N5.
+- **Ca 1 tách hai hướng, kiểm độc lập:** (a) lần mở thật sự đi qua biên sau khi N5 thả handle cuối (khi `opened.upgrade()` còn trả kho đang sống thì đó là dùng lại kho theo MHT-05, chưa đo được khoảng đóng); (b) lặp ba ca Ubuntu dưới tải chạy song song có tạo tiến trình con (`Command::new`) rồi so với chạy riêng. Ảnh hưởng tiến trình con trên Linux là giả thuyết tới khi có số đo.
+- **Chờ có hạn chỉ khi đo được lỗi đóng–mở:** chỉ áp cho cùng đường dẫn chuẩn hóa vừa đóng hoặc đang đóng, dùng đồng hồ đơn điệu, hạn ghi ở danh mục; tiến trình khác giữ kho vẫn `vault.locked` (ca 4), hết hạn vẫn trả lỗi.
+- **N5:** dùng lại kho đang sống là hợp lệ khi N5 còn giữ handle; không cần lệnh đóng kho hay chờ N5 ở mọi lần drop; không giữ khóa slot trong lúc đợi luồng nền có thể gọi lại đường mở. Vòng đời worker của phiên thuộc P-B54.
 
 ## Miền hỗ trợ
 
