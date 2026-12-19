@@ -1,5 +1,7 @@
 //! Đọc và ghi các hàng Idea bằng giao dịch do N1 quản lý.
 
+use std::collections::BTreeSet;
+
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use uuid::Uuid;
 
@@ -80,19 +82,37 @@ pub(super) fn read(db: &Connection, id: Uuid) -> Result<Option<IdeaRecord>, AppE
     Ok(Some(idea))
 }
 
-pub(super) fn includes_context(
+pub(super) fn library_ideas_used_in_scope(
     db: &Connection,
     selection: &PackageSelection,
-    context: Uuid,
-) -> Result<bool, AppError> {
-    let (scope, library): (Uuid, bool) = db.query_row(
+) -> Result<BTreeSet<Uuid>, AppError> {
+    // Lượt dùng đã áp vào ngữ cảnh được chọn cũng kéo ý Thư viện vào ảnh chụp.
+    let mut query = db.prepare(
+        "SELECT DISTINCT u.idea_id, c.scope_id FROM idea_uses u
+         JOIN contexts c ON c.context_id = u.context_id
+         JOIN objects o ON o.object_id = u.idea_id
+         JOIN scopes s ON s.scope_id = o.owner_scope_id
+         WHERE s.scope_kind = 'library'",
+    )?;
+    let mut ideas = BTreeSet::new();
+    for row in query.query_map([], |row| {
+        Ok((Uuid::from_bytes(row.get(0)?), Uuid::from_bytes(row.get(1)?)))
+    })? {
+        let (idea, scope) = row?;
+        if selection.contains_scope(scope) {
+            ideas.insert(idea);
+        }
+    }
+    Ok(ideas)
+}
+
+pub(super) fn context_scope(db: &Connection, context: Uuid) -> Result<(Uuid, bool), AppError> {
+    Ok(db.query_row(
         "SELECT c.scope_id, s.scope_kind = 'library' FROM contexts c
          JOIN scopes s ON s.scope_id = c.scope_id WHERE c.context_id = ?1",
         [context.as_bytes()],
         |row| Ok((row.get(0).map(Uuid::from_bytes)?, row.get(1)?)),
-    )?;
-    // Ảnh chụp gói chọn phần vẫn mang các ngữ cảnh gốc của Thư viện.
-    Ok(library || selection.contains_scope(scope))
+    )?)
 }
 
 pub(super) fn includes_target(
@@ -102,7 +122,9 @@ pub(super) fn includes_target(
     kind: &str,
 ) -> Result<bool, AppError> {
     if kind == "context" {
-        return includes_context(db, selection, id);
+        let (scope, library) = context_scope(db, id)?;
+        // Ảnh chụp gói chọn phần vẫn mang các ngữ cảnh gốc của Thư viện.
+        return Ok(library || selection.contains_scope(scope));
     }
     Ok(kind == "library" || selection.contains_object(id))
 }

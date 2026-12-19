@@ -33,13 +33,20 @@ impl PackageCodec for IdeaPackageCodec {
         selection: &PackageSelection,
     ) -> Result<ModuleRecords, AppError> {
         let mut captured = ModuleRecords::default();
+        let used_library_ideas = storage::library_ideas_used_in_scope(workspace, selection)?;
         let mut selected = workspace.prepare(
-            "SELECT object_id FROM objects WHERE kind = ?1 AND presence = 'present'
-             AND lifecycle <> 'purged_stub' ORDER BY object_id",
+            "SELECT o.object_id, EXISTS (
+                 SELECT 1 FROM scopes s
+                 WHERE s.scope_id = o.owner_scope_id AND s.scope_kind = 'library'
+             )
+             FROM objects o WHERE o.kind = ?1 AND o.presence = 'present'
+             AND o.lifecycle <> 'purged_stub' ORDER BY o.object_id",
         )?;
-        for row in selected.query_map([IDEA_KIND], |row| row.get(0).map(Uuid::from_bytes))? {
-            let id = row?;
-            if !selection.contains_object(id) {
+        for row in selected.query_map([IDEA_KIND], |row| {
+            Ok((row.get(0).map(Uuid::from_bytes)?, row.get::<_, bool>(1)?))
+        })? {
+            let (id, library_idea) = row?;
+            if !selection.contains_object(id) && !used_library_ideas.contains(&id) {
                 continue;
             }
             let mut idea = storage::read(workspace, id)?
@@ -48,10 +55,15 @@ impl PackageCodec for IdeaPackageCodec {
                 storage::require_doc(workspace, doc_id)?;
                 captured.document_ids.insert(doc_id);
             }
-            for usage in &mut idea.usages {
+            for mut usage in std::mem::take(&mut idea.usages) {
+                let (scope, library_context) = storage::context_scope(workspace, usage.context_id)?;
+                let selected_context = selection.contains_scope(scope);
+                // Gói Truyện chỉ mang lượt dùng của ý Thư viện trong các ngữ cảnh được chọn.
+                if library_idea && !selected_context {
+                    continue;
+                }
                 usage.check_source(workspace)?;
-                usage.external_context =
-                    !storage::includes_context(workspace, selection, usage.context_id)?;
+                usage.external_context = !selected_context && !library_context;
                 usage.external_target = !storage::includes_target(
                     workspace,
                     selection,
@@ -68,6 +80,7 @@ impl PackageCodec for IdeaPackageCodec {
                         .external_endpoints
                         .push(outside(usage.target_id, &usage.target_kind));
                 }
+                idea.usages.push(usage);
             }
             idea.check_fields()?;
             captured.records.push(

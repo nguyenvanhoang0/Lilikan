@@ -125,9 +125,14 @@ fn preserves_shared_idea_when_keep_local_is_explicit() {
     );
 }
 
-// Nghiệm thu P-M32 ca 7: quyết định mặc định của N1 chỉ áp cho Idea dùng chung.
+// Nghiệm thu P-M32 ca 7: hồi quy, xanh trên mã N1 cũ. Chưa chọn thì giữ xung đột.
 #[test]
-#[ignore = "Chờ thay đổi mặc định keep_local của N1 theo xác nhận kế hoạch PR #394"]
-fn defaults_to_keep_local_for_shared_idea_only() {
-    assert_eq!(import_shared_idea(None), kept_shared_idea());
+fn leaves_the_shared_idea_unresolved_without_a_choice() {
+    assert_eq!(
+        import_shared_idea(None),
+        Outcome {
+            shared_receipt: "conflict.state".into(),
+            ..kept_shared_idea()
+        }
+    );
 }

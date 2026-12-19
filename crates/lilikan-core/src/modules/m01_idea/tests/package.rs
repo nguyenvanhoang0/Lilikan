@@ -117,14 +117,18 @@ fn read_usages(vault: &Vault, idea: Uuid) -> Vec<(Uuid, Uuid)> {
 }
 
 fn create_use(vault: &Vault, idea: Uuid, story: Uuid) -> Uuid {
+    create_use_in(vault, idea, story, story)
+}
+
+fn create_use_in(vault: &Vault, idea: Uuid, context_story: Uuid, target_story: Uuid) -> Uuid {
     let id = Uuid::new_v4();
     vault.write(DbFile::Workspace, |tx| {
         tx.execute(
             "INSERT INTO idea_uses
              (use_id, idea_id, context_id, target_id, target_kind, use_code, operation_id, created_utc_ms)
              SELECT ?1, ?2, context_id, ?3, 'story', 'planned', ?4, 7
-             FROM contexts WHERE scope_id=?3 AND parent_context_id IS NULL",
-            params![id.as_bytes(), idea.as_bytes(), story.as_bytes(), Uuid::new_v4().as_bytes()],
+             FROM contexts WHERE scope_id=?5 AND parent_context_id IS NULL",
+            params![id.as_bytes(), idea.as_bytes(), target_story.as_bytes(), Uuid::new_v4().as_bytes(), context_story.as_bytes()],
         ).map(|rows| assert_eq!(rows, 1)).map_err(Into::into)
     }).unwrap();
     id
@@ -310,7 +314,7 @@ fn idea_mark(vault: &Vault, id: Uuid) -> Option<i64> {
 
 // Nghiệm thu P-M32: giữ lượt dùng ngoài gói, chỉ nạp khi đích và ngữ cảnh có thật.
 #[test]
-fn includes_external_usage_without_fabricating_target_or_context() {
+fn selected_usage_declares_an_external_target_without_fabricating_it() {
     let (root, vault, library, story) = fixture();
     let idea = exchange_idea(&vault, library, None, "Chung");
     exchange_idea(&vault, story.0, None, "Riêng của Truyện B");
@@ -319,7 +323,7 @@ fn includes_external_usage_without_fabricating_target_or_context() {
         .story_id;
     assert_ne!(story, other);
     let local_use = create_use(&vault, idea, story.0);
-    let external_use = create_use(&vault, idea, other.0);
+    let external_use = create_use_in(&vault, idea, story.0, other.0);
     vault
         .write(DbFile::Workspace, |tx| {
             add_shared_ref(tx, story.0, idea, "idea", 7)
@@ -364,5 +368,6 @@ fn includes_external_usage_without_fabricating_target_or_context() {
     assert_eq!(read_usages(&vault, idea), expected);
 }
 
+mod capture;
 mod load;
 mod reconciliation;
