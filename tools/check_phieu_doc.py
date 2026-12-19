@@ -257,7 +257,8 @@ def open_acceptance(name: str, text: str) -> list[str]:
 # công cụ làm; phần cần GitHub (PR nháp, review mới, đã gộp) in thành lệnh để người làm chạy.
 GATE_STATUS = {
     "bat-dau": ["san_sang"],
-    "mo-phong": ["san_sang"],
+    # Mô phỏng (mo-phong-phieu.md): điều kiện duy nhất là chưa ai làm, phiếu chờ phụ thuộc vẫn mô phỏng được.
+    "mo-phong": ["san_sang", "cho"],
     "tiep-tuc": ["dang_lam", "cho_duyet"],
     "duyet-ke-hoach": ["dang_lam"],
     "duyet-1": ["cho_duyet"],
@@ -294,7 +295,7 @@ GATE_REMOTE = {
         "Đạt hết thì KHAI BÁO NHẬN NGAY, trước khi đọc tài liệu hay viết mã: nhánh lam/{id}-…, commit đầu đổi phiếu sang dang_lam và ghi tài khoản ở Nhận, đẩy nhánh, mở PR nháp tiêu đề \"{id} · …\" (phien-code.md §1)",
     ],
     "mo-phong": [
-        "Chưa có PR mở nào cho {id}, kể cả PR mô phỏng: gh pr list --state open --search \"{id} in:title\" (có thì DỪNG)",
+        "Điều kiện duy nhất là chưa ai làm {id}: gh pr list --state open --search \"{id} in:title\" (có PR nào, kể cả mô phỏng, thì DỪNG). Không cần dựng môi trường; chạy bộ thử là tùy chọn",
         "Đây không phải nhận phiếu: không đổi tệp phiếu, không sửa mã; PR nháp \"[Mô phỏng] {id} · …\" trên nhánh mo-phong/{id}, chỉ commit docs/mo-phong/{id}.md (mo-phong-phieu.md)",
     ],
     "tiep-tuc": [
