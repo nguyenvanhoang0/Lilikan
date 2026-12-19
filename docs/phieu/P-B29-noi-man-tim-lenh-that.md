@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B29`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B29`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B27-man-tim-kiem-co-ban-nang-cao-theo-b5.md` | Hợp đồng | 47–50 | 40 |
 | 2 | `docs/phieu/P-B27-man-tim-kiem-co-ban-nang-cao-theo-b5.md` | Miền hỗ trợ › khối Đã chốt 18/12 | 59–67 | 177 |
-| 3 | `crates/lilikan-core/src/foundation/n5_search/target.rs` | dòng 58–160 | 58–160 | 363 |
-| 4 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 64–67 | 64–67 | 152 |
+| 3 | `crates/lilikan-core/src/foundation/n5_search/target.rs` | dòng 58–175 | 58–175 | 465 |
+| 4 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 64–67 | 64–67 | 140 |
 
 ## Mục tiêu
 
@@ -28,10 +28,18 @@ Màn Tìm kiếm chạy trên kho thật: gõ «ông Sáu» trả kết quả v�
 
 Chủ dự án đã xác nhận thêm hai thành phần ở `app/src/lib/features/search/`, ca và ảnh ở `app/tests/`, cùng phần đọc mốc cũ chỉ đọc trong `crates/lilikan-core/src/foundation/n5_search/`.
 
+Vòng 1 bổ sung dữ liệu ngữ cảnh Thư viện ở N2 và trong hợp đồng lệnh Kệ để sửa Chặn 3. Lượt chạy N5 nền dùng vòng đời phiên Tauri để sửa Chặn 6.
+
 ## Hợp đồng
 
 - `search_query` với `doc_kinds` và `counts` (P-C18); `search_status`; `search_target_resolve` gọi `resolve_search_target` (P-C15). Req của `search_target_resolve` mang hit đã nhận và lựa chọn bản (bản chính hay mốc của hit); Res mang `doc_id`, `revision_id`, vị trí và `[n5.search] target_status`.
 - Mở đích dùng đường mở Doc sẵn có của Soạn thảo, đặt con trỏ theo offset UTF-16.
+- `lib_shelf_list` trả thêm `library_context_id` cho phạm vi Nháp cấp Thư viện. `search_status` chỉ đọc trạng thái.
+
+## Quyết định của TL
+
+- 18/12: giữ cách N5 tự chọn theo dấu truy vấn. Ẩn «Tìm có dấu» ở v0. Nguồn Wiki chỉ dùng mẫu đến P-B42.
+- 18/12: thêm ca Doc dời, đường về mốc cũ đứt, báo `notfound.object` và vẫn mở được bản chính. Khi `da_doi`, mở chỗ gần nhất hoặc đầu Doc theo P-C15 và hiện ghi chú. [Quyết định TL trên #397](https://github.com/nguyenvanhoang0/Lilikan/pull/397#issuecomment-7844886984)
 
 ## Điểm nối
 
@@ -47,14 +55,15 @@ Chỉ các mã MHT (MHT-02, MHT-06).
 
 - [x] Ca Playwright đỏ trên cầu mẫu cho từng lệnh
 - [x] Đăng ký lệnh ở adapter, nối cầu
-- [x] Mở đích và bốn trạng thái
+- [x] Mở đích và các trạng thái theo chốt TL
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [x] Kho thử có 120 đoạn khớp, giới hạn 50: màn hiện 50 dòng và «120 đoạn trong 7 Chương (trên 40)»; lọc «Nháp» gọi lại với `doc_kinds = ["draft"]`.
+- [x] Kho thử có 120 đoạn khớp, cỡ trang 50: màn hiện 50 dòng mỗi trang còn kết quả và «120 đoạn trong 7 Chương (trên 40)»; lọc «Nháp» gọi lại với `doc_kinds = ["draft"]`.
 - [x] Bấm kết quả `khop`: Soạn thảo mở đúng Doc, con trỏ ở đầu vùng khớp (đoạn có emoji đứng trước vẫn đúng).
-- [x] Kết quả `da_doi`, `bi_xoa`, `ban_cu_da_don`: hiện câu của trạng thái, không mở sai chỗ.
+- [x] Kết quả `da_doi` mở vị trí gần nhất hoặc đầu Doc và hiện ghi chú. `bi_xoa`, `ban_cu_da_don` hiện câu tương ứng.
+- [x] Doc đã dời, mốc cũ đứt: báo lỗi của `notfound.object`, nút mở bản chính vẫn dùng được.
 - [ ] **Người kiểm:** trên Windows, tìm có dấu và không dấu trên Chương thật, mở ba kết quả, gõ Telex ngay sau khi mở. (chờ người kiểm)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -64,16 +73,16 @@ Mức Chuyên sâu (P-T07, đợt 4); Toàn kho; giờ cập nhật chỉ mục.
 
 ## Bàn giao
 
-- Đã đọc 12/12 mục bước + 4/4 mục phiếu, thêm 1/1 Rust và 1/1 TypeScript. Đọc thêm phạm vi và nghiệm thu P-B29, Bàn giao và quyết định #381 để nối Chương/Quyển, bảng B5 và README để đối chiếu, khung Bàn giao và danh sách tự duyệt.
-- Đã xong: ba lệnh Tauri nối N5. Màn hiển thị số đếm toàn phạm vi và gửi loại bản thảo trước giới hạn. Studio kiểm revision rồi đặt con trỏ UTF-16. Mốc cũ còn tồn tại mở chỉ đọc từ cùng snapshot đã giải đích. Đích đổi hiện thông báo trước khi chuyển tới đoạn lõi đã dò lại. Mã cuối `6a804fa`.
-- Kiểm: 9 ca IPC và ca đo B5 xanh trên Chromium có sẵn. Ca đỏ chạm từng lệnh và đường mở mốc cũ. Python, kiểu sinh và bộ kiểm TypeScript đạt. Máy Cloud thiếu thư viện phát triển GTK, xem Checks cho Rust toàn workspace. Ca Windows chờ người kiểm.
-- Còn mở: đối chiếu hình B5 trên WebView2, kiểm Telex và tìm trên kho thật ở Windows.
-- Tiêu hao: 1 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo.
+- Đã đọc 6/6 mục sửa góp ý + 4/4 mục phiếu đã đọc ở phiên đầu. Đọc thêm duyệt vòng 1 và quyết định TL #397, chốt P-C15 về mốc bị đứt, P-C13 về đọc chỉ mục đang cập nhật và điểm nối N2 cho phạm vi Thư viện.
+- Đã xong: bản chính mở qua resolver, gồm đổi vị trí hoặc về đầu Doc có ghi chú. Hit giữ nguyên. Kệ cấp ngữ cảnh Thư viện, tìm Truyện qua các trang Kệ. Cỡ trang tách khỏi giới hạn N5. Bộ nhận N5 được đánh thức sau mở kho và sau commit. Mã sửa `2e98553`.
+- Kiểm: ca đỏ Playwright, ca nối mốc Rust và phép thử trạng thái trên kho tạm đều xanh sau sửa. Kiểm Python, app và sinh kiểu đạt. Kiểm Rust toàn workspace qua CI vì máy Cloud thiếu thư viện phát triển GTK. [Bằng chứng và phản hồi vòng 1](https://github.com/nguyenvanhoang0/Lilikan/pull/397)
+- Còn mở: Người kiểm trên Windows và duyệt hình B5 trên WebView2. Lệnh Wiki thuộc P-B42. Dựng lại chỉ mục theo P-B24.
+- Tiêu hao: 2 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo.
 
 ### Chỗ lệch bản sao
 
-Bản sao `1797521026-cef4` (B5 đồng bộ `1797408574-7b73`). Giữ thứ tự và kích thước theo khung P-B27. Trên Tauri, nguồn Wiki và nút dựng lại chờ IPC tương ứng. N5 tự bắt kịp chỉ mục, cỡ danh sách giới hạn số hit trả về. Ảnh thường, rỗng, lỗi và cửa sổ hẹp ở `app/tests/fixtures/p-b29/`.
+B5 `1797521026-cef4` (B5 đồng bộ `1797408574-7b73`). Giữ khung P-B27. Ẩn Wiki và nút «Tìm có dấu» trên kho thật theo chốt TL. Nút dựng lại chờ P-B24. Bốn ảnh được cập nhật ở `app/tests/fixtures/p-b29/`.
 
-**Câu hỏi cho chủ dự án.** Có cần tham số để ép khớp có dấu với truy vấn toàn chữ không dấu? Hiện N5 tự chọn theo truy vấn. Nháp cấp Thư viện cần nguồn trả ngữ cảnh Thư viện.
+**Câu hỏi cho chủ dự án.** Không còn câu hỏi trong lượt này.
 
-**Tự kiểm.** Đã đọc các quyết định dẫn tới từ phiếu và #381. Đã quan sát ca đỏ trước sửa. Sửa ở cầu IPC, nguồn dữ liệu N5 và đường mở theo revision. Các giới hạn giao diện còn lại ghi ở trên.
+**Tự kiểm.** Đã đọc duyệt và quyết định TL. Ca đỏ tái hiện ngay tại đường gọi, vị trí hoặc con trỏ chỉ mục. Sửa tại hợp đồng và điểm nối giữ bất biến. Các phần v0 còn chờ được ghi ở trên.

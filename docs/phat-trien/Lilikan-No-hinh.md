@@ -20,4 +20,4 @@ Mỗi PR gộp theo chế độ khung tạm thêm một dòng. Tài khoản Clau
 | P-B25 | #376 | T1 `1797521026-cef4` | Vùng viết và dấu phân cảnh sau dán trên WebView2. Bản sao dùng lề dọc 14 px cho dấu phân cảnh, editor hiện dùng `--space-6`. | chưa duyệt |
 | P-B27 | #381 | B5 `1797521026-cef4` (B5 đồng bộ `1797408574-7b73`) | Cơ bản, Nâng cao và dải mật độ, rỗng, lỗi đích, cửa sổ 360 px. Đối chiếu màu, khoảng cách và bố cục trên Windows/WebView2 theo B5 | chưa duyệt |
 | P-B26 | #378 | B4 `1797323672-45cb` | Cài đặt › Dữ liệu, thẻ sao lưu và việc nền, các bước phục hồi Toàn Thư viện, 4c khi có bản làm việc. Kiểm hình và hộp chọn đường dẫn tiếng Việt trên Windows/WebView2 | chưa duyệt |
-| P-B29 | #397 | B5 `1797521026-cef4` (B5 đồng bộ `1797408574-7b73`) | Màn thật, số đếm, bốn trạng thái đích và cửa sổ 360 px. Đối chiếu màu, khoảng cách và khung chỉ đọc trên Windows/WebView2. | chưa duyệt |
+| P-B29 | #397 | B5 `1797521026-cef4` (B5 đồng bộ `1797408574-7b73`) | Màn thật, số đếm và phân trang, trạng thái đích, phạm vi Thư viện và cửa sổ 360 px. Đối chiếu màu, khoảng cách và thông báo Soạn thảo trên Windows/WebView2. | chưa duyệt |
