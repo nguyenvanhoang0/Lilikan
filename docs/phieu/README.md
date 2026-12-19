@@ -68,6 +68,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A38](P-A38-thu-tu-revision-qua-goi.md) | Thứ tự revision của Doc giữ nguyên qua sao lưu và phục hồi | A | Đợt 3 (3a) | S | Cơ chế | — | P-A15, P-A17, P-A25 |
 | [P-A39](P-A39-xuat-markdown-hoi-truoc-khi-thay-tep.md) | Xuất Markdown hỏi trước khi thay tệp đã có | A | Đợt 2 (2d) | S | Cơ chế | — | — |
 | [P-A40](P-A40-loi-thieu-codec-co-ly-do.md) | Sao lưu thiếu codec báo rõ mô-đun nào | A | Đợt 2 (2c) | S | Thẳng | — | — |
+| [P-A41](P-A41-mo-lai-kho-ngay-sau-khi-dong.md) | Mở lại kho ngay sau khi đóng không báo vault.locked | A | Đợt 2 (2c) | S | Cơ chế | — | — |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
