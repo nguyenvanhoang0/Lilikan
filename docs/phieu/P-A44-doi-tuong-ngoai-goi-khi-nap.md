@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-19 16:45 (UTC+07:00)
 - **Ảnh hưởng đến** [P-M34](P-M34-codec-goi-wiki.md) ca 12, 14 (#399, chờ phiếu này), [P-M35](P-M35-codec-goi-timeline.md) ca 5d, [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md), mọi codec có ref trỏ đối tượng ngoài phạm vi gói.
-- **Bản sửa của** Không có. Từ chốt TL trên #399 (19/12 16:14): ca 12, 14 của P-M34 dừng vì ref Wiki trỏ đối tượng không có trong gói cần một dòng `objects` giữ chỗ do N1 ghi, mà N1 chưa có ca dùng này. `objects.presence` đã có `outside_package` (`0001_n1_kho.sql:55`). Chủ dự án đồng ý 19/12 16:29. Sửa 19/12 theo mô phỏng #427, chủ dự án đồng ý 19:40 (mục Chốt 19/12).
+- **Bản sửa của** Không có. Từ chốt TL trên #399 (19/12 16:14): ca 12, 14 của P-M34 dừng vì ref Wiki trỏ đối tượng không có trong gói cần một dòng `objects` giữ chỗ do N1 ghi, mà N1 chưa có ca dùng này. `objects.presence` đã có `outside_package` (`0001_n1_kho.sql:55`). Chủ dự án đồng ý 19/12 16:29. Sửa 19/12 theo mô phỏng #427, chủ dự án đồng ý 19:40 (mục Chốt 19/12). Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38.
 
 - **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** ca 12, 14 của P-M34; ca 5d của P-M35
@@ -29,7 +29,7 @@ Hồ sơ Hạnh ở Truyện A có ref tới hồ sơ Z của Truyện B. Sao l�
 
 1. N1 cung cấp cho codec một ca dùng ghi trong giao dịch nạp: **đảm bảo đối tượng ngoài gói** (ID, loại, phạm vi nguồn nếu kho đích có) → dòng `objects` với `presence = 'outside_package'`, hoặc `lifecycle = 'purged_stub'` khi gói ghi đối tượng đã dọn hẳn. Phạm vi nguồn chưa có trong kho đích thì `owner_scope_id` để trống. Codec không tự ghi `objects`.
 2. Kho đích đã có đối tượng cùng ID đúng loại (`present`): dùng lại, không đổi. Cùng ID khác loại: `db.integrity`, rollback.
-3. **Nối lại:** nạp đối tượng thật sau đó (nhập hay dựng lại) cùng ID và loại thì cập nhật đúng dòng giữ chỗ: `presence = 'present'`, `owner_scope_id`, `owner_part`, thời điểm theo nguồn; không tạo dòng thứ hai, mọi ref đã trỏ dòng đó giữ nguyên.
+3. **Nối lại:** nạp đối tượng thật sau đó (nhập hay dựng lại) cùng ID và loại thì cập nhật đúng dòng giữ chỗ: `presence = 'present'`, `owner_scope_id`, thời điểm theo nguồn (không đổi `owner_part`: trigger `objects_kind_fixed` chặn; `owner_part` của gói khác dòng giữ chỗ thì `db.integrity`); không tạo dòng thứ hai, mọi ref đã trỏ dòng đó giữ nguyên.
 4. Xem trước nhập (`import/preview.rs`) và bước ghi dùng cùng điều kiện coi là «có ở kho đích»: đúng ID, đúng loại, `presence = 'present'`, `lifecycle <> 'purged_stub'`.
 5. Đếm, tìm và danh sách của các mô-đun không thấy dòng giữ chỗ như đối tượng thường (mặc định của truy vấn hiện có đã lọc `presence = 'present'` thì giữ; chỗ chưa lọc ghi vào Bàn giao).
 
@@ -45,6 +45,8 @@ Hồ sơ Hạnh ở Truyện A có ref tới hồ sơ Z của Truyện B. Sao l�
 | 6 | Xem trước nhập gói A vào kho có Z giữ chỗ | Z tính là chưa có, giống bước ghi |
 | 7 | Hai lượt nạp cùng giữ chỗ Z | một dòng Z |
 | 8 | Phạm vi nguồn của Z có ở kho đích | `owner_scope_id` đặt đúng |
+| 9 | Nối lại Z với `owner_part` khác dòng giữ chỗ | `db.integrity`, rollback |
+| 10 | Kho có Z `purged_stub`, nhập gói B có Z thật | giữ `purged_stub`; xem trước nêu lý do; biên nhận `keep_local` |
 
 ## Phạm vi sửa
 
@@ -62,6 +64,8 @@ Không đổi lệnh, không migration (`outside_package`, `purged_stub` đã c�
 - Ca 5: ca dùng giữ chỗ và đường nhập trả `db.integrity`; đường dựng lại giữ quy ước đổi thành `io.unreadable` (`rebuild/payload.rs:108-113`).
 - Chỗ truy vấn mô-đun chưa lọc `presence` chỉ ghi vào Bàn giao, không sửa ngoài `n1_vault/`.
 
+**Sửa 19/12 20:38** (báo cáo 16:30 #409, chủ dự án đồng ý): gói B mang Z thật mà kho đích có Z ở dạng `purged_stub` (đã dọn trong kho): giữ `purged_stub`, bỏ Z của gói kèm lý do; xem trước nêu Z «đã xóa vĩnh viễn ở kho này», biên nhận ghi `keep_local`. Không đưa dấu đã dọn về `active`.
+
 ## Miền hỗ trợ
 
 MHT-02, MHT-05.
@@ -75,7 +79,7 @@ MHT-02, MHT-05.
 
 ## Nghiệm thu
 
-- [ ] Tám ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [ ] Mười ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

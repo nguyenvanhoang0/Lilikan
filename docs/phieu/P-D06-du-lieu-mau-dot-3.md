@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-19 14:35 (UTC+07:00)
 - **Ảnh hưởng đến** giao diện đợt 3 (P-B46–P-B50) dựng trên cầu mẫu, bộ thử giao diện; mẫu «Mùa gió chướng» ở `app/src/lib/samples/`.
-- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12, dùng cho chặng 3d). Chủ dự án đồng ý 19/12 14:14.
+- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12, dùng cho chặng 3d). Chủ dự án đồng ý 19/12 14:14. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38.
 
 - **Làn** D · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** dựng P-B46–P-B50 trên cầu mẫu
@@ -29,6 +29,8 @@ Mẫu «Mùa gió chướng» có thêm dữ liệu của sáu mô-đun đợt 3
 
 - Mỗi khối dữ liệu theo hình dạng kiểu TS sinh của mô-đun đó nếu đã có (`app/src/lib/types/gen/`), không thì theo cột DDL (`docs/phat-trien/sqlite/`); trường không có trong DDL hay kiểu sinh thì không thêm.
 - Mã loại, trạng thái lấy từ `danh_muc_ma.toml` (qua `codes.ts`); không tự đặt.
+- Ý tưởng theo lược đồ sau P-M17 (`m01_idea/0002`): `lifecycle_code`, `use_code` có `reference`, `idea_uses.detached_utc_ms`, `was_used`; `status_code` để `unused`.
+- Trạng thái dẫn xuất (`needs_review`, đã dùng, đã gộp) dựng bằng dữ liệu, không thêm trường. Ví dụ `needs_review`: EN v2 gắn VI v1 r1 trong khi tip của VI v1 là r2.
 - Mọi ID tham chiếu tới thực thể có trong mẫu; bộ thử dữ liệu kiểm điều này.
 - Ngày giờ trong khoảng 01/12–05/12/2026 (UTC+07:00), khớp ví dụ ở phiếu P-M29, P-M37.
 
