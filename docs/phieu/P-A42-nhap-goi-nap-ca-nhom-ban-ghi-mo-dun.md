@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-19 14:10 (UTC+07:00)
 - **Ảnh hưởng đến** codec gói mọi mô-đun ([P-M32](P-M32-codec-y-tuong-trong-goi.md), [P-M34](P-M34-codec-goi-wiki.md), [P-M35](P-M35-codec-goi-timeline.md), [P-M36](P-M36-codec-goi-tien-do-dang-ky.md)), lệnh `vault_import` (P-B24).
-- **Bản sửa của** [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md). Mô phỏng P-M35 ([#411](https://github.com/nguyenvanhoang0/Lilikan/pull/411)) chỉ ra: đường nhập gọi `codec.load` cho **từng bản ghi một** (`import/apply.rs:444-451`), theo thứ tự chuỗi JSON (`snapshot.rs:205`), trong khi đường dựng lại gọi `load` một lần cho cả nhóm. Codec có bản ghi phụ thuộc nhau (cảnh trỏ Timeline, gộp hồ sơ trỏ hồ sơ) có thể vỡ khóa ngoại khi nhập. Chủ dự án đồng ý 19/12 14:04.
+- **Bản sửa của** [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md). Mô phỏng P-M35 ([#411](https://github.com/nguyenvanhoang0/Lilikan/pull/411)) chỉ ra: đường nhập gọi `codec.load` cho **từng bản ghi một** (`import/apply.rs:444-451`), theo thứ tự chuỗi JSON (`snapshot.rs:205`), trong khi đường dựng lại gọi `load` một lần cho cả nhóm. Codec có bản ghi phụ thuộc nhau (cảnh trỏ Timeline, gộp hồ sơ trỏ hồ sơ) có thể vỡ khóa ngoại khi nhập. Chủ dự án đồng ý 19/12 14:04. Mở rộng 19/12 16:29 (chủ dự án đồng ý): thêm kiểm xung đột trước lô nền, ca 5 của P-M34 (chốt TL trên #399): nhập gói mang trường «Nhóm máu» kiểu tùy chọn vào kho có trường cùng mã kiểu chữ phải dừng `conflict.state` trước khi ghi gì, hiện lô nền đã ghi (đếm 5 dòng sổ, 1 ảnh thay vì 4 và 0).
 
-- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** —; **Mở khóa** gỡ yêu cầu «bản ghi tự đủ, thứ tự bất kỳ» khỏi P-M34, P-M35
+- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** —; **Mở khóa** gỡ yêu cầu «bản ghi tự đủ, thứ tự bất kỳ» khỏi P-M34, P-M35; ca 5 của P-M34
 
 ## Mục lục đọc
 
@@ -26,6 +26,7 @@ Codec giả có hai bản ghi `parent` và `child` (child có khóa ngoại tớ
 1. Với mỗi mô-đun, đường nhập gọi `codec.load` và `codec.verify` **một lần cho cả nhóm** bản ghi được nạp (các mục `take_incoming`, bản sao, mục mới), như đường dựng lại.
 2. Quyết định hòa giải từng mục (P-A25: `reuse`, `keep_local`, `take_incoming`, `copy`, chưa chọn) và biên nhận từng mục (`op_item_results`) giữ nguyên: mục bỏ qua không vào nhóm; biên nhận vẫn ghi theo từng mục.
 3. Lỗi ở nhóm rollback cả lượt nhập như hiện nay; thử lại cùng `job_id` (P-A26) cho cùng kết quả.
+4. **Kiểm xung đột trước lô nền:** trước khi lô nghiệp vụ đầu tiên của lượt nhập ghi hay công bố tài nguyên, N1 gọi phép kiểm chỉ đọc của từng codec trên kho đích (phương thức mới của `RestoreCodec`, mặc định trả `Ok`); codec trả `conflict.state` thì lượt dừng, không ghi dòng sổ, tài nguyên hay dữ liệu mô-đun nào; sổ việc ghi kết quả lỗi. Kiểm lại ở biên ghi để xung đột phát sinh sau xem trước cũng dừng trước thay đổi nghiệp vụ.
 
 ## Bảng ca
 
@@ -36,6 +37,9 @@ Codec giả có hai bản ghi `parent` và `child` (child có khóa ngoại tớ
 | 3 | Nhóm có một bản ghi `load` lỗi | rollback cả lượt, không biên nhận dở |
 | 4 | Thử lại cùng `job_id` sau ngắt | cùng kết quả (hồi quy P-A26) |
 | 5 | Codec Wiki giả cũ một bản ghi mỗi hồ sơ | không đổi hành vi (hồi quy P-A25) |
+| 6 | Codec giả báo xung đột kiểu trường ở kho đích | `conflict.state`, số dòng sổ và tài nguyên như trước lượt |
+| 7 | Như ca 6, thử lại cùng `job_id` | cùng kết quả, không ghi |
+| 8 | Codec không cài phép kiểm | nhập như cũ |
 
 ## Phạm vi sửa
 
@@ -43,7 +47,7 @@ Codec giả có hai bản ghi `parent` và `child` (child có khóa ngoại tớ
 
 ## Hợp đồng
 
-Không đổi trait `RestoreCodec`, lệnh, mã lỗi.
+`RestoreCodec` thêm một phương thức kiểm xung đột chỉ đọc có cài mặc định (codec hiện có không phải sửa). Không đổi lệnh, mã lỗi.
 
 ## Miền hỗ trợ
 
@@ -58,11 +62,11 @@ MHT-02, MHT-05.
 
 ## Nghiệm thu
 
-- [ ] Năm ca của Bảng ca đạt; ca 1 đỏ trước khi sửa.
+- [ ] Tám ca của Bảng ca đạt; ca 1 và ca 6 đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
-Đổi trait codec; codec mô-đun.
+Codec mô-đun (phép kiểm của M2 thuộc P-M34); đối tượng ngoài gói (P-A44); định danh theo loại (P-A43).
 
 ## Bàn giao

@@ -69,7 +69,9 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A39](P-A39-xuat-markdown-hoi-truoc-khi-thay-tep.md) | Xuất Markdown hỏi trước khi thay tệp đã có | A | Đợt 2 (2d) | S | Cơ chế | — | — |
 | [P-A40](P-A40-loi-thieu-codec-co-ly-do.md) | Sao lưu thiếu codec báo rõ mô-đun nào | A | Đợt 2 (2c) | S | Thẳng | — | — |
 | [P-A41](P-A41-mo-lai-kho-ngay-sau-khi-dong.md) | Mở lại kho ngay sau khi đóng không báo vault.locked | A | Đợt 2 (2c) | S | Cơ chế | — | — |
-| [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md) | Nhập gói nạp cả nhóm bản ghi của một mô-đun | A | Đợt 3 (3a) | S | Cơ chế | — | — |
+| [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md) | Nhập gói nạp cả nhóm bản ghi của một mô-đun | A | Đợt 3 (3a) | M | Cơ chế | — | — |
+| [P-A43](P-A43-dinh-danh-ban-ghi-theo-loai-trong-goi.md) | Định danh bản ghi trong gói theo loại | A | Đợt 3 (3a) | S | Cơ chế | — | — |
+| [P-A44](P-A44-doi-tuong-ngoai-goi-khi-nap.md) | Đối tượng ngoài gói khi nạp: dòng giữ chỗ và nối lại | A | Đợt 3 (3a) | M | Cơ chế | — | — |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
@@ -114,6 +116,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B51](P-B51-sao-chep-va-xuat-chuong-tu-soan-thao.md) | Sao chép toàn Chương và xuất Markdown từ Soạn thảo | B | Đợt 2 (2d) | S | Thường | UI/UX | P-A39, P-B24, P-B26 |
 | [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) | Các ca Tauri b17, b33, b34 không đỏ chập chờn trên Windows | B | Đợt 2 (ổn định CI) | M | Cơ chế | — | — |
 | [P-B53](P-B53-on-dinh-ca-b40-mep-thanh-windows.md) | Ca B40 mép thanh không đỏ chập chờn trên Windows | B | Đợt 2 (2c) | S | Thường | — | — |
+| [P-B54](P-B54-vong-doi-worker-tim-kiem.md) | Vòng đời worker cập nhật chỉ mục Tìm kiếm của phiên | B | Đợt 2 (2d) | M | Cơ chế | — | P-A41, P-B29 |
 | [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | S | — | — | — |
 | [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | M | — | — | P-A02 |
 | [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | — | — | P-A01 |
