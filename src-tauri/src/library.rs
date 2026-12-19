@@ -8,7 +8,7 @@ use lilikan_core::{
         LibStoryCreateRes, LibStoryGetReq, LibStoryGetRes, LibVolumeCreateReq, LibVolumeCreateRes,
         LibVolumeDeleteReq, LibVolumeDeleteRes,
     },
-    modules::m04_tl::TimelineVolumeLifecycle,
+    modules::{m01_idea::IdeaVolumeLifecycle, m04_tl::TimelineVolumeLifecycle},
 };
 use tauri::State;
 
@@ -55,7 +55,7 @@ pub(crate) fn lib_volume_delete(
         &state.session()?.vault,
         req,
         utc_now_ms()?,
-        &[&TimelineVolumeLifecycle],
+        &[&TimelineVolumeLifecycle, &IdeaVolumeLifecycle],
     )
 }
 
@@ -94,9 +94,12 @@ mod tests {
                 CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
             },
         },
-        modules::m04_tl::{
-            ArcTarget, SceneFields, ScenePosition, add_arc_member, create_arc, create_scene,
-            create_timeline, read_timeline,
+        modules::{
+            m01_idea::{CreateIdea, create_idea, idea_volume, place_idea_in_volume, read_idea},
+            m04_tl::{
+                ArcTarget, SceneFields, ScenePosition, add_arc_member, create_arc, create_scene,
+                create_timeline, read_timeline,
+            },
         },
     };
     use serde_json::json;
@@ -208,6 +211,32 @@ mod tests {
             )
             .unwrap();
         }
+        // Nghiệm thu P-M17 B1: cả Ý tưởng và cảnh đi qua lệnh Quyển hiện có.
+        cfg_module_set(
+            &vault,
+            CfgModuleSetReq {
+                op_id: OpId::new(),
+                target: ScopeTarget::Story(story_id),
+                change: ModuleChange::Feature {
+                    feature_key: "idea.quick".into(),
+                    enabled: true.into(),
+                },
+            },
+            now,
+        )
+        .unwrap();
+        let idea = create_idea(
+            &vault,
+            CreateIdea {
+                op_id: OpId::new(),
+                scope_id: story_id.0,
+                title: None,
+                body: "Ý đặt theo Quyển.",
+            },
+            now,
+        )
+        .unwrap();
+        place_idea_in_volume(&vault, OpId::new(), idea, context_id, volume_id, now).unwrap();
         let before = read_timeline(&vault, timeline).unwrap();
         assert_eq!(before.volumes[0].volume_id, volume_id);
         assert_eq!(before.volumes[0].planned_scenes.len(), 2);
@@ -243,6 +272,8 @@ mod tests {
 
         assert_eq!(response.volume_id, volume_id);
         assert_eq!(response.archived, archive);
+        assert_eq!(idea_volume(&vault, idea, context_id).unwrap(), None);
+        assert_eq!(read_idea(&vault, idea).unwrap().body, "Ý đặt theo Quyển.");
         let after = read_timeline(&vault, timeline).unwrap();
         assert!(after.volumes.is_empty());
         assert_eq!(after.unallocated, before.volumes[0].planned_scenes);

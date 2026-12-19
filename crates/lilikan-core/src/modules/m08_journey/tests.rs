@@ -299,6 +299,156 @@ fn persists_numbered_notes_and_can_edit_and_delete_them() {
 }
 
 #[test]
+fn does_not_reuse_session_note_numbers_after_deleting_all_and_reopening() {
+    // Nghiệm thu P-M31: cấp 1, 2, xóa cả hai, mở lại kho rồi cấp 3.
+    let (directory, vault) = open_vault();
+    let session = fixture_session(&vault, "writing", START, Some(END));
+    let journey = Journey::new(&vault, LIBRARY);
+    for expected in [1, 2] {
+        assert_eq!(
+            journey.add_session_note(session, "Ghi chú", END).unwrap(),
+            expected
+        );
+    }
+    for note_no in [1, 2] {
+        journey.delete_session_note(session, note_no).unwrap();
+    }
+    drop(vault);
+
+    let vault = Vault::open(&directory.0).unwrap();
+    let journey = Journey::new(&vault, LIBRARY);
+    assert!(journey.list_session_notes(session).unwrap().is_empty());
+    assert_eq!(
+        journey
+            .add_session_note(session, "Ghi chú mới", END)
+            .unwrap(),
+        3
+    );
+}
+
+fn seed_legacy_session_notes(vault: &Vault, sessions: &[(Uuid, &[i64])]) {
+    vault
+        .write(DbFile::Journal, |tx| {
+            // Trả riêng dãy M8 về 0001 để lần mở sau chạy migration thật.
+            tx.execute_batch(
+                "DROP TABLE IF EXISTS journey_session_note_counters;
+                 DELETE FROM schema_migrations WHERE owner = 'm08_journey' AND seq = 2;",
+            )?;
+            for (id, note_numbers) in sessions {
+                for &note_no in *note_numbers {
+                    tx.execute(
+                        "INSERT INTO journey_session_notes (session_id, note_no, body, created_utc_ms)
+                         VALUES (?1, ?2, 'Ghi chú cũ', ?3)",
+                        params![id.as_bytes(), note_no, END],
+                    )?;
+                }
+            }
+            Ok(())
+        })
+        .unwrap();
+}
+
+#[test]
+fn migrates_each_session_to_the_largest_legacy_note_number() {
+    // Nghiệm thu P-M31: kho cũ có 1, 3 thì cấp 4, kể cả khi xóa 3 sau nâng cấp.
+    let (directory, vault) = open_vault();
+    let session = fixture_session(&vault, "writing", START, Some(END));
+    let other_session = fixture_session(&vault, "writing", START, Some(END));
+    seed_legacy_session_notes(&vault, &[(session, &[1, 3]), (other_session, &[1, 5])]);
+    drop(vault);
+
+    let vault = Vault::open(&directory.0).unwrap();
+    let journey = Journey::new(&vault, LIBRARY);
+    assert_eq!(
+        journey
+            .add_session_note(session, "Ghi chú mới", END)
+            .unwrap(),
+        4
+    );
+    // Xóa số lớn nhất trước lượt thêm đầu để chứng minh bộ đếm đã được khởi tạo khi mở kho.
+    journey.delete_session_note(other_session, 5).unwrap();
+    assert_eq!(
+        journey
+            .add_session_note(other_session, "Ghi chú mới", END)
+            .unwrap(),
+        6
+    );
+}
+
+#[test]
+fn can_reissue_a_number_deleted_before_migration_only_once() {
+    // Nghiệm thu P-M31: xóa 3 trước nâng cấp thì cấp lại 3 một lần, sau đó cấp 4.
+    let (directory, vault) = open_vault();
+    let session = fixture_session(&vault, "writing", START, Some(END));
+    seed_legacy_session_notes(&vault, &[(session, &[1, 2, 3])]);
+    Journey::new(&vault, LIBRARY)
+        .delete_session_note(session, 3)
+        .unwrap();
+    drop(vault);
+
+    let vault = Vault::open(&directory.0).unwrap();
+    let journey = Journey::new(&vault, LIBRARY);
+    let reissued = journey
+        .add_session_note(session, "Ghi chú sau nâng cấp", END)
+        .unwrap();
+    assert_eq!(reissued, 3);
+    journey.delete_session_note(session, reissued).unwrap();
+    drop(vault);
+
+    let vault = Vault::open(&directory.0).unwrap();
+    let journey = Journey::new(&vault, LIBRARY);
+    assert_eq!(
+        journey
+            .add_session_note(session, "Ghi chú tiếp theo", END)
+            .unwrap(),
+        4
+    );
+}
+
+#[test]
+fn failed_note_insert_does_not_consume_the_next_number() {
+    // Nghiệm thu P-M31: hồi quy, xanh trên mã cũ; hủy sau khi đã chạm lệnh chèn số 2.
+    let (_directory, vault) = open_vault();
+    let session = fixture_session(&vault, "writing", START, Some(END));
+    let journey = Journey::new(&vault, LIBRARY);
+    assert_eq!(
+        journey
+            .add_session_note(session, "Ghi chú đầu", END)
+            .unwrap(),
+        1
+    );
+    vault
+        .write(DbFile::Journal, |tx| {
+            tx.execute_batch(
+                "CREATE TRIGGER abort_test_session_note AFTER INSERT ON journey_session_notes
+                 WHEN NEW.note_no = 2 AND NEW.body = 'Hủy lượt thêm'
+                 BEGIN SELECT RAISE(ABORT, 'Interrupted session note insert'); END;",
+            )?;
+            Ok(())
+        })
+        .unwrap();
+
+    let error = journey
+        .add_session_note(session, "Hủy lượt thêm", END)
+        .unwrap_err();
+    assert_eq!(error.code, "db.integrity");
+    assert_eq!(
+        error.detail.as_deref(),
+        Some("Interrupted session note insert")
+    );
+    let notes = journey.list_session_notes(session).unwrap();
+    assert_eq!(notes.len(), 1);
+    assert_eq!(
+        (notes[0].note_no, notes[0].body.as_str()),
+        (1, "Ghi chú đầu")
+    );
+    assert_eq!(
+        journey.add_session_note(session, "Thử lại", END).unwrap(),
+        2
+    );
+}
+
+#[test]
 fn retains_hidden_pin_and_rejects_pin_on_hidden_milestone() {
     // Nghiệm thu P-M23: ẩn cột mốc vẫn giữ thứ tự ghim, ghim khi ẩn bị từ chối.
     let (directory, vault) = open_vault();

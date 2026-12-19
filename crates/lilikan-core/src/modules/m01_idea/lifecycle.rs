@@ -1,14 +1,20 @@
 //! Lưu trữ và khôi phục Ý tưởng qua vòng đời N1.
 
+use rusqlite::params;
+use uuid::Uuid;
+
 use crate::{
-    common::error::AppError,
+    common::{UtcMs, error::AppError, id::OpId},
     foundation::n1_vault::{
         archive::{self, ArchiveOperation},
         storage::{DbFile, Vault},
     },
 };
 
-use super::{idea_target, require_quick};
+use super::{
+    idea_target, record_idea_changed, require_active_idea, require_feature, require_quick,
+    validate_code,
+};
 
 /// Lưu trữ ý và Doc nội dung cùng lượt để Doc không còn xuất hiện trong kết quả tìm đang hoạt động.
 /// Tính năng tắt trả `conflict.state`. Trả lại kết quả cũ nếu gửi lại cùng lượt.
@@ -27,5 +33,32 @@ pub fn restore_idea(vault: &Vault, request: &ArchiveOperation<'_>) -> Result<(),
         let target = idea_target(tx, request.root_object_id)?;
         require_quick(tx, target.scope_id)?;
         archive::restore(tx, request, |_, _| Ok(()))
+    })
+}
+
+/// Đổi vòng đời của ý đang hoạt động. Mã lạ trả `input.invalid`. Ý Lưu trữ
+/// hoặc tắt `idea.review` trả `conflict.state`. Gửi lại cùng giá trị giữ nguyên mốc sửa.
+pub fn set_idea_lifecycle(
+    vault: &Vault,
+    op_id: OpId,
+    id: Uuid,
+    lifecycle_code: &str,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    validate_code("lifecycle_code", lifecycle_code, |codes| {
+        &codes.lifecycle_code
+    })?;
+    vault.write(DbFile::Workspace, |tx| {
+        let idea = idea_target(tx, id)?;
+        require_active_idea(&idea)?;
+        require_feature(tx, idea.scope_id, "idea.review")?;
+        if tx.execute(
+            "UPDATE ideas SET lifecycle_code = ?2 WHERE idea_id = ?1 AND lifecycle_code <> ?2",
+            params![id.as_bytes(), lifecycle_code],
+        )? != 0
+        {
+            record_idea_changed(tx, id, idea.scope_id, op_id, now)?;
+        }
+        Ok(())
     })
 }

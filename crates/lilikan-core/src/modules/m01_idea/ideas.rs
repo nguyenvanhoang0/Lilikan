@@ -6,7 +6,7 @@ use std::{
     num::NonZeroU32,
 };
 
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, Transaction, params};
 use serde_json::{Value, json};
 use unicode_segmentation::UnicodeSegmentation;
 use uuid::Uuid;
@@ -72,11 +72,19 @@ pub struct ListIdeas {
     pub limit: NonZeroU32,
 }
 
+/// Nguồn của ý trong danh sách của phạm vi đang đọc.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum IdeaSource {
+    Owned,
+    Shared,
+}
+
 /// Dòng danh sách trong phạm vi đã chọn, đủ để mở chi tiết hoặc lấy trang kế.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct IdeaSummary {
     pub id: Uuid,
     pub display_title: String,
+    pub source: IdeaSource,
     pub updated_utc_ms: UtcMs,
 }
 
@@ -99,6 +107,7 @@ pub struct Idea {
     pub body: String,
     pub revision_id: Option<Uuid>,
     pub tags: Vec<super::Tag>,
+    pub lifecycle_code: String,
     pub archived: bool,
 }
 
@@ -125,53 +134,70 @@ pub fn create_idea(vault: &Vault, request: CreateIdea<'_>, now: UtcMs) -> Result
                 AppError::new("conflict.state").with_detail("Idea creation op_id already used")
             );
         }
-        let context_id =
-            root_context(tx, request.scope_id)?.ok_or_else(|| AppError::new("notfound.object"))?;
-        let config = cfg_scope_get(
-            vault,
-            CfgScopeGetReq {
-                target: scope_target(tx, request.scope_id)?,
-            },
-        )?;
-        let language_tag = config
-            .settings
-            .get("lang.default")
-            .and_then(|setting| setting.value.as_str())
-            .ok_or_else(|| AppError::new("db.integrity").with_detail("Invalid lang.default"))?
-            .to_owned();
-        create_object(tx, id, "idea", Some(request.scope_id), now)?;
-        let doc = create_doc(
-            tx,
-            EdDocCreateReq {
-                op_id: OpId::new(),
-                context_id,
-                volume_id: None,
-                title: String::new(),
-                doc_kind: DocKind::Body,
-                language_tag,
-            },
-        )?;
-        let target = DocTarget {
-            context_id,
-            doc_id: doc.doc_id,
-        };
-        let revision = body::read(tx, target)?.revision_id;
-        body::save(
-            tx,
-            target,
-            request.op_id,
-            revision,
-            encode(doc.doc_id, request.op_id, request.body, None),
-            now,
-        )?;
-        tx.execute(
-            "INSERT INTO ideas (idea_id, title, body_doc_id, created_utc_ms, updated_utc_ms)
-             VALUES (?1, ?2, ?3, ?4, ?4)",
-            params![id.as_bytes(), title, doc.doc_id.to_bytes(), now],
-        )?;
-        record_idea_changed(tx, id, request.scope_id, request.op_id, now)?;
+        let doc_id = create_idea_body(vault, tx, request.scope_id, request.op_id, now, |doc_id| {
+            encode(doc_id, request.op_id, request.body, None)
+        })?;
+        insert_idea(tx, id, request.scope_id, title, Some(doc_id), now)?;
         Ok(id)
     })
+}
+
+pub(super) fn create_idea_body(
+    vault: &Vault,
+    tx: &Transaction<'_>,
+    scope_id: Uuid,
+    op_id: OpId,
+    now: UtcMs,
+    content: impl FnOnce(DocId) -> Value,
+) -> Result<DocId, AppError> {
+    let context_id = root_context(tx, scope_id)?.ok_or_else(|| AppError::new("notfound.object"))?;
+    let config = cfg_scope_get(
+        vault,
+        CfgScopeGetReq {
+            target: scope_target(tx, scope_id)?,
+        },
+    )?;
+    let language_tag = config
+        .settings
+        .get("lang.default")
+        .and_then(|setting| setting.value.as_str())
+        .ok_or_else(|| AppError::new("db.integrity").with_detail("Invalid lang.default"))?
+        .to_owned();
+    let doc = create_doc(
+        tx,
+        EdDocCreateReq {
+            op_id: OpId::new(),
+            context_id,
+            volume_id: None,
+            title: String::new(),
+            doc_kind: DocKind::Body,
+            language_tag,
+        },
+    )?;
+    let target = DocTarget {
+        context_id,
+        doc_id: doc.doc_id,
+    };
+    let revision = body::read(tx, target)?.revision_id;
+    body::save(tx, target, op_id, revision, content(doc.doc_id), now)?;
+    Ok(doc.doc_id)
+}
+
+pub(super) fn insert_idea(
+    tx: &Transaction<'_>,
+    id: Uuid,
+    scope_id: Uuid,
+    title: &str,
+    doc_id: Option<DocId>,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    create_object(tx, id, "idea", Some(scope_id), now)?;
+    tx.execute(
+        "INSERT INTO ideas (idea_id, title, body_doc_id, created_utc_ms, updated_utc_ms)
+         VALUES (?1, ?2, ?3, ?4, ?4)",
+        params![id.as_bytes(), title, doc_id.map(|id| id.to_bytes()), now],
+    )?;
+    record_idea_changed(tx, id, scope_id, OpId(id), now)
 }
 
 /// Ghi tiêu đề và Doc cùng giao dịch. Mốc không còn hiện hành trả `conflict.stale`.
@@ -258,10 +284,10 @@ pub fn list_ideas(vault: &Vault, request: ListIdeas) -> Result<Vec<IdeaSummary>,
 
 fn read_record(conn: &Connection, id: Uuid) -> Result<Idea, AppError> {
     let idea = idea_target(conn, id)?;
-    let title = conn.query_row(
-        "SELECT title FROM ideas WHERE idea_id = ?1",
+    let (title, lifecycle_code) = conn.query_row(
+        "SELECT title, lifecycle_code FROM ideas WHERE idea_id = ?1",
         [id.as_bytes()],
-        |row| row.get(0),
+        |row| Ok((row.get(0)?, row.get(1)?)),
     )?;
     let (revision_id, text) = if let Some(doc_id) = idea.doc_id {
         let context_id =
@@ -278,6 +304,7 @@ fn read_record(conn: &Connection, id: Uuid) -> Result<Idea, AppError> {
         body: text,
         revision_id,
         tags: linked_tags(conn, id)?,
+        lifecycle_code,
         archived: idea.archived,
     })
 }
@@ -288,11 +315,14 @@ pub(super) fn collect_page(
     matches: Option<&HashSet<Uuid>>,
 ) -> Result<Vec<IdeaSummary>, AppError> {
     scope_target(conn, request.scope_id)?;
-    let context_id = root_context(conn, request.scope_id)?;
     let mut statement = conn.prepare(
-        "SELECT i.idea_id, i.title, i.body_doc_id, i.updated_utc_ms
+        "SELECT i.idea_id, i.title, i.body_doc_id, i.updated_utc_ms, o.owner_scope_id
          FROM ideas i JOIN objects o ON o.object_id = i.idea_id
-         WHERE o.owner_scope_id = ?1 AND o.presence = 'present' AND o.lifecycle = ?2
+         WHERE (o.owner_scope_id = ?1 OR EXISTS (
+                      SELECT 1 FROM scope_shared_refs r WHERE r.using_scope_id = ?1
+                      AND r.object_id = i.idea_id AND r.object_kind = 'idea'
+                    ))
+           AND o.presence = 'present' AND o.lifecycle = ?2
            AND (?3 IS NULL OR EXISTS (SELECT 1 FROM idea_tag_links l
                                        WHERE l.idea_id = i.idea_id AND l.tag_id = ?3))
            AND (?4 IS NULL OR (i.updated_utc_ms, i.idea_id) < (?4, ?5))
@@ -317,8 +347,9 @@ pub(super) fn collect_page(
         }
         let title: String = row.get(1)?;
         let doc_id = row.get::<_, Option<[u8; 16]>>(2)?.map(DocId::from_bytes);
+        let owner = Uuid::from_bytes(row.get(4)?);
         let display_title = if title.is_empty() {
-            match (context_id, doc_id) {
+            match (root_context(conn, owner)?, doc_id) {
                 (Some(context_id), Some(doc_id)) => {
                     let doc = body::read(conn, DocTarget { context_id, doc_id })?;
                     decode(&doc.content)
@@ -337,6 +368,11 @@ pub(super) fn collect_page(
         ideas.push(IdeaSummary {
             id,
             display_title,
+            source: if owner == request.scope_id {
+                IdeaSource::Owned
+            } else {
+                IdeaSource::Shared
+            },
             updated_utc_ms: row.get(3)?,
         });
         if ideas.len() == request.limit.get() as usize {
