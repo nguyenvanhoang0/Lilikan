@@ -6,7 +6,13 @@ use super::{
     window_child_command,
 };
 use crate::tests::reopen::job::{JOB_DATA, Job};
-use std::{fs, process::Stdio, thread, time::Duration};
+use std::{
+    fs,
+    io::{self, Write},
+    process::Stdio,
+    thread,
+    time::Duration,
+};
 
 #[test]
 fn b52_windows_warmup() {
@@ -70,8 +76,10 @@ fn b52_windows_warmup() {
     let elapsed = close_clock().saturating_sub(start);
     drop(job);
     drop(child);
-    println!(
+    writeln!(
+        io::stdout().lock(),
         "B52_WARMUP outcome=ready observed_us={}",
         elapsed.as_micros()
-    );
+    )
+    .unwrap();
 }
