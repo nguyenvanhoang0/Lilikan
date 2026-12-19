@@ -18,12 +18,12 @@
 
 ## Mục tiêu
 
-Xuất Chương 3 ra `003-Chương 3.md`, sửa tệp đó bằng Notepad, xuất lại vào cùng thư mục: lõi không ghi gì và trả `conflict.state` kèm tên tệp; gửi lại cùng yêu cầu với cờ cho phép thay thì mới thay.
+Lõi đã không thay tệp khác nội dung (`verify_file` ở `export/files.rs` trả `conflict.state` «Export path is occupied»), nên mục 🔴 lượt 16:30 là báo nhầm (Sửa 19/12 theo lượt kiểm 22:30 và 07:30, chủ dự án đồng ý 08:14). Phần thiếu: xuất ba Chương, tệp 2 đã sửa ngoài Lilikan; hiện tệp 1 đã ghi rồi mới dừng ở tệp 2 và giao diện không biết tên tệp nào trùng. Sau phiếu này: kiểm cả ba trước khi ghi, không ghi gì, trả danh sách tệp trùng; gửi lại với cờ thay thì thay.
 
 ## Bất biến
 
-1. Tệp đích đã có mà không do chính `job_id` này công bố trước đó (băm khác băm lượt này đã ghi): không ghi, trả `conflict.state`, `detail.files` liệt kê tên tệp trùng. Kiểm toàn bộ tệp của lượt trước khi ghi tệp đầu tiên.
-2. Yêu cầu mang cờ cho phép thay (tên trường người làm chọn, ghi vào `lenh_nen_v0.toml` qua TL) thì thay đúng các tệp đó, vẫn qua tệp tạm và đổi tên.
+1. Tệp đích đã có, khác nội dung và không do chính `job_id` này ghi: không ghi tệp nào, trả `conflict.state` với `fields[]`, mỗi tệp một mục `{field: <tên tệp>, reason_key: "exists"}` (`detail` chỉ là chuỗi chẩn đoán). Kiểm toàn bộ tệp của lượt trước khi ghi tệp đầu tiên.
+2. Cờ `replace_existing: bool` (mặc định false) nằm trong Req của `vault_export`, gửi lại bằng `job_id` mới (cùng `job_id` là thử lại, Bất biến 3). Có cờ thì thay đúng các tệp trùng, vẫn qua tệp tạm và đổi tên.
 3. Thử lại cùng `job_id` (Bất biến 4 của P-A19) giữ nguyên: tệp do chính lượt này ghi thì dùng lại, không hỏi.
 4. Tệp có sẵn trùng băm với nội dung sắp ghi: coi như đã đúng, không hỏi.
 
@@ -35,15 +35,15 @@ Xuất Chương 3 ra `003-Chương 3.md`, sửa tệp đó bằng Notepad, xuấ
 | 2 | Như ca 1, gửi lại có cờ thay | tệp thay bằng bản mới |
 | 3 | Có tệp trùng băm | không hỏi, coi như xong |
 | 4 | Ngắt sau tệp 2 của 3, chạy lại cùng `job_id` | không hỏi, ghi tệp 3 (hồi quy P-A19) |
-| 5 | Ba tệp, tệp 2 trùng tên đã sửa | không ghi tệp nào, `detail.files` có tệp 2 |
+| 5 | Ba tệp, tệp 2 trùng tên đã sửa | không ghi tệp nào, `fields[]` có tệp 2 |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/export/` và bộ thử. Tên trường cờ thay: TL ghi vào `lenh_nen_v0.toml` khi duyệt kế hoạch.
+`crates/lilikan-core/src/foundation/n1_vault/export/` và bộ thử.
 
 ## Hợp đồng
 
-Mã lỗi có sẵn `conflict.state`; không thêm mã. Giao diện hỏi «Thay tệp cũ?» ở P-B51 và màn xuất.
+Mã lỗi có sẵn `conflict.state`; không thêm mã. Trường `replace_existing` ghi ở `lenh_nen_v0.toml` (TL 19/12); adapter P-B24 truyền trường này. Giao diện hỏi «Thay tệp cũ?» ở P-B51 và màn xuất.
 
 ## Miền hỗ trợ
 
