@@ -658,6 +658,43 @@ def print_step(step: str) -> int:
     return 0
 
 
+# Mô phỏng tự động (mo-phong-phieu.md §5, chủ dự án 19/12 14:46): mỗi giờ một lượt, thay phiên nhóm làn
+# A-B (giờ chẵn, UTC+07:00) và C-D (giờ lẻ); trong nhóm lấy theo số phiếu tăng dần. Phiếu đã có dòng
+# "Đã mô phỏng: #" do TL ghi khi xử lý báo cáo thì bỏ qua; TL xóa dòng đó khi muốn mô phỏng lại.
+SIM_MARK = "Đã mô phỏng: #"
+SIM_GROUPS = {"AB": ("A", "B"), "CD": ("C", "D")}
+
+
+def sim_candidates(group: str) -> list[dict]:
+    lanes = SIM_GROUPS[group]
+    picked = []
+    for h in all_headers():
+        lane = h["lane"].split()[0] if h["lane"] else ""
+        if lane not in lanes or h["status"] not in ("san_sang", "cho"):
+            continue
+        if tier_of(h["text"]) == "TL" or SIM_MARK in h["text"]:
+            continue
+        picked.append(h)
+    return sorted(picked, key=lambda h: (int(h["code"][3:]), h["code"][2]))
+
+
+def print_sim_pick(args: list[str]) -> int:
+    import datetime
+
+    hour = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=7)).hour
+    group = args[0].upper() if args else ("AB" if hour % 2 == 0 else "CD")
+    if group not in SIM_GROUPS:
+        print(f"unknown group: {group[:10]} (AB or CD)")
+        return 2
+    found = sim_candidates(group)
+    print(f"Nhóm {group} · {len(found)} phiếu chưa mô phỏng, theo số tăng dần (lấy 2–3 phiếu đầu chưa có PR mở):")
+    for h in found[:8]:
+        print(f"{h['code']} · {h['status']} · Làn {h['lane']} · {h['title']}")
+    if not found:
+        print("Không còn phiếu nào trong nhóm này: kết thúc lượt, không mở PR.")
+    return 0
+
+
 def main() -> int:
     # Bảng điều khiển Windows có thể không dùng UTF-8: in tiếng Việt không được lỗi.
     if hasattr(sys.stdout, "reconfigure"):
@@ -667,6 +704,8 @@ def main() -> int:
         return print_reading(args[1])
     if args[:1] == ["--print-step"] and len(args) == 2:
         return print_step(args[1])
+    if args[:1] == ["--mo-phong-chon"] and len(args) <= 2:
+        return print_sim_pick(args[1:])
     if args == ["--status"]:
         return print_status()
     if args[:1] == ["--gate"] and len(args) in (3, 4):
