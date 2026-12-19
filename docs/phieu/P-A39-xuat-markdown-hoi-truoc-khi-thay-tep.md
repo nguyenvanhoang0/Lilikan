@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**2 mục · khoảng 600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A39`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**2 mục · khoảng 700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A39`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-A19-xuat-chuong-markdown.md` | Bất biến | 43–52 | 358 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/export/files.rs` | dòng 120–215 | 120–215 | 260 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/export/files.rs` | dòng 141–254 | 141–254 | 310 |
 
 ## Mục tiêu
 
@@ -67,12 +67,12 @@ Tự đặt tên mới cho tệp; giao diện; adapter.
 
 ## Bàn giao
 
-- **Đã đọc 12/12 mục bước + 2/2 mục phiếu**, thêm 5/5 mục `tiep-tuc` và 1/1 mục `ma-rust`. Đọc thêm quyết định TL ở #400 và bản chốt ở #402. Đối chiếu `SO_HUU.toml`, mẫu PR, `phieu-viec.md` phần Bàn giao và Cơ chế, `duyet-pr.md` mục 1–6 và phần Cơ chế/L3 ở mục 7 để kiểm quy trình. Tra `vault_export` và `conflict.state` trong hợp đồng. Xem đoạn liên quan ở `export/{mod,files,snapshot,tests}.rs`, `jobs.rs`, `common/error.rs`, `common/breakpoint/registry.rs` và ca cấu trúc lỗi ở `import/tests.rs` để đối chiếu luồng, điểm ngắt và kiểu lỗi. Xem lệnh thiết lập, kiểm nhanh và CI để chạy đúng môi trường.
-- **Đã xong** Lõi kiểm cả lượt trước khi ghi, trả mọi tên trùng qua `fields[]`; ID mới có `replace_existing: true` mới cấp quyền thay. Job lưu từ trước mặc định false. Commit mã `5c10c94`.
-- **Kiểm** Ba ca bảng đỏ trên mã cũ, hai ca hồi quy xanh. Bộ thử xuất xanh 34/34. Kiểm nhanh, Rust fmt/clippy/test, SQLite, hợp đồng, mọi `tools/check_*.py` và app check/lint/format đều đạt. Dùng môi trường Lilikan có sẵn trong workspace sau khi script thiết lập dừng ở cache mặc định chỉ đọc. CI Linux/Windows xem phần Checks của PR #400.
-- **Còn mở** P-B24 truyền cờ ở adapter. P-A39 mở khóa P-B51.
-- **Tiêu hao** Số phiên 2. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo.
+- **Đã đọc 12/12 mục bước + 2/2 mục phiếu**, thêm 5/5 mục `tiep-tuc`, 6/6 mục `sua-gop-y` và 1/1 mục `ma-rust`. Đọc quyết định #402, báo cáo của Hà và quyết định TL vòng 1 trên #400. Xem thêm đoạn khai báo đang sửa trên `main`, `duyet-pr.md` phần Cơ chế/L3, `jobs.rs`, `export/snapshot.rs` và bộ điểm ngắt để xác định biên cam kết SQLite, quyền thay bền và ca tái hiện.
+- **Đã xong** Tiền kiểm cả lượt trả tên trùng qua `fields[]`. Mục xuất của ID xác nhận mới giữ tên và băm đích đã duyệt trước khi công bố. Cùng ID dùng lại quyền đã lưu. Đích khác kết quả chỉ được thay khi băm khớp quyền đã lưu. Xung đột giữ byte tác giả và tiến độ đã commit. Mục cũ thiếu băm thay không có quyền thay. Commit mã `8614293`.
+- **Kiểm** `cargo test --locked --offline -p lilikan-core foundation::n1_vault::export::` đỏ B1a–B1c trên `286c7e9`, xanh 39/39 sau sửa. Ca tệp đổi sau khi ghi tạm và ca tiếp tục khi tệp 2 giữ nguyên đều xanh. Kiểm nhanh, Rust fmt/clippy/test, SQLite, hợp đồng, mọi `tools/check_*.py` và app check/lint/format đạt cục bộ. Kết quả CI trên PR #400.
+- **Còn mở** Phần nối xác nhận ở P-B24/P-B51 chờ TL chốt trường tham chiếu lần báo trùng. TL yêu cầu cập nhật kế hoạch theo #402. Kế hoạch cập nhật được đăng trước khi viết mã theo yêu cầu tiếp tục của chủ dự án. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/400#issuecomment-7858905963) · [Kế hoạch cập nhật](https://github.com/nguyenvanhoang0/Lilikan/pull/400#issuecomment-7858969458)
+- **Tiêu hao** Số phiên 3. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh chưa có số đo.
 
 **Câu hỏi cho chủ dự án**
 
-- Khi tệp thay đổi từ lúc tác giả thấy báo trùng đến lúc gửi ID xác nhận mới, có cần phía gọi gắn xác nhận với lần báo trùng cụ thể không? Lõi kiểm băm trong lượt mới và kiểm lại sát lúc công bố. Cần chốt riêng nếu phải bảo vệ khi tiến trình ngoài thay đích đồng thời với đổi tên.
+- Chờ PR TL chốt trường gắn ID xác nhận với đích, danh sách và phiên bản trong lần báo trùng. Lõi hiện chốt băm khi nhận ID mới và kiểm lại sau khi ghi tệp tạm. Bảo đảm cho tiến trình ngoài chen giữa lần kiểm cuối và đổi tên cần phiếu hệ tệp riêng nếu được đưa vào phạm vi.
