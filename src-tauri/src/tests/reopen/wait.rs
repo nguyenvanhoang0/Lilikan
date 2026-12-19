@@ -316,6 +316,24 @@ pub(in crate::tests) fn wait_with_limit<S: Into<Signal>>(
     }
 }
 
+pub(in crate::tests) fn wait_until<S: Into<Signal>>(
+    start: Duration,
+    deadline: Duration,
+    now: impl Fn() -> Duration,
+    pause: impl FnMut(Duration),
+    probe: impl FnMut() -> S,
+    inspect: impl FnMut() -> Vec<Reading>,
+) -> Result<(), Box<Failure>> {
+    wait_with_limit(
+        start,
+        deadline.saturating_sub(start),
+        now,
+        pause,
+        probe,
+        inspect,
+    )
+}
+
 fn unexpected_exit(readings: &[Reading]) -> bool {
     readings
         .iter()

@@ -14,21 +14,28 @@ use super::{
     process::{TrackedChild, page_error},
     wait::{
         Failure, JobTrial, LIMIT, RUNNER_LATE_OBSERVATION, Reading, Signal, TICK, measure_startup,
-        trace_startup, wait_with_limit,
+        trace_startup, wait_until,
     },
 };
 
-pub(super) const JOB_DATA: &str = "LILIKAN_REOPEN_JOB_DATA";
-const CANDIDATE_STARTUP_LIMIT: Duration = Duration::from_secs(25);
+pub(in crate::tests) const JOB_DATA: &str = "LILIKAN_REOPEN_JOB_DATA";
 static JOB_STARTED_IN_THIS_PROCESS: AtomicBool = AtomicBool::new(false);
 
-pub(super) struct Job {
+pub(in crate::tests) struct Job {
     data: PathBuf,
     owner: TrackedChild,
 }
 
 impl Job {
     pub(super) fn new(data: &Path) -> Self {
+        let trial = measure_startup().then(|| JobTrial {
+            limit: LIMIT,
+            cold: !JOB_STARTED_IN_THIS_PROCESS.swap(true, Ordering::Relaxed),
+        });
+        Self::start(data, Self::command(data), trial)
+    }
+
+    fn command(data: &Path) -> Command {
         // Bộ thử Rust cấm unsafe. Tiến trình giữ Job chỉ nhận PID của chính fixture qua stdin.
         let mut command = Command::new("powershell.exe");
         command
@@ -41,15 +48,35 @@ impl Job {
             .env(JOB_DATA, data)
             .env("LILIKAN_REOPEN_JOB_LIMIT", LIMIT.as_millis().to_string())
             .env("LILIKAN_REOPEN_JOB_POLL", TICK.as_millis().to_string());
-        let trial = measure_startup().then(|| JobTrial {
-            limit: if std::env::var("LILIKAN_MEASURE_JOB_STARTUP_25S").as_deref() == Ok("1") {
-                CANDIDATE_STARTUP_LIMIT
-            } else {
-                LIMIT
-            },
-            cold: !JOB_STARTED_IN_THIS_PROCESS.swap(true, Ordering::Relaxed),
+        command
+    }
+
+    pub(in crate::tests) fn warm_up(data: &Path, deadline: Duration) -> Self {
+        let mut job = Self::spawn(data, Self::command(data));
+        let start = job.owner.started;
+        let outcome = job.await_marker(
+            start,
+            deadline,
+            &data.join("job-ready"),
+            clock::now,
+            thread::sleep,
+            Vec::new,
+        );
+        let mut reading = job.snapshot();
+        reading.job.as_mut().unwrap().trial = Some(JobTrial {
+            limit: deadline.saturating_sub(start),
+            cold: true,
         });
-        Self::start(data, command, trial)
+        trace_startup(
+            "warmup-job-owner",
+            "job-ready",
+            outcome.as_ref().err().map(Box::as_ref),
+            &reading,
+        );
+        if let Err(error) = outcome {
+            panic!("Windows Tauri warm-up failed waiting for job-ready: {error}");
+        }
+        job
     }
 
     pub(super) fn with_command(data: &Path, command: Command) -> Self {
@@ -58,11 +85,7 @@ impl Job {
 
     fn start(data: &Path, command: Command, trial: Option<JobTrial>) -> Self {
         let mut job = Self::spawn(data, command);
-        let result = job.await_ready(
-            trial.map_or(LIMIT, |trial| trial.limit),
-            clock::now,
-            thread::sleep,
-        );
+        let result = job.await_ready(clock::now, thread::sleep);
         let measured = trial.map(|trial| {
             let mut reading = job.snapshot();
             reading.job.as_mut().unwrap().trial = Some(trial);
@@ -101,13 +124,12 @@ impl Job {
 
     fn await_ready(
         &mut self,
-        limit: Duration,
         now: impl Fn() -> Duration,
         mut pause: impl FnMut(Duration),
     ) -> Result<(), Box<Failure>> {
         let start = self.owner.started;
         let marker = self.data.join("job-ready");
-        self.await_marker(start, limit, &marker, &now, &mut pause, Vec::new)
+        self.await_marker(start, start + LIMIT, &marker, &now, &mut pause, Vec::new)
             .map_err(|mut error| {
                 error.observe_late(
                     || now().saturating_sub(start),
@@ -124,6 +146,15 @@ impl Job {
         pid: u32,
         inspect_children: impl FnMut() -> Vec<Reading>,
     ) -> Result<(), Box<Failure>> {
+        self.enroll_before(pid, None, inspect_children)
+    }
+
+    pub(in crate::tests) fn enroll_before(
+        &mut self,
+        pid: u32,
+        deadline: Option<Duration>,
+        inspect_children: impl FnMut() -> Vec<Reading>,
+    ) -> Result<(), Box<Failure>> {
         let start = clock::now();
         // Nếu pipe đã đóng, vòng chờ thu mã thoát và stderr của chủ Job.
         let stdin = self.owner.child.stdin.as_mut().unwrap();
@@ -131,7 +162,7 @@ impl Job {
         let marker = self.data.join(format!("job-enrolled-{pid}"));
         self.await_marker(
             start,
-            LIMIT,
+            deadline.map_or(start + LIMIT, |deadline| deadline.min(start + LIMIT)),
             &marker,
             clock::now,
             thread::sleep,
@@ -146,15 +177,15 @@ impl Job {
     fn await_marker(
         &mut self,
         start: Duration,
-        limit: Duration,
+        deadline: Duration,
         marker: &Path,
         now: impl Fn() -> Duration,
         pause: impl FnMut(Duration),
         mut inspect_children: impl FnMut() -> Vec<Reading>,
     ) -> Result<(), Box<Failure>> {
-        wait_with_limit(
+        wait_until(
             start,
-            limit,
+            deadline,
             now,
             pause,
             || {
@@ -199,7 +230,7 @@ impl Drop for Job {
     }
 }
 
-pub(super) fn await_enrollment() {
+pub(in crate::tests) fn await_enrollment() {
     if let Some(data) = std::env::var_os(JOB_DATA) {
         let marker = PathBuf::from(data).join(format!("job-enrolled-{}", std::process::id()));
         let start = clock::now();
@@ -217,17 +248,13 @@ pub(super) fn await_enrollment() {
 mod tests {
     use std::{cell::Cell, fs, time::Duration};
 
-    use super::{CANDIDATE_STARTUP_LIMIT, Job, LIMIT, RUNNER_LATE_OBSERVATION};
+    use super::{Job, LIMIT, RUNNER_LATE_OBSERVATION};
     use crate::tests::reopen::fixture::desktop_command;
 
     // Nghiệm thu P-B37, ca 13: JOB còn sống, mới tới giai đoạn started ở hạn.
     #[test]
     fn job_wait_reports_the_cutoff_stage_and_a_separate_late_marker() {
-        for (limit, late) in [
-            (LIMIT, None),
-            (LIMIT, Some(Duration::from_millis(16_200))),
-            (CANDIDATE_STARTUP_LIMIT, Some(Duration::from_millis(26_200))),
-        ] {
+        for late in [None, Some(Duration::from_millis(16_200))] {
             let directory = tempfile::tempdir().unwrap();
             let data = directory.path();
             let command = desktop_command(data, "job-wait-eof", "job");
@@ -237,7 +264,6 @@ mod tests {
             let started = Duration::from_millis(1_800);
             let failure = job
                 .await_ready(
-                    limit,
                     || start + time.get(),
                     |delay| {
                         let before = time.get();
@@ -260,7 +286,7 @@ mod tests {
                 )
                 .unwrap_err();
             assert_eq!(failure.category, "cham_khoi_dong");
-            assert_eq!(failure.elapsed, limit);
+            assert_eq!(failure.elapsed, LIMIT);
             let log = failure.to_string();
             assert!(log.contains("JOB alive, last stage started"), "{log}");
             assert!(log.contains("job-started=Some(1800) ms"), "{log}");
@@ -271,7 +297,7 @@ mod tests {
                     "{log}"
                 );
             } else {
-                assert_eq!(time.get(), limit + RUNNER_LATE_OBSERVATION);
+                assert_eq!(time.get(), LIMIT + RUNNER_LATE_OBSERVATION);
             }
         }
     }

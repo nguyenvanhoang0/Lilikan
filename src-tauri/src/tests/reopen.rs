@@ -9,7 +9,7 @@ use std::{
 
 pub(super) mod clock;
 mod fixture;
-mod job;
+pub(super) mod job;
 mod measure;
 mod process;
 mod process_test;

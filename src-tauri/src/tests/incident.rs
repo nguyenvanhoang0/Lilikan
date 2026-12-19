@@ -216,6 +216,8 @@ impl RecorderControl {
 #[test]
 #[ignore = "entry point for the subprocess testing a native close request"]
 fn b16_window_child() {
+    #[cfg(windows)]
+    super::reopen::job::await_enrollment();
     let directory = PathBuf::from(std::env::var_os(DATA_DIR).unwrap());
     let mode = std::env::var(MODE).unwrap();
     publish_close_marker(&directory.join(FIXTURE_ENTERED));
@@ -633,6 +635,66 @@ fn read_close_marker(path: &Path) -> Option<Duration> {
     #[cfg(not(windows))]
     path.is_file().then(close_clock)
 }
+
+struct StartupMarkers {
+    ready: PathBuf,
+    entered: PathBuf,
+    stderr: PathBuf,
+    #[cfg(windows)]
+    webview: [PathBuf; 4],
+}
+
+impl StartupMarkers {
+    fn new(directory: &Path) -> Self {
+        Self {
+            ready: directory.join(READY),
+            entered: directory.join(FIXTURE_ENTERED),
+            stderr: directory.join("stderr"),
+            #[cfg(windows)]
+            webview: [
+                WEBVIEW_REQUESTED,
+                WEBVIEW_BUILT,
+                WEBVIEW_FAILED,
+                WEBVIEW_LOADED,
+            ]
+            .map(|marker| directory.join(marker)),
+        }
+    }
+
+    fn snapshot(&self, child: &mut Child, progress: &mut Reading) -> Reading {
+        let launched = progress.started_at;
+        let relative = |at: Duration| at.saturating_sub(launched);
+        let mark = |path: &Path| read_close_marker(path).map(relative);
+        progress.startup.fixture_entered = progress
+            .startup
+            .fixture_entered
+            .or_else(|| mark(&self.entered));
+        #[cfg(windows)]
+        {
+            let [requested, built, failed, loaded] = &self.webview;
+            progress.startup.webview_requested = mark(requested);
+            progress.startup.webview_built = mark(built);
+            progress.startup.webview_failed = mark(failed);
+            progress.startup.webview_loaded = mark(loaded);
+        }
+        let written = mark(&self.ready);
+        let status = child.try_wait().unwrap();
+        let age = relative(close_clock());
+        if progress.prepared.is_none() {
+            progress.prepared = written;
+            progress.prepared_seen = written.map(|_| age);
+            progress.ready = written;
+        }
+        progress.elapsed = age;
+        progress.exit = status.map(|status| (age, status.code(), false));
+        progress.stderr = status.map(|_| self.stderr.clone());
+        progress.clone()
+    }
+}
+
+#[cfg(windows)]
+#[path = "incident_warmup.rs"]
+mod warmup;
 
 #[path = "incident_startup_test.rs"]
 mod startup_test;
@@ -1778,7 +1840,7 @@ fn try_exercise_exit_with_return(
     fs::create_dir(&folder).unwrap();
     let spawned_at = Instant::now();
     let launched = close_clock();
-    let stderr = directory.path().join("stderr");
+    let markers = StartupMarkers::new(directory.path());
     let label = format!("{mode} {}", probe.run);
     let mut command = window_child_command(directory.path(), mode);
     if let Some(return_at) = probe.return_at {
@@ -1790,7 +1852,7 @@ fn try_exercise_exit_with_return(
     let mut child = TestChild(
         command
             .stdout(Stdio::piped())
-            .stderr(fs::File::create(&stderr).unwrap())
+            .stderr(fs::File::create(&markers.stderr).unwrap())
             .spawn()
             .unwrap(),
     );
@@ -1826,50 +1888,16 @@ fn try_exercise_exit_with_return(
         }
         (arm_observed_at, trace, checkpoints, Instant::now())
     });
-    let ready = directory.path().join(READY);
-    let entered = directory.path().join(FIXTURE_ENTERED);
-    #[cfg(windows)]
-    let (requested, built, failed, loaded) = (
-        directory.path().join(WEBVIEW_REQUESTED),
-        directory.path().join(WEBVIEW_BUILT),
-        directory.path().join(WEBVIEW_FAILED),
-        directory.path().join(WEBVIEW_LOADED),
-    );
     let start = close_clock();
     let mut startup_progress = close_reading(&label, launched, Duration::ZERO);
-    let relative = |at: Duration| at.saturating_sub(launched);
     wait_for_ready(
         mode,
         &probe.run,
         start,
         close_clock,
         thread::sleep,
-        || read_close_marker(&ready),
-        || {
-            let entered = read_close_marker(&entered).map(relative);
-            startup_progress.startup.fixture_entered =
-                startup_progress.startup.fixture_entered.or(entered);
-            #[cfg(windows)]
-            {
-                startup_progress.startup.webview_requested =
-                    read_close_marker(&requested).map(relative);
-                startup_progress.startup.webview_built = read_close_marker(&built).map(relative);
-                startup_progress.startup.webview_failed = read_close_marker(&failed).map(relative);
-                startup_progress.startup.webview_loaded = read_close_marker(&loaded).map(relative);
-            }
-            let written = read_close_marker(&ready).map(relative);
-            let status = child.0.try_wait().unwrap();
-            let age = relative(close_clock());
-            if startup_progress.prepared.is_none() {
-                startup_progress.prepared = written;
-                startup_progress.prepared_seen = written.map(|_| age);
-                startup_progress.ready = written;
-            }
-            startup_progress.elapsed = age;
-            startup_progress.exit = status.map(|status| (age, status.code(), false));
-            startup_progress.stderr = status.map(|_| stderr.clone());
-            startup_progress.clone()
-        },
+        || read_close_marker(&markers.ready),
+        || markers.snapshot(&mut child.0, &mut startup_progress),
     )
     .unwrap_or_else(|error| panic!("{error}"));
 
@@ -1914,7 +1942,7 @@ fn try_exercise_exit_with_return(
         panic!(
             "{label}: thoat_som with {status}, last stage {stage}, elapsed={} ms\n{}",
             (exit_observed_at - spawned_at).as_millis(),
-            fs::read_to_string(&stderr).unwrap_or_default()
+            fs::read_to_string(&markers.stderr).unwrap_or_default()
         );
     }
     let (arm_observed_at, trace, checkpoints, pipe_closed_at) = observer.join().unwrap();

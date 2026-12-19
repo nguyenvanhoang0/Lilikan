@@ -81,6 +81,10 @@ jobs:
           rustfmt --check --edition 2024 tools/test_bundled_sqlite.rs
       - run: cargo clippy --all-targets -- -D warnings
         if: steps.pv.outputs.ma == 'true'
+      - name: Làm ấm Tauri trên Windows
+        if: steps.pv.outputs.ma == 'true' && runner.os == 'Windows'
+        shell: pwsh
+        run: ./src-tauri/src/tests/warmup.ps1
       - run: cargo test
         if: steps.pv.outputs.ma == 'true'
       - name: Kiểu TypeScript sinh ra đã được commit

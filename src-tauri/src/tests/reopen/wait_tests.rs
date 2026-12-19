@@ -2,7 +2,7 @@
 
 use std::{cell::Cell, time::Duration};
 
-use super::{Failure, LATE_OBSERVATION, LIMIT, Reading, Signal, TICK, wait, wait_with_limit};
+use super::{Failure, LATE_OBSERVATION, Reading, Signal, TICK, wait, wait_until};
 
 fn ms(value: u64) -> Duration {
     Duration::from_millis(value)
@@ -32,19 +32,9 @@ fn simulate(
     poll_times: impl Fn(u64, Duration) -> u64,
     inspect: impl Fn(u64) -> Vec<Reading>,
 ) -> (Result<(), Box<Failure>>, u64) {
-    simulate_with_limit(LIMIT, signal, poll_times, inspect)
-}
-
-fn simulate_with_limit(
-    limit: Duration,
-    signal: u64,
-    poll_times: impl Fn(u64, Duration) -> u64,
-    inspect: impl Fn(u64) -> Vec<Reading>,
-) -> (Result<(), Box<Failure>>, u64) {
     let clock = Cell::new(0);
-    let result = wait_with_limit(
+    let result = wait(
         Duration::ZERO,
-        limit,
         || ms(clock.get()),
         |delay| clock.set(poll_times(clock.get(), delay)),
         || {
@@ -63,53 +53,63 @@ fn tick(now: u64, delay: Duration) -> u64 {
     now + u64::try_from(delay.as_millis()).unwrap()
 }
 
-// P-B52: một lượt đọc muộn vẫn chấp nhận marker JOB được ghi trước hạn thử.
-#[test]
-fn b52_job_ready_before_candidate_deadline_survives_late_read() {
-    let (result, now) = simulate_with_limit(
-        ms(25_000),
-        24_999,
-        |now, delay| {
-            if now == 24_990 {
-                25_010
+fn warm_marker(start: u64, written: u64, seen: u64) -> Result<(), Box<Failure>> {
+    let now = Cell::new(start);
+    wait_until(
+        ms(start),
+        ms(60_000),
+        || ms(now.get()),
+        |_| now.set(seen),
+        || {
+            if now.get() >= written {
+                Signal::Written(ms(written - start))
             } else {
-                tick(now, delay)
+                Signal::Unwritten
             }
         },
-        |now| {
-            let mut job = reading("JOB", now, 24_999);
+        || {
+            let mut child = reading("A", now.get() - start, written - start);
+            child.started_at = ms(start);
+            vec![child]
+        },
+    )
+}
+
+// P-B52: hai bước làm ấm cùng dùng một hạn, tính từ lúc bắt đầu bước.
+#[test]
+fn b52_warmup_accepts_job_and_webview_before_the_shared_deadline() {
+    warm_marker(0, 20_000, 20_010).unwrap();
+    warm_marker(20_000, 59_999, 60_010).unwrap();
+}
+
+#[test]
+fn b52_warmup_rejects_webview_at_the_shared_deadline() {
+    let failure = warm_marker(20_000, 60_000, 60_010).unwrap_err();
+    assert_eq!(failure.category, "cham_khoi_dong");
+    assert_eq!(failure.elapsed, ms(40_000));
+    assert_eq!(failure.readings[0].prepared, None);
+    assert_eq!(failure.late_signal, Some((ms(40_000), ms(40_010))));
+}
+
+#[test]
+fn b52_warmup_reports_an_unexpected_exit_after_fifteen_seconds() {
+    let now = Cell::new(0);
+    let failure = wait_until(
+        Duration::ZERO,
+        ms(60_000),
+        || ms(now.get()),
+        |delay| now.set(tick(now.get(), delay)),
+        || Signal::Unwritten,
+        || {
+            let age = now.get();
+            let mut job = reading("JOB", age, u64::MAX);
             job.prepares = true;
+            job.exit = (age >= 18_000).then_some((ms(age), Some(101), false));
             vec![job]
         },
-    );
-    assert_eq!(now, 25_010);
-    result.unwrap();
-}
-
-#[test]
-fn b52_job_ready_at_candidate_deadline_is_late() {
-    let (result, _) = simulate_with_limit(ms(25_000), 25_000, tick, |now| {
-        let mut job = reading("JOB", now, 25_000);
-        job.prepares = true;
-        vec![job]
-    });
-    let failure = result.unwrap_err();
-    assert_eq!(failure.elapsed, ms(25_000));
-    assert_eq!(failure.category, "cham_khoi_dong");
-    assert_eq!(failure.readings[0].prepared, None);
-    assert_eq!(failure.late_signal, Some((ms(25_000), ms(25_000))));
-}
-
-#[test]
-fn b52_job_exit_after_baseline_is_reported_at_detection() {
-    let (result, now) = simulate_with_limit(ms(25_000), u64::MAX, tick, |now| {
-        let mut job = reading("JOB", now, u64::MAX);
-        job.prepares = true;
-        job.exit = (now >= 18_000).then_some((ms(now), Some(101), false));
-        vec![job]
-    });
-    let failure = result.unwrap_err();
-    assert_eq!(now, 18_000);
+    )
+    .unwrap_err();
+    assert_eq!(now.get(), 18_000);
     assert_eq!(failure.category, "thoat_som");
     assert!(failure.to_string().contains("JOB exited(101)"));
 }
