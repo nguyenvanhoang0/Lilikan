@@ -8,6 +8,7 @@ Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn 
 
 ## 1. Máy kiểm
 
+- [ ] **Khai báo đang duyệt trước khi đọc** (quyết định 19/12 của chủ dự án). Cổng bước 0 (`duyet-ke-hoach`, `duyet-1`, `duyet-2`) đạt thì bình luận một dòng lên PR «Đang duyệt kế hoạch · <tài khoản>» hoặc «Đang duyệt vòng N · <tài khoản>» rồi mới đọc. Đã có dòng khai báo của tài khoản khác cho cùng vòng mà chưa có báo cáo thì dừng, báo chủ dự án, không duyệt trùng.
 - [ ] CI xanh cả Linux và Windows. Không gộp khi đỏ, kể cả lỗi "không liên quan". Ngoại lệ: PR TL, PR bổ sung tài liệu hoặc quy trình gộp không chờ CI (mục 8, "Gộp PR TL, tài liệu và quy trình").
 - [ ] Kiểu TS sinh ra đã commit (CI bước cuối).
 - [ ] **Ca nhiễu đã biết (thường trực từ 13/12, theo kết luận của [P-B35](../phieu/P-B35-duong-thoat-sau-het-han-ghi-ket-cuc-cham-tren-windows.md)).** Ca `b33_native_close_latency` (job Lõi Rust, windows-latest) thỉnh thoảng đỏ vì đuôi chậm lúc tiến trình thoát trên Windows và WebView2, không vì PR: P-B35 đo 1 mẫu trong 270 vượt 900 ms, đoạn chậm nằm sau lệnh thoát và không thấy ở mã Lilikan. PR không chạm `window_recovery.rs`, `state.rs`, `tests/incident.rs` mà chỉ đỏ ở ca này, và nhật ký có dòng `outside supported runner timing`: chạy lại job tối đa **2 lần**. Còn đỏ thì dừng, ghi dòng nhật ký vào bình luận PR và báo chủ dự án quyết định gộp. Mọi job khác đỏ, hoặc ca khác đỏ, vẫn theo quy tắc "không gộp khi đỏ". Ca vẫn chạy ở CI thường; không đánh dấu `#[ignore]`.

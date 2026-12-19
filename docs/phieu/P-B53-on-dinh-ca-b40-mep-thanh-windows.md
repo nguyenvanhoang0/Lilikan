@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**2 mục · khoảng 700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B53`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**2 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B53`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/tests/rail-theme.spec.js` | dòng 300–360 | 300–360 | 224 |
-| 2 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–16 | 451 |
+| 2 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–17 | 526 |
 
 ## Mục tiêu
 
