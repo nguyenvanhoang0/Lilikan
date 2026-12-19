@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phiếu duyệt thẻ (P-M26, dự kiến), lệnh Tauri Ý tưởng (P-B41, dự kiến).
 - **Bản sửa của** Không có. Bước 7A §2 của [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md), danh sách đợt 3 ngày 17/12. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`.
 
-- **Làn** D · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Codex (nguyenvanhoang0)
+- **Làn** D · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Trạng thái** xong · **Nhận** Codex (nguyenvanhoang0)
 - **Cần có trước** [P-M16](P-M16-y-tuong-ghi-nhanh-tag-danh-sach-tim.md) (đã xong), [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md); **Mở khóa** P-M26, P-B41 (dự kiến)
 
 ## Mục lục đọc
@@ -58,7 +58,7 @@ Chỉ các mã MHT. **Ngoài miền:** neo đoạn của lượt dùng (sau P-A3
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
+- [x] Ca đỏ theo Nghiệm thu
   - Có hai ca đỏ khi chạy trên main. Ca gọi API mới dừng ở lỗi biên dịch.
 - [x] Migration 0002 và bộ kiểm DDL
 - [x] Vòng đời, lượt dùng, đặt theo Quyển
@@ -77,7 +77,7 @@ Chỉ các mã MHT. **Ngoài miền:** neo đoạn của lượt dùng (sau P-A3
 - [x] Bản thảo đích Lưu trữ: lượt dùng còn đọc được kèm tình trạng; khôi phục bản thảo thì lượt hoạt động lại.
 - [x] Gắn ý Thư viện lần đầu vào bản thảo thuộc Truyện tạo đúng một tham chiếu Dùng chung. Lỗi ghi lượt dùng quay lui cả tham chiếu.
 - [x] Xóa Quyển có ý dời ý về Truyện. Hoàn tác xóa giữ vị trí mới của ý đã dời tiếp. Lưu trữ Quyển có ý cũng dời ý về Truyện, có hoặc không có Chương.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #396, CI 5/5, gộp b45341c 19/12).
   - Kết quả bộ kiểm toàn workspace và quy tắc tạm Windows xem ở PR #396.
 
 ## Không làm

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md), lệnh Tauri Hành trình (P-B44, dự kiến) dùng `(session_id, note_no)` làm khóa sửa và xóa.
 - **Bản sửa của** Không có. Tách từ PR #323 theo quyết định TL trên #323 (issuecomment-7798862002).
 
-- **Làn** D · **Bước** Đợt 3 (7D) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** linhLan22
+- **Làn** D · **Bước** Đợt 3 (7D) · **Cỡ** S · **Hạng** Thường · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md); **Mở khóa** P-B44 (dự kiến)
 
 ## Mục lục đọc
@@ -49,7 +49,7 @@ Chỉ các mã MHT (MHT-02, MHT-05).
 - [x] Kho có sẵn ghi chú 1, 3 trước migration: ghi chú mới là 4.
 - [x] Kho cũ có 1, 2, 3 và xóa 3 trước migration. Lần thêm đầu sau migration cấp lại 3. Xóa 3 và mở lại lần nữa thì lần thêm tiếp theo cấp 4.
 - [x] Giao dịch thêm bị hủy: lần thêm sau vẫn nhận số kế tiếp đúng, không nhảy.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #389, CI 5/5, gộp 621fec9 19/12).
   - Ca `B40 places the top rail line against the page edge` vẫn đỏ trên Playwright Windows sau khi chạy lại. Để ô CI trống theo [quy tắc tạm ở duyệt PR §1](https://github.com/nguyenvanhoang0/Lilikan/blob/6578679e9810298fe604377cfb81b95390055750/docs/quy-trinh/duyet-pr.md#1-máy-kiểm). [Nhật ký chạy lại](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50424079715/job/155587842723)
 
 ## Không làm
