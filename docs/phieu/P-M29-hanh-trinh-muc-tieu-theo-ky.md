@@ -9,13 +9,17 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M29`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**7 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M29`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | 3. Chức năng và mức | 1110–1139 | 808 |
 | 2 | `docs/phat-trien/sqlite/journal/m08_journey/0001_khoi_tao.sql` | dòng 13–33 | 13–33 | 123 |
 | 3 | `docs/phieu/P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md` | Hợp đồng | 32–41 | 258 |
+| 4 | `docs/phat-trien/sqlite/journal/m08_journey/0001_khoi_tao.sql` | dòng 59–68 | 59–68 | 48 |
+| 5 | `docs/phat-trien/sqlite/journal/nen/0001_n6_bo_ghi_phien.sql` | dòng 26–95 | 26–95 | 400 |
+| 6 | `crates/lilikan-core/src/modules/m08_journey/mod.rs` | dòng 24–55 | 24–55 | 126 |
+| 7 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 1–40 | 1–40 | 165 |
 
 ## Mục tiêu
 
@@ -35,6 +39,14 @@ Tác giả đặt mục tiêu 500 chữ mỗi ngày cho Truyện A từ 01/12; n
 - Đo: `words` từ số đếm của bộ ghi phiên N6 theo ngày bắt đầu phiên; `minutes` từ tổng phiên đã chốt của P-C17 (rỗng là chưa có dữ liệu, không tính 0) cộng bản ghi thủ công `journey_manual_entries` cùng ngày và cùng phạm vi (mục tiêu Truyện nhận bản ghi `story` của Truyện đó và `volume` thuộc Truyện đó; mục tiêu `all` nhận mọi bản ghi; ngày chỉ có bản ghi thủ công thì vẫn có số); `sessions` đếm phiên đã khép; `chapters` đếm Chương xác nhận mốc trong kỳ qua tiến độ N2 (P-A31), mỗi Chương một lần mỗi kỳ.
 - Ngày theo múi giờ lúc bắt đầu phiên (17 §6.6); phiên qua nửa đêm tính cho ngày bắt đầu.
 - Khi theo dõi tắt ở phạm vi: không tạo phiên mới; mục tiêu đo `words`, `minutes`, `sessions` hiện «Tạm dừng do tắt theo dõi», không tính trượt. Mục tiêu đo `chapters` vẫn đếm vì lấy từ tiến độ N2, không phụ thuộc bộ ghi phiên.
+
+**Chốt 19/12** (theo [mô phỏng #412](https://github.com/nguyenvanhoang0/Lilikan/pull/412), chủ dự án đồng ý 14:04):
+
+- Mục tiêu theo Quyển (`scope_kind = 'volume'`) ở v0 chỉ nhận `measure = 'chapters'`; cách đo khác trả `input.invalid` (bảng N6 không lưu Quyển).
+- «Theo dõi tắt» là `act_prefs.recording_enabled = 0` (cờ toàn cục của N6), chỉ áp cho lúc đang tắt; v0 không lưu lịch sử quãng tắt nên ngày đã qua đọc theo số liệu có.
+- `chapters`: đếm Chương có mốc `draft_done` chưa thu hồi (`revoked_utc_ms IS NULL`) ở ngữ cảnh chính, mỗi Chương một lần mỗi kỳ; ngày quy theo múi giờ của máy lúc đọc (`work_progress` chỉ lưu UTC).
+- `journey_manual_entries`: P-M29 chỉ đọc (bộ thử chèn bằng SQL); ca dùng ghi thuộc phiếu khác.
+- `words`: `SUM(added)` mọi loại giao tác, như `act_daily_totals.words_added`.
 
 ## Miền hỗ trợ
 

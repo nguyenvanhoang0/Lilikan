@@ -107,14 +107,16 @@ pub fn record_publication(
                 scope.target_id.as_bytes(), scope.language_tag, now, revisions.is_empty(),
             ],
         )?;
-        if !revisions.is_empty() {
-            write_revisions(tx, scope, publication_id, revisions, now)?;
+        if let Some(first) = revisions.first() {
+            write_revisions(tx, scope, publication_id, revisions)?;
+            confirm_latest_bound(tx, scope, publication_id, *first, now)?;
         }
         Ok(publication_id)
     })
 }
 
 /// Bổ sung ít nhất một revision vào lần đăng chưa gắn bản, giữ ID và ngày đăng.
+/// Mốc đại diện khi gắn bản lấy từ Doc vai main đầu tiên trong thứ tự đã lưu.
 /// ID thiếu trả `notfound.object`, đã gắn trả `conflict.state`, mốc sai trả `input.invalid`,
 /// tính năng tắt trả `module.off`.
 pub fn bind_publication(
@@ -127,7 +129,7 @@ pub fn bind_publication(
         let ((context_id, chapter_id, language_tag, target_id), unbound) = tx
             .query_row(
                 "SELECT context_id, chapter_id, language_tag, target_id, unbound FROM pub_records
-                 WHERE publication_id = ?1 AND record_kind = 'publish' AND edition_id IS NULL",
+                 WHERE publication_id = ?1 AND record_kind IN ('publish', 'republish') AND edition_id IS NULL",
                 [publication_id.as_bytes()],
                 |row| Ok((scope_fields(row)?, row.get::<_, bool>(4)?)),
             )
@@ -157,7 +159,10 @@ pub fn bind_publication(
             "UPDATE pub_records SET unbound = 0 WHERE publication_id = ?1",
             [publication_id.as_bytes()],
         )?;
-        write_revisions(tx, scope, publication_id, revisions, now)
+        if let Some(main) = write_revisions(tx, scope, publication_id, revisions)? {
+            confirm_latest_bound(tx, scope, publication_id, main, now)?;
+        }
+        Ok(())
     })
 }
 
@@ -224,38 +229,41 @@ fn write_revisions(
     scope: PublicationScope<'_>,
     publication_id: Uuid,
     revisions: &[PublishedRevision],
-    now: UtcMs,
-) -> Result<(), AppError> {
+) -> Result<Option<PublishedRevision>, AppError> {
     let mut seen_docs = HashSet::new();
+    let mut first_main = None;
     let mut validate = tx.prepare(
-        "SELECT EXISTS (
-             SELECT 1 FROM chapter_docs cd JOIN docs d USING (doc_id)
-             JOIN doc_revisions r USING (context_id, doc_id)
-             WHERE cd.context_id = ?1 AND cd.chapter_id = ?2 AND d.language_tag = ?3
-               AND d.doc_id = ?4 AND r.revision_id = ?5
-         )",
+        "SELECT cd.role_code = 'main' FROM chapter_docs cd JOIN docs d USING (doc_id)
+         JOIN doc_revisions r USING (context_id, doc_id)
+         WHERE cd.context_id = ?1 AND cd.chapter_id = ?2 AND d.language_tag = ?3
+           AND d.doc_id = ?4 AND r.revision_id = ?5",
     )?;
     let mut insert = tx.prepare(
         "INSERT INTO pub_record_revisions (publication_id, position, doc_id, revision_id)
          VALUES (?1, ?2, ?3, ?4)",
     )?;
     for (position, revision) in (1_i64..).zip(revisions) {
-        let matches: bool = validate.query_row(
-            params![
-                scope.context_id.to_bytes(),
-                scope.chapter_id.to_bytes(),
-                scope.language_tag,
-                revision.doc_id.to_bytes(),
-                revision.revision_id.as_bytes()
-            ],
-            |row| row.get(0),
-        )?;
-        if !matches || !seen_docs.insert(revision.doc_id) {
+        let is_main: Option<bool> = validate
+            .query_row(
+                params![
+                    scope.context_id.to_bytes(),
+                    scope.chapter_id.to_bytes(),
+                    scope.language_tag,
+                    revision.doc_id.to_bytes(),
+                    revision.revision_id.as_bytes()
+                ],
+                |row| row.get(0),
+            )
+            .optional()?;
+        let Some(is_main) = is_main.filter(|_| seen_docs.insert(revision.doc_id)) else {
             return Err(invalid(
                 "revisions",
                 "invalid",
                 "Expected one revision per document of the chapter and language",
             ));
+        };
+        if is_main && first_main.is_none() {
+            first_main = Some(*revision);
         }
         // Khóa ngoại của danh sách ghim cả các mốc ngoài mốc đại diện của N2.
         insert.execute(params![
@@ -265,12 +273,21 @@ fn write_revisions(
             revision.revision_id.as_bytes()
         ])?;
     }
+    Ok(first_main)
+}
 
+fn confirm_latest_bound(
+    tx: &Transaction<'_>,
+    scope: PublicationScope<'_>,
+    publication_id: Uuid,
+    revision: PublishedRevision,
+    now: UtcMs,
+) -> Result<(), AppError> {
     // N2 chỉ có một mốc Đã đăng hiện hành. Gắn bản cho lần cũ không được kéo mốc lùi.
     let is_latest_bound: bool = tx.query_row(
         "SELECT publication_id = ?4 FROM pub_records
          WHERE context_id = ?1 AND chapter_id = ?2 AND language_tag = ?3
-           AND record_kind = 'publish' AND edition_id IS NULL AND unbound = 0
+           AND record_kind IN ('publish', 'republish') AND edition_id IS NULL AND unbound = 0
          ORDER BY published_utc_ms DESC, publication_id DESC LIMIT 1",
         params![
             scope.context_id.to_bytes(),
@@ -280,8 +297,8 @@ fn write_revisions(
         ],
         |row| row.get(0),
     )?;
-    if let Some(revision) = revisions.first().filter(|_| is_latest_bound) {
-        confirm_stage(tx, scope, *revision, "published", now)?;
+    if is_latest_bound {
+        confirm_stage(tx, scope, revision, "published", now)?;
     }
     Ok(())
 }

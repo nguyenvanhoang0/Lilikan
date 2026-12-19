@@ -64,6 +64,8 @@ ver_restore = { loai = "mutation", buoc = 3, mo_ta = "Khôi phục một mốc t
 ver_compare = { loai = "query", buoc = 3, mo_ta = "So sánh hai mốc" }
 search_query = { loai = "query", buoc = 6, mo_ta = "Tìm có dấu hoặc không dấu theo bo_dau.py; lọc nguồn mô-đun đang tắt. Req nhận doc_kinds ([n5.search] doc_kind, lọc trước khi cắt giới hạn); Res trả thêm counts: segments, chapters_matched, chapters_in_scope, drafts_matched, tính trên toàn phạm vi chứ không trên phần đã cắt (TL 18/12, P-C18; dùng: B27, B29)" }
 search_target_resolve = { loai = "query", buoc = 6, mo_ta = "Giải đích mở của một kết quả Doc qua resolve_search_target (P-C15): bản chính hoặc mốc của hit, đoạn, offset UTF-16 và [n5.search] target_status (TL 18/12; dùng: B29)" }
+tr_source_set = { loai = "mutation", buoc = 7, mo_ta = "Gắn hoặc đổi nguồn của một phiên bản dịch qua set_source (P-M25); đổi nguồn cần confirmed. Req có op_id, context_id, translated_doc_id, translated_version_id, source (revision hoặc external), confirmed; trả source_binding_id (dùng: P-B45, TL 19/12)" }
+tr_source_list = { loai = "query", buoc = 7, mo_ta = "Danh sách phiên bản của một Doc dịch kèm nguồn hiện hành và trạng thái current, needs_review, source_missing qua list_sources (P-M25; dùng: P-B45, TL 19/12)" }
 search_status = { loai = "query", buoc = 6, mo_ta = "Chỉ mục đang cập nhật, thế hệ, phiên bản bộ phân tích" }
 search_index_rebuild = { loai = "mutation", buoc = 6, mo_ta = "Dựng lại index.sqlite3 từ workspace.sqlite3 trong nền; trả job_id (17 §7.4 bước 5; P-T01, dùng: C13)" }
 cfg_scope_get = { loai = "query", buoc = 2, mo_ta = "Giá trị hiệu lực: mức mô-đun, tính năng, thiết lập, quy tắc tại một phạm vi" }

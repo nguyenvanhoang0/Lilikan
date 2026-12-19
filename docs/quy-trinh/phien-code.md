@@ -14,7 +14,13 @@ git switch -c lam/<mã-phiếu>-<mô-tả-ngắn>
 bash tools/setup_env.sh   # chỉ khi phiếu cần build hoặc chạy bộ thử; phiếu chỉ sửa docs/ thì bỏ qua
 ```
 
-- Đọc phiếu, đổi trạng thái thành `dang_lam` và ghi tên tài khoản ở dòng đầu tệp phiếu (commit đầu của nhánh).
+- **Khai báo nhận phiếu ngay sau bước 0** (quyết định 19/12 của chủ dự án; trước đó người làm chỉ báo khi đẩy mã, TL sửa phiếu mà không biết phiếu đã có người làm, ví dụ #399, #400 nộp kế hoạch theo phiếu cũ). Cổng `--gate bat-dau` đạt thì làm ngay, **trước khi đọc tài liệu, dựng môi trường hay viết mã**:
+  1. Kiểm chưa ai nhận: `gh pr list --state open --search "<mã-phiếu> in:title"`. Đã có PR mở của tài khoản khác thì dừng, báo chủ dự án; PR của chính bạn thì dùng bước `tiep-tuc`. PR tiêu đề bắt đầu `[Mô phỏng]` không tính là nhận ([mo-phong-phieu.md](mo-phong-phieu.md)): đọc báo cáo trong đó rồi nhận bình thường; TL đóng PR mô phỏng.
+  2. Tạo nhánh, commit đầu chỉ đổi tệp phiếu: trạng thái `dang_lam`, tên tài khoản ở trường **Nhận**.
+  3. Đẩy nhánh và mở **PR nháp** tiêu đề `<mã-phiếu> · <kết quả>`, thân PR theo mẫu (Tiến độ còn trống). Phiếu Cơ chế dùng chính PR này để nộp kế hoạch (§2).
+  4. Từ lúc này mọi thay đổi của TL cho phiếu đi qua bình luận trên PR, không sửa tệp phiếu trên `main` ([phieu-viec.md](phieu-viec.md) Sửa phiếu đã có người nhận).
+
+  **Tiếp tục phiên** (`tiep-tuc`) và **sửa theo góp ý** (`sua-gop-y`): sau bước 0, bình luận một dòng lên PR «Tiếp tục phiên · <tài khoản>» hoặc «Đang sửa theo góp ý vòng N · <tài khoản>» trước khi sửa, để TL và người duyệt biết PR đang có người làm.
 - Kiểm phiếu cần có trước đã `xong`. Chưa xong thì dừng, báo `bi_chan`.
 - **Kiểm điều kiện trước khi đọc** (08/12): `python3 tools/check_phieu_doc.py --gate bat-dau <mã-phiếu>` (bước khác xem [mục lục theo bước](muc-luc-doc-theo-buoc.md), Bước 0). Có dòng DỪNG thì không đọc tài liệu, không dựng môi trường, chỉ báo lý do.
 - **Đọc theo Mục lục đọc của phiếu** (08/12): đọc mục lục của bước (`--print-step bat-dau`) và của phiếu (`python3 tools/check_phieu_doc.py --print <mã-phiếu>`). Lệnh in đúng N mục, mỗi mục là một phần của tệp (mục, khối, dòng bảng), không phải cả tệp. Đọc đủ N/N mục trước khi sửa; không mở cả tệp tài liệu chỉ để tìm. Cần thêm một phần ngoài mục lục thì ghi phần đó và lý do vào Bàn giao. Ghi "Đã đọc N/N" vào Bàn giao.
