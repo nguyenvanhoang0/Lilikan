@@ -294,6 +294,103 @@ fn counts_the_specified_progress_and_backlog() {
     );
 }
 
+// Nghiệm thu P-M37: các mốc cao hơn góp vào mức đã đạt, lần chưa gắn vẫn tính đã đăng.
+#[test]
+fn counts_reached_stages_and_the_unbound_publication_in_the_sixty_chapter_story() {
+    let f = Fixture::new();
+    let target = create_target(&f.vault, f.story_id, "Đích", 3).unwrap();
+    let mut unbound = Vec::new();
+    let mut backlog = Vec::new();
+    for i in 1..=60 {
+        let (chapter, rev) = f.chapter();
+        let scope = f.scope(chapter, target, "vi");
+        match i {
+            1 => f.confirm(scope, "published", rev),
+            2 => {
+                f.confirm(scope, "edited", rev);
+                unbound.push(record_publication(&f.vault, scope, &[], 20).unwrap());
+            }
+            3..=32 => {
+                record_publication(&f.vault, scope, &[rev], 20).unwrap();
+            }
+            33..=48 => {
+                confirm_readiness(&f.vault, scope, rev, 15).unwrap();
+                backlog.push(chapter);
+            }
+            _ => f.confirm(scope, "draft_done", rev),
+        }
+    }
+    assert_eq!(
+        f.summary(target, "vi"),
+        ProgressSummary {
+            draft_done: 60,
+            edited: 48,
+            published: 32,
+            backlog,
+            unbound_publications: unbound,
+            ..ProgressSummary::default()
+        }
+    );
+}
+
+// Nghiệm thu P-M37: mốc xác nhận thẳng đủ để tính đã đăng khi chưa có lịch sử.
+#[test]
+fn counts_a_current_published_marker_without_publication_records() {
+    let f = Fixture::new();
+    let target = create_target(&f.vault, f.story_id, "Đích", 3).unwrap();
+    let (chapter, rev) = f.chapter();
+    let scope = f.scope(chapter, target, "vi");
+    f.confirm(scope, "published", rev);
+    assert!(list_publications(&f.vault, scope).unwrap().is_empty());
+    assert_eq!(f.summary(target, "vi").published, 1);
+    assert_eq!(f.summary(target, "en").published, 0);
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            let progress = current_progress(tx, f.context_id, chapter, "vi")?;
+            crate::foundation::n2_library::revoke_progress(tx, progress[0].progress_id, 20)
+        })
+        .unwrap();
+    assert_eq!(f.summary(target, "vi"), ProgressSummary::default());
+}
+
+// Nghiệm thu P-M37: trạng thái ở đích theo giờ của lần đăng, gỡ hoặc đăng lại.
+#[test]
+fn counts_the_latest_publication_kind_at_the_requested_target() {
+    let f = Fixture::new();
+    let target = create_target(&f.vault, f.story_id, "Đích", 3).unwrap();
+    let other_target = create_target(&f.vault, f.story_id, "Đích khác", 4).unwrap();
+    let (chapter, rev) = f.chapter();
+    let scope = f.scope(chapter, target, "vi");
+    let published = record_publication(&f.vault, scope, &[rev], 20).unwrap();
+    assert_eq!(f.summary(target, "vi").published, 1);
+    assert_eq!(f.summary(other_target, "vi").published, 0);
+
+    // V0 chưa có ca dùng gỡ và đăng lại, nên dựng các hàng đã commit theo DDL.
+    let append_record = |replaces: Uuid, kind: &str, now: i64, unbound: bool| {
+        let id = Uuid::new_v4();
+        f.vault.write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO pub_records (publication_id, context_id, chapter_id, target_id,
+                    language_tag, record_kind, replaces_publication_id, published_utc_ms, unbound)
+                 SELECT ?1, context_id, chapter_id, target_id, language_tag, ?2, publication_id, ?3, ?4
+                 FROM pub_records WHERE publication_id = ?5",
+                params![id.as_bytes(), kind, now, unbound, replaces.as_bytes()],
+            )?;
+            Ok(())
+        }).unwrap();
+        id
+    };
+    let removed = append_record(published, "unpublish", 40, false);
+    assert_eq!(f.summary(target, "vi").published, 0);
+
+    let republished = append_record(removed, "republish", 50, true);
+    append_record(published, "unpublish", 45, false);
+    let summary = f.summary(target, "vi");
+    assert_eq!(summary.published, 1);
+    assert_eq!(summary.unbound_publications, vec![republished]);
+    assert_eq!(f.summary(other_target, "vi").published, 0);
+}
+
 // Nghiệm thu P-M24: Chương 8/v2 đã đăng, v3 chờ cập nhật; v2 vẫn mở qua đúng revision.
 #[test]
 fn reports_an_update_separately_and_keeps_the_published_revision() {
@@ -627,7 +724,7 @@ fn latest_unbound_publication_defers_updates_and_old_binding_keeps_n2_marker() {
     }
 }
 
-// Nghiệm thu P-M24: bổ sung bản vào cùng ID, lưu thứ tự, và giữ lịch sử khi lỗi giữa chừng.
+// Nghiệm thu P-M37: gắn bản giữ thứ tự lịch sử, lấy Doc main làm mốc và hết báo chưa gắn.
 #[test]
 fn binds_exact_revisions_to_the_existing_publication_atomically() {
     let f = Fixture::new();
@@ -638,6 +735,10 @@ fn binds_exact_revisions_to_the_existing_publication_atomically() {
     let scope = f.scope(chapter, target, "vi");
     let publication = record_publication(&f.vault, scope, &[], 20).unwrap();
     let revisions = [second, first];
+    assert_eq!(
+        f.summary(target, "vi").unbound_publications,
+        vec![publication]
+    );
 
     f.vault.write(DbFile::Workspace, |tx| {
         tx.execute_batch(
@@ -667,6 +768,7 @@ fn binds_exact_revisions_to_the_existing_publication_atomically() {
 
     bind_publication(&f.vault, publication, &revisions, 30).unwrap();
     assert_eq!(f.unbound(publication), Some(false));
+    assert!(f.summary(target, "vi").unbound_publications.is_empty());
     assert_eq!(
         list_publications(&f.vault, scope).unwrap(),
         vec![Publication {
@@ -680,7 +782,8 @@ fn binds_exact_revisions_to_the_existing_publication_atomically() {
             let progress = current_progress(conn, scope.context_id, chapter, "vi")?;
             assert_eq!(progress.len(), 1);
             assert_eq!(progress[0].stage_code, "published");
-            assert_eq!(progress[0].revision_id, Some(second.revision_id));
+            assert_eq!(progress[0].revision_id, Some(first.revision_id));
+            assert_eq!(progress[0].confirmed_utc_ms, 30);
             Ok(())
         })
         .unwrap();

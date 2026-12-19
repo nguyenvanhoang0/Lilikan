@@ -35,7 +35,7 @@ MHT-02.
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
+- [x] Ca đỏ theo Nghiệm thu
 - [ ] Đếm theo mức và lần chưa gắn bản
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
