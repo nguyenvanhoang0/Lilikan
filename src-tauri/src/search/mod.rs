@@ -1,7 +1,6 @@
 //! Adapter IPC Tìm kiếm của kho đang mở (P-B29).
 
 mod wire;
-pub(crate) mod worker;
 
 use lilikan_core::{
     common::error::AppError,
@@ -41,17 +40,9 @@ pub(crate) async fn search_status(
 ) -> Result<SearchStatusRes, AppError> {
     let SearchStatusReq {} = req;
     let session = state.session()?;
-    spawn_blocking(move || {
-        let status = n5_search::search_status(&session.vault)?;
-        if status.updating
-            && let Some(error) = session.search_error()
-        {
-            return Err(error);
-        }
-        Ok(status.into())
-    })
-    .await
-    .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?
+    spawn_blocking(move || n5_search::search_status(&session.vault).map(SearchStatusRes::from))
+        .await
+        .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?
 }
 
 /// Giải lại mốc và vị trí từ hit, giữ nguyên mã trạng thái và mã lỗi của P-C15.

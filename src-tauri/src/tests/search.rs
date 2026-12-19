@@ -1,8 +1,4 @@
-use std::{
-    num::NonZeroU32,
-    thread,
-    time::{Duration, Instant},
-};
+use std::num::NonZeroU32;
 
 use lilikan_core::{
     common::id::OpId,
@@ -13,7 +9,6 @@ use lilikan_core::{
     },
 };
 use serde_json::json;
-use tauri::Manager;
 
 use super::{AppState, Harness};
 use crate::state::utc_now_ms;
@@ -39,23 +34,17 @@ fn search_status_reports_pending_work_without_draining_it() {
     lib_story_create(&vault, LibStoryCreateReq { op_id: OpId::new() }, now).unwrap();
     assert!(search_status(&vault).unwrap().updating);
 
-    // Dựng phiên trực tiếp, để chưa đánh thức bộ chạy nền trong lúc kiểm lệnh đọc.
+    // Dựng phiên với một sự kiện còn chờ để kiểm lệnh đọc trạng thái.
     let state = AppState::new(root.path().join("app"), Box::new(|| None), None);
     state.keep_session(opened.vault_id, vault.clone()).unwrap();
     let app = Harness::start(state);
-    let result = app.call("search_status", json!({}));
-    assert_eq!(result["generation"], json!(ready.generation));
-    assert_eq!(result["updating"], true);
+    for _ in 0..2 {
+        let result = app.call("search_status", json!({}));
+        assert_eq!(result["generation"], json!(ready.generation));
+        assert_eq!(result["updating"], true);
+    }
     assert!(search_status(&vault).unwrap().updating);
 
     let shelf = app.call("lib_shelf_list", json!({}));
     assert!(shelf["library_context_id"].is_string());
-    let session = app._app.state::<AppState>().session().unwrap();
-    session.request_search_update();
-    // Chỉ lượt nền được tiến con trỏ sau khi được đánh thức.
-    let deadline = Instant::now() + Duration::from_secs(5);
-    while search_status(&vault).unwrap().updating && Instant::now() < deadline {
-        thread::sleep(Duration::from_millis(10));
-    }
-    assert_eq!(app.call("search_status", json!({}))["updating"], false);
 }

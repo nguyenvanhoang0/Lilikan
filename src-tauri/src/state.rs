@@ -3,7 +3,7 @@
 
 use std::{
     path::PathBuf,
-    sync::{Arc, Mutex, MutexGuard, OnceLock},
+    sync::{Arc, Mutex, MutexGuard},
     time::{Instant, SystemTime, UNIX_EPOCH},
 };
 
@@ -17,10 +17,7 @@ use lilikan_core::{
 };
 use uuid::Uuid;
 
-use crate::{
-    journal::{Clock, Journal, Timing},
-    search::worker::SearchWorker,
-};
+use crate::journal::{Clock, Journal, Timing};
 
 /// Hộp chọn thư mục kho. Bản chạy thật mở hộp thoại hệ điều hành; bộ thử cấp thư mục tạm.
 pub(crate) type FolderPicker = Box<dyn Fn() -> Option<PathBuf> + Send + Sync>;
@@ -40,27 +37,9 @@ pub(crate) struct Session {
     pub(crate) edit_grant: Mutex<Option<EditGrant>>,
     /// Bộ ghi phiên của lần mở kho này (P-B12); rỗng khi kho chỉ đọc hoặc không mở được luồng.
     pub(crate) journal: Option<Journal>,
-    search: OnceLock<Result<SearchWorker, AppError>>,
 }
 
 impl Session {
-    /// Đánh thức N5 sau commit mà không kéo dài thời gian trả lệnh ghi.
-    pub(crate) fn request_search_update(&self) {
-        if !self.vault.is_read_only()
-            && let Ok(worker) = self.search.get_or_init(SearchWorker::start)
-        {
-            worker.request(&self.vault);
-        }
-    }
-
-    /// Lỗi gần nhất của bộ nhận; lệnh đọc không giữ khóa qua lượt cập nhật.
-    pub(crate) fn search_error(&self) -> Option<AppError> {
-        self.search.get().and_then(|worker| match worker {
-            Ok(worker) => worker.error(),
-            Err(error) => Some(error.clone()),
-        })
-    }
-
     pub(crate) fn lock_grant(&self) -> Result<MutexGuard<'_, Option<EditGrant>>, AppError> {
         self.edit_grant
             .lock()
@@ -144,7 +123,6 @@ impl AppState {
                 vault,
                 edit_grant: Mutex::new(None),
                 journal,
-                search: OnceLock::new(),
             }));
         }
         Ok(())
