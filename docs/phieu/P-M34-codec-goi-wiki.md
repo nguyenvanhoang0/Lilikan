@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (bị chặn tới khi phiếu này gộp, chủ dự án chốt 18/12 20:30), [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md) (thẻ «Đã sao lưu»), [P-M15](P-M15-dau-wiki-dung-chung-cho-sao-luu.md) (dấu Wiki mở rộng).
 - **Bản sửa của** Không có. Mở 18/12 theo lượt kiểm 22:30 17/12 (🔴 sao lưu chưa mang dữ liệu mô-đun): trong `crates/` và `src-tauri/` chưa có `PackageCodec` hay `RestoreCodec` thật nào ngoài bộ thử.
 
-- **Làn** D · **Bước** Đợt 2 (2c) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 2 (2c) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md), [P-M13](P-M13-nap-ho-so-wiki-tu-goi-v2.md), [P-M14](P-M14-nap-ho-so-wiki-dong-so-co-san-va-bo-doc-chat.md), [P-M15](P-M15-dau-wiki-dung-chung-cho-sao-luu.md), [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md) đã gộp); **Mở khóa** P-B24
 
 ## Mục lục đọc
