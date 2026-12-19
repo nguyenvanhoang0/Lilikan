@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M34`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M34`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 25–125 | 25–125 | 457 |
 | 2 | `crates/lilikan-core/src/modules/m02_wiki/restore.rs` | dòng 1–116 | 1–116 | 395 |
-| 3 | `crates/lilikan-core/src/modules/m02_wiki/shared_stamp.rs` | dòng 1–62 | 1–62 | 273 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/shared_stamp.rs` | dòng 1–86 | 1–86 | 415 |
 | 4 | `docs/phieu/P-M15-dau-wiki-dung-chung-cho-sao-luu.md` | Hợp đồng | 30–37 | 293 |
 | 5 | `docs/phieu/P-M32-codec-y-tuong-trong-goi.md` | Bất biến | 25–31 | 175 |
 
