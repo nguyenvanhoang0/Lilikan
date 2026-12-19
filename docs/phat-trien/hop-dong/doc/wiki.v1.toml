@@ -39,6 +39,7 @@ mo_ta = """
 Đếm theo lần gắn hiện hành của neo trong Doc, bỏ lần lost. Có revision_id thì chỉ xét lần hiện hành ở đúng revision đó. Một lần fuzzy đã gắn vào vị trí duy nhất được xét như relinked.
 Mỗi neo dùng quyết định Wiki mới nhất trong cùng ngữ cảnh có binding_no không vượt lần hiện hành. Chỉ quyết định confirmed được tính, mỗi neo tối đa một liên kết. binding_no của quyết định là căn cứ xác nhận, giữ qua lần gắn lại.
 Đi theo chuyển hướng gộp rồi cộng theo ID đích. Bỏ purged_stub, giữ hồ sơ đã Lưu trữ. Xếp link_count giảm dần rồi profile_id tăng dần. Wiki tắt ở phạm vi của Doc trả contract.provider_off.
+Doc không tồn tại hoặc thiếu phạm vi trả notfound.object. Doc hợp lệ không có liên kết phù hợp trả [].
 """
 tham_so = { doc_id = "Id", revision_id = "Id?" }
 ket_qua = "LinkedProfile[]"

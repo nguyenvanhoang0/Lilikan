@@ -2,12 +2,12 @@ use super::{WikiReadProvider, create, provider, validate_output};
 use crate::{
     common::{
         error::AppError,
-        id::{OpId, StoryId},
+        id::{ContextId, OpId, StoryId},
     },
     contracts::{fixture::FixtureProvider, wiki::v1::*},
     foundation::{
         n1_vault::{archive::ArchiveOperation, storage::DbFile},
-        n3_editor::anchor,
+        n3_editor::{DocKind, EdDocCreateReq, anchor, create_doc},
         n6_framework::configuration::{ModuleLevel, ScopeTarget},
     },
     modules::m02_wiki::{
@@ -24,6 +24,7 @@ const DOC: Uuid = Uuid::from_u128(0x14);
 const CONTEXT: Uuid = Uuid::from_u128(0x11);
 const ORIGINAL_REVISION: Uuid = Uuid::from_u128(0x16);
 const ORIGINAL_ANCHOR: Uuid = Uuid::from_u128(0x17);
+const EMPTY_DOC: Uuid = Uuid::from_u128(0x503);
 const OWNER: &str = "m04_tl";
 
 fn add_revision(tx: &Transaction<'_>, revision: Uuid) -> Result<(), AppError> {
@@ -117,6 +118,14 @@ fn assert_linked(
     revision_id: Option<Uuid>,
     expected: &[(Uuid, i64)],
 ) -> Result<(), AppError> {
+    assert_linked_request(tx, request(revision_id), expected)
+}
+
+fn assert_linked_request(
+    tx: &Transaction<'_>,
+    request: LinkedProfilesRequest,
+    expected: &[(Uuid, i64)],
+) -> Result<(), AppError> {
     let expected: Vec<_> = expected
         .iter()
         .map(|&(profile_id, link_count)| LinkedProfile {
@@ -124,11 +133,10 @@ fn assert_linked(
             link_count,
         })
         .collect();
-    let request = request(revision_id);
     let actual = provider().linked_profiles(tx, request.clone())?;
-    assert_eq!(actual, expected, "Revision {revision_id:?}");
+    assert_eq!(actual, expected, "Request {request:?}");
     let fixture = FixtureProvider::new()?.linked_profiles(&(), request)?;
-    assert_eq!(fixture, expected, "Fixture revision {revision_id:?}");
+    assert_eq!(fixture, expected);
     for result in [actual, fixture] {
         validate_output(
             json!({"type":"array","items":{"$ref":"#/$defs/LinkedProfile"}}),
@@ -347,6 +355,87 @@ fn linked_profiles_reports_provider_off_even_with_no_matching_links() {
                 "contract.provider_off"
             );
             Ok(())
+        })
+        .unwrap();
+}
+
+#[test]
+fn linked_profiles_returns_notfound_for_an_unknown_doc() {
+    // Nghiệm thu P-M33 theo TL: ID Doc chưa tồn tại trả lỗi.
+    let (_dir, vault) = sample_vault();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            let request = LinkedProfilesRequest {
+                doc_id: EMPTY_DOC,
+                revision_id: None,
+            };
+            assert_eq!(
+                provider().linked_profiles(tx, request).unwrap_err().code,
+                "notfound.object"
+            );
+            Ok(())
+        })
+        .unwrap();
+}
+
+#[test]
+fn linked_profiles_returns_notfound_when_doc_scope_is_missing() {
+    // Nghiệm thu P-M33 theo TL: có Doc nhưng thiếu phạm vi sở hữu cũng trả lỗi.
+    let (_dir, vault) = sample_vault();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            assert_eq!(
+                tx.execute(
+                    "UPDATE objects SET owner_scope_id = NULL WHERE object_id = ?1",
+                    [DOC.as_bytes()],
+                )?,
+                1
+            );
+            assert_eq!(
+                provider()
+                    .linked_profiles(tx, request(None))
+                    .unwrap_err()
+                    .code,
+                "notfound.object"
+            );
+            Ok(())
+        })
+        .unwrap();
+}
+
+#[test]
+fn linked_profiles_returns_empty_for_an_unlinked_doc_in_the_same_context() {
+    // Hồi quy P-M33, xanh trên mã cũ: liên kết của Doc thứ nhất không sang Doc thứ hai.
+    let (_dir, vault) = sample_vault();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            let empty = create_doc(
+                tx,
+                EdDocCreateReq {
+                    op_id: OpId(EMPTY_DOC),
+                    context_id: ContextId(CONTEXT),
+                    volume_id: None,
+                    title: "Chương chưa gắn".into(),
+                    doc_kind: DocKind::Prose,
+                    language_tag: "vi".into(),
+                },
+            )?;
+            let linked = provider().linked_profiles(tx, request(None))?;
+            assert_eq!(
+                linked,
+                [LinkedProfile {
+                    profile_id: OTHER_PROFILE,
+                    link_count: 1
+                }]
+            );
+            assert_linked_request(
+                tx,
+                LinkedProfilesRequest {
+                    doc_id: empty.doc_id.0,
+                    revision_id: None,
+                },
+                &[],
+            )
         })
         .unwrap();
 }

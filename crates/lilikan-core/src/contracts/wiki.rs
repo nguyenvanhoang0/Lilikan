@@ -182,6 +182,7 @@ pub mod v1 {
 
         /// Đếm neo có quyết định mới nhất là xác nhận, theo lần gắn hiện hành chưa mất.
         /// Gộp theo ID đích, xếp số giảm dần rồi ID tăng dần. Wiki tắt trả `contract.provider_off`.
+        /// Doc thiếu hoặc chưa xác định phạm vi trả `notfound.object`.
         fn linked_profiles(
             &self,
             tx: &Tx,

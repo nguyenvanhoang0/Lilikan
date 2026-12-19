@@ -247,9 +247,8 @@ impl WikiProvider<Connection> for WikiReadProvider {
         conn: &Connection,
         request: LinkedProfilesRequest,
     ) -> Result<Vec<LinkedProfile>, AppError> {
-        let Some(scope) = owner_scope(conn, request.doc_id, "doc")? else {
-            return Ok(Vec::new());
-        };
+        let scope = owner_scope(conn, request.doc_id, "doc")?
+            .ok_or_else(|| AppError::new("notfound.object"))?;
         require_provider(conn, scope)?;
 
         // Chọn quyết định trước khi lọc từ chối để không làm sống lại xác nhận cũ.

@@ -224,6 +224,14 @@
     "revision_id": "00000000-0000-0000-0000-000000000104"
    },
    "ket_qua": []
+  },
+  {
+   "phuong_thuc": "linked_profiles",
+   "tham_so": {
+    "doc_id": "00000000-0000-0000-0000-000000000503",
+    "revision_id": null
+   },
+   "ket_qua": []
   }
  ]
 }

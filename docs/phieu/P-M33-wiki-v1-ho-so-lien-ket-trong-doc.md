@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M33`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M33`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phat-trien/hop-dong/doc/wiki.v1.toml` | dòng 1–35 | 1–35 | 276 |
-| 2 | `crates/lilikan-core/src/contracts/wiki.rs` | dòng 150–183 | 150–183 | 207 |
+| 1 | `docs/phat-trien/hop-dong/doc/wiki.v1.toml` | dòng 6–52 | 6–52 | 399 |
+| 2 | `crates/lilikan-core/src/contracts/wiki.rs` | dòng 152–211 | 152–211 | 348 |
 | 3 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 115–126 | 115–126 | 65 |
 | 4 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 30–62 | 30–62 | 177 |
 
@@ -39,6 +39,7 @@ Chương 3 (Doc D, revision r7) có liên kết xác nhận tới Hạnh (hai ch
 - [Quyết định TL trên PR #395](https://github.com/nguyenvanhoang0/Lilikan/pull/395#issuecomment-7843368907). Với mỗi `anchor_id` và ngữ cảnh của neo, lấy quyết định Wiki gần nhất có `binding_no` không vượt lần hiện hành rồi kiểm `confirm_code = 'confirmed'`. Từ chối mới hơn che xác nhận cũ. Tính tối đa một liên kết mỗi neo. `wiki_text_links.binding_no` giữ căn cứ xác nhận. Gắn lại qua P-A33 giữ liên kết mà không cần thêm hàng Wiki. Lần `fuzzy` đã ghi cho một vị trí duy nhất được tính. Ứng viên mơ hồ còn ở «Cần gắn lại» không được tính.
 - `profile_id` là ID hiện hành sau gộp; hai ID cùng đích gộp thành một dòng, cộng số liên kết. Đích là `purged_stub` thì bỏ. Hồ sơ đã Lưu trữ vẫn trả; bên đọc tự lọc theo `lifecycle` của `profile_get`.
 - Wiki tắt: `contract.provider_off` như các phương thức khác.
+- Doc không tồn tại hoặc không xác định được phạm vi trả `notfound.object`. Doc hợp lệ không có liên kết phù hợp trả `[]`. [Quyết định TL trên PR #395](https://github.com/nguyenvanhoang0/Lilikan/pull/395#issuecomment-7844886636)
 - `nguon` trong `wiki.v1.toml` ghi đủ cột đọc; `kiem_hop_dong.py` phải đạt.
 - Dữ liệu thật trái với hợp đồng này (ví dụ liên kết không đi theo lần gắn hiện hành) thì dừng và hỏi TL.
 
@@ -62,6 +63,8 @@ MHT-02, MHT-05.
 - [x] Quyết định từ chối mới hơn che xác nhận cũ. Xác nhận hai lần trên cùng neo chỉ tính một liên kết, kể cả khi lần gắn hiện hành là `fuzzy` đã ghi.
 - [x] Hồ sơ đích bị xóa vĩnh viễn: không có dòng.
 - [x] Wiki tắt: `contract.provider_off`.
+- [x] Doc không tồn tại hoặc thiếu phạm vi trả `notfound.object`.
+- [x] Doc hợp lệ chưa có liên kết trả `[]`, kể cả khi Doc khác cùng ngữ cảnh có liên kết xác nhận.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
   - Bộ kiểm tại máy đạt. Kết quả CI theo commit hiện hành trên [PR #395](https://github.com/nguyenvanhoang0/Lilikan/pull/395/checks).
 
