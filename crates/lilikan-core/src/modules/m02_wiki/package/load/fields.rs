@@ -1,0 +1,202 @@
+//! Hòa giải định nghĩa và tùy chọn trong phạm vi đích, rồi giữ ref hợp lệ.
+
+use rusqlite::{OptionalExtension, Transaction, params};
+use serde_json::Value;
+use uuid::Uuid;
+
+use super::{
+    super::records::{Attribute, FieldOption, Profile, RefState, Reference},
+    PROFILE_KIND, unreadable,
+};
+use crate::{
+    common::error::AppError,
+    foundation::n2_library::{
+        review::{WikiRefReview, enqueue_wiki_ref_review},
+        shared_refs::add_shared_ref,
+    },
+};
+
+pub(super) fn load(
+    tx: &Transaction<'_>,
+    profile: &Profile,
+    field: &Attribute,
+) -> Result<(), AppError> {
+    let scope = profile.owner_scope_id.as_bytes();
+    let definition = &field.definition;
+    let local: Option<String> = tx
+        .query_row(
+            "SELECT value_kind FROM wiki_attribute_defs WHERE scope_id=?1 AND attribute_code=?2",
+            params![scope, field.attribute_code],
+            |row| row.get(0),
+        )
+        .optional()?;
+    match local {
+        Some(kind) if kind != definition.value_kind => {
+            return Err(AppError::new("conflict.state").with_detail(format!(
+                "Wiki attribute definition has a different value kind: {}",
+                field.attribute_code
+            )));
+        }
+        Some(_) => {}
+        None => {
+            tx.execute(
+                "INSERT INTO wiki_attribute_defs (scope_id,attribute_code,name,value_kind,ref_kind,unit,
+                   function_key,time_varying,hidden,builtin,sort,created_utc_ms)
+                 VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12)",
+                params![scope,field.attribute_code,definition.name,definition.value_kind,definition.ref_kind,
+                    definition.unit,definition.function_key,definition.time_varying,definition.hidden,
+                    definition.builtin,definition.sort,definition.created_utc_ms],
+            )?;
+        }
+    }
+
+    let value = match &field.option {
+        Some(option) => {
+            Value::String(resolve_option(tx, scope, &field.attribute_code, option)?.to_string())
+        }
+        None => field.value.clone(),
+    };
+    tx.execute(
+        "INSERT INTO wiki_attributes (attribute_id,profile_id,section_code,attribute_code,value,position,updated_utc_ms)
+         VALUES (?1,?2,?3,?4,?5,?6,?7)",
+        params![field.attribute_id.as_bytes(),profile.id.as_bytes(),field.section_code,field.attribute_code,
+            value.to_string(),field.position,field.updated_utc_ms],
+    )?;
+
+    let mut missing = Vec::new();
+    for link in &field.refs {
+        if load_reference(tx, profile, field.attribute_id, link)? {
+            missing.push(link.target_id);
+        }
+    }
+    if let Some(&first) = missing.first() {
+        enqueue_wiki_ref_review(
+            tx,
+            &WikiRefReview {
+                scope_id: profile.owner_scope_id,
+                owner_id: profile.id,
+                attribute_id: field.attribute_id,
+                purged_profile_id: first,
+                referenced_profiles: &missing,
+            },
+            field.updated_utc_ms,
+        )?;
+    }
+    Ok(())
+}
+
+fn resolve_option(
+    tx: &Transaction<'_>,
+    scope: &[u8; 16],
+    code: &str,
+    option: &FieldOption,
+) -> Result<Uuid, AppError> {
+    let mut query = tx.prepare_cached(
+        "SELECT option_id FROM wiki_attribute_options WHERE scope_id=?1 AND attribute_code=?2 AND name=?3 ORDER BY option_id LIMIT 2",
+    )?;
+    let mut rows = query.query(params![scope, code, option.name])?;
+    if let Some(row) = rows.next()? {
+        let id = Uuid::from_bytes(row.get(0)?);
+        if rows.next()?.is_some() {
+            return Err(
+                AppError::new("conflict.state").with_detail("Wiki field option name is ambiguous")
+            );
+        }
+        return Ok(id);
+    }
+    tx.execute(
+        "INSERT INTO wiki_attribute_options (option_id,scope_id,attribute_code,name,sort,hidden,builtin)
+         VALUES (?1,?2,?3,?4,?5,?6,?7)",
+        params![option.option_id.as_bytes(),scope,code,option.name,option.sort,option.hidden,option.builtin],
+    )?;
+    Ok(option.option_id)
+}
+
+fn load_reference(
+    tx: &Transaction<'_>,
+    profile: &Profile,
+    attribute: Uuid,
+    link: &Reference,
+) -> Result<bool, AppError> {
+    let target = tx
+        .query_row(
+            "SELECT o.kind,o.lifecycle,o.presence,s.scope_kind,
+            EXISTS(SELECT 1 FROM wiki_profiles WHERE profile_id=o.object_id)
+         FROM objects o LEFT JOIN scopes s ON s.scope_id=o.owner_scope_id WHERE o.object_id=?1",
+            [link.target_id.as_bytes()],
+            |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, String>(2)?,
+                    row.get::<_, Option<String>>(3)?,
+                    row.get::<_, bool>(4)?,
+                ))
+            },
+        )
+        .optional()?;
+    let Some((kind, lifecycle, presence, owner_kind, has_profile)) = target else {
+        // Chỉ N1 ghi sổ đối tượng. Ca vắng cần API ghi dấu của N1 trước khi thêm ref.
+        let reason = match link.state {
+            RefState::OutsidePackage | RefState::PurgedStub => {
+                "Wiki reference requires an N1 object placeholder"
+            }
+            _ => "Wiki reference requires its profile before loading",
+        };
+        return Err(unreadable(format!("{reason}: {}", link.target_id)));
+    };
+    if kind != PROFILE_KIND {
+        return Err(
+            AppError::new("db.integrity").with_detail("Wiki reference target has a different kind")
+        );
+    }
+    let missing = lifecycle == "purged_stub" || presence != "present";
+    if !missing && !has_profile {
+        return Err(unreadable("Wiki reference target is missing profile data"));
+    }
+    if !missing
+        && (link.state == RefState::Library || owner_kind.as_deref() == Some("library"))
+        && tx
+            .prepare_cached("SELECT 1 FROM scopes WHERE scope_id=?1 AND scope_kind='story'")?
+            .exists([profile.owner_scope_id.as_bytes()])?
+    {
+        add_shared_ref(
+            tx,
+            profile.owner_scope_id,
+            link.target_id,
+            PROFILE_KIND,
+            profile.updated_utc_ms,
+        )?;
+    }
+    tx.execute(
+        "INSERT INTO wiki_attribute_refs (attribute_id,position,target_id,target_kind) VALUES (?1,?2,?3,?4)",
+        params![attribute.as_bytes(),link.position,link.target_id.as_bytes(),link.target_kind],
+    )?;
+    Ok(missing)
+}
+
+pub(super) fn equivalent(source: &[Attribute], target: &[Attribute]) -> bool {
+    source.len() == target.len()
+        && source.iter().zip(target).all(|(left, right)| {
+            left.attribute_id == right.attribute_id
+                && left.section_code == right.section_code
+                && left.attribute_code == right.attribute_code
+                && left.position == right.position
+                && left.updated_utc_ms == right.updated_utc_ms
+                && left.definition.value_kind == right.definition.value_kind
+                && match (&left.option, &right.option) {
+                    (Some(left), Some(right)) => left.name == right.name,
+                    (None, None) => left.value == right.value,
+                    _ => false,
+                }
+                && left
+                    .refs
+                    .iter()
+                    .map(ref_key)
+                    .eq(right.refs.iter().map(ref_key))
+        })
+}
+
+fn ref_key(link: &Reference) -> (i64, Uuid, &str) {
+    (link.position, link.target_id, &link.target_kind)
+}

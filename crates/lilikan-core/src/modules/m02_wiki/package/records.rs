@@ -1,0 +1,354 @@
+//! Các bản ghi v1 và phép kiểm độc lập từng bản ghi trước khi dựng vùng tạm.
+
+use std::collections::BTreeSet;
+
+use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use serde_json::Value;
+use uuid::Uuid;
+
+use super::super::{PROFILE_KIND, WikiProfileRecord, definition::ValueKind, lifecycle::MovedLinks};
+use crate::common::{UtcMs, error::AppError};
+
+pub(super) const VERSION: u64 = 1;
+pub(super) const CATALOG: &str = "wiki_catalog";
+pub(super) const MERGE: &str = "wiki_merge";
+
+pub(super) enum Record {
+    Profile(WikiProfileRecord, Box<Profile>),
+    Catalog(Catalog),
+    Merge(Merge),
+}
+
+impl Record {
+    pub(super) fn decode(value: &Value) -> Result<Self, AppError> {
+        if value["codec_version"].as_u64() != Some(VERSION) {
+            return Err(unreadable("Unsupported Wiki codec version"));
+        }
+        match value["kind"].as_str() {
+            Some(PROFILE_KIND) => {
+                let base = WikiProfileRecord::from_package_record(value)?;
+                let mut profile: Profile = decode(value)?;
+                if let Some(fields) = value.as_object()
+                    && [
+                        "types",
+                        "names",
+                        "sections",
+                        "attributes",
+                        "tags",
+                        "redirects",
+                        "summary",
+                        "body_doc_id",
+                        "cover_asset_id",
+                    ]
+                    .iter()
+                    .any(|key| fields.contains_key(*key))
+                {
+                    if ["summary", "body_doc_id", "cover_asset_id"]
+                        .iter()
+                        .any(|key| !fields.contains_key(*key))
+                    {
+                        return Err(unreadable("Missing extended Wiki profile field"));
+                    }
+                    let mut details: Details = decode(value)?;
+                    details.validate(&profile.profile_type)?;
+                    details.sort();
+                    profile.details = Some(details);
+                }
+                Ok(Self::Profile(base, Box::new(profile)))
+            }
+            Some(CATALOG) => {
+                let data: Catalog = decode(value)?;
+                unique(data.types.iter().map(|item| &item.type_code))?;
+                unique(data.sections.iter().map(|item| &item.section_code))?;
+                Ok(Self::Catalog(data))
+            }
+            Some(MERGE) => {
+                let row: Merge = decode(value)?;
+                if row.kept_profile_id == row.merged_profile_id
+                    || !row.field_choices.is_object()
+                    || !row.dropped.is_array()
+                {
+                    return Err(unreadable("Invalid Wiki merge"));
+                }
+                let _: MovedLinks = decode(&row.moved_links)?;
+                Ok(Self::Merge(row))
+            }
+            _ => Err(unreadable("Unknown Wiki record kind")),
+        }
+    }
+}
+
+#[derive(Debug, Deserialize, PartialEq, Serialize)]
+pub(super) struct Profile {
+    pub id: Uuid,
+    pub owner_scope_id: Uuid,
+    pub title: String,
+    pub profile_type: String,
+    pub created_utc_ms: UtcMs,
+    pub updated_utc_ms: UtcMs,
+    #[serde(skip_deserializing, flatten)]
+    pub details: Option<Details>,
+}
+
+#[derive(Debug, Deserialize, PartialEq, Serialize)]
+pub(super) struct Details {
+    pub summary: Option<String>,
+    pub body_doc_id: Option<Uuid>,
+    pub cover_asset_id: Option<Uuid>,
+    pub types: Vec<String>,
+    pub names: Vec<Name>,
+    pub sections: Vec<Section>,
+    pub attributes: Vec<Attribute>,
+    pub tags: Vec<Tag>,
+    pub redirects: Vec<Redirect>,
+}
+
+impl Details {
+    fn sort(&mut self) {
+        self.types.sort();
+        self.names.sort_by_key(|item| item.name_id);
+        self.sections
+            .sort_by(|left, right| left.section_code.cmp(&right.section_code));
+        self.attributes.sort_by_key(|item| item.attribute_id);
+        for item in &mut self.attributes {
+            item.refs.sort_by_key(|link| link.position);
+        }
+        self.tags.sort_by(|left, right| left.name.cmp(&right.name));
+        self.redirects.sort_by_key(|item| item.from_profile_id);
+    }
+
+    fn validate(&self, primary_type: &str) -> Result<(), AppError> {
+        unique(self.types.iter())?;
+        unique(self.names.iter().map(|item| item.name_id))?;
+        unique(self.sections.iter().map(|item| &item.section_code))?;
+        unique(self.attributes.iter().map(|item| item.attribute_id))?;
+        unique(self.tags.iter().map(|item| &item.name))?;
+        unique(self.redirects.iter().map(|item| item.from_profile_id))?;
+        if !self.types.iter().any(|kind| kind == primary_type)
+            || self.names.iter().any(|name| {
+                !matches!(
+                    name.name_role.as_str(),
+                    "primary" | "alias" | "title" | "nickname" | "translated"
+                ) || !matches!(
+                    name.review_code.as_str(),
+                    "confirmed" | "pending" | "rejected"
+                )
+            })
+            || self
+                .sections
+                .iter()
+                .any(|item| item.parent_section_code.as_ref() == Some(&item.section_code))
+        {
+            return Err(unreadable("Invalid Wiki profile details"));
+        }
+        for item in &self.attributes {
+            item.validate()?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Deserialize, PartialEq, Serialize)]
+pub(super) struct Name {
+    pub name_id: Uuid,
+    pub language_tag: String,
+    pub name_text: String,
+    pub name_role: String,
+    pub review_code: String,
+}
+
+#[derive(Debug, Deserialize, PartialEq, Serialize)]
+pub(super) struct Section {
+    pub section_code: String,
+    pub name: Option<String>,
+    pub parent_section_code: Option<String>,
+    pub position: i64,
+    #[serde(with = "flag")]
+    pub collapsed: bool,
+    #[serde(with = "flag")]
+    pub hidden: bool,
+}
+
+#[derive(Debug, Deserialize, PartialEq, Serialize)]
+pub(super) struct Attribute {
+    pub attribute_id: Uuid,
+    pub section_code: String,
+    pub attribute_code: String,
+    pub value: Value,
+    pub position: i64,
+    pub updated_utc_ms: UtcMs,
+    pub definition: Definition,
+    pub option: Option<FieldOption>,
+    pub refs: Vec<Reference>,
+}
+
+impl Attribute {
+    fn validate(&self) -> Result<(), AppError> {
+        let kind = ValueKind::parse(&self.definition.value_kind)
+            .map_err(|_| unreadable("Unknown Wiki field value kind"))?;
+        unique(self.refs.iter().map(|item| item.position))?;
+        if self
+            .refs
+            .iter()
+            .any(|item| item.target_kind != PROFILE_KIND)
+            || (kind != ValueKind::Ref && !self.refs.is_empty())
+            || (kind == ValueKind::Option) != self.option.is_some()
+            || self.definition.ref_kind.as_deref()
+                != (kind == ValueKind::Ref).then_some(PROFILE_KIND)
+        {
+            return Err(unreadable("Invalid Wiki field dependencies"));
+        }
+        let value_valid = match kind {
+            ValueKind::Text | ValueKind::Date => self.value.is_string(),
+            ValueKind::Number => self.value.is_number(),
+            ValueKind::Option => self.option.as_ref().is_some_and(|option| {
+                self.value.as_str().and_then(|id| Uuid::parse_str(id).ok())
+                    == Some(option.option_id)
+            }),
+            ValueKind::Ref => self.value.as_array().is_some_and(Vec::is_empty),
+        };
+        if !value_valid {
+            return Err(unreadable("Invalid Wiki attribute value"));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Deserialize, PartialEq, Serialize)]
+pub(super) struct Definition {
+    pub name: String,
+    pub value_kind: String,
+    pub ref_kind: Option<String>,
+    pub unit: Option<String>,
+    pub function_key: Option<String>,
+    #[serde(with = "flag")]
+    pub time_varying: bool,
+    #[serde(with = "flag")]
+    pub hidden: bool,
+    #[serde(with = "flag")]
+    pub builtin: bool,
+    pub sort: i64,
+    pub created_utc_ms: UtcMs,
+}
+
+#[derive(Debug, Deserialize, PartialEq, Serialize)]
+pub(super) struct FieldOption {
+    pub option_id: Uuid,
+    pub name: String,
+    pub sort: i64,
+    #[serde(with = "flag")]
+    pub hidden: bool,
+    #[serde(with = "flag")]
+    pub builtin: bool,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum RefState {
+    InPackage,
+    Library,
+    OutsidePackage,
+    PurgedStub,
+}
+
+#[derive(Debug, Deserialize, PartialEq, Serialize)]
+pub(super) struct Reference {
+    pub position: i64,
+    pub target_id: Uuid,
+    pub target_kind: String,
+    pub state: RefState,
+}
+
+#[derive(Debug, Deserialize, PartialEq, Serialize)]
+pub(super) struct Tag {
+    pub tag_id: Uuid,
+    pub name: String,
+    pub color: Option<String>,
+    #[serde(with = "flag")]
+    pub builtin: bool,
+    #[serde(with = "flag")]
+    pub hidden: bool,
+}
+
+#[derive(Debug, Deserialize, PartialEq, Serialize)]
+pub(super) struct Redirect {
+    pub from_profile_id: Uuid,
+    pub merge_id: Uuid,
+}
+
+#[derive(Debug, Deserialize, PartialEq, Serialize)]
+pub(super) struct Merge {
+    pub id: Uuid,
+    pub kept_profile_id: Uuid,
+    pub merged_profile_id: Uuid,
+    pub field_choices: Value,
+    pub moved_links: Value,
+    pub dropped: Value,
+    pub merged_utc_ms: UtcMs,
+    pub undone_utc_ms: Option<UtcMs>,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub(super) struct Catalog {
+    pub id: Uuid,
+    pub owner_scope_id: Uuid,
+    pub types: Vec<TypeCatalog>,
+    pub sections: Vec<SectionCatalog>,
+}
+
+#[derive(Debug, Deserialize, PartialEq, Serialize)]
+pub(super) struct TypeCatalog {
+    pub type_code: String,
+    pub name: String,
+    #[serde(with = "flag")]
+    pub builtin: bool,
+    #[serde(with = "flag")]
+    pub hidden: bool,
+}
+
+#[derive(Debug, Deserialize, PartialEq, Serialize)]
+pub(super) struct SectionCatalog {
+    pub section_code: String,
+    pub name: String,
+    pub applies_to: Vec<String>,
+    pub feature_key: Option<String>,
+    #[serde(with = "flag")]
+    pub builtin: bool,
+    pub sort: i64,
+}
+
+pub(super) fn decode<T: DeserializeOwned>(value: &Value) -> Result<T, AppError> {
+    T::deserialize(value).map_err(|error| unreadable(format!("Invalid Wiki record: {error}")))
+}
+
+pub(super) fn unreadable(message: impl Into<String>) -> AppError {
+    AppError::new("io.unreadable").with_detail(message.into())
+}
+
+fn unique<T: Ord>(keys: impl Iterator<Item = T>) -> Result<(), AppError> {
+    let mut seen = BTreeSet::new();
+    for key in keys {
+        if !seen.insert(key) {
+            return Err(unreadable("Duplicate Wiki record field"));
+        }
+    }
+    Ok(())
+}
+
+mod flag {
+    use serde::{Deserialize, Deserializer, Serializer};
+
+    pub(super) fn serialize<S: Serializer>(value: &bool, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_u8(u8::from(*value))
+    }
+
+    pub(super) fn deserialize<'de, D: Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<bool, D::Error> {
+        match u8::deserialize(deserializer)? {
+            0 => Ok(false),
+            1 => Ok(true),
+            _ => Err(serde::de::Error::custom("Expected a SQLite flag of 0 or 1")),
+        }
+    }
+}
