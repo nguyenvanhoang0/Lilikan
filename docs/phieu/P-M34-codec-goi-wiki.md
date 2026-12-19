@@ -61,7 +61,7 @@ MHT-02, MHT-05.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Codec chụp, kiểm, nạp; mở rộng dấu
 - [ ] Bộ kiểm đầy đủ, Bàn giao
@@ -76,3 +76,15 @@ MHT-02, MHT-05.
 Liên kết trong chữ (`wiki_text_links`, cần neo N3 đi qua gói), căn cứ và nguồn (`wiki_citations`, `wiki_sources`), chỗ đặt, gợi ý và duyệt sau Chương (`wiki_placements`, `wiki_suggestion_marks`, `wiki_chapter_reviews`, `wiki_adoptions`): phiếu codec sau. Codec của M1 (P-M32), M3, M4. Lệnh Tauri; giao diện.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 5/5 mục phiếu + 1/1 mục Rust. Đọc thêm các mục làm việc của P-M34 để lập kế hoạch, mục «Phiếu Cơ chế» và khung «Bàn giao» của `phieu-viec.md`, mẫu PR và dòng quyền sở hữu M2 trong `SO_HUU.toml`. Đối chiếu Bất biến, Hợp đồng và Điểm nối P-A25, các dòng danh mục liên quan, DDL tên/thẻ/gộp/định nghĩa và ca thử P-M14, P-A25, D03 để xác định dữ liệu, điểm nối và ca hồi quy.
+- **Đã xong** Phiếu ở `dang_lam`, người nhận `nguyenvanhoang0`. [Kế hoạch 10 ca trên PR nháp #399](https://github.com/nguyenvanhoang0/Lilikan/pull/399#issuecomment-7858008228).
+- **Kiểm** Cổng `bat-dau` đạt trên `main` ở `96d0bf6`. Đã đọc các quyết định được dẫn trong phiếu. Trạng thái ca đỏ, sửa bất biến ở gốc và đối chiếu hành vi với mã sẽ được kiểm ở phiên triển khai.
+- **Còn mở** Chờ «Xác nhận kế hoạch», sau đó mới chạy ca đỏ và triển khai P-M34. P-B24 ghép registry của adapter.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo. Đã dùng 1 phiên.
+
+**Câu hỏi cho chủ dự án**
+
+- D03 dùng `records/modules/wiki/`. Đề xuất M2 cung cấp bộ đọc tương thích, P-B24 đăng ký thêm tên `wiki` bên cạnh `m02_wiki`.
+- Phiếu dẫn `[n1.import]`, danh mục đặt `import_decision` ở `[n1.package]`. P-A25 giữ mục thiếu quyết định ở trạng thái chưa giải quyết. Bên nào chọn mặc định `keep_local` cho Wiki?
+- Đề xuất mang hàng gộp bắt buộc để dựng chuyển hướng. Cần giữ thêm dữ liệu phục vụ hoàn tác gộp trong codec 1 không?
