@@ -194,11 +194,9 @@ pub(super) fn collect(
                 .codecs
                 .insert(name.to_owned(), codec_directory(name));
             for record in &mut captured.records {
-                if let Some(id) = record["id"]
-                    .as_str()
-                    .and_then(|id| Uuid::parse_str(id).ok())
+                if let (Some(kind), Some(id)) = (record["kind"].as_str(), record_uuid(record, "id"))
                 {
-                    module_ids.insert(id);
+                    module_ids.insert((kind.to_owned(), id));
                 }
                 record.sort_all_objects();
             }
@@ -286,19 +284,31 @@ fn collect_archive(
 fn verify_module_objects(
     conn: &Connection,
     selected: &BTreeSet<Uuid>,
-    captured: &BTreeSet<Uuid>,
+    captured: &BTreeSet<(String, Uuid)>,
 ) -> Result<(), AppError> {
-    let required = ids(
+    let required = records(
         conn,
-        "SELECT object_id FROM objects WHERE object_id IN ids AND presence='present'
+        "object",
+        "SELECT object_id, kind AS object_kind FROM objects WHERE object_id IN ids AND presence='present'
          AND lifecycle <> 'purged_stub' AND owner_part GLOB 'm[0-9][0-9]_*'",
-        selected,
+        &uuid_list(selected),
     )?;
-    if let Some(id) = required.difference(captured).next() {
-        return Err(AppError::new("io.unreadable")
-            .with_detail(format!("Missing module exchange record for {id}")));
+    for row in &required {
+        let id = record_uuid(row, "object_id")
+            .ok_or_else(|| AppError::new("db.integrity").with_detail("Missing object ID"))?;
+        let kind = row["object_kind"]
+            .as_str()
+            .ok_or_else(|| AppError::new("db.integrity").with_detail("Missing object kind"))?;
+        if !captured.contains(&(kind.to_owned(), id)) {
+            return Err(AppError::new("io.unreadable")
+                .with_detail(format!("Missing module exchange record for {id}")));
+        }
     }
     Ok(())
+}
+
+fn record_uuid(row: &Value, field: &str) -> Option<Uuid> {
+    Uuid::parse_str(row[field].as_str()?).ok()
 }
 
 fn collect_external_endpoints(
@@ -309,11 +319,7 @@ fn collect_external_endpoints(
         .groups
         .values()
         .flatten()
-        .filter_map(|record| {
-            record["id"]
-                .as_str()
-                .and_then(|id| Uuid::parse_str(id).ok())
-        })
+        .filter_map(|record| Some((record["kind"].as_str()?, record_uuid(record, "id")?)))
         .collect();
     for record in snapshot.groups.values().flatten() {
         let columns = match record["kind"].as_str() {
@@ -327,10 +333,10 @@ fn collect_external_endpoints(
         };
         let id = Uuid::parse_str(id)
             .map_err(|error| AppError::new("db.integrity").with_detail(error.to_string()))?;
-        if !present.contains(&id) {
-            let kind = record[columns.1].as_str().ok_or_else(|| {
-                AppError::new("db.integrity").with_detail(format!("Missing kind of endpoint {id}"))
-            })?;
+        let kind = record[columns.1].as_str().ok_or_else(|| {
+            AppError::new("db.integrity").with_detail(format!("Missing kind of endpoint {id}"))
+        })?;
+        if !present.contains(&(kind, id)) {
             snapshot.endpoints.insert(ExternalEndpoint {
                 id,
                 kind: kind.to_owned(),
@@ -482,4 +488,33 @@ fn collect_assets(
         snapshot.assets.insert(hash, size);
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Nghiệm thu P-A43: revision cùng UUID không đại diện cho đối tượng ngoài gói.
+    #[test]
+    fn p_a43_collects_the_endpoint_even_if_a_revision_uses_its_id() {
+        let id = Uuid::new_v4();
+        let mut snapshot = Snapshot::default();
+        snapshot.append(DOCUMENTS, vec![json!({"kind": "doc_revision", "id": id})]);
+        snapshot.append(
+            REFERENCES,
+            vec![json!({"kind": "scope_shared_ref", "object_kind": "idea", "object_id": id})],
+        );
+        collect_external_endpoints(&mut snapshot, &BTreeSet::new()).unwrap();
+        let endpoint = snapshot.endpoints.first().unwrap();
+        assert_eq!(endpoint.id, id);
+        assert_eq!(endpoint.kind, "idea");
+
+        snapshot.append(
+            "records/modules/m01_idea",
+            vec![json!({"kind": "idea", "id": id})],
+        );
+        snapshot.endpoints.clear();
+        collect_external_endpoints(&mut snapshot, &BTreeSet::new()).unwrap();
+        assert!(snapshot.endpoints.is_empty());
+    }
 }
