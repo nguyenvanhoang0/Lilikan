@@ -1,5 +1,7 @@
 # Tổng hợp CI main đầu ngày · 20/12 05:54 (GMT+7)
 
+Từ bản tổng hợp trước (17/12) có 41 lượt CI main đỏ, 44 job đỏ. Lỗi code 0 · Môi trường/hạ tầng 0 · Chập chờn 41. Ca `b33_native_close_latency` (Windows) có mặt ở 28 job đỏ.
+
 | Giờ (GMT+7) | Commit | Job | Loại | Ca / bước đỏ (lỗi) | Căn cứ |
 |---|---|---|---|---|---|
 | 19/12 20:40 | 7d61432 | Lõi Rust (windows-latest) | Chập chờn | tests::incident::b33_native_close_latency (native close test timed out) | hết giờ, chưa có lượt sau |
