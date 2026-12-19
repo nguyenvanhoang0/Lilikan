@@ -23,7 +23,7 @@ Trường **PR** của phiếu trên trang là số PR **của người làm** (
 
 Quyết định 19/12 của chủ dự án. Người làm khai báo nhận phiếu bằng PR nháp ngay sau bước 0 ([phien-code.md](phien-code.md) §1), nên trước khi sửa một tệp phiếu TL chạy `gh pr list --state open --search "<mã-phiếu> in:title"`:
 
-- **Không có PR mở:** sửa tệp phiếu trên `main` qua PR TL như thường.
+- **Không có PR mở, hoặc chỉ có PR `[Mô phỏng]`** ([mo-phong-phieu.md](mo-phong-phieu.md)): sửa tệp phiếu trên `main` qua PR TL như thường; với PR mô phỏng thì làm theo mục 4 của tệp đó.
 - **Có PR mở** (đang làm hoặc đang duyệt): không sửa tệp phiếu trên `main` (`--fix` đụng tới thì khôi phục). Đăng **Quyết định TL** lên PR đó, nêu từng điểm đổi; người làm ghi vào tệp phiếu trong nhánh và Bàn giao. Đổi lớn tới mức kế hoạch đã duyệt không còn đúng thì ghi rõ «nộp lại kế hoạch» hoặc dừng PR và báo chủ dự án.
 - Cập nhật trang quản lý phiếu cùng lượt: tài khoản nhận, số PR, trạng thái `dang_lam` ngay khi PR nháp mở.
 
