@@ -364,6 +364,9 @@ fn counts_the_latest_publication_kind_at_the_requested_target() {
     let published = record_publication(&f.vault, scope, &[rev], 20).unwrap();
     assert_eq!(f.summary(target, "vi").published, 1);
     assert_eq!(f.summary(other_target, "vi").published, 0);
+    let next = f.save(rev.doc_id, "Bản mới");
+    confirm_readiness(&f.vault, scope, next, 30).unwrap();
+    assert_eq!(f.summary(target, "vi").pending_updates, vec![chapter]);
 
     // V0 chưa có ca dùng gỡ và đăng lại, nên dựng các hàng đã commit theo DDL.
     let append_record = |replaces: Uuid, kind: &str, now: i64, unbound: bool| {
@@ -381,14 +384,28 @@ fn counts_the_latest_publication_kind_at_the_requested_target() {
         id
     };
     let removed = append_record(published, "unpublish", 40, false);
-    assert_eq!(f.summary(target, "vi").published, 0);
+    let summary = f.summary(target, "vi");
+    assert_eq!(summary.published, 0);
+    assert!(summary.pending_updates.is_empty());
+    assert!(summary.backlog.is_empty());
 
     let republished = append_record(removed, "republish", 50, true);
     append_record(published, "unpublish", 45, false);
     let summary = f.summary(target, "vi");
     assert_eq!(summary.published, 1);
     assert_eq!(summary.unbound_publications, vec![republished]);
+    assert!(summary.pending_updates.is_empty());
     assert_eq!(f.summary(other_target, "vi").published, 0);
+    assert_eq!(
+        list_publications(&f.vault, scope).unwrap()[0].publication_id,
+        republished
+    );
+
+    bind_publication(&f.vault, republished, &[rev], 60).unwrap();
+    let summary = f.summary(target, "vi");
+    assert_eq!(summary.published, 1);
+    assert!(summary.unbound_publications.is_empty());
+    assert_eq!(summary.pending_updates, vec![chapter]);
 }
 
 // Nghiệm thu P-M24: Chương 8/v2 đã đăng, v3 chờ cập nhật; v2 vẫn mở qua đúng revision.
@@ -689,6 +706,8 @@ fn latest_unbound_publication_defers_updates_and_old_binding_keeps_n2_marker() {
         assert_eq!(
             f.summary(target, "vi"),
             ProgressSummary {
+                draft_done: 1,
+                edited: 1,
                 published: 1,
                 unbound_publications: vec![latest, old],
                 ..ProgressSummary::default()
@@ -858,7 +877,7 @@ fn keeps_progress_and_publications_separate_by_language() {
             before.published,
             before.backlog
         ),
-        (1, 0, 0, vec![chapter])
+        (1, 1, 0, vec![chapter])
     );
     let wrong_case = f.scope(chapter, target, "VI");
     assert_eq!(
@@ -875,7 +894,7 @@ fn keeps_progress_and_publications_separate_by_language() {
             en_summary.edited,
             en_summary.published
         ),
-        (0, 1, 1)
+        (1, 1, 1)
     );
 }
 

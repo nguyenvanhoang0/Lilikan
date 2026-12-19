@@ -36,15 +36,15 @@ MHT-02.
 ## Tiến độ
 
 - [x] Ca đỏ theo Nghiệm thu
-- [ ] Đếm theo mức và lần chưa gắn bản
+- [x] Đếm theo mức và lần chưa gắn bản
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu ra 60/48/32 và 1 chưa gắn bản.
-- [ ] Gắn bản cho lần đăng của Chương 2: số chưa gắn bản về 0, Chương 2 có mốc `published`.
-- [ ] Chương 3 đăng rồi gỡ: không vào «Đã đăng»; đăng lại: vào lại.
-- [ ] Chương 1 (mốc `published`, không lần đăng) vẫn vào «Đã đăng».
+- [x] Ca ở Mục tiêu ra 60/48/32 và 1 chưa gắn bản.
+- [x] Gắn bản cho lần đăng của Chương 2: số chưa gắn bản về 0, Chương 2 có mốc `published`.
+- [x] Chương 3 đăng rồi gỡ: không vào «Đã đăng»; đăng lại: vào lại.
+- [x] Chương 1 (mốc `published`, không lần đăng) vẫn vào «Đã đăng».
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

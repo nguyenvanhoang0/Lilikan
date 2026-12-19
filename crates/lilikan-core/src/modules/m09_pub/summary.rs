@@ -21,7 +21,7 @@ pub struct Publication {
     pub revisions: Option<Vec<PublishedRevision>>,
 }
 
-/// Số Chương ở từng mốc, kho và bản cập nhật theo thứ tự kể, cùng ID các lần chưa gắn bản.
+/// Số Chương theo mức đã đạt, kho và bản cập nhật theo thứ tự kể, cùng ID các lần chưa gắn bản.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct ProgressSummary {
     pub draft_done: i64,
@@ -56,7 +56,7 @@ pub fn list_publications(
             "SELECT p.publication_id, p.published_utc_ms, p.unbound, r.doc_id, r.revision_id
              FROM pub_records p LEFT JOIN pub_record_revisions r USING (publication_id)
              WHERE p.context_id = ?1 AND p.chapter_id = ?2 AND p.language_tag = ?3 AND p.target_id = ?4
-               AND p.record_kind = 'publish' AND p.edition_id IS NULL
+               AND p.record_kind IN ('publish', 'republish') AND p.edition_id IS NULL
              ORDER BY p.published_utc_ms DESC, p.publication_id DESC, r.position",
         )?;
         let mut rows = query.query(params![scope.context_id.to_bytes(), scope.chapter_id.to_bytes(),
@@ -97,24 +97,42 @@ pub fn summarize_progress(
         let scope = params![context_id.to_bytes(), language_tag, target_id.as_bytes()];
         let (draft_done, edited) = conn.query_row(
             &format!("WITH active_chapters AS ({ACTIVE_CHAPTERS})
-             SELECT count(DISTINCT CASE WHEN stage_code = 'draft_done' THEN chapter_id END),
-                    count(DISTINCT CASE WHEN stage_code = 'edited' THEN chapter_id END)
+             SELECT count(DISTINCT chapter_id),
+                    count(DISTINCT CASE WHEN stage_code IN ('edited', 'ready', 'published') THEN chapter_id END)
              FROM work_progress JOIN active_chapters USING (chapter_id)
              WHERE context_id = ?1 AND language_tag = ?2 AND revoked_utc_ms IS NULL
-               AND stage_code IN ('draft_done', 'edited')"),
+               AND stage_code IN ('draft_done', 'edited', 'ready', 'published')"),
             params![context_id.to_bytes(), language_tag],
             |row| Ok((row.get(0)?, row.get(1)?)),
         )?;
+        // Mốc N2 không mang đích. Chỉ dùng nó khi không có lịch sử M9 của Chương
+        // trong nhánh và ngôn ngữ này, để mốc tự ghi ở đích A không tính sang đích B.
         let published = conn.query_row(
-            "SELECT count(DISTINCT chapter_id) FROM pub_records
-             WHERE context_id = ?1 AND language_tag = ?2 AND target_id = ?3
-               AND record_kind = 'publish' AND edition_id IS NULL",
+            "WITH latest_publications AS (
+                SELECT chapter_id, record_kind, row_number() OVER (PARTITION BY chapter_id
+                    ORDER BY published_utc_ms DESC, publication_id DESC) AS rank
+                FROM pub_records
+                WHERE context_id = ?1 AND language_tag = ?2 AND target_id = ?3 AND edition_id IS NULL
+             )
+             SELECT count(*) FROM (
+                SELECT chapter_id FROM latest_publications
+                WHERE rank = 1 AND record_kind IN ('publish', 'republish')
+                UNION
+                SELECT progress.chapter_id FROM work_progress progress
+                WHERE progress.context_id = ?1 AND progress.language_tag = ?2
+                  AND progress.stage_code = 'published' AND progress.revoked_utc_ms IS NULL
+                  AND NOT EXISTS (
+                      SELECT 1 FROM pub_records history
+                      WHERE history.context_id = progress.context_id AND history.chapter_id = progress.chapter_id
+                        AND history.language_tag = progress.language_tag AND history.edition_id IS NULL
+                  )
+             )",
             scope, |row| row.get(0),
         )?;
         let mut unbound = conn.prepare(
             "SELECT publication_id FROM pub_records
              WHERE context_id = ?1 AND language_tag = ?2 AND target_id = ?3
-               AND record_kind = 'publish' AND edition_id IS NULL AND unbound = 1
+               AND record_kind IN ('publish', 'republish') AND edition_id IS NULL AND unbound = 1
              ORDER BY published_utc_ms DESC, publication_id DESC",
         )?;
         let unbound_publications = unbound.query_map(scope, |row| Ok(Uuid::from_bytes(row.get(0)?)))?
@@ -133,7 +151,7 @@ pub fn summarize_progress(
                   AND stage_code = 'ready' AND revoked_utc_ms IS NULL
              )
              SELECT r.chapter_id, p.publication_id IS NULL,
-                    COALESCE(p.unbound = 0 AND EXISTS (
+                    COALESCE(p.record_kind IN ('publish', 'republish') AND p.unbound = 0 AND EXISTS (
                         SELECT 1 FROM pub_record_revisions entry
                         JOIN doc_revisions bound USING (revision_id)
                         JOIN doc_versions bound_version ON bound_version.version_id = bound.version_id
@@ -147,7 +165,7 @@ pub fn summarize_progress(
                         WHERE entry.doc_id = r.doc_id AND entry.revision_id = r.revision_id
                           AND prior.context_id = ?1 AND prior.chapter_id = r.chapter_id
                           AND prior.language_tag = ?2 AND prior.target_id = ?3
-                          AND prior.record_kind = 'publish' AND prior.edition_id IS NULL
+                          AND prior.record_kind IN ('publish', 'republish') AND prior.edition_id IS NULL
                     ), 0)
              FROM current_ready r JOIN pub_readiness pr USING (progress_id)
              JOIN active_chapters cp USING (chapter_id)
@@ -157,7 +175,7 @@ pub fn summarize_progress(
                  SELECT latest.publication_id FROM pub_records latest
                  WHERE latest.context_id = ?1 AND latest.language_tag = ?2
                    AND latest.target_id = ?3 AND latest.chapter_id = r.chapter_id
-                   AND latest.record_kind = 'publish' AND latest.edition_id IS NULL
+                   AND latest.edition_id IS NULL
                  ORDER BY latest.published_utc_ms DESC, latest.publication_id DESC LIMIT 1
              )
              WHERE r.rank = 1 AND pr.target_id = ?3

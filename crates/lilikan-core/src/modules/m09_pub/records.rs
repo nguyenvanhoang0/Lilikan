@@ -107,14 +107,16 @@ pub fn record_publication(
                 scope.target_id.as_bytes(), scope.language_tag, now, revisions.is_empty(),
             ],
         )?;
-        if !revisions.is_empty() {
-            write_revisions(tx, scope, publication_id, revisions, now)?;
+        if let Some(&revision) = revisions.first() {
+            write_revisions(tx, scope, publication_id, revisions)?;
+            confirm_latest_publication(tx, scope, publication_id, revision, now)?;
         }
         Ok(publication_id)
     })
 }
 
 /// Bổ sung ít nhất một revision vào lần đăng chưa gắn bản, giữ ID và ngày đăng.
+/// Mốc đại diện N2 lấy từ Doc vai main đầu tiên theo thứ tự công bố.
 /// ID thiếu trả `notfound.object`, đã gắn trả `conflict.state`, mốc sai trả `input.invalid`,
 /// tính năng tắt trả `module.off`.
 pub fn bind_publication(
@@ -127,7 +129,7 @@ pub fn bind_publication(
         let ((context_id, chapter_id, language_tag, target_id), unbound) = tx
             .query_row(
                 "SELECT context_id, chapter_id, language_tag, target_id, unbound FROM pub_records
-                 WHERE publication_id = ?1 AND record_kind = 'publish' AND edition_id IS NULL",
+                 WHERE publication_id = ?1 AND record_kind IN ('publish', 'republish') AND edition_id IS NULL",
                 [publication_id.as_bytes()],
                 |row| Ok((scope_fields(row)?, row.get::<_, bool>(4)?)),
             )
@@ -157,7 +159,24 @@ pub fn bind_publication(
             "UPDATE pub_records SET unbound = 0 WHERE publication_id = ?1",
             [publication_id.as_bytes()],
         )?;
-        write_revisions(tx, scope, publication_id, revisions, now)
+        write_revisions(tx, scope, publication_id, revisions)?;
+
+        let main_revision = tx.query_row(
+            "SELECT entry.doc_id, entry.revision_id
+             FROM pub_record_revisions entry JOIN chapter_docs cd USING (doc_id)
+             WHERE entry.publication_id = ?1 AND cd.context_id = ?2 AND cd.chapter_id = ?3
+               AND cd.role_code = 'main'
+             ORDER BY entry.position LIMIT 1",
+            params![publication_id.as_bytes(), context_id.to_bytes(), chapter_id.to_bytes()],
+            |row| Ok(PublishedRevision {
+                doc_id: DocId::from_bytes(row.get(0)?),
+                revision_id: Uuid::from_bytes(row.get(1)?),
+            }),
+        ).optional()?;
+        if let Some(revision) = main_revision {
+            confirm_latest_publication(tx, scope, publication_id, revision, now)?;
+        }
+        Ok(())
     })
 }
 
@@ -224,7 +243,6 @@ fn write_revisions(
     scope: PublicationScope<'_>,
     publication_id: Uuid,
     revisions: &[PublishedRevision],
-    now: UtcMs,
 ) -> Result<(), AppError> {
     let mut seen_docs = HashSet::new();
     let mut validate = tx.prepare(
@@ -265,12 +283,21 @@ fn write_revisions(
             revision.revision_id.as_bytes()
         ])?;
     }
+    Ok(())
+}
 
+fn confirm_latest_publication(
+    tx: &Transaction<'_>,
+    scope: PublicationScope<'_>,
+    publication_id: Uuid,
+    revision: PublishedRevision,
+    now: UtcMs,
+) -> Result<(), AppError> {
     // N2 chỉ có một mốc Đã đăng hiện hành. Gắn bản cho lần cũ không được kéo mốc lùi.
     let is_latest_bound: bool = tx.query_row(
         "SELECT publication_id = ?4 FROM pub_records
          WHERE context_id = ?1 AND chapter_id = ?2 AND language_tag = ?3
-           AND record_kind = 'publish' AND edition_id IS NULL AND unbound = 0
+           AND record_kind IN ('publish', 'republish') AND edition_id IS NULL AND unbound = 0
          ORDER BY published_utc_ms DESC, publication_id DESC LIMIT 1",
         params![
             scope.context_id.to_bytes(),
@@ -280,8 +307,8 @@ fn write_revisions(
         ],
         |row| row.get(0),
     )?;
-    if let Some(revision) = revisions.first().filter(|_| is_latest_bound) {
-        confirm_stage(tx, scope, *revision, "published", now)?;
+    if is_latest_bound {
+        confirm_stage(tx, scope, revision, "published", now)?;
     }
     Ok(())
 }
