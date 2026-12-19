@@ -326,12 +326,7 @@ fn does_not_reuse_session_note_numbers_after_deleting_all_and_reopening() {
     );
 }
 
-#[test]
-fn migrates_each_session_to_the_largest_legacy_note_number() {
-    // Nghiệm thu P-M31: kho cũ có 1, 3 thì cấp 4, kể cả khi xóa 3 sau nâng cấp.
-    let (directory, vault) = open_vault();
-    let session = fixture_session(&vault, "writing", START, Some(END));
-    let other_session = fixture_session(&vault, "writing", START, Some(END));
+fn seed_legacy_session_notes(vault: &Vault, sessions: &[(Uuid, &[i64])]) {
     vault
         .write(DbFile::Journal, |tx| {
             // Trả riêng dãy M8 về 0001 để lần mở sau chạy migration thật.
@@ -339,16 +334,27 @@ fn migrates_each_session_to_the_largest_legacy_note_number() {
                 "DROP TABLE IF EXISTS journey_session_note_counters;
                  DELETE FROM schema_migrations WHERE owner = 'm08_journey' AND seq = 2;",
             )?;
-            for (id, last_note_no) in [(session, 3), (other_session, 5)] {
-                tx.execute(
-                    "INSERT INTO journey_session_notes (session_id, note_no, body, created_utc_ms)
-                     VALUES (?1, 1, 'Ghi chú đầu', ?3), (?1, ?2, 'Ghi chú cuối', ?3)",
-                    params![id.as_bytes(), last_note_no, END],
-                )?;
+            for (id, note_numbers) in sessions {
+                for &note_no in *note_numbers {
+                    tx.execute(
+                        "INSERT INTO journey_session_notes (session_id, note_no, body, created_utc_ms)
+                         VALUES (?1, ?2, 'Ghi chú cũ', ?3)",
+                        params![id.as_bytes(), note_no, END],
+                    )?;
+                }
             }
             Ok(())
         })
         .unwrap();
+}
+
+#[test]
+fn migrates_each_session_to_the_largest_legacy_note_number() {
+    // Nghiệm thu P-M31: kho cũ có 1, 3 thì cấp 4, kể cả khi xóa 3 sau nâng cấp.
+    let (directory, vault) = open_vault();
+    let session = fixture_session(&vault, "writing", START, Some(END));
+    let other_session = fixture_session(&vault, "writing", START, Some(END));
+    seed_legacy_session_notes(&vault, &[(session, &[1, 3]), (other_session, &[1, 5])]);
     drop(vault);
 
     let vault = Vault::open(&directory.0).unwrap();
@@ -366,6 +372,36 @@ fn migrates_each_session_to_the_largest_legacy_note_number() {
             .add_session_note(other_session, "Ghi chú mới", END)
             .unwrap(),
         6
+    );
+}
+
+#[test]
+fn can_reissue_a_number_deleted_before_migration_only_once() {
+    // Nghiệm thu P-M31: xóa 3 trước nâng cấp thì cấp lại 3 một lần, sau đó cấp 4.
+    let (directory, vault) = open_vault();
+    let session = fixture_session(&vault, "writing", START, Some(END));
+    seed_legacy_session_notes(&vault, &[(session, &[1, 2, 3])]);
+    Journey::new(&vault, LIBRARY)
+        .delete_session_note(session, 3)
+        .unwrap();
+    drop(vault);
+
+    let vault = Vault::open(&directory.0).unwrap();
+    let journey = Journey::new(&vault, LIBRARY);
+    let reissued = journey
+        .add_session_note(session, "Ghi chú sau nâng cấp", END)
+        .unwrap();
+    assert_eq!(reissued, 3);
+    journey.delete_session_note(session, reissued).unwrap();
+    drop(vault);
+
+    let vault = Vault::open(&directory.0).unwrap();
+    let journey = Journey::new(&vault, LIBRARY);
+    assert_eq!(
+        journey
+            .add_session_note(session, "Ghi chú tiếp theo", END)
+            .unwrap(),
+        4
     );
 }
 

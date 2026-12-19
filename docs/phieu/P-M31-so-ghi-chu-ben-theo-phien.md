@@ -18,7 +18,7 @@
 
 ## Mục tiêu
 
-Số ghi chú của một phiên không bao giờ cấp lại: cấp 1, 2, xóa cả hai, mở lại kho rồi thêm → 3.
+Từ migration trở đi, số ghi chú đã cấp của một phiên được giữ lại. Cấp 1, 2, xóa cả hai, mở lại kho rồi thêm → 3.
 
 ## Phạm vi sửa
 
@@ -28,6 +28,7 @@ Số ghi chú của một phiên không bao giờ cấp lại: cấp 1, 2, xóa 
 
 - Bảng mới của M8 (tên người làm chọn, tiền tố `journey_`): số cuối đã cấp theo `session_id`, cập nhật cùng giao dịch thêm ghi chú.
 - Migration khởi tạo bộ đếm theo số lớn nhất còn lưu của mỗi phiên.
+- Bảo đảm từ migration trở đi. Số đã xóa trước migration có thể được cấp lại một lần. Ví dụ, phiên từng có 1, 2, 3 và đã xóa 3 trước migration thì lần thêm đầu cấp 3.
 - Lỗi hoặc hủy giao dịch thêm: bộ đếm và ghi chú giữ nguyên.
 
 - **Điểm nối (18/12, P-M23 đã gộp `819cd45`):** cấp số hiện ở `modules/m08_journey/sessions.rs` `add_session_note` (dòng 198–220, `SELECT COALESCE(MAX(note_no), 0)`); thay bằng bộ đếm bền trong cùng giao dịch.
@@ -46,6 +47,7 @@ Chỉ các mã MHT (MHT-02, MHT-05).
 
 - [x] Cấp 1, 2; xóa cả hai; mở lại kho; thêm → 3.
 - [x] Kho có sẵn ghi chú 1, 3 trước migration: ghi chú mới là 4.
+- [x] Kho cũ có 1, 2, 3 và xóa 3 trước migration. Lần thêm đầu sau migration cấp lại 3. Xóa 3 và mở lại lần nữa thì lần thêm tiếp theo cấp 4.
 - [x] Giao dịch thêm bị hủy: lần thêm sau vẫn nhận số kế tiếp đúng, không nhảy.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -55,13 +57,8 @@ Tổng thời gian phiên (P-C17); lệnh Tauri.
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 2/2 mục phiếu + 1/1 mục Rust. Đọc thêm quyết định về P-M31 ở #323, #331, #377 để đối chiếu phạm vi. Tra danh mục và sổ chủ để giữ mã lỗi, xác định chủ bảng. Đọc phần migration của README SQLite, các đoạn cấp số, giao dịch và ca N1 để kiểm đường nâng cấp. Đọc khung Bàn giao, danh sách tự duyệt L1–L2 và mẫu PR để bàn giao.
-- **Đã xong** `8a7dc86` thêm migration Journal 0002 và giữ số cuối theo phiên. Cấp số và chèn ghi chú cùng giao dịch. Kho cũ lấy số lớn nhất còn lưu làm mốc.
-- **Kiểm** M8 14/14. Trên mã cũ, ca mở lại cấp 1 thay vì 3, ca xóa số lớn nhất sau nâng cấp cấp 2 thay vì 6. Ca hủy ở lệnh chèn là hồi quy xanh trên mã cũ. Format Rust, Clippy lõi, hợp đồng, `tools/check_*.py` và ba lệnh kiểm app đạt. Kiểm SQLite thiếu mục sổ chủ, hai ca N1 còn kỳ vọng 15 bảng và 4 migration. Cloud thiếu thư viện Tauri cho Clippy và test toàn workspace.
-- **Còn mở** Đăng ký bảng mới và cập nhật kỳ vọng schema N1 sau khi phạm vi được chốt. P-B44 dùng khóa ghi chú khi P-M31 xong.
-- **Tiêu hao** 1 phiên. Phiên Cloud không cung cấp số đo hạn mức 5 giờ và đỉnh ngữ cảnh.
-
-**Câu hỏi cho chủ dự án**
-
-Có đưa mục sinh từ `kiem_tra.py --tao-so` và các kỳ vọng Journal trong bộ thử N1 vào phạm vi P-M31 không? Migration thêm một bảng và một mục sổ migration, nên Journal có 16 bảng và 5 migration.
-
+- **Đã đọc** 12/12 mục bắt đầu + 5/5 mục tiếp tục + 2/2 mục phiếu + 1/1 mục Rust. Đối chiếu quyết định TL ở #323, #331, #377, #389 và phần đổi phạm vi của #392. Tra sổ chủ, danh mục và README SQLite để đối chiếu bảng Journal. Đọc đoạn cấp số, giao dịch và ca N1 để kiểm đường nâng cấp. Dùng khung Bàn giao, danh sách tự duyệt L1–L2 và mẫu PR.
+- **Đã xong** Journal 0002 giữ số cuối theo phiên và cấp số cùng giao dịch chèn ghi chú. Kho cũ lấy số lớn nhất còn lưu làm mốc. Bảng mới có trong sổ chủ, hai ca N1 dùng 16 bảng và 5 migration theo TL.
+- **Kiểm** M8 15/15, hai ca N1, kiểm SQLite, hợp đồng, các `tools/check_*.py` và ba lệnh kiểm app đã đạt. Các ca cấp lại đã đỏ trên mã cũ. Ca hủy tại lệnh chèn là hồi quy xanh trên mã cũ.
+- **Còn mở** Chờ bộ kiểm đầy đủ và CI. P-B44 dùng khóa ghi chú khi P-M31 xong.
+- **Tiêu hao** 2 phiên. Cloud không cung cấp số đo hạn mức 5 giờ và đỉnh ngữ cảnh.
