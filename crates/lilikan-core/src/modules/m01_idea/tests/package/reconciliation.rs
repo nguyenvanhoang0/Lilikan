@@ -1,5 +1,9 @@
+use super::super::super::{create_tag, link_tag, read_idea};
 use super::super::fixture;
-use super::{backup, exchange_idea, idea_mark, read_shared_count, restore_codecs};
+use super::{
+    backup, capture_codecs, exchange_idea, idea_mark, open_package, read_shared_count, read_usages,
+    restore_codecs,
+};
 use crate::{
     common::id::OpId,
     foundation::{
@@ -9,7 +13,7 @@ use crate::{
                 vault_import_preview,
             },
             package::PackageScope,
-            storage::DbFile,
+            storage::{DbFile, Vault},
         },
         n2_library::{
             LibStoryCreateReq, lib_story_create,
@@ -135,4 +139,81 @@ fn leaves_the_shared_idea_unresolved_without_a_choice() {
             ..kept_shared_idea()
         }
     );
+}
+
+fn body_doc(vault: &Vault, idea: Uuid) -> Uuid {
+    vault
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT body_doc_id FROM ideas WHERE idea_id = ?1",
+                [idea.as_bytes()],
+                |row| row.get(0).map(Uuid::from_bytes),
+            )?)
+        })
+        .unwrap()
+}
+
+// Nghiệm thu P-M32 ca 12: hồi quy xanh trên mã cũ, bản ghi dùng Doc đứng trước.
+#[test]
+fn imports_idea_using_the_later_ideas_document() {
+    let (root, source, source_library, story) = fixture();
+    let ideas = [
+        exchange_idea(&source, story.0, Some("Một"), "Nội dung một"),
+        exchange_idea(&source, story.0, Some("Hai"), "Nội dung hai"),
+    ];
+    let tag = create_tag(&source, OpId::new(), story.0, "Thẻ dùng chung").unwrap();
+    for id in ideas {
+        link_tag(&source, OpId::new(), id, tag.id, true, 7).unwrap();
+    }
+    // body_doc_id đứng đầu thứ tự khóa JSON, nên chọn bản ghi con theo thứ tự này.
+    let mut ordered = ideas.map(|id| (body_doc(&source, id), id));
+    ordered.sort_unstable();
+    let [(_, child), (parent_doc, parent)] = ordered;
+    let usage = Uuid::new_v4();
+    source
+        .write(DbFile::Workspace, |tx| {
+            let count = tx.execute(
+                "INSERT INTO idea_uses
+                 (use_id, idea_id, context_id, target_id, target_kind, use_code,
+                  operation_id, created_utc_ms)
+                 SELECT ?1, ?2, context_id, ?3, 'doc', 'planned', ?4, 7
+                 FROM contexts WHERE scope_id = ?5 AND parent_context_id IS NULL",
+                params![
+                    usage.as_bytes(),
+                    child.as_bytes(),
+                    parent_doc.as_bytes(),
+                    Uuid::new_v4().as_bytes(),
+                    story.0.as_bytes()
+                ],
+            )?;
+            assert_eq!(count, 1);
+            Ok(())
+        })
+        .unwrap();
+
+    let path = backup(&source, &root.0, PackageScope::Story(story.0)).unwrap();
+    let package = open_package(&path, &capture_codecs()).unwrap();
+    let module_ids: Vec<_> = package
+        .records
+        .iter()
+        .filter(|row| row["kind"] == "idea")
+        .map(|row| row["id"].as_str().unwrap().parse::<Uuid>().unwrap())
+        .collect();
+    assert_eq!(module_ids, [child, parent]);
+
+    let (_destination, destination, destination_library, _) = fixture();
+    assert_ne!(source_library, destination_library);
+    let codecs = restore_codecs();
+    let job = Uuid::new_v4();
+    let staged = stage_import_package(&destination, &path, job, &codecs).unwrap();
+    vault_import(&destination, staged, &codecs, &ImportRequest::default()).unwrap();
+    assert_eq!(read_usages(&destination, child), [(usage, parent_doc)]);
+    for id in ideas {
+        let before = read_idea(&source, id).unwrap();
+        let after = read_idea(&destination, id).unwrap();
+        assert_eq!(after.id, id);
+        assert_eq!(after.body, before.body);
+        assert_eq!(after.revision_id, before.revision_id);
+        assert_eq!(after.tags.as_slice(), std::slice::from_ref(&tag));
+    }
 }

@@ -219,6 +219,8 @@ fn round_trip_shared_idea(make: fn(&Vault, Uuid, Option<&str>, &str) -> Uuid) {
         Some("Ý tưởng chung"),
         "Giữ nguyên nội dung.",
     );
+    let source = super::super::read_idea(&vault, idea).unwrap();
+    assert!(source.revision_id.is_some());
     backup(&vault, &root.0, PackageScope::Story(story.0)).unwrap();
     vault
         .write(DbFile::Workspace, |tx| {
@@ -235,10 +237,10 @@ fn round_trip_shared_idea(make: fn(&Vault, Uuid, Option<&str>, &str) -> Uuid) {
     );
     let dest = TempDir::new();
     let restored = restore(&path, &dest.0).unwrap();
-    assert_eq!(
-        super::super::read_idea(&restored, idea).unwrap().body,
-        "Giữ nguyên nội dung."
-    );
+    let restored_idea = super::super::read_idea(&restored, idea).unwrap();
+    assert_eq!(restored_idea.id, source.id);
+    assert_eq!(restored_idea.revision_id, source.revision_id);
+    assert_eq!(restored_idea.body, source.body);
     assert_eq!(read_shared_count(&restored, story.0, idea), 1);
 }
 

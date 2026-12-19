@@ -28,6 +28,7 @@ Truyện B tham chiếu ý tưởng X của Thư viện thì sao lưu Truyện B
 2. Nạp ý tưởng trong giao dịch dựng kho hoặc nhập của N1, giữ ID nguồn, không tự commit, kể cả khi tính năng Ý tưởng đang tắt (khuôn P-M13, P-M14). Dòng sổ `objects` có sẵn khớp loại và phạm vi thì dùng lại, khác thì `db.integrity` và rollback. Khi **nhập** gói Truyện B vào kho đã có X khác nội dung, xem trước nêu các Truyện dùng X. Chưa chọn thì giữ X và ghi `conflict.state`. Chọn «Giữ bản kho» thì ghi `keep_local` theo `[n1.package]` của P-A25.
 3. `validate` từ chối bản ghi sai hợp đồng bằng `io.unreadable`; kiểm dữ liệu bắt buộc của gói vẫn fail-closed.
 4. Không import mô-đun khác; N1 không import M1 (đăng ký codec ở nơi dựng registry).
+5. Bản ghi Idea có `id` UUID và `kind`, mang đủ thẻ đã gắn và lượt dùng của nó. Có thể nạp từng bản ghi theo thứ tự bất kỳ trên đường nhập hiện hành. N1 nạp Doc nền trước, M1 kiểm đích và ngữ cảnh của lượt dùng khi `load`. [Quyết định TL về thứ tự nạp](https://github.com/nguyenvanhoang0/Lilikan/pull/394#issuecomment-7862833794)
 
 ## Bảng ca
 
@@ -44,6 +45,7 @@ Truyện B tham chiếu ý tưởng X của Thư viện thì sao lưu Truyện B
 | 9 | B tham chiếu X đã dọn hẳn hoặc không hiện diện | sao lưu B đạt, không có bản ghi Idea của X |
 | 10 | B có lượt dùng của X ở Thư viện khi chưa có tham chiếu Dùng chung | gói mang X, Doc và lượt dùng. Phục hồi giữ dữ liệu, không tạo thêm tham chiếu |
 | 11 | Sao lưu Toàn Thư viện rồi phục hồi | dựng Workspace mới, giữ X và lượt dùng ở cả B và C |
+| 12 | Nhập gói vào kho khác. Bản ghi Idea có lượt dùng trỏ Doc của Idea còn lại đứng trước theo thứ tự JSON. Hai ý cùng gắn một thẻ | nạp đủ hai ý, Doc, lượt dùng và thẻ, cùng ID và revision |
 
 ## Phạm vi sửa
 
@@ -62,6 +64,10 @@ Tên codec `m01_idea`, phiên bản codec 1. Không đổi lệnh, không migrat
 ## Quyết định của TL
 
 Quyết định 18/12 giữ hành vi của P-A25 cho ca 7, chốt cách chọn lượt dùng theo ngữ cảnh và đường đưa ý Thư viện vào ảnh chụp theo lượt dùng. Nghiệm thu nhập vào kho có sẵn tách khỏi ca phục hồi Toàn Thư viện sang Workspace mới. [Bình luận của TL](https://github.com/nguyenvanhoang0/Lilikan/pull/394#issuecomment-7844887333)
+
+Quyết định 19/12 yêu cầu kiểm thứ tự nạp bằng đường `vault_import` thật trong lúc P-A42 chưa triển khai. PR #413 đã gộp phần mở phiếu P-A42. Codec M1 có bản ghi tự đủ và kiểm quan hệ với dữ liệu nền lúc nạp. [Bình luận của TL](https://github.com/nguyenvanhoang0/Lilikan/pull/394#issuecomment-7862833794)
+
+Chủ dự án giao lỗi định danh B1 cho một phiếu N1 riêng. Idea và revision Doc đầu có thể cùng UUID. N1 cần giữ hai định danh theo loại khi kiểm gói, phục hồi, nhập và sao chép nếu áp dụng. P-M32 vẫn nghiệm thu B1 sau khi N1 sửa. Khi đó bật lại ca tạo Ý tưởng qua M1 và so ID Idea, revision, nội dung Doc, tham chiếu B→X. PR #394 giữ nháp trong lúc chờ. [Quyết định về B1](https://github.com/nguyenvanhoang0/Lilikan/pull/394#issuecomment-7863069559)
 
 ## Miền hỗ trợ
 
@@ -82,15 +88,15 @@ MHT-02, MHT-05.
 
 ## Không làm
 
-Dấu nguồn và tham chiếu Dùng chung ở lõi gói (P-A37), quyết định nhập của N1 (`import/apply.rs`), lệnh Tauri và giao diện.
+Dấu nguồn và tham chiếu Dùng chung ở lõi gói (P-A37), điều phối nhập theo nhóm (P-A42), sửa định danh của B1 tại N1, quyết định nhập của N1, lệnh Tauri và giao diện.
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước đầu, 5/5 mục tiếp tục, 4/4 mục phiếu và 1/1 mục Rust. Đọc thêm quyết định TL, codec giả trong `n1_vault/package/tests/mod.rs` để đối chiếu cách chọn đối tượng, các điểm chụp, đọc, nhập, dựng kho của N1 và điểm tạo ID M1/N3 để xác định biên lỗi. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/394#issuecomment-7844887333)
-- **Đã xong** Codec `m01_idea` v1 qua hai registry thử, giữ ID, Doc, thẻ và cấu hình tắt. Lượt dùng kéo ý Thư viện vào gói và được lọc theo ngữ cảnh đã chọn. Gói B đi qua đường nhập khi kho đã có X. X giữ mốc 7, xem trước nêu C, B vẫn trỏ X. Chưa chọn ghi `conflict.state`, chọn «Giữ bản kho» ghi `keep_local`. Phục hồi Toàn Thư viện dựng Workspace mới.
-- **Kiểm** 16 ca codec đạt. Ca 8 đỏ vì mang lượt dùng C, ca 10 đỏ vì thiếu X. Ca 7, 9 và 11 là hồi quy xanh trên mã cũ. B1 vẫn đỏ khi chạy riêng. Clippy lõi và 957 ca gồm doctest đạt. Kiểm DDL, hợp đồng, các `check_*.py` và ba lệnh app đạt. Kiểm nhanh 4/6 do môi trường thiếu GLib/GObject cho Clippy và test toàn workspace.
-- **Còn mở** B1 với Ý tưởng tạo qua M1 đang chờ xử lý tại N1. PR #394 giữ nháp và phiếu giữ `dang_lam`.
-- **Tiêu hao** 3 phiên gồm kế hoạch, triển khai và cập nhật theo TL. Không có số đo hạn mức 5 giờ hoặc ngữ cảnh cao nhất.
-- **Tự kiểm §4** Đã đọc các quyết định TL. Ca đỏ đo trực tiếp gói hoặc kết quả phục hồi. Chọn và lọc lượt dùng ngay tại ảnh chụp M1. Ca 7 đúng quyết định mới. B1 vẫn vướng trình kiểm ID của N1.
+- **Đã đọc** 12/12 mục bước đầu, 5/5 mục tiếp tục, 4/4 mục phiếu và 1/1 mục Rust. Đọc thêm hai quyết định 19/12 trên PR, phạm vi P-A42 và điểm nối N1 trong `import/apply.rs`, `import/reconcile.rs` để xác nhận đường nhập từng bản ghi. Đối chiếu đích lượt dùng trong P-M17 và DDL M1 để chọn ca thuộc miền. [Thứ tự nạp](https://github.com/nguyenvanhoang0/Lilikan/pull/394#issuecomment-7862833794) · [B1](https://github.com/nguyenvanhoang0/Lilikan/pull/394#issuecomment-7863069559)
+- **Đã xong** Codec `m01_idea` v1 qua hai registry thử, giữ ID, Doc, thẻ, lượt dùng và cấu hình tắt. Ca 7 nhập gói B, giữ X ở mốc 7, xem trước nêu C và giữ tham chiếu B→X. Biên nhận là `conflict.state` khi chưa chọn, `keep_local` khi chọn «Giữ bản kho». Ca 12 nhập vào kho khác, với bản ghi dùng Doc đứng trước bản ghi Idea còn lại, và kiểm đủ dữ liệu.
+- **Kiểm** Ca 8 và 10 đỏ trước khi sửa. Ca 7, 9, 11 và 12 là hồi quy xanh trên mã trước khi sửa. Ca 12 dùng thẻ đầy đủ trong mỗi bản ghi và Doc do N1 nạp trước. Cả 17 ca codec, Clippy lõi và 958 ca lõi gồm doctest đạt. DDL, hợp đồng, `check_*.py` và ba lệnh app đạt. Kiểm nhanh 4/6 vì thiếu `gio-2.0` cho kiểm Rust toàn workspace.
+- **Còn mở** B1 giữ ca tạo Ý tưởng thật, đã bổ sung đối chiếu ID và revision. Sau khi N1 sửa, bật lại ca và chạy trọn sao lưu–phục hồi. Phiếu giữ `dang_lam` và PR #394 giữ nháp.
+- **Tiêu hao** 4 phiên gồm kế hoạch, triển khai và hai lượt cập nhật theo TL. Không có số đo hạn mức 5 giờ hoặc ngữ cảnh cao nhất.
+- **Tự kiểm §4** Đã đọc các quyết định TL. Ca đỏ trước đây chạm gói hoặc phục hồi thật, còn ca thứ tự chạm `vault_import` ở kho khác. Kiểm quan hệ thực hiện ở loader M1. B1 còn phụ thuộc N1.
 
-**Câu hỏi cho chủ dự án** Phiếu N1 nào sẽ xử lý B1? Ý tưởng tạo qua M1 và revision Doc đầu dùng chung `op_id`. Trình đọc từ chối `Duplicate ID` khi cả hai bản ghi vào cùng gói. Ca đối chứng với hai ID độc lập đã sao lưu và phục hồi đủ X, Doc và tham chiếu B→X.
+**Câu hỏi cho chủ dự án** Phiếu N1 xử lý `Duplicate ID` ở B1 chưa có mã để liên kết. P-A40 và P-A42 đã có phạm vi riêng.
