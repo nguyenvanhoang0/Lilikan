@@ -26,6 +26,7 @@ Công cụ kiểm phần có trong repo (trạng thái phiếu, phiếu cần c�
 | Bước | Trong repo | Trên GitHub, tự xác nhận |
 |---|---|---|
 | `bat-dau` | Phiếu `san_sang`; mọi phiếu cần có trước `xong`; không còn dòng **Cần chốt trước `san_sang`**; có Mục lục đọc | Chưa có PR mở của tài khoản khác cho phiếu; phiếu UI/UX: khung tạm (tài khoản nào cũng nhận) hoặc bạn là tài khoản Claude mở được canvas gốc. Đạt thì **khai báo nhận ngay** bằng PR nháp (phien-code.md §1) trước khi đọc |
+| `mo-phong` | Phiếu `san_sang` | Chưa có PR mở nào cho phiếu, kể cả PR mô phỏng (mo-phong-phieu.md) |
 | `tiep-tuc` | Phiếu `dang_lam` hoặc `cho_duyet` | Có nhánh hoặc PR nháp của phiên trước |
 | `duyet-ke-hoach` | Phiếu `dang_lam` | PR nháp có bình luận kế hoạch chưa được xác nhận |
 | `duyet-1` | Phiếu `cho_duyet`, hoặc `xong` trên nhánh `lam/<mã>-sua-…` (phien-code.md §7) | PR không nháp; CI đã chạy xong; chưa có báo cáo vòng 1 của bạn |
@@ -36,14 +37,14 @@ Công cụ kiểm phần có trong repo (trạng thái phiếu, phiếu cần c�
 
 ## bat-dau · Bắt đầu phiếu
 
-**12 mục · khoảng 6.100 chữ.**
+**12 mục · khoảng 6.200 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
 | 2 | `AGENTS.md` | Lệnh | 41–54 | 131 |
 | 3 | `AGENTS.md` | Nhánh, commit, PR | 55–59 | 43 |
-| 4 | `docs/quy-trinh/phien-code.md` | 1. Bắt đầu | 9–41 | 1.312 |
+| 4 | `docs/quy-trinh/phien-code.md` | 1. Bắt đầu | 9–41 | 1.338 |
 | 5 | `docs/quy-trinh/phien-code.md` | 2. Trước khi sửa | 42–55 | 293 |
 | 6 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 56–74 | 546 |
 | 7 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 75–100 | 296 |
@@ -70,6 +71,18 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/quy-trinh/quy-uoc-ma.md` | 5. TypeScript và Svelte | 82–91 | 191 |
+
+## mo-phong · Mô phỏng phiếu chưa làm
+
+**3 mục · khoảng 700 chữ.**
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/quy-trinh/mo-phong-phieu.md` | 1. Quy tắc | 9–17 | 211 |
+| 2 | `docs/quy-trinh/mo-phong-phieu.md` | 2. Prompt giao việc | 18–35 | 212 |
+| 3 | `docs/quy-trinh/mo-phong-phieu.md` | 3. Khuôn báo cáo | 36–74 | 319 |
+
+Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust` hoặc `ma-ts`, mục lục của phiếu) và ghi số mục, số chữ đã đọc vào báo cáo.
 
 ## tiep-tuc · Tiếp tục phiên dừng giữa chừng
 
@@ -174,7 +187,7 @@ Thay bước `bat-dau` cho phiếu có dấu «UI/UX (thiết kế trên canvas)
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
-| 2 | `docs/quy-trinh/phien-code.md` | 1. Bắt đầu | 9–41 | 1.312 |
+| 2 | `docs/quy-trinh/phien-code.md` | 1. Bắt đầu | 9–41 | 1.338 |
 | 3 | `docs/quy-trinh/phien-code.md` | 5. Bàn giao | 101–109 | 258 |
 
 ## dong-phieu · Đóng phiếu sau khi gộp
