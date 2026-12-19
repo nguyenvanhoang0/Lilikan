@@ -9,7 +9,10 @@ use super::{
 };
 use crate::{
     common::{UtcMs, error::AppError, id::OpId},
-    foundation::n1_vault::storage::{DbFile, Vault},
+    foundation::{
+        n1_vault::storage::{DbFile, Vault},
+        n2_library::shared_refs::add_shared_ref,
+    },
 };
 
 /// Tình trạng hiện tại của đích, đọc từ đăng ký đối tượng.
@@ -42,6 +45,7 @@ pub struct IdeaUseSummary {
 
 /// Gắn một bản thảo, Chương hoặc cảnh ở ngữ cảnh gốc dưới dạng Tham khảo.
 /// Đích sai loại hoặc phạm vi trả `input.invalid`. Ý hay đích Lưu trữ trả `conflict.state`.
+/// Ý Thư viện gắn vào Truyện tạo tham chiếu Dùng chung trong cùng giao dịch.
 /// Gửi lại cùng thao tác giữ ID và trạng thái lượt đã ghi.
 pub fn attach_idea_use(
     vault: &Vault,
@@ -74,15 +78,14 @@ pub fn attach_idea_use(
         require_active_idea(&idea)?;
         require_quick(tx, idea.scope_id)?;
         let (target_kind, scope_id) = target_scope(tx, target_id)?;
-        if scope_id != idea.scope_id
-            && !tx.query_row(
-                "SELECT EXISTS (SELECT 1 FROM scope_shared_refs
-             WHERE using_scope_id = ?1 AND object_id = ?2 AND object_kind = 'idea')",
-                params![scope_id.as_bytes(), idea_id.as_bytes()],
-                |row| row.get::<_, bool>(0),
-            )?
-        {
-            return Err(invalid("target_id", "invalid"));
+        if scope_id != idea.scope_id {
+            add_shared_ref(tx, scope_id, idea_id, "idea", now).map_err(|error| {
+                if error.code == "input.invalid" {
+                    invalid("target_id", "invalid")
+                } else {
+                    error
+                }
+            })?;
         }
         let context = root_context(tx, scope_id)?.ok_or_else(|| invalid("target_id", "invalid"))?;
         // Một đích hiện hành có một trạng thái. Lần gắn sau khi gỡ tạo lượt riêng.

@@ -3,7 +3,11 @@ use crate::foundation::{
     n1_vault::{
         archive, provenance::list_provenance, storage::open_with_workspace_migrations_through,
     },
-    n2_library::{LibVolumeCreateReq, lib_volume_create, shared_refs::add_shared_ref},
+    n2_library::{
+        LibChapterCreateReq, LibVolumeCreateReq, LibVolumeDeleteReq, VolumeDeleteMode,
+        VolumeLifecycleHook, lib_chapter_create, lib_volume_create, lib_volume_delete_with_hooks,
+        shared_refs::add_shared_ref, undo_volume_delete,
+    },
     n3_editor::{DocKind, EdDocCreateReq, create_doc},
 };
 
@@ -399,4 +403,199 @@ fn archive_and_restore_of_draft_keep_the_same_link() {
         .unwrap();
     assert_eq!(current().target_state, IdeaUseTargetState::Missing);
     assert_eq!(current().id, id);
+}
+
+#[test]
+fn attaching_library_idea_to_story_creates_one_shared_reference_atomically() {
+    // Nghiệm thu P-M17 theo quyết định TL 18/12: tham chiếu và lượt dùng phải cùng chốt.
+    let (_dir, vault, library, story) = fixture();
+    let idea = create(&vault, library, Some("Ý từ Thư viện"), BODY);
+    let target = vault
+        .write(DbFile::Workspace, |tx| draft(tx, story.0))
+        .unwrap();
+    assert!(list_ideas(&vault, page(story.0)).unwrap().is_empty());
+    vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute_batch(
+                "CREATE TEMP TRIGGER reject_idea_use BEFORE INSERT ON idea_uses
+             BEGIN SELECT RAISE(ABORT, 'forced idea use failure'); END;",
+            )?;
+            Ok(())
+        })
+        .unwrap();
+
+    let op = OpId::new();
+    assert_eq!(
+        attach_idea_use(&vault, op, idea, target, NOW)
+            .unwrap_err()
+            .code,
+        "db.integrity",
+    );
+    assert!(list_ideas(&vault, page(story.0)).unwrap().is_empty());
+    assert!(list_idea_uses(&vault, idea).unwrap().is_empty());
+    vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute_batch("DROP TRIGGER reject_idea_use")?;
+            Ok(())
+        })
+        .unwrap();
+
+    let id = attach_idea_use(&vault, op, idea, target, NOW).unwrap();
+    assert_eq!(attach_idea_use(&vault, op, idea, target, NOW).unwrap(), id);
+    assert_eq!(
+        attach_idea_use(&vault, OpId::new(), idea, target, NOW).unwrap(),
+        id
+    );
+    let shared = list_ideas(&vault, page(story.0)).unwrap();
+    assert_eq!(shared.len(), 1);
+    assert_eq!((shared[0].id, shared[0].source), (idea, IdeaSource::Shared));
+    let uses = list_idea_uses(&vault, idea).unwrap();
+    assert_eq!(uses.len(), 1);
+    assert_eq!(uses[0].target_id, target);
+    assert_eq!(uses[0].use_code, "reference");
+
+    let story_idea = create(&vault, story.0, Some("Ý riêng"), BODY);
+    let library_draft = vault
+        .write(DbFile::Workspace, |tx| draft(tx, library))
+        .unwrap();
+    assert_eq!(
+        attach_idea_use(&vault, OpId::new(), story_idea, library_draft, NOW)
+            .unwrap_err()
+            .code,
+        "input.invalid"
+    );
+    assert!(list_idea_uses(&vault, story_idea).unwrap().is_empty());
+}
+
+const IDEA_VOLUME_HOOKS: &[&dyn VolumeLifecycleHook] = &[&IdeaVolumeLifecycle];
+
+#[test]
+fn deleting_volume_releases_ideas_and_undo_restores_only_untouched_placements() {
+    // Nghiệm thu P-M17 B1: xóa Quyển chỉ có ý, rồi hoàn tác sau khi một ý đã dời tiếp.
+    let (_dir, vault, _, story) = fixture();
+    let make_volume = || {
+        lib_volume_create(
+            &vault,
+            LibVolumeCreateReq {
+                op_id: OpId::new(),
+                story_id: story,
+            },
+            NOW,
+        )
+        .unwrap()
+        .volume_id
+    };
+    let volume = make_volume();
+    let context = vault
+        .read(DbFile::Workspace, |db| {
+            Ok(root_context(db, story.0)?.unwrap())
+        })
+        .unwrap();
+    let original = create(&vault, story.0, None, BODY);
+    let moved = create(&vault, story.0, None, "Ý thứ hai");
+    for id in [original, moved] {
+        place_idea_in_volume(&vault, OpId::new(), id, context, volume, NOW).unwrap();
+    }
+    let req = LibVolumeDeleteReq {
+        op_id: OpId::new(),
+        story_id: story,
+        volume_id: volume,
+        context_id: Some(context),
+        mode: Some(VolumeDeleteMode::MoveToStory),
+    };
+    for _ in 0..2 {
+        let res = lib_volume_delete_with_hooks(&vault, req, NOW, IDEA_VOLUME_HOOKS).unwrap();
+        assert!(!res.archived);
+    }
+    assert_eq!(idea_volume(&vault, original, context).unwrap(), None);
+    assert_eq!(idea_volume(&vault, moved, context).unwrap(), None);
+    assert_eq!(read_idea(&vault, original).unwrap().body, BODY);
+
+    let other = make_volume();
+    assert_ne!(other, volume);
+    place_idea_in_volume(&vault, OpId::new(), moved, context, other, NOW).unwrap();
+    // Dời tiếp rồi dời về Truyện vẫn là một thay đổi mới hơn lượt xóa gốc.
+    set_quick(&vault, ScopeTarget::Story(story), false);
+    lib_volume_delete_with_hooks(
+        &vault,
+        LibVolumeDeleteReq {
+            op_id: OpId::new(),
+            volume_id: other,
+            ..req
+        },
+        NOW,
+        IDEA_VOLUME_HOOKS,
+    )
+    .unwrap();
+    let undo = OpId::new();
+    for _ in 0..2 {
+        assert_eq!(
+            undo_volume_delete(&vault, undo, req.op_id, NOW, IDEA_VOLUME_HOOKS).unwrap(),
+            volume
+        );
+    }
+    assert_eq!(
+        idea_volume(&vault, original, context).unwrap(),
+        Some(volume)
+    );
+    assert_eq!(idea_volume(&vault, moved, context).unwrap(), None);
+}
+
+#[test]
+fn archiving_volume_releases_ideas_with_or_without_chapters() {
+    // Nghiệm thu P-M17 B1: Ý làm Quyển có nội dung và về Truyện khi Lưu trữ.
+    for has_chapter in [false, true] {
+        let (_dir, vault, _, story) = fixture();
+        let volume = lib_volume_create(
+            &vault,
+            LibVolumeCreateReq {
+                op_id: OpId::new(),
+                story_id: story,
+            },
+            NOW,
+        )
+        .unwrap()
+        .volume_id;
+        let context = vault
+            .read(DbFile::Workspace, |db| {
+                Ok(root_context(db, story.0)?.unwrap())
+            })
+            .unwrap();
+        let idea = create(&vault, story.0, None, BODY);
+        place_idea_in_volume(&vault, OpId::new(), idea, context, volume, NOW).unwrap();
+        if has_chapter {
+            lib_chapter_create(
+                &vault,
+                LibChapterCreateReq {
+                    op_id: OpId::new(),
+                    story_id: story,
+                    context_id: Some(context),
+                    volume_id: Some(volume),
+                },
+                NOW,
+            )
+            .unwrap();
+        }
+
+        let res = lib_volume_delete_with_hooks(
+            &vault,
+            LibVolumeDeleteReq {
+                op_id: OpId::new(),
+                story_id: story,
+                volume_id: volume,
+                context_id: Some(context),
+                mode: Some(VolumeDeleteMode::Archive),
+            },
+            NOW,
+            IDEA_VOLUME_HOOKS,
+        )
+        .unwrap();
+        assert!(res.archived);
+        assert_eq!(idea_volume(&vault, idea, context).unwrap(), None);
+        let original = read_idea(&vault, idea).unwrap();
+        assert_eq!(
+            (original.id, original.body.as_str(), original.archived),
+            (idea, BODY, false)
+        );
+    }
 }

@@ -33,7 +33,7 @@ pub use ideas::{
     edit_idea, list_ideas, read_idea,
 };
 pub use lifecycle::{archive_idea, restore_idea, set_idea_lifecycle};
-pub use placement::{idea_volume, place_idea_in_volume};
+pub use placement::{IdeaVolumeLifecycle, idea_volume, place_idea_in_volume};
 pub use search::{IdeaSearchProjector, search_ideas};
 pub use tags::{Tag, create_tag, link_tag, list_tags, remove_tag, rename_tag, tags_for_idea};
 
