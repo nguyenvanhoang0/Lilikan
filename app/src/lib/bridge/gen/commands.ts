@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 c4bc8165c52ea23ba69d6ce12d794e511f4bdd076134a95fedabb11ce4dff94b
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 a97a4b7c0fdc5fa80d9c50a1c499d58b10100cc3d8a667e864721f9b72bc5e71
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 bbdc2c6eb6ba030f72f1adfb3109d3897ad6012b02a42d8c44cfdabc67e0d65b
 
 import { invoke } from "@tauri-apps/api/core";
@@ -83,6 +83,10 @@ type SearchStatusReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchStatusRes = unknown; // Chờ ts-rs sinh kiểu.
 type SearchTargetResolveReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchTargetResolveRes = unknown; // Chờ ts-rs sinh kiểu.
+type TrSourceListReq = unknown; // Chờ ts-rs sinh kiểu.
+type TrSourceListRes = unknown; // Chờ ts-rs sinh kiểu.
+type TrSourceSetReq = unknown; // Chờ ts-rs sinh kiểu.
+type TrSourceSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultBackupListReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -271,6 +275,14 @@ export function searchStatus(req: SearchStatusReq): Promise<SearchStatusRes> {
 
 export function searchTargetResolve(req: SearchTargetResolveReq): Promise<SearchTargetResolveRes> {
   return invoke<SearchTargetResolveRes>("search_target_resolve", { req }).catch(throwAppError);
+}
+
+export function trSourceList(req: TrSourceListReq): Promise<TrSourceListRes> {
+  return invoke<TrSourceListRes>("tr_source_list", { req }).catch(throwAppError);
+}
+
+export function trSourceSet(req: TrSourceSetReq): Promise<TrSourceSetRes> {
+  return invoke<TrSourceSetRes>("tr_source_set", { req }).catch(throwAppError);
 }
 
 export function vaultArchive(req: VaultArchiveReq): Promise<VaultArchiveRes> {

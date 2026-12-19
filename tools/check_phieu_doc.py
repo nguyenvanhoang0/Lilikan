@@ -257,6 +257,8 @@ def open_acceptance(name: str, text: str) -> list[str]:
 # công cụ làm; phần cần GitHub (PR nháp, review mới, đã gộp) in thành lệnh để người làm chạy.
 GATE_STATUS = {
     "bat-dau": ["san_sang"],
+    # Mô phỏng (mo-phong-phieu.md): điều kiện duy nhất là chưa ai làm, phiếu chờ phụ thuộc vẫn mô phỏng được.
+    "mo-phong": ["san_sang", "cho"],
     "tiep-tuc": ["dang_lam", "cho_duyet"],
     "duyet-ke-hoach": ["dang_lam"],
     "duyet-1": ["cho_duyet"],
@@ -285,22 +287,39 @@ PR_IDENTITY_CHECK = (
     "(nhánh phải là lam/{id}-… hoặc nhánh tài khoản làm {id}, tiêu đề có mã {id}, state OPEN; "
     "lệch thì DỪNG, báo chủ dự án số PR đúng, không duyệt PR khác)"
 )
+# Khai báo trước khi làm (quyết định 19/12 của chủ dự án, phien-code.md §1, duyet-pr.md §1): mọi bước mở hoặc
+# cập nhật PR ngay sau cổng, để TL không sửa phiếu đang có người làm.
 GATE_REMOTE = {
-    "tiep-tuc": ["Có PR nháp hoặc nhánh lam/{id}-… của phiên trước: gh pr list --head lam/{id} --state open --json number,isDraft"],
+    "bat-dau": [
+        "Chưa ai nhận {id}: gh pr list --state open --search \"{id} in:title\" --json number,title,author,headRefName (có PR của tài khoản khác thì DỪNG, báo chủ dự án; PR của bạn thì dùng bước tiep-tuc; PR tiêu đề bắt đầu \"[Mô phỏng]\" không tính là nhận, mo-phong-phieu.md §1)",
+        "Đạt hết thì KHAI BÁO NHẬN NGAY, trước khi đọc tài liệu hay viết mã: nhánh lam/{id}-…, commit đầu đổi phiếu sang dang_lam và ghi tài khoản ở Nhận, đẩy nhánh, mở PR nháp tiêu đề \"{id} · …\" (phien-code.md §1)",
+    ],
+    "mo-phong": [
+        "Điều kiện duy nhất là chưa ai làm {id}: gh pr list --state open --search \"{id} in:title\" (có PR nào, kể cả mô phỏng, thì DỪNG). Không cần dựng môi trường; chạy bộ thử là tùy chọn",
+        "Đây không phải nhận phiếu: không đổi tệp phiếu, không sửa mã; PR nháp \"[Mô phỏng] {id} · …\" trên nhánh mo-phong/{id}, chỉ commit docs/mo-phong/{id}.md (mo-phong-phieu.md)",
+    ],
+    "tiep-tuc": [
+        "Có PR nháp hoặc nhánh lam/{id}-… của phiên trước: gh pr list --head lam/{id} --state open --json number,isDraft",
+        "Khai báo trước khi sửa: bình luận \"Tiếp tục phiên · <tài khoản>\" lên PR (phien-code.md §1)",
+    ],
     "duyet-ke-hoach": [
+        "Khai báo trước khi đọc: bình luận \"Đang duyệt kế hoạch · <tài khoản>\" lên PR {pr} (đã có dòng khai báo của tài khoản khác cho cùng vòng mà chưa có báo cáo thì DỪNG) (duyet-pr.md §1)",
         "PR nháp có bình luận kế hoạch, chưa có lượt duyệt kế hoạch nào: gh pr view {pr} --comments (đã có \"Xác nhận kế hoạch\" hoặc một lượt duyệt kế hoạch thì DỪNG: kế hoạch chỉ duyệt một lượt, phien-code.md §2)",
         "PR chưa có mã ngoài tệp phiếu: gh pr diff {pr} --name-only (có mã thì vẫn duyệt kế hoạch, ghi lại)",
     ],
     "duyet-1": [
+        "Khai báo trước khi đọc: bình luận \"Đang duyệt vòng 1 · <tài khoản>\" lên PR {pr} (đã có dòng khai báo của tài khoản khác cho cùng vòng mà chưa có báo cáo thì DỪNG) (duyet-pr.md §1)",
         "PR không còn nháp: gh pr view {pr} --json isDraft (nháp thì DỪNG, duyet-pr.md §7; phiếu đã cho_duyet mà PR còn nháp thì báo chủ dự án hoặc TL số PR để chuyển sang sẵn sàng, không tự chuyển)",
         "CI đã chạy xong: gh pr checks {pr} (đang chạy thì chờ; đỏ vẫn duyệt, ghi Chặn)",
         "Chưa có báo cáo duyệt vòng 1 của bạn: gh pr view {pr} --comments (đã có thì dùng bước duyet-2)",
     ],
     "duyet-2": [
+        "Khai báo trước khi đọc: bình luận \"Đang duyệt vòng N · <tài khoản>\" lên PR {pr} (đã có dòng khai báo của tài khoản khác cho cùng vòng mà chưa có báo cáo thì DỪNG) (duyet-pr.md §1)",
         "Có bản sửa mới sau commit đã duyệt: git diff --stat <commit đã duyệt>..origin/<nhánh PR> (rỗng thì DỪNG, không tính vòng)",
         "Vòng trước không ghi Dừng vá đang chờ chủ dự án chọn hướng (có thì DỪNG)",
     ],
     "sua-gop-y": [
+        "Khai báo trước khi đọc: bình luận \"Đang sửa theo góp ý vòng N · <tài khoản>\" lên PR {pr} (phien-code.md §1)",
         "Có báo cáo duyệt kết luận Cần sửa, mới hơn commit sửa cuối của bạn: gh pr view {pr} --comments (không có thì DỪNG)",
         "Báo cáo không ghi Dừng vá, hoặc chủ dự án đã chọn hướng (chưa chọn thì DỪNG)",
     ],
