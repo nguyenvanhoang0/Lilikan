@@ -30,7 +30,7 @@ Bạn mô phỏng phiếu <mã> của repo nguyenvanhoang0/Lilikan theo docs/quy
 4. Đọc python3 tools/check_phieu_doc.py --print-step mo-phong, rồi làm như người làm thật ở phiên đầu: --print-step bat-dau, --print-step ma-rust hoặc ma-ts nếu phiếu chạm mã đó, --print <mã>. Ghi số mục và số chữ đã đọc.
 5. Tra thêm khi cần (tệp, dòng, log CI, Bàn giao phiếu liên quan); mỗi lần tra ghi lý do và điều rút ra.
 6. Có môi trường thì được chạy bộ thử có sẵn, lặp ca, đọc log để lấy bằng chứng; không có thì ghi «chưa xác minh» kèm lệnh nên chạy. Không commit mã.
-7. Viết docs/mo-phong/<mã>.md theo khuôn ở mục 3 của mo-phong-phieu.md.
+7. Viết docs/mo-phong/<mã>.md theo khuôn ở mục 3 của mo-phong-phieu.md. Ba lưu ý (rút từ #411, #412): đọc phiếu chỉ qua --print, không mở cả tệp; ca đỏ phải chỉ ra lỗi RIÊNG của từng ca còn lại sau khi đã có phần mã cơ bản (không ghi «đỏ vì chưa có mã»); lệnh kiểm chép đúng mục Lệnh của AGENTS.md (cargo fmt/clippy/test, kiem_tra.py, kiem_hop_dong.py, tools/check_*.py), không tự thêm lệnh.
 8. git switch -c mo-phong/<mã>; commit chỉ tệp báo cáo; đẩy; mở PR nháp tiêu đề "[Mô phỏng] <mã> · <tên phiếu>". Thân PR: phần "Ý chính" và "Câu hỏi cho TL" của báo cáo.
 9. Trả lời ngắn: số PR, số câu hỏi, đề xuất sửa phiếu quan trọng nhất.
 ```
@@ -62,7 +62,7 @@ Bảng: tệp và dòng · vì sao tra · rút ra gì. Phần đáng đưa vào 
 Lệnh, kết quả, số lượt. Log CI liên quan (job, dòng lỗi). Chưa chạy được thì ghi vì sao.
 
 ## 5. Kế hoạch dự thảo
-Phiếu Cơ chế: từng bất biến nói lại kèm ví dụ số; mỗi ô Bảng ca một ca đỏ và cách làm nó đỏ trên mã hiện tại. Phiếu khác: các bước, tệp sẽ sửa, ca kiểm. Không phải kế hoạch chính thức: người làm thật tự nộp lại.
+Phiếu Cơ chế: từng bất biến nói lại kèm ví dụ số; mỗi ô Bảng ca một ca đỏ và cách làm nó đỏ trên mã hiện tại. Ca đỏ phải phân biệt: giả sử phần mã cơ bản đã có, ca này còn bắt được lỗi gì; «đỏ vì chưa có codec/hàm» không tính. Phiếu khác: các bước, tệp sẽ sửa, ca kiểm. Không phải kế hoạch chính thức: người làm thật tự nộp lại.
 
 ## 6. Câu hỏi cho TL
 Mỗi câu: điều cần chốt · các lựa chọn · đề xuất của bạn · đã tra những gì.
