@@ -4,16 +4,16 @@
 - **Ảnh hưởng đến** sao lưu và nhập gói có cảnh, lệnh Timeline (P-B43, chờ phiếu này), [P-M21](P-M21-timeline-phan-canh-co-neo.md).
 - **Bản sửa của** Không có. Mở theo lượt kiểm 20:30 18/12 (🔴 sao lưu thất bại khi Truyện có cảnh: chưa có codec M4), chủ dự án đồng ý 22:23.
 
-- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-A32](P-A32-diem-noi-vong-doi-quyen.md) đã gộp); **Mở khóa** P-B43 (dự kiến)
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-M21](P-M21-timeline-phan-canh-co-neo.md) (cột neo, `tl_anchor_issues`), [P-M34](P-M34-codec-goi-wiki.md) (quy tắc ref ngoài gói) ([P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-A32](P-A32-diem-noi-vong-doi-quyen.md) đã gộp); **Mở khóa** P-B43 (dự kiến)
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M35`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M35`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-M34-codec-goi-wiki.md` | Bất biến | 26–34 | 280 |
+| 1 | `docs/phieu/P-M34-codec-goi-wiki.md` | Bất biến | 26–35 | 534 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 25–125 | 25–125 | 457 |
 | 3 | `docs/phat-trien/sqlite/workspace/m04_tl/0001_khoi_tao.sql` | dòng 1–137 | 1–137 | 781 |
 | 4 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 1–100 | 1–100 | 333 |
@@ -25,7 +25,8 @@ Truyện A có Timeline chính, Quyển 1 có hai cảnh dự kiến (một có 
 ## Bất biến
 
 1. M4 cung cấp `PackageCodec` và `RestoreCodec` tên `m04_tl`, phiên bản codec 1, theo khuôn P-M34.
-2. Chụp trong giao dịch đọc của lượt chụp: Timeline, loại cảnh, làn, cảnh, phần cảnh, Arc, thành viên Arc của phạm vi. Phần cảnh mang neo (`outline_anchor_id`, `prose_anchor_id`) thì chỉ ghi ID neo và số lần gắn; neo đi theo gói của N3 khi có, chưa có thì phần cảnh nạp không neo và ghi vào Bàn giao (không thất bại).
+2. Chụp trong giao dịch đọc của lượt chụp: Timeline, loại cảnh, làn, cảnh, phần cảnh, Arc, thành viên Arc, hàng Cần gắn lại (`tl_anchor_issues`) và nhắc tên (`tl_mentions`) của phạm vi. Neo (`text_anchors`, `anchor_revisions`) đã đi theo gói của N1 (`snapshot/document_records.rs`): codec chỉ ghi ID neo, `validate` kiểm neo có trong gói; thiếu thì `io.unreadable`, không nạp phần cảnh mất neo lặng lẽ.
+2b. Làn góc nhìn và nhắc tên trỏ hồ sơ Wiki ngoài gói: dùng đúng quy tắc ref ngoài gói của P-M34 (Bất biến 2b).
 3. Nạp trong giao dịch dựng kho hoặc nhập của N1, giữ ID và thời điểm nguồn, không tự commit, kể cả khi Timeline tắt. Dòng sổ `objects` có sẵn khớp loại và phạm vi thì dùng lại, khác thì `db.integrity` và rollback.
 4. Cảnh trỏ Quyển không có trong gói: nạp vào «Chưa phân bổ» của Truyện, như P-A32.
 5. `validate` từ chối bản ghi sai hợp đồng bằng `io.unreadable`. Không import mô-đun khác.
@@ -38,7 +39,10 @@ Truyện A có Timeline chính, Quyển 1 có hai cảnh dự kiến (một có 
 | 2 | Timeline tắt ở Truyện A | vẫn chụp và nạp |
 | 3 | Cảnh góp vào hai Arc | hai thành viên Arc còn sau phục hồi |
 | 4 | Cảnh trỏ Quyển không có trong gói | về «Chưa phân bổ» |
-| 5 | Phần cảnh có neo, gói chưa mang neo | nạp không neo, sao lưu không thất bại |
+| 5 | Phần cảnh có neo Dàn ý và Bản văn | neo và lần gắn còn sau phục hồi |
+| 5b | Gói sửa tay bỏ neo của phần cảnh | `io.unreadable`, không ghi |
+| 5c | Có hàng Cần gắn lại và nhắc tên | còn sau phục hồi |
+| 5d | Làn góc nhìn trỏ hồ sơ Truyện khác | như ca 12 của P-M34 |
 | 6 | Bản ghi cảnh sai trường | `io.unreadable`, không ghi |
 | 7 | Dòng sổ cùng ID khác loại | `db.integrity`, rollback |
 
@@ -63,11 +67,11 @@ MHT-02, MHT-05.
 
 ## Nghiệm thu
 
-- [ ] Bảy ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [ ] Mười ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
-Neo văn bản qua gói (N3, phiếu sau); hàng Cần gắn lại; nhắc tên Wiki trong cảnh (`tl_mentions`, chờ P-M28); lệnh Tauri; giao diện.
+Ghi neo (N1 đã mang); lệnh Tauri; giao diện.
 
 ## Bàn giao

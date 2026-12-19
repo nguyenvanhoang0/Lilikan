@@ -19,13 +19,13 @@
 
 ## Mục tiêu
 
-Doc có hai revision liên tiếp r1 rồi r2 (UUID của r2 xếp trước r1). Sao lưu Toàn Thư viện rồi phục hồi: mọi phép đọc sắp revision theo thứ tự ghi trả r1 trước r2, như ở kho gốc. Hiện dựng lại gán rowid theo thứ tự bản ghi trong gói nên thứ tự đảo (B5 của #332).
+Doc có hai revision liên tiếp r1 rồi r2 (UUID của r2 xếp trước r1). Sao lưu Toàn Thư viện rồi phục hồi: mọi phép đọc sắp revision theo thứ tự ghi trả r1 trước r2, như ở kho gốc. Hiện dựng lại gán rowid theo thứ tự bản ghi trong gói nên thứ tự đảo (B5 của #332). Sửa 19/12 theo lượt kiểm 22:30 và 07:30, chủ dự án đồng ý 08:14: dựng thứ tự từ dữ liệu, không thêm trường gói.
 
 ## Bất biến
 
-1. Thứ tự ghi của revision trong một Doc là dữ liệu của gói, không suy từ UUID hay rowid: gói mang khóa thứ tự (ví dụ số thứ tự ghi hoặc `created_utc_ms` cùng số phá hòa) đủ để dựng lại đúng thứ tự.
-2. Dựng lại (P-A17) và nhập (P-A25) ghi revision theo khóa đó, nên rowid và mọi `ORDER BY` hiện có cho cùng thứ tự với kho gốc.
-3. Gói cũ thiếu khóa thứ tự: dựng theo thứ tự đọc hiện tại và ghi chẩn đoán, không thất bại.
+1. Thứ tự ghi của revision trong một Doc **dựng từ dữ liệu**, không từ rowid (rowid có thể đổi sau `VACUUM INTO` hay dựng lại): đi theo chuỗi `parent_revision_id`; cha đã dọn (ID yếu, 0004) hoặc hai nhánh cùng cha thì xếp theo `saved_utc_ms` rồi `revision_id`.
+2. Mọi chỗ trong lõi đang sắp revision theo rowid (ví dụ «bản cập nhật chờ đăng» của P-M24) đổi sang một hàm thứ tự chung của N4 theo Bất biến 1; người làm liệt kê các chỗ đó trong kế hoạch.
+3. Không thêm trường vào gói, giữ `format_version = 2`; gói cũ đọc được như cũ.
 
 ## Bảng ca
 
@@ -34,15 +34,16 @@ Doc có hai revision liên tiếp r1 rồi r2 (UUID của r2 xếp trước r1).
 | 1 | Ca ở Mục tiêu, phục hồi | r1 trước r2 |
 | 2 | Ca ở Mục tiêu, nhập gói Truyện vào kho khác | r1 trước r2 |
 | 3 | Ba revision cùng `created_utc_ms` | thứ tự như kho gốc |
-| 4 | Gói v2 cũ không có khóa thứ tự | đọc được, có chẩn đoán |
+| 4 | Cha của r2 đã dọn | r1 trước r2 theo `saved_utc_ms` |
+| 5 | Kho gốc chạy `VACUUM INTO` rồi so thứ tự | không đổi |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/package/`, `rebuild/`, `import/` và bộ thử; N4 chỉ phần đọc khóa thứ tự nếu cần (ghi lý do).
+`crates/lilikan-core/src/foundation/n4_versions/` (hàm thứ tự), các chỗ gọi trong lõi đang sắp theo rowid (ghi lý do trong PR), bộ thử ở `n1_vault/rebuild/`, `import/`.
 
 ## Hợp đồng
 
-Không đổi lệnh. Giữ `format_version = 2`; trường mới thêm vào bản ghi revision của phần lõi gói.
+Không đổi lệnh, không đổi gói. Hàm thứ tự chung ở N4.
 
 ## Miền hỗ trợ
 
@@ -52,12 +53,12 @@ MHT-02, MHT-05.
 
 - [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
-- [ ] Ghi và dùng khóa thứ tự
+- [ ] Hàm thứ tự chung, đổi các chỗ sắp theo rowid
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Bốn ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [ ] Năm ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Ca B5 của PR #332 chạy lại trên mã M9 đã gộp: đạt.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
