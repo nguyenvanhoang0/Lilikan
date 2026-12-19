@@ -2,21 +2,24 @@
 
 - **Tạo lúc** 2026-12-19 16:45 (UTC+07:00)
 - **Ảnh hưởng đến** [P-M34](P-M34-codec-goi-wiki.md) ca 12, 14 (#399, chờ phiếu này), [P-M35](P-M35-codec-goi-timeline.md) ca 5d, [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md), mọi codec có ref trỏ đối tượng ngoài phạm vi gói.
-- **Bản sửa của** Không có. Từ chốt TL trên #399 (19/12 16:14): ca 12, 14 của P-M34 dừng vì ref Wiki trỏ đối tượng không có trong gói cần một dòng `objects` giữ chỗ do N1 ghi, mà N1 chưa có ca dùng này. `objects.presence` đã có `outside_package` (`0001_n1_kho.sql:55`). Chủ dự án đồng ý 19/12 16:29.
+- **Bản sửa của** Không có. Từ chốt TL trên #399 (19/12 16:14): ca 12, 14 của P-M34 dừng vì ref Wiki trỏ đối tượng không có trong gói cần một dòng `objects` giữ chỗ do N1 ghi, mà N1 chưa có ca dùng này. `objects.presence` đã có `outside_package` (`0001_n1_kho.sql:55`). Chủ dự án đồng ý 19/12 16:29. Sửa 19/12 theo mô phỏng #427, chủ dự án đồng ý 19:40 (mục Chốt 19/12).
 
 - **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** ca 12, 14 của P-M34; ca 5d của P-M35
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A44`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**7 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A44`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M34-codec-goi-wiki.md` | Bất biến | 26–35 | 534 |
 | 2 | `docs/phat-trien/sqlite/workspace/nen/0001_n1_kho.sql` | dòng 45–62 | 45–62 | 134 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 25–125 | 25–125 | 457 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 20–60 | 20–60 | 141 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 20–113 | 20–113 | 270 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/object_registry.rs` | dòng 24–53 | 24–53 | 95 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/records.rs` | dòng 360–372 | 360–372 | 37 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/payload.rs` | dòng 108–188 | 108–188 | 256 |
 
 ## Mục tiêu
 
@@ -50,6 +53,14 @@ Hồ sơ Hạnh ở Truyện A có ref tới hồ sơ Z của Truyện B. Sao l�
 ## Hợp đồng
 
 Không đổi lệnh, không migration (`outside_package`, `purged_stub` đã có). Mã lỗi có sẵn.
+
+**Chốt 19/12** (mô phỏng [#427](https://github.com/nguyenvanhoang0/Lilikan/pull/427), chủ dự án đồng ý 19:40):
+
+- Dấu đã dọn ngoài gói: `lifecycle = 'purged_stub'`, `presence = 'outside_package'` (phân biệt với xóa vĩnh viễn trong kho). Dấu `purged_stub` không được nối lại thành `active`; chỉ dòng `presence = 'outside_package'` với `lifecycle = 'active'` mới nối lại.
+- Hàm giữ chỗ ở `object_registry.rs` cạnh `create_object`: `owner_part` tra `OBJECT_OWNERS` như `create_object` (loại lạ trả `input.invalid`); thời điểm do bên gọi truyền; lượt sau thấy phạm vi đã có thì cập nhật `owner_scope_id` từ `NULL` sang phạm vi đó, không ghi đè giá trị khác `NULL`.
+- Đường nhập tự nối lại dòng giữ chỗ khi gói mang đối tượng thật, không cần `ImportDecision`, biên nhận ghi `take_incoming`. Sửa cả `object_exists` (`import/records.rs:364-370`) và phép so dòng `object` (`import/apply.rs:361-425`) để dòng giữ chỗ không bị coi là «đã có».
+- Ca 5: ca dùng giữ chỗ và đường nhập trả `db.integrity`; đường dựng lại giữ quy ước đổi thành `io.unreadable` (`rebuild/payload.rs:108-113`).
+- Chỗ truy vấn mô-đun chưa lọc `presence` chỉ ghi vào Bàn giao, không sửa ngoài `n1_vault/`.
 
 ## Miền hỗ trợ
 

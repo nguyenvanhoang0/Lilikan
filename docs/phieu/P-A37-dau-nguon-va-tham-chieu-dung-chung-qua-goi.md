@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-18 11:10 (UTC+07:00)
 - **Ảnh hưởng đến** gói phạm vi của N1 (sao lưu, nhập, dựng lại), [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md), [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md).
-- **Bản sửa của** Không có. Tách từ Chặn B2 của PR #354 (P-A34) theo quyết định TL 18/12. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`.
+- **Bản sửa của** Không có. Tách từ Chặn B2 của PR #354 (P-A34) theo quyết định TL 18/12. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`. Sửa 19/12 theo mô phỏng #420, chủ dự án đồng ý 19:40 (mục Chốt 19/12).
 
 - **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md); **Mở khóa** luồng Dùng chung của [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md) (cùng P-M32)
@@ -40,7 +40,7 @@ Bản sao Y (Doc của Truyện B, chép từ X của Thư viện) giữ dấu n
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/package/`, `import/`, `rebuild/` phần đọc ghi gói và bộ thử.
+`crates/lilikan-core/src/foundation/n1_vault/package/`, `import/`, `rebuild/` phần đọc ghi gói và bộ thử; `foundation/n2_library/review.rs` chỉ ca dùng ghi việc `shared_ref_missing` (chốt 19/12).
 
 ## Hợp đồng
 
@@ -49,6 +49,14 @@ Không đổi lệnh. Định dạng gói giữ `format_version = 2`; bản ghi 
 ## Điểm nối
 
 - `P-A34` (#354, `10e6e15`) → `foundation/n2_library/shared_refs.rs` (`add_shared_ref`, `remove_shared_ref`, `list_shared_refs`, `list_using_scopes`), `foundation/n1_vault/provenance.rs` (`record_provenance`, `list_provenance`); gói đã chọn đối tượng được tham chiếu ở `n1_vault/package/snapshot.rs`, nạp lại ở `n2_library/rebuild_rows.rs`, `n1_vault/import/records.rs`.
+
+**Chốt 19/12** (mô phỏng [#420](https://github.com/nguyenvanhoang0/Lilikan/pull/420), chốt TL 16:14, đưa vào phiếu 19/12 19:40):
+
+- **Chủ ghi `review_queue`:** phạm vi mở thêm một ca dùng ở `n2_library/review.rs` để N2 ghi việc `shared_ref_missing` (khóa `shared:<scope>:<object>`) trong giao dịch do bên nhập hoặc dựng kho đang giữ; N1 chỉ chuyển dữ kiện thiếu. Thử lại cùng lượt chỉ còn một việc cho mỗi cặp.
+- **Ca 4 chạy cả hai đường:** `vault_import` (xem trước nêu X thiếu, nhập Truyện B, một việc B→X) và `vault_backup_restore` (dựng kho mới, ghi cùng việc, không có bước xem trước).
+- **X đã dọn ở nguồn:** bỏ thân đối tượng `purged_stub` (cả Doc, ảnh) khỏi tập tải qua Dùng chung (`snapshot.rs:122-129`), vẫn giữ đủ dữ kiện để hai đường nhận ra B→X thiếu.
+- **«X có ở kho đích»:** xem trước và bước ghi cùng điều kiện: đúng ID, đúng loại, `presence = 'present'`, `lifecycle <> 'purged_stub'` (khớp P-A44).
+- **Dấu nguồn khi Copy:** bản ghi `provenance` dùng `id` làm khóa. Phục hồi hay nhập giữ Y thì giữ ID dấu. Copy Y→Y′ thì tạo ID dấu mới ổn định theo ánh xạ của lượt nhập, đổi `dest_object_id` sang Y′, giữ nguyên `source_object_id`, `source_vault_id`, `source_revision_id`, `operation_id` và các `NULL`; thử lại cùng `job_id` giữ một dấu cho Y′. Phép nhận diện tham chiếu theo đuôi `_id` (`import/reconcile.rs:465`) không được đổi nhầm các ID nguồn này.
 
 ## Miền hỗ trợ
 
