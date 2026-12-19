@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md) (gợi ý hồ sơ đã gắn của Chương), bên đọc Wiki đợt 4.
 - **Bản sửa của** Không có. Tách 18/12 từ lượt kiểm 13:30 (🔴 P-M30): `WikiProvider` chỉ có `profile_get`, `find_by_name`, `profiles_list`, `resolve`, không hỏi được một Doc đang gắn những hồ sơ nào.
 
-- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** S · **Hạng** Thường · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** — ([P-M19](P-M19-hop-dong-doc-wiki-v1-that.md), [P-A33](P-A33-neo-van-ban-tao-doc-gan-lai.md) đã gộp); **Mở khóa** P-M30
 
 ## Mục lục đọc
@@ -65,8 +65,7 @@ MHT-02, MHT-05.
 - [x] Wiki tắt: `contract.provider_off`.
 - [x] Doc không tồn tại hoặc thiếu phạm vi trả `notfound.object`.
 - [x] Doc hợp lệ chưa có liên kết trả `[]`, kể cả khi Doc khác cùng ngữ cảnh có liên kết xác nhận.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
-  - Bộ kiểm tại máy đạt. Kết quả CI theo commit hiện hành trên [PR #395](https://github.com/nguyenvanhoang0/Lilikan/pull/395/checks).
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -77,7 +76,8 @@ Gợi ý tên chưa liên kết (bí danh xuất hiện trong chữ); liên kế
 - **Đã đọc 12/12 mục bước + 4/4 mục phiếu**, `tiep-tuc` 5/5 và `ma-rust` 1/1. Đọc thêm Hợp đồng P-A33, 17 §6.1 và hàng neo Wiki trong §6.9 để đối chiếu lần gắn. Xem `anchor.rs` (`append_binding`), `lifecycle.rs` (`resolve_profile_in`), `wiki_reader.rs`, `fixture.rs` và dữ liệu mẫu để tái hiện và dựng ca. Đọc nhận xét vòng 1, quyết định TL, `phien-code.md` §6 và chữ ký `create_doc` để xử lý góp ý và dựng hai Doc thật cùng ngữ cảnh. Tra sở hữu, danh mục, mã lỗi, bộ kiểm hợp đồng và khung Bàn giao để xác định phạm vi.
 - **Đã xong** `wiki.v1.linked_profiles` theo quyết định mỗi neo ở vị trí hiện hành và gộp theo hồ sơ đích. `5f28f5e` chốt `notfound.object` cho Doc không tồn tại hoặc thiếu phạm vi. Doc hợp lệ chưa có liên kết trả `[]` trên kho thật và bản giả. Mục lục trỏ tới phương thức và hai kiểu Rust.
 - **Kiểm** 10/10 ca `cargo test -p lilikan-core --lib linked_profiles`. Hai ca lỗi Doc đỏ trên mã cũ vì trả `[]`. Ca Doc hợp lệ rỗng là hồi quy xanh ngay trên mã cũ và kiểm cách ly hai Doc cùng ngữ cảnh. `fmt`, Clippy, DDL (2.319), hợp đồng (279), mọi `tools/check_*.py` và ba lệnh `pnpm` đạt. Ca Tauri ghi hoạt động khi chuyển Doc đỏ ở `quick_check.py`, rồi xanh khi chạy riêng và chạy lại `cargo test` toàn repo. Bộ kiểm mục lục cảnh báo cột tham khảo của P-B24 và P-M30.
-- **Còn mở** Hà xác nhận phần đổi trên PR #395. P-M30 dùng hợp đồng sau khi gộp.
+- **Đã gộp** PR #395 (`04fecf9`), lethihaha Đạt vòng 2 trên `9d8d7e9`, [CI 5/5](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50467556763).
+- **Còn mở** P-M30 dùng hợp đồng.
 - **Tiêu hao** 3 phiên. Môi trường không có số đo % hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án** Không còn.
