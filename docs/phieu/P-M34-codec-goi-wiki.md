@@ -53,6 +53,12 @@ Truyện A có hồ sơ Hạnh (loại `character`, tên chính, hai bí danh, m
 | 14 | Ref trỏ hồ sơ đã dọn hẳn | gói mang `purged_stub`, phục hồi đạt |
 | 15 | Hạnh dùng nhãn loại tự đặt «Linh thú» | sau phục hồi đổi tên nhãn được |
 | 16 | Nhập gói A vào kho đã có Hạnh khác nội dung, chưa chọn | `conflict.state`, xem trước nêu chỗ dùng; chọn «Giữ bản kho» ra `keep_local` |
+| 17 | Nhập gói có hồ sơ đứng trước danh mục tùy biến theo thứ tự chuỗi | cả hồ sơ và danh mục cùng có sau nhập |
+
+## Quyết định của TL
+
+- N1 hiện gọi codec theo từng bản ghi khi nhập. Mỗi bản ghi có `id` UUID và `kind`. Ca 17 chạy qua `vault_import`; kiểm liên bản ghi nằm ở `load`. P-A42 theo dõi nạp nhóm. [Quyết định TL 19/12](https://github.com/nguyenvanhoang0/Lilikan/pull/399#issuecomment-7862833658)
+- Ca 5 giữ cả dữ liệu nghiệp vụ nền và tài nguyên, cho phép ghi trạng thái lỗi của việc. Ca 12 dùng dấu có thể nối lại; ca 14 giữ `purged_stub`. Gói D03 gốc dùng tên `wiki`, gói mới ghi `m02_wiki`. [Xác nhận kế hoạch kèm điều kiện](https://github.com/nguyenvanhoang0/Lilikan/pull/399#issuecomment-7863061826)
 
 ## Phạm vi sửa
 
@@ -69,13 +75,13 @@ MHT-02, MHT-05.
 ## Tiến độ
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca
 - [ ] Codec chụp, kiểm, nạp; mở rộng dấu
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười sáu ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca 10 là ca hồi quy).
+- [ ] Mười bảy ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca 10 là ca hồi quy).
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -84,13 +90,13 @@ Liên kết trong chữ (`wiki_text_links`, cần neo N3 đi qua gói), căn c�
 
 ## Bàn giao
 
-- **Đã đọc** 5/5 mục bước tiếp tục + 5/5 mục phiếu + 1/1 mục Rust. Phiên nhận đã đọc 12/12 mục bước bắt đầu. Đọc thêm [quyết định TL #399](https://github.com/nguyenvanhoang0/Lilikan/pull/399#issuecomment-7858905781), PR #402 và quyết định #394 cho hợp đồng nhập. Đối chiếu P-M12, P-A37, DDL Wiki, `package/snapshot.rs`, `rebuild/payload.rs` và `import/apply.rs` để xác định chủ ghi, thứ tự nạp và biên giao dịch.
-- **Đã xong** Nhánh đã lấy thay đổi phiếu ở `main` `6578679`. [Kế hoạch 16 ca đã cập nhật theo TL](https://github.com/nguyenvanhoang0/Lilikan/pull/399#issuecomment-7858008228).
-- **Kiểm** Cổng `tiep-tuc` đạt cho PR nháp #399. Chưa chạy ca đỏ. Lệnh dựng môi trường dừng tại thư mục cache chỉ đọc; workspace có sẵn môi trường tại `/workspace/.lilikan-env`.
-- **Còn mở** Xác nhận kế hoạch đã sửa, ca đỏ, codec và bộ kiểm. P-B24 ghép registry của adapter.
-- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo. Đã dùng 2 phiên.
+- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 5/5 mục phiếu, 1/1 mục Rust. Đọc thêm quyết định #399/#402/#413/#394, P-M12/P-A37/P-A42, danh mục và DDL Wiki, luồng `package/snapshot`, `package/reader`, `rebuild/payload`, `import/apply`, `import/reconcile` và danh sách tự duyệt L3 để xác định chủ ghi, thứ tự, giao dịch và ca hồi quy.
+- **Đã xong** `m02_wiki` v1 chụp/nạp hồ sơ, tên, mục, trường, thẻ, gộp, nhãn và phụ thuộc thân/bìa. Dấu Dùng chung tính cả ref tự kéo hồ sơ Thư viện. Registry thử đọc cả `wiki` của D03 và `m02_wiki`. P-B24 ghép registry.
+- **Định dạng v1** `wiki_profile` giữ trường D03, thêm `summary`, `body_doc_id`, `cover_asset_id` và mảng `types/names/sections/attributes/tags/redirects`. Mỗi thuộc tính kèm định nghĩa, tùy chọn và ref có trạng thái. `wiki_merge` mang hàng nhật ký. `wiki_catalog` chứa nhãn/mục của phạm vi, ID v8 ổn định theo phạm vi.
+- **Kiểm** Trên mã cũ 16 ca đỏ, ca 10 xanh. Sau sửa 14/17 ca nghiệm thu đạt, gồm ca 17, cùng 2 ca kề. Ca 5/12/14 chạy riêng với `--ignored` còn đỏ. Fmt, Clippy, DDL, hợp đồng, bộ kiểm Python và pnpm đạt. Tự kiểm L3 theo quyết định TL; sửa ở chụp, nạp, đối chiếu và tính dấu. Kết quả bộ Rust toàn workspace theo PR.
+- **Còn mở** Ca 5 trả `conflict.state` sau khi N1 đã tăng hàng sổ 4→5 và ảnh 0→1. Ca 12/14 cần N1 tạo dấu `outside_package`/`purged_stub` trong giao dịch. Nhập có phụ thuộc gộp cần P-A42 để nạp nhóm.
+- **Tiêu hao** 3 phiên. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 
-- D03 dùng thư mục `wiki`. Kế hoạch kiểm bộ đọc tương thích cho tên này và `m02_wiki`.
-- Ca 5 yêu cầu «không ghi». N1 có thể commit lô nền trước khi gọi codec. Cần kiểm cả dữ liệu nền ở ca nhập thật để xác định có phải mở thay đổi N1 riêng.
+- N1 có thể kiểm xung đột kiểu trước lô nền và cung cấp đường nạp, nối lại dấu đối tượng vắng hoặc đã dọn trong các phiếu nào?
