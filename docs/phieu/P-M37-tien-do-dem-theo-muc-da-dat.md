@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** tổng hợp Tiến độ của [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md), giao diện Tiến độ (P-B49).
 - **Bản sửa của** [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md). Lượt kiểm 19:30 18/12 (hai 🟠 về cách đếm), tách khỏi PR #332 để không mở lại vòng duyệt (quyết định TL 18/12).
 
-- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** linhLan22
+- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thường · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** — ([P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md) đã gộp 19/12, #332); **Mở khóa** P-B44 (dự kiến)
 
 ## Mục lục đọc
@@ -56,7 +56,8 @@ Codec M9 (P-M36); thứ tự revision qua gói (P-A38); giao diện.
 - **Đã đọc** 12/12 mục bước + 2/2 mục phiếu, thêm 1/1 mục Rust. Đọc thêm `phieu-viec.md` §Bàn giao, `duyet-pr.md` §1–6 và độ sâu L2, mẫu PR để bàn giao. Đối chiếu quyết định P-M24/P-M37 trên #332, #398, #402, #403, DDL `pub_records`/`chapter_docs` và thân hàm tổng hợp, gắn bản M9, đọc mốc N2 để giữ ngữ nghĩa cũ và dựng ca đỏ.
 - **Đã xong** Giữ #405 theo quyết định TL 19/12. Giữ mã `7d757f8` để chọn Doc vai `main` trong lượt ghi revision và chỉ dùng mốc độc lập khi chưa có lịch sử M9. Từ #404 tại `e62d691`, lấy phần kiểm thứ tự kho của ca 60/48/32, thu hồi mốc độc lập, gỡ rồi đăng lại và gắn bản, cùng kiểm cảnh báo trước khi gắn Doc `main`. Giữ kiểm số đã đăng sau khi gắn bản của #405.
 - **Kiểm** Cả #404 và #405 đạt CI 5/5 trước khi hợp nhất bộ thử. Bốn ca nghiệm thu đỏ trên mã cũ ở đúng số đếm, thứ tự ghi và vai Doc. Bộ thử kết hợp đạt 16/16 ca M9 tại workspace. Kết quả CI theo #405.
-- **Còn mở** P-M36, P-A38 và phần nối từ P-B44. MHT-02.
+- **Đã gộp** PR #405 (`15d46c0`), lethihaha Đạt vòng 1 trên `fdaa6a9`, [CI 5/5](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50440636445). PR trùng #404 đã đóng không gộp.
+- **Còn mở** Bốn câu hỏi cho chủ dự án trong báo cáo duyệt vòng 1 của #405. P-M36, P-A38 và phần nối từ P-B44. MHT-02.
 - **Tiêu hao** 2 phiên trên #405. Workspace không cung cấp số đo % hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
