@@ -74,12 +74,12 @@ Gợi ý tên chưa liên kết (bí danh xuất hiện trong chữ); liên kế
 
 ## Bàn giao
 
-- **Đã đọc 12/12 mục bước + 4/4 mục phiếu**, `tiep-tuc` 5/5 và `ma-rust` 1/1. Đọc thêm Hợp đồng P-A33, 17 §6.1 và hàng về neo Wiki trong §6.9 để đối chiếu quyết định TL. Xem `anchor.rs` (`append_binding`), `lifecycle.rs` (`resolve_profile_in`), `wiki_reader.rs`, `fixture.rs` và dữ liệu mẫu để tái hiện, dùng lại đường đọc và dựng ca. Xem `SO_HUU.toml`, danh mục, lỗi, `kiem_hop_dong.py`, danh sách tự duyệt và khung Bàn giao để so phạm vi và bộ kiểm.
-- **Đã xong** `6c8f4c1` thêm `wiki.v1.linked_profiles` cho kho thật và bản giả. Quyết định Wiki hợp lệ mới nhất đi theo vị trí hiện hành của neo. Kết quả gộp theo hồ sơ đích, giữ hồ sơ đã Lưu trữ và bỏ đích đã xóa vĩnh viễn.
-- **Kiểm** 7 ca Rust P-M33 đạt. Các ca dữ liệu so kho thật với bản giả và kiểm schema. `quick_check.py` 7/7. Rust, kiểm DDL (2.319), hợp đồng (276), mọi `tools/check_*.py` và `pnpm run check`, `lint`, `format:check` đạt tại máy. Bộ kiểm mục lục cảnh báo cột tham khảo của P-B24 và P-M30. `setup_env.sh` vướng quyền cài gói hệ thống; các lệnh kiểm chạy trên bộ công cụ sẵn có của môi trường.
-- **Còn mở** Duyệt PR #395. P-M30 dùng hợp đồng sau khi gộp.
-- **Tiêu hao** 2 phiên. Môi trường không có số đo % hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Đã đọc 12/12 mục bước + 4/4 mục phiếu**, `tiep-tuc` 5/5 và `ma-rust` 1/1. Đọc thêm Hợp đồng P-A33, 17 §6.1 và hàng neo Wiki trong §6.9 để đối chiếu lần gắn. Xem `anchor.rs` (`append_binding`), `lifecycle.rs` (`resolve_profile_in`), `wiki_reader.rs`, `fixture.rs` và dữ liệu mẫu để tái hiện và dựng ca. Đọc nhận xét vòng 1, quyết định TL, `phien-code.md` §6 và chữ ký `create_doc` để xử lý góp ý và dựng hai Doc thật cùng ngữ cảnh. Tra sở hữu, danh mục, mã lỗi, bộ kiểm hợp đồng và khung Bàn giao để xác định phạm vi.
+- **Đã xong** `wiki.v1.linked_profiles` theo quyết định mỗi neo ở vị trí hiện hành và gộp theo hồ sơ đích. `5f28f5e` chốt `notfound.object` cho Doc không tồn tại hoặc thiếu phạm vi. Doc hợp lệ chưa có liên kết trả `[]` trên kho thật và bản giả. Mục lục trỏ tới phương thức và hai kiểu Rust.
+- **Kiểm** 10/10 ca `cargo test -p lilikan-core --lib linked_profiles`. Hai ca lỗi Doc đỏ trên mã cũ vì trả `[]`. Ca Doc hợp lệ rỗng là hồi quy xanh ngay trên mã cũ và kiểm cách ly hai Doc cùng ngữ cảnh. `fmt`, Clippy, DDL (2.319), hợp đồng (279), mọi `tools/check_*.py` và ba lệnh `pnpm` đạt. Ca Tauri ghi hoạt động khi chuyển Doc đỏ ở `quick_check.py`, rồi xanh khi chạy riêng và chạy lại `cargo test` toàn repo. Bộ kiểm mục lục cảnh báo cột tham khảo của P-B24 và P-M30.
+- **Còn mở** Hà xác nhận phần đổi trên PR #395. P-M30 dùng hợp đồng sau khi gộp.
+- **Tiêu hao** 3 phiên. Môi trường không có số đo % hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
 
-**Câu hỏi cho chủ dự án** Doc không tìm thấy hoặc không có phạm vi hiện trả `[]`. TL có muốn trả `notfound.object` cho trường hợp này không?
+**Câu hỏi cho chủ dự án** Không còn.
 
-**Tự kiểm** Đã đọc toàn bộ quyết định trên phiếu, PR TL #384 và PR #395. Mã cũ thiếu phương thức; cả 7 ca đỏ với chữ ký tạm trả rỗng. Đối chiếu SQLite làm đỏ các trường hợp sai thứ tự chọn quyết định, sai ngữ cảnh, bỏ lọc `lost`, đếm lặp và buộc quyết định trùng số lần gắn. Mã chọn đúng một quyết định mỗi neo trước khi lọc và gộp. Các hành vi đã chốt trong phạm vi đều có ca kiểm.
+**Tự kiểm** Đã đọc các quyết định trên phiếu, PR TL #384 và PR #395. Hai ca mới chạm đúng nhánh xác định phạm vi và đỏ trên mã trước sửa. Nhánh chung xử lý cả Doc lạ và Doc thiếu phạm vi. Ca hồi quy giữ kết quả `[]` cho Doc hợp lệ. Các hành vi TL đã chốt đều có ca kiểm.
