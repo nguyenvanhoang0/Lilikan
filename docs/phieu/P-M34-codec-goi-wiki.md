@@ -84,14 +84,13 @@ Liên kết trong chữ (`wiki_text_links`, cần neo N3 đi qua gói), căn c�
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 5/5 mục phiếu + 1/1 mục Rust. Đọc thêm các mục làm việc của P-M34 để lập kế hoạch, mục «Phiếu Cơ chế» và khung «Bàn giao» của `phieu-viec.md`, mẫu PR và dòng quyền sở hữu M2 trong `SO_HUU.toml`. Đối chiếu Bất biến, Hợp đồng và Điểm nối P-A25, các dòng danh mục liên quan, DDL tên/thẻ/gộp/định nghĩa và ca thử P-M14, P-A25, D03 để xác định dữ liệu, điểm nối và ca hồi quy.
-- **Đã xong** Phiếu ở `dang_lam`, người nhận `nguyenvanhoang0`. [Kế hoạch 10 ca trên PR nháp #399](https://github.com/nguyenvanhoang0/Lilikan/pull/399#issuecomment-7858008228).
-- **Kiểm** Cổng `bat-dau` đạt trên `main` ở `96d0bf6`. Đã đọc các quyết định được dẫn trong phiếu. Trạng thái ca đỏ, sửa bất biến ở gốc và đối chiếu hành vi với mã sẽ được kiểm ở phiên triển khai.
-- **Còn mở** Chờ «Xác nhận kế hoạch», sau đó mới chạy ca đỏ và triển khai P-M34. P-B24 ghép registry của adapter.
-- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo. Đã dùng 1 phiên.
+- **Đã đọc** 5/5 mục bước tiếp tục + 5/5 mục phiếu + 1/1 mục Rust. Phiên nhận đã đọc 12/12 mục bước bắt đầu. Đọc thêm [quyết định TL #399](https://github.com/nguyenvanhoang0/Lilikan/pull/399#issuecomment-7858905781), PR #402 và quyết định #394 cho hợp đồng nhập. Đối chiếu P-M12, P-A37, DDL Wiki, `package/snapshot.rs`, `rebuild/payload.rs` và `import/apply.rs` để xác định chủ ghi, thứ tự nạp và biên giao dịch.
+- **Đã xong** Nhánh đã lấy thay đổi phiếu ở `main` `6578679`. [Kế hoạch 16 ca đã cập nhật theo TL](https://github.com/nguyenvanhoang0/Lilikan/pull/399#issuecomment-7858008228).
+- **Kiểm** Cổng `tiep-tuc` đạt cho PR nháp #399. Chưa chạy ca đỏ. Lệnh dựng môi trường dừng tại thư mục cache chỉ đọc; workspace có sẵn môi trường tại `/workspace/.lilikan-env`.
+- **Còn mở** Xác nhận kế hoạch đã sửa, ca đỏ, codec và bộ kiểm. P-B24 ghép registry của adapter.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo. Đã dùng 2 phiên.
 
 **Câu hỏi cho chủ dự án**
 
-- D03 dùng `records/modules/wiki/`. Đề xuất M2 cung cấp bộ đọc tương thích, P-B24 đăng ký thêm tên `wiki` bên cạnh `m02_wiki`.
-- Phiếu dẫn `[n1.import]`, danh mục đặt `import_decision` ở `[n1.package]`. P-A25 giữ mục thiếu quyết định ở trạng thái chưa giải quyết. Bên nào chọn mặc định `keep_local` cho Wiki?
-- Đề xuất mang hàng gộp bắt buộc để dựng chuyển hướng. Cần giữ thêm dữ liệu phục vụ hoàn tác gộp trong codec 1 không?
+- D03 dùng thư mục `wiki`. Kế hoạch kiểm bộ đọc tương thích cho tên này và `m02_wiki`.
+- Ca 5 yêu cầu «không ghi». N1 có thể commit lô nền trước khi gọi codec. Cần kiểm cả dữ liệu nền ở ca nhập thật để xác định có phải mở thay đổi N1 riêng.
