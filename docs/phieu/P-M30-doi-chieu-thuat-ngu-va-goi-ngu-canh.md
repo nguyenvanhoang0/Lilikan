@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-18 11:20 (UTC+07:00)
 - **Ảnh hưởng đến** `modules/m10_tr/`, lệnh Đối chiếu bản dịch (P-B45), giao diện (P-B50).
-- **Bản sửa của** Không có. Dự kiến đợt 3 (7F bước 3), viết 18/12 sau khi P-M19 gộp. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`.
+- **Bản sửa của** Không có. Dự kiến đợt 3 (7F bước 3), viết 18/12 sau khi P-M19 gộp. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38.
 
 - **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M33](P-M33-wiki-v1-ho-so-lien-ket-trong-doc.md) ([P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) đã gộp); **Mở khóa** P-B45, P-B50 (dự kiến)
+- **Cần có trước** [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md) (codec `m10_tr`) ([P-M33](P-M33-wiki-v1-ho-so-lien-ket-trong-doc.md), [P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) đã gộp); **Mở khóa** P-B50 (dự kiến)
 
 ## Mục lục đọc
 
@@ -23,7 +23,7 @@ Người dịch Truyện A (vi → en) có bảng thuật ngữ: «Kiếm Tâm»
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m10_tr/` (tệp mới cho thuật ngữ và gói ngữ cảnh, bộ thử). Đọc Wiki chỉ qua `crate::contracts::wiki` (P-M19).
+`crates/lilikan-core/src/modules/m10_tr/` (tệp mới cho thuật ngữ và gói ngữ cảnh, bộ thử); nâng codec `m10_tr` lên phiên bản 2, mang `tr_terms`, `tr_context_packages`, `tr_context_items` (không thì sau phiếu này kho có thuật ngữ không sao lưu được). Đọc Wiki chỉ qua `crate::contracts::wiki` (P-M19).
 
 ## Hợp đồng
 

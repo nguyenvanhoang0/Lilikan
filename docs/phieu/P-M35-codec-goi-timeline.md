@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-18 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu và nhập gói có cảnh, lệnh Timeline (P-B43, chờ phiếu này), [P-M21](P-M21-timeline-phan-canh-co-neo.md).
-- **Bản sửa của** Không có. Sửa 19/12 theo [mô phỏng #411](https://github.com/nguyenvanhoang0/Lilikan/pull/411) (chủ dự án đồng ý 14:04): kiểm neo ở `load`, bản ghi tự đủ, ca 7 hai tầng mã lỗi, ca 8, `document_ids`, mục lục N1. Mở theo lượt kiểm 20:30 18/12 (🔴 sao lưu thất bại khi Truyện có cảnh: chưa có codec M4), chủ dự án đồng ý 22:23.
+- **Bản sửa của** Không có. Sửa 19/12 theo [mô phỏng #411](https://github.com/nguyenvanhoang0/Lilikan/pull/411) (chủ dự án đồng ý 14:04): kiểm neo ở `load`, bản ghi tự đủ, ca 7 hai tầng mã lỗi, ca 8, `document_ids`, mục lục N1. Mở theo lượt kiểm 20:30 18/12 (🔴 sao lưu thất bại khi Truyện có cảnh: chưa có codec M4), chủ dự án đồng ý 22:23. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38.
 
 - **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M21](P-M21-timeline-phan-canh-co-neo.md) (cột neo, `tl_anchor_issues`), [P-M34](P-M34-codec-goi-wiki.md) (quy tắc ref ngoài gói) ([P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-A32](P-A32-diem-noi-vong-doi-quyen.md) đã gộp); **Mở khóa** P-B43 (dự kiến)
+- **Cần có trước** [P-M21](P-M21-timeline-phan-canh-co-neo.md) (cột neo, `tl_anchor_issues`), [P-M34](P-M34-codec-goi-wiki.md) (quy tắc ref ngoài gói), [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md) (nạp theo nhóm) ([P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-A32](P-A32-diem-noi-vong-doi-quyen.md) đã gộp); **Mở khóa** P-B43 (dự kiến)
 
 ## Mục lục đọc
 
@@ -28,8 +28,8 @@ Truyện A có Timeline chính, Quyển 1 có hai cảnh dự kiến (một có 
 
 ## Bất biến
 
-1. M4 cung cấp `PackageCodec` và `RestoreCodec` tên `m04_tl`, phiên bản codec 1, theo khuôn P-M34. Mọi bản ghi có `"id"` UUID và `"kind"`, và **tự đủ**: nạp từng bản ghi một theo thứ tự bất kỳ vẫn đúng (đường nhập `import/apply.rs` nạp từng bản ghi, sắp theo chuỗi JSON; tới khi P-A42 gộp). Ví dụ: bản ghi `tl_timeline` mang loại cảnh và làn của nó; bản ghi `tl_scene` mang phần cảnh, hàng Cần gắn lại, nhắc tên, thành viên Arc; cảnh nạp trước Timeline thì tạo trước dòng Timeline tối thiểu hoặc trả lỗi rõ, không vỡ khóa ngoại.
-2. Chụp trong giao dịch đọc của lượt chụp: Timeline, loại cảnh, làn, cảnh, phần cảnh, Arc, thành viên Arc, hàng Cần gắn lại (`tl_anchor_issues`) và nhắc tên (`tl_mentions`) của phạm vi. Neo (`text_anchors`, `anchor_revisions`) đã đi theo gói của N1 (`snapshot/document_records.rs`), chỉ cho Doc có trong gói: codec chỉ ghi ID neo và số lần gắn, và đưa Doc chứa neo vào `ModuleRecords.document_ids`. **`load` kiểm** neo có trong `anchor_revisions` của giao dịch nạp (N1 đã nạp phần tham chiếu trước codec); thiếu thì `io.unreadable`, không nạp phần cảnh mất neo lặng lẽ. `validate` chỉ thấy một bản ghi nên không kiểm được điều này (`codecs.rs:92`, mô phỏng #411).
+1. M4 cung cấp `PackageCodec` và `RestoreCodec` tên `m04_tl`, phiên bản codec 1, theo khuôn P-M34. Mọi bản ghi có `"id"` UUID và `"kind"`, và nạp theo nhóm sau [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md) (cần có trước): nhóm vẫn đến theo thứ tự chuỗi JSON, nên `load` tự xếp phụ thuộc (Timeline, loại cảnh, làn trước cảnh; cảnh trước thành viên Arc), như đường dựng lại.
+2. Chụp trong giao dịch đọc của lượt chụp: Timeline, loại cảnh, làn, cảnh, phần cảnh, Arc, thành viên Arc, hàng Cần gắn lại (`tl_anchor_issues`) và nhắc tên (`tl_mentions`) của phạm vi. Neo (`text_anchors`, `anchor_revisions`) đã đi theo gói của N1 (`snapshot/document_records.rs`), chỉ cho Doc có trong gói: codec chỉ ghi ID neo và số lần gắn, và đưa Doc chứa neo vào `ModuleRecords.document_ids`. **`load` kiểm** neo có trong `anchor_revisions` của giao dịch nạp (N1 đã nạp phần tham chiếu trước codec); thiếu thì `io.unreadable`, không nạp phần cảnh mất neo lặng lẽ. Ngoại lệ: neo thiếu vì Doc chứa nó là `keep_local` hoặc chưa quyết định khi nhập: nạp phần cảnh không có neo vai đó và mở hàng `tl_anchor_issues` (Cần gắn lại); chỉ trả `io.unreadable` khi Doc không có trong gói lẫn kho. `validate` chỉ thấy một bản ghi nên không kiểm được điều này (`codecs.rs:92`, mô phỏng #411).
 2b. Làn góc nhìn và nhắc tên trỏ hồ sơ Wiki ngoài gói: dùng đúng quy tắc ref ngoài gói của P-M34 (Bất biến 2b).
 3. Nạp trong giao dịch dựng kho hoặc nhập của N1, giữ ID và thời điểm nguồn, không tự commit, kể cả khi Timeline tắt. Dòng sổ `objects` có sẵn khớp loại và phạm vi thì dùng lại, khác thì `db.integrity` và rollback.
 4. Cảnh trỏ Quyển không có trong gói: nạp vào «Chưa phân bổ» của Truyện, như P-A32.
@@ -50,6 +50,7 @@ Truyện A có Timeline chính, Quyển 1 có hai cảnh dự kiến (một có 
 | 6 | Bản ghi cảnh sai trường | `io.unreadable`, không ghi |
 | 7 | Dòng sổ cùng ID khác loại | `codec.load` trả `db.integrity`, rollback; qua đường dựng lại thì thấy `io.unreadable` (`rebuild/payload.rs` đổi mã) |
 | 8 | Nhập gói Truyện A vào kho khác, bản ghi cảnh đứng trước Timeline theo thứ tự chuỗi | nạp đủ, không lỗi khóa ngoại |
+| 9 | Nhập gói Truyện A vào kho có Chương 1 sửa khác, chọn «Giữ bản ở máy» | cảnh nạp đủ; phần cảnh của Chương 1 vào Cần gắn lại |
 
 ## Phạm vi sửa
 
@@ -72,7 +73,7 @@ MHT-02, MHT-05.
 
 ## Nghiệm thu
 
-- [ ] Mười một ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [ ] Mười hai ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

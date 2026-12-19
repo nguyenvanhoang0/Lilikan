@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-19 14:10 (UTC+07:00)
 - **Ảnh hưởng đến** codec gói mọi mô-đun ([P-M32](P-M32-codec-y-tuong-trong-goi.md), [P-M34](P-M34-codec-goi-wiki.md), [P-M35](P-M35-codec-goi-timeline.md), [P-M36](P-M36-codec-goi-tien-do-dang-ky.md)), lệnh `vault_import` (P-B24).
-- **Bản sửa của** [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md). Mô phỏng P-M35 ([#411](https://github.com/nguyenvanhoang0/Lilikan/pull/411)) chỉ ra: đường nhập gọi `codec.load` cho **từng bản ghi một** (`import/apply.rs:444-451`), theo thứ tự chuỗi JSON (`snapshot.rs:205`), trong khi đường dựng lại gọi `load` một lần cho cả nhóm. Codec có bản ghi phụ thuộc nhau (cảnh trỏ Timeline, gộp hồ sơ trỏ hồ sơ) có thể vỡ khóa ngoại khi nhập. Chủ dự án đồng ý 19/12 14:04. Mở rộng 19/12 16:29 (chủ dự án đồng ý): thêm kiểm xung đột trước lô nền, ca 5 của P-M34 (chốt TL trên #399): nhập gói mang trường «Nhóm máu» kiểu tùy chọn vào kho có trường cùng mã kiểu chữ phải dừng `conflict.state` trước khi ghi gì, hiện lô nền đã ghi (đếm 5 dòng sổ, 1 ảnh thay vì 4 và 0). Sửa 19/12 theo mô phỏng #425, chủ dự án đồng ý 19:40 (mục Chốt 19/12).
+- **Bản sửa của** [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md). Mô phỏng P-M35 ([#411](https://github.com/nguyenvanhoang0/Lilikan/pull/411)) chỉ ra: đường nhập gọi `codec.load` cho **từng bản ghi một** (`import/apply.rs:444-451`), theo thứ tự chuỗi JSON (`snapshot.rs:205`), trong khi đường dựng lại gọi `load` một lần cho cả nhóm. Codec có bản ghi phụ thuộc nhau (cảnh trỏ Timeline, gộp hồ sơ trỏ hồ sơ) có thể vỡ khóa ngoại khi nhập. Chủ dự án đồng ý 19/12 14:04. Mở rộng 19/12 16:29 (chủ dự án đồng ý): thêm kiểm xung đột trước lô nền, ca 5 của P-M34 (chốt TL trên #399): nhập gói mang trường «Nhóm máu» kiểu tùy chọn vào kho có trường cùng mã kiểu chữ phải dừng `conflict.state` trước khi ghi gì, hiện lô nền đã ghi (đếm 5 dòng sổ, 1 ảnh thay vì 4 và 0). Sửa 19/12 theo mô phỏng #425, chủ dự án đồng ý 19:40 (mục Chốt 19/12). Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38.
 
 - **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** gỡ yêu cầu «bản ghi tự đủ, thứ tự bất kỳ» khỏi P-M34, P-M35; ca 5 của P-M34
@@ -25,7 +25,7 @@ Codec giả có hai bản ghi `parent` và `child` (child có khóa ngoại tớ
 
 ## Bất biến
 
-1. Với mỗi mô-đun, đường nhập gọi `codec.load` và `codec.verify` **một lần cho cả nhóm** bản ghi được nạp (các mục `take_incoming`, bản sao, mục mới), như đường dựng lại.
+1. Với mỗi mô-đun, đường nhập gọi `codec.load` và `codec.verify` **một lần cho cả nhóm** bản ghi được nạp (các mục `take_incoming`, bản sao, mục mới), như đường dựng lại. Nhóm vẫn đến theo thứ tự chuỗi JSON (`snapshot.rs:205`); codec tự xếp phụ thuộc trong `load`.
 2. Quyết định hòa giải từng mục (P-A25: `reuse`, `keep_local`, `take_incoming`, `copy`, chưa chọn) và biên nhận từng mục (`op_item_results`) giữ nguyên: mục bỏ qua không vào nhóm; biên nhận vẫn ghi theo từng mục.
 3. Lỗi ở nhóm rollback cả lượt nhập như hiện nay; thử lại cùng `job_id` (P-A26) cho cùng kết quả.
 4. **Kiểm xung đột trước lô nền:** trước khi lô nghiệp vụ đầu tiên của lượt nhập ghi hay công bố tài nguyên, N1 gọi phép kiểm chỉ đọc của từng codec trên kho đích (phương thức mới của `RestoreCodec`, mặc định trả `Ok`); codec trả `conflict.state` thì lượt dừng, không ghi dòng sổ, tài nguyên hay dữ liệu mô-đun nào; sổ việc ghi kết quả lỗi. Kiểm lại ở biên ghi để xung đột phát sinh sau xem trước cũng dừng trước thay đổi nghiệp vụ.
@@ -42,10 +42,11 @@ Codec giả có hai bản ghi `parent` và `child` (child có khóa ngoại tớ
 | 6 | Codec giả báo xung đột kiểu trường ở kho đích | `conflict.state`, số dòng sổ và tài nguyên như trước lượt |
 | 7 | Như ca 6, thử lại cùng `job_id` | cùng kết quả, không ghi |
 | 8 | Codec không cài phép kiểm | nhập như cũ |
+| 9 | Xem trước gói có trường «Nhóm máu» khác kiểu ở kho đích | liệt kê xung đột kèm `field_code`; không nhập được |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/import/`, `package/codecs.rs` (phương thức mới của `RestoreCodec`) và bộ thử.
+`crates/lilikan-core/src/foundation/n1_vault/import/`, `package/codecs.rs` (phương thức mới của `RestoreCodec`), `import/preview.rs` (gọi phép kiểm) và bộ thử.
 
 ## Hợp đồng
 
@@ -56,7 +57,7 @@ Codec giả có hai bản ghi `parent` và `child` (child có khóa ngoại tớ
 - Phép kiểm xung đột là phương thức `RestoreCodec::check_conflicts(&self, workspace: &Connection, records: &[Value]) -> Result<(), AppError>`, mặc định `Ok(())`, nhận bản ghi **gốc** (trước `remap`), bỏ qua khi rỗng.
 - Gọi trong giao dịch lô đầu, sau `enqueue_job`, trước `import.core`; `assets::prepare` giữ ở ngoài nếu tệp tạm được dọn khi lượt dừng (ghi vào Bàn giao), không công bố ảnh.
 - «Rollback» ở Bất biến 3 và ca 3 nghĩa là rollback **lô mô-đun hiện tại**, chưa ghi `import_receipts`; giữ cơ chế commit theo lô của P-A25, P-A26 (lô nền đã commit không quay lui). Kiểm xung đột ở lô đầu là để lô nền không ghi khi có xung đột.
-- Không đổi `vault_import_preview`.
+- `vault_import_preview` gọi cùng `check_conflicts` (chỉ đọc) và liệt kê xung đột trong danh sách xung đột hiện có của xem trước; mỗi mục có `detail` gồm `module`, `field_code`, `reason_key = "field_kind"`. Còn xung đột thì không nhập được. Res chưa có chỗ chứa thì ghi vào Bàn giao để TL thêm trường (sửa 20:38, thay «không đổi xem trước» của chốt 19:40).
 - Lô mô-đun có `to_load` rỗng thì không gọi `load`, `verify`; mục đã có vẫn `verify` riêng như hiện nay.
 - Ca 2 có tiền điều kiện: `child` đã có trong `objects` của kho đích với nội dung khác.
 
@@ -73,7 +74,7 @@ MHT-02, MHT-05.
 
 ## Nghiệm thu
 
-- [ ] Tám ca của Bảng ca đạt; ca 1 và ca 6 đỏ trước khi sửa.
+- [ ] Chín ca của Bảng ca đạt; ca 1 và ca 6 đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
