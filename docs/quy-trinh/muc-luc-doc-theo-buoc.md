@@ -74,13 +74,13 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 
 ## mo-phong · Mô phỏng phiếu chưa làm
 
-**3 mục · khoảng 900 chữ.**
+**3 mục · khoảng 1.000 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/quy-trinh/mo-phong-phieu.md` | 1. Quy tắc | 9–17 | 311 |
-| 2 | `docs/quy-trinh/mo-phong-phieu.md` | 2. Prompt giao việc | 18–37 | 277 |
-| 3 | `docs/quy-trinh/mo-phong-phieu.md` | 3. Khuôn báo cáo | 38–76 | 319 |
+| 2 | `docs/quy-trinh/mo-phong-phieu.md` | 2. Prompt giao việc | 18–37 | 337 |
+| 3 | `docs/quy-trinh/mo-phong-phieu.md` | 3. Khuôn báo cáo | 38–76 | 346 |
 
 Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust` hoặc `ma-ts`, mục lục của phiếu) và ghi số mục, số chữ đã đọc vào báo cáo.
 
