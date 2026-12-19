@@ -398,3 +398,39 @@ fn notify_linked_ideas(
     }
     Ok(())
 }
+
+// Tag thuộc phạm vi đích. Dùng lại tag đồng tên của đích và giữ màu khi tạo mới.
+pub(super) fn copy_tags(
+    tx: &Transaction<'_>,
+    source: Uuid,
+    destination: Uuid,
+    scope_id: Uuid,
+) -> Result<(), AppError> {
+    let mut statement = tx.prepare(
+        "SELECT t.name, t.color FROM idea_tag_links l JOIN idea_tags t USING (tag_id)
+         WHERE l.idea_id = ?1 ORDER BY t.tag_id",
+    )?;
+    let tags = statement.query_map([source.as_bytes()], |row| {
+        Ok((row.get::<_, String>(0)?, row.get::<_, Option<String>>(1)?))
+    })?;
+    for tag in tags {
+        let (name, color) = tag?;
+        let tag_id =
+            if let Some(existing) = tag_with_name(tx, scope_id, &normalized_name(&name), None)? {
+                existing.id
+            } else {
+                let id = Uuid::new_v4();
+                tx.execute(
+                    "INSERT INTO idea_tags (tag_id, scope_id, name, color) VALUES (?1, ?2, ?3, ?4)",
+                    params![id.as_bytes(), scope_id.as_bytes(), name, color],
+                )?;
+                id
+            };
+        tx.execute(
+            "INSERT INTO idea_tag_links (idea_id, tag_id) VALUES (?1, ?2)
+             ON CONFLICT (idea_id, tag_id) DO NOTHING",
+            params![destination.as_bytes(), tag_id.as_bytes()],
+        )?;
+    }
+    Ok(())
+}
