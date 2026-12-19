@@ -7,7 +7,7 @@ use std::{
         atomic::{AtomicBool, Ordering},
         mpsc::{SyncSender, sync_channel},
     },
-    thread,
+    thread::{self, JoinHandle},
 };
 
 use lilikan_core::{
@@ -22,7 +22,8 @@ use crate::state::utc_now_ms;
 
 /// Bộ nhận sống theo phiên, giữ tối đa một lượt đánh thức đang chờ.
 pub(crate) struct SearchWorker {
-    wake: SyncSender<Vault>,
+    wake: Option<SyncSender<Vault>>,
+    task: Option<JoinHandle<()>>,
     cancel: Arc<AtomicBool>,
     error: Arc<Mutex<Option<AppError>>>,
 }
@@ -36,7 +37,7 @@ impl SearchWorker {
         let error = Arc::new(Mutex::new(None));
         let stopped = Arc::clone(&cancel);
         let last_error = Arc::clone(&error);
-        thread::Builder::new()
+        let task = thread::Builder::new()
             .name("search-index".into())
             .spawn(move || {
                 while let Ok(vault) = pending.recv() {
@@ -50,7 +51,8 @@ impl SearchWorker {
             })
             .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
         Ok(Self {
-            wake,
+            wake: Some(wake),
+            task: Some(task),
             cancel,
             error,
         })
@@ -58,7 +60,9 @@ impl SearchWorker {
 
     /// Báo có commit mới. Hai lượt báo đang chờ cùng được xử lý bởi một lần bắt kịp.
     pub(crate) fn request(&self, vault: &Vault) {
-        let _ = self.wake.try_send(vault.clone());
+        if let Some(wake) = &self.wake {
+            let _ = wake.try_send(vault.clone());
+        }
     }
 
     /// Lỗi lượt gần nhất, để màn Tìm kiếm hiện lỗi cùng nhóm khi chưa bắt kịp.
@@ -72,7 +76,13 @@ impl SearchWorker {
 
 impl Drop for SearchWorker {
     fn drop(&mut self) {
+        // Phiên đã đóng phải nhả luôn Vault của lượt nền, kể cả khi tác giả
+        // mở lại ngay hoặc lần phục hồi tiếp theo cần lấy khóa N1.
         self.cancel.store(true, Ordering::Relaxed);
+        drop(self.wake.take());
+        if let Some(task) = self.task.take() {
+            let _ = task.join();
+        }
     }
 }
 

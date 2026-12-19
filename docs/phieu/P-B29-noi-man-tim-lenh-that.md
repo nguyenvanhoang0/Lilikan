@@ -74,7 +74,7 @@ Mức Chuyên sâu (P-T07, đợt 4); Toàn kho; giờ cập nhật chỉ mục.
 ## Bàn giao
 
 - Đã đọc 6/6 mục sửa góp ý + 4/4 mục phiếu đã đọc ở phiên đầu. Đọc thêm duyệt vòng 1 và quyết định TL #397, chốt P-C15 về mốc bị đứt, P-C13 về đọc chỉ mục đang cập nhật và điểm nối N2 cho phạm vi Thư viện.
-- Đã xong: bản chính mở qua resolver, gồm đổi vị trí hoặc về đầu Doc có ghi chú. Hit giữ nguyên. Kệ cấp ngữ cảnh Thư viện, tìm Truyện qua các trang Kệ. Cỡ trang tách khỏi giới hạn N5. Bộ nhận N5 được đánh thức sau mở kho và sau commit. Mã sửa `2e98553`.
+- Đã xong: bản chính mở qua resolver, gồm đổi vị trí hoặc về đầu Doc có ghi chú. Hit giữ nguyên. Kệ cấp ngữ cảnh Thư viện, tìm Truyện qua các trang Kệ. Cỡ trang tách khỏi giới hạn N5. Bộ nhận N5 được đánh thức sau mở kho và sau commit. Hủy và thu hồi khi đóng phiên để nhả khóa N1. Mã sửa `2e98553`.
 - Kiểm: ca đỏ Playwright, ca nối mốc Rust và phép thử trạng thái trên kho tạm đều xanh sau sửa. Kiểm Python, app và sinh kiểu đạt. Kiểm Rust toàn workspace qua CI vì máy Cloud thiếu thư viện phát triển GTK. [Bằng chứng và phản hồi vòng 1](https://github.com/nguyenvanhoang0/Lilikan/pull/397)
 - Còn mở: Người kiểm trên Windows và duyệt hình B5 trên WebView2. Lệnh Wiki thuộc P-B42. Dựng lại chỉ mục theo P-B24.
 - Tiêu hao: 2 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo.
