@@ -49,7 +49,8 @@ Chỉ các mã MHT (MHT-02, MHT-05).
 - [x] Kho có sẵn ghi chú 1, 3 trước migration: ghi chú mới là 4.
 - [x] Kho cũ có 1, 2, 3 và xóa 3 trước migration. Lần thêm đầu sau migration cấp lại 3. Xóa 3 và mở lại lần nữa thì lần thêm tiếp theo cấp 4.
 - [x] Giao dịch thêm bị hủy: lần thêm sau vẫn nhận số kế tiếp đúng, không nhảy.
-- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  - Ca `B40 places the top rail line against the page edge` vẫn đỏ trên Playwright Windows sau khi chạy lại. Để ô CI trống theo [quy tắc tạm ở duyệt PR §1](https://github.com/nguyenvanhoang0/Lilikan/blob/6578679e9810298fe604377cfb81b95390055750/docs/quy-trinh/duyet-pr.md#1-máy-kiểm). [Nhật ký chạy lại](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50424079715/job/155587842723)
 
 ## Không làm
 
@@ -57,8 +58,8 @@ Tổng thời gian phiên (P-C17); lệnh Tauri.
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu + 5/5 mục tiếp tục + 2/2 mục phiếu + 1/1 mục Rust. Đối chiếu quyết định TL ở #323, #331, #377, #389 và phần đổi phạm vi của #392. Tra sổ chủ, danh mục và README SQLite để đối chiếu bảng Journal. Đọc đoạn cấp số, giao dịch và ca N1 để kiểm đường nâng cấp. Dùng khung Bàn giao, danh sách tự duyệt L1–L2 và mẫu PR.
+- **Đã đọc** 12/12 mục bắt đầu + 5/5 mục tiếp tục + 6/6 mục sửa góp ý + 2/2 mục phiếu + 1/1 mục Rust. Đối chiếu quyết định TL ở #323, #331, #377, #389 và phần đổi phạm vi của #392. Đọc báo cáo vòng 1 và quy tắc B40 ở #403 để cập nhật nghiệm thu. Tra sổ chủ, danh mục và README SQLite để đối chiếu bảng Journal. Đọc đoạn cấp số, giao dịch và ca N1 để kiểm đường nâng cấp. Dùng khung Bàn giao, danh sách tự duyệt L1–L2 và mẫu PR.
 - **Đã xong** `b9b0911` hoàn tất Journal 0002. Migration giữ số cuối theo phiên và cấp số cùng giao dịch chèn ghi chú. Kho cũ lấy số lớn nhất còn lưu làm mốc. Bảng mới có trong sổ chủ, hai ca N1 dùng 16 bảng và 5 migration theo TL.
-- **Kiểm** CI Linux và Windows 5/5. Format Rust, Clippy và bộ thử `lilikan-core` đạt trên Cloud, gồm 15 ca M8 và hai ca N1. Kiểm SQLite, hợp đồng, các `tools/check_*.py` và ba lệnh app đạt. Cloud thiếu thư viện hệ thống Tauri để chạy Clippy và test toàn workspace. Các ca cấp lại đã đỏ trên mã cũ. Ca hủy tại lệnh chèn là hồi quy xanh trên mã cũ.
-- **Còn mở** Duyệt vòng 1. P-B44 dùng khóa ghi chú khi P-M31 xong.
-- **Tiêu hao** 2 phiên. Cloud không cung cấp số đo hạn mức 5 giờ và đỉnh ngữ cảnh.
+- **Kiểm** CI của bản triển khai `b9b0911` đạt 5/5. Format Rust, Clippy và bộ thử `lilikan-core` đạt trên Cloud, gồm 15 ca M8 và hai ca N1. Kiểm SQLite, hợp đồng, các `tools/check_*.py` và ba lệnh app đạt. Cloud thiếu thư viện hệ thống Tauri để chạy Clippy và test toàn workspace. Các ca cấp lại đã đỏ trên mã cũ. Ca hủy tại lệnh chèn là hồi quy xanh trên mã cũ.
+- **Còn mở** Xét lại vòng 1. Nếu P-C17 gộp trước, lấy `main` mới nhất rồi cộng đúng 1 bảng và 1 migration vào các số kỳ vọng Journal hiện có trong `foundation/n1_vault/storage/tests.rs`, giữ phần tăng của P-C17. P-B44 dùng khóa ghi chú khi P-M31 xong.
+- **Tiêu hao** 3 phiên. Cloud không cung cấp số đo hạn mức 5 giờ và đỉnh ngữ cảnh.
