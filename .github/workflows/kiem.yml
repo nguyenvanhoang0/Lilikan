@@ -123,29 +123,15 @@ jobs:
       - name: Thư mục giao diện tối thiểu cho biên dịch Tauri
         shell: bash
         run: mkdir -p app/dist
-      - name: Đo đối chứng hai hạn khởi động chủ Job
+      - name: Làm ấm Tauri trên Windows
+        shell: pwsh
+        run: ./src-tauri/src/tests/warmup.ps1
+      - name: Đo bộ thử Rust sau làm ấm
         env:
           LILIKAN_MEASURE_TAURI: '1'
         run: |
-          $PSNativeCommandUseErrorActionPreference = $false
-          $round = ${{ matrix.luot }}
-          $limits = if ($round % 2 -eq 1) { @(15000, 25000) } else { @(25000, 15000) }
-          $failed = $false
-          for ($index = 0; $index -lt $limits.Count; $index++) {
-            $limit = $limits[$index]
-            if ($limit -eq 25000) {
-              $env:LILIKAN_MEASURE_JOB_STARTUP_25S = '1'
-            } else {
-              Remove-Item Env:LILIKAN_MEASURE_JOB_STARTUP_25S -ErrorAction SilentlyContinue
-            }
-            $order = $index + 1
-            Write-Host "B52_RUN luot=$round commit=$env:GITHUB_SHA image=$env:ImageOS/$env:ImageVersion order=$order job_limit_ms=$limit"
-            cargo test -p lilikan --bin lilikan -- --skip b52_
-            $code = $LASTEXITCODE
-            Write-Host "B52_RESULT luot=$round order=$order job_limit_ms=$limit exit=$code"
-            if ($code -ne 0) { $failed = $true }
-          }
-          if ($failed) { exit 1 }
+          Write-Host "B52_RUN luot=${{ matrix.luot }} commit=$env:GITHUB_SHA image=$env:ImageOS/$env:ImageVersion"
+          cargo test
 
   giao-dien:
     name: Giao diện (${{ matrix.os }})

@@ -70,10 +70,10 @@ MHT-04, MHT-05; tải runner GitHub Windows ngoài miền sản phẩm nhưng tr
 
 ## Bàn giao
 
-- **Đã đọc 5/5 mục Tiếp tục**, 12/12 mục Bắt đầu, 3/3 mục phiếu và 1/1 mục `ma-rust`. Đọc thêm `duyet-pr.md` §2–7 để tự duyệt, khung Bàn giao, các điểm chờ trong `tests/reopen/` và `tests/incident.rs` để đặt tiêm lỗi, log #232 và [quyết định thử hạn của TL](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7834132454).
-- **Đã xong.** Bộ thử ghi mốc vào Job, WebView, `prepared`, ghi/thấy tín hiệu và kết cục đóng. Phép đo so sánh hạn `job-ready` 15.000 và 25.000 ms trên cùng runner theo hai thứ tự. Nhật ký đánh dấu Job đầu tiên trong mỗi tiến trình thử, các Job kế tiếp và mốc `job-started` qua 15.000 ms. B33 ghi kết quả dựng WebView hoặc lỗi từ lời gọi dựng. CI thường, bước vào Job và các hạn sản phẩm dùng hạn hiện hành.
-- **Kiểm.** Tám ca tiêm lỗi phủ sáu ô Bảng ca [đỏ tại `bee4839`](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50225006883/job/154901333700) và [xanh trên Windows](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50227029111/job/154907876665). Bộ Rust đầy đủ, kiểm tài liệu/hợp đồng và ba lệnh pnpm đạt trên Linux. Lượt đo nguyên trạng còn đỏ. [Lượt đo 30 job](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50227029111)
-- **Còn mở.** Phép thử 25.000 ms cần số đo Windows và quyết định của TL trước khi áp dụng ở CI thường. Chưa đạt chuỗi 30 job xanh. Đặt dấu `[đo Windows]` trong tiêu đề PR nháp trước lần đẩy cần đo.
-- **Tiêu hao.** 3 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc đỉnh ngữ cảnh.
+- **Đã đọc 5/5 mục Tiếp tục**, 12/12 mục Bắt đầu, 3/3 mục phiếu và 1/1 mục `ma-rust`. Đọc thêm các điểm chờ Job và B33 để dùng lại fixture, cùng bước Rust trong `kiem.yml` để nối bước làm ấm vào CI Windows. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7842448130)
+- **Đã xong.** Bộ thử làm ấm một chủ Job PowerShell và một WebView theo ca `close-busy`, chung hạn 60 giây từ đầu bước. Job dọn cây tiến trình sau `READY`. Mọi ca đo và CI thường dùng hạn 15.000 ms. Nhật ký ghi các mốc làm ấm và báo lỗi bước riêng nếu chờ quá hạn. CI Windows thường và job lặp dùng chung tiện ích làm ấm.
+- **Kiểm.** Ba ca đồng hồ đỏ ở vòng chờ cũ và xanh khi áp hạn chung, gồm Job sẵn sàng ở 20 giây, WebView ghi ngay trong hoặc đúng hạn chung và mã thoát 101 phát hiện sau 15 giây. Bảng số đo của các lượt chạy nằm ở bình luận PR. [Kết quả đối chứng trước khi làm ấm](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7836441567)
+- **Còn mở.** Nghiệm thu chuỗi 30 job Windows có làm ấm và CI thường. Khi cần kích hoạt lượt đo mới, đặt `[đo Windows]` trong tiêu đề PR nháp trước lần đẩy.
+- **Tiêu hao.** 4 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc đỉnh ngữ cảnh.
 
-**Câu hỏi cho chủ dự án.** Quyết định áp dụng hạn riêng ở CI thường căn cứ vào kết quả đo theo phê duyệt của TL trên #380.
+**Câu hỏi cho chủ dự án.** Nếu còn đỏ do khởi động sau khi làm ấm, TL xét phương án dự phòng theo quyết định 18/12 và số đo trên PR.
