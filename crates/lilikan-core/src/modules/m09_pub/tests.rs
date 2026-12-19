@@ -294,6 +294,105 @@ fn counts_the_specified_progress_and_backlog() {
     );
 }
 
+// Nghiệm thu P-M37: đủ 60/48/32 dù có mốc vượt cấp và lần đăng chưa gắn bản.
+#[test]
+fn counts_reached_stages_and_unbound_publication() {
+    let f = Fixture::new();
+    let target = create_target(&f.vault, f.story_id, "Đích", 3).unwrap();
+    let mut unbound = Vec::new();
+    for index in 0..60 {
+        let (chapter, revision) = f.chapter();
+        let scope = f.scope(chapter, target, "vi");
+        match index {
+            0 => f.confirm(scope, "published", revision),
+            1 => {
+                f.confirm(scope, "edited", revision);
+                unbound.push(record_publication(&f.vault, scope, &[], 20).unwrap());
+            }
+            2..32 => {
+                record_publication(&f.vault, scope, &[revision], 20).unwrap();
+            }
+            32..48 => {
+                confirm_readiness(&f.vault, scope, revision, 15).unwrap();
+            }
+            _ => f.confirm(scope, "draft_done", revision),
+        }
+    }
+    let summary = f.summary(target, "vi");
+    assert_eq!(
+        (summary.draft_done, summary.edited, summary.published),
+        (60, 48, 32)
+    );
+    assert_eq!(summary.unbound_publications, unbound);
+    assert_eq!(summary.backlog.len(), 16);
+}
+
+// Nghiệm thu P-M37: mốc tác giả tự xác nhận vẫn tính khi chưa có lần đăng.
+#[test]
+fn counts_a_manual_published_marker_without_a_record() {
+    let f = Fixture::new();
+    let target = create_target(&f.vault, f.story_id, "Đích", 3).unwrap();
+    let (chapter, revision) = f.chapter();
+    f.confirm(f.scope(chapter, target, "vi"), "published", revision);
+    assert_eq!(f.summary(target, "vi").published, 1);
+}
+
+// Nghiệm thu P-M37: lần gần nhất quyết định số đã đăng ở đúng đích và ngôn ngữ.
+#[test]
+fn counts_latest_publication_after_unpublishing_and_republishing() {
+    let f = Fixture::new();
+    let first_target = create_target(&f.vault, f.story_id, "Đích A", 3).unwrap();
+    let second_target = create_target(&f.vault, f.story_id, "Đích B", 3).unwrap();
+    let (chapter, revision) = f.chapter();
+    let scope = f.scope(chapter, first_target, "vi");
+    let first = record_publication(&f.vault, scope, &[revision], 20).unwrap();
+    let en = f.save(f.attach_doc(chapter, "en"), "English");
+    record_publication(&f.vault, f.scope(chapter, first_target, "en"), &[en], 35).unwrap();
+    let initial = f.summary(first_target, "vi").published;
+
+    // Lõi v0 chưa có ca dùng ghi hai loại này. Dùng hàng hợp lệ theo DDL M9.
+    let insert_record =
+        |record_kind: &str, previous: Uuid, published_utc_ms: i64, unbound: bool| {
+            let publication_id = Uuid::new_v4();
+            f.vault
+                .write(DbFile::Workspace, |tx| {
+                    tx.execute(
+                        "INSERT INTO pub_records
+                    (publication_id, context_id, chapter_id, target_id, language_tag,
+                     record_kind, replaces_publication_id, published_utc_ms, unbound)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+                        params![
+                            publication_id.as_bytes(),
+                            scope.context_id.to_bytes(),
+                            scope.chapter_id.to_bytes(),
+                            scope.target_id.as_bytes(),
+                            scope.language_tag,
+                            record_kind,
+                            previous.as_bytes(),
+                            published_utc_ms,
+                            unbound,
+                        ],
+                    )?;
+                    Ok(())
+                })
+                .unwrap();
+            publication_id
+        };
+    let removed = insert_record("unpublish", first, 40, false);
+    record_publication(&f.vault, scope, &[revision], 30).unwrap();
+    let after_removal = f.summary(first_target, "vi").published;
+    let republished = insert_record("republish", removed, 50, true);
+    let after_republication = f.summary(first_target, "vi");
+
+    assert_eq!(
+        (initial, after_removal, after_republication.published),
+        (1, 0, 1)
+    );
+    assert_eq!(after_republication.unbound_publications, vec![republished]);
+    assert_eq!(f.summary(first_target, "en").published, 1);
+    assert_eq!(f.summary(second_target, "vi").published, 0);
+}
+
 // Nghiệm thu P-M24: Chương 8/v2 đã đăng, v3 chờ cập nhật; v2 vẫn mở qua đúng revision.
 #[test]
 fn reports_an_update_separately_and_keeps_the_published_revision() {
@@ -592,6 +691,8 @@ fn latest_unbound_publication_defers_updates_and_old_binding_keeps_n2_marker() {
         assert_eq!(
             f.summary(target, "vi"),
             ProgressSummary {
+                draft_done: 1,
+                edited: 1,
                 published: 1,
                 unbound_publications: vec![latest, old],
                 ..ProgressSummary::default()
@@ -627,7 +728,7 @@ fn latest_unbound_publication_defers_updates_and_old_binding_keeps_n2_marker() {
     }
 }
 
-// Nghiệm thu P-M24: bổ sung bản vào cùng ID, lưu thứ tự, và giữ lịch sử khi lỗi giữa chừng.
+// Nghiệm thu P-M24 và P-M37: gắn bản nguyên tử, giữ thứ tự, chọn mốc của Doc vai main.
 #[test]
 fn binds_exact_revisions_to_the_existing_publication_atomically() {
     let f = Fixture::new();
@@ -667,6 +768,9 @@ fn binds_exact_revisions_to_the_existing_publication_atomically() {
 
     bind_publication(&f.vault, publication, &revisions, 30).unwrap();
     assert_eq!(f.unbound(publication), Some(false));
+    let summary = f.summary(target, "vi");
+    assert_eq!(summary.published, 1);
+    assert!(summary.unbound_publications.is_empty());
     assert_eq!(
         list_publications(&f.vault, scope).unwrap(),
         vec![Publication {
@@ -680,7 +784,8 @@ fn binds_exact_revisions_to_the_existing_publication_atomically() {
             let progress = current_progress(conn, scope.context_id, chapter, "vi")?;
             assert_eq!(progress.len(), 1);
             assert_eq!(progress[0].stage_code, "published");
-            assert_eq!(progress[0].revision_id, Some(second.revision_id));
+            assert_eq!(progress[0].revision_id, Some(first.revision_id));
+            assert_eq!(progress[0].confirmed_utc_ms, 30);
             Ok(())
         })
         .unwrap();
@@ -755,7 +860,7 @@ fn keeps_progress_and_publications_separate_by_language() {
             before.published,
             before.backlog
         ),
-        (1, 0, 0, vec![chapter])
+        (1, 1, 0, vec![chapter])
     );
     let wrong_case = f.scope(chapter, target, "VI");
     assert_eq!(
@@ -772,7 +877,7 @@ fn keeps_progress_and_publications_separate_by_language() {
             en_summary.edited,
             en_summary.published
         ),
-        (0, 1, 1)
+        (1, 1, 1)
     );
 }
 
