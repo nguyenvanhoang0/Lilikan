@@ -1,0 +1,55 @@
+# P-D06 · Bộ dữ liệu mẫu đợt 3 cho vỏ giao diện và bộ thử
+
+- **Tạo lúc** 2026-12-19 14:35 (UTC+07:00)
+- **Ảnh hưởng đến** giao diện đợt 3 (P-B46–P-B50) dựng trên cầu mẫu, bộ thử giao diện; mẫu «Mùa gió chướng» ở `app/src/lib/samples/`.
+- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12, dùng cho chặng 3d). Chủ dự án đồng ý 19/12 14:14.
+
+- **Làn** D · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** —; **Mở khóa** dựng P-B46–P-B50 trên cầu mẫu
+
+## Mục lục đọc
+
+**3 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-D06`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `app/src/lib/samples/workspace.json` | dòng 1–60 | 1–60 | 145 |
+| 2 | `app/src/lib/samples/workspace.test.js` | dòng 1–60 | 1–60 | 212 |
+| 3 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | Mô-đun | 69–108 | 703 |
+
+## Mục tiêu
+
+Mẫu «Mùa gió chướng» có thêm dữ liệu của sáu mô-đun đợt 3, liên kết chéo bằng ID có sẵn trong mẫu: 12 ý tưởng (Riêng và Dùng chung, có thẻ, 3 đã dùng), 6 hồ sơ Wiki (2 Dùng chung, 1 đã gộp, có bí danh), Timeline với 8 cảnh (2 ở «Chưa phân bổ», 1 Arc), 10 phiên viết qua 5 ngày (một phiên qua nửa đêm, một ngày có ghi thủ công), 1 đích đăng với 4 lần đăng (một chưa gắn bản, một gỡ), 1 cặp bản dịch VI–EN có một phiên bản `needs_review`. Giao diện đợt 3 dựng trên cầu mẫu mà không phải tự bịa dữ liệu.
+
+## Phạm vi sửa
+
+`app/src/lib/samples/` (dữ liệu và bộ thử dữ liệu). Thư mục thuộc làn B (`SO_HUU.toml`): ngoại lệ của phiếu này, chỉ dữ liệu mẫu, ghi lý do trong PR. Không sửa thành phần, cầu hay `types/gen`.
+
+## Hợp đồng
+
+- Mỗi khối dữ liệu theo hình dạng kiểu TS sinh của mô-đun đó nếu đã có (`app/src/lib/types/gen/`), không thì theo cột DDL (`docs/phat-trien/sqlite/`); trường không có trong DDL hay kiểu sinh thì không thêm.
+- Mã loại, trạng thái lấy từ `danh_muc_ma.toml` (qua `codes.ts`); không tự đặt.
+- Mọi ID tham chiếu tới thực thể có trong mẫu; bộ thử dữ liệu kiểm điều này.
+- Ngày giờ trong khoảng 01/12–05/12/2026 (UTC+07:00), khớp ví dụ ở phiếu P-M29, P-M37.
+
+## Miền hỗ trợ
+
+MHT-02.
+
+## Tiến độ
+
+- [ ] Dữ liệu sáu mô-đun
+- [ ] Bộ thử dữ liệu (ID tham chiếu, mã thuộc danh mục, số lượng)
+- [ ] Bàn giao
+
+## Nghiệm thu
+
+- [ ] Số lượng và các ca đặc biệt ở Mục tiêu có trong mẫu.
+- [ ] Bộ thử dữ liệu đỏ khi đổi một ID tham chiếu thành ID không có.
+- [ ] `pnpm` lint, check, test và bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh.
+
+## Không làm
+
+Cầu mẫu cho lệnh (thuộc phiếu giao diện); dữ liệu đợt 4 (Quan hệ, Lịch, Mệnh đề, Dữ kiện).
+
+## Bàn giao
