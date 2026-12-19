@@ -67,6 +67,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A37](P-A37-dau-nguon-va-tham-chieu-dung-chung-qua-goi.md) | Dấu nguồn và tham chiếu Dùng chung đi qua sao lưu và phục hồi | A | Đợt 3 (3a) | S | Cơ chế | — | P-A34 |
 | [P-A38](P-A38-thu-tu-revision-qua-goi.md) | Thứ tự revision của Doc giữ nguyên qua sao lưu và phục hồi | A | Đợt 3 (3a) | S | Cơ chế | — | P-A15, P-A17, P-A25 |
 | [P-A39](P-A39-xuat-markdown-hoi-truoc-khi-thay-tep.md) | Xuất Markdown hỏi trước khi thay tệp đã có | A | Đợt 2 (2d) | S | Cơ chế | — | — |
+| [P-A40](P-A40-loi-thieu-codec-co-ly-do.md) | Sao lưu thiếu codec báo rõ mô-đun nào | A | Đợt 2 (2c) | S | Thẳng | — | — |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
@@ -94,7 +95,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B25](P-B25-editor-go-dinh-dang-dan-hoan-tac.md) | Editor Việt–Anh: gõ, định dạng, dán và hoàn tác trên Chương thật | B | Đợt 2 (2d) | M | Thường | — | P-B04, P-B05, P-B10, P-B31 |
 | [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md) | Cài đặt › Dữ liệu: kho, sao lưu và phục hồi theo canvas B4 | B | Đợt 2 (2d) | M | Thường | UI/UX | P-T05 |
 | [P-B27](P-B27-man-tim-kiem-co-ban-nang-cao-theo-b5.md) | Màn Tìm kiếm Cơ bản và Nâng cao theo canvas B5 | B | Đợt 2 (2d) | M | Thường | UI/UX | P-T06, P-C12, P-C15 |
-| [P-B28](P-B28-noi-man-sao-luu-lenh-that.md) | Nối màn Cài đặt › Dữ liệu với lệnh thật | B | Đợt 2 (2d) | S | Thường | UI/UX | P-B24, P-B26, P-A35 |
+| [P-B28](P-B28-noi-man-sao-luu-lenh-that.md) | Nối màn Cài đặt › Dữ liệu với lệnh thật | B | Đợt 2 (2d) | S | Thường | UI/UX | P-B24, P-B26, P-A35, P-A40 |
 | [P-B29](P-B29-noi-man-tim-lenh-that.md) | Nối màn Tìm kiếm với lệnh thật và mở đích kết quả | B | Đợt 2 (2d) | S | Thường | UI/UX | P-B27, P-C18, P-C15 |
 | [P-B30](P-B30-sua-ca-3-and-5-chap-chon-khi-gui-lai-den-cham.md) | Ca "P-B19 3 and 5" không đỏ chập chờn khi lượt gửi lại đến chậm | B | 4 | S | Thẳng | — | — |
 | [P-B31](P-B31-phong-chu-viet-dau-chong.md) | Chữ Việt có dấu chồng hiện đúng trong vùng viết: đóng gói phông Source Serif 4 | B | 4 | S | Thường | UI/UX | — |
@@ -152,7 +153,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M32](P-M32-codec-y-tuong-trong-goi.md) | Ý tưởng đi qua sao lưu và phục hồi: codec gói của M1 | D | Đợt 3 (3a) | M | Cơ chế | — | P-A34 |
 | [P-M33](P-M33-wiki-v1-ho-so-lien-ket-trong-doc.md) | Hợp đồng đọc Wiki v1: hồ sơ có liên kết trong một Doc | D | Đợt 3 (7F) | S | Thường | — | P-M19, P-A33 |
 | [P-M34](P-M34-codec-goi-wiki.md) | Wiki đi qua sao lưu và phục hồi: codec gói của M2 | D | Đợt 2 (2c) | M | Cơ chế | — | P-M02, P-M13, P-M14, P-M15, P-M18 |
-| [P-M35](P-M35-codec-goi-timeline.md) | Timeline đi qua sao lưu và phục hồi: codec gói của M4 | D | Đợt 3 (7C) | M | Cơ chế | — | P-M20, P-A32 |
+| [P-M35](P-M35-codec-goi-timeline.md) | Timeline đi qua sao lưu và phục hồi: codec gói của M4 | D | Đợt 3 (7C) | M | Cơ chế | — | P-M21, P-M34, P-M20, P-A32 |
 | [P-M36](P-M36-codec-goi-tien-do-dang-ky.md) | Tiến độ và đăng kỳ đi qua sao lưu và phục hồi: codec gói của M9 | D | Đợt 3 (7E) | S | Cơ chế | — | P-M24 |
 | [P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md) | Tiến độ: đếm theo mức đã đạt và lần đăng chưa gắn bản | D | Đợt 3 (7E) | S | Thường | — | P-M24 |
 | [P-T01](P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md) | PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2 | TL | Đợt 2 | M | TL | — | — |
