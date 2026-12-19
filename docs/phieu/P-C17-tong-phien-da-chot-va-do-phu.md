@@ -24,7 +24,7 @@ M8 phân biệt được **chưa có dữ liệu**, **0 đã đo** và giá tr�
 
 ## Phạm vi sửa
 
-`foundation/n6_framework/session_recorder/` và migration mới số kế tiếp ở `docs/phat-trien/sqlite/journal/nen/` (bảng N6). `modules/m08_journey/sessions.rs`: chỉ đổi phần đọc tổng sang bảng mới (ghi lý do trong PR). Không ghi bảng N6 từ M8.
+`foundation/n6_framework/session_recorder/` và migration mới số kế tiếp ở `docs/phat-trien/sqlite/journal/nen/` (bảng N6), kèm mục sổ chủ sinh bằng `kiem_tra.py --tao-so` và số kỳ vọng Journal ở `foundation/n1_vault/storage/tests.rs` tăng thêm đúng số bảng, số migration của phiếu này (không ghi số tuyệt đối: P-M31 cũng thêm migration Journal; bên gộp sau lấy main rồi cộng). `modules/m08_journey/sessions.rs`: chỉ đổi phần đọc tổng sang bảng mới (ghi lý do trong PR). Không ghi bảng N6 từ M8.
 
 ## Hợp đồng
 

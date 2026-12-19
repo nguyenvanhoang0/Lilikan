@@ -27,7 +27,7 @@ Truyện có 60 Chương: Chương 1 chỉ có mốc `published` (xác nhận th
 ## Hợp đồng
 
 - Đếm theo mức đã đạt: Chương có mốc hiện hành ở trạng thái đó hoặc trạng thái sau (`draft_done` < `edited` < `ready` < `published`).
-- «Đã đăng» đếm theo `pub_records` ở đích, kể cả lần chưa gắn bản; số chưa gắn bản báo riêng (09 M9). Gắn bản sau thì ghi `published` lúc đó bằng revision ở `position` nhỏ nhất của Doc vai main.
+- «Đã đăng» của một Chương: lần đăng gần nhất ở đích (theo `published_utc_ms`) là `publish` hoặc `republish`, kể cả lần chưa gắn bản; lần gần nhất là `unpublish` thì không đếm. Chương có mốc `published` do tác giả xác nhận mà không có lần đăng nào vẫn đếm (chủ dự án 19/12). Số chưa gắn bản báo riêng (09 M9). Gắn bản sau thì ghi `published` lúc đó bằng revision ở `position` nhỏ nhất của Doc vai main.
 
 ## Miền hỗ trợ
 
@@ -43,6 +43,8 @@ MHT-02.
 
 - [ ] Ca ở Mục tiêu ra 60/48/32 và 1 chưa gắn bản.
 - [ ] Gắn bản cho lần đăng của Chương 2: số chưa gắn bản về 0, Chương 2 có mốc `published`.
+- [ ] Chương 3 đăng rồi gỡ: không vào «Đã đăng»; đăng lại: vào lại.
+- [ ] Chương 1 (mốc `published`, không lần đăng) vẫn vào «Đã đăng».
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
