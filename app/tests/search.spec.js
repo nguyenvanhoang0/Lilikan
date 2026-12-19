@@ -50,8 +50,7 @@ test("switches accent matching in one action and explains folded matches", async
   await page.getByRole("button", { name: /Tìm không dấu/ }).click();
   await expect(page.getByText(/Khớp không dấu · theo lựa chọn/)).toBeVisible();
   await expect(preview(page)).toContainText("Khớp không dấu");
-  await page.getByRole("button", { name: /Tìm có dấu/ }).click();
-  await expect(page.getByText(/Khớp có dấu · theo lựa chọn/)).toBeVisible();
+  await expect(page.getByRole("button", { name: /Tìm có dấu/ })).toHaveCount(0);
   await page.getByRole("searchbox", { name: "Truy vấn" }).fill("ong sau");
   await expect(page.getByText(/Khớp không dấu · vì truy vấn/)).toBeVisible();
   await expect(preview(page).locator("mark").first()).toHaveText("Ông Sáu");

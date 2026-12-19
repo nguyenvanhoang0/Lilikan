@@ -1,0 +1,671 @@
+import { expect, test } from "@playwright/test";
+
+const id = (number) =>
+  `00000000-0000-0000-0000-${String(number).padStart(12, "0")}`;
+const storyId = id(1);
+const contextId = id(2);
+const volumeId = id(3);
+const docId = id(4);
+const revisionId = id(5);
+const paragraphId = id(6);
+const libraryContext = id(7);
+const movedRevision = id(8);
+const otherDraftId = id(9);
+const status = { updating: false, generation: 1, analyzer_version: 1 };
+const text = "🧑‍🚀 ông Sáu";
+const hit = {
+  source_part: "n3",
+  source_kind: "doc",
+  source_id: docId,
+  context_id: contextId,
+  revision_id: revisionId,
+  segment_key: "/content/0",
+  excerpt: text,
+  match_utf16: [6, 13],
+  title: "Doc gốc",
+  volume_title: "Quyển 1",
+  chapter_title: "Chương 1",
+};
+const counts = {
+  segments: 120,
+  chapters_matched: 7,
+  chapters_in_scope: 40,
+  drafts_matched: 0,
+};
+
+async function start(page, scenario = "khop") {
+  await page.addInitScript(
+    ({
+      storyId,
+      contextId,
+      volumeId,
+      docId,
+      revisionId,
+      paragraphId,
+      libraryContext,
+      movedRevision,
+      otherDraftId,
+      hit,
+      counts,
+      status,
+      scenario,
+    }) => {
+      window.isTauri = true;
+      window.searchIpc = [];
+      window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
+      window.__TAURI_INTERNALS__ = {
+        metadata: { currentWindow: { label: "main" } },
+        transformCallback: () => 1,
+        async invoke(command, args) {
+          window.searchIpc.push({ command, req: args?.req });
+          const story = { story_id: storyId, title: "Truyện thử" };
+          const volume = { volume_id: volumeId, title: "Quyển 1" };
+          switch (command) {
+            case "plugin:event|listen":
+              return 1;
+            case "plugin:window|is_maximized":
+              return false;
+            case "vault_open":
+              return {
+                status: "opened",
+                vault_status: {
+                  vault_folder: "D:\\Kho thử",
+                  folder_exists: true,
+                  folder_state: "ok",
+                },
+              };
+            case "cfg_incident_get":
+              return { reloaded: 0, previous_outcome: "clean" };
+            case "lib_shelf_list": {
+              const stories =
+                scenario === "late-story"
+                  ? [
+                      ...Array.from({ length: 24 }, (_, i) => ({
+                        story_id: `shelf-${i}`,
+                        title: "Truyện khác",
+                      })),
+                      story,
+                    ]
+                  : [story];
+              const offset = args.req.offset ?? 0;
+              const limit = args.req.limit ?? 24;
+              return {
+                stories: stories.slice(offset, offset + limit),
+                total_stories: stories.length,
+                library_context_id: libraryContext,
+              };
+            }
+            case "lib_story_get":
+              return {
+                story: { ...story, story_id: args.req.story_id },
+                context_id:
+                  args.req.story_id === storyId ? contextId : args.req.story_id,
+                volumes: [volume],
+                chapter_count: 40,
+              };
+            case "lib_chapter_list":
+              return {
+                chapters: Array.from({ length: 40 }, (_, index) => ({
+                  doc_id: index === 0 ? docId : null,
+                  title: `Chương ${index + 1}`,
+                  chapter_no: index + 1,
+                  position_no: index + 1,
+                  volume_id: volumeId,
+                })),
+              };
+            case "search_status":
+              return scenario === "updating" && !window.searchIndexReady
+                ? { ...status, updating: true }
+                : status;
+            case "search_query": {
+              const scope = args.req.scope;
+              if (scope.context_id === libraryContext) {
+                const draft = {
+                  ...hit,
+                  context_id: libraryContext,
+                  title: "Nháp Thư viện",
+                  chapter_title: null,
+                  volume_title: null,
+                };
+                const drafts =
+                  scenario === "library-drafts"
+                    ? [
+                        draft,
+                        {
+                          ...draft,
+                          source_id: otherDraftId,
+                          title: "Nháp thứ hai",
+                        },
+                      ]
+                    : [draft];
+                const hits =
+                  scope.kind === "doc"
+                    ? drafts.filter(
+                        ({ source_id }) => source_id === scope.doc_id,
+                      )
+                    : drafts;
+                return {
+                  hits,
+                  counts: {
+                    segments: hits.length,
+                    chapters_matched: 0,
+                    chapters_in_scope: 0,
+                    drafts_matched: hits.length,
+                  },
+                };
+              }
+              return args.req.doc_kinds?.includes("draft") &&
+                !args.req.doc_kinds.includes("chapter")
+                ? {
+                    hits: [],
+                    counts: { ...counts, segments: 0, chapters_matched: 0 },
+                  }
+                : {
+                    hits: Array.from(
+                      { length: args.req.limit },
+                      (_, index) => ({
+                        ...hit,
+                        segment_key: `/content/${index}`,
+                      }),
+                    ),
+                    counts,
+                  };
+            }
+            case "search_target_resolve": {
+              const openingTip = args.req.version === "main_tip";
+              if (scenario === "moved" && !openingTip) {
+                throw {
+                  code: "notfound.object",
+                  retry: false,
+                  detail: null,
+                  fields: null,
+                };
+              }
+              const changed =
+                openingTip &&
+                ["changed-start", "changed-segment", "old", "moved"].includes(
+                  scenario,
+                );
+              const status = changed
+                ? "da_doi"
+                : ["bi_xoa", "ban_cu_da_don"].includes(scenario)
+                  ? scenario
+                  : "khop";
+              const usable = status === "khop" || status === "da_doi";
+              const resolution = {
+                snapshot:
+                  scenario === "old" && !openingTip
+                    ? {
+                        revision_id: revisionId,
+                        version_id: revisionId,
+                        can_edit: false,
+                        resume: null,
+                        resume_relocated: false,
+                        content: {
+                          type: "doc",
+                          content: [
+                            {
+                              type: "paragraph",
+                              attrs: { id: paragraphId },
+                              content: [{ type: "text", text: hit.excerpt }],
+                            },
+                          ],
+                        },
+                      }
+                    : null,
+                status,
+                doc_id: docId,
+                revision_id: usable
+                  ? changed
+                    ? movedRevision
+                    : revisionId
+                  : null,
+                position: !usable
+                  ? null
+                  : ["changed-start", "moved"].includes(scenario)
+                    ? { kind: "start" }
+                    : {
+                        kind: "segment",
+                        segment_key: "/content/0",
+                        offset_utf16: changed ? 4 : 6,
+                      },
+              };
+              if (scenario === "held") {
+                return new Promise((resolve) => {
+                  window.releaseSearchResolve = () => resolve(resolution);
+                });
+              }
+              return resolution;
+            }
+            case "ed_doc_save":
+              return { revision_id: revisionId };
+            case "ed_doc_open":
+              return {
+                revision_id:
+                  args.req.is_main_pane && scenario === "stale"
+                    ? contextId
+                    : [
+                          "old",
+                          "moved",
+                          "changed-start",
+                          "changed-segment",
+                        ].includes(scenario)
+                      ? movedRevision
+                      : revisionId,
+                version_id: revisionId,
+                can_edit: true,
+                resume: null,
+                resume_relocated: false,
+                content: {
+                  type: "doc",
+                  content: [
+                    {
+                      type: "paragraph",
+                      attrs: { id: paragraphId },
+                      content: [
+                        {
+                          type: "text",
+                          text: ["old", "changed-segment"].includes(scenario)
+                            ? "ABC ông Sáu"
+                            : scenario === "changed-start"
+                              ? "Chữ đã đổi"
+                              : hit.excerpt,
+                        },
+                      ],
+                    },
+                  ],
+                },
+              };
+          }
+        },
+      };
+    },
+    {
+      storyId,
+      contextId,
+      volumeId,
+      docId,
+      revisionId,
+      paragraphId,
+      libraryContext,
+      movedRevision,
+      otherDraftId,
+      hit,
+      counts,
+      status,
+      scenario,
+    },
+  );
+  await page.goto(
+    scenario === "late-story" ? `/#/studio/${contextId}/${docId}` : "/#/search",
+  );
+}
+
+const queryBox = (page) => page.getByRole("searchbox", { name: "Truy vấn" });
+const preview = (page) =>
+  page.getByRole("region", { name: "Xem nhanh", exact: true });
+const calls = (page, command) =>
+  page.evaluate(
+    (name) => window.searchIpc.filter((call) => call.command === name),
+    command,
+  );
+const search = async (page) => {
+  await queryBox(page).fill("ông Sáu");
+};
+
+test("P-B29 reads the real index status through Tauri", async ({ page }) => {
+  await start(page);
+  await expect
+    .poll(() => calls(page, "search_status"))
+    .toEqual([{ command: "search_status", req: {} }]);
+  await expect(page.locator("[data-index-status]")).toContainText(
+    "Chỉ mục đã cập nhật",
+  );
+});
+
+test("P-B29 uses full counts over the limit and sends the draft filter over Tauri", async ({
+  page,
+}) => {
+  await start(page);
+  await search(page);
+  await expect(
+    page.getByText(/120 đoạn trong 7 Chương \(trên 40\)/),
+  ).toBeVisible();
+  await page.getByRole("radio", { name: "Nâng cao" }).check();
+  await page.getByRole("radio", { name: "Đoạn", exact: true }).check();
+  await page.getByRole("radio", { name: "50", exact: true }).check();
+  await expect
+    .poll(() => calls(page, "search_query"))
+    .toContainEqual({
+      command: "search_query",
+      req: expect.objectContaining({ query: "ông Sáu", limit: 100 }),
+    });
+  await expect(page.locator("[data-search-result]")).toHaveCount(50);
+  await page.getByRole("button", { name: /Thêm điều kiện/ }).click();
+  await page.getByRole("menuitem", { name: "Loại bản thảo" }).click();
+  await page.getByRole("checkbox", { name: "Chương", exact: true }).click();
+  await expect
+    .poll(() => calls(page, "search_query"))
+    .toContainEqual({
+      command: "search_query",
+      req: expect.objectContaining({ doc_kinds: ["draft"] }),
+    });
+});
+
+test("P-B29 opens the resolved revision at its UTF-16 caret", async ({
+  page,
+}) => {
+  await start(page);
+  await search(page);
+  await preview(page)
+    .getByRole("button", { name: "Mở ở đoạn này", exact: true })
+    .click();
+  await expect
+    .poll(() => calls(page, "search_target_resolve"))
+    .toEqual([
+      {
+        command: "search_target_resolve",
+        req: { hit, version: "hit_revision" },
+      },
+    ]);
+  await expect(page).toHaveURL(new RegExp(`#/studio/${contextId}/${docId}$`));
+  const editor = page.locator(".tiptap");
+  await expect(editor).toBeFocused();
+  await expect
+    .poll(() => page.evaluate(() => getSelection()?.anchorOffset))
+    .toBe(6);
+  await page.keyboard.insertText("X");
+  await expect(editor).toHaveText("🧑‍🚀 Xông Sáu");
+});
+
+for (const [state, message] of [
+  ["bi_xoa", "Chương đã bị xóa"],
+  ["ban_cu_da_don", "Mốc trong kết quả đã được dọn"],
+]) {
+  test(`P-B29 reports ${state} without opening an unverified location`, async ({
+    page,
+  }) => {
+    await start(page, state);
+    await search(page);
+    await preview(page)
+      .getByRole("button", { name: "Mở bản chính hiện tại", exact: true })
+      .click();
+    await expect(preview(page).getByRole("status")).toContainText(message);
+    await expect(page).toHaveURL(/#\/search$/);
+    expect(await calls(page, "ed_doc_open")).toEqual([]);
+  });
+}
+
+test("P-B29 rejects a different revision at the Studio open boundary", async ({
+  page,
+}) => {
+  await start(page, "stale");
+  await search(page);
+  await preview(page)
+    .getByRole("button", { name: "Mở ở đoạn này", exact: true })
+    .click();
+  await expect(page).toHaveURL(/#\/studio\//);
+  await expect(
+    page.getByText("Không tìm thấy mục này", { exact: false }),
+  ).toBeVisible();
+  await expect(page.locator(".tiptap")).toHaveCount(0);
+});
+
+test("P-B29 discards a resolver response after selecting another segment", async ({
+  page,
+}) => {
+  await start(page, "held");
+  await search(page);
+  await preview(page)
+    .getByRole("button", { name: "Mở ở đoạn này", exact: true })
+    .click();
+  await expect.poll(() => calls(page, "search_target_resolve")).toHaveLength(1);
+  await preview(page).getByRole("button", { name: "Đoạn khớp sau" }).click();
+  await expect(preview(page)).toContainText(/Đoạn 2 \/ 100/);
+  await page.evaluate(async () => {
+    window.releaseSearchResolve();
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+  });
+  expect(await calls(page, "ed_doc_open")).toEqual([]);
+  await expect(page).toHaveURL(/#\/search$/);
+});
+
+test("P-B29 opens the actual older revision read-only", async ({ page }) => {
+  await start(page, "old");
+  await search(page);
+  await preview(page)
+    .getByRole("button", { name: "Mở ở đoạn này", exact: true })
+    .click();
+  await expect(page).toHaveURL(/#\/studio\//);
+  await expect(page.getByText("Đang mở mốc cũ")).toBeVisible();
+  const editor = page.locator(".tiptap");
+  await expect(editor).toHaveAttribute("contenteditable", "false");
+  await expect(editor).toHaveText(text);
+  expect(await calls(page, "ed_doc_open")).toEqual([]);
+  expect(await calls(page, "ed_doc_save")).toEqual([]);
+
+  await page
+    .getByRole("button", { name: "Mở bản chính hiện tại", exact: true })
+    .click();
+  await expect(editor).toHaveAttribute("contenteditable", "true");
+  await expect(editor).toHaveText("ABC ông Sáu");
+  await expect(
+    page.getByText("Đoạn này đã đổi trong bản chính", { exact: true }),
+  ).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => getSelection()?.anchorOffset))
+    .toBe(4);
+  expect(
+    (await calls(page, "search_target_resolve")).map(({ req }) => req),
+  ).toEqual([
+    { hit, version: "hit_revision" },
+    { hit, version: "main_tip" },
+  ]);
+  expect(await calls(page, "ed_doc_open")).toEqual([
+    {
+      command: "ed_doc_open",
+      req: expect.objectContaining({ is_main_pane: true }),
+    },
+  ]);
+});
+
+for (const [scenario, offset] of [
+  ["changed-start", 0],
+  ["changed-segment", 4],
+]) {
+  test(`R1 opens ${scenario} at the verified position with a note`, async ({
+    page,
+  }) => {
+    await start(page, scenario);
+    await search(page);
+    await preview(page)
+      .getByRole("button", { name: "Mở bản chính hiện tại", exact: true })
+      .click();
+    await expect(page).toHaveURL(/#\/studio\//);
+    await expect(
+      page.getByText("Đoạn này đã đổi trong bản chính", { exact: true }),
+    ).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => getSelection()?.anchorOffset))
+      .toBe(offset);
+  });
+}
+
+test("R1 moved Doc with a broken old revision still opens the tip", async ({
+  page,
+}) => {
+  await start(page, "moved");
+  await search(page);
+  const panel = preview(page);
+  await panel
+    .getByRole("button", { name: "Mở ở đoạn này", exact: true })
+    .click();
+  const notice = panel.getByRole("status");
+  await expect(notice).toContainText("Không mở được mốc của đoạn này");
+  await notice
+    .getByRole("button", { name: "Mở bản chính hiện tại", exact: true })
+    .click();
+  await expect(page).toHaveURL(/#\/studio\//);
+  await expect(
+    page.getByText("Đoạn này đã đổi trong bản chính", { exact: true }),
+  ).toBeVisible();
+});
+
+test("R1 finds independent Library drafts without a Chapter denominator", async ({
+  page,
+}) => {
+  await start(page);
+  await search(page);
+  await page.getByRole("combobox", { name: "Trong" }).selectOption("library");
+  await expect(
+    page.getByText("Bản thảo · 1 đoạn trong 1 nháp", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Nháp Thư viện", { exact: true }).first(),
+  ).toBeVisible();
+  expect((await calls(page, "search_query")).at(-1)?.req.scope).toEqual({
+    kind: "context",
+    context_id: libraryContext,
+  });
+  await expect(page.getByText(/Hồ sơ Wiki/)).toHaveCount(0);
+});
+
+test("R2 searches the current independent draft before offering the Library scope", async ({
+  page,
+}) => {
+  await start(page, "library-drafts");
+  await search(page);
+  const scope = page.getByRole("combobox", { name: "Trong" });
+  const drafts = page.locator("[data-search-result]");
+  await scope.selectOption("library");
+  await expect(drafts).toHaveText([/Nháp Thư viện/, /Nháp thứ hai/]);
+  await preview(page)
+    .getByRole("button", { name: "Mở ở đoạn này", exact: true })
+    .click();
+  await expect(page).toHaveURL(
+    new RegExp(`#/studio/${libraryContext}/${docId}$`),
+  );
+  await expect(page.locator(".tiptap")).toBeFocused();
+  const queryCount = (await calls(page, "search_query")).length;
+  const storyCalls = (await calls(page, "lib_story_get")).length;
+  const chapterCalls = (await calls(page, "lib_chapter_list")).length;
+  await page.getByRole("link", { name: "Tìm kiếm", exact: true }).click();
+  const currentScope = {
+    kind: "doc",
+    context_id: libraryContext,
+    doc_id: docId,
+  };
+  await expect
+    .poll(
+      async () =>
+        (await calls(page, "search_query")).slice(queryCount)[0]?.req.scope,
+    )
+    .toEqual(currentScope);
+  await expect(scope.locator("option:checked")).toHaveText("Nháp");
+  await expect(drafts).toHaveText([/Nháp Thư viện/]);
+  await expect(
+    page.getByText("Bản thảo · 1 đoạn trong 1 nháp", { exact: true }),
+  ).toBeVisible();
+  expect(await calls(page, "lib_story_get")).toHaveLength(storyCalls);
+  expect(await calls(page, "lib_chapter_list")).toHaveLength(chapterCalls);
+
+  await scope.selectOption("library");
+  await expect(drafts).toHaveText([/Nháp Thư viện/, /Nháp thứ hai/]);
+  expect((await calls(page, "search_query")).at(-1)?.req.scope).toEqual({
+    kind: "context",
+    context_id: libraryContext,
+  });
+  await scope.selectOption({ label: "Nháp" });
+  await expect(drafts).toHaveText([/Nháp Thư viện/]);
+  expect((await calls(page, "search_query")).at(-1)?.req.scope).toEqual(
+    currentScope,
+  );
+});
+
+test("R1 finds the active Story, Volume and Chapter beyond the first shelf page", async ({
+  page,
+}) => {
+  await start(page, "late-story");
+  await expect(page.locator(".tiptap")).toBeVisible();
+  await page.getByRole("link", { name: "Tìm kiếm", exact: true }).click();
+  await search(page);
+  const scope = page.getByRole("combobox", { name: "Trong" });
+  await expect(scope).toHaveValue("story");
+  await expect(scope.locator("option")).toHaveText([
+    "Truyện · Truyện thử",
+    "Quyển · Quyển 1",
+    "Chương · Chương 1",
+    "Thư viện · Bản thảo độc lập",
+  ]);
+  await scope.selectOption("doc");
+  await expect
+    .poll(() => calls(page, "search_query"))
+    .toContainEqual({
+      command: "search_query",
+      req: expect.objectContaining({
+        scope: { kind: "doc", context_id: contextId, doc_id: docId },
+      }),
+    });
+});
+
+test("R1 paginates available hits independently of the N5 limit", async ({
+  page,
+}) => {
+  await start(page);
+  await search(page);
+  await page.getByRole("radio", { name: "Nâng cao" }).check();
+  await page.getByRole("radio", { name: "Đoạn", exact: true }).check();
+  const next = page.getByRole("button", { name: "Trang sau" });
+  await next.click();
+  await expect(page.locator("[data-search-result]").first()).toContainText(
+    "Đoạn 26",
+  );
+  await page.getByRole("radio", { name: "50", exact: true }).check();
+  await expect(page.locator("[data-search-result]")).toHaveCount(50);
+  await next.click();
+  await expect(page.locator("[data-search-result]").first()).toContainText(
+    "Đoạn 51",
+  );
+  expect(
+    new Set((await calls(page, "search_query")).map(({ req }) => req.limit)),
+  ).toEqual(new Set([100]));
+});
+
+test("R1 keeps the N5 automatic choice for accentless queries", async ({
+  page,
+}) => {
+  await start(page);
+  await queryBox(page).fill("ong sau");
+  await expect(
+    page.getByText("Khớp không dấu · vì truy vấn không dấu", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Tìm có dấu", exact: true }),
+  ).toHaveCount(0);
+  await expect
+    .poll(() => calls(page, "search_query"))
+    .toContainEqual({
+      command: "search_query",
+      req: expect.objectContaining({ query: "ong sau" }),
+    });
+});
+
+test("R1 searches the published index while updating and refreshes when caught up", async ({
+  page,
+}) => {
+  await start(page, "updating");
+  await search(page);
+  const badge = page.locator("[data-index-status]");
+  await expect(badge).toContainText("Đang cập nhật chỉ mục");
+  await expect(page.getByText(/120 đoạn trong 7 Chương/)).toBeVisible();
+  const before = (await calls(page, "search_query")).length;
+
+  await page.evaluate(() => {
+    window.searchIndexReady = true;
+  });
+  await expect(badge).toContainText("Chỉ mục đã cập nhật");
+  await expect
+    .poll(async () => (await calls(page, "search_query")).length)
+    .toBeGreaterThan(before);
+});

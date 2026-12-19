@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 a97a4b7c0fdc5fa80d9c50a1c499d58b10100cc3d8a667e864721f9b72bc5e71
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 1ca45ac73bbb89e7af3e86db5d3054cf64ef8740d15e025cca13693095ff431d
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 bbdc2c6eb6ba030f72f1adfb3109d3897ad6012b02a42d8c44cfdabc67e0d65b
 
 import { invoke } from "@tauri-apps/api/core";
@@ -38,6 +38,12 @@ import type { LibVolumeCreateReq } from "../../types/gen/LibVolumeCreateReq";
 import type { LibVolumeCreateRes } from "../../types/gen/LibVolumeCreateRes";
 import type { LibVolumeDeleteReq } from "../../types/gen/LibVolumeDeleteReq";
 import type { LibVolumeDeleteRes } from "../../types/gen/LibVolumeDeleteRes";
+import type { SearchQueryReq } from "../../types/gen/SearchQueryReq";
+import type { SearchQueryRes } from "../../types/gen/SearchQueryRes";
+import type { SearchStatusReq } from "../../types/gen/SearchStatusReq";
+import type { SearchStatusRes } from "../../types/gen/SearchStatusRes";
+import type { SearchTargetResolveReq } from "../../types/gen/SearchTargetResolveReq";
+import type { SearchTargetResolveRes } from "../../types/gen/SearchTargetResolveRes";
 import type { VaultLastGetReq } from "../../types/gen/VaultLastGetReq";
 import type { VaultLastGetRes } from "../../types/gen/VaultLastGetRes";
 import type { VaultOpenReq } from "../../types/gen/VaultOpenReq";
@@ -77,12 +83,6 @@ type LibStoryUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibStoryUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildRes = unknown; // Chờ ts-rs sinh kiểu.
-type SearchQueryReq = unknown; // Chờ ts-rs sinh kiểu.
-type SearchQueryRes = unknown; // Chờ ts-rs sinh kiểu.
-type SearchStatusReq = unknown; // Chờ ts-rs sinh kiểu.
-type SearchStatusRes = unknown; // Chờ ts-rs sinh kiểu.
-type SearchTargetResolveReq = unknown; // Chờ ts-rs sinh kiểu.
-type SearchTargetResolveRes = unknown; // Chờ ts-rs sinh kiểu.
 type TrSourceListReq = unknown; // Chờ ts-rs sinh kiểu.
 type TrSourceListRes = unknown; // Chờ ts-rs sinh kiểu.
 type TrSourceSetReq = unknown; // Chờ ts-rs sinh kiểu.

@@ -2,13 +2,19 @@
   import type {
     DocResult,
     SearchCommands,
+    SearchOpenTarget,
     TargetVersion,
   } from "../../bridge/search";
   import { isAppError } from "../../bridge/gen/commands";
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
   import Highlight from "./Highlight.svelte";
-  import { segmentNumber, type ResultRow, type WikiRow } from "./results";
+  import {
+    docTitle,
+    segmentNumber,
+    type ResultRow,
+    type WikiRow,
+  } from "./results";
 
   interface Props {
     commands: SearchCommands;
@@ -20,6 +26,7 @@
     onmentions: (row: WikiRow) => void;
     onchapter: (key: string) => void;
     typeTitle: (code: string) => string;
+    onopen: (target: SearchOpenTarget) => void;
   }
   let {
     commands,
@@ -31,6 +38,7 @@
     onmentions,
     onchapter,
     typeTitle,
+    onopen,
   }: Props = $props();
 
   type OpenNotice = {
@@ -79,12 +87,18 @@
     busy = true;
     notice = null;
     try {
-      const { target, mainRevision } = await commands.searchTargetResolve({
-        hit: result.hit,
-        version,
-      });
+      const { target, mainRevision, open } = await commands.searchTargetResolve(
+        {
+          hit: result.hit,
+          version,
+        },
+      );
       if (active !== id) return;
-      // P-C15 giữ khop cho mốc cũ khi mốc đó còn đọc được; tip mới báo da_doi.
+      // Studio xác nhận revision trước khi đặt con trỏ, cả khi P-C15 trả đầu Doc.
+      if (open) {
+        onopen(open);
+        return;
+      }
       if (target.status === "khop") {
         const old =
           version === "hit_revision" && target.revision_id !== mainRevision;
@@ -172,7 +186,7 @@
 
   <div class="body">
     {#if current}
-      <h2>{current.hit.title}</h2>
+      <h2>{docTitle(current)}</h2>
       <p class="path">
         {current.hit.volume_title ?? t(`search.doc_kind.${current.kind}`)}
       </p>

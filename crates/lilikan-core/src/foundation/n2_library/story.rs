@@ -102,6 +102,7 @@ pub enum ShelfSort {
 pub struct LibShelfListRes {
     pub stories: Vec<Story>,
     pub total_stories: i64,
+    pub library_context_id: Option<ContextId>,
 }
 
 /// Mở lại Truyện còn trống, hoặc tạo Truyện và chụp mặc định Thư viện trong một giao dịch.
@@ -288,9 +289,18 @@ fn shelf_page(
         .skip(usize::try_from(offset).unwrap_or(usize::MAX))
         .take(usize::try_from(limit).unwrap_or(usize::MAX))
         .collect();
+    // Kho cũ chưa có phạm vi Thư viện trả rỗng như các phép đọc theo scope.
+    let library_context_id = conn
+        .query_row(
+            "SELECT context_id FROM contexts WHERE context_kind = 'library'",
+            [],
+            |row| row.get(0).map(ContextId::from_bytes),
+        )
+        .optional()?;
     Ok(LibShelfListRes {
         stories,
         total_stories,
+        library_context_id,
     })
 }
 
