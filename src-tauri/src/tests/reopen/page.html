@@ -98,6 +98,7 @@
     }
     else await emit("b17-test://error", `vault_open: ${JSON.stringify(opened)}`);
   }
+  if (page === 1 && mode !== "replacement-window") await mark("webview-loaded");
   if (mode === "replacement-window") await mark("replacement-page-ready");
   else await openVault();
 </script>

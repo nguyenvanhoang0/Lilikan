@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** job Lõi Rust (windows-latest) của mọi PR; quy tắc tạm ở `duyet-pr.md` §1 (18/12).
 - **Bản sửa của** [P-B37](P-B37-on-dinh-ca-hai-tien-trinh-reopen-tren-windows.md), [P-B35](P-B35-duong-thoat-sau-het-han-ghi-ket-cuc-cham-tren-windows.md); issue #232.
 
-- **Làn** B · **Bước** Đợt 2 (ổn định CI) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 2 (ổn định CI) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** —; **Mở khóa** gỡ quy tắc tạm ở `duyet-pr.md` §1
 
 ## Mục lục đọc
@@ -53,8 +53,8 @@ MHT-04, MHT-05; tải runner GitHub Windows ngoài miền sản phẩm nhưng tr
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
-- [ ] Nhật ký giai đoạn và phân loại
+- [x] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
+- [x] Nhật ký giai đoạn và phân loại
 - [ ] Sửa theo bằng chứng
 - [ ] 30 lượt Windows, Bàn giao
 
@@ -69,3 +69,11 @@ MHT-04, MHT-05; tải runner GitHub Windows ngoài miền sản phẩm nhưng tr
 Đổi hạn sản phẩm; điều tra ngoài nhóm ca trên.
 
 ## Bàn giao
+
+- **Đã đọc 5/5 mục Tiếp tục**, 12/12 mục Bắt đầu, 3/3 mục phiếu và 1/1 mục `ma-rust`. Đọc thêm các điểm chờ Job và B33 để dùng lại fixture, cùng bước Rust trong `kiem.yml` để nối bước làm ấm vào CI Windows. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7842448130)
+- **Đã xong.** Bộ thử làm ấm một chủ Job PowerShell và một WebView theo ca `close-busy`, chung hạn 60 giây từ đầu bước. Job dọn cây tiến trình sau `READY`. Mọi ca đo và CI thường dùng hạn 15.000 ms. Nhật ký ghi các mốc làm ấm và báo lỗi bước riêng nếu chờ quá hạn. CI Windows thường và job lặp dùng chung tiện ích làm ấm.
+- **Kiểm.** Ba ca đồng hồ đỏ ở vòng chờ cũ và xanh khi áp hạn chung, gồm Job sẵn sàng ở 20 giây, WebView ghi ngay trong hoặc đúng hạn chung và mã thoát 101 phát hiện sau 15 giây. Bảng số đo của các lượt chạy nằm ở bình luận PR. [Kết quả đối chứng trước khi làm ấm](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7836441567)
+- **Còn mở.** Nghiệm thu chuỗi 30 job Windows có làm ấm và CI thường. Khi cần kích hoạt lượt đo mới, đặt `[đo Windows]` trong tiêu đề PR nháp trước lần đẩy.
+- **Tiêu hao.** 4 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án.** Nếu còn đỏ do khởi động sau khi làm ấm, TL xét phương án dự phòng theo quyết định 18/12 và số đo trên PR.

@@ -81,6 +81,10 @@ jobs:
           rustfmt --check --edition 2024 tools/test_bundled_sqlite.rs
       - run: cargo clippy --all-targets -- -D warnings
         if: steps.pv.outputs.ma == 'true'
+      - name: Làm ấm Tauri trên Windows
+        if: steps.pv.outputs.ma == 'true' && runner.os == 'Windows'
+        shell: pwsh
+        run: ./src-tauri/src/tests/warmup.ps1
       - run: cargo test
         if: steps.pv.outputs.ma == 'true'
       - name: Kiểu TypeScript sinh ra đã được commit
@@ -98,6 +102,37 @@ jobs:
         run: python tools/test_bundled_sqlite.py
 
   # Soạn sẵn cho P-B01: tự chạy khi app/package.json đã có. app/package.json phải có script `check` (svelte-check), `lint` (ESLint), `format:check` (Prettier) và `build`.
+  lap-tauri-windows:
+    name: Lặp Tauri Windows (${{ matrix.luot }}/30)
+    if: >-
+      github.event_name == 'pull_request' && github.event.pull_request.draft &&
+      startsWith(github.head_ref, 'lam/P-B52-') &&
+      contains(github.event.pull_request.title, '[đo Windows]')
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        luot: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: rust
+          save-if: false
+      - name: Thư mục giao diện tối thiểu cho biên dịch Tauri
+        shell: bash
+        run: mkdir -p app/dist
+      - name: Làm ấm Tauri trên Windows
+        shell: pwsh
+        run: ./src-tauri/src/tests/warmup.ps1
+      - name: Đo bộ thử Rust sau làm ấm
+        env:
+          LILIKAN_MEASURE_TAURI: '1'
+        run: |
+          Write-Host "B52_RUN luot=${{ matrix.luot }} commit=$env:GITHUB_SHA image=$env:ImageOS/$env:ImageVersion"
+          cargo test
+
   giao-dien:
     name: Giao diện (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
