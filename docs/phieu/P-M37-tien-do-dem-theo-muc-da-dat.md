@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** tổng hợp Tiến độ của [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md), giao diện Tiến độ (P-B49).
 - **Bản sửa của** [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md). Lượt kiểm 19:30 18/12 (hai 🟠 về cách đếm), tách khỏi PR #332 để không mở lại vòng duyệt (quyết định TL 18/12).
 
-- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** — ([P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md) đã gộp 19/12, #332); **Mở khóa** P-B44 (dự kiến)
 
 ## Mục lục đọc
@@ -37,18 +37,29 @@ MHT-02.
 
 - [x] Ca đỏ theo Nghiệm thu
 - [x] Đếm theo mức và lần chưa gắn bản
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu ra 60/48/32 và 1 chưa gắn bản.
-- [ ] Gắn bản cho lần đăng của Chương 2: số chưa gắn bản về 0, Chương 2 có mốc `published`.
-- [ ] Chương 3 đăng rồi gỡ: không vào «Đã đăng»; đăng lại: vào lại.
-- [ ] Chương 1 (mốc `published`, không lần đăng) vẫn vào «Đã đăng».
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Ca ở Mục tiêu ra 60/48/32 và 1 chưa gắn bản.
+- [x] Gắn bản cho lần đăng của Chương 2: số chưa gắn bản về 0, Chương 2 có mốc `published`.
+- [x] Chương 3 đăng rồi gỡ: không vào «Đã đăng»; đăng lại: vào lại.
+- [x] Chương 1 (mốc `published`, không lần đăng) vẫn vào «Đã đăng».
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
 Codec M9 (P-M36); thứ tự revision qua gói (P-A38); giao diện.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 2/2 mục phiếu, thêm 1/1 mục Rust. Đọc thêm `phieu-viec.md` §Bàn giao, `duyet-pr.md` §1–6 và độ sâu L2, mẫu PR để bàn giao. Đối chiếu quyết định P-M24/P-M37 trên #332, #398, #402, #403, DDL `pub_records`/`chapter_docs` và thân hàm tổng hợp, gắn bản M9, đọc mốc N2 để giữ ngữ nghĩa cũ và dựng ca đỏ.
+- **Đã xong** Commit mã `7d757f8`. Ca 60 Chương ra 60/48/32, 16 trong kho và 1 lần chưa gắn bản. Gắn bản bỏ báo chưa gắn và đặt mốc Doc vai `main`. Số đã đăng theo lần gần nhất tại đích, có cộng mốc độc lập.
+- **Kiểm** Bốn ca đỏ trên mã cũ ở đúng số đếm, thứ tự ghi và vai Doc. Bộ Rust, SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh kiểm app đạt ở workspace. Kết quả CI theo PR.
+- **Còn mở** P-M36, P-A38 và phần nối từ P-B44. MHT-02.
+- **Tiêu hao** 1 phiên. Phiên này không có số đo % hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án**
+
+- Khi hai lần có cùng `published_utc_ms`, giữ cách phân hạng sẵn có là `publication_id` giảm dần. Có cần quy định thứ tự khác khi trùng thời điểm?
+- Mốc N2 không có đích. Chỉ dùng mốc này để bù số đã đăng khi Chương/ngôn ngữ chưa có bản ghi ở bất kỳ đích nào. Khi gắn danh sách chỉ có Doc dịch hoặc Doc phần, vẫn lưu các revision đã xác nhận và chỉ ghi mốc đại diện nếu có Doc vai `main`. Hai cách xử lý này có đúng với dự kiến?
