@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** đọc, dựng lại và nhập gói của N1; [P-M32](P-M32-codec-y-tuong-trong-goi.md) (#394, chờ phiếu này), mọi codec mô-đun có đối tượng mang cùng UUID với revision thân.
 - **Bản sửa của** Không có. Chặn B1 của #354, chuyển sang P-M32 rồi tách khỏi P-M32 theo chốt TL trên #394 (19/12 14:24). Ý tưởng tạo qua M1 có ID ý tưởng trùng UUID với revision thân do cùng thao tác tạo; `package/reader/references.rs:31-35` gom mọi `"id"` vào một tập nên từ chối gói với `records/: Duplicate ID`. Chủ dự án đồng ý 19/12 16:29.
 
-- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** linhLan22
 - **Cần có trước** —; **Mở khóa** P-M32
 
 ## Mục lục đọc
