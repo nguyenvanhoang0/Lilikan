@@ -110,6 +110,58 @@ fn opens_a_moved_tip_after_it_becomes_history_in_the_destination() {
     assert_eq!(opened.position, position("/content/0", 8));
 }
 
+// P-B29 vòng 1: mốc cũ mất đường nối, bản chính ở ngữ cảnh nhận vẫn đọc được.
+#[test]
+fn opens_current_tip_when_moved_revisions_lost_their_lineage() {
+    let workspace = Workspace::new();
+    let from = StoryContext::new(&workspace);
+    let to = StoryContext::new(&workspace);
+    let editor = workspace.editor();
+    let mut doc = from.doc(&editor, "Bản thảo");
+    let old = save(&editor, doc, "Vệt cũ");
+    let intermediate = save(&editor, doc, "Vệt trung gian");
+    from.move_doc_to(&workspace, doc, &to);
+    doc.context_id = to.context;
+    let tip = save(&workspace.editor(), doc, "Bản hiện tại");
+    workspace
+        .vault()
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "DELETE FROM doc_revisions WHERE revision_id = ?1",
+                [intermediate.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+
+    let hit = SearchHit {
+        source_part: "n3".into(),
+        source_kind: "doc".into(),
+        source_id: doc.doc_id.0,
+        context_id: to.context,
+        revision_id: Some(old),
+        segment_key: "/content/0".into(),
+        excerpt: "Vệt cũ".into(),
+        match_utf16: Some(0..3),
+        title: None,
+        volume_title: None,
+        chapter_title: None,
+    };
+    assert_eq!(
+        resolve_search_target_for_open(workspace.vault(), &hit, SearchTargetVersion::HitRevision)
+            .unwrap_err()
+            .code,
+        "notfound.object"
+    );
+    let (opened, snapshot) =
+        resolve_search_target_for_open(workspace.vault(), &hit, SearchTargetVersion::MainTip)
+            .unwrap();
+    assert_eq!(opened.revision_id, Some(tip));
+    assert_eq!(opened.status, SearchTargetStatus::Changed);
+    assert_eq!(opened.position, Some(SearchTargetPosition::Start));
+    assert!(snapshot.is_none());
+}
+
 // Nghiệm thu P-C15: đoạn cùng ID đã đổi chỗ, chữ NFD hòa khoảng cách hai phía.
 #[test]
 fn relocates_into_the_stable_paragraph_and_breaks_ties_to_the_left() {
@@ -284,6 +336,12 @@ fn rejects_revision_of_another_doc_in_both_modes() {
     ] {
         assert_eq!(
             resolve_search_target(workspace.vault(), &hit, version)
+                .unwrap_err()
+                .code,
+            "notfound.object"
+        );
+        assert_eq!(
+            resolve_search_target_for_open(workspace.vault(), &hit, version)
                 .unwrap_err()
                 .code,
             "notfound.object"

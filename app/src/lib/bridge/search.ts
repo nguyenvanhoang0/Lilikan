@@ -47,7 +47,6 @@ export interface SearchQuery {
 
 export interface SearchInput {
   matchMode: MatchMode;
-  pageSize?: number;
   aliases?: readonly string[];
 }
 
@@ -60,7 +59,7 @@ export interface SearchHit {
   segment_key: string;
   excerpt: string;
   match_utf16: readonly [number, number] | null;
-  title: string;
+  title: string | null;
   volume_title: string | null;
   chapter_title: string | null;
 }
@@ -124,6 +123,8 @@ type TargetPosition = SearchOpenPosition;
 
 export interface SearchOpenTarget {
   target: DocTarget;
+  hit: SearchHit;
+  status: "khop" | "da_doi";
   revision: string;
   position: TargetPosition;
   snapshot: EdDocOpenRes | null;

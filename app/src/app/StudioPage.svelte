@@ -7,7 +7,7 @@
   import type { Editor } from "@tiptap/core";
   import { onMount, untrack } from "svelte";
   import type { WritingCommands } from "../lib/bridge/commands";
-  import type { SearchOpenTarget } from "../lib/bridge/search";
+  import type { SearchOpenTarget, TargetResult } from "../lib/bridge/search";
   import {
     destroyWindow,
     onPageHide,
@@ -59,7 +59,7 @@
     // Điểm của không gian khi Studio mở từ Viết tiếp lúc khởi động, cùng đích với `target`.
     resume: StartupResume | null;
     searchOpening: SearchOpenTarget | null;
-    onopenmain: () => void;
+    onopenmain: () => Promise<TargetResult["status"] | undefined>;
     libraryHref: string;
     notice: IncidentNotice | null;
     onacknowledge: () => void;
@@ -81,6 +81,9 @@
   let error = $state<unknown>(null);
   let unsaved = $state(false);
   let saveError = $state<AppError | null>(null);
+  let openingMain = $state(false);
+  let openMainError = $state<unknown>(null);
+  let openMainUnavailable = $state(false);
   let backLink = $state<HTMLAnchorElement>();
   // Hộp xác nhận đóng cửa sổ và bỏ phần chưa lưu (17 §5.2, bất biến 2).
   let confirmClose = $state(false);
@@ -148,6 +151,20 @@
       prepare(instance.editor, res);
     });
   });
+
+  async function openMain() {
+    openingMain = true;
+    openMainError = null;
+    openMainUnavailable = false;
+    try {
+      const status = await onopenmain();
+      openMainUnavailable = status === "bi_xoa";
+    } catch (error) {
+      openMainError = error;
+    } finally {
+      openingMain = false;
+    }
+  }
 
   function invalidSearchPosition(detail: string) {
     error = {
@@ -307,8 +324,23 @@
     {/if}
     {#if searchOpening?.snapshot}
       <p class="notice" role="status">{t("search.target.old")}</p>
-      <Button label={t("search.target.open_tip")} onclick={onopenmain} />
-    {:else if !opened.can_edit}
+      <Button
+        label={t("search.target.open_tip")}
+        busy={openingMain}
+        onclick={() => void openMain()}
+      />
+      {#if openMainError}
+        <ErrorState error={openMainError} />
+      {:else if openMainUnavailable}
+        <p class="notice" role="status">{t("search.target.deleted")}</p>
+      {/if}
+    {:else if searchOpening?.status === "da_doi"}
+      <div class="notice" role="status">
+        <strong>{t("search.target.changed")}</strong>
+        <p>{t("search.target.changed_detail")}</p>
+      </div>
+    {/if}
+    {#if !searchOpening?.snapshot && !opened.can_edit}
       <p class="notice">{t("studio.read_only")}</p>
     {/if}
     {#if saveError !== null}

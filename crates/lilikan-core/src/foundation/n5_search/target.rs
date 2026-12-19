@@ -78,7 +78,8 @@ pub fn resolve_search_target(
 
 /// Giải đích cho Studio. Chỉ trả thêm nội dung khi mở mốc cũ còn tồn tại.
 /// Nội dung chỉ đọc lấy trong cùng snapshot với đích, không cấp quyền hay ghi lịch sử.
-/// Lỗi và trạng thái giống `resolve_search_target`.
+/// Với nhánh lịch sử đã đứt, chỉ chọn bản chính khi Doc ở đúng ngữ cảnh;
+/// trả vị trí đầu Doc. Hit khác Doc hay ngữ cảnh không còn dùng được trả `notfound.object`.
 pub fn resolve_search_target_for_open(
     vault: &Vault,
     hit: &SearchHit,
@@ -91,7 +92,7 @@ fn resolve_target(
     vault: &Vault,
     hit: &SearchHit,
     version: SearchTargetVersion,
-    include_snapshot: bool,
+    for_studio: bool,
 ) -> Result<(ResolvedSearchTarget, Option<EdDocOpenRes>), AppError> {
     let source_id = hit
         .revision_id
@@ -105,10 +106,24 @@ fn resolve_target(
     let doc_id = DocId(hit.source_id);
     vault.read(DbFile::Workspace, |conn| {
         let archived = doc_archived(conn, hit, doc_id)?;
-        let source = find_revision(conn, source_id)?;
-        if let Some(source) = &source {
-            check_revision_context(conn, hit, doc_id, source)?;
-        }
+        let source = match find_revision(conn, source_id)? {
+            Some(source) => match check_revision_context(conn, hit, doc_id, &source) {
+                Ok(()) => Some(source),
+                // TL 18/12: mốc mất đường nối vẫn bị từ chối khi mở mốc.
+                // Khi tác giả chọn bản chính của đúng Doc ở ngữ cảnh đã kiểm,
+                // bỏ mốc nguồn chưa xác thực và để P-C15 trả vị trí đầu Doc.
+                Err(error)
+                    if for_studio
+                        && version == SearchTargetVersion::MainTip
+                        && source.doc_id == doc_id
+                        && error.code == "notfound.object" =>
+                {
+                    None
+                }
+                Err(error) => return Err(error),
+            },
+            None => None,
+        };
         if archived {
             return Ok((unavailable(doc_id, SearchTargetStatus::Deleted), None));
         }
@@ -132,7 +147,7 @@ fn resolve_target(
                 relocated_position(conn, hit, source.as_ref(), &content)?,
             )
         };
-        let snapshot = if include_snapshot
+        let snapshot = if for_studio
             && version == SearchTargetVersion::HitRevision
             && read_main_tip(conn, hit.context_id, doc_id)?.revision_id != target.revision_id
         {

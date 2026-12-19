@@ -216,9 +216,22 @@
     openDoc(opening.target);
   }
 
-  function openMainFromSnapshot() {
-    if (!searchOpening?.snapshot || isWindowClosing()) return;
-    searchOpening = null;
+  async function openMainFromSnapshot() {
+    const opening = searchOpening;
+    const adapter = searchCommands;
+    if (!opening?.snapshot || !adapter || isWindowClosing()) return;
+    const { target, open } = await adapter.searchTargetResolve({
+      hit: opening.hit,
+      version: "main_tip",
+    });
+    if (
+      searchOpening !== opening ||
+      route.page !== "studio" ||
+      isWindowClosing()
+    )
+      return;
+    if (!open) return target.status;
+    searchOpening = open;
     routeVersion += 1;
   }
 

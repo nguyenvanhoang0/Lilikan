@@ -39,7 +39,7 @@ vault_import_preview = { loai = "mutation", buoc = 5, mo_ta = "Kiểm gói hoặ
 vault_export = { loai = "mutation", buoc = 5, mo_ta = "Xuất phạm vi; trả job_id" }
 vault_job_status = { loai = "query", buoc = 5, mo_ta = "Tiến độ việc nền theo job_id: phase, item_count, receipt; khi việc dừng vì lỗi hoặc bị hủy thì thêm error (AppError nguyên mã, retry, detail, fields) do adapter giữ trong bộ nhớ theo job_id tới khi gửi lại việc hoặc đóng ứng dụng; sau khi mở lại ứng dụng chỉ còn phase (TL 16/12, P-B24)" }
 vault_job_cancel = { loai = "mutation", buoc = 5, mo_ta = "Yêu cầu hủy việc nền theo job_id: đặt cờ hủy của lượt đang chạy, lõi dừng ở biên lô với op.cancelled và giữ phần đã commit; việc dựng lại chỉ mục gọi cancel_search_rebuild. Trả cancelled = false khi việc đã xong, không còn chạy hoặc loại việc không có biên hủy (phục hồi, dựng thư mục kho); gọi lần hai vẫn thành công; job_id lõi không biết trả notfound.object; job_id lõi còn biết nhưng adapter không còn cờ hủy (sau khi mở lại ứng dụng) trả cancelled = false (TL 16/12, P-B24)" }
-lib_shelf_list = { loai = "query", buoc = 4, mo_ta = "Kệ Thư viện: Truyện và mục khác, phân trang, sắp xếp, lọc" }
+lib_shelf_list = { loai = "query", buoc = 4, mo_ta = "Kệ Thư viện: Truyện và mục khác, phân trang, sắp xếp, lọc; Res có library_context_id (rỗng khi chưa có phạm vi Thư viện), dùng tìm Nháp cấp Thư viện (P-B29)" }
 lib_story_create = { loai = "mutation", buoc = 4, mo_ta = "Tạo Truyện rỗng ngay, không biểu mẫu; đã có Truyện trống thì mở lại, trả reused (17 §6.10)" }
 lib_story_get = { loai = "query", buoc = 4, mo_ta = "Chi tiết Truyện: bìa, tên, thể loại, tổng Chương và chữ, Quyển" }
 lib_story_update = { loai = "mutation", buoc = 4, mo_ta = "Sửa tên, mô tả, thể loại, bìa" }

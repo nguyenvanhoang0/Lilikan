@@ -27,7 +27,10 @@ pub(crate) fn lib_story_create(
     state: State<'_, AppState>,
     req: LibStoryCreateReq,
 ) -> Result<LibStoryCreateRes, AppError> {
-    n2_library::lib_story_create(&state.session()?.vault, req, utc_now_ms()?)
+    let session = state.session()?;
+    let result = n2_library::lib_story_create(&session.vault, req, utc_now_ms()?)?;
+    session.request_search_update();
+    Ok(result)
 }
 
 #[tauri::command]
@@ -43,7 +46,10 @@ pub(crate) fn lib_volume_create(
     state: State<'_, AppState>,
     req: LibVolumeCreateReq,
 ) -> Result<LibVolumeCreateRes, AppError> {
-    n2_library::lib_volume_create(&state.session()?.vault, req, utc_now_ms()?)
+    let session = state.session()?;
+    let result = n2_library::lib_volume_create(&session.vault, req, utc_now_ms()?)?;
+    session.request_search_update();
+    Ok(result)
 }
 
 #[tauri::command]
@@ -51,12 +57,15 @@ pub(crate) fn lib_volume_delete(
     state: State<'_, AppState>,
     req: LibVolumeDeleteReq,
 ) -> Result<LibVolumeDeleteRes, AppError> {
-    n2_library::lib_volume_delete_with_hooks(
-        &state.session()?.vault,
+    let session = state.session()?;
+    let result = n2_library::lib_volume_delete_with_hooks(
+        &session.vault,
         req,
         utc_now_ms()?,
         &[&TimelineVolumeLifecycle],
-    )
+    )?;
+    session.request_search_update();
+    Ok(result)
 }
 
 #[tauri::command]
@@ -64,7 +73,10 @@ pub(crate) fn lib_chapter_create(
     state: State<'_, AppState>,
     req: LibChapterCreateReq,
 ) -> Result<LibChapterCreateRes, AppError> {
-    n2_library::lib_chapter_create(&state.session()?.vault, req, utc_now_ms()?)
+    let session = state.session()?;
+    let result = n2_library::lib_chapter_create(&session.vault, req, utc_now_ms()?)?;
+    session.request_search_update();
+    Ok(result)
 }
 
 #[tauri::command]
@@ -80,7 +92,10 @@ pub(crate) fn lib_chapter_move(
     state: State<'_, AppState>,
     req: LibChapterMoveReq,
 ) -> Result<LibChapterMoveRes, AppError> {
-    n2_library::lib_chapter_move(&state.session()?.vault, req, utc_now_ms()?)
+    let session = state.session()?;
+    let result = n2_library::lib_chapter_move(&session.vault, req, utc_now_ms()?)?;
+    session.request_search_update();
+    Ok(result)
 }
 
 #[cfg(test)]

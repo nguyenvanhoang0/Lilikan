@@ -9,7 +9,12 @@
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
   import Highlight from "./Highlight.svelte";
-  import { segmentNumber, type ResultRow, type WikiRow } from "./results";
+  import {
+    docTitle,
+    segmentNumber,
+    type ResultRow,
+    type WikiRow,
+  } from "./results";
 
   interface Props {
     commands: SearchCommands;
@@ -42,7 +47,6 @@
     tip: boolean;
     error: boolean;
     revision?: string;
-    open?: SearchOpenTarget;
     position?: { segment_key: string; offset_utf16: number };
   };
 
@@ -90,12 +94,12 @@
         },
       );
       if (active !== id) return;
-      // P-C15 giữ khop cho mốc cũ khi mốc đó còn đọc được; tip mới báo da_doi.
+      // Studio xác nhận revision trước khi đặt con trỏ, cả khi P-C15 trả đầu Doc.
+      if (open) {
+        onopen(open);
+        return;
+      }
       if (target.status === "khop") {
-        if (open) {
-          onopen(open);
-          return;
-        }
         const old =
           version === "hit_revision" && target.revision_id !== mainRevision;
         notice = explanation(
@@ -108,7 +112,6 @@
         notice = explanation("deleted", false, true);
       } else {
         notice = explanation("changed");
-        if (open?.position.kind === "segment") notice.open = open;
       }
       notice.revision = target.revision_id ?? undefined;
       if (target.position?.kind === "segment")
@@ -170,13 +173,7 @@
           label={t("search.target.stay")}
           onclick={() => (notice = null)}
         />
-        {#if notice.open}
-          {@const location = notice.open}
-          <Button
-            label={t("search.target.open_tip")}
-            onclick={() => onopen(location)}
-          />
-        {:else if notice.tip && current}
+        {#if notice.tip && current}
           <Button
             label={t("search.target.open_tip")}
             {busy}
@@ -189,7 +186,7 @@
 
   <div class="body">
     {#if current}
-      <h2>{current.hit.title}</h2>
+      <h2>{docTitle(current)}</h2>
       <p class="path">
         {current.hit.volume_title ?? t(`search.doc_kind.${current.kind}`)}
       </p>

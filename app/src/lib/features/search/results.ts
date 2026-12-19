@@ -110,10 +110,15 @@ export function groupWiki({ names, profiles }: WikiResults): WikiRow[] {
   return [...grouped.values()];
 }
 
+export function docTitle({ hit }: DocResult): string {
+  return hit.chapter_title ?? hit.title ?? "";
+}
+
 export function groupChapters(rows: DocResult[]): DocRow[] {
   const chapters = new Map<string, DocRow>();
   for (const row of rows) {
-    const { source_id: key, title } = row.hit;
+    const key = row.hit.source_id;
+    const title = docTitle(row);
     const existing = chapters.get(key);
     if (existing) existing.hits.push(row);
     else chapters.set(key, { kind: "chapter", key, title, hits: [row] });

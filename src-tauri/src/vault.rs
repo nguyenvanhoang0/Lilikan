@@ -250,6 +250,9 @@ fn open_entry(
     // mở gần nhất không đổi; bị ngắt sau khi ghi thì coi như kho đã mở.
     state.keep_session(res.vault_id, vault)?;
     Registry::lock(data)?.record(entry.clone())?;
+    if let Ok(session) = state.session() {
+        session.request_search_update();
+    }
     Ok(res.into())
 }
 

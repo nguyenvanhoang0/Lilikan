@@ -296,7 +296,6 @@
     const text = query;
     const aliases = preferences.aliasProfile?.aliases;
     const matching = mode;
-    const pageSize = size;
     const kinds = docKinds;
     const labels = [...(activeFilters.wiki_type ?? [])];
     const showDrafts = searchesDrafts;
@@ -321,7 +320,6 @@
             query: text,
             scope: base.scope,
             limit,
-            pageSize,
             doc_kinds: kinds,
             matchMode: matching,
             aliases,
@@ -623,7 +621,7 @@
               `search.match.${mode}_${preferences.override ? "chosen" : "natural"}`,
             )}
       </span>
-      {#if query}
+      {#if query && (preferences.aliasProfile || opposite === "folded")}
         <button type="button" class="link" onclick={switchMode}>
           {t(
             preferences.aliasProfile

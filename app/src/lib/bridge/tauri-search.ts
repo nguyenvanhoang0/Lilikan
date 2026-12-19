@@ -28,7 +28,6 @@ function toDocResult(
         ...hit,
         source_id: hit.source_id as DocId,
         revision_id: hit.revision_id,
-        title: hit.chapter_title ?? hit.title ?? "",
       },
       kind: chapter || hit.chapter_title !== null ? "chapter" : "draft",
       position: chapter?.position_no ?? Number.MAX_SAFE_INTEGER,
@@ -44,28 +43,47 @@ export function tauriSearchCommands(): SearchCommands {
 
   return {
     async searchScopes(hint) {
+      const readShelf = (offset: number | null) =>
+        libShelfList({ offset, limit: null, title_filter: null, sort: null });
+      const shelf = await readShelf(null);
+      const libraryContext = shelf.library_context_id;
+      const library: ScopeOption[] = libraryContext
+        ? [
+            {
+              kind: "library",
+              title: "",
+              scope: { kind: "context", context_id: libraryContext },
+            },
+          ]
+        : [];
+
       async function readStory() {
         if (hint.storyId) return libStoryGet({ story_id: hint.storyId });
-        const shelf = await libShelfList({
-          offset: null,
-          limit: null,
-          title_filter: null,
-          sort: null,
-        });
-        if (hint.target) {
-          const options = await Promise.all(
-            shelf.stories.map(({ story_id }) => libStoryGet({ story_id })),
-          );
-          return options.find(
-            ({ context_id }) => context_id === hint.target?.context_id,
-          );
+        const targetContext = hint.target?.context_id;
+        if (!targetContext) {
+          const first = shelf.stories[0];
+          return first ? libStoryGet({ story_id: first.story_id }) : undefined;
         }
-        const first = shelf.stories[0];
-        return first ? libStoryGet({ story_id: first.story_id }) : undefined;
+        if (targetContext === libraryContext) return undefined;
+
+        let page = shelf;
+        let offset = 0;
+        while (page.stories.length) {
+          const candidates = await Promise.all(
+            page.stories.map(({ story_id }) => libStoryGet({ story_id })),
+          );
+          const story = candidates.find(
+            ({ context_id }) => context_id === targetContext,
+          );
+          if (story) return story;
+          offset += page.stories.length;
+          if (offset >= page.total_stories) break;
+          page = await readShelf(offset);
+        }
       }
 
       const story = await readStory();
-      if (!story) return [];
+      if (!story) return library;
       const { context_id, volumes } = story;
       const chapters = hint.target
         ? await libChapterList({
@@ -102,16 +120,16 @@ export function tauriSearchCommands(): SearchCommands {
           title: chapter.title,
           scope: { kind: "doc", context_id, doc_id: chapter.doc_id },
         });
-      return options;
+      return [...options, ...library];
     },
 
-    async searchQuery({ query, scope, limit, doc_kinds, matchMode, pageSize }) {
+    async searchQuery({ query, scope, limit, doc_kinds, matchMode }) {
       const story = stories.get(scope.context_id);
       const [response, chapterList] = await Promise.all([
         SEARCH_TAURI_COMMANDS.searchQuery({
           query: matchMode === "folded" ? foldVi(query) : query,
           scope,
-          limit: pageSize ?? limit,
+          limit,
           doc_kinds: [...doc_kinds],
         }),
         story
@@ -179,7 +197,14 @@ export function tauriSearchCommands(): SearchCommands {
       return {
         target: { doc_id, revision_id, position, status },
         mainRevision: revision_id,
-        open: { target, revision: revision_id, position, snapshot },
+        open: {
+          target,
+          hit,
+          status,
+          revision: revision_id,
+          position,
+          snapshot,
+        },
       };
     },
   };

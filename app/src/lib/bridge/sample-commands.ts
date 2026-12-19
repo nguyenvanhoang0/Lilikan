@@ -457,6 +457,7 @@ export function sampleCommands(
         return {
           stories: stories.slice(offset, end),
           total_stories: stories.length,
+          library_context_id: SAMPLE_WORKSPACE.library_context_id,
         };
       }),
     libStoryGet: (req) =>
