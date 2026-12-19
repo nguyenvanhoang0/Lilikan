@@ -73,16 +73,16 @@ Mức Chuyên sâu (P-T07, đợt 4); Toàn kho; giờ cập nhật chỉ mục.
 
 ## Bàn giao
 
-- Đã đọc 6/6 mục sửa góp ý + 4/4 mục phiếu đã đọc ở phiên đầu. Đọc thêm duyệt vòng 1 và quyết định TL #397, chốt P-C15 về mốc bị đứt, P-C13 về đọc chỉ mục đang cập nhật và điểm nối N2 cho phạm vi Thư viện.
-- Đã xong: bản chính mở qua resolver, gồm đổi vị trí hoặc về đầu Doc có ghi chú. Hit giữ nguyên. Kệ cấp ngữ cảnh Thư viện, tìm Truyện qua các trang Kệ. Cỡ trang tách khỏi giới hạn N5. Bộ nhận N5 được đánh thức sau mở kho và sau commit. Hủy và thu hồi khi đóng phiên để nhả khóa N1. Mã sửa `2e98553`.
-- Kiểm: ca đỏ Playwright, ca nối mốc Rust và phép thử trạng thái trên kho tạm đều xanh sau sửa. Kiểm Python, app và sinh kiểu đạt. Kiểm Rust toàn workspace qua CI vì máy Cloud thiếu thư viện phát triển GTK. [Bằng chứng và phản hồi vòng 1](https://github.com/nguyenvanhoang0/Lilikan/pull/397)
-- Còn mở: Người kiểm trên Windows và duyệt hình B5 trên WebView2. Lệnh Wiki thuộc P-B42. Dựng lại chỉ mục theo P-B24.
-- Tiêu hao: 2 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo.
+- Đã đọc 12/12 mục bắt đầu, 6/6 mục sửa góp ý và 4/4 mục phiếu. Đọc thêm quyết định TL và duyệt vòng 2 #397. Đối chiếu P-B27 việc 2, P-A29 ca 10 và 09 N5 Mức cơ bản để xác định mặc định từ nháp độc lập.
+- Đã xong. Tìm kiếm từ nháp độc lập mặc định gửi `kind = doc` với `doc_id` đang mở. Dropdown cho chọn cả Thư viện. Dòng đếm của nháp không có mẫu số Chương. Tìm kiếm và mở kết quả dùng lệnh thật, kể cả mốc cũ chỉ đọc và bản chính đã đổi vị trí.
+- Kiểm. Playwright `search-b29.spec.js --grep 'R2 searches'` đỏ trên `102d9bf` vì lệnh đầu tiên gửi `kind = context`. Sau sửa ca này xanh, kiểm một nháp, mở rộng cả Thư viện rồi chọn lại nháp. Ca kề xác nhận từ Chương vẫn mặc định Truyện. Kiểm Rust toàn workspace qua CI vì máy Cloud thiếu thư viện phát triển GTK. [Checks](https://github.com/nguyenvanhoang0/Lilikan/pull/397/checks)
+- Còn mở. Người kiểm Windows và duyệt hình B5 trên WebView2. Wiki thuộc P-B42. Dựng lại chỉ mục theo P-B24.
+- Tiêu hao. 3 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo.
 
 ### Chỗ lệch bản sao
 
-B5 `1797521026-cef4` (B5 đồng bộ `1797408574-7b73`). Giữ khung P-B27. Ẩn Wiki và nút «Tìm có dấu» trên kho thật theo chốt TL. Nút dựng lại chờ P-B24. Bốn ảnh được cập nhật ở `app/tests/fixtures/p-b29/`.
+B5 `1797521026-cef4` (B5 đồng bộ `1797408574-7b73`). Giữ khung P-B27. Ẩn Wiki và nút «Tìm có dấu» trên kho thật theo chốt TL. Nút dựng lại chờ P-B24. Ảnh thường và 360 px hiện phạm vi «Nháp» trong `app/tests/fixtures/p-b29/`.
 
-**Câu hỏi cho chủ dự án.** Không còn câu hỏi trong lượt này.
+**Câu hỏi cho chủ dự án.** Có tách đường đánh thức lại bộ nhận N5 sau lỗi sang phiếu riêng không? `search_status` hiện chỉ đọc và hợp đồng chưa có lệnh thử lại bộ nhận.
 
-**Tự kiểm.** Đã đọc duyệt và quyết định TL. Ca đỏ tái hiện ngay tại đường gọi, vị trí hoặc con trỏ chỉ mục. Sửa tại hợp đồng và điểm nối giữ bất biến. Các phần v0 còn chờ được ghi ở trên.
+**Tự kiểm.** Đã đọc các quyết định trên phiếu và PR. Ca đỏ chạm đúng IPC đầu tiên khi trở lại từ Studio. Sửa ở điểm xác định phạm vi và ưu tiên lúc vào màn. Các phần v0 còn chờ được ghi ở trên.

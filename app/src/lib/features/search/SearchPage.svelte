@@ -95,7 +95,11 @@
   );
   const size = $derived(advanced ? preferences.size : PAGE_SIZES[0]);
   const scope = $derived(
-    scopes.find((option) => option.kind === preferences.scope) ?? scopes[0],
+    (preferences.preferCurrentDraft
+      ? scopes.find((option) => option.kind === "draft")
+      : undefined) ??
+      scopes.find((option) => option.kind === preferences.scope) ??
+      scopes[0],
   );
   const mode = $derived(preferences.override ?? matchMode(query));
   const opposite = $derived(mode === "accented" ? "folded" : "accented");
@@ -126,7 +130,9 @@
       activeFilters.wiki_type?.length !== 0,
   );
   const chapterCounts = $derived(
-    scope?.kind !== "library" && docKinds.includes("chapter"),
+    scope?.kind !== "library" &&
+      scope?.kind !== "draft" &&
+      docKinds.includes("chapter"),
   );
   const matchSummary = $derived(
     preferences.aliasProfile
@@ -211,6 +217,7 @@
   }
 
   function scopeTitle(option: ScopeOption) {
+    if (option.kind === "draft") return t("search.doc_kind.draft");
     return t(`search.scope.${option.kind}`, { title: option.title });
   }
 
@@ -603,7 +610,10 @@
         onchange={(event) => {
           const { value } = event.currentTarget;
           const next = scopes.find((option) => option.kind === value);
-          if (next) preferences.scope = next.kind;
+          if (next) {
+            preferences.scope = next.kind;
+            preferences.preferCurrentDraft = false;
+          }
           editing = undefined;
           resetPosition();
         }}

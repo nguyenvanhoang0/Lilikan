@@ -299,6 +299,7 @@
       !(route.page === "settings" && settingsReturn.page === "search")
     ) {
       searchReturn = lastStudio ?? route;
+      searchPreferences.preferCurrentDraft = route.page === "studio";
       if (route.page === "studio") searchHint = { target: route.target };
       else if (route.page === "volume")
         searchHint = { storyId: route.storyId, volumeId: route.volumeId };

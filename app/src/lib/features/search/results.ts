@@ -26,6 +26,7 @@ export interface SearchPreferences {
   query: string;
   aliasProfile: WikiProfile | null;
   scope: ScopeKind;
+  preferCurrentDraft: boolean;
   override: MatchMode | null;
   level: (typeof LEVELS)[number];
   unit: Unit;
@@ -39,6 +40,7 @@ export function initialSearch(): SearchPreferences {
     query: "",
     aliasProfile: null,
     scope: "story",
+    preferCurrentDraft: false,
     override: null,
     level: "basic",
     unit: "chapter",

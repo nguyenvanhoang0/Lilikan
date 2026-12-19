@@ -57,6 +57,21 @@ export function tauriSearchCommands(): SearchCommands {
           ]
         : [];
 
+      const target = hint.target;
+      if (target && target.context_id === libraryContext)
+        return [
+          ...library,
+          {
+            kind: "draft",
+            title: "",
+            scope: {
+              kind: "doc",
+              context_id: target.context_id,
+              doc_id: target.doc_id,
+            },
+          },
+        ];
+
       async function readStory() {
         if (hint.storyId) return libStoryGet({ story_id: hint.storyId });
         const targetContext = hint.target?.context_id;
@@ -64,7 +79,6 @@ export function tauriSearchCommands(): SearchCommands {
           const first = shelf.stories[0];
           return first ? libStoryGet({ story_id: first.story_id }) : undefined;
         }
-        if (targetContext === libraryContext) return undefined;
 
         let page = shelf;
         let offset = 0;

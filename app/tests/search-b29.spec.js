@@ -10,6 +10,7 @@ const revisionId = id(5);
 const paragraphId = id(6);
 const libraryContext = id(7);
 const movedRevision = id(8);
+const otherDraftId = id(9);
 const status = { updating: false, generation: 1, analyzer_version: 1 };
 const text = "🧑‍🚀 ông Sáu";
 const hit = {
@@ -43,6 +44,7 @@ async function start(page, scenario = "khop") {
       paragraphId,
       libraryContext,
       movedRevision,
+      otherDraftId,
       hit,
       counts,
       status,
@@ -115,23 +117,40 @@ async function start(page, scenario = "khop") {
               return scenario === "updating" && !window.searchIndexReady
                 ? { ...status, updating: true }
                 : status;
-            case "search_query":
-              if (args.req.scope.context_id === libraryContext) {
+            case "search_query": {
+              const scope = args.req.scope;
+              if (scope.context_id === libraryContext) {
+                const draft = {
+                  ...hit,
+                  context_id: libraryContext,
+                  title: "Nháp Thư viện",
+                  chapter_title: null,
+                  volume_title: null,
+                };
+                const drafts =
+                  scenario === "library-drafts"
+                    ? [
+                        draft,
+                        {
+                          ...draft,
+                          source_id: otherDraftId,
+                          title: "Nháp thứ hai",
+                        },
+                      ]
+                    : [draft];
+                const hits =
+                  scope.kind === "doc"
+                    ? drafts.filter(
+                        ({ source_id }) => source_id === scope.doc_id,
+                      )
+                    : drafts;
                 return {
-                  hits: [
-                    {
-                      ...hit,
-                      context_id: libraryContext,
-                      title: "Nháp Thư viện",
-                      chapter_title: null,
-                      volume_title: null,
-                    },
-                  ],
+                  hits,
                   counts: {
-                    segments: 1,
+                    segments: hits.length,
                     chapters_matched: 0,
                     chapters_in_scope: 0,
-                    drafts_matched: 1,
+                    drafts_matched: hits.length,
                   },
                 };
               }
@@ -151,6 +170,7 @@ async function start(page, scenario = "khop") {
                     ),
                     counts,
                   };
+            }
             case "search_target_resolve": {
               const openingTip = args.req.version === "main_tip";
               if (scenario === "moved" && !openingTip) {
@@ -269,6 +289,7 @@ async function start(page, scenario = "khop") {
       paragraphId,
       libraryContext,
       movedRevision,
+      otherDraftId,
       hit,
       counts,
       status,
@@ -510,6 +531,58 @@ test("R1 finds independent Library drafts without a Chapter denominator", async 
   await expect(page.getByText(/Hồ sơ Wiki/)).toHaveCount(0);
 });
 
+test("R2 searches the current independent draft before offering the Library scope", async ({
+  page,
+}) => {
+  await start(page, "library-drafts");
+  await search(page);
+  const scope = page.getByRole("combobox", { name: "Trong" });
+  const drafts = page.locator("[data-search-result]");
+  await scope.selectOption("library");
+  await expect(drafts).toHaveText([/Nháp Thư viện/, /Nháp thứ hai/]);
+  await preview(page)
+    .getByRole("button", { name: "Mở ở đoạn này", exact: true })
+    .click();
+  await expect(page).toHaveURL(
+    new RegExp(`#/studio/${libraryContext}/${docId}$`),
+  );
+  await expect(page.locator(".tiptap")).toBeFocused();
+  const queryCount = (await calls(page, "search_query")).length;
+  const storyCalls = (await calls(page, "lib_story_get")).length;
+  const chapterCalls = (await calls(page, "lib_chapter_list")).length;
+  await page.getByRole("link", { name: "Tìm kiếm", exact: true }).click();
+  const currentScope = {
+    kind: "doc",
+    context_id: libraryContext,
+    doc_id: docId,
+  };
+  await expect
+    .poll(
+      async () =>
+        (await calls(page, "search_query")).slice(queryCount)[0]?.req.scope,
+    )
+    .toEqual(currentScope);
+  await expect(scope.locator("option:checked")).toHaveText("Nháp");
+  await expect(drafts).toHaveText([/Nháp Thư viện/]);
+  await expect(
+    page.getByText("Bản thảo · 1 đoạn trong 1 nháp", { exact: true }),
+  ).toBeVisible();
+  expect(await calls(page, "lib_story_get")).toHaveLength(storyCalls);
+  expect(await calls(page, "lib_chapter_list")).toHaveLength(chapterCalls);
+
+  await scope.selectOption("library");
+  await expect(drafts).toHaveText([/Nháp Thư viện/, /Nháp thứ hai/]);
+  expect((await calls(page, "search_query")).at(-1)?.req.scope).toEqual({
+    kind: "context",
+    context_id: libraryContext,
+  });
+  await scope.selectOption({ label: "Nháp" });
+  await expect(drafts).toHaveText([/Nháp Thư viện/]);
+  expect((await calls(page, "search_query")).at(-1)?.req.scope).toEqual(
+    currentScope,
+  );
+});
+
 test("R1 finds the active Story, Volume and Chapter beyond the first shelf page", async ({
   page,
 }) => {
@@ -518,6 +591,7 @@ test("R1 finds the active Story, Volume and Chapter beyond the first shelf page"
   await page.getByRole("link", { name: "Tìm kiếm", exact: true }).click();
   await search(page);
   const scope = page.getByRole("combobox", { name: "Trong" });
+  await expect(scope).toHaveValue("story");
   await expect(scope.locator("option")).toHaveText([
     "Truyện · Truyện thử",
     "Quyển · Quyển 1",

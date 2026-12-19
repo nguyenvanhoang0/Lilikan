@@ -20,7 +20,7 @@ import {
 } from "./gen/commands";
 
 export type DocKindFilter = SearchDocKind;
-export type ScopeKind = "story" | "volume" | "doc" | "library";
+export type ScopeKind = "story" | "volume" | "doc" | "draft" | "library";
 export type MatchMode = "accented" | "folded";
 
 export interface SearchHint {
