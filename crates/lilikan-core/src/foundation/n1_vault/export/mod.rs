@@ -4,14 +4,14 @@ mod files;
 mod markdown;
 mod snapshot;
 
-use std::{num::NonZeroU32, path::PathBuf, sync::atomic::AtomicBool};
+use std::{collections::HashMap, num::NonZeroU32, path::PathBuf, sync::atomic::AtomicBool};
 
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use self::{
-    files::{output_directory, publish, verify_file},
+    files::{Destination, inspect_destination, markdown_hash, occupied, output_directory, publish},
     markdown::to_markdown,
     snapshot::{Item, Manifest, Selection, invalid_snapshot, release_content},
 };
@@ -43,6 +43,8 @@ pub struct MarkdownExportRequest {
     pub scope: ExportScope,
     pub include_archived: bool,
     pub directory: PathBuf,
+    /// Cho phép thay tệp trùng của yêu cầu mới. Để false khi chưa xác nhận.
+    pub replace_existing: bool,
 }
 
 impl Vault {
@@ -55,6 +57,7 @@ impl Vault {
             context_id: req.context_id,
             scope: req.scope,
             include_archived: req.include_archived,
+            replace_existing: req.replace_existing,
         };
         let snapshot = self.read(DbFile::Workspace, |conn| {
             Manifest::capture(conn, req.job_id, selection)
@@ -84,9 +87,12 @@ impl Vault {
             })
         })?;
         let mut checked = false;
+        let mut replacements = HashMap::new();
         let status = self.run_job(job_id, cancel, |tx, index| {
             if !checked {
-                verify_completed(tx, job_id, &manifest, index, true)?;
+                let plan = preflight(tx, job_id, &manifest, index)?;
+                restore_missing_files(tx, job_id, &manifest, &plan.missing)?;
+                replacements = plan.replacements;
                 checked = true;
             }
             if index == manifest.item_count {
@@ -104,6 +110,7 @@ impl Vault {
                 job_id,
                 bytes.as_bytes(),
                 None,
+                replacements.get(&index).map(String::as_str),
             )?;
             Item::record_publication(tx, job_id, index, &hash)?;
             #[cfg(test)]
@@ -122,45 +129,91 @@ impl Vault {
         })?;
         if !checked {
             self.read(DbFile::Workspace, |conn| {
-                verify_completed(conn, job_id, &manifest, status.item_count, false)
+                let plan = preflight(conn, job_id, &manifest, status.item_count)?;
+                if let Some((_, name)) = plan.missing.first() {
+                    let path = manifest.selection.directory.join(name);
+                    return Err(AppError::new("io.unreadable").with_detail(format!(
+                        "Published export file is missing: {}",
+                        path.display()
+                    )));
+                }
+                Ok(())
             })?;
         }
         Ok(status)
     }
 }
 
-fn verify_completed(
+#[derive(Default)]
+struct PublicationPlan {
+    missing: Vec<(i64, String)>,
+    replacements: HashMap<i64, String>,
+}
+
+fn preflight(
     conn: &Connection,
     job_id: Uuid,
     manifest: &Manifest,
-    count: i64,
-    republish_missing: bool,
-) -> Result<(), AppError> {
-    if !(0..=manifest.item_count).contains(&count) {
+    completed: i64,
+) -> Result<PublicationPlan, AppError> {
+    if !(0..=manifest.item_count).contains(&completed) {
         return Err(invalid_snapshot());
     }
-    for index in 0..count {
+    let directory = &manifest.selection.directory;
+    let mut plan = PublicationPlan::default();
+    let mut conflicts = Vec::new();
+    for index in 0..manifest.item_count {
         let item = Item::load(conn, job_id, index)?;
-        let directory = &manifest.selection.directory;
-        let path = directory.join(&item.file_name);
+        let published = index < completed;
+        if published && item.sha256.is_none() {
+            return Err(invalid_snapshot());
+        }
+        match inspect_destination(&directory.join(&item.file_name))? {
+            Destination::Missing if published => plan.missing.push((index, item.file_name)),
+            Destination::Missing => {}
+            Destination::Other => conflicts.push(item.file_name),
+            Destination::File(actual) => {
+                let expected = match item.sha256 {
+                    Some(hash) => hash,
+                    None => {
+                        let content = item.content.ok_or_else(invalid_snapshot)?;
+                        markdown_hash(to_markdown(&item.title, content)?.as_bytes())
+                    }
+                };
+                if actual != expected {
+                    if manifest.selection.replace_existing && !published {
+                        plan.replacements.insert(index, actual);
+                    } else {
+                        conflicts.push(item.file_name);
+                    }
+                }
+            }
+        }
+    }
+    if !conflicts.is_empty() {
+        return Err(occupied(conflicts));
+    }
+    Ok(plan)
+}
+
+fn restore_missing_files(
+    conn: &Connection,
+    job_id: Uuid,
+    manifest: &Manifest,
+    missing: &[(i64, String)],
+) -> Result<(), AppError> {
+    for (index, name) in missing {
+        let item = Item::load(conn, job_id, *index)?;
         let hash = item.sha256.ok_or_else(invalid_snapshot)?;
-        if verify_file(&path, &hash)? {
-            continue;
-        }
-        if !republish_missing {
-            return Err(AppError::new("io.unreadable").with_detail(format!(
-                "Published export file is missing: {}",
-                path.display()
-            )));
-        }
         let content = item.content.ok_or_else(invalid_snapshot)?;
         let bytes = to_markdown(&item.title, content)?;
         publish(
-            directory,
-            &item.file_name,
+            &manifest.selection.directory,
+            name,
             job_id,
             bytes.as_bytes(),
             Some(&hash),
+            None,
         )?;
     }
     Ok(())
@@ -326,6 +379,7 @@ mod test_support {
                 scope: ExportScope::Story,
                 include_archived: false,
                 directory: self.output.clone(),
+                replace_existing: false,
             }
         }
 

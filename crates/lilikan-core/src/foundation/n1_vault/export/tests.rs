@@ -21,6 +21,8 @@ use crate::{
     },
 };
 
+mod replacement;
+
 const PUBLISHED: &str = "markdown_export.after_publish";
 
 fn assert_published_markdown(case: &str, content: Value) {
@@ -235,7 +237,8 @@ fn disambiguates_duplicate_titles_by_position() {
     assert_ne!(body("001-Gặp lại.md"), body("003-Gặp lại.md"));
 }
 
-// Nghiệm thu P-A19, ca 12: tệp 2 đã công bố, nhưng giao dịch lô 2 chưa commit.
+// Nghiệm thu P-A19, ca 12, và P-A39, ca 4 (hồi quy, xanh trên mã cũ).
+// Tệp 2 đã công bố, nhưng giao dịch lô 2 chưa commit.
 #[test]
 fn resumes_after_publish_ahead_of_progress() {
     let fixture = StoryFixture::new();

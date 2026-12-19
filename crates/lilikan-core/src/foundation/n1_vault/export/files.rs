@@ -10,7 +10,10 @@ use std::{
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
-use crate::common::{breakpoint::breakpoint, error::AppError};
+use crate::common::{
+    breakpoint::breakpoint,
+    error::{AppError, FieldError},
+};
 
 // P-A19, bất biến 3: đếm đơn vị UTF-16 trên lối đích Windows.
 const MAX_PATH_UNITS: usize = 240;
@@ -135,19 +138,20 @@ pub(super) fn publish(
     job_id: Uuid,
     bytes: &[u8],
     recorded_hash: Option<&str>,
+    replace_hash: Option<&str>,
 ) -> Result<String, AppError> {
     let _guard = PUBLICATION.lock().map_err(|error| {
         AppError::new("internal.bug").with_detail(format!("Export publication lock: {error}"))
     })?;
     let path = directory.join(name);
     let temporary = directory.join(format!(".{}.tmp", job_id.simple()));
-    let hash = format!("{:x}", Sha256::digest(bytes));
+    let hash = markdown_hash(bytes);
     if recorded_hash.is_some_and(|expected| expected != hash) {
         return Err(AppError::new("conflict.state")
             .with_detail("Markdown output differs from the recorded export"));
     }
     remove_temporary(&temporary)?;
-    if verify_file(&path, &hash)? {
+    if verify_file(&path, name, &hash, replace_hash)? {
         return Ok(hash);
     }
 
@@ -164,7 +168,8 @@ pub(super) fn publish(
         file.sync_all().map_err(export_io)?;
     }
     breakpoint!("markdown_export.after_stage");
-    if !verify_file(&path, &hash)? {
+    // Cờ thay chỉ áp dụng cho băm đích đã thấy ở tiền kiểm của lượt này.
+    if !verify_file(&path, name, &hash, replace_hash)? {
         fs::rename(&temporary, &path).map_err(export_io)?;
         #[cfg(unix)]
         File::open(directory)
@@ -186,26 +191,56 @@ fn remove_temporary(temporary: &Path) -> Result<(), AppError> {
     }
 }
 
-pub(super) fn verify_file(path: &Path, expected: &str) -> Result<bool, AppError> {
+pub(super) fn markdown_hash(bytes: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(bytes))
+}
+
+pub(super) enum Destination {
+    Missing,
+    File(String),
+    Other,
+}
+
+pub(super) fn inspect_destination(path: &Path) -> Result<Destination, AppError> {
     match fs::symlink_metadata(path) {
-        Ok(metadata) if !metadata.is_file() => Err(occupied(path)),
+        Ok(metadata) if !metadata.is_file() => Ok(Destination::Other),
         Ok(_) => {
             let mut file = File::open(path).map_err(export_io)?;
             let mut hash = Sha256::new();
             io::copy(&mut file, &mut hash).map_err(export_io)?;
-            if format!("{:x}", hash.finalize()) != expected {
-                return Err(occupied(path));
-            }
-            Ok(true)
+            Ok(Destination::File(format!("{:x}", hash.finalize())))
         }
-        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(false),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(Destination::Missing),
         Err(error) => Err(export_io(error)),
     }
 }
 
-fn occupied(path: &Path) -> AppError {
-    AppError::new("conflict.state")
-        .with_detail(format!("Export path is occupied: {}", path.display()))
+fn verify_file(
+    path: &Path,
+    name: &str,
+    expected: &str,
+    replace_hash: Option<&str>,
+) -> Result<bool, AppError> {
+    match inspect_destination(path)? {
+        Destination::Missing => Ok(false),
+        Destination::File(actual) if actual == expected => Ok(true),
+        Destination::File(actual) if Some(actual.as_str()) == replace_hash => Ok(false),
+        _ => Err(occupied([name.to_owned()])),
+    }
+}
+
+pub(super) fn occupied(names: impl IntoIterator<Item = String>) -> AppError {
+    let mut error = AppError::new("conflict.state").with_detail("Export paths are occupied");
+    error.fields = Some(
+        names
+            .into_iter()
+            .map(|field| FieldError {
+                field,
+                reason_key: "exists".to_owned(),
+            })
+            .collect(),
+    );
+    error
 }
 
 fn export_io(error: io::Error) -> AppError {

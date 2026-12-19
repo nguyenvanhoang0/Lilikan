@@ -26,6 +26,8 @@ pub(super) struct Selection {
     pub context_id: Option<ContextId>,
     pub scope: ExportScope,
     pub include_archived: bool,
+    #[serde(default)]
+    pub replace_existing: bool,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -105,7 +107,7 @@ impl Manifest {
     fn require_same_selection(&self, selection: &Selection) -> Result<(), AppError> {
         if self.selection != *selection {
             return Err(AppError::new("conflict.state")
-                .with_detail("Export job ID belongs to another selection or directory"));
+                .with_detail("Export job ID belongs to another request"));
         }
         Ok(())
     }
