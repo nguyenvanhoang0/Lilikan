@@ -8,10 +8,10 @@ Mô phỏng là một lượt **đọc, tra và lập kế hoạch** cho phiếu
 
 ## 1. Quy tắc
 
-1. **Chỉ phiếu `san_sang`, chưa có PR mở nào** (thật hay mô phỏng): `gh pr list --state open --search "<mã> in:title"`. Có PR thì dừng.
+1. **Điều kiện duy nhất: chưa ai làm phiếu** (chủ dự án 19/12 11:07). Phiếu có tệp, trạng thái `san_sang` hoặc `cho` (phiếu cần có trước chưa xong vẫn mô phỏng được), và chưa có PR mở nào, thật hay mô phỏng: `gh pr list --state open --search "<mã> in:title"`. Có PR thì dừng. **Không cần điều kiện môi trường**: không dựng môi trường, không build; mô phỏng chạy được cả ở mô hình không chạy lệnh (xem mục 2).
 2. **PR mô phỏng:** nhánh `mo-phong/<mã>`, tiêu đề `[Mô phỏng] <mã> · <tên phiếu>`, PR nháp. Commit duy nhất là tệp báo cáo `docs/mo-phong/<mã>.md`. **Không** đổi tệp phiếu, không sửa mã, không đổi trạng thái phiếu.
 3. **PR mô phỏng không phải nhận phiếu.** Người làm thật vẫn nhận được phiếu theo [phien-code.md](phien-code.md) §1; cổng `bat-dau` bỏ qua PR có tiêu đề bắt đầu bằng `[Mô phỏng]`. TL vẫn được sửa tệp phiếu trên `main`.
-4. **Được chạy để lấy bằng chứng:** chạy bộ thử có sẵn, lặp một ca nhiều lần, đọc log CI, thử ca đỏ trên máy. Không commit mã hay bộ thử; ghi lệnh đã chạy và kết quả vào báo cáo.
+4. **Chạy lệnh là tùy chọn:** có môi trường thì được chạy bộ thử có sẵn, lặp một ca, đọc log CI để lấy bằng chứng (không commit mã hay bộ thử, ghi lệnh và kết quả vào báo cáo). Không có môi trường thì chỉ đọc mã và tài liệu, phần cần chạy ghi «chưa xác minh» kèm lệnh người làm thật nên chạy. Phiếu `cho`: ghi rõ phiếu cần có trước nào chưa gộp và phần nào của kế hoạch phụ thuộc vào nó.
 5. **Ghi commit đã đọc** ở đầu báo cáo. Mọi trích dẫn có tệp và dòng. Điều chưa kiểm được ghi «chưa xác minh», không đoán.
 6. **Không gộp PR mô phỏng.** TL đọc, đưa phần đúng vào phiếu (PR TL), bình luận đã nhận gì, rồi đóng PR mô phỏng (giữ nhánh). Người làm thật đọc báo cáo qua liên kết TL ghi ở phiếu.
 
@@ -22,12 +22,14 @@ Dán nguyên khối dưới, thay `<mã>`:
 ```text
 Bạn mô phỏng phiếu <mã> của repo nguyenvanhoang0/Lilikan theo docs/quy-trinh/mo-phong-phieu.md. Đây KHÔNG phải nhận phiếu: không sửa mã, không đổi tệp phiếu.
 
+Điều kiện duy nhất: chưa ai làm phiếu (chưa có PR mở nào cho <mã>). Không cần dựng môi trường. Không chạy được lệnh thì đọc tệp trên nhánh main của GitHub và bỏ qua các bước lệnh.
+
 1. git fetch origin && git switch main && git pull --ff-only
-2. python3 tools/check_phieu_doc.py --gate mo-phong <mã>  (DỪNG thì báo lý do và dừng)
-3. gh pr list --state open --search "<mã> in:title"  (có PR thì dừng)
+2. gh pr list --state open --search "<mã> in:title"  (có PR nào, thật hay mô phỏng, thì dừng)
+3. python3 tools/check_phieu_doc.py --gate mo-phong <mã>  (chỉ DỪNG khi phiếu đã có người làm, đã xong hay chưa có tệp)
 4. Đọc python3 tools/check_phieu_doc.py --print-step mo-phong, rồi làm như người làm thật ở phiên đầu: --print-step bat-dau, --print-step ma-rust hoặc ma-ts nếu phiếu chạm mã đó, --print <mã>. Ghi số mục và số chữ đã đọc.
 5. Tra thêm khi cần (tệp, dòng, log CI, Bàn giao phiếu liên quan); mỗi lần tra ghi lý do và điều rút ra.
-6. Được chạy bộ thử có sẵn, lặp ca, đọc log để lấy bằng chứng. Không commit mã.
+6. Có môi trường thì được chạy bộ thử có sẵn, lặp ca, đọc log để lấy bằng chứng; không có thì ghi «chưa xác minh» kèm lệnh nên chạy. Không commit mã.
 7. Viết docs/mo-phong/<mã>.md theo khuôn ở mục 3 của mo-phong-phieu.md.
 8. git switch -c mo-phong/<mã>; commit chỉ tệp báo cáo; đẩy; mở PR nháp tiêu đề "[Mô phỏng] <mã> · <tên phiếu>". Thân PR: phần "Ý chính" và "Câu hỏi cho TL" của báo cáo.
 9. Trả lời ngắn: số PR, số câu hỏi, đề xuất sửa phiếu quan trọng nhất.
