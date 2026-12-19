@@ -1,0 +1,303 @@
+//! Chụp hồ sơ và các phần phụ thuộc từ cùng ảnh đọc của N1.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use rusqlite::{Connection, OptionalExtension};
+use serde::{Serialize, de::DeserializeOwned};
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use uuid::{Builder, Uuid};
+
+use super::{
+    PROFILE_KIND,
+    records::{
+        CATALOG, Catalog, Details, MERGE, Merge, Profile, Record, RefState, SectionCatalog,
+        TypeCatalog, VERSION, unreadable,
+    },
+};
+use crate::{
+    common::error::AppError,
+    foundation::n1_vault::package::{ExternalEndpoint, ModuleRecords, PackageSelection},
+};
+
+pub(super) fn capture(
+    db: &Connection,
+    selection: &PackageSelection,
+) -> Result<ModuleRecords, AppError> {
+    let mut query = db.prepare(
+        "SELECT object_id FROM objects WHERE kind=?1 AND lifecycle<>'purged_stub' AND presence='present'",
+    )?;
+    let mut pending = BTreeSet::new();
+    for raw in query.query_map([PROFILE_KIND], |row| row.get::<_, [u8; 16]>(0))? {
+        let id = Uuid::from_bytes(raw?);
+        if selection.contains_object(id) {
+            pending.insert(id);
+        }
+    }
+
+    let mut output = ModuleRecords::default();
+    let mut visited = BTreeSet::new();
+    let mut merges = BTreeSet::new();
+    let mut usage = BTreeMap::<Uuid, CatalogUsage>::new();
+    let mut endpoints = BTreeSet::new();
+    while let Some(id) = pending.pop_first() {
+        if !visited.insert(id) {
+            continue;
+        }
+        let mut profile = read_profile(db, id)?
+            .ok_or_else(|| unreadable(format!("Missing Wiki profile {id}")))?;
+        let details = profile
+            .details
+            .as_mut()
+            .ok_or_else(|| unreadable("Missing details in captured Wiki profile"))?;
+        collect_dependencies(db, details, &mut output)?;
+        usage
+            .entry(profile.owner_scope_id)
+            .or_default()
+            .add(details);
+        for field in &mut details.attributes {
+            for link in &mut field.refs {
+                match link.state {
+                    RefState::Library => {
+                        pending.insert(link.target_id);
+                    }
+                    RefState::InPackage if !selection.contains_object(link.target_id) => {
+                        link.state = RefState::OutsidePackage;
+                    }
+                    _ => {}
+                }
+                let reason = match link.state {
+                    RefState::OutsidePackage => "Endpoint is outside the selected scope",
+                    RefState::PurgedStub => "Endpoint has been purged",
+                    _ => continue,
+                };
+                endpoints.insert(ExternalEndpoint {
+                    id: link.target_id,
+                    kind: link.target_kind.clone(),
+                    reason: reason.to_owned(),
+                });
+            }
+        }
+        for redirect in &details.redirects {
+            if merges.insert(redirect.merge_id) {
+                let merge = read_merge(db, redirect.merge_id)?
+                    .ok_or_else(|| unreadable("Missing Wiki merge for redirect"))?;
+                if merge.kept_profile_id != id
+                    || merge.merged_profile_id != redirect.from_profile_id
+                {
+                    return Err(unreadable("Wiki redirect does not match its merge"));
+                }
+                pending.insert(redirect.from_profile_id);
+                output.records.push(encode(MERGE, &merge)?);
+            }
+        }
+        output.records.push(encode(PROFILE_KIND, &profile)?);
+    }
+    for (scope, usage) in usage {
+        let types = read_types(db, scope)?
+            .into_iter()
+            .filter(|entry| !entry.builtin && usage.types.contains(&entry.type_code))
+            .collect::<Vec<_>>();
+        let sections = read_sections(db, scope)?
+            .into_iter()
+            .filter(|entry| !entry.builtin && usage.sections.contains(&entry.section_code))
+            .collect::<Vec<_>>();
+        if !types.is_empty() || !sections.is_empty() {
+            output.records.push(encode(
+                CATALOG,
+                &Catalog {
+                    id: catalog_id(scope),
+                    owner_scope_id: scope,
+                    types,
+                    sections,
+                },
+            )?);
+        }
+    }
+    output.external_endpoints = endpoints.into_iter().collect();
+    Ok(output)
+}
+
+fn collect_dependencies(
+    db: &Connection,
+    details: &Details,
+    output: &mut ModuleRecords,
+) -> Result<(), AppError> {
+    if let Some(doc) = details.body_doc_id {
+        if !db
+            .prepare_cached("SELECT 1 FROM doc_heads WHERE doc_id=?1")?
+            .exists([doc.as_bytes()])?
+        {
+            return Err(unreadable("Wiki body document is missing its head"));
+        }
+        output.document_ids.insert(doc);
+    }
+    if let Some(asset) = details.cover_asset_id {
+        if !db
+            .prepare_cached(
+                "SELECT 1 FROM asset_items a JOIN asset_versions v
+             ON v.asset_id=a.asset_id AND v.ver=a.current_ver WHERE a.asset_id=?1",
+            )?
+            .exists([asset.as_bytes()])?
+        {
+            return Err(unreadable(
+                "Wiki cover is missing its current asset version",
+            ));
+        }
+        output.asset_ids.insert(asset);
+    }
+    Ok(())
+}
+
+#[derive(Default)]
+struct CatalogUsage {
+    types: BTreeSet<String>,
+    sections: BTreeSet<String>,
+}
+
+impl CatalogUsage {
+    fn add(&mut self, details: &Details) {
+        self.types.extend(details.types.iter().cloned());
+        self.sections.extend(
+            details
+                .sections
+                .iter()
+                .map(|item| item.section_code.clone()),
+        );
+        self.sections.extend(
+            details
+                .attributes
+                .iter()
+                .map(|item| item.section_code.clone()),
+        );
+    }
+}
+
+fn catalog_id(scope: Uuid) -> Uuid {
+    // Danh mục không có UUID trong SQLite. Dùng ID v8 theo phạm vi để N1 ghi biên nhận.
+    let mut hash = Sha256::new();
+    hash.update(CATALOG);
+    hash.update(scope.as_bytes());
+    let digest = hash.finalize();
+    let mut bytes = [0; 16];
+    bytes.copy_from_slice(&digest[..16]);
+    Builder::from_custom_bytes(bytes).into_uuid()
+}
+
+fn encode(kind: &str, row: &impl Serialize) -> Result<Value, AppError> {
+    let mut record = serde_json::to_value(row)
+        .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
+    record["kind"] = json!(kind);
+    record["codec_version"] = json!(VERSION);
+    Record::decode(&record)?;
+    Ok(record)
+}
+
+pub(super) fn read_profile(db: &Connection, id: Uuid) -> Result<Option<Profile>, AppError> {
+    let mut query = db.prepare_cached(
+        "SELECT json_object('id', hex(p.profile_id), 'owner_scope_id', hex(o.owner_scope_id),
+            'title', p.title, 'created_utc_ms', p.created_utc_ms, 'updated_utc_ms', p.updated_utc_ms,
+            'profile_type', (SELECT min(type_code) FROM wiki_profile_types WHERE profile_id=p.profile_id),
+            'summary', p.summary, 'body_doc_id', nullif(hex(p.body_doc_id),''),
+            'cover_asset_id', nullif(hex(p.cover_asset_id),''),
+            'types', (SELECT json_group_array(type_code ORDER BY type_code)
+                      FROM wiki_profile_types WHERE profile_id=p.profile_id),
+            'names', (SELECT json_group_array(json_object('name_id',hex(name_id),'language_tag',language_tag,
+                        'name_text',name_text,'name_role',name_role,'review_code',review_code) ORDER BY name_id)
+                      FROM wiki_names WHERE profile_id=p.profile_id),
+            'sections', (SELECT json_group_array(json_object('section_code',section_code,'name',name,
+                        'parent_section_code',parent_section_code,'position',position,'collapsed',collapsed,
+                        'hidden',hidden) ORDER BY section_code) FROM wiki_sections WHERE profile_id=p.profile_id),
+            'tags', (SELECT json_group_array(json_object('tag_id',hex(t.tag_id),'name',t.name,
+                        'color',t.color,'builtin',t.builtin,'hidden',t.hidden) ORDER BY t.name)
+                     FROM wiki_tag_links l JOIN wiki_tags t USING (tag_id) WHERE l.profile_id=p.profile_id),
+            'redirects', (SELECT json_group_array(json_object('from_profile_id',hex(from_profile_id),
+                        'merge_id',hex(merge_id)) ORDER BY from_profile_id)
+                        FROM wiki_redirects WHERE to_profile_id=p.profile_id)
+        )
+        FROM wiki_profiles p JOIN objects o ON o.object_id=p.profile_id
+        WHERE p.profile_id=?1 AND o.kind='wiki_profile' AND o.presence='present' AND o.lifecycle<>'purged_stub'",
+    )?;
+    let Some(raw) = query
+        .query_row([id.as_bytes()], |row| row.get::<_, String>(0))
+        .optional()?
+    else {
+        return Ok(None);
+    };
+    let mut data: Value =
+        serde_json::from_str(&raw).map_err(|error| unreadable(error.to_string()))?;
+    data["attributes"] = serde_json::to_value(read_attributes(db, id)?)
+        .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
+    let mut profile: Profile = super::records::decode(&data)?;
+    profile.details = Some(super::records::decode(&data)?);
+    Ok(Some(profile))
+}
+
+fn read_attributes(db: &Connection, id: Uuid) -> Result<Vec<super::records::Attribute>, AppError> {
+    read_rows(db, id,
+        "SELECT json_object(
+            'attribute_id',hex(a.attribute_id),'section_code',a.section_code,'attribute_code',a.attribute_code,
+            'value',json(a.value),'position',a.position,'updated_utc_ms',a.updated_utc_ms,
+            'definition',json_object('name',d.name,'value_kind',d.value_kind,'ref_kind',d.ref_kind,
+                'unit',d.unit,'function_key',d.function_key,'time_varying',d.time_varying,
+                'hidden',d.hidden,'builtin',d.builtin,'sort',d.sort,'created_utc_ms',d.created_utc_ms),
+            'option',CASE WHEN op.option_id IS NOT NULL THEN json_object('option_id',hex(op.option_id),
+                'name',op.name,'sort',op.sort,'hidden',op.hidden,'builtin',op.builtin) END,
+            'refs',(SELECT json_group_array(json_object('position',r.position,'target_id',hex(r.target_id),
+                'target_kind',r.target_kind,'state',CASE
+                    WHEN target.lifecycle='purged_stub' THEN 'purged_stub'
+                    WHEN target.presence<>'present' THEN 'outside_package'
+                    WHEN owner.scope_kind='library' THEN 'library' ELSE 'in_package' END) ORDER BY r.position)
+                FROM wiki_attribute_refs r JOIN objects target ON target.object_id=r.target_id
+                LEFT JOIN scopes owner ON owner.scope_id=target.owner_scope_id WHERE r.attribute_id=a.attribute_id)
+        )
+        FROM wiki_attributes a JOIN objects o ON o.object_id=a.profile_id
+        LEFT JOIN wiki_attribute_defs d ON d.scope_id=o.owner_scope_id AND d.attribute_code=a.attribute_code
+        LEFT JOIN wiki_attribute_options op ON d.value_kind='option'
+            AND op.scope_id=d.scope_id AND op.attribute_code=d.attribute_code
+            AND op.option_id=unhex(replace(json_extract(a.value,'$'),'-',''))
+        WHERE a.profile_id=?1 ORDER BY a.attribute_id",
+    )
+}
+
+pub(super) fn read_merge(db: &Connection, id: Uuid) -> Result<Option<Merge>, AppError> {
+    Ok(read_rows(
+        db,
+        id,
+        "SELECT json_object('id',hex(merge_id),'kept_profile_id',hex(kept_profile_id),
+            'merged_profile_id',hex(merged_profile_id),'field_choices',json(field_choices),
+            'moved_links',json(moved_links),'dropped',json(dropped),'merged_utc_ms',merged_utc_ms,
+            'undone_utc_ms',undone_utc_ms) FROM wiki_merges WHERE merge_id=?1",
+    )?
+    .pop())
+}
+
+pub(super) fn read_types(db: &Connection, scope: Uuid) -> Result<Vec<TypeCatalog>, AppError> {
+    read_rows(
+        db,
+        scope,
+        "SELECT json_object('type_code',type_code,'name',name,'builtin',builtin,'hidden',hidden)
+            FROM wiki_type_catalog WHERE scope_id=?1 ORDER BY type_code",
+    )
+}
+
+pub(super) fn read_sections(db: &Connection, scope: Uuid) -> Result<Vec<SectionCatalog>, AppError> {
+    read_rows(
+        db,
+        scope,
+        "SELECT json_object('section_code',section_code,'name',name,'applies_to',json(applies_to),
+                'feature_key',feature_key,'builtin',builtin,'sort',sort)
+            FROM wiki_section_catalog WHERE scope_id=?1 ORDER BY section_code",
+    )
+}
+
+fn read_rows<T: DeserializeOwned>(
+    db: &Connection,
+    id: Uuid,
+    sql: &str,
+) -> Result<Vec<T>, AppError> {
+    let mut statement = db.prepare_cached(sql)?;
+    let rows = statement.query_map([id.as_bytes()], |row| row.get::<_, String>(0))?;
+    rows.map(|raw| serde_json::from_str(&raw?).map_err(|error| unreadable(error.to_string())))
+        .collect()
+}

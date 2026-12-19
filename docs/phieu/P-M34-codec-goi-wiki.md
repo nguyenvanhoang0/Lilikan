@@ -4,18 +4,18 @@
 - **Ảnh hưởng đến** [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (bị chặn tới khi phiếu này gộp, chủ dự án chốt 18/12 20:30), [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md) (thẻ «Đã sao lưu»), [P-M15](P-M15-dau-wiki-dung-chung-cho-sao-luu.md) (dấu Wiki mở rộng).
 - **Bản sửa của** Không có. Mở 18/12 theo lượt kiểm 22:30 17/12 (🔴 sao lưu chưa mang dữ liệu mô-đun): trong `crates/` và `src-tauri/` chưa có `PackageCodec` hay `RestoreCodec` thật nào ngoài bộ thử. Sửa 19/12 theo lượt kiểm 22:30 và 07:30, chủ dự án đồng ý 08:14: định dạng bản ghi, ref ngoài gói, `wiki_merges`, thân và bìa, quyết định nhập, nhãn và mục tự đặt.
 
-- **Làn** D · **Bước** Đợt 2 (2c) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 2 (2c) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md), [P-M13](P-M13-nap-ho-so-wiki-tu-goi-v2.md), [P-M14](P-M14-nap-ho-so-wiki-dong-so-co-san-va-bo-doc-chat.md), [P-M15](P-M15-dau-wiki-dung-chung-cho-sao-luu.md), [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md) đã gộp); **Mở khóa** P-B24
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M34`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M34`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 25–125 | 25–125 | 457 |
 | 2 | `crates/lilikan-core/src/modules/m02_wiki/restore.rs` | dòng 1–116 | 1–116 | 395 |
-| 3 | `crates/lilikan-core/src/modules/m02_wiki/shared_stamp.rs` | dòng 1–62 | 1–62 | 273 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/shared_stamp.rs` | dòng 1–86 | 1–86 | 415 |
 | 4 | `docs/phieu/P-M15-dau-wiki-dung-chung-cho-sao-luu.md` | Hợp đồng | 30–37 | 293 |
 | 5 | `docs/phieu/P-M32-codec-y-tuong-trong-goi.md` | Bất biến | 25–31 | 175 |
 
@@ -53,6 +53,12 @@ Truyện A có hồ sơ Hạnh (loại `character`, tên chính, hai bí danh, m
 | 14 | Ref trỏ hồ sơ đã dọn hẳn | gói mang `purged_stub`, phục hồi đạt |
 | 15 | Hạnh dùng nhãn loại tự đặt «Linh thú» | sau phục hồi đổi tên nhãn được |
 | 16 | Nhập gói A vào kho đã có Hạnh khác nội dung, chưa chọn | `conflict.state`, xem trước nêu chỗ dùng; chọn «Giữ bản kho» ra `keep_local` |
+| 17 | Nhập gói có hồ sơ đứng trước danh mục tùy biến theo thứ tự chuỗi | cả hồ sơ và danh mục cùng có sau nhập |
+
+## Quyết định của TL
+
+- N1 hiện gọi codec theo từng bản ghi khi nhập. Mỗi bản ghi có `id` UUID và `kind`. Ca 17 chạy qua `vault_import`; kiểm liên bản ghi nằm ở `load`. P-A42 theo dõi nạp nhóm. [Quyết định TL 19/12](https://github.com/nguyenvanhoang0/Lilikan/pull/399#issuecomment-7862833658)
+- Ca 5 giữ cả dữ liệu nghiệp vụ nền và tài nguyên, cho phép ghi trạng thái lỗi của việc. Ca 12 dùng dấu có thể nối lại; ca 14 giữ `purged_stub`. Gói D03 gốc dùng tên `wiki`, gói mới ghi `m02_wiki`. [Xác nhận kế hoạch kèm điều kiện](https://github.com/nguyenvanhoang0/Lilikan/pull/399#issuecomment-7863061826)
 
 ## Phạm vi sửa
 
@@ -68,14 +74,14 @@ MHT-02, MHT-05.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Ca đỏ theo Bảng ca
 - [ ] Codec chụp, kiểm, nạp; mở rộng dấu
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười sáu ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca 10 là ca hồi quy).
+- [ ] Mười bảy ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca 10 là ca hồi quy).
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -83,3 +89,14 @@ MHT-02, MHT-05.
 Liên kết trong chữ (`wiki_text_links`, cần neo N3 đi qua gói), căn cứ và nguồn (`wiki_citations`, `wiki_sources`), chỗ đặt, gợi ý và duyệt sau Chương (`wiki_placements`, `wiki_suggestion_marks`, `wiki_chapter_reviews`, `wiki_adoptions`): phiếu codec sau. Codec của M1 (P-M32), M3, M4. Lệnh Tauri; giao diện.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 5/5 mục phiếu, 1/1 mục Rust. Đọc thêm quyết định #399/#402/#413/#394, P-M12/P-A37/P-A42, danh mục và DDL Wiki, luồng `package/snapshot`, `package/reader`, `rebuild/payload`, `import/apply`, `import/reconcile` và danh sách tự duyệt L3 để xác định chủ ghi, thứ tự, giao dịch và ca hồi quy.
+- **Đã xong** `m02_wiki` v1 chụp/nạp hồ sơ, tên, mục, trường, thẻ, gộp, nhãn và phụ thuộc thân/bìa. Dấu Dùng chung tính cả ref tự kéo hồ sơ Thư viện. Registry thử đọc cả `wiki` của D03 và `m02_wiki`. P-B24 ghép registry.
+- **Định dạng v1** `wiki_profile` giữ trường D03, thêm `summary`, `body_doc_id`, `cover_asset_id` và mảng `types/names/sections/attributes/tags/redirects`. Mỗi thuộc tính kèm định nghĩa, tùy chọn và ref có trạng thái. `wiki_merge` mang hàng nhật ký. `wiki_catalog` chứa nhãn/mục của phạm vi, ID v8 ổn định theo phạm vi.
+- **Kiểm** Trên mã cũ 16 ca đỏ, ca 10 xanh. Sau sửa 14/17 ca nghiệm thu đạt, gồm ca 17, cùng 2 ca kề. Ca 5/12/14 chạy riêng với `--ignored` còn đỏ. Fmt, Clippy, DDL, hợp đồng, bộ kiểm Python và pnpm đạt. Tự kiểm L3 theo quyết định TL; sửa ở chụp, nạp, đối chiếu và tính dấu. Kết quả bộ Rust toàn workspace theo PR.
+- **Còn mở** Ca 5 trả `conflict.state` sau khi N1 đã tăng hàng sổ 4→5 và ảnh 0→1. Ca 12/14 cần N1 tạo dấu `outside_package`/`purged_stub` trong giao dịch. Nhập có phụ thuộc gộp cần P-A42 để nạp nhóm.
+- **Tiêu hao** 3 phiên. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án**
+
+- N1 có thể kiểm xung đột kiểu trước lô nền và cung cấp đường nạp, nối lại dấu đối tượng vắng hoặc đã dọn trong các phiếu nào?

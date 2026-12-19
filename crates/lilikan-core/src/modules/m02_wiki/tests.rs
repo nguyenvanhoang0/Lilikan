@@ -87,7 +87,7 @@ fn sample_vault() -> (TestDirectory, Vault) {
     (directory, vault)
 }
 
-fn set_wiki_level(vault: &Vault, target: ScopeTarget, level: ModuleLevel) {
+pub(super) fn set_wiki_level(vault: &Vault, target: ScopeTarget, level: ModuleLevel) {
     cfg_module_set(
         vault,
         CfgModuleSetReq {
