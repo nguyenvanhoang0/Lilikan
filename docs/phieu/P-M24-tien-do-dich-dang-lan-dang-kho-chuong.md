@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** lệnh Tauri Hành trình và Tiến độ (P-B44, dự kiến), giao diện Tiến độ (P-B49, dự kiến).
 - **Bản sửa của** Không có. Bước 7E của [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) (ca 60/48/32), danh sách đợt 3 ngày 17/12.
 
-- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** [P-A31](P-A31-xac-nhan-va-thu-hoi-tien-do-chuong.md) (ca dùng ghi `work_progress`); **Mở khóa** P-B44 (dự kiến)
 
 ## Mục lục đọc
@@ -66,8 +66,7 @@ Tác giả đặt một đích đăng mặc định có tên cho Truyện, xác 
 - [x] Ready v2 rồi đăng v3 cho cùng Doc: không hiện bản cập nhật. Ready mới hơn trong cùng phiên bản hiện khi lần cuối đã gắn bản và revision chưa đăng tại đích.
 - [x] Lưu trữ rồi khôi phục Quyển: ẩn rồi trả lại tiến độ, kho và bản cập nhật. Lịch sử và số đã đăng giữ nguyên.
 - [x] Dọn mốc tự lưu trung gian giữ nguyên bản cập nhật và hai mốc nghiệp vụ. Trong cùng phiên bản, giờ UTC trùng hoặc lùi vẫn giữ thứ tự ghi.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
-  Bộ kiểm cục bộ đạt. Kết quả CI hiện trên PR.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -78,7 +77,8 @@ Lịch đăng, edition, gỡ và đăng lại; lệnh Tauri, giao diện Tiến 
 - **Đã đọc** 6/6 mục bước + 5/5 mục phiếu. Đọc thêm báo cáo vòng 2, quyết định TL, P-A08 (A08-Q1) và 17 §5.3 để đối chiếu thứ tự ghi và dọn mốc. Tra DDL, đường dọn N4 và đường chụp, nhập, dựng lại gói N1 để kiểm nguồn thứ tự.
 - **Đã xong** Rebase lên `70fbe0a`. Vòng 2 đã xác nhận B1 và B2. B3 ở `502e878` dùng thứ tự ghi N4 (`doc_revisions.rowid`) cho cùng Doc, ngữ cảnh và phiên bản trong Workspace. Hai mốc nghiệp vụ giữ thứ tự khi dọn mốc tự lưu giữa chúng. Giữ các quyết định TL về lần chưa gắn bản, mốc đại diện N2 và `module.off`.
 - **Kiểm** `cargo test -p lilikan-core --lib modules::m09_pub::tests` đỏ ở `5126d7a`: dọn một trong 13 mốc tự lưu, vẫn đọc được hai mốc nghiệp vụ mà bản cập nhật giảm từ 1 xuống 0. Sau sửa đạt 13/13, giữ một bản cập nhật sau dọn và so đúng khi UTC trùng hoặc lùi. Kiểm nhanh đạt 6/6, SQLite 2.319 ca, hợp đồng 225 ca và ba lệnh pnpm đạt. [CI của PR](https://github.com/nguyenvanhoang0/Lilikan/pull/332/checks)
-- **Còn mở** P-B44 nối IPC, P-B49 nối giao diện. Helper lỗi một trường theo [#324](https://github.com/nguyenvanhoang0/Lilikan/issues/324).
+- **Đã gộp** PR #332 (`783a118`), lethihaha Đạt phần lõi M9 khi kiểm lại trên `8bf2af5` theo quyết định TL 18/12, [CI 5/5](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50311723970).
+- **Còn mở** B4 chuyển P-M36, B5 chuyển P-A38 (quyết định TL 18/12). Hai điểm đếm theo mức đã đạt và lần đăng chưa gắn bản thuộc P-M37. P-B44 nối IPC, P-B49 nối giao diện. Helper lỗi một trường theo [#324](https://github.com/nguyenvanhoang0/Lilikan/issues/324).
 - **Tiêu hao** Ba phiên làm phiếu. Môi trường chưa cung cấp số đo tỷ lệ hạn mức 5 giờ hoặc đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án** Gọi `capture_package` với phạm vi Truyện và codec mặc định thành công trước khi tạo đích. Sau khi tạo `pub_target`, N1 trả `io.unreadable` vì thiếu bản ghi codec. TL chốt phạm vi codec M9 trước khi nối luồng sử dụng. Gói v2 hiện sắp revision theo ID. Khi thêm đường gói giữ lần đăng hoặc cho chọn lại hai mốc cùng phiên bản đã dựng, cần chốt điểm nối N4 để giữ thứ tự gốc. B3 dùng thứ tự Workspace theo A08-Q1. [Quyết định TL vòng 2](https://github.com/nguyenvanhoang0/Lilikan/pull/332#issuecomment-7841294773)
