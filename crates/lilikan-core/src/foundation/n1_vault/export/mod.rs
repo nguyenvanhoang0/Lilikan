@@ -4,7 +4,7 @@ mod files;
 mod markdown;
 mod snapshot;
 
-use std::{collections::HashMap, num::NonZeroU32, path::PathBuf, sync::atomic::AtomicBool};
+use std::{num::NonZeroU32, path::PathBuf, sync::atomic::AtomicBool};
 
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
@@ -48,7 +48,7 @@ pub struct MarkdownExportRequest {
 }
 
 impl Vault {
-    /// Chốt vị trí, Doc, ngôn ngữ và revision trước khi ghi tệp. Trả ID việc đã lưu.
+    /// Chốt mốc nguồn và băm đích được phép thay trước khi ghi tệp. Trả ID việc đã lưu.
     /// Đích hoặc dữ liệu sai trả lỗi theo danh mục; tái dùng ID khác yêu cầu trả `conflict.state`.
     pub fn enqueue_markdown_export(&self, req: MarkdownExportRequest) -> Result<Uuid, AppError> {
         let selection = Selection {
@@ -87,12 +87,10 @@ impl Vault {
             })
         })?;
         let mut checked = false;
-        let mut replacements = HashMap::new();
         let status = self.run_job(job_id, cancel, |tx, index| {
             if !checked {
-                let plan = preflight(tx, job_id, &manifest, index)?;
-                restore_missing_files(tx, job_id, &manifest, &plan.missing)?;
-                replacements = plan.replacements;
+                let missing = preflight(tx, job_id, &manifest, index)?;
+                restore_missing_files(tx, job_id, &manifest, &missing)?;
                 checked = true;
             }
             if index == manifest.item_count {
@@ -110,7 +108,7 @@ impl Vault {
                 job_id,
                 bytes.as_bytes(),
                 None,
-                replacements.get(&index).map(String::as_str),
+                item.replace_hash.as_deref(),
             )?;
             Item::record_publication(tx, job_id, index, &hash)?;
             #[cfg(test)]
@@ -129,8 +127,8 @@ impl Vault {
         })?;
         if !checked {
             self.read(DbFile::Workspace, |conn| {
-                let plan = preflight(conn, job_id, &manifest, status.item_count)?;
-                if let Some((_, name)) = plan.missing.first() {
+                let missing = preflight(conn, job_id, &manifest, status.item_count)?;
+                if let Some((_, name)) = missing.first() {
                     let path = manifest.selection.directory.join(name);
                     return Err(AppError::new("io.unreadable").with_detail(format!(
                         "Published export file is missing: {}",
@@ -144,23 +142,17 @@ impl Vault {
     }
 }
 
-#[derive(Default)]
-struct PublicationPlan {
-    missing: Vec<(i64, String)>,
-    replacements: HashMap<i64, String>,
-}
-
 fn preflight(
     conn: &Connection,
     job_id: Uuid,
     manifest: &Manifest,
     completed: i64,
-) -> Result<PublicationPlan, AppError> {
+) -> Result<Vec<(i64, String)>, AppError> {
     if !(0..=manifest.item_count).contains(&completed) {
         return Err(invalid_snapshot());
     }
     let directory = &manifest.selection.directory;
-    let mut plan = PublicationPlan::default();
+    let mut missing = Vec::new();
     let mut conflicts = Vec::new();
     for index in 0..manifest.item_count {
         let item = Item::load(conn, job_id, index)?;
@@ -169,7 +161,7 @@ fn preflight(
             return Err(invalid_snapshot());
         }
         match inspect_destination(&directory.join(&item.file_name))? {
-            Destination::Missing if published => plan.missing.push((index, item.file_name)),
+            Destination::Missing if published => missing.push((index, item.file_name)),
             Destination::Missing => {}
             Destination::Other => conflicts.push(item.file_name),
             Destination::File(actual) => {
@@ -180,12 +172,10 @@ fn preflight(
                         markdown_hash(to_markdown(&item.title, content)?.as_bytes())
                     }
                 };
-                if actual != expected {
-                    if manifest.selection.replace_existing && !published {
-                        plan.replacements.insert(index, actual);
-                    } else {
-                        conflicts.push(item.file_name);
-                    }
+                let can_replace =
+                    !published && item.replace_hash.as_deref() == Some(actual.as_str());
+                if actual != expected && !can_replace {
+                    conflicts.push(item.file_name);
                 }
             }
         }
@@ -193,7 +183,7 @@ fn preflight(
     if !conflicts.is_empty() {
         return Err(occupied(conflicts));
     }
-    Ok(plan)
+    Ok(missing)
 }
 
 fn restore_missing_files(

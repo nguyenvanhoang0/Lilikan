@@ -21,6 +21,12 @@ const MAX_PATH_UNITS: usize = 240;
 // Hai việc xuất trong cùng tiến trình có thể chọn cùng thư mục.
 static PUBLICATION: Mutex<()> = Mutex::new(());
 
+#[cfg(test)]
+thread_local! {
+    pub(super) static AFTER_STAGE: std::cell::Cell<Option<Box<dyn FnOnce()>>> =
+        const { std::cell::Cell::new(None) };
+}
+
 pub(super) fn output_directory(directory: &Path) -> Result<PathBuf, AppError> {
     let directory = directory.canonicalize().map_err(export_io)?;
     if !directory.is_dir() || directory.to_str().is_none() {
@@ -168,7 +174,11 @@ pub(super) fn publish(
         file.sync_all().map_err(export_io)?;
     }
     breakpoint!("markdown_export.after_stage");
-    // Cờ thay chỉ áp dụng cho băm đích đã thấy ở tiền kiểm của lượt này.
+    #[cfg(test)]
+    if let Some(action) = AFTER_STAGE.take() {
+        action();
+    }
+    // Chỉ thay đúng băm đích đã chốt cho ID này.
     if !verify_file(&path, name, &hash, replace_hash)? {
         fs::rename(&temporary, &path).map_err(export_io)?;
         #[cfg(unix)]
