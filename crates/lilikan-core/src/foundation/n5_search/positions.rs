@@ -9,7 +9,7 @@ use crate::common::error::AppError;
 
 use super::analyzer::{fold_accents, keep_accents};
 
-/// Tìm vùng đầu tiên do FTS5 đánh dấu. Khóa đã cũ trả None, vị trí sai trả `db.integrity`.
+/// Tìm vùng đầu tiên do FTS5 đánh dấu trên khóa đã đối chiếu. Vị trí sai trả `db.integrity`.
 pub(super) fn match_range(
     highlight: &mut Statement<'_>,
     pattern: &str,
@@ -17,13 +17,8 @@ pub(super) fn match_range(
     key: &str,
     source: &str,
     folded: bool,
-) -> Result<Option<Range<usize>>, AppError> {
+) -> Result<Range<usize>, AppError> {
     let analyze = if folded { fold_accents } else { keep_accents };
-    if analyze(source) != key {
-        // Tiêu đề hiện hành có thể đã đổi trong khi FTS còn giữ dòng cũ.
-        return Ok(None);
-    }
-
     // Dấu mở và đóng dùng chung một chuỗi không thể có trong khóa, kể cả với tiêu đề
     // chứa ký tự điều khiển. U+0001 chỉ đứng đầu để hai dấu không chồng nhau.
     let tails = key.split('\u{1}').skip(1);
@@ -41,9 +36,8 @@ pub(super) fn match_range(
         return Err(AppError::new("db.integrity").with_detail("Missing FTS match offsets"));
     };
     let bytes = prefix.len()..prefix.len() + matched.len();
-    let range = source_range(source, bytes, analyze)
-        .ok_or_else(|| AppError::new("db.integrity").with_detail("Invalid FTS match offsets"))?;
-    Ok(Some(range))
+    source_range(source, bytes, analyze)
+        .ok_or_else(|| AppError::new("db.integrity").with_detail("Invalid FTS match offsets"))
 }
 
 fn source_range(

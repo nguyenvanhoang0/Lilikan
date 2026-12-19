@@ -14,14 +14,14 @@ use uuid::Uuid;
 use super::{
     super::{
         jobs::{JobBatch, JobPhase, JobRequest, JobStatus},
-        package::{PackageManifest, PackageScope, RestoreCodecRegistry},
+        package::{PackageManifest, PackageScope, RestoreCodecRegistry, RestorePackage},
         rebuild::rows::RestoreRows,
         storage::{DbFile, Vault},
     },
     StagedImport, foreign,
     reconcile::{Reconciliation, apply_head},
     records::{self, CompareRows, Match, require_uuid, text, unreadable, uuid},
-    resume::{ImportProof, job_status},
+    resume::{ImportProof, completed_codec_names, job_status},
 };
 use crate::{
     common::{UtcMs, clock::SystemClock, error::AppError},
@@ -90,14 +90,7 @@ pub fn vault_import_with_cancel(
     let previous = job_status(vault, staged.job_id)?;
     let has_job = previous.is_some();
     if let Some(status) = previous.filter(|status| status.phase == JobPhase::Done) {
-        let unsupported_codecs = status
-            .receipt
-            .as_ref()
-            .and_then(|report| report.get("unsupported_codecs"))
-            .and_then(|codecs| serde_json::from_value(codecs.clone()).ok())
-            .ok_or_else(|| {
-                AppError::new("db.integrity").with_detail("Invalid import codec receipt")
-            })?;
+        let unsupported_codecs = completed_codec_names(&status)?;
         proof.finish(vault, &staged, &status, &clock)?;
         return Ok(ImportResult {
             scope,
@@ -110,7 +103,7 @@ pub fn vault_import_with_cancel(
     if !request.allow_partial && !unsupported_codecs.is_empty() {
         return Err(conflict("Partial import requires approval"));
     }
-    let source = &staged.source;
+    let (source, path) = staged.staged_source()?;
     for (name, records) in &source.module_records {
         let codec = codecs
             .get(name)
@@ -120,8 +113,8 @@ pub fn vault_import_with_cancel(
         }
     }
     proof.bind(&staged, has_job, &clock)?;
-    let foreign_records = foreign::read(source, staged.directory())?;
-    let mut assets = assets::prepare(vault, &staged)?;
+    let foreign_records = foreign::read(source, path)?;
+    let mut assets = assets::prepare(vault, source, path)?;
     vault.enqueue_job(JobRequest {
         job_id: staged.job_id,
         job_kind: "vault_import",
@@ -131,6 +124,7 @@ pub fn vault_import_with_cancel(
     let mut import = ImportRun {
         vault,
         staged: &staged,
+        source,
         probe: CompareRows::default(),
         reconciliation: None,
         changed: false,
@@ -257,6 +251,7 @@ fn require_matching_library(vault: &Vault, manifest: &PackageManifest) -> Result
 struct ImportRun<'a, 'b> {
     vault: &'a Vault,
     staged: &'a StagedImport,
+    source: &'a RestorePackage,
     probe: CompareRows,
     reconciliation: Option<Reconciliation<'b>>,
     changed: bool,
@@ -275,7 +270,7 @@ impl<'b> ImportRun<'_, 'b> {
         assets: &mut assets::Prepared,
         now: UtcMs,
     ) -> Result<u32, AppError> {
-        let source = &self.staged.source;
+        let source = self.source;
         let accepted = accepted_heads(tx, self.staged)?;
         let plan =
             Reconciliation::inspect(tx, source, decisions, &mut self.probe, &accepted, &|id| {
@@ -337,7 +332,7 @@ impl<'b> ImportRun<'_, 'b> {
         assets: &mut assets::Prepared,
         now: UtcMs,
     ) -> Result<Option<bool>, AppError> {
-        let source = &self.staged.source;
+        let source = self.source;
         let kind = text(original, "kind")?;
         if original["codec_version"].as_u64() != Some(1) {
             return Err(unreadable(format!("Unsupported version of record: {kind}")));

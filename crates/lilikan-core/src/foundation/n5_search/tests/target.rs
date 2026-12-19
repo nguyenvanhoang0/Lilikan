@@ -69,9 +69,11 @@ fn opens_a_moved_tip_after_it_becomes_history_in_the_destination() {
             query: "vệt chuyển",
             scope: SearchScope::Doc(doc.context_id, doc.doc_id),
             limit: BATCH_LIMIT,
+            doc_kinds: None,
         },
     )
     .unwrap()
+    .hits
     .remove(0);
     assert_eq!(hit.revision_id, Some(old));
     let editor = workspace.editor();

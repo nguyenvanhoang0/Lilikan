@@ -65,6 +65,8 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A35](P-A35-gio-cong-bo-the-he-sao-luu.md) | Thế hệ sao lưu trả giờ công bố | A | Đợt 2 (2d) | S | Thường | — | — |
 | [P-A36](P-A36-nhap-zip-qua-vung-tam.md) | Nhập gói ZIP đi hết đường vùng tạm và ghi | A | Đợt 2 (2c) | S | Cơ chế | — | P-A25, P-A26, P-A28 |
 | [P-A37](P-A37-dau-nguon-va-tham-chieu-dung-chung-qua-goi.md) | Dấu nguồn và tham chiếu Dùng chung đi qua sao lưu và phục hồi | A | Đợt 3 (3a) | S | Cơ chế | — | P-A34 |
+| [P-A38](P-A38-thu-tu-revision-qua-goi.md) | Thứ tự revision của Doc giữ nguyên qua sao lưu và phục hồi | A | Đợt 3 (3a) | S | Cơ chế | — | P-A15, P-A17, P-A25 |
+| [P-A39](P-A39-xuat-markdown-hoi-truoc-khi-thay-tep.md) | Xuất Markdown hỏi trước khi thay tệp đã có | A | Đợt 2 (2d) | S | Cơ chế | — | — |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
@@ -105,7 +107,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B38](P-B38-thanh-cuon-gon-va-che-do-thanh-cuon.md) | Thanh cuộn gọn 8 px và ba chế độ Thanh cuộn | B | Đợt 2 (2d) | S | Thường | UI/UX | P-B02 |
 | [P-B39](P-B39-bo-chon-co-o-loc-nhom-va-chon-nhieu.md) | Bộ chọn dropdown có ô lọc, nhóm và chọn nhiều | B | Đợt 2 (2d) | M | Thường | UI/UX | P-B07 |
 | [P-B40](P-B40-mau-thanh-theo-chu-de.md) | Màu thanh điều hướng, dải tiêu đề và toast theo chủ đề | B | Đợt 2 (2d) | S | Thường | UI/UX | P-B02 |
-| [P-B51](P-B51-sao-chep-va-xuat-chuong-tu-soan-thao.md) | Sao chép toàn Chương và xuất Markdown từ Soạn thảo | B | Đợt 2 (2d) | S | Thường | UI/UX | P-B24, P-B26 |
+| [P-B51](P-B51-sao-chep-va-xuat-chuong-tu-soan-thao.md) | Sao chép toàn Chương và xuất Markdown từ Soạn thảo | B | Đợt 2 (2d) | S | Thường | UI/UX | P-A39, P-B24, P-B26 |
 | [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) | Các ca Tauri b17, b33, b34 không đỏ chập chờn trên Windows | B | Đợt 2 (ổn định CI) | M | Cơ chế | — | — |
 | [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | S | — | — | — |
 | [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | M | — | — | P-A02 |
@@ -149,6 +151,10 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M31](P-M31-so-ghi-chu-ben-theo-phien.md) | Hành trình viết: số ghi chú không bị cấp lại sau khi xóa | D | Đợt 3 (7D) | S | Thường | — | P-M23 |
 | [P-M32](P-M32-codec-y-tuong-trong-goi.md) | Ý tưởng đi qua sao lưu và phục hồi: codec gói của M1 | D | Đợt 3 (3a) | M | Cơ chế | — | P-A34 |
 | [P-M33](P-M33-wiki-v1-ho-so-lien-ket-trong-doc.md) | Hợp đồng đọc Wiki v1: hồ sơ có liên kết trong một Doc | D | Đợt 3 (7F) | S | Thường | — | P-M19, P-A33 |
+| [P-M34](P-M34-codec-goi-wiki.md) | Wiki đi qua sao lưu và phục hồi: codec gói của M2 | D | Đợt 2 (2c) | M | Cơ chế | — | P-M02, P-M13, P-M14, P-M15, P-M18 |
+| [P-M35](P-M35-codec-goi-timeline.md) | Timeline đi qua sao lưu và phục hồi: codec gói của M4 | D | Đợt 3 (7C) | M | Cơ chế | — | P-M20, P-A32 |
+| [P-M36](P-M36-codec-goi-tien-do-dang-ky.md) | Tiến độ và đăng kỳ đi qua sao lưu và phục hồi: codec gói của M9 | D | Đợt 3 (7E) | S | Cơ chế | — | P-M24 |
+| [P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md) | Tiến độ: đếm theo mức đã đạt và lần đăng chưa gắn bản | D | Đợt 3 (7E) | S | Thường | — | P-M24 |
 | [P-T01](P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md) | PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2 | TL | Đợt 2 | M | TL | — | — |
 | [P-T02](P-T02-bat-bien-ca-n1-va-n4.md) | Bất biến, bảng ca và dòng MHT cho N1 (nhiều bản sao dữ liệu) và N4 (hệ tệp Windows) | TL | Đợt 2 | M | TL | — | — |
 | [P-T03](P-T03-bat-bien-ca-n3-unicode-viet.md) | Bất biến, bảng ca và dòng MHT cho N3 (văn bản Unicode và tiếng Việt) | TL | Đợt 2 | M | TL | — | — |

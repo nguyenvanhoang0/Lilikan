@@ -105,9 +105,11 @@ impl StoryContext {
                 query,
                 scope: SearchScope::Context(self.context),
                 limit,
+                doc_kinds: None,
             },
         )
         .unwrap()
+        .hits
     }
 }
 

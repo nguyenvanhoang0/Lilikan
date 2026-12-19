@@ -1,0 +1,1173 @@
+<script lang="ts">
+  import { tick, untrack } from "svelte";
+  import { SvelteMap } from "svelte/reactivity";
+  import {
+    scopeKey,
+    type BackupGeneration,
+  } from "../../bridge/backup-commands";
+  import type {
+    BackupJobStatus,
+    BackupListing,
+    BackupSample,
+    BackupScope,
+    JobSubmission,
+  } from "../../bridge/backup-commands";
+  import { newOpId } from "../../bridge/commands";
+  import { t } from "../../i18n/translate";
+  import type { AppError } from "../../types/gen/AppError";
+  import type { OpId } from "../../types/gen/OpId";
+  import { PARAMS } from "../../types/gen/params";
+  import BackgroundJob from "../../ui/basic/BackgroundJob.svelte";
+  import Button from "../../ui/basic/Button.svelte";
+  import Switch from "../../ui/basic/Switch.svelte";
+  import Tabs from "../../ui/basic/Tabs.svelte";
+  import Dialog from "../../ui/overlay/Dialog.svelte";
+  import RestoreDialog from "./RestoreDialog.svelte";
+  import {
+    asAppError,
+    backupDate,
+    backupError,
+    BACKUP_MARK,
+    middlePath,
+    unansweredSubmission,
+    type BackupErrorAction,
+  } from "./backup-text";
+
+  interface Props {
+    active: boolean;
+    sample?: BackupSample;
+    vaultFolder: string | null;
+    returnLabel: string;
+    onreturn: () => void;
+    onopen: (folder: string) => void;
+  }
+
+  interface ScopeRow {
+    scope: BackupScope;
+    title: string;
+    listing: BackupListing;
+  }
+
+  type Intent =
+    | { kind: "backup"; row: ScopeRow; destination: string }
+    | { kind: "restore"; directory: string; folder: string | null };
+
+  type Job = {
+    intent: Intent;
+    jobId: string | null;
+    status: BackupJobStatus;
+  };
+
+  let { active, sample, vaultFolder, returnLabel, onreturn, onopen }: Props =
+    $props();
+  const backup = $derived(sample?.commands);
+  const fullScope: BackupScope = { kind: "library" };
+  const emptyListing: BackupListing = {
+    state: "pending",
+    generations: [],
+    coverage: null,
+  };
+
+  let heading = $state<HTMLElement>();
+  let destination = $state("");
+  let journal = $state(true);
+  let rows = $state.raw<ScopeRow[]>([]);
+  let loading = $state(false);
+  let refreshId = 0;
+  let settingBusy = $state(false);
+  let settingsError = $state<AppError | null>(null);
+  let errorOpen = $state(false);
+  let restoreOpen = $state(false);
+  let restoreFolder = $state<string | null>(null);
+  let restored = $state<string | null>(null);
+  let job = $state.raw<Job | null>(null);
+  let minimized = $state(false);
+  let cancelling = $state(false);
+  let submitBusy = $state(false);
+  const unanswered = new SvelteMap<string, { intent: Intent; opId: OpId }>();
+  let restoreButton = $state<HTMLElement>();
+  let jobToggle = $state<HTMLButtonElement>();
+
+  const libraryRow = $derived(
+    rows[0] ?? {
+      scope: fullScope,
+      title: t("settings.backup.library"),
+      listing: emptyListing,
+    },
+  );
+  const statusRow = $derived(
+    rows.find(({ listing }) => listing.state === "running") ??
+      rows.find(({ listing }) => listing.state === "failed") ??
+      rows.find(({ listing }) => listing.state === "pending") ??
+      libraryRow,
+  );
+  const backupState = $derived(statusRow.listing.state);
+  const polling = $derived(
+    job?.jobId &&
+      (job.status.phase === "queued" || job.status.phase === "running")
+      ? job.jobId
+      : null,
+  );
+  const jobError = $derived(
+    job?.status.error
+      ? backupError(job.status.error, job.intent.kind === "restore")
+      : null,
+  );
+  const jobTitle = $derived(
+    job?.intent.kind === "backup"
+      ? t("settings.job.backup", { scope: job.intent.row.title })
+      : t("settings.restore.title"),
+  );
+
+  const backupPaused = $derived(sample?.folderAvailable() === false);
+  const backupDisabled = $derived(
+    backupPaused || loading || !!polling || submitBusy,
+  );
+
+  function markScope(scope: BackupScope, next: BackupListing["state"]) {
+    rows = rows.map((row) =>
+      scopeKey(row.scope) === scopeKey(scope)
+        ? { ...row, listing: { ...row.listing, state: next } }
+        : row,
+    );
+  }
+
+  function showSettingsError(reason: unknown) {
+    settingsError = asAppError(reason);
+    errorOpen = true;
+  }
+
+  async function refresh(savedDestination?: string) {
+    if (!backup || !sample || (loading && savedDestination === undefined))
+      return;
+    const id = ++refreshId;
+    loading = true;
+    try {
+      const [location, include] = await Promise.all([
+        savedDestination ??
+          backup
+            .cfgLocalGet({ key: "backup.destination", target: null })
+            .then(({ value }) => value),
+        backup.cfgLocalGet({ key: "journal.in_backup", target: null }),
+      ]);
+      if (id !== refreshId) return;
+      if (location !== destination) rows = [];
+      destination = location;
+      journal = include.value;
+      const scopes: Omit<ScopeRow, "listing">[] = [
+        { scope: fullScope, title: t("settings.backup.library") },
+        ...sample.stories().map(({ id, title }) => ({
+          scope: { kind: "story" as const, id },
+          title,
+        })),
+      ];
+      const listings = await Promise.all(
+        scopes.map(async (row) => ({
+          ...row,
+          listing: await backup.vaultBackupList({
+            scope: row.scope,
+            destination: location,
+          }),
+        })),
+      );
+      if (id === refreshId) rows = listings;
+    } catch (reason) {
+      if (id === refreshId) showSettingsError(reason);
+    } finally {
+      if (id === refreshId) loading = false;
+    }
+  }
+
+  $effect(() => {
+    if (active) {
+      heading?.focus();
+      untrack(() => void refresh());
+    }
+  });
+
+  async function changeDestination() {
+    if (!backup || !sample || settingBusy) return;
+    errorOpen = false;
+    settingBusy = true;
+    try {
+      const path = await sample.chooseFolder("backup");
+      if (path !== null) {
+        const { value } = await backup.cfgLocalSet({
+          key: "backup.destination",
+          target: null,
+          value: path,
+          op_id: newOpId(),
+        });
+        if (value !== destination) rows = [];
+        destination = value;
+        await refresh(value);
+      }
+    } catch (reason) {
+      showSettingsError(reason);
+    } finally {
+      settingBusy = false;
+    }
+  }
+
+  async function changeJournal(value: boolean) {
+    if (!backup || settingBusy) return;
+    journal = !value;
+    settingBusy = true;
+    try {
+      journal = (
+        await backup.cfgLocalSet({
+          key: "journal.in_backup",
+          target: null,
+          value,
+          op_id: newOpId(),
+        })
+      ).value;
+    } catch (reason) {
+      showSettingsError(reason);
+    } finally {
+      settingBusy = false;
+    }
+  }
+
+  function beginBackup(row: ScopeRow) {
+    void submit({ kind: "backup", row, destination });
+  }
+
+  async function submit(request: Intent) {
+    if (
+      !backup ||
+      submitBusy ||
+      polling ||
+      (request.kind === "backup" &&
+        (loading || sample?.folderAvailable() === false))
+    )
+      return;
+    const key =
+      request.kind === "backup"
+        ? scopeKey(request.row.scope)
+        : request.directory;
+    const prior = unanswered.get(key);
+    const intent = prior?.intent ?? request;
+    const opId = prior?.opId ?? newOpId();
+    submitBusy = true;
+    minimized = false;
+    const original =
+      intent.kind === "backup"
+        ? (rows.find(
+            ({ scope }) => scopeKey(scope) === scopeKey(intent.row.scope),
+          )?.listing.state ?? intent.row.listing.state)
+        : null;
+    if (intent.kind === "backup" && intent.destination === destination)
+      markScope(intent.row.scope, "running");
+    try {
+      let result: JobSubmission;
+      if (intent.kind === "backup") {
+        result = await backup.vaultBackupNow({
+          scope: intent.row.scope,
+          ...(intent.destination === ""
+            ? {}
+            : { destination: intent.destination }),
+          op_id: opId,
+        });
+      } else {
+        result = await backup.vaultBackupRestore({
+          package_directory: intent.directory,
+          vault_folder: intent.folder,
+          op_id: opId,
+        });
+      }
+      unanswered.delete(key);
+      if (result.status === "cancelled") {
+        if (
+          intent.kind === "backup" &&
+          original &&
+          intent.destination === destination
+        )
+          markScope(intent.row.scope, original);
+        job = null;
+        return;
+      }
+      job = {
+        intent,
+        jobId: result.job_id,
+        status: { phase: "queued", item_count: 0, receipt: null, error: null },
+      };
+    } catch (reason) {
+      const error = asAppError(reason);
+      if (intent.kind === "backup" && intent.destination === destination) {
+        markScope(intent.row.scope, "failed");
+      }
+      if (unansweredSubmission(error)) {
+        unanswered.set(key, { intent, opId });
+      } else {
+        unanswered.delete(key);
+      }
+      job = {
+        intent,
+        jobId: null,
+        status: { phase: "failed", item_count: 0, receipt: null, error },
+      };
+    } finally {
+      submitBusy = false;
+    }
+  }
+
+  function finish(current: Job, status: BackupJobStatus) {
+    if (current.intent.kind === "backup") {
+      if (status.phase === "failed" && current.intent.destination !== "") {
+        if (current.intent.destination === destination)
+          markScope(current.intent.row.scope, "failed");
+      } else {
+        void refresh();
+      }
+    } else if (status.phase === "done" && status.receipt?.vault_folder) {
+      restored = status.receipt.vault_folder;
+      job = null;
+    }
+  }
+
+  $effect(() => {
+    const jobId = polling;
+    const commands = backup;
+    if (jobId === null || !commands || minimized) return;
+    let stopped = false;
+    let timeout: ReturnType<typeof globalThis.setTimeout> | undefined;
+    async function poll(id: string) {
+      const current = job;
+      if (!commands || !current || current.jobId !== jobId) return;
+      let status: BackupJobStatus;
+      try {
+        status = await commands.vaultJobStatus({ job_id: id });
+      } catch (reason) {
+        // Lỗi đọc không kết luận việc đã hỏng; nút thử lại chỉ đọc lại job cũ.
+        if (!stopped) showSettingsError(reason);
+        return;
+      }
+      if (stopped || job?.jobId !== jobId) return;
+      job = { ...current, status };
+      if (status.phase === "queued" || status.phase === "running") {
+        timeout = globalThis.setTimeout(
+          () => void poll(id),
+          PARAMS.goi.chu_ky_hoi_tien_do,
+        );
+      } else {
+        finish(current, status);
+      }
+    }
+    untrack(() => void poll(jobId));
+    return () => {
+      stopped = true;
+      globalThis.clearTimeout(timeout);
+    };
+  });
+
+  async function cancelJob() {
+    if (!backup || !polling || cancelling) return;
+    cancelling = true;
+    try {
+      await backup.vaultJobCancel({ job_id: polling, op_id: newOpId() });
+    } catch (reason) {
+      showSettingsError(reason);
+    } finally {
+      cancelling = false;
+    }
+  }
+
+  function startRestore(folder: string | null = null) {
+    restored = null;
+    restoreFolder = folder;
+    restoreOpen = true;
+  }
+
+  async function chooseRestoreFolder(current: Job) {
+    if (!sample || submitBusy) return;
+    submitBusy = true;
+    try {
+      const folder = await sample.chooseFolder("restore");
+      if (folder !== null && job === current) {
+        job = null;
+        startRestore(folder);
+      }
+    } catch (reason) {
+      showSettingsError(reason);
+    } finally {
+      submitBusy = false;
+    }
+  }
+
+  function jobAction(action: BackupErrorAction) {
+    const current = job;
+    if (!current) return;
+    if (action === "retry") {
+      void submit(
+        current.intent.kind === "backup"
+          ? { ...current.intent, destination }
+          : current.intent,
+      );
+    } else if (action === "choose") {
+      if (current.intent.kind === "restore") void chooseRestoreFolder(current);
+      else void changeDestination();
+    } else if (action === "review") {
+      job = null;
+      if (current.intent.kind === "restore") startRestore();
+      else void refresh();
+    } else {
+      job = null;
+    }
+  }
+
+  async function minimize() {
+    minimized = true;
+    await tick();
+    jobToggle?.focus();
+  }
+
+  function coverageDate(row: ScopeRow): string {
+    const published = row.listing.generations.find(
+      (entry) => entry.id === row.listing.coverage?.generation_id,
+    );
+    return published
+      ? backupDate(published.published_utc_ms)
+      : t("settings.backup.never");
+  }
+</script>
+
+{#snippet marker(backupState: BackupListing["state"], large = false)}
+  <span class="mark" class:large data-state={backupState} aria-hidden="true">
+    {BACKUP_MARK[backupState]}
+  </span>
+{/snippet}
+
+{#snippet settingRow(
+  label: string,
+  description: string,
+  controls: import("svelte").Snippet,
+)}
+  <div class="setting-row">
+    <div>
+      <strong>{label}</strong>
+      <p>{description}</p>
+    </div>
+    <div class="controls">{@render controls()}</div>
+  </div>
+{/snippet}
+
+{#if active}
+  <div class="settings-body">
+    <div class="settings-page">
+      <aside data-settings-sidebar aria-label={t("settings.page.groups")}>
+        <h1>{t("shell.nav.settings")}</h1>
+        <nav aria-label={t("settings.page.groups")}>
+          <a class="group" href="#/settings/data" aria-current="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 7h18v14H3zM3 3h18v4H3zM9 12h6" />
+            </svg>
+            <span>
+              <strong>{t("settings.page.data")}</strong><small>
+                {t("settings.page.group_description")}
+              </small>
+            </span>
+          </a>
+        </nav>
+        <div class="return">
+          <Button label={returnLabel} onclick={onreturn} />
+        </div>
+      </aside>
+      <section class="settings-content" aria-labelledby="settings-data-title">
+        <h2 id="settings-data-title" bind:this={heading} tabindex="-1">
+          {t("settings.page.data")}
+        </h2>
+        <p class="lead">{t("settings.page.lead")}</p>
+        <Tabs
+          label={t("settings.page.tabs")}
+          tabs={[{ id: "backup", label: t("settings.backup.tab") }]}
+        >
+          {#snippet panel()}
+            <section class="block" aria-label={t("settings.vault.title")}>
+              <h3>{t("settings.vault.title")}</h3>
+              {#snippet path()}
+                {@const value = sample?.folder() ?? vaultFolder}
+                <strong class="path" title={value ?? undefined}>
+                  {value ? middlePath(value) : t("settings.backup.never")}
+                </strong>
+              {/snippet}
+              {@render settingRow(
+                t("settings.vault.folder"),
+                t("settings.vault.description"),
+                path,
+              )}
+            </section>
+            {#if sample}
+              <section class="block" aria-label={t("settings.backup.title")}>
+                <h3>{t("settings.backup.title")}</h3>
+                {#if backupPaused}
+                  <p role="status">{t("shell.vault.missing_hint")}</p>
+                {/if}
+                {#if rows.length > 0}
+                  <div
+                    class="backup-card"
+                    data-state={backupState}
+                    data-backup-card
+                    role="status"
+                  >
+                    {@render marker(backupState, true)}
+                    <div class="summary">
+                      <strong>
+                        {t(`settings.backup.card.${backupState}`)}
+                      </strong>
+                      <span>
+                        {statusRow.listing.coverage
+                          ? t(`settings.backup.detail.${backupState}`, {
+                              date: coverageDate(statusRow),
+                            })
+                          : t("settings.backup.detail.empty")}
+                      </span>
+                    </div>
+                    <div class="controls">
+                      {#if backupState === "pending"}
+                        <Button
+                          label={t("settings.backup.now")}
+                          disabled={backupDisabled}
+                          onclick={() => beginBackup(statusRow)}
+                        />
+                      {:else if backupState === "failed"}
+                        <Button
+                          label={t("settings.backup.retry")}
+                          disabled={backupDisabled}
+                          onclick={() => {
+                            if (
+                              job?.status.phase === "failed" &&
+                              job.intent.kind === "backup" &&
+                              scopeKey(job.intent.row.scope) ===
+                                scopeKey(statusRow.scope)
+                            )
+                              jobAction("retry");
+                            else beginBackup(statusRow);
+                          }}
+                        />
+                        <Button
+                          label={t("settings.backup.change_destination")}
+                          onclick={() => void changeDestination()}
+                        />
+                      {/if}
+                    </div>
+                  </div>
+                  <div
+                    class="coverage"
+                    role="table"
+                    aria-label={t("settings.backup.coverage")}
+                  >
+                    <div class="coverage-row coverage-header" role="row">
+                      <span role="columnheader">
+                        {t("settings.backup.scope")}
+                      </span>
+                      <span role="columnheader">
+                        {t("settings.backup.latest")}
+                      </span>
+                      <span role="columnheader">
+                        {t("settings.backup.state")}
+                      </span>
+                      <span
+                        role="columnheader"
+                        aria-label={t("settings.backup.actions")}
+                      ></span>
+                    </div>
+                    {#each rows as row (scopeKey(row.scope))}
+                      <div class="coverage-row" role="row">
+                        <span role="cell"><strong>{row.title}</strong></span>
+                        <span role="cell" class="when">
+                          {coverageDate(row)}
+                        </span>
+                        <span role="cell" class="state">
+                          {@render marker(row.listing.state)}{t(
+                            `settings.backup.state.${row.listing.state}`,
+                          )}
+                        </span>
+                        <span role="cell">
+                          <Button
+                            label={t("settings.backup.now")}
+                            disabled={row.listing.state === "running" ||
+                              backupDisabled}
+                            onclick={() => beginBackup(row)}
+                          />
+                        </span>
+                      </div>
+                    {/each}
+                  </div>
+                {/if}
+
+                {#snippet location()}
+                  <strong
+                    class="path"
+                    data-backup-destination
+                    title={destination || undefined}
+                  >
+                    {destination
+                      ? middlePath(destination)
+                      : t("settings.backup.ask_destination")}
+                  </strong>
+                  <Button
+                    label={t("settings.backup.change_destination")}
+                    busy={settingBusy}
+                    onclick={() => void changeDestination()}
+                  />
+                {/snippet}
+                {@render settingRow(
+                  t("settings.backup.destination"),
+                  t("settings.backup.destination_description"),
+                  location,
+                )}
+                {#snippet generations()}
+                  <strong>
+                    {t("settings.backup.retention_count", {
+                      count: PARAMS.goi.the_he_sao_luu,
+                    })}
+                  </strong>
+                {/snippet}
+                {@render settingRow(
+                  t("settings.backup.retention"),
+                  t("settings.backup.retention_description"),
+                  generations,
+                )}
+                {#snippet journalControl()}
+                  <Switch
+                    label={t("settings.backup.journal")}
+                    bind:checked={journal}
+                    hideLabel
+                    disabled={settingBusy || loading}
+                    onchange={(value: boolean) => void changeJournal(value)}
+                  />
+                {/snippet}
+                {@render settingRow(
+                  t("settings.backup.journal"),
+                  t("settings.backup.journal_description"),
+                  journalControl,
+                )}
+                {#snippet recover()}
+                  <span bind:this={restoreButton}>
+                    <Button
+                      label={t("settings.restore.entry")}
+                      disabled={loading || !!polling || submitBusy}
+                      onclick={() => startRestore()}
+                    />
+                  </span>
+                {/snippet}
+                {@render settingRow(
+                  t("settings.restore.confirm"),
+                  t("settings.restore.description"),
+                  recover,
+                )}
+              </section>
+            {/if}
+          {/snippet}
+        </Tabs>
+      </section>
+    </div>
+    {#if sample}
+      <section class="statusbar" aria-label={t("settings.page.status")}>
+        <span>
+          {t(settingBusy ? "settings.page.saving" : "settings.page.saved")}
+        </span>
+        {#if destination || !journal}
+          <span>
+            {t("settings.page.changed", {
+              count: Number(!!destination) + Number(!journal),
+            })}
+          </span>
+        {/if}
+        {#if rows.length}
+          {#if job}
+            <button
+              bind:this={jobToggle}
+              type="button"
+              aria-expanded={!minimized}
+              onclick={() => {
+                minimized = !minimized;
+              }}
+            >
+              {@render marker(backupState)}{minimized
+                ? jobTitle
+                : t(`settings.backup.state.${backupState}`)}
+            </button>
+          {:else}
+            <span role="status">
+              {@render marker(backupState)}{t(
+                `settings.backup.state.${backupState}`,
+              )}
+            </span>
+          {/if}
+        {/if}
+      </section>
+    {/if}
+  </div>
+{:else if job || backupState === "failed"}
+  <section
+    class="statusbar outside-status"
+    aria-label={t("settings.page.status")}
+  >
+    {#if job}
+      <button
+        bind:this={jobToggle}
+        type="button"
+        aria-expanded={!minimized}
+        onclick={() => {
+          minimized = !minimized;
+        }}
+      >
+        {@render marker(backupState)}{minimized
+          ? jobTitle
+          : t(`settings.backup.state.${backupState}`)}
+      </button>
+    {:else}
+      <span role="status">
+        {@render marker(backupState)}{t(`settings.backup.state.${backupState}`)}
+      </span>
+    {/if}
+  </section>
+{/if}
+
+{#if job && !minimized}
+  <div class="job-slot">
+    <BackgroundJob
+      title={jobTitle}
+      status={job.status.phase === "running" && job.intent.kind === "restore"
+        ? t("settings.job.verifying")
+        : t(`settings.job.${job.status.phase}`, {
+            count: job.status.item_count,
+          })}
+      running={job.status.phase === "running"}
+      failed={job.status.phase === "failed"}
+      message={jobError?.message ??
+        (polling
+          ? t(
+              job.intent.kind === "restore"
+                ? "settings.job.keeps_vault"
+                : "settings.job.keep_writing",
+            )
+          : undefined)}
+      onminimize={() => void minimize()}
+      ondismiss={!polling && jobError && jobError.action !== "close"
+        ? () => {
+            job = null;
+          }
+        : undefined}
+    >
+      {#snippet actions()}
+        {#if jobError}
+          <Button
+            label={jobError.label}
+            busy={submitBusy}
+            disabled={jobError.action === "retry" &&
+              job?.intent.kind === "backup" &&
+              backupPaused}
+            onclick={() => jobAction(jobError.action)}
+          />
+        {:else if polling && job?.intent.kind === "backup"}
+          <Button
+            label={t("settings.common.cancel")}
+            busy={cancelling}
+            onclick={() => void cancelJob()}
+          />
+        {:else if !polling}
+          <Button
+            label={t("settings.common.close")}
+            onclick={() => {
+              job = null;
+            }}
+          />
+        {/if}
+      {/snippet}
+    </BackgroundJob>
+  </div>
+{/if}
+
+{#if settingsError}
+  {@const presentation = backupError(settingsError)}
+  <Dialog bind:open={errorOpen} title={t("settings.backup.error_title")}>
+    <p role="alert">{presentation.message}</p>
+    {#snippet footer()}
+      <Button
+        variant="primary"
+        label={polling ? t("settings.backup.retry") : presentation.label}
+        onclick={() => {
+          errorOpen = false;
+          if (polling) {
+            minimized = true;
+            void tick().then(() => {
+              minimized = false;
+            });
+          } else if (presentation.action === "choose") void changeDestination();
+          else if (presentation.action === "retry") void refresh();
+        }}
+      />
+    {/snippet}
+  </Dialog>
+{/if}
+
+<RestoreDialog
+  bind:open={restoreOpen}
+  generations={libraryRow.listing.generations}
+  {restored}
+  {backupDisabled}
+  onrestore={(generation: BackupGeneration) =>
+    void submit({
+      kind: "restore",
+      directory: generation.directory,
+      folder: restoreFolder,
+    })}
+  onbackup={() => beginBackup(libraryRow)}
+  {onopen}
+  onclose={() => {
+    restored = null;
+    restoreButton?.querySelector("button")?.focus();
+  }}
+/>
+
+<style>
+  .settings-body {
+    container-type: inline-size;
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    block-size: calc(100dvh - var(--frame-height));
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: var(--font-size-body) / var(--line-height-body) var(--font-ui);
+  }
+
+  .settings-page {
+    flex: 1;
+    min-block-size: 0;
+    display: flex;
+  }
+
+  aside {
+    box-sizing: border-box;
+    flex: 0 0 calc(3 * var(--space-8) + var(--space-7) + var(--space-2));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-5) calc(var(--space-3) + var(--space-1) / 2)
+      calc(var(--space-3) + var(--space-1) / 2);
+    border-inline-end: var(--border-width) solid var(--color-line);
+    background: color-mix(in srgb, var(--color-bg) 95%, var(--color-text));
+  }
+
+  h1,
+  h2 {
+    margin: 0;
+    font-family: var(--font-writing);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.15;
+  }
+
+  h1 {
+    margin-inline: var(--space-2);
+    font-size: calc(
+      var(--font-size-page-title) - var(--space-2) - var(--space-1) / 2
+    );
+  }
+
+  h2 {
+    font-size: calc(var(--font-size-page-title) - var(--space-3) / 2);
+    outline: 0;
+  }
+
+  .group {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--space-2) + var(--space-1) / 2);
+    box-sizing: border-box;
+    min-block-size: calc(var(--space-7) + var(--space-1) / 2);
+    padding: calc(var(--space-3) / 2) calc(var(--space-2) + var(--space-1) / 2);
+    border-radius: var(--radius-control);
+    box-shadow: inset calc(var(--space-3) / 4) 0 var(--color-accent);
+    background: var(--color-paper);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .group svg {
+    inline-size: calc(var(--space-4) + var(--space-1));
+    block-size: calc(var(--space-4) + var(--space-1));
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+  }
+
+  .group small,
+  .summary span {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+  }
+
+  .return {
+    margin-block-start: auto;
+  }
+  .group:focus-visible,
+  .statusbar button:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+  }
+
+  .settings-content {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: auto;
+    padding: calc(var(--space-5) + var(--space-1))
+      calc(var(--space-6) + var(--space-2))
+      calc(var(--space-8) + var(--space-7));
+  }
+
+  .lead {
+    margin: var(--space-2) 0 calc(var(--space-4) + var(--space-1) / 2);
+    max-inline-size: calc(10 * var(--space-8));
+    color: var(--color-text-muted);
+  }
+
+  .block {
+    max-inline-size: calc(13 * var(--space-8) + 2 * var(--space-6));
+    margin-block-start: var(--space-5);
+  }
+
+  h3 {
+    margin: 0 0 var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+  }
+
+  .setting-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+    align-items: center;
+    gap: calc(var(--space-4) + var(--space-1) / 2);
+    padding: var(--space-3) 0 var(--space-3)
+      calc(var(--space-3) + var(--space-1) / 2);
+    border-block-end: var(--border-width) solid var(--color-line);
+  }
+
+  .setting-row p {
+    margin: calc(var(--space-1) / 2) 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  .path {
+    max-inline-size: calc(4 * var(--space-8));
+    overflow-wrap: anywhere;
+  }
+
+  .backup-card {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--space-3) + var(--space-1) / 2);
+    margin-block-start: var(--space-2);
+    padding: calc(var(--space-3) + var(--space-1) / 2) var(--space-4);
+    border: var(--selected-ring-width) solid var(--color-accent);
+    border-radius: var(--space-3);
+    background: var(--color-paper);
+  }
+
+  .backup-card[data-state="pending"] {
+    border-color: var(--color-line);
+  }
+  .backup-card[data-state="failed"] {
+    border-color: var(--color-error);
+    background: var(--color-error-bg);
+  }
+  .summary {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .mark {
+    flex: none;
+    color: var(--color-accent);
+    font-weight: var(--font-weight-strong);
+  }
+
+  .mark[data-state="failed"] {
+    color: var(--color-error);
+  }
+  .mark.large {
+    display: grid;
+    place-items: center;
+    inline-size: calc(var(--space-6) + var(--space-1) / 2);
+    block-size: calc(var(--space-6) + var(--space-1) / 2);
+    border-radius: var(--radius-pill);
+    color: var(--color-on-accent);
+    background: var(--color-accent);
+  }
+
+  .mark.large[data-state="pending"] {
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .mark.large[data-state="failed"] {
+    border-radius: calc(var(--space-3) / 2);
+    background: var(--color-error);
+    color: var(--color-paper);
+  }
+
+  .coverage {
+    margin-block-start: var(--space-3);
+  }
+  .coverage-row {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1fr) minmax(
+        0,
+        calc(2 * var(--space-8) + var(--space-7) + var(--space-2))
+      )
+      minmax(0, calc(2 * var(--space-8) + var(--space-5) + var(--space-1) / 2))
+      minmax(
+        0,
+        calc(
+          var(--space-8) + var(--space-7) + var(--space-2) + var(--space-1) / 2
+        )
+      );
+    box-sizing: border-box;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: calc(var(--space-6) + var(--space-3));
+    padding: var(--space-1) var(--space-1) var(--space-1)
+      calc(var(--space-3) + var(--space-1) / 2);
+    border-block-end: var(--border-width) solid var(--color-line);
+    font-size: var(--font-size-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .coverage-header {
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
+    min-block-size: calc(var(--space-6) - var(--space-1) / 2);
+    color: var(--color-text-muted);
+    font-weight: var(--font-weight-strong);
+  }
+
+  .when {
+    color: var(--color-text-muted);
+  }
+  .state {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .job-slot {
+    position: fixed;
+    z-index: 2;
+    inset-inline-end: calc(var(--space-4) + var(--space-1));
+    inset-block-end: calc(var(--space-6) + var(--space-3));
+    inline-size: min(
+      calc(4 * var(--space-8) + var(--space-7) + var(--space-1)),
+      calc(100vw - 2 * var(--space-5))
+    );
+  }
+
+  .statusbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    box-sizing: border-box;
+    min-block-size: calc(var(--space-6) - var(--space-1) / 2);
+    padding-inline: var(--space-4);
+    border-block-start: var(--border-width) solid var(--color-line);
+    font-size: var(--font-size-label);
+  }
+
+  .outside-status {
+    position: fixed;
+    inset-inline-end: calc(var(--space-4) + var(--space-1));
+    inset-block-end: 0;
+    z-index: 2;
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-control) var(--radius-control) 0 0;
+    background: var(--color-paper);
+    color: var(--color-text);
+    font: var(--font-size-label) / var(--line-height-label) var(--font-ui);
+  }
+
+  .statusbar span,
+  .statusbar button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .statusbar button {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  @container (width < 1080px) {
+    .coverage-row {
+      grid-template-columns:
+        minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr)
+        auto;
+    }
+  }
+
+  @container (width < 840px) {
+    .settings-page {
+      flex-direction: column;
+      overflow: auto;
+    }
+    aside {
+      flex: none;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      border-inline-end: none;
+      border-block-end: var(--border-width) solid var(--color-line);
+    }
+    aside nav {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+    .return {
+      margin: 0;
+    }
+    .settings-content {
+      flex: none;
+      overflow: visible;
+      padding: var(--space-5) var(--space-4) var(--space-7);
+    }
+  }
+
+  @container (width < 540px) {
+    .coverage-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .coverage-header {
+      padding-block: var(--space-2);
+    }
+    .setting-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2);
+    }
+    .controls {
+      justify-content: flex-start;
+    }
+    .backup-card {
+      flex-wrap: wrap;
+    }
+  }
+</style>

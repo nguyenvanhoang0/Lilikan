@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md` | Hợp đồng | 49–52 | 32 |
 | 2 | `docs/phieu/P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md` | Miền hỗ trợ › khối Đã chốt 18/12 | 61–69 | 220 |
-| 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 33–41 | 33–41 | 440 |
+| 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 33–41 | 33–41 | 433 |
 | 4 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | Thẻ việc nền | 231–254 | 164 |
 | 5 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | Bảng lỗi | 255–275 | 350 |
 
@@ -30,8 +30,9 @@ Màn Cài đặt › Dữ liệu chạy trên lệnh thật: Sao lưu ngay tạo
 ## Hợp đồng
 
 - Lệnh `vault_backup_now`, `vault_backup_list`, `vault_backup_restore`, `vault_job_status`, `vault_job_cancel`, `cfg_local_get`, `cfg_local_set` như P-B24 và `lenh_nen_v0.toml`.
-- Nơi lưu: thiết lập máy `backup.destination`; rỗng thì không gửi đích để adapter mở hộp chọn. Chu kỳ hỏi tiến độ `[goi] chu_ky_hoi_tien_do`.
+- Nơi lưu: thiết lập máy `backup.destination`; rỗng thì không gửi đích để adapter mở hộp chọn. «Đổi nơi lưu…» mở hộp chọn bằng `vault_folder_pick` (đã có ở adapter, ghi vào `lenh_nen_v0.toml` 18/12), rồi ghi `backup.destination` qua `cfg_local_set`. Chu kỳ hỏi tiến độ `[goi] chu_ky_hoi_tien_do`.
 - Lỗi hiện theo bảng lỗi B4 và khóa `loi.<mã>.<lý do>`.
+- Sao lưu chỉ công bố được khi mọi mô-đun có dữ liệu trong phạm vi đã có codec gói (quy tắc 18/12 ở `phieu-viec.md`); thiếu codec thì lõi báo `io.unreadable` «Missing module exchange record», thẻ hiện câu riêng của lý do này, không có nút Thử lại.
 
 ## Miền hỗ trợ
 

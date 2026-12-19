@@ -13,6 +13,8 @@
     writeHref?: string;
     inSearch?: boolean;
     inStudio?: boolean;
+    settingsHref?: string;
+    inSettings?: boolean;
     vaultClosed?: boolean;
     position?: "left" | "right" | "top" | "bottom";
   }
@@ -24,6 +26,8 @@
     writeHref,
     inSearch = false,
     inStudio = false,
+    settingsHref,
+    inSettings = false,
     vaultClosed = false,
     position = "left",
   }: Props = $props();
@@ -108,18 +112,13 @@
     )}
     <span class="spacer"></span>
   {/if}
-  <button
-    type="button"
-    class="item"
-    aria-disabled="true"
-    aria-label={t("shell.nav.settings")}
-    title={t("shell.nav.settings")}
-  >
-    {@render icon(
-      "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1",
-    )}
-    <span data-nav-label>{t("shell.nav.settings")}</span>
-  </button>
+  {@render navItem(
+    vaultClosed ? undefined : settingsHref,
+    inSettings,
+    t("shell.nav.settings"),
+    t("shell.nav.settings"),
+    "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1",
+  )}
   {#if vaultClosed}
     <button
       type="button"

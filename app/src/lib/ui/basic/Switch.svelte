@@ -5,6 +5,7 @@
     // Nhãn đã dịch bởi nơi gọi qua t().
     label: string;
     checked?: boolean;
+    hideLabel?: boolean;
     disabled?: boolean;
     onchange?: (checked: boolean) => void;
   }
@@ -12,6 +13,7 @@
   let {
     label,
     checked = $bindable(false),
+    hideLabel = false,
     disabled = false,
     onchange,
   }: Props = $props();
@@ -27,11 +29,12 @@
   class="switch"
   role="switch"
   aria-checked={checked}
+  aria-label={hideLabel ? label : undefined}
   {disabled}
   onclick={toggle}
 >
   <span class="track" aria-hidden="true"><span class="thumb"></span></span>
-  <span class="label">{label}</span>
+  {#if !hideLabel}<span class="label">{label}</span>{/if}
 </button>
 
 <style>
