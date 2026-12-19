@@ -51,7 +51,7 @@ MHT-02, MHT-05.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Kiểm trùng trước khi ghi, cờ thay
 - [ ] Bộ kiểm đầy đủ, Bàn giao
@@ -66,3 +66,14 @@ MHT-02, MHT-05.
 Tự đặt tên mới cho tệp; giao diện; adapter.
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 2/2 mục phiếu**, thêm 1/1 mục `ma-rust`. Đọc các mục của P-A39 để lập kế hoạch, `phieu-viec.md` phần Bàn giao và Phiếu Cơ chế để theo mẫu, `SO_HUU.toml` để đối chiếu phạm vi, mẫu PR để mở nháp và hai mục `vault_export`, `conflict.state` trong danh mục để đối chiếu hợp đồng. Đọc đoạn liên quan trong `export/mod.rs`, `export/tests.rs`, ca tệp trùng trong `export/files.rs` và đoạn chạy/thử lại ở `jobs.rs` để xác định ca đỏ. Xem kiểu `AppError` ở `common/error.rs` và ca lỗi định danh ở `import/tests.rs` để kiểm cách trả chi tiết JSON.
+- **Đã xong** Nhận phiếu (commit `7f71557`) và nộp kế hoạch trên PR nháp.
+- **Kiểm** Cổng `bat-dau` trên `96d0bf6` đạt. `git diff --check` đạt. Phiên kế hoạch chưa chạy bộ thử.
+- **Còn mở** Chờ xác nhận kế hoạch trước khi chạy ca đỏ và sửa lõi. P-A39 mở khóa P-B51.
+- **Tiêu hao** Hạn mức 5 giờ và đỉnh ngữ cảnh chưa có số liệu. Số phiên 1.
+
+**Câu hỏi cho chủ dự án**
+
+- Đề nghị TL chốt `allow_replace` cho `vault_export`. Nếu tệp đổi băm từ lúc báo trùng tới lúc xác nhận, đề nghị hỏi lại. Với việc đã `done` và đã giải phóng snapshot, đề nghị xuất lại bằng ID mới.
+- Phiếu gọi `detail.files`, trong khi hợp đồng dùng `AppError.detail` dạng chuỗi. Đề nghị mã hóa đối tượng có khóa `files` vào chuỗi JSON và giữ danh mục lỗi hiện hành.
