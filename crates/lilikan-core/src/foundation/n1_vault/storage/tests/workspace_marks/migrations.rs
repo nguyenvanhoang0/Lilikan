@@ -239,3 +239,66 @@ fn migration_failure_between_create_and_seed_leaves_legacy_schema() {
     let retried = Vault::open(&directory.0).unwrap();
     assert_eq!(recorded_mark(&retried), Some(0));
 }
+
+// Nghiệm thu P-A38 ca 9: gieo khóa từ rowid của kho cũ, rồi ghi tiếp và thử sửa revision.
+#[test]
+fn p_a38_migrates_legacy_write_order_and_keeps_revision_immutable() {
+    use crate::{
+        common::id::{ContextId, DocId},
+        foundation::{n3_editor::DocTarget, n4_versions::write_fixture_revisions},
+    };
+    use uuid::Uuid;
+
+    let directory = TempDir::new();
+    let connection = legacy_with_sample(&directory, None, None);
+    let second = Uuid::from_u128(1);
+    connection
+        .execute(
+            "INSERT INTO doc_revisions (rowid, revision_id, doc_id, version_id, context_id,
+                                    content_key, parent_revision_id, save_kind, saved_utc_ms)
+         SELECT 50, ?1, doc_id, version_id, context_id, content_key, revision_id, 'manual', 1
+         FROM doc_revisions",
+            [second.as_bytes()],
+        )
+        .unwrap();
+    let target = connection
+        .query_row("SELECT context_id, doc_id FROM doc_heads", [], |row| {
+            Ok(DocTarget {
+                context_id: ContextId::from_bytes(row.get(0)?),
+                doc_id: DocId::from_bytes(row.get(1)?),
+            })
+        })
+        .unwrap();
+    drop(connection);
+
+    let reopened = Vault::open(&directory.0).unwrap();
+    let sequence = |db: &Connection, id: Uuid| -> rusqlite::Result<i64> {
+        db.query_row(
+            "SELECT write_seq FROM doc_revisions WHERE revision_id = ?1",
+            [id.as_bytes()],
+            |row| row.get(0),
+        )
+    };
+    let old = reopened
+        .read(DbFile::Workspace, |db| {
+            let first = Uuid::from_u128(0x16);
+            assert!(sequence(db, first)? < sequence(db, second)?);
+            Ok(sequence(db, second)?)
+        })
+        .unwrap();
+    let next = Uuid::from_u128(2);
+    write_fixture_revisions(&reopened, target, &[(next, "manual", 1)], false);
+    reopened
+        .write(DbFile::Workspace, |tx| {
+            assert!(sequence(tx, next)? > old);
+            let failure = tx
+                .execute(
+                    "UPDATE doc_revisions SET write_seq = write_seq + 1 WHERE revision_id = ?1",
+                    [next.as_bytes()],
+                )
+                .unwrap_err();
+            assert!(failure.to_string().contains("revision bất biến"));
+            Ok(())
+        })
+        .unwrap();
+}

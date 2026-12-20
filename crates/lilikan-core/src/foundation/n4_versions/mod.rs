@@ -22,6 +22,9 @@ pub use retention::{HistoryCleanup, prune_history};
 #[cfg(test)]
 mod tests;
 
+#[cfg(test)]
+pub(crate) use tests::write_fixture_revisions;
+
 use rusqlite::{Connection, OptionalExtension, Row, Transaction, params};
 use serde_json::Value;
 use uuid::Uuid;
