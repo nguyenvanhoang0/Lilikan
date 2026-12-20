@@ -59,7 +59,7 @@ MHT-02, MHT-05.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Cha, ngữ cảnh nhập, sao chép
 - [ ] Bộ kiểm đầy đủ, Bàn giao
@@ -74,3 +74,10 @@ MHT-02, MHT-05.
 Codec M9, M10 (P-M36, P-M38); giao diện xem trước.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 5/5 mục phiếu và 1/1 mục Rust. Đọc thêm các mục Mục tiêu đến Không làm của P-A45 để lập kế hoạch, khung Bàn giao và quy tắc Phiếu Cơ chế trong `phieu-viec.md`, mẫu PR và dòng sở hữu N1 để xác nhận phạm vi. Đối chiếu các dòng tra cứu trong bốn danh mục cùng các đoạn xử lý lô, ánh xạ, xem trước, biên nhận, chữ ký codec và ca tiếp tục trong N1 để xác định chỗ dự kiến ca đỏ.
+- **Đã xong** Nhận phiếu ở commit `fd3c603` và [nộp kế hoạch cho bảy ca](https://github.com/nguyenvanhoang0/Lilikan/pull/469#issuecomment-7880117926).
+- **Kiểm** Cổng `bat-dau` và kiểm nhận trên GitHub đạt. Đã đọc quyết định trong phiếu và kiểm PR trước khi nộp kế hoạch. Phiên tiếp tục sẽ chạy ca đỏ, sửa bất biến và đối chiếu hành vi đã chốt.
+- **Còn mở** Chờ «Xác nhận kế hoạch» trên PR #469 trước khi làm các ca và triển khai.
+- **Tiêu hao** 1 phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo.
+- **Câu hỏi cho chủ dự án** Với biên nhận theo cha, đề xuất giữ dấu từng con nội bộ để tiếp tục lô P-A26. Với bản sao có nhiều tham chiếu, đề xuất chỉ đổi ID thuộc nhánh sao chép đã khai.
