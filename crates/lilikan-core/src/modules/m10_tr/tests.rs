@@ -22,6 +22,7 @@ use crate::{
     },
 };
 
+mod codec;
 mod fixture;
 use fixture::Fixture;
 

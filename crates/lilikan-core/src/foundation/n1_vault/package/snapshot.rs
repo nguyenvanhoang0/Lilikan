@@ -206,7 +206,7 @@ pub(super) fn collect(
         }
     }
 
-    verify_module_objects(conn, &selection.objects, &module_ids, codecs)?;
+    verify_module_objects(conn, &selection.objects, &home_scopes, &module_ids, codecs)?;
     collect_documents(conn, &documents, &home_scopes, history, &mut snapshot)?;
     if matches!(scope, PackageScope::Library | PackageScope::Story(_)) {
         collect_archive(conn, &selection.objects, &mut snapshot)?;
@@ -285,6 +285,7 @@ fn collect_archive(
 fn verify_module_objects(
     conn: &Connection,
     selected: &BTreeSet<Uuid>,
+    scopes: &BTreeSet<Uuid>,
     captured: &BTreeSet<(String, Uuid)>,
     codecs: &CodecRegistry<'_>,
 ) -> Result<(), AppError> {
@@ -317,6 +318,28 @@ fn verify_module_objects(
                 "missing_codec"
             };
             missing.entry(owner_part.to_owned()).or_insert(reason_key);
+        }
+    }
+    // tr_sources không có dòng riêng trong objects nên kiểm thẳng theo phạm vi gói.
+    if codecs.get("m10_tr").is_none() {
+        let missing_binding: Option<[u8; 16]> = conn
+            .query_row(
+                "SELECT ts.source_binding_id
+                 FROM tr_sources ts
+                 JOIN contexts c ON c.context_id = ts.context_id
+                 WHERE ts.translated_doc_id IN (SELECT unhex(value) FROM json_each(?1))
+                   AND c.scope_id IN (SELECT unhex(value) FROM json_each(?2))
+                 ORDER BY ts.source_binding_id
+                 LIMIT 1",
+                rusqlite::params![uuid_list(selected), uuid_list(scopes)],
+                |row| row.get(0),
+            )
+            .optional()?;
+        if let Some(id) = missing_binding {
+            first_missing_id.get_or_insert(Uuid::from_bytes(id));
+            missing
+                .entry("m10_tr".to_owned())
+                .or_insert("missing_codec");
         }
     }
     if let Some(id) = first_missing_id {
