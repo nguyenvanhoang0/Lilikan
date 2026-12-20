@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md) (mục tiêu theo Truyện đọc bảng mới; ca «một phiên viết ở A rồi B» đang chờ trên #475), danh sách phiên lọc theo Truyện của M8 (phiếu sau), lệnh Tauri Hành trình (P-B44, dự kiến).
 - **Bản sửa của** [P-C17](P-C17-tong-phien-da-chot-va-do-phu.md) (đã gộp #461). Theo Quyết định TL trên #475 (20/12 19:11, điểm 2): `act_session_day_totals` khóa theo (phiên, ngày), không có phạm vi, mà một phiên có thể viết ở Truyện A rồi B (`observe_doc_change` không khép phiên), nên đọc theo `act_sessions.scope_id` tính phút ở B vào A. Chủ dự án đồng ý mở phiếu 20/12 20:10.
 
-- **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-C17](P-C17-tong-phien-da-chot-va-do-phu.md) đã gộp 20/12, #461); **Mở khóa** [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md) (ca phiên chạm hai Truyện)
 
 ## Mục lục đọc
@@ -70,7 +70,7 @@ Một phiên viết 20 phút tích cực ở Truyện A rồi mở Doc của Tru
 ## Nghiệm thu
 
 - [x] Tám ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
-- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #485, Hà Đạt vòng 1, CI 5/5, gộp aaa6943 20/12).
 
 ## Không làm
 
