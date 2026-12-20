@@ -8,7 +8,7 @@
   
   Lần thứ ba thì xanh. P-B37 từng ghi main 2a184c3 đỏ một lần ở `initializes_and_reopens_without_reapplying_migrations` cùng kiểu.
 
-- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
