@@ -350,6 +350,16 @@ impl Editor {
     /// Lưu sau khi kiểm quyền và mốc gốc. Nội dung sai schema trả `input.invalid`.
     /// Mốc cũ trả `conflict.stale`, mã quyền sai trả `conflict.edit_rights`.
     pub fn ed_doc_save(&self, req: EdDocSaveReq) -> Result<EdDocSaveRes, AppError> {
+        self.ed_doc_save_with_hooks(req, &[])
+    }
+
+    /// Lưu và báo phần sở hữu đang nhận dò khi nội dung đổi, trong cùng giao dịch.
+    /// Giữ nguyên lỗi của lệnh lưu hoặc của điểm nối làm giao dịch quay lui.
+    pub fn ed_doc_save_with_hooks(
+        &self,
+        req: EdDocSaveReq,
+        hooks: &[&dyn anchor::AnchorSaveHook],
+    ) -> Result<EdDocSaveRes, AppError> {
         // Giữ quyền tới khi commit xong để một khung khác không nhận quyền giữa lần lưu.
         let grant = self.lock_grant()?;
         if !grant.as_ref().is_some_and(|grant| {
@@ -358,7 +368,7 @@ impl Editor {
             return Err(AppError::new("conflict.edit_rights"));
         }
         self.vault
-            .write(DbFile::Workspace, |tx| self.save_doc(tx, req))
+            .write(DbFile::Workspace, |tx| self.save_doc(tx, req, hooks))
     }
 
     /// Giữ quyền sửa đến khi giao dịch khôi phục xong, rồi thu quyền cũ của đúng Doc và nhánh.
@@ -382,7 +392,12 @@ impl Editor {
             .map_err(|_| AppError::new("internal.bug").with_detail("Edit rights mutex poisoned"))
     }
 
-    fn save_doc(&self, tx: &Transaction<'_>, req: EdDocSaveReq) -> Result<EdDocSaveRes, AppError> {
+    fn save_doc(
+        &self,
+        tx: &Transaction<'_>,
+        req: EdDocSaveReq,
+        hooks: &[&dyn anchor::AnchorSaveHook],
+    ) -> Result<EdDocSaveRes, AppError> {
         Self::write_doc(
             tx,
             DocWrite {
@@ -393,6 +408,7 @@ impl Editor {
                 content: req.content,
             },
             true,
+            hooks,
             utc_now,
         )
     }
@@ -401,6 +417,7 @@ impl Editor {
         tx: &Transaction<'_>,
         req: DocWrite,
         allow_main_tip: bool,
+        hooks: &[&dyn anchor::AnchorSaveHook],
         now: impl FnOnce() -> Result<UtcMs, AppError>,
     ) -> Result<EdDocSaveRes, AppError> {
         read_context_scope(tx, req.target.context_id)?;
@@ -460,6 +477,7 @@ impl Editor {
                 now,
             )?;
             record_content_write(tx, req.target, scope_id, revision_id, req.op_id, now)?;
+            anchor::scan_saved_doc(tx, &current, revision_id, blob.key(), now, hooks)?;
             revision_id
         } else {
             current.revision_id

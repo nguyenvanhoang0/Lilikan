@@ -68,7 +68,7 @@ Chương 1 có cảnh «Trả kiếm», phần cảnh có neo Bản văn trên �
 ## Tiến độ
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca
 - [ ] Dò ở N3 và điểm nối
 - [ ] M4 cài điểm nối, nối adapter
 - [ ] Bộ kiểm đầy đủ, Bàn giao
@@ -84,10 +84,10 @@ Bắt kịp khi bật lại `tl.lin` (cần ghi mốc đã kiểm theo Doc; phi�
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước, 8/8 mục phiếu và 1/1 mục Rust. Đọc thêm metadata và các mục nghiệp vụ của P-A47, mẫu PR và khung Bàn giao để ghi đúng quy trình. Đối chiếu mã liên quan trong danh mục, lệnh, lỗi, tham số và `SO_HUU.toml`. Tra trạng thái P-M35 để kiểm khả năng dùng lại hàm ghi việc.
-- **Đã xong** Nhận phiếu tại `b2acec8` và đăng [kế hoạch 10 ca](https://github.com/nguyenvanhoang0/Lilikan/pull/486#issuecomment-7887826978) trên PR nháp.
-- **Kiểm** Cổng bắt đầu đạt trên `7b6ad0e`, GitHub chưa có PR nhận phiếu lúc kiểm. Các ca và bộ kiểm triển khai thuộc phiên sau.
-- **Còn mở** Chờ «Xác nhận kế hoạch». Đọc thêm thân `anchor::validate_range` và các hàm trích chữ liên quan để xác định dấu biên và offset. Đọc đoạn gọi lưu ở N3 và adapter để chọn điểm thử rollback, cùng `parts::binding` để xác định cách lần gắn gốc được đọc.
-- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo trong phiên này. Số phiên 1.
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục tiếp tục, 8/8 mục phiếu và 1/1 mục Rust. Đã đọc mọi quyết định hiện có trên [PR #486](https://github.com/nguyenvanhoang0/Lilikan/pull/486). Đọc thêm checklist tự duyệt, chữ ký/fixture lưu và phần cảnh, DDL neo/cảnh/việc, cùng đoạn sinh danh mục sự kiện để viết bộ thử và xác định điểm chặn.
+- **Đã xong** Dựng ca trên mã cũ, viết dò ở N3, điểm nối M4, ghi việc qua N2 và nối adapter. Đã làm theo điều kiện duyệt về biên 2 đoạn, chèn NFD 3 scalar, cô lập ngữ cảnh, chuyển con trỏ phần cảnh và sắp UUID cho neo dùng chung. Nhánh còn nháp để kiểm xuyên suốt.
+- **Kiểm** Trên mã cũ 8 ca đỏ đúng hành vi, 3 ca hồi quy xanh. Sau khi sửa, ca rollback ở INSERT việc N2 và 20 ca hồi quy phần cảnh P-M21 đạt. `cargo fmt`, `cargo clippy --all-targets -- -D warnings`, kiểm DDL/hợp đồng, các `tools/check_*.py` và ba lệnh pnpm đạt. Các ca phát sự kiện đang đỏ vì mã chưa được đăng ký.
+- **Còn mở** `append_core_event` chỉ nhận mã trong `[event_kind]`. `tl.anchor_lost` hiện mới có ở `[rule]` v1, nên lượt lưu có neo mất bị quay lui. Cần đăng ký mã và kiểm lại các ca phát sự kiện, gồm rollback sau khi việc và sự kiện đã được ghi. Payload v1 gồm `anchor_id`, `binding_no`, `scene_ids`, `problem`.
+- **Tiêu hao** Số phiên 2. Chưa có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
 
-**Câu hỏi cho chủ dự án.** Khi tự gắn lại, M4 có cập nhật các phần cảnh đang trỏ lần gắn gốc để lượt lưu tiếp theo tìm đúng phần không? Nếu một neo được dùng ở hai cảnh, việc N2 chọn cảnh đích theo quy tắc nào? Xác nhận một lần `lost` cho neo dùng chung dù mỗi phần có việc Timeline riêng.
+**Câu hỏi cho chủ dự án.** Cho phép thêm một dòng `tl.anchor_lost` vào `[event_kind]` trong `docs/phat-trien/sqlite/danh_muc_ma.toml` ở PR này, hay TL đăng ký bằng PR riêng? Tệp danh mục nằm ngoài Phạm vi sửa.
