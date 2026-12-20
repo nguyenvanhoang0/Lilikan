@@ -18,8 +18,8 @@ use super::{
         package::{
             PackageDiagnostic, PackageManifest, PackageScope, RestoreCodecRegistry, RestorePackage,
             objects::{
-                ensure_external_objects, live_ledger_record, local_ledger_object,
-                local_module_object, reconnect_ledger_object, reconnect_module_object,
+                live_ledger_record, local_ledger_object, local_module_object,
+                reconnect_ledger_object,
             },
         },
         rebuild::rows::RestoreRows,
@@ -36,8 +36,11 @@ use crate::{
 };
 
 mod assets;
+mod children;
+mod modules;
 mod receipts;
 
+use children::{ChildResults, ParentEffects};
 use receipts::{
     CommittedItems, IDENTITY_CONFLICT, UNRESOLVED, accepted_heads, committed_items, complete,
     receipt_item, signal_index,
@@ -145,6 +148,8 @@ pub fn vault_import_with_cancel(
         deferred: Vec::new(),
         committed: CommittedItems::new(),
         created_objects: BTreeSet::new(),
+        parent_effects: ParentEffects::default(),
+        child_results: ChildResults::default(),
         module_ledger: BTreeMap::new(),
     };
     let mut batches = source.module_records.iter();
@@ -165,6 +170,7 @@ pub fn vault_import_with_cancel(
                 &request.decisions,
                 &mut import.probe,
                 &accepted,
+                codecs,
                 &|id, namespace| proof.copy_id(id, namespace),
             )?;
             // Kiểm lại ngay tại biên ghi. Lô đã bền không được tự xung đột khi tiếp tục.
@@ -214,111 +220,7 @@ pub fn vault_import_with_cancel(
             let codec = codecs
                 .get(name)
                 .ok_or_else(|| conflict(format!("Restore codec missing: {name}")))?;
-            let plan = import
-                .reconciliation
-                .as_ref()
-                .ok_or_else(|| conflict("Missing import reconciliation"))?;
-            let mut to_load = Vec::new();
-            let mut outcomes = Vec::new();
-            let mut refreshed = false;
-            for record in records {
-                let id = require_uuid(record, "id")?;
-                let key = plan.module_receipt_key(name, text(record, "kind")?, id);
-                let mapped = plan.remap_module(record, codec);
-                if let Some(item) = import.committed.get(&key) {
-                    item.require_copy_target(uuid(&mapped, "id"))?;
-                    continue;
-                }
-                let target = require_uuid(&mapped, "id")?;
-                let kind = text(&mapped, "kind")?.to_owned();
-                let local = local_module_object(tx, &mapped)?;
-                let state = local.as_ref().and_then(Object::import_state);
-                let result = if state == Some(ImportLocalState::Purged) {
-                    "keep_local"
-                } else if target != id
-                    || state == Some(ImportLocalState::Placeholder)
-                    || import.created_objects.contains(&id)
-                    || !plan.previously_had_module(record)
-                {
-                    codec.validate(&mapped)?;
-                    to_load.push(mapped);
-                    if target == id {
-                        "take_incoming"
-                    } else {
-                        "copy"
-                    }
-                } else {
-                    match codec.verify(tx, std::slice::from_ref(&mapped)) {
-                        Ok(()) => {
-                            if ensure_external_objects(
-                                tx,
-                                codec,
-                                std::slice::from_ref(&mapped),
-                                now,
-                            )? {
-                                refreshed = true;
-                                "take_incoming"
-                            } else {
-                                "reuse"
-                            }
-                        }
-                        Err(error) if error.code == "io.unreadable" => {
-                            if plan.record_decision(record) == Some(ImportDecision::KeepLocal) {
-                                "keep_local"
-                            } else {
-                                UNRESOLVED
-                            }
-                        }
-                        Err(error) => return Err(error),
-                    }
-                };
-                outcomes.push((key, result, target, kind));
-            }
-            // Chỉ codec biết thứ tự phụ thuộc. Biên nhận vẫn theo khóa nguồn.
-            let mut ledger_count = 0;
-            if !to_load.is_empty() {
-                ensure_external_objects(tx, codec, &to_load, now)?;
-                for record in &to_load {
-                    if let Some(local) = local_module_object(tx, record)? {
-                        match local.import_state() {
-                            Some(ImportLocalState::Placeholder) => {
-                                if let Some(source) = import.module_ledger.get(&local.object_id) {
-                                    let key = import.probe.compare(tx, source)?.key;
-                                    reconnect_ledger_object(tx, &local, &plan.remap(source))?;
-                                    receipt_item(
-                                        tx,
-                                        staged.job_id,
-                                        &key,
-                                        "take_incoming",
-                                        Some(local.object_id),
-                                        Some("object"),
-                                    )?;
-                                    ledger_count += 1;
-                                } else {
-                                    reconnect_module_object(tx, &local, record)?;
-                                }
-                            }
-                            Some(ImportLocalState::Purged) => {
-                                return Err(unreadable(
-                                    "Module payload also declares its object as purged",
-                                ));
-                            }
-                            _ => {}
-                        }
-                    }
-                }
-                codec.load(tx, &to_load)?;
-                codec.verify(tx, &to_load)?;
-            }
-            let processed = outcomes.len() + ledger_count;
-            for (key, result, target, kind) in outcomes {
-                receipt_item(tx, staged.job_id, &key, result, Some(target), Some(&kind))?;
-            }
-            if !to_load.is_empty() || refreshed {
-                signal_index(tx, now)?;
-                import.changed = true;
-            }
-            count = item_count(processed)?;
+            count = import.module(tx, codec, name, records, now)?;
             if let Some(count) = NonZeroU32::new(count) {
                 check_references(tx)?;
                 return Ok(JobBatch::More(count));
@@ -350,6 +252,7 @@ pub fn vault_import_with_cancel(
             import.scope_id,
             import.changed,
             now,
+            (&import.child_results, &import.parent_effects),
         )?;
         check_references(tx)?;
         Ok(JobBatch::Done {
@@ -396,6 +299,8 @@ struct ImportRun<'a> {
     deferred: Vec<&'a Value>,
     committed: CommittedItems,
     created_objects: BTreeSet<Uuid>,
+    parent_effects: ParentEffects,
+    child_results: ChildResults,
     module_ledger: BTreeMap<Uuid, &'a Value>,
 }
 
@@ -501,6 +406,8 @@ impl<'a> ImportRun<'a> {
         };
         if let Some(item) = self.committed.get(&key) {
             item.require_copy_target(target)?;
+            self.parent_effects
+                .observe(plan, original, &key, &item.result);
             return Ok(None);
         }
         let explicit = kind == "object";
@@ -596,6 +503,7 @@ impl<'a> ImportRun<'a> {
         {
             self.created_objects.insert(id);
         }
+        self.parent_effects.observe(plan, original, &key, result);
         receipt_item(tx, self.staged.job_id, &key, result, target, Some(kind))?;
         Ok(Some(changed))
     }

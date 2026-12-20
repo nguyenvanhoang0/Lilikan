@@ -1,6 +1,6 @@
 //! Kết quả từng mục và kết cục của lượt nhập ghi cùng giao dịch lô.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use rusqlite::{Transaction, params};
 use serde_json::{Value, json};
@@ -11,7 +11,11 @@ use crate::{
     foundation::n1_vault::core_events::{NewCoreEvent, append_core_event},
 };
 
-use super::{super::reconcile::AcceptedHeads, StagedImport};
+use super::{
+    super::reconcile::AcceptedHeads,
+    StagedImport,
+    children::{ChildResults, ParentEffects},
+};
 
 pub(super) const UNRESOLVED: &str = "conflict.state";
 pub(super) const IDENTITY_CONFLICT: &str =
@@ -24,6 +28,7 @@ pub(super) fn complete(
     scope_id: Option<Uuid>,
     changed: bool,
     now: UtcMs,
+    (children, effects): (&ChildResults, &ParentEffects),
 ) -> Result<Value, AppError> {
     if changed {
         signal_index(tx, now)?;
@@ -41,12 +46,17 @@ pub(super) fn complete(
         )?;
     }
     let manifest = staged.manifest();
-    let unresolved = unresolved_items(tx, staged.job_id)?;
-    let report = json!({
+    let (grouped_keys, grouped_unresolved) = children.grouped_choices(effects);
+    let mut unresolved = unresolved_items(tx, staged.job_id, &grouped_keys)?;
+    unresolved.extend(grouped_unresolved);
+    let mut report = json!({
         "scope": manifest.scope,
         "unsupported_codecs": staged.unsupported_codecs(),
         "unresolved_items": unresolved,
     });
+    if !children.is_empty() {
+        report["parent_results"] = json!(children.report());
+    }
     tx.execute(
         "INSERT INTO import_receipts
          (receipt_id, job_id, source_kind, source_name, source_hash, target_scope_id, result, imported_utc_ms)
@@ -89,7 +99,7 @@ pub(super) fn accepted_heads(
 }
 
 pub(super) struct ItemReceipt {
-    result: String,
+    pub(super) result: String,
     pub(super) target: Option<Uuid>,
 }
 
@@ -127,7 +137,11 @@ pub(super) fn committed_items(tx: &Transaction<'_>, job: Uuid) -> Result<Committ
     Ok(items.collect::<Result<_, _>>()?)
 }
 
-fn unresolved_items(tx: &Transaction<'_>, job: Uuid) -> Result<Vec<Value>, AppError> {
+fn unresolved_items(
+    tx: &Transaction<'_>,
+    job: Uuid,
+    grouped_keys: &BTreeSet<&str>,
+) -> Result<Vec<Value>, AppError> {
     let mut query = tx.prepare_cached(
         "SELECT item_key, result FROM op_item_results
          WHERE job_id = ?1 AND result IN (?2, ?3) ORDER BY item_key",
@@ -137,6 +151,9 @@ fn unresolved_items(tx: &Transaction<'_>, job: Uuid) -> Result<Vec<Value>, AppEr
     while let Some(row) = rows.next()? {
         let key: String = row.get(0)?;
         let result: String = row.get(1)?;
+        if grouped_keys.contains(key.as_str()) {
+            continue;
+        }
         let outcome = if result == UNRESOLVED {
             json!({ "code": UNRESOLVED })
         } else {

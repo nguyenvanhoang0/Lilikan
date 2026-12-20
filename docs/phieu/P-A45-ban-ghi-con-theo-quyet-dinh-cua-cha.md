@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md) (nhập lại liên kết bản dịch, chuyển từ ca 8), [P-M36](P-M36-codec-goi-tien-do-dang-ky.md) (nhập lại đích đăng, cờ mặc định), đường nhập của [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md) và [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md).
 - **Bản sửa của** Không có. Mô phỏng P-M38 ([#438](https://github.com/nguyenvanhoang0/Lilikan/pull/438) câu 1, 2) chỉ ra: quyết định nhập gắn theo ID có dòng `objects`, còn `tr_sources` (M10) và các bảng `pub_*` (M9) không có dòng `objects`; `RestoreCodec::load` không nhận quyết định nào (`codecs.rs:95-99`), hòa giải tra `object_exists` luôn sai với các bản ghi này (`reconcile.rs:81`), nên nhập lại nạp chúng như mới (vỡ chỉ mục duy nhất) và Copy giữ nguyên `id` (trùng khóa chính). Chủ dự án đồng ý 20/12 08:46.
 
-- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** — ([P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md) đã gộp 20/12, #453); **Mở khóa** P-M36
 
 ## Mục lục đọc
@@ -59,14 +59,14 @@ MHT-02, MHT-05.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Cha, ngữ cảnh nhập, sao chép
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Ca đỏ theo Bảng ca
+- [x] Cha, ngữ cảnh nhập, sao chép
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Bảy ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [x] Bảy ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -74,3 +74,10 @@ MHT-02, MHT-05.
 Codec M9, M10 (P-M36, P-M38); giao diện xem trước.
 
 ## Bàn giao
+
+- **Đã đọc** 6/6 mục bước sửa góp ý + 5/5 mục phiếu + 1/1 mục Rust. Đã đọc quyết định TL và báo cáo vòng 1. Đọc thêm đoạn hòa giải khác phiên bản và ca 2d của P-A25, đoạn bất biến và ca 8 của P-M36, khóa ngoại M9/M10, điểm nối tạo phiên bản trong bộ thử P-A25 và đường biên nhận đầu Doc của N1 để dựng ca tái hiện. Đọc bất biến P-A44 và các đoạn nối dòng giữ chỗ, ghi biên nhận để xử lý xung đột khi cập nhật `main`.
+- **Đã xong** R1 dùng khóa nguồn của đúng đầu Doc và ngữ cảnh để tra revision đích trong biên nhận lô cha. Chỉ trường phiên bản làm việc codec khai đi theo phiên bản của revision đó. Biên nhận đã commit dùng được sau mở lại kho. Tách xử lý lô codec sang `apply/modules.rs` và tích hợp chốt nối đối tượng ngoài gói của P-A44 trong cùng giao dịch. Commit sửa `ce7181e`.
+- **Kiểm** `cargo test --locked -p lilikan-core --lib working_version_on` đỏ 2/2 ở `b62820d` do `io.unreadable` tại khóa ngoại phiên bản. Cả 10 ca `parent_children` đạt sau sửa. Ca 7 khác phiên bản chạm `import.after_item_result` trong lô con, giữ đầu cha đã commit, nạp lại đúng nhóm và chỉ có một nguồn hoạt động, một biên nhận hoàn tất. Các ca cùng phiên bản, giữ máy, chưa chọn, sao chép và đối chiếu nguồn/lịch sử đều được giữ. R1 sửa ở chỗ ánh xạ đầu đã nhận. Đã đối chiếu các quyết định TL và chốt kiểm trước lô của P-A42. `quick_check.py` đạt 6/6, gồm bộ Rust toàn workspace và kiểm kiểu sinh. SQLite, hợp đồng, check/lint/định dạng giao diện đều đạt cục bộ. CI theo dõi trên PR.
+- **Còn mở** P-M38 nối codec M10. Theo quyết định TL, P-M36 ca 8 giữ `pub_target.is_default` và dòng `objects` của đích đăng, dùng kết quả hòa giải Truyện để áp cờ trong codec M9.
+- **Tiêu hao** 3 phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo.
+- **Câu hỏi cho chủ dự án** Không có câu hỏi đang mở cho P-A45.
