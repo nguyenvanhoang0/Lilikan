@@ -164,7 +164,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M33](P-M33-wiki-v1-ho-so-lien-ket-trong-doc.md) | Hợp đồng đọc Wiki v1: hồ sơ có liên kết trong một Doc | D | Đợt 3 (7F) | S | Thường | — | P-M19, P-A33 |
 | [P-M34](P-M34-codec-goi-wiki.md) | Wiki đi qua sao lưu và phục hồi: codec gói của M2 | D | Đợt 2 (2c) | M | Cơ chế | — | P-M02, P-M13, P-M14, P-M15, P-M18 |
 | [P-M35](P-M35-codec-goi-timeline.md) | Timeline đi qua sao lưu và phục hồi: codec gói của M4 | D | Đợt 3 (7C) | M | Cơ chế | — | P-M21, P-M34, P-A42, P-M20, P-A32 |
-| [P-M36](P-M36-codec-goi-tien-do-dang-ky.md) | Tiến độ và đăng kỳ đi qua sao lưu và phục hồi: codec gói của M9 | D | Đợt 3 (7E) | S | Cơ chế | — | P-M24 |
+| [P-M36](P-M36-codec-goi-tien-do-dang-ky.md) | Tiến độ và đăng kỳ đi qua sao lưu và phục hồi: codec gói của M9 | D | Đợt 3 (7E) | M | Cơ chế | — | P-A42, P-M24 |
 | [P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md) | Tiến độ: đếm theo mức đã đạt và lần đăng chưa gắn bản | D | Đợt 3 (7E) | S | Thường | — | P-M24 |
 | [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md) | Liên kết bản dịch đi qua sao lưu và phục hồi: codec gói của M10 | D | Đợt 3 (3a) | S | Cơ chế | — | P-A40, P-A42, P-M25 |
 | [P-M39](P-M39-tien-do-trung-gio-dang.md) | Tiến độ: lần đăng trùng giờ chọn đúng sự kiện mới nhất | D | Đợt 3 (7E) | S | Thẳng | — | P-M37 |

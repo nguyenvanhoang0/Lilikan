@@ -2,20 +2,23 @@
 
 - **Tạo lúc** 2026-12-18 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu và nhập gói có đích đăng, lệnh Tiến độ (P-B44, chờ phiếu này), [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md).
-- **Bản sửa của** Không có. Tách từ Chặn B4 của PR #332 (P-M24, dừng vá vòng 3) theo quyết định TL 18/12.
+- **Bản sửa của** Không có. Tách từ Chặn B4 của PR #332 (P-M24, dừng vá vòng 3) theo quyết định TL 18/12. Sửa 20/12 theo mô phỏng [#437](https://github.com/nguyenvanhoang0/Lilikan/pull/437), chủ dự án đồng ý 08:37 (mục Chốt 20/12) Nâng cỡ S → M, chờ P-A42, làm đủ đường nhập.
 
-- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md) đã gộp 19/12, #332); **Mở khóa** P-B44 (dự kiến)
+- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md) (nạp theo nhóm) ([P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md) đã gộp 19/12, #332); **Mở khóa** P-B44 (dự kiến)
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M36`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**6 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M36`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M34-codec-goi-wiki.md` | Bất biến | 26–35 | 534 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 25–125 | 25–125 | 457 |
 | 3 | `docs/phat-trien/sqlite/workspace/m09_pub/0001_khoi_tao.sql` | dòng 1–70 | 1–70 | 449 |
+| 4 | `crates/lilikan-core/src/modules/m09_pub/mod.rs` | dòng 1–35 | 1–35 | 92 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 186–210 | 186–210 | 54 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot/document_records.rs` | dòng 30–98 | 30–98 | 408 |
 
 ## Mục tiêu
 
@@ -23,9 +26,9 @@ Truyện A có đích đăng mặc định và hai lần đăng (một gắn rev
 
 ## Bất biến
 
-1. M9 cung cấp `PackageCodec` và `RestoreCodec` tên `m09_pub`, phiên bản codec 1, theo khuôn P-M34.
-2. Chụp đích, edition (`pub_editions`), lần đăng (kèm `record_kind`, `replaces_publication_id`), revision của lần đăng (kèm `position`), lịch đăng (`pub_schedule`) và mức sẵn sàng của phạm vi trong giao dịch đọc của lượt chụp. Bảng nào của M9 có dòng trong phạm vi mà codec chưa mang thì lượt chụp thất bại có lý do, không bỏ qua lặng lẽ. Revision mà lần đăng trỏ phải có trong gói; thiếu thì lượt chụp thất bại có lý do.
-3. Nạp trong giao dịch dựng kho hoặc nhập của N1, giữ ID, thời điểm và `position`, không tự commit, kể cả khi `lib.pub` tắt. Dòng sổ có sẵn theo quy tắc của P-M34.
+1. M9 cung cấp `PackageCodec` và `RestoreCodec` tên `m09_pub`, phiên bản codec 1, theo khuôn P-M34. Mỗi bản ghi có `"id"` UUID (đường nhập bắt buộc, `reconcile.rs:79`, `apply.rs:171`): năm loại `pub_target`, `pub_edition`, `pub_readiness` (`id` = `progress_id`), `pub_record` (nhúng mảng `revisions` với `position`), `pub_schedule`. Nạp theo nhóm sau P-A42; `load` tự xếp phụ thuộc (đích trước edition, lần đăng theo chuỗi `replaces_publication_id`).
+2. Chụp đích, edition (`pub_editions`), lần đăng (kèm `record_kind`, `replaces_publication_id`), revision của lần đăng (kèm `position`), lịch đăng (`pub_schedule`) và mức sẵn sàng của phạm vi trong giao dịch đọc của lượt chụp. Bảng nào của M9 có dòng trong phạm vi mà codec chưa mang thì lượt chụp thất bại có lý do, không bỏ qua lặng lẽ: `capture` đọc `sqlite_schema` lấy mọi bảng `pub_*` và so với tập đã biết. Revision mà lần đăng trỏ phải có trong gói; thiếu thì lượt chụp thất bại có lý do.
+3. Nạp trong giao dịch dựng kho hoặc nhập của N1, giữ ID, thời điểm và `position`, không tự commit, kể cả khi `lib.pub` tắt. Dòng sổ có sẵn theo quy tắc của P-M34. Làm đủ cả đường phục hồi lẫn `vault_import` vào kho đã có (sửa 20/12). **Cờ mặc định quyết theo Truyện:** lấy bản gói thì đích khác của Truyện về `is_default = 0`; giữ bản máy thì giữ cờ của máy; đích chỉ có trong gói nạp với `is_default = 0` khi kho đã có đích mặc định (báo cáo định kì 00:30, `ux_pub_targets_one_default`).
 4. `validate` từ chối bản ghi sai hợp đồng bằng `io.unreadable`. Không import mô-đun khác.
 
 ## Bảng ca
@@ -37,8 +40,13 @@ Truyện A có đích đăng mặc định và hai lần đăng (một gắn rev
 | 3 | `lib.pub` tắt | vẫn chụp và nạp |
 | 4 | Lần đăng có ba revision | `position` giữ đúng thứ tự |
 | 5 | Bản ghi lần đăng sai trường | `io.unreadable`, không ghi |
-| 6 | Lần đăng có `edition_id`, có lịch đăng | đủ sau phục hồi, không lỗi khóa ngoại |
+| 6 | Lần đăng có `edition_id`, có lịch đăng (bộ thử chèn `pub_editions`, `pub_schedule` bằng SQL như `m09_pub/tests.rs:376`; M9 chưa có ca dùng ghi hai bảng này) | đủ sau phục hồi, không lỗi khóa ngoại |
 | 7 | Đăng, gỡ, đăng lại | ba lần đăng và chuỗi `replaces_publication_id` còn |
+| 8 | Nhập lại gói sau khi đổi mặc định ở máy, chọn bản gói | đúng một đích mặc định |
+| 9 | Mức sẵn sàng (`pub_readiness`) của Chương | còn sau phục hồi |
+| 10 | Bản ghi `pub_record` `unbound = 1` mà có `revisions`, hoặc `unpublish` có `revisions` | `io.unreadable`, không ghi |
+| 11 | Lần đăng trỏ revision không có trong gói | lượt chụp thất bại có lý do |
+| 12 | Nhập gói Truyện A vào kho khác, bản ghi lần đăng đứng trước đích theo thứ tự chuỗi | nạp đủ, không lỗi khóa ngoại |
 
 ## Phạm vi sửa
 
@@ -61,7 +69,7 @@ MHT-02, MHT-05.
 
 ## Nghiệm thu
 
-- [ ] Bảy ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [ ] Mười hai ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
