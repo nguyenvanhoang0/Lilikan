@@ -19,8 +19,8 @@ fn import_shaped_batches_advance_once_and_replay_is_unchanged() {
         let revisions = tx.execute(
             "INSERT OR IGNORE INTO doc_revisions
                 (revision_id, doc_id, version_id, context_id, content_key, save_kind,
-                 is_content_write, saved_utc_ms)
-             SELECT ?1, doc_id, version_id, context_id, content_key, 'import', 0, saved_utc_ms
+                 is_content_write, saved_utc_ms, write_seq)
+             SELECT ?1, doc_id, version_id, context_id, content_key, 'import', 0, saved_utc_ms, (SELECT MAX(write_seq) + 1 FROM doc_revisions)
              FROM doc_revisions WHERE save_kind = 'session_end'",
             [revision.as_bytes()],
         )?;
@@ -133,9 +133,9 @@ fn caught_data_abort_can_advance_conservatively() {
             let revision = Uuid::new_v4();
             let result = tx.execute(
                 "INSERT OR ABORT INTO doc_revisions
-                (revision_id, doc_id, version_id, context_id, content_key, save_kind, saved_utc_ms)
-             SELECT ?1, doc_id, version_id, context_id, content_key, 'manual', saved_utc_ms
-             FROM doc_revisions CROSS JOIN (SELECT 1 UNION ALL SELECT 2)
+                (revision_id, doc_id, version_id, context_id, content_key, save_kind, saved_utc_ms, write_seq)
+             SELECT ?1, doc_id, version_id, context_id, content_key, 'manual', saved_utc_ms, (SELECT MAX(write_seq) FROM doc_revisions) + step
+             FROM doc_revisions CROSS JOIN (SELECT 1 AS step UNION ALL SELECT 2)
              WHERE save_kind = 'session_end'",
                 [revision.as_bytes()],
             );

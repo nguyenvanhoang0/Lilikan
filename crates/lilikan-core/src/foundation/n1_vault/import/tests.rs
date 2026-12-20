@@ -489,6 +489,7 @@ fn p_a43_copy_plan_distinguishes_an_object_from_a_revision() {
             unsupported_codecs: Vec::new(),
         },
         manifest_sha256: Default::default(),
+        revision_order: Default::default(),
         module_records: [("test_idea".to_owned(), vec![idea.clone()])].into(),
     };
     fixture

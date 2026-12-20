@@ -16,7 +16,7 @@ use super::{
         jobs::{JobBatch, JobPhase, JobRequest, JobStatus},
         object_registry::{ImportLocalState, Object},
         package::{
-            PackageManifest, PackageScope, RestoreCodecRegistry, RestorePackage,
+            PackageDiagnostic, PackageManifest, PackageScope, RestoreCodecRegistry, RestorePackage,
             objects::{
                 ensure_external_objects, live_ledger_record, local_ledger_object,
                 local_module_object, reconnect_ledger_object, reconnect_module_object,
@@ -32,7 +32,7 @@ use super::{
 };
 use crate::{
     common::{UtcMs, clock::SystemClock, error::AppError},
-    foundation::n4_versions::rebuild_rows::restore_blob,
+    foundation::n4_versions::{next_write_seq, rebuild_rows::restore_blob},
 };
 
 mod assets;
@@ -65,6 +65,8 @@ pub struct ImportResult {
     pub scope: PackageScope,
     pub unsupported_codecs: Vec<String>,
     pub status: JobStatus,
+    /// Giới hạn thứ tự nếu lượt này đã đọc lịch sử v2 cũ.
+    pub diagnostic: Option<PackageDiagnostic>,
 }
 
 /// Ghi hoặc tiếp tục nhập cùng yêu cầu vào kho đích. Trả `conflict.state`
@@ -103,6 +105,10 @@ pub fn vault_import_with_cancel(
             scope,
             unsupported_codecs,
             status,
+            diagnostic: staged
+                .staged_source()
+                .ok()
+                .and_then(|(source, _)| source.revision_order.diagnostic()),
         });
     }
     require_matching_library(vault, manifest)?;
@@ -357,6 +363,7 @@ pub fn vault_import_with_cancel(
         scope,
         unsupported_codecs,
         status,
+        diagnostic: source.revision_order.diagnostic(),
     })
 }
 
@@ -402,7 +409,12 @@ impl<'a> ImportRun<'a> {
     ) -> Result<u32, AppError> {
         let source = self.source;
         let mut ordered = source.package.records.iter().collect::<Vec<_>>();
-        ordered.sort_by_key(|record| record_order(record["kind"].as_str().unwrap_or_default()));
+        ordered.sort_by_cached_key(|record| {
+            (
+                record_order(record["kind"].as_str().unwrap_or_default()),
+                source.revision_order.sequence(record),
+            )
+        });
         let mut rows = RestoreRows::loading(tx);
         let mut count = 0;
         let mut changed = false;
@@ -472,7 +484,7 @@ impl<'a> ImportRun<'a> {
         if original["codec_version"].as_u64() != Some(1) {
             return Err(unreadable(format!("Unsupported version of record: {kind}")));
         }
-        let record = plan.remap(original);
+        let mut record = plan.remap(original);
         let mut target = uuid(&record, "id")
             .or_else(|| uuid(&record, "doc_id"))
             .or_else(|| match kind {
@@ -568,6 +580,7 @@ impl<'a> ImportRun<'a> {
                     .get(key)
                     .ok_or_else(|| unreadable(format!("Missing content {key}")))?;
                 restore_blob(tx, key, content)?;
+                record["write_seq"] = json!(next_write_seq(tx)?);
             }
             records::load(tx, rows, &record)?;
             changed = true;

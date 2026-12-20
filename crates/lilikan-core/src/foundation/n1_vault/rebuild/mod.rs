@@ -15,3 +15,6 @@ pub use restore::{
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+pub(crate) use tests::revision_order::{capture_story, restore_package_fixture, write_pruned_pair};

@@ -182,6 +182,7 @@ impl CompareRows {
         for (name, value) in fields {
             if matches!(name.as_str(), "kind" | "codec_version")
                 || table.metadata.contains(&name.as_str())
+                || (kind == "doc_revision" && name == "write_seq")
             {
                 continue;
             }

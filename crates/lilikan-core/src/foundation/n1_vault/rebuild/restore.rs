@@ -100,6 +100,8 @@ pub trait RestoreRegistry {
 pub struct RestoredVault {
     pub vault_id: Uuid,
     pub unsupported_codecs: Vec<String>,
+    /// Giới hạn thứ tự khi nguồn chỉ có revision v2 cũ.
+    pub diagnostic: Option<super::super::package::PackageDiagnostic>,
 }
 
 /// Kiểm gói, dựng trong một giao dịch vào Workspace mới, đọc lại rồi đăng ký.
@@ -145,6 +147,7 @@ pub(super) fn restore_vault(
     if let Some(RestoreRegistration::Registered(vault_id)) = registry.lookup(&identity)? {
         return Ok(RestoredVault {
             vault_id,
+            diagnostic: source.revision_order.diagnostic(),
             unsupported_codecs: source.package.unsupported_codecs,
         });
     }
@@ -163,6 +166,7 @@ pub(super) fn restore_vault(
         RestoreRegistration::Registered(vault_id) => {
             return Ok(RestoredVault {
                 vault_id,
+                diagnostic: source.revision_order.diagnostic(),
                 unsupported_codecs: source.package.unsupported_codecs,
             });
         }
@@ -210,6 +214,7 @@ pub(super) fn restore_vault(
 
     Ok(RestoredVault {
         vault_id,
+        diagnostic: source.revision_order.diagnostic(),
         unsupported_codecs: source.package.unsupported_codecs,
     })
 }

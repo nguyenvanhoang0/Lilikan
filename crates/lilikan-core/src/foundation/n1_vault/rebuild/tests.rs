@@ -26,6 +26,7 @@ use crate::{
 
 mod file_ops;
 mod restore;
+pub(crate) use restore::revision_order;
 
 struct Fixture(PathBuf);
 

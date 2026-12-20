@@ -114,6 +114,7 @@ pub(in crate::foundation::n1_vault) struct RestorePackage {
     pub package: VerifiedPackage,
     pub manifest_sha256: [u8; 32],
     pub module_records: BTreeMap<String, Vec<Value>>,
+    pub revision_order: super::revision_order::RevisionOrder,
 }
 
 pub(in crate::foundation::n1_vault) fn open_package_for_restore(
@@ -391,6 +392,8 @@ fn read_package(
             }
         }
     }
+    let revision_order =
+        super::revision_order::RevisionOrder::read(&records).map_err(ReadError::Invalid)?;
     Ok(RestorePackage {
         package: VerifiedPackage {
             module_ranges,
@@ -404,6 +407,7 @@ fn read_package(
         },
         manifest_sha256,
         module_records,
+        revision_order,
     })
 }
 

@@ -20,6 +20,10 @@ pub(super) fn collect_documents(
 ) -> Result<(), AppError> {
     let keys = uuid_list(docs);
     let context_scopes = uuid_list(scopes);
+    let write_order = crate::foundation::n4_versions::revision_write_order(conn)?;
+    let revisions = format!("SELECT revision_id AS id, doc_id,version_id,context_id,content_key,parent_revision_id,
+                                  save_kind,is_content_write,saved_utc_ms,{write_order} AS write_seq
+                            FROM doc_revisions WHERE doc_id IN ids AND context_id IN visible ORDER BY revision_id");
     for (kind, select) in [
         ("doc", "SELECT d.doc_id AS id, o.owner_scope_id, d.title, d.doc_kind, d.language_tag, d.count_rule,
                          d.format_set_id, d.created_utc_ms, d.updated_utc_ms
@@ -31,9 +35,7 @@ pub(super) fn collect_documents(
                          FROM doc_versions WHERE doc_id IN ids ORDER BY version_id"),
         ("doc_head", "SELECT * FROM doc_heads WHERE doc_id IN ids AND context_id IN visible ORDER BY doc_id,context_id"),
         ("doc_version_tip", "SELECT * FROM doc_version_tips WHERE doc_id IN ids AND context_id IN visible ORDER BY doc_id,context_id,version_id"),
-        ("doc_revision", "SELECT revision_id AS id, doc_id,version_id,context_id,content_key,parent_revision_id,
-                                 save_kind,is_content_write,saved_utc_ms
-                          FROM doc_revisions WHERE doc_id IN ids AND context_id IN visible ORDER BY revision_id"),
+        ("doc_revision", revisions.as_str()),
         ("doc_checkpoint", "SELECT * FROM doc_checkpoints WHERE revision_id IN
                (SELECT revision_id FROM doc_revisions WHERE doc_id IN ids AND context_id IN visible) ORDER BY checkpoint_id"),
         ("doc_pin", "SELECT p.* FROM doc_pins p JOIN doc_revisions r USING (revision_id) WHERE r.doc_id IN ids AND r.context_id IN visible
