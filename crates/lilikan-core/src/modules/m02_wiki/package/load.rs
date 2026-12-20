@@ -2,6 +2,8 @@
 
 mod fields;
 
+pub(super) use fields::local_field_kind;
+
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde_json::Value;
 use uuid::Uuid;
@@ -12,18 +14,27 @@ use super::{
     capture::{read_merge, read_profile, read_sections, read_types},
     records::{Catalog, Details, Merge, Profile, Record, Tag, unreadable},
 };
-use crate::common::error::AppError;
+use crate::{
+    common::{
+        clock::{Clock, SystemClock},
+        error::AppError,
+    },
+    foundation::n2_library::review::close_outside_wiki_ref_reviews,
+};
 
 pub(super) fn load(tx: &Transaction<'_>, values: &[Value]) -> Result<(), AppError> {
     let records = values
         .iter()
         .map(Record::decode)
         .collect::<Result<Vec<_>, _>>()?;
+    let now = SystemClock::default().utc_now_ms()?;
+    let mut profile_ids = Vec::new();
     // Dựng các hàng gốc trước để các khóa ngoại không phụ thuộc thứ tự lô.
     for record in &records {
         match record {
             Record::Profile(base, profile) => {
                 load_wiki_profile(tx, base)?;
+                profile_ids.push(profile.id);
                 if let Some(details) = &profile.details {
                     load_profile(tx, profile, details)?;
                 }
@@ -42,12 +53,12 @@ pub(super) fn load(tx: &Transaction<'_>, values: &[Value]) -> Result<(), AppErro
             && let Some(details) = &profile.details
         {
             for field in &details.attributes {
-                fields::load(tx, profile, field)?;
+                fields::load(tx, profile, field, now)?;
             }
             load_redirects(tx, profile, details)?;
         }
     }
-    Ok(())
+    close_outside_wiki_ref_reviews(tx, &profile_ids, now)
 }
 
 fn load_profile(

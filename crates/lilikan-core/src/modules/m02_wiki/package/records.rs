@@ -82,12 +82,21 @@ impl Record {
 pub(super) struct Profile {
     pub id: Uuid,
     pub owner_scope_id: Uuid,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub owner_scope_kind: Option<ScopeKind>,
     pub title: String,
     pub profile_type: String,
     pub created_utc_ms: UtcMs,
     pub updated_utc_ms: UtcMs,
     #[serde(skip_deserializing, flatten)]
     pub details: Option<Details>,
+}
+
+#[derive(Debug, Deserialize, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum ScopeKind {
+    Library,
+    Story,
 }
 
 #[derive(Debug, Deserialize, PartialEq, Serialize)]
@@ -256,6 +265,8 @@ pub(super) struct Reference {
     pub position: i64,
     pub target_id: Uuid,
     pub target_kind: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub target_scope_id: Option<Uuid>,
     pub state: RefState,
 }
 

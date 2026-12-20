@@ -196,6 +196,7 @@ fn encode(kind: &str, row: &impl Serialize) -> Result<Value, AppError> {
 pub(super) fn read_profile(db: &Connection, id: Uuid) -> Result<Option<Profile>, AppError> {
     let mut query = db.prepare_cached(
         "SELECT json_object('id', hex(p.profile_id), 'owner_scope_id', hex(o.owner_scope_id),
+            'owner_scope_kind', owner.scope_kind,
             'title', p.title, 'created_utc_ms', p.created_utc_ms, 'updated_utc_ms', p.updated_utc_ms,
             'profile_type', (SELECT min(type_code) FROM wiki_profile_types WHERE profile_id=p.profile_id),
             'summary', p.summary, 'body_doc_id', nullif(hex(p.body_doc_id),''),
@@ -216,6 +217,7 @@ pub(super) fn read_profile(db: &Connection, id: Uuid) -> Result<Option<Profile>,
                         FROM wiki_redirects WHERE to_profile_id=p.profile_id)
         )
         FROM wiki_profiles p JOIN objects o ON o.object_id=p.profile_id
+        LEFT JOIN scopes owner ON owner.scope_id=o.owner_scope_id
         WHERE p.profile_id=?1 AND o.kind='wiki_profile' AND o.presence='present' AND o.lifecycle<>'purged_stub'",
     )?;
     let Some(raw) = query
@@ -244,7 +246,8 @@ fn read_attributes(db: &Connection, id: Uuid) -> Result<Vec<super::records::Attr
             'option',CASE WHEN op.option_id IS NOT NULL THEN json_object('option_id',hex(op.option_id),
                 'name',op.name,'sort',op.sort,'hidden',op.hidden,'builtin',op.builtin) END,
             'refs',(SELECT json_group_array(json_object('position',r.position,'target_id',hex(r.target_id),
-                'target_kind',r.target_kind,'state',CASE
+                'target_kind',r.target_kind,'target_scope_id',nullif(hex(target.owner_scope_id),''),
+                'state',CASE
                     WHEN target.lifecycle='purged_stub' THEN 'purged_stub'
                     WHEN target.presence<>'present' THEN 'outside_package'
                     WHEN owner.scope_kind='library' THEN 'library' ELSE 'in_package' END) ORDER BY r.position)

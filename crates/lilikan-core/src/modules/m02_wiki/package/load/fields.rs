@@ -1,6 +1,6 @@
 //! Hòa giải định nghĩa và tùy chọn trong phạm vi đích, rồi giữ ref hợp lệ.
 
-use rusqlite::{OptionalExtension, Transaction, params};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde_json::Value;
 use uuid::Uuid;
 
@@ -9,9 +9,12 @@ use super::{
     PROFILE_KIND, unreadable,
 };
 use crate::{
-    common::error::AppError,
+    common::{UtcMs, error::AppError},
     foundation::n2_library::{
-        review::{WikiRefReview, enqueue_wiki_ref_review},
+        review::{
+            OutsideWikiRefReview, WikiRefReview, enqueue_outside_wiki_ref_review,
+            enqueue_wiki_ref_review,
+        },
         shared_refs::add_shared_ref,
     },
 };
@@ -20,16 +23,11 @@ pub(super) fn load(
     tx: &Transaction<'_>,
     profile: &Profile,
     field: &Attribute,
+    now: UtcMs,
 ) -> Result<(), AppError> {
     let scope = profile.owner_scope_id.as_bytes();
     let definition = &field.definition;
-    let local: Option<String> = tx
-        .query_row(
-            "SELECT value_kind FROM wiki_attribute_defs WHERE scope_id=?1 AND attribute_code=?2",
-            params![scope, field.attribute_code],
-            |row| row.get(0),
-        )
-        .optional()?;
+    let local = local_field_kind(tx, profile.owner_scope_id, &field.attribute_code)?;
     match local {
         Some(kind) if kind != definition.value_kind => {
             return Err(AppError::new("conflict.state").with_detail(format!(
@@ -63,13 +61,24 @@ pub(super) fn load(
             value.to_string(),field.position,field.updated_utc_ms],
     )?;
 
-    let mut missing = Vec::new();
+    let mut purged = Vec::new();
     for link in &field.refs {
-        if load_reference(tx, profile, field.attribute_id, link)? {
-            missing.push(link.target_id);
+        match load_reference(tx, profile, field.attribute_id, link)? {
+            Availability::Present => {}
+            Availability::OutsidePackage => enqueue_outside_wiki_ref_review(
+                tx,
+                &OutsideWikiRefReview {
+                    scope_id: profile.owner_scope_id,
+                    owner_id: profile.id,
+                    attribute_id: field.attribute_id,
+                    outside_profile_id: link.target_id,
+                },
+                now,
+            )?,
+            Availability::Purged => purged.push(link.target_id),
         }
     }
-    if let Some(&first) = missing.first() {
+    if let Some(&first) = purged.first() {
         enqueue_wiki_ref_review(
             tx,
             &WikiRefReview {
@@ -77,12 +86,26 @@ pub(super) fn load(
                 owner_id: profile.id,
                 attribute_id: field.attribute_id,
                 purged_profile_id: first,
-                referenced_profiles: &missing,
+                referenced_profiles: &purged,
             },
             field.updated_utc_ms,
         )?;
     }
     Ok(())
+}
+
+pub(in crate::modules::m02_wiki::package) fn local_field_kind(
+    db: &Connection,
+    scope: Uuid,
+    code: &str,
+) -> Result<Option<String>, AppError> {
+    Ok(db
+        .query_row(
+            "SELECT value_kind FROM wiki_attribute_defs WHERE scope_id=?1 AND attribute_code=?2",
+            params![scope.as_bytes(), code],
+            |row| row.get(0),
+        )
+        .optional()?)
 }
 
 fn resolve_option(
@@ -112,12 +135,18 @@ fn resolve_option(
     Ok(option.option_id)
 }
 
+enum Availability {
+    Present,
+    OutsidePackage,
+    Purged,
+}
+
 fn load_reference(
     tx: &Transaction<'_>,
     profile: &Profile,
     attribute: Uuid,
     link: &Reference,
-) -> Result<bool, AppError> {
+) -> Result<Availability, AppError> {
     let target = tx
         .query_row(
             "SELECT o.kind,o.lifecycle,o.presence,s.scope_kind,
@@ -136,7 +165,7 @@ fn load_reference(
         )
         .optional()?;
     let Some((kind, lifecycle, presence, owner_kind, has_profile)) = target else {
-        // Chỉ N1 ghi sổ đối tượng. Ca vắng cần API ghi dấu của N1 trước khi thêm ref.
+        // N1 phải nạp đích ngoài gói trước bước ghi ref của M2.
         let reason = match link.state {
             RefState::OutsidePackage | RefState::PurgedStub => {
                 "Wiki reference requires an N1 object placeholder"
@@ -150,11 +179,13 @@ fn load_reference(
             AppError::new("db.integrity").with_detail("Wiki reference target has a different kind")
         );
     }
-    let missing = lifecycle == "purged_stub" || presence != "present";
-    if !missing && !has_profile {
+    let purged = lifecycle == "purged_stub";
+    let outside = presence == "outside_package";
+    if !purged && !outside && (presence != "present" || !has_profile) {
         return Err(unreadable("Wiki reference target is missing profile data"));
     }
-    if !missing
+    if !purged
+        && !outside
         && (link.state == RefState::Library || owner_kind.as_deref() == Some("library"))
         && tx
             .prepare_cached("SELECT 1 FROM scopes WHERE scope_id=?1 AND scope_kind='story'")?
@@ -172,7 +203,13 @@ fn load_reference(
         "INSERT INTO wiki_attribute_refs (attribute_id,position,target_id,target_kind) VALUES (?1,?2,?3,?4)",
         params![attribute.as_bytes(),link.position,link.target_id.as_bytes(),link.target_kind],
     )?;
-    Ok(missing)
+    Ok(if purged {
+        Availability::Purged
+    } else if outside {
+        Availability::OutsidePackage
+    } else {
+        Availability::Present
+    })
 }
 
 pub(super) fn equivalent(source: &[Attribute], target: &[Attribute]) -> bool {

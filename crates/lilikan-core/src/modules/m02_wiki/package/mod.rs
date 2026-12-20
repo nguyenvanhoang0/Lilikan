@@ -1,6 +1,7 @@
 //! M2 giữ hợp đồng gói v1 và giao giao dịch chụp, nạp cho N1.
 
 mod capture;
+mod conflicts;
 mod load;
 mod records;
 
@@ -9,11 +10,14 @@ use serde_json::Value;
 
 use crate::{
     common::error::AppError,
-    foundation::n1_vault::package::{ModuleRecords, PackageCodec, PackageSelection, RestoreCodec},
+    foundation::n1_vault::{
+        import::ImportConflict,
+        package::{ExternalObject, ModuleRecords, PackageCodec, PackageSelection, RestoreCodec},
+    },
 };
 
 use super::PROFILE_KIND;
-use records::{Record, unreadable};
+use records::{MERGE, Record, RefState, unreadable};
 
 /// Codec gói Wiki v1. Dữ liệu không hợp lệ trả `io.unreadable`; lượt nạp dùng giao dịch của N1.
 pub struct WikiPackageCodec;
@@ -31,6 +35,17 @@ impl PackageCodec for WikiPackageCodec {
         capture::capture(workspace, selection)
     }
 
+    fn reference_targets(&self, record: &Value) -> &'static [(&'static str, &'static str)] {
+        match record["kind"].as_str() {
+            Some(PROFILE_KIND) => &[("body_doc_id", "doc"), ("cover_asset_id", "asset")],
+            Some(MERGE) => &[
+                ("kept_profile_id", PROFILE_KIND),
+                ("merged_profile_id", PROFILE_KIND),
+            ],
+            _ => &[],
+        }
+    }
+
     fn validate(&self, record: &Value) -> Result<(), AppError> {
         Record::decode(record).map(|_| ())
     }
@@ -43,6 +58,41 @@ impl RestoreCodec for WikiPackageCodec {
 
     fn validate(&self, record: &Value) -> Result<(), AppError> {
         PackageCodec::validate(self, record)
+    }
+
+    fn reference_targets(&self, record: &Value) -> &'static [(&'static str, &'static str)] {
+        PackageCodec::reference_targets(self, record)
+    }
+
+    fn check_conflicts(
+        &self,
+        workspace: &Connection,
+        records: &[Value],
+    ) -> Result<Vec<ImportConflict>, AppError> {
+        conflicts::check(workspace, PackageCodec::name(self), records)
+    }
+
+    fn external_objects(&self, record: &Value) -> Result<Vec<ExternalObject>, AppError> {
+        let Record::Profile(_, profile) = Record::decode(record)? else {
+            return Ok(Vec::new());
+        };
+        let Some(details) = profile.details else {
+            return Ok(Vec::new());
+        };
+        Ok(details
+            .attributes
+            .into_iter()
+            .flat_map(|field| field.refs)
+            .filter_map(|link| match link.state {
+                RefState::OutsidePackage | RefState::PurgedStub => Some(ExternalObject {
+                    id: link.target_id,
+                    kind: link.target_kind,
+                    owner_scope_id: link.target_scope_id,
+                    purged: link.state == RefState::PurgedStub,
+                }),
+                _ => None,
+            })
+            .collect())
     }
 
     fn load(&self, workspace: &Transaction<'_>, records: &[Value]) -> Result<(), AppError> {

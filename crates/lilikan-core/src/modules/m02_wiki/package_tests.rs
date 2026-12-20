@@ -5,6 +5,7 @@ use std::{
 
 use rusqlite::{Connection, Transaction, params};
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
 use crate::{
@@ -19,11 +20,12 @@ use crate::{
                 ImportDecision, ImportRequest, stage_import_package, vault_import,
                 vault_import_preview,
             },
+            jobs::JobPhase,
             object_registry::create_object,
             package::{
                 CaptureRequest, CodecRegistry, HistoryPolicy, ModuleRecords, PackageCodec,
-                PackageScope, PackageSelection, RestoreCodec, RestoreCodecRegistry,
-                capture_package, open_package,
+                PackageManifest, PackageScope, PackageSelection, RestoreCodec,
+                RestoreCodecRegistry, capture_package, open_package,
             },
             rebuild::{
                 RestoreIdentity, RestoreRegistration, RestoreRegistry, RestoreVaultRequest,
@@ -252,9 +254,18 @@ impl Fixture {
     }
 
     fn import(&self, path: &Path, decision: Option<ImportDecision>) -> Result<Value, AppError> {
+        self.import_job(path, decision, Uuid::new_v4())
+    }
+
+    fn import_job(
+        &self,
+        path: &Path,
+        decision: Option<ImportDecision>,
+        job: Uuid,
+    ) -> Result<Value, AppError> {
         let mut codecs = RestoreCodecRegistry::default();
         codecs.register(&WikiCodec)?;
-        let staged = stage_import_package(&self.vault, path, Uuid::new_v4(), &codecs)?;
+        let staged = stage_import_package(&self.vault, path, job, &codecs)?;
         let result = vault_import(
             &self.vault,
             staged,
@@ -366,6 +377,12 @@ fn registered_codec() -> CodecRegistry<'static> {
     let mut codecs = CodecRegistry::default();
     codecs.register(&WikiCodec).unwrap();
     codecs
+}
+
+fn preview(target: &Fixture, path: &Path) -> crate::foundation::n1_vault::import::ImportPreview {
+    let mut readers = RestoreCodecRegistry::default();
+    readers.register(&WikiCodec).unwrap();
+    vault_import_preview(&target.vault, path, &registered_codec(), &readers).unwrap()
 }
 
 fn field_record(story: Uuid) -> Value {
@@ -515,21 +532,91 @@ fn takes_library_target_and_shared_link() {
 
 // Nghiệm thu P-M34 ca 5: xung đột kiểu ở biên nhập, dữ liệu nghiệp vụ nguyên.
 #[test]
-#[ignore = "N1 commit hàng nền và ảnh trước khi codec M2 có thể báo xung đột"]
 fn rejects_conflicting_definition_without_business_writes() {
-    let (_source, target, _, path) = target_for_field("text");
+    for kind in ["text", "option"] {
+        let (_source, target, _, path) = target_for_field(kind);
+        let before_change = preview(&target, &path);
+        if kind == "option" {
+            assert!(before_change.conflicts.is_empty());
+            target.write(|tx| {
+                tx.execute(
+                    "UPDATE wiki_attribute_defs SET value_kind='text' WHERE attribute_code=?1",
+                    [CODE],
+                )?;
+                Ok(())
+            });
+        }
+        let business = || {
+            (
+                target.count("SELECT count(*) FROM objects"),
+                target.count("SELECT count(*) FROM asset_items"),
+                target.count("SELECT count(*) FROM asset_objects"),
+                target.count("SELECT count(*) FROM wiki_profiles"),
+            )
+        };
+        let before = business();
+        let job = Uuid::new_v4();
+        for _ in 0..2 {
+            let error = target.import_job(&path, None, job).unwrap_err();
+            assert_eq!(
+                (error.code.as_str(), business()),
+                ("conflict.state", before)
+            );
+            assert_eq!(
+                target.vault.job_status(job).unwrap().phase,
+                JobPhase::Failed
+            );
+        }
+        let conflicts = preview(&target, &path).conflicts;
+        assert_eq!(conflicts.len(), 1);
+        let conflict = &conflicts[0];
+        assert_eq!(
+            (
+                conflict.module.as_str(),
+                conflict.field_code.as_str(),
+                conflict.reason_key.as_str()
+            ),
+            ("m02_wiki", CODE, "field_kind")
+        );
+        assert_eq!(target.count("SELECT count(*) FROM op_item_results"), 0);
+    }
+}
+
+// Ca kề P-M34 ca 5: mã trường của Thư viện đích được kiểm trước khi ánh xạ ID.
+#[test]
+fn checks_field_kind_in_the_destination_library_before_remapping() {
+    let source = Fixture::new();
+    let story = source.story();
+    let library = source.library();
+    source.write(|tx| {
+        profile(tx, library, H, "Hạnh")?;
+        add_shared_ref(tx, story, H, "wiki_profile", 1)
+    });
+    let mut record = field_record(library);
+    record["owner_scope_kind"] = json!("library");
+    let path = source.capture(story, &Wire(vec![record]));
+
+    let target = Fixture::new();
+    target.story();
+    let local_library = target.library();
+    assert_ne!(library, local_library);
+    target.write(|tx| {
+        tx.execute("INSERT INTO wiki_attribute_defs (scope_id,attribute_code,name,value_kind,created_utc_ms)
+            VALUES (?1,?2,'Nhóm máu','text',1)", params![local_library.as_bytes(),CODE])?;
+        Ok(())
+    });
     let before = target.count("SELECT count(*) FROM objects");
-    let assets = target.count("SELECT count(*) FROM asset_items");
-    let result = target.import(&path, None);
+    let report = preview(&target, &path);
+    let error = target.import(&path, None).unwrap_err();
     assert_eq!(
         (
-            result.err().map(|e| e.code),
-            target.count("SELECT count(*) FROM objects"),
-            target.count("SELECT count(*) FROM asset_items")
+            error.code.as_str(),
+            target.count("SELECT count(*) FROM objects")
         ),
-        (Some("conflict.state".into()), before, assets)
+        ("conflict.state", before)
     );
-    assert_eq!(target.count("SELECT count(*) FROM wiki_profiles"), 0);
+    assert_eq!(report.conflicts.len(), 1);
+    assert_eq!(report.conflicts[0].field_code, CODE);
 }
 
 // Nghiệm thu P-M34 ca 6: nhập dùng lại tùy chọn theo tên.
@@ -678,22 +765,89 @@ fn shared_stamp_includes_alias_and_tag_content() {
 
 // Nghiệm thu P-M34 ca 12 và 14: phân biệt thiếu ngoài gói với đã dọn ở nguồn.
 #[test]
-#[ignore = "N1 chưa có ca dùng tạo hàng sổ outside_package khi phạm vi đích không có"]
 fn restores_external_placeholder() {
-    let (source, story, _) = source_with_ref(false, true, false);
-    let target = Fixture::restore(&source.capture(story, &WikiCodec), &WikiCodec).unwrap();
+    let (source, story, owner) = source_with_ref(false, true, false);
+    let (target, incoming) = restore_with_external_target(&source, story, owner);
     let row = target.vault.read_object(Y).unwrap().unwrap();
     assert_eq!(row.presence, "outside_package");
-    assert_ne!(row.lifecycle, "purged_stub");
+    assert_eq!(row.lifecycle, "active");
+    assert_eq!(row.owner_scope_id, None);
+    assert_eq!(external_reference(&target), Y);
     assert_eq!(
         target.count("SELECT count(*) FROM review_queue WHERE item_kind='wiki_ref_purged'"),
-        1
+        0
     );
+    let job = Uuid::new_v4();
+    for _ in 0..2 {
+        target.import_job(&incoming, None, job).unwrap();
+    }
+    let row = target.vault.read_object(Y).unwrap().unwrap();
+    assert_eq!(row.presence, "present");
+    assert_eq!(row.owner_scope_id, Some(owner));
+    assert_eq!(external_reference(&target), Y);
+    assert_eq!(target.count("SELECT count(*) FROM wiki_profiles"), 2);
+}
+
+fn restore_with_external_target(source: &Fixture, story: Uuid, owner: Uuid) -> (Fixture, PathBuf) {
+    let path = source.capture(story, &WikiCodec);
+    let target = Fixture::restore(&path, &WikiCodec).unwrap();
+    (target, source.capture(owner, &WikiCodec))
+}
+
+fn external_reference(vault: &Fixture) -> Uuid {
+    vault.read(|db| {
+        db.query_row("SELECT target_id FROM wiki_attribute_refs", [], |row| {
+            row.get::<_, [u8; 16]>(0).map(Uuid::from_bytes)
+        })
+    })
+}
+
+// Nghiệm thu P-M34 ca 12: việc riêng của đích ngoài gói đóng khi nối lại.
+#[test]
+fn closes_external_wiki_review_after_reconnection() {
+    let (source, story, owner) = source_with_ref(false, true, false);
+    let (target, incoming) = restore_with_external_target(&source, story, owner);
+    let item = || {
+        target.read(|db| {
+            db.query_row(
+                "SELECT item_id,state,resolved_utc_ms,scope_id,target_id,payload
+         FROM review_queue WHERE item_kind='wiki_ref_outside_package'",
+                [],
+                |row| {
+                    Ok((
+                        Uuid::from_bytes(row.get(0)?),
+                        row.get::<_, String>(1)?,
+                        row.get::<_, Option<i64>>(2)?,
+                        Uuid::from_bytes(row.get(3)?),
+                        Uuid::from_bytes(row.get(4)?),
+                        row.get::<_, String>(5)?,
+                    ))
+                },
+            )
+        })
+    };
+    let (id, state, resolved, scope, owner, payload) = item();
+    assert_eq!(
+        (state.as_str(), resolved, scope, owner),
+        ("open", None, story, H)
+    );
+    assert_eq!(
+        serde_json::from_str::<Value>(&payload).unwrap(),
+        json!({"attribute_id":FIELD,"outside_profile_id":Y})
+    );
+
+    let job = Uuid::new_v4();
+    for _ in 0..2 {
+        target.import_job(&incoming, None, job).unwrap();
+    }
+    let (closed_id, state, resolved, _, _, _) = item();
+    assert_eq!((closed_id, state.as_str()), (id, "done"));
+    assert!(resolved.is_some());
+    assert_eq!(target.count("SELECT count(*) FROM review_queue"), 1);
 }
 
 // Nghiệm thu P-M34 ca 14: trạng thái dọn hẳn ở nguồn phải còn ở kho mới.
 #[test]
-#[ignore = "N1 chưa có ca dùng nạp hàng sổ purged_stub từ đích ref của codec"]
 fn restores_purged_target_as_stub() {
     let (source, story, _) = source_with_ref(false, true, true);
     let target = Fixture::restore(&source.capture(story, &WikiCodec), &WikiCodec).unwrap();
@@ -702,6 +856,12 @@ fn restores_purged_target_as_stub() {
         "purged_stub"
     );
     assert_eq!(target.count("SELECT count(*) FROM wiki_attribute_refs"), 1);
+    assert_eq!(
+        target.count(
+            "SELECT count(*) FROM review_queue WHERE item_kind='wiki_ref_purged' AND state='open'"
+        ),
+        1
+    );
 }
 
 // Nghiệm thu P-M34 ca 13: nhập khi đích đã có đối tượng ở Truyện khác.
@@ -779,7 +939,7 @@ fn import_conflict_receipt_requires_explicit_keep_local() {
         add_shared_ref(tx, b, H, "wiki_profile", 1)
     });
     let path = source.capture(a, &Wire(vec![base(library, H, "Bản gói")]));
-    let preview = vault_import_preview(&source.vault, &path, &registered_codec()).unwrap();
+    let preview = preview(&source, &path);
     assert!(
         preview
             .matches
@@ -838,6 +998,82 @@ fn imports_profile_before_custom_catalog() {
         target.count("SELECT count(*) FROM wiki_type_catalog WHERE type_code='linh_thu'"),
         1
     );
+}
+
+// Nghiệm thu P-M34 ca 18: P-A42 đã nạp nhóm, codec phải tự xếp cha trước con.
+#[test]
+fn imports_merge_sent_before_both_profiles() {
+    let (source, story, _) = source_with_ref(false, false, false);
+    let merge = Uuid::from_u128(52);
+    source.write(|tx| {
+        tx.execute("INSERT INTO wiki_type_catalog (scope_id,type_code,name) VALUES (?1,'linh_thu','Linh thú')",[story.as_bytes()])?;
+        tx.execute("INSERT INTO wiki_profile_types VALUES (?1,'linh_thu')",[H.as_bytes()])?;
+        Ok(())
+    });
+    super::tests::set_wiki_level(
+        &source.vault,
+        ScopeTarget::Library(LibraryId(source.library())),
+        ModuleLevel::Basic,
+    );
+    super::tests::set_wiki_level(
+        &source.vault,
+        ScopeTarget::Story(StoryId(story)),
+        ModuleLevel::Basic,
+    );
+    super::lifecycle::merge_profiles(&source.vault, OpId(merge), Y, H, 11).unwrap();
+    let path = source.capture(story, &WikiCodec);
+
+    // Đảo thứ tự của lô nghiệp vụ và cập nhật kê khai để đọc qua đường nhập thật.
+    let manifest_path = path.join("manifest.json");
+    let mut manifest: PackageManifest =
+        serde_json::from_slice(&fs::read(&manifest_path).unwrap()).unwrap();
+    let file = manifest
+        .files
+        .iter_mut()
+        .find(|entry| entry.codec.as_deref() == Some("m02_wiki"))
+        .unwrap();
+    let batch = path.join(&file.path);
+    let raw = fs::read_to_string(&batch).unwrap();
+    let mut records = raw
+        .lines()
+        .map(|line| serde_json::from_str::<Value>(line).unwrap())
+        .collect::<Vec<_>>();
+    records.sort_by_key(|record| match record["kind"].as_str() {
+        Some("wiki_merge") => 0,
+        Some("wiki_profile") => 1,
+        Some("wiki_catalog") => 2,
+        _ => panic!("Unexpected Wiki record {record}"),
+    });
+    let raw = records
+        .iter()
+        .map(|record| format!("{record}\n"))
+        .collect::<String>();
+    file.bytes = raw.len() as u64;
+    file.sha256 = format!("{:x}", Sha256::digest(raw.as_bytes()));
+    fs::write(batch, raw).unwrap();
+    fs::write(manifest_path, serde_json::to_vec(&manifest).unwrap()).unwrap();
+
+    let verified = open_package(&path, &registered_codec()).unwrap();
+    assert_eq!(
+        verified
+            .records
+            .iter()
+            .find(|record| record["kind"].as_str().unwrap().starts_with("wiki_"))
+            .unwrap()["kind"],
+        "wiki_merge"
+    );
+    let target = Fixture::new();
+    target.import(&path, None).unwrap();
+    assert_eq!(
+        super::lifecycle::resolve_profile(&target.vault, Y).unwrap(),
+        H
+    );
+    assert_eq!(target.count("SELECT count(*) FROM wiki_attribute_refs WHERE target_id IN (SELECT profile_id FROM wiki_profiles WHERE title='Hạnh')"), 1);
+    assert_eq!(
+        target.count("SELECT count(*) FROM wiki_type_catalog WHERE type_code='linh_thu'"),
+        1
+    );
+    assert_eq!(target.count("SELECT count(*) FROM op_item_results WHERE item_key LIKE 'm02_wiki:%' AND result='take_incoming'"), 4);
 }
 
 fn d03() -> PathBuf {
