@@ -462,6 +462,7 @@ mod zip_cases;
 
 mod receipt_batches;
 
+mod outside_package;
 mod resume;
 
 // Nghiệm thu P-A43 ca 2: chạm hòa giải trước khi lỗi trình đọc che mất.

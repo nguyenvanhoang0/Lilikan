@@ -111,6 +111,7 @@ fn matches(db: &Connection, records: &[Value]) -> Result<Vec<ImportMatch>, AppEr
                             .with_detail(json!({"kind": "identity"}).to_string())
                     }),
                     using_stories: Vec::new(),
+                    local_state: super::ImportLocalState::Present,
                 });
             }
         } else if namespace(kind, &ledger_kinds) == OBJECTS
@@ -128,6 +129,7 @@ fn matches(db: &Connection, records: &[Value]) -> Result<Vec<ImportMatch>, AppEr
                 can_reuse: false,
                 conflict: None,
                 using_stories,
+                local_state: super::ImportLocalState::Present,
             });
         }
     }
