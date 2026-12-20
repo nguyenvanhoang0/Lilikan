@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-18 11:20 (UTC+07:00)
 - **Ảnh hưởng đến** `modules/m08_journey/`, lệnh Hành trình (P-B44), trang Hành trình (P-B49).
-- **Bản sửa của** Không có. Dự kiến đợt 3 (7D bước 3), viết 18/12 sau khi P-M23 gộp. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38.
+- **Bản sửa của** Không có. Dự kiến đợt 3 (7D bước 3), viết 18/12 sau khi P-M23 gộp. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#449](https://github.com/nguyenvanhoang0/Lilikan/pull/449), chủ dự án đồng ý 10:55 (mục Chốt 20/12).
 
 - **Làn** D · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-C17](P-C17-tong-phien-da-chot-va-do-phu.md) đã gộp 20/12, #461); **Mở khóa** P-B44, P-B49 (dự kiến)
@@ -49,6 +49,14 @@ Tác giả đặt mục tiêu 500 chữ mỗi ngày cho Truyện A từ 01/12; n
 - `journey_manual_entries`: P-M29 chỉ đọc (bộ thử chèn bằng SQL); ca dùng ghi thuộc phiếu khác.
 - `words`: `SUM(added)` mọi loại giao tác, như `act_daily_totals.words_added`.
 
+**Chốt 20/12** (mô phỏng [#449](https://github.com/nguyenvanhoang0/Lilikan/pull/449), báo cáo định kì 23:30, chủ dự án đồng ý 08:15 và 10:55):
+
+- `sessions`: đếm `act_sessions` loại `writing` đã khép (`ended_utc_ms IS NOT NULL`) theo ngày bắt đầu; ngày đã dọn chi tiết thì đọc `act_daily_totals.sessions`.
+- `chapters`: mỗi Chương đếm một lần mỗi kỳ, gộp mọi ngôn ngữ; lấy lần xác nhận `draft_done` chưa thu hồi sớm nhất rơi vào kỳ.
+- `minutes`: đọc bảng tổng theo (phiên, ngày) của P-C17 (đã gộp #461); hàng `active_ms` rỗng → ngày đó «Chưa có dữ liệu»; ngày trước migration không có hàng → `act_daily_totals.active_min`. Cộng ghi thủ công như Hợp đồng.
+- Ghi thủ công gắn Quyển cộng vào mục tiêu của Truyện chứa Quyển đó (tra `volumes.story_id`).
+- Tắt theo dõi: ngày có quãng tắt bất kỳ (quy ngày theo `tz_offset_min` của quãng) ở phạm vi mục tiêu hoặc phạm vi cha là tạm dừng cho `words`, `minutes`, `sessions`; quãng tắt ở phạm vi con (Quyển trong Truyện, Truyện trong mục tiêu `all`) làm ngày đó hiện «Một phần chưa đo», không tính trượt.
+
 ## Miền hỗ trợ
 
 MHT-02, MHT-04 (đồng hồ, múi giờ).
@@ -64,6 +72,8 @@ MHT-02, MHT-04 (đồng hồ, múi giờ).
 
 - [ ] Ca ở Mục tiêu: đoạn 1 (01–04/12, 500), đoạn 2 (từ 05/12, 800), tạm dừng 10–12/12 đọc đúng từng ngày.
 - [ ] Phiên bắt đầu 23:50 ngày 03/12, kết thúc 00:20 ngày 04/12: một phiên cho 03/12; chữ và phút trước 00:00 vào 03/12, sau 00:00 vào 04/12.
+- [ ] Quyển 2 của Truyện A tắt theo dõi ngày 15/12: mục tiêu Truyện A hiện «Một phần chưa đo» ngày đó, không trượt; mục tiêu `all` cũng vậy.
+- [ ] Chương 5 xác nhận `draft_done` ở `vi` và `en` trong cùng kỳ: đếm 1.
 - [ ] Tắt theo dõi ở Truyện A ngày 10/12, bật lại 12/12: 10, 11/12 không tính trượt cho mục tiêu Truyện A (đọc sau khi đã bật lại); mục tiêu Truyện B vẫn tính.
 - [ ] Chương xác nhận lúc 23:30, đọc lại sau khi đổi múi giờ máy: ngày của Chương dời theo múi giờ mới (hành vi v0).
 - [ ] Phiên thiếu căn cứ (tổng P-C17 rỗng): mục tiêu theo phút hiện «Chưa có dữ liệu» cho ngày đó, không tính 0.
