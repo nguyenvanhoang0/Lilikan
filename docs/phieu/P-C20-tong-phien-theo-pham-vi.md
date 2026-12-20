@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C20`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C20`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,8 +17,8 @@
 | 2 | `docs/phat-trien/sqlite/journal/nen/0001_n6_bo_ghi_phien.sql` | dòng 36–96 | 36–96 | 322 |
 | 3 | `docs/phat-trien/sqlite/journal/nen/0004_n6_tong_phien_theo_ngay.sql` | dòng 1–10 | 1–10 | 71 |
 | 4 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 60–75 | 60–75 | 83 |
-| 5 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 300–360 | 300–360 | 186 |
-| 6 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/storage.rs` | dòng 280–340 | 280–340 | 167 |
+| 5 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 300–366 | 300–366 | 192 |
+| 6 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/storage.rs` | dòng 281–389 | 281–389 | 362 |
 
 ## Mục tiêu
 
@@ -63,13 +63,13 @@ Một phiên viết 20 phút tích cực ở Truyện A rồi mở Doc của Tru
 ## Tiến độ
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Migration và ghi theo phạm vi khi khép
+- [x] Ca đỏ theo Bảng ca
+- [x] Migration và ghi theo phạm vi khi khép
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Tám ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [x] Tám ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

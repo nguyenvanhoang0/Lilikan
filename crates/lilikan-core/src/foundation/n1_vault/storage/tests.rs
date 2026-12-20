@@ -337,7 +337,7 @@ fn creates_workspace_files_and_loads_sample_data() {
                 assert_eq!(wal, "wal");
                 match file {
                     DbFile::Workspace => assert_workspace_schema(conn),
-                    DbFile::Journal => assert_database_schema(conn, file, 17, 6),
+                    DbFile::Journal => assert_database_schema(conn, file, 18, 7),
                     DbFile::Index => assert_database_schema(conn, file, 3, 1),
                     _ => unreachable!("Only the vault databases are checked here"),
                 }
@@ -495,7 +495,7 @@ fn resumes_after_third_file_migration_fails() {
     let workspace_count = WORKSPACE_MIGRATIONS.len() as i64;
     for (file, expected_count, previous_count) in [
         (DbFile::Workspace, workspace_count, workspace_count),
-        (DbFile::Journal, 6, 6),
+        (DbFile::Journal, 7, 7),
         (DbFile::Index, 1, 0),
     ] {
         let counts: (i64, i64) = vault
