@@ -74,6 +74,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A44](P-A44-doi-tuong-ngoai-goi-khi-nap.md) | Đối tượng ngoài gói khi nạp: dòng giữ chỗ và nối lại | A | Đợt 3 (3a) | M | Cơ chế | — | — |
 | [P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md) | Nhập gói: bản ghi không có dòng sổ đi theo quyết định của đối tượng cha | A | Đợt 3 (3a) | M | Cơ chế | — | P-A42 |
 | [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) | Nhập gói: bản ghi con khác khi cha giống, và đổi tham chiếu trong trường lồng | A | Đợt 3 (3a) | M | Cơ chế | — | P-A45 |
+| [P-A47](P-A47-do-neo-khi-luu-doc.md) | Soạn thảo: dò neo bị chạm khi lưu Doc và mở việc Cần gắn lại | A | Đợt 3 (7C) | M | Cơ chế | Cơ chế (N3) | P-M21, P-A33 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
@@ -137,6 +138,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-C17](P-C17-tong-phien-da-chot-va-do-phu.md) | Bộ ghi phiên giữ tổng thời gian viết đã chốt kèm căn cứ độ phủ | C | Đợt 3 (7D) | M | Cơ chế | — | P-M23 |
 | [P-C18](P-C18-tim-loc-loai-ban-thao-va-so-dem.md) | Tìm kiếm: lọc Loại bản thảo trước giới hạn và trả số đếm toàn phạm vi | C | Đợt 2 (2d) | S | Thường | — | — |
 | [P-C19](P-C19-on-dinh-ca-loi-windows-m01-n5.md) | Hai ca lõi m01_idea và n5_search không đỏ chập chờn trên Windows | C | Đợt 2 (2c) | S | Cơ chế | — | — |
+| [P-C20](P-C20-tong-phien-theo-pham-vi.md) | Bộ ghi phiên giữ tổng thời gian đã chốt theo từng phạm vi | C | Đợt 3 (7D) | S | Cơ chế | — | P-C17 |
 | [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | — | — | P-B01 |
 | [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | — | — |
 | [P-D03](P-D03-mau-vong-sqlite-bo-tep.md) | Mẫu vòng SQLite ↔ bộ tệp | D | Đợt 2 (2a) | S | Thường | — | P-T01, P-T02 |
