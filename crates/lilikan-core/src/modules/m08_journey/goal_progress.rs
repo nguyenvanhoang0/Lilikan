@@ -6,7 +6,7 @@ use rusqlite::{Connection, params};
 use uuid::Uuid;
 
 use crate::{
-    common::{UtcMs, error::AppError, id::LibraryId},
+    common::{error::AppError, id::LibraryId},
     foundation::n1_vault::storage::DbFile,
 };
 
@@ -61,14 +61,13 @@ pub struct GoalProgress {
 }
 
 impl Journey<'_> {
-    /// Đọc kỳ chứa `day` kể cả lúc M8 tắt. `now` là mốc đọc khoảng đang tắt,
-    /// `tz_offset_min` là độ lệch lúc đọc xác nhận Chương của N2.
+    /// Đọc kỳ chứa `day` kể cả lúc M8 tắt. Khoảng đang tắt dùng mốc bền
+    /// của N6. `tz_offset_min` là độ lệch lúc đọc xác nhận Chương của N2.
     /// Trả `input.invalid` cho ngày hoặc kỳ sai, `notfound.object` cho mục tiêu thiếu.
     pub fn read_goal_progress(
         &self,
         id: Uuid,
         day: &str,
-        now: UtcMs,
         tz_offset_min: i32,
     ) -> Result<GoalProgress, AppError> {
         self.vault.read(DbFile::Journal, |journal| {
@@ -133,7 +132,6 @@ impl Journey<'_> {
                 journal,
                 period_start_ms,
                 period_end_ms,
-                now,
                 self.library,
                 goal.scope,
                 &volumes,
@@ -190,13 +188,32 @@ fn goal_days(
     goal: Uuid,
     range: &DayRange,
 ) -> Result<Vec<ScheduledDay>, AppError> {
+    // Nối đoạn đã áp dụng cuối đến đoạn chờ. Khi đang tạm dừng,
+    // đoạn chờ chỉ có hiệu lực từ lúc tác giả tiếp tục.
     let mut stmt = journal.prepare(
         "WITH RECURSIVE days(day) AS (
              SELECT ?2 UNION ALL SELECT date(day, '+1 day') FROM days WHERE day < ?3
+         ), waiting AS (
+             SELECT period_no, start_day, target, paused
+             FROM journey_goal_periods JOIN journey_goals USING (goal_id)
+             WHERE goal_id = ?1 AND end_day < start_day AND state = 'active'
+         ), applied AS (
+             SELECT period_no, start_day, end_day, target, paused, state,
+                    ROW_NUMBER() OVER (ORDER BY start_day DESC, period_no DESC) AS newest
+             FROM journey_goal_periods JOIN journey_goals USING (goal_id)
+             WHERE goal_id = ?1 AND (end_day IS NULL OR end_day >= start_day)
+         ), schedule AS (
+             SELECT period_no, start_day, target, paused,
+                    CASE WHEN newest = 1 AND state IN ('active', 'paused')
+                         THEN (SELECT date(start_day, '-1 day') FROM waiting)
+                         ELSE end_day END AS end_day
+             FROM applied
+             UNION ALL
+             SELECT period_no, start_day, target, paused, NULL FROM waiting
          )
          SELECT day, unixepoch(day) * 1000, period_no, target, paused
-         FROM days JOIN journey_goal_periods
-           ON goal_id = ?1 AND start_day <= day AND (end_day IS NULL OR end_day >= day)
+         FROM days JOIN schedule
+           ON start_day <= day AND (end_day IS NULL OR end_day >= day)
          ORDER BY day",
     )?;
     let rows = stmt.query_map(params![goal.as_bytes(), range.start, range.end], |row| {
@@ -363,32 +380,31 @@ fn tracking_gaps(
     journal: &Connection,
     start_ms: i64,
     end_ms: i64,
-    now: UtcMs,
     library: LibraryId,
     scope: GoalScope,
     volumes: &BTreeSet<Uuid>,
 ) -> Result<Vec<TrackingGap>, AppError> {
+    // Khoảng đang mở dùng mốc N6 đã tiến theo đồng hồ đơn điệu.
+    // Tính cả mốc quan sát cuối của khoảng mở, kể cả ngay khi vừa tắt ghi.
     let mut stmt = journal.prepare(
         "WITH gaps AS (
              SELECT scope_kind, scope_id,
-                    start_utc_ms + tz_offset_min * ?4 AS local_start_ms,
-                    COALESCE(end_utc_ms, ?3) + tz_offset_min * ?4 AS local_end_ms
+                    start_utc_ms + tz_offset_min * ?3 AS local_start_ms,
+                    COALESCE(end_utc_ms, COALESCE(last_seen_utc_ms, start_utc_ms) + 1)
+                        + tz_offset_min * ?3 AS local_end_ms
              FROM act_unmeasured WHERE reason_code = 'recording_off'
          )
          SELECT scope_kind, scope_id, local_start_ms, local_end_ms FROM gaps
          WHERE local_start_ms < ?2 AND local_end_ms > ?1 AND local_start_ms < local_end_ms",
     )?;
-    let rows = stmt.query_map(
-        params![start_ms, end_ms, now.saturating_add(1), MINUTE_MS],
-        |row| {
-            Ok((
-                row.get::<_, String>(0)?,
-                uuid_column(row, 1)?,
-                row.get(2)?,
-                row.get(3)?,
-            ))
-        },
-    )?;
+    let rows = stmt.query_map(params![start_ms, end_ms, MINUTE_MS], |row| {
+        Ok((
+            row.get::<_, String>(0)?,
+            uuid_column(row, 1)?,
+            row.get(2)?,
+            row.get(3)?,
+        ))
+    })?;
     let mut gaps = Vec::new();
     for row in rows {
         let (kind, id, local_start_ms, local_end_ms) = row?;

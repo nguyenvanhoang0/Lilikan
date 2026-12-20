@@ -115,13 +115,21 @@ impl Journey<'_> {
                     request.created_utc_ms
                 ],
             )?;
-            insert_segment(tx, id, 1, request.start_day, None, request.target, false)?;
+            insert_segment(
+                tx,
+                id,
+                1,
+                request.start_day,
+                request.start_day,
+                request.target,
+                false,
+            )?;
             Ok(id)
         })
     }
 
     /// Đổi chỉ tiêu từ ngày chọn hoặc từ kỳ kế tiếp, thay đoạn chờ trong cùng giao dịch.
-    /// Ngày trước đoạn đang mở trả `input.invalid`, mục tiêu đã khép trả `conflict.state`.
+    /// Trả `conflict.state` nếu đồng hồ lùi và ngày chọn đã được ghi nhận.
     pub fn change_goal_target(
         &self,
         id: Uuid,
@@ -132,54 +140,69 @@ impl Journey<'_> {
         self.write(|tx| {
             validate_target(target)?;
             let goal = load_goal(tx, id)?;
-            let current = current_segment(tx, id, today, &goal)?;
+            let timeline = timeline_for_write(tx, id, today, &goal)?;
             let date = if let Some(day) = effective_day {
                 validate_day(tx, day, "effective_day")?;
-                if day < current.start_day.as_str() {
-                    return Err(invalid("effective_day"));
-                }
                 day.to_owned()
             } else {
                 let range = goal.period.bounds(tx, today)?;
                 tx.query_row("SELECT date(?1, '+1 day')", [&range.end], |row| row.get(0))?
             };
+            if timeline.clock_rewound && date <= timeline.recorded_through {
+                return Err(AppError::new("conflict.state")
+                    .with_detail("Goal target has already taken effect on the requested date"));
+            }
+            if date < timeline.current.start_day {
+                return Err(invalid("effective_day"));
+            }
+
             let next = next_segment_no(tx, id)?;
-            tx.execute(
-                "DELETE FROM journey_goal_periods WHERE goal_id = ?1 AND start_day > ?2",
-                params![id.as_bytes(), today],
-            )?;
-            close_segment(tx, id, &current, &date)?;
-            insert_segment(tx, id, next, &date, None, target, current.paused)
+            remove_waiting(tx, id, timeline.waiting.as_ref())?;
+            if timeline.current.paused || date > timeline.recorded_through {
+                record_through(tx, id, timeline.current.number, &timeline.recorded_through)?;
+                let before = day_before(tx, &date)?;
+                insert_segment(tx, id, next, &date, &before, target, false)
+            } else {
+                close_segment(tx, id, &timeline.current, &date)?;
+                insert_segment(
+                    tx,
+                    id,
+                    next,
+                    &date,
+                    &timeline.recorded_through,
+                    target,
+                    false,
+                )
+            }
         })
     }
 
-    /// Tạm dừng hoặc tiếp tục từ hôm nay, giữ ngày hiệu lực và chỉ tiêu đã hẹn.
-    /// Trạng thái mục tiêu đổi cùng đoạn trong một giao dịch. Tắt M8 trả `conflict.state`.
+    /// Tạm dừng hoặc tiếp tục từ hôm nay. Tiếp tục nhận chỉ tiêu đã hẹn nếu đã tới ngày hẹn.
+    /// Đổi trạng thái và đoạn trong một giao dịch. Ngày lùi trả `conflict.state`.
     pub fn set_goal_paused(&self, id: Uuid, today: &str, paused: bool) -> Result<(), AppError> {
         self.write(|tx| {
             let goal = load_goal(tx, id)?;
-            let current = current_segment(tx, id, today, &goal)?;
-            if current.paused == paused {
-                return Ok(());
+            let timeline = timeline_for_write(tx, id, today, &goal)?;
+            if timeline.clock_rewound {
+                return Err(AppError::new("conflict.state").with_detail(
+                    "Cannot change goal pause on a date before its recorded history",
+                ));
             }
+            let current = timeline.current;
+            if current.paused == paused {
+                return record_through(tx, id, current.number, today);
+            }
+
             let next = next_segment_no(tx, id)?;
+            let due = timeline
+                .waiting
+                .filter(|segment| !paused && segment.start_day.as_str() <= today);
+            let target = due
+                .as_ref()
+                .map_or(current.target, |segment| segment.target);
+            remove_waiting(tx, id, due.as_ref())?;
             close_segment(tx, id, &current, today)?;
-            insert_segment(
-                tx,
-                id,
-                next,
-                today,
-                current.end_day.as_deref(),
-                current.target,
-                paused,
-            )?;
-            // Đổi chỉ tiêu đang chờ giữ ngày và mức đã hẹn. Khi tới ngày hẹn,
-            // mục tiêu vẫn theo trạng thái tạm dừng do lượt này chọn.
-            tx.execute(
-                "UPDATE journey_goal_periods SET paused = ?3
-                 WHERE goal_id = ?1 AND start_day > ?2",
-                params![id.as_bytes(), today, paused],
-            )?;
+            insert_segment(tx, id, next, today, today, target, paused)?;
             tx.execute(
                 "UPDATE journey_goals SET state = ?2 WHERE goal_id = ?1",
                 params![id.as_bytes(), if paused { "paused" } else { "active" }],
@@ -333,45 +356,107 @@ struct Segment {
     paused: bool,
 }
 
-fn current_segment(
-    conn: &Connection,
+struct Timeline {
+    current: Segment,
+    waiting: Option<Segment>,
+    recorded_through: String,
+    clock_rewound: bool,
+}
+
+fn timeline_for_write(
+    tx: &Transaction<'_>,
     id: Uuid,
     today: &str,
     goal: &Goal,
-) -> Result<Segment, AppError> {
-    validate_day(conn, today, "today")?;
+) -> Result<Timeline, AppError> {
+    validate_day(tx, today, "today")?;
     if !matches!(goal.state.as_str(), "active" | "paused") {
         return Err(AppError::new("conflict.state").with_detail("Goal is closed"));
     }
-    // Đồng hồ có thể lùi qua các đoạn đã áp dụng. Chỉ một đoạn tương lai
-    // có thể là đoạn chờ, nên từ chối thay đổi nếu thấy nhiều hơn một đoạn.
-    let multiple_future_segments: bool = conn.query_row(
-        "SELECT EXISTS (
-             SELECT 1 FROM journey_goal_periods
-             WHERE goal_id = ?1 AND start_day > ?2 LIMIT 1 OFFSET 1
-         )",
-        params![id.as_bytes(), today],
-        |row| row.get(0),
-    )?;
-    if multiple_future_segments {
-        return Err(AppError::new("conflict.state").with_detail("Multiple future goal segments"));
+    // Đoạn đã áp dụng ghi ngày cuối có căn cứ. Đoạn chờ chưa có
+    // ngày đã áp dụng nên dùng khoảng rỗng ngay trước ngày hẹn.
+    let mut current = tx
+        .query_row(
+            "SELECT period_no, start_day, end_day, target, paused
+         FROM journey_goal_periods
+         WHERE goal_id = ?1 AND (end_day IS NULL OR end_day >= start_day)
+         ORDER BY start_day DESC, period_no DESC LIMIT 1",
+            [id.as_bytes()],
+            decode_segment,
+        )
+        .optional()?
+        .ok_or_else(|| {
+            AppError::new("conflict.state").with_detail("Goal has no effective segment")
+        })?;
+    let mut waiting = tx
+        .query_row(
+            "SELECT period_no, start_day, end_day, target, paused
+         FROM journey_goal_periods WHERE goal_id = ?1 AND end_day < start_day",
+            [id.as_bytes()],
+            decode_segment,
+        )
+        .optional()?;
+
+    if current.paused != (goal.state == "paused") {
+        return Err(AppError::new("conflict.state")
+            .with_detail("Goal state differs from effective segment"));
     }
-    conn.query_row(
-        "SELECT period_no, start_day, end_day, target, paused FROM journey_goal_periods
-         WHERE goal_id = ?1 AND start_day <= ?2 AND (end_day IS NULL OR end_day >= ?2)",
-        params![id.as_bytes(), today],
-        |row| {
-            Ok(Segment {
-                number: row.get(0)?,
-                start_day: row.get(1)?,
-                end_day: row.get(2)?,
-                target: row.get(3)?,
-                paused: row.get(4)?,
-            })
-        },
-    )
-    .optional()?
-    .ok_or_else(|| AppError::new("conflict.state").with_detail("No goal segment for today's date"))
+    let previous_day = current.end_day.as_deref().unwrap_or(&current.start_day);
+    let clock_rewound = today < previous_day;
+    let recorded_through = today.max(previous_day).to_owned();
+    if !clock_rewound
+        && !current.paused
+        && waiting
+            .as_ref()
+            .is_some_and(|segment| segment.start_day.as_str() <= today)
+        && let Some(due) = waiting.take()
+    {
+        close_segment(tx, id, &current, &due.start_day)?;
+        record_through(tx, id, due.number, today)?;
+        current = due;
+    }
+    Ok(Timeline {
+        current,
+        waiting,
+        recorded_through,
+        clock_rewound,
+    })
+}
+
+fn decode_segment(row: &rusqlite::Row<'_>) -> rusqlite::Result<Segment> {
+    Ok(Segment {
+        number: row.get(0)?,
+        start_day: row.get(1)?,
+        end_day: row.get(2)?,
+        target: row.get(3)?,
+        paused: row.get(4)?,
+    })
+}
+
+fn record_through(tx: &Transaction<'_>, id: Uuid, number: i64, day: &str) -> Result<(), AppError> {
+    tx.execute(
+        "UPDATE journey_goal_periods SET end_day = ?3 WHERE goal_id = ?1 AND period_no = ?2",
+        params![id.as_bytes(), number, day],
+    )?;
+    Ok(())
+}
+
+fn remove_waiting(
+    tx: &Transaction<'_>,
+    id: Uuid,
+    waiting: Option<&Segment>,
+) -> Result<(), AppError> {
+    if let Some(waiting) = waiting {
+        tx.execute(
+            "DELETE FROM journey_goal_periods WHERE goal_id = ?1 AND period_no = ?2",
+            params![id.as_bytes(), waiting.number],
+        )?;
+    }
+    Ok(())
+}
+
+fn day_before(conn: &Connection, day: &str) -> Result<String, AppError> {
+    Ok(conn.query_row("SELECT date(?1, '-1 day')", [day], |row| row.get(0))?)
 }
 
 fn next_segment_no(tx: &Transaction<'_>, id: Uuid) -> Result<i64, AppError> {
@@ -411,7 +496,7 @@ fn insert_segment(
     id: Uuid,
     number: i64,
     start: &str,
-    end: Option<&str>,
+    end: &str,
     target: f64,
     paused: bool,
 ) -> Result<(), AppError> {
