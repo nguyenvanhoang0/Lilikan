@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-17 18:50 (UTC+07:00)
 - **Ảnh hưởng đến** [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md) (B1 chuyển sang đây), lệnh Tauri Hành trình (P-B44, dự kiến).
-- **Bản sửa của** Không có. Tách từ B1 của PR #323 theo quyết định TL trên #323 (issuecomment-7798862002) và Dừng vá vòng 3. Sửa 20/12 theo báo cáo định kì 23:30–07:30 (#409), chủ dự án đồng ý 08:15.
+- **Bản sửa của** Không có. Tách từ B1 của PR #323 theo quyết định TL trên #323 (issuecomment-7798862002) và Dừng vá vòng 3. Sửa 20/12 theo báo cáo định kì 23:30–07:30 (#409), chủ dự án đồng ý 08:15. Sửa 20/12 theo mô phỏng [#431](https://github.com/nguyenvanhoang0/Lilikan/pull/431), chủ dự án đồng ý 08:37 (mục Chốt 20/12).
 
 - **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md); **Mở khóa** [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md), P-B44 (dự kiến)
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C17`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**6 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C17`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,6 +17,8 @@
 | 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 410–420 | 410–420 | 719 |
 | 3 | `docs/phat-trien/sqlite/journal/nen/0001_n6_bo_ghi_phien.sql` | toàn tệp | 1–100 | 578 |
 | 4 | `docs/phieu/P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md` | Quyết định TL 17/12 (gỡ Dừng vá sau vòng 3, PR #323) | 46–53 | 165 |
+| 5 | `docs/phat-trien/sqlite/journal/nen/0002_n6_khoang_chua_do.sql` | dòng 1–24 | 1–24 | 251 |
+| 6 | `docs/phat-trien/sqlite/journal/nen/0003_n6_phuc_hoi_khoang_chua_do.sql` | dòng 1–6 | 1–6 | 70 |
 
 ## Mục tiêu
 
@@ -24,7 +26,7 @@ M8 phân biệt được **chưa có dữ liệu**, **0 đã đo** và giá tr�
 
 ## Phạm vi sửa
 
-`foundation/n6_framework/session_recorder/` và migration mới số kế tiếp ở `docs/phat-trien/sqlite/journal/nen/` (bảng N6), kèm mục sổ chủ sinh bằng `kiem_tra.py --tao-so` và số kỳ vọng Journal ở `foundation/n1_vault/storage/tests.rs` tăng thêm đúng số bảng, số migration của phiếu này (không ghi số tuyệt đối: P-M31 cũng thêm migration Journal; bên gộp sau lấy main rồi cộng). `modules/m08_journey/sessions.rs`: chỉ đổi phần đọc tổng sang bảng mới (ghi lý do trong PR). Không ghi bảng N6 từ M8.
+`foundation/n6_framework/session_recorder/` và migration mới số kế tiếp ở `docs/phat-trien/sqlite/journal/nen/` (bảng N6), kèm mục sổ chủ sinh bằng `kiem_tra.py --tao-so` và số kỳ vọng Journal ở `foundation/n1_vault/storage/tests.rs` tăng thêm đúng số bảng, số migration của phiếu này (P-M31 đã gộp: migration mới của N6 là `0004_n6_*.sql`; không ghi số tuyệt đối, bên gộp sau lấy main rồi cộng). `modules/m08_journey/sessions.rs`: chỉ đổi phần đọc tổng sang bảng mới; `modules/m08_journey/tests.rs`: sửa các bộ thử đang khẳng định hành vi cũ (ghi lý do trong PR). Không ghi bảng N6 từ M8.
 
 ## Hợp đồng
 
@@ -35,6 +37,13 @@ M8 phân biệt được **chưa có dữ liệu**, **0 đã đo** và giá tr�
 - M8 đọc hàng này; không suy ngược từ tổng ngày, không tự cộng quãng.
 
 - **Điểm nối (18/12, P-M23 đã gộp `819cd45`):** M8 đọc phiên ở `modules/m08_journey/sessions.rs` `list_sessions` (dòng 78); thay phần tổng thời gian ở đó bằng đọc bảng mới của N6. Bộ ghi phiên khép phiên ở `foundation/n6_framework/session_recorder/`.
+
+**Chốt 20/12** (mô phỏng [#431](https://github.com/nguyenvanhoang0/Lilikan/pull/431), đọc trên `02a5f44` trước #452; ca 5 và Bất biến 1 dự thảo trong báo cáo đã cũ):
+
+- Phiên `interrupted_estimated` ở v0 luôn ghi hàng `active_ms` rỗng cho **mọi** ngày phiên chạm (không tìm cách suy độ phủ sau ngắt). Phiên khép trước migration không có hàng; M8 coi cả hai là chưa có dữ liệu.
+- Tên bảng do người làm đặt theo `act_*`; gợi ý `act_session_day_totals` để khỏi nhầm với `act_daily_totals`.
+- Khép phiên kiểm `changes == 1` khi `UPDATE act_sessions … WHERE ended_utc_ms IS NULL`, để lượt khép cũ không ghi đè phiên đã khép `interrupted_estimated`.
+- Phát hiện đồng hồ nhảy tiến trong `tick()` ngoài phạm vi phiếu này.
 
 ## Miền hỗ trợ
 
@@ -55,7 +64,7 @@ MHT-02, MHT-04 (đồng hồ, múi giờ), MHT-05.
 | 3 | Quãng 1.000 ms bền, ngắt trước lô sau | mở lại | chưa có dữ liệu |
 | 4 | Đóng sạch | mất điện trước commit khép | không có hàng, phiên chưa khép |
 | 5 | 23:50 đến 00:20, 6 phút tích cực trước và 8 phút sau nửa đêm | — | hàng 03/12 là 6 phút, hàng 04/12 là 8 phút, một ID phiên |
-| 6 | Đổi đồng hồ giữa phiên (MHT-04) | — | tổng theo đồng hồ đơn điệu |
+| 6 | Đổi đồng hồ giữa phiên (MHT-04): lùi, đổi múi giờ, và nhảy tiến `utc_ms` +1 giờ trong 2 s đơn điệu | — | tổng theo đồng hồ đơn điệu (2 s, không phải 1 giờ) |
 
 ## Tiến độ
 

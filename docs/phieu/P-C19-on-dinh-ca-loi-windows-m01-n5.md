@@ -2,19 +2,21 @@
 
 - **Tạo lúc** 2026-12-19 09:05 (UTC+07:00)
 - **Ảnh hưởng đến** job Lõi Rust (windows-latest) của mọi PR.
-- **Bản sửa của** Không có. Chủ dự án đồng ý 19/12 09:00. Trong 30 lượt đo của #380 (P-B52, lượt chạy 50423755113): `m01_idea::tests::deduplicates_title_and_body_hits_before_and_after_rebuild` đỏ ở lượt 8 và 19; `n5_search::tests::projectors::rebuild_after_pruning_leaves_events_after_the_snapshot_pending` đỏ ở lượt 23. Cả hai ngoài nhóm Tauri của P-B52.
+- **Bản sửa của** Không có. Chủ dự án đồng ý 19/12 09:00. Trong 30 lượt đo của #380 (P-B52, lượt chạy 50423755113): `m01_idea::tests::deduplicates_title_and_body_hits_before_and_after_rebuild` đỏ ở lượt 8 và 19; `n5_search::tests::projectors::rebuild_after_pruning_leaves_events_after_the_snapshot_pending` đỏ ở lượt 23. Cả hai ngoài nhóm Tauri của P-B52. Sửa 20/12 theo mô phỏng [#432](https://github.com/nguyenvanhoang0/Lilikan/pull/432), chủ dự án đồng ý 08:37 (mục Chốt 20/12).
 
 - **Làn** C · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**2 mục · khoảng 200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C19`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**4 mục · khoảng 500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C19`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m01_idea/tests.rs` | dòng 240–269 | 240–269 | 113 |
 | 2 | `crates/lilikan-core/src/foundation/n5_search/tests/projectors.rs` | dòng 300–340 | 300–340 | 125 |
+| 3 | `crates/lilikan-core/src/foundation/n5_search/tests/support.rs` | dòng 20–62 | 20–62 | 125 |
+| 4 | `crates/lilikan-core/src/foundation/n5_search/rebuild.rs` | dòng 102–137 | 102–137 | 117 |
 
 ## Mục tiêu
 
@@ -26,6 +28,14 @@ Hai ca chạy 30 lượt liền trên Windows đều xanh, và nếu lỗi nằm
 2. Bằng chứng trước: thông báo lỗi và nhật ký của ba lượt đỏ, phân loại mỗi ca là thứ tự thời gian (đồng hồ, nhịp nền N5), khóa tệp Windows, hay lỗi thật của chỉ mục.
 3. Lỗi thật của N5 (sự kiện sau mốc chụp bị mất hay đếm hai lần) là lỗi sản phẩm: sửa ở `n5_search/`, ca tái hiện đỏ ổn định trước khi sửa.
 
+**Bằng chứng ba lượt đỏ** (run `50423755113`, TL tải log 20/12 theo câu hỏi của mô phỏng [#432](https://github.com/nguyenvanhoang0/Lilikan/pull/432)):
+
+- Job `155580146585` (lượt 8): `m01_idea::tests::deduplicates_title_and_body_hits_before_and_after_rebuild` panic ở `m01_idea/tests.rs:258:44`: `AppError { code: "db.integrity", detail: Some("locking protocol") }`.
+- Job `155580146774` (lượt 19): cùng ca, panic ở `m01_idea/tests.rs:262:9`: «search rebuild did not finish».
+- Job `155580146859` (lượt 23): `n5_search::tests::projectors::rebuild_after_pruning_leaves_events_after_the_snapshot_pending` panic ở `n5_search/tests/support.rs:52:36`: `Timeout`. Nghi `support.rs:32` làm mất `busy_timeout` sau lần chờ đầu (mô phỏng #432).
+
+**Cách chạy 30 lượt:** một job Windows tạm (`workflow_dispatch` hoặc trên nhánh) lặp riêng hai ca 30 lần; lỗi chỉ hiện khi chạy cả bộ thì lặp cả binary `lilikan-core` (không gồm Tauri). Gỡ workflow tạm trước khi xin gộp.
+
 ## Bảng ca
 
 | # | Ca | Được |
@@ -36,7 +46,7 @@ Hai ca chạy 30 lượt liền trên Windows đều xanh, và nếu lỗi nằm
 
 ## Phạm vi sửa
 
-Hai tệp bộ thử trên; `modules/m01_idea/` hoặc `foundation/n5_search/` chỉ khi Bất biến 3 áp dụng (ghi lý do trong PR).
+Hai tệp bộ thử trên và `foundation/n5_search/tests/support.rs` (bộ giữ khóa ghi của bộ thử); `modules/m01_idea/` hoặc `foundation/n5_search/` (mã sản phẩm) chỉ khi Bất biến 3 áp dụng (ghi lý do trong PR). Workflow tạm chạy 30 lượt được thêm trên nhánh và gỡ trước khi xin gộp.
 
 ## Hợp đồng
 
