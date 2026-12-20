@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md) (nhập lại liên kết bản dịch, chuyển từ ca 8), [P-M36](P-M36-codec-goi-tien-do-dang-ky.md) (nhập lại đích đăng, cờ mặc định), đường nhập của [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md) và [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md).
 - **Bản sửa của** Không có. Mô phỏng P-M38 ([#438](https://github.com/nguyenvanhoang0/Lilikan/pull/438) câu 1, 2) chỉ ra: quyết định nhập gắn theo ID có dòng `objects`, còn `tr_sources` (M10) và các bảng `pub_*` (M9) không có dòng `objects`; `RestoreCodec::load` không nhận quyết định nào (`codecs.rs:95-99`), hòa giải tra `object_exists` luôn sai với các bản ghi này (`reconcile.rs:81`), nên nhập lại nạp chúng như mới (vỡ chỉ mục duy nhất) và Copy giữ nguyên `id` (trùng khóa chính). Chủ dự án đồng ý 20/12 08:46.
 
-- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** linhLan22
+- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** — ([P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md) đã gộp 20/12, #453); **Mở khóa** P-M36
 
 ## Mục lục đọc
@@ -67,7 +67,7 @@ MHT-02, MHT-05.
 ## Nghiệm thu
 
 - [x] Bảy ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #469, Hà Đạt, CI 5/5, gộp a9c2263 20/12).
 
 ## Không làm
 
