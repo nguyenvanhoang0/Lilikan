@@ -32,13 +32,13 @@ Tác giả đặt mục tiêu 500 chữ mỗi ngày cho Truyện A từ 01/12; n
 
 ## Hợp đồng
 
-- Bảng `journey_goals`, `journey_goal_periods` có sẵn. Hai chữ khác nhau: **kỳ** là chu kỳ đo theo `period_kind` (ngày, tuần, tháng, tùy chọn); mỗi dòng `journey_goal_periods` là một **đoạn chỉ tiêu**. Đổi chỉ tiêu hay tạm dừng đóng đoạn đang mở (`end_day`) và mở đoạn mới số kế tiếp; không sửa đoạn cũ.
+- Bảng `journey_goals`, `journey_goal_periods` có sẵn. **Kỳ** là chu kỳ đo theo `period_kind` (ngày, tuần, tháng, tùy chọn). Mỗi dòng `journey_goal_periods` là một **đoạn chỉ tiêu**. Đổi chỉ tiêu hay tạm dừng chốt ngày cuối của đoạn đang áp dụng và mở đoạn kế tiếp. Các ngày đã qua trước mốc cắt giữ chỉ tiêu cũ.
 - Đổi chỉ tiêu có hiệu lực từ đầu kỳ kế tiếp (mặc định) hoặc từ ngày tác giả chọn. Kỳ bị cắt bởi đổi chỉ tiêu hay tạm dừng: chỉ tiêu của kỳ tính theo từng đoạn, theo tỷ lệ số ngày không tạm dừng của đoạn trong kỳ.
-- **Đoạn đang mở** là đoạn chứa hôm nay. Tối đa một đoạn chờ ở tương lai; đổi lần nữa thì thay đoạn chờ đó. Tạm dừng cắt đoạn đang mở tại hôm nay và giữ đoạn chờ. Ngày hiệu lực chọn tay không được trước `start_day` của đoạn đang mở (sai thì `input.invalid`). Mỗi ý một ca ở Nghiệm thu.
+- Tối đa một đoạn chờ. Đổi lần nữa thay lịch hẹn đang chờ. Tạm dừng cắt đoạn đang áp dụng tại hôm nay và giữ lịch hẹn. Ngày hiệu lực chọn tay trước `start_day` của đoạn đang áp dụng trả `input.invalid`, trừ trường hợp đồng hồ lùi được chốt dưới đây.
 - v0 chưa có `period_kind = 'custom'` (ẩn ở giao diện, ca dùng trả `input.invalid`). Tuần bắt đầu Thứ Hai. Chỉ tiêu theo tỷ lệ làm tròn lên số nguyên (ví dụ 1.000 × 3/7 = 429).
-- Tạm dừng và tiếp tục là đoạn có `paused = 1`. `state = 'paused'` khi và chỉ khi đoạn đang mở có `paused = 1`; hai giá trị đổi trong cùng giao dịch; đọc tiến độ theo đoạn. `state` theo DDL (`active`, `paused`, `done`, `archived`).
+- `state = 'paused'` khi và chỉ khi đoạn đang áp dụng có `paused = 1`. Hai giá trị đổi trong cùng giao dịch. `state` theo DDL (`active`, `paused`, `done`, `archived`).
 - Đo: `words` từ số đếm của bộ ghi phiên N6 theo ngày của phần quãng (N6 chia ở nửa đêm); `minutes` từ tổng phiên đã chốt của P-C17 (rỗng là chưa có dữ liệu, không tính 0) cộng bản ghi thủ công `journey_manual_entries` cùng ngày và cùng phạm vi (mục tiêu Truyện nhận bản ghi `story` của Truyện đó và `volume` thuộc Truyện đó; mục tiêu `all` nhận mọi bản ghi; ngày chỉ có bản ghi thủ công thì vẫn có số); `sessions` đếm phiên đã khép; `chapters` đếm Chương xác nhận mốc trong kỳ qua tiến độ N2 (P-A31), mỗi Chương một lần mỗi kỳ.
-- Ngày theo múi giờ lúc bắt đầu phiên (17 §6.6). Phiên qua nửa đêm: `sessions` đếm cho ngày bắt đầu; `words`, `minutes` theo ngày của phần quãng, chia ở nửa đêm như N6 (`session_recorder` `add_interval`), giữ một ID phiên (09 RS-12, sửa 19/12).
+- Ngày của `sessions` theo múi giờ lúc bắt đầu phiên (17 §6.6). `words` và `minutes` giữ ngày theo độ lệch của từng quãng do N6 ghi. N6 chia ở nửa đêm trong `add_interval`; phiên qua nửa đêm có thể có hai hàng tổng nhưng M8 đếm một lần mỗi ID phiên.
 - Khi theo dõi tắt ở phạm vi: không tạo phiên mới; mục tiêu đo `words`, `minutes`, `sessions` hiện «Tạm dừng do tắt theo dõi», không tính trượt. Mục tiêu đo `chapters` vẫn đếm vì lấy từ tiến độ N2, không phụ thuộc bộ ghi phiên.
 
 **Chốt 19/12** (theo [mô phỏng #412](https://github.com/nguyenvanhoang0/Lilikan/pull/412), chủ dự án đồng ý 14:04):
@@ -56,6 +56,13 @@ Tác giả đặt mục tiêu 500 chữ mỗi ngày cho Truyện A từ 01/12; n
 - `minutes`: đọc bảng tổng theo (phiên, ngày) của P-C17 (đã gộp #461); hàng `active_ms` rỗng → ngày đó «Chưa có dữ liệu»; ngày trước migration không có hàng → `act_daily_totals.active_min`. Cộng ghi thủ công như Hợp đồng.
 - Ghi thủ công gắn Quyển cộng vào mục tiêu của Truyện chứa Quyển đó (tra `volumes.story_id`).
 - Tắt theo dõi: ngày có quãng tắt bất kỳ (quy ngày theo `tz_offset_min` của quãng) ở phạm vi mục tiêu hoặc phạm vi cha là tạm dừng cho `words`, `minutes`, `sessions`; quãng tắt ở phạm vi con (Quyển trong Truyện, Truyện trong mục tiêu `all`) làm ngày đó hiện «Một phần chưa đo», không tính trượt.
+
+**Chốt vòng 1 ngày 20/12** ([quyết định múi giờ và phút theo Truyện](https://github.com/nguyenvanhoang0/Lilikan/pull/475#issuecomment-7886464050) · [trả lời về đoạn chờ và đồng hồ lùi](https://github.com/nguyenvanhoang0/Lilikan/pull/475#issuecomment-7886487278))
+
+- Với khoảng tắt đang mở, đọc mốc `last_seen_utc_ms` mà N6 tính từ thời gian đơn điệu. Khoảng đã khép dùng mốc cuối N6 ghi.
+- Tạm dừng chỉ kết thúc khi tác giả chọn Tiếp tục. Chỉ tiêu đã hẹn áp dụng từ ngày muộn hơn giữa ngày hẹn và ngày tiếp tục. Hẹn 800 chữ từ 06/12, tạm dừng ngày 05/12 và tiếp tục ngày 08/12 thì 800 áp dụng từ 08/12. Hai ngày 06–07/12 vẫn tạm dừng.
+- Đoạn đã áp dụng mới nhất ghi ngày địa phương lớn nhất đã ghi vào `end_day`. M8 đọc tiếp đoạn đó đến mốc đổi kế tiếp. Đoạn chờ giữ ngày hẹn ở `start_day` với khoảng ngày rỗng, kết thúc vào ngày trước ngày hẹn. Khi đồng hồ lùi, chỉ nhận lịch hẹn sau ngày đã ghi lớn nhất. Xin thay ngày đã ghi trả `conflict.state`. Đổi thành 800 ngày 05/12 rồi lùi về 04/12 và hẹn 600 từ 06/12 thì 05/12 vẫn 800, từ 06/12 là 600.
+- Ca phân bổ phút cho phiên chạm nhiều Truyện chờ quyết định về nguồn phạm vi của N6.
 
 ## Miền hỗ trợ
 
@@ -82,6 +89,11 @@ MHT-02, MHT-04 (đồng hồ, múi giờ).
 - [x] Mục tiêu tuần 3.500 chữ (Thứ Hai–Chủ Nhật): thứ Tư đổi thành 7.000 mặc định → tuần này vẫn 3.500, tuần sau 7.000. Tạm dừng thứ Năm–Thứ Bảy (3 ngày) tuần sau → chỉ tiêu tuần đó 7.000 × 4/7 = 4.000.
 - [x] Tạm dừng rồi tiếp tục: sau mỗi lệnh, `state = 'paused'` đúng khi đoạn đang mở có `paused = 1`.
 - [x] Ngày có 30 phút ghi thủ công cho Truyện A, không có phiên: mục tiêu phút của Truyện A đọc 30; mục tiêu của Truyện B không đổi.
+- [x] Ca vòng 1: giờ lịch lùi trong khi khoảng tắt vẫn đang mở, ngày của mốc đơn điệu hiện «Tạm dừng do tắt theo dõi».
+- [x] Ca vòng 1: lịch hẹn giữ nguyên trước ngày hẹn và lùi đến ngày tiếp tục nếu tác giả tiếp tục sau ngày hẹn.
+- [x] Ca vòng 1: lùi đồng hồ giữ đoạn 05/12 đã áp dụng, nhận hẹn từ 06/12 và từ chối thay từ 05/12.
+- [x] Ca vòng 1: chữ và phút giữ ngày UTC+7 và UTC+9 đã được gom. Một ID với hai hàng tổng chỉ đếm một phiên. Bộ ghi N6 hiện khép phiên khi độ lệch đổi.
+- [ ] Ca chờ: một phiên viết 20 phút ở Truyện A rồi 10 phút ở Truyện B thì A đọc 20, B đọc 10 (chờ chủ dự án chốt nguồn phút theo Truyện).
 - [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -90,13 +102,13 @@ Chuỗi ngày (`journey.streak`); ghim mục tiêu lên Thư viện; lệnh Taur
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước, 8/8 mục phiếu, 1/1 mục Rust. Đọc thêm nghiệp vụ phiếu, #412, #449, Bàn giao P-C17 và DDL N2/N6 để kiểm nguồn dữ liệu. Tra `session_recorder/storage.rs` (cộng và dọn số gộp), `n1_vault/storage/mod.rs` (giao dịch đọc/ghi), `m08_journey/tests.rs` và `milestones.rs` (fixture, kiểm ngày). Đối chiếu danh mục mã/tham số/lỗi/lệnh, SO_HUU, khung Bàn giao, danh sách tự duyệt và mẫu PR.
-- **Đã xong** Tạo, đổi chỉ tiêu, tạm dừng và tiếp tục theo kỳ, giữ các ngày trước mốc cắt. Chỉ tiêu kỳ làm tròn sau khi cộng tỷ lệ các đoạn. Đọc chữ, phút, phiên và Chương theo kỳ từ dữ liệu hiện hành và số gộp cũ. Trạng thái tạm dừng và đoạn hiện hành được ghi cùng giao dịch. [83d3a9e](https://github.com/nguyenvanhoang0/Lilikan/commit/83d3a9e)
-- **Kiểm** 17 ca mới đỏ trước khi sửa hành vi tương ứng, 34/34 ca M8 xanh. `quick_check.py` đạt 6/6. Cargo fmt, clippy, test, bộ kiểm SQLite và hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt. CI commit mã đạt 5/5 sau hai lượt chạy lại Rust Windows. [CI #1458](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50607631330/attempts/3)
-- **Còn mở** Điểm nối lệnh P-B44 và trang Hành trình P-B49.
-- **Tiêu hao** 1 phiên. Phiên không cung cấp số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Đã đọc** 6/6 mục sửa góp ý, 8/8 mục phiếu và 1/1 mục Rust. Đối chiếu báo cáo vòng 1 và quyết định TL trên #475. Đọc thêm `session_recorder/{mod,storage,tests}.rs`, migration N6 `0003` và đoạn tick/flush của `journal/worker.rs` để kiểm mốc đơn điệu, đổi độ lệch và ngày ghi.
+- **Đã xong** Chặn A đọc mốc đơn điệu đã ghi của quãng tắt. Chặn B dùng mốc ngày đã ghi trong `end_day` để giữ lịch sử và cập nhật trạng thái cùng đoạn. Đoạn chờ lưu khoảng rỗng và chỉ áp dụng khi tiếp tục từ ngày muộn hơn giữa ngày hẹn và ngày tiếp tục. Sau khi áp dụng 800 vào 05/12, lùi về 04/12 vẫn nhận hẹn 600 từ 06/12 và từ chối thay từ 05/12. Nghiệm thu có ca mở lại kho, 29/02 và một ID qua hai ngày đã gom theo hai độ lệch. [8b7c87f](https://github.com/nguyenvanhoang0/Lilikan/commit/8b7c87f) · [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/475#issuecomment-7886487278)
+- **Kiểm** `cargo test --locked -p lilikan-core --lib modules::m08_journey::tests::goal_tests` đỏ 5 ca trên `db7e666`. Sau sửa, M8 đạt 43 ca và 1 ca chờ. `quick_check.py` đạt 6/6. Bộ kiểm đầy đủ ở Rust, SQLite, hợp đồng, `tools/check_*.py` và ba lệnh pnpm đạt. [Kiểm tra PR](https://github.com/nguyenvanhoang0/Lilikan/pull/475/checks)
+- **Còn mở** P-B44 nối lệnh và P-B49 nối giao diện.
+- **Tiêu hao** 2 phiên. Phiên không cung cấp số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
 
-- **Đoạn chờ khi tạm dừng.** Mục tiêu ngày 500 chữ từ 01/12, hẹn 800 từ 06/12 vào ngày 04/12, rồi tạm dừng vào 05/12. Ngày 06/12 mã đọc 800 chữ và vẫn tạm dừng cho tới khi tác giả tiếp tục. Hợp đồng yêu cầu “giữ đoạn chờ” nhưng chưa quy định cờ `paused` của đoạn đó. Khi tới hẹn, giữ tạm dừng hay tự tiếp tục với 800?
-- **Đồng hồ lùi qua một đoạn.** Mục tiêu 500 chữ từ 01/12, đổi thành 800 từ 05/12 và đã đọc theo 800 ngày đó. Đồng hồ lùi về 04/12, tác giả hẹn 600 từ 06/12. Theo quy tắc đoạn chứa hôm nay và một đoạn chờ, mã coi 05/12 là đoạn chờ, nên 05/12 trở lại 500. Bảng thiếu dấu hiệu đoạn đã từng có hiệu lực. Giữ cách này hay từ chối lượt đổi để giữ 800 cho 05/12?
+- Một phiên viết 20 phút ở Truyện A rồi 10 phút ở Truyện B đang cho A 30 phút vì tổng P-C17 thiếu phạm vi. Ca chờ giữ kỳ vọng A 20, B 10. TL đề xuất một phiếu N6 để lưu phạm vi trong khóa tổng theo ngày. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/475#issuecomment-7886464050)
+- M8 đếm một lần theo mỗi ID đã khép. N6 thực tế khép phiên khi đổi độ lệch từ UTC+7 sang UTC+9. Cần chốt ở N6 nếu sản phẩm phải giữ cùng ID qua lần đổi đó. [Điểm khép phiên](https://github.com/nguyenvanhoang0/Lilikan/blob/db7e666/crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs#L549-L556)
