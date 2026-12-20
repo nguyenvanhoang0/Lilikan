@@ -89,6 +89,10 @@ struct Case {
 }
 impl Case {
     fn new() -> Self {
+        Self::with_prose_role("prose")
+    }
+
+    fn with_prose_role(prose_role: &str) -> Self {
         let f = Fixture::new();
         let key = f.timeline();
         let scene = f.scene(key, "31");
@@ -108,7 +112,8 @@ impl Case {
         };
         f.vault
             .write(DbFile::Workspace, |tx| {
-                let a = anchor::create(tx, target, "prose", "m04_tl", &region(rev, 0, 120), NOW)?;
+                let a =
+                    anchor::create(tx, target, prose_role, "m04_tl", &region(rev, 0, 120), NOW)?;
                 let o = anchor::create(tx, target, "outline", "m04_tl", &region(rev, 12, 40), NOW)?;
                 tx.execute(
                     "INSERT INTO tl_scene_parts(context_id, scene_id, scene_part_id, part_order)
@@ -643,4 +648,104 @@ fn attaches_both_roles_and_splits_outline() {
     assert_eq!(rows[1].key, right);
     assert!(rows[1].prose.is_none() && rows[1].outline.is_some());
     assert_eq!(rows[2].key, c.part);
+}
+
+// Nghiệm thu P-M21 B1: mẫu đã phát hành dùng scene_prose cho neo 0x17.
+#[test]
+fn review_b1_reports_sample_loss_once() {
+    let directory = TempDir::new();
+    let vault = Vault::open(&directory.0).unwrap();
+    let sample = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/phat-trien/sqlite/du_lieu_mau/workspace.sql"
+    ));
+    let context = ContextId::from_bytes(0x11_u128.to_be_bytes());
+    let scene = Uuid::from_u128(0x26);
+    let id = Uuid::from_u128(0x17);
+    vault
+        .write(DbFile::Workspace, |tx| {
+            let (_, body) = sample.split_once("BEGIN;").unwrap();
+            tx.execute_batch(body.split_once("COMMIT;").unwrap().0)?;
+            let parts = list(tx, context, scene)?;
+            let key = parts[0].key;
+            assert_eq!(key.part_id, Uuid::from_u128(0x27));
+            assert_eq!(parts[0].prose, Some((id, 1)));
+            let original = anchor::read_binding(tx, id, 1)?.unwrap();
+            assert_eq!(original.anchor_role, "scene_prose");
+            let issue = report(tx, key, Prose, Problem::Lost, NOW)?;
+            let changes = tx.total_changes();
+            assert_eq!(report(tx, key, Prose, Problem::Lost, NOW)?, issue);
+            assert_eq!(tx.total_changes(), changes);
+            assert_eq!(list(tx, context, scene)?, parts);
+            assert_eq!(anchor::read_binding(tx, id, 1)?.unwrap(), original);
+            let lost = anchor::read_current(tx, id)?.unwrap();
+            assert_eq!((lost.binding_no, lost.attachment), (2, Attachment::Lost));
+            assert_eq!(lost.anchor_role, "scene_prose");
+            let count: i64 = tx.query_row(
+                "SELECT count(*) FROM anchor_revisions WHERE anchor_id=?1",
+                [id.as_bytes()],
+                |r| r.get(0),
+            )?;
+            assert_eq!(count, 2);
+            let issues: i64 = tx.query_row(
+                "SELECT count(*) FROM tl_anchor_issues
+            WHERE context_id=?1 AND scene_part_id=?2",
+                params![context.to_bytes(), key.part_id.as_bytes()],
+                |r| r.get(0),
+            )?;
+            assert_eq!(issues, 1);
+            assert!(
+                tx.prepare(
+                    "SELECT 1 FROM tl_anchor_issues WHERE issue_id=?1
+            AND original_anchor_id=?2 AND original_binding_no=1 AND anchor_role='prose'
+            AND issue_code='lost' AND resolved_utc_ms IS NULL"
+                )?
+                .exists(params![issue.as_bytes(), id.as_bytes()])?
+            );
+            Ok(())
+        })
+        .unwrap();
+}
+
+// Nghiệm thu P-M21 B1: đóng đúng việc mà không đổi vai đã lưu ở N3.
+#[test]
+fn review_b1_relinks_scene_prose_without_rewriting_history() {
+    let c = Case::with_prose_role("scene_prose");
+    let id = c.read()[1].prose.unwrap().0;
+    let issue = c.lost();
+    let range = region(c.rev, 5, 75);
+    c.run(|tx| {
+        relink(tx, c.part, Prose, &range, NOW).unwrap();
+        let current = anchor::read_current(tx, id).unwrap().unwrap();
+        assert_eq!(current.anchor_role, "scene_prose");
+        assert_eq!(current.attachment, Attachment::Relinked);
+        assert_eq!(current.range, range);
+        let first = anchor::read_binding(tx, id, 1).unwrap().unwrap();
+        assert_eq!(first.range, region(c.rev, 0, 120));
+        assert_eq!(first.anchor_role, "scene_prose");
+    });
+    resolved(&c, issue, "relinked");
+    assert_eq!(c.read()[1].prose, Some((id, 3)));
+}
+
+// Nghiệm thu P-M21 B1: ngoại lệ Bản văn không áp dụng cho Dàn ý.
+#[test]
+fn review_b1_rejects_scene_prose_in_outline_slot() {
+    let c = Case::with_prose_role("scene_prose");
+    c.run(|tx| {
+        tx.execute(
+            "UPDATE tl_scene_parts SET outline_anchor_id=prose_anchor_id,
+            outline_binding_no=prose_binding_no WHERE context_id=?1 AND scene_part_id=?2",
+            params![c.f.context.to_bytes(), c.part.part_id.as_bytes()],
+        )
+        .unwrap();
+        let changes = tx.total_changes();
+        assert_eq!(
+            report(tx, c.part, Outline, Problem::Lost, NOW)
+                .unwrap_err()
+                .code,
+            "conflict.state"
+        );
+        assert_eq!(tx.total_changes(), changes);
+    });
 }

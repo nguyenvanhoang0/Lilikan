@@ -76,7 +76,7 @@ MHT-02, MHT-05.
 ## Nghiệm thu
 
 - [x] Mười ba ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca 7 dùng cột `description` của migration 0002).
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -84,12 +84,13 @@ Tự dò neo khi lưu (bên phát hiện mất đích, phiếu N3 sau); Wiki × 
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 tiếp tục, 6/6 phiếu, 1/1 Rust. Đọc thêm quyết định #433 và #460, mẫu PR, SO_HUU, danh mục và mã lỗi để kiểm phạm vi. Xem M4 scene.rs để dùng lại tạo cảnh trong giao dịch, N3 anchor.rs phần điểm lưu để xử lý lỗi, N4 content.rs để xác định phạm vi đọc, bộ thử N3 và M4 để dựng dữ liệu. Tra workspace.sql do lỗi số cột.
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 tiếp tục, 6/6 sửa góp ý, 6/6 phiếu, 1/1 Rust. Đọc thêm quyết định #433 và #460, mẫu PR, SO_HUU, danh mục và mã lỗi để kiểm phạm vi. Xem M4 scene.rs để dùng lại tạo cảnh trong giao dịch, N3 anchor.rs phần điểm lưu để xử lý lỗi, N4 content.rs để xác định phạm vi đọc, bộ thử N3 và M4 để dựng dữ liệu. Tra workspace.sql dòng 41–42, 86 để kiểm vai neo đã lưu và số cột.
 - **Đã xong** Phần cảnh có mô tả, hai vai neo độc lập, đổi thứ tự, xóa, tách và hàng Cần gắn lại. Migration 0002 thêm description. Chủ dự án cho phép sửa riêng INSERT mẫu để nêu tám cột cũ.
 - **Điều kiện #460** Sau hai lần ghi neo, ngắt trước cập nhật phần rồi để bên gọi commit. Không còn neo hay lần gắn thừa, phần, neo cũ, Có mặt và Arc nguyên vẹn. Kiểm hai đầu vùng, hai nửa [0,60) và [60,120), ID phần và cảnh, hàng tại 60 và 80, vùng [50,70), revision khác. Nửa đầu giữ vai kia và mô tả. Tắt tl.lin vẫn đọc và báo mất được.
-- **Kiểm** 13/13 ô và ca hai đầu đỏ trên đường ghi tối thiểu. Sau sửa 17/17 ca mới đạt. Rust fmt, Clippy, test toàn workspace, SQLite, hợp đồng, mọi tools/check_*.py và ba kiểm tra app đạt. Lịch sử ở PR #460.
-- **Còn mở** Ô CI chờ Rust Windows. B33 hết giờ khi đóng cửa sổ, ngoài phạm vi M4. Xem kết quả mới nhất trên PR. Khi hai biên khác đoạn, M4 dùng N3 kiểm chiều vùng trong điểm lưu luôn lùi vì API công khai chưa trả thứ tự đoạn. Không sửa N3.
-- **Tiêu hao** 2 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo.
+- **B1** Ô Bản văn nhận cả `scene_prose` và `prose`. N3 giữ vai và lịch sử. Việc vẫn dùng `prose`. Giữ kiểm chủ, ngữ cảnh và lần gắn. Không đổi N3 hay dữ liệu mẫu trong lượt sửa.
+- **Kiểm** `cargo test --locked -p lilikan-core --lib m04_tl::tests::parts::review_b1` trên 3848783 đỏ 2 ca do `conflict.state` khi báo mất trên mẫu và Doc sửa được. Ca từ chối ở Dàn ý là hồi quy, xanh trên mã cũ. Sau sửa 51/51 M4 đạt, gồm báo lặp cùng ID và đóng việc khi gắn lại. Rust fmt, Clippy, test toàn workspace, SQLite, hợp đồng, mọi tools/check_*.py và ba kiểm tra app đạt.
+- **Còn mở** Chờ duyệt lại B1. Khi hai biên khác đoạn, M4 dùng N3 kiểm chiều vùng trong điểm lưu luôn lùi vì API công khai chưa trả thứ tự đoạn. Không sửa N3.
+- **Tiêu hao** 3 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo.
 
 **Câu hỏi cho chủ dự án**
 

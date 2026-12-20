@@ -17,6 +17,11 @@ pub enum Role {
     Prose,
 }
 impl Role {
+    // N3 đã lưu cả scene_prose. Khóa việc của M4 vẫn chỉ dùng prose.
+    fn accepts_anchor(self, stored: &str) -> bool {
+        stored == self.code() || (self == Self::Prose && stored == "scene_prose")
+    }
+
     fn code(self) -> &'static str {
         match self {
             Self::Outline => "outline",
@@ -104,7 +109,7 @@ fn binding(
     let (id, n) = p.link(role).ok_or_else(|| invalid("anchor_role"))?;
     let b = anchor::read_binding(tx, id, n)?.ok_or_else(not_found)?;
     if b.owner_part != OWNER
-        || b.anchor_role != role.code()
+        || !role.accepts_anchor(&b.anchor_role)
         || b.target.context_id != p.key.context_id
         || b.attachment == Attachment::Lost
     {
