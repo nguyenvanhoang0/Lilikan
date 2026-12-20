@@ -14,7 +14,14 @@ use uuid::Uuid;
 use super::{
     super::{
         jobs::{JobBatch, JobPhase, JobRequest, JobStatus},
-        package::{PackageManifest, PackageScope, RestoreCodecRegistry, RestorePackage},
+        object_registry::{ImportLocalState, Object},
+        package::{
+            PackageManifest, PackageScope, RestoreCodecRegistry, RestorePackage,
+            objects::{
+                live_ledger_record, local_ledger_object, local_module_object,
+                reconnect_ledger_object,
+            },
+        },
         rebuild::rows::RestoreRows,
         storage::{DbFile, Vault},
     },
@@ -137,6 +144,7 @@ pub fn vault_import_with_cancel(
         created_objects: BTreeSet::new(),
         parent_effects: ParentEffects::default(),
         child_results: ChildResults::default(),
+        module_ledger: BTreeMap::new(),
     };
     let mut batches = source.module_records.iter();
     let mut first = true;
@@ -164,17 +172,23 @@ pub fn vault_import_with_cancel(
                 let codec = codecs
                     .get(name)
                     .ok_or_else(|| conflict(format!("Restore codec missing: {name}")))?;
-                let mut pending = Vec::new();
-                let group = if import.committed.is_empty() {
+                let mut candidates = Vec::with_capacity(records.len());
+                for record in records {
+                    let id = require_uuid(record, "id")?;
+                    let key = plan.module_receipt_key(name, text(record, "kind")?, id);
+                    let local = local_module_object(tx, record)?;
+                    if !import.committed.contains_key(&key)
+                        && local.as_ref().and_then(Object::import_state)
+                            != Some(ImportLocalState::Purged)
+                    {
+                        candidates.push(record);
+                    }
+                }
+                let pending;
+                let group = if candidates.len() == records.len() {
                     records
                 } else {
-                    for record in records {
-                        let id = require_uuid(record, "id")?;
-                        let key = plan.module_receipt_key(name, text(record, "kind")?, id);
-                        if !import.committed.contains_key(&key) {
-                            pending.push(record.clone());
-                        }
-                    }
+                    pending = candidates.into_iter().cloned().collect::<Vec<_>>();
                     &pending
                 };
                 if !group.is_empty()
@@ -280,6 +294,7 @@ struct ImportRun<'a> {
     created_objects: BTreeSet<Uuid>,
     parent_effects: ParentEffects,
     child_results: ChildResults,
+    module_ledger: BTreeMap<Uuid, &'a Value>,
 }
 
 impl<'a> ImportRun<'a> {
@@ -297,7 +312,17 @@ impl<'a> ImportRun<'a> {
         let mut count = 0;
         let mut changed = false;
         for record in ordered {
-            if plan.refers_to_module(record) {
+            if live_ledger_record(record)
+                && let Some(id) = uuid(record, "object_id")
+                && plan.has_module_object(id)
+                && local_ledger_object(tx, record)?
+                    .as_ref()
+                    .and_then(Object::import_state)
+                    == Some(ImportLocalState::Placeholder)
+            {
+                // Dòng đã giữ được khóa ngoại. Chỉ đổi sang present cùng giao dịch ghi chi tiết.
+                self.module_ledger.insert(id, record);
+            } else if plan.refers_to_module(record) {
                 self.deferred.push(record);
             } else if let Some(wrote) =
                 self.apply_record(tx, &mut rows, &plan, record, assets, now)?
@@ -373,9 +398,24 @@ impl<'a> ImportRun<'a> {
                 .observe(plan, original, &key, &item.result);
             return Ok(None);
         }
+        let explicit = kind == "object";
+        let local = if explicit {
+            local_ledger_object(tx, &record)?
+        } else {
+            local_module_object(tx, &record)?
+        };
+        let state = local.as_ref().and_then(Object::import_state);
         let copied = plan.is_copy(original);
         let mut changed = false;
-        let result = if plan.identity_conflict(original) {
+        let result = if state == Some(ImportLocalState::Purged) {
+            "keep_local"
+        } else if live_ledger_record(&record) && state == Some(ImportLocalState::Placeholder) {
+            if let Some(local) = &local {
+                reconnect_ledger_object(tx, local, &record)?;
+            }
+            changed = true;
+            "take_incoming"
+        } else if plan.identity_conflict(original) {
             if comparison.state == Match::Same {
                 "reuse"
             } else {
@@ -444,6 +484,12 @@ impl<'a> ImportRun<'a> {
         } else {
             UNRESOLVED
         };
+        if explicit
+            && changed
+            && let Some(id) = target
+        {
+            self.created_objects.insert(id);
+        }
         self.parent_effects.observe(plan, original, &key, result);
         receipt_item(tx, self.staged.job_id, &key, result, target, Some(kind))?;
         Ok(Some(changed))

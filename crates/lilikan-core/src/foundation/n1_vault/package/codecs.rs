@@ -91,6 +91,14 @@ impl<'a> CodecRegistry<'a> {
     }
 }
 
+/// Đầu mút ngoài gói khai tường minh trong bản ghi mô-đun đã kiểm.
+pub struct ExternalObject {
+    pub id: Uuid,
+    pub kind: String,
+    pub owner_scope_id: Option<Uuid>,
+    pub purged: bool,
+}
+
 /// Codec nạp lại do phần sở hữu cung cấp. Dùng chung giao dịch dựng kho.
 pub trait RestoreCodec: Send + Sync {
     fn name(&self) -> &str;
@@ -116,6 +124,11 @@ pub trait RestoreCodec: Send + Sync {
 
     /// Kiểm bản ghi trước khi tạo vùng tạm. Dữ liệu thiếu hoặc sai trả `io.unreadable`.
     fn validate(&self, record: &Value) -> Result<(), AppError>;
+
+    /// Liệt kê đầu mút ngoài gói cần dòng giữ chỗ. Dữ liệu sai trả `io.unreadable`.
+    fn external_objects(&self, _record: &Value) -> Result<Vec<ExternalObject>, AppError> {
+        Ok(Vec::new())
+    }
 
     /// Kiểm chỉ đọc nhóm gốc trước ánh xạ khi xem trước và trước lô ghi đầu.
     /// Trả đủ các trường lệch kiểu. Lỗi đọc kho truyền nguyên cho bên gọi.

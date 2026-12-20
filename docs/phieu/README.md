@@ -113,7 +113,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B38](P-B38-thanh-cuon-gon-va-che-do-thanh-cuon.md) | Thanh cuộn gọn 8 px và ba chế độ Thanh cuộn | B | Đợt 2 (2d) | S | Thường | UI/UX | P-B02 |
 | [P-B39](P-B39-bo-chon-co-o-loc-nhom-va-chon-nhieu.md) | Bộ chọn dropdown có ô lọc, nhóm và chọn nhiều | B | Đợt 2 (2d) | M | Thường | UI/UX | P-B07 |
 | [P-B40](P-B40-mau-thanh-theo-chu-de.md) | Màu thanh điều hướng, dải tiêu đề và toast theo chủ đề | B | Đợt 2 (2d) | S | Thường | UI/UX | P-B02 |
-| [P-B45](P-B45-lenh-tauri-doi-chieu-ban-dich.md) | Lệnh Tauri của Đối chiếu bản dịch | B | Đợt 3 (3c) | S | Thường | — | P-M38, P-M25 |
+| [P-B45](P-B45-lenh-tauri-doi-chieu-ban-dich.md) | Lệnh Tauri của Đối chiếu bản dịch | B | Đợt 3 (3c) | S | Thường | — | P-M38, P-B24, P-M25 |
 | [P-B51](P-B51-sao-chep-va-xuat-chuong-tu-soan-thao.md) | Sao chép toàn Chương và xuất Markdown từ Soạn thảo | B | Đợt 2 (2d) | S | Thường | UI/UX | P-A39, P-B24, P-B26 |
 | [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) | Các ca Tauri b17, b33, b34 không đỏ chập chờn trên Windows | B | Đợt 2 (ổn định CI) | M | Cơ chế | — | — |
 | [P-B53](P-B53-on-dinh-ca-b40-mep-thanh-windows.md) | Ca B40 mép thanh không đỏ chập chờn trên Windows | B | Đợt 2 (2c) | S | Thường | — | — |
@@ -164,7 +164,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M32](P-M32-codec-y-tuong-trong-goi.md) | Ý tưởng đi qua sao lưu và phục hồi: codec gói của M1 | D | Đợt 3 (3a) | M | Cơ chế | — | P-A34 |
 | [P-M33](P-M33-wiki-v1-ho-so-lien-ket-trong-doc.md) | Hợp đồng đọc Wiki v1: hồ sơ có liên kết trong một Doc | D | Đợt 3 (7F) | S | Thường | — | P-M19, P-A33 |
 | [P-M34](P-M34-codec-goi-wiki.md) | Wiki đi qua sao lưu và phục hồi: codec gói của M2 | D | Đợt 2 (2c) | M | Cơ chế | — | P-M02, P-M13, P-M14, P-M15, P-M18 |
-| [P-M35](P-M35-codec-goi-timeline.md) | Timeline đi qua sao lưu và phục hồi: codec gói của M4 | D | Đợt 3 (7C) | M | Cơ chế | — | P-M21, P-M34, P-A42, P-M20, P-A32 |
+| [P-M35](P-M35-codec-goi-timeline.md) | Timeline đi qua sao lưu và phục hồi: codec gói của M4 | D | Đợt 3 (7C) | M | Cơ chế | — | P-M21, P-M34, P-A44, P-A42, P-M20, P-A32 |
 | [P-M36](P-M36-codec-goi-tien-do-dang-ky.md) | Tiến độ và đăng kỳ đi qua sao lưu và phục hồi: codec gói của M9 | D | Đợt 3 (7E) | M | Cơ chế | — | P-A42, P-A45, P-M24 |
 | [P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md) | Tiến độ: đếm theo mức đã đạt và lần đăng chưa gắn bản | D | Đợt 3 (7E) | S | Thường | — | P-M24 |
 | [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md) | Liên kết bản dịch đi qua sao lưu và phục hồi: codec gói của M10 | D | Đợt 3 (3a) | S | Cơ chế | — | P-A40, P-A42, P-M25 |

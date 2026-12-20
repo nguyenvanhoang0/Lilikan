@@ -17,8 +17,33 @@ use super::{
 };
 use crate::{
     common::{UtcMs, error::AppError},
-    foundation::n1_vault::package::RestoreCodec,
+    foundation::n1_vault::{
+        object_registry::{ImportLocalState, Object},
+        package::{
+            RestoreCodec,
+            objects::{
+                ensure_external_objects, local_module_object, reconnect_ledger_object,
+                reconnect_module_object,
+            },
+        },
+    },
 };
+
+#[derive(Clone, Copy)]
+enum ModuleAction {
+    Load(&'static str),
+    Retain(&'static str),
+    Refresh,
+}
+
+impl ModuleAction {
+    fn result(self) -> &'static str {
+        match self {
+            Self::Load(result) | Self::Retain(result) => result,
+            Self::Refresh => "take_incoming",
+        }
+    }
+}
 
 impl ImportRun<'_> {
     pub(super) fn module(
@@ -34,6 +59,7 @@ impl ImportRun<'_> {
             .as_ref()
             .ok_or_else(|| conflict("Missing import reconciliation"))?;
         let mut to_load = Vec::new();
+        let mut refreshed = false;
         let mut outcomes = Vec::new();
         let mut parent_actions = BTreeMap::new();
         let mut context = ImportLoadContext::default();
@@ -50,9 +76,16 @@ impl ImportRun<'_> {
                     .observe(plan, record, &key, &item.result);
             } else {
                 let mapped = plan.remap_module(record, codec);
-                let result = self.standalone_module_result(tx, plan, codec, record, &mapped)?;
-                self.parent_effects.observe(plan, record, &key, result);
-                module_parents.insert((kind, id), result);
+                let action =
+                    self.standalone_module_action(tx, plan, codec, record, &mapped, now)?;
+                let parent_result = if matches!(action, ModuleAction::Refresh) {
+                    "reuse"
+                } else {
+                    action.result()
+                };
+                self.parent_effects
+                    .observe(plan, record, &key, parent_result);
+                module_parents.insert((kind, id), action);
             }
         }
         for record in records {
@@ -102,12 +135,13 @@ impl ImportRun<'_> {
                 }
                 (action.result(), action.loads())
             } else {
-                let result = if let Some(&result) = module_parents.get(&(kind, id)) {
-                    result
+                let action = if let Some(&action) = module_parents.get(&(kind, id)) {
+                    action
                 } else {
-                    self.standalone_module_result(tx, plan, codec, record, &mapped)?
+                    self.standalone_module_action(tx, plan, codec, record, &mapped, now)?
                 };
-                (result, matches!(result, "take_incoming" | "copy"))
+                refreshed |= matches!(action, ModuleAction::Refresh);
+                (action.result(), matches!(action, ModuleAction::Load(_)))
             };
             if loads {
                 codec.validate(&mapped)?;
@@ -128,43 +162,91 @@ impl ImportRun<'_> {
             outcomes.push((key, result, target, kind));
         }
         // Chỉ codec biết thứ tự phụ thuộc. Biên nhận vẫn theo khóa nguồn.
+        let mut ledger_count = 0;
         if !to_load.is_empty() {
+            ensure_external_objects(tx, codec, &to_load, now)?;
+            for record in &to_load {
+                let Some(local) = local_module_object(tx, record)? else {
+                    continue;
+                };
+                match local.import_state() {
+                    Some(ImportLocalState::Placeholder) => {
+                        if let Some(source) = self.module_ledger.get(&local.object_id) {
+                            let key = self.probe.compare(tx, source)?.key;
+                            reconnect_ledger_object(tx, &local, &plan.remap(source))?;
+                            receipt_item(
+                                tx,
+                                self.staged.job_id,
+                                &key,
+                                "take_incoming",
+                                Some(local.object_id),
+                                Some("object"),
+                            )?;
+                            ledger_count += 1;
+                        } else {
+                            reconnect_module_object(tx, &local, record)?;
+                        }
+                    }
+                    Some(ImportLocalState::Purged) => {
+                        return Err(super::unreadable(
+                            "Module payload also declares its object as purged",
+                        ));
+                    }
+                    _ => {}
+                }
+            }
             codec.load_import(tx, &to_load, &context)?;
             codec.verify(tx, &to_load)?;
         }
-        let processed = outcomes.len();
+        let processed = outcomes.len() + ledger_count;
         for (key, result, target, kind) in outcomes {
             receipt_item(tx, self.staged.job_id, &key, result, target, Some(kind))?;
         }
-        if !to_load.is_empty() {
+        if !to_load.is_empty() || refreshed {
             signal_index(tx, now)?;
             self.changed = true;
         }
         item_count(processed)
     }
 
-    fn standalone_module_result(
+    fn standalone_module_action(
         &self,
         tx: &Transaction<'_>,
         plan: &Reconciliation<'_>,
         codec: &dyn RestoreCodec,
         record: &Value,
         mapped: &Value,
-    ) -> Result<&'static str, AppError> {
+        now: UtcMs,
+    ) -> Result<ModuleAction, AppError> {
         let id = require_uuid(record, "id")?;
+        let local = local_module_object(tx, mapped)?;
+        let state = local.as_ref().and_then(Object::import_state);
+        if state == Some(ImportLocalState::Purged) {
+            return Ok(ModuleAction::Retain("keep_local"));
+        }
         if require_uuid(mapped, "id")? != id {
-            return Ok("copy");
+            return Ok(ModuleAction::Load("copy"));
         }
-        if self.created_objects.contains(&id) || !plan.previously_had_module(record) {
-            return Ok("take_incoming");
+        if state == Some(ImportLocalState::Placeholder)
+            || self.created_objects.contains(&id)
+            || !plan.previously_had_module(record)
+        {
+            return Ok(ModuleAction::Load("take_incoming"));
         }
-        match codec.verify(tx, std::slice::from_ref(mapped)) {
-            Ok(()) => Ok("reuse"),
+        let group = std::slice::from_ref(mapped);
+        match codec.verify(tx, group) {
+            Ok(()) => {
+                if ensure_external_objects(tx, codec, group, now)? {
+                    Ok(ModuleAction::Refresh)
+                } else {
+                    Ok(ModuleAction::Retain("reuse"))
+                }
+            }
             Err(error) if error.code == "io.unreadable" => {
                 if plan.record_decision(record) == Some(ImportDecision::KeepLocal) {
-                    Ok("keep_local")
+                    Ok(ModuleAction::Retain("keep_local"))
                 } else {
-                    Ok(UNRESOLVED)
+                    Ok(ModuleAction::Retain(UNRESOLVED))
                 }
             }
             Err(error) => Err(error),

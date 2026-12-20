@@ -13,6 +13,7 @@ mod records;
 mod resume;
 mod staging;
 
+pub use super::object_registry::ImportLocalState;
 pub use apply::{
     ImportDecision, ImportRequest, ImportResult, vault_import, vault_import_with_cancel,
 };
@@ -100,6 +101,7 @@ pub struct ImportMatch {
     pub can_reuse: bool,
     pub conflict: Option<AppError>,
     pub using_stories: Vec<Uuid>,
+    pub local_state: Option<ImportLocalState>,
 }
 
 /// Kiểm và xem trước gói v2 dạng thư mục hoặc tệp ZIP; giữ nguyên byte của nguồn
