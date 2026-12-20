@@ -16,6 +16,9 @@ use crate::{
     },
 };
 
+pub(super) use super::super::package::identity::record_uuid as uuid;
+use super::super::package::identity::{ObjectOwner, object_owner};
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Match {
     New,
@@ -330,23 +333,18 @@ pub(super) fn load(
         }
     }
     // Một số gói v2 có mô tả kiểu nhưng thiếu dòng sổ tương ứng.
-    if matches!(
-        kind,
-        "library" | "story" | "volume" | "chapter" | "context" | "doc" | "asset" | "doc_version"
-    ) && let Some(id) = uuid(record, "id")
+    if let Some(owner) = object_owner(kind)
+        && let Some(id) = uuid(record, "id")
         && !object_exists(tx, id)?
     {
-        let owner = match kind {
-            "story" => Some(id),
-            "volume" | "chapter" => uuid(record, "story_id"),
-            "context" => uuid(record, "scope_id"),
-            "doc" | "asset" => uuid(record, "owner_scope_id"),
-            "doc_version" => tx.query_row(
+        let owner = match owner {
+            ObjectOwner::Library => None,
+            ObjectOwner::Field(field) => uuid(record, field),
+            ObjectOwner::Document => tx.query_row(
                 "SELECT owner_scope_id FROM objects WHERE object_id = ?1",
                 [require_uuid(record, "doc_id")?.as_bytes()],
                 |row| Ok(row.get::<_, Option<[u8; 16]>>(0)?.map(Uuid::from_bytes)),
             )?,
-            _ => None,
         };
         create_object(
             tx,
@@ -367,12 +365,6 @@ pub(super) fn object_exists(db: &Connection, id: Uuid) -> Result<bool, AppError>
         [id.as_bytes()],
         |row| row.get(0),
     )?)
-}
-
-pub(super) fn uuid(record: &Value, key: &str) -> Option<Uuid> {
-    record[key]
-        .as_str()
-        .and_then(|value| Uuid::parse_str(value).ok())
 }
 
 pub(super) fn require_uuid(record: &Value, key: &str) -> Result<Uuid, AppError> {

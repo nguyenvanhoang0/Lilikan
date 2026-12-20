@@ -8,7 +8,7 @@ use std::{
 
 use rusqlite::{OptionalExtension, Transaction};
 use serde::Serialize;
-use serde_json::{Value, json};
+use serde_json::Value;
 use uuid::Uuid;
 
 use super::{
@@ -169,9 +169,9 @@ pub fn vault_import_with_cancel(
             let mut processed = 0;
             for record in records {
                 let id = require_uuid(record, "id")?;
-                let key = format!("{name}:{id}");
+                let key = plan.module_receipt_key(name, text(record, "kind")?, id);
                 if let Some(item) = import.committed.get(&key) {
-                    item.require_copy_target(uuid(&plan.remap(record), "id"))?;
+                    item.require_copy_target(uuid(&plan.remap_module(record, codec), "id"))?;
                     continue;
                 }
                 let created = import.created_objects.contains(&id);
@@ -248,12 +248,12 @@ fn require_matching_library(vault: &Vault, manifest: &PackageManifest) -> Result
     Ok(())
 }
 
-struct ImportRun<'a, 'b> {
+struct ImportRun<'a> {
     vault: &'a Vault,
     staged: &'a StagedImport,
     source: &'a RestorePackage,
     probe: CompareRows,
-    reconciliation: Option<Reconciliation<'b>>,
+    reconciliation: Option<Reconciliation<'a>>,
     changed: bool,
     scope_id: Option<Uuid>,
     deferred: Vec<&'a Value>,
@@ -261,21 +261,25 @@ struct ImportRun<'a, 'b> {
     created_objects: BTreeSet<Uuid>,
 }
 
-impl<'b> ImportRun<'_, 'b> {
+impl ImportRun<'_> {
     fn core(
         &mut self,
         tx: &Transaction<'_>,
-        decisions: &'b BTreeMap<Uuid, ImportDecision>,
+        decisions: &BTreeMap<Uuid, ImportDecision>,
         proof: &ImportProof,
         assets: &mut assets::Prepared,
         now: UtcMs,
     ) -> Result<u32, AppError> {
         let source = self.source;
         let accepted = accepted_heads(tx, self.staged)?;
-        let plan =
-            Reconciliation::inspect(tx, source, decisions, &mut self.probe, &accepted, &|id| {
-                proof.copy_id(id)
-            })?;
+        let plan = Reconciliation::inspect(
+            tx,
+            source,
+            decisions,
+            &mut self.probe,
+            &accepted,
+            &|id, namespace| proof.copy_id(id, namespace),
+        )?;
         let mut ordered = source.package.records.iter().collect::<Vec<_>>();
         ordered.sort_by_key(|record| record_order(record["kind"].as_str().unwrap_or_default()));
         let mut rows = RestoreRows::loading(tx);
@@ -442,35 +446,36 @@ fn apply_module(
     created_by_job: bool,
 ) -> Result<bool, AppError> {
     let id = require_uuid(original, "id")?;
-    let record = plan.remap(original);
+    let record = plan.remap_module(original, codec);
     let target = require_uuid(&record, "id")?;
     let kind = text(&record, "kind")?;
-    let (result, changed) = if target != id || created_by_job || !plan.previously_had_module(id) {
-        codec.validate(&record)?;
-        codec.load(tx, std::slice::from_ref(&record))?;
-        codec.verify(tx, std::slice::from_ref(&record))?;
-        (
-            if target == id {
-                "take_incoming"
-            } else {
-                "copy"
-            },
-            true,
-        )
-    } else {
-        match codec.verify(tx, std::slice::from_ref(&record)) {
-            Ok(()) => ("reuse", false),
-            Err(error) if error.code == "io.unreadable" => (
-                if plan.decision(id) == Some(ImportDecision::KeepLocal) {
-                    "keep_local"
+    let (result, changed) =
+        if target != id || created_by_job || !plan.previously_had_module(original) {
+            codec.validate(&record)?;
+            codec.load(tx, std::slice::from_ref(&record))?;
+            codec.verify(tx, std::slice::from_ref(&record))?;
+            (
+                if target == id {
+                    "take_incoming"
                 } else {
-                    UNRESOLVED
+                    "copy"
                 },
-                false,
-            ),
-            Err(error) => return Err(error),
-        }
-    };
+                true,
+            )
+        } else {
+            match codec.verify(tx, std::slice::from_ref(&record)) {
+                Ok(()) => ("reuse", false),
+                Err(error) if error.code == "io.unreadable" => (
+                    if plan.record_decision(original) == Some(ImportDecision::KeepLocal) {
+                        "keep_local"
+                    } else {
+                        UNRESOLVED
+                    },
+                    false,
+                ),
+                Err(error) => return Err(error),
+            }
+        };
     receipt_item(tx, staged.job_id, key, result, Some(target), Some(kind))?;
     Ok(changed)
 }
@@ -484,8 +489,7 @@ fn target_scope(
         PackageScope::Story(id) | PackageScope::LibraryItem(id) => id,
         PackageScope::Library => return Ok(None),
     };
-    let record = plan.remap(&json!({ "id": id }));
-    let id = require_uuid(&record, "id")?;
+    let id = plan.remap_object(id);
     Ok(tx.query_row(
         "SELECT scope_id FROM scopes WHERE scope_id = ?1
          UNION SELECT s.scope_id FROM objects o JOIN scopes s ON s.scope_id = o.owner_scope_id WHERE o.object_id = ?1",
