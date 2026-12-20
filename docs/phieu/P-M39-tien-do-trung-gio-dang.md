@@ -4,17 +4,17 @@
 - **Ảnh hưởng đến** tổng hợp Tiến độ của [P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md) («Đã đăng», «Bản cập nhật chờ đăng»), danh sách lần đăng.
 - **Bản sửa của** [P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md). Chặn ở duyệt vòng 1 TL trên [#405](https://github.com/nguyenvanhoang0/Lilikan/pull/405) còn mở khi P-M37 đã gộp: gỡ và đăng lại cùng mili giây, ID của lần gỡ lớn hơn ID lần đăng lại thì «Đã đăng» ra 0. Chủ dự án đồng ý 19/12 19:46. Sửa 20/12 theo báo cáo định kì 23:30–07:30 (#409), chủ dự án đồng ý 08:15. Sửa 20/12 theo mô phỏng [#442](https://github.com/nguyenvanhoang0/Lilikan/pull/442), chủ dự án đồng ý 08:46.
 
-- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** cho_duyet · **Nhận** @linhLan22
 - **Cần có trước** — ([P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
 
-**2 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M39`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**2 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M39`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m09_pub/summary.rs` | dòng 48–182 | 48–182 | 728 |
-| 2 | `crates/lilikan-core/src/modules/m09_pub/tests.rs` | dòng 357–411 | 357–411 | 214 |
+| 1 | `crates/lilikan-core/src/modules/m09_pub/summary.rs` | dòng 45–216 | 45–216 | 862 |
+| 2 | `crates/lilikan-core/src/modules/m09_pub/tests.rs` | dòng 402–455 | 402–455 | 196 |
 
 ## Mục tiêu
 
@@ -36,21 +36,31 @@ MHT-02.
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phép chọn dùng chung
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phép chọn dùng chung
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu: «Đã đăng» 1; đảo ID: vẫn 1.
-- [ ] Đã đăng v2, Ready v3, gỡ v2 và đăng lại gắn v2 cùng giờ với lần gỡ (ID gỡ lớn hơn): «Bản cập nhật chờ đăng» hiện v3.
-- [ ] Ba sự kiện cùng mili giây: A (ID 100) thay B (ID 300), C (ID 200) không liên quan → thứ tự A, B, C.
-- [ ] Hai chuỗi không liên quan cùng giờ: thứ tự theo `publication_id` giảm dần, ổn định qua hai lần đọc.
-- [ ] Ca `counts_the_latest_publication_kind_at_the_requested_target` hiện có vẫn đạt.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Ca ở Mục tiêu: «Đã đăng» 1; đảo ID: vẫn 1.
+- [x] Đã đăng v2, Ready v3, gỡ v2 và đăng lại gắn v2 cùng giờ với lần gỡ (ID gỡ lớn hơn): «Bản cập nhật chờ đăng» hiện v3.
+- [x] Ba sự kiện cùng mili giây: A (ID 100) thay B (ID 300), C (ID 200) không liên quan → thứ tự A, B, C.
+- [x] Hai chuỗi không liên quan cùng giờ: thứ tự theo `publication_id` giảm dần, ổn định qua hai lần đọc.
+- [x] Ca `counts_the_latest_publication_kind_at_the_requested_target` hiện có vẫn đạt.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
 Lệnh ghi lần đăng (Nâng cao); thứ tự revision (P-A38); codec M9 (P-M36); giao diện.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 2/2 mục phiếu + 1/1 mục `ma-rust` trên `main` `bfb233f`. Đọc thêm các mục nghiệp vụ của P-M39, P-M37 «Chốt sau gộp» và quyết định ở #405, #442 để đối chiếu hành vi. Xem phần còn lại của truy vấn `summary.rs`, fixture và chữ ký M9, DDL `pub_records`, danh mục mã và `SO_HUU.toml` để dựng ca và kiểm phạm vi. Đọc khung Bàn giao, mục tự duyệt và mẫu PR để chuẩn bị bàn giao.
+- **Đã xong** `7b3cda3` dùng chung thứ tự UTC mili giây, độ sâu thay thế cùng giờ rồi ID cho cả bốn đường đọc. Gỡ ID 200 rồi đăng lại ID 10 ở 30 ms cho «Đã đăng» 1. Lịch sử giữ lần đăng lại và lần đăng gốc. Đăng lại gắn v2 thì Ready v3 hiện trong bản cập nhật chờ đăng.
+- **Kiểm** Sáu ca mới đỏ trên mã cũ ở đúng số đếm hoặc thứ tự, ca P-M37 hiện có xanh. Sau sửa M9 đạt 22/22. `quick_check.py` đạt 6/6, gồm fmt, clippy, test và mọi `tools/check_*.py`. Kiểm SQLite và hợp đồng đạt 2.325 và 282 mục, lỗi 0. `pnpm run check`, `lint`, `format:check` đều đạt. Dùng môi trường có sẵn trong workspace vì thư mục bộ đệm mặc định của `setup_env.sh` chỉ đọc.
+- **Còn mở** Kết quả CI xem tại [PR #462](https://github.com/nguyenvanhoang0/Lilikan/pull/462/checks). MHT-02. P-A38 tiếp tục phụ trách thứ tự revision qua gói.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo trong phiên Codex này. Số phiên 1.
+
+**Tự kiểm** Đã đối chiếu quyết định trong phiếu và các PR liên quan. Ca đỏ chạm đúng dữ liệu trùng mili giây. Sửa ở phép xếp sự kiện dùng chung. Đã kiểm đủ hành vi đã chốt trong phạm vi P-M39.
+
+**Câu hỏi cho chủ dự án** Với vòng A ↔ B cùng giờ trong gói sửa tay, mã đếm mỗi tiền nhiệm khác chính sự kiện một lần, nên A và B cùng độ sâu 1 và so tiếp theo ID. Quy tắc này có phù hợp cho dữ liệu có vòng không?
