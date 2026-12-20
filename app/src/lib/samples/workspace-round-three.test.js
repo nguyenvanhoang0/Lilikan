@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { KIND } from "../types/gen/codes.ts";
@@ -10,6 +11,10 @@ const workspace = JSON.parse(
 );
 const catalog = new URL(
   "../../../../docs/phat-trien/sqlite/danh_muc_ma.toml",
+  import.meta.url,
+);
+const structureDdl = new URL(
+  "../../../../docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql",
   import.meta.url,
 );
 const [story] = workspace.stories;
@@ -26,6 +31,7 @@ function checkReferences(data) {
   const scopes = [{ story_id: data.library_id }, ...data.stories];
   const contexts = [{ context_id: data.library_context_id }, ...data.stories];
   for (const [table, fields] of Object.entries({
+    docs: { context_id: [contexts] },
     objects: {
       owner_scope_id: [scopes, "story_id"],
     },
@@ -142,6 +148,22 @@ function checkReferences(data) {
     }
   }
 
+  // Kiểm revision của Doc gắn Chương. Bản thảo P-D01 chỉ có mốc đọc mẫu.
+  const chapterDocIds = new Set(data.chapter_docs.map(({ doc_id }) => doc_id));
+  for (const { doc_id, context_id, rev } of data.docs) {
+    if (chapterDocIds.has(doc_id)) {
+      assert.ok(
+        data.doc_revisions.some(
+          (revision) =>
+            revision.revision_id === rev &&
+            revision.doc_id === doc_id &&
+            revision.context_id === context_id,
+        ),
+        `docs.rev: no matching revision ${rev} for Doc ${doc_id} in context ${context_id}`,
+      );
+    }
+  }
+
   // Các phần tùy chọn này chưa có thực thể trong mẫu đợt 3.
   for (const [table, fields] of Object.entries({
     objects: ["archive_op_id"],
@@ -186,10 +208,58 @@ test("P-D06 closes sample references including the existing review item", () => 
   checkReferences(workspace);
 });
 
+test("P-D06 shared reference rows have the exact SQLite columns", () => {
+  const ddl = readFileSync(structureDdl, "utf8");
+  const [createTable] =
+    ddl.match(/^CREATE TABLE scope_shared_refs \([\s\S]*?;/mu) ?? [];
+  assert.ok(createTable, "missing scope_shared_refs DDL");
+
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec(createTable);
+    const columns = db.prepare("PRAGMA table_info(scope_shared_refs)").all();
+    const expectedKeys = columns.map(({ name }) => name).sort();
+    for (const ref of workspace.scope_shared_refs) {
+      assert.deepEqual(Object.keys(ref).sort(), expectedKeys, ref.object_id);
+    }
+  } finally {
+    db.close();
+  }
+});
+
+const missingId = "ffffffff-ffff-4fff-8fff-ffffffffffff";
+const sourceRevision = workspace.doc_revisions.find(
+  ({ doc_id }) => doc_id === workspace.docs[0].doc_id,
+).revision_id;
+
+for (const [label, field, value, expected] of [
+  ["an absent revision", "rev", missingId, /docs\.rev: no matching revision/u],
+  ["an absent context", "context_id", missingId, /docs\.context_id: missing/u],
+  [
+    "another Doc's revision",
+    "rev",
+    sourceRevision,
+    /docs\.rev: no matching revision/u,
+  ],
+  [
+    "the right revision in another context",
+    "context_id",
+    workspace.library_context_id,
+    /docs\.rev: no matching revision/u,
+  ],
+]) {
+  test(`P-D06 rejects an EN Doc with ${label}`, () => {
+    const broken = structuredClone(workspace);
+    broken.docs.find(({ language_tag }) => language_tag === "en")[field] =
+      value;
+    assert.throws(() => checkReferences(broken), expected);
+  });
+}
+
 test("P-D06 rejects an idea use whose target UUID is absent", () => {
   assert.ok(workspace.idea_uses?.length, "missing round-three idea uses");
   const broken = structuredClone(workspace);
-  broken.idea_uses[0].target_id = "ffffffff-ffff-4fff-8fff-ffffffffffff";
+  broken.idea_uses[0].target_id = missingId;
   assert.throws(
     () => checkReferences(broken),
     /idea_uses\.target_id: missing ffffffff-ffff-4fff-8fff-ffffffffffff/u,
