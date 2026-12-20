@@ -651,6 +651,18 @@ test("R1 keeps the N5 automatic choice for accentless queries", async ({
     });
 });
 
+// Hồi quy đã xanh trên mã cũ: trạng thái IPC hiển thị từ lúc mở màn.
+test("P-B29 shows the updating index status before typing a query", async ({
+  page,
+}) => {
+  await start(page, "updating");
+  const badge = page.locator("[data-index-status]");
+  await expect(badge).toHaveAttribute("data-state", "updating");
+  await expect(badge).toHaveText("Đang cập nhật chỉ mục");
+  await expect(queryBox(page)).toHaveValue("");
+  expect(await calls(page, "search_query")).toEqual([]);
+});
+
 test("R1 searches the published index while updating and refreshes when caught up", async ({
   page,
 }) => {
