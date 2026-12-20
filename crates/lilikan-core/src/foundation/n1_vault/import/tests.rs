@@ -150,7 +150,14 @@ fn write_title(package: &Path, title: &[u8]) {
 }
 
 fn basic_preview(fixture: &Fixture, package: &Path) -> Result<ImportPreview, AppError> {
-    fixture.preview(|vault| vault_import_preview(vault, package, &CodecRegistry::default()))
+    fixture.preview(|vault| {
+        vault_import_preview(
+            vault,
+            package,
+            &CodecRegistry::default(),
+            &RestoreCodecRegistry::default(),
+        )
+    })
 }
 
 // Nghiệm thu P-A18 ca 1: đích ngoài gói được đối chiếu với kho trống.
@@ -356,6 +363,7 @@ fn metered_preview(
             vault,
             package,
             &CodecRegistry::default(),
+            &RestoreCodecRegistry::default(),
             Limits {
                 bytes,
                 files,

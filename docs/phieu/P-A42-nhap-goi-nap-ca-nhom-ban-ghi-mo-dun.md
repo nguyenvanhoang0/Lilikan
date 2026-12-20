@@ -13,10 +13,10 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 100–195 | 100–195 | 315 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 435–476 | 435–476 | 118 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 100–180 | 100–180 | 268 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 181–245 | 181–245 | 203 |
 | 3 | `docs/phieu/P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md` | Bất biến | 30–42 | 570 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 85–105 | 85–105 | 119 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 85–109 | 85–109 | 144 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 75–90 | 75–90 | 53 |
 
 ## Mục tiêu
@@ -69,7 +69,7 @@ MHT-02, MHT-05.
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [x] Ca đỏ theo Bảng ca
-- [ ] Nạp theo nhóm
+- [x] Nạp theo nhóm
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu

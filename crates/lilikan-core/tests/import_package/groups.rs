@@ -190,6 +190,9 @@ impl Fields {
     }
 }
 impl RestoreCodec for Fields {
+    fn check_conflicts(&self, db: &Connection, records: &[Value]) -> Result<(), AppError> {
+        self.check(db, records)
+    }
     fn name(&self) -> &str {
         "wiki"
     }
@@ -248,7 +251,7 @@ fn conflict_case(compatible: bool, attempts: usize) {
     let wiki = Wiki(vec![]);
     let mut writers = CodecRegistry::default();
     writers.register(&wiki).unwrap();
-    let preview = vault_import_preview(&target.vault, &path, &writers).unwrap();
+    let preview = vault_import_preview(&target.vault, &path, &writers, &readers).unwrap();
     let preview_checks = fields.0.lock().unwrap().len();
     let before = business_snapshot(&target);
     if compatible {
@@ -263,6 +266,13 @@ fn conflict_case(compatible: bool, attempts: usize) {
     let job = Uuid::new_v4();
     let expected =
         json!({"module":"m02_wiki","field_code":"blood_group","reason_key":"field_kind"});
+    if compatible {
+        assert!(preview.conflicts.is_empty())
+    } else {
+        assert_eq!(preview.conflicts.len(), 1);
+        assert_eq!(preview.conflicts[0].code, "conflict.state");
+        assert_eq!(preview.conflicts[0].detail, expected);
+    }
     for _ in 0..attempts {
         let staged = stage_import_package(&target.vault, &path, job, &readers).unwrap();
         let proof = staged.directory().with_extension("request");

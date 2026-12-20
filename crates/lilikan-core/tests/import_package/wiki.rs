@@ -213,7 +213,9 @@ fn c08_shared_wiki_decisions_are_per_item() {
     let mut codecs = CodecRegistry::default();
     codecs.register(&wiki).unwrap();
     let path = fixture.package(story, &codecs);
-    let preview = vault_import_preview(&fixture.vault, &path, &codecs).unwrap();
+    let mut preview_readers = RestoreCodecRegistry::default();
+    preview_readers.register(&wiki).unwrap();
+    let preview = vault_import_preview(&fixture.vault, &path, &codecs, &preview_readers).unwrap();
     let mut stories = [story.0, another.0];
     stories.sort();
     for id in [keep, copy] {

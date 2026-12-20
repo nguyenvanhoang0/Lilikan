@@ -30,6 +30,10 @@ use crate::{
 };
 
 struct Links {
+    conflict: bool,
+    checks: Mutex<Vec<Vec<Value>>>,
+    loads: Mutex<Vec<Vec<Value>>>,
+    verifies: Mutex<Vec<Vec<Value>>>,
     name: &'static str,
     story: Uuid,
     ids: Vec<Uuid>,
@@ -39,6 +43,10 @@ struct Links {
 impl Links {
     fn new(name: &'static str, story: Uuid, count: usize, target: Option<Uuid>) -> Self {
         Self {
+            conflict: false,
+            checks: Mutex::default(),
+            loads: Mutex::default(),
+            verifies: Mutex::default(),
             name,
             story,
             ids: (0..count).map(|_| Uuid::new_v4()).collect(),
@@ -79,7 +87,19 @@ impl RestoreCodec for Links {
         Ok(())
     }
 
+    fn check_conflicts(&self, _: &Connection, records: &[Value]) -> Result<(), AppError> {
+        self.checks.lock().unwrap().push(records.to_vec());
+        if self.conflict {
+            return Err(AppError::new("conflict.state").with_detail(
+                json!({"module":self.name,"field_code":"blood_group","reason_key":"field_kind"})
+                    .to_string(),
+            ));
+        }
+        Ok(())
+    }
+
     fn load(&self, tx: &rusqlite::Transaction<'_>, records: &[Value]) -> Result<(), AppError> {
+        self.loads.lock().unwrap().push(records.to_vec());
         for record in records {
             let (id, story, target) = link_ids(record);
             tx.execute(
@@ -95,6 +115,7 @@ impl RestoreCodec for Links {
     }
 
     fn verify(&self, db: &Connection, records: &[Value]) -> Result<(), AppError> {
+        self.verifies.lock().unwrap().push(records.to_vec());
         for record in records {
             let (id, story, target) = link_ids(record);
             let exists: bool = db.query_row(
@@ -465,6 +486,20 @@ fn cancels_at_committed_batch_boundary_and_then_resumes() {
         (1, 2)
     );
     receive(&target, &path, job, &codecs, &request).unwrap();
+    // Bản sao chỉ xuất hiện khi nạp. Nhóm đã bền không kiểm lại.
+    let checks = anchors.checks.lock().unwrap();
+    assert_eq!(checks.len(), 1);
+    assert_eq!(checks[0].len(), 2);
+    assert!(checks[0].iter().any(|r| link_ids(r).0 == anchors.ids[0]));
+    let loads = anchors.loads.lock().unwrap();
+    assert_eq!(loads.len(), 1);
+    assert_eq!(loads[0].len(), 2);
+    assert!(loads[0].iter().all(|r| link_ids(r).0 != anchors.ids[0]));
+    assert_eq!(*loads, *anchors.verifies.lock().unwrap());
+    let pending = links.checks.lock().unwrap();
+    assert_eq!(pending.len(), 2);
+    assert_eq!(pending[0], pending[1]);
+    assert_eq!(pending[0].len(), 3);
     assert_copied_links(&target, &before, job, anchors.ids[0]);
     assert_eq!(
         target
@@ -690,4 +725,42 @@ fn counts_business_commits_and_replays_without_advancing_the_mark() {
     assert_eq!(replay.status.receipt, first.status.receipt);
     assert_eq!(committed(), k);
     assert_eq!(target.workspace().1, 41 + k as i64);
+}
+
+// Nghiệm thu P-A42 ca kề 9: hai nhóm gốc qua cả ZIP và thư mục, không dừng ở lỗi đầu.
+#[test]
+fn preview_reports_each_module_in_both_formats() {
+    let source = Fixture::new();
+    let target = receiver();
+    let (path, mut anchors, mut links) = packages_with_linked_batches(&source, &target);
+    anchors.conflict = true;
+    links.conflict = true;
+    let mut writers = CodecRegistry::default();
+    let mut restore = RestoreCodecRegistry::default();
+    for codec in [&anchors, &links] {
+        writers.register(codec).unwrap();
+        restore.register(codec).unwrap();
+    }
+    let archive = super::zip_cases::archive_package(&source, &path);
+    for package in [&path, &archive] {
+        let preview = vault_import_preview(target.vault(), package, &writers, &restore).unwrap();
+        assert_eq!(preview.conflicts.len(), 2);
+        for (conflict, codec) in preview.conflicts.iter().zip([&anchors, &links]) {
+            assert_eq!(conflict.code, "conflict.state");
+            assert_eq!(conflict.detail["module"], codec.name);
+            let mut ids = codec.ids.clone();
+            ids.sort();
+            let mut checks = codec.checks.lock().unwrap();
+            assert_eq!(checks.len(), 1);
+            assert_eq!(
+                checks
+                    .pop()
+                    .unwrap()
+                    .iter()
+                    .map(|r| link_ids(r).0)
+                    .collect::<Vec<_>>(),
+                ids
+            );
+        }
+    }
 }

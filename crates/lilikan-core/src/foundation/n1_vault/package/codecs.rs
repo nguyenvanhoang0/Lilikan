@@ -91,6 +91,12 @@ pub trait RestoreCodec: Send + Sync {
     /// Kiểm bản ghi trước khi tạo vùng tạm. Dữ liệu thiếu hoặc sai trả `io.unreadable`.
     fn validate(&self, record: &Value) -> Result<(), AppError>;
 
+    /// Kiểm chỉ đọc nhóm gốc trước ánh xạ khi xem trước và trước lô ghi đầu.
+    /// Trả `conflict.state` kèm chi tiết JSON nếu kiểu trường không khớp.
+    fn check_conflicts(&self, _workspace: &Connection, _records: &[Value]) -> Result<(), AppError> {
+        Ok(())
+    }
+
     /// Nạp dữ liệu đã kiểm, giữ nguyên ID và thời điểm trong gói.
     fn load(
         &self,

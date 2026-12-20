@@ -5,7 +5,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use super::{ImportMatch, ImportPreview};
+use super::{ImportConflict, ImportMatch, ImportPreview, RestoreCodecRegistry};
 use crate::{
     common::error::AppError,
     foundation::n1_vault::{
@@ -14,11 +14,43 @@ use crate::{
     },
 };
 
-pub(super) fn compare(vault: &Vault, package: VerifiedPackage) -> Result<ImportPreview, AppError> {
+pub(super) fn compare(
+    vault: &Vault,
+    mut package: VerifiedPackage,
+    restore: &RestoreCodecRegistry<'_>,
+) -> Result<ImportPreview, AppError> {
     vault.read(DbFile::Workspace, |db| {
         let missing_endpoints = missing_endpoints(db, package.manifest.external_endpoints)?;
         let matches = matches(db, &package.records)?;
+        let mut conflicts = Vec::new();
+        for (name, ranges) in package.module_ranges {
+            let codec = restore
+                .get(&name)
+                .ok_or_else(|| super::apply::conflict(format!("Restore codec missing: {name}")))?;
+            // Đã ghép UUID xong, chuyển từng nhóm sang codec mà không sao chép JSON.
+            let mut records = Vec::new();
+            for range in ranges {
+                records.extend(package.records[range].iter_mut().map(Value::take));
+            }
+            if let Err(error) = codec.check_conflicts(db, &records) {
+                if error.code != "conflict.state" {
+                    return Err(error);
+                }
+                let Some(detail) = error
+                    .detail
+                    .as_deref()
+                    .and_then(|s| serde_json::from_str(s).ok())
+                else {
+                    return Err(error);
+                };
+                conflicts.push(ImportConflict {
+                    code: error.code,
+                    detail,
+                });
+            }
+        }
         Ok(ImportPreview {
+            conflicts,
             scope: package.manifest.scope,
             snapshot_commit_seq: package.manifest.snapshot_commit_seq,
             missing_endpoints,
