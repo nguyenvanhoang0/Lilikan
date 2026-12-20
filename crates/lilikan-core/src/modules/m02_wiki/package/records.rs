@@ -64,13 +64,14 @@ impl Record {
             }
             Some(MERGE) => {
                 let row: Merge = decode(value)?;
-                if row.kept_profile_id == row.merged_profile_id
-                    || !row.field_choices.is_object()
-                    || !row.dropped.is_array()
+                if row.log.kept_profile_id == row.log.merged_profile_id
+                    || !row.log.field_choices.is_object()
+                    || !row.log.dropped.is_array()
+                    || (row.kept_stub.is_some() && row.log.undone_utc_ms.is_some())
                 {
                     return Err(unreadable("Invalid Wiki merge"));
                 }
-                let _: MovedLinks = decode(&row.moved_links)?;
+                let _: MovedLinks = decode(&row.log.moved_links)?;
                 Ok(Self::Merge(row))
             }
             _ => Err(unreadable("Unknown Wiki record kind")),
@@ -92,7 +93,7 @@ pub(super) struct Profile {
     pub details: Option<Details>,
 }
 
-#[derive(Debug, Deserialize, PartialEq, Serialize)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub(super) enum ScopeKind {
     Library,
@@ -289,6 +290,22 @@ pub(super) struct Redirect {
 
 #[derive(Debug, Deserialize, PartialEq, Serialize)]
 pub(super) struct Merge {
+    #[serde(flatten)]
+    pub log: MergeLog,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub kept_stub: Option<KeptStub>,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+pub(super) struct KeptStub {
+    pub owner_scope_id: Option<Uuid>,
+    pub owner_scope_kind: Option<ScopeKind>,
+    pub created_utc_ms: UtcMs,
+    pub updated_utc_ms: UtcMs,
+}
+
+#[derive(Debug, Deserialize, PartialEq, Serialize)]
+pub(super) struct MergeLog {
     pub id: Uuid,
     pub kept_profile_id: Uuid,
     pub merged_profile_id: Uuid,

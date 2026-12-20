@@ -13,7 +13,7 @@ pub fn shared_wiki_stamp(
     tx: &Transaction<'_>,
     using_scope: Uuid,
 ) -> Result<Option<String>, AppError> {
-    // Loại và mục không có mốc riêng. Băm cả giá trị để thấy thay đổi cùng mili giây.
+    // Đưa cả định nghĩa và tùy chọn đang dùng của codec vào dấu, kể cả khi không đổi mốc.
     let mut statement = tx.prepare_cached(
         "WITH RECURSIVE library_links (source_id, owner_id, target_id) AS (
             SELECT a.profile_id, source.owner_scope_id, r.target_id
@@ -54,12 +54,21 @@ pub fn shared_wiki_stamp(
             (SELECT json_group_array(
                 json_array(hex(a.attribute_id), a.section_code, a.attribute_code, a.value,
                            a.position, a.updated_utc_ms,
+                           json_array(d.name, d.value_kind, d.ref_kind, d.unit, d.function_key,
+                               d.time_varying, d.hidden, d.builtin, d.sort, d.created_utc_ms),
+                           CASE WHEN op.option_id IS NOT NULL THEN
+                               json_array(hex(op.option_id), op.name, op.sort, op.hidden, op.builtin) END,
                            (SELECT json_group_array(
                                json_array(r.position, hex(r.target_id), r.target_kind)
                                ORDER BY r.position)
                               FROM wiki_attribute_refs AS r WHERE r.attribute_id = a.attribute_id))
                 ORDER BY a.attribute_id)
-               FROM wiki_attributes AS a WHERE a.profile_id = p.profile_id)
+               FROM wiki_attributes AS a
+               LEFT JOIN wiki_attribute_defs d ON d.scope_id=o.owner_scope_id AND d.attribute_code=a.attribute_code
+               LEFT JOIN wiki_attribute_options op ON d.value_kind='option'
+                   AND op.scope_id=d.scope_id AND op.attribute_code=d.attribute_code
+                   AND op.option_id=unhex(replace(json_extract(a.value,'$'),'-',''))
+               WHERE a.profile_id = p.profile_id)
          )
          FROM shared
          JOIN objects AS o ON o.object_id=shared.object_id AND o.kind=?2

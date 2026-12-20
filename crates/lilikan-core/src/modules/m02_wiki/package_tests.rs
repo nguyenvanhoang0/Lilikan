@@ -346,6 +346,51 @@ fn ref_field(tx: &Transaction<'_>, scope: Uuid, target: Uuid) -> Result<(), AppE
     Ok(())
 }
 
+fn blood_group(
+    tx: &Transaction<'_>,
+    scope: Uuid,
+    profile: Uuid,
+    option: Uuid,
+    name: &str,
+) -> Result<(), AppError> {
+    tx.execute(
+        "INSERT INTO wiki_attribute_defs (scope_id,attribute_code,name,value_kind,created_utc_ms)
+         VALUES (?1,?2,'Nhóm máu','option',1) ON CONFLICT DO NOTHING",
+        params![scope.as_bytes(), CODE],
+    )?;
+    tx.execute(
+        "INSERT INTO wiki_attribute_options (option_id,scope_id,attribute_code,name)
+         VALUES (?1,?2,?3,?4) ON CONFLICT DO NOTHING",
+        params![option.as_bytes(), scope.as_bytes(), CODE, name],
+    )?;
+    tx.execute(
+        "INSERT INTO wiki_attributes VALUES (?1,?2,'appearance',?3,?4,0,7)",
+        params![
+            Uuid::new_v4().as_bytes(),
+            profile.as_bytes(),
+            CODE,
+            json!(option).to_string()
+        ],
+    )?;
+    Ok(())
+}
+
+fn read_blood_group(fixture: &Fixture, profile: Uuid) -> (String, String, Uuid, String) {
+    let (name, kind, value, label): (String, String, String, String) = fixture.read(|db| {
+        db.query_row(
+            "SELECT d.name,d.value_kind,a.value,w.name FROM wiki_attributes a
+             JOIN objects o ON o.object_id=a.profile_id
+             JOIN wiki_attribute_defs d ON d.scope_id=o.owner_scope_id AND d.attribute_code=a.attribute_code
+             JOIN wiki_attribute_options w ON w.scope_id=d.scope_id AND w.attribute_code=d.attribute_code
+                AND lower(hex(w.option_id))=replace(json_extract(a.value,'$'),'-','')
+             WHERE a.profile_id=?1 AND a.attribute_code=?2",
+            params![profile.as_bytes(), CODE],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+        )
+    });
+    (name, kind, serde_json::from_str(&value).unwrap(), label)
+}
+
 fn source_with_ref(library: bool, external: bool, purged: bool) -> (Fixture, Uuid, Uuid) {
     let source = Fixture::new();
     let a = source.story();
@@ -431,12 +476,22 @@ fn target_for_field(kind: &str) -> (Fixture, Fixture, Uuid, PathBuf) {
 #[test]
 fn restores_names_tags_and_reference() {
     let (source, story, _) = source_with_ref(false, false, false);
+    source.write(|tx| blood_group(tx, story, H, SOURCE_OPTION, "O"));
     let path = source.capture(story, &WikiCodec);
     let target = Fixture::restore(&path, &WikiCodec).unwrap();
     assert_eq!(target.count("SELECT count(*) FROM wiki_profiles"), 2);
     assert_eq!(target.count("SELECT count(*) FROM wiki_names"), 3);
     assert_eq!(target.count("SELECT count(*) FROM wiki_tag_links"), 1);
     assert_eq!(target.count("SELECT count(*) FROM wiki_sections"), 1);
+    assert_eq!(
+        read_blood_group(&target, H),
+        (
+            "Nhóm máu".into(),
+            "option".into(),
+            SOURCE_OPTION,
+            "O".into()
+        )
+    );
     assert_eq!(
         target.read(
             |db| db.query_row("SELECT target_id FROM wiki_attribute_refs", [], |r| r
@@ -515,6 +570,59 @@ fn restores_redirect_and_merge() {
         })
     });
     assert_eq!(target_id, Y);
+}
+
+#[test]
+fn restores_redirect_after_kept_profile_is_purged() {
+    use super::lifecycle::{merge_profiles, purge_profile, resolve_profile};
+    use super::profile::archive_profile;
+    use crate::foundation::n1_vault::archive::ArchiveOperation;
+
+    let (source, story, _) = source_with_ref(false, false, false);
+    let x = Uuid::from_u128(65);
+    source.write(|tx| profile(tx, story, x, "Hồ sơ gộp"));
+    for scope in [
+        ScopeTarget::Library(LibraryId(source.library())),
+        ScopeTarget::Story(StoryId(story)),
+    ] {
+        super::tests::set_wiki_level(&source.vault, scope, ModuleLevel::Basic);
+    }
+    let merge = merge_profiles(&source.vault, OpId::new(), x, Y, 8).unwrap();
+    let mut operation = ArchiveOperation {
+        op_id: OpId::new(),
+        root_object_id: Y,
+        reason: None,
+        now: 9,
+    };
+    archive_profile(&source.vault, &operation).unwrap();
+    operation.op_id = OpId::new();
+    operation.now = 10;
+    purge_profile(&source.vault, &operation).unwrap();
+    assert_eq!(resolve_profile(&source.vault, x).unwrap(), Y);
+
+    let restored = Fixture::restore(&source.capture(story, &WikiCodec), &WikiCodec).unwrap();
+    assert_eq!(resolve_profile(&restored.vault, x).unwrap(), Y);
+    assert_eq!(
+        restored.read(|db| db.query_row(
+            "SELECT o.lifecycle,p.title,p.summary,p.body_doc_id,p.cover_asset_id
+             FROM objects o JOIN wiki_profiles p ON p.profile_id=o.object_id
+             WHERE o.object_id=?1",
+            [Y.as_bytes()],
+            |row| Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, Option<String>>(2)?,
+                row.get::<_, Option<Vec<u8>>>(3)?,
+                row.get::<_, Option<Vec<u8>>>(4)?
+            )),
+        )),
+        ("purged_stub".into(), String::new(), None, None, None)
+    );
+    assert_eq!(restored.read(|db| db.query_row(
+        "SELECT merge_id,merged_utc_ms FROM wiki_merges WHERE kept_profile_id=?1 AND merged_profile_id=?2",
+        params![Y.as_bytes(), x.as_bytes()],
+        |row| Ok((Uuid::from_bytes(row.get(0)?), row.get::<_, i64>(1)?)),
+    )), (merge, 8));
 }
 
 // Nghiệm thu P-M34 ca 4: ref kéo hồ sơ Thư viện và liên kết Dùng chung.
@@ -630,6 +738,79 @@ fn imports_option_using_destination_id() {
     assert_eq!(
         target.count("SELECT count(*) FROM wiki_attribute_options"),
         1
+    );
+}
+
+#[test]
+fn import_keeps_ambiguous_local_option_names_as_a_conflict() {
+    let (_source, target, story, path) = target_for_field("option");
+    target.write(|tx| {
+        tx.execute(
+            "INSERT INTO wiki_attribute_options (option_id,scope_id,attribute_code,name)
+             VALUES (?1,?2,?3,'O')",
+            params![Uuid::from_u128(66).as_bytes(), story.as_bytes(), CODE],
+        )?;
+        Ok(())
+    });
+    assert_eq!(
+        target.import(&path, None).unwrap_err().code,
+        "conflict.state"
+    );
+    assert_eq!(
+        target.count("SELECT count(*) FROM wiki_attribute_options"),
+        2
+    );
+    assert_eq!(target.count("SELECT count(*) FROM wiki_attributes"), 0);
+}
+
+#[test]
+fn restores_distinct_options_with_the_same_label() {
+    let (source, story, _) = source_with_ref(false, false, false);
+    source.write(|tx| {
+        blood_group(tx, story, H, SOURCE_OPTION, "O")?;
+        blood_group(tx, story, Y, LOCAL_OPTION, "O")
+    });
+    let target = Fixture::restore(&source.capture(story, &WikiCodec), &WikiCodec).unwrap();
+    assert_eq!(read_blood_group(&target, H).2, SOURCE_OPTION);
+    assert_eq!(read_blood_group(&target, Y).2, LOCAL_OPTION);
+    assert_eq!(
+        target.count("SELECT count(*) FROM wiki_attribute_options"),
+        2
+    );
+}
+
+#[test]
+fn import_remaps_occupied_option_id_once_and_replays() {
+    let source = Fixture::new();
+    let story = source.story();
+    let base_path = source.capture(story, &WikiCodec);
+    let target = Fixture::restore(&base_path, &WikiCodec).unwrap();
+    let existing = Uuid::from_u128(67);
+    target.write(|tx| {
+        profile(tx, story, existing, "Hồ sơ đích")?;
+        blood_group(tx, story, existing, SOURCE_OPTION, "AB")
+    });
+    source.write(|tx| {
+        profile(tx, story, H, "Hạnh")?;
+        profile(tx, story, Y, "Lục")?;
+        blood_group(tx, story, H, SOURCE_OPTION, "O")?;
+        blood_group(tx, story, Y, SOURCE_OPTION, "O")
+    });
+    let path = source.capture(story, &WikiCodec);
+    let job = Uuid::new_v4();
+    target.import_job(&path, None, job).unwrap();
+    let option = read_blood_group(&target, H);
+    assert_ne!(option.2, SOURCE_OPTION);
+    assert_eq!(option.3, "O");
+    assert_eq!(read_blood_group(&target, Y), option);
+    assert_eq!(read_blood_group(&target, existing).2, SOURCE_OPTION);
+    assert_eq!(read_blood_group(&target, existing).3, "AB");
+    target.import_job(&path, None, job).unwrap();
+    target.import(&path, None).unwrap();
+    assert_eq!(read_blood_group(&target, H), option);
+    assert_eq!(
+        target.count("SELECT count(*) FROM wiki_attribute_options"),
+        2
     );
 }
 
@@ -761,6 +942,49 @@ fn shared_stamp_includes_alias_and_tag_content() {
     assert_ne!(alias, tag);
     assert_ne!(tag, body);
     assert_ne!(body, image);
+}
+
+#[test]
+fn shared_stamp_changes_when_a_used_option_is_renamed() {
+    let (source, story, library) = source_with_ref(true, false, false);
+    source.write(|tx| {
+        add_shared_ref(tx, story, Y, "wiki_profile", 1)?;
+        blood_group(tx, library, Y, SOURCE_OPTION, "O")
+    });
+    let stamp = || {
+        source
+            .vault
+            .write(DbFile::Workspace, |tx| shared_wiki_stamp(tx, story))
+            .unwrap()
+    };
+    let before = stamp();
+    source.write(|tx| {
+        tx.execute(
+            "UPDATE wiki_attribute_options SET name='AB' WHERE option_id=?1",
+            [SOURCE_OPTION.as_bytes()],
+        )?;
+        Ok(())
+    });
+    assert_ne!(before, stamp());
+    let renamed = stamp();
+    source.write(|tx| {
+        tx.execute(
+            "UPDATE wiki_attribute_defs SET name='Nhóm máu mới' WHERE scope_id=?1 AND attribute_code=?2",
+            params![library.as_bytes(), CODE],
+        )?;
+        Ok(())
+    });
+    assert_ne!(renamed, stamp());
+    let target = Fixture::restore(&source.capture(story, &WikiCodec), &WikiCodec).unwrap();
+    assert_eq!(
+        read_blood_group(&target, Y),
+        (
+            "Nhóm máu mới".into(),
+            "option".into(),
+            SOURCE_OPTION,
+            "AB".into()
+        )
+    );
 }
 
 // Nghiệm thu P-M34 ca 12 và 14: phân biệt thiếu ngoài gói với đã dọn ở nguồn.

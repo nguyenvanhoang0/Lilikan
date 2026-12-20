@@ -11,8 +11,8 @@ use uuid::{Builder, Uuid};
 use super::{
     PROFILE_KIND,
     records::{
-        CATALOG, Catalog, Details, MERGE, Merge, Profile, Record, RefState, SectionCatalog,
-        TypeCatalog, VERSION, unreadable,
+        CATALOG, Catalog, Details, KeptStub, MERGE, Merge, MergeLog, Profile, Record, Redirect,
+        RefState, ScopeKind, SectionCatalog, TypeCatalog, VERSION, unreadable,
     },
 };
 use crate::{
@@ -40,6 +40,7 @@ pub(super) fn capture(
     let mut merges = BTreeSet::new();
     let mut usage = BTreeMap::<Uuid, CatalogUsage>::new();
     let mut endpoints = BTreeSet::new();
+    let mut purged_targets = BTreeSet::new();
     while let Some(id) = pending.pop_first() {
         if !visited.insert(id) {
             continue;
@@ -68,7 +69,17 @@ pub(super) fn capture(
                 }
                 let reason = match link.state {
                     RefState::OutsidePackage => "Endpoint is outside the selected scope",
-                    RefState::PurgedStub => "Endpoint has been purged",
+                    RefState::PurgedStub => {
+                        if purged_targets.insert(link.target_id) {
+                            for merge in read_purged_merges(db, link.target_id, selection)? {
+                                if merges.insert(merge.log.id) {
+                                    pending.insert(merge.log.merged_profile_id);
+                                    output.records.push(encode(MERGE, &merge)?);
+                                }
+                            }
+                        }
+                        "Endpoint has been purged"
+                    }
                     _ => continue,
                 };
                 endpoints.insert(ExternalEndpoint {
@@ -80,15 +91,9 @@ pub(super) fn capture(
         }
         for redirect in &details.redirects {
             if merges.insert(redirect.merge_id) {
-                let merge = read_merge(db, redirect.merge_id)?
-                    .ok_or_else(|| unreadable("Missing Wiki merge for redirect"))?;
-                if merge.kept_profile_id != id
-                    || merge.merged_profile_id != redirect.from_profile_id
-                {
-                    return Err(unreadable("Wiki redirect does not match its merge"));
-                }
+                let log = merge_for_redirect(db, id, redirect)?;
                 pending.insert(redirect.from_profile_id);
-                output.records.push(encode(MERGE, &merge)?);
+                output.records.push(encode(MERGE, &log)?);
             }
         }
         output.records.push(encode(PROFILE_KIND, &profile)?);
@@ -263,7 +268,68 @@ fn read_attributes(db: &Connection, id: Uuid) -> Result<Vec<super::records::Attr
     )
 }
 
-pub(super) fn read_merge(db: &Connection, id: Uuid) -> Result<Option<Merge>, AppError> {
+fn read_purged_merges(
+    db: &Connection,
+    id: Uuid,
+    selection: &PackageSelection,
+) -> Result<Vec<Merge>, AppError> {
+    let Some(stub) = read_rows::<KeptStub>(
+        db,
+        id,
+        "SELECT json_object('owner_scope_id',nullif(hex(o.owner_scope_id),''),
+            'owner_scope_kind',s.scope_kind,'created_utc_ms',p.created_utc_ms,
+            'updated_utc_ms',p.updated_utc_ms)
+         FROM wiki_profiles p JOIN objects o ON o.object_id=p.profile_id
+         LEFT JOIN scopes s ON s.scope_id=o.owner_scope_id
+         WHERE p.profile_id=?1 AND o.lifecycle='purged_stub'",
+    )?
+    .pop() else {
+        return Ok(Vec::new());
+    };
+    // Hồ sơ riêng của Truyện khác vẫn nằm ngoài gói.
+    read_redirects(db, id)?
+        .into_iter()
+        .filter(|redirect| {
+            selection.contains_object(redirect.from_profile_id)
+                || stub.owner_scope_kind == Some(ScopeKind::Library)
+        })
+        .map(|redirect| {
+            Ok(Merge {
+                log: merge_for_redirect(db, id, &redirect)?,
+                kept_stub: Some(stub.clone()),
+            })
+        })
+        .collect()
+}
+
+fn read_redirects(db: &Connection, target: Uuid) -> Result<Vec<Redirect>, AppError> {
+    read_rows(
+        db,
+        target,
+        "SELECT json_object('from_profile_id',hex(r.from_profile_id),'merge_id',hex(r.merge_id))
+         FROM wiki_redirects r JOIN objects source ON source.object_id=r.from_profile_id
+         WHERE r.to_profile_id=?1 AND source.presence='present' AND source.lifecycle<>'purged_stub'
+         ORDER BY r.from_profile_id",
+    )
+}
+
+fn merge_for_redirect(
+    db: &Connection,
+    target: Uuid,
+    redirect: &Redirect,
+) -> Result<MergeLog, AppError> {
+    let log = read_merge(db, redirect.merge_id)?
+        .ok_or_else(|| unreadable("Missing Wiki merge for redirect"))?;
+    if log.kept_profile_id != target
+        || log.merged_profile_id != redirect.from_profile_id
+        || log.undone_utc_ms.is_some()
+    {
+        return Err(unreadable("Wiki redirect does not match its merge"));
+    }
+    Ok(log)
+}
+
+pub(super) fn read_merge(db: &Connection, id: Uuid) -> Result<Option<MergeLog>, AppError> {
     Ok(read_rows(
         db,
         id,

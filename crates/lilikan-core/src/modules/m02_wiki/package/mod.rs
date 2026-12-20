@@ -11,7 +11,7 @@ use serde_json::Value;
 use crate::{
     common::error::AppError,
     foundation::n1_vault::{
-        import::ImportConflict,
+        import::{ImportConflict, ImportLoadContext},
         package::{ExternalObject, ModuleRecords, PackageCodec, PackageSelection, RestoreCodec},
     },
 };
@@ -38,6 +38,7 @@ impl PackageCodec for WikiPackageCodec {
     fn reference_targets(&self, record: &Value) -> &'static [(&'static str, &'static str)] {
         match record["kind"].as_str() {
             Some(PROFILE_KIND) => &[("body_doc_id", "doc"), ("cover_asset_id", "asset")],
+            Some(MERGE) if !record["kept_stub"].is_null() => &[("merged_profile_id", PROFILE_KIND)],
             Some(MERGE) => &[
                 ("kept_profile_id", PROFILE_KIND),
                 ("merged_profile_id", PROFILE_KIND),
@@ -73,8 +74,21 @@ impl RestoreCodec for WikiPackageCodec {
     }
 
     fn external_objects(&self, record: &Value) -> Result<Vec<ExternalObject>, AppError> {
-        let Record::Profile(_, profile) = Record::decode(record)? else {
-            return Ok(Vec::new());
+        let profile = match Record::decode(record)? {
+            Record::Profile(_, profile) => profile,
+            Record::Merge(merge) => {
+                return Ok(merge
+                    .kept_stub
+                    .into_iter()
+                    .map(|stub| ExternalObject {
+                        id: merge.log.kept_profile_id,
+                        kind: PROFILE_KIND.to_owned(),
+                        owner_scope_id: stub.owner_scope_id,
+                        purged: true,
+                    })
+                    .collect());
+            }
+            Record::Catalog(_) => return Ok(Vec::new()),
         };
         let Some(details) = profile.details else {
             return Ok(Vec::new());
@@ -96,7 +110,16 @@ impl RestoreCodec for WikiPackageCodec {
     }
 
     fn load(&self, workspace: &Transaction<'_>, records: &[Value]) -> Result<(), AppError> {
-        load::load(workspace, records)
+        load::load(workspace, records, false)
+    }
+
+    fn load_import(
+        &self,
+        workspace: &Transaction<'_>,
+        records: &[Value],
+        _: &ImportLoadContext,
+    ) -> Result<(), AppError> {
+        load::load(workspace, records, true)
     }
 
     fn verify(&self, workspace: &Connection, records: &[Value]) -> Result<(), AppError> {
@@ -137,7 +160,7 @@ impl RestoreCodec for LegacyWikiCodec {
         for record in records {
             RestoreCodec::validate(self, record)?;
         }
-        load::load(workspace, records)
+        load::load(workspace, records, false)
     }
 
     fn verify(&self, workspace: &Connection, records: &[Value]) -> Result<(), AppError> {

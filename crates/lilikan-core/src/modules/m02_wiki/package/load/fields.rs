@@ -1,5 +1,7 @@
 //! Hòa giải định nghĩa và tùy chọn trong phạm vi đích, rồi giữ ref hợp lệ.
 
+use std::collections::{BTreeMap, BTreeSet};
+
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde_json::Value;
 use uuid::Uuid;
@@ -24,6 +26,7 @@ pub(super) fn load(
     profile: &Profile,
     field: &Attribute,
     now: UtcMs,
+    options: &mut Options,
 ) -> Result<(), AppError> {
     let scope = profile.owner_scope_id.as_bytes();
     let definition = &field.definition;
@@ -49,9 +52,11 @@ pub(super) fn load(
     }
 
     let value = match &field.option {
-        Some(option) => {
-            Value::String(resolve_option(tx, scope, &field.attribute_code, option)?.to_string())
-        }
+        Some(option) => Value::String(
+            options
+                .resolve(tx, scope, &field.attribute_code, option)?
+                .to_string(),
+        ),
         None => field.value.clone(),
     };
     tx.execute(
@@ -108,31 +113,81 @@ pub(in crate::modules::m02_wiki::package) fn local_field_kind(
         .optional()?)
 }
 
-fn resolve_option(
-    tx: &Transaction<'_>,
-    scope: &[u8; 16],
-    code: &str,
-    option: &FieldOption,
-) -> Result<Uuid, AppError> {
-    let mut query = tx.prepare_cached(
-        "SELECT option_id FROM wiki_attribute_options WHERE scope_id=?1 AND attribute_code=?2 AND name=?3 ORDER BY option_id LIMIT 2",
-    )?;
-    let mut rows = query.query(params![scope, code, option.name])?;
-    if let Some(row) = rows.next()? {
-        let id = Uuid::from_bytes(row.get(0)?);
-        if rows.next()?.is_some() {
-            return Err(
-                AppError::new("conflict.state").with_detail("Wiki field option name is ambiguous")
-            );
+pub(super) struct Options {
+    importing: bool,
+    mapped: BTreeMap<Uuid, Uuid>,
+    inserted: BTreeSet<Uuid>,
+}
+
+impl Options {
+    pub(super) fn new(importing: bool) -> Self {
+        Self {
+            importing,
+            mapped: BTreeMap::new(),
+            inserted: BTreeSet::new(),
         }
-        return Ok(id);
     }
-    tx.execute(
-        "INSERT INTO wiki_attribute_options (option_id,scope_id,attribute_code,name,sort,hidden,builtin)
-         VALUES (?1,?2,?3,?4,?5,?6,?7)",
-        params![option.option_id.as_bytes(),scope,code,option.name,option.sort,option.hidden,option.builtin],
-    )?;
-    Ok(option.option_id)
+
+    fn resolve(
+        &mut self,
+        tx: &Transaction<'_>,
+        scope: &[u8; 16],
+        code: &str,
+        option: &FieldOption,
+    ) -> Result<Uuid, AppError> {
+        if let Some(&id) = self.mapped.get(&option.option_id) {
+            return Ok(id);
+        }
+        if self.importing
+            && let Some(id) = self.match_local(tx, scope, code, &option.name)?
+        {
+            self.mapped.insert(option.option_id, id);
+            return Ok(id);
+        }
+        let mut id = option.option_id;
+        if self.importing {
+            let mut occupied =
+                tx.prepare_cached("SELECT 1 FROM wiki_attribute_options WHERE option_id=?1")?;
+            while occupied.exists([id.as_bytes()])? {
+                id = Uuid::new_v4();
+            }
+        }
+        let inserted = tx.execute(
+            "INSERT INTO wiki_attribute_options (option_id,scope_id,attribute_code,name,sort,hidden,builtin)
+             VALUES (?1,?2,?3,?4,?5,?6,?7) ON CONFLICT(option_id) DO NOTHING",
+            params![id.as_bytes(),scope,code,option.name,option.sort,option.hidden,option.builtin],
+        )?;
+        if inserted != 0 {
+            self.inserted.insert(id);
+        }
+        self.mapped.insert(option.option_id, id);
+        Ok(id)
+    }
+
+    fn match_local(
+        &self,
+        tx: &Transaction<'_>,
+        scope: &[u8; 16],
+        code: &str,
+        name: &str,
+    ) -> Result<Option<Uuid>, AppError> {
+        let mut query = tx.prepare_cached(
+            "SELECT option_id FROM wiki_attribute_options WHERE scope_id=?1 AND attribute_code=?2 AND name=?3",
+        )?;
+        let options = query.query_map(params![scope, code, name], |row| {
+            row.get::<_, [u8; 16]>(0).map(Uuid::from_bytes)
+        })?;
+        let mut matched = None;
+        for id in options {
+            let id = id?;
+            // Tùy chọn vừa tạo trong lô không thuộc tập tùy chọn có sẵn của kho.
+            if !self.inserted.contains(&id) && matched.replace(id).is_some() {
+                return Err(AppError::new("conflict.state")
+                    .with_detail("Wiki field option name is ambiguous"));
+            }
+        }
+        Ok(matched)
+    }
 }
 
 enum Availability {
@@ -212,7 +267,7 @@ fn load_reference(
     })
 }
 
-pub(super) fn equivalent(source: &[Attribute], target: &[Attribute]) -> bool {
+pub(super) fn equivalent(source: &[Attribute], target: &[Attribute], preserve_ids: bool) -> bool {
     source.len() == target.len()
         && source.iter().zip(target).all(|(left, right)| {
             left.attribute_id == right.attribute_id
@@ -222,6 +277,7 @@ pub(super) fn equivalent(source: &[Attribute], target: &[Attribute]) -> bool {
                 && left.updated_utc_ms == right.updated_utc_ms
                 && left.definition.value_kind == right.definition.value_kind
                 && match (&left.option, &right.option) {
+                    (Some(left), Some(right)) if preserve_ids => left == right,
                     (Some(left), Some(right)) => left.name == right.name,
                     (None, None) => left.value == right.value,
                     _ => false,

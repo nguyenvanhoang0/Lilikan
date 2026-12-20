@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M34`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M34`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 25–158 | 25–158 | 626 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 25–158 | 25–158 | 672 |
 | 2 | `crates/lilikan-core/src/modules/m02_wiki/restore.rs` | dòng 1–116 | 1–116 | 395 |
-| 3 | `crates/lilikan-core/src/modules/m02_wiki/shared_stamp.rs` | dòng 1–86 | 1–86 | 415 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/shared_stamp.rs` | dòng 1–98 | 1–98 | 462 |
 | 4 | `docs/phieu/P-M15-dau-wiki-dung-chung-cho-sao-luu.md` | Hợp đồng | 30–37 | 293 |
 | 5 | `docs/phieu/P-M32-codec-y-tuong-trong-goi.md` | Bất biến | 25–31 | 175 |
 
@@ -92,12 +92,15 @@ Liên kết trong chữ (`wiki_text_links`, cần neo N3 đi qua gói), căn c�
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 5/5 mục phiếu và 1/1 mục Rust. Đọc thêm các quyết định #399, hợp đồng P-A42/P-A44, danh mục Cần xử lý, điểm gọi `external_objects` và `check_conflicts` của N1, cùng ca dùng `review.rs` của N2 để xác định thứ tự và chủ ghi.
-- **Đã xong** Codec `m02_wiki` v1 ghi `wiki_profile`, `wiki_merge`, `wiki_catalog` và đọc D03 dưới tên `wiki`. Bản ghi hồ sơ giữ trường D03 và bổ sung tên, mục, trường, tùy chọn, thẻ, ref, chuyển hướng, thân Doc và bìa. `owner_scope_kind` hỗ trợ kiểm xung đột trước ánh xạ. Ref ngoài gói khai báo ID, loại, trạng thái và `target_scope_id` tùy chọn. N2 ghi và đóng `wiki_ref_outside_package` trong giao dịch của codec.
-- **Kiểm** 18/18 ca nghiệm thu đạt, 22/22 test codec xanh. Ca 5, 12, 14 đã đỏ trên mã cũ sau khi lấy P-A42 và P-A44. Ca 18 là hồi quy xanh khi lô nhập có hàng gộp trước hồ sơ. Cùng job nhập lại giữ đúng ref, nghiệp vụ và việc Cần xử lý. Fmt, Clippy, Rust toàn workspace, DDL, hợp đồng, các bộ kiểm Python và ba lệnh pnpm đạt. CI theo PR #399.
-- **Còn mở** P-B24 ghép registry vào adapter.
-- **Tiêu hao** 4 phiên. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
+- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 6/6 mục sửa theo góp ý, 5/5 mục phiếu và 1/1 mục Rust. Đọc thêm quyết định #399, P-A42/P-A44 và các điểm gọi N1/N2 để xác định chủ ghi và thứ tự nạp. Xem `load_import` của P-A45 để tách phục hồi và nhập.
+- **Đã xong** Codec `m02_wiki` v1 và bộ đọc D03 tên `wiki`. Phục hồi giữ ID tùy chọn. Nhập ghép tên duy nhất trong cùng định nghĩa, cấp ID trống khi cần và đổi giá trị theo cùng ánh xạ. Dấu Dùng chung mang định nghĩa và tùy chọn đang dùng. N2 ghi và đóng việc `wiki_ref_outside_package`.
+  - `wiki_profile` giữ `id`, `owner_scope_id`, `title`, `profile_type`, `created_utc_ms`, `updated_utc_ms` của D03. Phần thêm gồm `owner_scope_kind`, `summary`, `body_doc_id`, `cover_asset_id`, `types`, `names`, `sections`, `attributes`, `tags`, `redirects`. Mỗi trường kèm định nghĩa, tùy chọn đang dùng và ref với vị trí, ID, loại, trạng thái và phạm vi đích nếu biết.
+  - `wiki_catalog` có `id`, `owner_scope_id`, `types`, `sections` cho nhãn loại và mục tự đặt đang dùng. ID dùng 16 byte đầu của SHA-256 trên chuỗi UTF-8 `wiki_catalog` nối 16 byte UUID phạm vi, đặt version 8 và variant RFC bằng `Builder::from_custom_bytes`.
+  - `wiki_merge` có `id`, `kept_profile_id`, `merged_profile_id`, `field_choices`, `moved_links`, `dropped`, `merged_utc_ms`, `undone_utc_ms`. `moved_links` lưu cặp ID trường và vị trí ref, có thể kèm `replaced_attribute`. `kept_stub` tùy chọn có `owner_scope_id`, `owner_scope_kind`, `created_utc_ms`, `updated_utc_ms`. N1 giữ dòng sổ, M2 dựng hàng rỗng và chuyển hướng.
+- **Kiểm** 18/18 ca nghiệm thu và 27/27 test codec đạt. Bốn ca hồi quy đỏ trên mã cũ qua `cargo test --locked -p lilikan-core --lib m02_wiki::package_tests`. Ca 1 kiểm thêm giá trị và ID Nhóm máu O qua phục hồi thật. Fmt, Clippy, Rust workspace, DDL, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt.
+- **Còn mở** Cổng Rust Windows của PR #399 và P-B24 ghép registry vào adapter.
+- **Tiêu hao** 5 phiên. Chưa có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 
-- Không có. Mã `wiki_ref_outside_package` và phạm vi bổ sung của N2 đã được chốt.
+- Nếu cả đầu chuyển hướng X và đích Y đều đã dọn, gói hiện giữ ref và dấu đã dọn. Có cần mang cả chuyển hướng giữa hai hồ sơ đã dọn không?

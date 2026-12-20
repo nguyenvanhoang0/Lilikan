@@ -12,7 +12,7 @@ use super::super::load_wiki_profile;
 use super::{
     PROFILE_KIND,
     capture::{read_merge, read_profile, read_sections, read_types},
-    records::{Catalog, Details, Merge, Profile, Record, Tag, unreadable},
+    records::{Catalog, Details, Merge, MergeLog, Profile, Record, Tag, unreadable},
 };
 use crate::{
     common::{
@@ -22,7 +22,11 @@ use crate::{
     foundation::n2_library::review::close_outside_wiki_ref_reviews,
 };
 
-pub(super) fn load(tx: &Transaction<'_>, values: &[Value]) -> Result<(), AppError> {
+pub(super) fn load(
+    tx: &Transaction<'_>,
+    values: &[Value],
+    importing: bool,
+) -> Result<(), AppError> {
     let records = values
         .iter()
         .map(Record::decode)
@@ -48,14 +52,25 @@ pub(super) fn load(tx: &Transaction<'_>, values: &[Value]) -> Result<(), AppErro
             load_merge(tx, merge)?;
         }
     }
+    let mut options = fields::Options::new(importing);
     for record in &records {
         if let Record::Profile(_, profile) = record
             && let Some(details) = &profile.details
         {
             for field in &details.attributes {
-                fields::load(tx, profile, field, now)?;
+                fields::load(tx, profile, field, now, &mut options)?;
             }
             load_redirects(tx, profile, details)?;
+        }
+    }
+    if !importing {
+        // Dựng kho mới phải giữ định danh nguồn, kể cả hai tùy chọn trùng nhãn.
+        for record in &records {
+            if let Record::Profile(_, profile) = record
+                && !verify_profile(tx, profile, true)?
+            {
+                return Err(unreadable("Restored Wiki profile differs from package"));
+            }
         }
     }
     close_outside_wiki_ref_reviews(tx, &profile_ids, now)
@@ -129,33 +144,51 @@ fn resolve_tag(tx: &Transaction<'_>, scope: &[u8; 16], tag: &Tag) -> Result<Uuid
 }
 
 fn load_merge(tx: &Transaction<'_>, merge: &Merge) -> Result<(), AppError> {
-    if let Some(existing) = read_merge(tx, merge.id)? {
-        return if existing == *merge {
-            Ok(())
-        } else {
-            Err(AppError::new("conflict.state")
-                .with_detail("Wiki merge already has different data"))
-        };
+    let log = &merge.log;
+    if let Some(stub) = &merge.kept_stub {
+        // N1 đã giữ ID. M2 chỉ thêm hàng trống cần cho khóa ngoại của gộp và chuyển hướng.
+        tx.execute(
+            "INSERT INTO wiki_profiles (profile_id,title,created_utc_ms,updated_utc_ms)
+             SELECT object_id,'',?2,?3 FROM objects
+             WHERE object_id=?1 AND kind=?4 AND lifecycle='purged_stub'
+             ON CONFLICT(profile_id) DO NOTHING",
+            params![
+                log.kept_profile_id.as_bytes(),
+                stub.created_utc_ms,
+                stub.updated_utc_ms,
+                PROFILE_KIND
+            ],
+        )?;
     }
-    if !has_profile(tx, merge.kept_profile_id)? || !has_profile(tx, merge.merged_profile_id)? {
+    if !has_profile(tx, log.kept_profile_id)? || !has_profile(tx, log.merged_profile_id)? {
         return Err(unreadable(
             "Wiki merge requires both profile endpoints before loading",
         ));
     }
-    tx.execute(
-        "INSERT INTO wiki_merges (merge_id,kept_profile_id,merged_profile_id,field_choices,
+    if let Some(existing) = read_merge(tx, log.id)? {
+        if existing != *log {
+            return Err(AppError::new("conflict.state")
+                .with_detail("Wiki merge already has different data"));
+        }
+    } else {
+        tx.execute(
+            "INSERT INTO wiki_merges (merge_id,kept_profile_id,merged_profile_id,field_choices,
             moved_links,dropped,merged_utc_ms,undone_utc_ms) VALUES (?1,?2,?3,?4,?5,?6,?7,?8)",
-        params![
-            merge.id.as_bytes(),
-            merge.kept_profile_id.as_bytes(),
-            merge.merged_profile_id.as_bytes(),
-            merge.field_choices.to_string(),
-            merge.moved_links.to_string(),
-            merge.dropped.to_string(),
-            merge.merged_utc_ms,
-            merge.undone_utc_ms
-        ],
-    )?;
+            params![
+                log.id.as_bytes(),
+                log.kept_profile_id.as_bytes(),
+                log.merged_profile_id.as_bytes(),
+                log.field_choices.to_string(),
+                log.moved_links.to_string(),
+                log.dropped.to_string(),
+                log.merged_utc_ms,
+                log.undone_utc_ms
+            ],
+        )?;
+    }
+    if merge.kept_stub.is_some() {
+        load_redirect(tx, log)?;
+    }
     Ok(())
 }
 
@@ -182,23 +215,39 @@ fn load_redirects(
         {
             return Err(unreadable("Wiki redirect does not match an active merge"));
         }
-        let cycle = tx.prepare_cached(
+        load_redirect(tx, &merge)?;
+    }
+    Ok(())
+}
+
+fn has_redirect(db: &Connection, log: &MergeLog) -> Result<bool, AppError> {
+    Ok(db.prepare_cached(
+        "SELECT 1 FROM wiki_redirects WHERE from_profile_id=?1 AND to_profile_id=?2 AND merge_id=?3",
+    )?.exists(params![
+        log.merged_profile_id.as_bytes(), log.kept_profile_id.as_bytes(), log.id.as_bytes()
+    ])?)
+}
+
+fn load_redirect(tx: &Transaction<'_>, log: &MergeLog) -> Result<(), AppError> {
+    if has_redirect(tx, log)? {
+        return Ok(());
+    }
+    let cycle = tx.prepare_cached(
             "WITH RECURSIVE path (id) AS (
                  SELECT ?1 UNION SELECT r.to_profile_id FROM wiki_redirects r JOIN path ON r.from_profile_id=path.id
              ) SELECT 1 FROM path WHERE id=?2",
-        )?.exists(params![profile.id.as_bytes(), link.from_profile_id.as_bytes()])?;
-        if cycle {
-            return Err(unreadable("Wiki redirect would create a cycle"));
-        }
-        tx.execute(
-            "INSERT INTO wiki_redirects (from_profile_id,to_profile_id,merge_id) VALUES (?1,?2,?3)",
-            params![
-                link.from_profile_id.as_bytes(),
-                profile.id.as_bytes(),
-                link.merge_id.as_bytes()
-            ],
-        )?;
+        )?.exists(params![log.kept_profile_id.as_bytes(), log.merged_profile_id.as_bytes()])?;
+    if cycle {
+        return Err(unreadable("Wiki redirect would create a cycle"));
     }
+    tx.execute(
+        "INSERT INTO wiki_redirects (from_profile_id,to_profile_id,merge_id) VALUES (?1,?2,?3)",
+        params![
+            log.merged_profile_id.as_bytes(),
+            log.kept_profile_id.as_bytes(),
+            log.id.as_bytes()
+        ],
+    )?;
     Ok(())
 }
 
@@ -225,14 +274,17 @@ fn load_catalog(tx: &Transaction<'_>, catalog: &Catalog) -> Result<(), AppError>
 pub(super) fn verify(db: &Connection, values: &[Value]) -> Result<(), AppError> {
     for value in values {
         let same = match Record::decode(value)? {
-            Record::Profile(_, profile) => verify_profile(db, &profile)?,
+            Record::Profile(_, profile) => verify_profile(db, &profile, false)?,
             Record::Catalog(catalog) => {
                 let types = read_types(db, catalog.owner_scope_id)?;
                 let sections = read_sections(db, catalog.owner_scope_id)?;
                 catalog.types.iter().all(|item| types.contains(item))
                     && catalog.sections.iter().all(|item| sections.contains(item))
             }
-            Record::Merge(merge) => read_merge(db, merge.id)?.as_ref() == Some(&merge),
+            Record::Merge(merge) => {
+                read_merge(db, merge.log.id)?.as_ref() == Some(&merge.log)
+                    && (merge.kept_stub.is_none() || has_redirect(db, &merge.log)?)
+            }
         };
         if !same {
             return Err(unreadable("Wiki package record differs from workspace"));
@@ -241,7 +293,11 @@ pub(super) fn verify(db: &Connection, values: &[Value]) -> Result<(), AppError> 
     Ok(())
 }
 
-fn verify_profile(db: &Connection, expected: &Profile) -> Result<bool, AppError> {
+fn verify_profile(
+    db: &Connection,
+    expected: &Profile,
+    preserve_ids: bool,
+) -> Result<bool, AppError> {
     let Some(actual) = read_profile(db, expected.id)? else {
         return Ok(false);
     };
@@ -271,5 +327,5 @@ fn verify_profile(db: &Connection, expected: &Profile) -> Result<bool, AppError>
             .iter()
             .map(|r| &r.name)
             .eq(details.tags.iter().map(|r| &r.name))
-        && fields::equivalent(&expected.attributes, &details.attributes))
+        && fields::equivalent(&expected.attributes, &details.attributes, preserve_ids))
 }
