@@ -591,7 +591,7 @@ fn resumes_after_rolling_back_the_child_batch_with_parent_committed() {
         [2]
     );
     reopen(&mut target);
-    assert_eq!(rows(&target), [local.clone()]);
+    assert_eq!(rows(&target), std::slice::from_ref(&local));
     assert_eq!(items(&target, job).len(), preceding);
     let committed_parent = head(&target, package.doc);
     assert_eq!(committed_parent.1, package.incoming_key);
