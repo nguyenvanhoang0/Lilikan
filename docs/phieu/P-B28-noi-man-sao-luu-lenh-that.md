@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-18 10:40 (UTC+07:00)
 - **Ảnh hưởng đến** màn của [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md), cầu `app/src/lib/bridge/`, adapter sao lưu của [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md).
-- **Bản sửa của** Không có. Dự kiến từ kế hoạch đợt 2 (09/12), viết 18/12. Sửa 20/12 theo mô phỏng [#446](https://github.com/nguyenvanhoang0/Lilikan/pull/446), chủ dự án đồng ý 10:55 (mục Chốt 20/12).
+- **Bản sửa của** Không có. Dự kiến từ kế hoạch đợt 2 (09/12), viết 18/12. Sửa 20/12 theo mô phỏng [#446](https://github.com/nguyenvanhoang0/Lilikan/pull/446), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26.
 
 - **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md), [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md), [P-A35](P-A35-gio-cong-bo-the-he-sao-luu.md), [P-A40](P-A40-loi-thieu-codec-co-ly-do.md); **Mở khóa** —
@@ -39,7 +39,7 @@ Màn Cài đặt › Dữ liệu chạy trên lệnh thật: Sao lưu ngay tạo
 - `policy_version`, `config_version` và lưu `backup.destination` sau khi hộp chọn trả thư mục hợp lệ là việc của adapter P-B24 (Quyết định TL trên #279); giao diện gửi `destination: null` khi thiết lập rỗng.
 - `backup.destination` rỗng: giao diện không gọi `vault_backup_list` (coi như chưa có thế hệ); danh sách Truyện ở luồng thật lấy từ `lib_shelf_list`, không từ cầu mẫu.
 - Mở hộp chọn qua `pickVaultFolder()` (`app/src/lib/bridge/vault.ts`), không gọi thẳng wrapper sinh của `vault_folder_pick` (chữ ký lệch, ghi cho phiếu dọn sau).
-- Thiếu codec: câu `loi.io.unreadable.missing_codec` (TL thêm vào `vi.json` 20/12) với `{module}` là tên mô-đun dịch qua `t()` từ `field`; thẻ chỉ có nút Đóng, không Thử lại, không «Chọn gói khác…».
+- Thiếu codec: câu `loi.io.unreadable.missing_codec` (TL thêm vào `vi.json` 20/12) với `{module}` là tên mô-đun dịch qua `t()` từ `field`; thẻ chỉ có nút Đóng, không Thử lại, không «Chọn gói khác…». **Sửa 20/12 19:26:** `reason_key = unsupported_table` (P-M38, P-M36: `field` là tên bảng) dùng cùng câu `missing_codec`, tên mô-đun suy từ chủ của bảng trong `so_chu_so_huu.toml` (`tr_terms` → `m10_tr`, `pub_*` → `m09_pub`); `missing_record` (P-A40) dùng câu chung của `io.unreadable`, không Thử lại.
 
 ## Miền hỗ trợ
 
@@ -58,6 +58,7 @@ Chỉ các mã MHT (MHT-02, MHT-05, MHT-06).
 - [ ] Thẻ sao lưu hiện giờ công bố của thế hệ hiện hành từ `vault_backup_list`, không dùng giờ máy lúc bấm.
 - [ ] Thẻ việc nền hỏi `vault_job_status` mỗi 500 ms khi đang hiện; việc xong hoặc thẻ đóng thì ngừng hỏi (đếm lần gọi bằng đồng hồ giả P-B19).
 - [ ] Hủy trả `cancelled = false`: thẻ giữ tiến độ đang có, không báo lỗi.
+- [ ] Lõi trả `missing_codec` cho `m01_idea`: thẻ hiện câu nêu tên Ý tưởng, chỉ có nút Đóng; `unsupported_table` với `field = tr_terms`: câu nêu tên M10, không hiện chuỗi `tr_terms`; `missing_record`: câu chung, không Thử lại (cầu mẫu).
 - [ ] **Người kiểm:** trên Windows, sao lưu ra thư mục mới, đóng mở ứng dụng, thẻ vẫn hiện đúng giờ; phục hồi vào thư mục trống mở được kho mới.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

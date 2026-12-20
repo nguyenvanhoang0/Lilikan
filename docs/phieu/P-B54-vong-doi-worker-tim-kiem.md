@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-19 16:50 (UTC+07:00)
 - **Ảnh hưởng đến** [P-B29](P-B29-noi-man-tim-lenh-that.md) (#397), đường đóng phiên trong `src-tauri/src/state.rs`, [P-A41](P-A41-mo-lai-kho-ngay-sau-khi-dong.md), nhóm ca b17, b33 (P-B52).
-- **Bản sửa của** [P-B29](P-B29-noi-man-tim-lenh-that.md). Tách theo Dừng vá vòng 3 của #397 (19/12 16:14): worker mới do phiên giữ, khi đóng thì hủy, đóng kênh đánh thức và chờ luồng có thể giữ `Vault`, tức là đổi đường đóng phiên; quy tắc tạm `duyet-pr.md` §1 không áp được. Chủ dự án đồng ý 19/12 16:29. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#443](https://github.com/nguyenvanhoang0/Lilikan/pull/443), chủ dự án đồng ý 08:46.
+- **Bản sửa của** [P-B29](P-B29-noi-man-tim-lenh-that.md). Tách theo Dừng vá vòng 3 của #397 (19/12 16:14): worker mới do phiên giữ, khi đóng thì hủy, đóng kênh đánh thức và chờ luồng có thể giữ `Vault`, tức là đổi đường đóng phiên; quy tắc tạm `duyet-pr.md` §1 không áp được. Chủ dự án đồng ý 19/12 16:29. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#443](https://github.com/nguyenvanhoang0/Lilikan/pull/443), chủ dự án đồng ý 08:46. Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26.
 
 - **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A41](P-A41-mo-lai-kho-ngay-sau-khi-dong.md) gộp 20/12 #466, [P-B29](P-B29-noi-man-tim-lenh-that.md) gộp 20/12 #397); **Mở khóa** —
@@ -23,7 +23,7 @@ Tác giả ghi Chương rồi tìm ngay: chỉ mục bắt kịp sau commit nh�
 
 ## Bất biến
 
-1. Worker là của phiên; mỗi lượt bắt kịp giữ `Vault` chỉ trong lượt đó. Đóng phiên: đặt cờ hủy, đóng kênh, chờ luồng có hạn; không ghi vào kho sau khi phiên đã đóng.
+1. Worker là của phiên; mỗi lượt bắt kịp giữ `Vault` chỉ trong lượt đó. Đóng phiên: đặt cờ hủy, đóng kênh, chờ luồng có hạn; không ghi vào kho sau khi phiên đã đóng. Mỗi lô kiểm cờ hủy ngay trước commit; thấy cờ thì rollback lô đó. `close()` của worker không trả trước khi luồng đã nhả `Vault`, kể cả khi vượt `cho_dong_worker_tim` (hạn này chỉ là lúc dừng nhận lô mới; hạn cứng vẫn là hạn đóng phiên của ca b33; sửa 20/12 19:26).
 2. Hạn đóng phiên và hạn mở lại giữ nguyên như các ca b17, b33 (hạn sản phẩm không đổi); worker không làm hai nhóm ca này đỏ thêm.
 3. `search_status` vẫn là lệnh đọc, không làm tiến con trỏ. Lỗi lượt ghi vào chẩn đoán; `updating` vẫn true tới khi bắt kịp (không đổi lệnh, không sửa lõi N5; chủ dự án chọn 19/12 20:38).
 4. Phối hợp P-A41: khi drop handle cuối phải nhả khóa như P-A41 chốt.
@@ -38,6 +38,8 @@ Tác giả ghi Chương rồi tìm ngay: chỉ mục bắt kịp sau commit nh�
 | 4 | Tiến trình khác mở khi phiên còn | `vault.locked` (hồi quy b17) |
 | 5 | Lượt bắt kịp lỗi một lần | có dòng chẩn đoán; `updating` vẫn true; lần ghi sau đánh thức lại và bắt kịp |
 | 6 | 30 lượt CI Windows nhóm b17, b33 | không đỏ thêm so với main |
+| 7 | Lô giả chậm hơn `cho_dong_worker_tim` (hook chờ trước commit trong bộ thử), đóng phiên khi lô đang chạy | lô rollback, không có commit sau khi đóng, con trỏ chỉ mục không tiến; nhả khóa trong hạn b33 |
+| 8 | `close()` trả rồi mở lại kho ngay trong cùng luồng | mở được, không `vault.locked` |
 
 ## Phạm vi sửa
 
@@ -60,7 +62,7 @@ MHT-02, MHT-05.
 
 ## Nghiệm thu
 
-- [ ] Sáu ca của Bảng ca đạt.
+- [ ] Tám ca của Bảng ca đạt.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
