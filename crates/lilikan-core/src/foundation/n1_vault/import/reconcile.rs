@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use rusqlite::{Connection, OptionalExtension, Transaction};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde_json::Value;
 use uuid::Uuid;
 
@@ -41,12 +41,18 @@ pub(super) struct Reconciliation<'a> {
     blocked_docs: BTreeSet<Uuid>,
     changed_heads: BTreeMap<Uuid, BTreeSet<Uuid>>,
     reused_heads: BTreeMap<(Uuid, Uuid), ReusedHead>,
+    working_heads: BTreeMap<(Uuid, Uuid), SourceWorkingHead>,
     revision_docs: BTreeMap<Uuid, (Uuid, Uuid)>,
     identity_conflicts: BTreeSet<Uuid>,
     module_ids: BTreeSet<RecordKey<'a>>,
     existing_modules: BTreeSet<RecordKey<'a>>,
     child_parents: BTreeMap<RecordKey<'a>, Parent>,
     parent_kinds: BTreeMap<Uuid, &'static str>,
+}
+
+struct SourceWorkingHead {
+    version: Uuid,
+    item_key: String,
 }
 
 struct ReusedHead {
@@ -139,6 +145,7 @@ impl<'a> Reconciliation<'a> {
             blocked_docs: BTreeSet::new(),
             changed_heads: BTreeMap::new(),
             reused_heads: BTreeMap::new(),
+            working_heads: BTreeMap::new(),
             revision_docs: BTreeMap::new(),
             identity_conflicts: BTreeSet::new(),
             module_ids: BTreeSet::new(),
@@ -193,6 +200,15 @@ impl<'a> Reconciliation<'a> {
                 .ok_or_else(|| missing_revision(revision))?;
             let reused =
                 equivalent_working_revision(db, probe, target, incoming, accepted.get(&key))?;
+            if plan.parent_kinds.get(&doc) == Some(&"doc") {
+                plan.working_heads.insert(
+                    (doc, context),
+                    SourceWorkingHead {
+                        version: require_uuid(incoming, "version_id")?,
+                        item_key: key,
+                    },
+                );
+            }
             // Khi nhận vào phiên bản đích, chỉ đầu đã nhận được dùng lại.
             // Những hàng lịch sử của phiên bản nguồn vẫn cần quyết định của lượt nhập.
             if reused.as_ref().is_none_or(|head| head.across_versions) {
@@ -398,6 +414,51 @@ impl<'a> Reconciliation<'a> {
         } else {
             self.remap_fields(record, Some(targets))
         }
+    }
+
+    pub(super) fn accepted_working_version(
+        &self,
+        tx: &Transaction<'_>,
+        job: Uuid,
+        doc: Uuid,
+        context: Uuid,
+        version: Uuid,
+    ) -> Result<Option<Uuid>, AppError> {
+        let Some(source) = self.working_heads.get(&(doc, context)) else {
+            return Ok(None);
+        };
+        if source.version != version {
+            return Ok(None);
+        }
+        let reused_revision = self
+            .reused_heads
+            .get(&(doc, context))
+            .filter(|head| head.across_versions)
+            .map(|head| *head.local_revision.as_bytes());
+        // Lô cha đã bền trước lô codec. ID revision trong biên nhận còn dùng
+        // được khi khởi động lại, và thuộc đúng Doc, ngữ cảnh của đầu nguồn.
+        let target = tx
+            .prepare_cached(
+                "SELECT revision.version_id
+             FROM op_item_results AS item
+             JOIN doc_revisions AS revision ON revision.revision_id = item.target_id
+             WHERE item.job_id = ?1 AND item.item_key = ?2 AND item.target_kind = 'doc_head'
+               AND revision.doc_id = ?3 AND revision.context_id = ?4
+               AND (item.result = 'take_incoming'
+                 OR (item.result = 'reuse' AND item.target_id = ?5))",
+            )?
+            .query_row(
+                params![
+                    job.as_bytes(),
+                    &source.item_key,
+                    self.remap_object(doc).as_bytes(),
+                    self.remap_object(context).as_bytes(),
+                    reused_revision,
+                ],
+                |row| row.get(0).map(Uuid::from_bytes),
+            )
+            .optional()?;
+        Ok(target)
     }
 
     pub(super) fn remap_object(&self, id: Uuid) -> Uuid {

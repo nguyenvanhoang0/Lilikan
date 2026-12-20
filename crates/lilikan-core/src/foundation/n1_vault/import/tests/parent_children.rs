@@ -68,6 +68,10 @@ impl RestoreCodec for ChildCodec {
         Some(("doc_id", "doc"))
     }
 
+    fn import_working_version(&self, _: &Value) -> Option<(&'static str, &'static str)> {
+        Some(("version_id", "context_id"))
+    }
+
     fn load_import(
         &self,
         tx: &rusqlite::Transaction<'_>,

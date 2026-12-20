@@ -107,6 +107,13 @@ pub trait RestoreCodec: Send + Sync {
         None
     }
 
+    /// Cặp tên trường phiên bản làm việc và ngữ cảnh của Doc cha.
+    /// Chỉ khai tham chiếu phải đi theo đầu Doc đã nhận ở kho đích. Các tham chiếu
+    /// lịch sử hay nguồn độc lập tiếp tục dùng ánh xạ theo loại đã khai.
+    fn import_working_version(&self, _record: &Value) -> Option<(&'static str, &'static str)> {
+        None
+    }
+
     /// Kiểm bản ghi trước khi tạo vùng tạm. Dữ liệu thiếu hoặc sai trả `io.unreadable`.
     fn validate(&self, record: &Value) -> Result<(), AppError>;
 
