@@ -150,7 +150,14 @@ fn write_title(package: &Path, title: &[u8]) {
 }
 
 fn basic_preview(fixture: &Fixture, package: &Path) -> Result<ImportPreview, AppError> {
-    fixture.preview(|vault| vault_import_preview(vault, package, &CodecRegistry::default()))
+    fixture.preview(|vault| {
+        vault_import_preview(
+            vault,
+            package,
+            &CodecRegistry::default(),
+            &RestoreCodecRegistry::default(),
+        )
+    })
 }
 
 // Nghiệm thu P-A18 ca 1: đích ngoài gói được đối chiếu với kho trống.
@@ -356,6 +363,7 @@ fn metered_preview(
             vault,
             package,
             &CodecRegistry::default(),
+            &RestoreCodecRegistry::default(),
             Limits {
                 bytes,
                 files,
@@ -473,6 +481,7 @@ fn p_a43_copy_plan_distinguishes_an_object_from_a_revision() {
     let idea = json!({ "kind": "idea", "id": id, "body_revision_id": id });
     let source = RestorePackage {
         package: VerifiedPackage {
+            module_ranges: Default::default(),
             manifest: header,
             records: vec![json!({ "kind": "doc", "id": doc }), revision.clone()],
             content: Default::default(),

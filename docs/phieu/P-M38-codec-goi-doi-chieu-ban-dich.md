@@ -9,17 +9,17 @@
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M38`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M38`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M34-codec-goi-wiki.md` | Bất biến | 26–35 | 534 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 25–125 | 25–125 | 457 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 186–208 | 186–208 | 51 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 25–125 | 25–125 | 494 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 186–208 | 186–208 | 52 |
 | 4 | `docs/phat-trien/sqlite/workspace/m10_tr/0001_khoi_tao.sql` | dòng 1–22 | 1–22 | 184 |
 | 5 | `crates/lilikan-core/src/modules/m10_tr/source.rs` | dòng 1–165 | 1–165 | 666 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 280–305 | 280–305 | 87 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 75–90 | 75–90 | 53 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 280–305 | 280–305 | 101 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 75–90 | 75–90 | 64 |
 | 8 | `crates/lilikan-core/src/modules/m10_tr/types.rs` | dòng 1–30 | 1–30 | 96 |
 
 ## Mục tiêu

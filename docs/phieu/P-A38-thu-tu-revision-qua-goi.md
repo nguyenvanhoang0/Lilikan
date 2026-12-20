@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 100–200 | 100–200 | 378 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/payload.rs` | dòng 1–257 | 1–257 | 817 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 100–200 | 100–200 | 381 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/payload.rs` | dòng 1–257 | 1–257 | 812 |
 | 3 | `docs/phieu/P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md` | Bất biến | 26–36 | 369 |
 
 ## Mục tiêu

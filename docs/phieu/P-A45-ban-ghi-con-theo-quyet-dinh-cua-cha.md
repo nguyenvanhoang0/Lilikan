@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md) (nhập lại liên kết bản dịch, chuyển từ ca 8), [P-M36](P-M36-codec-goi-tien-do-dang-ky.md) (nhập lại đích đăng, cờ mặc định), đường nhập của [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md) và [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md).
 - **Bản sửa của** Không có. Mô phỏng P-M38 ([#438](https://github.com/nguyenvanhoang0/Lilikan/pull/438) câu 1, 2) chỉ ra: quyết định nhập gắn theo ID có dòng `objects`, còn `tr_sources` (M10) và các bảng `pub_*` (M9) không có dòng `objects`; `RestoreCodec::load` không nhận quyết định nào (`codecs.rs:95-99`), hòa giải tra `object_exists` luôn sai với các bản ghi này (`reconcile.rs:81`), nên nhập lại nạp chúng như mới (vỡ chỉ mục duy nhất) và Copy giữ nguyên `id` (trùng khóa chính). Chủ dự án đồng ý 20/12 08:46.
 
-- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md) (nạp theo nhóm); **Mở khóa** P-M36
+- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md) đã gộp 20/12, #453); **Mở khóa** P-M36
 
 ## Mục lục đọc
 
@@ -14,10 +14,10 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md` | Bất biến | 30–36 | 191 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 85–105 | 85–105 | 119 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 75–220 | 75–220 | 482 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 435–476 | 435–476 | 118 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 33–62 | 33–62 | 153 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 85–105 | 85–105 | 107 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 75–220 | 75–220 | 488 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 435–476 | 435–476 | 156 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 33–62 | 33–62 | 130 |
 
 ## Mục tiêu
 
