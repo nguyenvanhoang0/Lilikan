@@ -95,6 +95,32 @@ pub fn remove_shared_ref(
     Ok(())
 }
 
+/// Gỡ mọi tham chiếu Dùng chung trỏ tới đối tượng vừa chuyển sang `purged_stub`.
+/// Trả về các cặp `(using_scope_id, object_kind)` đã gỡ để đồng bộ việc Cần xử lý.
+pub(in crate::foundation) fn remove_shared_refs_for_object(
+    tx: &Transaction<'_>,
+    object_id: Uuid,
+) -> Result<Vec<(Uuid, String)>, AppError> {
+    // Đọc trực tiếp từ scope_shared_refs để không bỏ sót dòng giữ chỗ có owner_scope_id trống.
+    let pairs = {
+        let mut stmt = tx.prepare(
+            "SELECT using_scope_id, object_kind
+             FROM scope_shared_refs
+             WHERE object_id = ?1
+             ORDER BY using_scope_id",
+        )?;
+        stmt.query_map([object_id.as_bytes()], |row| {
+            Ok((Uuid::from_bytes(row.get(0)?), row.get(1)?))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?
+    };
+    tx.execute(
+        "DELETE FROM scope_shared_refs WHERE object_id = ?1",
+        [object_id.as_bytes()],
+    )?;
+    Ok(pairs)
+}
+
 /// Liệt kê bản gốc Dùng chung trong một Truyện và tình trạng hiện tại của chúng.
 /// Giữ bản gốc đã Lưu trữ trong kết quả. Lỗi SQLite đi qua `AppError`.
 pub fn list_shared_refs(

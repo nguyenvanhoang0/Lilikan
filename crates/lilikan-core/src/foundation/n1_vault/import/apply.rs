@@ -37,7 +37,10 @@ use super::{
 use crate::{
     common::{UtcMs, clock::SystemClock, error::AppError},
     foundation::{
-        n2_library::{review::enqueue_shared_ref_missing, shared_refs::remove_shared_ref},
+        n2_library::{
+            review::{enqueue_shared_ref_missing, reopen_shared_ref_missing},
+            shared_refs::{remove_shared_ref, remove_shared_refs_for_object},
+        },
         n4_versions::{next_write_seq, rebuild_rows::restore_blob},
     },
 };
@@ -470,6 +473,12 @@ impl<'a> ImportRun<'a> {
                 purged: true,
             };
             changed = ensure_external_object(tx, &endpoint, now)?;
+            // Khi dòng giữ chỗ chuyển sang purged_stub, gỡ mọi tham chiếu cũ còn trỏ tới nó trong cùng giao dịch.
+            if state == Some(ImportLocalState::Placeholder) && changed {
+                for (using_scope, object_kind) in remove_shared_refs_for_object(tx, endpoint.id)? {
+                    reopen_shared_ref_missing(tx, using_scope, endpoint.id, &object_kind, now)?;
+                }
+            }
             "take_incoming"
         } else if live_ledger_record(&record) && state == Some(ImportLocalState::Placeholder) {
             if let Some(local) = &local {
@@ -501,14 +510,14 @@ impl<'a> ImportRun<'a> {
                 source_purged,
             ) {
                 (Some(ImportLocalState::Purged), _)
-                | (Some(ImportLocalState::Placeholder) | None, true) => {
+                | (Some(ImportLocalState::Placeholder) | None, true)
+                | (Some(ImportLocalState::Present), true) => {
                     remove_shared_ref(tx, using_scope, object_id)?;
-                    enqueue_shared_ref_missing(tx, using_scope, object_id, object_kind, now)?;
-                    changed = true;
-                    "keep_local"
-                }
-                (Some(ImportLocalState::Present), true) => {
-                    enqueue_shared_ref_missing(tx, using_scope, object_id, object_kind, now)?;
+                    if source_purged {
+                        reopen_shared_ref_missing(tx, using_scope, object_id, object_kind, now)?;
+                    } else {
+                        enqueue_shared_ref_missing(tx, using_scope, object_id, object_kind, now)?;
+                    }
                     changed = true;
                     "keep_local"
                 }

@@ -1247,6 +1247,244 @@ fn p_a37_04b_b2_legacy_link_removed_when_target_becomes_purged_stub() {
     assert_eq!(after_reviews[0].state, "open");
 }
 
+// Hồi quy R1 (kho đích còn X sống): gói B báo X đã dọn phải gỡ B→X nhưng giữ X sống và C→X.
+#[test]
+fn p_a37_04b_r1_live_target_removes_incoming_purged_link_and_preserves_local_x() {
+    let source = Fixture::new();
+    let (_, x) = seed_library_doc(source.vault(), 10);
+    let (story_b, _, _) = story_with_doc(source.vault(), 20);
+    let (story_c, _, _) = story_with_doc(source.vault(), 30);
+    add_ref(source.vault(), story_b, x, "doc", 40);
+    add_ref(source.vault(), story_c, x, "doc", 50);
+    let live_b = capture_story(source.vault(), &source.root.join("live-b"), story_b);
+    let live_c = capture_story(source.vault(), &source.root.join("live-c"), story_c);
+
+    source
+        .vault()
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE objects SET lifecycle = 'purged_stub' WHERE object_id = ?1",
+                [x.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let purged_b = capture_story(source.vault(), &source.root.join("purged-b"), story_b);
+
+    let target = Fixture::new();
+    target.initialize_vault_id();
+    import_into(target.vault(), &live_b, Uuid::new_v4(), BTreeMap::new()).unwrap();
+    import_into(target.vault(), &live_c, Uuid::new_v4(), BTreeMap::new()).unwrap();
+    assert_eq!(shared_ref_count(target.vault(), story_b, x), 1);
+    assert_eq!(shared_ref_count(target.vault(), story_c, x), 1);
+
+    let purge_job = Uuid::new_v4();
+    let point = "import.after_final_commit";
+    let (result, visits) = with_breakpoints(&[(point, std::num::NonZeroUsize::MIN)], || {
+        import_into(target.vault(), &purged_b, purge_job, BTreeMap::new())
+    })
+    .unwrap();
+    assert!(is_breakpoint(&result.unwrap_err(), point));
+    assert_eq!(visits[point], 1);
+    import_into(target.vault(), &purged_b, purge_job, BTreeMap::new()).unwrap();
+
+    assert_eq!(
+        object_state(target.vault(), x),
+        Some(("doc".into(), "active".into(), "present".into()))
+    );
+    assert_eq!(shared_ref_count(target.vault(), story_b, x), 0);
+    assert_eq!(shared_ref_count(target.vault(), story_c, x), 1);
+    let reviews = read_reviews(target.vault());
+    assert_eq!(reviews.len(), 1);
+    assert_eq!(reviews[0].dedupe_key, format!("shared:{story_b}:{x}"));
+    assert_eq!(reviews[0].state, "open");
+    assert!(reviews[0].resolved_utc_ms.is_none());
+}
+
+// Hồi quy R1 (dòng giữ chỗ chuyển sang purged_stub): gỡ mọi liên kết còn trỏ X (kể cả khi thiếu chủ).
+#[test]
+fn p_a37_04b_r1_legacy_placeholder_purge_removes_all_surviving_links() {
+    let source = Fixture::new();
+    let (_, x) = seed_library_doc(source.vault(), 10);
+    let (story_b, _, _) = story_with_doc(source.vault(), 20);
+    let (story_c, _, _) = story_with_doc(source.vault(), 30);
+    add_ref(source.vault(), story_b, x, "doc", 40);
+    add_ref(source.vault(), story_c, x, "doc", 50);
+    let legacy_b = capture_story(source.vault(), &source.root.join("legacy-b"), story_b);
+    let legacy_c = capture_story(source.vault(), &source.root.join("legacy-c"), story_c);
+    strip_doc_from_package(&legacy_b, x);
+    strip_doc_from_package(&legacy_c, x);
+
+    source
+        .vault()
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE objects SET lifecycle = 'purged_stub' WHERE object_id = ?1",
+                [x.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let purged_b = capture_story(source.vault(), &source.root.join("purged-b"), story_b);
+
+    for clear_owner in [false, true] {
+        let target = Fixture::new();
+        target.initialize_vault_id();
+        import_into(target.vault(), &legacy_b, Uuid::new_v4(), BTreeMap::new()).unwrap();
+        import_into(target.vault(), &legacy_c, Uuid::new_v4(), BTreeMap::new()).unwrap();
+        assert_eq!(shared_ref_count(target.vault(), story_b, x), 1);
+        assert_eq!(shared_ref_count(target.vault(), story_c, x), 1);
+        let c_review_id = read_reviews(target.vault())
+            .into_iter()
+            .find(|r| r.dedupe_key == format!("shared:{story_c}:{x}"))
+            .unwrap()
+            .item_id;
+        target
+            .vault()
+            .write(DbFile::Workspace, |tx| {
+                if clear_owner {
+                    tx.execute(
+                        "UPDATE objects SET owner_scope_id = NULL WHERE object_id = ?1",
+                        [x.as_bytes()],
+                    )?;
+                }
+                // Giả lập việc của C đã đóng trước khi gói B báo dòng giữ chỗ chuyển sang purged_stub.
+                tx.execute(
+                    "UPDATE review_queue SET state = 'done', resolved_utc_ms = 999 WHERE item_id = ?1",
+                    [c_review_id.as_bytes()],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+
+        let purge_job = Uuid::new_v4();
+        let point = "import.after_final_commit";
+        let (result, visits) = with_breakpoints(&[(point, std::num::NonZeroUsize::MIN)], || {
+            import_into(target.vault(), &purged_b, purge_job, BTreeMap::new())
+        })
+        .unwrap();
+        assert!(is_breakpoint(&result.unwrap_err(), point));
+        assert_eq!(visits[point], 1);
+        import_into(target.vault(), &purged_b, purge_job, BTreeMap::new()).unwrap();
+
+        assert_eq!(
+            object_state(target.vault(), x),
+            Some(("doc".into(), "purged_stub".into(), "outside_package".into()))
+        );
+        assert_eq!(shared_ref_count(target.vault(), story_b, x), 0);
+        assert_eq!(shared_ref_count(target.vault(), story_c, x), 0);
+        let reviews = read_reviews(target.vault());
+        assert_eq!(reviews.len(), 2);
+        assert!(
+            reviews
+                .iter()
+                .all(|r| r.state == "open" && r.resolved_utc_ms.is_none())
+        );
+        assert!(reviews.iter().any(|r| r.item_id == c_review_id));
+    }
+}
+
+// Hồi quy R2 (ca 4 → 6 → 4b): gói B báo X đã dọn phải mở lại việc đã done và xóa mốc đóng.
+#[test]
+fn p_a37_04b_r2_purged_snapshot_reopens_resolved_review_without_duplicate() {
+    let source = Fixture::new();
+    let (_, x) = seed_library_doc(source.vault(), 10);
+    let (story_b, _, _) = story_with_doc(source.vault(), 20);
+    add_ref(source.vault(), story_b, x, "doc", 30);
+    let legacy_b = capture_story(source.vault(), &source.root.join("legacy-b"), story_b);
+    let lib_x = capture_library_item(source.vault(), &source.root.join("lib-x"), x);
+    strip_doc_from_package(&legacy_b, x);
+
+    source
+        .vault()
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE objects SET lifecycle = 'purged_stub' WHERE object_id = ?1",
+                [x.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let purged_b = capture_story(source.vault(), &source.root.join("purged-b"), story_b);
+
+    let target = Fixture::new();
+    target.initialize_vault_id();
+    import_into(target.vault(), &legacy_b, Uuid::new_v4(), BTreeMap::new()).unwrap();
+    let initial = read_reviews(target.vault());
+    assert_eq!(initial.len(), 1);
+    assert_eq!(initial[0].state, "open");
+
+    import_into(target.vault(), &lib_x, Uuid::new_v4(), BTreeMap::new()).unwrap();
+    let resolved = read_reviews(target.vault());
+    assert_eq!(resolved.len(), 1);
+    assert_eq!(resolved[0].item_id, initial[0].item_id);
+    assert_eq!(resolved[0].state, "done");
+    assert!(resolved[0].resolved_utc_ms.is_some());
+
+    let purge_job = Uuid::new_v4();
+    let point = "import.after_final_commit";
+    let (result, visits) = with_breakpoints(&[(point, std::num::NonZeroUsize::MIN)], || {
+        import_into(target.vault(), &purged_b, purge_job, BTreeMap::new())
+    })
+    .unwrap();
+    assert!(is_breakpoint(&result.unwrap_err(), point));
+    assert_eq!(visits[point], 1);
+    import_into(target.vault(), &purged_b, purge_job, BTreeMap::new()).unwrap();
+
+    assert_eq!(
+        object_state(target.vault(), x),
+        Some(("doc".into(), "active".into(), "present".into()))
+    );
+    let reopened = read_reviews(target.vault());
+    assert_eq!(reopened.len(), 1);
+    assert_eq!(reopened[0].item_id, initial[0].item_id);
+    assert_eq!(reopened[0].state, "open");
+    assert!(reopened[0].resolved_utc_ms.is_none());
+    assert_eq!(shared_ref_count(target.vault(), story_b, x), 0);
+
+    // Nhập lại gói Thư viện X sống không tự đóng việc cần xử lý tay của ca 4b.
+    import_into(target.vault(), &lib_x, Uuid::new_v4(), BTreeMap::new()).unwrap();
+    let after_lib = read_reviews(target.vault());
+    assert_eq!(after_lib.len(), 1);
+    assert_eq!(after_lib[0].item_id, initial[0].item_id);
+    assert_eq!(after_lib[0].state, "open");
+    assert!(after_lib[0].resolved_utc_ms.is_none());
+
+    // Ca kề bên: đóng tay rồi nhập lại gói cũ không mang stub purged_stub thì giữ nguyên done.
+    let purged_target = Fixture::new();
+    purged_target.initialize_vault_id();
+    import_into(
+        purged_target.vault(),
+        &purged_b,
+        Uuid::new_v4(),
+        BTreeMap::new(),
+    )
+    .unwrap();
+    let purged_item = read_reviews(purged_target.vault())[0].item_id;
+    purged_target
+        .vault()
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE review_queue SET state = 'done', resolved_utc_ms = 1234 WHERE item_id = ?1",
+                [purged_item.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    import_into(
+        purged_target.vault(),
+        &legacy_b,
+        Uuid::new_v4(),
+        BTreeMap::new(),
+    )
+    .unwrap();
+    let kept_done = read_reviews(purged_target.vault());
+    assert_eq!(kept_done.len(), 1);
+    assert_eq!(kept_done[0].item_id, purged_item);
+    assert_eq!(kept_done[0].state, "done");
+    assert_eq!(kept_done[0].resolved_utc_ms, Some(1234));
+}
+
 // Nghiệm thu TL điểm 1 & 2: dòng giữ chỗ không chủ được gán chủ Thư viện đích và nối lại đóng việc của hai Truyện.
 #[test]
 fn p_a37_06_reconnect_assigns_library_owner_and_closes_reviews_for_two_stories() {

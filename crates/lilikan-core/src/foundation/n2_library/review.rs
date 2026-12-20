@@ -60,6 +60,29 @@ pub(in crate::foundation) fn enqueue_shared_ref_missing(
     object_kind: &str,
     now: UtcMs,
 ) -> Result<(), AppError> {
+    upsert_shared_ref_missing(tx, using_scope_id, object_id, object_kind, false, now)
+}
+
+/// Ghi hoặc mở lại việc `shared_ref_missing` khi gói báo đối tượng đã dọn (`purged_stub`).
+/// Giữ nguyên `item_id` để không tạo bản trùng khi thử lại, nhưng xóa mốc đóng cũ.
+pub(in crate::foundation) fn reopen_shared_ref_missing(
+    tx: &Transaction<'_>,
+    using_scope_id: Uuid,
+    object_id: Uuid,
+    object_kind: &str,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    upsert_shared_ref_missing(tx, using_scope_id, object_id, object_kind, true, now)
+}
+
+fn upsert_shared_ref_missing(
+    tx: &Transaction<'_>,
+    using_scope_id: Uuid,
+    object_id: Uuid,
+    object_kind: &str,
+    reopen: bool,
+    now: UtcMs,
+) -> Result<(), AppError> {
     let is_story: bool = tx.query_row(
         "SELECT EXISTS (SELECT 1 FROM scopes WHERE scope_id = ?1 AND scope_kind = 'story')",
         [using_scope_id.as_bytes()],
@@ -70,12 +93,24 @@ pub(in crate::foundation) fn enqueue_shared_ref_missing(
             .with_detail("Shared reference using_scope_id must be a story"));
     }
     let payload = json!({ "object_id": object_id, "object_kind": object_kind });
-    tx.execute(
+    let sql = if reopen {
         "INSERT INTO review_queue
              (item_id, scope_id, source_part, item_kind, dedupe_key, target_id, target_kind,
               payload, created_utc_ms)
          VALUES (?1, ?2, 'n2', 'shared_ref_missing', ?3, ?2, 'story', ?4, ?5)
-         ON CONFLICT (source_part, dedupe_key) DO NOTHING",
+         ON CONFLICT (source_part, dedupe_key) DO UPDATE
+         SET payload = excluded.payload, state = 'open', resolved_utc_ms = NULL
+         WHERE review_queue.item_kind = excluded.item_kind
+           AND review_queue.state <> 'open'"
+    } else {
+        "INSERT INTO review_queue
+             (item_id, scope_id, source_part, item_kind, dedupe_key, target_id, target_kind,
+              payload, created_utc_ms)
+         VALUES (?1, ?2, 'n2', 'shared_ref_missing', ?3, ?2, 'story', ?4, ?5)
+         ON CONFLICT (source_part, dedupe_key) DO NOTHING"
+    };
+    tx.execute(
+        sql,
         params![
             Uuid::new_v4().as_bytes(),
             using_scope_id.as_bytes(),
