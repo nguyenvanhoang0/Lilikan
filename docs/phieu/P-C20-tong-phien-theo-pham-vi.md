@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md) (mục tiêu theo Truyện đọc bảng mới; ca «một phiên viết ở A rồi B» đang chờ trên #475), danh sách phiên lọc theo Truyện của M8 (phiếu sau), lệnh Tauri Hành trình (P-B44, dự kiến).
 - **Bản sửa của** [P-C17](P-C17-tong-phien-da-chot-va-do-phu.md) (đã gộp #461). Theo Quyết định TL trên #475 (20/12 19:11, điểm 2): `act_session_day_totals` khóa theo (phiên, ngày), không có phạm vi, mà một phiên có thể viết ở Truyện A rồi B (`observe_doc_change` không khép phiên), nên đọc theo `act_sessions.scope_id` tính phút ở B vào A. Chủ dự án đồng ý mở phiếu 20/12 20:10.
 
-- **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-C17](P-C17-tong-phien-da-chot-va-do-phu.md) đã gộp 20/12, #461); **Mở khóa** [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md) (ca phiên chạm hai Truyện)
 
 ## Mục lục đọc
@@ -65,12 +65,12 @@ Một phiên viết 20 phút tích cực ở Truyện A rồi mở Doc của Tru
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [x] Ca đỏ theo Bảng ca
 - [x] Migration và ghi theo phạm vi khi khép
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [x] Tám ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -78,9 +78,11 @@ Một phiên viết 20 phút tích cực ở Truyện A rồi mở Doc của Tru
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 6/6 mục phiếu, 1/1 mục Rust. Đọc thêm các mục của P-C20 để lập kế hoạch, đối chiếu N6 và N1 trong `SO_HUU.toml` để kiểm phạm vi, xem mẫu PR để điền đúng khung.
-- **Đã xong** [Kế hoạch tám ca](https://github.com/nguyenvanhoang0/Lilikan/pull/485#issuecomment-7887792897).
-- **Kiểm** Cổng bắt đầu đạt, chưa có PR khác nhận phiếu. Chưa dựng môi trường hay chạy bộ thử trong phiên kế hoạch.
-- **Còn mở** Chờ xác nhận kế hoạch. Phiên tiếp theo chạy tám ca đỏ trước khi sửa, rồi kiểm đầy đủ.
-- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
-- **Câu hỏi cho chủ dự án** Khi khôi phục phiên ngắt qua nửa đêm, có lấy phạm vi từ quãng bền riêng từng ngày và dùng phạm vi phiên cho ngày thiếu quãng không?
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục tiếp tục, 6/6 mục phiếu, 1/1 mục Rust. Đọc thêm phần nhận và nghiệm thu P-C20, mẫu PR, dòng N1/N6 trong `SO_HUU.toml` để kiểm phạm vi. Xem `mod.rs`, `storage.rs` của bộ ghi để nối đường khép, phục hồi và dọn quãng, bộ thử P-C17 để dùng lại đồng hồ và truy vấn, `storage/tests.rs` N1 để chỉnh kỳ vọng Journal. Tra `[n6.journal]` cho dữ liệu thử.
+- **Đã xong** N6 cộng từng phần đo theo ngày và phạm vi gốc. Migration 0005 thêm `act_session_day_scope_totals`. Tổng ngày và phạm vi ghi cùng giao dịch khép. Đã thực hiện cả hai điều kiện duyệt trên #485.
+  1. Tổng các phần khớp P-C17, kể cả khi 1.001 ms chia 500 và 501 ms. Ngày đã đo thiếu cặp tích cực ghi 0 theo phạm vi phiên.
+  2. Lỗi ghi phạm vi thứ hai hoàn tác cả lượt khép. Phát lại lô cũ sau khôi phục giữ nguyên hai bảng tổng. Kho trước 0005 giữ phạm vi và tổng ngày cũ, không sinh hàng phạm vi.
+- **Kiểm** 8/8 ca đỏ thật trước sửa. Cả 14 ca P-C20 đạt với migration thật. Đạt fmt, Clippy, cargo test (1.302 đạt, 3 bỏ qua), SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh kiểm app. Máy thiếu sudo nên dùng Rust và thư viện Tauri trong thư mục tạm.
+- **Còn mở** P-M29 đọc tổng phạm vi và dùng phạm vi phiên khi chưa có hàng. Không đổi M8 trong phiếu này.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không còn. Theo chốt #485, phiên ngắt lấy phạm vi từ quãng bền riêng từng ngày P-C17. Ngày thiếu quãng dùng phạm vi phiên. Tất cả các hàng này ghi NULL.
