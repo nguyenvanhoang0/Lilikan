@@ -65,7 +65,7 @@ Tác giả đặt mục tiêu 500 chữ mỗi ngày cho Truyện A từ 01/12; n
 - Tạm dừng chỉ kết thúc khi tác giả chọn Tiếp tục. Chỉ tiêu đã hẹn áp dụng từ ngày muộn hơn giữa ngày hẹn và ngày tiếp tục. Hẹn 800 chữ từ 06/12, tạm dừng ngày 05/12 và tiếp tục ngày 08/12 thì 800 áp dụng từ 08/12. Hai ngày 06–07/12 vẫn tạm dừng.
 - Migration `0003_ngay_ghi_muc_tieu.sql` lưu ngày địa phương lớn nhất đã ghi vào `journey_goals.last_written_day`. Mốc ngày và đoạn chỉ tiêu được ghi cùng giao dịch. Đoạn chờ giữ ngày hẹn ở `start_day` với khoảng ngày rỗng, kết thúc vào ngày trước ngày hẹn. Khi đồng hồ lùi, chỉ nhận lịch hẹn sau ngày đã ghi lớn nhất. Xin thay ngày đã ghi trả `conflict.state`. Đổi thành 800 ngày 05/12 rồi lùi về 04/12 và hẹn 600 từ 06/12 thì 05/12 vẫn 800, từ 06/12 là 600.
 - Đổi riêng độ lệch múi giờ mở mốc neo mới và cắt quãng viết, giữ ID phiên. Ngủ máy hoặc đổi UTC vẫn chốt phiên theo quy tắc N6. Chữ và phút theo ngày của từng quãng, còn phiên đếm vào ngày bắt đầu. Khi phục hồi phiên bị ngắt, các ngày có dấu vết ở hai phía giữ tổng thời lượng rỗng.
-- Ca phân bổ phút cho phiên chạm nhiều Truyện chờ quyết định về nguồn phạm vi của N6.
+- Lượt này đọc phút theo `act_sessions.scope_id`. Ca phân bổ phút cho phiên chạm nhiều Truyện chờ [P-C20](https://github.com/nguyenvanhoang0/Lilikan/blob/main/docs/phieu/P-C20-tong-phien-theo-pham-vi.md) bổ sung tổng theo phiên, ngày và phạm vi. [Chốt TL](https://github.com/nguyenvanhoang0/Lilikan/pull/475#issuecomment-7887355849)
 
 ## Miền hỗ trợ
 
@@ -97,7 +97,7 @@ MHT-02, MHT-04 (đồng hồ, múi giờ).
 - [x] Ca vòng 1: lùi đồng hồ giữ đoạn 05/12 đã áp dụng, nhận hẹn từ 06/12 và từ chối thay từ 05/12.
 - [x] Ca vòng 1: đổi riêng UTC+7 → UTC+9 giữa phiên qua nửa đêm cắt quãng, chữ và phút giữ ngày do N6 ghi, hai hàng tổng cùng một ID và chỉ đếm một phiên cho ngày đầu.
 - [x] Ca vòng 1: nâng kho cũ lưu được ngày đã ghi của mục tiêu và giữ đoạn chờ.
-- [ ] Ca chờ: một phiên viết 20 phút ở Truyện A rồi 10 phút ở Truyện B thì A đọc 20, B đọc 10 (chờ chủ dự án chốt nguồn phút theo Truyện).
+- [ ] Ca chờ: một phiên viết 20 phút ở Truyện A rồi 10 phút ở Truyện B thì A đọc 20, B đọc 10 (chờ P-C20).
 - [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -109,9 +109,9 @@ Chuỗi ngày (`journey.streak`); ghim mục tiêu lên Thư viện; lệnh Taur
 - **Đã đọc** 6/6 mục sửa góp ý, 8/8 mục phiếu và 1/1 mục Rust. Đọc báo cáo vòng 1 và quyết định TL. Đọc thêm giao dịch/tổng ngày của N6, migration khoảng tắt, ca worker P-B15, quy tắc migration và 17 §6.6 bất biến 10 để đối chiếu hai phần mở rộng đã duyệt.
 - **Đã xong** Chặn A dùng mốc đơn điệu N6 cho khoảng tắt đang mở. M8 lưu ngày ghi bằng migration `0003`, cập nhật cùng đoạn và trạng thái. Khi ngày 05/12 đã áp dụng 800, lùi về 04/12 vẫn giữ 800 và chỉ nhận hẹn mới sau ngày đã ghi. Nếu hẹn 800 từ 06/12 rồi tiếp tục ngày 08/12 thì 800 áp dụng ngày 08/12. N6 và worker giữ một ID khi đổi riêng độ lệch, cắt cặp gõ qua ranh giới và dùng ngày của từng quãng cho chữ/phút. Phiên phục hồi giữ các ngày có dấu vết với phút rỗng. [d679f03](https://github.com/nguyenvanhoang0/Lilikan/commit/d679f03) · [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/475#issuecomment-7886487278)
 - **Kiểm** `cargo test --locked -p lilikan-core --lib modules::m08_journey::tests::goal_tests` đỏ 5 ca trên `db7e666`. Bản mở rộng có thêm ca đỏ nâng kho, đổi độ lệch ở N6 và worker. Sau sửa M8 đạt 44 ca, N6 42 ca, worker hoạt động 21 ca. `quick_check.py` đạt 7/7. Kiểm SQLite, hợp đồng và ba lệnh pnpm đạt. [Kiểm tra PR](https://github.com/nguyenvanhoang0/Lilikan/pull/475/checks)
-- **Còn mở** P-B44 nối lệnh, P-B49 nối giao diện. Ca phút của phiên chạm hai Truyện chờ nguồn phạm vi.
+- **Còn mở** P-B44 nối lệnh, P-B49 nối giao diện. Ca phút của phiên chạm hai Truyện chờ P-C20.
 - **Tiêu hao** 2 phiên. Phiên không cung cấp số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
 
-- Một phiên viết 20 phút ở Truyện A rồi 10 phút ở Truyện B đang cho A 30 phút vì tổng P-C17 thiếu phạm vi. Ca chờ giữ kỳ vọng A 20, B 10. TL đề xuất một phiếu N6 để lưu phạm vi trong khóa tổng theo ngày. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/475#issuecomment-7886464050)
+- Chủ dự án đã chọn P-C20. Lượt này giữ cách đọc `act_sessions.scope_id`. Ca một phiên viết 20 phút ở A rồi 10 phút ở B đang cho A 30 phút và được đánh dấu `chờ P-C20`. Sau khi P-C20 gộp, chuyển nguồn phút ở PR sửa sau hoặc phiếu M8 nối tiếp. [Chốt TL](https://github.com/nguyenvanhoang0/Lilikan/pull/475#issuecomment-7887355849)

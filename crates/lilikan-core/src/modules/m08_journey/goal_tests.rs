@@ -735,7 +735,7 @@ fn changes_a_monthly_target_after_leap_day() {
 
 // Nghiệm thu P-M29 vòng 1: cùng phiên viết ở hai Truyện.
 #[test]
-#[ignore = "Chờ chủ dự án chốt nguồn phút theo Truyện cho một phiên chạm nhiều phạm vi"]
+#[ignore = "chờ P-C20"]
 fn counts_minutes_in_each_story_when_one_session_touches_two_stories() {
     use crate::common::id::DocId;
 
