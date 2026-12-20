@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B29](P-B29-noi-man-tim-lenh-that.md) (#397), đường đóng phiên trong `src-tauri/src/state.rs`, [P-A41](P-A41-mo-lai-kho-ngay-sau-khi-dong.md), nhóm ca b17, b33 (P-B52).
 - **Bản sửa của** [P-B29](P-B29-noi-man-tim-lenh-that.md). Tách theo Dừng vá vòng 3 của #397 (19/12 16:14): worker mới do phiên giữ, khi đóng thì hủy, đóng kênh đánh thức và chờ luồng có thể giữ `Vault`, tức là đổi đường đóng phiên; quy tắc tạm `duyet-pr.md` §1 không áp được. Chủ dự án đồng ý 19/12 16:29. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#443](https://github.com/nguyenvanhoang0/Lilikan/pull/443), chủ dự án đồng ý 08:46. Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A41](P-A41-mo-lai-kho-ngay-sau-khi-dong.md) gộp 20/12 #466, [P-B29](P-B29-noi-man-tim-lenh-that.md) gộp 20/12 #397); **Mở khóa** —
 
 ## Mục lục đọc
