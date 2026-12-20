@@ -1,0 +1,548 @@
+use super::*;
+use crate::{
+    common::id::{ContextId, StoryId},
+    foundation::n3_editor::{DocTarget, EdDocOpenReq, EdDocSaveReq, Editor, SaveKind},
+};
+
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+struct Child {
+    id: Uuid,
+    doc_id: Uuid,
+    version_id: Uuid,
+    source_id: Uuid,
+    note: String,
+    active: bool,
+}
+
+#[derive(Default)]
+struct ChildCodec {
+    records: Vec<Child>,
+    loads: Mutex<Vec<Vec<Value>>>,
+    verifies: Mutex<Vec<Vec<Value>>>,
+}
+
+impl PackageCodec for ChildCodec {
+    fn name(&self) -> &str {
+        "test_sources"
+    }
+
+    fn capture(&self, _: &Connection, _: &PackageSelection) -> Result<ModuleRecords, AppError> {
+        Ok(ModuleRecords {
+            records: self
+                .records
+                .iter()
+                .map(|child| {
+                    let mut row = json!(child);
+                    row["kind"] = json!("test_source");
+                    row["codec_version"] = json!(1);
+                    row
+                })
+                .collect(),
+            ..Default::default()
+        })
+    }
+}
+
+impl RestoreCodec for ChildCodec {
+    fn name(&self) -> &str {
+        PackageCodec::name(self)
+    }
+
+    fn reference_targets(&self, _: &Value) -> &'static [(&'static str, &'static str)] {
+        &[
+            ("doc_id", "doc"),
+            ("version_id", "doc_version"),
+            ("source_id", "story"),
+        ]
+    }
+
+    fn validate(&self, record: &Value) -> Result<(), AppError> {
+        let _: Child = serde_json::from_value(record.clone()).unwrap();
+        Ok(())
+    }
+
+    fn load(&self, tx: &rusqlite::Transaction<'_>, records: &[Value]) -> Result<(), AppError> {
+        self.loads.lock().unwrap().push(records.to_vec());
+        for record in records {
+            insert_child(tx, &serde_json::from_value(record.clone()).unwrap())?;
+        }
+        Ok(())
+    }
+
+    fn verify(&self, db: &Connection, records: &[Value]) -> Result<(), AppError> {
+        self.verifies.lock().unwrap().push(records.to_vec());
+        let rows = children(db)?;
+        for record in records {
+            assert!(rows.contains(&serde_json::from_value(record.clone()).unwrap()));
+        }
+        Ok(())
+    }
+}
+
+fn insert_child(db: &Connection, child: &Child) -> rusqlite::Result<()> {
+    db.execute(
+        "INSERT INTO test_sources VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+        params![
+            child.id.as_bytes(),
+            child.doc_id.as_bytes(),
+            child.version_id.as_bytes(),
+            child.source_id.as_bytes(),
+            child.note,
+            child.active
+        ],
+    )?;
+    Ok(())
+}
+
+fn children(db: &Connection) -> rusqlite::Result<Vec<Child>> {
+    let mut query = db.prepare("SELECT * FROM test_sources ORDER BY id")?;
+    query
+        .query_map([], |row| {
+            Ok(Child {
+                id: Uuid::from_bytes(row.get(0)?),
+                doc_id: Uuid::from_bytes(row.get(1)?),
+                version_id: Uuid::from_bytes(row.get(2)?),
+                source_id: Uuid::from_bytes(row.get(3)?),
+                note: row.get(4)?,
+                active: row.get(5)?,
+            })
+        })?
+        .collect()
+}
+
+struct Package {
+    _source: Fixture,
+    base: PathBuf,
+    path: PathBuf,
+    doc: DocTarget,
+    incoming_key: String,
+    codec: ChildCodec,
+}
+
+impl Package {
+    fn new() -> Self {
+        let source = Fixture::new();
+        let story_id = story(&source);
+        let chapter = lib_chapter_create(
+            source.vault(),
+            LibChapterCreateReq {
+                op_id: OpId::new(),
+                story_id: StoryId(story_id),
+                context_id: None,
+                volume_id: None,
+            },
+            2,
+        )
+        .unwrap();
+        let (context_id, version_id) = source
+            .vault()
+            .read(DbFile::Workspace, |db| {
+                Ok(db.query_row(
+                    "SELECT context_id, main_version_id FROM doc_heads",
+                    [],
+                    |r| {
+                        Ok((
+                            ContextId::from_bytes(r.get(0)?),
+                            Uuid::from_bytes(r.get(1)?),
+                        ))
+                    },
+                )?)
+            })
+            .unwrap();
+        let doc = DocTarget {
+            doc_id: chapter.doc_id,
+            context_id,
+        };
+        let base = capture(&source, story_id, &CodecRegistry::default());
+        edit(&source, doc, "Incoming");
+        let incoming_key = head(&source, doc).1;
+        let codec = ChildCodec {
+            records: [true, false]
+                .into_iter()
+                .map(|active| Child {
+                    id: Uuid::new_v4(),
+                    doc_id: doc.doc_id.0,
+                    version_id,
+                    source_id: story_id,
+                    note: doc.doc_id.0.to_string(),
+                    active,
+                })
+                .collect(),
+            ..Default::default()
+        };
+        let mut writers = CodecRegistry::default();
+        writers.register(&codec).unwrap();
+        let path = capture(&source, story_id, &writers);
+        Self {
+            _source: source,
+            base,
+            path,
+            doc,
+            incoming_key,
+            codec,
+        }
+    }
+
+    fn target(&self, existing: bool, collide: bool) -> (Fixture, Child) {
+        let target = Fixture::new();
+        target.initialize_vault_id();
+        let mut local = self.codec.records[0].clone();
+        if !collide {
+            local.id = Uuid::new_v4();
+        }
+        local.note = "Local".into();
+        if existing {
+            receive(
+                &target,
+                &self.base,
+                Uuid::new_v4(),
+                &RestoreCodecRegistry::default(),
+                &ImportRequest::default(),
+            )
+            .unwrap();
+            edit(&target, self.doc, "Local");
+        }
+        target
+            .vault()
+            .write(DbFile::Workspace, |tx| {
+                tx.execute_batch(
+                    "CREATE TABLE test_sources (
+                id BLOB PRIMARY KEY, doc_id BLOB NOT NULL, version_id BLOB NOT NULL,
+                source_id BLOB NOT NULL REFERENCES stories(story_id),
+                note TEXT NOT NULL, active INTEGER NOT NULL,
+                FOREIGN KEY (doc_id, version_id) REFERENCES doc_versions(doc_id, version_id)
+            )",
+                )?;
+                if existing {
+                    insert_child(tx, &local)?;
+                }
+                Ok(())
+            })
+            .unwrap();
+        (target, local)
+    }
+
+    fn apply(
+        &self,
+        target: &Fixture,
+        job: Uuid,
+        decision: Option<ImportDecision>,
+    ) -> Result<ImportResult, AppError> {
+        receive(
+            target,
+            &self.path,
+            job,
+            &self.readers(),
+            &self.request(decision),
+        )
+    }
+
+    fn readers(&self) -> RestoreCodecRegistry<'_> {
+        let mut readers = RestoreCodecRegistry::default();
+        readers.register(&self.codec).unwrap();
+        readers
+    }
+
+    fn request(&self, decision: Option<ImportDecision>) -> ImportRequest {
+        ImportRequest {
+            decisions: decision
+                .into_iter()
+                .map(|choice| (self.doc.doc_id.0, choice))
+                .collect(),
+            ..Default::default()
+        }
+    }
+
+    fn assert_incoming(&self, target: &Fixture, local: &Child) {
+        assert_eq!(head(target, self.doc).1, self.incoming_key);
+        let mut inactive = local.clone();
+        inactive.active = false;
+        let mut expected = self.codec.records.clone();
+        expected.push(inactive);
+        expected.sort_by_key(|row| row.id);
+        assert_eq!(rows(target), expected);
+    }
+}
+
+fn edit(target: &Fixture, doc: DocTarget, text: &str) {
+    let editor = Editor::new(target.vault().clone());
+    let pane_id = "import-test";
+    let open = editor
+        .ed_doc_open(EdDocOpenReq {
+            target: doc,
+            pane_id: pane_id.into(),
+            is_main_pane: false,
+            workspace_key: None,
+        })
+        .unwrap();
+    editor.ed_doc_save(EdDocSaveReq {
+        op_id: OpId::new(),
+        target: doc,
+        pane_id: pane_id.into(),
+        edit_token: editor.acquire_edit_rights(doc, pane_id).unwrap(),
+        expected_rev: open.revision_id,
+        save_kind: SaveKind::Manual,
+        content: json!({"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":text}]}]}),
+    }).unwrap();
+}
+
+fn head(target: &Fixture, doc: DocTarget) -> (Uuid, String) {
+    target
+        .vault()
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT h.working_revision_id, r.content_key FROM doc_heads h
+                         JOIN doc_revisions r ON r.revision_id=h.working_revision_id
+                         WHERE h.doc_id=?1 AND h.context_id=?2",
+                params![doc.doc_id.0.as_bytes(), doc.context_id.0.as_bytes()],
+                |row| Ok((Uuid::from_bytes(row.get(0)?), row.get(1)?)),
+            )?)
+        })
+        .unwrap()
+}
+
+fn rows(target: &Fixture) -> Vec<Child> {
+    target
+        .vault()
+        .read(DbFile::Workspace, |db| Ok(children(db)?))
+        .unwrap()
+}
+
+fn receipt(target: &Fixture, job: Uuid) -> (i64, Value) {
+    target
+        .vault()
+        .read(DbFile::Workspace, |db| {
+            let (count, report): (i64, String) = db.query_row(
+                "SELECT count(*), result FROM import_receipts WHERE job_id=?1",
+                [job.as_bytes()],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )?;
+            Ok((count, serde_json::from_str(&report).unwrap()))
+        })
+        .unwrap()
+}
+
+// Nghiệm thu P-A45 ca 1: Lấy Doc và cả nhóm con, chỉ một nguồn hoạt động.
+#[test]
+fn replaces_the_parent_group_when_taking_incoming() {
+    let package = Package::new();
+    let (target, local) = package.target(true, false);
+    package
+        .apply(&target, Uuid::new_v4(), Some(ImportDecision::TakeIncoming))
+        .unwrap();
+    let loads = package.codec.loads.lock().unwrap();
+    assert_eq!(loads.iter().map(Vec::len).collect::<Vec<_>>(), [2]);
+    assert_eq!(*package.codec.verifies.lock().unwrap(), *loads);
+    package.assert_incoming(&target, &local);
+}
+
+// Nghiệm thu P-A45 ca 2: Giữ Doc máy và dữ liệu con trên máy.
+#[test]
+fn keeps_local_children_without_loading_the_group() {
+    let package = Package::new();
+    let (target, local) = package.target(true, false);
+    let before = head(&target, package.doc);
+    package
+        .apply(&target, Uuid::new_v4(), Some(ImportDecision::KeepLocal))
+        .unwrap();
+    assert!(package.codec.loads.lock().unwrap().is_empty());
+    assert_eq!(rows(&target), [local]);
+    assert_eq!(head(&target, package.doc), before);
+}
+
+// Nghiệm thu P-A45 ca 3: Chờ quyết định Doc, chưa nạp bản ghi con.
+#[test]
+fn reports_an_undecided_parent_without_loading_children() {
+    let package = Package::new();
+    let (target, local) = package.target(true, false);
+    let before = head(&target, package.doc);
+    let preview = target
+        .preview(|vault| {
+            vault_import_preview(
+                vault,
+                &package.path,
+                &CodecRegistry::default(),
+                &package.readers(),
+            )
+        })
+        .unwrap();
+    assert!(
+        preview
+            .matches
+            .iter()
+            .any(|row| row.id == package.doc.doc_id.0)
+    );
+    let result = package.apply(&target, Uuid::new_v4(), None).unwrap();
+    assert!(package.codec.loads.lock().unwrap().is_empty());
+    assert_eq!(rows(&target), [local]);
+    assert_eq!(head(&target, package.doc), before);
+    assert!(
+        !result.status.receipt.unwrap()["unresolved_items"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+}
+
+// Nghiệm thu P-A45 ca 4: ID con và phiên bản đi theo bản sao Doc.
+#[test]
+fn copies_child_identity_and_only_declared_mapped_references() {
+    let package = Package::new();
+    let (target, local) = package.target(true, true);
+    let job = Uuid::new_v4();
+    let first = package
+        .apply(&target, job, Some(ImportDecision::Copy))
+        .unwrap();
+    let data = rows(&target);
+    assert_eq!(data.len(), 3);
+    assert!(data.contains(&local));
+    for child in data.iter().filter(|child| child.doc_id != local.doc_id) {
+        assert!(!package.codec.records.iter().any(|old| old.id == child.id));
+        assert_ne!(child.version_id, local.version_id);
+        assert_eq!(child.source_id, local.source_id);
+        assert_eq!(child.note, package.doc.doc_id.0.to_string());
+    }
+    assert_eq!(
+        data.iter()
+            .filter(|child| child.doc_id != local.doc_id)
+            .count(),
+        2
+    );
+    let replay = package
+        .apply(&target, job, Some(ImportDecision::Copy))
+        .unwrap();
+    assert_eq!(replay.status.receipt, first.status.receipt);
+    assert_eq!(rows(&target), data);
+}
+
+// Nghiệm thu P-A45 ca 5: Hồi quy, xanh trên mã cũ. Cha mới nhận cả nhóm.
+#[test]
+fn adds_children_for_a_new_parent() {
+    let package = Package::new();
+    let (target, _) = package.target(false, false);
+    package.apply(&target, Uuid::new_v4(), None).unwrap();
+    let mut expected = package.codec.records.clone();
+    expected.sort_by_key(|row| row.id);
+    assert_eq!(rows(&target), expected);
+    let loads = package.codec.loads.lock().unwrap();
+    assert_eq!(loads.iter().map(Vec::len).collect::<Vec<_>>(), [2]);
+    assert_eq!(*package.codec.verifies.lock().unwrap(), *loads);
+}
+
+// Nghiệm thu P-A45 ca 6: Hồi quy, xanh trên mã cũ. Codec mặc định vẫn nạp như mục mới.
+#[test]
+fn loads_a_codec_group_that_does_not_declare_a_parent() {
+    let source = Fixture::new();
+    let (path, codec) = package(&source);
+    let target = receiver();
+    let base = capture(&source, codec.story, &CodecRegistry::default());
+    receive(
+        &target,
+        &base,
+        Uuid::new_v4(),
+        &RestoreCodecRegistry::default(),
+        &ImportRequest::default(),
+    )
+    .unwrap();
+    receive(
+        &target,
+        &path,
+        Uuid::new_v4(),
+        &readers(&codec),
+        &ImportRequest::default(),
+    )
+    .unwrap();
+    let loads = codec.loads.lock().unwrap();
+    assert_eq!(loads.iter().map(Vec::len).collect::<Vec<_>>(), [3]);
+    assert_eq!(*codec.verifies.lock().unwrap(), *loads);
+    assert_eq!(
+        target
+            .vault()
+            .read(DbFile::Workspace, |db| Ok(business_rows(db)))
+            .unwrap(),
+        (1, 3)
+    );
+}
+
+// Nghiệm thu P-A45 ca 7: Rớt lô con sau ghi, giữ lô cha và tiếp tục cùng việc.
+#[test]
+fn resumes_after_rolling_back_the_child_batch_with_parent_committed() {
+    let package = Package::new();
+    let (mut target, local) = package.target(true, false);
+    let (uninterrupted, _) = package.target(true, false);
+    uninterrupted
+        .vault()
+        .write(DbFile::Workspace, |tx| {
+            tx.execute("UPDATE test_sources SET id=?1", [local.id.as_bytes()])?;
+            Ok(())
+        })
+        .unwrap();
+    let decision = Some(ImportDecision::TakeIncoming);
+    let job = Uuid::new_v4();
+    let preceding = open_package(&package.path, &CodecRegistry::default())
+        .unwrap()
+        .records
+        .len();
+    let point = "import.after_item_result";
+    let hit = NonZeroUsize::new(preceding + 1).unwrap();
+    let (result, visits) =
+        with_breakpoints(&[(point, hit)], || package.apply(&target, job, decision)).unwrap();
+    assert!(is_breakpoint(&result.unwrap_err(), point));
+    assert_eq!(visits[point], hit.get());
+    assert_eq!(
+        package
+            .codec
+            .loads
+            .lock()
+            .unwrap()
+            .iter()
+            .map(Vec::len)
+            .collect::<Vec<_>>(),
+        [2]
+    );
+    reopen(&mut target);
+    assert_eq!(rows(&target), [local.clone()]);
+    assert_eq!(items(&target, job).len(), preceding);
+    let committed_parent = head(&target, package.doc);
+    assert_eq!(committed_parent.1, package.incoming_key);
+    let final_result = package.apply(&target, job, decision).unwrap();
+    assert_eq!(head(&target, package.doc), committed_parent);
+    let uninterrupted_job = Uuid::new_v4();
+    package
+        .apply(&uninterrupted, uninterrupted_job, decision)
+        .unwrap();
+    assert_eq!(rows(&target), rows(&uninterrupted));
+    let completed = receipt(&target, job);
+    assert_eq!(completed.0, 1);
+    assert_eq!(completed, receipt(&uninterrupted, uninterrupted_job));
+    assert_eq!(final_result.status.receipt, Some(completed.1));
+    package.assert_incoming(&target, &local);
+}
+
+// Điều kiện duyệt P-A45: Yêu cầu lấy gói không giải được xung đột siêu dữ liệu của Doc.
+#[test]
+fn does_not_load_children_when_parent_take_incoming_is_unresolved() {
+    let package = Package::new();
+    let (target, local) = package.target(true, false);
+    target
+        .vault()
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE docs SET title=?1 WHERE doc_id=?2",
+                params!["Local metadata", package.doc.doc_id.0.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let result = package
+        .apply(&target, Uuid::new_v4(), Some(ImportDecision::TakeIncoming))
+        .unwrap();
+    assert!(package.codec.loads.lock().unwrap().is_empty());
+    assert_eq!(rows(&target), [local]);
+    assert!(
+        !result.status.receipt.unwrap()["unresolved_items"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+}
