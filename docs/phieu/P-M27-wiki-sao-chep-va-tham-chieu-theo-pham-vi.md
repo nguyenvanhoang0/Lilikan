@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-19 14:30 (UTC+07:00)
 - **Ảnh hưởng đến** lệnh Wiki (P-B42), tìm hồ sơ trong Truyện (TK-02), [P-M34](P-M34-codec-goi-wiki.md) (gói mang tham chiếu và dấu nguồn).
-- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12, 7B bước 1 phạm vi). Chủ dự án đồng ý 19/12 14:14. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#444](https://github.com/nguyenvanhoang0/Lilikan/pull/444), chủ dự án đồng ý 10:55 (mục Chốt 20/12).
+- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12, 7B bước 1 phạm vi). Chủ dự án đồng ý 19/12 14:14. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#444](https://github.com/nguyenvanhoang0/Lilikan/pull/444), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26.
 
 - **Làn** D · **Bước** Đợt 3 (3b) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M34](P-M34-codec-goi-wiki.md) (cùng thư mục `m02_wiki`, đang làm) ([P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md), [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md) đã gộp); **Mở khóa** P-B42 (dự kiến)
@@ -28,7 +28,7 @@ Hồ sơ «Hạnh» ở Dùng chung. Truyện A tham chiếu Hạnh: tìm hồ s
 1. Tham chiếu là dòng `scope_shared_refs` (N2, P-A34) qua `add_shared_ref`/`remove_shared_ref`; M2 không tự ghi bảng N2. Chỉ hồ sơ ở phạm vi Thư viện mới tham chiếu được.
 2. Danh sách và tìm hồ sơ của một Truyện = hồ sơ của Truyện ∪ hồ sơ Dùng chung Truyện đang tham chiếu; hồ sơ Dùng chung chưa tham chiếu không hiện.
 3. Gỡ tham chiếu khi Truyện còn dùng hồ sơ (liên kết, ref trường, chỗ dùng đã xác nhận) trả `conflict.state` kèm danh sách chỗ dùng; không xóa liên kết lặng lẽ.
-4. Sao chép tạo hồ sơ mới trong phạm vi đích, cùng giao dịch: dòng `objects` mới, mọi phần con chép với ID mới, ref trường trỏ hồ sơ ngoài phạm vi đích thì giữ nếu đích là Dùng chung đã tham chiếu, không thì bỏ và ghi vào kết quả; dấu nguồn qua `record_provenance`. Tag trùng tên chuẩn hóa dùng tag sẵn có của đích (quyết định TL #396).
+4. Sao chép tạo hồ sơ mới trong phạm vi đích, cùng giao dịch: dòng `objects` mới, mọi phần con chép với ID mới, ref trường trỏ hồ sơ ngoài phạm vi đích thì giữ nếu đích là Dùng chung đã tham chiếu, không thì bỏ và ghi vào kết quả; dấu nguồn qua `record_provenance`. Tag trùng tên chuẩn hóa dùng tag sẵn có của đích (quyết định TL #396); đích có nhiều tag khớp sau chuẩn hóa (gói P-M34 nạp tên thô, `UNIQUE (scope_id, name)` theo tên thô) thì lấy tag có `name` nhỏ nhất theo thứ tự byte (sửa 20/12 19:26).
 5. Không có hồ sơ nào đổi ID; đổi tên hồ sơ Dùng chung giữ mọi liên kết của các Truyện tham chiếu.
 6. Tham chiếu và sao chép là ghi của tính năng `wiki.prof` (mức cơ bản, khớp 09 WIKI-03 «Wiki dùng chung… Cơ bản»), kiểm ở Truyện đích trong giao dịch ghi; đọc không cần tính năng bật. `wiki.canon` chỉ dành cho phần Canon nguồn (chủ dự án chọn 19/12 20:38).
 
@@ -43,10 +43,11 @@ Hồ sơ «Hạnh» ở Dùng chung. Truyện A tham chiếu Hạnh: tìm hồ s
 | 5 | Hạnh có ref trường trỏ hồ sơ Thư viện X; sao chép vào B chưa tham chiếu X | ref bỏ, kết quả nêu X |
 | 6 | Gỡ tham chiếu khi A còn liên kết tới Hạnh | `conflict.state`, danh sách chỗ dùng |
 | 7 | Tham chiếu hồ sơ của Truyện khác (không phải Dùng chung) | `input.invalid` |
+| 8 | `wiki.prof` tắt ở Truyện B (`wiki.canon` tắt không ảnh hưởng) | tham chiếu và sao chép trả `module.off` kèm `detail = "wiki.prof"`; danh sách đã có vẫn đọc được |
 | 9 | Sao chép Hạnh có trường «role» kiểu tùy chọn sang Truyện B đã có «role» kiểu chữ | Hạnh' không có giá trị «role», kết quả báo bỏ; phần còn lại đủ |
 | 10 | Hạnh có ref trường trỏ chính Hạnh | Hạnh' trỏ Hạnh' |
 | 11 | Thẻ «Straße» ở Hạnh, Truyện B có thẻ «STRASSE» | dùng thẻ sẵn có của B |
-| 8 | `wiki.prof` tắt ở Truyện B (`wiki.canon` tắt không ảnh hưởng) | tham chiếu và sao chép trả `module.off` kèm `detail = "wiki.prof"`; danh sách đã có vẫn đọc được |
+| 12 | Thẻ «Straße» ở Hạnh, Truyện B có cả «STRASSE» và «strasse» | dùng «STRASSE» (nhỏ nhất theo byte) |
 
 ## Phạm vi sửa
 
@@ -78,7 +79,7 @@ MHT-02.
 
 ## Nghiệm thu
 
-- [ ] Mười một ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [ ] Mười hai ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

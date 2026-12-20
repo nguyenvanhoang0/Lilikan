@@ -2,23 +2,24 @@
 
 - **Tạo lúc** 2026-12-18 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu và nhập gói có đích đăng, lệnh Tiến độ (P-B44, chờ phiếu này), [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md).
-- **Bản sửa của** Không có. Tách từ Chặn B4 của PR #332 (P-M24, dừng vá vòng 3) theo quyết định TL 18/12. Sửa 20/12 theo mô phỏng [#437](https://github.com/nguyenvanhoang0/Lilikan/pull/437), chủ dự án đồng ý 08:37 (mục Chốt 20/12) Nâng cỡ S → M, chờ P-A42, làm đủ đường nhập. Sửa 20/12: chờ thêm P-A45 (mô phỏng #438, chủ dự án đồng ý 08:46). Sửa 20/12 theo báo cáo định kì 09:30–11:30 (#409), chủ dự án đồng ý 18:51 (mục Chốt 20/12 tối).
+- **Bản sửa của** Không có. Tách từ Chặn B4 của PR #332 (P-M24, dừng vá vòng 3) theo quyết định TL 18/12. Sửa 20/12 theo mô phỏng [#437](https://github.com/nguyenvanhoang0/Lilikan/pull/437), chủ dự án đồng ý 08:37 (mục Chốt 20/12) Nâng cỡ S → M, chờ P-A42, làm đủ đường nhập. Sửa 20/12: chờ thêm P-A45 (mô phỏng #438, chủ dự án đồng ý 08:46). Sửa 20/12 theo báo cáo định kì 09:30–11:30 (#409), chủ dự án đồng ý 18:51 (mục Chốt 20/12 tối). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26.
 
 - **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) (cha giống con khác, tham chiếu lồng) ([P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md), [P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md) đã gộp 20/12; [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md) đã gộp 19/12, #332); **Mở khóa** P-B44 (dự kiến)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M36`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**7 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M36`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M34-codec-goi-wiki.md` | Bất biến | 26–35 | 534 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 25–125 | 25–125 | 519 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 25–162 | 25–162 | 699 |
 | 3 | `docs/phat-trien/sqlite/workspace/m09_pub/0001_khoi_tao.sql` | dòng 1–70 | 1–70 | 449 |
 | 4 | `crates/lilikan-core/src/modules/m09_pub/mod.rs` | dòng 1–35 | 1–35 | 92 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 186–210 | 186–210 | 62 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot/document_records.rs` | dòng 30–98 | 30–98 | 445 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 83–95 | 83–95 | 54 |
 
 ## Mục tiêu
 
@@ -27,8 +28,8 @@ Truyện A có đích đăng mặc định và hai lần đăng (một gắn rev
 ## Bất biến
 
 1. M9 cung cấp `PackageCodec` và `RestoreCodec` tên `m09_pub`, phiên bản codec 1, theo khuôn P-M34. Mỗi bản ghi có `"id"` UUID (đường nhập bắt buộc, `reconcile.rs:79`, `apply.rs:171`): năm loại `pub_target`, `pub_edition`, `pub_readiness` (`id` = `progress_id`), `pub_record` (nhúng mảng `revisions` với `position`), `pub_schedule`. Nạp theo nhóm sau P-A42; `load` tự xếp phụ thuộc (đích trước edition, lần đăng theo chuỗi `replaces_publication_id`).
-2. Chụp đích, edition (`pub_editions`), lần đăng (kèm `record_kind`, `replaces_publication_id`), revision của lần đăng (kèm `position`), lịch đăng (`pub_schedule`) và mức sẵn sàng của phạm vi trong giao dịch đọc của lượt chụp. Bảng nào của M9 có dòng trong phạm vi mà codec chưa mang thì lượt chụp thất bại có lý do, không bỏ qua lặng lẽ: `capture` đọc `sqlite_schema` lấy mọi bảng `pub_*` và so với tập đã biết. Revision mà lần đăng trỏ phải có trong gói; thiếu thì lượt chụp thất bại có lý do.
-3. Nạp trong giao dịch dựng kho hoặc nhập của N1, giữ ID, thời điểm và `position`, không tự commit, kể cả khi `lib.pub` tắt. Dòng sổ có sẵn theo quy tắc của P-M34. Làm đủ cả đường phục hồi lẫn `vault_import` vào kho đã có (sửa 20/12). **Sửa 20/12 tối:** đích (`pub_targets`) có dòng `objects` riêng (`targets.rs:37`), nên đi hòa giải thường và nhận quyết định theo **từng đích**; các bản ghi `pub_*` khác (edition, lần đăng, lịch, mức sẵn sàng) khai cha là đích hoặc Truyện qua P-A45. **Cờ mặc định:** sau khi áp quyết định từng đích trong cùng giao dịch, Truyện phải còn đúng một đích mặc định: ưu tiên đích được lấy bản gói có `is_default = 1`, rồi đích mặc định đang có ở máy; các đích khác về `is_default = 0` (báo cáo định kì 00:30, 09:30; `ux_pub_targets_one_default`). `reference_targets` khai cả trường lồng `revisions[].doc_id`, `revisions[].revision_id` (P-A46).
+2. Chụp đích, edition (`pub_editions`), lần đăng (kèm `record_kind`, `replaces_publication_id`), revision của lần đăng (kèm `position`), lịch đăng (`pub_schedule`) và mức sẵn sàng của phạm vi trong giao dịch đọc của lượt chụp. Bảng nào của M9 có dòng trong phạm vi mà codec chưa mang thì lượt chụp thất bại có lý do, không bỏ qua lặng lẽ: `capture` đọc `sqlite_schema` lấy mọi bảng `pub_*` và so với tập đã biết; lỗi là `io.unreadable` với `fields[] = {field: "<tên bảng>", reason_key: "unsupported_table"}`, như P-M38 (sửa 20/12 19:26). Revision mà lần đăng trỏ phải có trong gói; thiếu thì lượt chụp thất bại có lý do.
+3. Nạp trong giao dịch dựng kho hoặc nhập của N1, giữ ID, thời điểm và `position`, không tự commit, kể cả khi `lib.pub` tắt. Dòng sổ có sẵn theo quy tắc của P-M34. Làm đủ cả đường phục hồi lẫn `vault_import` vào kho đã có (sửa 20/12). **Sửa 20/12 tối:** đích (`pub_targets`) có dòng `objects` riêng (`targets.rs:37`), nên đi hòa giải thường và nhận quyết định theo **từng đích**; các bản ghi `pub_*` khác (edition, lần đăng, lịch, mức sẵn sàng) khai cha là đích hoặc Truyện qua P-A45: cài `RestoreCodec::load_import` và hỏi `ImportLoadContext::takes_incoming(cha)` để biết đích hay Truyện nào thay nhóm bản ghi đang có (`codecs.rs` 150–160, `import/mod.rs` 83–95). **Cờ mặc định:** sau khi áp quyết định từng đích trong cùng giao dịch, Truyện phải còn đúng một đích mặc định: ưu tiên đích được lấy bản gói có `is_default = 1`, rồi đích mặc định đang có ở máy; các đích khác về `is_default = 0` (báo cáo định kì 00:30, 09:30; `ux_pub_targets_one_default`). `reference_targets` khai cả trường lồng `revisions[].doc_id`, `revisions[].revision_id` (P-A46).
 4. `validate` từ chối bản ghi sai hợp đồng bằng `io.unreadable`. Không import mô-đun khác.
 
 ## Bảng ca
@@ -49,6 +50,7 @@ Truyện A có đích đăng mặc định và hai lần đăng (một gắn rev
 | 10 | Bản ghi `pub_record` `unbound = 1` mà có `revisions`, hoặc `unpublish` có `revisions` | `io.unreadable`, không ghi |
 | 11 | Lần đăng trỏ revision không có trong gói | lượt chụp thất bại có lý do |
 | 12 | Nhập gói Truyện A vào kho khác, bản ghi lần đăng đứng trước đích theo thứ tự chuỗi | nạp đủ, không lỗi khóa ngoại |
+| 15 | Phạm vi có dòng ở một bảng `pub_*` codec chưa mang (bộ thử tạo bảng `pub_probe` trong giao dịch thử) | lượt chụp `io.unreadable`, `fields[0] = {field: "pub_probe", reason_key: "unsupported_table"}` |
 
 ## Phạm vi sửa
 
@@ -71,11 +73,11 @@ MHT-02, MHT-05.
 
 ## Nghiệm thu
 
-- [ ] Mười bốn ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [ ] Mười lăm ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
-Thứ tự revision sau phục hồi (P-A38); lệnh Tauri; giao diện.
+Thứ tự revision sau phục hồi ([P-A38](P-A38-thu-tu-revision-qua-goi.md) đã gộp 20/12, #467); lệnh Tauri; giao diện.
 
 ## Bàn giao
