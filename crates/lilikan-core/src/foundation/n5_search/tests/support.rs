@@ -1,4 +1,4 @@
-use std::{sync::mpsc, thread};
+use std::{sync::mpsc, thread, time::Duration};
 
 use rusqlite::{Connection, Transaction, TransactionBehavior, params, types::Value};
 use uuid::Uuid;
@@ -26,11 +26,12 @@ pub(super) fn block_database_write<T>(
     run: impl FnOnce() -> Result<(), AppError> + Send,
     while_blocked: impl FnOnce(&Transaction<'_>) -> T,
 ) -> (Result<(), AppError>, T) {
-    workspace
-        .vault()
+    let vault = workspace.vault();
+    let timeout_ms: i64 = vault
         .write(file, |tx| {
+            let timeout_ms = tx.pragma_query_value(None, "busy_timeout", |row| row.get(0))?;
             tx.busy_handler(Some(wait_for_index_lock))?;
-            Ok(())
+            Ok(timeout_ms)
         })
         .unwrap();
     let name = match file {
@@ -38,7 +39,7 @@ pub(super) fn block_database_write<T>(
         DbFile::Workspace => "workspace.sqlite3",
         _ => unreachable!("Test locks only index or workspace"),
     };
-    thread::scope(|scope| {
+    let (result, observed) = thread::scope(|scope| {
         let mut locker = Connection::open(workspace.directory.join(name)).unwrap();
         let lock = locker
             .transaction_with_behavior(TransactionBehavior::Immediate)
@@ -49,14 +50,46 @@ pub(super) fn block_database_write<T>(
             INDEX_WAIT.with(|wait| wait.replace(Some((waiting, resumed))));
             run()
         });
-        blocked.recv_timeout(WAIT).unwrap();
-        let observed = while_blocked(&lock);
+        let observed = blocked.recv_timeout(WAIT).map(|()| while_blocked(&lock));
         lock.commit().unwrap();
         // Trên Windows, tệp chỉ thay được sau khi kết nối giữ khóa đã đóng.
         drop(locker);
-        resume.send(()).unwrap();
+        let _ = resume.send(());
         (writing.join().unwrap(), observed)
-    })
+    });
+    // Callback của bộ thử thay thế bộ chờ mặc định trên kết nối ghi dùng lại.
+    vault
+        .write(file, |tx| {
+            tx.busy_timeout(Duration::from_millis(timeout_ms.try_into().unwrap()))?;
+            Ok(())
+        })
+        .unwrap();
+    let observed = observed.unwrap_or_else(|err| {
+        panic!("writer did not signal SQLite lock wait: {err}; worker result: {result:?}")
+    });
+    (result, observed)
+}
+
+// Nghiệm thu P-C19: một lượt giữ khóa phải trả lại cấu hình của cùng kết nối ghi.
+#[test]
+fn blocking_write_preserves_busy_timeout() {
+    let workspace = Workspace::new();
+    workspace.update();
+    let vault = workspace.vault();
+    let file = DbFile::Index;
+    let busy_timeout = || {
+        vault
+            .write(file, |tx| {
+                Ok(tx.pragma_query_value(None, "busy_timeout", |row| row.get::<_, i64>(0))?)
+            })
+            .unwrap()
+    };
+    let before = busy_timeout();
+    assert!(before > 0);
+    let (result, ()) =
+        block_database_write(&workspace, file, || vault.write(file, |_| Ok(())), |_| ());
+    result.unwrap();
+    assert_eq!(busy_timeout(), before);
 }
 
 pub(super) type IndexSnapshot = (Vec<Value>, Vec<Vec<Value>>);

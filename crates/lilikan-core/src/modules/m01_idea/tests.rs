@@ -1,4 +1,8 @@
-use std::{num::NonZeroU32, sync::atomic::AtomicBool};
+use std::{
+    num::NonZeroU32,
+    sync::{Mutex, atomic::AtomicBool, mpsc},
+    time::{Duration, Instant},
+};
 
 use super::*;
 use crate::{
@@ -9,6 +13,8 @@ use crate::{
     foundation::{
         n1_vault::{
             archive::ArchiveOperation,
+            core_events::CoreEvent,
+            jobs::JobPhase,
             opening::{VaultOpenReq, vault_open},
             storage::{DbFile, Vault},
         },
@@ -16,8 +22,9 @@ use crate::{
         n3_editor::{DocTarget, body},
         n4_versions::{VerCompareReq, ver_compare},
         n5_search::{
-            SearchIndex, SearchProjectors, SearchQueryReq, SearchScope, run_search_index,
-            search_query, search_status, start_search_rebuild,
+            SearchIndex, SearchProjection, SearchProjector, SearchProjectors, SearchQueryReq,
+            SearchScope, SearchTarget, run_search_index, search_query, search_status,
+            start_search_rebuild,
         },
         n6_framework::configuration::{CfgModuleSetReq, ModuleChange, ScopeTarget, cfg_module_set},
     },
@@ -26,6 +33,7 @@ use crate::{
 const BODY: &str = "Ông Bảy giấu chìa khóa dưới chậu mai.\nDòng hai.";
 const NOW: UtcMs = 100;
 const LIMIT: NonZeroU32 = NonZeroU32::new(50).unwrap();
+const REBUILD_TIMEOUT: Duration = Duration::from_secs(10);
 
 fn open(dir: &TempDir) -> Vault {
     vault_open(VaultOpenReq {
@@ -235,7 +243,7 @@ fn renames_shared_tag_and_updates_each_search_target() {
     }
 }
 
-// Nghiệm thu P-M16: một kết quả khi FTS khớp tiêu đề lẫn Doc, kể cả khi dựng lại.
+// Nghiệm thu P-C19, P-M16: một kết quả khi FTS khớp tiêu đề lẫn Doc, kể cả khi dựng lại.
 #[test]
 fn deduplicates_title_and_body_hits_before_and_after_rebuild() {
     let (_dir, vault, library, _) = fixture();
@@ -252,20 +260,120 @@ fn deduplicates_title_and_body_hits_before_and_after_rebuild() {
         assert_eq!(initial.iter().filter(|item| item.id == expected).count(), 1);
     }
     let generation = search_status(&vault).unwrap().generation.unwrap();
-    start_search_rebuild(&index, LIMIT, NOW + 1).unwrap();
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    let job = start_search_rebuild(&index, LIMIT, NOW + 1).unwrap();
+    wait_for_rebuild(&vault, job).unwrap();
+    assert!(
+        search_status(&vault)
+            .unwrap()
+            .generation
+            .is_some_and(|next| next > generation),
+        "search rebuild did not publish a new generation"
+    );
+    assert_eq!(result(), initial);
+}
+
+fn wait_for_rebuild(vault: &Vault, job: Uuid) -> Result<(), AppError> {
+    let deadline = Instant::now() + REBUILD_TIMEOUT;
     loop {
-        let status = search_status(&vault).unwrap();
-        if !status.updating && status.generation.is_some_and(|next| next > generation) {
-            break;
+        // Việc chỉ báo xong sau khi công bố, nên không mở Index trong lúc thay tệp.
+        match vault.job_status(job)?.phase {
+            JobPhase::Done => return Ok(()),
+            JobPhase::Failed | JobPhase::Cancelled => {
+                let code = vault.read(DbFile::Workspace, |conn| {
+                    Ok(conn.query_row(
+                        "SELECT error_code FROM op_attempts
+                         WHERE job_id = ?1 AND error_code IS NOT NULL
+                         ORDER BY ended_utc_ms DESC LIMIT 1",
+                        [job.as_bytes()],
+                        |row| row.get::<_, String>(0),
+                    )?)
+                })?;
+                return Err(AppError::new(&code).with_detail(format!("Search rebuild job {job}")));
+            }
+            JobPhase::Queued | JobPhase::Running => {}
         }
         assert!(
-            std::time::Instant::now() < deadline,
-            "search rebuild did not finish"
+            Instant::now() < deadline,
+            "search rebuild job {job} did not finish"
         );
         std::thread::yield_now();
     }
-    assert_eq!(result(), initial);
+}
+
+struct FailingRebuildProjector {
+    entered: mpsc::Sender<()>,
+    resume: Mutex<mpsc::Receiver<()>>,
+}
+
+impl SearchProjector for FailingRebuildProjector {
+    fn name(&self) -> &'static str {
+        IdeaSearchProjector.name()
+    }
+
+    fn source_part(&self) -> &'static str {
+        IdeaSearchProjector.source_part()
+    }
+
+    fn source_kind(&self) -> &'static str {
+        IdeaSearchProjector.source_kind()
+    }
+
+    fn event_kinds(&self) -> &'static [&'static str] {
+        IdeaSearchProjector.event_kinds()
+    }
+
+    fn targets(
+        &self,
+        source: &Connection,
+        event: &CoreEvent,
+    ) -> Result<Vec<SearchTarget>, AppError> {
+        IdeaSearchProjector.targets(source, event)
+    }
+
+    fn snapshot_targets(&self, _: &Connection) -> Result<Vec<SearchTarget>, AppError> {
+        self.entered.send(()).unwrap();
+        self.resume
+            .lock()
+            .unwrap()
+            .recv_timeout(REBUILD_TIMEOUT)
+            .unwrap();
+        Err(AppError::new("conflict.state").with_detail("Fixture rebuild failed"))
+    }
+
+    fn project(
+        &self,
+        source: &Connection,
+        target: SearchTarget,
+    ) -> Result<Option<SearchProjection>, AppError> {
+        IdeaSearchProjector.project(source, target)
+    }
+}
+
+// Nghiệm thu P-C19: nhận mã lỗi của đúng việc đã vào lượt dựng.
+#[test]
+fn rebuild_wait_reports_the_recorded_job_failure() {
+    let (_dir, vault, _, _) = fixture();
+    let (entered, reached) = mpsc::channel();
+    let (resume, released) = mpsc::channel();
+    let mut projectors = SearchProjectors::default();
+    projectors
+        .register(FailingRebuildProjector {
+            entered,
+            resume: Mutex::new(released),
+        })
+        .unwrap();
+    let index = SearchIndex::bind(&vault, projectors).unwrap();
+    let job = start_search_rebuild(&index, LIMIT, NOW + 1).unwrap();
+    reached.recv_timeout(REBUILD_TIMEOUT).unwrap();
+    resume.send(()).unwrap();
+
+    let error = wait_for_rebuild(&vault, job).unwrap_err();
+    assert_eq!(vault.job_status(job).unwrap().phase, JobPhase::Failed);
+    // N5 lưu lỗi của bộ chiếu dưới mã internal.bug.
+    assert_eq!(
+        error,
+        AppError::new("internal.bug").with_detail(format!("Search rebuild job {job}"))
+    );
 }
 
 // Nghiệm thu P-M16: Lưu trữ ẩn khỏi mặc định; khôi phục giữ ID và tag.
