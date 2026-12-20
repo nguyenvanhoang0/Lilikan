@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** thẻ sao lưu của [P-B28](P-B28-noi-man-sao-luu-lenh-that.md), lỗi trả qua [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md).
 - **Bản sửa của** Không có. Mở 19/12 theo lượt kiểm 07:30 (🟠: thiếu codec chỉ ra `io.unreadable` không lý do; phần này ở N1, ngoài làn P-B24), chủ dự án đồng ý 08:14. Sửa 20/12 theo mô phỏng [#439](https://github.com/nguyenvanhoang0/Lilikan/pull/439), chủ dự án đồng ý 08:46.
 
-- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** P-B28
 
 ## Mục lục đọc
