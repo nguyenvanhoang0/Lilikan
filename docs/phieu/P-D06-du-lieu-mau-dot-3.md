@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** giao diện đợt 3 (P-B46–P-B50) dựng trên cầu mẫu, bộ thử giao diện; mẫu «Mùa gió chướng» ở `app/src/lib/samples/`.
 - **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12, dùng cho chặng 3d). Chủ dự án đồng ý 19/12 14:14. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38.
 
-- **Làn** D · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** dựng P-B46–P-B50 trên cầu mẫu
 
 ## Mục lục đọc
