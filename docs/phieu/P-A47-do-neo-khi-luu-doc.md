@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Báo cáo định kì 16:30 ngày 20/12 mục 🟠 2 ([#409](https://github.com/nguyenvanhoang0/Lilikan/pull/409)): phần còn lại của 7C chưa có phiếu; M4 chỉ nhận báo từ bên gọi nên sửa Chương làm phần cảnh trỏ sai chữ mà không mở việc nào. Chủ dự án đồng ý mở phiếu 20/12 20:10.
 
 - **Làn** A · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-M21](P-M21-timeline-phan-canh-co-neo.md) đã gộp 20/12 #460, [P-A33](P-A33-neo-van-ban-tao-doc-gan-lai.md) đã gộp); **Mở khóa** P-M22, P-B43 (dự kiến)
+- **Cần có trước** — ([P-M21](P-M21-timeline-phan-canh-co-neo.md) đã gộp 20/12 #460, [P-A33](P-A33-neo-van-ban-tao-doc-gan-lai.md) đã gộp); **Mở khóa** phiếu bắt kịp neo khi bật lại Timeline (dự kiến)
 
 ## Mục lục đọc
 
