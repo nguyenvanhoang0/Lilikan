@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** job Lõi Rust (windows-latest) của mọi PR.
 - **Bản sửa của** Không có. Chủ dự án đồng ý 19/12 09:00. Trong 30 lượt đo của #380 (P-B52, lượt chạy 50423755113): `m01_idea::tests::deduplicates_title_and_body_hits_before_and_after_rebuild` đỏ ở lượt 8 và 19; `n5_search::tests::projectors::rebuild_after_pruning_leaves_events_after_the_snapshot_pending` đỏ ở lượt 23. Cả hai ngoài nhóm Tauri của P-B52. Sửa 20/12 theo mô phỏng [#432](https://github.com/nguyenvanhoang0/Lilikan/pull/432), chủ dự án đồng ý 08:37 (mục Chốt 20/12).
 
-- **Làn** C · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** C · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -65,7 +65,7 @@ MHT-02.
 ## Nghiệm thu
 
 - [x] Ba ca của Bảng ca đạt.
-- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #459, Hà Đạt, CI 5/5, gộp 850d5a9 20/12).
 
 ## Không làm
 
