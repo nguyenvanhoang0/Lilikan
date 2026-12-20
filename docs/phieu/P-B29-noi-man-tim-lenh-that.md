@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn của [P-B27](P-B27-man-tim-kiem-co-ban-nang-cao-theo-b5.md), `src-tauri/src/` (lệnh tìm), cầu `app/src/lib/bridge/`.
 - **Bản sửa của** Không có. Dự kiến từ kế hoạch đợt 2 (09/12), viết 18/12.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** Codex (nguyenvanhoang0)
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** xong · **Nhận** Codex (nguyenvanhoang0)
 - **Cần có trước** [P-B27](P-B27-man-tim-kiem-co-ban-nang-cao-theo-b5.md), [P-C18](P-C18-tim-loc-loai-ban-thao-va-so-dem.md), [P-C15](P-C15-mo-dung-ban-va-doan-tu-ket-qua-tim.md); **Mở khóa** [P-B54](P-B54-vong-doi-worker-tim-kiem.md)
 
 ## Mục lục đọc
@@ -67,7 +67,7 @@ Chỉ các mã MHT (MHT-02, MHT-06).
 - [x] Doc đã dời, mốc cũ đứt: báo lỗi của `notfound.object`, nút mở bản chính vẫn dùng được.
 - [x] Bộ thử cập nhật chỉ mục của kho thử trước khi gọi IPC. `search_query` tìm được Chương đã lưu và `search_target_resolve` mở đúng mốc, đúng offset UTF-16.
 - [x] Đọc `search_status` giữ nguyên phần việc chờ. Khi `updating = true`, màn hiện «Đang cập nhật chỉ mục» ngay cả trước khi nhập truy vấn.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #397, Hà Đạt, gộp 1c57061 20/12).
 
 ## Không làm
 

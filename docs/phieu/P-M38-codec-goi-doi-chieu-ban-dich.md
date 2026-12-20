@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** sao lưu và nhập gói có liên kết bản dịch, lệnh Đối chiếu bản dịch ([P-B45](P-B45-lenh-tauri-doi-chieu-ban-dich.md), chờ phiếu này), [P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md).
 - **Bản sửa của** Không có. TL kiểm 19/12: `tr_sources` (P-M25 đã gộp) không có trong phần lõi của gói và M10 chưa có codec. Vì `tr_sources` không tạo dòng `objects` riêng nên `verify_module_objects` không bắt được: sao lưu báo thành công, phục hồi mất liên kết bản dịch mà không báo. Chủ dự án đồng ý 19/12 14:14. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo báo cáo định kì 23:30–07:30 (#409), chủ dự án đồng ý 08:15. Sửa 20/12 theo mô phỏng [#438](https://github.com/nguyenvanhoang0/Lilikan/pull/438), chủ dự án đồng ý 08:46 (mục Chốt 20/12; nhập lại chuyển sang P-A45).
 
-- **Làn** D · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A40](P-A40-loi-thieu-codec-co-ly-do.md) (cùng hàm, cùng dạng lỗi), [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md) ([P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md) đã gộp); **Mở khóa** P-B45
+- **Làn** D · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A40](P-A40-loi-thieu-codec-co-ly-do.md) gộp 20/12 #463, [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md) gộp 20/12 #453, [P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md) đã gộp); **Mở khóa** P-B45
 
 ## Mục lục đọc
 
