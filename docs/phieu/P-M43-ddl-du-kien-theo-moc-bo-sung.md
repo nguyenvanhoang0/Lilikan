@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi phiếu M7 sau (9-2 đến 9-6), [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), DDL `m07_moc`.
 - **Bản sửa của** Không có. Phiếu 9-1 của Kế hoạch đợt 4, viết 20/12 sau khi chủ dự án chốt Q3, Q4 (22:03), theo báo cáo định kì 13:30 ngày 20/12 mục 🟠 1, 🟠 3 ([#409](https://github.com/nguyenvanhoang0/Lilikan/pull/409)).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** 9-2 (trạng thái theo mốc) và các phiếu M7 sau
 
 ## Mục lục đọc
