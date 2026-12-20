@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `modules/m04_tl/`, hợp đồng đọc Timeline (P-M22), Timeline × Wiki (P-M28), lệnh Timeline (P-B43).
 - **Bản sửa của** Không có. Dự kiến đợt 3 (7C bước 1, neo), viết 18/12 sau khi P-A33 gộp. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`. Sửa 20/12 theo mô phỏng [#433](https://github.com/nguyenvanhoang0/Lilikan/pull/433), chủ dự án đồng ý 08:37 (mục Chốt 20/12).
 
-- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-A33](P-A33-neo-van-ban-tao-doc-gan-lai.md) đã gộp); **Mở khóa** P-M22, P-M28 (dự kiến)
 
 ## Mục lục đọc
@@ -71,11 +71,11 @@ MHT-02, MHT-05.
 - [x] Ca đỏ theo Bảng ca
 - [x] Phần cảnh và neo, tách, xóa, đổi thứ tự
 - [x] Hàng Cần gắn lại
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười ba ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca 7 dùng cột `description` của migration 0002).
+- [x] Mười ba ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca 7 dùng cột `description` của migration 0002).
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -83,3 +83,14 @@ MHT-02, MHT-05.
 Tự dò neo khi lưu (bên phát hiện mất đích, phiếu N3 sau); Wiki × Timeline (P-M28); hợp đồng đọc Timeline (P-M22); lệnh Tauri (P-B43); giao diện.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 tiếp tục, 6/6 phiếu, 1/1 Rust. Đọc thêm quyết định #433 và #460, mẫu PR, SO_HUU, danh mục và mã lỗi để kiểm phạm vi. Xem M4 scene.rs để dùng lại tạo cảnh trong giao dịch, N3 anchor.rs phần điểm lưu để xử lý lỗi, N4 content.rs để xác định phạm vi đọc, bộ thử N3 và M4 để dựng dữ liệu. Tra workspace.sql do lỗi số cột.
+- **Đã xong** Phần cảnh có mô tả, hai vai neo độc lập, đổi thứ tự, xóa, tách và hàng Cần gắn lại. Migration 0002 thêm description. Chủ dự án cho phép sửa riêng INSERT mẫu để nêu tám cột cũ.
+- **Điều kiện #460** Sau hai lần ghi neo, ngắt trước cập nhật phần rồi để bên gọi commit. Không còn neo hay lần gắn thừa, phần, neo cũ, Có mặt và Arc nguyên vẹn. Kiểm hai đầu vùng, hai nửa [0,60) và [60,120), ID phần và cảnh, hàng tại 60 và 80, vùng [50,70), revision khác. Nửa đầu giữ vai kia và mô tả. Tắt tl.lin vẫn đọc và báo mất được.
+- **Kiểm** 13/13 ô và ca hai đầu đỏ trên đường ghi tối thiểu. Sau sửa 17/17 ca mới đạt. Rust fmt, Clippy, test toàn workspace, SQLite, hợp đồng, mọi tools/check_*.py và ba kiểm tra app đạt. Lịch sử ở PR #460.
+- **Còn mở** Ô CI chờ Rust Windows. B33 hết giờ khi đóng cửa sổ, ngoài phạm vi M4. Xem kết quả mới nhất trên PR. Khi hai biên khác đoạn, M4 dùng N3 kiểm chiều vùng trong điểm lưu luôn lùi vì API công khai chưa trả thứ tự đoạn. Không sửa N3.
+- **Tiêu hao** 2 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo.
+
+**Câu hỏi cho chủ dự án**
+
+Không còn câu hỏi mở.
