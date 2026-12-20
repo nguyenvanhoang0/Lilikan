@@ -69,14 +69,14 @@ MHT-02, MHT-04 (đồng hồ, múi giờ), MHT-05.
 ## Tiến độ
 
 - [x] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
-- [ ] Migration và ghi tổng khi khép
-- [ ] M8 đọc tổng mới
+- [x] Migration và ghi tổng khi khép
+- [x] M8 đọc tổng mới
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Sáu ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
-- [ ] Ca B1 của PR #323 (61 giây → 0 ms) đạt.
+- [x] Sáu ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [x] Ca B1 của PR #323 (61 giây → 0 ms) đạt.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
