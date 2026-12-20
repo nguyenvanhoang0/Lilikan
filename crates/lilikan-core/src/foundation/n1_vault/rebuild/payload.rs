@@ -363,6 +363,18 @@ fn apply_shared_ref(
             }
         }
         (Some((tx, now)), Some(ImportLocalState::Placeholder), false) => {
+            if local
+                .as_ref()
+                .is_some_and(|obj| obj.owner_scope_id.is_none())
+            {
+                let placeholder = ExternalObject {
+                    id: object_id,
+                    kind: object_kind.to_owned(),
+                    owner_scope_id: library_scope(tx)?,
+                    purged: false,
+                };
+                ensure_external_object(tx, &placeholder, now)?;
+            }
             library::restore_record(rows, "scope_shared_ref", record)?;
             enqueue_shared_ref_missing(tx, using_scope, object_id, object_kind, now)?;
         }

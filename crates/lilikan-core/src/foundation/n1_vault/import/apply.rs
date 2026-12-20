@@ -37,7 +37,7 @@ use super::{
 use crate::{
     common::{UtcMs, clock::SystemClock, error::AppError},
     foundation::{
-        n2_library::review::enqueue_shared_ref_missing,
+        n2_library::{review::enqueue_shared_ref_missing, shared_refs::remove_shared_ref},
         n4_versions::{next_write_seq, rebuild_rows::restore_blob},
     },
 };
@@ -144,6 +144,13 @@ pub fn vault_import_with_cancel(
         scope_id: None,
         format_code: Some("package"),
     })?;
+    let purged_in_package = source
+        .package
+        .records
+        .iter()
+        .filter(|record| record["kind"] == "object" && record["lifecycle"] == "purged_stub")
+        .filter_map(|record| uuid(record, "object_id"))
+        .collect();
     let mut import = ImportRun {
         vault,
         staged: &staged,
@@ -158,6 +165,7 @@ pub fn vault_import_with_cancel(
         parent_effects: ParentEffects::default(),
         child_results: ChildResults::default(),
         module_ledger: BTreeMap::new(),
+        purged_in_package,
     };
     let mut batches = source.module_records.iter();
     let mut first = true;
@@ -309,6 +317,7 @@ struct ImportRun<'a> {
     parent_effects: ParentEffects,
     child_results: ChildResults,
     module_ledger: BTreeMap<Uuid, &'a Value>,
+    purged_in_package: BTreeSet<Uuid>,
 }
 
 impl<'a> ImportRun<'a> {
@@ -428,8 +437,26 @@ impl<'a> ImportRun<'a> {
             && record["presence"] == "outside_package";
         let state = local.as_ref().and_then(Object::import_state);
         let copied = plan.is_copy(original);
+        let purged_doc = !copied
+            && plan
+                .document(original)
+                .map(|doc| read_object(tx, plan.remap_object(doc)))
+                .transpose()?
+                .flatten()
+                .and_then(|obj| obj.import_state())
+                == Some(ImportLocalState::Purged);
+        let asset_purged = !copied
+            && matches!(kind, "asset_version" | "asset_use" | "content_asset")
+            && uuid(&record, "asset_id")
+                .map(|asset| read_object(tx, asset))
+                .transpose()?
+                .flatten()
+                .and_then(|obj| obj.import_state())
+                == Some(ImportLocalState::Purged);
         let mut changed = false;
         let result = if state == Some(ImportLocalState::Purged)
+            || purged_doc
+            || asset_purged
             || (external_purged_stub && state == Some(ImportLocalState::Present))
         {
             "keep_local"
@@ -467,13 +494,37 @@ impl<'a> ImportRun<'a> {
             if let Some(obj) = &endpoint {
                 obj.check_identity(object_kind, owner)?;
             }
-            match endpoint.as_ref().and_then(Object::import_state) {
-                Some(ImportLocalState::Purged) => {
+            let source_purged =
+                uuid(original, "object_id").is_some_and(|id| self.purged_in_package.contains(&id));
+            match (
+                endpoint.as_ref().and_then(Object::import_state),
+                source_purged,
+            ) {
+                (Some(ImportLocalState::Purged), _)
+                | (Some(ImportLocalState::Placeholder) | None, true) => {
+                    remove_shared_ref(tx, using_scope, object_id)?;
                     enqueue_shared_ref_missing(tx, using_scope, object_id, object_kind, now)?;
                     changed = true;
                     "keep_local"
                 }
-                Some(ImportLocalState::Placeholder) => {
+                (Some(ImportLocalState::Present), true) => {
+                    enqueue_shared_ref_missing(tx, using_scope, object_id, object_kind, now)?;
+                    changed = true;
+                    "keep_local"
+                }
+                (Some(ImportLocalState::Placeholder), false) => {
+                    if endpoint
+                        .as_ref()
+                        .is_some_and(|obj| obj.owner_scope_id.is_none())
+                    {
+                        let placeholder = ExternalObject {
+                            id: object_id,
+                            kind: object_kind.to_owned(),
+                            owner_scope_id: library_scope(tx)?,
+                            purged: false,
+                        };
+                        changed |= ensure_external_object(tx, &placeholder, now)?;
+                    }
                     if comparison.state == Match::New {
                         records::load(tx, rows, &record, now)?;
                         changed = true;
@@ -481,7 +532,7 @@ impl<'a> ImportRun<'a> {
                     enqueue_shared_ref_missing(tx, using_scope, object_id, object_kind, now)?;
                     if copied { "copy" } else { "take_incoming" }
                 }
-                None => {
+                (None, false) => {
                     let placeholder = ExternalObject {
                         id: object_id,
                         kind: object_kind.to_owned(),

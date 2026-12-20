@@ -364,13 +364,6 @@ impl<'a> Reconciliation<'a> {
     ) -> Option<RecordKey<'r>> {
         let kind = record["kind"].as_str()?;
         let id = uuid(record, field)?;
-        if module_targets.is_none() && kind == "provenance" {
-            return match field {
-                "id" => Some((self.namespace(kind, id), id)),
-                "dest_object_id" => Some((self.namespace(OBJECTS, id), id)),
-                _ => None,
-            };
-        }
         if field == record_id_field(kind) {
             return Some((self.namespace(kind, id), id));
         }
@@ -620,7 +613,7 @@ impl<'a> Reconciliation<'a> {
             .then_some(doc)
     }
 
-    fn document(&self, record: &Value) -> Option<Uuid> {
+    pub(super) fn document(&self, record: &Value) -> Option<Uuid> {
         uuid(record, "doc_id")
             .or_else(|| {
                 (record["kind"] == "doc")
@@ -800,6 +793,9 @@ fn copied_id(
 }
 
 fn core_reference_kind<'a>(record: &'a Value, field: &str) -> Option<&'a str> {
+    if record["kind"] == "provenance" {
+        return (field == "dest_object_id").then_some(OBJECTS);
+    }
     Some(match field {
         "doc_id"
         | "story_id"

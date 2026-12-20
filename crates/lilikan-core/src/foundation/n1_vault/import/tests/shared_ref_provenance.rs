@@ -6,7 +6,10 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use super::*;
 use crate::{
-    common::clock::SystemClock,
+    common::{
+        breakpoint::{is_breakpoint, with_breakpoints},
+        clock::SystemClock,
+    },
     foundation::n1_vault::{
         backup::{Backup, BackupPolicy, BackupRequest},
         object_registry::create_object,
@@ -19,6 +22,7 @@ use crate::{
             VerifiedWorkspace, vault_backup_restore,
         },
     },
+    foundation::n2_library::shared_refs::{list_shared_refs, list_using_scopes},
 };
 
 struct TestRegistry(PathBuf);
@@ -534,6 +538,72 @@ fn p_a37_01_b2_copy_provenance_roundtrips_through_backup_and_restore() {
     assert_eq!(after, before);
 }
 
+// Nghiệm thu P-A37 ca 1 (B4): nguồn X ở Thư viện ngoài gói Truyện B qua sao lưu và phục hồi thật.
+#[test]
+fn p_a37_01_library_source_copy_provenance_roundtrips_through_backup_and_restore() {
+    let source = Fixture::new();
+    source.initialize_vault_id();
+    let (_, x) = seed_library_doc(source.vault(), 10);
+    let (story_b, _, y) = story_with_doc(source.vault(), 20);
+    let source_vault = Uuid::new_v4();
+    let source_rev = Uuid::new_v4();
+    let op_id = OpId::new();
+    source
+        .vault()
+        .write(DbFile::Workspace, |tx| {
+            record_provenance(
+                tx,
+                &NewProvenance {
+                    dest_object_id: y,
+                    source_object_id: x,
+                    source_kind: "doc",
+                    source_vault_id: Some(source_vault),
+                    source_revision_id: Some(source_rev),
+                    operation_kind: ProvenanceOperation::Copy,
+                    operation_id: op_id,
+                    recorded_utc_ms: 30,
+                },
+            )
+        })
+        .unwrap();
+    let before = read_provenance(source.vault(), y);
+    assert_eq!(before.len(), 1);
+
+    let backup_dir = source.root.join("backup");
+    fs::create_dir(&backup_dir).unwrap();
+    let clock = SystemClock::default();
+    let backup = Backup::new(source.vault(), &clock);
+    let generation = backup
+        .run(
+            Uuid::new_v4(),
+            &BackupRequest {
+                destination: &backup_dir,
+                scope: PackageScope::Story(story_b),
+                policy: BackupPolicy::Manual,
+                policy_version: 1,
+                config_version: 1,
+                shared_dependencies: None,
+            },
+            &CodecRegistry::default(),
+            &AtomicBool::new(false),
+        )
+        .unwrap();
+
+    let pkg_dir = generation.package_directory();
+    let pkg = open_package(&pkg_dir, &CodecRegistry::default()).unwrap();
+    assert!(pkg.manifest.external_endpoints.iter().all(|ep| ep.id != x));
+    assert!(
+        pkg.records
+            .iter()
+            .all(|r| !(r["kind"] == "doc" && r["id"] == x.to_string()))
+    );
+
+    let target = Fixture::new();
+    let restored = restore_vault(&target, &pkg_dir, "restored").unwrap();
+    let after = read_provenance(&restored, y);
+    assert_eq!(after, before);
+}
+
 // Nghiệm thu P-A37 ca 2: các trường NULL hợp lệ theo DDL đi qua gói giữ nguyên NULL.
 #[test]
 fn p_a37_02_nullable_provenance_fields_roundtrip() {
@@ -639,6 +709,20 @@ fn p_a37_04_and_06_legacy_missing_shared_ref_and_reconnect() {
         Some(("doc".into(), "active".into(), "outside_package".into()))
     );
     assert_eq!(shared_ref_count(target.vault(), story_b, x), 1);
+    let listed = target
+        .vault()
+        .write(DbFile::Workspace, |tx| list_shared_refs(tx, story_b))
+        .unwrap();
+    assert_eq!(listed.len(), 1);
+    assert_eq!(listed[0].object_id, x);
+    assert_eq!(listed[0].lifecycle, "active");
+    assert_eq!(listed[0].presence, "outside_package");
+    let users = target
+        .vault()
+        .write(DbFile::Workspace, |tx| list_using_scopes(tx, x))
+        .unwrap();
+    assert_eq!(users.len(), 1);
+    assert_eq!(users[0].using_scope_id, story_b);
     let reviews = read_reviews(target.vault());
     assert_eq!(reviews.len(), 1);
     let review = &reviews[0];
@@ -671,6 +755,12 @@ fn p_a37_04_and_06_legacy_missing_shared_ref_and_reconnect() {
         object_state(target.vault(), x),
         Some(("doc".into(), "active".into(), "present".into()))
     );
+    let reconnected_listed = target
+        .vault()
+        .write(DbFile::Workspace, |tx| list_shared_refs(tx, story_b))
+        .unwrap();
+    assert_eq!(reconnected_listed.len(), 1);
+    assert_eq!(reconnected_listed[0].presence, "present");
     let closed_reviews = read_reviews(target.vault());
     assert_eq!(closed_reviews.len(), 1);
     assert_eq!(closed_reviews[0].item_id, review.item_id);
@@ -707,6 +797,12 @@ fn p_a37_04_and_06_legacy_missing_shared_ref_and_reconnect() {
         Some(("doc".into(), "active".into(), "outside_package".into()))
     );
     assert_eq!(shared_ref_count(&restored, story_b, x), 1);
+    let restored_listed = restored
+        .write(DbFile::Workspace, |tx| list_shared_refs(tx, story_b))
+        .unwrap();
+    assert_eq!(restored_listed.len(), 1);
+    assert_eq!(restored_listed[0].object_id, x);
+    assert_eq!(restored_listed[0].presence, "outside_package");
     let restored_reviews = read_reviews(&restored);
     assert_eq!(restored_reviews.len(), 1);
     assert_eq!(
@@ -904,7 +1000,7 @@ fn p_a37_04b_purged_shared_ref_at_source_and_target() {
         format!("shared:{story_c}:{x2}")
     );
 
-    // Kho đích đã có X live trong khi gói nguồn mang stub purged_stub -> giữ X live, vẫn nối tham chiếu.
+    // Kho đích đã có X live trong khi gói nguồn mang stub purged_stub -> giữ X live, 0 liên kết mới, 1 việc (B3).
     let source_live_x = Fixture::new();
     let (_, x_live) = seed_library_doc(source_live_x.vault(), 10);
     let (story_d, _, _) = story_with_doc(source_live_x.vault(), 20);
@@ -957,8 +1053,14 @@ fn p_a37_04b_purged_shared_ref_at_source_and_target() {
         object_state(live_target.vault(), x_live),
         Some(("doc".into(), "active".into(), "present".into()))
     );
-    assert_eq!(shared_ref_count(live_target.vault(), story_d, x_live), 1);
-    assert!(read_reviews(live_target.vault()).is_empty());
+    assert_eq!(shared_ref_count(live_target.vault(), story_d, x_live), 0);
+    let live_reviews = read_reviews(live_target.vault());
+    assert_eq!(live_reviews.len(), 1);
+    assert_eq!(
+        live_reviews[0].dedupe_key,
+        format!("shared:{story_d}:{x_live}")
+    );
+    assert_eq!(live_reviews[0].state, "open");
 
     // Kho đích có dòng giữ chỗ active/outside_package, gói nguồn mang stub purged_stub.
     let placeholder_target = Fixture::new();
@@ -992,7 +1094,233 @@ fn p_a37_04b_purged_shared_ref_at_source_and_target() {
         shared_ref_count(placeholder_target.vault(), story_d, x_live),
         0
     );
-    assert_eq!(read_reviews(placeholder_target.vault()).len(), 1);
+    let stub_reviews = read_reviews(placeholder_target.vault());
+    assert_eq!(stub_reviews.len(), 1);
+    assert_eq!(stub_reviews[0].state, "open");
+
+    // TL điểm 5: nhập lại gói Thư viện có X sống không nối lại purged_stub và không tự đóng việc.
+    import_into(
+        placeholder_target.vault(),
+        &lib_item,
+        Uuid::new_v4(),
+        BTreeMap::new(),
+    )
+    .unwrap();
+    assert_eq!(
+        object_state(placeholder_target.vault(), x_live),
+        Some(("doc".into(), "purged_stub".into(), "outside_package".into()))
+    );
+    let still_open = read_reviews(placeholder_target.vault());
+    assert_eq!(still_open.len(), 1);
+    assert_eq!(still_open[0].item_id, stub_reviews[0].item_id);
+    assert_eq!(still_open[0].state, "open");
+    assert!(still_open[0].resolved_utc_ms.is_none());
+}
+
+// Hồi quy B1: nhập gói Truyện C đã dọn X trước, rồi nhập gói Truyện B vẫn mang Doc X sống.
+#[test]
+fn p_a37_04b_b1_purged_target_skips_live_doc_from_out_of_order_story_package() {
+    let source = Fixture::new();
+    let (_, x) = seed_library_doc(source.vault(), 10);
+    let (story_b, _, doc_y) = story_with_doc(source.vault(), 20);
+    add_ref(source.vault(), story_b, x, "doc", 30);
+    let pkg_b = capture_story(source.vault(), &source.root.join("pkg-b"), story_b);
+
+    let (story_c, _, _) = story_with_doc(source.vault(), 40);
+    add_ref(source.vault(), story_c, x, "doc", 50);
+    source
+        .vault()
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE objects SET lifecycle = 'purged_stub' WHERE object_id = ?1",
+                [x.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let pkg_c = capture_story(source.vault(), &source.root.join("pkg-c"), story_c);
+
+    let target = Fixture::new();
+    target.initialize_vault_id();
+    import_into(target.vault(), &pkg_c, Uuid::new_v4(), BTreeMap::new()).unwrap();
+    assert_eq!(
+        object_state(target.vault(), x),
+        Some(("doc".into(), "purged_stub".into(), "outside_package".into()))
+    );
+
+    let preview = basic_preview(&target, &pkg_b).unwrap();
+    assert!(
+        preview
+            .missing_endpoints
+            .iter()
+            .any(|ep| ep.id == x && ep.kind == "doc")
+    );
+    import_into(target.vault(), &pkg_b, Uuid::new_v4(), BTreeMap::new()).unwrap();
+    assert_eq!(
+        object_state(target.vault(), x),
+        Some(("doc".into(), "purged_stub".into(), "outside_package".into()))
+    );
+    assert_eq!(
+        object_state(target.vault(), doc_y),
+        Some(("doc".into(), "active".into(), "present".into()))
+    );
+    let (docs_x, heads_x): (i64, i64) = target
+        .vault()
+        .read(DbFile::Workspace, |db| {
+            let docs = db.query_row(
+                "SELECT count(*) FROM docs WHERE doc_id = ?1",
+                [x.as_bytes()],
+                |row| row.get(0),
+            )?;
+            let heads = db.query_row(
+                "SELECT count(*) FROM doc_heads WHERE doc_id = ?1",
+                [x.as_bytes()],
+                |row| row.get(0),
+            )?;
+            Ok((docs, heads))
+        })
+        .unwrap();
+    assert_eq!((docs_x, heads_x), (0, 0));
+    assert_eq!(shared_ref_count(target.vault(), story_b, x), 0);
+    assert_eq!(shared_ref_count(target.vault(), story_c, x), 0);
+    let reviews = read_reviews(target.vault());
+    assert_eq!(reviews.len(), 2);
+    assert!(
+        reviews
+            .iter()
+            .any(|r| r.dedupe_key == format!("shared:{story_b}:{x}") && r.state == "open")
+    );
+    assert!(
+        reviews
+            .iter()
+            .any(|r| r.dedupe_key == format!("shared:{story_c}:{x}") && r.state == "open")
+    );
+}
+
+// Hồi quy B2: gói cũ tạo liên kết B->X qua dòng giữ chỗ, sau đó gói mới báo X purged_stub phải gỡ liên kết.
+#[test]
+fn p_a37_04b_b2_legacy_link_removed_when_target_becomes_purged_stub() {
+    let source = Fixture::new();
+    let (_, x) = seed_library_doc(source.vault(), 10);
+    let (story_b, _, _) = story_with_doc(source.vault(), 20);
+    add_ref(source.vault(), story_b, x, "doc", 30);
+    let legacy_pkg = capture_story(source.vault(), &source.root.join("legacy-b"), story_b);
+    strip_doc_from_package(&legacy_pkg, x);
+
+    source
+        .vault()
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE objects SET lifecycle = 'purged_stub' WHERE object_id = ?1",
+                [x.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let purged_pkg = capture_story(source.vault(), &source.root.join("purged-b"), story_b);
+
+    let target = Fixture::new();
+    target.initialize_vault_id();
+    let first_job = Uuid::new_v4();
+    let point = "import.after_final_commit";
+    let (result, visits) = with_breakpoints(&[(point, std::num::NonZeroUsize::MIN)], || {
+        import_into(target.vault(), &legacy_pkg, first_job, BTreeMap::new())
+    })
+    .unwrap();
+    assert!(is_breakpoint(&result.unwrap_err(), point));
+    assert_eq!(visits[point], 1);
+    import_into(target.vault(), &legacy_pkg, first_job, BTreeMap::new()).unwrap();
+    assert_eq!(shared_ref_count(target.vault(), story_b, x), 1);
+    let initial_reviews = read_reviews(target.vault());
+    assert_eq!(initial_reviews.len(), 1);
+    assert_eq!(initial_reviews[0].state, "open");
+
+    import_into(target.vault(), &purged_pkg, Uuid::new_v4(), BTreeMap::new()).unwrap();
+    assert_eq!(
+        object_state(target.vault(), x),
+        Some(("doc".into(), "purged_stub".into(), "outside_package".into()))
+    );
+    assert_eq!(shared_ref_count(target.vault(), story_b, x), 0);
+    let after_reviews = read_reviews(target.vault());
+    assert_eq!(after_reviews.len(), 1);
+    assert_eq!(after_reviews[0].item_id, initial_reviews[0].item_id);
+    assert_eq!(after_reviews[0].state, "open");
+}
+
+// Nghiệm thu TL điểm 1 & 2: dòng giữ chỗ không chủ được gán chủ Thư viện đích và nối lại đóng việc của hai Truyện.
+#[test]
+fn p_a37_06_reconnect_assigns_library_owner_and_closes_reviews_for_two_stories() {
+    let source = Fixture::new();
+    let (_, x) = seed_library_doc(source.vault(), 10);
+    let (story_b1, _, _) = story_with_doc(source.vault(), 20);
+    let (story_b2, _, _) = story_with_doc(source.vault(), 30);
+    add_ref(source.vault(), story_b1, x, "doc", 40);
+    add_ref(source.vault(), story_b2, x, "doc", 50);
+    let pkg_b1 = capture_story(source.vault(), &source.root.join("pkg-b1"), story_b1);
+    let pkg_b2 = capture_story(source.vault(), &source.root.join("pkg-b2"), story_b2);
+    let lib_pkg = capture_library_item(source.vault(), &source.root.join("lib-x"), x);
+    strip_doc_from_package(&pkg_b1, x);
+    strip_doc_from_package(&pkg_b2, x);
+
+    let target = Fixture::new();
+    target.initialize_vault_id();
+    let target_lib = target
+        .vault()
+        .write(DbFile::Workspace, |tx| ensure_library(tx, 1))
+        .unwrap();
+    // Tạo sẵn dòng giữ chỗ thiếu chủ (như từ codec mô-đun) để chắc đường scope_shared_ref điền chủ Thư viện đích.
+    target
+        .vault()
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO objects
+                     (object_id, kind, owner_part, owner_scope_id, lifecycle, presence,
+                      created_utc_ms, updated_utc_ms)
+                 VALUES (?1, 'doc', 'n3', NULL, 'active', 'outside_package', 1, 1)",
+                [x.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+
+    import_into(target.vault(), &pkg_b1, Uuid::new_v4(), BTreeMap::new()).unwrap();
+    import_into(target.vault(), &pkg_b2, Uuid::new_v4(), BTreeMap::new()).unwrap();
+    let owner_after = target
+        .vault()
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT owner_scope_id FROM objects WHERE object_id = ?1",
+                [x.as_bytes()],
+                |row| {
+                    row.get::<_, Option<[u8; 16]>>(0)
+                        .map(|b| b.map(Uuid::from_bytes))
+                },
+            )?)
+        })
+        .unwrap();
+    assert_eq!(owner_after, Some(target_lib));
+    let users = target
+        .vault()
+        .write(DbFile::Workspace, |tx| list_using_scopes(tx, x))
+        .unwrap();
+    assert_eq!(users.len(), 2);
+    assert!(users.iter().all(|u| u.presence == "outside_package"));
+    let open_reviews = read_reviews(target.vault());
+    assert_eq!(open_reviews.len(), 2);
+    assert!(open_reviews.iter().all(|r| r.state == "open"));
+
+    import_into(target.vault(), &lib_pkg, Uuid::new_v4(), BTreeMap::new()).unwrap();
+    assert_eq!(
+        object_state(target.vault(), x),
+        Some(("doc".into(), "active".into(), "present".into()))
+    );
+    let closed_reviews = read_reviews(target.vault());
+    assert_eq!(closed_reviews.len(), 2);
+    assert!(
+        closed_reviews
+            .iter()
+            .all(|r| r.state == "done" && r.resolved_utc_ms.is_some())
+    );
 }
 
 // Nghiệm thu P-A37 ca 5 (hồi quy, xanh trên mã cũ): gói v2 cũ không có dấu nguồn vẫn đọc được.
@@ -1231,12 +1559,23 @@ fn p_a37_07_provenance_follows_dest_decision_copy_and_m1_disabled() {
     assert_eq!(m1_stamps[0].source_kind.as_deref(), Some("idea"));
 
     // Kiểm trực tiếp refers_to_module = false dù Ý tưởng nguồn có mặt trong module_records.
+    let copied_rev = Uuid::new_v4();
     let header = serde_json::from_value(manifest(&target_m1.package())).unwrap();
     let source_pkg = crate::foundation::n1_vault::package::RestorePackage {
         package: crate::foundation::n1_vault::package::VerifiedPackage {
             module_ranges: Default::default(),
             manifest: header,
-            records: Vec::new(),
+            records: vec![json!({
+                "kind": "doc_revision",
+                "id": source_rev,
+                "doc_id": doc_m1,
+                "version_id": Uuid::new_v4(),
+                "context_id": Uuid::new_v4(),
+                "content_key": "deadbeef",
+                "save_kind": "manual",
+                "is_content_write": 1,
+                "saved_utc_ms": 1,
+            })],
             content: Default::default(),
             unsupported_codecs: Vec::new(),
         },
@@ -1254,22 +1593,36 @@ fn p_a37_07_provenance_follows_dest_decision_copy_and_m1_disabled() {
             let plan = super::reconcile::Reconciliation::inspect(
                 db,
                 &source_pkg,
-                &BTreeMap::new(),
+                &BTreeMap::from([(source_rev, ImportDecision::Copy)]),
                 &mut super::records::CompareRows::default(),
                 &Default::default(),
                 &RestoreCodecRegistry::default(),
-                &|_, _| Uuid::new_v4(),
+                &|_, _| copied_rev,
             )?;
             let stamp = json!({
                 "kind": "provenance",
                 "id": m1_stamp_id,
                 "dest_object_id": doc_m1,
                 "source_object_id": m1_idea,
+                "source_revision_id": source_rev,
                 "source_kind": "idea",
                 "operation_kind": "copy",
                 "recorded_utc_ms": 77,
             });
             assert!(!plan.refers_to_module(&stamp));
+            assert!(!plan.is_copy(&stamp));
+            assert_eq!(plan.remap(&stamp)["source_revision_id"], json!(source_rev));
+            let doc_version = json!({
+                "kind": "doc_version",
+                "id": Uuid::new_v4(),
+                "doc_id": doc_m1,
+                "source_revision_id": source_rev,
+            });
+            assert!(plan.is_copy(&doc_version));
+            assert_eq!(
+                plan.remap(&doc_version)["source_revision_id"],
+                json!(copied_rev)
+            );
             Ok(())
         })
         .unwrap();

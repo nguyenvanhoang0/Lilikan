@@ -126,19 +126,25 @@ fn missing_endpoints(
         ) else {
             continue;
         };
-        if live_in_package.contains(&(id, kind)) || !seen.insert((id, kind.to_owned())) {
+        let local_state = read_object(db, id)?.and_then(|object| {
+            (object.kind == kind)
+                .then(|| object.import_state())
+                .flatten()
+        });
+        if local_state == Some(ImportLocalState::Present) {
             continue;
         }
-        let present = read_object(db, id)?.is_some_and(|object| {
-            object.kind == kind && object.import_state() == Some(ImportLocalState::Present)
-        });
-        if !present {
-            missing.push(ExternalEndpoint {
-                id,
-                kind: kind.to_owned(),
-                reason: "Endpoint is outside the selected scope".to_owned(),
-            });
+        if local_state != Some(ImportLocalState::Purged) && live_in_package.contains(&(id, kind)) {
+            continue;
         }
+        if !seen.insert((id, kind.to_owned())) {
+            continue;
+        }
+        missing.push(ExternalEndpoint {
+            id,
+            kind: kind.to_owned(),
+            reason: "Endpoint is outside the selected scope".to_owned(),
+        });
     }
     Ok(missing)
 }
