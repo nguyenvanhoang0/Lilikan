@@ -144,6 +144,15 @@ pub fn vault_import_with_cancel(
         if first {
             first = false;
             import.committed = committed_items(tx, staged.job_id)?;
+            let accepted = accepted_heads(tx, &staged)?;
+            let plan = Reconciliation::inspect(
+                tx,
+                source,
+                &request.decisions,
+                &mut import.probe,
+                &accepted,
+                &|id, namespace| proof.copy_id(id, namespace),
+            )?;
             // Kiểm lại ngay tại biên ghi. Lô đã bền không được tự xung đột khi tiếp tục.
             for (name, records) in &source.module_records {
                 let codec = codecs
@@ -155,7 +164,8 @@ pub fn vault_import_with_cancel(
                 } else {
                     for record in records {
                         let id = require_uuid(record, "id")?;
-                        if !import.committed.contains_key(&format!("{name}:{id}")) {
+                        let key = plan.module_receipt_key(name, text(record, "kind")?, id);
+                        if !import.committed.contains_key(&key) {
                             pending.push(record.clone());
                         }
                     }
@@ -174,7 +184,7 @@ pub fn vault_import_with_cancel(
                 .filter(|(key, item)| key.starts_with("object:") && item.changed())
                 .filter_map(|(_, item)| item.target)
                 .collect();
-            count = import.core(tx, &request.decisions, &proof, &mut assets, now)?;
+            count = import.core(tx, plan, &mut assets, now)?;
             if let Some(count) = NonZeroU32::new(count) {
                 check_references(tx)?;
                 return Ok(JobBatch::More(count));
@@ -192,8 +202,8 @@ pub fn vault_import_with_cancel(
             let mut outcomes = Vec::new();
             for record in records {
                 let id = require_uuid(record, "id")?;
-                let key = format!("{name}:{id}");
-                let mapped = plan.remap(record);
+                let key = plan.module_receipt_key(name, text(record, "kind")?, id);
+                let mapped = plan.remap_module(record, codec);
                 if let Some(item) = import.committed.get(&key) {
                     item.require_copy_target(uuid(&mapped, "id"))?;
                     continue;
@@ -202,7 +212,7 @@ pub fn vault_import_with_cancel(
                 let kind = text(&mapped, "kind")?.to_owned();
                 let result = if target != id
                     || import.created_objects.contains(&id)
-                    || !plan.previously_had_module(id)
+                    || !plan.previously_had_module(record)
                 {
                     codec.validate(&mapped)?;
                     to_load.push(mapped);
@@ -215,7 +225,7 @@ pub fn vault_import_with_cancel(
                     match codec.verify(tx, std::slice::from_ref(&mapped)) {
                         Ok(()) => "reuse",
                         Err(error) if error.code == "io.unreadable" => {
-                            if plan.decision(id) == Some(ImportDecision::KeepLocal) {
+                            if plan.record_decision(record) == Some(ImportDecision::KeepLocal) {
                                 "keep_local"
                             } else {
                                 UNRESOLVED
@@ -305,12 +315,12 @@ fn require_matching_library(vault: &Vault, manifest: &PackageManifest) -> Result
     Ok(())
 }
 
-struct ImportRun<'a, 'b> {
+struct ImportRun<'a> {
     vault: &'a Vault,
     staged: &'a StagedImport,
     source: &'a RestorePackage,
     probe: CompareRows,
-    reconciliation: Option<Reconciliation<'b>>,
+    reconciliation: Option<Reconciliation<'a>>,
     changed: bool,
     scope_id: Option<Uuid>,
     deferred: Vec<&'a Value>,
@@ -318,21 +328,15 @@ struct ImportRun<'a, 'b> {
     created_objects: BTreeSet<Uuid>,
 }
 
-impl<'b> ImportRun<'_, 'b> {
+impl<'a> ImportRun<'a> {
     fn core(
         &mut self,
         tx: &Transaction<'_>,
-        decisions: &'b BTreeMap<Uuid, ImportDecision>,
-        proof: &ImportProof,
+        plan: Reconciliation<'a>,
         assets: &mut assets::Prepared,
         now: UtcMs,
     ) -> Result<u32, AppError> {
         let source = self.source;
-        let accepted = accepted_heads(tx, self.staged)?;
-        let plan =
-            Reconciliation::inspect(tx, source, decisions, &mut self.probe, &accepted, &|id| {
-                proof.copy_id(id)
-            })?;
         let mut ordered = source.package.records.iter().collect::<Vec<_>>();
         ordered.sort_by_key(|record| record_order(record["kind"].as_str().unwrap_or_default()));
         let mut rows = RestoreRows::loading(tx);
@@ -498,8 +502,7 @@ fn target_scope(
         PackageScope::Story(id) | PackageScope::LibraryItem(id) => id,
         PackageScope::Library => return Ok(None),
     };
-    let record = plan.remap(&json!({ "id": id }));
-    let id = require_uuid(&record, "id")?;
+    let id = plan.remap_object(id);
     Ok(tx.query_row(
         "SELECT scope_id FROM scopes WHERE scope_id = ?1
          UNION SELECT s.scope_id FROM objects o JOIN scopes s ON s.scope_id = o.owner_scope_id WHERE o.object_id = ?1",

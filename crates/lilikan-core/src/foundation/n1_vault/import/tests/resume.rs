@@ -180,7 +180,11 @@ fn capture(source: &Fixture, story: Uuid, writers: &CodecRegistry<'_>) -> PathBu
     .directory
 }
 
-fn packages_with_linked_batches(source: &Fixture, target: &Fixture) -> (PathBuf, Links, Links) {
+fn packages_with_linked_batches(
+    source: &Fixture,
+    target: &Fixture,
+    overlap: bool,
+) -> (PathBuf, Links, Links) {
     let story = story(source);
     let base = capture(source, story, &CodecRegistry::default());
     receive(
@@ -191,7 +195,11 @@ fn packages_with_linked_batches(source: &Fixture, target: &Fixture) -> (PathBuf,
         &ImportRequest::default(),
     )
     .unwrap();
-    let anchors = Links::new("test_anchors", story, 2, None);
+    let mut anchors = Links::new("test_anchors", story, 2, None);
+    if overlap {
+        // P-A42 × P-A43: cùng UUID với Truyện, biên nhận phải phân biệt loại.
+        anchors.ids[1] = story;
+    }
     let links = Links::new("test_links", story, 3, Some(anchors.ids[0]));
     let mut writers = CodecRegistry::default();
     writers.register(&anchors).unwrap();
@@ -307,7 +315,7 @@ fn assert_copied_links(target: &Fixture, before: &[Item], job: Uuid, source: Uui
 fn resumes_committed_copy_after_reopening() {
     let source = Fixture::new();
     let mut target = receiver();
-    let (path, anchors, links) = packages_with_linked_batches(&source, &target);
+    let (path, anchors, links) = packages_with_linked_batches(&source, &target, false);
     let mut codecs = readers(&links);
     codecs.register(&anchors).unwrap();
     let job = Uuid::new_v4();
@@ -448,7 +456,7 @@ fn replays_final_receipt_before_and_after_cleanup() {
 fn cancels_at_committed_batch_boundary_and_then_resumes() {
     let source = Fixture::new();
     let mut target = receiver();
-    let (path, anchors, links) = packages_with_linked_batches(&source, &target);
+    let (path, anchors, links) = packages_with_linked_batches(&source, &target, true);
     let mut codecs = readers(&links);
     codecs.register(&anchors).unwrap();
     let job = Uuid::new_v4();
@@ -484,6 +492,11 @@ fn cancels_at_committed_batch_boundary_and_then_resumes() {
         JobPhase::Cancelled
     );
     let before = items(&target, job);
+    assert!(
+        before
+            .iter()
+            .any(|item| item.0 == format!("test_anchors:test_link:{}", anchors.story))
+    );
     assert_eq!(
         target
             .vault()
@@ -738,7 +751,7 @@ fn counts_business_commits_and_replays_without_advancing_the_mark() {
 fn preview_reports_each_module_in_both_formats() {
     let source = Fixture::new();
     let target = receiver();
-    let (path, mut anchors, mut links) = packages_with_linked_batches(&source, &target);
+    let (path, mut anchors, mut links) = packages_with_linked_batches(&source, &target, false);
     anchors.conflict = true;
     links.conflict = true;
     let mut writers = CodecRegistry::default();

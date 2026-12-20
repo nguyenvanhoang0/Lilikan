@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-19 19:50 (UTC+07:00)
 - **Ảnh hưởng đến** tổng hợp Tiến độ của [P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md) («Đã đăng», «Bản cập nhật chờ đăng»), danh sách lần đăng.
-- **Bản sửa của** [P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md). Chặn ở duyệt vòng 1 TL trên [#405](https://github.com/nguyenvanhoang0/Lilikan/pull/405) còn mở khi P-M37 đã gộp: gỡ và đăng lại cùng mili giây, ID của lần gỡ lớn hơn ID lần đăng lại thì «Đã đăng» ra 0. Chủ dự án đồng ý 19/12 19:46. Sửa 20/12 theo báo cáo định kì 23:30–07:30 (#409), chủ dự án đồng ý 08:15.
+- **Bản sửa của** [P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md). Chặn ở duyệt vòng 1 TL trên [#405](https://github.com/nguyenvanhoang0/Lilikan/pull/405) còn mở khi P-M37 đã gộp: gỡ và đăng lại cùng mili giây, ID của lần gỡ lớn hơn ID lần đăng lại thì «Đã đăng» ra 0. Chủ dự án đồng ý 19/12 19:46. Sửa 20/12 theo báo cáo định kì 23:30–07:30 (#409), chủ dự án đồng ý 08:15. Sửa 20/12 theo mô phỏng [#442](https://github.com/nguyenvanhoang0/Lilikan/pull/442), chủ dự án đồng ý 08:46.
 
 - **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md) đã gộp); **Mở khóa** —
@@ -26,7 +26,7 @@ Chương 3 có lần đăng ID 50 lúc 10 ms, lần gỡ ID 200 thay ID 50 lúc 
 
 ## Hợp đồng
 
-- Thứ tự sự kiện trong cùng Chương, ngữ cảnh, ngôn ngữ, đích (P-M37, Chốt sau gộp câu 1): khóa sắp toàn phần: `published_utc_ms` giảm dần; cùng giờ thì **độ sâu** giảm dần (số sự kiện cùng giờ mà nó thay, tính bắc cầu theo `replaces_publication_id`); rồi `publication_id` giảm dần. CTE đệ quy dùng `UNION` (không `UNION ALL`) để dừng ở chuỗi vòng của gói sửa tay.
+- Thứ tự sự kiện trong cùng Chương, ngữ cảnh, ngôn ngữ, đích (P-M37, Chốt sau gộp câu 1): khóa sắp toàn phần: `published_utc_ms` giảm dần; cùng giờ thì **độ sâu** giảm dần (số sự kiện cùng giờ mà nó thay, tính bắc cầu theo `replaces_publication_id`); rồi `publication_id` giảm dần. CTE đệ quy dùng `UNION` (không `UNION ALL`) để dừng ở chuỗi vòng của gói sửa tay. Chuỗi chỉ nối các sự kiện cùng `published_utc_ms`. Phép chọn tính trên **mọi** `record_kind` (cả lần gỡ) rồi mới lọc lấy lần đăng cho `list_publications`, để chuỗi đăng lại → gỡ → đăng không đứt mắt xích. Chuỗi rẽ nhánh: thứ tự theo độ sâu rồi ID vẫn là thứ tự toàn phần hợp lệ (chốt 20/12, giữ thay vì thuật toán Kahn).
 - Một phép chọn dùng chung cho bốn chỗ: đếm «Đã đăng», chọn lần gần nhất cho «Bản cập nhật chờ đăng», thứ tự `list_publications`, thứ tự `unbound_publications`. Danh sách lần đăng vẫn không có lần gỡ. Không đổi lệnh, không đổi schema.
 - Cùng sửa `summary.rs` với [P-A38](P-A38-thu-tu-revision-qua-goi.md) (phép so revision); ai gộp sau thì lấy main rồi ghép.
 

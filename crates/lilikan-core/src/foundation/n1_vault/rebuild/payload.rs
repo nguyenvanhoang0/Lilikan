@@ -9,7 +9,10 @@ use uuid::Uuid;
 use super::{
     super::{
         object_registry::create_object,
-        package::{RestoreCodecRegistry, RestorePackage},
+        package::{
+            RestoreCodecRegistry, RestorePackage,
+            identity::{ObjectOwner, object_owner},
+        },
         storage::{DbFile, Vault},
     },
     asset_records::apply_assets,
@@ -118,6 +121,7 @@ fn seed_objects(
     records: &[Value],
 ) -> Result<(), AppError> {
     let mut docs = BTreeMap::new();
+    // Đặt dòng sổ kê khai trước để có thể đối chiếu chủ và loại khi bổ sung gói D03.
     for record in records {
         match kind(record)? {
             "object" => rows.apply("objects", record, &[("object_kind", "kind")], &[])?,
@@ -130,25 +134,21 @@ fn seed_objects(
 
     for record in records {
         let kind = kind(record)?;
-        let (object, owner) = match kind {
-            "library" => (id(record, "id")?, None),
-            "story" => {
-                let story = id(record, "id")?;
-                (story, Some(story))
-            }
-            "context" => (id(record, "id")?, Some(id(record, "scope_id")?)),
-            "volume" | "chapter" => (id(record, "id")?, Some(id(record, "story_id")?)),
-            "doc" | "asset" => (id(record, "id")?, Some(id(record, "owner_scope_id")?)),
-            "doc_version" => {
-                let doc = id(record, "doc_id")?;
-                let scope = docs
-                    .get(&doc)
-                    .copied()
-                    .ok_or_else(|| unreadable(format!("Missing document for version: {doc}")))?;
-                (id(record, "id")?, Some(scope))
-            }
-            _ => continue,
+        let Some(owner) = object_owner(kind) else {
+            continue;
         };
+        let object = id(record, "id")?;
+        let owner =
+            match owner {
+                ObjectOwner::Library => None,
+                ObjectOwner::Field(field) => Some(id(record, field)?),
+                ObjectOwner::Document => {
+                    let doc = id(record, "doc_id")?;
+                    Some(docs.get(&doc).copied().ok_or_else(|| {
+                        unreadable(format!("Missing document for version: {doc}"))
+                    })?)
+                }
+            };
         ensure_object(tx, record, kind, object, owner)?;
     }
     Ok(())

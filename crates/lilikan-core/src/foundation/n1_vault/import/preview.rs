@@ -9,7 +9,10 @@ use super::{ImportMatch, ImportPreview, RestoreCodecRegistry};
 use crate::{
     common::error::AppError,
     foundation::n1_vault::{
-        package::{ExternalEndpoint, VerifiedPackage},
+        package::{
+            ExternalEndpoint, VerifiedPackage,
+            identity::{OBJECTS, namespace, object_kinds},
+        },
         storage::{DbFile, Vault},
     },
 };
@@ -78,6 +81,7 @@ fn matches(db: &Connection, records: &[Value]) -> Result<Vec<ImportMatch>, AppEr
            ON s.story_id = r.using_scope_id WHERE r.object_id = ?1 ORDER BY r.using_scope_id",
     )?;
     let mut matches = Vec::new();
+    let ledger_kinds = object_kinds(records.iter());
     for record in records {
         let Some(key) = record.get("id") else {
             continue;
@@ -109,10 +113,11 @@ fn matches(db: &Connection, records: &[Value]) -> Result<Vec<ImportMatch>, AppEr
                     using_stories: Vec::new(),
                 });
             }
-        } else if object
-            .query_row([id.as_bytes()], |row| row.get::<_, String>(0))
-            .optional()?
-            .is_some()
+        } else if namespace(kind, &ledger_kinds) == OBJECTS
+            && object
+                .query_row([id.as_bytes()], |row| row.get::<_, String>(0))
+                .optional()?
+                .is_some()
         {
             let using_stories = shared_stories
                 .query_map([id.as_bytes()], |row| Ok(Uuid::from_bytes(row.get(0)?)))?

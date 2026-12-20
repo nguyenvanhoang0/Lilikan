@@ -17,6 +17,7 @@ use super::{
 };
 use crate::common::{clock::Clock, error::AppError};
 
+pub(in crate::foundation::n1_vault) mod identity;
 mod references;
 
 type DecodedContent<'a> = BTreeMap<String, (Value, &'a str)>;
@@ -139,6 +140,22 @@ impl Readers<'_, '_> {
             Self::Capture(codecs) => codecs.get(name).is_some(),
             Self::Restore(codecs) => codecs.get(name).is_some(),
         }
+    }
+
+    fn reference_targets(
+        &self,
+        name: &str,
+        record: &Value,
+    ) -> &'static [(&'static str, &'static str)] {
+        match self {
+            Self::Capture(codecs) => codecs
+                .get(name)
+                .map(|codec| codec.reference_targets(record)),
+            Self::Restore(codecs) => codecs
+                .get(name)
+                .map(|codec| codec.reference_targets(record)),
+        }
+        .unwrap_or_default()
     }
 
     fn validate(&self, name: &str, record: &Value) -> Result<(), AppError> {
@@ -313,9 +330,9 @@ fn read_package(
         if known_batch {
             let start = records.len();
             verify_batch(file, entry, &readers, &mut records, &mut content)?;
-            if matches!(readers, Readers::Restore(_)) {
-                record_codecs.resize(records.len(), codec);
-            } else if let Some(name) = codec
+            record_codecs.resize(records.len(), codec);
+            if matches!(readers, Readers::Capture(_))
+                && let Some(name) = codec
                 && start < records.len()
             {
                 module_ranges
@@ -341,9 +358,28 @@ fn read_package(
             ));
         }
     }
+    let identities = identity::verify(&records).map_err(ReadError::Invalid)?;
+    for (row, codec) in records.iter().zip(&record_codecs) {
+        let Some(codec) = codec else { continue };
+        for &(field, kind) in readers.reference_targets(codec, row) {
+            if row[field].is_null() {
+                continue;
+            }
+            let found = row[field]
+                .as_str()
+                .and_then(|id| uuid::Uuid::parse_str(id).ok())
+                .is_some_and(|id| identities.contains(&(kind, id)));
+            if !found {
+                return Err(ReadError::invalid(
+                    codec,
+                    format!("Missing reference {field} to {kind}: {}", row[field]),
+                ));
+            }
+        }
+    }
     references::verify(&manifest, &records, &content, &assets).map_err(ReadError::Invalid)?;
     let mut module_records = BTreeMap::<String, Vec<Value>>::new();
-    if !record_codecs.is_empty() {
+    if matches!(readers, Readers::Restore(_)) {
         for (record, codec) in std::mem::take(&mut records).into_iter().zip(record_codecs) {
             if let Some(name) = codec {
                 module_records
