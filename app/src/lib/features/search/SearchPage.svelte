@@ -7,6 +7,7 @@
     ScopeOption,
     SearchCommands,
     SearchHint,
+    SearchOpenTarget,
     WikiType,
   } from "../../bridge/search";
   import { t } from "../../i18n/translate";
@@ -44,9 +45,16 @@
     preferences: SearchPreferences;
     hint: SearchHint;
     onback: () => void;
+    onopen: (target: SearchOpenTarget) => void;
   }
 
-  let { commands, preferences = $bindable(), hint, onback }: Props = $props();
+  let {
+    commands,
+    preferences = $bindable(),
+    hint,
+    onback,
+    onopen,
+  }: Props = $props();
 
   // Tần suất chỉ dùng cho mô phỏng tiến độ; P-B29 nhận vòng đời nền thật.
   const SAMPLE_STATUS_INTERVAL_MS = 250;
@@ -87,7 +95,11 @@
   );
   const size = $derived(advanced ? preferences.size : PAGE_SIZES[0]);
   const scope = $derived(
-    scopes.find((option) => option.kind === preferences.scope) ?? scopes[0],
+    (preferences.preferCurrentDraft
+      ? scopes.find((option) => option.kind === "draft")
+      : undefined) ??
+      scopes.find((option) => option.kind === preferences.scope) ??
+      scopes[0],
   );
   const mode = $derived(preferences.override ?? matchMode(query));
   const opposite = $derived(mode === "accented" ? "folded" : "accented");
@@ -104,7 +116,9 @@
         activeFilters.doc_kind.includes(kind),
     ),
   );
-  const wantsWiki = $derived(sources.includes("wiki"));
+  const wantsWiki = $derived(
+    Boolean(commands?.findByName) && sources.includes("wiki"),
+  );
   const searchesDrafts = $derived(
     sources.includes("drafts") && docKinds.length > 0,
   );
@@ -116,7 +130,9 @@
       activeFilters.wiki_type?.length !== 0,
   );
   const chapterCounts = $derived(
-    scope?.kind !== "library" && docKinds.includes("chapter"),
+    scope?.kind !== "library" &&
+      scope?.kind !== "draft" &&
+      docKinds.includes("chapter"),
   );
   const matchSummary = $derived(
     preferences.aliasProfile
@@ -130,7 +146,9 @@
     ].join(" · ") || t("search.summary.no_sources"),
   );
   const options = $derived({
-    source: SOURCES.map((value) => ({
+    source: SOURCES.filter(
+      (value) => value !== "wiki" || commands?.findByName,
+    ).map((value) => ({
       value,
       label: t(`search.source.${value}`),
     })),
@@ -199,6 +217,7 @@
   }
 
   function scopeTitle(option: ScopeOption) {
+    if (option.kind === "draft") return t("search.doc_kind.draft");
     return t(`search.scope.${option.kind}`, { title: option.title });
   }
 
@@ -224,7 +243,7 @@
     const adapter = commands;
     const story = storyId;
     types = [];
-    if (!adapter || !story) return;
+    if (!adapter?.wikiTypes || !story) return;
     let current = true;
     void adapter.wikiTypes(story).then(
       (next) => {
@@ -284,7 +303,7 @@
     const text = query;
     const aliases = preferences.aliasProfile?.aliases;
     const matching = mode;
-    const kinds = activeFilters.doc_kind === undefined ? [] : docKinds;
+    const kinds = docKinds;
     const labels = [...(activeFilters.wiki_type ?? [])];
     const showDrafts = searchesDrafts;
     const showWiki = searchesWiki;
@@ -314,7 +333,7 @@
           })
         : null,
       showWiki && base.storyId
-        ? adapter.findByName({
+        ? adapter.findByName?.({
             scope_id: base.storyId,
             text,
             types: labels,
@@ -387,7 +406,7 @@
   }
 
   async function rebuild() {
-    if (!commands || busyRebuild) return;
+    if (!commands?.searchIndexRebuild || busyRebuild) return;
     busyRebuild = true;
     rebuildOp ??= newOpId();
     try {
@@ -591,7 +610,10 @@
         onchange={(event) => {
           const { value } = event.currentTarget;
           const next = scopes.find((option) => option.kind === value);
-          if (next) preferences.scope = next.kind;
+          if (next) {
+            preferences.scope = next.kind;
+            preferences.preferCurrentDraft = false;
+          }
           editing = undefined;
           resetPosition();
         }}
@@ -609,7 +631,7 @@
               `search.match.${mode}_${preferences.override ? "chosen" : "natural"}`,
             )}
       </span>
-      {#if query}
+      {#if query && (preferences.aliasProfile || opposite === "folded")}
         <button type="button" class="link" onclick={switchMode}>
           {t(
             preferences.aliasProfile
@@ -741,7 +763,7 @@
             else retry += 1;
           }}
         />
-        {#if indexState === "missing" && statusError}
+        {#if indexState === "missing" && statusError && commands?.searchIndexRebuild}
           <Button
             label={t("search.index.build")}
             busy={busyRebuild}
@@ -756,7 +778,7 @@
         {#if emptyState === "rebuilding"}
           <progress aria-label={t("search.index.rebuilding")}></progress>
           <Button label={t("search.back")} onclick={onback} />
-        {:else if emptyState === "missing"}
+        {:else if emptyState === "missing" && commands?.searchIndexRebuild}
           <Button
             variant="primary"
             label={t("search.index.build")}
@@ -912,6 +934,7 @@
         onmentions={useAliases}
         onchapter={showChapter}
         {typeTitle}
+        {onopen}
       />
     {/if}
   </div>

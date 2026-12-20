@@ -7,7 +7,11 @@
   import type { BackupSample } from "../lib/bridge/backup-commands";
   import SettingsPage from "../lib/features/settings/SettingsPage.svelte";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
-  import type { SearchCommands, SearchHint } from "../lib/bridge/search";
+  import type {
+    SearchCommands,
+    SearchHint,
+    SearchOpenTarget,
+  } from "../lib/bridge/search";
   import SearchPage from "../lib/features/search/SearchPage.svelte";
   import { initialSearch } from "../lib/features/search/results";
   import { pickVaultFolder } from "../lib/bridge/vault";
@@ -148,6 +152,7 @@
   let searchPreferences = $state(initialSearch());
   let searchReturn = $state<Route>({ page: "library" });
   let searchHint = $state<SearchHint>({});
+  let searchOpening = $state.raw<SearchOpenTarget | null>(null);
   let lastStudio = $state<Extract<Route, { page: "studio" }> | null>(
     untrack(() => (route.page === "studio" ? route : null)),
   );
@@ -203,6 +208,31 @@
 
   function openDoc(target: DocTarget) {
     navigate({ page: "studio", target });
+  }
+
+  function openSearchResult(opening: SearchOpenTarget) {
+    if (route.page !== "search" || isWindowClosing()) return;
+    searchOpening = opening;
+    openDoc(opening.target);
+  }
+
+  async function openMainFromSnapshot() {
+    const opening = searchOpening;
+    const adapter = searchCommands;
+    if (!opening?.snapshot || !adapter || isWindowClosing()) return;
+    const { target, open } = await adapter.searchTargetResolve({
+      hit: opening.hit,
+      version: "main_tip",
+    });
+    if (
+      searchOpening !== opening ||
+      route.page !== "studio" ||
+      isWindowClosing()
+    )
+      return;
+    if (!open) return target.status;
+    searchOpening = open;
+    routeVersion += 1;
   }
 
   const startupScreens: StartupScreen[] = [];
@@ -269,12 +299,19 @@
       !(route.page === "settings" && settingsReturn.page === "search")
     ) {
       searchReturn = lastStudio ?? route;
+      searchPreferences.preferCurrentDraft = route.page === "studio";
       if (route.page === "studio") searchHint = { target: route.target };
       else if (route.page === "volume")
         searchHint = { storyId: route.storyId, volumeId: route.volumeId };
       else if (route.page === "story") searchHint = { storyId: route.storyId };
       else if (lastStudio) searchHint = { target: lastStudio.target };
     }
+    if (
+      next.page !== "studio" ||
+      next.target.context_id !== searchOpening?.target.context_id ||
+      next.target.doc_id !== searchOpening.target.doc_id
+    )
+      searchOpening = null;
     if (next.page === "studio") lastStudio = next;
     route = next;
     routeVersion += 1;
@@ -621,6 +658,7 @@
       bind:preferences={searchPreferences}
       hint={searchHint}
       onback={() => navigate(searchReturn)}
+      onopen={openSearchResult}
     />
   {:else if route.page === "studio"}
     {#key routeVersion}
@@ -628,6 +666,8 @@
         {commands}
         target={route.target}
         resume={startupResume}
+        {searchOpening}
+        onopenmain={openMainFromSnapshot}
         {libraryHref}
         {notice}
         onacknowledge={dismissNotice}
