@@ -150,7 +150,14 @@ fn write_title(package: &Path, title: &[u8]) {
 }
 
 fn basic_preview(fixture: &Fixture, package: &Path) -> Result<ImportPreview, AppError> {
-    fixture.preview(|vault| vault_import_preview(vault, package, &CodecRegistry::default()))
+    fixture.preview(|vault| {
+        vault_import_preview(
+            vault,
+            package,
+            &CodecRegistry::default(),
+            &RestoreCodecRegistry::default(),
+        )
+    })
 }
 
 // Nghiệm thu P-A18 ca 1: đích ngoài gói được đối chiếu với kho trống.
@@ -356,6 +363,7 @@ fn metered_preview(
             vault,
             package,
             &CodecRegistry::default(),
+            &RestoreCodecRegistry::default(),
             Limits {
                 bytes,
                 files,
@@ -454,4 +462,53 @@ mod zip_cases;
 
 mod receipt_batches;
 
+mod outside_package;
 mod resume;
+
+// Nghiệm thu P-A43 ca 2: chạm hòa giải trước khi lỗi trình đọc che mất.
+#[test]
+fn p_a43_copy_plan_distinguishes_an_object_from_a_revision() {
+    use crate::foundation::n1_vault::package::{RestorePackage, VerifiedPackage};
+
+    use super::{apply::ImportDecision, reconcile::Reconciliation, records::CompareRows};
+
+    let fixture = Fixture::new();
+    let header = serde_json::from_value(manifest(&fixture.package())).unwrap();
+    let id = Uuid::new_v4();
+    let doc = Uuid::new_v4();
+    let revision = json!({
+        "kind": "doc_revision", "id": id, "doc_id": doc, "context_id": Uuid::new_v4(),
+    });
+    let idea = json!({ "kind": "idea", "id": id, "body_revision_id": id });
+    let source = RestorePackage {
+        package: VerifiedPackage {
+            module_ranges: Default::default(),
+            manifest: header,
+            records: vec![json!({ "kind": "doc", "id": doc }), revision.clone()],
+            content: Default::default(),
+            unsupported_codecs: Vec::new(),
+        },
+        manifest_sha256: Default::default(),
+        module_records: [("test_idea".to_owned(), vec![idea.clone()])].into(),
+    };
+    fixture
+        .vault()
+        .read(DbFile::Workspace, |db| {
+            let decisions = [(id, ImportDecision::Copy), (doc, ImportDecision::Copy)].into();
+            let plan = Reconciliation::inspect(
+                db,
+                &source,
+                &decisions,
+                &mut CompareRows::default(),
+                &Default::default(),
+                &|_, _| Uuid::new_v4(),
+            )?;
+            let copied_idea = plan.remap(&idea);
+            let copied_revision = plan.remap(&revision);
+            assert_ne!(copied_idea["id"], idea["id"]);
+            assert_ne!(copied_revision["id"], revision["id"]);
+            assert_ne!(copied_idea["id"], copied_revision["id"]);
+            Ok(())
+        })
+        .unwrap();
+}

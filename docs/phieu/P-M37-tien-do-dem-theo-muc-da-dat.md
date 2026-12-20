@@ -29,6 +29,13 @@ Truyện có 60 Chương: Chương 1 chỉ có mốc `published` (xác nhận th
 - Đếm theo mức đã đạt: Chương có mốc hiện hành ở trạng thái đó hoặc trạng thái sau (`draft_done` < `edited` < `ready` < `published`).
 - «Đã đăng» của một Chương: lần đăng gần nhất ở đích (theo `published_utc_ms`) là `publish` hoặc `republish`, kể cả lần chưa gắn bản; lần gần nhất là `unpublish` thì không đếm. Chương có mốc `published` do tác giả xác nhận mà không có lần đăng nào vẫn đếm (chủ dự án 19/12). Số chưa gắn bản báo riêng (09 M9). Gắn bản sau thì ghi `published` lúc đó bằng revision ở `position` nhỏ nhất của Doc vai main.
 
+**Chốt sau gộp 19/12** (bốn câu hỏi ở duyệt vòng 1 TL trên [#405](https://github.com/nguyenvanhoang0/Lilikan/pull/405), chủ dự án đồng ý 19:46; Chặn trùng giờ còn mở chuyển sang [P-M39](P-M39-tien-do-trung-gio-dang.md)):
+
+1. **Trùng `published_utc_ms`:** so giờ trước; cùng giờ thì sự kiện nối tiếp qua `replaces_publication_id` thắng sự kiện nó thay, trong cùng Chương, ngữ cảnh, ngôn ngữ, đích; hai chuỗi không liên quan giữ khóa phụ `publication_id` giảm dần cho ổn định. Ví dụ: gỡ ID 200 rồi đăng lại ID 10 thay ID 200, cùng 30 ms → «Đã đăng» 1. Mã hiện tại chỉ dùng khóa phụ ID nên ra 0: sửa ở P-M39.
+2. **Mốc N2 độc lập và Ready ở đích:** giữ cả hai kết quả. Chương có mốc `published` độc lập, Ready hiện hành ở đích mặc định, chưa có lịch sử M9 → «Đã đăng» 1, kho của đích 1, bản cập nhật 0.
+3. **Gắn bản chỉ có Doc dịch hoặc Doc phần:** lưu đủ revision theo thứ tự, đổi lần đăng sang đã gắn, giữ nguyên mốc N2 hiện có (hoặc để trống nếu chưa có). Có Doc vai `main` thì chọn Doc `main` ở `position` nhỏ nhất; gắn lần cũ không đè mốc mới hơn.
+4. **Đã đăng v2, Ready v3, rồi gỡ v2:** «Đã đăng» 0, kho 0, ẩn «Bản cập nhật chờ đăng», lịch sử vẫn mở v2. Đăng lại chưa gắn bản → «Đã đăng» 1, báo riêng «Chưa gắn bản», vẫn ẩn cập nhật. Gắn lần đăng lại vào v2 → hiện cập nhật v3; gắn vào v3 → ẩn.
+
 ## Miền hỗ trợ
 
 MHT-02.
@@ -57,7 +64,7 @@ Codec M9 (P-M36); thứ tự revision qua gói (P-A38); giao diện.
 - **Đã xong** Giữ #405 theo quyết định TL 19/12. Giữ mã `7d757f8` để chọn Doc vai `main` trong lượt ghi revision và chỉ dùng mốc độc lập khi chưa có lịch sử M9. Từ #404 tại `e62d691`, lấy phần kiểm thứ tự kho của ca 60/48/32, thu hồi mốc độc lập, gỡ rồi đăng lại và gắn bản, cùng kiểm cảnh báo trước khi gắn Doc `main`. Giữ kiểm số đã đăng sau khi gắn bản của #405.
 - **Kiểm** Cả #404 và #405 đạt CI 5/5 trước khi hợp nhất bộ thử. Bốn ca nghiệm thu đỏ trên mã cũ ở đúng số đếm, thứ tự ghi và vai Doc. Bộ thử kết hợp đạt 16/16 ca M9 tại workspace. Kết quả CI theo #405.
 - **Đã gộp** PR #405 (`15d46c0`), lethihaha Đạt vòng 1 trên `fdaa6a9`, [CI 5/5](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50440636445). PR trùng #404 đã đóng không gộp.
-- **Còn mở** Bốn câu hỏi cho chủ dự án trong báo cáo duyệt vòng 1 của #405. P-M36, P-A38 và phần nối từ P-B44. MHT-02.
+- **Còn mở** Bốn câu hỏi cho chủ dự án trong báo cáo duyệt vòng 1 của #405 (đã chốt 19/12, mục Chốt sau gộp; Chặn trùng giờ sang P-M39). P-M36, P-A38 và phần nối từ P-B44. MHT-02.
 - **Tiêu hao** 2 phiên trên #405. Workspace không cung cấp số đo % hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**

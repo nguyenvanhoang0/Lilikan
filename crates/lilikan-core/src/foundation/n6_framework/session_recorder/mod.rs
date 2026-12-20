@@ -51,13 +51,13 @@ impl Observation {
         i64::from(self.tz_offset_min) * MINUTE_MS
     }
 
-    fn local_ms(self) -> i64 {
-        self.utc_ms + self.offset_ms()
-    }
-
     fn local_day(self) -> i64 {
-        self.local_ms().div_euclid(DAY_MS)
+        local_day(self.utc_ms, self.tz_offset_min)
     }
+}
+
+fn local_day(utc_ms: i64, tz_offset_min: i32) -> i64 {
+    (utc_ms + i64::from(tz_offset_min) * MINUTE_MS).div_euclid(DAY_MS)
 }
 
 /// Phạm vi tác giả chọn lưu cùng hoạt động.
@@ -230,6 +230,7 @@ struct Session {
     last: Observation,
     target: Option<Target>,
     end_reason: Option<EndReason>,
+    active_by_day: BTreeMap<i64, i64>,
 }
 
 impl Session {
@@ -241,6 +242,7 @@ impl Session {
             last: start,
             target,
             end_reason: None,
+            active_by_day: BTreeMap::new(),
         }
     }
 }
@@ -319,14 +321,17 @@ impl Writing {
         let elapsed = end.elapsed_since(start);
         // Biên lịch chia ngày. Số đo của các phần luôn cộng lại đúng thời lượng đơn điệu.
         loop {
-            let midnight = (cursor.local_day() + 1) * DAY_MS - cursor.offset_ms();
+            let day = cursor.local_day();
+            let midnight = (day + 1) * DAY_MS - cursor.offset_ms();
             let end_utc_ms = end.utc_ms.min(midnight);
             let cumulative = apportioned_ms(start.utc_ms, end.utc_ms, end_utc_ms, elapsed);
             let measured_ms = cumulative - assigned;
+            // Cộng theo phần vừa đo để khép phiên vẫn đủ số sau khi dọn quãng.
+            *self.session.active_by_day.entry(day).or_default() += measured_ms;
             let span = match self.span {
                 Some(mut span)
                     if span.end_utc_ms == cursor.utc_ms
-                        && span.start.local_day() == cursor.local_day()
+                        && span.start.local_day() == day
                         && span.target == target =>
                 {
                     span.end_utc_ms = end_utc_ms;

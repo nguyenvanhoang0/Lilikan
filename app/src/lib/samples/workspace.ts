@@ -4,7 +4,7 @@ import type { DocId } from "../types/gen/DocId";
 import type { LibraryId } from "../types/gen/LibraryId";
 import type { StoryId } from "../types/gen/StoryId";
 import type { VolumeId } from "../types/gen/VolumeId";
-import type { KIND } from "../types/gen/codes";
+import { KIND } from "../types/gen/codes";
 import workspace from "./workspace.json";
 
 export interface Story {
@@ -100,5 +100,18 @@ type FixtureJson<T> = T extends string
     ? { [Field in keyof T]: FixtureJson<T[Field]> }
     : T;
 
-const WORKSPACE_JSON: FixtureJson<Workspace> = workspace;
-export const SAMPLE_WORKSPACE = WORKSPACE_JSON as Workspace;
+export const SAMPLE_SCOPE_SHARED_REFS = workspace.scope_shared_refs;
+
+// Hợp đồng đọc Thư viện chỉ mang tham chiếu Doc; các mô-đun đọc danh sách đầy đủ ở trên.
+const WORKSPACE_JSON = {
+  ...workspace,
+  scope_shared_refs: SAMPLE_SCOPE_SHARED_REFS.filter(
+    ({ object_kind }) => object_kind === KIND.doc,
+  ).map(({ using_scope_id, object_id }) => ({
+    using_scope_id,
+    object_id,
+    object_kind: KIND.doc,
+  })),
+} satisfies FixtureJson<Workspace>;
+export const SAMPLE_WORKSPACE = WORKSPACE_JSON as Workspace &
+  Omit<typeof workspace, keyof Workspace>;

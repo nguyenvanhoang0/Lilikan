@@ -259,6 +259,51 @@ impl Fixture {
     fn summary(&self, target: Uuid, language: &str) -> ProgressSummary {
         summarize_progress(&self.vault, self.context_id, language, target).unwrap()
     }
+
+    // V0 chưa có ca dùng gỡ và đăng lại. Ghi hàng như DDL với ID cố định để kiểm phá hòa.
+    fn append_publication(
+        &self,
+        scope: PublicationScope<'_>,
+        id: u128,
+        replaces: Option<Uuid>,
+        kind: &str,
+        now: i64,
+        revision: Option<PublishedRevision>,
+    ) -> Uuid {
+        let id = Uuid::from_u128(id);
+        self.vault
+            .write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "INSERT INTO pub_records (publication_id, context_id, chapter_id, target_id,
+                        language_tag, record_kind, replaces_publication_id, published_utc_ms, unbound)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+                    params![
+                        id.as_bytes(), scope.context_id.to_bytes(), scope.chapter_id.to_bytes(),
+                        scope.target_id.as_bytes(), scope.language_tag, kind,
+                        replaces.as_ref().map(Uuid::as_bytes), now,
+                        kind != "unpublish" && revision.is_none(),
+                    ],
+                )?;
+                if let Some(revision) = revision {
+                    tx.execute(
+                        "INSERT INTO pub_record_revisions (publication_id, position, doc_id, revision_id)
+                         VALUES (?1, 0, ?2, ?3)",
+                        params![id.as_bytes(), revision.doc_id.to_bytes(), revision.revision_id.as_bytes()],
+                    )?;
+                }
+                Ok(())
+            })
+            .unwrap();
+        id
+    }
+
+    fn publication_ids(&self, scope: PublicationScope<'_>) -> Vec<Uuid> {
+        list_publications(&self.vault, scope)
+            .unwrap()
+            .into_iter()
+            .map(|publication| publication.publication_id)
+            .collect()
+    }
 }
 
 // Nghiệm thu P-M24: dựng 60/48/32 và 16 Chương chờ bằng các ca dùng N2 và M9.
@@ -406,6 +451,117 @@ fn counts_the_latest_publication_kind_at_the_requested_target() {
     assert_eq!(summary.published, 1);
     assert!(summary.unbound_publications.is_empty());
     assert_eq!(summary.pending_updates, vec![chapter]);
+}
+
+// Nghiệm thu P-M39: lần đăng lại cùng giờ với lần gỡ được đếm với cả hai thứ tự ID.
+#[test]
+fn counts_same_millisecond_republication_in_both_id_orders() {
+    for (removed_id, republished_id) in [(200, 10), (10, 200)] {
+        let f = Fixture::new();
+        let target = create_target(&f.vault, f.story_id, "Đích", 3).unwrap();
+        let (chapter, rev) = f.chapter();
+        let scope = f.scope(chapter, target, "vi");
+        let published = f.append_publication(scope, 50, None, "publish", 10, Some(rev));
+        let removed =
+            f.append_publication(scope, removed_id, Some(published), "unpublish", 30, None);
+        let republished =
+            f.append_publication(scope, republished_id, Some(removed), "republish", 30, None);
+
+        assert_eq!(
+            f.summary(target, "vi").published,
+            1,
+            "unpublish ID {removed_id}"
+        );
+        assert_eq!(f.publication_ids(scope), [republished, published]);
+    }
+}
+
+// Nghiệm thu P-M39: Ready v3 hiện chờ cập nhật sau khi đăng lại và gắn đúng v2.
+#[test]
+fn shows_pending_update_after_same_millisecond_bound_republication() {
+    let f = Fixture::new();
+    let target = create_target(&f.vault, f.story_id, "Đích", 3).unwrap();
+    let (chapter, rev) = f.chapter();
+    let scope = f.scope(chapter, target, "vi");
+    let published = record_publication(&f.vault, scope, &[rev], 10).unwrap();
+    let next = f.save(rev.doc_id, "Bản v3");
+    confirm_readiness(&f.vault, scope, next, 20).unwrap();
+    let removed = f.append_publication(scope, 200, Some(published), "unpublish", 30, None);
+    f.append_publication(scope, 10, Some(removed), "republish", 30, Some(rev));
+
+    assert_eq!(f.summary(target, "vi").pending_updates, vec![chapter]);
+}
+
+// Nghiệm thu P-M39: độ sâu đứng trước ID, còn hai hàng cùng độ sâu so theo ID.
+#[test]
+fn lists_replacement_before_two_same_millisecond_roots() {
+    let f = Fixture::new();
+    let target = create_target(&f.vault, f.story_id, "Đích", 3).unwrap();
+    let (chapter, _) = f.chapter();
+    let scope = f.scope(chapter, target, "vi");
+    let b = f.append_publication(scope, 300, None, "publish", 30, None);
+    let c = f.append_publication(scope, 200, None, "publish", 30, None);
+    let a = f.append_publication(scope, 100, Some(b), "republish", 30, None);
+
+    assert_eq!(f.publication_ids(scope), [a, b, c]);
+}
+
+// Nghiệm thu P-M39: hai chuỗi độc lập phá hòa bằng ID ở từng độ sâu, ổn định qua hai lần đọc.
+#[test]
+fn orders_independent_same_millisecond_chains_by_id_at_equal_depth() {
+    let f = Fixture::new();
+    let target = create_target(&f.vault, f.story_id, "Đích", 3).unwrap();
+    let (chapter, _) = f.chapter();
+    let scope = f.scope(chapter, target, "vi");
+    let first = f.append_publication(scope, 300, None, "publish", 30, None);
+    let second = f.append_publication(scope, 200, None, "publish", 30, None);
+    let first_replacement = f.append_publication(scope, 10, Some(first), "republish", 30, None);
+    let second_replacement = f.append_publication(scope, 20, Some(second), "republish", 30, None);
+
+    let expected = [second_replacement, first_replacement, first, second];
+    assert_eq!(f.publication_ids(scope), expected);
+    assert_eq!(f.publication_ids(scope), expected);
+}
+
+// Nghiệm thu P-M39: giữ mắt xích gỡ để xếp lịch sử và các lần chưa gắn bản.
+#[test]
+fn orders_by_transitive_depth_through_same_millisecond_unpublication() {
+    let f = Fixture::new();
+    let target = create_target(&f.vault, f.story_id, "Đích", 3).unwrap();
+    let (chapter, _) = f.chapter();
+    let scope = f.scope(chapter, target, "vi");
+    let published = f.append_publication(scope, 50, None, "publish", 30, None);
+    let removed = f.append_publication(scope, 200, Some(published), "unpublish", 30, None);
+    let republished = f.append_publication(scope, 10, Some(removed), "republish", 30, None);
+    let branch = f.append_publication(scope, 100, Some(published), "republish", 30, None);
+    let later = f.append_publication(scope, 1, Some(published), "republish", 40, None);
+
+    let expected = [later, republished, branch, published];
+    assert_eq!(f.summary(target, "vi").unbound_publications, expected);
+    assert_eq!(f.publication_ids(scope), expected);
+}
+
+// Nghiệm thu P-M39: chuỗi vòng của gói sửa tay dừng và mỗi sự kiện chỉ xuất hiện một lần.
+#[test]
+fn returns_finite_order_for_same_millisecond_replacement_cycle() {
+    let f = Fixture::new();
+    let target = create_target(&f.vault, f.story_id, "Đích", 3).unwrap();
+    let (chapter, _) = f.chapter();
+    let scope = f.scope(chapter, target, "vi");
+    let first = f.append_publication(scope, 10, None, "publish", 30, None);
+    let second = f.append_publication(scope, 20, Some(first), "republish", 30, None);
+    let root = f.append_publication(scope, 30, None, "publish", 30, None);
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE pub_records SET replaces_publication_id = ?1 WHERE publication_id = ?2",
+                params![second.as_bytes(), first.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+
+    assert_eq!(f.publication_ids(scope), [second, first, root]);
 }
 
 // Nghiệm thu P-M24: Chương 8/v2 đã đăng, v3 chờ cập nhật; v2 vẫn mở qua đúng revision.

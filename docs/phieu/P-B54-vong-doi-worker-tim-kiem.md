@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-19 16:50 (UTC+07:00)
 - **Ảnh hưởng đến** [P-B29](P-B29-noi-man-tim-lenh-that.md) (#397), đường đóng phiên trong `src-tauri/src/state.rs`, [P-A41](P-A41-mo-lai-kho-ngay-sau-khi-dong.md), nhóm ca b17, b33 (P-B52).
-- **Bản sửa của** [P-B29](P-B29-noi-man-tim-lenh-that.md). Tách theo Dừng vá vòng 3 của #397 (19/12 16:14): worker mới do phiên giữ, khi đóng thì hủy, đóng kênh đánh thức và chờ luồng có thể giữ `Vault`, tức là đổi đường đóng phiên; quy tắc tạm `duyet-pr.md` §1 không áp được. Chủ dự án đồng ý 19/12 16:29.
+- **Bản sửa của** [P-B29](P-B29-noi-man-tim-lenh-that.md). Tách theo Dừng vá vòng 3 của #397 (19/12 16:14): worker mới do phiên giữ, khi đóng thì hủy, đóng kênh đánh thức và chờ luồng có thể giữ `Vault`, tức là đổi đường đóng phiên; quy tắc tạm `duyet-pr.md` §1 không áp được. Chủ dự án đồng ý 19/12 16:29. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#443](https://github.com/nguyenvanhoang0/Lilikan/pull/443), chủ dự án đồng ý 08:46.
 
 - **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A41](P-A41-mo-lai-kho-ngay-sau-khi-dong.md), [P-B29](P-B29-noi-man-tim-lenh-that.md); **Mở khóa** —
@@ -25,27 +25,27 @@ Tác giả ghi Chương rồi tìm ngay: chỉ mục bắt kịp sau commit nh�
 
 1. Worker là của phiên; mỗi lượt bắt kịp giữ `Vault` chỉ trong lượt đó. Đóng phiên: đặt cờ hủy, đóng kênh, chờ luồng có hạn; không ghi vào kho sau khi phiên đã đóng.
 2. Hạn đóng phiên và hạn mở lại giữ nguyên như các ca b17, b33 (hạn sản phẩm không đổi); worker không làm hai nhóm ca này đỏ thêm.
-3. `search_status` vẫn là lệnh đọc, không làm tiến con trỏ; lỗi lượt gần nhất đọc được qua trạng thái.
+3. `search_status` vẫn là lệnh đọc, không làm tiến con trỏ. Lỗi lượt ghi vào chẩn đoán; `updating` vẫn true tới khi bắt kịp (không đổi lệnh, không sửa lõi N5; chủ dự án chọn 19/12 20:38).
 4. Phối hợp P-A41: khi drop handle cuối phải nhả khóa như P-A41 chốt.
 
 ## Bảng ca
 
 | # | Ca | Được |
 |---|---|---|
-| 1 | Ghi rồi tìm ngay | kết quả có nội dung mới sau khi worker bắt kịp |
+| 1 | Ghi rồi tìm ngay | kết quả có nội dung mới sau khi worker bắt kịp. Người kiểm: tìm có dấu và không dấu trên Chương thật (chuyển từ P-B29) |
 | 2 | Đóng kho khi worker đang chạy | kết thúc hoặc hủy, nhả khóa trong hạn b33 |
 | 3 | Đóng rồi mở lại ngay cùng tiến trình | mở được |
 | 4 | Tiến trình khác mở khi phiên còn | `vault.locked` (hồi quy b17) |
-| 5 | Lượt bắt kịp lỗi một lần | trạng thái báo lỗi; lần ghi sau đánh thức lại và xóa lỗi |
+| 5 | Lượt bắt kịp lỗi một lần | có dòng chẩn đoán; `updating` vẫn true; lần ghi sau đánh thức lại và bắt kịp |
 | 6 | 30 lượt CI Windows nhóm b17, b33 | không đỏ thêm so với main |
 
 ## Phạm vi sửa
 
-`src-tauri/src/search/` (worker), `src-tauri/src/state.rs` (chỉ chỗ phiên giữ và đóng worker), bộ thử adapter. Mã worker có sẵn ở nhánh #397 được chuyển sang đây.
+`src-tauri/src/search/` (worker), `src-tauri/src/state.rs` (chỗ phiên giữ và đóng worker; được nhả mutex phiên trước khi gọi `close()` của journal và worker), điểm đánh thức sau commit (`src-tauri/src/editor.rs`, một dòng ở `vault.rs`, `library.rs`), bộ thử adapter. Mã worker cũ ở commit `4e2537a` (`src-tauri/src/search/worker.rs`, Nam gỡ khỏi #397) dùng làm điểm xuất phát.
 
 ## Hợp đồng
 
-Không đổi lệnh. Không SQL, không nghiệp vụ ở adapter.
+Không đổi lệnh. Không SQL, không nghiệp vụ ở adapter. Cỡ lô và hạn chờ đóng worker lấy từ `[tim]` (`lo_cap_nhat_chi_muc`, `cho_dong_worker_tim`, TL thêm 20/12); chạm hạn thì chỉ dừng ở biên lô. Lỗi lượt ghi qua nhật ký chẩn đoán của adapter, có hook đọc trong bộ thử cho ca 5; không chạm N6.
 
 ## Miền hỗ trợ
 

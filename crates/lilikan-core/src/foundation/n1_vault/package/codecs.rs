@@ -6,6 +6,7 @@ use rusqlite::Connection;
 use serde_json::Value;
 use uuid::Uuid;
 
+use super::super::import::ImportConflict;
 use super::manifest::{ExternalEndpoint, valid_codec_name};
 use crate::common::error::AppError;
 
@@ -49,6 +50,12 @@ pub trait PackageCodec: Send + Sync {
         selection: &PackageSelection,
     ) -> Result<ModuleRecords, AppError>;
 
+    /// Các trường tham chiếu có kiểu đích. Giá trị có mặt phải trỏ đến bản ghi
+    /// đúng loại trong gói. Gói sai trả `io.unreadable`.
+    fn reference_targets(&self, _record: &Value) -> &'static [(&'static str, &'static str)] {
+        &[]
+    }
+
     /// Xác thực bản ghi đã biết. Trả `io.unreadable` khi bản ghi sai hợp đồng của codec.
     fn validate(&self, _record: &Value) -> Result<(), AppError> {
         Ok(())
@@ -84,12 +91,41 @@ impl<'a> CodecRegistry<'a> {
     }
 }
 
+/// Đầu mút ngoài gói khai tường minh trong bản ghi mô-đun đã kiểm.
+pub struct ExternalObject {
+    pub id: Uuid,
+    pub kind: String,
+    pub owner_scope_id: Option<Uuid>,
+    pub purged: bool,
+}
+
 /// Codec nạp lại do phần sở hữu cung cấp. Dùng chung giao dịch dựng kho.
 pub trait RestoreCodec: Send + Sync {
     fn name(&self) -> &str;
 
+    /// Các trường tham chiếu có kiểu đích. Giá trị có mặt phải trỏ đến bản ghi
+    /// đúng loại trong gói. Gói sai trả `io.unreadable`.
+    fn reference_targets(&self, _record: &Value) -> &'static [(&'static str, &'static str)] {
+        &[]
+    }
+
     /// Kiểm bản ghi trước khi tạo vùng tạm. Dữ liệu thiếu hoặc sai trả `io.unreadable`.
     fn validate(&self, record: &Value) -> Result<(), AppError>;
+
+    /// Liệt kê đầu mút ngoài gói cần dòng giữ chỗ. Dữ liệu sai trả `io.unreadable`.
+    fn external_objects(&self, _record: &Value) -> Result<Vec<ExternalObject>, AppError> {
+        Ok(Vec::new())
+    }
+
+    /// Kiểm chỉ đọc nhóm gốc trước ánh xạ khi xem trước và trước lô ghi đầu.
+    /// Trả đủ các trường lệch kiểu. Lỗi đọc kho truyền nguyên cho bên gọi.
+    fn check_conflicts(
+        &self,
+        _workspace: &Connection,
+        _records: &[Value],
+    ) -> Result<Vec<ImportConflict>, AppError> {
+        Ok(Vec::new())
+    }
 
     /// Nạp dữ liệu đã kiểm, giữ nguyên ID và thời điểm trong gói.
     fn load(
