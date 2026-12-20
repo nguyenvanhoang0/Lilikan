@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `modules/m08_journey/`, lệnh Hành trình (P-B44), trang Hành trình (P-B49).
 - **Bản sửa của** Không có. Dự kiến đợt 3 (7D bước 3), viết 18/12 sau khi P-M23 gộp. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#449](https://github.com/nguyenvanhoang0/Lilikan/pull/449), chủ dự án đồng ý 10:55 (mục Chốt 20/12).
 
-- **Làn** D · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** D · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** — ([P-C17](P-C17-tong-phien-da-chot-va-do-phu.md) đã gộp 20/12, #461); **Mở khóa** P-B44, P-B49 (dự kiến)
 
 ## Mục lục đọc
@@ -66,7 +66,7 @@ MHT-02, MHT-04 (đồng hồ, múi giờ).
 - [x] Ca đỏ theo Nghiệm thu
 - [x] Tạo, sửa, tạm dừng, đổi chỉ tiêu
 - [x] Đọc tiến độ theo kỳ cho bốn cách đo
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -82,10 +82,21 @@ MHT-02, MHT-04 (đồng hồ, múi giờ).
 - [x] Mục tiêu tuần 3.500 chữ (Thứ Hai–Chủ Nhật): thứ Tư đổi thành 7.000 mặc định → tuần này vẫn 3.500, tuần sau 7.000. Tạm dừng thứ Năm–Thứ Bảy (3 ngày) tuần sau → chỉ tiêu tuần đó 7.000 × 4/7 = 4.000.
 - [x] Tạm dừng rồi tiếp tục: sau mỗi lệnh, `state = 'paused'` đúng khi đoạn đang mở có `paused = 1`.
 - [x] Ngày có 30 phút ghi thủ công cho Truyện A, không có phiên: mục tiêu phút của Truyện A đọc 30; mục tiêu của Truyện B không đổi.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
 Chuỗi ngày (`journey.streak`); ghim mục tiêu lên Thư viện; lệnh Tauri (P-B44); giao diện (P-B49).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước, 8/8 mục phiếu, 1/1 mục Rust. Đọc thêm nghiệp vụ phiếu, #412, #449, Bàn giao P-C17 và DDL N2/N6 để kiểm nguồn dữ liệu. Tra `session_recorder/storage.rs` (cộng và dọn số gộp), `n1_vault/storage/mod.rs` (giao dịch đọc/ghi), `m08_journey/tests.rs` và `milestones.rs` (fixture, kiểm ngày). Đối chiếu danh mục mã/tham số/lỗi/lệnh, SO_HUU, khung Bàn giao, danh sách tự duyệt và mẫu PR.
+- **Đã xong** Tạo, đổi chỉ tiêu, tạm dừng và tiếp tục theo kỳ, giữ các ngày trước mốc cắt. Chỉ tiêu kỳ làm tròn sau khi cộng tỷ lệ các đoạn. Đọc chữ, phút, phiên và Chương theo kỳ từ dữ liệu hiện hành và số gộp cũ. Trạng thái tạm dừng và đoạn hiện hành được ghi cùng giao dịch. [83d3a9e](https://github.com/nguyenvanhoang0/Lilikan/commit/83d3a9e)
+- **Kiểm** 17 ca mới đỏ trước khi sửa hành vi tương ứng, 34/34 ca M8 xanh. `quick_check.py` đạt 6/6. Cargo fmt, clippy, test, bộ kiểm SQLite và hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt. CI commit mã đạt 5/5 sau hai lượt chạy lại Rust Windows. [CI #1458](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50607631330/attempts/3)
+- **Còn mở** Điểm nối lệnh P-B44 và trang Hành trình P-B49.
+- **Tiêu hao** 1 phiên. Phiên không cung cấp số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án**
+
+- **Đoạn chờ khi tạm dừng.** Mục tiêu ngày 500 chữ từ 01/12, hẹn 800 từ 06/12 vào ngày 04/12, rồi tạm dừng vào 05/12. Ngày 06/12 mã đọc 800 chữ và vẫn tạm dừng cho tới khi tác giả tiếp tục. Hợp đồng yêu cầu “giữ đoạn chờ” nhưng chưa quy định cờ `paused` của đoạn đó. Khi tới hẹn, giữ tạm dừng hay tự tiếp tục với 800?
+- **Đồng hồ lùi qua một đoạn.** Mục tiêu 500 chữ từ 01/12, đổi thành 800 từ 05/12 và đã đọc theo 800 ngày đó. Đồng hồ lùi về 04/12, tác giả hẹn 600 từ 06/12. Theo quy tắc đoạn chứa hôm nay và một đoạn chờ, mã coi 05/12 là đoạn chờ, nên 05/12 trở lại 500. Bảng thiếu dấu hiệu đoạn đã từng có hiệu lực. Giữ cách này hay từ chối lượt đổi để giữ 800 cho 05/12?
