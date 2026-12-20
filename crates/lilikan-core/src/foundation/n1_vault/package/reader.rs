@@ -25,6 +25,9 @@ type DecodedContent<'a> = BTreeMap<String, (Value, &'a str)>;
 /// Gói đã xác thực. Tệp của codec chưa hỗ trợ vẫn có trong kê khai gốc.
 #[derive(Debug)]
 pub struct VerifiedPackage {
+    // Giữ vị trí trong danh sách phẳng để đối chiếu UUID không mất bản ghi mô-đun.
+    pub(in crate::foundation::n1_vault) module_ranges:
+        BTreeMap<String, Vec<std::ops::Range<usize>>>,
     pub manifest: PackageManifest,
     pub records: Vec<Value>,
     pub content: BTreeMap<String, Value>,
@@ -312,6 +315,7 @@ fn read_package(
     let mut content = BTreeMap::new();
     let mut used_codecs = BTreeSet::new();
     let mut record_codecs = Vec::new();
+    let mut module_ranges = BTreeMap::<String, Vec<_>>::new();
     for entry in &manifest.files {
         let relative = entry.path.as_str();
         if let Some(name) = &entry.codec {
@@ -324,8 +328,18 @@ fn read_package(
             PackageFileKind::Content | PackageFileKind::Records
         ) && codec.is_none_or(|name| readers.has(name));
         if known_batch {
+            let start = records.len();
             verify_batch(file, entry, &readers, &mut records, &mut content)?;
             record_codecs.resize(records.len(), codec);
+            if matches!(readers, Readers::Capture(_))
+                && let Some(name) = codec
+                && start < records.len()
+            {
+                module_ranges
+                    .entry(name.to_owned())
+                    .or_default()
+                    .push(start..records.len());
+            }
         } else {
             let mut digest = Sha256::new();
             let size = io::copy(&mut BufReader::new(file), &mut digest)
@@ -379,6 +393,7 @@ fn read_package(
     }
     Ok(RestorePackage {
         package: VerifiedPackage {
+            module_ranges,
             records,
             content: content
                 .into_iter()

@@ -8,7 +8,7 @@ use std::{
 
 use rusqlite::{OptionalExtension, Transaction};
 use serde::Serialize;
-use serde_json::Value;
+use serde_json::{Value, json};
 use uuid::Uuid;
 
 use super::{
@@ -144,6 +144,39 @@ pub fn vault_import_with_cancel(
         if first {
             first = false;
             import.committed = committed_items(tx, staged.job_id)?;
+            let accepted = accepted_heads(tx, &staged)?;
+            let plan = Reconciliation::inspect(
+                tx,
+                source,
+                &request.decisions,
+                &mut import.probe,
+                &accepted,
+                &|id, namespace| proof.copy_id(id, namespace),
+            )?;
+            // Kiểm lại ngay tại biên ghi. Lô đã bền không được tự xung đột khi tiếp tục.
+            for (name, records) in &source.module_records {
+                let codec = codecs
+                    .get(name)
+                    .ok_or_else(|| conflict(format!("Restore codec missing: {name}")))?;
+                let mut pending = Vec::new();
+                let group = if import.committed.is_empty() {
+                    records
+                } else {
+                    for record in records {
+                        let id = require_uuid(record, "id")?;
+                        let key = plan.module_receipt_key(name, text(record, "kind")?, id);
+                        if !import.committed.contains_key(&key) {
+                            pending.push(record.clone());
+                        }
+                    }
+                    &pending
+                };
+                if !group.is_empty()
+                    && let Some(first_conflict) = codec.check_conflicts(tx, group)?.first()
+                {
+                    return Err(conflict(json!(first_conflict).to_string()));
+                }
+            }
             import.changed = import.committed.values().any(|item| item.changed());
             import.created_objects = import
                 .committed
@@ -151,7 +184,7 @@ pub fn vault_import_with_cancel(
                 .filter(|(key, item)| key.starts_with("object:") && item.changed())
                 .filter_map(|(_, item)| item.target)
                 .collect();
-            count = import.core(tx, &request.decisions, &proof, &mut assets, now)?;
+            count = import.core(tx, plan, &mut assets, now)?;
             if let Some(count) = NonZeroU32::new(count) {
                 check_references(tx)?;
                 return Ok(JobBatch::More(count));
@@ -165,20 +198,54 @@ pub fn vault_import_with_cancel(
                 .reconciliation
                 .as_ref()
                 .ok_or_else(|| conflict("Missing import reconciliation"))?;
-            let mut changed = false;
-            let mut processed = 0;
+            let mut to_load = Vec::new();
+            let mut outcomes = Vec::new();
             for record in records {
                 let id = require_uuid(record, "id")?;
                 let key = plan.module_receipt_key(name, text(record, "kind")?, id);
+                let mapped = plan.remap_module(record, codec);
                 if let Some(item) = import.committed.get(&key) {
-                    item.require_copy_target(uuid(&plan.remap_module(record, codec), "id"))?;
+                    item.require_copy_target(uuid(&mapped, "id"))?;
                     continue;
                 }
-                let created = import.created_objects.contains(&id);
-                changed |= apply_module(tx, &staged, plan, codec, &key, record, created)?;
-                processed += 1;
+                let target = require_uuid(&mapped, "id")?;
+                let kind = text(&mapped, "kind")?.to_owned();
+                let result = if target != id
+                    || import.created_objects.contains(&id)
+                    || !plan.previously_had_module(record)
+                {
+                    codec.validate(&mapped)?;
+                    to_load.push(mapped);
+                    if target == id {
+                        "take_incoming"
+                    } else {
+                        "copy"
+                    }
+                } else {
+                    match codec.verify(tx, std::slice::from_ref(&mapped)) {
+                        Ok(()) => "reuse",
+                        Err(error) if error.code == "io.unreadable" => {
+                            if plan.record_decision(record) == Some(ImportDecision::KeepLocal) {
+                                "keep_local"
+                            } else {
+                                UNRESOLVED
+                            }
+                        }
+                        Err(error) => return Err(error),
+                    }
+                };
+                outcomes.push((key, result, target, kind));
             }
-            if changed {
+            // Chỉ codec biết thứ tự phụ thuộc. Biên nhận vẫn theo khóa nguồn.
+            if !to_load.is_empty() {
+                codec.load(tx, &to_load)?;
+                codec.verify(tx, &to_load)?;
+            }
+            let processed = outcomes.len();
+            for (key, result, target, kind) in outcomes {
+                receipt_item(tx, staged.job_id, &key, result, Some(target), Some(&kind))?;
+            }
+            if !to_load.is_empty() {
                 signal_index(tx, now)?;
                 import.changed = true;
             }
@@ -261,25 +328,15 @@ struct ImportRun<'a> {
     created_objects: BTreeSet<Uuid>,
 }
 
-impl ImportRun<'_> {
+impl<'a> ImportRun<'a> {
     fn core(
         &mut self,
         tx: &Transaction<'_>,
-        decisions: &BTreeMap<Uuid, ImportDecision>,
-        proof: &ImportProof,
+        plan: Reconciliation<'a>,
         assets: &mut assets::Prepared,
         now: UtcMs,
     ) -> Result<u32, AppError> {
         let source = self.source;
-        let accepted = accepted_heads(tx, self.staged)?;
-        let plan = Reconciliation::inspect(
-            tx,
-            source,
-            decisions,
-            &mut self.probe,
-            &accepted,
-            &|id, namespace| proof.copy_id(id, namespace),
-        )?;
         let mut ordered = source.package.records.iter().collect::<Vec<_>>();
         ordered.sort_by_key(|record| record_order(record["kind"].as_str().unwrap_or_default()));
         let mut rows = RestoreRows::loading(tx);
@@ -434,50 +491,6 @@ impl ImportRun<'_> {
         receipt_item(tx, self.staged.job_id, &key, result, target, Some(kind))?;
         Ok(Some(changed))
     }
-}
-
-fn apply_module(
-    tx: &Transaction<'_>,
-    staged: &StagedImport,
-    plan: &Reconciliation<'_>,
-    codec: &dyn super::super::package::RestoreCodec,
-    key: &str,
-    original: &Value,
-    created_by_job: bool,
-) -> Result<bool, AppError> {
-    let id = require_uuid(original, "id")?;
-    let record = plan.remap_module(original, codec);
-    let target = require_uuid(&record, "id")?;
-    let kind = text(&record, "kind")?;
-    let (result, changed) =
-        if target != id || created_by_job || !plan.previously_had_module(original) {
-            codec.validate(&record)?;
-            codec.load(tx, std::slice::from_ref(&record))?;
-            codec.verify(tx, std::slice::from_ref(&record))?;
-            (
-                if target == id {
-                    "take_incoming"
-                } else {
-                    "copy"
-                },
-                true,
-            )
-        } else {
-            match codec.verify(tx, std::slice::from_ref(&record)) {
-                Ok(()) => ("reuse", false),
-                Err(error) if error.code == "io.unreadable" => (
-                    if plan.record_decision(original) == Some(ImportDecision::KeepLocal) {
-                        "keep_local"
-                    } else {
-                        UNRESOLVED
-                    },
-                    false,
-                ),
-                Err(error) => return Err(error),
-            }
-        };
-    receipt_item(tx, staged.job_id, key, result, Some(target), Some(kind))?;
-    Ok(changed)
 }
 
 fn target_scope(

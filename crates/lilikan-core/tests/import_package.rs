@@ -355,7 +355,13 @@ fn c02_same_package_reuses_every_item() {
         "first import must write business rows"
     );
     let before = business_snapshot(&fixture);
-    let preview = vault_import_preview(&fixture.vault, &package.path, &codecs).unwrap();
+    let preview = vault_import_preview(
+        &fixture.vault,
+        &package.path,
+        &codecs,
+        &RestoreCodecRegistry::default(),
+    )
+    .unwrap();
     assert!(
         preview
             .matches
