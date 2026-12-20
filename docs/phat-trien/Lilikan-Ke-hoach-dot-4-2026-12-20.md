@@ -10,11 +10,16 @@
 
 | Phiếu | Nội dung | Trạng thái |
 |---|---|---|
-| [P-M40](../phieu/P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md) | M6: tạo mệnh đề, đáp án có phiên bản, người tham gia, danh sách, Lưu trữ (MD-01, MD-03) | sẵn sàng |
+| [P-M40](../phieu/P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md) | 8C-1 · M6: tạo mệnh đề, đáp án có phiên bản, người tham gia, danh sách, Lưu trữ (MD-01, MD-03) | sẵn sàng |
+| [P-M41](../phieu/P-M41-menh-de-luot.md) | 8C-2 · M6: lượt, loại lượt, người trong lượt, ngụ ý; migration `m06_prop/0002` (Q1) | chờ P-M40, P-M22 |
+| [P-M42](../phieu/P-M42-quan-he-truc-tiep.md) | 8A-1 · M3: quan hệ trực tiếp, nửa cạnh, khoảng tồn tại; migration `m03_rel/0003` đổi `calendar` thành `world` (Q2) | sẵn sàng |
+| [P-M43](../phieu/P-M43-ddl-du-kien-theo-moc-bo-sung.md) | 9-1 · M7: migration `m07_moc/0002` (cột biên thiếu, CHECK chế độ ↔ cột, `line_id`) (Q3, Q4) | sẵn sàng |
 
-Các phiếu còn lại chưa viết vì vướng một trong bốn chỗ ở §2, hoặc cần phiếu trước gộp. Mã phiếu cấp khi viết; mục dưới dùng nhãn tạm.
+Các phiếu còn lại chưa viết vì cần phiếu trước gộp hoặc TL cần đọc thêm thiết kế (8B-1). Mã phiếu cấp khi viết; mục dưới dùng nhãn tạm.
 
-## 2. Chờ chủ dự án chọn trước khi viết
+## 2. Bốn chỗ đã chốt
+
+**Chủ dự án chốt 20/12 22:03 theo cột «Hướng TL nghiêng».** Q1 vào P-M41 và mục `[m06.prop]` của `danh_muc_ma.toml`; Q2 vào 09 M3 §2 và P-M42; Q3, Q4 vào P-M43.
 
 | # | Chỗ vướng | Nguồn | Chặn | Hướng TL nghiêng |
 |---|---|---|---|---|
