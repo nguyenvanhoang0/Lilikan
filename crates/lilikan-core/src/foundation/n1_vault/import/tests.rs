@@ -500,6 +500,7 @@ fn p_a43_copy_plan_distinguishes_an_object_from_a_revision() {
                 &decisions,
                 &mut CompareRows::default(),
                 &Default::default(),
+                &RestoreCodecRegistry::default(),
                 &|_, _| Uuid::new_v4(),
             )?;
             let copied_idea = plan.remap(&idea);

@@ -26,10 +26,23 @@ pub(super) fn compare(
         let missing_endpoints = missing_endpoints(db, package.manifest.external_endpoints)?;
         let matches = matches(db, &package.records)?;
         let mut conflicts = Vec::new();
+        let source = super::parents::source_kinds(&package.records);
+        let mut child_groups = super::parents::PreviewGroups::default();
+        let mut module_groups = Vec::new();
         for (name, ranges) in package.module_ranges {
             let codec = restore
                 .get(&name)
                 .ok_or_else(|| super::apply::conflict(format!("Restore codec missing: {name}")))?;
+            for range in &ranges {
+                for record in &package.records[range.clone()] {
+                    if let Some(parent) = super::parents::declared_parent(codec, record, &source)? {
+                        child_groups.add(parent, &name, record)?;
+                    }
+                }
+            }
+            module_groups.push((codec, ranges));
+        }
+        for (codec, ranges) in module_groups {
             // Đã ghép UUID xong, chuyển từng nhóm sang codec mà không sao chép JSON.
             let mut records = Vec::new();
             for range in ranges {
@@ -43,6 +56,7 @@ pub(super) fn compare(
             snapshot_commit_seq: package.manifest.snapshot_commit_seq,
             missing_endpoints,
             matches,
+            child_groups: child_groups.finish(),
             unsupported_codecs: package.unsupported_codecs,
         })
     })

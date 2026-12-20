@@ -19,6 +19,7 @@ struct ChildCodec {
     records: Vec<Child>,
     loads: Mutex<Vec<Vec<Value>>>,
     verifies: Mutex<Vec<Vec<Value>>>,
+    cancel_after_verify: Mutex<Option<Arc<AtomicBool>>>,
 }
 
 impl PackageCodec for ChildCodec {
@@ -56,6 +57,30 @@ impl RestoreCodec for ChildCodec {
         ]
     }
 
+    fn import_parent(&self, _: &Value) -> Option<(&'static str, &'static str)> {
+        Some(("doc_id", "doc"))
+    }
+
+    fn load_import(
+        &self,
+        tx: &rusqlite::Transaction<'_>,
+        records: &[Value],
+        context: &ImportLoadContext,
+    ) -> Result<(), AppError> {
+        let parents = records
+            .iter()
+            .map(|record| record["doc_id"].as_str().unwrap().parse::<Uuid>().unwrap())
+            .filter(|id| context.takes_incoming(*id))
+            .collect::<std::collections::BTreeSet<_>>();
+        for parent in parents {
+            tx.execute(
+                "UPDATE test_sources SET active=0 WHERE doc_id=?1",
+                [parent.as_bytes()],
+            )?;
+        }
+        self.load(tx, records)
+    }
+
     fn validate(&self, record: &Value) -> Result<(), AppError> {
         let _: Child = serde_json::from_value(record.clone()).unwrap();
         Ok(())
@@ -74,6 +99,9 @@ impl RestoreCodec for ChildCodec {
         let rows = children(db)?;
         for record in records {
             assert!(rows.contains(&serde_json::from_value(record.clone()).unwrap()));
+        }
+        if let Some(cancel) = self.cancel_after_verify.lock().unwrap().take() {
+            cancel.store(true, Ordering::SeqCst);
         }
         Ok(())
     }
@@ -322,18 +350,45 @@ fn receipt(target: &Fixture, job: Uuid) -> (i64, Value) {
         .unwrap()
 }
 
+fn assert_parent_result(package: &Package, import: &ImportResult, result: &str) {
+    let report = import.status.receipt.as_ref().unwrap();
+    let groups = report["parent_results"].as_array().unwrap();
+    assert_eq!(groups.len(), 1);
+    assert_eq!(groups[0]["kind"], "doc");
+    assert_eq!(groups[0]["id"], package.doc.doc_id.0.to_string());
+    let children = groups[0]["children"].as_array().unwrap();
+    assert_eq!(children.len(), 2);
+    for source in &package.codec.records {
+        let child = children
+            .iter()
+            .find(|child| child["id"] == source.id.to_string())
+            .unwrap();
+        assert_eq!(child["kind"], "test_source");
+        assert_eq!(child["result"], result);
+    }
+}
+
 // Nghiệm thu P-A45 ca 1: Lấy Doc và cả nhóm con, chỉ một nguồn hoạt động.
 #[test]
 fn replaces_the_parent_group_when_taking_incoming() {
     let package = Package::new();
     let (target, local) = package.target(true, false);
-    package
-        .apply(&target, Uuid::new_v4(), Some(ImportDecision::TakeIncoming))
+    let job = Uuid::new_v4();
+    let result = package
+        .apply(&target, job, Some(ImportDecision::TakeIncoming))
         .unwrap();
     let loads = package.codec.loads.lock().unwrap();
     assert_eq!(loads.iter().map(Vec::len).collect::<Vec<_>>(), [2]);
     assert_eq!(*package.codec.verifies.lock().unwrap(), *loads);
     package.assert_incoming(&target, &local);
+    assert_parent_result(&package, &result, "take_incoming");
+    for child in &package.codec.records {
+        assert!(items(&target, job).contains(&(
+            format!("test_sources:test_source:{}", child.id),
+            "take_incoming".to_owned(),
+            Some(*child.id.as_bytes()),
+        )));
+    }
 }
 
 // Nghiệm thu P-A45 ca 2: Giữ Doc máy và dữ liệu con trên máy.
@@ -342,9 +397,10 @@ fn keeps_local_children_without_loading_the_group() {
     let package = Package::new();
     let (target, local) = package.target(true, false);
     let before = head(&target, package.doc);
-    package
+    let result = package
         .apply(&target, Uuid::new_v4(), Some(ImportDecision::KeepLocal))
         .unwrap();
+    assert_parent_result(&package, &result, "keep_local");
     assert!(package.codec.loads.lock().unwrap().is_empty());
     assert_eq!(rows(&target), [local]);
     assert_eq!(head(&target, package.doc), before);
@@ -356,15 +412,10 @@ fn reports_an_undecided_parent_without_loading_children() {
     let package = Package::new();
     let (target, local) = package.target(true, false);
     let before = head(&target, package.doc);
+    let mut writers = CodecRegistry::default();
+    writers.register(&package.codec).unwrap();
     let preview = target
-        .preview(|vault| {
-            vault_import_preview(
-                vault,
-                &package.path,
-                &CodecRegistry::default(),
-                &package.readers(),
-            )
-        })
+        .preview(|vault| vault_import_preview(vault, &package.path, &writers, &package.readers()))
         .unwrap();
     assert!(
         preview
@@ -372,16 +423,38 @@ fn reports_an_undecided_parent_without_loading_children() {
             .iter()
             .any(|row| row.id == package.doc.doc_id.0)
     );
+    assert_eq!(preview.child_groups.len(), 1);
+    let group = &preview.child_groups[0];
+    assert_eq!((&*group.kind, group.id), ("doc", package.doc.doc_id.0));
+    assert_eq!(
+        group
+            .children
+            .iter()
+            .map(|child| child.id)
+            .collect::<std::collections::BTreeSet<_>>(),
+        package.codec.records.iter().map(|child| child.id).collect()
+    );
     let result = package.apply(&target, Uuid::new_v4(), None).unwrap();
     assert!(package.codec.loads.lock().unwrap().is_empty());
     assert_eq!(rows(&target), [local]);
     assert_eq!(head(&target, package.doc), before);
-    assert!(
-        !result.status.receipt.unwrap()["unresolved_items"]
-            .as_array()
-            .unwrap()
-            .is_empty()
+    assert_parent_result(&package, &result, "conflict.state");
+    let expected_key = format!("doc:{}", package.doc.doc_id.0);
+    let report = result.status.receipt.unwrap();
+    let unresolved = report["unresolved_items"].as_array().unwrap();
+    assert_eq!(
+        unresolved
+            .iter()
+            .filter(|item| item["item_key"] == expected_key)
+            .count(),
+        1
     );
+    assert!(unresolved.iter().all(|item| {
+        !item["item_key"]
+            .as_str()
+            .unwrap()
+            .starts_with("test_sources:")
+    }));
 }
 
 // Nghiệm thu P-A45 ca 4: ID con và phiên bản đi theo bản sao Doc.
@@ -390,9 +463,26 @@ fn copies_child_identity_and_only_declared_mapped_references() {
     let package = Package::new();
     let (target, local) = package.target(true, true);
     let job = Uuid::new_v4();
+    let preceding = open_package(&package.path, &CodecRegistry::default())
+        .unwrap()
+        .records
+        .len();
+    let point = "import.after_item_result";
+    let hit = NonZeroUsize::new(preceding + 1).unwrap();
+    let (interrupted, visits) = with_breakpoints(&[(point, hit)], || {
+        package.apply(&target, job, Some(ImportDecision::Copy))
+    })
+    .unwrap();
+    assert!(is_breakpoint(&interrupted.unwrap_err(), point));
+    assert_eq!(visits[point], hit.get());
     let first = package
         .apply(&target, job, Some(ImportDecision::Copy))
         .unwrap();
+    let loads = package.codec.loads.lock().unwrap();
+    assert_eq!(loads.len(), 2);
+    assert_eq!(loads[0], loads[1]);
+    drop(loads);
+    assert_parent_result(&package, &first, "copy");
     let data = rows(&target);
     assert_eq!(data.len(), 3);
     assert!(data.contains(&local));
@@ -505,7 +595,27 @@ fn resumes_after_rolling_back_the_child_batch_with_parent_committed() {
     assert_eq!(items(&target, job).len(), preceding);
     let committed_parent = head(&target, package.doc);
     assert_eq!(committed_parent.1, package.incoming_key);
+    let cancel = Arc::new(AtomicBool::new(false));
+    *package.codec.cancel_after_verify.lock().unwrap() = Some(Arc::clone(&cancel));
+    let codecs = package.readers();
+    let staged = stage_import_package(target.vault(), &package.path, job, &codecs).unwrap();
+    let interrupted = vault_import_with_cancel(
+        target.vault(),
+        staged,
+        &codecs,
+        &package.request(decision),
+        &cancel,
+    )
+    .unwrap_err();
+    assert_eq!(interrupted.code, "op.cancelled");
+    assert_eq!(items(&target, job).len(), preceding + 2);
+    assert_eq!(head(&target, package.doc), committed_parent);
+    package.assert_incoming(&target, &local);
+
+    reopen(&mut target);
+    let loaded_batches = package.codec.loads.lock().unwrap().len();
     let final_result = package.apply(&target, job, decision).unwrap();
+    assert_eq!(package.codec.loads.lock().unwrap().len(), loaded_batches);
     assert_eq!(head(&target, package.doc), committed_parent);
     let uninterrupted_job = Uuid::new_v4();
     package
@@ -539,10 +649,21 @@ fn does_not_load_children_when_parent_take_incoming_is_unresolved() {
         .unwrap();
     assert!(package.codec.loads.lock().unwrap().is_empty());
     assert_eq!(rows(&target), [local]);
-    assert!(
-        !result.status.receipt.unwrap()["unresolved_items"]
-            .as_array()
-            .unwrap()
-            .is_empty()
+    assert_parent_result(&package, &result, "conflict.state");
+    let expected_key = format!("doc:{}", package.doc.doc_id.0);
+    let report = result.status.receipt.unwrap();
+    let unresolved = report["unresolved_items"].as_array().unwrap();
+    assert_eq!(
+        unresolved
+            .iter()
+            .filter(|item| item["item_key"] == expected_key)
+            .count(),
+        1
     );
+    assert!(unresolved.iter().all(|item| {
+        !item["item_key"]
+            .as_str()
+            .unwrap()
+            .starts_with("test_sources:")
+    }));
 }

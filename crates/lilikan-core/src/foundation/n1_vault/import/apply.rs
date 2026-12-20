@@ -14,11 +14,13 @@ use uuid::Uuid;
 use super::{
     super::{
         jobs::{JobBatch, JobPhase, JobRequest, JobStatus},
-        package::{PackageManifest, PackageScope, RestoreCodecRegistry, RestorePackage},
+        package::{
+            PackageManifest, PackageScope, RestoreCodec, RestoreCodecRegistry, RestorePackage,
+        },
         rebuild::rows::RestoreRows,
         storage::{DbFile, Vault},
     },
-    StagedImport, foreign,
+    ImportLoadContext, StagedImport, foreign,
     reconcile::{Reconciliation, apply_head},
     records::{self, CompareRows, Match, require_uuid, text, unreadable, uuid},
     resume::{ImportProof, completed_codec_names, job_status},
@@ -29,8 +31,10 @@ use crate::{
 };
 
 mod assets;
+mod children;
 mod receipts;
 
+use children::{Action, ChildResult, ChildResults, ParentEffects};
 use receipts::{
     CommittedItems, IDENTITY_CONFLICT, UNRESOLVED, accepted_heads, committed_items, complete,
     receipt_item, signal_index,
@@ -132,6 +136,8 @@ pub fn vault_import_with_cancel(
         deferred: Vec::new(),
         committed: CommittedItems::new(),
         created_objects: BTreeSet::new(),
+        parent_effects: ParentEffects::default(),
+        child_results: ChildResults::default(),
     };
     let mut batches = source.module_records.iter();
     let mut first = true;
@@ -151,6 +157,7 @@ pub fn vault_import_with_cancel(
                 &request.decisions,
                 &mut import.probe,
                 &accepted,
+                codecs,
                 &|id, namespace| proof.copy_id(id, namespace),
             )?;
             // Kiểm lại ngay tại biên ghi. Lô đã bền không được tự xung đột khi tiếp tục.
@@ -194,62 +201,7 @@ pub fn vault_import_with_cancel(
             let codec = codecs
                 .get(name)
                 .ok_or_else(|| conflict(format!("Restore codec missing: {name}")))?;
-            let plan = import
-                .reconciliation
-                .as_ref()
-                .ok_or_else(|| conflict("Missing import reconciliation"))?;
-            let mut to_load = Vec::new();
-            let mut outcomes = Vec::new();
-            for record in records {
-                let id = require_uuid(record, "id")?;
-                let key = plan.module_receipt_key(name, text(record, "kind")?, id);
-                let mapped = plan.remap_module(record, codec);
-                if let Some(item) = import.committed.get(&key) {
-                    item.require_copy_target(uuid(&mapped, "id"))?;
-                    continue;
-                }
-                let target = require_uuid(&mapped, "id")?;
-                let kind = text(&mapped, "kind")?.to_owned();
-                let result = if target != id
-                    || import.created_objects.contains(&id)
-                    || !plan.previously_had_module(record)
-                {
-                    codec.validate(&mapped)?;
-                    to_load.push(mapped);
-                    if target == id {
-                        "take_incoming"
-                    } else {
-                        "copy"
-                    }
-                } else {
-                    match codec.verify(tx, std::slice::from_ref(&mapped)) {
-                        Ok(()) => "reuse",
-                        Err(error) if error.code == "io.unreadable" => {
-                            if plan.record_decision(record) == Some(ImportDecision::KeepLocal) {
-                                "keep_local"
-                            } else {
-                                UNRESOLVED
-                            }
-                        }
-                        Err(error) => return Err(error),
-                    }
-                };
-                outcomes.push((key, result, target, kind));
-            }
-            // Chỉ codec biết thứ tự phụ thuộc. Biên nhận vẫn theo khóa nguồn.
-            if !to_load.is_empty() {
-                codec.load(tx, &to_load)?;
-                codec.verify(tx, &to_load)?;
-            }
-            let processed = outcomes.len();
-            for (key, result, target, kind) in outcomes {
-                receipt_item(tx, staged.job_id, &key, result, Some(target), Some(&kind))?;
-            }
-            if !to_load.is_empty() {
-                signal_index(tx, now)?;
-                import.changed = true;
-            }
-            count = item_count(processed)?;
+            count = import.module(tx, codec, name, records, now)?;
             if let Some(count) = NonZeroU32::new(count) {
                 check_references(tx)?;
                 return Ok(JobBatch::More(count));
@@ -281,6 +233,7 @@ pub fn vault_import_with_cancel(
             import.scope_id,
             import.changed,
             now,
+            (&import.child_results, &import.parent_effects),
         )?;
         check_references(tx)?;
         Ok(JobBatch::Done {
@@ -326,9 +279,148 @@ struct ImportRun<'a> {
     deferred: Vec<&'a Value>,
     committed: CommittedItems,
     created_objects: BTreeSet<Uuid>,
+    parent_effects: ParentEffects,
+    child_results: ChildResults,
 }
 
 impl<'a> ImportRun<'a> {
+    fn module(
+        &mut self,
+        tx: &Transaction<'_>,
+        codec: &dyn RestoreCodec,
+        name: &str,
+        records: &[Value],
+        now: UtcMs,
+    ) -> Result<u32, AppError> {
+        let plan = self
+            .reconciliation
+            .as_ref()
+            .ok_or_else(|| conflict("Missing import reconciliation"))?;
+        let mut to_load = Vec::new();
+        let mut outcomes = Vec::new();
+        let mut parent_actions = BTreeMap::new();
+        let mut context = ImportLoadContext::default();
+        let mut module_parents = BTreeMap::new();
+        for record in records
+            .iter()
+            .filter(|record| plan.parent_row(record).is_some())
+        {
+            let id = require_uuid(record, "id")?;
+            let kind = text(record, "kind")?;
+            let key = plan.module_receipt_key(name, kind, id);
+            if let Some(item) = self.committed.get(&key) {
+                self.parent_effects
+                    .observe(plan, record, &key, &item.result);
+            } else {
+                let mapped = plan.remap_module(record, codec);
+                let result = self.standalone_module_result(tx, plan, codec, record, &mapped)?;
+                self.parent_effects.observe(plan, record, &key, result);
+                module_parents.insert((kind, id), result);
+            }
+        }
+        for record in records {
+            let id = require_uuid(record, "id")?;
+            let kind = text(record, "kind")?;
+            let key = plan.module_receipt_key(name, kind, id);
+            let parent = plan.child_parent(kind, id);
+            let mapped = plan.remap_module(record, codec);
+            if let Some(item) = self.committed.get(&key) {
+                item.require_copy_target(uuid(&mapped, "id"))?;
+                if let Some(parent) = parent {
+                    self.child_results.push(ChildResult {
+                        parent,
+                        key,
+                        module: name.to_owned(),
+                        kind: kind.to_owned(),
+                        id,
+                        result: item.result.clone(),
+                        target: item.target,
+                    });
+                }
+                continue;
+            }
+            let mapped_id = require_uuid(&mapped, "id")?;
+            let (result, loads) = if let Some(parent) = parent {
+                let action = match parent_actions.entry(parent) {
+                    std::collections::btree_map::Entry::Occupied(entry) => *entry.get(),
+                    std::collections::btree_map::Entry::Vacant(entry) => {
+                        *entry.insert(self.parent_effects.action(tx, plan, parent)?)
+                    }
+                };
+                if matches!(action, Action::Replace) {
+                    context.take_incoming.insert(plan.remap_object(parent.1));
+                }
+                (action.result(), action.loads())
+            } else {
+                let result = if let Some(&result) = module_parents.get(&(kind, id)) {
+                    result
+                } else {
+                    self.standalone_module_result(tx, plan, codec, record, &mapped)?
+                };
+                (result, matches!(result, "take_incoming" | "copy"))
+            };
+            if loads {
+                codec.validate(&mapped)?;
+                to_load.push(mapped);
+            }
+            let target = (loads || parent.is_none()).then_some(mapped_id);
+            if let Some(parent) = parent {
+                self.child_results.push(ChildResult {
+                    parent,
+                    key: key.clone(),
+                    module: name.to_owned(),
+                    kind: kind.to_owned(),
+                    id,
+                    result: result.to_owned(),
+                    target,
+                });
+            }
+            outcomes.push((key, result, target, kind));
+        }
+        // Chỉ codec biết thứ tự phụ thuộc. Biên nhận vẫn theo khóa nguồn.
+        if !to_load.is_empty() {
+            codec.load_import(tx, &to_load, &context)?;
+            codec.verify(tx, &to_load)?;
+        }
+        let processed = outcomes.len();
+        for (key, result, target, kind) in outcomes {
+            receipt_item(tx, self.staged.job_id, &key, result, target, Some(kind))?;
+        }
+        if !to_load.is_empty() {
+            signal_index(tx, now)?;
+            self.changed = true;
+        }
+        item_count(processed)
+    }
+
+    fn standalone_module_result(
+        &self,
+        tx: &Transaction<'_>,
+        plan: &Reconciliation<'_>,
+        codec: &dyn RestoreCodec,
+        record: &Value,
+        mapped: &Value,
+    ) -> Result<&'static str, AppError> {
+        let id = require_uuid(record, "id")?;
+        if require_uuid(mapped, "id")? != id {
+            return Ok("copy");
+        }
+        if self.created_objects.contains(&id) || !plan.previously_had_module(record) {
+            return Ok("take_incoming");
+        }
+        match codec.verify(tx, std::slice::from_ref(mapped)) {
+            Ok(()) => Ok("reuse"),
+            Err(error) if error.code == "io.unreadable" => {
+                if plan.record_decision(record) == Some(ImportDecision::KeepLocal) {
+                    Ok("keep_local")
+                } else {
+                    Ok(UNRESOLVED)
+                }
+            }
+            Err(error) => Err(error),
+        }
+    }
+
     fn core(
         &mut self,
         tx: &Transaction<'_>,
@@ -415,6 +507,8 @@ impl<'a> ImportRun<'a> {
         };
         if let Some(item) = self.committed.get(&key) {
             item.require_copy_target(target)?;
+            self.parent_effects
+                .observe(plan, original, &key, &item.result);
             return Ok(None);
         }
         let copied = plan.is_copy(original);
@@ -488,6 +582,7 @@ impl<'a> ImportRun<'a> {
         } else {
             UNRESOLVED
         };
+        self.parent_effects.observe(plan, original, &key, result);
         receipt_item(tx, self.staged.job_id, &key, result, target, Some(kind))?;
         Ok(Some(changed))
     }
