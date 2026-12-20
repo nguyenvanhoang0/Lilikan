@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** lệnh Wiki (P-B42), tìm hồ sơ trong Truyện (TK-02), [P-M34](P-M34-codec-goi-wiki.md) (gói mang tham chiếu và dấu nguồn).
 - **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12, 7B bước 1 phạm vi). Chủ dự án đồng ý 19/12 14:14. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#444](https://github.com/nguyenvanhoang0/Lilikan/pull/444), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26.
 
-- **Làn** D · **Bước** Đợt 3 (3b) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M34](P-M34-codec-goi-wiki.md) (cùng thư mục `m02_wiki`, đang làm) ([P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md), [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md) đã gộp); **Mở khóa** P-B42 (dự kiến)
+- **Làn** D · **Bước** Đợt 3 (3b) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M34](P-M34-codec-goi-wiki.md) đã gộp 20/12 #399, [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md), [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md) đã gộp); **Mở khóa** P-B42 (dự kiến)
 
 ## Mục lục đọc
 
