@@ -12,6 +12,10 @@ use super::invalid;
 
 pub(in crate::foundation::n1_vault) const OBJECTS: &str = "object";
 
+pub(in crate::foundation::n1_vault) fn record_uuid(record: &Value, field: &str) -> Option<Uuid> {
+    Uuid::parse_str(record[field].as_str()?).ok()
+}
+
 pub(in crate::foundation::n1_vault) enum ObjectOwner {
     Library,
     Field(&'static str),

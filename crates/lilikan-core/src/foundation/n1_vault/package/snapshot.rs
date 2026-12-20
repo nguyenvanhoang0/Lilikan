@@ -9,6 +9,7 @@ use uuid::Uuid;
 use super::{
     CodecRegistry, HistoryPolicy, Observer, PackageScope, Phase,
     codecs::PackageSelection,
+    identity::record_uuid,
     manifest::{ExternalEndpoint, asset_path, codec_directory},
 };
 use crate::common::error::AppError;
@@ -305,10 +306,6 @@ fn verify_module_objects(
         }
     }
     Ok(())
-}
-
-fn record_uuid(row: &Value, field: &str) -> Option<Uuid> {
-    Uuid::parse_str(row[field].as_str()?).ok()
 }
 
 fn collect_external_endpoints(

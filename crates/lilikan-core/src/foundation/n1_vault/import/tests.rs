@@ -474,7 +474,7 @@ fn p_a43_copy_plan_distinguishes_an_object_from_a_revision() {
     let source = RestorePackage {
         package: VerifiedPackage {
             manifest: header,
-            records: vec![revision.clone()],
+            records: vec![json!({ "kind": "doc", "id": doc }), revision.clone()],
             content: Default::default(),
             unsupported_codecs: Vec::new(),
         },
@@ -493,7 +493,11 @@ fn p_a43_copy_plan_distinguishes_an_object_from_a_revision() {
                 &Default::default(),
                 &|_, _| Uuid::new_v4(),
             )?;
-            assert_ne!(plan.remap(&idea)["id"], plan.remap(&revision)["id"]);
+            let copied_idea = plan.remap(&idea);
+            let copied_revision = plan.remap(&revision);
+            assert_ne!(copied_idea["id"], idea["id"]);
+            assert_ne!(copied_revision["id"], revision["id"]);
+            assert_ne!(copied_idea["id"], copied_revision["id"]);
             Ok(())
         })
         .unwrap();

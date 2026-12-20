@@ -1,4 +1,10 @@
-use std::num::NonZeroUsize;
+use std::{
+    num::NonZeroUsize,
+    sync::{
+        Arc,
+        atomic::{AtomicBool, AtomicUsize, Ordering},
+    },
+};
 
 use rusqlite::{Connection, Transaction, params};
 use serde_json::{Value, json};
@@ -8,11 +14,15 @@ use super::*;
 use crate::{
     common::{
         breakpoint::{is_breakpoint, with_breakpoints},
-        id::OpId,
+        id::{ContextId, DocId, OpId},
     },
     foundation::{
         n1_vault::{
-            import::{ImportDecision, ImportRequest, stage_import_package, vault_import},
+            import::{
+                ImportDecision, ImportRequest, stage_import_package, vault_import,
+                vault_import_with_cancel,
+            },
+            jobs::JobPhase,
             package::{
                 CaptureRequest, CodecRegistry, HistoryPolicy, ModuleRecords, PackageCodec,
                 PackageScope, PackageSelection, capture_package, open_package,
@@ -21,6 +31,8 @@ use crate::{
         n2_library::{
             LibChapterCreateReq, LibStoryCreateReq, lib_chapter_create, lib_story_create,
         },
+        n3_editor::Editor,
+        n4_versions::{VerCreateReq, VerRestoreReq, prune_history, ver_create, ver_restore},
     },
 };
 
@@ -243,15 +255,8 @@ fn p_a43_restores_an_idea_and_body_revision_with_the_same_uuid() {
     );
 }
 
-// Nghiệm thu P-A43 ca 2: Copy qua vùng tạm và kiểm tham chiếu thân đã đổi.
-#[test]
-fn p_a43_copies_the_idea_and_body_revision_to_distinct_ids() {
-    let root = Fixture::new();
-    let source = Source::new(&root);
-    let idea = source.idea(source.revision, source.revision);
-    let path = source.capture(&root, &writers(&idea)).unwrap();
-    let target_path = root.0.join("receiver");
-    let target = Vault::open(&target_path).unwrap();
+fn receiver(path: &Path) -> Vault {
+    let target = Vault::open(path).unwrap();
     target.write(DbFile::Workspace, |tx| {
         let version: i64 = tx.pragma_query_value(None, "user_version", |row| row.get(0))?;
         tx.execute(
@@ -261,16 +266,28 @@ fn p_a43_copies_the_idea_and_body_revision_to_distinct_ids() {
         )?;
         Ok(())
     }).unwrap();
+    target
+}
+
+fn copy_request(idea: Uuid, doc: Uuid) -> ImportRequest {
+    ImportRequest {
+        decisions: [(idea, ImportDecision::Copy), (doc, ImportDecision::Copy)].into(),
+        ..Default::default()
+    }
+}
+
+// Nghiệm thu P-A43 ca 2: Copy qua vùng tạm và kiểm tham chiếu thân đã đổi.
+#[test]
+fn p_a43_copies_the_idea_and_body_revision_to_distinct_ids() {
+    let root = Fixture::new();
+    let source = Source::new(&root);
+    let idea = source.idea(source.revision, source.revision);
+    let path = source.capture(&root, &writers(&idea)).unwrap();
+    let target_path = root.0.join("receiver");
+    let target = receiver(&target_path);
     let codecs = readers(&idea);
     let job = Uuid::new_v4();
-    let request = ImportRequest {
-        decisions: [
-            (idea.id, ImportDecision::Copy),
-            (source.doc, ImportDecision::Copy),
-        ]
-        .into(),
-        ..Default::default()
-    };
+    let request = copy_request(idea.id, source.doc);
     let first_module_item = open_package(&path, &CodecRegistry::default())
         .unwrap()
         .records
@@ -388,4 +405,208 @@ fn p_a43_rejects_a_body_reference_to_an_idea_instead_of_a_revision() {
     assert_eq!(error.code, "io.unreadable");
     assert!(error.detail.unwrap().contains("doc_revision"));
     assert_eq!(restore.registry().registered(), 0);
+}
+
+fn context_id(vault: &Vault, doc: Uuid) -> ContextId {
+    vault
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT context_id FROM doc_heads WHERE doc_id = ?1",
+                [doc.as_bytes()],
+                |row| Ok(ContextId::from_bytes(row.get(0)?)),
+            )?)
+        })
+        .unwrap()
+}
+
+fn restore_revision(
+    vault: &Vault,
+    doc: Uuid,
+    expected: Uuid,
+    source: Uuid,
+    op_id: OpId,
+    now: i64,
+) -> Uuid {
+    let editor = Editor::new(Vault::open(vault.directory()).unwrap());
+    ver_restore(
+        &editor,
+        VerRestoreReq {
+            op_id,
+            context_id: context_id(vault, doc),
+            doc_id: DocId(doc),
+            expected_rev: expected,
+            source_revision_id: source,
+        },
+        now,
+    )
+    .unwrap()
+    .revision_id
+}
+
+fn version_source_pins(vault: &Vault) -> Vec<Uuid> {
+    vault.read(DbFile::Workspace, |db| {
+        let mut stmt = db.prepare(
+            "SELECT reason_ref FROM doc_pins WHERE reason_part = 'n4' AND reason_code = 'version_source' ORDER BY reason_ref",
+        )?;
+        let pins = stmt.query_map([], |row| Ok(Uuid::from_bytes(row.get(0)?)))?
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(pins)
+    }).unwrap()
+}
+
+fn copy_with_committed_module_cancellation(
+    target: Vault,
+    path: &Path,
+    job: Uuid,
+    codecs: &RestoreCodecRegistry<'_>,
+    request: &ImportRequest,
+) -> Vault {
+    let staged = stage_import_package(&target, path, job, codecs).unwrap();
+    let cancel = Arc::new(AtomicBool::new(false));
+    let cancel_at_commit = Arc::clone(&cancel);
+    let commits = AtomicUsize::new(0);
+    target
+        .write(DbFile::Workspace, |tx| {
+            tx.execute("CREATE TEMP TABLE cancel_pin_import (value INTEGER)", [])?;
+            tx.commit_hook(Some(move || {
+                // Cài hook, đưa job vào hàng, bắt đầu, lô lõi, rồi lô mô-đun.
+                if commits.fetch_add(1, Ordering::SeqCst) == 4 {
+                    cancel_at_commit.store(true, Ordering::SeqCst);
+                }
+                false
+            }))?;
+            Ok(())
+        })
+        .unwrap();
+    let error = vault_import_with_cancel(&target, staged, codecs, request, &cancel).unwrap_err();
+    assert_eq!(error.code, "op.cancelled");
+    assert_eq!(target.job_status(job).unwrap().phase, JobPhase::Cancelled);
+    let before = stored_idea(&target);
+    let destination = target.directory().to_owned();
+    drop(target);
+    let target = Vault::open(destination).unwrap();
+    let staged = stage_import_package(&target, path, job, codecs).unwrap();
+    assert_eq!(
+        vault_import(&target, staged, codecs, request)
+            .unwrap()
+            .status
+            .phase,
+        JobPhase::Done
+    );
+    assert_eq!(stored_idea(&target), before);
+    target
+}
+
+fn assert_copied_restore_pin(shared: bool, cancel: bool) {
+    let root = Fixture::new();
+    let source = Source::new(&root);
+    let revision = restore_revision(
+        &source.vault,
+        source.doc,
+        source.revision,
+        source.revision,
+        OpId::new(),
+        3,
+    );
+    let id = if shared { revision } else { Uuid::new_v4() };
+    let idea = source.idea(id, revision);
+    let path = source.capture(&root, &writers(&idea)).unwrap();
+    let codecs = readers(&idea);
+    let target = receiver(&root.0.join("receiver"));
+    let request = copy_request(id, source.doc);
+    let job = Uuid::new_v4();
+    let target = if cancel {
+        copy_with_committed_module_cancellation(target, &path, job, &codecs, &request)
+    } else {
+        let staged = stage_import_package(&target, &path, job, &codecs).unwrap();
+        assert_eq!(
+            vault_import(&target, staged, &codecs, &request)
+                .unwrap()
+                .status
+                .phase,
+            JobPhase::Done
+        );
+        target
+    };
+    let (_, doc, restored, _) = stored_idea(&target);
+    assert_ne!(restored, revision);
+    prune_history(&target, 4).unwrap();
+    let active = version_source_pins(&target);
+    let next = restore_revision(&target, doc, restored, restored, OpId::new(), 5);
+    prune_history(&target, 6).unwrap();
+    assert_eq!(
+        (active, version_source_pins(&target)),
+        (vec![restored], vec![next])
+    );
+}
+
+// Nghiệm thu P-A43 vòng 1, B1: hủy sau lô mô-đun đã commit rồi nhập tiếp.
+#[test]
+fn p_a43_review_copies_and_releases_restore_pin_after_resume() {
+    assert_copied_restore_pin(true, true);
+}
+
+// Nghiệm thu P-A43 vòng 1, B1: nhập liền mạch và đối chứng ID khác nhau.
+#[test]
+fn p_a43_review_copies_and_releases_restore_pin_without_interruption() {
+    assert_copied_restore_pin(false, false);
+    assert_copied_restore_pin(true, false);
+}
+
+// Nghiệm thu P-A43 vòng 1: phiên bản và revision khôi phục chia UUID nhưng ghim có nguồn khác nhau.
+#[test]
+fn p_a43_review_keeps_version_source_pin_when_restore_pin_is_released() {
+    let root = Fixture::new();
+    let source = Source::new(&root);
+    let op_id = OpId::new();
+    let version = ver_create(
+        &source.vault,
+        VerCreateReq {
+            op_id,
+            context_id: context_id(&source.vault, source.doc),
+            doc_id: DocId(source.doc),
+            expected_rev: source.revision,
+            source_revision_id: None,
+            label: None,
+        },
+        3,
+    )
+    .unwrap();
+    let restore = restore_revision(
+        &source.vault,
+        source.doc,
+        version.revision_id,
+        version.revision_id,
+        op_id,
+        4,
+    );
+    assert_eq!(version.version_id, restore);
+    let idea = source.idea(Uuid::new_v4(), restore);
+    let path = source.capture(&root, &writers(&idea)).unwrap();
+    let target = receiver(&root.0.join("receiver"));
+    let codecs = readers(&idea);
+    let staged = stage_import_package(&target, &path, Uuid::new_v4(), &codecs).unwrap();
+    vault_import(&target, staged, &codecs, &copy_request(idea.id, source.doc)).unwrap();
+    let (_, doc, restored, _) = stored_idea(&target);
+    let copied_version = target
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT version_id FROM doc_revisions WHERE revision_id = ?1",
+                [restored.as_bytes()],
+                |row| Ok(Uuid::from_bytes(row.get(0)?)),
+            )?)
+        })
+        .unwrap();
+    assert_ne!(copied_version, restored);
+    let before = version_source_pins(&target);
+    let next = restore_revision(&target, doc, restored, restored, OpId::new(), 5);
+    prune_history(&target, 6).unwrap();
+    let mut expected_before = vec![copied_version, restored];
+    expected_before.sort();
+    let mut expected_after = vec![copied_version, next];
+    expected_after.sort();
+    assert_eq!(
+        (before, version_source_pins(&target)),
+        (expected_before, expected_after)
+    );
 }

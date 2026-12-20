@@ -16,6 +16,7 @@ use crate::{
     },
 };
 
+pub(super) use super::super::package::identity::record_uuid as uuid;
 use super::super::package::identity::{ObjectOwner, object_owner};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -364,12 +365,6 @@ pub(super) fn object_exists(db: &Connection, id: Uuid) -> Result<bool, AppError>
         [id.as_bytes()],
         |row| row.get(0),
     )?)
-}
-
-pub(super) fn uuid(record: &Value, key: &str) -> Option<Uuid> {
-    record[key]
-        .as_str()
-        .and_then(|value| Uuid::parse_str(value).ok())
 }
 
 pub(super) fn require_uuid(record: &Value, key: &str) -> Result<Uuid, AppError> {

@@ -69,11 +69,11 @@ Codec mô-đun; thứ tự nạp (P-A42); đối tượng ngoài gói (P-A44).
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục Bắt đầu + 3/3 mục phiếu + 1/1 mục Rust + 5/5 mục Tiếp tục. Đọc thêm mẫu PR, khung Bàn giao và danh sách tự duyệt để kết phiên. Đối chiếu #394, #423, #426, hai quyết định trên #428 và Điểm nối P-A25. Tra danh mục và DDL cho kiểu đích. Đọc các đoạn `package/{reader.rs,codecs.rs,snapshot.rs}` và `rebuild/{payload.rs,restore.rs}` cho luồng gói, `import/{apply.rs,preview.rs,reconcile.rs,records.rs,resume.rs}` và `apply/receipts.rs` cho Copy và tiếp tục lượt nhập. Tra bộ thử D03 và điểm ngắt nhập để đặt ca.
-- **Đã xong** Trình đọc và bộ dựng dùng chung bảng quy tắc tạo dòng `objects`. Bản chụp phân biệt loại khi kiểm bản ghi mô-đun và đầu mút. Codec giả khai báo đích `doc_revision` cho tham chiếu thân. Copy tra theo không gian và UUID, giữ kiểu `ImportRequest.decisions` và cách cấp ID của lượt nhập cũ. Codec chưa khai báo chỉ đổi tham chiếu cũ khi UUID xác định duy nhất một đích.
-- **Kiểm** Ca 1, 2 và 5 đỏ trên mã cũ tại trình đọc hoặc hòa giải. Ca 3, 4 và D03 là hồi quy. Ca 2 đã chạm điểm ngắt ở lô mô-đun, mở lại kho và kiểm cùng revision thân đã commit. Bộ Rust, kiểm tài liệu và hợp đồng, ba lệnh `pnpm` và mọi `tools/check_*.py` đạt. CI hiện trên [PR #428](https://github.com/nguyenvanhoang0/Lilikan/pull/428).
-- **Còn mở** P-M32 chạy lại B1 với M1 thật. Theo dõi CI trên PR.
-- **Tiêu hao** Hai phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+- **Đã đọc** 6/6 mục bước + 3/3 mục phiếu và báo cáo duyệt mới nhất. Đọc thêm đoạn 17 §7.4 bước 3, P-A25 Bất biến 2 và dòng ghim D03 để đối chiếu đích nội bộ của Copy. Tra `n4_versions/{restore.rs,create.rs,retention/storage.rs}` để xác định hai đích và lúc bỏ ghim. Tra `import/tests/resume.rs` để đặt ca hủy sau commit.
+- **Đã xong** N1 giải `doc_pin.reason_ref` cho ghim `version_source` của N4 theo bản ghi đích trong gói. Phiên bản ghi rõ revision nguồn nên giữ đúng ghim tạo phiên bản khi UUID cũng xuất hiện ở revision khôi phục. Bộ thử hòa giải có Doc nguồn và so cả hai ID với ID gốc. Chụp và nhập dùng chung hàm đọc UUID.
+- **Kiểm** `cargo test -q -p lilikan-core p_a43_review_ --offline -- --nocapture` đỏ 3/3 trước sửa. Hai lượt Copy dùng UUID chung giữ ghim nguồn thừa sau dọn. Ca kề bên thấy cả ghim phiên bản và ghim khôi phục giữ cùng ID nguồn. Sau sửa, 10 phép thử `p_a43_` đều xanh. Ca hủy xác nhận lô mô-đun đã commit trước khi mở lại. Bộ Rust, hai bộ kiểm đặc tả, ba lệnh `pnpm` và mọi `tools/check_*.py` đạt.
+- **Còn mở** P-M32 chạy lại ca M1 thật sau khi PR gộp.
+- **Tiêu hao** Ba phiên. Chưa có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 

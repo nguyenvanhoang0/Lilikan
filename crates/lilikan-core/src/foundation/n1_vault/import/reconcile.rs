@@ -35,6 +35,7 @@ pub(super) struct Reconciliation<'a> {
     library_aliases: BTreeMap<RecordKey<'static>, Uuid>,
     namespaces: BTreeMap<Uuid, BTreeSet<&'a str>>,
     ledger_kinds: BTreeSet<&'a str>,
+    version_source_targets: BTreeMap<(Uuid, Option<Uuid>), &'a str>,
     chapters: BTreeMap<Uuid, Uuid>,
     blocked_docs: BTreeSet<Uuid>,
     changed_heads: BTreeMap<Uuid, BTreeSet<Uuid>>,
@@ -105,6 +106,7 @@ impl<'a> Reconciliation<'a> {
             library_aliases: library_aliases(db, records)?,
             namespaces,
             ledger_kinds,
+            version_source_targets: records.iter().filter_map(version_source_target).collect(),
             chapters,
             blocked_docs: BTreeSet::new(),
             changed_heads: BTreeMap::new(),
@@ -250,6 +252,20 @@ impl<'a> Reconciliation<'a> {
         let id = uuid(record, field)?;
         if field == record_id_field(kind) {
             return Some((namespace(kind, &self.ledger_kinds), id));
+        }
+        if module_targets.is_none()
+            && kind == "doc_pin"
+            && field == "reason_ref"
+            && record["reason_part"] == "n4"
+            && record["reason_code"] == "version_source"
+        {
+            let source = uuid(record, "revision_id")?;
+            // Cặp phiên bản và mốc nguồn xác định ghim tạo bản. Ghim còn lại trỏ mốc khôi phục.
+            let target = self
+                .version_source_targets
+                .get(&(id, Some(source)))
+                .or_else(|| self.version_source_targets.get(&(id, None)))?;
+            return Some((namespace(target, &self.ledger_kinds), id));
         }
         let target = match module_targets {
             Some(targets) => targets
@@ -571,6 +587,16 @@ fn record_key<'a>(record: &'a Value, ledger_kinds: &BTreeSet<&str>) -> Option<Re
         namespace(kind, ledger_kinds),
         uuid(record, record_id_field(kind))?,
     ))
+}
+
+fn version_source_target(record: &Value) -> Option<((Uuid, Option<Uuid>), &str)> {
+    let kind = record["kind"].as_str()?;
+    let source = match kind {
+        "doc_version" => Some(uuid(record, "source_revision_id")?),
+        "doc_revision" if record["save_kind"] == "restore" => None,
+        _ => return None,
+    };
+    Some(((uuid(record, "id")?, source), kind))
 }
 
 fn only_namespace<'a>(kinds: &BTreeSet<&'a str>) -> Option<&'a str> {
