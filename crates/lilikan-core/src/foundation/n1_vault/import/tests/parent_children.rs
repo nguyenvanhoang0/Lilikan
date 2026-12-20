@@ -1,14 +1,19 @@
 use super::*;
 use crate::{
     common::id::{ContextId, StoryId},
-    foundation::n3_editor::{DocTarget, EdDocOpenReq, EdDocSaveReq, Editor, SaveKind},
+    foundation::{
+        n3_editor::{DocTarget, EdDocOpenReq, EdDocSaveReq, Editor, SaveKind},
+        n4_versions::{VerCreateReq, ver_create},
+    },
 };
 
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 struct Child {
     id: Uuid,
     doc_id: Uuid,
+    context_id: Uuid,
     version_id: Uuid,
+    historical_version_id: Uuid,
     source_id: Uuid,
     note: String,
     active: bool,
@@ -52,7 +57,9 @@ impl RestoreCodec for ChildCodec {
     fn reference_targets(&self, _: &Value) -> &'static [(&'static str, &'static str)] {
         &[
             ("doc_id", "doc"),
+            ("context_id", "context"),
             ("version_id", "doc_version"),
+            ("historical_version_id", "doc_version"),
             ("source_id", "story"),
         ]
     }
@@ -67,15 +74,16 @@ impl RestoreCodec for ChildCodec {
         records: &[Value],
         context: &ImportLoadContext,
     ) -> Result<(), AppError> {
-        let parents = records
+        let groups = records
             .iter()
-            .map(|record| record["doc_id"].as_str().unwrap().parse::<Uuid>().unwrap())
-            .filter(|id| context.takes_incoming(*id))
+            .map(|record| serde_json::from_value::<Child>(record.clone()).unwrap())
+            .filter(|row| context.takes_incoming(row.doc_id))
+            .map(|row| (row.doc_id, row.context_id, row.version_id))
             .collect::<std::collections::BTreeSet<_>>();
-        for parent in parents {
+        for (doc, context, version) in groups {
             tx.execute(
-                "UPDATE test_sources SET active=0 WHERE doc_id=?1",
-                [parent.as_bytes()],
+                "UPDATE test_sources SET active=0 WHERE doc_id=?1 AND context_id=?2 AND version_id=?3",
+                params![doc.as_bytes(), context.as_bytes(), version.as_bytes()],
             )?;
         }
         self.load(tx, records)
@@ -109,11 +117,13 @@ impl RestoreCodec for ChildCodec {
 
 fn insert_child(db: &Connection, child: &Child) -> rusqlite::Result<()> {
     db.execute(
-        "INSERT INTO test_sources VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+        "INSERT INTO test_sources VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
         params![
             child.id.as_bytes(),
             child.doc_id.as_bytes(),
+            child.context_id.as_bytes(),
             child.version_id.as_bytes(),
+            child.historical_version_id.as_bytes(),
             child.source_id.as_bytes(),
             child.note,
             child.active
@@ -129,20 +139,23 @@ fn children(db: &Connection) -> rusqlite::Result<Vec<Child>> {
             Ok(Child {
                 id: Uuid::from_bytes(row.get(0)?),
                 doc_id: Uuid::from_bytes(row.get(1)?),
-                version_id: Uuid::from_bytes(row.get(2)?),
-                source_id: Uuid::from_bytes(row.get(3)?),
-                note: row.get(4)?,
-                active: row.get(5)?,
+                context_id: Uuid::from_bytes(row.get(2)?),
+                version_id: Uuid::from_bytes(row.get(3)?),
+                historical_version_id: Uuid::from_bytes(row.get(4)?),
+                source_id: Uuid::from_bytes(row.get(5)?),
+                note: row.get(6)?,
+                active: row.get(7)?,
             })
         })?
         .collect()
 }
 
 struct Package {
-    _source: Fixture,
+    source: Fixture,
     base: PathBuf,
     path: PathBuf,
     doc: DocTarget,
+    base_version: Uuid,
     incoming_key: String,
     codec: ChildCodec,
 }
@@ -190,7 +203,9 @@ impl Package {
                 .map(|active| Child {
                     id: Uuid::new_v4(),
                     doc_id: doc.doc_id.0,
+                    context_id: doc.context_id.0,
                     version_id,
+                    historical_version_id: version_id,
                     source_id: story_id,
                     note: doc.doc_id.0.to_string(),
                     active,
@@ -202,13 +217,47 @@ impl Package {
         writers.register(&codec).unwrap();
         let path = capture(&source, story_id, &writers);
         Self {
-            _source: source,
+            source,
             base,
             path,
             doc,
+            base_version: version_id,
             incoming_key,
             codec,
         }
+    }
+
+    fn with_cross_version() -> Self {
+        let mut package = Self::new();
+        let version = ver_create(
+            package.source.vault(),
+            VerCreateReq {
+                op_id: OpId::new(),
+                context_id: package.doc.context_id,
+                doc_id: package.doc.doc_id,
+                expected_rev: head(&package.source, package.doc).0,
+                source_revision_id: None,
+                label: None,
+            },
+            30,
+        )
+        .unwrap()
+        .version_id;
+        assert_ne!(version, package.base_version);
+        edit(&package.source, package.doc, "Version two");
+        package.incoming_key = head(&package.source, package.doc).1;
+        for child in &mut package.codec.records {
+            child.version_id = version;
+            child.historical_version_id = version;
+        }
+        let mut writers = CodecRegistry::default();
+        writers.register(&package.codec).unwrap();
+        package.path = capture(
+            &package.source,
+            package.codec.records[0].source_id,
+            &writers,
+        );
+        package
     }
 
     fn target(&self, existing: bool, collide: bool) -> (Fixture, Child) {
@@ -219,6 +268,8 @@ impl Package {
             local.id = Uuid::new_v4();
         }
         local.note = "Local".into();
+        local.version_id = self.base_version;
+        local.historical_version_id = self.base_version;
         if existing {
             receive(
                 &target,
@@ -235,7 +286,9 @@ impl Package {
             .write(DbFile::Workspace, |tx| {
                 tx.execute_batch(
                     "CREATE TABLE test_sources (
-                id BLOB PRIMARY KEY, doc_id BLOB NOT NULL, version_id BLOB NOT NULL,
+                id BLOB PRIMARY KEY, doc_id BLOB NOT NULL,
+                context_id BLOB NOT NULL REFERENCES contexts(context_id),
+                version_id BLOB NOT NULL, historical_version_id BLOB NOT NULL,
                 source_id BLOB NOT NULL REFERENCES stories(story_id),
                 note TEXT NOT NULL, active INTEGER NOT NULL,
                 FOREIGN KEY (doc_id, version_id) REFERENCES doc_versions(doc_id, version_id)
@@ -286,6 +339,9 @@ impl Package {
         let mut inactive = local.clone();
         inactive.active = false;
         let mut expected = self.codec.records.clone();
+        for child in &mut expected {
+            child.version_id = local.version_id;
+        }
         expected.push(inactive);
         expected.sort_by_key(|row| row.id);
         assert_eq!(rows(target), expected);
@@ -557,7 +613,16 @@ fn loads_a_codec_group_that_does_not_declare_a_parent() {
 // Nghiệm thu P-A45 ca 7: Rớt lô con sau ghi, giữ lô cha và tiếp tục cùng việc.
 #[test]
 fn resumes_after_rolling_back_the_child_batch_with_parent_committed() {
-    let package = Package::new();
+    assert_resumes_child_batch(Package::new());
+}
+
+// Nghiệm thu P-A45 ca 7, R1: Mở lại sau lô cha nhận nội dung vào phiên bản khác.
+#[test]
+fn working_version_on_resume_uses_the_committed_parent_receipt() {
+    assert_resumes_child_batch(Package::with_cross_version());
+}
+
+fn assert_resumes_child_batch(package: Package) {
     let (mut target, local) = package.target(true, false);
     let (uninterrupted, _) = package.target(true, false);
     uninterrupted
@@ -594,6 +659,7 @@ fn resumes_after_rolling_back_the_child_batch_with_parent_committed() {
     assert_eq!(rows(&target), std::slice::from_ref(&local));
     assert_eq!(items(&target, job).len(), preceding);
     let committed_parent = head(&target, package.doc);
+    let committed_revisions = revision_count(&target, package.doc);
     assert_eq!(committed_parent.1, package.incoming_key);
     let cancel = Arc::new(AtomicBool::new(false));
     *package.codec.cancel_after_verify.lock().unwrap() = Some(Arc::clone(&cancel));
@@ -617,6 +683,7 @@ fn resumes_after_rolling_back_the_child_batch_with_parent_committed() {
     let final_result = package.apply(&target, job, decision).unwrap();
     assert_eq!(package.codec.loads.lock().unwrap().len(), loaded_batches);
     assert_eq!(head(&target, package.doc), committed_parent);
+    assert_eq!(revision_count(&target, package.doc), committed_revisions);
     let uninterrupted_job = Uuid::new_v4();
     package
         .apply(&uninterrupted, uninterrupted_job, decision)
@@ -666,4 +733,39 @@ fn does_not_load_children_when_parent_take_incoming_is_unresolved() {
             .unwrap()
             .starts_with("test_sources:")
     }));
+}
+
+// Nghiệm thu P-A45 ca 1, R1: Chỉ tham chiếu phiên bản làm việc đi theo đầu đã nhận.
+#[test]
+fn working_version_on_take_incoming_uses_the_local_destination() {
+    let package = Package::with_cross_version();
+    let (target, local) = package.target(true, false);
+    let decision = Some(ImportDecision::TakeIncoming);
+    let job = Uuid::new_v4();
+    let before = revision_count(&target, package.doc);
+    let result = package.apply(&target, job, decision).unwrap();
+    package.assert_incoming(&target, &local);
+    assert_eq!(revision_count(&target, package.doc), before + 1);
+    assert_parent_result(&package, &result, "take_incoming");
+    assert_eq!(receipt(&target, job).0, 1);
+
+    let head_after = head(&target, package.doc);
+    let replay = package.apply(&target, job, decision).unwrap();
+    assert_eq!(replay.status.receipt, result.status.receipt);
+    assert_eq!(head(&target, package.doc), head_after);
+    assert_eq!(revision_count(&target, package.doc), before + 1);
+    package.assert_incoming(&target, &local);
+}
+
+fn revision_count(target: &Fixture, doc: DocTarget) -> i64 {
+    target
+        .vault()
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT count(*) FROM doc_revisions WHERE doc_id=?1",
+                [doc.doc_id.0.as_bytes()],
+                |row| row.get(0),
+            )?)
+        })
+        .unwrap()
 }
