@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-18 11:10 (UTC+07:00)
 - **Ảnh hưởng đến** gói phạm vi của N1 (sao lưu, nhập, dựng lại), [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md), [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md).
-- **Bản sửa của** Không có. Tách từ Chặn B2 của PR #354 (P-A34) theo quyết định TL 18/12. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`. Sửa 19/12 theo mô phỏng #420, chủ dự án đồng ý 19:40 (mục Chốt 19/12). Sửa 20/12 theo báo cáo định kì 23:30–07:30 (#409), chủ dự án đồng ý 08:15.
+- **Bản sửa của** Không có. Tách từ Chặn B2 của PR #354 (P-A34) theo quyết định TL 18/12. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`. Sửa 19/12 theo mô phỏng #420, chủ dự án đồng ý 19:40 (mục Chốt 19/12). Sửa 20/12 theo báo cáo định kì 23:30–07:30 (#409), chủ dự án đồng ý 08:15. Sửa 20/12 theo mô phỏng [#458](https://github.com/nguyenvanhoang0/Lilikan/pull/458), chủ dự án đồng ý 11:58 (mục Chốt 20/12).
 
 - **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A44](P-A44-doi-tuong-ngoai-goi-khi-nap.md) (dòng giữ chỗ, sửa 20/12) ([P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md) đã gộp); **Mở khóa** luồng Dùng chung của [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md) (cùng P-M32)
@@ -37,11 +37,13 @@ Bản sao Y (Doc của Truyện B, chép từ X của Thư viện) giữ dấu n
 | 3 | Truyện B tham chiếu X của Thư viện, phục hồi vào kho có X | tham chiếu giữ nguyên |
 | 4 | Gói cũ thiếu X; kho đích không có X | xem trước nêu X thiếu; phục hồi Truyện B đủ; `scope_shared_refs` trỏ dòng giữ chỗ X (`outside_package`, P-A44); một việc `shared_ref_missing`, tự đóng khi X được nối lại |
 | 4b | X là `purged_stub` (gói hoặc kho) | không có hàng `scope_shared_refs` tới X; một việc `shared_ref_missing` |
+| 6 | Sau ca 4, nhập gói Thư viện có X thật | dòng giữ chỗ nối lại; việc `shared_ref_missing` thành `done` |
+| 7 | Nhập gói có dấu nguồn trỏ Y, tác giả chọn «Giữ bản máy» cho Y | không thêm dấu nguồn cho Y |
 | 5 | Gói v2 cũ không có dấu nguồn | đọc được, 0 dấu |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/package/`, `import/`, `rebuild/` phần đọc ghi gói và bộ thử; `foundation/n2_library/review.rs` chỉ ca dùng ghi việc `shared_ref_missing` (chốt 19/12).
+`crates/lilikan-core/src/foundation/n1_vault/package/`, `import/`, `rebuild/` phần đọc ghi gói và bộ thử; `foundation/n2_library/review.rs` chỉ ca dùng ghi và đóng việc `shared_ref_missing` (chốt 19/12, 20/12); chỗ gọi đóng việc ở đường nối lại dòng giữ chỗ của `import/`, `rebuild/` (sau P-A44).
 
 ## Hợp đồng
 
@@ -59,6 +61,13 @@ Không đổi lệnh. Định dạng gói giữ `format_version = 2`; bản ghi 
 - **«X có ở kho đích»:** xem trước và bước ghi cùng điều kiện: đúng ID, đúng loại, `presence = 'present'`, `lifecycle <> 'purged_stub'` (khớp P-A44).
 - **Dấu nguồn khi Copy:** bản ghi `provenance` dùng `id` làm khóa. Phục hồi hay nhập giữ Y thì giữ ID dấu. Copy Y→Y′ thì tạo ID dấu mới ổn định theo ánh xạ của lượt nhập, đổi `dest_object_id` sang Y′, giữ nguyên `source_object_id`, `source_vault_id`, `source_revision_id`, `operation_id` và các `NULL`; thử lại cùng `job_id` giữ một dấu cho Y′. Phép nhận diện tham chiếu theo đuôi `_id` (`import/reconcile.rs:465`) không được đổi nhầm các ID nguồn này.
 
+**Chốt 20/12** (mô phỏng [#458](https://github.com/nguyenvanhoang0/Lilikan/pull/458), chủ dự án đồng ý 11:58):
+
+- **Ca 4 và 4b trong gói:** X đã dọn ở nguồn giữ dòng `object` tối thiểu (`lifecycle = 'purged_stub'`, `presence = 'outside_package'` theo P-A44), bỏ thân Doc, ảnh; không thêm lý do mới vào `external_endpoints`.
+- **Đóng việc khi X nối lại:** N2 thêm ca dùng đóng việc `shared_ref_missing` (`state = 'done'`, `resolved_utc_ms`), gọi trong cùng giao dịch khi dòng giữ chỗ X được nối lại thành `present` (đường nối lại của P-A44, cả nhập lẫn dựng lại).
+- **Dấu nguồn theo quyết định đích:** bản ghi `provenance` có `dest_object_id` bị `keep_local` hoặc là `purged_stub` ở kho đích thì bỏ cùng quyết định đó.
+- **`is_reference`:** ngoại lệ cho bản ghi `provenance` (chỉ `id` và `dest_object_id` là tham chiếu ánh xạ) ở cả ba hàm `remap`, `is_copy`, `refers_to_module` (`import/reconcile.rs`), để không đổi nhầm ID nguồn, không đánh dấu Copy nhầm và không chặn dấu nguồn trỏ Ý tưởng khi M1 tắt.
+
 ## Miền hỗ trợ
 
 MHT-02, MHT-05.
@@ -72,7 +81,7 @@ MHT-02, MHT-05.
 
 ## Nghiệm thu
 
-- [ ] Năm ca của Bảng ca đạt; ca 3 là ca hồi quy (đường đã có), các ca khác đỏ trước khi sửa.
+- [ ] Tám ca của Bảng ca đạt; ca 3 là ca hồi quy (đường đã có), các ca khác đỏ trước khi sửa.
 - [ ] Ca B2 của PR #354 (Hà) chạy lại qua sao lưu và phục hồi thật: đạt.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
