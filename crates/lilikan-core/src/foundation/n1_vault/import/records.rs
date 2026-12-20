@@ -6,7 +6,12 @@ use rusqlite::{Connection, Transaction, params_from_iter, types::Value as SqlVal
 use serde_json::Value;
 use uuid::Uuid;
 
-use super::super::{object_registry::create_object, rebuild::rows::RestoreRows};
+use super::super::{
+    object_registry::{
+        ImportLocalState, Object, create_object, owner_for_kind, read_object, reconnect_object,
+    },
+    rebuild::rows::RestoreRows,
+};
 use crate::{
     common::error::AppError,
     foundation::{
@@ -15,6 +20,9 @@ use crate::{
         n6_framework::configuration::rebuild_rows as configuration,
     },
 };
+
+pub(super) use super::super::package::identity::record_uuid as uuid;
+use super::super::package::identity::{ObjectOwner, object_owner};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Match {
@@ -297,17 +305,19 @@ pub(super) fn load(
             library::restore_record(rows, kind, record)?;
             let id = require_uuid(record, "scope_id")?;
             let scope_kind = text(record, "scope_kind")?;
-            if !object_exists(tx, id)? {
-                create_object(
-                    tx,
-                    id,
-                    scope_kind,
-                    (scope_kind == "story").then_some(id),
-                    record["created_utc_ms"]
-                        .as_i64()
-                        .ok_or_else(|| unreadable("Missing scope creation time"))?,
-                )?;
-            }
+            let local = if object_exists(tx, id)? {
+                read_object(tx, id)?
+            } else {
+                None
+            };
+            finish_object(
+                tx,
+                local,
+                record,
+                id,
+                scope_kind,
+                (scope_kind == "story").then_some(id),
+            )?;
         }
         // Library là mô tả phụ của scope được bộ nạp N2 ghi.
         "library" => library::verify_library(
@@ -330,35 +340,59 @@ pub(super) fn load(
         }
     }
     // Một số gói v2 có mô tả kiểu nhưng thiếu dòng sổ tương ứng.
-    if matches!(
-        kind,
-        "library" | "story" | "volume" | "chapter" | "context" | "doc" | "asset" | "doc_version"
-    ) && let Some(id) = uuid(record, "id")
-        && !object_exists(tx, id)?
+    if let Some(owner) = object_owner(kind)
+        && let Some(id) = uuid(record, "id")
     {
-        let owner = match kind {
-            "story" => Some(id),
-            "volume" | "chapter" => uuid(record, "story_id"),
-            "context" => uuid(record, "scope_id"),
-            "doc" | "asset" => uuid(record, "owner_scope_id"),
-            "doc_version" => tx.query_row(
-                "SELECT owner_scope_id FROM objects WHERE object_id = ?1",
-                [require_uuid(record, "doc_id")?.as_bytes()],
-                |row| Ok(row.get::<_, Option<[u8; 16]>>(0)?.map(Uuid::from_bytes)),
-            )?,
-            _ => None,
-        };
-        create_object(
-            tx,
-            id,
-            kind,
-            owner,
-            record["created_utc_ms"]
-                .as_i64()
-                .ok_or_else(|| unreadable("Missing creation time"))?,
-        )?;
+        let local = read_object(tx, id)?;
+        if local
+            .as_ref()
+            .is_none_or(|local| local.import_state() == Some(ImportLocalState::Placeholder))
+        {
+            let owner = match owner {
+                ObjectOwner::Library => None,
+                ObjectOwner::Field(field) => uuid(record, field),
+                ObjectOwner::Document => tx.query_row(
+                    "SELECT owner_scope_id FROM objects WHERE object_id = ?1",
+                    [require_uuid(record, "doc_id")?.as_bytes()],
+                    |row| Ok(row.get::<_, Option<[u8; 16]>>(0)?.map(Uuid::from_bytes)),
+                )?,
+            };
+            finish_object(tx, local, record, id, kind, owner)?;
+        }
     }
     Ok(())
+}
+
+fn finish_object(
+    tx: &Transaction<'_>,
+    local: Option<Object>,
+    record: &Value,
+    id: Uuid,
+    kind: &str,
+    scope: Option<Uuid>,
+) -> Result<(), AppError> {
+    if local
+        .as_ref()
+        .is_some_and(|local| local.import_state() != Some(ImportLocalState::Placeholder))
+    {
+        return Ok(());
+    }
+    let created = record["created_utc_ms"]
+        .as_i64()
+        .ok_or_else(|| unreadable("Missing creation time"))?;
+    if let Some(local) = local {
+        let part = owner_for_kind(kind).ok_or_else(|| unreadable("Unknown object kind"))?;
+        local.check_identity(kind, part)?;
+        let incoming = Object {
+            owner_scope_id: scope,
+            created_utc_ms: created,
+            updated_utc_ms: record["updated_utc_ms"].as_i64().unwrap_or(created),
+            ..local.clone()
+        };
+        reconnect_object(tx, &local, &incoming)
+    } else {
+        create_object(tx, id, kind, scope, created)
+    }
 }
 
 pub(super) fn object_exists(db: &Connection, id: Uuid) -> Result<bool, AppError> {
@@ -367,12 +401,6 @@ pub(super) fn object_exists(db: &Connection, id: Uuid) -> Result<bool, AppError>
         [id.as_bytes()],
         |row| row.get(0),
     )?)
-}
-
-pub(super) fn uuid(record: &Value, key: &str) -> Option<Uuid> {
-    record[key]
-        .as_str()
-        .and_then(|value| Uuid::parse_str(value).ok())
 }
 
 pub(super) fn require_uuid(record: &Value, key: &str) -> Result<Uuid, AppError> {

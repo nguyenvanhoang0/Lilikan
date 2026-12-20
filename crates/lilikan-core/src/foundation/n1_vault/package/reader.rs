@@ -17,6 +17,7 @@ use super::{
 };
 use crate::common::{clock::Clock, error::AppError};
 
+pub(in crate::foundation::n1_vault) mod identity;
 mod references;
 
 type DecodedContent<'a> = BTreeMap<String, (Value, &'a str)>;
@@ -24,6 +25,9 @@ type DecodedContent<'a> = BTreeMap<String, (Value, &'a str)>;
 /// Gói đã xác thực. Tệp của codec chưa hỗ trợ vẫn có trong kê khai gốc.
 #[derive(Debug)]
 pub struct VerifiedPackage {
+    // Giữ vị trí trong danh sách phẳng để đối chiếu UUID không mất bản ghi mô-đun.
+    pub(in crate::foundation::n1_vault) module_ranges:
+        BTreeMap<String, Vec<std::ops::Range<usize>>>,
     pub manifest: PackageManifest,
     pub records: Vec<Value>,
     pub content: BTreeMap<String, Value>,
@@ -136,6 +140,22 @@ impl Readers<'_, '_> {
             Self::Capture(codecs) => codecs.get(name).is_some(),
             Self::Restore(codecs) => codecs.get(name).is_some(),
         }
+    }
+
+    fn reference_targets(
+        &self,
+        name: &str,
+        record: &Value,
+    ) -> &'static [(&'static str, &'static str)] {
+        match self {
+            Self::Capture(codecs) => codecs
+                .get(name)
+                .map(|codec| codec.reference_targets(record)),
+            Self::Restore(codecs) => codecs
+                .get(name)
+                .map(|codec| codec.reference_targets(record)),
+        }
+        .unwrap_or_default()
     }
 
     fn validate(&self, name: &str, record: &Value) -> Result<(), AppError> {
@@ -295,6 +315,7 @@ fn read_package(
     let mut content = BTreeMap::new();
     let mut used_codecs = BTreeSet::new();
     let mut record_codecs = Vec::new();
+    let mut module_ranges = BTreeMap::<String, Vec<_>>::new();
     for entry in &manifest.files {
         let relative = entry.path.as_str();
         if let Some(name) = &entry.codec {
@@ -307,9 +328,17 @@ fn read_package(
             PackageFileKind::Content | PackageFileKind::Records
         ) && codec.is_none_or(|name| readers.has(name));
         if known_batch {
+            let start = records.len();
             verify_batch(file, entry, &readers, &mut records, &mut content)?;
-            if matches!(readers, Readers::Restore(_)) {
-                record_codecs.resize(records.len(), codec);
+            record_codecs.resize(records.len(), codec);
+            if matches!(readers, Readers::Capture(_))
+                && let Some(name) = codec
+                && start < records.len()
+            {
+                module_ranges
+                    .entry(name.to_owned())
+                    .or_default()
+                    .push(start..records.len());
             }
         } else {
             let mut digest = Sha256::new();
@@ -329,9 +358,28 @@ fn read_package(
             ));
         }
     }
+    let identities = identity::verify(&records).map_err(ReadError::Invalid)?;
+    for (row, codec) in records.iter().zip(&record_codecs) {
+        let Some(codec) = codec else { continue };
+        for &(field, kind) in readers.reference_targets(codec, row) {
+            if row[field].is_null() {
+                continue;
+            }
+            let found = row[field]
+                .as_str()
+                .and_then(|id| uuid::Uuid::parse_str(id).ok())
+                .is_some_and(|id| identities.contains(&(kind, id)));
+            if !found {
+                return Err(ReadError::invalid(
+                    codec,
+                    format!("Missing reference {field} to {kind}: {}", row[field]),
+                ));
+            }
+        }
+    }
     references::verify(&manifest, &records, &content, &assets).map_err(ReadError::Invalid)?;
     let mut module_records = BTreeMap::<String, Vec<Value>>::new();
-    if !record_codecs.is_empty() {
+    if matches!(readers, Readers::Restore(_)) {
         for (record, codec) in std::mem::take(&mut records).into_iter().zip(record_codecs) {
             if let Some(name) = codec {
                 module_records
@@ -345,6 +393,7 @@ fn read_package(
     }
     Ok(RestorePackage {
         package: VerifiedPackage {
+            module_ranges,
             records,
             content: content
                 .into_iter()

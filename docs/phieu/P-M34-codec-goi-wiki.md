@@ -1,0 +1,85 @@
+# P-M34 · Wiki đi qua sao lưu và phục hồi: codec gói của M2
+
+- **Tạo lúc** 2026-12-18 20:40 (UTC+07:00)
+- **Ảnh hưởng đến** [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (bị chặn tới khi phiếu này gộp, chủ dự án chốt 18/12 20:30), [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md) (thẻ «Đã sao lưu»), [P-M15](P-M15-dau-wiki-dung-chung-cho-sao-luu.md) (dấu Wiki mở rộng).
+- **Bản sửa của** Không có. Mở 18/12 theo lượt kiểm 22:30 17/12 (🔴 sao lưu chưa mang dữ liệu mô-đun): trong `crates/` và `src-tauri/` chưa có `PackageCodec` hay `RestoreCodec` thật nào ngoài bộ thử. Sửa 19/12 theo lượt kiểm 22:30 và 07:30, chủ dự án đồng ý 08:14: định dạng bản ghi, ref ngoài gói, `wiki_merges`, thân và bìa, quyết định nhập, nhãn và mục tự đặt.
+
+- **Làn** D · **Bước** Đợt 2 (2c) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md), [P-M13](P-M13-nap-ho-so-wiki-tu-goi-v2.md), [P-M14](P-M14-nap-ho-so-wiki-dong-so-co-san-va-bo-doc-chat.md), [P-M15](P-M15-dau-wiki-dung-chung-cho-sao-luu.md), [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md) đã gộp); **Mở khóa** P-B24
+
+## Mục lục đọc
+
+**5 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M34`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 25–125 | 25–125 | 457 |
+| 2 | `crates/lilikan-core/src/modules/m02_wiki/restore.rs` | dòng 1–116 | 1–116 | 395 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/shared_stamp.rs` | dòng 1–62 | 1–62 | 273 |
+| 4 | `docs/phieu/P-M15-dau-wiki-dung-chung-cho-sao-luu.md` | Hợp đồng | 30–37 | 293 |
+| 5 | `docs/phieu/P-M32-codec-y-tuong-trong-goi.md` | Bất biến | 25–31 | 175 |
+
+## Mục tiêu
+
+Truyện A có hồ sơ Hạnh (loại `character`, tên chính, hai bí danh, mục «Ngoại hình», trường tùy chọn «Nhóm máu = O», trường ref trỏ Lão Lục, thẻ «Chính»). Sao lưu Truyện A rồi phục hồi vào kho trống: đọc lại Hạnh và Lão Lục cùng ID, đủ tên, mục, trường, thẻ, và ref vẫn trỏ Lão Lục. Hiện `CodecRegistry` của adapter trống nên gói công bố mà không có dữ liệu Wiki nào, và phục hồi mất toàn bộ Wiki.
+
+## Bất biến
+
+1. M2 cung cấp `PackageCodec` và `RestoreCodec` tên `m02_wiki`, phiên bản codec 1. **Mỗi hồ sơ là một bản ghi `wiki_profile` tự đủ**: trường cũ của P-M13 giữ nguyên, thêm các mảng tên và bí danh, loại, mục, giá trị trường (mỗi giá trị kèm định nghĩa và tùy chọn nó dùng), ref, thẻ, chuyển hướng đến hồ sơ này. Bản ghi riêng chỉ cho thứ dùng chung nhiều hồ sơ: `wiki_merge` (một dòng `wiki_merges`) và `wiki_catalog` (nhãn loại, mục tự đặt của phạm vi). P-M13 đọc bản ghi mới bỏ qua phần thêm là được.
+2. Chụp trong giao dịch đọc của lượt chụp: mọi hồ sơ được chọn (sở hữu bởi phạm vi hoặc được tham chiếu qua `scope_shared_refs`) cùng loại, tên và bí danh, mục, giá trị trường kèm định nghĩa và tùy chọn đang dùng, ref, thẻ và liên kết thẻ, chuyển hướng gộp kèm dòng `wiki_merges` mà nó trỏ (thiếu thì lỗi khóa ngoại và không hoàn tác gộp được), nhãn loại và mục tự đặt mà hồ sơ dùng (`wiki_type_catalog`, `wiki_section_catalog`). Hồ sơ có `body_doc_id`, `cover_asset_id` thì đưa Doc thân vào `document_ids` và ảnh bìa vào tài nguyên của gói, kể cả hồ sơ Thư viện được tham chiếu. Thiếu dữ liệu bắt buộc thì trả lỗi.
+2b. **Ref trỏ ra ngoài phạm vi gói**, ba ca: (a) hồ sơ Thư viện: tự đưa vào gói như ý Thư viện ở P-M32, kèm tham chiếu Dùng chung; (b) hồ sơ của Truyện khác: không mang; khi nạp, kho đích có hồ sơ cùng ID đúng loại thì nối lại, không có thì để dấu như đã xóa vĩnh viễn và tạo việc Cần xử lý `wiki_ref_purged` của P-M12; (c) hồ sơ đã dọn hẳn: mang dấu `purged_stub`, nạp như (b) khi không có. Không ca nào để ref trỏ ID không tồn tại.
+3. Nạp trong giao dịch dựng kho hoặc nhập của N1, giữ ID và thời điểm nguồn, không tự commit, kể cả khi Wiki tắt (khuôn P-M13, P-M14). Dòng sổ `objects` có sẵn khớp loại và phạm vi thì dùng lại, khác thì `db.integrity` và rollback. Hồ sơ đã có cùng ID mà khác nội dung: không ghi đè, đi qua quyết định nhập của P-A25 như P-M32 (quyết định TL 18/12 trên #394): chưa chọn thì mục ở `conflict.state` và xem trước nêu chỗ đang dùng; chọn «Giữ bản kho» thì `keep_local`. Không có mặc định ngầm. Phục hồi luôn dựng kho mới nên không gặp ca này.
+4. Định nghĩa trường: mã chưa có ở phạm vi đích thì tạo cùng mã; đã có mà khác `value_kind` thì `conflict.state`. Tùy chọn ghép theo tên, chưa có thì tạo mới và đổi giá trị trong cùng giao dịch. Thẻ dùng lại thẻ cùng tên ở phạm vi đích, chưa có thì tạo.
+5. Dấu Wiki Dùng chung của P-M15 mở rộng cho đúng phần codec này mang (thêm tên, thẻ, revision đầu của Doc thân, ảnh bìa); đổi một tên, thẻ, thân hay bìa của hồ sơ Dùng chung thì dấu đổi.
+6. `validate` từ chối bản ghi sai hợp đồng bằng `io.unreadable`. Không import mô-đun khác; N1 không import M2.
+
+## Bảng ca
+
+| # | Gói | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu | phục hồi đủ, cùng ID, ref trỏ đúng |
+| 2 | Wiki tắt ở Truyện A | vẫn chụp và nạp |
+| 3 | Hạnh đã gộp hồ sơ X vào | chuyển hướng X → Hạnh còn sau phục hồi |
+| 4 | Ref trỏ hồ sơ Thư viện Y (Dùng chung) | gói có Y; phục hồi có Y và tham chiếu |
+| 5 | Nhập gói vào kho đã có «Nhóm máu» kiểu chữ | `conflict.state`, không ghi |
+| 6 | Nhập gói vào kho đã có tùy chọn «O» cùng tên | dùng lại `option_id` của kho, giá trị đổi theo |
+| 7 | Bản ghi hồ sơ sai trường | `io.unreadable`, không ghi |
+| 8 | Dòng sổ cùng ID khác loại | `db.integrity`, rollback |
+| 9 | Đổi bí danh của Y rồi sao lưu lại | dấu Wiki Dùng chung đổi |
+| 10 | Gói D03 cũ chỉ có `wiki_profile` | vẫn nạp như P-M13 |
+| 11 | Hạnh có thân và bìa; Y ở Thư viện có thân | phục hồi đủ thân, bìa của cả hai |
+| 12 | Ref trỏ hồ sơ Z của Truyện B, sao lưu Truyện A, phục hồi | ref thành dấu đã xóa, có việc `wiki_ref_purged` |
+| 13 | Như ca 12, nhập gói A vào kho đã có Z | ref nối lại Z |
+| 14 | Ref trỏ hồ sơ đã dọn hẳn | gói mang `purged_stub`, phục hồi đạt |
+| 15 | Hạnh dùng nhãn loại tự đặt «Linh thú» | sau phục hồi đổi tên nhãn được |
+| 16 | Nhập gói A vào kho đã có Hạnh khác nội dung, chưa chọn | `conflict.state`, xem trước nêu chỗ dùng; chọn «Giữ bản kho» ra `keep_local` |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m02_wiki/` (codec, nạp, dấu, bộ thử). Đăng ký codec vào registry của adapter thuộc P-B24; phiếu này kiểm bằng registry dựng trong bộ thử.
+
+## Hợp đồng
+
+Tên codec `m02_wiki`, phiên bản codec 1. Không đổi lệnh, không migration. Định dạng từng loại bản ghi ghi vào Bàn giao để P-B24 và phiếu nhập dùng.
+
+## Miền hỗ trợ
+
+MHT-02, MHT-05.
+
+## Tiến độ
+
+- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Codec chụp, kiểm, nạp; mở rộng dấu
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mười sáu ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca 10 là ca hồi quy).
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Liên kết trong chữ (`wiki_text_links`, cần neo N3 đi qua gói), căn cứ và nguồn (`wiki_citations`, `wiki_sources`), chỗ đặt, gợi ý và duyệt sau Chương (`wiki_placements`, `wiki_suggestion_marks`, `wiki_chapter_reviews`, `wiki_adoptions`): phiếu codec sau. Codec của M1 (P-M32), M3, M4. Lệnh Tauri; giao diện.
+
+## Bàn giao

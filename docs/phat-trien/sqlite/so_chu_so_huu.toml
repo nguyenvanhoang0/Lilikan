@@ -884,6 +884,11 @@ chu = "n6"
 dong_goi = "tep_nhat_ky"
 migration = "journal/nen/0001_n6_bo_ghi_phien.sql"
 
+[journal.act_session_day_totals]
+chu = "n6"
+dong_goi = "tep_nhat_ky"
+migration = "journal/nen/0004_n6_tong_phien_theo_ngay.sql"
+
 [journal.act_sessions]
 chu = "n6"
 dong_goi = "tep_nhat_ky"
@@ -933,6 +938,11 @@ migration = "journal/m08_journey/0001_khoi_tao.sql"
 chu = "m08_journey"
 dong_goi = "tep_nhat_ky"
 migration = "journal/m08_journey/0001_khoi_tao.sql"
+
+[journal.journey_session_note_counters]
+chu = "m08_journey"
+dong_goi = "tep_nhat_ky"
+migration = "journal/m08_journey/0002_so_ghi_chu_da_cap.sql"
 
 [journal.journey_session_notes]
 chu = "m08_journey"

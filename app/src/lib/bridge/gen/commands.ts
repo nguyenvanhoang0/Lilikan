@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 1bc4382665a56c765b6aab0977688b91551f3c09d9d56219f9034931f5e079c0
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 bbdc2c6eb6ba030f72f1adfb3109d3897ad6012b02a42d8c44cfdabc67e0d65b
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 1ed0e684dd9f416df8f980ca51133e79e235de2ac65cd7b12b47813f3f90a5c6
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 f3b9ca16482582f1497198098ddfa142a81ebbf789fc7dd53dde53e74b423ef0
 
 import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "../../types/gen/AppError";
@@ -83,6 +83,10 @@ type SearchStatusReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchStatusRes = unknown; // Chờ ts-rs sinh kiểu.
 type SearchTargetResolveReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchTargetResolveRes = unknown; // Chờ ts-rs sinh kiểu.
+type TrSourceListReq = unknown; // Chờ ts-rs sinh kiểu.
+type TrSourceListRes = unknown; // Chờ ts-rs sinh kiểu.
+type TrSourceSetReq = unknown; // Chờ ts-rs sinh kiểu.
+type TrSourceSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultBackupListReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -95,6 +99,8 @@ type VaultChapterMarkdownGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultChapterMarkdownGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultExportReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultExportRes = unknown; // Chờ ts-rs sinh kiểu.
+type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
+type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderRelinkReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderRelinkRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultImportReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -271,6 +277,14 @@ export function searchTargetResolve(req: SearchTargetResolveReq): Promise<Search
   return invoke<SearchTargetResolveRes>("search_target_resolve", { req }).catch(throwAppError);
 }
 
+export function trSourceList(req: TrSourceListReq): Promise<TrSourceListRes> {
+  return invoke<TrSourceListRes>("tr_source_list", { req }).catch(throwAppError);
+}
+
+export function trSourceSet(req: TrSourceSetReq): Promise<TrSourceSetRes> {
+  return invoke<TrSourceSetRes>("tr_source_set", { req }).catch(throwAppError);
+}
+
 export function vaultArchive(req: VaultArchiveReq): Promise<VaultArchiveRes> {
   return invoke<VaultArchiveRes>("vault_archive", { req }).catch(throwAppError);
 }
@@ -293,6 +307,10 @@ export function vaultChapterMarkdownGet(req: VaultChapterMarkdownGetReq): Promis
 
 export function vaultExport(req: VaultExportReq): Promise<VaultExportRes> {
   return invoke<VaultExportRes>("vault_export", { req }).catch(throwAppError);
+}
+
+export function vaultFolderPick(req: VaultFolderPickReq): Promise<VaultFolderPickRes> {
+  return invoke<VaultFolderPickRes>("vault_folder_pick", { req }).catch(throwAppError);
 }
 
 export function vaultFolderRelink(req: VaultFolderRelinkReq): Promise<VaultFolderRelinkRes> {

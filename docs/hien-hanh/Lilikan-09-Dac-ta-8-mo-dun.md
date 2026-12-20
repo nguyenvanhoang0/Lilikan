@@ -986,7 +986,7 @@ Lịch và mốc thế giới là dữ liệu riêng, trỏ tới cảnh bằng 
 
 ## M6. Mệnh đề
 
-Mệnh đề là câu hỏi người đọc mang theo qua nhiều cảnh, cùng các lượt trả lời và đáp án cuối. Cần [Wiki](#mo-dun-04) vì người tham gia là hồ sơ. Không cần Timeline: Chương chưa chia cảnh thì cả Chương là một lượt; khi [Timeline](#mo-dun-05) bật, mỗi cảnh là một lượt. Lớp ai biết, ai tin sai theo từng mốc và mốc tiết lộ thuộc [Dữ kiện theo mốc](#mo-dun-theo-moc). Lối vào: trang Mệnh đề, ＋ tab › Mệnh đề, ô Mệnh đề ở cột công cụ Soạn thảo (thay ô Wiki, quyết định 26/11). Không cần AI (A8).
+Mệnh đề là câu hỏi người đọc mang theo qua nhiều cảnh, cùng các lượt trả lời và đáp án cuối. Cần [Wiki](#mo-dun-04) vì người tham gia là hồ sơ. Không cần Timeline: Chương chưa chia cảnh thì cả Chương là một lượt; khi [Timeline](#mo-dun-05) bật, mỗi cảnh là một lượt. Lớp ai biết, ai tin sai theo từng mốc và mốc tiết lộ thuộc [Dữ kiện theo mốc](#mo-dun-theo-moc). Lối vào: ＋ tab › Mệnh đề; cảnh báo hiện ở cột Kiểm tra của Soạn thảo. Cột công cụ giữ ô Wiki, không có ô Mệnh đề (chủ dự án chốt 18/12 theo T4, T15; thay quyết định 26/11). Không cần AI (A8).
 
 ### 1. Chức năng
 
@@ -1378,7 +1378,7 @@ Dùng cùng bộ truyện mẫu, cấu hình máy và kịch bản giữa các l
 | **RS-09** | [Wiki](#mo-dun-04) | Phân biệt chủ sở hữu với người giữ. Hai thanh từ bộ bảy thanh có thể có hai người giữ. Nếu cùng một thanh có dữ kiện loại trừ nhau chồng mốc, hiện Cần đối chiếu. |
 | **RS-10** | [Lịch và thời gian thế giới](#mo-dun-thoi-gian), [Dữ kiện theo mốc](#mo-dun-theo-moc) | Thử dời sự kiện ba lần và chốt một lần. Chỉ các neo được xác nhận mới đi theo. Tác giả xem ảnh hưởng trước khi rẽ nhánh hoặc hoàn tác. |
 | **RS-11** | [Soạn thảo](#mo-dun-02), [Thư viện](#mo-dun-01), [Hành trình viết](#mo-dun-08) | Soạn thảo đo bản đang mở, Thư viện đo bản chính, Hành trình viết đo hoạt động. Cùng chỉ số và nội dung dùng cùng kết quả phân tích. |
-| **RS-12** | [Hành trình viết](#mo-dun-08), [Thư viện](#mo-dun-01) | Phiên qua nửa đêm ghi đúng ngày bắt đầu. Số chữ phân biệt nguồn dán và nhập cũ. Chuyển bản thảo bàn giao lịch sử và tổng Thư viện chỉ đếm một lần. |
+| **RS-12** | [Hành trình viết](#mo-dun-08), [Thư viện](#mo-dun-01) | Phiên qua nửa đêm: số phiên tính cho ngày bắt đầu; chữ và thời lượng chia ở nửa đêm, giữ một ID phiên (sửa 19/12). Số chữ phân biệt nguồn dán và nhập cũ. Chuyển bản thảo bàn giao lịch sử và tổng Thư viện chỉ đếm một lần. |
 | **RS-13** | [Dữ kiện theo mốc](#mo-dun-theo-moc), [Tìm kiếm](#mo-dun-06), [Đối chiếu](#mo-dun-07) | Tiết lộ giữa Chương 1 của một cảnh qua hai Chương. Đối chiếu trước và sau neo, kể cả bí danh, đoạn trích, số kết quả và gói xuất. Khi thiếu mốc dùng duyệt đích danh. |
 | **RS-14** | [Thư viện](#mo-dun-01), [Ý tưởng](#mo-dun-03), [Timeline](#mo-dun-05) | Sao hồ sơ chung vào truyện và rẽ giữa cảnh. Bản sao có ID mới, chỉnh riêng được và giữ liên kết nguồn. Nhánh giữ đúng trạng thái ở điểm rẽ, có đường truy về nguồn. |
 | **RS-15** | [Đối chiếu](#mo-dun-07), [Hành trình viết](#mo-dun-08) | Đổi bản chính và ẩn Wiki sau khi xuất. Gói đã ghim vẫn mở đúng bản. Bản chưa xác định mốc có thể gắn lại. |

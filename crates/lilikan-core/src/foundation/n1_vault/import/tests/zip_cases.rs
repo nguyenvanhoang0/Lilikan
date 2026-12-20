@@ -63,6 +63,14 @@ fn build_zip(entries: &Entries, large_file: bool, comment: usize) -> Vec<u8> {
     writer.finish().unwrap().into_inner()
 }
 
+pub(super) fn archive_package(fixture: &Fixture, path: &Path) -> PathBuf {
+    write_zip(
+        fixture,
+        "modules.zip",
+        &build_zip(&package_entries(path), false, 0),
+    )
+}
+
 fn write_zip(fixture: &Fixture, name: &str, bytes: &[u8]) -> PathBuf {
     let path = fixture.root.join(name);
     fs::write(&path, bytes).unwrap();
@@ -89,7 +97,14 @@ fn probed(
     let mut probe = ZipProbe::default();
     let before = listing(fixture);
     let result = fixture.preview(|vault| {
-        preview_source(vault, source, &CodecRegistry::default(), limits, &mut probe)
+        preview_source(
+            vault,
+            source,
+            &CodecRegistry::default(),
+            &RestoreCodecRegistry::default(),
+            limits,
+            &mut probe,
+        )
     });
     assert_eq!(listing(fixture), before);
     (result, probe)

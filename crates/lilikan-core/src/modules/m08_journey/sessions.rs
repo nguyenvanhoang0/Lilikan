@@ -1,6 +1,6 @@
 //! Đọc phiên N6 và quản lý ghi chú riêng của M8.
 
-use rusqlite::{Connection, Row, params};
+use rusqlite::{Connection, OptionalExtension, Row, params};
 use uuid::Uuid;
 
 use crate::{
@@ -87,15 +87,14 @@ impl Journey<'_> {
             SessionFilter::Standalone(doc) => (None, Some(doc.to_bytes())),
         };
         let mut sessions = self.vault.read(DbFile::Journal, |conn| {
-            // Cần mốc chốt xác định và nguyên dãy quãng. Phiên phục hồi chỉ biết phần đã ghi bền.
+            // Tổng của N6 giữ nguyên sau khi dọn quãng. Phiên cũ thiếu hàng và ngày thiếu độ phủ đều trả rỗng.
             let mut stmt = conn.prepare(
                 "SELECT s.session_id, s.local_day, s.started_utc_ms, s.ended_utc_ms,
                         COALESCE(s.end_reason = ?5, 0),
                         s.scope_id, s.doc_id,
-                        (SELECT CASE WHEN MIN(span_no) = 1 AND COUNT(*) = MAX(span_no)
-                                     THEN SUM(measured_ms) END
-                           FROM act_spans
-                          WHERE session_id = s.session_id AND s.end_reason <> ?5),
+                        (SELECT CASE WHEN COUNT(*) = COUNT(active_ms) THEN SUM(active_ms) END
+                           FROM act_session_day_totals
+                          WHERE session_id = s.session_id),
                         (SELECT COUNT(*) FROM journey_session_notes WHERE session_id = s.session_id)
                  FROM act_sessions AS s
                  WHERE s.session_kind = 'writing' AND s.ended_utc_ms IS NOT NULL
@@ -193,8 +192,9 @@ impl Journey<'_> {
         })
     }
 
-    /// Thêm ghi chú và trả số kế tiếp trong phiên. Phiên thiếu hoặc sai loại trả
-    /// `notfound.object`, tính năng tắt trả `conflict.state`.
+    /// Thêm ghi chú và cấp số trong cùng giao dịch. Số đã cấp vẫn giữ khi xóa ghi chú.
+    /// Phiên thiếu hoặc sai loại trả `notfound.object`, tính năng tắt trả `conflict.state`,
+    /// hết số để cấp trả `db.integrity`.
     pub fn add_session_note(
         &self,
         session_id: Uuid,
@@ -203,13 +203,20 @@ impl Journey<'_> {
     ) -> Result<i64, AppError> {
         self.write(|tx| {
             require_writing_session(tx, session_id)?;
-            let next_note_no = tx.query_row(
-                "SELECT COALESCE(MAX(note_no), 0) FROM journey_session_notes WHERE session_id = ?1",
-                [session_id.as_bytes()],
-                |row| row.get::<_, i64>(0),
-            )?.checked_add(1).ok_or_else(|| {
-                AppError::new("db.integrity").with_detail("Session note number overflow")
-            })?;
+            let next_note_no: i64 = tx
+                .query_row(
+                    "INSERT INTO journey_session_note_counters (session_id, last_note_no)
+                     VALUES (?1, 1)
+                     ON CONFLICT (session_id) DO UPDATE SET last_note_no = last_note_no + 1
+                     WHERE last_note_no < ?2
+                     RETURNING last_note_no",
+                    params![session_id.as_bytes(), i64::MAX],
+                    |row| row.get(0),
+                )
+                .optional()?
+                .ok_or_else(|| {
+                    AppError::new("db.integrity").with_detail("Session note number overflow")
+                })?;
             tx.execute(
                 "INSERT INTO journey_session_notes (session_id, note_no, body, created_utc_ms)
                  VALUES (?1, ?2, ?3, ?4)",
