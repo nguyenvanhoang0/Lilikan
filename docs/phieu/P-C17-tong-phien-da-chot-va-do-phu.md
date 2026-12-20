@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-17 18:50 (UTC+07:00)
 - **Ảnh hưởng đến** [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md) (B1 chuyển sang đây), lệnh Tauri Hành trình (P-B44, dự kiến).
-- **Bản sửa của** Không có. Tách từ B1 của PR #323 theo quyết định TL trên #323 (issuecomment-7798862002) và Dừng vá vòng 3.
+- **Bản sửa của** Không có. Tách từ B1 của PR #323 theo quyết định TL trên #323 (issuecomment-7798862002) và Dừng vá vòng 3. Sửa 20/12 theo báo cáo định kì 23:30–07:30 (#409), chủ dự án đồng ý 08:15.
 
 - **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md); **Mở khóa** P-B44 (dự kiến)
+- **Cần có trước** [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md); **Mở khóa** [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md), P-B44 (dự kiến)
 
 ## Mục lục đọc
 
@@ -28,8 +28,8 @@ M8 phân biệt được **chưa có dữ liệu**, **0 đã đo** và giá tr�
 
 ## Hợp đồng
 
-- Bảng mới của N6 (tên người làm chọn theo quy ước `act_*`): một hàng mỗi phiên viết đã khép, `active_ms` có thể rỗng (rỗng = thiếu căn cứ, 0 = đã đo không có quãng tích cực), ghi **cùng giao dịch khép phiên**, tính từ quãng N6 theo đồng hồ đơn điệu.
-- Phiên khôi phục sau ngắt: chỉ ghi số khi chứng minh được độ phủ đến mốc khép; không thì rỗng.
+- Bảng mới của N6 (tên người làm chọn theo quy ước `act_*`): một hàng mỗi (phiên đã khép, ngày địa phương của phần quãng), cùng ID phiên; phiên qua nửa đêm có hai hàng, chia ở nửa đêm như 17 §6.6 và 09 RS-12 (sửa 20/12); `active_ms` có thể rỗng (rỗng = thiếu căn cứ, 0 = đã đo không có quãng tích cực), ghi **cùng giao dịch khép phiên**, tính từ quãng N6 theo đồng hồ đơn điệu.
+- Phiên khôi phục sau ngắt: chỉ ghi số khi chứng minh được độ phủ đến mốc khép; không thì `active_ms` rỗng ở mọi hàng của phiên đó.
 - Dọn quãng chi tiết theo hạn giữ không đổi hàng tổng phiên; tổng theo ngày gộp như 17 §6.6.
 - Phiên cũ trước migration: không có hàng → M8 coi là chưa có dữ liệu.
 - M8 đọc hàng này; không suy ngược từ tổng ngày, không tự cộng quãng.
@@ -42,7 +42,7 @@ MHT-02, MHT-04 (đồng hồ, múi giờ), MHT-05.
 
 ## Bất biến
 
-1. Mỗi phiên viết đã khép có tối đa một hàng tổng, ghi cùng giao dịch khép.
+1. Mỗi phiên viết đã khép có tối đa một hàng tổng cho mỗi ngày địa phương nó chạm, ghi cùng giao dịch khép.
 2. `active_ms` rỗng khi và chỉ khi không chứng minh được độ phủ.
 3. Dọn quãng không đổi `active_ms` đã ghi.
 
@@ -54,7 +54,7 @@ MHT-02, MHT-04 (đồng hồ, múi giờ), MHT-05.
 | 2 | Đóng sạch, quãng 500 ms | dọn quãng | 500 ms |
 | 3 | Quãng 1.000 ms bền, ngắt trước lô sau | mở lại | chưa có dữ liệu |
 | 4 | Đóng sạch | mất điện trước commit khép | không có hàng, phiên chưa khép |
-| 5 | Quãng qua nửa đêm | — | tổng đủ, ngày theo lúc bắt đầu |
+| 5 | 23:50 đến 00:20, 6 phút tích cực trước và 8 phút sau nửa đêm | — | hàng 03/12 là 6 phút, hàng 04/12 là 8 phút, một ID phiên |
 | 6 | Đổi đồng hồ giữa phiên (MHT-04) | — | tổng theo đồng hồ đơn điệu |
 
 ## Tiến độ

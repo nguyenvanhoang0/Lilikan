@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-19 16:45 (UTC+07:00)
 - **Ảnh hưởng đến** [P-M34](P-M34-codec-goi-wiki.md) ca 12, 14 (#399, chờ phiếu này), [P-M35](P-M35-codec-goi-timeline.md) ca 5d, [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md), mọi codec có ref trỏ đối tượng ngoài phạm vi gói.
-- **Bản sửa của** Không có. Từ chốt TL trên #399 (19/12 16:14): ca 12, 14 của P-M34 dừng vì ref Wiki trỏ đối tượng không có trong gói cần một dòng `objects` giữ chỗ do N1 ghi, mà N1 chưa có ca dùng này. `objects.presence` đã có `outside_package` (`0001_n1_kho.sql:55`). Chủ dự án đồng ý 19/12 16:29. Sửa 19/12 theo mô phỏng #427, chủ dự án đồng ý 19:40 (mục Chốt 19/12). Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38.
+- **Bản sửa của** Không có. Từ chốt TL trên #399 (19/12 16:14): ca 12, 14 của P-M34 dừng vì ref Wiki trỏ đối tượng không có trong gói cần một dòng `objects` giữ chỗ do N1 ghi, mà N1 chưa có ca dùng này. `objects.presence` đã có `outside_package` (`0001_n1_kho.sql:55`). Chủ dự án đồng ý 19/12 16:29. Sửa 19/12 theo mô phỏng #427, chủ dự án đồng ý 19:40 (mục Chốt 19/12). Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo báo cáo định kì 23:30–07:30 (#409), chủ dự án đồng ý 08:15.
 
 - **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** ca 12, 14 của P-M34; ca 5d của P-M35
@@ -30,7 +30,7 @@ Hồ sơ Hạnh ở Truyện A có ref tới hồ sơ Z của Truyện B. Sao l�
 1. N1 cung cấp cho codec một ca dùng ghi trong giao dịch nạp: **đảm bảo đối tượng ngoài gói** (ID, loại, phạm vi nguồn nếu kho đích có) → dòng `objects` với `presence = 'outside_package'`, hoặc `lifecycle = 'purged_stub'` khi gói ghi đối tượng đã dọn hẳn. Phạm vi nguồn chưa có trong kho đích thì `owner_scope_id` để trống. Codec không tự ghi `objects`.
 2. Kho đích đã có đối tượng cùng ID đúng loại (`present`): dùng lại, không đổi. Cùng ID khác loại: `db.integrity`, rollback.
 3. **Nối lại:** nạp đối tượng thật sau đó (nhập hay dựng lại) cùng ID và loại thì cập nhật đúng dòng giữ chỗ: `presence = 'present'`, `owner_scope_id`, thời điểm theo nguồn (không đổi `owner_part`: trigger `objects_kind_fixed` chặn; `owner_part` của gói khác dòng giữ chỗ thì `db.integrity`); không tạo dòng thứ hai, mọi ref đã trỏ dòng đó giữ nguyên.
-4. Xem trước nhập (`import/preview.rs`) và bước ghi dùng cùng điều kiện coi là «có ở kho đích»: đúng ID, đúng loại, `presence = 'present'`, `lifecycle <> 'purged_stub'`.
+4. Xem trước nhập (`import/preview.rs`) và bước ghi dùng chung **ba trạng thái** của một ID đúng loại ở kho đích: **có** (`presence = 'present'`, không `purged_stub`); **giữ chỗ nối lại được** (`outside_package`, `active`); **đã dọn** (`purged_stub`: không ghi, biên nhận `keep_local`, mọi bản ghi mô-đun có ID đó bị bỏ như mục `keep_local`). Không có dòng thì là mới. P-A37 dùng cùng ba trạng thái (sửa 20/12).
 5. Đếm, tìm và danh sách của các mô-đun không thấy dòng giữ chỗ như đối tượng thường (mặc định của truy vấn hiện có đã lọc `presence = 'present'` thì giữ; chỗ chưa lọc ghi vào Bàn giao).
 
 ## Bảng ca

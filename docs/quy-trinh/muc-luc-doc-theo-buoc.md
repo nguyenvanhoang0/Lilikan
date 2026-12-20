@@ -44,7 +44,7 @@ Công cụ kiểm phần có trong repo (trạng thái phiếu, phiếu cần c�
 | 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
 | 2 | `AGENTS.md` | Lệnh | 41–54 | 131 |
 | 3 | `AGENTS.md` | Nhánh, commit, PR | 55–59 | 43 |
-| 4 | `docs/quy-trinh/phien-code.md` | 1. Bắt đầu | 9–41 | 1.338 |
+| 4 | `docs/quy-trinh/phien-code.md` | 1. Bắt đầu | 9–41 | 1.358 |
 | 5 | `docs/quy-trinh/phien-code.md` | 2. Trước khi sửa | 42–55 | 293 |
 | 6 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 56–74 | 546 |
 | 7 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 75–100 | 296 |
@@ -187,7 +187,7 @@ Thay bước `bat-dau` cho phiếu có dấu «UI/UX (thiết kế trên canvas)
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
-| 2 | `docs/quy-trinh/phien-code.md` | 1. Bắt đầu | 9–41 | 1.338 |
+| 2 | `docs/quy-trinh/phien-code.md` | 1. Bắt đầu | 9–41 | 1.358 |
 | 3 | `docs/quy-trinh/phien-code.md` | 5. Bàn giao | 101–109 | 258 |
 
 ## dong-phieu · Đóng phiếu sau khi gộp

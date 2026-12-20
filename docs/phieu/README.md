@@ -64,7 +64,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md) | Thư viện: tham chiếu Dùng chung và ghi dấu nguồn khi sao chép | A | Đợt 3 (7A, 7B) | M | Thường | — | — |
 | [P-A35](P-A35-gio-cong-bo-the-he-sao-luu.md) | Thế hệ sao lưu trả giờ công bố | A | Đợt 2 (2d) | S | Thường | — | — |
 | [P-A36](P-A36-nhap-zip-qua-vung-tam.md) | Nhập gói ZIP đi hết đường vùng tạm và ghi | A | Đợt 2 (2c) | S | Cơ chế | — | P-A25, P-A26, P-A28 |
-| [P-A37](P-A37-dau-nguon-va-tham-chieu-dung-chung-qua-goi.md) | Dấu nguồn và tham chiếu Dùng chung đi qua sao lưu và phục hồi | A | Đợt 3 (3a) | S | Cơ chế | — | P-A34 |
+| [P-A37](P-A37-dau-nguon-va-tham-chieu-dung-chung-qua-goi.md) | Dấu nguồn và tham chiếu Dùng chung đi qua sao lưu và phục hồi | A | Đợt 3 (3a) | S | Cơ chế | — | P-A44, P-A34 |
 | [P-A38](P-A38-thu-tu-revision-qua-goi.md) | Thứ tự revision của Doc giữ nguyên qua sao lưu và phục hồi | A | Đợt 3 (3a) | M | Cơ chế | — | P-A15, P-A17, P-A25 |
 | [P-A39](P-A39-xuat-markdown-hoi-truoc-khi-thay-tep.md) | Xuất Markdown hỏi trước khi thay tệp đã có | A | Đợt 2 (2d) | S | Cơ chế | — | — |
 | [P-A40](P-A40-loi-thieu-codec-co-ly-do.md) | Sao lưu thiếu codec báo rõ mô-đun nào | A | Đợt 2 (2c) | S | Thẳng | — | — |
