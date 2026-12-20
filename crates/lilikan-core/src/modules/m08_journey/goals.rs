@@ -104,15 +104,16 @@ impl Journey<'_> {
             let id = Uuid::new_v4();
             tx.execute(
                 "INSERT INTO journey_goals
-                 (goal_id, measure, scope_kind, scope_id, period_kind, created_utc_ms)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+                 (goal_id, measure, scope_kind, scope_id, period_kind, created_utc_ms, last_written_day)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
                 params![
                     id.as_bytes(),
                     request.measure.code(),
                     scope_kind,
                     scope_id,
                     request.period.code(),
-                    request.created_utc_ms
+                    request.created_utc_ms,
+                    request.start_day
                 ],
             )?;
             insert_segment(
@@ -120,7 +121,7 @@ impl Journey<'_> {
                 id,
                 1,
                 request.start_day,
-                request.start_day,
+                None,
                 request.target,
                 false,
             )?;
@@ -159,21 +160,13 @@ impl Journey<'_> {
             let next = next_segment_no(tx, id)?;
             remove_waiting(tx, id, timeline.waiting.as_ref())?;
             if timeline.current.paused || date > timeline.recorded_through {
-                record_through(tx, id, timeline.current.number, &timeline.recorded_through)?;
                 let before = day_before(tx, &date)?;
-                insert_segment(tx, id, next, &date, &before, target, false)
+                insert_segment(tx, id, next, &date, Some(&before), target, false)?;
             } else {
                 close_segment(tx, id, &timeline.current, &date)?;
-                insert_segment(
-                    tx,
-                    id,
-                    next,
-                    &date,
-                    &timeline.recorded_through,
-                    target,
-                    false,
-                )
+                insert_segment(tx, id, next, &date, None, target, false)?;
             }
+            record_goal_day(tx, id, &timeline.recorded_through)
         })
     }
 
@@ -190,7 +183,7 @@ impl Journey<'_> {
             }
             let current = timeline.current;
             if current.paused == paused {
-                return record_through(tx, id, current.number, today);
+                return record_goal_day(tx, id, today);
             }
 
             let next = next_segment_no(tx, id)?;
@@ -202,10 +195,14 @@ impl Journey<'_> {
                 .map_or(current.target, |segment| segment.target);
             remove_waiting(tx, id, due.as_ref())?;
             close_segment(tx, id, &current, today)?;
-            insert_segment(tx, id, next, today, today, target, paused)?;
+            insert_segment(tx, id, next, today, None, target, paused)?;
             tx.execute(
-                "UPDATE journey_goals SET state = ?2 WHERE goal_id = ?1",
-                params![id.as_bytes(), if paused { "paused" } else { "active" }],
+                "UPDATE journey_goals SET state = ?2, last_written_day = ?3 WHERE goal_id = ?1",
+                params![
+                    id.as_bytes(),
+                    if paused { "paused" } else { "active" },
+                    today
+                ],
             )?;
             Ok(())
         })
@@ -275,12 +272,13 @@ pub(super) struct Goal {
     pub scope: GoalScope,
     pub period: GoalPeriod,
     state: String,
+    last_written_day: Option<String>,
 }
 
 pub(super) fn load_goal(conn: &Connection, id: Uuid) -> Result<Goal, AppError> {
-    let (measure, scope, scope_id, period, state) = conn
+    let (measure, scope, scope_id, period, state, last_written_day) = conn
         .query_row(
-            "SELECT measure, scope_kind, scope_id, period_kind, state
+            "SELECT measure, scope_kind, scope_id, period_kind, state, last_written_day
          FROM journey_goals WHERE goal_id = ?1",
             [id.as_bytes()],
             |row| {
@@ -290,6 +288,7 @@ pub(super) fn load_goal(conn: &Connection, id: Uuid) -> Result<Goal, AppError> {
                     super::optional_uuid_column(row, 2)?,
                     row.get::<_, String>(3)?,
                     row.get(4)?,
+                    row.get(5)?,
                 ))
             },
         )
@@ -320,6 +319,7 @@ pub(super) fn load_goal(conn: &Connection, id: Uuid) -> Result<Goal, AppError> {
         scope,
         period,
         state,
+        last_written_day,
     })
 }
 
@@ -351,7 +351,6 @@ fn invalid(field: &str) -> AppError {
 struct Segment {
     number: i64,
     start_day: String,
-    end_day: Option<String>,
     target: f64,
     paused: bool,
 }
@@ -373,11 +372,10 @@ fn timeline_for_write(
     if !matches!(goal.state.as_str(), "active" | "paused") {
         return Err(AppError::new("conflict.state").with_detail("Goal is closed"));
     }
-    // Đoạn đã áp dụng ghi ngày cuối có căn cứ. Đoạn chờ chưa có
-    // ngày đã áp dụng nên dùng khoảng rỗng ngay trước ngày hẹn.
+    // Đoạn chờ chưa áp dụng nên có khoảng ngày rỗng ngay trước ngày hẹn.
     let mut current = tx
         .query_row(
-            "SELECT period_no, start_day, end_day, target, paused
+            "SELECT period_no, start_day, target, paused
          FROM journey_goal_periods
          WHERE goal_id = ?1 AND (end_day IS NULL OR end_day >= start_day)
          ORDER BY start_day DESC, period_no DESC LIMIT 1",
@@ -390,7 +388,7 @@ fn timeline_for_write(
         })?;
     let mut waiting = tx
         .query_row(
-            "SELECT period_no, start_day, end_day, target, paused
+            "SELECT period_no, start_day, target, paused
          FROM journey_goal_periods WHERE goal_id = ?1 AND end_day < start_day",
             [id.as_bytes()],
             decode_segment,
@@ -401,7 +399,10 @@ fn timeline_for_write(
         return Err(AppError::new("conflict.state")
             .with_detail("Goal state differs from effective segment"));
     }
-    let previous_day = current.end_day.as_deref().unwrap_or(&current.start_day);
+    let previous_day = goal
+        .last_written_day
+        .as_deref()
+        .unwrap_or(&current.start_day);
     let clock_rewound = today < previous_day;
     let recorded_through = today.max(previous_day).to_owned();
     if !clock_rewound
@@ -412,7 +413,10 @@ fn timeline_for_write(
         && let Some(due) = waiting.take()
     {
         close_segment(tx, id, &current, &due.start_day)?;
-        record_through(tx, id, due.number, today)?;
+        tx.execute(
+            "UPDATE journey_goal_periods SET end_day = NULL WHERE goal_id = ?1 AND period_no = ?2",
+            params![id.as_bytes(), due.number],
+        )?;
         current = due;
     }
     Ok(Timeline {
@@ -427,16 +431,15 @@ fn decode_segment(row: &rusqlite::Row<'_>) -> rusqlite::Result<Segment> {
     Ok(Segment {
         number: row.get(0)?,
         start_day: row.get(1)?,
-        end_day: row.get(2)?,
-        target: row.get(3)?,
-        paused: row.get(4)?,
+        target: row.get(2)?,
+        paused: row.get(3)?,
     })
 }
 
-fn record_through(tx: &Transaction<'_>, id: Uuid, number: i64, day: &str) -> Result<(), AppError> {
+fn record_goal_day(tx: &Transaction<'_>, id: Uuid, day: &str) -> Result<(), AppError> {
     tx.execute(
-        "UPDATE journey_goal_periods SET end_day = ?3 WHERE goal_id = ?1 AND period_no = ?2",
-        params![id.as_bytes(), number, day],
+        "UPDATE journey_goals SET last_written_day = ?2 WHERE goal_id = ?1",
+        params![id.as_bytes(), day],
     )?;
     Ok(())
 }
@@ -496,7 +499,7 @@ fn insert_segment(
     id: Uuid,
     number: i64,
     start: &str,
-    end: &str,
+    end: Option<&str>,
     target: f64,
     paused: bool,
 ) -> Result<(), AppError> {

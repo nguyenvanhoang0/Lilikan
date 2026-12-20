@@ -2,7 +2,6 @@
 
 use std::cmp::Reverse;
 use std::collections::BTreeMap;
-use std::ops::RangeInclusive;
 
 use rusqlite::{OptionalExtension, Row, Transaction, params};
 use uuid::Uuid;
@@ -13,7 +12,7 @@ use crate::foundation::n1_vault::storage::{DbFile, Vault};
 use super::{
     ACTIVITY_CODE, AREA_CODE, Batch, CountDetail, DAY_MS, DocId, EndReason, GapWrite, HOUR_MS,
     MINUTE_MS, Observation, RULE_VERSION, RecordingScope, SOURCE_CODE, Scope, Session,
-    SpanRetention, StoryId, TransactionKind, UnmeasuredGap, apportioned_ms, local_day,
+    SpanRetention, StoryId, TransactionKind, UnmeasuredGap, apportioned_ms,
 };
 
 const HOUR_COUNT: usize = (DAY_MS / HOUR_MS) as usize;
@@ -22,7 +21,8 @@ const RECORDING_OFF: &str = "recording_off";
 
 pub(super) fn close_interrupted_sessions(vault: &Vault) -> Result<(), AppError> {
     vault.write(DbFile::Journal, |tx| {
-        // Dòng đếm chỉ giữ ngày. Đầu ngày địa phương là cận dưới, dùng độ lệch của phiên viết.
+        // Mốc UTC phục hồi là ước lượng. Dòng đếm chỉ giữ ngày, nên dùng độ lệch
+        // lúc bắt đầu để ước lượng UTC. Các hàng tổng bên dưới dùng ngày đã ghi.
         let mut update = tx.prepare(
             "UPDATE act_sessions AS open
              SET ended_utc_ms = max(
@@ -42,25 +42,25 @@ pub(super) fn close_interrupted_sessions(vault: &Vault) -> Result<(), AppError> 
                            WHERE child.usage_session_id = open.session_id), open.started_utc_ms)
              ), end_reason = ?1
              WHERE open.ended_utc_ms IS NULL
-             RETURNING CASE WHEN session_kind = 'writing' THEN session_id END,
-                       started_utc_ms, ended_utc_ms, tz_offset_min",
+             RETURNING CASE WHEN session_kind = 'writing' THEN session_id END",
         )?;
         let closed = update
             .query_map(params![EndReason::InterruptedEstimated.code(), MINUTE_MS], |row| {
-                Ok((
-                    row.get::<_, Option<[u8; 16]>>(0)?,
-                    row.get::<_, i64>(1)?,
-                    row.get::<_, i64>(2)?,
-                    row.get::<_, i32>(3)?,
-                ))
+                row.get::<_, Option<[u8; 16]>>(0)
             })?
             .collect::<Result<Vec<_>, _>>()?;
-        for (session_id, start, end, offset) in closed {
-            if let Some(session_id) = session_id {
-                // Dấu vết bền cho biết ngày chạm nhưng v0 không chứng minh được độ phủ.
-                let days = local_day(start, offset)..=local_day(end, offset);
-                write_day_totals(tx, &session_id, days, None)?;
-            }
+        let mut observed_days = tx.prepare(
+            "SELECT unixepoch(local_day) / ?2 FROM act_sessions WHERE session_id = ?1
+             UNION SELECT unixepoch(day) / ?2 FROM act_counts WHERE session_id = ?1
+             UNION SELECT unixepoch(date((start_utc_ms + tz_offset_min * ?3) / 1000.0, 'unixepoch')) / ?2
+                   FROM act_spans WHERE session_id = ?1",
+        )?;
+        for session_id in closed.into_iter().flatten() {
+            // Có dấu vết của ngày đã chạm, nhưng không đủ căn cứ cho tổng thời lượng.
+            let days = observed_days
+                .query_map(params![session_id, day_seconds(1), MINUTE_MS], |row| row.get::<_, i64>(0))?
+                .collect::<Result<Vec<_>, _>>()?;
+            write_day_totals(tx, &session_id, days.into_iter().map(|day| (day, None)))?;
         }
         Ok(())
     })
@@ -301,8 +301,10 @@ fn write_session(tx: &Transaction<'_>, session: &Session) -> Result<(), AppError
             write_day_totals(
                 tx,
                 session.id.as_bytes(),
-                session.start.local_day()..=session.last.local_day(),
-                Some(&session.active_by_day),
+                session
+                    .active_by_day
+                    .iter()
+                    .map(|(&day, &ms)| (day, Some(ms))),
             )?;
         }
     }
@@ -312,16 +314,13 @@ fn write_session(tx: &Transaction<'_>, session: &Session) -> Result<(), AppError
 fn write_day_totals(
     tx: &Transaction<'_>,
     session_id: &[u8; 16],
-    days: RangeInclusive<i64>,
-    active_by_day: Option<&BTreeMap<i64, i64>>,
+    totals: impl IntoIterator<Item = (i64, Option<i64>)>,
 ) -> Result<(), AppError> {
     let mut insert = tx.prepare_cached(
         "INSERT INTO act_session_day_totals (session_id, day, active_ms)
          VALUES (?1, date(?2, 'unixepoch'), ?3)",
     )?;
-    for day in days {
-        let active_ms =
-            active_by_day.map(|measured| measured.get(&day).copied().unwrap_or_default());
+    for (day, active_ms) in totals {
         insert.execute(params![session_id, day_seconds(day), active_ms])?;
     }
     Ok(())

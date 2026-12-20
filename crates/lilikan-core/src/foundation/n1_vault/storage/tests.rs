@@ -301,6 +301,8 @@ fn assert_migration_metadata(
     Ok(())
 }
 
+const JOURNAL_MIGRATION_COUNT: i64 = 7;
+
 // Nghiệm thu P-A01: mở các tệp bản làm việc, kiểm PRAGMA và nạp dữ liệu mẫu.
 #[test]
 fn creates_workspace_files_and_loads_sample_data() {
@@ -337,7 +339,9 @@ fn creates_workspace_files_and_loads_sample_data() {
                 assert_eq!(wal, "wal");
                 match file {
                     DbFile::Workspace => assert_workspace_schema(conn),
-                    DbFile::Journal => assert_database_schema(conn, file, 17, 6),
+                    DbFile::Journal => {
+                        assert_database_schema(conn, file, 17, JOURNAL_MIGRATION_COUNT)
+                    }
                     DbFile::Index => assert_database_schema(conn, file, 3, 1),
                     _ => unreachable!("Only the vault databases are checked here"),
                 }
@@ -466,7 +470,7 @@ fn resumes_after_third_file_migration_fails() {
                     row.get(0)
                 })
                 .unwrap();
-            assert_eq!(count, 6, "{file:?}");
+            assert_eq!(count, JOURNAL_MIGRATION_COUNT, "{file:?}");
         }
         // Đánh dấu các mục đã ghi để kiểm lần mở sau giữ nguyên sổ.
         conn.execute("UPDATE schema_migrations SET applied_utc_ms = 0", [])
@@ -495,7 +499,11 @@ fn resumes_after_third_file_migration_fails() {
     let workspace_count = WORKSPACE_MIGRATIONS.len() as i64;
     for (file, expected_count, previous_count) in [
         (DbFile::Workspace, workspace_count, workspace_count),
-        (DbFile::Journal, 6, 6),
+        (
+            DbFile::Journal,
+            JOURNAL_MIGRATION_COUNT,
+            JOURNAL_MIGRATION_COUNT,
+        ),
         (DbFile::Index, 1, 0),
     ] {
         let counts: (i64, i64) = vault

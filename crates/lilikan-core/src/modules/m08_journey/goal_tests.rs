@@ -784,7 +784,7 @@ fn counts_minutes_in_each_story_when_one_session_touches_two_stories() {
 
 // Nghiệm thu P-M29 vòng 1: M8 giữ ngày N6 đã ghi khi độ lệch lúc đọc đổi.
 #[test]
-fn reads_each_closed_session_on_its_stored_day_after_offset_change() {
+fn keeps_one_closed_session_with_each_offset_on_its_own_day() {
     use crate::foundation::n6_framework::session_recorder::{Edit, TransactionKind};
 
     let (_dir, vault) = open_vault();
@@ -816,10 +816,16 @@ fn reads_each_closed_session_on_its_stored_day_after_offset_change() {
     }
     finish_session(&mut recorder);
 
-    // N6 khép phiên khi đổi độ lệch. M8 đếm theo hai ID đã khép và giữ ngày mỗi nguồn đã ghi.
-    for (day, expected_words) in [(DAY, 30.0), (NEXT_DAY, 70.0)] {
+    let ids: i64 = vault.read(DbFile::Journal, |db| {
+        Ok(db.query_row(
+            "SELECT COUNT(*) FROM act_sessions WHERE session_kind = 'writing' AND ended_utc_ms IS NOT NULL",
+            [], |row| row.get(0),
+        )?)
+    }).unwrap();
+    assert_eq!(ids, 1);
+    for (day, expected_sessions, expected_words) in [(DAY, 1.0, 30.0), (NEXT_DAY, 0.0, 70.0)] {
         let value = |goal| journey.read_goal_progress(goal, day, 540).unwrap().days[0].value;
-        assert_eq!(value(sessions), Some(1.0));
+        assert_eq!(value(sessions), Some(expected_sessions));
         assert_eq!(value(words), Some(expected_words));
         assert_eq!(value(minutes), Some(1_000.0 / MINUTE_MS as f64));
     }
@@ -862,4 +868,49 @@ fn one_session_id_counts_once_when_totals_cover_two_offset_days() {
         assert_eq!(value(words), Some(expected_words));
         assert_eq!(value(minutes), Some(1.0));
     }
+}
+
+// Nghiệm thu P-M29: migration khôi phục mốc ngày qua lần mở kho cũ.
+#[test]
+fn migrates_goal_write_day_without_changing_a_waiting_target() {
+    let (directory, vault) = open_vault();
+    let goal = seed_goal(&vault, "words", "day", STORY_SCOPE);
+    vault.write(DbFile::Journal, |tx| {
+        let upgraded: bool = tx.query_row(
+            "SELECT EXISTS (SELECT 1 FROM pragma_table_info('journey_goals') WHERE name = 'last_written_day')",
+            [],
+            |row| row.get(0),
+        )?;
+        if upgraded {
+            tx.execute_batch(
+                "ALTER TABLE journey_goals DROP COLUMN last_written_day;
+                 DELETE FROM schema_migrations WHERE owner = 'm08_journey' AND seq = 3;",
+            )?;
+        }
+        tx.execute(
+            "UPDATE journey_goal_periods SET end_day = ?2 WHERE goal_id = ?1",
+            params![goal.as_bytes(), DAY],
+        )?;
+        tx.execute(
+            "INSERT INTO journey_goal_periods (goal_id, period_no, start_day, end_day, target)
+             VALUES (?1, 2, ?2, ?3, 800)",
+            params![goal.as_bytes(), NEXT_DAY, DAY],
+        )?;
+        Ok(())
+    }).unwrap();
+    drop(vault);
+
+    let vault = Vault::open(&directory.0).unwrap();
+    let journey = Journey::new(&vault, LIBRARY);
+    let recorded: String = vault
+        .read(DbFile::Journal, |db| {
+            Ok(db.query_row(
+                "SELECT last_written_day FROM journey_goals WHERE goal_id = ?1",
+                [goal.as_bytes()],
+                |row| row.get(0),
+            )?)
+        })
+        .unwrap();
+    assert_eq!(recorded, DAY);
+    assert_eq!(daily(&journey, goal, NEXT_DAY).segment_target, 800.0);
 }
