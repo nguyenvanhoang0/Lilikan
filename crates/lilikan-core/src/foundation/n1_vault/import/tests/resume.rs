@@ -417,6 +417,7 @@ fn replays_final_receipt_before_and_after_cleanup() {
 
 // Nghiệm thu P-A26 ca 3: cờ bật tại commit lô đầu, trước khi vào lô ghi các liên kết.
 #[test]
+// Nghiệm thu P-A42 ca 4, hồi quy, xanh trên mã cũ.
 fn cancels_at_committed_batch_boundary_and_then_resumes() {
     let source = Fixture::new();
     let mut target = receiver();
@@ -465,6 +466,17 @@ fn cancels_at_committed_batch_boundary_and_then_resumes() {
     );
     receive(&target, &path, job, &codecs, &request).unwrap();
     assert_copied_links(&target, &before, job, anchors.ids[0]);
+    assert_eq!(
+        target
+            .vault()
+            .read(DbFile::Workspace, |db| Ok(db.query_row(
+                "SELECT count(*) FROM import_receipts WHERE job_id=?1",
+                [job.as_bytes()],
+                |r| r.get::<_, i64>(0)
+            )?))
+            .unwrap(),
+        1
+    );
 }
 
 // Nghiệm thu P-A26 ca 4: lỗi đầy sau khi chép 7 byte vào tệp đích thật.
