@@ -74,6 +74,11 @@ fn another_process_cannot_open_until_the_owner_closes() {
     if let Some(workspace) = env::var_os(WORKSPACE) {
         let opened = Vault::open(workspace);
         if env::var_os(EXPECT_LOCKED).is_some() {
+            if let Ok(vault) = &opened {
+                vault
+                    .write(DbFile::Workspace, super::insert_test_row)
+                    .unwrap();
+            }
             assert_eq!(opened.err().unwrap().code, "vault.locked");
         } else {
             assert!(opened.is_ok());
@@ -83,17 +88,24 @@ fn another_process_cannot_open_until_the_owner_closes() {
 
     let workspace = TempDir::new();
     let vault = Vault::open(&workspace.0).unwrap();
+    super::create_test_write_table(&vault);
     let same_process = Vault::open(workspace.0.join(".")).unwrap();
     let mut child = child_test("another_process_cannot_open_until_the_owner_closes");
     child
         .env(WORKSPACE, workspace.0.join("."))
         .env(EXPECT_LOCKED, "1");
     for handle in [vault, same_process] {
+        let before = fs::read(workspace.0.join(DbFile::Workspace.name())).unwrap();
         let blocked = child.output().unwrap();
         assert!(
             blocked.status.success(),
             "{}",
             String::from_utf8_lossy(&blocked.stdout)
+        );
+        assert_eq!(super::test_row_count(&handle), 0);
+        assert_eq!(
+            fs::read(workspace.0.join(DbFile::Workspace.name())).unwrap(),
+            before
         );
         drop(handle);
     }

@@ -115,7 +115,7 @@ asset_use = { bang = "asset_uses", cot = "use_kind", ma = ["cover", "portrait", 
 import_source = { bang = "import_receipts", cot = "source_kind", ma = ["package", "docx", "md", "txt", "vault"] }
 chapter_note = { bang = "chapter_notes", cot = "note_kind", ma = ["note", "beta_read", "feedback"] }
 route_node = { bang = "route_nodes", cot = "node_kind", ma = ["chapter", "scene", "choice", "ending"] }
-tr_context_item = { bang = "tr_context_items", cot = "item_kind", ma = ["profile", "term", "scene_note", "free"] }
+tr_context_item = { bang = "tr_context_items", cot = "item_kind", ma = ["profile", "term", "scene_note", "free", "excerpt"] }
 cal_recurring = { bang = "cal_recurring", cot = "recurring_kind", ma = ["birth", "death", "festival", "other"] }
 tl_lane = { bang = "tl_lanes", cot = "lane_kind", ma = ["pov", "thread", "subject"] }
 

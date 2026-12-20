@@ -21,6 +21,7 @@ mod codecs;
 mod content;
 mod holds;
 mod manifest;
+pub(super) mod objects;
 mod reader;
 mod revision_order;
 pub use revision_order::PackageDiagnostic;
@@ -28,7 +29,7 @@ mod snapshot;
 mod staging_io;
 
 pub use codecs::{
-    CodecRegistry, ModuleRecords, PackageCodec, PackageSelection, RestoreCodec,
+    CodecRegistry, ExternalObject, ModuleRecords, PackageCodec, PackageSelection, RestoreCodec,
     RestoreCodecRegistry,
 };
 pub use holds::{with_content_cleanup, with_unheld_asset};

@@ -8,7 +8,7 @@
   
   Lần thứ ba thì xanh. P-B37 từng ghi main 2a184c3 đỏ một lần ở `initializes_and_reopens_without_reapplying_migrations` cùng kiểu.
 
-- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -64,17 +64,24 @@ MHT-02, MHT-05.
 
 ## Tiến độ
 
-- [ ] Kế hoạch kèm bằng chứng ca 1 (phiên đầu chỉ nộp kế hoạch)
-- [ ] Sửa theo bằng chứng
-- [ ] Ca 2–5, 30 lượt Ubuntu, Bàn giao
+- [x] Kế hoạch kèm bằng chứng ca 1 (phiên đầu chỉ nộp kế hoạch)
+- [x] Sửa theo bằng chứng
+- [x] Ca 2–5, 30 lượt Ubuntu, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Năm ca của Bảng ca đạt; ca 1 đỏ trước khi sửa.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Năm ca của Bảng ca đạt; ca 1 đỏ trước khi sửa.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #466, Hà Đạt vòng 1, CI 5/5, gộp 9910ad5 20/12).
 
 ## Không làm
 
 Ca Tauri Windows (P-B52), ca B40 (P-B53), hai ca của P-C19.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 tiếp tục, 3/3 phiếu, 1/1 Rust. Đọc thêm mẫu PR, SO_HUU.toml và lệnh CI để kiểm phạm vi và chạy ca 3. Đối chiếu #422, N5 `rebuild.rs`, `tests.rs`, `tests/rebuild_jobs.rs` để đặt đầu đo. Đọc N1 `storage/writer.rs`, các đoạn quản lý slot và bộ thử liên quan để kiểm thứ tự hủy.
+- **Đã xong** Slot từng đường dẫn giữ kho đến khi handle cuối đóng. Trong cùng mutex, kết thúc các luồng chỉ chuyển kết nối, nhả khóa tệp rồi mới cho mở mới. Hủy đồng hồ và trạng thái N5 bên ngoài mutex. Không chờ worker N5, không thêm hạn chờ hay đổi hợp đồng.
+- **Kiểm** Điều kiện 1 đạt. Ca ép lịch đỏ trên mã cũ, xanh Linux và Windows. Đo riêng hai bộ ghi đã join và khóa thực sự nhả. Việc hoàn tất trước khi nhả, tiến trình bị từ chối ghi 0 dòng. Điều kiện 2 đạt. Debian N5 từ 20/20 lỗi xuống 0/20. Ba ca 1b đều 0/30 lỗi khi chạy riêng và song song trước và sau sửa. Hai ca #406 đạt 30/30 lượt Ubuntu. Chi tiết ở [bình luận PR](https://github.com/nguyenvanhoang0/Lilikan/pull/466#issuecomment-7880593628). Python, pnpm, fmt, Clippy và bộ thử lõi đạt. Máy Debian thiếu GLib/GTK cho Tauri, kiểm toàn workspace bằng CI.
+- **Còn mở** Duyệt mã.
+- **Tiêu hao** 2 phiên. Không có số liệu % hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Ca 1b chưa tái hiện lỗi Ubuntu cũ. Nếu lỗi đơn luồng tái diễn, có tách phiếu đo vòng đời khóa qua tiến trình con không?

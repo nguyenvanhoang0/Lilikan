@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 4bcc128088993d8cd95013bc20b17ed71d19ad895b9e8907d8a011d9bba6fb5d
+// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 ae6aceaa493fb55955030f13f3573f306eb1c4d28b94721bf20b0be57448a836
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 f3b9ca16482582f1497198098ddfa142a81ebbf789fc7dd53dde53e74b423ef0
 
 export const KIND = {
@@ -65,6 +65,7 @@ export const OPEN_KIND = {
     "thread": "thread"
   },
   "tr_context_item": {
+    "excerpt": "excerpt",
     "free": "free",
     "profile": "profile",
     "scene_note": "scene_note",

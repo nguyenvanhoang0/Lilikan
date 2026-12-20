@@ -4,25 +4,25 @@
 - **Ảnh hưởng đến** [P-M34](P-M34-codec-goi-wiki.md) ca 12, 14 (#399, chờ phiếu này), [P-M35](P-M35-codec-goi-timeline.md) ca 5d, [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md), mọi codec có ref trỏ đối tượng ngoài phạm vi gói.
 - **Bản sửa của** Không có. Từ chốt TL trên #399 (19/12 16:14): ca 12, 14 của P-M34 dừng vì ref Wiki trỏ đối tượng không có trong gói cần một dòng `objects` giữ chỗ do N1 ghi, mà N1 chưa có ca dùng này. `objects.presence` đã có `outside_package` (`0001_n1_kho.sql:55`). Chủ dự án đồng ý 19/12 16:29. Sửa 19/12 theo mô phỏng #427, chủ dự án đồng ý 19:40 (mục Chốt 19/12). Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo báo cáo định kì 23:30–07:30 (#409), chủ dự án đồng ý 08:15. Sửa 20/12 theo mô phỏng [#436](https://github.com/nguyenvanhoang0/Lilikan/pull/436), chủ dự án đồng ý 08:37 (mục Chốt 20/12).
 
-- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** —; **Mở khóa** ca 12, 14 của P-M34; ca 5d của P-M35
 
 ## Mục lục đọc
 
-**10 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A44`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A44`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M34-codec-goi-wiki.md` | Bất biến | 26–35 | 534 |
 | 2 | `docs/phat-trien/sqlite/workspace/nen/0001_n1_kho.sql` | dòng 45–69 | 45–69 | 184 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 25–125 | 25–125 | 457 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 20–113 | 20–113 | 270 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/object_registry.rs` | dòng 24–53 | 24–53 | 95 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/records.rs` | dòng 288–372 | 288–372 | 280 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/payload.rs` | dòng 108–188 | 108–188 | 256 |
-| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 355–432 | 355–432 | 269 |
-| 9 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 33–49 | 33–49 | 60 |
-| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 75–85 | 75–85 | 28 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 94–139 | 94–139 | 244 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 67–148 | 67–148 | 244 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/object_registry.rs` | dòng 44–168 | 44–168 | 366 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/records.rs` | dòng 296–405 | 296–405 | 331 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/payload.rs` | dòng 144–230 | 144–230 | 275 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 210–315 | 210–315 | 314 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 59–67 | 59–67 | 26 |
+| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 73–157 | 73–157 | 253 |
 
 ## Mục tiêu
 
@@ -84,18 +84,26 @@ MHT-02, MHT-05.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Giữ chỗ, nối lại, xem trước khớp bước ghi
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Ca đỏ theo Bảng ca
+- [x] Giữ chỗ, nối lại, xem trước khớp bước ghi
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Mười ca của Bảng ca đạt. Ca 4 và kết quả đầu mút còn thiếu của ca 6 là hồi quy xanh trên mã cũ theo xác nhận kế hoạch.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #464, Hà Đạt vòng 1, CI 5/5, gộp 5885991 20/12).
+  Kiểm tại chỗ ghi ở Bàn giao. Kết quả CI theo dõi trên #464.
 
 ## Không làm
 
 Việc Cần xử lý (`wiki_ref_purged` do M2 qua N2); codec mô-đun; thứ tự nạp (P-A42).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 10/10 mục phiếu, 1/1 mục Rust và các điều kiện trên #464. Đọc thêm chốt #409, #427, #436 và Bàn giao P-A42 để nối đường nạp nhóm. Tra quy trình Bàn giao, danh mục, SO_HUU, mẫu PR và các đoạn N1 về bộ đọc, chụp gói, dựng, biên nhận và hàng ghi để đối chiếu thứ tự và rollback. Tra bộ thử nhập nhóm, trường ngày giờ của codec Wiki và các truy vấn đọc mô-đun để đối chiếu tương thích.
+- **Đã xong** N1 ghi đầu mút từ khai báo tường minh của codec đã xác thực, trong giao dịch nạp. Tái dùng dòng đúng loại/chủ, nối đúng ID với phạm vi và hai thời điểm nguồn. Xem trước dùng chung phân loại với bước ghi. Giữ hai dạng `purged_stub`, bỏ payload mô-đun và ghi `keep_local`. Nạp nhóm P-A42 hoàn tác cả thay đổi sổ khi codec lỗi. Mã tại `d0b280f`.
+- **Kiểm** Mười ô Bảng ca, 15 phép thử Rust. Ca 4 và phần đầu mút còn thiếu của ca 6 hồi quy xanh trên mã cũ. Các ô còn lại đỏ trên mã cũ ở hành vi đích. Kiểm thêm thử lại sau lỗi cuối lô và lượt nạp lại khi phạm vi nguồn đã có. Rust fmt, clippy, test, SQLite, hợp đồng, mọi `tools/check_*.py`, pnpm check, lint, format:check đạt tại chỗ. Dùng môi trường đã dựng vì cache mặc định chỉ đọc. Lượt kiểm nhanh chạy chồng build lỗi mở tiến trình con, bộ đầy đủ chạy riêng. CI theo dõi trên #464.
+- **Còn mở** P-M34 và các codec phụ thuộc nối điểm mở rộng. `linked_profiles` trong `m02_wiki/wiki_reader.rs` kiểm vòng đời nhưng thiếu lọc `presence` khi liệt kê liên kết.
+- **Tiêu hao** 2 phiên. Công cụ phiên không cung cấp số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Nếu cùng lô codec vừa đánh dấu đã dọn vừa mang bản ghi thật cho một ID, có cần hỗ trợ dạng này sau không? Hiện hai mô tả trái nhau trong lô trả `io.unreadable`.
