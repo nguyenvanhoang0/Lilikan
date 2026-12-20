@@ -1,0 +1,130 @@
+//! Một luồng nhận tín hiệu sau commit của phiên, nghỉ mà không giữ kho.
+
+use crate::{default_parameter, state::utc_now_ms};
+use lilikan_core::{
+    common::error::AppError,
+    foundation::{
+        n1_vault::storage::Vault,
+        n5_search::{SearchIndex, SearchProjectors, run_search_index},
+    },
+};
+use std::{
+    io::Write,
+    num::NonZeroU32,
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+        mpsc::{self, Receiver, SyncSender},
+    },
+    thread::{self, JoinHandle},
+    time::Duration,
+};
+
+pub(crate) struct SearchWorker {
+    wake: Option<SyncSender<Vault>>,
+    task: Option<JoinHandle<()>>,
+    cancel: Arc<AtomicBool>,
+    finished: Receiver<()>,
+    timeout: Duration,
+    #[cfg(test)]
+    diagnostic: Arc<std::sync::OnceLock<String>>,
+}
+
+impl SearchWorker {
+    pub(crate) fn start() -> Result<Self, AppError> {
+        let limit = u32::try_from(default_parameter("tim", "lo_cap_nhat_chi_muc")?)
+            .ok()
+            .and_then(NonZeroU32::new)
+            .ok_or_else(|| AppError::new("internal.bug"))?;
+        let timeout = Duration::from_millis(
+            default_parameter("tim", "cho_dong_worker_tim")?
+                .try_into()
+                .map_err(|_| AppError::new("internal.bug"))?,
+        );
+        // Một tín hiệu chờ là đủ vì N5 tự chạy tới đầu sự kiện.
+        let (wake, pending) = mpsc::sync_channel(1);
+        let (done, finished) = mpsc::channel();
+        let cancel = Arc::new(AtomicBool::new(false));
+        let stopped = cancel.clone();
+        #[cfg(test)]
+        let diagnostic = Arc::new(std::sync::OnceLock::new());
+        #[cfg(test)]
+        let recorded = diagnostic.clone();
+        let task = thread::Builder::new()
+            .name("search-index".into())
+            .spawn(move || {
+                while let Ok(vault) = pending.recv() {
+                    if stopped.load(Ordering::Acquire) {
+                        break;
+                    }
+                    let result = catch_up(&vault, &stopped, limit);
+                    drop(vault);
+                    if let Err(error) = result
+                        && error.code != "op.cancelled"
+                    {
+                        // Chỉ ghi mã lỗi, tránh đưa văn bản hoặc đường dẫn kho vào nhật ký.
+                        let line = format!("Search index update failed: {}", error.code);
+                        let _ = writeln!(std::io::stderr().lock(), "{line}");
+                        #[cfg(test)]
+                        let _ = recorded.set(line);
+                    }
+                }
+                drop(pending);
+                let _ = done.send(());
+            })
+            .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
+        Ok(Self {
+            wake: Some(wake),
+            task: Some(task),
+            cancel,
+            finished,
+            timeout,
+            #[cfg(test)]
+            diagnostic,
+        })
+    }
+
+    pub(crate) fn request(&self, vault: &Vault) {
+        if let Some(wake) = &self.wake {
+            let _ = wake.try_send(vault.clone());
+        }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn diagnostic(&self) -> Option<String> {
+        self.diagnostic.get().cloned()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn cancellation(&self) -> Arc<AtomicBool> {
+        self.cancel.clone()
+    }
+
+    pub(crate) fn close(&mut self) {
+        let Some(task) = self.task.take() else { return };
+        self.cancel.store(true, Ordering::Release);
+        drop(self.wake.take());
+        // Hạn mềm chỉ kết thúc chờ tín hiệu. Không bỏ luồng còn giữ kho (P-A41).
+        let _ = self.finished.recv_timeout(self.timeout);
+        let _ = task.join();
+    }
+}
+
+impl Drop for SearchWorker {
+    fn drop(&mut self) {
+        self.close();
+    }
+}
+
+fn catch_up(vault: &Vault, cancel: &AtomicBool, limit: NonZeroU32) -> Result<(), AppError> {
+    let index = match SearchIndex::for_vault(vault) {
+        Err(error) if error.code == "conflict.state" => {
+            // Bên dựng lại có thể đã chốt sổ bộ chiếu trong khi bộ nhận bắt đầu.
+            SearchIndex::bind(vault, SearchProjectors::default())
+                .or_else(|_| SearchIndex::for_vault(vault))?
+        }
+        other => other?,
+    };
+    // Nhường hàng ghi Workspace giữa các lượt xác nhận con trỏ.
+    run_search_index(&index, limit, utc_now_ms()?, cancel)
+}

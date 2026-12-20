@@ -112,6 +112,7 @@ impl SearchProjectors {
         source: &Connection,
         events: &[CoreEvent],
         meta: &IndexMeta,
+        cancel: &std::sync::atomic::AtomicBool,
     ) -> Result<(), AppError> {
         let updates = project_events(source, self.registered.iter().map(Box::as_ref), events)?;
         if updates.is_empty() {
@@ -126,7 +127,14 @@ impl SearchProjectors {
                     AppError::new("conflict.state").with_detail("Search generation changed")
                 );
             }
-            write_updates(index, meta.generation, updates)
+            write_updates(index, meta.generation, updates)?;
+            #[cfg(test)]
+            super::tests::before_commit();
+            // Trả lỗi khi giao dịch còn mở để N1 bỏ cả dòng nguồn và FTS.
+            if cancel.load(std::sync::atomic::Ordering::Acquire) {
+                return Err(AppError::new("op.cancelled"));
+            }
+            Ok(())
         })
     }
 

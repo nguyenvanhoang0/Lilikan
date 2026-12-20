@@ -43,6 +43,8 @@ Tác giả ghi Chương rồi tìm ngay: chỉ mục bắt kịp sau commit nh�
 
 ## Phạm vi sửa
 
+Ngoại lệ [xác nhận kế hoạch #484](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-7887937005): trong `crates/lilikan-core/src/foundation/n5_search/` chỉ truyền cờ hủy từ `update_batch` đến `apply_events`, kiểm sau khi ghi ngay trước commit Index tăng dần, thêm điểm ngắt và bộ thử tại biên đó. Giữ nguyên API công khai.
+
 `src-tauri/src/search/` (worker), `src-tauri/src/state.rs` (chỗ phiên giữ và đóng worker; được nhả mutex phiên trước khi gọi `close()` của journal và worker), điểm đánh thức sau commit (`src-tauri/src/editor.rs`, một dòng ở `vault.rs`, `library.rs`), bộ thử adapter. Mã worker cũ ở commit `4e2537a` (`src-tauri/src/search/worker.rs`, Nam gỡ khỏi #397) dùng làm điểm xuất phát.
 
 ## Hợp đồng
@@ -56,8 +58,8 @@ MHT-02, MHT-05.
 ## Tiến độ
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Worker và đường đóng phiên
+- [x] Ca đỏ theo Bảng ca
+- [x] Worker và đường đóng phiên
 - [ ] 30 lượt Windows, Bàn giao
 
 ## Nghiệm thu

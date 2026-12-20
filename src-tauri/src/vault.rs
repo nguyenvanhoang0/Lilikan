@@ -248,7 +248,9 @@ fn open_entry(
     checkpoint(CreateStep::WorkspaceOpened)?;
     // Giữ phiên trước rồi mới ghi thứ tự mở (P-B11, bất biến 3): bị ngắt trước khi giữ phiên thì kho
     // mở gần nhất không đổi; bị ngắt sau khi ghi thì coi như kho đã mở.
-    state.keep_session(res.vault_id, vault)?;
+    state
+        .keep_session(res.vault_id, vault)?
+        .request_search_update();
     Registry::lock(data)?.record(entry.clone())?;
     Ok(res.into())
 }

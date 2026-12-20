@@ -17,7 +17,10 @@ use lilikan_core::{
 };
 use uuid::Uuid;
 
-use crate::journal::{Clock, Journal, Timing};
+use crate::{
+    journal::{Clock, Journal, Timing},
+    search::worker::SearchWorker,
+};
 
 /// Hộp chọn thư mục kho. Bản chạy thật mở hộp thoại hệ điều hành; bộ thử cấp thư mục tạm.
 pub(crate) type FolderPicker = Box<dyn Fn() -> Option<PathBuf> + Send + Sync>;
@@ -37,9 +40,46 @@ pub(crate) struct Session {
     pub(crate) edit_grant: Mutex<Option<EditGrant>>,
     /// Bộ ghi phiên của lần mở kho này (P-B12); rỗng khi kho chỉ đọc hoặc không mở được luồng.
     pub(crate) journal: Option<Journal>,
+    search: Mutex<Option<SearchWorker>>,
 }
 
 impl Session {
+    pub(crate) fn request_search_update(&self) {
+        if let Some(worker) = self
+            .search
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .as_ref()
+        {
+            worker.request(&self.vault);
+        }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn search_diagnostic(&self) -> Option<String> {
+        self.search.lock().ok()?.as_ref()?.diagnostic()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn search_cancellation(&self) -> Arc<std::sync::atomic::AtomicBool> {
+        self.search.lock().unwrap().as_ref().unwrap().cancellation()
+    }
+
+    fn close(&self) {
+        // Có thể còn lệnh giữ Arc<Session>. Ngắt đường đánh thức ngay tại mốc đóng.
+        let worker = self
+            .search
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .take();
+        if let Some(mut worker) = worker {
+            worker.close();
+        }
+        if let Some(journal) = &self.journal {
+            journal.close();
+        }
+    }
+
     pub(crate) fn lock_grant(&self) -> Result<MutexGuard<'_, Option<EditGrant>>, AppError> {
         self.edit_grant
             .lock()
@@ -51,6 +91,7 @@ impl Session {
 pub(crate) struct AppState {
     data_directory: PathBuf,
     pick_folder: FolderPicker,
+    lifecycle: Mutex<()>,
     session: Mutex<Option<Arc<Session>>>,
     /// Đích đã biết của lượt mở kho gần nhất, kể cả khi lượt đó trả lỗi.
     pub(crate) last_vault_attempt: Mutex<Option<String>>,
@@ -71,6 +112,7 @@ impl AppState {
         Self {
             data_directory,
             pick_folder,
+            lifecycle: Mutex::new(()),
             session: Mutex::new(None),
             last_vault_attempt: Mutex::new(None),
             recorder: Mutex::new(recorder),
@@ -103,37 +145,54 @@ impl AppState {
         &self,
         vault_id: Option<Uuid>,
         vault: Vault,
-    ) -> Result<(), AppError> {
-        let mut session = self.lock_session()?;
-        if session
-            .as_ref()
-            .is_none_or(|current| current.vault_id != vault_id)
+    ) -> Result<Arc<Session>, AppError> {
+        // Chỉ tuần tự hóa mở/đóng. Không giữ mutex tra phiên khi chờ các luồng.
+        let _guard = self
+            .lifecycle
+            .lock()
+            .map_err(|_| AppError::new("internal.bug"))?;
+        let mut current = self.lock_session()?;
+        if let Some(active) = current.as_ref()
+            && active.vault_id == vault_id
         {
-            // Đóng nhật ký của kho cũ trước khi mở nhật ký của kho mới.
-            if let Some(journal) = session.take().as_ref().and_then(|old| old.journal.as_ref()) {
-                journal.close();
-            }
-            let editor = Editor::new(vault.clone());
-            let journal = self
-                .journal_timing
-                .and_then(|timing| Journal::start(&editor, &vault, self.clock, timing));
-            *session = Some(Arc::new(Session {
-                vault_id,
-                editor,
-                vault,
-                edit_grant: Mutex::new(None),
-                journal,
-            }));
+            return Ok(active.clone());
         }
-        Ok(())
+        let search = (!vault.is_read_only())
+            .then(SearchWorker::start)
+            .transpose()?;
+        let previous = current.take();
+        drop(current);
+        if let Some(old) = previous {
+            old.close();
+        }
+        let editor = Editor::new(vault.clone());
+        let journal = self
+            .journal_timing
+            .and_then(|timing| Journal::start(&editor, &vault, self.clock, timing));
+        let session = Arc::new(Session {
+            vault_id,
+            editor,
+            vault,
+            edit_grant: Mutex::new(None),
+            journal,
+            search: Mutex::new(search),
+        });
+        *self.lock_session()? = Some(session.clone());
+        Ok(session)
     }
 
-    /// Đóng kho đang mở khi tiến trình thoát bình thường: khép nhật ký tại mốc đóng.
+    /// Đóng cả hai luồng của phiên trước khi cho phép mở lại.
     pub(crate) fn close_vault(&self) {
-        if let Ok(mut session) = self.lock_session()
-            && let Some(journal) = session.take().as_ref().and_then(|old| old.journal.as_ref())
-        {
-            journal.close();
+        let _guard = self
+            .lifecycle
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let previous = self
+            .lock_session()
+            .ok()
+            .and_then(|mut current| current.take());
+        if let Some(old) = previous {
+            old.close();
         }
     }
 
