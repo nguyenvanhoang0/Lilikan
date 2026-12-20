@@ -58,7 +58,7 @@ MHT-02.
 
 ## Tiến độ
 
-- [ ] Kế hoạch kèm phân loại từ nhật ký (phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch kèm phân loại từ nhật ký (phiên đầu chỉ nộp kế hoạch)
 - [ ] Sửa theo bằng chứng
 - [ ] 30 lượt Windows, Bàn giao
 
@@ -72,3 +72,10 @@ MHT-02.
 Nhóm ca Tauri (P-B52); ca B40 (P-B53).
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 4/4 mục phiếu**, thêm 1/1 mục Rust. Đọc thêm các mục từ Mục tiêu đến Không làm để lập kế hoạch theo Bảng ca, mẫu PR để điền PR nháp, và #432 để đối chiếu quyết định 20/12. Tra `n5_search/{tests.rs,query.rs,index.rs,rebuild.rs}`, `n1_vault/{storage/mod.rs,jobs.rs,core_events.rs}` và đoạn `bind`/`catch_up` trong `m01_idea/tests.rs` để xác định cách chờ việc, giữ khóa và chốt mốc đọc.
+- **Đã xong** — Kế hoạch phiên đầu trong [PR nháp #459](https://github.com/nguyenvanhoang0/Lilikan/pull/459).
+- **Kiểm** — Cổng bắt đầu đạt. GitHub xác nhận các job lượt 8, 19, 23 thất bại. Máy hiện tại bị từ chối tải log thô, nên phân loại dựa trên trích đoạn TL ghi trong phiếu. Chưa chạy ca đỏ hay bộ kiểm.
+- **Còn mở** — Chờ xác nhận kế hoạch. Sau đó tái hiện trên mã cũ, sửa theo bằng chứng và chạy 30 lượt Windows.
+- **Tiêu hao** — 1 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** — Chưa có câu hỏi về đặc tả MHT-02. Cần kiểm chứng liệu hai lỗi m01 có chung nguyên nhân và worker N5 trả gì trước khi kênh hết hạn.
