@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** giao diện đợt 3 (P-B46–P-B50) dựng trên cầu mẫu, bộ thử giao diện; mẫu «Mùa gió chướng» ở `app/src/lib/samples/`.
 - **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12, dùng cho chặng 3d). Chủ dự án đồng ý 19/12 14:14. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38.
 
-- **Làn** D · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** dựng P-B46–P-B50 trên cầu mẫu
 
 ## Mục lục đọc
@@ -42,16 +42,27 @@ MHT-02.
 
 - [x] Dữ liệu sáu mô-đun
 - [x] Bộ thử dữ liệu (ID tham chiếu, mã thuộc danh mục, số lượng)
-- [ ] Bàn giao
+- [x] Bàn giao
 
 ## Nghiệm thu
 
 - [x] Số lượng và các ca đặc biệt ở Mục tiêu có trong mẫu.
 - [x] Bộ thử dữ liệu đỏ khi đổi một ID tham chiếu thành ID không có.
-- [ ] `pnpm` lint, check, test và bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh.
+- [x] `pnpm` lint, check, test và bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh.
 
 ## Không làm
 
 Cầu mẫu cho lệnh (thuộc phiếu giao diện); dữ liệu đợt 4 (Quan hệ, Lịch, Mệnh đề, Dữ kiện).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 3/3 mục phiếu + 1/1 mục TypeScript. Đọc thêm Mục tiêu–Không làm của phiếu, khung Bàn giao, tiêu chí L2, mẫu PR và `SO_HUU.toml` để xác định phạm vi. Đối chiếu #409/#434, mô phỏng #441, danh mục, tham số, lỗi, lệnh, DDL và mẫu SQLite để chọn hình dạng và mã. Đọc đoạn hợp đồng P-M20/M25/M29/M37 và `samples/index.ts` để giữ đường đọc cũ. Tra `uses.rs`, `ideas.rs`, `lifecycle.rs`, `shared_stamp.rs`, `view.rs`, `comparison.rs`, `content.rs` để xác định đích lượt dùng, gộp, tip nguồn và blob. Tra bộ thử N2/N4 đọc mẫu cũ và ca Rust Windows để đối chiếu CI.
+- **Đã xong** Dữ liệu và bộ thử cho 12 ý tưởng, 6 hồ sơ Wiki, 8 cảnh và 1 Arc, 10 phiên viết, 4 lần đăng và một cặp VI–EN. Commit dữ liệu `d1fefbb`, `de54361`. Dùng chung có chủ Thư viện và liên kết tới Truyện. Tám cảnh đều hiện trong luồng đọc cảnh dự kiến. Mẫu M10 dùng tip VI r2 trong khi lượt Viết tiếp cũ của Mùa gió chướng vẫn đọc r1.
+- **Kiểm** 9/9 ca mới đỏ trên mẫu cũ rồi xanh. Ba ca Dùng chung và Timeline đỏ trước khi bổ sung liên kết và chỉnh trạng thái cảnh. Đổi UUID đích thật làm ca kiểm tham chiếu đỏ đúng trường. 158/158 ca Node đạt, cùng `pnpm` check, lint, format:check, build, DDL, hợp đồng, mọi `check_*.py` và Quick Check 6/6. Chèn 148 hàng và 7 liên kết Dùng chung vào DDL với khóa ngoại bật. Bộ Rust chạy trên CI do máy Cloud thiếu Cargo và thư viện Tauri. Kết quả Playwright và CI hiện ở PR.
+- **Còn mở** Cầu mẫu đợt 3 thuộc P-B46–P-B50.
+- **Tiêu hao** 1 phiên. Phiên Cloud chưa có số đo % hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án**
+
+- Có sinh thêm mã mô-đun vào `codes.ts` ở phiếu riêng và chốt danh mục `journey_manual_entries.work_kind` không? Bộ thử hiện dùng mã loại sinh sẵn, đọc các mã mô-đun trực tiếp từ TOML và dùng `writing` cho bản ghi thủ công theo mã hoạt động N6.
+- P-M37 có cần mẫu `republish` riêng không? Mẫu này dùng ba lần đăng, trong đó một lần chưa gắn bản, và một lần gỡ. Ngày giờ theo khoảng P-D06 đã chốt.
