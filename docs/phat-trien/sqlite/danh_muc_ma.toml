@@ -83,9 +83,9 @@ pub_target = { bang = "pub_targets", chu = "m09_pub" }
 "search.all" = { chu = "n5", muc = "core", ten = "Tìm toàn kho" }
 "idea.quick" = { chu = "m01_idea", muc = "basic", ten = "Ghi nhanh, gắn thẻ" }
 "idea.review" = { chu = "m01_idea", muc = "adv", ten = "Duyệt nhanh, vòng đời" }
-"wiki.prof" = { chu = "m02_wiki", muc = "basic", ten = "Hồ sơ, mục chọn theo nhãn" }
+"wiki.prof" = { chu = "m02_wiki", muc = "basic", ten = "Hồ sơ, mục chọn theo nhãn, hồ sơ Dùng chung" }
 "wiki.cite" = { chu = "m02_wiki", muc = "basic", ten = "Nguồn tư liệu, trích dẫn" }
-"wiki.canon" = { chu = "m02_wiki", muc = "adv", ten = "Canon nguồn, hồ sơ dùng chung" }
+"wiki.canon" = { chu = "m02_wiki", muc = "adv", ten = "Canon nguồn" }
 "wiki.rel" = { chu = "m03_rel", muc = "basic", ten = "Quan hệ trực tiếp, gia phả" }
 "wiki.relx" = { chu = "m03_rel", muc = "adv", ten = "Quan hệ nâng cao" }
 "wiki.place" = { chu = "m03_rel", muc = "adv", ten = "Nơi chốn: cai quản, đường đi" }
@@ -186,7 +186,7 @@ route_merge_broken = { chu = "n4", ten = "Điểm gộp tuyến bị lệch sau 
 tr_review_needed = { chu = "m10_tr", ten = "Bản dịch cần rà", dedupe = "tr:<id>" }
 note_open = { chu = "n3", ten = "Ghi chú cần xử lý", dedupe = "note:<id>" }
 asset_missing = { chu = "n1", ten = "Thiếu tài nguyên ảnh", dedupe = "asset:<id>" }
-shared_ref_missing = { chu = "n1", ten = "Tham chiếu Dùng chung thiếu đích sau khi nhập gói (TL 18/12, P-A37)", dedupe = "shared:<scope>:<object>" }
+shared_ref_missing = { chu = "n2", ten = "Tham chiếu Dùng chung thiếu đích sau khi nhập gói (TL 18/12, P-A37)", dedupe = "shared:<scope>:<object>" }
 rule_hit = { chu = "*", ten = "Vi phạm quy tắc kiểm tra (mã quy tắc trong payload)", dedupe = "rule:<rule_code>:<object>" }
 
 [rule]
