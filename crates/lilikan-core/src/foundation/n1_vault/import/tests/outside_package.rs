@@ -80,6 +80,8 @@ struct Fake {
     records: Vec<Value>,
     observed: Mutex<Vec<(Uuid, Ledger)>>,
     loaded: Mutex<Vec<Uuid>>,
+    checked: Mutex<Vec<Uuid>>,
+    fail_after_load: bool,
 }
 
 impl PackageCodec for Fake {
@@ -144,6 +146,18 @@ impl RestoreCodec for Fake {
         Ok(endpoint(record).into_iter().collect())
     }
 
+    fn check_conflicts(
+        &self,
+        _: &Connection,
+        records: &[Value],
+    ) -> Result<Vec<ImportConflict>, AppError> {
+        self.checked
+            .lock()
+            .unwrap()
+            .extend(records.iter().map(record_id));
+        Ok(vec![])
+    }
+
     fn load(&self, tx: &Transaction<'_>, records: &[Value]) -> Result<(), AppError> {
         let mut ordered = records.iter().collect::<Vec<_>>();
         ordered.sort_by_key(|record| endpoint(record).is_none());
@@ -179,6 +193,9 @@ impl RestoreCodec for Fake {
                         VALUES (?1,?2,100,120)",
                 params![id.as_bytes(), record["title"].as_str()],
             )?;
+        }
+        if self.fail_after_load {
+            return Err(AppError::new("io.unreadable").with_detail("injected after codec write"));
         }
         Ok(())
     }
@@ -267,6 +284,19 @@ impl Packages {
 
     fn b(&self) -> PathBuf {
         self.capture(PackageScope::Story(self.b), vec![profile(Z, self.b)])
+    }
+
+    fn b_with_ledger(&self) -> PathBuf {
+        let package = self.b();
+        let mut core = fs::read(package.join(CORE)).unwrap();
+        core.extend(serde_json::to_vec(&json!({
+            "kind":"object","codec_version":1,"object_id":Z,"object_kind":KIND,
+            "owner_part":OWNER,"owner_scope_id":self.b,"lifecycle":"active","archive_op_id":null,
+            "presence":"present","created_utc_ms":100,"updated_utc_ms":120
+        })).unwrap());
+        core.push(b'\n');
+        rewrite(&package, CORE, "records", &core);
+        package
     }
 
     fn both(&self, kind: &str) -> PathBuf {
@@ -469,6 +499,39 @@ fn p_a44_02_restore_upgrades_before_codec() {
     assert_eq!(refs(&vault), 1);
 }
 
+// Nghiệm thu P-A44 ca 2 qua cả phục hồi và nhập, kể cả thử lại sau lỗi ở lô codec.
+#[test]
+fn p_a44_02_restore_then_import_rolls_back_module_batch() {
+    let packages = Packages::new(OWNER);
+    let (_, a) = packages.a(false);
+    let b = packages.b_with_ledger();
+    let target = target();
+    let vault = restore(&target, &a, &Fake::default()).unwrap();
+    let before = z(&vault);
+    let failing = Fake {
+        fail_after_load: true,
+        ..Default::default()
+    };
+    let codecs = readers(&failing);
+    let job = Uuid::new_v4();
+    let staged = stage_import_package(&vault, &b, job, &codecs).unwrap();
+    let error = vault_import(&vault, staged, &codecs, &ImportRequest::default()).unwrap_err();
+    assert_eq!(error.detail.as_deref(), Some("injected after codec write"));
+    assert_eq!(z(&vault), before);
+    assert_eq!(refs(&vault), 1);
+    let codec = Fake::default();
+    let codecs = readers(&codec);
+    let staged = stage_import_package(&vault, &b, job, &codecs).unwrap();
+    vault_import(&vault, staged, &codecs, &ImportRequest::default()).unwrap();
+    let row = z(&vault).unwrap();
+    assert_eq!(
+        (&*row.presence, row.scope, row.created, row.updated),
+        ("present", Some(*packages.b.as_bytes()), 100, 120)
+    );
+    assert_eq!(outcome(&vault), "take_incoming");
+    assert_eq!(refs(&vault), 1);
+}
+
 // Nghiệm thu P-A44 ca 3.
 #[test]
 fn p_a44_03_restores_external_purged_stub() {
@@ -554,7 +617,7 @@ fn p_a44_06_distinguishes_missing_endpoint_and_reconnectable_payload() {
     );
     let preview = preview(target.vault(), &packages.b(), &codec);
     let matched = preview.matches.iter().find(|item| item.id == Z).unwrap();
-    assert_eq!(matched.local_state, ImportLocalState::Placeholder);
+    assert_eq!(matched.local_state, Some(ImportLocalState::Placeholder));
 }
 
 // Nghiệm thu P-A44 ca 7.
@@ -620,6 +683,39 @@ fn p_a44_08_sets_existing_source_scope() {
     }
 }
 
+// Nghiệm thu P-A44 ca 8 khi lượt nhập sau dùng lại bản ghi chứa ref.
+#[test]
+fn p_a44_08_reused_reference_enriches_placeholder_scope() {
+    let packages = Packages::new(OWNER);
+    let (_, a) = packages.a(false);
+    let target = target();
+    let codec = Fake::default();
+    import(target.vault(), &a, &codec).unwrap();
+    assert_eq!(z(target.vault()).unwrap().scope, None);
+    let scope_only = packages.capture(
+        PackageScope::Story(packages.b),
+        vec![profile(Z, packages.b)],
+    );
+    // Dùng bản ghi nền của B để nạp phạm vi nhưng chưa nạp đối tượng thật Z.
+    let header = manifest(&scope_only);
+    let mut base = header.clone();
+    let files = base["files"].as_array_mut().unwrap();
+    for file in files.iter().filter(|file| !file["codec"].is_null()) {
+        fs::remove_file(scope_only.join(file["path"].as_str().unwrap())).unwrap();
+    }
+    files.retain(|file| file["codec"].is_null());
+    base["module_codecs"] = json!({});
+    write_manifest(&scope_only, &base);
+    import(target.vault(), &scope_only, &codec).unwrap();
+    import(target.vault(), &a, &codec).unwrap();
+    assert_eq!(codec.loaded.lock().unwrap().len(), 1);
+    assert_eq!(
+        z(target.vault()).unwrap().scope,
+        Some(*packages.b.as_bytes())
+    );
+    assert_eq!(refs(target.vault()), 1);
+}
+
 // Nghiệm thu P-A44 ca 9.
 #[test]
 fn p_a44_09_rejects_wrong_owner_before_reconnect_or_keep() {
@@ -681,8 +777,9 @@ fn p_a44_10_preserves_both_purged_states() {
         let preview_state = matched.local_state;
         assert!(matched.conflict.is_none());
         import(target.vault(), &b, &codec).unwrap();
-        assert_eq!(preview_state, ImportLocalState::Purged);
+        assert_eq!(preview_state, Some(ImportLocalState::Purged));
         assert!(codec.loaded.lock().unwrap().is_empty());
+        assert!(codec.checked.lock().unwrap().is_empty());
         assert_eq!(z(target.vault()), before);
         assert_eq!(outcome(target.vault()), "keep_local");
     }

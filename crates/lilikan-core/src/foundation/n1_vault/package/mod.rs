@@ -21,6 +21,7 @@ mod codecs;
 mod content;
 mod holds;
 mod manifest;
+pub(super) mod objects;
 mod reader;
 mod snapshot;
 mod staging_io;
