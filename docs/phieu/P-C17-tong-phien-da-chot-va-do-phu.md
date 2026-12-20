@@ -68,7 +68,7 @@ MHT-02, MHT-04 (đồng hồ, múi giờ), MHT-05.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
 - [ ] Migration và ghi tổng khi khép
 - [ ] M8 đọc tổng mới
 - [ ] Bộ kiểm đầy đủ, Bàn giao
@@ -85,3 +85,12 @@ Số ghi chú (P-M31), mục tiêu (P-M29), lệnh Tauri.
 
 ## Bàn giao
 
+- **Đã đọc** 12/12 mục bước + 6/6 mục phiếu, thêm 1/1 mục `ma-rust`. Đọc thêm các mục Mục tiêu, Phạm vi, Hợp đồng, Miền hỗ trợ, Bất biến, Bảng ca, Tiến độ, Nghiệm thu và Không làm của phiếu để lập kế hoạch. Đối chiếu RS-12, PR #431 và #452 để áp dụng quyết định về ngày địa phương. Xem các đoạn khép và ghi lô trong `session_recorder/{mod,storage}.rs`, bộ thử N6, đường đọc và ca dọn quãng của M8 trong `{sessions,tests}.rs` để chọn cách làm ca đỏ. Tra `SO_HUU.toml`, điểm ngắt commit trong bộ thử N1 và phần Bàn giao, Phiếu Cơ chế của `phieu-viec.md` để xác định phạm vi và quy trình nộp. Xem mẫu PR để điền mô tả.
+- **Đã xong** Nhận phiếu ở commit `49f612e`. Kế hoạch sáu ca ở bình luận [PR nháp #461](https://github.com/nguyenvanhoang0/Lilikan/pull/461).
+- **Kiểm** Cổng `bat-dau` đạt. Chưa dựng môi trường hoặc chạy bộ thử.
+- **Còn mở** Xác nhận kế hoạch, sau đó chạy ca đỏ trước khi sửa theo Tiến độ.
+- **Tiêu hao** 1 phiên. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án**
+
+Khi chỉ lọc ngày 04/12, `list_sessions` có trả phiên bắt đầu 03/12 không? Dự kiến giữ bộ lọc ngày bắt đầu và dùng hai hàng N6 cho thời lượng theo ngày.
