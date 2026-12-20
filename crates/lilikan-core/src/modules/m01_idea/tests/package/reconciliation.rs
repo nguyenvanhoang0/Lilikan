@@ -69,7 +69,8 @@ fn import_shared_idea(decision: Option<ImportDecision>) -> Outcome {
         })
         .unwrap();
 
-    let preview = vault_import_preview(&vault, &path, &super::capture_codecs()).unwrap();
+    let codecs = restore_codecs();
+    let preview = vault_import_preview(&vault, &path, &capture_codecs(), &codecs).unwrap();
     assert!(preview.matches.iter().any(|item| {
         item.id == shared && !item.can_reuse && item.using_stories == [other_story.0]
     }));
@@ -79,7 +80,6 @@ fn import_shared_idea(decision: Option<ImportDecision>) -> Outcome {
             .iter()
             .any(|item| { item.id == other && !item.can_reuse && item.using_stories.is_empty() })
     );
-    let codecs = restore_codecs();
     let job = Uuid::new_v4();
     let staged = stage_import_package(&vault, &path, job, &codecs).unwrap();
     let request = ImportRequest {
@@ -216,4 +216,51 @@ fn imports_idea_using_the_later_ideas_document() {
         assert_eq!(after.revision_id, before.revision_id);
         assert_eq!(after.tags.as_slice(), std::slice::from_ref(&tag));
     }
+}
+
+// Nghiệm thu P-M32 ca 15: nối Idea thật vào dòng giữ chỗ chưa biết phạm vi.
+#[test]
+fn imports_an_idea_into_its_existing_placeholder() {
+    use crate::foundation::n1_vault::object_registry::create_object;
+
+    let (root, source, _, story) = fixture();
+    let idea = super::super::create(&source, story.0, Some("Ý sẽ nối"), "Nội dung nguồn");
+    let before = read_idea(&source, idea).unwrap();
+    let path = backup(&source, &root.0, PackageScope::Story(story.0)).unwrap();
+
+    let (_dest, destination, _, _) = fixture();
+    destination
+        .write(DbFile::Workspace, |tx| {
+            create_object(tx, idea, "idea", None, 1)?;
+            tx.execute(
+                "UPDATE objects SET presence = 'outside_package' WHERE object_id = ?1",
+                [idea.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let codecs = restore_codecs();
+    let job = Uuid::new_v4();
+    let staged = stage_import_package(&destination, &path, job, &codecs).unwrap();
+    vault_import(&destination, staged, &codecs, &ImportRequest::default()).unwrap();
+
+    let linked = destination.read_object(idea).unwrap().unwrap();
+    assert_eq!(linked.object_id, idea);
+    assert_eq!(linked.presence, "present");
+    assert_eq!(linked.owner_scope_id, Some(story.0));
+    let after = read_idea(&destination, idea).unwrap();
+    assert_eq!(
+        (after.id, after.revision_id, after.body),
+        (before.id, before.revision_id, before.body)
+    );
+    let receipt: String = destination
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT result FROM op_item_results WHERE job_id = ?1 AND item_key = ?2",
+                params![job.as_bytes(), format!("m01_idea:idea:{idea}")],
+                |row| row.get(0),
+            )?)
+        })
+        .unwrap();
+    assert_eq!(receipt, "take_incoming");
 }

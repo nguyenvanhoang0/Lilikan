@@ -135,3 +135,124 @@ fn full_library_package_restores_all_idea_usage_contexts_into_a_new_workspace() 
     );
     assert_eq!(read_usages(&restored, idea), expected);
 }
+
+// Nghiệm thu P-M32 ca 13: «Để sau», Quyển 2 và lịch sử lượt đã gỡ cùng đi qua gói.
+#[test]
+fn round_trips_lifecycle_placement_and_detached_use_history() {
+    use super::super::super::{
+        attach_idea_use, detach_idea_use, idea_volume, list_idea_uses, place_idea_in_volume,
+        root_context, set_idea_lifecycle, set_idea_use_code,
+    };
+    use crate::foundation::{
+        n2_library::{
+            LibChapterCreateReq, LibVolumeCreateReq, lib_chapter_create, lib_volume_create,
+        },
+        n6_framework::configuration::{CfgModuleSetReq, ModuleChange, ScopeTarget, cfg_module_set},
+    };
+
+    let (root, vault, _, story) = fixture();
+    let idea = super::super::create(&vault, story.0, Some("Để sau"), "Nội dung để sau");
+    cfg_module_set(
+        &vault,
+        CfgModuleSetReq {
+            op_id: OpId::new(),
+            target: ScopeTarget::Story(story),
+            change: ModuleChange::Feature {
+                feature_key: "idea.review".into(),
+                enabled: true.into(),
+            },
+        },
+        7,
+    )
+    .unwrap();
+    set_idea_lifecycle(&vault, OpId::new(), idea, "later", 8).unwrap();
+    let context = vault
+        .read(DbFile::Workspace, |db| root_context(db, story.0))
+        .unwrap()
+        .unwrap();
+    let first = lib_volume_create(
+        &vault,
+        LibVolumeCreateReq {
+            op_id: OpId::new(),
+            story_id: story,
+        },
+        7,
+    )
+    .unwrap()
+    .volume_id;
+    let chapter = lib_chapter_create(
+        &vault,
+        LibChapterCreateReq {
+            op_id: OpId::new(),
+            story_id: story,
+            context_id: Some(context),
+            volume_id: Some(first),
+        },
+        7,
+    )
+    .unwrap()
+    .chapter_id;
+    let second = lib_volume_create(
+        &vault,
+        LibVolumeCreateReq {
+            op_id: OpId::new(),
+            story_id: story,
+        },
+        7,
+    )
+    .unwrap()
+    .volume_id;
+    assert_ne!(first, second);
+    place_idea_in_volume(&vault, OpId::new(), idea, context, second, 9).unwrap();
+    let usage = attach_idea_use(&vault, OpId::new(), idea, chapter.0, 10).unwrap();
+    set_idea_use_code(&vault, OpId::new(), usage, "used", 11).unwrap();
+    set_idea_use_code(&vault, OpId::new(), usage, "planned", 12).unwrap();
+    detach_idea_use(&vault, OpId::new(), usage, 13).unwrap();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE ideas SET status_code = 'used' WHERE idea_id = ?1",
+                [idea.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+
+    let path = backup(&vault, &root.0, PackageScope::Story(story.0)).unwrap();
+    let destination = TempDir::new();
+    let restored = restore(&path, &destination.0).unwrap();
+    let usages = list_idea_uses(&restored, idea).unwrap();
+    assert_eq!(usages.len(), 1);
+    let saved = &usages[0];
+    assert_eq!(
+        (
+            read_idea(&restored, idea).unwrap().lifecycle_code.as_str(),
+            idea_volume(&restored, idea, context).unwrap(),
+            saved.id,
+            saved.use_code.as_str(),
+            saved.was_used,
+            saved.detached_utc_ms
+        ),
+        ("later", Some(second), usage, "planned", true, Some(13))
+    );
+    let status: String = restored
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT status_code FROM ideas WHERE idea_id = ?1",
+                [idea.as_bytes()],
+                |row| row.get(0),
+            )?)
+        })
+        .unwrap();
+    assert_eq!(status, "unused");
+    let package = open_package(&path, &capture_codecs()).unwrap();
+    assert!(
+        package
+            .records
+            .iter()
+            .find(|row| row["kind"] == "idea")
+            .unwrap()
+            .get("status_code")
+            .is_none()
+    );
+}

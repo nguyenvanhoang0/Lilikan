@@ -15,9 +15,7 @@ use crate::{
         n1_vault::{
             backup::{Backup, BackupPolicy, BackupRequest},
             object_registry::create_object,
-            package::{
-                CodecRegistry, PackageScope, RestoreCodec, RestoreCodecRegistry, open_package,
-            },
+            package::{CodecRegistry, PackageScope, RestoreCodecRegistry, open_package},
             rebuild::{
                 RestoreIdentity, RestoreRegistration, RestoreRegistry, RestoreVaultRequest,
                 VerifiedWorkspace, vault_backup_restore,
@@ -117,18 +115,18 @@ fn read_usages(vault: &Vault, idea: Uuid) -> Vec<(Uuid, Uuid)> {
 }
 
 fn create_use(vault: &Vault, idea: Uuid, story: Uuid) -> Uuid {
-    create_use_in(vault, idea, story, story)
+    create_use_in(vault, idea, story, story, "story")
 }
 
-fn create_use_in(vault: &Vault, idea: Uuid, context_story: Uuid, target_story: Uuid) -> Uuid {
+fn create_use_in(vault: &Vault, idea: Uuid, context_story: Uuid, target: Uuid, kind: &str) -> Uuid {
     let id = Uuid::new_v4();
     vault.write(DbFile::Workspace, |tx| {
         tx.execute(
             "INSERT INTO idea_uses
              (use_id, idea_id, context_id, target_id, target_kind, use_code, operation_id, created_utc_ms)
-             SELECT ?1, ?2, context_id, ?3, 'story', 'planned', ?4, 7
-             FROM contexts WHERE scope_id=?5 AND parent_context_id IS NULL",
-            params![id.as_bytes(), idea.as_bytes(), target_story.as_bytes(), Uuid::new_v4().as_bytes(), context_story.as_bytes()],
+             SELECT ?1, ?2, context_id, ?3, ?4, 'planned', ?5, 7
+             FROM contexts WHERE scope_id=?6 AND parent_context_id IS NULL",
+            params![id.as_bytes(), idea.as_bytes(), target.as_bytes(), kind, Uuid::new_v4().as_bytes(), context_story.as_bytes()],
         ).map(|rows| assert_eq!(rows, 1)).map_err(Into::into)
     }).unwrap();
     id
@@ -200,7 +198,6 @@ fn exchange_idea(vault: &Vault, scope: Uuid, title: Option<&str>, text: &str) ->
 
 // Nghiệm thu P-M32 ca 1 và B1 #354: giữ cả ID Idea và revision tạo từ thao tác thật.
 #[test]
-#[ignore = "N1 hiện từ chối ID trùng giữa bản ghi Idea và revision đầu"]
 fn backups_of_ideas_created_through_m1_round_trip() {
     round_trip_shared_idea(create);
 }
@@ -314,18 +311,37 @@ fn idea_mark(vault: &Vault, id: Uuid) -> Option<i64> {
         .unwrap()
 }
 
-// Nghiệm thu P-M32: giữ lượt dùng ngoài gói, chỉ nạp khi đích và ngữ cảnh có thật.
+// Nghiệm thu P-M32 ca 14: khôi phục lượt dùng với Doc giữ chỗ, rồi nhập Doc thật.
 #[test]
-fn selected_usage_declares_an_external_target_without_fabricating_it() {
+fn external_usage_keeps_its_document_placeholder_until_import() {
+    use crate::foundation::n1_vault::import::{ImportRequest, stage_import_package, vault_import};
+
     let (root, vault, library, story) = fixture();
-    let idea = exchange_idea(&vault, library, None, "Chung");
+    let idea = create(&vault, library, None, "Chung");
     exchange_idea(&vault, story.0, None, "Riêng của Truyện B");
     let other = lib_story_create(&vault, LibStoryCreateReq { op_id: OpId::new() }, 7)
         .unwrap()
         .story_id;
     assert_ne!(story, other);
+    let doc = vault
+        .write(DbFile::Workspace, |tx| {
+            Ok(create_doc(
+                tx,
+                EdDocCreateReq {
+                    op_id: OpId::new(),
+                    context_id: super::super::root_context(tx, other.0)?.unwrap(),
+                    volume_id: None,
+                    title: "Doc ngoài gói".into(),
+                    doc_kind: DocKind::Prose,
+                    language_tag: "vi".into(),
+                },
+            )?
+            .doc_id
+            .0)
+        })
+        .unwrap();
     let local_use = create_use(&vault, idea, story.0);
-    let external_use = create_use_in(&vault, idea, story.0, other.0);
+    let external_use = create_use_in(&vault, idea, story.0, doc, "doc");
     vault
         .write(DbFile::Workspace, |tx| {
             add_shared_ref(tx, story.0, idea, "idea", 7)
@@ -338,36 +354,28 @@ fn selected_usage_declares_an_external_target_without_fabricating_it() {
             .manifest
             .external_endpoints
             .iter()
-            .any(|end| end.id == other.0 && end.kind == "story")
+            .any(|end| end.id == doc && end.kind == "doc")
     );
-    let row = package
-        .records
-        .iter()
-        .find(|row| row["kind"] == "idea" && row["id"] == idea.to_string())
-        .unwrap();
-    assert!(
-        row["usages"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|usage| usage["use_id"] == external_use.to_string())
-    );
+
     let dest = TempDir::new();
     let restored = restore(&path, &dest.0).unwrap();
-    assert_eq!(read_usages(&restored, idea), vec![(local_use, story.0)]);
+    let mut usages = vec![(local_use, story.0), (external_use, doc)];
+    usages.sort_unstable();
+    assert_eq!(read_usages(&restored, idea), usages);
+    let placeholder = restored.read_object(doc).unwrap().unwrap();
+    assert_eq!(placeholder.kind, "doc");
+    assert_eq!(placeholder.presence, "outside_package");
+    assert_eq!(placeholder.owner_scope_id, None);
     assert!(restored.read_object(other.0).unwrap().is_none());
 
-    // Giao dịch nhập khác đã có sổ nền và cả hai ngữ cảnh.
-    vault
-        .write(DbFile::Workspace, |tx| {
-            tx.execute("DELETE FROM idea_uses WHERE idea_id=?1", [idea.as_bytes()])?;
-            tx.execute("DELETE FROM ideas WHERE idea_id=?1", [idea.as_bytes()])?;
-            RestoreCodec::load(&IdeaPackageCodec, tx, std::slice::from_ref(row))
-        })
-        .unwrap();
-    let mut expected = vec![(local_use, story.0), (external_use, other.0)];
-    expected.sort_unstable();
-    assert_eq!(read_usages(&vault, idea), expected);
+    let path = backup(&vault, &root.0, PackageScope::Story(other.0)).unwrap();
+    let codecs = restore_codecs();
+    let staged = stage_import_package(&restored, &path, Uuid::new_v4(), &codecs).unwrap();
+    vault_import(&restored, staged, &codecs, &ImportRequest::default()).unwrap();
+    let linked = restored.read_object(doc).unwrap().unwrap();
+    assert_eq!(linked.presence, "present");
+    assert_eq!(linked.owner_scope_id, Some(other.0));
+    assert_eq!(read_usages(&restored, idea), usages);
 }
 
 mod capture;

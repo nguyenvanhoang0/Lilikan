@@ -10,12 +10,12 @@ use crate::{
     foundation::n1_vault::{object_registry::create_object, package::PackageSelection},
 };
 
-use super::records::{IDEA_KIND, IdeaRecord, Tag, Usage, VERSION, unreadable};
+use super::records::{IDEA_KIND, IdeaRecord, Placement, Tag, Usage, VERSION, unreadable};
 
 pub(super) fn read(db: &Connection, id: Uuid) -> Result<Option<IdeaRecord>, AppError> {
     let idea = db
         .query_row(
-            "SELECT o.owner_scope_id, i.title, i.body_doc_id, i.status_code,
+            "SELECT o.owner_scope_id, i.title, i.body_doc_id, i.lifecycle_code,
                     i.created_utc_ms, i.updated_utc_ms
              FROM ideas i JOIN objects o ON o.object_id = i.idea_id
              WHERE i.idea_id = ?1 AND o.kind = ?2",
@@ -28,10 +28,11 @@ pub(super) fn read(db: &Connection, id: Uuid) -> Result<Option<IdeaRecord>, AppE
                     owner_scope_id: row.get(0).map(Uuid::from_bytes)?,
                     title: row.get(1)?,
                     body_doc_id: row.get::<_, Option<[u8; 16]>>(2)?.map(Uuid::from_bytes),
-                    status_code: row.get(3)?,
+                    lifecycle_code: row.get(3)?,
                     created_utc_ms: row.get(4)?,
                     updated_utc_ms: row.get(5)?,
                     tags: Vec::new(),
+                    placements: Vec::new(),
                     usages: Vec::new(),
                 })
             },
@@ -59,9 +60,21 @@ pub(super) fn read(db: &Connection, id: Uuid) -> Result<Option<IdeaRecord>, AppE
             color: row.get(2)?,
         });
     }
+    let mut placements = db.prepare_cached(
+        "SELECT context_id, volume_id FROM idea_placements WHERE idea_id = ?1 ORDER BY context_id",
+    )?;
+    idea.placements = placements
+        .query_map([id.as_bytes()], |row| {
+            Ok(Placement {
+                context_id: row.get(0).map(Uuid::from_bytes)?,
+                volume_id: row.get(1).map(Uuid::from_bytes)?,
+            })
+        })?
+        .collect::<Result<_, _>>()?;
     let mut usages = db.prepare_cached(
         "SELECT use_id, context_id, target_id, target_kind, use_code, anchor_id, binding_no,
-                operation_id, created_utc_ms FROM idea_uses WHERE idea_id = ?1 ORDER BY use_id",
+                operation_id, created_utc_ms, detached_utc_ms, was_used
+         FROM idea_uses WHERE idea_id = ?1 ORDER BY use_id",
     )?;
     let rows = usages.query_map([id.as_bytes()], |row| {
         Ok(Usage {
@@ -74,8 +87,10 @@ pub(super) fn read(db: &Connection, id: Uuid) -> Result<Option<IdeaRecord>, AppE
             binding_no: row.get(6)?,
             operation_id: row.get(7).map(Uuid::from_bytes)?,
             created_utc_ms: row.get(8)?,
+            detached_utc_ms: row.get(9)?,
+            was_used: row.get(10)?,
             external_context: false,
-            external_target: false,
+            external_target: None,
         })
     })?;
     idea.usages = rows.collect::<Result<_, _>>()?;
@@ -154,7 +169,8 @@ pub(super) fn load(tx: &Transaction<'_>, idea: &IdeaRecord) -> Result<(), AppErr
     }
     let matches = tx
         .query_row(
-            "SELECT kind = ?2 AND owner_scope_id IS ?3 FROM objects WHERE object_id = ?1",
+            "SELECT kind = ?2 AND owner_scope_id IS ?3 AND presence = 'present'
+             AND lifecycle <> 'purged_stub' FROM objects WHERE object_id = ?1",
             params![id, IDEA_KIND, scope],
             |row| row.get::<_, bool>(0),
         )
@@ -177,10 +193,17 @@ pub(super) fn load(tx: &Transaction<'_>, idea: &IdeaRecord) -> Result<(), AppErr
         require_doc(tx, doc)?;
     }
     tx.execute(
-        "INSERT INTO ideas (idea_id, title, body_doc_id, status_code, created_utc_ms, updated_utc_ms)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-        params![id, idea.title, idea.body_doc_id.as_ref().map(Uuid::as_bytes), idea.status_code,
-            idea.created_utc_ms, idea.updated_utc_ms],
+        "INSERT INTO ideas (idea_id, title, body_doc_id, status_code, lifecycle_code,
+                            created_utc_ms, updated_utc_ms)
+         VALUES (?1, ?2, ?3, 'unused', ?4, ?5, ?6)",
+        params![
+            id,
+            idea.title,
+            idea.body_doc_id.as_ref().map(Uuid::as_bytes),
+            idea.lifecycle_code,
+            idea.created_utc_ms,
+            idea.updated_utc_ms
+        ],
     )?;
     for tag in &idea.tags {
         let tag_id = tag.tag_id.as_bytes();
@@ -204,11 +227,22 @@ pub(super) fn load(tx: &Transaction<'_>, idea: &IdeaRecord) -> Result<(), AppErr
             params![id, tag_id],
         )?;
     }
+    for placement in &idea.placements {
+        tx.execute(
+            "INSERT INTO idea_placements (context_id, idea_id, volume_id) VALUES (?1, ?2, ?3)",
+            params![
+                placement.context_id.as_bytes(),
+                id,
+                placement.volume_id.as_bytes()
+            ],
+        )?;
+    }
     for usage in &idea.usages {
         tx.execute(
             "INSERT INTO idea_uses (use_id, idea_id, context_id, target_id, target_kind, use_code,
-                                   anchor_id, binding_no, operation_id, created_utc_ms)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+                                   anchor_id, binding_no, operation_id, created_utc_ms,
+                                   detached_utc_ms, was_used)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
             params![
                 usage.use_id.as_bytes(),
                 id,
@@ -220,6 +254,8 @@ pub(super) fn load(tx: &Transaction<'_>, idea: &IdeaRecord) -> Result<(), AppErr
                 usage.binding_no,
                 usage.operation_id.as_bytes(),
                 usage.created_utc_ms,
+                usage.detached_utc_ms,
+                usage.was_used,
             ],
         )?;
     }

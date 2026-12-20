@@ -10,7 +10,8 @@ use uuid::Uuid;
 use crate::{
     common::error::AppError,
     foundation::n1_vault::package::{
-        ExternalEndpoint, ModuleRecords, PackageCodec, PackageSelection, RestoreCodec,
+        ExternalEndpoint, ExternalObject, ModuleRecords, PackageCodec, PackageSelection,
+        RestoreCodec,
     },
 };
 
@@ -18,6 +19,7 @@ use records::{IDEA_KIND, IdeaRecord, unreadable};
 
 const CODEC_NAME: &str = "m01_idea";
 const OUTSIDE_SCOPE: &str = "Endpoint is outside the selected scope";
+const REFERENCE_TARGETS: &[(&str, &str)] = &[("owner_scope_id", "scope"), ("body_doc_id", "doc")];
 
 /// Chụp và nạp bản ghi Ý tưởng v1 trong giao dịch của N1, kể cả khi tính năng tắt.
 pub struct IdeaPackageCodec;
@@ -62,20 +64,20 @@ impl PackageCodec for IdeaPackageCodec {
                 if library_idea && !selected_context {
                     continue;
                 }
-                usage.check_source(workspace)?;
                 usage.external_context = !selected_context && !library_context;
-                usage.external_target = !storage::includes_target(
+                let selected_target = storage::includes_target(
                     workspace,
                     selection,
                     usage.target_id,
                     &usage.target_kind,
                 )?;
+                usage.capture_target(workspace, selected_target)?;
                 if usage.external_context {
                     captured
                         .external_endpoints
                         .push(outside(usage.context_id, "context"));
                 }
-                if usage.external_target {
+                if usage.external_target.is_some() {
                     captured
                         .external_endpoints
                         .push(outside(usage.target_id, &usage.target_kind));
@@ -91,6 +93,10 @@ impl PackageCodec for IdeaPackageCodec {
         Ok(captured)
     }
 
+    fn reference_targets(&self, _: &Value) -> &'static [(&'static str, &'static str)] {
+        REFERENCE_TARGETS
+    }
+
     fn validate(&self, record: &Value) -> Result<(), AppError> {
         IdeaRecord::parse(record).map(drop)
     }
@@ -101,8 +107,28 @@ impl RestoreCodec for IdeaPackageCodec {
         CODEC_NAME
     }
 
+    fn reference_targets(&self, record: &Value) -> &'static [(&'static str, &'static str)] {
+        PackageCodec::reference_targets(self, record)
+    }
+
     fn validate(&self, record: &Value) -> Result<(), AppError> {
         PackageCodec::validate(self, record)
+    }
+
+    fn external_objects(&self, record: &Value) -> Result<Vec<ExternalObject>, AppError> {
+        Ok(IdeaRecord::parse(record)?
+            .usages
+            .into_iter()
+            .filter_map(|usage| {
+                let target = usage.external_target?;
+                Some(ExternalObject {
+                    id: usage.target_id,
+                    kind: usage.target_kind,
+                    owner_scope_id: target.owner_scope_id,
+                    purged: target.purged,
+                })
+            })
+            .collect())
     }
 
     fn load(&self, workspace: &Transaction<'_>, records: &[Value]) -> Result<(), AppError> {

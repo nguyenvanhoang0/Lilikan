@@ -49,10 +49,11 @@ fn record(id: Uuid, scope: Uuid) -> Value {
         "owner_scope_id": scope,
         "title": "Ý tưởng gói",
         "body_doc_id": null,
-        "status_code": "unused",
+        "lifecycle_code": "new",
         "created_utc_ms": 3,
         "updated_utc_ms": 7,
         "tags": [],
+        "placements": [],
         "usages": []
     })
 }

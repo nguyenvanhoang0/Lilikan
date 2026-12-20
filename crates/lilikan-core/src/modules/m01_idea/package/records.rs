@@ -9,6 +9,8 @@ use uuid::Uuid;
 
 use crate::common::{UtcMs, error::AppError};
 
+use super::super::{IdeaCodes, validate_code};
+
 pub(super) const IDEA_KIND: &str = "idea";
 pub(super) const VERSION: u64 = 1;
 
@@ -22,10 +24,11 @@ pub(super) struct IdeaRecord {
     pub title: String,
     #[serde(deserialize_with = "Deserialize::deserialize")]
     pub body_doc_id: Option<Uuid>,
-    pub status_code: String,
+    pub lifecycle_code: String,
     pub created_utc_ms: UtcMs,
     pub updated_utc_ms: UtcMs,
     pub tags: Vec<Tag>,
+    pub placements: Vec<Placement>,
     pub usages: Vec<Usage>,
 }
 
@@ -35,6 +38,8 @@ impl IdeaRecord {
             .map_err(|error| unreadable(format!("Invalid Idea record: {error}")))?;
         idea.check_fields()?;
         idea.tags.sort_unstable_by_key(|tag| tag.tag_id);
+        idea.placements
+            .sort_unstable_by_key(|placement| placement.context_id);
         idea.usages.sort_unstable_by_key(|usage| usage.use_id);
         Ok(idea)
     }
@@ -43,13 +48,9 @@ impl IdeaRecord {
         if self.kind != IDEA_KIND || self.codec_version != VERSION {
             return Err(unreadable("Expected an Idea record with codec version 1"));
         }
-        // Bản ghi v1 dùng miền SQLite M1 hiện hành.
-        if !matches!(
-            self.status_code.as_str(),
-            "unused" | "planned" | "used" | "set_aside"
-        ) {
-            return Err(unreadable("Invalid Idea status_code"));
-        }
+        check_code("lifecycle_code", &self.lifecycle_code, |codes| {
+            &codes.lifecycle_code
+        })?;
         let mut tag_ids = BTreeSet::new();
         let mut tag_names = BTreeSet::new();
         if self
@@ -59,6 +60,14 @@ impl IdeaRecord {
         {
             return Err(unreadable("Duplicate Idea tag"));
         }
+        let mut placement_contexts = BTreeSet::new();
+        if self
+            .placements
+            .iter()
+            .any(|placement| !placement_contexts.insert(placement.context_id))
+        {
+            return Err(unreadable("Duplicate Idea placement context"));
+        }
         let mut use_ids = BTreeSet::new();
         let mut operation_ids = BTreeSet::new();
         for usage in &self.usages {
@@ -66,11 +75,11 @@ impl IdeaRecord {
                 return Err(unreadable("Duplicate Idea usage"));
             }
             if usage.target_kind.is_empty()
-                || !matches!(usage.use_code.as_str(), "planned" | "used")
                 || usage.anchor_id.is_some() != usage.binding_no.is_some()
             {
                 return Err(unreadable("Invalid Idea usage"));
             }
+            check_code("use_code", &usage.use_code, |codes| &codes.use_code)?;
         }
         Ok(())
     }
@@ -81,7 +90,7 @@ impl IdeaRecord {
             if usage.has_dependencies(workspace)? {
                 // Dấu ngoài phạm vi thuộc lượt chụp, không phải trường của bảng SQLite đích.
                 usage.external_context = false;
-                usage.external_target = false;
+                usage.external_target = None;
                 present.push(usage);
             }
         }
@@ -101,6 +110,21 @@ pub(super) struct Tag {
 
 #[derive(Debug, Deserialize, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
+pub(super) struct Placement {
+    pub context_id: Uuid,
+    pub volume_id: Uuid,
+}
+
+#[derive(Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct ExternalTarget {
+    #[serde(deserialize_with = "Deserialize::deserialize")]
+    pub owner_scope_id: Option<Uuid>,
+    pub purged: bool,
+}
+
+#[derive(Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
 pub(super) struct Usage {
     pub use_id: Uuid,
     pub context_id: Uuid,
@@ -113,13 +137,28 @@ pub(super) struct Usage {
     pub binding_no: Option<i64>,
     pub operation_id: Uuid,
     pub created_utc_ms: UtcMs,
+    #[serde(deserialize_with = "Deserialize::deserialize")]
+    pub detached_utc_ms: Option<UtcMs>,
+    pub was_used: bool,
     pub external_context: bool,
-    pub external_target: bool,
+    #[serde(deserialize_with = "Deserialize::deserialize")]
+    pub external_target: Option<ExternalTarget>,
 }
 
 impl Usage {
-    pub(super) fn check_source(&self, workspace: &Connection) -> Result<(), AppError> {
-        self.has_dependencies(workspace).map(drop)
+    pub(super) fn capture_target(
+        &mut self,
+        workspace: &Connection,
+        selected: bool,
+    ) -> Result<(), AppError> {
+        let target = self.read_target(workspace)?;
+        if !selected || !target.available {
+            self.external_target = Some(ExternalTarget {
+                owner_scope_id: target.owner_scope_id,
+                purged: target.purged,
+            });
+        }
+        self.require_anchor(workspace)
     }
 
     fn has_dependencies(&self, workspace: &Connection) -> Result<bool, AppError> {
@@ -128,25 +167,46 @@ impl Usage {
             [self.context_id.as_bytes()],
             |row| row.get(0),
         )?;
-        let target: Option<(String, bool)> = workspace
+        if !has_context {
+            return if self.external_context {
+                Ok(false)
+            } else {
+                Err(unreadable("Missing required Idea usage context"))
+            };
+        }
+        let target = self.read_target(workspace)?;
+        if !target.available && self.external_target.is_none() {
+            return Err(unreadable("Missing required Idea usage target"));
+        }
+        self.require_anchor(workspace)?;
+        Ok(true)
+    }
+
+    fn read_target(&self, workspace: &Connection) -> Result<UsageTarget, AppError> {
+        let target = workspace
             .query_row(
-                "SELECT kind, presence = 'present' AND lifecycle <> 'purged_stub'
+                "SELECT kind, owner_scope_id, presence = 'present' AND lifecycle <> 'purged_stub',
+                        lifecycle = 'purged_stub'
                  FROM objects WHERE object_id = ?1",
                 [self.target_id.as_bytes()],
-                |row| Ok((row.get(0)?, row.get(1)?)),
+                |row| {
+                    Ok(UsageTarget {
+                        kind: row.get(0)?,
+                        owner_scope_id: row.get::<_, Option<[u8; 16]>>(1)?.map(Uuid::from_bytes),
+                        available: row.get(2)?,
+                        purged: row.get(3)?,
+                    })
+                },
             )
-            .optional()?;
-        let has_target = match target {
-            Some((kind, present)) if kind == self.target_kind => present,
-            Some(_) => return Err(unreadable("Idea usage target has a different kind")),
-            None => false,
-        };
-        if (!has_context && !self.external_context) || (!has_target && !self.external_target) {
-            return Err(unreadable("Missing required Idea usage context or target"));
+            .optional()?
+            .ok_or_else(|| unreadable("Missing Idea usage target in the object registry"))?;
+        if target.kind != self.target_kind {
+            return Err(unreadable("Idea usage target has a different kind"));
         }
-        if !has_context || !has_target {
-            return Ok(false);
-        }
+        Ok(target)
+    }
+
+    fn require_anchor(&self, workspace: &Connection) -> Result<(), AppError> {
         if let (Some(anchor), Some(binding)) = (self.anchor_id, self.binding_no) {
             let exists: bool = workspace.query_row(
                 "SELECT EXISTS (SELECT 1 FROM anchor_revisions
@@ -158,8 +218,29 @@ impl Usage {
                 return Err(unreadable("Missing required Idea usage anchor binding"));
             }
         }
-        Ok(true)
+        Ok(())
     }
+}
+
+struct UsageTarget {
+    kind: String,
+    owner_scope_id: Option<Uuid>,
+    available: bool,
+    purged: bool,
+}
+
+fn check_code(
+    field: &str,
+    value: &str,
+    allowed: impl FnOnce(&IdeaCodes) -> &[String],
+) -> Result<(), AppError> {
+    validate_code(field, value, allowed).map_err(|error| {
+        if error.code == "input.invalid" {
+            unreadable(format!("Invalid Idea {field}"))
+        } else {
+            error
+        }
+    })
 }
 
 pub(super) fn unreadable(detail: impl Into<String>) -> AppError {
