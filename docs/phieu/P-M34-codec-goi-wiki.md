@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 25–158 | 25–158 | 672 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 25–162 | 25–162 | 699 |
 | 2 | `crates/lilikan-core/src/modules/m02_wiki/restore.rs` | dòng 1–116 | 1–116 | 395 |
 | 3 | `crates/lilikan-core/src/modules/m02_wiki/shared_stamp.rs` | dòng 1–98 | 1–98 | 462 |
 | 4 | `docs/phieu/P-M15-dau-wiki-dung-chung-cho-sao-luu.md` | Hợp đồng | 30–37 | 293 |
@@ -92,14 +92,14 @@ Liên kết trong chữ (`wiki_text_links`, cần neo N3 đi qua gói), căn c�
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 6/6 mục sửa theo góp ý, 5/5 mục phiếu và 1/1 mục Rust. Đọc thêm quyết định #399, P-A42/P-A44 và các điểm gọi N1/N2 để xác định chủ ghi và thứ tự nạp. Xem `load_import` của P-A45 để tách phục hồi và nhập.
-- **Đã xong** Codec `m02_wiki` v1 và bộ đọc D03 tên `wiki`. Phục hồi giữ ID tùy chọn. Nhập ghép tên duy nhất trong cùng định nghĩa, cấp ID trống khi cần và đổi giá trị theo cùng ánh xạ. Dấu Dùng chung mang định nghĩa và tùy chọn đang dùng. N2 ghi và đóng việc `wiki_ref_outside_package`.
+- **Đã đọc** 6/6 mục bước sửa theo góp ý và 5/5 mục phiếu. Đọc thêm quyết định #399, các mục Bất biến và Phạm vi sửa, cùng đường chụp và nạp đầu mút của N1 để kiểm chủ dòng sổ và thứ tự phục hồi.
+- **Đã xong** Codec `m02_wiki` v1 và bộ đọc D03 tên `wiki`. Chụp giữ chuyển hướng từ hồ sơ được chọn tới đích đã dọn, kể cả khi đích không còn ref. Phục hồi giữ dấu ngoài gói cùng chủ đã biết và giữ ID tùy chọn. Nhập ghép tên duy nhất trong cùng định nghĩa. N2 ghi và đóng việc `wiki_ref_outside_package`.
   - `wiki_profile` giữ `id`, `owner_scope_id`, `title`, `profile_type`, `created_utc_ms`, `updated_utc_ms` của D03. Phần thêm gồm `owner_scope_kind`, `summary`, `body_doc_id`, `cover_asset_id`, `types`, `names`, `sections`, `attributes`, `tags`, `redirects`. Mỗi trường kèm định nghĩa, tùy chọn đang dùng và ref với vị trí, ID, loại, trạng thái và phạm vi đích nếu biết.
-  - `wiki_catalog` có `id`, `owner_scope_id`, `types`, `sections` cho nhãn loại và mục tự đặt đang dùng. ID dùng 16 byte đầu của SHA-256 trên chuỗi UTF-8 `wiki_catalog` nối 16 byte UUID phạm vi, đặt version 8 và variant RFC bằng `Builder::from_custom_bytes`.
+  - `wiki_catalog` có `id`, `owner_scope_id`, `types`, `sections` và `outside_profile_ids` tùy chọn. N1 nạp các ID giữ chỗ qua `external_objects`. ID danh mục dùng 16 byte đầu SHA-256 của chuỗi UTF-8 `wiki_catalog` nối 16 byte UUID phạm vi, đặt version 8 và variant RFC bằng `Builder::from_custom_bytes`.
   - `wiki_merge` có `id`, `kept_profile_id`, `merged_profile_id`, `field_choices`, `moved_links`, `dropped`, `merged_utc_ms`, `undone_utc_ms`. `moved_links` lưu cặp ID trường và vị trí ref, có thể kèm `replaced_attribute`. `kept_stub` tùy chọn có `owner_scope_id`, `owner_scope_kind`, `created_utc_ms`, `updated_utc_ms`. N1 giữ dòng sổ, M2 dựng hàng rỗng và chuyển hướng.
-- **Kiểm** 18/18 ca nghiệm thu và 27/27 test codec đạt. Bốn ca hồi quy đỏ trên mã cũ qua `cargo test --locked -p lilikan-core --lib m02_wiki::package_tests`. Ca 1 kiểm thêm giá trị và ID Nhóm máu O qua phục hồi thật. Fmt, Clippy, Rust workspace, DDL, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt.
-- **Còn mở** Cổng Rust Windows của PR #399 và P-B24 ghép registry vào adapter.
-- **Tiêu hao** 5 phiên. Chưa có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Kiểm** 18/18 ca nghiệm thu và 31/31 test codec đạt. Trên mã cũ, `cargo test --locked -p lilikan-core --lib m02_wiki::package_tests` đỏ ở hai ca phục hồi. X trở về chính nó khi Y không còn ref, và dấu Z đã chọn bị mất. Hai ca lỗi khai báo đã xanh tại biên nạp. Rust workspace, DDL, hợp đồng, các bộ kiểm Python và ba lệnh pnpm đạt.
+- **Còn mở** Theo dõi CI trong PR #399. P-B24 ghép registry vào adapter.
+- **Tiêu hao** 6 phiên. Chưa có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 

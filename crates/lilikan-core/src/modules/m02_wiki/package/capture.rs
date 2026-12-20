@@ -25,12 +25,31 @@ pub(super) fn capture(
     selection: &PackageSelection,
 ) -> Result<ModuleRecords, AppError> {
     let mut query = db.prepare(
-        "SELECT object_id FROM objects WHERE kind=?1 AND lifecycle<>'purged_stub' AND presence='present'",
+        "SELECT object_id,owner_scope_id,presence='outside_package'
+         FROM objects WHERE kind=?1 AND lifecycle<>'purged_stub'
+             AND presence IN ('present','outside_package')
+         ORDER BY object_id",
     )?;
     let mut pending = BTreeSet::new();
-    for raw in query.query_map([PROFILE_KIND], |row| row.get::<_, [u8; 16]>(0))? {
-        let id = Uuid::from_bytes(raw?);
-        if selection.contains_object(id) {
+    let mut usage = BTreeMap::<Uuid, CatalogUsage>::new();
+    let rows = query.query_map([PROFILE_KIND], |row| {
+        Ok((
+            row.get::<_, [u8; 16]>(0).map(Uuid::from_bytes)?,
+            row.get::<_, Option<[u8; 16]>>(1)?.map(Uuid::from_bytes),
+            row.get::<_, bool>(2)?,
+        ))
+    })?;
+    for row in rows {
+        let (id, owner, outside) = row?;
+        if !selection.contains_object(id) {
+            continue;
+        }
+        if outside {
+            // Dấu đã biết chủ đi theo phạm vi, kể cả khi không có trường ref trong gói.
+            if let Some(owner) = owner {
+                usage.entry(owner).or_default().outside_profile_ids.push(id);
+            }
+        } else {
             pending.insert(id);
         }
     }
@@ -38,7 +57,6 @@ pub(super) fn capture(
     let mut output = ModuleRecords::default();
     let mut visited = BTreeSet::new();
     let mut merges = BTreeSet::new();
-    let mut usage = BTreeMap::<Uuid, CatalogUsage>::new();
     let mut endpoints = BTreeSet::new();
     let mut purged_targets = BTreeSet::new();
     while let Some(id) = pending.pop_first() {
@@ -56,6 +74,10 @@ pub(super) fn capture(
             .entry(profile.owner_scope_id)
             .or_default()
             .add(details);
+        // Chuyển hướng của hồ sơ đã chọn có thể là đường duy nhất tới đích đã dọn.
+        let mut purged = read_purged_destination(db, id)?
+            .into_iter()
+            .collect::<Vec<_>>();
         for field in &mut details.attributes {
             for link in &mut field.refs {
                 match link.state {
@@ -70,15 +92,8 @@ pub(super) fn capture(
                 let reason = match link.state {
                     RefState::OutsidePackage => "Endpoint is outside the selected scope",
                     RefState::PurgedStub => {
-                        if purged_targets.insert(link.target_id) {
-                            for merge in read_purged_merges(db, link.target_id, selection)? {
-                                if merges.insert(merge.log.id) {
-                                    pending.insert(merge.log.merged_profile_id);
-                                    output.records.push(encode(MERGE, &merge)?);
-                                }
-                            }
-                        }
-                        "Endpoint has been purged"
+                        purged.push(link.target_id);
+                        continue;
                     }
                     _ => continue,
                 };
@@ -87,6 +102,19 @@ pub(super) fn capture(
                     kind: link.target_kind.clone(),
                     reason: reason.to_owned(),
                 });
+            }
+        }
+        for target in purged.into_iter().filter(|id| purged_targets.insert(*id)) {
+            endpoints.insert(ExternalEndpoint {
+                id: target,
+                kind: PROFILE_KIND.to_owned(),
+                reason: "Endpoint has been purged".to_owned(),
+            });
+            for merge in read_purged_merges(db, target, selection)? {
+                if merges.insert(merge.log.id) {
+                    pending.insert(merge.log.merged_profile_id);
+                    output.records.push(encode(MERGE, &merge)?);
+                }
             }
         }
         for redirect in &details.redirects {
@@ -107,7 +135,7 @@ pub(super) fn capture(
             .into_iter()
             .filter(|entry| !entry.builtin && usage.sections.contains(&entry.section_code))
             .collect::<Vec<_>>();
-        if !types.is_empty() || !sections.is_empty() {
+        if !types.is_empty() || !sections.is_empty() || !usage.outside_profile_ids.is_empty() {
             output.records.push(encode(
                 CATALOG,
                 &Catalog {
@@ -115,6 +143,7 @@ pub(super) fn capture(
                     owner_scope_id: scope,
                     types,
                     sections,
+                    outside_profile_ids: usage.outside_profile_ids,
                 },
             )?);
         }
@@ -158,6 +187,7 @@ fn collect_dependencies(
 struct CatalogUsage {
     types: BTreeSet<String>,
     sections: BTreeSet<String>,
+    outside_profile_ids: Vec<Uuid>,
 }
 
 impl CatalogUsage {
@@ -266,6 +296,19 @@ fn read_attributes(db: &Connection, id: Uuid) -> Result<Vec<super::records::Attr
             AND op.option_id=unhex(replace(json_extract(a.value,'$'),'-',''))
         WHERE a.profile_id=?1 ORDER BY a.attribute_id",
     )
+}
+
+fn read_purged_destination(db: &Connection, source: Uuid) -> Result<Option<Uuid>, AppError> {
+    Ok(db
+        .prepare_cached(
+            "SELECT r.to_profile_id FROM wiki_redirects r
+             JOIN objects target ON target.object_id=r.to_profile_id
+             WHERE r.from_profile_id=?1 AND target.lifecycle='purged_stub'",
+        )?
+        .query_row([source.as_bytes()], |row| {
+            row.get::<_, [u8; 16]>(0).map(Uuid::from_bytes)
+        })
+        .optional()?)
 }
 
 fn read_purged_merges(

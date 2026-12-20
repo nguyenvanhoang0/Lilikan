@@ -88,7 +88,18 @@ impl RestoreCodec for WikiPackageCodec {
                     })
                     .collect());
             }
-            Record::Catalog(_) => return Ok(Vec::new()),
+            Record::Catalog(catalog) => {
+                return Ok(catalog
+                    .outside_profile_ids
+                    .into_iter()
+                    .map(|id| ExternalObject {
+                        id,
+                        kind: PROFILE_KIND.to_owned(),
+                        owner_scope_id: Some(catalog.owner_scope_id),
+                        purged: false,
+                    })
+                    .collect());
+            }
         };
         let Some(details) = profile.details else {
             return Ok(Vec::new());

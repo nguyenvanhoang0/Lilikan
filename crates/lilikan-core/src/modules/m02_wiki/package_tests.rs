@@ -23,8 +23,8 @@ use crate::{
             jobs::JobPhase,
             object_registry::create_object,
             package::{
-                CaptureRequest, CodecRegistry, HistoryPolicy, ModuleRecords, PackageCodec,
-                PackageManifest, PackageScope, PackageSelection, RestoreCodec,
+                CaptureRequest, CodecRegistry, ExternalObject, HistoryPolicy, ModuleRecords,
+                PackageCodec, PackageManifest, PackageScope, PackageSelection, RestoreCodec,
                 RestoreCodecRegistry, capture_package, open_package,
             },
             rebuild::{
@@ -574,11 +574,24 @@ fn restores_redirect_and_merge() {
 
 #[test]
 fn restores_redirect_after_kept_profile_is_purged() {
+    let (source, story, _) = source_with_ref(false, false, false);
+    check_restored_redirect_after_purge(&source, story);
+}
+
+#[test]
+fn restores_redirect_after_purge_without_an_attribute_reference() {
+    let source = Fixture::new();
+    let story = source.story();
+    source.write(|tx| profile(tx, story, Y, "Y"));
+    assert_eq!(source.count("SELECT count(*) FROM wiki_attribute_refs"), 0);
+    check_restored_redirect_after_purge(&source, story);
+}
+
+fn check_restored_redirect_after_purge(source: &Fixture, story: Uuid) {
     use super::lifecycle::{merge_profiles, purge_profile, resolve_profile};
     use super::profile::archive_profile;
     use crate::foundation::n1_vault::archive::ArchiveOperation;
 
-    let (source, story, _) = source_with_ref(false, false, false);
     let x = Uuid::from_u128(65);
     source.write(|tx| profile(tx, story, x, "Hồ sơ gộp"));
     for scope in [
@@ -602,6 +615,8 @@ fn restores_redirect_after_kept_profile_is_purged() {
 
     let restored = Fixture::restore(&source.capture(story, &WikiCodec), &WikiCodec).unwrap();
     assert_eq!(resolve_profile(&restored.vault, x).unwrap(), Y);
+    assert_eq!(restored.count("SELECT count(*) FROM wiki_merges"), 1);
+    assert_eq!(restored.count("SELECT count(*) FROM wiki_redirects"), 1);
     assert_eq!(
         restored.read(|db| db.query_row(
             "SELECT o.lifecycle,p.title,p.summary,p.body_doc_id,p.cover_asset_id
@@ -1012,6 +1027,97 @@ fn restores_external_placeholder() {
     assert_eq!(target.count("SELECT count(*) FROM wiki_profiles"), 2);
 }
 
+#[test]
+fn restores_selected_placeholder_without_a_wiki_profile_record() {
+    let source = Fixture::new();
+    let story = source.story();
+    source.write(|tx| {
+        create_object(tx, Y, "wiki_profile", Some(story), 1)?;
+        tx.execute(
+            "UPDATE objects SET presence='outside_package' WHERE object_id=?1",
+            [Y.as_bytes()],
+        )?;
+        Ok(())
+    });
+    let path = source.capture(story, &WikiCodec);
+    let package = open_package(&path, &registered_codec()).unwrap();
+    assert!(
+        !package
+            .records
+            .iter()
+            .any(|row| row["kind"] == "wiki_profile")
+    );
+    let target = Fixture::restore(&path, &WikiCodec).unwrap();
+    let row = target.vault.read_object(Y).unwrap().unwrap();
+    assert_eq!(row.owner_scope_id, Some(story));
+    assert_eq!(row.presence, "outside_package");
+    assert_eq!(row.lifecycle, "active");
+    assert_eq!(target.count("SELECT count(*) FROM wiki_profiles"), 0);
+}
+
+struct UnknownEndpointKind;
+
+impl RestoreCodec for UnknownEndpointKind {
+    fn name(&self) -> &str {
+        RestoreCodec::name(&WikiCodec)
+    }
+
+    fn validate(&self, record: &Value) -> Result<(), AppError> {
+        RestoreCodec::validate(&WikiCodec, record)
+    }
+
+    fn external_objects(&self, record: &Value) -> Result<Vec<ExternalObject>, AppError> {
+        let mut endpoints = WikiCodec.external_objects(record)?;
+        for endpoint in &mut endpoints {
+            endpoint.kind = "unknown_kind".into();
+        }
+        Ok(endpoints)
+    }
+
+    fn load(&self, _: &Transaction<'_>, _: &[Value]) -> Result<(), AppError> {
+        panic!("An endpoint with an unknown kind must fail before load");
+    }
+
+    fn verify(&self, _: &Connection, _: &[Value]) -> Result<(), AppError> {
+        panic!("An endpoint with an unknown kind must fail before verify");
+    }
+}
+
+#[test]
+fn restore_rejects_endpoint_kind_missing_from_object_catalog() {
+    let (source, story, _) = source_with_ref(false, true, false);
+    let path = source.capture(story, &WikiCodec);
+    let error = Fixture::restore(&path, &UnknownEndpointKind).err().unwrap();
+    assert_eq!(error.code, "input.invalid");
+    assert_eq!(error.detail.as_deref(), Some("Unknown kind: unknown_kind"));
+}
+
+#[test]
+fn rejects_package_declaring_a_live_profile_as_purged() {
+    let (source, story, _) = source_with_ref(false, false, false);
+    let valid = source.capture(story, &WikiCodec);
+    let mut records: Vec<_> = open_package(&valid, &registered_codec())
+        .unwrap()
+        .records
+        .into_iter()
+        .filter(|record| record["kind"] == "wiki_profile")
+        .collect();
+    let profile = records
+        .iter_mut()
+        .find(|record| record["id"] == H.to_string())
+        .unwrap();
+    profile["attributes"][0]["refs"][0]["state"] = json!("purged_stub");
+    let path = source.capture(story, &Wire(records));
+    assert_eq!(
+        Fixture::restore(&path, &WikiCodec).err().unwrap().code,
+        "io.unreadable"
+    );
+    assert_eq!(
+        Fixture::new().import(&path, None).unwrap_err().code,
+        "io.unreadable"
+    );
+}
+
 fn restore_with_external_target(source: &Fixture, story: Uuid, owner: Uuid) -> (Fixture, PathBuf) {
     let path = source.capture(story, &WikiCodec);
     let target = Fixture::restore(&path, &WikiCodec).unwrap();
@@ -1108,7 +1214,7 @@ fn import_reconnects_external_target() {
 #[test]
 fn capture_distinguishes_external_target_from_purged_stub() {
     for (purged, state) in [(false, "outside_package"), (true, "purged_stub")] {
-        let (source, story, _) = source_with_ref(false, true, purged);
+        let (source, story, owner) = source_with_ref(false, true, purged);
         let path = source.capture(story, &WikiCodec);
         let verified = open_package(&path, &registered_codec()).unwrap();
         assert_eq!(verified.manifest.external_endpoints.len(), 1);
@@ -1125,6 +1231,12 @@ fn capture_distinguishes_external_target_from_purged_stub() {
             .find(|entry| entry["id"] == H.to_string())
             .unwrap();
         assert_eq!(profile["attributes"][0]["refs"][0]["state"], state);
+        let endpoints = WikiCodec.external_objects(profile).unwrap();
+        assert_eq!(endpoints.len(), 1);
+        assert_eq!(endpoints[0].id, Y);
+        assert_eq!(endpoints[0].kind, "wiki_profile");
+        assert_eq!(endpoints[0].owner_scope_id, Some(owner));
+        assert_eq!(endpoints[0].purged, purged);
     }
 }
 

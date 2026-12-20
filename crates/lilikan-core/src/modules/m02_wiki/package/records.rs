@@ -60,6 +60,7 @@ impl Record {
                 let data: Catalog = decode(value)?;
                 unique(data.types.iter().map(|item| &item.type_code))?;
                 unique(data.sections.iter().map(|item| &item.section_code))?;
+                unique(data.outside_profile_ids.iter().copied())?;
                 Ok(Self::Catalog(data))
             }
             Some(MERGE) => {
@@ -322,6 +323,8 @@ pub(super) struct Catalog {
     pub owner_scope_id: Uuid,
     pub types: Vec<TypeCatalog>,
     pub sections: Vec<SectionCatalog>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub outside_profile_ids: Vec<Uuid>,
 }
 
 #[derive(Debug, Deserialize, PartialEq, Serialize)]
