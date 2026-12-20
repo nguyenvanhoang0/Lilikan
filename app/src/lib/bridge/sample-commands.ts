@@ -4,6 +4,12 @@
 // gửi lại cùng `op_id` trả lại kết quả cũ (MHT-06), lưu sai `expected_rev` trả `conflict.stale`.
 // Khi chạy dev, `?sample=empty` dựng kho rỗng và `?sample=error&code=<mã loi.toml>` làm mọi lệnh đọc Thư viện
 // trả lỗi (mã ngoài danh mục giữ lỗi mẫu `db.busy`), để kiểm và chụp các trạng thái rỗng, lỗi (P-B03).
+import type { BackupSample } from "./backup-commands";
+import {
+  backupSampleOptions,
+  sampleBackup,
+  type BackupSampleOptions,
+} from "./sample-backup";
 import type { AppError } from "../types/gen/AppError";
 import type { CfgDiagMarkReq } from "../types/gen/CfgDiagMarkReq";
 import type { Chapter } from "../types/gen/Chapter";
@@ -66,6 +72,7 @@ interface SampleState {
 
 export interface SampleOptions {
   readonly empty: boolean;
+  readonly backup?: BackupSampleOptions;
   readonly failLibraryWith: ErrorCode | null;
 }
 
@@ -79,7 +86,7 @@ function appError(code: ErrorCode, detail: string | null = null): AppError {
 }
 
 // Từ chối như lõi: bên gọi nhận đúng `AppError`, `attempt`/`libraryRead` đổi thành Promise bị từ chối.
-function fail(code: ErrorCode): never {
+export function fail(code: ErrorCode): never {
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- Lệnh mẫu từ chối bằng AppError như bridge.
   throw appError(code);
 }
@@ -207,6 +214,7 @@ export function sampleOptionsFor(search: string): SampleOptions {
   const code = params.get("code");
   return {
     empty: params.get("sample") === "empty",
+    backup: backupSampleOptions(params),
     failLibraryWith:
       params.get("sample") === "error"
         ? code !== null && Object.hasOwn(ERROR_CODE, code)
@@ -226,6 +234,9 @@ interface SampleFault {
   readonly match?: Record<string, unknown>;
   readonly code?: ErrorCode;
   readonly hold?: boolean;
+  readonly after?: boolean;
+  readonly reasonKey?: string;
+  readonly detail?: string;
 }
 
 interface SampleCallKey {
@@ -286,9 +297,13 @@ async function viaHook(
     });
   }
   try {
-    return await (fault?.code === undefined
-      ? run(req)
-      : rejectWith(appError(fault.code)));
+    if (fault?.code === undefined) return await run(req);
+    if (fault.after) await run(req);
+    const error = appError(fault.code);
+    if (fault.detail !== undefined) error.detail = fault.detail;
+    if (fault.reasonKey !== undefined)
+      error.fields = [{ field: "destination", reason_key: fault.reasonKey }];
+    return await rejectWith(error);
   } finally {
     call.done = true;
   }
@@ -297,7 +312,7 @@ async function viaHook(
 export function sampleCommands(
   storage: Storage,
   options: SampleOptions,
-): WritingCommands {
+): WritingCommands & { backup: BackupSample } {
   const stored = storage.getItem(STORAGE_KEY);
   const state: SampleState =
     stored === null
@@ -370,23 +385,46 @@ export function sampleCommands(
     }
   }
 
-  let lastOpened: VaultLastTarget | null = null;
+  const backup = sampleBackup(storage, options.backup ?? {}, () =>
+    state.stories.map(({ story }) => ({
+      id: story.story_id,
+      title: story.title,
+    })),
+  );
+  let hasVaultTarget = options.backup?.missing !== undefined;
+  const vaultTarget = (): VaultLastTarget | null =>
+    hasVaultTarget
+      ? {
+          vault_folder: backup.folder(),
+          folder_exists: backup.folderAvailable(),
+        }
+      : null;
   const commands: WritingCommands = {
     vaultLastGet: () =>
-      Promise.resolve({ last_opened: lastOpened, last_attempt: lastOpened }),
+      Promise.resolve({
+        last_opened: vaultTarget(),
+        last_attempt: vaultTarget(),
+      }),
     vaultOpen: ({ vault_folder }) => {
-      if (vault_folder !== null) {
-        lastOpened = { vault_folder, folder_exists: true };
+      if (
+        options.backup?.missing === "no-workspace" &&
+        !backup.folderAvailable() &&
+        vault_folder === null
+      ) {
+        return rejectWith(appError("vault.not_found"));
       }
+      backup.open(vault_folder);
+      if (vault_folder !== null) hasVaultTarget = true;
+      const target = vaultTarget();
       return Promise.resolve({
         status: "opened",
         vault_id: null,
         format_version: 1,
         unknown_capabilities: [],
         vault_status: {
-          folder_exists: true,
-          vault_folder: lastOpened?.vault_folder ?? null,
-          folder_state: "ok",
+          folder_exists: backup.folderAvailable(),
+          vault_folder: target?.vault_folder ?? null,
+          folder_state: backup.folderAvailable() ? "ok" : "missing",
           folder_error: null,
           read_only: false,
           last_backup_utc_ms: null,
@@ -655,6 +693,15 @@ export function sampleCommands(
     // Bản mẫu không có nhật ký: nhận dấu rồi bỏ (P-B14).
     cfgActivityMark: (req) => once(req.op_id, () => ({ accepted: true })),
   };
+  return {
+    ...wrapSampleCommands(commands),
+    backup: { ...backup, commands: wrapSampleCommands(backup.commands) },
+  };
+}
+
+export function wrapSampleCommands<Commands extends object>(
+  commands: Commands,
+): Commands {
   // Yêu cầu qua IPC thật được tuần tự hóa JSON; bản mẫu nhận bản sao giống vậy, không giữ tham chiếu của
   // giao diện (kể cả proxy trạng thái của Svelte).
   const viaJson = Object.fromEntries(
@@ -666,5 +713,5 @@ export function sampleCommands(
         ),
     ]),
   );
-  return viaJson as unknown as WritingCommands;
+  return viaJson as unknown as Commands;
 }

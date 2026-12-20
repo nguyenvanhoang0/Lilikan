@@ -19,6 +19,14 @@ Một phiếu là một kết quả quan sát được, làm xong trong một đ
 
 Trường **PR** của phiếu trên trang là số PR **của người làm** (PR nháp hoặc PR mã của phiếu), vì prompt các giai đoạn điền số này vào lời giao cho người duyệt. Không ghi số PR của TL đã tạo hay sửa phiếu (11/12: P-A21 và P-D05 bị ghi #148, PR TL tạo phiếu, nên prompt duyệt kế hoạch trỏ sai PR). Phiếu chưa có PR của người làm thì để trống; nhắc tới PR TL ở cột ghi chú. Khi người làm mở PR nháp, ghi số PR đó và tài khoản nhận cùng lượt cập nhật trang.
 
+## Sửa phiếu đã có người nhận
+
+Quyết định 19/12 của chủ dự án. Người làm khai báo nhận phiếu bằng PR nháp ngay sau bước 0 ([phien-code.md](phien-code.md) §1), nên trước khi sửa một tệp phiếu TL chạy `gh pr list --state open --search "<mã-phiếu> in:title"`:
+
+- **Không có PR mở, hoặc chỉ có PR `[Mô phỏng]`** ([mo-phong-phieu.md](mo-phong-phieu.md)): sửa tệp phiếu trên `main` qua PR TL như thường; với PR mô phỏng thì làm theo mục 4 của tệp đó.
+- **Có PR mở** (đang làm hoặc đang duyệt): không sửa tệp phiếu trên `main` (`--fix` đụng tới thì khôi phục). Đăng **Quyết định TL** lên PR đó, nêu từng điểm đổi; người làm ghi vào tệp phiếu trong nhánh và Bàn giao. Đổi lớn tới mức kế hoạch đã duyệt không còn đúng thì ghi rõ «nộp lại kế hoạch» hoặc dừng PR và báo chủ dự án.
+- Cập nhật trang quản lý phiếu cùng lượt: tài khoản nhận, số PR, trạng thái `dang_lam` ngay khi PR nháp mở.
+
 ## Mẫu
 
 ```markdown
@@ -46,6 +54,8 @@ Một câu: sau phiếu này, ai làm được gì, kiểm bằng cách nào.
 
 ## Phạm vi sửa
 Thư mục được sửa. Thư mục không được chạm.
+
+Phiếu thêm migration thì phạm vi luôn gồm hai chỗ đi kèm, không cần ghi riêng (TL 18/12, từ PR #389): mục sinh bằng `python3 docs/phat-trien/sqlite/kiem_tra.py --tao-so` trong `so_chu_so_huu.toml`, và các số kỳ vọng số bảng, số migration của tệp đó trong bộ thử `foundation/n1_vault/storage/tests.rs` (chỉ đổi số). Ghi lý do chạm ngoài làn trong PR.
 
 ## Hợp đồng
 Lệnh, kiểu, lỗi, sự kiện, bảng được ghi. Có đổi hợp đồng không (mặc định: không).
@@ -123,6 +133,10 @@ Quyết định 08/12, sau tổng kết đợt đầu: 12 lần Dừng vá và 1
 - **Phiên đầu chỉ nộp kế hoạch** ([phien-code.md](phien-code.md) §2): bất biến đã hiểu, danh sách ca đỏ ứng với bảng ca, chỗ nghi ngờ. Chủ dự án hoặc người duyệt xác nhận rồi mới viết mã.
 - **Tách theo nhóm bất biến** (sổ kho, kết phiên, quy mốc…), mỗi nhóm một phiếu; không gom nhiều nhóm thành một phiếu có hàng chục phiếu phụ thuộc như P-B05.
 - **Bộ thử dùng hạ tầng chung**: đồng hồ và điểm ngắt điều khiển được ([P-A14](../phieu/P-A14-dong-ho-va-diem-ngat-cho-bo-thu-rust.md) cho lõi Rust, [P-B19](../phieu/P-B19-dong-ho-va-giu-lenh-cho-bo-thu-giao-dien.md) cho giao diện); không tự dựng lại trong từng phiếu.
+
+## Codec gói trước lệnh ghi của mô-đun
+
+Quyết định 18/12 (lượt kiểm 20:30, PR #332 B4): mọi đối tượng có `owner_part` của mô-đun làm sao lưu thất bại nếu mô-đun chưa có codec gói (`snapshot.rs` báo «Missing module exchange record»). Vì vậy phiếu lệnh Tauri hay giao diện cho tác giả **tạo dữ liệu** của một mô-đun luôn ghi phiếu codec của mô-đun đó vào Cần có trước: M1 [P-M32](../phieu/P-M32-codec-y-tuong-trong-goi.md), M2 [P-M34](../phieu/P-M34-codec-goi-wiki.md), M4 [P-M35](../phieu/P-M35-codec-goi-timeline.md), M9 [P-M36](../phieu/P-M36-codec-goi-tien-do-dang-ky.md); mô-đun khác viết phiếu codec trước phiếu lệnh. Phiếu lõi của mô-đun không bị chặn.
 
 ## Phiếu UI/UX
 

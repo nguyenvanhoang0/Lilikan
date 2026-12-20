@@ -44,14 +44,16 @@ test("no message key names a code outside the generated catalog", () => {
   const known = new Set(Object.values(codes));
   const extra = Object.keys(messages)
     .filter((key) => key.startsWith(PREFIX))
-    .filter((key) => !known.has(key.slice(PREFIX.length)));
+    .filter(
+      (key) =>
+        !known.has(key.slice(PREFIX.length).split(".").slice(0, 2).join(".")),
+    );
   assert.deepEqual(extra, []);
 });
 
 test("error messages are non-empty and hide technical details", () => {
-  for (const code of Object.values(codes)) {
-    const text = messages[`${PREFIX}${code}`];
-    if (text === undefined) continue;
+  for (const [code, text] of Object.entries(messages)) {
+    if (!code.startsWith(PREFIX)) continue;
     assert.ok(text.trim().length > 0, code);
     assert.doesNotMatch(text, TECHNICAL_TERMS, code);
   }

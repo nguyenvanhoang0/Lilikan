@@ -182,6 +182,24 @@
      ]
     }
    }
+  },
+  "LinkedProfile": {
+   "type": "object",
+   "required": [
+    "profile_id",
+    "link_count"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "profile_id": {
+     "$ref": "#/$defs/Id"
+    },
+    "link_count": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   }
   }
  }
 }

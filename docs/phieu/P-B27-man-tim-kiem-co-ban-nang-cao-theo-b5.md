@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `app/src/app/` (trang Tìm kiếm mới, thanh điều hướng), `app/src/lib/bridge/` (cầu tìm và bản mẫu), `app/src/lib/i18n/vi.json`, [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) (nguồn thiết kế).
 - **Bản sửa của** Không có.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) (đã đạt 15/12 16:17), [P-C12](P-C12-tim-co-dau-khong-dau-dung-unicode.md), [P-C15](P-C15-mo-dung-ban-va-doan-tu-ket-qua-tim.md) (đã xong); **Mở khóa** P-B29 (đăng ký lệnh `search_*` ở adapter, nối vòng đời chỉ mục); P-T07 chờ thêm hợp đồng đọc M3, M5, M7
 
 ## Mục lục đọc
@@ -68,23 +68,25 @@ Không migration. Bản mẫu chỉ ở `app/`.
 
 ## Tiến độ
 
-- [ ] Trang Tìm kiếm, ô tìm, «Trong», trạng thái chỉ mục
-- [ ] Kết quả, vùng tô, dòng bốn cấp, phân trang
-- [ ] Nâng cao, xem nhanh, hai nút mở và bốn trạng thái đích
-- [ ] `vi.json`, ca Playwright, Bàn giao
+- [x] Trang Tìm kiếm, ô tìm, «Trong», trạng thái chỉ mục
+- [x] Kết quả, vùng tô, dòng bốn cấp, phân trang
+- [x] Nâng cao, xem nhanh, hai nút mở và bốn trạng thái đích
+- [x] `vi.json`, ca Playwright, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca: «ông Sáu» → Hồ sơ Wiki trước, Bản thảo gom Chương; mỗi dòng đúng số đoạn đã nhận; hồ sơ có hai bí danh hiện một dòng («khớp bí danh» khi khớp bí danh).
-- [ ] Ca: `match_utf16` [đầu, cuối) tô đúng, gồm đoạn có emoji hoặc chữ Hán đứng trước, và vùng gộp khi hai lượt khớp chồng nhau.
-- [ ] Ca: đổi có dấu ↔ không dấu một chạm; gõ không dấu khớp cả chữ có dấu, đoạn ghi «không dấu» ở xem nhanh.
-- [ ] Ca: năm tình huống đích (bình thường, bản chính đã đổi, Chương đã xóa, mốc đã dọn, Doc đã dời mốc đứt) × hai nút mở ra đúng bảng B5, mỗi trạng thái một câu và một việc làm tiếp.
-- [ ] Ca: bốn trạng thái chỉ mục; đang dựng lại thì thay kết quả bằng khung chờ; «Dựng chỉ mục» gọi đúng lệnh một lần.
-- [ ] Ca: «Trở lại vùng viết» rồi quay lại vẫn giữ truy vấn; Esc cùng hiệu quả.
-- [ ] Ca: Nâng cao có điều kiện, «Kết quả theo» đổi Đoạn, Chương, Quyển giữ lựa chọn; về Cơ bản thì điều kiện giữ nhưng không áp và băng báo số điều kiện; không có Trạng thái Chương, Bản, Thẻ, Toàn kho.
-- [ ] Ca: bàn phím (↑ ↓ ← →, Tab) tới đủ điều khiển; năm chủ đề đọc được.
-- [ ] **Người kiểm:** chủ dự án xem trên Windows (độ mượt khi gõ, hình theo B5); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md).
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Ca: «ông Sáu» → Hồ sơ Wiki trước, Bản thảo gom Chương; mỗi dòng đúng số đoạn đã nhận; hồ sơ có hai bí danh hiện một dòng («khớp bí danh» khi khớp bí danh).
+- [x] Ca: `match_utf16` [đầu, cuối) tô đúng, gồm đoạn có emoji hoặc chữ Hán đứng trước, và vùng gộp khi hai lượt khớp chồng nhau.
+- [x] Ca: đổi có dấu ↔ không dấu một chạm; gõ không dấu khớp cả chữ có dấu, đoạn ghi «không dấu» ở xem nhanh.
+- [x] Ca: năm tình huống đích (bình thường, bản chính đã đổi, Chương đã xóa, mốc đã dọn, Doc đã dời mốc đứt) × hai nút mở ra đúng bảng B5, mỗi trạng thái một câu và một việc làm tiếp.
+- [x] Ca: bốn trạng thái chỉ mục; đang dựng lại thì thay kết quả bằng khung chờ; «Dựng chỉ mục» gọi đúng lệnh một lần.
+- [x] Ca: «Trở lại vùng viết» rồi quay lại vẫn giữ truy vấn; Esc cùng hiệu quả.
+- [x] Ca: Nâng cao có điều kiện, «Kết quả theo» đổi Đoạn, Chương, Quyển giữ lựa chọn; về Cơ bản thì điều kiện giữ nhưng không áp và băng báo số điều kiện; không có Trạng thái Chương, Bản, Thẻ, Toàn kho.
+- [x] Ca: bàn phím (↑ ↓ ← →, Tab) tới đủ điều khiển; năm chủ đề đọc được.
+- [ ] **Người kiểm:** chủ dự án xem trên Windows (độ mượt khi gõ, hình theo B5); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md). (chờ người kiểm)
+  - Để trống khi đóng 18/12: chủ dự án chưa xem trên Windows; phần hình đã ghi dòng P-B27 vào sổ nợ hình, không chặn đóng.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (xem Checks trên PR)
+  - Để trống theo quy tắc tạm CI Windows (`duyet-pr.md` §1): CI 4/5 trên `591ee3c`, job Lõi Rust Windows chỉ đỏ ở nhóm ca b17, b33, b34 sau hai lần chạy lại, cùng các ca đỏ trên `main`; PR không chạm `src-tauri`. Các lệnh kiểm khác đạt (duyệt vòng 2 của Hà). Ghi 18/12 khi chủ dự án nói gộp.
 
 ## Không làm
 
@@ -92,9 +94,18 @@ Nối lệnh thật và vòng đời chỉ mục (P-B29); mức Chuyên sâu ([P
 
 ## Bàn giao
 
-- Đã đọc: 6/6 (ghi phần đọc thêm và lý do)
-- Phiên bản canvas của B5 đã dựng theo:
-- Đã xong:
-- Kiểm:
-- Còn mở:
-- Tiêu hao:
+- Đã đọc: 6/6 mục bước + 6/6 mục phiếu. Đọc thêm B5 HTML (điều kiện, dải và chế độ chữ), mục phạm vi của phiếu, Picker, cầu mẫu và ca hiện hành để sửa tại điểm nối. Áp dụng báo cáo vòng 1 và các chốt ngày 18/12 trên PR #381.
+- Phiên bản canvas của B5 đã dựng theo: bản sao `1797521026-cef4` (B5 chép ở lần `1797408574-7b73`).
+- Đã xong: bộ lọc thêm mới chọn hết, bỏ chọn hết trả 0 cho nguồn tương ứng và vẫn tính khi tạm ngưng ở Cơ bản. Dải mật độ nhận phím, mở nhóm và đặt focus khi kích hoạt. Bí danh ghi «chưa xác nhận», có «Về tìm chữ». Picker dùng chung, phân trang ẩn ở một trang, Quyển hiện 5 Chương đầu. Đã cập nhật 5 ảnh.
+- Kiểm: Playwright `tests/search.spec.js --grep 'R1 '` đỏ 8 ca trên `941ef50`, xanh 8 ca sau sửa. `cargo fmt/clippy/test`, SQLite, hợp đồng, `tools/check_*.py`, `pnpm check/lint/format:check` đạt. CI xem trên PR #381. Người kiểm Windows còn chờ.
+- Còn mở: P-B29 nối adapter và mở đích thật. Đã chốt dùng `lib_chapter_list` theo phạm vi/ngữ cảnh, nối `SearchHit.source_id` với `Chapter.doc_id`, lấy thông tin Quyển từ `lib_story_get`.
+- Tiêu hao: hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo trong phiên Codex; 2 phiên.
+
+### Chỗ lệch bản sao
+
+- Theo P-C18, mẫu số là Chương chưa Lưu trữ trong phạm vi. Cầu mẫu bỏ hit Lưu trữ, giữ mẫu số trước khi lọc, và bỏ phần Chương trong Thư viện hoặc khi chỉ lọc Nháp.
+- Dải dùng hit của fixture. P-B29 chỉ hiện số 0 khi có đủ dữ kiện cho Chương đó. Cửa sổ 360 px xếp hai vùng dọc, dùng token gần nhất. Nhãn giờ chỉ mục bỏ theo chốt 18/12.
+
+**Câu hỏi cho chủ dự án:** Nguồn thứ tự và ID đã chốt ở trên. Nếu P-B29 cần số đoạn đủ từng Chương khi hit bị cắt, ghi việc bổ sung hợp đồng N5.
+
+**Đóng 18/12 (TL):** Đã gộp 18/12 16:17 (`be81954`, PR #381) theo lệnh chủ dự án, sau duyệt vòng 2 Đạt của Hà trên `591ee3c` (Thường, L3; TL giữ Hạng Thường ở [quyết định trên #381](https://github.com/nguyenvanhoang0/Lilikan/pull/381#issuecomment-7835676475)). TL gộp `main` vào nhánh (`1ef9308`) để gỡ xung đột sổ nợ hình. CI 4/5: Lõi Rust Windows đỏ b17, b33 theo quy tắc tạm `duyet-pr.md` §1. Còn ô Người kiểm hình trên Windows. Mở khóa P-B29 (còn chờ P-C18).

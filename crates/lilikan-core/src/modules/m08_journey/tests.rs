@@ -114,29 +114,16 @@ fn fixture_session(vault: &Vault, kind: &str, start: i64, end: Option<i64>) -> U
 
 #[test]
 fn lists_real_writing_session_on_its_original_local_day() {
-    // Nghiệm thu P-M23: phiên qua nửa đêm nằm ở ngày bắt đầu.
+    // Nghiệm thu P-C17, ca 5: hồi quy danh sách theo ngày bắt đầu và tổng cả phiên.
     let (_directory, vault) = open_vault();
     let mut recorder = SessionRecorder::open(&vault).unwrap();
-    for utc_ms in (START..=END).step_by(MINUTE_MS as usize) {
-        recorder.record_edit(
-            Observation {
-                utc_ms,
-                tz_offset_min: 420,
-                monotonic_ms: utc_ms - START,
-                recording_enabled: true,
-            },
-            Edit {
-                doc: DOC,
-                scope: Scope::Story(STORY),
-                version_id: None,
-                kind: TransactionKind::Typing,
-                added: 1,
-                removed: 0,
-            },
-        );
-    }
-    recorder.close(SessionBoundary::Closed);
-    recorder.flush().unwrap();
+    let marks: Vec<_> = std::iter::once(0)
+        .chain(4..=18)
+        .chain([30])
+        .map(|minute| (minute * MINUTE_MS, 1))
+        .collect();
+    record_typing(&mut recorder, DOC, Scope::Story(STORY), None, &marks);
+    finish_session(&mut recorder);
 
     let journey = Journey::new(&vault, LIBRARY);
     let sessions = journey
@@ -145,7 +132,14 @@ fn lists_real_writing_session_on_its_original_local_day() {
     assert_eq!(sessions.len(), 1);
     let session = &sessions[0];
     assert_eq!(session.local_day, DAY);
-    assert_eq!((session.started_utc_ms, session.ended_utc_ms), (START, END));
+    assert_eq!(
+        (
+            session.started_utc_ms,
+            session.ended_utc_ms,
+            session.active_ms
+        ),
+        (START, START + 30 * MINUTE_MS, Some(14 * MINUTE_MS))
+    );
     assert_eq!(session.doc_id, Some(DOC));
     assert_eq!(session.scope_id, Some(STORY.0));
     assert!(
@@ -163,29 +157,20 @@ fn lists_real_writing_session_on_its_original_local_day() {
 }
 
 #[test]
-fn sums_measured_spans_once_even_with_multiple_notes() {
+fn reads_measured_total_once_even_with_multiple_notes() {
     // Nghiệm thu P-M23: 20 + 15 phút đo, trong phiên có 50 phút theo lịch.
     let (_directory, vault) = open_vault();
-    let session = fixture_session(&vault, "writing", START, Some(END));
+    let mut recorder = SessionRecorder::open(&vault).unwrap();
+    let marks: Vec<_> = (0..=20)
+        .chain(35..=50)
+        .map(|minute| (minute * MINUTE_MS, 1))
+        .collect();
+    record_typing(&mut recorder, DOC, Scope::Story(STORY), None, &marks);
+    finish_session(&mut recorder);
+    let journey = Journey::new(&vault, LIBRARY);
+    let session = journey.list_sessions(DAY, DAY, SessionFilter::All).unwrap()[0].session_id;
     vault
         .write(DbFile::Journal, |tx| {
-            for (span_no, offset, measured) in [(1, 0, 20), (2, 35, 15)] {
-                let start = START + offset * MINUTE_MS;
-                let end = start + measured * MINUTE_MS;
-                tx.execute(
-                    "INSERT INTO act_spans
-                     (session_id, span_no, start_utc_ms, end_utc_ms, measured_ms,
-                      tz_offset_min, area_code, activity_code)
-                     VALUES (?1, ?2, ?3, ?4, ?5, 420, 'editor', 'writing')",
-                    params![
-                        session.as_bytes(),
-                        span_no,
-                        start,
-                        end,
-                        measured * MINUTE_MS
-                    ],
-                )?;
-            }
             for note_no in [1, 2] {
                 tx.execute(
                     "INSERT INTO journey_session_notes (session_id, note_no, body, created_utc_ms)
@@ -197,9 +182,7 @@ fn sums_measured_spans_once_even_with_multiple_notes() {
         })
         .unwrap();
 
-    let sessions = Journey::new(&vault, LIBRARY)
-        .list_sessions(DAY, DAY, SessionFilter::All)
-        .unwrap();
+    let sessions = journey.list_sessions(DAY, DAY, SessionFilter::All).unwrap();
     assert_eq!(sessions.len(), 1);
     assert_eq!(sessions[0].active_ms, Some(35 * MINUTE_MS));
     assert_eq!(sessions[0].note_count, 2);
@@ -296,6 +279,156 @@ fn persists_numbered_notes_and_can_edit_and_delete_them() {
             "notfound.object"
         );
     }
+}
+
+#[test]
+fn does_not_reuse_session_note_numbers_after_deleting_all_and_reopening() {
+    // Nghiệm thu P-M31: cấp 1, 2, xóa cả hai, mở lại kho rồi cấp 3.
+    let (directory, vault) = open_vault();
+    let session = fixture_session(&vault, "writing", START, Some(END));
+    let journey = Journey::new(&vault, LIBRARY);
+    for expected in [1, 2] {
+        assert_eq!(
+            journey.add_session_note(session, "Ghi chú", END).unwrap(),
+            expected
+        );
+    }
+    for note_no in [1, 2] {
+        journey.delete_session_note(session, note_no).unwrap();
+    }
+    drop(vault);
+
+    let vault = Vault::open(&directory.0).unwrap();
+    let journey = Journey::new(&vault, LIBRARY);
+    assert!(journey.list_session_notes(session).unwrap().is_empty());
+    assert_eq!(
+        journey
+            .add_session_note(session, "Ghi chú mới", END)
+            .unwrap(),
+        3
+    );
+}
+
+fn seed_legacy_session_notes(vault: &Vault, sessions: &[(Uuid, &[i64])]) {
+    vault
+        .write(DbFile::Journal, |tx| {
+            // Trả riêng dãy M8 về 0001 để lần mở sau chạy migration thật.
+            tx.execute_batch(
+                "DROP TABLE IF EXISTS journey_session_note_counters;
+                 DELETE FROM schema_migrations WHERE owner = 'm08_journey' AND seq = 2;",
+            )?;
+            for (id, note_numbers) in sessions {
+                for &note_no in *note_numbers {
+                    tx.execute(
+                        "INSERT INTO journey_session_notes (session_id, note_no, body, created_utc_ms)
+                         VALUES (?1, ?2, 'Ghi chú cũ', ?3)",
+                        params![id.as_bytes(), note_no, END],
+                    )?;
+                }
+            }
+            Ok(())
+        })
+        .unwrap();
+}
+
+#[test]
+fn migrates_each_session_to_the_largest_legacy_note_number() {
+    // Nghiệm thu P-M31: kho cũ có 1, 3 thì cấp 4, kể cả khi xóa 3 sau nâng cấp.
+    let (directory, vault) = open_vault();
+    let session = fixture_session(&vault, "writing", START, Some(END));
+    let other_session = fixture_session(&vault, "writing", START, Some(END));
+    seed_legacy_session_notes(&vault, &[(session, &[1, 3]), (other_session, &[1, 5])]);
+    drop(vault);
+
+    let vault = Vault::open(&directory.0).unwrap();
+    let journey = Journey::new(&vault, LIBRARY);
+    assert_eq!(
+        journey
+            .add_session_note(session, "Ghi chú mới", END)
+            .unwrap(),
+        4
+    );
+    // Xóa số lớn nhất trước lượt thêm đầu để chứng minh bộ đếm đã được khởi tạo khi mở kho.
+    journey.delete_session_note(other_session, 5).unwrap();
+    assert_eq!(
+        journey
+            .add_session_note(other_session, "Ghi chú mới", END)
+            .unwrap(),
+        6
+    );
+}
+
+#[test]
+fn can_reissue_a_number_deleted_before_migration_only_once() {
+    // Nghiệm thu P-M31: xóa 3 trước nâng cấp thì cấp lại 3 một lần, sau đó cấp 4.
+    let (directory, vault) = open_vault();
+    let session = fixture_session(&vault, "writing", START, Some(END));
+    seed_legacy_session_notes(&vault, &[(session, &[1, 2, 3])]);
+    Journey::new(&vault, LIBRARY)
+        .delete_session_note(session, 3)
+        .unwrap();
+    drop(vault);
+
+    let vault = Vault::open(&directory.0).unwrap();
+    let journey = Journey::new(&vault, LIBRARY);
+    let reissued = journey
+        .add_session_note(session, "Ghi chú sau nâng cấp", END)
+        .unwrap();
+    assert_eq!(reissued, 3);
+    journey.delete_session_note(session, reissued).unwrap();
+    drop(vault);
+
+    let vault = Vault::open(&directory.0).unwrap();
+    let journey = Journey::new(&vault, LIBRARY);
+    assert_eq!(
+        journey
+            .add_session_note(session, "Ghi chú tiếp theo", END)
+            .unwrap(),
+        4
+    );
+}
+
+#[test]
+fn failed_note_insert_does_not_consume_the_next_number() {
+    // Nghiệm thu P-M31: hồi quy, xanh trên mã cũ; hủy sau khi đã chạm lệnh chèn số 2.
+    let (_directory, vault) = open_vault();
+    let session = fixture_session(&vault, "writing", START, Some(END));
+    let journey = Journey::new(&vault, LIBRARY);
+    assert_eq!(
+        journey
+            .add_session_note(session, "Ghi chú đầu", END)
+            .unwrap(),
+        1
+    );
+    vault
+        .write(DbFile::Journal, |tx| {
+            tx.execute_batch(
+                "CREATE TRIGGER abort_test_session_note AFTER INSERT ON journey_session_notes
+                 WHEN NEW.note_no = 2 AND NEW.body = 'Hủy lượt thêm'
+                 BEGIN SELECT RAISE(ABORT, 'Interrupted session note insert'); END;",
+            )?;
+            Ok(())
+        })
+        .unwrap();
+
+    let error = journey
+        .add_session_note(session, "Hủy lượt thêm", END)
+        .unwrap_err();
+    assert_eq!(error.code, "db.integrity");
+    assert_eq!(
+        error.detail.as_deref(),
+        Some("Interrupted session note insert")
+    );
+    let notes = journey.list_session_notes(session).unwrap();
+    assert_eq!(notes.len(), 1);
+    assert_eq!(
+        (notes[0].note_no, notes[0].body.as_str()),
+        (1, "Ghi chú đầu")
+    );
+    assert_eq!(
+        journey.add_session_note(session, "Thử lại", END).unwrap(),
+        2
+    );
 }
 
 #[test]
@@ -478,8 +611,8 @@ fn create_standalone(vault: &Vault, title: &str) -> DocId {
 }
 
 #[test]
-fn review_retention_preserves_history_without_reporting_a_partial_total() {
-    // P-M23 B2: hạn giữ lần lượt bỏ quãng trước và sau nửa đêm.
+fn retention_preserves_total_and_notes_after_each_prune() {
+    // Hạn giữ lần lượt bỏ quãng trước và sau nửa đêm, giữ tổng và ghi chú.
     let (_directory, vault) = open_vault();
     let mut recorder = SessionRecorder::open(&vault).unwrap();
     record_typing(
@@ -512,7 +645,7 @@ fn review_retention_preserves_history_without_reporting_a_partial_total() {
     let partial = read();
     assert_eq!(partial.session_id, session.session_id);
     assert_eq!(partial.note_count, 1);
-    assert_eq!(partial.active_ms, None);
+    assert_eq!(partial.active_ms, Some(40_000));
 
     assert_eq!(
         recorder
@@ -523,7 +656,7 @@ fn review_retention_preserves_history_without_reporting_a_partial_total() {
             .unwrap(),
         1,
     );
-    assert_eq!(read().active_ms, None);
+    assert_eq!(read().active_ms, Some(40_000));
     assert_eq!(
         journey.list_session_notes(session.session_id).unwrap()[0].body,
         "Ghi chú còn lại"
@@ -765,49 +898,72 @@ fn review_requires_full_coverage_before_reporting_session_time() {
 }
 
 #[test]
-fn review_pruned_subminute_activity_leaves_the_same_evidence_as_a_zero() {
-    // Một quãng 500 ms bị gộp thành 0 phút và mất danh tính phiên.
-    let read_evidence = |with_short_span| {
-        let (_directory, vault) = open_vault();
-        let mut recorder = SessionRecorder::open(&vault).unwrap();
-        let mut marks = vec![(0, 1)];
-        if with_short_span {
-            marks.push((500, 0));
-        }
-        marks.push((MINUTE_MS + 1_000, 1));
-        record_typing(&mut recorder, DOC, Scope::Story(STORY), None, &marks);
-        finish_session(&mut recorder);
-        assert_eq!(
-            recorder
-                .prune_spans(observation(FIRST_CUTOFF), SpanRetention::ThreeMonths)
-                .unwrap(),
-            usize::from(with_short_span),
-        );
-        let sessions = Journey::new(&vault, LIBRARY)
-            .list_sessions(DAY, DAY, SessionFilter::All)
-            .unwrap();
-        assert_eq!(sessions[0].active_ms, None);
-        vault
-            .read(DbFile::Journal, |conn| {
-                let mut stmt = conn.prepare(
-                    "SELECT json_array(session_kind, source_code, started_utc_ms, ended_utc_ms,
-                                   local_day, tz_offset_min, rule_version, end_reason,
-                                   hex(scope_id), hex(doc_id)) FROM act_sessions
-                 UNION ALL
-                 SELECT json_array(batch_seq, item_no, day, txn_kind, added, removed,
-                                   rule_version, hex(doc_id), hex(version_id), scope_kind,
-                                   hex(scope_id)) FROM act_counts
-                 UNION ALL
-                 SELECT json_array(day, scope_kind, hex(scope_id), active_min, words_added,
-                                   words_removed, sessions, hour_hist, rule_version)
-                 FROM act_daily_totals
-                 ORDER BY 1",
-                )?;
-                Ok(stmt
-                    .query_map([], |row| row.get::<_, String>(0))?
-                    .collect::<Result<Vec<_>, _>>()?)
-            })
-            .unwrap()
-    };
-    assert_eq!(read_evidence(false), read_evidence(true));
+fn c17_clean_session_measures_zero_for_edits_61_seconds_apart() {
+    // Nghiệm thu P-C17, ca 1: phiên đóng sạch đo được 0 ms.
+    let (_directory, vault) = open_vault();
+    let mut recorder = SessionRecorder::open(&vault).unwrap();
+    record_typing(
+        &mut recorder,
+        DOC,
+        Scope::Story(STORY),
+        None,
+        &[(0, 1), (61_000, 1)],
+    );
+    finish_session(&mut recorder);
+    let sessions = Journey::new(&vault, LIBRARY)
+        .list_sessions(DAY, DAY, SessionFilter::All)
+        .unwrap();
+    assert_eq!(sessions.len(), 1);
+    assert_eq!(sessions[0].active_ms, Some(0));
+}
+
+#[test]
+fn c17_keeps_500_ms_after_pruning_the_detail() {
+    // Nghiệm thu P-C17, ca 2: quãng 500 ms đã xóa, tổng phiên còn chính xác.
+    let (_directory, vault) = open_vault();
+    let mut recorder = SessionRecorder::open(&vault).unwrap();
+    record_typing(
+        &mut recorder,
+        DOC,
+        Scope::Story(STORY),
+        None,
+        &[(0, 1), (500, 1)],
+    );
+    finish_session(&mut recorder);
+    let journey = Journey::new(&vault, LIBRARY);
+    let read = || journey.list_sessions(DAY, DAY, SessionFilter::All).unwrap();
+    assert_eq!(read()[0].active_ms, Some(500));
+    assert_eq!(
+        recorder
+            .prune_spans(observation(FIRST_CUTOFF), SpanRetention::ThreeMonths)
+            .unwrap(),
+        1
+    );
+    assert_eq!(read()[0].active_ms, Some(500));
+}
+
+#[test]
+fn c17_pre_migration_session_has_no_measured_total() {
+    // Điều kiện duyệt P-C17: phiên cũ có quãng nhưng thiếu hàng độ phủ.
+    let (_directory, vault) = open_vault();
+    let end = START + 500;
+    let session_id = fixture_session(&vault, "writing", START, Some(end));
+    vault
+        .write(DbFile::Journal, |tx| {
+            tx.execute(
+                "INSERT INTO act_spans
+                 (session_id, span_no, start_utc_ms, end_utc_ms, measured_ms,
+                  tz_offset_min, area_code, activity_code)
+                 VALUES (?1, 1, ?2, ?3, 500, 420, 'editor', 'writing')",
+                params![session_id.as_bytes(), START, end],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let sessions = Journey::new(&vault, LIBRARY)
+        .list_sessions(DAY, DAY, SessionFilter::All)
+        .unwrap();
+    assert_eq!(sessions.len(), 1);
+    assert_eq!(sessions[0].session_id, session_id);
+    assert_eq!(sessions[0].active_ms, None);
 }

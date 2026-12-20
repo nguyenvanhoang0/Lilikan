@@ -7,7 +7,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use rusqlite::{Connection, Transaction, params};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
@@ -79,6 +79,7 @@ impl Verified {
             id: self.info.generation.id,
             directory: self.path.clone(),
             commit_seq: self.manifest.snapshot_commit_seq,
+            published_utc_ms: self.info.published_utc_ms,
             journal_included: self.info.journal_hash.is_some(),
         }
     }
@@ -496,6 +497,27 @@ pub(super) fn reconcile(
             confirm(tx, source, verified)?;
         }
         Ok(())
+    })
+}
+
+pub(super) fn recorded_publication_time(
+    vault: &Vault,
+    source: Source,
+    generation_id: Uuid,
+) -> Result<i64, AppError> {
+    vault.read_transaction(DbFile::Workspace, |tx| {
+        tx.query_row(
+            "SELECT published_utc_ms FROM backup_publications
+             WHERE generation_id=?1 AND scope_id=?2 AND source_vault_id=?3",
+            params![
+                generation_id.as_bytes(),
+                source.scope_id.as_bytes(),
+                source.vault_id.as_bytes(),
+            ],
+            |row| row.get(0),
+        )
+        .optional()?
+        .ok_or_else(|| AppError::new("db.integrity").with_detail("Missing backup publication"))
     })
 }
 

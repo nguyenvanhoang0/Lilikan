@@ -1,6 +1,5 @@
 <!-- Thanh điều hướng của vỏ (phiếu P-B03, A1.1 §2): Logo · Thư viện · Tìm kiếm · Trở lại vùng viết ·
-     (khoảng trống) · Cài đặt. Đích đang ở mang aria-current="page". Tìm kiếm, vùng viết và Cài đặt chưa có
-     trang ở phiếu này nên ở trạng thái Tắt (aria-disabled); vùng viết tắt vì chưa mở tài liệu (A1.1 §2).
+     (khoảng trống) · Cài đặt. Đích đang ở mang aria-current="page". Vùng viết tắt khi chưa có tài liệu (A1.1 §2).
      Dưới 840 px thanh chuyển Gọn, chỉ biểu tượng, nút 40 px (L3 §1–2); tên truy cập giữ bằng aria-label,
      chú giải bằng title. -->
 <script lang="ts">
@@ -10,6 +9,12 @@
     // Đang ở Thư viện hoặc một trang con của Thư viện (Truyện, Quyển).
     inLibrary: boolean;
     libraryHref: string;
+    searchHref?: string;
+    writeHref?: string;
+    inSearch?: boolean;
+    inStudio?: boolean;
+    settingsHref?: string;
+    inSettings?: boolean;
     vaultClosed?: boolean;
     position?: "left" | "right" | "top" | "bottom";
   }
@@ -17,6 +22,12 @@
   let {
     inLibrary,
     libraryHref,
+    searchHref,
+    writeHref,
+    inSearch = false,
+    inStudio = false,
+    settingsHref,
+    inSettings = false,
     vaultClosed = false,
     position = "left",
   }: Props = $props();
@@ -33,6 +44,38 @@
       stroke-linejoin="round"
     />
   </svg>
+{/snippet}
+
+{#snippet navItem(
+  href: string | undefined,
+  active: boolean,
+  label: string,
+  unavailable: string,
+  path: string,
+)}
+  {#if href}
+    <a
+      class="item"
+      {href}
+      aria-current={active ? "page" : undefined}
+      aria-label={label}
+      title={label}
+    >
+      {@render icon(path)}
+      <span data-nav-label>{label}</span>
+    </a>
+  {:else}
+    <button
+      type="button"
+      class="item"
+      aria-disabled="true"
+      aria-label={label}
+      title={unavailable}
+    >
+      {@render icon(path)}
+      <span data-nav-label>{label}</span>
+    </button>
+  {/if}
 {/snippet}
 
 <nav
@@ -53,42 +96,29 @@
       {@render icon("M4 4h4v16H4ZM10 4h4v16h-4ZM16 5.5l3.4-.9 3.1 14.8-3.4.9Z")}
       <span data-nav-label>{t("shell.nav.library")}</span>
     </a>
-    <button
-      type="button"
-      class="item"
-      aria-disabled="true"
-      aria-label={t("shell.nav.search")}
-      title={t("shell.nav.search")}
-    >
-      {@render icon(
-        "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5 20 20",
-      )}
-      <span data-nav-label>{t("shell.nav.search")}</span>
-    </button>
-    <button
-      type="button"
-      class="item"
-      aria-disabled="true"
-      aria-label={t("shell.nav.write")}
-      title={t("shell.nav.write_unavailable")}
-    >
-      {@render icon("M4 20h4L19 9l-4-4L4 16ZM13.5 6.5l4 4")}
-      <span data-nav-label>{t("shell.nav.write")}</span>
-    </button>
+    {@render navItem(
+      searchHref,
+      inSearch,
+      t("shell.nav.search"),
+      t("shell.nav.search"),
+      "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5 20 20",
+    )}
+    {@render navItem(
+      writeHref,
+      inStudio,
+      t("shell.nav.write"),
+      t("shell.nav.write_unavailable"),
+      "M4 20h4L19 9l-4-4L4 16ZM13.5 6.5l4 4",
+    )}
     <span class="spacer"></span>
   {/if}
-  <button
-    type="button"
-    class="item"
-    aria-disabled="true"
-    aria-label={t("shell.nav.settings")}
-    title={t("shell.nav.settings")}
-  >
-    {@render icon(
-      "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1",
-    )}
-    <span data-nav-label>{t("shell.nav.settings")}</span>
-  </button>
+  {@render navItem(
+    vaultClosed ? undefined : settingsHref,
+    inSettings,
+    t("shell.nav.settings"),
+    t("shell.nav.settings"),
+    "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1",
+  )}
   {#if vaultClosed}
     <button
       type="button"

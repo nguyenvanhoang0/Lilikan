@@ -1,24 +1,60 @@
 //! Đối chiếu gói đã kiểm với đúng một giao dịch đọc của Workspace.
 
-use rusqlite::{Connection, OptionalExtension, Row, params};
+use std::collections::BTreeSet;
+
+use rusqlite::{Connection, OptionalExtension, Row};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use super::{ImportMatch, ImportPreview};
+use super::{ImportLocalState, ImportMatch, ImportPreview, RestoreCodecRegistry};
 use crate::{
     common::error::AppError,
     foundation::n1_vault::{
-        package::{ExternalEndpoint, VerifiedPackage},
+        object_registry::read_object,
+        package::{
+            ExternalEndpoint, VerifiedPackage,
+            identity::{OBJECTS, namespace, object_kinds, record_uuid},
+            objects::local_module_object,
+        },
         storage::{DbFile, Vault},
     },
 };
 
-pub(super) fn compare(vault: &Vault, package: VerifiedPackage) -> Result<ImportPreview, AppError> {
+pub(super) fn compare(
+    vault: &Vault,
+    mut package: VerifiedPackage,
+    restore: &RestoreCodecRegistry<'_>,
+) -> Result<ImportPreview, AppError> {
     vault.read(DbFile::Workspace, |db| {
         let missing_endpoints = missing_endpoints(db, package.manifest.external_endpoints)?;
         let matches = matches(db, &package.records)?;
+        let purged = matches
+            .iter()
+            .filter(|item| item.local_state == Some(ImportLocalState::Purged))
+            .map(|item| (item.kind.as_str(), item.id))
+            .collect::<BTreeSet<_>>();
+        let mut conflicts = Vec::new();
+        for (name, ranges) in package.module_ranges {
+            let codec = restore
+                .get(&name)
+                .ok_or_else(|| super::apply::conflict(format!("Restore codec missing: {name}")))?;
+            // Đã ghép UUID xong, chuyển từng nhóm sang codec mà không sao chép JSON.
+            let mut records = Vec::new();
+            for range in ranges {
+                for record in &mut package.records[range] {
+                    let key = record["kind"].as_str().zip(record_uuid(record, "id"));
+                    if key.is_none_or(|key| !purged.contains(&key)) {
+                        records.push(record.take());
+                    }
+                }
+            }
+            if !records.is_empty() {
+                conflicts.extend(codec.check_conflicts(db, &records)?);
+            }
+        }
         Ok(ImportPreview {
+            conflicts,
             scope: package.manifest.scope,
             snapshot_commit_seq: package.manifest.snapshot_commit_seq,
             missing_endpoints,
@@ -32,16 +68,11 @@ fn missing_endpoints(
     db: &Connection,
     endpoints: Vec<ExternalEndpoint>,
 ) -> Result<Vec<ExternalEndpoint>, AppError> {
-    let mut lookup = db.prepare_cached(
-        "SELECT EXISTS (SELECT 1 FROM objects WHERE object_id = ?1 AND kind = ?2
-                        AND presence = 'present' AND lifecycle <> 'purged_stub')",
-    )?;
     let mut missing = Vec::new();
     for endpoint in endpoints {
-        let present: bool = lookup
-            .query_row(params![endpoint.id.as_bytes(), endpoint.kind], |row| {
-                row.get(0)
-            })?;
+        let present = read_object(db, endpoint.id)?.is_some_and(|object| {
+            object.kind == endpoint.kind && object.import_state() == Some(ImportLocalState::Present)
+        });
         if !present {
             missing.push(endpoint);
         }
@@ -55,12 +86,12 @@ fn matches(db: &Connection, records: &[Value]) -> Result<Vec<ImportMatch>, AppEr
                 save_kind, is_content_write, saved_utc_ms
          FROM doc_revisions WHERE revision_id = ?1",
     )?;
-    let mut object = db.prepare_cached("SELECT kind FROM objects WHERE object_id = ?1")?;
     let mut shared_stories = db.prepare_cached(
         "SELECT r.using_scope_id FROM scope_shared_refs r JOIN stories s
            ON s.story_id = r.using_scope_id WHERE r.object_id = ?1 ORDER BY r.using_scope_id",
     )?;
     let mut matches = Vec::new();
+    let ledger_kinds = object_kinds(records.iter());
     for record in records {
         let Some(key) = record.get("id") else {
             continue;
@@ -90,13 +121,16 @@ fn matches(db: &Connection, records: &[Value]) -> Result<Vec<ImportMatch>, AppEr
                             .with_detail(json!({"kind": "identity"}).to_string())
                     }),
                     using_stories: Vec::new(),
+                    local_state: Some(ImportLocalState::Present),
                 });
             }
-        } else if object
-            .query_row([id.as_bytes()], |row| row.get::<_, String>(0))
-            .optional()?
-            .is_some()
-        {
+        } else if namespace(kind, &ledger_kinds) == OBJECTS {
+            let local = if kind == OBJECTS {
+                read_object(db, id)?
+            } else {
+                local_module_object(db, record)?
+            };
+            let Some(local) = local else { continue };
             let using_stories = shared_stories
                 .query_map([id.as_bytes()], |row| Ok(Uuid::from_bytes(row.get(0)?)))?
                 .collect::<Result<Vec<_>, _>>()?;
@@ -106,6 +140,7 @@ fn matches(db: &Connection, records: &[Value]) -> Result<Vec<ImportMatch>, AppEr
                 can_reuse: false,
                 conflict: None,
                 using_stories,
+                local_state: local.import_state(),
             });
         }
     }

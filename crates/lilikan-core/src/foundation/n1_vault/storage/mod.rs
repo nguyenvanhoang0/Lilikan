@@ -42,7 +42,43 @@ mod tests;
 #[cfg(test)]
 pub(crate) use migration::open_with_workspace_migrations_through;
 
-type VaultSlot = Mutex<Weak<VaultStorage>>;
+// Slot giữ một tham chiếu để lần đóng cuối và lần mở kế tiếp cùng đi qua mutex.
+type VaultSlot = Mutex<Option<Arc<VaultStorage>>>;
+
+#[derive(Clone)]
+struct VaultLease(Arc<VaultSlot>);
+
+impl Drop for VaultLease {
+    fn drop(&mut self) {
+        let mut slot = self
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        // Vault đã thả storage trước lease. Khi chỉ còn slot, không còn bên
+        // gọi nào có thể tạo bản sao mà không đi qua khóa này.
+        if slot
+            .as_ref()
+            .is_some_and(|storage| Arc::strong_count(storage) == 1)
+            && let Some(storage) = slot.take().and_then(Arc::into_inner)
+        {
+            // Luồng Writer chỉ nhận/trả kết nối, không chạy mã của bên gọi.
+            // Không hủy trạng thái gắn ngoài (có thể mở lại kho) dưới mutex.
+            let external = storage.detach_external();
+            drop(slot);
+            drop(external);
+        }
+    }
+}
+
+struct ProcessLock(File);
+
+impl Drop for ProcessLock {
+    fn drop(&mut self) {
+        // Nhả tường minh cả khi tiến trình con còn kế thừa mô tả tệp trên Unix.
+        // Đóng File vẫn là đường dọn cuối nếu hệ điều hành báo lỗi.
+        let _ = fs2::FileExt::unlock(&self.0);
+    }
+}
 
 static OPEN_VAULTS: Mutex<BTreeMap<PathBuf, Weak<VaultSlot>>> = Mutex::new(BTreeMap::new());
 
@@ -96,8 +132,12 @@ impl DbFile {
 /// Kho có một hàng ghi cho mỗi tệp và một kết nối riêng cho mỗi lượt đọc.
 #[derive(Clone)]
 pub struct Vault {
+    // Thứ tự hủy là một phần của giao thức đóng (xem VaultLease).
     storage: Arc<VaultStorage>,
+    _lease: VaultLease,
 }
+
+type SearchState = OnceLock<Box<dyn Any + Send + Sync>>;
 
 struct VaultStorage {
     directory: PathBuf,
@@ -106,12 +146,22 @@ struct VaultStorage {
     writers: Option<VaultWriters>,
     index: RwLock<IndexAccess>,
     folder_origin: OnceLock<PathBuf>,
-    search_state: OnceLock<Box<dyn Any + Send + Sync>>,
+    search_state: SearchState,
     unknown_capabilities: Vec<String>,
     // Giữ khóa đến sau khi đóng kết nối ghi. Hệ điều hành nhả khóa nếu tiến trình bị ngắt.
-    _process_lock: File,
-    // Giữ mục tra cứu sống trong suốt thời gian kho còn mở.
-    _slot: Arc<VaultSlot>,
+    #[cfg(test)]
+    _before_unlock: tests::reopen::BeforeUnlock,
+    _process_lock: ProcessLock,
+    #[cfg(test)]
+    _after_unlock: tests::reopen::AfterUnlock,
+}
+
+impl VaultStorage {
+    // Khi trả về, Rust đã hủy các trường còn lại theo thứ tự khai báo:
+    // các hàng ghi, kết nối chỉ mục rồi mới tới khóa tiến trình.
+    fn detach_external(self) -> (Arc<dyn Clock + Send + Sync>, SearchState) {
+        (self.clock, self.search_state)
+    }
 }
 
 struct VaultWriters {
@@ -159,13 +209,18 @@ impl Vault {
 
         let directory = directory.canonicalize()?;
         let slot = vault_slot(&directory)?;
+        #[cfg(test)]
+        tests::reopen::observe_open(&slot);
         let mut opened = slot.lock().map_err(|error| {
             AppError::new("internal.bug").with_detail(format!("Vault initialization lock: {error}"))
         })?;
-        if let Some(storage) = opened.upgrade() {
-            return Ok(Self { storage });
+        if let Some(storage) = opened.as_ref().cloned() {
+            return Ok(Self {
+                storage,
+                _lease: VaultLease(Arc::clone(&slot)),
+            });
         }
-        let process_lock = lock_workspace(&directory)?;
+        let process_lock = ProcessLock(lock_workspace(&directory)?);
         let workspace = directory.join(DbFile::Workspace.name());
         let policy = if workspace.try_exists()? {
             let conn = open_checked_connection(
@@ -208,16 +263,22 @@ impl Vault {
             search_state: OnceLock::new(),
             unknown_capabilities: policy.unknown_capabilities,
             _process_lock: process_lock,
+            #[cfg(test)]
+            _before_unlock: tests::reopen::BeforeUnlock,
+            #[cfg(test)]
+            _after_unlock: tests::reopen::AfterUnlock,
             directory,
-            _slot: Arc::clone(&slot),
             active_jobs: Mutex::default(),
         });
-        *opened = Arc::downgrade(&storage);
-        Ok(Self { storage })
+        *opened = Some(Arc::clone(&storage));
+        Ok(Self {
+            storage,
+            _lease: VaultLease(Arc::clone(&slot)),
+        })
     }
 
     /// Chỗ gắn trạng thái của N5, dùng chung tới khi handle Vault cuối cùng đóng.
-    pub(in crate::foundation) fn search_state(&self) -> &OnceLock<Box<dyn Any + Send + Sync>> {
+    pub(in crate::foundation) fn search_state(&self) -> &SearchState {
         &self.storage.search_state
     }
 
@@ -571,7 +632,7 @@ fn vault_slot(directory: &Path) -> Result<Arc<VaultSlot>, AppError> {
         return Ok(slot);
     }
     vaults.retain(|_, slot| slot.strong_count() != 0);
-    let slot = Arc::new(Mutex::new(Weak::new()));
+    let slot = Arc::new(Mutex::new(None));
     vaults.insert(directory.to_path_buf(), Arc::downgrade(&slot));
     Ok(slot)
 }

@@ -19,6 +19,10 @@ Bản để mọi tài khoản AI đọc được thiết kế mà không cần 
 
 **Cập nhật:** khi canvas đổi, chép lại tệp `.dc.html` đã đổi vào `bang/` và chạy lại `python3 tools/design_to_text.py`.
 
+## Quyết định chờ ghép vào canvas
+
+- 18/12 (chủ dự án): bỏ ô Mệnh đề ở cột công cụ Soạn thảo; lối vào Mệnh đề là ＋ tab › Mệnh đề, cảnh báo ở cột Kiểm tra (theo T4, T15; 09 M6 đã sửa). A8 «Lối vào» và F27 (đủ đáp án, cảnh bắt đầu; Người nói, Người nhận chỉ ở «Sửa lượt») sửa ở P-T21.
+
 ## Thay đổi canvas đã đồng bộ
 
 ### 17/12 tối · Bảng T vẽ lại từ mẫu nháp; A0 ghép Lưu trữ; dọn trang nháp

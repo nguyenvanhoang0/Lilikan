@@ -1,0 +1,68 @@
+# P-B45 · Lệnh Tauri của Đối chiếu bản dịch
+
+- **Tạo lúc** 2026-12-19 14:25 (UTC+07:00)
+- **Ảnh hưởng đến** giao diện Đối chiếu bản dịch (P-B50), [P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md), `lenh_nen_v0.toml` (hai lệnh `tr_*` thêm 19/12).
+- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12). Theo quy tắc «lệnh ghi chờ codec» (`phieu-viec.md`, 18/12) phiếu chờ [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md). Chủ dự án đồng ý 19/12 14:14. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#447](https://github.com/nguyenvanhoang0/Lilikan/pull/447), chủ dự án đồng ý 10:55 (mục Chốt 20/12).
+
+- **Làn** B · **Bước** Đợt 3 (3c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (registry codec chung của adapter) ([P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md) đã gộp); **Mở khóa** P-B50 (dự kiến)
+
+## Mục lục đọc
+
+**3 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B45`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phieu/P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md` | Hợp đồng | 32–40 | 275 |
+| 2 | `crates/lilikan-core/src/modules/m10_tr/types.rs` | dòng 1–90 | 1–90 | 301 |
+| 3 | `crates/lilikan-core/src/modules/m10_tr/comparison.rs` | dòng 1–86 | 1–86 | 366 |
+
+## Mục tiêu
+
+Từ giao diện (hoặc bộ thử adapter), tác giả gắn EN v2 với nguồn VI v1, đổi sang VI v2 có xác nhận, rồi đọc danh sách phiên bản của Doc EN kèm trạng thái `current`, `needs_review`, `source_missing`, qua hai lệnh Tauri sinh kiểu TS. Đăng ký codec `m10_tr` vào registry sao lưu và phục hồi của adapter.
+
+## Điểm nối
+
+- `modules/m10_tr/source.rs` `set_source(vault, &SetSourceReq, now)`; `comparison.rs` `list_sources(vault, context_id, doc_id)`; kiểu ở `types.rs` (`SetSourceReq`, `SourceReference`, `ExternalSource`, `VersionSource`).
+- Codec `m10_tr` của P-M38 → registry ở adapter (cùng chỗ P-B24 đăng ký `m02_wiki`).
+
+## Phạm vi sửa
+
+`src-tauri/src/` (tệp lệnh mới cho M10, đăng ký lệnh và codec), kiểu TS sinh lại; `crates/lilikan-core/src/modules/m10_tr/types.rs` chỉ thêm derive `Serialize`, `Deserialize`, `TS` và bốn kiểu `TrSourceSetReq`, `TrSourceSetRes`, `TrSourceListReq`, `TrSourceListRes` (ngoại lệ làn D, ghi lý do trong PR). Không SQL, không nghiệp vụ ở adapter.
+
+## Hợp đồng
+
+- `tr_source_set` (mutation, có `op_id`): Req `{ op_id, context_id, translated_doc_id, translated_version_id, source: { revision: { doc_id, revision_id } } | { external: { label, url? } }, confirmed }`; Res `{ source_binding_id }`.
+- `tr_source_list` (query): Req `{ context_id, doc_id }`; Res danh sách `VersionSource` như `list_sources`.
+- `source` dạng gắn thẻ ngoài, chữ thường: `{revision: {doc_id, revision_id}}` hoặc `{external: {label, url?}}`; `url` kiểu `url?: string` (không `string | null`); gửi `url: null` trả `input.invalid`.
+- Lỗi đi nguyên từ lõi (`input.invalid`, `notfound.object`, `module.off` kèm `detail = "lang.pair"`). Tên lệnh đã ghi ở `lenh_nen_v0.toml`.
+
+**Chốt 20/12** (mô phỏng [#447](https://github.com/nguyenvanhoang0/Lilikan/pull/447), chủ dự án đồng ý 10:55):
+
+- P-B24 dựng một `CodecRegistry` và một `RestoreCodecRegistry` dùng chung cho adapter, đăng ký mọi codec đã gộp (báo cáo định kì 03:30, Quyết định TL trên #279); phiếu này chỉ thêm một dòng đăng ký `m10_tr`.
+- Giữ chốt 19/12 (#434): `source` gắn thẻ ngoài, chữ thường; kiểu Req/Res ở `m10_tr/types.rs` kèm `TS`. `TrSourceListRes` là object `{ versions: [...] }`.
+- Lỗi đi nguyên từ lõi, kể cả `notfound.archived` khi Doc đã Lưu trữ (giao diện đề nghị khôi phục, `loi.toml`).
+- `op_id` có trong Req; đặt lại cùng nguồn trả ID cũ, không tạo dòng mới (MHT-06); lõi không lưu `op_id`.
+
+## Miền hỗ trợ
+
+MHT-02.
+
+## Tiến độ
+
+- [ ] Hai lệnh, kiểu TS sinh
+- [ ] Đăng ký codec `m10_tr`
+- [ ] Bộ thử adapter, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Gắn, đổi có xác nhận, đọc qua lệnh cho đúng kết quả của ca 7F bước 1 (P-M25).
+- [ ] Đổi nguồn thiếu `confirmed` trả `input.invalid`; `lang.pair` tắt thì ghi trả `module.off`, đọc vẫn chạy.
+- [ ] Sao lưu rồi phục hồi qua adapter giữ liên kết (codec đã đăng ký).
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Giao diện (P-B50); đổi ngôn ngữ Doc; thuật ngữ, gói ngữ cảnh (P-M30).
+
+## Bàn giao

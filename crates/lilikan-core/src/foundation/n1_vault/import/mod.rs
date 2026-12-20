@@ -12,10 +12,11 @@ mod records;
 mod resume;
 mod staging;
 
+pub use super::object_registry::ImportLocalState;
 pub use apply::{
     ImportDecision, ImportRequest, ImportResult, vault_import, vault_import_with_cancel,
 };
-pub use staging::{StagedImport, stage_import_package};
+pub use staging::{StagedImport, stage_import_package, stage_import_package_with_cancel};
 
 use std::path::Path;
 
@@ -23,14 +24,30 @@ use uuid::Uuid;
 
 use self::limits::Limits;
 use super::{
-    package::{CodecRegistry, ExternalEndpoint, PackageScope},
+    package::{CodecRegistry, ExternalEndpoint, PackageScope, RestoreCodecRegistry},
     storage::Vault,
 };
 use crate::common::error::AppError;
 
+/// Xung đột cấp trường không có UUID để ghép vào `ImportMatch`.
+#[derive(Debug, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
+#[ts(export)]
+pub struct ImportConflict {
+    /// Mô-đun sở hữu trường.
+    pub module: String,
+    /// Mã trường trong gói nguồn.
+    pub field_code: String,
+    /// Khóa nguyên nhân để bên gọi chọn lời báo.
+    pub reason_key: String,
+    /// Chi tiết chẩn đoán bổ sung của codec.
+    pub detail: Option<String>,
+}
+
 /// Báo cáo gói đã kiểm, đối chiếu theo một giao dịch đọc của kho hiện có.
 #[derive(Debug)]
 pub struct ImportPreview {
+    /// Mọi trường xung đột, theo nhóm mô-đun.
+    pub conflicts: Vec<ImportConflict>,
     pub scope: PackageScope,
     pub snapshot_commit_seq: i64,
     pub missing_endpoints: Vec<ExternalEndpoint>,
@@ -46,6 +63,7 @@ pub struct ImportMatch {
     pub can_reuse: bool,
     pub conflict: Option<AppError>,
     pub using_stories: Vec<Uuid>,
+    pub local_state: Option<ImportLocalState>,
 }
 
 /// Kiểm và xem trước gói v2 dạng thư mục hoặc tệp ZIP; giữ nguyên byte của nguồn
@@ -57,17 +75,26 @@ pub fn vault_import_preview(
     vault: &Vault,
     source: &Path,
     codecs: &CodecRegistry<'_>,
+    restore: &RestoreCodecRegistry<'_>,
 ) -> Result<ImportPreview, AppError> {
-    preview_with_limits(vault, source, codecs, Limits::from_catalog()?)
+    preview_with_limits(vault, source, codecs, restore, Limits::from_catalog()?)
 }
 
 fn preview_with_limits(
     vault: &Vault,
     source: &Path,
     codecs: &CodecRegistry<'_>,
+    restore: &RestoreCodecRegistry<'_>,
     limits: Limits,
 ) -> Result<ImportPreview, AppError> {
-    preview_source(vault, source, codecs, limits, &mut ZipProbe::default())
+    preview_source(
+        vault,
+        source,
+        codecs,
+        restore,
+        limits,
+        &mut ZipProbe::default(),
+    )
 }
 
 /// Số đo trên đường đọc ZIP thật: mục đã duyệt, lượt mở nội dung, byte giải nén đã đọc.
@@ -84,6 +111,7 @@ fn preview_source(
     vault: &Vault,
     source: &Path,
     codecs: &CodecRegistry<'_>,
+    restore: &RestoreCodecRegistry<'_>,
     limits: Limits,
     probe: &mut ZipProbe,
 ) -> Result<ImportPreview, AppError> {
@@ -103,7 +131,7 @@ fn preview_source(
             "Expected a v2 package directory or ZIP file",
         ));
     };
-    preview::compare(vault, package)
+    preview::compare(vault, package, restore)
 }
 
 #[cfg(test)]

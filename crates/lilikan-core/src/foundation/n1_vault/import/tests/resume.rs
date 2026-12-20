@@ -30,6 +30,10 @@ use crate::{
 };
 
 struct Links {
+    conflict: bool,
+    checks: Mutex<Vec<Vec<Value>>>,
+    loads: Mutex<Vec<Vec<Value>>>,
+    verifies: Mutex<Vec<Vec<Value>>>,
     name: &'static str,
     story: Uuid,
     ids: Vec<Uuid>,
@@ -39,6 +43,10 @@ struct Links {
 impl Links {
     fn new(name: &'static str, story: Uuid, count: usize, target: Option<Uuid>) -> Self {
         Self {
+            conflict: false,
+            checks: Mutex::default(),
+            loads: Mutex::default(),
+            verifies: Mutex::default(),
             name,
             story,
             ids: (0..count).map(|_| Uuid::new_v4()).collect(),
@@ -79,7 +87,25 @@ impl RestoreCodec for Links {
         Ok(())
     }
 
+    fn check_conflicts(
+        &self,
+        _: &Connection,
+        records: &[Value],
+    ) -> Result<Vec<ImportConflict>, AppError> {
+        self.checks.lock().unwrap().push(records.to_vec());
+        if self.conflict {
+            return Ok(vec![ImportConflict {
+                module: self.name.into(),
+                field_code: "blood_group".into(),
+                reason_key: "field_kind".into(),
+                detail: None,
+            }]);
+        }
+        Ok(vec![])
+    }
+
     fn load(&self, tx: &rusqlite::Transaction<'_>, records: &[Value]) -> Result<(), AppError> {
+        self.loads.lock().unwrap().push(records.to_vec());
         for record in records {
             let (id, story, target) = link_ids(record);
             tx.execute(
@@ -95,6 +121,7 @@ impl RestoreCodec for Links {
     }
 
     fn verify(&self, db: &Connection, records: &[Value]) -> Result<(), AppError> {
+        self.verifies.lock().unwrap().push(records.to_vec());
         for record in records {
             let (id, story, target) = link_ids(record);
             let exists: bool = db.query_row(
@@ -153,7 +180,11 @@ fn capture(source: &Fixture, story: Uuid, writers: &CodecRegistry<'_>) -> PathBu
     .directory
 }
 
-fn packages_with_linked_batches(source: &Fixture, target: &Fixture) -> (PathBuf, Links, Links) {
+fn packages_with_linked_batches(
+    source: &Fixture,
+    target: &Fixture,
+    overlap: bool,
+) -> (PathBuf, Links, Links) {
     let story = story(source);
     let base = capture(source, story, &CodecRegistry::default());
     receive(
@@ -164,7 +195,11 @@ fn packages_with_linked_batches(source: &Fixture, target: &Fixture) -> (PathBuf,
         &ImportRequest::default(),
     )
     .unwrap();
-    let anchors = Links::new("test_anchors", story, 2, None);
+    let mut anchors = Links::new("test_anchors", story, 2, None);
+    if overlap {
+        // P-A42 × P-A43: cùng UUID với Truyện, biên nhận phải phân biệt loại.
+        anchors.ids[1] = story;
+    }
     let links = Links::new("test_links", story, 3, Some(anchors.ids[0]));
     let mut writers = CodecRegistry::default();
     writers.register(&anchors).unwrap();
@@ -280,7 +315,7 @@ fn assert_copied_links(target: &Fixture, before: &[Item], job: Uuid, source: Uui
 fn resumes_committed_copy_after_reopening() {
     let source = Fixture::new();
     let mut target = receiver();
-    let (path, anchors, links) = packages_with_linked_batches(&source, &target);
+    let (path, anchors, links) = packages_with_linked_batches(&source, &target, false);
     let mut codecs = readers(&links);
     codecs.register(&anchors).unwrap();
     let job = Uuid::new_v4();
@@ -417,10 +452,11 @@ fn replays_final_receipt_before_and_after_cleanup() {
 
 // Nghiệm thu P-A26 ca 3: cờ bật tại commit lô đầu, trước khi vào lô ghi các liên kết.
 #[test]
+// Nghiệm thu P-A42 ca 4 và 10, hồi quy, xanh trên mã cũ.
 fn cancels_at_committed_batch_boundary_and_then_resumes() {
     let source = Fixture::new();
     let mut target = receiver();
-    let (path, anchors, links) = packages_with_linked_batches(&source, &target);
+    let (path, anchors, links) = packages_with_linked_batches(&source, &target, true);
     let mut codecs = readers(&links);
     codecs.register(&anchors).unwrap();
     let job = Uuid::new_v4();
@@ -456,6 +492,11 @@ fn cancels_at_committed_batch_boundary_and_then_resumes() {
         JobPhase::Cancelled
     );
     let before = items(&target, job);
+    assert!(
+        before
+            .iter()
+            .any(|item| item.0 == format!("test_anchors:test_link:{}", anchors.story))
+    );
     assert_eq!(
         target
             .vault()
@@ -464,7 +505,32 @@ fn cancels_at_committed_batch_boundary_and_then_resumes() {
         (1, 2)
     );
     receive(&target, &path, job, &codecs, &request).unwrap();
+    // Bản sao chỉ xuất hiện khi nạp. Nhóm đã bền không kiểm lại.
+    let checks = anchors.checks.lock().unwrap();
+    assert_eq!(checks.len(), 1);
+    assert_eq!(checks[0].len(), 2);
+    assert!(checks[0].iter().any(|r| link_ids(r).0 == anchors.ids[0]));
+    let loads = anchors.loads.lock().unwrap();
+    assert_eq!(loads.len(), 1);
+    assert_eq!(loads[0].len(), 2);
+    assert!(loads[0].iter().all(|r| link_ids(r).0 != anchors.ids[0]));
+    assert_eq!(*loads, *anchors.verifies.lock().unwrap());
+    let pending = links.checks.lock().unwrap();
+    assert_eq!(pending.len(), 2);
+    assert_eq!(pending[0], pending[1]);
+    assert_eq!(pending[0].len(), 3);
     assert_copied_links(&target, &before, job, anchors.ids[0]);
+    assert_eq!(
+        target
+            .vault()
+            .read(DbFile::Workspace, |db| Ok(db.query_row(
+                "SELECT count(*) FROM import_receipts WHERE job_id=?1",
+                [job.as_bytes()],
+                |r| r.get::<_, i64>(0)
+            )?))
+            .unwrap(),
+        1
+    );
 }
 
 // Nghiệm thu P-A26 ca 4: lỗi đầy sau khi chép 7 byte vào tệp đích thật.
@@ -678,4 +744,41 @@ fn counts_business_commits_and_replays_without_advancing_the_mark() {
     assert_eq!(replay.status.receipt, first.status.receipt);
     assert_eq!(committed(), k);
     assert_eq!(target.workspace().1, 41 + k as i64);
+}
+
+// Nghiệm thu P-A42 ca kề 9: hai nhóm gốc qua cả ZIP và thư mục, không dừng ở lỗi đầu.
+#[test]
+fn preview_reports_each_module_in_both_formats() {
+    let source = Fixture::new();
+    let target = receiver();
+    let (path, mut anchors, mut links) = packages_with_linked_batches(&source, &target, false);
+    anchors.conflict = true;
+    links.conflict = true;
+    let mut writers = CodecRegistry::default();
+    let mut restore = RestoreCodecRegistry::default();
+    for codec in [&anchors, &links] {
+        writers.register(codec).unwrap();
+        restore.register(codec).unwrap();
+    }
+    let archive = super::zip_cases::archive_package(&source, &path);
+    for package in [&path, &archive] {
+        let preview = vault_import_preview(target.vault(), package, &writers, &restore).unwrap();
+        assert_eq!(preview.conflicts.len(), 2);
+        for (conflict, codec) in preview.conflicts.iter().zip([&anchors, &links]) {
+            assert_eq!(conflict.module, codec.name);
+            let mut ids = codec.ids.clone();
+            ids.sort();
+            let mut checks = codec.checks.lock().unwrap();
+            assert_eq!(checks.len(), 1);
+            assert_eq!(
+                checks
+                    .pop()
+                    .unwrap()
+                    .iter()
+                    .map(|r| link_ids(r).0)
+                    .collect::<Vec<_>>(),
+                ids
+            );
+        }
+    }
 }

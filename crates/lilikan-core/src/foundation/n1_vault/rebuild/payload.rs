@@ -2,14 +2,23 @@
 
 use std::{collections::BTreeMap, path::Path};
 
-use rusqlite::{OptionalExtension, Transaction, params};
+use rusqlite::{Transaction, params};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
 use super::{
     super::{
-        object_registry::create_object,
-        package::{RestoreCodecRegistry, RestorePackage},
+        object_registry::{
+            ImportLocalState, Object, create_object, owner_for_kind, read_object, reconnect_object,
+        },
+        package::{
+            RestoreCodecRegistry, RestorePackage,
+            identity::{ObjectOwner, object_owner},
+            objects::{
+                ensure_external_objects, live_ledger_record, local_ledger_object,
+                local_module_object, reconnect_ledger_object, reconnect_module_object,
+            },
+        },
         storage::{DbFile, Vault},
     },
     asset_records::apply_assets,
@@ -44,6 +53,16 @@ pub(super) fn populate(
             params![id.as_bytes(), format, folder, manifest.created_utc_ms, env!("CARGO_PKG_VERSION")],
         )?;
         let mut rows = RestoreRows::loading(tx);
+        // Phạm vi phải có để ghi đúng chủ cho đầu mút trước khi nối dòng sổ.
+        for record in &source.package.records {
+            if record["kind"] == "scope" {
+                library::restore_record(&mut rows, "scope", record)?;
+            }
+        }
+        for (name, records) in &source.module_records {
+            let codec = codecs.get(name).ok_or_else(|| unreadable(format!("Missing codec: {name}")))?;
+            ensure_external_objects(tx, codec, records, manifest.created_utc_ms)?;
+        }
         seed_objects(tx, &mut rows, &source.package.records)?;
         apply_assets(&mut rows, source)?;
         for (index, (key, content)) in source.package.content.iter().enumerate() {
@@ -53,6 +72,16 @@ pub(super) fn populate(
             }
         }
         apply_records(&mut rows, &source.package.records)?;
+        // Nối theo cả gói trước khi codec đầu tiên ghi tham chiếu phụ thuộc.
+        for record in source.module_records.values().flatten() {
+            if let Some(local) = local_module_object(tx, record)? {
+                match local.import_state() {
+                    Some(ImportLocalState::Placeholder) => reconnect_module_object(tx, &local, record)?,
+                    Some(ImportLocalState::Purged) => return Err(unreadable("Module payload for a purged object")),
+                    _ => {}
+                }
+            }
+        }
         for (name, records) in &source.module_records {
             let codec = codecs.get(name).ok_or_else(|| unreadable(format!("Missing codec: {name}")))?;
             codec.load(tx, records)?;
@@ -118,9 +147,19 @@ fn seed_objects(
     records: &[Value],
 ) -> Result<(), AppError> {
     let mut docs = BTreeMap::new();
+    // Đặt dòng sổ kê khai trước để có thể đối chiếu chủ và loại khi bổ sung gói D03.
     for record in records {
         match kind(record)? {
-            "object" => rows.apply("objects", record, &[("object_kind", "kind")], &[])?,
+            "object" => {
+                if let Some(local) = local_ledger_object(tx, record)?
+                    && local.import_state() == Some(ImportLocalState::Placeholder)
+                    && live_ledger_record(record)
+                {
+                    reconnect_ledger_object(tx, &local, record)?;
+                } else {
+                    rows.apply("objects", record, &[("object_kind", "kind")], &[])?;
+                }
+            }
             "doc" => {
                 docs.insert(id(record, "id")?, id(record, "owner_scope_id")?);
             }
@@ -130,25 +169,21 @@ fn seed_objects(
 
     for record in records {
         let kind = kind(record)?;
-        let (object, owner) = match kind {
-            "library" => (id(record, "id")?, None),
-            "story" => {
-                let story = id(record, "id")?;
-                (story, Some(story))
-            }
-            "context" => (id(record, "id")?, Some(id(record, "scope_id")?)),
-            "volume" | "chapter" => (id(record, "id")?, Some(id(record, "story_id")?)),
-            "doc" | "asset" => (id(record, "id")?, Some(id(record, "owner_scope_id")?)),
-            "doc_version" => {
-                let doc = id(record, "doc_id")?;
-                let scope = docs
-                    .get(&doc)
-                    .copied()
-                    .ok_or_else(|| unreadable(format!("Missing document for version: {doc}")))?;
-                (id(record, "id")?, Some(scope))
-            }
-            _ => continue,
+        let Some(owner) = object_owner(kind) else {
+            continue;
         };
+        let object = id(record, "id")?;
+        let owner =
+            match owner {
+                ObjectOwner::Library => None,
+                ObjectOwner::Field(field) => Some(id(record, field)?),
+                ObjectOwner::Document => {
+                    let doc = id(record, "doc_id")?;
+                    Some(docs.get(&doc).copied().ok_or_else(|| {
+                        unreadable(format!("Missing document for version: {doc}"))
+                    })?)
+                }
+            };
         ensure_object(tx, record, kind, object, owner)?;
     }
     Ok(())
@@ -161,15 +196,19 @@ fn ensure_object(
     object: Uuid,
     owner: Option<Uuid>,
 ) -> Result<(), AppError> {
-    let current: Option<(String, Option<[u8; 16]>)> = tx
-        .query_row(
-            "SELECT kind, owner_scope_id FROM objects WHERE object_id = ?1",
-            [object.as_bytes()],
-            |row| Ok((row.get(0)?, row.get(1)?)),
-        )
-        .optional()?;
-    if let Some((stored_kind, stored_owner)) = current {
-        if stored_kind != kind || stored_owner != owner.map(|id| *id.as_bytes()) {
+    if let Some(local) = read_object(tx, object)? {
+        let part = owner_for_kind(kind).ok_or_else(|| unreadable("Unknown object kind"))?;
+        local.check_identity(kind, part)?;
+        if local.import_state() == Some(ImportLocalState::Placeholder) {
+            let created = integer(record, "created_utc_ms")?;
+            let incoming = Object {
+                owner_scope_id: owner,
+                created_utc_ms: created,
+                updated_utc_ms: record["updated_utc_ms"].as_i64().unwrap_or(created),
+                ..local.clone()
+            };
+            reconnect_object(tx, &local, &incoming)?;
+        } else if local.owner_scope_id != owner {
             return Err(unreadable(format!(
                 "Conflicting object description: {object}"
             )));
@@ -215,6 +254,7 @@ fn apply_records(rows: &mut RestoreRows<'_>, records: &[Value]) -> Result<(), Ap
                 use_library_descriptor(rows, &scope)?;
             }
             "object" => rows.verify("objects", record, &[("object_kind", "kind")], &[])?,
+            "scope" => rows.verify("scopes", record, &[], &[])?,
             "archive_op" => rows.apply("archive_ops", record, &[], &[])?,
             "archive_op_item" => rows.apply("archive_op_items", record, &[], &[])?,
             "chapter_note" => rows.apply("chapter_notes", record, &[("id", "note_id")], &[])?,

@@ -117,6 +117,7 @@ fn disable_wiki(fixture: &Fixture, story: StoryId) {
 
 // Nghiệm thu P-A25 ca 7: gọi chủ bảng Wiki, tôn trọng thiết lập đang tắt.
 #[test]
+// Nghiệm thu P-A42 ca 5 và 8, hồi quy, xanh trên mã cũ.
 fn c07_loads_wiki_while_disabled() {
     use lilikan_core::foundation::n6_framework::configuration::{
         CfgScopeGetReq, ModuleLevel, ScopeTarget, cfg_scope_get,
@@ -138,6 +139,15 @@ fn c07_loads_wiki_while_disabled() {
         fixture.number("SELECT count(*) FROM wiki_profiles"),
         1,
         "owner codec must write the profile"
+    );
+    fixture
+        .import_with_owner(&path, &restore, &[], false)
+        .unwrap();
+    assert_eq!(
+        fixture.number(
+            "SELECT count(*) FROM op_item_results WHERE item_key LIKE 'wiki:%' AND result='reuse'"
+        ),
+        1
     );
     assert_eq!(fixture.number("SELECT count(*) FROM module_preferences WHERE module_code = 'm02_wiki' AND level = 'off'"), 1);
     let settings = cfg_scope_get(
@@ -203,7 +213,9 @@ fn c08_shared_wiki_decisions_are_per_item() {
     let mut codecs = CodecRegistry::default();
     codecs.register(&wiki).unwrap();
     let path = fixture.package(story, &codecs);
-    let preview = vault_import_preview(&fixture.vault, &path, &codecs).unwrap();
+    let mut preview_readers = RestoreCodecRegistry::default();
+    preview_readers.register(&wiki).unwrap();
+    let preview = vault_import_preview(&fixture.vault, &path, &codecs, &preview_readers).unwrap();
     let mut stories = [story.0, another.0];
     stories.sort();
     for id in [keep, copy] {
@@ -334,3 +346,5 @@ fn imports_d03_package_with_assets_and_module_data() {
         assert_eq!(format!("{:x}", Sha256::digest(bytes)), hash);
     }
 }
+
+mod groups;

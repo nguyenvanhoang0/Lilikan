@@ -75,6 +75,7 @@ fn wiki_results_match_every_schema_checked_fixture() {
                 }
             }
             "resolve" => case.check_result(provider.resolve(&(), case.request())),
+            "linked_profiles" => case.check_result(provider.linked_profiles(&(), case.request())),
             method => panic!("Unknown Wiki fixture method: {method}"),
         }
     }

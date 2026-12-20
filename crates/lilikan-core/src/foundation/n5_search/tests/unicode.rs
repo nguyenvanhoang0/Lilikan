@@ -67,9 +67,11 @@ fn query_doc(workspace: &Workspace, target: DocTarget, text: &str) -> Vec<Search
             query: text,
             scope: SearchScope::Doc(target.context_id, target.doc_id),
             limit: BATCH_LIMIT,
+            doc_kinds: None,
         },
     )
     .unwrap()
+    .hits
 }
 
 fn check_hit(hits: &[SearchHit], target: DocTarget, revision: uuid::Uuid) -> &SearchHit {

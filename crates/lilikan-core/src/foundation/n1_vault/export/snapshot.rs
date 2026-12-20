@@ -7,7 +7,11 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::Value;
 use uuid::Uuid;
 
-use super::{ExportScope, files::file_name};
+use super::{
+    ExportScope,
+    files::{Destination, file_name, inspect_destination, markdown_hash},
+    markdown::to_markdown,
+};
 use crate::{
     common::{
         error::AppError,
@@ -26,6 +30,8 @@ pub(super) struct Selection {
     pub context_id: Option<ContextId>,
     pub scope: ExportScope,
     pub include_archived: bool,
+    #[serde(default)]
+    pub replace_existing: bool,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -52,6 +58,9 @@ pub(super) struct Item {
     // Khi cả việc xong, giữ ID mốc và băm, bỏ bản sao cây.
     pub content: Option<Value>,
     pub sha256: Option<String>,
+    // Quyền thay gắn với tên và băm của tệp đích lúc chốt yêu cầu mới.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub replace_hash: Option<String>,
 }
 
 impl Manifest {
@@ -80,8 +89,18 @@ impl Manifest {
             })?;
             let (revision_id, content) =
                 capture_main(conn, context_id, doc_id, selection.include_archived)?;
+            let file_name = file_name(&selection.directory, index + 1, &chapter.title)?;
+            let replace_hash = if selection.replace_existing
+                && let Destination::File(existing) =
+                    inspect_destination(&selection.directory.join(&file_name))?
+            {
+                let markdown = to_markdown(&chapter.title, content.clone())?;
+                (existing != markdown_hash(markdown.as_bytes())).then_some(existing)
+            } else {
+                None
+            };
             let item = Item {
-                file_name: file_name(&selection.directory, index + 1, &chapter.title)?,
+                file_name,
                 title: chapter.title,
                 doc_id,
                 role: chapter.role.ok_or_else(invalid_snapshot)?,
@@ -89,6 +108,7 @@ impl Manifest {
                 revision_id,
                 content: Some(content),
                 sha256: None,
+                replace_hash,
             };
             items.push((chapter.id, item));
         }
@@ -105,7 +125,7 @@ impl Manifest {
     fn require_same_selection(&self, selection: &Selection) -> Result<(), AppError> {
         if self.selection != *selection {
             return Err(AppError::new("conflict.state")
-                .with_detail("Export job ID belongs to another selection or directory"));
+                .with_detail("Export job ID belongs to another request"));
         }
         Ok(())
     }

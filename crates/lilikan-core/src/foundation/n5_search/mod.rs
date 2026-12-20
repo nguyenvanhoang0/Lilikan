@@ -18,7 +18,8 @@ pub use projectors::{
     SearchProjection, SearchProjector, SearchProjectors, SearchSegment, SearchTarget,
 };
 pub use query::{
-    SearchHit, SearchQueryReq, SearchScope, SearchStatus, search_query, search_status,
+    SearchCounts, SearchDocKind, SearchHit, SearchQueryReq, SearchQueryRes, SearchScope,
+    SearchStatus, search_query, search_status,
 };
 pub use rebuild::{cancel_search_rebuild, start_search_after_restore, start_search_rebuild};
 pub use runner::run_search_index;
