@@ -327,7 +327,18 @@ for (const [position, [x, y, edge, axis]] of Object.entries(EDGES)) {
     page,
   }) => {
     await page.emulateMedia({ colorScheme: "light" });
-    await page.goto(position === "left" ? "/" : "/#/catalog");
+    let release;
+    const gate = new Promise((resolve) => {
+      release = resolve;
+    });
+    if (position === "top" || position === "bottom")
+      await page.route("**/*.woff2", async (route) => {
+        await gate;
+        await route.continue();
+      });
+    await page.goto(position === "left" ? "/" : "/#/catalog", {
+      waitUntil: "domcontentloaded",
+    });
     const sample = page.locator('[data-catalog-entry="Navbar"]');
     const nav =
       position === "left"
@@ -336,8 +347,58 @@ for (const [position, [x, y, edge, axis]] of Object.entries(EDGES)) {
     const area =
       position === "left" ? page.getByRole("main") : nav.locator("+ div");
     await expect(current(nav)).toBeVisible();
+    const snapshot = () =>
+      nav.evaluate((el) => {
+        const root = document.documentElement;
+        const prev = el.closest("[data-catalog-entry]")?.previousElementSibling;
+        const area = el.nextElementSibling;
+        const rect = (node) => {
+          const { x, y, width, height } = node.getBoundingClientRect();
+          return [x, y, width, height];
+        };
+        return {
+          nav: rect(el),
+          area: rect(area),
+          scrollY,
+          gutter: getComputedStyle(root).scrollbarGutter,
+          viewport: [root.clientWidth, root.clientHeight],
+          fonts: document.fonts.status,
+          prev: [prev.dataset.catalogEntry, prev.scrollWidth, prev.clientWidth],
+          above: [...document.querySelectorAll("[data-catalog-entry]")]
+            .filter(
+              (n) => n.offsetTop < el.closest("[data-catalog-entry]").offsetTop,
+            )
+            .map((n) => [n.dataset.catalogEntry, n.offsetHeight]),
+          overflow: [...document.querySelectorAll("*")]
+            .filter(
+              (n) =>
+                n.clientWidth &&
+                n.scrollWidth > n.clientWidth &&
+                getComputedStyle(n).overflowX === "auto",
+            )
+            .map((n) => [
+              n.className,
+              n.scrollWidth,
+              n.clientWidth,
+              n.offsetHeight - n.clientHeight,
+            ]),
+        };
+      });
+    const before = position === "left" ? null : await snapshot();
     const box = await nav.boundingBox();
+    release();
+    await page.evaluate(() => document.fonts.ready);
     const neighbor = await area.boundingBox();
+    if (before)
+      console.log(
+        JSON.stringify({
+          position,
+          box,
+          neighbor,
+          before,
+          after: await snapshot(),
+        }),
+      );
     const size = axis === "x" ? "width" : "height";
     if (edge === "right" || edge === "bottom") {
       expect(box[axis] + box[size]).toBeCloseTo(neighbor[axis], 1);
