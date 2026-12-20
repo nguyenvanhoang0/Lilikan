@@ -240,17 +240,18 @@ fn b54_close_during_index_write() {
     let vault = std::thread::scope(|scope| {
         let (done, returned) = mpsc::channel();
         let state = &state;
-        let cancelled = session.observe_search_close();
+        let stages = session.observe_search_close();
         let closing = scope.spawn(move || {
             let start = Instant::now();
             state.close_vault();
+            let closed = start.elapsed();
             // Mở trong cùng tiến trình có thể dùng lại Vault còn sống (MHT-05).
             // Lấy thử khóa đúng một lần để chứng minh handle cuối đã nhả.
             drop(super::hold_vault_lock(&data, id));
-            done.send(start.elapsed()).unwrap();
+            done.send((start, closed, start.elapsed())).unwrap();
             Vault::open(&path).unwrap()
         });
-        let cancelled_at = cancelled.recv_timeout(WAIT).unwrap();
+        let cancelled_at = stages.recv_timeout(WAIT).unwrap();
         assert_eq!(
             returned.recv_timeout(soft.saturating_sub(cancelled_at.elapsed())),
             Err(mpsc::RecvTimeoutError::Timeout)
@@ -259,10 +260,18 @@ fn b54_close_during_index_write() {
         assert!(held_for >= soft);
         drop(session);
         resume.send(()).unwrap();
-        let elapsed = returned.recv_timeout(WAIT).unwrap();
+        let (start, closed, elapsed) = returned.recv_timeout(WAIT).unwrap();
+        let cancelled = cancelled_at.duration_since(start);
+        let journal = stages.recv_timeout(WAIT).unwrap().duration_since(start);
+        let joined = stages.recv_timeout(WAIT).unwrap().duration_since(start);
+        let released = cancelled + held_for;
+        let trace = format!(
+            "cancel={cancelled:?} release={released:?} journal={journal:?} joined={joined:?} closed={closed:?} lock={elapsed:?}"
+        );
+        assert!(released <= joined && joined <= closed, "{trace}");
         assert!(
             elapsed > soft && elapsed < Duration::from_millis(900),
-            "close {elapsed:?}, held after cancellation {held_for:?}"
+            "{trace}"
         );
         closing.join().unwrap()
     });

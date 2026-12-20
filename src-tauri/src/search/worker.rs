@@ -117,7 +117,7 @@ impl SearchWorker {
         self.cancel.store(true, Ordering::Release);
         drop(self.wake.take());
         #[cfg(test)]
-        if let Some(notify) = self.closing.take() {
+        if let Some(notify) = &self.closing {
             let _ = notify.send(start);
         }
         start
@@ -125,12 +125,21 @@ impl SearchWorker {
 
     pub(crate) fn close(&mut self, start: Instant) {
         let Some(task) = self.task.take() else { return };
+        // Phiên vừa đóng xong nhật ký. Ghi mốc này riêng với lúc join và nhả khóa N1.
+        #[cfg(test)]
+        if let Some(notify) = &self.closing {
+            let _ = notify.send(Instant::now());
+        }
         // Hạn mềm tính từ lúc hủy, kể cả thời gian đóng nhật ký.
         // Không bỏ luồng còn giữ kho khi vượt hạn này (P-A41).
         let _ = self
             .finished
             .recv_timeout(self.timeout.saturating_sub(start.elapsed()));
         let _ = task.join();
+        #[cfg(test)]
+        if let Some(notify) = self.closing.take() {
+            let _ = notify.send(Instant::now());
+        }
     }
 }
 
