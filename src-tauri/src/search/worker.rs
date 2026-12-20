@@ -17,7 +17,7 @@ use std::{
         mpsc::{self, Receiver, SyncSender},
     },
     thread::{self, JoinHandle},
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 pub(crate) struct SearchWorker {
@@ -26,6 +26,8 @@ pub(crate) struct SearchWorker {
     cancel: Arc<AtomicBool>,
     finished: Receiver<()>,
     timeout: Duration,
+    #[cfg(test)]
+    closing: Option<mpsc::Sender<Instant>>,
     #[cfg(test)]
     diagnostic: Arc<std::sync::OnceLock<String>>,
 }
@@ -80,6 +82,8 @@ impl SearchWorker {
             finished,
             timeout,
             #[cfg(test)]
+            closing: None,
+            #[cfg(test)]
             diagnostic,
         })
     }
@@ -100,19 +104,42 @@ impl SearchWorker {
         self.cancel.clone()
     }
 
-    pub(crate) fn close(&mut self) {
-        let Some(task) = self.task.take() else { return };
+    #[cfg(test)]
+    pub(crate) fn observe_close(&mut self) -> Receiver<Instant> {
+        let (notify, observed) = mpsc::channel();
+        self.closing = Some(notify);
+        observed
+    }
+
+    /// Hủy ngay để nhật ký có thể khép phiên trong lúc lô Index dừng.
+    pub(crate) fn begin_close(&mut self) -> Instant {
+        let start = Instant::now();
         self.cancel.store(true, Ordering::Release);
         drop(self.wake.take());
-        // Hạn mềm chỉ kết thúc chờ tín hiệu. Không bỏ luồng còn giữ kho (P-A41).
-        let _ = self.finished.recv_timeout(self.timeout);
+        #[cfg(test)]
+        if let Some(notify) = self.closing.take() {
+            let _ = notify.send(start);
+        }
+        start
+    }
+
+    pub(crate) fn close(&mut self, start: Instant) {
+        let Some(task) = self.task.take() else { return };
+        // Hạn mềm tính từ lúc hủy, kể cả thời gian đóng nhật ký.
+        // Không bỏ luồng còn giữ kho khi vượt hạn này (P-A41).
+        let _ = self
+            .finished
+            .recv_timeout(self.timeout.saturating_sub(start.elapsed()));
         let _ = task.join();
     }
 }
 
 impl Drop for SearchWorker {
     fn drop(&mut self) {
-        self.close();
+        if self.task.is_some() {
+            let start = self.begin_close();
+            self.close(start);
+        }
     }
 }
 

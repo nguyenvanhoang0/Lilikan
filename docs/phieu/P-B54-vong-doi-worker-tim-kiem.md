@@ -73,9 +73,9 @@ Nối lệnh Tìm kiếm (P-B29); nút thử lại trên giao diện; sửa lõi
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 3/3 mục phiếu, 1/1 mục Rust. Đọc thêm mẫu PR để khai báo, SO_HUU.toml để kiểm làn, hai tham số [tim] để lập ví dụ, các dòng kiểm hủy và gọi bộ chiếu ở N5 (runner.rs, index.rs, projectors.rs) để xác định điểm ngắt ca 7.
-- **Đã xong** Nhận phiếu và đăng [kế hoạch](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-7887785806).
-- **Kiểm** Cổng bắt đầu đạt. Phiên kế hoạch chưa chạy ca đỏ hay bộ kiểm mã.
-- **Còn mở** Chờ xác nhận kế hoạch trước khi viết mã. Còn tám ca, gồm phần Người kiểm ở ca 1, và 30 lượt Windows.
-- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
-- **Câu hỏi cho chủ dự án** Ca 7 cần kiểm hủy ngay trước commit Index. N5 chưa truyền cờ vào apply_events. Có mở phạm vi N5 hay tách phiếu bổ sung điểm kiểm và hook không?
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục tiếp tục, 3/3 mục phiếu, 1/1 mục Rust. Đọc thêm mẫu PR, SO_HUU.toml, [tim] và loi.toml để tra phạm vi, tham số và lỗi. Đối chiếu worker 4e2537a, đường mở, ghi, đóng của adapter, N5 và bộ thử P-C11 để đặt điểm ngắt. Tra chữ ký giao dịch N1, ca b16, b17, b33 và cấu hình CI để kiểm khóa, hạn đóng và khả năng chạy lặp.
+- **Đã xong** Worker theo phiên nhận tín hiệu mở kho và commit. Chẩn đoán chỉ ghi mã lỗi qua stderr, có hook đọc trong bộ thử. Đóng kênh, hủy rồi chờ nhả kho kể cả khi qua hạn mềm. Theo [điều kiện duyệt](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-7887937005), mở hẹp N5 cho ca 7, kiểm cờ sau khi ghi trước commit Index. API công khai và thứ tự xác nhận con trỏ giữ nguyên. Ca 5 chặn một commit thật, kiểm 41 → 43 trên cùng worker.
+- **Kiểm** Linux đạt fmt, clippy, cargo test, kiem_tra.py, kiem_hop_dong.py, mọi tools/check_*.py và pnpm check, lint, format:check. [Đối chứng và tự kiểm](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-7888152657). Máy thiếu sudo, dùng thư viện cục bộ trong /tmp.
+- **Còn mở** Ca 6 cần 30 cặp lượt Windows trên main và nhánh, đếm lần đầu riêng b17 và b33. Ca 1 tìm có dấu và không dấu trên Chương thật (chờ người kiểm).
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** CI hiện không có chế độ lặp. Có cho phép workflow tạm ngoài phạm vi để đo ca 6 hay TL cấp lượt chạy?

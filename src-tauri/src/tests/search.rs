@@ -74,6 +74,7 @@ fn b54_searches_and_resolves_a_chapter_after_save() {
         resolved["position"],
         json!({ "kind": "segment", "segment_key": "/content/1", "offset_utf16": 6 })
     );
+    app.state().close_vault();
 }
 
 // P-B29 vòng 1, Chặn 6: chỉ đọc trạng thái thì con trỏ vẫn chưa được xác nhận.
@@ -190,6 +191,7 @@ fn b54_failed_write_waits_for_next_commit() {
     wait_ready(vault);
     assert_eq!(cursor(vault), 43);
     assert!(Arc::ptr_eq(&worker, &session.search_cancellation()));
+    app.state().close_vault();
 }
 
 // Nghiệm thu P-B54 ca 2, 3, 7, 8: giữ lượt thật khi SQLite đã ghi đoạn cuối.
@@ -238,7 +240,7 @@ fn b54_close_during_index_write() {
     let vault = std::thread::scope(|scope| {
         let (done, returned) = mpsc::channel();
         let state = &state;
-        let cancel = session.search_cancellation();
+        let cancelled = session.observe_search_close();
         let closing = scope.spawn(move || {
             let start = Instant::now();
             state.close_vault();
@@ -248,21 +250,19 @@ fn b54_close_during_index_write() {
             done.send(start.elapsed()).unwrap();
             Vault::open(&path).unwrap()
         });
-        let start = Instant::now();
-        while !cancel.load(Ordering::Acquire) {
-            assert!(start.elapsed() < WAIT);
-            std::thread::yield_now();
-        }
+        let cancelled_at = cancelled.recv_timeout(WAIT).unwrap();
         assert_eq!(
-            returned.recv_timeout(soft),
+            returned.recv_timeout(soft.saturating_sub(cancelled_at.elapsed())),
             Err(mpsc::RecvTimeoutError::Timeout)
         );
+        let held_for = cancelled_at.elapsed();
+        assert!(held_for >= soft);
         drop(session);
         resume.send(()).unwrap();
         let elapsed = returned.recv_timeout(WAIT).unwrap();
         assert!(
             elapsed > soft && elapsed < Duration::from_millis(900),
-            "{elapsed:?}"
+            "close {elapsed:?}, held after cancellation {held_for:?}"
         );
         closing.join().unwrap()
     });

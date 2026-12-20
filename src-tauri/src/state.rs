@@ -65,18 +65,29 @@ impl Session {
         self.search.lock().unwrap().as_ref().unwrap().cancellation()
     }
 
+    #[cfg(test)]
+    pub(crate) fn observe_search_close(&self) -> std::sync::mpsc::Receiver<Instant> {
+        self.search
+            .lock()
+            .unwrap()
+            .as_mut()
+            .unwrap()
+            .observe_close()
+    }
+
     fn close(&self) {
         // Có thể còn lệnh giữ Arc<Session>. Ngắt đường đánh thức ngay tại mốc đóng.
-        let worker = self
+        let mut worker = self
             .search
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .take();
-        if let Some(mut worker) = worker {
-            worker.close();
-        }
+        let started = worker.as_mut().map(SearchWorker::begin_close);
         if let Some(journal) = &self.journal {
             journal.close();
+        }
+        if let (Some(mut worker), Some(start)) = (worker, started) {
+            worker.close(start);
         }
     }
 
