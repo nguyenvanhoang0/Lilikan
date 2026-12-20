@@ -1,0 +1,83 @@
+# P-M26 · Ý tưởng: duyệt thẻ có hàng đợi, lưu vị trí theo máy và hoàn tác
+
+- **Tạo lúc** 2026-12-20 21:10 (UTC+07:00)
+- **Ảnh hưởng đến** giao diện Ý tưởng, Duyệt nhanh (P-B46, dự kiến), lệnh Tauri duyệt thẻ (phiếu lệnh sau P-B41), `docs/phat-trien/sqlite/kiem_tra.py` và `README.md` (bảng `local_<tiền tố>` của mô-đun, thêm 20/12), [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md).
+- **Bản sửa của** Không có. Dự kiến đợt 3 (17/12, 7A bước 3). Viết 20/12 theo lệnh chủ dự án 20:56: lượt duyệt dở lưu **theo máy** (bảng `local_idea_review_*`, không vào gói), không đụng codec P-M32; phục hồi kho hay sang máy khác thì bắt đầu lượt mới, vòng đời đã chấm vẫn còn.
+
+- **Làn** D · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md) đã gộp); **Mở khóa** P-B46 (dự kiến), lệnh Tauri duyệt thẻ
+
+## Mục lục đọc
+
+**7 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M26`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | 4. Danh sách, tìm kiếm và duyệt nhanh | 641–658 | 448 |
+| 2 | `crates/lilikan-core/src/modules/m01_idea/lifecycle.rs` | dòng 1–64 | 1–64 | 251 |
+| 3 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 60–130 | 60–130 | 299 |
+| 4 | `docs/phat-trien/sqlite/workspace/m01_idea/0001_khoi_tao.sql` | dòng 1–30 | 1–30 | 179 |
+| 5 | `docs/phat-trien/sqlite/workspace/m01_idea/0002_vong_doi_va_luot_dung.sql` | dòng 1–14 | 1–14 | 137 |
+| 6 | `docs/phat-trien/sqlite/README.md` | dòng 25–32 | 25–32 | 97 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/archive.rs` | dòng 10–25 | 10–25 | 80 |
+
+## Mục tiêu
+
+Tác giả bắt đầu duyệt các ý «Mới» của Truyện A: hàng đợi chụp bộ lọc và thứ tự lúc bắt đầu. Chấm thẻ 1 Giữ, thẻ 2 Để sau, bỏ qua thẻ 3, Lưu trữ thẻ 4, hoàn tác lượt cuối (thẻ 4 về hoạt động, quay lại thẻ 4), đóng phiên rồi mở lại: tiếp tục đúng thẻ 4. Một ý trong hàng đợi bị sửa ở nơi khác thành «Giữ» trước khi tới lượt: hàng đợi bỏ qua thẻ đó. Kho 5.475 ý không thẻ: bắt đầu lượt và lấy thẻ kế vẫn dùng được, số đo ghi vào Bàn giao.
+
+## Bất biến
+
+1. **Lượt duyệt dở là dữ liệu theo máy.** Bảng mới của M1 mang tiền tố `local_idea_review_` (đóng gói `may`, ở `workspace.sqlite3`, không vào gói, không qua codec P-M32), migration `docs/phat-trien/sqlite/workspace/m01_idea/0003_*.sql`. Không khóa ngoại tới `ideas` (xóa vĩnh viễn ý không bị chặn); bộ kiểm đã nhận tiền tố `local_idea` (TL sửa 20/12).
+2. **Chụp lúc bắt đầu.** Bắt đầu lượt ghi phạm vi, bộ lọc (vòng đời, mặc định `new`; thẻ; chữ) và danh sách ID theo thứ tự của danh sách ý lúc đó; sau đó không thêm ý mới vào lượt.
+3. **Đọc mới nhất trước mỗi thẻ.** Lấy thẻ kế đọc trạng thái hiện tại; ý đã mất, đã Lưu trữ hay không còn khớp bộ lọc (do sửa ở nơi khác) thì bỏ qua và tiến vị trí, không lỗi.
+4. **Chấm thẻ trong một giao dịch.** Giữ, Để sau đổi vòng đời qua cùng đường của `set_idea_lifecycle` (kiểm `idea.review`, ghi `idea.changed`); Lưu trữ qua `archive_idea` (N1); Bỏ qua chỉ tiến vị trí. Ghi bước (ý, hành động, trạng thái trước, mốc `updated_utc_ms` sau khi chấm) và vị trí trong cùng giao dịch Workspace.
+5. **Hoàn tác lùi từng bước** theo thứ tự ngược: trả vòng đời trước hoặc khôi phục từ Lưu trữ, rồi đặt vị trí về thẻ đó. Ý đã đổi ở nơi khác sau bước (mốc `updated_utc_ms` hoặc trạng thái Lưu trữ khác bản ghi bước) thì trả `conflict.state` kèm trạng thái hiện tại, không ghi; gửi lại với `force = true` thì ghi. Bước Bỏ qua hoàn tác chỉ lùi vị trí.
+6. **Đóng và mở lại.** Vị trí và các bước giữ trong bảng; danh sách lượt đang mở theo phạm vi; lượt đã hết thẻ đóng lại. Mọi ghi có `op_id`, gửi lại cùng `op_id` không chấm hay hoàn tác hai lần (MHT-06).
+
+## Bảng ca
+
+| # | Ca | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu | đủ trạng thái như Mục tiêu, mở lại ở thẻ 4 |
+| 2 | Ý thêm sau khi bắt đầu | không vào lượt |
+| 3 | Ý trong hàng bị sửa thành Giữ ở nơi khác | bỏ qua, vị trí tiến |
+| 4 | Ý trong hàng bị xóa vĩnh viễn | bỏ qua, không lỗi khóa ngoại |
+| 5 | Hoàn tác Giữ khi ý đã sửa tiêu đề ở nơi khác | `conflict.state` kèm trạng thái hiện tại; `force = true` thì về `new` |
+| 6 | Hoàn tác ba lần liền | về đúng ba thẻ theo thứ tự ngược |
+| 7 | `idea.review` tắt | bắt đầu và chấm trả `conflict.state` kèm `detail = "idea.review"` |
+| 8 | Gửi lại chấm cùng `op_id` | một bước, vị trí tiến một lần |
+| 9 | Sao lưu rồi phục hồi | ý giữ vòng đời đã chấm; không có lượt duyệt dở; sao lưu không lỗi vì bảng `local_` |
+| 10 | Kho 5.475 ý không thẻ | bắt đầu lượt, lấy 100 thẻ kế; ghi số đo vào Bàn giao |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m01_idea/` (tệp mới cho duyệt thẻ, bộ thử) và migration `docs/phat-trien/sqlite/workspace/m01_idea/0003_*.sql`, kèm mục sổ chủ sinh bằng `kiem_tra.py --tao-so` và số kỳ vọng Workspace ở `foundation/n1_vault/storage/tests.rs` tăng đúng số bảng, số migration (không ghi số tuyệt đối). Không lệnh Tauri.
+
+## Hợp đồng
+
+- Ca dùng (tên người làm đặt): bắt đầu lượt, lượt đang mở theo phạm vi, thẻ kế, chấm (`keep`, `later`, `skip`, `archive`), hoàn tác (`force`), đóng lượt. Mã hành động mới TL thêm vào `danh_muc_ma.toml` khi kế hoạch cần; không tự đặt.
+- Ngưỡng thời gian cho ca 10 chưa chốt: người làm ghi số đo, TL đưa vào `tham_so_mac_dinh.toml` sau.
+- Không đổi `ideas`, không đổi codec `m01_idea`.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05, MHT-06; một máy, kho tới 5.475 ý.
+- Ngoài miền: chuyển lượt duyệt dở sang máy khác hay qua phục hồi; chấm điểm ưu tiên, lưu bộ lọc, xử lý nhiều ý cùng lúc (IDEA-09, Nâng cao).
+
+## Tiến độ
+
+- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Migration, bắt đầu, thẻ kế, chấm, hoàn tác
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mười ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Lệnh Tauri và giao diện duyệt nhanh; IDEA-09 (Nâng cao); đưa lượt duyệt vào gói.
+
+## Bàn giao

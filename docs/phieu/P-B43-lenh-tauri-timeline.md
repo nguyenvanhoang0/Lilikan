@@ -1,0 +1,66 @@
+# P-B43 · Lệnh Tauri của Timeline (phần cảnh dự kiến và Arc)
+
+- **Tạo lúc** 2026-12-20 21:05 (UTC+07:00)
+- **Ảnh hưởng đến** giao diện Timeline (P-B48, dự kiến), `lenh_nen_v0.toml` (mười một lệnh `tl_*` thêm 20/12), [P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-M21](P-M21-timeline-phan-canh-co-neo.md).
+- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12) theo lệnh chủ dự án 20/12 20:56. Theo quy tắc «codec gói trước lệnh ghi» (`phieu-viec.md`) phiếu chờ [P-M35](P-M35-codec-goi-timeline.md). Phần cảnh, neo, Cần gắn lại và tách cảnh để phiếu lệnh sau (cần chọn vùng từ editor).
+
+- **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-M35](P-M35-codec-goi-timeline.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (registry codec chung của adapter) ([P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-M21](P-M21-timeline-phan-canh-co-neo.md) đã gộp); **Mở khóa** P-B48 (dự kiến)
+
+## Mục lục đọc
+
+**4 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B43`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 89–99 | 89–99 | 279 |
+| 2 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 30–130 | 30–130 | 336 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 100–145 | 100–145 | 151 |
+| 4 | `src-tauri/src/library.rs` | dòng 1–60 | 1–60 | 145 |
+
+## Mục tiêu
+
+Từ giao diện (hoặc bộ thử adapter), tác giả mở Timeline của Truyện A khi chưa có Timeline, tạo cảnh dự kiến «Trả kiếm» trong Chưa phân bổ (Timeline chính tạo cùng lượt), dời cảnh vào Quyển 1, sửa tóm tắt, tạo Arc «Trả kiếm», thêm cảnh vào Arc, Lưu trữ rồi khôi phục cảnh, qua mười một lệnh Tauri sinh kiểu TS. Sao lưu rồi phục hồi qua adapter giữ cảnh và Arc (codec `m04_tl` đã đăng ký).
+
+## Điểm nối
+
+- Ca dùng sẵn có: `read_timeline` (`view.rs`); `list_timelines` (`timeline.rs`); `create_scene`, `create_story_scene`, `update_scene`, `move_scene`, `archive_scene`, `restore_scene` (`scene.rs`); `create_arc`, `update_arc`, `add_arc_member`, `remove_arc_member` (`arc.rs`).
+- Khuôn lệnh: hàm lệnh nhận Req, trả Res ở lõi (`n2_library::lib_story_create`), adapter một dòng.
+- Codec `m04_tl` của P-M35 → registry chung của adapter do P-B24 dựng.
+
+## Phạm vi sửa
+
+`src-tauri/src/` (tệp lệnh mới cho M4, đăng ký lệnh và codec), kiểu TS sinh lại; `crates/lilikan-core/src/modules/m04_tl/` chỉ thêm tệp `commands.rs` (hàm lệnh Req → Res gọi ca dùng sẵn có, kiểu kèm `TS`) (ngoại lệ làn D, ghi lý do trong PR). Không SQL, không nghiệp vụ ở adapter; không đổi ca dùng.
+
+## Hợp đồng
+
+- Mười một lệnh ở `lenh_nen_v0.toml` dòng 89–99; tên kiểu PascalCase. Mutation có `op_id`; Res không có dữ liệu là `{}`.
+- `tl_scene_create`: Req `{ op_id, context_id, timeline_id?, timeline_name?, fields, position }`. Có `timeline_id` thì `create_scene`; không thì `create_story_scene` với `timeline_name` (chữ do giao diện dịch qua `t()`, bắt buộc khi thiếu `timeline_id`, thiếu thì `input.invalid`). `op_id` là ID cảnh; Res `{ scene_id }`.
+- `tl_scene_update`, `tl_scene_move`, `tl_arc_update`: Req có `op_id`; lõi không lưu `op_id`, gửi lại cùng nội dung cho cùng kết quả (như P-B45).
+- `tl_scene_archive`, `tl_scene_restore`: Req `{ op_id, context_id, scene_id }`.
+- `tl_arc_member_add`, `tl_arc_member_remove`: đích theo `ArcTarget` gắn thẻ ngoài, chữ thường (`{scene: id}` hoặc `{chapter: id}`).
+- Lỗi đi nguyên từ lõi (`input.invalid`, `notfound.object`, `conflict.state` kèm `detail = "tl.lin"` khi Timeline tắt).
+
+## Miền hỗ trợ
+
+MHT-02, MHT-06 (gửi lại).
+
+## Tiến độ
+
+- [ ] Hàm lệnh và kiểu ở `commands.rs`, kiểu TS sinh
+- [ ] Mười một lệnh ở adapter, đăng ký codec
+- [ ] Bộ thử adapter, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Ca ở Mục tiêu chạy qua lệnh, kết quả khớp ca dùng lõi.
+- [ ] Mỗi lệnh có một ca thành công và một ca lỗi đi nguyên mã lõi.
+- [ ] `tl_scene_create` gửi lại cùng `op_id`: một cảnh, một Timeline chính.
+- [ ] Sao lưu rồi phục hồi qua adapter giữ cảnh, Arc, thành viên Arc.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Phần cảnh, neo, Cần gắn lại, tách cảnh, loại cảnh, đổi tên Timeline: phiếu lệnh sau; giao diện (P-B48).
+
+## Bàn giao
