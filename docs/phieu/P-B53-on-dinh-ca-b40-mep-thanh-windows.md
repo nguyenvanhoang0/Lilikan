@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** job Giao diện (windows-latest) của mọi PR; [P-B40](P-B40-mau-thanh-theo-chu-de.md) (đã xong).
 - **Bản sửa của** [P-B40](P-B40-mau-thanh-theo-chu-de.md). Chủ dự án đồng ý 19/12 09:00. Ca `B40 places the {top,bottom} rail line against the page edge` (`app/tests/rail-theme.spec.js:326`) đỏ trên Windows ở #389 (hai lượt, 6211 so với 6219), #380, #402 (6269 so với 6261), lệch đúng 8 px. Không PR nào trong số đó sửa phần thanh; chạy lại thường xanh. Sửa 20/12 theo mô phỏng [#440](https://github.com/nguyenvanhoang0/Lilikan/pull/440), chủ dự án đồng ý 08:46.
 
-- **Làn** B · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** gỡ quy tắc tạm B40 ở `duyet-pr.md` §1
 
 ## Mục lục đọc
