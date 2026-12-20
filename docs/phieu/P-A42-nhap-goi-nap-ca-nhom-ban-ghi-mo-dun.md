@@ -67,7 +67,7 @@ MHT-02, MHT-05.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Nạp theo nhóm
 - [ ] Bộ kiểm đầy đủ, Bàn giao
@@ -82,3 +82,10 @@ MHT-02, MHT-05.
 Codec mô-đun (phép kiểm của M2 thuộc P-M34); đối tượng ngoài gói (P-A44); định danh theo loại (P-A43).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 5/5 mục phiếu, 1/1 mục Rust. Đọc thêm báo cáo #435, kiểu và chữ ký ở `import/mod.rs:33–62`, các dòng xung đột ở `import/preview.rs` và `VerifiedPackage` ở `package/reader.rs:26–32` để kiểm tra ca 9. Tra `SO_HUU.toml` để xác nhận làn và mẫu PR để nộp kế hoạch.
+- **Đã xong** Kế hoạch chín ca trên PR #453.
+- **Kiểm** Cổng bắt đầu đạt. Phiên kế hoạch chưa dựng môi trường, chưa chạy bộ thử.
+- **Còn mở** Chờ xác nhận kế hoạch trước khi viết ca đỏ, sửa mã và kiểm đầy đủ.
+- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hay ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Ca 9 cần TL bổ sung chỗ chứa xung đột cấp trường vì `ImportMatch` cần UUID. Có cho truyền thêm registry nạp và mở phạm vi sang `package/reader.rs` để giữ nhóm gốc không? Đề xuất báo một lỗi mỗi mô-đun và bỏ qua mục đã commit khi kiểm lại.
