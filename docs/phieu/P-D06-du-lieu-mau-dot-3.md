@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** giao diện đợt 3 (P-B46–P-B50) dựng trên cầu mẫu, bộ thử giao diện; mẫu «Mùa gió chướng» ở `app/src/lib/samples/`.
 - **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12, dùng cho chặng 3d). Chủ dự án đồng ý 19/12 14:14. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#441](https://github.com/nguyenvanhoang0/Lilikan/pull/441), chủ dự án đồng ý 08:46. Sửa vòng 1 theo [quyết định TL trên PR #454](https://github.com/nguyenvanhoang0/Lilikan/pull/454#issuecomment-7879134333).
 
-- **Làn** D · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Thường · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** dựng P-B46–P-B50 trên cầu mẫu
 
 ## Mục lục đọc
@@ -48,6 +48,7 @@ MHT-02.
 
 ## Nghiệm thu
 
+- [x] PR #454 Đạt (Hà), CI 5/5, gộp 2425477 20/12.
 - [x] Số lượng và các ca đặc biệt ở Mục tiêu có trong mẫu.
 - [x] Bộ thử dữ liệu đỏ khi đổi một ID tham chiếu thành ID không có.
 - [x] `pnpm` lint, check, test và bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh.

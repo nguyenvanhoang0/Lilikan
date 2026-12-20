@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** tổng hợp Tiến độ của [P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md) («Đã đăng», «Bản cập nhật chờ đăng»), danh sách lần đăng.
 - **Bản sửa của** [P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md). Chặn ở duyệt vòng 1 TL trên [#405](https://github.com/nguyenvanhoang0/Lilikan/pull/405) còn mở khi P-M37 đã gộp: gỡ và đăng lại cùng mili giây, ID của lần gỡ lớn hơn ID lần đăng lại thì «Đã đăng» ra 0. Chủ dự án đồng ý 19/12 19:46. Sửa 20/12 theo báo cáo định kì 23:30–07:30 (#409), chủ dự án đồng ý 08:15. Sửa 20/12 theo mô phỏng [#442](https://github.com/nguyenvanhoang0/Lilikan/pull/442), chủ dự án đồng ý 08:46.
 
-- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** cho_duyet · **Nhận** @linhLan22
+- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** — ([P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -47,7 +47,7 @@ MHT-02.
 - [x] Ba sự kiện cùng mili giây: A (ID 100) thay B (ID 300), C (ID 200) không liên quan → thứ tự A, B, C.
 - [x] Hai chuỗi không liên quan cùng giờ: thứ tự theo `publication_id` giảm dần, ổn định qua hai lần đọc.
 - [x] Ca `counts_the_latest_publication_kind_at_the_requested_target` hiện có vẫn đạt.
-- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #462, CI 5/5, gộp 362bbd7 20/12).
 
 ## Không làm
 

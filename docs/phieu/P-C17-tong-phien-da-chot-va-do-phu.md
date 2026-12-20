@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md) (B1 chuyển sang đây), lệnh Tauri Hành trình (P-B44, dự kiến).
 - **Bản sửa của** Không có. Tách từ B1 của PR #323 theo quyết định TL trên #323 (issuecomment-7798862002) và Dừng vá vòng 3. Sửa 20/12 theo báo cáo định kì 23:30–07:30 (#409), chủ dự án đồng ý 08:15. Sửa 20/12 theo mô phỏng [#431](https://github.com/nguyenvanhoang0/Lilikan/pull/431), chủ dự án đồng ý 08:37 (mục Chốt 20/12).
 
-- **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md); **Mở khóa** [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md), P-B44 (dự kiến)
 
 ## Mục lục đọc
@@ -77,7 +77,7 @@ MHT-02, MHT-04 (đồng hồ, múi giờ), MHT-05.
 
 - [x] Sáu ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [x] Ca B1 của PR #323 (61 giây → 0 ms) đạt.
-- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #461, CI 5/5, gộp cede84e 20/12).
 
 ## Không làm
 
