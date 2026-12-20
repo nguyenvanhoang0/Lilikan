@@ -32,7 +32,7 @@ Tác giả ghi Chương rồi tìm ngay: chỉ mục bắt kịp sau commit nh�
 
 | # | Ca | Được |
 |---|---|---|
-| 1 | Ghi rồi tìm ngay | kết quả có nội dung mới sau khi worker bắt kịp. Người kiểm: tìm có dấu và không dấu trên Chương thật (chuyển từ P-B29) |
+| 1 | Ghi rồi tìm ngay | kết quả có nội dung mới sau khi worker bắt kịp. Người kiểm: tìm có dấu và không dấu trên Chương thật (chờ người kiểm) (chuyển từ P-B29) |
 | 2 | Đóng kho khi worker đang chạy | kết thúc hoặc hủy, nhả khóa trong hạn b33 |
 | 3 | Đóng rồi mở lại ngay cùng tiến trình | mở được |
 | 4 | Tiến trình khác mở khi phiên còn | `vault.locked` (hồi quy b17) |
@@ -55,7 +55,7 @@ MHT-02, MHT-05.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Worker và đường đóng phiên
 - [ ] 30 lượt Windows, Bàn giao
@@ -70,3 +70,10 @@ MHT-02, MHT-05.
 Nối lệnh Tìm kiếm (P-B29); nút thử lại trên giao diện; sửa lõi N1, N5.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 3/3 mục phiếu, 1/1 mục Rust. Đọc thêm mẫu PR để khai báo, SO_HUU.toml để kiểm làn, hai tham số [tim] để lập ví dụ, các dòng kiểm hủy và gọi bộ chiếu ở N5 (runner.rs, index.rs, projectors.rs) để xác định điểm ngắt ca 7.
+- **Đã xong** Nhận phiếu và đăng [kế hoạch](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-7887785806).
+- **Kiểm** Cổng bắt đầu đạt. Phiên kế hoạch chưa chạy ca đỏ hay bộ kiểm mã.
+- **Còn mở** Chờ xác nhận kế hoạch trước khi viết mã. Còn tám ca, gồm phần Người kiểm ở ca 1, và 30 lượt Windows.
+- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Ca 7 cần kiểm hủy ngay trước commit Index. N5 chưa truyền cờ vào apply_events. Có mở phạm vi N5 hay tách phiếu bổ sung điểm kiểm và hook không?
