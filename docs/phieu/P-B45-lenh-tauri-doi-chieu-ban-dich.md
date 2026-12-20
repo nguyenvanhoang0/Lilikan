@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-19 14:25 (UTC+07:00)
 - **Ảnh hưởng đến** giao diện Đối chiếu bản dịch (P-B50), [P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md), `lenh_nen_v0.toml` (hai lệnh `tr_*` thêm 19/12).
-- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12). Theo quy tắc «lệnh ghi chờ codec» (`phieu-viec.md`, 18/12) phiếu chờ [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md). Chủ dự án đồng ý 19/12 14:14. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38.
+- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12). Theo quy tắc «lệnh ghi chờ codec» (`phieu-viec.md`, 18/12) phiếu chờ [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md). Chủ dự án đồng ý 19/12 14:14. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#447](https://github.com/nguyenvanhoang0/Lilikan/pull/447), chủ dự án đồng ý 10:55 (mục Chốt 20/12).
 
 - **Làn** B · **Bước** Đợt 3 (3c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md) ([P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md) đã gộp); **Mở khóa** P-B50 (dự kiến)
+- **Cần có trước** [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (registry codec chung của adapter) ([P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md) đã gộp); **Mở khóa** P-B50 (dự kiến)
 
 ## Mục lục đọc
 
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md` | Hợp đồng | 32–40 | 264 |
+| 1 | `docs/phieu/P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md` | Hợp đồng | 32–40 | 275 |
 | 2 | `crates/lilikan-core/src/modules/m10_tr/types.rs` | dòng 1–90 | 1–90 | 301 |
 | 3 | `crates/lilikan-core/src/modules/m10_tr/comparison.rs` | dòng 1–86 | 1–86 | 366 |
 
@@ -36,6 +36,13 @@ Từ giao diện (hoặc bộ thử adapter), tác giả gắn EN v2 với ngu�
 - `tr_source_list` (query): Req `{ context_id, doc_id }`; Res danh sách `VersionSource` như `list_sources`.
 - `source` dạng gắn thẻ ngoài, chữ thường: `{revision: {doc_id, revision_id}}` hoặc `{external: {label, url?}}`; `url` kiểu `url?: string` (không `string | null`); gửi `url: null` trả `input.invalid`.
 - Lỗi đi nguyên từ lõi (`input.invalid`, `notfound.object`, `module.off` kèm `detail = "lang.pair"`). Tên lệnh đã ghi ở `lenh_nen_v0.toml`.
+
+**Chốt 20/12** (mô phỏng [#447](https://github.com/nguyenvanhoang0/Lilikan/pull/447), chủ dự án đồng ý 10:55):
+
+- P-B24 dựng một `CodecRegistry` và một `RestoreCodecRegistry` dùng chung cho adapter, đăng ký mọi codec đã gộp (báo cáo định kì 03:30, Quyết định TL trên #279); phiếu này chỉ thêm một dòng đăng ký `m10_tr`.
+- Giữ chốt 19/12 (#434): `source` gắn thẻ ngoài, chữ thường; kiểu Req/Res ở `m10_tr/types.rs` kèm `TS`. `TrSourceListRes` là object `{ versions: [...] }`.
+- Lỗi đi nguyên từ lõi, kể cả `notfound.archived` khi Doc đã Lưu trữ (giao diện đề nghị khôi phục, `loi.toml`).
+- `op_id` có trong Req; đặt lại cùng nguồn trả ID cũ, không tạo dòng mới (MHT-06); lõi không lưu `op_id`.
 
 ## Miền hỗ trợ
 

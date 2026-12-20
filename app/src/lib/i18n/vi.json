@@ -80,6 +80,7 @@
   "loi.io.unreadable": "Không đọc được tệp này. Tệp có thể bị hỏng hoặc không phải của Lilikan.",
   "loi.io.unreadable.synced_destination": "Thư mục này đang được OneDrive hoặc Dropbox đồng bộ nên Lilikan không lưu gói vào đây. Chọn thư mục chỉ ở trên máy.",
   "loi.io.unreadable.target_lost": "Không còn tới được nơi lưu: ổ đã rút hoặc đường dẫn đã mất.",
+  "loi.io.unreadable.missing_codec": "Chưa sao lưu được vì phần {module} chưa hỗ trợ sao lưu ở bản này.",
   "loi.io.disk_full": "Ổ đích đã đầy nên chưa sao lưu hoặc xuất được.",
   "loi.io.legacy_encoding": "Tệp dùng bảng mã cũ nên Lilikan chưa nhập được.",
   "loi.module.off": "Tính năng này đang tắt ở đây.",
