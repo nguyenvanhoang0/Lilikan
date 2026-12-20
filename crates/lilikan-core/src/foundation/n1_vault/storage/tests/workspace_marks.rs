@@ -13,8 +13,8 @@ pub(super) mod durability;
 mod migrations;
 
 const COPY_REVISION: &str = "INSERT INTO doc_revisions
-    (revision_id, doc_id, version_id, context_id, content_key, save_kind, is_content_write, saved_utc_ms)
-    SELECT ?1, doc_id, version_id, context_id, content_key, ?2, 0, saved_utc_ms
+    (revision_id, doc_id, version_id, context_id, content_key, save_kind, is_content_write, saved_utc_ms, write_seq)
+    SELECT ?1, doc_id, version_id, context_id, content_key, ?2, 0, saved_utc_ms, (SELECT MAX(write_seq) + 1 FROM doc_revisions)
     FROM doc_revisions WHERE save_kind = 'session_end'";
 
 fn seeded_sample(mark: i64) -> (TempDir, Vault) {

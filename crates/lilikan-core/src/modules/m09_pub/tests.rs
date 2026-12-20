@@ -1115,3 +1115,70 @@ fn re_enables_chapter_writes_in_a_volume_with_its_own_setting() {
     rename_target(&f.vault, target, "Đích mới").unwrap();
     assert_eq!(f.summary(target, "vi").backlog, vec![in_volume, outside]);
 }
+
+// Nghiệm thu P-A38 ca 7 và B5 của #332: M9 ghi nghiệp vụ sau khi phục hồi Doc.
+#[test]
+fn p_a38_reports_pending_update_for_same_version_after_restore() {
+    use crate::foundation::n1_vault::rebuild::{
+        capture_story, restore_package_fixture, write_pruned_pair,
+    };
+
+    let source = Fixture::new();
+    let (chapter, original) = source.chapter();
+    let [r1, r2] = write_pruned_pair(
+        &source.vault,
+        DocTarget {
+            context_id: source.context_id,
+            doc_id: original.doc_id,
+        },
+    );
+    assert!(r2 < r1);
+    let package_root = TempDir::new();
+    let package = capture_story(&source.vault, &package_root.0, source.story_id);
+    let root = TempDir::new();
+    let (_, restored) = restore_package_fixture(&package.directory, &root.0);
+    let target = create_target(&restored, source.story_id, "Đích", 3).unwrap();
+    let scope = source.scope(chapter, target, "vi");
+    let revisions = ver_list(
+        &restored,
+        VerListReq {
+            context_id: source.context_id,
+            doc_id: original.doc_id,
+        },
+    )
+    .unwrap()
+    .revisions;
+    let published = revisions
+        .iter()
+        .find(|revision| revision.revision_id == r1)
+        .unwrap();
+    let ready = revisions
+        .iter()
+        .find(|revision| revision.revision_id == r2)
+        .unwrap();
+    assert_eq!(published.version_id, ready.version_id);
+    assert!(published.saved_utc_ms > ready.saved_utc_ms);
+    record_publication(
+        &restored,
+        scope,
+        &[PublishedRevision {
+            doc_id: original.doc_id,
+            revision_id: r1,
+        }],
+        20,
+    )
+    .unwrap();
+    confirm_readiness(
+        &restored,
+        scope,
+        PublishedRevision {
+            doc_id: original.doc_id,
+            revision_id: r2,
+        },
+        40,
+    )
+    .unwrap();
+    let summary = summarize_progress(&restored, source.context_id, "vi", target).unwrap();
+    assert_eq!(summary.published, 1);
+    assert_eq!(summary.pending_updates, [chapter]);
+}

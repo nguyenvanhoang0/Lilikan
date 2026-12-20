@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use rusqlite::{Connection, OptionalExtension, Transaction};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde_json::Value;
 use uuid::Uuid;
 
@@ -12,6 +12,7 @@ use super::{
         package::RestorePackage,
     },
     ImportDecision,
+    parents::{self, Parent},
     records::{CompareRows, Match, require_uuid, text, unreadable, uuid},
 };
 use crate::{
@@ -24,7 +25,7 @@ use crate::{
 };
 
 use super::super::package::{
-    RestoreCodec,
+    RestoreCodec, RestoreCodecRegistry,
     identity::{OBJECTS, namespace, object_kinds, record_id_field},
 };
 
@@ -43,10 +44,18 @@ pub(super) struct Reconciliation<'a> {
     blocked_docs: BTreeSet<Uuid>,
     changed_heads: BTreeMap<Uuid, BTreeSet<Uuid>>,
     reused_heads: BTreeMap<(Uuid, Uuid), ReusedHead>,
+    working_heads: BTreeMap<(Uuid, Uuid), SourceWorkingHead>,
     revision_docs: BTreeMap<Uuid, (Uuid, Uuid)>,
     identity_conflicts: BTreeSet<Uuid>,
     module_ids: BTreeSet<RecordKey<'a>>,
     existing_modules: BTreeSet<RecordKey<'a>>,
+    child_parents: BTreeMap<RecordKey<'a>, Parent>,
+    parent_kinds: BTreeMap<Uuid, &'static str>,
+}
+
+struct SourceWorkingHead {
+    version: Uuid,
+    item_key: String,
 }
 
 struct ReusedHead {
@@ -63,6 +72,7 @@ impl<'a> Reconciliation<'a> {
         decisions: &BTreeMap<Uuid, ImportDecision>,
         probe: &mut CompareRows,
         accepted: &AcceptedHeads,
+        codecs: &RestoreCodecRegistry<'_>,
         copy_id: &impl Fn(Uuid, Option<&str>) -> Uuid,
     ) -> Result<Self, AppError> {
         let records = &source.package.records;
@@ -75,10 +85,26 @@ impl<'a> Reconciliation<'a> {
             .iter()
             .chain(source.module_records.values().flatten());
         let ledger_kinds = object_kinds(records.iter());
+        let source_kinds = parents::source_kinds(records);
+        let mut child_parents = BTreeMap::new();
+        let mut parent_kinds = BTreeMap::new();
+        for (name, rows) in &source.module_records {
+            let codec = codecs.get(name);
+            for row in rows {
+                if let Some(codec) = codec
+                    && let Some((kind, parent)) =
+                        parents::declared_parent(codec, row, &source_kinds)?
+                {
+                    let key = (text(row, "kind")?, require_uuid(row, "id")?);
+                    child_parents.insert(key, (kind, parent));
+                    parent_kinds.insert(parent, kind);
+                }
+            }
+        }
         let mut namespaces = BTreeMap::<_, BTreeSet<_>>::new();
         for (space, id) in source_records
             .clone()
-            .filter_map(|row| record_key(row, &ledger_kinds))
+            .filter_map(|row| record_key(row, &ledger_kinds, &child_parents))
         {
             namespaces.entry(id).or_default().insert(space);
         }
@@ -91,10 +117,18 @@ impl<'a> Reconciliation<'a> {
             let space = if kinds.contains(OBJECTS) {
                 OBJECTS
             } else {
-                only_namespace(kinds).ok_or_else(|| {
-                    AppError::new("conflict.state")
-                        .with_detail(format!("Ambiguous import decision for {id}"))
-                })?
+                let mut candidates = kinds
+                    .iter()
+                    .copied()
+                    .filter(|kind| !child_parents.contains_key(&(*kind, id)));
+                let Some(space) = candidates.next() else {
+                    continue;
+                };
+                if candidates.next().is_some() {
+                    return Err(AppError::new("conflict.state")
+                        .with_detail(format!("Ambiguous import decision for {id}")));
+                }
+                space
             };
             if space == OBJECTS
                 && read_object(db, id)?.is_some_and(|local| {
@@ -124,15 +158,18 @@ impl<'a> Reconciliation<'a> {
             blocked_docs: BTreeSet::new(),
             changed_heads: BTreeMap::new(),
             reused_heads: BTreeMap::new(),
+            working_heads: BTreeMap::new(),
             revision_docs: BTreeMap::new(),
             identity_conflicts: BTreeSet::new(),
             module_ids: BTreeSet::new(),
             existing_modules: BTreeSet::new(),
+            child_parents,
+            parent_kinds,
         };
         for record in source.module_records.values().flatten() {
             let id = require_uuid(record, "id")?;
             let kind = text(record, "kind")?;
-            let space = namespace(kind, &plan.ledger_kinds);
+            let space = plan.namespace(kind, id);
             plan.module_ids.insert((space, id));
             if space == OBJECTS
                 && read_object(db, id)?.is_some_and(|local| {
@@ -180,6 +217,15 @@ impl<'a> Reconciliation<'a> {
                 .ok_or_else(|| missing_revision(revision))?;
             let reused =
                 equivalent_working_revision(db, probe, target, incoming, accepted.get(&key))?;
+            if plan.parent_kinds.get(&doc) == Some(&"doc") {
+                plan.working_heads.insert(
+                    (doc, context),
+                    SourceWorkingHead {
+                        version: require_uuid(incoming, "version_id")?,
+                        item_key: key,
+                    },
+                );
+            }
             // Khi nhận vào phiên bản đích, chỉ đầu đã nhận được dùng lại.
             // Những hàng lịch sử của phiên bản nguồn vẫn cần quyết định của lượt nhập.
             if reused.as_ref().is_none_or(|head| head.across_versions) {
@@ -207,16 +253,20 @@ impl<'a> Reconciliation<'a> {
                 .push((OBJECTS, doc));
         }
         for record in records {
+            let Some(child) = record_key(record, &self.ledger_kinds, &self.child_parents) else {
+                continue;
+            };
+            if let Some(&(_, parent)) = self.child_parents.get(&child) {
+                children.entry((OBJECTS, parent)).or_default().push(child);
+                continue;
+            }
             let parent_field = match record["kind"].as_str() {
                 Some("context") => "scope_id",
                 Some("volume" | "chapter") => "story_id",
                 Some("doc_version" | "doc_revision" | "text_anchor" | "doc_checkpoint") => "doc_id",
                 _ => "owner_scope_id",
             };
-            if let (Some(parent), Some(child)) = (
-                uuid(record, parent_field),
-                record_key(record, &self.ledger_kinds),
-            ) {
+            if let Some(parent) = uuid(record, parent_field) {
                 children.entry((OBJECTS, parent)).or_default().push(child);
             }
         }
@@ -232,8 +282,49 @@ impl<'a> Reconciliation<'a> {
         }
     }
 
+    fn namespace<'r>(&self, kind: &'r str, id: Uuid) -> &'r str {
+        if self.child_parents.contains_key(&(kind, id)) {
+            kind
+        } else {
+            namespace(kind, &self.ledger_kinds)
+        }
+    }
+
+    pub(super) fn child_parent(&self, kind: &str, id: Uuid) -> Option<Parent> {
+        self.child_parents.get(&(kind, id)).copied()
+    }
+
+    pub(super) fn parent_row(&self, row: &Value) -> Option<Parent> {
+        let kind = row["kind"].as_str()?;
+        let id = uuid(row, record_id_field(kind)).or_else(|| match kind {
+            "doc_head" => uuid(row, "doc_id"),
+            _ => None,
+        })?;
+        let &parent_kind = self.parent_kinds.get(&id)?;
+        if kind == parent_kind
+            || kind == OBJECTS
+            || (kind == "scope" && row["scope_kind"] == parent_kind)
+            || (kind == "doc_head" && parent_kind == "doc")
+        {
+            return Some((parent_kind, id));
+        }
+        None
+    }
+
+    pub(super) fn parent_decision(&self, (kind, id): Parent) -> Option<ImportDecision> {
+        if kind == "doc" {
+            self.doc_decision(id)
+        } else {
+            self.decision_for_object(id)
+        }
+    }
+
+    pub(super) fn copies_object(&self, id: Uuid) -> bool {
+        self.copies.contains_key(&(OBJECTS, id))
+    }
+
     pub(super) fn previously_had_module(&self, record: &Value) -> bool {
-        record_key(record, &self.ledger_kinds)
+        record_key(record, &self.ledger_kinds, &self.child_parents)
             .is_some_and(|key| self.existing_modules.contains(&key))
     }
 
@@ -242,6 +333,7 @@ impl<'a> Reconciliation<'a> {
             .namespaces
             .get(&id)
             .is_some_and(|kinds| kinds.len() > 1)
+            || self.child_parents.contains_key(&(kind, id))
         {
             format!("{codec}:{kind}:{id}")
         } else {
@@ -272,7 +364,7 @@ impl<'a> Reconciliation<'a> {
         let kind = record["kind"].as_str()?;
         let id = uuid(record, field)?;
         if field == record_id_field(kind) {
-            return Some((namespace(kind, &self.ledger_kinds), id));
+            return Some((self.namespace(kind, id), id));
         }
         if module_targets.is_none()
             && kind == "doc_pin"
@@ -286,7 +378,7 @@ impl<'a> Reconciliation<'a> {
                 .version_source_targets
                 .get(&(id, Some(source)))
                 .or_else(|| self.version_source_targets.get(&(id, None)))?;
-            return Some((namespace(target, &self.ledger_kinds), id));
+            return Some((self.namespace(target, id), id));
         }
         let target = match module_targets {
             Some(targets) => targets
@@ -295,7 +387,7 @@ impl<'a> Reconciliation<'a> {
             None => core_reference_kind(record, field),
         };
         if let Some(target) = target {
-            return Some((namespace(target, &self.ledger_kinds), id));
+            return Some((self.namespace(target, id), id));
         }
         // Codec cũ chưa khai báo và trường đa loại của nền chỉ được chuyển khi ID có một đích.
         let legacy = match module_targets {
@@ -334,7 +426,60 @@ impl<'a> Reconciliation<'a> {
     }
 
     pub(super) fn remap_module(&self, record: &Value, codec: &dyn RestoreCodec) -> Value {
-        self.remap_fields(record, Some(codec.reference_targets(record)))
+        let targets = codec.reference_targets(record);
+        if let Some(parent) = codec.import_parent(record) {
+            let mut declared = Vec::with_capacity(targets.len() + 1);
+            declared.push(parent);
+            declared.extend_from_slice(targets);
+            self.remap_fields(record, Some(&declared))
+        } else {
+            self.remap_fields(record, Some(targets))
+        }
+    }
+
+    pub(super) fn accepted_working_version(
+        &self,
+        tx: &Transaction<'_>,
+        job: Uuid,
+        doc: Uuid,
+        context: Uuid,
+        version: Uuid,
+    ) -> Result<Option<Uuid>, AppError> {
+        let Some(source) = self.working_heads.get(&(doc, context)) else {
+            return Ok(None);
+        };
+        if source.version != version {
+            return Ok(None);
+        }
+        let reused_revision = self
+            .reused_heads
+            .get(&(doc, context))
+            .filter(|head| head.across_versions)
+            .map(|head| *head.local_revision.as_bytes());
+        // Lô cha đã bền trước lô codec. ID revision trong biên nhận còn dùng
+        // được khi khởi động lại, và thuộc đúng Doc, ngữ cảnh của đầu nguồn.
+        let target = tx
+            .prepare_cached(
+                "SELECT revision.version_id
+             FROM op_item_results AS item
+             JOIN doc_revisions AS revision ON revision.revision_id = item.target_id
+             WHERE item.job_id = ?1 AND item.item_key = ?2 AND item.target_kind = 'doc_head'
+               AND revision.doc_id = ?3 AND revision.context_id = ?4
+               AND (item.result = 'take_incoming'
+                 OR (item.result = 'reuse' AND item.target_id = ?5))",
+            )?
+            .query_row(
+                params![
+                    job.as_bytes(),
+                    &source.item_key,
+                    self.remap_object(doc).as_bytes(),
+                    self.remap_object(context).as_bytes(),
+                    reused_revision,
+                ],
+                |row| row.get(0).map(Uuid::from_bytes),
+            )
+            .optional()?;
+        Ok(target)
     }
 
     pub(super) fn remap_object(&self, id: Uuid) -> Uuid {
@@ -372,7 +517,11 @@ impl<'a> Reconciliation<'a> {
             Some("chapter_placement") => self.decision_for_object(uuid(original, "chapter_id")?),
             _ => self
                 .decisions
-                .get(&record_key(original, &self.ledger_kinds)?)
+                .get(&record_key(
+                    original,
+                    &self.ledger_kinds,
+                    &self.child_parents,
+                )?)
                 .copied(),
         }
     }
@@ -602,12 +751,19 @@ pub(super) fn apply_head(
     Ok(Some(new))
 }
 
-fn record_key<'a>(record: &'a Value, ledger_kinds: &BTreeSet<&str>) -> Option<RecordKey<'a>> {
+fn record_key<'a>(
+    record: &'a Value,
+    ledger_kinds: &BTreeSet<&str>,
+    children: &BTreeMap<RecordKey<'_>, Parent>,
+) -> Option<RecordKey<'a>> {
     let kind = record["kind"].as_str()?;
-    Some((
-        namespace(kind, ledger_kinds),
-        uuid(record, record_id_field(kind))?,
-    ))
+    let id = uuid(record, record_id_field(kind))?;
+    let space = if children.contains_key(&(kind, id)) {
+        kind
+    } else {
+        namespace(kind, ledger_kinds)
+    };
+    Some((space, id))
 }
 
 fn version_source_target(record: &Value) -> Option<((Uuid, Option<Uuid>), &str)> {

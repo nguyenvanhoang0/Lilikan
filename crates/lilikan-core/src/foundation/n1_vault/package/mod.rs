@@ -23,6 +23,8 @@ mod holds;
 mod manifest;
 pub(super) mod objects;
 mod reader;
+mod revision_order;
+pub use revision_order::PackageDiagnostic;
 mod snapshot;
 mod staging_io;
 

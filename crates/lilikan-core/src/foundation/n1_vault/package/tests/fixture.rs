@@ -107,9 +107,9 @@ impl Fixture {
                 for step in 1..=3 {
                     let rev = Uuid::from_u128(doc.as_u128() * 100 + step);
                     tx.execute(
-                        "INSERT INTO doc_revisions (revision_id,doc_id,version_id,context_id,content_key,save_kind,saved_utc_ms)
-                         VALUES (?1,?2,?3,?4,?5,'manual',1)",
-                        params![rev.as_bytes(), doc.as_bytes(),version.as_bytes(),context.as_bytes(),content.key()],
+                        "INSERT INTO doc_revisions (revision_id,doc_id,version_id,context_id,content_key,save_kind,saved_utc_ms,write_seq)
+                         VALUES (?1,?2,?3,?4,?5,'manual',1,?6)",
+                        params![rev.as_bytes(), doc.as_bytes(),version.as_bytes(),context.as_bytes(),content.key(), crate::foundation::n4_versions::next_write_seq(tx)?],
                     )?;
                 }
                 let head = Uuid::from_u128(doc.as_u128() * 100 + 3);
@@ -195,9 +195,9 @@ impl Fixture {
             content.store(tx)?;
             tx.execute(
                 "INSERT INTO doc_revisions (revision_id,doc_id,version_id,context_id,content_key,
-                     parent_revision_id,save_kind,saved_utc_ms) VALUES (?1,?2,?3,?4,?5,?6,'manual',2)",
+                     parent_revision_id,save_kind,saved_utc_ms,write_seq) VALUES (?1,?2,?3,?4,?5,?6,'manual',2,?7)",
                 params![next.as_bytes(),doc.as_bytes(),version.as_bytes(),context.as_bytes(),
-                        content.key(),parent.as_bytes()],
+                        content.key(),parent.as_bytes(), crate::foundation::n4_versions::next_write_seq(tx)?],
             )?;
             for id in [Uuid::from_u128(301), Uuid::from_u128(303)] {
                 tx.execute("INSERT INTO content_assets VALUES (?1,?2)", params![content.key(),id.as_bytes()])?;

@@ -109,6 +109,19 @@ pub trait RestoreCodec: Send + Sync {
         &[]
     }
 
+    /// Tên trường chứa UUID cha và loại của cha trong sổ đối tượng.
+    /// Chỉ khai cho bản ghi con không có dòng sổ riêng.
+    fn import_parent(&self, _record: &Value) -> Option<(&'static str, &'static str)> {
+        None
+    }
+
+    /// Cặp tên trường phiên bản làm việc và ngữ cảnh của Doc cha.
+    /// Chỉ khai tham chiếu phải đi theo đầu Doc đã nhận ở kho đích. Các tham chiếu
+    /// lịch sử hay nguồn độc lập tiếp tục dùng ánh xạ theo loại đã khai.
+    fn import_working_version(&self, _record: &Value) -> Option<(&'static str, &'static str)> {
+        None
+    }
+
     /// Kiểm bản ghi trước khi tạo vùng tạm. Dữ liệu thiếu hoặc sai trả `io.unreadable`.
     fn validate(&self, record: &Value) -> Result<(), AppError>;
 
@@ -133,6 +146,17 @@ pub trait RestoreCodec: Send + Sync {
         workspace: &rusqlite::Transaction<'_>,
         records: &[Value],
     ) -> Result<(), AppError>;
+
+    /// Nạp một nhóm khi nhập, kèm các cha có nhóm cũ cần thay trong cùng giao dịch.
+    /// Codec không cần hòa giải theo cha tiếp tục dùng cách nạp thông thường.
+    fn load_import(
+        &self,
+        workspace: &rusqlite::Transaction<'_>,
+        records: &[Value],
+        _context: &crate::foundation::n1_vault::import::ImportLoadContext,
+    ) -> Result<(), AppError> {
+        self.load(workspace, records)
+    }
 
     /// Đọc lại dữ liệu đã nạp. Sai dấu vết hoặc thiếu trường bắt buộc trả `io.unreadable`.
     fn verify(&self, workspace: &Connection, records: &[Value]) -> Result<(), AppError>;

@@ -487,3 +487,49 @@ fn review_a08_b2_closes_an_autosaved_session_without_rewriting_content() {
             .any(|revision| revision.revision_id == closed)
     );
 }
+
+// Dùng lượt ghi của N4 với ID và UTC do ca thử chọn để đối nghịch với thứ tự gói.
+pub(crate) fn write_fixture_revisions(
+    vault: &Vault,
+    target: DocTarget,
+    writes: &[(Uuid, &str, UtcMs)],
+    keep_head: bool,
+) {
+    vault
+        .write(DbFile::Workspace, |tx| {
+            let initial = read_working_revision(tx, target.context_id, target.doc_id)?;
+            let head = read_head(tx, target.context_id, target.doc_id)?;
+            for (id, kind, now) in writes {
+                let current = read_working_revision(tx, target.context_id, target.doc_id)?;
+                let blob = ContentBlob::from_content(serde_json::json!({
+                    "type": "doc", "content": [{"type": "paragraph", "attrs": {"id": "p"},
+                    "content": [{"type": "text", "text": id.to_string()}]}],
+                }))?;
+                write_revision(tx, &current, *id, &blob, kind, *now)?;
+            }
+            if keep_head {
+                tx.execute(
+                    "UPDATE doc_heads SET working_revision_id = ?3, last_content_write_utc_ms = ?4
+                     WHERE context_id = ?1 AND doc_id = ?2",
+                    params![
+                        target.context_id.to_bytes(),
+                        target.doc_id.to_bytes(),
+                        initial.revision_id.as_bytes(),
+                        head.last_content_write_utc_ms
+                    ],
+                )?;
+                tx.execute(
+                    "UPDATE doc_version_tips SET revision_id = ?4
+                     WHERE context_id = ?1 AND doc_id = ?2 AND version_id = ?3",
+                    params![
+                        target.context_id.to_bytes(),
+                        target.doc_id.to_bytes(),
+                        initial.version_id.as_bytes(),
+                        initial.revision_id.as_bytes()
+                    ],
+                )?;
+            }
+            Ok(())
+        })
+        .unwrap();
+}
