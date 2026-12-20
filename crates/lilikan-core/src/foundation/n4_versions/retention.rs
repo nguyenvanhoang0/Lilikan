@@ -185,7 +185,7 @@ fn retention_candidates(
         });
     }
     // UTC xác định cửa sổ và kỳ lưu. Thứ tự ghi quyết định mốc nào mới hơn.
-    candidates.sort_unstable_by_key(|entry| entry.write_order);
+    candidates.sort_unstable_by_key(|entry| (entry.write_order, entry.revisions.last().copied()));
     let mut counts = HashMap::new();
     let mut selected = Vec::new();
     for entry in candidates.into_iter().rev() {

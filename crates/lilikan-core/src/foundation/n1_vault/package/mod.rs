@@ -22,6 +22,8 @@ mod content;
 mod holds;
 mod manifest;
 mod reader;
+mod revision_order;
+pub use revision_order::PackageDiagnostic;
 mod snapshot;
 mod staging_io;
 

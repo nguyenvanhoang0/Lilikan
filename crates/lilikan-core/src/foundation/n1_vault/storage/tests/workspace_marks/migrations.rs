@@ -245,7 +245,10 @@ fn migration_failure_between_create_and_seed_leaves_legacy_schema() {
 fn p_a38_migrates_legacy_write_order_and_keeps_revision_immutable() {
     use crate::{
         common::id::{ContextId, DocId},
-        foundation::{n3_editor::DocTarget, n4_versions::write_fixture_revisions},
+        foundation::{
+            n3_editor::DocTarget,
+            n4_versions::{VerListReq, ver_list, write_fixture_revisions},
+        },
     };
     use uuid::Uuid;
 
@@ -270,6 +273,30 @@ fn p_a38_migrates_legacy_write_order_and_keeps_revision_immutable() {
         })
         .unwrap();
     drop(connection);
+
+    let read_only = Vault::open(&directory.0).unwrap();
+    assert!(read_only.is_read_only());
+    let prior_order: Vec<_> = ver_list(
+        &read_only,
+        VerListReq {
+            context_id: target.context_id,
+            doc_id: target.doc_id,
+        },
+    )
+    .unwrap()
+    .revisions
+    .into_iter()
+    .map(|revision| revision.revision_id)
+    .collect();
+    assert_eq!(prior_order, [Uuid::from_u128(0x16), second]);
+    drop(read_only);
+    Connection::open(directory.0.join(DbFile::Workspace.name()))
+        .unwrap()
+        .execute(
+            "DELETE FROM vault_capabilities WHERE capability_key = 'n4.route_merge'",
+            [],
+        )
+        .unwrap();
 
     let reopened = Vault::open(&directory.0).unwrap();
     let sequence = |db: &Connection, id: Uuid| -> rusqlite::Result<i64> {

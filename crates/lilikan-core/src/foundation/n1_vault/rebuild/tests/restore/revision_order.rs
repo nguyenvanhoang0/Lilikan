@@ -1,5 +1,4 @@
 use rusqlite::params;
-use serde_json::json;
 
 use super::{
     Fixture, Registry, RestoreVaultRequest, Uuid, Vault, package_fixture::rewrite_records,
@@ -8,11 +7,14 @@ use crate::{
     common::id::{OpId, StoryId},
     foundation::{
         n1_vault::{
-            import::{ImportRequest, stage_import_package, vault_import, vault_import_preview},
+            import::{
+                ImportRequest, ImportResult, stage_import_package, vault_import,
+                vault_import_preview,
+            },
             opening::vault_open,
             package::{
-                CaptureRequest, CapturedPackage, CodecRegistry, HistoryPolicy, PackageScope,
-                RestoreCodecRegistry, capture_package,
+                CaptureRequest, CapturedPackage, CodecRegistry, HistoryPolicy, PackageDiagnostic,
+                PackageScope, RestoreCodecRegistry, capture_package,
             },
             rebuild::{RestoredVault, vault_backup_restore},
             storage::DbFile,
@@ -188,10 +190,10 @@ fn selected(vault: &Vault, at: DocTarget, ids: &[Uuid]) -> Vec<Uuid> {
         .collect()
 }
 
-fn import(vault: &Vault, path: &Path, job: Uuid) {
+fn import(vault: &Vault, path: &Path, job: Uuid) -> ImportResult {
     let codecs = RestoreCodecRegistry::default();
     let staged = stage_import_package(vault, path, job, &codecs).unwrap();
-    vault_import(vault, staged, &codecs, &ImportRequest::default()).unwrap();
+    vault_import(vault, staged, &codecs, &ImportRequest::default()).unwrap()
 }
 
 // Nghiệm thu P-A38 ca 1: Toàn Thư viện qua sao lưu và phục hồi khi thứ tự UTC và UUID đều ngược.
@@ -252,7 +254,7 @@ fn p_a38_restores_in_write_order_after_pruning_parent() {
     assert!(!list(&restored, source.target).contains(&AUTOSAVE));
 }
 
-// Nghiệm thu P-A38 ca 5: VACUUM INTO một kho đã thực sự dọn revision giữa hai lần ghi.
+// Nghiệm thu P-A38 ca 5: hồi quy xanh trên mã cũ, VACUUM INTO sau khi dọn revision giữa hai lần ghi.
 #[test]
 fn p_a38_keeps_write_order_after_vacuum_into() {
     let source = StoryFixture::new();
@@ -290,8 +292,20 @@ fn p_a38_uses_parent_order_for_legacy_packages() {
         }
     });
     let root = Fixture::new();
-    let (_, restored) = restore_package_fixture(&package.directory, &root.0);
+    let (result, restored) = restore_package_fixture(&package.directory, &root.0);
     assert_eq!(selected(&restored, source.target, &[R1, R2]), [R1, R2]);
+    assert_eq!(
+        result.diagnostic,
+        Some(PackageDiagnostic::LegacyRevisionOrder)
+    );
+    let destination = Fixture::new();
+    let imported = open(&destination);
+    let result = import(&imported, &package.directory, Uuid::new_v4());
+    assert_eq!(selected(&imported, source.target, &[R1, R2]), [R1, R2]);
+    assert_eq!(
+        result.diagnostic,
+        Some(PackageDiagnostic::LegacyRevisionOrder)
+    );
 }
 
 // Nghiệm thu P-A38 ca 10: Doc đích có lịch sử riêng, nhóm mới nối tiếp, nhập lại dùng đúng ID.
@@ -311,19 +325,22 @@ fn p_a38_appends_and_reuses_revisions_when_sequences_differ() {
         true,
     );
     let package = source.story_package();
-    rewrite_records(&package.directory, |record| {
-        if record["id"] == R1.to_string() {
-            record["write_seq"] = json!(2);
-        }
-        if record["id"] == R2.to_string() {
-            record["write_seq"] = json!(3);
-        }
-    });
     let job = Uuid::new_v4();
+    let before = sequences(&target, &[local]);
     import(&target, &package.directory, job);
     let expected = [local, R1, R2];
     assert_eq!(selected(&target, source.target, &expected), expected);
+    let assigned = sequences(&target, &expected);
+    assert_eq!(assigned[0], before[0]);
+    assert!(assigned.windows(2).all(|pair| pair[0] < pair[1]));
+    assert!(
+        assigned[1..]
+            .iter()
+            .zip(sequences(&source.vault, &[R1, R2]))
+            .all(|(target, source)| *target != source)
+    );
     import(&target, &package.directory, job);
+    assert_eq!(sequences(&target, &expected), assigned);
     let preview = vault_import_preview(
         &target,
         &package.directory,
@@ -331,11 +348,22 @@ fn p_a38_appends_and_reuses_revisions_when_sequences_differ() {
         &RestoreCodecRegistry::default(),
     )
     .unwrap();
+    let matches: Vec<_> = preview
+        .matches
+        .iter()
+        .filter(|item| item.kind == "doc_revision")
+        .collect();
+    assert_eq!(matches.len(), 3);
+    for id in [R1, R2] {
+        assert!(
+            matches
+                .iter()
+                .any(|item| item.id == id && item.can_reuse && item.conflict.is_none())
+        );
+    }
     assert!(
-        preview
-            .matches
+        matches
             .iter()
-            .filter(|item| item.kind == "doc_revision")
             .all(|item| item.can_reuse && item.conflict.is_none())
     );
     let repeated = Uuid::new_v4();
@@ -347,4 +375,18 @@ fn p_a38_appends_and_reuses_revisions_when_sequences_differ() {
         Ok(())
     }).unwrap();
     assert_eq!(selected(&target, source.target, &expected), expected);
+    assert_eq!(sequences(&target, &expected), assigned);
+}
+
+fn sequences(vault: &Vault, ids: &[Uuid]) -> Vec<i64> {
+    vault
+        .read(DbFile::Workspace, |db| {
+            let mut query =
+                db.prepare("SELECT write_seq FROM doc_revisions WHERE revision_id = ?1")?;
+            Ok(ids
+                .iter()
+                .map(|id| query.query_row([id.as_bytes()], |row| row.get(0)))
+                .collect::<rusqlite::Result<_>>()?)
+        })
+        .unwrap()
 }

@@ -120,14 +120,17 @@ fn latest_content_version(conn: &Connection, head: &Head) -> Result<Option<Uuid>
     // Với các mốc cùng giờ, thứ tự chèn phân biệt hai lần ghi trong Kho.
     Ok(conn
         .query_row(
-            "SELECT r.version_id
+            &format!(
+                "SELECT r.version_id
              FROM doc_revisions r
              JOIN doc_version_tips t ON t.context_id = r.context_id
                 AND t.doc_id = r.doc_id AND t.version_id = r.version_id
              JOIN objects o ON o.object_id = r.version_id
              WHERE r.context_id = ?1 AND r.doc_id = ?2 AND r.is_content_write = 1
                AND o.lifecycle = 'active' AND o.presence = 'present'
-             ORDER BY (r.saved_utc_ms IS ?3) DESC, r.saved_utc_ms DESC, r.rowid DESC LIMIT 1",
+             ORDER BY (r.saved_utc_ms IS ?3) DESC, r.saved_utc_ms DESC, r.{} DESC LIMIT 1",
+                super::revision_write_order(conn)?
+            ),
             params![
                 head.context_id.to_bytes(),
                 head.doc_id.to_bytes(),

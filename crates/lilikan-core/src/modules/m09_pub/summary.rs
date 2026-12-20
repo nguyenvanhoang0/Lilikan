@@ -180,6 +180,7 @@ pub fn summarize_progress(
         // Chọn mốc hiện hành như N2, rồi mới lọc đích. Lọc đích trước có thể hồi sinh mốc cũ.
         // Dùng thứ tự ghi trong Workspace như N4 (A08-Q1). Dọn mốc kỹ thuật
         // có thể cắt chuỗi cha. Gói v2 hiện chưa mang lần đăng của M9 qua dựng lại.
+        let write_order = crate::foundation::n4_versions::revision_write_order(conn)?;
         let mut ready = conn.prepare(
             &format!("WITH RECURSIVE {ORDERED_PUBLICATIONS}, {LATEST_PUBLICATIONS},
              active_chapters AS ({ACTIVE_CHAPTERS}), current_ready AS (
@@ -198,7 +199,7 @@ pub fn summarize_progress(
                         WHERE entry.publication_id = p.publication_id AND entry.doc_id = r.doc_id
                           AND bound.context_id = candidate.context_id
                           AND (candidate_version.version_no > bound_version.version_no
-                               OR (candidate.version_id = bound.version_id AND candidate.rowid > bound.rowid))
+                               OR (candidate.version_id = bound.version_id AND candidate.{write_order} > bound.{write_order}))
                     ) AND NOT EXISTS (
                         SELECT 1 FROM pub_record_revisions entry
                         JOIN pub_records prior USING (publication_id)

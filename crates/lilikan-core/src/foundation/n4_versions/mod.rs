@@ -10,6 +10,7 @@ pub(super) mod rebuild_rows;
 mod restore;
 mod retention;
 mod storage;
+mod write_order;
 
 pub use compare::*;
 pub use create::*;
@@ -18,6 +19,8 @@ pub use list::*;
 pub use main_version::*;
 pub use restore::*;
 pub use retention::{HistoryCleanup, prune_history};
+pub(super) use write_order::next_write_seq;
+pub(crate) use write_order::revision_write_order;
 
 #[cfg(test)]
 mod tests;
@@ -265,8 +268,8 @@ fn insert_revision(
 ) -> Result<(), AppError> {
     tx.execute(
         "INSERT INTO doc_revisions (revision_id, doc_id, version_id, context_id, content_key,
-                                    parent_revision_id, save_kind, is_content_write, saved_utc_ms)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+                                    parent_revision_id, save_kind, is_content_write, saved_utc_ms, write_seq)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
         params![
             revision.revision_id.as_bytes(),
             revision.doc_id.to_bytes(),
@@ -277,6 +280,7 @@ fn insert_revision(
             revision.save_kind,
             is_content_write,
             now,
+            next_write_seq(tx)?,
         ],
     )?;
     Ok(())

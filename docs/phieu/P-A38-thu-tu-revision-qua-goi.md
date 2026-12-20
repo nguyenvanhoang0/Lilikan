@@ -19,7 +19,7 @@
 
 ## Mục tiêu
 
-Doc có hai revision liên tiếp r1 rồi r2 (UUID của r2 xếp trước r1). Sao lưu Toàn Thư viện rồi phục hồi: mọi phép đọc sắp revision theo thứ tự ghi trả r1 trước r2, như ở kho gốc. Hiện dựng lại gán rowid theo thứ tự bản ghi trong gói nên thứ tự đảo (B5 của #332). Sửa 19/12 theo lượt kiểm 22:30 và 07:30, chủ dự án đồng ý 08:14: dựng thứ tự từ dữ liệu, không thêm trường gói.
+Doc có hai revision liên tiếp r1 rồi r2 (UUID của r2 xếp trước r1). Sao lưu Toàn Thư viện rồi phục hồi: mọi phép đọc sắp revision theo thứ tự ghi trả r1 trước r2, như ở kho gốc. Hiện dựng lại gán rowid theo thứ tự bản ghi trong gói nên thứ tự đảo (B5 của #332). N4 ghi khóa bền `write_seq` trong cùng giao dịch với revision. Bản ghi `doc_revision` của gói v2 mang khóa này dưới dạng trường tùy chọn.
 
 ## Bất biến
 

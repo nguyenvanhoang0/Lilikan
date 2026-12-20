@@ -552,10 +552,10 @@ fn rejects_revisions_from_a_different_doc_or_context() {
         )?;
         tx.execute(
             "INSERT INTO doc_revisions
-                (revision_id, doc_id, version_id, context_id, content_key, save_kind, saved_utc_ms)
-             SELECT ?1, doc_id, version_id, ?2, content_key, 'branch', 1
+                (revision_id, doc_id, version_id, context_id, content_key, save_kind, saved_utc_ms, write_seq)
+             SELECT ?1, doc_id, version_id, ?2, content_key, 'branch', 1, ?4
              FROM doc_revisions WHERE revision_id = ?3",
-            params![branch_rev.as_bytes(), context.to_bytes(), r3.as_bytes()],
+            params![branch_rev.as_bytes(), context.to_bytes(), r3.as_bytes(), crate::foundation::n4_versions::next_write_seq(tx)?],
         )?;
         tx.execute(
             "INSERT INTO doc_version_tips (context_id, doc_id, version_id, revision_id)
