@@ -9,7 +9,7 @@ use serde_json::json;
 use super::{AppError, DbFile, TempDir, Uuid, Vault};
 use crate::foundation::n1_vault::jobs::{JobBatch, JobPhase, JobRequest};
 
-fn enqueue(vault: &Vault, job_id: Uuid) {
+pub(super) fn enqueue(vault: &Vault, job_id: Uuid) {
     vault
         .enqueue_job(JobRequest {
             job_id,
@@ -20,12 +20,12 @@ fn enqueue(vault: &Vault, job_id: Uuid) {
         .unwrap();
 }
 
-fn record_item(tx: &Transaction<'_>, item: i64) -> Result<(), AppError> {
+pub(super) fn record_item(tx: &Transaction<'_>, item: i64) -> Result<(), AppError> {
     tx.execute("INSERT INTO test_job_items VALUES (?1)", [item])?;
     Ok(())
 }
 
-fn count_items(vault: &Vault) -> i64 {
+pub(super) fn count_items(vault: &Vault) -> i64 {
     vault
         .read(DbFile::Workspace, |conn| {
             Ok(conn.query_row("SELECT count(*) FROM test_job_items", [], |row| row.get(0))?)
@@ -33,7 +33,7 @@ fn count_items(vault: &Vault) -> i64 {
         .unwrap()
 }
 
-fn create_items_table(vault: &Vault) {
+pub(super) fn create_items_table(vault: &Vault) {
     vault
         .write(DbFile::Workspace, |tx| {
             tx.execute("CREATE TABLE test_job_items (item INTEGER PRIMARY KEY)", [])?;
@@ -46,7 +46,7 @@ fn more() -> JobBatch {
     JobBatch::More(NonZeroU32::MIN)
 }
 
-fn done(item_count: u32) -> JobBatch {
+pub(super) fn done(item_count: u32) -> JobBatch {
     JobBatch::Done {
         item_count,
         receipt: Some(json!({"items": "saved"})),
