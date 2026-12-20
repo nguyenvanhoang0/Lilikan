@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md) (nhập lại liên kết bản dịch, chuyển từ ca 8), [P-M36](P-M36-codec-goi-tien-do-dang-ky.md) (nhập lại đích đăng, cờ mặc định), đường nhập của [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md) và [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md).
 - **Bản sửa của** Không có. Mô phỏng P-M38 ([#438](https://github.com/nguyenvanhoang0/Lilikan/pull/438) câu 1, 2) chỉ ra: quyết định nhập gắn theo ID có dòng `objects`, còn `tr_sources` (M10) và các bảng `pub_*` (M9) không có dòng `objects`; `RestoreCodec::load` không nhận quyết định nào (`codecs.rs:95-99`), hòa giải tra `object_exists` luôn sai với các bản ghi này (`reconcile.rs:81`), nên nhập lại nạp chúng như mới (vỡ chỉ mục duy nhất) và Copy giữ nguyên `id` (trùng khóa chính). Chủ dự án đồng ý 20/12 08:46.
 
-- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** — ([P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md) đã gộp 20/12, #453); **Mở khóa** P-M36
 
 ## Mục lục đọc
@@ -60,13 +60,13 @@ MHT-02, MHT-05.
 ## Tiến độ
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Cha, ngữ cảnh nhập, sao chép
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Cha, ngữ cảnh nhập, sao chép
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Bảy ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [x] Bảy ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -75,9 +75,9 @@ Codec M9, M10 (P-M36, P-M38); giao diện xem trước.
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 5/5 mục phiếu và 1/1 mục Rust. Đọc thêm các mục Mục tiêu đến Không làm của P-A45 để lập kế hoạch, khung Bàn giao và quy tắc Phiếu Cơ chế trong `phieu-viec.md`, mẫu PR và dòng sở hữu N1 để xác nhận phạm vi. Đối chiếu các dòng tra cứu trong bốn danh mục cùng các đoạn xử lý lô, ánh xạ, xem trước, biên nhận, chữ ký codec và ca tiếp tục trong N1 để xác định chỗ dự kiến ca đỏ.
-- **Đã xong** Nhận phiếu ở commit `fd3c603` và [nộp kế hoạch cho bảy ca](https://github.com/nguyenvanhoang0/Lilikan/pull/469#issuecomment-7880117926).
-- **Kiểm** Cổng `bat-dau` và kiểm nhận trên GitHub đạt. Đã đọc quyết định trong phiếu và kiểm PR trước khi nộp kế hoạch. Phiên tiếp tục sẽ chạy ca đỏ, sửa bất biến và đối chiếu hành vi đã chốt.
-- **Còn mở** Chờ «Xác nhận kế hoạch» trên PR #469 trước khi làm các ca và triển khai.
-- **Tiêu hao** 1 phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo.
-- **Câu hỏi cho chủ dự án** Với biên nhận theo cha, đề xuất giữ dấu từng con nội bộ để tiếp tục lô P-A26. Với bản sao có nhiều tham chiếu, đề xuất chỉ đổi ID thuộc nhánh sao chép đã khai.
+- **Đã đọc** 5/5 mục bước tiếp tục + 5/5 mục phiếu và 1/1 mục Rust. Phiên nhận đã đọc 12/12 mục bước. Đọc thêm các đoạn bất biến P-A25, P-A26 để đối chiếu hòa giải và chạy lại, danh sách duyệt để tự kiểm L3, cùng DDL liên quan và thân hàm N1 về định danh, lô ghi, xem trước và biên nhận để đặt ca thử đúng biên.
+- **Đã xong** N1 xét kết quả thực tế của cha trước khi nạp con, gom xem trước và biên nhận theo cha, giữ dấu từng con có loại trong giao dịch lô. Bản sao đổi ID của con và tham chiếu đã khai nằm trong ánh xạ. Hai điều kiện duyệt kế hoạch đều có bộ thử. Commit triển khai `91d473d`, ca thử hoàn thiện ở `1860120`.
+- **Kiểm** Đã đọc các quyết định trong phiếu và bình luận duyệt. Ca 1–4, 7 và ca kề cha chọn lấy gói nhưng còn xung đột đỏ trên mã cũ. Ca 5–6 là hồi quy xanh. Tám ca đạt trên mã mới. Ca 7 chạm điểm ngắt sau ghi lô con, giữ lô cha và kiểm cả lượt tiếp tục sau khi con đã commit. Thay đổi nằm ở cơ chế hòa giải và biên nhận N1. Đã đối chiếu bảy ca, điều kiện duyệt và chốt kiểm sớm P-A42. Bộ kiểm đầy đủ Rust, SQLite, hợp đồng, công cụ Python và kiểm giao diện đều đạt cục bộ. CI theo dõi trên PR.
+- **Còn mở** P-M38 và P-M36 nối codec của mô-đun.
+- **Tiêu hao** 2 phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo.
+- **Câu hỏi cho chủ dự án** DDL của `pub_targets.target_id` yêu cầu dòng `objects`. P-M36 sẽ dùng loại bản ghi phụ nào để áp quyết định của Truyện cho cờ mặc định? P-A45 áp quy tắc mới cho con không có dòng sổ riêng.
