@@ -62,7 +62,7 @@ Một phiên viết 20 phút tích cực ở Truyện A rồi mở Doc của Tru
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Migration và ghi theo phạm vi khi khép
 - [ ] Bộ kiểm đầy đủ, Bàn giao
@@ -77,3 +77,10 @@ Một phiên viết 20 phút tích cực ở Truyện A rồi mở Doc của Tru
 Đọc của M8 và mục tiêu (P-M29, phiếu M8 sau); số chữ theo phạm vi (`act_counts` đi theo Doc); lệnh Tauri; giao diện.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 6/6 mục phiếu, 1/1 mục Rust. Đọc thêm các mục của P-C20 để lập kế hoạch, đối chiếu N6 và N1 trong `SO_HUU.toml` để kiểm phạm vi, xem mẫu PR để điền đúng khung.
+- **Đã xong** [Kế hoạch tám ca](https://github.com/nguyenvanhoang0/Lilikan/pull/485#issuecomment-7887792897).
+- **Kiểm** Cổng bắt đầu đạt, chưa có PR khác nhận phiếu. Chưa dựng môi trường hay chạy bộ thử trong phiên kế hoạch.
+- **Còn mở** Chờ xác nhận kế hoạch. Phiên tiếp theo chạy tám ca đỏ trước khi sửa, rồi kiểm đầy đủ.
+- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Khi khôi phục phiên ngắt qua nửa đêm, có lấy phạm vi từ quãng bền riêng từng ngày và dùng phạm vi phiên cho ngày thiếu quãng không?
