@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C19`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C19`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m01_idea/tests.rs` | dòng 240–269 | 240–269 | 113 |
-| 2 | `crates/lilikan-core/src/foundation/n5_search/tests/projectors.rs` | dòng 300–340 | 300–340 | 125 |
-| 3 | `crates/lilikan-core/src/foundation/n5_search/tests/support.rs` | dòng 20–62 | 20–62 | 125 |
+| 1 | `crates/lilikan-core/src/modules/m01_idea/tests.rs` | dòng 246–377 | 246–377 | 410 |
+| 2 | `crates/lilikan-core/src/foundation/n5_search/tests/projectors.rs` | dòng 313–366 | 313–366 | 198 |
+| 3 | `crates/lilikan-core/src/foundation/n5_search/tests/support.rs` | dòng 23–93 | 23–93 | 257 |
 | 4 | `crates/lilikan-core/src/foundation/n5_search/rebuild.rs` | dòng 102–137 | 102–137 | 117 |
 
 ## Mục tiêu

@@ -1,7 +1,9 @@
 use std::sync::{
-    Arc,
+    Arc, Mutex,
     atomic::{AtomicBool, AtomicUsize, Ordering},
+    mpsc,
 };
+use std::thread;
 
 use rusqlite::{Connection, params};
 use uuid::Uuid;
@@ -25,12 +27,18 @@ use crate::foundation::{
 };
 
 use super::super::index::{consumer_state, read_index_meta};
-use super::support::{block_database_write, event_head};
-use super::{BATCH_LIMIT, NOW, Workspace};
+use super::support::event_head;
+use super::{BATCH_LIMIT, NOW, WAIT, Workspace};
 
 struct Notes {
     fail: AtomicBool,
     visits: AtomicUsize,
+    snapshot_pause: Mutex<Option<SnapshotPause>>,
+}
+
+struct SnapshotPause {
+    reached: mpsc::Sender<()>,
+    resume: mpsc::Receiver<()>,
 }
 
 struct NoteProjector(Arc<Notes>);
@@ -74,7 +82,13 @@ impl SearchProjector for NoteProjector {
                 source_id: Uuid::from_bytes(row.get(1)?),
             })
         })?;
-        Ok(targets.collect::<rusqlite::Result<_>>()?)
+        let targets = targets.collect::<rusqlite::Result<_>>()?;
+        let pause = self.0.snapshot_pause.lock().unwrap().take();
+        if let Some(pause) = pause {
+            pause.reached.send(()).unwrap();
+            pause.resume.recv_timeout(WAIT).unwrap();
+        }
+        Ok(targets)
     }
 
     fn project(
@@ -296,6 +310,7 @@ fn review_round_two_keeps_registry_until_the_last_vault_handle_closes() {
 }
 
 // Nghiệm thu P-C11 B2 kề bên: Dựng do cắt sự kiện chỉ xác nhận mốc snapshot.
+// Nghiệm thu P-C19: hồi quy, xanh trên mã sản phẩm cũ.
 #[test]
 fn rebuild_after_pruning_leaves_events_after_the_snapshot_pending() {
     let workspace = Workspace::new();
@@ -317,16 +332,24 @@ fn rebuild_after_pruning_leaves_events_after_the_snapshot_pending() {
     let keep_ms: i64 = env!("LILIKAN_EVENT_RETENTION_MS").parse().unwrap();
     assert_eq!(vault.prune_core_events(NOW + keep_ms).unwrap(), 1);
     let before = event_head(vault);
-    let (result, after) = block_database_write(
-        &workspace,
-        DbFile::Index,
-        || update_search_index(&index, BATCH_LIMIT, NOW),
-        |_| {
+    let (reached, snapshot) = mpsc::channel();
+    let (resume, released) = mpsc::channel();
+    *notes.snapshot_pause.lock().unwrap() = Some(SnapshotPause {
+        reached,
+        resume: released,
+    });
+    let (result, after) = thread::scope(|scope| {
+        let rebuilding = scope.spawn(|| update_search_index(&index, BATCH_LIMIT, NOW));
+        // N5 đã chốt mốc và đang chiếu từ snapshot Workspace tại đây.
+        let after = snapshot.recv_timeout(WAIT).map(|()| {
             seed_note(&workspace, target, "ghi chú đến sau mốc đọc");
             event_head(vault)
-        },
-    );
+        });
+        let _ = resume.send(());
+        (rebuilding.join().unwrap(), after)
+    });
     result.unwrap();
+    let after = after.expect("projector did not reach the rebuild snapshot");
     assert_eq!(notes.visits.load(Ordering::Relaxed), 1);
     assert_eq!(workspace.cursor(), before);
     assert_eq!(after, before + 1);
@@ -337,6 +360,9 @@ fn rebuild_after_pruning_leaves_events_after_the_snapshot_pending() {
     assert_eq!(notes.visits.load(Ordering::Relaxed), 2);
     assert_eq!(workspace.cursor(), after);
     assert_eq!(workspace.query("ghi chú đến sau mốc đọc").len(), 1);
+    assert!(workspace.query("ghi chú trong mốc đọc").is_empty());
+    run(&index).unwrap();
+    assert_eq!(notes.visits.load(Ordering::Relaxed), 2);
 }
 
 fn assert_rebuild_projects_pending_event(foreign: bool) {
@@ -430,6 +456,7 @@ fn notes_index(workspace: &Workspace, fail: bool) -> (SearchIndex, Arc<Notes>) {
     let notes = Arc::new(Notes {
         fail: AtomicBool::new(fail),
         visits: AtomicUsize::new(0),
+        snapshot_pause: Mutex::new(None),
     });
     let mut registry = SearchProjectors::default();
     registry

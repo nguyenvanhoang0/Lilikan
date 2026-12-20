@@ -18,7 +18,8 @@ jobs:
         with:
           python-version: "3.13"
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test --locked -p lilikan-core --lib --no-run
+      - id: build
+        run: cargo test --locked -p lilikan-core --lib --no-run
       - name: Lặp mỗi ca 30 lần
         shell: pwsh
         run: |
@@ -38,7 +39,7 @@ jobs:
               } else {
                 Write-Host $output
                 $reason = ($output -split '\r?\n' | Where-Object { $_ -match 'locking protocol|rebuild did not finish|Timeout|panicked at' }) -join ' '
-                Write-Host "::error title=P-C19 lượt $iteration::$case $reason"
+                Write-Host "::error title=P-C19 lượt ${iteration}::$case $reason"
               }
             }
             "$case — $passed/30" >> $env:GITHUB_STEP_SUMMARY
@@ -46,3 +47,37 @@ jobs:
             if ($passed -ne 30) { $passedAll = $false }
           }
           if (-not $passedAll) { exit 1 }
+      - name: Lặp cả bộ lõi 30 lần
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          $cases = @(
+            'modules::m01_idea::tests::deduplicates_title_and_body_hits_before_and_after_rebuild',
+            'foundation::n5_search::tests::projectors::rebuild_after_pruning_leaves_events_after_the_snapshot_pending'
+          )
+          $passed = @{}
+          foreach ($case in $cases) { $passed[$case] = 0 }
+          $suitePassed = 0
+          foreach ($iteration in 1..30) {
+            $output = cargo test --locked -p lilikan-core --lib 2>&1 | Out-String
+            if ($LASTEXITCODE -eq 0) {
+              $suitePassed++
+              Write-Host "Core suite $iteration/30 passed"
+            } else {
+              Write-Host $output
+            }
+            foreach ($case in $cases) {
+              if ($output -match ("(?m)^test " + [regex]::Escape($case) + " \.\.\. ok\r?$")) {
+                $passed[$case]++
+              } else {
+                Write-Host "::error title=P-C19 cả bộ lượt ${iteration}::$case"
+              }
+            }
+          }
+          "Cả bộ lõi — $suitePassed/30" >> $env:GITHUB_STEP_SUMMARY
+          foreach ($case in $cases) {
+            "$case trong cả bộ lõi — $($passed[$case])/30" >> $env:GITHUB_STEP_SUMMARY
+            Write-Host "::notice title=P-C19 cả bộ lõi::$case $($passed[$case])/30"
+          }
+          if ($suitePassed -ne 30 -or ($passed.Values | Where-Object { $_ -ne 30 })) { exit 1 }
