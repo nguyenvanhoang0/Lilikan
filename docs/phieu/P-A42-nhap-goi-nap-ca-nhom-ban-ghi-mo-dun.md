@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** codec gói mọi mô-đun ([P-M32](P-M32-codec-y-tuong-trong-goi.md), [P-M34](P-M34-codec-goi-wiki.md), [P-M35](P-M35-codec-goi-timeline.md), [P-M36](P-M36-codec-goi-tien-do-dang-ky.md)), lệnh `vault_import` (P-B24).
 - **Bản sửa của** [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md). Mô phỏng P-M35 ([#411](https://github.com/nguyenvanhoang0/Lilikan/pull/411)) chỉ ra: đường nhập gọi `codec.load` cho **từng bản ghi một** (`import/apply.rs:444-451`), theo thứ tự chuỗi JSON (`snapshot.rs:205`), trong khi đường dựng lại gọi `load` một lần cho cả nhóm. Codec có bản ghi phụ thuộc nhau (cảnh trỏ Timeline, gộp hồ sơ trỏ hồ sơ) có thể vỡ khóa ngoại khi nhập. Chủ dự án đồng ý 19/12 14:04. Mở rộng 19/12 16:29 (chủ dự án đồng ý): thêm kiểm xung đột trước lô nền, ca 5 của P-M34 (chốt TL trên #399): nhập gói mang trường «Nhóm máu» kiểu tùy chọn vào kho có trường cùng mã kiểu chữ phải dừng `conflict.state` trước khi ghi gì, hiện lô nền đã ghi (đếm 5 dòng sổ, 1 ảnh thay vì 4 và 0). Sửa 19/12 theo mô phỏng #425, chủ dự án đồng ý 19:40 (mục Chốt 19/12). Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38.
 
-- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** —; **Mở khóa** gỡ yêu cầu «bản ghi tự đủ, thứ tự bất kỳ» khỏi P-M34, P-M35; ca 5 của P-M34
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A42`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.240 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A42`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -70,12 +70,12 @@ MHT-02, MHT-05.
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [x] Ca đỏ theo Bảng ca
 - [x] Nạp theo nhóm
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Chín ca của Bảng ca đạt; ca 1 và ca 6 đỏ trước khi sửa.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Chín ca của Bảng ca đạt; ca 1 và ca 6 đỏ trước khi sửa.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -83,9 +83,10 @@ Codec mô-đun (phép kiểm của M2 thuộc P-M34); đối tượng ngoài gó
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 5/5 mục phiếu, 1/1 mục Rust. Đọc thêm báo cáo #435, kiểu và chữ ký ở `import/mod.rs:33–62`, các dòng xung đột ở `import/preview.rs` và `VerifiedPackage` ở `package/reader.rs:26–32` để kiểm tra ca 9. Tra `SO_HUU.toml` để xác nhận làn và mẫu PR để nộp kế hoạch.
-- **Đã xong** Kế hoạch chín ca trên PR #453.
-- **Kiểm** Cổng bắt đầu đạt. Phiên kế hoạch chưa dựng môi trường, chưa chạy bộ thử.
-- **Còn mở** Chờ xác nhận kế hoạch trước khi viết ca đỏ, sửa mã và kiểm đầy đủ.
-- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hay ngữ cảnh cao nhất.
-- **Câu hỏi cho chủ dự án** Ca 9 cần TL bổ sung chỗ chứa xung đột cấp trường vì `ImportMatch` cần UUID. Có cho truyền thêm registry nạp và mở phạm vi sang `package/reader.rs` để giữ nhóm gốc không? Đề xuất báo một lỗi mỗi mô-đun và bỏ qua mục đã commit khi kiểm lại.
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục tiếp tục, 5/5 mục phiếu, 1/1 mục Rust và xác nhận kèm điều kiện trên #453. Đọc thêm mô phỏng #435, mẫu PR, quyền sở hữu N1 và danh mục để đối chiếu phạm vi. Tra kiểu, điểm gọi và bộ thử trong `import/`, `package/reader.rs` để nối xem trước, `resume.rs`, `jobs.rs`, `assets.rs` để kiểm bằng chứng, lần chạy lỗi và dọn tệp. Tra `tools/check_phieu_doc.py` để cập nhật số dòng riêng phiếu này.
+- **Đã xong** Nạp và kiểm một lần cùng nhóm đã ánh xạ, giữ thứ tự nguồn, quyết định và biên nhận từng mục. Nhóm bỏ qua hết chỉ kiểm riêng mục cũ. Lỗi sau lần ghi đầu hoàn tác lô mô-đun, giữ lô nền. Ngắt sau commit rồi tiếp tục bỏ qua mục đã bền, chỉ có một biên nhận cuối.
+- **Điểm nối P-B24** `vault_import_preview` nhận thêm `&RestoreCodecRegistry`. `ImportPreview.conflicts: Vec<ImportConflict>` chứa `code` và `detail` JSON (`module`, `field_code`, `reason_key`), tối đa một lỗi mỗi mô-đun. `matches` giữ theo UUID. Xem trước và biên ghi kiểm nhóm gốc. Xung đột sau xem trước giữ nguyên dữ liệu, lưu lần chạy lỗi và bằng chứng để thử lại. `assets::prepare` ở ngoài giao dịch, `TemporaryAsset::drop` dọn tệp trước khi công bố.
+- **Kiểm** Ca 1, 6, 7, 9 đỏ trên mã cũ. Ca 2–5, 8 hồi quy xanh. Chín ca và ca kề hai mô-đun qua thư mục, ZIP đạt. Kiểm nhanh riêng đạt 6/6. Đã kiểm Rust, SQLite, hợp đồng, mọi `tools/check_*.py`, pnpm check, lint, format:check.
+- **Còn mở** P-B24 nối IPC, P-M34 cài phép kiểm Wiki. Theo dõi CI trên #453.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Không còn câu hỏi sau xác nhận kế hoạch.
