@@ -64,8 +64,8 @@ MHT-02, MHT-05.
 
 ## Tiến độ
 
-- [ ] Kế hoạch kèm bằng chứng ca 1 (phiên đầu chỉ nộp kế hoạch)
-- [ ] Sửa theo bằng chứng
+- [x] Kế hoạch kèm bằng chứng ca 1 (phiên đầu chỉ nộp kế hoạch)
+- [x] Sửa theo bằng chứng
 - [ ] Ca 2–5, 30 lượt Ubuntu, Bàn giao
 
 ## Nghiệm thu

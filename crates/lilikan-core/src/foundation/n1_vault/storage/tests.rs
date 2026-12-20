@@ -19,6 +19,7 @@ mod machine;
 mod migrations;
 mod object_lifecycle;
 mod opening;
+pub(super) mod reopen;
 mod workspace_marks;
 
 pub(super) use workspace_marks::durability::{after_workspace_commit, before_workspace_commit};

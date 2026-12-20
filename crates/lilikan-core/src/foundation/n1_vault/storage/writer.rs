@@ -100,6 +100,8 @@ impl Drop for Writer {
             // Đóng kết nối trước khi bên gọi dọn tệp, đặc biệt trên Windows.
             drop(requests);
             let _ = worker.join();
+            #[cfg(test)]
+            super::tests::reopen::writer_joined(self.file);
         }
     }
 }
