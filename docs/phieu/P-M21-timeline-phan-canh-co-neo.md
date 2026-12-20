@@ -67,10 +67,10 @@ MHT-02, MHT-05.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần cảnh và neo, tách, xóa, đổi thứ tự
-- [ ] Hàng Cần gắn lại
+- [x] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần cảnh và neo, tách, xóa, đổi thứ tự
+- [x] Hàng Cần gắn lại
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu

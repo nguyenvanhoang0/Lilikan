@@ -119,43 +119,94 @@ fn create_scene_in(
         let scope = context_scope(tx, context_id)?;
         require_placement_write(tx, scope, position.volume_id)?;
         let timeline = resolve_timeline(tx, scope)?;
-        let key = timeline.key;
-        if let Some(scene) = find_scene(tx, context_id, op_id.0)? {
-            return if scene.timeline_id == Some(key.timeline_id) {
-                Ok(op_id.0)
-            } else {
-                Err(AppError::new("conflict.state").with_detail("Scene op_id already used"))
-            };
-        }
-        require_type(tx, scope, fields.type_code)?;
-        let sort_key = plan_key(
-            tx,
-            context_id,
-            Some(key.timeline_id),
-            timeline.kind == TimelineKind::Story,
-            None,
-            position,
-        )?;
-        create_object(tx, op_id.0, SCENE_KIND, Some(scope_id(scope)), now)?;
-        tx.execute(
-            "INSERT INTO tl_scenes
+        insert_scene(tx, timeline, scope, op_id, fields, position, now)
+    })
+}
+
+fn insert_scene(
+    tx: &Transaction<'_>,
+    timeline: Timeline,
+    scope: ScopeTarget,
+    op_id: OpId,
+    fields: SceneFields<'_>,
+    position: ScenePosition,
+    now: UtcMs,
+) -> Result<Uuid, AppError> {
+    let context_id = timeline.key.context_id;
+    let key = timeline.key;
+    if let Some(scene) = find_scene(tx, context_id, op_id.0)? {
+        return if scene.timeline_id == Some(key.timeline_id) {
+            Ok(op_id.0)
+        } else {
+            Err(AppError::new("conflict.state").with_detail("Scene op_id already used"))
+        };
+    }
+    require_type(tx, scope, fields.type_code)?;
+    let sort_key = plan_key(
+        tx,
+        context_id,
+        Some(key.timeline_id),
+        timeline.kind == TimelineKind::Story,
+        None,
+        position,
+    )?;
+    create_object(tx, op_id.0, SCENE_KIND, Some(scope_id(scope)), now)?;
+    tx.execute(
+        "INSERT INTO tl_scenes
                 (context_id, scene_id, timeline_id, title, summary, planning_code,
                  volume_id, type_code, plan_sort_key, created_utc_ms)
              VALUES (?1, ?2, ?3, ?4, ?5, 'planned', ?6, ?7, ?8, ?9)",
-            params![
-                context_id.to_bytes(),
-                op_id.to_bytes(),
-                key.timeline_id.as_bytes(),
-                fields.title,
-                fields.summary,
-                position.volume_id.map(|id| id.to_bytes()),
-                fields.type_code,
-                sort_key,
-                now,
-            ],
-        )?;
-        Ok(op_id.0)
-    })
+        params![
+            context_id.to_bytes(),
+            op_id.to_bytes(),
+            key.timeline_id.as_bytes(),
+            fields.title,
+            fields.summary,
+            position.volume_id.map(|id| id.to_bytes()),
+            fields.type_code,
+            sort_key,
+            now,
+        ],
+    )?;
+    Ok(op_id.0)
+}
+
+pub(super) fn part_scene(
+    conn: &Connection,
+    context: ContextId,
+    id: Uuid,
+) -> Result<Option<Uuid>, AppError> {
+    let scene = require_scene(conn, context, id)?;
+    require_present(&scene.lifecycle, &scene.presence)?;
+    require_placement_write(conn, context_scope(conn, context)?, scene.volume_id)?;
+    Ok(scene.timeline_id)
+}
+
+pub(super) fn split_scene(
+    tx: &Transaction,
+    key: TimelineKey,
+    new: super::parts::NewScene,
+    now: UtcMs,
+) -> Result<Uuid, AppError> {
+    let scope = context_scope(tx, key.context_id)?;
+    require_placement_write(tx, scope, new.position.volume_id)?;
+    if find_scene(tx, key.context_id, new.op_id.0)?.is_some() {
+        return Err(AppError::new("conflict.state"));
+    }
+    let timeline = read_timeline_row(tx, key)?;
+    insert_scene(
+        tx,
+        timeline,
+        scope,
+        new.op_id,
+        SceneFields {
+            title: new.title,
+            summary: None,
+            type_code: None,
+        },
+        new.position,
+        now,
+    )
 }
 
 /// Sửa nội dung cảnh dự kiến đang hoạt động. Trả `notfound.*` khi cảnh không

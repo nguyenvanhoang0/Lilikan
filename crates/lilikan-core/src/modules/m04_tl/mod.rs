@@ -11,6 +11,7 @@ use crate::{
 };
 
 mod arc;
+pub mod parts;
 mod scene;
 mod timeline;
 mod view;
