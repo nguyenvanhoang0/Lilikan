@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 285–302 | 285–302 | 55 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 285–302 | 285–302 | 78 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/package/tests/scope_cases.rs` | dòng 1–53 | 1–53 | 143 |
 | 3 | `crates/lilikan-core/src/common/error.rs` | dòng 7–28 | 7–28 | 93 |
 | 4 | `docs/phat-trien/hop-dong/loi.toml` | dòng 28–28 | 28–28 | 124 |

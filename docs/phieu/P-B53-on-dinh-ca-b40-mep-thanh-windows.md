@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/tests/rail-theme.spec.js` | dòng 300–360 | 300–360 | 224 |
+| 1 | `app/tests/rail-theme.spec.js` | dòng 300–360 | 300–360 | 254 |
 | 2 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–17 | 526 |
 | 3 | `app/src/lib/ui/catalog/Navbar.catalog.svelte` | dòng 1–57 | 1–57 | 128 |
 | 4 | `app/src/lib/ui/token/scrollbars.css` | dòng 1–16 | 1–16 | 32 |

@@ -18,7 +18,7 @@
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 186–208 | 186–208 | 52 |
 | 4 | `docs/phat-trien/sqlite/workspace/m10_tr/0001_khoi_tao.sql` | dòng 1–22 | 1–22 | 184 |
 | 5 | `crates/lilikan-core/src/modules/m10_tr/source.rs` | dòng 1–165 | 1–165 | 666 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 280–305 | 280–305 | 101 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 280–305 | 280–305 | 115 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 75–90 | 75–90 | 57 |
 | 8 | `crates/lilikan-core/src/modules/m10_tr/types.rs` | dòng 1–30 | 1–30 | 96 |
 
