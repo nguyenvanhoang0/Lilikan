@@ -36,17 +36,17 @@ MHT-02.
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phép chọn dùng chung
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phép chọn dùng chung
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu: «Đã đăng» 1; đảo ID: vẫn 1.
-- [ ] Đã đăng v2, Ready v3, gỡ v2 và đăng lại gắn v2 cùng giờ với lần gỡ (ID gỡ lớn hơn): «Bản cập nhật chờ đăng» hiện v3.
-- [ ] Ba sự kiện cùng mili giây: A (ID 100) thay B (ID 300), C (ID 200) không liên quan → thứ tự A, B, C.
-- [ ] Hai chuỗi không liên quan cùng giờ: thứ tự theo `publication_id` giảm dần, ổn định qua hai lần đọc.
-- [ ] Ca `counts_the_latest_publication_kind_at_the_requested_target` hiện có vẫn đạt.
+- [x] Ca ở Mục tiêu: «Đã đăng» 1; đảo ID: vẫn 1.
+- [x] Đã đăng v2, Ready v3, gỡ v2 và đăng lại gắn v2 cùng giờ với lần gỡ (ID gỡ lớn hơn): «Bản cập nhật chờ đăng» hiện v3.
+- [x] Ba sự kiện cùng mili giây: A (ID 100) thay B (ID 300), C (ID 200) không liên quan → thứ tự A, B, C.
+- [x] Hai chuỗi không liên quan cùng giờ: thứ tự theo `publication_id` giảm dần, ổn định qua hai lần đọc.
+- [x] Ca `counts_the_latest_publication_kind_at_the_requested_target` hiện có vẫn đạt.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
