@@ -8,6 +8,8 @@ use rusqlite::params;
 
 use super::*;
 
+pub(super) mod session_day_totals;
+
 const UTC_MIDNIGHT: i64 = 1_767_312_000_000; // 2026-01-02 00:00 UTC
 const OFFSET_MIN: i32 = 7 * 60;
 const LOCAL_MIDNIGHT: i64 = UTC_MIDNIGHT - OFFSET_MIN as i64 * MINUTE_MS;
