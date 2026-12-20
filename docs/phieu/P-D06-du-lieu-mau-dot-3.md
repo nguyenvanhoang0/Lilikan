@@ -40,14 +40,14 @@ MHT-02.
 
 ## Tiến độ
 
-- [ ] Dữ liệu sáu mô-đun
-- [ ] Bộ thử dữ liệu (ID tham chiếu, mã thuộc danh mục, số lượng)
+- [x] Dữ liệu sáu mô-đun
+- [x] Bộ thử dữ liệu (ID tham chiếu, mã thuộc danh mục, số lượng)
 - [ ] Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Số lượng và các ca đặc biệt ở Mục tiêu có trong mẫu.
-- [ ] Bộ thử dữ liệu đỏ khi đổi một ID tham chiếu thành ID không có.
+- [x] Số lượng và các ca đặc biệt ở Mục tiêu có trong mẫu.
+- [x] Bộ thử dữ liệu đỏ khi đổi một ID tham chiếu thành ID không có.
 - [ ] `pnpm` lint, check, test và bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh.
 
 ## Không làm

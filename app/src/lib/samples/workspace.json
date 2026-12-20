@@ -321,6 +321,31 @@
       },
       "rev": "d3d7dde1-3d53-5908-93d9-2e8c6cc710d4",
       "resume_point": null
+    },
+    {
+      "doc_id": "f9c5cf8c-95dd-5850-8ebf-9ad70357ed5f",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "title": "Wind Wharf Bridge",
+      "language_tag": "en",
+      "rev": "47fe17c6-b70f-5102-983e-5e22a251c6e2",
+      "resume_point": null,
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p1"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Hanh heard the wind sweep across the Wind Wharf bridge. Old Sau was waiting by the last ferry."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "asset_items": [
@@ -345,6 +370,1491 @@
       "item_kind": "scene_missing_time",
       "target_id": "00000000-0000-0000-0000-000000000026",
       "target_kind": "tl_scene"
+    }
+  ],
+  "objects": [
+    {
+      "object_id": "b0909758-456c-44a9-bc86-bc15d72f01d4",
+      "kind": "chapter",
+      "owner_part": "n2",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "00000000-0000-0000-0000-000000000013",
+      "kind": "chapter",
+      "owner_part": "n2",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "00000000-0000-0000-0000-000000000014",
+      "kind": "doc",
+      "owner_part": "n3",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "f9c5cf8c-95dd-5850-8ebf-9ad70357ed5f",
+      "kind": "doc",
+      "owner_part": "n3",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "cfc0639d-8f04-434d-b515-0f73c2e09bdf",
+      "kind": "doc",
+      "owner_part": "n3",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000001",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "00000000-0000-0000-0000-000000000020",
+      "kind": "idea",
+      "owner_part": "m01_idea",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "2e853d02-e324-56fc-9937-d51094ab228e",
+      "kind": "idea",
+      "owner_part": "m01_idea",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "012fbcb6-102c-5249-beb8-e56c0604184c",
+      "kind": "idea",
+      "owner_part": "m01_idea",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "dc862fd7-85f9-53a3-91c3-2ab8709fc7b6",
+      "kind": "idea",
+      "owner_part": "m01_idea",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "ef90331a-1390-5560-8efd-9096bd9aa472",
+      "kind": "idea",
+      "owner_part": "m01_idea",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "58fb4811-67ef-51f9-9c31-cebb9399668d",
+      "kind": "idea",
+      "owner_part": "m01_idea",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "0f0818e7-5097-55ef-aac9-305b0b6f0570",
+      "kind": "idea",
+      "owner_part": "m01_idea",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "4cab4f09-a116-593c-8afd-926bc86196a4",
+      "kind": "idea",
+      "owner_part": "m01_idea",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "ffc77de1-d23c-5da6-b020-d80618d05783",
+      "kind": "idea",
+      "owner_part": "m01_idea",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000001",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "8323ef97-a21a-55e3-9400-cfdae90450af",
+      "kind": "idea",
+      "owner_part": "m01_idea",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000001",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "143dd7a2-5912-5dc4-ab67-9a1a35f65fb4",
+      "kind": "idea",
+      "owner_part": "m01_idea",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000001",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "101ff9dc-e480-5e55-86f9-48183e0f96c7",
+      "kind": "idea",
+      "owner_part": "m01_idea",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000001",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "00000000-0000-0000-0000-000000000021",
+      "kind": "wiki_profile",
+      "owner_part": "m02_wiki",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "00000000-0000-0000-0000-000000000022",
+      "kind": "wiki_profile",
+      "owner_part": "m02_wiki",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "00000000-0000-0000-0000-000000000023",
+      "kind": "wiki_profile",
+      "owner_part": "m02_wiki",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "4575de41-6393-5ae5-b6b8-d988a074c2d1",
+      "kind": "wiki_profile",
+      "owner_part": "m02_wiki",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "6555a091-c9f6-5541-bbf7-19b165bbb147",
+      "kind": "wiki_profile",
+      "owner_part": "m02_wiki",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000001",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "0aa470f1-f6a1-5f1f-8322-45648a8a91c5",
+      "kind": "wiki_profile",
+      "owner_part": "m02_wiki",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000001",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "00000000-0000-0000-0000-000000000026",
+      "kind": "tl_scene",
+      "owner_part": "m04_tl",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "5016f129-037f-5ea4-8cf5-f6f81511a92c",
+      "kind": "tl_scene",
+      "owner_part": "m04_tl",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "b1c361d7-be6a-5343-9266-a398a860d169",
+      "kind": "tl_scene",
+      "owner_part": "m04_tl",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "d70f076e-9e79-5b69-ad5e-c78d24b5a181",
+      "kind": "tl_scene",
+      "owner_part": "m04_tl",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "c0dda554-6e94-5af3-a1d5-bbaff79db3a0",
+      "kind": "tl_scene",
+      "owner_part": "m04_tl",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "ba65596c-e5e7-52b3-a944-553841ec681a",
+      "kind": "tl_scene",
+      "owner_part": "m04_tl",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "0f8f8115-0a4f-5865-bcdb-83f55e65c044",
+      "kind": "tl_scene",
+      "owner_part": "m04_tl",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "b2906d0e-79fa-5f4f-9b7d-f5a5ef64b4d7",
+      "kind": "tl_scene",
+      "owner_part": "m04_tl",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "00000000-0000-0000-0000-000000000015",
+      "kind": "doc_version",
+      "owner_part": "n4",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "6f9d0148-6a06-5d97-be91-b583846586a3",
+      "kind": "doc_version",
+      "owner_part": "n4",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "de0097d9-98fa-56c5-b4b3-14cabe2ce2e3",
+      "kind": "doc_version",
+      "owner_part": "n4",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "object_id": "00000000-0000-0000-0000-00000000002b",
+      "kind": "pub_target",
+      "owner_part": "m09_pub",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    }
+  ],
+  "ideas": [
+    {
+      "idea_id": "00000000-0000-0000-0000-000000000020",
+      "title": "Lá thư cha để lại",
+      "body_doc_id": null,
+      "status_code": "unused",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000,
+      "lifecycle_code": "new"
+    },
+    {
+      "idea_id": "2e853d02-e324-56fc-9937-d51094ab228e",
+      "title": "Ngọn đèn dưới chân cầu",
+      "body_doc_id": null,
+      "status_code": "unused",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000,
+      "lifecycle_code": "keep"
+    },
+    {
+      "idea_id": "012fbcb6-102c-5249-beb8-e56c0604184c",
+      "title": "Một chuyến đò cuối",
+      "body_doc_id": null,
+      "status_code": "unused",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000,
+      "lifecycle_code": "later"
+    },
+    {
+      "idea_id": "dc862fd7-85f9-53a3-91c3-2ab8709fc7b6",
+      "title": "Chiếc áo mưa của Hạnh",
+      "body_doc_id": null,
+      "status_code": "unused",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000,
+      "lifecycle_code": "new"
+    },
+    {
+      "idea_id": "ef90331a-1390-5560-8efd-9096bd9aa472",
+      "title": "Mùi bùn sau nước rút",
+      "body_doc_id": null,
+      "status_code": "unused",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000,
+      "lifecycle_code": "keep"
+    },
+    {
+      "idea_id": "58fb4811-67ef-51f9-9c31-cebb9399668d",
+      "title": "Câu hát của người gác bến",
+      "body_doc_id": null,
+      "status_code": "unused",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000,
+      "lifecycle_code": "later"
+    },
+    {
+      "idea_id": "0f0818e7-5097-55ef-aac9-305b0b6f0570",
+      "title": "Sổ nợ của tiệm tạp hóa",
+      "body_doc_id": null,
+      "status_code": "unused",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000,
+      "lifecycle_code": "new"
+    },
+    {
+      "idea_id": "4cab4f09-a116-593c-8afd-926bc86196a4",
+      "title": "Bản đồ vẽ trên giấy gói",
+      "body_doc_id": null,
+      "status_code": "unused",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000,
+      "lifecycle_code": "keep"
+    },
+    {
+      "idea_id": "ffc77de1-d23c-5da6-b020-d80618d05783",
+      "title": "Quán nhỏ mở trước bình minh",
+      "body_doc_id": null,
+      "status_code": "unused",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000,
+      "lifecycle_code": "later"
+    },
+    {
+      "idea_id": "8323ef97-a21a-55e3-9400-cfdae90450af",
+      "title": "Tiếng còi từ phía cửa sông",
+      "body_doc_id": null,
+      "status_code": "unused",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000,
+      "lifecycle_code": "new"
+    },
+    {
+      "idea_id": "143dd7a2-5912-5dc4-ab67-9a1a35f65fb4",
+      "title": "Tấm vé không ghi ngày",
+      "body_doc_id": null,
+      "status_code": "unused",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000,
+      "lifecycle_code": "keep"
+    },
+    {
+      "idea_id": "101ff9dc-e480-5e55-86f9-48183e0f96c7",
+      "title": "Lời hẹn sau mùa chướng",
+      "body_doc_id": null,
+      "status_code": "unused",
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000,
+      "lifecycle_code": "later"
+    }
+  ],
+  "idea_tags": [
+    {
+      "tag_id": "d7d9773e-4e94-5c49-8710-77022fb14056",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "name": "Nhân vật"
+    },
+    {
+      "tag_id": "ee4d6249-ac0a-5bdb-b7b6-6d49a73f062f",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "name": "Bến sông"
+    },
+    {
+      "tag_id": "2a5cf474-7c95-57ed-b6e5-ec6bec97d309",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "name": "Chi tiết"
+    },
+    {
+      "tag_id": "f40febd4-db4d-5819-9cd9-d6a80c5bc68e",
+      "scope_id": "00000000-0000-0000-0000-000000000001",
+      "name": "Nhân vật"
+    },
+    {
+      "tag_id": "6ade4157-c12f-5e36-9405-67c5527c7ac0",
+      "scope_id": "00000000-0000-0000-0000-000000000001",
+      "name": "Bến sông"
+    },
+    {
+      "tag_id": "2ea4d238-99c8-530f-82e2-0b5edb27dceb",
+      "scope_id": "00000000-0000-0000-0000-000000000001",
+      "name": "Chi tiết"
+    }
+  ],
+  "idea_tag_links": [
+    {
+      "idea_id": "00000000-0000-0000-0000-000000000020",
+      "tag_id": "d7d9773e-4e94-5c49-8710-77022fb14056"
+    },
+    {
+      "idea_id": "2e853d02-e324-56fc-9937-d51094ab228e",
+      "tag_id": "ee4d6249-ac0a-5bdb-b7b6-6d49a73f062f"
+    },
+    {
+      "idea_id": "012fbcb6-102c-5249-beb8-e56c0604184c",
+      "tag_id": "2a5cf474-7c95-57ed-b6e5-ec6bec97d309"
+    },
+    {
+      "idea_id": "dc862fd7-85f9-53a3-91c3-2ab8709fc7b6",
+      "tag_id": "d7d9773e-4e94-5c49-8710-77022fb14056"
+    },
+    {
+      "idea_id": "ef90331a-1390-5560-8efd-9096bd9aa472",
+      "tag_id": "ee4d6249-ac0a-5bdb-b7b6-6d49a73f062f"
+    },
+    {
+      "idea_id": "58fb4811-67ef-51f9-9c31-cebb9399668d",
+      "tag_id": "2a5cf474-7c95-57ed-b6e5-ec6bec97d309"
+    },
+    {
+      "idea_id": "0f0818e7-5097-55ef-aac9-305b0b6f0570",
+      "tag_id": "d7d9773e-4e94-5c49-8710-77022fb14056"
+    },
+    {
+      "idea_id": "4cab4f09-a116-593c-8afd-926bc86196a4",
+      "tag_id": "ee4d6249-ac0a-5bdb-b7b6-6d49a73f062f"
+    },
+    {
+      "idea_id": "ffc77de1-d23c-5da6-b020-d80618d05783",
+      "tag_id": "2ea4d238-99c8-530f-82e2-0b5edb27dceb"
+    },
+    {
+      "idea_id": "8323ef97-a21a-55e3-9400-cfdae90450af",
+      "tag_id": "f40febd4-db4d-5819-9cd9-d6a80c5bc68e"
+    },
+    {
+      "idea_id": "143dd7a2-5912-5dc4-ab67-9a1a35f65fb4",
+      "tag_id": "6ade4157-c12f-5e36-9405-67c5527c7ac0"
+    },
+    {
+      "idea_id": "101ff9dc-e480-5e55-86f9-48183e0f96c7",
+      "tag_id": "2ea4d238-99c8-530f-82e2-0b5edb27dceb"
+    }
+  ],
+  "idea_uses": [
+    {
+      "use_id": "00000000-0000-0000-0000-0000000000f6",
+      "idea_id": "00000000-0000-0000-0000-000000000020",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "target_id": "00000000-0000-0000-0000-000000000013",
+      "target_kind": "chapter",
+      "use_code": "used",
+      "anchor_id": null,
+      "binding_no": null,
+      "operation_id": "00000000-0000-0000-0000-0000000000f7",
+      "created_utc_ms": 1796180400000,
+      "detached_utc_ms": null,
+      "was_used": 1
+    },
+    {
+      "use_id": "43f4209e-aa5b-53fd-b5ed-99d9c5807ae2",
+      "idea_id": "2e853d02-e324-56fc-9937-d51094ab228e",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "target_id": "00000000-0000-0000-0000-000000000026",
+      "target_kind": "tl_scene",
+      "use_code": "used",
+      "anchor_id": null,
+      "binding_no": null,
+      "operation_id": "6bd4fc1a-7a5a-5896-ac2d-7e3f53d4d0d4",
+      "created_utc_ms": 1796180400000,
+      "detached_utc_ms": null,
+      "was_used": 1
+    },
+    {
+      "use_id": "a12303fe-c68c-5c33-b576-ee93da2d5f45",
+      "idea_id": "012fbcb6-102c-5249-beb8-e56c0604184c",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "target_id": "00000000-0000-0000-0000-000000000014",
+      "target_kind": "doc",
+      "use_code": "used",
+      "anchor_id": null,
+      "binding_no": null,
+      "operation_id": "527cf210-a6e2-51a5-95c5-ae0d0db9d6db",
+      "created_utc_ms": 1796180400000,
+      "detached_utc_ms": null,
+      "was_used": 1
+    },
+    {
+      "use_id": "670b8aa6-8438-500d-aed8-f792b83b9c32",
+      "idea_id": "dc862fd7-85f9-53a3-91c3-2ab8709fc7b6",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "target_id": "00000000-0000-0000-0000-000000000013",
+      "target_kind": "chapter",
+      "use_code": "planned",
+      "anchor_id": null,
+      "binding_no": null,
+      "operation_id": "838fbaf4-7b5b-5116-95d9-62d5d5f5e210",
+      "created_utc_ms": 1796180400000,
+      "detached_utc_ms": null,
+      "was_used": 0
+    },
+    {
+      "use_id": "72aa215a-e96d-535d-b3a8-402bbf60e7dd",
+      "idea_id": "ffc77de1-d23c-5da6-b020-d80618d05783",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "target_id": "00000000-0000-0000-0000-000000000026",
+      "target_kind": "tl_scene",
+      "use_code": "reference",
+      "anchor_id": null,
+      "binding_no": null,
+      "operation_id": "4e71d970-b53e-5b1e-9b21-e63e846bdab1",
+      "created_utc_ms": 1796180400000,
+      "detached_utc_ms": null,
+      "was_used": 0
+    },
+    {
+      "use_id": "37e005f4-1b9e-50c6-adda-32ee4d78bc79",
+      "idea_id": "8323ef97-a21a-55e3-9400-cfdae90450af",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "target_id": "00000000-0000-0000-0000-000000000014",
+      "target_kind": "doc",
+      "use_code": "reference",
+      "anchor_id": null,
+      "binding_no": null,
+      "operation_id": "c0ddac82-8291-5bee-8d70-a123dfc33526",
+      "created_utc_ms": 1796180400000,
+      "detached_utc_ms": null,
+      "was_used": 0
+    }
+  ],
+  "wiki_profiles": [
+    {
+      "profile_id": "00000000-0000-0000-0000-000000000021",
+      "title": "Hạnh",
+      "summary": "Trở về Bến Gió tìm lá thư cha để lại.",
+      "body_doc_id": null,
+      "cover_asset_id": null,
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "profile_id": "00000000-0000-0000-0000-000000000022",
+      "title": "Ông Sáu",
+      "summary": "Người giữ chuyến đò cuối ngày.",
+      "body_doc_id": null,
+      "cover_asset_id": null,
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "profile_id": "00000000-0000-0000-0000-000000000023",
+      "title": "Bến Gió",
+      "summary": "Bến đò cạnh cửa sông, nơi người làng chờ triều xuống.",
+      "body_doc_id": null,
+      "cover_asset_id": null,
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "profile_id": "4575de41-6393-5ae5-b6b8-d988a074c2d1",
+      "title": "Sáu lái đò",
+      "summary": "Hồ sơ cũ của Ông Sáu.",
+      "body_doc_id": null,
+      "cover_asset_id": null,
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "profile_id": "6555a091-c9f6-5541-bbf7-19b165bbb147",
+      "title": "Đèn bão",
+      "summary": "Chiếc đèn dầu có chụp kính chắn gió.",
+      "body_doc_id": null,
+      "cover_asset_id": null,
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    },
+    {
+      "profile_id": "0aa470f1-f6a1-5f1f-8322-45648a8a91c5",
+      "title": "Gió chướng",
+      "summary": "Tên người làng gọi luồng gió thổi từ biển vào.",
+      "body_doc_id": null,
+      "cover_asset_id": null,
+      "created_utc_ms": 1796083200000,
+      "updated_utc_ms": 1796479200000
+    }
+  ],
+  "wiki_profile_types": [
+    {
+      "profile_id": "00000000-0000-0000-0000-000000000021",
+      "type_code": "character"
+    },
+    {
+      "profile_id": "00000000-0000-0000-0000-000000000022",
+      "type_code": "character"
+    },
+    {
+      "profile_id": "00000000-0000-0000-0000-000000000023",
+      "type_code": "place"
+    },
+    {
+      "profile_id": "4575de41-6393-5ae5-b6b8-d988a074c2d1",
+      "type_code": "character"
+    },
+    {
+      "profile_id": "6555a091-c9f6-5541-bbf7-19b165bbb147",
+      "type_code": "item"
+    },
+    {
+      "profile_id": "0aa470f1-f6a1-5f1f-8322-45648a8a91c5",
+      "type_code": "term"
+    }
+  ],
+  "wiki_names": [
+    {
+      "name_id": "00000000-0000-0000-0000-0000000000f3",
+      "profile_id": "00000000-0000-0000-0000-000000000022",
+      "language_tag": "vi",
+      "name_text": "ông lái đò",
+      "name_role": "alias",
+      "review_code": "confirmed"
+    },
+    {
+      "name_id": "8a9b648c-eb86-51df-ab47-616a52a1c121",
+      "profile_id": "0aa470f1-f6a1-5f1f-8322-45648a8a91c5",
+      "language_tag": "vi",
+      "name_text": "gió mùa ngoài cửa biển",
+      "name_role": "alias",
+      "review_code": "confirmed"
+    }
+  ],
+  "wiki_merges": [
+    {
+      "merge_id": "6cc8cdf8-67bf-580c-a4a5-42af55892cc2",
+      "kept_profile_id": "00000000-0000-0000-0000-000000000022",
+      "merged_profile_id": "4575de41-6393-5ae5-b6b8-d988a074c2d1",
+      "field_choices": "{}",
+      "moved_links": "{\"wiki_attribute_refs\":[],\"replaced_attribute\":null}",
+      "dropped": "[]",
+      "merged_utc_ms": 1796270400000,
+      "undone_utc_ms": null
+    }
+  ],
+  "wiki_redirects": [
+    {
+      "from_profile_id": "4575de41-6393-5ae5-b6b8-d988a074c2d1",
+      "to_profile_id": "00000000-0000-0000-0000-000000000022",
+      "merge_id": "6cc8cdf8-67bf-580c-a4a5-42af55892cc2"
+    }
+  ],
+  "tl_timelines": [
+    {
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "timeline_id": "1ee01e50-175e-5696-abaa-6f2fab57936a",
+      "timeline_kind": "story",
+      "name": "Mùa gió chướng"
+    }
+  ],
+  "tl_scenes": [
+    {
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "scene_id": "00000000-0000-0000-0000-000000000026",
+      "timeline_id": "1ee01e50-175e-5696-abaa-6f2fab57936a",
+      "title": "Đêm trước khi đi",
+      "summary": "Hạnh tìm được phong thư trong chiếc rương.",
+      "planning_code": "written",
+      "volume_id": "00000000-0000-0000-0000-000000000012",
+      "type_code": "info",
+      "lane_id": null,
+      "plan_sort_key": "a",
+      "created_utc_ms": 1796101200000
+    },
+    {
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "scene_id": "5016f129-037f-5ea4-8cf5-f6f81511a92c",
+      "timeline_id": "1ee01e50-175e-5696-abaa-6f2fab57936a",
+      "title": "Chờ nước xuống",
+      "summary": "Hạnh đợi con nước ở đầu cầu.",
+      "planning_code": "planned",
+      "volume_id": "00000000-0000-0000-0000-000000000012",
+      "type_code": "rest",
+      "lane_id": null,
+      "plan_sort_key": "b",
+      "created_utc_ms": 1796101200000
+    },
+    {
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "scene_id": "b1c361d7-be6a-5343-9266-a398a860d169",
+      "timeline_id": "1ee01e50-175e-5696-abaa-6f2fab57936a",
+      "title": "Gặp ông lái đò",
+      "summary": "Ông Sáu kể về chuyến đò muộn.",
+      "planning_code": "planned",
+      "volume_id": "00000000-0000-0000-0000-000000000012",
+      "type_code": "dialogue",
+      "lane_id": null,
+      "plan_sort_key": "c",
+      "created_utc_ms": 1796101200000
+    },
+    {
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "scene_id": "d70f076e-9e79-5b69-ad5e-c78d24b5a181",
+      "timeline_id": "1ee01e50-175e-5696-abaa-6f2fab57936a",
+      "title": "Nước dâng dưới cầu",
+      "summary": "Chiếc thuyền va vào chân cầu.",
+      "planning_code": "planned",
+      "volume_id": "00000000-0000-0000-0000-000000000012",
+      "type_code": "action",
+      "lane_id": null,
+      "plan_sort_key": "d",
+      "created_utc_ms": 1796101200000
+    },
+    {
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "scene_id": "c0dda554-6e94-5af3-a1d5-bbaff79db3a0",
+      "timeline_id": "1ee01e50-175e-5696-abaa-6f2fab57936a",
+      "title": "Lời hẹn ở bến",
+      "summary": "Hạnh mở bức thư trước khi trời sáng.",
+      "planning_code": "planned",
+      "volume_id": "00000000-0000-0000-0000-000000000012",
+      "type_code": "dialogue",
+      "lane_id": null,
+      "plan_sort_key": "e",
+      "created_utc_ms": 1796101200000
+    },
+    {
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "scene_id": "ba65596c-e5e7-52b3-a944-553841ec681a",
+      "timeline_id": "1ee01e50-175e-5696-abaa-6f2fab57936a",
+      "title": "Đèn tắt bên sông",
+      "summary": "Ông Sáu trở lại quán khi chuyến đò đã qua.",
+      "planning_code": "planned",
+      "volume_id": "00000000-0000-0000-0000-000000000012",
+      "type_code": "transition",
+      "lane_id": null,
+      "plan_sort_key": "f",
+      "created_utc_ms": 1796101200000
+    },
+    {
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "scene_id": "0f8f8115-0a4f-5865-bcdb-83f55e65c044",
+      "timeline_id": "1ee01e50-175e-5696-abaa-6f2fab57936a",
+      "title": "Tiếng còi ngoài cửa biển",
+      "summary": "Một tiếng còi cắt ngang tiếng gió.",
+      "planning_code": "planned",
+      "volume_id": null,
+      "type_code": "transition",
+      "lane_id": null,
+      "plan_sort_key": "g",
+      "created_utc_ms": 1796101200000
+    },
+    {
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "scene_id": "b2906d0e-79fa-5f4f-9b7d-f5a5ef64b4d7",
+      "timeline_id": "1ee01e50-175e-5696-abaa-6f2fab57936a",
+      "title": "Chuyện cũ trong quán",
+      "summary": "Một người khách nhớ lại mùa nước lớn.",
+      "planning_code": "planned",
+      "volume_id": null,
+      "type_code": "flashback",
+      "lane_id": null,
+      "plan_sort_key": "h",
+      "created_utc_ms": 1796101200000
+    }
+  ],
+  "tl_arcs": [
+    {
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "arc_id": "333b7a6f-16a5-574b-a286-0eefa5fc26ba",
+      "title": "Lá thư cha để lại",
+      "color": null,
+      "open_mark": null,
+      "close_mark": null
+    }
+  ],
+  "tl_arc_members": [
+    {
+      "member_id": "e14811bd-807c-515e-8aef-be725e42d493",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "arc_id": "333b7a6f-16a5-574b-a286-0eefa5fc26ba",
+      "scene_id": "00000000-0000-0000-0000-000000000026",
+      "chapter_id": null,
+      "sort": 0
+    },
+    {
+      "member_id": "d9f00a3b-1a70-5d98-aa19-52d8164ed96d",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "arc_id": "333b7a6f-16a5-574b-a286-0eefa5fc26ba",
+      "scene_id": "b1c361d7-be6a-5343-9266-a398a860d169",
+      "chapter_id": null,
+      "sort": 1
+    },
+    {
+      "member_id": "346af1e8-cd03-5a3e-9045-3188c5065f61",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "arc_id": "333b7a6f-16a5-574b-a286-0eefa5fc26ba",
+      "scene_id": "c0dda554-6e94-5af3-a1d5-bbaff79db3a0",
+      "chapter_id": null,
+      "sort": 2
+    }
+  ],
+  "tl_mentions": [
+    {
+      "mention_id": "00000000-0000-0000-0000-0000000000fa",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "subject_id": "00000000-0000-0000-0000-000000000022",
+      "subject_kind": "wiki_profile",
+      "mention_code": "present",
+      "chapter_id": null,
+      "scene_id": "00000000-0000-0000-0000-000000000026",
+      "scene_part_id": null,
+      "anchor_id": null,
+      "binding_no": null,
+      "confirm_code": "confirmed"
+    }
+  ],
+  "act_sessions": [
+    {
+      "session_id": "52755191-7eba-586f-bf4c-a658bfc2590e",
+      "usage_session_id": null,
+      "session_kind": "writing",
+      "source_code": "auto",
+      "started_utc_ms": 1796087400000,
+      "ended_utc_ms": 1796088720000,
+      "local_day": "2026-12-01",
+      "tz_offset_min": 420,
+      "rule_version": 1,
+      "end_reason": "closed",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "doc_id": "00000000-0000-0000-0000-000000000014"
+    },
+    {
+      "session_id": "8b2cdd56-0eae-508b-82b6-bbe10c94320e",
+      "usage_session_id": null,
+      "session_kind": "writing",
+      "source_code": "auto",
+      "started_utc_ms": 1796127000000,
+      "ended_utc_ms": 1796128560000,
+      "local_day": "2026-12-01",
+      "tz_offset_min": 420,
+      "rule_version": 1,
+      "end_reason": "closed",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "doc_id": "00000000-0000-0000-0000-000000000014"
+    },
+    {
+      "session_id": "ffc62c33-2f46-5a4e-8632-a2ae975673ee",
+      "usage_session_id": null,
+      "session_kind": "writing",
+      "source_code": "auto",
+      "started_utc_ms": 1796172000000,
+      "ended_utc_ms": 1796173860000,
+      "local_day": "2026-12-02",
+      "tz_offset_min": 420,
+      "rule_version": 1,
+      "end_reason": "closed",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "doc_id": "00000000-0000-0000-0000-000000000014"
+    },
+    {
+      "session_id": "fcf9ca4c-063d-5748-b0aa-bf38dd1060a8",
+      "usage_session_id": null,
+      "session_kind": "writing",
+      "source_code": "auto",
+      "started_utc_ms": 1796217600000,
+      "ended_utc_ms": 1796218620000,
+      "local_day": "2026-12-02",
+      "tz_offset_min": 420,
+      "rule_version": 1,
+      "end_reason": "closed",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "doc_id": "00000000-0000-0000-0000-000000000014"
+    },
+    {
+      "session_id": "2adac07d-695c-5fd2-94ff-01434cec080d",
+      "usage_session_id": null,
+      "session_kind": "writing",
+      "source_code": "auto",
+      "started_utc_ms": 1796263500000,
+      "ended_utc_ms": 1796265600000,
+      "local_day": "2026-12-03",
+      "tz_offset_min": 420,
+      "rule_version": 1,
+      "end_reason": "closed",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "doc_id": "00000000-0000-0000-0000-000000000014"
+    },
+    {
+      "session_id": "ed3649f2-af6a-5712-a79b-5e786ab11c34",
+      "usage_session_id": null,
+      "session_kind": "writing",
+      "source_code": "auto",
+      "started_utc_ms": 1796316480000,
+      "ended_utc_ms": 1796317980000,
+      "local_day": "2026-12-03",
+      "tz_offset_min": 420,
+      "rule_version": 1,
+      "end_reason": "closed",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "doc_id": "00000000-0000-0000-0000-000000000014"
+    },
+    {
+      "session_id": "7e9dd2c7-1463-5265-8bb3-6bd21cb1c89b",
+      "usage_session_id": null,
+      "session_kind": "writing",
+      "source_code": "auto",
+      "started_utc_ms": 1796347800000,
+      "ended_utc_ms": 1796349300000,
+      "local_day": "2026-12-04",
+      "tz_offset_min": 420,
+      "rule_version": 1,
+      "end_reason": "closed",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "doc_id": "00000000-0000-0000-0000-000000000014"
+    },
+    {
+      "session_id": "2b710a0e-c02c-5bfc-a05d-a6561c5e04d8",
+      "usage_session_id": null,
+      "session_kind": "writing",
+      "source_code": "auto",
+      "started_utc_ms": 1796383800000,
+      "ended_utc_ms": 1796385660000,
+      "local_day": "2026-12-04",
+      "tz_offset_min": 420,
+      "rule_version": 1,
+      "end_reason": "closed",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "doc_id": "00000000-0000-0000-0000-000000000014"
+    },
+    {
+      "session_id": "5ac30c66-2e4a-5d03-b114-1394f9dbe338",
+      "usage_session_id": null,
+      "session_kind": "writing",
+      "source_code": "auto",
+      "started_utc_ms": 1796440500000,
+      "ended_utc_ms": 1796442480000,
+      "local_day": "2026-12-05",
+      "tz_offset_min": 420,
+      "rule_version": 1,
+      "end_reason": "closed",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "doc_id": "00000000-0000-0000-0000-000000000014"
+    },
+    {
+      "session_id": "3c4cdd54-9706-5e56-93e3-d7df495f63b1",
+      "usage_session_id": null,
+      "session_kind": "writing",
+      "source_code": "auto",
+      "started_utc_ms": 1796475600000,
+      "ended_utc_ms": 1796477040000,
+      "local_day": "2026-12-05",
+      "tz_offset_min": 420,
+      "rule_version": 1,
+      "end_reason": "closed",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "doc_id": "00000000-0000-0000-0000-000000000014"
+    }
+  ],
+  "act_spans": [
+    {
+      "session_id": "52755191-7eba-586f-bf4c-a658bfc2590e",
+      "span_no": 1,
+      "start_utc_ms": 1796087400000,
+      "end_utc_ms": 1796088720000,
+      "measured_ms": 1320000,
+      "tz_offset_min": 420,
+      "area_code": "editor",
+      "activity_code": "writing",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "doc_id": "00000000-0000-0000-0000-000000000014"
+    },
+    {
+      "session_id": "8b2cdd56-0eae-508b-82b6-bbe10c94320e",
+      "span_no": 1,
+      "start_utc_ms": 1796127000000,
+      "end_utc_ms": 1796128560000,
+      "measured_ms": 1560000,
+      "tz_offset_min": 420,
+      "area_code": "editor",
+      "activity_code": "writing",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "doc_id": "00000000-0000-0000-0000-000000000014"
+    },
+    {
+      "session_id": "ffc62c33-2f46-5a4e-8632-a2ae975673ee",
+      "span_no": 1,
+      "start_utc_ms": 1796172000000,
+      "end_utc_ms": 1796173860000,
+      "measured_ms": 1860000,
+      "tz_offset_min": 420,
+      "area_code": "editor",
+      "activity_code": "writing",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "doc_id": "00000000-0000-0000-0000-000000000014"
+    },
+    {
+      "session_id": "fcf9ca4c-063d-5748-b0aa-bf38dd1060a8",
+      "span_no": 1,
+      "start_utc_ms": 1796217600000,
+      "end_utc_ms": 1796218620000,
+      "measured_ms": 1020000,
+      "tz_offset_min": 420,
+      "area_code": "editor",
+      "activity_code": "writing",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "doc_id": "00000000-0000-0000-0000-000000000014"
+    },
+    {
+      "session_id": "2adac07d-695c-5fd2-94ff-01434cec080d",
+      "span_no": 1,
+      "start_utc_ms": 1796263500000,
+      "end_utc_ms": 1796265600000,
+      "measured_ms": 2100000,
+      "tz_offset_min": 420,
+      "area_code": "editor",
+      "activity_code": "writing",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "doc_id": "00000000-0000-0000-0000-000000000014"
+    },
+    {
+      "session_id": "ed3649f2-af6a-5712-a79b-5e786ab11c34",
+      "span_no": 1,
+      "start_utc_ms": 1796316480000,
+      "end_utc_ms": 1796317200000,
+      "measured_ms": 720000,
+      "tz_offset_min": 420,
+      "area_code": "editor",
+      "activity_code": "writing",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "doc_id": "00000000-0000-0000-0000-000000000014"
+    },
+    {
+      "session_id": "ed3649f2-af6a-5712-a79b-5e786ab11c34",
+      "span_no": 2,
+      "start_utc_ms": 1796317200000,
+      "end_utc_ms": 1796317980000,
+      "measured_ms": 780000,
+      "tz_offset_min": 420,
+      "area_code": "editor",
+      "activity_code": "writing",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "doc_id": "00000000-0000-0000-0000-000000000014"
+    },
+    {
+      "session_id": "7e9dd2c7-1463-5265-8bb3-6bd21cb1c89b",
+      "span_no": 1,
+      "start_utc_ms": 1796347800000,
+      "end_utc_ms": 1796349300000,
+      "measured_ms": 1500000,
+      "tz_offset_min": 420,
+      "area_code": "editor",
+      "activity_code": "writing",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "doc_id": "00000000-0000-0000-0000-000000000014"
+    },
+    {
+      "session_id": "2b710a0e-c02c-5bfc-a05d-a6561c5e04d8",
+      "span_no": 1,
+      "start_utc_ms": 1796383800000,
+      "end_utc_ms": 1796385660000,
+      "measured_ms": 1860000,
+      "tz_offset_min": 420,
+      "area_code": "editor",
+      "activity_code": "writing",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "doc_id": "00000000-0000-0000-0000-000000000014"
+    },
+    {
+      "session_id": "5ac30c66-2e4a-5d03-b114-1394f9dbe338",
+      "span_no": 1,
+      "start_utc_ms": 1796440500000,
+      "end_utc_ms": 1796442480000,
+      "measured_ms": 1980000,
+      "tz_offset_min": 420,
+      "area_code": "editor",
+      "activity_code": "writing",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "doc_id": "00000000-0000-0000-0000-000000000014"
+    },
+    {
+      "session_id": "3c4cdd54-9706-5e56-93e3-d7df495f63b1",
+      "span_no": 1,
+      "start_utc_ms": 1796475600000,
+      "end_utc_ms": 1796477040000,
+      "measured_ms": 1440000,
+      "tz_offset_min": 420,
+      "area_code": "editor",
+      "activity_code": "writing",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "doc_id": "00000000-0000-0000-0000-000000000014"
+    }
+  ],
+  "journey_manual_entries": [
+    {
+      "entry_id": "bb56f14e-a7af-5f51-ad50-c6c445f25523",
+      "day": "2026-12-05",
+      "minutes": 20,
+      "work_kind": "writing",
+      "scope_kind": "story",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "note": "Phác dàn ý trên giấy ở quán bên bến.",
+      "created_utc_ms": 1796466000000
+    }
+  ],
+  "chapter_docs": [
+    {
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "chapter_id": "00000000-0000-0000-0000-000000000013",
+      "doc_id": "00000000-0000-0000-0000-000000000014",
+      "role_code": "main",
+      "position": 0
+    },
+    {
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "chapter_id": "00000000-0000-0000-0000-000000000013",
+      "doc_id": "f9c5cf8c-95dd-5850-8ebf-9ad70357ed5f",
+      "role_code": "translation",
+      "position": 1
+    }
+  ],
+  "doc_versions": [
+    {
+      "version_id": "00000000-0000-0000-0000-000000000015",
+      "doc_id": "00000000-0000-0000-0000-000000000014",
+      "version_no": 1,
+      "label": "v1",
+      "source_revision_id": null,
+      "created_utc_ms": 1796083200000
+    },
+    {
+      "version_id": "6f9d0148-6a06-5d97-be91-b583846586a3",
+      "doc_id": "f9c5cf8c-95dd-5850-8ebf-9ad70357ed5f",
+      "version_no": 1,
+      "label": "v1",
+      "source_revision_id": null,
+      "created_utc_ms": 1796173200000
+    },
+    {
+      "version_id": "de0097d9-98fa-56c5-b4b3-14cabe2ce2e3",
+      "doc_id": "f9c5cf8c-95dd-5850-8ebf-9ad70357ed5f",
+      "version_no": 2,
+      "label": "v2",
+      "source_revision_id": "fed317b6-7b2e-5376-88fb-a91e412c8148",
+      "created_utc_ms": 1796259600000
+    }
+  ],
+  "doc_revisions": [
+    {
+      "revision_id": "00000000-0000-0000-0000-000000000016",
+      "doc_id": "00000000-0000-0000-0000-000000000014",
+      "version_id": "00000000-0000-0000-0000-000000000015",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "content_key": "1:e645d0f3435cd35a4659b81d61bb7eb3467727992431bda42231995e1ab24553",
+      "parent_revision_id": null,
+      "save_kind": "manual",
+      "is_content_write": 1,
+      "saved_utc_ms": 1796083200000
+    },
+    {
+      "revision_id": "fed317b6-7b2e-5376-88fb-a91e412c8148",
+      "doc_id": "f9c5cf8c-95dd-5850-8ebf-9ad70357ed5f",
+      "version_id": "6f9d0148-6a06-5d97-be91-b583846586a3",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "content_key": "1:af92b0840d69541c556589943a5694a7e694197aebfd58aa64ba0cb0076410c8",
+      "parent_revision_id": null,
+      "save_kind": "manual",
+      "is_content_write": 1,
+      "saved_utc_ms": 1796173200000
+    },
+    {
+      "revision_id": "47fe17c6-b70f-5102-983e-5e22a251c6e2",
+      "doc_id": "f9c5cf8c-95dd-5850-8ebf-9ad70357ed5f",
+      "version_id": "de0097d9-98fa-56c5-b4b3-14cabe2ce2e3",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "content_key": "1:da63b692722ab794bfdb074858dbcf3f77159e78b8fd66f409d67bbe721b0e1e",
+      "parent_revision_id": "fed317b6-7b2e-5376-88fb-a91e412c8148",
+      "save_kind": "manual",
+      "is_content_write": 1,
+      "saved_utc_ms": 1796259600000
+    },
+    {
+      "revision_id": "c0641036-7807-56ed-9af3-00393173fe57",
+      "doc_id": "00000000-0000-0000-0000-000000000014",
+      "version_id": "00000000-0000-0000-0000-000000000015",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "content_key": "1:38f083573de3ade030a06241a23018103eb30fb6f4c49ba4bf666d6b721c5aa9",
+      "parent_revision_id": "00000000-0000-0000-0000-000000000016",
+      "save_kind": "manual",
+      "is_content_write": 1,
+      "saved_utc_ms": 1796342400000
+    }
+  ],
+  "content_blobs": [
+    {
+      "content_key": "1:e645d0f3435cd35a4659b81d61bb7eb3467727992431bda42231995e1ab24553",
+      "schema_version": 1,
+      "sha256": "e645d0f3435cd35a4659b81d61bb7eb3467727992431bda42231995e1ab24553",
+      "codec": "none",
+      "raw_bytes": 288,
+      "stored_bytes": 288,
+      "payload": "{\"content\":[{\"attrs\":{\"id\":\"p1\"},\"content\":[{\"text\":\"Hạnh nghe tiếng mái chèo chạm thành ghe ở Bến Gió.\",\"type\":\"text\"}],\"type\":\"paragraph\"},{\"content\":[{\"text\":\"At Wind Wharf, Hạnh heard an oar tap the side of the boat.\",\"type\":\"text\"}],\"type\":\"paragraph\"}],\"type\":\"doc\"}"
+    },
+    {
+      "content_key": "1:af92b0840d69541c556589943a5694a7e694197aebfd58aa64ba0cb0076410c8",
+      "schema_version": 1,
+      "sha256": "af92b0840d69541c556589943a5694a7e694197aebfd58aa64ba0cb0076410c8",
+      "codec": "none",
+      "raw_bytes": 166,
+      "stored_bytes": 166,
+      "payload": "{\"content\":[{\"attrs\":{\"id\":\"p1\"},\"content\":[{\"text\":\"Hanh heard the wind on the bridge. Old Sau was waiting below.\",\"type\":\"text\"}],\"type\":\"paragraph\"}],\"type\":\"doc\"}"
+    },
+    {
+      "content_key": "1:da63b692722ab794bfdb074858dbcf3f77159e78b8fd66f409d67bbe721b0e1e",
+      "schema_version": 1,
+      "sha256": "da63b692722ab794bfdb074858dbcf3f77159e78b8fd66f409d67bbe721b0e1e",
+      "codec": "none",
+      "raw_bytes": 199,
+      "stored_bytes": 199,
+      "payload": "{\"content\":[{\"attrs\":{\"id\":\"p1\"},\"content\":[{\"text\":\"Hanh heard the wind sweep across the Wind Wharf bridge. Old Sau was waiting by the last ferry.\",\"type\":\"text\"}],\"type\":\"paragraph\"}],\"type\":\"doc\"}"
+    },
+    {
+      "content_key": "1:38f083573de3ade030a06241a23018103eb30fb6f4c49ba4bf666d6b721c5aa9",
+      "schema_version": 1,
+      "sha256": "38f083573de3ade030a06241a23018103eb30fb6f4c49ba4bf666d6b721c5aa9",
+      "codec": "none",
+      "raw_bytes": 322,
+      "stored_bytes": 322,
+      "payload": "{\"content\":[{\"attrs\":{\"id\":\"p1\"},\"content\":[{\"text\":\"Hạnh nghe tiếng mái chèo chạm thành ghe ở Bến Gió. Cô cất lá thư vào túi áo.\",\"type\":\"text\"}],\"type\":\"paragraph\"},{\"content\":[{\"text\":\"At Wind Wharf, Hạnh heard an oar tap the side of the boat.\",\"type\":\"text\"}],\"type\":\"paragraph\"}],\"type\":\"doc\"}"
+    }
+  ],
+  "doc_version_tips": [
+    {
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "doc_id": "00000000-0000-0000-0000-000000000014",
+      "version_id": "00000000-0000-0000-0000-000000000015",
+      "revision_id": "c0641036-7807-56ed-9af3-00393173fe57"
+    },
+    {
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "doc_id": "f9c5cf8c-95dd-5850-8ebf-9ad70357ed5f",
+      "version_id": "6f9d0148-6a06-5d97-be91-b583846586a3",
+      "revision_id": "fed317b6-7b2e-5376-88fb-a91e412c8148"
+    },
+    {
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "doc_id": "f9c5cf8c-95dd-5850-8ebf-9ad70357ed5f",
+      "version_id": "de0097d9-98fa-56c5-b4b3-14cabe2ce2e3",
+      "revision_id": "47fe17c6-b70f-5102-983e-5e22a251c6e2"
+    }
+  ],
+  "tr_sources": [
+    {
+      "source_binding_id": "d21476dd-2449-5454-91cd-f713ee91ea0d",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "translated_doc_id": "f9c5cf8c-95dd-5850-8ebf-9ad70357ed5f",
+      "translated_version_id": "6f9d0148-6a06-5d97-be91-b583846586a3",
+      "source_doc_id": "00000000-0000-0000-0000-000000000014",
+      "source_revision_id": "c0641036-7807-56ed-9af3-00393173fe57",
+      "external_source_ref": null,
+      "active": 1,
+      "confirmed_utc_ms": 1796432400000
+    },
+    {
+      "source_binding_id": "2206bb18-7b61-596a-9eca-bfbe828217cf",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "translated_doc_id": "f9c5cf8c-95dd-5850-8ebf-9ad70357ed5f",
+      "translated_version_id": "de0097d9-98fa-56c5-b4b3-14cabe2ce2e3",
+      "source_doc_id": "00000000-0000-0000-0000-000000000014",
+      "source_revision_id": "00000000-0000-0000-0000-000000000016",
+      "external_source_ref": null,
+      "active": 1,
+      "confirmed_utc_ms": 1796261400000
+    }
+  ],
+  "pub_targets": [
+    {
+      "target_id": "00000000-0000-0000-0000-00000000002b",
+      "story_id": "00000000-0000-0000-0000-000000000010",
+      "name": "Trang tác giả",
+      "platform_code": null,
+      "is_default": 1,
+      "created_utc_ms": 1796083200000
+    }
+  ],
+  "pub_records": [
+    {
+      "publication_id": "00000000-0000-0000-0000-0000000000e6",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "chapter_id": "00000000-0000-0000-0000-000000000013",
+      "target_id": "00000000-0000-0000-0000-00000000002b",
+      "edition_id": null,
+      "language_tag": "vi",
+      "record_kind": "publish",
+      "replaces_publication_id": null,
+      "published_utc_ms": 1796122800000,
+      "published_link": null,
+      "unbound": 0
+    },
+    {
+      "publication_id": "ff2a39bd-8f20-52cc-9fbf-ea7a511a6e16",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "chapter_id": "b0909758-456c-44a9-bc86-bc15d72f01d4",
+      "target_id": "00000000-0000-0000-0000-00000000002b",
+      "edition_id": null,
+      "language_tag": "vi",
+      "record_kind": "publish",
+      "replaces_publication_id": null,
+      "published_utc_ms": 1796212800000,
+      "published_link": null,
+      "unbound": 1
+    },
+    {
+      "publication_id": "3ad73220-2154-5244-a656-43065160df02",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "chapter_id": "00000000-0000-0000-0000-000000000013",
+      "target_id": "00000000-0000-0000-0000-00000000002b",
+      "edition_id": null,
+      "language_tag": "en",
+      "record_kind": "publish",
+      "replaces_publication_id": null,
+      "published_utc_ms": 1796389200000,
+      "published_link": null,
+      "unbound": 0
+    },
+    {
+      "publication_id": "c1730cf7-62f4-5ba2-9e7c-47d5959d1106",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "chapter_id": "00000000-0000-0000-0000-000000000013",
+      "target_id": "00000000-0000-0000-0000-00000000002b",
+      "edition_id": null,
+      "language_tag": "vi",
+      "record_kind": "unpublish",
+      "replaces_publication_id": "00000000-0000-0000-0000-0000000000e6",
+      "published_utc_ms": 1796443200000,
+      "published_link": null,
+      "unbound": 0
+    }
+  ],
+  "pub_record_revisions": [
+    {
+      "publication_id": "00000000-0000-0000-0000-0000000000e6",
+      "position": 1,
+      "doc_id": "00000000-0000-0000-0000-000000000014",
+      "revision_id": "00000000-0000-0000-0000-000000000016"
+    },
+    {
+      "publication_id": "3ad73220-2154-5244-a656-43065160df02",
+      "position": 1,
+      "doc_id": "f9c5cf8c-95dd-5850-8ebf-9ad70357ed5f",
+      "revision_id": "47fe17c6-b70f-5102-983e-5e22a251c6e2"
     }
   ]
 }

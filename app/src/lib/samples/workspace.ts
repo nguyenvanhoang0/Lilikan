@@ -100,5 +100,6 @@ type FixtureJson<T> = T extends string
     ? { [Field in keyof T]: FixtureJson<T[Field]> }
     : T;
 
-const WORKSPACE_JSON: FixtureJson<Workspace> = workspace;
-export const SAMPLE_WORKSPACE = WORKSPACE_JSON as Workspace;
+const WORKSPACE_JSON = workspace satisfies FixtureJson<Workspace>;
+export const SAMPLE_WORKSPACE = WORKSPACE_JSON as Workspace &
+  Omit<typeof workspace, keyof Workspace>;
