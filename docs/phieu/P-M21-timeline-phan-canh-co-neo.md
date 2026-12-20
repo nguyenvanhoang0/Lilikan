@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `modules/m04_tl/`, hợp đồng đọc Timeline (P-M22), Timeline × Wiki (P-M28), lệnh Timeline (P-B43).
 - **Bản sửa của** Không có. Dự kiến đợt 3 (7C bước 1, neo), viết 18/12 sau khi P-A33 gộp. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`. Sửa 20/12 theo mô phỏng [#433](https://github.com/nguyenvanhoang0/Lilikan/pull/433), chủ dự án đồng ý 08:37 (mục Chốt 20/12).
 
-- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-A33](P-A33-neo-van-ban-tao-doc-gan-lai.md) đã gộp); **Mở khóa** P-M22, P-M28 (dự kiến)
 
 ## Mục lục đọc
