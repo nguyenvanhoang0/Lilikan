@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** thẻ sao lưu của [P-B28](P-B28-noi-man-sao-luu-lenh-that.md), lỗi trả qua [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md).
 - **Bản sửa của** Không có. Mở 19/12 theo lượt kiểm 07:30 (🟠: thiếu codec chỉ ra `io.unreadable` không lý do; phần này ở N1, ngoài làn P-B24), chủ dự án đồng ý 08:14. Sửa 20/12 theo mô phỏng [#439](https://github.com/nguyenvanhoang0/Lilikan/pull/439), chủ dự án đồng ý 08:46.
 
-- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** P-B28
 
 ## Mục lục đọc
@@ -50,7 +50,7 @@ MHT-02.
 - [x] Một mô-đun có nhiều đối tượng thiếu codec: một mục `fields[]`.
 - [x] Codec đã đăng ký bỏ sót một đối tượng: `reason_key = "missing_record"`.
 - [x] Ca «Missing module exchange record» hiện có vẫn đạt.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #463, Hà Đạt sau xét lại theo quy tắc tạm §1, CI 4/5 chỉ đỏ b33 Windows, chủ dự án cho gộp 20/12 18:41, `79f89fd`).
 
 ## Không làm
 
