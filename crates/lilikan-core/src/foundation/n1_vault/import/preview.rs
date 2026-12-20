@@ -5,7 +5,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use super::{ImportConflict, ImportMatch, ImportPreview, RestoreCodecRegistry};
+use super::{ImportMatch, ImportPreview, RestoreCodecRegistry};
 use crate::{
     common::error::AppError,
     foundation::n1_vault::{
@@ -32,22 +32,7 @@ pub(super) fn compare(
             for range in ranges {
                 records.extend(package.records[range].iter_mut().map(Value::take));
             }
-            if let Err(error) = codec.check_conflicts(db, &records) {
-                if error.code != "conflict.state" {
-                    return Err(error);
-                }
-                let Some(detail) = error
-                    .detail
-                    .as_deref()
-                    .and_then(|s| serde_json::from_str(s).ok())
-                else {
-                    return Err(error);
-                };
-                conflicts.push(ImportConflict {
-                    code: error.code,
-                    detail,
-                });
-            }
+            conflicts.extend(codec.check_conflicts(db, &records)?);
         }
         Ok(ImportPreview {
             conflicts,

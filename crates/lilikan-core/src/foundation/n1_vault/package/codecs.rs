@@ -6,6 +6,7 @@ use rusqlite::Connection;
 use serde_json::Value;
 use uuid::Uuid;
 
+use super::super::import::ImportConflict;
 use super::manifest::{ExternalEndpoint, valid_codec_name};
 use crate::common::error::AppError;
 
@@ -92,9 +93,13 @@ pub trait RestoreCodec: Send + Sync {
     fn validate(&self, record: &Value) -> Result<(), AppError>;
 
     /// Kiểm chỉ đọc nhóm gốc trước ánh xạ khi xem trước và trước lô ghi đầu.
-    /// Trả `conflict.state` kèm chi tiết JSON nếu kiểu trường không khớp.
-    fn check_conflicts(&self, _workspace: &Connection, _records: &[Value]) -> Result<(), AppError> {
-        Ok(())
+    /// Trả đủ các trường lệch kiểu. Lỗi đọc kho truyền nguyên cho bên gọi.
+    fn check_conflicts(
+        &self,
+        _workspace: &Connection,
+        _records: &[Value],
+    ) -> Result<Vec<ImportConflict>, AppError> {
+        Ok(Vec::new())
     }
 
     /// Nạp dữ liệu đã kiểm, giữ nguyên ID và thời điểm trong gói.

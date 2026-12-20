@@ -87,15 +87,21 @@ impl RestoreCodec for Links {
         Ok(())
     }
 
-    fn check_conflicts(&self, _: &Connection, records: &[Value]) -> Result<(), AppError> {
+    fn check_conflicts(
+        &self,
+        _: &Connection,
+        records: &[Value],
+    ) -> Result<Vec<ImportConflict>, AppError> {
         self.checks.lock().unwrap().push(records.to_vec());
         if self.conflict {
-            return Err(AppError::new("conflict.state").with_detail(
-                json!({"module":self.name,"field_code":"blood_group","reason_key":"field_kind"})
-                    .to_string(),
-            ));
+            return Ok(vec![ImportConflict {
+                module: self.name.into(),
+                field_code: "blood_group".into(),
+                reason_key: "field_kind".into(),
+                detail: None,
+            }]);
         }
-        Ok(())
+        Ok(vec![])
     }
 
     fn load(&self, tx: &rusqlite::Transaction<'_>, records: &[Value]) -> Result<(), AppError> {
@@ -438,7 +444,7 @@ fn replays_final_receipt_before_and_after_cleanup() {
 
 // Nghiệm thu P-A26 ca 3: cờ bật tại commit lô đầu, trước khi vào lô ghi các liên kết.
 #[test]
-// Nghiệm thu P-A42 ca 4, hồi quy, xanh trên mã cũ.
+// Nghiệm thu P-A42 ca 4 và 10, hồi quy, xanh trên mã cũ.
 fn cancels_at_committed_batch_boundary_and_then_resumes() {
     let source = Fixture::new();
     let mut target = receiver();
@@ -746,8 +752,7 @@ fn preview_reports_each_module_in_both_formats() {
         let preview = vault_import_preview(target.vault(), package, &writers, &restore).unwrap();
         assert_eq!(preview.conflicts.len(), 2);
         for (conflict, codec) in preview.conflicts.iter().zip([&anchors, &links]) {
-            assert_eq!(conflict.code, "conflict.state");
-            assert_eq!(conflict.detail["module"], codec.name);
+            assert_eq!(conflict.module, codec.name);
             let mut ids = codec.ids.clone();
             ids.sort();
             let mut checks = codec.checks.lock().unwrap();

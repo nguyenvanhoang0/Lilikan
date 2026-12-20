@@ -161,8 +161,10 @@ pub fn vault_import_with_cancel(
                     }
                     &pending
                 };
-                if !group.is_empty() {
-                    codec.check_conflicts(tx, group)?;
+                if !group.is_empty()
+                    && let Some(first_conflict) = codec.check_conflicts(tx, group)?.first()
+                {
+                    return Err(conflict(json!(first_conflict).to_string()));
                 }
             }
             import.changed = import.committed.values().any(|item| item.changed());

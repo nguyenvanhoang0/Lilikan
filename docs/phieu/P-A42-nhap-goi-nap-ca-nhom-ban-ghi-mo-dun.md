@@ -9,19 +9,19 @@
 
 ## Mục lục đọc
 
-**9 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A42`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A42`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 100–195 | 100–195 | 315 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 435–476 | 435–476 | 118 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 100–117 | 100–117 | 62 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 183–247 | 183–247 | 203 |
 | 3 | `docs/phieu/P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md` | Bất biến | 30–42 | 570 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 85–105 | 85–105 | 119 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 86–114 | 86–114 | 149 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 75–90 | 75–90 | 53 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 31–62 | 31–62 | 171 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 17–29 | 17–29 | 36 |
-| 8 | `crates/lilikan-core/src/foundation/n1_vault/package/reader.rs` | dòng 26–31 | 26–31 | 18 |
-| 9 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 118–146 | 118–146 | 95 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 31–79 | 31–79 | 250 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 17–46 | 17–46 | 93 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/package/reader.rs` | dòng 26–34 | 26–34 | 40 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 118–182 | 118–182 | 212 |
 
 ## Mục tiêu
 
@@ -83,12 +83,12 @@ MHT-02, MHT-05.
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [x] Ca đỏ theo Bảng ca
-- [ ] Nạp theo nhóm
+- [x] Nạp theo nhóm
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười ca của Bảng ca đạt; ca 1 và ca 6 đỏ trước khi sửa.
+- [x] Mười ca của Bảng ca đạt; ca 1 và ca 6 đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

@@ -1,5 +1,6 @@
 //! Nghiệm thu P-A42 qua bộ đọc gói và hàng ghi thật.
 use super::*;
+use lilikan_core::foundation::n1_vault::import::ImportConflict;
 use std::sync::Mutex;
 
 #[derive(Default)]
@@ -171,21 +172,30 @@ fn rollback_group() {
 }
 
 struct Fields(Mutex<Vec<Vec<Value>>>);
-impl Fields {
-    fn check(&self, db: &Connection, records: &[Value]) -> Result<(), AppError> {
+impl RestoreCodec for Fields {
+    fn check_conflicts(
+        &self,
+        db: &Connection,
+        records: &[Value],
+    ) -> Result<Vec<ImportConflict>, AppError> {
         self.0.lock().unwrap().push(records.to_vec());
-        for field in records[0]["fields"].as_array().unwrap(){
-            let kind:String=db.query_row("SELECT kind FROM local_fields WHERE code=?1",[field["code"].as_str().unwrap()],|r|r.get(0))?;
-            if field["kind"]!=kind {
-                return Err(AppError::new("conflict.state").with_detail(json!({"module":"m02_wiki","field_code":field["code"],"reason_key":"field_kind"}).to_string()));
+        let mut conflicts = Vec::new();
+        for field in records[0]["fields"].as_array().unwrap() {
+            let code = field["code"].as_str().unwrap();
+            let kind: String =
+                db.query_row("SELECT kind FROM local_fields WHERE code=?1", [code], |r| {
+                    r.get(0)
+                })?;
+            if field["kind"] != kind {
+                conflicts.push(ImportConflict {
+                    module: "m02_wiki".into(),
+                    field_code: code.into(),
+                    reason_key: "field_kind".into(),
+                    detail: None,
+                });
             }
         }
-        Ok(())
-    }
-}
-impl RestoreCodec for Fields {
-    fn check_conflicts(&self, db: &Connection, records: &[Value]) -> Result<(), AppError> {
-        self.check(db, records)
+        Ok(conflicts)
     }
     fn name(&self) -> &str {
         "wiki"
@@ -193,8 +203,8 @@ impl RestoreCodec for Fields {
     fn validate(&self, _: &Value) -> Result<(), AppError> {
         Ok(())
     }
-    fn load(&self, tx: &Transaction<'_>, records: &[Value]) -> Result<(), AppError> {
-        self.check(tx, records)
+    fn load(&self, _: &Transaction<'_>, _: &[Value]) -> Result<(), AppError> {
+        panic!("unexpected module write")
     }
     fn verify(&self, _: &Connection, _: &[Value]) -> Result<(), AppError> {
         Ok(())
@@ -214,7 +224,7 @@ fn field_package(target: &Fixture) -> PathBuf {
         let mut bytes = fs::read(root.join(name)).unwrap();
         if file["codec"] == "wiki" {
             let mut record: Value = serde_json::from_slice(&bytes).unwrap();
-            record["fields"]=json!([{"name":"Nhóm máu","code":"blood_group","kind":"choice"},{"name":"Màu mắt","code":"eye_color","kind":"choice"}]);
+            record["fields"] = json!([{"name":"Nhóm máu","code":"blood_group","kind":"choice"},{"name":"Màu mắt","code":"eye_color","kind":"choice"}]);
             bytes = format!("{record}\n").into_bytes();
             file["bytes"] = json!(bytes.len());
             file["sha256"] = json!(format!("{:x}", Sha256::digest(&bytes)));
@@ -258,15 +268,14 @@ fn conflict_case(compatible: bool, attempts: usize) {
             .unwrap();
     }
     let job = Uuid::new_v4();
-    let expected =
-        json!({"module":"m02_wiki","field_code":"blood_group","reason_key":"field_kind"});
+    let expected = json!({"module":"m02_wiki","field_code":"blood_group","reason_key":"field_kind","detail":null});
     if compatible {
         assert!(preview.conflicts.is_empty())
     } else {
         assert_eq!(preview.conflicts.len(), 2);
-        assert_eq!(preview.conflicts[0].code, "conflict.state");
-        assert_eq!(preview.conflicts[0].detail, expected);
-        assert_eq!(preview.conflicts[1].detail["field_code"],"eye_color");
+
+        assert_eq!(json!(preview.conflicts[0]), expected);
+        assert_eq!(preview.conflicts[1].field_code, "eye_color");
     }
     for _ in 0..attempts {
         let staged = stage_import_package(&target.vault, &path, job, &readers).unwrap();
@@ -279,6 +288,10 @@ fn conflict_case(compatible: bool, attempts: usize) {
             expected
         );
         assert!(proof.is_file());
+        assert_eq!(
+            target.vault.job_status(job).unwrap().phase,
+            JobPhase::Failed
+        );
     }
     assert_eq!(
         target.number(

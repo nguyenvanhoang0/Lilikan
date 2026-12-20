@@ -29,18 +29,23 @@ use super::{
 use crate::common::error::AppError;
 
 /// Xung đột cấp trường không có UUID để ghép vào `ImportMatch`.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
+#[ts(export)]
 pub struct ImportConflict {
-    /// Mã lỗi từ codec.
-    pub code: String,
-    /// Chi tiết có cấu trúc gồm module, field_code và reason_key.
-    pub detail: serde_json::Value,
+    /// Mô-đun sở hữu trường.
+    pub module: String,
+    /// Mã trường trong gói nguồn.
+    pub field_code: String,
+    /// Khóa nguyên nhân để bên gọi chọn lời báo.
+    pub reason_key: String,
+    /// Chi tiết chẩn đoán bổ sung của codec.
+    pub detail: Option<String>,
 }
 
 /// Báo cáo gói đã kiểm, đối chiếu theo một giao dịch đọc của kho hiện có.
 #[derive(Debug)]
 pub struct ImportPreview {
-    /// Tối đa một xung đột cho mỗi mô-đun.
+    /// Mọi trường xung đột, theo nhóm mô-đun.
     pub conflicts: Vec<ImportConflict>,
     pub scope: PackageScope,
     pub snapshot_commit_seq: i64,
