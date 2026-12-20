@@ -1,18 +1,22 @@
 //! N1 nạp dữ liệu của kho và gọi từng chủ bảng trong cùng giao dịch dựng.
 
-use std::{collections::BTreeMap, path::Path};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    path::Path,
+};
 
-use rusqlite::{Transaction, params};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
 use super::{
     super::{
         object_registry::{
-            ImportLocalState, Object, create_object, owner_for_kind, read_object, reconnect_object,
+            ImportLocalState, Object, create_object, ensure_external_object, library_scope,
+            owner_for_kind, read_object, reconnect_object,
         },
         package::{
-            RestoreCodecRegistry, RestorePackage,
+            ExternalObject, RestoreCodecRegistry, RestorePackage,
             identity::{ObjectOwner, object_owner},
             objects::{
                 ensure_external_objects, live_ledger_record, local_ledger_object,
@@ -25,9 +29,10 @@ use super::{
     rows::{RestoreRows, unreadable},
 };
 use crate::{
-    common::{breakpoint::breakpoint, error::AppError},
+    common::{UtcMs, breakpoint::breakpoint, error::AppError},
     foundation::{
-        n2_library::rebuild_rows as library, n3_editor::rebuild_rows as editor,
+        n2_library::{rebuild_rows as library, review::enqueue_shared_ref_missing},
+        n3_editor::rebuild_rows as editor,
         n4_versions::rebuild_rows as versions,
         n6_framework::configuration::rebuild_rows as configuration,
     },
@@ -44,6 +49,8 @@ pub(super) fn populate(
     let folder = folder.to_str().ok_or_else(|| {
         AppError::new("input.invalid").with_detail("Vault folder is not valid UTF-8")
     })?;
+    let module_objects = module_object_ids(source);
+    let now = vault.utc_now_ms()?;
     vault.initialize_restored_workspace(manifest.snapshot_commit_seq, |tx| {
         let format: i64 = tx.pragma_query_value(None, "user_version", |row| row.get(0))?;
         tx.execute(
@@ -63,7 +70,7 @@ pub(super) fn populate(
             let codec = codecs.get(name).ok_or_else(|| unreadable(format!("Missing codec: {name}")))?;
             ensure_external_objects(tx, codec, records, manifest.created_utc_ms)?;
         }
-        seed_objects(tx, &mut rows, &source.package.records)?;
+        seed_objects(tx, &mut rows, &source.package.records, now)?;
         apply_assets(&mut rows, source)?;
         for (index, (key, content)) in source.package.content.iter().enumerate() {
             versions::restore_blob(tx, key, content)?;
@@ -71,12 +78,12 @@ pub(super) fn populate(
                 breakpoint!("rebuild.after_first_blob");
             }
         }
-        apply_records(&mut rows, source)?;
+        apply_records(&mut rows, source, &module_objects, Some((tx, now)))?;
         // Nối theo cả gói trước khi codec đầu tiên ghi tham chiếu phụ thuộc.
         for record in source.module_records.values().flatten() {
             if let Some(local) = local_module_object(tx, record)? {
                 match local.import_state() {
-                    Some(ImportLocalState::Placeholder) => reconnect_module_object(tx, &local, record)?,
+                    Some(ImportLocalState::Placeholder) => reconnect_module_object(tx, &local, record, now)?,
                     Some(ImportLocalState::Purged) => return Err(unreadable("Module payload for a purged object")),
                     _ => {}
                 }
@@ -97,6 +104,7 @@ pub(super) fn verify(
     id: Uuid,
     folder: &Path,
 ) -> Result<(), AppError> {
+    let module_objects = module_object_ids(source);
     vault
         .read(DbFile::Workspace, |db| {
             let (stored, path, seq): ([u8; 16], String, i64) = db.query_row(
@@ -119,7 +127,7 @@ pub(super) fn verify(
             }
             let mut rows = RestoreRows::verifying(db);
             apply_assets(&mut rows, source)?;
-            apply_records(&mut rows, source)?;
+            apply_records(&mut rows, source, &module_objects, None)?;
             for (key, content) in &source.package.content {
                 versions::verify_blob(db, key, content)?;
             }
@@ -141,10 +149,24 @@ fn package_integrity(error: AppError) -> AppError {
     error
 }
 
+fn module_object_ids(source: &RestorePackage) -> BTreeSet<(String, Uuid)> {
+    source
+        .module_records
+        .values()
+        .flatten()
+        .filter_map(|record| {
+            let kind = record["kind"].as_str()?;
+            let id = Uuid::parse_str(record["id"].as_str()?).ok()?;
+            Some((kind.to_owned(), id))
+        })
+        .collect()
+}
+
 fn seed_objects(
     tx: &Transaction<'_>,
     rows: &mut RestoreRows<'_>,
     records: &[Value],
+    now: UtcMs,
 ) -> Result<(), AppError> {
     let mut docs = BTreeMap::new();
     // Đặt dòng sổ kê khai trước để có thể đối chiếu chủ và loại khi bổ sung gói D03.
@@ -155,7 +177,7 @@ fn seed_objects(
                     && local.import_state() == Some(ImportLocalState::Placeholder)
                     && live_ledger_record(record)
                 {
-                    reconnect_ledger_object(tx, &local, record)?;
+                    reconnect_ledger_object(tx, &local, record, now)?;
                 } else {
                     rows.apply("objects", record, &[("object_kind", "kind")], &[])?;
                 }
@@ -184,7 +206,7 @@ fn seed_objects(
                     })?)
                 }
             };
-        ensure_object(tx, record, kind, object, owner)?;
+        ensure_object(tx, record, kind, object, owner, now)?;
     }
     Ok(())
 }
@@ -195,6 +217,7 @@ fn ensure_object(
     kind: &str,
     object: Uuid,
     owner: Option<Uuid>,
+    now: UtcMs,
 ) -> Result<(), AppError> {
     if let Some(local) = read_object(tx, object)? {
         let part = owner_for_kind(kind).ok_or_else(|| unreadable("Unknown object kind"))?;
@@ -207,7 +230,7 @@ fn ensure_object(
                 updated_utc_ms: record["updated_utc_ms"].as_i64().unwrap_or(created),
                 ..local.clone()
             };
-            reconnect_object(tx, &local, &incoming)?;
+            reconnect_object(tx, &local, &incoming, now)?;
         } else if local.owner_scope_id != owner {
             return Err(unreadable(format!(
                 "Conflicting object description: {object}"
@@ -226,7 +249,12 @@ fn ensure_object(
     Ok(())
 }
 
-fn apply_records(rows: &mut RestoreRows<'_>, source: &RestorePackage) -> Result<(), AppError> {
+fn apply_records(
+    rows: &mut RestoreRows<'_>,
+    source: &RestorePackage,
+    module_objects: &BTreeSet<(String, Uuid)>,
+    writer: Option<(&Transaction<'_>, UtcMs)>,
+) -> Result<(), AppError> {
     let mut ordered = source
         .package
         .records
@@ -268,6 +296,10 @@ fn apply_records(rows: &mut RestoreRows<'_>, source: &RestorePackage) -> Result<
             "archive_op" => rows.apply("archive_ops", record, &[], &[])?,
             "archive_op_item" => rows.apply("archive_op_items", record, &[], &[])?,
             "chapter_note" => rows.apply("chapter_notes", record, &[("id", "note_id")], &[])?,
+            "provenance" => rows.apply("provenance", record, &[("id", "provenance_id")], &[])?,
+            "scope_shared_ref" => {
+                apply_shared_ref(rows, record, module_objects, writer)?;
+            }
             _ if library::restore_record(rows, kind, record)?
                 || editor::restore_record(rows, kind, record)?
                 || versions::restore_record(rows, kind, record)?
@@ -278,6 +310,90 @@ fn apply_records(rows: &mut RestoreRows<'_>, source: &RestorePackage) -> Result<
                 )));
             }
         }
+    }
+    Ok(())
+}
+
+fn apply_shared_ref(
+    rows: &mut RestoreRows<'_>,
+    record: &Value,
+    module_objects: &BTreeSet<(String, Uuid)>,
+    writer: Option<(&Transaction<'_>, UtcMs)>,
+) -> Result<(), AppError> {
+    let using_scope = id(record, "using_scope_id")?;
+    let object_id = id(record, "object_id")?;
+    let object_kind = text(record, "object_kind")?;
+    let owner = owner_for_kind(object_kind)
+        .ok_or_else(|| unreadable(format!("Unknown object kind: {object_kind}")))?;
+    let local = read_object(rows.connection(), object_id)?;
+    if let Some(obj) = &local {
+        obj.check_identity(object_kind, owner)?;
+    }
+    let state = local.as_ref().and_then(Object::import_state);
+    let in_module_payload = module_objects.contains(&(object_kind.to_owned(), object_id));
+    match (writer, state, in_module_payload) {
+        (Some((tx, now)), Some(ImportLocalState::Purged), _) => {
+            enqueue_shared_ref_missing(tx, using_scope, object_id, object_kind, now)?;
+        }
+        (None, Some(ImportLocalState::Purged), _) => {
+            let db = rows.connection();
+            let count: i64 = db.query_row(
+                "SELECT count(*) FROM scope_shared_refs WHERE using_scope_id = ?1 AND object_id = ?2",
+                params![using_scope.as_bytes(), object_id.as_bytes()],
+                |row| row.get(0),
+            )?;
+            if count != 0 {
+                return Err(unreadable(format!(
+                    "Unexpected shared reference to purged object {object_id}"
+                )));
+            }
+            verify_missing_review(db, using_scope, object_id)?;
+        }
+        (Some((tx, now)), None, in_module) => {
+            let placeholder = ExternalObject {
+                id: object_id,
+                kind: object_kind.to_owned(),
+                owner_scope_id: library_scope(tx)?,
+                purged: false,
+            };
+            ensure_external_object(tx, &placeholder, now)?;
+            library::restore_record(rows, "scope_shared_ref", record)?;
+            if !in_module {
+                enqueue_shared_ref_missing(tx, using_scope, object_id, object_kind, now)?;
+            }
+        }
+        (Some((tx, now)), Some(ImportLocalState::Placeholder), false) => {
+            library::restore_record(rows, "scope_shared_ref", record)?;
+            enqueue_shared_ref_missing(tx, using_scope, object_id, object_kind, now)?;
+        }
+        (None, Some(ImportLocalState::Placeholder), false) => {
+            library::restore_record(rows, "scope_shared_ref", record)?;
+            verify_missing_review(rows.connection(), using_scope, object_id)?;
+        }
+        _ => {
+            library::restore_record(rows, "scope_shared_ref", record)?;
+        }
+    }
+    Ok(())
+}
+
+fn verify_missing_review(
+    db: &Connection,
+    using_scope: Uuid,
+    object_id: Uuid,
+) -> Result<(), AppError> {
+    let found: Option<i64> = db
+        .query_row(
+            "SELECT 1 FROM review_queue
+             WHERE source_part = 'n2' AND item_kind = 'shared_ref_missing' AND dedupe_key = ?1",
+            [format!("shared:{using_scope}:{object_id}")],
+            |row| row.get(0),
+        )
+        .optional()?;
+    if found.is_none() {
+        return Err(unreadable(format!(
+            "Missing shared_ref_missing review item for {using_scope}:{object_id}"
+        )));
     }
     Ok(())
 }

@@ -264,6 +264,7 @@ impl<'a> Reconciliation<'a> {
                 Some("context") => "scope_id",
                 Some("volume" | "chapter") => "story_id",
                 Some("doc_version" | "doc_revision" | "text_anchor" | "doc_checkpoint") => "doc_id",
+                Some("provenance") => "dest_object_id",
                 _ => "owner_scope_id",
             };
             if let Some(parent) = uuid(record, parent_field) {
@@ -363,6 +364,13 @@ impl<'a> Reconciliation<'a> {
     ) -> Option<RecordKey<'r>> {
         let kind = record["kind"].as_str()?;
         let id = uuid(record, field)?;
+        if module_targets.is_none() && kind == "provenance" {
+            return match field {
+                "id" => Some((self.namespace(kind, id), id)),
+                "dest_object_id" => Some((self.namespace(OBJECTS, id), id)),
+                _ => None,
+            };
+        }
         if field == record_id_field(kind) {
             return Some((self.namespace(kind, id), id));
         }
@@ -515,6 +523,7 @@ impl<'a> Reconciliation<'a> {
         match original["kind"].as_str() {
             Some("doc") => self.doc_decision(uuid(original, "id")?),
             Some("chapter_placement") => self.decision_for_object(uuid(original, "chapter_id")?),
+            Some("provenance") => self.doc_decision(uuid(original, "dest_object_id")?),
             _ => self
                 .decisions
                 .get(&record_key(

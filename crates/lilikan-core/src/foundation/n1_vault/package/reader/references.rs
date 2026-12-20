@@ -18,6 +18,7 @@ pub(super) fn verify(
 ) -> Result<(), AppError> {
     let mut docs = BTreeSet::new();
     let mut contexts = BTreeSet::new();
+    let mut scope_kinds = BTreeMap::new();
     let mut versions = BTreeMap::new();
     let mut revisions = BTreeMap::new();
     let mut referenced_content = BTreeSet::new();
@@ -28,6 +29,12 @@ pub(super) fn verify(
     for record in records {
         let kind = required(record, "kind")?;
         match kind {
+            "scope" => {
+                scope_kinds.insert(
+                    required(record, "scope_id")?,
+                    required(record, "scope_kind")?,
+                );
+            }
             "doc" => {
                 docs.insert(required(record, "id")?);
             }
@@ -204,6 +211,18 @@ pub(super) fn verify(
                     return Err(invalid(
                         "records/assets",
                         format!("Missing required asset ID: {id}"),
+                    ));
+                }
+            }
+            "scope_shared_ref" => {
+                let using_scope = required(record, "using_scope_id")?;
+                if scope_kinds
+                    .get(using_scope)
+                    .is_some_and(|kind| *kind != "story")
+                {
+                    return Err(invalid(
+                        "records/references",
+                        format!("Shared reference scope must be a story: {using_scope}"),
                     ));
                 }
             }

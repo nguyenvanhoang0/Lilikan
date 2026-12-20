@@ -464,6 +464,7 @@ mod receipt_batches;
 
 mod outside_package;
 mod resume;
+mod shared_ref_provenance;
 
 // Nghiệm thu P-A43 ca 2: chạm hòa giải trước khi lỗi trình đọc che mất.
 #[test]

@@ -15,7 +15,7 @@ use crate::{
         package::{
             ExternalEndpoint, VerifiedPackage,
             identity::{OBJECTS, namespace, object_kinds, record_uuid},
-            objects::local_module_object,
+            objects::{live_ledger_record, local_module_object},
         },
         storage::{DbFile, Vault},
     },
@@ -27,7 +27,8 @@ pub(super) fn compare(
     restore: &RestoreCodecRegistry<'_>,
 ) -> Result<ImportPreview, AppError> {
     vault.read(DbFile::Workspace, |db| {
-        let missing_endpoints = missing_endpoints(db, package.manifest.external_endpoints)?;
+        let missing_endpoints =
+            missing_endpoints(db, package.manifest.external_endpoints, &package.records)?;
         let matches = matches(db, &package.records)?;
         let purged = matches
             .iter()
@@ -81,14 +82,62 @@ pub(super) fn compare(
 fn missing_endpoints(
     db: &Connection,
     endpoints: Vec<ExternalEndpoint>,
+    records: &[Value],
 ) -> Result<Vec<ExternalEndpoint>, AppError> {
     let mut missing = Vec::new();
+    let mut seen = BTreeSet::new();
     for endpoint in endpoints {
+        if !seen.insert((endpoint.id, endpoint.kind.clone())) {
+            continue;
+        }
         let present = read_object(db, endpoint.id)?.is_some_and(|object| {
             object.kind == endpoint.kind && object.import_state() == Some(ImportLocalState::Present)
         });
         if !present {
             missing.push(endpoint);
+        }
+    }
+    let ledger_kinds = object_kinds(records.iter());
+    let mut live_in_package = BTreeSet::new();
+    for record in records {
+        if live_ledger_record(record)
+            && let (Some(kind), Some(id)) = (
+                record["object_kind"].as_str(),
+                record_uuid(record, "object_id"),
+            )
+        {
+            live_in_package.insert((id, kind));
+        } else if let Some(kind) = record["kind"].as_str()
+            && kind != OBJECTS
+            && kind != "scope"
+            && namespace(kind, &ledger_kinds) == OBJECTS
+            && let Some(id) = record_uuid(record, "id")
+        {
+            live_in_package.insert((id, kind));
+        }
+    }
+    for record in records
+        .iter()
+        .filter(|record| record["kind"] == "scope_shared_ref")
+    {
+        let (Some(id), Some(kind)) = (
+            record_uuid(record, "object_id"),
+            record["object_kind"].as_str(),
+        ) else {
+            continue;
+        };
+        if live_in_package.contains(&(id, kind)) || !seen.insert((id, kind.to_owned())) {
+            continue;
+        }
+        let present = read_object(db, id)?.is_some_and(|object| {
+            object.kind == kind && object.import_state() == Some(ImportLocalState::Present)
+        });
+        if !present {
+            missing.push(ExternalEndpoint {
+                id,
+                kind: kind.to_owned(),
+                reason: "Endpoint is outside the selected scope".to_owned(),
+            });
         }
     }
     Ok(missing)

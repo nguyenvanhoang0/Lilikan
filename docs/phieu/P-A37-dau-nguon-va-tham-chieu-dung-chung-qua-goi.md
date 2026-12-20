@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** gói phạm vi của N1 (sao lưu, nhập, dựng lại), [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md), [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md).
 - **Bản sửa của** Không có. Tách từ Chặn B2 của PR #354 (P-A34) theo quyết định TL 18/12. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`. Sửa 19/12 theo mô phỏng #420, chủ dự án đồng ý 19:40 (mục Chốt 19/12). Sửa 20/12 theo báo cáo định kì 23:30–07:30 (#409), chủ dự án đồng ý 08:15. Sửa 20/12 theo mô phỏng [#458](https://github.com/nguyenvanhoang0/Lilikan/pull/458), chủ dự án đồng ý 11:58 (mục Chốt 20/12).
 
-- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A44](P-A44-doi-tuong-ngoai-goi-khi-nap.md) đã gộp 20/12, #464; [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md) đã gộp); **Mở khóa** luồng Dùng chung của [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md) (cùng P-M32)
 
 ## Mục lục đọc
@@ -74,19 +74,32 @@ MHT-02, MHT-05.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Ghi và nạp dấu nguồn, tham chiếu Dùng chung
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
+- [x] Ca đỏ theo Bảng ca
+- [x] Ghi và nạp dấu nguồn, tham chiếu Dùng chung
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Tám ca của Bảng ca đạt; ca 3 là ca hồi quy (đường đã có), các ca khác đỏ trước khi sửa.
-- [ ] Ca B2 của PR #354 (Hà) chạy lại qua sao lưu và phục hồi thật: đạt.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Tám ca của Bảng ca đạt; ca 3 và ca 5 là ca hồi quy (xanh trên mã cũ), các ca khác đỏ trước khi sửa.
+- [x] Ca B2 của PR #354 (Hà) chạy lại qua sao lưu và phục hồi thật: đạt.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (cục bộ `lilikan-core` và các script Python đạt; chờ CI Windows/Linux).
 
 ## Không làm
 
 Codec Ý tưởng (P-M32); giao diện.
 
 ## Bàn giao
+
+- **Đã đọc 3/3** mục trong Mục lục đọc. Đọc ngoài mục lục để xác nhận điểm nối/DDL/chữ ký hàm: `n2_library/review.rs`, `n2_library/shared_refs.rs`, `n2_library/rebuild_rows.rs`, `n1_vault/object_registry.rs`, `n1_vault/package/objects.rs`, `n1_vault/package/reader.rs`, `n1_vault/package/reader/identity.rs`, `n1_vault/package/reader/references.rs`, `n1_vault/package/snapshot/sql.rs`, `n1_vault/package/manifest.rs`, `n1_vault/provenance.rs`, `n1_vault/import/mod.rs`, `n1_vault/import/records.rs`, `n1_vault/import/reconcile.rs`, `n1_vault/import/preview.rs`, `n1_vault/import/apply.rs`, `n1_vault/import/apply/modules.rs`, `n1_vault/import/apply/children.rs`, `n1_vault/import/resume.rs`, `n1_vault/rebuild/payload.rs`, `n1_vault/rebuild/rows.rs`, DDL `0001/0002/0003/0004/0005`, `danh_muc_ma.toml` (`shared_ref_missing`), `import/tests.rs`, `import/tests/outside_package.rs`, `n2_library/tests/shared_refs.rs`, bình luận B2 của #354.
+- **Đã làm:**
+  - `n2_library/review.rs`: thêm `enqueue_shared_ref_missing` (yêu cầu `using_scope_id` là `story`, sai trả `io.unreadable`; `source_part = 'n2'`, `target_kind = 'story'`, khóa `shared:<B>:<X>`, chống trùng `DO NOTHING`) và `resolve_shared_ref_missing` (chỉ đóng hàng `open` sang `done`, giữ nguyên `resolved_utc_ms` khi gọi lại).
+  - `n1_vault/object_registry.rs`, `package/objects.rs`, `import/records.rs`, `import/apply/modules.rs`, `rebuild/payload.rs`: `reconnect_object` nhận `now: UtcMs` và đóng `shared_ref_missing` trong cùng giao dịch khi nối lại dòng giữ chỗ thành `present` (trừ `purged_stub`); pha kiểm `rebuild::verify` giữ chỉ đọc. Thêm `library_scope`.
+  - `package/snapshot.rs`: loại `purged_stub` khỏi tập tải qua `scope_shared_refs`, xuất dòng `object` tối thiểu (`lifecycle = 'purged_stub'`, `presence = 'outside_package'`, `archive_op_id = NULL`, giữ lý do `external_endpoints` cũ), và chụp `provenance` (`provenance_id AS id`) vào `records/references` cho các đối tượng không `purged_stub` trong gói.
+  - `package/reader/references.rs`: từ chối `scope_shared_ref` có `using_scope_id` không phải `story` (`io.unreadable`, 0 việc).
+  - `import/preview.rs`, `import/apply.rs`, `rebuild/payload.rs`: suy thêm đích thiếu từ `scope_shared_ref` nếu gói cũ bỏ sót ở manifest; gói cũ thiếu X giữ liên kết qua dòng giữ chỗ `active`/`outside_package` + 1 việc `shared_ref_missing`; X `purged_stub` (nguồn hoặc đích) không tạo liên kết mới + 1 việc (giữ X `present` nếu kho đích đã có, cập nhật `Placeholder` sang `purged_stub`); `provenance` bỏ khi đích `keep_local` (trực tiếp hoặc kế thừa Chương) hoặc đã `purged_stub`.
+  - `import/reconcile.rs`: ngoại lệ `kind == "provenance"` trong `field_key` (chỉ `id`, `dest_object_id`), lan truyền Copy theo `dest_object_id`, và `record_decision` theo `doc_decision(dest_object_id)`.
+- **Điều kiện xác nhận kế hoạch:** đủ 2/2 điều kiện + B2 #354 qua `Backup::run` và `vault_backup_restore`. Bộ thử `import/tests/shared_ref_provenance.rs`: 5/7 đỏ trước sửa (`01`, `02`, `04`, `04b`, `07`), `03` và `05` là hồi quy xanh trước sửa; sau sửa đạt 7/7.
+- **Kiểm cục bộ:** `cargo fmt --check`, `cargo clippy --locked -p lilikan-core --all-targets -- -D warnings`, `cargo test --locked -p lilikan-core` (1094 đạt, 1 bỏ qua; `import_package` 28/28; `rebuild_d03` 1/1; doc-test 1/1), `kiem_tra.py` (2329/0), `kiem_hop_dong.py` (282/0), `check_boundaries.py` (305/0), `check_generated_ts.py` (khớp), `check_phieu_doc.py` (162/0). Không sinh thay đổi kiểu TS. Chưa chạy `src-tauri`/`app` cục bộ (phạm vi chỉ lõi Rust); chờ CI.
+- **Câu hỏi cho TL:** không có.
+- **Tiêu hao:** không đo được % hạn mức trong VM · 2 phiên (kế hoạch + viết mã) · ngữ cảnh không đo trực tiếp.

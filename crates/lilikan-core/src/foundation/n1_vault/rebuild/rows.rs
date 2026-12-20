@@ -31,6 +31,10 @@ impl<'a> RestoreRows<'a> {
         }
     }
 
+    pub(in crate::foundation::n1_vault) fn connection(&self) -> &Connection {
+        self.connection
+    }
+
     /// Kiểm bản ghi phụ mà không lặp lần nạp dòng vật lý.
     pub(in crate::foundation) fn verify(
         &mut self,
