@@ -2,6 +2,7 @@
 
 use std::collections::BTreeMap;
 
+use rusqlite::Connection;
 use serde_json::Value;
 use uuid::Uuid;
 
@@ -13,7 +14,7 @@ use super::{
     ImportChildGroup,
     records::{require_uuid, text, unreadable, uuid},
 };
-use crate::common::error::AppError;
+use crate::common::error::{AppError, FieldError};
 
 pub(super) type Parent = (&'static str, Uuid);
 
@@ -50,6 +51,29 @@ pub(super) fn declared_parent(
         ));
     }
     Ok(Some((kind, id)))
+}
+
+/// Dùng cùng phép nhận diện bản ghi khớp của hòa giải mô-đun.
+pub(super) fn module_matches(
+    db: &Connection,
+    codec: &dyn RestoreCodec,
+    record: &Value,
+) -> Result<bool, AppError> {
+    match codec.verify(db, std::slice::from_ref(record)) {
+        Ok(()) => Ok(true),
+        Err(error) if error.code == "io.unreadable" => Ok(false),
+        Err(error) => Err(error),
+    }
+}
+
+pub(super) fn child_conflict((kind, id): (&str, Uuid)) -> AppError {
+    let mut error = AppError::new("conflict.state")
+        .with_detail(format!("Child records differ for {kind} {id}"));
+    error.fields = Some(vec![FieldError {
+        field: "child_groups".to_owned(),
+        reason_key: "child_records".to_owned(),
+    }]);
+    error
 }
 
 #[derive(Default)]

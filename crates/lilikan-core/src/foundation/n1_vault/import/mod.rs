@@ -10,6 +10,7 @@ mod parents;
 mod preview;
 mod reconcile;
 mod records;
+pub(super) mod reference_path;
 mod resume;
 mod staging;
 

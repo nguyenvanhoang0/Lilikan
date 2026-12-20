@@ -59,8 +59,8 @@ MHT-02, MHT-05.
 ## Tiến độ
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Cha giống con khác, trường lồng
+- [x] Ca đỏ theo Bảng ca
+- [x] Cha giống con khác, trường lồng
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu

@@ -114,7 +114,12 @@ impl ImportRun<'_> {
                 let action = match parent_actions.entry(parent) {
                     std::collections::btree_map::Entry::Occupied(entry) => *entry.get(),
                     std::collections::btree_map::Entry::Vacant(entry) => {
-                        *entry.insert(self.parent_effects.action(tx, plan, parent)?)
+                        *entry.insert(self.parent_effects.action(
+                            tx,
+                            plan,
+                            parent,
+                            self.reusable_child_groups.contains(&parent),
+                        )?)
                     }
                 };
                 if matches!(action, Action::Replace) {
@@ -147,7 +152,7 @@ impl ImportRun<'_> {
                 codec.validate(&mapped)?;
                 to_load.push(mapped);
             }
-            let target = (loads || parent.is_none()).then_some(mapped_id);
+            let target = (loads || parent.is_none() || result == "reuse").then_some(mapped_id);
             if let Some(parent) = parent {
                 self.child_results.push(ChildResult {
                     parent,
@@ -233,23 +238,16 @@ impl ImportRun<'_> {
         {
             return Ok(ModuleAction::Load("take_incoming"));
         }
-        let group = std::slice::from_ref(mapped);
-        match codec.verify(tx, group) {
-            Ok(()) => {
-                if ensure_external_objects(tx, codec, group, now)? {
-                    Ok(ModuleAction::Refresh)
-                } else {
-                    Ok(ModuleAction::Retain("reuse"))
-                }
+        if super::parents::module_matches(tx, codec, mapped)? {
+            if ensure_external_objects(tx, codec, std::slice::from_ref(mapped), now)? {
+                Ok(ModuleAction::Refresh)
+            } else {
+                Ok(ModuleAction::Retain("reuse"))
             }
-            Err(error) if error.code == "io.unreadable" => {
-                if plan.record_decision(record) == Some(ImportDecision::KeepLocal) {
-                    Ok(ModuleAction::Retain("keep_local"))
-                } else {
-                    Ok(ModuleAction::Retain(UNRESOLVED))
-                }
-            }
-            Err(error) => Err(error),
+        } else if plan.record_decision(record) == Some(ImportDecision::KeepLocal) {
+            Ok(ModuleAction::Retain("keep_local"))
+        } else {
+            Ok(ModuleAction::Retain(UNRESOLVED))
         }
     }
 }

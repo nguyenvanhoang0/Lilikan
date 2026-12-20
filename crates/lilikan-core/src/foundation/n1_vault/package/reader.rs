@@ -362,20 +362,21 @@ fn read_package(
     let identities = identity::verify(&records).map_err(ReadError::Invalid)?;
     for (row, codec) in records.iter().zip(&record_codecs) {
         let Some(codec) = codec else { continue };
-        for &(field, kind) in readers.reference_targets(codec, row) {
-            if row[field].is_null() {
-                continue;
-            }
-            let found = row[field]
-                .as_str()
-                .and_then(|id| uuid::Uuid::parse_str(id).ok())
-                .is_some_and(|id| identities.contains(&(kind, id)));
-            if !found {
-                return Err(ReadError::invalid(
-                    codec,
-                    format!("Missing reference {field} to {kind}: {}", row[field]),
-                ));
-            }
+        for &(path, kind) in readers.reference_targets(codec, row) {
+            super::super::import::reference_path::visit(row, path, &mut |value| {
+                let found = value
+                    .as_str()
+                    .and_then(|id| uuid::Uuid::parse_str(id).ok())
+                    .is_some_and(|id| identities.contains(&(kind, id)));
+                if value.is_null() || found {
+                    Ok(())
+                } else {
+                    Err(ReadError::invalid(
+                        codec,
+                        format!("Missing reference {path} to {kind}: {value}"),
+                    ))
+                }
+            })?;
         }
     }
     references::verify(&manifest, &records, &content, &assets).map_err(ReadError::Invalid)?;
