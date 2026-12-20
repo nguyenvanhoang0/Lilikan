@@ -179,6 +179,7 @@ wiki_candidate = { chu = "m02_wiki", ten = "Ứng viên Wiki từ bản văn", d
 wiki_chapter_review = { chu = "m02_wiki", ten = "Duyệt Wiki sau Chương", dedupe = "chapter:<id>" }
 wiki_duplicate = { chu = "m02_wiki", ten = "Hồ sơ có thể trùng, gợi ý gộp", dedupe = "dup:<id>:<id>" }
 wiki_ref_purged = { chu = "m02_wiki", ten = "Giá trị trỏ tới hồ sơ đã xóa vĩnh viễn", dedupe = "ref:<attribute_id>" }
+wiki_ref_outside_package = { chu = "m02_wiki", ten = "Hồ sơ ở ngoài gói", dedupe = "wiki_ref_outside_package:<attribute_id>:<profile_id>" }
 idea_target_relink = { chu = "m01_idea", ten = "Đích của lượt dùng ý tưởng cần gắn lại", dedupe = "use:<id>" }
 moc_shift_impact = { chu = "m07_moc", ten = "Dời mốc ảnh hưởng dữ kiện", dedupe = "shift:<id>" }
 moc_unresolved = { chu = "m07_moc", ten = "Chưa xác định hoặc cần đối chiếu", dedupe = "fact:<id>" }

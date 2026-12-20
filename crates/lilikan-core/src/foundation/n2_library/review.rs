@@ -50,3 +50,60 @@ pub(crate) fn enqueue_wiki_ref_review(
     )?;
     Ok(())
 }
+
+/// Việc Cần xử lý của một giá trị Wiki trỏ đến hồ sơ ngoài gói.
+pub(crate) struct OutsideWikiRefReview {
+    pub scope_id: Uuid,
+    pub owner_id: Uuid,
+    pub attribute_id: Uuid,
+    pub outside_profile_id: Uuid,
+}
+
+/// Ghi một việc cho mỗi cặp giá trị và đích ngoài gói, trong giao dịch của codec.
+pub(crate) fn enqueue_outside_wiki_ref_review(
+    tx: &Transaction<'_>,
+    item: &OutsideWikiRefReview,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let payload = json!({
+        "attribute_id": item.attribute_id,
+        "outside_profile_id": item.outside_profile_id,
+    });
+    tx.execute(
+        "INSERT INTO review_queue
+            (item_id, scope_id, source_part, item_kind, dedupe_key, target_id, target_kind,
+             payload, created_utc_ms)
+         VALUES (?1, ?2, 'm02_wiki', 'wiki_ref_outside_package', ?3, ?4, 'wiki_profile', ?5, ?6)
+         ON CONFLICT(source_part, dedupe_key) DO NOTHING",
+        params![
+            Uuid::new_v4().as_bytes(),
+            item.scope_id.as_bytes(),
+            format!(
+                "wiki_ref_outside_package:{}:{}",
+                item.attribute_id, item.outside_profile_id
+            ),
+            item.owner_id.as_bytes(),
+            payload.to_string(),
+            now,
+        ],
+    )?;
+    Ok(())
+}
+
+/// Đóng các việc còn mở khi codec đã nạp hồ sơ thật cùng ID trong giao dịch.
+pub(crate) fn close_outside_wiki_ref_reviews(
+    tx: &Transaction<'_>,
+    profile_ids: &[Uuid],
+    now: UtcMs,
+) -> Result<(), AppError> {
+    if profile_ids.is_empty() {
+        return Ok(());
+    }
+    tx.execute(
+        "UPDATE review_queue SET state='done', resolved_utc_ms=?2
+         WHERE source_part='m02_wiki' AND item_kind='wiki_ref_outside_package' AND state='open'
+           AND json_extract(payload,'$.outside_profile_id') IN (SELECT value FROM json_each(?1))",
+        params![json!(profile_ids).to_string(), now],
+    )?;
+    Ok(())
+}
