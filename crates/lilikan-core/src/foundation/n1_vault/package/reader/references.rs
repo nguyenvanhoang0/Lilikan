@@ -16,7 +16,6 @@ pub(super) fn verify(
     content: &DecodedContent<'_>,
     assets: &BTreeSet<&str>,
 ) -> Result<(), AppError> {
-    let mut ids = BTreeSet::new();
     let mut docs = BTreeSet::new();
     let mut contexts = BTreeSet::new();
     let mut versions = BTreeMap::new();
@@ -28,11 +27,6 @@ pub(super) fn verify(
     let mut asset_versions = BTreeSet::new();
     for record in records {
         let kind = required(record, "kind")?;
-        if let Some(id) = record["id"].as_str()
-            && !ids.insert(id)
-        {
-            return Err(invalid("records/", format!("Duplicate ID: {id}")));
-        }
         match kind {
             "doc" => {
                 docs.insert(required(record, "id")?);

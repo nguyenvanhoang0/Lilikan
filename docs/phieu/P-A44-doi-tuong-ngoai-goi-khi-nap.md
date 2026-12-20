@@ -2,24 +2,27 @@
 
 - **Tạo lúc** 2026-12-19 16:45 (UTC+07:00)
 - **Ảnh hưởng đến** [P-M34](P-M34-codec-goi-wiki.md) ca 12, 14 (#399, chờ phiếu này), [P-M35](P-M35-codec-goi-timeline.md) ca 5d, [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md), mọi codec có ref trỏ đối tượng ngoài phạm vi gói.
-- **Bản sửa của** Không có. Từ chốt TL trên #399 (19/12 16:14): ca 12, 14 của P-M34 dừng vì ref Wiki trỏ đối tượng không có trong gói cần một dòng `objects` giữ chỗ do N1 ghi, mà N1 chưa có ca dùng này. `objects.presence` đã có `outside_package` (`0001_n1_kho.sql:55`). Chủ dự án đồng ý 19/12 16:29. Sửa 19/12 theo mô phỏng #427, chủ dự án đồng ý 19:40 (mục Chốt 19/12). Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38.
+- **Bản sửa của** Không có. Từ chốt TL trên #399 (19/12 16:14): ca 12, 14 của P-M34 dừng vì ref Wiki trỏ đối tượng không có trong gói cần một dòng `objects` giữ chỗ do N1 ghi, mà N1 chưa có ca dùng này. `objects.presence` đã có `outside_package` (`0001_n1_kho.sql:55`). Chủ dự án đồng ý 19/12 16:29. Sửa 19/12 theo mô phỏng #427, chủ dự án đồng ý 19:40 (mục Chốt 19/12). Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo báo cáo định kì 23:30–07:30 (#409), chủ dự án đồng ý 08:15. Sửa 20/12 theo mô phỏng [#436](https://github.com/nguyenvanhoang0/Lilikan/pull/436), chủ dự án đồng ý 08:37 (mục Chốt 20/12).
 
 - **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** ca 12, 14 của P-M34; ca 5d của P-M35
 
 ## Mục lục đọc
 
-**7 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A44`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**10 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A44`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M34-codec-goi-wiki.md` | Bất biến | 26–35 | 534 |
-| 2 | `docs/phat-trien/sqlite/workspace/nen/0001_n1_kho.sql` | dòng 45–62 | 45–62 | 134 |
+| 2 | `docs/phat-trien/sqlite/workspace/nen/0001_n1_kho.sql` | dòng 45–69 | 45–69 | 184 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 25–125 | 25–125 | 457 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 20–113 | 20–113 | 270 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/object_registry.rs` | dòng 24–53 | 24–53 | 95 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/records.rs` | dòng 360–372 | 360–372 | 37 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/records.rs` | dòng 288–372 | 288–372 | 280 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/payload.rs` | dòng 108–188 | 108–188 | 256 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 355–432 | 355–432 | 269 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 33–49 | 33–49 | 60 |
+| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 75–85 | 75–85 | 28 |
 
 ## Mục tiêu
 
@@ -30,7 +33,7 @@ Hồ sơ Hạnh ở Truyện A có ref tới hồ sơ Z của Truyện B. Sao l�
 1. N1 cung cấp cho codec một ca dùng ghi trong giao dịch nạp: **đảm bảo đối tượng ngoài gói** (ID, loại, phạm vi nguồn nếu kho đích có) → dòng `objects` với `presence = 'outside_package'`, hoặc `lifecycle = 'purged_stub'` khi gói ghi đối tượng đã dọn hẳn. Phạm vi nguồn chưa có trong kho đích thì `owner_scope_id` để trống. Codec không tự ghi `objects`.
 2. Kho đích đã có đối tượng cùng ID đúng loại (`present`): dùng lại, không đổi. Cùng ID khác loại: `db.integrity`, rollback.
 3. **Nối lại:** nạp đối tượng thật sau đó (nhập hay dựng lại) cùng ID và loại thì cập nhật đúng dòng giữ chỗ: `presence = 'present'`, `owner_scope_id`, thời điểm theo nguồn (không đổi `owner_part`: trigger `objects_kind_fixed` chặn; `owner_part` của gói khác dòng giữ chỗ thì `db.integrity`); không tạo dòng thứ hai, mọi ref đã trỏ dòng đó giữ nguyên.
-4. Xem trước nhập (`import/preview.rs`) và bước ghi dùng cùng điều kiện coi là «có ở kho đích»: đúng ID, đúng loại, `presence = 'present'`, `lifecycle <> 'purged_stub'`.
+4. Xem trước nhập (`import/preview.rs`) và bước ghi dùng chung **ba trạng thái** của một ID đúng loại ở kho đích: **có** (`presence = 'present'`, không `purged_stub`); **giữ chỗ nối lại được** (`outside_package`, `active`); **đã dọn** (`purged_stub`: không ghi, biên nhận `keep_local`, mọi bản ghi mô-đun có ID đó bị bỏ như mục `keep_local`). Không có dòng thì là mới. P-A37 dùng cùng ba trạng thái (sửa 20/12).
 5. Đếm, tìm và danh sách của các mô-đun không thấy dòng giữ chỗ như đối tượng thường (mặc định của truy vấn hiện có đã lọc `presence = 'present'` thì giữ; chỗ chưa lọc ghi vào Bàn giao).
 
 ## Bảng ca
@@ -60,11 +63,20 @@ Không đổi lệnh, không migration (`outside_package`, `purged_stub` đã c�
 
 - Dấu đã dọn ngoài gói: `lifecycle = 'purged_stub'`, `presence = 'outside_package'` (phân biệt với xóa vĩnh viễn trong kho). Dấu `purged_stub` không được nối lại thành `active`; chỉ dòng `presence = 'outside_package'` với `lifecycle = 'active'` mới nối lại.
 - Hàm giữ chỗ ở `object_registry.rs` cạnh `create_object`: `owner_part` tra `OBJECT_OWNERS` như `create_object` (loại lạ trả `input.invalid`); thời điểm do bên gọi truyền; lượt sau thấy phạm vi đã có thì cập nhật `owner_scope_id` từ `NULL` sang phạm vi đó, không ghi đè giá trị khác `NULL`.
-- Đường nhập tự nối lại dòng giữ chỗ khi gói mang đối tượng thật, không cần `ImportDecision`, biên nhận ghi `take_incoming`. Sửa cả `object_exists` (`import/records.rs:364-370`) và phép so dòng `object` (`import/apply.rs:361-425`) để dòng giữ chỗ không bị coi là «đã có».
+- Đường nhập tự nối lại dòng giữ chỗ khi gói mang đối tượng thật, không cần `ImportDecision`, biên nhận ghi `take_incoming`. Phép so dòng `object` (`import/apply.rs:361-425`) và hòa giải dùng **hàm mới trả trạng thái dòng** (`kind`, `owner_part`, `lifecycle`, `presence`); không sửa thẳng `object_exists` vì `records.rs:300, 337` dùng nó để tạo bù dòng `objects` (sửa mù sẽ chèn đè dòng giữ chỗ) (sửa 20/12).
 - Ca 5: ca dùng giữ chỗ và đường nhập trả `db.integrity`; đường dựng lại giữ quy ước đổi thành `io.unreadable` (`rebuild/payload.rs:108-113`).
 - Chỗ truy vấn mô-đun chưa lọc `presence` chỉ ghi vào Bàn giao, không sửa ngoài `n1_vault/`.
 
 **Sửa 19/12 20:38** (báo cáo 16:30 #409, chủ dự án đồng ý): gói B mang Z thật mà kho đích có Z ở dạng `purged_stub` (đã dọn trong kho): giữ `purged_stub`, bỏ Z của gói kèm lý do; xem trước nêu Z «đã xóa vĩnh viễn ở kho này», biên nhận ghi `keep_local`. Không đưa dấu đã dọn về `active`.
+
+**Chốt 20/12** (mô phỏng [#436](https://github.com/nguyenvanhoang0/Lilikan/pull/436), chủ dự án đồng ý 08:37):
+
+- `ImportMatch` thêm trường trạng thái riêng (ví dụ `local_state`: `present`, `placeholder`, `purged`), không dùng `conflict`, để xem trước nêu «đã xóa vĩnh viễn ở kho này» mà không lẫn với xung đột định danh cần tác giả chọn.
+- Mọi dòng `lifecycle = 'purged_stub'` (cả `presence = 'present'` lẫn `'outside_package'`) đều giữ nguyên, biên nhận `keep_local`; không bao giờ về `active`.
+- Kiểm `kind`, `owner_part` trước: lệch thì `db.integrity` ngay cả khi dòng là `purged_stub`; khớp mới áp `keep_local`.
+- Ca 9 (lệch `owner_part`) theo quy ước ca 5: nhập và giữ chỗ trả `db.integrity`, dựng lại đổi thành `io.unreadable`.
+- Nối lại cập nhật `created_utc_ms`, `updated_utc_ms` theo nguồn (khớp `rows.verify` ở dựng lại); `owner_scope_id` đang `NULL` hoặc trùng thì đặt hoặc giữ, khác `NULL` mà khác nguồn thì `db.integrity`.
+- Đường dựng lại (`rebuild/payload.rs:123, 172`) cũng nối lại dòng giữ chỗ: không `INSERT` đè, không so `owner_scope_id` khi dòng giữ chỗ còn `NULL`.
 
 ## Miền hỗ trợ
 

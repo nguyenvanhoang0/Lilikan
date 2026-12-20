@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-19 14:35 (UTC+07:00)
 - **Ảnh hưởng đến** giao diện đợt 3 (P-B46–P-B50) dựng trên cầu mẫu, bộ thử giao diện; mẫu «Mùa gió chướng» ở `app/src/lib/samples/`.
-- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12, dùng cho chặng 3d). Chủ dự án đồng ý 19/12 14:14. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38.
+- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12, dùng cho chặng 3d). Chủ dự án đồng ý 19/12 14:14. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#441](https://github.com/nguyenvanhoang0/Lilikan/pull/441), chủ dự án đồng ý 08:46.
 
 - **Làn** D · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** dựng P-B46–P-B50 trên cầu mẫu
@@ -28,11 +28,13 @@ Mẫu «Mùa gió chướng» có thêm dữ liệu của sáu mô-đun đợt 3
 ## Hợp đồng
 
 - Mỗi khối dữ liệu theo hình dạng kiểu TS sinh của mô-đun đó nếu đã có (`app/src/lib/types/gen/`), không thì theo cột DDL (`docs/phat-trien/sqlite/`); trường không có trong DDL hay kiểu sinh thì không thêm.
-- Mã loại, trạng thái lấy từ `danh_muc_ma.toml` (qua `codes.ts`); không tự đặt.
+- Mã loại, trạng thái lấy từ `danh_muc_ma.toml`; mã chưa có trong `codes.ts` thì bộ thử dữ liệu đọc thẳng `danh_muc_ma.toml` (như `workspace.test.js` đọc `lib.page_size`). Mã chưa có trong danh mục (ví dụ `journey_manual_entries.work_kind`): hỏi TL, không tự đặt.
+- Bổ sung bảng nền cần cho tham chiếu (`objects`, `doc_versions`, `doc_revisions`, `doc_version_tips`, Chương và Doc EN cần thiết) vào `workspace.json`, nối đuôi, giữ nguyên dữ liệu cũ.
+- «Dùng chung» thể hiện qua `objects.owner_scope_id = library_id`; không đổi kiểu `SharedRef`, không sửa `samples/index.ts`.
 - Ý tưởng theo lược đồ sau P-M17 (`m01_idea/0002`): `lifecycle_code`, `use_code` có `reference`, `idea_uses.detached_utc_ms`, `was_used`; `status_code` để `unused`.
 - Trạng thái dẫn xuất (`needs_review`, đã dùng, đã gộp) dựng bằng dữ liệu, không thêm trường. Ví dụ `needs_review`: EN v2 gắn VI v1 r1 trong khi tip của VI v1 là r2.
 - Mọi ID tham chiếu tới thực thể có trong mẫu; bộ thử dữ liệu kiểm điều này.
-- Ngày giờ trong khoảng 01/12–05/12/2026 (UTC+07:00), khớp ví dụ ở phiếu P-M29, P-M37.
+- Ngày giờ trong khoảng 01/12–05/12/2026 (UTC+07:00), khớp ví dụ ở P-M29; kịch bản lần đăng theo P-M37 (có đăng lại nếu cần). Giữ ID có sẵn trong `du_lieu_mau/workspace.sql` (khớp ID, tên), không chép `status_code`, `use_code` theo lược đồ cũ.
 
 ## Miền hỗ trợ
 

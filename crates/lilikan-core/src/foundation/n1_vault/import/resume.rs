@@ -73,10 +73,13 @@ impl ImportProof {
     }
 
     // Các bản sao thuộc đúng lượt này. Lô sau có thể tham chiếu bản sao đã commit.
-    pub(super) fn copy_id(&self, source_id: Uuid) -> Uuid {
+    pub(super) fn copy_id(&self, source_id: Uuid, namespace: Option<&str>) -> Uuid {
         let mut hash = Sha256::new();
         hash.update(self.digest);
         hash.update(source_id.as_bytes());
+        if let Some(namespace) = namespace {
+            hash.update(namespace.as_bytes());
+        }
         uuid_from_digest(hash.finalize().into())
     }
 

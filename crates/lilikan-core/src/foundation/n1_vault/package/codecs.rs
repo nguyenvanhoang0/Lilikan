@@ -49,6 +49,12 @@ pub trait PackageCodec: Send + Sync {
         selection: &PackageSelection,
     ) -> Result<ModuleRecords, AppError>;
 
+    /// Các trường tham chiếu có kiểu đích. Giá trị có mặt phải trỏ đến bản ghi
+    /// đúng loại trong gói. Gói sai trả `io.unreadable`.
+    fn reference_targets(&self, _record: &Value) -> &'static [(&'static str, &'static str)] {
+        &[]
+    }
+
     /// Xác thực bản ghi đã biết. Trả `io.unreadable` khi bản ghi sai hợp đồng của codec.
     fn validate(&self, _record: &Value) -> Result<(), AppError> {
         Ok(())
@@ -87,6 +93,12 @@ impl<'a> CodecRegistry<'a> {
 /// Codec nạp lại do phần sở hữu cung cấp. Dùng chung giao dịch dựng kho.
 pub trait RestoreCodec: Send + Sync {
     fn name(&self) -> &str;
+
+    /// Các trường tham chiếu có kiểu đích. Giá trị có mặt phải trỏ đến bản ghi
+    /// đúng loại trong gói. Gói sai trả `io.unreadable`.
+    fn reference_targets(&self, _record: &Value) -> &'static [(&'static str, &'static str)] {
+        &[]
+    }
 
     /// Kiểm bản ghi trước khi tạo vùng tạm. Dữ liệu thiếu hoặc sai trả `io.unreadable`.
     fn validate(&self, record: &Value) -> Result<(), AppError>;

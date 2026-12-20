@@ -33,6 +33,7 @@ pub use holds::{with_content_cleanup, with_unheld_asset};
 pub use manifest::{
     ExternalEndpoint, HistoryPolicy, PackageFile, PackageFileKind, PackageManifest, PackageScope,
 };
+pub(super) use reader::identity;
 pub(super) use reader::{
     EntrySource, RestorePackage, open_package_entries, open_package_for_restore,
     verify_backup_package,

@@ -337,7 +337,7 @@ fn restores_known_rows_with_an_unknown_codec() {
     assert_eq!(fs::read(fixture.source.join(relative)).unwrap(), original);
 }
 
-// Nghiệm thu P-A17, phần N1–N4 của ca 1. Kiểm hồ sơ Wiki thật thuộc tích hợp P-M13.
+// Nghiệm thu P-A43 ca 6: hồi quy, xanh trên mã cũ. Kiểm phần N1–N4 của D03.
 #[test]
 fn restores_sample_core_records_and_snapshot_mark() {
     let fixture = RestoreFixture::new("goi-truyen");
@@ -370,6 +370,7 @@ fn restores_sample_core_records_and_snapshot_mark() {
 }
 
 mod file_ops;
+mod identity;
 mod images;
 mod interruptions;
 mod library;

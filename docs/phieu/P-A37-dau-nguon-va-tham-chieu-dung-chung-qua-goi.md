@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-18 11:10 (UTC+07:00)
 - **Ảnh hưởng đến** gói phạm vi của N1 (sao lưu, nhập, dựng lại), [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md), [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md).
-- **Bản sửa của** Không có. Tách từ Chặn B2 của PR #354 (P-A34) theo quyết định TL 18/12. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`. Sửa 19/12 theo mô phỏng #420, chủ dự án đồng ý 19:40 (mục Chốt 19/12).
+- **Bản sửa của** Không có. Tách từ Chặn B2 của PR #354 (P-A34) theo quyết định TL 18/12. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`. Sửa 19/12 theo mô phỏng #420, chủ dự án đồng ý 19:40 (mục Chốt 19/12). Sửa 20/12 theo báo cáo định kì 23:30–07:30 (#409), chủ dự án đồng ý 08:15.
 
-- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md); **Mở khóa** luồng Dùng chung của [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md) (cùng P-M32)
+- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-A44](P-A44-doi-tuong-ngoai-goi-khi-nap.md) (dòng giữ chỗ, sửa 20/12) ([P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md) đã gộp); **Mở khóa** luồng Dùng chung của [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md) (cùng P-M32)
 
 ## Mục lục đọc
 
@@ -25,7 +25,7 @@ Bản sao Y (Doc của Truyện B, chép từ X của Thư viện) giữ dấu n
 
 1. Dấu nguồn của mọi đối tượng trong gói đi cùng gói phạm vi; ID, loại nguồn, `operation_id` giữ nguyên, kể cả giá trị `NULL` hợp lệ theo DDL.
 2. Nguồn nằm ngoài gói không bắt buộc có mặt: dấu vẫn ghi, không bị coi là phụ thuộc thiếu.
-3. Tham chiếu `scope_shared_refs` của phạm vi đi cùng gói theo đường đã có trên main: `package/snapshot.rs` đóng gói bảng (dòng 394) và luôn kéo đối tượng được tham chiếu vào gói (dòng 126), `import/records.rs` nạp lại (dòng 71). Phiếu giữ đường này và thêm bộ thử vòng sao lưu–phục hồi. Chỉ khi gói cũ thiếu X hoặc X là `purged_stub`, và kho đích cũng không có X: xem trước liệt kê X thiếu; phục hồi vẫn nhập Truyện, không ghi tham chiếu treo, và tạo một việc Cần xử lý `shared_ref_missing` cho mỗi X (TL 18/12). Thiếu dữ liệu trong chính phạm vi gói vẫn từ chối theo 17 §7.4.
+3. Tham chiếu `scope_shared_refs` của phạm vi đi cùng gói theo đường đã có trên main: `package/snapshot.rs` đóng gói bảng (dòng 394) và luôn kéo đối tượng được tham chiếu vào gói (dòng 126), `import/records.rs` nạp lại (dòng 71). Phiếu giữ đường này và thêm bộ thử vòng sao lưu–phục hồi. Chỉ khi gói cũ thiếu X hoặc X là `purged_stub`, và kho đích cũng không có X: xem trước liệt kê X thiếu; phục hồi vẫn nhập Truyện; gói cũ thiếu X thì giữ tham chiếu qua dòng giữ chỗ X theo [P-A44](P-A44-doi-tuong-ngoai-goi-khi-nap.md) (sửa 20/12), X `purged_stub` thì không ghi tham chiếu, và tạo một việc Cần xử lý `shared_ref_missing` cho mỗi X (TL 18/12). Thiếu dữ liệu trong chính phạm vi gói vẫn từ chối theo 17 §7.4.
 4. Gói cũ không có bản ghi dấu nguồn vẫn đọc được; kết quả có 0 dấu.
 
 ## Bảng ca
@@ -35,7 +35,8 @@ Bản sao Y (Doc của Truyện B, chép từ X của Thư viện) giữ dấu n
 | 1 | Truyện B có Y (copy từ X ở Thư viện, X ngoài gói) | phục hồi: Y có dấu `copy` đúng ID, loại nguồn |
 | 2 | Dấu nguồn có `operation_id` và dữ liệu nguồn `NULL` | đi qua gói giữ nguyên `NULL` |
 | 3 | Truyện B tham chiếu X của Thư viện, phục hồi vào kho có X | tham chiếu giữ nguyên |
-| 4 | Gói cũ hoặc X là `purged_stub` nên gói không có X; kho đích không có X | xem trước nêu X thiếu; phục hồi Truyện B đủ, không có hàng `scope_shared_refs` tới X, một việc `shared_ref_missing` |
+| 4 | Gói cũ thiếu X; kho đích không có X | xem trước nêu X thiếu; phục hồi Truyện B đủ; `scope_shared_refs` trỏ dòng giữ chỗ X (`outside_package`, P-A44); một việc `shared_ref_missing`, tự đóng khi X được nối lại |
+| 4b | X là `purged_stub` (gói hoặc kho) | không có hàng `scope_shared_refs` tới X; một việc `shared_ref_missing` |
 | 5 | Gói v2 cũ không có dấu nguồn | đọc được, 0 dấu |
 
 ## Phạm vi sửa
@@ -52,7 +53,7 @@ Không đổi lệnh. Định dạng gói giữ `format_version = 2`; bản ghi 
 
 **Chốt 19/12** (mô phỏng [#420](https://github.com/nguyenvanhoang0/Lilikan/pull/420), chốt TL 16:14, đưa vào phiếu 19/12 19:40):
 
-- **Chủ ghi `review_queue`:** phạm vi mở thêm một ca dùng ở `n2_library/review.rs` để N2 ghi việc `shared_ref_missing` (khóa `shared:<scope>:<object>`) trong giao dịch do bên nhập hoặc dựng kho đang giữ; N1 chỉ chuyển dữ kiện thiếu. Thử lại cùng lượt chỉ còn một việc cho mỗi cặp.
+- **Chủ ghi `review_queue`:** phạm vi mở thêm một ca dùng ở `n2_library/review.rs` để N2 ghi việc `shared_ref_missing` (khóa `shared:<scope>:<object>`, `source_part = 'n2'`, `target_id` là Truyện B, `target_kind = 'story'`, ID X trong `payload`; danh mục đã sửa `chu = "n2"` 20/12) trong giao dịch do bên nhập hoặc dựng kho đang giữ; N1 chỉ chuyển dữ kiện thiếu. Thử lại cùng lượt chỉ còn một việc cho mỗi cặp.
 - **Ca 4 chạy cả hai đường:** `vault_import` (xem trước nêu X thiếu, nhập Truyện B, một việc B→X) và `vault_backup_restore` (dựng kho mới, ghi cùng việc, không có bước xem trước).
 - **X đã dọn ở nguồn:** bỏ thân đối tượng `purged_stub` (cả Doc, ảnh) khỏi tập tải qua Dùng chung (`snapshot.rs:122-129`), vẫn giữ đủ dữ kiện để hai đường nhận ra B→X thiếu.
 - **«X có ở kho đích»:** xem trước và bước ghi cùng điều kiện: đúng ID, đúng loại, `presence = 'present'`, `lifecycle <> 'purged_stub'` (khớp P-A44).
