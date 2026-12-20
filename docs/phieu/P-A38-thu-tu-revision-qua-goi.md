@@ -60,7 +60,7 @@ MHT-02, MHT-05.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Hàm thứ tự chung, đổi các chỗ sắp theo rowid
 - [ ] Bộ kiểm đầy đủ, Bàn giao
@@ -76,3 +76,14 @@ MHT-02, MHT-05.
 Codec M9 (P-M36); đổi cách sắp ở mô-đun ngoài `m09_pub/summary.rs`.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 3/3 mục phiếu + 1/1 mục Rust. Đọc thêm phạm vi và Bảng ca trong phiếu để lập kế hoạch, mẫu PR và mục Bàn giao/Phiếu Cơ chế của `phieu-viec.md` để trình bày, `SO_HUU.toml` để đối chiếu làn. Đọc chốt A08-Q1, mô phỏng #421/#457, B5 của #332 và chốt #409/#452 để đối chiếu thứ tự với các quyết định mới nhất. Tra các đoạn SQL ở `document_records.rs`, `import/records.rs`, `summary.rs`, các điểm dùng `rowid` ở N4 và DDL trigger N4 để xác định cách dựng ca.
+- **Đã xong** Nhận phiếu ở commit `dad9b74`, đăng kế hoạch đủ 10 ca trên [PR nháp #467](https://github.com/nguyenvanhoang0/Lilikan/pull/467#issuecomment-7880113502).
+- **Kiểm** Cổng `bat-dau` và kiểm tra người nhận trên GitHub đạt. Đã đối chiếu các quyết định của chủ dự án trên phiếu và GitHub với kế hoạch. Ca đỏ và điểm ngắt, sửa ở gốc, đối chiếu hành vi đã chốt với mã và bộ kiểm đầy đủ thuộc phiên triển khai.
+- **Còn mở** Chờ «Xác nhận kế hoạch» trên #467 để bắt đầu ca đỏ.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo. Số phiên 1.
+
+**Câu hỏi cho chủ dự án**
+
+- Mục tiêu còn câu cũ về trường gói. Kế hoạch theo Bất biến, Hợp đồng và chốt 19–20/12 về `write_seq` tùy chọn.
+- Ca 8 dùng kênh chẩn đoán nội bộ nào? Xin xác nhận đường dẫn migration N4 và phạm vi điều chỉnh các fixture chèn trực tiếp `doc_revisions`.
