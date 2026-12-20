@@ -63,25 +63,25 @@ MHT-02, MHT-04 (đồng hồ, múi giờ).
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Tạo, sửa, tạm dừng, đổi chỉ tiêu
-- [ ] Đọc tiến độ theo kỳ cho bốn cách đo
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Tạo, sửa, tạm dừng, đổi chỉ tiêu
+- [x] Đọc tiến độ theo kỳ cho bốn cách đo
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu: đoạn 1 (01–04/12, 500), đoạn 2 (từ 05/12, 800), tạm dừng 10–12/12 đọc đúng từng ngày.
-- [ ] Phiên bắt đầu 23:50 ngày 03/12, kết thúc 00:20 ngày 04/12: một phiên cho 03/12; chữ và phút trước 00:00 vào 03/12, sau 00:00 vào 04/12.
-- [ ] Quyển 2 của Truyện A tắt theo dõi ngày 15/12: mục tiêu Truyện A hiện «Một phần chưa đo» ngày đó, không trượt; mục tiêu `all` cũng vậy.
-- [ ] Chương 5 xác nhận `draft_done` ở `vi` và `en` trong cùng kỳ: đếm 1.
-- [ ] Tắt theo dõi ở Truyện A ngày 10/12, bật lại 12/12: 10, 11/12 không tính trượt cho mục tiêu Truyện A (đọc sau khi đã bật lại); mục tiêu Truyện B vẫn tính.
-- [ ] Chương xác nhận lúc 23:30, đọc lại sau khi đổi múi giờ máy: ngày của Chương dời theo múi giờ mới (hành vi v0).
-- [ ] Phiên thiếu căn cứ (tổng P-C17 rỗng): mục tiêu theo phút hiện «Chưa có dữ liệu» cho ngày đó, không tính 0.
-- [ ] Một Chương xác nhận mốc hai lần trong cùng kỳ: đếm 1.
-- [ ] Tắt theo dõi rồi bật lại: lịch sử đoạn giữ nguyên. Trong lúc tắt, mục tiêu `chapters` vẫn đếm Chương xác nhận mốc; mục tiêu `words` hiện «Tạm dừng do tắt theo dõi».
-- [ ] Mục tiêu tuần 3.500 chữ (Thứ Hai–Chủ Nhật): thứ Tư đổi thành 7.000 mặc định → tuần này vẫn 3.500, tuần sau 7.000. Tạm dừng thứ Năm–Thứ Bảy (3 ngày) tuần sau → chỉ tiêu tuần đó 7.000 × 4/7 = 4.000.
-- [ ] Tạm dừng rồi tiếp tục: sau mỗi lệnh, `state = 'paused'` đúng khi đoạn đang mở có `paused = 1`.
-- [ ] Ngày có 30 phút ghi thủ công cho Truyện A, không có phiên: mục tiêu phút của Truyện A đọc 30; mục tiêu của Truyện B không đổi.
+- [x] Ca ở Mục tiêu: đoạn 1 (01–04/12, 500), đoạn 2 (từ 05/12, 800), tạm dừng 10–12/12 đọc đúng từng ngày.
+- [x] Phiên bắt đầu 23:50 ngày 03/12, kết thúc 00:20 ngày 04/12: một phiên cho 03/12; chữ và phút trước 00:00 vào 03/12, sau 00:00 vào 04/12.
+- [x] Quyển 2 của Truyện A tắt theo dõi ngày 15/12: mục tiêu Truyện A hiện «Một phần chưa đo» ngày đó, không trượt; mục tiêu `all` cũng vậy.
+- [x] Chương 5 xác nhận `draft_done` ở `vi` và `en` trong cùng kỳ: đếm 1.
+- [x] Tắt theo dõi ở Truyện A ngày 10/12, bật lại 12/12: 10, 11/12 không tính trượt cho mục tiêu Truyện A (đọc sau khi đã bật lại); mục tiêu Truyện B vẫn tính.
+- [x] Chương xác nhận lúc 23:30, đọc lại sau khi đổi múi giờ máy: ngày của Chương dời theo múi giờ mới (hành vi v0).
+- [x] Phiên thiếu căn cứ (tổng P-C17 rỗng): mục tiêu theo phút hiện «Chưa có dữ liệu» cho ngày đó, không tính 0.
+- [x] Một Chương xác nhận mốc hai lần trong cùng kỳ: đếm 1.
+- [x] Tắt theo dõi rồi bật lại: lịch sử đoạn giữ nguyên. Trong lúc tắt, mục tiêu `chapters` vẫn đếm Chương xác nhận mốc; mục tiêu `words` hiện «Tạm dừng do tắt theo dõi».
+- [x] Mục tiêu tuần 3.500 chữ (Thứ Hai–Chủ Nhật): thứ Tư đổi thành 7.000 mặc định → tuần này vẫn 3.500, tuần sau 7.000. Tạm dừng thứ Năm–Thứ Bảy (3 ngày) tuần sau → chỉ tiêu tuần đó 7.000 × 4/7 = 4.000.
+- [x] Tạm dừng rồi tiếp tục: sau mỗi lệnh, `state = 'paused'` đúng khi đoạn đang mở có `paused = 1`.
+- [x] Ngày có 30 phút ghi thủ công cho Truyện A, không có phiên: mục tiêu phút của Truyện A đọc 30; mục tiêu của Truyện B không đổi.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
