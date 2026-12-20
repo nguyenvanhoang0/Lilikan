@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** job Giao diện (windows-latest) của mọi PR; [P-B40](P-B40-mau-thanh-theo-chu-de.md) (đã xong).
 - **Bản sửa của** [P-B40](P-B40-mau-thanh-theo-chu-de.md). Chủ dự án đồng ý 19/12 09:00. Ca `B40 places the {top,bottom} rail line against the page edge` (`app/tests/rail-theme.spec.js:326`) đỏ trên Windows ở #389 (hai lượt, 6211 so với 6219), #380, #402 (6269 so với 6261), lệch đúng 8 px. Không PR nào trong số đó sửa phần thanh; chạy lại thường xanh. Sửa 20/12 theo mô phỏng [#440](https://github.com/nguyenvanhoang0/Lilikan/pull/440), chủ dự án đồng ý 08:46.
 
-- **Làn** B · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** gỡ quy tắc tạm B40 ở `duyet-pr.md` §1
 
 ## Mục lục đọc
@@ -42,14 +42,14 @@ Không áp dụng mã MHT (ca kiểm giao diện, CI).
 
 ## Tiến độ
 
-- [ ] Bằng chứng lượt đỏ và lượt xanh
-- [ ] Sửa theo bằng chứng
-- [ ] 30 lượt Windows liền xanh, Bàn giao
+- [x] Bằng chứng lượt đỏ và lượt xanh
+- [x] Sửa theo bằng chứng
+- [x] 30 lượt Windows liền xanh, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Nguyên nhân 8 px nêu trong Bàn giao, kèm số đo.
-- [ ] 30 lượt job Giao diện Windows liền xanh ở ca B40.
+- [x] Nguyên nhân 8 px nêu trong Bàn giao, kèm số đo.
+- [x] 30 lượt job Giao diện Windows liền xanh ở ca B40.
 - [ ] `pnpm` lint, check, test và bốn lệnh kiểm ở `AGENTS.md` đạt.
 
 ## Không làm
@@ -57,3 +57,11 @@ Không áp dụng mã MHT (ca kiểm giao diện, CI).
 Đổi màu, token thanh; các ca B40 khác đang ổn định.
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 5/5 mục phiếu**, thêm 1/1 ma-ts. Đọc thêm dòng sở hữu app trong SO_HUU, mẫu PR, phieu-viec §Bàn giao và duyet-pr §2–6 để tự duyệt, #440 và cấu hình Playwright, phông, job giao diện để tái hiện.
+- **Đã xong** ở f6c6e3b. Chờ `document.fonts.ready` rồi đọc hai hộp đồng thời, giữ `toBeCloseTo(..., 1)` và kiểm màu. Không đổi sản phẩm. Đã gỡ bước lặp tạm.
+- **Nguyên nhân 8 px.** [Đo Windows](https://github.com/nguyenvanhoang0/Lilikan/pull/472#issuecomment-7884021499) khi nhả phông giữa hai lần đọc cũ. Tokens cao 1420 → 1428, đẩy cả hai hộp xuống 8 px. Mép trên khớp 6211/6211 rồi 6219/6219, mép dưới 6261/6261 rồi 6269/6269. Đọc rời ghép hai thời điểm nên đỏ. scrollY giữ 0, gutter auto, khung 1280 × 800, Tokens rộng 1180/1180, Tabs cao 174.
+- **Kiểm** [Windows f6c6e3b](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50604975142/job/156148153049) đạt 30/30 lượt liên tiếp (450/450), toàn bộ 361/361. Linux cục bộ 361/361 bằng Chromium hệ thống, quick_check 6/6, check, lint, format:check và mọi kiểm Python đạt. Máy thiếu sudo và Cargo, dùng CI cho Rust. Rust Linux đạt, Windows còn đỏ B33/B34 ở lượt đo.
+- **Còn mở** Theo dõi Rust Windows trên PR. TL gỡ quy tắc tạm B40 sau gộp.
+- **Tiêu hao** 1 phiên, không có số đo hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không có. Không áp dụng MHT.
