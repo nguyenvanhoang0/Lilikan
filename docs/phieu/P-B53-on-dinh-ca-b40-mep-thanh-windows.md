@@ -42,8 +42,8 @@ Không áp dụng mã MHT (ca kiểm giao diện, CI).
 
 ## Tiến độ
 
-- [ ] Bằng chứng lượt đỏ và lượt xanh
-- [ ] Sửa theo bằng chứng
+- [x] Bằng chứng lượt đỏ và lượt xanh
+- [x] Sửa theo bằng chứng
 - [ ] 30 lượt Windows liền xanh, Bàn giao
 
 ## Nghiệm thu

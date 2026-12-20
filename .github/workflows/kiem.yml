@@ -166,6 +166,10 @@ jobs:
         if: steps.co.outputs.co == 'true' && runner.os == 'Windows'
         working-directory: app
         run: pnpm exec playwright install chromium
+      - name: Đo tạm P-B53 trên Windows
+        if: steps.co.outputs.co == 'true' && runner.os == 'Windows'
+        working-directory: app
+        run: pnpm exec playwright test rail-theme.spec.js --repeat-each=30
       - name: Bộ thử Playwright
         if: steps.co.outputs.co == 'true'
         working-directory: app
