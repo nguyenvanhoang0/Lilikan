@@ -7,9 +7,12 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use super::{
-    super::package::RestorePackage,
+    super::{
+        object_registry::{ImportLocalState, read_object},
+        package::RestorePackage,
+    },
     ImportDecision,
-    records::{CompareRows, Match, object_exists, require_uuid, text, unreadable, uuid},
+    records::{CompareRows, Match, require_uuid, text, unreadable, uuid},
 };
 use crate::{
     common::{
@@ -93,6 +96,16 @@ impl<'a> Reconciliation<'a> {
                         .with_detail(format!("Ambiguous import decision for {id}"))
                 })?
             };
+            if space == OBJECTS
+                && read_object(db, id)?.is_some_and(|local| {
+                    matches!(
+                        local.import_state(),
+                        Some(ImportLocalState::Placeholder | ImportLocalState::Purged)
+                    )
+                })
+            {
+                continue;
+            }
             typed_decisions.insert((space, id), decision);
         }
         let copies = typed_decisions
@@ -121,7 +134,11 @@ impl<'a> Reconciliation<'a> {
             let kind = text(record, "kind")?;
             let space = namespace(kind, &plan.ledger_kinds);
             plan.module_ids.insert((space, id));
-            if space == OBJECTS && object_exists(db, id)? {
+            if space == OBJECTS
+                && read_object(db, id)?.is_some_and(|local| {
+                    local.import_state() != Some(ImportLocalState::Placeholder)
+                })
+            {
                 plan.existing_modules.insert((space, id));
             }
         }
@@ -230,6 +247,10 @@ impl<'a> Reconciliation<'a> {
         } else {
             format!("{codec}:{id}")
         }
+    }
+
+    pub(super) fn has_module_object(&self, id: Uuid) -> bool {
+        self.module_ids.contains(&(OBJECTS, id))
     }
 
     pub(super) fn refers_to_module(&self, record: &Value) -> bool {
