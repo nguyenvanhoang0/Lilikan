@@ -23,7 +23,9 @@ pub(super) mod desktop_wait;
 
 #[cfg(windows)]
 use super::reopen::clock as desktop_clock;
-use desktop_wait::{LATE_OBSERVATION, Reading, Signal, wait};
+use desktop_wait::{
+    LATE_OBSERVATION, LIMIT, Reading, Signal, WINDOWS_WEBVIEW_STARTUP_LIMIT, wait_until,
+};
 
 const DATA_DIR: &str = "LILIKAN_TEST_B16_DATA";
 const READY: &str = "b16.ready";
@@ -551,15 +553,17 @@ fn poll_until(mut condition: impl FnMut() -> bool) -> bool {
 fn wait_for_ready(
     mode: &str,
     sample: &str,
-    start: Duration,
+    window: std::ops::Range<Duration>,
     now: impl Fn() -> Duration,
     mut pause: impl FnMut(Duration),
     mut written: impl FnMut() -> Option<Duration>,
     mut inspect: impl FnMut() -> Reading,
 ) -> Result<(), String> {
+    let start = window.start;
     let relative = |at: Duration| at.saturating_sub(start);
-    let outcome = wait(
+    let outcome = wait_until(
         start,
+        window.end,
         &now,
         &mut pause,
         || written().map_or(Signal::Unwritten, |at| Signal::Written(relative(at))),
@@ -586,6 +590,7 @@ fn wait_for_ready(
         desktop_wait::trace_startup(
             mode,
             READY,
+            window.end.saturating_sub(start),
             outcome.as_ref().err().map(Box::as_ref),
             &inspect(),
         );
@@ -723,6 +728,11 @@ const LATE_RECEIPT: ExitCase = ("late-receipt", "unknown", None);
 const SAMPLE_COUNT: &str = "LILIKAN_TEST_B33_SAMPLES";
 const DEFAULT_CLOSE_SAMPLES: usize = 3;
 const MAX_SAMPLE_REPLACEMENTS: usize = 3;
+const MEASURED_READY_LIMIT: Duration = if cfg!(windows) {
+    WINDOWS_WEBVIEW_STARTUP_LIMIT
+} else {
+    LIMIT
+};
 
 #[test]
 fn b16_native_close_exits_releases_the_vault_and_reports_forced_close() {
@@ -931,7 +941,7 @@ fn b33_native_close_latency() {
         {
             let mut attempt_group = ExitSample::default();
             let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                exercise_exit(case, sample, &mut attempt_group)
+                exercise_exit(case, sample, &mut attempt_group, MEASURED_READY_LIMIT)
             }));
             observed.push(attempt_group);
             match result {
@@ -1758,16 +1768,22 @@ impl ExitSample {
 
 fn exercise_single_exit(case: ExitCase, index: usize) -> bool {
     let mut sample = ExitSample::default();
-    let covered = exercise_exit(case, index, &mut sample);
+    let covered = exercise_exit(case, index, &mut sample, LIMIT);
     sample.report_retries(&mut io::stderr().lock(), case.0, index);
     covered
 }
 
-fn exercise_exit(case: ExitCase, index: usize, sample: &mut ExitSample) -> bool {
+fn exercise_exit(
+    case: ExitCase,
+    index: usize,
+    sample: &mut ExitSample,
+    ready_limit: Duration,
+) -> bool {
     let probe = ExitProbe {
         run: format!("sample={index}"),
         return_at: None,
         hold_after_confirmation: None,
+        ready_limit,
     };
     require_sample_evidence(|| sample.measure(|| try_exercise_exit_with_return(case, &probe)))
 }
@@ -1815,6 +1831,7 @@ struct ExitProbe<'a> {
     run: String,
     return_at: Option<Duration>,
     hold_after_confirmation: Option<&'a Path>,
+    ready_limit: Duration,
 }
 
 impl<'a> ExitProbe<'a> {
@@ -1826,6 +1843,7 @@ impl<'a> ExitProbe<'a> {
             ),
             return_at: Some(target),
             hold_after_confirmation: held,
+            ready_limit: MEASURED_READY_LIMIT,
         }
     }
 }
@@ -1893,7 +1911,7 @@ fn try_exercise_exit_with_return(
     wait_for_ready(
         mode,
         &probe.run,
-        start,
+        start..start + probe.ready_limit,
         close_clock,
         thread::sleep,
         || read_close_marker(&markers.ready),

@@ -74,7 +74,7 @@ pub(super) struct TrackedChild {
     pub(super) started: Duration,
     prepared_mark: PathBuf,
     ready_mark: PathBuf,
-    startup_marks: Option<[PathBuf; 6]>,
+    startup_marks: Option<[PathBuf; 12]>,
     job_marks: Option<(PathBuf, PathBuf)>,
     allows_successful_exit: bool,
     pub(super) reading: Reading,
@@ -146,6 +146,12 @@ impl TrackedChild {
                 data.join(format!("{role}-webview-requested")),
                 data.join(format!("{role}-webview-built")),
                 data.join(format!("{role}-webview-loaded")),
+                data.join(format!("{role}-page-load-finished")),
+                data.join(format!("{role}-adapter-ready")),
+                data.join(format!("{role}-ipc-ready")),
+                data.join(format!("{role}-vault-open-started")),
+                data.join(format!("{role}-vault-open-replied")),
+                data.join(format!("{role}-prepare-entered")),
                 data.join(format!("{role}-page-1-reloaded-0")),
             ]
         });
@@ -210,8 +216,22 @@ impl TrackedChild {
             job.started = job.started.or_else(|| relative(started_mark));
             job.compiled = job.compiled.or_else(|| relative(compiled_mark));
         }
-        if let Some([enrolled, entered, requested, built, loaded, page_status]) =
-            &self.startup_marks
+        if let Some(
+            [
+                enrolled,
+                entered,
+                requested,
+                built,
+                loaded,
+                page_load,
+                adapter,
+                ipc,
+                vault_started,
+                vault_replied,
+                prepare,
+                page_status,
+            ],
+        ) = &self.startup_marks
         {
             let startup = &mut self.reading.startup;
             let relative =
@@ -221,6 +241,16 @@ impl TrackedChild {
             startup.webview_requested = startup.webview_requested.or_else(|| relative(requested));
             startup.webview_built = startup.webview_built.or_else(|| relative(built));
             startup.webview_loaded = startup.webview_loaded.or_else(|| relative(loaded));
+            startup.page_load_finished = startup.page_load_finished.or_else(|| relative(page_load));
+            startup.adapter_ready = startup.adapter_ready.or_else(|| relative(adapter));
+            startup.ipc_ready = startup.ipc_ready.or_else(|| relative(ipc));
+            startup.vault_open_started = startup
+                .vault_open_started
+                .or_else(|| relative(vault_started));
+            startup.vault_open_replied = startup
+                .vault_open_replied
+                .or_else(|| relative(vault_replied));
+            startup.prepare_entered = startup.prepare_entered.or_else(|| relative(prepare));
             startup.page_status_read = startup.page_status_read.or_else(|| relative(page_status));
         }
         self.reading.elapsed = age;

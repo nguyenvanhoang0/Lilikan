@@ -30,6 +30,11 @@ fn test_vault_stage(marker: &str, role: &str, last_stage: &str) {
     let failure = await_vault_stage(
         data,
         marker,
+        if role == "A" {
+            WINDOWS_WEBVIEW_STARTUP_LIMIT
+        } else {
+            LIMIT
+        },
         || time.get(),
         |step| time.set(time.get() + step),
     )
@@ -43,6 +48,20 @@ fn test_vault_stage(marker: &str, role: &str, last_stage: &str) {
                 && line.contains("job_enrolled=Some(")),
         "{marker}: missing {stage}: {log}"
     );
+    if role == "A" {
+        for evidence in [
+            "adapter_ready=Some(",
+            "ipc_ready=Some(",
+            "vault_open_started=Some(",
+            "vault_open_replied=Some(",
+            "prepare_entered=None",
+        ] {
+            assert!(
+                log.contains(evidence),
+                "{marker}: missing {evidence}: {log}"
+            );
+        }
+    }
 }
 
 // Nghiệm thu P-B52, ca 1: hai điểm chờ của B17 thuộc hai tiến trình khác nhau.
@@ -64,6 +83,7 @@ fn test_prepared_stage(mode: &str) {
     let failure = await_prepared(
         data,
         &child,
+        LIMIT,
         || time.get(),
         |step| time.set(time.get() + step),
     )

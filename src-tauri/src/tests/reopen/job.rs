@@ -70,6 +70,7 @@ impl Job {
         trace_startup(
             "warmup-job-owner",
             "job-ready",
+            deadline.saturating_sub(start),
             outcome.as_ref().err().map(Box::as_ref),
             &reading,
         );
@@ -92,6 +93,7 @@ impl Job {
             trace_startup(
                 "job-owner",
                 "job-ready",
+                trial.limit,
                 result.as_ref().err().map(Box::as_ref),
                 &reading,
             );

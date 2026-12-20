@@ -4,6 +4,7 @@ use std::{fmt, fs, path::PathBuf, time::Duration};
 
 pub(in crate::tests) const TICK: Duration = Duration::from_millis(10);
 pub(in crate::tests) const LIMIT: Duration = Duration::from_secs(15);
+pub(in crate::tests) const WINDOWS_WEBVIEW_STARTUP_LIMIT: Duration = Duration::from_secs(25);
 const STDERR_LINES: usize = 20;
 // Cửa sổ lấy bằng chứng sau hạn, tách khỏi quyết định của lượt chờ.
 pub(in crate::tests) const LATE_OBSERVATION: Duration = Duration::from_millis(200);
@@ -33,6 +34,12 @@ pub(in crate::tests) struct Startup {
     pub(in crate::tests) webview_built: Option<Duration>,
     pub(in crate::tests) webview_failed: Option<Duration>,
     pub(in crate::tests) webview_loaded: Option<Duration>,
+    pub(in crate::tests) page_load_finished: Option<Duration>,
+    pub(in crate::tests) adapter_ready: Option<Duration>,
+    pub(in crate::tests) ipc_ready: Option<Duration>,
+    pub(in crate::tests) vault_open_started: Option<Duration>,
+    pub(in crate::tests) vault_open_replied: Option<Duration>,
+    pub(in crate::tests) prepare_entered: Option<Duration>,
     pub(in crate::tests) page_status_read: Option<Duration>,
 }
 
@@ -45,6 +52,12 @@ impl Startup {
             &mut self.webview_built,
             &mut self.webview_failed,
             &mut self.webview_loaded,
+            &mut self.page_load_finished,
+            &mut self.adapter_ready,
+            &mut self.ipc_ready,
+            &mut self.vault_open_started,
+            &mut self.vault_open_replied,
+            &mut self.prepare_entered,
             &mut self.page_status_read,
         ] {
             *mark = mark.filter(|at| *at < elapsed);
@@ -162,6 +175,18 @@ impl fmt::Display for Reading {
             mark(self.startup.webview_loaded),
             mark(self.startup.page_status_read),
         )?;
+        if self.startup.webview_built.is_some() {
+            write!(
+                log,
+                ", page_load_finished={:?} ms, adapter_ready={:?} ms, ipc_ready={:?} ms, vault_open_started={:?} ms, vault_open_replied={:?} ms, prepare_entered={:?} ms",
+                mark(self.startup.page_load_finished),
+                mark(self.startup.adapter_ready),
+                mark(self.startup.ipc_ready),
+                mark(self.startup.vault_open_started),
+                mark(self.startup.vault_open_replied),
+                mark(self.startup.prepare_entered),
+            )?;
+        }
         if let Some(path) = &self.stderr {
             let stderr = fs::read(path).unwrap_or_default();
             let stderr = String::from_utf8_lossy(&stderr);
@@ -381,6 +406,7 @@ impl Failure {
 pub(in crate::tests) fn trace_startup(
     mode: &str,
     target: &str,
+    limit: Duration,
     failure: Option<&Failure>,
     reading: &Reading,
 ) {
@@ -402,6 +428,7 @@ pub(in crate::tests) fn trace_startup(
         "test": std::thread::current().name(),
         "mode": mode,
         "target": target,
+        "wait_limit_us": limit.as_micros(),
         "role": reading.role,
         "classification": failure.map_or("on_time", |failure| failure.category),
         "job_enrolled_us": us(startup.job_enrolled),
@@ -416,6 +443,12 @@ pub(in crate::tests) fn trace_startup(
         "webview_failed_us": us(startup.webview_failed),
         "webview_error": webview_error,
         "webview_loaded_us": us(startup.webview_loaded),
+        "page_load_finished_us": us(startup.page_load_finished),
+        "adapter_ready_us": us(startup.adapter_ready),
+        "ipc_ready_us": us(startup.ipc_ready),
+        "vault_open_started_us": us(startup.vault_open_started),
+        "vault_open_replied_us": us(startup.vault_open_replied),
+        "prepare_entered_us": us(startup.prepare_entered),
         "page_status_read_us": us(startup.page_status_read),
         "prepared_us": us(reading.prepared),
         "prepared_seen_us": us(reading.prepared_seen),

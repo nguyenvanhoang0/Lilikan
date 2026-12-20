@@ -14,6 +14,7 @@ use rusqlite::{Connection, OpenFlags};
 use tauri::{
     Assets, Listener, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry,
     utils::assets::{AssetKey, AssetsIter, CspHash},
+    webview::PageLoadEvent,
 };
 use uuid::Uuid;
 
@@ -23,8 +24,8 @@ use super::{
     process::{TestDirectory, mark_failure_reported, page_error, readings},
     replacement_fixture,
     wait::{
-        Failure, LATE_OBSERVATION, LIMIT, RUNNER_LATE_OBSERVATION, Signal, TICK, measure_startup,
-        trace_startup, wait,
+        Failure, LATE_OBSERVATION, LIMIT, RUNNER_LATE_OBSERVATION, Signal, TICK,
+        WINDOWS_WEBVIEW_STARTUP_LIMIT, measure_startup, trace_startup, wait, wait_with_limit,
     },
 };
 
@@ -241,10 +242,16 @@ fn b17_desktop_child() {
                 );
             }
             clock::publish(&webview_requested);
+            let page_load = flags.join(format!("{role}-page-load-finished"));
             let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
                 .title("Lilikan B17")
                 .data_directory(webview_data)
                 .initialization_script(format!("globalThis.testMode = {mode_for_page};"))
+                .on_page_load(move |_, payload| {
+                    if payload.event() == PageLoadEvent::Finished && !page_load.is_file() {
+                        clock::publish(&page_load);
+                    }
+                })
                 .maximized(a && mode == "maximized")
                 .fullscreen(a && mode == "foreground")
                 .build()?;
@@ -256,6 +263,7 @@ fn b17_desktop_child() {
                 Box::new(move || Some(vault.clone())),
                 started,
             )?;
+            clock::publish(&flags.join(format!("{role}-adapter-ready")));
             fs::write(&stage, "adapter ready").unwrap();
             if a && replacement {
                 replacement_fixture::serve(app.handle(), flags);
@@ -274,12 +282,22 @@ fn b17_desktop_child() {
                     .transpose()?;
                 let handle = app.handle().clone();
                 thread::spawn(move || {
-                    wait_for("A opens the vault", || flags.join("a-ready").is_file());
+                    report_wait(
+                        "A opens the vault",
+                        await_startup_marker(
+                            &flags.join("a-ready"),
+                            clock::now(),
+                            WINDOWS_WEBVIEW_STARTUP_LIMIT,
+                            clock::now,
+                            thread::sleep,
+                        ),
+                    );
                     let prepare = window.clone();
                     let prepared = flags.clone();
                     let cover_for_setup = cover.clone();
                     handle
                         .run_on_main_thread(move || {
+                            clock::publish(&prepared.join("a-prepare-entered"));
                             if mode == "maximized" {
                                 fs::write(prepared.join("maximized-bounds"), bounds(&prepare))
                                     .unwrap();
@@ -461,11 +479,16 @@ fn report_wait(message: &str, result: Result<(), Box<Failure>>) {
 }
 
 pub(super) fn wait_for_vault_stage(data: &Path, marker: &str) {
-    let result = await_vault_stage(data, marker, clock::now, thread::sleep);
-    if marker == "foreign-locked" {
-        report_startup("foreign-holder", marker, "FOREIGN", &result);
+    let limit = if marker == "a-vault-locked" {
+        WINDOWS_WEBVIEW_STARTUP_LIMIT
     } else {
-        report_startup("locked-vault", marker, "A", &result);
+        LIMIT
+    };
+    let result = await_vault_stage(data, marker, limit, clock::now, thread::sleep);
+    if marker == "foreign-locked" {
+        report_startup("foreign-holder", marker, "FOREIGN", limit, &result);
+    } else {
+        report_startup("locked-vault", marker, "A", limit, &result);
     }
     report_wait(marker, result);
 }
@@ -473,10 +496,11 @@ pub(super) fn wait_for_vault_stage(data: &Path, marker: &str) {
 fn await_vault_stage(
     data: &Path,
     marker: &str,
+    limit: Duration,
     now: impl Fn() -> Duration,
     pause: impl FnMut(Duration),
 ) -> Result<(), Box<Failure>> {
-    await_startup_marker(&data.join(marker), now(), now, pause)
+    await_startup_marker(&data.join(marker), now(), limit, now, pause)
 }
 
 pub(super) fn test_directory() -> (MutexGuard<'static, ()>, TestDirectory) {
@@ -489,11 +513,14 @@ pub(super) fn test_directory() -> (MutexGuard<'static, ()>, TestDirectory) {
     (desktop, TestDirectory::new(dir))
 }
 
-pub(super) fn started(mode: &str) -> (MutexGuard<'static, ()>, TestDirectory, Process) {
+pub(super) fn started(
+    mode: &str,
+    limit: Duration,
+) -> (MutexGuard<'static, ()>, TestDirectory, Process) {
     let (desktop, dir) = test_directory();
     let primary = launch(dir.path(), mode, "a");
-    let result = await_prepared(dir.path(), &primary, clock::now, thread::sleep);
-    report_startup(mode, "prepared", "A", &result);
+    let result = await_prepared(dir.path(), &primary, limit, clock::now, thread::sleep);
+    report_startup(mode, "prepared", "A", limit, &result);
     report_wait("A waiting for prepared", result);
     (desktop, dir, primary)
 }
@@ -501,21 +528,24 @@ pub(super) fn started(mode: &str) -> (MutexGuard<'static, ()>, TestDirectory, Pr
 fn await_prepared(
     data: &Path,
     primary: &Process,
+    limit: Duration,
     now: impl Fn() -> Duration,
     pause: impl FnMut(Duration),
 ) -> Result<(), Box<Failure>> {
-    await_startup_marker(&data.join("prepared"), primary.started(), now, pause)
+    await_startup_marker(&data.join("prepared"), primary.started(), limit, now, pause)
 }
 
 fn await_startup_marker(
     marker: &Path,
     start: Duration,
+    limit: Duration,
     now: impl Fn() -> Duration,
     mut pause: impl FnMut(Duration),
 ) -> Result<(), Box<Failure>> {
     let written = || clock::read(marker).map(|mark| mark.saturating_sub(start));
-    wait(
+    wait_with_limit(
         start,
+        limit,
         &now,
         &mut pause,
         || {
@@ -540,13 +570,20 @@ fn await_startup_marker(
     })
 }
 
-fn report_startup(mode: &str, marker: &str, role: &str, result: &Result<(), Box<Failure>>) {
+fn report_startup(
+    mode: &str,
+    marker: &str,
+    role: &str,
+    limit: Duration,
+    result: &Result<(), Box<Failure>>,
+) {
     if measure_startup()
         && let Some(reading) = readings().into_iter().find(|reading| reading.role == role)
     {
         trace_startup(
             mode,
             marker,
+            limit,
             result.as_ref().err().map(Box::as_ref),
             &reading,
         );

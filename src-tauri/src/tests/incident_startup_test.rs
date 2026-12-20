@@ -1,12 +1,38 @@
 use std::{cell::Cell, fs, time::Duration};
 
 use super::{
-    ExitProbe, RELEASE_SLOT, close_reading, desktop_wait::LIMIT, try_exercise_exit_with_return,
-    wait_for_ready, window_child_command,
+    ExitProbe, RELEASE_SLOT, close_reading,
+    desktop_wait::{LIMIT, WINDOWS_WEBVIEW_STARTUP_LIMIT},
+    try_exercise_exit_with_return, wait_for_ready, window_child_command,
 };
 
 fn ms(value: u64) -> Duration {
     Duration::from_millis(value)
+}
+
+// Nghiệm thu P-B52 theo quyết định 19/12: READY tới sau hạn cũ của fixture.
+#[test]
+fn b52_incident_ready_accepts_a_marker_after_the_old_limit() {
+    for mode in ["close-busy", "release-slot"] {
+        for written in [ms(19_343), ms(24_999), ms(25_000)] {
+            let time = Cell::new(Duration::ZERO);
+            let result = wait_for_ready(
+                mode,
+                "sample=1",
+                Duration::ZERO..WINDOWS_WEBVIEW_STARTUP_LIMIT,
+                || time.get(),
+                |step| time.set(time.get() + step),
+                || (time.get() >= written).then_some(written),
+                || close_reading(mode, Duration::ZERO, time.get()),
+            );
+            if written < WINDOWS_WEBVIEW_STARTUP_LIMIT {
+                assert!(result.is_ok(), "{mode}: {result:?}");
+            } else {
+                let failure = result.expect_err("READY exactly at 25 s passed");
+                assert!(failure.contains("cham_khoi_dong after 25000 ms"));
+            }
+        }
+    }
 }
 
 // Nghiệm thu P-B52, ca 2: giữ con sống trước READY của mẫu close-busy.
@@ -16,7 +42,7 @@ fn b52_close_busy_identifies_the_held_ready_wait() {
     let failure = wait_for_ready(
         "close-busy",
         "sample=1",
-        Duration::ZERO,
+        Duration::ZERO..LIMIT,
         || time.get(),
         |step| time.set((time.get() + step).max(LIMIT)),
         || None,
@@ -74,7 +100,7 @@ fn b52_incident_exit_101_wins_on_the_poll_that_detects_it() {
     let failure = wait_for_ready(
         "close-busy",
         "sample=1",
-        Duration::ZERO,
+        Duration::ZERO..LIMIT,
         || time.get(),
         |_| time.set(if time.get().is_zero() { ms(800) } else { LIMIT }),
         || None,
@@ -107,7 +133,7 @@ fn b52_incident_ready_uses_the_write_time_and_preserves_the_cutoff() {
         let result = wait_for_ready(
             "close-busy",
             "sample=1",
-            Duration::ZERO,
+            Duration::ZERO..LIMIT,
             || time.get(),
             |_| {
                 time.set(match time.get().as_millis() {

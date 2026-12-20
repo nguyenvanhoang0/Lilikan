@@ -66,6 +66,7 @@ fn b52_windows_warmup() {
     trace_startup(
         "warmup-webview",
         super::READY,
+        deadline.saturating_sub(launched),
         outcome.as_ref().err().map(Box::as_ref),
         &reading,
     );
