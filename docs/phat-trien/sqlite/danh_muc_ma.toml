@@ -331,6 +331,14 @@ value_kind = ["text", "number", "date", "option", "ref"]
 # rel_types.family_no (đặc tả 30/11 §4.2; họ 17 «Khác» chốt 12/12, P-M03). DDL chỉ kiểm family_no >= 1; app kiểm theo mục này.
 family_no = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
 
+[m06.prop]
+# Lượt mệnh đề (A8 TYPES, chủ dự án chốt 20/12 theo Kế hoạch đợt 4 Q1; P-M41). DDL không CHECK IN; app kiểm theo mục này.
+turn_kind = ["witness", "say", "rebut", "reveal", "pretend", "evidence", "propaganda", "unmask"]
+# Vai của người trong lượt: from là người nói, người giả vờ, người lộ dấu hiệu; to là người nhận, người quan sát.
+turn_role = ["from", "to"]
+# Phản ứng của người nhận khi nghe kể (R2): Tin, Nghi, Không tin.
+reaction = ["believe", "doubt", "disbelieve"]
+
 [m01.idea]
 # Vòng đời ý tưởng (09 M1 §3; chốt TL 17/12, P-M17). Lưu trữ đi qua objects (N1), không phải mã vòng đời. Chưa có «Hoàn tất» ở v0 nên tập còn có thể tăng: DDL không CHECK IN, app kiểm theo mục này.
 lifecycle_code = ["new", "keep", "later"]
