@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M34](P-M34-codec-goi-wiki.md) ca 12, 14 (#399, chờ phiếu này), [P-M35](P-M35-codec-goi-timeline.md) ca 5d, [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md), mọi codec có ref trỏ đối tượng ngoài phạm vi gói.
 - **Bản sửa của** Không có. Từ chốt TL trên #399 (19/12 16:14): ca 12, 14 của P-M34 dừng vì ref Wiki trỏ đối tượng không có trong gói cần một dòng `objects` giữ chỗ do N1 ghi, mà N1 chưa có ca dùng này. `objects.presence` đã có `outside_package` (`0001_n1_kho.sql:55`). Chủ dự án đồng ý 19/12 16:29. Sửa 19/12 theo mô phỏng #427, chủ dự án đồng ý 19:40 (mục Chốt 19/12). Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo báo cáo định kì 23:30–07:30 (#409), chủ dự án đồng ý 08:15. Sửa 20/12 theo mô phỏng [#436](https://github.com/nguyenvanhoang0/Lilikan/pull/436), chủ dự án đồng ý 08:37 (mục Chốt 20/12).
 
-- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** —; **Mở khóa** ca 12, 14 của P-M34; ca 5d của P-M35
 
 ## Mục lục đọc
@@ -92,7 +92,7 @@ MHT-02, MHT-05.
 ## Nghiệm thu
 
 - [x] Mười ca của Bảng ca đạt. Ca 4 và kết quả đầu mút còn thiếu của ca 6 là hồi quy xanh trên mã cũ theo xác nhận kế hoạch.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #464, Hà Đạt vòng 1, CI 5/5, gộp 5885991 20/12).
   Kiểm tại chỗ ghi ở Bàn giao. Kết quả CI theo dõi trên #464.
 
 ## Không làm

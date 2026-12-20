@@ -8,7 +8,7 @@
   
   Lần thứ ba thì xanh. P-B37 từng ghi main 2a184c3 đỏ một lần ở `initializes_and_reopens_without_reapplying_migrations` cùng kiểu.
 
-- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -71,7 +71,7 @@ MHT-02, MHT-05.
 ## Nghiệm thu
 
 - [x] Năm ca của Bảng ca đạt; ca 1 đỏ trước khi sửa.
-- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #466, Hà Đạt vòng 1, CI 5/5, gộp 9910ad5 20/12).
 
 ## Không làm
 
