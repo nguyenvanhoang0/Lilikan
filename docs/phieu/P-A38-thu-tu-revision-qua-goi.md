@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** đọc «bản cập nhật chờ đăng» của [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md), so sánh hai mốc (P-A08), mọi chỗ sắp revision sau khi dựng lại hay nhập gói.
 - **Bản sửa của** Không có. Tách từ Chặn B5 của PR #332 (P-M24, dừng vá vòng 3) theo quyết định TL 18/12. Sửa 19/12 theo mô phỏng #421, chủ dự án đồng ý 19:40 (mục Chốt 19/12). Sửa 20/12 theo báo cáo định kì 23:30–07:30 (#409), chủ dự án đồng ý 08:15.
 
-- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** linhLan22
 - **Cần có trước** — ([P-A15](P-A15-bo-tep-v2-chup-va-doc.md), [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md), [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md) đã gộp); **Mở khóa** ca B5 của P-M24
 
 ## Mục lục đọc
