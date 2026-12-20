@@ -67,7 +67,7 @@ Chương 1 có cảnh «Trả kiếm», phần cảnh có neo Bản văn trên �
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Dò ở N3 và điểm nối
 - [ ] M4 cài điểm nối, nối adapter
@@ -83,3 +83,11 @@ Chương 1 có cảnh «Trả kiếm», phần cảnh có neo Bản văn trên �
 Bắt kịp khi bật lại `tl.lin` (cần ghi mốc đã kiểm theo Doc; phiếu sau); dùng bản đồ sửa của editor; neo của mô-đun khác (M6, M7 khi có); giao diện Cần xử lý; lệnh Tauri mới.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước, 8/8 mục phiếu và 1/1 mục Rust. Đọc thêm metadata và các mục nghiệp vụ của P-A47, mẫu PR và khung Bàn giao để ghi đúng quy trình. Đối chiếu mã liên quan trong danh mục, lệnh, lỗi, tham số và `SO_HUU.toml`. Tra trạng thái P-M35 để kiểm khả năng dùng lại hàm ghi việc.
+- **Đã xong** Nhận phiếu tại `b2acec8` và đăng [kế hoạch 10 ca](https://github.com/nguyenvanhoang0/Lilikan/pull/486#issuecomment-7887826978) trên PR nháp.
+- **Kiểm** Cổng bắt đầu đạt trên `7b6ad0e`, GitHub chưa có PR nhận phiếu lúc kiểm. Các ca và bộ kiểm triển khai thuộc phiên sau.
+- **Còn mở** Chờ «Xác nhận kế hoạch». Đọc thêm thân `anchor::validate_range` và các hàm trích chữ liên quan để xác định dấu biên và offset. Đọc đoạn gọi lưu ở N3 và adapter để chọn điểm thử rollback, cùng `parts::binding` để xác định cách lần gắn gốc được đọc.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo trong phiên này. Số phiên 1.
+
+**Câu hỏi cho chủ dự án.** Khi tự gắn lại, M4 có cập nhật các phần cảnh đang trỏ lần gắn gốc để lượt lưu tiếp theo tìm đúng phần không? Nếu một neo được dùng ở hai cảnh, việc N2 chọn cảnh đích theo quy tắc nào? Xác nhận một lần `lost` cho neo dùng chung dù mỗi phần có việc Timeline riêng.
