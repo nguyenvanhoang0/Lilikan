@@ -12,7 +12,7 @@ use super::{
     identity::record_uuid,
     manifest::{ExternalEndpoint, asset_path, codec_directory},
 };
-use crate::common::error::AppError;
+use crate::common::error::{AppError, FieldError};
 use crate::foundation::n1_vault::storage::workspace_commit_seq;
 
 mod document_records;
@@ -206,7 +206,7 @@ pub(super) fn collect(
         }
     }
 
-    verify_module_objects(conn, &selection.objects, &module_ids)?;
+    verify_module_objects(conn, &selection.objects, &module_ids, codecs)?;
     collect_documents(conn, &documents, &home_scopes, history, &mut snapshot)?;
     if matches!(scope, PackageScope::Library | PackageScope::Story(_)) {
         collect_archive(conn, &selection.objects, &mut snapshot)?;
@@ -286,24 +286,52 @@ fn verify_module_objects(
     conn: &Connection,
     selected: &BTreeSet<Uuid>,
     captured: &BTreeSet<(String, Uuid)>,
+    codecs: &CodecRegistry<'_>,
 ) -> Result<(), AppError> {
+    // Gom theo owner_part và sắp tên ổn định để không phụ thuộc thứ tự ID đối tượng.
     let required = records(
         conn,
         "object",
-        "SELECT object_id, kind AS object_kind FROM objects WHERE object_id IN ids AND presence='present'
-         AND lifecycle <> 'purged_stub' AND owner_part GLOB 'm[0-9][0-9]_*'",
+        "SELECT object_id, kind AS object_kind, owner_part FROM objects
+         WHERE object_id IN ids AND presence='present'
+           AND lifecycle <> 'purged_stub' AND owner_part GLOB 'm[0-9][0-9]_*'
+         ORDER BY owner_part, object_id",
         &uuid_list(selected),
     )?;
+    let mut missing = BTreeMap::new();
+    let mut first_missing_id = None;
     for row in &required {
         let id = record_uuid(row, "object_id")
             .ok_or_else(|| AppError::new("db.integrity").with_detail("Missing object ID"))?;
         let kind = row["object_kind"]
             .as_str()
             .ok_or_else(|| AppError::new("db.integrity").with_detail("Missing object kind"))?;
+        let owner_part = row["owner_part"]
+            .as_str()
+            .ok_or_else(|| AppError::new("db.integrity").with_detail("Missing owner part"))?;
         if !captured.contains(&(kind.to_owned(), id)) {
-            return Err(AppError::new("io.unreadable")
-                .with_detail(format!("Missing module exchange record for {id}")));
+            first_missing_id.get_or_insert(id);
+            let reason_key = if codecs.get(owner_part).is_some() {
+                "missing_record"
+            } else {
+                "missing_codec"
+            };
+            missing.entry(owner_part.to_owned()).or_insert(reason_key);
         }
+    }
+    if let Some(id) = first_missing_id {
+        let mut error = AppError::new("io.unreadable")
+            .with_detail(format!("Missing module exchange record for {id}"));
+        error.fields = Some(
+            missing
+                .into_iter()
+                .map(|(field, reason_key)| FieldError {
+                    field,
+                    reason_key: reason_key.to_owned(),
+                })
+                .collect(),
+        );
+        return Err(error);
     }
     Ok(())
 }
