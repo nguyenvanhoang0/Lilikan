@@ -57,7 +57,7 @@ MHT-04, MHT-05; tải runner GitHub Windows ngoài miền sản phẩm nhưng tr
 
 - [x] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
 - [x] Nhật ký giai đoạn và phân loại
-- [ ] Sửa theo bằng chứng
+- [x] Sửa theo bằng chứng
 - [ ] 30 lượt Windows, Bàn giao
 
 ## Nghiệm thu
@@ -72,10 +72,10 @@ MHT-04, MHT-05; tải runner GitHub Windows ngoài miền sản phẩm nhưng tr
 
 ## Bàn giao
 
-- **Đã đọc 5/5 mục Tiếp tục**, 12/12 mục Bắt đầu, 3/3 mục phiếu và 1/1 mục `ma-rust`. Đọc thêm các điểm chờ Job và B33 để dùng lại fixture, cùng bước Rust trong `kiem.yml` để nối bước làm ấm vào CI Windows. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7842448130)
-- **Đã xong.** Bộ thử làm ấm một chủ Job PowerShell và một WebView theo ca `close-busy`, chung hạn 60 giây từ đầu bước. Job dọn cây tiến trình sau `READY`. Mọi ca đo và CI thường dùng hạn 15.000 ms. Nhật ký ghi các mốc làm ấm và báo lỗi bước riêng nếu chờ quá hạn. CI Windows thường và job lặp dùng chung tiện ích làm ấm.
-- **Kiểm.** Ba ca đồng hồ đỏ ở vòng chờ cũ và xanh khi áp hạn chung, gồm Job sẵn sàng ở 20 giây, WebView ghi ngay trong hoặc đúng hạn chung và mã thoát 101 phát hiện sau 15 giây. Bảng số đo của các lượt chạy nằm ở bình luận PR. [Kết quả đối chứng trước khi làm ấm](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7836441567)
-- **Còn mở.** Nghiệm thu chuỗi 30 job Windows có làm ấm và CI thường. Khi cần kích hoạt lượt đo mới, đặt `[đo Windows]` trong tiêu đề PR nháp trước lần đẩy.
-- **Tiêu hao.** 4 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc đỉnh ngữ cảnh.
+- **Đã đọc 5/5 mục Tiếp tục**, 12/12 mục Bắt đầu, 3/3 mục phiếu và 1/1 mục `ma-rust`. Đọc thêm thân các điểm chờ trong `reopen/fixture.rs`, `reopen/process.rs`, `reopen/wait.rs`, `incident.rs` và `reopen/page.html` để nối hạn và theo dõi từ lúc dựng cửa sổ tới lúc ghi marker. Đọc job lặp trong `kiem.yml` để kiểm cách kích hoạt.
+- **Đã xong.** Giữ bước làm ấm 60 giây. Áp 25.000 ms cho tín hiệu khởi động của fixture B17, B33, B35 trên Windows. Nhật ký B17 ghi thêm mốc tải trang xong, adapter và IPC sẵn sàng, bắt đầu và nhận trả lời mở kho, vào tác vụ native ghi `prepared`. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7858906271)
+- **Kiểm.** Ca đồng hồ đỏ ở 15.000 ms trên mã cũ, xanh với `READY` ở 19.343 và 24.999 ms, đỏ đúng 25.000 ms. Ca đối chứng vẫn kiểm biên 15.000 ms. Số đo và các ca ngoài nhóm nằm ở bình luận PR.
+- **Còn mở.** Chuỗi nghiệm thu 30 lượt Windows và kết quả CI thường. Khi cần kích hoạt lượt đo, đặt `[đo Windows]` trong tiêu đề PR nháp trước lần đẩy.
+- **Tiêu hao.** 5 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc đỉnh ngữ cảnh.
 
-**Câu hỏi cho chủ dự án.** Nếu còn đỏ do khởi động sau khi làm ấm, TL xét phương án dự phòng theo quyết định 18/12 và số đo trên PR.
+**Câu hỏi cho chủ dự án.** Nếu còn lượt chậm trong đường Lilikan, TL xem mốc mới trước khi quyết định hướng sửa.
