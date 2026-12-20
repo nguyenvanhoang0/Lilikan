@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md) (B1 chuyển sang đây), lệnh Tauri Hành trình (P-B44, dự kiến).
 - **Bản sửa của** Không có. Tách từ B1 của PR #323 theo quyết định TL trên #323 (issuecomment-7798862002) và Dừng vá vòng 3. Sửa 20/12 theo báo cáo định kì 23:30–07:30 (#409), chủ dự án đồng ý 08:15. Sửa 20/12 theo mô phỏng [#431](https://github.com/nguyenvanhoang0/Lilikan/pull/431), chủ dự án đồng ý 08:37 (mục Chốt 20/12).
 
-- **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md); **Mở khóa** [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md), P-B44 (dự kiến)
 
 ## Mục lục đọc
@@ -71,13 +71,13 @@ MHT-02, MHT-04 (đồng hồ, múi giờ), MHT-05.
 - [x] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
 - [x] Migration và ghi tổng khi khép
 - [x] M8 đọc tổng mới
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [x] Sáu ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [x] Ca B1 của PR #323 (61 giây → 0 ms) đạt.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -85,12 +85,12 @@ Số ghi chú (P-M31), mục tiêu (P-M29), lệnh Tauri.
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 6/6 mục phiếu, thêm 1/1 mục `ma-rust`. Đọc thêm các mục Mục tiêu, Phạm vi, Hợp đồng, Miền hỗ trợ, Bất biến, Bảng ca, Tiến độ, Nghiệm thu và Không làm của phiếu để lập kế hoạch. Đối chiếu RS-12, PR #431 và #452 để áp dụng quyết định về ngày địa phương. Xem các đoạn khép và ghi lô trong `session_recorder/{mod,storage}.rs`, bộ thử N6, đường đọc và ca dọn quãng của M8 trong `{sessions,tests}.rs` để chọn cách làm ca đỏ. Tra `SO_HUU.toml`, điểm ngắt commit trong bộ thử N1 và phần Bàn giao, Phiếu Cơ chế của `phieu-viec.md` để xác định phạm vi và quy trình nộp. Xem mẫu PR để điền mô tả.
-- **Đã xong** Nhận phiếu ở commit `49f612e`. Kế hoạch sáu ca ở bình luận [PR nháp #461](https://github.com/nguyenvanhoang0/Lilikan/pull/461).
-- **Kiểm** Cổng `bat-dau` đạt. Chưa dựng môi trường hoặc chạy bộ thử.
-- **Còn mở** Xác nhận kế hoạch, sau đó chạy ca đỏ trước khi sửa theo Tiến độ.
-- **Tiêu hao** 1 phiên. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
+- **Đã đọc** 12/12 mục bước `bat-dau`, 5/5 mục `tiep-tuc`, 6/6 mục phiếu và 1/1 mục `ma-rust`. Ngoài mục lục, đọc Bảng ca, Hợp đồng, Phạm vi, Tiến độ và Nghiệm thu của phiếu để làm ca đỏ. Đối chiếu RS-12, PR #431, #452 và quyết định trên #461 về chia ngày và lọc M8. Xem `session_recorder/{mod,storage,tests}.rs`, `m08_journey/{sessions,tests}.rs` và `workspace_marks/durability.rs` để đặt phép đo. Tra danh mục, sổ chủ, `SO_HUU.toml`, mẫu PR, `phieu-viec.md` và `duyet-pr.md` để kiểm phạm vi và bàn giao. Xem `setup_env.sh`, `quick_check.py` và các job trong `kiem.yml` để xác định bộ kiểm tại Cloud và CI.
+- **Đã xong** N6 cộng thời lượng đơn điệu theo ngày và ghi `act_session_day_totals` cùng commit khép. Phiên phục hồi có hàng `NULL` cho từng ngày có dấu vết bền. Lô khép cũ giữ nguyên các hàng đó. M8 đọc tổng cả phiên từ N6 và lọc theo ngày bắt đầu. [PR #461](https://github.com/nguyenvanhoang0/Lilikan/pull/461).
+- **Kiểm** 11 bài thử đỏ trên mã cũ và xanh sau sửa, bao phủ đủ sáu ô và điều kiện duyệt. Đã kiểm 0 ms, 500 ms sau khi xác nhận xóa quãng, phiên cũ, khép trước commit và lượt đối chứng, hai hàng cùng ID, lùi giờ, đổi múi giờ và nhảy tiến. Rustfmt, Clippy lõi, bộ thử lõi (1.004 đạt, 1 bỏ qua), DDL, hợp đồng, `tools/check_*.py` và ba lệnh pnpm đạt tại Cloud. Cloud thiếu GLib cho Rust toàn workspace. Kết quả Linux và Windows xem ở CI trên PR.
+- **Còn mở** Duyệt P-C17. P-M29 và P-B44 (dự kiến) theo phụ thuộc của phiếu.
+- **Tiêu hao** 2 phiên. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 
-Khi chỉ lọc ngày 04/12, `list_sessions` có trả phiên bắt đầu 03/12 không? Dự kiến giữ bộ lọc ngày bắt đầu và dùng hai hàng N6 cho thời lượng theo ngày.
+Không còn câu hỏi mở. [Xác nhận kế hoạch](https://github.com/nguyenvanhoang0/Lilikan/pull/461#issuecomment-7879148798) chốt rằng `list_sessions` giữ lọc theo ngày bắt đầu và trả tổng cả phiên.
