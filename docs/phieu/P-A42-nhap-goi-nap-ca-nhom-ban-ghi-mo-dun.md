@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** codec gói mọi mô-đun ([P-M32](P-M32-codec-y-tuong-trong-goi.md), [P-M34](P-M34-codec-goi-wiki.md), [P-M35](P-M35-codec-goi-timeline.md), [P-M36](P-M36-codec-goi-tien-do-dang-ky.md)), lệnh `vault_import` (P-B24).
 - **Bản sửa của** [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md). Mô phỏng P-M35 ([#411](https://github.com/nguyenvanhoang0/Lilikan/pull/411)) chỉ ra: đường nhập gọi `codec.load` cho **từng bản ghi một** (`import/apply.rs:444-451`), theo thứ tự chuỗi JSON (`snapshot.rs:205`), trong khi đường dựng lại gọi `load` một lần cho cả nhóm. Codec có bản ghi phụ thuộc nhau (cảnh trỏ Timeline, gộp hồ sơ trỏ hồ sơ) có thể vỡ khóa ngoại khi nhập. Chủ dự án đồng ý 19/12 14:04. Mở rộng 19/12 16:29 (chủ dự án đồng ý): thêm kiểm xung đột trước lô nền, ca 5 của P-M34 (chốt TL trên #399): nhập gói mang trường «Nhóm máu» kiểu tùy chọn vào kho có trường cùng mã kiểu chữ phải dừng `conflict.state` trước khi ghi gì, hiện lô nền đã ghi (đếm 5 dòng sổ, 1 ảnh thay vì 4 và 0). Sửa 19/12 theo mô phỏng #425, chủ dự án đồng ý 19:40 (mục Chốt 19/12). Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#435](https://github.com/nguyenvanhoang0/Lilikan/pull/435), chủ dự án đồng ý 08:37 (mục Chốt 20/12).
 
-- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** —; **Mở khóa** gỡ yêu cầu «bản ghi tự đủ, thứ tự bất kỳ» khỏi P-M34, P-M35; ca 5 của P-M34
 
 ## Mục lục đọc
@@ -89,7 +89,7 @@ MHT-02, MHT-05.
 ## Nghiệm thu
 
 - [x] Mười ca của Bảng ca đạt; ca 1 và ca 6 đỏ trước khi sửa.
-- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #453, CI 5/5, gộp 4106786 20/12).
 
 ## Không làm
 
