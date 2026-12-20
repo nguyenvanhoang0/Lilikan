@@ -1,0 +1,48 @@
+name: P-C19 Windows 30 lượt
+
+on:
+  push:
+    branches: [lam/P-C19-on-dinh-ca-loi-windows]
+    paths:
+      - .github/workflows/p-c19-windows.yml
+      - crates/lilikan-core/src/**
+
+jobs:
+  repeat:
+    name: P-C19 Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked -p lilikan-core --lib --no-run
+      - name: Lặp mỗi ca 30 lần
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          $cases = @(
+            'modules::m01_idea::tests::deduplicates_title_and_body_hits_before_and_after_rebuild',
+            'foundation::n5_search::tests::projectors::rebuild_after_pruning_leaves_events_after_the_snapshot_pending'
+          )
+          $passedAll = $true
+          foreach ($case in $cases) {
+            $passed = 0
+            foreach ($iteration in 1..30) {
+              $output = cargo test --locked -p lilikan-core --lib $case -- --exact 2>&1 | Out-String
+              if ($LASTEXITCODE -eq 0 -and $output -match 'running 1 test\b' -and $output -match '1 passed; 0 failed') {
+                $passed++
+                Write-Host "$case $iteration/30 passed"
+              } else {
+                Write-Host $output
+                $reason = ($output -split '\r?\n' | Where-Object { $_ -match 'locking protocol|rebuild did not finish|Timeout|panicked at' }) -join ' '
+                Write-Host "::error title=P-C19 lượt $iteration::$case $reason"
+              }
+            }
+            "$case — $passed/30" >> $env:GITHUB_STEP_SUMMARY
+            Write-Host "::notice title=P-C19 kết quả::$case $passed/30"
+            if ($passed -ne 30) { $passedAll = $false }
+          }
+          if (-not $passedAll) { exit 1 }
