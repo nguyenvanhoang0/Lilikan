@@ -58,7 +58,7 @@ MHT-02, MHT-05.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Cha giống con khác, trường lồng
 - [ ] Bộ kiểm đầy đủ, Bàn giao
@@ -73,3 +73,14 @@ MHT-02, MHT-05.
 Cài codec M1, M4, M9, M10 (P-M32, P-M35, P-M36, phiếu M10 nối tiếp); giao diện xem trước.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 5/5 mục phiếu, thêm 1/1 mục Rust. Đọc các mục công việc của P-A46 để đối chiếu Bảng ca, mục Bàn giao và Phiếu Cơ chế của `phieu-viec.md` để ghi đúng trạng thái phiên, và mẫu PR. Xem các đoạn liên quan trong `import/` và vòng kiểm tham chiếu của `package/reader.rs` để xác định ca dự kiến đỏ và phạm vi. Đối chiếu `SO_HUU.toml` cùng các mục liên quan trong danh mục, tham số, lỗi và lệnh hiện có.
+- **Đã xong** Nhận phiếu ở commit `76f24d6` và nộp [kế hoạch trên PR nháp #480](https://github.com/nguyenvanhoang0/Lilikan/pull/480#issuecomment-7887323129).
+- **Kiểm** Cổng bắt đầu đạt, GitHub chưa có PR nhận phiếu tại thời điểm kiểm. `git diff --check` đạt. Ca đỏ và bộ kiểm đầy đủ thuộc phiên viết mã.
+- **Còn mở** Chờ “Xác nhận kế hoạch”. P-M35, P-M36 chờ P-A46.
+- **Tiêu hao** 1 phiên. Chưa có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án**
+
+- Có thể sửa vòng kiểm chung ở `package/reader.rs` cho ca 6 không? Đề xuất giữ điều kiện đích phải có đúng loại trong gói, như trường cấp đầu.
+- Nếu mọi con trong gói đều khớp mà kho có thêm con của cùng cha, có coi là khác cả nhóm không? Tạm đề xuất so từng bản ghi có trong gói.
