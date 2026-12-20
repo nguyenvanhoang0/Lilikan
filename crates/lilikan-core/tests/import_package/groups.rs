@@ -174,17 +174,11 @@ struct Fields(Mutex<Vec<Vec<Value>>>);
 impl Fields {
     fn check(&self, db: &Connection, records: &[Value]) -> Result<(), AppError> {
         self.0.lock().unwrap().push(records.to_vec());
-        let kind: String = db.query_row(
-            "SELECT kind FROM local_fields WHERE code='blood_group'",
-            [],
-            |r| r.get(0),
-        )?;
-        let field = &records[0]["field"];
-        if field["kind"] != kind {
-            return Err(AppError::new("conflict.state").with_detail(
-                json!({"module":"m02_wiki","field_code":field["code"],"reason_key":"field_kind"})
-                    .to_string(),
-            ));
+        for field in records[0]["fields"].as_array().unwrap(){
+            let kind:String=db.query_row("SELECT kind FROM local_fields WHERE code=?1",[field["code"].as_str().unwrap()],|r|r.get(0))?;
+            if field["kind"]!=kind {
+                return Err(AppError::new("conflict.state").with_detail(json!({"module":"m02_wiki","field_code":field["code"],"reason_key":"field_kind"}).to_string()));
+            }
         }
         Ok(())
     }
@@ -220,7 +214,7 @@ fn field_package(target: &Fixture) -> PathBuf {
         let mut bytes = fs::read(root.join(name)).unwrap();
         if file["codec"] == "wiki" {
             let mut record: Value = serde_json::from_slice(&bytes).unwrap();
-            record["field"] = json!({"name":"Nhóm máu","code":"blood_group","kind":"choice"});
+            record["fields"]=json!([{"name":"Nhóm máu","code":"blood_group","kind":"choice"},{"name":"Màu mắt","code":"eye_color","kind":"choice"}]);
             bytes = format!("{record}\n").into_bytes();
             file["bytes"] = json!(bytes.len());
             file["sha256"] = json!(format!("{:x}", Sha256::digest(&bytes)));
@@ -239,7 +233,7 @@ fn conflict_case(compatible: bool, attempts: usize) {
         .write(DbFile::Workspace, |tx| {
             tx.execute("CREATE TABLE local_fields(code TEXT,kind TEXT)", [])?;
             tx.execute(
-                "INSERT INTO local_fields VALUES ('blood_group',?1)",
+                "INSERT INTO local_fields VALUES ('blood_group',?1), ('eye_color',?1)",
                 [if compatible { "choice" } else { "text" }],
             )?;
             Ok(())
@@ -269,9 +263,10 @@ fn conflict_case(compatible: bool, attempts: usize) {
     if compatible {
         assert!(preview.conflicts.is_empty())
     } else {
-        assert_eq!(preview.conflicts.len(), 1);
+        assert_eq!(preview.conflicts.len(), 2);
         assert_eq!(preview.conflicts[0].code, "conflict.state");
         assert_eq!(preview.conflicts[0].detail, expected);
+        assert_eq!(preview.conflicts[1].detail["field_code"],"eye_color");
     }
     for _ in 0..attempts {
         let staged = stage_import_package(&target.vault, &path, job, &readers).unwrap();
