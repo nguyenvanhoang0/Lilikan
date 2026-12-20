@@ -121,6 +121,8 @@ fn b17_desktop_child() {
             let webview_data = flags.join(format!("{role}-webview"));
             let webview_requested = flags.join(format!("{role}-webview-requested"));
             let webview_built = flags.join(format!("{role}-webview-built"));
+            let page_load = flags.join(format!("{role}-page-load-finished"));
+            let adapter_ready = flags.join(format!("{role}-adapter-ready"));
             fs::create_dir(&webview_data).unwrap();
             let stage = flags.join(format!("{role}-stage"));
             fs::write(&stage, "building the WebView").unwrap();
@@ -242,7 +244,6 @@ fn b17_desktop_child() {
                 );
             }
             clock::publish(&webview_requested);
-            let page_load = flags.join(format!("{role}-page-load-finished"));
             let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
                 .title("Lilikan B17")
                 .data_directory(webview_data)
@@ -263,7 +264,7 @@ fn b17_desktop_child() {
                 Box::new(move || Some(vault.clone())),
                 started,
             )?;
-            clock::publish(&flags.join(format!("{role}-adapter-ready")));
+            clock::publish(&adapter_ready);
             fs::write(&stage, "adapter ready").unwrap();
             if a && replacement {
                 replacement_fixture::serve(app.handle(), flags);
