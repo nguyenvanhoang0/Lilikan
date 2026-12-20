@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-18 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu và nhập gói có cảnh, lệnh Timeline (P-B43, chờ phiếu này), [P-M21](P-M21-timeline-phan-canh-co-neo.md).
-- **Bản sửa của** Không có. Sửa 19/12 theo [mô phỏng #411](https://github.com/nguyenvanhoang0/Lilikan/pull/411) (chủ dự án đồng ý 14:04): kiểm neo ở `load`, bản ghi tự đủ, ca 7 hai tầng mã lỗi, ca 8, `document_ids`, mục lục N1. Mở theo lượt kiểm 20:30 18/12 (🔴 sao lưu thất bại khi Truyện có cảnh: chưa có codec M4), chủ dự án đồng ý 22:23. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#445](https://github.com/nguyenvanhoang0/Lilikan/pull/445), chủ dự án đồng ý 10:55 (mục Chốt 20/12).
+- **Bản sửa của** Không có. Sửa 19/12 theo [mô phỏng #411](https://github.com/nguyenvanhoang0/Lilikan/pull/411) (chủ dự án đồng ý 14:04): kiểm neo ở `load`, bản ghi tự đủ, ca 7 hai tầng mã lỗi, ca 8, `document_ids`, mục lục N1. Mở theo lượt kiểm 20:30 18/12 (🔴 sao lưu thất bại khi Truyện có cảnh: chưa có codec M4), chủ dự án đồng ý 22:23. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#445](https://github.com/nguyenvanhoang0/Lilikan/pull/445), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–11:30 (#409), chủ dự án đồng ý 18:51 (mục Chốt 20/12 tối).
 
 - **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M21](P-M21-timeline-phan-canh-co-neo.md) (cột neo, `tl_anchor_issues`), [P-M34](P-M34-codec-goi-wiki.md) (quy tắc ref ngoài gói), [P-A44](P-A44-doi-tuong-ngoai-goi-khi-nap.md) (giữ chỗ) ([P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md) đã gộp, [P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-A32](P-A32-diem-noi-vong-doi-quyen.md) đã gộp); **Mở khóa** P-B43 (dự kiến)
+- **Cần có trước** [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) (cha giống con khác, tham chiếu lồng), [P-M34](P-M34-codec-goi-wiki.md) (quy tắc ref ngoài gói), [P-A44](P-A44-doi-tuong-ngoai-goi-khi-nap.md) (giữ chỗ) ([P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md) đã gộp, [P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-A32](P-A32-diem-noi-vong-doi-quyen.md) đã gộp); **Mở khóa** P-B43 (dự kiến)
 
 ## Mục lục đọc
 
@@ -50,6 +50,8 @@ Truyện A có Timeline chính, Quyển 1 có hai cảnh dự kiến (một có 
 | 6 | Bản ghi cảnh sai trường | `io.unreadable`, không ghi |
 | 7 | Dòng sổ cùng ID khác loại | `codec.load` trả `db.integrity`, rollback; qua đường dựng lại thì thấy `io.unreadable` (`rebuild/payload.rs` đổi mã) |
 | 8 | Nhập gói Truyện A vào kho khác, bản ghi cảnh đứng trước Timeline theo thứ tự chuỗi | nạp đủ, không lỗi khóa ngoại |
+| 15 | Nhập lại vào kho đã có Truyện A, Arc khác tên, giữ bản máy cho Truyện | không lỗi khóa, Arc giữ tên ở máy |
+| 16 | Nhập vào kho đã có loại cảnh dựng sẵn | giữ bản kho, không trùng khóa |
 | 9 | Nhập gói Truyện A vào kho có Chương 1 sửa khác, chọn «Giữ bản ở máy»; neo có ở kho | cảnh nạp đủ; phần cảnh của Chương 1 trỏ lần gắn của kho, việc `lost` mở |
 | 9b | Như ca 9, neo chỉ có trong gói | phần cảnh nạp không neo, giữ mô tả; một việc Cần xử lý trỏ cảnh |
 | 10 | Thành viên Arc hoặc hàng Có mặt trỏ Chương không có trong gói lẫn kho | bỏ hàng đó, không ghi mồ côi |
@@ -69,6 +71,13 @@ Tên codec `m04_tl`, phiên bản codec 1. Không đổi lệnh, không migratio
 - Bản ghi `tl_scene_type` dùng `"id"` là UUID v5 từ (`scope_id`, `type_code`) để hai lần chụp cùng ID; Doc của `tl_mentions.anchor_id` và `tl_anchor_issues.original_anchor_id` cũng vào `document_ids`.
 - Làn góc nhìn, hàng Có mặt trỏ hồ sơ Wiki của Truyện khác: giữ chỗ `outside_package` qua [P-A44](P-A44-doi-tuong-ngoai-goi-khi-nap.md), giữ (`subject_id`, `subject_kind`), việc «hồ sơ ở ngoài gói» như P-M34 (quyết định TL trên #399).
 
+**Chốt 20/12 tối** (báo cáo định kì 11:30 mục 🔴 1, 10:30 mục 2, chủ dự án đồng ý 18:51):
+
+- Trong M4 chỉ cảnh có dòng `objects` (`scene.rs:139`). **Bản ghi cảnh tự đủ:** phần cảnh, hàng Có mặt (`tl_mentions` của cảnh) và hàng Cần gắn lại nhúng trong bản ghi `tl_scene`, đi theo quyết định nhập của cảnh.
+- **Bản ghi không có dòng `objects` khai cha là Truyện** qua [P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md): Timeline, loại cảnh, làn, Arc, thành viên Arc. Loại cảnh dựng sẵn đã có ở kho đích thì giữ bản kho (không ghi đè, không trùng khóa).
+- **`reference_targets`:** khai mọi trường tham chiếu, kể cả trường lồng theo [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) (`parts[].anchor_id`, `mentions[].subject_id`…), để Copy đổi đúng ID.
+- P-M21 (cột neo) đã gộp 20/12 (#460); bỏ khỏi Cần có trước.
+
 ## Miền hỗ trợ
 
 MHT-02, MHT-05.
@@ -82,7 +91,7 @@ MHT-02, MHT-05.
 
 ## Nghiệm thu
 
-- [ ] Mười bốn ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [ ] Mười sáu ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
