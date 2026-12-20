@@ -131,6 +131,10 @@ function checkReferences(data) {
       source_doc_id: [data.docs, "doc_id"],
       source_revision_id: [data.doc_revisions, "revision_id"],
     },
+    scope_shared_refs: {
+      using_scope_id: [scopes, "story_id"],
+      object_id: [data.objects],
+    },
     review_queue: { target_id: [data.tl_scenes, "scene_id"] },
   })) {
     for (const [field, [targets, key]] of Object.entries(fields)) {
@@ -154,6 +158,9 @@ function checkReferences(data) {
   const kinds = new Map(
     data.objects.map(({ object_id, kind }) => [object_id, kind]),
   );
+  for (const ref of data.scope_shared_refs) {
+    assert.equal(kinds.get(ref.object_id), ref.object_kind);
+  }
   for (const use of data.idea_uses) {
     assert.equal(kinds.get(use.target_id), use.target_kind);
   }
@@ -164,6 +171,15 @@ function checkReferences(data) {
 
 const ids = (rows, field) => new Set(rows.map((row) => row[field]));
 const own = (id) => workspace.objects.find(({ object_id }) => object_id === id);
+function sharedInStory(kind) {
+  return ids(
+    workspace.scope_shared_refs.filter(
+      ({ using_scope_id, object_kind }) =>
+        using_scope_id === story.story_id && object_kind === kind,
+    ),
+    "object_id",
+  );
+}
 
 test("P-D06 closes sample references including the existing review item", () => {
   assert.ok(workspace.objects, "missing round-three objects");
@@ -233,6 +249,15 @@ test("P-D06 provides tagged private and shared ideas with three used ideas", () 
     ids(workspace.idea_tag_links, "idea_id"),
     ids(workspace.ideas, "idea_id"),
   );
+  assert.deepEqual(
+    sharedInStory(KIND.idea),
+    ids(
+      workspace.ideas.filter(
+        ({ idea_id }) => own(idea_id).owner_scope_id === workspace.library_id,
+      ),
+      "idea_id",
+    ),
+  );
   for (const { idea_id, tag_id } of workspace.idea_tag_links) {
     const tag = workspace.idea_tags.find((row) => row.tag_id === tag_id);
     assert.equal(tag.scope_id, own(idea_id).owner_scope_id);
@@ -260,6 +285,16 @@ test("P-D06 provides six wiki profiles with shared ownership, aliases and a merg
   assert.ok(
     workspace.wiki_names.some(({ name_role }) => name_role === "alias"),
   );
+  assert.deepEqual(
+    sharedInStory(KIND.wiki_profile),
+    ids(
+      workspace.wiki_profiles.filter(
+        ({ profile_id }) =>
+          own(profile_id).owner_scope_id === workspace.library_id,
+      ),
+      "profile_id",
+    ),
+  );
   assert.equal(workspace.wiki_merges.length, 1);
   assert.equal(workspace.wiki_redirects.length, 1);
   const [merge] = workspace.wiki_merges;
@@ -280,6 +315,11 @@ test("P-D06 provides eight Timeline scenes, two unallocated and an Arc", () => {
   assert.ok(
     workspace.tl_scenes.every(
       ({ context_id }) => context_id === story.context_id,
+    ),
+  );
+  assert.ok(
+    workspace.tl_scenes.every(
+      ({ planning_code }) => planning_code === "planned",
     ),
   );
   const unallocated = workspace.tl_scenes.filter(
