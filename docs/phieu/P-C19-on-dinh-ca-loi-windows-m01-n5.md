@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** job Lõi Rust (windows-latest) của mọi PR.
 - **Bản sửa của** Không có. Chủ dự án đồng ý 19/12 09:00. Trong 30 lượt đo của #380 (P-B52, lượt chạy 50423755113): `m01_idea::tests::deduplicates_title_and_body_hits_before_and_after_rebuild` đỏ ở lượt 8 và 19; `n5_search::tests::projectors::rebuild_after_pruning_leaves_events_after_the_snapshot_pending` đỏ ở lượt 23. Cả hai ngoài nhóm Tauri của P-B52. Sửa 20/12 theo mô phỏng [#432](https://github.com/nguyenvanhoang0/Lilikan/pull/432), chủ dự án đồng ý 08:37 (mục Chốt 20/12).
 
-- **Làn** C · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** C · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -59,13 +59,13 @@ MHT-02.
 ## Tiến độ
 
 - [x] Kế hoạch kèm phân loại từ nhật ký (phiên đầu chỉ nộp kế hoạch)
-- [ ] Sửa theo bằng chứng
-- [ ] 30 lượt Windows, Bàn giao
+- [x] Sửa theo bằng chứng
+- [x] 30 lượt Windows, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ba ca của Bảng ca đạt.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Ba ca của Bảng ca đạt.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -73,9 +73,10 @@ Nhóm ca Tauri (P-B52); ca B40 (P-B53).
 
 ## Bàn giao
 
-- **Đã đọc 12/12 mục bước + 4/4 mục phiếu**, thêm 1/1 mục Rust. Đọc thêm các mục từ Mục tiêu đến Không làm để lập kế hoạch theo Bảng ca, mẫu PR để điền PR nháp, và #432 để đối chiếu quyết định 20/12. Tra `n5_search/{tests.rs,query.rs,index.rs,rebuild.rs}`, `n1_vault/{storage/mod.rs,jobs.rs,core_events.rs}` và đoạn `bind`/`catch_up` trong `m01_idea/tests.rs` để xác định cách chờ việc, giữ khóa và chốt mốc đọc.
-- **Đã xong** — Kế hoạch phiên đầu trong [PR nháp #459](https://github.com/nguyenvanhoang0/Lilikan/pull/459).
-- **Kiểm** — Cổng bắt đầu đạt. GitHub xác nhận các job lượt 8, 19, 23 thất bại. Máy hiện tại bị từ chối tải log thô, nên phân loại dựa trên trích đoạn TL ghi trong phiếu. Chưa chạy ca đỏ hay bộ kiểm.
-- **Còn mở** — Chờ xác nhận kế hoạch. Sau đó tái hiện trên mã cũ, sửa theo bằng chứng và chạy 30 lượt Windows.
-- **Tiêu hao** — 1 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc ngữ cảnh cao nhất.
-- **Câu hỏi cho chủ dự án** — Chưa có câu hỏi về đặc tả MHT-02. Cần kiểm chứng liệu hai lỗi m01 có chung nguyên nhân và worker N5 trả gì trước khi kênh hết hạn.
+- **Đã đọc 12/12 mục bước bắt đầu, 5/5 mục tiếp tục + 4/4 mục phiếu**, thêm 1/1 Rust. Đọc thêm Mục tiêu đến Không làm, khung Bàn giao, mẫu PR và danh sách tự duyệt hạng Cơ chế để lập ca và bàn giao. Tra `n5_search/{tests.rs,query.rs,index.rs,projectors.rs,runner.rs}`, `n1_vault/{jobs.rs,core_events.rs,storage/mod.rs,storage/writer.rs}` và DDL `op_attempts` để xác định ranh giới snapshot, khóa ghi và mã lỗi đã lưu.
+- **Đã xong** — Tại `8a6a4c4`, m01 chờ theo ID việc rồi kiểm thế hệ và ba ID. Bộ giữ khóa phục hồi thời hạn chờ SQLite và thu riêng kết quả worker. Ca N5 đặt điểm ngắt trong projector để kiểm con trỏ và sự kiện đến sau được chiếu đúng một lần. Đã gỡ workflow tạm. [Xác nhận kế hoạch](https://github.com/nguyenvanhoang0/Lilikan/pull/459#issuecomment-7879134563)
+- **Kiểm** — Mã cũ đỏ khi m01 che lỗi thành hết hạn và `busy_timeout` giảm 5000 → 0. Ca sau snapshot xanh trên mã sản phẩm cũ. Bốn ca đích xanh sau sửa. m01 và N5 đều 30/30 khi chạy riêng và 30/30 khi chạy cả binary `lilikan-core` trên Windows. Lỗi `locking protocol` ở lượt 8 được xác minh riêng trong log gốc và chưa tái hiện trong phép đo này. [Ca đỏ](https://github.com/nguyenvanhoang0/Lilikan/pull/459#issuecomment-7879285212) · [Windows](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50572320694)
+- **Kiểm đầy đủ cục bộ** — `quick_check.py` 6/6, gồm fmt, Clippy, Cargo test và mọi `tools/check_*.py`. Kiểm SQLite, hợp đồng và ba lệnh pnpm đều đạt. Dùng bộ công cụ có sẵn vì cache mặc định của `setup_env.sh` chỉ đọc. [CI 5/5 tại commit sửa](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50572324414)
+- **Còn mở** — Duyệt mã trên [PR #459](https://github.com/nguyenvanhoang0/Lilikan/pull/459).
+- **Tiêu hao** — 2 phiên. Không có số đo hạn mức 5 giờ trước và sau hoặc ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** — Không có câu hỏi về đặc tả MHT-02.
