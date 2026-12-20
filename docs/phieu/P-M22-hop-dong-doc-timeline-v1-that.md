@@ -1,0 +1,78 @@
+# P-M22 · Hợp đồng đọc Timeline v1 chạy trên dữ liệu thật thay bản giả
+
+- **Tạo lúc** 2026-12-20 20:35 (UTC+07:00)
+- **Ảnh hưởng đến** [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md) (chờ phiếu này), bước 8B Lịch (M5), 8C Mệnh đề (M6), 9 Dữ kiện theo mốc (M7) (đọc cảnh theo thứ tự kể), P-M28 (Timeline × Wiki, dự kiến), P-B43 (lệnh Timeline, dự kiến).
+- **Bản sửa của** Không có. Bước 7C, phần «hợp đồng đọc cảnh của 7C» mà 15 §4 hàng 8B cần; P-M20, P-M21 đều ghi P-M22 ở Mở khóa. Viết 20/12 theo lệnh «viết các phiếu đủ điều kiện tiếp theo» của chủ dự án (20:16).
+
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-M21](P-M21-timeline-phan-canh-co-neo.md) đã gộp); **Mở khóa** [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md), phiếu đọc Timeline của 8B, 8C, 9
+
+## Mục lục đọc
+
+**7 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M22`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phat-trien/hop-dong/doc/timeline.v1.toml` | toàn tệp | 1–29 | 220 |
+| 2 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 1–165 | 1–165 | 781 |
+| 3 | `crates/lilikan-core/src/contracts/fixture.rs` | dòng 169–194 | 169–194 | 54 |
+| 4 | `docs/phat-trien/sqlite/workspace/m04_tl/0001_khoi_tao.sql` | dòng 38–118 | 38–118 | 455 |
+| 5 | `docs/phieu/P-M19-hop-dong-doc-wiki-v1-that.md` | Hợp đồng | 35–44 | 213 |
+| 6 | `crates/lilikan-core/src/modules/m04_tl/view.rs` | dòng 110–190 | 110–190 | 345 |
+| 7 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 155–230 | 155–230 | 212 |
+
+## Mục tiêu
+
+Bên đọc Timeline (8B, 8C, 9, P-T07) gọi `TimelineProvider` trên kho thật và nhận đúng kết quả như bản giả `gia/timeline.v1.json`: dãy đơn vị kể theo nhánh, thông tin cảnh theo lô, nơi một hồ sơ có mặt. Kiểm bằng: dựng lại dữ liệu của bản giả bằng ca dùng thật của M4 (P-M20, P-M21; `tl_mentions` chèn bằng SQL vì chưa có ca dùng ghi), chạy cùng bộ ca của bản giả, kết quả trùng.
+
+## Điểm nối
+
+- `P-M20` → `m04_tl/scene.rs`, `view.rs` (`read_planned`, `read_chapters`: thứ tự `plan_sort_key`, `chapter_placements.sort_key`).
+- `P-M21` → `m04_tl/parts.rs` (phần cảnh, `part_order`, neo Bản văn).
+- `P-A33` → `n3_editor::anchor::read_current`, `read_binding` (đoạn và offset của lần gắn).
+- `contracts/fixture.rs` `FixtureProvider` là bản giả cần khớp; giữ cho bộ thử của bên đọc.
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m04_tl/` (tệp mới cài `TimelineProvider` và bộ thử). Không đổi trait, kiểu, JSON Schema hay bản giả; lệch giữa hợp đồng và dữ liệu thật thì dừng và hỏi TL.
+
+## Hợp đồng
+
+- Cài `TimelineProvider<Transaction>` trong M4, chạy trong giao dịch của bên gọi, không mở giao dịch riêng (khuôn P-M19).
+- **Thứ tự kể (`narrative_units`)** trong `context_id`: Chương theo `chapter_placements.sort_key` (rồi `chapter_id`). Trong một Chương, cảnh theo vị trí neo Bản văn của **phần đầu có neo Bản văn** (`part_order` nhỏ nhất có `prose_anchor_id`): thứ tự đoạn trong revision của lần gắn, rồi `start_offset`; trùng vị trí thì `plan_sort_key`, rồi `scene_id`. Chương thuộc Doc của neo theo N2. Chương không có cảnh nào là một đơn vị `chapter`. `index` liên tục từ 1 trên toàn kết quả trả về.
+- **Cảnh không có vị trí:** cảnh không có phần nào có neo Bản văn xếp sau mọi Chương, theo `plan_sort_key`, `chapter_id = null`; chỉ trả khi không có `from_chapter_id` lẫn `to_chapter_id`. Cảnh có neo Bản văn mà lần gắn hiện hành `lost`: thuộc Chương của Doc chứa neo (`text_anchors.doc_id`), xếp cuối Chương đó theo `plan_sort_key` (TL chọn 20/12: không để cảnh rời khỏi Chương khi đang chờ gắn lại).
+- **Lọc:** bỏ cảnh `planning_code = 'cut'` và cảnh có dòng `objects` không `present` hoặc đã Lưu trữ khỏi `narrative_units`; `scene_get` vẫn trả cảnh `cut` và cảnh Lưu trữ, ID không có trong nhánh hoặc đã xóa vào `missing`. `from_chapter_id`/`to_chapter_id` không thuộc nhánh: `input.invalid` với trường tương ứng; `from` đứng sau `to`: trả `[]`.
+- **`scene_get`:** 1–500 ID, ngoài cận `input.invalid` (`ids`); `planning` từ `planning_code`; ID trùng trong yêu cầu trả một lần.
+- **`presence`:** chỉ `tl_mentions.confirm_code = 'confirmed'` của nhánh, khớp đúng `subject_id` (không tự giải gộp: bên đọc gọi `wiki.v1.resolve` trước); nhiều hàng cùng (`mention_code`, Chương hoặc cảnh) chỉ trả một lần (DDL chưa có khóa duy nhất cho liên kết, báo cáo định kì 05:30 ngày 20/12); xếp theo thứ tự kể của đơn vị (Chương hoặc cảnh), rồi `mention_code`.
+- **Timeline tắt** (`tl.lin` tắt ở Truyện của nhánh): ba phương thức trả `contract.provider_off`.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; Truyện cỡ tiểu thuyết (vài trăm Chương, vài nghìn cảnh), một nhánh chính và nhánh phụ đã tách.
+- Ngoài miền: thứ tự trải nghiệm và thời gian thế giới (M5); làn và đa tuyến (`tl.multi`); giới hạn tiết lộ (M7); ghi `tl_mentions` (phiếu Có mặt, được nhắc sau).
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Nghiệm thu
+- [ ] Cài ba phương thức
+- [ ] Bộ ca khớp bản giả
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Dữ liệu của `gia/timeline.v1.json` dựng bằng ca dùng thật: ba phương thức trả kết quả trùng bản giả.
+- [ ] Chương 1 có hai cảnh, neo Bản văn ở đoạn 5 và đoạn 2; Chương 2 chưa chia cảnh: thứ tự là cảnh (đoạn 2), cảnh (đoạn 5), Chương 2; `index` 1, 2, 3.
+- [ ] Cảnh có phần 1 chỉ neo Dàn ý và phần 2 neo Bản văn ở Chương 3: cảnh thuộc Chương 3 theo phần 2.
+- [ ] Cảnh chưa có bản văn: đứng sau mọi Chương khi không có cận; không trả khi có `from_chapter_id`.
+- [ ] Cảnh có neo Bản văn `lost`: ở cuối Chương của Doc chứa neo.
+- [ ] Cảnh `cut`: không có trong `narrative_units`, có trong `scene_get`.
+- [ ] `scene_get` với 0 hoặc 501 ID: `input.invalid`; ID lạ vào `missing`.
+- [ ] `presence`: hàng `suggested`, `rejected` không trả; hàng của nhánh khác không trả; hai hàng `present` cùng cảnh (hai căn cứ) trả một lần.
+- [ ] `tl.lin` tắt: ba phương thức trả `contract.provider_off`.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Lệnh Tauri (P-B43); thứ tự theo thời gian thế giới (M5); ghi `tl_mentions`; thay bản giả ở bộ thử của bên khác; đổi hợp đồng `timeline.v1`.
+
+## Bàn giao

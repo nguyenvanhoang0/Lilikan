@@ -157,6 +157,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) | Hợp đồng đọc Wiki v1 chạy trên dữ liệu thật thay bản giả | D | Đợt 3 (7B) | S | Thường | — | P-M18, P-M12 |
 | [P-M20](P-M20-timeline-canh-du-kien-arc.md) | Timeline: cảnh dự kiến theo Truyện hoặc Quyển và Arc phủ lên thứ tự kể | D | Đợt 3 (7C) | M | Thường | — | — |
 | [P-M21](P-M21-timeline-phan-canh-co-neo.md) | Timeline: phần cảnh có neo Dàn ý hoặc Bản văn, tách cảnh và hàng Cần gắn lại | D | Đợt 3 (7C) | M | Cơ chế | — | P-M20, P-A33 |
+| [P-M22](P-M22-hop-dong-doc-timeline-v1-that.md) | Hợp đồng đọc Timeline v1 chạy trên dữ liệu thật thay bản giả | D | Đợt 3 (7C) | M | Thường | — | P-M20, P-M21 |
 | [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md) | Hành trình viết: danh sách phiên, ghi chú phiên, cột mốc và ghim | D | Đợt 3 (7D) | M | Thường | — | — |
 | [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md) | Tiến độ và đăng kỳ: đích đăng, ghi lần đăng và kho Chương chờ đăng | D | Đợt 3 (7E) | M | Thường | — | P-A31 |
 | [P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md) | Đối chiếu bản dịch: liên kết phiên bản dịch với mốc nguồn và báo Cần rà | D | Đợt 3 (7F) | M | Thường | — | — |
