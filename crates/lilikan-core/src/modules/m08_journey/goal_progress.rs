@@ -311,6 +311,7 @@ fn measure_query(measure: GoalMeasure) -> Option<&'static str> {
               AND (?2 = 'all' OR scope_id = ?3)"
         }
         GoalMeasure::Minutes => {
+            // Giữ tổng ngày cho toàn Thư viện và dùng phạm vi phiên cho hàng cũ chưa tách.
             "
             SELECT CASE
                 WHEN COUNT(*) = 0 THEN COALESCE((
@@ -319,9 +320,18 @@ fn measure_query(measure: GoalMeasure) -> Option<&'static str> {
                 ), 0)
                 WHEN COUNT(active_ms) = COUNT(*) THEN SUM(active_ms) / 60000.0
             END
-            FROM act_session_day_totals JOIN act_sessions USING (session_id)
-            WHERE day = ?1 AND session_kind = 'writing' AND ended_utc_ms IS NOT NULL
-              AND (?2 = 'all' OR scope_id = ?3)"
+            FROM (
+                SELECT CASE WHEN parts.session_id IS NULL THEN totals.active_ms
+                            ELSE parts.active_ms END AS active_ms
+                FROM act_session_day_totals AS totals JOIN act_sessions AS sessions USING (session_id)
+                LEFT JOIN act_session_day_scope_totals AS parts
+                  ON ?2 = 'story' AND parts.session_id = totals.session_id AND parts.day = totals.day
+                WHERE totals.day = ?1 AND sessions.session_kind = 'writing'
+                  AND sessions.ended_utc_ms IS NOT NULL
+                  AND (?2 = 'all'
+                       OR (parts.session_id IS NULL AND sessions.scope_id = ?3)
+                       OR (parts.scope_kind = ?2 AND parts.scope_id = ?3))
+            )"
         }
         // Chương được đọc từ Workspace bên trên.
         GoalMeasure::Chapters => return None,

@@ -230,7 +230,7 @@ struct Session {
     last: Observation,
     target: Option<Target>,
     end_reason: Option<EndReason>,
-    active_by_day: BTreeMap<i64, i64>,
+    active_by_day: BTreeMap<i64, BTreeMap<Scope, i64>>,
 }
 
 impl Session {
@@ -332,7 +332,13 @@ impl Writing {
             let cumulative = apportioned_ms(start.utc_ms, end.utc_ms, end_utc_ms, elapsed);
             let measured_ms = cumulative - assigned;
             // Cộng theo phần vừa đo để khép phiên vẫn đủ số sau khi dọn quãng.
-            *self.session.active_by_day.entry(day).or_default() += measured_ms;
+            *self
+                .session
+                .active_by_day
+                .entry(day)
+                .or_default()
+                .entry(target.scope)
+                .or_default() += measured_ms;
             let span = match self.span {
                 Some(mut span)
                     if span.end_utc_ms == cursor.utc_ms

@@ -29,6 +29,9 @@ const WORKSPACE_SAMPLE: &str = include_str!(concat!(
     "/../../docs/phat-trien/sqlite/du_lieu_mau/workspace.sql"
 ));
 
+// Dãy Journal trên main đã có P-C20. P-M29 thêm migration M8.
+const JOURNAL_MIGRATION_COUNT: i64 = 7 + 1;
+
 // Đối chiếu sổ với tệp SQL trên đĩa thay vì lấy số đếm từ bộ chạy migration.
 static WORKSPACE_MIGRATIONS: LazyLock<Vec<(String, i64, String)>> = LazyLock::new(|| {
     let root = Path::new(concat!(
@@ -301,8 +304,6 @@ fn assert_migration_metadata(
     Ok(())
 }
 
-const JOURNAL_MIGRATION_COUNT: i64 = 7;
-
 // Nghiệm thu P-A01: mở các tệp bản làm việc, kiểm PRAGMA và nạp dữ liệu mẫu.
 #[test]
 fn creates_workspace_files_and_loads_sample_data() {
@@ -340,7 +341,8 @@ fn creates_workspace_files_and_loads_sample_data() {
                 match file {
                     DbFile::Workspace => assert_workspace_schema(conn),
                     DbFile::Journal => {
-                        assert_database_schema(conn, file, 17, JOURNAL_MIGRATION_COUNT)
+                        // P-C20 thêm bảng tổng phiên theo phạm vi.
+                        assert_database_schema(conn, file, 17 + 1, JOURNAL_MIGRATION_COUNT)
                     }
                     DbFile::Index => assert_database_schema(conn, file, 3, 1),
                     _ => unreachable!("Only the vault databases are checked here"),

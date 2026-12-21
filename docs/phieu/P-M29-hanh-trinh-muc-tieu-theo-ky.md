@@ -106,12 +106,12 @@ Chuỗi ngày (`journey.streak`); ghim mục tiêu lên Thư viện; lệnh Taur
 
 ## Bàn giao
 
-- **Đã đọc** 6/6 mục sửa góp ý, 8/8 mục phiếu và 1/1 mục Rust. Đọc báo cáo vòng 1 và quyết định TL. Đọc thêm giao dịch/tổng ngày của N6, migration khoảng tắt, ca worker P-B15, quy tắc migration và 17 §6.6 bất biến 10 để đối chiếu hai phần mở rộng đã duyệt.
-- **Đã xong** Chặn A dùng mốc đơn điệu N6 cho khoảng tắt đang mở. M8 lưu ngày ghi bằng migration `0003`, cập nhật cùng đoạn và trạng thái. Khi ngày 05/12 đã áp dụng 800, lùi về 04/12 vẫn giữ 800 và chỉ nhận hẹn mới sau ngày đã ghi. Nếu hẹn 800 từ 06/12 rồi tiếp tục ngày 08/12 thì 800 áp dụng ngày 08/12. N6 và worker giữ một ID khi đổi riêng độ lệch, cắt cặp gõ qua ranh giới và dùng ngày của từng quãng cho chữ/phút. Phiên phục hồi giữ các ngày có dấu vết với phút rỗng. [d679f03](https://github.com/nguyenvanhoang0/Lilikan/commit/d679f03) · [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/475#issuecomment-7886487278)
-- **Kiểm** `cargo test --locked -p lilikan-core --lib modules::m08_journey::tests::goal_tests` đỏ 5 ca trên `db7e666`. Bản mở rộng có thêm ca đỏ nâng kho, đổi độ lệch ở N6 và worker. Sau sửa M8 đạt 44 ca, N6 42 ca, worker hoạt động 21 ca. `quick_check.py` đạt 7/7. Kiểm SQLite, hợp đồng và ba lệnh pnpm đạt. [Kiểm tra PR](https://github.com/nguyenvanhoang0/Lilikan/pull/475/checks)
-- **Còn mở** P-B44 nối lệnh, P-B49 nối giao diện. Ca phút của phiên chạm hai Truyện chờ P-C20.
-- **Tiêu hao** 2 phiên. Phiên không cung cấp số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Đã đọc** 6/6 mục sửa góp ý, 8/8 mục phiếu và 1/1 mục Rust. Đọc thêm 17 §6.6 bất biến 10, quy tắc migration và ca worker P-B15 để đối chiếu phạm vi đã duyệt. Khi gộp `main`, đọc bất biến và hợp đồng P-C20 để giữ cách đọc phiên cũ.
+- **Đã xong** Khoảng tắt mở dùng mốc đơn điệu N6. M8 lưu ngày ghi trong migration `0003`. Nếu 800 đã áp dụng ngày 05/12 thì lùi về 04/12 vẫn giữ 800. Nếu hẹn 800 từ 06/12 rồi tiếp tục ngày 08/12 thì áp dụng từ 08/12. N6 và worker giữ một ID khi đổi riêng độ lệch, cắt cặp gõ tại ranh giới. N6 ghi tổng theo ngày và phạm vi trong cùng giao dịch khép. Phiên phục hồi ghi phút rỗng cho các ngày có dấu vết. M8 đọc tổng theo Truyện của P-C20 và dùng phạm vi ban đầu cho phiên cũ chưa tách. [Phạm vi bổ sung](https://github.com/nguyenvanhoang0/Lilikan/pull/475#issuecomment-7886487278) · [Yêu cầu gộp main](https://github.com/nguyenvanhoang0/Lilikan/pull/475#issuecomment-7889500729)
+- **Kiểm** Ca hai Truyện đỏ trước khi đổi cách đọc, xanh sau sửa với A 20, B 10, toàn Thư viện 30 phút. Hai ca đổi độ lệch kiểm cả tổng theo phạm vi và phút rỗng sau ngắt. Rust, SQLite, hợp đồng, `tools/check_*.py` và ba lệnh pnpm đều đạt. [Kiểm tra PR](https://github.com/nguyenvanhoang0/Lilikan/pull/475/checks)
+- **Còn mở** P-B44 nối lệnh, P-B49 nối giao diện. Chờ Hà xác nhận phần giải xung đột.
+- **Tiêu hao** 3 phiên. Phiên không cung cấp số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
 
-- Chủ dự án đã chọn P-C20. Lượt này giữ cách đọc `act_sessions.scope_id`. Ca một phiên viết 20 phút ở A rồi 10 phút ở B đang cho A 30 phút và được đánh dấu `chờ P-C20`. Sau khi P-C20 gộp, chuyển nguồn phút ở PR sửa sau hoặc phiếu M8 nối tiếp. [Chốt TL](https://github.com/nguyenvanhoang0/Lilikan/pull/475#issuecomment-7887355849)
+- Không có câu hỏi mới.

@@ -11,6 +11,7 @@ use uuid::Uuid;
 use crate::common::{error::AppError, id::DocId};
 use crate::foundation::{
     n1_vault::storage::{DbFile, Vault},
+    n3_editor::EdDocOpenRes,
     n4_versions::{Revision, find_revision, read_content, read_main_tip},
 };
 
@@ -72,6 +73,27 @@ pub fn resolve_search_target(
     hit: &SearchHit,
     version: SearchTargetVersion,
 ) -> Result<ResolvedSearchTarget, AppError> {
+    resolve_target(vault, hit, version, false).map(|(target, _)| target)
+}
+
+/// Giải đích cho Studio. Chỉ trả thêm nội dung khi mở mốc cũ còn tồn tại.
+/// Nội dung chỉ đọc lấy trong cùng snapshot với đích, không cấp quyền hay ghi lịch sử.
+/// Với nhánh lịch sử đã đứt, chỉ chọn bản chính khi Doc ở đúng ngữ cảnh;
+/// trả vị trí đầu Doc. Hit khác Doc hay ngữ cảnh không còn dùng được trả `notfound.object`.
+pub fn resolve_search_target_for_open(
+    vault: &Vault,
+    hit: &SearchHit,
+    version: SearchTargetVersion,
+) -> Result<(ResolvedSearchTarget, Option<EdDocOpenRes>), AppError> {
+    resolve_target(vault, hit, version, true)
+}
+
+fn resolve_target(
+    vault: &Vault,
+    hit: &SearchHit,
+    version: SearchTargetVersion,
+    for_studio: bool,
+) -> Result<(ResolvedSearchTarget, Option<EdDocOpenRes>), AppError> {
     let source_id = hit
         .revision_id
         .filter(|_| hit.source_part == DOC_PART && hit.source_kind == "doc")
@@ -84,12 +106,26 @@ pub fn resolve_search_target(
     let doc_id = DocId(hit.source_id);
     vault.read(DbFile::Workspace, |conn| {
         let archived = doc_archived(conn, hit, doc_id)?;
-        let source = find_revision(conn, source_id)?;
-        if let Some(source) = &source {
-            check_revision_context(conn, hit, doc_id, source)?;
-        }
+        let source = match find_revision(conn, source_id)? {
+            Some(source) => match check_revision_context(conn, hit, doc_id, &source) {
+                Ok(()) => Some(source),
+                // TL 18/12: mốc mất đường nối vẫn bị từ chối khi mở mốc.
+                // Khi tác giả chọn bản chính của đúng Doc ở ngữ cảnh đã kiểm,
+                // bỏ mốc nguồn chưa xác thực và để P-C15 trả vị trí đầu Doc.
+                Err(error)
+                    if for_studio
+                        && version == SearchTargetVersion::MainTip
+                        && source.doc_id == doc_id
+                        && error.code == "notfound.object" =>
+                {
+                    None
+                }
+                Err(error) => return Err(error),
+            },
+            None => None,
+        };
         if archived {
-            return Ok(unavailable(doc_id, SearchTargetStatus::Deleted));
+            return Ok((unavailable(doc_id, SearchTargetStatus::Deleted), None));
         }
 
         let tip = match version {
@@ -97,7 +133,10 @@ pub fn resolve_search_target(
             SearchTargetVersion::MainTip => Some(read_main_tip(conn, hit.context_id, doc_id)?),
         };
         let Some(target) = tip.as_ref().or(source.as_ref()) else {
-            return Ok(unavailable(doc_id, SearchTargetStatus::RevisionPruned));
+            return Ok((
+                unavailable(doc_id, SearchTargetStatus::RevisionPruned),
+                None,
+            ));
         };
         let content = read_content(conn, &target.content_key)?;
         let (status, position) = if target.revision_id == source_id {
@@ -108,12 +147,30 @@ pub fn resolve_search_target(
                 relocated_position(conn, hit, source.as_ref(), &content)?,
             )
         };
-        Ok(ResolvedSearchTarget {
-            doc_id,
-            revision_id: Some(target.revision_id),
-            position: Some(position),
-            status,
-        })
+        let snapshot = if for_studio
+            && version == SearchTargetVersion::HitRevision
+            && read_main_tip(conn, hit.context_id, doc_id)?.revision_id != target.revision_id
+        {
+            Some(EdDocOpenRes {
+                revision_id: target.revision_id,
+                version_id: target.version_id,
+                can_edit: false,
+                content,
+                resume: None,
+                resume_relocated: false,
+            })
+        } else {
+            None
+        };
+        Ok((
+            ResolvedSearchTarget {
+                doc_id,
+                revision_id: Some(target.revision_id),
+                position: Some(position),
+                status,
+            },
+            snapshot,
+        ))
     })
 }
 

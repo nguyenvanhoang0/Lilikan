@@ -884,6 +884,11 @@ chu = "n6"
 dong_goi = "tep_nhat_ky"
 migration = "journal/nen/0001_n6_bo_ghi_phien.sql"
 
+[journal.act_session_day_scope_totals]
+chu = "n6"
+dong_goi = "tep_nhat_ky"
+migration = "journal/nen/0005_n6_tong_phien_theo_pham_vi.sql"
+
 [journal.act_session_day_totals]
 chu = "n6"
 dong_goi = "tep_nhat_ky"

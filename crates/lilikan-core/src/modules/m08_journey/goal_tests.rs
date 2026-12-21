@@ -735,7 +735,6 @@ fn changes_a_monthly_target_after_leap_day() {
 
 // Nghiệm thu P-M29 vòng 1: cùng phiên viết ở hai Truyện.
 #[test]
-#[ignore = "chờ P-C20"]
 fn counts_minutes_in_each_story_when_one_session_touches_two_stories() {
     use crate::common::id::DocId;
 
@@ -744,6 +743,7 @@ fn counts_minutes_in_each_story_when_one_session_touches_two_stories() {
     let journey = Journey::new(&vault, LIBRARY);
     let story_a = seed_goal(&vault, "minutes", "day", STORY_SCOPE);
     let story_b = seed_goal(&vault, "minutes", "day", GoalScope::Story(OTHER_STORY));
+    let all = seed_goal(&vault, "minutes", "day", GoalScope::All);
 
     let mut recorder = SessionRecorder::open(&vault).unwrap();
     let marks = |start: i64, minutes: i64| {
@@ -780,6 +780,7 @@ fn counts_minutes_in_each_story_when_one_session_touches_two_stories() {
     assert_eq!(one_writing_session, 1);
     assert_eq!(daily(&journey, story_a, DAY).value, Some(20.0));
     assert_eq!(daily(&journey, story_b, DAY).value, Some(10.0));
+    assert_eq!(daily(&journey, all, DAY).value, Some(30.0));
 }
 
 // Nghiệm thu P-M29 vòng 1: M8 giữ ngày N6 đã ghi khi độ lệch lúc đọc đổi.

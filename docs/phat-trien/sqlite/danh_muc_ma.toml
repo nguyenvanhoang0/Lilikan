@@ -179,6 +179,7 @@ wiki_candidate = { chu = "m02_wiki", ten = "Ứng viên Wiki từ bản văn", d
 wiki_chapter_review = { chu = "m02_wiki", ten = "Duyệt Wiki sau Chương", dedupe = "chapter:<id>" }
 wiki_duplicate = { chu = "m02_wiki", ten = "Hồ sơ có thể trùng, gợi ý gộp", dedupe = "dup:<id>:<id>" }
 wiki_ref_purged = { chu = "m02_wiki", ten = "Giá trị trỏ tới hồ sơ đã xóa vĩnh viễn", dedupe = "ref:<attribute_id>" }
+wiki_ref_outside_package = { chu = "m02_wiki", ten = "Hồ sơ ở ngoài gói", dedupe = "wiki_ref_outside_package:<attribute_id>:<profile_id>" }
 idea_target_relink = { chu = "m01_idea", ten = "Đích của lượt dùng ý tưởng cần gắn lại", dedupe = "use:<id>" }
 moc_shift_impact = { chu = "m07_moc", ten = "Dời mốc ảnh hưởng dữ kiện", dedupe = "shift:<id>" }
 moc_unresolved = { chu = "m07_moc", ten = "Chưa xác định hoặc cần đối chiếu", dedupe = "fact:<id>" }
@@ -329,6 +330,14 @@ value_kind = ["text", "number", "date", "option", "ref"]
 [m03.relation]
 # rel_types.family_no (đặc tả 30/11 §4.2; họ 17 «Khác» chốt 12/12, P-M03). DDL chỉ kiểm family_no >= 1; app kiểm theo mục này.
 family_no = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+
+[m06.prop]
+# Lượt mệnh đề (A8 TYPES, chủ dự án chốt 20/12 theo Kế hoạch đợt 4 Q1; P-M41). DDL không CHECK IN; app kiểm theo mục này.
+turn_kind = ["witness", "say", "rebut", "reveal", "pretend", "evidence", "propaganda", "unmask"]
+# Vai của người trong lượt: from là người nói, người giả vờ, người lộ dấu hiệu; to là người nhận, người quan sát.
+turn_role = ["from", "to"]
+# Phản ứng của người nhận khi nghe kể (R2): Tin, Nghi, Không tin.
+reaction = ["believe", "doubt", "disbelieve"]
 
 [m01.idea]
 # Vòng đời ý tưởng (09 M1 §3; chốt TL 17/12, P-M17). Lưu trữ đi qua objects (N1), không phải mã vòng đời. Chưa có «Hoàn tất» ở v0 nên tập còn có thể tăng: DDL không CHECK IN, app kiểm theo mục này.

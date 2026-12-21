@@ -805,7 +805,7 @@ Quan hệ Wiki × Wiki chia **16 họ** trong ba tầng: **Cấu trúc** (gia đ
 
 - **Cơ bản** trả lời ai liên quan tới ai, ai là gì của ai, ai đang ở đâu và ở bậc nào: quan hệ trực tiếp với hồ sơ đang chọn, góc nhìn tác giả, thái độ hai nửa cạnh, cây gia đình với xưng hô tự tính, thang bậc lớn, cây kỹ năng tổng, cây nằm trong của nơi chốn. Thêm quan hệ chọn thẳng loại. Kiểm tra chỉ báo lỗi chắc chắn sai.
 - **Nâng cao** thêm góc nhìn nhân vật (bí mật chỉ hiện với người biết, niềm tin sai hiện như thật với người tin), vòng P2 và xem tổng thể, sư môn, bậc con và luật nối hệ, cây chỉ huy suy ra, đường đi và cai quản, cam kết, mục tiêu, phần suy ra và gợi ý.
-- Thái độ là hai nửa cạnh: A với B và B với A có thể khác nhau. Cấp bậc chỉ so trong cùng hệ; hai hệ liên quan nhau qua luật viết ra. Mỗi quan hệ có khoảng hiệu lực theo lịch của truyện và có thể là một mệnh đề cho lớp ai biết.
+- Thái độ là hai nửa cạnh: A với B và B với A có thể khác nhau. Cấp bậc chỉ so trong cùng hệ; hai hệ liên quan nhau qua luật viết ra. Mỗi quan hệ có **khoảng tồn tại** (`rel_spans`: theo Chương, cảnh hoặc thời gian thế giới, chế độ `world`) và có thể là một mệnh đề cho lớp ai biết. Giá trị đổi theo mốc trong khoảng đó (thái độ, cầm giữ) chỉ ghi ở [Dữ kiện theo mốc](#mo-dun-theo-moc) và chỉ đọc trong khoảng tồn tại (chủ dự án chốt 20/12, Kế hoạch đợt 4 Q2).
 
 Đổi mức không mất dữ liệu. Danh mục họ, loại mẫu, quy tắc suy ra và kiểm tra theo [đặc tả 30/11 §4](../phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a18). Danh mục chung ở [02 §9](Lilikan-02-Thuoc-tinh-va-quan-he-trong-truyen.md#9-quan-hệ-và-mức-độ-liên-đới) vẫn là tham khảo cho quan hệ ngoài Wiki × Wiki (tự sự, bằng chứng, ngôn ngữ).
 

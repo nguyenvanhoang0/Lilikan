@@ -1,6 +1,13 @@
-// Kiểu cho cầu mẫu B5. P-B29 nối DTO do adapter sinh, theo các lệnh đã khai trong hợp đồng.
+// Kiểu trình bày của màn B5 và các wrapper lệnh sinh từ hợp đồng.
 import type { ContextId } from "../types/gen/ContextId";
 import type { DocId } from "../types/gen/DocId";
+import type { SearchOpenPosition } from "../types/gen/SearchOpenPosition";
+import type { SearchOpenVersion } from "../types/gen/SearchOpenVersion";
+import type { SearchCounts } from "../types/gen/SearchCounts";
+import type { SearchScope } from "../types/gen/SearchScope";
+import type { SearchDocKind } from "../types/gen/SearchDocKind";
+import type { SearchStatusRes } from "../types/gen/SearchStatusRes";
+import type { EdDocOpenRes } from "../types/gen/EdDocOpenRes";
 import type { DocTarget } from "../types/gen/DocTarget";
 import type { OpId } from "../types/gen/OpId";
 import type { StoryId } from "../types/gen/StoryId";
@@ -12,8 +19,8 @@ import {
   searchTargetResolve as resolve,
 } from "./gen/commands";
 
-export type DocKindFilter = "chapter" | "draft";
-export type ScopeKind = "story" | "volume" | "doc" | "library";
+export type DocKindFilter = SearchDocKind;
+export type ScopeKind = "story" | "volume" | "doc" | "draft" | "library";
 export type MatchMode = "accented" | "folded";
 
 export interface SearchHint {
@@ -22,10 +29,7 @@ export interface SearchHint {
   target?: DocTarget;
 }
 
-export type SearchScope =
-  | { kind: "context"; context_id: ContextId }
-  | { kind: "volume"; context_id: ContextId; volume_id: VolumeId }
-  | { kind: "doc"; context_id: ContextId; doc_id: DocId };
+export type { SearchScope };
 
 export interface ScopeOption {
   kind: ScopeKind;
@@ -55,16 +59,9 @@ export interface SearchHit {
   segment_key: string;
   excerpt: string;
   match_utf16: readonly [number, number] | null;
-  title: string;
+  title: string | null;
   volume_title: string | null;
   chapter_title: string | null;
-}
-
-export interface SearchCounts {
-  segments: number;
-  chapters_matched: number;
-  chapters_in_scope: number;
-  drafts_matched: number;
 }
 
 export interface DocResult {
@@ -114,21 +111,24 @@ export interface WikiResults {
   profiles: WikiProfile[];
 }
 
-export interface IndexStatus {
-  updating: boolean;
-  generation: number | null;
-  analyzer_version: number | null;
-}
+export type IndexStatus = SearchStatusRes;
 
 export interface SampleIndexStatus {
   index: IndexStatus;
   rebuilding: boolean;
 }
 
-export type TargetVersion = "hit_revision" | "main_tip";
-type TargetPosition =
-  | { kind: "start" }
-  | { kind: "segment"; segment_key: string; offset_utf16: number };
+export type TargetVersion = SearchOpenVersion;
+type TargetPosition = SearchOpenPosition;
+
+export interface SearchOpenTarget {
+  target: DocTarget;
+  hit: SearchHit;
+  status: "khop" | "da_doi";
+  revision: string;
+  position: TargetPosition;
+  snapshot: EdDocOpenRes | null;
+}
 
 export type TargetResult =
   | {
@@ -148,21 +148,30 @@ export interface SearchCommands {
   searchScopes(hint: SearchHint): Promise<ScopeOption[]>;
   searchQuery(req: SearchQuery & SearchInput): Promise<DraftResults>;
   searchStatus(req: Record<string, never>): Promise<SampleIndexStatus>;
-  searchIndexRebuild(req: { op_id: OpId }): Promise<{ job_id: string }>;
+  searchIndexRebuild?(
+    this: void,
+    req: { op_id: OpId },
+  ): Promise<{ job_id: string }>;
   searchTargetResolve(req: {
     hit: SearchHit;
     version: TargetVersion;
-  }): Promise<{ target: TargetResult; mainRevision: string | null }>;
-  findByName(req: {
-    scope_id: StoryId;
-    text: string;
-    limit: number;
-    types: readonly string[];
-  }): Promise<WikiResults>;
-  wikiTypes(scopeId: StoryId): Promise<WikiType[]>;
+  }): Promise<{
+    target: TargetResult;
+    mainRevision: string | null;
+    open?: SearchOpenTarget;
+  }>;
+  findByName?(
+    this: void,
+    req: {
+      scope_id: StoryId;
+      text: string;
+      limit: number;
+      types: readonly string[];
+    },
+  ): Promise<WikiResults>;
+  wikiTypes?(this: void, scopeId: StoryId): Promise<WikiType[]>;
 }
 
-// P-B29 dùng các wrapper sinh này khi DTO và đăng ký lệnh ở adapter đã có.
 export const SEARCH_TAURI_COMMANDS = {
   searchQuery: query,
   searchStatus: status,

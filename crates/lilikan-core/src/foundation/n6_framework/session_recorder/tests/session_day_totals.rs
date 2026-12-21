@@ -21,7 +21,7 @@ const CHILD_DIR: &str = "LILIKAN_C17_CLOSE_DIR";
 const BEFORE_COMMIT: &str = "journal.before_session_batch_commit";
 const READY: &str = "c17-before-commit";
 
-fn totals(journal: &Journal) -> Vec<(String, String, Option<i64>)> {
+pub(super) fn totals(journal: &Journal) -> Vec<(String, String, Option<i64>)> {
     journal
         .vault
         .as_ref()
@@ -340,6 +340,14 @@ fn offset_change_before_local_midnight_keeps_earlier_day_totals() {
             (id, SECOND_DAY.to_owned(), Some(500)),
         ]
     );
+    assert_eq!(
+        journal.scalar::<i64>(
+            "SELECT COUNT(*) FROM act_session_day_scope_totals AS parts
+             JOIN act_session_day_totals AS totals USING (session_id, day)
+             WHERE parts.scope_kind = 'all' AND parts.active_ms = totals.active_ms",
+        ),
+        2
+    );
 }
 
 #[test]
@@ -379,6 +387,13 @@ fn interrupted_session_keeps_unknown_totals_on_each_observed_offset_day() {
             (id.clone(), FIRST_DAY.to_owned(), None),
             (id, SECOND_DAY.to_owned(), None),
         ]
+    );
+    assert_eq!(
+        journal.scalar::<i64>(
+            "SELECT COUNT(*) FROM act_session_day_scope_totals
+             WHERE scope_kind = 'all' AND active_ms IS NULL",
+        ),
+        2
     );
 }
 

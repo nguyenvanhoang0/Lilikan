@@ -5,6 +5,7 @@ mod diagnostics;
 mod editor;
 mod journal;
 mod library;
+mod search;
 mod state;
 #[cfg(test)]
 mod tests;
@@ -72,6 +73,9 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         editor::ed_doc_save,
         editor::ed_resume_get,
         editor::ed_resume_set,
+        search::search_query,
+        search::search_status,
+        search::search_target_resolve,
         diagnostics::cfg_diag_mark,
         diagnostics::cfg_incident_get,
         activity::cfg_activity_mark,
