@@ -145,6 +145,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-C18](P-C18-tim-loc-loai-ban-thao-va-so-dem.md) | Tìm kiếm: lọc Loại bản thảo trước giới hạn và trả số đếm toàn phạm vi | C | Đợt 2 (2d) | S | Thường | — | — |
 | [P-C19](P-C19-on-dinh-ca-loi-windows-m01-n5.md) | Hai ca lõi m01_idea và n5_search không đỏ chập chờn trên Windows | C | Đợt 2 (2c) | S | Cơ chế | — | — |
 | [P-C20](P-C20-tong-phien-theo-pham-vi.md) | Bộ ghi phiên giữ tổng thời gian đã chốt theo từng phạm vi | C | Đợt 3 (7D) | S | Cơ chế | — | P-C17 |
+| [P-C21](P-C21-ci-chay-du-bo-thu-khi-mot-tep-thu-do.md) | CI chạy đủ bộ thử Rust khi một tệp thử đỏ | C | Đợt 3 (dọn CI) | S | Thẳng | — | — |
 | [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | — | — | P-B01 |
 | [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | — | — |
 | [P-D03](P-D03-mau-vong-sqlite-bo-tep.md) | Mẫu vòng SQLite ↔ bộ tệp | D | Đợt 2 (2a) | S | Thường | — | P-T01, P-T02 |
