@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** lệnh Wiki (P-B42), tìm hồ sơ trong Truyện (TK-02), [P-M34](P-M34-codec-goi-wiki.md) (gói mang tham chiếu và dấu nguồn).
 - **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12, 7B bước 1 phạm vi). Chủ dự án đồng ý 19/12 14:14. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#444](https://github.com/nguyenvanhoang0/Lilikan/pull/444), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo báo cáo định kì 01:30: Mở khóa trỏ phiếu lệnh tham chiếu và sao chép Wiki, không phải P-B42. Sửa 21/12 theo mô phỏng #488: bỏ cụm «mục con» trong câu đổi ref khi sao chép. Sửa 21/12 theo mô phỏng #488 (nhóm 4): mục Chốt 21/12 ở Hợp đồng.
 
-- **Làn** D · **Bước** Đợt 3 (3b) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 3 (3b) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M34](P-M34-codec-goi-wiki.md) đã gộp 20/12 #399, [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md), [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md) đã gộp); **Mở khóa** phiếu lệnh tham chiếu và sao chép Wiki (chưa viết)
 
 ## Mục lục đọc
@@ -83,7 +83,7 @@ MHT-02.
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [x] Ca đỏ theo Bảng ca
 - [x] Tham chiếu, danh sách theo phạm vi, sao chép
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -96,9 +96,12 @@ Lệnh Tauri, giao diện; xem trước tác động khi sửa hồ sơ Dùng ch
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 5/5 mục phiếu + 1/1 mục Rust. Đọc thêm các mục nghiệp vụ và tiến độ P-M27 để lập kế hoạch, báo cáo mô phỏng #488 để rà ca biên, mẫu PR để khai báo nhận.
-- **Đã xong** Nhận phiếu và đăng [kế hoạch 12 ca](https://github.com/nguyenvanhoang0/Lilikan/pull/516#issuecomment-7899392374).
-- **Kiểm** Cổng bắt đầu đạt. Đã rà quyết định trên phiếu và PR. Chưa chạy ca đỏ, chưa sửa mã hoặc kiểm hành vi vì đây là phiên kế hoạch.
-- **Còn mở** Chờ xác nhận kế hoạch trước khi chạy ca đỏ, triển khai và kiểm đầy đủ.
-- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hay ngữ cảnh cao nhất.
-- **Câu hỏi cho chủ dự án** Chỉ chép từ Thư viện sang Truyện? Chọn ID nào nếu nhiều tùy chọn đích trùng tên? Ca 2 và 7 nếu xanh sẵn có được ghi hồi quy theo §3?
+- **Đã đọc** 12/12 mục bước đầu, 5/5 mục tiếp tục, 5/5 mục phiếu và 1/1 Rust. Đọc thêm phần nghiệp vụ P-M27, mô phỏng #488, chốt #514, mẫu PR, SO_HUU và duyet-pr §2–6 để xác định phạm vi và tự duyệt. Đối chiếu DDL Wiki 0001–0002, contexts, kho mẫu, wiki_reader.rs, value.rs, definition.rs, lifecycle.rs và bộ thử để kiểm cột, chuyển hướng và thứ tự gắn. Tra M1 tags.rs và copy.rs để dùng lại chuẩn hóa và quy tắc gửi lại.
+- **Đã xong** Tham chiếu qua N2, tìm và liệt kê theo phạm vi, chép từ Thư viện hoặc Truyện khác. Cùng phạm vi trả `input.invalid`. Gửi lại cùng `op_id` giữ một hồ sơ và một dấu N1.
+- **Điều kiện 1** Gỡ qua M2 kiểm liên kết xác nhận ở nhánh phụ qua chuyển hướng và ref từ hồ sơ Lưu trữ. Kiểm hai nhóm, số lượng, quan hệ còn nguyên và gỡ được khi chỉ Truyện khác còn dùng.
+- **Điều kiện 2** Cùng lượt chép kiểm tùy chọn nhỏ nhất theo (sort, ID), tự trỏ, nén vị trí và báo đích bỏ. Giữ [] khi hết đích, bỏ trường lệch kiểu hoặc loại ref. Lỗi ghi dấu hoàn tác cả đối tượng và thẻ. Khi tắt, đọc nội bộ được, provider vẫn báo tắt.
+- **Kiểm** 15/15 phép thử P-M27. Kiểm nhanh riêng đạt 6/6. Rust 1.331 đạt, 3 bỏ qua. Fmt, Clippy, 5 bộ kiểm Python và pnpm check/lint/format:check đạt.
+- **Tự kiểm §4** Đã rà quyết định phiếu và PR. Mốc `0773971` có 12 phép thử đỏ, ca 2 và 7 xanh sẵn theo xác nhận. Sửa tại truy vấn phạm vi và giao dịch ghi. Đã đối chiếu đủ hành vi chốt cho M2.
+- **Còn mở** Duyệt mã và CI. N5, lệnh và UI ngoài phiếu.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Gửi lại có cần lặp báo cáo phần bỏ qua? Hiện chỉ lượt tạo trả chi tiết.
