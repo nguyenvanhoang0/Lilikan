@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | 1. Mức cơ bản · Hồ sơ, tra cứu và nguồn | 709–738 | 796 |
 | 2 | `docs/phieu/P-A34-dung-chung-va-ban-sao-co-nguon.md` | Bàn giao | 64–72 | 301 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/shared_refs.rs` | dòng 1–150 | 1–150 | 601 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/shared_refs.rs` | dòng 1–150 | 1–150 | 637 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/provenance.rs` | dòng 1–111 | 1–111 | 401 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 1–120 | 1–120 | 466 |
 
