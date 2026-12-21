@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** gói phạm vi của N1 (sao lưu, nhập, dựng lại), [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md), [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md).
 - **Bản sửa của** Không có. Tách từ Chặn B2 của PR #354 (P-A34) theo quyết định TL 18/12. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`. Sửa 19/12 theo mô phỏng #420, chủ dự án đồng ý 19:40 (mục Chốt 19/12). Sửa 20/12 theo báo cáo định kì 23:30–07:30 (#409), chủ dự án đồng ý 08:15. Sửa 20/12 theo mô phỏng [#458](https://github.com/nguyenvanhoang0/Lilikan/pull/458), chủ dự án đồng ý 11:58 (mục Chốt 20/12).
 
-- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A44](P-A44-doi-tuong-ngoai-goi-khi-nap.md) đã gộp 20/12, #464; [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md) đã gộp); **Mở khóa** luồng Dùng chung của [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md) (cùng P-M32)
 
 ## Mục lục đọc
@@ -89,7 +89,7 @@ MHT-02, MHT-05.
 
 - [x] Tám ca của Bảng ca (1, 2, 3, 4, 4b, 5, 6, 7) đạt; ca 3 và ca 5 là hồi quy (xanh trên mã cũ), các ca khác đỏ trước khi sửa.
 - [x] Ca B2 của PR #354 (Hà) chạy lại qua sao lưu và phục hồi thật: đạt.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (cục bộ `lilikan-core` và các script Python đạt; chờ CI Windows/Linux).
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -102,5 +102,6 @@ Codec Ý tưởng (P-M32); giao diện.
 - **Cập nhật sau vòng 3 (21/12):** hợp nhất `origin/main` (`be19bf1`, gồm #492 và P-M34). Giải xung đột `n2_library/review.rs` giữ nguyên cả `OutsideWikiRefReview`/`enqueue_outside_wiki_ref_review`/`close_outside_wiki_ref_reviews` của P-M34 lẫn các hàm `shared_ref_missing` của P-A37; giải xung đột `Bảng ca` và `Phạm vi sửa` của phiếu P-A37 theo #492. Đối chiếu `import/apply.rs:476–481,508–523`: khớp ca 4b mới (X sống chỉ gỡ B→X, giữ C→X; dòng giữ chỗ chuyển `purged_stub` gỡ mọi cặp và mở một việc cho từng cặp; thử lại giữ số hàng và `item_id`).
 - **Đỏ trước sửa vòng 2:** `cargo test --locked -p lilikan-core --lib p_a37_04b_r` → 0 đạt, 3 đỏ (`r1_live_target` `1 != 0`; `r1_legacy_placeholder_purge` `1 != 0`; `r2_purged_snapshot` `"done" != "open"`). Sau sửa: 3/3 đạt.
 - **Kiểm cục bộ:** `cargo fmt --check`, `cargo clippy --locked -p lilikan-core --all-targets -- -D warnings`, `cargo test --locked -p lilikan-core` (1152/1152 non-ignored lib gồm 14/14 `p_a37` và 131/131 `m02_wiki`; `import_package` 28/28; `rebuild_d03` 1/1; doc-test 1/1; 1 ignored là `recorder_child`), `kiem_tra.py` (2334/0), `kiem_hop_dong.py` (337/0), `check_boundaries.py` (307/0), `check_generated_ts.py` (khớp), `check_phieu_doc.py` (176/0). Chưa chạy `src-tauri`/`app` cục bộ; chờ CI 5/5.
+- **Đã gộp** PR #474 (`1de5550`), lethihaha Đạt khi xác nhận sau Dừng vá vòng 3 trên `f13f31d` theo quyết định TL 21/12, [CI 5/5](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50706877985).
 - **Câu hỏi cho TL:** không có.
 - **Tiêu hao:** không đo được % hạn mức trong VM · 5 phiên (kế hoạch + viết mã + sửa vòng 1 + sửa vòng 2 + hợp nhất `main` sau #492).
