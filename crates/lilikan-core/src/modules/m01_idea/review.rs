@@ -75,12 +75,10 @@ fn matches(
         cursor: None,
         limit: NonZeroU32::MAX,
     };
-    Ok(Some(
-        search_ideas(vault, page, text)?
-            .into_iter()
-            .map(|i| i.id)
-            .collect(),
-    ))
+    let found = search_ideas(vault, page, text)?;
+    #[cfg(test)]
+    super::tests::m26::after_search(vault);
+    Ok(Some(found.into_iter().map(|i| i.id).collect()))
 }
 
 /// Chụp theo thứ tự danh sách, thay lượt trước của phạm vi. Mã lạ trả
