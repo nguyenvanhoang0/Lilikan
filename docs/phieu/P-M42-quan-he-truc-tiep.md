@@ -103,3 +103,10 @@ Truyện A bật Quan hệ thì có sẵn bộ loại mẫu của đặc tả 30
 Gỡ quan hệ có xem trước, xóa loại (8A-2); cờ `must_coexist`, `min_age_gap` (cần trạng thái sống và tuổi theo mốc, kiểm ở 9-2) và `transitive` (chỉ dùng cho quan hệ suy ra, 8A-3): phiếu này lưu nhưng không đọc ba cờ này; chuyển quan hệ khi gộp hồ sơ (8A-9); gia phả, nơi chốn (8A-3); cấp bậc, kỹ năng (8A-4); hợp đồng đọc (8A-5); codec, lệnh Tauri, giao diện.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 7/7 mục phiếu, 1/1 Rust và quyết định trên PR #535. Đọc thêm mẫu PR, SO_HUU, danh mục nhãn và lỗi để kiểm phạm vi, mã. Tra DDL 0001 phần bậc, kỹ năng, mục tiêu, chỉ mục và DDL nền để nâng kho thật. Tra thứ tự N2, kiểm tính năng M2, chữ ký N1, N6 và bộ thử M4 để dựng dữ liệu.
+- **Đã xong** migration 0003, gieo mẫu, tạo và đọc hai chiều, sửa, thay tập khoảng, Lưu trữ và khôi phục. Điều kiện 1 đã kiểm giao chung, đếm ID phân biệt, Chương 40/41, biên chưa biết, thêm, sửa, bỏ khoảng cuối. Điều kiện 2 đã mở lại kho 0002 có hàng ở bốn bảng, so giá trị, khóa ngoại và chỉ mục. Khôi phục kiểm trong giao dịch N1, ca từ chối so toàn bộ bảng trước và sau, gồm sự kiện và khoảng.
+- **Kiểm** 20 ca có lượt đỏ, dùng đầu nối thử khi thiếu ca dùng. M3 đạt 37/37. Fmt, Clippy, SQLite, hợp đồng, mọi tools/check_*.py và ba lệnh app đạt. cargo test song song trượt một ca nhật ký Tauri ở activity.rs:517. Chạy Tauri tuần tự và các gói còn lại đạt tổng 1.484, bỏ qua 3.
+- **Còn mở** chờ PR TL bổ sung năm khóa lý do vào loi.toml theo duyệt #535. Đang dùng lý do chung. Sau khi gộp, nối khóa, kiểm chính xác từng lỗi kể cả khôi phục và chạy lại bộ kiểm. Chưa nghiệm thu.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Danh mục Wiki chưa có nhãn Kỹ năng và Chức vụ. Có giữ mảng rỗng ở các đầu này cho tới khi có mã không?
