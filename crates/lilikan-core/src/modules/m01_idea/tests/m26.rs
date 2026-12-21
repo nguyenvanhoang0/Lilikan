@@ -28,16 +28,23 @@ fn setup(count: usize) -> (TempDir, Vault, Uuid, Vec<Uuid>) {
     (d, v, s, ids)
 }
 
+fn ready<T>(outcome: ReviewOutcome<T>) -> T {
+    match outcome {
+        ReviewOutcome::Ready(value) => value,
+        ReviewOutcome::IndexPending => panic!("unexpected pending search index"),
+    }
+}
+
 fn start(v: &Vault, s: Uuid) -> Uuid {
-    begin_review(v, OpId::new(), s, ReviewFilter::default()).unwrap()
+    ready(begin_review(v, OpId::new(), s, ReviewFilter::default()).unwrap())
 }
 
 fn card(v: &Vault, r: Uuid) -> Option<Uuid> {
-    next_card(v, OpId::new(), r).unwrap().map(|i| i.id)
+    ready(next_card(v, OpId::new(), r).unwrap()).map(|i| i.id)
 }
 
 fn rate(v: &Vault, r: Uuid, id: Uuid, a: &str) {
-    rate_card(v, OpId::new(), r, id, a, NOW).unwrap()
+    ready(rate_card(v, OpId::new(), r, id, a, NOW).unwrap())
 }
 
 fn undo(v: &Vault, r: Uuid) {
@@ -238,7 +245,7 @@ fn replaying_rating_and_undo_moves_cursor_once() {
     let r = start(&v, s);
     let op = OpId::new();
     for _ in 0..2 {
-        rate_card(&v, op, r, i[0], "keep", NOW).unwrap()
+        ready(rate_card(&v, op, r, i[0], "keep", NOW).unwrap())
     }
     assert_eq!(position(&v, s), 1);
     assert_eq!(steps(&v), 1);
@@ -374,8 +381,8 @@ fn filters_owned_cards_and_closes_only_requested_session() {
         text: Some("mai"),
         ..Default::default()
     };
-    let r = begin_review(&v, op, s, filter).unwrap();
-    assert_eq!(begin_review(&v, op, s, filter).unwrap(), r);
+    let r = ready(begin_review(&v, op, s, filter).unwrap());
+    assert_eq!(ready(begin_review(&v, op, s, filter).unwrap()), r);
     assert_eq!(card(&v, r), Some(a));
     assert_eq!(open_review(&v, s).unwrap().unwrap().total, 1);
     assert!(next_card(&v, OpId::new(), old).is_err());
@@ -408,12 +415,14 @@ fn detects_replaced_archive_operation() {
 
 // Điểm hẹn B1 nằm giữa kết quả N5 và giao dịch Workspace trên cùng luồng gọi.
 thread_local! {
-    static EDIT_AFTER_SEARCH: std::cell::Cell<Option<Uuid>> = const { std::cell::Cell::new(None) };
+    static EDIT_AFTER_SEARCH: std::cell::Cell<Option<(Uuid, SearchIndex)>> = const { std::cell::Cell::new(None) };
 }
 
 pub(in crate::modules::m01_idea) fn after_search(vault: &Vault) {
-    if let Some(id) = EDIT_AFTER_SEARCH.take() {
+    if let Some((id, index)) = EDIT_AFTER_SEARCH.take() {
         replace_body(vault, id, "Mây trắng");
+        // N5 đã theo kịp khi vào giao dịch, nhưng kết quả tìm thuộc mốc trước.
+        catch_up(&index);
     }
 }
 
@@ -447,7 +456,7 @@ fn keeps_matching_card_until_search_catches_up() {
     let (_dir, v, s, ids) = setup(1);
     let index = bind(&v);
     catch_up(&index);
-    let r = begin_review(&v, OpId::new(), s, flower_filter()).unwrap();
+    let r = ready(begin_review(&v, OpId::new(), s, flower_filter()).unwrap());
     assert_eq!(card(&v, r), Some(ids[0]));
     for (body, expected) in [("Chậu mai mới", Some(ids[0])), ("Mây trắng", None)] {
         replace_body(&v, ids[0], body);
@@ -456,9 +465,9 @@ fn keeps_matching_card_until_search_catches_up() {
         let pending = next_card(&v, op, r);
         assert_eq!(position(&v, s), 0);
         assert_eq!(steps(&v), 0);
-        assert!(pending.is_ok());
+        assert!(matches!(pending.unwrap(), ReviewOutcome::IndexPending));
         catch_up(&index);
-        assert_eq!(next_card(&v, op, r).unwrap().map(|i| i.id), expected);
+        assert_eq!(ready(next_card(&v, op, r).unwrap()).map(|i| i.id), expected);
         assert_eq!(position(&v, s), i64::from(expected.is_none()));
         assert_eq!(
             search_ideas(&v, page(s), "chau mai").unwrap().len(),
@@ -474,21 +483,21 @@ fn retains_previous_session_when_start_needs_new_index() {
     replace_body(&v, ids[0], "Mây trắng");
     catch_up(&index);
     let first = OpId::new();
-    let old = begin_review(&v, first, s, ReviewFilter::default()).unwrap();
+    let old = ready(begin_review(&v, first, s, ReviewFilter::default()).unwrap());
     rate(&v, old, ids[0], "skip");
     replace_body(&v, ids[0], "Chậu mai mới");
     let second = OpId::new();
     let pending = begin_review(&v, second, s, flower_filter());
     assert_eq!(open_review(&v, s).unwrap().unwrap().id, old);
     assert_eq!(
-        begin_review(&v, first, s, ReviewFilter::default()).unwrap(),
+        ready(begin_review(&v, first, s, ReviewFilter::default()).unwrap()),
         old
     );
     assert_eq!(position(&v, s), 1);
     assert_eq!(steps(&v), 1);
-    assert!(pending.is_ok());
+    assert!(matches!(pending.unwrap(), ReviewOutcome::IndexPending));
     catch_up(&index);
-    let new = begin_review(&v, second, s, flower_filter()).unwrap();
+    let new = ready(begin_review(&v, second, s, flower_filter()).unwrap());
     assert_eq!(card(&v, new), Some(ids[0]));
 }
 
@@ -497,7 +506,7 @@ fn postpones_rating_without_changing_history() {
     let (_dir, v, s, ids) = setup(2);
     let index = bind(&v);
     catch_up(&index);
-    let r = begin_review(&v, OpId::new(), s, flower_filter()).unwrap();
+    let r = ready(begin_review(&v, OpId::new(), s, flower_filter()).unwrap());
     rate(&v, r, ids[0], "skip");
     replace_body(&v, ids[1], "Chậu mai mới");
     let op = OpId::new();
@@ -505,9 +514,9 @@ fn postpones_rating_without_changing_history() {
     assert_eq!(position(&v, s), 1);
     assert_eq!(steps(&v), 1);
     assert_eq!(read_idea(&v, ids[1]).unwrap().lifecycle_code, "new");
-    assert!(pending.is_ok());
+    assert!(matches!(pending.unwrap(), ReviewOutcome::IndexPending));
     catch_up(&index);
-    rate_card(&v, op, r, ids[1], "keep", NOW + 2).unwrap();
+    ready(rate_card(&v, op, r, ids[1], "keep", NOW + 2).unwrap());
     assert_eq!(position(&v, s), 2);
     assert_eq!(steps(&v), 2);
 }
@@ -518,13 +527,13 @@ fn rejects_start_if_source_changes_after_search() {
     let index = bind(&v);
     catch_up(&index);
     let op = OpId::new();
-    EDIT_AFTER_SEARCH.set(Some(ids[0]));
+    EDIT_AFTER_SEARCH.set(Some((ids[0], index)));
     let pending = begin_review(&v, op, s, flower_filter());
     assert_eq!(read_idea(&v, ids[0]).unwrap().body, "Mây trắng");
     assert!(open_review(&v, s).unwrap().is_none());
-    assert!(pending.is_ok());
-    catch_up(&index);
-    let r = begin_review(&v, op, s, flower_filter()).unwrap();
+    assert!(matches!(pending.unwrap(), ReviewOutcome::IndexPending));
+    assert!(!search_status(&v).unwrap().updating);
+    let r = ready(begin_review(&v, op, s, flower_filter()).unwrap());
     assert_eq!(open_review(&v, s).unwrap().unwrap().total, 0);
     assert_eq!(card(&v, r), None);
 }

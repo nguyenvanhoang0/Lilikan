@@ -61,13 +61,61 @@ pub fn open_review(vault: &Vault, scope: Uuid) -> Result<Option<ReviewSession>, 
     vault.read(DbFile::Workspace, |c| session(c, Some(scope), None))
 }
 
-// N5 đọc chỉ mục trước khi chiếm hàng ghi. Không có chữ thì chỉ truy vấn ID.
-fn matches(
-    vault: &Vault,
-    scope_id: Uuid,
-    text: Option<&str>,
-) -> Result<Option<HashSet<Uuid>>, AppError> {
-    let Some(text) = text else { return Ok(None) };
+/// Chỉ Ready(None) của next_card mới là hết thẻ. Khi N5 đang cập nhật,
+/// gọi lại cùng thao tác sau khi chỉ mục bắt kịp, không đổi op_id.
+#[derive(Debug, PartialEq, Eq)]
+#[must_use]
+pub enum ReviewOutcome<T> {
+    Ready(T),
+    IndexPending,
+}
+
+use ReviewOutcome::{IndexPending, Ready};
+
+enum SearchEvidence {
+    Unfiltered,
+    Pending,
+    Indexed { head: i64, ids: HashSet<Uuid> },
+}
+
+// Cùng mốc với N5 (index::event_head). Dọn sự kiện cũ không làm lùi sqlite_sequence.
+// N5 có thể báo ngừng cập nhật khi tạm dừng, nên kiểm cả con trỏ đã công bố.
+fn indexed_head(c: &Connection) -> Result<Option<i64>, AppError> {
+    Ok(c.query_row(
+        "SELECT last_seq FROM event_consumers
+         WHERE consumer_key='search' AND state='running'
+           AND last_seq=coalesce((SELECT seq FROM sqlite_sequence WHERE name='core_events'),0)",
+        [],
+        |row| row.get(0),
+    )
+    .optional()?)
+}
+
+impl SearchEvidence {
+    // Kiểm trong giao dịch ghi, kể cả khi N5 đã bắt kịp lần sửa xen giữa.
+    fn verify(
+        self,
+        tx: &Transaction<'_>,
+    ) -> Result<ReviewOutcome<Option<HashSet<Uuid>>>, AppError> {
+        Ok(match self {
+            Self::Unfiltered => Ready(None),
+            Self::Indexed { head, ids } if indexed_head(tx)? == Some(head) => Ready(Some(ids)),
+            _ => IndexPending,
+        })
+    }
+}
+
+// Tìm ngoài giao dịch ghi. Đọc mốc trước khi tìm để không gắn kết quả cũ vào mốc mới.
+fn matches(vault: &Vault, scope_id: Uuid, text: Option<&str>) -> Result<SearchEvidence, AppError> {
+    let Some(text) = text else {
+        return Ok(SearchEvidence::Unfiltered);
+    };
+    let Some(head) = vault.read(DbFile::Workspace, indexed_head)? else {
+        return Ok(SearchEvidence::Pending);
+    };
+    if crate::foundation::n5_search::search_status(vault)?.updating {
+        return Ok(SearchEvidence::Pending);
+    }
     let page = ListIdeas {
         scope_id,
         tag_id: None,
@@ -78,29 +126,35 @@ fn matches(
     let found = search_ideas(vault, page, text)?;
     #[cfg(test)]
     super::tests::m26::after_search(vault);
-    Ok(Some(found.into_iter().map(|i| i.id).collect()))
+    Ok(SearchEvidence::Indexed {
+        head,
+        ids: found.into_iter().map(|i| i.id).collect(),
+    })
 }
 
 /// Chụp theo thứ tự danh sách, thay lượt trước của phạm vi. Mã lạ trả
-/// input.invalid, tắt duyệt trả conflict.state. ID lượt là ID thao tác.
+/// input.invalid, tắt duyệt trả module.off. ID lượt là ID thao tác.
 pub fn begin_review(
     vault: &Vault,
     op: OpId,
     scope: Uuid,
     filter: ReviewFilter<'_>,
-) -> Result<Uuid, AppError> {
+) -> Result<ReviewOutcome<Uuid>, AppError> {
     let code = filter.lifecycle_code.unwrap_or("new");
     validate_code("lifecycle_code", code, |c| &c.lifecycle_code)?;
     let text = filter.text.map(str::trim).filter(|t| !t.is_empty());
     vault.read(DbFile::Workspace, |c| {
         require_feature(c, scope, "idea.review")
     })?;
-    let hits = matches(vault, scope, text)?;
+    let evidence = matches(vault, scope, text)?;
     vault.write(DbFile::Workspace, |tx| {
         require_feature(tx, scope, "idea.review")?;
         if session(tx, Some(scope), None)?.is_some_and(|s| s.id == op.0) {
-            return Ok(op.0);
+            return Ok(Ready(op.0));
         }
+        let Ready(hits) = evidence.verify(tx)? else {
+            return Ok(IndexPending);
+        };
         let tag = filter.tag_id.map(Uuid::into_bytes);
         let mut stmt = tx.prepare(
             "SELECT i.idea_id FROM ideas i JOIN objects o ON o.object_id=i.idea_id
@@ -144,7 +198,7 @@ pub fn begin_review(
         for (pos, id) in ids.iter().enumerate() {
             insert.execute(params![op.0.as_bytes(), pos as i64, id])?;
         }
-        Ok(op.0)
+        Ok(Ready(op.0))
     })
 }
 
@@ -197,23 +251,33 @@ fn move_to(tx: &Transaction<'_>, id: Uuid, op: OpId, pos: i64) -> Result<(), App
     Ok(())
 }
 
-fn search_filter(vault: &Vault, id: Uuid) -> Result<Option<HashSet<Uuid>>, AppError> {
+fn search_filter(vault: &Vault, id: Uuid) -> Result<SearchEvidence, AppError> {
     let s = vault.read(DbFile::Workspace, |c| load(c, id))?;
     matches(vault, s.scope_id, s.text.as_deref())
 }
 
 /// Đọc lại thẻ, bỏ qua các ý đã mất hoặc ra khỏi bộ lọc. Lượt đã đóng trả notfound.object.
-pub fn next_card(vault: &Vault, op: OpId, id: Uuid) -> Result<Option<Idea>, AppError> {
-    let hits = search_filter(vault, id)?;
+pub fn next_card(
+    vault: &Vault,
+    op: OpId,
+    id: Uuid,
+) -> Result<ReviewOutcome<Option<Idea>>, AppError> {
+    let evidence = search_filter(vault, id)?;
     vault.write(DbFile::Workspace, |tx| {
         let s = load(tx, id)?;
-        let card = current(tx, &s, hits.as_ref())?;
+        let card = match evidence.verify(tx)? {
+            Ready(hits) => current(tx, &s, hits.as_ref())?,
+            // Workspace vẫn quyết định được nếu không còn ứng viên nào cần xét chữ.
+            IndexPending if current(tx, &s, None)?.is_none() => None,
+            IndexPending => return Ok(IndexPending),
+        };
         let pos = card.map_or(s.total, |p| p.0);
         if pos != s.position {
             move_to(tx, id, op, pos)?
         }
         card.map(|(_, idea)| ideas::read_record(tx, idea))
             .transpose()
+            .map(Ready)
     })
 }
 
@@ -243,7 +307,7 @@ fn snapshot(tx: &Transaction<'_>, id: Uuid) -> Result<Option<serde_json::Value>,
 }
 
 /// Chấm đúng thẻ đang hiện, ghi bước cùng giao dịch. Sai hành động trả input.invalid,
-/// thẻ cũ hoặc tính năng tắt trả conflict.state. Gửi lại không chấm thẻ kế.
+/// thẻ cũ trả conflict.state, tính năng tắt trả module.off. Gửi lại không chấm thẻ kế.
 pub fn rate_card(
     vault: &Vault,
     op: OpId,
@@ -251,15 +315,16 @@ pub fn rate_card(
     idea: Uuid,
     action: &str,
     now: UtcMs,
-) -> Result<(), AppError> {
+) -> Result<ReviewOutcome<()>, AppError> {
     validate_code("review_action", action, |c| &c.review_action)?;
-    let hits = search_filter(vault, id)?;
+    let evidence = search_filter(vault, id)?;
     vault.write(DbFile::Workspace, |tx| {
         let s = load(tx, id)?;
         if s.last_op == op.0 {
-            return Ok(());
+            return Ok(Ready(()));
         }
         require_feature(tx, s.scope_id, "idea.review")?;
+        let Ready(hits) = evidence.verify(tx)? else { return Ok(IndexPending) };
         if current(tx, &s, hits.as_ref())? != Some((s.position, idea)) {
             return Err(AppError::new("conflict.state"));
         }
@@ -290,7 +355,7 @@ pub fn rate_card(
                 state.to_string()
             ],
         )?;
-        move_to(tx, id, op, s.position + 1)
+        move_to(tx, id, op, s.position + 1).map(Ready)
     })
 }
 
