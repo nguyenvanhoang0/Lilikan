@@ -281,7 +281,7 @@ fn rewrite_batch(package_dir: &Path, relative: &str, records: &[Value]) {
         .find(|entry| entry["path"] == relative)
         .unwrap();
     entry["sha256"] = json!(digest);
-    entry["byte_size"] = json!(encoded.len() as u64);
+    entry["bytes"] = json!(encoded.len() as u64);
     fs::write(&manifest_path, serde_json::to_vec(&manifest).unwrap()).unwrap();
 }
 
@@ -808,15 +808,31 @@ fn p_m38_05_missing_source_revision_is_rejected_without_writes() {
         HistoryPolicy::Full,
     )
     .unwrap();
+    let baseline_dir = TempDir::new();
+    let baseline_vault = Vault::open(&baseline_dir.0).unwrap();
+    import_with_m10(&baseline_vault, &package, &ImportRequest::default()).unwrap();
+    let baseline_rows = stored_rows(&baseline_vault);
+    assert_eq!(baseline_rows.len(), 1);
+    assert_eq!(baseline_rows[0].source_revision_id, Some(r1));
+
+    let missing_rev = Uuid::new_v4();
     let m10_path = manifest_batch_path(&package, "records/modules/m10_tr/");
     let mut records = read_batch(&package, &m10_path);
-    records[0]["source_revision_id"] = json!(Uuid::new_v4());
+    records[0]["source_revision_id"] = json!(missing_rev);
     rewrite_batch(&package, &m10_path, &records);
 
     let empty_dir = TempDir::new();
     let empty_vault = Vault::open(&empty_dir.0).unwrap();
     let error = import_with_m10(&empty_vault, &package, &ImportRequest::default()).unwrap_err();
     assert_eq!(error.code, "io.unreadable");
+    assert!(
+        error.detail.as_deref().is_some_and(|detail| {
+            detail.contains("Missing reference source_revision_id to doc_revision")
+                && detail.contains(&missing_rev.to_string())
+        }),
+        "unexpected error detail: {:?}",
+        error.detail
+    );
     assert!(stored_rows(&empty_vault).is_empty());
 }
 
@@ -848,6 +864,13 @@ fn p_m38_06_invalid_records_and_unknown_kind_are_rejected_without_writes() {
         HistoryPolicy::Full,
     )
     .unwrap();
+    let baseline_dir = TempDir::new();
+    let baseline_vault = Vault::open(&baseline_dir.0).unwrap();
+    import_with_m10(&baseline_vault, &package, &ImportRequest::default()).unwrap();
+    let baseline_rows = stored_rows(&baseline_vault);
+    assert_eq!(baseline_rows.len(), 1);
+    assert_eq!(baseline_rows[0].id, id);
+
     let m10_path = manifest_batch_path(&package, "records/modules/m10_tr/");
     let base = read_batch(&package, &m10_path)[0].clone();
 
@@ -858,6 +881,15 @@ fn p_m38_06_invalid_records_and_unknown_kind_are_rejected_without_writes() {
     let empty_vault = Vault::open(&empty_dir.0).unwrap();
     let error = import_with_m10(&empty_vault, &package, &ImportRequest::default()).unwrap_err();
     assert_eq!(error.code, "io.unreadable");
+    assert!(
+        error.detail.as_deref().is_some_and(|detail| {
+            detail.contains("Invalid translation record")
+                && detail.contains("invalid type: null")
+                && detail.contains("expected a string")
+        }),
+        "unexpected error detail: {:?}",
+        error.detail
+    );
     assert!(stored_rows(&empty_vault).is_empty());
 
     use crate::foundation::n1_vault::package::RestoreCodec;
@@ -1118,6 +1150,189 @@ fn p_m38_reimport_into_same_vault_respects_parent_decision() {
             .collect::<Vec<_>>(),
         vec![local_binding]
     );
+}
+
+// Hồi quy R1 + ca kề: TakeIncoming hạ active mọi phiên bản cũ trong cùng ngữ cảnh nhập,
+// không đụng ngữ cảnh khác và tôn trọng KeepLocal cùng lô chỉ có bản ghi inactive.
+#[test]
+fn p_m38_reimport_deactivates_local_only_versions_within_context() {
+    let f = Fixture::new();
+    let en_v1 = f.versions(f.en_doc)[0].version_id;
+    let en_v2 = f.add_version(f.en_doc);
+    let pkg_v2 = set_source(
+        &f.vault,
+        &SetSourceReq {
+            context_id: f.context_id,
+            translated_doc_id: f.en_doc,
+            translated_version_id: en_v2,
+            source: SourceReference::External(ExternalSource {
+                label: "package".into(),
+                url: None,
+            }),
+            confirmed: false,
+        },
+        10,
+    )
+    .unwrap();
+    let out = TempDir::new();
+    let package = capture_with_m10(
+        &f.vault,
+        &out.0,
+        PackageScope::Story(f.story_id.0),
+        HistoryPolicy::Full,
+    )
+    .unwrap();
+
+    // Sau khi xuất gói: gắn v1 chỉ có ở máy và thay v2 bằng nguồn cục bộ.
+    let local_v1 = set_source(
+        &f.vault,
+        &SetSourceReq {
+            context_id: f.context_id,
+            translated_doc_id: f.en_doc,
+            translated_version_id: en_v1,
+            source: SourceReference::External(ExternalSource {
+                label: "local only".into(),
+                url: None,
+            }),
+            confirmed: false,
+        },
+        20,
+    )
+    .unwrap();
+    let local_v2 = set_source(
+        &f.vault,
+        &SetSourceReq {
+            context_id: f.context_id,
+            translated_doc_id: f.en_doc,
+            translated_version_id: en_v2,
+            source: SourceReference::External(ExternalSource {
+                label: "local".into(),
+                url: None,
+            }),
+            confirmed: true,
+        },
+        30,
+    )
+    .unwrap();
+
+    // Gắn cùng en_doc vào một ngữ cảnh khác ngoài gói để kiểm phạm vi theo context_id.
+    let story_b = lib_story_create(&f.vault, LibStoryCreateReq { op_id: OpId::new() }, 40)
+        .unwrap()
+        .story_id;
+    let ctx_b = lib_story_get(&f.vault, LibStoryGetReq { story_id: story_b })
+        .unwrap()
+        .context_id;
+    let en_v1_rev: [u8; 16] = f
+        .vault
+        .read(DbFile::Workspace, |conn| {
+            Ok(conn.query_row(
+                "SELECT revision_id FROM doc_version_tips WHERE context_id = ?1 AND doc_id = ?2 AND version_id = ?3",
+                params![f.context_id.to_bytes(), f.en_doc.to_bytes(), en_v1.as_bytes()],
+                |row| row.get(0),
+            )?)
+        })
+        .unwrap();
+    let other_ctx_binding = Uuid::new_v4();
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO doc_placements VALUES (?1, ?2, ?3, NULL, 'z')",
+                params![ctx_b.to_bytes(), f.en_doc.to_bytes(), story_b.to_bytes()],
+            )?;
+            tx.execute(
+                "INSERT INTO doc_version_tips VALUES (?1, ?2, ?3, ?4)",
+                params![
+                    ctx_b.to_bytes(),
+                    f.en_doc.to_bytes(),
+                    en_v1.as_bytes(),
+                    en_v1_rev
+                ],
+            )?;
+            tx.execute(
+                "INSERT INTO doc_heads (context_id, doc_id, main_version_id, main_auto, working_revision_id, last_content_write_utc_ms)
+                 VALUES (?1, ?2, ?3, 1, ?4, 1)",
+                params![
+                    ctx_b.to_bytes(),
+                    f.en_doc.to_bytes(),
+                    en_v1.as_bytes(),
+                    en_v1_rev
+                ],
+            )?;
+            tx.execute(
+                "INSERT INTO tr_sources (source_binding_id, context_id, translated_doc_id,
+                    translated_version_id, external_source_ref, active, confirmed_utc_ms)
+                 VALUES (?1, ?2, ?3, ?4, ?5, 1, 45)",
+                params![
+                    other_ctx_binding.as_bytes(),
+                    ctx_b.to_bytes(),
+                    f.en_doc.to_bytes(),
+                    en_v1.as_bytes(),
+                    r#"{"label":"other context"}"#,
+                ],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+
+    // KeepLocal: giữ nguyên toàn bộ liên kết cục bộ ở cả hai ngữ cảnh.
+    let keep_request = ImportRequest {
+        decisions: [(f.en_doc.0, ImportDecision::KeepLocal)].into(),
+        ..Default::default()
+    };
+    import_with_m10(&f.vault, &package, &keep_request).unwrap();
+    let active_after_keep: Vec<Uuid> = stored_rows(&f.vault)
+        .into_iter()
+        .filter(|row| row.active == 1)
+        .map(|row| row.id)
+        .collect();
+    assert_eq!(active_after_keep.len(), 3);
+    assert!(active_after_keep.contains(&local_v1));
+    assert!(active_after_keep.contains(&local_v2));
+    assert!(active_after_keep.contains(&other_ctx_binding));
+
+    // TakeIncoming (R1): chỉ pkg_v2 còn active ở ngữ cảnh Truyện A; local_v1 và local_v2 giữ lịch sử active=0;
+    // ngữ cảnh Truyện B ngoài gói không bị chạm.
+    let take_request = ImportRequest {
+        decisions: [(f.en_doc.0, ImportDecision::TakeIncoming)].into(),
+        ..Default::default()
+    };
+    import_with_m10(&f.vault, &package, &take_request).unwrap();
+    let rows = stored_rows(&f.vault);
+    let active_by_id = |id: Uuid| rows.iter().find(|row| row.id == id).unwrap().active;
+    assert_eq!(active_by_id(pkg_v2), 1);
+    assert_eq!(active_by_id(local_v2), 0);
+    assert_eq!(active_by_id(local_v1), 0);
+    assert_eq!(active_by_id(other_ctx_binding), 1);
+
+    // Ca kề: lô chỉ có dòng inactive của v2 vẫn hạ active=0 cho v1 cục bộ trong cùng ngữ cảnh.
+    let inactive_out = TempDir::new();
+    let inactive_pkg = capture_with_m10(
+        &f.vault,
+        &inactive_out.0,
+        PackageScope::Story(f.story_id.0),
+        HistoryPolicy::Full,
+    )
+    .unwrap();
+    let m10_path = manifest_batch_path(&inactive_pkg, "records/modules/m10_tr/");
+    let mut only_inactive_v2: Vec<Value> = read_batch(&inactive_pkg, &m10_path)
+        .into_iter()
+        .filter(|record| record["id"] == json!(pkg_v2))
+        .collect();
+    only_inactive_v2[0]["active"] = json!(0);
+    rewrite_batch(&inactive_pkg, &m10_path, &only_inactive_v2);
+    import_with_m10(&f.vault, &inactive_pkg, &take_request).unwrap();
+    let after_inactive = stored_rows(&f.vault);
+    let active_after = |id: Uuid| {
+        after_inactive
+            .iter()
+            .find(|row| row.id == id)
+            .unwrap()
+            .active
+    };
+    assert_eq!(active_after(pkg_v2), 0);
+    assert_eq!(active_after(local_v2), 0);
+    assert_eq!(active_after(local_v1), 0);
+    assert_eq!(active_after(other_ctx_binding), 1);
 }
 
 // Chốt 20/12 + điều kiện phạm vi: chặn cả 6 bảng ngoài miền khi thuộc phạm vi, bỏ qua khi ngoài phạm vi.

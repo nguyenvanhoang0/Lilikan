@@ -422,29 +422,19 @@ fn load_records(
         parsed.push(record);
     }
 
-    // Hạ cờ active của nhóm cũ trước khi chèn/cập nhật để không vỡ ux_tr_sources_active.
+    // Hạ cờ active của cả Doc dịch trong ngữ cảnh đang nhập trước khi chèn/cập nhật
+    // để không sót liên kết chỉ có ở máy của phiên bản khác và không vỡ ux_tr_sources_active.
     if let Some(import_context) = context {
-        let replaced_groups: BTreeSet<(Uuid, Uuid, Uuid)> = parsed
+        let replaced_parents: BTreeSet<(Uuid, Uuid)> = parsed
             .iter()
             .filter(|record| import_context.takes_incoming(record.translated_doc_id))
-            .map(|record| {
-                (
-                    record.context_id,
-                    record.translated_doc_id,
-                    record.translated_version_id,
-                )
-            })
+            .map(|record| (record.context_id, record.translated_doc_id))
             .collect();
-        for (context_id, doc_id, version_id) in replaced_groups {
+        for (context_id, doc_id) in replaced_parents {
             tx.execute(
                 "UPDATE tr_sources SET active = 0
-                 WHERE context_id = ?1 AND translated_doc_id = ?2
-                   AND translated_version_id = ?3 AND active = 1",
-                params![
-                    context_id.as_bytes(),
-                    doc_id.as_bytes(),
-                    version_id.as_bytes()
-                ],
+                 WHERE context_id = ?1 AND translated_doc_id = ?2 AND active = 1",
+                params![context_id.as_bytes(), doc_id.as_bytes()],
             )?;
         }
     }
