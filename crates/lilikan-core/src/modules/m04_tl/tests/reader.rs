@@ -555,3 +555,322 @@ fn fixture_matches_real_data() {
         }
     });
 }
+
+fn save_paragraphs(f: &Fixture, target: DocTarget, items: &[(&str, &str)]) -> Uuid {
+    let e = Editor::new(f.vault.clone());
+    let pane_id = "pane".to_string();
+    let edit_token = e.acquire_edit_rights(target, &pane_id).unwrap();
+    let expected_rev = e
+        .ed_doc_open(EdDocOpenReq {
+            target,
+            pane_id: pane_id.clone(),
+            is_main_pane: true,
+            workspace_key: None,
+        })
+        .unwrap()
+        .revision_id;
+    let paragraphs: Vec<_> = items
+        .iter()
+        .map(|(id, text)| {
+            json!({
+                "type": "paragraph",
+                "attrs": { "id": id },
+                "content": [{ "type": "text", "text": text }]
+            })
+        })
+        .collect();
+    let rev = e
+        .ed_doc_save(EdDocSaveReq {
+            op_id: OpId::new(),
+            target,
+            pane_id,
+            edit_token,
+            expected_rev,
+            save_kind: SaveKind::Auto,
+            content: json!({ "type": "doc", "content": paragraphs }),
+        })
+        .unwrap()
+        .revision_id;
+    e.release_edit_rights(edit_token).unwrap();
+    rev
+}
+
+fn set_plan_key(tx: &Transaction, context: ContextId, scene: Uuid, key: &str) {
+    tx.execute(
+        "UPDATE tl_scenes SET plan_sort_key=?3 WHERE context_id=?1 AND scene_id=?2",
+        params![context.to_bytes(), scene.as_bytes(), key],
+    )
+    .unwrap();
+}
+
+// Nghiệm thu P-M44: chèn chữ ở đầu p2 giữa hai lần gắn hai cảnh vào p2, xếp theo plan_sort_key.
+#[test]
+fn same_paragraph_different_revisions_uses_plan_sort_key() {
+    let f = Fixture::new();
+    let c = f.chapter(None);
+    let t = f.prose(c);
+    let (a, b) = f.pair();
+    f.run(|tx| {
+        set_plan_key(tx, f.context, a, "0001");
+        set_plan_key(tx, f.context, b, "0002");
+    });
+    let r1 = save_paragraphs(&f, t, &[("p1", "intro"), ("p2", "abcd")]);
+    f.link(a, t, r1, "p2", 3, Prose);
+    let r2 = save_paragraphs(&f, t, &[("p1", "intro"), ("p2", "123456abcd")]);
+    assert_ne!(r1, r2);
+    f.link(b, t, r2, "p2", 1, Prose);
+    order(&f.units(), &[(Some(c), Some(a)), (Some(c), Some(b))]);
+}
+
+// Nghiệm thu P-M44: cùng revision giữ start_offset; khác revision trùng khóa xếp theo scene_id;
+// ba cảnh trộn revision vẫn có thứ tự bắc cầu; neo ở đoạn khác và neo lost không gây nhiễu.
+#[test]
+fn same_paragraph_revision_edge_cases() {
+    let f = Fixture::new();
+    let c = f.chapter(None);
+    let t = f.prose(c);
+    let k = f.timeline();
+    let (s1, s2, s3) = (f.scene(k, "1"), f.scene(k, "2"), f.scene(k, "3"));
+    let r1 = save_paragraphs(&f, t, &[("p2", "abcdef"), ("p3", "xyz")]);
+    let r2 = save_paragraphs(&f, t, &[("p2", "prepend-abcdef"), ("p3", "xyz")]);
+
+    // Cùng revision: vẫn ưu tiên start_offset dù plan_sort_key ngược lại.
+    f.run(|tx| {
+        set_plan_key(tx, f.context, s1, "a");
+        set_plan_key(tx, f.context, s2, "c");
+        set_plan_key(tx, f.context, s3, "b");
+    });
+    f.link(s1, t, r1, "p2", 4, Prose);
+    f.link(s2, t, r1, "p2", 1, Prose);
+    order(
+        &f.units(),
+        &[(Some(c), Some(s2)), (Some(c), Some(s1)), (None, Some(s3))],
+    );
+
+    // Thêm cảnh thứ ba khác revision trong cùng đoạn: cả nhóm bỏ start_offset, giữ bắc cầu (s1 < s3 < s2).
+    let a3 = f.link(s3, t, r2, "p2", 2, Prose);
+    order(
+        &f.units(),
+        &[
+            (Some(c), Some(s1)),
+            (Some(c), Some(s3)),
+            (Some(c), Some(s2)),
+        ],
+    );
+
+    // Khi cảnh khác revision chuyển sang lost, hai cảnh cùng revision còn lại vẫn xếp theo start_offset.
+    f.run(|tx| anchor::mark_lost(tx, a3, "m04_tl", NOW).unwrap());
+    order(
+        &f.units(),
+        &[
+            (Some(c), Some(s2)),
+            (Some(c), Some(s1)),
+            (Some(c), Some(s3)),
+        ],
+    );
+
+    // Hai cảnh khác revision cùng đoạn và trùng plan_sort_key: xếp theo scene_id.
+    let f2 = Fixture::new();
+    let c2 = f2.chapter(None);
+    let t2 = f2.prose(c2);
+    let (u, v) = f2.pair();
+    let (lo, hi) = if u < v { (u, v) } else { (v, u) };
+    f2.run(|tx| {
+        set_plan_key(tx, f2.context, lo, "same");
+        set_plan_key(tx, f2.context, hi, "same");
+    });
+    let rr1 = save_paragraphs(&f2, t2, &[("p2", "abcd")]);
+    let rr2 = save_paragraphs(&f2, t2, &[("p2", "zz-abcd")]);
+    f2.link(hi, t2, rr1, "p2", 0, Prose);
+    f2.link(lo, t2, rr2, "p2", 3, Prose);
+    order(&f2.units(), &[(Some(c2), Some(lo)), (Some(c2), Some(hi))]);
+
+    // Khác đoạn dù khác revision vẫn xếp theo thứ tự đoạn trong đầu làm việc.
+    let f3 = Fixture::new();
+    let c3 = f3.chapter(None);
+    let t3 = f3.prose(c3);
+    let (x, y) = f3.pair();
+    f3.run(|tx| {
+        set_plan_key(tx, f3.context, x, "z");
+        set_plan_key(tx, f3.context, y, "a");
+    });
+    let p_r1 = save_paragraphs(&f3, t3, &[("p2", "abcd"), ("p3", "abcd")]);
+    let p_r2 = save_paragraphs(&f3, t3, &[("p2", "zz-abcd"), ("p3", "abcd")]);
+    f3.link(x, t3, p_r1, "p2", 3, Prose);
+    f3.link(y, t3, p_r2, "p3", 0, Prose);
+    order(&f3.units(), &[(Some(c3), Some(x)), (Some(c3), Some(y))]);
+}
+
+// Nghiệm thu P-M44: Chương 3 có cảnh 31, presence ra Chương 3 rồi cảnh 31 theo sort_key.
+// Hồi quy, xanh trên mã cũ: reader.rs đã xếp (index, scene_id.is_some(), raw) nhưng chưa có ca thử.
+#[test]
+fn presence_orders_chapter_before_its_scenes() {
+    let f = Fixture::new();
+    let c1 = f.chapter(None);
+    let c3 = f.chapter(None);
+    let c4 = f.chapter(None);
+    let k = f.timeline();
+    let (s31, s32) = (f.scene(k, "31"), f.scene(k, "32"));
+    let t3 = f.prose(c3);
+    let rev = f.save_text(t3, &["p1", "p2"]);
+    f.link(s31, t3, rev, "p1", 0, Prose);
+    f.link(s32, t3, rev, "p2", 0, Prose);
+    let who = f.story.0;
+    f.run(|tx| {
+        // Cố tình đặt mã của Chương ("pov") lớn hơn mã của cảnh ("mentioned") theo bảng chữ cái.
+        mention(
+            tx,
+            f.context,
+            who,
+            None,
+            Some(s31),
+            "mentioned",
+            "confirmed",
+        );
+        mention(tx, f.context, who, Some(c3), None, "pov", "confirmed");
+        mention(tx, f.context, who, None, Some(s32), "present", "confirmed");
+        mention(tx, f.context, who, Some(c4), None, "mentioned", "confirmed");
+        mention(tx, f.context, who, Some(c1), None, "present", "confirmed");
+        assert_eq!(
+            reader().presence(tx, subject(f.context, who)).unwrap(),
+            [
+                Presence {
+                    chapter_id: Some(c1),
+                    scene_id: None,
+                    code: PresenceCode::Present,
+                },
+                Presence {
+                    chapter_id: Some(c3),
+                    scene_id: None,
+                    code: PresenceCode::Pov,
+                },
+                Presence {
+                    chapter_id: Some(c3),
+                    scene_id: Some(s31),
+                    code: PresenceCode::Mentioned,
+                },
+                Presence {
+                    chapter_id: Some(c3),
+                    scene_id: Some(s32),
+                    code: PresenceCode::Present,
+                },
+                Presence {
+                    chapter_id: Some(c4),
+                    scene_id: None,
+                    code: PresenceCode::Mentioned,
+                },
+            ]
+        );
+    });
+}
+
+// Nghiệm thu P-M44: presence không trả hàng gắn cảnh cut, cảnh Lưu trữ, Chương Lưu trữ, detached hoặc Quyển Lưu trữ.
+// Hồi quy, xanh trên mã cũ: presence lọc qua narrative_units nhưng chưa có ca thử.
+#[test]
+fn presence_filters_cut_archived_and_detached() {
+    let f = Fixture::new();
+    let k = f.timeline();
+    let c_visible = f.chapter(None);
+    let c_only_cut = f.chapter(None);
+    let c_archived = f.chapter(None);
+    let c_detached = f.chapter(None);
+    let archived_volume = f.volume();
+    let c_in_archived_volume = f.chapter(Some(archived_volume));
+
+    let s_ok = f.scene(k, "ok");
+    let s_cut = f.scene(k, "cut");
+    let s_archived = f.scene(k, "archived");
+    let s_only_cut = f.scene(k, "only_cut");
+    let s_in_archived_ch = f.scene(k, "in_arch_ch");
+    let s_in_detached_ch = f.scene(k, "in_det_ch");
+    let s_in_archived_vol = f.scene(k, "in_arch_vol");
+    let s_tail_cut = f.scene(k, "tail_cut");
+
+    let tv = f.prose(c_visible);
+    let rv = f.save_text(tv, &["p"]);
+    f.link(s_ok, tv, rv, "p", 0, Prose);
+    f.link(s_cut, tv, rv, "p", 1, Prose);
+    f.link(s_archived, tv, rv, "p", 2, Prose);
+    for (ch, sc) in [
+        (c_only_cut, s_only_cut),
+        (c_archived, s_in_archived_ch),
+        (c_detached, s_in_detached_ch),
+        (c_in_archived_volume, s_in_archived_vol),
+    ] {
+        let t = f.prose(ch);
+        f.link(sc, t, f.save_text(t, &["p"]), "p", 0, Prose);
+    }
+
+    archive_scene(&f.vault, f.context, s_archived, OpId::new(), NOW).unwrap();
+    let who = f.story.0;
+    f.run(|tx| {
+        for cut in [s_cut, s_only_cut, s_tail_cut] {
+            tx.execute(
+                "UPDATE tl_scenes SET planning_code='cut' WHERE scene_id=?1",
+                [cut.as_bytes()],
+            )
+            .unwrap();
+        }
+        for archived in [c_archived.0, archived_volume.0] {
+            crate::foundation::n1_vault::archive::archive(
+                tx,
+                &crate::foundation::n1_vault::archive::ArchiveOperation {
+                    op_id: OpId::new(),
+                    root_object_id: archived,
+                    reason: None,
+                    now: NOW,
+                },
+                &[],
+            )
+            .unwrap();
+        }
+        tx.execute(
+            "UPDATE chapters SET detached=1 WHERE chapter_id=?1",
+            [c_detached.to_bytes()],
+        )
+        .unwrap();
+
+        for ch in [
+            c_visible,
+            c_only_cut,
+            c_archived,
+            c_detached,
+            c_in_archived_volume,
+        ] {
+            mention(tx, f.context, who, Some(ch), None, "mentioned", "confirmed");
+        }
+        for sc in [
+            s_ok,
+            s_cut,
+            s_archived,
+            s_only_cut,
+            s_in_archived_ch,
+            s_in_detached_ch,
+            s_in_archived_vol,
+            s_tail_cut,
+        ] {
+            mention(tx, f.context, who, None, Some(sc), "present", "confirmed");
+        }
+
+        assert_eq!(
+            reader().presence(tx, subject(f.context, who)).unwrap(),
+            [
+                Presence {
+                    chapter_id: Some(c_visible),
+                    scene_id: None,
+                    code: PresenceCode::Mentioned,
+                },
+                Presence {
+                    chapter_id: Some(c_visible),
+                    scene_id: Some(s_ok),
+                    code: PresenceCode::Present,
+                },
+                Presence {
+                    chapter_id: Some(c_only_cut),
+                    scene_id: None,
+                    code: PresenceCode::Mentioned,
+                },
+            ]
+        );
+    });
+}

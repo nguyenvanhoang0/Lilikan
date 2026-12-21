@@ -162,12 +162,71 @@ impl TimelineProvider<Transaction<'_>> for TimelineReadProvider {
 }
 
 // Thứ tự biến thể bảo đảm neo mất đứng sau mọi Doc của Chương.
+// Khi một đoạn có neo gắn ở nhiều revision khác nhau, start_offset không còn cùng hệ tọa độ
+// nên đưa về None để cả nhóm đoạn đó xếp theo plan_sort_key rồi scene_id, giữ tính bắc cầu.
 #[derive(Eq, PartialEq, Ord, PartialOrd)]
 enum Position {
-    Located(i64, DocId, usize, i64),
+    Located(i64, DocId, usize, Option<i64>),
     Lost,
 }
+enum RawPosition {
+    Located {
+        doc_position: i64,
+        doc_id: DocId,
+        paragraph: usize,
+        offset: i64,
+        revision_id: Uuid,
+    },
+    Lost,
+}
+type RawScene = (RawPosition, String, Uuid);
 type OrderedScene = (Position, String, Uuid);
+
+fn sort_chapter_scenes(raw: Vec<RawScene>) -> Vec<OrderedScene> {
+    let mut seen_revs: HashMap<(DocId, usize), Uuid> = HashMap::new();
+    let mut mixed_paragraphs: HashSet<(DocId, usize)> = HashSet::new();
+    for (position, _, _) in &raw {
+        if let RawPosition::Located {
+            doc_id,
+            paragraph,
+            revision_id,
+            ..
+        } = *position
+        {
+            match seen_revs.entry((doc_id, paragraph)) {
+                Entry::Vacant(entry) => {
+                    entry.insert(revision_id);
+                }
+                Entry::Occupied(entry) if *entry.get() != revision_id => {
+                    mixed_paragraphs.insert((doc_id, paragraph));
+                }
+                Entry::Occupied(_) => {}
+            }
+        }
+    }
+    let mut ordered: Vec<OrderedScene> = raw
+        .into_iter()
+        .map(|(position, key, scene)| {
+            let normalized = match position {
+                RawPosition::Located {
+                    doc_position,
+                    doc_id,
+                    paragraph,
+                    offset,
+                    ..
+                } => {
+                    let comparable_offset =
+                        (!mixed_paragraphs.contains(&(doc_id, paragraph))).then_some(offset);
+                    Position::Located(doc_position, doc_id, paragraph, comparable_offset)
+                }
+                RawPosition::Lost => Position::Lost,
+            };
+            (normalized, key, scene)
+        })
+        .collect();
+    ordered.sort_unstable();
+    ordered
+}
 
 fn narrative(tx: &Transaction, q: NarrativeUnitsRequest) -> Result<Vec<NarrativeUnit>, AppError> {
     // Giữ cả vị trí bị ẩn để kiểm cận theo tư cách thành viên nhánh.
@@ -209,7 +268,7 @@ fn narrative(tx: &Transaction, q: NarrativeUnitsRequest) -> Result<Vec<Narrative
         .iter()
         .filter_map(|&(id, show)| show.then_some(id))
         .collect();
-    let mut grouped: HashMap<_, Vec<OrderedScene>> =
+    let mut grouped: HashMap<_, Vec<RawScene>> =
         visible.iter().map(|&id| (id, Vec::new())).collect();
     let mut tail = Vec::new();
     let mut orders = HashMap::new();
@@ -219,7 +278,7 @@ fn narrative(tx: &Transaction, q: NarrativeUnitsRequest) -> Result<Vec<Narrative
              SELECT scene_id, prose_anchor_id, row_number() OVER (PARTITION BY scene_id ORDER BY part_order, scene_part_id) AS n
              FROM tl_scene_parts WHERE context_id = ?1 AND prose_anchor_id IS NOT NULL)
          SELECT s.scene_id, s.plan_sort_key, d.chapter_id, d.position, d.doc_id,
-         b.attachment_code, b.start_paragraph_id, b.start_offset
+         b.attachment_code, b.start_paragraph_id, b.start_offset, b.revision_id
          FROM tl_scenes s JOIN objects o ON o.object_id = s.scene_id
          LEFT JOIN prose p ON p.scene_id = s.scene_id AND p.n = 1
          LEFT JOIN text_anchors a ON a.anchor_id = p.prose_anchor_id
@@ -240,7 +299,7 @@ fn narrative(tx: &Transaction, q: NarrativeUnitsRequest) -> Result<Vec<Narrative
         let Some(list) = grouped.get_mut(&chapter) else {
             continue;
         };
-        let mut position = Position::Lost;
+        let mut position = RawPosition::Lost;
         if r.get::<_, String>(5)? != "lost" {
             let doc_id = DocId::from_bytes(r.get(4)?);
             // Mỗi Doc chỉ giải nén một lần, kể cả khi các neo thuộc nhiều revision.
@@ -255,7 +314,13 @@ fn narrative(tx: &Transaction, q: NarrativeUnitsRequest) -> Result<Vec<Narrative
                 )?),
             };
             if let Some(&paragraph) = order.get(&r.get::<_, String>(6)?) {
-                position = Position::Located(r.get(3)?, doc_id, paragraph, r.get(7)?);
+                position = RawPosition::Located {
+                    doc_position: r.get(3)?,
+                    doc_id,
+                    paragraph,
+                    offset: r.get(7)?,
+                    revision_id: Uuid::from_bytes(r.get(8)?),
+                };
             }
         }
         list.push((position, key, scene));
@@ -274,12 +339,11 @@ fn narrative(tx: &Transaction, q: NarrativeUnitsRequest) -> Result<Vec<Narrative
         });
     };
     for c in visible {
-        let mut list = grouped.remove(&c).unwrap_or_default();
+        let list = grouped.remove(&c).unwrap_or_default();
         if list.is_empty() {
             push(Some(c), None);
         }
-        list.sort_unstable();
-        for (_, _, s) in list {
+        for (_, _, s) in sort_chapter_scenes(list) {
             push(Some(c), Some(s));
         }
     }

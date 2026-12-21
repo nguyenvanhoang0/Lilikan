@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `timeline.v1` (bên đọc 8B, 8C, 9, P-T07), [P-M22](P-M22-hop-dong-doc-timeline-v1-that.md) (đã gộp, hai dòng Nghiệm thu để phiếu sau).
 - **Bản sửa của** Không có. Phiếu nối tiếp của P-M22 theo [Quyết định TL 21/12 trên #517](https://github.com/nguyenvanhoang0/Lilikan/pull/517): hai điểm do báo cáo định kì 08:30 (🟡 7) và 09:30 (🟠 1) nêu, PR TL #520 thêm vào P-M22 sau khi #517 đã mở, được xếp «để phiếu sau».
 
-- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M22](P-M22-hop-dong-doc-timeline-v1-that.md) đã gộp 21/12 #517); **Mở khóa** không
 
 ## Mục lục đọc
@@ -36,16 +36,16 @@ Hai chỗ của `timeline.v1` trên kho thật còn chưa đúng ý tác giả. 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Sửa thứ tự và lọc
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Sửa thứ tự và lọc
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Chèn chữ ở đầu đoạn p2 giữa hai lần gắn hai cảnh vào p2: thứ tự theo `plan_sort_key`.
-- [ ] Chương 3 có cảnh 31, có hàng gắn Chương 3 và hàng gắn cảnh 31: `presence` ra Chương 3 rồi cảnh 31.
-- [ ] Hàng gắn cảnh `cut`, cảnh Lưu trữ, Chương Lưu trữ hay `detached`: `presence` không trả.
-- [ ] Các ca của P-M22 vẫn đạt (hồi quy).
+- [x] Chèn chữ ở đầu đoạn p2 giữa hai lần gắn hai cảnh vào p2: thứ tự theo `plan_sort_key`.
+- [x] Chương 3 có cảnh 31, có hàng gắn Chương 3 và hàng gắn cảnh 31: `presence` ra Chương 3 rồi cảnh 31.
+- [x] Hàng gắn cảnh `cut`, cảnh Lưu trữ, Chương Lưu trữ hay `detached`: `presence` không trả.
+- [x] Các ca của P-M22 vẫn đạt (hồi quy).
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -53,3 +53,23 @@ Hai chỗ của `timeline.v1` trên kho thật còn chưa đúng ý tác giả. 
 Đổi hợp đồng `timeline.v1`; lệnh Tauri (P-B43); neo ngoài bản văn Chương.
 
 ## Bàn giao
+
+- **Đã đọc 2/2** mục trong Mục lục đọc (và 12/12 mục bước `bat-dau`).
+- **Đọc ngoài mục lục:** `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` (dòng 48–63, kiểm cột `anchor_revisions.revision_id`), `docs/phat-trien/sqlite/workspace/m04_tl/0001_khoi_tao.sql` (dòng 100–125, kiểm ràng buộc `tl_mentions`), `docs/phat-trien/sqlite/workspace/nen/0001_n1_kho.sql` (dòng 54–59, kiểm `archive_op_id`), `crates/lilikan-core/src/modules/m04_tl/tests/reader.rs` (bộ thử cùng phần), `n2_library/tests/empty_items.rs:78–100` và `m04_tl/tests/volume_lifecycle.rs:1–20, 140–160` (tái dùng `n1_vault::archive::archive`).
+- **Thay đổi:**
+  - `crates/lilikan-core/src/modules/m04_tl/reader.rs`: chọn thêm `b.revision_id` trong `narrative`, thêm `RawPosition` và `sort_chapter_scenes`, đổi thành phần offset của `Position::Located` sang `Option<i64>`. Khi một cặp `(doc_id, paragraph)` có từ hai `revision_id` khác nhau trong các neo đã định vị của Chương, toàn bộ nhóm đoạn đó đưa offset về `None` để xếp theo `plan_sort_key` rồi `scene_id` (bảo đảm thứ tự toàn phần bắc cầu khi có từ 3 cảnh trở lên); neo cùng revision giữ `start_offset`; neo `lost` không làm bẩn nhóm đoạn.
+  - `presence`: mã từ P-M22 đã xếp `(index, scene_id.is_some(), raw)` và lọc theo `narrative_units`, nên không sửa thân hàm `presence`; thêm ca hồi quy phủ thứ tự và lọc.
+  - `crates/lilikan-core/src/modules/m04_tl/tests/reader.rs`: thêm 4 ca `same_paragraph_different_revisions_uses_plan_sort_key`, `same_paragraph_revision_edge_cases` (cùng revision, 3 cảnh trộn revision bắc cầu, neo `lost`, trùng khóa theo `scene_id`, khác đoạn), `presence_orders_chapter_before_its_scenes` và `presence_filters_cut_archived_and_detached` (gồm cả cảnh/Chương/Quyển Lưu trữ, `detached`, `cut`, Chương chỉ còn cảnh `cut`, cảnh `cut` chưa đặt).
+- **Ca đỏ trước sửa** (`cargo test -p lilikan-core --lib "m04_tl::tests::reader::"`): `14 passed; 2 failed` — `same_paragraph_different_revisions_uses_plan_sort_key` và `same_paragraph_revision_edge_cases` đỏ vì xếp theo `start_offset` khác revision; hai ca `presence` ghi chú hồi quy, xanh trên mã cũ.
+- **Kiểm cục bộ sau sửa:**
+  - `cargo fmt --check`: đạt
+  - `cargo clippy -p lilikan-core --all-targets -- -D warnings`: đạt (lệnh `cargo clippy --all-targets -- -D warnings` toàn workspace chưa hoàn tất cục bộ do hết thời gian chờ sau bộ test `lilikan-core`; không chạm `src-tauri/` và `app/`, kiểm trên CI)
+  - `cargo test -p lilikan-core`: `1210 passed; 0 failed; 1 ignored` (gồm `67/67` `m04_tl::`, `16/16` `reader::`); `import_package`: `28/28`; `rebuild_d03`: `1/1`; doc-test: `1/1`
+  - `python3 docs/phat-trien/sqlite/kiem_tra.py`: Đạt 2334 · Lỗi 0
+  - `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py`: Đạt 337 · Lỗi 0
+  - `python3 tools/check_boundaries.py`: Đạt 310 · Lỗi 0
+  - `python3 tools/check_generated_ts.py`: khớp
+  - `python3 tools/check_phieu_doc.py`: Đạt 177 · Lỗi 0 (chỉ cảnh báo stale có sẵn ở 6 phiếu, gồm số dòng `reader.rs` của P-M44 sau sửa)
+- **Câu hỏi còn mở:** Không có.
+- **Tiêu hao:** 1 phiên tự động (môi trường Antigravity không báo `% hạn mức 5 giờ` và số token trực tiếp).
+
