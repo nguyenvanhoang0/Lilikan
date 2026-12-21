@@ -7,10 +7,7 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use super::{
-    super::{
-        object_registry::{ImportLocalState, read_object},
-        package::RestorePackage,
-    },
+    super::object_registry::{ImportLocalState, read_object},
     ImportDecision,
     parents::{self, Parent},
     records::{CompareRows, Match, require_uuid, text, unreadable, uuid},
@@ -25,13 +22,21 @@ use crate::{
 };
 
 use super::super::package::{
-    RestoreCodec, RestoreCodecRegistry,
+    RestoreCodec, RestoreCodecRegistry, RestorePackage,
     identity::{OBJECTS, namespace, object_kinds, record_id_field},
 };
+
+mod children;
 
 type RecordKey<'a> = (&'a str, Uuid);
 
 pub(super) type AcceptedHeads = BTreeMap<String, BTreeSet<Uuid>>;
+
+#[derive(Clone, Copy)]
+pub(super) struct ImportRows<'a> {
+    pub(super) core: &'a [Value],
+    pub(super) modules: &'a BTreeMap<String, Vec<Value>>,
+}
 
 pub(super) struct Reconciliation<'a> {
     decisions: BTreeMap<RecordKey<'a>, ImportDecision>,
@@ -68,27 +73,25 @@ struct ReusedHead {
 impl<'a> Reconciliation<'a> {
     pub(super) fn inspect(
         db: &Connection,
-        source: &'a RestorePackage,
+        source: ImportRows<'a>,
         decisions: &BTreeMap<Uuid, ImportDecision>,
         probe: &mut CompareRows,
         accepted: &AcceptedHeads,
         codecs: &RestoreCodecRegistry<'_>,
         copy_id: &impl Fn(Uuid, Option<&str>) -> Uuid,
     ) -> Result<Self, AppError> {
-        let records = &source.package.records;
+        let records = source.core;
         let chapters = records
             .iter()
             .filter(|record| record["kind"] == "chapter_doc")
             .filter_map(|record| Some((uuid(record, "doc_id")?, uuid(record, "chapter_id")?)))
             .collect::<BTreeMap<_, _>>();
-        let source_records = records
-            .iter()
-            .chain(source.module_records.values().flatten());
+        let source_records = records.iter().chain(source.modules.values().flatten());
         let ledger_kinds = object_kinds(records.iter());
         let source_kinds = parents::source_kinds(records);
         let mut child_parents = BTreeMap::new();
         let mut parent_kinds = BTreeMap::new();
-        for (name, rows) in &source.module_records {
+        for (name, rows) in source.modules {
             let codec = codecs.get(name);
             for row in rows {
                 if let Some(codec) = codec
@@ -166,7 +169,7 @@ impl<'a> Reconciliation<'a> {
             child_parents,
             parent_kinds,
         };
-        for record in source.module_records.values().flatten() {
+        for record in source.modules.values().flatten() {
             let id = require_uuid(record, "id")?;
             let kind = text(record, "kind")?;
             let space = plan.namespace(kind, id);
@@ -264,6 +267,7 @@ impl<'a> Reconciliation<'a> {
                 Some("context") => "scope_id",
                 Some("volume" | "chapter") => "story_id",
                 Some("doc_version" | "doc_revision" | "text_anchor" | "doc_checkpoint") => "doc_id",
+                Some("provenance") => "dest_object_id",
                 _ => "owner_scope_id",
             };
             if let Some(parent) = uuid(record, parent_field) {
@@ -427,14 +431,33 @@ impl<'a> Reconciliation<'a> {
 
     pub(super) fn remap_module(&self, record: &Value, codec: &dyn RestoreCodec) -> Value {
         let targets = codec.reference_targets(record);
-        if let Some(parent) = codec.import_parent(record) {
+        let mut mapped = if let Some(parent) = codec.import_parent(record) {
             let mut declared = Vec::with_capacity(targets.len() + 1);
             declared.push(parent);
             declared.extend_from_slice(targets);
             self.remap_fields(record, Some(&declared))
         } else {
             self.remap_fields(record, Some(targets))
+        };
+        for &(path, kind) in targets {
+            if !path.contains('.') && !path.contains("[]") {
+                continue;
+            }
+            let Ok(()) = super::reference_path::visit(&mut mapped, path, &mut |value| {
+                if let Some(id) = value.as_str().and_then(|text| Uuid::parse_str(text).ok()) {
+                    let key = (self.namespace(kind, id), id);
+                    if let Some(new) = self
+                        .library_aliases
+                        .get(&key)
+                        .or_else(|| self.copies.get(&key))
+                    {
+                        *value = Value::String(new.to_string());
+                    }
+                }
+                Ok::<_, std::convert::Infallible>(())
+            });
         }
+        mapped
     }
 
     pub(super) fn accepted_working_version(
@@ -515,6 +538,7 @@ impl<'a> Reconciliation<'a> {
         match original["kind"].as_str() {
             Some("doc") => self.doc_decision(uuid(original, "id")?),
             Some("chapter_placement") => self.decision_for_object(uuid(original, "chapter_id")?),
+            Some("provenance") => self.doc_decision(uuid(original, "dest_object_id")?),
             _ => self
                 .decisions
                 .get(&record_key(
@@ -611,7 +635,7 @@ impl<'a> Reconciliation<'a> {
             .then_some(doc)
     }
 
-    fn document(&self, record: &Value) -> Option<Uuid> {
+    pub(super) fn document(&self, record: &Value) -> Option<Uuid> {
         uuid(record, "doc_id")
             .or_else(|| {
                 (record["kind"] == "doc")
@@ -791,6 +815,9 @@ fn copied_id(
 }
 
 fn core_reference_kind<'a>(record: &'a Value, field: &str) -> Option<&'a str> {
+    if record["kind"] == "provenance" {
+        return (field == "dest_object_id").then_some(OBJECTS);
+    }
     Some(match field {
         "doc_id"
         | "story_id"

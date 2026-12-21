@@ -114,24 +114,31 @@ impl ImportRun<'_> {
                 let action = match parent_actions.entry(parent) {
                     std::collections::btree_map::Entry::Occupied(entry) => *entry.get(),
                     std::collections::btree_map::Entry::Vacant(entry) => {
-                        *entry.insert(self.parent_effects.action(tx, plan, parent)?)
+                        *entry.insert(self.parent_effects.action(
+                            tx,
+                            plan,
+                            parent,
+                            self.reusable_child_groups.contains(&parent),
+                        )?)
                     }
                 };
                 if matches!(action, Action::Replace) {
                     context.take_incoming.insert(plan.remap_object(parent.1));
-                    if parent.0 == "doc"
-                        && let Some((version_field, context_field)) =
-                            codec.import_working_version(record)
-                        && let Some(version) = plan.accepted_working_version(
-                            tx,
-                            self.staged.job_id,
-                            parent.1,
-                            require_uuid(record, context_field)?,
-                            require_uuid(record, version_field)?,
-                        )?
-                    {
-                        mapped[version_field] = Value::String(version.to_string());
-                    }
+                    super::parents::map_child_working_version(
+                        parent,
+                        codec,
+                        record,
+                        &mut mapped,
+                        |doc, context, version| {
+                            plan.accepted_working_version(
+                                tx,
+                                self.staged.job_id,
+                                doc,
+                                context,
+                                version,
+                            )
+                        },
+                    )?;
                 }
                 (action.result(), action.loads())
             } else {
@@ -147,7 +154,7 @@ impl ImportRun<'_> {
                 codec.validate(&mapped)?;
                 to_load.push(mapped);
             }
-            let target = (loads || parent.is_none()).then_some(mapped_id);
+            let target = (loads || parent.is_none() || result == "reuse").then_some(mapped_id);
             if let Some(parent) = parent {
                 self.child_results.push(ChildResult {
                     parent,
@@ -173,7 +180,7 @@ impl ImportRun<'_> {
                     Some(ImportLocalState::Placeholder) => {
                         if let Some(source) = self.module_ledger.get(&local.object_id) {
                             let key = self.probe.compare(tx, source)?.key;
-                            reconnect_ledger_object(tx, &local, &plan.remap(source))?;
+                            reconnect_ledger_object(tx, &local, &plan.remap(source), now)?;
                             receipt_item(
                                 tx,
                                 self.staged.job_id,
@@ -184,7 +191,7 @@ impl ImportRun<'_> {
                             )?;
                             ledger_count += 1;
                         } else {
-                            reconnect_module_object(tx, &local, record)?;
+                            reconnect_module_object(tx, &local, record, now)?;
                         }
                     }
                     Some(ImportLocalState::Purged) => {
@@ -233,23 +240,16 @@ impl ImportRun<'_> {
         {
             return Ok(ModuleAction::Load("take_incoming"));
         }
-        let group = std::slice::from_ref(mapped);
-        match codec.verify(tx, group) {
-            Ok(()) => {
-                if ensure_external_objects(tx, codec, group, now)? {
-                    Ok(ModuleAction::Refresh)
-                } else {
-                    Ok(ModuleAction::Retain("reuse"))
-                }
+        if super::parents::module_matches(tx, codec, mapped)? {
+            if ensure_external_objects(tx, codec, std::slice::from_ref(mapped), now)? {
+                Ok(ModuleAction::Refresh)
+            } else {
+                Ok(ModuleAction::Retain("reuse"))
             }
-            Err(error) if error.code == "io.unreadable" => {
-                if plan.record_decision(record) == Some(ImportDecision::KeepLocal) {
-                    Ok(ModuleAction::Retain("keep_local"))
-                } else {
-                    Ok(ModuleAction::Retain(UNRESOLVED))
-                }
-            }
-            Err(error) => Err(error),
+        } else if plan.record_decision(record) == Some(ImportDecision::KeepLocal) {
+            Ok(ModuleAction::Retain("keep_local"))
+        } else {
+            Ok(ModuleAction::Retain(UNRESOLVED))
         }
     }
 }

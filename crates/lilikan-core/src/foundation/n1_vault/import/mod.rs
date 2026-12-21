@@ -10,6 +10,7 @@ mod parents;
 mod preview;
 mod reconcile;
 mod records;
+pub(super) mod reference_path;
 mod resume;
 mod staging;
 
@@ -159,7 +160,7 @@ fn preview_source(
         .map_err(|error| directory::unreadable(&display, error))?;
     directory::validate_location(&root)?;
     // Điểm nối với P-A18: thư mục đi đường cũ, tệp thường đi bộ đọc ZIP.
-    let package = if root.is_dir() {
+    let (package, manifest_digest) = if root.is_dir() {
         directory::check_directory(&root, codecs, limits)?
     } else if root.is_file() {
         archive::check_zip(&root, codecs, limits, probe)?
@@ -169,7 +170,7 @@ fn preview_source(
             "Expected a v2 package directory or ZIP file",
         ));
     };
-    preview::compare(vault, package, restore)
+    preview::compare(vault, package, &manifest_digest, restore)
 }
 
 #[cfg(test)]

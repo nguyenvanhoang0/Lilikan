@@ -67,7 +67,7 @@ search_target_resolve = { loai = "query", buoc = 6, mo_ta = "Giải đích mở 
 tr_source_set = { loai = "mutation", buoc = 7, mo_ta = "Gắn hoặc đổi nguồn của một phiên bản dịch qua set_source (P-M25); đổi nguồn cần confirmed. Req có op_id, context_id, translated_doc_id, translated_version_id, source (revision hoặc external), confirmed; trả source_binding_id (dùng: P-B45, TL 19/12)" }
 tr_source_list = { loai = "query", buoc = 7, mo_ta = "Danh sách phiên bản của một Doc dịch kèm nguồn hiện hành và trạng thái current, needs_review, source_missing qua list_sources (P-M25; dùng: P-B45, TL 19/12)" }
 idea_create = { loai = "mutation", buoc = 7, mo_ta = "Ghi nhanh ý tưởng qua create_idea (P-M16); op_id là ID ý mới, gửi lại trả cùng ID (dùng: B41, TL 20/12)" }
-idea_update = { loai = "mutation", buoc = 7, mo_ta = "Sửa tiêu đề, nội dung ý qua edit_idea (dùng: B41, TL 20/12)" }
+idea_update = { loai = "mutation", buoc = 7, mo_ta = "Sửa tiêu đề, nội dung ý qua edit_idea theo expected_rev, expected_title; trả revision_id mới, revision cũ trả conflict.stale (dùng: B41, TL 20/12, sửa 21/12)" }
 idea_get = { loai = "query", buoc = 7, mo_ta = "Một ý: read_idea kèm thẻ (tags_for_idea) và tóm tắt lượt dùng (summarize_idea_uses) (dùng: B41, TL 20/12)" }
 idea_list = { loai = "query", buoc = 7, mo_ta = "Danh sách ý theo phạm vi và bộ lọc (list_ideas); có chữ tìm thì qua search_ideas (dùng: B41, TL 20/12)" }
 idea_lifecycle_set = { loai = "mutation", buoc = 7, mo_ta = "Đổi vòng đời Mới, Giữ, Để sau qua set_idea_lifecycle; kiểm idea.review (dùng: B41, TL 20/12)" }
@@ -83,18 +83,18 @@ wiki_profile_rename = { loai = "mutation", buoc = 7, mo_ta = "Đổi tên chính
 wiki_profile_types_set = { loai = "mutation", buoc = 7, mo_ta = "Đặt tập loại của hồ sơ qua set_profile_types (dùng: B42, TL 20/12)" }
 wiki_profile_archive = { loai = "mutation", buoc = 7, mo_ta = "Lưu trữ hồ sơ qua archive_profile (dùng: B42, TL 20/12)" }
 wiki_profile_restore = { loai = "mutation", buoc = 7, mo_ta = "Khôi phục hồ sơ qua restore_profile (dùng: B42, TL 20/12)" }
-wiki_alias_add = { loai = "mutation", buoc = 7, mo_ta = "Thêm bí danh qua add_alias; trùng trả null (dùng: B42, TL 20/12)" }
+wiki_alias_add = { loai = "mutation", buoc = 7, mo_ta = "Thêm bí danh qua add_alias; trùng tên chính sau bỏ dấu trả null, bí danh tương đương đã có trả ID bí danh đó (dùng: B42, TL 20/12, sửa 21/12)" }
 wiki_alias_edit = { loai = "mutation", buoc = 7, mo_ta = "Sửa bí danh qua edit_alias (dùng: B42, TL 20/12)" }
 wiki_alias_remove = { loai = "mutation", buoc = 7, mo_ta = "Gỡ bí danh qua remove_alias (dùng: B42, TL 20/12)" }
-tl_view_get = { loai = "query", buoc = 7, mo_ta = "Bảng Timeline của Truyện hoặc Quyển qua read_timeline: cảnh dự kiến, Chương, Arc (dùng: B43, TL 20/12)" }
+tl_view_get = { loai = "query", buoc = 7, mo_ta = "Bảng Timeline của một Truyện hoặc một Timeline độc lập qua read_timeline (TimelineKey): cảnh dự kiến, Chương, Arc; chưa lọc theo Quyển (dùng: B43, TL 20/12, sửa 21/12)" }
 tl_timeline_list = { loai = "query", buoc = 7, mo_ta = "Các Timeline của một nhánh qua list_timelines (dùng: B43, TL 20/12)" }
 tl_scene_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo cảnh dự kiến qua create_scene; chưa có Timeline thì create_story_scene; op_id là ID cảnh (dùng: B43, TL 20/12)" }
-tl_scene_update = { loai = "mutation", buoc = 7, mo_ta = "Sửa tiêu đề, tóm tắt, trạng thái, loại, làn của cảnh qua update_scene (dùng: B43, TL 20/12)" }
+tl_scene_update = { loai = "mutation", buoc = 7, mo_ta = "Sửa tiêu đề, tóm tắt, loại của cảnh qua update_scene (SceneFields); trạng thái và làn để phiếu lệnh sau (dùng: B43, TL 20/12, sửa 21/12)" }
 tl_scene_move = { loai = "mutation", buoc = 7, mo_ta = "Dời cảnh giữa Chưa phân bổ, Quyển và thứ tự dự kiến qua move_scene (dùng: B43, TL 20/12)" }
 tl_scene_archive = { loai = "mutation", buoc = 7, mo_ta = "Lưu trữ cảnh qua archive_scene (dùng: B43, TL 20/12)" }
 tl_scene_restore = { loai = "mutation", buoc = 7, mo_ta = "Khôi phục cảnh qua restore_scene (dùng: B43, TL 20/12)" }
 tl_arc_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo Arc qua create_arc (dùng: B43, TL 20/12)" }
-tl_arc_update = { loai = "mutation", buoc = 7, mo_ta = "Sửa tên, màu, mốc mở và đóng của Arc qua update_arc (dùng: B43, TL 20/12)" }
+tl_arc_update = { loai = "mutation", buoc = 7, mo_ta = "Sửa tên và màu của Arc qua update_arc, thay cả hai (dùng: B43, TL 20/12, sửa 21/12)" }
 tl_arc_member_add = { loai = "mutation", buoc = 7, mo_ta = "Thêm cảnh hoặc Chương vào Arc qua add_arc_member (dùng: B43, TL 20/12)" }
 tl_arc_member_remove = { loai = "mutation", buoc = 7, mo_ta = "Bỏ cảnh hoặc Chương khỏi Arc qua remove_arc_member (dùng: B43, TL 20/12)" }
 jour_session_list = { loai = "query", buoc = 7, mo_ta = "Phiên viết đã khép theo khoảng ngày và phạm vi qua Journey::list_sessions (dùng: B44, TL 20/12)" }
@@ -102,7 +102,7 @@ jour_note_list = { loai = "query", buoc = 7, mo_ta = "Ghi chú của một phiê
 jour_note_add = { loai = "mutation", buoc = 7, mo_ta = "Thêm ghi chú phiên qua add_session_note; gửi lại cùng op_id không tạo ghi chú thứ hai (dùng: B44, TL 20/12)" }
 jour_note_edit = { loai = "mutation", buoc = 7, mo_ta = "Sửa ghi chú phiên qua edit_session_note (dùng: B44, TL 20/12)" }
 jour_note_delete = { loai = "mutation", buoc = 7, mo_ta = "Xóa ghi chú phiên qua delete_session_note; số không cấp lại (P-M31) (dùng: B44, TL 20/12)" }
-jour_milestone_list = { loai = "query", buoc = 7, mo_ta = "Cột mốc theo phạm vi qua list_milestones (dùng: B44, TL 20/12)" }
+jour_milestone_list = { loai = "query", buoc = 7, mo_ta = "Cột mốc lọc theo all, personal hoặc một Truyện từ list_milestones, gồm cột mốc ẩn (dùng: B44, TL 20/12, sửa 21/12)" }
 jour_milestone_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo cột mốc thủ công qua create_milestone; op_id là ID cột mốc (dùng: B44, TL 20/12)" }
 jour_milestone_rename = { loai = "mutation", buoc = 7, mo_ta = "Đổi tên cột mốc qua rename_milestone (dùng: B44, TL 20/12)" }
 jour_milestone_reached_set = { loai = "mutation", buoc = 7, mo_ta = "Đặt hoặc bỏ ngày đạt của cột mốc qua set_milestone_reached_day (dùng: B44, TL 20/12)" }
@@ -110,7 +110,7 @@ jour_milestone_hidden_set = { loai = "mutation", buoc = 7, mo_ta = "Ẩn hoặc 
 jour_pin_list = { loai = "query", buoc = 7, mo_ta = "Cột mốc đã ghim theo thứ tự qua list_pinned_milestones (dùng: B44, TL 20/12)" }
 jour_pin_add = { loai = "mutation", buoc = 7, mo_ta = "Ghim cột mốc qua pin_milestone (dùng: B44, TL 20/12)" }
 jour_pin_remove = { loai = "mutation", buoc = 7, mo_ta = "Bỏ ghim qua unpin_milestone (dùng: B44, TL 20/12)" }
-jour_pin_sort = { loai = "mutation", buoc = 7, mo_ta = "Đổi thứ tự ghim qua set_milestone_pin_sort (dùng: B44, TL 20/12)" }
+jour_pin_sort = { loai = "mutation", buoc = 7, mo_ta = "Đổi thứ tự ghim: nhận toàn bộ danh sách ghim theo thứ tự mới, ghi qua set_milestone_pin_sort trong một giao dịch (dùng: B44, TL 20/12, sửa 21/12)" }
 pub_target_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo đích đăng qua create_target; op_id là ID đích (dùng: B55, TL 20/12)" }
 pub_target_rename = { loai = "mutation", buoc = 7, mo_ta = "Đổi tên đích qua rename_target (dùng: B55, TL 20/12)" }
 pub_target_default_get = { loai = "query", buoc = 7, mo_ta = "Đích mặc định của Truyện qua default_target, null nếu chưa có (dùng: B55, TL 20/12)" }
@@ -119,7 +119,7 @@ pub_readiness_confirm = { loai = "mutation", buoc = 7, mo_ta = "Xác nhận Chư
 pub_readiness_revoke = { loai = "mutation", buoc = 7, mo_ta = "Thu hồi xác nhận sẵn sàng qua revoke_readiness (dùng: B55, TL 20/12)" }
 pub_record_add = { loai = "mutation", buoc = 7, mo_ta = "Ghi lần đăng qua record_publication, có hoặc chưa gắn revision; op_id là ID lần đăng (dùng: B55, TL 20/12)" }
 pub_record_bind = { loai = "mutation", buoc = 7, mo_ta = "Gắn revision cho lần đăng chưa gắn bản qua bind_publication (dùng: B55, TL 20/12)" }
-pub_record_list = { loai = "query", buoc = 7, mo_ta = "Lần đăng theo phạm vi qua list_publications (dùng: B55, TL 20/12)" }
+pub_record_list = { loai = "query", buoc = 7, mo_ta = "Lần đăng của một Chương ở một đích qua list_publications (dùng: B55, TL 20/12, sửa 21/12)" }
 pub_progress_get = { loai = "query", buoc = 7, mo_ta = "Tiến độ theo nhánh, ngôn ngữ, đích qua summarize_progress: kho Chương chờ đăng (dùng: B55, TL 20/12)" }
 search_status = { loai = "query", buoc = 6, mo_ta = "Chỉ mục đang cập nhật, thế hệ, phiên bản bộ phân tích" }
 search_index_rebuild = { loai = "mutation", buoc = 6, mo_ta = "Dựng lại index.sqlite3 từ workspace.sqlite3 trong nền; trả job_id (17 §7.4 bước 5; P-T01, dùng: C13)" }

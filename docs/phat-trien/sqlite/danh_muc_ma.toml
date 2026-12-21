@@ -181,7 +181,7 @@ wiki_duplicate = { chu = "m02_wiki", ten = "Hồ sơ có thể trùng, gợi ý 
 wiki_ref_purged = { chu = "m02_wiki", ten = "Giá trị trỏ tới hồ sơ đã xóa vĩnh viễn", dedupe = "ref:<attribute_id>" }
 wiki_ref_outside_package = { chu = "m02_wiki", ten = "Hồ sơ ở ngoài gói", dedupe = "wiki_ref_outside_package:<attribute_id>:<profile_id>" }
 idea_target_relink = { chu = "m01_idea", ten = "Đích của lượt dùng ý tưởng cần gắn lại", dedupe = "use:<id>" }
-moc_shift_impact = { chu = "m07_moc", ten = "Dời mốc ảnh hưởng dữ kiện", dedupe = "shift:<id>" }
+moc_shift_impact = { chu = "m07_moc", ten = "Dời mốc ảnh hưởng dữ kiện", dedupe = "shift:<fact_id>" }
 moc_unresolved = { chu = "m07_moc", ten = "Chưa xác định hoặc cần đối chiếu", dedupe = "fact:<id>" }
 route_merge_broken = { chu = "n4", ten = "Điểm gộp tuyến bị lệch sau khi sửa", dedupe = "merge:<context>:<id>" }
 tr_review_needed = { chu = "m10_tr", ten = "Bản dịch cần rà", dedupe = "tr:<id>" }
@@ -338,9 +338,15 @@ turn_kind = ["witness", "say", "rebut", "reveal", "pretend", "evidence", "propag
 turn_role = ["from", "to"]
 # Phản ứng của người nhận khi nghe kể (R2): Tin, Nghi, Không tin.
 reaction = ["believe", "doubt", "disbelieve"]
+# Lý do đóng mệnh đề (P-M40 Bất biến 6; TL 21/12): author là tác giả đóng, endpoint là đóng theo điểm kết thúc (8C-3).
+closed_reason = ["author", "endpoint"]
+# Vai của người tham gia mệnh đề (prop_participants.role_code; TL 21/12). Vai witness của người tham gia khác loại lượt witness ở turn_kind.
+participant_role = ["asker", "knower", "subject", "witness"]
 
 [m01.idea]
 # Vòng đời ý tưởng (09 M1 §3; chốt TL 17/12, P-M17). Lưu trữ đi qua objects (N1), không phải mã vòng đời. Chưa có «Hoàn tất» ở v0 nên tập còn có thể tăng: DDL không CHECK IN, app kiểm theo mục này.
 lifecycle_code = ["new", "keep", "later"]
+# Hành động chấm thẻ của lượt duyệt (P-M26; TL 21/12 theo mô phỏng #493). Lưu ở bảng local_idea_review_*, app kiểm theo mục này.
+review_action = ["keep", "later", "skip", "archive"]
 # Trạng thái từng lượt dùng ở idea_uses.use_code (09 M1 §3: Tham khảo → Dự định dùng → Đã dùng). Migration m01_idea/0002 bỏ CHECK IN cũ ('planned', 'used').
 use_code = ["reference", "planned", "used"]

@@ -17,6 +17,13 @@ struct Child {
     source_id: Uuid,
     note: String,
     active: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    revisions: Vec<RevisionRef>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+struct RevisionRef {
+    doc_id: Uuid,
 }
 
 #[derive(Default)]
@@ -25,11 +32,16 @@ struct ChildCodec {
     loads: Mutex<Vec<Vec<Value>>>,
     verifies: Mutex<Vec<Vec<Value>>>,
     cancel_after_verify: Mutex<Option<Arc<AtomicBool>>>,
+    declare_nested: bool,
 }
 
 impl PackageCodec for ChildCodec {
     fn name(&self) -> &str {
         "test_sources"
+    }
+
+    fn reference_targets(&self, _: &Value) -> &'static [(&'static str, &'static str)] {
+        self.targets()
     }
 
     fn capture(&self, _: &Connection, _: &PackageSelection) -> Result<ModuleRecords, AppError> {
@@ -55,13 +67,7 @@ impl RestoreCodec for ChildCodec {
     }
 
     fn reference_targets(&self, _: &Value) -> &'static [(&'static str, &'static str)] {
-        &[
-            ("doc_id", "doc"),
-            ("context_id", "context"),
-            ("version_id", "doc_version"),
-            ("historical_version_id", "doc_version"),
-            ("source_id", "story"),
-        ]
+        self.targets()
     }
 
     fn import_parent(&self, _: &Value) -> Option<(&'static str, &'static str)> {
@@ -110,7 +116,9 @@ impl RestoreCodec for ChildCodec {
         self.verifies.lock().unwrap().push(records.to_vec());
         let rows = children(db)?;
         for record in records {
-            assert!(rows.contains(&serde_json::from_value(record.clone()).unwrap()));
+            if !rows.contains(&serde_json::from_value(record.clone()).unwrap()) {
+                return Err(AppError::new("io.unreadable").with_detail("Child differs"));
+            }
         }
         if let Some(cancel) = self.cancel_after_verify.lock().unwrap().take() {
             cancel.store(true, Ordering::SeqCst);
@@ -119,9 +127,34 @@ impl RestoreCodec for ChildCodec {
     }
 }
 
+impl ChildCodec {
+    fn targets(&self) -> &'static [(&'static str, &'static str)] {
+        const TOP_LEVEL: &[(&str, &str)] = &[
+            ("doc_id", "doc"),
+            ("context_id", "context"),
+            ("version_id", "doc_version"),
+            ("historical_version_id", "doc_version"),
+            ("source_id", "story"),
+        ];
+        const NESTED: &[(&str, &str)] = &[
+            ("doc_id", "doc"),
+            ("context_id", "context"),
+            ("version_id", "doc_version"),
+            ("historical_version_id", "doc_version"),
+            ("source_id", "story"),
+            ("revisions[].doc_id", "doc"),
+        ];
+        if self.declare_nested {
+            NESTED
+        } else {
+            TOP_LEVEL
+        }
+    }
+}
+
 fn insert_child(db: &Connection, child: &Child) -> rusqlite::Result<()> {
     db.execute(
-        "INSERT INTO test_sources VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+        "INSERT OR REPLACE INTO test_sources VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
         params![
             child.id.as_bytes(),
             child.doc_id.as_bytes(),
@@ -130,7 +163,8 @@ fn insert_child(db: &Connection, child: &Child) -> rusqlite::Result<()> {
             child.historical_version_id.as_bytes(),
             child.source_id.as_bytes(),
             child.note,
-            child.active
+            child.active,
+            serde_json::to_string(&child.revisions).unwrap(),
         ],
     )?;
     Ok(())
@@ -149,6 +183,7 @@ fn children(db: &Connection) -> rusqlite::Result<Vec<Child>> {
                 source_id: Uuid::from_bytes(row.get(5)?),
                 note: row.get(6)?,
                 active: row.get(7)?,
+                revisions: serde_json::from_str(&row.get::<_, String>(8)?).unwrap(),
             })
         })?
         .collect()
@@ -213,6 +248,7 @@ impl Package {
                     source_id: story_id,
                     note: doc.doc_id.0.to_string(),
                     active,
+                    revisions: Vec::new(),
                 })
                 .collect(),
             ..Default::default()
@@ -294,7 +330,7 @@ impl Package {
                 context_id BLOB NOT NULL REFERENCES contexts(context_id),
                 version_id BLOB NOT NULL, historical_version_id BLOB NOT NULL,
                 source_id BLOB NOT NULL REFERENCES stories(story_id),
-                note TEXT NOT NULL, active INTEGER NOT NULL,
+                note TEXT NOT NULL, active INTEGER NOT NULL, revisions TEXT NOT NULL,
                 FOREIGN KEY (doc_id, version_id) REFERENCES doc_versions(doc_id, version_id)
             )",
                 )?;
@@ -773,3 +809,6 @@ fn revision_count(target: &Fixture, doc: DocTarget) -> i64 {
         })
         .unwrap()
 }
+
+#[path = "same_parent.rs"]
+mod same_parent;
