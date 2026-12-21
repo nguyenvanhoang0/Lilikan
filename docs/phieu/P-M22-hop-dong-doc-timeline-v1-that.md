@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md) (chờ phiếu này), bước 8B Lịch (M5), 8C Mệnh đề (M6), 9 Dữ kiện theo mốc (M7) (đọc cảnh theo thứ tự kể), P-M28 (Timeline × Wiki, dự kiến), P-B43 (lệnh Timeline, dự kiến).
 - **Bản sửa của** Không có. Bước 7C, phần «hợp đồng đọc cảnh của 7C» mà 15 §4 hàng 8B cần; P-M20, P-M21 đều ghi P-M22 ở Mở khóa. Viết 20/12 theo lệnh «viết các phiếu đủ điều kiện tiếp theo» của chủ dự án (20:16). Sửa 21/12 theo báo cáo định kì 00:30: so vị trí trên revision đầu làm việc và theo Doc của Chương, lọc Chương như N2, Chương chỉ còn cảnh `cut`. Sửa 21/12 theo mô phỏng #489: `presence` điền Chương của cảnh, bên đọc nhận nhánh `branch`. Sửa 21/12 theo mô phỏng #489 (nhóm 2): ngoại lệ một hàm đọc thứ tự đoạn ở `n3_editor/anchor.rs`.
 
-- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** — ([P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-M21](P-M21-timeline-phan-canh-co-neo.md) đã gộp); **Mở khóa** [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md), phiếu đọc Timeline của 8B, 8C, 9
 
 ## Mục lục đọc
@@ -59,7 +59,7 @@ Bên đọc Timeline (8B, 8C, 9, P-T07) gọi `TimelineProvider` trên kho thậ
 - [x] Ca đỏ theo Nghiệm thu
 - [x] Cài ba phương thức
 - [x] Bộ ca khớp bản giả
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -86,3 +86,14 @@ Bên đọc Timeline (8B, 8C, 9, P-T07) gọi `TimelineProvider` trên kho thậ
 Lệnh Tauri (P-B43); thứ tự theo thời gian thế giới (M5); ghi `tl_mentions`; thay bản giả ở bộ thử của bên khác; đổi hợp đồng `timeline.v1`.
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 8/8 mục phiếu**, 1/1 mục Rust. Đọc thêm #489 để đối chiếu quyết định, SO_HUU và danh mục để kiểm phạm vi, mã, DDL N1/N2 để dựng nhánh và Doc, N3 `body.rs` và `anchor.rs` để lấy đầu làm việc, P-M21 và bộ thử Wiki để dựng neo và kiểm schema, JSON mẫu và schema để đối chiếu, khung Bàn giao và mẫu PR để nộp.
+- **Đã xong** ở `58190f3`. Ba phương thức dùng giao dịch của bên gọi. Cảnh xếp theo phần đầu có neo Bản văn, vị trí đoạn trên đầu làm việc và offset. Mỗi Doc giải nén một lần mỗi lượt. Liên kết cảnh nhận Chương từ cùng thứ tự kể. Ca mẫu thay UUID bằng ID thật. Trạng thái written, cut và liên kết được đặt bằng SQL vì chưa có ca dùng ghi.
+- **Kiểm** 12 ca đỏ với bản giả, xanh với kho thật, đối chiếu ba kết quả theo schema. Cận 0 và 501 là hồi quy. `quick_check.py` đạt 5/6, ca Tauri `late_marks_of_the_previous_doc_keep_their_times_after_a_doc_switch` trượt rồi đạt trong bộ đầy đủ. Dùng thư viện có sẵn vì setup thiếu sudo. Bộ đầy đủ đạt fmt, Clippy, cargo test (1.328 đạt, 3 bỏ qua), kiem_tra.py, kiem_hop_dong.py, mọi tools/check_*.py và pnpm check, lint, format:check.
+- **Còn mở** P-B43 phụ trách lệnh Tauri. Theo dõi CI trên PR #517.
+- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án**
+
+- Khi đã gắn lại, dùng lần gắn hiện hành. Neo ở bản dịch hoặc Doc ngoài Chương được coi là chưa có vị trí. Có giữ cách này không?
+- Với Chương đã chia cảnh, liên kết cả Chương đứng trước cảnh đầu. Bỏ liên kết tới đơn vị bị lọc khỏi thứ tự kể. Cận là Chương ẩn vẫn xác định khoảng theo vị trí trong nhánh. Có cần đổi không?
