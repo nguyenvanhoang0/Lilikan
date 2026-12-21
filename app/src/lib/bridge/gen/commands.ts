@@ -22,6 +22,34 @@ import type { EdResumeGetReq } from "../../types/gen/EdResumeGetReq";
 import type { EdResumeGetRes } from "../../types/gen/EdResumeGetRes";
 import type { EdResumeSetReq } from "../../types/gen/EdResumeSetReq";
 import type { EdResumeSetRes } from "../../types/gen/EdResumeSetRes";
+import type { JourMilestoneCreateReq } from "../../types/gen/JourMilestoneCreateReq";
+import type { JourMilestoneCreateRes } from "../../types/gen/JourMilestoneCreateRes";
+import type { JourMilestoneHiddenSetReq } from "../../types/gen/JourMilestoneHiddenSetReq";
+import type { JourMilestoneHiddenSetRes } from "../../types/gen/JourMilestoneHiddenSetRes";
+import type { JourMilestoneListReq } from "../../types/gen/JourMilestoneListReq";
+import type { JourMilestoneListRes } from "../../types/gen/JourMilestoneListRes";
+import type { JourMilestoneReachedSetReq } from "../../types/gen/JourMilestoneReachedSetReq";
+import type { JourMilestoneReachedSetRes } from "../../types/gen/JourMilestoneReachedSetRes";
+import type { JourMilestoneRenameReq } from "../../types/gen/JourMilestoneRenameReq";
+import type { JourMilestoneRenameRes } from "../../types/gen/JourMilestoneRenameRes";
+import type { JourNoteAddReq } from "../../types/gen/JourNoteAddReq";
+import type { JourNoteAddRes } from "../../types/gen/JourNoteAddRes";
+import type { JourNoteDeleteReq } from "../../types/gen/JourNoteDeleteReq";
+import type { JourNoteDeleteRes } from "../../types/gen/JourNoteDeleteRes";
+import type { JourNoteEditReq } from "../../types/gen/JourNoteEditReq";
+import type { JourNoteEditRes } from "../../types/gen/JourNoteEditRes";
+import type { JourNoteListReq } from "../../types/gen/JourNoteListReq";
+import type { JourNoteListRes } from "../../types/gen/JourNoteListRes";
+import type { JourPinAddReq } from "../../types/gen/JourPinAddReq";
+import type { JourPinAddRes } from "../../types/gen/JourPinAddRes";
+import type { JourPinListReq } from "../../types/gen/JourPinListReq";
+import type { JourPinListRes } from "../../types/gen/JourPinListRes";
+import type { JourPinRemoveReq } from "../../types/gen/JourPinRemoveReq";
+import type { JourPinRemoveRes } from "../../types/gen/JourPinRemoveRes";
+import type { JourPinSortReq } from "../../types/gen/JourPinSortReq";
+import type { JourPinSortRes } from "../../types/gen/JourPinSortRes";
+import type { JourSessionListReq } from "../../types/gen/JourSessionListReq";
+import type { JourSessionListRes } from "../../types/gen/JourSessionListRes";
 import type { LibChapterCreateReq } from "../../types/gen/LibChapterCreateReq";
 import type { LibChapterCreateRes } from "../../types/gen/LibChapterCreateRes";
 import type { LibChapterListReq } from "../../types/gen/LibChapterListReq";
@@ -93,34 +121,6 @@ type IdeaTagListReq = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaTagListRes = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourMilestoneCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourMilestoneCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourMilestoneHiddenSetReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourMilestoneHiddenSetRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourMilestoneListReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourMilestoneListRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourMilestoneReachedSetReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourMilestoneReachedSetRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourMilestoneRenameReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourMilestoneRenameRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourNoteAddReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourNoteAddRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourNoteDeleteReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourNoteDeleteRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourNoteEditReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourNoteEditRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourNoteListReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourNoteListRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourPinAddReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourPinAddRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourPinListReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourPinListRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourPinRemoveReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourPinRemoveRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourPinSortReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourPinSortRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourSessionListReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourSessionListRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibDraftToChapterReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibDraftToChapterRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewListReq = unknown; // Chờ ts-rs sinh kiểu.

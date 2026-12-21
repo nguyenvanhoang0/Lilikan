@@ -70,12 +70,36 @@ impl Journey<'_> {
         name: &str,
         created_utc_ms: UtcMs,
     ) -> Result<Uuid, AppError> {
+        self.create_with_id(Uuid::new_v4(), scope, name, created_utc_ms)
+    }
+
+    pub(super) fn create_with_id(
+        &self,
+        id: Uuid,
+        scope: MilestoneScope,
+        name: &str,
+        created_utc_ms: UtcMs,
+    ) -> Result<Uuid, AppError> {
         self.write(|tx| {
-            let id = Uuid::new_v4();
             let (scope_kind, scope_id) = match scope {
                 MilestoneScope::Personal => ("personal", None),
                 MilestoneScope::Story(story) => ("story", Some(story.to_bytes())),
             };
+            if let Some(matches) = tx
+                .query_row(
+                    "SELECT name=?2 AND scope_kind=?3 AND scope_id IS ?4
+                 FROM journey_milestones WHERE milestone_id=?1",
+                    params![id.as_bytes(), name, scope_kind, scope_id],
+                    |row| row.get::<_, bool>(0),
+                )
+                .optional()?
+            {
+                return if matches {
+                    Ok(id)
+                } else {
+                    Err(AppError::new("conflict.state"))
+                };
+            }
             tx.execute(
                 "INSERT INTO journey_milestones
                  (milestone_id, name, scope_kind, scope_id, created_utc_ms)
@@ -138,7 +162,7 @@ impl Journey<'_> {
         })
     }
 
-    /// Ghim cột mốc bằng thứ tự mặc định. Ghim lại giữ thứ tự đã có.
+    /// Ghim cột mốc vào cuối danh sách. Ghim lại giữ thứ tự đã có.
     /// ID thiếu trả `notfound.object`, cột mốc ẩn hoặc tính năng tắt trả `conflict.state`.
     pub fn pin_milestone(&self, id: Uuid) -> Result<(), AppError> {
         self.write(|tx| {
@@ -156,7 +180,9 @@ impl Journey<'_> {
                 return Err(AppError::new("conflict.state").with_detail("Milestone is hidden"));
             }
             tx.execute(
-                "INSERT INTO journey_pins (pin_kind, target_id) VALUES ('milestone', ?1)
+                "INSERT INTO journey_pins (pin_kind, target_id, sort)
+                 SELECT 'milestone', ?1, COALESCE(MAX(sort) + 1, 0)
+                 FROM journey_pins WHERE pin_kind = 'milestone'
                  ON CONFLICT (pin_kind, target_id) DO NOTHING",
                 [id.as_bytes()],
             )?;
@@ -178,12 +204,21 @@ impl Journey<'_> {
     /// Đổi thứ tự một ghim đã có. Ghim thiếu trả `notfound.object`,
     /// tính năng tắt trả `conflict.state`.
     pub fn set_milestone_pin_sort(&self, id: Uuid, sort: i64) -> Result<(), AppError> {
-        self.write(|tx| {
-            require_changed(tx.execute(
+        self.write(|tx| Self::set_pin_sort(tx, id, sort))
+    }
+
+    pub(super) fn set_pin_sort(
+        tx: &rusqlite::Transaction<'_>,
+        id: Uuid,
+        sort: i64,
+    ) -> Result<(), AppError> {
+        require_changed(
+            tx.execute(
                 "UPDATE journey_pins SET sort = ?2 WHERE pin_kind = 'milestone' AND target_id = ?1",
                 params![id.as_bytes(), sort],
-            )?, "Milestone pin not found")
-        })
+            )?,
+            "Milestone pin not found",
+        )
     }
 
     /// Đọc ghim cột mốc đang hiện theo thứ tự ghim, dùng ID để phân xử khi bằng nhau.

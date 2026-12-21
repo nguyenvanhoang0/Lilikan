@@ -49,7 +49,7 @@ MHT-02, MHT-04 (ngày theo múi giờ), MHT-06 (gửi lại).
 
 ## Tiến độ
 
-- [ ] Hàm lệnh và kiểu ở `commands.rs`, kiểu TS sinh
+- [x] Hàm lệnh và kiểu ở `commands.rs`, kiểu TS sinh
 - [ ] Mười bốn lệnh ở adapter
 - [ ] Bộ thử adapter, Bàn giao
 

@@ -967,3 +967,49 @@ fn c17_pre_migration_session_has_no_measured_total() {
     assert_eq!(sessions[0].session_id, session_id);
     assert_eq!(sessions[0].active_ms, None);
 }
+
+// Nghiệm thu P-B44: gửi lại trước lượt ghi kế tiếp không cấp thêm số.
+#[test]
+fn journey_note_retry() {
+    let (_dir, vault) = open_vault();
+    let session = fixture_session(&vault, "writing", START, Some(END));
+    let j = Journey::new(&vault, LIBRARY);
+    let op = Uuid::new_v4();
+    let add = |op: Uuid, time| j.add_note(Some(op), session, "coffee", time).unwrap();
+    assert_eq!(add(op, START), add(op, END));
+    assert_eq!(j.list_session_notes(session).unwrap().len(), 1);
+    assert_eq!(add(Uuid::new_v4(), END), 2);
+}
+
+// Nghiệm thu P-B44: cùng ý định tạo trả cùng ID, khác nội dung thì từ chối.
+#[test]
+fn journey_creation_retry() {
+    let (_dir, vault) = open_vault();
+    let j = Journey::new(&vault, LIBRARY);
+    let op = Uuid::new_v4();
+    let create =
+        |op: Uuid, name: &str, time| j.create_with_id(op, MilestoneScope::Personal, name, time);
+    assert_eq!(
+        create(op, "one", START).unwrap(),
+        create(op, "one", END).unwrap()
+    );
+    assert_eq!(create(op, "two", END).unwrap_err().code, "conflict.state");
+    assert_eq!(j.list_milestones().unwrap().len(), 1);
+}
+
+// Nghiệm thu P-B44: ghim lại không đẩy xuống cuối.
+#[test]
+fn journey_append_pin() {
+    let (_dir, vault) = open_vault();
+    let j = Journey::new(&vault, LIBRARY);
+    let [a, b] = ["one", "two"].map(|name| {
+        j.create_milestone(MilestoneScope::Personal, name, START)
+            .unwrap()
+    });
+    for id in [a, b, a] {
+        j.pin_milestone(id).unwrap();
+    }
+    let pins = j.list_pinned_milestones().unwrap();
+    assert_eq!(pins[1].sort, 1);
+    assert_eq!(pins[0].milestone.milestone_id, a);
+}

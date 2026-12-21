@@ -29,7 +29,7 @@ const WORKSPACE_SAMPLE: &str = include_str!(concat!(
     "/../../docs/phat-trien/sqlite/du_lieu_mau/workspace.sql"
 ));
 
-const JOURNAL_MIGRATION_COUNT: i64 = 7;
+const JOURNAL_MIGRATION_COUNT: i64 = 8;
 
 // Đối chiếu sổ với tệp SQL trên đĩa thay vì lấy số đếm từ bộ chạy migration.
 static WORKSPACE_MIGRATIONS: LazyLock<Vec<(String, i64, String)>> = LazyLock::new(|| {

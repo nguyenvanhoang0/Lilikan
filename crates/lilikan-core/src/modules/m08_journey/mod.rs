@@ -12,6 +12,7 @@ use crate::{
     },
 };
 
+pub mod commands;
 mod milestones;
 mod sessions;
 

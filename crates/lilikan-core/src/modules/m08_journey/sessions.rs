@@ -201,8 +201,26 @@ impl Journey<'_> {
         body: &str,
         created_utc_ms: UtcMs,
     ) -> Result<i64, AppError> {
+        self.add_note(None, session_id, body, created_utc_ms)
+    }
+
+    pub(super) fn add_note(
+        &self,
+        op: Option<Uuid>,
+        session_id: Uuid,
+        body: &str,
+        created_utc_ms: UtcMs,
+    ) -> Result<i64, AppError> {
         self.write(|tx| {
             require_writing_session(tx, session_id)?;
+            // Tra trước khi tăng bộ đếm, ngay trong hàng ghi của Journal.
+            if let Some(id)=op && let Some((session,number))=tx.query_row(
+                "SELECT session_id, note_no FROM journey_session_notes WHERE op_id=?1",
+                [id.as_bytes()], |row| Ok((uuid_column(row,0)?,row.get(1)?))
+            ).optional()? {
+                if session!=session_id { return Err(AppError::new("conflict.state")); }
+                return Ok(number);
+            }
             let next_note_no: i64 = tx
                 .query_row(
                     "INSERT INTO journey_session_note_counters (session_id, last_note_no)
@@ -218,9 +236,9 @@ impl Journey<'_> {
                     AppError::new("db.integrity").with_detail("Session note number overflow")
                 })?;
             tx.execute(
-                "INSERT INTO journey_session_notes (session_id, note_no, body, created_utc_ms)
-                 VALUES (?1, ?2, ?3, ?4)",
-                params![session_id.as_bytes(), next_note_no, body, created_utc_ms],
+                "INSERT INTO journey_session_notes (session_id, note_no, body, created_utc_ms, op_id)
+                 VALUES (?1, ?2, ?3, ?4, ?5)",
+                params![session_id.as_bytes(), next_note_no, body, created_utc_ms,op.map(Uuid::into_bytes)],
             )?;
             Ok(next_note_no)
         })
