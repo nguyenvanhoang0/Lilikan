@@ -112,6 +112,33 @@ fn reuses_matching_children_without_loading() {
     }
 }
 
+// Nghiệm thu P-A46 ca 2a: hồi quy, một con trong gói đã bị xóa khỏi kho.
+#[test]
+fn reports_a_deleted_incoming_child_as_a_parent_conflict() {
+    let package = Package::new();
+    let target = package.matching_target();
+    let deleted = package.codec.records[0].id;
+    target
+        .vault()
+        .write(DbFile::Workspace, |tx| {
+            let count = tx.execute("DELETE FROM test_sources WHERE id=?1", [deleted.as_bytes()])?;
+            assert_eq!(count, 1);
+            Ok(())
+        })
+        .unwrap();
+    let remaining = rows(&target);
+    assert_eq!(remaining, [package.codec.records[1].clone()]);
+    assert_eq!(package.conflicted_parent(&target), package.doc.doc_id.0);
+
+    let job = Uuid::new_v4();
+    let error = package.apply(&target, job, None).unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    assert_eq!(error.fields.unwrap()[0].reason_key, "child_records");
+    assert!(items(&target, job).is_empty());
+    assert!(package.codec.loads.lock().unwrap().is_empty());
+    assert_eq!(rows(&target), remaining);
+}
+
 fn add_independent_rows(package: &mut Package) -> (Uuid, Uuid, String) {
     let source = package.source.vault();
     let story = package.codec.records[0].source_id;

@@ -1830,7 +1830,10 @@ fn p_a37_07_provenance_follows_dest_decision_copy_and_m1_disabled() {
         .read(DbFile::Workspace, |db| {
             let plan = super::reconcile::Reconciliation::inspect(
                 db,
-                &source_pkg,
+                super::reconcile::ImportRows {
+                    core: &source_pkg.package.records,
+                    modules: &source_pkg.module_records,
+                },
                 &BTreeMap::from([(source_rev, ImportDecision::Copy)]),
                 &mut super::records::CompareRows::default(),
                 &Default::default(),

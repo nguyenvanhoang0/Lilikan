@@ -9,15 +9,15 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A46`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A46`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md` | Bất biến | 26–33 | 223 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 40–128 | 40–128 | 505 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 361–461 | 361–461 | 338 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 30–120 | 30–120 | 279 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 135–233 | 135–233 | 301 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 362–462 | 362–462 | 338 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 30–121 | 30–121 | 280 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 145–251 | 145–251 | 321 |
 
 ## Mục tiêu
 
@@ -25,8 +25,8 @@ Truyện A có Doc EN, phiên bản EN v2 gắn nguồn B1. Sao lưu; ở máy c
 
 ## Bất biến
 
-1. **Cha giống, con khác:** cha đã có ở kho đích, giống bản gói, không có quyết định. Con giống bản máy thì `reuse`, không hỏi. Con khác thì xem trước đặt xung đột cho cha (`reason_key = "child_records"`) để tác giả chọn theo cha; không quyết định thì lượt nhập trả `conflict.state`, không ghi. So con dùng cùng phép so bản ghi của hòa giải.
-2. **Tham chiếu trong trường lồng:** `reference_targets` nhận đường dẫn tới trường trong mảng hoặc đối tượng lồng (ví dụ `revisions[].revision_id`, `revisions[].doc_id`, `tags[].tag_id`). `remap_fields` và phép kiểm tham chiếu đi vào các trường đó; trường cấp đầu giữ cách khai hiện có.
+1. **Cha giống, con khác:** cha đã có ở kho đích, giống bản gói, không có quyết định. So theo ID của từng con trong gói. Nếu mọi con của gói đều có ở máy và giống bản máy thì `reuse`, kể cả khi máy có thêm con sau sao lưu. Nếu một con trong gói khác bản máy hoặc đã bị xóa ở máy thì xem trước đặt xung đột cho cha (`reason_key = "child_records"`) để tác giả chọn theo cha; không quyết định thì lượt nhập trả `conflict.state`, không ghi. So con dùng cùng phép so bản ghi của hòa giải.
+2. **Tham chiếu trong trường lồng:** `reference_targets` của cả `PackageCodec` và `RestoreCodec` cùng nhận danh sách đường dẫn tới trường trong mảng hoặc đối tượng lồng (ví dụ `revisions[].revision_id`, `revisions[].doc_id`, `tags[].tag_id`). Bộ đọc gói dùng đường dẫn để kiểm đích và bộ hòa giải dùng đường dẫn để đổi ID. Trường cấp đầu giữ cách khai hiện có.
 3. Codec hiện có không phải sửa; codec không khai đường lồng thì hành vi như cũ.
 4. Thử lại cùng `job_id` (P-A26) cho cùng kết quả.
 
@@ -37,16 +37,18 @@ Codec giả trong bộ thử.
 | # | Ca | Được |
 |---|---|---|
 | 1 | Cha giống, con giống | `reuse`, xem trước không nêu xung đột |
+| 1a | Như ca 1, máy có thêm con sau sao lưu | Các con của gói ghi `reuse`, xem trước không nêu xung đột, giữ con chỉ có ở máy |
 | 2 | Ca ở Mục tiêu: cha giống, con khác, chưa quyết định | xem trước nêu cha với `child_records`; nhập trả `conflict.state`, không ghi |
+| 2a | Cha giống, máy đã xóa một con mà gói còn mang, chưa quyết định | Xem trước nêu cha với `child_records`, nhập trả `conflict.state` trước khi nạp nhóm con |
 | 3 | Như ca 2, chọn «Lấy bản trong gói» cho cha | con theo gói (ngữ cảnh nhập P-A45) |
 | 4 | Như ca 2, chọn «Giữ bản máy» | con của gói bị bỏ |
 | 5 | Bản ghi có mảng lồng trỏ Doc, chọn Copy cho Doc | ID trong mảng lồng trỏ bản sao |
-| 6 | Mảng lồng trỏ ID không có trong gói lẫn kho | `io.unreadable` như trường cấp đầu |
+| 6 | Mảng lồng đã khai trỏ ID vắng hoặc sai loại trong gói. Đối chiếu với gói đúng ở ca 5 | Xem trước và dựng vùng tạm trả `io.unreadable` với đích sai. Gói đúng qua kiểm và trường lồng trỏ đúng bản sao khi nạp |
 | 7 | Codec không khai đường lồng | như trước (hồi quy) |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/import/` (hòa giải, xem trước), `package/codecs.rs` (cách khai đường lồng) và bộ thử bằng codec giả.
+`crates/lilikan-core/src/foundation/n1_vault/import/` (hòa giải, xem trước), `package/codecs.rs` (cách khai đường lồng), `package/reader.rs` (kiểm tham chiếu lồng) và bộ thử bằng codec giả.
 
 ## Hợp đồng
 
@@ -65,7 +67,7 @@ MHT-02, MHT-05.
 
 ## Nghiệm thu
 
-- [x] Bảy ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa theo quy tắc hồi quy của phiên.
+- [x] Các ca của Bảng ca đạt. Các ca tái hiện lỗi đỏ trước khi sửa. Ca 1a và 2a kiểm hồi quy theo quyết định TL ngày 21/12.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
   Kiểm tại máy đã đạt. Đối chiếu CI Windows trên PR theo [quy tắc tạm B52](../quy-trinh/duyet-pr.md#1-máy-kiểm).
 
@@ -75,19 +77,19 @@ Cài codec M1, M4, M9, M10 (P-M32, P-M35, P-M36, phiếu M10 nối tiếp); giao
 
 ## Bàn giao
 
-- **Đã đọc** 6/6 mục bước + 5/5 mục phiếu. Đọc góp ý mới nhất và các quyết định của chủ dự án. Đọc thêm P-A25 dòng 37–53 để đối chiếu căn cứ biên nhận. Đọc các đoạn biên nhận, bộ đọc gói và fixture P-A45 để lần theo dấu kê khai đã xác thực và điểm mở lại kho.
-- **Đã xong** `7cddc92`, sau rebase lên `c027742`. Xem trước và lô ghi đầu dùng chung phép tra biên nhận hoàn tất theo ID gói và SHA-256 của kê khai đã kiểm. Đích đã nhận phải còn là đầu hiện tại của đúng Doc và ngữ cảnh. Khi so con, chỉ trường phiên bản làm việc mà codec khai đi theo đầu này. Con khớp ghi `reuse` với 0 lần nạp. Con đã sửa hiện `child_records` ở cha và lượt nhập thiếu quyết định dừng trước ghi dữ liệu nghiệp vụ.
-- **Kiểm** `cargo test --locked -p lilikan-core --lib same_parent::cross_version` trên `1333541` đỏ đúng R1, R2 và xanh ở hai lượt hồi quy kề. Sau sửa, 89/89 ca nhập gói đạt, gồm ca mở lại cùng `job_id` của P-A45. Cargo fmt, Clippy, 1.314 ca Rust đạt và 3 ca bỏ qua theo cấu hình. Kiểm SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh kiểm app đều đạt.
-- **Còn mở** Kết quả duyệt và CI theo PR. P-M35, P-M36 tiếp tục sau khi gộp.
-- **Tiêu hao** 3 phiên thực hiện. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo.
+- **Đã đọc** 6/6 mục bước + 5/5 mục phiếu, báo cáo vòng 2 và các quyết định TL. Đọc thêm ca codec giả và phần xem trước của P-A37 để đối chiếu các ca đã có và ghép thay đổi của `main`.
+- **Đã xong** Đã ghi hai chốt ngày 21/12 vào Bất biến, Bảng ca và Phạm vi sửa. `reuses_matching_children_without_loading` phủ con chỉ có ở máy. `reports_a_deleted_incoming_child_as_a_parent_conflict` phủ con trong gói đã bị xóa. `rejects_missing_nested_reference_before_staging`, `rejects_wrong_kind_nested_reference_before_staging` và `copies_nested_references_and_replays_after_the_child_commit` phủ hai đường đọc và nạp tham chiếu lồng. Rebase lên `5f1a84b` đã ghép phần xem trước của P-A37 và cập nhật lời gọi `Reconciliation::inspect` trong fixture P-A37.
+- **Kiểm** 104/104 ca nhập gói đạt, gồm ca mới 2a xanh hồi quy. Cargo fmt, Clippy và 1.329 ca Rust đạt, với 3 ca bỏ qua theo cấu hình. Bộ kiểm SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh kiểm app đều đạt.
+- **Còn mở** CI Rust Windows chờ bản sửa fixture B37 ở phiếu riêng. Lượt đã duyệt đỏ tại ca B37, ngoài ngoại lệ P-B52. P-M35 và P-M36 tiếp tục sau khi P-A46 được gộp. [Chốt CI](https://github.com/nguyenvanhoang0/Lilikan/pull/480#issuecomment-7899242165)
+- **Tiêu hao** 4 phiên thực hiện. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo.
 
 **Tự kiểm §4**
 
-1. Đã rà các quyết định trên phiếu và PR, gồm chốt về biên nhận của P-A25.
-2. R1 đỏ ở lượt nhập mới và R2 đỏ ở xem trước sau sửa con. Hai ca đều mở lại kho với `job_id` mới.
-3. Sửa ở chỗ chọn đầu theo biên nhận và ánh xạ trường do codec khai.
-4. Đã kiểm đầu đích đổi, gói khác cùng chữ, cùng ID gói khác kê khai và việc tiếp tục cùng `job_id`.
+1. Đã đối chiếu hai điểm TL làm rõ và chốt về CI Windows của chủ dự án.
+2. Ca 2a là hồi quy của hành vi hiện có, đã kiểm ở xem trước và nhập.
+3. Ca codec giả kiểm theo nhóm con trên cả hai đường dùng chung phép so.
+4. Đã đối chiếu hai trait qua các ca đọc gói sai và nạp bản sao hợp lệ.
 
 **Câu hỏi cho chủ dự án**
 
-Phạm vi và căn cứ biên nhận theo chốt của chủ dự án. [Quyết định vòng 1](https://github.com/nguyenvanhoang0/Lilikan/pull/480#issuecomment-7897413586)
+Hai điểm về tập con và đường dẫn lồng đã được chốt. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/480#issuecomment-7898005142)
