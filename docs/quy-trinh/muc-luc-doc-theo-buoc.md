@@ -44,7 +44,7 @@ Công cụ kiểm phần có trong repo (trạng thái phiếu, phiếu cần c�
 | 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
 | 2 | `AGENTS.md` | Lệnh | 41–54 | 131 |
 | 3 | `AGENTS.md` | Nhánh, commit, PR | 55–59 | 43 |
-| 4 | `docs/quy-trinh/phien-code.md` | 1. Bắt đầu | 9–41 | 1.358 |
+| 4 | `docs/quy-trinh/phien-code.md` | 1. Bắt đầu | 9–41 | 1.409 |
 | 5 | `docs/quy-trinh/phien-code.md` | 2. Trước khi sửa | 42–55 | 293 |
 | 6 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 56–74 | 546 |
 | 7 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 75–100 | 296 |
@@ -110,7 +110,7 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 
 ## duyet-1 · Duyệt chéo vòng 1
 
-**14 mục · khoảng 7.200 chữ.**
+**14 mục · khoảng 7.300 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -122,8 +122,8 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 | 6 | `docs/quy-trinh/duyet-pr.md` | 4b. Quy ước mã | 36–41 | 55 |
 | 7 | `docs/quy-trinh/duyet-pr.md` | 5. Hành vi | 42–48 | 230 |
 | 8 | `docs/quy-trinh/duyet-pr.md` | 6. Bàn giao | 49–53 | 40 |
-| 9 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 54–173 | 2.629 |
-| 10 | `docs/quy-trinh/duyet-pr.md` | 8. Tiêu chuẩn theo loại phiếu, gộp sớm, đóng băng quy ước | 174–210 | 622 |
+| 9 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 54–174 | 2.704 |
+| 10 | `docs/quy-trinh/duyet-pr.md` | 8. Tiêu chuẩn theo loại phiếu, gộp sớm, đóng băng quy ước | 175–211 | 622 |
 | 11 | `docs/quy-trinh/quy-uoc-ma.md` | 7. Khi duyệt | 97–99 | 46 |
 | 12 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 23–40 | 2.150 |
 | 13 | `docs/quy-trinh/mau-duyet.md` | Báo cáo duyệt | 56–89 | 410 |
@@ -135,7 +135,7 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 54–173 | 2.629 |
+| 1 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 54–174 | 2.704 |
 | 2 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 23–40 | 2.150 |
 | 3 | `docs/quy-trinh/mau-duyet.md` | Báo cáo duyệt | 56–89 | 410 |
 | 4 | `docs/quy-trinh/mau-duyet.md` | Ca tái hiện | 90–102 | 75 |
@@ -182,12 +182,12 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 
 Thay bước `bat-dau` cho phiếu có dấu «UI/UX (thiết kế trên canvas)» (P-T08…P-T21, quyết định 16/12): phiếu không viết mã nên không đọc quy ước mã và lệnh kiểm Rust, TS. Cổng vẫn chạy `--gate bat-dau`.
 
-**3 mục · khoảng 1.900 chữ.**
+**3 mục · khoảng 2.000 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
-| 2 | `docs/quy-trinh/phien-code.md` | 1. Bắt đầu | 9–41 | 1.358 |
+| 2 | `docs/quy-trinh/phien-code.md` | 1. Bắt đầu | 9–41 | 1.409 |
 | 3 | `docs/quy-trinh/phien-code.md` | 5. Bàn giao | 101–109 | 258 |
 
 ## dong-phieu · Đóng phiếu sau khi gộp
@@ -205,11 +205,11 @@ Thay bước `bat-dau` cho phiếu có dấu «UI/UX (thiết kế trên canvas)
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/phieu-viec.md` | Mẫu | 30–90 | 631 |
-| 2 | `docs/quy-trinh/phieu-viec.md` | Mục lục đọc | 162–175 | 250 |
-| 3 | `docs/quy-trinh/phieu-viec.md` | Quy tắc | 176–184 | 248 |
-| 4 | `docs/quy-trinh/phieu-viec.md` | Phiếu Cơ chế | 116–136 | 659 |
-| 5 | `docs/quy-trinh/phieu-viec.md` | Phiếu UI/UX | 141–151 | 330 |
-| 6 | `docs/quy-trinh/phieu-viec.md` | Quyết định của TL | 152–161 | 210 |
-| 7 | `docs/quy-trinh/phieu-viec.md` | Hạng phiếu | 91–115 | 384 |
+| 1 | `docs/quy-trinh/phieu-viec.md` | Mẫu | 37–97 | 631 |
+| 2 | `docs/quy-trinh/phieu-viec.md` | Mục lục đọc | 169–182 | 250 |
+| 3 | `docs/quy-trinh/phieu-viec.md` | Quy tắc | 183–191 | 248 |
+| 4 | `docs/quy-trinh/phieu-viec.md` | Phiếu Cơ chế | 123–143 | 659 |
+| 5 | `docs/quy-trinh/phieu-viec.md` | Phiếu UI/UX | 148–158 | 330 |
+| 6 | `docs/quy-trinh/phieu-viec.md` | Quyết định của TL | 159–168 | 210 |
+| 7 | `docs/quy-trinh/phieu-viec.md` | Hạng phiếu | 98–122 | 384 |
 | 8 | `docs/phat-trien/Lilikan-Nhom-ca-bien-2026-12-08.md` | Các nhóm | 11–31 | 715 |
