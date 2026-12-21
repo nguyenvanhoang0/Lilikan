@@ -58,6 +58,21 @@ impl<'a> Journey<'a> {
     }
 }
 
+// MHT-01: từ chối trước khi công bố qua IPC hoặc ghi số không thể gửi lại.
+const MAX_SAFE_INTEGER: i64 = (1_i64 << 53) - 1;
+
+fn check_number(value: i64, field: &str) -> Result<(), AppError> {
+    if !(-MAX_SAFE_INTEGER..=MAX_SAFE_INTEGER).contains(&value) {
+        let mut error = AppError::new("input.invalid");
+        error.fields = Some(vec![crate::common::error::FieldError {
+            field: field.into(),
+            reason_key: "invalid".into(),
+        }]);
+        return Err(error);
+    }
+    Ok(())
+}
+
 fn require_changed(rows: usize, detail: &str) -> Result<(), AppError> {
     if rows == 0 {
         return Err(AppError::new("notfound.object").with_detail(detail));

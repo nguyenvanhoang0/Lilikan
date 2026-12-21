@@ -182,12 +182,15 @@ pub fn jour_note_list(j: &Journey<'_>, req: JourNoteListReq) -> Result<JourNoteL
         notes: j
             .list_session_notes(req.session_id)?
             .into_iter()
-            .map(|n| JourNote {
-                note_no: n.note_no,
-                body: n.body,
-                created_utc_ms: n.created_utc_ms,
+            .map(|n| {
+                super::check_number(n.note_no, "note_no")?;
+                Ok(JourNote {
+                    note_no: n.note_no,
+                    body: n.body,
+                    created_utc_ms: n.created_utc_ms,
+                })
             })
-            .collect(),
+            .collect::<Result<_, AppError>>()?,
     })
 }
 
@@ -235,6 +238,7 @@ pub struct JourNoteEditRes {}
 
 /// Sửa ghi chú. Khi tắt trả `conflict.state`, giữ nguyên lỗi ca dùng.
 pub fn jour_note_edit(j: &Journey<'_>, req: JourNoteEditReq) -> Result<JourNoteEditRes, AppError> {
+    super::check_number(req.note_no, "note_no")?;
     j.edit_session_note(req.session_id, req.note_no, &req.body)?;
     Ok(JourNoteEditRes {})
 }
@@ -258,6 +262,7 @@ pub fn jour_note_delete(
     j: &Journey<'_>,
     req: JourNoteDeleteReq,
 ) -> Result<JourNoteDeleteRes, AppError> {
+    super::check_number(req.note_no, "note_no")?;
     j.delete_session_note(req.session_id, req.note_no)?;
     Ok(JourNoteDeleteRes {})
 }
@@ -413,11 +418,14 @@ pub fn jour_pin_list(j: &Journey<'_>, _req: JourPinListReq) -> Result<JourPinLis
         pins: j
             .list_pinned_milestones()?
             .into_iter()
-            .map(|p| JourPin {
-                milestone: p.milestone.into(),
-                sort: p.sort,
+            .map(|p| {
+                super::check_number(p.sort, "sort")?;
+                Ok(JourPin {
+                    milestone: p.milestone.into(),
+                    sort: p.sort,
+                })
             })
-            .collect(),
+            .collect::<Result<_, AppError>>()?,
     })
 }
 
@@ -478,22 +486,34 @@ pub struct JourPinSortRes {}
 /// Sắp toàn bộ ghim đang hiện. Khi tắt trả `conflict.state`, giữ nguyên lỗi ca dùng.
 pub fn jour_pin_sort(j: &Journey<'_>, req: JourPinSortReq) -> Result<JourPinSortRes, AppError> {
     j.write(|tx| {
-        // Danh sách giao diện chỉ chứa ghim đang hiện. Giữ nguyên ghim ẩn.
+        // Chốt thứ tự cả ghim ẩn trước khi thay các ô đang hiện, kể cả khi trùng sort.
         let mut stmt = tx.prepare(
-            "SELECT p.target_id FROM journey_pins AS p
+            "SELECT p.target_id, m.hidden FROM journey_pins AS p
              JOIN journey_milestones AS m ON m.milestone_id = p.target_id
-             WHERE p.pin_kind = 'milestone' AND m.hidden = 0",
+             WHERE p.pin_kind = 'milestone' ORDER BY p.sort, p.target_id",
         )?;
-        let mut ids = stmt
-            .query_map([], |row| uuid_column(row, 0))?
-            .collect::<Result<HashSet<_>, _>>()?;
-        if ids.len() != req.milestone_ids.len()
-            || !req.milestone_ids.iter().all(|id| ids.remove(id))
+        let slots = stmt
+            .query_map([], |row| Ok((uuid_column(row, 0)?, row.get::<_, bool>(1)?)))?
+            .collect::<Result<Vec<_>, _>>()?;
+        let mut visible: HashSet<_> = slots
+            .iter()
+            .filter_map(|&(id, hidden)| (!hidden).then_some(id))
+            .collect();
+        if visible.len() != req.milestone_ids.len()
+            || !req.milestone_ids.iter().all(|id| visible.remove(id))
         {
             return Err(AppError::new("conflict.state"));
         }
-        for (sort, id) in (0_i64..).zip(req.milestone_ids) {
-            Journey::set_pin_sort(tx, id, sort)?;
+        let mut requested = req.milestone_ids.into_iter();
+        for (sort, (id, hidden)) in (0_i64..).zip(slots) {
+            let target = if hidden {
+                id
+            } else {
+                requested
+                    .next()
+                    .ok_or_else(|| AppError::new("conflict.state"))?
+            };
+            Journey::set_pin_sort(tx, target, sort)?;
         }
         Ok(())
     })?;

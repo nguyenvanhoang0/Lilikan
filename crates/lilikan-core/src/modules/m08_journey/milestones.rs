@@ -162,7 +162,7 @@ impl Journey<'_> {
         })
     }
 
-    /// Ghim cột mốc vào cuối danh sách. Ghim lại giữ thứ tự đã có.
+    /// Ghim cột mốc vào cuối danh sách. Ghim lại giữ thứ tự đã có. Vượt miền số IPC trả `input.invalid`.
     /// ID thiếu trả `notfound.object`, cột mốc ẩn hoặc tính năng tắt trả `conflict.state`.
     pub fn pin_milestone(&self, id: Uuid) -> Result<(), AppError> {
         self.write(|tx| {
@@ -179,12 +179,22 @@ impl Journey<'_> {
             if hidden {
                 return Err(AppError::new("conflict.state").with_detail("Milestone is hidden"));
             }
+            if tx
+                .prepare("SELECT 1 FROM journey_pins WHERE pin_kind='milestone' AND target_id=?1")?
+                .exists([id.as_bytes()])?
+            {
+                return Ok(());
+            }
+            let last: i64 = tx.query_row(
+                "SELECT COALESCE(MAX(sort), -1) FROM journey_pins WHERE pin_kind='milestone'",
+                [],
+                |row| row.get(0),
+            )?;
+            let next = last.saturating_add(1);
+            super::check_number(next, "sort")?;
             tx.execute(
-                "INSERT INTO journey_pins (pin_kind, target_id, sort)
-                 SELECT 'milestone', ?1, COALESCE(MAX(sort) + 1, 0)
-                 FROM journey_pins WHERE pin_kind = 'milestone'
-                 ON CONFLICT (pin_kind, target_id) DO NOTHING",
-                [id.as_bytes()],
+                "INSERT INTO journey_pins (pin_kind, target_id, sort) VALUES ('milestone', ?1, ?2)",
+                params![id.as_bytes(), next],
             )?;
             Ok(())
         })

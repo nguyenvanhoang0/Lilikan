@@ -87,6 +87,8 @@ impl Journey<'_> {
             SessionFilter::Standalone(doc) => (None, Some(doc.to_bytes())),
         };
         let mut sessions = self.vault.read(DbFile::Journal, |conn| {
+            super::goals::validate_day(conn, from_day, "from_day")?;
+            super::goals::validate_day(conn, through_day, "through_day")?;
             // Tổng của N6 giữ nguyên sau khi dọn quãng. Phiên cũ thiếu hàng và ngày thiếu độ phủ đều trả rỗng.
             let mut stmt = conn.prepare(
                 "SELECT s.session_id, s.local_day, s.started_utc_ms, s.ended_utc_ms,
@@ -214,11 +216,19 @@ impl Journey<'_> {
         self.write(|tx| {
             require_writing_session(tx, session_id)?;
             // Tra trước khi tăng bộ đếm, ngay trong hàng ghi của Journal.
-            if let Some(id)=op && let Some((session,number))=tx.query_row(
-                "SELECT session_id, note_no FROM journey_session_notes WHERE op_id=?1",
-                [id.as_bytes()], |row| Ok((uuid_column(row,0)?,row.get(1)?))
-            ).optional()? {
-                if session!=session_id { return Err(AppError::new("conflict.state")); }
+            if let Some(id) = op
+                && let Some((session, number)) = tx
+                    .query_row(
+                        "SELECT session_id, note_no FROM journey_session_notes WHERE op_id=?1",
+                        [id.as_bytes()],
+                        |row| Ok((uuid_column(row, 0)?, row.get(1)?)),
+                    )
+                    .optional()?
+            {
+                if session != session_id {
+                    return Err(AppError::new("conflict.state"));
+                }
+                super::check_number(number, "note_no")?;
                 return Ok(number);
             }
             let next_note_no: i64 = tx
@@ -235,10 +245,16 @@ impl Journey<'_> {
                 .ok_or_else(|| {
                     AppError::new("db.integrity").with_detail("Session note number overflow")
                 })?;
+            if op.is_some() {
+                super::check_number(next_note_no, "note_no")?;
+            }
             tx.execute(
                 "INSERT INTO journey_session_notes (session_id, note_no, body, created_utc_ms, op_id)
                  VALUES (?1, ?2, ?3, ?4, ?5)",
-                params![session_id.as_bytes(), next_note_no, body, created_utc_ms,op.map(Uuid::into_bytes)],
+                params![
+                    session_id.as_bytes(), next_note_no, body, created_utc_ms,
+                    op.map(Uuid::into_bytes)
+                ],
             )?;
             Ok(next_note_no)
         })

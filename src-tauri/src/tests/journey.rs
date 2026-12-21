@@ -7,7 +7,9 @@ use lilikan_core::{
         CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
     },
 };
+use lilikan_core::{foundation::n1_vault::storage::DbFile, modules::m08_journey::Journey};
 use serde_json::json;
+use uuid::Uuid;
 
 // Nghiệm thu P-B44: mọi lệnh đi qua cổng phiên kho, giữ nguyên lỗi khi chưa mở.
 #[test]
@@ -70,29 +72,7 @@ fn journey_ipc_flow() {
     let root = tempfile::tempdir().unwrap();
     let (app, _) = start(root.path());
     let session = app.state().session().unwrap();
-    let configure = |change| {
-        cfg_module_set(
-            &session.vault,
-            CfgModuleSetReq {
-                op_id: OpId::new(),
-                target: ScopeTarget::Library(session.library_id().unwrap()),
-                change,
-            },
-            utc_now_ms().unwrap(),
-        )
-        .unwrap()
-    };
-    configure(ModuleChange::Module {
-        module_code: "m08_journey".into(),
-        level: ModuleLevel::Basic.into(),
-    });
-    let toggle = |enabled: bool| {
-        configure(ModuleChange::Feature {
-            feature_key: "jour.goal".into(),
-            enabled: enabled.into(),
-        })
-    };
-    toggle(true);
+    set_enabled(&app, true);
     let story = app.create_story(1);
     app.type_twice_in_one_save(&story.docs[0]);
     session.journal.as_ref().unwrap().close();
@@ -184,7 +164,7 @@ fn journey_ipc_flow() {
     assert_eq!(pins().as_array().unwrap().len(), 1);
     let remove = json!({"op_id":op(),"milestone_id":b});
     app.call("jour_pin_remove", remove.clone());
-    toggle(false);
+    set_enabled(&app, false);
     for (cmd, req) in [
         ("jour_note_add", add),
         ("jour_note_edit", edit),
@@ -205,4 +185,216 @@ fn journey_ipc_flow() {
     assert_eq!(app.call("jour_note_list", notes)["notes"], json!([]));
     assert_eq!(app.call("jour_milestone_list", filter), milestones);
     assert_eq!(pins(), json!([]));
+}
+
+fn set_enabled(app: &Harness, enabled: bool) {
+    let session = app.state().session().unwrap();
+    let configure = |change| {
+        cfg_module_set(
+            &session.vault,
+            CfgModuleSetReq {
+                op_id: OpId::new(),
+                target: ScopeTarget::Library(session.library_id().unwrap()),
+                change,
+            },
+            utc_now_ms().unwrap(),
+        )
+        .unwrap()
+    };
+    if enabled {
+        configure(ModuleChange::Module {
+            module_code: "m08_journey".into(),
+            level: ModuleLevel::Basic.into(),
+        });
+    }
+    configure(ModuleChange::Feature {
+        feature_key: "jour.goal".into(),
+        enabled: enabled.into(),
+    });
+}
+
+// Nghiệm thu P-B44 B (hồi quy, xanh trên mã cũ): kho đã mở, từng lệnh đọc phải chuyển nguyên lỗi lõi.
+#[test]
+fn journey_ipc_read_errors() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = start(root.path());
+    let session = app.state().session().unwrap();
+    let j = Journey::new(&session.vault, session.library_id().unwrap());
+    let id = Uuid::new_v4();
+    let error = j.list_session_notes(id).unwrap_err();
+    assert_eq!(error.code, "notfound.object");
+    assert_eq!(
+        app.invoke("jour_note_list", json!({"session_id":id}))
+            .unwrap_err(),
+        json!(error)
+    );
+    // Chỉ đổi tên bảng trong kho thử, sau khi chứng minh cả hai truy vấn đọc được.
+    let all = json!({"filter":"all"});
+    app.call("jour_milestone_list", all.clone());
+    app.call("jour_pin_list", json!({}));
+    session
+        .vault
+        .write(DbFile::Journal, |tx| {
+            tx.execute_batch("ALTER TABLE journey_milestones RENAME TO unavailable_milestones")?;
+            Ok(())
+        })
+        .unwrap();
+    for (cmd, req, error) in [
+        ("jour_milestone_list", all, j.list_milestones().unwrap_err()),
+        (
+            "jour_pin_list",
+            json!({}),
+            j.list_pinned_milestones().unwrap_err(),
+        ),
+    ] {
+        assert_eq!(error.code, "db.integrity");
+        assert_eq!(app.invoke(cmd, req).unwrap_err(), json!(error));
+    }
+}
+
+// Nghiệm thu P-B44: ngày nhuận và hai đầu khoảng được kiểm riêng.
+#[test]
+fn journey_ipc_days() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = start(root.path());
+    let valid = json!({"from_day":"2024-02-29","through_day":"2024-03-01","filter":"all"});
+    app.call("jour_session_list", valid.clone());
+    for field in ["from_day", "through_day"] {
+        for day in [
+            "2023-02-29",
+            "2024-2-28",
+            "2024-02-30",
+            "2024-02-29T00:00:00",
+            "",
+        ] {
+            let mut req = valid.clone();
+            req[field] = json!(day);
+            let error = app.invoke("jour_session_list", req).unwrap_err();
+            assert_eq!(error["code"], "input.invalid");
+            assert_eq!(error["fields"][0]["field"], field);
+        }
+    }
+}
+
+const MAX_SAFE_INTEGER: i64 = (1_i64 << 53) - 1;
+
+// Nghiệm thu P-B44: cả sửa và xóa đều kiểm số trước khi tìm phiên.
+#[test]
+fn journey_ipc_note_bounds() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = start(root.path());
+    set_enabled(&app, true);
+    for cmd in ["jour_note_edit", "jour_note_delete"] {
+        for n in [
+            MAX_SAFE_INTEGER,
+            -MAX_SAFE_INTEGER,
+            MAX_SAFE_INTEGER + 1,
+            -MAX_SAFE_INTEGER - 1,
+        ] {
+            let mut req = json!({"op_id":op(),"session_id":op(),"note_no":n});
+            if cmd == "jour_note_edit" {
+                req["body"] = json!("tea");
+            }
+            let error = app.invoke(cmd, req).unwrap_err();
+            assert_eq!(
+                error["code"],
+                if n.abs() > MAX_SAFE_INTEGER {
+                    "input.invalid"
+                } else {
+                    "notfound.object"
+                }
+            );
+        }
+    }
+}
+
+fn pin_three(app: &Harness) -> [Uuid; 3] {
+    set_enabled(app, true);
+    let ids = [1, 2, 3].map(Uuid::from_u128);
+    for id in ids {
+        app.call(
+            "jour_milestone_create",
+            json!({"op_id":id,"name":id.to_string(),"scope":"personal"}),
+        );
+        app.call("jour_pin_add", json!({"op_id":op(),"milestone_id":id}));
+    }
+    ids
+}
+
+// Nghiệm thu P-B44: số thứ tự từ dữ liệu cũ cũng phải biểu diễn chính xác qua IPC.
+#[test]
+fn journey_ipc_sort_bounds() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = start(root.path());
+    let [a, _, _] = pin_three(&app);
+    let session = app.state().session().unwrap();
+    let j = Journey::new(&session.vault, session.library_id().unwrap());
+    for n in [
+        MAX_SAFE_INTEGER,
+        -MAX_SAFE_INTEGER,
+        MAX_SAFE_INTEGER + 1,
+        -MAX_SAFE_INTEGER - 1,
+    ] {
+        j.set_milestone_pin_sort(a, n).unwrap();
+        let result = app.invoke("jour_pin_list", json!({}));
+        if n.abs() > MAX_SAFE_INTEGER {
+            assert_eq!(result.unwrap_err()["code"], "input.invalid");
+        } else {
+            result.unwrap();
+        }
+    }
+}
+
+// Nghiệm thu P-B44: thứ tự cũ phân xử bằng ID, ghim ẩn giữ ô khi sắp lại.
+#[test]
+fn journey_ipc_hidden_slots() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = start(root.path());
+    let [a, b, c] = pin_three(&app);
+    let session = app.state().session().unwrap();
+    let j = Journey::new(&session.vault, session.library_id().unwrap());
+    for (hidden, visible, expected, positions) in [
+        (a, [c, b], [a, c, b], [0, 1, 2]),
+        (a, [c, b], [a, c, b], [7; 3]),
+        (b, [c, a], [c, b, a], [7; 3]),
+        (c, [b, a], [b, a, c], [7; 3]),
+    ] {
+        for (id, sort) in [a, b, c].into_iter().zip(positions) {
+            j.set_milestone_pin_sort(id, sort).unwrap();
+        }
+        let hide = |value: bool| {
+            app.call(
+                "jour_milestone_hidden_set",
+                json!({"op_id":op(),"milestone_id":hidden,"hidden":value}),
+            )
+        };
+        hide(true);
+        let [x, y] = visible;
+        let pins = || app.call("jour_pin_list", json!({}))["pins"].clone();
+        let before = pins();
+        for ids in [
+            vec![x],
+            vec![x, x],
+            vec![x, hidden],
+            vec![x, y, hidden],
+            vec![x, y, Uuid::new_v4()],
+        ] {
+            assert_eq!(
+                app.invoke("jour_pin_sort", json!({"op_id":op(),"milestone_ids":ids}))
+                    .unwrap_err()["code"],
+                "conflict.state"
+            );
+            assert_eq!(pins(), before);
+        }
+        app.call(
+            "jour_pin_sort",
+            json!({"op_id":op(),"milestone_ids":visible}),
+        );
+        hide(false);
+        let after = pins();
+        for (i, id) in expected.into_iter().enumerate() {
+            assert_eq!(after[i]["milestone"]["milestone_id"], json!(id));
+            assert_eq!(after[i]["sort"], i);
+        }
+    }
 }

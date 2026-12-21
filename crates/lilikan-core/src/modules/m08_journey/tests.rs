@@ -1049,3 +1049,51 @@ fn journey_sort_rolls_back_second_failure() {
 }
 #[path = "goal_tests.rs"]
 mod goal_tests;
+
+// Nghiệm thu P-B44: biên số IPC không được làm mất số hoặc để lại ghim không đọc được.
+#[test]
+fn journey_safe_number_writes() {
+    use super::commands::*;
+    let (_dir, vault) = open_vault();
+    let j = Journey::new(&vault, LIBRARY);
+    let id = fixture_session(&vault, "writing", START, Some(END));
+    let max = (1_i64 << 53) - 1;
+    vault
+        .write(DbFile::Journal, |tx| {
+            tx.execute(
+                "INSERT INTO journey_session_note_counters(session_id,last_note_no) VALUES (?1,?2)",
+                params![id.as_bytes(), max - 1],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let add = || {
+        jour_note_add(
+            &j,
+            JourNoteAddReq {
+                op_id: OpId::new(),
+                session_id: id,
+                body: "tea".into(),
+            },
+            END,
+        )
+    };
+    assert_eq!(add().unwrap().note_no, max);
+    assert_eq!(add().unwrap_err().code, "input.invalid");
+    assert_eq!(j.list_session_notes(id).unwrap().len(), 1);
+}
+
+#[test]
+fn journey_safe_pin_append() {
+    let (_dir, vault) = open_vault();
+    let j = Journey::new(&vault, LIBRARY);
+    let [a, b] = ["a", "b"].map(|name| {
+        j.create_milestone(MilestoneScope::Personal, name, START)
+            .unwrap()
+    });
+    j.pin_milestone(a).unwrap();
+    j.set_milestone_pin_sort(a, (1_i64 << 53) - 1).unwrap();
+    j.pin_milestone(a).unwrap();
+    assert_eq!(j.pin_milestone(b).unwrap_err().code, "input.invalid");
+    assert_eq!(j.list_pinned_milestones().unwrap().len(), 1);
+}
