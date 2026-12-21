@@ -74,9 +74,11 @@ Không lệnh Tauri (P-B42). Không migration. Mã lỗi có sẵn.
 - **Sao chép:** nhận `op_id` theo khuôn `m01_idea/copy.rs`; nguồn và đích cùng phạm vi trả `input.invalid`; nguồn hợp lệ là Thư viện hoặc Truyện khác. `find_by_name` theo chuỗi `wiki_redirects` trong Thư viện cho hồ sơ đã tham chiếu.
 - **Hàm đọc nội bộ khi `wiki.prof` tắt:** người làm thêm hàm liệt kê hồ sơ theo phạm vi không kiểm tính năng, dùng chung câu truy vấn với `WikiReadProvider`.
 
+**Kết quả sao chép cho bên gọi IPC (chốt TL trên #516, vòng 1).** `CopyReport.id` là ID hồ sơ riêng. Lượt tạo trả `CopyOutcome::Created(Omissions)`. Hai danh sách rỗng nghĩa là đã chép đủ. Gửi lại cùng `op_id`, ID nguồn ban đầu và Truyện đích trả cùng ID với `CopyOutcome::Replayed`, không có báo cáo. Bên gọi không được hiểu là đã chép đủ. Nhận diện yêu cầu trước khi theo chuyển hướng có thể đã đổi.
+
 ## Miền hỗ trợ
 
-MHT-02.
+MHT-02 và MHT-06 (gửi lại).
 
 ## Tiến độ
 
@@ -96,12 +98,12 @@ Lệnh Tauri, giao diện; xem trước tác động khi sửa hồ sơ Dùng ch
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước đầu, 5/5 mục tiếp tục, 5/5 mục phiếu và 1/1 Rust. Đọc thêm phần nghiệp vụ P-M27, mô phỏng #488, chốt #514, mẫu PR, SO_HUU và duyet-pr §2–6 để xác định phạm vi và tự duyệt. Đối chiếu DDL Wiki 0001–0002, contexts, kho mẫu, wiki_reader.rs, value.rs, definition.rs, lifecycle.rs và bộ thử để kiểm cột, chuyển hướng và thứ tự gắn. Tra M1 tags.rs và copy.rs để dùng lại chuẩn hóa và quy tắc gửi lại.
-- **Đã xong** Tham chiếu qua N2, tìm và liệt kê theo phạm vi, chép từ Thư viện hoặc Truyện khác. Cùng phạm vi trả `input.invalid`. Gửi lại cùng `op_id` giữ một hồ sơ và một dấu N1.
-- **Điều kiện 1** Gỡ qua M2 kiểm liên kết xác nhận ở nhánh phụ qua chuyển hướng và ref từ hồ sơ Lưu trữ. Kiểm hai nhóm, số lượng, quan hệ còn nguyên và gỡ được khi chỉ Truyện khác còn dùng.
-- **Điều kiện 2** Cùng lượt chép kiểm tùy chọn nhỏ nhất theo (sort, ID), tự trỏ, nén vị trí và báo đích bỏ. Giữ [] khi hết đích, bỏ trường lệch kiểu hoặc loại ref. Lỗi ghi dấu hoàn tác cả đối tượng và thẻ. Khi tắt, đọc nội bộ được, provider vẫn báo tắt.
-- **Kiểm** 15/15 phép thử P-M27. Kiểm nhanh riêng đạt 6/6. Rust 1.331 đạt, 3 bỏ qua. Fmt, Clippy, 5 bộ kiểm Python và pnpm check/lint/format:check đạt.
-- **Tự kiểm §4** Đã rà quyết định phiếu và PR. Mốc `0773971` có 12 phép thử đỏ, ca 2 và 7 xanh sẵn theo xác nhận. Sửa tại truy vấn phạm vi và giao dịch ghi. Đã đối chiếu đủ hành vi chốt cho M2.
-- **Còn mở** Duyệt mã và CI. N5, lệnh và UI ngoài phiếu.
-- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
-- **Câu hỏi cho chủ dự án** Gửi lại có cần lặp báo cáo phần bỏ qua? Hiện chỉ lượt tạo trả chi tiết.
+- **Đã đọc** 12/12 mục bắt đầu, 5/5 tiếp tục, 6/6 sửa góp ý, 5/5 phiếu và 1/1 Rust. Đọc thêm nghiệp vụ P-M27, #488, #514, #520, mẫu PR, SO_HUU và duyet-pr §2–6 để xác định phạm vi. Tra DDL Wiki, contexts, core_events, provenance và kho mẫu để kiểm dữ liệu. Đọc wiki_reader.rs, lifecycle.rs, value.rs, definition.rs, bộ thử, M1 tags.rs và copy.rs để đối chiếu chuyển hướng, giá trị, chuẩn hóa và gửi lại.
+- **Đã xong** Tham chiếu qua N2, tìm và liệt kê theo phạm vi, chép từ Thư viện hoặc Truyện khác. Gỡ theo ID hiện hành hoặc ID cũ kiểm tất cả cặp cùng đích trong Truyện trước khi ghi. Chép dữ liệu hiện hành, tự trỏ về bản sao, dấu N1 giữ ID yêu cầu gốc. Gửi lại sau gộp vẫn trả cùng ID, không thêm hồ sơ, dấu hay sự kiện.
+- **Điều kiện 1** Kiểm liên kết ở nhánh phụ qua chuyển hướng, ref từ hồ sơ Lưu trữ, hai nhóm và số lượng. Giữ nguyên quan hệ khi còn dùng, không chặn vì Truyện khác.
+- **Điều kiện 2** Kiểm tùy chọn nhỏ nhất theo (sort, ID), nén vị trí, giữ [] khi hết đích, báo phần bỏ do đích hoặc kiểu lệch. Lỗi ghi dấu hoàn tác. Tắt Wiki vẫn đọc nội bộ, provider báo tắt.
+- **Kiểm** `cargo test -p lilikan-core --lib wiki_reader::scope::review` đỏ 4/4 ở `783ff2c2`. Sau sửa, cả nhóm `wiki_reader::scope` đạt 19/19. Fmt, Clippy, cargo test, 5 bộ kiểm Python và pnpm check/lint/format:check đạt.
+- **Tự kiểm §4** Đã rà quyết định TL và duyệt vòng 1. Tái hiện đúng thứ tự gộp, tìm, gỡ, chép và gửi lại. Sửa ở giao dịch M2. Đã đối chiếu các chốt kể cả #520.
+- **Còn mở** Duyệt vòng 2 và CI. N5, lệnh và UI ngoài phiếu.
+- **Tiêu hao** 3 phiên. Không có số đo hạn mức 5 giờ hoặc ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Không còn.
