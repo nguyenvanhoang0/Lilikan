@@ -16,6 +16,10 @@ use crate::common::{
     id::{ContextId, DocId},
 };
 
+mod scan;
+pub(super) use scan::scan_saved_doc;
+pub use scan::{AnchorProblem, AnchorSaveChange, AnchorSaveHook, AnchorSaveNotice};
+
 /// Một biên theo ID đoạn và số Unicode scalar tính từ đầu đoạn.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Boundary {

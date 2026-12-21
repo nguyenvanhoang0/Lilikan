@@ -46,6 +46,7 @@ pub fn save(
             content,
         },
         false,
+        &[],
         || Ok(now),
     )?;
     Ok(result.revision_id)

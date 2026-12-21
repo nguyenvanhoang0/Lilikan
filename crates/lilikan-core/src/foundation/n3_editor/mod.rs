@@ -171,6 +171,7 @@ pub struct EdDocSaveRes {
 pub struct Editor {
     vault: Vault,
     edit_grant: Mutex<Option<EditGrant>>,
+    anchor_hooks: Vec<Box<dyn anchor::AnchorSaveHook>>,
 }
 
 struct EditGrant {
@@ -188,9 +189,18 @@ impl EditGrant {
 impl Editor {
     /// Dựng dịch vụ lõi dùng chung cho các khung của một không gian sáng tác.
     pub fn new(vault: Vault) -> Self {
+        Self::new_with_anchor_hooks(vault, Vec::new())
+    }
+
+    /// Đăng ký điểm nối cho các lượt ghi của Editor, gồm lưu và khôi phục mốc.
+    pub fn new_with_anchor_hooks(
+        vault: Vault,
+        anchor_hooks: Vec<Box<dyn anchor::AnchorSaveHook>>,
+    ) -> Self {
         Self {
             vault,
             edit_grant: Mutex::new(None),
+            anchor_hooks,
         }
     }
 
@@ -350,6 +360,16 @@ impl Editor {
     /// Lưu sau khi kiểm quyền và mốc gốc. Nội dung sai schema trả `input.invalid`.
     /// Mốc cũ trả `conflict.stale`, mã quyền sai trả `conflict.edit_rights`.
     pub fn ed_doc_save(&self, req: EdDocSaveReq) -> Result<EdDocSaveRes, AppError> {
+        self.ed_doc_save_with_hooks(req, &self.registered_anchor_hooks())
+    }
+
+    /// Lưu và báo phần sở hữu đang nhận dò khi nội dung đổi, trong cùng giao dịch.
+    /// Giữ nguyên lỗi của lệnh lưu hoặc của điểm nối làm giao dịch quay lui.
+    pub fn ed_doc_save_with_hooks(
+        &self,
+        req: EdDocSaveReq,
+        hooks: &[&dyn anchor::AnchorSaveHook],
+    ) -> Result<EdDocSaveRes, AppError> {
         // Giữ quyền tới khi commit xong để một khung khác không nhận quyền giữa lần lưu.
         let grant = self.lock_grant()?;
         if !grant.as_ref().is_some_and(|grant| {
@@ -358,7 +378,7 @@ impl Editor {
             return Err(AppError::new("conflict.edit_rights"));
         }
         self.vault
-            .write(DbFile::Workspace, |tx| self.save_doc(tx, req))
+            .write(DbFile::Workspace, |tx| self.save_doc(tx, req, hooks))
     }
 
     /// Giữ quyền sửa đến khi giao dịch khôi phục xong, rồi thu quyền cũ của đúng Doc và nhánh.
@@ -366,14 +386,32 @@ impl Editor {
     pub(super) fn with_restore<T>(
         &self,
         target: DocTarget,
-        restore: impl FnOnce(&Transaction<'_>) -> Result<(T, bool), AppError>,
+        now: UtcMs,
+        restore: impl FnOnce(&Transaction<'_>) -> Result<(T, RestoreWrite), AppError>,
     ) -> Result<T, AppError> {
         let mut grant = self.lock_grant()?;
-        let (result, restored) = self.vault.write(DbFile::Workspace, restore)?;
+        let (result, restored) = self.vault.write(DbFile::Workspace, |tx| {
+            let (result, write) = restore(tx)?;
+            if let RestoreWrite::ContentChanged(revision) = &write {
+                anchor::scan_saved_doc(
+                    tx,
+                    target,
+                    revision.revision_id,
+                    &revision.content_key,
+                    now,
+                    &self.registered_anchor_hooks(),
+                )?;
+            }
+            Ok((result, !matches!(write, RestoreWrite::Replay)))
+        })?;
         if restored && grant.as_ref().is_some_and(|grant| grant.target == target) {
             *grant = None;
         }
         Ok(result)
+    }
+
+    fn registered_anchor_hooks(&self) -> Vec<&dyn anchor::AnchorSaveHook> {
+        self.anchor_hooks.iter().map(Box::as_ref).collect()
     }
 
     fn lock_grant(&self) -> Result<MutexGuard<'_, Option<EditGrant>>, AppError> {
@@ -382,7 +420,12 @@ impl Editor {
             .map_err(|_| AppError::new("internal.bug").with_detail("Edit rights mutex poisoned"))
     }
 
-    fn save_doc(&self, tx: &Transaction<'_>, req: EdDocSaveReq) -> Result<EdDocSaveRes, AppError> {
+    fn save_doc(
+        &self,
+        tx: &Transaction<'_>,
+        req: EdDocSaveReq,
+        hooks: &[&dyn anchor::AnchorSaveHook],
+    ) -> Result<EdDocSaveRes, AppError> {
         Self::write_doc(
             tx,
             DocWrite {
@@ -393,6 +436,7 @@ impl Editor {
                 content: req.content,
             },
             true,
+            hooks,
             utc_now,
         )
     }
@@ -401,6 +445,7 @@ impl Editor {
         tx: &Transaction<'_>,
         req: DocWrite,
         allow_main_tip: bool,
+        hooks: &[&dyn anchor::AnchorSaveHook],
         now: impl FnOnce() -> Result<UtcMs, AppError>,
     ) -> Result<EdDocSaveRes, AppError> {
         read_context_scope(tx, req.target.context_id)?;
@@ -460,6 +505,7 @@ impl Editor {
                 now,
             )?;
             record_content_write(tx, req.target, scope_id, revision_id, req.op_id, now)?;
+            anchor::scan_saved_doc(tx, req.target, revision_id, blob.key(), now, hooks)?;
             revision_id
         } else {
             current.revision_id
@@ -476,6 +522,13 @@ impl Editor {
         }
         Ok(EdDocSaveRes { revision_id })
     }
+}
+
+/// Kết quả ghi của N4 để N3 chỉ dò revision khôi phục mới có nội dung đổi.
+pub(super) enum RestoreWrite {
+    Replay,
+    SameContent,
+    ContentChanged(n4_versions::Revision),
 }
 
 struct DocWrite {
