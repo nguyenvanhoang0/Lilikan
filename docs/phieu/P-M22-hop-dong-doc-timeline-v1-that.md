@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md) (chờ phiếu này), bước 8B Lịch (M5), 8C Mệnh đề (M6), 9 Dữ kiện theo mốc (M7) (đọc cảnh theo thứ tự kể), P-M28 (Timeline × Wiki, dự kiến), P-B43 (lệnh Timeline, dự kiến).
 - **Bản sửa của** Không có. Bước 7C, phần «hợp đồng đọc cảnh của 7C» mà 15 §4 hàng 8B cần; P-M20, P-M21 đều ghi P-M22 ở Mở khóa. Viết 20/12 theo lệnh «viết các phiếu đủ điều kiện tiếp theo» của chủ dự án (20:16). Sửa 21/12 theo báo cáo định kì 00:30: so vị trí trên revision đầu làm việc và theo Doc của Chương, lọc Chương như N2, Chương chỉ còn cảnh `cut`. Sửa 21/12 theo mô phỏng #489: `presence` điền Chương của cảnh, bên đọc nhận nhánh `branch`. Sửa 21/12 theo mô phỏng #489 (nhóm 2): ngoại lệ một hàm đọc thứ tự đoạn ở `n3_editor/anchor.rs`. Sửa 21/12 theo báo cáo định kì 08:30, 09:30: không so `start_offset` khác revision; thứ tự và lọc của `presence`.
 
-- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** — ([P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-M21](P-M21-timeline-phan-canh-co-neo.md) đã gộp); **Mở khóa** [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md), phiếu đọc Timeline của 8B, 8C, 9
 
 ## Mục lục đọc
@@ -56,31 +56,31 @@ Bên đọc Timeline (8B, 8C, 9, P-T07) gọi `TimelineProvider` trên kho thậ
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Cài ba phương thức
-- [ ] Bộ ca khớp bản giả
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Cài ba phương thức
+- [x] Bộ ca khớp bản giả
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Dữ liệu của `gia/timeline.v1.json` dựng bằng ca dùng thật: ba phương thức trả kết quả trùng bản giả.
-- [ ] Chương 1 có hai cảnh, neo Bản văn ở đoạn 5 và đoạn 2; Chương 2 chưa chia cảnh: thứ tự là cảnh (đoạn 2), cảnh (đoạn 5), Chương 2; `index` 1, 2, 3.
-- [ ] Cảnh có phần 1 chỉ neo Dàn ý và phần 2 neo Bản văn ở Chương 3: cảnh thuộc Chương 3 theo phần 2.
-- [ ] Cảnh chưa có bản văn: đứng sau mọi Chương khi không có cận; không trả khi có `from_chapter_id`.
-- [ ] Cảnh có neo Bản văn `lost`: ở cuối Chương của Doc chứa neo.
-- [ ] Hai revision: cảnh A gắn đoạn p2 ở revision 3; revision 4 dời p2 xuống sau p5 (neo A không đổi); cảnh B gắn p5 ở revision 4. Thứ tự là B rồi A (theo đầu làm việc).
-- [ ] Chương có hai Doc (`position` 0 và 1): cảnh neo ở Doc `position` 1 đứng sau mọi cảnh neo ở Doc `position` 0.
-- [ ] Hai cảnh gắn trên hai revision khác nhau, chèn một đoạn ở đầu Chương: thứ tự không đổi.
-- [ ] Chương Lưu trữ hoặc `detached`: không có đơn vị nào của Chương đó, `index` vẫn liên tục, cảnh của nó vẫn đọc được qua `scene_get`.
-- [ ] Chương chỉ còn cảnh `cut`: là một đơn vị `chapter`.
-- [ ] Cảnh `cut`: không có trong `narrative_units`, có trong `scene_get`.
-- [ ] `scene_get` với 0 hoặc 501 ID: `input.invalid`; ID lạ vào `missing`.
-- [ ] `presence`: hàng `suggested`, `rejected` không trả; hàng của nhánh khác không trả; hai hàng `present` cùng cảnh (hai căn cứ) trả một lần.
-- [ ] `presence` trên hàng gắn cảnh 31 của Chương 3: trả `chapter_id` của Chương 3 và `scene_id` 31; hàng gắn Chương 2: `scene_id = null`.
-- [ ] Nhánh phụ đã tách (`context_kind = 'branch'`): ba phương thức đọc đúng dữ liệu của nhánh; ngữ cảnh `library`: `input.invalid` (`context_id`).
-- [ ] Chèn chữ ở đầu đoạn p2 giữa hai lần gắn hai cảnh vào p2: thứ tự theo `plan_sort_key`.
-- [ ] Chương 3 có cảnh 31, có hàng gắn Chương 3 và hàng gắn cảnh 31: `presence` ra Chương 3 rồi cảnh 31; hàng gắn cảnh `cut`: không trả.
-- [ ] `tl.lin` tắt: ba phương thức trả `contract.provider_off`.
+- [x] Dữ liệu của `gia/timeline.v1.json` dựng bằng ca dùng thật: ba phương thức trả kết quả trùng bản giả.
+- [x] Chương 1 có hai cảnh, neo Bản văn ở đoạn 5 và đoạn 2; Chương 2 chưa chia cảnh: thứ tự là cảnh (đoạn 2), cảnh (đoạn 5), Chương 2; `index` 1, 2, 3.
+- [x] Cảnh có phần 1 chỉ neo Dàn ý và phần 2 neo Bản văn ở Chương 3: cảnh thuộc Chương 3 theo phần 2.
+- [x] Cảnh chưa có bản văn: đứng sau mọi Chương khi không có cận; không trả khi có `from_chapter_id`.
+- [x] Cảnh có neo Bản văn `lost`: ở cuối Chương của Doc chứa neo.
+- [x] Hai revision: cảnh A gắn đoạn p2 ở revision 3; revision 4 dời p2 xuống sau p5 (neo A không đổi); cảnh B gắn p5 ở revision 4. Thứ tự là B rồi A (theo đầu làm việc).
+- [x] Chương có hai Doc (`position` 0 và 1): cảnh neo ở Doc `position` 1 đứng sau mọi cảnh neo ở Doc `position` 0.
+- [x] Hai cảnh gắn trên hai revision khác nhau, chèn một đoạn ở đầu Chương: thứ tự không đổi.
+- [x] Chương Lưu trữ hoặc `detached`: không có đơn vị nào của Chương đó, `index` vẫn liên tục, cảnh của nó vẫn đọc được qua `scene_get`.
+- [x] Chương chỉ còn cảnh `cut`: là một đơn vị `chapter`.
+- [x] Cảnh `cut`: không có trong `narrative_units`, có trong `scene_get`.
+- [x] `scene_get` với 0 hoặc 501 ID: `input.invalid`; ID lạ vào `missing`.
+- [x] `presence`: hàng `suggested`, `rejected` không trả; hàng của nhánh khác không trả; hai hàng `present` cùng cảnh (hai căn cứ) trả một lần.
+- [x] `presence` trên hàng gắn cảnh 31 của Chương 3: trả `chapter_id` của Chương 3 và `scene_id` 31; hàng gắn Chương 2: `scene_id = null`.
+- [x] Nhánh phụ đã tách (`context_kind = 'branch'`): ba phương thức đọc đúng dữ liệu của nhánh; ngữ cảnh `library`: `input.invalid` (`context_id`).
+- [ ] Chèn chữ ở đầu đoạn p2 giữa hai lần gắn hai cảnh vào p2: thứ tự theo `plan_sort_key` (để phiếu sau, Quyết định TL 21/12).
+- [ ] Chương 3 có cảnh 31, có hàng gắn Chương 3 và hàng gắn cảnh 31: `presence` ra Chương 3 rồi cảnh 31; hàng gắn cảnh `cut`: không trả (để phiếu sau, Quyết định TL 21/12).
+- [x] `tl.lin` tắt: ba phương thức trả `contract.provider_off`.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -88,3 +88,14 @@ Bên đọc Timeline (8B, 8C, 9, P-T07) gọi `TimelineProvider` trên kho thậ
 Lệnh Tauri (P-B43); thứ tự theo thời gian thế giới (M5); ghi `tl_mentions`; thay bản giả ở bộ thử của bên khác; đổi hợp đồng `timeline.v1`.
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 8/8 mục phiếu**, 1/1 mục Rust. Đọc thêm #489 để đối chiếu quyết định, SO_HUU và danh mục để kiểm phạm vi, mã, DDL N1/N2 để dựng nhánh và Doc, N3 `body.rs` và `anchor.rs` để lấy đầu làm việc, P-M21 và bộ thử Wiki để dựng neo và kiểm schema, JSON mẫu và schema để đối chiếu, khung Bàn giao và mẫu PR để nộp.
+- **Đã xong** ở `58190f3`. Ba phương thức dùng giao dịch của bên gọi. Cảnh xếp theo phần đầu có neo Bản văn, vị trí đoạn trên đầu làm việc và offset. Mỗi Doc giải nén một lần mỗi lượt. Liên kết cảnh nhận Chương từ cùng thứ tự kể. Ca mẫu thay UUID bằng ID thật. Trạng thái written, cut và liên kết được đặt bằng SQL vì chưa có ca dùng ghi.
+- **Kiểm** 12 ca đỏ với bản giả, xanh với kho thật, đối chiếu ba kết quả theo schema. Cận 0 và 501 là hồi quy. `quick_check.py` đạt 5/6, ca Tauri `late_marks_of_the_previous_doc_keep_their_times_after_a_doc_switch` trượt rồi đạt trong bộ đầy đủ. Dùng thư viện có sẵn vì setup thiếu sudo. Bộ đầy đủ đạt fmt, Clippy, cargo test (1.328 đạt, 3 bỏ qua), kiem_tra.py, kiem_hop_dong.py, mọi tools/check_*.py và pnpm check, lint, format:check.
+- **Còn mở** P-B43 phụ trách lệnh Tauri. Theo dõi CI trên PR #517.
+- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án**
+
+- Khi đã gắn lại, dùng lần gắn hiện hành. Neo ở bản dịch hoặc Doc ngoài Chương được coi là chưa có vị trí. Có giữ cách này không?
+- Với Chương đã chia cảnh, liên kết cả Chương đứng trước cảnh đầu. Bỏ liên kết tới đơn vị bị lọc khỏi thứ tự kể. Cận là Chương ẩn vẫn xác định khoảng theo vị trí trong nhánh. Có cần đổi không?

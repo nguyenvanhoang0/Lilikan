@@ -1,6 +1,7 @@
 use uuid::Uuid;
 
 mod parts;
+mod reader;
 mod volume_lifecycle;
 
 use super::*;
