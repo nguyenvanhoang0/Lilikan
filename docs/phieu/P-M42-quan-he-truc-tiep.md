@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-20 22:30 (UTC+07:00)
 - **Ảnh hưởng đến** các phiếu sau của 8A (gỡ quan hệ, gia phả và nơi chốn, cấp bậc, hợp đồng đọc Quan hệ, codec `m03_rel`), bước 9 (quan hệ có hiệu lực theo mốc), [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), 09 M3 §2 (câu khoảng tồn tại sửa 20/12).
-- **Bản sửa của** Không có. Sửa 21/12 theo báo cáo định kì 23:30 và 05:30: `max_side`, tối đa và vòng theo khoảng tồn tại, mỗi thái độ là một loại, mở rộng tạo loại và gieo loại mẫu, biên cuối Chương, đổi `calendar` ở cả bốn bảng. Phiếu 8A-1 của Kế hoạch đợt 4, viết 20/12 sau khi chủ dự án chốt Q2 (22:03): `rel_spans` là khoảng tồn tại của quan hệ, giá trị đổi theo mốc chỉ ở M7; thống nhất tên chế độ `world` (đổi `calendar` của `rel_spans`). Sửa 21/12 theo mô phỏng (nhóm 3): kiểm phạm vi hồ sơ qua `objects` trước `wiki.v1.profile_get`.
+- **Bản sửa của** Không có. Sửa 21/12 theo báo cáo định kì 23:30 và 05:30: `max_side`, tối đa và vòng theo khoảng tồn tại, mỗi thái độ là một loại, mở rộng tạo loại và gieo loại mẫu, biên cuối Chương, đổi `calendar` ở cả bốn bảng. Phiếu 8A-1 của Kế hoạch đợt 4, viết 20/12 sau khi chủ dự án chốt Q2 (22:03): `rel_spans` là khoảng tồn tại của quan hệ, giá trị đổi theo mốc chỉ ở M7; thống nhất tên chế độ `world` (đổi `calendar` của `rel_spans`). Sửa 21/12 theo mô phỏng (nhóm 3): kiểm phạm vi hồ sơ qua `objects` trước `wiki.v1.profile_get`. Sửa 21/12 theo mô phỏng #499 (nhóm 4): mục Chốt 21/12 ở Hợp đồng.
 
 - **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** L · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M03](P-M03-ho-17-khac-cho-loai-quan-he.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) đã gộp); **Mở khóa** 8A-2 đến 8A-6, 9-5 (Kế hoạch đợt 4)
@@ -71,6 +71,14 @@ Truyện A bật Quan hệ thì có sẵn bộ loại mẫu của đặc tả 30
 - Ca dùng (tên người làm đặt): gieo loại mẫu, tạo quan hệ (kèm khoảng), sửa (biến thể, ghi chú phạm vi, quan trọng), thêm, sửa, bỏ khoảng tồn tại, Lưu trữ và khôi phục, đọc một quan hệ, danh sách quan hệ của hồ sơ.
 - Cờ `secret`, `is_real`, `proposition_id` giữ giá trị mặc định ở phiếu này (lớp ai biết thuộc M7, M6).
 - Mã lý do lỗi mới (vòng, vượt số lượng) TL thêm vào `loi.toml` khi kế hoạch cần.
+
+**Chốt 21/12** (mô phỏng #499, chủ dự án đồng ý 09:03):
+
+- Quan hệ đã Lưu trữ không tính vào tối đa và không vào đồ thị kiểm vòng.
+- Loại vừa `directed = 0` vừa `half_edge = 1`: tạo loại trả `input.invalid`.
+- Gửi lại tạo quan hệ cùng `op_id` mà khác nội dung (đầu, loại, khoảng) trả `conflict.state`.
+- Khoảng có cả hai biên `world` thì phải có `start_world_min < end_world_min`, sai trả `input.invalid`.
+- Mã lý do lỗi (tự trỏ, vòng, vượt tối đa, sai loại hồ sơ, thiếu `tl.world`) do người làm liệt kê trong kế hoạch; TL thêm vào `loi.toml` trước khi viết mã.
 
 ## Miền hỗ trợ
 

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-20 21:05 (UTC+07:00)
 - **Ảnh hưởng đến** giao diện Tiến độ (P-B49, dự kiến), `lenh_nen_v0.toml` (mười lệnh `pub_*` thêm 20/12), [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md), [P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md), [P-M39](P-M39-tien-do-trung-gio-dang.md).
-- **Bản sửa của** Không có. Tách từ dự kiến P-B44 (17/12, «Hành trình viết và Tiến độ») khi viết 20/12 theo lệnh chủ dự án 20:56: Tiến độ chờ codec M9 theo quy tắc «codec gói trước lệnh ghi» (`phieu-viec.md`), Hành trình viết thì không. Sửa 21/12 theo báo cáo định kì 06:30: Req của `pub_record_list`, nhiều đích để phiếu Nâng cao. Sửa 21/12 theo mô phỏng #508 (nhóm 2): ngoại lệ `progress_id` ở `n2_library/progress.rs`, kiểu Req/Res riêng.
+- **Bản sửa của** Không có. Tách từ dự kiến P-B44 (17/12, «Hành trình viết và Tiến độ») khi viết 20/12 theo lệnh chủ dự án 20:56: Tiến độ chờ codec M9 theo quy tắc «codec gói trước lệnh ghi» (`phieu-viec.md`), Hành trình viết thì không. Sửa 21/12 theo báo cáo định kì 06:30: Req của `pub_record_list`, nhiều đích để phiếu Nâng cao. Sửa 21/12 theo mô phỏng #508 (nhóm 2): ngoại lệ `progress_id` ở `n2_library/progress.rs`, kiểu Req/Res riêng. Sửa 21/12 theo mô phỏng #508 (nhóm 4): mục Chốt 21/12 ở Hợp đồng.
 
 - **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M36](P-M36-codec-goi-tien-do-dang-ky.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (registry codec chung của adapter) ([P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md), [P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md), [P-M39](P-M39-tien-do-trung-gio-dang.md) đã gộp); **Mở khóa** P-B49 (dự kiến, cùng P-B44)
@@ -42,13 +42,18 @@ Từ giao diện (hoặc bộ thử adapter), tác giả tạo đích «Wattpad�
 - `pub_progress_get`: Req `{ context_id, language_tag, target_id }`; Res `ProgressSummary` bọc object.
 - Lỗi đi nguyên từ lõi (`input.invalid`, `notfound.object`, `module.off` khi tắt `lib.pub`, `conflict.state`).
 
+**Chốt 21/12** (mô phỏng #508, chủ dự án đồng ý 09:03):
+
+- `pub_readiness_revoke`, `pub_record_bind`: Req có `op_id` theo quy ước, không lưu; gọi lại khi đã thu hồi hoặc đã gắn trả lỗi theo lõi. `pub_target_rename`, `pub_target_default_set` vốn cho cùng kết quả khi gọi lại.
+- Tên trường Res: `{ target_id }` (`pub_target_create`), `{ target }` (`pub_target_default_get`, `null` khi chưa có), `{ progress_id }` (`pub_readiness_confirm`), `{ publication_id }` (`pub_record_add`), `{ publications }` (`pub_record_list`), `{ summary }` (`pub_progress_get`).
+- Phiếu giữ Hạng Thường; cách chống trùng đã chốt ở Phạm vi sửa nên bỏ bước nộp kế hoạch phiên đầu.
+
 ## Miền hỗ trợ
 
 MHT-02, MHT-06 (gửi lại).
 
 ## Tiến độ
 
-- [ ] Kế hoạch chống trùng cho ba lệnh tạo (phiên đầu)
 - [ ] Hàm lệnh và kiểu ở `commands.rs`, kiểu TS sinh
 - [ ] Mười lệnh ở adapter, đăng ký codec
 - [ ] Bộ thử adapter, Bàn giao

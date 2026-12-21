@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-20 21:05 (UTC+07:00)
 - **Ảnh hưởng đến** giao diện Hành trình viết (P-B49, dự kiến), `lenh_nen_v0.toml` (mười bốn lệnh `jour_*` thêm 20/12), [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md), [P-M31](P-M31-so-ghi-chu-ben-theo-phien.md).
-- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12) theo lệnh chủ dự án 20/12 20:56. Dự kiến cũ gộp Hành trình viết với Tiến độ; phần Tiến độ tách sang [P-B55](P-B55-lenh-tauri-tien-do.md) vì chờ codec M9, còn Hành trình viết ghi ở `journal.sqlite3` (đóng gói `tep_nhat_ky`) nên không chờ codec. Mục tiêu (P-M29) để phiếu lệnh sau. Sửa 21/12 theo báo cáo định kì 06:30: thứ tự ghim, lọc cột mốc theo phạm vi. Sửa 21/12 theo mô phỏng #495 (nhóm 2): chốt cột `op_id` cho ghi chú, hàm đọc `library_id` ở N2 và `state.rs`, kiểu Req/Res riêng.
+- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12) theo lệnh chủ dự án 20/12 20:56. Dự kiến cũ gộp Hành trình viết với Tiến độ; phần Tiến độ tách sang [P-B55](P-B55-lenh-tauri-tien-do.md) vì chờ codec M9, còn Hành trình viết ghi ở `journal.sqlite3` (đóng gói `tep_nhat_ky`) nên không chờ codec. Mục tiêu (P-M29) để phiếu lệnh sau. Sửa 21/12 theo báo cáo định kì 06:30: thứ tự ghim, lọc cột mốc theo phạm vi. Sửa 21/12 theo mô phỏng #495 (nhóm 2): chốt cột `op_id` cho ghi chú, hàm đọc `library_id` ở N2 và `state.rs`, kiểu Req/Res riêng. Sửa 21/12 theo mô phỏng #495 (nhóm 4): mục Chốt 21/12 ở Hợp đồng.
 
 - **Làn** B · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md), [P-M31](P-M31-so-ghi-chu-ben-theo-phien.md), [P-C17](P-C17-tong-phien-da-chot-va-do-phu.md) đã gộp); **Mở khóa** P-B49 (dự kiến, cùng P-B55)
@@ -42,6 +42,11 @@ Từ giao diện (hoặc bộ thử adapter), tác giả xem phiên viết tuầ
 - `jour_session_list`: Req `{ from_day, through_day, filter }` (`filter` gắn thẻ ngoài: `all`, `{story: id}`, `{standalone: doc_id}`); Res `{ sessions }`.
 - Sửa, đổi tên, ẩn, ghim: lõi không lưu `op_id`, gửi lại cho cùng kết quả.
 - Lỗi đi nguyên từ lõi (`input.invalid`, `notfound.object`, `conflict.state` kèm `detail = "jour.goal"` khi Hành trình tắt).
+
+**Chốt 21/12** (mô phỏng #495, chủ dự án đồng ý 09:03):
+
+- `jour_session_list` kiểm `from_day`, `through_day` đúng dạng `YYYY-MM-DD`, sai trả `input.invalid`. `sort`, `note_no` vượt `MAX_SAFE_INTEGER` (MHT-01) trả `input.invalid`.
+- Ca lỗi của `jour_milestone_list`, `jour_pin_list`, `jour_pin_remove`: kho chưa mở (lỗi phiên của adapter) hoặc ID lạ (`notfound.object`).
 
 ## Miền hỗ trợ
 
