@@ -36,6 +36,7 @@ mod incident;
 
 mod package_jobs;
 mod search;
+mod wiki;
 pub(crate) use package_jobs::finish;
 
 #[cfg(windows)]

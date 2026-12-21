@@ -15,6 +15,7 @@ mod state;
 #[cfg(test)]
 mod tests;
 mod vault;
+mod wiki;
 mod window_recovery;
 
 use std::{num::NonZeroUsize, path::PathBuf, time::Instant};
@@ -79,6 +80,17 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         import_export::vault_import,
         library::lib_shelf_list,
         library::lib_story_create,
+        wiki::wiki_profile_create,
+        wiki::wiki_profile_get,
+        wiki::wiki_profile_list,
+        wiki::wiki_profile_find,
+        wiki::wiki_profile_rename,
+        wiki::wiki_profile_types_set,
+        wiki::wiki_profile_archive,
+        wiki::wiki_profile_restore,
+        wiki::wiki_alias_add,
+        wiki::wiki_alias_edit,
+        wiki::wiki_alias_remove,
         journey::jour_session_list,
         journey::jour_note_list,
         journey::jour_note_add,

@@ -1,0 +1,102 @@
+//! Lệnh hồ sơ Wiki trên kho của phiên hiện tại.
+use crate::state::{AppState, utc_now_ms};
+use lilikan_core::{
+    common::error::AppError,
+    modules::m02_wiki::commands::{
+        self, WikiAliasAddReq, WikiAliasAddRes, WikiAliasEditReq, WikiAliasEditRes,
+        WikiAliasRemoveReq, WikiAliasRemoveRes, WikiProfileArchiveReq, WikiProfileArchiveRes,
+        WikiProfileCreateReq, WikiProfileCreateRes, WikiProfileFindReq, WikiProfileFindRes,
+        WikiProfileGetReq, WikiProfileGetRes, WikiProfileListReq, WikiProfileListRes,
+        WikiProfileRenameReq, WikiProfileRenameRes, WikiProfileRestoreReq, WikiProfileRestoreRes,
+        WikiProfileTypesSetReq, WikiProfileTypesSetRes,
+    },
+};
+use tauri::State;
+
+#[tauri::command]
+pub(crate) fn wiki_profile_create(
+    state: State<'_, AppState>,
+    req: WikiProfileCreateReq,
+) -> Result<WikiProfileCreateRes, AppError> {
+    commands::wiki_profile_create(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_profile_get(
+    state: State<'_, AppState>,
+    req: WikiProfileGetReq,
+) -> Result<WikiProfileGetRes, AppError> {
+    commands::wiki_profile_get(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_profile_list(
+    state: State<'_, AppState>,
+    req: WikiProfileListReq,
+) -> Result<WikiProfileListRes, AppError> {
+    commands::wiki_profile_list(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_profile_find(
+    state: State<'_, AppState>,
+    req: WikiProfileFindReq,
+) -> Result<WikiProfileFindRes, AppError> {
+    commands::wiki_profile_find(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_profile_rename(
+    state: State<'_, AppState>,
+    req: WikiProfileRenameReq,
+) -> Result<WikiProfileRenameRes, AppError> {
+    commands::wiki_profile_rename(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_profile_types_set(
+    state: State<'_, AppState>,
+    req: WikiProfileTypesSetReq,
+) -> Result<WikiProfileTypesSetRes, AppError> {
+    commands::wiki_profile_types_set(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_alias_add(
+    state: State<'_, AppState>,
+    req: WikiAliasAddReq,
+) -> Result<WikiAliasAddRes, AppError> {
+    commands::wiki_alias_add(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_alias_edit(
+    state: State<'_, AppState>,
+    req: WikiAliasEditReq,
+) -> Result<WikiAliasEditRes, AppError> {
+    commands::wiki_alias_edit(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_alias_remove(
+    state: State<'_, AppState>,
+    req: WikiAliasRemoveReq,
+) -> Result<WikiAliasRemoveRes, AppError> {
+    commands::wiki_alias_remove(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_profile_archive(
+    state: State<'_, AppState>,
+    req: WikiProfileArchiveReq,
+) -> Result<WikiProfileArchiveRes, AppError> {
+    commands::wiki_profile_archive(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_profile_restore(
+    state: State<'_, AppState>,
+    req: WikiProfileRestoreReq,
+) -> Result<WikiProfileRestoreRes, AppError> {
+    commands::wiki_profile_restore(&state.session()?.vault, req, utc_now_ms()?)
+}

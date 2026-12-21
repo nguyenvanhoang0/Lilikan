@@ -54,17 +54,17 @@ MHT-02, MHT-06 (gửi lại).
 
 ## Tiến độ
 
-- [ ] Hàm lệnh và kiểu ở `commands.rs`, kiểu TS sinh
-- [ ] Mười một lệnh ở adapter
+- [x] Hàm lệnh và kiểu ở `commands.rs`, kiểu TS sinh
+- [x] Mười một lệnh ở adapter
 - [ ] Bộ thử adapter, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu chạy qua lệnh, kết quả khớp ca dùng lõi.
-- [ ] Mỗi lệnh có một ca thành công và một ca lỗi đi nguyên mã lõi.
-- [ ] `wiki_profile_list` qua 3 trang `limit = 2`: không lặp, không sót.
-- [ ] `wiki_profile_find` với «hanh nhi» ra hồ sơ Hạnh qua bí danh; `text` rỗng: lỗi đi nguyên từ `find_by_name`.
-- [ ] Sao lưu rồi phục hồi qua adapter giữ hồ sơ, tên, bí danh.
+- [x] Ca ở Mục tiêu chạy qua lệnh, kết quả khớp ca dùng lõi.
+- [x] Mỗi lệnh có một ca thành công và một ca lỗi đi nguyên mã lõi.
+- [x] `wiki_profile_list` qua 3 trang `limit = 2`: không lặp, không sót.
+- [x] `wiki_profile_find` với «hanh nhi» ra hồ sơ Hạnh qua bí danh; `text` rỗng: lỗi đi nguyên từ `find_by_name`.
+- [x] Sao lưu rồi phục hồi qua adapter giữ hồ sơ, tên, bí danh.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
