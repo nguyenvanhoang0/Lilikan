@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-18 10:40 (UTC+07:00)
 - **Ảnh hưởng đến** màn của [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md), cầu `app/src/lib/bridge/`, adapter sao lưu của [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md).
-- **Bản sửa của** Không có. Dự kiến từ kế hoạch đợt 2 (09/12), viết 18/12. Sửa 20/12 theo mô phỏng [#446](https://github.com/nguyenvanhoang0/Lilikan/pull/446), chủ dự án đồng ý 10:55 (mục Chốt 20/12).
+- **Bản sửa của** Không có. Dự kiến từ kế hoạch đợt 2 (09/12), viết 18/12. Sửa 20/12 theo mô phỏng [#446](https://github.com/nguyenvanhoang0/Lilikan/pull/446), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo mô phỏng #502: chỗ hở của `backup-text.ts` (tham số `{module}`, tên mô-đun, bảng tiền tố, nút khi phục hồi). Sửa 21/12 theo mô phỏng #502 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo báo cáo định kì 09:30: bảng `ideas` vào bảng tiền tố.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md), [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md), [P-A35](P-A35-gio-cong-bo-the-he-sao-luu.md), [P-A40](P-A40-loi-thieu-codec-co-ly-do.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) đã gộp 21/12 #279; [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md), [P-A35](P-A35-gio-cong-bo-the-he-sao-luu.md), [P-A40](P-A40-loi-thieu-codec-co-ly-do.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B28`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**6 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B28`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,6 +18,7 @@
 | 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 33–41 | 33–41 | 458 |
 | 4 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | Thẻ việc nền | 231–254 | 164 |
 | 5 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | Bảng lỗi | 255–275 | 350 |
+| 6 | `app/src/lib/features/settings/backup-text.ts` | dòng 1–130 | 1–130 | 448 |
 
 ## Mục tiêu
 
@@ -25,7 +26,13 @@ Màn Cài đặt › Dữ liệu chạy trên lệnh thật: Sao lưu ngay tạo
 
 ## Phạm vi sửa
 
-`app/src/lib/bridge/` (thay cầu mẫu bằng lệnh sinh), `app/src/app/` phần màn của P-B26 chỉ khi cần đổi chỗ gọi, `app/src/lib/features/settings/`, `app/src/lib/i18n/vi.json` (tên mô-đun nếu thiếu), `src-tauri/src/` phần sao lưu chỉ để truyền `published_utc_ms` của P-A35 ra Res.
+`app/src/lib/bridge/` (thay cầu mẫu bằng lệnh sinh), `app/src/app/` phần màn của P-B26 chỉ khi cần đổi chỗ gọi, `app/src/lib/features/settings/`, `app/src/lib/i18n/vi.json` (tên mô-đun nếu thiếu), `src-tauri/src/` phần sao lưu chỉ để truyền `published_utc_ms` của P-A35 ra Res (P-B24 đã truyền ở `VaultBackupGeneration`, nên thường không cần sửa). Ngoại lệ có tên (TL 21/12, chủ dự án đồng ý 17:44): P-B24 chỉ nối `cfg_local_set`, nên phiếu này thêm lệnh `cfg_local_get` ở `src-tauri/src/configuration.rs` (một hàm gọi `n6_framework::configuration::cfg_local_get`, khuôn `cfg_local_set` cùng tệp), đăng ký ở `register_commands` của `src-tauri/src/main.rs`, và kiểu sinh của lệnh này ở `app/src/lib/types/gen/` (bản do `cargo test` sinh lại).
+
+## Điểm nối
+
+- [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (#279) → lệnh đã đăng ký ở `register_commands` (`src-tauri/src/main.rs`): `vault_backup_now`, `vault_backup_list` (`src-tauri/src/backup/manual.rs`, Res `VaultBackupGeneration` có `published_utc_ms`), `vault_backup_restore`, `vault_folder_relink`, `vault_rebuild_folder` (`src-tauri/src/backup.rs`), `vault_job_status`, `vault_job_cancel` (`src-tauri/src/jobs.rs`), `cfg_local_set` (`src-tauri/src/configuration.rs`). Chữ ký TS ở `app/src/lib/bridge/gen/commands.ts`, kiểu ở `app/src/lib/types/gen/Vault*.ts`. Bộ thử adapter làm khuôn: `src-tauri/src/tests/package_jobs/backup.rs`.
+- [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md) → cầu mẫu cần thay: `app/src/lib/bridge/backup-commands.ts`, `sample-backup.ts`; màn ở `app/src/lib/features/settings/`.
+- `cfg_local_get` lõi: `foundation/n6_framework/configuration/local.rs` (`cfg_local_get(vault, CfgLocalGetReq)`).
 
 ## Hợp đồng
 
@@ -39,7 +46,12 @@ Màn Cài đặt › Dữ liệu chạy trên lệnh thật: Sao lưu ngay tạo
 - `policy_version`, `config_version` và lưu `backup.destination` sau khi hộp chọn trả thư mục hợp lệ là việc của adapter P-B24 (Quyết định TL trên #279); giao diện gửi `destination: null` khi thiết lập rỗng.
 - `backup.destination` rỗng: giao diện không gọi `vault_backup_list` (coi như chưa có thế hệ); danh sách Truyện ở luồng thật lấy từ `lib_shelf_list`, không từ cầu mẫu.
 - Mở hộp chọn qua `pickVaultFolder()` (`app/src/lib/bridge/vault.ts`), không gọi thẳng wrapper sinh của `vault_folder_pick` (chữ ký lệch, ghi cho phiếu dọn sau).
-- Thiếu codec: câu `loi.io.unreadable.missing_codec` (TL thêm vào `vi.json` 20/12) với `{module}` là tên mô-đun dịch qua `t()` từ `field`; thẻ chỉ có nút Đóng, không Thử lại, không «Chọn gói khác…».
+- Thiếu codec: câu `loi.io.unreadable.missing_codec` (TL thêm vào `vi.json` 20/12) với `{module}` là tên mô-đun dịch qua `t()` từ `field`; thẻ chỉ có nút Đóng, không Thử lại, không «Chọn gói khác…». **Sửa 20/12 19:26:** `reason_key = unsupported_table` (P-M38, P-M36: `field` là tên bảng) dùng cùng câu `missing_codec`, tên mô-đun suy từ chủ của bảng trong `so_chu_so_huu.toml` (`tr_terms` → `m10_tr`, `pub_*` → `m09_pub`); `missing_record` (P-A40) dùng câu chung của `io.unreadable`, không Thử lại.
+- **Chỗ hở trong mã hiện có** (sửa 21/12, mô phỏng #502), làm trong phiếu này: (1) `backupError` (`backup-text.ts`) gọi `t()` cho `missing_codec` không truyền `{ module }`, nên câu hiện nguyên chữ `{module}`; truyền tên mô-đun đã dịch. (2) Tên mô-đun lấy khóa `module.<mã>` trong `vi.json` (thêm nếu thiếu), chữ theo `[mo_dun]` của `danh_muc_ma.toml` («Ý tưởng»…«Đối chiếu bản dịch»), không hiện mã `m10_tr` hay «M10». (3) `unsupported_table` đổi tên bảng ra mô-đun bằng bảng tiền tố tĩnh trong `backup-text.ts` (`idea_` và bảng `ideas` → `m01_idea` … `tr_` → `m10_tr`, theo `so_chu_so_huu.toml`; tên bảng chính không theo tiền tố thì ghi riêng); tiền tố lạ dùng câu chung `loi.io.unreadable`, không in tên bảng. (4) Nhiều mục trong `fields[]` thì gom tên mô-đun không trùng, nối bằng dấu phẩy. (5) Ba lý do `missing_codec`, `unsupported_table`, `missing_record` chỉ có nút Đóng **kể cả khi đang phục hồi** (`restoring = true` hiện trả nút «Chọn bản khác…»).
+
+**Chốt 21/12** (mô phỏng #502, chủ dự án đồng ý 09:03):
+
+- Một câu `loi.io.unreadable.missing_codec` dùng cho cả sao lưu và phục hồi, chỉ nút Đóng. `vault_backup_now` gửi `destination: null` hoặc bỏ khóa khi rỗng đều được, theo chữ ký của P-B24 khi gộp.
 
 ## Miền hỗ trợ
 
@@ -58,6 +70,8 @@ Chỉ các mã MHT (MHT-02, MHT-05, MHT-06).
 - [ ] Thẻ sao lưu hiện giờ công bố của thế hệ hiện hành từ `vault_backup_list`, không dùng giờ máy lúc bấm.
 - [ ] Thẻ việc nền hỏi `vault_job_status` mỗi 500 ms khi đang hiện; việc xong hoặc thẻ đóng thì ngừng hỏi (đếm lần gọi bằng đồng hồ giả P-B19).
 - [ ] Hủy trả `cancelled = false`: thẻ giữ tiến độ đang có, không báo lỗi.
+- [ ] Lõi trả `missing_codec` cho `m01_idea`: thẻ hiện câu nêu tên Ý tưởng, chỉ có nút Đóng; `unsupported_table` với `field = tr_terms`: câu nêu tên «Đối chiếu bản dịch», không hiện chuỗi `tr_terms`; `missing_record`: câu chung, không Thử lại (cầu mẫu).
+- [ ] `unsupported_table` với `field = ideas`: câu nêu tên Ý tưởng.
 - [ ] **Người kiểm:** trên Windows, sao lưu ra thư mục mới, đóng mở ứng dụng, thẻ vẫn hiện đúng giờ; phục hồi vào thư mục trống mở được kho mới.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

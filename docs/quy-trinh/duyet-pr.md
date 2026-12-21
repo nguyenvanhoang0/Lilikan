@@ -154,6 +154,7 @@ Quyết định 08/12, sau thống kê số vòng của 39 phiếu đợt đầu
 Trước mỗi vòng, kể cả vòng 1: kiểm điều kiện bằng `python3 tools/check_phieu_doc.py --gate duyet-1|duyet-2 <mã-phiếu> <số PR>` trên nhánh của PR (08/12, [mục lục theo bước](muc-luc-doc-theo-buoc.md) Bước 0). Còn điều kiện DỪNG thì không đọc tài liệu, không viết báo cáo, không tính vòng.
 
 1. **Vòng 1** duyệt đủ danh sách ở độ sâu theo hạng, báo mọi lỗi một lần, mỗi lỗi ghi mức. Câu hỏi về đặc tả hoặc miền ghi riêng ở mục **Câu hỏi cho chủ dự án**, để chủ dự án trả lời song song lúc người làm sửa, không chờ vòng 3.
+1b. **Yêu cầu thêm sau khi PR mở.** Điểm TL thêm vào phiếu trên `main` hay qua Quyết định TL sau khi PR đã mở chỉ là lỗi của vòng duyệt khi Quyết định TL xếp điểm đó vào «làm ngay ở vòng này». Không có xếp loại thì người duyệt ghi vào **Câu hỏi cho chủ dự án**, không chấm Cần sửa vì điểm đó ([phieu-viec.md](phieu-viec.md), Sửa phiếu song song với người làm; 21/12).
 2. **Từ vòng 2**: kiểm các lỗi Chặn của vòng trước đã sửa chưa, và chỉ xem phần đã đổi (`git diff <commit đã duyệt>..HEAD`), ở độ sâu đã dùng ở vòng 1. Không nêu góp ý mới về mã không đổi, trừ lỗi Chặn có bằng chứng.
 3. **Người làm phản biện được**: không đồng ý thì trả lời kèm lý do; hai bên giữ ý thì chủ dự án chốt, quyết định ghi vào tài liệu sở hữu hành vi để không hỏi lại.
 4. **Chạm giới hạn của hạng mà vẫn còn lỗi Chặn có bằng chứng** (hoặc dừng sớm): dừng vá. Hướng mặc định theo hạng ở bảng trên; chủ dự án chọn và ghi vào ghi chú phiếu, dùng bảng nguyên nhân dưới:

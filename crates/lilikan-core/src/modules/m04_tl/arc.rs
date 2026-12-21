@@ -34,7 +34,7 @@ impl ArcTarget {
     }
 }
 
-/// Tạo Arc. Gửi lại cùng `op_id` trả ID đã cấp. Trả `conflict.state`
+/// Tạo Arc. Gửi lại cùng `op_id` trả ID đã cấp. Trả `module.off`
 /// khi `tl.lin` tắt.
 pub fn create_arc(
     vault: &Vault,
@@ -55,7 +55,7 @@ pub fn create_arc(
 }
 
 /// Đổi tên và màu Arc trong ngữ cảnh. Trả `notfound.object` khi thiếu Arc,
-/// `conflict.state` khi `tl.lin` tắt.
+/// `module.off` khi `tl.lin` tắt.
 pub fn update_arc(
     vault: &Vault,
     context_id: ContextId,
@@ -79,7 +79,7 @@ pub fn update_arc(
 
 /// Gắn cảnh hoặc Chương cùng ngữ cảnh, bỏ qua cặp đã có.
 /// Trả `input.invalid` khi đích sai ngữ cảnh hoặc không còn hiện diện,
-/// `notfound.object` khi thiếu Arc, `conflict.state` khi `tl.lin` tắt.
+/// `notfound.object` khi thiếu Arc, `module.off` khi `tl.lin` tắt.
 pub fn add_arc_member(
     vault: &Vault,
     context_id: ContextId,
@@ -121,7 +121,7 @@ pub fn add_arc_member(
 }
 
 /// Gỡ cặp thành viên khỏi Arc, kể cả sau khi đích vào Lưu trữ.
-/// Trả `notfound.object` khi thiếu Arc, `conflict.state` khi `tl.lin` tắt.
+/// Trả `notfound.object` khi thiếu Arc, `module.off` khi `tl.lin` tắt.
 pub fn remove_arc_member(
     vault: &Vault,
     context_id: ContextId,

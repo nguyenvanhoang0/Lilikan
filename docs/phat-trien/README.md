@@ -44,6 +44,7 @@
 | 14/12/2026 17:05 | [Báo cáo thảo luận Wiki linh hoạt ngoài phiếu](Lilikan-Bao-cao-Wiki-linh-hoat-thao-luan-ngoai-phieu-2026-12-14.md) | Báo cáo của Nam Nguyễn và Benny, chép từ bản Word, giữ nội dung. Đề xuất, không phải quyết định; có phần nhận xét của TL. |
 | 14/12/2026 22:30 | [Báo cáo thảo luận Wiki và chuyển đổi ý tưởng ngoài phiếu](Lilikan-Bao-cao-Wiki-va-chuyen-doi-y-tuong-thao-luan-ngoai-phieu-2026-12-14.md) | Báo cáo nghiên cứu do chủ dự án gửi, giữ nội dung. Đề xuất; phần «Nhận xét TL và kết quả» ghi mục nào đã vào hợp đồng. |
 | 14/12/2026 22:40 | [Báo cáo thảo luận Tìm kiếm và khai thác dữ liệu ngoài phiếu](Lilikan-Bao-cao-Tim-kiem-va-khai-thac-du-lieu-thao-luan-ngoai-phieu-2026-12-14.md) | Báo cáo nghiên cứu do chủ dự án gửi, giữ nội dung. Đề xuất; phần «Nhận xét TL và kết quả» ghi mục nào đã vào hợp đồng. |
+| 20/12/2026 22:15 | [Kế hoạch đợt 4](Lilikan-Ke-hoach-dot-4-2026-12-20.md) | Chia phiếu tạm cho 8A M3, 8B M5, 8C M6, 9 M7; bốn chỗ chờ chủ dự án chọn (lượt mệnh đề, hiệu lực quan hệ, DDL M7, `line_id`); P-M40 đã viết. |
 
 ## Nguồn đang áp dụng
 

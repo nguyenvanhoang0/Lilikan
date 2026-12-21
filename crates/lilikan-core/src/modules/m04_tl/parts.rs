@@ -30,9 +30,19 @@ impl Role {
     }
 }
 /// Nguyên nhân do bên dò neo báo về.
+#[derive(Clone, Copy)]
 pub enum Problem {
     Lost,
     Ambiguous,
+}
+
+impl Problem {
+    fn code(self) -> &'static str {
+        match self {
+            Self::Lost => "lost",
+            Self::Ambiguous => "ambiguous",
+        }
+    }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 /// Định danh phần trong ngữ cảnh.
@@ -175,7 +185,9 @@ fn require_closed(tx: &Transaction, k: PartKey) -> Result<(), AppError> {
     Ok(())
 }
 use super::{TimelineKey, scene::part_scene};
+mod anchor_save;
 mod splitting;
+pub use anchor_save::TimelineAnchorSave;
 pub use splitting::split;
 
 fn editable(tx: &Transaction, k: PartKey) -> Result<ScenePart, AppError> {
@@ -184,7 +196,7 @@ fn editable(tx: &Transaction, k: PartKey) -> Result<ScenePart, AppError> {
     Ok(p)
 }
 
-/// Thêm phần cuối cảnh. Vùng hoặc ngữ cảnh sai trả input.invalid, tắt tính năng trả conflict.state.
+/// Thêm phần cuối cảnh. Vùng hoặc ngữ cảnh sai trả input.invalid, tắt tính năng trả module.off.
 pub fn append(
     tx: &Transaction,
     context: ContextId,

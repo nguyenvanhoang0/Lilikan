@@ -17,7 +17,7 @@ use super::{
 };
 
 /// Lưu trữ ý và Doc nội dung cùng lượt để Doc không còn xuất hiện trong kết quả tìm đang hoạt động.
-/// Tính năng tắt trả `conflict.state`. Trả lại kết quả cũ nếu gửi lại cùng lượt.
+/// Tính năng tắt trả `module.off`. Trả lại kết quả cũ nếu gửi lại cùng lượt.
 pub fn archive_idea(vault: &Vault, request: &ArchiveOperation<'_>) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
         let target = idea_target(tx, request.root_object_id)?;
@@ -27,7 +27,7 @@ pub fn archive_idea(vault: &Vault, request: &ArchiveOperation<'_>) -> Result<(),
     })
 }
 
-/// Khôi phục cùng lượt Lưu trữ, giữ ID, Doc và liên kết tag. Tính năng tắt trả `conflict.state`.
+/// Khôi phục cùng lượt Lưu trữ, giữ ID, Doc và liên kết tag. Tính năng tắt trả `module.off`.
 pub fn restore_idea(vault: &Vault, request: &ArchiveOperation<'_>) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
         let target = idea_target(tx, request.root_object_id)?;
@@ -37,7 +37,7 @@ pub fn restore_idea(vault: &Vault, request: &ArchiveOperation<'_>) -> Result<(),
 }
 
 /// Đổi vòng đời của ý đang hoạt động. Mã lạ trả `input.invalid`. Ý Lưu trữ
-/// hoặc tắt `idea.review` trả `conflict.state`. Gửi lại cùng giá trị giữ nguyên mốc sửa.
+/// trả `conflict.state`, tắt `idea.review` trả `module.off`. Gửi lại cùng giá trị giữ nguyên mốc sửa.
 pub fn set_idea_lifecycle(
     vault: &Vault,
     op_id: OpId,
