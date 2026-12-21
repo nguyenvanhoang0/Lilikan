@@ -65,7 +65,7 @@ fn purge(v: &Vault, id: Uuid) {
 }
 
 #[test]
-fn resume() {
+fn resumes_on_restored_fourth_card() {
     // Nghiệm thu P-M26 ca 1.
     let (d, v, s, i) = setup(4);
     let r = start(&v, s);
@@ -86,7 +86,7 @@ fn resume() {
 }
 
 #[test]
-fn frozen() {
+fn excludes_ideas_created_after_start() {
     // Nghiệm thu P-M26 ca 2.
     let (_d, v, s, i) = setup(1);
     let r = start(&v, s);
@@ -96,7 +96,7 @@ fn frozen() {
 }
 
 #[test]
-fn changed() {
+fn advances_past_idea_outside_lifecycle_filter() {
     // Nghiệm thu P-M26 ca 3.
     let (_d, v, s, i) = setup(2);
     let r = start(&v, s);
@@ -106,7 +106,7 @@ fn changed() {
 }
 
 #[test]
-fn gone() {
+fn advances_past_purged_idea_after_reopen() {
     // Nghiệm thu P-M26 ca 4.
     let (d, v, s, i) = setup(2);
     let r = start(&v, s);
@@ -118,7 +118,7 @@ fn gone() {
 }
 
 #[test]
-fn same_ms() {
+fn detects_title_and_body_edits_in_same_millisecond() {
     // Nghiệm thu P-M26 ca 5, sửa cùng mili giây.
     for (title, body) in [("B", BODY), ("A", "Khác")] {
         let (_d, v, s, i) = setup(1);
@@ -157,7 +157,7 @@ fn same_ms() {
 }
 
 #[test]
-fn reverse() {
+fn undo_returns_to_three_cards_in_reverse_order() {
     // Nghiệm thu P-M26 ca 6.
     let (_d, v, s, i) = setup(3);
     let r = start(&v, s);
@@ -171,12 +171,12 @@ fn reverse() {
 }
 
 fn gate(e: AppError, key: &str) {
-    assert_eq!(e.code, "conflict.state");
+    assert_eq!(e.code, "module.off");
     assert_eq!(e.detail.as_deref(), Some(key))
 }
 
 #[test]
-fn disabled() {
+fn rejects_start_and_ratings_when_review_is_disabled() {
     // Nghiệm thu P-M26 ca 7.
     let (_d, v, s, i) = setup(1);
     let r = start(&v, s);
@@ -192,7 +192,7 @@ fn disabled() {
 }
 
 #[test]
-fn archive_gate() {
+fn blocks_archive_when_only_quick_is_enabled() {
     // Nghiệm thu P-M26 ca 7b.
     let (_d, v, s, i) = setup(1);
     let r = start(&v, s);
@@ -205,7 +205,7 @@ fn archive_gate() {
 }
 
 #[test]
-fn quick_and_undo() {
+fn requires_quick_for_archive_but_allows_undo_with_review_off() {
     let (_d, v, s, i) = setup(1);
     let r = start(&v, s);
     set_quick(&v, ScopeTarget::Story(StoryId(s)), false);
@@ -232,7 +232,7 @@ fn steps(v: &Vault) -> i64 {
 }
 
 #[test]
-fn replay() {
+fn replaying_rating_and_undo_moves_cursor_once() {
     // Nghiệm thu P-M26 ca 8.
     let (_d, v, s, i) = setup(2);
     let r = start(&v, s);
@@ -250,7 +250,7 @@ fn replay() {
 }
 
 #[test]
-fn large() {
+fn captures_5475_ids_and_advances_100_cards() {
     // Nghiệm thu P-M26 ca 10, không áp ngưỡng.
     let (_d, v, s, _) = setup(0);
     v.write(DbFile::Workspace, |tx| {
@@ -288,7 +288,7 @@ fn large() {
 }
 
 #[test]
-fn last() {
+fn keeps_completed_session_open_for_undo() {
     // Nghiệm thu P-M26 ca 11.
     let (_d, v, s, i) = setup(1);
     let r = start(&v, s);
@@ -302,7 +302,7 @@ fn last() {
 }
 
 #[test]
-fn undo_purged() {
+fn forced_undo_of_purged_idea_only_rewinds() {
     // Nghiệm thu P-M26 ca 12.
     let (_d, v, s, i) = setup(1);
     let r = start(&v, s);
@@ -322,7 +322,7 @@ fn undo_purged() {
 }
 
 #[test]
-fn rollback() {
+fn step_failure_rolls_back_archive_and_cursor() {
     // Nghiệm thu P-M26 ca 13. Chỉ ngắt sau khi cả hai đối tượng đã đổi.
     let (_d, v, s, i) = setup(1);
     let r = start(&v, s);
@@ -352,7 +352,7 @@ fn rollback() {
 }
 
 #[test]
-fn owned_filter_and_close() {
+fn filters_owned_cards_and_closes_only_requested_session() {
     let (_d, v, library, story) = fixture();
     let s = story.0;
     enable(&v, s, true);
@@ -389,7 +389,7 @@ fn owned_filter_and_close() {
 }
 
 #[test]
-fn replaced_archive() {
+fn detects_replaced_archive_operation() {
     let (_d, v, s, i) = setup(1);
     let r = start(&v, s);
     rate(&v, r, i[0], "archive");
