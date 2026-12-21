@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-18 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu và nhập gói có cảnh, lệnh Timeline (P-B43, chờ phiếu này), [P-M21](P-M21-timeline-phan-canh-co-neo.md).
-- **Bản sửa của** Không có. Sửa 19/12 theo [mô phỏng #411](https://github.com/nguyenvanhoang0/Lilikan/pull/411) (chủ dự án đồng ý 14:04): kiểm neo ở `load`, bản ghi tự đủ, ca 7 hai tầng mã lỗi, ca 8, `document_ids`, mục lục N1. Mở theo lượt kiểm 20:30 18/12 (🔴 sao lưu thất bại khi Truyện có cảnh: chưa có codec M4), chủ dự án đồng ý 22:23. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#445](https://github.com/nguyenvanhoang0/Lilikan/pull/445), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–11:30 (#409), chủ dự án đồng ý 18:51 (mục Chốt 20/12 tối). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26.
+- **Bản sửa của** Không có. Sửa 19/12 theo [mô phỏng #411](https://github.com/nguyenvanhoang0/Lilikan/pull/411) (chủ dự án đồng ý 14:04): kiểm neo ở `load`, bản ghi tự đủ, ca 7 hai tầng mã lỗi, ca 8, `document_ids`, mục lục N1. Mở theo lượt kiểm 20:30 18/12 (🔴 sao lưu thất bại khi Truyện có cảnh: chưa có codec M4), chủ dự án đồng ý 22:23. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#445](https://github.com/nguyenvanhoang0/Lilikan/pull/445), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–11:30 (#409), chủ dự án đồng ý 18:51 (mục Chốt 20/12 tối). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo mô phỏng #490: hàng Có mặt gắn Chương thành bản ghi riêng; hàng Cần gắn lại đã xử lý không chèn lại.
 
 - **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) (cha giống con khác, tham chiếu lồng) ([P-M34](P-M34-codec-goi-wiki.md) đã gộp 20/12 #399, [P-A44](P-A44-doi-tuong-ngoai-goi-khi-nap.md) đã gộp 20/12 #464, [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md) đã gộp, [P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-A32](P-A32-diem-noi-vong-doi-quyen.md) đã gộp); **Mở khóa** P-B43 (dự kiến)
@@ -58,6 +58,8 @@ Truyện A có Timeline chính, Quyển 1 có hai cảnh dự kiến (một có 
 | 9 | Nhập gói Truyện A vào kho có Chương 1 sửa khác, chọn «Giữ bản ở máy»; neo có ở kho | cảnh nạp đủ; phần cảnh của Chương 1 trỏ lần gắn của kho, việc `lost` mở |
 | 9b | Như ca 9, neo chỉ có trong gói | phần cảnh nạp không neo, giữ mô tả; một việc `anchor_relink` trỏ cảnh; nhập lại lần nữa không thêm việc |
 | 9c | Như ca 9, nhập lại cùng gói lần nữa | vẫn một việc `lost`, neo không thêm lần gắn `lost` |
+| 9d | Như ca 9c, nhưng tác giả đã xử lý việc `lost` trước khi nhập lại | không lỗi khóa `UNIQUE`; việc giữ trạng thái đã xử lý, không mở việc mới |
+| 9e | Truyện có hàng Có mặt gắn Chương 2 (chưa chia cảnh); sao lưu rồi phục hồi | hàng còn, cùng ID, `scene_id` trống |
 | 10 | Thành viên Arc hoặc hàng Có mặt trỏ Chương không có trong gói lẫn kho | bỏ hàng đó, không ghi mồ côi |
 
 ## Phạm vi sửa
@@ -78,9 +80,10 @@ Tên codec `m04_tl`, phiên bản codec 1. Không đổi lệnh, không migratio
 **Chốt 20/12 tối** (báo cáo định kì 11:30 mục 🔴 1, 10:30 mục 2, chủ dự án đồng ý 18:51):
 
 - Trong M4 chỉ cảnh có dòng `objects` (`scene.rs:139`). **Bản ghi cảnh tự đủ:** phần cảnh, hàng Có mặt (`tl_mentions` của cảnh) và hàng Cần gắn lại nhúng trong bản ghi `tl_scene`, đi theo quyết định nhập của cảnh.
-- **Bản ghi không có dòng `objects` khai cha là Truyện** qua [P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md): Timeline, loại cảnh, làn, Arc, thành viên Arc. Loại cảnh dựng sẵn đã có ở kho đích thì giữ bản kho (không ghi đè, không trùng khóa).
+- **Bản ghi không có dòng `objects` khai cha là Truyện** qua [P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md): Timeline, loại cảnh, làn, Arc, thành viên Arc, và hàng Có mặt gắn Chương (`tl_mentions` có `scene_id` trống: bản ghi riêng `tl_chapter_mention`, `"id"` là `mention_id`; sửa 21/12, mô phỏng #490). Hàng gắn cảnh vẫn nhúng trong bản ghi `tl_scene`. Loại cảnh dựng sẵn đã có ở kho đích thì giữ bản kho (không ghi đè, không trùng khóa).
 - **`reference_targets`:** khai mọi trường tham chiếu, kể cả trường lồng theo [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) (`parts[].anchor_id`, `mentions[].subject_id`…), để Copy đổi đúng ID.
 - P-M21 (cột neo) đã gộp 20/12 (#460); bỏ khỏi Cần có trước.
+- **Hàng Cần gắn lại đã có ở kho** (sửa 21/12, mô phỏng #490): trước khi nạp hàng `tl_anchor_issues` hay gọi `issues::report`, tra theo khóa `UNIQUE (context_id, scene_part_id, anchor_role, original_anchor_id, original_binding_no)` **kể cả hàng đã xử lý** (`resolved_utc_ms` có giá trị). Đã có thì giữ hàng ở kho, không mở lại, không chèn, không thêm lần gắn `lost`. Sửa điều kiện tra trong `parts/issues.rs` nếu cần (đã thuộc `m04_tl`).
 
 ## Miền hỗ trợ
 
@@ -95,7 +98,7 @@ MHT-02, MHT-05.
 
 ## Nghiệm thu
 
-- [ ] Mười bảy ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [ ] Mười chín ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

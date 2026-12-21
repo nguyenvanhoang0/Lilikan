@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-20 22:10 (UTC+07:00)
 - **Ảnh hưởng đến** các phiếu sau của 8C (lượt và luật R01–R25, lượt mất cảnh, codec `m06_prop`, lệnh Tauri, giao diện theo P-T15), [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), 09 M6 (MD-01, MD-03).
-- **Bản sửa của** Không có. Phiếu đầu của bước 8C (15 §4), viết 20/12 theo lệnh chủ dự án 21:49. Chỉ phần DDL `m06_prop/0001` đã đủ: mệnh đề, đáp án, người tham gia. Lượt (MD-02) chưa viết vì `prop_turns` thiếu cột loại lượt, người nói, người nghe mà A8 cần (hợp đồng D-03 còn mở, xem Kế hoạch đợt 4). Sửa 21/12 theo báo cáo định kì 00:30 và 07:30: chặn trùng giữ dấu, luôn ghi Chương bắt đầu, phiên bản đáp án chép `is_final`, Độc giả là người tham gia ngầm, đáp án gắn hồ sơ để P-M41.
+- **Bản sửa của** Không có. Phiếu đầu của bước 8C (15 §4), viết 20/12 theo lệnh chủ dự án 21:49. Chỉ phần DDL `m06_prop/0001` đã đủ: mệnh đề, đáp án, người tham gia. Lượt (MD-02) chưa viết vì `prop_turns` thiếu cột loại lượt, người nói, người nghe mà A8 cần (hợp đồng D-03 còn mở, xem Kế hoạch đợt 4). Sửa 21/12 theo báo cáo định kì 00:30 và 07:30: chặn trùng giữ dấu, luôn ghi Chương bắt đầu, phiên bản đáp án chép `is_final`, Độc giả là người tham gia ngầm, đáp án gắn hồ sơ để P-M41. Sửa 21/12 theo mô phỏng #496: bỏ dấu câu cuối câu khi so trùng, cho khớp ví dụ ở Mục tiêu.
 
 - **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) đã gộp: đọc hồ sơ qua `wiki.v1`); **Mở khóa** phiếu lượt mệnh đề, codec `m06_prop` (Kế hoạch đợt 4)
@@ -27,7 +27,7 @@ Trong Truyện A (Wiki bật, `wiki.prop` bật), tác giả tạo mệnh đề 
 ## Bất biến
 
 1. **Một mệnh đề một đối tượng.** ID mệnh đề là `op_id`, ghi dòng `objects` loại `prop_proposition` (chủ `m06_prop`, phạm vi là Truyện của ngữ cảnh) và hàng `prop_propositions` trong cùng giao dịch; gửi lại cùng `op_id` cùng nội dung trả cùng ID, khác nội dung trả `conflict.state`.
-2. **Câu hỏi không trùng.** Câu hỏi sau chuẩn hóa NFC, bỏ khoảng trắng đầu cuối, gộp khoảng trắng và hạ hoa thường (**giữ dấu**) trùng với một mệnh đề chưa Lưu trữ của cùng ngữ cảnh: `conflict.state` kèm ID mệnh đề có sẵn, không ghi. Không dùng `bo_dau` để chặn, vì bỏ dấu gộp những câu khác nghĩa («vỡ», «vợ»); trùng chỉ sau `bo_dau` vẫn tạo được (giao diện có thể gợi ý «Mở cái đã có», phiếu sau). Câu hỏi rỗng: `input.invalid`.
+2. **Câu hỏi không trùng.** Câu hỏi sau chuẩn hóa NFC, bỏ khoảng trắng đầu cuối, gộp khoảng trắng, bỏ dấu câu ở cuối câu (ký tự loại Unicode `P` sau chữ cuối, như «?», «.», «!», «…») và hạ hoa thường (**giữ dấu thanh, dấu chữ**) trùng với một mệnh đề chưa Lưu trữ của cùng ngữ cảnh: `conflict.state` kèm ID mệnh đề có sẵn, không ghi. Không dùng `bo_dau` để chặn, vì bỏ dấu gộp những câu khác nghĩa («vỡ», «vợ»); trùng chỉ sau `bo_dau` vẫn tạo được (giao diện có thể gợi ý «Mở cái đã có», phiếu sau). Câu hỏi rỗng: `input.invalid`.
 3. **Điểm bắt đầu hợp lệ.** Luôn ghi `start_chapter_id` (Chương thuộc Truyện của ngữ cảnh), như `prop_turns.chapter_id`, để lọc theo Chương và hiện được khi Timeline tắt. Bắt đầu ở cảnh thì ghi thêm `start_scene_id` và `start_scene_kind = 'tl_scene'` (dòng `objects` cùng phạm vi, đọc qua sổ N1, không import M4). Khi Timeline bật, Chương bên gọi gửi phải khớp Chương của cảnh theo `timeline.v1.scene_get` (cảnh chưa có vị trí thì nhận Chương bên gọi gửi); Timeline tắt (`contract.provider_off`) thì nhận Chương bên gọi gửi. Sai thì `input.invalid` với trường tương ứng. Bộ thử dùng bản giả `timeline.v1` cho tới khi P-M22 gộp.
 4. **Đáp án có phiên bản.** Thêm đáp án tạo phiên bản 1; sửa chữ tạo phiên bản kế tiếp, giữ phiên bản cũ (bên đọc lấy phiên bản lớn nhất). Đánh dấu đáp án cuối ghi `is_final` ở phiên bản hiện hành; phiên bản mới do sửa chữ chép `is_final` của phiên bản trước; nhiều đáp án cuối được. «Chưa rõ» không lưu thành đáp án.
 5. **Người tham gia là hồ sơ.** Hồ sơ phải được `wiki.v1.profile_get` trả về trong phạm vi Truyện; lưu ID hiện hành sau `resolve` (hồ sơ đã gộp ghi ID đích). `role_code` theo DDL và `[m06.prop] participant_role`; một hồ sơ có thể giữ nhiều vai. **Độc giả** là người tham gia ngầm của mọi mệnh đề, không lưu ở `prop_participants` (A8 §3–4; cờ Độc giả trong lượt thuộc P-M41).
@@ -40,7 +40,7 @@ Trong Truyện A (Wiki bật, `wiki.prop` bật), tác giả tạo mệnh đề 
 | # | Ca | Được |
 |---|---|---|
 | 1 | Ca ở Mục tiêu | đủ như Mục tiêu |
-| 2 | Câu hỏi trùng, chỉ khác hoa thường và khoảng trắng | `conflict.state` kèm ID đã có |
+| 2 | Câu hỏi trùng, chỉ khác hoa thường, khoảng trắng và dấu câu cuối («Ai làm vỡ chậu cây?» với «ai  làm vỡ chậu cây») | `conflict.state` kèm ID đã có |
 | 2b | Câu hỏi chỉ khác dấu («vỡ», «vợ») | tạo được |
 | 3 | Câu hỏi trùng một mệnh đề đã Lưu trữ | tạo được |
 | 4 | Bắt đầu ở cảnh của Truyện khác | `input.invalid` (`start_scene_id`) |

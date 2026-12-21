@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-18 10:40 (UTC+07:00)
 - **Ảnh hưởng đến** màn của [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md), cầu `app/src/lib/bridge/`, adapter sao lưu của [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md).
-- **Bản sửa của** Không có. Dự kiến từ kế hoạch đợt 2 (09/12), viết 18/12. Sửa 20/12 theo mô phỏng [#446](https://github.com/nguyenvanhoang0/Lilikan/pull/446), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26.
+- **Bản sửa của** Không có. Dự kiến từ kế hoạch đợt 2 (09/12), viết 18/12. Sửa 20/12 theo mô phỏng [#446](https://github.com/nguyenvanhoang0/Lilikan/pull/446), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo mô phỏng #502: chỗ hở của `backup-text.ts` (tham số `{module}`, tên mô-đun, bảng tiền tố, nút khi phục hồi).
 
 - **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md), [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md), [P-A35](P-A35-gio-cong-bo-the-he-sao-luu.md), [P-A40](P-A40-loi-thieu-codec-co-ly-do.md); **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B28`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**6 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B28`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,6 +18,7 @@
 | 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 33–41 | 33–41 | 458 |
 | 4 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | Thẻ việc nền | 231–254 | 164 |
 | 5 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | Bảng lỗi | 255–275 | 350 |
+| 6 | `app/src/lib/features/settings/backup-text.ts` | dòng 1–130 | 1–130 | 448 |
 
 ## Mục tiêu
 
@@ -40,6 +41,7 @@ Màn Cài đặt › Dữ liệu chạy trên lệnh thật: Sao lưu ngay tạo
 - `backup.destination` rỗng: giao diện không gọi `vault_backup_list` (coi như chưa có thế hệ); danh sách Truyện ở luồng thật lấy từ `lib_shelf_list`, không từ cầu mẫu.
 - Mở hộp chọn qua `pickVaultFolder()` (`app/src/lib/bridge/vault.ts`), không gọi thẳng wrapper sinh của `vault_folder_pick` (chữ ký lệch, ghi cho phiếu dọn sau).
 - Thiếu codec: câu `loi.io.unreadable.missing_codec` (TL thêm vào `vi.json` 20/12) với `{module}` là tên mô-đun dịch qua `t()` từ `field`; thẻ chỉ có nút Đóng, không Thử lại, không «Chọn gói khác…». **Sửa 20/12 19:26:** `reason_key = unsupported_table` (P-M38, P-M36: `field` là tên bảng) dùng cùng câu `missing_codec`, tên mô-đun suy từ chủ của bảng trong `so_chu_so_huu.toml` (`tr_terms` → `m10_tr`, `pub_*` → `m09_pub`); `missing_record` (P-A40) dùng câu chung của `io.unreadable`, không Thử lại.
+- **Chỗ hở trong mã hiện có** (sửa 21/12, mô phỏng #502), làm trong phiếu này: (1) `backupError` (`backup-text.ts`) gọi `t()` cho `missing_codec` không truyền `{ module }`, nên câu hiện nguyên chữ `{module}`; truyền tên mô-đun đã dịch. (2) Tên mô-đun lấy khóa `module.<mã>` trong `vi.json` (thêm nếu thiếu), chữ theo `[mo_dun]` của `danh_muc_ma.toml` («Ý tưởng»…«Đối chiếu bản dịch»), không hiện mã `m10_tr` hay «M10». (3) `unsupported_table` đổi tên bảng ra mô-đun bằng bảng tiền tố tĩnh trong `backup-text.ts` (`idea_` → `m01_idea` … `tr_` → `m10_tr`, theo `so_chu_so_huu.toml`); tiền tố lạ dùng câu chung `loi.io.unreadable`, không in tên bảng. (4) Nhiều mục trong `fields[]` thì gom tên mô-đun không trùng, nối bằng dấu phẩy. (5) Ba lý do `missing_codec`, `unsupported_table`, `missing_record` chỉ có nút Đóng **kể cả khi đang phục hồi** (`restoring = true` hiện trả nút «Chọn bản khác…»).
 
 ## Miền hỗ trợ
 
@@ -58,7 +60,7 @@ Chỉ các mã MHT (MHT-02, MHT-05, MHT-06).
 - [ ] Thẻ sao lưu hiện giờ công bố của thế hệ hiện hành từ `vault_backup_list`, không dùng giờ máy lúc bấm.
 - [ ] Thẻ việc nền hỏi `vault_job_status` mỗi 500 ms khi đang hiện; việc xong hoặc thẻ đóng thì ngừng hỏi (đếm lần gọi bằng đồng hồ giả P-B19).
 - [ ] Hủy trả `cancelled = false`: thẻ giữ tiến độ đang có, không báo lỗi.
-- [ ] Lõi trả `missing_codec` cho `m01_idea`: thẻ hiện câu nêu tên Ý tưởng, chỉ có nút Đóng; `unsupported_table` với `field = tr_terms`: câu nêu tên M10, không hiện chuỗi `tr_terms`; `missing_record`: câu chung, không Thử lại (cầu mẫu).
+- [ ] Lõi trả `missing_codec` cho `m01_idea`: thẻ hiện câu nêu tên Ý tưởng, chỉ có nút Đóng; `unsupported_table` với `field = tr_terms`: câu nêu tên «Đối chiếu bản dịch», không hiện chuỗi `tr_terms`; `missing_record`: câu chung, không Thử lại (cầu mẫu).
 - [ ] **Người kiểm:** trên Windows, sao lưu ra thư mục mới, đóng mở ứng dụng, thẻ vẫn hiện đúng giờ; phục hồi vào thư mục trống mở được kho mới.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M41`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M41`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@
 | 2 | `docs/thiet-ke/van-ban/A8-Menh-de.md` | dòng 1–41 | 1–41 | 421 |
 | 3 | `docs/phat-trien/sqlite/workspace/m06_prop/0001_khoi_tao.sql` | dòng 47–78 | 47–78 | 178 |
 | 4 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 334–341 | 334–341 | 110 |
-| 5 | `docs/phieu/P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md` | Bất biến | 27–37 | 452 |
+| 5 | `docs/phieu/P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md` | Bất biến | 27–37 | 474 |
 | 6 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 140–165 | 140–165 | 169 |
 
 ## Mục tiêu
