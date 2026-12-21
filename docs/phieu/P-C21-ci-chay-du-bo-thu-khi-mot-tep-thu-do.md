@@ -38,12 +38,12 @@ MHT-02 (không áp dụng trực tiếp; CI của repo).
 ## Tiến độ
 
 - [x] Sửa `kiem.yml`
-- [ ] Chứng cứ trên PR (mục Nghiệm thu)
+- [x] Chứng cứ trên PR (mục Nghiệm thu)
 - [ ] Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Một lượt CI của PR có commit tạm làm đỏ một ca của `src-tauri` (ví dụ `assert!(false)` trong một ca, gỡ trước khi chuyển duyệt): log Lõi Rust có dòng `test result` của `lilikan-core` và hai bước kiểm sau vẫn chạy; job đỏ. Dán liên kết log vào Bàn giao.
+- [x] Một lượt CI của PR có commit tạm làm đỏ một ca của `src-tauri` (ví dụ `assert!(false)` trong một ca, gỡ trước khi chuyển duyệt): log Lõi Rust có dòng `test result` của `lilikan-core` và hai bước kiểm sau vẫn chạy; job đỏ. Dán liên kết log vào Bàn giao.
 - [ ] Lượt CI cuối (đã gỡ commit tạm) xanh như trước; thời gian job không tăng quá 10% so với một lượt main gần nhất.
 - [ ] `python3 tools/check_phieu_doc.py` và mọi `tools/check_*.py` đạt, CI xanh.
 
@@ -52,3 +52,10 @@ MHT-02 (không áp dụng trực tiếp; CI của repo).
 Sửa các ca chập chờn (P-B52); đổi quy tắc tạm ở `duyet-pr.md` §1 (TL sửa khi đóng phiếu: người duyệt đọc thêm dòng `test result` của các tệp thử khác trên Windows trước khi kết luận đỏ chỉ do nhóm ca đã biết).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 3/3 mục phiếu. Đọc thêm dòng sở hữu .github trong SO_HUU.toml để kiểm làn, mẫu PR để bàn giao, phần cài gói của setup_env.sh để tìm nguyên nhân thiếu sudo và đoạn kiểm lệnh Cargo trong tools/test_generated_ts.py vì CI đỏ.
+- **Đã xong** Job Rust chạy mọi tệp thử sau lỗi và giữ mã thoát. Hai bước sau vẫn chạy khi có mã đổi và lượt chạy chưa bị hủy. Đã gỡ ca tạm.
+- **Kiểm** Trên [main cũ](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50821604629/job/156845316302), b17 và b33 đỏ, thiếu kết quả lõi và hai bước sau bị bỏ qua. Với ca Tauri tạm, [Ubuntu](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50828071526/job/156867845983) và [Windows](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50828071526/job/156867845282) đều đỏ, lõi vẫn báo 1.367 và 1.333 ca đạt, bước 12 và 13 đều đạt. Kiểm nhanh, SQLite, hợp đồng và mọi tools/check_*.py đạt. Dùng CI cho Rust và giao diện vì máy Cloud thiếu sudo và Cargo.
+- **Còn mở** [Năm lỗi](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50828071526/job/156867845876) do bộ thử đòi nguyên dòng lệnh cũ. Chưa thể nghiệm thu CI xanh và thời gian cuối.
+- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Cho phép sửa tools/test_generated_ts.py dòng 71 để kiểm đúng lệnh mới không? Thử trong bộ nhớ đạt 10/10 ca. Tệp nằm ngoài phạm vi phiếu.
