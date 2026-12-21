@@ -1,13 +1,19 @@
 //! Đối chiếu gói đã kiểm với đúng một giao dịch đọc của Workspace.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use rusqlite::{Connection, OptionalExtension, Row};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use super::{ImportLocalState, ImportMatch, ImportPreview, RestoreCodecRegistry};
+use super::{
+    ImportLocalState, ImportMatch, ImportPreview, RestoreCodecRegistry,
+    apply::accepted_heads,
+    parents::{self, PreviewGroups, child_conflict},
+    reconcile::{ImportRows, Reconciliation},
+    records::CompareRows,
+};
 use crate::{
     common::error::AppError,
     foundation::n1_vault::{
@@ -24,20 +30,21 @@ use crate::{
 pub(super) fn compare(
     vault: &Vault,
     mut package: VerifiedPackage,
+    manifest_digest: &[u8; 32],
     restore: &RestoreCodecRegistry<'_>,
 ) -> Result<ImportPreview, AppError> {
     vault.read(DbFile::Workspace, |db| {
         let missing_endpoints =
             missing_endpoints(db, package.manifest.external_endpoints, &package.records)?;
-        let matches = matches(db, &package.records)?;
+        let mut matches = matches(db, &package.records)?;
         let purged = matches
             .iter()
             .filter(|item| item.local_state == Some(ImportLocalState::Purged))
             .map(|item| (item.kind.as_str(), item.id))
             .collect::<BTreeSet<_>>();
         let mut conflicts = Vec::new();
-        let source = super::parents::source_kinds(&package.records);
-        let mut child_groups = super::parents::PreviewGroups::default();
+        let source = parents::source_kinds(&package.records);
+        let mut child_groups = PreviewGroups::default();
         let mut module_groups = Vec::new();
         for (name, ranges) in package.module_ranges {
             let codec = restore
@@ -45,26 +52,60 @@ pub(super) fn compare(
                 .ok_or_else(|| super::apply::conflict(format!("Restore codec missing: {name}")))?;
             for range in &ranges {
                 for record in &package.records[range.clone()] {
-                    if let Some(parent) = super::parents::declared_parent(codec, record, &source)? {
+                    if let Some(parent) = parents::declared_parent(codec, record, &source)? {
                         child_groups.add(parent, &name, record)?;
                     }
                 }
             }
-            module_groups.push((codec, ranges));
+            module_groups.push((name, codec, ranges));
         }
-        for (codec, ranges) in module_groups {
+        let mut modules = BTreeMap::new();
+        for (name, codec, ranges) in module_groups {
             // Đã ghép UUID xong, chuyển từng nhóm sang codec mà không sao chép JSON.
             let mut records = Vec::new();
             for range in ranges {
                 for record in &mut package.records[range] {
                     let key = record["kind"].as_str().zip(record_uuid(record, "id"));
-                    if key.is_none_or(|key| !purged.contains(&key)) {
-                        records.push(record.take());
+                    let include = key.is_none_or(|key| !purged.contains(&key));
+                    let record = record.take();
+                    if include {
+                        records.push(record);
                     }
                 }
             }
             if !records.is_empty() {
                 conflicts.extend(codec.check_conflicts(db, &records)?);
+                modules.insert(name, records);
+            }
+        }
+        let child_groups = child_groups.finish();
+        if !child_groups.is_empty() {
+            package.records.retain(|record| !record.is_null());
+            let source = ImportRows {
+                core: &package.records,
+                modules: &modules,
+            };
+            let mut probe = CompareRows::default();
+            let accepted = accepted_heads(db, package.manifest.package_id, manifest_digest)?;
+            let plan = Reconciliation::inspect(
+                db,
+                source,
+                &BTreeMap::new(),
+                &mut probe,
+                &accepted,
+                restore,
+                &|id, _| id,
+            )?;
+            let groups = plan.compare_child_groups(db, &mut probe, source, restore, |_| None)?;
+            for item in &mut matches {
+                let Some((&parent, &same)) = groups.get_key_value(&(item.kind.as_str(), item.id))
+                else {
+                    continue;
+                };
+                if !same {
+                    item.can_reuse = false;
+                    item.conflict = Some(child_conflict(parent));
+                }
             }
         }
         Ok(ImportPreview {
@@ -73,7 +114,7 @@ pub(super) fn compare(
             snapshot_commit_seq: package.manifest.snapshot_commit_seq,
             missing_endpoints,
             matches,
-            child_groups: child_groups.finish(),
+            child_groups,
             unsupported_codecs: package.unsupported_codecs,
         })
     })

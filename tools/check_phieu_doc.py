@@ -292,6 +292,7 @@ PR_IDENTITY_CHECK = (
 GATE_REMOTE = {
     "bat-dau": [
         "Chưa ai nhận {id}: gh pr list --state open --search \"{id} in:title\" --json number,title,author,headRefName (có PR của tài khoản khác thì DỪNG, báo chủ dự án; PR của bạn thì dùng bước tiep-tuc; PR tiêu đề bắt đầu \"[Mô phỏng]\" không tính là nhận, mo-phong-phieu.md §1)",
+        "Không PR nào khác đang sửa tệp phiếu {id}: python3 tools/phieu_pr_mo.py --nhan {id} (mã 2 thì chờ PR đó gộp rồi mới nhận; mã 3 thì kiểm tay danh sách tệp của các PR mở; phieu-viec.md, Sửa phiếu song song với người làm)",
         "Đạt hết thì KHAI BÁO NHẬN NGAY, trước khi đọc tài liệu hay viết mã: nhánh lam/{id}-…, commit đầu đổi phiếu sang dang_lam và ghi tài khoản ở Nhận, đẩy nhánh, mở PR nháp tiêu đề \"{id} · …\" (phien-code.md §1)",
     ],
     "mo-phong": [

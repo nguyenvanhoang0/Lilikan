@@ -118,7 +118,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B41](P-B41-lenh-tauri-y-tuong.md) | Lệnh Tauri của Ý tưởng (phần ghi nhanh, thẻ, vòng đời) | B | Đợt 3 (7A) | M | Thường | — | P-M32, P-B24, P-M16, P-M17 |
 | [P-B42](P-B42-lenh-tauri-wiki.md) | Lệnh Tauri của Wiki (phần hồ sơ, tên và bí danh) | B | Đợt 3 (7B) | M | Thường | — | P-B24, P-M18, P-M19, P-M34 |
 | [P-B43](P-B43-lenh-tauri-timeline.md) | Lệnh Tauri của Timeline (phần cảnh dự kiến và Arc) | B | Đợt 3 (7C) | M | Thường | — | P-M35, P-B24, P-M20, P-M21 |
-| [P-B44](P-B44-lenh-tauri-hanh-trinh-viet.md) | Lệnh Tauri của Hành trình viết (phiên, ghi chú, cột mốc, ghim) | B | Đợt 3 (7D) | M | Thường | — | P-M23, P-M31, P-C17 |
+| [P-B44](P-B44-lenh-tauri-hanh-trinh-viet.md) | Lệnh Tauri của Hành trình viết (phiên, ghi chú, cột mốc, ghim) | B | Đợt 3 (7D) | M | Thường | — | P-M29, P-M23, P-M31, P-C17 |
 | [P-B45](P-B45-lenh-tauri-doi-chieu-ban-dich.md) | Lệnh Tauri của Đối chiếu bản dịch | B | Đợt 3 (3c) | S | Thường | — | P-M38, P-B24, P-M25 |
 | [P-B51](P-B51-sao-chep-va-xuat-chuong-tu-soan-thao.md) | Sao chép toàn Chương và xuất Markdown từ Soạn thảo | B | Đợt 2 (2d) | S | Thường | UI/UX | P-A39, P-B24, P-B26 |
 | [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) | Các ca Tauri b17, b33, b34 không đỏ chập chờn trên Windows | B | Đợt 2 (ổn định CI) | M | Cơ chế | — | — |

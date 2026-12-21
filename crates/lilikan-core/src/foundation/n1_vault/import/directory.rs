@@ -12,7 +12,7 @@ use super::{legacy, limits::Limits};
 use crate::{
     common::error::AppError,
     foundation::n1_vault::package::{
-        CodecRegistry, PackageFileKind, PackageManifest, VerifiedPackage, open_package,
+        CodecRegistry, PackageFileKind, PackageManifest, VerifiedPackage, open_package_with_digest,
     },
 };
 
@@ -23,7 +23,7 @@ pub(super) fn check_directory(
     root: &Path,
     codecs: &CodecRegistry<'_>,
     limits: Limits,
-) -> Result<VerifiedPackage, AppError> {
+) -> Result<(VerifiedPackage, [u8; 32]), AppError> {
     validate_location(root)?;
     if !root.is_dir() {
         return Err(unreadable(
@@ -47,7 +47,7 @@ pub(super) fn check_directory(
             return Err(unreadable(&entry.path, "Size does not match manifest"));
         }
     }
-    open_package(&root, codecs)
+    open_package_with_digest(&root, codecs)
         .map_err(|error| legacy_if_verified(|path| File::open(root.join(path)), &manifest, error))
 }
 

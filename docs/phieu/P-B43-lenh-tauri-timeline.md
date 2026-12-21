@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-20 21:05 (UTC+07:00)
 - **Ảnh hưởng đến** giao diện Timeline (P-B48, dự kiến), `lenh_nen_v0.toml` (mười một lệnh `tl_*` thêm 20/12), [P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-M21](P-M21-timeline-phan-canh-co-neo.md).
-- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12) theo lệnh chủ dự án 20/12 20:56. Theo quy tắc «codec gói trước lệnh ghi» (`phieu-viec.md`) phiếu chờ [P-M35](P-M35-codec-goi-timeline.md). Phần cảnh, neo, Cần gắn lại và tách cảnh để phiếu lệnh sau (cần chọn vùng từ editor). Sửa 21/12 theo báo cáo định kì 04:30: `tl_arc_update` không có mốc mở, đóng. Sửa 21/12 theo mô phỏng #505: `tl_scene_update` chỉ sửa tiêu đề, tóm tắt, loại; `tl_view_get` chưa lọc theo Quyển. Sửa 21/12 theo mô phỏng #505 (nhóm 2): kiểu Req/Res riêng, `pub mod commands;`, sinh lại TS.
+- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12) theo lệnh chủ dự án 20/12 20:56. Theo quy tắc «codec gói trước lệnh ghi» (`phieu-viec.md`) phiếu chờ [P-M35](P-M35-codec-goi-timeline.md). Phần cảnh, neo, Cần gắn lại và tách cảnh để phiếu lệnh sau (cần chọn vùng từ editor). Sửa 21/12 theo báo cáo định kì 04:30: `tl_arc_update` không có mốc mở, đóng. Sửa 21/12 theo mô phỏng #505: `tl_scene_update` chỉ sửa tiêu đề, tóm tắt, loại; `tl_view_get` chưa lọc theo Quyển. Sửa 21/12 theo mô phỏng #505 (nhóm 2): kiểu Req/Res riêng, `pub mod commands;`, sinh lại TS. Sửa 21/12 theo mô phỏng #505 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo báo cáo định kì 09:30: `tl_scene_update` đặt được loại cảnh; Không làm chỉ còn danh mục loại cảnh.
 
 - **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M35](P-M35-codec-goi-timeline.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (registry codec chung của adapter) ([P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-M21](P-M21-timeline-phan-canh-co-neo.md) đã gộp); **Mở khóa** P-B48 (dự kiến)
@@ -36,11 +36,19 @@ Từ giao diện (hoặc bộ thử adapter), tác giả mở Timeline của Tru
 
 - Mười một lệnh ở `lenh_nen_v0.toml` dòng 89–99; tên kiểu PascalCase. Mutation có `op_id`; Res không có dữ liệu là `{}`.
 - `tl_scene_create`: Req `{ op_id, context_id, timeline_id?, timeline_name?, fields, position }`. Có `timeline_id` thì `create_scene`; không thì `create_story_scene` với `timeline_name` (chữ do giao diện dịch qua `t()`, bắt buộc khi thiếu `timeline_id`, thiếu thì `input.invalid`). `op_id` là ID cảnh; Res `{ scene_id }`.
+- `tl_scene_update` đặt `type_code` qua `update_scene` (lõi kiểm loại có trong danh mục của Truyện); giao diện lấy danh sách loại từ `scene_types` của `tl_view_get`; `type_code` lạ trả lỗi đi nguyên từ lõi.
 - `tl_arc_update`: Req `{ op_id, context_id, arc_id, title, color }`, thay cả tên và màu vì `update_arc` ghi đè cả hai; không có mốc mở, đóng.
 - `tl_scene_update`, `tl_scene_move`, `tl_arc_update`: Req có `op_id`; lõi không lưu `op_id`, gửi lại cùng nội dung cho cùng kết quả (như P-B45).
 - `tl_scene_archive`, `tl_scene_restore`: Req `{ op_id, context_id, scene_id }`.
 - `tl_arc_member_add`, `tl_arc_member_remove`: đích theo `ArcTarget` gắn thẻ ngoài, chữ thường (`{scene: id}` hoặc `{chapter: id}`).
 - Lỗi đi nguyên từ lõi (`input.invalid`, `notfound.object`, `conflict.state` kèm `detail = "tl.lin"` khi Timeline tắt).
+
+**Chốt 21/12** (mô phỏng #505, chủ dự án đồng ý 09:03):
+
+- `tl_scene_restore`: `op_id` phải là `op_id` của lượt Lưu trữ cảnh (`restore_scene` đòi đúng lượt); `op_id` mới trả lỗi theo lõi.
+- `tl_arc_member_remove`: Req có `op_id` theo quy ước lệnh, lõi không nhận nên không truyền xuống; gửi lại cho cùng kết quả.
+- `tl_scene_create`: không có `timeline_id` mà `timeline_name` thiếu, rỗng hoặc chỉ khoảng trắng trả `input.invalid` (`timeline_name`). `tl_arc_create` trả `{ arc_id }`.
+- `conflict.state` ngoài `detail = "tl.lin"` còn có: `op_id` đã dùng cho Timeline khác, hết khe chèn, sai lượt Lưu trữ; giao diện xét `detail`.
 
 ## Miền hỗ trợ
 
@@ -62,6 +70,6 @@ MHT-02, MHT-06 (gửi lại).
 
 ## Không làm
 
-Phần cảnh, neo, Cần gắn lại, tách cảnh, loại cảnh, đổi tên Timeline: phiếu lệnh sau; mốc mở và đóng của Arc (09 «mốc mở/khép nếu có»): cần ca dùng mới, phiếu lệnh sau; đổi trạng thái và làn của cảnh, lọc bảng Timeline theo Quyển (`update_scene`, `read_timeline` chưa có): phiếu lệnh sau; giao diện (P-B48).
+Phần cảnh, neo, Cần gắn lại, tách cảnh, danh mục loại cảnh (tạo, sửa loại tự đặt), đổi tên Timeline: phiếu lệnh sau; mốc mở và đóng của Arc (09 «mốc mở/khép nếu có»): cần ca dùng mới, phiếu lệnh sau; đổi trạng thái và làn của cảnh, lọc bảng Timeline theo Quyển (`update_scene`, `read_timeline` chưa có): phiếu lệnh sau; giao diện (P-B48).
 
 ## Bàn giao

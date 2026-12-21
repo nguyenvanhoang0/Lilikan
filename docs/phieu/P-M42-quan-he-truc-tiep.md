@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-20 22:30 (UTC+07:00)
 - **Ảnh hưởng đến** các phiếu sau của 8A (gỡ quan hệ, gia phả và nơi chốn, cấp bậc, hợp đồng đọc Quan hệ, codec `m03_rel`), bước 9 (quan hệ có hiệu lực theo mốc), [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), 09 M3 §2 (câu khoảng tồn tại sửa 20/12).
-- **Bản sửa của** Không có. Sửa 21/12 theo báo cáo định kì 23:30 và 05:30: `max_side`, tối đa và vòng theo khoảng tồn tại, mỗi thái độ là một loại, mở rộng tạo loại và gieo loại mẫu, biên cuối Chương, đổi `calendar` ở cả bốn bảng. Phiếu 8A-1 của Kế hoạch đợt 4, viết 20/12 sau khi chủ dự án chốt Q2 (22:03): `rel_spans` là khoảng tồn tại của quan hệ, giá trị đổi theo mốc chỉ ở M7; thống nhất tên chế độ `world` (đổi `calendar` của `rel_spans`). Sửa 21/12 theo mô phỏng (nhóm 3): kiểm phạm vi hồ sơ qua `objects` trước `wiki.v1.profile_get`.
+- **Bản sửa của** Không có. Sửa 21/12 theo báo cáo định kì 23:30 và 05:30: `max_side`, tối đa và vòng theo khoảng tồn tại, mỗi thái độ là một loại, mở rộng tạo loại và gieo loại mẫu, biên cuối Chương, đổi `calendar` ở cả bốn bảng. Phiếu 8A-1 của Kế hoạch đợt 4, viết 20/12 sau khi chủ dự án chốt Q2 (22:03): `rel_spans` là khoảng tồn tại của quan hệ, giá trị đổi theo mốc chỉ ở M7; thống nhất tên chế độ `world` (đổi `calendar` của `rel_spans`). Sửa 21/12 theo mô phỏng (nhóm 3): kiểm phạm vi hồ sơ qua `objects` trước `wiki.v1.profile_get`. Sửa 21/12 theo mô phỏng #499 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo báo cáo định kì 08:30: `builtin_code`, gieo ở lần ghi đầu, `max_side` của từng loại mẫu, không gieo «đã học».
 
 - **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** L · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M03](P-M03-ho-17-khac-cho-loai-quan-he.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) đã gộp); **Mở khóa** 8A-2 đến 8A-6, 9-5 (Kế hoạch đợt 4)
@@ -19,7 +19,7 @@
 | 4 | `crates/lilikan-core/src/modules/m03_rel/mod.rs` | dòng 1–70 | 1–70 | 203 |
 | 5 | `crates/lilikan-core/src/contracts/wiki.rs` | dòng 150–183 | 150–183 | 207 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/archive.rs` | dòng 10–25 | 10–25 | 80 |
-| 7 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | 4.3. Loại quan hệ mẫu và tính chất | 230–257 | 545 |
+| 7 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | 4.3. Loại quan hệ mẫu và tính chất | 230–257 | 564 |
 
 ## Mục tiêu
 
@@ -32,8 +32,8 @@ Truyện A bật Quan hệ thì có sẵn bộ loại mẫu của đặc tả 30
 3. **Tối đa và vòng tính theo khoảng tồn tại.** Hai quan hệ chỉ cùng tính khi khoảng tồn tại của chúng **chắc chắn chồng nhau**. Quan hệ không có khoảng chồng với mọi quan hệ. So được khi hai biên cùng chế độ `chapter` (theo thứ tự Chương của N2) hoặc cùng `world`; `ongoing` là không có biên cuối. Biên `unknown`, biên cảnh hoặc hai chế độ khác nhau thì coi là không chắc chồng, không chặn. Tạo quan hệ nhận kèm các khoảng trong cùng yêu cầu và kiểm một lần; thêm, sửa hay bỏ khoảng cũng kiểm lại.
 4. **Nửa cạnh.** Loại `half_edge = 1`: A→B và B→A là hai quan hệ độc lập, mỗi chiều tối đa một quan hệ cùng loại; sửa một chiều không đổi chiều kia. Mỗi thái độ là một loại riêng của họ 7 (đặc tả 30/11 §4.1, §4.3), nên «vừa thích vừa hận» là hai quan hệ của hai loại. Không lưu thái độ ở `variant`.
 5. **Khoảng tồn tại** (`rel_spans`, Q2): mỗi quan hệ có không hoặc nhiều khoảng, biên theo `chapter`, `scene`, `world`, `unknown`, `ongoing`. Biên đầu `chapter`, `scene` là đầu Chương, cảnh đó; biên cuối `chapter`, `scene` là **hết** Chương, cảnh đó (khoảng gồm cả Chương cuối). Biên Chương phải thuộc Truyện, cảnh là `tl_scene` cùng phạm vi (qua sổ N1); `world` chỉ nhận khi `tl.world` bật. Không có khoảng nghĩa là tồn tại suốt truyện. Không ghi giá trị theo mốc (M7).
-6. **Loại quan hệ.** `CreateRelationType` nhận thêm `inverse_name`, `directed`, `max_count`, `max_side`, `variants`, `important`. Loại có hướng có `max_count` thì phải có `max_side` (thiếu: `input.invalid`). **Gieo loại mẫu:** ca dùng gieo đủ các loại ở bảng 30/11 §4.3 cho một Truyện (`builtin = 1`; dấu «;» tách loại, dấu «·» tách tên nghịch; mỗi thái độ của họ 7 là một loại `half_edge = 1`), lặp lại không tạo thêm. Bộ dữ liệu mẫu nằm trong mã M3. Phiếu lệnh gọi ca dùng này khi mở mục Quan hệ của Truyện; tạo quan hệ cũng gọi trước khi kiểm loại.
-7. **Migration `m03_rel/0003`**: thêm cột `max_side TEXT CHECK (max_side IN ('source', 'target'))` vào `rel_types`; đổi chế độ `calendar` thành `world` ở `rel_spans`, `rel_rank_holdings`, `rel_skill_learned`, `rel_goals` (dựng lại bảng vì CHECK có tập giá trị; ba bảng sau chưa có dữ liệu nhưng vẫn giữ hàng). Giữ mọi hàng, khóa ngoại và chỉ mục; không sửa migration cũ.
+6. **Loại quan hệ.** `CreateRelationType` nhận thêm `inverse_name`, `directed`, `max_count`, `max_side`, `variants`, `important`. Loại có hướng có `max_count` thì phải có `max_side` (thiếu: `input.invalid`). **Gieo loại mẫu:** ca dùng gieo các loại ở bảng 30/11 §4.3 cho một Truyện (`builtin = 1`; dấu «;» tách loại, dấu «·» tách tên nghịch; mỗi thái độ của họ 7 là một loại `half_edge = 1`), **trừ «đã học»** (ghi ở cây kỹ năng `rel_skill_learned`, 8A-4). Mỗi loại mẫu có `builtin_code` cố định trong mã M3; gieo chỉ thêm mã chưa có ở Truyện, loại mẫu đã đổi tên hay đã Lưu trữ vẫn tính là có; Truyện đã có loại tự đặt cùng tên thì không gieo loại đó. Gieo chạy ở **lần ghi đầu tiên** vào mục Quan hệ của Truyện (tạo loại, tạo quan hệ), không chạy khi đọc. **`max_side` của loại mẫu:** cha/mẹ của, sư phụ của, chỉ huy trực tiếp, cai quản, sở hữu, đang giữ: `target`; nằm trong, đặt tại, đang ở: `source`; vợ chồng không hướng, đếm ở mỗi đầu (sửa 21/12, báo cáo định kì 08:30).
+7. **Migration `m03_rel/0003`**: thêm cột `max_side TEXT CHECK (max_side IN ('source', 'target'))` và cột `builtin_code TEXT` vào `rel_types`, kèm chỉ mục duy nhất `(scope_id, builtin_code) WHERE builtin_code IS NOT NULL`; đổi chế độ `calendar` thành `world` ở `rel_spans`, `rel_rank_holdings`, `rel_skill_learned`, `rel_goals` (dựng lại bảng vì CHECK có tập giá trị; ba bảng sau chưa có dữ liệu nhưng vẫn giữ hàng). Giữ mọi hàng, khóa ngoại và chỉ mục; không sửa migration cũ.
 8. **Đọc theo hồ sơ.** Danh sách quan hệ của một hồ sơ gồm cả chiều vào (hiện tên nghịch `inverse_name` của loại; thiếu thì tên loại) và chiều ra, kèm khoảng tồn tại; quan hệ Lưu trữ không vào danh sách mặc định.
 9. **Lưu trữ qua N1**; xóa hẳn và gỡ có xem trước (QH-01) thuộc phiếu sau.
 10. **Tính năng.** Ghi kiểm `wiki.prof` và `wiki.rel` ở Truyện (`module.off`); đọc không chặn.
@@ -57,10 +57,11 @@ Truyện A bật Quan hệ thì có sẵn bộ loại mẫu của đặc tả 30
 | 13 | Khoảng biên Chương của Truyện khác | `input.invalid` |
 | 14 | Đầu là hồ sơ đã gộp | lưu ID hồ sơ đích |
 | 15 | Migration trên kho có khoảng `calendar` ở `rel_spans` và một hàng `calendar` ở `rel_goals` | đọc ra `world`, giá trị và khóa ngoại giữ; `rel_types.max_side` có, trống ở loại cũ |
-| 16 | Gieo loại mẫu cho Truyện mới, gọi lại lần hai | đủ loại của bảng 30/11 §4.3 với `builtin = 1`, «sư phụ của» có `max_side = target`; lần hai không thêm loại |
+| 16 | Gieo loại mẫu cho Truyện mới, gọi lại lần hai | đủ loại của bảng 30/11 §4.3 trừ «đã học», `builtin = 1`, `max_side` đúng danh sách ở Bất biến 6; lần hai không thêm loại |
 | 17 | Tạo loại tự đặt có hướng, `max_count = 2`, thiếu `max_side`; rồi có `max_side`, `inverse_name`, `variants` | lần đầu `input.invalid`; lần sau đọc lại đủ cờ |
 | 18 | `wiki.rel` tắt | ghi trả `module.off`, đọc vẫn chạy |
 | 19 | Gửi lại tạo quan hệ cùng `op_id` | một quan hệ |
+| 20 | Đổi tên «sư phụ của» rồi tạo quan hệ; Truyện có sẵn loại tự đặt «kính trọng» rồi gieo | không có loại mới «sư phụ của»; không gieo thêm «kính trọng» |
 
 ## Phạm vi sửa
 
@@ -71,6 +72,14 @@ Truyện A bật Quan hệ thì có sẵn bộ loại mẫu của đặc tả 30
 - Ca dùng (tên người làm đặt): gieo loại mẫu, tạo quan hệ (kèm khoảng), sửa (biến thể, ghi chú phạm vi, quan trọng), thêm, sửa, bỏ khoảng tồn tại, Lưu trữ và khôi phục, đọc một quan hệ, danh sách quan hệ của hồ sơ.
 - Cờ `secret`, `is_real`, `proposition_id` giữ giá trị mặc định ở phiếu này (lớp ai biết thuộc M7, M6).
 - Mã lý do lỗi mới (vòng, vượt số lượng) TL thêm vào `loi.toml` khi kế hoạch cần.
+
+**Chốt 21/12** (mô phỏng #499, chủ dự án đồng ý 09:03):
+
+- Quan hệ đã Lưu trữ không tính vào tối đa và không vào đồ thị kiểm vòng.
+- Loại vừa `directed = 0` vừa `half_edge = 1`: tạo loại trả `input.invalid`.
+- Gửi lại tạo quan hệ cùng `op_id` mà khác nội dung (đầu, loại, khoảng) trả `conflict.state`.
+- Khoảng có cả hai biên `world` thì phải có `start_world_min < end_world_min`, sai trả `input.invalid`.
+- Mã lý do lỗi (tự trỏ, vòng, vượt tối đa, sai loại hồ sơ, thiếu `tl.world`) do người làm liệt kê trong kế hoạch; TL thêm vào `loi.toml` trước khi viết mã.
 
 ## Miền hỗ trợ
 
@@ -86,7 +95,7 @@ Truyện A bật Quan hệ thì có sẵn bộ loại mẫu của đặc tả 30
 
 ## Nghiệm thu
 
-- [ ] Mười chín ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [ ] Hai mươi ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

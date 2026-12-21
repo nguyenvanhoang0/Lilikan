@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-20 21:10 (UTC+07:00)
 - **Ảnh hưởng đến** giao diện Ý tưởng, Duyệt nhanh (P-B46, dự kiến), lệnh Tauri duyệt thẻ (phiếu lệnh sau P-B41), `docs/phat-trien/sqlite/kiem_tra.py` và `README.md` (bảng `local_<tiền tố>` của mô-đun, thêm 20/12), [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md).
-- **Bản sửa của** Không có. Dự kiến đợt 3 (17/12, 7A bước 3). Viết 20/12 theo lệnh chủ dự án 20:56: lượt duyệt dở lưu **theo máy** (bảng `local_idea_review_*`, không vào gói), không đụng codec P-M32; phục hồi kho hay sang máy khác thì bắt đầu lượt mới, vòng đời đã chấm vẫn còn. Sửa 21/12 theo báo cáo định kì 00:30, 06:30: Lưu trữ trong giao dịch chấm, kiểm `idea.review` cho mọi hành động, lượt hết thẻ vẫn mở để hoàn tác.
+- **Bản sửa của** Không có. Dự kiến đợt 3 (17/12, 7A bước 3). Viết 20/12 theo lệnh chủ dự án 20:56: lượt duyệt dở lưu **theo máy** (bảng `local_idea_review_*`, không vào gói), không đụng codec P-M32; phục hồi kho hay sang máy khác thì bắt đầu lượt mới, vòng đời đã chấm vẫn còn. Sửa 21/12 theo báo cáo định kì 00:30, 06:30: Lưu trữ trong giao dịch chấm, kiểm `idea.review` cho mọi hành động, lượt hết thẻ vẫn mở để hoàn tác. Sửa 21/12 theo mô phỏng #493 (nhóm 4): mục Chốt 21/12 ở Hợp đồng.
 
 - **Làn** D · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md) đã gộp); **Mở khóa** P-B46 (dự kiến), lệnh Tauri duyệt thẻ
@@ -62,6 +62,16 @@ Tác giả bắt đầu duyệt các ý «Mới» của Truyện A: hàng đợi
 - Ca dùng (tên người làm đặt): bắt đầu lượt, lượt đang mở theo phạm vi, thẻ kế, chấm (`keep`, `later`, `skip`, `archive`), hoàn tác (`force`), đóng lượt. Mã hành động mới TL thêm vào `danh_muc_ma.toml` khi kế hoạch cần; không tự đặt.
 - Ngưỡng thời gian cho ca 10 chưa chốt: người làm ghi số đo, TL đưa vào `tham_so_mac_dinh.toml` sau.
 - Không đổi `ideas`, không đổi codec `m01_idea`.
+
+**Chốt 21/12** (mô phỏng #493, chủ dự án đồng ý 09:03):
+
+- **Ca 9 khi P-M32 chưa gộp:** bộ thử `m01_idea` đăng ký một codec giả tối thiểu để kiểm bảng `local_idea_review_*` không chặn sao lưu, phục hồi và không vào gói. Phần «giữ vòng đời qua codec thật» thuộc nghiệm thu của P-M32.
+- **Tính năng:** bắt đầu lượt và cả bốn hành động chấm kiểm `idea.review`; chấm Lưu trữ kiểm thêm `idea.quick`. Hoàn tác và đọc lượt đang mở vẫn chạy khi `idea.review` tắt, để tác giả không kẹt bước hoàn tác.
+- **Dấu phát hiện sửa ở nơi khác** (Bất biến 5): mỗi bước lưu và so nhóm dấu (`lifecycle_code`, cờ Lưu trữ, `ideas.updated_utc_ms`, `objects.archive_op_id`, `objects.updated_utc_ms`, tiêu đề, `body_revision_id`), vì Lưu trữ và khôi phục không đổi `ideas.updated_utc_ms` và hai thao tác cùng mili giây cũng không. Ý đã xóa vĩnh viễn giữ quy tắc ở Bất biến 5: `notfound.object`; gửi lại với `force = true` chỉ lùi vị trí (giữ theo #510, để ngăn hoàn tác không bị kẹt).
+- **Ý Dùng chung:** lượt duyệt chỉ chụp ý do phạm vi đó sở hữu (`Owned`), không chụp ý Dùng chung từ Thư viện.
+- **Bộ lọc:** `lifecycle_code` (mặc định `new`), một `tag_id` tùy chọn, `text` tùy chọn (gọi `search_ideas` trước khi mở giao dịch ghi Workspace). Thêm hàm truy vấn danh sách ID gọn, không đọc thân Doc của từng ý.
+- **Mã hành động** lấy từ `[m01.idea] review_action` (`keep`, `later`, `skip`, `archive`; TL thêm 21/12).
+- **Khóa ngoại:** bảng `local_idea_review_*` không có khóa ngoại tới `ideas` lẫn `scopes`, để không bao giờ chặn dọn kho.
 
 ## Miền hỗ trợ
 
