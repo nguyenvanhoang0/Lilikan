@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** sao lưu và nhập gói có liên kết bản dịch, lệnh Đối chiếu bản dịch ([P-B45](P-B45-lenh-tauri-doi-chieu-ban-dich.md), chờ phiếu này), [P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md).
 - **Bản sửa của** Không có. TL kiểm 19/12: `tr_sources` (P-M25 đã gộp) không có trong phần lõi của gói và M10 chưa có codec. Vì `tr_sources` không tạo dòng `objects` riêng nên `verify_module_objects` không bắt được: sao lưu báo thành công, phục hồi mất liên kết bản dịch mà không báo. Chủ dự án đồng ý 19/12 14:14. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo báo cáo định kì 23:30–07:30 (#409), chủ dự án đồng ý 08:15. Sửa 20/12 theo mô phỏng [#438](https://github.com/nguyenvanhoang0/Lilikan/pull/438), chủ dự án đồng ý 08:46 (mục Chốt 20/12; nhập lại chuyển sang P-A45).
 
-- **Làn** D · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A40](P-A40-loi-thieu-codec-co-ly-do.md) (cùng hàm, cùng dạng lỗi), [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md) ([P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md) đã gộp); **Mở khóa** P-B45
+- **Làn** D · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A40](P-A40-loi-thieu-codec-co-ly-do.md) gộp 20/12 #463, [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md) gộp 20/12 #453, [P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md) đã gộp); **Mở khóa** P-B45
 
 ## Mục lục đọc
 
@@ -14,12 +14,12 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M34-codec-goi-wiki.md` | Bất biến | 26–35 | 534 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 25–125 | 25–125 | 493 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 25–125 | 25–125 | 519 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 186–208 | 186–208 | 52 |
 | 4 | `docs/phat-trien/sqlite/workspace/m10_tr/0001_khoi_tao.sql` | dòng 1–22 | 1–22 | 184 |
 | 5 | `crates/lilikan-core/src/modules/m10_tr/source.rs` | dòng 1–165 | 1–165 | 666 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 280–305 | 280–305 | 101 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 75–90 | 75–90 | 60 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 280–305 | 280–305 | 115 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 75–90 | 75–90 | 57 |
 | 8 | `crates/lilikan-core/src/modules/m10_tr/types.rs` | dòng 1–30 | 1–30 | 96 |
 
 ## Mục tiêu

@@ -123,10 +123,10 @@ pub fn ver_list(vault: &Vault, req: VerListReq) -> Result<VerListRes, AppError> 
             revisions: query_history(
                 conn,
                 req,
-                "SELECT r.revision_id, r.version_id, r.parent_revision_id, r.save_kind,
+                &format!("SELECT r.revision_id, r.version_id, r.parent_revision_id, r.save_kind,
                         r.is_content_write, r.saved_utc_ms
                  FROM visible_versions v JOIN doc_revisions r ON r.version_id = v.version_id
-                 WHERE r.context_id = ?1 ORDER BY v.version_no, r.rowid",
+                 WHERE r.context_id = ?1 ORDER BY v.version_no, r.{}", super::revision_write_order(conn)?),
                 |row| {
                     Ok(RevisionInfo {
                         revision_id: uuid_at(row, 0)?,

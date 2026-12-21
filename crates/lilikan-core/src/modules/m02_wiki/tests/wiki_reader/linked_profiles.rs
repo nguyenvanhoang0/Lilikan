@@ -30,8 +30,8 @@ const OWNER: &str = "m04_tl";
 fn add_revision(tx: &Transaction<'_>, revision: Uuid) -> Result<(), AppError> {
     tx.execute(
         "INSERT INTO doc_revisions
-            (revision_id, doc_id, version_id, context_id, content_key, save_kind, saved_utc_ms)
-         SELECT ?1, doc_id, version_id, context_id, content_key, save_kind, saved_utc_ms + 1
+            (revision_id, doc_id, version_id, context_id, content_key, save_kind, saved_utc_ms, write_seq)
+         SELECT ?1, doc_id, version_id, context_id, content_key, save_kind, saved_utc_ms + 1, (SELECT MAX(write_seq) + 1 FROM doc_revisions)
          FROM doc_revisions WHERE revision_id = ?2",
         params![revision.as_bytes(), ORIGINAL_REVISION.as_bytes()],
     )?;

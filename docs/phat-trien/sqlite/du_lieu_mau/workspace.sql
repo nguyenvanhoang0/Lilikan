@@ -83,7 +83,7 @@ INSERT INTO wiki_adoptions (adoption_id, idea_id, profile_id, context_id, operat
 INSERT INTO objects (object_id, kind, owner_part, owner_scope_id, created_utc_ms, updated_utc_ms) VALUES
  (X'00000000000000000000000000000026', 'tl_scene', 'm04_tl', X'00000000000000000000000000000010', 1, 1);
 INSERT INTO tl_scenes (context_id, scene_id, title, planning_code, created_utc_ms) VALUES (X'00000000000000000000000000000011', X'00000000000000000000000000000026', 'Đêm trước khi đi', 'written', 2);
-INSERT INTO tl_scene_parts VALUES (X'00000000000000000000000000000011', X'00000000000000000000000000000027', X'00000000000000000000000000000026', 1, NULL, NULL, X'00000000000000000000000000000017', 1);
+INSERT INTO tl_scene_parts (context_id, scene_part_id, scene_id, part_order, outline_anchor_id, outline_binding_no, prose_anchor_id, prose_binding_no) VALUES (X'00000000000000000000000000000011', X'00000000000000000000000000000027', X'00000000000000000000000000000026', 1, NULL, NULL, X'00000000000000000000000000000017', 1);
 INSERT INTO tl_mentions (mention_id, context_id, subject_id, subject_kind, mention_code, scene_id) VALUES
  (X'000000000000000000000000000000FA', X'00000000000000000000000000000011', X'00000000000000000000000000000022', 'wiki_profile', 'present', X'00000000000000000000000000000026');
 

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `modules/m04_tl/`, hợp đồng đọc Timeline (P-M22), Timeline × Wiki (P-M28), lệnh Timeline (P-B43).
 - **Bản sửa của** Không có. Dự kiến đợt 3 (7C bước 1, neo), viết 18/12 sau khi P-A33 gộp. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`. Sửa 20/12 theo mô phỏng [#433](https://github.com/nguyenvanhoang0/Lilikan/pull/433), chủ dự án đồng ý 08:37 (mục Chốt 20/12).
 
-- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-A33](P-A33-neo-van-ban-tao-doc-gan-lai.md) đã gộp); **Mở khóa** P-M22, P-M28 (dự kiến)
 
 ## Mục lục đọc
@@ -67,19 +67,31 @@ MHT-02, MHT-05.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần cảnh và neo, tách, xóa, đổi thứ tự
-- [ ] Hàng Cần gắn lại
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần cảnh và neo, tách, xóa, đổi thứ tự
+- [x] Hàng Cần gắn lại
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười ba ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca 7 dùng cột `description` của migration 0002).
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Mười ba ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca 7 dùng cột `description` của migration 0002).
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #460, Hà Đạt, CI 5/5, gộp 3078afe 20/12).
 
 ## Không làm
 
-Tự dò neo khi lưu (bên phát hiện mất đích, phiếu N3 sau); Wiki × Timeline (P-M28); hợp đồng đọc Timeline (P-M22); lệnh Tauri (P-B43); giao diện.
+Tự dò neo khi lưu (bên phát hiện mất đích: [P-A47](P-A47-do-neo-khi-luu-doc.md)); Wiki × Timeline (P-M28); hợp đồng đọc Timeline (P-M22); lệnh Tauri (P-B43); giao diện.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 tiếp tục, 6/6 sửa góp ý, 6/6 phiếu, 1/1 Rust. Đọc thêm quyết định #433 và #460, mẫu PR, SO_HUU, danh mục và mã lỗi để kiểm phạm vi. Xem M4 scene.rs để dùng lại tạo cảnh trong giao dịch, N3 anchor.rs phần điểm lưu để xử lý lỗi, N4 content.rs để xác định phạm vi đọc, bộ thử N3 và M4 để dựng dữ liệu. Tra workspace.sql dòng 41–42, 86 để kiểm vai neo đã lưu và số cột.
+- **Đã xong** Phần cảnh có mô tả, hai vai neo độc lập, đổi thứ tự, xóa, tách và hàng Cần gắn lại. Migration 0002 thêm description. Chủ dự án cho phép sửa riêng INSERT mẫu để nêu tám cột cũ.
+- **Điều kiện #460** Sau hai lần ghi neo, ngắt trước cập nhật phần rồi để bên gọi commit. Không còn neo hay lần gắn thừa, phần, neo cũ, Có mặt và Arc nguyên vẹn. Kiểm hai đầu vùng, hai nửa [0,60) và [60,120), ID phần và cảnh, hàng tại 60 và 80, vùng [50,70), revision khác. Nửa đầu giữ vai kia và mô tả. Tắt tl.lin vẫn đọc và báo mất được.
+- **B1** Ô Bản văn nhận cả `scene_prose` và `prose`. N3 giữ vai và lịch sử. Việc vẫn dùng `prose`. Giữ kiểm chủ, ngữ cảnh và lần gắn. Không đổi N3 hay dữ liệu mẫu trong lượt sửa.
+- **Kiểm** `cargo test --locked -p lilikan-core --lib m04_tl::tests::parts::review_b1` trên 3848783 đỏ 2 ca do `conflict.state` khi báo mất trên mẫu và Doc sửa được. Ca từ chối ở Dàn ý là hồi quy, xanh trên mã cũ. Sau sửa 51/51 M4 đạt, gồm báo lặp cùng ID và đóng việc khi gắn lại. Rust fmt, Clippy, test toàn workspace, SQLite, hợp đồng, mọi tools/check_*.py và ba kiểm tra app đạt.
+- **Còn mở** Chờ duyệt lại B1. Khi hai biên khác đoạn, M4 dùng N3 kiểm chiều vùng trong điểm lưu luôn lùi vì API công khai chưa trả thứ tự đoạn. Không sửa N3.
+- **Tiêu hao** 3 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo.
+
+**Câu hỏi cho chủ dự án**
+
+Không còn câu hỏi mở.

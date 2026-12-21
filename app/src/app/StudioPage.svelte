@@ -7,6 +7,7 @@
   import type { Editor } from "@tiptap/core";
   import { onMount, untrack } from "svelte";
   import type { WritingCommands } from "../lib/bridge/commands";
+  import type { SearchOpenTarget, TargetResult } from "../lib/bridge/search";
   import {
     destroyWindow,
     onPageHide,
@@ -21,6 +22,7 @@
   import LoadError from "../lib/features/library/LoadError.svelte";
   import { t } from "../lib/i18n/translate";
   import type { AppError } from "../lib/types/gen/AppError";
+  import { ERROR_RETRY } from "../lib/types/gen/codes";
   import type { DocTarget } from "../lib/types/gen/DocTarget";
   import type { EdDocOpenRes } from "../lib/types/gen/EdDocOpenRes";
   import Button from "../lib/ui/basic/Button.svelte";
@@ -56,19 +58,32 @@
     target: DocTarget;
     // Điểm của không gian khi Studio mở từ Viết tiếp lúc khởi động, cùng đích với `target`.
     resume: StartupResume | null;
+    searchOpening: SearchOpenTarget | null;
+    onopenmain: () => Promise<TargetResult["status"] | undefined>;
     libraryHref: string;
     notice: IncidentNotice | null;
     onacknowledge: () => void;
   }
 
-  let { commands, target, resume, libraryHref, notice, onacknowledge }: Props =
-    $props();
+  let {
+    commands,
+    target,
+    resume,
+    searchOpening,
+    onopenmain,
+    libraryHref,
+    notice,
+    onacknowledge,
+  }: Props = $props();
 
   let editor = $state<{ docEditor(): DocEditorApi | null }>();
   let opened = $state<EdDocOpenRes | null>(null);
   let error = $state<unknown>(null);
   let unsaved = $state(false);
   let saveError = $state<AppError | null>(null);
+  let openingMain = $state(false);
+  let openMainError = $state<unknown>(null);
+  let openMainUnavailable = $state(false);
   let backLink = $state<HTMLAnchorElement>();
   // Hộp xác nhận đóng cửa sổ và bỏ phần chưa lưu (17 §5.2, bất biến 2).
   let confirmClose = $state(false);
@@ -80,25 +95,40 @@
   const lang = pageLanguage();
 
   onMount(() => {
-    const current = untrack(() => ({ target, resume, commands }));
+    const current = untrack(() => ({
+      target,
+      resume,
+      searchOpening,
+      commands,
+    }));
     let alive = true;
-    current.commands
-      .edDocOpen({
-        pane_id: MAIN_PANE_ID,
-        is_main_pane: true,
-        workspace_key: WORKSPACE_KEY,
-        ...current.target,
-      })
-      .then(
-        (res) => {
-          if (alive) opened = res;
-        },
-        (received: unknown) => {
-          if (!alive) return;
-          error = received;
-          current.resume?.measure.settle("open_failed", false);
-        },
-      );
+    const snapshot = current.searchOpening?.snapshot;
+    const loading = snapshot
+      ? Promise.resolve(snapshot)
+      : current.commands.edDocOpen({
+          pane_id: MAIN_PANE_ID,
+          is_main_pane: true,
+          workspace_key: WORKSPACE_KEY,
+          ...current.target,
+        });
+    void loading.then(
+      (res) => {
+        if (!alive) return;
+        if (
+          current.searchOpening &&
+          current.searchOpening.revision !== res.revision_id
+        ) {
+          invalidSearchPosition("Revision changed before Studio opened");
+          return;
+        }
+        opened = res;
+      },
+      (received: unknown) => {
+        if (!alive) return;
+        error = received;
+        current.resume?.measure.settle("open_failed", false);
+      },
+    );
     const leave = () => void session?.end();
     const stopWatching = onPageHide(leave);
     globalThis.addEventListener(WINDOW_ACTIVATION, focusCloseDialog);
@@ -122,14 +152,72 @@
     });
   });
 
+  async function openMain() {
+    openingMain = true;
+    openMainError = null;
+    openMainUnavailable = false;
+    try {
+      const status = await onopenmain();
+      openMainUnavailable = status === "bi_xoa";
+    } catch (error) {
+      openMainError = error;
+    } finally {
+      openingMain = false;
+    }
+  }
+
+  function invalidSearchPosition(detail: string) {
+    error = {
+      code: "notfound.object",
+      retry: ERROR_RETRY["notfound.object"],
+      fields: null,
+      detail,
+    } satisfies AppError;
+    opened = null;
+  }
+
+  function placeSearchCaret(
+    tiptap: Editor,
+    opening: SearchOpenTarget,
+  ): boolean {
+    const position = opening.position;
+    if (position.kind === "start") return true;
+    // P-C15 dùng con trỏ JSON tới nút chữ. Cây editor giữ nguyên thứ tự các
+    // nút của revision và ProseMirror đếm offset chữ theo UTF-16.
+    const key = position.segment_key;
+    if (!/^(?:\/content\/(?:0|[1-9]\d*))+$/u.test(key)) return false;
+    let node = tiptap.state.doc;
+    for (const index of key.split("/content/").slice(1)) {
+      const child = node.maybeChild(Number(index));
+      if (!child) return false;
+      node = child;
+    }
+    const id: unknown = node.attrs.id;
+    return (
+      node.isTextblock &&
+      typeof id === "string" &&
+      Number.isSafeInteger(position.offset_utf16) &&
+      position.offset_utf16 >= 0 &&
+      position.offset_utf16 <= node.content.size &&
+      placeCaret(tiptap, {
+        paragraph_id: id,
+        offset: position.offset_utf16,
+      }) === "exact"
+    );
+  }
+
   function prepare(tiptap: Editor, res: EdDocOpenRes) {
     // Cửa sổ đang đóng (bất biến 7): không mở phiên viết mới, vùng viết khóa.
     const writable = res.can_edit && !isWindowClosing();
+    if (searchOpening && !placeSearchCaret(tiptap, searchOpening)) {
+      invalidSearchPosition("Search segment is missing in the opened revision");
+      return;
+    }
     tiptap.setEditable(writable);
     // Lúc khởi động đặt theo điểm của không gian; mở thường dùng điểm của Doc do lõi trả kèm.
     const caret = resume ? resume.caret : asCaret(res.resume?.caret ?? null);
     const placement: CaretPlacement | null =
-      caret === null ? null : placeCaret(tiptap, caret);
+      searchOpening || caret === null ? null : placeCaret(tiptap, caret);
     tiptap.on("selectionUpdate", ({ transaction }) => {
       // Chỉ đổi vùng chọn, không đang soạn: báo phiên vị trí mới. Đang soạn thì không, vì từ đang soạn chưa giao
       // cho phiên (phiếu P-B18).
@@ -234,7 +322,25 @@
         }}
       />
     {/if}
-    {#if !opened.can_edit}
+    {#if searchOpening?.snapshot}
+      <p class="notice" role="status">{t("search.target.old")}</p>
+      <Button
+        label={t("search.target.open_tip")}
+        busy={openingMain}
+        onclick={() => void openMain()}
+      />
+      {#if openMainError}
+        <ErrorState error={openMainError} />
+      {:else if openMainUnavailable}
+        <p class="notice" role="status">{t("search.target.deleted")}</p>
+      {/if}
+    {:else if searchOpening?.status === "da_doi"}
+      <div class="notice" role="status">
+        <strong>{t("search.target.changed")}</strong>
+        <p>{t("search.target.changed_detail")}</p>
+      </div>
+    {/if}
+    {#if !searchOpening?.snapshot && !opened.can_edit}
       <p class="notice">{t("studio.read_only")}</p>
     {/if}
     {#if saveError !== null}

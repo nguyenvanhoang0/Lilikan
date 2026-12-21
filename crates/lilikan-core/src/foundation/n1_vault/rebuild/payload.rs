@@ -71,7 +71,7 @@ pub(super) fn populate(
                 breakpoint!("rebuild.after_first_blob");
             }
         }
-        apply_records(&mut rows, &source.package.records)?;
+        apply_records(&mut rows, source)?;
         // Nối theo cả gói trước khi codec đầu tiên ghi tham chiếu phụ thuộc.
         for record in source.module_records.values().flatten() {
             if let Some(local) = local_module_object(tx, record)? {
@@ -119,7 +119,7 @@ pub(super) fn verify(
             }
             let mut rows = RestoreRows::verifying(db);
             apply_assets(&mut rows, source)?;
-            apply_records(&mut rows, &source.package.records)?;
+            apply_records(&mut rows, source)?;
             for (key, content) in &source.package.content {
                 versions::verify_blob(db, key, content)?;
             }
@@ -226,8 +226,10 @@ fn ensure_object(
     Ok(())
 }
 
-fn apply_records(rows: &mut RestoreRows<'_>, records: &[Value]) -> Result<(), AppError> {
-    let mut ordered = records
+fn apply_records(rows: &mut RestoreRows<'_>, source: &RestorePackage) -> Result<(), AppError> {
+    let mut ordered = source
+        .package
+        .records
         .iter()
         .map(|record| Ok((kind(record)?, record)))
         .collect::<Result<Vec<_>, AppError>>()?;
@@ -244,6 +246,14 @@ fn apply_records(rows: &mut RestoreRows<'_>, records: &[Value]) -> Result<(), Ap
         if record["codec_version"] != 1 {
             return Err(unreadable(format!("Unsupported version of record: {kind}")));
         }
+        let mut legacy_revision;
+        let record = if kind == "doc_revision" && record.get("write_seq").is_none() {
+            legacy_revision = record.clone();
+            legacy_revision["write_seq"] = json!(source.revision_order.sequence(record));
+            &legacy_revision
+        } else {
+            record
+        };
         match kind {
             // library được biểu diễn trong scopes. object đã nạp trước các bảng chủ.
             "library" => {

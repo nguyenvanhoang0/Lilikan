@@ -1,0 +1,183 @@
+//! M2 giữ hợp đồng gói v1 và giao giao dịch chụp, nạp cho N1.
+
+mod capture;
+mod conflicts;
+mod load;
+mod records;
+
+use rusqlite::{Connection, Transaction};
+use serde_json::Value;
+
+use crate::{
+    common::error::AppError,
+    foundation::n1_vault::{
+        import::{ImportConflict, ImportLoadContext},
+        package::{ExternalObject, ModuleRecords, PackageCodec, PackageSelection, RestoreCodec},
+    },
+};
+
+use super::PROFILE_KIND;
+use records::{MERGE, Record, RefState, unreadable};
+
+/// Codec gói Wiki v1. Dữ liệu không hợp lệ trả `io.unreadable`; lượt nạp dùng giao dịch của N1.
+pub struct WikiPackageCodec;
+
+impl PackageCodec for WikiPackageCodec {
+    fn name(&self) -> &str {
+        "m02_wiki"
+    }
+
+    fn capture(
+        &self,
+        workspace: &Connection,
+        selection: &PackageSelection,
+    ) -> Result<ModuleRecords, AppError> {
+        capture::capture(workspace, selection)
+    }
+
+    fn reference_targets(&self, record: &Value) -> &'static [(&'static str, &'static str)] {
+        match record["kind"].as_str() {
+            Some(PROFILE_KIND) => &[("body_doc_id", "doc"), ("cover_asset_id", "asset")],
+            Some(MERGE) if !record["kept_stub"].is_null() => &[("merged_profile_id", PROFILE_KIND)],
+            Some(MERGE) => &[
+                ("kept_profile_id", PROFILE_KIND),
+                ("merged_profile_id", PROFILE_KIND),
+            ],
+            _ => &[],
+        }
+    }
+
+    fn validate(&self, record: &Value) -> Result<(), AppError> {
+        Record::decode(record).map(|_| ())
+    }
+}
+
+impl RestoreCodec for WikiPackageCodec {
+    fn name(&self) -> &str {
+        PackageCodec::name(self)
+    }
+
+    fn validate(&self, record: &Value) -> Result<(), AppError> {
+        PackageCodec::validate(self, record)
+    }
+
+    fn reference_targets(&self, record: &Value) -> &'static [(&'static str, &'static str)] {
+        PackageCodec::reference_targets(self, record)
+    }
+
+    fn check_conflicts(
+        &self,
+        workspace: &Connection,
+        records: &[Value],
+    ) -> Result<Vec<ImportConflict>, AppError> {
+        conflicts::check(workspace, PackageCodec::name(self), records)
+    }
+
+    fn external_objects(&self, record: &Value) -> Result<Vec<ExternalObject>, AppError> {
+        let profile = match Record::decode(record)? {
+            Record::Profile(_, profile) => profile,
+            Record::Merge(merge) => {
+                return Ok(merge
+                    .kept_stub
+                    .into_iter()
+                    .map(|stub| ExternalObject {
+                        id: merge.log.kept_profile_id,
+                        kind: PROFILE_KIND.to_owned(),
+                        owner_scope_id: stub.owner_scope_id,
+                        purged: true,
+                    })
+                    .collect());
+            }
+            Record::Catalog(catalog) => {
+                return Ok(catalog
+                    .outside_profile_ids
+                    .into_iter()
+                    .map(|id| ExternalObject {
+                        id,
+                        kind: PROFILE_KIND.to_owned(),
+                        owner_scope_id: Some(catalog.owner_scope_id),
+                        purged: false,
+                    })
+                    .collect());
+            }
+        };
+        let Some(details) = profile.details else {
+            return Ok(Vec::new());
+        };
+        Ok(details
+            .attributes
+            .into_iter()
+            .flat_map(|field| field.refs)
+            .filter_map(|link| match link.state {
+                RefState::OutsidePackage | RefState::PurgedStub => Some(ExternalObject {
+                    id: link.target_id,
+                    kind: link.target_kind,
+                    owner_scope_id: link.target_scope_id,
+                    purged: link.state == RefState::PurgedStub,
+                }),
+                _ => None,
+            })
+            .collect())
+    }
+
+    fn load(&self, workspace: &Transaction<'_>, records: &[Value]) -> Result<(), AppError> {
+        load::load(workspace, records, false)
+    }
+
+    fn load_import(
+        &self,
+        workspace: &Transaction<'_>,
+        records: &[Value],
+        _: &ImportLoadContext,
+    ) -> Result<(), AppError> {
+        load::load(workspace, records, true)
+    }
+
+    fn verify(&self, workspace: &Connection, records: &[Value]) -> Result<(), AppError> {
+        load::verify(workspace, records)
+    }
+}
+
+/// Bộ đọc tên thư mục `wiki` của D03. Codec mới chỉ chụp dưới tên `m02_wiki`.
+pub struct LegacyWikiCodec;
+
+impl PackageCodec for LegacyWikiCodec {
+    fn name(&self) -> &str {
+        "wiki"
+    }
+
+    fn capture(&self, _: &Connection, _: &PackageSelection) -> Result<ModuleRecords, AppError> {
+        Ok(ModuleRecords::default())
+    }
+
+    fn validate(&self, record: &Value) -> Result<(), AppError> {
+        if record["kind"] != PROFILE_KIND {
+            return Err(unreadable("Unexpected record in legacy Wiki package"));
+        }
+        PackageCodec::validate(&WikiPackageCodec, record)
+    }
+}
+
+impl RestoreCodec for LegacyWikiCodec {
+    fn name(&self) -> &str {
+        PackageCodec::name(self)
+    }
+
+    fn validate(&self, record: &Value) -> Result<(), AppError> {
+        PackageCodec::validate(self, record)
+    }
+
+    fn load(&self, workspace: &Transaction<'_>, records: &[Value]) -> Result<(), AppError> {
+        for record in records {
+            RestoreCodec::validate(self, record)?;
+        }
+        load::load(workspace, records, false)
+    }
+
+    fn verify(&self, workspace: &Connection, records: &[Value]) -> Result<(), AppError> {
+        for record in records {
+            RestoreCodec::validate(self, record)?;
+        }
+        load::verify(workspace, records)
+    }
+}

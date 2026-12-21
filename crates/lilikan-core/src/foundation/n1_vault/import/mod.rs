@@ -6,6 +6,7 @@ mod directory;
 mod foreign;
 mod legacy;
 mod limits;
+mod parents;
 mod preview;
 mod reconcile;
 mod records;
@@ -18,7 +19,7 @@ pub use apply::{
 };
 pub use staging::{StagedImport, stage_import_package, stage_import_package_with_cancel};
 
-use std::path::Path;
+use std::{collections::BTreeSet, path::Path};
 
 use uuid::Uuid;
 
@@ -52,7 +53,44 @@ pub struct ImportPreview {
     pub snapshot_commit_seq: i64,
     pub missing_endpoints: Vec<ExternalEndpoint>,
     pub matches: Vec<ImportMatch>,
+    /// Bản ghi đi theo cha trong gói, kể cả khi cha chưa có ở đích.
+    pub child_groups: Vec<ImportChildGroup>,
     pub unsupported_codecs: Vec<String>,
+}
+
+/// Nhóm bản ghi dùng chung quyết định của một đối tượng cha.
+#[derive(Debug, PartialEq, Eq)]
+pub struct ImportChildGroup {
+    /// Loại của cha trong sổ đối tượng.
+    pub kind: String,
+    /// ID nguồn của cha.
+    pub id: Uuid,
+    /// Bản ghi con theo thứ tự lô nguồn.
+    pub children: Vec<ImportChild>,
+}
+
+/// Định danh nguồn của bản ghi con trong lô codec.
+#[derive(Debug, PartialEq, Eq)]
+pub struct ImportChild {
+    /// Codec sở hữu lô.
+    pub module: String,
+    /// Loại bản ghi nguồn.
+    pub kind: String,
+    /// ID nguồn của bản ghi.
+    pub id: Uuid,
+}
+
+/// Cha hiện có đã được chọn lấy bản trong gói cho lô codec này.
+#[derive(Default)]
+pub struct ImportLoadContext {
+    take_incoming: BTreeSet<Uuid>,
+}
+
+impl ImportLoadContext {
+    /// Cha này có thay nhóm bản ghi đang có ở kho đích trong lượt nạp không.
+    pub fn takes_incoming(&self, parent: Uuid) -> bool {
+        self.take_incoming.contains(&parent)
+    }
 }
 
 /// ID đã có ở đích. Revision chỉ tái sử dụng được khi toàn bộ payload trùng.

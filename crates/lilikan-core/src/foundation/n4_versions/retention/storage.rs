@@ -15,12 +15,13 @@ use crate::common::error::AppError;
 pub(super) fn read_revisions(tx: &Transaction<'_>) -> Result<Vec<RevisionEntry>, AppError> {
     let mut protected = referenced_revisions(tx)?;
     protect_latest_content_writes(tx, &mut protected)?;
-    let mut stmt = tx.prepare(
+    let mut stmt = tx.prepare(&format!(
         "SELECT r.context_id, r.doc_id, r.version_id, r.revision_id, r.saved_utc_ms,
                 r.content_key, b.stored_bytes, r.save_kind = 'auto',
-                r.save_kind NOT IN ('auto', 'session_end'), r.rowid
+                r.save_kind NOT IN ('auto', 'session_end'), r.{write_order}
          FROM doc_revisions r JOIN content_blobs b USING (content_key)",
-    )?;
+        write_order = super::super::revision_write_order(tx)?
+    ))?;
     Ok(stmt
         .query_map([], |row| {
             let id = uuid_at(row, 3)?;
@@ -83,9 +84,9 @@ fn protect_latest_content_writes(
 ) -> Result<(), AppError> {
     // Dùng thứ tự ghi để bảo vệ lần cuối kể cả khi đồng hồ lùi. Giữ cả ứng viên
     // bản chính tự động nếu bản có lần ghi cuối đã vào Lưu trữ.
-    let mut stmt = tx.prepare(
+    let mut stmt = tx.prepare(&format!(
         "WITH writes AS (
-             SELECT r.revision_id, r.context_id, r.doc_id, r.rowid AS written_order,
+             SELECT r.revision_id, r.context_id, r.doc_id, r.{write_order} AS written_order,
                     r.saved_utc_ms, h.last_content_write_utc_ms,
                     o.lifecycle = 'active' AND o.presence = 'present'
                       AND t.revision_id IS NOT NULL AS eligible
@@ -106,7 +107,8 @@ fn protect_latest_content_writes(
              FROM writes
          )
          SELECT revision_id FROM ranked WHERE last_write = 1 OR (eligible AND auto_main_write = 1)",
-    )?;
+        write_order = super::super::revision_write_order(tx)?
+    ))?;
     for id in stmt.query_map([], |row| uuid_at(row, 0))? {
         protected.insert(id?);
     }
@@ -117,15 +119,15 @@ fn protect_latest_content_writes(
 pub(super) fn read_sessions(tx: &Transaction<'_>) -> Result<Vec<Session>, AppError> {
     // Bản cũ có thể chỉ ghi revision cuối phiên. Thứ tự revision ghép được cả
     // hai nguồn; các checkpoint dùng chung revision lấy thứ tự ghi của chính chúng.
-    let mut stmt = tx.prepare(
+    let mut stmt = tx.prepare(&format!(
         "WITH points AS (
              SELECT r.context_id, r.doc_id, r.version_id, p.checkpoint_id, p.revision_id,
-                    p.created_utc_ms, p.checkpoint_kind, r.rowid AS revision_order,
+                    p.created_utc_ms, p.checkpoint_kind, r.{write_order} AS revision_order,
                     p.rowid AS checkpoint_order
              FROM doc_checkpoints p JOIN doc_revisions r USING (doc_id, revision_id)
              UNION ALL
              SELECT r.context_id, r.doc_id, r.version_id, NULL, r.revision_id,
-                    r.saved_utc_ms, 'session_end', r.rowid, 0
+                    r.saved_utc_ms, 'session_end', r.{write_order}, 0
              FROM doc_revisions r WHERE r.save_kind = 'session_end'
                AND NOT EXISTS (SELECT 1 FROM doc_checkpoints p
                                WHERE p.doc_id = r.doc_id AND p.revision_id = r.revision_id)
@@ -133,7 +135,8 @@ pub(super) fn read_sessions(tx: &Transaction<'_>) -> Result<Vec<Session>, AppErr
          SELECT context_id, doc_id, version_id, checkpoint_id, revision_id, created_utc_ms,
                 checkpoint_kind, revision_order, checkpoint_order
          FROM points ORDER BY revision_order, checkpoint_order",
-    )?;
+        write_order = super::super::revision_write_order(tx)?
+    ))?;
     let rows = stmt.query_map([], |row| {
         Ok((
             (row.get(0)?, row.get(1)?, row.get(2)?),
