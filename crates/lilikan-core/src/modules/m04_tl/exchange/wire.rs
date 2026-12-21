@@ -237,6 +237,16 @@ fn check(v: &Value, s: &Shape) -> Result<()> {
     }
     match s.table {
         "tl_mentions" | "tl_lanes" => {
+            if s.table == "tl_lanes" {
+                let kind = text(v, "lane_kind")?;
+                if kind.is_empty()
+                    || !kind
+                        .bytes()
+                        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+                {
+                    return Err(bad("lane_kind"));
+                }
+            }
             pair(v, "subject_id", "subject_kind")?;
             if s.table == "tl_mentions" {
                 id(v, "subject_id")?;
