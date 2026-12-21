@@ -59,12 +59,12 @@ Bộ thử dùng codec giả tối thiểu (khuôn bộ thử P-A46) có một b
 
 - [x] Kế hoạch (phiên đầu): cách codec thay bản ghi
 - [x] Ca đỏ theo Bảng ca
-- [ ] Nhánh mới và bộ thử
+- [x] Nhánh mới và bộ thử
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Sáu ca của Bảng ca đạt; các ca của P-A45, P-A46 vẫn đạt.
+- [x] Sáu ca của Bảng ca đạt; các ca của P-A45, P-A46 vẫn đạt.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

@@ -32,30 +32,18 @@ impl RestoreCodec for Codec {
         rows: &[Value],
         context: &ImportLoadContext,
     ) -> Result<(), AppError> {
-        self.groups.lock().unwrap().push(context.takes_incoming(Z));
-        for row in rows {
-            if row["kind"] == "test_child" {
-                tx.execute(
-                    "INSERT INTO test_children VALUES (?1,?2)",
-                    params![record_id(row).as_bytes(), Z.as_bytes()],
-                )?;
-            } else if title(tx)?.is_some() {
-                tx.execute(
-                    "UPDATE wiki_profiles SET title=?1 WHERE profile_id=?2",
-                    params![row["title"].as_str(), record_id(row).as_bytes()],
-                )?;
-                assert_eq!(title(tx)?.as_deref(), Some("Profile"));
-                self.wrote.store(true, Ordering::SeqCst);
-                if self.fail {
-                    return Err(
-                        AppError::new("io.unreadable").with_detail("injected after replacement")
-                    );
-                }
-            } else {
-                self.load(tx, std::slice::from_ref(row))?;
-            }
-        }
-        Ok(())
+        assert!(!context.takes_incoming(Z));
+        self.write_batch(tx, rows, false, context)
+    }
+    fn load_import_with_replacements(
+        &self,
+        tx: &Transaction<'_>,
+        rows: &[Value],
+        replacements: &std::collections::BTreeSet<Uuid>,
+        context: &ImportLoadContext,
+    ) -> Result<(), AppError> {
+        assert_eq!(replacements, &std::collections::BTreeSet::from([Z]));
+        self.write_batch(tx, rows, true, context)
     }
     fn verify(&self, db: &Connection, rows: &[Value]) -> Result<(), AppError> {
         for row in rows {
@@ -73,6 +61,43 @@ impl RestoreCodec for Codec {
         Ok(())
     }
 }
+impl Codec {
+    fn write_batch(
+        &self,
+        tx: &Transaction<'_>,
+        rows: &[Value],
+        replace: bool,
+        context: &ImportLoadContext,
+    ) -> Result<(), AppError> {
+        assert_eq!(replace, title(tx)?.is_some());
+        self.groups.lock().unwrap().push(context.takes_incoming(Z));
+        for row in rows {
+            if row["kind"] == "test_child" {
+                tx.execute(
+                    "INSERT INTO test_children VALUES (?1,?2)",
+                    params![record_id(row).as_bytes(), Z.as_bytes()],
+                )?;
+            } else if replace {
+                assert_eq!(record_id(row), Z);
+                tx.execute(
+                    "UPDATE wiki_profiles SET title=?1 WHERE profile_id=?2",
+                    params![row["title"].as_str(), record_id(row).as_bytes()],
+                )?;
+                assert_eq!(title(tx)?.as_deref(), Some("Profile"));
+                self.wrote.store(true, Ordering::SeqCst);
+            } else {
+                self.load(tx, std::slice::from_ref(row))?;
+            }
+        }
+        if self.fail {
+            // Hai con mới và con cũ cùng nhìn thấy trước khi giao dịch quay lui.
+            assert_eq!(children(tx)?.len(), 3);
+            return Err(AppError::new("io.unreadable").with_detail("injected after replacement"));
+        }
+        Ok(())
+    }
+}
+
 fn title(db: &Connection) -> rusqlite::Result<Option<String>> {
     db.query_row(
         "SELECT title FROM wiki_profiles WHERE profile_id=?1",
@@ -170,7 +195,12 @@ fn replaces_in_place() {
     let c = Case::new(true, 0);
     let result = c.take();
     assert_eq!(c.state().0.as_deref(), Some("Profile"), "{result:?}");
-    result.unwrap();
+    assert!(
+        result.unwrap().status.receipt.unwrap()["unresolved_items"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
     c.parent("take_incoming");
 }
 
