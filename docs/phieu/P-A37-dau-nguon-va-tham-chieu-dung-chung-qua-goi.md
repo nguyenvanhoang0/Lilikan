@@ -25,7 +25,7 @@ Bản sao Y (Doc của Truyện B, chép từ X của Thư viện) giữ dấu n
 
 1. Dấu nguồn của mọi đối tượng trong gói đi cùng gói phạm vi; ID, loại nguồn, `operation_id` giữ nguyên, kể cả giá trị `NULL` hợp lệ theo DDL.
 2. Nguồn nằm ngoài gói không bắt buộc có mặt: dấu vẫn ghi, không bị coi là phụ thuộc thiếu.
-3. Tham chiếu `scope_shared_refs` của phạm vi đi cùng gói theo đường đã có trên main: `package/snapshot.rs` đóng gói bảng (dòng 394) và luôn kéo đối tượng được tham chiếu vào gói (dòng 126), `import/records.rs` nạp lại (dòng 71). Phiếu giữ đường này và thêm bộ thử vòng sao lưu–phục hồi. Chỉ khi gói cũ thiếu X hoặc X là `purged_stub`, và kho đích cũng không có X: xem trước liệt kê X thiếu; phục hồi vẫn nhập Truyện; gói cũ thiếu X thì giữ tham chiếu qua dòng giữ chỗ X theo [P-A44](P-A44-doi-tuong-ngoai-goi-khi-nap.md) (sửa 20/12), X `purged_stub` thì không ghi tham chiếu, và tạo một việc Cần xử lý `shared_ref_missing` cho mỗi X (TL 18/12). Thiếu dữ liệu trong chính phạm vi gói vẫn từ chối theo 17 §7.4.
+3. Tham chiếu `scope_shared_refs` của phạm vi đi cùng gói theo đường đã có trên main. `package/snapshot.rs` đóng gói bảng và kéo đối tượng được tham chiếu vào gói, `import/records.rs` nạp lại. Gói cũ thiếu X và kho đích cũng thiếu X thì xem trước liệt kê X thiếu, vẫn nhập Truyện và giữ tham chiếu qua dòng giữ chỗ theo [P-A44](P-A44-doi-tuong-ngoai-goi-khi-nap.md). Gói hoặc kho báo X đã dọn thì áp ca 4b bên dưới. Thiếu dữ liệu bắt buộc trong phạm vi gói vẫn từ chối theo 17 §7.4.
 4. Gói cũ không có bản ghi dấu nguồn vẫn đọc được; kết quả có 0 dấu.
 
 ## Bảng ca
@@ -36,14 +36,14 @@ Bản sao Y (Doc của Truyện B, chép từ X của Thư viện) giữ dấu n
 | 2 | Dấu nguồn có `operation_id` và dữ liệu nguồn `NULL` | đi qua gói giữ nguyên `NULL` |
 | 3 | Truyện B tham chiếu X của Thư viện, phục hồi vào kho có X | tham chiếu giữ nguyên |
 | 4 | Gói cũ thiếu X; kho đích không có X | xem trước nêu X thiếu; phục hồi Truyện B đủ; `scope_shared_refs` trỏ dòng giữ chỗ X (`outside_package`, chủ là Thư viện đích, `list_shared_refs(B)` có X với `presence = 'outside_package'`, P-A44); một việc `shared_ref_missing`, tự đóng khi X được nối lại |
-| 4b | X là `purged_stub` (gói hoặc kho) | không có hàng `scope_shared_refs` tới X (gỡ cả hàng cũ nếu có); một việc `shared_ref_missing` không tự đóng (chỉ đóng tay) |
+| 4b | X là `purged_stub` (gói hoặc kho) | gỡ cặp nhập B→X và giữ một việc `shared_ref_missing` mở cho cặp đó. Nếu dòng giữ chỗ X vừa chuyển sang `purged_stub`, gỡ mọi cặp còn trỏ X và mở một việc cho từng cặp |
 | 5 | Gói v2 cũ không có dấu nguồn | đọc được, 0 dấu |
 | 6 | Sau ca 4, nhập gói Thư viện có X thật (cả khi hai Truyện cùng trỏ X) | dòng giữ chỗ nối lại; cả hai việc `shared_ref_missing` thành `done` |
 | 7 | Nhập gói có dấu nguồn trỏ Y, tác giả chọn «Giữ bản máy» cho Y | không thêm dấu nguồn cho Y |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/package/`, `import/`, `rebuild/` phần đọc ghi gói và bộ thử; `foundation/n1_vault/object_registry.rs` đúng chỗ gọi đóng việc `resolve_shared_ref_missing` trong `reconnect_object` và `library_scope` dùng chung cho `import/`, `rebuild/` (TL 20/12 19:11); `foundation/n2_library/review.rs` chỉ ca dùng ghi và đóng việc `shared_ref_missing` (chốt 19/12, 20/12).
+`crates/lilikan-core/src/foundation/n1_vault/package/`, `import/`, `rebuild/` phần đọc ghi gói và bộ thử; `foundation/n1_vault/object_registry.rs` đúng chỗ gọi đóng việc `resolve_shared_ref_missing` trong `reconnect_object` và `library_scope` dùng chung cho `import/`, `rebuild/` (TL 20/12 19:11); `foundation/n2_library/review.rs` chỉ ca dùng ghi, mở lại và đóng việc `shared_ref_missing` (chốt 19/12, 20/12). Mở đúng `foundation/n2_library/shared_refs.rs` để thêm ca dùng `remove_shared_refs_for_object`. N2 gỡ theo ID đích và trả các cặp đã gỡ để N1 gọi ca dùng mở việc trong cùng giao dịch. Ngoại lệ này chỉ dùng khi nhập và dòng giữ chỗ thực sự chuyển sang `purged_stub`.
 
 ## Hợp đồng
 
@@ -69,6 +69,11 @@ Không đổi lệnh. Định dạng gói giữ `format_version = 2`; bản ghi 
 - **Dấu nguồn theo quyết định đích:** bản ghi `provenance` có `dest_object_id` bị `keep_local` hoặc là `purged_stub` ở kho đích thì bỏ cùng quyết định đó.
 - **`is_reference`:** ngoại lệ cho bản ghi `provenance` (chỉ `id` và `dest_object_id` là tham chiếu ánh xạ) ở cả ba hàm `remap`, `is_copy`, `refers_to_module` (`import/reconcile.rs`), để không đổi nhầm ID nguồn, không đánh dấu Copy nhầm và không chặn dấu nguồn trỏ Ý tưởng khi M1 tắt.
 
+**Chốt ca 4b sau vòng 3** ([duyệt #474](https://github.com/nguyenvanhoang0/Lilikan/pull/474#pullrequestreview-6430679927), MHT-02, MHT-05):
+
+- Kho có X sống với 2 liên kết B→X và C→X. Nhập gói của B báo X đã dọn thì giữ X sống, gỡ B→X, giữ C→X và mở việc của B. Việc của B từng thành `done` khi X nối lại thì mở lại cùng ID và xóa thời điểm đóng.
+- Kho có X giữ chỗ với 2 liên kết B→X và C→X, kể cả dấu cũ chưa có chủ. Khi nhập làm X chuyển sang `purged_stub`, N2 gỡ cả 2 liên kết theo ID X và giữ 2 việc mở trong cùng giao dịch. Gói cũ chỉ thiếu X dùng đường ca 4. Thử lại cùng việc giữ số hàng và ID việc.
+
 ## Miền hỗ trợ
 
 MHT-02, MHT-05.
@@ -93,9 +98,9 @@ Codec Ý tưởng (P-M32); giao diện.
 ## Bàn giao
 
 - **Đã đọc 3/3** mục của phiếu và **6/6** mục `sua-gop-y`. Đọc ngoài mục lục: `n1_vault/package/`, `import/`, `rebuild/`, `object_registry.rs`, `n2_library/review.rs`, `shared_refs.rs`, `outside_package.rs`.
-- **Trạng thái hiện tại:** chụp/nạp `provenance` (`provenance_id AS id`) trong `records/references`; xuất stub tối thiểu `purged_stub`/`outside_package`; `enqueue_shared_ref_missing` và `reopen_shared_ref_missing` (mở lại việc khi gói báo `purged_stub`, xóa `resolved_utc_ms`, giữ `item_id`) cùng `resolve_shared_ref_missing` (gọi một lần trong `object_registry::reconnect_object`); `remove_shared_refs_for_object` trong `n2_library/shared_refs.rs` (cùng chủ `n2`/làn A, đọc trực tiếp `scope_shared_refs` để không sót dòng giữ chỗ thiếu `owner_scope_id`).
-- **Sửa vòng 1 & 2:** B1 (xem trước báo thiếu `Purged`, bỏ qua hàng phụ thuộc Doc/ảnh `Purged`); B2/R1 (`remove_shared_ref` cả khi kho đích `Present` mà gói báo `purged_stub`; khi `Placeholder` chuyển sang `purged_stub`, gỡ mọi liên kết còn trỏ tới nó và mở lại việc trong cùng giao dịch); R2 (`source_purged` gọi `reopen_shared_ref_missing` để mở lại việc đã `done`, không nhân bản khi thử lại; gói cũ không mang stub giữ nguyên `done`); B3/B4/TL 1–5 giữ nguyên (chủ Thư viện đích, ngoại lệ `provenance` ở `core_reference_kind`, việc `purged_stub` không tự đóng).
-- **Đỏ trước sửa vòng 2:** `cargo test --locked -p lilikan-core --lib p_a37_04b_r` → 0 đạt, 3 đỏ (`r1_live_target` `left: 1, right: 0`; `r1_legacy_placeholder_purge` `left: 1, right: 0`; `r2_purged_snapshot` `left: "done", right: "open"`). Sau sửa: 3/3 đạt.
-- **Kiểm cục bộ:** `cargo fmt --check`, `cargo clippy --locked -p lilikan-core --all-targets -- -D warnings`, `cargo test --locked -p lilikan-core` (1101 đạt, 0 lỗi, 1 bỏ qua; `import_package` 28/28; `rebuild_d03` 1/1; doc-test 1/1), `kiem_tra.py` (2329/0), `kiem_hop_dong.py` (282/0), `check_boundaries.py` (305/0), `check_generated_ts.py` (khớp), `check_phieu_doc.py` (162/0). Chưa chạy `src-tauri`/`app` cục bộ; chờ CI.
+- **Trạng thái hiện tại:** chụp/nạp `provenance` (`provenance_id AS id`) trong `records/references`; xuất stub tối thiểu `purged_stub`/`outside_package`; `enqueue_shared_ref_missing` và `reopen_shared_ref_missing` (mở lại việc khi gói báo `purged_stub`, xóa `resolved_utc_ms`, giữ `item_id`) cùng `resolve_shared_ref_missing` (gọi một lần trong `object_registry::reconnect_object`); `remove_shared_refs_for_object` trong `n2_library/shared_refs.rs` (ngoại lệ phạm vi đã gộp ở PR #492, chỉ gọi khi nhập làm dòng giữ chỗ thực sự chuyển sang `purged_stub`).
+- **Cập nhật sau vòng 3 (21/12):** hợp nhất `origin/main` (`be19bf1`, gồm #492 và P-M34). Giải xung đột `n2_library/review.rs` giữ nguyên cả `OutsideWikiRefReview`/`enqueue_outside_wiki_ref_review`/`close_outside_wiki_ref_reviews` của P-M34 lẫn các hàm `shared_ref_missing` của P-A37; giải xung đột `Bảng ca` và `Phạm vi sửa` của phiếu P-A37 theo #492. Đối chiếu `import/apply.rs:476–481,508–523`: khớp ca 4b mới (X sống chỉ gỡ B→X, giữ C→X; dòng giữ chỗ chuyển `purged_stub` gỡ mọi cặp và mở một việc cho từng cặp; thử lại giữ số hàng và `item_id`).
+- **Đỏ trước sửa vòng 2:** `cargo test --locked -p lilikan-core --lib p_a37_04b_r` → 0 đạt, 3 đỏ (`r1_live_target` `1 != 0`; `r1_legacy_placeholder_purge` `1 != 0`; `r2_purged_snapshot` `"done" != "open"`). Sau sửa: 3/3 đạt.
+- **Kiểm cục bộ:** `cargo fmt --check`, `cargo clippy --locked -p lilikan-core --all-targets -- -D warnings`, `cargo test --locked -p lilikan-core` (1152/1152 non-ignored lib gồm 14/14 `p_a37` và 131/131 `m02_wiki`; `import_package` 28/28; `rebuild_d03` 1/1; doc-test 1/1; 1 ignored là `recorder_child`), `kiem_tra.py` (2334/0), `kiem_hop_dong.py` (337/0), `check_boundaries.py` (307/0), `check_generated_ts.py` (khớp), `check_phieu_doc.py` (176/0). Chưa chạy `src-tauri`/`app` cục bộ; chờ CI 5/5.
 - **Câu hỏi cho TL:** không có.
-- **Tiêu hao:** không đo được % hạn mức trong VM · 4 phiên (kế hoạch + viết mã + sửa vòng 1 + sửa vòng 2).
+- **Tiêu hao:** không đo được % hạn mức trong VM · 5 phiên (kế hoạch + viết mã + sửa vòng 1 + sửa vòng 2 + hợp nhất `main` sau #492).

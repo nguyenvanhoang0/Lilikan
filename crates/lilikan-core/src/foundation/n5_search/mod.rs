@@ -25,7 +25,7 @@ pub use rebuild::{cancel_search_rebuild, start_search_after_restore, start_searc
 pub use runner::run_search_index;
 pub use target::{
     ResolvedSearchTarget, SearchTargetPosition, SearchTargetStatus, SearchTargetVersion,
-    resolve_search_target,
+    resolve_search_target, resolve_search_target_for_open,
 };
 
 #[cfg(test)]

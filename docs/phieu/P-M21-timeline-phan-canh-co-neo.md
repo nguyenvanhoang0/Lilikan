@@ -80,7 +80,7 @@ MHT-02, MHT-05.
 
 ## Không làm
 
-Tự dò neo khi lưu (bên phát hiện mất đích, phiếu N3 sau); Wiki × Timeline (P-M28); hợp đồng đọc Timeline (P-M22); lệnh Tauri (P-B43); giao diện.
+Tự dò neo khi lưu (bên phát hiện mất đích: [P-A47](P-A47-do-neo-khi-luu-doc.md)); Wiki × Timeline (P-M28); hợp đồng đọc Timeline (P-M22); lệnh Tauri (P-B43); giao diện.
 
 ## Bàn giao
 

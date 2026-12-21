@@ -26,7 +26,7 @@ python3 kiem_tra.py --giu out  # kiểm và giữ các tệp .sqlite3 ở thư m
 python3 kiem_tra.py --tao-so   # sinh lại sổ chủ sở hữu sau khi thêm migration
 ```
 
-Quy tắc migration mô-đun: chỉ tạo hoặc sửa bảng có tiền tố của mình; FK chỉ tới bảng của mình và bảng nền; cần thêm gì ở nền thì làm migration trong `workspace/nen/`. Bộ kiểm báo lỗi nếu phạm.
+Quy tắc migration mô-đun: chỉ tạo hoặc sửa bảng có tiền tố của mình (bảng theo máy, không vào gói, mang `local_` trước tiền tố, ví dụ `local_idea_*`; đóng gói `may`, quyết định 20/12 cho P-M26); FK chỉ tới bảng của mình và bảng nền; cần thêm gì ở nền thì làm migration trong `workspace/nen/`. Bộ kiểm báo lỗi nếu phạm.
 
 ## Khoảng số migration (P-T01, 11/12)
 

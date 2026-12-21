@@ -336,8 +336,18 @@ for (const [position, [x, y, edge, axis]] of Object.entries(EDGES)) {
     const area =
       position === "left" ? page.getByRole("main") : nav.locator("+ div");
     await expect(current(nav)).toBeVisible();
-    const box = await nav.boundingBox();
-    const neighbor = await area.boundingBox();
+    // Phông của các mục phía trên có thể đổi chiều cao trang Catalog.
+    // Đọc cả hai hộp trong cùng một lượt để cuộn trang không xen giữa.
+    const [box, neighbor] = await page.evaluate(
+      async ([rail, adjacent]) => {
+        await document.fonts.ready;
+        return [rail, adjacent].map((element) => {
+          const { x, y, width, height } = element.getBoundingClientRect();
+          return { x, y, width, height };
+        });
+      },
+      [await nav.elementHandle(), await area.elementHandle()],
+    );
     const size = axis === "x" ? "width" : "height";
     if (edge === "right" || edge === "bottom") {
       expect(box[axis] + box[size]).toBeCloseTo(neighbor[axis], 1);

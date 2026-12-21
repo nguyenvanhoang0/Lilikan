@@ -25,7 +25,7 @@ pub(super) const PROFILE_MERGED: &str = "wiki.profile_merged";
 pub(super) const AFTER_MOVING_REFS: &str = "m02_wiki.after_moving_refs";
 
 #[derive(Serialize, Deserialize)]
-struct MovedLinks {
+pub(super) struct MovedLinks {
     wiki_attribute_refs: Vec<(Uuid, i64)>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     replaced_attribute: Option<Uuid>,
