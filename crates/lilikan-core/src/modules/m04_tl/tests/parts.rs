@@ -28,7 +28,7 @@ fn region(revision_id: Uuid, a: i64, b: i64) -> AnchorRange {
     }
 }
 
-fn doc(f: &Fixture, context_id: ContextId) -> (DocTarget, Uuid, Uuid) {
+pub(super) fn doc(f: &Fixture, context_id: ContextId) -> (DocTarget, Uuid, Uuid) {
     let e = Editor::new(f.vault.clone());
     let doc_id = e
         .ed_doc_create(EdDocCreateReq {
@@ -442,7 +442,7 @@ fn disabled_allows_external_reports() {
     let c = Case::new();
     let old = c.read();
     set_feature(&c.f.vault, ScopeTarget::Story(c.f.story), false);
-    assert_eq!(c.split(60, None).unwrap_err().code, "conflict.state");
+    assert_eq!(c.split(60, None).unwrap_err().code, "module.off");
     assert_eq!(old, c.read());
     assert_eq!(c.lost(), c.lost());
     assert_eq!(c.counts().2, 1);

@@ -16,6 +16,10 @@ use crate::common::{
     id::{ContextId, DocId},
 };
 
+mod scan;
+pub(super) use scan::scan_saved_doc;
+pub use scan::{AnchorProblem, AnchorSaveChange, AnchorSaveHook, AnchorSaveNotice};
+
 /// Một biên theo ID đoạn và số Unicode scalar tính từ đầu đoạn.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Boundary {
@@ -337,6 +341,27 @@ fn validate_range(
         excerpt.extend(text.chars().skip(from).take(to - from));
     }
     Ok(excerpt)
+}
+
+/// Thứ tự đoạn từ 0 trên đầu làm việc của Doc trong cùng snapshot.
+/// Trả lỗi đọc revision hoặc nội dung của N4 nếu không lấy được đầu làm việc.
+pub fn paragraph_order(
+    conn: &Connection,
+    target: DocTarget,
+) -> Result<BTreeMap<String, usize>, AppError> {
+    let revision = n4_versions::read_working_revision(conn, target.context_id, target.doc_id)?;
+    let content = n4_versions::read_content(conn, &revision.content_key)?;
+    let mut paragraphs = Vec::new();
+    collect_paragraphs(&content, &mut paragraphs);
+    Ok(paragraphs
+        .into_iter()
+        .enumerate()
+        .filter_map(|(index, node)| {
+            node["attrs"]["id"]
+                .as_str()
+                .map(|id| (id.to_owned(), index))
+        })
+        .collect())
 }
 
 fn collect_paragraphs<'a>(node: &'a Value, paragraphs: &mut Vec<&'a Value>) {

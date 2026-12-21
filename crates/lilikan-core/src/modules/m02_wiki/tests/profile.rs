@@ -484,12 +484,10 @@ fn disabled_profile_feature_blocks_writes_and_preserves_reads() {
     let conn = directory.workspace();
     set_profile_enabled(&vault, false);
     assert_eq!(get_profile(&vault, HANH).unwrap().title, "Hạnh");
-    assert_eq!(
-        rename_profile(&vault, OpId::new(), HANH, "Lê Văn Bảy", 7)
-            .unwrap_err()
-            .code,
-        "conflict.state"
-    );
+    // Nghiệm thu P-M45: từ chối ghi đúng khóa tính năng.
+    let error = rename_profile(&vault, OpId::new(), HANH, "Lê Văn Bảy", 7).unwrap_err();
+    assert_eq!(error.code, "module.off");
+    assert_eq!(error.detail.as_deref(), Some("wiki.prof"));
     assert_eq!(content(&conn).0, "Hạnh");
     assert_eq!(events(&conn, HANH), 0);
     let archive = ArchiveOperation {
@@ -500,13 +498,13 @@ fn disabled_profile_feature_blocks_writes_and_preserves_reads() {
     };
     assert_eq!(
         archive_profile(&vault, &archive).unwrap_err().code,
-        "conflict.state"
+        "module.off"
     );
     assert_eq!(
         add_alias(&vault, OpId::new(), HANH, "Bảy Chậu", 7)
             .unwrap_err()
             .code,
-        "conflict.state"
+        "module.off"
     );
     set_profile_enabled(&vault, true);
     assert_eq!(get_profile(&vault, HANH).unwrap().title, "Hạnh");

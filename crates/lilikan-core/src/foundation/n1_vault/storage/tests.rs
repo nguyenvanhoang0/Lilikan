@@ -29,8 +29,8 @@ const WORKSPACE_SAMPLE: &str = include_str!(concat!(
     "/../../docs/phat-trien/sqlite/du_lieu_mau/workspace.sql"
 ));
 
-// Dãy Journal trên main đã có P-C20. P-M29 thêm migration M8.
-const JOURNAL_MIGRATION_COUNT: i64 = 7 + 1;
+// P-M29 và P-B44 thêm hai migration M8 vào bảy migration trước đó.
+const JOURNAL_MIGRATION_COUNT: i64 = 9;
 
 // Đối chiếu sổ với tệp SQL trên đĩa thay vì lấy số đếm từ bộ chạy migration.
 static WORKSPACE_MIGRATIONS: LazyLock<Vec<(String, i64, String)>> = LazyLock::new(|| {

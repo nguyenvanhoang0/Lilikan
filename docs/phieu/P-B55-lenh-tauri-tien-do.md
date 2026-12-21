@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 114–123 | 114–123 | 266 |
+| 1 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 114–123 | 114–123 | 276 |
 | 2 | `crates/lilikan-core/src/modules/m09_pub/targets.rs` | dòng 15–100 | 15–100 | 339 |
 | 3 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 20–140 | 20–140 | 503 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 100–145 | 100–145 | 151 |

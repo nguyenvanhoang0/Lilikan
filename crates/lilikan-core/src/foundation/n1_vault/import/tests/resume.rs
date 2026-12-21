@@ -225,7 +225,7 @@ fn receiver() -> Fixture {
     target
 }
 
-fn reopen(target: &mut Fixture) {
+pub(super) fn reopen(target: &mut Fixture) {
     drop(target.vault.take());
     target.vault = Some(Vault::open(target.root.join("vault")).unwrap());
 }
@@ -249,7 +249,7 @@ fn receive(
 
 type Item = (String, String, Option<[u8; 16]>);
 
-fn items(target: &Fixture, job: Uuid) -> Vec<Item> {
+pub(super) fn items(target: &Fixture, job: Uuid) -> Vec<Item> {
     target.vault().read(DbFile::Workspace, |db| {
         let mut query = db.prepare(
             "SELECT item_key, result, target_id FROM op_item_results WHERE job_id=?1 ORDER BY item_key"

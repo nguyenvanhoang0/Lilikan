@@ -415,7 +415,7 @@ fn reopens_the_last_committed_revision_after_a_panic() {
 
     let interrupted = catch_unwind(AssertUnwindSafe(|| {
         editor.vault.write::<()>(DbFile::Workspace, |tx| {
-            let uncommitted = editor.save_doc(tx, pending)?.revision_id;
+            let uncommitted = editor.save_doc(tx, pending, &[])?.revision_id;
             let event_written: bool = tx.query_row(
                 "SELECT EXISTS (SELECT 1 FROM core_events WHERE event_kind = 'doc.saved'
                  AND json_extract(payload, '$.revision_id') = ?1)",

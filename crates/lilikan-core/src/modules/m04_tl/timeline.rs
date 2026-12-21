@@ -58,7 +58,7 @@ pub struct SceneType {
 
 /// Tạo Timeline và bù loại cảnh thiếu trong cùng giao dịch. Truyện đã có Timeline
 /// trả lại dòng đó. Thư viện dùng cùng ID khi gửi lại cùng `op_id`.
-/// Trả `conflict.state` khi `tl.lin` tắt.
+/// Trả `module.off` khi `tl.lin` tắt.
 pub fn create_timeline(
     vault: &Vault,
     context_id: ContextId,
@@ -136,7 +136,7 @@ pub fn list_timelines(vault: &Vault, context_id: ContextId) -> Result<Vec<Timeli
 }
 
 /// Đổi tên Timeline trong ngữ cảnh. Trả `notfound.object` khi thiếu dòng,
-/// `conflict.state` khi `tl.lin` tắt.
+/// `module.off` khi `tl.lin` tắt.
 pub fn rename_timeline(vault: &Vault, key: TimelineKey, name: &str) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
         write_scope(tx, key.context_id)?;
@@ -153,7 +153,7 @@ pub fn rename_timeline(vault: &Vault, key: TimelineKey, name: &str) -> Result<()
 }
 
 /// Đổi tên và màu loại cảnh đang có trong phạm vi. Trả `input.invalid` khi mã
-/// không thuộc phạm vi và `conflict.state` khi `tl.lin` tắt.
+/// không thuộc phạm vi và `module.off` khi `tl.lin` tắt.
 pub fn update_scene_type(
     vault: &Vault,
     context_id: ContextId,

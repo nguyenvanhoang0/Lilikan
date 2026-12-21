@@ -2,7 +2,7 @@
 use super::super::scene::split_scene;
 use super::*;
 
-/// Tách bên trong vùng đang gắn. Biên sai trả input.invalid, việc mở hoặc tắt tính năng trả conflict.state.
+/// Tách bên trong vùng đang gắn. Biên sai trả input.invalid, việc mở trả `conflict.state`, tắt tính năng trả module.off.
 pub fn split(
     tx: &Transaction,
     k: PartKey,

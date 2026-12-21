@@ -9,3 +9,4 @@ pub mod id;
 
 /// Thời điểm UTC mili giây, như cột `*_utc_ms` trong SQLite. Xuất sang TypeScript là `number`.
 pub type UtcMs = i64;
+pub(crate) mod tag_name;
