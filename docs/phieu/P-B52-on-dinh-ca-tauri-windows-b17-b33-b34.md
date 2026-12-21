@@ -75,10 +75,10 @@ MHT-04, MHT-05; tải runner GitHub Windows ngoài miền sản phẩm nhưng tr
 
 ## Bàn giao
 
-- **Đã đọc 5/5 mục Tiếp tục**, 12/12 mục Bắt đầu, 3/3 mục phiếu và 1/1 mục `ma-rust`. Đọc thêm các điểm chờ, tạo trang và ghi marker trong `reopen.rs`, `reopen/{fixture,replacement_fixture,process,process_test,job}.rs`, `reopen/page.html` và `incident.rs` để nối mốc và đọc lỗi #479; xem job lặp trong `kiem.yml`.
-- **Đã xong.** Thêm số đo tải trang, tín hiệu kịch bản, ghi và quan sát marker cho hai chặng B34; đo từ xác nhận đóng tới lúc cha thấy A thoát cho B17; ghi lúc vào điểm giữ của bộ ghi, lúc adapter giữ và lúc xác nhận được quan sát cho ca tiêm `release-slot`. B37 vào phạm vi đo. Các hạn vẫn theo quyết định hiện hành.
-- **Kiểm.** Ca tiêm `release-slot` đỏ với nhật ký cũ vì thiếu `hold_ack_observed`, xanh sau khi kiểm cả xác nhận thực tế trong tệp và bằng chứng từ tiến trình cha. Lỗi B37 trên #479 xảy ra ở marker lỗi tiêm sẵn và payload đọc được rỗng. [Windows #479](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50626126478/job/156219737412)
-- **Còn mở.** Nghiệm thu chuỗi 30 lượt Windows theo các chặng mới và CI thường. Số đo và phân loại theo từng lượt ghi trong bình luận PR.
-- **Tiêu hao.** 6 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc đỉnh ngữ cảnh.
+- **Đã đọc 5/5 mục Tiếp tục**, 12/12 mục Bắt đầu, 3/3 mục phiếu và 1/1 mục `ma-rust`. Xem thêm nhánh giữ kho, đường đọc marker và ca tiêm trong `reopen/{fixture,startup_test,process,wait,clock}.rs` để nối mốc; xem quy ước trường PR trong `phieu-viec.md` và job lặp trong `kiem.yml`.
+- **Đã xong.** Fixture B17 ghi riêng lúc vào thiết lập, gọi và nhận trả lời mở kho, tới điểm giữ, công bố và quan sát `foreign-locked`. Ca đối chứng dùng cùng fixture và hạn 15 giây. B33 lượt 25 thuộc đuôi thoát sau `before_exit`. B37 tiếp tục đo trong P-B52 và việc sửa marker theo dõi ở [#518](https://github.com/nguyenvanhoang0/Lilikan/issues/518).
+- **Kiểm.** Lượt 5 trên mã trước đỏ khi tiến trình còn sống, đã vào Job nhưng chưa tới điểm giữ. Ca giữ kiểm thứ tự trả lời mở kho rồi vào điểm giữ; ca đối chứng kiểm marker được công bố sau khi mở kho và tiến trình vẫn sống. [Lượt 5](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50702779796/job/156455290422)
+- **Còn mở.** Nghiệm thu chuỗi 30 lượt Windows. Số đo hai nhóm và kết quả CI ghi trong bình luận PR.
+- **Tiêu hao.** 7 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc đỉnh ngữ cảnh.
 
-**Câu hỏi cho chủ dự án.** TL xem tách lỗi xuất bản marker `a-error` của fixture B37. Khi có lỗi sản phẩm, TL xem bằng chứng trước khi quyết định hướng sửa.
+**Câu hỏi cho chủ dự án.** Nguyên nhân của đuôi thoát B33 sau `before_exit` còn mở. TL xem bằng chứng khi chốt hướng sửa.
