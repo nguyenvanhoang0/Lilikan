@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu và nhập gói có cảnh, lệnh Timeline (P-B43, chờ phiếu này), [P-M21](P-M21-timeline-phan-canh-co-neo.md).
 - **Bản sửa của** Không có. Sửa 19/12 theo [mô phỏng #411](https://github.com/nguyenvanhoang0/Lilikan/pull/411) (chủ dự án đồng ý 14:04): kiểm neo ở `load`, bản ghi tự đủ, ca 7 hai tầng mã lỗi, ca 8, `document_ids`, mục lục N1. Mở theo lượt kiểm 20:30 18/12 (🔴 sao lưu thất bại khi Truyện có cảnh: chưa có codec M4), chủ dự án đồng ý 22:23. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#445](https://github.com/nguyenvanhoang0/Lilikan/pull/445), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–11:30 (#409), chủ dự án đồng ý 18:51 (mục Chốt 20/12 tối). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo mô phỏng #490: hàng Có mặt gắn Chương thành bản ghi riêng; hàng Cần gắn lại đã xử lý không chèn lại. Sửa 21/12 theo mô phỏng #490 (nhóm 4): mục Chốt 21/12 ở Hợp đồng.
 
-- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** — ([P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) đã gộp 21/12 #480, [P-M34](P-M34-codec-goi-wiki.md) đã gộp 20/12 #399, [P-A44](P-A44-doi-tuong-ngoai-goi-khi-nap.md) đã gộp 20/12 #464, [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md) đã gộp, [P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-A32](P-A32-diem-noi-vong-doi-quyen.md) đã gộp); **Mở khóa** P-B43 (dự kiến)
 
 ## Mục lục đọc
@@ -100,11 +100,11 @@ MHT-02, MHT-05.
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [x] Ca đỏ theo Bảng ca
 - [x] Codec chụp, kiểm, nạp
-- [x] Bộ kiểm đầy đủ, Bàn giao
+- [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [x] Mười chín ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [ ] Mười chín ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -113,10 +113,10 @@ Ghi neo (N1 đã mang); lệnh Tauri; giao diện.
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 tiếp tục, 11/11 mục phiếu, 1/1 Rust. Đọc thêm Bảng ca, Hợp đồng và Phạm vi của P-M35 để đối chiếu điều kiện #528. Tra N1 `package/{snapshot,reader,reader/identity}`, `rebuild/payload`, `import/{apply,apply/modules,parents,reconcile,resume}` để phân biệt kiểm tham chiếu, ánh xạ, giữ Doc và lỗi giao dịch. Tra bộ thử P-M34, P-A45, M4, N2 `review` và N3 `anchor` để dùng đúng điểm nối.
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 tiếp tục, 6/6 sửa góp ý, 11/11 mục phiếu, 1/1 Rust. Đọc thêm Bảng ca, Hợp đồng và Phạm vi của P-M35 để đối chiếu điều kiện #528. Tra N1 `package/{snapshot,reader,reader/identity}`, `rebuild/payload`, `import/{apply,apply/modules,parents,preview,reconcile,reconcile/children,resume}` để phân biệt kiểm tham chiếu, ánh xạ, giữ Doc và lỗi giao dịch. Tra bộ thử P-M34, P-A45, M4, N2 `review` và N3 `anchor` để dùng đúng điểm nối.
 - **Đã xong** `TimelineCodec` v1 cho hai registry. Bản ghi có `kind`, `id`, `codec_version`, `scope_id`, `scope_kind` và các cột nghiệp vụ. `tl_scene` chứa `parts`, `issues`, `mentions`. `tl_timeline`, `tl_scene_type` (UUID v5 theo phạm vi và mã), `tl_lane`, `tl_arc`, `tl_arc_member`, `tl_chapter_mention` theo cha Truyện hoặc Thư viện. Dùng `outside_volume_id`, `outside_chapter_id` cho đích ngoài gói. Chủ dự án cho phép bật uuid/v5 và cập nhật lockfile.
 - **Điều kiện 1** Kiểm Doc phụ thuộc qua nhắc tên, gói sai còn đúng hash, hai tầng lỗi và rollback, lô đảo thứ tự, Copy lồng, ba trường hợp Wiki. **Điều kiện 2** Kiểm giao dịch giữ Chương, nhập lặp, việc đã xử lý, Chương còn và vắng. Dùng hàm N2 của P-A47 sau khi kiểm khóa. Neo chỉ còn lost giữ mô tả, bỏ đúng vai và giữ một việc kể cả khi trùng số lần gắn.
-- **Kiểm** 19 ca, 24 phép thử đạt. Rust và ba tools/check_*.py đạt 6/6 qua quick_check. SQLite 2336, hợp đồng 338, pnpm check, lint, format:check đạt. Chi tiết ca đỏ và tự kiểm ở PR #528.
-- **Còn mở** P-B43 và P-B24 nối registry thật. CI và duyệt mã trên PR.
-- **Tiêu hao** 2 phiên. Công cụ không cung cấp % hạn mức 5 giờ trước → sau hoặc số đo ngữ cảnh cao nhất.
-- **Câu hỏi cho chủ dự án** Không còn.
+- **Kiểm** `cargo test -p lilikan-core --lib m04_tl::tests::exchange::round_one` trên mã 1e4d4d83 với bộ thử 8ea7bcf1 đỏ 5/6, nhập nguyên bản xanh. Đã chặn lane_kind rỗng hoặc ngoài [a-z0-9_].
+- **Còn mở** [Đề xuất N1 và ca đỏ](https://github.com/nguyenvanhoang0/Lilikan/pull/528#issuecomment-7908504665). A cần tách so nội dung trước nhập và hậu kiểm, báo xung đột tên Arc và cảnh. B cần ánh xạ Copy để cấp ID con. C cần kiểm cặp neo nguồn và bằng chứng giữ Doc trước hòa giải. Giữ PR nháp, chưa sửa N1. P-B43, P-B24 nối adapter.
+- **Tiêu hao** 3 phiên. Không có số đo % hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** TL chốt phiếu và điểm nối N1 dùng chung cho A, B, C được không?
