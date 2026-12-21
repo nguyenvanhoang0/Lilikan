@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-20 22:10 (UTC+07:00)
 - **Ảnh hưởng đến** các phiếu sau của 8C (lượt và luật R01–R25, lượt mất cảnh, codec `m06_prop`, lệnh Tauri, giao diện theo P-T15), [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), 09 M6 (MD-01, MD-03).
-- **Bản sửa của** Không có. Phiếu đầu của bước 8C (15 §4), viết 20/12 theo lệnh chủ dự án 21:49. Chỉ phần DDL `m06_prop/0001` đã đủ: mệnh đề, đáp án, người tham gia. Lượt (MD-02) chưa viết vì `prop_turns` thiếu cột loại lượt, người nói, người nghe mà A8 cần (hợp đồng D-03 còn mở, xem Kế hoạch đợt 4). Sửa 21/12 theo báo cáo định kì 00:30 và 07:30: chặn trùng giữ dấu, luôn ghi Chương bắt đầu, phiên bản đáp án chép `is_final`, Độc giả là người tham gia ngầm, đáp án gắn hồ sơ để P-M41. Sửa 21/12 theo mô phỏng #496: bỏ dấu câu cuối câu khi so trùng, cho khớp ví dụ ở Mục tiêu. Sửa 21/12 theo mô phỏng (nhóm 3): kiểm phạm vi hồ sơ qua `objects` trước `wiki.v1.profile_get`.
+- **Bản sửa của** Không có. Phiếu đầu của bước 8C (15 §4), viết 20/12 theo lệnh chủ dự án 21:49. Chỉ phần DDL `m06_prop/0001` đã đủ: mệnh đề, đáp án, người tham gia. Lượt (MD-02) chưa viết vì `prop_turns` thiếu cột loại lượt, người nói, người nghe mà A8 cần (hợp đồng D-03 còn mở, xem Kế hoạch đợt 4). Sửa 21/12 theo báo cáo định kì 00:30 và 07:30: chặn trùng giữ dấu, luôn ghi Chương bắt đầu, phiên bản đáp án chép `is_final`, Độc giả là người tham gia ngầm, đáp án gắn hồ sơ để P-M41. Sửa 21/12 theo mô phỏng #496: bỏ dấu câu cuối câu khi so trùng, cho khớp ví dụ ở Mục tiêu. Sửa 21/12 theo mô phỏng (nhóm 3): kiểm phạm vi hồ sơ qua `objects` trước `wiki.v1.profile_get`. Sửa 21/12 theo mô phỏng #496 (nhóm 4): mục Chốt 21/12 ở Hợp đồng.
 
 - **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) đã gộp: đọc hồ sơ qua `wiki.v1`); **Mở khóa** phiếu lượt mệnh đề, codec `m06_prop` (Kế hoạch đợt 4)
@@ -65,6 +65,13 @@ Trong Truyện A (Wiki bật, `wiki.prop` bật), tác giả tạo mệnh đề 
 - Ca dùng (tên người làm đặt theo `quy-uoc-ma.md`): tạo mệnh đề, sửa câu hỏi, thêm và sửa đáp án, đánh dấu đáp án cuối, thêm và bỏ người tham gia, đóng và mở lại, Lưu trữ và khôi phục, đọc một mệnh đề, danh sách theo ngữ cảnh.
 - Sau phiếu này, sao lưu Truyện có mệnh đề thất bại có lý do `missing_codec` (P-A40) cho tới khi có codec `m06_prop`: đúng quy tắc, chưa có lệnh cho tác giả.
 - Mã vai và lý do đóng lấy từ `[m06.prop]` của `danh_muc_ma.toml` (`participant_role`, `closed_reason`, TL thêm 21/12); cần mã khác thì hỏi TL, không tự đặt.
+
+**Chốt 21/12** (mô phỏng #496, chủ dự án đồng ý 09:03):
+
+- **«Chưa rõ»:** đáp án có chữ, sau bỏ khoảng trắng đầu cuối và `bo_dau` v1, bằng «chua ro» thì trả `input.invalid` (`answer_text`).
+- **Khôi phục khi đã có câu trùng:** khôi phục mệnh đề Lưu trữ khi đã có mệnh đề chưa Lưu trữ trùng câu hỏi (theo Bất biến 2) trả `conflict.state` kèm ID mệnh đề đang có; kiểm trong `validate` của `archive::restore`.
+- **Điểm bắt đầu đã Lưu trữ:** Chương hoặc cảnh bắt đầu không còn hoạt động trả `input.invalid`.
+- **Tạo một lần:** tạo mệnh đề nhận câu hỏi, điểm bắt đầu, đáp án và người tham gia ban đầu trong cùng giao dịch; gửi lại cùng `op_id` so đủ bộ nội dung đó.
 
 ## Miền hỗ trợ
 

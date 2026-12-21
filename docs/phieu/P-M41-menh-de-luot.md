@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-20 22:30 (UTC+07:00)
 - **Ảnh hưởng đến** phiếu luật R01–R25 và điểm kết thúc (8C-3), lượt mất cảnh (8C-4), codec `m06_prop` (8C-6), [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), `danh_muc_ma.toml` mục `[m06.prop]` (thêm 20/12), 09 M6 (MD-02 phần dữ liệu), hợp đồng D-03.
-- **Bản sửa của** Không có. Phiếu 8C-2 của Kế hoạch đợt 4, viết 20/12 sau khi chủ dự án chốt Q1 (22:03): `prop_turns` thiếu loại lượt, người nói, người nghe mà A8 cần; phiếu này thêm migration `m06_prop/0002` và chốt phần dữ liệu của D-03. Sửa 21/12 theo báo cáo định kì 23:30, 05:30, 07:30: lấy lại `chapter_id` mỗi lần ghi, `hidden` chỉ do tác giả đổi, Độc giả trong lượt, đáp án gắn hồ sơ. Câu «Chứng kiến» không chọn người (Bất biến 2, ca 4) chờ chủ dự án chốt. Sửa 21/12 theo mô phỏng (nhóm 3): kiểm phạm vi hồ sơ qua `objects` trước `wiki.v1.profile_get`.
+- **Bản sửa của** Không có. Phiếu 8C-2 của Kế hoạch đợt 4, viết 20/12 sau khi chủ dự án chốt Q1 (22:03): `prop_turns` thiếu loại lượt, người nói, người nghe mà A8 cần; phiếu này thêm migration `m06_prop/0002` và chốt phần dữ liệu của D-03. Sửa 21/12 theo báo cáo định kì 23:30, 05:30, 07:30: lấy lại `chapter_id` mỗi lần ghi, `hidden` chỉ do tác giả đổi, Độc giả trong lượt, đáp án gắn hồ sơ. Câu «Chứng kiến» không chọn người (Bất biến 2, ca 4) chờ chủ dự án chốt. Sửa 21/12 theo mô phỏng (nhóm 3): kiểm phạm vi hồ sơ qua `objects` trước `wiki.v1.profile_get`. Sửa 21/12 theo mô phỏng #501 (nhóm 4): mục Chốt 21/12 ở Hợp đồng.
 
 - **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M40](P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md) (cùng thư mục, bảng mệnh đề và đáp án), [P-M22](P-M22-hop-dong-doc-timeline-v1-that.md) (thứ tự kể của cảnh); **Mở khóa** 8C-3, 8C-4, 8C-6 (Kế hoạch đợt 4)
@@ -65,6 +65,14 @@ Mệnh đề «Ai làm vỡ chậu cây?» (Truyện A, bắt đầu ở cảnh 
 - Tám loại lượt (A8 «Loại»): `witness` Chứng kiến, `say` Nói, `rebut` Phản bác, `reveal` Lộ dấu hiệu, `pretend` Giả vờ, `evidence` Bằng chứng, `propaganda` Tuyên truyền, `unmask` Lật vỏ. Nhãn chữ do giao diện lấy qua `t()`.
 - Phiếu chỉ ghi và đọc dữ liệu lượt; không tính câu trả lời theo người, không gắn nói dối, tin sai, không điểm kết thúc (8C-3). Ràng buộc riêng của `propaganda` (nhóm tin cứng, R13) và `unmask` (vỏ nhiều tầng, R9) thuộc 8C-3; ở đây chỉ kiểm trường bắt buộc như `say` và `evidence`.
 - Phần dữ liệu của D-03 (lượt, đáp án) chốt theo phiếu này; ghi vào Bàn giao để TL cập nhật Tổng hợp quyết định.
+
+**Chốt 21/12** (mô phỏng #501, chủ dự án đồng ý 09:03):
+
+- **Chương và cảnh của lượt:** bên gọi luôn gửi `chapter_id`; khi có cảnh, áp như P-M40 Bất biến 3 (Chương phải khớp Chương của cảnh theo `timeline.v1` khi cảnh có vị trí). Cảnh phải còn hoạt động, không `cut`, không Lưu trữ; sai thì `input.invalid` (`scene_id`).
+- **Trường theo loại lượt:** `propaganda` như `say` (cần `from`, `to`, phản ứng); `unmask` như `evidence` (cần `to`, không bắt `from`, phản ứng). Ngụ ý chỉ nhận ở `say`, `rebut`, `evidence`, `propaganda`, `unmask`; loại khác gửi ngụ ý trả `input.invalid` (`implication`).
+- **Đáp án nói ra:** dùng lại `leans_answer_id`, `leans_version` cho đáp án mà lượt nói ra (khớp dữ liệu mẫu), migration thêm cờ `answer_negated` cho «Không phải X». Ghi nghĩa mới của hai cột này vào Bàn giao để TL cập nhật D-03.
+- **Timeline tắt:** chỉ nhận lượt gắn Chương; gửi `scene_id` khi `tl.lin` tắt trả `module.off` kèm `detail = "tl.lin"`.
+- **`op_id` và thứ tự:** `turn_id` là `op_id` (gửi lại cùng nội dung trả cùng ID, khác nội dung trả `conflict.state`); `sort` trống thì tự gán tiếp sau lượt cuối cùng chỗ; một người được giữ cả `from` và `to`.
 
 ## Miền hỗ trợ
 
