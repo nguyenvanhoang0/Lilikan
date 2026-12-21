@@ -39,7 +39,7 @@ pub use manifest::{
 pub(super) use reader::identity;
 pub(super) use reader::{
     EntrySource, RestorePackage, open_package_entries, open_package_for_restore,
-    verify_backup_package,
+    open_package_with_digest, verify_backup_package,
 };
 pub use reader::{VerifiedPackage, open_package};
 pub(super) use staging_io::StagingIo;

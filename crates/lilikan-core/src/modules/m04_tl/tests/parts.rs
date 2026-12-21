@@ -28,7 +28,7 @@ fn region(revision_id: Uuid, a: i64, b: i64) -> AnchorRange {
     }
 }
 
-fn doc(f: &Fixture, context_id: ContextId) -> (DocTarget, Uuid, Uuid) {
+pub(super) fn doc(f: &Fixture, context_id: ContextId) -> (DocTarget, Uuid, Uuid) {
     let e = Editor::new(f.vault.clone());
     let doc_id = e
         .ed_doc_create(EdDocCreateReq {

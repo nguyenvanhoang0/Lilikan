@@ -2,6 +2,7 @@ use uuid::Uuid;
 
 mod anchor_save;
 mod parts;
+mod reader;
 mod volume_lifecycle;
 
 use super::*;

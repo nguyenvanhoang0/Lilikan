@@ -139,6 +139,7 @@ pub(super) fn reconnect_object(
     tx: &Transaction<'_>,
     local: &Object,
     incoming: &Object,
+    now: UtcMs,
 ) -> Result<(), AppError> {
     local.check_identity(&incoming.kind, &incoming.owner_part)?;
     if local.owner_scope_id.is_some() && local.owner_scope_id != incoming.owner_scope_id {
@@ -164,7 +165,24 @@ pub(super) fn reconnect_object(
             local.object_id
         )));
     }
+    if incoming.lifecycle != "purged_stub" {
+        crate::foundation::n2_library::review::resolve_shared_ref_missing(
+            tx,
+            local.object_id,
+            now,
+        )?;
+    }
     Ok(())
+}
+
+pub(super) fn library_scope(conn: &Connection) -> Result<Option<Uuid>, AppError> {
+    Ok(conn
+        .query_row(
+            "SELECT scope_id FROM scopes WHERE scope_kind = 'library'",
+            [],
+            |row| uuid_at(row, 0),
+        )
+        .optional()?)
 }
 
 impl Vault {

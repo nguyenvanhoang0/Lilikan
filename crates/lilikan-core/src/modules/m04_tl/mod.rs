@@ -12,6 +12,8 @@ use crate::{
 
 mod arc;
 pub mod parts;
+mod reader;
+pub use reader::TimelineReadProvider;
 mod scene;
 mod timeline;
 mod view;

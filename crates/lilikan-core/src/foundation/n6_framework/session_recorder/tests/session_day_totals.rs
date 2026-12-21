@@ -302,29 +302,110 @@ fn c17_forward_clock_jump_retains_monotonic_duration() {
 #[test]
 fn c17_clock_rollback_keeps_separate_totals() {
     // Nghiệm thu P-C17, ca 6: lùi giờ khép phiên trước.
-    clock_change_totals(-500, 0);
+    clock_change_totals(-500);
 }
 
 #[test]
-fn c17_timezone_change_keeps_separate_totals() {
-    // Nghiệm thu P-C17, ca 6: đổi múi giờ khép phiên trước.
-    clock_change_totals(2_000, -60);
+fn offset_change_before_local_midnight_keeps_earlier_day_totals() {
+    // Nghiệm thu P-M29: đổi độ lệch lùi ngày lịch không được mất tổng của phiên đang mở.
+    let journal = Journal::new();
+    let mut recorder = journal.recorder();
+    let doc = DocId::new();
+    let start = LOCAL_MIDNIGHT + MINUTE_MS;
+    for (delta, offset) in [
+        (0, OFFSET_MIN),
+        (500, OFFSET_MIN),
+        (1_000, OFFSET_MIN - 60),
+        (1_500, OFFSET_MIN - 60),
+    ] {
+        recorder.record_edit(
+            Observation {
+                tz_offset_min: offset,
+                ..at(start + delta)
+            },
+            typing(doc, Scope::All),
+        );
+    }
+    recorder.close(SessionBoundary::Closed);
+    recorder.flush().unwrap();
+    assert_eq!(
+        journal.scalar::<i64>("SELECT count(*) FROM act_sessions WHERE session_kind = 'writing'"),
+        1
+    );
+    let id = writing_id(&journal);
+    assert_eq!(
+        totals(&journal),
+        vec![
+            (id.clone(), FIRST_DAY.to_owned(), Some(500)),
+            (id, SECOND_DAY.to_owned(), Some(500)),
+        ]
+    );
+    assert_eq!(
+        journal.scalar::<i64>(
+            "SELECT COUNT(*) FROM act_session_day_scope_totals AS parts
+             JOIN act_session_day_totals AS totals USING (session_id, day)
+             WHERE parts.scope_kind = 'all' AND parts.active_ms = totals.active_ms",
+        ),
+        2
+    );
 }
 
-fn clock_change_totals(wall_delta: i64, offset_delta: i32) {
+#[test]
+fn interrupted_session_keeps_unknown_totals_on_each_observed_offset_day() {
+    // Nghiệm thu P-M29: lô chỉ có dòng đếm qua đổi độ lệch và bị ngắt.
+    let mut journal = Journal::new();
+    let start = LOCAL_MIDNIGHT + MINUTE_MS;
+    {
+        let mut recorder = journal.recorder();
+        let doc = DocId::new();
+        for (delta, offset) in [(0, OFFSET_MIN), (1_000, OFFSET_MIN - 60)] {
+            recorder.record_edit(
+                Observation {
+                    tz_offset_min: offset,
+                    ..at(start + delta)
+                },
+                Edit {
+                    kind: TransactionKind::Paste,
+                    ..typing(doc, Scope::All)
+                },
+            );
+        }
+        recorder.flush().unwrap();
+    }
+    drop(journal.vault.take());
+    journal.vault = Some(Vault::open(&journal.path).unwrap());
+    let _recovered = journal.recorder();
+
+    assert_eq!(
+        journal.scalar::<i64>("SELECT count(*) FROM act_sessions WHERE session_kind = 'writing'"),
+        1
+    );
+    let id = writing_id(&journal);
+    assert_eq!(
+        totals(&journal),
+        vec![
+            (id.clone(), FIRST_DAY.to_owned(), None),
+            (id, SECOND_DAY.to_owned(), None),
+        ]
+    );
+    assert_eq!(
+        journal.scalar::<i64>(
+            "SELECT COUNT(*) FROM act_session_day_scope_totals
+             WHERE scope_kind = 'all' AND active_ms IS NULL",
+        ),
+        2
+    );
+}
+
+fn clock_change_totals(wall_delta: i64) {
     let start = LOCAL_MIDNIGHT + 10 * HOUR_MS;
     let journal = Journal::new();
     let mut recorder = journal.recorder();
     let doc = DocId::new();
-    for (wall, elapsed, offset) in [
-        (0, 0, OFFSET_MIN),
-        (1_000, 1_000, OFFSET_MIN),
-        (wall_delta, 2_000, OFFSET_MIN + offset_delta),
-    ] {
+    for (wall, elapsed) in [(0, 0), (1_000, 1_000), (wall_delta, 2_000)] {
         recorder.record_edit(
             Observation {
                 monotonic_ms: elapsed,
-                tz_offset_min: offset,
                 ..at(start + wall)
             },
             typing(doc, Scope::All),
