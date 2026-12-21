@@ -2,25 +2,25 @@
 
 - **Tạo lúc** 2026-12-18 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu và nhập gói có cảnh, lệnh Timeline (P-B43, chờ phiếu này), [P-M21](P-M21-timeline-phan-canh-co-neo.md).
-- **Bản sửa của** Không có. Sửa 19/12 theo [mô phỏng #411](https://github.com/nguyenvanhoang0/Lilikan/pull/411) (chủ dự án đồng ý 14:04): kiểm neo ở `load`, bản ghi tự đủ, ca 7 hai tầng mã lỗi, ca 8, `document_ids`, mục lục N1. Mở theo lượt kiểm 20:30 18/12 (🔴 sao lưu thất bại khi Truyện có cảnh: chưa có codec M4), chủ dự án đồng ý 22:23. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#445](https://github.com/nguyenvanhoang0/Lilikan/pull/445), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–11:30 (#409), chủ dự án đồng ý 18:51 (mục Chốt 20/12 tối). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo mô phỏng #490: hàng Có mặt gắn Chương thành bản ghi riêng; hàng Cần gắn lại đã xử lý không chèn lại.
+- **Bản sửa của** Không có. Sửa 19/12 theo [mô phỏng #411](https://github.com/nguyenvanhoang0/Lilikan/pull/411) (chủ dự án đồng ý 14:04): kiểm neo ở `load`, bản ghi tự đủ, ca 7 hai tầng mã lỗi, ca 8, `document_ids`, mục lục N1. Mở theo lượt kiểm 20:30 18/12 (🔴 sao lưu thất bại khi Truyện có cảnh: chưa có codec M4), chủ dự án đồng ý 22:23. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#445](https://github.com/nguyenvanhoang0/Lilikan/pull/445), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–11:30 (#409), chủ dự án đồng ý 18:51 (mục Chốt 20/12 tối). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo mô phỏng #490: hàng Có mặt gắn Chương thành bản ghi riêng; hàng Cần gắn lại đã xử lý không chèn lại. Sửa 21/12 theo mô phỏng #490 (nhóm 4): mục Chốt 21/12 ở Hợp đồng.
 
-- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) (cha giống con khác, tham chiếu lồng) ([P-M34](P-M34-codec-goi-wiki.md) đã gộp 20/12 #399, [P-A44](P-A44-doi-tuong-ngoai-goi-khi-nap.md) đã gộp 20/12 #464, [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md) đã gộp, [P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-A32](P-A32-diem-noi-vong-doi-quyen.md) đã gộp); **Mở khóa** P-B43 (dự kiến)
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) đã gộp 21/12 #480, [P-M34](P-M34-codec-goi-wiki.md) đã gộp 20/12 #399, [P-A44](P-A44-doi-tuong-ngoai-goi-khi-nap.md) đã gộp 20/12 #464, [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md) đã gộp, [P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-A32](P-A32-diem-noi-vong-doi-quyen.md) đã gộp); **Mở khóa** P-B43 (dự kiến)
 
 ## Mục lục đọc
 
-**11 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M35`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M35`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M34-codec-goi-wiki.md` | Bất biến | 26–35 | 600 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 25–162 | 25–162 | 699 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 25–162 | 25–162 | 707 |
 | 3 | `docs/phat-trien/sqlite/workspace/m04_tl/0001_khoi_tao.sql` | dòng 1–137 | 1–137 | 781 |
 | 4 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 1–100 | 1–100 | 333 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 186–208 | 186–208 | 52 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/package/reader.rs` | dòng 128–148 | 128–148 | 40 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/payload.rs` | dòng 46–61 | 46–61 | 73 |
-| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 435–465 | 435–465 | 107 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 186–208 | 186–208 | 65 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/package/reader.rs` | dòng 128–148 | 128–148 | 46 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/payload.rs` | dòng 46–61 | 46–61 | 65 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 435–465 | 435–465 | 104 |
 | 9 | `docs/phat-trien/sqlite/workspace/m04_tl/0002_part_description.sql` | dòng 1–3 | 1–3 | 27 |
 | 10 | `crates/lilikan-core/src/modules/m04_tl/parts.rs` | dòng 1–100 | 1–100 | 351 |
 | 11 | `crates/lilikan-core/src/modules/m04_tl/parts/issues.rs` | dòng 1–58 | 1–58 | 178 |
@@ -84,6 +84,12 @@ Tên codec `m04_tl`, phiên bản codec 1. Không đổi lệnh, không migratio
 - **`reference_targets`:** khai mọi trường tham chiếu, kể cả trường lồng theo [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) (`parts[].anchor_id`, `mentions[].subject_id`…), để Copy đổi đúng ID.
 - P-M21 (cột neo) đã gộp 20/12 (#460); bỏ khỏi Cần có trước.
 - **Hàng Cần gắn lại đã có ở kho** (sửa 21/12, mô phỏng #490): trước khi nạp hàng `tl_anchor_issues` hay gọi `issues::report`, tra theo khóa `UNIQUE (context_id, scene_part_id, anchor_role, original_anchor_id, original_binding_no)` **kể cả hàng đã xử lý** (`resolved_utc_ms` có giá trị). Đã có thì giữ hàng ở kho, không mở lại, không chèn, không thêm lần gắn `lost`. Sửa điều kiện tra trong `parts/issues.rs` nếu cần (đã thuộc `m04_tl`).
+
+**Chốt 21/12** (mô phỏng #490, chủ dự án đồng ý 09:03):
+
+- **Cha khi nhập:** bản ghi khai cha là Truyện mang `scope_id` của Truyện (hoặc Thư viện với Timeline độc lập) trong bản ghi; `import_parent` trả `("scope_id", "story")` hoặc `("scope_id", "library")` theo loại.
+- **`verify` sau `load_import`:** chỉ kiểm dấu vết bắt buộc (cảnh đúng ID và phạm vi, phần cảnh còn mô tả, việc `lost` hoặc `anchor_relink` đã mở, `volume_id` hợp lệ hoặc trống), không so từng trường với gói ở các ca hòa giải (ca 4, 9, 9b, 10, 16). Không đổi trait `RestoreCodec`.
+- **Neo khi Doc giữ bản máy:** hàng Có mặt có neo ở kho mà khác `binding_no` thì dùng lần gắn cuối không `lost` của kho, chỉ còn `lost` thì để trống. Hàng Cần gắn lại trỏ cặp (`anchor_id`, `binding_no`) không có ở kho thì bỏ hàng đó và mở `anchor_relink` nếu chưa có việc mở.
 
 ## Miền hỗ trợ
 

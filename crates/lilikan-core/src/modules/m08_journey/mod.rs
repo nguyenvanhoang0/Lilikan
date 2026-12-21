@@ -13,9 +13,13 @@ use crate::{
 };
 
 pub mod commands;
+mod goal_progress;
+mod goals;
 mod milestones;
 mod sessions;
 
+pub use goal_progress::{GoalDayProgress, GoalDayStatus, GoalProgress};
+pub use goals::{CreateGoal, GoalMeasure, GoalPeriod, GoalScope};
 pub use milestones::{Milestone, MilestonePin, MilestoneScope};
 pub use sessions::{SessionFilter, SessionNote, SessionTarget, WritingSession};
 

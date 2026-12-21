@@ -21,6 +21,7 @@ pub(super) enum Action {
     Replace,
     Copy,
     KeepLocal,
+    Reuse,
     Unresolved,
 }
 
@@ -30,6 +31,7 @@ impl Action {
             Self::Add | Self::Replace => "take_incoming",
             Self::Copy => "copy",
             Self::KeepLocal => "keep_local",
+            Self::Reuse => "reuse",
             Self::Unresolved => UNRESOLVED,
         }
     }
@@ -84,6 +86,7 @@ impl ParentEffects {
         tx: &Transaction<'_>,
         plan: &Reconciliation<'_>,
         parent: Parent,
+        reusable_children: bool,
     ) -> Result<Action, AppError> {
         let (kind, id) = parent;
         let effect = self.0.get(&parent);
@@ -115,6 +118,7 @@ impl ParentEffects {
         match (present, accepted, choice) {
             (false, _, _) => Ok(Action::KeepLocal),
             (true, true, Some(ImportDecision::TakeIncoming)) => Ok(Action::Replace),
+            (true, true, None) if reusable_children => Ok(Action::Reuse),
             (true, _, _) => Ok(Action::Unresolved),
         }
     }
