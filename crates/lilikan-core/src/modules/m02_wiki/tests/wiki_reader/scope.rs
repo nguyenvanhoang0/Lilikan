@@ -14,12 +14,19 @@ const B: Uuid = Uuid::from_u128(104);
 const D: Uuid = Uuid::from_u128(105);
 
 use crate::modules::m02_wiki::{
-    copy::{CopyReport, copy_profile},
+    copy::{CopyOutcome, CopyReport, Omissions, copy_profile},
     list_profiles,
     scope::{reference_profile, unreference_profile as remove},
 };
 fn add(v: &Vault, s: Uuid, h: Uuid) -> Result<(), AppError> {
     reference_profile(v, s, h, 5)
+}
+
+fn created(r: CopyReport) -> Omissions {
+    let CopyOutcome::Created(report) = r.outcome else {
+        panic!("expected a fresh copy")
+    };
+    report
 }
 
 fn copy(v: &Vault, h: Uuid, s: Uuid) -> Result<CopyReport, AppError> {
@@ -327,6 +334,7 @@ fn full_copy() {
         1
     );
     assert_eq!(values(&c, "friends"), [(0, Y), (1, D)]);
+    let r = created(r);
     assert!(r.omitted_refs.contains(&X));
     assert!(r.omitted_fields.contains(&"role".to_owned()));
     assert_eq!(copy(&v, H, B).unwrap().id, D);
@@ -355,6 +363,7 @@ fn partial() {
     let (dir, v) = rich();
     let r = copy(&v, H, B).unwrap();
     let c = dir.workspace();
+    let r = created(r);
     assert!(r.omitted_refs.contains(&X));
     assert_eq!(values(&c, "friends"), [(0, Y), (1, D)]);
     assert!(values(&c, "missing").is_empty());
@@ -373,7 +382,7 @@ fn partial() {
 fn incompatible() {
     // Nghiệm thu P-M27 ca 9.
     let (dir, v) = rich();
-    let mut r = copy(&v, H, B).unwrap();
+    let mut r = created(copy(&v, H, B).unwrap());
     r.omitted_fields.sort();
     assert_eq!(r.omitted_fields, ["other", "role"]);
     assert_eq!(

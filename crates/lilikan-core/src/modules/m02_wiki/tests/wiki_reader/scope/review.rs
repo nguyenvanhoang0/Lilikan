@@ -79,21 +79,27 @@ fn copy_current_profile() {
     let result = copy_profile(&v, OpId(D), X, B, 9).unwrap();
     let p = get_profile(&v, result.id).unwrap();
     assert_eq!(p.title, "Hạnh mới");
-    assert_eq!(p.aliases[0].text, "Hà");
+    // Đổi tên còn giữ tên cũ làm bí danh. Thứ tự ID mới không xác định.
+    let source = get_profile(&v, X).unwrap();
+    assert_eq!(p.aliases.len(), source.aliases.len());
+    assert!(p.aliases.iter().any(|a| a.text == "Hà"));
+    for alias in &source.aliases {
+        assert!(
+            p.aliases
+                .iter()
+                .any(|a| a.text == alias.text && a.id != alias.id)
+        );
+    }
     assert_eq!(values(&c, "friends"), [(0, D)]);
     merge_profiles(&v, OpId::new(), H, Y, 10).unwrap();
     let retry = copy_profile(&v, OpId(D), X, B, 11).unwrap();
     assert_eq!(retry.id, D);
+    assert!(matches!(retry.outcome, CopyOutcome::Replayed));
     assert_eq!(copy(&v, H, B).unwrap_err().code, "conflict.state");
     let stamps = list_provenance(&c.transaction().unwrap(), D).unwrap();
     assert_eq!(stamps.len(), 1);
     assert_eq!(stamps[0].source_object_id, Some(X));
     assert_eq!(get_profile(&v, D).unwrap(), p);
-}
-
-// Mã cũ luôn trả hai danh sách, kể cả khi không còn báo cáo.
-fn outcome(r: CopyReport) -> (bool, Option<(Vec<Uuid>, Vec<String>)>) {
-    (false, Some((r.omitted_refs, r.omitted_fields)))
 }
 
 #[test]
@@ -110,9 +116,10 @@ fn replay_report() {
         let first = copy(&v, H, B).unwrap();
         let retry = copy(&v, H, B).unwrap();
         assert_eq!(first.id, retry.id);
-        let (replayed, report) = outcome(first);
-        assert!(!replayed);
-        let (targets, mut fields) = report.unwrap();
+        let Omissions {
+            omitted_refs: targets,
+            omitted_fields: mut fields,
+        } = created(first);
         fields.sort();
         if rich_source {
             assert_eq!(targets, [X, X]);
@@ -120,13 +127,13 @@ fn replay_report() {
         } else {
             assert!(targets.is_empty() && fields.is_empty());
         }
-        assert_eq!(outcome(retry), (true, None));
+        assert!(matches!(retry.outcome, CopyOutcome::Replayed));
         let c = dir.workspace();
         let counts: (i64, i64, i64) = c
             .query_row(
                 "SELECT (SELECT count(*) FROM wiki_profiles WHERE profile_id=?1),
- (SELECT count(*) FROM provenance WHERE dest_object_id=?1),
- (SELECT count(*) FROM core_events WHERE object_id=?1)",
+                 (SELECT count(*) FROM provenance WHERE dest_object_id=?1),
+                 (SELECT count(*) FROM core_events WHERE object_id=?1)",
                 [D.as_bytes()],
                 |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
             )

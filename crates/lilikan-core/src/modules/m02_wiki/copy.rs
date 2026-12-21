@@ -1,6 +1,7 @@
 //! Bản sao Wiki độc lập trong Truyện, cùng giao dịch với dấu nguồn N1.
 use super::{
-    PROFILE_KIND, invalid, profile::emit_profile_changed, profile_scope, scope::require_story,
+    PROFILE_KIND, invalid, lifecycle::resolve_profile_in, profile::emit_profile_changed,
+    profile_scope, scope::require_story,
 };
 use crate::{
     common::{UtcMs, error::AppError, id::OpId, tag_name::normalized_name},
@@ -20,6 +21,22 @@ mod fields;
 pub struct CopyReport {
     /// ID hồ sơ mới, ổn định khi gửi lại.
     pub id: Uuid,
+    /// Phân biệt lượt tạo không bỏ gì với lượt gửi lại không có báo cáo.
+    pub outcome: CopyOutcome,
+}
+
+/// Chỉ lượt đầu có dữ liệu về phần bỏ qua.
+#[derive(Debug)]
+pub enum CopyOutcome {
+    /// Đã tạo hồ sơ trong giao dịch này.
+    Created(Omissions),
+    /// Gửi lại cùng yêu cầu. Không dựng lại báo cáo từ nguồn có thể đã đổi.
+    Replayed,
+}
+
+/// Phần không chép được khi tạo hồ sơ.
+#[derive(Debug, Default)]
+pub struct Omissions {
     /// Đích ngoài phạm vi hoặc không còn khả dụng.
     pub omitted_refs: Vec<Uuid>,
     /// Mã trường không tương thích ở đích.
@@ -47,11 +64,7 @@ pub fn copy_profile(
     vault.write(DbFile::Workspace, |tx| {
         require_story(tx, story)?;
         let id = op_id.0;
-        let mut report = CopyReport {
-            id,
-            omitted_refs: vec![],
-            omitted_fields: vec![],
-        };
+        // Dấu nguồn lưu ID yêu cầu ban đầu để nhận ra lượt gửi lại kể cả sau gộp hoặc hoàn tác.
         if let Some(matches) = tx
             .query_row(
                 "SELECT owner_scope_id IS ?2 AND kind=?3 FROM objects WHERE object_id=?1",
@@ -67,17 +80,21 @@ pub fn copy_profile(
                         && p.source_object_id == Some(source)
                 })
             {
-                return Ok(report);
+                return Ok(CopyReport {
+                    id,
+                    outcome: CopyOutcome::Replayed,
+                });
             }
             return Err(AppError::new("conflict.state").with_detail("Copy operation already used"));
         }
-        let owner = profile_scope(tx, source)?;
+        let current = resolve_profile_in(tx, source)?;
+        let owner = profile_scope(tx, current)?;
         if owner == story {
             return Err(invalid("scope_id"));
         }
         let copy = Copy {
             tx,
-            source,
+            source: current,
             owner,
             story,
             id,
@@ -85,7 +102,8 @@ pub fn copy_profile(
         };
         create_object(tx, id, PROFILE_KIND, Some(story), now)?;
         copy.profile()?;
-        copy.fields(&mut report)?;
+        let mut omissions = Omissions::default();
+        copy.fields(&mut omissions)?;
         copy.tags()?;
         record_provenance(
             tx,
@@ -101,7 +119,10 @@ pub fn copy_profile(
             },
         )?;
         emit_profile_changed(tx, op_id, story, id, now)?;
-        Ok(report)
+        Ok(CopyReport {
+            id,
+            outcome: CopyOutcome::Created(omissions),
+        })
     })
 }
 

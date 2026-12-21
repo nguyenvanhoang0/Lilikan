@@ -3,14 +3,14 @@ use super::super::{
     definition::{ValueKind, read_definition},
     wiki_reader::VISIBLE,
 };
-use super::{Copy, CopyReport};
+use super::{Copy, Omissions};
 use crate::common::error::AppError;
 use rusqlite::{OptionalExtension, params};
 use std::collections::BTreeMap;
 use uuid::Uuid;
 
 impl Copy<'_> {
-    pub(super) fn fields(&self, report: &mut CopyReport) -> Result<(), AppError> {
+    pub(super) fn fields(&self, report: &mut Omissions) -> Result<(), AppError> {
         let mut query = self.tx.prepare(
             "SELECT attribute_id, attribute_code, value FROM wiki_attributes
              WHERE profile_id = ?1 ORDER BY section_code, position, attribute_id",
@@ -106,7 +106,7 @@ impl Copy<'_> {
         Ok(map)
     }
 
-    fn references(&self, old: [u8; 16], id: Uuid, report: &mut CopyReport) -> Result<(), AppError> {
+    fn references(&self, old: [u8; 16], id: Uuid, report: &mut Omissions) -> Result<(), AppError> {
         // Giá trị ref luôn là []; chỉ các hàng con giữ thứ tự và đích thật.
         let mut query = self.tx.prepare(&format!(
             "{VISIBLE}
