@@ -968,5 +968,132 @@ fn c17_pre_migration_session_has_no_measured_total() {
     assert_eq!(sessions[0].active_ms, None);
 }
 
+// Nghiệm thu P-B44: gửi lại trước lượt ghi kế tiếp không cấp thêm số.
+#[test]
+fn journey_note_retry() {
+    let (_dir, vault) = open_vault();
+    let session = fixture_session(&vault, "writing", START, Some(END));
+    let j = Journey::new(&vault, LIBRARY);
+    let op = Uuid::new_v4();
+    let add = |op: Uuid, time| j.add_note(Some(op), session, "coffee", time).unwrap();
+    assert_eq!(add(op, START), add(op, END));
+    assert_eq!(j.list_session_notes(session).unwrap().len(), 1);
+    assert_eq!(add(Uuid::new_v4(), END), 2);
+}
+
+// Nghiệm thu P-B44: cùng ý định tạo trả cùng ID, khác nội dung thì từ chối.
+#[test]
+fn journey_creation_retry() {
+    let (_dir, vault) = open_vault();
+    let j = Journey::new(&vault, LIBRARY);
+    let op = Uuid::new_v4();
+    let create =
+        |op: Uuid, name: &str, time| j.create_with_id(op, MilestoneScope::Personal, name, time);
+    assert_eq!(
+        create(op, "one", START).unwrap(),
+        create(op, "one", END).unwrap()
+    );
+    assert_eq!(create(op, "two", END).unwrap_err().code, "conflict.state");
+    assert_eq!(j.list_milestones().unwrap().len(), 1);
+}
+
+// Nghiệm thu P-B44: ghim lại không đẩy xuống cuối.
+#[test]
+fn journey_append_pin() {
+    let (_dir, vault) = open_vault();
+    let j = Journey::new(&vault, LIBRARY);
+    let [a, b] = ["one", "two"].map(|name| {
+        j.create_milestone(MilestoneScope::Personal, name, START)
+            .unwrap()
+    });
+    for id in [a, b, a] {
+        j.pin_milestone(id).unwrap();
+    }
+    let pins = j.list_pinned_milestones().unwrap();
+    assert_eq!(pins[1].sort, 1);
+    assert_eq!(pins[0].milestone.milestone_id, a);
+}
+
+// Nghiệm thu P-B44: chặn cập nhật thứ hai khi ghim đầu đã đổi, cả hai phải trở về vị trí cũ.
+#[test]
+fn journey_sort_rolls_back_second_failure() {
+    let (_dir, vault) = open_vault();
+    let j = Journey::new(&vault, LIBRARY);
+    let [a, b] = ["one", "two"].map(|name| {
+        j.create_milestone(MilestoneScope::Personal, name, START)
+            .unwrap()
+    });
+    for id in [a, b] {
+        j.pin_milestone(id).unwrap();
+    }
+    let before = j.list_pinned_milestones().unwrap();
+    vault
+        .write(DbFile::Journal, |tx| {
+            tx.execute_batch(
+                "CREATE TRIGGER abort_second_sort AFTER UPDATE OF sort ON journey_pins
+         WHEN NEW.sort=1 AND (SELECT COUNT(*) FROM journey_pins WHERE sort=0)=1
+         BEGIN SELECT RAISE(ABORT, 'Interrupted second pin update'); END;",
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let result = super::commands::jour_pin_sort(
+        &j,
+        super::commands::JourPinSortReq {
+            op_id: OpId::new(),
+            milestone_ids: vec![b, a],
+        },
+    );
+    assert!(result.is_err());
+    assert_eq!(j.list_pinned_milestones().unwrap(), before);
+}
 #[path = "goal_tests.rs"]
 mod goal_tests;
+
+// Nghiệm thu P-B44: biên số IPC không được làm mất số hoặc để lại ghim không đọc được.
+#[test]
+fn journey_safe_number_writes() {
+    use super::commands::*;
+    let (_dir, vault) = open_vault();
+    let j = Journey::new(&vault, LIBRARY);
+    let id = fixture_session(&vault, "writing", START, Some(END));
+    let max = (1_i64 << 53) - 1;
+    vault
+        .write(DbFile::Journal, |tx| {
+            tx.execute(
+                "INSERT INTO journey_session_note_counters(session_id,last_note_no) VALUES (?1,?2)",
+                params![id.as_bytes(), max - 1],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let add = || {
+        jour_note_add(
+            &j,
+            JourNoteAddReq {
+                op_id: OpId::new(),
+                session_id: id,
+                body: "tea".into(),
+            },
+            END,
+        )
+    };
+    assert_eq!(add().unwrap().note_no, max);
+    assert_eq!(add().unwrap_err().code, "input.invalid");
+    assert_eq!(j.list_session_notes(id).unwrap().len(), 1);
+}
+
+#[test]
+fn journey_safe_pin_append() {
+    let (_dir, vault) = open_vault();
+    let j = Journey::new(&vault, LIBRARY);
+    let [a, b] = ["a", "b"].map(|name| {
+        j.create_milestone(MilestoneScope::Personal, name, START)
+            .unwrap()
+    });
+    j.pin_milestone(a).unwrap();
+    j.set_milestone_pin_sort(a, (1_i64 << 53) - 1).unwrap();
+    j.pin_milestone(a).unwrap();
+    assert_eq!(j.pin_milestone(b).unwrap_err().code, "input.invalid");
+    assert_eq!(j.list_pinned_milestones().unwrap().len(), 1);
+}

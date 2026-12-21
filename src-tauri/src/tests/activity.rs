@@ -54,7 +54,7 @@ impl Harness {
 
     // Mở Doc ở khung chính, gõ hai lượt trong một nhịp lưu, lưu một lần rồi gửi dấu của lượt lưu đó. Hai
     // lượt gõ xảy ra sau khi mở Doc: chờ lâu hơn tuổi của dấu cũ nhất trước khi lưu.
-    fn type_twice_in_one_save(&self, target: &Value) {
+    pub(super) fn type_twice_in_one_save(&self, target: &Value) {
         let opened = self.open_main(target)["revision_id"].clone();
         thread::sleep(Duration::from_millis(400));
         let revision = self.save_text(target, &opened, "Gió lại về");

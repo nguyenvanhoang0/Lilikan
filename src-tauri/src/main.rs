@@ -4,6 +4,7 @@ mod activity;
 mod diagnostics;
 mod editor;
 mod journal;
+mod journey;
 mod library;
 mod search;
 mod state;
@@ -63,6 +64,20 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         vault::vault_status,
         library::lib_shelf_list,
         library::lib_story_create,
+        journey::jour_session_list,
+        journey::jour_note_list,
+        journey::jour_note_add,
+        journey::jour_note_edit,
+        journey::jour_note_delete,
+        journey::jour_milestone_list,
+        journey::jour_milestone_create,
+        journey::jour_milestone_rename,
+        journey::jour_milestone_reached_set,
+        journey::jour_milestone_hidden_set,
+        journey::jour_pin_list,
+        journey::jour_pin_add,
+        journey::jour_pin_remove,
+        journey::jour_pin_sort,
         library::lib_story_get,
         library::lib_volume_create,
         library::lib_volume_delete,
