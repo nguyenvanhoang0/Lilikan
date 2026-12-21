@@ -82,12 +82,12 @@ MHT-02.
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [x] Ca đỏ theo Bảng ca
-- [ ] Tham chiếu, danh sách theo phạm vi, sao chép
+- [x] Tham chiếu, danh sách theo phạm vi, sao chép
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười hai ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [x] Mười hai ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

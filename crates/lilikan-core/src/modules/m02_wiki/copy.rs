@@ -1,0 +1,196 @@
+//! Bản sao Wiki độc lập trong Truyện, cùng giao dịch với dấu nguồn N1.
+use super::{
+    PROFILE_KIND, invalid, profile::emit_profile_changed, profile_scope, scope::require_story,
+};
+use crate::{
+    common::{UtcMs, error::AppError, id::OpId, tag_name::normalized_name},
+    foundation::n1_vault::{
+        object_registry::create_object,
+        provenance::{NewProvenance, ProvenanceOperation, list_provenance, record_provenance},
+        storage::{DbFile, Vault},
+    },
+};
+use rusqlite::{OptionalExtension, Transaction, params};
+use uuid::Uuid;
+
+mod fields;
+
+/// Kết quả sao chép và những giá trị không mang được sang Truyện.
+#[derive(Debug)]
+pub struct CopyReport {
+    /// ID hồ sơ mới, ổn định khi gửi lại.
+    pub id: Uuid,
+    /// Đích ngoài phạm vi hoặc không còn khả dụng.
+    pub omitted_refs: Vec<Uuid>,
+    /// Mã trường không tương thích ở đích.
+    pub omitted_fields: Vec<String>,
+}
+
+struct Copy<'a> {
+    tx: &'a Transaction<'a>,
+    source: Uuid,
+    owner: Uuid,
+    story: Uuid,
+    id: Uuid,
+    now: UtcMs,
+}
+
+/// Chép từ Thư viện hoặc Truyện khác. Cùng phạm vi trả `input.invalid`, Wiki tắt trả
+/// `module.off`. Gửi lại trả ID đã tạo, chỉ lượt ghi đầu báo các phần đã bỏ.
+pub fn copy_profile(
+    vault: &Vault,
+    op_id: OpId,
+    source: Uuid,
+    story: Uuid,
+    now: UtcMs,
+) -> Result<CopyReport, AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        require_story(tx, story)?;
+        let id = op_id.0;
+        let mut report = CopyReport {
+            id,
+            omitted_refs: vec![],
+            omitted_fields: vec![],
+        };
+        if let Some(matches) = tx
+            .query_row(
+                "SELECT owner_scope_id IS ?2 AND kind=?3 FROM objects WHERE object_id=?1",
+                params![id.as_bytes(), story.as_bytes(), PROFILE_KIND],
+                |r| r.get::<_, bool>(0),
+            )
+            .optional()?
+        {
+            if matches
+                && list_provenance(tx, id)?.iter().any(|p| {
+                    p.operation_kind == "copy"
+                        && p.operation_id == Some(op_id)
+                        && p.source_object_id == Some(source)
+                })
+            {
+                return Ok(report);
+            }
+            return Err(AppError::new("conflict.state").with_detail("Copy operation already used"));
+        }
+        let owner = profile_scope(tx, source)?;
+        if owner == story {
+            return Err(invalid("scope_id"));
+        }
+        let copy = Copy {
+            tx,
+            source,
+            owner,
+            story,
+            id,
+            now,
+        };
+        create_object(tx, id, PROFILE_KIND, Some(story), now)?;
+        copy.profile()?;
+        copy.fields(&mut report)?;
+        copy.tags()?;
+        record_provenance(
+            tx,
+            &NewProvenance {
+                dest_object_id: id,
+                source_object_id: source,
+                source_kind: PROFILE_KIND,
+                source_vault_id: None,
+                source_revision_id: None,
+                operation_kind: ProvenanceOperation::Copy,
+                operation_id: op_id,
+                recorded_utc_ms: now,
+            },
+        )?;
+        emit_profile_changed(tx, op_id, story, id, now)?;
+        Ok(report)
+    })
+}
+
+impl Copy<'_> {
+    fn profile(&self) -> Result<(), AppError> {
+        let src = self.source.as_bytes();
+        let dst = self.id.as_bytes();
+        self.tx.execute(
+            "INSERT INTO wiki_profiles(profile_id, title, summary, created_utc_ms, updated_utc_ms)
+             SELECT ?2, title, summary, ?3, ?3 FROM wiki_profiles WHERE profile_id = ?1",
+            params![src, dst, self.now],
+        )?;
+        // Chỉ mang danh mục được dùng. Tôn trọng định nghĩa có sẵn của Truyện.
+        for sql in [
+            "INSERT INTO wiki_type_catalog(scope_id, type_code, name, builtin, hidden)
+             SELECT ?2, type_code, name, builtin, hidden FROM wiki_type_catalog WHERE scope_id = ?1
+             AND type_code IN (SELECT type_code FROM wiki_profile_types WHERE profile_id = ?3)
+             ON CONFLICT(scope_id, type_code) DO NOTHING",
+            "INSERT INTO wiki_section_catalog(scope_id, section_code, name, applies_to, feature_key,
+             builtin, sort)
+             SELECT ?2, section_code, name, applies_to, feature_key, builtin, sort
+             FROM wiki_section_catalog WHERE scope_id = ?1
+             AND section_code IN (SELECT section_code FROM wiki_sections WHERE profile_id = ?3)
+             ON CONFLICT(scope_id, section_code) DO NOTHING",
+        ] {
+            self.tx.execute(sql, params![self.owner.as_bytes(), self.story.as_bytes(), src])?;
+        }
+        self.tx.execute(
+            "INSERT INTO wiki_profile_types(profile_id, type_code) SELECT ?2, type_code
+             FROM wiki_profile_types WHERE profile_id = ?1",
+            params![src, dst],
+        )?;
+        self.tx.execute(
+            "INSERT INTO wiki_sections(profile_id, section_code, position, collapsed, name,
+             parent_section_code, hidden)
+             SELECT ?2, section_code, position, collapsed, name, parent_section_code, hidden
+             FROM wiki_sections WHERE profile_id = ?1",
+            params![src, dst],
+        )?;
+        let mut names = self
+            .tx
+            .prepare("SELECT name_id FROM wiki_names WHERE profile_id=?1")?;
+        for row in names.query_map([src], |r| r.get::<_, [u8; 16]>(0))? {
+            self.tx.execute(
+                "INSERT INTO wiki_names(name_id, profile_id, language_tag, name_text, name_role,
+                 review_code)
+                 SELECT ?2, ?3, language_tag, name_text, name_role, review_code FROM wiki_names
+                 WHERE name_id = ?1",
+                params![row?, Uuid::new_v4().as_bytes(), dst],
+            )?;
+        }
+        Ok(())
+    }
+
+    fn tags(&self) -> Result<(), AppError> {
+        // Cả hai phía đọc theo byte để tên đầu mỗi nhóm luôn thắng, kể cả gói nạp tên thô.
+        let mut known = std::collections::BTreeMap::new();
+        let mut tags = self.tx.prepare(
+            "SELECT tag_id, name FROM wiki_tags WHERE scope_id = ?1 ORDER BY name COLLATE BINARY",
+        )?;
+        let read = |r: &rusqlite::Row<'_>| {
+            Ok((
+                r.get::<_, [u8; 16]>(0)?,
+                normalized_name(&r.get::<_, String>(1)?),
+            ))
+        };
+        for row in tags.query_map([self.story.as_bytes()], read)? {
+            let (id, key) = row?;
+            known.entry(key).or_insert(id);
+        }
+        let mut source = self.tx.prepare(
+            "SELECT tag_id, name FROM wiki_tags JOIN wiki_tag_links USING(tag_id)
+             WHERE profile_id = ?1 ORDER BY name COLLATE BINARY",
+        )?;
+        for row in source.query_map([self.source.as_bytes()], read)? {
+            let (old, key) = row?;
+            let id = match known.entry(key) {
+                std::collections::btree_map::Entry::Occupied(entry) => *entry.get(),
+                std::collections::btree_map::Entry::Vacant(entry) => {
+                    let id = *Uuid::new_v4().as_bytes();
+                    self.tx
+                        .execute("INSERT INTO wiki_tags(tag_id, scope_id, name, color, builtin, hidden)
+                             SELECT ?2, ?3, name, color, builtin, hidden FROM wiki_tags WHERE tag_id = ?1", params![old, id, self.story.as_bytes()])?;
+                    *entry.insert(id)
+                }
+            };
+            self.tx.execute("INSERT INTO wiki_tag_links(profile_id, tag_id) VALUES(?1, ?2) ON CONFLICT(profile_id,
+                 tag_id) DO NOTHING", params![self.id.as_bytes(), id])?;
+        }
+        Ok(())
+    }
+}
