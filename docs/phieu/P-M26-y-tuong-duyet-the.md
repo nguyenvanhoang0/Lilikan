@@ -96,9 +96,9 @@ Lệnh Tauri và giao diện duyệt nhanh; IDEA-09 (Nâng cao); đưa lượt d
 
 ## Bàn giao
 
-- **Đã đọc 12/12 mục bước + 7/7 mục phiếu**, 5/5 mục tiếp tục và 1/1 mục Rust. Đọc thêm mẫu PR, SO_HUU.toml để xác định phạm vi, #493, #514, quyết định trên #515 và danh mục M1 để chốt mã. Tra truy vấn trong ideas.rs, search.rs, body.rs để giữ thứ tự và mốc Doc. Tra bộ thử N1 về codec, phục hồi, tiến trình con và ánh xạ lỗi SQLite để kiểm ca 9, 13 và lỗi môi trường.
-- **Đã xong** lượt M1 theo máy, chỉ lấy ý sở hữu, lọc vòng đời, một tag và chữ. Giữ thứ tự, kiểm lại từng thẻ, chấm và hoàn tác cùng giao dịch. Đã kiểm cả hai điều kiện duyệt kế hoạch. Sửa tiêu đề hoặc Doc cùng mili giây và đổi lượt Lưu trữ đều báo xung đột. Có kiểm riêng quyền ghi nhanh và hoàn tác khi tắt duyệt. Trigger ca 13 xác nhận cả ý lẫn Doc đã Lưu trữ trước lỗi, sau đó cả hai, bước và vị trí cùng quay lui. Ca 9 dùng codec thử, mở lại đúng thẻ 2 ở kho gốc, kho phục hồi giữ vòng đời và không có lượt.
-- **Kiểm** 14 ca đỏ qua bộ nối thử trên M1 cũ. 17/17 ca M26 đạt. Rust fmt, Clippy, test (1.333 đạt, 3 bỏ qua), SQLite, hợp đồng, mọi tools/check_*.py và ba lệnh pnpm đạt. Linux debug, 5.475 ý không tag, dữ liệu thử chỉ có tiêu đề, mở lượt 36,43 ms, đọc 100 thẻ 473,12 ms, tính cả Bỏ qua 1,033 giây.
-- **Còn mở** P-M32 kiểm codec thật. TL chốt ngưỡng sau khi có số đo.
-- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
-- **Câu hỏi cho chủ dự án** Không có.
+- **Đã đọc 6/6 mục bước + 7/7 mục phiếu**. Đọc thêm quyết định trên #515 và phạm vi, Bàn giao P-M45 để đối chiếu lỗi sau rebase. Tra N5 `query.rs::search_status`, `index.rs::event_head`, `consumer_state` để xác định độ trễ, N1 `Vault::write` để đặt chỗ kiểm lại, `loi.toml` để tránh đặt mã mới.
+- **Đã xong** lượt duyệt theo máy, lọc ý sở hữu, giữ thứ tự, chấm và hoàn tác trong giao dịch. Bắt đầu, đọc và chấm trả `ReviewOutcome::IndexPending` khi chưa thể xét chữ. Gửi lại cùng `op_id`. Kiểm mốc nguồn khi ghi kể cả nếu N5 đã theo kịp lần sửa xen giữa. Lượt không lọc chữ vẫn độc lập với N5. Đã kiểm sửa cùng mili giây, quyền, quay lui sau Lưu trữ và phục hồi với codec thử.
+- **Kiểm** `cargo test -p lilikan-core --lib tests::m26` trước sửa có 4 ca B1 đỏ. Vị trí lên 1/1, mất lượt cũ, lỗi chấm thay vì chờ, chốt danh sách cũ khi có sửa xen giữa. Sau sửa 21/21 đạt. Rust fmt, Clippy, test, SQLite, hợp đồng, mọi tools/check_*.py và ba lệnh pnpm đạt. Linux debug, 5.475 ý chỉ có tiêu đề, không tag, mở lượt 36,43 ms, đọc 100 thẻ 473,12 ms, tính cả Bỏ qua 1,033 giây.
+- **Còn mở** P-M32 kiểm codec thật. TL chốt ngưỡng đo.
+- **Tiêu hao** 3 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Ca 7, 7b còn ghi `conflict.state`. P-M45 đã gộp trước, nên bộ thử theo `module.off` trên main, giữ nguyên `require_feature`. TL có cập nhật hai dòng phiếu theo P-M45 không?
