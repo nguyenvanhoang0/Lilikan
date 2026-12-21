@@ -69,7 +69,7 @@ pub(super) fn check_zip(
     codecs: &CodecRegistry<'_>,
     limits: Limits,
     probe: &mut ZipProbe,
-) -> Result<VerifiedPackage, AppError> {
+) -> Result<(VerifiedPackage, [u8; 32]), AppError> {
     let cancel = AtomicBool::new(false);
     let mut source = open_zip(path, limits, probe, &cancel, None)?;
     let result = source
@@ -387,7 +387,7 @@ impl ZipSource<'_> {
         &mut self,
         manifest: &PackageManifest,
         codecs: &CodecRegistry<'_>,
-    ) -> Result<VerifiedPackage, AppError> {
+    ) -> Result<(VerifiedPackage, [u8; 32]), AppError> {
         open_package_entries(self, codecs)
             .map_err(|error| legacy_if_verified(|path| self.open(path), manifest, error))
     }

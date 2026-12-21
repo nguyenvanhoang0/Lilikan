@@ -124,19 +124,21 @@ impl ImportRun<'_> {
                 };
                 if matches!(action, Action::Replace) {
                     context.take_incoming.insert(plan.remap_object(parent.1));
-                    if parent.0 == "doc"
-                        && let Some((version_field, context_field)) =
-                            codec.import_working_version(record)
-                        && let Some(version) = plan.accepted_working_version(
-                            tx,
-                            self.staged.job_id,
-                            parent.1,
-                            require_uuid(record, context_field)?,
-                            require_uuid(record, version_field)?,
-                        )?
-                    {
-                        mapped[version_field] = Value::String(version.to_string());
-                    }
+                    super::parents::map_child_working_version(
+                        parent,
+                        codec,
+                        record,
+                        &mut mapped,
+                        |doc, context, version| {
+                            plan.accepted_working_version(
+                                tx,
+                                self.staged.job_id,
+                                doc,
+                                context,
+                                version,
+                            )
+                        },
+                    )?;
                 }
                 (action.result(), action.loads())
             } else {

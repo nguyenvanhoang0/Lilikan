@@ -1,5 +1,7 @@
 //! So các nhóm con trước khi hòa giải, trên cùng ánh xạ được dùng để nạp.
 
+use uuid::Uuid;
+
 use super::{
     AppError, BTreeMap, BTreeSet, CompareRows, Connection, ImportLocalState, ImportRows, Match,
     Parent, Reconciliation, RestoreCodecRegistry, parents, read_object, require_uuid, text,
@@ -93,10 +95,26 @@ impl Reconciliation<'_> {
                 if result(&self.module_receipt_key(name, kind, id)).is_some() {
                     continue;
                 }
-                let same = parents::module_matches(db, codec, &self.remap_module(record, codec))?;
+                let mut mapped = self.remap_module(record, codec);
+                parents::map_child_working_version(
+                    parent,
+                    codec,
+                    record,
+                    &mut mapped,
+                    |doc, context, version| Ok(self.reused_working_version(doc, context, version)),
+                )?;
+                let same = parents::module_matches(db, codec, &mapped)?;
                 *groups.entry(parent).or_insert(true) &= same;
             }
         }
         Ok(groups)
+    }
+
+    fn reused_working_version(&self, doc: Uuid, context: Uuid, version: Uuid) -> Option<Uuid> {
+        let address = (doc, context);
+        let source = self.working_heads.get(&address)?;
+        let reused = self.reused_heads.get(&address)?;
+        // Chỉ tái dùng ánh xạ từ đầu đã được đối chiếu với đầu đang viết.
+        (source.version == version && reused.across_versions).then_some(reused.local_version)
     }
 }

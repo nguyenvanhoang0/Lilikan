@@ -51,9 +51,10 @@ mod modules;
 mod receipts;
 
 use children::{ChildResults, ParentEffects};
+pub(super) use receipts::accepted_heads;
 use receipts::{
-    CommittedItems, IDENTITY_CONFLICT, UNRESOLVED, accepted_heads, committed_items, complete,
-    receipt_item, signal_index,
+    CommittedItems, IDENTITY_CONFLICT, UNRESOLVED, committed_items, complete, receipt_item,
+    signal_index,
 };
 
 /// Quyết định áp dụng cho một ID nguồn có xung đột.
@@ -182,7 +183,7 @@ pub fn vault_import_with_cancel(
         if first {
             first = false;
             import.committed = committed_items(tx, staged.job_id)?;
-            let accepted = accepted_heads(tx, &staged)?;
+            let accepted = accepted_heads(tx, manifest.package_id, &staged.manifest_sha256())?;
             let rows = ImportRows {
                 core: &source.package.records,
                 modules: &source.module_records,

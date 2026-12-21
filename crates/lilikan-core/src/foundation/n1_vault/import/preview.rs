@@ -9,6 +9,7 @@ use uuid::Uuid;
 
 use super::{
     ImportLocalState, ImportMatch, ImportPreview, RestoreCodecRegistry,
+    apply::accepted_heads,
     parents::{self, PreviewGroups, child_conflict},
     reconcile::{ImportRows, Reconciliation},
     records::CompareRows,
@@ -29,6 +30,7 @@ use crate::{
 pub(super) fn compare(
     vault: &Vault,
     mut package: VerifiedPackage,
+    manifest_digest: &[u8; 32],
     restore: &RestoreCodecRegistry<'_>,
 ) -> Result<ImportPreview, AppError> {
     vault.read(DbFile::Workspace, |db| {
@@ -84,12 +86,13 @@ pub(super) fn compare(
                 modules: &modules,
             };
             let mut probe = CompareRows::default();
+            let accepted = accepted_heads(db, package.manifest.package_id, manifest_digest)?;
             let plan = Reconciliation::inspect(
                 db,
                 source,
                 &BTreeMap::new(),
                 &mut probe,
-                &BTreeMap::new(),
+                &accepted,
                 restore,
                 &|id, _| id,
             )?;

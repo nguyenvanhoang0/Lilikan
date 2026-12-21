@@ -53,6 +53,27 @@ pub(super) fn declared_parent(
     Ok(Some((kind, id)))
 }
 
+/// Đổi riêng trường phiên bản làm việc được codec khai cho con của Doc.
+pub(super) fn map_child_working_version(
+    parent: Parent,
+    codec: &dyn RestoreCodec,
+    record: &Value,
+    mapped: &mut Value,
+    destination: impl FnOnce(Uuid, Uuid, Uuid) -> Result<Option<Uuid>, AppError>,
+) -> Result<(), AppError> {
+    if parent.0 == "doc"
+        && let Some((version_field, context_field)) = codec.import_working_version(record)
+        && let Some(version) = destination(
+            parent.1,
+            require_uuid(record, context_field)?,
+            require_uuid(record, version_field)?,
+        )?
+    {
+        mapped[version_field] = Value::String(version.to_string());
+    }
+    Ok(())
+}
+
 /// Dùng cùng phép nhận diện bản ghi khớp của hòa giải mô-đun.
 pub(super) fn module_matches(
     db: &Connection,

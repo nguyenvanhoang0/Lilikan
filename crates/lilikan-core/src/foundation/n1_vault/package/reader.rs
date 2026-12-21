@@ -37,12 +37,20 @@ pub struct VerifiedPackage {
 /// Mở gói v2 và kiểm toàn vẹn. Trả `io.unreadable` kèm tên tệp hoặc đích thiếu.
 /// Gói có codec lạ vẫn đọc được phần đã biết khi mọi tệp kê khai có byte hợp lệ.
 pub fn open_package(root: &Path, codecs: &CodecRegistry<'_>) -> Result<VerifiedPackage, AppError> {
+    open_package_with_digest(root, codecs).map(|(package, _)| package)
+}
+
+/// Mở gói thư mục và giữ SHA-256 của đúng byte kê khai đã dùng để kiểm.
+pub(in crate::foundation::n1_vault) fn open_package_with_digest(
+    root: &Path,
+    codecs: &CodecRegistry<'_>,
+) -> Result<(VerifiedPackage, [u8; 32]), AppError> {
     read_package(
         Source::Directory(root),
         Readers::Capture(codecs),
         StagingIo(None),
     )
-    .map(|verified| verified.package)
+    .map(|verified| (verified.package, verified.manifest_sha256))
     .map_err(ReadError::into_app_error)
 }
 
@@ -59,13 +67,13 @@ pub(in crate::foundation::n1_vault) trait EntrySource {
 pub(in crate::foundation::n1_vault) fn open_package_entries(
     source: &mut dyn EntrySource,
     codecs: &CodecRegistry<'_>,
-) -> Result<VerifiedPackage, AppError> {
+) -> Result<(VerifiedPackage, [u8; 32]), AppError> {
     read_package(
         Source::Entries(source),
         Readers::Capture(codecs),
         StagingIo(None),
     )
-    .map(|verified| verified.package)
+    .map(|verified| (verified.package, verified.manifest_sha256))
     .map_err(ReadError::into_app_error)
 }
 
@@ -254,7 +262,7 @@ fn read_package(
     root.open(manifest_name, io)?
         .read_to_end(&mut bytes)
         .map_err(|error| ReadError::io(manifest_name, error))?;
-    let manifest_sha256 = if matches!(readers, Readers::Restore(_)) {
+    if matches!(readers, Readers::Restore(_)) {
         let header: ManifestVersion = serde_json::from_slice(&bytes)
             .map_err(|error| ReadError::invalid(manifest_name, error))?;
         if header.format_version >= version
@@ -265,10 +273,8 @@ fn read_package(
                 AppError::new("vault.format_newer").with_detail(manifest_name),
             ));
         }
-        Sha256::digest(&bytes).into()
-    } else {
-        [0; 32]
-    };
+    }
+    let manifest_sha256 = Sha256::digest(&bytes).into();
     let manifest: PackageManifest =
         serde_json::from_slice(&bytes).map_err(|error| ReadError::invalid(manifest_name, error))?;
     drop(bytes);
