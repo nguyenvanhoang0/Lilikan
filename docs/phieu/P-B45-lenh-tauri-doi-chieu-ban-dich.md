@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** giao diện Đối chiếu bản dịch (P-B50), [P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md), `lenh_nen_v0.toml` (hai lệnh `tr_*` thêm 19/12).
 - **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12). Theo quy tắc «lệnh ghi chờ codec» (`phieu-viec.md`, 18/12) phiếu chờ [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md). Chủ dự án đồng ý 19/12 14:14. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#447](https://github.com/nguyenvanhoang0/Lilikan/pull/447), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo mô phỏng #506 (nhóm 2): `#[ts(optional)]` cho `url`, `pub use` ở `m10_tr/mod.rs`, sinh lại TS. Sửa 21/12 theo mô phỏng #506 (nhóm 4): mục Chốt 21/12 ở Hợp đồng.
 
-- **Làn** B · **Bước** Đợt 3 (3c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (registry codec chung của adapter) ([P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md) đã gộp); **Mở khóa** P-B50 (dự kiến)
+- **Làn** B · **Bước** Đợt 3 (3c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md) đã gộp 21/12 #478, [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) registry codec chung của adapter đã gộp 21/12 #279; [P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md) đã gộp); **Mở khóa** P-B50 (dự kiến)
 
 ## Mục lục đọc
 
@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/modules/m10_tr/types.rs` | toàn tệp | 1–99 | 320 |
 | 3 | `crates/lilikan-core/src/modules/m10_tr/comparison.rs` | dòng 1–86 | 1–86 | 366 |
 | 4 | `crates/lilikan-core/src/modules/m10_tr/source.rs` | toàn tệp | 1–165 | 666 |
-| 5 | `crates/lilikan-core/src/modules/m10_tr/mod.rs` | toàn tệp | 1–42 | 116 |
+| 5 | `crates/lilikan-core/src/modules/m10_tr/mod.rs` | toàn tệp | 1–44 | 122 |
 | 6 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 67–68 | 67–68 | 82 |
 
 ## Mục tiêu

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi phiếu M7 sau (9-2 đến 9-6), [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), DDL `m07_moc`.
 - **Bản sửa của** Không có. Phiếu 9-1 của Kế hoạch đợt 4, viết 20/12 sau khi chủ dự án chốt Q3, Q4 (22:03), theo báo cáo định kì 13:30 ngày 20/12 mục 🟠 1, 🟠 3 ([#409](https://github.com/nguyenvanhoang0/Lilikan/pull/409)). Sửa 21/12 theo báo cáo định kì 03:30: `line_id` trống là dòng chính của M5.
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** 9-2 (trạng thái theo mốc) và các phiếu M7 sau
 
 ## Mục lục đọc
@@ -67,7 +67,7 @@ Không đổi lệnh, không đổi mã danh mục. Ba bảng giữ tên; chỉ 
 ## Nghiệm thu
 
 - [x] Chín ca của Bảng ca đạt: ca 1–8 đỏ trước khi sửa trên `0001`, xanh sau `0002`; ca 9 (`kiem_tra.py`) là hồi quy, xanh trên cả hai lược đồ.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #498, Hà Đạt vòng 1, xác nhận CI, CI 5/5, gộp `b8b6644` 21/12).
 
 ## Không làm
 
