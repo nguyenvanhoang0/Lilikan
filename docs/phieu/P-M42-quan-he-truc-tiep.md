@@ -89,7 +89,7 @@ Truyện A bật Quan hệ thì có sẵn bộ loại mẫu của đặc tả 30
 ## Tiến độ
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca
 - [ ] Migration, loại và loại mẫu, quan hệ, khoảng tồn tại, kiểm tính chất
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 

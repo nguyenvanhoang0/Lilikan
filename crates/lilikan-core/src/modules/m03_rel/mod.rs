@@ -22,6 +22,12 @@ pub struct CreateRelationType {
     pub from_types: Vec<String>,
     pub to_types: Vec<String>,
     pub half_edge: bool,
+    pub directed: bool,
+    pub inverse_name: Option<String>,
+    pub max_count: Option<i64>,
+    pub max_side: Option<String>,
+    pub variants: Option<Vec<String>>,
+    pub important: bool,
     pub must_coexist: bool,
     pub acyclic: bool,
     pub transitive: bool,
@@ -36,36 +42,101 @@ pub fn create_relation_type(
     now: UtcMs,
 ) -> Result<Uuid, AppError> {
     let family_no = validate_family(&request)?;
-    let type_id = Uuid::new_v4();
-    let from_types = serde_json::to_string(&request.from_types)
-        .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
-    let to_types = serde_json::to_string(&request.to_types)
-        .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
-
+    if !request.directed && request.half_edge {
+        return Err(invalid_fields([("half_edge", "invalid")]));
+    }
+    if request.max_count.is_some_and(|n| n < 1) {
+        return Err(invalid_fields([("max_count", "invalid")]));
+    }
+    if request.directed && request.max_count.is_some() && request.max_side.is_none() {
+        return Err(invalid_fields([("max_side", "required")]));
+    }
+    if !matches!(
+        request.max_side.as_deref(),
+        None | Some("source" | "target")
+    ) {
+        return Err(invalid_fields([("max_side", "invalid")]));
+    }
     vault.write(DbFile::Workspace, |tx| {
-        create_object(tx, type_id, "rel_type", Some(request.scope_id), now)?;
-        tx.execute(
-            "INSERT INTO rel_types
-                (type_id, scope_id, family_no, name, from_types, to_types, half_edge,
-                 must_coexist, acyclic, transitive, min_age_gap, created_utc_ms)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
-            params![
-                type_id.as_bytes(),
-                request.scope_id.as_bytes(),
-                family_no,
-                request.name,
-                from_types,
-                to_types,
-                request.half_edge,
-                request.must_coexist,
-                request.acyclic,
-                request.transitive,
-                request.min_age_gap,
-                now
-            ],
-        )?;
-        Ok(type_id)
+        // P-M03 vẫn cho phép tạo loại tự đặt ở Thư viện.
+        if tx
+            .prepare("SELECT 1 FROM stories WHERE story_id=?1")?
+            .exists([request.scope_id.as_bytes()])?
+        {
+            require_features(tx, request.scope_id)?;
+            catalog::seed(tx, request.scope_id, now)?;
+        }
+        insert_type(tx, &request, family_no, None, now)
     })
+}
+
+/// Bật ghi M3 khi Truyện cho phép cả Wiki và Quan hệ.
+fn require_features(tx: &rusqlite::Transaction, scope: Uuid) -> Result<bool, AppError> {
+    use crate::{
+        common::id::StoryId,
+        foundation::n6_framework::configuration::{ScopeTarget, read_scope_features},
+    };
+    let features = read_scope_features(tx, ScopeTarget::Story(StoryId(scope)))?;
+    let on = |key: &str| features.get(key).is_some_and(|f| f.value);
+    for key in ["wiki.prof", "wiki.rel"] {
+        if !on(key) {
+            return Err(AppError::new("module.off").with_detail(key));
+        }
+    }
+    Ok(on("tl.world"))
+}
+
+/// Gieo mẫu còn thiếu của Truyện, trả module.off nếu tính năng tắt.
+pub fn seed_types(vault: &Vault, scope: Uuid, now: UtcMs) -> Result<(), AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        require_features(tx, scope)?;
+        catalog::seed(tx, scope, now)
+    })
+}
+
+fn insert_type(
+    tx: &rusqlite::Transaction,
+    request: &CreateRelationType,
+    family_no: i64,
+    code: Option<&str>,
+    now: UtcMs,
+) -> Result<Uuid, AppError> {
+    let type_id = Uuid::new_v4();
+    let json = |v: &Vec<String>| {
+        serde_json::to_string(v)
+            .map_err(|e| AppError::new("internal.bug").with_detail(e.to_string()))
+    };
+    create_object(tx, type_id, "rel_type", Some(request.scope_id), now)?;
+    tx.execute(
+        "INSERT INTO rel_types(type_id, scope_id, family_no, name, from_types,
+            to_types, half_edge, must_coexist, acyclic, transitive, min_age_gap,
+            created_utc_ms, inverse_name, directed, max_count, max_side, variants,
+            important, builtin, builtin_code)     VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8,
+            ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20)",
+        params![
+            type_id.as_bytes(),
+            request.scope_id.as_bytes(),
+            family_no,
+            request.name,
+            json(&request.from_types)?,
+            json(&request.to_types)?,
+            request.half_edge,
+            request.must_coexist,
+            request.acyclic,
+            request.transitive,
+            request.min_age_gap,
+            now,
+            request.inverse_name,
+            request.directed,
+            request.max_count,
+            request.max_side,
+            request.variants.as_ref().map(json).transpose()?,
+            request.important,
+            code.is_some(),
+            code
+        ],
+    )?;
+    Ok(type_id)
 }
 
 fn validate_family(request: &CreateRelationType) -> Result<i64, AppError> {
@@ -133,5 +204,8 @@ fn invalid_fields<'a>(fields: impl IntoIterator<Item = (&'a str, &'a str)>) -> A
     error
 }
 
+mod catalog;
+mod direct;
 #[cfg(test)]
 mod tests;
+pub use direct::*;
