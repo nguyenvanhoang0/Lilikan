@@ -56,7 +56,7 @@ Bên đọc Timeline (8B, 8C, 9, P-T07) gọi `TimelineProvider` trên kho thậ
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
+- [x] Ca đỏ theo Nghiệm thu
 - [ ] Cài ba phương thức
 - [ ] Bộ ca khớp bản giả
 - [ ] Bộ kiểm đầy đủ, Bàn giao
