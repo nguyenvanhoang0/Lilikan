@@ -95,3 +95,10 @@ MHT-02, MHT-05.
 Thứ tự revision sau phục hồi ([P-A38](P-A38-thu-tu-revision-qua-goi.md) đã gộp 20/12, #467); lệnh Tauri; giao diện.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 tiếp tục, 7/7 phiếu, 1/1 Rust và điều kiện [#546](https://github.com/nguyenvanhoang0/Lilikan/pull/546#issuecomment-7916708380). Đọc thêm Bảng ca, Hợp đồng và Điểm nối P-M36 để lập thử, mẫu PR để bàn giao, bộ thử codec M10 và P-A48 để dựng kho và đối chứng. Tra N1 `package/snapshot.rs` (collect_archive), `package/reader/identity.rs`, `import/{preview,parents,reconcile,apply/modules}.rs` để truy lỗi cha và cách N1 gọi verify.
+- **Đã xong** phần M9 chụp và phục hồi năm loại, xác thực, xếp chuỗi cùng thời điểm, kiểm tiền nhiệm trong nhóm hoặc kho trước ghi. Đã thử cả tiền nhiệm thiếu, vòng lặp, lịch sử Automatic trong/ngoài phạm vi và bảng lạ ở Truyện khác. Có đường thay P-A48, đo replacements và quyết định con, giữ dữ liệu T2, kiểm Copy cả hai UUID lịch sử.
+- **Kiểm** fmt, Clippy, SQLite, hợp đồng, mọi check_*.py và ba lệnh pnpm đạt. Cargo test toàn workspace 1.606 đạt, 3 bỏ qua, 5 lỗi. M9 mới 15/20 đạt. Máy thiếu sudo, dùng Rust và thư viện tạm.
+- **Còn mở** ca 8, 12, 13, 14 và đối chứng mặc định máy. Gói thật thiếu dòng sổ đích đang hoạt động trong core, N1 báo `Missing import parent pub_target` trước khi nạp. Đối chứng thêm dòng sổ như P-A48 qua được, đã bỏ bước thêm khỏi bộ thử nộp. Chưa tick đủ ca đỏ vì chưa đo được thứ tự chèn ca 12 trên đường thật.
+- **Tiêu hao** 2 phiên, không có số đo hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Cho phép bổ sung dòng sổ cha ở N1 snapshot hay tách phiếu nền? Khi chỉ thay một đích mặc định máy bằng bản gói cờ 0 và không có con, verify cùng một bản ghi dùng cả trước và sau nạp. Có thể tách bước kiểm sau nhập để phân biệt với so cờ khi hòa giải không?
