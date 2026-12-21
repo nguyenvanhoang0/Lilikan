@@ -75,10 +75,10 @@ MHT-04, MHT-05; tải runner GitHub Windows ngoài miền sản phẩm nhưng tr
 
 ## Bàn giao
 
-- **Đã đọc 5/5 mục Tiếp tục**, 12/12 mục Bắt đầu, 3/3 mục phiếu và 1/1 mục `ma-rust`. Đọc thêm thân các điểm chờ trong `reopen/fixture.rs`, `reopen/process.rs`, `reopen/wait.rs`, `incident.rs` và `reopen/page.html` để nối hạn và theo dõi từ lúc dựng cửa sổ tới lúc ghi marker. Đọc job lặp trong `kiem.yml` để kiểm cách kích hoạt.
-- **Đã xong.** Giữ bước làm ấm 60 giây. Áp 25.000 ms cho tín hiệu khởi động của fixture B17, B33, B35 trên Windows. Nhật ký B17 ghi thêm mốc tải trang xong, adapter và IPC sẵn sàng, bắt đầu và nhận trả lời mở kho, vào tác vụ native ghi `prepared`. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7858906271)
-- **Kiểm.** Ca đồng hồ đỏ ở 15.000 ms trên mã cũ, xanh với `READY` ở 19.343 và 24.999 ms, đỏ đúng 25.000 ms. Ca đối chứng vẫn kiểm biên 15.000 ms. Số đo và các ca ngoài nhóm nằm ở bình luận PR.
-- **Còn mở.** Chuỗi nghiệm thu 30 lượt Windows và kết quả CI thường. Khi cần kích hoạt lượt đo, đặt `[đo Windows]` trong tiêu đề PR nháp trước lần đẩy.
-- **Tiêu hao.** 5 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc đỉnh ngữ cảnh.
+- **Đã đọc 5/5 mục Tiếp tục**, 12/12 mục Bắt đầu, 3/3 mục phiếu và 1/1 mục `ma-rust`. Đọc thêm các điểm chờ, tạo trang và ghi marker trong `reopen.rs`, `reopen/{fixture,replacement_fixture,process,process_test,job}.rs`, `reopen/page.html` và `incident.rs` để nối mốc và đọc lỗi #479; xem job lặp trong `kiem.yml`.
+- **Đã xong.** Thêm số đo tải trang, tín hiệu kịch bản, ghi và quan sát marker cho hai chặng B34; đo từ xác nhận đóng tới lúc cha thấy A thoát cho B17; ghi lúc vào điểm giữ của bộ ghi, lúc adapter giữ và lúc xác nhận được quan sát cho ca tiêm `release-slot`. B37 vào phạm vi đo. Các hạn vẫn theo quyết định hiện hành.
+- **Kiểm.** Ca tiêm `release-slot` đỏ với nhật ký cũ vì thiếu `hold_ack_observed`, xanh sau khi kiểm cả xác nhận thực tế trong tệp và bằng chứng từ tiến trình cha. Lỗi B37 trên #479 xảy ra ở marker lỗi tiêm sẵn và payload đọc được rỗng. [Windows #479](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50626126478/job/156219737412)
+- **Còn mở.** Nghiệm thu chuỗi 30 lượt Windows theo các chặng mới và CI thường. Số đo và phân loại theo từng lượt ghi trong bình luận PR.
+- **Tiêu hao.** 6 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc đỉnh ngữ cảnh.
 
-**Câu hỏi cho chủ dự án.** Nếu còn lượt chậm trong đường Lilikan, TL xem mốc mới trước khi quyết định hướng sửa.
+**Câu hỏi cho chủ dự án.** TL xem tách lỗi xuất bản marker `a-error` của fixture B37. Khi có lỗi sản phẩm, TL xem bằng chứng trước khi quyết định hướng sửa.
