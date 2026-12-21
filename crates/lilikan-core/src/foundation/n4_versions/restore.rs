@@ -15,7 +15,7 @@ use crate::{
         error::AppError,
         id::{ContextId, DocId, OpId},
     },
-    foundation::n3_editor::{DocTarget, Editor, record_content_write},
+    foundation::n3_editor::{DocTarget, Editor, RestoreWrite, record_content_write},
 };
 
 /// Khôi phục mốc nguồn của cùng Doc và ngữ cảnh, với đầu làm việc đã đối chiếu.
@@ -50,7 +50,7 @@ pub fn ver_restore(
         context_id: req.context_id,
         doc_id: req.doc_id,
     };
-    editor.with_restore(target, |tx| {
+    editor.with_restore(target, now, |tx| {
         let head = read_head(tx, req.context_id, req.doc_id)?;
         let prior = find_revision(tx, req.op_id.0)?;
         if prior.is_none() && head.working_revision_id != req.expected_rev {
@@ -90,7 +90,7 @@ pub fn ver_restore(
                     revision_id: prior.revision_id,
                     version_id: prior.version_id,
                 },
-                false,
+                RestoreWrite::Replay,
             ));
         }
         let source = read_source(tx, req.context_id, req.doc_id, req.source_revision_id)?;
@@ -125,12 +125,15 @@ pub fn ver_restore(
                 now,
             )?;
         }
-        Ok((
-            VerRestoreRes {
-                revision_id: revision.revision_id,
-                version_id: revision.version_id,
-            },
-            true,
-        ))
+        let result = VerRestoreRes {
+            revision_id: revision.revision_id,
+            version_id: revision.version_id,
+        };
+        let write = if is_content_write {
+            RestoreWrite::ContentChanged(revision)
+        } else {
+            RestoreWrite::SameContent
+        };
+        Ok((result, write))
     })
 }

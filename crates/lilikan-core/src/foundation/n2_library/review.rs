@@ -4,7 +4,36 @@ use rusqlite::{Transaction, params};
 use serde_json::json;
 use uuid::Uuid;
 
-use crate::common::{UtcMs, error::AppError};
+use crate::common::{UtcMs, error::AppError, id::ContextId};
+
+/// Ghi hoặc mở lại việc gắn neo cảnh của M4, giữ một ID việc cho mỗi neo.
+/// Trả lỗi ghi cho giao dịch bên gọi quay lui.
+pub(crate) fn enqueue_anchor_relink(
+    tx: &Transaction<'_>,
+    scope_id: Uuid,
+    context_id: ContextId,
+    anchor_id: Uuid,
+    scene_id: Uuid,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    tx.execute(
+        "INSERT INTO review_queue
+            (item_id, scope_id, context_id, source_part, item_kind, dedupe_key,
+             target_id, target_kind, created_utc_ms)
+         VALUES (?1, ?2, ?3, 'm04_tl', 'anchor_relink', ?4, ?5, 'tl_scene', ?6)
+         ON CONFLICT (source_part, dedupe_key) DO UPDATE
+         SET target_id = excluded.target_id, state = 'open', resolved_utc_ms = NULL",
+        params![
+            Uuid::new_v4().as_bytes(),
+            scope_id.as_bytes(),
+            context_id.to_bytes(),
+            format!("anchor:{anchor_id}"),
+            scene_id.as_bytes(),
+            now,
+        ],
+    )?;
+    Ok(())
+}
 
 /// Việc Cần xử lý của giá trị `ref`, kèm các đích mà M2 xác nhận còn được trỏ tới.
 pub(crate) struct WikiRefReview<'a> {

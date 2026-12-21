@@ -2,11 +2,10 @@
 
 - **Tạo lúc** 2026-12-18 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu và nhập gói có đích đăng, lệnh Tiến độ ([P-B55](P-B55-lenh-tauri-tien-do.md), chờ phiếu này), [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md).
-- **Bản sửa của** Không có. Tách từ Chặn B4 của PR #332 (P-M24, dừng vá vòng 3) theo quyết định TL 18/12. Sửa 20/12 theo mô phỏng [#437](https://github.com/nguyenvanhoang0/Lilikan/pull/437), chủ dự án đồng ý 08:37 (mục Chốt 20/12) Nâng cỡ S → M, chờ P-A42, làm đủ đường nhập. Sửa 20/12: chờ thêm P-A45 (mô phỏng #438, chủ dự án đồng ý 08:46). Sửa 20/12 theo báo cáo định kì 09:30–11:30 (#409), chủ dự án đồng ý 18:51 (mục Chốt 20/12 tối). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo báo cáo định kì 02:30: nạp đích với `is_default = 0` rồi đặt mặc định ở câu lệnh cuối. Sửa 21/12 theo mô phỏng #500 (nhóm 4): mục Chốt 21/12 ở Hợp đồng.
+- **Bản sửa của** Không có. Tách từ Chặn B4 của PR #332 (P-M24, dừng vá vòng 3) theo quyết định TL 18/12. Sửa 20/12 theo mô phỏng [#437](https://github.com/nguyenvanhoang0/Lilikan/pull/437), chủ dự án đồng ý 08:37 (mục Chốt 20/12) Nâng cỡ S → M, chờ P-A42, làm đủ đường nhập. Sửa 20/12: chờ thêm P-A45 (mô phỏng #438, chủ dự án đồng ý 08:46). Sửa 20/12 theo báo cáo định kì 09:30–11:30 (#409), chủ dự án đồng ý 18:51 (mục Chốt 20/12 tối). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo báo cáo định kì 02:30: nạp đích với `is_default = 0` rồi đặt mặc định ở câu lệnh cuối. Sửa 21/12 theo mô phỏng #500 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo lựa chọn E2 (chủ dự án 13:54): chờ P-A48 thay cho dòng Cần chốt trước.
 
 - **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho · **Nhận** —
-- **Cần chốt trước `san_sang`** lựa chọn E: «Lấy bản gói» cho đích đăng đã có ở máy (ca 8, ca 13; xem mục Chốt 21/12).
-- **Cần có trước** — ([P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) đã gộp 21/12 #480; [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md), [P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md) đã gộp 20/12; [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md) đã gộp 19/12, #332); **Mở khóa** [P-B55](P-B55-lenh-tauri-tien-do.md)
+- **Cần có trước** [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md) (nhánh «Lấy bản gói» của N1 cho ca 8, ca 13) ([P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) đã gộp 21/12 #480; [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md), [P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md) đã gộp 20/12; [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md) đã gộp 19/12, #332); **Mở khóa** [P-B55](P-B55-lenh-tauri-tien-do.md)
 
 ## Mục lục đọc
 
@@ -67,7 +66,7 @@ Tên codec `m09_pub`, phiên bản codec 1. Không đổi lệnh, không migrati
 - **Bảng `pub_*` lạ (ca 15):** kiểm có dòng trên toàn kho (`EXISTS … LIMIT 1`), không đoán tên cột phạm vi.
 - **Ca 11:** `capture` kiểm (`doc_id`, `revision_id`) có trong `doc_revisions` và Doc nằm trong phạm vi chọn; ghi rõ chế độ lịch sử đã dùng trong bộ thử.
 - **Đích mặc định:** đích lấy bản gói có `is_default = 1`, hoặc đích mới chưa có ở máy có `is_default = 1`, thắng và hạ đích mặc định ở máy; theo cách nạp ở Bất biến 3 (câu lệnh cuối).
-- «Lấy bản gói» cho đích đã có ở máy (ca 8, 13) chờ chủ dự án chọn (lựa chọn E, mô phỏng #500 câu 1).
+- «Lấy bản gói» cho đích đã có ở máy (ca 8, 13): N1 thêm nhánh ở P-A48 (chủ dự án chốt 21/12, lựa chọn E2); codec `m09_pub` cài cách thay bản ghi theo hợp đồng P-A48 trong phiếu này.
 
 ## Miền hỗ trợ
 

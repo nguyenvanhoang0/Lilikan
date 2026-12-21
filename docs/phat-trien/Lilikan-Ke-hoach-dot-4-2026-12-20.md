@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-20 22:15 (UTC+07:00)
 - **Ảnh hưởng đến** [15 §4](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) hàng 8A, 8B, 8C, 9 (chia thành phiếu); [docs/phieu](../phieu/README.md) (P-M40 viết cùng tài liệu này, các phiếu còn lại viết khi hết chặn); [Trạng thái điều phối](Lilikan-Trang-thai-dieu-phoi.md) (đợt 4 gồm 8A–8C và 9); DDL `m03_rel`, `m05_cal`, `m06_prop`, `m07_moc` (các điểm chờ chủ dự án chọn ở §2).
-- **Bản sửa của** Không có. Viết 20/12 theo lệnh chủ dự án 21:49 («xem kế hoạch đợt 4 và chuẩn bị phiếu; viết được phiếu nào thì viết, còn không thì chỉ chia phiếu tạm»). Sửa 21/12 theo báo cáo định kì 03:30–07:30 (chủ dự án đồng ý 07:48): thêm 8A-9, 9-8; ghi rõ 8A-4, 8B-1, 8B-2, 8C-4, 8C-5, 9-3. Sửa 21/12 theo báo cáo định kì 08:30: chỉ mục duy nhất của 8A-4, `rel_skill_learned`, loại mẫu ở 8A-2, dời cảnh bắt đầu ở 8C-4.
+- **Bản sửa của** Không có. Viết 20/12 theo lệnh chủ dự án 21:49 («xem kế hoạch đợt 4 và chuẩn bị phiếu; viết được phiếu nào thì viết, còn không thì chỉ chia phiếu tạm»). Sửa 21/12 theo báo cáo định kì 03:30–07:30 (chủ dự án đồng ý 07:48): thêm 8A-9, 9-8; ghi rõ 8A-4, 8B-1, 8B-2, 8C-4, 8C-5, 9-3. Sửa 21/12 theo báo cáo định kì 08:30: chỉ mục duy nhất của 8A-4, `rel_skill_learned`, loại mẫu ở 8A-2, dời cảnh bắt đầu ở 8C-4. Sửa 21/12 theo lệnh chủ dự án 16:37: viết P-M46 (8B-1), P-M47 (9-2), P-D07 (4-D).
 
 Đợt 4 làm lõi bốn mô-đun: **M3 Quan hệ và thế giới** (8A), **M5 Lịch và thời gian thế giới** (8B), **M6 Mệnh đề** (8C) và **M7 Dữ kiện theo mốc** (9). Theo 15 §4: 8A, 8C bắt đầu khi hợp đồng đọc Wiki đã chốt (P-M19 đã gộp); 8B khi hợp đồng đọc Timeline đã chốt ([P-M22](../phieu/P-M22-hop-dong-doc-timeline-v1-that.md), sẵn sàng); 9 cần cả hai và mốc thế giới của 8B nếu có. Mỗi mô-đun theo cùng chuỗi đã dùng ở đợt 3: lõi → codec gói → lệnh Tauri → giao diện (thiết kế đã có: P-T15 Mệnh đề, P-T17 Timeline và thời gian, A16, A17, A18, A5).
 
@@ -14,6 +14,9 @@
 | [P-M41](../phieu/P-M41-menh-de-luot.md) | 8C-2 · M6: lượt, loại lượt, người trong lượt, ngụ ý; migration `m06_prop/0002` (Q1) | chờ P-M40, P-M22 |
 | [P-M42](../phieu/P-M42-quan-he-truc-tiep.md) | 8A-1 · M3: quan hệ trực tiếp, nửa cạnh (mỗi thái độ một loại), khoảng tồn tại, tối đa theo `max_side`, gieo loại mẫu; migration `m03_rel/0003` thêm `max_side`, đổi `calendar` thành `world` (Q2) | sẵn sàng |
 | [P-M43](../phieu/P-M43-ddl-du-kien-theo-moc-bo-sung.md) | 9-1 · M7: migration `m07_moc/0002` (cột biên thiếu, CHECK chế độ ↔ cột, `line_id`) (Q3, Q4) | sẵn sàng |
+| [P-M46](../phieu/P-M46-lich-hu-cau-co-ban.md) | 8B-1 · M5: lịch từ bốn mẫu A16, chỉnh con số Cơ bản, quy đổi vị trí ↔ phút thế giới bằng số nguyên chính xác, dòng `main`; migration `m05_cal/0002`; phiếu đầu nhóm N5 phần Lịch | chờ chốt dòng MHT của N5 và `[m05.cal] template_code` |
+| [P-M47](../phieu/P-M47-trang-thai-theo-moc.md) | 9-2 · M7: ghi và tra trạng thái theo Chương, cảnh (Có giá trị, Chưa xác định, Cần đối chiếu, ô trống); biên theo neo để phiếu sau | chờ P-M43 |
+| [P-D07](../phieu/P-D07-du-lieu-mau-dot-4.md) | 4-D · dữ liệu mẫu đợt 4 (Quan hệ, Lịch, Mệnh đề, Dữ kiện) | chờ P-M41, P-M42, P-M43, P-M46 |
 
 Các phiếu còn lại chưa viết vì cần phiếu trước gộp hoặc TL cần đọc thêm thiết kế (8B-1). Mã phiếu cấp khi viết; mục dưới dùng nhãn tạm.
 
@@ -38,12 +41,12 @@ Các phiếu còn lại chưa viết vì cần phiếu trước gộp hoặc TL 
 |---|---|---|---|
 | 8C-1 | = P-M40 (đã viết) | M | — |
 | 8C-2 | Lượt: mỗi cảnh (Chương khi chưa chia cảnh) một lượt, loại lượt, người trong lượt, ngụ ý (R16); migration `m06_prop/0002`; Timeline tắt thì lượt theo Chương chứa cảnh, bật lại về cảnh (MD-02 phần dữ liệu) | M | Q1, P-M40, P-M22 |
-| 8C-3 | Luật R01–R25: bảng câu trả lời theo người, nói dối, tin sai, tin cứng, đúng mà căn cứ sai; điểm kết thúc (`prop_endpoints`); kiểm tra `prop.answer_conflict` | M | 8C-2 |
+| 8C-3 | Luật R01–R25: bảng câu trả lời theo người, nói dối, tin sai, tin cứng, đúng mà căn cứ sai; điểm kết thúc (`prop_endpoints`); kiểm tra `prop.answer_conflict` Điểm bắt đầu «Nền» trước Chương đầu (A8 §4): phiếu này thêm migration cho `prop_propositions` (lựa chọn B1, chủ dự án chốt 21/12). | M | 8C-2 |
 | 8C-4 | Lượt mất cảnh (MD-04): cảnh hoặc Chương bị xóa, Lưu trữ thì lượt nổi lên, `turn_orphaned`, thiết lập `prop.hide_orphans_on_delete`; điểm nối với M4, N2 theo khuôn `VolumeLifecycleHook` Ẩn lượt mất cảnh **không dùng `hidden`** (cờ của tác giả, P-M41): migration của 8C-4 thêm giá trị `orphan_code` `chapter_archived` và cột `orphan_hidden`; khôi phục Chương hoặc cảnh thì trả `orphan_code = 'none'`, bỏ `orphan_hidden`, giữ nguyên `hidden`. Cảnh dời Chương thì cập nhật `prop_turns.chapter_id` và `prop_propositions.start_chapter_id` của mệnh đề bắt đầu ở cảnh đó qua `tl.order_changed`; lượt bị dời ra trước điểm bắt đầu thì nhận `orphan_code = 'scene_moved'` và nổi lên như lượt mất cảnh (ca: dời cảnh 3.2, điểm bắt đầu, sang Chương 25 khi có lượt ở Chương 20: lượt nổi lên `scene_moved`; báo cáo định kì 08:30) (ca: dời cảnh 20.3 sang Chương 21 rồi tắt Timeline, lượt hiện ở Chương 21). | S | 8C-2 |
 | 8C-5 | Gộp hồ sơ (WIKI-15) gọi M6 chuyển người tham gia và người trong lượt Chuyển cả đáp án gắn hồ sơ (`answer_profile_id` của P-M41). | S | 8C-2 |
 | 8C-6 | Codec gói `m06_prop` theo khuôn P-M34, P-M36 | M | 8C-2, P-A46 |
 | 8C-7 | Lệnh Tauri Mệnh đề | M | 8C-6, P-B24 |
-| 8C-8 | Giao diện Mệnh đề (phần hình theo P-T15, dữ liệu mẫu) | M | dữ liệu mẫu đợt 4 |
+| 8C-8 | Giao diện Mệnh đề (phần hình theo P-T15, dữ liệu mẫu) Gợi ý «Đã đoán sẵn» người chứng kiến theo người có mặt ở cảnh: TL thêm phương thức đọc theo cảnh vào `timeline.v1` khi viết phiếu này; lõi P-M41 bắt buộc người nhận (lựa chọn A1, 21/12). | M | dữ liệu mẫu đợt 4 |
 
 ### 8A · M3 Quan hệ và thế giới
 

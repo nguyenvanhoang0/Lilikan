@@ -32,12 +32,16 @@ pub fn report(
         return Ok(Uuid::from_bytes(bytes));
     }
     atomic(tx, || {
-        anchor::mark_lost(tx, id, OWNER, now)?;
+        // Hai phần có thể cùng trỏ lần gắn gốc. Chỉ phần đầu ghi lần mất
+        // ngay sau lần gắn ấy, các phần sau chỉ ghi việc của mình.
+        let already_lost = anchor::read_current(tx, id)?.is_some_and(|current| {
+            current.attachment == Attachment::Lost
+                && current.binding_no.checked_sub(1) == Some(b.binding_no)
+        });
+        if !already_lost {
+            anchor::mark_lost(tx, id, OWNER, now)?;
+        }
         let issue = Uuid::new_v4();
-        let code = match problem {
-            Problem::Lost => "lost",
-            Problem::Ambiguous => "ambiguous",
-        };
         tx.execute(
             "INSERT INTO tl_anchor_issues(issue_id, context_id, scene_part_id, anchor_role,
             original_anchor_id, original_binding_no, issue_code, created_utc_ms)
@@ -49,7 +53,7 @@ pub fn report(
                 role.code(),
                 id.as_bytes(),
                 b.binding_no,
-                code,
+                problem.code(),
                 now
             ],
         )?;
