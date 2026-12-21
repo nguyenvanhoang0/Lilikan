@@ -499,7 +499,10 @@ fn p_a43_copy_plan_distinguishes_an_object_from_a_revision() {
             let decisions = [(id, ImportDecision::Copy), (doc, ImportDecision::Copy)].into();
             let plan = Reconciliation::inspect(
                 db,
-                &source,
+                super::reconcile::ImportRows {
+                    core: &source.package.records,
+                    modules: &source.module_records,
+                },
                 &decisions,
                 &mut CompareRows::default(),
                 &Default::default(),
