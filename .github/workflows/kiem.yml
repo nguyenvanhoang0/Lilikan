@@ -81,10 +81,10 @@ jobs:
           rustfmt --check --edition 2024 tools/test_bundled_sqlite.rs
       - run: cargo clippy --all-targets -- -D warnings
         if: steps.pv.outputs.ma == 'true'
-      - run: cargo test
+      - run: cargo test --no-fail-fast
         if: steps.pv.outputs.ma == 'true'
       - name: Kiểu TypeScript sinh ra đã được commit
-        if: steps.pv.outputs.ma == 'true'
+        if: ${{ !cancelled() && steps.pv.outputs.ma == 'true' }}
         shell: bash
         run: |
           python tools/check_generated_ts.py
@@ -94,7 +94,7 @@ jobs:
             exit 1
           fi
       - name: Phiên bản SQLite nhúng
-        if: steps.pv.outputs.ma == 'true'
+        if: ${{ !cancelled() && steps.pv.outputs.ma == 'true' }}
         run: python tools/test_bundled_sqlite.py
 
   # Soạn sẵn cho P-B01: tự chạy khi app/package.json đã có. app/package.json phải có script `check` (svelte-check), `lint` (ESLint), `format:check` (Prettier) và `build`.

@@ -37,7 +37,7 @@ MHT-02 (không áp dụng trực tiếp; CI của repo).
 
 ## Tiến độ
 
-- [ ] Sửa `kiem.yml`
+- [x] Sửa `kiem.yml`
 - [ ] Chứng cứ trên PR (mục Nghiệm thu)
 - [ ] Bàn giao
 
