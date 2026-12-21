@@ -390,3 +390,175 @@ fn restores_a_missing_published_file_during_retry() {
         expected("001-Gặp lại.md").as_bytes()
     );
 }
+
+// Nghiệm thu P-B51: trùng byte với xuất tệp, chỉ chọn Doc chính theo (position, doc_id),
+// hỗ trợ Lưu trữ chỉ đọc và chặn revision sai context_id/doc_id hoặc Doc đã gỡ.
+#[test]
+fn chapter_markdown_matches_export_and_handles_edge_cases() {
+    use rusqlite::params;
+
+    let fixture = StoryFixture::new();
+    let chapter = fixture.second;
+    let content = doc(vec![
+        json!({"type": "heading", "attrs": {"id": "h2", "level": 2}, "content": [text("Đầu"), json!({"type": "hardBreak"}), text("Sau")]}),
+        paragraph(
+            "p1",
+            vec![
+                text("a\u{302}\u{301} "),
+                json!({"type": "text", "text": "nhấn", "marks": [{"type": "italic"}]}),
+            ],
+        ),
+        json!({"type": "sceneBreak"}),
+        paragraph("p2", vec![text("Hết")]),
+    ]);
+    save(&fixture.vault, fixture.context_id, chapter.doc_id, content);
+    let rev = fixture
+        .vault
+        .read(DbFile::Workspace, |conn| {
+            Ok(read_main_tip(conn, fixture.context_id, chapter.doc_id)?.revision_id)
+        })
+        .unwrap();
+
+    let mut request = fixture.request();
+    request.scope = ExportScope::Chapter(chapter.chapter_id);
+    assert_eq!(fixture.run(request).item_count, 1);
+    let exported = fs::read(fixture.output.join("001-Chương 2 Ra khơi.md")).unwrap();
+
+    let md = fixture
+        .vault
+        .chapter_markdown(fixture.context_id, chapter.doc_id, rev)
+        .unwrap();
+    assert_eq!(md.markdown.as_bytes(), exported.as_slice());
+    assert_eq!(md.revision_id, rev);
+    assert_eq!(md.title, "Chương 2: Ra khơi?");
+    assert_eq!(md.story_id, Some(fixture.story_id));
+    assert_eq!(md.chapter_id, Some(chapter.chapter_id));
+
+    // Sai context_id hoặc doc_id đều trả notfound.object.
+    assert_eq!(
+        fixture
+            .vault
+            .chapter_markdown(
+                ContextId::from_bytes(*Uuid::new_v4().as_bytes()),
+                chapter.doc_id,
+                rev
+            )
+            .unwrap_err()
+            .code,
+        "notfound.object"
+    );
+    assert_eq!(
+        fixture
+            .vault
+            .chapter_markdown(fixture.context_id, fixture.first.doc_id, rev)
+            .unwrap_err()
+            .code,
+        "notfound.object"
+    );
+
+    // Hai dòng main trong cùng Chương: chỉ dòng đầu theo (position, doc_id) trả story_id/chapter_id.
+    let second_doc = fixture.first.doc_id;
+    let second_rev = fixture
+        .vault
+        .read(DbFile::Workspace, |conn| {
+            Ok(read_main_tip(conn, fixture.context_id, second_doc)?.revision_id)
+        })
+        .unwrap();
+    fixture
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE docs SET title = 'Bản main phụ' WHERE doc_id = ?1",
+                [second_doc.to_bytes()],
+            )?;
+            tx.execute(
+                "DELETE FROM chapter_docs WHERE context_id = ?1 AND doc_id = ?2",
+                params![fixture.context_id.to_bytes(), second_doc.to_bytes()],
+            )?;
+            tx.execute(
+                "UPDATE chapter_docs SET position = 0 WHERE context_id = ?1 AND doc_id = ?2",
+                params![fixture.context_id.to_bytes(), chapter.doc_id.to_bytes()],
+            )?;
+            tx.execute(
+                "INSERT INTO chapter_docs (context_id, chapter_id, doc_id, role_code, position)
+                 VALUES (?1, ?2, ?3, 'main', 1)",
+                params![
+                    fixture.context_id.to_bytes(),
+                    chapter.chapter_id.to_bytes(),
+                    second_doc.to_bytes()
+                ],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let secondary = fixture
+        .vault
+        .chapter_markdown(fixture.context_id, second_doc, second_rev)
+        .unwrap();
+    assert_eq!(secondary.story_id, None);
+    assert_eq!(secondary.chapter_id, None);
+    assert_eq!(secondary.title, "Bản main phụ");
+
+    // Doc đứng ngoài chapter_docs: trả docs.title và không có story_id/chapter_id.
+    fixture
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "DELETE FROM chapter_docs WHERE context_id = ?1 AND doc_id = ?2",
+                params![fixture.context_id.to_bytes(), second_doc.to_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let standalone = fixture
+        .vault
+        .chapter_markdown(fixture.context_id, second_doc, second_rev)
+        .unwrap();
+    assert_eq!(standalone.story_id, None);
+    assert_eq!(standalone.chapter_id, None);
+    assert_eq!(standalone.title, "Bản main phụ");
+
+    // Chương và Doc chính đã Lưu trữ vẫn đọc được kèm story_id/chapter_id và chapters.title.
+    fixture
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            archive(
+                tx,
+                &ArchiveOperation {
+                    op_id: OpId::new(),
+                    root_object_id: chapter.chapter_id.0,
+                    reason: None,
+                    now: 9,
+                },
+                &[chapter.doc_id.0],
+            )
+        })
+        .unwrap();
+    let archived = fixture
+        .vault
+        .chapter_markdown(fixture.context_id, chapter.doc_id, rev)
+        .unwrap();
+    assert_eq!(archived.markdown.as_bytes(), exported.as_slice());
+    assert_eq!(archived.story_id, Some(fixture.story_id));
+    assert_eq!(archived.chapter_id, Some(chapter.chapter_id));
+
+    // Doc không còn present trả notfound.object.
+    fixture
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE objects SET presence = 'missing' WHERE object_id = ?1",
+                [second_doc.to_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(
+        fixture
+            .vault
+            .chapter_markdown(fixture.context_id, second_doc, second_rev)
+            .unwrap_err()
+            .code,
+        "notfound.object"
+    );
+}

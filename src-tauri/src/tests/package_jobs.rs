@@ -852,3 +852,173 @@ fn backup_now_and_list_share_the_published_generation() {
         );
     }
 }
+
+#[test]
+fn chapter_markdown_ipc_matches_export_and_hides_non_main_chapter() {
+    // Nghiệm thu P-B51: trùng byte với tệp vault_export, ẩn story_id/chapter_id với Doc không chính,
+    // vẫn đọc được khi Chương/Doc đã Lưu trữ, và chặn revision sai context_id/doc_id.
+    use lilikan_core::{
+        common::id::OpId,
+        foundation::n1_vault::{
+            archive::{ArchiveOperation, archive},
+            storage::DbFile,
+        },
+    };
+
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("vault");
+    let output = root.path().join("markdown");
+    std::fs::create_dir(&folder).unwrap();
+    std::fs::create_dir(&output).unwrap();
+    let app = Harness::with_picker(&root.path().join("data"), Some(folder));
+    app.open_vault();
+
+    let story = app.call("lib_story_create", json!({"op_id": Uuid::new_v4()}));
+    let story_id: Uuid = serde_json::from_value(story["story_id"].clone()).unwrap();
+    let detail = app.call("lib_story_get", json!({"story_id": story_id}));
+    let context_id: Uuid = serde_json::from_value(detail["context_id"].clone()).unwrap();
+    let chapter = app.call(
+        "lib_chapter_create",
+        json!({"op_id": Uuid::new_v4(), "story_id": story_id, "context_id": null, "volume_id": null}),
+    );
+    let chapter_id: Uuid = serde_json::from_value(chapter["chapter_id"].clone()).unwrap();
+    let doc_id: Uuid = serde_json::from_value(chapter["doc_id"].clone()).unwrap();
+
+    let session = app._app.state::<AppState>().session().unwrap();
+    session
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE chapters SET title = ?1 WHERE chapter_id = ?2",
+                rusqlite::params!["Chương 1: Ra khơi?", chapter_id.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+
+    let opened = app.call(
+        "ed_doc_open",
+        json!({"context_id": context_id, "doc_id": doc_id, "pane_id": "main", "is_main_pane": true, "workspace_key": "main"}),
+    );
+    let content = json!({
+        "type": "doc",
+        "content": [
+            {"type": "paragraph", "attrs": {"id": "p1"}, "content": [{"type": "text", "text": "a\u{302}\u{301} và "}, {"type": "text", "text": "nghiêng", "marks": [{"type": "italic"}]}, {"type": "hardBreak"}, {"type": "text", "text": "Dòng sau"}]},
+            {"type": "sceneBreak"},
+            {"type": "paragraph", "attrs": {"id": "p2"}, "content": [{"type": "text", "text": "Cuối"}]}
+        ]
+    });
+    let saved = app.call(
+        "ed_doc_save",
+        json!({
+            "op_id": Uuid::new_v4(),
+            "context_id": context_id,
+            "doc_id": doc_id,
+            "pane_id": "main",
+            "expected_rev": opened["revision_id"],
+            "save_kind": "auto",
+            "content": content,
+        }),
+    );
+    let revision_id: Uuid = serde_json::from_value(saved["revision_id"].clone()).unwrap();
+
+    let job_id = Uuid::new_v4();
+    app.call(
+        "vault_export",
+        json!({"op_id": job_id, "story_id": story_id, "context_id": context_id,
+               "scope": {"Chapter": chapter_id}, "include_archived": false, "directory": output}),
+    );
+    let status = finish(&app, job_id);
+    assert_eq!(status["phase"], "done", "{status}");
+    let file = std::fs::read_dir(&output)
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    let exported = std::fs::read(file).unwrap();
+
+    let res = app.call(
+        "vault_chapter_markdown_get",
+        json!({"context_id": context_id, "doc_id": doc_id, "revision_id": revision_id}),
+    );
+    assert_eq!(
+        res["markdown"].as_str().unwrap().as_bytes(),
+        exported.as_slice()
+    );
+    assert_eq!(res["revision_id"], revision_id.to_string());
+    assert_eq!(res["title"], "Chương 1: Ra khơi?");
+    assert_eq!(res["story_id"], story_id.to_string());
+    assert_eq!(res["chapter_id"], chapter_id.to_string());
+
+    // Revision sai context_id hoặc doc_id phải trả notfound.object.
+    let other_chapter = app.call(
+        "lib_chapter_create",
+        json!({"op_id": Uuid::new_v4(), "story_id": story_id, "context_id": null, "volume_id": null}),
+    );
+    let wrong_doc = app
+        .invoke(
+            "vault_chapter_markdown_get",
+            json!({"context_id": context_id, "doc_id": other_chapter["doc_id"], "revision_id": revision_id}),
+        )
+        .unwrap_err();
+    assert_eq!(wrong_doc["code"], "notfound.object");
+    let wrong_ctx = app
+        .invoke(
+            "vault_chapter_markdown_get",
+            json!({"context_id": Uuid::new_v4(), "doc_id": doc_id, "revision_id": revision_id}),
+        )
+        .unwrap_err();
+    assert_eq!(wrong_ctx["code"], "notfound.object");
+
+    // Chuyển Doc thành bản dịch: không trả story_id/chapter_id và dùng docs.title.
+    session
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE chapter_docs SET role_code = 'translation' WHERE context_id = ?1 AND doc_id = ?2",
+                rusqlite::params![context_id.as_bytes(), doc_id.as_bytes()],
+            )?;
+            tx.execute(
+                "UPDATE docs SET title = ?1 WHERE doc_id = ?2",
+                rusqlite::params!["Chapter 1 EN", doc_id.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let translated = app.call(
+        "vault_chapter_markdown_get",
+        json!({"context_id": context_id, "doc_id": doc_id, "revision_id": revision_id}),
+    );
+    assert_eq!(translated["title"], "Chapter 1 EN");
+    assert!(translated.get("story_id").is_none(), "{translated}");
+    assert!(translated.get("chapter_id").is_none(), "{translated}");
+    assert!(
+        translated["markdown"]
+            .as_str()
+            .unwrap()
+            .starts_with("# Chapter 1 EN\n\n")
+    );
+
+    // Chương và Doc đã Lưu trữ vẫn đọc được Markdown để sao chép chỉ đọc.
+    session
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            archive(
+                tx,
+                &ArchiveOperation {
+                    op_id: OpId::new(),
+                    root_object_id: chapter_id,
+                    reason: None,
+                    now: 10,
+                },
+                &[doc_id],
+            )
+        })
+        .unwrap();
+    let archived = app.call(
+        "vault_chapter_markdown_get",
+        json!({"context_id": context_id, "doc_id": doc_id, "revision_id": revision_id}),
+    );
+    assert_eq!(archived["markdown"], translated["markdown"]);
+}

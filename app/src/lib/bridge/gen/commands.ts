@@ -80,6 +80,8 @@ import type { VaultBackupNowReq } from "../../types/gen/VaultBackupNowReq";
 import type { VaultBackupNowRes } from "../../types/gen/VaultBackupNowRes";
 import type { VaultBackupRestoreReq } from "../../types/gen/VaultBackupRestoreReq";
 import type { VaultBackupRestoreRes } from "../../types/gen/VaultBackupRestoreRes";
+import type { VaultChapterMarkdownGetReq } from "../../types/gen/VaultChapterMarkdownGetReq";
+import type { VaultChapterMarkdownGetRes } from "../../types/gen/VaultChapterMarkdownGetRes";
 import type { VaultExportReq } from "../../types/gen/VaultExportReq";
 import type { VaultExportRes } from "../../types/gen/VaultExportRes";
 import type { VaultFolderRelinkReq } from "../../types/gen/VaultFolderRelinkReq";
@@ -199,8 +201,6 @@ type TrSourceSetReq = unknown; // Chờ ts-rs sinh kiểu.
 type TrSourceSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultChapterMarkdownGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultChapterMarkdownGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
