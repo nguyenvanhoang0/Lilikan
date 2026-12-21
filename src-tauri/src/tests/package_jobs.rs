@@ -1,0 +1,854 @@
+//! Ca IPC của các việc nhập, xuất và phục hồi kho (P-B24).
+
+use lilikan_core::foundation::n1_vault::jobs::{JobBatch, JobRequest};
+use serde_json::json;
+use std::{sync::atomic::AtomicBool, time::Duration};
+use tauri::Manager;
+use uuid::Uuid;
+
+use super::Harness;
+use crate::state::AppState;
+
+mod backup;
+
+#[test]
+fn job_status_reads_committed_progress_and_cancel_keeps_done() {
+    // Nghiệm thu P-B24: lệnh trạng thái đọc tiến độ bền, hủy việc đã xong giữ Done.
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("vault");
+    std::fs::create_dir(&folder).unwrap();
+    let app = Harness::with_picker(&root.path().join("data"), Some(folder));
+    app.open_vault();
+    let session = app._app.state::<AppState>().session().unwrap();
+    let job_id = Uuid::new_v4();
+    session
+        .vault
+        .enqueue_job(JobRequest {
+            job_id,
+            job_kind: "vault_export",
+            scope_id: None,
+            format_code: Some("md"),
+        })
+        .unwrap();
+    let status = app.call("vault_job_status", json!({ "job_id": job_id }));
+    assert_eq!(status["phase"], "queued");
+    let pending_without_flag = app.call(
+        "vault_job_cancel",
+        json!({ "op_id": Uuid::new_v4(), "job_id": job_id }),
+    );
+    assert_eq!(pending_without_flag, json!({ "cancelled": false }));
+    assert_eq!(
+        app.call("vault_job_status", json!({ "job_id": job_id })),
+        status
+    );
+    session
+        .vault
+        .run_job(job_id, &AtomicBool::new(false), |_, _| {
+            Ok(JobBatch::Done {
+                item_count: 3,
+                receipt: Some(json!({ "written": 3 })),
+            })
+        })
+        .unwrap();
+    let result = app.call(
+        "vault_job_cancel",
+        json!({ "op_id": Uuid::new_v4(), "job_id": job_id }),
+    );
+    assert_eq!(result, json!({ "cancelled": false }));
+    let status = app.call("vault_job_status", json!({ "job_id": job_id }));
+    assert_eq!(status["phase"], "done");
+    assert_eq!(status["item_count"], 3);
+    assert_eq!(status["receipt"], json!({ "written": 3 }));
+    assert!(status["error"].is_null());
+    let missing = app
+        .invoke(
+            "vault_job_cancel",
+            json!({ "op_id": Uuid::new_v4(), "job_id": Uuid::new_v4() }),
+        )
+        .unwrap_err();
+    assert_eq!(missing["code"], "notfound.object");
+}
+
+#[test]
+fn running_job_cancels_at_batch_boundary_and_status_keeps_error() {
+    // Nghiệm thu P-B24: yêu cầu hủy khi lô đang chạy, xác nhận lõi đã commit đúng một lô.
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("vault");
+    std::fs::create_dir(&folder).unwrap();
+    let app = Harness::with_picker(&root.path().join("data"), Some(folder));
+    app.open_vault();
+    let state = app._app.state::<AppState>();
+    let vault = state.session().unwrap().vault.clone();
+    let job_id = Uuid::new_v4();
+    vault
+        .enqueue_job(JobRequest {
+            job_id,
+            job_kind: "vault_export",
+            scope_id: None,
+            format_code: Some("md"),
+        })
+        .unwrap();
+    let (entered, wait_entered) = std::sync::mpsc::channel();
+    let (release, wait_release) = std::sync::mpsc::channel();
+    state
+        .jobs
+        .start(
+            job_id,
+            json!("vault_export"),
+            Some(vault.clone()),
+            true,
+            || Ok(()),
+            move |cancel| {
+                vault.run_job(job_id, cancel, |_, position| {
+                    if position == 0 {
+                        entered.send(()).unwrap();
+                        wait_release.recv_timeout(Duration::from_secs(15)).unwrap();
+                        return Ok(JobBatch::More(std::num::NonZeroU32::MIN));
+                    }
+                    assert_eq!(position, 1);
+                    Ok(JobBatch::Done {
+                        item_count: 2,
+                        receipt: None,
+                    })
+                })
+            },
+        )
+        .unwrap();
+    wait_entered.recv_timeout(Duration::from_secs(15)).unwrap();
+    let request = json!({"op_id": Uuid::new_v4(), "job_id": job_id});
+    assert_eq!(
+        app.call("vault_job_cancel", request.clone()),
+        json!({"cancelled": true})
+    );
+    assert_eq!(
+        app.call("vault_job_cancel", request.clone()),
+        json!({"cancelled": true})
+    );
+    release.send(()).unwrap();
+    let status = finish(&app, job_id);
+    assert_eq!(status["phase"], "cancelled");
+    assert_eq!(status["item_count"], 1);
+    assert_eq!(status["error"]["code"], "op.cancelled");
+    assert_eq!(
+        app.call("vault_job_cancel", request),
+        json!({"cancelled": false})
+    );
+}
+
+#[test]
+fn ipc_passes_every_field_of_background_error() {
+    // Nghiệm thu P-B24: việc đã cấp ID trả nguyên lỗi đích và chẩn đoán của lõi giả.
+    use lilikan_core::common::error::{AppError, FieldError};
+    let root = tempfile::tempdir().unwrap();
+    let app = Harness::with_picker(root.path(), None);
+    let state = app._app.state::<AppState>();
+    let job_id = Uuid::new_v4();
+    let mut error = AppError::new("io.unreadable").with_detail("Destination unavailable");
+    error.fields = Some(vec![FieldError {
+        field: "destination".into(),
+        reason_key: "synced_destination".into(),
+    }]);
+    let expected = json!(error);
+    state
+        .jobs
+        .start(
+            job_id,
+            json!("vault_export"),
+            None,
+            true,
+            || Ok(()),
+            move |_| Err(error),
+        )
+        .unwrap();
+    let status = finish(&app, job_id);
+    assert_eq!(status["phase"], "failed");
+    assert_eq!(status["error"], expected);
+}
+
+#[test]
+fn picker_cancellation_does_not_open_a_vault_or_create_a_job() {
+    // Nghiệm thu P-B24: hủy ở mỗi hộp chọn trả ngay, trước khi lấy phiên hoặc tạo việc.
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let app = Harness::with_picker(&data, None);
+    let job = Uuid::new_v4();
+    let requests = [
+        (
+            "vault_backup_now",
+            json!({"op_id": job, "destination": null,
+            "scope": {"kind": "library"}, "policy_version": 1, "config_version": 1}),
+        ),
+        (
+            "vault_backup_restore",
+            json!({"op_id": job, "package_directory": null, "vault_folder": null}),
+        ),
+        (
+            "vault_backup_restore",
+            json!({"op_id": job, "package_directory": root.path(), "vault_folder": null}),
+        ),
+        (
+            "vault_import_preview",
+            json!({"op_id": job, "package_path": null}),
+        ),
+        (
+            "vault_import",
+            json!({"op_id": job, "package_path": null, "decisions": {}, "allow_partial": false}),
+        ),
+        (
+            "vault_export",
+            json!({"op_id": job, "story_id": Uuid::new_v4(), "scope": "Story",
+            "context_id": null, "include_archived": false, "directory": null}),
+        ),
+        (
+            "vault_rebuild_folder",
+            json!({"op_id": job, "destination": null,
+            "policy_version": 1, "config_version": 1}),
+        ),
+        (
+            "vault_folder_relink",
+            json!({"op_id": job, "vault_folder": null}),
+        ),
+    ];
+    for (command, request) in requests {
+        assert_eq!(
+            app.call(command, request),
+            json!({"status":"cancelled"}),
+            "{command}"
+        );
+    }
+    assert!(!data.exists());
+    let bad_path = app
+        .invoke(
+            "vault_backup_now",
+            json!({"op_id": job, "destination": "",
+        "scope": {"kind": "library"}, "policy_version": 1, "config_version": 1}),
+        )
+        .unwrap_err();
+    assert_eq!(bad_path["code"], "input.invalid");
+    let unknown = app
+        .invoke("vault_job_status", json!({"job_id": job}))
+        .unwrap_err();
+    assert_eq!(unknown["code"], "notfound.object");
+}
+
+#[test]
+fn exports_a_chapter_and_reuses_the_same_job() {
+    // Nghiệm thu P-B24: xuất thật qua IPC và không tạo tệp thứ hai khi gửi lại.
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("vault");
+    let output = root.path().join("markdown");
+    std::fs::create_dir(&folder).unwrap();
+    std::fs::create_dir(&output).unwrap();
+    let app = Harness::with_picker(&root.path().join("data"), Some(folder));
+    app.open_vault();
+    let story = app.call("lib_story_create", json!({"op_id": Uuid::new_v4()}));
+    let chapter = app.call(
+        "lib_chapter_create",
+        json!({"op_id": Uuid::new_v4(),
+        "story_id": story["story_id"], "context_id": null, "volume_id": null}),
+    );
+    let job_id = Uuid::new_v4();
+    let request = json!({"op_id": job_id, "story_id": story["story_id"],
+        "context_id": null, "scope": {"Chapter": chapter["chapter_id"]},
+        "include_archived": false, "directory": output});
+    let mut missing = request.clone();
+    missing["scope"]["Chapter"] = json!(Uuid::new_v4());
+    let error = app.invoke("vault_export", missing).unwrap_err();
+    assert_eq!(error["code"], "notfound.object");
+    let unassigned = app
+        .invoke("vault_job_status", json!({"job_id": job_id}))
+        .unwrap_err();
+    assert_eq!(unassigned["code"], "notfound.object");
+    assert_eq!(std::fs::read_dir(&output).unwrap().count(), 0);
+    for _ in 0..2 {
+        assert_eq!(
+            app.call("vault_export", request.clone())["job_id"],
+            job_id.to_string()
+        );
+        let status = finish(&app, job_id);
+        assert_eq!(status["phase"], "done", "{status}");
+        assert_eq!(status["item_count"], 1);
+        assert_eq!(std::fs::read_dir(&output).unwrap().count(), 1);
+    }
+    let file = std::fs::read_dir(&output)
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    let original = std::fs::read(&file).unwrap();
+    std::fs::write(&file, b"edited").unwrap();
+    let mut retry = request;
+    let conflict = Uuid::new_v4();
+    retry["op_id"] = json!(conflict);
+    app.call("vault_export", retry.clone());
+    assert_eq!(finish(&app, conflict)["error"]["code"], "conflict.state");
+    assert_eq!(std::fs::read(&file).unwrap(), b"edited");
+    retry["replace_existing"] = json!(true);
+    assert_eq!(
+        app.invoke("vault_export", retry.clone()).unwrap_err()["code"],
+        "conflict.state"
+    );
+    let replacement = Uuid::new_v4();
+    retry["op_id"] = json!(replacement);
+    app.call("vault_export", retry);
+    assert_eq!(finish(&app, replacement)["phase"], "done");
+    assert_eq!(std::fs::read(file).unwrap(), original);
+}
+
+#[test]
+fn rejects_export_of_existing_chapter_without_main_doc_before_assigning_job() {
+    // Nghiệm thu P-B24: Chương cũ vẫn có mặt trong Truyện dù chưa có Doc chính.
+    use lilikan_core::foundation::n1_vault::storage::DbFile;
+
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("vault");
+    let output = root.path().join("markdown");
+    std::fs::create_dir(&folder).unwrap();
+    std::fs::create_dir(&output).unwrap();
+    let app = Harness::with_picker(&root.path().join("data"), Some(folder));
+    app.open_vault();
+    let story = app.call("lib_story_create", json!({"op_id": Uuid::new_v4()}));
+    let chapter = app.call(
+        "lib_chapter_create",
+        json!({"op_id": Uuid::new_v4(), "story_id": story["story_id"],
+            "context_id": null, "volume_id": null}),
+    );
+    let chapter_id: Uuid = serde_json::from_value(chapter["chapter_id"].clone()).unwrap();
+    let session = app._app.state::<AppState>().session().unwrap();
+    let removed = session
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            Ok(tx.execute(
+                "DELETE FROM chapter_docs WHERE chapter_id = ?1 AND role_code = 'main'",
+                [chapter_id.as_bytes()],
+            )?)
+        })
+        .unwrap();
+    assert_eq!(removed, 1);
+
+    let job_id = Uuid::new_v4();
+    let error = app
+        .invoke(
+            "vault_export",
+            json!({"op_id": job_id, "story_id": story["story_id"],
+        "context_id": null, "scope": {"Chapter": chapter_id}, "include_archived": false,
+        "directory": output}),
+        )
+        .unwrap_err();
+    assert_eq!(error["code"], "notfound.object");
+    assert_eq!(
+        error["detail"],
+        format!("Chapter {chapter_id} has no main document")
+    );
+    let unassigned = app
+        .invoke("vault_job_status", json!({"job_id": job_id}))
+        .unwrap_err();
+    assert_eq!(unassigned["code"], "notfound.object");
+    assert_eq!(std::fs::read_dir(&output).unwrap().count(), 0);
+}
+
+#[test]
+fn preview_and_import_errors_follow_job_assignment() {
+    // Nghiệm thu P-B24: xem trước trả lỗi trực tiếp, lỗi sau nhận việc đi qua trạng thái.
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("vault");
+    std::fs::create_dir(&folder).unwrap();
+    let app = Harness::with_picker(&root.path().join("data"), Some(folder));
+    app.open_vault();
+    let package = root.path().join("missing-manifest");
+    std::fs::create_dir(&package).unwrap();
+    let job_id = Uuid::new_v4();
+    let preview = app
+        .invoke(
+            "vault_import_preview",
+            json!({"op_id": job_id,
+        "package_path": package}),
+        )
+        .unwrap_err();
+    assert_eq!(preview["code"], "io.unreadable");
+    let unassigned = app
+        .invoke("vault_job_status", json!({"job_id": job_id}))
+        .unwrap_err();
+    assert_eq!(unassigned["code"], "notfound.object");
+    let accepted = app.call(
+        "vault_import",
+        json!({ "op_id": job_id, "package_path": package,
+                "decisions": {}, "allow_partial": false }),
+    );
+    assert_eq!(accepted["job_id"], job_id.to_string());
+    let outcome = finish(&app, job_id);
+    assert_eq!(outcome["phase"], "failed");
+    assert_eq!(outcome["error"]["code"], "io.unreadable");
+}
+
+#[test]
+fn rejects_corrupt_zip_at_preview_and_in_background() {
+    // Nghiệm thu P-B24: ZIP hỏng trả cùng mã khi xem trước và khi nhập trong nền.
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("vault");
+    std::fs::create_dir(&folder).unwrap();
+    let app = Harness::with_picker(&root.path().join("data"), Some(folder));
+    app.open_vault();
+
+    for name in ["package.zip", "package.ZIP"] {
+        let archive = root.path().join(name);
+        std::fs::write(&archive, []).unwrap();
+        let job_id = Uuid::new_v4();
+        let preview = app
+            .invoke(
+                "vault_import_preview",
+                json!({"op_id": job_id, "package_path": archive}),
+            )
+            .unwrap_err();
+        assert_eq!(preview["code"], "io.unreadable");
+        app.call(
+            "vault_import",
+            json!({"op_id":job_id,"package_path":archive,"decisions":{},"allow_partial":false}),
+        );
+        let failed = finish(&app, job_id);
+        assert_eq!(failed["error"]["code"], preview["code"], "{failed}");
+    }
+}
+
+#[test]
+fn previews_and_imports_a_story_package() {
+    // Nghiệm thu P-B24: giữ nguyên nghĩa chưa so, và nhập một gói thật qua hai lệnh.
+    use lilikan_core::foundation::n1_vault::package::{
+        CaptureRequest, CodecRegistry, HistoryPolicy, PackageScope, capture_package,
+    };
+
+    let root = tempfile::tempdir().unwrap();
+    let source_folder = root.path().join("source");
+    let target_folder = root.path().join("target");
+    let package_base = root.path().join("packages");
+    for folder in [&source_folder, &target_folder, &package_base] {
+        std::fs::create_dir(folder).unwrap();
+    }
+    let source = Harness::with_picker(&root.path().join("source-data"), Some(source_folder));
+    source.open_vault();
+    let story = source.call("lib_story_create", json!({"op_id": Uuid::new_v4()}));
+    let chapter = source.call(
+        "lib_chapter_create",
+        json!({"op_id": Uuid::new_v4(),
+        "story_id": story["story_id"], "context_id": null, "volume_id": null}),
+    );
+    let story_id = serde_json::from_value(story["story_id"].clone()).unwrap();
+    let source_session = source._app.state::<AppState>().session().unwrap();
+    let package = capture_package(
+        &source_session.vault,
+        &CaptureRequest {
+            destination: &package_base,
+            job_id: Uuid::new_v4(),
+            scope: PackageScope::Story(story_id),
+            history: HistoryPolicy::Full,
+            policy_version: 1,
+            config_version: 1,
+        },
+        &CodecRegistry::default(),
+        || false,
+    )
+    .unwrap();
+    let preview = source.call(
+        "vault_import_preview",
+        json!({"op_id": Uuid::new_v4(), "package_path": package.directory}),
+    );
+    let matched = preview["matches"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|candidate| candidate["id"] == chapter["chapter_id"])
+        .unwrap();
+    assert_eq!(matched["can_reuse"], false);
+    assert!(matched["conflict"].is_null());
+
+    // Mô phỏng gói v2 trước P-A38 và tính lại hash từng lô trước khi nén.
+    let picked = root.path().join("gói.zip");
+    let archive = std::process::Command::new(if cfg!(windows) { "python" } else { "python3" })
+        .args([
+            "-c",
+            r#"from pathlib import Path
+import hashlib, json, sys, zipfile
+manifest = Path("manifest.json")
+data = json.loads(manifest.read_bytes())
+for entry in data["files"]:
+    if entry["kind"] != "records":
+        continue
+    path = Path(entry["path"])
+    rows = [json.loads(line) for line in path.read_bytes().splitlines()]
+    for row in rows:
+        if row["kind"] == "doc_revision":
+            row.pop("write_seq", None)
+    batch = "".join(json.dumps(row, separators=(",", ":")) + "\n" for row in rows).encode()
+    path.write_bytes(batch)
+    entry.update(bytes=len(batch), sha256=hashlib.sha256(batch).hexdigest())
+manifest.write_text(json.dumps(data), encoding="utf-8")
+with zipfile.ZipFile(sys.argv[1], "x") as archive:
+    for path in Path(".").rglob("*"):
+        if path.is_file():
+            archive.write(path, path.as_posix())"#,
+        ])
+        .arg(&picked)
+        .current_dir(&package.directory)
+        .status()
+        .unwrap();
+    assert!(archive.success());
+    let restored_folder = root.path().join("restored");
+    std::fs::create_dir(&restored_folder).unwrap();
+    let restored = Harness::with_picker(&root.path().join("restored-data"), None);
+    let restore_id = Uuid::new_v4();
+    let request = json!({"op_id":restore_id,"package_directory":package.directory,"vault_folder":restored_folder});
+    let accepted = restored.call("vault_backup_restore", request.clone());
+    assert_eq!(accepted.get("diagnostic"), Some(&serde_json::Value::Null));
+    let outcome = finish(&restored, restore_id);
+    assert_eq!(
+        outcome["receipt"]["diagnostic"], "legacy_revision_order",
+        "{outcome}"
+    );
+    let repeated = restored.call("vault_backup_restore", request);
+    assert_eq!(repeated["diagnostic"], "legacy_revision_order");
+    assert_eq!(finish(&restored, restore_id)["phase"], "done");
+    let target = Harness::start(
+        AppState::new(root.path().join("target-data"), Box::new(|| None), None)
+            .with_zip_picker(Box::new(move || Some(picked.clone()))),
+    );
+    assert_eq!(
+        target.call(
+            "vault_open",
+            json!({"op_id": Uuid::new_v4(), "vault_folder": target_folder})
+        )["status"],
+        "opened"
+    );
+    let job_id = Uuid::new_v4();
+    let preview = target.call(
+        "vault_import_preview",
+        json!({"op_id": job_id, "package_path": null}),
+    );
+    let submission = target.call(
+        "vault_import",
+        json!({"op_id": job_id, "package_path": null, "decisions": {}, "allow_partial": false}),
+    );
+    assert_eq!(
+        (preview["status"].as_str(), submission["status"].as_str()),
+        (Some("ready"), Some("accepted"))
+    );
+    assert_eq!(preview["scope"], json!({"kind": "story", "id": story_id}));
+    assert_eq!(submission["job_id"], job_id.to_string());
+    let status = finish(&target, job_id);
+    assert_eq!(status["phase"], "done", "{status}");
+    assert_eq!(
+        status["receipt"]["diagnostic"], "legacy_revision_order",
+        "{status}"
+    );
+    target.call(
+        "vault_import",
+        json!({"op_id":job_id,"package_path":null,"decisions":{},"allow_partial":false}),
+    );
+    let repeated = finish(&target, job_id);
+    assert_eq!(repeated["phase"], "done", "{repeated}");
+    assert_eq!(repeated["item_count"], status["item_count"]);
+    let imported = target.call("lib_story_get", json!({"story_id": story_id}));
+    assert_eq!(imported["story"]["story_id"], story["story_id"]);
+    assert_eq!(imported["chapter_count"], 1);
+}
+
+pub(crate) fn finish(app: &Harness, job_id: Uuid) -> serde_json::Value {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
+    loop {
+        let status = app.call("vault_job_status", json!({ "job_id": job_id }));
+        if matches!(
+            status["phase"].as_str(),
+            Some("done" | "failed" | "cancelled")
+        ) {
+            return status;
+        }
+        assert!(std::time::Instant::now() < deadline, "{status}");
+        std::thread::yield_now();
+    }
+}
+
+#[test]
+fn restored_workspace_is_registered_once_across_processes() {
+    // Nghiệm thu P-B24: gói thật, biên nhận và mục kho cùng sống qua lần mở sổ mới.
+    use lilikan_core::foundation::n1_vault::package::{
+        CaptureRequest, CodecRegistry, HistoryPolicy, PackageScope, capture_package,
+    };
+
+    let root = tempfile::tempdir().unwrap();
+    let source_folder = root.path().join("source-vault");
+    let package_base = root.path().join("packages");
+    let restored_folder = root.path().join("restored-vault");
+    let different_folder = root.path().join("different-vault");
+    for folder in [
+        &source_folder,
+        &package_base,
+        &restored_folder,
+        &different_folder,
+    ] {
+        std::fs::create_dir(folder).unwrap();
+    }
+    let source = Harness::with_picker(&root.path().join("source-data"), Some(source_folder));
+    let opened = source.open_vault();
+    let session = source._app.state::<AppState>().session().unwrap();
+    let captured = capture_package(
+        &session.vault,
+        &CaptureRequest {
+            destination: &package_base,
+            job_id: Uuid::new_v4(),
+            scope: PackageScope::Library,
+            history: HistoryPolicy::Full,
+            policy_version: 1,
+            config_version: 1,
+        },
+        &CodecRegistry::default(),
+        || false,
+    )
+    .unwrap();
+    let data = root.path().join("restored-data");
+    let job = Uuid::new_v4();
+    let request = json!({"op_id": job, "package_directory": captured.directory,
+        "vault_folder": restored_folder});
+    let app = Harness::with_picker(&data, None);
+    let accepted = app.call("vault_backup_restore", request.clone());
+    assert_eq!(accepted["job_id"], job.to_string());
+    let restored = finish(&app, job);
+    assert_eq!(restored["phase"], "done", "{restored}");
+    assert_eq!(restored["receipt"]["vault_id"], opened["vault_id"]);
+    let committed_folder = json!(restored_folder.canonicalize().unwrap());
+    assert_eq!(restored["receipt"]["vault_folder"], committed_folder);
+    let search_job: Uuid =
+        serde_json::from_value(restored["receipt"]["search_job_id"].clone()).unwrap();
+    let indexed = finish(&app, search_job);
+    assert_eq!(indexed["phase"], "done", "{indexed}");
+    assert_eq!(
+        app.call(
+            "vault_job_cancel",
+            json!({"op_id": Uuid::new_v4(), "job_id": search_job})
+        ),
+        json!({"cancelled": false})
+    );
+    drop(app);
+
+    let reopened = Harness::with_picker(&data, None);
+    let from_disk = reopened.call("vault_job_status", json!({"job_id": job}));
+    assert_eq!(from_disk["phase"], "done");
+    assert_eq!(from_disk["receipt"]["vault_folder"], committed_folder);
+    reopened.call("vault_backup_restore", request.clone());
+    let repeated = finish(&reopened, job);
+    assert_eq!(repeated["receipt"]["vault_id"], opened["vault_id"]);
+    assert_eq!(repeated["receipt"]["vault_folder"], committed_folder);
+    drop(reopened);
+
+    let reopened = Harness::with_picker(&data, None);
+    let mut changed = request;
+    changed["vault_folder"] = json!(different_folder);
+    reopened.call("vault_backup_restore", changed);
+    assert_eq!(finish(&reopened, job)["error"]["code"], "conflict.state");
+    let registry: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(data.join("vaults.json")).unwrap()).unwrap();
+    assert_eq!(registry["vaults"].as_array().unwrap().len(), 1);
+    assert_eq!(registry["vaults"][0]["open_seq"], 0);
+    assert!(registry["vaults"][0]["last_opened_utc_ms"].is_null());
+    assert_eq!(std::fs::read_dir(data.join("vaults")).unwrap().count(), 1);
+}
+
+#[test]
+fn journal_backup_setting_is_written_through_cfg_local_set() {
+    // Nghiệm thu P-B24/B26: giá trị cục bộ dùng hợp đồng N6, đọc lại được ở lần sao lưu tiếp.
+    use lilikan_core::foundation::n6_framework::configuration::{CfgLocalGetReq, cfg_local_get};
+
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("vault");
+    std::fs::create_dir(&folder).unwrap();
+    let data = root.path().join("data");
+    let app = Harness::with_picker(&data, Some(folder));
+    let opened = app.open_vault();
+    let journal = data
+        .join("vaults")
+        .join(opened["vault_id"].as_str().unwrap())
+        .join("journal.sqlite3");
+    let destination = root.path().join("backup");
+    std::fs::create_dir(&destination).unwrap();
+    let backup = |job: Uuid| {
+        let request = json!({"op_id": job, "destination": destination, "scope": {"kind": "library"},
+            "policy_version": 1, "config_version": 1});
+        assert_eq!(
+            app.call("vault_backup_now", request)["job_id"],
+            job.to_string()
+        );
+        let status = finish(&app, job);
+        assert_eq!(status["phase"], "done", "{status}");
+        status["receipt"]["journal_included"].clone()
+    };
+    assert_eq!(backup(Uuid::new_v4()), true);
+    let request = json!({"op_id": Uuid::new_v4(), "key": "journal.in_backup", "target": null, "value": false});
+    for _ in 0..2 {
+        assert_eq!(
+            app.call("cfg_local_set", request.clone()),
+            json!({"value": false})
+        );
+    }
+    let session = app._app.state::<AppState>().session().unwrap();
+    let setting = cfg_local_get(
+        &session.vault,
+        CfgLocalGetReq {
+            key: "journal.in_backup".into(),
+            target: None,
+        },
+    )
+    .unwrap();
+    assert_eq!(setting.value, false);
+    assert_eq!(backup(Uuid::new_v4()), false);
+    assert!(journal.is_file());
+    let mut invalid = request;
+    invalid["op_id"] = json!(Uuid::new_v4());
+    invalid["value"] = json!("false");
+    let error = app.invoke("cfg_local_set", invalid).unwrap_err();
+    assert_eq!(error["code"], "input.invalid");
+    assert_eq!(error["fields"][0]["field"], "value");
+}
+
+#[test]
+fn relink_moves_registry_entry_without_creating_second_workspace() {
+    // Nghiệm thu P-B24: chọn gói cùng ID rồi đóng và mở bằng đường dẫn mới.
+    use lilikan_core::foundation::n1_vault::{
+        package::CodecRegistry,
+        rebuild::{RebuildFolderRequest, vault_rebuild_folder},
+    };
+
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let folder = root.path().join("vault-before");
+    let destination = root.path().join("vault-after");
+    std::fs::create_dir(&folder).unwrap();
+    std::fs::create_dir(&destination).unwrap();
+    let app = Harness::with_picker(&data, Some(folder.clone()));
+    let opened = app.open_vault();
+    let session = app._app.state::<AppState>().session().unwrap();
+    vault_rebuild_folder(
+        &session.vault,
+        &RebuildFolderRequest {
+            destination: &destination,
+            job_id: Uuid::new_v4(),
+            policy_version: 1,
+            config_version: 1,
+        },
+        &CodecRegistry::default(),
+    )
+    .unwrap();
+    std::fs::remove_dir(&folder).unwrap();
+    let job_id = Uuid::new_v4();
+    let accepted = app.call(
+        "vault_folder_relink",
+        json!({"op_id": job_id, "vault_folder": destination}),
+    );
+    assert_eq!(accepted["job_id"], job_id.to_string());
+    let status = finish(&app, job_id);
+    assert_eq!(status["phase"], "done", "{status}");
+    assert_eq!(status["receipt"]["vault_id"], opened["vault_id"]);
+    drop(session);
+    app._app.state::<AppState>().close_vault();
+    drop(app);
+    let reopened = Harness::with_picker(&data, None);
+    let result = reopened.open_vault();
+    assert_eq!(result["vault_id"], opened["vault_id"]);
+    assert_eq!(std::fs::read_dir(data.join("vaults")).unwrap().count(), 1);
+
+    let foreign_folder = root.path().join("foreign-vault");
+    let foreign_destination = root.path().join("foreign-package");
+    std::fs::create_dir(&foreign_folder).unwrap();
+    std::fs::create_dir(&foreign_destination).unwrap();
+    let foreign = Harness::with_picker(&root.path().join("foreign-data"), Some(foreign_folder));
+    assert_ne!(foreign.open_vault()["vault_id"], opened["vault_id"]);
+    let foreign_job = Uuid::new_v4();
+    foreign.call(
+        "vault_rebuild_folder",
+        json!({"op_id": foreign_job, "destination": foreign_destination,
+        "policy_version": 1, "config_version": 1}),
+    );
+    assert_eq!(finish(&foreign, foreign_job)["phase"], "done");
+    let registry = data.join("vaults.json");
+    let before = std::fs::read(&registry).unwrap();
+    let wrong = Uuid::new_v4();
+    reopened.call(
+        "vault_folder_relink",
+        json!({"op_id": wrong, "vault_folder": foreign_destination}),
+    );
+    assert_eq!(
+        finish(&reopened, wrong)["error"]["code"],
+        "vault.id_mismatch"
+    );
+    assert_eq!(std::fs::read(registry).unwrap(), before);
+}
+
+#[test]
+fn rebuild_populates_an_empty_destination_and_cannot_be_cancelled_after_publish() {
+    // Nghiệm thu P-B24: diễn tiến qua IPC, dựng vào đích rỗng rồi đọc ID kho đã công bố.
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("vault");
+    let destination = root.path().join("destination");
+    std::fs::create_dir(&folder).unwrap();
+    std::fs::create_dir(&destination).unwrap();
+    let app = Harness::with_picker(&root.path().join("data"), Some(folder));
+    let opened = app.open_vault();
+    let job_id = Uuid::new_v4();
+    let request = json!({"op_id": job_id, "destination": destination, "policy_version": 1, "config_version": 1});
+    assert_eq!(
+        app.call("vault_rebuild_folder", request)["job_id"],
+        job_id.to_string()
+    );
+    let status = finish(&app, job_id);
+    assert_eq!(status["phase"], "done", "{status}");
+    assert_eq!(status["receipt"]["vault_id"], opened["vault_id"]);
+    assert!(std::fs::read_dir(&destination).unwrap().count() > 0);
+    let cancel = app.call(
+        "vault_job_cancel",
+        json!({"op_id": Uuid::new_v4(), "job_id": job_id}),
+    );
+    assert_eq!(cancel, json!({"cancelled": false}));
+    let occupied = Uuid::new_v4();
+    app.call(
+        "vault_rebuild_folder",
+        json!({"op_id": occupied, "destination": destination,
+        "policy_version": 1, "config_version": 1}),
+    );
+    assert_eq!(finish(&app, occupied)["error"]["code"], "conflict.state");
+}
+
+#[test]
+fn backup_now_and_list_share_the_published_generation() {
+    // Nghiệm thu P-B24: lệnh tay trả ID việc, danh sách và biên nhận chỉ cùng thế hệ.
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("vault");
+    let destination = root.path().join("backup");
+    std::fs::create_dir(&folder).unwrap();
+    std::fs::create_dir(&destination).unwrap();
+    let app = Harness::with_picker(&root.path().join("data"), Some(folder));
+    let opened = app.open_vault();
+    let list_req = json!({"destination": destination, "scope": {"kind": "library"}});
+    let initial = app.call("vault_backup_list", list_req.clone());
+    assert_eq!(initial["state"], "pending");
+    assert!(initial["coverage"].is_null());
+    let job_id = Uuid::new_v4();
+    let mut now_req = list_req.clone();
+    now_req["op_id"] = json!(job_id);
+    for _ in 0..2 {
+        assert_eq!(
+            app.call("vault_backup_now", now_req.clone())["job_id"],
+            job_id.to_string()
+        );
+        let done = finish(&app, job_id);
+        assert_eq!(done["phase"], "done", "{done}");
+        let listed = app.call("vault_backup_list", list_req.clone());
+        assert_eq!(listed["state"], "up_to_date");
+        assert_eq!(listed["generations"].as_array().unwrap().len(), 1);
+        assert!(listed["generations"][0]["published_utc_ms"].is_i64());
+        assert_eq!(listed["generations"][0], done["receipt"]);
+        assert_eq!(listed["coverage"]["generation_id"], done["receipt"]["id"]);
+        assert_eq!(listed["coverage"]["source_vault_id"], opened["vault_id"]);
+        assert_eq!(
+            listed["coverage"]["commit_seq"],
+            done["receipt"]["commit_seq"]
+        );
+    }
+}

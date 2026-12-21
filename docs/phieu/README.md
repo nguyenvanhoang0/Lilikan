@@ -99,7 +99,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B21](P-B21-man-su-co-theo-a19.md) | Màn sự cố theo canvas A19 | B | 4 | M | Thường | UI/UX | P-B16, P-B17 |
 | [P-B22](P-B22-man-chua-mo-kho-theo-a19.md) | Màn Chưa mở kho theo canvas A19 | B | 4 | M | Thường | UI/UX | P-B17 |
 | [P-B23](P-B23-khung-cua-so-rieng.md) | Khung cửa sổ riêng theo canvas A19 | B | 4 | M | Thường | UI/UX | P-B16 |
-| [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) | Lệnh Tauri nhập, xuất, sao lưu và hộp chọn tệp | B | Đợt 2 (2c) | M | Thường | — | P-M15, P-A16, P-A17, P-A18, P-A25, P-A26, P-A19, P-C13 |
+| [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) | Lệnh Tauri nhập, xuất, sao lưu và hộp chọn tệp | B | Đợt 2 (2c) | M | Thường | — | P-A36, P-M34, P-M15, P-A16, P-A17, P-A18, P-A25, P-A26, P-A19, P-C13 |
 | [P-B25](P-B25-editor-go-dinh-dang-dan-hoan-tac.md) | Editor Việt–Anh: gõ, định dạng, dán và hoàn tác trên Chương thật | B | Đợt 2 (2d) | M | Thường | — | P-B04, P-B05, P-B10, P-B31 |
 | [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md) | Cài đặt › Dữ liệu: kho, sao lưu và phục hồi theo canvas B4 | B | Đợt 2 (2d) | M | Thường | UI/UX | P-T05 |
 | [P-B27](P-B27-man-tim-kiem-co-ban-nang-cao-theo-b5.md) | Màn Tìm kiếm Cơ bản và Nâng cao theo canvas B5 | B | Đợt 2 (2d) | M | Thường | UI/UX | P-T06, P-C12, P-C15 |

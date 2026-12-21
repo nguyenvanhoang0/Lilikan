@@ -1,8 +1,12 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod activity;
+mod backup;
+mod configuration;
 mod diagnostics;
 mod editor;
+mod import_export;
+mod jobs;
 mod journal;
 mod journey;
 mod library;
@@ -62,6 +66,17 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         vault::desktop::vault_folder_pick,
         vault::desktop::vault_folder_show,
         vault::vault_status,
+        backup::manual::vault_backup_list,
+        backup::manual::vault_backup_now,
+        backup::vault_backup_restore,
+        configuration::cfg_local_set,
+        backup::vault_folder_relink,
+        backup::vault_rebuild_folder,
+        jobs::vault_job_status,
+        jobs::vault_job_cancel,
+        import_export::vault_export,
+        import_export::vault_import_preview,
+        import_export::vault_import,
         library::lib_shelf_list,
         library::lib_story_create,
         journey::jour_session_list,
@@ -125,10 +140,11 @@ fn setup_desktop<R: tauri::Runtime>(
     app: &tauri::App<R>,
     directory: PathBuf,
     pick_folder: FolderPicker,
+    pick_zip: FolderPicker,
     started: Instant,
 ) -> Result<(), AppError> {
     // Đọc kết cục lần trước trước khi luồng ghi tạo dòng cho lần chạy mới.
-    let state = AppState::new(directory, pick_folder, None);
+    let state = AppState::new(directory, pick_folder, None).with_zip_picker(pick_zip);
     if let Ok(mut recorder) = state.lock_recorder() {
         // Còn lại: B05-Q3, chưa có khóa bật tắt chẩn đoán; không mở được bộ ghi vẫn viết được.
         *recorder = diagnostics_queue_capacity().ok().and_then(|capacity| {
@@ -164,7 +180,16 @@ fn main() -> Result<(), AppError> {
                     .blocking_pick_folder()
                     .and_then(|folder| folder.into_path().ok())
             });
-            setup_desktop(app, directory, pick_folder, started)?;
+            let handle = app.handle().clone();
+            let pick_zip = Box::new(move || {
+                handle
+                    .dialog()
+                    .file()
+                    .add_filter("ZIP", &["zip"])
+                    .blocking_pick_file()
+                    .and_then(|file| file.into_path().ok())
+            });
+            setup_desktop(app, directory, pick_folder, pick_zip, started)?;
             Ok(())
         })
         .build(tauri::generate_context!())
