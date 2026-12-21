@@ -326,7 +326,9 @@ pub fn undo_review(
         match snapshot(tx, idea)? {
             None if !force => return Err(AppError::new("notfound.object")),
             Some(state) if action != "skip" => {
-                if !force && state.to_string() != after {
+                let saved: serde_json::Value = serde_json::from_str(&after)
+                    .map_err(|_| AppError::new("db.integrity"))?;
+                if !force && state != saved {
                     return Err(AppError::new("conflict.state").with_detail(state.to_string()));
                 }
                 if state["archived"] == true {
