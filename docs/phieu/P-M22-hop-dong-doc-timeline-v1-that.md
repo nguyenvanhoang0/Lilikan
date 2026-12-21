@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md) (chờ phiếu này), bước 8B Lịch (M5), 8C Mệnh đề (M6), 9 Dữ kiện theo mốc (M7) (đọc cảnh theo thứ tự kể), P-M28 (Timeline × Wiki, dự kiến), P-B43 (lệnh Timeline, dự kiến).
 - **Bản sửa của** Không có. Bước 7C, phần «hợp đồng đọc cảnh của 7C» mà 15 §4 hàng 8B cần; P-M20, P-M21 đều ghi P-M22 ở Mở khóa. Viết 20/12 theo lệnh «viết các phiếu đủ điều kiện tiếp theo» của chủ dự án (20:16). Sửa 21/12 theo báo cáo định kì 00:30: so vị trí trên revision đầu làm việc và theo Doc của Chương, lọc Chương như N2, Chương chỉ còn cảnh `cut`. Sửa 21/12 theo mô phỏng #489: `presence` điền Chương của cảnh, bên đọc nhận nhánh `branch`. Sửa 21/12 theo mô phỏng #489 (nhóm 2): ngoại lệ một hàm đọc thứ tự đoạn ở `n3_editor/anchor.rs`. Sửa 21/12 theo báo cáo định kì 08:30, 09:30: không so `start_offset` khác revision; thứ tự và lọc của `presence`.
 
-- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** linhLan22
-- **Cần có trước** — ([P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-M21](P-M21-timeline-phan-canh-co-neo.md) đã gộp); **Mở khóa** [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md), phiếu đọc Timeline của 8B, 8C, 9
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** xong · **Nhận** linhLan22
+- **Cần có trước** — ([P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-M21](P-M21-timeline-phan-canh-co-neo.md) đã gộp); **Mở khóa** [P-M44](P-M44-timeline-v1-thu-tu-cung-doan-va-presence.md), [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md), phiếu đọc Timeline của 8B, 8C, 9
 
 ## Mục lục đọc
 
@@ -79,9 +79,11 @@ Bên đọc Timeline (8B, 8C, 9, P-T07) gọi `TimelineProvider` trên kho thậ
 - [x] `presence` trên hàng gắn cảnh 31 của Chương 3: trả `chapter_id` của Chương 3 và `scene_id` 31; hàng gắn Chương 2: `scene_id = null`.
 - [x] Nhánh phụ đã tách (`context_kind = 'branch'`): ba phương thức đọc đúng dữ liệu của nhánh; ngữ cảnh `library`: `input.invalid` (`context_id`).
 - [ ] Chèn chữ ở đầu đoạn p2 giữa hai lần gắn hai cảnh vào p2: thứ tự theo `plan_sort_key` (để phiếu sau, Quyết định TL 21/12).
+  Chuyển sang [P-M44](P-M44-timeline-v1-thu-tu-cung-doan-va-presence.md).
 - [ ] Chương 3 có cảnh 31, có hàng gắn Chương 3 và hàng gắn cảnh 31: `presence` ra Chương 3 rồi cảnh 31; hàng gắn cảnh `cut`: không trả (để phiếu sau, Quyết định TL 21/12).
+  Chuyển sang [P-M44](P-M44-timeline-v1-thu-tu-cung-doan-va-presence.md).
 - [x] `tl.lin` tắt: ba phương thức trả `contract.provider_off`.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #517, Hà Đạt vòng 1, CI 5/5 sau hai lần chạy lại ca chập chờn b17, b33, gộp `85e7e2f` 21/12).
 
 ## Không làm
 
