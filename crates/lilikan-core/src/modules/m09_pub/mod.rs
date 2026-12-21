@@ -1,5 +1,7 @@
 //! M9 · Tiến độ và đăng kỳ. M9 giữ đích và lần đăng, N2 giữ mốc tiến độ.
 
+mod codec;
+pub use codec::PubPackageCodec;
 mod records;
 mod summary;
 mod targets;
