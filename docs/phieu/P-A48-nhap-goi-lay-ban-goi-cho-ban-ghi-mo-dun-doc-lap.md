@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M36](P-M36-codec-goi-tien-do-dang-ky.md) (ca 8, ca 13: đích đăng), mọi codec có bản ghi mô-đun mang dòng `objects` riêng sau này.
 - **Bản sửa của** Không có. Lựa chọn E do chủ dự án chốt 21/12 13:54 (cách E2). Mô phỏng P-M36 (#500, câu 1) và báo cáo định kì 02:30 ngày 21/12 (🟠 1) chỉ ra: `standalone_module_action` (`import/apply/modules.rs`) chỉ có nhánh «Giữ bản máy». Chọn «Lấy bản gói» cho bản ghi đã có ở máy mà khác gói thì lượt nhập trả `conflict.state`, và bản ghi con của nó bị chặn. Theo P-A46, giữ bản máy thì bỏ bản ghi con của gói, nên nhập lại bản sao lưu cũ sẽ mất lần đăng của đích đó.
 
-- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) đã gộp 21/12 #480); **Mở khóa** [P-M36](P-M36-codec-goi-tien-do-dang-ky.md)
 
 ## Mục lục đọc
