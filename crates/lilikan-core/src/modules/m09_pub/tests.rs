@@ -1182,3 +1182,4 @@ fn p_a38_reports_pending_update_for_same_version_after_restore() {
     assert_eq!(summary.published, 1);
     assert_eq!(summary.pending_updates, [chapter]);
 }
+mod codec;
