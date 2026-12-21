@@ -519,3 +519,4 @@ fn page_limit_rejects_zero_and_accepts_both_inclusive_bounds() {
         })
         .unwrap();
 }
+mod scope;

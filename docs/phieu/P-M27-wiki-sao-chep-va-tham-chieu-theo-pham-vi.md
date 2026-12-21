@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** lệnh Wiki (P-B42), tìm hồ sơ trong Truyện (TK-02), [P-M34](P-M34-codec-goi-wiki.md) (gói mang tham chiếu và dấu nguồn).
 - **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12, 7B bước 1 phạm vi). Chủ dự án đồng ý 19/12 14:14. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#444](https://github.com/nguyenvanhoang0/Lilikan/pull/444), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo báo cáo định kì 01:30: Mở khóa trỏ phiếu lệnh tham chiếu và sao chép Wiki, không phải P-B42. Sửa 21/12 theo mô phỏng #488: bỏ cụm «mục con» trong câu đổi ref khi sao chép. Sửa 21/12 theo mô phỏng #488 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo báo cáo định kì 09:30: bỏ `position` của `wiki_names`, không chép `wiki_text_links`.
 
-- **Làn** D · **Bước** Đợt 3 (3b) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (3b) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M34](P-M34-codec-goi-wiki.md) đã gộp 20/12 #399, [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md), [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md) đã gộp); **Mở khóa** phiếu lệnh tham chiếu và sao chép Wiki (chưa viết)
 
 ## Mục lục đọc
@@ -74,20 +74,22 @@ Không lệnh Tauri (P-B42). Không migration. Mã lỗi có sẵn.
 - **Sao chép:** nhận `op_id` theo khuôn `m01_idea/copy.rs`; nguồn và đích cùng phạm vi trả `input.invalid`; nguồn hợp lệ là Thư viện hoặc Truyện khác. `find_by_name` theo chuỗi `wiki_redirects` trong Thư viện cho hồ sơ đã tham chiếu.
 - **Hàm đọc nội bộ khi `wiki.prof` tắt:** người làm thêm hàm liệt kê hồ sơ theo phạm vi không kiểm tính năng, dùng chung câu truy vấn với `WikiReadProvider`.
 
+**Kết quả sao chép cho bên gọi IPC (chốt TL trên #516, vòng 1).** `CopyReport.id` là ID hồ sơ riêng. Lượt tạo trả `CopyOutcome::Created(Omissions)`. Hai danh sách rỗng nghĩa là đã chép đủ. Gửi lại cùng `op_id`, ID nguồn ban đầu và Truyện đích trả cùng ID với `CopyOutcome::Replayed`, không có báo cáo. Bên gọi không được hiểu là đã chép đủ. Nhận diện yêu cầu trước khi theo chuyển hướng có thể đã đổi.
+
 ## Miền hỗ trợ
 
-MHT-02.
+MHT-02 và MHT-06 (gửi lại).
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Tham chiếu, danh sách theo phạm vi, sao chép
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Ca đỏ theo Bảng ca
+- [x] Tham chiếu, danh sách theo phạm vi, sao chép
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười hai ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [x] Mười hai ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -95,3 +97,13 @@ MHT-02.
 Lệnh Tauri, giao diện; xem trước tác động khi sửa hồ sơ Dùng chung (hiện danh sách Truyện tham chiếu là đọc, thuộc giao diện); gói thư viện (đợt sau).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bắt đầu, 5/5 tiếp tục, 6/6 sửa góp ý, 5/5 phiếu và 1/1 Rust. Đọc thêm nghiệp vụ P-M27, #488, #514, #520, mẫu PR, SO_HUU và duyet-pr §2–6 để xác định phạm vi. Tra DDL Wiki, contexts, core_events, provenance và kho mẫu để kiểm dữ liệu. Đọc wiki_reader.rs, lifecycle.rs, value.rs, definition.rs, bộ thử, M1 tags.rs và copy.rs để đối chiếu chuyển hướng, giá trị, chuẩn hóa và gửi lại.
+- **Đã xong** Tham chiếu qua N2, tìm và liệt kê theo phạm vi, chép từ Thư viện hoặc Truyện khác. Gỡ theo ID hiện hành hoặc ID cũ kiểm tất cả cặp cùng đích trong Truyện trước khi ghi. Chép dữ liệu hiện hành, tự trỏ về bản sao, dấu N1 giữ ID yêu cầu gốc. Gửi lại sau gộp vẫn trả cùng ID, không thêm hồ sơ, dấu hay sự kiện.
+- **Điều kiện 1** Kiểm liên kết ở nhánh phụ qua chuyển hướng, ref từ hồ sơ Lưu trữ, hai nhóm và số lượng. Giữ nguyên quan hệ khi còn dùng, không chặn vì Truyện khác.
+- **Điều kiện 2** Kiểm tùy chọn nhỏ nhất theo (sort, ID), nén vị trí, giữ [] khi hết đích, báo phần bỏ do đích hoặc kiểu lệch. Lỗi ghi dấu hoàn tác. Tắt Wiki vẫn đọc nội bộ, provider báo tắt.
+- **Kiểm** `cargo test -p lilikan-core --lib wiki_reader::scope::review` đỏ 4/4 ở `783ff2c2`. Sau sửa, cả nhóm `wiki_reader::scope` đạt 19/19. Fmt, Clippy, cargo test, 5 bộ kiểm Python và pnpm check/lint/format:check đạt.
+- **Tự kiểm §4** Đã rà quyết định TL và duyệt vòng 1. Tái hiện đúng thứ tự gộp, tìm, gỡ, chép và gửi lại. Sửa ở giao dịch M2. Đã đối chiếu các chốt kể cả #520.
+- **Còn mở** Duyệt vòng 2 và CI. N5, lệnh và UI ngoài phiếu.
+- **Tiêu hao** 3 phiên. Không có số đo hạn mức 5 giờ hoặc ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Không còn.
