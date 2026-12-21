@@ -531,3 +531,4 @@ fn missing_catalog_and_source_duplicates() {
         .unwrap();
     assert_eq!(tags, ["STRASSE"]);
 }
+mod review;
