@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Phiếu 8C-2 của Kế hoạch đợt 4, viết 20/12 sau khi chủ dự án chốt Q1 (22:03): `prop_turns` thiếu loại lượt, người nói, người nghe mà A8 cần; phiếu này thêm migration `m06_prop/0002` và chốt phần dữ liệu của D-03. Sửa 21/12 theo báo cáo định kì 23:30, 05:30, 07:30: lấy lại `chapter_id` mỗi lần ghi, `hidden` chỉ do tác giả đổi, Độc giả trong lượt, đáp án gắn hồ sơ. Câu «Chứng kiến» không chọn người (Bất biến 2, ca 4) chờ chủ dự án chốt. Sửa 21/12 theo mô phỏng (nhóm 3): kiểm phạm vi hồ sơ qua `objects` trước `wiki.v1.profile_get`. Sửa 21/12 theo mô phỏng #501 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo báo cáo định kì 08:30: chặn hai hàng Độc giả cùng vai.
 
 - **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M40](P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md) (cùng thư mục, bảng mệnh đề và đáp án), [P-M22](P-M22-hop-dong-doc-timeline-v1-that.md) (thứ tự kể của cảnh); **Mở khóa** 8C-3, 8C-4, 8C-6 (Kế hoạch đợt 4)
+- **Cần có trước** [P-M40](P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md) (cùng thư mục, bảng mệnh đề và đáp án) ([P-M22](P-M22-hop-dong-doc-timeline-v1-that.md) đã gộp 21/12 #517); **Mở khóa** 8C-3, 8C-4, 8C-6 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
 

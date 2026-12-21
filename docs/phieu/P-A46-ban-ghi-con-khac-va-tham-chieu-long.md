@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md) (đã gộp, bổ sung ca cha giống), [P-M32](P-M32-codec-y-tuong-trong-goi.md), [P-M35](P-M35-codec-goi-timeline.md), [P-M36](P-M36-codec-goi-tien-do-dang-ky.md), phiếu M10 nối tiếp của [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md) (codec khai `reference_targets` cho trường lồng).
 - **Bản sửa của** Không có. Báo cáo định kì 09:30 (mục 🔴 1) và 10:30 (mục 🟠 2) ngày 20/12 ([#409](https://github.com/nguyenvanhoang0/Lilikan/pull/409)): P-A45 (đã gộp #469) không có ca cha đã có ở kho, giống bản gói, không quyết định nhưng con khác; `remap_fields` (`import/reconcile.rs:403-440`) chỉ duyệt trường cấp đầu nên ID trong mảng lồng (`revisions` của `pub_record`, thẻ gắn của ý tưởng) giữ nguyên khi Copy. Chủ dự án đồng ý 20/12 18:51.
 
-- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** linhLan22
+- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** — ([P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md) đã gộp 20/12, #469); **Mở khóa** P-M35, P-M36
 
 ## Mục lục đọc
@@ -68,8 +68,7 @@ MHT-02, MHT-05.
 ## Nghiệm thu
 
 - [x] Các ca của Bảng ca đạt. Các ca tái hiện lỗi đỏ trước khi sửa. Ca 1a và 2a kiểm hồi quy theo quyết định TL ngày 21/12.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
-  Kiểm tại máy đã đạt. Đối chiếu CI Windows trên PR theo [quy tắc tạm B52](../quy-trinh/duyet-pr.md#1-máy-kiểm).
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #480, Hà Đạt vòng 3, CI 5/5, gộp `6520a7e` 21/12).
 
 ## Không làm
 

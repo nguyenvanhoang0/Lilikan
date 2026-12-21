@@ -183,6 +183,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M41](P-M41-menh-de-luot.md) | Mệnh đề: lượt theo cảnh hoặc Chương, loại lượt và người trong lượt | D | Đợt 4 (8C) | M | Cơ chế | — | P-M40, P-M22 |
 | [P-M42](P-M42-quan-he-truc-tiep.md) | Quan hệ: quan hệ trực tiếp, thái độ hai nửa cạnh và khoảng tồn tại | D | Đợt 4 (8A) | L | Cơ chế | — | P-M03, P-M19 |
 | [P-M43](P-M43-ddl-du-kien-theo-moc-bo-sung.md) | Dữ kiện theo mốc: bổ sung DDL (cột biên thiếu, ràng buộc chế độ, dòng thế giới) | D | Đợt 4 (9) | S | Cơ chế | — | — |
+| [P-M44](P-M44-timeline-v1-thu-tu-cung-doan-va-presence.md) | Timeline v1: thứ tự hai cảnh cùng đoạn khác revision, thứ tự và lọc của `presence` | D | Đợt 3 (7C) | S | Thường | — | P-M22 |
 | [P-T01](P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md) | PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2 | TL | Đợt 2 | M | TL | — | — |
 | [P-T02](P-T02-bat-bien-ca-n1-va-n4.md) | Bất biến, bảng ca và dòng MHT cho N1 (nhiều bản sao dữ liệu) và N4 (hệ tệp Windows) | TL | Đợt 2 | M | TL | — | — |
 | [P-T03](P-T03-bat-bien-ca-n3-unicode-viet.md) | Bất biến, bảng ca và dòng MHT cho N3 (văn bản Unicode và tiếng Việt) | TL | Đợt 2 | M | TL | — | — |
