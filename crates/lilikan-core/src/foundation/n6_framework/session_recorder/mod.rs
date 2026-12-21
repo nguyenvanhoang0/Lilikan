@@ -309,6 +309,11 @@ struct Writing {
 }
 
 impl Writing {
+    fn cut_span(&mut self) {
+        self.previous = None;
+        self.span = None;
+    }
+
     fn add_interval(
         &mut self,
         batch: &mut Batch,
@@ -503,8 +508,7 @@ impl<'a> SessionRecorder<'a> {
     pub fn observe_doc_change(&mut self, now: Observation) {
         self.observe_activity(now);
         if let Some(writing) = &mut self.writing {
-            writing.previous = None;
-            writing.span = None;
+            writing.cut_span();
         }
     }
 
@@ -534,6 +538,12 @@ impl<'a> SessionRecorder<'a> {
             }
         });
         writing.session.last = now;
+        // Ngày có lượt sửa vẫn có tổng bằng 0 nếu thời lượng chưa có cặp thao tác.
+        writing
+            .session
+            .active_by_day
+            .entry(now.local_day())
+            .or_default();
         let doc = target.stored_doc();
         let count = self
             .pending
@@ -552,13 +562,18 @@ impl<'a> SessionRecorder<'a> {
         typing_interval
     }
 
-    /// Khép phần đang đo theo mốc cuối khi đổi lịch, tắt ghi hoặc rảnh quá ngưỡng.
+    /// Khép phiên khi lùi UTC, tắt ghi hoặc rảnh quá ngưỡng. Đổi riêng độ lệch chỉ cắt quãng.
     pub fn tick(&mut self, now: Observation) {
         self.last_monotonic_ms = now.monotonic_ms;
-        if let Some(previous) = self.last_signal.replace(now)
-            && (now.utc_ms < previous.utc_ms || now.tz_offset_min != previous.tz_offset_min)
-        {
-            self.end_sessions(EndReason::Boundary(SessionBoundary::ClockChanged));
+        if let Some(previous) = self.last_signal.replace(now) {
+            if now.utc_ms < previous.utc_ms {
+                self.end_sessions(EndReason::Boundary(SessionBoundary::ClockChanged));
+            } else if now.tz_offset_min != previous.tz_offset_min
+                && let Some(writing) = self.writing.as_mut()
+            {
+                // Phiên giữ ngày bắt đầu. Cặp gõ và độ lệch của quãng bắt đầu lại sau ranh giới.
+                writing.cut_span();
+            }
         }
         if !now.recording_enabled {
             self.end_sessions(EndReason::RecordingDisabled);

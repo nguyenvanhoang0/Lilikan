@@ -830,7 +830,7 @@ fn rows(conn: &rusqlite::Connection, sql: &str) -> Vec<String> {
         .collect()
 }
 
-/// Kết quả ghi bền của ca R4-01: số đếm theo ngày, lý do kết các phiên viết và ảnh chụp các bảng nhật ký (bỏ
+/// Kết quả ghi bền của ca R4-01: số đếm theo ngày, lý do kết phiên viết và ảnh chụp các bảng nhật ký (bỏ
 /// khóa sinh ngẫu nhiên: `session_id`, `usage_session_id`, `item_no`).
 struct LateBatchOutcome {
     days: Vec<(String, i64)>,
@@ -928,17 +928,14 @@ fn late_batch_after_a_time_zone_change(doc: DocId, tick_first: bool) -> LateBatc
 #[test]
 // Nghiệm thu P-B15, ca R4-01 (duyệt vòng 4 #93; 17 §6.6 bất biến 10): lô IPC cũ đến worker sau nhịp đổi múi
 // giờ. Chỉ nhịp mở mốc neo, nên dấu của A thuộc ngày 15/12, dấu của B thuộc ngày 14/12, mỗi ngày 2 tiếng; chỉ
-// một lần đổi múi giờ, tại nhịp +6.800 ms.
+// một lần đổi múi giờ, tại nhịp +6.800 ms. P-M29 giữ cùng phiên qua ranh giới này.
 fn a_late_batch_after_a_time_zone_tick_keeps_its_own_day() {
     let outcome = late_batch_after_a_time_zone_change(DocId::new(), true);
     assert_eq!(
         outcome.days,
         [("2026-12-14".to_owned(), 2), ("2026-12-15".to_owned(), 2)]
     );
-    assert_eq!(
-        outcome.writing_reasons,
-        [Some("clock_changed".to_owned()), Some("closed".to_owned())]
-    );
+    assert_eq!(outcome.writing_reasons, [Some("closed".to_owned())]);
 }
 
 #[test]

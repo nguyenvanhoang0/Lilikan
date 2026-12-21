@@ -2,7 +2,6 @@
 
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
-use std::ops::RangeInclusive;
 
 use rusqlite::{OptionalExtension, Row, Transaction, params};
 use uuid::Uuid;
@@ -22,7 +21,8 @@ const RECORDING_OFF: &str = "recording_off";
 
 pub(super) fn close_interrupted_sessions(vault: &Vault) -> Result<(), AppError> {
     vault.write(DbFile::Journal, |tx| {
-        // Dòng đếm chỉ giữ ngày. Đầu ngày địa phương là cận dưới, dùng độ lệch của phiên viết.
+        // Mốc UTC phục hồi là ước lượng. Dòng đếm chỉ giữ ngày, nên dùng độ lệch
+        // lúc bắt đầu để ước lượng UTC. Các hàng tổng bên dưới dùng ngày đã ghi.
         let mut update = tx.prepare(
             "UPDATE act_sessions AS open
              SET ended_utc_ms = max(
@@ -42,24 +42,28 @@ pub(super) fn close_interrupted_sessions(vault: &Vault) -> Result<(), AppError> 
                            WHERE child.usage_session_id = open.session_id), open.started_utc_ms)
              ), end_reason = ?1
              WHERE open.ended_utc_ms IS NULL
-             RETURNING CASE WHEN session_kind = 'writing' THEN session_id END,
-                       started_utc_ms, ended_utc_ms, tz_offset_min, scope_id, doc_id",
+             RETURNING CASE WHEN session_kind = 'writing' THEN session_id END, scope_id, doc_id",
         )?;
         let closed = update
             .query_map(params![EndReason::InterruptedEstimated.code(), MINUTE_MS], |row| {
                 Ok((
                     row.get::<_, Option<[u8; 16]>>(0)?,
-                    row.get::<_, i64>(1)?,
-                    row.get::<_, i64>(2)?,
-                    row.get::<_, i32>(3)?,
-                    Scope::from_stored(row.get(4)?,row.get(5)?),
+                    Scope::from_stored(row.get(1)?, row.get(2)?),
                 ))
             })?
             .collect::<Result<Vec<_>, _>>()?;
-        for (session_id, start, end, offset, scope) in closed {
+        let mut observed_days = tx.prepare(
+            "SELECT unixepoch(local_day) / ?2 FROM act_sessions WHERE session_id = ?1
+             UNION SELECT unixepoch(day) / ?2 FROM act_counts WHERE session_id = ?1
+             UNION SELECT unixepoch(date((start_utc_ms + tz_offset_min * ?3) / 1000.0, 'unixepoch')) / ?2
+                   FROM act_spans WHERE session_id = ?1",
+        )?;
+        for (session_id, scope) in closed {
             if let Some(session_id) = session_id {
-                // Dấu vết bền cho biết ngày chạm nhưng v0 không chứng minh được độ phủ.
-                let days = local_day(start, offset)..=local_day(end, offset);
+                // Có dấu vết của ngày đã chạm, nhưng không đủ căn cứ cho tổng thời lượng.
+                let days = observed_days
+                    .query_map(params![session_id, day_seconds(1), MINUTE_MS], |row| row.get::<_, i64>(0))?
+                    .collect::<Result<Vec<_>, _>>()?;
                 write_day_totals(tx, &session_id, days, scope, None)?;
             }
         }
@@ -302,7 +306,7 @@ fn write_session(tx: &Transaction<'_>, session: &Session) -> Result<(), AppError
             write_day_totals(
                 tx,
                 session.id.as_bytes(),
-                session.start.local_day()..=session.last.local_day(),
+                session.active_by_day.keys().copied(),
                 scope,
                 Some(&session.active_by_day),
             )?;
@@ -335,7 +339,7 @@ fn recovered_scopes(
 fn write_day_totals(
     tx: &Transaction<'_>,
     session_id: &[u8; 16],
-    days: RangeInclusive<i64>,
+    days: impl IntoIterator<Item = i64>,
     session_scope: Scope,
     active_by_day: Option<&BTreeMap<i64, BTreeMap<Scope, i64>>>,
 ) -> Result<(), AppError> {
@@ -353,7 +357,9 @@ fn write_day_totals(
         BTreeMap::new()
     };
     for day in days {
-        let parts = active_by_day.and_then(|days| days.get(&day));
+        let parts = active_by_day
+            .and_then(|days| days.get(&day))
+            .filter(|parts| !parts.is_empty());
         let active_ms = active_by_day.map(|_| parts.map_or(0, |m| m.values().sum::<i64>()));
         insert.execute(params![session_id, day_seconds(day), active_ms])?;
         let mut write_scope = |scope: Scope, ms: Option<i64>| {

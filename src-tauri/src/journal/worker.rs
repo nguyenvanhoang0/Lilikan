@@ -266,10 +266,10 @@ impl Worker<'_> {
     /// (b) `Δđơn điệu` từ nhịp trước (nhịp đầu: từ lúc bắt đầu nhịp, bất biến 11 (d)) > `nhip_quan_sat +
     /// lech_ranh_gioi`: luồng tick không chạy (ngủ máy hoặc tiến trình bị treo; QPC của Windows chạy cả lúc
     /// ngủ nên (a) không thấy), lý do `sleep`;
-    /// (c) độ lệch múi giờ đổi: lý do `clock_changed` (bất biến 10, R3-01).
+    /// (c) chỉ đổi độ lệch múi giờ thì mở neo mới và để nhịp N6 cắt quãng, giữ phiên (P-M29).
     /// Cả hai cùng đúng thì lấy `sleep`: khoảng trống của luồng tick là dấu hiệu trực tiếp, đồng hồ
     /// được đồng bộ lại khi thức là một phần của cùng ranh giới.
-    /// Chốt phiên ở mốc quan sát hợp lệ cuối; hoạt động sau mở phiên mới. Khoảng chưa đo không đổi:
+    /// Đổi UTC hoặc ngủ máy chốt phiên ở mốc hợp lệ cuối. Khoảng chưa đo không đổi:
     /// N6 vẫn đo nó theo đồng hồ đơn điệu. Ranh giới vào dòng sắp xếp tại mốc đơn điệu của nhịp phát hiện
     /// (bất biến 8, làm rõ (a)): mục đang giữ và dấu tới muộn có mốc sớm hơn được phát trước nó, mục muộn hơn
     /// phát sau, nên không cặp viết tích cực nào nối qua ranh giới. Mỗi ranh giới mở một mốc neo mới tại chính
@@ -287,15 +287,15 @@ impl Worker<'_> {
         self.beat_ms = Some(now.monotonic_ms);
         let boundary = if beat > self.timing.tick_gap_ms() {
             Some(SessionBoundary::Sleep)
-        } else if utc.saturating_sub(monotonic).saturating_abs() > self.timing.boundary_ms
-            || now.tz_offset_min != previous.tz_offset_min
-        {
+        } else if utc.saturating_sub(monotonic).saturating_abs() > self.timing.boundary_ms {
             Some(SessionBoundary::ClockChanged)
         } else {
             None
         };
-        if let Some(reason) = boundary {
+        if boundary.is_some() || now.tz_offset_min != previous.tz_offset_min {
             self.anchors.push(Anchor::at(now));
+        }
+        if let Some(reason) = boundary {
             self.hold(now, Held::Boundary(reason));
         }
     }
