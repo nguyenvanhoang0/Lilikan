@@ -178,7 +178,7 @@ fn journey_ipc_flow() {
         ("jour_pin_sort", sort),
     ] {
         let e = app.invoke(cmd, req).unwrap_err();
-        assert_eq!(e["code"], "conflict.state", "{cmd}");
+        assert_eq!(e["code"], "module.off", "{cmd}");
         assert_eq!(e["detail"], "jour.goal", "{cmd}");
     }
     assert_eq!(app.call("jour_session_list", list), sessions);

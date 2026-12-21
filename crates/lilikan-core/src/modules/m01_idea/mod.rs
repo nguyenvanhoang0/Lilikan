@@ -97,7 +97,7 @@ fn require_feature(conn: &Connection, scope_id: Uuid, feature: &str) -> Result<(
         .get(feature)
         .is_some_and(|enabled| enabled.value)
     {
-        return Err(AppError::new("conflict.state").with_detail(feature));
+        return Err(AppError::new("module.off").with_detail(feature));
     }
     Ok(())
 }

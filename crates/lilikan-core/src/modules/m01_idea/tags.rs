@@ -34,7 +34,7 @@ pub fn tags_for_idea(vault: &Vault, idea_id: Uuid) -> Result<Vec<Tag>, AppError>
 }
 
 /// Tạo tag hoặc dùng lại tag cùng tên sau khi so hoa thường và khoảng trắng.
-/// Tên trắng trả `input.invalid`; phạm vi tắt ghi trả `conflict.state`.
+/// Tên trắng trả `input.invalid`; phạm vi tắt ghi trả `module.off`.
 pub fn create_tag(vault: &Vault, op_id: OpId, scope_id: Uuid, name: &str) -> Result<Tag, AppError> {
     let key = name_key(name)?;
     vault.write(DbFile::Workspace, |tx| {
@@ -87,7 +87,7 @@ pub fn rename_tag(
 }
 
 /// Xóa tag và mọi liên kết trong một giao dịch. Gửi lại khi tag đã xóa không đổi dữ liệu.
-/// Tắt ghi ở phạm vi của tag trả `conflict.state`.
+/// Tắt ghi ở phạm vi của tag trả `module.off`.
 pub fn remove_tag(
     vault: &Vault,
     op_id: OpId,
@@ -111,7 +111,7 @@ pub fn remove_tag(
 }
 
 /// Đặt hoặc gỡ liên kết với tag cùng phạm vi. Gửi lại giữ số liên kết và sự kiện.
-/// Ý Lưu trữ trả `notfound.archived`; tag khác phạm vi hoặc tắt ghi trả `conflict.state`.
+/// Ý Lưu trữ trả `notfound.archived`; tag khác phạm vi trả `conflict.state`, tắt ghi trả `module.off`.
 pub fn link_tag(
     vault: &Vault,
     op_id: OpId,

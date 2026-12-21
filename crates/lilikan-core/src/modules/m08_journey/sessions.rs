@@ -195,7 +195,7 @@ impl Journey<'_> {
     }
 
     /// Thêm ghi chú và cấp số trong cùng giao dịch. Số đã cấp vẫn giữ khi xóa ghi chú.
-    /// Phiên thiếu hoặc sai loại trả `notfound.object`, tính năng tắt trả `conflict.state`,
+    /// Phiên thiếu hoặc sai loại trả `notfound.object`, tính năng tắt trả `module.off`,
     /// hết số để cấp trả `db.integrity`.
     pub fn add_session_note(
         &self,
@@ -261,7 +261,7 @@ impl Journey<'_> {
     }
 
     /// Sửa nội dung ghi chú, giữ số và mốc tạo. Thiếu phiên/ghi chú trả `notfound.object`,
-    /// tính năng tắt trả `conflict.state`.
+    /// tính năng tắt trả `module.off`.
     pub fn edit_session_note(
         &self,
         session_id: Uuid,
@@ -278,7 +278,7 @@ impl Journey<'_> {
     }
 
     /// Xóa một ghi chú. Thiếu phiên/ghi chú trả `notfound.object`,
-    /// tính năng tắt trả `conflict.state`.
+    /// tính năng tắt trả `module.off`.
     pub fn delete_session_note(&self, session_id: Uuid, note_no: i64) -> Result<(), AppError> {
         self.write(|tx| {
             require_writing_session(tx, session_id)?;
