@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** giao diện Ý tưởng, Duyệt nhanh (P-B46, dự kiến), lệnh Tauri duyệt thẻ (phiếu lệnh sau P-B41), `docs/phat-trien/sqlite/kiem_tra.py` và `README.md` (bảng `local_<tiền tố>` của mô-đun, thêm 20/12), [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md).
 - **Bản sửa của** Không có. Dự kiến đợt 3 (17/12, 7A bước 3). Viết 20/12 theo lệnh chủ dự án 20:56: lượt duyệt dở lưu **theo máy** (bảng `local_idea_review_*`, không vào gói), không đụng codec P-M32; phục hồi kho hay sang máy khác thì bắt đầu lượt mới, vòng đời đã chấm vẫn còn. Sửa 21/12 theo báo cáo định kì 00:30, 06:30: Lưu trữ trong giao dịch chấm, kiểm `idea.review` cho mọi hành động, lượt hết thẻ vẫn mở để hoàn tác. Sửa 21/12 theo mô phỏng #493 (nhóm 4): mục Chốt 21/12 ở Hợp đồng.
 
-- **Làn** D · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md) đã gộp); **Mở khóa** P-B46 (dự kiến), lệnh Tauri duyệt thẻ
 
 ## Mục lục đọc
@@ -83,12 +83,12 @@ Tác giả bắt đầu duyệt các ý «Mới» của Truyện A: hàng đợi
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [x] Ca đỏ theo Bảng ca
 - [x] Migration, bắt đầu, thẻ kế, chấm, hoàn tác
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười bốn ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Mười bốn ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -96,9 +96,9 @@ Lệnh Tauri và giao diện duyệt nhanh; IDEA-09 (Nâng cao); đưa lượt d
 
 ## Bàn giao
 
-- **Đã đọc 12/12 mục bước + 7/7 mục phiếu**, thêm 1/1 mục Rust. Đọc thêm mẫu PR để lập mô tả, SO_HUU.toml để đối chiếu làn, báo cáo trên #493, trạng thái #394 và ca `missing_codec_reports_single_module_field` để kiểm phụ thuộc sao lưu, danh mục M1 để tra mã.
-- **Đã xong** phần [kế hoạch 14 ca](https://github.com/nguyenvanhoang0/Lilikan/pull/515#issuecomment-7899405914).
-- **Kiểm** đạt cổng bắt đầu và kiểm PR mở. Chưa dựng môi trường hay chạy thử.
-- **Còn mở** chờ xác nhận kế hoạch. Chưa triển khai, đo hoặc nghiệm thu.
-- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
-- **Câu hỏi cho chủ dự án** Ca 9 có chờ #394 không? Có dùng một tag, kiểm quyền ở cả hai phạm vi với ý chia sẻ và chỉ so mốc cùng cờ lưu trữ khi hoàn tác không? TL có bổ sung mã hành động trước khi ghi bước không?
+- **Đã đọc 12/12 mục bước + 7/7 mục phiếu**, 5/5 mục tiếp tục và 1/1 mục Rust. Đọc thêm mẫu PR, SO_HUU.toml để xác định phạm vi, #493, #514, quyết định trên #515 và danh mục M1 để chốt mã. Tra truy vấn trong ideas.rs, search.rs, body.rs để giữ thứ tự và mốc Doc. Tra bộ thử N1 về codec, phục hồi, tiến trình con và ánh xạ lỗi SQLite để kiểm ca 9, 13 và lỗi môi trường.
+- **Đã xong** lượt M1 theo máy, chỉ lấy ý sở hữu, lọc vòng đời, một tag và chữ. Giữ thứ tự, kiểm lại từng thẻ, chấm và hoàn tác cùng giao dịch. Đã kiểm cả hai điều kiện duyệt kế hoạch. Sửa tiêu đề hoặc Doc cùng mili giây và đổi lượt Lưu trữ đều báo xung đột. Có kiểm riêng quyền ghi nhanh và hoàn tác khi tắt duyệt. Trigger ca 13 xác nhận cả ý lẫn Doc đã Lưu trữ trước lỗi, sau đó cả hai, bước và vị trí cùng quay lui. Ca 9 dùng codec thử, mở lại đúng thẻ 2 ở kho gốc, kho phục hồi giữ vòng đời và không có lượt.
+- **Kiểm** 14 ca đỏ qua bộ nối thử trên M1 cũ. 17/17 ca M26 đạt. Rust fmt, Clippy, test (1.333 đạt, 3 bỏ qua), SQLite, hợp đồng, mọi tools/check_*.py và ba lệnh pnpm đạt. Linux debug, 5.475 ý không tag, dữ liệu thử chỉ có tiêu đề, mở lượt 36,43 ms, đọc 100 thẻ 473,12 ms, tính cả Bỏ qua 1,033 giây.
+- **Còn mở** P-M32 kiểm codec thật. TL chốt ngưỡng sau khi có số đo.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Không có.
