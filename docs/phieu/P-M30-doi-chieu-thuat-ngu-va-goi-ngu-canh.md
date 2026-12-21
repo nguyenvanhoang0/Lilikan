@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `modules/m10_tr/`, lệnh Đối chiếu bản dịch (P-B45), giao diện (P-B50).
 - **Bản sửa của** Không có. Dự kiến đợt 3 (7F bước 3), viết 18/12 sau khi P-M19 gộp. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#450](https://github.com/nguyenvanhoang0/Lilikan/pull/450), chủ dự án đồng ý 11:58 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo báo cáo định kì 02:30: cha của `tr_term`, `tr_context_package` khi nhập lại, thêm P-A46 vào Cần có trước. Sửa 21/12 theo mô phỏng #509: chọn tên dịch theo thứ tự `name_text`, vì `wiki_names` không có `position`. Sửa 21/12 theo mô phỏng #509 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo lựa chọn F1 (chủ dự án 13:54): tách mục của gói ngữ cảnh theo loại nguồn.
 
-- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** linhLan22
 - **Cần có trước** — ([P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md) codec `m10_tr` đã gộp 21/12 #478; [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) đã gộp 21/12 #480, [P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md) đã gộp, [P-M33](P-M33-wiki-v1-ho-so-lien-ket-trong-doc.md), [P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) đã gộp); **Mở khóa** P-B50 (dự kiến)
 
 ## Mục lục đọc
