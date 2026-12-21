@@ -184,10 +184,13 @@ pub(super) fn start<'a>(
             to_chapter_id: None,
         },
     )?;
-    if units
+    // Cảnh bị lọc vẫn có thể xuất hiện trong scene_get. Chỉ đơn vị kể
+    // có đúng ID cảnh và thiếu Chương mới là cảnh chưa đặt vị trí.
+    let unit = units
         .iter()
-        .any(|u| u.scene_id == Some(scene) && u.chapter_id.is_some_and(|c| c != chapter))
-    {
+        .find(|unit| unit.scene_id == Some(scene))
+        .ok_or_else(|| invalid("start_scene_id"))?;
+    if unit.chapter_id.is_some_and(|placed| placed != chapter) {
         return Err(invalid("start_chapter_id"));
     }
     Ok(chapter)

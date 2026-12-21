@@ -104,6 +104,8 @@ fn insert_role(
 }
 
 /// Tạo trọn bộ trong một giao dịch. Gửi lại khác nội dung trả `conflict.state`.
+/// Gửi lại cùng bộ nội dung trả ID cũ. Trùng câu trả `conflict.state` kèm ID.
+/// Dữ liệu sai trả `input.invalid`, tắt tính năng trả `module.off`.
 pub fn create_proposition(
     v: &Vault,
     wiki: &impl for<'a> wiki::WikiProvider<Transaction<'a>>,
@@ -212,6 +214,8 @@ fn change<T>(
 }
 
 /// Sửa câu hỏi, trả `conflict.state` kèm ID nếu trùng.
+/// Gửi lại cùng câu giữ nguyên nội dung. Câu rỗng trả `input.invalid`.
+/// Tắt tính năng trả `module.off`, thiếu mệnh đề hoạt động trả `notfound.object`.
 pub fn edit_question(v: &Vault, ctx: ContextId, id: Uuid, q: &str) -> Result<(), AppError> {
     change(v, ctx, id, |tx, _| {
         unique(tx, ctx, id, q)?;
@@ -227,6 +231,8 @@ pub fn edit_question(v: &Vault, ctx: ContextId, id: Uuid, q: &str) -> Result<(),
 }
 
 /// Đóng theo ý tác giả hoặc mở lại, giữ nguyên đáp án.
+/// Đặt lại cùng trạng thái giữ nguyên kết quả.
+/// Tắt tính năng trả `module.off`, thiếu mệnh đề hoạt động trả `notfound.object`.
 pub fn set_closed(v: &Vault, ctx: ContextId, id: Uuid, closed: bool) -> Result<(), AppError> {
     change(v, ctx, id, |tx, _| {
         tx.execute(
@@ -246,6 +252,8 @@ pub fn set_closed(v: &Vault, ctx: ContextId, id: Uuid, closed: bool) -> Result<(
 }
 
 /// Thêm phiên bản đầu, dùng ID thao tác để tránh tạo hai lần.
+/// Cùng ID và chữ trả ID cũ, khác chữ trả `conflict.state`. Chữ sai trả `input.invalid`.
+/// Tắt tính năng trả `module.off`, thiếu mệnh đề hoạt động trả `notfound.object`.
 pub fn add_answer(
     v: &Vault,
     ctx: ContextId,
@@ -268,6 +276,8 @@ pub fn add_answer(
 }
 
 /// Sửa chữ bằng phiên bản mới kế thừa cờ cuối. Gửi lại cùng chữ giữ phiên bản.
+/// ID đáp án hoặc chữ không hợp lệ trả `input.invalid`.
+/// Tắt tính năng trả `module.off`, thiếu mệnh đề hoạt động trả `notfound.object`.
 pub fn revise_answer(
     v: &Vault,
     ctx: ContextId,
@@ -308,6 +318,8 @@ pub fn revise_answer(
 }
 
 /// Chỉ đổi cờ trên phiên bản hiện hành của đáp án được chọn.
+/// Đặt lại cùng cờ giữ nguyên kết quả. ID đáp án sai trả `input.invalid`.
+/// Tắt tính năng trả `module.off`, thiếu mệnh đề hoạt động trả `notfound.object`.
 pub fn set_final(
     v: &Vault,
     ctx: ContextId,
@@ -337,6 +349,8 @@ pub fn set_final(
 }
 
 /// Thêm một vai theo ID hồ sơ hiện hành, sai phạm vi trả `input.invalid`.
+/// Vai sai trả `input.invalid`. Thêm lại cùng cặp hồ sơ và vai chỉ giữ một dòng.
+/// Tắt tính năng trả `module.off`, thiếu mệnh đề hoạt động trả `notfound.object`.
 pub fn add_participant(
     v: &Vault,
     wiki: &impl for<'a> wiki::WikiProvider<Transaction<'a>>,
@@ -357,6 +371,8 @@ pub fn add_participant(
 }
 
 /// Bỏ đúng vai đã ghi, kể cả khi hồ sơ hết hoạt động.
+/// Vai sai trả `input.invalid`. Bỏ lại một vai đã gỡ vẫn thành công.
+/// Tắt tính năng trả `module.off`, thiếu mệnh đề hoạt động trả `notfound.object`.
 pub fn remove_participant(
     v: &Vault,
     ctx: ContextId,
@@ -380,6 +396,8 @@ pub fn remove_participant(
 }
 
 /// Lưu trữ qua N1. Kiểm trùng trong giao dịch khôi phục trước khi đổi vòng đời.
+/// N1 nhận lại cùng thao tác theo `op_id`. Khôi phục trùng câu trả `conflict.state`.
+/// Thiếu mệnh đề trả `notfound.object`, tắt tính năng trả `module.off`.
 pub fn set_archived(
     v: &Vault,
     ctx: ContextId,

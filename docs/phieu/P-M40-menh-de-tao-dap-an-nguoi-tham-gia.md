@@ -82,14 +82,14 @@ Trong Truyện A (Wiki bật, `wiki.prop` bật), tác giả tạo mệnh đề 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca (tái dựng theo quyết định vòng 1)
 - [x] Mệnh đề, đáp án, người tham gia
 - [x] Danh sách, Lưu trữ
 - [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười tám ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [x] Mười tám ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa. (Bằng chứng tái dựng theo quyết định vòng 1, xem Bàn giao.)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -98,9 +98,9 @@ Lượt và luật (phiếu lượt mệnh đề); lượt mất cảnh (MD-04);
 
 ## Bàn giao
 
-- **Đã đọc 12/12 mục bước + 6/6 mục phiếu**, thêm 1/1 mục Rust. Đọc thêm chữ ký và kiểu trong `contracts/timeline.rs` vì `Scene` thiếu Chương, gọi `scene_get` rồi đối chiếu `narrative_units`. Tra `configuration/scope.rs`, `m02_wiki/mod.rs`, `object_registry.rs`, `archive.rs`, `n5_search/analyzer.rs` và DDL Chương để kiểm tính năng, vòng đời, phạm vi, bỏ dấu. Dùng bộ thử M3, M4 làm mẫu dựng kho. Đối chiếu SO_HUU, danh mục và mẫu PR.
-- **Đã xong** Tạo trọn bộ trong một giao dịch, sửa câu, giữ phiên bản và cờ đáp án cuối, quản lý vai, đóng/mở, lọc, Lưu trữ và khôi phục qua N1. So gửi lại theo chốt PR #530, giữ số lần lặp đáp án, gom cặp hồ sơ hiện hành và vai.
-- **Kiểm** 18/18 ca bảng xanh. Kiểm đầy đủ Rust, SQLite, hợp đồng, mọi `tools/check_*.py`, check/lint/format:check của app đạt. Kiểm nhanh 6/6. Sau đó thêm ca hồi quy đảo thứ tự theo PR, fmt, clippy và 26/26 ca M6 đạt.
-- **Còn mở** M6 trên main chưa có API. Lần chạy đầu dừng khi biên dịch, bản biên dịch được đầu tiên đã có các kiểm tra. Chưa có bằng chứng đỏ hành vi cho đủ 18 ca. Ca gửi lại đổi sang hồ sơ khác Truyện đỏ thật trên `6bc6462` rồi xanh. Chờ CI và duyệt độc lập.
-- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
-- **Câu hỏi cho chủ dự án** Với 18 ca thiếu bản chạy được trước khi thêm kiểm tra, chủ dự án yêu cầu bổ sung bằng chứng nào để nghiệm thu?
+- **Đã đọc 6/6 mục bước sửa + 6/6 mục phiếu**, 12/12 mục bước đầu và 1/1 Rust. Đọc thêm kiểu Timeline, chữ ký N1, N6, bộ bỏ dấu N5, kiểm Wiki M2 và DDL Chương để xác thực trong giao dịch. Tra bộ thử M3, M4 để dựng kho, riêng `m04_tl/tests/reader.rs` để tái hiện cảnh bị lọc bằng P-M22 thật.
+- **Đã xong** Tạo trọn bộ, so nội dung gửi lại, sửa câu, đáp án có phiên bản, vai, đóng/mở, lọc và Lưu trữ qua N1. Timeline bật phải tìm thấy cảnh trong thứ tự kể. Cảnh bị lọc báo `start_scene_id`, đặt sai Chương báo `start_chapter_id`. Cảnh chưa đặt hoặc Timeline tắt nhận Chương hợp lệ bên gọi gửi.
+- **Kiểm** `cargo test --lib filtered_scene_cannot_borrow_a_chapter` đỏ trên `88930c0` vì nhận Ok thay vì lỗi. Chương trình thử tạm gọi P-M22 thật xác nhận cảnh 3.2 chuyển cut, gửi Chương 4, trước sửa ghi cả hai dòng, sau sửa trả `input.invalid` và không ghi dòng nào. Đối chứng chưa đặt đạt. M6 xanh 28/28. [Bằng chứng 18 ca đỏ tái dựng và ca thứ tự tạo](https://github.com/nguyenvanhoang0/Lilikan/pull/530#issuecomment-7908602454) theo quyết định vòng 1. Bản đầu chưa có bằng chứng đỏ trực tiếp cho 18 ca. Đã kiểm toàn workspace Rust, SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm.
+- **Còn mở** Chờ CI của bản sửa và duyệt vòng 2.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không còn.

@@ -9,6 +9,7 @@ use wiki::*;
 struct Fixture {
     vault: Vault,
     _dir: TempDir,
+    filtered: Option<ScenePlanning>,
     timeline_off: bool,
     unplaced: bool,
     story: StoryId,
@@ -80,7 +81,7 @@ impl TimelineProvider<Transaction<'_>> for Fixture {
                 id: self.scene,
                 title: "3.2".into(),
                 summary: None,
-                planning: ScenePlanning::Written,
+                planning: self.filtered.unwrap_or(ScenePlanning::Written),
                 type_code: None,
                 lane_id: None,
             }],
@@ -90,8 +91,18 @@ impl TimelineProvider<Transaction<'_>> for Fixture {
     fn narrative_units(
         &self,
         _: &Transaction,
-        _: NarrativeUnitsRequest,
+        request: NarrativeUnitsRequest,
     ) -> Result<Vec<NarrativeUnit>, AppError> {
+        assert_eq!(request.context_id, self.context);
+        assert!(request.from_chapter_id.is_none() && request.to_chapter_id.is_none());
+        if self.filtered.is_some() {
+            return Ok(vec![NarrativeUnit {
+                index: 1.try_into().unwrap(),
+                kind: NarrativeUnitKind::Chapter,
+                chapter_id: Some(self.chapter),
+                scene_id: None,
+            }]);
+        }
         Ok(vec![NarrativeUnit {
             index: 1.try_into().unwrap(),
             kind: NarrativeUnitKind::Scene,
@@ -180,6 +191,7 @@ impl Fixture {
             foreign_scene: object("tl_scene", second.0),
             vault,
             _dir: dir,
+            filtered: None,
             timeline_off: false,
             unplaced: false,
             story,
@@ -237,12 +249,20 @@ impl Fixture {
         assert_eq!(e.code, "input.invalid");
         assert_eq!(e.fields.unwrap()[0].field, field);
         assert!(self.vault.read_object(r.op_id.0).unwrap().is_none());
+        assert_eq!(
+            get_proposition(&self.vault, self.context, r.op_id.0)
+                .unwrap_err()
+                .code,
+            "notfound.object"
+        );
     }
 }
 fn conflict(e: AppError, id: Uuid) {
     assert_eq!(e.code, "conflict.state");
     assert_eq!(e.detail, Some(id.to_string()));
 }
+
+// Nghiệm thu P-M40 ca 1.
 #[test]
 fn author_workflow() {
     let f = Fixture::new();
@@ -277,6 +297,8 @@ fn author_workflow() {
             .any(|a| a.text == "Dũng" && a.is_final)
     );
 }
+
+// Nghiệm thu P-M40 ca 2.
 #[test]
 fn duplicate() {
     let f = Fixture::new();
@@ -292,18 +314,24 @@ fn duplicate() {
         )
     }
 }
+
+// Nghiệm thu P-M40 ca 2b.
 #[test]
 fn accents() {
     let f = Fixture::new();
     f.create(&f.request()).unwrap();
     f.add("Ai làm vợ chậu cây?");
 }
+
+// Nghiệm thu P-M40 ca 3.
 #[test]
 fn archived_duplicate() {
     let f = Fixture::new();
     f.archive(f.add("X"), true).unwrap();
     f.add("X");
 }
+
+// Nghiệm thu P-M40 ca 4.
 #[test]
 fn wrong_scene() {
     let f = Fixture::new();
@@ -315,6 +343,8 @@ fn wrong_scene() {
         "start_scene_id",
     )
 }
+
+// Nghiệm thu P-M40 ca 5.
 #[test]
 fn chapter_required() {
     let f = Fixture::new();
@@ -327,6 +357,8 @@ fn chapter_required() {
         "start_chapter_id",
     )
 }
+
+// Nghiệm thu P-M40 ca 5b.
 #[test]
 fn mismatch() {
     let f = Fixture::new();
@@ -339,6 +371,8 @@ fn mismatch() {
         "start_chapter_id",
     )
 }
+
+// Nghiệm thu P-M40 ca 5c.
 #[test]
 fn scene_chapter() {
     let f = Fixture::new();
@@ -356,6 +390,8 @@ fn scene_chapter() {
         [id]
     );
 }
+
+// Nghiệm thu P-M40 ca 6.
 #[test]
 fn versions() {
     let f = Fixture::new();
@@ -381,6 +417,8 @@ fn versions() {
         3
     );
 }
+
+// Nghiệm thu P-M40 ca 6b.
 #[test]
 fn final_copied() {
     let f = Fixture::new();
@@ -401,6 +439,8 @@ fn final_copied() {
             .any(|x| x.version == 2 && x.is_final)
     );
 }
+
+// Nghiệm thu P-M40 ca 7.
 #[test]
 fn merged() {
     let f = Fixture::new();
@@ -409,6 +449,8 @@ fn merged() {
     let id = f.create(&r).unwrap();
     assert!(f.get(id).participants.contains(&(f.dung, "subject".into())));
 }
+
+// Nghiệm thu P-M40 ca 8.
 #[test]
 fn foreign() {
     let f = Fixture::new();
@@ -416,6 +458,8 @@ fn foreign() {
     r.participants[1].0 = f.foreign;
     f.invalid(r, "subject_id")
 }
+
+// Nghiệm thu P-M40 ca 9.
 #[test]
 fn retry() {
     let f = Fixture::new();
@@ -427,6 +471,8 @@ fn retry() {
     r.answers.pop();
     assert_eq!(f.create(&r).unwrap_err().code, "conflict.state");
 }
+
+// Nghiệm thu P-M40 ca 10.
 #[test]
 fn disabled() {
     let f = Fixture::new();
@@ -437,6 +483,8 @@ fn disabled() {
     assert_eq!(e.detail.as_deref(), Some("wiki.prop"));
     assert_eq!(f.list(Filter::default()), [id]);
 }
+
+// Nghiệm thu P-M40 ca 11.
 #[test]
 fn restore() {
     let f = Fixture::new();
@@ -448,6 +496,8 @@ fn restore() {
     assert_eq!(f.list(Filter::default()), [id]);
     assert_eq!(p, f.get(id));
 }
+
+// Nghiệm thu P-M40 ca 12.
 #[test]
 fn filters() {
     let f = Fixture::new();
@@ -486,6 +536,8 @@ fn filters() {
         [y]
     );
 }
+
+// Nghiệm thu P-M40 ca 13.
 #[test]
 fn restore_conflict() {
     let f = Fixture::new();
@@ -495,6 +547,8 @@ fn restore_conflict() {
     conflict(f.archive(x, false).unwrap_err(), y);
     assert_eq!(f.list(Filter::default()), [y]);
 }
+
+// Nghiệm thu P-M40 ca 14.
 #[test]
 fn edit_conflict() {
     let f = Fixture::new();
@@ -627,4 +681,48 @@ fn reordered_retry_preserves_multiplicity_and_resolved_roles() {
     r.answers.pop();
     conflict(f.create(&r).unwrap_err(), id);
     assert_eq!(f.get(id), initial);
+}
+
+// Nghiệm thu P-M40 B1: scene_get thấy cảnh nhưng thứ tự kể chỉ còn Chương.
+#[test]
+fn filtered_scene_cannot_borrow_a_chapter() {
+    let mut f = Fixture::new();
+    for planning in [ScenePlanning::Cut, ScenePlanning::Written] {
+        f.filtered = Some(planning);
+        for chapter in [f.other, f.chapter] {
+            f.invalid(
+                CreateProposition {
+                    start_scene_id: Some(f.scene),
+                    start_chapter_id: Some(chapter),
+                    ..f.request()
+                },
+                "start_scene_id",
+            );
+        }
+    }
+}
+
+// Nghiệm thu P-M40 ca 12: ID nhỏ hơn nhưng tạo muộn hơn phải đứng sau.
+#[test]
+fn creation_time_precedes_id() {
+    let f = Fixture::new();
+    let mut ids = [OpId::new(), OpId::new()];
+    ids.sort();
+    let create = |op_id, question: &str, now| {
+        create_proposition(
+            &f.vault,
+            &f,
+            &f,
+            &CreateProposition {
+                op_id,
+                question: question.into(),
+                ..f.request()
+            },
+            now,
+        )
+        .unwrap()
+    };
+    let later = create(ids[0], "Y", 3);
+    let earlier = create(ids[1], "X", 2);
+    assert_eq!(f.list(Filter::default()), [earlier, later]);
 }
