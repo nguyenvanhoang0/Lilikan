@@ -16,8 +16,8 @@
 | 1 | `docs/phieu/P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md` | Bất biến | 26–33 | 223 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 40–128 | 40–128 | 505 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 361–461 | 361–461 | 338 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 29–117 | 29–117 | 270 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 135–233 | 135–233 | 304 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 30–120 | 30–120 | 279 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 135–233 | 135–233 | 301 |
 
 ## Mục tiêu
 
@@ -75,19 +75,19 @@ Cài codec M1, M4, M9, M10 (P-M32, P-M35, P-M36, phiếu M10 nối tiếp); giao
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu + 5/5 mục phiếu, 5/5 mục tiếp tục và 1/1 mục Rust. Đọc thêm các đoạn tự duyệt trong `duyet-pr.md`, hợp đồng codec, biên lô ghi, đường công bố ảnh và fixture tiếp tục việc để đối chiếu Bảng ca. Mục lục phiếu đã cập nhật khoảng dòng sau khi sửa.
-- **Đã xong** `517c51f`. Xem trước và lô ghi đầu cùng so con theo codec và ID đích. Con khớp nhận `reuse` với 0 lần nạp, con chỉ có ở máy được giữ. Con khác gắn `child_records` vào UUID cha. Lượt chưa có quyết định dừng trước khi ghi dữ liệu nhập và công bố ảnh. Lấy gói truyền cả nhóm và ngữ cảnh P-A45, giữ máy bỏ qua cả nhóm. Đường dẫn đã khai dùng chung phép duyệt khi kiểm và Copy. Tiếp tục cùng `job_id` sau commit lô con giữ ID, đích lồng và biên nhận với một lần nạp.
-- **Kiểm** Mã cũ đỏ 7 lượt tại đúng điểm kiểm, ca 7 xanh hồi quy. Sau sửa 83/83 ca nhập gói đạt. Bộ Rust toàn workspace đạt 1.265 ca, 3 ca được đánh dấu bỏ qua. Các bộ kiểm SQLite, hợp đồng, `tools/check_*.py` và ba lệnh kiểm app đều đạt. [Đối chiếu ca đỏ](https://github.com/nguyenvanhoang0/Lilikan/pull/480#issuecomment-7887857636)
-- **Còn mở** P-M35 và P-M36 tiếp tục sau khi P-A46 được duyệt và gộp.
-- **Tiêu hao** 2 phiên thực hiện. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo.
+- **Đã đọc** 6/6 mục bước + 5/5 mục phiếu. Đọc góp ý mới nhất và các quyết định của chủ dự án. Đọc thêm P-A25 dòng 37–53 để đối chiếu căn cứ biên nhận. Đọc các đoạn biên nhận, bộ đọc gói và fixture P-A45 để lần theo dấu kê khai đã xác thực và điểm mở lại kho.
+- **Đã xong** `7cddc92`, sau rebase lên `c027742`. Xem trước và lô ghi đầu dùng chung phép tra biên nhận hoàn tất theo ID gói và SHA-256 của kê khai đã kiểm. Đích đã nhận phải còn là đầu hiện tại của đúng Doc và ngữ cảnh. Khi so con, chỉ trường phiên bản làm việc mà codec khai đi theo đầu này. Con khớp ghi `reuse` với 0 lần nạp. Con đã sửa hiện `child_records` ở cha và lượt nhập thiếu quyết định dừng trước ghi dữ liệu nghiệp vụ.
+- **Kiểm** `cargo test --locked -p lilikan-core --lib same_parent::cross_version` trên `1333541` đỏ đúng R1, R2 và xanh ở hai lượt hồi quy kề. Sau sửa, 89/89 ca nhập gói đạt, gồm ca mở lại cùng `job_id` của P-A45. Cargo fmt, Clippy, 1.314 ca Rust đạt và 3 ca bỏ qua theo cấu hình. Kiểm SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh kiểm app đều đạt.
+- **Còn mở** Kết quả duyệt và CI theo PR. P-M35, P-M36 tiếp tục sau khi gộp.
+- **Tiêu hao** 3 phiên thực hiện. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo.
 
 **Tự kiểm §4**
 
-1. Đã rà mọi quyết định hiện có trong phiếu và PR.
-2. Ca đỏ chạm đúng biên xem trước, lô ghi, dựng vùng tạm hoặc Copy. Ca tiếp tục đi qua commit lô con thật.
-3. Sửa ở phép so bản ghi và phép duyệt đường dẫn dùng chung.
-4. Bảy ca và bốn điều kiện xác nhận đều có kết quả kiểm.
+1. Đã rà các quyết định trên phiếu và PR, gồm chốt về biên nhận của P-A25.
+2. R1 đỏ ở lượt nhập mới và R2 đỏ ở xem trước sau sửa con. Hai ca đều mở lại kho với `job_id` mới.
+3. Sửa ở chỗ chọn đầu theo biên nhận và ánh xạ trường do codec khai.
+4. Đã kiểm đầu đích đổi, gói khác cùng chữ, cùng ID gói khác kê khai và việc tiếp tục cùng `job_id`.
 
 **Câu hỏi cho chủ dự án**
 
-Các câu hỏi về phạm vi `package/reader.rs` và con chỉ có ở máy đã được chốt trên PR. [Quyết định của TL](https://github.com/nguyenvanhoang0/Lilikan/pull/480#issuecomment-7887477008)
+Phạm vi và căn cứ biên nhận theo chốt của chủ dự án. [Quyết định vòng 1](https://github.com/nguyenvanhoang0/Lilikan/pull/480#issuecomment-7897413586)
