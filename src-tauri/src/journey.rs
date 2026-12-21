@@ -15,7 +15,7 @@ pub(crate) fn jour_session_list(
     req: JourSessionListReq,
 ) -> Result<JourSessionListRes, AppError> {
     let session = state.session()?;
-    commands::jour_session_list(&Journey::new(&session.vault, session.library_id), req)
+    commands::jour_session_list(&Journey::new(&session.vault, session.library_id()?), req)
 }
 
 #[tauri::command]
@@ -24,7 +24,7 @@ pub(crate) fn jour_note_list(
     req: JourNoteListReq,
 ) -> Result<JourNoteListRes, AppError> {
     let session = state.session()?;
-    commands::jour_note_list(&Journey::new(&session.vault, session.library_id), req)
+    commands::jour_note_list(&Journey::new(&session.vault, session.library_id()?), req)
 }
 
 #[tauri::command]
@@ -34,7 +34,7 @@ pub(crate) fn jour_note_add(
 ) -> Result<JourNoteAddRes, AppError> {
     let session = state.session()?;
     commands::jour_note_add(
-        &Journey::new(&session.vault, session.library_id),
+        &Journey::new(&session.vault, session.library_id()?),
         req,
         utc_now_ms()?,
     )
@@ -46,7 +46,7 @@ pub(crate) fn jour_note_edit(
     req: JourNoteEditReq,
 ) -> Result<JourNoteEditRes, AppError> {
     let session = state.session()?;
-    commands::jour_note_edit(&Journey::new(&session.vault, session.library_id), req)
+    commands::jour_note_edit(&Journey::new(&session.vault, session.library_id()?), req)
 }
 
 #[tauri::command]
@@ -55,7 +55,7 @@ pub(crate) fn jour_note_delete(
     req: JourNoteDeleteReq,
 ) -> Result<JourNoteDeleteRes, AppError> {
     let session = state.session()?;
-    commands::jour_note_delete(&Journey::new(&session.vault, session.library_id), req)
+    commands::jour_note_delete(&Journey::new(&session.vault, session.library_id()?), req)
 }
 
 #[tauri::command]
@@ -64,7 +64,7 @@ pub(crate) fn jour_milestone_list(
     req: JourMilestoneListReq,
 ) -> Result<JourMilestoneListRes, AppError> {
     let session = state.session()?;
-    commands::jour_milestone_list(&Journey::new(&session.vault, session.library_id), req)
+    commands::jour_milestone_list(&Journey::new(&session.vault, session.library_id()?), req)
 }
 
 #[tauri::command]
@@ -74,7 +74,7 @@ pub(crate) fn jour_milestone_create(
 ) -> Result<JourMilestoneCreateRes, AppError> {
     let session = state.session()?;
     commands::jour_milestone_create(
-        &Journey::new(&session.vault, session.library_id),
+        &Journey::new(&session.vault, session.library_id()?),
         req,
         utc_now_ms()?,
     )
@@ -86,7 +86,7 @@ pub(crate) fn jour_milestone_rename(
     req: JourMilestoneRenameReq,
 ) -> Result<JourMilestoneRenameRes, AppError> {
     let session = state.session()?;
-    commands::jour_milestone_rename(&Journey::new(&session.vault, session.library_id), req)
+    commands::jour_milestone_rename(&Journey::new(&session.vault, session.library_id()?), req)
 }
 
 #[tauri::command]
@@ -95,7 +95,7 @@ pub(crate) fn jour_milestone_reached_set(
     req: JourMilestoneReachedSetReq,
 ) -> Result<JourMilestoneReachedSetRes, AppError> {
     let session = state.session()?;
-    commands::jour_milestone_reached_set(&Journey::new(&session.vault, session.library_id), req)
+    commands::jour_milestone_reached_set(&Journey::new(&session.vault, session.library_id()?), req)
 }
 
 #[tauri::command]
@@ -104,7 +104,7 @@ pub(crate) fn jour_milestone_hidden_set(
     req: JourMilestoneHiddenSetReq,
 ) -> Result<JourMilestoneHiddenSetRes, AppError> {
     let session = state.session()?;
-    commands::jour_milestone_hidden_set(&Journey::new(&session.vault, session.library_id), req)
+    commands::jour_milestone_hidden_set(&Journey::new(&session.vault, session.library_id()?), req)
 }
 
 #[tauri::command]
@@ -113,7 +113,7 @@ pub(crate) fn jour_pin_list(
     req: JourPinListReq,
 ) -> Result<JourPinListRes, AppError> {
     let session = state.session()?;
-    commands::jour_pin_list(&Journey::new(&session.vault, session.library_id), req)
+    commands::jour_pin_list(&Journey::new(&session.vault, session.library_id()?), req)
 }
 
 #[tauri::command]
@@ -122,7 +122,7 @@ pub(crate) fn jour_pin_add(
     req: JourPinAddReq,
 ) -> Result<JourPinAddRes, AppError> {
     let session = state.session()?;
-    commands::jour_pin_add(&Journey::new(&session.vault, session.library_id), req)
+    commands::jour_pin_add(&Journey::new(&session.vault, session.library_id()?), req)
 }
 
 #[tauri::command]
@@ -131,7 +131,7 @@ pub(crate) fn jour_pin_remove(
     req: JourPinRemoveReq,
 ) -> Result<JourPinRemoveRes, AppError> {
     let session = state.session()?;
-    commands::jour_pin_remove(&Journey::new(&session.vault, session.library_id), req)
+    commands::jour_pin_remove(&Journey::new(&session.vault, session.library_id()?), req)
 }
 
 #[tauri::command]
@@ -140,5 +140,5 @@ pub(crate) fn jour_pin_sort(
     req: JourPinSortReq,
 ) -> Result<JourPinSortRes, AppError> {
     let session = state.session()?;
-    commands::jour_pin_sort(&Journey::new(&session.vault, session.library_id), req)
+    commands::jour_pin_sort(&Journey::new(&session.vault, session.library_id()?), req)
 }

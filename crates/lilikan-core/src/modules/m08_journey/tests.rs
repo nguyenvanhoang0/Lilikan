@@ -1013,3 +1013,37 @@ fn journey_append_pin() {
     assert_eq!(pins[1].sort, 1);
     assert_eq!(pins[0].milestone.milestone_id, a);
 }
+
+// Nghiệm thu P-B44: chặn cập nhật thứ hai khi ghim đầu đã đổi, cả hai phải trở về vị trí cũ.
+#[test]
+fn journey_sort_rolls_back_second_failure() {
+    let (_dir, vault) = open_vault();
+    let j = Journey::new(&vault, LIBRARY);
+    let [a, b] = ["one", "two"].map(|name| {
+        j.create_milestone(MilestoneScope::Personal, name, START)
+            .unwrap()
+    });
+    for id in [a, b] {
+        j.pin_milestone(id).unwrap();
+    }
+    let before = j.list_pinned_milestones().unwrap();
+    vault
+        .write(DbFile::Journal, |tx| {
+            tx.execute_batch(
+                "CREATE TRIGGER abort_second_sort AFTER UPDATE OF sort ON journey_pins
+         WHEN NEW.sort=1 AND (SELECT COUNT(*) FROM journey_pins WHERE sort=0)=1
+         BEGIN SELECT RAISE(ABORT, 'Interrupted second pin update'); END;",
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let result = super::commands::jour_pin_sort(
+        &j,
+        super::commands::JourPinSortReq {
+            op_id: OpId::new(),
+            milestone_ids: vec![b, a],
+        },
+    );
+    assert!(result.is_err());
+    assert_eq!(j.list_pinned_milestones().unwrap(), before);
+}

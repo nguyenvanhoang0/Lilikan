@@ -32,7 +32,7 @@ pub(crate) struct EditGrant {
 
 /// Kho đã mở và dịch vụ soạn thảo dùng chung cho các cửa sổ của tiến trình (MHT-05).
 pub(crate) struct Session {
-    pub(crate) library_id: LibraryId,
+    library_id: Option<LibraryId>,
     pub(crate) vault_id: Option<Uuid>,
     pub(crate) vault: Vault,
     pub(crate) editor: Editor,
@@ -42,6 +42,15 @@ pub(crate) struct Session {
 }
 
 impl Session {
+    // Kho trống có thể chỉ được N2 tạo Thư viện khi tạo Truyện đầu tiên.
+    pub(crate) fn library_id(&self) -> Result<LibraryId, AppError> {
+        if let Some(id) = self.library_id {
+            return Ok(id);
+        }
+        library_scope_id(&self.vault)?
+            .ok_or_else(|| AppError::new("notfound.object").with_detail("Library scope not found"))
+    }
+
     pub(crate) fn lock_grant(&self) -> Result<MutexGuard<'_, Option<EditGrant>>, AppError> {
         self.edit_grant
             .lock()

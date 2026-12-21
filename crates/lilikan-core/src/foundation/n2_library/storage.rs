@@ -164,10 +164,10 @@ pub(super) fn sort_key_between(
     Err(AppError::new("internal.bug").with_detail("Fractional sort key exhausted"))
 }
 
-/// Đọc Thư viện của kho đang mở. Thiếu phạm vi Thư viện trả `notfound.object`.
+/// Đọc Thư viện của kho đang mở. Kho trống chưa có Thư viện trả None, lỗi đọc theo Vault.
 pub fn library_scope_id(
     vault: &crate::foundation::n1_vault::storage::Vault,
-) -> Result<LibraryId, AppError> {
+) -> Result<Option<LibraryId>, AppError> {
     use crate::foundation::n1_vault::storage::DbFile;
     vault.read(DbFile::Workspace, |conn| {
         conn.query_row(
@@ -175,7 +175,7 @@ pub fn library_scope_id(
             [],
             |row| row.get(0).map(LibraryId::from_bytes),
         )
-        .optional()?
-        .ok_or_else(|| AppError::new("notfound.object").with_detail("Library scope not found"))
+        .optional()
+        .map_err(Into::into)
     })
 }

@@ -75,7 +75,7 @@ fn journey_ipc_flow() {
             &session.vault,
             CfgModuleSetReq {
                 op_id: OpId::new(),
-                target: ScopeTarget::Library(session.library_id),
+                target: ScopeTarget::Library(session.library_id().unwrap()),
                 change,
             },
             utc_now_ms().unwrap(),
