@@ -13,5 +13,5 @@ INSERT INTO act_daily_totals (day, scope_kind, active_min, words_added, words_re
 INSERT INTO journey_prefs (singleton, updated_utc_ms) VALUES (1, 1);
 INSERT INTO journey_goals VALUES (X'000000000000000000000000000000B2', 'words', 'story', X'00000000000000000000000000000010', 'week', 'active', 1);
 INSERT INTO journey_goal_periods VALUES (X'000000000000000000000000000000B2', 1, '2026-11-30', NULL, 7000, 0);
-INSERT INTO journey_session_notes VALUES (X'000000000000000000000000000000B1', 1, 'Xong cảnh cầu, mai viết đoạn bà kể', 1900000);
+INSERT INTO journey_session_notes (session_id, note_no, body, created_utc_ms) VALUES (X'000000000000000000000000000000B1', 1, 'Xong cảnh cầu, mai viết đoạn bà kể', 1900000);
 COMMIT;

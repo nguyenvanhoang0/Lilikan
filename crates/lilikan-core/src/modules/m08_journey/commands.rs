@@ -124,6 +124,7 @@ pub struct JourSessionListReq {
 pub struct JourSessionListRes {
     pub sessions: Vec<JourSession>,
 }
+
 /// Đọc phiên đã khép. Giữ lỗi đọc của kho và ca dùng.
 pub fn jour_session_list(
     j: &Journey<'_>,
@@ -174,6 +175,7 @@ pub struct JourNoteListReq {
 pub struct JourNoteListRes {
     pub notes: Vec<JourNote>,
 }
+
 /// Đọc ghi chú. Giữ lỗi đọc của kho và ca dùng.
 pub fn jour_note_list(j: &Journey<'_>, req: JourNoteListReq) -> Result<JourNoteListRes, AppError> {
     Ok(JourNoteListRes {
@@ -204,6 +206,7 @@ pub struct JourNoteAddReq {
 pub struct JourNoteAddRes {
     pub note_no: i64,
 }
+
 /// Thêm ghi chú một lần. Khi tắt trả `conflict.state`, giữ nguyên lỗi ca dùng.
 pub fn jour_note_add(
     j: &Journey<'_>,
@@ -229,6 +232,7 @@ pub struct JourNoteEditReq {
 #[derive(Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct JourNoteEditRes {}
+
 /// Sửa ghi chú. Khi tắt trả `conflict.state`, giữ nguyên lỗi ca dùng.
 pub fn jour_note_edit(j: &Journey<'_>, req: JourNoteEditReq) -> Result<JourNoteEditRes, AppError> {
     j.edit_session_note(req.session_id, req.note_no, &req.body)?;
@@ -248,6 +252,7 @@ pub struct JourNoteDeleteReq {
 #[derive(Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct JourNoteDeleteRes {}
+
 /// Xóa ghi chú. Khi tắt trả `conflict.state`, giữ nguyên lỗi ca dùng.
 pub fn jour_note_delete(
     j: &Journey<'_>,
@@ -270,6 +275,7 @@ pub struct JourMilestoneListReq {
 pub struct JourMilestoneListRes {
     pub milestones: Vec<JourMilestone>,
 }
+
 /// Lọc cột mốc kể cả mục ẩn. Giữ lỗi đọc của kho và ca dùng.
 pub fn jour_milestone_list(
     j: &Journey<'_>,
@@ -304,6 +310,7 @@ pub struct JourMilestoneCreateReq {
 pub struct JourMilestoneCreateRes {
     pub milestone_id: Uuid,
 }
+
 /// Tạo cột mốc theo mã thao tác. Khi tắt trả `conflict.state`, giữ nguyên lỗi ca dùng.
 pub fn jour_milestone_create(
     j: &Journey<'_>,
@@ -332,6 +339,7 @@ pub struct JourMilestoneRenameReq {
 #[derive(Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct JourMilestoneRenameRes {}
+
 /// Đổi tên cột mốc. Khi tắt trả `conflict.state`, giữ nguyên lỗi ca dùng.
 pub fn jour_milestone_rename(
     j: &Journey<'_>,
@@ -354,6 +362,7 @@ pub struct JourMilestoneReachedSetReq {
 #[derive(Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct JourMilestoneReachedSetRes {}
+
 /// Đặt hoặc bỏ ngày đạt. Khi tắt trả `conflict.state`, giữ nguyên lỗi ca dùng.
 pub fn jour_milestone_reached_set(
     j: &Journey<'_>,
@@ -376,6 +385,7 @@ pub struct JourMilestoneHiddenSetReq {
 #[derive(Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct JourMilestoneHiddenSetRes {}
+
 /// Ẩn hoặc hiện cột mốc. Khi tắt trả `conflict.state`, giữ nguyên lỗi ca dùng.
 pub fn jour_milestone_hidden_set(
     j: &Journey<'_>,
@@ -396,6 +406,7 @@ pub struct JourPinListReq {}
 pub struct JourPinListRes {
     pub pins: Vec<JourPin>,
 }
+
 /// Đọc thứ tự ghim. Giữ lỗi đọc của kho và ca dùng.
 pub fn jour_pin_list(j: &Journey<'_>, _req: JourPinListReq) -> Result<JourPinListRes, AppError> {
     Ok(JourPinListRes {
@@ -422,6 +433,7 @@ pub struct JourPinAddReq {
 #[derive(Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct JourPinAddRes {}
+
 /// Ghim cột mốc. Khi tắt trả `conflict.state`, giữ nguyên lỗi ca dùng.
 pub fn jour_pin_add(j: &Journey<'_>, req: JourPinAddReq) -> Result<JourPinAddRes, AppError> {
     j.pin_milestone(req.milestone_id)?;
@@ -440,6 +452,7 @@ pub struct JourPinRemoveReq {
 #[derive(Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct JourPinRemoveRes {}
+
 /// Gỡ ghim. Khi tắt trả `conflict.state`, giữ nguyên lỗi ca dùng.
 pub fn jour_pin_remove(
     j: &Journey<'_>,
@@ -461,15 +474,28 @@ pub struct JourPinSortReq {
 #[derive(Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct JourPinSortRes {}
+
 /// Sắp toàn bộ ghim đang hiện. Khi tắt trả `conflict.state`, giữ nguyên lỗi ca dùng.
 pub fn jour_pin_sort(j: &Journey<'_>, req: JourPinSortReq) -> Result<JourPinSortRes, AppError> {
-    j.write(|tx|{
- // Danh sách giao diện chỉ chứa ghim đang hiện. Giữ nguyên ghim ẩn.
- let mut stmt=tx.prepare("SELECT target_id FROM journey_pins JOIN journey_milestones ON milestone_id=target_id WHERE pin_kind='milestone' AND hidden=0")?;
- let mut ids=stmt.query_map([],|row|uuid_column(row,0))?.collect::<Result<HashSet<_>,_>>()?;
- if ids.len()!=req.milestone_ids.len() || !req.milestone_ids.iter().all(|id|ids.remove(id)){return Err(AppError::new("conflict.state"));}
- for (sort,id) in (0_i64..).zip(req.milestone_ids){Journey::set_pin_sort(tx,id,sort)?;}
- Ok(())
- })?;
+    j.write(|tx| {
+        // Danh sách giao diện chỉ chứa ghim đang hiện. Giữ nguyên ghim ẩn.
+        let mut stmt = tx.prepare(
+            "SELECT p.target_id FROM journey_pins AS p
+             JOIN journey_milestones AS m ON m.milestone_id = p.target_id
+             WHERE p.pin_kind = 'milestone' AND m.hidden = 0",
+        )?;
+        let mut ids = stmt
+            .query_map([], |row| uuid_column(row, 0))?
+            .collect::<Result<HashSet<_>, _>>()?;
+        if ids.len() != req.milestone_ids.len()
+            || !req.milestone_ids.iter().all(|id| ids.remove(id))
+        {
+            return Err(AppError::new("conflict.state"));
+        }
+        for (sort, id) in (0_i64..).zip(req.milestone_ids) {
+            Journey::set_pin_sort(tx, id, sort)?;
+        }
+        Ok(())
+    })?;
     Ok(JourPinSortRes {})
 }

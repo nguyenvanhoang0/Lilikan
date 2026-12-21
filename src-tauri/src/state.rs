@@ -8,9 +8,10 @@ use std::{
 };
 
 use lilikan_core::{
-    common::{UtcMs, error::AppError},
+    common::{UtcMs, error::AppError, id::LibraryId},
     foundation::{
         n1_vault::storage::Vault,
+        n2_library::library_scope_id,
         n3_editor::{DocTarget, Editor},
         n6_framework::diagnostics::{Recorder, RunOutcome, previous_run_outcome},
     },
@@ -31,6 +32,7 @@ pub(crate) struct EditGrant {
 
 /// Kho đã mở và dịch vụ soạn thảo dùng chung cho các cửa sổ của tiến trình (MHT-05).
 pub(crate) struct Session {
+    pub(crate) library_id: LibraryId,
     pub(crate) vault_id: Option<Uuid>,
     pub(crate) vault: Vault,
     pub(crate) editor: Editor,
@@ -109,6 +111,7 @@ impl AppState {
             .as_ref()
             .is_none_or(|current| current.vault_id != vault_id)
         {
+            let library_id = library_scope_id(&vault)?;
             // Đóng nhật ký của kho cũ trước khi mở nhật ký của kho mới.
             if let Some(journal) = session.take().as_ref().and_then(|old| old.journal.as_ref()) {
                 journal.close();
@@ -118,6 +121,7 @@ impl AppState {
                 .journal_timing
                 .and_then(|timing| Journal::start(&editor, &vault, self.clock, timing));
             *session = Some(Arc::new(Session {
+                library_id,
                 vault_id,
                 editor,
                 vault,

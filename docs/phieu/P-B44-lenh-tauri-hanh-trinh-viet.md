@@ -50,15 +50,15 @@ MHT-02, MHT-04 (ngày theo múi giờ), MHT-06 (gửi lại).
 ## Tiến độ
 
 - [x] Hàm lệnh và kiểu ở `commands.rs`, kiểu TS sinh
-- [ ] Mười bốn lệnh ở adapter
+- [x] Mười bốn lệnh ở adapter
 - [ ] Bộ thử adapter, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu chạy qua lệnh, kết quả khớp ca dùng lõi.
-- [ ] Mỗi lệnh có một ca thành công và một ca lỗi đi nguyên mã lõi.
-- [ ] Gửi lại `jour_note_add`, `jour_milestone_create` cùng `op_id`: một ghi chú, một cột mốc.
-- [ ] Hành trình tắt: lệnh ghi trả `conflict.state`, lệnh đọc vẫn chạy.
+- [x] Ca ở Mục tiêu chạy qua lệnh, kết quả khớp ca dùng lõi.
+- [x] Mỗi lệnh có một ca thành công và một ca lỗi đi nguyên mã lõi.
+- [x] Gửi lại `jour_note_add`, `jour_milestone_create` cùng `op_id`: một ghi chú, một cột mốc.
+- [x] Hành trình tắt: lệnh ghi trả `conflict.state`, lệnh đọc vẫn chạy.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
