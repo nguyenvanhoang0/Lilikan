@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-18 11:20 (UTC+07:00)
 - **Ảnh hưởng đến** `modules/m10_tr/`, lệnh Đối chiếu bản dịch (P-B45), giao diện (P-B50).
-- **Bản sửa của** Không có. Dự kiến đợt 3 (7F bước 3), viết 18/12 sau khi P-M19 gộp. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#450](https://github.com/nguyenvanhoang0/Lilikan/pull/450), chủ dự án đồng ý 11:58 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo báo cáo định kì 02:30: cha của `tr_term`, `tr_context_package` khi nhập lại, thêm P-A46 vào Cần có trước.
+- **Bản sửa của** Không có. Dự kiến đợt 3 (7F bước 3), viết 18/12 sau khi P-M19 gộp. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#450](https://github.com/nguyenvanhoang0/Lilikan/pull/450), chủ dự án đồng ý 11:58 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo báo cáo định kì 02:30: cha của `tr_term`, `tr_context_package` khi nhập lại, thêm P-A46 vào Cần có trước. Sửa 21/12 theo mô phỏng #509: chọn tên dịch theo thứ tự `name_text`, vì `wiki_names` không có `position`.
 
 - **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md) (codec `m10_tr`), [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) (trường lồng) ([P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md) đã gộp, [P-M33](P-M33-wiki-v1-ho-so-lien-ket-trong-doc.md), [P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) đã gộp); **Mở khóa** P-B50 (dự kiến)
@@ -43,7 +43,7 @@ Người dịch Truyện A (vi → en) có bảng thuật ngữ: «Kiếm Tâm»
 - **Lưu trên DDL hiện có (không migration):** siêu dữ liệu gói (`doc_id`, `revision_id`, `target_lang`, ghi chú phạm vi) ở `reveal_limit` JSON; trích đoạn bản văn dùng `item_kind = "excerpt"` (TL thêm vào danh mục 20/12), đoạn đã chốt ở `approved_snapshot`. Trường phụ của thuật ngữ (cách đọc, nghĩa, ví dụ) tạm ghi ở `note`.
 - **Nguồn của từng loại mục** (sửa 20/12 19:26; `tr_context_items` có khóa ngoại `(source_id, source_kind)` tới `objects`): `profile` nguồn là hồ sơ (`source_kind = 'wiki_profile'`); `excerpt` nguồn là Doc, `approved_snapshot = {"text", "range"}`; `scene_note` nguồn là cảnh; `term`, `free` để `source_id`, `source_kind` là `NULL`, `term_id` (nếu có) ghi trong `approved_snapshot` (`tr_terms` không có dòng `objects`). `reference_targets` của bản ghi `tr_context_package` khai trường lồng `items[].source_id` theo P-A46, để Copy đổi đúng ID (cách khai loại của trường này chờ chủ dự án chốt, báo cáo định kì 02:30).
 - **Cha khi nhập lại** (P-A45, sửa 21/12): bản ghi `tr_context_package` khai `import_parent` là Doc ghi trong `reveal_limit` (`doc_id`); bản ghi `tr_term` khai cha là Truyện của `scope_id`. Cha lấy bản gói thì gói ngữ cảnh, thuật ngữ chỉ có ở máy của cha đó được thay theo gói trong cùng giao dịch (`load_import`); giữ bản máy thì bỏ bản ghi của gói.
-- **Wiki tắt, hồ sơ Lưu trữ:** gợi ý trả `[]` kèm cờ `wiki_off`, bỏ mục gắn hồ sơ, vẫn giữ thuật ngữ không gắn hồ sơ; gói đã xuất luôn đọc lại `approved_snapshot`. Hồ sơ có nhiều tên `translated` đã xác nhận cùng ngôn ngữ: lấy tên `position` nhỏ nhất, các tên còn lại hiện ở xem trước.
+- **Wiki tắt, hồ sơ Lưu trữ:** gợi ý trả `[]` kèm cờ `wiki_off`, bỏ mục gắn hồ sơ, vẫn giữ thuật ngữ không gắn hồ sơ; gói đã xuất luôn đọc lại `approved_snapshot`. Hồ sơ có nhiều tên `translated` đã xác nhận cùng ngôn ngữ: lấy tên đầu theo thứ tự `ProfileCard.names` của `wiki.v1` (`name_text` tăng dần, như `wiki_reader.rs`), các tên còn lại hiện ở xem trước; `wiki_names` không có cột `position` (sửa 21/12, mô phỏng #509).
 
 ## Miền hỗ trợ
 
@@ -70,7 +70,7 @@ MHT-02, MHT-05.
 - [ ] Nhập lại chính gói sao lưu của Truyện vào kho đang có, sau khi ở máy đã sửa một thuật ngữ: chọn «Lấy bản gói» cho Truyện thì thuật ngữ theo gói; «Giữ bản máy» thì giữ bản máy; không trùng ID, không vỡ chỉ mục.
 - [ ] `lang.term` tắt ở Truyện: thêm, sửa, duyệt thuật ngữ trả `module.off`; đọc vẫn được.
 - [ ] `lang.pair` tắt: tạo, chốt gói trả `module.off`; mở lại gói đã xuất vẫn đọc được `approved_snapshot`.
-- [ ] Hồ sơ có hai tên `translated` đã xác nhận cùng ngôn ngữ: dùng tên `position` nhỏ nhất, xem trước hiện tên còn lại.
+- [ ] Hồ sơ có hai tên `translated` đã xác nhận cùng ngôn ngữ («Hanh», «Hạnh Nhi»): dùng tên đứng đầu theo `name_text`, xem trước hiện tên còn lại.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
