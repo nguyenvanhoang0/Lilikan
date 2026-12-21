@@ -270,6 +270,30 @@ fn exports_a_chapter_and_reuses_the_same_job() {
         assert_eq!(status["item_count"], 1);
         assert_eq!(std::fs::read_dir(&output).unwrap().count(), 1);
     }
+    let file = std::fs::read_dir(&output)
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    let original = std::fs::read(&file).unwrap();
+    std::fs::write(&file, b"edited").unwrap();
+    let mut retry = request;
+    let conflict = Uuid::new_v4();
+    retry["op_id"] = json!(conflict);
+    app.call("vault_export", retry.clone());
+    assert_eq!(finish(&app, conflict)["error"]["code"], "conflict.state");
+    assert_eq!(std::fs::read(&file).unwrap(), b"edited");
+    retry["replace_existing"] = json!(true);
+    assert_eq!(
+        app.invoke("vault_export", retry.clone()).unwrap_err()["code"],
+        "conflict.state"
+    );
+    let replacement = Uuid::new_v4();
+    retry["op_id"] = json!(replacement);
+    app.call("vault_export", retry);
+    assert_eq!(finish(&app, replacement)["phase"], "done");
+    assert_eq!(std::fs::read(file).unwrap(), original);
 }
 
 #[test]
@@ -359,8 +383,8 @@ fn preview_and_import_errors_follow_job_assignment() {
 }
 
 #[test]
-fn rejects_zip_import_before_assigning_a_job() {
-    // Nghiệm thu P-B24: tệp ZIP gửi thẳng chỉ được chuyển cho bộ kiểm xem trước.
+fn rejects_corrupt_zip_at_preview_and_in_background() {
+    // Nghiệm thu P-B24: ZIP hỏng trả cùng mã khi xem trước và khi nhập trong nền.
     let root = tempfile::tempdir().unwrap();
     let folder = root.path().join("vault");
     std::fs::create_dir(&folder).unwrap();
@@ -378,20 +402,12 @@ fn rejects_zip_import_before_assigning_a_job() {
             )
             .unwrap_err();
         assert_eq!(preview["code"], "io.unreadable");
-        let error = app
-            .invoke(
-                "vault_import",
-                json!({"op_id": job_id, "package_path": archive,
-                    "decisions": {}, "allow_partial": false}),
-            )
-            .unwrap_err();
-        assert_eq!(error["code"], "input.invalid");
-        assert!(!error["retry"].as_bool().unwrap());
-        assert!(error["detail"].as_str().unwrap().contains("ZIP"));
-        let unassigned = app
-            .invoke("vault_job_status", json!({"job_id": job_id}))
-            .unwrap_err();
-        assert_eq!(unassigned["code"], "notfound.object");
+        app.call(
+            "vault_import",
+            json!({"op_id":job_id,"package_path":archive,"decisions":{},"allow_partial":false}),
+        );
+        let failed = finish(&app, job_id);
+        assert_eq!(failed["error"]["code"], preview["code"], "{failed}");
     }
 }
 
@@ -446,10 +462,56 @@ fn previews_and_imports_a_story_package() {
     assert_eq!(matched["can_reuse"], false);
     assert!(matched["conflict"].is_null());
 
-    // Đuôi tên không đổi loại của thư mục gói mà tác giả chọn.
-    let picked = root.path().join("thư-mục-gói.zip");
-    std::fs::rename(package.directory, &picked).unwrap();
-    let target = Harness::with_picker(&root.path().join("target-data"), Some(picked));
+    // Mô phỏng gói v2 trước P-A38 và tính lại hash từng lô trước khi nén.
+    let picked = root.path().join("gói.zip");
+    let archive = std::process::Command::new(if cfg!(windows) { "python" } else { "python3" })
+        .args([
+            "-c",
+            r#"from pathlib import Path
+import hashlib, json, sys, zipfile
+manifest = Path("manifest.json")
+data = json.loads(manifest.read_bytes())
+for entry in data["files"]:
+    if entry["kind"] != "records":
+        continue
+    path = Path(entry["path"])
+    rows = [json.loads(line) for line in path.read_bytes().splitlines()]
+    for row in rows:
+        if row["kind"] == "doc_revision":
+            row.pop("write_seq", None)
+    batch = "".join(json.dumps(row, separators=(",", ":")) + "\n" for row in rows).encode()
+    path.write_bytes(batch)
+    entry.update(bytes=len(batch), sha256=hashlib.sha256(batch).hexdigest())
+manifest.write_text(json.dumps(data), encoding="utf-8")
+with zipfile.ZipFile(sys.argv[1], "x") as archive:
+    for path in Path(".").rglob("*"):
+        if path.is_file():
+            archive.write(path, path.as_posix())"#,
+        ])
+        .arg(&picked)
+        .current_dir(&package.directory)
+        .status()
+        .unwrap();
+    assert!(archive.success());
+    let restored_folder = root.path().join("restored");
+    std::fs::create_dir(&restored_folder).unwrap();
+    let restored = Harness::with_picker(&root.path().join("restored-data"), None);
+    let restore_id = Uuid::new_v4();
+    let request = json!({"op_id":restore_id,"package_directory":package.directory,"vault_folder":restored_folder});
+    let accepted = restored.call("vault_backup_restore", request.clone());
+    assert_eq!(accepted.get("diagnostic"), Some(&serde_json::Value::Null));
+    let outcome = finish(&restored, restore_id);
+    assert_eq!(
+        outcome["receipt"]["diagnostic"], "legacy_revision_order",
+        "{outcome}"
+    );
+    let repeated = restored.call("vault_backup_restore", request);
+    assert_eq!(repeated["diagnostic"], "legacy_revision_order");
+    assert_eq!(finish(&restored, restore_id)["phase"], "done");
+    let target = Harness::start(
+        AppState::new(root.path().join("target-data"), Box::new(|| None), None)
+            .with_zip_picker(Box::new(move || Some(picked.clone()))),
+    );
     assert_eq!(
         target.call(
             "vault_open",
@@ -474,6 +536,17 @@ fn previews_and_imports_a_story_package() {
     assert_eq!(submission["job_id"], job_id.to_string());
     let status = finish(&target, job_id);
     assert_eq!(status["phase"], "done", "{status}");
+    assert_eq!(
+        status["receipt"]["diagnostic"], "legacy_revision_order",
+        "{status}"
+    );
+    target.call(
+        "vault_import",
+        json!({"op_id":job_id,"package_path":null,"decisions":{},"allow_partial":false}),
+    );
+    let repeated = finish(&target, job_id);
+    assert_eq!(repeated["phase"], "done", "{repeated}");
+    assert_eq!(repeated["item_count"], status["item_count"]);
     let imported = target.call("lib_story_get", json!({"story_id": story_id}));
     assert_eq!(imported["story"]["story_id"], story["story_id"]);
     assert_eq!(imported["chapter_count"], 1);
@@ -752,8 +825,7 @@ fn backup_now_and_list_share_the_published_generation() {
     std::fs::create_dir(&destination).unwrap();
     let app = Harness::with_picker(&root.path().join("data"), Some(folder));
     let opened = app.open_vault();
-    let list_req = json!({"destination": destination, "scope": {"kind": "library"},
-        "policy_version": 1, "config_version": 1});
+    let list_req = json!({"destination": destination, "scope": {"kind": "library"}});
     let initial = app.call("vault_backup_list", list_req.clone());
     assert_eq!(initial["state"], "pending");
     assert!(initial["coverage"].is_null());
@@ -770,6 +842,7 @@ fn backup_now_and_list_share_the_published_generation() {
         let listed = app.call("vault_backup_list", list_req.clone());
         assert_eq!(listed["state"], "up_to_date");
         assert_eq!(listed["generations"].as_array().unwrap().len(), 1);
+        assert!(listed["generations"][0]["published_utc_ms"].is_i64());
         assert_eq!(listed["generations"][0], done["receipt"]);
         assert_eq!(listed["coverage"]["generation_id"], done["receipt"]["id"]);
         assert_eq!(listed["coverage"]["source_vault_id"], opened["vault_id"]);

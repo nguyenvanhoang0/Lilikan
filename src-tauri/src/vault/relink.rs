@@ -4,9 +4,7 @@ use std::path::Path;
 
 use lilikan_core::{
     common::{clock::SystemClock, error::AppError, id::OpId},
-    foundation::n1_vault::{
-        backup::Backup, package::CodecRegistry, rebuild::vault_folder_relink, storage::Vault,
-    },
+    foundation::n1_vault::{backup::Backup, rebuild::vault_folder_relink, storage::Vault},
 };
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -29,7 +27,7 @@ pub(crate) fn relink(
     path: &Path,
 ) -> Result<Uuid, AppError> {
     let folder = registry_key(&utf8(path)?)?;
-    let codecs = CodecRegistry::default();
+    let (codecs, _) = crate::backup::package_codecs()?;
     let clock = SystemClock::default();
     let package_id = Backup::new(vault, &clock)
         .published_library_manifest(Path::new(&folder), &codecs)?

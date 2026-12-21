@@ -34,8 +34,8 @@ mod activity;
 // Đóng và đọc kết cục sự cố cửa sổ (P-B16).
 mod incident;
 
-mod search;
 mod package_jobs;
+mod search;
 pub(crate) use package_jobs::finish;
 
 #[cfg(windows)]

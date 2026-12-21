@@ -9,7 +9,9 @@ use lilikan_core::{
     foundation::{
         n1_vault::{
             jobs::{JobBatch, JobPhase, JobRequest, JobStatus},
-            package::{CodecRegistry, RestoreCodecRegistry},
+            package::{
+                CodecRegistry, PackageCodec, PackageDiagnostic, RestoreCodec, RestoreCodecRegistry,
+            },
             rebuild::{
                 self, RebuildFolderRequest, RestoreRegistry, RestoreVaultRequest, RestoredVault,
             },
@@ -30,6 +32,31 @@ use crate::{
     vault::{relink, restore::RegistryRestore},
 };
 
+/// Mỗi codec phải có mặt ở cả đường chụp và đường nạp gói.
+pub(crate) fn package_codecs()
+-> Result<(CodecRegistry<'static>, RestoreCodecRegistry<'static>), AppError> {
+    use lilikan_core::modules::m02_wiki::{LegacyWikiCodec, WikiPackageCodec};
+    let mut capture = CodecRegistry::default();
+    let mut restore = RestoreCodecRegistry::default();
+    fn register<T: PackageCodec + RestoreCodec>(
+        capture: &mut CodecRegistry<'static>,
+        restore: &mut RestoreCodecRegistry<'static>,
+        codec: &'static T,
+    ) -> Result<(), AppError> {
+        capture.register(codec)?;
+        restore.register(codec)
+    }
+    register(&mut capture, &mut restore, &WikiPackageCodec)?;
+    register(&mut capture, &mut restore, &LegacyWikiCodec)?;
+    Ok((capture, restore))
+}
+
+pub(crate) fn diagnostic_key(diagnostic: PackageDiagnostic) -> &'static str {
+    match diagnostic {
+        PackageDiagnostic::LegacyRevisionOrder => "legacy_revision_order",
+    }
+}
+
 #[derive(Deserialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) struct VaultBackupRestoreReq {
@@ -39,9 +66,15 @@ pub(crate) struct VaultBackupRestoreReq {
 }
 
 #[derive(Serialize)]
-#[serde(transparent)]
+#[serde(tag = "status", rename_all = "snake_case")]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
-pub(crate) struct VaultBackupRestoreRes(JobSubmission);
+pub(crate) enum VaultBackupRestoreRes {
+    Accepted {
+        job_id: Uuid,
+        diagnostic: Option<String>,
+    },
+    Cancelled,
+}
 
 /// Nhận việc dựng kho mới. C13 chỉ khởi động sau khi A17 đã công bố mục kho.
 #[tauri::command(async)]
@@ -50,14 +83,16 @@ pub(crate) fn vault_backup_restore(
     req: VaultBackupRestoreReq,
 ) -> Result<VaultBackupRestoreRes, AppError> {
     let Some(source) = choose_path(req.package_directory, || state.pick_folder())? else {
-        return Ok(VaultBackupRestoreRes(JobSubmission::Cancelled));
+        return Ok(VaultBackupRestoreRes::Cancelled);
     };
     let Some(destination) = choose_path(req.vault_folder, || state.pick_folder())? else {
-        return Ok(VaultBackupRestoreRes(JobSubmission::Cancelled));
+        return Ok(VaultBackupRestoreRes::Cancelled);
     };
     let job_id = req.op_id.0;
     let data = state.data_directory().clone();
     let identity = json!(["vault_backup_restore", source, destination]);
+    // Lượt đầu trả ID ngay. Khi gửi lại, có thể đã có chẩn đoán từ lần hoàn tất trước.
+    let diagnostic = state.jobs.restore_diagnostic(job_id)?;
     let jobs = state.jobs.clone();
     state.jobs.start(
         job_id,
@@ -67,7 +102,7 @@ pub(crate) fn vault_backup_restore(
         || Ok(()),
         move |_| run_restore(&data, &source, &destination, &jobs, job_id),
     )?;
-    Ok(VaultBackupRestoreRes(JobSubmission::Accepted { job_id }))
+    Ok(VaultBackupRestoreRes::Accepted { job_id, diagnostic })
 }
 
 fn run_restore(
@@ -115,6 +150,7 @@ fn run_restore(
             "vault_id": restored.vault_id,
             "vault_folder": folder,
             "unsupported_codecs": restored.unsupported_codecs,
+            "diagnostic": restored.diagnostic.map(diagnostic_key),
             "search_job_id": search_job_id,
         })),
     })
@@ -125,8 +161,7 @@ fn restore_then_search(
     registry: &dyn RestoreRegistry,
     start_search: impl FnOnce(Uuid) -> Result<Option<Uuid>, AppError>,
 ) -> Result<(RestoredVault, Option<Uuid>), AppError> {
-    let restored =
-        rebuild::vault_backup_restore(request, &RestoreCodecRegistry::default(), registry)?;
+    let restored = rebuild::vault_backup_restore(request, &package_codecs()?.1, registry)?;
     let search_job_id = start_search(restored.vault_id)?;
     Ok((restored, search_job_id))
 }
@@ -224,7 +259,7 @@ pub(crate) fn vault_rebuild_folder(
                     policy_version: req.policy_version,
                     config_version: req.config_version,
                 },
-                &CodecRegistry::default(),
+                &package_codecs()?.0,
             )?;
             Ok(json!({ "vault_id": manifest.vault_id }))
         },

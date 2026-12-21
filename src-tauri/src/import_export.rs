@@ -10,7 +10,7 @@ use lilikan_core::{
     foundation::n1_vault::{
         export::{ExportScope, MarkdownExportRequest},
         import::{self, ImportDecision, ImportRequest},
-        package::{CodecRegistry, ExternalEndpoint, RestoreCodecRegistry},
+        package::ExternalEndpoint,
     },
 };
 use serde::{Deserialize, Serialize};
@@ -46,6 +46,8 @@ pub(crate) struct VaultExportReq {
     context_id: Option<ContextId>,
     scope: VaultExportScope,
     include_archived: bool,
+    #[serde(default)]
+    replace_existing: bool,
     directory: Option<String>,
 }
 
@@ -73,7 +75,8 @@ pub(crate) fn vault_export(
         req.story_id,
         req.context_id,
         req.scope,
-        req.include_archived
+        req.include_archived,
+        req.replace_existing
     ]);
     let request = MarkdownExportRequest {
         job_id,
@@ -81,6 +84,7 @@ pub(crate) fn vault_export(
         context_id: req.context_id,
         scope: req.scope.into(),
         include_archived: req.include_archived,
+        replace_existing: req.replace_existing,
         directory,
     };
     state.jobs.start(
@@ -162,11 +166,12 @@ pub(crate) fn vault_import_preview(
     state: State<'_, AppState>,
     req: VaultImportPreviewReq,
 ) -> Result<VaultImportPreviewRes, AppError> {
-    let Some(source) = choose_path(req.package_path, || state.pick_folder())? else {
+    let Some(source) = choose_path(req.package_path, || state.pick_zip())? else {
         return Ok(VaultImportPreviewRes::Cancelled);
     };
+    let (codecs, restore) = crate::backup::package_codecs()?;
     let preview =
-        import::vault_import_preview(&state.session()?.vault, &source, &CodecRegistry::default())?;
+        import::vault_import_preview(&state.session()?.vault, &source, &codecs, &restore)?;
     Ok(VaultImportPreviewRes::Ready {
         job_id: req.op_id.0,
         scope: preview.scope.into(),
@@ -215,24 +220,14 @@ pub(crate) struct VaultImportReq {
 pub(crate) struct VaultImportRes(JobSubmission);
 
 /// Dựng vùng tạm và nhập qua lõi, dùng cùng ID việc khi gửi lại.
-/// Tệp ZIP trả `input.invalid` trước khi cấp việc tới khi có vùng tạm P-A36.
 #[tauri::command(async)]
 pub(crate) fn vault_import(
     state: State<'_, AppState>,
     req: VaultImportReq,
 ) -> Result<VaultImportRes, AppError> {
-    let Some(source) = choose_path(req.package_path, || state.pick_folder())? else {
+    let Some(source) = choose_path(req.package_path, || state.pick_zip())? else {
         return Ok(VaultImportRes(JobSubmission::Cancelled));
     };
-    if source
-        .extension()
-        .is_some_and(|extension| extension.eq_ignore_ascii_case("zip"))
-        && !source.is_dir()
-    {
-        return Err(AppError::new("input.invalid").with_detail(
-            "ZIP packages can only be previewed. Import a package directory instead.",
-        ));
-    }
     let job_id = req.op_id.0;
     let session = state.session()?;
     let vault = session.vault.clone();
@@ -258,9 +253,23 @@ pub(crate) fn vault_import(
         true,
         || Ok(()),
         move |cancel| {
-            let codecs = RestoreCodecRegistry::default();
-            let staged = import::stage_import_package(&vault, &source, job_id, &codecs)?;
-            Ok(import::vault_import_with_cancel(&vault, staged, &codecs, &request, cancel)?.status)
+            let (_, codecs) = crate::backup::package_codecs()?;
+            let staged =
+                import::stage_import_package_with_cancel(&vault, &source, job_id, &codecs, cancel)?;
+            let result =
+                import::vault_import_with_cancel(&vault, staged, &codecs, &request, cancel)?;
+            let mut status = result.status;
+            if let Some(diagnostic) = result.diagnostic {
+                let receipt = status.receipt.get_or_insert_with(|| json!({}));
+                let fields = receipt.as_object_mut().ok_or_else(|| {
+                    AppError::new("internal.bug").with_detail("Invalid import receipt")
+                })?;
+                fields.insert(
+                    "diagnostic".into(),
+                    json!(crate::backup::diagnostic_key(diagnostic)),
+                );
+            }
+            Ok(status)
         },
     )?;
     Ok(VaultImportRes(JobSubmission::Accepted { job_id }))

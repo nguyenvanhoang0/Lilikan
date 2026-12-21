@@ -4,4 +4,4 @@ import type { OpId } from "./OpId";
 import type { StoryId } from "./StoryId";
 import type { VaultExportScope } from "./VaultExportScope";
 
-export type VaultExportReq = { op_id: OpId, story_id: StoryId, context_id: ContextId | null, scope: VaultExportScope, include_archived: boolean, directory: string | null, };
+export type VaultExportReq = { op_id: OpId, story_id: StoryId, context_id: ContextId | null, scope: VaultExportScope, include_archived: boolean, replace_existing: boolean, directory: string | null, };

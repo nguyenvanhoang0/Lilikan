@@ -3,4 +3,4 @@ import type { VaultBackupCoverage } from "./VaultBackupCoverage";
 import type { VaultBackupGeneration } from "./VaultBackupGeneration";
 import type { VaultBackupState } from "./VaultBackupState";
 
-export type VaultBackupListRes = { state: VaultBackupState, generations: Array<VaultBackupGeneration>, coverage: VaultBackupCoverage | null, };
+export type VaultBackupListRes = { destination: string | null, state: VaultBackupState, generations: Array<VaultBackupGeneration>, coverage: VaultBackupCoverage | null, };

@@ -62,6 +62,7 @@ impl Session {
 pub(crate) struct AppState {
     data_directory: PathBuf,
     pick_folder: FolderPicker,
+    pick_zip: FolderPicker,
     pub(crate) jobs: crate::jobs::Jobs,
     #[cfg(test)]
     pub(crate) backup_codec:
@@ -86,6 +87,7 @@ impl AppState {
         Self {
             data_directory,
             pick_folder,
+            pick_zip: Box::new(|| None),
             jobs: crate::jobs::Jobs::default(),
             #[cfg(test)]
             backup_codec: None,
@@ -105,6 +107,17 @@ impl AppState {
 
     pub(crate) fn pick_folder(&self) -> Option<PathBuf> {
         (self.pick_folder)()
+    }
+
+    /// Gắn hộp chọn ZIP của hệ điều hành khi khởi động ứng dụng.
+    pub(crate) fn with_zip_picker(mut self, pick_zip: FolderPicker) -> Self {
+        self.pick_zip = pick_zip;
+        self
+    }
+
+    /// Chọn một gói ZIP hoặc trả rỗng khi tác giả hủy.
+    pub(crate) fn pick_zip(&self) -> Option<PathBuf> {
+        (self.pick_zip)()
     }
 
     /// Kho hiện tại để đọc việc đã lưu, kể cả khi chưa có phiên đang mở.

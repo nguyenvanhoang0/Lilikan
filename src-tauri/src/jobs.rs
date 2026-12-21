@@ -206,6 +206,15 @@ impl Jobs {
         Ok(())
     }
 
+    pub(crate) fn restore_diagnostic(&self, job_id: Uuid) -> Result<Option<String>, AppError> {
+        let Some(Activity::Finished(status)) = self.activity(job_id)? else {
+            return Ok(None);
+        };
+        Ok(status
+            .receipt
+            .and_then(|receipt| receipt["diagnostic"].as_str().map(str::to_owned)))
+    }
+
     fn activity(&self, job_id: Uuid) -> Result<Option<Activity>, AppError> {
         Ok(self
             .lock()?

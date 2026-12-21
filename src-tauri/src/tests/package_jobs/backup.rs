@@ -11,10 +11,9 @@ use lilikan_core::{
         package::{ModuleRecords, PackageCodec, PackageSelection},
         storage::DbFile,
     },
-    modules::m02_wiki::WikiProfileRecord,
+    modules::m02_wiki::{WikiProfileRecord, load_wiki_profile},
 };
 use rusqlite::{Connection, params};
-use serde_json::Value;
 
 use super::*;
 
@@ -25,43 +24,21 @@ struct WikiFixture {
 
 impl PackageCodec for WikiFixture {
     fn name(&self) -> &str {
-        "wiki"
+        "pause"
     }
 
     fn capture(
         &self,
-        workspace: &Connection,
+        _workspace: &Connection,
         selection: &PackageSelection,
     ) -> Result<ModuleRecords, AppError> {
         assert!(selection.contains_object(self.profile));
-        let (scope, title): ([u8; 16], String) = workspace.query_row(
-            "SELECT owner_scope_id, title
-             FROM wiki_profiles JOIN objects ON object_id = profile_id WHERE profile_id = ?1",
-            [self.profile.as_bytes()],
-            |row| Ok((row.get(0)?, row.get(1)?)),
-        )?;
         let capture = self.capture.lock().unwrap().take();
         if let Some((entered, release)) = capture {
             entered.send(()).unwrap();
             release.recv_timeout(Duration::from_secs(15)).unwrap();
         }
-        Ok(ModuleRecords {
-            records: vec![json!({
-                "kind": "wiki_profile",
-                "codec_version": 1,
-                "id": self.profile,
-                "owner_scope_id": Uuid::from_bytes(scope),
-                "profile_type": "character",
-                "title": title,
-                "created_utc_ms": 1,
-                "updated_utc_ms": 1,
-            })],
-            ..ModuleRecords::default()
-        })
-    }
-
-    fn validate(&self, record: &Value) -> Result<(), AppError> {
-        WikiProfileRecord::from_package_record(record).map(|_| ())
+        Ok(ModuleRecords::default())
     }
 }
 
@@ -96,18 +73,12 @@ fn backup_list_keeps_verified_coverage_while_shared_wiki_is_being_captured() {
         .clone();
     vault
         .write(DbFile::Workspace, |tx| {
-            tx.execute(
-                "INSERT INTO objects
-                (object_id, kind, owner_part, owner_scope_id, created_utc_ms, updated_utc_ms)
-             SELECT ?1, 'wiki_profile', 'm02_wiki', scope_id, 1, 1
-             FROM scopes WHERE scope_kind = 'library'",
-                [profile.as_bytes()],
-            )?;
-            tx.execute(
-                "INSERT INTO wiki_profiles (profile_id, title, created_utc_ms, updated_utc_ms)
-             VALUES (?1, 'Hồ sơ trước', 1, 1)",
-                [profile.as_bytes()],
-            )?;
+            let owner: [u8;16] = tx.query_row("SELECT scope_id FROM scopes WHERE scope_kind='library'",[],|row|row.get(0))?;
+            let record = WikiProfileRecord::from_package_record(&json!({
+                "kind":"wiki_profile","codec_version":1,"id":profile,"owner_scope_id":Uuid::from_bytes(owner),
+                "title":"Hồ sơ trước","profile_type":"character","created_utc_ms":1,"updated_utc_ms":1
+            }))?;
+            load_wiki_profile(tx,&record)?;
             tx.execute(
                 "INSERT INTO scope_shared_refs VALUES (?1, ?2, 'wiki_profile', 1)",
                 params![story.as_bytes(), profile.as_bytes()],
@@ -125,7 +96,8 @@ fn backup_list_keeps_verified_coverage_while_shared_wiki_is_being_captured() {
         app.call("vault_backup_now", backup.clone())["job_id"],
         first.to_string()
     );
-    assert_eq!(finish(&app, first)["phase"], "done");
+    let done = finish(&app, first);
+    assert_eq!(done["phase"], "done", "{done}");
     let covered = app.call("vault_backup_list", request.clone());
     assert_eq!(covered["state"], "up_to_date", "{covered}");
     assert!(
@@ -235,4 +207,119 @@ fn backup_synced_destination_preserves_the_core_error() {
     assert_eq!(outcome["phase"], "failed");
     assert_eq!(outcome["error"], rejected);
     assert_eq!(fs::read_dir(destination).unwrap().count(), 0);
+}
+
+#[test]
+fn story_backup_restores_wiki_profile_with_original_id() {
+    // Nghiệm thu P-B24: hai registry thật phải giữ cùng hồ sơ qua A16 và A17.
+
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("source");
+    let destination = root.path().join("backup");
+    let restored = root.path().join("restored");
+    for path in [&folder, &destination, &restored] {
+        fs::create_dir(path).unwrap();
+    }
+    let source = Harness::with_picker(&root.path().join("data"), Some(folder));
+    source.open_vault();
+    let story =
+        source.call("lib_story_create", json!({"op_id":Uuid::new_v4()}))["story_id"].clone();
+    let profile = Uuid::new_v4();
+    let session = source._app.state::<AppState>().session().unwrap();
+    session
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            let record = WikiProfileRecord::from_package_record(&json!({
+                "kind":"wiki_profile","codec_version":1,"id":profile,"owner_scope_id":story,
+                "title":"An","profile_type":"character","created_utc_ms":1,"updated_utc_ms":7
+            }))?;
+            load_wiki_profile(tx, &record)?;
+            Ok(())
+        })
+        .unwrap();
+    let id = Uuid::new_v4();
+    source.call(
+        "vault_backup_now",
+        json!({"op_id":id,"destination":destination,
+        "scope":{"kind":"story","id":story},"policy_version":1,"config_version":1}),
+    );
+    let done = finish(&source, id);
+    assert_eq!(done["phase"], "done", "{done}");
+    let package =
+        std::path::Path::new(done["receipt"]["directory"].as_str().unwrap()).join("package");
+    let data = root.path().join("target");
+    let target = Harness::with_picker(&data, None);
+    let job = Uuid::new_v4();
+    target.call(
+        "vault_backup_restore",
+        json!({"op_id":job,"package_directory":package,"vault_folder":restored}),
+    );
+    let result = finish(&target, job);
+    assert_eq!(result["phase"], "done", "{result}");
+    let db = data
+        .join("vaults")
+        .join(result["receipt"]["vault_id"].as_str().unwrap())
+        .join("workspace.sqlite3");
+    let title: String = Connection::open_with_flags(db, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+        .unwrap()
+        .query_row(
+            "SELECT title FROM wiki_profiles WHERE profile_id=?1",
+            [profile.as_bytes()],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(title, "An");
+}
+
+#[test]
+fn remembers_only_a_valid_picked_destination() {
+    // Nghiệm thu P-B24: đích đồng bộ bị từ chối, đích hợp lệ chỉ hỏi một lần.
+    use lilikan_core::foundation::n6_framework::configuration::{CfgLocalGetReq, cfg_local_get};
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("source");
+    let destination = root.path().join("backup");
+    let synced = root.path().join("Dropbox");
+    for path in [&folder, &destination, &synced] {
+        fs::create_dir(path).unwrap();
+    }
+    let picks = Mutex::new(vec![destination.clone(), synced]);
+    let app = Harness::start(AppState::new(
+        root.path().join("data"),
+        Box::new(move || Some(picks.lock().unwrap().pop().unwrap())),
+        None,
+    ));
+    app.call(
+        "vault_open",
+        json!({"op_id":Uuid::new_v4(),"vault_folder":folder}),
+    );
+    let session = app._app.state::<AppState>().session().unwrap();
+    let saved = || {
+        cfg_local_get(
+            &session.vault,
+            CfgLocalGetReq {
+                key: "backup.destination".into(),
+                target: None,
+            },
+        )
+        .unwrap()
+        .value
+    };
+    for i in 0..3 {
+        let id = Uuid::new_v4();
+        app.call(
+            "vault_backup_now",
+            json!({"op_id":id,"destination":null,"scope":{"kind":"library"}}),
+        );
+        let status = finish(&app, id);
+        if i == 0 {
+            assert_eq!(
+                status["error"]["fields"][0]["reason_key"], "synced_destination",
+                "{status}"
+            );
+            assert_eq!(saved(), "");
+        } else {
+            assert_eq!(status["phase"], "done", "{status}");
+            assert_eq!(saved(), json!(destination));
+        }
+    }
 }

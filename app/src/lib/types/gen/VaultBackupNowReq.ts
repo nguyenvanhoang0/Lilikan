@@ -2,4 +2,4 @@
 import type { OpId } from "./OpId";
 import type { VaultPackageScope } from "./VaultPackageScope";
 
-export type VaultBackupNowReq = { op_id: OpId, destination: string | null, scope: VaultPackageScope, policy_version: number, config_version: number, };
+export type VaultBackupNowReq = { op_id: OpId, destination: string | null, scope: VaultPackageScope, };
