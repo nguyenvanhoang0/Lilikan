@@ -769,9 +769,12 @@ fn same_paragraph_revision_edge_cases() {
         set_plan_key(tx, f3.context, y, "a");
     });
     let p_r1 = save_paragraphs(&f3, t3, &[("p2", "abcd"), ("p3", "efgh")]);
-    f3.link(x, t3, p_r1, "p2", 3, Prose);
-    let p_r2 = save_paragraphs(&f3, t3, &[("p2", "12-abcd"), ("p3", "efgh")]);
-    f3.link(y, t3, p_r2, "p3", 0, Prose);
+    let a_x = f3.link(x, t3, p_r1, "p2", 3, Prose);
+    let p_r2 = save_paragraphs(&f3, t3, &[("p2", "abcd"), ("p3", "12-efgh")]);
+    assert_ne!(p_r1, p_r2);
+    assert_eq!(anchor_state(&f3, a_x), (p_r1, "exact".to_string(), 3));
+    let a_y = f3.link(y, t3, p_r2, "p3", 0, Prose);
+    assert_eq!(anchor_state(&f3, a_y), (p_r2, "exact".to_string(), 0));
     order(&f3.units(), &[(Some(c3), Some(x)), (Some(c3), Some(y))]);
 }
 
