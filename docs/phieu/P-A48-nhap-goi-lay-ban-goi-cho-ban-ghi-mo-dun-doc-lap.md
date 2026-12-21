@@ -58,7 +58,7 @@ Bộ thử dùng codec giả tối thiểu (khuôn bộ thử P-A46) có một b
 ## Tiến độ
 
 - [x] Kế hoạch (phiên đầu): cách codec thay bản ghi
-- [ ] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca
 - [ ] Nhánh mới và bộ thử
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
