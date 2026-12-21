@@ -1,4 +1,395 @@
-//! M6 · Mệnh đề.
-//!
-//! Chủ của các bảng ghi ở `docs/phat-trien/sqlite/so_chu_so_huu.toml`. Đặc tả: `docs/quy-trinh/chi-duong.md`.
-//! Chưa có mã: phiếu việc đầu tiên của phần này ở `docs/phieu/`.
+//! M6 · Mệnh đề, đáp án có phiên bản và người tham gia.
+use crate::{
+    common::{
+        UtcMs,
+        error::{AppError, FieldError},
+        id::{ChapterId, ContextId, OpId, StoryId},
+    },
+    contracts::{timeline::v1 as timeline, wiki::v1 as wiki},
+    foundation::{
+        n1_vault::{
+            archive::{self, ArchiveOperation},
+            object_registry::create_object,
+            storage::{DbFile, Vault},
+        },
+        n5_search::fold_accents,
+        n6_framework::configuration::{ScopeTarget, read_scope_features},
+    },
+};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
+use uuid::Uuid;
+
+/// Dữ liệu tạo một lần. ID thao tác cũng là ID mệnh đề.
+pub struct CreateProposition {
+    pub op_id: OpId,
+    pub context_id: ContextId,
+    pub question: String,
+    pub start_chapter_id: Option<ChapterId>,
+    pub start_scene_id: Option<Uuid>,
+    pub answers: Vec<String>,
+    pub participants: Vec<(Uuid, String)>,
+}
+
+/// Phiên bản hiện hành của một đáp án.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Answer {
+    pub id: Uuid,
+    pub text: String,
+    pub version: i64,
+    pub is_final: bool,
+}
+
+/// Mệnh đề cùng các đáp án và vai hiện hành, không lưu Độc giả.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Proposition {
+    pub id: Uuid,
+    pub question: String,
+    pub chapter: ChapterId,
+    pub scene: Option<Uuid>,
+    pub closed: bool,
+    pub answers: Vec<Answer>,
+    pub participants: Vec<(Uuid, String)>,
+}
+
+/// Điều kiện kết hợp cho danh sách trong một ngữ cảnh.
+#[derive(Default)]
+pub struct Filter {
+    pub closed: Option<bool>,
+    pub subject: Option<Uuid>,
+    pub chapter: Option<ChapterId>,
+}
+mod validation;
+use validation::*;
+
+fn uuid(row: &rusqlite::Row<'_>, index: usize) -> rusqlite::Result<Uuid> {
+    row.get(index).map(Uuid::from_bytes)
+}
+
+mod read;
+use read::read_one;
+pub use read::{get_proposition, list_propositions};
+
+fn insert_answer(
+    tx: &Transaction,
+    ctx: ContextId,
+    id: Uuid,
+    answer: Uuid,
+    text: &str,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    check_answer(text)?;
+    tx.execute(
+        "INSERT INTO prop_answers(context_id, proposition_id, answer_id, answer_text,
+                 created_utc_ms)
+             VALUES(?1, ?2, ?3, ?4, ?5)",
+        params![ctx.to_bytes(), id.as_bytes(), answer.as_bytes(), text, now],
+    )?;
+    Ok(())
+}
+
+fn insert_role(
+    tx: &Transaction,
+    ctx: ContextId,
+    id: Uuid,
+    subject: Uuid,
+    role: &str,
+) -> Result<(), AppError> {
+    tx.execute(
+        "INSERT INTO prop_participants(context_id, proposition_id, subject_id, subject_kind,
+                 role_code)
+             VALUES(?1, ?2, ?3, 'wiki_profile', ?4) ON CONFLICT DO NOTHING",
+        params![ctx.to_bytes(), id.as_bytes(), subject.as_bytes(), role],
+    )?;
+    Ok(())
+}
+
+/// Tạo trọn bộ trong một giao dịch. Gửi lại khác nội dung trả `conflict.state`.
+pub fn create_proposition(
+    v: &Vault,
+    wiki: &impl for<'a> wiki::WikiProvider<Transaction<'a>>,
+    timeline: &impl for<'a> timeline::TimelineProvider<Transaction<'a>>,
+    r: &CreateProposition,
+    now: UtcMs,
+) -> Result<Uuid, AppError> {
+    let id = r.op_id.0;
+    let ctx = r.context_id;
+    v.write(DbFile::Workspace, |tx| {
+        let story = enabled(tx, ctx)?;
+        let exists = tx.query_row(
+            "SELECT EXISTS(SELECT 1
+             FROM objects
+             WHERE object_id=?1)",
+            [id.as_bytes()],
+            |row| row.get::<_, bool>(0),
+        )?;
+        let mut roles = Vec::new();
+        for (subject, role) in &r.participants {
+            roles.push((participant(tx, wiki, story, *subject, role)?, role.clone()));
+        }
+        roles.sort();
+        roles.dedup();
+        if exists {
+            let p = read_one(tx, ctx, id).map_err(|e| {
+                if e.code == "notfound.object" {
+                    conflict(id)
+                } else {
+                    e
+                }
+            })?;
+            let mut texts: Vec<_> = p.answers.into_iter().map(|a| a.text).collect();
+            texts.sort();
+            let mut expected = r.answers.clone();
+            expected.sort();
+            if p.question != r.question
+                || Some(p.chapter) != r.start_chapter_id
+                || p.scene != r.start_scene_id
+                || texts != expected
+                || roles != p.participants
+            {
+                return Err(conflict(id));
+            }
+            return Ok(id);
+        }
+        unique(tx, ctx, id, &r.question)?;
+        let chapter = start(tx, timeline, story, r)?;
+        if r.answers.is_empty() {
+            return Err(invalid("answer_text"));
+        }
+        create_object(tx, id, "prop_proposition", Some(story.0), now)?;
+        tx.execute(
+            "INSERT INTO prop_propositions(context_id, proposition_id, question, start_chapter_id,
+                 start_scene_id, start_scene_kind, created_utc_ms)
+             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            params![
+                ctx.to_bytes(),
+                id.as_bytes(),
+                r.question,
+                chapter.to_bytes(),
+                r.start_scene_id.map(|s| s.into_bytes()),
+                r.start_scene_id.map(|_| "tl_scene"),
+                now
+            ],
+        )?;
+        for text in &r.answers {
+            insert_answer(tx, ctx, id, Uuid::new_v4(), text, now)?;
+        }
+        for (subject, role) in roles {
+            insert_role(tx, ctx, id, subject, &role)?;
+        }
+        Ok(id)
+    })
+}
+
+fn change<T>(
+    v: &Vault,
+    ctx: ContextId,
+    id: Uuid,
+    write: impl FnOnce(&Transaction, StoryId) -> Result<T, AppError>,
+) -> Result<T, AppError> {
+    v.write(DbFile::Workspace, |tx| {
+        let story = enabled(tx, ctx)?;
+        if !tx.query_row(
+            "SELECT EXISTS(SELECT 1
+             FROM prop_propositions p
+             JOIN objects o ON p.proposition_id=o.object_id
+             WHERE context_id=?1
+             AND proposition_id=?2
+             AND o.lifecycle='active'
+             AND o.presence='present')",
+            params![ctx.to_bytes(), id.as_bytes()],
+            |r| r.get::<_, bool>(0),
+        )? {
+            return Err(AppError::new("notfound.object"));
+        }
+        write(tx, story)
+    })
+}
+
+/// Sửa câu hỏi, trả `conflict.state` kèm ID nếu trùng.
+pub fn edit_question(v: &Vault, ctx: ContextId, id: Uuid, q: &str) -> Result<(), AppError> {
+    change(v, ctx, id, |tx, _| {
+        unique(tx, ctx, id, q)?;
+        tx.execute(
+            "UPDATE prop_propositions
+             SET question=?3
+             WHERE context_id=?1
+             AND proposition_id=?2",
+            params![ctx.to_bytes(), id.as_bytes(), q],
+        )?;
+        Ok(())
+    })
+}
+
+/// Đóng theo ý tác giả hoặc mở lại, giữ nguyên đáp án.
+pub fn set_closed(v: &Vault, ctx: ContextId, id: Uuid, closed: bool) -> Result<(), AppError> {
+    change(v, ctx, id, |tx, _| {
+        tx.execute(
+            "UPDATE prop_propositions
+             SET status=?3, closed_reason=?4
+             WHERE context_id=?1
+             AND proposition_id=?2",
+            params![
+                ctx.to_bytes(),
+                id.as_bytes(),
+                if closed { "closed" } else { "open" },
+                closed.then_some("author")
+            ],
+        )?;
+        Ok(())
+    })
+}
+
+/// Thêm phiên bản đầu, dùng ID thao tác để tránh tạo hai lần.
+pub fn add_answer(
+    v: &Vault,
+    ctx: ContextId,
+    id: Uuid,
+    op: OpId,
+    text: &str,
+    now: UtcMs,
+) -> Result<Uuid, AppError> {
+    change(v, ctx, id, |tx, _| {
+        if let Some(a) = read_one(tx, ctx, id)?.answers.iter().find(|a| a.id == op.0) {
+            return if a.text == text {
+                Ok(a.id)
+            } else {
+                Err(conflict(id))
+            };
+        }
+        insert_answer(tx, ctx, id, op.0, text, now)?;
+        Ok(op.0)
+    })
+}
+
+/// Sửa chữ bằng phiên bản mới kế thừa cờ cuối. Gửi lại cùng chữ giữ phiên bản.
+pub fn revise_answer(
+    v: &Vault,
+    ctx: ContextId,
+    id: Uuid,
+    answer: Uuid,
+    text: &str,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    change(v, ctx, id, |tx, _| {
+        check_answer(text)?;
+        let a = read_one(tx, ctx, id)?
+            .answers
+            .into_iter()
+            .find(|a| a.id == answer)
+            .ok_or_else(|| invalid("answer_id"))?;
+        if a.text != text {
+            tx.execute(
+                "INSERT INTO prop_answers(context_id, proposition_id, answer_id, answer_version,
+                 answer_text, group_key, is_final, created_utc_ms) SELECT context_id,
+                 proposition_id, answer_id, answer_version+1, ?4, group_key, is_final, ?5
+             FROM prop_answers
+             WHERE context_id=?1
+             AND proposition_id=?2
+             AND answer_id=?3
+             AND answer_version=?6",
+                params![
+                    ctx.to_bytes(),
+                    id.as_bytes(),
+                    answer.as_bytes(),
+                    text,
+                    now,
+                    a.version
+                ],
+            )?;
+        }
+        Ok(())
+    })
+}
+
+/// Chỉ đổi cờ trên phiên bản hiện hành của đáp án được chọn.
+pub fn set_final(
+    v: &Vault,
+    ctx: ContextId,
+    id: Uuid,
+    answer: Uuid,
+    value: bool,
+) -> Result<(), AppError> {
+    change(v, ctx, id, |tx, _| {
+        if tx.execute(
+            "UPDATE prop_answers
+             SET is_final=?4
+             WHERE context_id=?1
+             AND proposition_id=?2
+             AND answer_id=?3
+             AND answer_version=(SELECT max(answer_version)
+             FROM prop_answers
+             WHERE context_id=?1
+             AND proposition_id=?2
+             AND answer_id=?3)",
+            params![ctx.to_bytes(), id.as_bytes(), answer.as_bytes(), value],
+        )? == 0
+        {
+            return Err(invalid("answer_id"));
+        }
+        Ok(())
+    })
+}
+
+/// Thêm một vai theo ID hồ sơ hiện hành, sai phạm vi trả `input.invalid`.
+pub fn add_participant(
+    v: &Vault,
+    wiki: &impl for<'a> wiki::WikiProvider<Transaction<'a>>,
+    ctx: ContextId,
+    id: Uuid,
+    subject: Uuid,
+    role: &str,
+) -> Result<(), AppError> {
+    change(v, ctx, id, |tx, story| {
+        insert_role(
+            tx,
+            ctx,
+            id,
+            participant(tx, wiki, story, subject, role)?,
+            role,
+        )
+    })
+}
+
+/// Bỏ đúng vai đã ghi, kể cả khi hồ sơ hết hoạt động.
+pub fn remove_participant(
+    v: &Vault,
+    ctx: ContextId,
+    id: Uuid,
+    subject: Uuid,
+    role: &str,
+) -> Result<(), AppError> {
+    change(v, ctx, id, |tx, _| {
+        check_role(role)?;
+        tx.execute(
+            "DELETE
+             FROM prop_participants
+             WHERE context_id=?1
+             AND proposition_id=?2
+             AND subject_id=?3
+             AND role_code=?4",
+            params![ctx.to_bytes(), id.as_bytes(), subject.as_bytes(), role],
+        )?;
+        Ok(())
+    })
+}
+
+/// Lưu trữ qua N1. Kiểm trùng trong giao dịch khôi phục trước khi đổi vòng đời.
+pub fn set_archived(
+    v: &Vault,
+    ctx: ContextId,
+    op: &ArchiveOperation,
+    archived: bool,
+) -> Result<(), AppError> {
+    v.write(DbFile::Workspace, |tx| {
+        enabled(tx, ctx)?;
+        let p = read_one(tx, ctx, op.root_object_id)?;
+        if archived {
+            archive::archive(tx, op, &[])
+        } else {
+            archive::restore(tx, op, |tx, _| unique(tx, ctx, p.id, &p.question))
+        }
+    })
+}
+
+#[cfg(test)]
+mod tests;

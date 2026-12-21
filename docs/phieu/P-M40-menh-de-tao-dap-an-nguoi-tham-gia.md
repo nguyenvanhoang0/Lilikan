@@ -83,8 +83,8 @@ Trong Truyện A (Wiki bật, `wiki.prop` bật), tác giả tạo mệnh đề 
 ## Tiến độ
 
 - [ ] Ca đỏ theo Bảng ca
-- [ ] Mệnh đề, đáp án, người tham gia
-- [ ] Danh sách, Lưu trữ
+- [x] Mệnh đề, đáp án, người tham gia
+- [x] Danh sách, Lưu trữ
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu

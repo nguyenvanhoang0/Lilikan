@@ -1,0 +1,194 @@
+//! Kiểm dữ liệu trong cùng giao dịch ghi với mệnh đề.
+use super::*;
+use unicode_general_category::get_general_category;
+use unicode_normalization::UnicodeNormalization;
+
+pub(super) fn invalid(field: &str) -> AppError {
+    let mut e = AppError::new("input.invalid");
+    e.fields = Some(vec![FieldError {
+        field: field.into(),
+        reason_key: "invalid".into(),
+    }]);
+    e
+}
+pub(super) fn conflict(id: Uuid) -> AppError {
+    AppError::new("conflict.state").with_detail(id.to_string())
+}
+pub(super) fn enabled(c: &Connection, ctx: ContextId) -> Result<StoryId, AppError> {
+    let story = c
+        .query_row(
+            "SELECT scope_id
+             FROM contexts
+             JOIN scopes USING(scope_id)
+             WHERE context_id=?1
+             AND scope_kind='story'",
+            [ctx.to_bytes()],
+            |r| uuid(r, 0).map(StoryId),
+        )
+        .optional()?
+        .ok_or_else(|| invalid("context_id"))?;
+    let features = read_scope_features(c, ScopeTarget::Story(story))?;
+    for key in ["wiki.prof", "wiki.prop"] {
+        if !features.get(key).is_some_and(|f| f.value) {
+            return Err(AppError::new("module.off").with_detail(key));
+        }
+    }
+    Ok(story)
+}
+
+fn key(text: &str) -> String {
+    text.trim_end_matches(|c: char| {
+        c.is_whitespace() || get_general_category(c).abbreviation().starts_with('P')
+    })
+    .split_whitespace()
+    .collect::<Vec<_>>()
+    .join(" ")
+    .nfc()
+    .collect::<String>()
+    .to_lowercase()
+}
+
+pub(super) fn unique(c: &Connection, ctx: ContextId, id: Uuid, q: &str) -> Result<(), AppError> {
+    let target = key(q);
+    if target.is_empty() {
+        return Err(invalid("question"));
+    }
+    let mut stmt = c.prepare(
+        "SELECT proposition_id, question
+             FROM prop_propositions p
+             JOIN objects o ON o.object_id=p.proposition_id
+             WHERE context_id=?1
+             AND proposition_id<>?2
+             AND o.lifecycle='active'
+             AND o.presence='present'",
+    )?;
+    let mut rows = stmt.query(params![ctx.to_bytes(), id.as_bytes()])?;
+    while let Some(row) = rows.next()? {
+        if key(&row.get::<_, String>(1)?) == target {
+            return Err(conflict(uuid(row, 0)?));
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn check_answer(text: &str) -> Result<(), AppError> {
+    if text.trim().is_empty() || fold_accents(text.trim()) == "chua ro" {
+        return Err(invalid("answer_text"));
+    }
+    Ok(())
+}
+
+fn active(
+    c: &Connection,
+    story: StoryId,
+    id: Uuid,
+    kind: &str,
+    field: &str,
+) -> Result<(), AppError> {
+    if !c.query_row(
+        "SELECT EXISTS(SELECT 1
+             FROM objects
+             WHERE object_id=?1
+             AND owner_scope_id=?2
+             AND kind=?3
+             AND presence='present'
+             AND lifecycle='active')",
+        params![id.as_bytes(), story.to_bytes(), kind],
+        |r| r.get::<_, bool>(0),
+    )? {
+        return Err(invalid(field));
+    }
+    Ok(())
+}
+
+pub(super) fn check_role(role: &str) -> Result<(), AppError> {
+    if !matches!(role, "asker" | "knower" | "subject" | "witness") {
+        return Err(invalid("role_code"));
+    }
+    Ok(())
+}
+pub(super) fn participant<'a>(
+    tx: &Transaction<'a>,
+    wiki: &impl wiki::WikiProvider<Transaction<'a>>,
+    story: StoryId,
+    id: Uuid,
+    role: &str,
+) -> Result<Uuid, AppError> {
+    check_role(role)?;
+    active(tx, story, id, "wiki_profile", "subject_id")?;
+    let resolved = wiki.resolve(tx, wiki::ResolveRequest { id })?;
+    if resolved != id {
+        active(tx, story, resolved, "wiki_profile", "subject_id")?
+    }
+    let cards = wiki.profile_get(
+        tx,
+        wiki::ProfileGetRequest {
+            ids: vec![resolved],
+        },
+    )?;
+    if !cards
+        .profiles
+        .iter()
+        .any(|p| p.id == resolved && p.lifecycle == wiki::Lifecycle::Active)
+    {
+        return Err(invalid("subject_id"));
+    }
+    Ok(resolved)
+}
+
+pub(super) fn start<'a>(
+    tx: &Transaction<'a>,
+    timeline: &impl timeline::TimelineProvider<Transaction<'a>>,
+    story: StoryId,
+    r: &CreateProposition,
+) -> Result<ChapterId, AppError> {
+    let chapter = r
+        .start_chapter_id
+        .ok_or_else(|| invalid("start_chapter_id"))?;
+    active(tx, story, chapter.0, "chapter", "start_chapter_id")?;
+    if !tx.query_row(
+        "SELECT EXISTS(SELECT 1
+             FROM chapters
+             WHERE chapter_id=?1
+             AND story_id=?2
+             AND detached=0)",
+        params![chapter.to_bytes(), story.to_bytes()],
+        |r| r.get::<_, bool>(0),
+    )? {
+        return Err(invalid("start_chapter_id"));
+    }
+    let Some(scene) = r.start_scene_id else {
+        return Ok(chapter);
+    };
+    active(tx, story, scene, "tl_scene", "start_scene_id")?;
+    let context_id = r.context_id;
+    let result = match timeline.scene_get(
+        tx,
+        timeline::SceneGetRequest {
+            context_id,
+            ids: vec![scene],
+        },
+    ) {
+        Err(e) if e.code == "contract.provider_off" => return Ok(chapter),
+        result => result?,
+    };
+    if !result.scenes.iter().any(|s| s.id == scene) {
+        return Err(invalid("start_scene_id"));
+    }
+    // Scene không có chapter_id. Vị trí chỉ có trong đơn vị kể của cùng nhánh.
+    let units = timeline.narrative_units(
+        tx,
+        timeline::NarrativeUnitsRequest {
+            context_id,
+            from_chapter_id: None,
+            to_chapter_id: None,
+        },
+    )?;
+    if units
+        .iter()
+        .any(|u| u.scene_id == Some(scene) && u.chapter_id.is_some_and(|c| c != chapter))
+    {
+        return Err(invalid("start_chapter_id"));
+    }
+    Ok(chapter)
+}
