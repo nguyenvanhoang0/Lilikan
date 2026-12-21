@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-20 21:05 (UTC+07:00)
 - **Ảnh hưởng đến** giao diện Tiến độ (P-B49, dự kiến), `lenh_nen_v0.toml` (mười lệnh `pub_*` thêm 20/12), [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md), [P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md), [P-M39](P-M39-tien-do-trung-gio-dang.md).
-- **Bản sửa của** Không có. Tách từ dự kiến P-B44 (17/12, «Hành trình viết và Tiến độ») khi viết 20/12 theo lệnh chủ dự án 20:56: Tiến độ chờ codec M9 theo quy tắc «codec gói trước lệnh ghi» (`phieu-viec.md`), Hành trình viết thì không. Sửa 21/12 theo báo cáo định kì 06:30: Req của `pub_record_list`, nhiều đích để phiếu Nâng cao.
+- **Bản sửa của** Không có. Tách từ dự kiến P-B44 (17/12, «Hành trình viết và Tiến độ») khi viết 20/12 theo lệnh chủ dự án 20:56: Tiến độ chờ codec M9 theo quy tắc «codec gói trước lệnh ghi» (`phieu-viec.md`), Hành trình viết thì không. Sửa 21/12 theo báo cáo định kì 06:30: Req của `pub_record_list`, nhiều đích để phiếu Nâng cao. Sửa 21/12 theo mô phỏng #508 (nhóm 2): ngoại lệ `progress_id` ở `n2_library/progress.rs`, kiểu Req/Res riêng.
 
 - **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M36](P-M36-codec-goi-tien-do-dang-ky.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (registry codec chung của adapter) ([P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md), [P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md), [P-M39](P-M39-tien-do-trung-gio-dang.md) đã gộp); **Mở khóa** P-B49 (dự kiến, cùng P-B44)
@@ -31,7 +31,7 @@ Từ giao diện (hoặc bộ thử adapter), tác giả tạo đích «Wattpad�
 
 ## Phạm vi sửa
 
-`src-tauri/src/` (tệp lệnh mới cho M9, đăng ký lệnh và codec), kiểu TS sinh lại; `crates/lilikan-core/src/modules/m09_pub/` thêm `commands.rs` (hàm lệnh, kiểu kèm `TS`) và sửa nhỏ `create_target`, `confirm_readiness`, `record_publication` để chống trùng theo `op_id` (ngoại lệ làn D, ghi lý do trong PR). Không SQL, không nghiệp vụ ở adapter.
+`src-tauri/src/` (tệp lệnh mới cho M9, đăng ký lệnh và codec), kiểu TS sinh lại; `crates/lilikan-core/src/modules/m09_pub/` thêm `commands.rs` (hàm lệnh, kiểu kèm `TS`) và sửa nhỏ `create_target`, `confirm_readiness`, `record_publication` để chống trùng theo `op_id` (ngoại lệ làn D, ghi lý do trong PR). Ngoại lệ làn A (sửa 21/12, mô phỏng #508): trong `crates/lilikan-core/src/foundation/n2_library/progress.rs` chỉ thêm trường `progress_id: Option<Uuid>` vào `ConfirmProgress` (trống thì sinh ID mới như hiện tại), để `pub_readiness_confirm` dùng `op_id` làm `progress_id`; N2 vẫn là chủ ghi `work_progress`. Phiếu chạm hai phần: ghi lý do trong PR. Kiểu Req/Res khai riêng trong `commands.rs` (kèm `Serialize`, `Deserialize`, `TS`), không thêm derive lên kiểu của ca dùng hay của `crate::contracts`; thêm `pub mod commands;` vào `mod.rs` của mô-đun; chạy `python3 tools/gen_ts.py` để sinh lại `app/src/lib/bridge/gen/commands.ts` (sửa 21/12, mô phỏng #508). Không SQL, không nghiệp vụ ở adapter.
 
 ## Hợp đồng
 

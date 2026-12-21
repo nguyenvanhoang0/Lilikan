@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-20 21:05 (UTC+07:00)
 - **Ảnh hưởng đến** giao diện Timeline (P-B48, dự kiến), `lenh_nen_v0.toml` (mười một lệnh `tl_*` thêm 20/12), [P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-M21](P-M21-timeline-phan-canh-co-neo.md).
-- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12) theo lệnh chủ dự án 20/12 20:56. Theo quy tắc «codec gói trước lệnh ghi» (`phieu-viec.md`) phiếu chờ [P-M35](P-M35-codec-goi-timeline.md). Phần cảnh, neo, Cần gắn lại và tách cảnh để phiếu lệnh sau (cần chọn vùng từ editor). Sửa 21/12 theo báo cáo định kì 04:30: `tl_arc_update` không có mốc mở, đóng. Sửa 21/12 theo mô phỏng #505: `tl_scene_update` chỉ sửa tiêu đề, tóm tắt, loại; `tl_view_get` chưa lọc theo Quyển.
+- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12) theo lệnh chủ dự án 20/12 20:56. Theo quy tắc «codec gói trước lệnh ghi» (`phieu-viec.md`) phiếu chờ [P-M35](P-M35-codec-goi-timeline.md). Phần cảnh, neo, Cần gắn lại và tách cảnh để phiếu lệnh sau (cần chọn vùng từ editor). Sửa 21/12 theo báo cáo định kì 04:30: `tl_arc_update` không có mốc mở, đóng. Sửa 21/12 theo mô phỏng #505: `tl_scene_update` chỉ sửa tiêu đề, tóm tắt, loại; `tl_view_get` chưa lọc theo Quyển. Sửa 21/12 theo mô phỏng #505 (nhóm 2): kiểu Req/Res riêng, `pub mod commands;`, sinh lại TS.
 
 - **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M35](P-M35-codec-goi-timeline.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (registry codec chung của adapter) ([P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-M21](P-M21-timeline-phan-canh-co-neo.md) đã gộp); **Mở khóa** P-B48 (dự kiến)
@@ -30,7 +30,7 @@ Từ giao diện (hoặc bộ thử adapter), tác giả mở Timeline của Tru
 
 ## Phạm vi sửa
 
-`src-tauri/src/` (tệp lệnh mới cho M4, đăng ký lệnh và codec), kiểu TS sinh lại; `crates/lilikan-core/src/modules/m04_tl/` chỉ thêm tệp `commands.rs` (hàm lệnh Req → Res gọi ca dùng sẵn có, kiểu kèm `TS`) (ngoại lệ làn D, ghi lý do trong PR). Không SQL, không nghiệp vụ ở adapter; không đổi ca dùng.
+`src-tauri/src/` (tệp lệnh mới cho M4, đăng ký lệnh và codec), kiểu TS sinh lại; `crates/lilikan-core/src/modules/m04_tl/` chỉ thêm tệp `commands.rs` (hàm lệnh Req → Res gọi ca dùng sẵn có) (ngoại lệ làn D, ghi lý do trong PR). Không SQL, không nghiệp vụ ở adapter; không đổi ca dùng. Kiểu Req/Res khai riêng trong `commands.rs` (kèm `Serialize`, `Deserialize`, `TS`), không thêm derive lên kiểu của ca dùng hay của `crate::contracts`; thêm `pub mod commands;` vào `mod.rs` của mô-đun; chạy `python3 tools/gen_ts.py` để sinh lại `app/src/lib/bridge/gen/commands.ts` (sửa 21/12, mô phỏng #505).
 
 ## Hợp đồng
 

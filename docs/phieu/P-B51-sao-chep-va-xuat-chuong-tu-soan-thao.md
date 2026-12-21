@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-18 10:40 (UTC+07:00)
 - **Ảnh hưởng đến** menu ⋯ của Chương trong Soạn thảo, cầu `app/src/lib/bridge/`; dùng lõi xuất của [P-A19](P-A19-xuat-chuong-markdown.md) qua lệnh `vault_export` của [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md).
-- **Bản sửa của** Không có. Tách từ dự kiến P-B25 (18/12), phần ED-07. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`. Sửa 20/12 theo mô phỏng [#448](https://github.com/nguyenvanhoang0/Lilikan/pull/448), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26.
+- **Bản sửa của** Không có. Tách từ dự kiến P-B25 (18/12), phần ED-07. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`. Sửa 20/12 theo mô phỏng [#448](https://github.com/nguyenvanhoang0/Lilikan/pull/448), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo mô phỏng #507 (nhóm 2): thêm `writing-session.ts` vào Phạm vi sửa.
 
 - **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A39](P-A39-xuat-markdown-hoi-truoc-khi-thay-tep.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md), [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md) (thẻ việc nền dùng chung); **Mở khóa** —
@@ -24,7 +24,7 @@ Từ Chương đang mở, tác giả sao chép cả Chương ra clipboard (Markd
 
 ## Phạm vi sửa
 
-`app/src/app/` (menu ⋯ của Soạn thảo), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `src-tauri/src/` (đăng ký lệnh `vault_chapter_markdown_get`). Ngoại lệ lõi có tên (TL 18/12): trong `crates/lilikan-core/src/foundation/n1_vault/export/` chỉ được thêm một hàm đọc công khai theo Doc ở một revision, trả chuỗi Markdown, tiêu đề và Chương mà Doc là Doc chính, gọi lại `markdown::to_markdown` của P-A19; không đổi hành vi xuất tệp, bộ thử P-A19 phải đạt trước và sau.
+`app/src/app/` (menu ⋯ của Soạn thảo), `app/src/lib/bridge/`, `app/src/lib/workspace/writing-session.ts` (chỉ thêm `flush()` lưu mà không đóng phiên và getter `revisionId`; sửa 21/12, mô phỏng #507), `app/src/lib/i18n/vi.json`, `src-tauri/src/` (đăng ký lệnh `vault_chapter_markdown_get`). Ngoại lệ lõi có tên (TL 18/12): trong `crates/lilikan-core/src/foundation/n1_vault/export/` chỉ được thêm một hàm đọc công khai theo Doc ở một revision, trả chuỗi Markdown, tiêu đề và Chương mà Doc là Doc chính, gọi lại `markdown::to_markdown` của P-A19; không đổi hành vi xuất tệp, bộ thử P-A19 phải đạt trước và sau.
 
 ## Hợp đồng
 

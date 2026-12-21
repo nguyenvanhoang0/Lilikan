@@ -55,7 +55,7 @@ Tác giả bắt đầu duyệt các ý «Mới» của Truyện A: hàng đợi
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m01_idea/` (tệp mới cho duyệt thẻ, bộ thử) và migration `docs/phat-trien/sqlite/workspace/m01_idea/0003_*.sql`, kèm mục sổ chủ sinh bằng `kiem_tra.py --tao-so` và số kỳ vọng Workspace ở `foundation/n1_vault/storage/tests.rs` tăng đúng số bảng, số migration (không ghi số tuyệt đối). Không lệnh Tauri.
+`crates/lilikan-core/src/modules/m01_idea/` (tệp mới cho duyệt thẻ, bộ thử) và migration `docs/phat-trien/sqlite/workspace/m01_idea/0003_*.sql`, kèm mục sổ chủ sinh bằng `kiem_tra.py --tao-so`. Bộ thử Workspace ở `foundation/n1_vault/storage/tests.rs` đọc số bảng và số migration từ `so_chu_so_huu.toml` và thư mục migration, nên không sửa tay (sửa 21/12, mô phỏng #493, #501). Không lệnh Tauri.
 
 ## Hợp đồng
 
