@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M36](P-M36-codec-goi-tien-do-dang-ky.md) (ca 8, ca 13: đích đăng), mọi codec có bản ghi mô-đun mang dòng `objects` riêng sau này.
 - **Bản sửa của** Không có. Lựa chọn E do chủ dự án chốt 21/12 13:54 (cách E2). Mô phỏng P-M36 (#500, câu 1) và báo cáo định kì 02:30 ngày 21/12 (🟠 1) chỉ ra: `standalone_module_action` (`import/apply/modules.rs`) chỉ có nhánh «Giữ bản máy». Chọn «Lấy bản gói» cho bản ghi đã có ở máy mà khác gói thì lượt nhập trả `conflict.state`, và bản ghi con của nó bị chặn. Theo P-A46, giữ bản máy thì bỏ bản ghi con của gói, nên nhập lại bản sao lưu cũ sẽ mất lần đăng của đích đó.
 
-- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) đã gộp 21/12 #480); **Mở khóa** [P-M36](P-M36-codec-goi-tien-do-dang-ky.md)
 
 ## Mục lục đọc
@@ -65,7 +65,7 @@ Bộ thử dùng codec giả tối thiểu (khuôn bộ thử P-A46) có một b
 ## Nghiệm thu
 
 - [x] Sáu ca của Bảng ca đạt; các ca của P-A45, P-A46 vẫn đạt.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #527, Hà Đạt vòng 1, CI 5/5, gộp `be6f191` 21/12).
 
 ## Không làm
 

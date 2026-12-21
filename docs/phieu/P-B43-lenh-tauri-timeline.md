@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 89–99 | 89–99 | 297 |
-| 2 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 30–130 | 30–130 | 336 |
+| 2 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 30–130 | 30–130 | 340 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 100–145 | 100–145 | 151 |
 | 4 | `src-tauri/src/library.rs` | dòng 1–60 | 1–60 | 145 |
 

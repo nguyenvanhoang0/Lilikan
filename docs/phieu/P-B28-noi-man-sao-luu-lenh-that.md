@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** màn của [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md), cầu `app/src/lib/bridge/`, adapter sao lưu của [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md).
 - **Bản sửa của** Không có. Dự kiến từ kế hoạch đợt 2 (09/12), viết 18/12. Sửa 20/12 theo mô phỏng [#446](https://github.com/nguyenvanhoang0/Lilikan/pull/446), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo mô phỏng #502: chỗ hở của `backup-text.ts` (tham số `{module}`, tên mô-đun, bảng tiền tố, nút khi phục hồi). Sửa 21/12 theo mô phỏng #502 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo báo cáo định kì 09:30: bảng `ideas` vào bảng tiền tố.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md), [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md), [P-A35](P-A35-gio-cong-bo-the-he-sao-luu.md), [P-A40](P-A40-loi-thieu-codec-co-ly-do.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) đã gộp 21/12 #279; [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md), [P-A35](P-A35-gio-cong-bo-the-he-sao-luu.md), [P-A40](P-A40-loi-thieu-codec-co-ly-do.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -26,7 +26,13 @@ Màn Cài đặt › Dữ liệu chạy trên lệnh thật: Sao lưu ngay tạo
 
 ## Phạm vi sửa
 
-`app/src/lib/bridge/` (thay cầu mẫu bằng lệnh sinh), `app/src/app/` phần màn của P-B26 chỉ khi cần đổi chỗ gọi, `app/src/lib/features/settings/`, `app/src/lib/i18n/vi.json` (tên mô-đun nếu thiếu), `src-tauri/src/` phần sao lưu chỉ để truyền `published_utc_ms` của P-A35 ra Res.
+`app/src/lib/bridge/` (thay cầu mẫu bằng lệnh sinh), `app/src/app/` phần màn của P-B26 chỉ khi cần đổi chỗ gọi, `app/src/lib/features/settings/`, `app/src/lib/i18n/vi.json` (tên mô-đun nếu thiếu), `src-tauri/src/` phần sao lưu chỉ để truyền `published_utc_ms` của P-A35 ra Res (P-B24 đã truyền ở `VaultBackupGeneration`, nên thường không cần sửa). Ngoại lệ có tên (TL 21/12, chủ dự án đồng ý 17:44): P-B24 chỉ nối `cfg_local_set`, nên phiếu này thêm lệnh `cfg_local_get` ở `src-tauri/src/configuration.rs` (một hàm gọi `n6_framework::configuration::cfg_local_get`, khuôn `cfg_local_set` cùng tệp), đăng ký ở `register_commands` của `src-tauri/src/main.rs`, và kiểu sinh của lệnh này ở `app/src/lib/types/gen/` (bản do `cargo test` sinh lại).
+
+## Điểm nối
+
+- [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (#279) → lệnh đã đăng ký ở `register_commands` (`src-tauri/src/main.rs`): `vault_backup_now`, `vault_backup_list` (`src-tauri/src/backup/manual.rs`, Res `VaultBackupGeneration` có `published_utc_ms`), `vault_backup_restore`, `vault_folder_relink`, `vault_rebuild_folder` (`src-tauri/src/backup.rs`), `vault_job_status`, `vault_job_cancel` (`src-tauri/src/jobs.rs`), `cfg_local_set` (`src-tauri/src/configuration.rs`). Chữ ký TS ở `app/src/lib/bridge/gen/commands.ts`, kiểu ở `app/src/lib/types/gen/Vault*.ts`. Bộ thử adapter làm khuôn: `src-tauri/src/tests/package_jobs/backup.rs`.
+- [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md) → cầu mẫu cần thay: `app/src/lib/bridge/backup-commands.ts`, `sample-backup.ts`; màn ở `app/src/lib/features/settings/`.
+- `cfg_local_get` lõi: `foundation/n6_framework/configuration/local.rs` (`cfg_local_get(vault, CfgLocalGetReq)`).
 
 ## Hợp đồng
 
