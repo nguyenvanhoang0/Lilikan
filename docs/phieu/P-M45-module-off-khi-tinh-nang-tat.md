@@ -38,8 +38,8 @@ MHT-02.
 
 ## Tiến độ
 
-- [ ] Ca đỏ: bộ thử đổi sang `module.off`
-- [ ] Sửa bốn hàm kiểm
+- [x] Ca đỏ: bộ thử đổi sang `module.off`
+- [x] Sửa bốn hàm kiểm
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu

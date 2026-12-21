@@ -184,7 +184,7 @@ fn editable(tx: &Transaction, k: PartKey) -> Result<ScenePart, AppError> {
     Ok(p)
 }
 
-/// Thêm phần cuối cảnh. Vùng hoặc ngữ cảnh sai trả input.invalid, tắt tính năng trả conflict.state.
+/// Thêm phần cuối cảnh. Vùng hoặc ngữ cảnh sai trả input.invalid, tắt tính năng trả module.off.
 pub fn append(
     tx: &Transaction,
     context: ContextId,
