@@ -3,7 +3,7 @@ use super::super::parts;
 use super::*;
 use crate::{
     common::id::DocId,
-    contracts::{fixture::FixtureProvider, timeline::v1::*},
+    contracts::timeline::v1::*,
     foundation::n3_editor::{
         anchor::{self, AnchorRange, Boundary},
         *,
@@ -12,8 +12,8 @@ use crate::{
 use rusqlite::{Transaction, params};
 use serde_json::{Value, json};
 
-fn reader() -> FixtureProvider {
-    FixtureProvider::new().unwrap()
+fn reader() -> TimelineReadProvider {
+    TimelineReadProvider
 }
 
 fn request(context_id: ContextId) -> NarrativeUnitsRequest {

@@ -57,28 +57,28 @@ Bên đọc Timeline (8B, 8C, 9, P-T07) gọi `TimelineProvider` trên kho thậ
 ## Tiến độ
 
 - [x] Ca đỏ theo Nghiệm thu
-- [ ] Cài ba phương thức
-- [ ] Bộ ca khớp bản giả
+- [x] Cài ba phương thức
+- [x] Bộ ca khớp bản giả
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Dữ liệu của `gia/timeline.v1.json` dựng bằng ca dùng thật: ba phương thức trả kết quả trùng bản giả.
-- [ ] Chương 1 có hai cảnh, neo Bản văn ở đoạn 5 và đoạn 2; Chương 2 chưa chia cảnh: thứ tự là cảnh (đoạn 2), cảnh (đoạn 5), Chương 2; `index` 1, 2, 3.
-- [ ] Cảnh có phần 1 chỉ neo Dàn ý và phần 2 neo Bản văn ở Chương 3: cảnh thuộc Chương 3 theo phần 2.
-- [ ] Cảnh chưa có bản văn: đứng sau mọi Chương khi không có cận; không trả khi có `from_chapter_id`.
-- [ ] Cảnh có neo Bản văn `lost`: ở cuối Chương của Doc chứa neo.
-- [ ] Hai revision: cảnh A gắn đoạn p2 ở revision 3; revision 4 dời p2 xuống sau p5 (neo A không đổi); cảnh B gắn p5 ở revision 4. Thứ tự là B rồi A (theo đầu làm việc).
-- [ ] Chương có hai Doc (`position` 0 và 1): cảnh neo ở Doc `position` 1 đứng sau mọi cảnh neo ở Doc `position` 0.
-- [ ] Hai cảnh gắn trên hai revision khác nhau, chèn một đoạn ở đầu Chương: thứ tự không đổi.
-- [ ] Chương Lưu trữ hoặc `detached`: không có đơn vị nào của Chương đó, `index` vẫn liên tục, cảnh của nó vẫn đọc được qua `scene_get`.
-- [ ] Chương chỉ còn cảnh `cut`: là một đơn vị `chapter`.
-- [ ] Cảnh `cut`: không có trong `narrative_units`, có trong `scene_get`.
-- [ ] `scene_get` với 0 hoặc 501 ID: `input.invalid`; ID lạ vào `missing`.
-- [ ] `presence`: hàng `suggested`, `rejected` không trả; hàng của nhánh khác không trả; hai hàng `present` cùng cảnh (hai căn cứ) trả một lần.
-- [ ] `presence` trên hàng gắn cảnh 31 của Chương 3: trả `chapter_id` của Chương 3 và `scene_id` 31; hàng gắn Chương 2: `scene_id = null`.
-- [ ] Nhánh phụ đã tách (`context_kind = 'branch'`): ba phương thức đọc đúng dữ liệu của nhánh; ngữ cảnh `library`: `input.invalid` (`context_id`).
-- [ ] `tl.lin` tắt: ba phương thức trả `contract.provider_off`.
+- [x] Dữ liệu của `gia/timeline.v1.json` dựng bằng ca dùng thật: ba phương thức trả kết quả trùng bản giả.
+- [x] Chương 1 có hai cảnh, neo Bản văn ở đoạn 5 và đoạn 2; Chương 2 chưa chia cảnh: thứ tự là cảnh (đoạn 2), cảnh (đoạn 5), Chương 2; `index` 1, 2, 3.
+- [x] Cảnh có phần 1 chỉ neo Dàn ý và phần 2 neo Bản văn ở Chương 3: cảnh thuộc Chương 3 theo phần 2.
+- [x] Cảnh chưa có bản văn: đứng sau mọi Chương khi không có cận; không trả khi có `from_chapter_id`.
+- [x] Cảnh có neo Bản văn `lost`: ở cuối Chương của Doc chứa neo.
+- [x] Hai revision: cảnh A gắn đoạn p2 ở revision 3; revision 4 dời p2 xuống sau p5 (neo A không đổi); cảnh B gắn p5 ở revision 4. Thứ tự là B rồi A (theo đầu làm việc).
+- [x] Chương có hai Doc (`position` 0 và 1): cảnh neo ở Doc `position` 1 đứng sau mọi cảnh neo ở Doc `position` 0.
+- [x] Hai cảnh gắn trên hai revision khác nhau, chèn một đoạn ở đầu Chương: thứ tự không đổi.
+- [x] Chương Lưu trữ hoặc `detached`: không có đơn vị nào của Chương đó, `index` vẫn liên tục, cảnh của nó vẫn đọc được qua `scene_get`.
+- [x] Chương chỉ còn cảnh `cut`: là một đơn vị `chapter`.
+- [x] Cảnh `cut`: không có trong `narrative_units`, có trong `scene_get`.
+- [x] `scene_get` với 0 hoặc 501 ID: `input.invalid`; ID lạ vào `missing`.
+- [x] `presence`: hàng `suggested`, `rejected` không trả; hàng của nhánh khác không trả; hai hàng `present` cùng cảnh (hai căn cứ) trả một lần.
+- [x] `presence` trên hàng gắn cảnh 31 của Chương 3: trả `chapter_id` của Chương 3 và `scene_id` 31; hàng gắn Chương 2: `scene_id = null`.
+- [x] Nhánh phụ đã tách (`context_kind = 'branch'`): ba phương thức đọc đúng dữ liệu của nhánh; ngữ cảnh `library`: `input.invalid` (`context_id`).
+- [x] `tl.lin` tắt: ba phương thức trả `contract.provider_off`.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
