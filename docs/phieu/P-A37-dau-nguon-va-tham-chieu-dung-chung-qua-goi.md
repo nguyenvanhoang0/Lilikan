@@ -25,7 +25,7 @@ Bản sao Y (Doc của Truyện B, chép từ X của Thư viện) giữ dấu n
 
 1. Dấu nguồn của mọi đối tượng trong gói đi cùng gói phạm vi; ID, loại nguồn, `operation_id` giữ nguyên, kể cả giá trị `NULL` hợp lệ theo DDL.
 2. Nguồn nằm ngoài gói không bắt buộc có mặt: dấu vẫn ghi, không bị coi là phụ thuộc thiếu.
-3. Tham chiếu `scope_shared_refs` của phạm vi đi cùng gói theo đường đã có trên main: `package/snapshot.rs` đóng gói bảng (dòng 394) và luôn kéo đối tượng được tham chiếu vào gói (dòng 126), `import/records.rs` nạp lại (dòng 71). Phiếu giữ đường này và thêm bộ thử vòng sao lưu–phục hồi. Chỉ khi gói cũ thiếu X hoặc X là `purged_stub`, và kho đích cũng không có X: xem trước liệt kê X thiếu; phục hồi vẫn nhập Truyện; gói cũ thiếu X thì giữ tham chiếu qua dòng giữ chỗ X theo [P-A44](P-A44-doi-tuong-ngoai-goi-khi-nap.md) (sửa 20/12), X `purged_stub` thì không ghi tham chiếu, và tạo một việc Cần xử lý `shared_ref_missing` cho mỗi X (TL 18/12). Thiếu dữ liệu trong chính phạm vi gói vẫn từ chối theo 17 §7.4.
+3. Tham chiếu `scope_shared_refs` của phạm vi đi cùng gói theo đường đã có trên main. `package/snapshot.rs` đóng gói bảng và kéo đối tượng được tham chiếu vào gói, `import/records.rs` nạp lại. Gói cũ thiếu X và kho đích cũng thiếu X thì xem trước liệt kê X thiếu, vẫn nhập Truyện và giữ tham chiếu qua dòng giữ chỗ theo [P-A44](P-A44-doi-tuong-ngoai-goi-khi-nap.md). Gói hoặc kho báo X đã dọn thì áp ca 4b bên dưới. Thiếu dữ liệu bắt buộc trong phạm vi gói vẫn từ chối theo 17 §7.4.
 4. Gói cũ không có bản ghi dấu nguồn vẫn đọc được; kết quả có 0 dấu.
 
 ## Bảng ca
@@ -36,14 +36,14 @@ Bản sao Y (Doc của Truyện B, chép từ X của Thư viện) giữ dấu n
 | 2 | Dấu nguồn có `operation_id` và dữ liệu nguồn `NULL` | đi qua gói giữ nguyên `NULL` |
 | 3 | Truyện B tham chiếu X của Thư viện, phục hồi vào kho có X | tham chiếu giữ nguyên |
 | 4 | Gói cũ thiếu X; kho đích không có X | xem trước nêu X thiếu; phục hồi Truyện B đủ; `scope_shared_refs` trỏ dòng giữ chỗ X (`outside_package`, P-A44); một việc `shared_ref_missing`, tự đóng khi X được nối lại |
-| 4b | X là `purged_stub` (gói hoặc kho) | không có hàng `scope_shared_refs` tới X; một việc `shared_ref_missing` |
+| 4b | X là `purged_stub` (gói hoặc kho) | gỡ cặp nhập B→X và giữ một việc `shared_ref_missing` mở cho cặp đó. Nếu dòng giữ chỗ X vừa chuyển sang `purged_stub`, gỡ mọi cặp còn trỏ X và mở một việc cho từng cặp |
 | 6 | Sau ca 4, nhập gói Thư viện có X thật | dòng giữ chỗ nối lại; việc `shared_ref_missing` thành `done` |
 | 7 | Nhập gói có dấu nguồn trỏ Y, tác giả chọn «Giữ bản máy» cho Y | không thêm dấu nguồn cho Y |
 | 5 | Gói v2 cũ không có dấu nguồn | đọc được, 0 dấu |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/package/`, `import/`, `rebuild/` phần đọc ghi gói và bộ thử; `foundation/n2_library/review.rs` chỉ ca dùng ghi và đóng việc `shared_ref_missing` (chốt 19/12, 20/12); chỗ gọi đóng việc ở đường nối lại dòng giữ chỗ của `import/`, `rebuild/` (sau P-A44).
+`crates/lilikan-core/src/foundation/n1_vault/package/`, `import/`, `rebuild/` phần đọc ghi gói và bộ thử; `foundation/n2_library/review.rs` chỉ ca dùng ghi, mở lại và đóng việc `shared_ref_missing` (chốt 19/12, 20/12); chỗ gọi đóng việc ở đường nối lại dòng giữ chỗ (sau P-A44). Mở đúng `foundation/n2_library/shared_refs.rs` để thêm ca dùng `remove_shared_refs_for_object`. N2 gỡ theo ID đích và trả các cặp đã gỡ để N1 gọi ca dùng mở việc trong cùng giao dịch. Ngoại lệ này chỉ dùng khi nhập và dòng giữ chỗ thực sự chuyển sang `purged_stub`.
 
 ## Hợp đồng
 
@@ -67,6 +67,11 @@ Không đổi lệnh. Định dạng gói giữ `format_version = 2`; bản ghi 
 - **Đóng việc khi X nối lại:** N2 thêm ca dùng đóng việc `shared_ref_missing` (`state = 'done'`, `resolved_utc_ms`), gọi trong cùng giao dịch khi dòng giữ chỗ X được nối lại thành `present` (đường nối lại của P-A44, cả nhập lẫn dựng lại).
 - **Dấu nguồn theo quyết định đích:** bản ghi `provenance` có `dest_object_id` bị `keep_local` hoặc là `purged_stub` ở kho đích thì bỏ cùng quyết định đó.
 - **`is_reference`:** ngoại lệ cho bản ghi `provenance` (chỉ `id` và `dest_object_id` là tham chiếu ánh xạ) ở cả ba hàm `remap`, `is_copy`, `refers_to_module` (`import/reconcile.rs`), để không đổi nhầm ID nguồn, không đánh dấu Copy nhầm và không chặn dấu nguồn trỏ Ý tưởng khi M1 tắt.
+
+**Chốt ca 4b sau vòng 3** ([duyệt #474](https://github.com/nguyenvanhoang0/Lilikan/pull/474#pullrequestreview-6430679927), MHT-02, MHT-05):
+
+- Kho có X sống với 2 liên kết B→X và C→X. Nhập gói của B báo X đã dọn thì giữ X sống, gỡ B→X, giữ C→X và mở việc của B. Việc của B từng thành `done` khi X nối lại thì mở lại cùng ID và xóa thời điểm đóng.
+- Kho có X giữ chỗ với 2 liên kết B→X và C→X, kể cả dấu cũ chưa có chủ. Khi nhập làm X chuyển sang `purged_stub`, N2 gỡ cả 2 liên kết theo ID X và giữ 2 việc mở trong cùng giao dịch. Gói cũ chỉ thiếu X dùng đường ca 4. Thử lại cùng việc giữ số hàng và ID việc.
 
 ## Miền hỗ trợ
 
