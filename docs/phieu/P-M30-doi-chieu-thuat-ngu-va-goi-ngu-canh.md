@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `modules/m10_tr/`, lệnh Đối chiếu bản dịch (P-B45), giao diện (P-B50).
 - **Bản sửa của** Không có. Dự kiến đợt 3 (7F bước 3), viết 18/12 sau khi P-M19 gộp. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#450](https://github.com/nguyenvanhoang0/Lilikan/pull/450), chủ dự án đồng ý 11:58 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo báo cáo định kì 02:30: cha của `tr_term`, `tr_context_package` khi nhập lại, thêm P-A46 vào Cần có trước. Sửa 21/12 theo mô phỏng #509: chọn tên dịch theo thứ tự `name_text`, vì `wiki_names` không có `position`. Sửa 21/12 theo mô phỏng #509 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo lựa chọn F1 (chủ dự án 13:54): tách mục của gói ngữ cảnh theo loại nguồn.
 
-- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** — ([P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md) codec `m10_tr` đã gộp 21/12 #478; [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) đã gộp 21/12 #480, [P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md) đã gộp, [P-M33](P-M33-wiki-v1-ho-so-lien-ket-trong-doc.md), [P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) đã gộp); **Mở khóa** P-B50 (dự kiến)
 
 ## Mục lục đọc
@@ -61,7 +61,7 @@ MHT-02, MHT-05.
 - [x] Ca đỏ theo Nghiệm thu
 - [x] Thuật ngữ: thêm, sửa, duyệt, từ chối, gắn hồ sơ
 - [x] Gói ngữ cảnh: chọn, xem trước, chốt, xuất chuỗi, mở lại
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -85,3 +85,10 @@ MHT-02, MHT-05.
 Giới hạn tiết lộ theo mốc (M7, đợt 4); ánh xạ cảnh; chép tên dịch ngược về Wiki; đổi DEFAULT của `tr_terms.status`; lệnh Tauri (P-B45); giao diện (P-B50).
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 3/3 mục phiếu**, Rust 1/1. Đọc thêm chữ ký cuối `contracts/wiki.rs` để gọi `linked_profiles`, `SO_HUU.toml` và các dòng danh mục để kiểm phạm vi, mã và lỗi. Đọc phần liên quan trong M10 (codec, kiểm tính năng, bộ thử), N4 `mod.rs` để dùng lại hàm đọc mốc, N1 `import/{parents,reconcile}.rs` để xác định trường cha và đường dẫn đổi ID. Dùng mẫu PR của repo.
+- **Đã xong** Thêm, sửa về pending, duyệt và từ chối thuật ngữ. Xem trước tên và các lựa chọn khác, lọc hồ sơ lưu trữ hoặc Wiki tắt. N4 kiểm đúng ngữ cảnh, Doc và mốc. Chốt lại đúng nội dung đã xem, mở Markdown từ ảnh chụp. Codec v1 giữ bốn nhóm nguồn và thứ tự, nhập lại theo cha.
+- **Kiểm** Đạt fmt, Clippy, cargo test (1.594 đạt, 3 bỏ qua, gồm 32 ca M10 đạt), kiểm SQLite, hợp đồng, mọi tools/check_*.py và pnpm check, lint, format:check. Ba ca codec đỏ trên mã cũ do chặn bảng. Ca gói cũ hồi quy xanh. Hai ca dùng API mới ban đầu chỉ đỏ biên dịch nên chưa chứng minh từng hành vi đỏ khi chạy trên mã cũ. Đã tự kiểm các quyết định, sửa ở khâu đọc nguồn, lọc, chốt và nhập theo cha. Không thấy hành vi đã chốt nào còn thiếu trong phạm vi phiếu.
+- **Còn mở** CI Windows có 5 ca Tauri B17, B33 lỗi ngoài phạm vi (P-B52), xem kết quả mới trên PR. Sao chép không đổi ID trong JSON (`reveal_limit.doc_id`, `reveal_limit.revision_id`, `approved_snapshot.term_id`). Kho v0 chưa ghi liên kết xác nhận, bộ thử dùng Wiki giả. P-B45 nối lệnh, P-B50 làm giao diện.
+- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Khoảng chọn đang tính theo ký tự Unicode, tính từ đầu đến trước chỉ số cuối, xuống dòng giữa đoạn. Khi có nhiều thuật ngữ duyệt cùng hồ sơ và ngôn ngữ đích, lấy mục đầu theo chữ nguồn rồi ID và hiện lựa chọn khác. Có cần đổi hai quy ước này trước P-B45 không?
