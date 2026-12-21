@@ -7,7 +7,7 @@
 - **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N5) · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** — (không phiếu); **Mở khóa** 8B-2, 8B-3 (Kế hoạch đợt 4), mẫu Lịch của [P-D07](P-D07-du-lieu-mau-dot-4.md)
 
-**Cần chốt trước `san_sang`:** (1) chủ dự án duyệt dòng MHT của N5 phần Lịch theo mục Miền hỗ trợ dưới đây (miền số, âm lịch thật ngoài miền), TL ghi vào `mien-ho-tro.md`; (2) mục `[m05.cal]` `template_code = ["greg", "amduong", "ngay", "chuky"]` (mã của `TPLN` trong A16) vào `danh_muc_ma.toml` qua PR TL riêng chờ CI.
+**Cần chốt trước `san_sang`:** chủ dự án duyệt dòng MHT của N5 phần Lịch theo mục Miền hỗ trợ dưới đây (miền số, âm lịch thật ngoài miền); TL ghi vào `mien-ho-tro.md`. (Mục `[m05.cal] template_code` đã thêm ở PR TL #534, gộp `bc80de5` 21/12.)
 
 ## Mục lục đọc
 
@@ -22,7 +22,7 @@
 | 5 | `docs/phat-trien/sqlite/workspace/m05_cal/0001_khoi_tao.sql` | dòng 111–143 | 111–143 | 196 |
 | 6 | `docs/thiet-ke/bang/A16-Lich-hu-cau.dc.html` | dòng 1506–1530 | 1506–1530 | 436 |
 | 7 | `docs/thiet-ke/bang/A16-Lich-hu-cau.dc.html` | dòng 1929–1945 | 1929–1945 | 584 |
-| 8 | `docs/phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md` | 8B · M5 Lịch và thời gian thế giới (bước 1: một dòng thế giới) | 64–78 | 361 |
+| 8 | `docs/phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md` | 8B · M5 Lịch và thời gian thế giới (bước 1: một dòng thế giới) | 67–81 | 361 |
 | 9 | `crates/lilikan-core/src/modules/m09_pub/mod.rs` | dòng 15–32 | 15–32 | 39 |
 
 Mục 6 là bộ quy đổi của canvas A16 (`ENG`: `S`, `K`, `fromPos`, `toPos`); mục 7 là bốn mẫu (`TPL`, `TPLN`). Canvas là bản phác bằng JavaScript có sai số dấu phẩy động; phiếu này lấy **ý nghĩa** của nó, còn cách tính chính xác theo Bất biến 2–5.
@@ -69,7 +69,7 @@ Thuật ngữ: **«1»** là bậc `one` của lịch (đơn vị gốc). **Vị
 
 - Migration `docs/phat-trien/sqlite/workspace/m05_cal/0002_*.sql`: chỉ mục duy nhất của Bất biến 7 và cột `cal_namings.leap_after INTEGER` (vị trí tháng sau đó có tháng nhuận cùng tên, mẫu Âm dương `nhuanSau`). Mục sổ chủ sinh bằng `kiem_tra.py --tao-so`, số kỳ vọng ở `foundation/n1_vault/storage/tests.rs` (chỉ đổi số).
 - `crates/lilikan-core/src/modules/m05_cal/` (mã mới: mẫu, ghi, quy đổi, bộ thử; bộ thử migration theo khuôn `m03_rel/tests/migration.rs`).
-- Không chạm `src-tauri/`, `app/`, mô-đun khác, `contracts/`, `danh_muc_ma.toml` (TL thêm ở PR riêng, mục Cần chốt).
+- Không chạm `src-tauri/`, `app/`, mô-đun khác, `contracts/`, `danh_muc_ma.toml` (`[m05.cal] template_code` đã có, PR TL #534).
 
 ## Hợp đồng
 
