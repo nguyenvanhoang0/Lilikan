@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** job Lõi Rust (cả hai hệ điều hành) của mọi PR trong `.github/workflows/kiem.yml`; [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 (quy tắc tạm cho ca Tauri chập chờn: TL sửa khi đóng phiếu).
 - **Bản sửa của** Không có. Chủ dự án đồng ý 21/12 19:51. Ở #478 (P-M38) và #498 (P-M43), cả ba lần chạy job Lõi Rust (windows-latest) đều dừng khi tệp thử của `src-tauri` đỏ ở ca chập chờn b17, b33, b34 (nhóm P-B52), trước khi tới tệp thử của `lilikan-core`: các ca M10, M7 chưa từng chạy trên Windows, người duyệt và TL phải đọc log Ubuntu để biết mã của PR.
 
-- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** dang_lam · **Nhận** linhLan22
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
