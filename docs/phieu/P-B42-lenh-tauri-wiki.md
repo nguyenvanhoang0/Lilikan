@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-20 21:05 (UTC+07:00)
 - **Ảnh hưởng đến** giao diện Wiki (P-B47, dự kiến), Tìm kiếm nhóm Hồ sơ Wiki (P-B29 dùng mẫu tới phiếu này), `lenh_nen_v0.toml` (mười lệnh `wiki_*` thêm 20/12), [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md).
-- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12) theo lệnh chủ dự án 20/12 20:56. Codec M2 ([P-M34](P-M34-codec-goi-wiki.md)) đã gộp. Mục, trường, giá trị, gộp hồ sơ, xóa vĩnh viễn và tham chiếu, sao chép theo phạm vi ([P-M27](P-M27-wiki-sao-chep-va-tham-chieu-theo-pham-vi.md)) để phiếu lệnh sau. Sửa 21/12 theo báo cáo định kì 01:30: bí danh ở Mục tiêu, nghĩa của `null` ở `wiki_alias_add`.
+- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12) theo lệnh chủ dự án 20/12 20:56. Codec M2 ([P-M34](P-M34-codec-goi-wiki.md)) đã gộp. Mục, trường, giá trị, gộp hồ sơ, xóa vĩnh viễn và tham chiếu, sao chép theo phạm vi ([P-M27](P-M27-wiki-sao-chep-va-tham-chieu-theo-pham-vi.md)) để phiếu lệnh sau. Sửa 21/12 theo báo cáo định kì 01:30: bí danh ở Mục tiêu, nghĩa của `null` ở `wiki_alias_add`. Sửa 21/12 theo mô phỏng #504 (nhóm 2): kiểu Req/Res riêng, không sửa `contracts/wiki.rs`, không đăng ký `WikiSearchProjector`.
 
 - **Làn** B · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (registry codec chung của adapter) ([P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md), [P-M34](P-M34-codec-goi-wiki.md) đã gộp); **Mở khóa** P-B47 (dự kiến)
@@ -26,11 +26,11 @@ Từ giao diện (hoặc bộ thử adapter), tác giả tạo hồ sơ «Hạnh
 
 - Ca dùng sẵn có: `create_profile`, `get_profile`, `set_profile_types`, `archive_profile`, `restore_profile` (`profile.rs`); `rename_profile`, `add_alias`, `edit_alias`, `remove_alias` (`profile/names.rs`); đọc danh sách qua `WikiReadProvider` (`wiki_reader.rs`, `profiles_list`, `find_by_name` của `wiki.v1`).
 - Khuôn lệnh: hàm lệnh nhận Req, trả Res ở lõi (`n2_library::lib_story_create`), adapter một dòng.
-- Codec `m02_wiki` của P-M34 → registry chung của adapter do P-B24 dựng (P-B24 đã nhận việc đăng ký `m02_wiki`; phiếu này chỉ kiểm có mặt).
+- Codec `m02_wiki` của P-M34 → registry chung của adapter do P-B24 dựng (P-B24 đã nhận việc đăng ký `m02_wiki`; phiếu này chỉ kiểm có mặt). Ngày 21/12, #279 vẫn gọi `CodecRegistry::default()`; phiếu chỉ chuyển `san_sang` khi P-B24 gộp có hàm dựng registry chung (Quyết định TL 20/12 trên #279, mục 3; mô phỏng #504).
 
 ## Phạm vi sửa
 
-`src-tauri/src/` (tệp lệnh mới cho M2, đăng ký lệnh), kiểu TS sinh lại; `crates/lilikan-core/src/modules/m02_wiki/` chỉ thêm tệp `commands.rs` (hàm lệnh Req → Res gọi ca dùng và `WikiReadProvider` sẵn có, kiểu kèm `TS`) (ngoại lệ làn D, ghi lý do trong PR). Không SQL, không nghiệp vụ ở adapter; không đổi ca dùng.
+`src-tauri/src/` (tệp lệnh mới cho M2, đăng ký lệnh), kiểu TS sinh lại; `crates/lilikan-core/src/modules/m02_wiki/` chỉ thêm tệp `commands.rs` (hàm lệnh Req → Res gọi ca dùng và `WikiReadProvider` sẵn có) (ngoại lệ làn D, ghi lý do trong PR). Không SQL, không nghiệp vụ ở adapter; không đổi ca dùng. Kiểu Req/Res khai riêng trong `commands.rs` (kèm `Serialize`, `Deserialize`, `TS`), không thêm derive lên kiểu của ca dùng hay của `crate::contracts`; thêm `pub mod commands;` vào `mod.rs` của mô-đun; chạy `python3 tools/gen_ts.py` để sinh lại `app/src/lib/bridge/gen/commands.ts` (sửa 21/12, mô phỏng #504). Không đăng ký `WikiSearchProjector` (phiếu nối nhóm Hồ sơ Wiki của Tìm kiếm).
 
 ## Hợp đồng
 
