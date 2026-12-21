@@ -181,7 +181,7 @@ fn switches_only_after_confirmation_and_tracks_the_selected_tip() {
     assert_eq!(active["reference"], req["source"]);
     assert_eq!(active["version"]["version_no"], 2);
     assert_eq!(active["status"], "current");
-    let doc=p.app.call("ed_doc_open",json!({"context_id":p.context,"doc_id":p.vi,"pane_id":PANE_ID,"is_main_pane":true,"workspace_key":WORKSPACE_KEY}));
+    let doc=p.app.call("ed_doc_open",json!({"context_id":p.context,"doc_id":p.vi,"pane_id":PANE_ID,"is_main_pane":true,"workspace_key":null}));
     assert_eq!(doc["revision_id"], json!(next.revision_id));
     p.app.call("ed_doc_save",json!({"op_id":op(),"context_id":p.context,"doc_id":p.vi,"pane_id":PANE_ID,"expected_rev":next.revision_id,"save_kind":"session_end","content":text_content("Bản mới")}));
     assert_eq!(list()[1]["source"]["status"], "needs_review");
