@@ -151,6 +151,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-D04](P-D04-bo-truy-van-tim-mau.md) | Bộ truy vấn tìm mẫu có đáp án độc lập | D | Đợt 2 (2c) | S | Thường | — | P-C12 |
 | [P-D05](P-D05-bo-chuoi-unicode-mau.md) | Bộ chuỗi Unicode mẫu dùng chung cho bộ thử | D | Đợt 2 | S | Thường | — | P-T03 |
 | [P-D06](P-D06-du-lieu-mau-dot-3.md) | Bộ dữ liệu mẫu đợt 3 cho vỏ giao diện và bộ thử | D | Đợt 3 (3a) | S | Thường | — | — |
+| [P-D07](P-D07-du-lieu-mau-dot-4.md) | Bộ dữ liệu mẫu đợt 4 cho vỏ giao diện và bộ thử | D | Đợt 4 (4-D) | S | Thường | — | P-M41, P-M42, P-M43, P-M46 |
 | [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md) | Wiki: từ điển trường trong cơ sở dữ liệu, mục con của hồ sơ, giá trị trỏ hồ sơ khác | D | Đợt 3 (7B) | M | Đầu nhóm | Cơ chế (N10, N8) | P-T04 |
 | [P-M03](P-M03-ho-17-khac-cho-loai-quan-he.md) | Quan hệ: họ 17 «Khác» cho loại quan hệ tự đặt | D | Đợt 3 (7B) | S | Cơ chế | Cơ chế (N8) | P-T04 |
 | [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md) | Wiki: gộp hồ sơ chuyển đích `ref`, xóa vĩnh viễn để dấu và việc cần xử lý | D | Đợt 3 (7B) | M | Cơ chế | Cơ chế (N10) | P-M02 |
@@ -186,6 +187,8 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M43](P-M43-ddl-du-kien-theo-moc-bo-sung.md) | Dữ kiện theo mốc: bổ sung DDL (cột biên thiếu, ràng buộc chế độ, dòng thế giới) | D | Đợt 4 (9) | S | Cơ chế | — | — |
 | [P-M44](P-M44-timeline-v1-thu-tu-cung-doan-va-presence.md) | Timeline v1: thứ tự hai cảnh cùng đoạn khác revision, thứ tự và lọc của `presence` | D | Đợt 3 (7C) | S | Thường | — | P-M22 |
 | [P-M45](P-M45-module-off-khi-tinh-nang-tat.md) | Tính năng tắt trả `module.off` ở Ý tưởng, Wiki, Timeline, Hành trình viết | D | Đợt 3 | S | Thường | — | — |
+| [P-M46](P-M46-lich-hu-cau-co-ban.md) | Lịch hư cấu: lịch từ mẫu, chỉnh con số và quy đổi vị trí ↔ phút thế giới | D | Đợt 4 (8B) | M | Đầu nhóm | Cơ chế (N5) | — |
+| [P-M47](P-M47-trang-thai-theo-moc.md) | Dữ kiện theo mốc: ghi và tra trạng thái của hồ sơ theo Chương và cảnh | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N5) | P-M43, P-M22, P-M19 |
 | [P-T01](P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md) | PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2 | TL | Đợt 2 | M | TL | — | — |
 | [P-T02](P-T02-bat-bien-ca-n1-va-n4.md) | Bất biến, bảng ca và dòng MHT cho N1 (nhiều bản sao dữ liệu) và N4 (hệ tệp Windows) | TL | Đợt 2 | M | TL | — | — |
 | [P-T03](P-T03-bat-bien-ca-n3-unicode-viet.md) | Bất biến, bảng ca và dòng MHT cho N3 (văn bản Unicode và tiếng Việt) | TL | Đợt 2 | M | TL | — | — |
