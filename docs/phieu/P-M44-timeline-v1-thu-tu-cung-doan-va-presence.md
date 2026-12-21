@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `timeline.v1` (bên đọc 8B, 8C, 9, P-T07), [P-M22](P-M22-hop-dong-doc-timeline-v1-that.md) (đã gộp, hai dòng Nghiệm thu để phiếu sau).
 - **Bản sửa của** Không có. Phiếu nối tiếp của P-M22 theo [Quyết định TL 21/12 trên #517](https://github.com/nguyenvanhoang0/Lilikan/pull/517): hai điểm do báo cáo định kì 08:30 (🟡 7) và 09:30 (🟠 1) nêu, PR TL #520 thêm vào P-M22 sau khi #517 đã mở, được xếp «để phiếu sau».
 
-- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M22](P-M22-hop-dong-doc-timeline-v1-that.md) đã gộp 21/12 #517); **Mở khóa** không
 
 ## Mục lục đọc
