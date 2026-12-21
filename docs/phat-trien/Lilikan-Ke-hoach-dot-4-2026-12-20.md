@@ -38,12 +38,12 @@ Các phiếu còn lại chưa viết vì cần phiếu trước gộp hoặc TL 
 |---|---|---|---|
 | 8C-1 | = P-M40 (đã viết) | M | — |
 | 8C-2 | Lượt: mỗi cảnh (Chương khi chưa chia cảnh) một lượt, loại lượt, người trong lượt, ngụ ý (R16); migration `m06_prop/0002`; Timeline tắt thì lượt theo Chương chứa cảnh, bật lại về cảnh (MD-02 phần dữ liệu) | M | Q1, P-M40, P-M22 |
-| 8C-3 | Luật R01–R25: bảng câu trả lời theo người, nói dối, tin sai, tin cứng, đúng mà căn cứ sai; điểm kết thúc (`prop_endpoints`); kiểm tra `prop.answer_conflict` | M | 8C-2 |
+| 8C-3 | Luật R01–R25: bảng câu trả lời theo người, nói dối, tin sai, tin cứng, đúng mà căn cứ sai; điểm kết thúc (`prop_endpoints`); kiểm tra `prop.answer_conflict` Điểm bắt đầu «Nền» trước Chương đầu (A8 §4): phiếu này thêm migration cho `prop_propositions` (lựa chọn B1, chủ dự án chốt 21/12). | M | 8C-2 |
 | 8C-4 | Lượt mất cảnh (MD-04): cảnh hoặc Chương bị xóa, Lưu trữ thì lượt nổi lên, `turn_orphaned`, thiết lập `prop.hide_orphans_on_delete`; điểm nối với M4, N2 theo khuôn `VolumeLifecycleHook` Ẩn lượt mất cảnh **không dùng `hidden`** (cờ của tác giả, P-M41): migration của 8C-4 thêm giá trị `orphan_code` `chapter_archived` và cột `orphan_hidden`; khôi phục Chương hoặc cảnh thì trả `orphan_code = 'none'`, bỏ `orphan_hidden`, giữ nguyên `hidden`. Cảnh dời Chương thì cập nhật `prop_turns.chapter_id` và `prop_propositions.start_chapter_id` của mệnh đề bắt đầu ở cảnh đó qua `tl.order_changed`; lượt bị dời ra trước điểm bắt đầu thì nhận `orphan_code = 'scene_moved'` và nổi lên như lượt mất cảnh (ca: dời cảnh 3.2, điểm bắt đầu, sang Chương 25 khi có lượt ở Chương 20: lượt nổi lên `scene_moved`; báo cáo định kì 08:30) (ca: dời cảnh 20.3 sang Chương 21 rồi tắt Timeline, lượt hiện ở Chương 21). | S | 8C-2 |
 | 8C-5 | Gộp hồ sơ (WIKI-15) gọi M6 chuyển người tham gia và người trong lượt Chuyển cả đáp án gắn hồ sơ (`answer_profile_id` của P-M41). | S | 8C-2 |
 | 8C-6 | Codec gói `m06_prop` theo khuôn P-M34, P-M36 | M | 8C-2, P-A46 |
 | 8C-7 | Lệnh Tauri Mệnh đề | M | 8C-6, P-B24 |
-| 8C-8 | Giao diện Mệnh đề (phần hình theo P-T15, dữ liệu mẫu) | M | dữ liệu mẫu đợt 4 |
+| 8C-8 | Giao diện Mệnh đề (phần hình theo P-T15, dữ liệu mẫu) Gợi ý «Đã đoán sẵn» người chứng kiến theo người có mặt ở cảnh: TL thêm phương thức đọc theo cảnh vào `timeline.v1` khi viết phiếu này; lõi P-M41 bắt buộc người nhận (lựa chọn A1, 21/12). | M | dữ liệu mẫu đợt 4 |
 
 ### 8A · M3 Quan hệ và thế giới
 
