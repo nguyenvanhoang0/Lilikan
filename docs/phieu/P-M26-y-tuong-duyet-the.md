@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-20 21:10 (UTC+07:00)
 - **Ảnh hưởng đến** giao diện Ý tưởng, Duyệt nhanh (P-B46, dự kiến), lệnh Tauri duyệt thẻ (phiếu lệnh sau P-B41), `docs/phat-trien/sqlite/kiem_tra.py` và `README.md` (bảng `local_<tiền tố>` của mô-đun, thêm 20/12), [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md).
-- **Bản sửa của** Không có. Dự kiến đợt 3 (17/12, 7A bước 3). Viết 20/12 theo lệnh chủ dự án 20:56: lượt duyệt dở lưu **theo máy** (bảng `local_idea_review_*`, không vào gói), không đụng codec P-M32; phục hồi kho hay sang máy khác thì bắt đầu lượt mới, vòng đời đã chấm vẫn còn.
+- **Bản sửa của** Không có. Dự kiến đợt 3 (17/12, 7A bước 3). Viết 20/12 theo lệnh chủ dự án 20:56: lượt duyệt dở lưu **theo máy** (bảng `local_idea_review_*`, không vào gói), không đụng codec P-M32; phục hồi kho hay sang máy khác thì bắt đầu lượt mới, vòng đời đã chấm vẫn còn. Sửa 21/12 theo báo cáo định kì 00:30, 06:30: Lưu trữ trong giao dịch chấm, kiểm `idea.review` cho mọi hành động, lượt hết thẻ vẫn mở để hoàn tác.
 
 - **Làn** D · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md) đã gộp); **Mở khóa** P-B46 (dự kiến), lệnh Tauri duyệt thẻ
@@ -30,9 +30,9 @@ Tác giả bắt đầu duyệt các ý «Mới» của Truyện A: hàng đợi
 1. **Lượt duyệt dở là dữ liệu theo máy.** Bảng mới của M1 mang tiền tố `local_idea_review_` (đóng gói `may`, ở `workspace.sqlite3`, không vào gói, không qua codec P-M32), migration `docs/phat-trien/sqlite/workspace/m01_idea/0003_*.sql`. Không khóa ngoại tới `ideas` (xóa vĩnh viễn ý không bị chặn); bộ kiểm đã nhận tiền tố `local_idea` (TL sửa 20/12).
 2. **Chụp lúc bắt đầu.** Bắt đầu lượt ghi phạm vi, bộ lọc (vòng đời, mặc định `new`; thẻ; chữ) và danh sách ID theo thứ tự của danh sách ý lúc đó; sau đó không thêm ý mới vào lượt.
 3. **Đọc mới nhất trước mỗi thẻ.** Lấy thẻ kế đọc trạng thái hiện tại; ý đã mất, đã Lưu trữ hay không còn khớp bộ lọc (do sửa ở nơi khác) thì bỏ qua và tiến vị trí, không lỗi.
-4. **Chấm thẻ trong một giao dịch.** Giữ, Để sau đổi vòng đời qua cùng đường của `set_idea_lifecycle` (kiểm `idea.review`, ghi `idea.changed`); Lưu trữ qua `archive_idea` (N1); Bỏ qua chỉ tiến vị trí. Ghi bước (ý, hành động, trạng thái trước, mốc `updated_utc_ms` sau khi chấm) và vị trí trong cùng giao dịch Workspace.
-5. **Hoàn tác lùi từng bước** theo thứ tự ngược: trả vòng đời trước hoặc khôi phục từ Lưu trữ, rồi đặt vị trí về thẻ đó. Ý đã đổi ở nơi khác sau bước (mốc `updated_utc_ms` hoặc trạng thái Lưu trữ khác bản ghi bước) thì trả `conflict.state` kèm trạng thái hiện tại, không ghi; gửi lại với `force = true` thì ghi. Bước Bỏ qua hoàn tác chỉ lùi vị trí.
-6. **Đóng và mở lại.** Vị trí và các bước giữ trong bảng; danh sách lượt đang mở theo phạm vi; lượt đã hết thẻ đóng lại. Mọi ghi có `op_id`, gửi lại cùng `op_id` không chấm hay hoàn tác hai lần (MHT-06).
+4. **Chấm thẻ trong một giao dịch.** Kiểm `idea.review` trước mọi hành động chấm, kể cả Lưu trữ và Bỏ qua. Giữ, Để sau đổi vòng đời qua cùng đường của `set_idea_lifecycle` (ghi `idea.changed`); Lưu trữ gọi `archive::archive(tx, …)` của N1 trong giao dịch của lượt chấm: tách phần thân của `archive_idea` (Lưu trữ ý cùng Doc nội dung) thành hàm nhận `tx` trong `m01_idea`, vì `archive_idea` tự mở giao dịch riêng và chỉ kiểm `idea.quick`; khôi phục khi hoàn tác làm tương tự với `restore_idea`. Bỏ qua chỉ tiến vị trí. Ghi bước (ý, hành động, trạng thái trước, mốc `updated_utc_ms` sau khi chấm) và vị trí trong cùng giao dịch Workspace.
+5. **Hoàn tác lùi từng bước** theo thứ tự ngược: trả vòng đời trước hoặc khôi phục từ Lưu trữ, rồi đặt vị trí về thẻ đó. Ý đã đổi ở nơi khác sau bước (mốc `updated_utc_ms` hoặc trạng thái Lưu trữ khác bản ghi bước) thì trả `conflict.state` kèm trạng thái hiện tại, không ghi; gửi lại với `force = true` thì ghi. Bước Bỏ qua hoàn tác chỉ lùi vị trí. Hoàn tác bước của ý đã bị xóa vĩnh viễn trả `notfound.object`, không ghi; gửi lại với `force = true` thì chỉ lùi vị trí.
+6. **Đóng và mở lại.** Vị trí và các bước giữ trong bảng; danh sách lượt đang mở theo phạm vi. Lượt đã hết thẻ **vẫn mở** để tác giả hoàn tác lần chấm cuối; lượt chỉ đóng khi tác giả đóng hoặc bắt đầu lượt mới cùng phạm vi. Mọi ghi có `op_id`, gửi lại cùng `op_id` không chấm hay hoàn tác hai lần (MHT-06).
 
 ## Bảng ca
 
@@ -45,9 +45,13 @@ Tác giả bắt đầu duyệt các ý «Mới» của Truyện A: hàng đợi
 | 5 | Hoàn tác Giữ khi ý đã sửa tiêu đề ở nơi khác | `conflict.state` kèm trạng thái hiện tại; `force = true` thì về `new` |
 | 6 | Hoàn tác ba lần liền | về đúng ba thẻ theo thứ tự ngược |
 | 7 | `idea.review` tắt | bắt đầu và chấm trả `conflict.state` kèm `detail = "idea.review"` |
+| 7b | `idea.review` tắt, `idea.quick` bật, chấm Lưu trữ | `conflict.state` kèm `detail = "idea.review"`; ý không bị Lưu trữ |
 | 8 | Gửi lại chấm cùng `op_id` | một bước, vị trí tiến một lần |
 | 9 | Sao lưu rồi phục hồi | ý giữ vòng đời đã chấm; không có lượt duyệt dở; sao lưu không lỗi vì bảng `local_` |
 | 10 | Kho 5.475 ý không thẻ | bắt đầu lượt, lấy 100 thẻ kế; ghi số đo vào Bàn giao |
+| 11 | Chấm thẻ cuối rồi hoàn tác | lượt còn mở, thẻ cuối trở lại; lượt có trong danh sách đang mở |
+| 12 | Hoàn tác bước Lưu trữ khi ý đã bị xóa vĩnh viễn; rồi `force = true` | `notfound.object`, không ghi; lần sau chỉ lùi vị trí |
+| 13 | Lưu trữ bằng chấm thẻ, ghi bước lỗi sau khi Lưu trữ (trigger thử) | cả lượt chấm quay lui: ý còn hoạt động, không có bước, vị trí không tiến |
 
 ## Phạm vi sửa
 
@@ -73,7 +77,7 @@ Tác giả bắt đầu duyệt các ý «Mới» của Truyện A: hàng đợi
 
 ## Nghiệm thu
 
-- [ ] Mười ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [ ] Mười bốn ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
