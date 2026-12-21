@@ -38,12 +38,15 @@ Ba ngày 16–18/12, job Lõi Rust Windows đỏ trên main và trên ít nhất
 | 4 | b35 30 lượt | như ca 1 |
 | 5 | Tiến trình con thoát sớm (tiêm lỗi) | ca báo «thoát sớm», không «hết giờ» |
 | 6 | Khởi động chậm giả lập vượt hạn | ca báo «chậm khởi động» kèm số đo |
+| 7 | b37, gồm `b37_page_error_stops_startup_with_the_live_process_snapshot`, trong 30 job Windows | Ghi giai đoạn, lỗi trang gốc và ảnh chụp tiến trình. Phân biệt lỗi `a-error` khi A còn sống ở `spawned` với hết hạn khởi động. Báo TL nếu phải tách phiếu. |
 
 ## Phạm vi sửa
 
 `src-tauri/src/tests/` (reopen, incident) và tiện ích thử; `.github/workflows/kiem.yml` chỉ để thêm job lặp có điều kiện. Không sửa mã sản phẩm.
 
 Hạn chờ fixture `prepared` và `READY` của B17, B33, B35 trên Windows là 25.000 ms, gồm tín hiệu trang đã mở kho hoặc nhận `vault.locked` của B17. Hạn `job-ready`, B34 và các hạn sản phẩm áp dụng như trước. Ghi thêm các mốc từ dựng WebView tới `prepared`. Khi tính chuỗi 30 lượt, ghi riêng ca P-C19 và B40 (P-B53). [Quyết định TL ngày 19/12](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7858906271)
+
+Đo riêng B34 lúc khởi động và lúc thay trang, B17 sau xác nhận đóng, và ca tiêm `release-slot` sau `READY`. Thêm B37 vào 30 lượt để phân loại; hướng sửa lỗi riêng của B37 chờ TL. [Các điểm đo](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7884543764) · [Quyết định đo B37](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7887635246)
 
 ## Hợp đồng
 
@@ -62,8 +65,8 @@ MHT-04, MHT-05; tải runner GitHub Windows ngoài miền sản phẩm nhưng tr
 
 ## Nghiệm thu
 
-- [ ] Sáu ca của Bảng ca đạt.
-- [ ] 30 lượt liền job Lõi Rust Windows trên nhánh của phiếu không đỏ ở nhóm b17, b33, b34, b35.
+- [ ] Bảy ca của Bảng ca đạt.
+- [ ] 30 lượt liền job Lõi Rust Windows trên nhánh của phiếu không đỏ ở nhóm b17, b33, b34, b35 và b37 theo phạm vi đo hiện tại.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

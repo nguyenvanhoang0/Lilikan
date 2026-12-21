@@ -3,6 +3,7 @@
 use std::{
     borrow::Cow,
     fs,
+    io::{self, Write},
     path::{Path, PathBuf},
     process::{Command, Stdio},
     sync::{Mutex, MutexGuard},
@@ -101,11 +102,22 @@ fn b17_desktop_child() {
     }
     context.set_assets(Box::new(FixtureAssets));
     let before_plugin = directory.join(format!("{role}-before-single-instance"));
+    let replacement_build = directory.join("replacement-build-started");
+    let replacement_page = directory.join("a-replacement-page-load-finished");
     let builder = tauri::Builder::default().any_thread().plugin(
         tauri::plugin::Builder::<Wry>::new("b17-before-single-instance")
             .setup(move |_, _| {
                 fs::write(&before_plugin, [])?;
                 Ok(())
+            })
+            .on_page_load(move |webview, payload| {
+                if webview.label() == "main"
+                    && payload.event() == PageLoadEvent::Finished
+                    && replacement_build.is_file()
+                    && !replacement_page.is_file()
+                {
+                    clock::publish(&replacement_page);
+                }
             })
             .build(),
     );
@@ -133,10 +145,22 @@ fn b17_desktop_child() {
             let markers = flags.clone();
             app.listen("b17-test://checkpoint", move |event| {
                 let name: String = serde_json::from_str(event.payload()).unwrap();
+                if name == "replacement-page-ready" && role == "a" {
+                    clock::publish(&markers.join("a-replacement-scenario-ready"));
+                }
                 let name = format!("{role}-{name}");
                 hold_stage(&markers, &name);
                 clock::publish(&markers.join(name));
             });
+            if a && mode == "closing" {
+                for (event, marker) in [
+                    ("lilikan://close-acknowledged", "a-close-ack-received"),
+                    ("lilikan://close-finished", "a-close-finished-received"),
+                ] {
+                    let marker = flags.join(marker);
+                    app.listen(event, move |_| clock::publish(&marker));
+                }
+            }
             let startup = mode.starts_with("startup-");
             let replacement = replacement_fixture::is_case(&mode);
             let window_delay = match mode.as_str() {
@@ -406,6 +430,7 @@ fn b17_desktop_child() {
                             if let Some(cover) = &cover {
                                 cover.destroy().unwrap();
                             }
+                            clock::publish(&flags.join("a-session-end-eval-requested"));
                             window.eval("globalThis.releaseSessionEnd?.()").unwrap();
                             break;
                         }
@@ -455,21 +480,62 @@ pub(super) fn launch(data: &Path, mode: &str, role: &str) -> Process {
     Process::spawn(&mut desktop_command(data, mode, role), data, mode, role)
 }
 
-pub(super) fn wait_for(message: &str, mut ready: impl FnMut() -> bool) {
+pub(super) fn wait_for(message: &str, ready: impl FnMut() -> bool) {
+    report_wait(message, await_condition(clock::now(), ready));
+}
+
+fn await_condition(start: Duration, mut ready: impl FnMut() -> bool) -> Result<(), Box<Failure>> {
+    wait(
+        start,
+        clock::now,
+        thread::sleep,
+        || {
+            let signal = ready().into();
+            page_error().map_or(signal, Signal::PageError)
+        },
+        readings,
+    )
+}
+
+pub(super) fn wait_for_phase(
+    data: &Path,
+    phase: &str,
+    target: &str,
+    markers: &[&str],
+    mut ready: impl FnMut() -> bool,
+) {
     let start = clock::now();
-    report_wait(
-        message,
-        wait(
-            start,
-            clock::now,
-            thread::sleep,
-            || {
-                let signal = ready().into();
-                page_error().map_or(signal, Signal::PageError)
-            },
-            readings,
-        ),
-    );
+    let mut seen = None;
+    let result = await_condition(start, || {
+        let ready = ready();
+        if ready && seen.is_none() {
+            seen = Some(clock::now().as_micros());
+        }
+        ready
+    });
+    if measure_startup() || result.is_err() {
+        let markers_us: serde_json::Map<_, _> = markers
+            .iter()
+            .map(|&marker| {
+                (
+                    marker.to_owned(),
+                    serde_json::json!(clock::read(&data.join(marker)).map(|at| at.as_micros())),
+                )
+            })
+            .collect();
+        let trace = serde_json::json!({
+            "test": thread::current().name(),
+            "phase": phase,
+            "target": target,
+            "classification": result.as_ref().err().map_or("on_time", |error| error.category),
+            "wait_started_us": start.as_micros(),
+            "wait_limit_us": LIMIT.as_micros(),
+            "target_observed_us": seen,
+            "markers_us": markers_us,
+        });
+        writeln!(io::stderr().lock(), "B52_PHASE {trace}").unwrap();
+    }
+    report_wait(target, result);
 }
 
 fn report_wait(message: &str, result: Result<(), Box<Failure>>) {

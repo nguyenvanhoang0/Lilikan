@@ -4,7 +4,7 @@ use std::{fs, path::Path};
 
 use super::{
     fixture::{expect_secondary_exit, launch, started, wait_for},
-    replacement_fixture::{await_mark, mark, request},
+    replacement_fixture::{await_mark, await_replacement, mark, request},
 };
 
 struct Observation {
@@ -65,9 +65,8 @@ fn advance(data: &Path, millis: u32) -> bool {
 
 fn install(data: &Path, millis: u32) {
     assert!(!advance(data, millis));
-    mark(data, "release-replacement");
-    await_mark(data, "replacement-installed");
-    await_mark(data, "a-replacement-page-ready");
+    super::clock::publish(&data.join("release-replacement"));
+    await_replacement(data);
 }
 
 fn dialog_count(data: &Path) -> usize {

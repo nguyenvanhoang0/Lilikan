@@ -11,7 +11,10 @@ use std::{
 
 use tauri::{AppHandle, Emitter, Manager};
 
-use super::{clock, fixture::wait_for};
+use super::{
+    clock,
+    fixture::{wait_for, wait_for_phase},
+};
 use crate::window_recovery::{self, ActivationControl, ReplacementControl};
 
 pub(super) fn is_case(mode: &str) -> bool {
@@ -26,6 +29,25 @@ pub(super) fn await_mark(data: &Path, name: &str) {
     wait_for(name, || data.join(name).is_file());
 }
 
+pub(super) fn await_replacement(data: &Path) {
+    for target in ["replacement-installed", "a-replacement-page-ready"] {
+        wait_for_phase(
+            data,
+            "replacement-page",
+            target,
+            &[
+                "release-replacement",
+                "replacement-build-started",
+                "replacement-installed",
+                "a-replacement-page-load-finished",
+                "a-replacement-scenario-ready",
+                "a-replacement-page-ready",
+            ],
+            || data.join(target).is_file(),
+        );
+    }
+}
+
 pub(super) fn replacement_control(data: &Path, mode: &str) -> ReplacementControl {
     let (build, installed, incident) = (data.to_owned(), data.to_owned(), data.to_owned());
     let fail = mode == "replacement-fails";
@@ -33,9 +55,12 @@ pub(super) fn replacement_control(data: &Path, mode: &str) -> ReplacementControl
         build: Box::new(move || {
             mark(&build, "replacement-held");
             await_mark(&build, "release-replacement");
+            if !fail {
+                clock::publish(&build.join("replacement-build-started"));
+            }
             !fail
         }),
-        installed: Box::new(move || mark(&installed, "replacement-installed")),
+        installed: Box::new(move || clock::publish(&installed.join("replacement-installed"))),
         incident: Box::new(move || mark(&incident, "crash-dialog")),
     }
 }

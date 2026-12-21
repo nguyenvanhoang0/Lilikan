@@ -20,7 +20,7 @@ use wait::WINDOWS_WEBVIEW_STARTUP_LIMIT;
 
 use fixture::{
     Process, app_identifier, diagnostics, expect_foreground_or_attention, expect_secondary_exit,
-    launch, started, test_directory, wait_for, wait_for_vault_stage,
+    launch, started, test_directory, wait_for, wait_for_phase, wait_for_vault_stage,
 };
 
 // Nghiệm thu P-B17, ca 1: A đã mở kho và dòng của A chưa có kết cục.
@@ -105,11 +105,29 @@ fn expect_close_with_pending_save(release_at: u64) {
         closing.elapsed() >= Duration::from_secs(release_at)
     });
     a.allow_successful_exit();
-    fs::write(data.path().join("release-session-end"), []).unwrap();
-    wait_for("the save reply reaches the page", || replied.is_file());
-    wait_for("A exits after its acknowledged close finishes", || {
-        a.try_wait().is_some()
-    });
+    clock::publish(&data.path().join("release-session-end"));
+    let markers = [
+        "a-close-ack-received",
+        "a-session-end-reply-held",
+        "release-session-end",
+        "a-session-end-eval-requested",
+        "a-session-end-replied",
+        "a-close-finished-received",
+    ];
+    wait_for_phase(
+        data.path(),
+        "acknowledged-close",
+        "the save reply reaches the page",
+        &markers,
+        || replied.is_file(),
+    );
+    wait_for_phase(
+        data.path(),
+        "acknowledged-close",
+        "A exits after its acknowledged close finishes",
+        &markers,
+        || a.try_wait().is_some(),
+    );
     assert!(a.try_wait().unwrap().success());
 }
 

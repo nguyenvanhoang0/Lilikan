@@ -68,8 +68,12 @@ fn b52_release_slot_reports_the_hold_after_recorder_confirmation() {
     let target = Duration::from_micros(480_100);
     let probe = ExitProbe::release_slot(2, 1, target, Some(&held));
     let (attempt, result) = try_exercise_exit_with_return(RELEASE_SLOT, &probe);
-    let reached_at =
-        fs::read_to_string(&held).expect("the real recorder confirmation was not reached");
+    let reached_at = fs::read_to_string(&held).unwrap_or_else(|error| {
+        panic!(
+            "the real recorder confirmation was not reached: {error}; {}",
+            attempt.detail
+        )
+    });
     assert!(reached_at.parse::<u128>().unwrap() >= target.as_micros());
     assert!(attempt.child_running);
     assert!(result.is_err());
@@ -77,6 +81,7 @@ fn b52_release_slot_reports_the_hold_after_recorder_confirmation() {
         "release-slot",
         "pair=2 attempt=1 target_us=480100",
         "last stage recorder_confirmed",
+        "hold_ack_observed=true",
     ] {
         assert!(
             attempt.detail.contains(evidence),

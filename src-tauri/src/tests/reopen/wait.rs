@@ -453,6 +453,7 @@ pub(in crate::tests) fn trace_startup(
         "prepared_us": us(reading.prepared),
         "prepared_seen_us": us(reading.prepared_seen),
         "ready_signal_us": us(reading.ready_signal),
+        "ready_signal_seen_us": us(reading.ready_signal_seen),
         "elapsed_us": reading.elapsed.as_micros(),
         "late_written_us": us(late.map(|(written, _)| written)),
         "late_seen_us": us(late.map(|(_, seen)| seen)),

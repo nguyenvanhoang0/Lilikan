@@ -166,6 +166,9 @@ impl RecorderControl {
         assert!(!self.queue_starts_full() || self.queue_released_at.get().is_some());
         let pending_at = Instant::now();
         self.commit_pending_at.set(pending_at).unwrap();
+        if std::env::var_os(HOLD_CONFIRMED).is_some() {
+            self.write_exit_checkpoint("b52_writer_hold_entered", pending_at);
+        }
         if matches!(
             self.mode.as_str(),
             "late-receipt" | "close-timeout" | "close-busy"
@@ -395,9 +398,12 @@ fn observe_close<R: tauri::Runtime>(
                             std::hint::spin_loop();
                         }
                         if let Some(path) = std::env::var_os(HOLD_CONFIRMED) {
+                            control
+                                .write_exit_checkpoint("b52_adapter_hold_entered", Instant::now());
                             let held_at =
                                 control.hide_called_at.get().unwrap().elapsed().as_micros();
                             fs::write(path, held_at.to_string()).unwrap();
+                            control.write_exit_checkpoint("b52_hold_ack_written", Instant::now());
                             loop {
                                 thread::park();
                             }
@@ -1879,6 +1885,7 @@ fn try_exercise_exit_with_return(
     let hide_signal = Arc::clone(&hide_observed);
     let last_stage = Arc::new(Mutex::new("armed".to_owned()));
     let stage_signal = Arc::clone(&last_stage);
+    let trace_hold = probe.hold_after_confirmation.is_some();
     let observer = thread::spawn(move || {
         let mut arm_observed_at = None;
         let mut trace = None;
@@ -1901,7 +1908,12 @@ fn try_exercise_exit_with_return(
                         .insert(name.to_owned(), json!(elapsed))
                         .is_none()
                 );
-                *stage_signal.lock().unwrap() = name.to_owned();
+                if trace_hold {
+                    writeln!(io::stderr().lock(), "B52_RELEASE_SLOT phase={name} after_hide_us={micros} observed_since_spawn_us={}", spawned_at.elapsed().as_micros()).unwrap();
+                }
+                if !name.starts_with("b52_") {
+                    *stage_signal.lock().unwrap() = name.to_owned();
+                }
             }
         }
         (arm_observed_at, trace, checkpoints, Instant::now())
@@ -1918,6 +1930,14 @@ fn try_exercise_exit_with_return(
         || markers.snapshot(&mut child.0, &mut startup_progress),
     )
     .unwrap_or_else(|error| panic!("{error}"));
+    if trace_hold {
+        writeln!(
+            io::stderr().lock(),
+            "B52_RELEASE_SLOT phase=ready observed_since_spawn_us={}",
+            spawned_at.elapsed().as_micros()
+        )
+        .unwrap();
+    }
 
     let app = Harness::with_picker(directory.path(), Some(folder.clone()));
     let locked = app
@@ -1942,12 +1962,21 @@ fn try_exercise_exit_with_return(
             spawned_at.elapsed().as_millis()
         )
     });
+    let hold_ack = probe.hold_after_confirmation.map(|path| {
+        let written_us = fs::read_to_string(path).ok().and_then(|value| value.parse::<u128>().ok());
+        let observed = written_us.is_some();
+        writeln!(io::stderr().lock(), "B52_RELEASE_SLOT phase=hold_ack_observation hold_ack_observed={observed} marker_after_hide_us={written_us:?} observed_since_spawn_us={}", spawned_at.elapsed().as_micros()).unwrap();
+        observed
+    });
     if let Some(waited_ms) = waited_ms {
         // Không chờ luồng đọc pipe: tiến trình cháu có thể còn giữ pipe. Con bị dừng khi
         // `child` ra khỏi phạm vi.
+        let hold_evidence = hold_ack.map_or_else(String::new, |observed| {
+            format!("; hold_ack_observed={observed}")
+        });
         return hard_limit_attempt(
             format!(
-                "{label}: child still running; last stage {}; start_close_ms={start_close_ms}",
+                "{label}: child still running; last stage {}; start_close_ms={start_close_ms}{hold_evidence}",
                 last_stage.lock().unwrap()
             ),
             waited_ms,
