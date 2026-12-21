@@ -32,7 +32,7 @@ Ba ngày 16–18/12, job Lõi Rust Windows đỏ trên main và trên ít nhất
 
 | # | Ca | Được |
 |---|---|---|
-| 1 | Nhóm b17 chạy lặp 30 lượt trên Windows | 0 đỏ, hoặc mọi lượt đỏ có nhật ký giai đoạn và được phân loại |
+| 1 | Nhóm b17 chạy lặp 30 lượt trên Windows, gồm tiến trình giữ kho có giữ marker và lượt đối chứng | 0 đỏ, hoặc mọi lượt đỏ có nhật ký giai đoạn và được phân loại. Tách mở kho khỏi vào điểm giữ hoặc công bố `foreign-locked`. |
 | 2 | b33 `close-busy` 30 mẫu | như ca 1 |
 | 3 | b34_5d, b34_5f 30 lượt | như ca 1 |
 | 4 | b35 30 lượt | như ca 1 |
@@ -46,7 +46,7 @@ Ba ngày 16–18/12, job Lõi Rust Windows đỏ trên main và trên ít nhất
 
 Hạn chờ fixture `prepared` và `READY` của B17, B33, B35 trên Windows là 25.000 ms, gồm tín hiệu trang đã mở kho hoặc nhận `vault.locked` của B17. Hạn `job-ready`, B34 và các hạn sản phẩm áp dụng như trước. Ghi thêm các mốc từ dựng WebView tới `prepared`. Khi tính chuỗi 30 lượt, ghi riêng ca P-C19 và B40 (P-B53). [Quyết định TL ngày 19/12](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7858906271)
 
-Đo riêng B34 lúc khởi động và lúc thay trang, B17 sau xác nhận đóng, và ca tiêm `release-slot` sau `READY`. Thêm B37 vào 30 lượt để phân loại; hướng sửa lỗi riêng của B37 chờ TL. [Các điểm đo](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7884543764) · [Quyết định đo B37](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7887635246)
+Đo riêng B34 lúc khởi động và lúc thay trang, B17 lúc mở kho ở tiến trình trợ giúp và sau xác nhận đóng, và ca tiêm `release-slot` sau `READY`. So sánh hai lượt cùng fixture có giữ và được phép công bố `foreign-locked`. B33 sau `before_exit` thuộc nhóm đuôi thoát, đo theo trần 5.000 ms đang có. B37 tiếp tục chạy trong nhóm đo, sửa lỗi công bố marker thuộc phiếu riêng [#518](https://github.com/nguyenvanhoang0/Lilikan/issues/518). [Chốt phạm vi đo](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7899230085)
 
 ## Hợp đồng
 

@@ -44,6 +44,9 @@ pub(super) static DESKTOP: Mutex<()> = Mutex::new(());
 
 fn hold_stage(data: &Path, stage: &str) {
     if std::env::var(HOLD_STAGE).as_deref() == Ok(stage) {
+        if stage == "foreign-locked" {
+            clock::publish(&data.join("foreign-hold-entered"));
+        }
         fs::write(data.join("b52-stage-held"), stage).unwrap();
         loop {
             thread::park();
@@ -79,8 +82,12 @@ fn b17_desktop_child() {
         return;
     }
     if mode == "foreign-holder" {
+        clock::publish(&directory.join("foreign-setup-entered"));
         let holder = crate::tests::Harness::with_picker(&directory, Some(directory.join("vault")));
-        assert_eq!(holder.open_vault()["status"], "opened");
+        clock::publish(&directory.join("foreign-vault-open-started"));
+        let opened = holder.open_vault();
+        clock::publish(&directory.join("foreign-vault-open-replied"));
+        assert_eq!(opened["status"], "opened");
         hold_stage(&directory, "foreign-locked");
         clock::publish(&directory.join("foreign-locked"));
         // Tiến trình trợ giúp giữ kho nhưng không tạo ứng dụng Tauri thật.

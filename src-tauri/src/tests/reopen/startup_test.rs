@@ -6,13 +6,37 @@ fn launch_held(data: &Path, mode: &str, role: &str, stage: &str) -> Process {
     let mut command = desktop_command(data, mode, role);
     command.env(HOLD_STAGE, stage);
     let child = Process::spawn(&mut command, data, mode, role);
-    wait_for(stage, || {
+    let held = || {
         fs::read_to_string(data.join("b52-stage-held"))
             .ok()
             .as_deref()
             == Some(stage)
-    });
+    };
+    if stage == "foreign-locked" {
+        wait_for_phase(
+            data,
+            "foreign-holder-hold",
+            "foreign-hold-entered",
+            &[
+                "foreign-setup-entered",
+                "foreign-vault-open-started",
+                "foreign-vault-open-replied",
+                "foreign-hold-entered",
+                "foreign-locked",
+            ],
+            held,
+        );
+    } else {
+        wait_for(stage, held);
+    }
     child
+}
+
+fn foreign_vault_replied(data: &Path) -> Duration {
+    let started = clock::read(&data.join("foreign-vault-open-started")).unwrap();
+    let replied = clock::read(&data.join("foreign-vault-open-replied")).unwrap();
+    assert!(replied >= started, "the vault replied before it was opened");
+    replied
 }
 
 fn test_vault_stage(marker: &str, role: &str, last_stage: &str) {
@@ -26,6 +50,11 @@ fn test_vault_stage(marker: &str, role: &str, last_stage: &str) {
         launch_held(data, "foreign-holder", "foreign", marker)
     };
     let _a = (role == "A").then(|| launch_held(data, "locked-vault", "a", marker));
+    if role == "FOREIGN" {
+        let replied = foreign_vault_replied(data);
+        let held_at = clock::read(&data.join("foreign-hold-entered")).unwrap();
+        assert!(held_at >= replied, "the hold must follow the vault reply");
+    }
     let time = Cell::new(clock::now());
     let failure = await_vault_stage(
         data,
@@ -67,7 +96,24 @@ fn test_vault_stage(marker: &str, role: &str, last_stage: &str) {
 // Nghiệm thu P-B52, ca 1: hai điểm chờ của B17 thuộc hai tiến trình khác nhau.
 #[test]
 fn b52_b17_reports_the_held_foreign_holder() {
-    test_vault_stage("foreign-locked", "FOREIGN", "enrolled");
+    test_vault_stage("foreign-locked", "FOREIGN", "fixture_entered");
+}
+
+// Đối chứng ca 1: cùng tiến trình trợ giúp, cùng hạn và để nó công bố marker.
+#[test]
+fn b52_b17_foreign_holder_without_the_hold_publishes_the_marker() {
+    let (_desktop, data) = test_directory();
+    let data = data.path();
+    let holder = launch(data, "foreign-holder", "foreign");
+    wait_for_vault_stage(data, "foreign-locked");
+    let replied = foreign_vault_replied(data);
+    let published = clock::read(&data.join("foreign-locked")).unwrap();
+    assert!(
+        published >= replied,
+        "the marker must follow the vault reply"
+    );
+    assert!(!data.join("foreign-hold-entered").exists());
+    assert!(holder.try_wait().is_none());
 }
 
 #[test]

@@ -175,7 +175,7 @@ impl fmt::Display for Reading {
             mark(self.startup.webview_loaded),
             mark(self.startup.page_status_read),
         )?;
-        if self.startup.webview_built.is_some() {
+        if self.startup.webview_built.is_some() || self.role == "FOREIGN" {
             write!(
                 log,
                 ", page_load_finished={:?} ms, adapter_ready={:?} ms, ipc_ready={:?} ms, vault_open_started={:?} ms, vault_open_replied={:?} ms, prepare_entered={:?} ms",
