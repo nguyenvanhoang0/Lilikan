@@ -124,7 +124,13 @@ pub fn create_proposition(
         )?;
         let mut roles = Vec::new();
         for (subject, role) in &r.participants {
-            roles.push((participant(tx, wiki, story, *subject, role)?, role.clone()));
+            // Với ID đã dùng, vai hoặc hồ sơ không hợp lệ không thể thuộc bộ tạo ban đầu.
+            // Giữ nguyên lỗi kho và lỗi cổng đọc để bên gọi còn xử lý được.
+            let resolved = match participant(tx, wiki, story, *subject, role) {
+                Err(e) if exists && e.code == "input.invalid" => return Err(conflict(id)),
+                result => result?,
+            };
+            roles.push((resolved, role.clone()));
         }
         roles.sort();
         roles.dedup();

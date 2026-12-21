@@ -593,3 +593,38 @@ fn retry_rejects_changed_role_or_start() {
     r.participants[0].1 = "asker".into();
     assert_eq!(f.create(&r).unwrap_err().code, "conflict.state");
 }
+
+#[test]
+fn changed_retry_with_foreign_subject_is_still_a_conflict() {
+    let f = Fixture::new();
+    let mut r = f.request();
+    let id = f.create(&r).unwrap();
+    let original = f.get(id);
+    r.participants[0].0 = f.foreign;
+    conflict(f.create(&r).unwrap_err(), id);
+    assert_eq!(f.get(id), original);
+}
+
+// Nghiệm thu P-M40 ca 9, hồi quy theo quyết định trên PR #530.
+#[test]
+fn reordered_retry_preserves_multiplicity_and_resolved_roles() {
+    let f = Fixture::new();
+    let mut r = f.request();
+    r.answers.push("Dũng".into());
+    r.participants.push((f.old, "subject".into()));
+    r.participants.push((f.dung, "knower".into()));
+    let id = f.create(&r).unwrap();
+    let initial = f.get(id);
+    assert_eq!(initial.answers.len(), 3);
+    assert_eq!(initial.participants.len(), 3);
+
+    r.answers.swap(0, 1);
+    r.participants.remove(2);
+    r.participants.reverse();
+    assert_eq!(f.create(&r).unwrap(), id);
+    assert_eq!(f.get(id), initial);
+
+    r.answers.pop();
+    conflict(f.create(&r).unwrap_err(), id);
+    assert_eq!(f.get(id), initial);
+}
