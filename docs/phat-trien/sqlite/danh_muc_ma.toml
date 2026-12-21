@@ -346,5 +346,7 @@ participant_role = ["asker", "knower", "subject", "witness"]
 [m01.idea]
 # Vòng đời ý tưởng (09 M1 §3; chốt TL 17/12, P-M17). Lưu trữ đi qua objects (N1), không phải mã vòng đời. Chưa có «Hoàn tất» ở v0 nên tập còn có thể tăng: DDL không CHECK IN, app kiểm theo mục này.
 lifecycle_code = ["new", "keep", "later"]
+# Hành động chấm thẻ của lượt duyệt (P-M26; TL 21/12 theo mô phỏng #493). Lưu ở bảng local_idea_review_*, app kiểm theo mục này.
+review_action = ["keep", "later", "skip", "archive"]
 # Trạng thái từng lượt dùng ở idea_uses.use_code (09 M1 §3: Tham khảo → Dự định dùng → Đã dùng). Migration m01_idea/0002 bỏ CHECK IN cũ ('planned', 'used').
 use_code = ["reference", "planned", "used"]

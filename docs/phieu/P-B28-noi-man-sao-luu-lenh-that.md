@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-18 10:40 (UTC+07:00)
 - **Ảnh hưởng đến** màn của [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md), cầu `app/src/lib/bridge/`, adapter sao lưu của [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md).
-- **Bản sửa của** Không có. Dự kiến từ kế hoạch đợt 2 (09/12), viết 18/12. Sửa 20/12 theo mô phỏng [#446](https://github.com/nguyenvanhoang0/Lilikan/pull/446), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo mô phỏng #502: chỗ hở của `backup-text.ts` (tham số `{module}`, tên mô-đun, bảng tiền tố, nút khi phục hồi).
+- **Bản sửa của** Không có. Dự kiến từ kế hoạch đợt 2 (09/12), viết 18/12. Sửa 20/12 theo mô phỏng [#446](https://github.com/nguyenvanhoang0/Lilikan/pull/446), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo mô phỏng #502: chỗ hở của `backup-text.ts` (tham số `{module}`, tên mô-đun, bảng tiền tố, nút khi phục hồi). Sửa 21/12 theo mô phỏng #502 (nhóm 4): mục Chốt 21/12 ở Hợp đồng.
 
 - **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md), [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md), [P-A35](P-A35-gio-cong-bo-the-he-sao-luu.md), [P-A40](P-A40-loi-thieu-codec-co-ly-do.md); **Mở khóa** —
@@ -42,6 +42,10 @@ Màn Cài đặt › Dữ liệu chạy trên lệnh thật: Sao lưu ngay tạo
 - Mở hộp chọn qua `pickVaultFolder()` (`app/src/lib/bridge/vault.ts`), không gọi thẳng wrapper sinh của `vault_folder_pick` (chữ ký lệch, ghi cho phiếu dọn sau).
 - Thiếu codec: câu `loi.io.unreadable.missing_codec` (TL thêm vào `vi.json` 20/12) với `{module}` là tên mô-đun dịch qua `t()` từ `field`; thẻ chỉ có nút Đóng, không Thử lại, không «Chọn gói khác…». **Sửa 20/12 19:26:** `reason_key = unsupported_table` (P-M38, P-M36: `field` là tên bảng) dùng cùng câu `missing_codec`, tên mô-đun suy từ chủ của bảng trong `so_chu_so_huu.toml` (`tr_terms` → `m10_tr`, `pub_*` → `m09_pub`); `missing_record` (P-A40) dùng câu chung của `io.unreadable`, không Thử lại.
 - **Chỗ hở trong mã hiện có** (sửa 21/12, mô phỏng #502), làm trong phiếu này: (1) `backupError` (`backup-text.ts`) gọi `t()` cho `missing_codec` không truyền `{ module }`, nên câu hiện nguyên chữ `{module}`; truyền tên mô-đun đã dịch. (2) Tên mô-đun lấy khóa `module.<mã>` trong `vi.json` (thêm nếu thiếu), chữ theo `[mo_dun]` của `danh_muc_ma.toml` («Ý tưởng»…«Đối chiếu bản dịch»), không hiện mã `m10_tr` hay «M10». (3) `unsupported_table` đổi tên bảng ra mô-đun bằng bảng tiền tố tĩnh trong `backup-text.ts` (`idea_` → `m01_idea` … `tr_` → `m10_tr`, theo `so_chu_so_huu.toml`); tiền tố lạ dùng câu chung `loi.io.unreadable`, không in tên bảng. (4) Nhiều mục trong `fields[]` thì gom tên mô-đun không trùng, nối bằng dấu phẩy. (5) Ba lý do `missing_codec`, `unsupported_table`, `missing_record` chỉ có nút Đóng **kể cả khi đang phục hồi** (`restoring = true` hiện trả nút «Chọn bản khác…»).
+
+**Chốt 21/12** (mô phỏng #502, chủ dự án đồng ý 09:03):
+
+- Một câu `loi.io.unreadable.missing_codec` dùng cho cả sao lưu và phục hồi, chỉ nút Đóng. `vault_backup_now` gửi `destination: null` hoặc bỏ khóa khi rỗng đều được, theo chữ ký của P-B24 khi gộp.
 
 ## Miền hỗ trợ
 
