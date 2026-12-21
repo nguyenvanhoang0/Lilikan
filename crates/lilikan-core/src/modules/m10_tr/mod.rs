@@ -1,9 +1,11 @@
 //! M10 · Đối chiếu bản dịch. Lưu quan hệ nguồn theo mốc bất biến của N4.
 
+mod codec;
 mod comparison;
 mod source;
 mod types;
 
+pub use codec::{TR_CODEC_NAME, TrPackageCodec};
 pub use comparison::list_sources;
 pub use source::set_source;
 pub use types::{

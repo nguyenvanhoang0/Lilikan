@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu và nhập gói có liên kết bản dịch, lệnh Đối chiếu bản dịch ([P-B45](P-B45-lenh-tauri-doi-chieu-ban-dich.md), chờ phiếu này), [P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md).
 - **Bản sửa của** Không có. TL kiểm 19/12: `tr_sources` (P-M25 đã gộp) không có trong phần lõi của gói và M10 chưa có codec. Vì `tr_sources` không tạo dòng `objects` riêng nên `verify_module_objects` không bắt được: sao lưu báo thành công, phục hồi mất liên kết bản dịch mà không báo. Chủ dự án đồng ý 19/12 14:14. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo báo cáo định kì 23:30–07:30 (#409), chủ dự án đồng ý 08:15. Sửa 20/12 theo mô phỏng [#438](https://github.com/nguyenvanhoang0/Lilikan/pull/438), chủ dự án đồng ý 08:46 (mục Chốt 20/12; nhập lại chuyển sang P-A45).
 
-- **Làn** D · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A40](P-A40-loi-thieu-codec-co-ly-do.md) gộp 20/12 #463, [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md) gộp 20/12 #453, [P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md) đã gộp); **Mở khóa** P-B45
 
 ## Mục lục đọc
@@ -68,10 +68,10 @@ MHT-02, MHT-05.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Codec chụp, kiểm, nạp
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Ca đỏ theo Bảng ca
+- [x] Codec chụp, kiểm, nạp
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -83,3 +83,16 @@ MHT-02, MHT-05.
 Lệnh Tauri; giao diện; thuật ngữ, gói ngữ cảnh (P-M30); đổi ngôn ngữ Doc.
 
 ## Bàn giao
+
+- Đã đọc: 8/8 mục P-M38, 5/5 mục `tiep-tuc`, 6/6 mục `sua-gop-y`. Đọc thêm: `import/apply/modules.rs:1–256`, `import/mod.rs:70–120`, `package/codecs.rs:125–162` (TL #478 điểm 3), `import/directory.rs:1–60`, `package/manifest.rs:64–98`, `import/tests/parent_children.rs:65–120`, `docs/phieu/P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md:1–60`.
+- Đã xong: Cài `TrPackageCodec` (`m10_tr`, v1) tại `m10_tr/codec.rs` (xuất qua `m10_tr/mod.rs`), kiểm thiếu codec `m10_tr` tại `n1_vault/package/snapshot.rs`, và 14 ca thử ở `m10_tr/tests/codec.rs`. Đạt 2 điều kiện duyệt kế hoạch (ca 1, 3, 5, 6, 7, 8) và Quyết định TL #478: (1) P-A45 khai `import_parent`/`import_working_version`, `load_import` hạ `active=0` toàn bộ dòng `tr_sources` của cặp `(context_id, translated_doc_id)` khi `takes_incoming` (giữ lịch sử, không đụng ngữ cảnh khác) và cập nhật tại chỗ khi trùng ID cùng nhóm; (2) `kind` lạ trả `unsupported_table`; (4) chặn 6 bảng ngoài miền theo phạm vi (`tr_terms`, `tr_context_*` chờ P-M30). `rewrite_batch` cập nhật đúng trường `"bytes"` (trước đó nhầm `"byte_size"`).
+- Bảng chưa có codec (Bất biến 4):
+  - M3 (16): `rel_types`, `rel_relations`, `rel_spans`, `rel_route_costs`, `rel_adjacency`, `rel_rank_systems`, `rel_ranks`, `rel_rank_holdings`, `rel_rank_links`, `rel_skill_trees`, `rel_skill_nodes`, `rel_skill_prereqs`, `rel_skill_learned`, `rel_goals`, `rel_commitments`, `rel_inference_marks`.
+  - M5 (17): `cal_story_origins`, `cal_calendars`, `cal_levels`, `cal_namings`, `cal_counters`, `cal_regions`, `cal_special_zones`, `cal_world_lines`, `cal_scene_times`, `cal_events`, `cal_world_points`, `cal_event_placements`, `cal_event_constraints`, `cal_event_participants`, `cal_tellings`, `cal_recurring`, `cal_travels`.
+  - M6 (7): `prop_propositions`, `prop_answers`, `prop_participants`, `prop_turns`, `prop_endpoints`, `prop_turn_templates`, `prop_pins`.
+  - M7 (7): `moc_fact_states`, `moc_relation_states`, `moc_claims`, `moc_knowledge`, `moc_reveals`, `moc_trials`, `moc_trial_effects`.
+- Kiểm: Đỏ trước sửa R1 (`cargo test -p lilikan-core --lib "p_m38_reimport_deactivates_local_only_versions_within_context"` trên `7dc580c`): `FAILED` tại `active_by_id(local_v1)` (`left: 1, right: 0`); ca 6 trước khi sửa `rewrite_batch` đỏ vì `"Size does not match manifest"`. Sau sửa: `cargo fmt --check`, `cargo clippy -p lilikan-core --all-targets -- -D warnings`, `cargo test -p lilikan-core` (1107/0/1, gồm 14/14 `p_m38`; `import_package` 28/28; `rebuild_d03` 1/1; doc-test 1/1), `kiem_tra.py` 2329/0, `kiem_hop_dong.py` 282/0, `check_boundaries.py` 304/0, `check_generated_ts.py` khớp, `check_phieu_doc.py` 163/0. Chưa chạy `app/` (không chạm UI) và clippy toàn workspace (phụ thuộc GLib/Tauri trên máy này; kiểm qua CI).
+- Còn mở: Duyệt vòng 2 và CI 5/5 trên #478 (lưu ý R2 trước đó là ca Tauri B34 không ổn định trên Windows runner); đăng ký adapter ở P-B45, P-B24; `tr_terms`/`tr_context_*` ở P-M30.
+- Tiêu hao: không có số đo hạn mức, 3 phiên (kế hoạch + mã + sửa vòng 1).
+
+**Câu hỏi cho chủ dự án:** Không có; xin xác nhận `verify_module_objects` chỉ kiểm `missing_codec` cho `tr_sources` (chưa kiểm `missing_record`).
