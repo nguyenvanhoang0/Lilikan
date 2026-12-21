@@ -206,6 +206,139 @@ fn rechecks_previously_matching_children_before_any_import_write() {
     package.conflicted_parent(&target);
 }
 
+fn accept_cross_version(package: &Package) -> Fixture {
+    let (mut target, local) = package.target(true, false);
+    let job = Uuid::new_v4();
+    let result = package
+        .apply(&target, job, Some(ImportDecision::TakeIncoming))
+        .unwrap();
+    assert_parent_result(package, &result, "take_incoming");
+    reopen(&mut target);
+    package.assert_incoming(&target, &local);
+    package.codec.loads.lock().unwrap().clear();
+    target
+}
+
+// Nghiệm thu P-A46 R1: sau khi mở lại, chỉ phiên bản làm việc đi theo đầu đã nhận.
+#[test]
+fn cross_version_reuses_children_after_reopen() {
+    let package = Package::with_cross_version();
+    let target = accept_cross_version(&package);
+    let before = rows(&target);
+    let previous_head = head(&target, package.doc);
+    let count = revision_count(&target, package.doc);
+    assert!(
+        package
+            .preview(&target)
+            .unwrap()
+            .matches
+            .iter()
+            .all(|matched| matched.conflict.is_none())
+    );
+    let result = package.apply(&target, Uuid::new_v4(), None).unwrap();
+    assert_parent_result(&package, &result, "reuse");
+    assert!(package.codec.loads.lock().unwrap().is_empty());
+    assert_eq!(rows(&target), before);
+    assert_eq!(head(&target, package.doc), previous_head);
+    assert_eq!(revision_count(&target, package.doc), count);
+}
+
+// Nghiệm thu P-A46 R2: xem trước sạch rồi con đổi, hai biên dùng cùng biên nhận.
+#[test]
+fn cross_version_reports_a_changed_child_in_preview_and_apply() {
+    let mut package = Package::with_cross_version();
+    let (chapter, asset, hash) = add_independent_rows(&mut package);
+    let target = accept_cross_version(&package);
+    assert!(
+        package
+            .preview(&target)
+            .unwrap()
+            .matches
+            .iter()
+            .all(|matched| matched.conflict.is_none())
+    );
+    package.change_one_child(&target);
+    let previous_head = head(&target, package.doc);
+    let children = rows(&target);
+    let chapter_before = target.vault().read_object(chapter).unwrap();
+    let asset_before = target.vault().read_object(asset).unwrap();
+    let asset_path = target
+        .vault()
+        .directory()
+        .join("assets")
+        .join(&hash[..2])
+        .join(&hash);
+    let image_before = fs::read(&asset_path).unwrap();
+    let job = Uuid::new_v4();
+    let error = package.apply(&target, job, None).unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    assert_eq!(error.fields.unwrap()[0].reason_key, "child_records");
+    assert!(items(&target, job).is_empty());
+    assert!(package.codec.loads.lock().unwrap().is_empty());
+    assert_eq!(rows(&target), children);
+    assert_eq!(head(&target, package.doc), previous_head);
+    assert_eq!(target.vault().read_object(chapter).unwrap(), chapter_before);
+    assert_eq!(target.vault().read_object(asset).unwrap(), asset_before);
+    assert_eq!(fs::read(asset_path).unwrap(), image_before);
+    assert_eq!(package.conflicted_parent(&target), package.doc.doc_id.0);
+}
+
+fn assert_no_cross_version_reuse(package: &Package, target: &Fixture) {
+    let previous_head = head(target, package.doc);
+    let children = rows(target);
+    assert!(
+        package
+            .preview(target)
+            .unwrap()
+            .matches
+            .iter()
+            .all(|matched| {
+                matched.conflict.as_ref().is_none_or(|error| {
+                    error.fields.as_ref().is_none_or(|fields| {
+                        fields
+                            .iter()
+                            .all(|field| field.reason_key != "child_records")
+                    })
+                })
+            })
+    );
+    let result = package.apply(target, Uuid::new_v4(), None).unwrap();
+    assert_parent_result(package, &result, "conflict.state");
+    assert!(package.codec.loads.lock().unwrap().is_empty());
+    assert_eq!(rows(target), children);
+    assert_eq!(head(target, package.doc), previous_head);
+}
+
+// Nghiệm thu P-A46 R2, ca kề hồi quy: cùng chữ nhưng đã chuyển sang đầu khác.
+#[test]
+fn cross_version_ignores_a_receipt_for_an_old_destination_head() {
+    let package = Package::with_cross_version();
+    let target = accept_cross_version(&package);
+    let accepted = head(&target, package.doc);
+    edit(&target, package.doc, "Another local revision");
+    edit(&target, package.doc, "Version two");
+    let current = head(&target, package.doc);
+    assert_ne!(accepted.0, current.0);
+    assert_eq!(accepted.1, current.1);
+    assert_no_cross_version_reuse(&package, &target);
+}
+
+// Nghiệm thu P-A46 R2, ca kề hồi quy: cùng chữ chưa đủ khi ID hoặc kê khai gói đổi.
+#[test]
+fn cross_version_ignores_a_receipt_for_a_different_manifest() {
+    let mut package = Package::with_cross_version();
+    let target = accept_cross_version(&package);
+    let original_id = manifest(&package.path)["package_id"].clone();
+    package.recapture();
+    let mut header = manifest(&package.path);
+    assert_ne!(header["package_id"], original_id);
+    assert_no_cross_version_reuse(&package, &target);
+    header["package_id"] = original_id;
+    header["created_utc_ms"] = json!(header["created_utc_ms"].as_i64().unwrap() + 1);
+    write_manifest(&package.path, &header);
+    assert_no_cross_version_reuse(&package, &target);
+}
+
 // Nghiệm thu P-A46 ca 3: lấy gói cho cha thay cả nhóm dù chỉ một con khác.
 #[test]
 fn takes_the_whole_group_from_a_preview_decision() {
