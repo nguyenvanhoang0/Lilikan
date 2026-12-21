@@ -98,7 +98,7 @@ MHT-02, MHT-05.
 ## Tiến độ
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca
 - [ ] Codec chụp, kiểm, nạp
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 

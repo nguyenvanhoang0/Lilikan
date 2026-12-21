@@ -1,0 +1,103 @@
+//! M4 · Trao đổi Timeline v1. N1 giữ giao dịch và sở hữu dữ liệu neo.
+use crate::{
+    common::error::AppError,
+    foundation::n1_vault::{
+        import::ImportLoadContext,
+        package::{
+            ExternalEndpoint, ExternalObject, ModuleRecords, PackageCodec, PackageSelection,
+            RestoreCodec,
+        },
+    },
+};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
+use serde_json::{Value, json};
+use uuid::Uuid;
+mod capture;
+mod load;
+mod wire;
+use wire::*;
+type Result<T> = std::result::Result<T, AppError>;
+const NAME: &str = "m04_tl";
+/// Chụp và nạp Timeline kể cả khi tính năng tắt. Gói sai trả io.unreadable.
+pub struct TimelineCodec;
+
+fn bad(field: &str) -> AppError {
+    AppError::new("io.unreadable").with_detail(format!("Invalid Timeline field: {field}"))
+}
+fn id(v: &Value, k: &str) -> Result<Uuid> {
+    v[k].as_str()
+        .and_then(|s| Uuid::parse_str(s).ok())
+        .ok_or_else(|| bad(k))
+}
+fn text<'a>(v: &'a Value, k: &str) -> Result<&'a str> {
+    v[k].as_str().ok_or_else(|| bad(k))
+}
+fn number(v: &Value, k: &str) -> Result<i64> {
+    v[k].as_i64().ok_or_else(|| bad(k))
+}
+fn items<'a>(v: &'a Value, k: &str) -> Result<&'a [Value]> {
+    v[k].as_array().map(Vec::as_slice).ok_or_else(|| bad(k))
+}
+fn subjects(v: &Value) -> impl Iterator<Item = &Value> {
+    std::iter::once(v)
+        .chain(v["mentions"].as_array().into_iter().flatten())
+        .filter(|m| !m["subject_id"].is_null())
+}
+
+impl PackageCodec for TimelineCodec {
+    fn name(&self) -> &str {
+        NAME
+    }
+    fn capture(&self, db: &Connection, s: &PackageSelection) -> Result<ModuleRecords> {
+        capture::collect(db, s)
+    }
+    fn validate(&self, v: &Value) -> Result<()> {
+        validate(v)
+    }
+    fn reference_targets(&self, v: &Value) -> &'static [(&'static str, &'static str)] {
+        targets(v)
+    }
+}
+impl RestoreCodec for TimelineCodec {
+    fn name(&self) -> &str {
+        NAME
+    }
+    fn validate(&self, v: &Value) -> Result<()> {
+        validate(v)
+    }
+    fn reference_targets(&self, v: &Value) -> &'static [(&'static str, &'static str)] {
+        targets(v)
+    }
+    fn import_parent(&self, v: &Value) -> Option<(&'static str, &'static str)> {
+        (v["kind"] != "tl_scene").then_some((
+            "scope_id",
+            if v["scope_kind"] == "library" {
+                "library"
+            } else {
+                "story"
+            },
+        ))
+    }
+    fn external_objects(&self, v: &Value) -> Result<Vec<ExternalObject>> {
+        subjects(v)
+            .filter(|s| !s["external"].is_null())
+            .map(|s| {
+                Ok(ExternalObject {
+                    id: id(s, "subject_id")?,
+                    kind: text(s, "subject_kind")?.to_owned(),
+                    owner_scope_id: None,
+                    purged: s["external"] == "purged_stub",
+                })
+            })
+            .collect()
+    }
+    fn load(&self, tx: &Transaction, rows: &[Value]) -> Result<()> {
+        load::apply(tx, rows, false)
+    }
+    fn load_import(&self, tx: &Transaction, rows: &[Value], _: &ImportLoadContext) -> Result<()> {
+        load::apply(tx, rows, true)
+    }
+    fn verify(&self, db: &Connection, rows: &[Value]) -> Result<()> {
+        load::verify(db, rows)
+    }
+}
