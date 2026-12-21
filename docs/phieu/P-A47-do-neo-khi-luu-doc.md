@@ -85,11 +85,11 @@ Bắt kịp khi bật lại `tl.lin` (cần ghi mốc đã kiểm theo Doc; phi�
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục tiếp tục, 8/8 mục phiếu và 1/1 mục Rust. Đã rà mọi quyết định trên [PR #486](https://github.com/nguyenvanhoang0/Lilikan/pull/486). Đọc thêm checklist tự duyệt, chữ ký và fixture N3/M4, DDL neo/cảnh/việc, đoạn sinh danh mục và cấu hình CI để viết ca, kiểm rollback và xử lý xung đột tệp sinh.
-- **Đã xong** Dò neo ở giao dịch lưu N3, chuyển con trỏ phần cảnh khi tự gắn lại và giữ lần gắn gốc khi mất hay mơ hồ. Neo dùng chung ghi một lần `lost`, một việc Timeline cho mỗi phần/vai, một việc N2 cho cảnh có UUID nhỏ nhất và một sự kiện với đủ UUID cảnh đã sắp thứ tự.
-- **Danh mục** TL cho phép thêm một mục `tl.anchor_lost` ở `[event_kind]` và tệp TypeScript sinh ra trong chính PR này. Giữ mục `[rule]` và payload v1 gồm `anchor_id`, `binding_no`, `scene_ids`, `problem`. [Quyết định của TL](https://github.com/nguyenvanhoang0/Lilikan/pull/486#issuecomment-7897414247)
-- **Kiểm** Mã cũ có 8 ca đỏ đúng hành vi và 3 ca hồi quy xanh. Hiện 14 ca lưu neo đạt, gồm chèn NFD 3 scalar qua hai đoạn, cô lập ngữ cảnh, Timeline tắt, lưu không đổi, gửi lại và lỗi sau khi đã ghi việc N2 lẫn sự kiện. Đọc từ kết nối khác xác nhận rollback đầu Doc, revision, lần gắn, việc và sự kiện. `cargo test` đạt 1.316 ca với 3 ca được đánh dấu bỏ qua. Clippy, định dạng, DDL, hợp đồng, `tools/check_*.py` và ba lệnh pnpm đạt.
-- **Còn mở** Duyệt độc lập. Việc bắt kịp khi bật lại Timeline thuộc phiếu sau.
-- **Tiêu hao** Số phiên 3. Chưa có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 6/6 mục sửa góp ý, 8/8 mục phiếu và 1/1 mục Rust. Đã rà báo cáo vòng 1 và các quyết định trên PR. Đọc thêm đường khôi phục N4, chữ ký tạo phiên bản và fixture Workspace để tái hiện B1–B3. [Quyết định vòng 1](https://github.com/nguyenvanhoang0/Lilikan/pull/486#issuecomment-7904306095)
+- **Đã xong** Tại `5ea74b9d`, dò so lần gắn hiện hành với revision mới. Dấu tại vùng cũ còn khớp thì giữ neo. Tự gắn lại chuyển mọi vai phần cảnh sang lần mới. Timeline tắt vẫn ghi dấu mất và việc Timeline, hoãn việc N2 và sự kiện. `with_restore` dò bằng điểm nối đăng ký trong cùng giao dịch. N4 chuyển revision mới có nội dung đổi và thời điểm ghi để N3 phân biệt lượt ghi thật với gửi lại và nội dung y nguyên. Nhập `main` và chạy bộ sinh để xử lý xung đột TypeScript.
+- **Danh mục** TL cho phép mục `tl.anchor_lost` ở `[event_kind]` và TypeScript sinh ra. Payload v1 gồm `anchor_id`, `binding_no`, `scene_ids`, `problem`. [Quyết định của TL](https://github.com/nguyenvanhoang0/Lilikan/pull/486#issuecomment-7897414247)
+- **Kiểm** `cargo test -p lilikan-core modules::m04_tl::tests::anchor_save` tái hiện 5 lỗi trước sửa. Sau sửa 21 ca đạt, gồm rollback khôi phục sau khi đã ghi việc và sự kiện, gửi lại, cả hai vai phần cảnh và hai vị trí dán. `python3 tools/quick_check.py` đạt 11/11, gồm bộ thử Rust đầy đủ, Clippy, DDL và pnpm. Kiểm hợp đồng đạt 337 mục.
+- **Còn mở** Duyệt vòng 2. Việc bắt kịp khi bật Timeline có phiếu riêng.
+- **Tiêu hao** Số phiên 4. Chưa có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
 
-**Câu hỏi cho chủ dự án.** Các câu hỏi của P-A47 đã được chốt trên PR.
+**Câu hỏi cho chủ dự án.** Các câu hỏi của vòng 1 đã được chốt trên PR.
