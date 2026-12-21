@@ -580,19 +580,37 @@ fn save_paragraphs(f: &Fixture, target: DocTarget, items: &[(&str, &str)]) -> Uu
         })
         .collect();
     let rev = e
-        .ed_doc_save(EdDocSaveReq {
-            op_id: OpId::new(),
-            target,
-            pane_id,
-            edit_token,
-            expected_rev,
-            save_kind: SaveKind::Auto,
-            content: json!({ "type": "doc", "content": paragraphs }),
-        })
+        .ed_doc_save_with_hooks(
+            EdDocSaveReq {
+                op_id: OpId::new(),
+                target,
+                pane_id,
+                edit_token,
+                expected_rev,
+                save_kind: SaveKind::Auto,
+                content: json!({ "type": "doc", "content": paragraphs }),
+            },
+            &[&TimelineAnchorSave],
+        )
         .unwrap()
         .revision_id;
     e.release_edit_rights(edit_token).unwrap();
     rev
+}
+
+fn anchor_state(f: &Fixture, anchor_id: Uuid) -> (Uuid, String, i64) {
+    f.run(|tx| {
+        tx.query_row(
+            "SELECT b.revision_id, b.attachment_code, b.start_offset
+             FROM text_anchors a
+             JOIN anchor_revisions b ON b.anchor_id = a.anchor_id
+                 AND b.binding_no = a.current_binding_no
+             WHERE a.anchor_id = ?1",
+            [anchor_id.as_bytes()],
+            |r| Ok((Uuid::from_bytes(r.get(0)?), r.get(1)?, r.get(2)?)),
+        )
+        .unwrap()
+    })
 }
 
 fn set_plan_key(tx: &Transaction, context: ContextId, scene: Uuid, key: &str) {
@@ -603,7 +621,8 @@ fn set_plan_key(tx: &Transaction, context: ContextId, scene: Uuid, key: &str) {
     .unwrap();
 }
 
-// Nghiệm thu P-M44: chèn chữ ở đầu p2 giữa hai lần gắn hai cảnh vào p2, xếp theo plan_sort_key.
+// Nghiệm thu P-M44 (cập nhật theo Quyết định TL vòng 1 trên #524; giữ tên ca cũ):
+// trong cùng đoạn, so start_offset không xét revision_id kể cả khi plan_sort_key ngược lại.
 #[test]
 fn same_paragraph_different_revisions_uses_plan_sort_key() {
     let f = Fixture::new();
@@ -615,15 +634,21 @@ fn same_paragraph_different_revisions_uses_plan_sort_key() {
         set_plan_key(tx, f.context, b, "0002");
     });
     let r1 = save_paragraphs(&f, t, &[("p1", "intro"), ("p2", "abcd")]);
-    f.link(a, t, r1, "p2", 3, Prose);
-    let r2 = save_paragraphs(&f, t, &[("p1", "intro"), ("p2", "123456abcd")]);
+    let anchor_a = f.link(a, t, r1, "p2", 3, Prose);
+    // Sửa đoạn khác: chữ tại offset của a không đổi nên a vẫn giữ r1.
+    let r2 = save_paragraphs(&f, t, &[("p1", "intro-2"), ("p2", "abcd")]);
     assert_ne!(r1, r2);
-    f.link(b, t, r2, "p2", 1, Prose);
-    order(&f.units(), &[(Some(c), Some(a)), (Some(c), Some(b))]);
+    assert_eq!(anchor_state(&f, anchor_a), (r1, "exact".to_string(), 3));
+    let anchor_b = f.link(b, t, r2, "p2", 1, Prose);
+    assert_eq!(anchor_state(&f, anchor_b), (r2, "exact".to_string(), 1));
+    order(&f.units(), &[(Some(c), Some(b)), (Some(c), Some(a))]);
 }
 
-// Nghiệm thu P-M44: cùng revision giữ start_offset; khác revision trùng khóa xếp theo scene_id;
-// ba cảnh trộn revision vẫn có thứ tự bắc cầu; neo ở đoạn khác và neo lost không gây nhiễu.
+// Nghiệm thu P-M44 (Quyết định TL vòng 1 trên #524):
+// - trộn revision cùng đoạn vẫn so start_offset bất kể plan_sort_key;
+// - chèn chữ đầu đoạn thì P-A47 gắn lại neo sang revision mới và giữ thứ tự đọc;
+// - neo mất qua lượt lưu xuống cuối Chương, hai cảnh còn lại giữ thứ tự theo offset;
+// - trùng offset thì xếp plan_sort_key rồi scene_id; khác đoạn xếp theo vị trí đoạn.
 #[test]
 fn same_paragraph_revision_edge_cases() {
     let f = Fixture::new();
@@ -632,44 +657,92 @@ fn same_paragraph_revision_edge_cases() {
     let k = f.timeline();
     let (s1, s2, s3) = (f.scene(k, "1"), f.scene(k, "2"), f.scene(k, "3"));
     let r1 = save_paragraphs(&f, t, &[("p2", "abcdef"), ("p3", "xyz")]);
-    let r2 = save_paragraphs(&f, t, &[("p2", "prepend-abcdef"), ("p3", "xyz")]);
-
-    // Cùng revision: vẫn ưu tiên start_offset dù plan_sort_key ngược lại.
     f.run(|tx| {
         set_plan_key(tx, f.context, s1, "a");
         set_plan_key(tx, f.context, s2, "c");
         set_plan_key(tx, f.context, s3, "b");
     });
-    f.link(s1, t, r1, "p2", 4, Prose);
-    f.link(s2, t, r1, "p2", 1, Prose);
+    let a1 = f.link(s1, t, r1, "p2", 4, Prose); // 'e'
+    let a2 = f.link(s2, t, r1, "p2", 1, Prose); // 'b'
     order(
         &f.units(),
         &[(Some(c), Some(s2)), (Some(c), Some(s1)), (None, Some(s3))],
     );
 
-    // Thêm cảnh thứ ba khác revision trong cùng đoạn: cả nhóm bỏ start_offset, giữ bắc cầu (s1 < s3 < s2).
-    let a3 = f.link(s3, t, r2, "p2", 2, Prose);
-    order(
-        &f.units(),
-        &[
-            (Some(c), Some(s1)),
-            (Some(c), Some(s3)),
-            (Some(c), Some(s2)),
-        ],
-    );
-
-    // Khi cảnh khác revision chuyển sang lost, hai cảnh cùng revision còn lại vẫn xếp theo start_offset.
-    f.run(|tx| anchor::mark_lost(tx, a3, "m04_tl", NOW).unwrap());
+    // Lưu r2 sửa đoạn khác, gắn s3 ở r2 offset 2 cùng đoạn: vẫn xếp s2, s3, s1.
+    let r2 = save_paragraphs(&f, t, &[("p2", "abcdef"), ("p3", "xyz-updated")]);
+    assert_ne!(r1, r2);
+    assert_eq!(anchor_state(&f, a1), (r1, "exact".to_string(), 4));
+    assert_eq!(anchor_state(&f, a2), (r1, "exact".to_string(), 1));
+    let a3 = f.link(s3, t, r2, "p2", 2, Prose); // 'c'
+    assert_eq!(anchor_state(&f, a3), (r2, "exact".to_string(), 2));
     order(
         &f.units(),
         &[
             (Some(c), Some(s2)),
+            (Some(c), Some(s3)),
+            (Some(c), Some(s1)),
+        ],
+    );
+
+    // Chèn chữ đầu đoạn rồi lưu: các neo cũ được gắn lại sang r3 và giữ nguyên thứ tự theo chữ.
+    let r3 = save_paragraphs(&f, t, &[("p2", "123-abcdef"), ("p3", "xyz-updated")]);
+    assert_ne!(r2, r3);
+    assert_eq!(anchor_state(&f, a1), (r3, "relinked".to_string(), 8));
+    assert_eq!(anchor_state(&f, a2), (r3, "relinked".to_string(), 5));
+    assert_eq!(anchor_state(&f, a3), (r3, "relinked".to_string(), 6));
+    order(
+        &f.units(),
+        &[
+            (Some(c), Some(s2)),
+            (Some(c), Some(s3)),
+            (Some(c), Some(s1)),
+        ],
+    );
+
+    // Xóa dấu chữ 'c' của s3 khi lưu: s3 chuyển lost xuống cuối Chương, s2 và s1 giữ thứ tự theo offset.
+    let r4 = save_paragraphs(&f, t, &[("p2", "123-abdef"), ("p3", "xyz-updated")]);
+    assert_ne!(r3, r4);
+    assert_eq!(anchor_state(&f, a3).1, "lost");
+    assert_eq!(anchor_state(&f, a2), (r3, "relinked".to_string(), 5));
+    assert_eq!(anchor_state(&f, a1), (r4, "relinked".to_string(), 7));
+    order(
+        &f.units(),
+        &[
+            (Some(c), Some(s2)),
             (Some(c), Some(s1)),
             (Some(c), Some(s3)),
         ],
     );
 
-    // Hai cảnh khác revision cùng đoạn và trùng plan_sort_key: xếp theo scene_id.
+    // Khác revision, cùng đoạn và bằng start_offset: xếp theo plan_sort_key.
+    let f_tie = Fixture::new();
+    let c_tie = f_tie.chapter(None);
+    let t_tie = f_tie.prose(c_tie);
+    let (p, q) = f_tie.pair();
+    let (p_lo, p_hi) = if p < q { (p, q) } else { (q, p) };
+    f_tie.run(|tx| {
+        set_plan_key(tx, f_tie.context, p_lo, "0002");
+        set_plan_key(tx, f_tie.context, p_hi, "0001");
+    });
+    let tr1 = save_paragraphs(&f_tie, t_tie, &[("p2", "abcdef"), ("p3", "old")]);
+    let anchor_lo = f_tie.link(p_lo, t_tie, tr1, "p2", 2, Prose);
+    let tr2 = save_paragraphs(&f_tie, t_tie, &[("p2", "abcdef"), ("p3", "new")]);
+    assert_eq!(
+        anchor_state(&f_tie, anchor_lo),
+        (tr1, "exact".to_string(), 2)
+    );
+    let anchor_hi = f_tie.link(p_hi, t_tie, tr2, "p2", 2, Prose);
+    assert_eq!(
+        anchor_state(&f_tie, anchor_hi),
+        (tr2, "exact".to_string(), 2)
+    );
+    order(
+        &f_tie.units(),
+        &[(Some(c_tie), Some(p_hi)), (Some(c_tie), Some(p_lo))],
+    );
+
+    // Khác revision, cùng đoạn, bằng start_offset và trùng plan_sort_key: xếp theo scene_id.
     let f2 = Fixture::new();
     let c2 = f2.chapter(None);
     let t2 = f2.prose(c2);
@@ -679,10 +752,11 @@ fn same_paragraph_revision_edge_cases() {
         set_plan_key(tx, f2.context, lo, "same");
         set_plan_key(tx, f2.context, hi, "same");
     });
-    let rr1 = save_paragraphs(&f2, t2, &[("p2", "abcd")]);
-    let rr2 = save_paragraphs(&f2, t2, &[("p2", "zz-abcd")]);
-    f2.link(hi, t2, rr1, "p2", 0, Prose);
-    f2.link(lo, t2, rr2, "p2", 3, Prose);
+    let rr1 = save_paragraphs(&f2, t2, &[("p2", "abcdef"), ("p3", "old")]);
+    let a_hi = f2.link(hi, t2, rr1, "p2", 2, Prose);
+    let rr2 = save_paragraphs(&f2, t2, &[("p2", "abcdef"), ("p3", "new")]);
+    assert_eq!(anchor_state(&f2, a_hi), (rr1, "exact".to_string(), 2));
+    f2.link(lo, t2, rr2, "p2", 2, Prose);
     order(&f2.units(), &[(Some(c2), Some(lo)), (Some(c2), Some(hi))]);
 
     // Khác đoạn dù khác revision vẫn xếp theo thứ tự đoạn trong đầu làm việc.
@@ -694,9 +768,9 @@ fn same_paragraph_revision_edge_cases() {
         set_plan_key(tx, f3.context, x, "z");
         set_plan_key(tx, f3.context, y, "a");
     });
-    let p_r1 = save_paragraphs(&f3, t3, &[("p2", "abcd"), ("p3", "abcd")]);
-    let p_r2 = save_paragraphs(&f3, t3, &[("p2", "zz-abcd"), ("p3", "abcd")]);
+    let p_r1 = save_paragraphs(&f3, t3, &[("p2", "abcd"), ("p3", "efgh")]);
     f3.link(x, t3, p_r1, "p2", 3, Prose);
+    let p_r2 = save_paragraphs(&f3, t3, &[("p2", "12-abcd"), ("p3", "efgh")]);
     f3.link(y, t3, p_r2, "p3", 0, Prose);
     order(&f3.units(), &[(Some(c3), Some(x)), (Some(c3), Some(y))]);
 }
