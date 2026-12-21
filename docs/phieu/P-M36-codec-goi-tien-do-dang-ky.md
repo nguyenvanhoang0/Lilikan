@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 25–162 | 25–162 | 699 |
 | 3 | `docs/phat-trien/sqlite/workspace/m09_pub/0001_khoi_tao.sql` | dòng 1–70 | 1–70 | 449 |
 | 4 | `crates/lilikan-core/src/modules/m09_pub/mod.rs` | dòng 1–35 | 1–35 | 92 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 186–210 | 186–210 | 62 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 186–210 | 186–210 | 68 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot/document_records.rs` | dòng 30–98 | 30–98 | 445 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 83–95 | 83–95 | 54 |
 
