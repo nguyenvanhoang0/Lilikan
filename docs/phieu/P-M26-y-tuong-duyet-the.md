@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** giao diện Ý tưởng, Duyệt nhanh (P-B46, dự kiến), lệnh Tauri duyệt thẻ (phiếu lệnh sau P-B41), `docs/phat-trien/sqlite/kiem_tra.py` và `README.md` (bảng `local_<tiền tố>` của mô-đun, thêm 20/12), [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md).
 - **Bản sửa của** Không có. Dự kiến đợt 3 (17/12, 7A bước 3). Viết 20/12 theo lệnh chủ dự án 20:56: lượt duyệt dở lưu **theo máy** (bảng `local_idea_review_*`, không vào gói), không đụng codec P-M32; phục hồi kho hay sang máy khác thì bắt đầu lượt mới, vòng đời đã chấm vẫn còn. Sửa 21/12 theo báo cáo định kì 00:30, 06:30: Lưu trữ trong giao dịch chấm, kiểm `idea.review` cho mọi hành động, lượt hết thẻ vẫn mở để hoàn tác. Sửa 21/12 theo mô phỏng #493 (nhóm 4): mục Chốt 21/12 ở Hợp đồng.
 
-- **Làn** D · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md) đã gộp); **Mở khóa** P-B46 (dự kiến), lệnh Tauri duyệt thẻ
 
 ## Mục lục đọc
@@ -80,18 +80,25 @@ Tác giả bắt đầu duyệt các ý «Mới» của Truyện A: hàng đợi
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Migration, bắt đầu, thẻ kế, chấm, hoàn tác
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Ca đỏ theo Bảng ca
+- [x] Migration, bắt đầu, thẻ kế, chấm, hoàn tác
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười bốn ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Mười bốn ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
 Lệnh Tauri và giao diện duyệt nhanh; IDEA-09 (Nâng cao); đưa lượt duyệt vào gói.
 
 ## Bàn giao
+
+- **Đã đọc 6/6 mục bước + 7/7 mục phiếu**. Đọc thêm quyết định trên #515 và phạm vi, Bàn giao P-M45 để đối chiếu lỗi sau rebase. Tra N5 `query.rs::search_status`, `index.rs::event_head`, `consumer_state` để xác định độ trễ, N1 `Vault::write` để đặt chỗ kiểm lại, `loi.toml` để tránh đặt mã mới.
+- **Đã xong** lượt duyệt theo máy, lọc ý sở hữu, giữ thứ tự, chấm và hoàn tác trong giao dịch. Bắt đầu, đọc và chấm trả `ReviewOutcome::IndexPending` khi chưa thể xét chữ. Gửi lại cùng `op_id`. Kiểm mốc nguồn khi ghi kể cả nếu N5 đã theo kịp lần sửa xen giữa. Lượt không lọc chữ vẫn độc lập với N5. Đã kiểm sửa cùng mili giây, quyền, quay lui sau Lưu trữ và phục hồi với codec thử.
+- **Kiểm** `cargo test -p lilikan-core --lib tests::m26` trước sửa có 4 ca B1 đỏ. Vị trí lên 1/1, mất lượt cũ, lỗi chấm thay vì chờ, chốt danh sách cũ khi có sửa xen giữa. Sau sửa 21/21 đạt. Rust fmt, Clippy, test, SQLite, hợp đồng, mọi tools/check_*.py và ba lệnh pnpm đạt. Linux debug, 5.475 ý chỉ có tiêu đề, không tag, mở lượt 36,43 ms, đọc 100 thẻ 473,12 ms, tính cả Bỏ qua 1,033 giây.
+- **Còn mở** P-M32 kiểm codec thật. TL chốt ngưỡng đo.
+- **Tiêu hao** 3 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Ca 7, 7b còn ghi `conflict.state`. P-M45 đã gộp trước, nên bộ thử theo `module.off` trên main, giữ nguyên `require_feature`. TL có cập nhật hai dòng phiếu theo P-M45 không?
