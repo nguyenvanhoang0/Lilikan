@@ -173,7 +173,7 @@ impl ImportRun<'_> {
                     Some(ImportLocalState::Placeholder) => {
                         if let Some(source) = self.module_ledger.get(&local.object_id) {
                             let key = self.probe.compare(tx, source)?.key;
-                            reconnect_ledger_object(tx, &local, &plan.remap(source))?;
+                            reconnect_ledger_object(tx, &local, &plan.remap(source), now)?;
                             receipt_item(
                                 tx,
                                 self.staged.job_id,
@@ -184,7 +184,7 @@ impl ImportRun<'_> {
                             )?;
                             ledger_count += 1;
                         } else {
-                            reconnect_module_object(tx, &local, record)?;
+                            reconnect_module_object(tx, &local, record, now)?;
                         }
                     }
                     Some(ImportLocalState::Purged) => {

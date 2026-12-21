@@ -169,7 +169,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M26](P-M26-y-tuong-duyet-the.md) | Ý tưởng: duyệt thẻ có hàng đợi, lưu vị trí theo máy và hoàn tác | D | Đợt 3 (7A) | M | Cơ chế | — | P-M17 |
 | [P-M27](P-M27-wiki-sao-chep-va-tham-chieu-theo-pham-vi.md) | Wiki theo phạm vi: tham chiếu hồ sơ Dùng chung và sao chép thành hồ sơ riêng | D | Đợt 3 (3b) | M | Cơ chế | — | P-M34, P-M18, P-A34 |
 | [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md) | Hành trình viết: mục tiêu theo kỳ, tạm dừng và đổi chỉ tiêu giữ kỳ cũ | D | Đợt 3 (7D) | M | Thường | — | P-C17 |
-| [P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md) | Đối chiếu bản dịch: thuật ngữ đã duyệt, tên Wiki theo ngôn ngữ và gói ngữ cảnh duyệt tay | D | Đợt 3 (7F) | M | Thường | — | P-M38, P-M33, P-M25, P-M19 |
+| [P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md) | Đối chiếu bản dịch: thuật ngữ đã duyệt, tên Wiki theo ngôn ngữ và gói ngữ cảnh duyệt tay | D | Đợt 3 (7F) | M | Thường | — | P-M38, P-A46, P-A45, P-M33, P-M25, P-M19 |
 | [P-M31](P-M31-so-ghi-chu-ben-theo-phien.md) | Hành trình viết: số ghi chú không bị cấp lại sau khi xóa | D | Đợt 3 (7D) | S | Thường | — | P-M23 |
 | [P-M32](P-M32-codec-y-tuong-trong-goi.md) | Ý tưởng đi qua sao lưu và phục hồi: codec gói của M1 | D | Đợt 3 (3a) | M | Cơ chế | — | P-A34 |
 | [P-M33](P-M33-wiki-v1-ho-so-lien-ket-trong-doc.md) | Hợp đồng đọc Wiki v1: hồ sơ có liên kết trong một Doc | D | Đợt 3 (7F) | S | Thường | — | P-M19, P-A33 |
@@ -181,7 +181,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M39](P-M39-tien-do-trung-gio-dang.md) | Tiến độ: lần đăng trùng giờ chọn đúng sự kiện mới nhất | D | Đợt 3 (7E) | S | Thẳng | — | P-M37 |
 | [P-M40](P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md) | Mệnh đề: tạo mệnh đề, đáp án có phiên bản, người tham gia và danh sách | D | Đợt 4 (8C) | M | Thường | — | P-M19 |
 | [P-M41](P-M41-menh-de-luot.md) | Mệnh đề: lượt theo cảnh hoặc Chương, loại lượt và người trong lượt | D | Đợt 4 (8C) | M | Cơ chế | — | P-M40, P-M22 |
-| [P-M42](P-M42-quan-he-truc-tiep.md) | Quan hệ: quan hệ trực tiếp, thái độ hai nửa cạnh và khoảng tồn tại | D | Đợt 4 (8A) | M | Cơ chế | — | P-M03, P-M19 |
+| [P-M42](P-M42-quan-he-truc-tiep.md) | Quan hệ: quan hệ trực tiếp, thái độ hai nửa cạnh và khoảng tồn tại | D | Đợt 4 (8A) | L | Cơ chế | — | P-M03, P-M19 |
 | [P-M43](P-M43-ddl-du-kien-theo-moc-bo-sung.md) | Dữ kiện theo mốc: bổ sung DDL (cột biên thiếu, ràng buộc chế độ, dòng thế giới) | D | Đợt 4 (9) | S | Cơ chế | — | — |
 | [P-T01](P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md) | PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2 | TL | Đợt 2 | M | TL | — | — |
 | [P-T02](P-T02-bat-bien-ca-n1-va-n4.md) | Bất biến, bảng ca và dòng MHT cho N1 (nhiều bản sao dữ liệu) và N4 (hệ tệp Windows) | TL | Đợt 2 | M | TL | — | — |

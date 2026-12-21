@@ -124,11 +124,20 @@ pub(super) fn collect(
         objects: ids(conn,
             "SELECT object_id FROM objects WHERE owner_scope_id IN ids AND lifecycle <> 'purged_stub'
              UNION SELECT id FROM ids
-             UNION SELECT object_id FROM scope_shared_refs WHERE using_scope_id IN ids",
+             UNION SELECT r.object_id FROM scope_shared_refs r
+                   JOIN objects o ON o.object_id = r.object_id
+                   WHERE r.using_scope_id IN ids AND o.lifecycle <> 'purged_stub'",
             &scopes,
         )?,
         scopes,
     };
+    let purged_shared = ids(
+        conn,
+        "SELECT r.object_id FROM scope_shared_refs r
+         JOIN objects o ON o.object_id = r.object_id
+         WHERE r.using_scope_id IN ids AND o.lifecycle = 'purged_stub'",
+        &selection.scopes,
+    )?;
     if let PackageScope::LibraryItem(id) = scope {
         selection.objects.insert(id);
     }
@@ -208,9 +217,25 @@ pub(super) fn collect(
 
     verify_module_objects(conn, &selection.objects, &module_ids, codecs)?;
     collect_documents(conn, &documents, &home_scopes, history, &mut snapshot)?;
-    if matches!(scope, PackageScope::Library | PackageScope::Story(_)) {
-        collect_archive(conn, &selection.objects, &mut snapshot)?;
-    }
+    let archive_members = if matches!(scope, PackageScope::Library | PackageScope::Story(_)) {
+        collect_archive(conn, &selection.objects, &mut snapshot)?
+    } else {
+        BTreeSet::new()
+    };
+    let missing_stubs: BTreeSet<_> = purged_shared
+        .difference(&archive_members)
+        .copied()
+        .collect();
+    snapshot.select(
+        conn,
+        CORE,
+        "object",
+        &missing_stubs,
+        "SELECT object_id, kind AS object_kind, owner_part, owner_scope_id, lifecycle,
+                NULL AS archive_op_id, 'outside_package' AS presence,
+                created_utc_ms, updated_utc_ms
+         FROM objects WHERE object_id IN ids ORDER BY object_id",
+    )?;
     let mut asset_targets = selection.objects;
     asset_targets.extend(documents);
     assets.extend(ids(
@@ -244,6 +269,21 @@ pub(super) fn collect(
         );
     }
     collect_assets(conn, &assets, &mut snapshot)?;
+    let mut provenance_targets = asset_targets.clone();
+    provenance_targets.extend(assets.iter().copied());
+    snapshot.select(
+        conn,
+        REFERENCES,
+        "provenance",
+        &provenance_targets,
+        "SELECT p.provenance_id AS id, p.dest_object_id, p.source_object_id, p.source_kind,
+                p.source_vault_id, p.source_revision_id, p.operation_kind, p.operation_id,
+                p.recorded_utc_ms
+         FROM provenance p
+         JOIN objects o ON o.object_id = p.dest_object_id
+         WHERE p.dest_object_id IN ids AND o.lifecycle <> 'purged_stub'
+         ORDER BY p.recorded_utc_ms, p.provenance_id",
+    )?;
     collect_external_endpoints(&mut snapshot, &asset_targets)?;
     Ok(snapshot)
 }
@@ -252,7 +292,7 @@ fn collect_archive(
     conn: &Connection,
     selected: &BTreeSet<Uuid>,
     snapshot: &mut Snapshot,
-) -> Result<(), AppError> {
+) -> Result<BTreeSet<Uuid>, AppError> {
     // Một thao tác đang giữ đối tượng trong Lưu trữ cần đủ gốc và cả nhóm để khôi phục.
     let operations = ids(
         conn,
@@ -279,7 +319,7 @@ fn collect_archive(
     snapshot.select(conn, CORE, "object", &members,
         "SELECT object_id, kind AS object_kind, owner_part, owner_scope_id, lifecycle, archive_op_id,
                 presence, created_utc_ms, updated_utc_ms FROM objects WHERE object_id IN ids ORDER BY object_id")?;
-    Ok(())
+    Ok(members)
 }
 
 fn verify_module_objects(

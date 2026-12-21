@@ -264,6 +264,7 @@ impl<'a> Reconciliation<'a> {
                 Some("context") => "scope_id",
                 Some("volume" | "chapter") => "story_id",
                 Some("doc_version" | "doc_revision" | "text_anchor" | "doc_checkpoint") => "doc_id",
+                Some("provenance") => "dest_object_id",
                 _ => "owner_scope_id",
             };
             if let Some(parent) = uuid(record, parent_field) {
@@ -515,6 +516,7 @@ impl<'a> Reconciliation<'a> {
         match original["kind"].as_str() {
             Some("doc") => self.doc_decision(uuid(original, "id")?),
             Some("chapter_placement") => self.decision_for_object(uuid(original, "chapter_id")?),
+            Some("provenance") => self.doc_decision(uuid(original, "dest_object_id")?),
             _ => self
                 .decisions
                 .get(&record_key(
@@ -611,7 +613,7 @@ impl<'a> Reconciliation<'a> {
             .then_some(doc)
     }
 
-    fn document(&self, record: &Value) -> Option<Uuid> {
+    pub(super) fn document(&self, record: &Value) -> Option<Uuid> {
         uuid(record, "doc_id")
             .or_else(|| {
                 (record["kind"] == "doc")
@@ -791,6 +793,9 @@ fn copied_id(
 }
 
 fn core_reference_kind<'a>(record: &'a Value, field: &str) -> Option<&'a str> {
+    if record["kind"] == "provenance" {
+        return (field == "dest_object_id").then_some(OBJECTS);
+    }
     Some(match field {
         "doc_id"
         | "story_id"

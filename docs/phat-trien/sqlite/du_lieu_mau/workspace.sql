@@ -91,8 +91,8 @@ INSERT INTO tl_mentions (mention_id, context_id, subject_id, subject_kind, menti
 INSERT INTO objects (object_id, kind, owner_part, owner_scope_id, created_utc_ms, updated_utc_ms) VALUES
  (X'00000000000000000000000000000024', 'rel_type', 'm03_rel', X'00000000000000000000000000000010', 1, 1),
  (X'00000000000000000000000000000025', 'rel_relation', 'm03_rel', X'00000000000000000000000000000010', 1, 1);
-INSERT INTO rel_types (type_id, scope_id, family_no, name, inverse_name, from_types, to_types, important, created_utc_ms) VALUES
- (X'00000000000000000000000000000024', X'00000000000000000000000000000010', 7, 'kính trọng', NULL, '["character"]', '["character"]', 0, 1);
+INSERT INTO rel_types (type_id, scope_id, family_no, name, inverse_name, from_types, to_types, half_edge, important, created_utc_ms) VALUES
+ (X'00000000000000000000000000000024', X'00000000000000000000000000000010', 7, 'kính trọng', NULL, '["character"]', '["character"]', 1, 0, 1);
 INSERT INTO rel_relations (context_id, relation_id, type_id, source_id, source_kind, target_id, target_kind, created_utc_ms) VALUES
  (X'00000000000000000000000000000011', X'00000000000000000000000000000025', X'00000000000000000000000000000024',
   X'00000000000000000000000000000021', 'wiki_profile', X'00000000000000000000000000000022', 'wiki_profile', 2);

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-20 21:05 (UTC+07:00)
 - **Ảnh hưởng đến** giao diện Hành trình viết (P-B49, dự kiến), `lenh_nen_v0.toml` (mười bốn lệnh `jour_*` thêm 20/12), [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md), [P-M31](P-M31-so-ghi-chu-ben-theo-phien.md).
-- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12) theo lệnh chủ dự án 20/12 20:56. Dự kiến cũ gộp Hành trình viết với Tiến độ; phần Tiến độ tách sang [P-B55](P-B55-lenh-tauri-tien-do.md) vì chờ codec M9, còn Hành trình viết ghi ở `journal.sqlite3` (đóng gói `tep_nhat_ky`) nên không chờ codec. Mục tiêu (P-M29) để phiếu lệnh sau.
+- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12) theo lệnh chủ dự án 20/12 20:56. Dự kiến cũ gộp Hành trình viết với Tiến độ; phần Tiến độ tách sang [P-B55](P-B55-lenh-tauri-tien-do.md) vì chờ codec M9, còn Hành trình viết ghi ở `journal.sqlite3` (đóng gói `tep_nhat_ky`) nên không chờ codec. Mục tiêu (P-M29) để phiếu lệnh sau. Sửa 21/12 theo báo cáo định kì 06:30: thứ tự ghim, lọc cột mốc theo phạm vi. Sửa 21/12 theo mô phỏng #495 (nhóm 2): chốt cột `op_id` cho ghi chú, hàm đọc `library_id` ở N2 và `state.rs`, kiểu Req/Res riêng.
 
 - **Làn** B · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md), [P-M31](P-M31-so-ghi-chu-ben-theo-phien.md), [P-C17](P-C17-tong-phien-da-chot-va-do-phu.md) đã gộp); **Mở khóa** P-B49 (dự kiến, cùng P-B55)
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 100–113 | 100–113 | 342 |
+| 1 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 100–113 | 100–113 | 369 |
 | 2 | `crates/lilikan-core/src/modules/m08_journey/mod.rs` | dòng 1–60 | 1–60 | 201 |
 | 3 | `crates/lilikan-core/src/modules/m08_journey/sessions.rs` | dòng 15–80 | 15–80 | 365 |
 | 4 | `crates/lilikan-core/src/modules/m08_journey/milestones.rs` | dòng 15–100 | 15–100 | 352 |
@@ -31,12 +31,14 @@ Từ giao diện (hoặc bộ thử adapter), tác giả xem phiên viết tuầ
 
 ## Phạm vi sửa
 
-`src-tauri/src/` (tệp lệnh mới cho M8, đăng ký lệnh), kiểu TS sinh lại; `crates/lilikan-core/src/modules/m08_journey/` thêm `commands.rs` (hàm lệnh, kiểu kèm `TS`) và sửa nhỏ `create_milestone`, `add_session_note` để chống trùng theo `op_id` (ngoại lệ làn D, ghi lý do trong PR). Cần cột mới thì migration journal `m08_journey` số kế tiếp, nêu trong kế hoạch. Không SQL, không nghiệp vụ ở adapter.
+`src-tauri/src/` (tệp lệnh mới cho M8, đăng ký lệnh), kiểu TS sinh lại; `crates/lilikan-core/src/modules/m08_journey/` thêm `commands.rs` (hàm lệnh, kiểu kèm `TS`) và sửa nhỏ `create_milestone`, `add_session_note` để chống trùng theo `op_id`, `pin_milestone` để ghim mới đứng cuối (ngoại lệ làn D, ghi lý do trong PR). Migration journal `m08_journey` số kế tiếp sau migration `0003` của P-M29 (#475) thêm cột `op_id BLOB` (`UNIQUE` khi có giá trị) vào `journey_session_notes`; tăng `JOURNAL_MIGRATION_COUNT` trong `foundation/n1_vault/storage/tests.rs` (số bảng Journal không đổi). **`library_id` của kho** (sửa 21/12, mô phỏng #495): thêm một hàm đọc công khai ở `crates/lilikan-core/src/foundation/n2_library/` trả ID Thư viện của kho (ngoại lệ làn A, chỉ đọc), và `src-tauri/src/state.rs` giữ `library_id` trong `Session` khi mở kho; adapter không viết SQL. Không SQL, không nghiệp vụ ở adapter. Kiểu Req/Res khai riêng trong `commands.rs` (kèm `Serialize`, `Deserialize`, `TS`), không thêm derive lên kiểu của ca dùng hay của `crate::contracts`; thêm `pub mod commands;` vào `mod.rs` của mô-đun; chạy `python3 tools/gen_ts.py` để sinh lại `app/src/lib/bridge/gen/commands.ts` (sửa 21/12, mô phỏng #495).
 
 ## Hợp đồng
 
 - Mười bốn lệnh ở `lenh_nen_v0.toml` dòng 100–113; tên kiểu PascalCase. Mutation có `op_id`; Res không có dữ liệu là `{}`.
-- **Chống trùng (MHT-06):** `jour_milestone_create` dùng `op_id` làm `milestone_id` (khuôn `create_profile`); gửi lại cùng `op_id` cùng nội dung trả cùng ID, khác nội dung trả `conflict.state`. `jour_note_add` gửi lại cùng `op_id` trả cùng số ghi chú; cách giữ `op_id` nêu trong kế hoạch (phiên đầu nộp kế hoạch cho riêng điểm này).
+- **Chống trùng (MHT-06):** `jour_milestone_create` dùng `op_id` làm `milestone_id` (khuôn `create_profile`); gửi lại cùng `op_id` cùng nội dung trả cùng ID, khác nội dung trả `conflict.state`. `jour_note_add` gửi lại cùng `op_id` trả cùng số ghi chú; `op_id` giữ ở cột `journey_session_notes.op_id` (chốt 21/12); gửi lại trước khi ghi chú bị xóa trả cùng số, không cần nộp kế hoạch riêng cho điểm này.
+- `jour_milestone_list`: Req `{ filter }` với `filter` gắn thẻ ngoài: `all`, `personal` hoặc `{story: id}`; lọc trong `commands.rs` theo `scope_kind`, `scope_id` của kết quả `list_milestones` (hoặc thêm tham số cho `list_milestones`, nêu trong kế hoạch). Res `{ milestones }`, gồm cả cột mốc ẩn.
+- **Thứ tự ghim:** ghim mới nhận `sort = max(sort) + 1` (sửa nhỏ `pin_milestone`, cùng ngoại lệ làn D), để thứ tự theo lúc ghim. `jour_pin_sort`: Req `{ op_id, milestone_ids }` là toàn bộ danh sách ghim theo thứ tự mới; ghi lại `sort` 0..n trong một giao dịch ở `commands.rs` qua `set_milestone_pin_sort`; danh sách thiếu hay thừa ghim trả `conflict.state`, không ghi.
 - `jour_session_list`: Req `{ from_day, through_day, filter }` (`filter` gắn thẻ ngoài: `all`, `{story: id}`, `{standalone: doc_id}`); Res `{ sessions }`.
 - Sửa, đổi tên, ẩn, ghim: lõi không lưu `op_id`, gửi lại cho cùng kết quả.
 - Lỗi đi nguyên từ lõi (`input.invalid`, `notfound.object`, `conflict.state` kèm `detail = "jour.goal"` khi Hành trình tắt).
@@ -47,7 +49,6 @@ MHT-02, MHT-04 (ngày theo múi giờ), MHT-06 (gửi lại).
 
 ## Tiến độ
 
-- [ ] Kế hoạch chống trùng cho `jour_note_add` (phiên đầu)
 - [ ] Hàm lệnh và kiểu ở `commands.rs`, kiểu TS sinh
 - [ ] Mười bốn lệnh ở adapter
 - [ ] Bộ thử adapter, Bàn giao
@@ -62,6 +63,6 @@ MHT-02, MHT-04 (ngày theo múi giờ), MHT-06 (gửi lại).
 
 ## Không làm
 
-Mục tiêu theo kỳ (P-M29): phiếu lệnh sau khi P-M29 gộp; tổng theo phạm vi (P-C20); Tiến độ (P-B55); giao diện (P-B49).
+Mục tiêu theo kỳ (P-M29): phiếu lệnh sau khi P-M29 gộp; cột mốc của bản thảo độc lập (chưa có trong `MilestoneScope`); tổng theo phạm vi (P-C20); Tiến độ (P-B55); giao diện (P-B49).
 
 ## Bàn giao

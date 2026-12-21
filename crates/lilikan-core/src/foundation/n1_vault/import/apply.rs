@@ -14,9 +14,13 @@ use uuid::Uuid;
 use super::{
     super::{
         jobs::{JobBatch, JobPhase, JobRequest, JobStatus},
-        object_registry::{ImportLocalState, Object},
+        object_registry::{
+            ImportLocalState, Object, ensure_external_object, library_scope, owner_for_kind,
+            read_object,
+        },
         package::{
-            PackageDiagnostic, PackageManifest, PackageScope, RestoreCodecRegistry, RestorePackage,
+            ExternalObject, PackageDiagnostic, PackageManifest, PackageScope, RestoreCodecRegistry,
+            RestorePackage,
             objects::{
                 live_ledger_record, local_ledger_object, local_module_object,
                 reconnect_ledger_object,
@@ -32,7 +36,13 @@ use super::{
 };
 use crate::{
     common::{UtcMs, clock::SystemClock, error::AppError},
-    foundation::n4_versions::{next_write_seq, rebuild_rows::restore_blob},
+    foundation::{
+        n2_library::{
+            review::{enqueue_shared_ref_missing, reopen_shared_ref_missing},
+            shared_refs::{remove_shared_ref, remove_shared_refs_for_object},
+        },
+        n4_versions::{next_write_seq, rebuild_rows::restore_blob},
+    },
 };
 
 mod assets;
@@ -137,6 +147,13 @@ pub fn vault_import_with_cancel(
         scope_id: None,
         format_code: Some("package"),
     })?;
+    let purged_in_package = source
+        .package
+        .records
+        .iter()
+        .filter(|record| record["kind"] == "object" && record["lifecycle"] == "purged_stub")
+        .filter_map(|record| uuid(record, "object_id"))
+        .collect();
     let mut import = ImportRun {
         vault,
         staged: &staged,
@@ -151,6 +168,7 @@ pub fn vault_import_with_cancel(
         parent_effects: ParentEffects::default(),
         child_results: ChildResults::default(),
         module_ledger: BTreeMap::new(),
+        purged_in_package,
     };
     let mut batches = source.module_records.iter();
     let mut first = true;
@@ -302,6 +320,7 @@ struct ImportRun<'a> {
     parent_effects: ParentEffects,
     child_results: ChildResults,
     module_ledger: BTreeMap<Uuid, &'a Value>,
+    purged_in_package: BTreeSet<Uuid>,
 }
 
 impl<'a> ImportRun<'a> {
@@ -416,17 +435,138 @@ impl<'a> ImportRun<'a> {
         } else {
             local_module_object(tx, &record)?
         };
+        let external_purged_stub = explicit
+            && record["lifecycle"] == "purged_stub"
+            && record["presence"] == "outside_package";
         let state = local.as_ref().and_then(Object::import_state);
         let copied = plan.is_copy(original);
+        let purged_doc = !copied
+            && plan
+                .document(original)
+                .map(|doc| read_object(tx, plan.remap_object(doc)))
+                .transpose()?
+                .flatten()
+                .and_then(|obj| obj.import_state())
+                == Some(ImportLocalState::Purged);
+        let asset_purged = !copied
+            && matches!(kind, "asset_version" | "asset_use" | "content_asset")
+            && uuid(&record, "asset_id")
+                .map(|asset| read_object(tx, asset))
+                .transpose()?
+                .flatten()
+                .and_then(|obj| obj.import_state())
+                == Some(ImportLocalState::Purged);
         let mut changed = false;
-        let result = if state == Some(ImportLocalState::Purged) {
+        let result = if state == Some(ImportLocalState::Purged)
+            || purged_doc
+            || asset_purged
+            || (external_purged_stub && state == Some(ImportLocalState::Present))
+        {
             "keep_local"
+        } else if external_purged_stub
+            && matches!(state, None | Some(ImportLocalState::Placeholder))
+        {
+            let endpoint = ExternalObject {
+                id: require_uuid(&record, "object_id")?,
+                kind: text(&record, "object_kind")?.to_owned(),
+                owner_scope_id: uuid(&record, "owner_scope_id"),
+                purged: true,
+            };
+            changed = ensure_external_object(tx, &endpoint, now)?;
+            // Khi dòng giữ chỗ chuyển sang purged_stub, gỡ mọi tham chiếu cũ còn trỏ tới nó trong cùng giao dịch.
+            if state == Some(ImportLocalState::Placeholder) && changed {
+                for (using_scope, object_kind) in remove_shared_refs_for_object(tx, endpoint.id)? {
+                    reopen_shared_ref_missing(tx, using_scope, endpoint.id, &object_kind, now)?;
+                }
+            }
+            "take_incoming"
         } else if live_ledger_record(&record) && state == Some(ImportLocalState::Placeholder) {
             if let Some(local) = &local {
-                reconnect_ledger_object(tx, local, &record)?;
+                reconnect_ledger_object(tx, local, &record, now)?;
             }
             changed = true;
             "take_incoming"
+        } else if kind == "provenance"
+            && (read_object(tx, require_uuid(&record, "dest_object_id")?)?
+                .and_then(|dest| dest.import_state())
+                == Some(ImportLocalState::Purged)
+                || (!copied && plan.record_decision(original) == Some(ImportDecision::KeepLocal)))
+        {
+            "keep_local"
+        } else if kind == "scope_shared_ref" {
+            let using_scope = require_uuid(&record, "using_scope_id")?;
+            let object_id = require_uuid(&record, "object_id")?;
+            let object_kind = text(&record, "object_kind")?;
+            let owner = owner_for_kind(object_kind)
+                .ok_or_else(|| unreadable(format!("Unknown object kind: {object_kind}")))?;
+            let endpoint = read_object(tx, object_id)?;
+            if let Some(obj) = &endpoint {
+                obj.check_identity(object_kind, owner)?;
+            }
+            let source_purged =
+                uuid(original, "object_id").is_some_and(|id| self.purged_in_package.contains(&id));
+            match (
+                endpoint.as_ref().and_then(Object::import_state),
+                source_purged,
+            ) {
+                (Some(ImportLocalState::Purged), _)
+                | (Some(ImportLocalState::Placeholder) | None, true)
+                | (Some(ImportLocalState::Present), true) => {
+                    remove_shared_ref(tx, using_scope, object_id)?;
+                    if source_purged {
+                        reopen_shared_ref_missing(tx, using_scope, object_id, object_kind, now)?;
+                    } else {
+                        enqueue_shared_ref_missing(tx, using_scope, object_id, object_kind, now)?;
+                    }
+                    changed = true;
+                    "keep_local"
+                }
+                (Some(ImportLocalState::Placeholder), false) => {
+                    if endpoint
+                        .as_ref()
+                        .is_some_and(|obj| obj.owner_scope_id.is_none())
+                    {
+                        let placeholder = ExternalObject {
+                            id: object_id,
+                            kind: object_kind.to_owned(),
+                            owner_scope_id: library_scope(tx)?,
+                            purged: false,
+                        };
+                        changed |= ensure_external_object(tx, &placeholder, now)?;
+                    }
+                    if comparison.state == Match::New {
+                        records::load(tx, rows, &record, now)?;
+                        changed = true;
+                    }
+                    enqueue_shared_ref_missing(tx, using_scope, object_id, object_kind, now)?;
+                    if copied { "copy" } else { "take_incoming" }
+                }
+                (None, false) => {
+                    let placeholder = ExternalObject {
+                        id: object_id,
+                        kind: object_kind.to_owned(),
+                        owner_scope_id: library_scope(tx)?,
+                        purged: false,
+                    };
+                    ensure_external_object(tx, &placeholder, now)?;
+                    if comparison.state == Match::New {
+                        records::load(tx, rows, &record, now)?;
+                    }
+                    enqueue_shared_ref_missing(tx, using_scope, object_id, object_kind, now)?;
+                    changed = true;
+                    if copied { "copy" } else { "take_incoming" }
+                }
+                _ if comparison.state == Match::Same => "reuse",
+                _ if comparison.state == Match::New => {
+                    records::load(tx, rows, &record, now)?;
+                    changed = true;
+                    if copied { "copy" } else { "take_incoming" }
+                }
+                _ if plan.record_decision(original) == Some(ImportDecision::KeepLocal) => {
+                    "keep_local"
+                }
+                _ => UNRESOLVED,
+            }
         } else if plan.identity_conflict(original) {
             if comparison.state == Match::Same {
                 "reuse"
@@ -489,7 +629,7 @@ impl<'a> ImportRun<'a> {
                 restore_blob(tx, key, content)?;
                 record["write_seq"] = json!(next_write_seq(tx)?);
             }
-            records::load(tx, rows, &record)?;
+            records::load(tx, rows, &record, now)?;
             changed = true;
             if copied { "copy" } else { "take_incoming" }
         } else if plan.record_decision(original) == Some(ImportDecision::KeepLocal) {
