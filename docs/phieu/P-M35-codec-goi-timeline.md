@@ -99,7 +99,7 @@ MHT-02, MHT-05.
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [x] Ca đỏ theo Bảng ca
-- [ ] Codec chụp, kiểm, nạp
+- [x] Codec chụp, kiểm, nạp
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu

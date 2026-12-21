@@ -34,10 +34,19 @@ impl Snapshot<'_> {
             return Ok(());
         }
         if self.selection.contains_object(target) {
-            v["wiki_id"] = json!(target);
+            // Hàng nhúng có thể trộn nhiều loại chủ thể. Hàng riêng khai trực tiếp subject_id.
+            if !v["mention_id"].is_null() {
+                v["wiki_id"] = json!(target);
+            }
             return Ok(());
         }
-        let (purged,library):(bool,bool)=self.db.query_row("SELECT lifecycle='purged_stub',coalesce(scope_kind='library',0) FROM objects LEFT JOIN scopes ON owner_scope_id=scope_id WHERE object_id=?1 AND kind='wiki_profile'",[target.as_bytes()],|r|Ok((r.get(0)?,r.get(1)?)))?;
+        let (purged, library): (bool, bool) = self.db.query_row(
+            "SELECT lifecycle='purged_stub', coalesce(scope_kind='library', 0) FROM objects
+             LEFT JOIN scopes ON owner_scope_id=scope_id WHERE object_id=?1 AND
+             kind='wiki_profile'",
+            [target.as_bytes()],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )?;
         // N1 chọn hồ sơ Thư viện qua tham chiếu Dùng chung trước khi chạy codec.
         if library && !purged {
             return Err(bad("scope_shared_refs"));
@@ -126,7 +135,8 @@ impl Snapshot<'_> {
             ""
         };
         let sql = format!(
-            "SELECT s.scope_id,s.scope_kind,{context}t.{},t.{} FROM {} t {join} JOIN scopes s USING(scope_id) {filter} ORDER BY s.scope_id,t.{}",
+            "SELECT s.scope_id, s.scope_kind, {context}t.{}, t.{} FROM {} t {join} JOIN
+                 scopes s USING(scope_id) {filter} ORDER BY s.scope_id, t.{}",
             s.key,
             s.columns.join(",t."),
             s.table,

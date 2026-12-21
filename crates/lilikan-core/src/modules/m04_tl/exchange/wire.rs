@@ -117,6 +117,7 @@ pub(super) fn targets(v: &Value) -> &'static [(&'static str, &'static str)] {
     match v["kind"].as_str() {
         Some("tl_scene") => &[
             ("owner_scope_id", "scope"),
+            ("scope_id", "scope"),
             ("context_id", "context"),
             ("timeline_id", "tl_timeline"),
             ("lane_id", "tl_lane"),
@@ -223,6 +224,17 @@ fn check(v: &Value, s: &Shape) -> Result<()> {
             return Err(bad(k));
         }
     }
+    for (a, d) in [
+        ("outline_anchor_id", "outline_doc_id"),
+        ("prose_anchor_id", "prose_doc_id"),
+        ("original_anchor_id", "original_doc_id"),
+        ("anchor_id", "doc_id"),
+    ] {
+        pair(v, a, d)?;
+        if !v[d].is_null() {
+            id(v, d)?;
+        }
+    }
     match s.table {
         "tl_mentions" | "tl_lanes" => {
             pair(v, "subject_id", "subject_kind")?;
@@ -279,10 +291,29 @@ pub(super) fn validate(v: &Value) -> Result<()> {
     }
     check(v, s)?;
     if s.kind == "tl_scene" {
+        if id(v, "owner_scope_id")? != id(v, "scope_id")? {
+            return Err(bad("owner_scope_id"));
+        }
+        if !v["outside_volume_id"].is_null() {
+            id(v, "outside_volume_id")?;
+            if !v["volume_id"].is_null() {
+                return Err(bad("volume_id"));
+            }
+        }
+        let mut parts = std::collections::BTreeSet::new();
         for (k, shape) in [("parts", PART), ("issues", ISSUE), ("mentions", MENTION)] {
             for item in items(v, k)? {
                 id(item, shape.key)?;
                 check(item, &shape)?;
+                if k == "parts" {
+                    if !parts.insert(id(item, "scene_part_id")?) {
+                        return Err(bad("scene_part_id"));
+                    }
+                } else if !item["scene_part_id"].is_null()
+                    && !parts.contains(&id(item, "scene_part_id")?)
+                {
+                    return Err(bad("scene_part_id"));
+                }
             }
         }
     }

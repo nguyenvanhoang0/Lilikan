@@ -1,5 +1,6 @@
 //! Nạp một nhóm trong giao dịch N1. Chỉ dữ liệu đã khai trong Shape được ghi.
 use super::super::parts::{self, PartKey, Problem, Role};
+use super::verify::has_review;
 use super::*;
 use crate::{
     common::clock::{Clock, SystemClock},
@@ -81,7 +82,12 @@ fn subject(tx: &Transaction, v: &mut Value, scope: Uuid, key: Uuid) -> Result<()
         return Ok(());
     }
     let target = id(v, "subject_id")?;
-    let (outside,purged):(bool,bool)=tx.query_row("SELECT presence='outside_package',lifecycle='purged_stub' FROM objects WHERE object_id=?1 AND kind='wiki_profile'",[target.as_bytes()],|r|Ok((r.get(0)?,r.get(1)?)))?;
+    let (outside, purged): (bool, bool) = tx.query_row(
+        "SELECT presence='outside_package', lifecycle='purged_stub' FROM objects WHERE
+         object_id=?1 AND kind='wiki_profile'",
+        [target.as_bytes()],
+        |r| Ok((r.get(0)?, r.get(1)?)),
+    )?;
     if purged {
         review::enqueue_wiki_ref_review(
             tx,
@@ -116,8 +122,13 @@ struct Group<'a> {
     import: bool,
 }
 impl Group<'_> {
-    fn has_pair(&self, a: Uuid, b: i64, d: Uuid) -> Result<bool> {
-        Ok(self.tx.query_row("SELECT EXISTS(SELECT 1 FROM anchor_revisions WHERE anchor_id=?1 AND binding_no=?2 AND doc_id=?3)",params![a.as_bytes(),b,d.as_bytes()],|r|r.get(0))?)
+    fn has_pair(&self, a: Uuid, b: i64, d: Uuid, require_live: bool) -> Result<bool> {
+        Ok(self.tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM anchor_revisions WHERE anchor_id=?1 AND
+             binding_no=?2 AND doc_id=?3 AND (NOT ?4 OR attachment_code<>'lost'))",
+            params![a.as_bytes(), b, d.as_bytes(), require_live],
+            |r| r.get(0),
+        )?)
     }
     fn local_doc(&self, d: Uuid) -> Result<()> {
         if !self.import
@@ -144,11 +155,17 @@ impl Group<'_> {
         }
         let a = id(v, ak)?;
         let d = id(v, dk)?;
-        if self.has_pair(a, number(v, bk)?, d)? {
+        // Khi nhập, số trùng nhưng lần gắn máy đã mất không còn là căn cứ.
+        if self.has_pair(a, number(v, bk)?, d, self.import)? {
             return Ok(None);
         }
         self.local_doc(d)?;
-        let last:Option<i64>=self.tx.query_row("SELECT max(binding_no) FROM anchor_revisions WHERE anchor_id=?1 AND doc_id=?2 AND attachment_code<>'lost'",params![a.as_bytes(),d.as_bytes()],|r|r.get(0))?;
+        let last: Option<i64> = self.tx.query_row(
+            "SELECT max(binding_no) FROM anchor_revisions WHERE anchor_id=?1 AND doc_id=?2
+             AND attachment_code<>'lost'",
+            params![a.as_bytes(), d.as_bytes()],
+            |r| r.get(0),
+        )?;
         v[bk] = json!(last);
         if last.is_none() {
             v[ak] = Value::Null;
@@ -156,13 +173,26 @@ impl Group<'_> {
         Ok(Some((a, last)))
     }
     fn relink(&self, scene: Uuid, a: Uuid) -> Result<()> {
-        if !self.tx.query_row("SELECT EXISTS(SELECT 1 FROM review_queue WHERE source_part='m04_tl' AND dedupe_key=?1)",[format!("anchor:{a}")],|r|r.get::<_,bool>(0))?{
- review::enqueue_anchor_relink(self.tx,self.scope,scene,a,SystemClock::default().utc_now_ms()?)?;
- }
+        if !has_review(self.tx, a)? {
+            review::enqueue_anchor_relink(
+                self.tx,
+                self.scope,
+                crate::common::id::ContextId(self.context),
+                a,
+                scene,
+                SystemClock::default().utc_now_ms()?,
+            )?;
+        }
         Ok(())
     }
     fn known(&self, p: Uuid, role: &str, a: Uuid, b: i64) -> Result<bool> {
-        Ok(self.tx.query_row("SELECT EXISTS(SELECT 1 FROM tl_anchor_issues WHERE context_id=?1 AND scene_part_id=?2 AND anchor_role=?3 AND original_anchor_id=?4 AND original_binding_no=?5)",params![self.context.as_bytes(),p.as_bytes(),role,a.as_bytes(),b],|r|r.get(0))?)
+        Ok(self.tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM tl_anchor_issues WHERE context_id=?1 AND
+             scene_part_id=?2 AND anchor_role=?3 AND original_anchor_id=?4 AND
+             original_binding_no=?5)",
+            params![self.context.as_bytes(), p.as_bytes(), role, a.as_bytes(), b],
+            |r| r.get(0),
+        )?)
     }
     fn children(&self, v: &Value, scene: Uuid) -> Result<()> {
         for part in items(v, "parts")? {
@@ -228,7 +258,7 @@ impl Group<'_> {
             if self.known(id(item, "scene_part_id")?, text(item, "anchor_role")?, a, b)? {
                 continue;
             }
-            if !self.has_pair(a, b, d)? {
+            if !self.has_pair(a, b, d, false)? {
                 self.local_doc(d)?;
                 self.relink(scene, a)?;
                 continue;
@@ -349,53 +379,10 @@ pub(super) fn apply(tx: &Transaction, rows: &[Value], import: bool) -> Result<()
     }
     Ok(())
 }
-pub(super) fn verify(db: &Connection, rows: &[Value]) -> Result<()> {
-    for v in rows {
-        let shape = RECORDS
-            .iter()
-            .find(|s| v["kind"] == s.kind)
-            .ok_or_else(|| bad("kind"))?;
-        if shape.kind == "tl_scene_type" {
-            if !db.query_row(
-                "SELECT EXISTS(SELECT 1 FROM tl_scene_types WHERE scope_id=?1 AND type_code=?2)",
-                params![id(v, "scope_id")?.as_bytes(), text(v, "type_code")?],
-                |r| r.get::<_, bool>(0),
-            )? {
-                return Err(bad("type_code"));
-            }
-            continue;
-        }
-        let ctx = id(v, "context_id")?;
-        let key = id(v, "id")?;
-        if let Some(ch) = chapter(v)?
-            && !placed(db, ctx, ch)?
-        {
-            continue;
-        }
-        let query = format!(
-            "SELECT EXISTS(SELECT 1 FROM {} WHERE context_id=?1 AND {}=?2)",
-            shape.table, shape.key
-        );
-        if !db.query_row(&query, params![ctx.as_bytes(), key.as_bytes()], |r| {
-            r.get::<_, bool>(0)
-        })? {
-            return Err(bad(shape.kind));
-        }
-        if shape.kind == "tl_scene" {
-            let scope = id(v, "owner_scope_id")?;
-            if !db.query_row("SELECT EXISTS(SELECT 1 FROM tl_scenes s JOIN objects o ON o.object_id=s.scene_id WHERE s.scene_id=?1 AND context_id=?2 AND o.owner_scope_id=?3 AND o.kind='tl_scene' AND (volume_id IS NULL OR volume_id IN (SELECT volume_id FROM volumes WHERE story_id=?3)))",params![key.as_bytes(),ctx.as_bytes(),scope.as_bytes()],|r|r.get::<_,bool>(0))?{return Err(bad("owner_scope_id"))}
-            for p in items(v, "parts")? {
-                let part = id(p, "scene_part_id")?;
-                if !db.query_row("SELECT EXISTS(SELECT 1 FROM tl_scene_parts WHERE context_id=?1 AND scene_id=?2 AND scene_part_id=?3 AND description IS ?4)",params![ctx.as_bytes(),key.as_bytes(),part.as_bytes(),p["description"].as_str()],|r|r.get::<_,bool>(0))?{return Err(bad("description"))}
-            }
-        }
-    }
-    Ok(())
-}
-
-fn placed(db: &Connection, ctx: Uuid, ch: Uuid) -> Result<bool> {
+pub(super) fn placed(db: &Connection, ctx: Uuid, ch: Uuid) -> Result<bool> {
     Ok(db.query_row(
-        "SELECT EXISTS(SELECT 1 FROM chapter_placements WHERE context_id=?1 AND chapter_id=?2)",
+        "SELECT EXISTS(SELECT 1 FROM chapter_placements WHERE context_id=?1 AND
+             chapter_id=?2)",
         params![ctx.as_bytes(), ch.as_bytes()],
         |r| r.get(0),
     )?)

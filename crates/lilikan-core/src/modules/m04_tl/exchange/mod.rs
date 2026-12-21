@@ -14,6 +14,7 @@ use serde_json::{Value, json};
 use uuid::Uuid;
 mod capture;
 mod load;
+mod verify;
 mod wire;
 use wire::*;
 type Result<T> = std::result::Result<T, AppError>;
@@ -98,6 +99,6 @@ impl RestoreCodec for TimelineCodec {
         load::apply(tx, rows, true)
     }
     fn verify(&self, db: &Connection, rows: &[Value]) -> Result<()> {
-        load::verify(db, rows)
+        verify::verify(db, rows)
     }
 }
