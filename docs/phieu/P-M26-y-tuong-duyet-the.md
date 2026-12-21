@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** giao diện Ý tưởng, Duyệt nhanh (P-B46, dự kiến), lệnh Tauri duyệt thẻ (phiếu lệnh sau P-B41), `docs/phat-trien/sqlite/kiem_tra.py` và `README.md` (bảng `local_<tiền tố>` của mô-đun, thêm 20/12), [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md).
 - **Bản sửa của** Không có. Dự kiến đợt 3 (17/12, 7A bước 3). Viết 20/12 theo lệnh chủ dự án 20:56: lượt duyệt dở lưu **theo máy** (bảng `local_idea_review_*`, không vào gói), không đụng codec P-M32; phục hồi kho hay sang máy khác thì bắt đầu lượt mới, vòng đời đã chấm vẫn còn. Sửa 21/12 theo báo cáo định kì 00:30, 06:30: Lưu trữ trong giao dịch chấm, kiểm `idea.review` cho mọi hành động, lượt hết thẻ vẫn mở để hoàn tác. Sửa 21/12 theo mô phỏng #493 (nhóm 4): mục Chốt 21/12 ở Hợp đồng.
 
-- **Làn** D · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md) đã gộp); **Mở khóa** P-B46 (dự kiến), lệnh Tauri duyệt thẻ
 
 ## Mục lục đọc
