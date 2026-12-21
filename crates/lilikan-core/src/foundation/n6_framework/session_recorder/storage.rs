@@ -1,7 +1,7 @@
 //! Ghi lô và gộp quãng hết hạn trong các giao dịch riêng của journal.sqlite3.
 
 use std::cmp::Reverse;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::ops::RangeInclusive;
 
 use rusqlite::{OptionalExtension, Row, Transaction, params};
@@ -43,7 +43,7 @@ pub(super) fn close_interrupted_sessions(vault: &Vault) -> Result<(), AppError> 
              ), end_reason = ?1
              WHERE open.ended_utc_ms IS NULL
              RETURNING CASE WHEN session_kind = 'writing' THEN session_id END,
-                       started_utc_ms, ended_utc_ms, tz_offset_min",
+                       started_utc_ms, ended_utc_ms, tz_offset_min, scope_id, doc_id",
         )?;
         let closed = update
             .query_map(params![EndReason::InterruptedEstimated.code(), MINUTE_MS], |row| {
@@ -52,14 +52,15 @@ pub(super) fn close_interrupted_sessions(vault: &Vault) -> Result<(), AppError> 
                     row.get::<_, i64>(1)?,
                     row.get::<_, i64>(2)?,
                     row.get::<_, i32>(3)?,
+                    Scope::from_stored(row.get(4)?,row.get(5)?),
                 ))
             })?
             .collect::<Result<Vec<_>, _>>()?;
-        for (session_id, start, end, offset) in closed {
+        for (session_id, start, end, offset, scope) in closed {
             if let Some(session_id) = session_id {
                 // Dấu vết bền cho biết ngày chạm nhưng v0 không chứng minh được độ phủ.
                 let days = local_day(start, offset)..=local_day(end, offset);
-                write_day_totals(tx, &session_id, days, None)?;
+                write_day_totals(tx, &session_id, days, scope, None)?;
             }
         }
         Ok(())
@@ -302,6 +303,7 @@ fn write_session(tx: &Transaction<'_>, session: &Session) -> Result<(), AppError
                 tx,
                 session.id.as_bytes(),
                 session.start.local_day()..=session.last.local_day(),
+                scope,
                 Some(&session.active_by_day),
             )?;
         }
@@ -309,20 +311,67 @@ fn write_session(tx: &Transaction<'_>, session: &Session) -> Result<(), AppError
     Ok(())
 }
 
+// Quãng bền chỉ chứng minh phạm vi đã chạm trong ngày, không chứng minh thời lượng.
+fn recovered_scopes(
+    tx: &Transaction<'_>,
+    session_id: &[u8; 16],
+) -> Result<BTreeMap<i64, BTreeSet<Scope>>, AppError> {
+    let mut recovered = BTreeMap::<i64, BTreeSet<Scope>>::new();
+    let mut query = tx.prepare_cached(
+        "SELECT start_utc_ms, tz_offset_min, scope_id, doc_id
+         FROM act_spans WHERE session_id = ?1",
+    )?;
+    let mut spans = query.query([session_id])?;
+    while let Some(span) = spans.next()? {
+        let day = local_day(span.get(0)?, span.get(1)?);
+        recovered
+            .entry(day)
+            .or_default()
+            .insert(Scope::from_stored(span.get(2)?, span.get(3)?));
+    }
+    Ok(recovered)
+}
+
 fn write_day_totals(
     tx: &Transaction<'_>,
     session_id: &[u8; 16],
     days: RangeInclusive<i64>,
-    active_by_day: Option<&BTreeMap<i64, i64>>,
+    session_scope: Scope,
+    active_by_day: Option<&BTreeMap<i64, BTreeMap<Scope, i64>>>,
 ) -> Result<(), AppError> {
     let mut insert = tx.prepare_cached(
         "INSERT INTO act_session_day_totals (session_id, day, active_ms)
          VALUES (?1, date(?2, 'unixepoch'), ?3)",
     )?;
+    let mut insert_scope = tx.prepare_cached(
+        "INSERT INTO act_session_day_scope_totals(session_id, day, scope_kind, scope_id, active_ms)
+         VALUES (?1, date(?2, 'unixepoch'), ?3, ifnull(?4, x''), ?5)",
+    )?;
+    let recovered = if active_by_day.is_none() {
+        recovered_scopes(tx, session_id)?
+    } else {
+        BTreeMap::new()
+    };
     for day in days {
-        let active_ms =
-            active_by_day.map(|measured| measured.get(&day).copied().unwrap_or_default());
+        let parts = active_by_day.and_then(|days| days.get(&day));
+        let active_ms = active_by_day.map(|_| parts.map_or(0, |m| m.values().sum::<i64>()));
         insert.execute(params![session_id, day_seconds(day), active_ms])?;
+        let mut write_scope = |scope: Scope, ms: Option<i64>| {
+            let (kind, id) = scope.totals_key();
+            insert_scope.execute(params![session_id, day_seconds(day), kind, id, ms])
+        };
+        if let Some(parts) = parts {
+            for (&scope, &ms) in parts {
+                write_scope(scope, Some(ms))?;
+            }
+        } else if let Some(scopes) = recovered.get(&day) {
+            for &scope in scopes {
+                write_scope(scope, None)?;
+            }
+        } else {
+            // Ngày không có quãng vẫn phân biệt số 0 đã đo với NULL sau ngắt.
+            write_scope(session_scope, active_ms)?;
+        }
     }
     Ok(())
 }
@@ -339,6 +388,14 @@ fn story_bytes(scope: Scope) -> Option<[u8; 16]> {
 }
 
 impl Scope {
+    fn from_stored(story: Option<[u8; 16]>, doc: Option<[u8; 16]>) -> Self {
+        match (story, doc) {
+            (Some(story), _) => Self::Story(StoryId::from_bytes(story)),
+            (None, Some(doc)) => Self::Standalone(DocId::from_bytes(doc)),
+            (None, None) => Self::All,
+        }
+    }
+
     fn totals_key(self) -> (&'static str, Option<[u8; 16]>) {
         match self {
             Self::All => ("all", None),
@@ -492,11 +549,7 @@ pub(super) fn prune_spans(
             let start_local = row.get::<_, i64>(0)? + offset;
             let end_local = row.get::<_, i64>(1)? + offset;
             let measured = row.get(2)?;
-            let scope = match (row.get(4)?, row.get(5)?) {
-                (Some(story), _) => Scope::Story(StoryId::from_bytes(story)),
-                (None, Some(doc)) => Scope::Standalone(DocId::from_bytes(doc)),
-                (None, None) => Scope::All,
-            };
+            let scope = Scope::from_stored(row.get(4)?, row.get(5)?);
             let rule_version = row.get(6)?;
             for scope in scope.with_all() {
                 totals

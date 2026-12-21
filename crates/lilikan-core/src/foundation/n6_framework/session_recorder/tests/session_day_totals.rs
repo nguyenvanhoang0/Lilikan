@@ -21,7 +21,7 @@ const CHILD_DIR: &str = "LILIKAN_C17_CLOSE_DIR";
 const BEFORE_COMMIT: &str = "journal.before_session_batch_commit";
 const READY: &str = "c17-before-commit";
 
-fn totals(journal: &Journal) -> Vec<(String, String, Option<i64>)> {
+pub(super) fn totals(journal: &Journal) -> Vec<(String, String, Option<i64>)> {
     journal
         .vault
         .as_ref()
