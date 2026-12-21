@@ -30,7 +30,7 @@ pub fn set_source(vault: &Vault, req: &SetSourceReq, now: UtcMs) -> Result<Uuid,
         if !version_exists {
             return Err(AppError::new("notfound.object"));
         }
-        require_pair_enabled(tx, req)?;
+        require_pair_enabled(tx, req.context_id, req.translated_doc_id)?;
 
         let current = active_binding(tx, req)?;
         if let Some((id, source)) = &current {
@@ -90,7 +90,11 @@ fn active_binding(
     )))
 }
 
-fn require_pair_enabled(conn: &Connection, req: &SetSourceReq) -> Result<(), AppError> {
+pub(super) fn require_pair_enabled(
+    conn: &Connection,
+    context_id: super::ContextId,
+    doc_id: DocId,
+) -> Result<(), AppError> {
     // Hai bảng vị trí loại trừ nhau cho một Doc trong cùng ngữ cảnh. Đọc cùng giao dịch ghi liên kết.
     let (scope, is_library, volume): ([u8; 16], bool, Option<[u8; 16]>) = conn.query_row(
         "SELECT s.scope_id, s.scope_kind = 'library', COALESCE(cp.volume_id, dp.volume_id)
@@ -99,7 +103,7 @@ fn require_pair_enabled(conn: &Connection, req: &SetSourceReq) -> Result<(), App
          LEFT JOIN chapter_docs cd ON cd.context_id = c.context_id AND cd.doc_id = ?2
          LEFT JOIN chapter_placements cp ON cp.context_id = cd.context_id AND cp.chapter_id = cd.chapter_id
          WHERE c.context_id = ?1",
-        params![req.context_id.to_bytes(), req.translated_doc_id.to_bytes()],
+        params![context_id.to_bytes(), doc_id.to_bytes()],
         |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
     )?;
     let target = if let Some(volume) = volume {

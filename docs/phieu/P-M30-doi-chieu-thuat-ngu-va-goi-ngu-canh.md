@@ -58,26 +58,26 @@ MHT-02, MHT-05.
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Thuật ngữ: thêm, sửa, duyệt, từ chối, gắn hồ sơ
-- [ ] Gói ngữ cảnh: chọn, xem trước, chốt, xuất chuỗi, mở lại
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Thuật ngữ: thêm, sửa, duyệt, từ chối, gắn hồ sơ
+- [x] Gói ngữ cảnh: chọn, xem trước, chốt, xuất chuỗi, mở lại
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu: bảng thuật ngữ đúng trạng thái; gói chỉ chứa mục đã duyệt đích danh, không chứa mục đã bỏ.
-- [ ] Hồ sơ thiếu tên tiếng Anh: gói hiện tên gốc kèm dấu thiếu, không tự dịch.
-- [ ] Hồ sơ Wiki đã Lưu trữ hoặc Wiki tắt: không vào gợi ý, không vào gói.
-- [ ] Chương 3 có liên kết xác nhận tới Hạnh và Lão Lục, liên kết bị từ chối tới Hồ Tâm: gợi ý gồm Hạnh và Lão Lục, không có Hồ Tâm.
-- [ ] Hạnh có thuật ngữ đã duyệt «Hanh» và tên Wiki tiếng Anh «Hannah»: gói dùng «Hanh», xem trước hiện cả hai.
-- [ ] Thêm thuật ngữ không chọn trạng thái: đọc ra `pending`, không vào gói cho tới khi duyệt.
-- [ ] Sửa thuật ngữ sau khi xuất: mở lại gói cũ vẫn thấy cách dịch cũ.
-- [ ] Sao lưu rồi phục hồi kho có thuật ngữ và gói đã chốt: giữ ID, trạng thái thuật ngữ, `approved_snapshot` và `source_id` của từng mục.
-- [ ] Phục hồi gói không có bản ghi `tr_term`, `tr_context_package` (gói làm trước phiếu này): liên kết bản dịch đủ, không có thuật ngữ, không lỗi.
-- [ ] Nhập lại chính gói sao lưu của Truyện vào kho đang có, sau khi ở máy đã sửa một thuật ngữ: chọn «Lấy bản gói» cho Truyện thì thuật ngữ theo gói; «Giữ bản máy» thì giữ bản máy; không trùng ID, không vỡ chỉ mục.
-- [ ] `lang.term` tắt ở Truyện: thêm, sửa, duyệt thuật ngữ trả `module.off`; đọc vẫn được.
-- [ ] `lang.pair` tắt: tạo, chốt gói trả `module.off`; mở lại gói đã xuất vẫn đọc được `approved_snapshot`.
-- [ ] Hồ sơ có hai tên `translated` đã xác nhận cùng ngôn ngữ («Hanh», «Hạnh Nhi»): dùng tên đứng đầu theo `name_text`, xem trước hiện tên còn lại.
+- [x] Ca ở Mục tiêu: bảng thuật ngữ đúng trạng thái; gói chỉ chứa mục đã duyệt đích danh, không chứa mục đã bỏ.
+- [x] Hồ sơ thiếu tên tiếng Anh: gói hiện tên gốc kèm dấu thiếu, không tự dịch.
+- [x] Hồ sơ Wiki đã Lưu trữ hoặc Wiki tắt: không vào gợi ý, không vào gói.
+- [x] Chương 3 có liên kết xác nhận tới Hạnh và Lão Lục, liên kết bị từ chối tới Hồ Tâm: gợi ý gồm Hạnh và Lão Lục, không có Hồ Tâm.
+- [x] Hạnh có thuật ngữ đã duyệt «Hanh» và tên Wiki tiếng Anh «Hannah»: gói dùng «Hanh», xem trước hiện cả hai.
+- [x] Thêm thuật ngữ không chọn trạng thái: đọc ra `pending`, không vào gói cho tới khi duyệt.
+- [x] Sửa thuật ngữ sau khi xuất: mở lại gói cũ vẫn thấy cách dịch cũ.
+- [x] Sao lưu rồi phục hồi kho có thuật ngữ và gói đã chốt: giữ ID, trạng thái thuật ngữ, `approved_snapshot` và `source_id` của từng mục.
+- [x] Phục hồi gói không có bản ghi `tr_term`, `tr_context_package` (gói làm trước phiếu này): liên kết bản dịch đủ, không có thuật ngữ, không lỗi.
+- [x] Nhập lại chính gói sao lưu của Truyện vào kho đang có, sau khi ở máy đã sửa một thuật ngữ: chọn «Lấy bản gói» cho Truyện thì thuật ngữ theo gói; «Giữ bản máy» thì giữ bản máy; không trùng ID, không vỡ chỉ mục.
+- [x] `lang.term` tắt ở Truyện: thêm, sửa, duyệt thuật ngữ trả `module.off`; đọc vẫn được.
+- [x] `lang.pair` tắt: tạo, chốt gói trả `module.off`; mở lại gói đã xuất vẫn đọc được `approved_snapshot`.
+- [x] Hồ sơ có hai tên `translated` đã xác nhận cùng ngôn ngữ («Hanh», «Hạnh Nhi»): dùng tên đứng đầu theo `name_text`, xem trước hiện tên còn lại.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

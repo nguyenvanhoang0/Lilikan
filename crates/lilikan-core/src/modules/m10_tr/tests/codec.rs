@@ -505,6 +505,7 @@ fn save_story_a_scenario(f: &Fixture) -> (Uuid, Uuid, Uuid, Uuid) {
 
 // Bảng ca 1 + điều kiện 1: sao lưu và phục hồi giữ đủ ID, mốc xác nhận và needs_review.
 #[test]
+// Nghiệm thu P-M30: hồi quy, xanh trên mã cũ khi gói chỉ có liên kết.
 fn p_m38_01_backup_and_restore_preserve_bindings_timestamps_and_needs_review() {
     let f = Fixture::new();
     let (ext_id, rev_id, en_v1, en_v2) = save_story_a_scenario(&f);
@@ -515,6 +516,16 @@ fn p_m38_01_backup_and_restore_preserve_bindings_timestamps_and_needs_review() {
     let restore_dir = TempDir::new();
     let restored = restore_with_m10(&package, &restore_dir.0);
 
+    restored
+        .read(DbFile::Workspace, |db| {
+            assert!(super::terms(db, f.story_id)?.is_empty());
+            assert!(
+                !db.prepare("SELECT 1 FROM tr_context_packages")?
+                    .exists([])?
+            );
+            Ok(())
+        })
+        .unwrap();
     let sources = list_sources(&restored, f.context_id, f.en_doc).unwrap();
     assert_eq!(sources.len(), 2);
     assert_eq!(sources[0].translated_version_id, en_v1);
@@ -945,13 +956,13 @@ fn p_m38_06_invalid_records_and_unknown_kind_are_rejected_without_writes() {
     // Điểm 2 quyết định TL: kind lạ trả unsupported_table, không bỏ qua lặng lẽ.
     let mut unknown_kind = base;
     unknown_kind["id"] = json!(id);
-    unknown_kind["kind"] = json!("tr_term");
+    unknown_kind["kind"] = json!("tr_reviews");
     let unknown_error = codec.validate(&unknown_kind).unwrap_err();
     assert_eq!(unknown_error.code, "io.unreadable");
     assert_eq!(
         unknown_error.fields,
         Some(vec![FieldError {
-            field: "tr_term".into(),
+            field: "tr_reviews".into(),
             reason_key: "unsupported_table".into(),
         }])
     );
@@ -1480,20 +1491,13 @@ fn p_m38_unsupported_tables_block_only_rows_in_package_scope() {
     assert_eq!(
         error.fields,
         Some(
-            [
-                "tr_alignment_groups",
-                "tr_alignment_members",
-                "tr_context_items",
-                "tr_context_packages",
-                "tr_reviews",
-                "tr_terms",
-            ]
-            .into_iter()
-            .map(|table| FieldError {
-                field: table.into(),
-                reason_key: "unsupported_table".into(),
-            })
-            .collect()
+            ["tr_alignment_groups", "tr_alignment_members", "tr_reviews",]
+                .into_iter()
+                .map(|table| FieldError {
+                    field: table.into(),
+                    reason_key: "unsupported_table".into(),
+                })
+                .collect()
         )
     );
 }
@@ -1699,18 +1703,13 @@ fn p_m38_unsupported_tables_handle_library_scope_and_inactive_bindings() {
     assert_eq!(
         lib_err.fields,
         Some(
-            [
-                "tr_alignment_groups",
-                "tr_context_items",
-                "tr_context_packages",
-                "tr_terms",
-            ]
-            .into_iter()
-            .map(|table| FieldError {
-                field: table.into(),
-                reason_key: "unsupported_table".into(),
-            })
-            .collect()
+            ["tr_alignment_groups",]
+                .into_iter()
+                .map(|table| FieldError {
+                    field: table.into(),
+                    reason_key: "unsupported_table".into(),
+                })
+                .collect()
         )
     );
 }
@@ -1760,4 +1759,103 @@ fn p_m38_06_load_rejects_duplicate_active_binding_and_self_source() {
         codec.validate(&string_ext).unwrap_err().code,
         "io.unreadable"
     );
+}
+
+// Nghiệm thu P-M30: phục hồi và nhập lại theo quyết định của cha.
+#[test]
+fn p_m30_restore_and_reimport() {
+    let f = Fixture::new();
+    let rev = f.save(f.vi_doc, "Chương 3");
+    let term = Uuid::new_v4();
+    let package = Uuid::new_v4();
+    let scope = f.story_id.0;
+    let doc = f.vi_doc.0;
+    let snapshot = json!({"text":"Chương 3","range":null}).to_string();
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO tr_terms(term_id, scope_id, source_lang, target_lang, source_text,
+            target_text, status) VALUES(?1, ?2, 'vi', 'en', 'Kiếm Tâm', 'Heart Sword', 'pending')",
+                params![term.as_bytes(), scope.as_bytes()],
+            )?;
+            tx.execute(
+                "INSERT INTO tr_context_packages VALUES(?1,?2,'A',?3,1,2)",
+                params![
+                    package.as_bytes(),
+                    f.context_id.to_bytes(),
+                    json!({"doc_id":doc,"revision_id":rev,"target_lang":"en"}).to_string()
+                ],
+            )?;
+            tx.execute(
+                "INSERT INTO tr_context_items VALUES(?1,0,'excerpt',?2,'doc',?3)",
+                params![package.as_bytes(), doc.as_bytes(), snapshot],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let out = TempDir::new();
+    let path = capture_with_m10(
+        &f.vault,
+        &out.0,
+        PackageScope::Story(scope),
+        HistoryPolicy::Full,
+    )
+    .unwrap();
+    let root = TempDir::new();
+    let restored = restore_with_m10(&path, &root.0);
+    let check = |v: &Vault, word: &str| {
+        v.read(DbFile::Workspace, |db| {
+            let (text, status, source, raw): (String, String, [u8; 16], String) = db.query_row(
+                "SELECT target_text, status, source_id, approved_snapshot FROM tr_terms CROSS JOIN
+            tr_context_items WHERE term_id=?1 AND package_id=?2",
+                params![term.as_bytes(), package.as_bytes()],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+            )?;
+            assert_eq!(text, word);
+            assert_eq!(status, "pending");
+            assert_eq!(source, doc.into_bytes());
+            assert_eq!(raw, snapshot);
+            Ok(())
+        })
+        .unwrap()
+    };
+    check(&restored, "Heart Sword");
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute("UPDATE tr_terms SET target_text='Local'", [])?;
+            tx.execute("INSERT INTO tr_terms(term_id,scope_id,source_lang,source_text,target_lang,target_text)
+                         VALUES(?1,?2,'vi','Một','en','One')",params![Uuid::new_v4().as_bytes(),scope.as_bytes()])?;
+            tx.execute("INSERT INTO tr_context_packages(package_id,context_id,reveal_limit,created_utc_ms)
+                         SELECT ?1,context_id,reveal_limit,created_utc_ms FROM tr_context_packages",
+                        [Uuid::new_v4().as_bytes()])?;
+            Ok(())
+        })
+        .unwrap();
+    for (decision, word) in [
+        (ImportDecision::KeepLocal, "Local"),
+        (ImportDecision::TakeIncoming, "Heart Sword"),
+    ] {
+        import_with_m10(
+            &f.vault,
+            &path,
+            &ImportRequest {
+                decisions: [(scope, decision), (doc, decision)].into(),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        check(&f.vault, word);
+        f.vault
+            .read(DbFile::Workspace, |db| {
+                let count = if word == "Local" { 2 } else { 1 };
+                assert_eq!(super::terms(db, f.story_id)?.len(), count);
+                assert_eq!(
+                    db.query_row("SELECT count(*) FROM tr_context_packages", [], |r| r
+                        .get::<_, usize>(0))?,
+                    count
+                );
+                Ok(())
+            })
+            .unwrap();
+    }
 }
