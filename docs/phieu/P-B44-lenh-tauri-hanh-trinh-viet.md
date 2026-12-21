@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-20 21:05 (UTC+07:00)
 - **Ảnh hưởng đến** giao diện Hành trình viết (P-B49, dự kiến), `lenh_nen_v0.toml` (mười bốn lệnh `jour_*` thêm 20/12), [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md), [P-M31](P-M31-so-ghi-chu-ben-theo-phien.md).
-- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12) theo lệnh chủ dự án 20/12 20:56. Dự kiến cũ gộp Hành trình viết với Tiến độ; phần Tiến độ tách sang [P-B55](P-B55-lenh-tauri-tien-do.md) vì chờ codec M9, còn Hành trình viết ghi ở `journal.sqlite3` (đóng gói `tep_nhat_ky`) nên không chờ codec. Mục tiêu (P-M29) để phiếu lệnh sau. Sửa 21/12 theo báo cáo định kì 06:30: thứ tự ghim, lọc cột mốc theo phạm vi. Sửa 21/12 theo mô phỏng #495 (nhóm 2): chốt cột `op_id` cho ghi chú, hàm đọc `library_id` ở N2 và `state.rs`, kiểu Req/Res riêng. Sửa 21/12 theo mô phỏng #495 (nhóm 4): mục Chốt 21/12 ở Hợp đồng.
+- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12) theo lệnh chủ dự án 20/12 20:56. Dự kiến cũ gộp Hành trình viết với Tiến độ; phần Tiến độ tách sang [P-B55](P-B55-lenh-tauri-tien-do.md) vì chờ codec M9, còn Hành trình viết ghi ở `journal.sqlite3` (đóng gói `tep_nhat_ky`) nên không chờ codec. Mục tiêu (P-M29) để phiếu lệnh sau. Sửa 21/12 theo báo cáo định kì 06:30: thứ tự ghim, lọc cột mốc theo phạm vi. Sửa 21/12 theo mô phỏng #495 (nhóm 2): chốt cột `op_id` cho ghi chú, hàm đọc `library_id` ở N2 và `state.rs`, kiểu Req/Res riêng. Sửa 21/12 theo mô phỏng #495 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo báo cáo định kì 09:30: thêm P-M29 vào Cần có trước, về `cho`.
 
-- **Làn** B · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md), [P-M31](P-M31-so-ghi-chu-ben-theo-phien.md), [P-C17](P-C17-tong-phien-da-chot-va-do-phu.md) đã gộp); **Mở khóa** P-B49 (dự kiến, cùng P-B55)
+- **Làn** B · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md) (migration Journal `m08_journey/0003`, để migration của phiếu này lấy số `0004` và không trùng `JOURNAL_MIGRATION_COUNT`) ([P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md), [P-M31](P-M31-so-ghi-chu-ben-theo-phien.md), [P-C17](P-C17-tong-phien-da-chot-va-do-phu.md) đã gộp); **Mở khóa** P-B49 (dự kiến, cùng P-B55)
 
 ## Mục lục đọc
 

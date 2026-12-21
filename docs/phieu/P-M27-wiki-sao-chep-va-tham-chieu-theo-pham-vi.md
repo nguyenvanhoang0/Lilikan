@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-19 14:30 (UTC+07:00)
 - **Ảnh hưởng đến** lệnh Wiki (P-B42), tìm hồ sơ trong Truyện (TK-02), [P-M34](P-M34-codec-goi-wiki.md) (gói mang tham chiếu và dấu nguồn).
-- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12, 7B bước 1 phạm vi). Chủ dự án đồng ý 19/12 14:14. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#444](https://github.com/nguyenvanhoang0/Lilikan/pull/444), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo báo cáo định kì 01:30: Mở khóa trỏ phiếu lệnh tham chiếu và sao chép Wiki, không phải P-B42. Sửa 21/12 theo mô phỏng #488: bỏ cụm «mục con» trong câu đổi ref khi sao chép. Sửa 21/12 theo mô phỏng #488 (nhóm 4): mục Chốt 21/12 ở Hợp đồng.
+- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12, 7B bước 1 phạm vi). Chủ dự án đồng ý 19/12 14:14. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#444](https://github.com/nguyenvanhoang0/Lilikan/pull/444), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo báo cáo định kì 01:30: Mở khóa trỏ phiếu lệnh tham chiếu và sao chép Wiki, không phải P-B42. Sửa 21/12 theo mô phỏng #488: bỏ cụm «mục con» trong câu đổi ref khi sao chép. Sửa 21/12 theo mô phỏng #488 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo báo cáo định kì 09:30: bỏ `position` của `wiki_names`, không chép `wiki_text_links`.
 
 - **Làn** D · **Bước** Đợt 3 (3b) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M34](P-M34-codec-goi-wiki.md) đã gộp 20/12 #399, [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md), [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md) đã gộp); **Mở khóa** phiếu lệnh tham chiếu và sao chép Wiki (chưa viết)
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | 1. Mức cơ bản · Hồ sơ, tra cứu và nguồn | 709–738 | 796 |
 | 2 | `docs/phieu/P-A34-dung-chung-va-ban-sao-co-nguon.md` | Bàn giao | 64–72 | 301 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/shared_refs.rs` | dòng 1–150 | 1–150 | 601 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/shared_refs.rs` | dòng 1–150 | 1–150 | 637 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/provenance.rs` | dòng 1–111 | 1–111 | 401 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 1–120 | 1–120 | 466 |
 
@@ -63,7 +63,7 @@ Không lệnh Tauri (P-B42). Không migration. Mã lỗi có sẵn.
 - **Chỗ dùng khi gỡ tham chiếu (Bất biến 3):** v0 chỉ kiểm bảng M2 thuộc Truyện A (`wiki_text_links` đã xác nhận ở lần gắn mới nhất thuộc ngữ cảnh A, `wiki_attribute_refs` từ hồ sơ của A). Danh sách trả qua `fields[]` của `conflict.state`: mỗi loại chỗ dùng một mục, `field` là loại (`text_link`, `attribute_ref`), `reason_key = "in_use"`; số lượng ở `detail` chẩn đoán.
 - **Định nghĩa trường khi sao chép:** tự tạo `wiki_type_catalog`, `wiki_section_catalog`, `wiki_attribute_defs`, `wiki_attribute_options` thiếu ở đích (tùy chọn trùng tên dùng lại ID đích). `attribute_code` có ở đích mà khác `value_kind`: bỏ giá trị đó và báo trong kết quả sao chép, không chặn cả lượt.
 - **Chuẩn hóa tên thẻ:** chuyển `normalized_name` (`m01_idea/tags.rs:213-220`, quyết định TL #396) lên `crates/lilikan-core/src/common/` để M1 và M2 dùng chung; `m01_idea/tags.rs` chỉ đổi chỗ gọi.
-- **Phần con khi sao chép:** chép mọi `wiki_names` (ID mới), giữ `position` liên tục; `body_doc_id`, `cover_asset_id` để `NULL` ở v0; ref trường trỏ chính Hạnh đổi sang Hạnh' (báo cáo định kì 15:30). `wiki_attribute_refs` chỉ trỏ hồ sơ (`ref_kind = "wiki_profile"`); mục `wiki_sections` không có dòng `objects` nên không có ref nào trỏ mục (sửa 21/12, mô phỏng #488).
+- **Phần con khi sao chép:** chép mọi `wiki_names` với ID mới (bảng không có cột `position`; sửa 21/12, báo cáo định kì 09:30); `wiki_text_links` không chép vì thuộc ngữ cảnh của Truyện nguồn; `body_doc_id`, `cover_asset_id` để `NULL` ở v0; ref trường trỏ chính Hạnh đổi sang Hạnh' (báo cáo định kì 15:30). `wiki_attribute_refs` chỉ trỏ hồ sơ (`ref_kind = "wiki_profile"`); mục `wiki_sections` không có dòng `objects` nên không có ref nào trỏ mục (sửa 21/12, mô phỏng #488).
 - `require_profile_enabled` (`profile.rs:222-230`) đổi `module.off` thành `conflict.state`: ngoài phạm vi phiếu, hàm mới dùng `module.off` như ca 8.
 
 **Chốt 21/12** (mô phỏng #488, chủ dự án đồng ý 09:03):
