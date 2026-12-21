@@ -948,8 +948,3 @@ fn receive_order_of_a_tick_and_a_batch_does_not_change_the_journal() {
     assert!(!batch_first.snapshot.is_empty());
     assert_eq!(tick_first.snapshot, batch_first.snapshot);
 }
-
-#[test]
-fn c21_temporary_failure() {
-    assert_eq!(1, 2);
-}
