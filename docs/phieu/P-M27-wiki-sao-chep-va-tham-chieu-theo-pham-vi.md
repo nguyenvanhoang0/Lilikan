@@ -72,7 +72,7 @@ MHT-02.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Tham chiếu, danh sách theo phạm vi, sao chép
 - [ ] Bộ kiểm đầy đủ, Bàn giao
@@ -87,3 +87,10 @@ MHT-02.
 Lệnh Tauri, giao diện; xem trước tác động khi sửa hồ sơ Dùng chung (hiện danh sách Truyện tham chiếu là đọc, thuộc giao diện); gói thư viện (đợt sau).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 5/5 mục phiếu + 1/1 mục Rust. Đọc thêm các mục nghiệp vụ và tiến độ P-M27 để lập kế hoạch, báo cáo mô phỏng #488 để rà ca biên, mẫu PR để khai báo nhận.
+- **Đã xong** Nhận phiếu và đăng [kế hoạch 12 ca](https://github.com/nguyenvanhoang0/Lilikan/pull/516#issuecomment-7899392374).
+- **Kiểm** Cổng bắt đầu đạt. Đã rà quyết định trên phiếu và PR. Chưa chạy ca đỏ, chưa sửa mã hoặc kiểm hành vi vì đây là phiên kế hoạch.
+- **Còn mở** Chờ xác nhận kế hoạch trước khi chạy ca đỏ, triển khai và kiểm đầy đủ.
+- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hay ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Chỉ chép từ Thư viện sang Truyện? Chọn ID nào nếu nhiều tùy chọn đích trùng tên? Ca 2 và 7 nếu xanh sẵn có được ghi hồi quy theo §3?
