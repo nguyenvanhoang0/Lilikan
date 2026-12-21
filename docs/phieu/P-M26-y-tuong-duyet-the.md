@@ -80,7 +80,7 @@ Tác giả bắt đầu duyệt các ý «Mới» của Truyện A: hàng đợi
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Migration, bắt đầu, thẻ kế, chấm, hoàn tác
 - [ ] Bộ kiểm đầy đủ, Bàn giao
@@ -95,3 +95,10 @@ Tác giả bắt đầu duyệt các ý «Mới» của Truyện A: hàng đợi
 Lệnh Tauri và giao diện duyệt nhanh; IDEA-09 (Nâng cao); đưa lượt duyệt vào gói.
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 7/7 mục phiếu**, thêm 1/1 mục Rust. Đọc thêm mẫu PR để lập mô tả, SO_HUU.toml để đối chiếu làn, báo cáo trên #493, trạng thái #394 và ca `missing_codec_reports_single_module_field` để kiểm phụ thuộc sao lưu, danh mục M1 để tra mã.
+- **Đã xong** phần [kế hoạch 14 ca](https://github.com/nguyenvanhoang0/Lilikan/pull/515#issuecomment-7899405914).
+- **Kiểm** đạt cổng bắt đầu và kiểm PR mở. Chưa dựng môi trường hay chạy thử.
+- **Còn mở** chờ xác nhận kế hoạch. Chưa triển khai, đo hoặc nghiệm thu.
+- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Ca 9 có chờ #394 không? Có dùng một tag, kiểm quyền ở cả hai phạm vi với ý chia sẻ và chỉ so mốc cùng cờ lưu trữ khi hoàn tác không? TL có bổ sung mã hành động trước khi ghi bước không?
