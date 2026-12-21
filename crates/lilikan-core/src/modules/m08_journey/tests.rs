@@ -967,3 +967,6 @@ fn c17_pre_migration_session_has_no_measured_total() {
     assert_eq!(sessions[0].session_id, session_id);
     assert_eq!(sessions[0].active_ms, None);
 }
+
+#[path = "goal_tests.rs"]
+mod goal_tests;

@@ -29,8 +29,8 @@ use super::{
         rebuild::rows::RestoreRows,
         storage::{DbFile, Vault},
     },
-    StagedImport, foreign,
-    reconcile::{Reconciliation, apply_head},
+    StagedImport, foreign, parents,
+    reconcile::{ImportRows, Reconciliation, apply_head},
     records::{self, CompareRows, Match, require_uuid, text, unreadable, uuid},
     resume::{ImportProof, completed_codec_names, job_status},
 };
@@ -51,9 +51,10 @@ mod modules;
 mod receipts;
 
 use children::{ChildResults, ParentEffects};
+pub(super) use receipts::accepted_heads;
 use receipts::{
-    CommittedItems, IDENTITY_CONFLICT, UNRESOLVED, accepted_heads, committed_items, complete,
-    receipt_item, signal_index,
+    CommittedItems, IDENTITY_CONFLICT, UNRESOLVED, committed_items, complete, receipt_item,
+    signal_index,
 };
 
 /// Quyết định áp dụng cho một ID nguồn có xung đột.
@@ -167,6 +168,7 @@ pub fn vault_import_with_cancel(
         created_objects: BTreeSet::new(),
         parent_effects: ParentEffects::default(),
         child_results: ChildResults::default(),
+        reusable_child_groups: BTreeSet::new(),
         module_ledger: BTreeMap::new(),
         purged_in_package,
     };
@@ -181,10 +183,14 @@ pub fn vault_import_with_cancel(
         if first {
             first = false;
             import.committed = committed_items(tx, staged.job_id)?;
-            let accepted = accepted_heads(tx, &staged)?;
+            let accepted = accepted_heads(tx, manifest.package_id, &staged.manifest_sha256())?;
+            let rows = ImportRows {
+                core: &source.package.records,
+                modules: &source.module_records,
+            };
             let plan = Reconciliation::inspect(
                 tx,
-                source,
+                rows,
                 &request.decisions,
                 &mut import.probe,
                 &accepted,
@@ -220,6 +226,15 @@ pub fn vault_import_with_cancel(
                 {
                     return Err(conflict(json!(first_conflict).to_string()));
                 }
+            }
+            let groups = plan.compare_child_groups(tx, &mut import.probe, rows, codecs, |key| {
+                import.committed.get(key).map(|item| item.result.as_str())
+            })?;
+            for (parent, same) in groups {
+                if !same {
+                    return Err(parents::child_conflict(parent));
+                }
+                import.reusable_child_groups.insert(parent);
             }
             import.changed = import.committed.values().any(|item| item.changed());
             import.created_objects = import
@@ -319,6 +334,7 @@ struct ImportRun<'a> {
     created_objects: BTreeSet<Uuid>,
     parent_effects: ParentEffects,
     child_results: ChildResults,
+    reusable_child_groups: BTreeSet<parents::Parent>,
     module_ledger: BTreeMap<Uuid, &'a Value>,
     purged_in_package: BTreeSet<Uuid>,
 }
