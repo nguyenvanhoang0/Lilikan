@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M21](P-M21-timeline-phan-canh-co-neo.md) (đã gộp; mục Không làm «để phiếu bên dò neo sau» là phiếu này), [P-A33](P-A33-neo-van-ban-tao-doc-gan-lai.md) (đã gộp; «không tự dò neo khi lưu Doc»), [P-M35](P-M35-codec-goi-timeline.md) (cùng hàm ghi việc `anchor_relink`), P-M22, P-B43 (dự kiến), 15 §4 bước 7C, 17 §6.1.
 - **Bản sửa của** Không có. Báo cáo định kì 16:30 ngày 20/12 mục 🟠 2 ([#409](https://github.com/nguyenvanhoang0/Lilikan/pull/409)): phần còn lại của 7C chưa có phiếu; M4 chỉ nhận báo từ bên gọi nên sửa Chương làm phần cảnh trỏ sai chữ mà không mở việc nào. Chủ dự án đồng ý mở phiếu 20/12 20:10.
 
-- **Làn** A · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** cho_duyet · **Nhận** linhLan22
+- **Làn** A · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** — ([P-M21](P-M21-timeline-phan-canh-co-neo.md) đã gộp 20/12 #460, [P-A33](P-A33-neo-van-ban-tao-doc-gan-lai.md) đã gộp); **Mở khóa** phiếu bắt kịp neo khi bật lại Timeline (dự kiến)
 
 ## Mục lục đọc
@@ -77,7 +77,7 @@ Chương 1 có cảnh «Trả kiếm», phần cảnh có neo Bản văn trên �
 ## Nghiệm thu
 
 - [x] Mười một ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
-- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #486, Hà Đạt vòng 2, CI 5/5 sau hai lần chạy lại b33, gộp `dc65e08` 21/12).
 
 ## Không làm
 
