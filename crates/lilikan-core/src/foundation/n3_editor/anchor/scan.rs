@@ -1,4 +1,4 @@
-//! N3 dò vùng neo trong hai revision của một lượt lưu.
+//! N3 dò lần gắn hiện hành khi ghi nội dung Doc.
 
 use std::{collections::BTreeMap, ops::Range};
 
@@ -8,14 +8,11 @@ use uuid::Uuid;
 
 use super::{
     AnchorBinding, AnchorRange, Attachment, collect_paragraphs, paragraph_text, read_current,
-    relink,
+    relink, validate_range,
 };
 use crate::{
     common::{UtcMs, error::AppError},
-    foundation::{
-        n3_editor::DocTarget,
-        n4_versions::{self, Revision},
-    },
+    foundation::{n3_editor::DocTarget, n4_versions},
 };
 
 /// Lý do dấu biên chưa đủ để tự gắn lại.
@@ -41,7 +38,7 @@ pub struct AnchorSaveNotice<'a> {
 }
 
 /// Phần sở hữu neo nhận kết quả trong giao dịch Workspace của lượt lưu.
-pub trait AnchorSaveHook {
+pub trait AnchorSaveHook: Send + Sync {
     /// Mã phần sở hữu neo theo danh mục.
     fn owner_part(&self) -> &'static str;
 
@@ -55,7 +52,7 @@ pub trait AnchorSaveHook {
 
 pub(in crate::foundation::n3_editor) fn scan_saved_doc(
     tx: &Transaction<'_>,
-    parent: &Revision,
+    target: DocTarget,
     revision_id: Uuid,
     content_key: &str,
     now: UtcMs,
@@ -64,10 +61,6 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
     if hooks.is_empty() {
         return Ok(());
     }
-    let target = DocTarget {
-        doc_id: parent.doc_id,
-        context_id: parent.context_id,
-    };
     let anchors = tx
         .prepare(
             "SELECT a.anchor_id, a.owner_part FROM text_anchors a
@@ -95,9 +88,7 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
     if active.is_empty() {
         return Ok(());
     }
-    let previous_tree = n4_versions::read_content(tx, &parent.content_key)?;
     let next_tree = n4_versions::read_content(tx, content_key)?;
-    let previous = Text::new(&previous_tree);
     let next = Text::new(&next_tree);
 
     for (anchor_id, owner) in anchors {
@@ -107,7 +98,7 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
         let Some(original) = read_current(tx, anchor_id)? else {
             continue;
         };
-        let change = match compare(&previous, &next, &original, revision_id) {
+        let change = match compare(tx, &next, &original, revision_id)? {
             Scan::Untouched => continue,
             Scan::MoveTo(range) => AnchorSaveChange::Relinked(relink(
                 tx,
@@ -228,26 +219,29 @@ enum Scan {
 }
 
 fn compare(
-    previous: &Text<'_>,
+    tx: &Transaction<'_>,
     next: &Text<'_>,
     binding: &AnchorBinding,
     revision_id: Uuid,
-) -> Scan {
+) -> Result<Scan, AppError> {
     let range = &binding.range;
     let Some(passage) = next.between(range) else {
-        return Scan::Problem(AnchorProblem::Lost);
+        return Ok(Scan::Problem(AnchorProblem::Lost));
     };
-    let before = previous.between(range).and_then(|old| old.at(range));
     let after = passage.at(range);
-    let excerpt = binding.boundary_excerpt.as_deref();
-    if before.is_some() && before == after && excerpt.is_none_or(|text| Some(text) == after) {
-        return Scan::Untouched;
-    }
-
-    let Some(excerpt) = excerpt else {
-        return Scan::Problem(AnchorProblem::Lost);
+    let Some(excerpt) = binding.boundary_excerpt.as_deref() else {
+        // Dòng cũ thiếu dấu chỉ đủ căn cứ giữ nguyên nếu mốc đã gắn còn khớp tại biên cũ.
+        if let Some(after) = after
+            && validate_range(tx, binding.target, range)? == after
+        {
+            return Ok(Scan::Untouched);
+        }
+        return Ok(Scan::Problem(AnchorProblem::Lost));
     };
-    match passage.locate(excerpt) {
+    if after == Some(excerpt) {
+        return Ok(Scan::Untouched);
+    }
+    Ok(match passage.locate(excerpt) {
         Ok((start, end)) => {
             let mut moved = range.clone();
             moved.revision_id = revision_id;
@@ -256,5 +250,5 @@ fn compare(
             Scan::MoveTo(moved)
         }
         Err(problem) => Scan::Problem(problem),
-    }
+    })
 }

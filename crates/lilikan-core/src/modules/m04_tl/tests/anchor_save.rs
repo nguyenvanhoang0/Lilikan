@@ -8,6 +8,7 @@ use crate::foundation::n3_editor::{
         self, AnchorBinding, AnchorRange, AnchorSaveHook, AnchorSaveNotice, Attachment, Boundary,
     },
 };
+use crate::foundation::n4_versions::{VerCreateReq, VerRestoreReq, ver_create, ver_restore};
 use rusqlite::{Connection, Transaction, params};
 use serde_json::{Value, json};
 
@@ -20,6 +21,7 @@ struct SaveFixture {
     editor: Editor,
     token: Uuid,
     target: DocTarget,
+    blank: Uuid,
     initial: Uuid,
     anchor_id: Uuid,
     scene: Uuid,
@@ -30,7 +32,10 @@ struct SaveFixture {
 impl SaveFixture {
     fn new(end: (&str, i64)) -> Self {
         let fixture = Fixture::new();
-        let editor = Editor::new(fixture.vault.clone());
+        let editor = Editor::new_with_anchor_hooks(
+            fixture.vault.clone(),
+            vec![Box::new(TimelineAnchorSave)],
+        );
         let doc_id = editor
             .ed_doc_create(EdDocCreateReq {
                 op_id: OpId::new(),
@@ -88,6 +93,7 @@ impl SaveFixture {
             editor,
             token,
             target,
+            blank,
             initial,
             anchor_id,
             scene,
@@ -101,14 +107,23 @@ impl SaveFixture {
     }
 
     fn send(&self, req: EdDocSaveReq) -> Result<EdDocSaveRes, AppError> {
-        self.editor
-            .ed_doc_save_with_hooks(req, &[&TimelineAnchorSave])
+        self.editor.ed_doc_save(req)
     }
 
     fn save(&self, parent: Uuid, paragraphs: &[(&str, &str)]) -> Uuid {
         self.send(self.request(parent, paragraphs))
             .unwrap()
             .revision_id
+    }
+
+    fn restore_request(&self, source_revision_id: Uuid) -> VerRestoreReq {
+        VerRestoreReq {
+            op_id: OpId::new(),
+            context_id: self.target.context_id,
+            doc_id: self.target.doc_id,
+            expected_rev: self.initial,
+            source_revision_id,
+        }
     }
 
     fn read<T>(&self, read: impl FnOnce(&Connection) -> Result<T, AppError>) -> T {
@@ -263,6 +278,154 @@ fn relink_moves_part_and_preserves_historical_binding() {
     assert_loss(&f, 2, "lost", &[(f.scene, f.part)]);
 }
 
+// Ca kề 2 · hồi quy: mọi phần và cả hai vai chuyển con trỏ khi cùng được gắn lại.
+#[test]
+fn relink_leaves_no_scene_part_pointing_to_the_previous_bindings() {
+    let f = SaveFixture::new(("p4", 1));
+    let other_scene = f.fixture.scene(f.timeline, "Cảnh dùng chung");
+    let outline = f
+        .fixture
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            let outline = anchor::create(
+                tx,
+                f.target,
+                "outline",
+                "m04_tl",
+                &range(f.initial, ("p3", 2), ("p4", 1)),
+                NOW,
+            )?;
+            tx.execute(
+                "UPDATE tl_scene_parts SET outline_anchor_id = ?2, outline_binding_no = 1
+             WHERE scene_part_id = ?1",
+                params![f.part.as_bytes(), outline.as_bytes()],
+            )?;
+            tx.execute(
+                "INSERT INTO tl_scene_parts (
+                 context_id, scene_id, scene_part_id, part_order,
+                 prose_anchor_id, prose_binding_no, outline_anchor_id, outline_binding_no
+             ) VALUES (?1, ?2, ?3, 1, ?4, 1, ?5, 1)",
+                params![
+                    f.target.context_id.to_bytes(),
+                    other_scene.as_bytes(),
+                    Uuid::new_v4().as_bytes(),
+                    f.anchor_id.as_bytes(),
+                    outline.as_bytes(),
+                ],
+            )?;
+            Ok(outline)
+        })
+        .unwrap();
+    f.save(
+        f.initial,
+        &[("p3", "e\u{301} ABcdEF"), ("p4", "GHI"), ("p5", "khác")],
+    );
+    f.read(|conn| {
+        for scene in [f.scene, other_scene] {
+            let parts = super::super::parts::list(conn, f.target.context_id, scene)?;
+            assert_eq!(parts[0].prose, Some((f.anchor_id, 2)));
+            assert_eq!(parts[0].outline, Some((outline, 2)));
+        }
+        assert!(!conn.prepare(
+            "SELECT 1 FROM tl_scene_parts WHERE (prose_anchor_id = ?1 AND prose_binding_no = 1)
+                OR (outline_anchor_id = ?2 AND outline_binding_no = 1)",
+        )?.exists(params![f.anchor_id.as_bytes(), outline.as_bytes()])?);
+        Ok(())
+    });
+    assert_eq!(f.counts(), [4, 0, 0, 0]);
+}
+
+// B3: đầu làm việc thuộc bản mới, còn neo trỏ mốc có đúng dấu ở vị trí cũ.
+#[test]
+fn save_compares_to_binding_even_when_the_version_parent_lacks_its_paragraph() {
+    let f = SaveFixture::new(("p3", 4));
+    let version = ver_create(
+        &f.fixture.vault,
+        VerCreateReq {
+            op_id: OpId::new(),
+            context_id: f.target.context_id,
+            doc_id: f.target.doc_id,
+            expected_rev: f.initial,
+            source_revision_id: Some(f.blank),
+            label: None,
+        },
+        NOW,
+    )
+    .unwrap();
+    assert_ne!(f.save(version.revision_id, BASE), version.revision_id);
+    assert_eq!(f.current(), f.binding(1));
+    f.read(|conn| {
+        let parts = super::super::parts::list(conn, f.target.context_id, f.scene)?;
+        assert_eq!(parts[0].prose, Some((f.anchor_id, 1)));
+        Ok(())
+    });
+    assert_eq!(f.counts(), [1, 0, 0, 0]);
+}
+
+// Ca kề 5 · hồi quy, xanh trên mã cũ: bản dán cuối đoạn vẫn giữ dấu ở vùng cũ.
+#[test]
+fn appended_copy_keeps_binding_when_the_original_offsets_still_match() {
+    let f = SaveFixture::new(("p3", 4));
+    f.save(
+        f.initial,
+        &[("p3", "ABcdEFABcdEF"), ("p4", "GHI"), ("p5", "khác")],
+    );
+    assert_eq!(f.current(), f.binding(1));
+    assert_eq!(f.counts(), [1, 0, 0, 0]);
+}
+
+// B2 · ca khôi phục: mốc nguồn thật thiếu p3, phát đúng một sự kiện khi gửi lại.
+#[test]
+fn restore_from_an_earlier_revision_records_loss_once_on_replay() {
+    let f = SaveFixture::new(("p3", 4));
+    let req = f.restore_request(f.blank);
+    let restored = ver_restore(&f.editor, req, NOW).unwrap();
+    assert_eq!(restored.revision_id, req.op_id.0);
+    assert_loss(&f, 1, "lost", &[(f.scene, f.part)]);
+    assert_eq!(f.counts(), [2, 1, 1, 1]);
+    assert_eq!(ver_restore(&f.editor, req, NOW).unwrap(), restored);
+    assert_eq!(f.counts(), [2, 1, 1, 1]);
+}
+
+// B2 · rollback sau khi điểm nối của lượt khôi phục đã ghi việc và sự kiện.
+#[test]
+fn restore_rolls_back_if_the_anchor_scan_errors() {
+    let f = SaveFixture::new(("p3", 4));
+    let req = f.restore_request(f.blank);
+    let editor = Editor::new_with_anchor_hooks(
+        f.fixture.vault.clone(),
+        vec![Box::new(FailAfterTimelineWrites(req.op_id.0))],
+    );
+    let error = ver_restore(&editor, req, NOW).unwrap_err();
+    assert_eq!(
+        error,
+        AppError::new("conflict.state").with_detail("Injected error after Timeline writes")
+    );
+    assert_rolled_back(&f, req.op_id.0);
+    f.read(|conn| {
+        assert!(
+            !conn
+                .prepare("SELECT 1 FROM doc_pins WHERE reason_part = 'n4' AND reason_ref = ?1",)?
+                .exists([req.op_id.0.as_bytes()])?
+        );
+        Ok(())
+    });
+}
+
+// Ca kề 11: khôi phục nội dung y nguyên vẫn ghi mốc, cả lượt đầu lẫn gửi lại bỏ qua dò.
+#[test]
+fn restore_with_the_same_content_and_its_replay_skip_scanning_active_anchors() {
+    let f = SaveFixture::new(("p3", 4));
+    let req = f.restore_request(f.initial);
+    let editor =
+        Editor::new_with_anchor_hooks(f.fixture.vault.clone(), vec![Box::new(UnexpectedScan)]);
+    let restored = ver_restore(&editor, req, NOW).unwrap();
+    assert_eq!(restored.revision_id, req.op_id.0);
+    assert_eq!(ver_restore(&editor, req, NOW).unwrap(), restored);
+    assert_eq!(f.current(), f.binding(1));
+    assert_eq!(f.counts(), [1, 0, 0, 0]);
+}
+
 // Nghiệm thu P-A47 ca 3: mất ID đoạn biên, giữ vùng gốc và mở việc trong lượt lưu.
 #[test]
 fn deleting_a_boundary_preserves_the_original_range() {
@@ -290,7 +453,7 @@ fn two_matches_in_the_same_paragraph_report_ambiguity() {
     let f = SaveFixture::new(("p3", 4));
     f.save(
         f.initial,
-        &[("p3", "AABcdEFBcdEF"), ("p4", "GHI"), ("p5", "khác")],
+        &[("p3", "xABcdEFABcdEF"), ("p4", "GHI"), ("p5", "khác")],
     );
     assert_loss(&f, 1, "ambiguous", &[(f.scene, f.part)]);
     assert_eq!(f.counts(), [2, 1, 1, 1]);
@@ -380,23 +543,58 @@ fn a_preexisting_lost_binding_is_skipped_on_later_saves() {
     assert_eq!(f.counts(), [2, 1, 0, 0]);
 }
 
-// Nghiệm thu P-A47 ca 7: hồi quy, xanh trên mã cũ. Timeline tắt vẫn cho ghi Doc.
+// B1 · ca 7: giữ dấu mất khi tắt và để việc bắt kịp mở hàng N2 sau.
 #[test]
-fn disabled_timeline_keeps_the_original_binding() {
+fn disabled_timeline_keeps_the_issue_for_catch_up() {
+    let f = SaveFixture::new(("p3", 4));
+    let scope = ScopeTarget::Story(f.fixture.story);
+    set_feature(&f.fixture.vault, scope, false);
+    let removed = f.save(f.initial, REMOVED);
+    assert_ne!(removed, f.initial);
+    assert_eq!(f.current().attachment, Attachment::Lost);
+    assert_eq!(f.current().range, f.binding(1).range);
+    assert_eq!(f.counts(), [2, 1, 0, 0]);
+    set_feature(&f.fixture.vault, scope, true);
+    assert_ne!(f.save(removed, &[("p4", "GHI"), ("p5", "mới")]), removed);
+    f.read(|conn| {
+        let issue: (i64, String, Option<i64>) = conn.query_row(
+            "SELECT original_binding_no, issue_code, resolved_utc_ms FROM tl_anchor_issues
+             WHERE original_anchor_id = ?1 AND scene_part_id = ?2",
+            params![f.anchor_id.as_bytes(), f.part.as_bytes()],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        )?;
+        assert_eq!(issue, (1, "lost".to_owned(), None));
+        Ok(())
+    });
+    assert_eq!(f.counts(), [2, 1, 0, 0]);
+}
+
+// B1 · ca kề 7: gắn lại tự động khi Timeline tắt.
+#[test]
+fn disabled_timeline_still_moves_the_scene_pointer() {
     let f = SaveFixture::new(("p3", 4));
     set_feature(&f.fixture.vault, ScopeTarget::Story(f.fixture.story), false);
-    assert_ne!(f.save(f.initial, REMOVED), f.initial);
-    assert_eq!(f.current(), f.binding(1));
-    assert_eq!(f.counts(), [1, 0, 0, 0]);
+    let moved = f.save(
+        f.initial,
+        &[("p3", "xABcdEF"), ("p4", "GHI"), ("p5", "khác")],
+    );
+    assert_eq!(f.current().range, range(moved, ("p3", 3), ("p3", 5)));
+    f.read(|conn| {
+        let parts = super::super::parts::list(conn, f.target.context_id, f.scene)?;
+        assert_eq!(parts[0].prose, Some((f.anchor_id, 2)));
+        Ok(())
+    });
+    assert_eq!(f.counts(), [2, 0, 0, 0]);
 }
 
 // Ca kề 7: API lõi không đăng ký điểm nối thì không đổi neo.
 #[test]
 fn save_without_registered_hooks_keeps_the_original_binding() {
     let f = SaveFixture::new(("p3", 4));
-    let revision = f
-        .editor
-        .ed_doc_save(f.request(f.initial, REMOVED))
+    let editor = Editor::new(f.fixture.vault.clone());
+    let token = editor.acquire_edit_rights(f.target, PANE).unwrap();
+    let revision = editor
+        .ed_doc_save(request(f.target, token, f.initial, REMOVED))
         .unwrap()
         .revision_id;
     assert_ne!(revision, f.initial);
@@ -492,6 +690,20 @@ fn hook_failure_rolls_back_the_entire_save() {
     let f = SaveFixture::new(("p3", 4));
     let req = f.request(f.initial, REMOVED);
     let revision = req.op_id.0;
+    fail_at_queue_insert(&f, revision);
+    let error = f
+        .send(req)
+        .expect_err("timeline hook must fail after its partial writes");
+    assert_eq!(error.code, "db.integrity");
+    assert!(
+        error
+            .detail
+            .is_some_and(|detail| detail.contains("Anchor queue failure after issue and revision"))
+    );
+    assert_rolled_back(&f, revision);
+}
+
+fn fail_at_queue_insert(f: &SaveFixture, revision: Uuid) {
     f.fixture
         .vault
         .write(DbFile::Workspace, |tx| {
@@ -506,16 +718,6 @@ fn hook_failure_rolls_back_the_entire_save() {
             Ok(())
         })
         .unwrap();
-    let error = f
-        .send(req)
-        .expect_err("timeline hook must fail after its partial writes");
-    assert_eq!(error.code, "db.integrity");
-    assert!(
-        error
-            .detail
-            .is_some_and(|detail| detail.contains("Anchor queue failure after issue and revision"))
-    );
-    assert_rolled_back(&f, revision);
 }
 
 struct FailAfterTimelineWrites(Uuid);

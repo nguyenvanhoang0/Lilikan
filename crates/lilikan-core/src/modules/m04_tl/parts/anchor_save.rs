@@ -36,13 +36,7 @@ impl AnchorSaveHook for TimelineAnchorSave {
             [target.context_id.to_bytes()],
             |row| row.get(0),
         )?;
-        if !matches!(kind.as_str(), "main" | "library") {
-            return Ok(false);
-        }
-        let scope = context_scope(tx, target.context_id)?;
-        Ok(read_scope_features(tx, scope)?
-            .get(LINEAR_FEATURE)
-            .is_some_and(|feature| feature.value))
+        Ok(matches!(kind.as_str(), "main" | "library"))
     }
 
     fn apply(&self, tx: &Transaction<'_>, notice: &AnchorSaveNotice<'_>) -> Result<(), AppError> {
@@ -82,6 +76,14 @@ impl AnchorSaveHook for TimelineAnchorSave {
         if let AnchorSaveChange::NeedsRelink(problem) = notice.change
             && let Some(&scene_id) = scenes.first()
         {
+            let scope = context_scope(tx, context)?;
+            // Dấu mất vẫn được giữ khi tắt, để lượt bắt kịp xử lý việc N2 sau.
+            if !read_scope_features(tx, scope)?
+                .get(LINEAR_FEATURE)
+                .is_some_and(|feature| feature.value)
+            {
+                return Ok(());
+            }
             let scope_id = tx.query_row(
                 "SELECT scope_id FROM contexts WHERE context_id = ?1",
                 [context.to_bytes()],
