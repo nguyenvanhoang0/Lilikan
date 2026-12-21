@@ -1851,8 +1851,8 @@ fn p_m30_restore_and_reimport() {
                 assert_eq!(super::terms(db, f.story_id)?.len(), count);
                 assert_eq!(
                     db.query_row("SELECT count(*) FROM tr_context_packages", [], |r| r
-                        .get::<_, usize>(0))?,
-                    count
+                        .get::<_, i64>(0))?,
+                    i64::try_from(count).unwrap()
                 );
                 Ok(())
             })
