@@ -78,7 +78,8 @@ idea_tag_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo thẻ qua create
 idea_tag_link = { loai = "mutation", buoc = 7, mo_ta = "Gắn hoặc gỡ một thẻ khỏi ý qua link_tag (linked true hoặc false) (dùng: B41, TL 20/12)" }
 wiki_profile_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo hồ sơ Wiki qua create_profile (P-M18); op_id là ID hồ sơ (dùng: B42, TL 20/12)" }
 wiki_profile_get = { loai = "query", buoc = 7, mo_ta = "Một hồ sơ qua get_profile: tên, bí danh, loại, trạng thái (dùng: B42, TL 20/12)" }
-wiki_profile_list = { loai = "query", buoc = 7, mo_ta = "Danh sách hồ sơ theo phạm vi và nhãn, phân trang, hoặc tra theo tên và bí danh không dấu; đọc qua WikiReadProvider (profiles_list, find_by_name của wiki.v1) (dùng: B42, TL 20/12)" }
+wiki_profile_list = { loai = "query", buoc = 7, mo_ta = "Danh sách hồ sơ theo phạm vi và nhãn, phân trang; đọc qua profiles_list của wiki.v1 (dùng: B42, TL 20/12, sửa 21/12)" }
+wiki_profile_find = { loai = "query", buoc = 7, mo_ta = "Tra hồ sơ theo tên và bí danh, khớp cả dạng không dấu; đọc qua find_by_name của wiki.v1 (dùng: B42, TL 21/12, lựa chọn D2)" }
 wiki_profile_rename = { loai = "mutation", buoc = 7, mo_ta = "Đổi tên chính, giữ ID, qua rename_profile (dùng: B42, TL 20/12)" }
 wiki_profile_types_set = { loai = "mutation", buoc = 7, mo_ta = "Đặt tập loại của hồ sơ qua set_profile_types (dùng: B42, TL 20/12)" }
 wiki_profile_archive = { loai = "mutation", buoc = 7, mo_ta = "Lưu trữ hồ sơ qua archive_profile (dùng: B42, TL 20/12)" }

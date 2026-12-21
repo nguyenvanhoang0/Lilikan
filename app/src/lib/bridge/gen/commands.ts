@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 473913ce7b75668ed7270ca0ad3b909d1ea8a2b685842609731d7c6a9eb24a64
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 445e615e7e18fa3f5f942db12e13249bea33062d68acf06595a1e99b862b9da0
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 f3b9ca16482582f1497198098ddfa142a81ebbf789fc7dd53dde53e74b423ef0
 
 import { invoke } from "@tauri-apps/api/core";
@@ -215,6 +215,8 @@ type WikiProfileArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
 type WikiProfileArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
 type WikiProfileCreateReq = unknown; // Chờ ts-rs sinh kiểu.
 type WikiProfileCreateRes = unknown; // Chờ ts-rs sinh kiểu.
+type WikiProfileFindReq = unknown; // Chờ ts-rs sinh kiểu.
+type WikiProfileFindRes = unknown; // Chờ ts-rs sinh kiểu.
 type WikiProfileGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type WikiProfileGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type WikiProfileListReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -681,6 +683,10 @@ export function wikiProfileArchive(req: WikiProfileArchiveReq): Promise<WikiProf
 
 export function wikiProfileCreate(req: WikiProfileCreateReq): Promise<WikiProfileCreateRes> {
   return invoke<WikiProfileCreateRes>("wiki_profile_create", { req }).catch(throwAppError);
+}
+
+export function wikiProfileFind(req: WikiProfileFindReq): Promise<WikiProfileFindRes> {
+  return invoke<WikiProfileFindRes>("wiki_profile_find", { req }).catch(throwAppError);
 }
 
 export function wikiProfileGet(req: WikiProfileGetReq): Promise<WikiProfileGetRes> {
