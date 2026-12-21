@@ -1,6 +1,6 @@
 # P-B24 · Lệnh Tauri nhập, xuất, sao lưu và hộp chọn tệp
 
-- **Làn** B · **Bước** Đợt 2 (2c) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** Đợt 2 (2c) · **Cỡ** M · **Hạng** Thường · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A36](P-A36-nhap-zip-qua-vung-tam.md) (nhập ZIP), [P-M34](P-M34-codec-goi-wiki.md) (sao lưu và phục hồi Wiki), [P-M15](P-M15-dau-wiki-dung-chung-cho-sao-luu.md) (chỉ cho phần `vault_backup_now`/`vault_backup_list`: hàm dấu Wiki Dùng chung), [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md), [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md), [P-A18](P-A18-nhap-goi-co-xem-truoc.md), [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md), [P-A26](P-A26-nhap-goi-thu-lai-huy-don-va-moc.md), [P-A19](P-A19-xuat-chuong-markdown.md), [P-C13](P-C13-khoi-phuc-va-dung-lai-chi-muc.md) (dựng chỉ mục sau phục hồi); **Mở khóa** P-B28
 
 ## Mục lục đọc
@@ -106,7 +106,7 @@ Không migration. Không SQL ở adapter.
 - [x] Lặp ca 3–4 của A17 với gói thật, `vaults.json` thật và trạng thái adapter mở lại từ đĩa. Ngắt trước công bố → chưa có mục kho; thử lại công bố đúng một mục. Ngắt sau công bố trước trả kết quả → cùng `job_id` trả đúng ID đã lưu, không thêm bản làm việc. Kiểm ca kề đổi gói hoặc đích và chạy lại các ca P-B11 (kể cả sổ cũ).
 - [x] Mọi lệnh đã đăng ký ở `main.rs`
 - [x] ZIP hợp lệ qua xem trước, nhập và gửi lại cùng ID. ZIP hỏng báo `io.unreadable`.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #279, Hà Đạt vòng 3 duyệt hạn chế, CI 5/5 sau một lần chạy lại b17, b33, gộp `83ee8a0` 21/12)
   Kết quả CI theo PR #279 và [quy tắc tạm cho Tauri Windows](../quy-trinh/duyet-pr.md#1-máy-kiểm).
 
 ## Không làm
