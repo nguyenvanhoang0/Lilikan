@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md) (chờ phiếu này), bước 8B Lịch (M5), 8C Mệnh đề (M6), 9 Dữ kiện theo mốc (M7) (đọc cảnh theo thứ tự kể), P-M28 (Timeline × Wiki, dự kiến), P-B43 (lệnh Timeline, dự kiến).
 - **Bản sửa của** Không có. Bước 7C, phần «hợp đồng đọc cảnh của 7C» mà 15 §4 hàng 8B cần; P-M20, P-M21 đều ghi P-M22 ở Mở khóa. Viết 20/12 theo lệnh «viết các phiếu đủ điều kiện tiếp theo» của chủ dự án (20:16). Sửa 21/12 theo báo cáo định kì 00:30: so vị trí trên revision đầu làm việc và theo Doc của Chương, lọc Chương như N2, Chương chỉ còn cảnh `cut`. Sửa 21/12 theo mô phỏng #489: `presence` điền Chương của cảnh, bên đọc nhận nhánh `branch`. Sửa 21/12 theo mô phỏng #489 (nhóm 2): ngoại lệ một hàm đọc thứ tự đoạn ở `n3_editor/anchor.rs`.
 
-- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** linhLan22
 - **Cần có trước** — ([P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-M21](P-M21-timeline-phan-canh-co-neo.md) đã gộp); **Mở khóa** [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md), phiếu đọc Timeline của 8B, 8C, 9
 
 ## Mục lục đọc
