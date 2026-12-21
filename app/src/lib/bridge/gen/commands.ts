@@ -74,6 +74,10 @@ import type { SearchStatusReq } from "../../types/gen/SearchStatusReq";
 import type { SearchStatusRes } from "../../types/gen/SearchStatusRes";
 import type { SearchTargetResolveReq } from "../../types/gen/SearchTargetResolveReq";
 import type { SearchTargetResolveRes } from "../../types/gen/SearchTargetResolveRes";
+import type { TrSourceListReq } from "../../types/gen/TrSourceListReq";
+import type { TrSourceListRes } from "../../types/gen/TrSourceListRes";
+import type { TrSourceSetReq } from "../../types/gen/TrSourceSetReq";
+import type { TrSourceSetRes } from "../../types/gen/TrSourceSetRes";
 import type { VaultBackupListReq } from "../../types/gen/VaultBackupListReq";
 import type { VaultBackupListRes } from "../../types/gen/VaultBackupListRes";
 import type { VaultBackupNowReq } from "../../types/gen/VaultBackupNowReq";
@@ -193,10 +197,6 @@ type TlTimelineListReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlTimelineListRes = unknown; // Chờ ts-rs sinh kiểu.
 type TlViewGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlViewGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type TrSourceListReq = unknown; // Chờ ts-rs sinh kiểu.
-type TrSourceListRes = unknown; // Chờ ts-rs sinh kiểu.
-type TrSourceSetReq = unknown; // Chờ ts-rs sinh kiểu.
-type TrSourceSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultChapterMarkdownGetReq = unknown; // Chờ ts-rs sinh kiểu.

@@ -58,7 +58,7 @@ MHT-02.
 
 ## Tiến độ
 
-- [ ] Hai lệnh, kiểu TS sinh
+- [x] Hai lệnh, kiểu TS sinh
 - [ ] Đăng ký codec `m10_tr`
 - [ ] Bộ thử adapter, Bàn giao
 

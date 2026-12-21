@@ -10,7 +10,7 @@ pub use comparison::list_sources;
 pub use source::set_source;
 pub use types::{
     ActiveSource, ExternalSource, SetSourceReq, SourceReference, SourceStatus, SourceVersion,
-    VersionSource,
+    TrSourceListReq, TrSourceListRes, TrSourceSetReq, TrSourceSetRes, VersionSource,
 };
 
 use rusqlite::{Connection, OptionalExtension, params};
