@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B41](P-B41-lenh-tauri-y-tuong.md), [P-B42](P-B42-lenh-tauri-wiki.md), [P-B43](P-B43-lenh-tauri-timeline.md), [P-B44](P-B44-lenh-tauri-hanh-trinh-viet.md), [P-M26](P-M26-y-tuong-duyet-the.md) (ca 7, 7b), giao diện các mô-đun.
 - **Bản sửa của** Không có. Lựa chọn C do chủ dự án chốt 21/12 13:54 (cách C1), theo báo cáo định kì 00:30 (🟠 6) và 01:30 (🟠 2) ngày 21/12: `loi.toml` có `module.off` («Mô-đun hoặc tính năng đang tắt ở phạm vi này; detail ghi feature_key»), nhưng M1, M2 (hồ sơ), M4, M8 trả `conflict.state` kèm khóa tính năng, còn M6, M9, M10 và phần tham chiếu của M2 trả `module.off`. Cùng một tình huống, giao diện phải xử lý hai mã.
 
-- **Làn** D · **Bước** Đợt 3 · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** linhLan22
 - **Cần có trước** không; **Mở khóa** [P-B41](P-B41-lenh-tauri-y-tuong.md), [P-B42](P-B42-lenh-tauri-wiki.md), [P-B43](P-B43-lenh-tauri-timeline.md)
 
 ## Mục lục đọc
