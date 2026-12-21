@@ -69,6 +69,7 @@ pub_target = { bang = "pub_targets", chu = "m09_pub" }
 "wiki.profile_merged" = "Hồ sơ đã gộp; ID cũ chuyển hướng"
 "tl.scene_changed" = "Cảnh thêm, sửa, xóa"
 "tl.order_changed" = "Thứ tự kể đổi (dời cảnh, dời Chương, gắn neo)"
+"tl.anchor_lost" = "Neo cảnh mất sau khi sửa"
 "cal.time_changed" = "Giờ cảnh hoặc mốc thế giới đổi"
 "cal.calendar_changed" = "Lịch sửa, bỏ hoặc khôi phục liên kết"
 

@@ -7,6 +7,7 @@ use lilikan_core::{
         self, DocTarget, EdDocOpenReq, EdDocOpenRes, EdResumeGetReq, EdResumeGetRes,
         EdResumeSetReq, EdResumeSetRes, SaveKind,
     },
+    modules::m04_tl::TimelineAnchorSave,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -134,15 +135,18 @@ pub(crate) fn ed_doc_save(
         .map(|grant| grant.token)
         .ok_or_else(|| AppError::new("conflict.edit_rights"))?;
     let op_id = req.op_id;
-    let res = session.editor.ed_doc_save(n3_editor::EdDocSaveReq {
-        op_id,
-        target: req.target,
-        pane_id: req.pane_id,
-        edit_token,
-        expected_rev: req.expected_rev,
-        save_kind: req.save_kind.into(),
-        content: req.content,
-    })?;
+    let res = session.editor.ed_doc_save_with_hooks(
+        n3_editor::EdDocSaveReq {
+            op_id,
+            target: req.target,
+            pane_id: req.pane_id,
+            edit_token,
+            expected_rev: req.expected_rev,
+            save_kind: req.save_kind.into(),
+            content: req.content,
+        },
+        &[&TimelineAnchorSave],
+    )?;
     // Chỉ lần lưu tạo revision mới là hoạt động có ích; lưu trả lại `expected_rev` (nội dung tương
     // đương) hay gửi lại cùng `op_id` (MHT-06, nhật ký tự lọc) không phải thao tác mới. Quãng và
     // dòng đếm đến từ dấu thao tác (`cfg_activity_mark`, P-B14), không suy từ lần lưu.
