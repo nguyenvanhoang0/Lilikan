@@ -56,9 +56,12 @@ impl TimelineProvider<Transaction<'_>> for TimelineReadProvider {
         if !(1..=500).contains(&request.ids.len()) {
             return Err(invalid("ids"));
         }
-        let mut stmt=tx.prepare("SELECT s.title,s.summary,s.planning_code,s.type_code,s.lane_id
- FROM tl_scenes s JOIN objects o ON o.object_id=s.scene_id
- WHERE s.context_id=?1 AND s.scene_id=?2 AND o.presence='present' AND o.lifecycle IN ('active','archived')")?;
+        let mut stmt = tx.prepare(
+            "SELECT s.title, s.summary, s.planning_code, s.type_code, s.lane_id
+             FROM tl_scenes s JOIN objects o ON o.object_id = s.scene_id
+             WHERE s.context_id = ?1 AND s.scene_id = ?2 AND o.presence = 'present'
+              AND o.lifecycle IN ('active', 'archived')",
+        )?;
         let mut result = SceneGetResult {
             scenes: Vec::new(),
             missing: Vec::new(),
@@ -114,8 +117,8 @@ impl TimelineProvider<Transaction<'_>> for TimelineReadProvider {
             }
         }
         let mut stmt = tx.prepare(
-            "SELECT DISTINCT mention_code,chapter_id,scene_id FROM tl_mentions
- WHERE context_id=?1 AND subject_id=?2 AND confirm_code='confirmed'",
+            "SELECT DISTINCT mention_code, chapter_id, scene_id FROM tl_mentions
+             WHERE context_id = ?1 AND subject_id = ?2 AND confirm_code = 'confirmed'",
         )?;
         let mut rows = stmt.query(params![
             request.context_id.to_bytes(),
@@ -170,13 +173,13 @@ fn narrative(tx: &Transaction, q: NarrativeUnitsRequest) -> Result<Vec<Narrative
     // Giữ cả vị trí bị ẩn để kiểm cận theo tư cách thành viên nhánh.
     let mut stmt = tx.prepare(
         "SELECT p.chapter_id,
- c.detached=0 AND o.lifecycle='active' AND o.presence='present'
- AND (p.volume_id IS NULL OR (v.detached=0 AND vo.lifecycle='active' AND vo.presence='present'))
- FROM chapter_placements p JOIN chapters c ON c.chapter_id=p.chapter_id
- JOIN objects o ON o.object_id=p.chapter_id
- LEFT JOIN volumes v ON v.volume_id=p.volume_id
- LEFT JOIN objects vo ON vo.object_id=p.volume_id
- WHERE p.context_id=?1 ORDER BY p.sort_key,p.chapter_id",
+         c.detached = 0 AND o.lifecycle = 'active' AND o.presence = 'present'
+         AND (p.volume_id IS NULL OR (v.detached = 0 AND vo.lifecycle = 'active' AND vo.presence = 'present'))
+         FROM chapter_placements p JOIN chapters c ON c.chapter_id = p.chapter_id
+         JOIN objects o ON o.object_id = p.chapter_id
+         LEFT JOIN volumes v ON v.volume_id = p.volume_id
+         LEFT JOIN objects vo ON vo.object_id = p.volume_id
+         WHERE p.context_id = ?1 ORDER BY p.sort_key, p.chapter_id",
     )?;
     let chapters = stmt
         .query_map([q.context_id.to_bytes()], |r| {
@@ -211,17 +214,19 @@ fn narrative(tx: &Transaction, q: NarrativeUnitsRequest) -> Result<Vec<Narrative
     let mut tail = Vec::new();
     let mut orders = HashMap::new();
     // Chọn phần trước khi nối với Chương để không biến cảnh của Chương bị ẩn thành cảnh dự kiến.
-    let mut stmt=tx.prepare("WITH prose AS (
- SELECT scene_id,prose_anchor_id,row_number() OVER (PARTITION BY scene_id ORDER BY part_order,scene_part_id) AS n
- FROM tl_scene_parts WHERE context_id=?1 AND prose_anchor_id IS NOT NULL)
- SELECT s.scene_id,s.plan_sort_key,d.chapter_id,d.position,d.doc_id,
- b.attachment_code,b.start_paragraph_id,b.start_offset
- FROM tl_scenes s JOIN objects o ON o.object_id=s.scene_id
- LEFT JOIN prose p ON p.scene_id=s.scene_id AND p.n=1
- LEFT JOIN text_anchors a ON a.anchor_id=p.prose_anchor_id
- LEFT JOIN anchor_revisions b ON b.anchor_id=a.anchor_id AND b.binding_no=a.current_binding_no
- LEFT JOIN chapter_docs d ON d.context_id=s.context_id AND d.doc_id=a.doc_id AND d.role_code IN ('main','part')
- WHERE s.context_id=?1 AND s.planning_code!='cut' AND o.lifecycle='active' AND o.presence='present'")?;
+    let mut stmt = tx.prepare(
+        "WITH prose AS (
+             SELECT scene_id, prose_anchor_id, row_number() OVER (PARTITION BY scene_id ORDER BY part_order, scene_part_id) AS n
+             FROM tl_scene_parts WHERE context_id = ?1 AND prose_anchor_id IS NOT NULL)
+         SELECT s.scene_id, s.plan_sort_key, d.chapter_id, d.position, d.doc_id,
+         b.attachment_code, b.start_paragraph_id, b.start_offset
+         FROM tl_scenes s JOIN objects o ON o.object_id = s.scene_id
+         LEFT JOIN prose p ON p.scene_id = s.scene_id AND p.n = 1
+         LEFT JOIN text_anchors a ON a.anchor_id = p.prose_anchor_id
+         LEFT JOIN anchor_revisions b ON b.anchor_id = a.anchor_id AND b.binding_no = a.current_binding_no
+         LEFT JOIN chapter_docs d ON d.context_id = s.context_id AND d.doc_id = a.doc_id AND d.role_code IN ('main', 'part')
+         WHERE s.context_id = ?1 AND s.planning_code != 'cut' AND o.lifecycle = 'active' AND o.presence = 'present'",
+    )?;
     let mut rows = stmt.query([q.context_id.to_bytes()])?;
     while let Some(r) = rows.next()? {
         let scene = Uuid::from_bytes(r.get(0)?);

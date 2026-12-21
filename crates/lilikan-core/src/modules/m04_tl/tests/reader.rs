@@ -71,7 +71,14 @@ impl Fixture {
             })
             .unwrap()
             .revision_id;
-        let paragraphs:Vec<_>=ids.iter().map(|id|json!({"type":"paragraph","attrs":{"id":id},"content":[{"type":"text","text":"abcd"}]})).collect();
+        let paragraphs: Vec<_> = ids
+            .iter()
+            .map(|id| {
+                json!({
+"type":"paragraph","attrs":{"id":id},
+"content":[{"type":"text","text":"abcd"}]})
+            })
+            .collect();
         let rev = e
             .ed_doc_save(EdDocSaveReq {
                 op_id: OpId::new(),
@@ -245,10 +252,19 @@ fn doc_position_before_offset() {
     let t = f.prose(c);
     let (a, b) = f.pair();
     let (other, _, rev) = super::parts::doc(&f, f.context);
-    f.run(|tx|{
- tx.execute("DELETE FROM doc_placements WHERE doc_id=?1",[other.doc_id.to_bytes()]).unwrap();
- tx.execute("INSERT INTO chapter_docs(context_id,chapter_id,doc_id,role_code,position) VALUES(?1,?2,?3,'part',1)",params![f.context.to_bytes(),c.to_bytes(),other.doc_id.to_bytes()]).unwrap();
- });
+    f.run(|tx| {
+        tx.execute(
+            "DELETE FROM doc_placements WHERE doc_id=?1",
+            [other.doc_id.to_bytes()],
+        )
+        .unwrap();
+        tx.execute(
+            "INSERT INTO chapter_docs(context_id,chapter_id,doc_id,role_code,position)
+             VALUES(?1,?2,?3,'part',1)",
+            params![f.context.to_bytes(), c.to_bytes(), other.doc_id.to_bytes()],
+        )
+        .unwrap();
+    });
     f.link(a, other, rev, "p", 0, Prose);
     f.link(b, t, f.save_text(t, &["p"]), "p", 2, Prose);
     order(&f.units(), &[(Some(c), Some(b)), (Some(c), Some(a))]);
@@ -329,13 +345,34 @@ fn mention(
     code: &str,
     state: &str,
 ) {
-    tx.execute("INSERT INTO tl_mentions(mention_id,context_id,subject_id,subject_kind,chapter_id,scene_id,mention_code,confirm_code)
- SELECT ?1,?2,object_id,kind,?4,?5,?6,?7 FROM objects WHERE object_id=?3",params![Uuid::new_v4().as_bytes(),context.to_bytes(),who.as_bytes(),chapter.map(|x|x.to_bytes()),scene.map(|x|*x.as_bytes()),code,state]).unwrap();
+    tx.execute(
+        "INSERT INTO tl_mentions(mention_id,context_id,subject_id,subject_kind,
+             chapter_id,scene_id,mention_code,confirm_code)
+         SELECT ?1,?2,object_id,kind,?4,?5,?6,?7 FROM objects WHERE object_id=?3",
+        params![
+            Uuid::new_v4().as_bytes(),
+            context.to_bytes(),
+            who.as_bytes(),
+            chapter.map(|x| x.to_bytes()),
+            scene.map(|x| *x.as_bytes()),
+            code,
+            state
+        ],
+    )
+    .unwrap();
 }
 fn branch(tx: &Transaction, main: ContextId, scene: Uuid) -> ContextId {
     let id = ContextId::new();
-    tx.execute("INSERT INTO objects(object_id,kind,owner_part,owner_scope_id,created_utc_ms,updated_utc_ms) SELECT ?1,kind,owner_part,owner_scope_id,0,0 FROM objects WHERE object_id=?2",params![id.to_bytes(),main.to_bytes()]).unwrap();
-    tx.execute("INSERT INTO contexts(context_id,scope_id,parent_context_id,context_kind,created_utc_ms) SELECT ?1,scope_id,context_id,'branch',0 FROM contexts WHERE context_id=?2",params![id.to_bytes(),main.to_bytes()]).unwrap();
+    tx.execute(
+        "INSERT INTO objects(object_id,kind,owner_part,owner_scope_id,created_utc_ms,updated_utc_ms)
+         SELECT ?1,kind,owner_part,owner_scope_id,0,0 FROM objects WHERE object_id=?2",
+        params![id.to_bytes(),main.to_bytes()]).unwrap();
+    tx.execute(
+        "INSERT INTO contexts(context_id,scope_id,parent_context_id,context_kind,created_utc_ms)
+         SELECT ?1,scope_id,context_id,'branch',0 FROM contexts WHERE context_id=?2",
+        params![id.to_bytes(), main.to_bytes()],
+    )
+    .unwrap();
     tx.execute(
         "INSERT INTO tl_scenes(context_id,scene_id,title,created_utc_ms) VALUES(?1,?2,'branch',0)",
         params![id.to_bytes(), scene.as_bytes()],
