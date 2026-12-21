@@ -309,6 +309,21 @@ chu = "n3"
 dong_goi = "may"
 migration = "workspace/nen/0003_n3_soan_thao.sql"
 
+[workspace.local_idea_review_cards]
+chu = "m01_idea"
+dong_goi = "may"
+migration = "workspace/m01_idea/0003_duyet_the.sql"
+
+[workspace.local_idea_review_sessions]
+chu = "m01_idea"
+dong_goi = "may"
+migration = "workspace/m01_idea/0003_duyet_the.sql"
+
+[workspace.local_idea_review_steps]
+chu = "m01_idea"
+dong_goi = "may"
+migration = "workspace/m01_idea/0003_duyet_the.sql"
+
 [workspace.local_keybindings]
 chu = "n6"
 dong_goi = "may"

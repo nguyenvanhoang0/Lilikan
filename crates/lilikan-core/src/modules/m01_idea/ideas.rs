@@ -282,7 +282,7 @@ pub fn list_ideas(vault: &Vault, request: ListIdeas) -> Result<Vec<IdeaSummary>,
     vault.read(DbFile::Workspace, |conn| collect_page(conn, request, None))
 }
 
-fn read_record(conn: &Connection, id: Uuid) -> Result<Idea, AppError> {
+pub(super) fn read_record(conn: &Connection, id: Uuid) -> Result<Idea, AppError> {
     let idea = idea_target(conn, id)?;
     let (title, lifecycle_code) = conn.query_row(
         "SELECT title, lifecycle_code FROM ideas WHERE idea_id = ?1",

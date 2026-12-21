@@ -81,8 +81,8 @@ Tác giả bắt đầu duyệt các ý «Mới» của Truyện A: hàng đợi
 ## Tiến độ
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Migration, bắt đầu, thẻ kế, chấm, hoàn tác
+- [x] Ca đỏ theo Bảng ca
+- [x] Migration, bắt đầu, thẻ kế, chấm, hoàn tác
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu

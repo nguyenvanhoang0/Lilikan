@@ -23,7 +23,12 @@ mod copy;
 mod ideas;
 mod lifecycle;
 mod placement;
+mod review;
 mod search;
+pub use review::{
+    ReviewFilter, ReviewSession, begin_review, close_review, next_card, open_review, rate_card,
+    undo_review,
+};
 mod tags;
 mod uses;
 
@@ -157,6 +162,7 @@ fn require_active_idea(target: &IdeaTarget) -> Result<(), AppError> {
 
 #[derive(Deserialize)]
 struct IdeaCodes {
+    review_action: Vec<String>,
     lifecycle_code: Vec<String>,
     use_code: Vec<String>,
 }
