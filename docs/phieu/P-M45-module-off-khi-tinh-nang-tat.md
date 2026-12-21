@@ -16,7 +16,7 @@
 | 1 | `crates/lilikan-core/src/modules/m01_idea/mod.rs` | dòng 90–105 | 90–105 | 50 |
 | 2 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 213–220 | 213–220 | 24 |
 | 3 | `crates/lilikan-core/src/modules/m04_tl/mod.rs` | dòng 98–115 | 98–115 | 37 |
-| 4 | `crates/lilikan-core/src/modules/m08_journey/mod.rs` | dòng 40–60 | 40–60 | 69 |
+| 4 | `crates/lilikan-core/src/modules/m08_journey/mod.rs` | dòng 40–60 | 40–60 | 60 |
 
 ## Mục tiêu
 
