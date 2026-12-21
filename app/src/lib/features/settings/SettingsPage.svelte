@@ -154,9 +154,13 @@
       if (location !== destination) rows = [];
       destination = location;
       journal = include.value;
+      const storyList = sample.loadStories
+        ? await sample.loadStories()
+        : sample.stories();
+      if (id !== refreshId) return;
       const scopes: Omit<ScopeRow, "listing">[] = [
         { scope: fullScope, title: t("settings.backup.library") },
-        ...sample.stories().map(({ id, title }) => ({
+        ...storyList.map(({ id, title }) => ({
           scope: { kind: "story" as const, id },
           title,
         })),

@@ -101,9 +101,10 @@ export interface BackupStory {
 
 export interface BackupSample {
   commands: BackupCommands;
-  folder(): string;
+  folder(): string | null;
   folderAvailable(): boolean;
   stories(): BackupStory[];
+  loadStories?(): Promise<BackupStory[]>;
   chooseFolder(
     kind: "backup" | "restore" | "relink" | "rebuild",
   ): Promise<string | null>;

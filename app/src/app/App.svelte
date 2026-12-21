@@ -5,6 +5,8 @@
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
   import type { BackupSample } from "../lib/bridge/backup-commands";
+  import { isTauri } from "../lib/bridge/runtime";
+  import { tauriBackup } from "../lib/bridge/tauri-backup";
   import SettingsPage from "../lib/features/settings/SettingsPage.svelte";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import type {
@@ -135,6 +137,18 @@
   let vaultTargets = $state<VaultLastGetRes | null>(null);
   let workspaceOpened = $state(false);
   let vaultFolder = $state<string | null>(null);
+  let folderAvailable = $state(true);
+  // Trong Tauri dùng cầu thật cho màn Cài đặt › Dữ liệu; giữ VaultGate trên cầu mẫu vì biên nhận relink/rebuild chưa trả vault_folder.
+  const settingsBackup = untrack(
+    () =>
+      backupSample ??
+      (isTauri()
+        ? tauriBackup({
+            folder: () => vaultFolder,
+            folderAvailable: () => folderAvailable,
+          })
+        : undefined),
+  );
   let settingsReturn = $state.raw<Route>({ page: "library" });
   let settingsReturnLabel = $state(t("settings.page.return_library"));
   const vaultGate = $derived(
@@ -428,10 +442,10 @@
       }
       workspaceOpened = true;
       vaultFolder = opened.vault_status.vault_folder;
-      if (
-        !opened.vault_status.folder_exists ||
-        opened.vault_status.folder_state === "missing"
-      ) {
+      folderAvailable =
+        opened.vault_status.folder_exists &&
+        opened.vault_status.folder_state !== "missing";
+      if (!folderAvailable) {
         await showVaultGate("missing", action);
         return;
       }
@@ -567,7 +581,7 @@
       {#if !inSettings}{@render page()}{/if}
       <SettingsPage
         active={inSettings}
-        sample={backupSample}
+        sample={settingsBackup}
         {vaultFolder}
         returnLabel={settingsReturnLabel}
         onreturn={() => navigate(settingsReturn)}
