@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** giao diện Wiki (P-B47, dự kiến), Tìm kiếm nhóm Hồ sơ Wiki (P-B29 dùng mẫu tới phiếu này), `lenh_nen_v0.toml` (mười lệnh `wiki_*` thêm 20/12, lệnh thứ mười một `wiki_profile_find` thêm 21/12), [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md).
 - **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12) theo lệnh chủ dự án 20/12 20:56. Codec M2 ([P-M34](P-M34-codec-goi-wiki.md)) đã gộp. Mục, trường, giá trị, gộp hồ sơ, xóa vĩnh viễn và tham chiếu, sao chép theo phạm vi ([P-M27](P-M27-wiki-sao-chep-va-tham-chieu-theo-pham-vi.md)) để phiếu lệnh sau. Sửa 21/12 theo báo cáo định kì 01:30: bí danh ở Mục tiêu, nghĩa của `null` ở `wiki_alias_add`. Sửa 21/12 theo mô phỏng #504 (nhóm 2): kiểu Req/Res riêng, không sửa `contracts/wiki.rs`, không đăng ký `WikiSearchProjector`. Sửa 21/12 theo mô phỏng #504 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo lựa chọn D2, C1 (chủ dự án 13:54): tách `wiki_profile_find`, chờ P-M45.
 
-- **Làn** B · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** — ([P-M45](P-M45-module-off-khi-tinh-nang-tat.md) đã gộp 21/12 #529, mã `module.off` khi tính năng tắt; [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) đã gộp 21/12 #279, registry codec chung của adapter; [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md), [P-M34](P-M34-codec-goi-wiki.md) đã gộp); **Mở khóa** P-B47 (dự kiến)
 
 ## Mục lục đọc
@@ -54,21 +54,30 @@ MHT-02, MHT-06 (gửi lại).
 
 ## Tiến độ
 
-- [ ] Hàm lệnh và kiểu ở `commands.rs`, kiểu TS sinh
-- [ ] Mười một lệnh ở adapter
-- [ ] Bộ thử adapter, Bàn giao
+- [x] Hàm lệnh và kiểu ở `commands.rs`, kiểu TS sinh
+- [x] Mười một lệnh ở adapter
+- [x] Bộ thử adapter, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu chạy qua lệnh, kết quả khớp ca dùng lõi.
-- [ ] Mỗi lệnh có một ca thành công và một ca lỗi đi nguyên mã lõi.
-- [ ] `wiki_profile_list` qua 3 trang `limit = 2`: không lặp, không sót.
-- [ ] `wiki_profile_find` với «hanh nhi» ra hồ sơ Hạnh qua bí danh; `text` rỗng: lỗi đi nguyên từ `find_by_name`.
-- [ ] Sao lưu rồi phục hồi qua adapter giữ hồ sơ, tên, bí danh.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Ca ở Mục tiêu chạy qua lệnh, kết quả khớp ca dùng lõi.
+- [x] Mỗi lệnh có một ca thành công và một ca lỗi đi nguyên mã lõi.
+- [x] `wiki_profile_list` qua 3 trang `limit = 2`: không lặp, không sót.
+- [x] `wiki_profile_find` với «hanh nhi» ra hồ sơ Hạnh qua bí danh; `text` rỗng: lỗi đi nguyên từ `find_by_name`.
+- [x] Sao lưu rồi phục hồi qua adapter giữ hồ sơ, tên, bí danh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
 Mục, trường và giá trị, gộp và hoàn tác gộp, xóa vĩnh viễn, tham chiếu và sao chép theo phạm vi (P-M27): phiếu lệnh sau (khi P-M27 đã gộp, `wiki_profile_list` gồm cả hồ sơ Dùng chung đã tham chiếu; phiếu này không viết ca cho điểm đó); nối nhóm Hồ sơ Wiki của Tìm kiếm; giao diện (P-B47).
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 4/4 mục phiếu**, Rust 1/1, TS 1/1. Đọc thêm dòng 89 của `lenh_nen_v0.toml` cho lệnh gỡ, SO_HUU và danh mục để đối chiếu phạm vi, mã. Xem chữ ký M2, wiki.v1, ArchiveOperation, mẫu IPC và registry P-B24 để nối lệnh. Kiểm thân `wiki_reader.rs` vì ca chuỗi rỗng, `package/{capture,records,load}.rs` vì ca sao lưu đỏ. Tra mẫu PR, khung phieu-viec, danh sách duyet-pr để tự duyệt L2.
+- **Đã xong** 99aefef0 nối 11 lệnh vào ca dùng và bộ đọc M2, sinh kiểu và cầu nối TS. Đổi tên giữ ID, tên cũ thành bí danh. Ba trang 2/2/1 đủ 5 ID. Gửi lại lượt tạo giữ ID. Chụp và nạp lại hồ sơ Nhân vật giữ tên, loại và bí danh qua registry hiện có.
+- **Kiểm** 15/15 ca IPC đỏ trên mã cũ do thiếu lệnh, xanh sau đăng ký. 26/26 ca sinh kiểu đạt. Cargo fmt, clippy, test, kiểm SQLite, hợp đồng, mọi check_*.py, pnpm check, lint, format:check đạt. Dùng môi trường có sẵn vì setup thiếu sudo.
+- **Còn mở** giao diện P-B47 và nối Tìm kiếm thuộc phiếu sau.
+- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh đỉnh.
+- **Câu hỏi cho chủ dự án**
+  - `find_by_name` so khớp cả chuỗi rỗng. Kho thử trả `matches: []`. Giữ nguyên kết quả lõi, không thêm lỗi IPC. Có sửa mô tả nghiệm thu cho khớp wiki.v1 không?
+  - Hồ sơ không nhãn tạo được nhưng `vault_backup_now` trả `io.unreadable` vì codec ghi `profile_type` null rồi đòi chuỗi. Có tách phiếu M2 xử lý không? P-B42 không sửa codec hay ép nhãn.

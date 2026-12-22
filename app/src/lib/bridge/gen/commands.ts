@@ -110,6 +110,28 @@ import type { VerRestoreReq } from "../../types/gen/VerRestoreReq";
 import type { VerRestoreRes } from "../../types/gen/VerRestoreRes";
 import type { VerSetMainReq } from "../../types/gen/VerSetMainReq";
 import type { VerSetMainRes } from "../../types/gen/VerSetMainRes";
+import type { WikiAliasAddReq } from "../../types/gen/WikiAliasAddReq";
+import type { WikiAliasAddRes } from "../../types/gen/WikiAliasAddRes";
+import type { WikiAliasEditReq } from "../../types/gen/WikiAliasEditReq";
+import type { WikiAliasEditRes } from "../../types/gen/WikiAliasEditRes";
+import type { WikiAliasRemoveReq } from "../../types/gen/WikiAliasRemoveReq";
+import type { WikiAliasRemoveRes } from "../../types/gen/WikiAliasRemoveRes";
+import type { WikiProfileArchiveReq } from "../../types/gen/WikiProfileArchiveReq";
+import type { WikiProfileArchiveRes } from "../../types/gen/WikiProfileArchiveRes";
+import type { WikiProfileCreateReq } from "../../types/gen/WikiProfileCreateReq";
+import type { WikiProfileCreateRes } from "../../types/gen/WikiProfileCreateRes";
+import type { WikiProfileFindReq } from "../../types/gen/WikiProfileFindReq";
+import type { WikiProfileFindRes } from "../../types/gen/WikiProfileFindRes";
+import type { WikiProfileGetReq } from "../../types/gen/WikiProfileGetReq";
+import type { WikiProfileGetRes } from "../../types/gen/WikiProfileGetRes";
+import type { WikiProfileListReq } from "../../types/gen/WikiProfileListReq";
+import type { WikiProfileListRes } from "../../types/gen/WikiProfileListRes";
+import type { WikiProfileRenameReq } from "../../types/gen/WikiProfileRenameReq";
+import type { WikiProfileRenameRes } from "../../types/gen/WikiProfileRenameRes";
+import type { WikiProfileRestoreReq } from "../../types/gen/WikiProfileRestoreReq";
+import type { WikiProfileRestoreRes } from "../../types/gen/WikiProfileRestoreRes";
+import type { WikiProfileTypesSetReq } from "../../types/gen/WikiProfileTypesSetReq";
+import type { WikiProfileTypesSetRes } from "../../types/gen/WikiProfileTypesSetRes";
 
 type CfgKitApplyReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgKitApplyRes = unknown; // Chờ ts-rs sinh kiểu.
@@ -205,28 +227,6 @@ type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiAliasAddReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiAliasAddRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiAliasEditReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiAliasEditRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiAliasRemoveReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiAliasRemoveRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileFindReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileFindRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileListReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileListRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileRenameReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileRenameRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileTypesSetReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileTypesSetRes = unknown; // Chờ ts-rs sinh kiểu.
 
 function isFieldError(field: unknown): field is FieldError {
   return (
