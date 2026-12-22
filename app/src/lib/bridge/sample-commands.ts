@@ -18,6 +18,7 @@ import { ERROR_CODE, ERROR_RETRY, KIND } from "../types/gen/codes";
 import type { ContextId } from "../types/gen/ContextId";
 import type { DocId } from "../types/gen/DocId";
 import type { DocTarget } from "../types/gen/DocTarget";
+import type { FieldError } from "../types/gen/FieldError";
 import type { LibChapterCreateRes } from "../types/gen/LibChapterCreateRes";
 import type { LibStoryCreateRes } from "../types/gen/LibStoryCreateRes";
 import type { ResumePoint } from "../types/gen/ResumePoint";
@@ -241,6 +242,7 @@ interface SampleFault {
   readonly hold?: boolean;
   readonly after?: boolean;
   readonly reasonKey?: string;
+  readonly fields?: FieldError[];
   readonly detail?: string;
   readonly receipt?: JsonValue | null;
 }
@@ -318,7 +320,8 @@ async function viaHook(
     if (fault.after) await run(req);
     const error = appError(fault.code);
     if (fault.detail !== undefined) error.detail = fault.detail;
-    if (fault.reasonKey !== undefined)
+    if (fault.fields !== undefined) error.fields = fault.fields;
+    else if (fault.reasonKey !== undefined)
       error.fields = [{ field: "destination", reason_key: fault.reasonKey }];
     return await rejectWith(error);
   } finally {

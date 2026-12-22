@@ -81,6 +81,9 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A51](P-A51-danh-sach-ban-thao-va-tao-chuong.md) | Danh sách bản thảo và Tạo Chương từ bản thảo trong Truyện (lõi) | A | Đợt 3 (3e) | M | Thường | — | P-A49, P-A29, P-A30 |
 | [P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) | Dời bản thảo độc lập vào Truyện, giữ ID và lịch sử (lõi) | A | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N4) | P-A51 |
 | [P-A53](P-A53-tao-bu-sao-luu-khong-sot-khong-trung.md) | Tạo bù sao lưu: không bỏ sót phạm vi, không đẩy mất thế hệ cũ (lõi) | A | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N1) | P-A16, P-A22 |
+| [P-A54](P-A54-chup-du-so-va-nhom-luu-tru-cua-codec.md) | Gói mang đủ dòng sổ và nhóm Lưu trữ của đối tượng do codec kéo thêm | A | Đợt 3 (3e) | S | Cơ chế | Cơ chế (N1) | P-A44, P-A45, P-A48 |
+| [P-A55](P-A55-so-khop-truoc-nhap-va-id-nguon-khi-sao-chep.md) | Nhập gói: so khớp trước khi ghi và ID gốc khi Sao chép | A | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N1) | P-A46, P-A48 |
+| [P-A56](P-A56-kiem-neo-nguon-va-giu-ban-kho-cho-codec.md) | Nhập gói: kiểm bộ neo nguồn và cho codec biết Doc giữ bản kho | A | Đợt 3 (3e) | S | Cơ chế | Cơ chế (N1) | P-A55 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |

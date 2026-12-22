@@ -32,6 +32,73 @@ export function asAppError(reason: unknown): AppError {
 
 export type BackupErrorAction = "close" | "choose" | "retry" | "review";
 
+// Ánh xạ tĩnh từ tên bảng sang chủ mô-đun theo docs/phat-trien/sqlite/so_chu_so_huu.toml.
+const EXACT_TABLE_MODULE: Readonly<Record<string, string>> = {
+  ideas: "m01_idea",
+};
+
+const TABLE_PREFIX_MODULES: ReadonlyArray<readonly [string, string]> = [
+  ["idea_", "m01_idea"],
+  ["local_idea_review_", "m01_idea"],
+  ["wiki_", "m02_wiki"],
+  ["rel_", "m03_rel"],
+  ["tl_", "m04_tl"],
+  ["cal_", "m05_cal"],
+  ["prop_", "m06_prop"],
+  ["moc_", "m07_moc"],
+  ["journey_", "m08_journey"],
+  ["pub_", "m09_pub"],
+  ["tr_", "m10_tr"],
+];
+
+const NO_RETRY_UNREADABLE_REASONS = new Set([
+  "missing_codec",
+  "unsupported_table",
+  "missing_record",
+]);
+
+function moduleLabel(code: string): string | undefined {
+  const key = `module.${code}`;
+  return Object.hasOwn(messages, key) ? t(key) : undefined;
+}
+
+function tableModule(tableName: string): string | undefined {
+  if (Object.hasOwn(EXACT_TABLE_MODULE, tableName))
+    return EXACT_TABLE_MODULE[tableName];
+  return TABLE_PREFIX_MODULES.find(([prefix]) =>
+    tableName.startsWith(prefix),
+  )?.[1];
+}
+
+function unreadableMessage(error: AppError): {
+  message: string;
+  closeOnly: boolean;
+} | null {
+  if (error.code !== "io.unreadable" || !error.fields?.length) return null;
+  let closeOnly = false;
+  const labels: string[] = [];
+  for (const { field, reason_key } of error.fields) {
+    if (!NO_RETRY_UNREADABLE_REASONS.has(reason_key)) continue;
+    closeOnly = true;
+    const code =
+      reason_key === "missing_codec"
+        ? field
+        : reason_key === "unsupported_table"
+          ? tableModule(field)
+          : undefined;
+    const label = code === undefined ? undefined : moduleLabel(code);
+    if (label !== undefined && !labels.includes(label)) labels.push(label);
+  }
+  if (!closeOnly) return null;
+  return {
+    closeOnly: true,
+    message:
+      labels.length > 0
+        ? t("loi.io.unreadable.missing_codec", { module: labels.join(", ") })
+        : t("loi.io.unreadable"),
+  };
+}
+
 function backupReason(error: AppError): string | undefined {
   const fieldReason = error.fields?.find(({ reason_key }) =>
     Object.hasOwn(messages, `loi.${error.code}.${reason_key}`),
@@ -59,6 +126,14 @@ export function unansweredSubmission(error: AppError): boolean {
 }
 
 export function backupError(error: AppError, restoring = false) {
+  const specialUnreadable = unreadableMessage(error);
+  if (specialUnreadable !== null) {
+    return {
+      message: specialUnreadable.message,
+      action: "close",
+      label: t("settings.common.close"),
+    } as const;
+  }
   const base = `loi.${error.code}`;
   const reason = backupReason(error);
   const message = t(reason === undefined ? base : `${base}.${reason}`);

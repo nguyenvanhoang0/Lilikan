@@ -188,8 +188,10 @@
         variant="primary"
         label={t("settings.restore.open")}
         onclick={() => {
+          // Chụp chuỗi trước khi onclose() đặt restored = null vì @const trong Svelte 5 là derived.
+          const target = folder;
           onclose();
-          onopen(folder);
+          onopen(target);
         }}
       />
     {/snippet}

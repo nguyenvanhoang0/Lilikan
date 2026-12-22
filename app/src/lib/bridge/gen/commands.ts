@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
 // docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 4a7a8791d37411f4c847fc1c3b22a0ebeda18696bcfbdfd212466662964bffce
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 f3b9ca16482582f1497198098ddfa142a81ebbf789fc7dd53dde53e74b423ef0
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 6ed73a0f2887300c757147f6a3b351ecf155aa0448ac01dbe614ea0d01fc1950
 
 import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "../../types/gen/AppError";
@@ -12,6 +12,8 @@ import type { CfgDiagMarkReq } from "../../types/gen/CfgDiagMarkReq";
 import type { CfgDiagMarkRes } from "../../types/gen/CfgDiagMarkRes";
 import type { CfgIncidentGetReq } from "../../types/gen/CfgIncidentGetReq";
 import type { CfgIncidentGetRes } from "../../types/gen/CfgIncidentGetRes";
+import type { CfgLocalGetReq } from "../../types/gen/CfgLocalGetReq";
+import type { CfgLocalGetRes } from "../../types/gen/CfgLocalGetRes";
 import type { CfgLocalSetReq } from "../../types/gen/CfgLocalSetReq";
 import type { CfgLocalSetRes } from "../../types/gen/CfgLocalSetRes";
 import type { EdDocCreateReq } from "../../types/gen/EdDocCreateReq";
@@ -141,8 +143,6 @@ import type { WikiProfileTypesSetRes } from "../../types/gen/WikiProfileTypesSet
 
 type CfgKitApplyReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgKitApplyRes = unknown; // Chờ ts-rs sinh kiểu.
-type CfgLocalGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type CfgLocalGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type CfgModuleSetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgModuleSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type CfgScopeGetReq = unknown; // Chờ ts-rs sinh kiểu.
