@@ -62,7 +62,7 @@ Kho có Truyện A, B, C, mỗi Truyện đủ năm thế hệ từ năm ngày k
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] So trùng, độ phủ và danh sách phạm vi
 - [ ] Bộ kiểm đầy đủ, Bàn giao
