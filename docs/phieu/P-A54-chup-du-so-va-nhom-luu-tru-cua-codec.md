@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M32](P-M32-codec-y-tuong-trong-goi.md) (#394), [P-M36](P-M36-codec-goi-tien-do-dang-ky.md) (#546), codec Wiki của [P-M34](P-M34-codec-goi-wiki.md), sao lưu và phục hồi theo Truyện.
 - **Bản sửa của** Không có. TL kiểm 22/12 10:20, chủ dự án đồng ý 10:28. Gộp hai việc đã chốt tách sang N1: Chặn B1 của #394 (20/12 16:53) và điểm 1 của #546 (22/12 09:18). Lỗi đã có trên main ở Wiki, tái hiện 22/12 ở `6ea2685`.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** — ([P-A44](P-A44-doi-tuong-ngoai-goi-khi-nap.md), [P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md), [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md) đã gộp); **Mở khóa** [P-M32](P-M32-codec-y-tuong-trong-goi.md), [P-M36](P-M36-codec-goi-tien-do-dang-ky.md)
 
 ## Mục lục đọc
