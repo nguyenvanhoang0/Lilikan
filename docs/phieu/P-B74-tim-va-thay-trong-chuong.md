@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `StudioPage.svelte`, `app/src/lib/editor/`; [P-B75](P-B75-thanh-dinh-dang-va-chen-ky-hieu.md) (cùng đầu trang).
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 22/12 theo mô phỏng [#564](https://github.com/nguyenvanhoang0/Lilikan/pull/564), chủ dự án đồng ý 16:25.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3) · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — (trình soạn P-B04, P-B25 đã gộp); **Mở khóa** [P-B83](P-B83-bang-lenh-va-mo-nhanh.md) gọi lệnh này sau khi nối
 
 ## Mục lục đọc
