@@ -297,3 +297,16 @@ fn revision_from_row(row: &Row<'_>) -> rusqlite::Result<Revision> {
         save_kind: row.get(6)?,
     })
 }
+
+/// Đọc bản văn đã lưu. Sai ngữ cảnh, Doc hoặc mốc trả notfound.object.
+pub fn revision_content(
+    conn: &Connection,
+    context_id: ContextId,
+    doc_id: DocId,
+    revision_id: Uuid,
+) -> Result<Value, AppError> {
+    let revision = find_revision(conn, revision_id)?
+        .filter(|r| r.context_id == context_id && r.doc_id == doc_id)
+        .ok_or_else(|| AppError::new("notfound.object"))?;
+    content::read_content(conn, &revision.content_key)
+}

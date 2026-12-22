@@ -1,5 +1,6 @@
 //! Codec gói trao đổi cho liên kết nguồn bản dịch M10 (`m10_tr`, phiên bản 1).
 
+mod context;
 use std::collections::BTreeSet;
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
@@ -60,13 +61,24 @@ impl PackageCodec for TrPackageCodec {
     fn reference_targets(&self, record: &Value) -> &'static [(&'static str, &'static str)] {
         if record["kind"] == TR_SOURCE_KIND {
             REFERENCE_TARGETS
+        } else if record["kind"] == "tr_term" {
+            &[("scope_id", "story"), ("profile_id", "wiki_profile")]
+        } else if record["kind"] == "tr_context_package" {
+            &[
+                ("context_id", "context"),
+                ("doc_id", "doc"),
+                ("revision_id", "doc_revision"),
+                ("profile_items[].source_id", "wiki_profile"),
+                ("doc_items[].source_id", "doc"),
+                ("scene_items[].source_id", "tl_scene"),
+            ]
         } else {
             &[]
         }
     }
 
     fn validate(&self, record: &Value) -> Result<(), AppError> {
-        parse_record(record).map(|_| ())
+        context::validate(record)
     }
 
     fn capture(
@@ -145,8 +157,9 @@ impl PackageCodec for TrPackageCodec {
             records.push(value);
         }
 
-        check_unsupported_tables(workspace, selection, &selected_bindings)?;
+        check_unsupported_tables(workspace, &selected_bindings)?;
 
+        context::capture(workspace, selection, &mut records)?;
         Ok(ModuleRecords {
             records,
             document_ids,
@@ -165,7 +178,12 @@ impl RestoreCodec for TrPackageCodec {
     }
 
     fn import_parent(&self, record: &Value) -> Option<(&'static str, &'static str)> {
-        (record["kind"] == TR_SOURCE_KIND).then_some(("translated_doc_id", "doc"))
+        match record["kind"].as_str()? {
+            TR_SOURCE_KIND => Some(("translated_doc_id", "doc")),
+            "tr_term" => Some(("scope_id", "story")),
+            "tr_context_package" => Some(("doc_id", "doc")),
+            _ => None,
+        }
     }
 
     fn import_working_version(&self, record: &Value) -> Option<(&'static str, &'static str)> {
@@ -173,7 +191,7 @@ impl RestoreCodec for TrPackageCodec {
     }
 
     fn validate(&self, record: &Value) -> Result<(), AppError> {
-        parse_record(record).map(|_| ())
+        context::validate(record)
     }
 
     fn load(&self, workspace: &Transaction<'_>, records: &[Value]) -> Result<(), AppError> {
@@ -198,6 +216,10 @@ impl RestoreCodec for TrPackageCodec {
              WHERE source_binding_id = ?1",
         )?;
         for value in records {
+            if value["kind"] != TR_SOURCE_KIND {
+                context::verify(workspace, value)?;
+                continue;
+            }
             let expected = parse_record(value)?;
             let found = statement
                 .query_row([expected.id.as_bytes()], |row| {
@@ -309,33 +331,10 @@ fn validate_source_shape(record: &TrSourceRecord, code: &str) -> Result<(), AppE
 
 fn check_unsupported_tables(
     conn: &Connection,
-    selection: &PackageSelection,
     selected_bindings: &BTreeSet<Uuid>,
 ) -> Result<(), AppError> {
     let mut unsupported = BTreeSet::new();
 
-    if has_matching_uuid(conn, "SELECT scope_id FROM tr_terms", |id| {
-        selection.contains_scope(id)
-    })? {
-        unsupported.insert("tr_terms");
-    }
-    if has_matching_uuid(
-        conn,
-        "SELECT c.scope_id FROM tr_context_packages p
-         JOIN contexts c ON c.context_id = p.context_id",
-        |id| selection.contains_scope(id),
-    )? {
-        unsupported.insert("tr_context_packages");
-    }
-    if has_matching_uuid(
-        conn,
-        "SELECT c.scope_id FROM tr_context_items i
-         JOIN tr_context_packages p ON p.package_id = i.package_id
-         JOIN contexts c ON c.context_id = p.context_id",
-        |id| selection.contains_scope(id),
-    )? {
-        unsupported.insert("tr_context_items");
-    }
     if !selected_bindings.is_empty() {
         if has_matching_uuid(
             conn,
@@ -398,11 +397,15 @@ fn load_records(
     records: &[Value],
     context: Option<&ImportLoadContext>,
 ) -> Result<(), AppError> {
+    context::load(tx, records, context)?;
     let mut parsed = Vec::with_capacity(records.len());
     let mut seen_ids = BTreeSet::new();
     let mut active_versions = BTreeSet::new();
 
     for value in records {
+        if value["kind"] != TR_SOURCE_KIND {
+            continue;
+        }
         let record = parse_record(value)?;
         if !seen_ids.insert(record.id) {
             return Err(unreadable(format!(
