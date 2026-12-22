@@ -19,6 +19,9 @@ const Q: Uuid = Uuid::from_u128(702);
 const R: Uuid = Uuid::from_u128(703);
 struct Wire(Vec<Value>);
 impl PackageCodec for Wire {
+    fn capture_parent(&self, row: &Value) -> Option<(&'static str, &'static str)> {
+        self.import_parent(row)
+    }
     fn name(&self) -> &str {
         "wiki"
     }
@@ -66,6 +69,24 @@ impl RestoreCodec for Wire {
                     params![key.as_bytes(), id(row, "profile_id").as_bytes()],
                 )?;
             } else {
+                // Gói cũ không mang dòng sổ riêng cho hồ sơ độc lập.
+                if !tx.query_row(
+                    "SELECT EXISTS(SELECT 1 FROM objects WHERE object_id=?1)",
+                    [key.as_bytes()],
+                    |r| r.get::<_, bool>(0),
+                )? {
+                    assert!(
+                        !rows.iter().any(|r| r["kind"] == "test_child"),
+                        "missing parent ledger before loading children"
+                    );
+                    create_object(
+                        tx,
+                        key,
+                        "wiki_profile",
+                        Some(id(row, "owner_scope_id")),
+                        100,
+                    )?;
+                }
                 tx.execute("INSERT INTO wiki_profiles(profile_id,title,created_utc_ms,updated_utc_ms) VALUES(?1,?2,100,100)",params![key.as_bytes(),row["title"].as_str()])?;
             }
         }
@@ -179,7 +200,12 @@ fn group(collision: bool) {
         members.sort();
         assert_eq!(members, [P, Q]);
     }
-    assert!(!out.iter().any(|r| r["kind"] == "scope_shared_ref"));
+    let shared: Vec<_> = out
+        .iter()
+        .filter(|r| r["kind"] == "scope_shared_ref")
+        .collect();
+    assert_eq!(shared.len(), f.hashes.len());
+    assert!(shared.iter().all(|r| r["object_kind"] == "asset"));
 }
 // Nghiệm thu P-A54 ca 2.
 #[test]
@@ -303,14 +329,21 @@ fn first_import() {
 }
 fn decide(choice: ImportDecision) {
     let f = Fixture::new();
-    let (_, path, _) = parent_package(&f, false);
+    let (story, path, _) = parent_package(&f, false);
     let (v, _) = open_vault(&f, "target");
-    v.write(DbFile::Workspace,|tx|{
- create_object(tx,P,"wiki_profile",None,100)?;
- tx.execute("INSERT INTO wiki_profiles(profile_id,title,created_utc_ms,updated_utc_ms) VALUES(?1,'Local',100,100)",[P.as_bytes()])?;
- tx.execute_batch("CREATE TABLE test_children(id BLOB PRIMARY KEY,parent BLOB REFERENCES objects(object_id))")?;
- Ok(())
- }).unwrap();
+    // Nhập Truyện trước để cha ở máy có cùng phạm vi với bản gói.
+    let source = Vault::open(&f.root.join("source")).unwrap();
+    let (baseline, _) = emit(&f, &source, Scope::Story(story), vec![profile(story)]);
+    import(&v, &baseline, None).unwrap();
+    v.write(DbFile::Workspace, |tx| {
+        tx.execute(
+            "UPDATE wiki_profiles SET title='Local' WHERE profile_id=?1",
+            [P.as_bytes()],
+        )?;
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!(state(&v), [(P, "Local".into(), 0)]);
     import(&v, &path, Some(choice)).unwrap();
     let result = state(&v);
     let local = (P, "Local".into(), 0);

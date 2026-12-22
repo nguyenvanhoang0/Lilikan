@@ -67,12 +67,12 @@ Truyện B dùng hồ sơ X của Thư viện, X trỏ tới hồ sơ Y cũng �
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [x] Ca đỏ theo Bảng ca
-- [ ] Gom nhóm Lưu trữ và dòng sổ cha
+- [x] Gom nhóm Lưu trữ và dòng sổ cha
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Chín ca của Bảng ca đạt; ca 1–5 đỏ trước khi sửa, ca 6–9 có thể là ca hồi quy.
+- [x] Chín ca của Bảng ca đạt; ca 1–5 đỏ trước khi sửa, ca 6–9 có thể là ca hồi quy.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
