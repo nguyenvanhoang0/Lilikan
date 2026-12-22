@@ -85,6 +85,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A55](P-A55-so-khop-truoc-nhap-va-id-nguon-khi-sao-chep.md) | Nhập gói: so khớp trước khi ghi và ID gốc khi Sao chép | A | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N1) | P-A46, P-A48 |
 | [P-A56](P-A56-kiem-neo-nguon-va-giu-ban-kho-cho-codec.md) | Nhập gói: kiểm bộ neo nguồn và cho codec biết Doc giữ bản kho | A | Đợt 3 (3e) | S | Cơ chế | Cơ chế (N1) | P-A55 |
 | [P-A57](P-A57-gioi-han-sao-chep-va-tham-chieu-tuy-chon.md) | Nhập gói: giới hạn Sao chép theo từng cha và tham chiếu tùy chọn đổi ID theo bản sao | A | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N1) | P-A45, P-A46, P-A55, P-A56 |
+| [P-A58](P-A58-sao-chep-truyen-mang-du-ban-ghi-con.md) | Nhập gói: Sao chép Truyện mang đủ mốc Tiến độ, bản ghi con và nhóm Lưu trữ riêng | A | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N1) | P-A43, P-A45, P-A54 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |

@@ -102,6 +102,6 @@ Codec giả có một loại cha độc lập thuộc Truyện và hai loại co
 
 ## Không làm
 
-Khai báo của M9 và hai ca `probe_*` (thuộc #546); chép mốc Tiến độ của N2 khi Sao chép Truyện (lỗi riêng, chờ chủ dự án quyết); tạo mốc Sẵn sàng đăng mới cho bản sao; giao diện nhập gói.
+Khai báo của M9 và hai ca `probe_*` (thuộc #546); chép mốc Tiến độ của N2 khi Sao chép Truyện ([P-A58](P-A58-sao-chep-truyen-mang-du-ban-ghi-con.md), cùng sửa `reconcile.rs`, bên gộp sau lấy `main`); tạo mốc Sẵn sàng đăng mới cho bản sao; giao diện nhập gói.
 
 ## Bàn giao
