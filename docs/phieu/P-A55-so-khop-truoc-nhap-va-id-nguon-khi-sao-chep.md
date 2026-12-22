@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M35](P-M35-codec-goi-timeline.md) (#528, điểm A và B), [P-M36](P-M36-codec-goi-tien-do-dang-ky.md) (#546, điểm 2), mọi codec nạp gói.
 - **Bản sửa của** Không có. Chủ dự án chốt tách 21/12 19:29 trên #528; #546 dùng chung điểm nối này (22/12 09:18). Cho viết phiếu 22/12 10:28.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** dang_lam · **Nhận** linhLan22
 - **Cần có trước** — ([P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md) đã gộp); **Mở khóa** [P-A56](P-A56-kiem-neo-nguon-va-giu-ban-kho-cho-codec.md), [P-M35](P-M35-codec-goi-timeline.md), [P-M36](P-M36-codec-goi-tien-do-dang-ky.md)
 
 ## Mục lục đọc
