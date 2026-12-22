@@ -23,6 +23,9 @@ use crate::foundation::n1_vault::{
 
 use super::{BackupCoverage, BackupPolicy, BackupState, BackupStatus, support};
 
+mod coverage;
+use coverage::TEMP_COVERAGE;
+
 const PUBLICATION: &str = "publication.json";
 const MANIFEST: &str = "manifest.json";
 const CURRENT: &str = "current.json";
@@ -68,6 +71,7 @@ pub(super) struct Publication {
 }
 
 pub(super) struct Verified {
+    pub covered_seq: i64,
     pub path: PathBuf,
     pub info: Publication,
     pub manifest: PackageManifest,
@@ -191,6 +195,13 @@ pub(super) struct Inventory {
 }
 
 impl Inventory {
+    // Bản tốt liền trước có thể phục hồi, nhưng không thay cho bản mới nhất bị hỏng.
+    pub fn current(&self) -> Option<&Verified> {
+        self.verified
+            .last()
+            .filter(|v| Some(&v.info.generation) == self.managed.last())
+    }
+
     pub fn status(&self, source: Source, state: BackupState) -> BackupStatus {
         BackupStatus {
             state,
@@ -199,7 +210,7 @@ impl Inventory {
                 generation_id: current.info.generation.id,
                 source_vault_id: source.vault_id,
                 scope: source.scope,
-                commit_seq: current.manifest.snapshot_commit_seq,
+                commit_seq: current.covered_seq,
                 shared_deps_stamp: current.info.shared_deps_stamp.clone(),
                 policy_version: current.manifest.policy_version,
             }),
@@ -366,6 +377,7 @@ fn scan(
             }
         } else if matches!(mode, Scan::Recover { cleanup: true })
             && (name == TEMP_CURRENT
+                || name == TEMP_COVERAGE
                 || name.strip_prefix(".tmp-").is_some_and(|id| {
                     Uuid::parse_str(id).is_ok_and(|id| id.to_string() == name[5..])
                 }))
@@ -376,9 +388,17 @@ fn scan(
     // Đợi xác thực tất cả ứng viên trước khi dọn. Một lượt chưa đọc được
     // không làm mất dữ liệu, chỉ dấu hay độ phủ đã chốt trước đó.
     for (path, kind) in temporary {
-        if kind.is_dir() && path.file_name().is_some_and(|name| name != TEMP_CURRENT) {
+        if kind.is_dir()
+            && path
+                .file_name()
+                .is_some_and(|name| name != TEMP_CURRENT && name != TEMP_COVERAGE)
+        {
             io.run(|| fs::remove_dir_all(&path))?;
-        } else if kind.is_file() && path.file_name().is_some_and(|name| name == TEMP_CURRENT) {
+        } else if kind.is_file()
+            && path
+                .file_name()
+                .is_some_and(|name| name == TEMP_CURRENT || name == TEMP_COVERAGE)
+        {
             io.run(|| fs::remove_file(&path))?;
         }
     }
@@ -386,6 +406,9 @@ fn scan(
         .verified
         .sort_unstable_by_key(|item| item.info.generation);
     inventory.managed.sort_unstable();
+    if let Some(current) = inventory.verified.last_mut() {
+        current.load_marker(io, root)?;
+    }
     Ok(inventory)
 }
 
@@ -428,6 +451,7 @@ fn verify(
     Ok(Some(Verified {
         path,
         info,
+        covered_seq: opened.manifest.snapshot_commit_seq,
         manifest: opened.manifest,
     }))
 }

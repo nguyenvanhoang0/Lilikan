@@ -108,7 +108,7 @@ impl Backup<'_> {
         {
             return Ok(existing.label());
         }
-        if let Some(current) = inventory.verified.last()
+        if let Some(current) = inventory.current()
             && req.policy.automatic()
             && self.is_covered(req, Some(current))?
         {
@@ -187,6 +187,25 @@ impl Backup<'_> {
         let (info, journal) = plan.ok_or_else(|| {
             AppError::new("internal.bug").with_detail("Missing measured backup plan")
         })?;
+        if req.policy.automatic()
+            && let Some(current) = inventory.current()
+            && current.same_content(&info, &captured.manifest, || {
+                observe(Boundary::Comparing)?;
+                check_cancelled(cancel)
+            })?
+        {
+            let seq = captured.manifest.snapshot_commit_seq;
+            let publication = self.queue.publication(&root);
+            let mut cached = publication.write().unwrap_or_else(PoisonError::into_inner);
+            current.remember(io, &root, seq, || {
+                observe(Boundary::BeforeCoverage)?;
+                check_cancelled(cancel)
+            })?;
+            if let Some(coverage) = cached.as_mut().and_then(|status| status.coverage.as_mut()) {
+                coverage.commit_seq = seq;
+            }
+            return Ok(current.label());
+        }
         if let Some(journal) = journal {
             journal.save(io, stage_dir)?;
         }
@@ -199,6 +218,7 @@ impl Backup<'_> {
         let verified = Verified {
             path,
             info,
+            covered_seq: captured.manifest.snapshot_commit_seq,
             manifest: captured.manifest,
         };
         let label = verified.label();
