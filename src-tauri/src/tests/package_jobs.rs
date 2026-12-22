@@ -9,6 +9,7 @@ use uuid::Uuid;
 use super::Harness;
 use crate::state::AppState;
 
+mod automatic;
 mod backup;
 
 #[test]

@@ -78,6 +78,8 @@
     // Điểm của không gian khi Studio mở từ Viết tiếp lúc khởi động, cùng đích với `target`.
     resume: StartupResume | null;
     searchOpening: SearchOpenTarget | null;
+    // Trình soạn đã nhận được chữ (phiếu P-B61).
+    oneditable?: () => void;
     onopenmain: () => Promise<TargetResult["status"] | undefined>;
     libraryHref: string;
     notice: IncidentNotice | null;
@@ -108,6 +110,7 @@
     target,
     resume,
     searchOpening,
+    oneditable,
     onopenmain,
     libraryHref,
     notice,
@@ -465,6 +468,7 @@
       resume.measure.settle(resumeResult(resume, placement), res.can_edit);
       if (res.can_edit) markReady(commands, "resume_editable");
     }
+    if (res.can_edit) oneditable?.();
   }
 
   // Ctrl+F, Ctrl+H của Chương thay cho tìm trong trang của WebView2, dù focus đang ở đâu trong màn (P-B74).

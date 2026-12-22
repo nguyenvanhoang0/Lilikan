@@ -510,6 +510,13 @@ export function sampleCommands(
         },
       });
     },
+    vaultBackupAuto: async () => {
+      const { value } = await backup.commands.cfgLocalGet({
+        key: "backup.destination",
+        target: null,
+      });
+      return { no_destination: value === "" && state.stories.length > 0 };
+    },
     libShelfList: (req) =>
       libraryRead(() => {
         const filter = (req.title_filter ?? "")
