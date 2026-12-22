@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 4a7a8791d37411f4c847fc1c3b22a0ebeda18696bcfbdfd212466662964bffce
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 e9d8d3f3de84eba5b253b83a20b3579ed41ee749e92bebf70859bf1e86af277c
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 6ed73a0f2887300c757147f6a3b351ecf155aa0448ac01dbe614ea0d01fc1950
 
 import { invoke } from "@tauri-apps/api/core";
@@ -241,6 +241,8 @@ type TlViewGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlViewGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
+type VaultBackupAutoReq = unknown; // Chờ ts-rs sinh kiểu.
+type VaultBackupAutoRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -633,6 +635,10 @@ export function trSourceSet(req: TrSourceSetReq): Promise<TrSourceSetRes> {
 
 export function vaultArchive(req: VaultArchiveReq): Promise<VaultArchiveRes> {
   return invoke<VaultArchiveRes>("vault_archive", { req }).catch(throwAppError);
+}
+
+export function vaultBackupAuto(req: VaultBackupAutoReq): Promise<VaultBackupAutoRes> {
+  return invoke<VaultBackupAutoRes>("vault_backup_auto", { req }).catch(throwAppError);
 }
 
 export function vaultBackupList(req: VaultBackupListReq): Promise<VaultBackupListRes> {
