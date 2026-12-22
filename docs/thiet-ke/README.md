@@ -25,6 +25,17 @@ Bản để mọi tài khoản AI đọc được thiết kế mà không cần 
 
 ## Thay đổi canvas đã đồng bộ
 
+### 22/12 chiều · Ghép A22 vào A0; thêm A27 Mục tiêu theo kỳ, A28 Thuật ngữ bản dịch
+
+Canvas phiên bản `1797934975-45c6`. Chép lại mọi bảng và `canvas.json` (sha256 `50cc3987…`); `bang/` khớp canvas từng byte (65 bảng). Sinh lại `van-ban/`.
+
+- **A0 · ghép A22** (bản `1797929531-adb1`, P-T21 mục 3): trang Công cụ và kiểm tra phủ lên trang đang mở thay hộp Công cụ nâng cao (Phạm vi Truyện / Quyển, «Theo Truyện / Khác Truyện», 10 công cụ có mức và công tắc, xem trước Bật / Tắt / Đổi / Giữ có Hoàn tác); mọi lối bật công cụ (Thêm công cụ, Gắn cảnh ở Cơ bản, chip Bộ công cụ, ⋯ trang Truyện, Ngang / Làn ở tab Timeline, dải báo Wiki × Timeline) mở trang hoặc xem trước; ray ẩn Timeline, Ý tưởng khi mô-đun tắt. Cài đặt › Soạn thảo: Bộ định dạng vai trò, Tô vai trò, Mặc định cho Truyện mới (Bộ danh sách của Thư viện, Cách viết, Gói đặc thù, Tinh chỉnh). Cài đặt › Dữ liệu › Hoạt động và thống kê: khối Thống kê sử dụng. Trợ giúp: Thư viện chức năng, Phím tắt. Trang Cài đặt của Truyện. A1.2 #109; F5 lượt 15 (N3, N9: 13 việc xong, 9 việc một phần). Lần này gửi lại cả tệp A0 thay vì sửa theo neo (thiet-ke-man §8.3); canvas khớp bản giữ trước khi gửi, không ghi đè sửa đổi nào.
+- **A27 Mục tiêu theo kỳ** (P-T21 mục 1, theo P-M29): Hành trình viết › Xem › Mục tiêu; thẻ theo kỳ luôn ghi chỉ tiêu, đơn vị, kỳ; ô ngày bảy cách hiện, bốn cách không tính là chưa đạt; Tạo mục tiêu, Đổi chỉ tiêu (đầu kỳ kế tiếp, hôm nay, ngày khác; kỳ bị cắt chia theo số ngày, làm tròn lên; một lần hẹn), Tạm dừng, Tiếp tục, Ghim, Lưu trữ.
+- **A28 Thuật ngữ bản dịch** (P-T21 mục 2, theo P-M30): tab Thuật ngữ theo cặp ngôn ngữ; Đề xuất, Đã duyệt, Từ chối; mục mới luôn là đề xuất; gắn hồ sơ Wiki; tên lệch Wiki hiện cả hai; hồ sơ chưa có tên đích; không chép về Wiki; ẩn khi lang.term tắt.
+- A1.0 thêm A27, A28; A1.2 #110. Tra cứu §C1 (A0, A27, A28), §B (hàng Cột công cụ), §A (dòng A1.2); §D đăng ký ở PR riêng.
+- Phiếu `P-B40`, `P-B63`, `P-B74`, `P-B75`: Mục lục đọc trỏ dòng A0, A1.2 đã dời do ghép A22 và hàng #109, #110.
+- **Chưa làm:** P-T21 mục 4–8; F1, F2, F4, F5 chưa có hàng cho A27, A28.
+
 ### 22/12 · Gộp bảng T thành A20–A26; A0 thêm Liền khung, tab Tìm kiếm và Cài đặt; quyết định #92–#108
 
 Canvas phiên bản `1797928071-7cbb`. Chép lại mọi bảng và `canvas.json` (sha256 `d380752d…`); `bang/` khớp canvas từng byte (63 bảng). Sinh lại `van-ban/`.
@@ -124,8 +135,8 @@ Canvas phiên bản `1796777652-0773`. Bản sao `bang/A0-Trang-tong.dc.html` ch
 
 | Mã | Nội dung | HTML | Văn bản |
 |---|---|---|---|
-| A0 ⚙ | A0 · Trang tổng · navbar, thanh trạng thái, Thư viện kiểu Kệ (Truyện ở đầu, mục khác bên dưới) và trang Truyện, Timeline | [html](bang/A0-Trang-tong.dc.html) | [md](van-ban/A0-Trang-tong.md) (331 dòng) |
-| A1.2 | A1.2 · Quyết định và lộ trình ghép · các chỗ đã chốt, hai cách trình bày Thư viện, thiết lập trong Cài đặt, thứ tự ghép | [html](bang/A1-2-Quyet-dinh-va-lo-trinh.dc.html) | [md](van-ban/A1-2-Quyet-dinh-va-lo-trinh.md) (231 dòng) |
+| A0 ⚙ | A0 · Trang tổng · navbar, thanh trạng thái, Thư viện kiểu Kệ (Truyện ở đầu, mục khác bên dưới) và trang Truyện, Timeline | [html](bang/A0-Trang-tong.dc.html) | [md](van-ban/A0-Trang-tong.md) (397 dòng) |
+| A1.2 | A1.2 · Quyết định và lộ trình ghép · các chỗ đã chốt, hai cách trình bày Thư viện, thiết lập trong Cài đặt, thứ tự ghép | [html](bang/A1-2-Quyet-dinh-va-lo-trinh.dc.html) | [md](van-ban/A1-2-Quyet-dinh-va-lo-trinh.md) (233 dòng) |
 | A6 | A6 · Mô phỏng gợi ý Wiki · chậu mai của ông Bảy · 5 nhân vật, 7 chương · phiên bản + nhóm + gợi ý theo lô · số liệu cần | [html](bang/A6-Mo-phong-goi-y.dc.html) | [md](van-ban/A6-Mo-phong-goi-y.md) (75 dòng) |
 | A7 | A7 · Duyệt Wiki sau Chương · chậu cây vỡ ở Chương 20 · xuất hiện theo cảnh, hồ sơ mới, cập nhật, mệnh đề dùng chung, man | [html](bang/A7-Duyet-Wiki-sau-chuong.dc.html) | [md](van-ban/A7-Duyet-Wiki-sau-chuong.md) (80 dòng) |
 | A8 | A8 · Mệnh đề không cần AI · chậu cây Ch.20–22, phù thủy, Đồ ma lệnh · danh sách và bộ lọc, lượt, ngụ ý, hai tầng, lồng, | [html](bang/A8-Menh-de.dc.html) | [md](van-ban/A8-Menh-de.md) (147 dòng) |
@@ -140,11 +151,13 @@ Canvas phiên bản `1796777652-0773`. Bản sao `bang/A0-Trang-tong.dc.html` ch
 | A19 ⚙ | A19 · Khung cửa sổ riêng và sự cố (09/12) · thanh khung 36 px; P-B16 ba đường đóng, năm màn; P-B17 mở lần hai; màn Chưa mở kho; tham số `[cua_so]` | [html](bang/A19-Khung-cua-so-va-su-co.dc.html) | [md](van-ban/A19-Khung-cua-so-va-su-co.md) (187 dòng) |
 | A20 ⚙ | A20 · Lưu trữ, xóa và khôi phục · gộp T09 + T13 theo khuôn bảng A: năm bản thử (Quyển và Lưu trữ, hồ sơ đang dùng, neo cần gắn lại, mở lại sau tắt đột ngột, hoàn tác cấu trúc) | [html](bang/A20-Luu-tru-xoa-khoi-phuc.dc.html) | [md](van-ban/A20-Luu-tru-xoa-khoi-phuc.md) (408 dòng) |
 | A21 ⚙ | A21 · Cấu trúc Truyện · làm lại T10 theo khuôn bảng A: bốn bản thử (trang Quyển, trang Truyện, bản thảo, Kho ảnh) | [html](bang/A21-Cau-truc-Truyen.dc.html) | [md](van-ban/A21-Cau-truc-Truyen.md) (277 dòng) |
-| A22 ⚙ | A22 · Công cụ, Cài đặt và mặc định cho Truyện mới · gộp T11 + T12 theo khuôn bảng A: ba bản thử (một danh sách công cụ cho mọi lối vào, Cài đặt › Soạn thảo có Mặc định cho Truyện mới, Cài đặt của Truyện) | [html](bang/A22-Cong-cu-va-Cai-dat.dc.html) | [md](van-ban/A22-Cong-cu-va-Cai-dat.md) (415 dòng) |
+| A22 ⚙ | A22 · Công cụ, Cài đặt và mặc định cho Truyện mới · gộp T11 + T12 theo khuôn bảng A: ba bản thử (một danh sách công cụ cho mọi lối vào, Cài đặt › Soạn thảo có Mặc định cho Truyện mới, Cài đặt của Truyện) · đã ghép vào A0 22/12 | [html](bang/A22-Cong-cu-va-Cai-dat.dc.html) | [md](van-ban/A22-Cong-cu-va-Cai-dat.md) (415 dòng) |
 | A23 ⚙ | A23 · Wiki và Mệnh đề trong Soạn thảo · gộp T14 + T15 theo khuôn bảng A: bốn bản thử (neo và Duyệt Wiki, rà cặp, soạn hồ sơ, tab Mệnh đề) | [html](bang/A23-Wiki-va-Menh-de.dc.html) | [md](van-ban/A23-Wiki-va-Menh-de.md) (317 dòng) |
 | A24 ⚙ | A24 · Bảng lệnh, cửa sổ, phiên bản và nhánh · gộp T16 + T20 theo khuôn bảng A: bốn bản thử (Bảng lệnh, cột Phiên bản, khung Phụ và tab, bản đồ phiên bản) | [html](bang/A24-Lenh-cua-so-phien-ban.dc.html) | [md](van-ban/A24-Lenh-cua-so-phien-ban.md) (304 dòng) |
 | A25 ⚙ | A25 · Timeline và thời gian · làm lại T17 theo khuôn bảng A: năm bản thử (tab Timeline, cảnh ở nơi viết, Timeline độc lập và đổi lịch, Wiki × Timeline, trục nhiều mạch) | [html](bang/A25-Timeline-va-thoi-gian.dc.html) | [md](van-ban/A25-Timeline-va-thoi-gian.md) (324 dòng) |
 | A26 ⚙ | A26 · Cần xử lý, Ý tưởng, Tiến độ và Hành trình viết · gộp T18 + T19 theo khuôn bảng A: ba bản thử (Thư viện, Soạn thảo, Vào Cần xử lý) | [html](bang/A26-Theo-doi-quanh-Truyen.dc.html) | [md](van-ban/A26-Theo-doi-quanh-Truyen.md) (500 dòng) |
+| A27 ⚙ | A27 · Mục tiêu theo kỳ · màn mới 22/12 theo P-M29: Hành trình viết › Xem › Mục tiêu, đổi chỉ tiêu, tạm dừng, ô ngày bảy cách hiện | [html](bang/A27-Muc-tieu-theo-ky.dc.html) | [md](van-ban/A27-Muc-tieu-theo-ky.md) (210 dòng) |
+| A28 ⚙ | A28 · Thuật ngữ bản dịch · màn mới 22/12 theo P-M30: bảng theo cặp ngôn ngữ, Đề xuất / Đã duyệt / Từ chối, gắn hồ sơ Wiki, tên lệch Wiki | [html](bang/A28-Thuat-ngu-ban-dich.dc.html) | [md](van-ban/A28-Thuat-ngu-ban-dich.md) (191 dòng) |
 | B4 ⚙ | B4 · Cài đặt › Dữ liệu (P-T05, gộp A20) · kho, sao lưu, phục hồi Toàn Thư viện, nhập gói và mục trùng, xuất Markdown, việc nền, bảng lỗi, đối chiếu | [html](bang/B4-Cai-dat.dc.html) | [md](van-ban/B4-Cai-dat.md) (322 dòng) |
 | B5 ⚙ | B5 · Tìm toàn kho (P-T06) · Cơ bản và Nâng cao, kết quả theo Đoạn, Chương, Quyển có mẫu số, hồ sơ Wiki theo tên và bí danh, xem nhanh, đích khi mở theo P-C15 · đã ghép vào trang Tìm kiếm của A0 | [html](bang/B5-Tim-toan-kho.dc.html) | [md](van-ban/B5-Tim-toan-kho.md) (181 dòng) |
 
@@ -152,7 +165,7 @@ Canvas phiên bản `1796777652-0773`. Bản sao `bang/A0-Trang-tong.dc.html` ch
 
 | Mã | Nội dung | HTML | Văn bản |
 |---|---|---|---|
-| A1.0 ⚙ | A1.0 · Mục lục · 6 trang, 63 bảng; các đầu mục trong từng trang (cập nhật 21/12) | [html](bang/A1-0-Muc-luc.dc.html) | [md](van-ban/A1-0-Muc-luc.md) (65 dòng) |
+| A1.0 ⚙ | A1.0 · Mục lục · 6 trang, 65 bảng; các đầu mục trong từng trang (cập nhật 22/12) | [html](bang/A1-0-Muc-luc.dc.html) | [md](van-ban/A1-0-Muc-luc.md) (65 dòng) |
 | A1.1 | A1.1 · Nền tảng chung · token màu 5 chủ đề, navbar, thanh trạng thái, 6 loại điều khiển, khối và thẻ thu gọn được | [html](bang/A1-1-Nen-tang-chung.dc.html) | [md](van-ban/A1-1-Nen-tang-chung.md) (157 dòng) |
 | A3 | A3 · Form nhập liệu · ba tầng (phải điền · đoán sẵn · tùy chọn), bộ icon dùng chung, thành phần mới, 23 form (bản đầu A2 | [html](bang/A3-Form-thiet-ke-lai.dc.html) | [md](van-ban/A3-Form-thiet-ke-lai.md) (612 dòng) |
 | A4 | A4 · Bộ icon gắn mục · 106 icon, 9 nhóm cho Timeline, Wiki, Ý tưởng · bảng chọn F27 · quy tắc | [html](bang/A4-Bo-icon.dc.html) | [md](van-ban/A4-Bo-icon.md) (163 dòng) |
@@ -176,7 +189,7 @@ Canvas phiên bản `1796777652-0773`. Bản sao `bang/A0-Trang-tong.dc.html` ch
 | F2 ⚙ | F2 · Luồng thao tác chức năng · 79 chức năng, đường vào từng bước, hướng sửa | [html](bang/F2-Luong-thao-tac.dc.html) | [md](van-ban/F2-Luong-thao-tac.md) (31 dòng) |
 | F3 ⚙ | F3 · Ma trận tạo, xem, sửa, xóa · 24 loại dữ liệu, thao tác còn thiếu và nơi đã thiết kế | [html](bang/F3-Ma-tran-CRUD.dc.html) | [md](van-ban/F3-Ma-tran-CRUD.md) (35 dòng) |
 | F4 ⚙ | F4 · Mật độ màn hình · 44 màn A0 và 16 khung mẫu, đo lại 17/12 trên bộ chạy canvas: 4 Ngợp, 20 Dày, 20 Thoáng | [html](bang/F4-Mat-do-man-hinh.dc.html) | [md](van-ban/F4-Mat-do-man-hinh.md) (54 dòng) |
-| F5 ⚙ | F5 · Nhóm việc · 159 việc (18 xong), 33 mục Chưa có; mỗi việc ghi Đã có (bảng, trang, mục), Thiếu (loại phần thiếu), Cần làm · rà soát 17/12, số đo theo F4 đo lại 17/12 | [html](bang/F5-Nhom-viec.dc.html) | [md](van-ban/F5-Nhom-viec.md) (282 dòng) |
+| F5 ⚙ | F5 · Nhóm việc · 159 việc (37 xong), 8 mục Chưa có; mỗi việc ghi Đã có (bảng, trang, mục), Thiếu (loại phần thiếu), Cần | [html](bang/F5-Nhom-viec.dc.html) | [md](van-ban/F5-Nhom-viec.md) (282 dòng) |
 | F6 ⚙ | F6 · Phần chạm dữ liệu · đối chiếu tài liệu; mọi mục đã có quy tắc trong tài liệu, 9 mục chưa vẽ theo dõi ở F5 | [html](bang/F6-Du-lieu-chua-thiet-ke.dc.html) | [md](van-ban/F6-Du-lieu-chua-thiet-ke.md) (39 dòng) |
 | F7 ⚙ | F7 · Xóa Quyển, lưu trữ Quyển, gộp hồ sơ, chuyển kho · quyết định 02/12 | [html](bang/F7-Xoa-Quyen-gop-ho-so.dc.html) | [md](van-ban/F7-Xoa-Quyen-gop-ho-so.md) (201 dòng) |
 | F8 ⚙ | F8 · Các ca dữ liệu còn lại · đánh số theo loại Chương, xóa Chương, gỡ quan hệ, bỏ lịch, nhập tệp | [html](bang/F8-Ca-du-lieu-con-lai.dc.html) | [md](van-ban/F8-Ca-du-lieu-con-lai.md) (123 dòng) |

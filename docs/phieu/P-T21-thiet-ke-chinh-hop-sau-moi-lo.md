@@ -38,16 +38,16 @@ Khép lượt chỉnh hợp thiết kế: vẽ hai màn mà lõi đã có nhưng
 
 ## Việc còn lại
 
-1. **Vẽ màn Mục tiêu theo kỳ** (Hành trình viết, A26 §2 và phần đặc tả Hành trình viết). Hợp đồng ở [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md), mục Hợp đồng. Màn phải có:
+1. **Đã vẽ 22/12 ở A27.** **Vẽ màn Mục tiêu theo kỳ** (Hành trình viết, A26 §2 và phần đặc tả Hành trình viết). Hợp đồng ở [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md), mục Hợp đồng. Màn phải có:
    - tạo mục tiêu: đo theo chữ, phút, phiên hoặc Chương; kỳ ngày, tuần, tháng; phạm vi mọi Truyện, một Truyện hoặc một Quyển (Quyển chỉ đo được theo Chương); không có kỳ tùy chọn;
    - đổi chỉ tiêu: hiệu lực từ đầu kỳ kế tiếp (mặc định) hoặc từ ngày chọn; chỉ một lần đổi đang chờ;
    - Tạm dừng, Tiếp tục; các trạng thái ngày «Tạm dừng», «Tạm dừng do tắt theo dõi», «Một phần chưa đo», «Chưa có dữ liệu»: không trạng thái nào vẽ như trượt;
    - hai mục tiêu khác kỳ hoặc khác đơn vị hiện tách nhau, luôn ghi kỳ và đơn vị (09 M8 §5).
-2. **Vẽ màn Thuật ngữ bản dịch** (Đối chiếu bản dịch, A26 §2). Hợp đồng ở [P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md), mục Hợp đồng. Màn phải có:
+2. **Đã vẽ 22/12 ở A28.** **Vẽ màn Thuật ngữ bản dịch** (Đối chiếu bản dịch, A26 §2). Hợp đồng ở [P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md), mục Hợp đồng. Màn phải có:
    - danh sách thuật ngữ theo cặp ngôn ngữ, lọc theo ba trạng thái: đề xuất, đã duyệt, từ chối; mục mới luôn là đề xuất;
    - thêm, sửa, duyệt, từ chối; gắn hồ sơ Wiki;
    - tên duyệt lệch tên trên Wiki thì hiện cả hai; thiếu tên đích thì hiện tên gốc kèm «chưa có tên đích»; không chép ngược về Wiki.
-3. Ghép A22 vào A0 (F5 N3) bằng các lần sửa nhỏ theo neo chữ (`edit_version`), không mở hay gửi lại cả A0.
+3. **Đã làm 22/12** (canvas `1797929531-adb1`). Ghép A22 vào A0 (F5 N3) bằng các lần sửa nhỏ theo neo chữ (`edit_version`), không mở hay gửi lại cả A0.
 4. Thêm vào B4 các thiết lập mới của #96, #98, #99.
 5. Đo mật độ (F4) cho A20–A26 và hai màn mới; F1, F2 thêm hàng cho hai màn mới; F3, F6 thêm các ô ghi ở `vb/P-doi-chieu-F-1812.md`, trừ ô đã có.
 6. A8 (dòng 14 và 74 bản chép) và F27 còn ghi ô Mệnh đề ở cột công cụ: đổi theo quyết định 18/12 (＋ tab › Mệnh đề; cảnh báo ở cột Kiểm tra).
@@ -81,10 +81,10 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 ## Tiến độ
 
 - [x] Chỉnh hợp bảng T và năm mẫu thành A20–A26, chép về repo (#560)
-- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; đăng ký hai màn mới ở tra cứu §D
-- [ ] Màn Mục tiêu theo kỳ
-- [ ] Màn Thuật ngữ bản dịch
-- [ ] Mục 3–8 của Việc còn lại
+- [x] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; đăng ký hai màn mới ở tra cứu §D (#576)
+- [x] Màn Mục tiêu theo kỳ (A27, #571)
+- [x] Màn Thuật ngữ bản dịch (A28, #571)
+- [ ] Mục 3–8 của Việc còn lại (mục 3 đã làm ở canvas `1797929531-adb1`, xem Bàn giao)
 - [ ] Cập nhật F1, F2, F4, F5; chép về repo; Bàn giao
 
 ## Nghiệm thu
@@ -100,6 +100,10 @@ Màn mới ngoài hai màn ở Việc còn lại. Phạm vi mục tiêu theo Ch�
 
 ## Bàn giao
 
-- **Đã đọc** (điền khi làm)
-- **Đã xong** #560 (22/12): xem mục Mục tiêu; bản chép khớp canvas `1797928071-7cbb`, 63 bảng.
-- **Còn mở** Tám mục ở Việc còn lại.
+- **Đã đọc** `thiet-ke-man.md` 9–204; P-M29, P-M30 mục Mục tiêu và Hợp đồng; 09 M8 (1081–1213), M10 §4; DDL `m08_journey/0001`, `m10_tr/0001` (`tr_terms`); `lenh_nen_v0.toml` (không có lệnh mục tiêu, thuật ngữ); `vb/A26` mục 2 và §4.
+- **Đã xong** #560 (22/12, bản `1797928071-7cbb`). Mục 1, 2 (#571, bản `1797934975-45c6`): A27 Mục tiêu theo kỳ, A28 Thuật ngữ bản dịch theo khuôn bảng A, mỗi bảng có bản thử, Đặc tả màn chín phần, bảng dữ liệu, Nguyên tắc, Lối vào và Luồng ghép vào A0, Bảng tương tác, số đo, ca kiểm. Mục 3 (bản `1797929531-adb1`): ghép A22 vào A0, nhưng **gửi lại cả tệp A0** thay vì sửa theo neo (§8.3); canvas khớp bản giữ trước khi gửi nên không ghi đè sửa đổi nào. A1.2 #109, #110; A1.0 thêm A27, A28; F5 lượt 15.
+- **Thành phần mới** (§D, #576): thẻ mục tiêu theo kỳ và ô ngày; bảng thuật ngữ theo cặp ngôn ngữ.
+- **Phím mới** Không có.
+- **Số đo** Mục tiêu 24 điều khiển · ~1.150 ký tự; Thuật ngữ 22 · ~760; các hộp ≤ 9 điều khiển; đều Thoáng (ước trên bản thử).
+- **Cần chốt** Tên lệnh của mục tiêu và thuật ngữ; kỳ đầu khi tạo giữa tuần, tháng; `done`; bỏ lịch hẹn; sửa thuật ngữ đã duyệt; đưa Từ chối về Đề xuất; trùng tên gốc; nguồn cặp ngôn ngữ (mục 7 của A27, A28).
+- **Còn mở** Mục 4–8; F1, F2, F4, F5 cho A27, A28; ghép A27, A28 vào A0; chưa xem canvas bằng mắt.
