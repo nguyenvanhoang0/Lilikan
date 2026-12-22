@@ -203,6 +203,7 @@ mod format_cases;
 mod scope_cases;
 
 mod review {
+    mod a54;
     use rusqlite::{OptionalExtension, params};
 
     use super::*;
