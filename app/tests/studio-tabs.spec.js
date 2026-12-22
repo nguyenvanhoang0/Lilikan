@@ -38,6 +38,33 @@ async function setAreaWidth(page, width) {
   await expect
     .poll(() => area.evaluate((node) => node.clientWidth))
     .toBe(width);
+  // Bố cục tính lại sau `ResizeObserver`, chậm hơn bề rộng của vùng. Lề hai bên bằng nhau nghĩa là đã xong;
+  // bấm phím sớm hơn thì thao tác rơi vào bố cục cũ.
+  await expect
+    .poll(() =>
+      area.evaluate((node) => {
+        const rects = [...node.querySelectorAll("[data-cell]")].map((item) =>
+          item.getBoundingClientRect(),
+        );
+        const { left, right } = node.getBoundingClientRect();
+        const before = Math.min(...rects.map((rect) => rect.left)) - left;
+        const after = right - Math.max(...rects.map((rect) => rect.right));
+        return Math.abs(before - after);
+      }),
+    )
+    .toBeLessThanOrEqual(0.5);
+}
+
+// Thân khung chỉ cuộn được sau khi bố cục thấp lại theo cửa sổ, nên đặt lại tới khi nhận.
+async function scrollBody(body, top) {
+  await expect
+    .poll(() =>
+      body.evaluate((node, value) => {
+        node.scrollTop = value;
+        return node.scrollTop;
+      }, top),
+    )
+    .toBe(top);
 }
 
 async function pickLayout(page, name) {
@@ -442,7 +469,7 @@ test("undo_and_scroll_survive_switching_tabs", async ({ page }) => {
   await page.keyboard.type(" Nước lên.");
   await expect(text).toContainText("Nước lên.");
   const body = cell(page, 0).locator("[data-frame-body]");
-  await body.evaluate((node) => (node.scrollTop = 60));
+  await scrollBody(body, 60);
   await page.getByRole("button", { name: "Tab mới" }).click();
   await page.getByRole("menuitem", { name: "Timeline" }).click();
   await expect(text).toBeHidden();
@@ -464,7 +491,7 @@ test("swap_keeps_roles_scroll_and_undo", async ({ page }) => {
   const body = page
     .getByRole("region", { name: /Chương 12/ })
     .locator("[data-frame-body]");
-  await body.evaluate((node) => (node.scrollTop = 40));
+  await scrollBody(body, 40);
   await cell(page, 1)
     .getByRole("button", { name: /^Đổi chỗ/ })
     .click();
