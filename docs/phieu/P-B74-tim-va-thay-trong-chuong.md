@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `StudioPage.svelte`, `app/src/lib/editor/`; [P-B75](P-B75-thanh-dinh-dang-va-chen-ky-hieu.md) (cùng đầu trang).
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 22/12 theo mô phỏng [#564](https://github.com/nguyenvanhoang0/Lilikan/pull/564), chủ dự án đồng ý 16:25.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3) · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3) · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — (trình soạn P-B04, P-B25 đã gộp); **Mở khóa** [P-B83](P-B83-bang-lenh-va-mo-nhanh.md) gọi lệnh này sau khi nối
 
 ## Mục lục đọc
@@ -75,7 +75,7 @@ Chương có 3 chỗ «Ông Sáu», 1 chỗ «ông Sáu». Ctrl+H, gõ «ông s�
 
 - Hình theo `docs/thiet-ke/bang/A0-Trang-tong.dc.html`, khối «Tìm trong tài liệu»: ô tìm, ô đếm, ‹ ›, menu «⋯», «Thay…» mở hàng thay.
 - **Ô đếm** theo bản sao: «1 / 4 kết quả trong ‹tên Chương›»; ô tìm trống thì «Nhập chữ cần tìm»; không có thì «Không có kết quả trong ‹tên Chương›». Bảng ca chỉ ghi phần số.
-- **Phím:** Ctrl+F mở tìm, Ctrl+H mở kèm hàng thay; Enter và Shift+Enter đi tới, lùi, quay vòng ở hai đầu; Esc đóng và đặt con trỏ ở đầu chỗ khớp đang xem. Có vùng chọn trên một đoạn thì điền sẵn vào ô tìm.
+- **Phím:** Ctrl+F mở tìm, Ctrl+H mở kèm hàng thay; Enter và Shift+Enter đi tới, lùi, quay vòng ở hai đầu; Esc khi focus ở trong thanh thì đóng và đặt con trỏ ở đầu chỗ khớp đang xem; focus ở vùng viết thì Esc không đóng thanh, không dời con trỏ; menu «⋯» hay hộp hỏi đang mở thì Esc đóng lớp đó trước (chốt 22/12 18:40). Có vùng chọn trên một đoạn thì điền sẵn vào ô tìm.
 - **«Phân biệt hoa thường»** (Alt+C) là mục bật tắt trong menu «⋯» «Tùy chọn tìm», tắt sẵn, như bản sao. «Chỉ khớp cả từ» của bản sao không làm ở phiếu này: bỏ mục đó, ghi ở «Chỗ lệch bản sao».
 - «Thay tất cả…» luôn hỏi: số chỗ và số chỗ khác hoa thường. Một chỗ là khác hoa thường khi **grapheme đầu** của khoảng khớp khác hoa thường với grapheme đầu của ô tìm: ô «ông sáu» gặp «Ông Sáu» thì tính, gặp «ông Sáu» thì không. Mục đích là báo chỗ mất chữ hoa đầu câu, đầu tên.
 - Mỗi lượt thay đi qua đường sửa thường của trình soạn để tự lưu và đếm tiếng nhận đúng. Dấu thao tác không theo phím bấm trước đó: chữ thay khác rỗng là `typing`, rỗng là `delete`; không thêm loại mới. Lệnh thay tự kiểm trình soạn còn sửa được, vì gọi bằng mã vẫn đổi được Doc chỉ đọc. Không thêm thư viện.
@@ -98,7 +98,7 @@ Chương có 3 chỗ «Ông Sáu», 1 chỗ «ông Sáu». Ctrl+H, gõ «ông s�
 - [x] Ca ở Mục tiêu và 20 ca của Bảng ca, phần so khớp thử bằng Node, phần trình soạn bằng Playwright.
 - [x] Sau thay tất cả và tự lưu, mở lại Chương: đúng chữ, ID các đoạn không đổi.
 - [x] Đóng thanh thì không còn chữ nào bị tô; nội dung lưu không chứa dấu vết tô.
-- [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm` ở `docs/quy-trinh/phien-code.md` mục 4 và bộ thử Node, Playwright của `app/` đạt; CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm` ở `docs/quy-trinh/phien-code.md` mục 4 và bộ thử Node, Playwright của `app/` đạt; CI xanh. (PR #572, duyệt Đạt vòng 1, CI 5/5 sau một lần chạy lại Windows, gộp `513510b` 22/12)
 - [ ] **Người kiểm:** gõ Telex và VNI trong ô tìm trên Windows, Ctrl+F và Ctrl+H mở đúng thanh của Lilikan, thay một tên trong Chương thật. (chờ người kiểm)
 
 ## Không làm
@@ -124,6 +124,8 @@ Tìm toàn kho; tìm không dấu trong Chương; «Chỉ khớp cả từ»; l�
 - **Còn mở:** P-B63 (#570) cũng sửa `StudioPage.svelte`; PR gộp sau trộn lại chỗ gắn thanh và phím. Một dòng ở nợ hình.
 - **Tiêu hao:** % hạn mức không đọc được từ phiên; 1 phiên (kế hoạch và mã); ngữ cảnh cao nhất chưa đo được, ước khoảng 150k.
 
-**Câu hỏi cho chủ dự án:**
-1. Esc chỉ đóng thanh khi focus ở trong thanh. Đang ở vùng viết (như sau «Thay tất cả») thì Esc không đóng, để không dời con trỏ đang viết. Đồng ý không?
-2. Chữ thay có ký tự điều khiển thì ô thay viền đỏ và nút không làm gì, chưa có câu báo. Có cần câu báo không?
+**Câu hỏi cho chủ dự án:** đã chốt 22/12 18:40.
+1. Esc: giữ như đã làm, ghi ở Hợp đồng.
+2. Chữ thay có ký tự không hợp lệ: thêm câu «Chữ thay chứa ký tự không hợp lệ.» dưới ô, nối bằng `aria-describedby`; làm ở lượt bổ sung.
+
+**Để lượt bổ sung** (Nên sửa của vòng 1): Ctrl+A rồi Ctrl+F trong Chương một đoạn phải điền sẵn ô tìm; Ctrl+Y, Ctrl+Shift+Z chạy được khi focus ở nút Thay; không có kết quả thì hai nút thay mờ hoặc báo «Không có kết quả để thay»; ca giao diện cho chuỗi hoàn tác hai bước của ca 18; câu báo ở mục 2 trên.
