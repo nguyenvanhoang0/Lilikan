@@ -38,7 +38,9 @@ impl WikiProvider<Connection> for Wiki {
             profiles: self
                 .cards
                 .iter()
-                .filter(|c| r.ids.contains(&c.id))
+                .filter(|c| {
+                    r.ids.contains(&c.id) || c.redirected_from.is_some_and(|x| r.ids.contains(&x))
+                })
                 .cloned()
                 .collect(),
             missing: vec![],
@@ -229,6 +231,97 @@ fn filters_profiles_before_building_items() {
             assert!(open_export(tx, frozen)?.contains("Hanh"));
             r.doc_id = f.en_doc;
             assert_eq!(preview(tx, &w, &r).unwrap_err().code, "notfound.object");
+            Ok(())
+        })
+        .unwrap();
+}
+
+// Nghiệm thu P-M30 B: cùng tên đã duyệt qua cả hai đường chọn sau gộp.
+#[test]
+fn p_m30_merged_name() {
+    let (f, mut w, mut r) = setup();
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            let x = w.cards.remove(0).id;
+            let y = w.cards[0].id;
+            let id = save_term(tx, f.story_id, None, &term(Some(x), "Hanh"))?;
+            review_term(tx, f.story_id, id, true)?;
+            w.cards[0].redirected_from = Some(x);
+            w.cards[0].names.push(Name {
+                text: "Hannah".into(),
+                language_tag: "en".into(),
+                role: NameRole::Translated,
+            });
+            r.items = vec![Choice::Profile(y), Choice::Term(id)];
+            let p = preview(tx, &w, &r)?;
+            assert_eq!(p.items[1].snapshot["text"], "Hanh");
+            assert!(p.alternatives[&y].contains(&"Hannah".into()));
+            let md = open_export(tx, export(tx, &w, &p, 1)?)?;
+            assert_eq!(md.matches("Hanh").count(), 2);
+            assert!(!md.contains("Hannah"));
+            w.cards[0].lifecycle = Lifecycle::Archived;
+            assert_eq!(preview(tx, &w, &r)?.items.len(), 1);
+            w.cards.clear();
+            assert_eq!(preview(tx, &w, &r)?.items.len(), 1);
+            Ok(())
+        })
+        .unwrap();
+}
+
+#[test]
+fn p_m30_basic_allows_packages_only() {
+    let (f, w, r) = setup();
+    f.set_level(ModuleLevel::Basic);
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            assert_eq!(
+                save_term(tx, f.story_id, None, &term(None, "X"))
+                    .unwrap_err()
+                    .code,
+                "module.off"
+            );
+            let p = preview(tx, &w, &r)?;
+            export(tx, &w, &p, 1)?;
+            Ok(())
+        })
+        .unwrap();
+}
+
+// Nghiệm thu P-M30: kiểm lại đủ bốn mảng, xen kẽ hai mục không có nguồn.
+#[test]
+fn p_m30_interleaved_sources() {
+    use crate::foundation::n1_vault::package::RestoreCodec;
+    let (f, w, r) = setup();
+    let scene = Uuid::new_v4();
+    let id = Uuid::new_v4();
+    let entry = |position: i64, kind: &str, source: Option<(Uuid, &str)>| {
+        json!({
+        "position":position,"item_kind":kind,"source_id":source.map(|s|s.0),
+        "source_kind":source.map(|s|s.1),"approved_snapshot":json!({"text":kind}).to_string()
+        })
+    };
+    let records = [json!({
+    "id":id,"kind":"tr_context_package","codec_version":1,
+    "context_id":r.context_id.0,"doc_id":r.doc_id.0,"revision_id":r.revision_id,
+    "recipient":"A","created_utc_ms":1,"exported_utc_ms":2,
+    "reveal_limit":json!({"doc_id":r.doc_id.0,"revision_id":r.revision_id,"target_lang":"en"}).to_string(),
+    "doc_items":[entry(0,"excerpt",Some((r.doc_id.0,"doc")))],
+    "profile_items":[entry(2,"profile",Some((w.cards[0].id,"wiki_profile")))],
+    "scene_items":[entry(4,"scene_note",Some((scene,"tl_scene")))],
+    "other_items":[entry(1,"free",None),entry(3,"term",None)]
+    })];
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+ "INSERT INTO objects(object_id,kind,owner_part,owner_scope_id,created_utc_ms,updated_utc_ms)
+ VALUES(?1,'tl_scene','m04_tl',?2,1,1)",
+ params![scene.as_bytes(),f.story_id.to_bytes()])?;
+            TrPackageCodec.load(tx, &records)?;
+            TrPackageCodec.verify(tx, &records)?;
+            let md = open_export(tx, id)?;
+            let positions =
+                ["excerpt", "free", "profile", "term", "scene_note"].map(|s| md.find(s).unwrap());
+            assert!(positions.is_sorted());
             Ok(())
         })
         .unwrap();

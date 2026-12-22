@@ -193,6 +193,8 @@ pub fn preview(
             snapshot: json!({"text":text,"range":r.range}),
         }],
     };
+    // Hồ sơ gốc của thuật ngữ có thể đã gộp. Tra mỗi ID một lần trong ảnh đọc.
+    let mut destinations = BTreeMap::new();
     for choice in &r.items {
         let item = match choice {
             Choice::Free(text) => Item {
@@ -228,18 +230,29 @@ pub fn preview(
                 let Some(card) = active(db, w, *id, &mut p.wiki_off)? else {
                     continue;
                 };
-                let mut names = approved
-                    .iter()
-                    .filter(|t| t.input.profile_id == Some(card.id))
-                    .map(|t| t.input.target_text.clone())
-                    .chain(
-                        card.names
-                            .iter()
-                            .filter(|n| {
-                                n.language_tag == r.target_lang && n.role == NameRole::Translated
-                            })
-                            .map(|n| n.text.clone()),
-                    );
+                let mut translations = Vec::new();
+                for term in &approved {
+                    let Some(id) = term.input.profile_id else {
+                        continue;
+                    };
+                    let target = match destinations.entry(id) {
+                        std::collections::btree_map::Entry::Occupied(e) => *e.get(),
+                        std::collections::btree_map::Entry::Vacant(e) => {
+                            *e.insert(active(db, w, id, &mut p.wiki_off)?.map(|profile| profile.id))
+                        }
+                    };
+                    if target == Some(card.id) {
+                        translations.push(term.input.target_text.clone());
+                    }
+                }
+                let mut names = translations.into_iter().chain(
+                    card.names
+                        .iter()
+                        .filter(|n| {
+                            n.language_tag == r.target_lang && n.role == NameRole::Translated
+                        })
+                        .map(|n| n.text.clone()),
+                );
                 let first = names.next();
                 let missing = first.is_none();
                 let name = first.unwrap_or(card.title);

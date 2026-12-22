@@ -33,6 +33,7 @@ enum Extra {
         codec_version: u32,
         context_id: Uuid,
         doc_id: Uuid,
+        revision_id: Uuid,
         recipient: Option<String>,
         reveal_limit: String,
         created_utc_ms: i64,
@@ -47,9 +48,10 @@ enum Extra {
 fn invalid() -> AppError {
     unreadable("Invalid translation context record")
 }
-fn metadata(raw: &str) -> Result<Uuid, AppError> {
+fn metadata(raw: &str) -> Result<(Uuid, Uuid), AppError> {
     let value: Value = serde_json::from_str(raw).map_err(|_| invalid())?;
-    serde_json::from_value(value["doc_id"].clone()).map_err(|_| invalid())
+    serde_json::from_value(serde_json::json!([value["doc_id"], value["revision_id"]]))
+        .map_err(|_| invalid())
 }
 
 impl Extra {
@@ -245,11 +247,13 @@ fn read(db: &Connection, id: Uuid, term: bool) -> Result<Extra, AppError> {
             _ => other_items.push(item),
         }
     }
+    let (doc_id, revision_id) = metadata(&reveal_limit)?;
     Ok(Extra::Package {
         id,
         codec_version: TR_CODEC_VERSION,
         context_id,
-        doc_id: metadata(&reveal_limit)?,
+        doc_id,
+        revision_id,
         recipient,
         reveal_limit,
         created_utc_ms,
@@ -282,8 +286,22 @@ pub(super) fn capture(
 }
 
 fn parse(value: &Value) -> Result<Extra, AppError> {
-    let extra: Extra = serde_json::from_value(value.clone()).map_err(|_| invalid())?;
+    let mut extra: Extra = serde_json::from_value(value.clone()).map_err(|_| invalid())?;
     extra.check()?;
+    // N1 chỉ đổi tham chiếu khai ở tầng ngoài. Dùng cùng siêu dữ liệu khi nạp và kiểm lại.
+    if let Extra::Package {
+        doc_id,
+        revision_id,
+        reveal_limit,
+        ..
+    } = &mut extra
+        && metadata(reveal_limit)? != (*doc_id, *revision_id)
+    {
+        let mut meta: Value = serde_json::from_str(reveal_limit).map_err(|_| invalid())?;
+        meta["doc_id"] = Value::String(doc_id.to_string());
+        meta["revision_id"] = Value::String(revision_id.to_string());
+        *reveal_limit = meta.to_string();
+    }
     Ok(extra)
 }
 pub(super) fn validate(value: &Value) -> Result<(), AppError> {
@@ -335,7 +353,7 @@ pub(super) fn load(
         let mut rows = stmt.query([])?;
         let mut packages = vec![];
         while let Some(row) = rows.next()? {
-            if let Ok(doc) = metadata(&row.get::<_, String>(1)?)
+            if let Ok((doc, _)) = metadata(&row.get::<_, String>(1)?)
                 && ctx.takes_incoming(doc)
             {
                 packages.push(Uuid::from_bytes(row.get(0)?))

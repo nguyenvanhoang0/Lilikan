@@ -66,6 +66,8 @@ impl PackageCodec for TrPackageCodec {
         } else if record["kind"] == "tr_context_package" {
             &[
                 ("context_id", "context"),
+                ("doc_id", "doc"),
+                ("revision_id", "doc_revision"),
                 ("profile_items[].source_id", "wiki_profile"),
                 ("doc_items[].source_id", "doc"),
                 ("scene_items[].source_id", "tl_scene"),

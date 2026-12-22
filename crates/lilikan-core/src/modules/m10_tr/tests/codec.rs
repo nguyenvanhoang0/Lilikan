@@ -1831,15 +1831,31 @@ fn p_m30_restore_and_reimport() {
             Ok(())
         })
         .unwrap();
-    for (decision, word) in [
-        (ImportDecision::KeepLocal, "Local"),
-        (ImportDecision::TakeIncoming, "Heart Sword"),
+    for (decision, doc_choice, word, packages) in [
+        (
+            ImportDecision::KeepLocal,
+            ImportDecision::KeepLocal,
+            "Local",
+            2,
+        ),
+        (
+            ImportDecision::TakeIncoming,
+            ImportDecision::KeepLocal,
+            "Heart Sword",
+            2,
+        ),
+        (
+            ImportDecision::KeepLocal,
+            ImportDecision::TakeIncoming,
+            "Heart Sword",
+            1,
+        ),
     ] {
         import_with_m10(
             &f.vault,
             &path,
             &ImportRequest {
-                decisions: [(scope, decision), (doc, decision)].into(),
+                decisions: [(scope, decision), (doc, doc_choice)].into(),
                 ..Default::default()
             },
         )
@@ -1852,10 +1868,47 @@ fn p_m30_restore_and_reimport() {
                 assert_eq!(
                     db.query_row("SELECT count(*) FROM tr_context_packages", [], |r| r
                         .get::<_, i64>(0))?,
-                    i64::try_from(count).unwrap()
+                    packages
                 );
                 Ok(())
             })
             .unwrap();
     }
+
+    import_with_m10(
+        &f.vault,
+        &path,
+        &ImportRequest {
+            decisions: [(doc, ImportDecision::Copy)].into(),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    f.vault
+        .read(DbFile::Workspace, |db| {
+            let mut stmt = db.prepare(
+                "SELECT package_id,reveal_limit,source_id FROM tr_context_packages
+ JOIN tr_context_items USING(package_id) WHERE item_kind='excerpt'",
+            )?;
+            let mut rows = stmt.query([])?;
+            let mut seen = vec![];
+            while let Some(row) = rows.next()? {
+                let original = Uuid::from_bytes(row.get(0)?) == package;
+                let meta: Value = serde_json::from_str(&row.get::<_, String>(1)?).unwrap();
+                let d = Uuid::from_bytes(row.get(2)?);
+                let revision: Uuid = serde_json::from_value(meta["revision_id"].clone()).unwrap();
+                assert_eq!(meta["doc_id"], json!(d));
+                assert_eq!(d == doc, original);
+                assert_eq!(revision == rev, original);
+                assert!(
+                    db.prepare("SELECT 1 FROM doc_revisions WHERE doc_id=?1 AND revision_id=?2")?
+                        .exists(params![d.as_bytes(), revision.as_bytes()])?
+                );
+                seen.push(original);
+            }
+            seen.sort();
+            assert_eq!(seen, [false, true]);
+            Ok(())
+        })
+        .unwrap();
 }
