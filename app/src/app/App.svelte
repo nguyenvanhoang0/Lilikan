@@ -73,14 +73,21 @@
     commands: WritingCommands;
     searchCommands: SearchCommands | null;
     backupSample?: BackupSample;
+    pickExportFolder?: () => Promise<string | null>;
     // `location.hash` lúc mở app; sau đó tuyến đổi theo sự kiện hashchange.
     initialHash: string;
     // Ba nút và tiêu đề của dải khung riêng (P-B23).
     frame: WindowFrame;
   }
 
-  let { commands, searchCommands, backupSample, initialHash, frame }: Props =
-    $props();
+  let {
+    commands,
+    searchCommands,
+    backupSample,
+    pickExportFolder,
+    initialHash,
+    frame,
+  }: Props = $props();
 
   const shelfAdapter = libraryAdapter(untrack(() => commands));
   let shelfLoad = 0;
@@ -678,6 +685,7 @@
     {#key routeVersion}
       <StudioPage
         {commands}
+        pickExportFolder={pickExportFolder ?? pickVaultFolder}
         target={route.target}
         resume={startupResume}
         {searchOpening}

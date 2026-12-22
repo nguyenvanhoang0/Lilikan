@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 d1e2f46f421bf3acd993e706a4b95d5ddfa5d6c7f5a96a973db5c6b1d70cdc2a
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 4a7a8791d37411f4c847fc1c3b22a0ebeda18696bcfbdfd212466662964bffce
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 6ed73a0f2887300c757147f6a3b351ecf155aa0448ac01dbe614ea0d01fc1950
 
 import { invoke } from "@tauri-apps/api/core";
@@ -86,6 +86,8 @@ import type { VaultBackupNowReq } from "../../types/gen/VaultBackupNowReq";
 import type { VaultBackupNowRes } from "../../types/gen/VaultBackupNowRes";
 import type { VaultBackupRestoreReq } from "../../types/gen/VaultBackupRestoreReq";
 import type { VaultBackupRestoreRes } from "../../types/gen/VaultBackupRestoreRes";
+import type { VaultChapterMarkdownGetReq } from "../../types/gen/VaultChapterMarkdownGetReq";
+import type { VaultChapterMarkdownGetRes } from "../../types/gen/VaultChapterMarkdownGetRes";
 import type { VaultExportReq } from "../../types/gen/VaultExportReq";
 import type { VaultExportRes } from "../../types/gen/VaultExportRes";
 import type { VaultFolderRelinkReq } from "../../types/gen/VaultFolderRelinkReq";
@@ -239,8 +241,6 @@ type TlViewGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlViewGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultChapterMarkdownGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultChapterMarkdownGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreReq = unknown; // Chờ ts-rs sinh kiểu.

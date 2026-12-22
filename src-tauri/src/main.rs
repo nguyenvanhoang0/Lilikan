@@ -77,6 +77,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         backup::vault_rebuild_folder,
         jobs::vault_job_status,
         jobs::vault_job_cancel,
+        import_export::vault_chapter_markdown_get,
         import_export::vault_export,
         import_export::vault_import_preview,
         import_export::vault_import,
