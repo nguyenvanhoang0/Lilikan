@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** sao lưu và nhập gói có cảnh, lệnh Timeline (P-B43, chờ phiếu này), [P-M21](P-M21-timeline-phan-canh-co-neo.md).
 - **Bản sửa của** Không có. Sửa 19/12 theo [mô phỏng #411](https://github.com/nguyenvanhoang0/Lilikan/pull/411) (chủ dự án đồng ý 14:04): kiểm neo ở `load`, bản ghi tự đủ, ca 7 hai tầng mã lỗi, ca 8, `document_ids`, mục lục N1. Mở theo lượt kiểm 20:30 18/12 (🔴 sao lưu thất bại khi Truyện có cảnh: chưa có codec M4), chủ dự án đồng ý 22:23. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#445](https://github.com/nguyenvanhoang0/Lilikan/pull/445), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–11:30 (#409), chủ dự án đồng ý 18:51 (mục Chốt 20/12 tối). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo mô phỏng #490: hàng Có mặt gắn Chương thành bản ghi riêng; hàng Cần gắn lại đã xử lý không chèn lại. Sửa 21/12 theo mô phỏng #490 (nhóm 4): mục Chốt 21/12 ở Hợp đồng.
 
-- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** Nam349256
-- **Cần có trước** — ([P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) đã gộp 21/12 #480, [P-M34](P-M34-codec-goi-wiki.md) đã gộp 20/12 #399, [P-A44](P-A44-doi-tuong-ngoai-goi-khi-nap.md) đã gộp 20/12 #464, [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md) đã gộp, [P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-A32](P-A32-diem-noi-vong-doi-quyen.md) đã gộp); **Mở khóa** P-B43 (dự kiến)
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Cần có trước** — ([P-A55](P-A55-so-khop-truoc-nhap-va-id-nguon-khi-sao-chep.md) đã gộp #559, [P-A56](P-A56-kiem-neo-nguon-va-giu-ban-kho-cho-codec.md) đã gộp #583, [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) đã gộp 21/12 #480, [P-M34](P-M34-codec-goi-wiki.md) đã gộp 20/12 #399, [P-A44](P-A44-doi-tuong-ngoai-goi-khi-nap.md) đã gộp 20/12 #464, [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md) đã gộp, [P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-A32](P-A32-diem-noi-vong-doi-quyen.md) đã gộp); **Mở khóa** P-B43 (dự kiến)
 
 ## Mục lục đọc
 
@@ -14,13 +14,13 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M34-codec-goi-wiki.md` | Bất biến | 26–35 | 600 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 25–162 | 25–162 | 707 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 25–162 | 25–162 | 755 |
 | 3 | `docs/phat-trien/sqlite/workspace/m04_tl/0001_khoi_tao.sql` | dòng 1–137 | 1–137 | 781 |
-| 4 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 1–100 | 1–100 | 333 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 186–208 | 186–208 | 65 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/package/reader.rs` | dòng 128–148 | 128–148 | 46 |
+| 4 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 1–100 | 1–100 | 337 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 186–208 | 186–208 | 69 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/package/reader.rs` | dòng 128–148 | 128–148 | 43 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/payload.rs` | dòng 46–61 | 46–61 | 65 |
-| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 435–465 | 435–465 | 104 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 435–465 | 435–465 | 110 |
 | 9 | `docs/phat-trien/sqlite/workspace/m04_tl/0002_part_description.sql` | dòng 1–3 | 1–3 | 27 |
 | 10 | `crates/lilikan-core/src/modules/m04_tl/parts.rs` | dòng 1–100 | 1–100 | 353 |
 | 11 | `crates/lilikan-core/src/modules/m04_tl/parts/issues.rs` | dòng 1–58 | 1–58 | 209 |
@@ -100,11 +100,11 @@ MHT-02, MHT-05.
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [x] Ca đỏ theo Bảng ca
 - [x] Codec chụp, kiểm, nạp
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười chín ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [x] Mười chín ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -113,10 +113,11 @@ Ghi neo (N1 đã mang); lệnh Tauri; giao diện.
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 tiếp tục, 6/6 sửa góp ý, 11/11 mục phiếu, 1/1 Rust. Đọc thêm Bảng ca, Hợp đồng và Phạm vi của P-M35 để đối chiếu điều kiện #528. Tra N1 `package/{snapshot,reader,reader/identity}`, `rebuild/payload`, `import/{apply,apply/modules,parents,preview,reconcile,reconcile/children,resume}` để phân biệt kiểm tham chiếu, ánh xạ, giữ Doc và lỗi giao dịch. Tra bộ thử P-M34, P-A45, M4, N2 `review` và N3 `anchor` để dùng đúng điểm nối.
-- **Đã xong** `TimelineCodec` v1 cho hai registry. Bản ghi có `kind`, `id`, `codec_version`, `scope_id`, `scope_kind` và các cột nghiệp vụ. `tl_scene` chứa `parts`, `issues`, `mentions`. `tl_timeline`, `tl_scene_type` (UUID v5 theo phạm vi và mã), `tl_lane`, `tl_arc`, `tl_arc_member`, `tl_chapter_mention` theo cha Truyện hoặc Thư viện. Dùng `outside_volume_id`, `outside_chapter_id` cho đích ngoài gói. Chủ dự án cho phép bật uuid/v5 và cập nhật lockfile.
-- **Điều kiện 1** Kiểm Doc phụ thuộc qua nhắc tên, gói sai còn đúng hash, hai tầng lỗi và rollback, lô đảo thứ tự, Copy lồng, ba trường hợp Wiki. **Điều kiện 2** Kiểm giao dịch giữ Chương, nhập lặp, việc đã xử lý, Chương còn và vắng. Dùng hàm N2 của P-A47 sau khi kiểm khóa. Neo chỉ còn lost giữ mô tả, bỏ đúng vai và giữ một việc kể cả khi trùng số lần gắn.
-- **Kiểm** `cargo test -p lilikan-core --lib m04_tl::tests::exchange::round_one` trên mã 1e4d4d83 với bộ thử 8ea7bcf1 đỏ 5/6, nhập nguyên bản xanh. Đã chặn lane_kind rỗng hoặc ngoài [a-z0-9_].
-- **Còn mở** [Đề xuất N1 và ca đỏ](https://github.com/nguyenvanhoang0/Lilikan/pull/528#issuecomment-7908504665). A cần tách so nội dung trước nhập và hậu kiểm, báo xung đột tên Arc và cảnh. B cần ánh xạ Copy để cấp ID con. C cần kiểm cặp neo nguồn và bằng chứng giữ Doc trước hòa giải. Giữ PR nháp, chưa sửa N1. P-B43, P-B24 nối adapter.
-- **Tiêu hao** 3 phiên. Không có số đo % hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
-- **Câu hỏi cho chủ dự án** TL chốt phiếu và điểm nối N1 dùng chung cho A, B, C được không?
+- **Đã đọc** 12/12 bắt đầu, 5/5 tiếp tục, 6/6 sửa góp ý, 11/11 phiếu, 1/1 Rust. Đọc thêm Bảng ca, Hợp đồng, Phạm vi và quyết định TL #528. Tra N1 `package/{codecs,snapshot,reader}`, `rebuild/payload`, `import/{mod,apply,apply/modules,parents,preview,reconcile,reconcile/children,resume}` để đối chiếu thứ tự ghi, so khớp, quyết định và lỗi. Tra bộ thử N1, P-M34, M4, N2 `review` và N3 `anchor` để dùng điểm nối.
+- **Đã xong** `TimelineCodec` v1 chụp và nạp theo nhóm. Mỗi bản ghi có kind, id, codec_version, scope_id, scope_kind. `tl_scene` chứa parts, mentions và issues. `tl_timeline`, `tl_scene_type`, `tl_lane`, `tl_arc`, `tl_arc_member`, `tl_chapter_mention` theo Truyện hoặc Thư viện. ID loại cảnh là UUID v5 theo phạm vi và mã. Chủ dự án cho phép bật uuid/v5.
+- **Điều kiện 1** Kiểm hai Doc, gói đúng hash, rollback, hai tầng lỗi, lô đảo thứ tự, Copy lồng và ba loại đích Wiki. P-A55 tách so nội dung trước nhập khỏi hậu kiểm. Khi N1 xác nhận Copy, M4 cấp UUID v5 theo cảnh đích, loại khóa và ID con gốc. Mở lại kho và chạy lại cùng việc giữ ID.
+- **Điều kiện 2** Hai codec khai chung bộ neo cho P-A56. Chỉ hòa giải khi N1 xác nhận giữ Doc trực tiếp hoặc qua Chương. Giữ mô tả và việc đã đóng, dùng hàm N2 của P-A47 kể cả khi chỉ còn lost.
+- **Kiểm** `cargo test -p lilikan-core --lib m04_tl::tests::exchange` đỏ arc_title, scene_title, copy_children, forged_binding trước sửa, sau đạt 31/31. Cargo fmt, Clippy, cargo test (1846 đạt, 4 bỏ qua), ranh giới, kiểu sinh, SQLite 2368, hợp đồng 348, pnpm check, lint, format:check đạt.
+- **Còn mở** Hà duyệt vòng 2 ở L4. check_phieu_doc.py báo bảng README thiếu P-A55 và P-A56 tại dòng P-M35. Giữ nguyên bảng theo yêu cầu. P-B43 và P-B24 nối adapter.
+- **Tiêu hao** 4 phiên. Không có số đo % hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Xin phép sinh lại dòng P-M35 hoặc nhờ TL cập nhật bảng.
