@@ -1,12 +1,14 @@
 //! Kiểu của ca dùng liên kết nguồn M10.
 
 use serde::{Deserialize, Deserializer, Serialize};
+use ts_rs::TS;
 use uuid::Uuid;
 
-use crate::common::id::{ContextId, DocId};
+use crate::common::id::{ContextId, DocId, OpId};
 
 /// Nguồn ngoài do tác giả ghi lại để tham chiếu.
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize, TS)]
+#[ts(export)]
 #[serde(deny_unknown_fields)]
 pub struct ExternalSource {
     pub label: String,
@@ -15,6 +17,7 @@ pub struct ExternalSource {
         skip_serializing_if = "Option::is_none",
         deserialize_with = "read_url"
     )]
+    #[ts(optional)]
     pub url: Option<String>,
 }
 
@@ -23,7 +26,9 @@ fn read_url<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<String>
 }
 
 /// Mốc bất biến trong kho hoặc thông tin một nguồn ngoài.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "snake_case")]
 pub enum SourceReference {
     Revision { doc_id: DocId, revision_id: Uuid },
     External(ExternalSource),
@@ -40,7 +45,8 @@ pub struct SetSourceReq {
 }
 
 /// Trạng thái tính tại thời điểm đọc, dựa trên mốc đã liên kết.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
 #[serde(rename_all = "snake_case")]
 pub enum SourceStatus {
     Current,
@@ -49,7 +55,8 @@ pub enum SourceStatus {
 }
 
 /// Phiên bản chứa revision nguồn, kèm số và tên tại thời điểm đọc.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
 pub struct SourceVersion {
     pub version_id: Uuid,
     pub version_no: i64,
@@ -57,7 +64,8 @@ pub struct SourceVersion {
 }
 
 /// Nguồn hiệu lực trong ngữ cảnh đang đọc. Nguồn ngoài để trống phiên bản nguồn và trạng thái.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
 pub struct ActiveSource {
     pub source_binding_id: Uuid,
     pub reference: SourceReference,
@@ -66,7 +74,8 @@ pub struct ActiveSource {
 }
 
 /// Một phiên bản của Doc dịch, kể cả khi chưa được gắn nguồn.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
 pub struct VersionSource {
     pub translated_version_id: Uuid,
     pub source: Option<ActiveSource>,
@@ -96,4 +105,38 @@ impl SourceReference {
             }
         }
     }
+}
+
+/// Yêu cầu IPC gắn nguồn. Gửi lại cùng nguồn giữ ID liên kết theo MHT-06.
+#[derive(Deserialize, TS)]
+#[ts(export)]
+pub struct TrSourceSetReq {
+    pub op_id: OpId,
+    pub context_id: ContextId,
+    pub translated_doc_id: DocId,
+    pub translated_version_id: Uuid,
+    pub source: SourceReference,
+    pub confirmed: bool,
+}
+
+/// Liên kết hiệu lực sau khi gắn hoặc đổi nguồn.
+#[derive(Serialize, TS)]
+#[ts(export)]
+pub struct TrSourceSetRes {
+    pub source_binding_id: Uuid,
+}
+
+/// Doc dịch và ngữ cảnh cần đối chiếu.
+#[derive(Deserialize, TS)]
+#[ts(export)]
+pub struct TrSourceListReq {
+    pub context_id: ContextId,
+    pub doc_id: DocId,
+}
+
+/// Mọi phiên bản dịch theo thứ tự, kể cả bản chưa có nguồn.
+#[derive(Serialize, TS)]
+#[ts(export)]
+pub struct TrSourceListRes {
+    pub versions: Vec<VersionSource>,
 }

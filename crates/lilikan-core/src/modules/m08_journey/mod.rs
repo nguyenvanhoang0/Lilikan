@@ -51,7 +51,7 @@ impl<'a> Journey<'a> {
                     .is_some_and(|feature| feature.value))
             })?;
             if !enabled {
-                return Err(AppError::new("conflict.state").with_detail("jour.goal"));
+                return Err(AppError::new("module.off").with_detail("jour.goal"));
             }
             operation(tx)
         })

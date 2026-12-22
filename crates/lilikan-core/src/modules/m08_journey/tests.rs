@@ -539,7 +539,10 @@ fn disables_all_journey_mutations_but_preserves_reads() {
         journey.unpin_milestone(milestone),
     ];
     for mutation in mutations {
-        assert_eq!(mutation.unwrap_err().code, "conflict.state");
+        // Nghiệm thu P-M45: từ chối ghi đúng khóa tính năng.
+        let error = mutation.unwrap_err();
+        assert_eq!(error.code, "module.off");
+        assert_eq!(error.detail.as_deref(), Some("jour.goal"));
     }
 
     assert_eq!(

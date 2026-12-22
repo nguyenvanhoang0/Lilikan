@@ -546,7 +546,7 @@ fn seeds_each_scope_and_only_repairs_missing_builtin_types() {
 
 #[test]
 fn disabling_feature_blocks_writes_but_keeps_data_readable() {
-    // Nghiệm thu P-M20: tắt riêng tl.lin, ghi trả conflict.state, đọc và bật lại giữ dữ liệu.
+    // Nghiệm thu P-M45 và P-M20: tắt tl.lin chặn ghi, đọc và bật lại giữ dữ liệu.
     let fixture = Fixture::new();
     let key = fixture.timeline();
     let scene = fixture.scene(key, "Giữ lại");
@@ -571,7 +571,10 @@ fn disabling_feature_blocks_writes_but_keeps_data_readable() {
         )
         .unwrap_err(),
     ];
-    assert!(errors.iter().all(|error| error.code == "conflict.state"));
+    for error in errors {
+        assert_eq!(error.code, "module.off");
+        assert_eq!(error.detail.as_deref(), Some("tl.lin"));
+    }
     assert_eq!(fixture.view(key), before);
     assert_eq!(
         list_timelines(&fixture.vault, fixture.context)
@@ -776,7 +779,7 @@ fn review_b1_volume_can_disable_scene_creation_in_an_enabled_story() {
     let op = OpId::new();
     let error =
         create_scene(&fixture.vault, key, op, fields("Bị chặn"), position, NOW).unwrap_err();
-    assert_eq!(error.code, "conflict.state");
+    assert_eq!(error.code, "module.off");
     assert_eq!(error.detail.as_deref(), Some(LINEAR_FEATURE));
     assert!(fixture.vault.read_object(op.0).unwrap().is_none());
     assert!(fixture.view(key).volumes[0].planned_scenes.is_empty());
@@ -854,7 +857,7 @@ fn review_b1_volume_can_enable_scene_creation_in_a_disabled_story() {
         NOW,
     )
     .unwrap_err();
-    assert_eq!(error.code, "conflict.state");
+    assert_eq!(error.code, "module.off");
     assert!(fixture.vault.read_object(rejected.0).unwrap().is_none());
     assert!(fixture.view(key).unallocated.is_empty());
 }
@@ -940,7 +943,7 @@ fn review_r2_disabled_destination_does_not_initialize_timeline() {
     let error = fixture
         .first_scene(op, "Bị từ chối", volume_id)
         .unwrap_err();
-    assert_eq!(error.code, "conflict.state");
+    assert_eq!(error.code, "module.off");
     assert_eq!(error.detail.as_deref(), Some(LINEAR_FEATURE));
     assert!(
         list_timelines(&fixture.vault, fixture.context)
@@ -1030,7 +1033,7 @@ fn review_r2_edit_checks_current_volume_in_both_directions() {
             allowed.is_ok(),
             denied.as_ref().err().map(|error| error.code.as_str())
         ),
-        (true, Some("conflict.state"))
+        (true, Some("module.off"))
     );
     assert_eq!(after_allowed.volumes[0].planned_scenes[0].title, "Đã sửa");
     assert_eq!(fixture.view(key), after_allowed);
@@ -1056,7 +1059,7 @@ fn review_r2_move_checks_source_and_destination_scopes() {
             at_end(Some(destination_id)),
         )
         .unwrap_err();
-        assert_eq!(error.code, "conflict.state");
+        assert_eq!(error.code, "module.off");
         assert_eq!(fixture.view(key), before);
     }
 
@@ -1075,7 +1078,7 @@ fn review_r2_move_checks_source_and_destination_scopes() {
     assert_eq!(scene_ids(&moved.volumes[1].planned_scenes), [scene]);
 
     let error = move_scene(&fixture.vault, fixture.context, scene, at_end(None)).unwrap_err();
-    assert_eq!(error.code, "conflict.state");
+    assert_eq!(error.code, "module.off");
     assert_eq!(fixture.view(key), moved);
     set_feature(&fixture.vault, story, true);
     move_scene(&fixture.vault, fixture.context, scene, at_end(None)).unwrap();
@@ -1087,7 +1090,7 @@ fn review_r2_move_checks_source_and_destination_scopes() {
         at_end(Some(destination_id)),
     )
     .unwrap_err();
-    assert_eq!(error.code, "conflict.state");
+    assert_eq!(error.code, "module.off");
     assert_eq!(scene_ids(&fixture.view(key).unallocated), [scene]);
 }
 
@@ -1102,7 +1105,7 @@ fn review_r2_archive_checks_current_placement() {
 
     set_feature(&fixture.vault, volume, false);
     let error = archive_scene(&fixture.vault, fixture.context, scene, op, NOW).unwrap_err();
-    assert_eq!(error.code, "conflict.state");
+    assert_eq!(error.code, "module.off");
     assert_eq!(fixture.view(key), before);
 
     set_feature(&fixture.vault, story, false);
@@ -1128,7 +1131,7 @@ fn review_r2_restore_checks_saved_placement() {
 
     set_feature(&fixture.vault, volume, false);
     let error = restore_scene(&fixture.vault, fixture.context, scene, op, NOW).unwrap_err();
-    assert_eq!(error.code, "conflict.state");
+    assert_eq!(error.code, "module.off");
     assert_eq!(
         fixture.vault.read_object(scene).unwrap().unwrap().lifecycle,
         "archived"

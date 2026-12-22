@@ -65,10 +65,10 @@ struct ProfileHead {
 }
 
 /// Tạo hồ sơ không có Doc thân. Gửi lại cùng lượt tạo trả cùng ID.
-/// Nhãn lạ trả `input.invalid`, phạm vi thiếu trả `notfound.object`, tính năng tắt trả `conflict.state`.
+/// Nhãn lạ trả `input.invalid`, phạm vi thiếu trả `notfound.object`, tính năng tắt trả `module.off`.
 pub fn create_profile(vault: &Vault, req: &NewProfile<'_>, now: UtcMs) -> Result<Uuid, AppError> {
     vault.write(DbFile::Workspace, |tx| {
-        require_profile_enabled(tx, req.scope_id)?;
+        require_wiki_enabled(tx, req.scope_id)?;
         let id = req.op_id.0;
         if let Some(matches) = tx
             .query_row(
@@ -119,7 +119,7 @@ pub fn get_profile(vault: &Vault, id: Uuid) -> Result<Profile, AppError> {
 }
 
 /// Đặt toàn bộ tập nhãn của hồ sơ đích. Áp lại cùng tập giữ nguyên dữ liệu và sự kiện.
-/// Nhãn lạ trả `input.invalid`, tính năng tắt trả `conflict.state`.
+/// Nhãn lạ trả `input.invalid`, tính năng tắt trả `module.off`.
 pub fn set_profile_types(
     vault: &Vault,
     op_id: OpId,
@@ -146,12 +146,12 @@ pub fn set_profile_types(
     })
 }
 
-/// Lưu trữ hồ sơ đích qua N1, giữ nội dung. Tính năng tắt trả `conflict.state`.
+/// Lưu trữ hồ sơ đích qua N1, giữ nội dung. Tính năng tắt trả `module.off`.
 pub fn archive_profile(vault: &Vault, request: &ArchiveOperation<'_>) -> Result<(), AppError> {
     change_lifecycle(vault, request, |tx, req| archive::archive(tx, req, &[]))
 }
 
-/// Khôi phục lượt Lưu trữ của hồ sơ đích qua N1. Tính năng tắt trả `conflict.state`.
+/// Khôi phục lượt Lưu trữ của hồ sơ đích qua N1. Tính năng tắt trả `module.off`.
 pub fn restore_profile(vault: &Vault, request: &ArchiveOperation<'_>) -> Result<(), AppError> {
     change_lifecycle(vault, request, |tx, req| {
         archive::restore(tx, req, |_, items| {
@@ -172,7 +172,7 @@ fn change_lifecycle(
 ) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
         let head = read_head(tx, request.root_object_id)?;
-        require_profile_enabled(tx, head.scope)?;
+        require_wiki_enabled(tx, head.scope)?;
         let recorded = tx
             .prepare("SELECT 1 FROM archive_ops WHERE op_id = ?1")?
             .exists([request.op_id.to_bytes()])?;
@@ -212,21 +212,11 @@ fn read_head(conn: &Connection, id: Uuid) -> Result<ProfileHead, AppError> {
 
 fn editable_head(tx: &Transaction<'_>, id: Uuid) -> Result<ProfileHead, AppError> {
     let head = read_head(tx, id)?;
-    require_profile_enabled(tx, head.scope)?;
+    require_wiki_enabled(tx, head.scope)?;
     if head.archived {
         return Err(AppError::new("notfound.archived"));
     }
     Ok(head)
-}
-
-fn require_profile_enabled(conn: &Connection, scope: Uuid) -> Result<(), AppError> {
-    require_wiki_enabled(conn, scope).map_err(|error| {
-        if error.code == "module.off" {
-            AppError::new("conflict.state").with_detail("Wiki profile feature is off")
-        } else {
-            error
-        }
-    })
 }
 
 fn scope_language(vault: &Vault, conn: &Connection, scope: Uuid) -> Result<String, AppError> {

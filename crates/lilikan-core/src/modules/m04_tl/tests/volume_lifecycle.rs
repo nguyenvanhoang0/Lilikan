@@ -452,14 +452,14 @@ fn volume_delete_moves_scenes_even_if_story_timeline_is_disabled() {
         NOW,
     )
     .unwrap_err();
-    assert_eq!(error.code, "conflict.state");
+    assert_eq!(error.code, "module.off");
     let update = update_scene(
         &story.fixture.vault,
         story.fixture.context,
         story.scenes[0],
         fields("Đổi tên cảnh"),
     );
-    assert_eq!(update.unwrap_err().code, "conflict.state");
+    assert_eq!(update.unwrap_err().code, "module.off");
     let moved = move_scene(
         &story.fixture.vault,
         story.fixture.context,
@@ -469,7 +469,7 @@ fn volume_delete_moves_scenes_even_if_story_timeline_is_disabled() {
             before_scene_id: Some(story.scenes[0]),
         },
     );
-    assert_eq!(moved.unwrap_err().code, "conflict.state");
+    assert_eq!(moved.unwrap_err().code, "module.off");
     assert_eq!(story.fixture.view(story.timeline), after_delete);
     assert_eq!(
         story.undo(OpId::new(), request.op_id).unwrap(),

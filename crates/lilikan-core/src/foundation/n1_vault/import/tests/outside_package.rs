@@ -97,7 +97,10 @@ impl PackageCodec for Fake {
         let records = self
             .records
             .iter()
-            .filter(|row| selection.contains_object(record_id(row)))
+            .filter(|row| {
+                selection.contains_object(record_id(row))
+                    || (row["profile_id"] == json!(Z) && selection.contains_object(Z))
+            })
             .cloned()
             .collect::<Vec<_>>();
         Ok(ModuleRecords {
@@ -287,7 +290,10 @@ impl Packages {
     }
 
     fn b_with_ledger(&self) -> PathBuf {
-        let package = self.b();
+        self.with_ledger(self.b())
+    }
+
+    fn with_ledger(&self, package: PathBuf) -> PathBuf {
         let mut core = fs::read(package.join(CORE)).unwrap();
         core.extend(serde_json::to_vec(&json!({
             "kind":"object","codec_version":1,"object_id":Z,"object_kind":KIND,
@@ -784,3 +790,5 @@ fn p_a44_10_preserves_both_purged_states() {
         assert_eq!(outcome(target.vault()), "keep_local");
     }
 }
+
+mod replacement;

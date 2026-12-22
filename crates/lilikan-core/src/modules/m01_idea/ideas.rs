@@ -112,7 +112,7 @@ pub struct Idea {
 }
 
 /// Tạo đối tượng, Doc đã có nội dung và sự kiện trong cùng giao dịch.
-/// Nội dung rỗng hoặc ký tự điều khiển sai trả `input.invalid`; tắt ghi trả `conflict.state`.
+/// Nội dung rỗng hoặc ký tự điều khiển sai trả `input.invalid`; tắt ghi trả `module.off`.
 pub fn create_idea(vault: &Vault, request: CreateIdea<'_>, now: UtcMs) -> Result<Uuid, AppError> {
     let title = check_text(request.title, request.body)?;
     vault.write(DbFile::Workspace, |tx| {
@@ -201,7 +201,7 @@ pub(super) fn insert_idea(
 }
 
 /// Ghi tiêu đề và Doc cùng giao dịch. Mốc không còn hiện hành trả `conflict.stale`.
-/// Tiêu đề đã đổi hoặc tắt ghi trả `conflict.state`; ý Lưu trữ trả `notfound.archived`.
+/// Tiêu đề đã đổi trả `conflict.state`, tắt ghi trả `module.off`; ý Lưu trữ trả `notfound.archived`.
 pub fn edit_idea(vault: &Vault, request: EditIdea<'_>, now: UtcMs) -> Result<Uuid, AppError> {
     let title = check_text(request.title, request.body)?;
     vault.write(DbFile::Workspace, |tx| {
@@ -282,7 +282,7 @@ pub fn list_ideas(vault: &Vault, request: ListIdeas) -> Result<Vec<IdeaSummary>,
     vault.read(DbFile::Workspace, |conn| collect_page(conn, request, None))
 }
 
-fn read_record(conn: &Connection, id: Uuid) -> Result<Idea, AppError> {
+pub(super) fn read_record(conn: &Connection, id: Uuid) -> Result<Idea, AppError> {
     let idea = idea_target(conn, id)?;
     let (title, lifecycle_code) = conn.query_row(
         "SELECT title, lifecycle_code FROM ideas WHERE idea_id = ?1",

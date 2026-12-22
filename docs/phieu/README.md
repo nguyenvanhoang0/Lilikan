@@ -76,6 +76,14 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) | Nhập gói: bản ghi con khác khi cha giống, và đổi tham chiếu trong trường lồng | A | Đợt 3 (3a) | M | Cơ chế | — | P-A45 |
 | [P-A47](P-A47-do-neo-khi-luu-doc.md) | Soạn thảo: dò neo bị chạm khi lưu Doc và mở việc Cần gắn lại | A | Đợt 3 (7C) | M | Cơ chế | Cơ chế (N3) | P-M21, P-A33 |
 | [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md) | Nhập gói: «Lấy bản gói» cho bản ghi mô-đun có dòng `objects` riêng đã có ở máy | A | Đợt 3 (3a) | S | Cơ chế | — | P-A46 |
+| [P-A49](P-A49-doi-ten-va-dat-bia-truyen-quyen-chuong.md) | Đổi tên Truyện, Quyển, Chương, Bản thảo và đặt ảnh bìa (lõi) | A | Đợt 3 (3e) | S | Thường | — | P-A03, P-A29 |
+| [P-A50](P-A50-kho-anh-nhap-liet-ke-doc.md) | Kho ảnh: nhập, liệt kê và đọc ảnh (lõi) | A | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N1) | P-A06, P-A24 |
+| [P-A51](P-A51-danh-sach-ban-thao-va-tao-chuong.md) | Danh sách bản thảo và Tạo Chương từ bản thảo trong Truyện (lõi) | A | Đợt 3 (3e) | M | Thường | — | P-A49, P-A29, P-A30 |
+| [P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) | Dời bản thảo độc lập vào Truyện, giữ ID và lịch sử (lõi) | A | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N4) | P-A51 |
+| [P-A53](P-A53-tao-bu-sao-luu-khong-sot-khong-trung.md) | Tạo bù sao lưu: không bỏ sót phạm vi, không đẩy mất thế hệ cũ (lõi) | A | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N1) | P-A16, P-A22 |
+| [P-A54](P-A54-chup-du-so-va-nhom-luu-tru-cua-codec.md) | Gói mang đủ dòng sổ và nhóm Lưu trữ của đối tượng do codec kéo thêm | A | Đợt 3 (3e) | S | Cơ chế | Cơ chế (N1) | P-A44, P-A45, P-A48 |
+| [P-A55](P-A55-so-khop-truoc-nhap-va-id-nguon-khi-sao-chep.md) | Nhập gói: so khớp trước khi ghi và ID gốc khi Sao chép | A | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N1) | P-A46, P-A48 |
+| [P-A56](P-A56-kiem-neo-nguon-va-giu-ban-kho-cho-codec.md) | Nhập gói: kiểm bộ neo nguồn và cho codec biết Doc giữ bản kho | A | Đợt 3 (3e) | S | Cơ chế | Cơ chế (N1) | P-A55 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
@@ -99,7 +107,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B21](P-B21-man-su-co-theo-a19.md) | Màn sự cố theo canvas A19 | B | 4 | M | Thường | UI/UX | P-B16, P-B17 |
 | [P-B22](P-B22-man-chua-mo-kho-theo-a19.md) | Màn Chưa mở kho theo canvas A19 | B | 4 | M | Thường | UI/UX | P-B17 |
 | [P-B23](P-B23-khung-cua-so-rieng.md) | Khung cửa sổ riêng theo canvas A19 | B | 4 | M | Thường | UI/UX | P-B16 |
-| [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) | Lệnh Tauri nhập, xuất, sao lưu và hộp chọn tệp | B | Đợt 2 (2c) | M | Thường | — | P-M15, P-A16, P-A17, P-A18, P-A25, P-A26, P-A19, P-C13 |
+| [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) | Lệnh Tauri nhập, xuất, sao lưu và hộp chọn tệp | B | Đợt 2 (2c) | M | Thường | — | P-A36, P-M34, P-M15, P-A16, P-A17, P-A18, P-A25, P-A26, P-A19, P-C13 |
 | [P-B25](P-B25-editor-go-dinh-dang-dan-hoan-tac.md) | Editor Việt–Anh: gõ, định dạng, dán và hoàn tác trên Chương thật | B | Đợt 2 (2d) | M | Thường | — | P-B04, P-B05, P-B10, P-B31 |
 | [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md) | Cài đặt › Dữ liệu: kho, sao lưu và phục hồi theo canvas B4 | B | Đợt 2 (2d) | M | Thường | UI/UX | P-T05 |
 | [P-B27](P-B27-man-tim-kiem-co-ban-nang-cao-theo-b5.md) | Màn Tìm kiếm Cơ bản và Nâng cao theo canvas B5 | B | Đợt 2 (2d) | M | Thường | UI/UX | P-T06, P-C12, P-C15 |
@@ -121,11 +129,16 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B43](P-B43-lenh-tauri-timeline.md) | Lệnh Tauri của Timeline (phần cảnh dự kiến và Arc) | B | Đợt 3 (7C) | M | Thường | — | P-M45, P-M35, P-B24, P-M20, P-M21 |
 | [P-B44](P-B44-lenh-tauri-hanh-trinh-viet.md) | Lệnh Tauri của Hành trình viết (phiên, ghi chú, cột mốc, ghim) | B | Đợt 3 (7D) | M | Thường | — | P-M29, P-M23, P-M31, P-C17 |
 | [P-B45](P-B45-lenh-tauri-doi-chieu-ban-dich.md) | Lệnh Tauri của Đối chiếu bản dịch | B | Đợt 3 (3c) | S | Thường | — | P-M38, P-B24, P-M25 |
-| [P-B51](P-B51-sao-chep-va-xuat-chuong-tu-soan-thao.md) | Sao chép toàn Chương và xuất Markdown từ Soạn thảo | B | Đợt 2 (2d) | S | Thường | UI/UX | P-A39, P-B24, P-B26 |
+| [P-B51](P-B51-sao-chep-va-xuat-chuong-tu-soan-thao.md) | Sao chép toàn Chương và xuất Markdown từ Soạn thảo | B | Đợt 2 (2d) | S | Thường | UI/UX | P-B24, P-A39, P-B26 |
 | [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) | Các ca Tauri b17, b33, b34 không đỏ chập chờn trên Windows | B | Đợt 2 (ổn định CI) | M | Cơ chế | — | — |
 | [P-B53](P-B53-on-dinh-ca-b40-mep-thanh-windows.md) | Ca B40 mép thanh không đỏ chập chờn trên Windows | B | Đợt 2 (2c) | S | Thường | — | — |
 | [P-B54](P-B54-vong-doi-worker-tim-kiem.md) | Vòng đời worker cập nhật chỉ mục Tìm kiếm của phiên | B | Đợt 2 (2d) | M | Cơ chế | — | P-A41, P-B29 |
 | [P-B55](P-B55-lenh-tauri-tien-do.md) | Lệnh Tauri của Tiến độ và đăng kỳ | B | Đợt 3 (7E) | M | Thường | — | P-M36, P-B24, P-M24, P-M37, P-M39 |
+| [P-B57](P-B57-doi-ten-tai-cho.md) | Đổi tên tại chỗ: Truyện, Quyển, Chương và bản thảo | B | Đợt 3 (3e) | M | Thường | UI/UX | P-A49 |
+| [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md) | Ảnh bìa: bấm để xem đầy đủ và đổi ảnh | B | Đợt 3 (3e) | M | Thường | UI/UX | P-A49, P-A50, P-B57 |
+| [P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md) | Tạo nháp và danh sách bản thảo | B | Đợt 3 (3e) | M | Thường | UI/UX | P-A51, P-B57 |
+| [P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md) | Đưa bản thảo vào Truyện và Tạo Chương từ bản thảo | B | Đợt 3 (3e) | M | Thường | UI/UX | P-A52, P-B59 |
+| [P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md) | Sao lưu tự động khi rời phiên viết và tạo bù khi mở kho | B | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N1), UI/UX | P-A53, P-B28 |
 | [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | S | — | — | — |
 | [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | M | — | — | P-A02 |
 | [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | — | — | P-A01 |
@@ -145,6 +158,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-C18](P-C18-tim-loc-loai-ban-thao-va-so-dem.md) | Tìm kiếm: lọc Loại bản thảo trước giới hạn và trả số đếm toàn phạm vi | C | Đợt 2 (2d) | S | Thường | — | — |
 | [P-C19](P-C19-on-dinh-ca-loi-windows-m01-n5.md) | Hai ca lõi m01_idea và n5_search không đỏ chập chờn trên Windows | C | Đợt 2 (2c) | S | Cơ chế | — | — |
 | [P-C20](P-C20-tong-phien-theo-pham-vi.md) | Bộ ghi phiên giữ tổng thời gian đã chốt theo từng phạm vi | C | Đợt 3 (7D) | S | Cơ chế | — | P-C17 |
+| [P-C21](P-C21-ci-chay-du-bo-thu-khi-mot-tep-thu-do.md) | CI chạy đủ bộ thử Rust khi một tệp thử đỏ | C | Đợt 3 (dọn CI) | S | Thẳng | — | — |
 | [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | — | — | P-B01 |
 | [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | — | — |
 | [P-D03](P-D03-mau-vong-sqlite-bo-tep.md) | Mẫu vòng SQLite ↔ bộ tệp | D | Đợt 2 (2a) | S | Thường | — | P-T01, P-T02 |

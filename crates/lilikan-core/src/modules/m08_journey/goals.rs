@@ -70,7 +70,7 @@ pub struct CreateGoal<'a> {
 
 impl Journey<'_> {
     /// Tạo mục tiêu cùng đoạn đầu trong một giao dịch. Trả `input.invalid` cho
-    /// ngày, chỉ tiêu hoặc cách đo ngoài miền v0 và `conflict.state` khi tắt M8.
+    /// ngày, chỉ tiêu hoặc cách đo ngoài miền v0 và `module.off` khi tắt M8.
     pub fn create_goal(&self, request: CreateGoal<'_>) -> Result<Uuid, AppError> {
         self.write(|tx| {
             validate_day(tx, request.start_day, "start_day")?;

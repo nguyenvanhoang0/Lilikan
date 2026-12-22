@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 445e615e7e18fa3f5f942db12e13249bea33062d68acf06595a1e99b862b9da0
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 f3b9ca16482582f1497198098ddfa142a81ebbf789fc7dd53dde53e74b423ef0
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 4a7a8791d37411f4c847fc1c3b22a0ebeda18696bcfbdfd212466662964bffce
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 6ed73a0f2887300c757147f6a3b351ecf155aa0448ac01dbe614ea0d01fc1950
 
 import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "../../types/gen/AppError";
@@ -12,6 +12,10 @@ import type { CfgDiagMarkReq } from "../../types/gen/CfgDiagMarkReq";
 import type { CfgDiagMarkRes } from "../../types/gen/CfgDiagMarkRes";
 import type { CfgIncidentGetReq } from "../../types/gen/CfgIncidentGetReq";
 import type { CfgIncidentGetRes } from "../../types/gen/CfgIncidentGetRes";
+import type { CfgLocalGetReq } from "../../types/gen/CfgLocalGetReq";
+import type { CfgLocalGetRes } from "../../types/gen/CfgLocalGetRes";
+import type { CfgLocalSetReq } from "../../types/gen/CfgLocalSetReq";
+import type { CfgLocalSetRes } from "../../types/gen/CfgLocalSetRes";
 import type { EdDocCreateReq } from "../../types/gen/EdDocCreateReq";
 import type { EdDocCreateRes } from "../../types/gen/EdDocCreateRes";
 import type { EdDocOpenReq } from "../../types/gen/EdDocOpenReq";
@@ -72,10 +76,36 @@ import type { SearchStatusReq } from "../../types/gen/SearchStatusReq";
 import type { SearchStatusRes } from "../../types/gen/SearchStatusRes";
 import type { SearchTargetResolveReq } from "../../types/gen/SearchTargetResolveReq";
 import type { SearchTargetResolveRes } from "../../types/gen/SearchTargetResolveRes";
+import type { TrSourceListReq } from "../../types/gen/TrSourceListReq";
+import type { TrSourceListRes } from "../../types/gen/TrSourceListRes";
+import type { TrSourceSetReq } from "../../types/gen/TrSourceSetReq";
+import type { TrSourceSetRes } from "../../types/gen/TrSourceSetRes";
+import type { VaultBackupListReq } from "../../types/gen/VaultBackupListReq";
+import type { VaultBackupListRes } from "../../types/gen/VaultBackupListRes";
+import type { VaultBackupNowReq } from "../../types/gen/VaultBackupNowReq";
+import type { VaultBackupNowRes } from "../../types/gen/VaultBackupNowRes";
+import type { VaultBackupRestoreReq } from "../../types/gen/VaultBackupRestoreReq";
+import type { VaultBackupRestoreRes } from "../../types/gen/VaultBackupRestoreRes";
+import type { VaultChapterMarkdownGetReq } from "../../types/gen/VaultChapterMarkdownGetReq";
+import type { VaultChapterMarkdownGetRes } from "../../types/gen/VaultChapterMarkdownGetRes";
+import type { VaultExportReq } from "../../types/gen/VaultExportReq";
+import type { VaultExportRes } from "../../types/gen/VaultExportRes";
+import type { VaultFolderRelinkReq } from "../../types/gen/VaultFolderRelinkReq";
+import type { VaultFolderRelinkRes } from "../../types/gen/VaultFolderRelinkRes";
+import type { VaultImportReq } from "../../types/gen/VaultImportReq";
+import type { VaultImportRes } from "../../types/gen/VaultImportRes";
+import type { VaultImportPreviewReq } from "../../types/gen/VaultImportPreviewReq";
+import type { VaultImportPreviewRes } from "../../types/gen/VaultImportPreviewRes";
+import type { VaultJobCancelReq } from "../../types/gen/VaultJobCancelReq";
+import type { VaultJobCancelRes } from "../../types/gen/VaultJobCancelRes";
+import type { VaultJobStatusReq } from "../../types/gen/VaultJobStatusReq";
+import type { VaultJobStatusRes } from "../../types/gen/VaultJobStatusRes";
 import type { VaultLastGetReq } from "../../types/gen/VaultLastGetReq";
 import type { VaultLastGetRes } from "../../types/gen/VaultLastGetRes";
 import type { VaultOpenReq } from "../../types/gen/VaultOpenReq";
 import type { VaultOpenRes } from "../../types/gen/VaultOpenRes";
+import type { VaultRebuildFolderReq } from "../../types/gen/VaultRebuildFolderReq";
+import type { VaultRebuildFolderRes } from "../../types/gen/VaultRebuildFolderRes";
 import type { VaultStatusReq } from "../../types/gen/VaultStatusReq";
 import type { VaultStatusRes } from "../../types/gen/VaultStatusRes";
 import type { VerCompareReq } from "../../types/gen/VerCompareReq";
@@ -88,17 +118,37 @@ import type { VerRestoreReq } from "../../types/gen/VerRestoreReq";
 import type { VerRestoreRes } from "../../types/gen/VerRestoreRes";
 import type { VerSetMainReq } from "../../types/gen/VerSetMainReq";
 import type { VerSetMainRes } from "../../types/gen/VerSetMainRes";
+import type { WikiAliasAddReq } from "../../types/gen/WikiAliasAddReq";
+import type { WikiAliasAddRes } from "../../types/gen/WikiAliasAddRes";
+import type { WikiAliasEditReq } from "../../types/gen/WikiAliasEditReq";
+import type { WikiAliasEditRes } from "../../types/gen/WikiAliasEditRes";
+import type { WikiAliasRemoveReq } from "../../types/gen/WikiAliasRemoveReq";
+import type { WikiAliasRemoveRes } from "../../types/gen/WikiAliasRemoveRes";
+import type { WikiProfileArchiveReq } from "../../types/gen/WikiProfileArchiveReq";
+import type { WikiProfileArchiveRes } from "../../types/gen/WikiProfileArchiveRes";
+import type { WikiProfileCreateReq } from "../../types/gen/WikiProfileCreateReq";
+import type { WikiProfileCreateRes } from "../../types/gen/WikiProfileCreateRes";
+import type { WikiProfileFindReq } from "../../types/gen/WikiProfileFindReq";
+import type { WikiProfileFindRes } from "../../types/gen/WikiProfileFindRes";
+import type { WikiProfileGetReq } from "../../types/gen/WikiProfileGetReq";
+import type { WikiProfileGetRes } from "../../types/gen/WikiProfileGetRes";
+import type { WikiProfileListReq } from "../../types/gen/WikiProfileListReq";
+import type { WikiProfileListRes } from "../../types/gen/WikiProfileListRes";
+import type { WikiProfileRenameReq } from "../../types/gen/WikiProfileRenameReq";
+import type { WikiProfileRenameRes } from "../../types/gen/WikiProfileRenameRes";
+import type { WikiProfileRestoreReq } from "../../types/gen/WikiProfileRestoreReq";
+import type { WikiProfileRestoreRes } from "../../types/gen/WikiProfileRestoreRes";
+import type { WikiProfileTypesSetReq } from "../../types/gen/WikiProfileTypesSetReq";
+import type { WikiProfileTypesSetRes } from "../../types/gen/WikiProfileTypesSetRes";
 
 type CfgKitApplyReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgKitApplyRes = unknown; // Chờ ts-rs sinh kiểu.
-type CfgLocalGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type CfgLocalGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type CfgLocalSetReq = unknown; // Chờ ts-rs sinh kiểu.
-type CfgLocalSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type CfgModuleSetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgModuleSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type CfgScopeGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgScopeGetRes = unknown; // Chờ ts-rs sinh kiểu.
+type EdDocRenameReq = unknown; // Chờ ts-rs sinh kiểu.
+type EdDocRenameRes = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddReq = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddRes = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -121,14 +171,30 @@ type IdeaTagListReq = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaTagListRes = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibChapterUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibChapterUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibDocPlaceGetReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibDocPlaceGetRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibDraftListReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibDraftListRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibDraftMoveReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibDraftMoveRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibDraftToChapterReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibDraftToChapterRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibImageImportReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibImageImportRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibImageListReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibImageListRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibImageReadReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibImageReadRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewListReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewListRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewResolveReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewResolveRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibStoryUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibStoryUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibVolumeUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibVolumeUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
 type PubProgressGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type PubProgressGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type PubReadinessConfirmReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -173,60 +239,12 @@ type TlTimelineListReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlTimelineListRes = unknown; // Chờ ts-rs sinh kiểu.
 type TlViewGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlViewGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type TrSourceListReq = unknown; // Chờ ts-rs sinh kiểu.
-type TrSourceListRes = unknown; // Chờ ts-rs sinh kiểu.
-type TrSourceSetReq = unknown; // Chờ ts-rs sinh kiểu.
-type TrSourceSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultBackupListReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultBackupListRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultBackupNowReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultBackupNowRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultBackupRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultBackupRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultChapterMarkdownGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultChapterMarkdownGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultExportReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultExportRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultFolderRelinkReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultFolderRelinkRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultImportReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultImportRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultImportPreviewReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultImportPreviewRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultJobCancelReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultJobCancelRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultJobStatusReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultJobStatusRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultRebuildFolderReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultRebuildFolderRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiAliasAddReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiAliasAddRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiAliasEditReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiAliasEditRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiAliasRemoveReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiAliasRemoveRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileFindReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileFindRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileListReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileListRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileRenameReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileRenameRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileTypesSetReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileTypesSetRes = unknown; // Chờ ts-rs sinh kiểu.
 
 function isFieldError(field: unknown): field is FieldError {
   return (
@@ -307,6 +325,10 @@ export function edDocCreate(req: EdDocCreateReq): Promise<EdDocCreateRes> {
 
 export function edDocOpen(req: EdDocOpenReq): Promise<EdDocOpenRes> {
   return invoke<EdDocOpenRes>("ed_doc_open", { req }).catch(throwAppError);
+}
+
+export function edDocRename(req: EdDocRenameReq): Promise<EdDocRenameRes> {
+  return invoke<EdDocRenameRes>("ed_doc_rename", { req }).catch(throwAppError);
 }
 
 export function edDocSave(req: EdDocSaveReq): Promise<EdDocSaveRes> {
@@ -433,8 +455,36 @@ export function libChapterMove(req: LibChapterMoveReq): Promise<LibChapterMoveRe
   return invoke<LibChapterMoveRes>("lib_chapter_move", { req }).catch(throwAppError);
 }
 
+export function libChapterUpdate(req: LibChapterUpdateReq): Promise<LibChapterUpdateRes> {
+  return invoke<LibChapterUpdateRes>("lib_chapter_update", { req }).catch(throwAppError);
+}
+
+export function libDocPlaceGet(req: LibDocPlaceGetReq): Promise<LibDocPlaceGetRes> {
+  return invoke<LibDocPlaceGetRes>("lib_doc_place_get", { req }).catch(throwAppError);
+}
+
+export function libDraftList(req: LibDraftListReq): Promise<LibDraftListRes> {
+  return invoke<LibDraftListRes>("lib_draft_list", { req }).catch(throwAppError);
+}
+
+export function libDraftMove(req: LibDraftMoveReq): Promise<LibDraftMoveRes> {
+  return invoke<LibDraftMoveRes>("lib_draft_move", { req }).catch(throwAppError);
+}
+
 export function libDraftToChapter(req: LibDraftToChapterReq): Promise<LibDraftToChapterRes> {
   return invoke<LibDraftToChapterRes>("lib_draft_to_chapter", { req }).catch(throwAppError);
+}
+
+export function libImageImport(req: LibImageImportReq): Promise<LibImageImportRes> {
+  return invoke<LibImageImportRes>("lib_image_import", { req }).catch(throwAppError);
+}
+
+export function libImageList(req: LibImageListReq): Promise<LibImageListRes> {
+  return invoke<LibImageListRes>("lib_image_list", { req }).catch(throwAppError);
+}
+
+export function libImageRead(req: LibImageReadReq): Promise<LibImageReadRes> {
+  return invoke<LibImageReadRes>("lib_image_read", { req }).catch(throwAppError);
 }
 
 export function libReviewList(req: LibReviewListReq): Promise<LibReviewListRes> {
@@ -467,6 +517,10 @@ export function libVolumeCreate(req: LibVolumeCreateReq): Promise<LibVolumeCreat
 
 export function libVolumeDelete(req: LibVolumeDeleteReq): Promise<LibVolumeDeleteRes> {
   return invoke<LibVolumeDeleteRes>("lib_volume_delete", { req }).catch(throwAppError);
+}
+
+export function libVolumeUpdate(req: LibVolumeUpdateReq): Promise<LibVolumeUpdateRes> {
+  return invoke<LibVolumeUpdateRes>("lib_volume_update", { req }).catch(throwAppError);
 }
 
 export function pubProgressGet(req: PubProgressGetReq): Promise<PubProgressGetRes> {

@@ -469,7 +469,10 @@ fn disabling_quick_ideas_in_story_keeps_reads() {
         },
         NOW,
     );
-    assert_eq!(result.unwrap_err().code, "conflict.state");
+    // Nghiệm thu P-M45: từ chối ghi đúng khóa tính năng.
+    let error = result.unwrap_err();
+    assert_eq!(error.code, "module.off");
+    assert_eq!(error.detail.as_deref(), Some("idea.quick"));
     assert_eq!(read_idea(&vault, id).unwrap().body, BODY);
     assert_eq!(list_ideas(&vault, page(story.0)).unwrap().len(), 1);
     assert!(list_ideas(&vault, page(library)).unwrap().is_empty());
@@ -938,3 +941,4 @@ fn rejects_old_title_at_the_same_revision_and_keeps_the_committed_edit() {
 }
 
 mod m17;
+pub(super) mod m26;
