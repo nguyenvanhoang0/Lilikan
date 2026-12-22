@@ -1,0 +1,587 @@
+import { expect, test } from "@playwright/test";
+
+// Nghiệm thu P-B51: sao chép Markdown / văn bản thuần và xuất Markdown từ menu ⋯ của Soạn thảo.
+const FAULTS_KEY = "lilikan.sample.faults";
+const SAMPLE_KEY = "lilikan.sample";
+
+async function installHooks(page) {
+  await page.addInitScript((key) => {
+    window.lilikanClipboard = { writes: [], fail: false };
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (text) => {
+          if (window.lilikanClipboard.fail) {
+            throw new DOMException("Clipboard denied", "NotAllowedError");
+          }
+          window.lilikanClipboard.writes.push(text);
+        },
+        readText: async () => window.lilikanClipboard.writes.at(-1) ?? "",
+      },
+    });
+    window.lilikanSample = {
+      faults: JSON.parse(sessionStorage.getItem(key) ?? "[]"),
+      held: [],
+      calls: [],
+    };
+    sessionStorage.removeItem(key);
+  }, FAULTS_KEY);
+}
+
+const calls = (page, command) =>
+  page.evaluate(
+    (name) =>
+      window.lilikanSample.calls
+        .filter((call) => call.command === name)
+        .map((call) => call.req),
+    command,
+  );
+const heldCount = (page) =>
+  page.evaluate(() => window.lilikanSample.held.length);
+const releaseHeld = (page) =>
+  page.evaluate(() => window.lilikanSample.held.shift()());
+const addFault = (page, fault) =>
+  page.evaluate((item) => window.lilikanSample.faults.push(item), fault);
+const lastClipboard = (page) =>
+  page.evaluate(() => window.lilikanClipboard.writes.at(-1) ?? null);
+const clipboardWrites = (page) =>
+  page.evaluate(() => window.lilikanClipboard.writes);
+const sampleState = (page) =>
+  page.evaluate((key) => JSON.parse(sessionStorage.getItem(key)), SAMPLE_KEY);
+const editor = (page) => page.getByRole("textbox", { name: "Vùng viết" });
+const menuButton = (page) =>
+  page.getByRole("button", { name: "Thao tác Chương" });
+
+async function openNewChapter(page, search = "") {
+  await page.goto(`/${search}`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
+  await page.getByRole("button", { name: "Truyện mới" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Truyện chưa đặt tên",
+  );
+  await page.getByRole("button", { name: "Chương mới" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Đang viết");
+  await expect(editor(page)).toBeFocused();
+}
+
+test("B51-1 copies Markdown from vault_chapter_markdown_get verbatim and waits for unsaved save", async ({
+  page,
+}) => {
+  await installHooks(page);
+  await openNewChapter(page);
+  // Chờ lượt đọc siêu dữ liệu lúc mở xong để kiểm tra rõ Copy không gọi lại trước khi lưu xong.
+  await expect
+    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
+    .toBe(1);
+  await editor(page).click();
+  await page.keyboard.type("Dòng NFD a\u0302\u0301");
+  await addFault(page, { command: "edDocSave", hold: true });
+
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Sao chép Markdown" }).click();
+
+  await expect.poll(() => heldCount(page)).toBe(1);
+  expect((await calls(page, "vaultChapterMarkdownGet")).length).toBe(1);
+  expect(await clipboardWrites(page)).toEqual([]);
+
+  await releaseHeld(page);
+  await expect
+    .poll(() => clipboardWrites(page).then((list) => list.length))
+    .toBe(1);
+
+  const mdCalls = await calls(page, "vaultChapterMarkdownGet");
+  expect(mdCalls.length).toBe(2);
+  const lastReq = mdCalls.at(-1);
+  const state = await sampleState(page);
+  expect(lastReq.revision_id).toBe(state.docs[lastReq.doc_id].revision_id);
+  const chapter = state.chapters.find((item) => item.doc_id === lastReq.doc_id);
+  const copied = await lastClipboard(page);
+  expect(copied).toBe(`# ${chapter.title}\n\nDòng NFD a\u0302\u0301\n`);
+});
+
+test("B51-2 copies plain text matching Ctrl+C and round-trips empty paragraphs on plain paste", async ({
+  page,
+}) => {
+  await installHooks(page);
+  await openNewChapter(page);
+  await editor(page).click();
+  await page.keyboard.type("Đoạn một ");
+  await page.keyboard.press("Control+b");
+  await page.keyboard.type("đậm");
+  await page.keyboard.press("Control+b");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Control+i");
+  await page.keyboard.type("Đoạn ba");
+  await page.keyboard.press("Control+i");
+  await expect(page.getByRole("status")).toHaveText("Đã lưu");
+
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Sao chép văn bản thuần" }).click();
+  await expect
+    .poll(() => clipboardWrites(page).then((list) => list.length))
+    .toBe(1);
+
+  const plain = await lastClipboard(page);
+  expect(plain).toBe("Đoạn một đậm\n\nĐoạn ba");
+  expect(plain).not.toMatch(/[#*_]/);
+
+  // Mở Chương trống mới và dán thuần nội dung vừa chép.
+  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
+  await page.getByRole("link", { name: "Truyện chưa đặt tên" }).click();
+  await page.getByRole("button", { name: "Chương mới" }).click();
+  await expect(editor(page)).toBeFocused();
+
+  await page.evaluate((text) => {
+    const target = document.querySelector(".ProseMirror");
+    const transfer = new DataTransfer();
+    transfer.setData("text/plain", text);
+    target.dispatchEvent(
+      new ClipboardEvent("paste", {
+        clipboardData: transfer,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  }, plain);
+
+  const paragraphs = await page.evaluate(() =>
+    Array.from(document.querySelectorAll(".ProseMirror p")).map(
+      (p) => p.textContent,
+    ),
+  );
+  expect(paragraphs).toEqual(["Đoạn một đậm", "", "Đoạn ba"]);
+});
+
+test("B51-3 shows error when clipboard write is rejected", async ({ page }) => {
+  await installHooks(page);
+  await openNewChapter(page);
+  await page.evaluate(() => {
+    window.lilikanClipboard.fail = true;
+  });
+
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Sao chép Markdown" }).click();
+  await expect(page.getByRole("alert")).toContainText("clipboard");
+});
+
+test("B51-4 cancels folder picker without calling export, then exports and confirms overwrite", async ({
+  page,
+}) => {
+  await installHooks(page);
+  await openNewChapter(page, "?backup-picker=cancel");
+  await expect
+    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
+    .toBe(1);
+  const listCallsBefore = (await calls(page, "libChapterList")).length;
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
+  // Hủy hộp chọn thì không gọi thêm vaultExport hay libChapterList.
+  expect(await calls(page, "vaultExport")).toEqual([]);
+  expect((await calls(page, "libChapterList")).length).toBe(listCallsBefore);
+
+  // Luồng trùng tên tệp: hỏi «Thay tệp cũ?», Giữ không ghi, Thay gửi lại với op_id mới và replace_existing: true.
+  await openNewChapter(page, "?export-conflict=1");
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
+
+  const replaceDialog = page.getByRole("dialog", { name: "Thay tệp cũ?" });
+  await expect(replaceDialog).toBeVisible();
+  await expect(replaceDialog).toContainText(".md");
+  await replaceDialog.getByRole("button", { name: "Giữ tệp cũ" }).click();
+  await expect(replaceDialog).toBeHidden();
+  expect((await calls(page, "vaultExport")).length).toBe(1);
+
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
+  await expect(replaceDialog).toBeVisible();
+  await replaceDialog.getByRole("button", { name: "Thay tệp cũ" }).click();
+
+  const job = page.getByRole("region", { name: "Việc nền" });
+  await expect(job).toContainText("Xong");
+  await expect(job).toContainText(".md");
+  const exports = await calls(page, "vaultExport");
+  expect(exports.length).toBe(3);
+  expect(exports[0].replace_existing).toBe(false);
+  expect(exports[2].replace_existing).toBe(true);
+  expect(exports[2].op_id).not.toBe(exports[1].op_id);
+  expect(exports[2].include_archived).toBe(false);
+  expect(exports[2].scope).toHaveProperty("Chapter");
+});
+
+test("B51-5 hides export menu item for non-main docs while allowing copy", async ({
+  page,
+}) => {
+  await installHooks(page);
+  await openNewChapter(page);
+  const studioHash = new URL(page.url()).hash;
+  const docId = decodeURIComponent(studioHash.split("/")[3]);
+  // Rời Studio trước để pagehide không ghi đè lại sessionStorage khi tải lại trang.
+  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
+
+  await page.evaluate(
+    ([key, id]) => {
+      const state = JSON.parse(sessionStorage.getItem(key));
+      const chapter = state.chapters.find((item) => item.doc_id === id);
+      state.docs[id].title = "Chapter EN";
+      chapter.doc_id = null;
+      sessionStorage.setItem(key, JSON.stringify(state));
+    },
+    [SAMPLE_KEY, docId],
+  );
+  await page.goto(`/?reloaded=1${studioHash}`);
+  await expect(editor(page)).toBeVisible();
+  await expect
+    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
+    .toBe(1);
+
+  await menuButton(page).click();
+  await expect(
+    page.getByRole("menuitem", { name: "Sao chép Markdown" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("menuitem", { name: "Sao chép văn bản thuần" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("menuitem", { name: "Xuất Markdown…" }),
+  ).toHaveCount(0);
+
+  await page.getByRole("menuitem", { name: "Sao chép Markdown" }).click();
+  await expect
+    .poll(() => clipboardWrites(page).then((list) => list.length))
+    .toBe(1);
+  expect(await lastClipboard(page)).toContain("Chapter EN");
+});
+
+test("B51-6 passes include_archived true when open chapter is archived", async ({
+  page,
+}) => {
+  await installHooks(page);
+  await openNewChapter(page);
+  const studioHash = new URL(page.url()).hash;
+  const docId = decodeURIComponent(studioHash.split("/")[3]);
+  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
+
+  await page.evaluate(
+    ([key, id]) => {
+      const state = JSON.parse(sessionStorage.getItem(key));
+      const chapter = state.chapters.find((item) => item.doc_id === id);
+      chapter.archived = true;
+      sessionStorage.setItem(key, JSON.stringify(state));
+    },
+    [SAMPLE_KEY, docId],
+  );
+  await page.goto(`/?reloaded=1${studioHash}`);
+  await expect(editor(page)).toBeVisible();
+  await expect
+    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
+    .toBe(1);
+
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
+  await expect(page.getByRole("region", { name: "Việc nền" })).toContainText(
+    "Xong",
+  );
+  const exports = await calls(page, "vaultExport");
+  expect(exports.at(-1).include_archived).toBe(true);
+});
+
+test("B51-7 shows catalog toast and retry when initial metadata read fails, restoring export after retry", async ({
+  page,
+}) => {
+  await page.addInitScript((key) => {
+    sessionStorage.setItem(
+      key,
+      JSON.stringify([
+        { command: "vaultChapterMarkdownGet", callNumber: 1, code: "db.busy" },
+        { command: "vaultChapterMarkdownGet", callNumber: 2, code: "db.busy" },
+      ]),
+    );
+  }, FAULTS_KEY);
+  await installHooks(page);
+  await openNewChapter(page);
+  await expect
+    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
+    .toBe(1);
+
+  const toast = page.locator('[data-presentation="toast"]');
+  await expect(toast).toBeVisible();
+  await expect(toast).toContainText("Kho đang bận. Thử lại sau giây lát.");
+  await expect(toast.getByRole("button", { name: "Thử lại" })).toBeVisible();
+
+  await menuButton(page).click();
+  await expect(
+    page.getByRole("menuitem", { name: "Sao chép Markdown" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("menuitem", { name: "Xuất Markdown…" }),
+  ).toHaveCount(0);
+
+  // Thử lại lần đầu vẫn gặp db.busy → toast và nút Thử lại còn nguyên.
+  await toast.getByRole("button", { name: "Thử lại" }).click();
+  await expect
+    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
+    .toBe(2);
+  await expect(toast).toBeVisible();
+  await expect(toast.getByRole("button", { name: "Thử lại" })).toBeVisible();
+
+  // Sửa và lưu lên revision mới trước khi thử lại → lượt thử lại phải gửi revision mới nhất.
+  await editor(page).click();
+  await page.keyboard.type("Chữ mới");
+  await expect
+    .poll(() => calls(page, "edDocSave").then((l) => l.length))
+    .toBe(1);
+  await expect(
+    page.getByRole("status").filter({ hasText: "Đã lưu" }),
+  ).toBeVisible();
+  const stateAfterSave = await sampleState(page);
+
+  // Thử lại lần hai thành công → ẩn toast và hiện lại mục Xuất Markdown….
+  await toast.getByRole("button", { name: "Thử lại" }).click();
+  await expect
+    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
+    .toBe(3);
+  const thirdReq = (await calls(page, "vaultChapterMarkdownGet")).at(-1);
+  expect(thirdReq.revision_id).toBe(
+    stateAfterSave.docs[thirdReq.doc_id].revision_id,
+  );
+  await expect(toast).toHaveCount(0);
+
+  await menuButton(page).click();
+  await expect(
+    page.getByRole("menuitem", { name: "Xuất Markdown…" }),
+  ).toBeVisible();
+});
+
+test("B51-8 keeps Markdown query errors separate from save errors and clears them on copy retry", async ({
+  page,
+}) => {
+  await installHooks(page);
+  await openNewChapter(page);
+  await expect
+    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
+    .toBe(1);
+
+  await addFault(page, {
+    command: "vaultChapterMarkdownGet",
+    callNumber: 2,
+    code: "db.busy",
+  });
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Sao chép Markdown" }).click();
+
+  const toast = page.locator('[data-presentation="toast"]');
+  await expect(toast).toBeVisible();
+  await expect(toast).toContainText("Kho đang bận. Thử lại sau giây lát.");
+  await expect(toast.getByRole("button", { name: "Thử lại" })).toBeVisible();
+  // Chỉ có lỗi truy vấn dạng toast có nút Thử lại (không rơi vào saveError).
+  await expect(page.locator('[data-presentation="banner"]')).toHaveCount(0);
+  expect(await clipboardWrites(page)).toEqual([]);
+
+  // Thử lại Sao chép Markdown thành công → xóa sạch lỗi truy vấn.
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Sao chép Markdown" }).click();
+  await expect
+    .poll(() => clipboardWrites(page).then((list) => list.length))
+    .toBe(1);
+  await expect(toast).toHaveCount(0);
+  await expect(page.locator('[data-presentation="banner"]')).toHaveCount(0);
+});
+
+test("B51-9 catches rejected folder picker promise without unhandled rejection or calling export", async ({
+  page,
+}) => {
+  const pageErrors = [];
+  page.on("pageerror", (err) => pageErrors.push(err.message));
+  await installHooks(page);
+  await openNewChapter(page);
+  await expect
+    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
+    .toBe(1);
+
+  await addFault(page, { command: "vaultFolderPick", code: "io.permission" });
+  const listCallsBefore = (await calls(page, "libChapterList")).length;
+
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
+
+  const job = page.getByRole("region", { name: "Việc nền" });
+  await expect(job).toBeVisible();
+  await expect(job).toContainText("Lỗi");
+  await expect(job).toContainText("Máy không cho phép đọc hoặc ghi tệp này.");
+  expect(pageErrors).toEqual([]);
+  expect(await calls(page, "vaultExport")).toEqual([]);
+  expect((await calls(page, "libChapterList")).length).toBe(listCallsBefore);
+});
+
+test("B51-10 returns focus on Escape and keeps replace dialog and job card inside supported viewports", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1500, height: 950 });
+  await installHooks(page);
+  await openNewChapter(page, "?export-conflict=1");
+  await expect
+    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
+    .toBe(1);
+
+  // Mở menu bằng bàn phím rồi Esc → đóng menu và trả focus về nút ⋯.
+  await menuButton(page).focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(
+    page.getByRole("menuitem", { name: "Sao chép Markdown" }),
+  ).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(menuButton(page)).toBeFocused();
+
+  // Mở hộp Thay tệp cũ?, kiểm hình học ở 1500x950 và 390x720, rồi Esc trả focus về nút ⋯.
+  await page.keyboard.press("Enter");
+  await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
+  const replaceDialog = page.getByRole("dialog", { name: "Thay tệp cũ?" });
+  await expect(replaceDialog).toBeVisible();
+
+  for (const viewport of [
+    { width: 1500, height: 950 },
+    { width: 390, height: 720 },
+  ]) {
+    await page.setViewportSize(viewport);
+    const box = await replaceDialog.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+  }
+
+  await page.keyboard.press("Escape");
+  await expect(replaceDialog).toBeHidden();
+  await expect(menuButton(page)).toBeFocused();
+  expect((await calls(page, "vaultExport")).length).toBe(1);
+
+  // Xác nhận thay tệp và kiểm hình học thẻ Việc nền ở 1500x950 và 390x720.
+  await page.setViewportSize({ width: 1500, height: 950 });
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
+  await expect(replaceDialog).toBeVisible();
+  await replaceDialog.getByRole("button", { name: "Thay tệp cũ" }).click();
+
+  const job = page.getByRole("region", { name: "Việc nền" });
+  await expect(job).toBeVisible();
+  await expect(job).toContainText("Xong");
+  for (const viewport of [
+    { width: 1500, height: 950 },
+    { width: 390, height: 720 },
+  ]) {
+    await page.setViewportSize(viewport);
+    const box = await job.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+  }
+});
+
+test("B51-11 shows verbatim receipt.file_name (sanitized/truncated), wraps long names at 390x720, and falls back when receipt is null", async ({
+  page,
+}) => {
+  await installHooks(page);
+  await openNewChapter(page);
+  const studioHash = new URL(page.url()).hash;
+  const docId = decodeURIComponent(studioHash.split("/")[3]);
+  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
+
+  await page.evaluate(
+    ([key, id]) => {
+      const state = JSON.parse(sessionStorage.getItem(key));
+      const chapter = state.chapters.find((item) => item.doc_id === id);
+      chapter.title = "Chương 1: Ra khơi?";
+      sessionStorage.setItem(key, JSON.stringify(state));
+    },
+    [SAMPLE_KEY, docId],
+  );
+  await page.goto(`/?reloaded=1${studioHash}`);
+  await expect(editor(page)).toBeVisible();
+  await expect
+    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
+    .toBe(1);
+
+  // Tiêm receipt rút gọn không khoảng trắng khác với tiêu đề để chắc UI hiện nguyên văn.
+  const longShortened = `001-${"chuongdai".repeat(12)}.md`;
+  await addFault(page, {
+    command: "vaultJobStatus",
+    callNumber: 2,
+    receipt: { file_name: longShortened },
+  });
+  await page.setViewportSize({ width: 390, height: 720 });
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
+
+  const job = page.getByRole("region", { name: "Việc nền" });
+  await expect(job).toContainText("Xong");
+  await expect(job).toContainText(longShortened);
+  await expect(job).not.toContainText("001-Chương 1: Ra khơi?.md");
+  const box = await job.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+  const messageScroll = await job
+    .locator("p")
+    .evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+  expect(messageScroll.scroll).toBeLessThanOrEqual(messageScroll.client + 1);
+
+  // Đóng thẻ và thử việc cũ có receipt: null → giữ hiển thị thư mục, không hiện null/undefined.
+  await job.getByRole("button", { name: "Đóng" }).first().click();
+  await addFault(page, {
+    command: "vaultJobStatus",
+    callNumber: 4,
+    receipt: null,
+  });
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
+  await expect(job).toContainText("Xong");
+  await expect(job).toContainText("Bản chính hiện tại của Chương");
+  await expect(job).not.toContainText(".md");
+  await expect(job).not.toContainText("null");
+  await expect(job).not.toContainText("undefined");
+});
+
+test("B51-12 sends include_archived true for archived main doc inside active chapter without calling libChapterList", async ({
+  page,
+}) => {
+  await installHooks(page);
+  await openNewChapter(page);
+  const studioHash = new URL(page.url()).hash;
+  const docId = decodeURIComponent(studioHash.split("/")[3]);
+  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
+
+  await page.evaluate(
+    ([key, id]) => {
+      const state = JSON.parse(sessionStorage.getItem(key));
+      const chapter = state.chapters.find((item) => item.doc_id === id);
+      chapter.archived = false;
+      state.docs[id].archived = true;
+      sessionStorage.setItem(key, JSON.stringify(state));
+    },
+    [SAMPLE_KEY, docId],
+  );
+  await page.goto(`/?reloaded=1${studioHash}`);
+  await expect(editor(page)).toBeVisible();
+  await expect
+    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
+    .toBe(1);
+  const listCallsBefore = (await calls(page, "libChapterList")).length;
+
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
+  const job = page.getByRole("region", { name: "Việc nền" });
+  await expect(job).toContainText("Xong");
+  const exports = await calls(page, "vaultExport");
+  expect(exports.at(-1).include_archived).toBe(true);
+  expect((await calls(page, "libChapterList")).length).toBe(listCallsBefore);
+});

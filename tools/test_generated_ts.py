@@ -68,7 +68,7 @@ class GeneratedTypeScriptTest(unittest.TestCase):
             rust_job, re.MULTILINE,
         )
         self.assertIsNotNone(step)
-        self.assertIn("\n      - run: cargo test\n", rust_job[:step.start()])
+        self.assertIn("\n      - run: cargo test --no-fail-fast\n", rust_job[:step.start()])
         command = step["command"]
         if command == "|":
             command = textwrap.dedent(step["block"])

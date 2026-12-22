@@ -14,7 +14,9 @@ mod search;
 mod state;
 #[cfg(test)]
 mod tests;
+mod translation;
 mod vault;
+mod wiki;
 mod window_recovery;
 
 use std::{num::NonZeroUsize, path::PathBuf, time::Instant};
@@ -69,16 +71,29 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         backup::manual::vault_backup_list,
         backup::manual::vault_backup_now,
         backup::vault_backup_restore,
+        configuration::cfg_local_get,
         configuration::cfg_local_set,
         backup::vault_folder_relink,
         backup::vault_rebuild_folder,
         jobs::vault_job_status,
         jobs::vault_job_cancel,
+        import_export::vault_chapter_markdown_get,
         import_export::vault_export,
         import_export::vault_import_preview,
         import_export::vault_import,
         library::lib_shelf_list,
         library::lib_story_create,
+        wiki::wiki_profile_create,
+        wiki::wiki_profile_get,
+        wiki::wiki_profile_list,
+        wiki::wiki_profile_find,
+        wiki::wiki_profile_rename,
+        wiki::wiki_profile_types_set,
+        wiki::wiki_profile_archive,
+        wiki::wiki_profile_restore,
+        wiki::wiki_alias_add,
+        wiki::wiki_alias_edit,
+        wiki::wiki_alias_remove,
         journey::jour_session_list,
         journey::jour_note_list,
         journey::jour_note_add,
@@ -93,6 +108,8 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         journey::jour_pin_add,
         journey::jour_pin_remove,
         journey::jour_pin_sort,
+        translation::tr_source_set,
+        translation::tr_source_list,
         library::lib_story_get,
         library::lib_volume_create,
         library::lib_volume_delete,

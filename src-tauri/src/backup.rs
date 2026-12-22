@@ -36,6 +36,7 @@ use crate::{
 pub(crate) fn package_codecs()
 -> Result<(CodecRegistry<'static>, RestoreCodecRegistry<'static>), AppError> {
     use lilikan_core::modules::m02_wiki::{LegacyWikiCodec, WikiPackageCodec};
+    use lilikan_core::modules::m10_tr::TrPackageCodec;
     let mut capture = CodecRegistry::default();
     let mut restore = RestoreCodecRegistry::default();
     fn register<T: PackageCodec + RestoreCodec>(
@@ -48,6 +49,7 @@ pub(crate) fn package_codecs()
     }
     register(&mut capture, &mut restore, &WikiPackageCodec)?;
     register(&mut capture, &mut restore, &LegacyWikiCodec)?;
+    register(&mut capture, &mut restore, &TrPackageCodec)?;
     Ok((capture, restore))
 }
 

@@ -5,10 +5,10 @@ use std::{collections::BTreeMap, path::PathBuf};
 use lilikan_core::{
     common::{
         error::AppError,
-        id::{ChapterId, ContextId, OpId, StoryId, VolumeId},
+        id::{ChapterId, ContextId, DocId, OpId, StoryId, VolumeId},
     },
     foundation::n1_vault::{
-        export::{ExportScope, MarkdownExportRequest},
+        export::{ChapterMarkdown, ExportScope, MarkdownExportRequest},
         import::{self, ImportDecision, ImportRequest},
         package::ExternalEndpoint,
     },
@@ -19,6 +19,57 @@ use tauri::State;
 use uuid::Uuid;
 
 use crate::{jobs::JobSubmission, state::AppState, vault::package_scope::VaultPackageScope};
+
+#[derive(Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultChapterMarkdownGetReq {
+    context_id: ContextId,
+    doc_id: DocId,
+    revision_id: Uuid,
+}
+
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultChapterMarkdownGetRes {
+    markdown: String,
+    revision_id: Uuid,
+    title: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, ts(optional))]
+    story_id: Option<StoryId>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, ts(optional))]
+    chapter_id: Option<ChapterId>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, ts(optional))]
+    include_archived: Option<bool>,
+}
+
+impl From<ChapterMarkdown> for VaultChapterMarkdownGetRes {
+    fn from(value: ChapterMarkdown) -> Self {
+        Self {
+            markdown: value.markdown,
+            revision_id: value.revision_id,
+            title: value.title,
+            story_id: value.story_id,
+            chapter_id: value.chapter_id,
+            include_archived: value.include_archived,
+        }
+    }
+}
+
+/// Dựng chuỗi Markdown của một Doc ở revision đã lưu qua cùng bộ chuyển với `vault_export`.
+#[tauri::command(async)]
+pub(crate) fn vault_chapter_markdown_get(
+    state: State<'_, AppState>,
+    req: VaultChapterMarkdownGetReq,
+) -> Result<VaultChapterMarkdownGetRes, AppError> {
+    let session = state.session()?;
+    Ok(session
+        .vault
+        .chapter_markdown(req.context_id, req.doc_id, req.revision_id)?
+        .into())
+}
 
 #[derive(Clone, Copy, Deserialize, Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]

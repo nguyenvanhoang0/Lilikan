@@ -328,3 +328,5 @@ fn legacy_codec_rejects_entire_mixed_batch() {
             .unwrap()
     );
 }
+
+mod matching;

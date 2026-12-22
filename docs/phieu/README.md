@@ -76,6 +76,14 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) | Nhập gói: bản ghi con khác khi cha giống, và đổi tham chiếu trong trường lồng | A | Đợt 3 (3a) | M | Cơ chế | — | P-A45 |
 | [P-A47](P-A47-do-neo-khi-luu-doc.md) | Soạn thảo: dò neo bị chạm khi lưu Doc và mở việc Cần gắn lại | A | Đợt 3 (7C) | M | Cơ chế | Cơ chế (N3) | P-M21, P-A33 |
 | [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md) | Nhập gói: «Lấy bản gói» cho bản ghi mô-đun có dòng `objects` riêng đã có ở máy | A | Đợt 3 (3a) | S | Cơ chế | — | P-A46 |
+| [P-A49](P-A49-doi-ten-va-dat-bia-truyen-quyen-chuong.md) | Đổi tên Truyện, Quyển, Chương, Bản thảo và đặt ảnh bìa (lõi) | A | Đợt 3 (3e) | S | Thường | — | P-A03, P-A29 |
+| [P-A50](P-A50-kho-anh-nhap-liet-ke-doc.md) | Kho ảnh: nhập, liệt kê và đọc ảnh (lõi) | A | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N1) | P-A06, P-A24 |
+| [P-A51](P-A51-danh-sach-ban-thao-va-tao-chuong.md) | Danh sách bản thảo và Tạo Chương từ bản thảo trong Truyện (lõi) | A | Đợt 3 (3e) | M | Thường | — | P-A49, P-A29, P-A30 |
+| [P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) | Dời bản thảo độc lập vào Truyện, giữ ID và lịch sử (lõi) | A | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N4) | P-A51 |
+| [P-A53](P-A53-tao-bu-sao-luu-khong-sot-khong-trung.md) | Tạo bù sao lưu: không bỏ sót phạm vi, không đẩy mất thế hệ cũ (lõi) | A | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N1) | P-A16, P-A22 |
+| [P-A54](P-A54-chup-du-so-va-nhom-luu-tru-cua-codec.md) | Gói mang đủ dòng sổ và nhóm Lưu trữ của đối tượng do codec kéo thêm | A | Đợt 3 (3e) | S | Cơ chế | Cơ chế (N1) | P-A44, P-A45, P-A48 |
+| [P-A55](P-A55-so-khop-truoc-nhap-va-id-nguon-khi-sao-chep.md) | Nhập gói: so khớp trước khi ghi và ID gốc khi Sao chép | A | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N1) | P-A46, P-A48 |
+| [P-A56](P-A56-kiem-neo-nguon-va-giu-ban-kho-cho-codec.md) | Nhập gói: kiểm bộ neo nguồn và cho codec biết Doc giữ bản kho | A | Đợt 3 (3e) | S | Cơ chế | Cơ chế (N1) | P-A55 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
@@ -126,6 +134,36 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B53](P-B53-on-dinh-ca-b40-mep-thanh-windows.md) | Ca B40 mép thanh không đỏ chập chờn trên Windows | B | Đợt 2 (2c) | S | Thường | — | — |
 | [P-B54](P-B54-vong-doi-worker-tim-kiem.md) | Vòng đời worker cập nhật chỉ mục Tìm kiếm của phiên | B | Đợt 2 (2d) | M | Cơ chế | — | P-A41, P-B29 |
 | [P-B55](P-B55-lenh-tauri-tien-do.md) | Lệnh Tauri của Tiến độ và đăng kỳ | B | Đợt 3 (7E) | M | Thường | — | P-M36, P-B24, P-M24, P-M37, P-M39 |
+| [P-B57](P-B57-doi-ten-tai-cho.md) | Đổi tên tại chỗ: Truyện, Quyển, Chương và bản thảo | B | Đợt 3 (3e) | M | Thường | UI/UX | P-A49 |
+| [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md) | Ảnh bìa: bấm để xem đầy đủ và đổi ảnh | B | Đợt 3 (3e) | M | Thường | UI/UX | P-A49, P-A50, P-B57 |
+| [P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md) | Tạo nháp và danh sách bản thảo | B | Đợt 3 (3e) | M | Thường | UI/UX | P-A51, P-B57 |
+| [P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md) | Đưa bản thảo vào Truyện và Tạo Chương từ bản thảo | B | Đợt 3 (3e) | M | Thường | UI/UX | P-A52, P-B59 |
+| [P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md) | Sao lưu tự động khi rời phiên viết và tạo bù khi mở kho | B | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N1), UI/UX | P-A53, P-B28 |
+| [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) | Quy ước đăng ký màn và chữ theo mô-đun | B | Đợt 3 (3f) | M | Thường | UI/UX | — |
+| [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) | Soạn thảo: thanh tab và bố cục khung | B | Đợt 3 (3f) | M | Thường | UI/UX | — |
+| [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md) | Soạn thảo: cột công cụ và bảng Ghi chú | B | Đợt 3 (3f) | M | Thường | UI/UX | — |
+| [P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md) | Wiki: danh sách và trang hồ sơ | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B66](P-B66-wiki-tao-va-soan-ho-so.md) | Wiki: tạo và soạn hồ sơ | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md) | Wiki: đổi tên, gộp và lưu trữ hồ sơ đang dùng | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B68](P-B68-trang-y-tuong.md) | Trang Ý tưởng | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B69](P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md) | Ghi ý nhanh, Duyệt nhanh và Ý tưởng cạnh bản văn | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B70](P-B70-tab-timeline-va-cot-arc.md) | Tab Timeline và cột Arc | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md) | Cảnh ở nơi đang viết và Timeline độc lập | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B72](P-B72-hanh-trinh-viet.md) | Hành trình viết | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B73](P-B73-trang-tien-do-va-ghi-lan-dang.md) | Trang Tiến độ và Ghi lần đăng | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B74](P-B74-tim-va-thay-trong-chuong.md) | Tìm và thay trong Chương đang viết | B | Đợt 3 (3f) | M | Cơ chế | UI/UX, Cơ chế (N3) | P-B04, P-B25 |
+| [P-B75](P-B75-thanh-dinh-dang-va-chen-ky-hieu.md) | Thanh định dạng và chèn ký hiệu | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B04, P-B25 |
+| [P-B76](P-B76-viet-tiep-va-thanh-trang-thai.md) | Thẻ Viết tiếp và thanh trạng thái | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B77](P-B77-cai-dat-giao-dien-phim-tat-tro-giup.md) | Cài đặt: giao diện, phím tắt và trợ giúp | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B78](P-B78-cai-dat-soan-thao-va-mac-dinh-truyen-moi.md) | Cài đặt soạn thảo và mặc định cho Truyện mới | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md) | Dời, gom Chương và thứ tự kể | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B80](P-B80-luu-tru-xoa-khoi-phuc.md) | Lưu trữ, xóa và khôi phục | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md) | Cần xử lý và gắn lại đoạn | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B82](P-B82-cot-phien-ban-va-so-sanh.md) | Cột Phiên bản, so sánh và đặt bản chính | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B83](P-B83-bang-lenh-va-mo-nhanh.md) | Bảng lệnh và Mở nhanh | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B84](P-B84-bo-cong-cu-cua-truyen.md) | Bộ công cụ của Truyện | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md) | Màn nhập gói và xuất Markdown | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md) | Đối chiếu bản dịch ở khung Phụ | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
 | [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | S | — | — | — |
 | [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | M | — | — | P-A02 |
 | [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | — | — | P-A01 |
@@ -210,7 +248,8 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-T18](P-T18-thiet-ke-cac-trang-con-trong.md) | Thiết kế trên canvas: Các trang còn trống: Cần xử lý, Ý tưởng, Tiến độ | TL | Thiết kế F5 (Lô 4) | L | TL | UI/UX (thiết kế trên canvas) | P-T11 |
 | [P-T19](P-T19-thiet-ke-trang-mo-dun-chua-co-bang.md) | Thiết kế trên canvas: Trang của mô-đun chưa có bảng | TL | Thiết kế F5 (Lô 4) | M | TL | UI/UX (thiết kế trên canvas) | P-T11 |
 | [P-T20](P-T20-thiet-ke-phien-ban-va-nhanh.md) | Thiết kế trên canvas: Phiên bản và nhánh | TL | Thiết kế F5 (Lô 4) | S | TL | UI/UX (thiết kế trên canvas) | — |
-| [P-T21](P-T21-thiet-ke-chinh-hop-sau-moi-lo.md) | Thiết kế trên canvas: Chỉnh hợp các bảng sau mỗi lô | TL | Thiết kế F5 (một lượt cuối, sau Lô 4) | S | TL | UI/UX (thiết kế trên canvas) | P-T13, P-T14, P-T17, P-T18, P-T19, P-T08, P-T12, P-T15, P-T16, P-T20 |
+| [P-T21](P-T21-thiet-ke-chinh-hop-sau-moi-lo.md) | Thiết kế trên canvas: Chỉnh hợp các bảng sau mỗi lô | TL | Thiết kế F5 (một lượt cuối, sau Lô 4) | M | TL | UI/UX (thiết kế trên canvas) | P-T13, P-T14, P-T17, P-T18, P-T19, P-T08, P-T12, P-T15, P-T16, P-T20 |
+| [P-T22](P-T22-duyet-no-hinh-lo-1.md) | Duyệt nợ hình lô 1 (14 dòng của sổ nợ hình) | TL | Duyệt hình theo lô | M | TL | — | — |
 
 <!-- het-bang-phieu -->
 

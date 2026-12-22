@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn của [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md), cầu `app/src/lib/bridge/`, adapter sao lưu của [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md).
 - **Bản sửa của** Không có. Dự kiến từ kế hoạch đợt 2 (09/12), viết 18/12. Sửa 20/12 theo mô phỏng [#446](https://github.com/nguyenvanhoang0/Lilikan/pull/446), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo mô phỏng #502: chỗ hở của `backup-text.ts` (tham số `{module}`, tên mô-đun, bảng tiền tố, nút khi phục hồi). Sửa 21/12 theo mô phỏng #502 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo báo cáo định kì 09:30: bảng `ideas` vào bảng tiền tố.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) đã gộp 21/12 #279; [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md), [P-A35](P-A35-gio-cong-bo-the-he-sao-luu.md), [P-A40](P-A40-loi-thieu-codec-co-ly-do.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -59,24 +59,39 @@ Chỉ các mã MHT (MHT-02, MHT-05, MHT-06).
 
 ## Tiến độ
 
-- [ ] Ca Playwright đỏ trên cầu mẫu cho từng lệnh
-- [ ] Nối sao lưu, danh sách thế hệ, nơi lưu, nhật ký
-- [ ] Nối phục hồi, tiến độ, hủy
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca Playwright đỏ trên cầu mẫu cho từng lệnh
+- [x] Nối sao lưu, danh sách thế hệ, nơi lưu, nhật ký
+- [x] Nối phục hồi, tiến độ, hủy
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Sao lưu ngay khi `backup.destination` rỗng: adapter mở hộp chọn; chọn xong thì thiết lập ghi đúng đường dẫn, lần sau không hỏi lại.
-- [ ] Thẻ sao lưu hiện giờ công bố của thế hệ hiện hành từ `vault_backup_list`, không dùng giờ máy lúc bấm.
-- [ ] Thẻ việc nền hỏi `vault_job_status` mỗi 500 ms khi đang hiện; việc xong hoặc thẻ đóng thì ngừng hỏi (đếm lần gọi bằng đồng hồ giả P-B19).
-- [ ] Hủy trả `cancelled = false`: thẻ giữ tiến độ đang có, không báo lỗi.
-- [ ] Lõi trả `missing_codec` cho `m01_idea`: thẻ hiện câu nêu tên Ý tưởng, chỉ có nút Đóng; `unsupported_table` với `field = tr_terms`: câu nêu tên «Đối chiếu bản dịch», không hiện chuỗi `tr_terms`; `missing_record`: câu chung, không Thử lại (cầu mẫu).
-- [ ] `unsupported_table` với `field = ideas`: câu nêu tên Ý tưởng.
+- [x] Sao lưu ngay khi `backup.destination` rỗng: adapter mở hộp chọn; chọn xong thì thiết lập ghi đúng đường dẫn, lần sau không hỏi lại.
+- [x] Thẻ sao lưu hiện giờ công bố của thế hệ hiện hành từ `vault_backup_list`, không dùng giờ máy lúc bấm.
+- [x] Thẻ việc nền hỏi `vault_job_status` mỗi 500 ms khi đang hiện; việc xong hoặc thẻ đóng thì ngừng hỏi (đếm lần gọi bằng đồng hồ giả P-B19).
+- [x] Hủy trả `cancelled = false`: thẻ giữ tiến độ đang có, không báo lỗi.
+- [x] Lõi trả `missing_codec` cho `m01_idea`: thẻ hiện câu nêu tên Ý tưởng, chỉ có nút Đóng; `unsupported_table` với `field = tr_terms`: câu nêu tên «Đối chiếu bản dịch», không hiện chuỗi `tr_terms`; `missing_record`: câu chung, không Thử lại (cầu mẫu).
+- [x] `unsupported_table` với `field = ideas`: câu nêu tên Ý tưởng.
 - [ ] **Người kiểm:** trên Windows, sao lưu ra thư mục mới, đóng mở ứng dụng, thẻ vẫn hiện đúng giờ; phục hồi vào thư mục trống mở được kho mới.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #547, Hà Đạt vòng 2, CI 5/5 sau hai lần chạy lại Windows theo `duyet-pr.md` §1, gộp `f4b879f` 22/12).
 
 ## Không làm
 
 Màn nhập gói và xuất (phiếu dựng màn riêng); «Mở thư mục», «Mở thư mục kho», «Chuyển kho…» (ẩn ở v0).
 
 ## Bàn giao
+
+- Đã đọc: 6/6. Đọc thêm để đối chiếu chữ ký, chủ bảng và tên mô-đun: `bridge/{backup-commands,sample-backup,sample-commands,commands,vault,tauri-search,runtime,gen/commands}.ts`, `types/gen/{Vault*,CfgLocalSet*,JobSubmission,LibShelfListRes,Story,EdResumeGetRes}.ts`, `features/settings/*.svelte`, `app/{main.ts,App.svelte,VaultGate.svelte,router.ts}`, `i18n/{vi.json,translate.ts}`, `tests/{backup-settings,search-b29}.spec.js`, `src-tauri/src/{configuration,main,backup,backup/manual,jobs}.rs`, `src-tauri/src/tests/package_jobs.rs`, `n6_framework/configuration/{local,scope}.rs`, `so_chu_so_huu.toml`, `danh_muc_ma.toml`, `mien-ho-tro.md` (MHT-02), `check_generated_ts.py`.
+- Đã xong:
+  - **Rust (ngoại lệ TL 21/12):** thêm `cfg_local_get` (`CfgLocalGetRes` chỉ `{ value }` theo khuôn `cfg_local_set`) ở `src-tauri/src/configuration.rs`, đăng ký ở `main.rs`, sinh `CfgLocalGet{Req,Res}.ts` và `bridge/gen/commands.ts`; thêm ca thử ở `src-tauri/src/tests/package_jobs.rs`.
+  - **Cầu thật:** tách giao diện `BackupSettingsSource` / `BackupRecoverySource` ở `backup-commands.ts`; tạo `app/src/lib/bridge/tauri-backup.ts` trả `BackupSettingsSource` (wrapper sinh, `pickVaultFolder()`, `lib_shelf_list` phân trang; `destination === ""` không gọi `vault_backup_list`; `cfgLocalSet` xác thực `backup.destination` khác rỗng qua `vault_backup_list` thư viện trước khi ghi; `vaultBackupList` đảo bản sao `[...res.generations].reverse()` giữ nguyên `coverage` theo ID; `vault_backup_now` gửi `destination: null`; bỏ wrapper 4c chưa dùng). Nối `SettingsPage` (`BackupSettingsSource`) trong `App.svelte` khi `isTauri()`; `VaultFolderRecovery` nhận `BackupRecoverySource`. `BackupSample.folder()` trả `string | null`, thêm `loadStories?`; `sample-commands.ts` nhận `fields[]`.
+  - **Lỗi codec & `RestoreDialog`:** thêm 10 khóa `module.*` từ `[mo_dun]` vào `vi.json`; sửa `backup-text.ts` (bảng tĩnh theo `so_chu_so_huu.toml`, gom tên không trùng, tiền tố/mã lạ về `loi.io.unreadable`, chỉ nút Đóng kể cả khi `restoring = true`). Sửa lỗi thật ở `RestoreDialog.svelte`: chụp `target = folder` trước `onclose()` để `onopen` không nhận `null`.
+  - **Ca đỏ → xanh:** `backup-b28.spec.js` (11/11 đỏ → xanh; 3 ca sửa vòng 1: OneDrive, 3 thế hệ 290/355/412, `pickerResult: null`), `local_setting_is_read_through_cfg_local_get` (đỏ → xanh).
+- Kiểm: `cargo fmt --check`, `kiem_tra.py` 2361/0, `kiem_hop_dong.py` 338/0, `check_boundaries.py` 315/0, `check_generated_ts.py` khớp, `check_phieu_doc.py` 183/0 (chỉ cảnh báo stale); `svelte-check` 0 lỗi/0 cảnh báo, `eslint`, `prettier` đạt; Playwright `backup-b28` + `backup-settings` 55/55. Vòng này không sửa Rust (CI commit trước 5/5; chờ CI 5/5 cho commit mới). Không đổi bố cục P-B26 (không ảnh chụp mới; chưa ghi `Lilikan-No-hinh.md` do ngoài tệp phiếu). Còn chờ: **Người kiểm** Windows.
+- Còn mở: `VaultGate` 4c giữ cầu mẫu vì `backup.rs` trả `{ vault_id }`, chưa có `vault_folder` (đã tách khỏi `tauriBackup`).
+- Tiêu hao: không đo được % hạn mức; 2 phiên.
+
+**Câu hỏi cho TL:**
+1. `VaultRebuildFolderReq` (`backup.rs:217`) đòi `policy_version`/`config_version` (đã gỡ khỏi `tauriBackup`, để lại cho việc 4c). Chuyển vào adapter ở phiếu sau?
+2. `CfgLocalGetRes` chỉ trả `{ value }` (`ScopeSource` chưa xuất `ts-rs`). Có cần thêm `source` sau?
+3. Tách phiếu nối `VaultGate` 4c khi `backup.rs` trả `vault_folder`?

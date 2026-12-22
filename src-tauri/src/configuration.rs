@@ -68,3 +68,35 @@ pub(crate) fn cfg_local_set(
         value: result.value,
     })
 }
+
+#[derive(Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct CfgLocalGetReq {
+    key: String,
+    target: Option<CfgLocalTarget>,
+}
+
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct CfgLocalGetRes {
+    value: Value,
+}
+
+/// Đọc thiết lập cục bộ theo danh mục N6. Lỗi khóa và đích giữ nguyên mã lõi.
+#[tauri::command(async)]
+pub(crate) fn cfg_local_get(
+    state: State<'_, AppState>,
+    req: CfgLocalGetReq,
+) -> Result<CfgLocalGetRes, AppError> {
+    let session = state.session()?;
+    let result = configuration::cfg_local_get(
+        &session.vault,
+        configuration::CfgLocalGetReq {
+            key: req.key,
+            target: req.target.map(Into::into),
+        },
+    )?;
+    Ok(CfgLocalGetRes {
+        value: result.value,
+    })
+}

@@ -13,6 +13,8 @@ export interface MenuItem {
   readonly danger?: boolean;
   // Kẻ một đường phân nhóm phía trên mục này (He-thiet-ke: phân nhóm bằng đường kẻ, không lồng khung).
   readonly separatorBefore?: boolean;
+  // Mục bật tắt: có giá trị thì mục mang vai `menuitemcheckbox` và dấu ✓ khi bật (P-B74).
+  readonly checked?: boolean;
 }
 
 // Mục đầu tiên khi mở menu: ↑ mở từ cuối, còn lại mở từ đầu.

@@ -52,9 +52,7 @@ export interface BackupJobStatus {
   error: AppError | null;
 }
 
-// Kiểu dữ liệu mà màn mẫu dùng. Các wrapper trên main hiện trả unknown;
-// phiếu nối dây sẽ chuyển các kiểu sinh sang đúng dữ liệu màn cần.
-export interface BackupCommands {
+export interface BackupSettingsCommands {
   cfgLocalGet<K extends BackupSetting>(req: {
     key: K;
     target: null;
@@ -84,6 +82,10 @@ export interface BackupCommands {
     job_id: string;
     op_id: OpId;
   }): Promise<{ cancelled: boolean }>;
+}
+
+export interface BackupRecoveryCommands {
+  vaultJobStatus(req: { job_id: string }): Promise<BackupJobStatus>;
   vaultFolderRelink(req: {
     vault_folder: string;
     op_id: OpId;
@@ -94,16 +96,32 @@ export interface BackupCommands {
   }): Promise<JobSubmission>;
 }
 
+// Kiểu dữ liệu đầy đủ cho cầu mẫu dùng chung giữa Cài đặt (2d) và màn phục hồi 4c.
+export interface BackupCommands
+  extends BackupSettingsCommands, BackupRecoveryCommands {}
+
 export interface BackupStory {
   id: string;
   title: string;
 }
 
-export interface BackupSample {
-  commands: BackupCommands;
-  folder(): string;
+export interface BackupSettingsSource {
+  commands: BackupSettingsCommands;
+  folder(): string | null;
   folderAvailable(): boolean;
   stories(): BackupStory[];
+  loadStories?(): Promise<BackupStory[]>;
+  chooseFolder(kind: "backup" | "restore"): Promise<string | null>;
+}
+
+export interface BackupRecoverySource {
+  commands: BackupRecoveryCommands;
+  chooseFolder(kind: "relink" | "rebuild"): Promise<string | null>;
+}
+
+export interface BackupSample
+  extends BackupSettingsSource, BackupRecoverySource {
+  commands: BackupCommands;
   chooseFolder(
     kind: "backup" | "restore" | "relink" | "rebuild",
   ): Promise<string | null>;
