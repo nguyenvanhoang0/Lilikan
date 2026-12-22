@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B57](P-B57-doi-ten-tai-cho.md), [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md), chỉ mục Tìm kiếm (tên Doc), `lenh_nen_v0.toml` (bốn lệnh thêm 22/12).
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25 theo mục 🔴 BS-01, UX-13 của PR #532 (rà soát app 21/12 20:44, #521).
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** — ([P-A03](P-A03-cau-truc-thu-vien.md), [P-A29](P-A29-tao-hoac-mo-lai-muc-trong.md) đã gộp); **Mở khóa** [P-B57](P-B57-doi-ten-tai-cho.md), [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md), [P-A51](P-A51-danh-sach-ban-thao-va-tao-chuong.md)
 
 ## Mục lục đọc
