@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo; mọi màn `place: "tab"` ([P-B66](P-B66-wiki-tao-va-soan-ho-so.md), [P-B70](P-B70-tab-timeline-va-cot-arc.md), [P-B72](P-B72-hanh-trinh-viet.md), [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md)).
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 22/12 theo mô phỏng [#566](https://github.com/nguyenvanhoang0/Lilikan/pull/566), chủ dự án đồng ý 16:25; cách co tỷ lệ khi hẹp chốt 16:51.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** phiếu nối tab với Doc thật (dự kiến)
 
 ## Mục lục đọc
