@@ -37,7 +37,10 @@ async function startTauri(page, options = {}) {
     destination: options.destination ?? "",
     journal: options.journal ?? true,
     folderExists: options.folderExists ?? true,
-    pickerResult: options.pickerResult ?? "E:\\Sao lưu\\Lilikan",
+    pickerResult:
+      options.pickerResult === undefined
+        ? "E:\\Sao lưu\\Lilikan"
+        : options.pickerResult,
     cancelReturns: options.cancelReturns ?? true,
     pagedStories: options.pagedStories ?? false,
     pollPhases: options.pollPhases ?? null,
@@ -188,19 +191,36 @@ async function startTauri(page, options = {}) {
                 };
               }
               if (
+                args.req.destination
+                  .split(/[\\/]/)
+                  .some((part) =>
+                    /^(OneDrive|Dropbox)(?:$|\s-|\s\()/i.test(part),
+                  )
+              ) {
+                throw {
+                  code: "io.unreadable",
+                  retry: false,
+                  detail:
+                    "Known OneDrive or Dropbox destination; choose a local NTFS directory",
+                  fields: [
+                    { field: "destination", reason_key: "synced_destination" },
+                  ],
+                };
+              }
+              if (
                 args.req.scope.kind === "library" &&
                 state.generations.length > 0
               ) {
-                const first = state.generations[0];
+                const latest = state.generations[state.generations.length - 1];
                 return {
                   destination: state.destination || null,
                   state: "up_to_date",
                   generations: state.generations,
                   coverage: {
-                    generation_id: first.id,
+                    generation_id: latest.id,
                     source_vault_id: id3,
                     scope: args.req.scope,
-                    commit_seq: first.commit_seq,
+                    commit_seq: latest.commit_seq,
                     shared_deps_stamp: null,
                     policy_version: 1,
                   },
@@ -664,4 +684,136 @@ test("missing_codec, unsupported_table, and missing_record map to module names a
   await expect(button(job(page), "Thử lại")).toHaveCount(0);
   await expect(job(page).getByRole("button")).toHaveCount(2);
   await expect(button(job(page), "Đóng")).toHaveCount(1);
+});
+
+const THREE_GENERATIONS = [
+  {
+    id: ID(290),
+    directory: "E:\\Sao lưu\\gen-290",
+    commit_seq: 290,
+    published_utc_ms: PUBLISHED_UTC_MS - 172_800_000,
+    journal_included: true,
+  },
+  {
+    id: ID(355),
+    directory: "E:\\Sao lưu\\gen-355",
+    commit_seq: 355,
+    published_utc_ms: PUBLISHED_UTC_MS - 86_400_000,
+    journal_included: true,
+  },
+  {
+    id: ID(412),
+    directory: "E:\\Sao lưu\\gen-412",
+    commit_seq: 412,
+    published_utc_ms: PUBLISHED_UTC_MS,
+    journal_included: true,
+  },
+];
+
+test("rejects OneDrive destination before cfg_local_set and keeps previous destination across visits", async ({
+  page,
+}) => {
+  // B1 (PR #547): xác thực đích qua vault_backup_list trước khi ghi cfg_local_set.
+  await startTauri(page, {
+    destination: "D:\\Backups",
+    pickerResult: "C:\\Users\\An\\OneDrive",
+    emptyStories: true,
+    generations: THREE_GENERATIONS,
+  });
+  await expect(page.locator("[data-backup-card]")).toContainText(
+    EXPECTED_PUBLISHED_TEXT,
+  );
+  await button(page, "Đổi nơi lưu…").click();
+  await expect(dialog(page)).toContainText("OneDrive");
+  await expect(button(dialog(page), "Chọn thư mục trên máy…")).toBeVisible();
+  expect(await ipcCalls(page, "cfg_local_set")).toHaveLength(0);
+
+  await page.keyboard.press("Escape");
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(page.locator("[data-backup-destination]")).toHaveText(
+    "D:\\Backups",
+  );
+  await expect(page.locator("[data-backup-card]")).toContainText(
+    EXPECTED_PUBLISHED_TEXT,
+  );
+
+  // Rời Cài đặt rồi mở lại để chắc thiết lập thật và danh sách phục hồi cũ còn nguyên.
+  await page.evaluate(() => {
+    location.hash = "#/library";
+  });
+  await expect(
+    page.getByRole("heading", { name: "Dữ liệu", exact: true }),
+  ).toHaveCount(0);
+  await page.evaluate(() => {
+    location.hash = "#/settings/data";
+  });
+  await expect(
+    page.getByRole("heading", { name: "Dữ liệu", exact: true }),
+  ).toBeVisible();
+
+  const saved = await page.evaluate(() =>
+    window.__TAURI_INTERNALS__.invoke("cfg_local_get", {
+      req: { key: "backup.destination", target: null },
+    }),
+  );
+  expect(saved).toEqual({ value: "D:\\Backups" });
+  await expect(page.locator("[data-backup-destination]")).toHaveText(
+    "D:\\Backups",
+  );
+  await expect(page.locator("[data-backup-card]")).toContainText(
+    EXPECTED_PUBLISHED_TEXT,
+  );
+
+  await button(page, "Phục hồi toàn Thư viện…").click();
+  await expect(dialog(page)).toContainText("412");
+});
+
+test("reverses oldest-first generations for RestoreDialog while keeping coverage by ID", async ({
+  page,
+}) => {
+  // Nên sửa #1 (PR #547): P-A35 trả cũ → mới; hộp phục hồi phải chọn sẵn 412 thay vì 290.
+  await startTauri(page, {
+    destination: "E:\\Sao lưu",
+    emptyStories: true,
+    generations: THREE_GENERATIONS,
+  });
+  await expect(page.locator("[data-backup-card]")).toContainText(
+    EXPECTED_PUBLISHED_TEXT,
+  );
+  await expect(row(page, "Toàn Thư viện")).toContainText(
+    EXPECTED_PUBLISHED_TEXT,
+  );
+
+  await button(page, "Phục hồi toàn Thư viện…").click();
+  await button(dialog(page), "Tiếp").click();
+  await expect(dialog(page)).toContainText("412");
+  await expect(dialog(page)).not.toContainText("290");
+  await button(dialog(page), "Phục hồi").click();
+
+  await expect
+    .poll(async () => (await ipcCalls(page, "vault_backup_restore")).length)
+    .toBe(1);
+  const restoreCalls = await ipcCalls(page, "vault_backup_restore");
+  expect(restoreCalls[0].args.req.package_directory).toBe(
+    "E:\\Sao lưu\\gen-412",
+  );
+});
+
+test("dismissing destination picker with null does not write cfg_local_set", async ({
+  page,
+}) => {
+  // Nên sửa #2 (PR #547): pickerResult: null không được rơi về giá trị mặc định.
+  await startTauri(page, {
+    destination: "D:\\Sao lưu cũ",
+    pickerResult: null,
+  });
+  await button(page, "Đổi nơi lưu…").click();
+  await expect
+    .poll(async () => (await ipcCalls(page, "vault_folder_pick")).length)
+    .toBe(1);
+  expect(await ipcCalls(page, "cfg_local_set")).toHaveLength(0);
+  await expect(page.locator("[data-backup-destination]")).toHaveText(
+    "D:\\Sao lưu cũ",
+  );
+  await expect(dialog(page)).toHaveCount(0);
 });

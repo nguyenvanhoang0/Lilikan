@@ -1,9 +1,9 @@
 // Nối màn Cài đặt › Dữ liệu (P-B26) với các lệnh Tauri thật của P-B24 và N6 (P-B28).
 import type {
-  BackupCommands,
   BackupJobStatus,
-  BackupSample,
   BackupSettings,
+  BackupSettingsCommands,
+  BackupSettingsSource,
   BackupStory,
 } from "./backup-commands";
 import {
@@ -13,19 +13,13 @@ import {
   vaultBackupList,
   vaultBackupNow,
   vaultBackupRestore,
-  vaultFolderRelink,
   vaultJobCancel,
   vaultJobStatus,
-  vaultRebuildFolder,
 } from "./gen/commands";
 import { pickVaultFolder } from "./vault";
 import type { AppError } from "../types/gen/AppError";
 import { ERROR_CODE, ERROR_RETRY } from "../types/gen/codes";
 import type { JsonValue } from "../types/gen/serde_json/JsonValue";
-
-// Giá trị phiên bản mặc định khớp `with_backup_request` ở `src-tauri/src/backup/manual.rs`.
-const DEFAULT_POLICY_VERSION = 1;
-const DEFAULT_CONFIG_VERSION = 1;
 
 function invalidSetting(detail: string): AppError {
   return {
@@ -87,13 +81,24 @@ export interface TauriBackupContext {
   folderAvailable(): boolean;
 }
 
-export function tauriBackup(context: TauriBackupContext): BackupSample {
-  const commands: BackupCommands = {
+export function tauriBackup(context: TauriBackupContext): BackupSettingsSource {
+  const commands: BackupSettingsCommands = {
     async cfgLocalGet({ key, target }) {
       const res = await cfgLocalGet({ key, target });
       return { value: parseSettingValue(key, res.value) };
     },
     async cfgLocalSet({ key, target, value, op_id }) {
+      // Xác thực đích qua lệnh liệt kê sẵn có trước khi ghi để không làm mất nơi lưu cũ (MHT-09, B4).
+      if (
+        key === "backup.destination" &&
+        typeof value === "string" &&
+        value !== ""
+      ) {
+        await vaultBackupList({
+          scope: { kind: "library" },
+          destination: value,
+        });
+      }
       const res = await cfgLocalSet({ key, target, value, op_id });
       return { value: parseSettingValue(key, res.value) };
     },
@@ -105,7 +110,8 @@ export function tauriBackup(context: TauriBackupContext): BackupSample {
       const res = await vaultBackupList({ scope, destination });
       return {
         state: res.state,
-        generations: res.generations,
+        // P-A35 trả thế hệ từ cũ tới mới; giao diện chọn phần tử đầu làm bản mới nhất.
+        generations: [...res.generations].reverse(),
         coverage: res.coverage
           ? {
               generation_id: res.coverage.generation_id,
@@ -142,17 +148,6 @@ export function tauriBackup(context: TauriBackupContext): BackupSample {
     },
     vaultJobCancel({ job_id, op_id }) {
       return vaultJobCancel({ job_id, op_id });
-    },
-    vaultFolderRelink({ vault_folder, op_id }) {
-      return vaultFolderRelink({ vault_folder, op_id });
-    },
-    vaultRebuildFolder({ destination, op_id }) {
-      return vaultRebuildFolder({
-        destination,
-        op_id,
-        policy_version: DEFAULT_POLICY_VERSION,
-        config_version: DEFAULT_CONFIG_VERSION,
-      });
     },
   };
 

@@ -8,8 +8,8 @@
   import type {
     BackupJobStatus,
     BackupListing,
-    BackupSample,
     BackupScope,
+    BackupSettingsSource,
     JobSubmission,
   } from "../../bridge/backup-commands";
   import { newOpId } from "../../bridge/commands";
@@ -35,7 +35,7 @@
 
   interface Props {
     active: boolean;
-    sample?: BackupSample;
+    sample?: BackupSettingsSource;
     vaultFolder: string | null;
     returnLabel: string;
     onreturn: () => void;
