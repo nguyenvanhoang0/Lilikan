@@ -66,7 +66,7 @@ Truyện B dùng hồ sơ X của Thư viện, X trỏ tới hồ sơ Y cũng �
 ## Tiến độ
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca
 - [ ] Gom nhóm Lưu trữ và dòng sổ cha
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
