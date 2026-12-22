@@ -172,11 +172,11 @@ test("closing_other_tab_with_edit_returns_edit_to_main", () => {
 
 test("swap_moves_frame_before_previous_and_keeps_rights", () => {
   let space = m.openFrame(writing(), "t1", draft("c"));
-  const swapped = m.swapFrame(space, frameOf(space, "b").id);
+  const swapped = m.swapFrame(space, frameOf(space, "b").id, 3);
   assert.deepEqual(names(swapped.tabs[0]), ["b", "a", "c"]);
   assert.equal(swapped.editFrameId, space.editFrameId);
   assert.equal(frameOf(swapped, "a").role, "main");
-  space = m.swapFrame(space, frameOf(space, "a").id);
+  space = m.swapFrame(space, frameOf(space, "a").id, 3);
   assert.deepEqual(names(space.tabs[0]), ["c", "b", "a"]);
 });
 
@@ -204,13 +204,13 @@ test("last_cell_shows_chosen_child_then_edit_holder_then_first", () => {
   // Hẹp còn một ô: khung giữ quyền sửa phải còn thấy, dù vừa mở thêm khung khác.
   assert.equal(shown(space, 1), "a");
   assert.equal(shown(m.takeEdit(space, frameOf(space, "c").id), 1), "c");
-  space = m.selectChild(space, frameOf(space, "b").id);
+  space = m.selectChild(space, frameOf(space, "b").id, 1);
   assert.equal(shown(space, 1), "b");
   assert.equal(shown(m.takeEdit(space, frameOf(space, "a").id), 1), "a");
   assert.equal(shown(space, 2), "b");
   // `b` không ở ô cuối của ba ô, nên ô đó vẫn hiện `c`.
   assert.equal(shown(space, 3), "c");
-  const forgotten = m.selectChild(space, "missing");
+  const forgotten = m.selectChild(space, "missing", 1);
   assert.equal(forgotten, space);
   const closed = m.closeFrame(space, frameOf(space, "b").id);
   assert.equal(shown(closed, 1), "a");
@@ -225,4 +225,34 @@ test("ratios_belong_to_one_layout_of_one_tab", () => {
   assert.deepEqual(space.tabs[0].ratios, { col2: ratios });
   assert.deepEqual(space.tabs[1].ratios, {});
   assert.deepEqual(m.setRatios(space, "t1", "col2", null).tabs[0].ratios, {});
+});
+
+test("edit_and_main_keep_child_that_hides_nothing", () => {
+  const space = m.openFrame(writing(), "t1", draft("c"));
+  const chosen = m.selectChild(space, frameOf(space, "c").id, 2);
+  const shown = (state, cells) =>
+    m.shownChild(state, state.tabs[0], cells)?.docId;
+  const toFirst = m.swapFrame(space, frameOf(space, "b").id, 2);
+  const first = m.selectChild(toFirst, frameOf(space, "c").id, 2);
+  for (const change of [m.takeEdit, m.setMain]) {
+    const next = assertInvariants(change(first, frameOf(space, "b").id));
+    assert.equal(shown(next, 2), "c");
+    // Hẹp còn một ô: khung giữ quyền sửa thắng lựa chọn cũ.
+    assert.equal(shown(next, 1), "b");
+    // Khung nhận quyền ở cùng ô cuối thì phải hiện ra.
+    assert.equal(shown(change(chosen, frameOf(space, "b").id), 2), "b");
+  }
+});
+
+test("swap_uses_visible_frames_only", () => {
+  const space = m.openFrame(writing(), "t1", draft("c"));
+  const chosen = m.selectChild(space, frameOf(space, "c").id, 2);
+  // Khung thấy là a và c; b ẩn đứng yên dù đổi từ ô cuối hay ô đầu.
+  for (const docId of ["c", "a"]) {
+    const next = m.swapFrame(chosen, frameOf(space, docId).id, 2);
+    assert.deepEqual(names(next.tabs[0]), ["c", "b", "a"]);
+    assert.equal(m.shownChild(next, next.tabs[0], 2)?.docId, "a");
+  }
+  // Một ô thì không có khung thấy nào khác để đổi.
+  assert.equal(m.swapFrame(space, frameOf(space, "a").id, 1), space);
 });

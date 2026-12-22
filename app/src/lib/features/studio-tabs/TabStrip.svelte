@@ -21,6 +21,8 @@
     // Mục của menu ＋.
     openItems: readonly MenuItem[];
     tabName: (tab: StudioTab) => string;
+    // `id` của vùng nội dung mà tab điều khiển.
+    panelId: (tabId: string) => string;
     onopen: (id: string) => void;
     onactivate: (tabId: string, focusContent: boolean) => void;
     onclose: (tabId: string) => void;
@@ -33,6 +35,7 @@
     space,
     openItems,
     tabName,
+    panelId,
     onopen,
     onactivate,
     onclose,
@@ -122,7 +125,11 @@
     const tabId = renaming;
     if (tabId === null) return;
     renaming = null;
-    if (commit) onrename(tabId, draftName);
+    const tab = space.tabs.find((item) => item.id === tabId);
+    // Không sửa gì thì không lưu tên riêng, để tab vẫn theo tên tài liệu.
+    if (commit && tab && draftName.trim() !== tabName(tab)) {
+      onrename(tabId, draftName);
+    }
   }
 
   function onRenameKeydown(event: KeyboardEvent): void {
@@ -192,6 +199,7 @@
               class="pick"
               role="tab"
               aria-selected={selected}
+              aria-controls={panelId(tab.id)}
               aria-label={describe(tab)}
               title={describe(tab)}
               tabindex={selected ? 0 : -1}
@@ -297,7 +305,7 @@
 
 <style>
   .strip {
-    flex: 0 0 44px;
+    flex: 0 0 var(--strip-height);
     display: flex;
     align-items: flex-end;
     gap: var(--space-2);
@@ -346,7 +354,7 @@
     align-items: center;
     gap: var(--space-2);
     min-width: 0;
-    height: 36px;
+    height: var(--tab-height);
     padding: 0 var(--space-1) 0 var(--space-3);
     border: 0;
     border-radius: var(--radius-control);
@@ -379,8 +387,8 @@
 
   .dot {
     flex: none;
-    width: 7px;
-    height: 7px;
+    width: var(--dot-size);
+    height: var(--dot-size);
     border-radius: 50%;
     background: var(--color-accent);
   }
@@ -398,7 +406,7 @@
   input {
     flex: 1;
     min-width: 0;
-    height: 28px;
+    height: var(--compact-control);
     margin: var(--space-1);
     padding: 0 var(--space-2);
     box-sizing: border-box;

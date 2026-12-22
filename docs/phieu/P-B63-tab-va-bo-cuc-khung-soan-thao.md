@@ -97,9 +97,9 @@ Cột công cụ ([P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md)); thanh trạng 
 
 **Đã xong:** đủ Hợp đồng, xem ở `#/p/studio`. Phiếu nối dây dùng `tabs.ts`, `layout.ts` và `StudioTabs.svelte`. Bốn quyết định TL đã làm: hàng giữ 20 %; đóng khung Phụ đang sửa thì quyền về bản chính; đóng khung Chính không hỏi, đóng tab có bản chính mới hỏi; F6 qua dải tab và các khung đang thấy. `MenuItem` dùng chung `checked` của P-B74, thêm `radio`, `heading`.
 
-**Kiểm:** Node 215/215; Playwright 466/474, gồm 20/20 ca của phiếu. Tám ca `scrollbar.spec.js` không mở được trình duyệt vì máy thiếu bản Chromium ghim, chờ CI. `check`, `lint`, `format:check`, `cargo fmt`, `clippy` và các bộ kiểm Python đạt. `cargo test`: xem CI, phiếu không đổi Rust. Ảnh: `app/screenshots/P-B63/`.
+**Kiểm:** Node 217/217; Playwright 481/489, gồm 35/35 ca của phiếu. Tám ca `scrollbar.spec.js` không mở được trình duyệt vì máy thiếu bản Chromium ghim, chờ CI. `check`, `lint`, `format:check`, `cargo fmt`, `clippy` và các bộ kiểm Python đạt. `cargo test`: xem CI, phiếu không đổi Rust; tại máy 3 ca `rebuild_faults` đỏ vì chạy quyền root. Ảnh: `app/screenshots/P-B63/`.
 
-**Ca đỏ:** tính năng mới nên không có mã cũ để chạy đỏ.
+**Ca đỏ:** `playwright test studio-tabs` trên `41e49f79`: `reading_position_survives_*` 6/12 đỏ (C1), `typing_after_moving_main…` và `edit_and_swap…` đỏ; `rename_without_edit…` đỏ khi bỏ điều kiện mới. Nay xanh cả.
 
 **Chỗ lệch bản sao** (A0, L2, A24, canvas `1797928071-7cbb`):
 
@@ -110,8 +110,8 @@ Cột công cụ ([P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md)); thanh trạng 
 - ⋯ trên dải là lệnh của tab; menu tài liệu của A0 thuộc phiếu khác.
 - Bản mẫu thêm «Ghi chép về Bến Gió» để đủ ba khung; tab Timeline là chỗ trống tới P-B70.
 
-**Còn mở:** xem hình và thử phím trên Windows. Dải tab giả của `FeatureFrame.svelte` nên bỏ ở phiếu sau, vì tệp ngoài phạm vi.
+**Còn mở:** cửa sổ hẹp che khung chỉ đọc đang có tiêu điểm thì cần F6 để vào lại. xem hình và thử phím trên Windows. Dải tab giả của `FeatureFrame.svelte` nên bỏ ở phiếu sau, vì tệp ngoài phạm vi.
 
-**Tiêu hao:** 2 lượt trong 1 phiên; không đo được % hạn mức và ngữ cảnh cao nhất.
+**Tiêu hao:** 3 lượt trong 1 phiên; không đo được % hạn mức và ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án:** không còn.

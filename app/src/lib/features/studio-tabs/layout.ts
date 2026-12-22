@@ -50,7 +50,7 @@ export const LARGE_MIN = 560;
 export const SMALL_MIN = 320;
 // Mũi tên trên khe đổi 5 %.
 export const GRIP_STEP = 0.05;
-// Chiều cao chưa có mức tối thiểu trong đặc tả; giữ mỗi hàng một phần năm để đầu khung và chữ còn thấy.
+// Quyết định TL ở PR #570: mỗi hàng giữ ít nhất 20 % phần cao còn lại sau lề và khe.
 const ROW_MIN_SHARE = 0.2;
 
 // `gap` bằng `--space-4`; bản sao là 18 px (ghi ở nợ hình).

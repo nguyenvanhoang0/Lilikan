@@ -480,6 +480,110 @@ test("undo_and_scroll_survive_switching_tabs", async ({ page }) => {
   await expect(text).not.toContainText("Nước lên.");
 });
 
+// Góp ý vòng 1 ở #570: đưa tiêu điểm về bộ soạn thảo bằng phím không được cuộn tới con trỏ.
+for (const [name, away, back] of [
+  ["ctrl_1", "Timeline", ["Control+1"]],
+  ["ctrl_shift_tab", "Timeline", ["Control+Shift+Tab"]],
+  ["ctrl_tab", "Timeline", ["Control+Tab"]],
+  ["ctrl_w", "Timeline", ["Control+w"]],
+  ["cancelled_close", null, ["Control+w", "Escape"]],
+  ["f6", null, ["Shift+F6", "F6"]],
+]) {
+  for (const [place, top] of [
+    ["top", 0],
+    ["middle", 60],
+  ]) {
+    test(`reading_position_survives_${name}_from_${place}`, async ({
+      page,
+    }) => {
+      await pickLayout(page, "Một khung");
+      await page.setViewportSize({ width: 1400, height: 260 });
+      const text = editor(page, CHAPTER_12);
+      await text.click();
+      await page.keyboard.press("Control+End");
+      await page.keyboard.type(" Nước lên.");
+      const body = cell(page, 0).locator("[data-frame-body]");
+      await scrollBody(body, top);
+      if (away) {
+        await page.getByRole("button", { name: "Tab mới" }).click();
+        await page.getByRole("menuitem", { name: away }).click();
+        await expect(text).toBeHidden();
+      }
+      for (const key of back) {
+        await page.keyboard.press(key);
+        if (key === "Control+w" && !away) {
+          await expect(dialog(page)).toBeVisible();
+        }
+      }
+      await expect(dialog(page)).toBeHidden();
+      await expect(text).toBeFocused();
+      expect(await body.evaluate((node) => node.scrollTop)).toBe(top);
+      // Con trỏ vẫn ở chỗ cũ và gõ được ngay.
+      await page.keyboard.type(" Đêm.");
+      await expect(text).toContainText("Nước lên. Đêm.");
+    });
+  }
+}
+
+test("typing_after_moving_main_goes_to_new_main", async ({ page }) => {
+  await page.keyboard.press("Control+t");
+  await expect(cells(page)).toHaveCount(2);
+  await openChapter11(page);
+  await cell(page, 0).locator("[data-frame-body]").focus();
+  await page.keyboard.press("Control+Shift+m");
+  await dialog(page).getByRole("button", { name: "Lưu và chuyển" }).click();
+  await expect(dialog(page)).toBeHidden();
+  await expect(editor(page, CHAPTER_11)).toBeFocused();
+  await page.keyboard.type("Trăng lên. ");
+  await expect(editor(page, CHAPTER_11)).toContainText("Trăng lên.");
+});
+
+test("rename_without_edit_keeps_following_document_title", async ({ page }) => {
+  await pickLayout(page, "Hai cột");
+  await openChapter11(page);
+  const input = page.getByRole("textbox", { name: "Tên tab" });
+  await activeTab(page).dblclick();
+  await input.press("Enter");
+  await activeTab(page).dblclick();
+  await input.blur();
+  await cell(page, 1).getByRole("button", { name: "Đặt làm chính" }).click();
+  await expect(activeTab(page)).toHaveAttribute(
+    "title",
+    /^Bên kia mùa nước lớn ·/,
+  );
+});
+
+test("edit_and_swap_keep_visible_child", async ({ page }) => {
+  await setAreaWidth(page, 1344);
+  await pickLayout(page, "Ba cột");
+  await openChapter11(page);
+  await page.getByRole("button", { name: "Mở Ghi chép về Bến Gió" }).click();
+  await pickLayout(page, "Hai cột");
+  const children = page
+    .getByRole("tablist", { name: "Tab con của khung cuối" })
+    .getByRole("tab");
+  // Ô cuối có hai tab con; đổi chỗ khung đang thấy phải đổi với ô đầu, không phải với tab con ẩn.
+  await children.filter({ hasText: "Ghi chép" }).click();
+  await expect(cell(page, 1)).toContainText("Tài liệu");
+  await cell(page, 1)
+    .getByRole("button", { name: /^Đổi chỗ/ })
+    .click();
+  await expect(cell(page, 0)).toContainText("Tài liệu");
+  await expect(cell(page, 1)).toContainText(CHAPTER_12);
+  await children.filter({ hasText: "Chương 11" }).click();
+  await cell(page, 1)
+    .getByRole("button", { name: /^Đổi chỗ/ })
+    .click();
+  await expect(cell(page, 0)).toContainText(CHAPTER_11);
+  await expect(cell(page, 1)).toContainText("Tài liệu");
+  await cell(page, 0).getByRole("button", { name: "Sửa ở đây" }).click();
+  await expect(cell(page, 0)).toContainText(CHAPTER_11);
+  await expect(cell(page, 1)).toContainText("Tài liệu");
+  // Hẹp lại còn một khung thì khung giữ quyền sửa vẫn thấy.
+  await setAreaWidth(page, 900);
+  await expect(editor(page, CHAPTER_11)).toBeVisible();
+});
+
 test("swap_keeps_roles_scroll_and_undo", async ({ page }) => {
   const text = editor(page, CHAPTER_12);
   await text.click();

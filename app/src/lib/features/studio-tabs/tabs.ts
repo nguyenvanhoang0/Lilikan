@@ -26,6 +26,12 @@ export type NewFrame = Omit<Frame, "id" | "role"> & {
   readonly role: "side" | "doc";
 };
 
+export interface ChildChoice {
+  readonly frameId: string;
+  // Số ô lúc tác giả chọn.
+  readonly cellCount: number;
+}
+
 export interface StudioTab {
   readonly id: string;
   // Tên tác giả đặt; null thì theo tên tài liệu.
@@ -37,7 +43,7 @@ export interface StudioTab {
   // Chỉ có tỷ lệ của bố cục đã kéo; thiếu nghĩa là tỷ lệ đầu.
   readonly ratios: Readonly<Partial<Record<LayoutId, LayoutRatios>>>;
   // Tab con tác giả chọn ở ô cuối.
-  readonly childId: string | null;
+  readonly child: ChildChoice | null;
 }
 
 export interface Workspace {
@@ -65,7 +71,7 @@ function emptyTab(id: string): StudioTab {
     layout: "col2",
     frames: [],
     ratios: {},
-    childId: null,
+    child: null,
   };
 }
 
@@ -272,21 +278,48 @@ export function closeFrame(space: Workspace, frameId: string): Workspace {
   );
 }
 
-// Đổi chỗ với khung đứng trước, khung đầu đổi với khung cuối (A0). Vai trò và quyền sửa không đổi.
-export function swapFrame(space: Workspace, frameId: string): Workspace {
+// Đổi chỗ với khung đang thấy đứng trước, khung đầu đổi với khung thấy cuối (A0). Vai trò và quyền sửa không đổi.
+export function swapFrame(
+  space: Workspace,
+  frameId: string,
+  cellCount: number,
+): Workspace {
   const place = findFrame(space, frameId);
-  if (!place || place.tab.frames.length < 2) return space;
-  const frames = [...place.tab.frames];
-  const index = frames.indexOf(place.frame);
-  const other = (index - 1 + frames.length) % frames.length;
-  frames[index] = frames[other];
-  frames[other] = place.frame;
-  return patchTab(space, place.tab.id, { frames });
+  if (!place) return space;
+  const { tab, frame } = place;
+  const child = shownChild(space, tab, cellCount);
+  const visible = [
+    ...tab.frames.slice(0, cellCount - 1),
+    ...(child ? [child] : []),
+  ];
+  const from = visible.indexOf(frame);
+  if (from < 0 || visible.length < 2) return space;
+  const other = visible[(from - 1 + visible.length) % visible.length];
+  const swapped = (item: Frame) => {
+    if (item === frame) return other;
+    return item === other ? frame : item;
+  };
+  const next = patchTab(space, tab.id, { frames: tab.frames.map(swapped) });
+  // Hai khung vừa đổi đều còn thấy: khung sang ô cuối thay chỗ tab con đang hiện.
+  return child ? selectChild(next, swapped(child).id, cellCount) : next;
 }
 
-export function selectChild(space: Workspace, frameId: string): Workspace {
+export function selectChild(
+  space: Workspace,
+  frameId: string,
+  cellCount: number,
+): Workspace {
   const place = findFrame(space, frameId);
-  return place ? patchTab(space, place.tab.id, { childId: frameId }) : space;
+  return place
+    ? patchTab(space, place.tab.id, { child: { frameId, cellCount } })
+    : space;
+}
+
+// Tab con đã chọn, trừ khi nó che khung vừa nhận quyền sửa ở cùng ô cuối.
+function childBeside(tab: StudioTab, frameId: string): ChildChoice | null {
+  if (!tab.child || tab.child.frameId === frameId) return tab.child;
+  const index = tab.frames.findIndex((frame) => frame.id === frameId);
+  return index < tab.child.cellCount - 1 ? tab.child : null;
 }
 
 // Bản chính đang ở tab khác tab của `frameId`: nơi dùng phải hỏi trước khi gọi `setMain` (L3 mục 5).
@@ -299,9 +332,6 @@ export function mainInOtherTab(
   return main && place && main.tab.id !== place.tab.id ? main : null;
 }
 
-const holds = (tab: StudioTab, frameId: string) =>
-  tab.frames.some((frame) => frame.id === frameId);
-
 // Bản chính cũ thành Phụ trong cùng một bước, nên không lúc nào có hai khung Chính.
 export function setMain(space: Workspace, frameId: string): Workspace {
   if (findFrame(space, frameId)?.frame.role !== "side") return space;
@@ -310,7 +340,7 @@ export function setMain(space: Workspace, frameId: string): Workspace {
     editFrameId: frameId,
     tabs: space.tabs.map((tab) => ({
       ...tab,
-      childId: holds(tab, frameId) ? null : tab.childId,
+      child: childBeside(tab, frameId),
       frames: tab.frames.map((frame) => {
         if (frame.id === frameId) return { ...frame, role: "main" as const };
         return frame.role === "main"
@@ -324,9 +354,10 @@ export function setMain(space: Workspace, frameId: string): Workspace {
 export function takeEdit(space: Workspace, frameId: string): Workspace {
   const place = findFrame(space, frameId);
   if (!place || place.frame.role === "doc") return space;
-  // Bỏ tab con đã chọn trước đó: cửa sổ hẹp lại thì khung vừa nhận quyền sửa là khung còn thấy.
   return {
-    ...patchTab(space, place.tab.id, { childId: null }),
+    ...patchTab(space, place.tab.id, {
+      child: childBeside(place.tab, frameId),
+    }),
     editFrameId: frameId,
   };
 }
@@ -338,17 +369,16 @@ export function frameCell(index: number, cellCount: number): number {
   return Math.min(index, cellCount - 1);
 }
 
-// Tab con đang hiện ở ô cuối: khung tác giả chọn, rồi khung giữ quyền sửa, rồi khung đầu của ô.
+// Tab con đang hiện ở ô cuối: khung tác giả chọn, rồi khung giữ quyền sửa, rồi khung đầu của ô. Khung chọn ở số
+// ô khác không được che khung giữ quyền sửa khi cửa sổ hẹp lại.
 export function shownChild(
   space: Workspace,
   tab: StudioTab,
   cellCount: number,
 ): Frame | null {
   const last = tab.frames.slice(cellCount - 1);
-  return (
-    last.find((frame) => frame.id === tab.childId) ??
-    last.find((frame) => frame.id === space.editFrameId) ??
-    last[0] ??
-    null
-  );
+  const chosen = last.find((frame) => frame.id === tab.child?.frameId);
+  const editing = last.find((frame) => frame.id === space.editFrameId);
+  if (chosen && (!editing || tab.child?.cellCount === cellCount)) return chosen;
+  return editing ?? last[0] ?? null;
 }

@@ -30,11 +30,11 @@
     tab: StudioTab;
     documents: readonly StudioDoc[];
     onratios: (layout: LayoutId, ratios: LayoutRatios | null) => void;
-    onchild: (frameId: string) => void;
+    onchild: (frameId: string, cellCount: number) => void;
     onopen: (doc: StudioDoc) => void;
     onmain: (frameId: string) => void;
     onedit: (frameId: string) => void;
-    onswap: (frameId: string, stacked: boolean) => void;
+    onswap: (frameId: string, cellCount: number) => void;
     onclose: (frameId: string) => void;
     oncontent: (docId: string, content: DocContent) => void;
   }
@@ -150,7 +150,7 @@
     const frame = next === null ? undefined : children[next];
     if (next === null || !frame) return;
     event.preventDefault();
-    onchild(frame.id);
+    onchild(frame.id, cellCount);
     const buttons =
       event.currentTarget.parentElement?.querySelectorAll<HTMLElement>(
         '[role="tab"]',
@@ -191,7 +191,7 @@
           {flat}
           onmain={() => onmain(frame.id)}
           onedit={() => onedit(frame.id)}
-          onswap={() => onswap(frame.id, children.length > 1)}
+          onswap={() => onswap(frame.id, cellCount)}
           onclose={() => onclose(frame.id)}
           onchange={(content: DocContent) => oncontent(frame.docId, content)}
         />
@@ -241,7 +241,7 @@
           aria-selected={frame.id === child?.id}
           tabindex={frame.id === child?.id ? 0 : -1}
           title={frame.label}
-          onclick={() => onchild(frame.id)}
+          onclick={() => onchild(frame.id, cellCount)}
           onkeydown={(event) => onChildKeydown(event, index)}
         >
           {#if frame.role === "main"}
@@ -398,8 +398,8 @@
 
   .dot {
     flex: none;
-    width: 7px;
-    height: 7px;
+    width: var(--dot-size);
+    height: var(--dot-size);
     border-radius: 50%;
     background: var(--color-accent);
   }

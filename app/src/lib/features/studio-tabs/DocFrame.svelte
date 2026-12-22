@@ -201,7 +201,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-1) var(--space-2);
-    min-height: 42px;
+    min-height: var(--frame-header-height);
     padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
     box-sizing: border-box;
     border-bottom: var(--border-width) solid var(--color-line);
@@ -267,8 +267,8 @@
 
   .actions > button,
   .actions :global(.trigger) {
-    min-width: 28px;
-    height: 28px;
+    min-width: var(--compact-control);
+    height: var(--compact-control);
     padding: 0 var(--space-2);
     border: 0;
     border-radius: var(--radius-control);

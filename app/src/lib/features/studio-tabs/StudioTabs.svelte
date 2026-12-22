@@ -66,6 +66,11 @@
   let space = $state.raw(untrack(() => initial));
   let prompt = $state.raw<Prompt | null>(null);
   let root = $state<HTMLElement>();
+  // Tiêu điểm chờ hộp hỏi đóng hẳn, vì `Dialog` trả tiêu điểm về chỗ cũ ở bước cuối.
+  let afterPrompt: (() => void) | null = null;
+
+  const uid = $props.id();
+  const panelId = (tabId: string) => `${uid}-${tabId}`;
 
   // Bản đang có của từng Doc mẫu: đóng khung rồi mở lại không mất chữ vừa gõ.
   let docs = $state.raw(untrack(() => documents));
@@ -108,6 +113,7 @@
       panel()?.querySelectorAll<HTMLElement>("[data-cell]") ?? [],
     ).sort((a, b) => Number(a.dataset.cell) - Number(b.dataset.cell));
 
+  // Không cuộn tới con trỏ: tác giả có thể đang đọc chỗ khác.
   function focusCell(cell: HTMLElement | undefined): void {
     const target =
       cell?.querySelector<HTMLElement>(
@@ -116,7 +122,7 @@
       cell?.querySelector<HTMLElement>(".openers button") ??
       cell?.querySelector<HTMLElement>("[data-frame-body]") ??
       cell;
-    target?.focus();
+    target?.focus({ preventScroll: true });
   }
 
   function focusFrame(frameId: string): void {
@@ -179,25 +185,26 @@
     prompt = null;
     if (!asked) return;
     if (asked.kind === "close_tab") {
-      update(closeTab(space, asked.tabId), focusContent);
+      update(closeTab(space, asked.tabId));
+      afterPrompt = focusContent;
     } else {
-      update(setMain(space, asked.frameId), () => focusFrame(asked.frameId));
+      update(setMain(space, asked.frameId));
+      afterPrompt = () => focusFrame(asked.frameId);
     }
   }
 
   // Đổi chỗ dời khung trong cây DOM theo thứ tự đọc; trình duyệt bỏ vị trí cuộn và tiêu điểm của phần tử bị
   // dời, nên ghi lại rồi trả về.
-  function swap(frameId: string, stacked: boolean): void {
+  function swap(frameId: string, cellCount: number): void {
     const focused = root?.ownerDocument.activeElement;
     const scrolls = Array.from(
       panel()?.querySelectorAll<HTMLElement>("[data-frame-body]") ?? [],
       (body) => [body, body.scrollTop] as const,
     );
-    const next = swapFrame(space, frameId);
-    // Đổi vào ô có tab con thì khung vừa đổi vẫn là khung đang thấy.
-    update(stacked ? selectChild(next, frameId) : next, () => {
+    update(swapFrame(space, frameId, cellCount), () => {
       for (const [body, top] of scrolls) body.scrollTop = top;
-      if (focused instanceof HTMLElement) focused.focus();
+      if (focused instanceof HTMLElement)
+        focused.focus({ preventScroll: true });
     });
   }
 
@@ -322,6 +329,7 @@
     {space}
     {openItems}
     {tabName}
+    {panelId}
     onopen={openPage}
     onactivate={(tabId: string, focus: boolean) =>
       update(activateTab(space, tabId), focus ? focusContent : undefined)}
@@ -343,6 +351,7 @@
         role="tabpanel"
         aria-label={tabName(tab)}
         inert={!shown}
+        id={panelId(tab.id)}
         data-panel={tab.id}
       >
         {#if tab.viewId === null}
@@ -352,7 +361,8 @@
             documents={docs}
             onratios={(layout: LayoutId, ratios: LayoutRatios | null) =>
               update(setRatios(space, tab.id, layout, ratios))}
-            onchild={(frameId: string) => update(selectChild(space, frameId))}
+            onchild={(frameId: string, cellCount: number) =>
+              update(selectChild(space, frameId, cellCount))}
             onopen={(doc: StudioDoc) => openDoc(tab.id, doc)}
             onmain={requestMain}
             onedit={(frameId: string) =>
@@ -389,7 +399,11 @@
   bind:open={
     () => prompt !== null,
     (open) => {
-      if (!open) prompt = null;
+      if (open) return;
+      prompt = null;
+      const focus = afterPrompt;
+      afterPrompt = null;
+      if (focus) void tick().then(focus);
     }
   }
   title={promptText?.title ?? ""}
@@ -412,6 +426,12 @@
 
 <style>
   .studio {
+    /* Cỡ theo A0 mà bộ token chưa có; các thành phần con dùng chung. */
+    --strip-height: 44px;
+    --tab-height: 36px;
+    --frame-header-height: 42px;
+    --compact-control: 28px;
+    --dot-size: 7px;
     display: flex;
     flex-direction: column;
     height: 100%;
