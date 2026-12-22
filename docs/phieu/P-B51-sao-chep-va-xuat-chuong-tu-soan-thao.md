@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** menu ⋯ của Chương trong Soạn thảo, cầu `app/src/lib/bridge/`; dùng lõi xuất của [P-A19](P-A19-xuat-chuong-markdown.md) qua lệnh `vault_export` của [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md).
 - **Bản sửa của** Không có. Tách từ dự kiến P-B25 (18/12), phần ED-07. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`. Sửa 20/12 theo mô phỏng [#448](https://github.com/nguyenvanhoang0/Lilikan/pull/448), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo mô phỏng #507 (nhóm 2): thêm `writing-session.ts` vào Phạm vi sửa. Sửa 21/12 theo mô phỏng #507 (nhóm 4): mục Chốt 21/12 ở Hợp đồng.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) đã gộp 21/12 #279; [P-A39](P-A39-xuat-markdown-hoi-truoc-khi-thay-tep.md), [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md) đã gộp, thẻ việc nền dùng chung); **Mở khóa** —
 
 ## Mục lục đọc
@@ -79,7 +79,7 @@ Chỉ các mã MHT (MHT-02, MHT-06).
 - [x] Tệp cùng tên đã có (P-A39 trả `conflict.state` kèm tên tệp): hỏi «Thay tệp cũ?»; đồng ý thì gửi lại với cờ thay, không thì không ghi.
 - [x] Mở Doc bản dịch EN của Chương: Sao chép ra đúng bản EN, menu không có Xuất (Res không có `chapter_id`).
 - [ ] **Người kiểm:** trên Windows, xuất một Chương thật và mở tệp bằng Notepad, dán bản sao chép vào Word.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (Kiểm cục bộ đạt; chờ CI 5/5.)
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #548, Hà Đạt vòng 2 ở `662c470`; sau khi gộp `main` CI 5/5 ở `300f043`, gộp `2e2b1d7` 22/12).
 
 ## Không làm
 

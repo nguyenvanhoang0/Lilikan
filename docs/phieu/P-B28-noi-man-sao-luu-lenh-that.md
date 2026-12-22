@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn của [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md), cầu `app/src/lib/bridge/`, adapter sao lưu của [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md).
 - **Bản sửa của** Không có. Dự kiến từ kế hoạch đợt 2 (09/12), viết 18/12. Sửa 20/12 theo mô phỏng [#446](https://github.com/nguyenvanhoang0/Lilikan/pull/446), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo mô phỏng #502: chỗ hở của `backup-text.ts` (tham số `{module}`, tên mô-đun, bảng tiền tố, nút khi phục hồi). Sửa 21/12 theo mô phỏng #502 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo báo cáo định kì 09:30: bảng `ideas` vào bảng tiền tố.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) đã gộp 21/12 #279; [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md), [P-A35](P-A35-gio-cong-bo-the-he-sao-luu.md), [P-A40](P-A40-loi-thieu-codec-co-ly-do.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -73,7 +73,7 @@ Chỉ các mã MHT (MHT-02, MHT-05, MHT-06).
 - [x] Lõi trả `missing_codec` cho `m01_idea`: thẻ hiện câu nêu tên Ý tưởng, chỉ có nút Đóng; `unsupported_table` với `field = tr_terms`: câu nêu tên «Đối chiếu bản dịch», không hiện chuỗi `tr_terms`; `missing_record`: câu chung, không Thử lại (cầu mẫu).
 - [x] `unsupported_table` với `field = ideas`: câu nêu tên Ý tưởng.
 - [ ] **Người kiểm:** trên Windows, sao lưu ra thư mục mới, đóng mở ứng dụng, thẻ vẫn hiện đúng giờ; phục hồi vào thư mục trống mở được kho mới.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #547, Hà Đạt vòng 2, CI 5/5 sau hai lần chạy lại Windows theo `duyet-pr.md` §1, gộp `f4b879f` 22/12).
 
 ## Không làm
 

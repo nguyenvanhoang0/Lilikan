@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `modules/m10_tr/`, lệnh Đối chiếu bản dịch (P-B45), giao diện (P-B50).
 - **Bản sửa của** Không có. Dự kiến đợt 3 (7F bước 3), viết 18/12 sau khi P-M19 gộp. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#450](https://github.com/nguyenvanhoang0/Lilikan/pull/450), chủ dự án đồng ý 11:58 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo báo cáo định kì 02:30: cha của `tr_term`, `tr_context_package` khi nhập lại, thêm P-A46 vào Cần có trước. Sửa 21/12 theo mô phỏng #509: chọn tên dịch theo thứ tự `name_text`, vì `wiki_names` không có `position`. Sửa 21/12 theo mô phỏng #509 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo lựa chọn F1 (chủ dự án 13:54): tách mục của gói ngữ cảnh theo loại nguồn.
 
-- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** linhLan22
+- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Thường · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** — ([P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md) codec `m10_tr` đã gộp 21/12 #478; [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) đã gộp 21/12 #480, [P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md) đã gộp, [P-M33](P-M33-wiki-v1-ho-so-lien-ket-trong-doc.md), [P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) đã gộp); **Mở khóa** P-B50 (dự kiến)
 
 ## Mục lục đọc
@@ -42,12 +42,12 @@ Người dịch Truyện A (vi → en) có bảng thuật ngữ: «Kiếm Tâm»
 - **Tính năng:** ghi và duyệt thuật ngữ kiểm `lang.term`; tạo, chốt gói ngữ cảnh kiểm `lang.pair`; đọc lại gói đã xuất không chặn khi tính năng tắt.
 - **Lưu trên DDL hiện có (không migration):** siêu dữ liệu gói (`doc_id`, `revision_id`, `target_lang`, ghi chú phạm vi) ở `reveal_limit` JSON; trích đoạn bản văn dùng `item_kind = "excerpt"` (TL thêm vào danh mục 20/12), đoạn đã chốt ở `approved_snapshot`. Trường phụ của thuật ngữ (cách đọc, nghĩa, ví dụ) tạm ghi ở `note`.
 - **Nguồn của từng loại mục** (sửa 20/12 19:26; `tr_context_items` có khóa ngoại `(source_id, source_kind)` tới `objects`): `profile` nguồn là hồ sơ (`source_kind = 'wiki_profile'`); `excerpt` nguồn là Doc, `approved_snapshot = {"text", "range"}`; `scene_note` nguồn là cảnh; `term`, `free` để `source_id`, `source_kind` là `NULL`, `term_id` (nếu có) ghi trong `approved_snapshot` (`tr_terms` không có dòng `objects`). Bản ghi `tr_context_package` trong gói **tách mục theo loại nguồn** thành bốn mảng `profile_items[]` (nguồn hồ sơ), `doc_items[]` (nguồn Doc), `scene_items[]` (nguồn cảnh), `other_items[]` (`term`, `free`, không nguồn); `reference_targets` khai ba cặp lồng `(profile_items[].source_id, wiki_profile)`, `(doc_items[].source_id, doc)`, `(scene_items[].source_id, tl_scene)` theo P-A46, để Copy đổi đúng ID; thứ tự mục giữ bằng trường `position` của từng mục (chủ dự án chốt 21/12, lựa chọn F1).
-- **Cha khi nhập lại** (P-A45, sửa 21/12): bản ghi `tr_context_package` khai `import_parent` là Doc ghi trong `reveal_limit` (`doc_id`); bản ghi `tr_term` khai cha là Truyện của `scope_id`. Cha lấy bản gói thì gói ngữ cảnh, thuật ngữ chỉ có ở máy của cha đó được thay theo gói trong cùng giao dịch (`load_import`); giữ bản máy thì bỏ bản ghi của gói.
+- **Cha khi nhập lại** (P-A45, sửa 21/12; sửa 22/12 theo Quyết định TL trên #543): bản ghi `tr_context_package` khai `import_parent` là `doc_id` ở tầng ngoài của bản ghi; bản ghi `tr_term` khai cha là Truyện của `scope_id`. Cha lấy bản gói thì gói ngữ cảnh, thuật ngữ chỉ có ở máy của cha đó được thay theo gói trong cùng giao dịch (`load_import`); giữ bản máy thì bỏ bản ghi của gói.
 - **Wiki tắt, hồ sơ Lưu trữ:** gợi ý trả `[]` kèm cờ `wiki_off`, bỏ mục gắn hồ sơ, vẫn giữ thuật ngữ không gắn hồ sơ; gói đã xuất luôn đọc lại `approved_snapshot`. Hồ sơ có nhiều tên `translated` đã xác nhận cùng ngôn ngữ: lấy tên đầu theo thứ tự `ProfileCard.names` của `wiki.v1` (`name_text` tăng dần, như `wiki_reader.rs`), các tên còn lại hiện ở xem trước; `wiki_names` không có cột `position` (sửa 21/12, mô phỏng #509).
 
 **Chốt 21/12** (mô phỏng #509, chủ dự án đồng ý 09:03):
 
-- **Trường tham chiếu khai trong codec:** `tr_term` khai `scope_id`, `profile_id`; `tr_context_package` khai `context_id`. ID nằm trong JSON (`reveal_limit.doc_id`, `reveal_limit.revision_id`, `approved_snapshot.term_id`) không tự đổi khi Sao chép; ghi giới hạn này vào Bàn giao.
+- **Trường tham chiếu khai trong codec:** `tr_term` khai `scope_id`, `profile_id`; `tr_context_package` khai `context_id`, `doc_id`, `revision_id`. Khi nạp, hai ID sau được ghi lại vào `reveal_limit` nên Sao chép trỏ Doc và mốc mới. Chỉ `approved_snapshot.term_id` giữ ID gốc khi Sao chép (sửa 22/12, Quyết định TL trên #543).
 - **Hồ sơ Lưu trữ:** thuật ngữ `approved` gắn hồ sơ đã Lưu trữ bị loại khỏi gợi ý và gói, như khi Wiki tắt.
 - **`source_kind`:** mục `scene_note` dùng `tl_scene`, mục `excerpt` dùng `doc` (theo `[kind]` của danh mục).
 - **Hàm đọc N4:** kiểm revision thuộc đúng (`context_id`, `doc_id`), sai trả `notfound.object`.
@@ -78,7 +78,7 @@ MHT-02, MHT-05.
 - [x] `lang.term` tắt ở Truyện: thêm, sửa, duyệt thuật ngữ trả `module.off`; đọc vẫn được.
 - [x] `lang.pair` tắt: tạo, chốt gói trả `module.off`; mở lại gói đã xuất vẫn đọc được `approved_snapshot`.
 - [x] Hồ sơ có hai tên `translated` đã xác nhận cùng ngôn ngữ («Hanh», «Hạnh Nhi»): dùng tên đứng đầu theo `name_text`, xem trước hiện tên còn lại.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #543, Hà Đạt vòng 2, CI 5/5, gộp `2596367` 22/12).
 
 ## Không làm
 
