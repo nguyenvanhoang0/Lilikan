@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Sửa 22/12 15:45: phần chỉnh hợp chính đã xong ở #560; phiếu còn năm việc nhỏ và hai màn thiếu. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (một lượt cuối, sau Lô 4) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** san_sang · **Nhận** Claude 1 (tài khoản mở được canvas gốc; **chỉ Claude 1 nhận**, tài khoản khác không mở PR cho phiếu này)
+- **Làn** TL · **Bước** Thiết kế F5 (một lượt cuối, sau Lô 4) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** dang_lam · **Nhận** Claude 1 (đang làm mục 1, 2 từ 22/12 17:10; tài khoản mở được canvas gốc; **chỉ Claude 1 nhận**, tài khoản khác không mở PR cho phiếu này)
 - **Cần có trước** [P-T13](P-T13-thiet-ke-he-qua-day-chuyen.md), [P-T14](P-T14-thiet-ke-ghep-wiki-ho-so-goi-y.md), [P-T17](P-T17-thiet-ke-timeline-va-thoi-gian.md), [P-T18](P-T18-thiet-ke-cac-trang-con-trong.md), [P-T19](P-T19-thiet-ke-trang-mo-dun-chua-co-bang.md) (cùng P-T08…P-T12, P-T15, P-T16, P-T20 đã xong; quyết định chủ dự án 18/12 08:15: dời xuống cuối vì Claude 1 sắp hết hạn mức); **Mở khóa** P-B49, P-B50 (dự kiến; chờ hai màn ở «Việc còn lại» mục 1, 2). Phiếu dựng khác trỏ thẳng A20–A26, không chờ phiếu này
 
 ## Mục lục đọc
