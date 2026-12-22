@@ -65,7 +65,7 @@ Truyện B dùng hồ sơ X của Thư viện, X trỏ tới hồ sơ Y cũng �
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Gom nhóm Lưu trữ và dòng sổ cha
 - [ ] Bộ kiểm đầy đủ, Bàn giao
@@ -80,3 +80,10 @@ Truyện B dùng hồ sơ X của Thư viện, X trỏ tới hồ sơ Y cũng �
 Codec M1, M9 (thuộc #394, #546); so khớp trước nhập ([P-A55](P-A55-so-khop-truoc-nhap-va-id-nguon-khi-sao-chep.md)); sửa codec Wiki.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 4/4 mục phiếu, 1/1 mục Rust. Đọc thêm Bảng ca, ràng buộc và tiến độ P-A54 để lập kế hoạch, mẫu PR để điền mô tả.
+- **Đã xong** Nhận phiếu, lập kế hoạch cho 9 ca trên PR #558.
+- **Kiểm** Cổng bắt đầu đạt. Kiểm tay tệp của 16 PR mở vì gh thiếu --slurp.
+- **Còn mở** Chờ xác nhận kế hoạch. Chưa dựng môi trường, viết mã hay chạy bộ thử.
+- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Codec M9 sẽ khai báo cha ở #546 theo phương thức mới của PackageCodec chứ?
