@@ -30,6 +30,12 @@ pub enum CoverChange {
     Clear,
 }
 
+/// Bản ghi Truyện sau lệnh sửa. Tên kiểu theo hợp đồng để sinh cầu nối TS.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(transparent)]
+#[ts(export)]
+pub struct LibStoryUpdateRes(pub Story);
+
 /// Yêu cầu sửa Truyện.
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -47,6 +53,12 @@ pub struct LibStoryUpdateReq {
     pub cover: Option<CoverChange>,
 }
 
+/// Bản ghi Quyển sau lệnh sửa. Tên kiểu theo hợp đồng để sinh cầu nối TS.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(transparent)]
+#[ts(export)]
+pub struct LibVolumeUpdateRes(pub Volume);
+
 /// Yêu cầu sửa Quyển.
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -61,6 +73,12 @@ pub struct LibVolumeUpdateReq {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cover: Option<CoverChange>,
 }
+
+/// Bản ghi Chương sau lệnh sửa. Tên kiểu theo hợp đồng để sinh cầu nối TS.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(transparent)]
+#[ts(export)]
+pub struct LibChapterUpdateRes(pub Chapter);
 
 /// Yêu cầu sửa Chương.
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
@@ -184,7 +202,7 @@ pub fn lib_story_update(
     vault: &Vault,
     req: LibStoryUpdateReq,
     now: UtcMs,
-) -> Result<Story, AppError> {
+) -> Result<LibStoryUpdateRes, AppError> {
     vault.write(DbFile::Workspace, |tx| {
         let id = req.story_id;
         let ctx = story_context(tx, id, None)?;
@@ -221,7 +239,7 @@ pub fn lib_story_update(
             story.cover_asset_id = cover;
             story.updated_utc_ms = now;
         }
-        Ok(story)
+        Ok(LibStoryUpdateRes(story))
     })
 }
 
@@ -230,7 +248,7 @@ pub fn lib_volume_update(
     vault: &Vault,
     req: LibVolumeUpdateReq,
     now: UtcMs,
-) -> Result<Volume, AppError> {
+) -> Result<LibVolumeUpdateRes, AppError> {
     vault.write(DbFile::Workspace, |tx| {
         let id = req.volume_id;
         let ctx = story_context(tx, req.story_id, None)?;
@@ -262,7 +280,7 @@ pub fn lib_volume_update(
             volume.title = title;
             volume.cover_asset_id = cover;
         }
-        Ok(volume)
+        Ok(LibVolumeUpdateRes(volume))
     })
 }
 
@@ -271,7 +289,7 @@ pub fn lib_chapter_update(
     vault: &Vault,
     req: LibChapterUpdateReq,
     now: UtcMs,
-) -> Result<Chapter, AppError> {
+) -> Result<LibChapterUpdateRes, AppError> {
     vault.write(DbFile::Workspace, |tx| {
         let id = req.chapter_id;
         let ctx = story_context(tx, req.story_id, None)?;
@@ -300,7 +318,7 @@ pub fn lib_chapter_update(
                 chapter.title = title;
             }
         }
-        Ok(chapter)
+        Ok(LibChapterUpdateRes(chapter))
     })
 }
 

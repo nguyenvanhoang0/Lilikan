@@ -94,8 +94,8 @@ fn updates_survive_reopen() {
         title: Some("Mùa nước nổi".into()),
         cover: Some(CoverChange::Set { asset_id }),
     };
-    let saved = lib_volume_update(v, book.clone(), 5).unwrap();
-    lib_chapter_update(
+    let LibVolumeUpdateRes(saved) = lib_volume_update(v, book.clone(), 5).unwrap();
+    let updated = lib_chapter_update(
         v,
         LibChapterUpdateReq {
             story_id: s,
@@ -110,6 +110,8 @@ fn updates_survive_reopen() {
         .ed_doc_rename(rename(context_id, d))
         .unwrap();
     let v = t.reopen();
+    assert_eq!(json!(updated), json!(chapters(v, s, None)[0]));
+    assert_eq!(json!(LibVolumeUpdateRes(saved.clone())), json!(saved));
     let page = lib_story_get(v, LibStoryGetReq { story_id: s }).unwrap();
     assert_eq!(page.story.title, "Mùa gió chướng");
     assert_eq!(page.story.description.as_deref(), Some("Mô tả"));
@@ -131,7 +133,7 @@ fn updates_survive_reopen() {
             assert_eq!(p["chapter_id"], json!(c));
         }
     }
-    let cleared = lib_volume_update(
+    let LibVolumeUpdateRes(cleared) = lib_volume_update(
         v,
         LibVolumeUpdateReq {
             op_id: OpId::new(),
@@ -146,7 +148,7 @@ fn updates_survive_reopen() {
     assert_eq!(cleared.title, "Mùa nước nổi");
     let mut r = request(s, "");
     r.cover = Some(CoverChange::Set { asset_id });
-    let result = lib_story_update(v, r, 8).unwrap();
+    let LibStoryUpdateRes(result) = lib_story_update(v, r, 8).unwrap();
     assert_eq!(result.title, "");
     assert_eq!(result.description, page.story.description);
     assert_eq!(result.cover_asset_id, Some(asset_id));
@@ -163,7 +165,7 @@ fn replay_skips_writes() {
     let a = lib_story_update(v, r.clone(), 8).unwrap();
     assert_eq!(a, lib_story_update(v, r, 9).unwrap());
     assert_eq!(state(v), (before.0 + 1, before.1 + 1));
-    assert_eq!(a.title, "Cầu");
+    assert_eq!(json!(a)["title"], "Cầu");
 }
 
 #[test]
@@ -176,6 +178,7 @@ fn preserves_title_bytes() {
         assert_eq!(
             lib_story_update(v, request(s, &format!("  {title}  ")), 9)
                 .unwrap()
+                .0
                 .title,
             title
         );
