@@ -15,7 +15,71 @@ fn seeds_once() {
         &c,
         "SELECT name FROM rel_types WHERE builtin=1 ORDER BY name",
     );
-    let mut expected:Vec<_>="cha/mẹ của|vợ chồng|sư phụ của|kết nghĩa|chế tác|sáng lập|xuất thân từ|nằm trong|giáp|đường đi tới|đặt tại|đang ở|là điều kiện của|là một với|giữ chức|bảo hộ|chỉ huy trực tiếp|cai quản|khống chế ngầm|thành viên của|trung thành với|sở hữu|đang giữ|liên minh|đối đầu|hứa / thề với|yêu|thích|kính trọng|ác cảm|hận|sợ|nghi ngờ|ganh tị".split('|').collect();
+    // TL 22/12: chưa có nhãn Kỹ năng và Chức vụ, mảng rỗng sẽ nhận mọi hồ sơ.
+    assert!(
+        rows(
+            &c,
+            "SELECT name FROM rel_types WHERE name IN ('là điều kiện của','giữ chức')"
+        )
+        .is_empty()
+    );
+    for (name, to) in [
+        ("bảo hộ", "character"),
+        ("sở hữu", "item"),
+        ("đang giữ", "item"),
+    ] {
+        let (from_types, to_types): (String, String) = c
+            .query_row(
+                "SELECT from_types,to_types FROM rel_types WHERE name=?1",
+                [name],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!(
+            serde_json::from_str::<Vec<String>>(&to_types).unwrap(),
+            [to]
+        );
+        if name == "bảo hộ" {
+            assert_eq!(
+                serde_json::from_str::<Vec<String>>(&from_types).unwrap(),
+                ["character"]
+            );
+        }
+    }
+    let mut expected = vec![
+        "cha/mẹ của",
+        "vợ chồng",
+        "sư phụ của",
+        "kết nghĩa",
+        "chế tác",
+        "sáng lập",
+        "xuất thân từ",
+        "nằm trong",
+        "giáp",
+        "đường đi tới",
+        "đặt tại",
+        "đang ở",
+        "là một với",
+        "bảo hộ",
+        "chỉ huy trực tiếp",
+        "cai quản",
+        "khống chế ngầm",
+        "thành viên của",
+        "trung thành với",
+        "sở hữu",
+        "đang giữ",
+        "liên minh",
+        "đối đầu",
+        "hứa / thề với",
+        "yêu",
+        "thích",
+        "kính trọng",
+        "ác cảm",
+        "hận",
+        "sợ",
+        "nghi ngờ",
+        "ganh tị",
+    ];
     expected.sort();
     assert_eq!(
         names,

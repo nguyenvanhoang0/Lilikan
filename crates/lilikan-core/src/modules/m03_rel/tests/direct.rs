@@ -182,6 +182,17 @@ impl Fixture {
         self.reject("input.invalid", || self.add(r))
     }
 }
+fn assert_issue(error: AppError, field: &str, reason: &str) {
+    assert_eq!(error.code, "input.invalid");
+    assert_eq!(
+        error.fields,
+        Some(vec![FieldError {
+            field: field.into(),
+            reason_key: reason.into()
+        }])
+    );
+}
+
 const MASTER: &str = "sư phụ của";
 const PARENT: &str = "cha/mẹ của";
 
@@ -207,23 +218,37 @@ fn reads_both_directions() {
     let list = list_relations(&f.vault, f.context, f.wiki.0[1]).unwrap();
     assert_eq!(list.len(), 3);
     assert!(list.contains(&("đệ tử của".into(), r)));
-    f.invalid(&f.edge(MASTER, 1, 0, vec![]));
+    assert_issue(
+        f.invalid(&f.edge(MASTER, 1, 0, vec![])),
+        "target_id",
+        "cycle",
+    );
 }
 
 // Nghiệm thu P-M42 ca 2.
 #[test]
 fn rejects_self() {
     let f = ready();
-    f.invalid(&f.edge(MASTER, 1, 1, vec![]));
+    assert_issue(
+        f.invalid(&f.edge(MASTER, 1, 1, vec![])),
+        "target_id",
+        "self_reference",
+    );
 }
 
 // Nghiệm thu P-M42 ca 3.
 #[test]
 fn rejects_source_type() {
     let f = ready();
-    assert_eq!(
-        f.invalid(&f.edge(MASTER, 4, 1, vec![])).fields.unwrap()[0].field,
-        "source_id"
+    assert_issue(
+        f.invalid(&f.edge(MASTER, 4, 1, vec![])),
+        "source_id",
+        "profile_type_mismatch",
+    );
+    assert_issue(
+        f.invalid(&f.edge("bảo hộ", 0, 4, vec![])),
+        "target_id",
+        "profile_type_mismatch",
     );
 }
 
@@ -242,7 +267,11 @@ fn reuses_reverse() {
 fn limits_source() {
     let f = ready();
     f.add(&f.edge("nằm trong", 0, 1, vec![])).unwrap();
-    f.invalid(&f.edge("nằm trong", 0, 2, vec![]));
+    assert_issue(
+        f.invalid(&f.edge("nằm trong", 0, 2, vec![])),
+        "type_id",
+        "max_count_exceeded",
+    );
 }
 
 // Nghiệm thu P-M42 ca 6.
@@ -252,7 +281,11 @@ fn limits_target() {
     for i in [1, 2] {
         f.add(&f.edge(MASTER, 0, i, vec![])).unwrap();
     }
-    f.invalid(&f.edge(MASTER, 3, 1, vec![]));
+    assert_issue(
+        f.invalid(&f.edge(MASTER, 3, 1, vec![])),
+        "type_id",
+        "max_count_exceeded",
+    );
 }
 
 // Nghiệm thu P-M42 ca 7.
@@ -262,7 +295,11 @@ fn limits_both_ends_during_overlap() {
     let name = "vợ chồng";
     f.add(&f.edge(name, 0, 1, vec![f.span(1, 10)])).unwrap();
     f.add(&f.edge(name, 2, 0, vec![f.span(20, 41)])).unwrap();
-    f.invalid(&f.edge(name, 0, 3, vec![f.span(5, 15)]));
+    assert_issue(
+        f.invalid(&f.edge(name, 0, 3, vec![f.span(5, 15)])),
+        "type_id",
+        "max_count_exceeded",
+    );
 }
 
 // Nghiệm thu P-M42 ca 8.
@@ -270,7 +307,11 @@ fn limits_both_ends_during_overlap() {
 fn includes_last_chapter() {
     let f = ready();
     f.add(&f.edge(MASTER, 0, 1, vec![f.span(3, 40)])).unwrap();
-    f.invalid(&f.edge(MASTER, 2, 1, vec![f.span(40, 41)]));
+    assert_issue(
+        f.invalid(&f.edge(MASTER, 2, 1, vec![f.span(40, 41)])),
+        "type_id",
+        "max_count_exceeded",
+    );
     f.add(&f.edge(MASTER, 2, 1, vec![f.span(41, 41)])).unwrap();
 }
 
@@ -296,9 +337,13 @@ fn needs_simultaneous_cycle() {
     let c = f.edge(MASTER, 2, 0, vec![f.span(1, 7)]);
     f.add(&c).unwrap();
     for spans in [vec![f.span(3, 7)], vec![], vec![f.span(5, 7), f.span(3, 3)]] {
-        f.reject("input.invalid", || {
-            replace_spans(&f.vault, f.context, b.id, &spans)
-        });
+        assert_issue(
+            f.reject("input.invalid", || {
+                replace_spans(&f.vault, f.context, b.id, &spans)
+            }),
+            "target_id",
+            "cycle",
+        );
     }
 }
 
@@ -308,7 +353,11 @@ fn rejects_three_active_edges() {
     for (a, b, s, e) in [(0, 1, 1, 3), (1, 2, 3, 7)] {
         f.add(&f.edge(MASTER, a, b, vec![f.span(s, e)])).unwrap();
     }
-    f.invalid(&f.edge(MASTER, 2, 0, vec![f.span(1, 7)]));
+    assert_issue(
+        f.invalid(&f.edge(MASTER, 2, 0, vec![f.span(1, 7)])),
+        "target_id",
+        "cycle",
+    );
 }
 
 // Nghiệm thu P-M42 ca 11.
@@ -335,7 +384,11 @@ fn rejects_disabled_world() {
     let mut s = f.span(1, 2);
     s.start = Bound::World(1.0);
     s.end = Bound::World(2.0);
-    f.invalid(&f.edge(MASTER, 0, 1, vec![s]));
+    assert_issue(
+        f.invalid(&f.edge(MASTER, 0, 1, vec![s])),
+        "spans",
+        "world_disabled",
+    );
 }
 
 // Nghiệm thu P-M42 ca 13.
@@ -392,7 +445,11 @@ fn restores_only_without_overlap() {
         f.add(&f.edge(MASTER, 2, 1, vec![f.span(start, 41)]))
             .unwrap();
         if start == 40 {
-            f.reject("input.invalid", || change(false));
+            assert_issue(
+                f.reject("input.invalid", || change(false)),
+                "type_id",
+                "max_count_exceeded",
+            );
         } else {
             change(false).unwrap();
             assert_eq!(get_relation(&f.vault, f.context, r.id).unwrap(), r);
@@ -410,9 +467,13 @@ fn rejects_restore_cycle() {
         f.add(&f.edge(MASTER, i, i + 1, vec![f.span(1, 3)]))
             .unwrap();
     }
-    f.reject("input.invalid", || {
-        set_archived(&f.vault, f.context, r.id, OpId::new(), false, 5)
-    });
+    assert_issue(
+        f.reject("input.invalid", || {
+            set_archived(&f.vault, f.context, r.id, OpId::new(), false, 5)
+        }),
+        "target_id",
+        "cycle",
+    );
 }
 
 // Nghiệm thu P-M42 ca 6–10, nhiều khoảng cùng ID không làm tăng số cha mẹ.
@@ -424,7 +485,11 @@ fn counts_distinct_edges_in_common_window() {
     f.add(&f.edge(PARENT, 2, 1, vec![f.span(5, 7)])).unwrap();
     let r = f.edge(PARENT, 3, 1, vec![f.span(1, 7)]);
     f.add(&r).unwrap();
-    f.invalid(&f.edge(PARENT, 0, 1, vec![f.span(3, 5)]));
+    assert_issue(
+        f.invalid(&f.edge(PARENT, 0, 1, vec![f.span(3, 5)])),
+        "type_id",
+        "max_count_exceeded",
+    );
 }
 
 // Nghiệm thu P-M42 ca 11, mỗi loại chỉ có một nửa cạnh trên mỗi chiều.

@@ -97,7 +97,7 @@ fn profile(
         .find(|p| p.id == current && p.lifecycle == Lifecycle::Active)
         .ok_or_else(|| invalid(field))?;
     if !types.is_empty() && !types.iter().any(|t| card.types.contains(t)) {
-        return Err(invalid(field));
+        return Err(invalid_fields([(field, "profile_type_mismatch")]));
     }
     Ok(current)
 }
@@ -119,7 +119,10 @@ fn bounds(tx: &Transaction, scope: Uuid, world: bool, spans: &[Span]) -> Result<
                     }
                 }
                 Bound::Scene(id) => check_object(tx, scope, *id, "tl_scene", "spans")?,
-                Bound::World(t) if !world || !t.is_finite() => return Err(invalid("spans")),
+                Bound::World(_) if !world => {
+                    return Err(invalid_fields([("spans", "world_disabled")]));
+                }
+                Bound::World(t) if !t.is_finite() => return Err(invalid("spans")),
                 _ => {}
             }
         }

@@ -35,9 +35,9 @@ pub(super) fn seed(tx: &Transaction, scope: Uuid, now: UtcMs) -> Result<(), AppE
         (11, "route", "đường đi tới", "", "place", "place"),
         (11, "located", "đặt tại", "", "organization", "place"),
         (11, "stay", "đang ở", "", "character", "place"),
-        (12, "requires", "là điều kiện của", "cần", "", ""),
+        // TL 22/12: hoãn «là điều kiện của» và «giữ chức» tới khi Wiki có nhãn
+        // Kỹ năng và Chức vụ. Mảng rỗng sẽ cho phép mọi loại hồ sơ.
         (13, "identity", "là một với", "", "character", "character"),
-        (3, "office", "giữ chức", "", "character", ""),
         (3, "protect", "bảo hộ", "", "character", "character"),
         (
             4,
@@ -122,11 +122,8 @@ pub(super) fn seed(tx: &Transaction, scope: Uuid, now: UtcMs) -> Result<(), AppE
                     | "love"
                     | "hate"
             ),
-            must_coexist: matches!(code, "spouse" | "office"),
-            acyclic: matches!(
-                code,
-                "parent" | "mentor" | "inside" | "requires" | "command"
-            ),
+            must_coexist: code == "spouse",
+            acyclic: matches!(code, "parent" | "mentor" | "inside" | "command"),
             transitive: matches!(code, "inside" | "command"),
             min_age_gap: (code == "parent").then_some(12),
             variants: (code == "parent").then(|| vec!["ruột".into(), "nuôi".into()]),

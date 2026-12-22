@@ -73,14 +73,14 @@ fn check_active(
         .limit
         .is_some_and(|max| count.iter().any(|n| *n >= max))
     {
-        return Err(invalid("type_id"));
+        return Err(invalid_fields([("type_id", "max_count_exceeded")]));
     }
     if rules.acyclic {
         let mut stack = vec![b];
         let mut seen = HashSet::new();
         while let Some(node) = stack.pop() {
             if node == a {
-                return Err(invalid("target_id"));
+                return Err(invalid_fields([("target_id", "cycle")]));
             }
             if seen.insert(node)
                 && let Some(next) = paths.get(&node)
@@ -115,7 +115,7 @@ pub(super) fn validate(
     rules: &Rules,
 ) -> Result<Option<Uuid>, AppError> {
     if r.source == r.target {
-        return Err(invalid("target_id"));
+        return Err(invalid_fields([("target_id", "self_reference")]));
     }
     let mut stmt = tx.prepare(
         "SELECT relation_id, source_id, target_id FROM rel_relations JOIN objects ON
