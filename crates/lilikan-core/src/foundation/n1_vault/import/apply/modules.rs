@@ -170,6 +170,13 @@ impl ImportRun<'_> {
                 )
             };
             if loads {
+                // Con đi theo cha cũng đổi ID nhưng không có quyết định riêng.
+                if parent.is_none()
+                    && mapped_id != id
+                    && plan.record_decision(record) == Some(ImportDecision::Copy)
+                {
+                    context.copy_sources.insert(mapped_id, id);
+                }
                 codec.validate(&mapped)?;
                 to_load.push(mapped);
             }
@@ -263,7 +270,7 @@ impl ImportRun<'_> {
         {
             return Ok(ModuleAction::Load("take_incoming"));
         }
-        if super::parents::module_matches(tx, codec, mapped)? {
+        if plan.module_comparison(id) == Some(super::super::ImportComparison::Same) {
             if ensure_external_objects(tx, codec, std::slice::from_ref(mapped), now)? {
                 Ok(ModuleAction::Refresh)
             } else {

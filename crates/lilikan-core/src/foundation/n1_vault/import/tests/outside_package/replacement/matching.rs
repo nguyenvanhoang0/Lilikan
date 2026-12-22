@@ -32,9 +32,10 @@ impl RestoreCodec for Reader {
         }
         let id = record_id(row);
         let same = if row["kind"] == "test_child" {
+            let parent: Uuid = serde_json::from_value(row["profile_id"].clone()).unwrap();
             db.query_row(
                 "SELECT title=?1 AND parent=?2 FROM test_children WHERE id=?3",
-                params![row["title"].as_str(), Z.as_bytes(), id.as_bytes()],
+                params![row["title"].as_str(), parent.as_bytes(), id.as_bytes()],
                 |r| r.get::<_, bool>(0),
             )
             .optional()?
@@ -134,16 +135,29 @@ fn prepare(existing: bool, child: bool) -> (Case, Uuid) {
     let mut parent = profile(Z, s.b);
     parent["flag"] = json!(false);
     let mut rows = vec![parent];
-    c.target.vault().write(DbFile::Workspace,|tx|{
-        tx.execute_batch("ALTER TABLE wiki_profiles ADD COLUMN flag INTEGER DEFAULT 0;
-            ALTER TABLE test_children ADD COLUMN title TEXT;")?;
-        if child {
-            rows.push(json!({"kind":"test_child","codec_version":1,"id":c.ids[0],"profile_id":Z,"title":"Incoming"}));
-            tx.execute_batch("UPDATE wiki_profiles SET title='Profile'")?;
-            tx.execute("INSERT INTO test_children VALUES (?1,?2,'Old')",params![c.ids[0].as_bytes(),Z.as_bytes()])?;
-        }
-        Ok(())
-    }).unwrap();
+    if child {
+        rows.push(json!({
+            "kind":"test_child", "codec_version":1, "id":c.ids[0],
+            "profile_id":Z, "title":"Incoming"
+        }));
+    }
+    c.target
+        .vault()
+        .write(DbFile::Workspace, |tx| {
+            tx.execute_batch(
+                "ALTER TABLE wiki_profiles ADD COLUMN flag INTEGER DEFAULT 0;
+            ALTER TABLE test_children ADD COLUMN title TEXT;",
+            )?;
+            if child {
+                tx.execute_batch("UPDATE wiki_profiles SET title='Profile'")?;
+                tx.execute(
+                    "INSERT INTO test_children VALUES (?1,?2,'Old')",
+                    params![c.ids[0].as_bytes(), Z.as_bytes()],
+                )?;
+            }
+            Ok(())
+        })
+        .unwrap();
     c.path = s.with_ledger(s.capture(PackageScope::Story(s.b), rows));
     (c, chapter)
 }
@@ -159,7 +173,19 @@ fn compare_paths(child: bool, flag: bool, fail_read: bool) {
             })
             .unwrap();
     }
-    let before = c.state();
+    let counts = || {
+        vault
+            .read(DbFile::Workspace, |db| {
+                Ok(db.query_row(
+                    "SELECT (SELECT count(*) FROM objects), (SELECT count(*) FROM chapters),
+                    (SELECT count(*) FROM wiki_profiles), (SELECT count(*) FROM test_children)",
+                    [],
+                    |r| Ok([r.get::<_, i64>(0)?, r.get(1)?, r.get(2)?, r.get(3)?]),
+                )?)
+            })
+            .unwrap()
+    };
+    let before = (c.state(), counts());
     let reader = Reader {
         fail_read,
         ..Default::default()
@@ -175,7 +201,7 @@ fn compare_paths(child: bool, flag: bool, fail_read: bool) {
         .read(DbFile::Workspace, |db| Ok(ledger(db, chapter)?.is_none()))
         .unwrap();
     assert!(untouched, "core batch ran before conflict: {applied:?}");
-    assert_eq!(c.state(), before);
+    assert_eq!((c.state(), counts()), before);
     assert!(!seen.is_empty());
     assert_eq!(seen, *reader.compared.lock().unwrap());
     if fail_read {

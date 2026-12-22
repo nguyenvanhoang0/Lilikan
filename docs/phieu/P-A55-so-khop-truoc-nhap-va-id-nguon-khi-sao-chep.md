@@ -73,8 +73,8 @@ Codec giả có một loại bản ghi độc lập và một loại con; `verif
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [x] Ca đỏ theo Bảng ca
-- [ ] Phép so khớp ở xem trước và nhập
-- [ ] ID gốc khi Sao chép
+- [x] Phép so khớp ở xem trước và nhập
+- [x] ID gốc khi Sao chép
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu

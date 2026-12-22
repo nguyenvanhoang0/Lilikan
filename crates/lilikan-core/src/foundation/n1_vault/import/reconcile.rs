@@ -8,7 +8,7 @@ use uuid::Uuid;
 
 use super::{
     super::object_registry::{ImportLocalState, read_object},
-    ImportDecision,
+    ImportComparison, ImportDecision,
     parents::{self, Parent},
     records::{CompareRows, Match, require_uuid, text, unreadable, uuid},
 };
@@ -53,6 +53,7 @@ pub(super) struct Reconciliation<'a> {
     revision_docs: BTreeMap<Uuid, (Uuid, Uuid)>,
     identity_conflicts: BTreeSet<Uuid>,
     module_ids: BTreeSet<RecordKey<'a>>,
+    module_comparisons: BTreeMap<Uuid, ImportComparison>,
     existing_modules: BTreeSet<RecordKey<'a>>,
     child_parents: BTreeMap<RecordKey<'a>, Parent>,
     parent_kinds: BTreeMap<Uuid, &'static str>,
@@ -166,6 +167,7 @@ impl<'a> Reconciliation<'a> {
             identity_conflicts: BTreeSet::new(),
             module_ids: BTreeSet::new(),
             existing_modules: BTreeSet::new(),
+            module_comparisons: BTreeMap::new(),
             child_parents,
             parent_kinds,
         };

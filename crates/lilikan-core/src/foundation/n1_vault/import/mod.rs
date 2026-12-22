@@ -20,7 +20,10 @@ pub use apply::{
 };
 pub use staging::{StagedImport, stage_import_package, stage_import_package_with_cancel};
 
-use std::{collections::BTreeSet, path::Path};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    path::Path,
+};
 
 use uuid::Uuid;
 
@@ -96,12 +99,13 @@ pub enum ImportComparison {
 #[derive(Default)]
 pub struct ImportLoadContext {
     take_incoming: BTreeSet<Uuid>,
+    copy_sources: BTreeMap<Uuid, Uuid>,
 }
 
 impl ImportLoadContext {
     /// ID nguồn của bản ghi được chọn Sao chép trực tiếp trong lô này.
-    pub fn copy_source_id(&self, _target: Uuid) -> Option<Uuid> {
-        None
+    pub fn copy_source_id(&self, target: Uuid) -> Option<Uuid> {
+        self.copy_sources.get(&target).copied()
     }
 
     /// Cha này có thay nhóm bản ghi đang có ở kho đích trong lượt nạp không.
