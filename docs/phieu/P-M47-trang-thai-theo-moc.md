@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** các phiếu M7 sau (9-3 lịch sử và dời mốc, 9-4 mốc thế giới, 9-5 quan hệ theo mốc, 9-6 codec `m07_moc`, 9-8 `moc.v1`), [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md) §1, §3 hàng 9-2.
 - **Bản sửa của** Không có. Phiếu 9-2 của Kế hoạch đợt 4, viết 21/12 theo lệnh chủ dự án 16:37. Biên theo neo tách sang phiếu sau (xem Không làm) vì `timeline.v1` chưa cho vị trí bắt đầu của cảnh trong Chương để so neo với cảnh.
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** — ([P-M43](P-M43-ddl-du-kien-theo-moc-bo-sung.md) migration `m07_moc/0002` đã gộp 21/12 #498; [P-M22](P-M22-hop-dong-doc-timeline-v1-that.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) đã gộp); **Mở khóa** 9-3, 9-4, 9-5, 9-6, 9-8 (Kế hoạch đợt 4), mẫu Dữ kiện của [P-D07](P-D07-du-lieu-mau-dot-4.md)
 
 ## Mục lục đọc
