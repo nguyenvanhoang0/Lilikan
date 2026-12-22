@@ -2842,3 +2842,64 @@ test("P-B75 a 360 px container keeps one row and the last buttons work from ⋯ 
   await expect(tool(page, "Tìm trong tài liệu")).toBeVisible();
   await expect(more).toBeHidden();
 });
+
+for (const theme of ["sys", "giay_am", "nga", "dong_co", "dark"]) {
+  test(`P-B75 the bar and its menus keep readable colors in ${theme}`, async ({
+    page,
+  }) => {
+    await openChapter(page, THREE);
+    await page.evaluate((name) => {
+      document.documentElement.dataset.chuDe = name;
+    }, theme);
+    await select(page, 1, 4);
+    await tool(page, "Đậm").click();
+    await expect(tool(page, "Đậm")).toHaveAttribute("aria-pressed", "true");
+    await tool(page, "Chèn").click();
+    await page.mouse.move(0, 0);
+    const ratios = await page.evaluate(() => {
+      const context = document.createElement("canvas").getContext("2d");
+      const rgb = (layers) => {
+        context.clearRect(0, 0, 1, 1);
+        for (const color of layers) {
+          context.fillStyle = color;
+          context.fillRect(0, 0, 1, 1);
+        }
+        return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
+      };
+      const luminance = (color) => {
+        const [r, g, b] = color.map((part) => {
+          const value = part / 255;
+          return value <= 0.04045
+            ? value / 12.92
+            : ((value + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const selectors = [
+        '[data-slot="undo"]',
+        '[data-slot="style"]',
+        '[data-slot="style"] .caret',
+        '[data-slot="bold"]',
+        '[data-slot="insert"]',
+        '[data-slot="search"]',
+        '[role="menu"] .label',
+        '[role="menu"] .heading',
+        '[role="menu"] .symbols .glyph',
+      ];
+      return selectors.map((selector) => {
+        const node = document.querySelector(selector);
+        const layers = [];
+        for (let at = node; at; at = at.parentElement)
+          layers.unshift(getComputedStyle(at).backgroundColor);
+        const back = rgb(layers);
+        const front = rgb([...layers, getComputedStyle(node).color]);
+        const [light, dark] = [luminance(back), luminance(front)].sort(
+          (a, b) => b - a,
+        );
+        return [selector, (light + 0.05) / (dark + 0.05)];
+      });
+    });
+    for (const [selector, ratio] of ratios)
+      expect(ratio, selector).toBeGreaterThanOrEqual(4.5);
+  });
+}
