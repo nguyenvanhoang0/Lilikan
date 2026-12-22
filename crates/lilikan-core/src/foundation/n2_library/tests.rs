@@ -697,3 +697,4 @@ fn review_creates_emit_one_event_per_operation() {
 mod draft_language;
 mod drafts;
 mod updates;
+mod images;
