@@ -43,7 +43,7 @@ MHT-02, MHT-05, MHT-06, MHT-12.
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
+- [x] Ca đỏ theo Nghiệm thu
 - [ ] Danh sách bản thảo
 - [ ] Tạo Chương từ bản thảo
 - [ ] Bộ kiểm đầy đủ, Bàn giao
