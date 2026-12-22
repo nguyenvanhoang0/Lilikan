@@ -709,6 +709,43 @@ fn journal_backup_setting_is_written_through_cfg_local_set() {
 }
 
 #[test]
+fn local_setting_is_read_through_cfg_local_get() {
+    // Nghiệm thu P-B28: đọc mặc định, giá trị vừa ghi và lỗi khóa sai qua lệnh Tauri cfg_local_get.
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("vault");
+    std::fs::create_dir(&folder).unwrap();
+    let data = root.path().join("data");
+    let app = Harness::with_picker(&data, Some(folder));
+    app.open_vault();
+
+    assert_eq!(
+        app.call(
+            "cfg_local_get",
+            json!({"key": "backup.destination", "target": null})
+        ),
+        json!({"value": ""})
+    );
+    app.call(
+        "cfg_local_set",
+        json!({"op_id": Uuid::new_v4(), "key": "backup.destination", "target": null, "value": "E:\\Sao lưu"}),
+    );
+    assert_eq!(
+        app.call(
+            "cfg_local_get",
+            json!({"key": "backup.destination", "target": null})
+        ),
+        json!({"value": "E:\\Sao lưu"})
+    );
+    let error = app
+        .invoke(
+            "cfg_local_get",
+            json!({"key": "backup.unknown", "target": null}),
+        )
+        .unwrap_err();
+    assert_eq!(error["code"], "input.invalid");
+}
+
+#[test]
 fn relink_moves_registry_entry_without_creating_second_workspace() {
     // Nghiệm thu P-B24: chọn gói cùng ID rồi đóng và mở bằng đường dẫn mới.
     use lilikan_core::foundation::n1_vault::{
