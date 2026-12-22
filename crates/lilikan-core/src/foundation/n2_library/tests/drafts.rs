@@ -285,6 +285,64 @@ fn retries_only_the_same_operation() {
     .unwrap();
 }
 
+// Nghiệm thu P-A51: hồi quy vòng 1, xanh trên mã cũ. Doc thứ hai vẫn đủ
+// điều kiện chuyển, nên liên kết Chương của Doc đầu không thể che lỗi nhận sai lượt.
+#[test]
+fn rejects_reused_operation_for_another_eligible_draft() {
+    let (t, story_id, req) = setup();
+    let vault = t.vault();
+    let second = draft(
+        vault,
+        req.context_id,
+        req.volume_id,
+        "Bến cũ",
+        DocKind::Prose,
+    );
+    lib_draft_to_chapter(vault, req, 10).unwrap();
+
+    let snapshot = || {
+        vault
+            .read(DbFile::Workspace, |db| {
+                let key: String = db.query_row(
+                    "SELECT sort_key FROM doc_placements
+                 WHERE context_id=?1 AND doc_id=?2 AND volume_id=?3",
+                    params![
+                        req.context_id.to_bytes(),
+                        second.to_bytes(),
+                        req.volume_id.unwrap().to_bytes()
+                    ],
+                    |row| row.get(0),
+                )?;
+                let events: i64 = db.query_row(
+                    "SELECT count(*) FROM core_events WHERE event_kind='structure.created'",
+                    [],
+                    |row| row.get(0),
+                )?;
+                Ok((key, events))
+            })
+            .unwrap()
+    };
+    let before = snapshot();
+    let original = chapters(vault, story_id, None);
+    assert_eq!(original.len(), 13);
+    let err = lib_draft_to_chapter(
+        vault,
+        LibDraftToChapterReq {
+            doc_id: second,
+            ..req
+        },
+        11,
+    )
+    .unwrap_err();
+    assert_eq!(err.code, "conflict.state");
+    assert_eq!(snapshot(), before);
+    assert_eq!(chapters(vault, story_id, None), original);
+    let remaining = list(vault, req.context_id, req.volume_id);
+    assert_eq!(remaining.len(), 1);
+    assert_eq!(remaining[0].doc_id, second);
+    assert_eq!(remaining[0].title, "Bến cũ");
+}
+
 // Nghiệm thu P-A51: sai trường thì không tạo Chương hay mất vị trí.
 #[test]
 fn rejects_wrong_destination() {
