@@ -128,6 +128,8 @@
   let closeDescription = $state<HTMLParagraphElement>();
   // Trạng thái sao chép và xuất Chương từ menu ⋯ (P-B51).
   let chapterMeta = $state.raw<VaultChapterMarkdownGetRes | null>(null);
+  let metaError = $state.raw<AppError | null>(null);
+  let chapterMetaSeq = 0;
   let copyBusy = $state(false);
   let copyNotice = $state<string | null>(null);
   let copyError = $state<string | null>(null);
@@ -294,16 +296,23 @@
       .map((entry) => entry.field);
   }
 
-  async function loadChapterMeta(revisionId: string) {
+  async function loadChapterMeta(revisionId?: string) {
+    const currentRevision =
+      revisionId ?? session?.revisionId ?? opened?.revision_id;
+    if (!currentRevision) return;
+    const seq = ++chapterMetaSeq;
+    metaError = null;
     try {
       const meta = await commands.vaultChapterMarkdownGet({
         context_id: target.context_id,
         doc_id: target.doc_id,
-        revision_id: revisionId,
+        revision_id: currentRevision,
       });
-      if (alive) chapterMeta = meta;
-    } catch {
-      // Lỗi đọc siêu dữ liệu lúc mở chỉ ẩn Xuất; khi tác giả bấm Sao chép sẽ báo lỗi trực tiếp.
+      if (!alive || seq !== chapterMetaSeq) return;
+      chapterMeta = meta;
+    } catch (reason) {
+      if (!alive || seq !== chapterMetaSeq) return;
+      metaError = asAppError(reason);
     }
   }
 
@@ -478,16 +487,34 @@
     copyError = null;
     copyNotice = session?.hasUnsaved ? t("studio.copy.saving") : null;
     try {
-      const revisionId = session ? await session.flush() : opened.revision_id;
+      let revisionId: string;
+      try {
+        revisionId = session ? await session.flush() : opened.revision_id;
+      } catch (reason) {
+        if (!alive) return;
+        copyNotice = null;
+        saveError = asAppError(reason);
+        return;
+      }
       if (!alive) return;
       if (format === "markdown") {
-        const res = await commands.vaultChapterMarkdownGet({
-          context_id: target.context_id,
-          doc_id: target.doc_id,
-          revision_id: revisionId,
-        });
+        metaError = null;
+        const seq = ++chapterMetaSeq;
+        let res: VaultChapterMarkdownGetRes;
+        try {
+          res = await commands.vaultChapterMarkdownGet({
+            context_id: target.context_id,
+            doc_id: target.doc_id,
+            revision_id: revisionId,
+          });
+        } catch (reason) {
+          if (!alive) return;
+          copyNotice = null;
+          if (seq === chapterMetaSeq) metaError = asAppError(reason);
+          return;
+        }
         if (!alive) return;
-        chapterMeta = res;
+        if (seq === chapterMetaSeq) chapterMeta = res;
         if (await writeClipboard(res.markdown)) {
           copyNotice = t("studio.copy.markdown_done");
         } else {
@@ -506,10 +533,6 @@
           copyNotice = null;
         }
       }
-    } catch (reason) {
-      if (!alive) return;
-      copyNotice = null;
-      saveError = asAppError(reason);
     } finally {
       copyBusy = false;
       const currentRev = session?.revisionId;
@@ -534,6 +557,31 @@
     return !list.chapters.some((chapter) => chapter.chapter_id === chapterId);
   }
 
+  function failExport(
+    meta: VaultChapterMarkdownGetRes,
+    directory: string,
+    reason: unknown,
+  ) {
+    if (!meta.story_id || !meta.chapter_id) return;
+    exportJob = {
+      intent: {
+        storyId: meta.story_id,
+        chapterId: meta.chapter_id,
+        title: meta.title,
+        includeArchived: false,
+        directory,
+      },
+      jobId: null,
+      status: {
+        phase: "failed",
+        item_count: 0,
+        receipt: null,
+        error: asAppError(reason),
+      },
+    };
+    exportMinimized = false;
+  }
+
   async function exportChapter() {
     const meta = chapterMeta;
     if (
@@ -543,30 +591,21 @@
       exportPolling
     )
       return;
-    const directory = await pickExportFolder();
+    let directory: string | null;
+    try {
+      directory = await pickExportFolder();
+    } catch (reason) {
+      if (!alive) return;
+      failExport(meta, "", reason);
+      return;
+    }
     if (!alive || directory === null) return;
     let includeArchived: boolean;
     try {
       includeArchived = await isChapterArchived(meta.story_id, meta.chapter_id);
     } catch (reason) {
       if (!alive) return;
-      exportJob = {
-        intent: {
-          storyId: meta.story_id,
-          chapterId: meta.chapter_id,
-          title: meta.title,
-          includeArchived: false,
-          directory,
-        },
-        jobId: null,
-        status: {
-          phase: "failed",
-          item_count: 0,
-          receipt: null,
-          error: asAppError(reason),
-        },
-      };
-      exportMinimized = false;
+      failExport(meta, directory, reason);
       return;
     }
     if (!alive) return;
@@ -768,6 +807,9 @@
     {/if}
     {#if saveError !== null}
       <ErrorState error={saveError} />
+    {/if}
+    {#if metaError !== null}
+      <ErrorState error={metaError} onretry={() => void loadChapterMeta()} />
     {/if}
     <DocEditor
       bind:this={editor}

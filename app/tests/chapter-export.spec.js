@@ -94,8 +94,9 @@ test("B51-1 copies Markdown from vault_chapter_markdown_get verbatim and waits f
   const lastReq = mdCalls.at(-1);
   const state = await sampleState(page);
   expect(lastReq.revision_id).toBe(state.docs[lastReq.doc_id].revision_id);
+  const chapter = state.chapters.find((item) => item.doc_id === lastReq.doc_id);
   const copied = await lastClipboard(page);
-  expect(copied).toContain("a\u0302\u0301");
+  expect(copied).toBe(`# ${chapter.title}\n\nDòng NFD a\u0302\u0301\n`);
 });
 
 test("B51-2 copies plain text matching Ctrl+C and round-trips empty paragraphs on plain paste", async ({
@@ -286,4 +287,200 @@ test("B51-6 passes include_archived true when open chapter is archived", async (
   );
   const exports = await calls(page, "vaultExport");
   expect(exports.at(-1).include_archived).toBe(true);
+});
+
+test("B51-7 shows catalog toast and retry when initial metadata read fails, restoring export after retry", async ({
+  page,
+}) => {
+  await page.addInitScript((key) => {
+    sessionStorage.setItem(
+      key,
+      JSON.stringify([
+        { command: "vaultChapterMarkdownGet", callNumber: 1, code: "db.busy" },
+        { command: "vaultChapterMarkdownGet", callNumber: 2, code: "db.busy" },
+      ]),
+    );
+  }, FAULTS_KEY);
+  await installHooks(page);
+  await openNewChapter(page);
+  await expect
+    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
+    .toBe(1);
+
+  const toast = page.locator('[data-presentation="toast"]');
+  await expect(toast).toBeVisible();
+  await expect(toast).toContainText("Kho đang bận. Thử lại sau giây lát.");
+  await expect(toast.getByRole("button", { name: "Thử lại" })).toBeVisible();
+
+  await menuButton(page).click();
+  await expect(
+    page.getByRole("menuitem", { name: "Sao chép Markdown" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("menuitem", { name: "Xuất Markdown…" }),
+  ).toHaveCount(0);
+
+  // Thử lại lần đầu vẫn gặp db.busy → toast và nút Thử lại còn nguyên.
+  await toast.getByRole("button", { name: "Thử lại" }).click();
+  await expect
+    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
+    .toBe(2);
+  await expect(toast).toBeVisible();
+  await expect(toast.getByRole("button", { name: "Thử lại" })).toBeVisible();
+
+  // Sửa và lưu lên revision mới trước khi thử lại → lượt thử lại phải gửi revision mới nhất.
+  await editor(page).click();
+  await page.keyboard.type("Chữ mới");
+  await expect
+    .poll(() => calls(page, "edDocSave").then((l) => l.length))
+    .toBe(1);
+  await expect(
+    page.getByRole("status").filter({ hasText: "Đã lưu" }),
+  ).toBeVisible();
+  const stateAfterSave = await sampleState(page);
+
+  // Thử lại lần hai thành công → ẩn toast và hiện lại mục Xuất Markdown….
+  await toast.getByRole("button", { name: "Thử lại" }).click();
+  await expect
+    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
+    .toBe(3);
+  const thirdReq = (await calls(page, "vaultChapterMarkdownGet")).at(-1);
+  expect(thirdReq.revision_id).toBe(
+    stateAfterSave.docs[thirdReq.doc_id].revision_id,
+  );
+  await expect(toast).toHaveCount(0);
+
+  await menuButton(page).click();
+  await expect(
+    page.getByRole("menuitem", { name: "Xuất Markdown…" }),
+  ).toBeVisible();
+});
+
+test("B51-8 keeps Markdown query errors separate from save errors and clears them on copy retry", async ({
+  page,
+}) => {
+  await installHooks(page);
+  await openNewChapter(page);
+  await expect
+    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
+    .toBe(1);
+
+  await addFault(page, {
+    command: "vaultChapterMarkdownGet",
+    callNumber: 2,
+    code: "db.busy",
+  });
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Sao chép Markdown" }).click();
+
+  const toast = page.locator('[data-presentation="toast"]');
+  await expect(toast).toBeVisible();
+  await expect(toast).toContainText("Kho đang bận. Thử lại sau giây lát.");
+  await expect(toast.getByRole("button", { name: "Thử lại" })).toBeVisible();
+  // Chỉ có lỗi truy vấn dạng toast có nút Thử lại (không rơi vào saveError).
+  await expect(page.locator('[data-presentation="banner"]')).toHaveCount(0);
+  expect(await clipboardWrites(page)).toEqual([]);
+
+  // Thử lại Sao chép Markdown thành công → xóa sạch lỗi truy vấn.
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Sao chép Markdown" }).click();
+  await expect
+    .poll(() => clipboardWrites(page).then((list) => list.length))
+    .toBe(1);
+  await expect(toast).toHaveCount(0);
+  await expect(page.locator('[data-presentation="banner"]')).toHaveCount(0);
+});
+
+test("B51-9 catches rejected folder picker promise without unhandled rejection or calling export", async ({
+  page,
+}) => {
+  const pageErrors = [];
+  page.on("pageerror", (err) => pageErrors.push(err.message));
+  await installHooks(page);
+  await openNewChapter(page);
+  await expect
+    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
+    .toBe(1);
+
+  await addFault(page, { command: "vaultFolderPick", code: "io.permission" });
+  const listCallsBefore = (await calls(page, "libChapterList")).length;
+
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
+
+  const job = page.getByRole("region", { name: "Việc nền" });
+  await expect(job).toBeVisible();
+  await expect(job).toContainText("Lỗi");
+  await expect(job).toContainText("Máy không cho phép đọc hoặc ghi tệp này.");
+  expect(pageErrors).toEqual([]);
+  expect(await calls(page, "vaultExport")).toEqual([]);
+  expect((await calls(page, "libChapterList")).length).toBe(listCallsBefore);
+});
+
+test("B51-10 returns focus on Escape and keeps replace dialog and job card inside supported viewports", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1500, height: 950 });
+  await installHooks(page);
+  await openNewChapter(page, "?export-conflict=1");
+  await expect
+    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
+    .toBe(1);
+
+  // Mở menu bằng bàn phím rồi Esc → đóng menu và trả focus về nút ⋯.
+  await menuButton(page).focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(
+    page.getByRole("menuitem", { name: "Sao chép Markdown" }),
+  ).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(menuButton(page)).toBeFocused();
+
+  // Mở hộp Thay tệp cũ?, kiểm hình học ở 1500x950 và 390x720, rồi Esc trả focus về nút ⋯.
+  await page.keyboard.press("Enter");
+  await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
+  const replaceDialog = page.getByRole("dialog", { name: "Thay tệp cũ?" });
+  await expect(replaceDialog).toBeVisible();
+
+  for (const viewport of [
+    { width: 1500, height: 950 },
+    { width: 390, height: 720 },
+  ]) {
+    await page.setViewportSize(viewport);
+    const box = await replaceDialog.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+  }
+
+  await page.keyboard.press("Escape");
+  await expect(replaceDialog).toBeHidden();
+  await expect(menuButton(page)).toBeFocused();
+  expect((await calls(page, "vaultExport")).length).toBe(1);
+
+  // Xác nhận thay tệp và kiểm hình học thẻ Việc nền ở 1500x950 và 390x720.
+  await page.setViewportSize({ width: 1500, height: 950 });
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
+  await expect(replaceDialog).toBeVisible();
+  await replaceDialog.getByRole("button", { name: "Thay tệp cũ" }).click();
+
+  const job = page.getByRole("region", { name: "Việc nền" });
+  await expect(job).toBeVisible();
+  await expect(job).toContainText("Xong");
+  for (const viewport of [
+    { width: 1500, height: 950 },
+    { width: 390, height: 720 },
+  ]) {
+    await page.setViewportSize(viewport);
+    const box = await job.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+  }
 });

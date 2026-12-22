@@ -443,9 +443,11 @@ export function sampleCommands(
       : null;
   const exportJobs = new Map<string, SampleExportJob>();
   const pickExportFolder = (): Promise<string | null> =>
-    Promise.resolve(
-      options.backup?.picker === "cancel" ? null : "D:\\Xuất\\Chương",
-    );
+    viaHook("vaultFolderPick", {}, () =>
+      Promise.resolve(
+        options.backup?.picker === "cancel" ? null : "D:\\Xuất\\Chương",
+      ),
+    ) as Promise<string | null>;
   const commands: WritingCommands = {
     vaultLastGet: () =>
       Promise.resolve({
