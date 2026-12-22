@@ -37,6 +37,7 @@ mod incident;
 
 mod package_jobs;
 mod search;
+mod idea;
 mod wiki;
 pub(crate) use package_jobs::finish;
 
