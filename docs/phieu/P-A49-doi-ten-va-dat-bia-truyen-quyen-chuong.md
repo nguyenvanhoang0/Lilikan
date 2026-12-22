@@ -30,7 +30,7 @@ Truyện vừa tạo có tên trống. Đổi tên thành «Mùa gió chướng�
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n2_library/` (ca dùng đổi tên, đặt bìa, đọc chỗ chứa của Doc), `crates/lilikan-core/src/foundation/n3_editor/` (đổi tên Doc), `crates/lilikan-core/src/foundation/n5_search/doc.rs` (ngoại lệ làn C có tên: chỉ thêm `"doc.renamed"` vào `event_kinds`), bộ thử, kiểu TS sinh lại.
+`crates/lilikan-core/src/foundation/n2_library/` (ca dùng đổi tên, đặt bìa, đọc chỗ chứa của Doc), `crates/lilikan-core/src/foundation/n3_editor/` (đổi tên Doc), `crates/lilikan-core/src/foundation/n5_search/doc.rs` (ngoại lệ làn C theo [quyết định TL vòng 1](https://github.com/nguyenvanhoang0/Lilikan/pull/554#issuecomment-7943741914): thêm `"doc.renamed"` vào `event_kinds` và xử lý riêng sự kiện này trong `DocProjector::targets`, dùng chung truy vấn `doc_heads` với khôi phục Doc để cập nhật mọi ngữ cảnh có Doc từ một sự kiện), bộ thử, kiểu TS sinh lại.
 
 ## Hợp đồng
 
@@ -72,10 +72,10 @@ Thể loại (chưa có cột); hoàn tác đổi tên; nhập và đọc ảnh 
 
 ## Bàn giao
 
-- **Đã đọc 12/12 mục bước + 5/5 mục phiếu**, thêm ma-rust 1/1, ma-ts 1/1. Ngoài mục lục đã đối chiếu SO_HUU, bốn danh mục và mẫu PR để xác nhận phạm vi, hợp đồng và cách nộp. Đọc phần liên quan trong DDL 0005 (loại ảnh, liên kết Doc), storage/mod.rs (commit_seq), N2 storage/story/volume/chapter/draft_placement (đích hoạt động, đọc và đánh số), N3 mod.rs (phạm vi và thời gian), bộ thử N2/N5 (dữ liệu mẫu, chỉ mục) và gen_ts.py (tên kiểu trả về).
-- **Đã xong** bốn lệnh ghi, truy vấn chỗ chứa Doc và kiểu TS. Giữ tên Chương riêng với Doc chính. Kiểm tên theo scalar, giữ byte sau khi bỏ khoảng trắng biên. Chỉ nhận bìa từ mục images đang hoạt động của Thư viện hoặc cùng Truyện. Lượt ghi và sự kiện cùng giao dịch. Giá trị không đổi thì bỏ qua cả hai. N5 nhận doc.renamed.
-- **Kiểm** 9 ca đỏ qua lớp nối tạm chỉ đọc vì mã cũ chưa có lệnh. Ca tìm kiếm đỏ thêm lần nữa với sự kiện thật trước khi sửa N5. N2 đạt 123/123. fmt, Clippy, cargo test (1.673 đạt, 3 bỏ qua), SQLite, hợp đồng, mọi check_*.py và ba lệnh pnpm đạt. setup_env.sh thiếu sudo, dùng thư viện tạm và pnpm 10.34.9.
-- **Tự kiểm §4** Đã đọc quyết định trên phiếu và PR. Ca đỏ chạm đúng hành vi. Sửa ở gốc bằng kiểm dữ liệu và so sánh trong giao dịch. Không thấy hành vi đã chốt còn thiếu trong phạm vi.
-- **Còn mở** P-A50 nhập và đọc ảnh, P-B57/P-B58 nối Tauri và giao diện.
-- **Tiêu hao** 1 phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo.
-- **Câu hỏi cho chủ dự án** Có cần quy ước xóa mô tả về NULL không? Hiện vắng thì giữ, chuỗi rỗng lưu nguyên. Lệnh đổi Chương không có context_id nên trả số và vị trí theo mạch chính.
+- **Đã đọc 12/12 mục bước + 5/5 mục phiếu**, ma-rust 1/1, ma-ts 1/1, sửa góp ý 6/6 (kế thừa các mục trùng). Ngoài mục lục đã tra SO_HUU, bốn danh mục, DDL 0005, mẫu PR và gen_ts.py để kiểm phạm vi, mã, ảnh, liên kết và kiểu. Đọc các đoạn N1 storage, N2 storage/story/volume/chapter/draft_placement, N3 mod và bộ thử N2/N5 để kiểm giao dịch, vị trí, sự kiện. Đọc thêm n4_versions/tests/resume.rs dòng 124–158 để dựng nhánh thừa hưởng và n5_search/doc.rs phần targets để sửa B1.
+- **Đã xong** bốn lệnh ghi, truy vấn chỗ chứa Doc, kiểu TS. Tên Chương tách khỏi Doc chính. Bìa dùng ảnh hoạt động của Thư viện hoặc cùng Truyện. N5 cập nhật mọi ngữ cảnh có đầu Doc khi đổi tên Bản thảo, giữ một giao dịch và một sự kiện.
+- **Kiểm** `cargo test -p lilikan-core --lib n2_library::tests::updates` trên 6abb2d08 với ca B1 mới đỏ ở mạch chính khi tìm “đoàn”, sau sửa đạt 11/11. Đã kiểm 1–3 ngữ cảnh, cập nhật tăng dần và gửi lại. Gửi lại bìa Quyển và tên Chương là ca hồi quy, xanh trên mã cũ. Đạt fmt, Clippy, cargo test, SQLite, hợp đồng, mọi check_*.py và ba lệnh pnpm.
+- **Tự kiểm §4** Đã đọc mọi quyết định trên phiếu và PR. Ca đỏ chạy đúng thứ tự. Sửa gốc ở cách chọn đích theo phạm vi tên dùng chung. Không thấy hành vi đã chốt còn thiếu.
+- **Còn mở** Chờ duyệt vòng 2. P-A50 nhập và đọc ảnh, P-B57/P-B58 nối Tauri và giao diện.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Không còn. TL chốt giữ nguyên mô tả khi vắng, lưu nguyên chuỗi kể cả chuỗi rỗng, trả vị trí và số Chương theo mạch chính.

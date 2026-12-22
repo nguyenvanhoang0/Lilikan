@@ -25,13 +25,13 @@ fn request(story_id: StoryId, title: &str) -> LibStoryUpdateReq {
     }
 }
 
-fn state(v: &Vault) -> (i64, i64) {
+fn state(v: &Vault, event: &str) -> (i64, i64) {
     v.read(DbFile::Workspace, |c| {
         Ok(c.query_row(
             "SELECT commit_seq,
                     (SELECT count(*) FROM core_events
-                     WHERE event_kind IN ('structure.updated','doc.renamed')) FROM workspace_marks",
-            [],
+                     WHERE event_kind = ?1) FROM workspace_marks",
+            [event],
             |r| Ok((r.get(0)?, r.get(1)?)),
         )?)
     })
@@ -161,11 +161,48 @@ fn replay_skips_writes() {
     let v = t.vault();
     let s = story(v);
     let r = request(s, "  Cầu  ");
-    let before = state(v);
+    let before = state(v, "structure.updated");
     let a = lib_story_update(v, r.clone(), 8).unwrap();
     assert_eq!(a, lib_story_update(v, r, 9).unwrap());
-    assert_eq!(state(v), (before.0 + 1, before.1 + 1));
+    assert_eq!(state(v, "structure.updated"), (before.0 + 1, before.1 + 1));
     assert_eq!(json!(a)["title"], "Cầu");
+}
+
+#[test]
+fn replay_volume_cover_and_chapter_title() {
+    // P-A49 vòng 1: hồi quy, xanh trên mã cũ. Mỗi cặp chỉ ghi và phát sự kiện một lần.
+    let t = TestVault::new();
+    let v = t.vault();
+    let story_id = story(v);
+    let volume_id = volume(v, story_id);
+    let chapter_id = chapter(v, story_id, Some(volume_id));
+    let asset_id = v
+        .write(DbFile::Workspace, |tx| cover(tx, story_id.0))
+        .unwrap();
+    let book = LibVolumeUpdateReq {
+        op_id: OpId::new(),
+        story_id,
+        volume_id,
+        title: None,
+        cover: Some(CoverChange::Set { asset_id }),
+    };
+    let before = state(v, "structure.updated");
+    let first = lib_volume_update(v, book.clone(), 12).unwrap();
+    assert_eq!(first.0.cover_asset_id, Some(asset_id));
+    assert_eq!(first, lib_volume_update(v, book, 13).unwrap());
+    assert_eq!(state(v, "structure.updated"), (before.0 + 1, before.1 + 1));
+
+    let ch = LibChapterUpdateReq {
+        op_id: OpId::new(),
+        story_id,
+        chapter_id,
+        title: Some("Cầu Bến Gió".into()),
+    };
+    let before = state(v, "structure.updated");
+    let first = lib_chapter_update(v, ch.clone(), 14).unwrap();
+    assert_eq!(first.0.title, "Cầu Bến Gió");
+    assert_eq!(first, lib_chapter_update(v, ch, 15).unwrap());
+    assert_eq!(state(v, "structure.updated"), (before.0 + 1, before.1 + 1));
 }
 
 #[test]
@@ -191,14 +228,14 @@ fn rejects_bad_titles() {
     let t = TestVault::new();
     let v = t.vault();
     let s = story(v);
-    let before = state(v);
+    let before = state(v, "structure.updated");
     for title in ["abc\n", "a\tb", "a\u{2028}b", &"ế".repeat(201)] {
         invalid(
             lib_story_update(v, request(s, title), 9).unwrap_err(),
             "title",
         );
     }
-    assert_eq!(state(v), before);
+    assert_eq!(state(v, "structure.updated"), before);
 }
 
 #[test]
@@ -215,13 +252,13 @@ fn rejects_invalid_covers() {
             Ok([cover(tx, other.0)?, a])
         })
         .unwrap();
-    let before = state(v);
+    let before = state(v, "structure.updated");
     for asset_id in ids {
         let mut r = request(s, "Sai");
         r.cover = Some(CoverChange::Set { asset_id });
         invalid(lib_story_update(v, r, 9).unwrap_err(), "cover");
     }
-    assert_eq!(state(v), before);
+    assert_eq!(state(v, "structure.updated"), before);
 }
 
 #[test]
@@ -255,6 +292,53 @@ fn named_story_is_not_reused() {
 #[test]
 fn search_tracks_rename() {
     // Nghiệm thu P-A49: cập nhật chỉ mục sau khi tên cũ đã tìm được.
+    check_search_rename(0);
+}
+
+#[test]
+fn search_tracks_rename_from_branch() {
+    // P-A49 B1: một tiêu đề dùng chung cho mạch chính và một hoặc nhiều nhánh.
+    for branches in [1, 2] {
+        check_search_rename(branches);
+    }
+}
+
+fn inherited_branch(v: &Vault, story: StoryId, parent: ContextId, doc: DocId) -> ContextId {
+    // Như P-A08, nhánh thừa hưởng cả đầu phiên bản và bản làm việc.
+    let branch = ContextId::new();
+    v.write(DbFile::Workspace, |tx| {
+        crate::foundation::n1_vault::object_registry::create_object(
+            tx, branch.0, "context", Some(story.0), 1,
+        )?;
+        let id = branch.to_bytes();
+        let parent = parent.to_bytes();
+        tx.execute(
+            "INSERT INTO contexts (context_id, scope_id, parent_context_id, context_kind, created_utc_ms)
+             VALUES (?1, ?2, ?3, 'branch', 1)",
+            params![id, story.to_bytes(), parent],
+        )?;
+        tx.execute(
+            "INSERT INTO branch_meta (context_id, branch_kind, canon_code, fork_context_id, created_utc_ms)
+             VALUES (?1, 'branch', 'hypothetical', ?2, 1)",
+            params![id, parent],
+        )?;
+        tx.execute(
+            "INSERT INTO doc_version_tips (context_id, doc_id, version_id, revision_id)
+             SELECT ?1, doc_id, version_id, revision_id FROM doc_version_tips
+             WHERE context_id = ?2 AND doc_id = ?3",
+            params![id, parent, doc.to_bytes()],
+        )?;
+        tx.execute(
+            "INSERT INTO doc_heads (context_id, doc_id, main_version_id, main_auto, working_revision_id)
+             SELECT ?1, doc_id, main_version_id, 0, working_revision_id FROM doc_heads
+             WHERE context_id = ?2 AND doc_id = ?3",
+            params![id, parent, doc.to_bytes()],
+        )?;
+        Ok(branch)
+    }).unwrap()
+}
+
+fn check_search_rename(branches: usize) {
     let t = TestVault::new();
     let v = t.vault();
     let s = story(v);
@@ -270,14 +354,18 @@ fn search_tracks_rename() {
     })
     .unwrap();
     let d = draft(v, ctx, None);
+    let mut contexts = vec![ctx];
+    for _ in 0..branches {
+        contexts.push(inherited_branch(v, s, ctx, d));
+    }
     let index = SearchIndex::bind(v, SearchProjectors::default()).unwrap();
     let limit = NonZeroU32::new(10).unwrap();
-    let find = |q: &str| {
+    let find = |context, q: &str| {
         search_query(
             v,
             SearchQueryReq {
                 query: q,
-                scope: SearchScope::Context(ctx),
+                scope: SearchScope::Context(context),
                 limit,
                 doc_kinds: None,
             },
@@ -288,16 +376,23 @@ fn search_tracks_rename() {
         .any(|h| h.source_id == d.0)
     };
     update_search_index(&index, limit, 10).unwrap();
-    assert!(find("Mưa"));
+    for &context in &contexts {
+        assert!(find(context, "Mưa"));
+    }
     let e = Editor::new(v.clone());
-    let r = rename(ctx, d);
-    let before = state(v);
+    let r = rename(contexts[branches], d);
+    let before = state(v, "doc.renamed");
     e.ed_doc_rename(r.clone()).unwrap();
     e.ed_doc_rename(r).unwrap();
     update_search_index(&index, limit, 11).unwrap();
-    assert!(find("đoàn"));
-    assert!(!find("Mưa"));
-    assert_eq!(state(v), (before.0 + 1, before.1 + 1));
+    for &context in contexts.iter().rev() {
+        assert!(!find(context, "Mưa"));
+        assert!(
+            find(context, "đoàn"),
+            "missing new title in {context:?}, main={ctx:?}"
+        );
+    }
+    assert_eq!(state(v, "doc.renamed"), (before.0 + 1, before.1 + 1));
 }
 
 #[test]
