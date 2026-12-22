@@ -1,0 +1,269 @@
+//! Nghiệm thu P-M47 trên kho thật với thứ tự lấy từ N2.
+use super::super::*;
+use super::{TestWorkspace, create_object, run_write};
+use crate::{
+    common::id::OpId,
+    contracts::{timeline::v1::*, wiki::v1::*},
+    foundation::{n2_library::*, n6_framework::configuration::*},
+};
+use Bound::*;
+mod cases;
+use rusqlite::params;
+
+struct Fixture {
+    context: ContextId,
+    chapters: [ChapterId; 5],
+    scenes: [Uuid; 2],
+    profile: Uuid,
+    old: Uuid,
+    off: bool,
+    deleted: bool,
+}
+
+impl WikiProvider<Transaction<'_>> for Fixture {
+    fn resolve(&self, _: &Transaction, r: ResolveRequest) -> Result<Uuid, AppError> {
+        Ok(if r.id == self.old { self.profile } else { r.id })
+    }
+    fn profile_get(
+        &self,
+        _: &Transaction,
+        r: ProfileGetRequest,
+    ) -> Result<ProfileGetResult, AppError> {
+        assert_eq!(r.ids, [self.profile]);
+        Ok(ProfileGetResult {
+            profiles: vec![ProfileCard {
+                id: self.profile,
+                title: "Cha Hạnh".into(),
+                summary: None,
+                types: vec![],
+                names: vec![],
+                lifecycle: Lifecycle::Active,
+                redirected_from: None,
+            }],
+            missing: vec![],
+        })
+    }
+    fn find_by_name(
+        &self,
+        _: &Transaction,
+        _: FindByNameRequest,
+    ) -> Result<Vec<NameMatch>, AppError> {
+        unreachable!()
+    }
+    fn profiles_list(
+        &self,
+        _: &Transaction,
+        _: ProfilesListRequest,
+    ) -> Result<ProfilePage, AppError> {
+        unreachable!()
+    }
+    fn linked_profiles(
+        &self,
+        _: &Transaction,
+        _: LinkedProfilesRequest,
+    ) -> Result<Vec<LinkedProfile>, AppError> {
+        unreachable!()
+    }
+}
+
+impl TimelineProvider<Transaction<'_>> for Fixture {
+    fn scene_get(&self, _: &Transaction, _: SceneGetRequest) -> Result<SceneGetResult, AppError> {
+        unreachable!()
+    }
+    fn presence(&self, _: &Transaction, _: PresenceRequest) -> Result<Vec<Presence>, AppError> {
+        unreachable!()
+    }
+    fn narrative_units(
+        &self,
+        tx: &Transaction,
+        r: NarrativeUnitsRequest,
+    ) -> Result<Vec<NarrativeUnit>, AppError> {
+        assert_eq!(r.context_id, self.context);
+        if self.off {
+            return Err(AppError::new("contract.provider_off"));
+        }
+        let mut units = vec![];
+        let mut stmt = tx.prepare(
+            "SELECT chapter_id FROM chapter_placements WHERE context_id=? ORDER BY sort_key",
+        )?;
+        for row in stmt.query_map([self.context.to_bytes()], |row| row.get::<_, [u8; 16]>(0))? {
+            let ch = ChapterId::from_bytes(row?);
+            let mut add = |scene: Option<Uuid>| {
+                units.push(NarrativeUnit {
+                    index: (units.len() as u64 + 1).try_into().unwrap(),
+                    chapter_id: Some(ch),
+                    scene_id: scene,
+                    kind: if scene.is_some() {
+                        NarrativeUnitKind::Scene
+                    } else {
+                        NarrativeUnitKind::Chapter
+                    },
+                })
+            };
+            if ch == self.chapters[1] {
+                add(Some(self.scenes[0]));
+                if !self.deleted {
+                    add(Some(self.scenes[1]))
+                }
+            } else {
+                add(None)
+            }
+        }
+        Ok(units)
+    }
+}
+
+impl Fixture {
+    fn facts<'a, 'db>(&'a self, tx: &'a Transaction<'db>) -> Facts<'a, 'db> {
+        Facts {
+            tx,
+            timeline: self,
+            wiki: self,
+            context_id: self.context,
+            profile_id: self.profile,
+            attribute_code: "nghe",
+        }
+    }
+    fn c(&self, n: usize) -> Bound {
+        Chapter(self.chapters[n - 1])
+    }
+    fn s(&self, n: usize) -> Bound {
+        Scene(self.scenes[n - 1])
+    }
+}
+
+fn check(test: impl FnOnce(&Transaction, &mut Fixture)) {
+    with_story(|vault, _, f| {
+        run_write(vault, |tx| {
+            test(tx, f);
+            Ok(())
+        })
+    })
+}
+
+fn with_story(test: impl FnOnce(&super::Vault, crate::common::id::StoryId, &mut Fixture)) {
+    let dir = TestWorkspace::new();
+    let vault = dir.open();
+    let story = lib_story_create(&vault, LibStoryCreateReq { op_id: OpId::new() }, 1)
+        .unwrap()
+        .story_id;
+    let context = lib_story_get(&vault, LibStoryGetReq { story_id: story })
+        .unwrap()
+        .context_id;
+    for key in ["wiki.prof", "tl.lin", "wiki.time"] {
+        cfg_module_set(
+            &vault,
+            CfgModuleSetReq {
+                op_id: OpId::new(),
+                target: ScopeTarget::Story(story),
+                change: ModuleChange::Feature {
+                    feature_key: key.into(),
+                    enabled: true.into(),
+                },
+            },
+            1,
+        )
+        .unwrap();
+    }
+    let chapters = std::array::from_fn(|i| {
+        let id = lib_chapter_create(
+            &vault,
+            LibChapterCreateReq {
+                op_id: OpId::new(),
+                story_id: story,
+                context_id: Some(context),
+                volume_id: None,
+            },
+            1,
+        )
+        .unwrap()
+        .chapter_id;
+        run_write(&vault, |tx| {
+            tx.execute(
+                "UPDATE chapters SET title=? WHERE chapter_id=?",
+                params![format!("Ch {}", i + 1), id.to_bytes()],
+            )?;
+            Ok(())
+        });
+        id
+    });
+    let mut f = run_write(&vault, |tx| {
+        let object = |kind| {
+            let id = Uuid::new_v4();
+            create_object(tx, id, kind, Some(story.0), 1).unwrap();
+            id
+        };
+        let f = Fixture {
+            context,
+            chapters,
+            scenes: [object("tl_scene"), object("tl_scene")],
+            profile: object("wiki_profile"),
+            old: object("wiki_profile"),
+            off: false,
+            deleted: false,
+        };
+        Ok(f)
+    });
+    test(&vault, story, &mut f)
+}
+const A: &str = r#""chài lưới""#;
+const B: &str = r#""buôn ghe""#;
+fn val(v: &str) -> Status {
+    Status::Value(serde_json::from_str(v).unwrap())
+}
+
+fn rows(tx: &Transaction) -> Vec<Vec<rusqlite::types::Value>> {
+    let mut q = tx
+        .prepare("SELECT * FROM moc_fact_states ORDER BY fact_id")
+        .unwrap();
+    let n = q.column_count();
+    q.query_map([], |r| {
+        (0..n)
+            .map(|i| r.get(i))
+            .collect::<rusqlite::Result<Vec<_>>>()
+    })
+    .unwrap()
+    .collect::<Result<_, _>>()
+    .unwrap()
+}
+
+impl Facts<'_, '_> {
+    fn at(&self, b: Bound) -> Status {
+        self.state_at(b, Phase::During).unwrap().status
+    }
+    fn seed(&self, v: &str, start: Bound, end: Bound) -> Uuid {
+        let id = Uuid::new_v4();
+        let parts = |b| match b {
+            Chapter(c) => ("chapter", Some(c.to_bytes()), None),
+            Scene(s) => ("scene", None, Some(*s.as_bytes())),
+            Unknown => ("unknown", None, None),
+            Ongoing => ("ongoing", None, None),
+            _ => unreachable!(),
+        };
+        let (m, c, s) = parts(start);
+        let (n, d, t) = parts(end);
+        self.tx
+            .execute(
+                "INSERT INTO moc_fact_states
+                (fact_id, context_id, profile_id, profile_kind, attribute_code, value,
+                 start_mode, start_chapter_id, start_scene_id,
+                 end_mode, end_chapter_id, end_scene_id, basis_code, created_utc_ms)
+             VALUES (?, ?, ?, 'wiki_profile', ?, ?, ?, ?, ?, ?, ?, ?, 'author', 1)",
+                params![
+                    id.as_bytes(),
+                    self.context_id.to_bytes(),
+                    self.profile_id.as_bytes(),
+                    self.attribute_code,
+                    v,
+                    m,
+                    c,
+                    s,
+                    n,
+                    d,
+                    t
+                ],
+            )
+            .unwrap();
+        id
+    }
+}
