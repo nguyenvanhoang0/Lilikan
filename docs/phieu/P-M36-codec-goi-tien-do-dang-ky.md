@@ -4,8 +4,9 @@
 - **Ảnh hưởng đến** sao lưu và nhập gói có đích đăng, lệnh Tiến độ ([P-B55](P-B55-lenh-tauri-tien-do.md), chờ phiếu này), [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md).
 - **Bản sửa của** Không có. Tách từ Chặn B4 của PR #332 (P-M24, dừng vá vòng 3) theo quyết định TL 18/12. Sửa 20/12 theo mô phỏng [#437](https://github.com/nguyenvanhoang0/Lilikan/pull/437), chủ dự án đồng ý 08:37 (mục Chốt 20/12) Nâng cỡ S → M, chờ P-A42, làm đủ đường nhập. Sửa 20/12: chờ thêm P-A45 (mô phỏng #438, chủ dự án đồng ý 08:46). Sửa 20/12 theo báo cáo định kì 09:30–11:30 (#409), chủ dự án đồng ý 18:51 (mục Chốt 20/12 tối). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo báo cáo định kì 02:30: nạp đích với `is_default = 0` rồi đặt mặc định ở câu lệnh cuối. Sửa 21/12 theo mô phỏng #500 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo lựa chọn E2 (chủ dự án 13:54): chờ P-A48 thay cho dòng Cần chốt trước.
 
-- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
-- **Cần có trước** — ([P-A54](P-A54-chup-du-so-va-nhom-luu-tru-cua-codec.md) #558, [P-A55](P-A55-so-khop-truoc-nhap-va-id-nguon-khi-sao-chep.md) #559 đã gộp theo quyết định TL 22/12; [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md) đã gộp 21/12 #527, nhánh «Lấy bản gói» của N1 cho ca 8, ca 13; [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) đã gộp 21/12 #480; [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md), [P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md) đã gộp 20/12; [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md) đã gộp 19/12, #332); **Mở khóa** [P-B55](P-B55-lenh-tauri-tien-do.md)
+- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Cần có trước** — ([P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md) đã gộp 21/12 #527, nhánh «Lấy bản gói» của N1 cho ca 8, ca 13; [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) đã gộp 21/12 #480; [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md), [P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md) đã gộp 20/12; [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md) đã gộp 19/12, #332); **Mở khóa** [P-B55](P-B55-lenh-tauri-tien-do.md)
+  - **Cần có trước bổ sung** theo [quyết định TL 22/12](https://github.com/nguyenvanhoang0/Lilikan/pull/546#issuecomment-7935781242) · [P-A54](P-A54-chup-du-so-va-nhom-luu-tru-cua-codec.md) #558, [P-A55](P-A55-so-khop-truoc-nhap-va-id-nguon-khi-sao-chep.md) #559 đều đã `xong`.
 
 ## Mục lục đọc
 
@@ -83,7 +84,7 @@ MHT-02, MHT-05.
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [x] Ca đỏ theo Bảng ca (ca B4 của #332 là ca 1)
 - [x] Codec chụp, kiểm, nạp
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -96,9 +97,9 @@ Thứ tự revision sau phục hồi ([P-A38](P-A38-thu-tu-revision-qua-goi.md) 
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 tiếp tục, 7/7 phiếu, 1/1 Rust và điều kiện [#546](https://github.com/nguyenvanhoang0/Lilikan/pull/546#issuecomment-7916708380). Đọc thêm Bảng ca, Hợp đồng và Điểm nối P-M36 để lập thử, mẫu PR để bàn giao, bộ thử codec M10 và P-A48 để dựng kho và đối chứng. Tra N1 `package/snapshot.rs` (collect_archive), `package/reader/identity.rs`, `import/{preview,parents,reconcile,apply/modules}.rs` để truy lỗi cha và cách N1 gọi verify.
-- **Đã xong** phần M9 chụp và phục hồi năm loại, xác thực, xếp chuỗi cùng thời điểm, kiểm tiền nhiệm trong nhóm hoặc kho trước ghi. Đã thử cả tiền nhiệm thiếu, vòng lặp, lịch sử Automatic trong/ngoài phạm vi và bảng lạ ở Truyện khác. Có đường thay P-A48, đo replacements và quyết định con, giữ dữ liệu T2, kiểm Copy cả hai UUID lịch sử.
-- **Kiểm** fmt, Clippy, SQLite, hợp đồng, mọi check_*.py và ba lệnh pnpm đạt. Cargo test toàn workspace 1.606 đạt, 3 bỏ qua, 5 lỗi. M9 mới 15/20 đạt. Máy thiếu sudo, dùng Rust và thư viện tạm.
-- **Còn mở** ca 8, 12, 13, 14 và đối chứng mặc định máy. Gói thật thiếu dòng sổ đích đang hoạt động trong core, N1 báo `Missing import parent pub_target` trước khi nạp. Đối chứng thêm dòng sổ như P-A48 qua được, đã bỏ bước thêm khỏi bộ thử nộp. Chưa tick đủ ca đỏ vì chưa đo được thứ tự chèn ca 12 trên đường thật.
-- **Tiêu hao** 2 phiên, không có số đo hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
-- **Câu hỏi cho chủ dự án** Cho phép bổ sung dòng sổ cha ở N1 snapshot hay tách phiếu nền? Khi chỉ thay một đích mặc định máy bằng bản gói cờ 0 và không có con, verify cùng một bản ghi dùng cả trước và sau nạp. Có thể tách bước kiểm sau nhập để phân biệt với so cờ khi hòa giải không?
+- **Đã đọc** 12/12 mục bắt đầu, 5/5 tiếp tục, 7/7 phiếu, 1/1 Rust và các quyết định trên #546. Đọc thêm Bảng ca, Hợp đồng, Điểm nối và mẫu PR để nghiệm thu. Tra bộ thử M10 và P-A48 để dựng kho đối chứng. Tra N1 `package/{snapshot,codecs,reader/identity}.rs`, `import/{mod,parents,preview,reconcile,reconcile/children,apply/modules}.rs` và `rebuild/payload.rs` để lần theo dòng sổ, phép so và hậu kiểm. Tra `tools/check_phieu_doc.py` để xác định nguồn bảng sinh.
+- **Đã xong** 15/15 ca. M9 chụp, kiểm và nạp năm loại bản ghi cả khi tắt. Kiểm tiền nhiệm trong lô hoặc kho trước ghi, xếp chuỗi đảo cùng thời điểm, từ chối vòng lặp. Kiểm lịch sử Automatic và bảng lạ ngoài Truyện. P-A54 chụp đúng một dòng sổ cha, không kéo đích Truyện khác. P-A55 so cả cờ khi xem trước và áp dụng. P-A48 thay đúng ID và nhóm con, giữ dữ liệu T2 khi chọn bản máy. Kiểm ID và tính duy nhất của mặc định trong giao dịch, kể cả một đích không con. Copy ánh xạ cả Doc và revision lịch sử.
+- **Kiểm** 23/23 bài codec trên gói thật. Ca 12 bỏ xếp thứ tự thì trigger báo `Publication before target`. Rust 1.807 đạt, 4 bỏ qua. Fmt, Clippy, SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt.
+- **Còn mở** CI và duyệt vòng 1. P-A54, P-A55 đã xong, ghi dưới dòng điều kiện theo quyết định TL. Bảng README chỉ lấy dòng chính, chưa liệt kê hai phiếu bổ sung. Đăng ký adapter thuộc P-B55/P-B24.
+- **Tiêu hao** 3 phiên. Không có số đo hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Nếu cả gói và máy đều thiếu mặc định cho Truyện có đích thì khi nhập có giữ cách từ chối `io.unreadable` không? Phục hồi giữ nguyên cờ nguồn.
