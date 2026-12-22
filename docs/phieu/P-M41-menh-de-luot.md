@@ -16,7 +16,7 @@
 | 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | M6. Mệnh đề | 987–1016 | 504 |
 | 2 | `docs/thiet-ke/van-ban/A8-Menh-de.md` | dòng 1–41 | 1–41 | 421 |
 | 3 | `docs/phat-trien/sqlite/workspace/m06_prop/0001_khoi_tao.sql` | dòng 47–78 | 47–78 | 178 |
-| 4 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 335–341 | 335–341 | 85 |
+| 4 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 337–343 | 337–343 | 85 |
 | 5 | `docs/phieu/P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md` | Bất biến | 27–37 | 601 |
 | 6 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 140–165 | 140–165 | 169 |
 

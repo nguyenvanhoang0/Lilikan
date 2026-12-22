@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 445e615e7e18fa3f5f942db12e13249bea33062d68acf06595a1e99b862b9da0
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 d1e2f46f421bf3acd993e706a4b95d5ddfa5d6c7f5a96a973db5c6b1d70cdc2a
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 f3b9ca16482582f1497198098ddfa142a81ebbf789fc7dd53dde53e74b423ef0
 
 import { invoke } from "@tauri-apps/api/core";
@@ -145,6 +145,8 @@ type CfgModuleSetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgModuleSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type CfgScopeGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgScopeGetRes = unknown; // Chờ ts-rs sinh kiểu.
+type EdDocRenameReq = unknown; // Chờ ts-rs sinh kiểu.
+type EdDocRenameRes = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddReq = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddRes = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -167,14 +169,30 @@ type IdeaTagListReq = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaTagListRes = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibChapterUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibChapterUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibDocPlaceGetReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibDocPlaceGetRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibDraftListReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibDraftListRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibDraftMoveReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibDraftMoveRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibDraftToChapterReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibDraftToChapterRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibImageImportReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibImageImportRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibImageListReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibImageListRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibImageReadReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibImageReadRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewListReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewListRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewResolveReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewResolveRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibStoryUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibStoryUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibVolumeUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibVolumeUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
 type PubProgressGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type PubProgressGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type PubReadinessConfirmReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -309,6 +327,10 @@ export function edDocOpen(req: EdDocOpenReq): Promise<EdDocOpenRes> {
   return invoke<EdDocOpenRes>("ed_doc_open", { req }).catch(throwAppError);
 }
 
+export function edDocRename(req: EdDocRenameReq): Promise<EdDocRenameRes> {
+  return invoke<EdDocRenameRes>("ed_doc_rename", { req }).catch(throwAppError);
+}
+
 export function edDocSave(req: EdDocSaveReq): Promise<EdDocSaveRes> {
   return invoke<EdDocSaveRes>("ed_doc_save", { req }).catch(throwAppError);
 }
@@ -433,8 +455,36 @@ export function libChapterMove(req: LibChapterMoveReq): Promise<LibChapterMoveRe
   return invoke<LibChapterMoveRes>("lib_chapter_move", { req }).catch(throwAppError);
 }
 
+export function libChapterUpdate(req: LibChapterUpdateReq): Promise<LibChapterUpdateRes> {
+  return invoke<LibChapterUpdateRes>("lib_chapter_update", { req }).catch(throwAppError);
+}
+
+export function libDocPlaceGet(req: LibDocPlaceGetReq): Promise<LibDocPlaceGetRes> {
+  return invoke<LibDocPlaceGetRes>("lib_doc_place_get", { req }).catch(throwAppError);
+}
+
+export function libDraftList(req: LibDraftListReq): Promise<LibDraftListRes> {
+  return invoke<LibDraftListRes>("lib_draft_list", { req }).catch(throwAppError);
+}
+
+export function libDraftMove(req: LibDraftMoveReq): Promise<LibDraftMoveRes> {
+  return invoke<LibDraftMoveRes>("lib_draft_move", { req }).catch(throwAppError);
+}
+
 export function libDraftToChapter(req: LibDraftToChapterReq): Promise<LibDraftToChapterRes> {
   return invoke<LibDraftToChapterRes>("lib_draft_to_chapter", { req }).catch(throwAppError);
+}
+
+export function libImageImport(req: LibImageImportReq): Promise<LibImageImportRes> {
+  return invoke<LibImageImportRes>("lib_image_import", { req }).catch(throwAppError);
+}
+
+export function libImageList(req: LibImageListReq): Promise<LibImageListRes> {
+  return invoke<LibImageListRes>("lib_image_list", { req }).catch(throwAppError);
+}
+
+export function libImageRead(req: LibImageReadReq): Promise<LibImageReadRes> {
+  return invoke<LibImageReadRes>("lib_image_read", { req }).catch(throwAppError);
 }
 
 export function libReviewList(req: LibReviewListReq): Promise<LibReviewListRes> {
@@ -467,6 +517,10 @@ export function libVolumeCreate(req: LibVolumeCreateReq): Promise<LibVolumeCreat
 
 export function libVolumeDelete(req: LibVolumeDeleteReq): Promise<LibVolumeDeleteRes> {
   return invoke<LibVolumeDeleteRes>("lib_volume_delete", { req }).catch(throwAppError);
+}
+
+export function libVolumeUpdate(req: LibVolumeUpdateReq): Promise<LibVolumeUpdateRes> {
+  return invoke<LibVolumeUpdateRes>("lib_volume_update", { req }).catch(throwAppError);
 }
 
 export function pubProgressGet(req: PubProgressGetReq): Promise<PubProgressGetRes> {
