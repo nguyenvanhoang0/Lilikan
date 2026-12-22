@@ -44,18 +44,18 @@ MHT-02, MHT-05, MHT-06, MHT-12.
 ## Tiến độ
 
 - [x] Ca đỏ theo Nghiệm thu
-- [ ] Danh sách bản thảo
+- [x] Danh sách bản thảo
 - [ ] Tạo Chương từ bản thảo
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Ca ở Mục tiêu, đọc lại sau khi mở lại kho; lịch sử và điểm Viết tiếp của Doc không đổi.
-- [ ] Danh sách của Thư viện, của Truyện và của Quyển 2 không lẫn nhau; Doc của Chương và Doc thân Wiki không xuất hiện.
-- [ ] Tạo Chương chèn sau Chương 5: Chương 6–12 cũ đọc ra 7–13, chỉ có một lượt `structure_ops`.
-- [ ] Gửi lại cùng `op_id`: một Chương, một sự kiện.
-- [ ] Ngữ cảnh Thư viện, Quyển của Truyện khác, `after_chapter_id` khác chỗ chứa: `input.invalid` đúng trường, không ghi.
-- [ ] Tìm kiếm chữ trong bản thảo sau khi thành Chương: kết quả hiện tên Chương 13.
+- [x] Danh sách của Thư viện, của Truyện và của Quyển 2 không lẫn nhau; Doc của Chương và Doc thân Wiki không xuất hiện.
+- [x] Tạo Chương chèn sau Chương 5: Chương 6–12 cũ đọc ra 7–13, chỉ có một lượt `structure_ops`.
+- [x] Gửi lại cùng `op_id`: một Chương, một sự kiện.
+- [x] Ngữ cảnh Thư viện, Quyển của Truyện khác, `after_chapter_id` khác chỗ chứa: `input.invalid` đúng trường, không ghi.
+- [x] Tìm kiếm chữ trong bản thảo sau khi thành Chương: kết quả hiện tên Chương 13.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

@@ -694,5 +694,5 @@ fn review_creates_emit_one_event_per_operation() {
         ]
     );
 }
-mod updates;
 mod drafts;
+mod updates;

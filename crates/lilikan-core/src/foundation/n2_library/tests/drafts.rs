@@ -92,7 +92,23 @@ fn save(v: &Vault, r: LibDraftToChapterReq) -> ResumePoint {
             is_main_pane: true,
         })
         .unwrap();
-    let rev=e.ed_doc_save(EdDocSaveReq{op_id:OpId::new(),target,pane_id:"draft".into(),edit_token,expected_rev:open.revision_id,save_kind:SaveKind::Manual,content:json!({"type":"doc","content":[{"type":"paragraph","attrs":{"id":"p1"},"content":[{"type":"text","text":"Bến chiều "},{"type":"text","text":"á".repeat(90)}]},{"type":"paragraph","attrs":{"id":"p2"},"content":[{"type":"text","text":"Hạnh"}]}]})}).unwrap();
+    let content = json!({"type":"doc","content":[
+        {"type":"paragraph","attrs":{"id":"p1"},"content":[
+            {"type":"text","text":"Bến chiều "},{"type":"text","text":"á".repeat(90)}
+        ]},
+        {"type":"paragraph","attrs":{"id":"p2"},"content":[{"type":"text","text":"Hạnh"}]}
+    ]});
+    let rev = e
+        .ed_doc_save(EdDocSaveReq {
+            op_id: OpId::new(),
+            target,
+            pane_id: "draft".into(),
+            edit_token,
+            expected_rev: open.revision_id,
+            save_kind: SaveKind::Manual,
+            content,
+        })
+        .unwrap();
     e.ed_resume_set(EdResumeSetReq {
         op_id: OpId::new(),
         workspace_key: "draft".into(),
@@ -225,9 +241,17 @@ fn inserts_between_existing_chapters() {
         assert_eq!(new[i + 1].chapter_no, Some(i as i64 + 2));
         assert_eq!(new[i + 1].sort_key, c.sort_key);
     }
-    v.read(DbFile::Workspace,|db|{
- assert_eq!(db.query_row("SELECT count(*) FROM structure_ops JOIN structure_op_items USING(op_id) WHERE op_kind='chapter_from_doc' AND before IS NOT NULL AND after IS NOT NULL",[],|row|row.get::<_,i64>(0))?,1);
- Ok(())}).unwrap();
+    v.read(DbFile::Workspace, |db| {
+        let count: i64 = db.query_row(
+            "SELECT count(*) FROM structure_ops JOIN structure_op_items USING(op_id)
+             WHERE op_kind='chapter_from_doc' AND before IS NOT NULL AND after IS NOT NULL",
+            [],
+            |row| row.get(0),
+        )?;
+        assert_eq!(count, 1);
+        Ok(())
+    })
+    .unwrap();
 }
 
 // Nghiệm thu P-A51: gửi lại chỉ một lần tạo và một sự kiện.
@@ -248,9 +272,17 @@ fn retries_only_the_same_operation() {
             "conflict.state"
         );
     }
-    v.read(DbFile::Workspace,|db|{
- assert_eq!(db.query_row("SELECT count(*) FROM core_events WHERE event_kind='structure.created' AND object_id=?",[r.op_id.to_bytes()],|row|row.get::<_,i64>(0))?,1);
- Ok(())}).unwrap();
+    v.read(DbFile::Workspace, |db| {
+        let count: i64 = db.query_row(
+            "SELECT count(*) FROM core_events
+             WHERE event_kind='structure.created' AND object_id=?",
+            [r.op_id.to_bytes()],
+            |row| row.get(0),
+        )?;
+        assert_eq!(count, 1);
+        Ok(())
+    })
+    .unwrap();
 }
 
 // Nghiệm thu P-A51: sai trường thì không tạo Chương hay mất vị trí.
@@ -301,23 +333,38 @@ fn rejects_wrong_destination() {
 fn search_finds_chapter_title() {
     let (t, _, r) = setup();
     let v = t.vault();
+    v.write(DbFile::Workspace, |tx| {
+        tx.execute(
+            "INSERT INTO vault_info
+             (singleton, vault_id, format_version, created_utc_ms, created_app_version)
+             VALUES (1, ?1, 1, ?2, ?3)",
+            params![Uuid::new_v4().as_bytes(), 1, env!("CARGO_PKG_VERSION")],
+        )?;
+        Ok(())
+    })
+    .unwrap();
     save(v, r);
     let index = SearchIndex::bind(v, SearchProjectors::default()).unwrap();
     let limit = 100.try_into().unwrap();
+    let find = || {
+        let hits = search_query(
+            v,
+            SearchQueryReq {
+                scope: SearchScope::Context(r.context_id),
+                query: "Hạnh",
+                limit,
+                doc_kinds: None,
+            },
+        )
+        .unwrap()
+        .hits;
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].source_id, r.doc_id.0);
+        hits[0].chapter_title.clone()
+    };
     update_search_index(&index, limit, 9).unwrap();
+    assert_eq!(find(), None);
     lib_draft_to_chapter(v, r, 10).unwrap();
     update_search_index(&index, limit, 11).unwrap();
-    let hits = search_query(
-        v,
-        SearchQueryReq {
-            scope: SearchScope::Context(r.context_id),
-            query: "Hạnh",
-            limit,
-            doc_kinds: None,
-        },
-    )
-    .unwrap()
-    .hits;
-    assert_eq!(hits.len(), 1);
-    assert_eq!(hits[0].chapter_title.as_deref(), Some("Cảnh đoàn tụ"));
+    assert_eq!(find().as_deref(), Some("Cảnh đoàn tụ"));
 }
