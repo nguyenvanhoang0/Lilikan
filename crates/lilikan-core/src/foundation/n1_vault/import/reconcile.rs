@@ -240,9 +240,32 @@ impl<'a> Reconciliation<'a> {
                 plan.reused_heads.insert((doc, context), reused);
             }
         }
+        plan.keep_moved_documents(db, records)?;
         // Phạm vi sở hữu phải đóng trước khi đổi bất kỳ tham chiếu nào.
         plan.extend_copies(source_records, copy_id);
         Ok(plan)
+    }
+
+    /// Doc có chủ trong kho khác chủ trong gói đã được dời sau khi xuất gói (P-A52). Đầu của gói ở
+    /// ngữ cảnh kia chưa có trong kho nên trông như mới, và nạp vào sẽ làm Doc mở được ở hai nơi.
+    /// Tính là đầu đã đổi để giữ bản kho; Lấy bản gói là dời ngược nên trả `conflict.state`.
+    fn keep_moved_documents(&mut self, db: &Connection, records: &[Value]) -> Result<(), AppError> {
+        for doc in moved_documents(db, records, &self.library_aliases)? {
+            match self.doc_decision(doc) {
+                Some(ImportDecision::Copy) => continue,
+                Some(ImportDecision::TakeIncoming) => return Err(moved_conflict(doc)),
+                Some(ImportDecision::KeepLocal) | None => {}
+            }
+            let contexts = self.changed_heads.entry(doc).or_default();
+            for record in records {
+                if uuid(record, "doc_id") == Some(doc)
+                    && let Some(context) = uuid(record, "context_id")
+                {
+                    contexts.insert(context);
+                }
+            }
+        }
+        Ok(())
     }
 
     fn extend_copies(
@@ -691,6 +714,63 @@ fn equivalent_working_revision(
         local_version: local.version_id,
         across_versions,
     }))
+}
+
+/// Từ chối Lấy bản gói cho Doc đã dời trước khi tạo việc nhập, để lượt bị từ chối không ghi gì.
+/// `inspect` kiểm lại tại biên ghi cho trường hợp Doc được dời xen giữa.
+pub(super) fn reject_moved_documents(
+    db: &Connection,
+    records: &[Value],
+    decisions: &BTreeMap<Uuid, ImportDecision>,
+) -> Result<(), AppError> {
+    // Cùng thứ tự với `doc_decision`: quyết định của Doc trước, rồi của Chương chứa Doc.
+    let decision = |doc| {
+        decisions.get(&doc).or_else(|| {
+            records
+                .iter()
+                .find(|record| {
+                    record["kind"] == "chapter_doc" && uuid(record, "doc_id") == Some(doc)
+                })
+                .and_then(|record| decisions.get(&uuid(record, "chapter_id")?))
+        })
+    };
+    match moved_documents(db, records, &library_aliases(db, records)?)?
+        .into_iter()
+        .find(|doc| decision(*doc) == Some(&ImportDecision::TakeIncoming))
+    {
+        Some(doc) => Err(moved_conflict(doc)),
+        None => Ok(()),
+    }
+}
+
+fn moved_conflict(doc: Uuid) -> AppError {
+    AppError::new("conflict.state")
+        .with_detail(format!("Document {doc} has moved to another scope"))
+}
+
+fn moved_documents(
+    db: &Connection,
+    records: &[Value],
+    aliases: &BTreeMap<RecordKey<'static>, Uuid>,
+) -> Result<Vec<Uuid>, AppError> {
+    let mut moved = Vec::new();
+    for record in records.iter().filter(|record| record["kind"] == "doc") {
+        let Some(incoming) = uuid(record, "owner_scope_id") else {
+            continue;
+        };
+        let incoming = aliases
+            .get(&(OBJECTS, incoming))
+            .copied()
+            .unwrap_or(incoming);
+        let doc = require_uuid(record, "id")?;
+        if read_object(db, doc)?.is_some_and(|local| {
+            local.import_state() == Some(ImportLocalState::Present)
+                && local.owner_scope_id.is_some_and(|owner| owner != incoming)
+        }) {
+            moved.push(doc);
+        }
+    }
+    Ok(moved)
 }
 
 fn missing_revision(revision: Uuid) -> AppError {

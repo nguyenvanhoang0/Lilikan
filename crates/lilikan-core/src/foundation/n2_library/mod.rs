@@ -1,7 +1,9 @@
 //! N2 · Tạo tức thì và sắp xếp Truyện, Quyển, Chương trong kho.
 
 mod chapter;
+mod draft_move;
 mod draft_placement;
+pub use draft_move::*;
 mod drafts;
 pub use drafts::*;
 mod empty_items;
@@ -19,7 +21,7 @@ mod volume_undo;
 
 pub use chapter::*;
 pub(in crate::foundation) use draft_placement::{
-    draft_sort_key, draft_volume, place_draft_in_volume, require_draft_volume,
+    draft_sort_key, draft_volume, place_draft, require_draft_volume,
 };
 pub use progress::*;
 pub(super) use storage::ensure_library_scope;

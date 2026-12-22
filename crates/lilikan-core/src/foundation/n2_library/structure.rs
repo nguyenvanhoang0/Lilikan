@@ -8,7 +8,7 @@ use crate::{
     common::{
         UtcMs,
         error::AppError,
-        id::{ContextId, OpId, StoryId},
+        id::{ContextId, DocId, OpId, StoryId, VolumeId},
     },
     foundation::n1_vault::core_events::{NewCoreEvent, append_core_event},
 };
@@ -117,6 +117,36 @@ pub(super) fn publish_move(
             object_id: Some(target.object_id),
             object_kind: Some(target.kind),
             payload: Some(&json!({ "op_id": op_id })),
+        },
+        now,
+    )?;
+    Ok(())
+}
+
+/// Báo Bản thảo đổi ngữ cảnh. Bên chiếu cần cả hai ngữ cảnh để bỏ bản cũ và lập bản mới.
+pub(super) fn publish_draft_move(
+    tx: &Transaction<'_>,
+    op_id: OpId,
+    story_id: StoryId,
+    doc_id: DocId,
+    (from, to): (ContextId, ContextId),
+    volume_id: Option<VolumeId>,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    append_core_event(
+        tx,
+        &NewCoreEvent {
+            event_kind: "structure.moved",
+            scope_id: Some(story_id.0),
+            context_id: Some(to.0),
+            object_id: Some(doc_id.0),
+            object_kind: Some("doc"),
+            payload: Some(&json!({
+                "op_id": op_id,
+                "from_context_id": from,
+                "to_context_id": to,
+                "volume_id": volume_id,
+            })),
         },
         now,
     )?;
