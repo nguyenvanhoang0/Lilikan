@@ -22,8 +22,8 @@
 | 7 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 66–112 | 66–112 | 381 |
 | 8 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 1784–1788 | 1784–1788 | 236 |
 | 9 | `docs/thiet-ke/bang/L2-Studio-nhieu-tab.dc.html` | dòng 322–330 | 322–330 | 202 |
-| 10 | `app/src/lib/ui/overlay/menu.ts` | toàn tệp | 1–21 | 155 |
-| 11 | `app/src/lib/ui/overlay/MenuList.svelte` | dòng 80–112 | 80–112 | 104 |
+| 10 | `app/src/lib/ui/overlay/menu.ts` | toàn tệp | 1–19 | 134 |
+| 11 | `app/src/lib/ui/overlay/MenuList.svelte` | dòng 80–112 | 80–112 | 83 |
 | 12 | `app/src/lib/ui/basic/roving.ts` | toàn tệp | 1–21 | 140 |
 | 13 | `app/src/lib/editor/DocEditor.svelte` | dòng 15–31 | 15–31 | 62 |
 
