@@ -228,7 +228,7 @@ pub fn lib_draft_to_chapter(
             params![ctx, doc],
         )?;
         link_main_doc(tx, context, chapter_id, req.doc_id)?;
-        // Còn lại: P-A51 gọi N3 xóa tên Doc trong giao dịch này.
+        crate::foundation::n3_editor::clear_chapter_doc_title(tx, req.doc_id)?;
         let change = Change {
             object_id: req.doc_id.0,
             kind: "doc",
