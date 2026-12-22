@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `lenh_nen_v0.toml` (`vault_backup_auto`, thêm 22/12), Cài đặt › Dữ liệu, Thư viện, `vi.json` (hai câu của UX-01), [P-B28](P-B28-noi-man-sao-luu-lenh-that.md).
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25 theo mục 🔴 BS-03, UX-01 của PR #532 (rà soát app 21/12 20:44, #521). Sửa 22/12 (TL) theo mô phỏng #578, chủ dự án đồng ý 20:03: thêm lệnh `vault_backup_auto`, định nghĩa «rời Studio», đổi kho, thứ tự với lượt tay, chỗ hiện lỗi. Sửa 22/12 (TL) theo mô phỏng #595, chủ dự án cho duyệt 22:47: giữ lỗi của lượt tự động, nhớ nhiều phạm vi, một vòng tạo bù mỗi phiên kho, quy tắc rời Studio theo phần bù, kho mất thư mục.
 
-- **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #595 đã duyệt 22/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #595 đã duyệt 22/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A53](P-A53-tao-bu-sao-luu-khong-sot-khong-trung.md) đã gộp 22/12 #556; [P-B28](P-B28-noi-man-sao-luu-lenh-that.md) đã gộp 22/12 #547, cùng màn Cài đặt và adapter); **Mở khóa** —
 
 ## Mục lục đọc
@@ -90,16 +90,16 @@ Nơi lưu đã chọn. Tác giả viết Chương 12 rồi về trang Truyện: 
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Lượt rời Studio, lượt tạo bù, hủy khi đóng
-- [ ] Chữ và dòng nhắc
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (tự động II không cần nộp, lam-tu-dong.md §4)
+- [x] Ca đỏ theo Bảng ca
+- [x] Lượt rời Studio, lượt tạo bù, hủy khi đóng
+- [x] Chữ và dòng nhắc
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Hai mươi ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca 6, 9 có thể là ca hồi quy).
-- [ ] Đo mở nguội trước và sau trên kho 20 Truyện: cùng một máy, bản phát hành, năm lượt mỗi bản, so trung vị; ghi đủ số từng lượt và máy đo vào Bàn giao.
+- [x] Hai mươi ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca 6, 9 có thể là ca hồi quy).
+- [x] Đo mở nguội trước và sau trên kho 20 Truyện: cùng một máy, bản phát hành, năm lượt mỗi bản, so trung vị; ghi đủ số từng lượt và máy đo vào Bàn giao.
 - [ ] Các lệnh kiểm ở mục Lệnh của `AGENTS.md` và ba lệnh pnpm đạt và CI xanh.
 - [ ] **Người kiểm:** viết, đóng, mở lại trên Windows, xem thư mục sao lưu có thế hệ mới.
 
@@ -109,32 +109,29 @@ Chọn nơi lưu mặc định; sao lưu Toàn Thư viện tự động; nhắc 
 
 ## Bàn giao
 
-**Dừng 22/12, chưa viết mã.** Phiên 1 dừng ở mốc 150k token (phien-code.md §3): đo được trên 200k ngay sau khi đọc. Đã đọc 15/15 mục, chưa có câu hỏi cho TL.
+**Đã làm.** Rời Studio thì app sao lưu nền từng Truyện hay bản thảo độc lập vừa viết; mở kho xong thì tạo bù một vòng. Đóng cửa sổ hoặc mở kho khác hủy đúng lượt tự động, không chờ. Lỗi của lượt tự động nằm lại ở thẻ sao lưu. Bảng ca → bộ thử ở thân PR.
 
-**Để phiên sau không vượt mốc:** không đọc lại báo cáo mô phỏng #595; đọc phiếu, mục này, rồi từng đoạn mã khi sửa tới.
+**Chỗ khác câu chữ của phiếu, cần TL xem trước**
 
-**Thiết kế đã chọn, chưa kiểm bằng mã**
+- Hợp đồng nói nhớ phạm vi có lượt lưu `session_end`. Mã nhớ **mọi lượt lưu có ghi mới**, cộng lượt `session_end`. Lý do: khi vòng tự lưu đã ghi hết, giao diện không gửi lượt `session_end` nào (`autosave.ts`, `#drain`), nên làm đúng câu chữ thì gõ, dừng vài giây rồi rời trang sẽ không được sao lưu. Ca `text_already_autosaved_is_backed_up_when_leaving` giữ điều này.
 
-- `src-tauri/src/backup/automatic.rs` (mới): trạng thái nằm trong `Session`, gồm Doc đã lưu `session_end`, cờ đã tạo bù, `op_id` kèm kết quả, hàng phạm vi, cờ hủy, các phạm vi lỗi kèm mã lỗi. Mỗi phiên kho một worker, xong phạm vi này mới gọi `Backup::run` cho phạm vi kế.
-- Lượt tự động không vào bảng `Jobs`, nên đổi kho chỉ hủy đúng nó (ca 20). `keep_session` và `close_vault` đặt cờ hủy, không chờ.
-- `ed_doc_save` chỉ nhớ `DocTarget`, kể cả khi revision không đổi: lượt tự lưu có thể đã ghi hết trước lượt `session_end`. Phạm vi suy bằng `doc_scope` lúc nhận `left_studio`.
-- Khóa giữ `op_id` tách khỏi khóa mà `ed_doc_save` dùng, để lượt đọc `automatic_scopes()` không chặn lưu.
-- Chưa có nơi lưu hoặc mất thư mục kho thì `opened` không chạy và không dùng mất cờ tạo bù.
-- `with_backup_request` nhận thêm chính sách; hiện ghi cứng `Manual`.
+**Điểm nối**
 
-**Hai chỗ dễ sót**
+- `src-tauri/src/backup/automatic.rs`: trạng thái theo phiên kho; không vào bảng `Jobs`, nên không hiện ở thẻ việc nền.
+- `vault_backup_list`: nơi lưu hỏng với đúng mã lỗi mà lượt tự động đã gặp thì trả `failed` hoặc `pending`, không trả lỗi. Đường dẫn khác nơi lưu đó vẫn trả lỗi như cũ.
+- `App.svelte`: `reportBackup`, `vaultUsable`. Khi chưa có nơi lưu, mỗi lần Kệ hiện lại hỏi lại, nên chọn nơi lưu xong về Thư viện là được tạo bù ngay.
 
-- Ca 8: nơi lưu mất thì chính `vault_backup_list` trả lỗi, và Cài đặt đọc mọi phạm vi bằng một `Promise.all` nên bật hộp thoại. Adapter cần trả `failed` cho phạm vi đã lỗi, `pending` cho phạm vi khác, khi mã lỗi trùng lỗi đã nhớ và đích là nơi lưu hiện hành.
-- Đổi nơi lưu đi qua cả `cfg_local_set` lẫn hộp chọn của `vault_backup_now`; xóa lỗi đã nhớ ở cả hai.
+**Câu hỏi cho TL**
 
-**Giao diện**
+1. Giữ cách nhớ mọi lượt lưu có ghi mới như trên, và sửa câu Hợp đồng?
+2. Nút ẩn dòng nhắc phiếu chưa cho chữ. Đang dùng «Ẩn dòng nhắc», vì «Ẩn» trùng tên nút thu nhỏ cửa sổ.
 
-- `App.svelte` `show()`: nhớ đã rời Studio, gửi `left_studio` khi tới tuyến ngoài Studio, Cài đặt, Tìm kiếm.
-- Gửi `opened` ở `libraryReady` và ở `StudioPage` cạnh mốc `resume_editable`; bỏ kết quả về muộn khi đặt dòng nhắc.
-- `shell.vault.missing_hint` dùng ở hai nơi: `VaultGate` và `SettingsPage`.
+**Đo mở nguội:** kho 20 Truyện, chưa có bản sao lưu nào, có nơi lưu; mốc `resume_editable`, bản phát hành, đổi thứ tự hai bản mỗi lượt. Trước: 1084, 1049, 1088, 1108, 1099 ms, trung vị 1088. Sau: 1077, 1055, 1095, 1102, 1085 ms, trung vị 1085. Bản sau tạo bù đủ 20 Truyện trong mỗi lượt. Máy đám mây Linux 4 nhân (Xeon 2,1 GHz), WebKitGTK trên Xvfb; chưa đo trên Windows.
 
-**Môi trường:** `setup_env.sh` hỏng ở bước tải Chromium (`cdn.playwright.dev` bị chặn, 403); dùng `/opt/pw-browsers/chromium`. Bộ kiểm mã chưa chạy.
+**Kiểm:** đạt trên Linux, trừ ba ca lõi `p_c13_round_*` đỏ khi chạy bằng root; cùng ba ca đạt khi chạy bằng người dùng thường, và nhánh này không sửa lõi. `setup_env.sh` hỏng ở bước tải Chromium (403), nên Playwright chạy bằng Chromium cài sẵn, khác bản mà gói ghim.
 
-**Đọc ngoài mục lục:** `App.svelte`, `StudioPage.svelte`, `backup.rs`, `configuration.rs`, `tests.rs`, `tests/package_jobs/`, `app/src/lib/bridge/`.
+**Còn mở:** ô Người kiểm (Windows); phần hình ở nợ hình.
 
-**Tiêu hao:** 1 phiên, ngữ cảnh cao nhất trên 200k token; không đo được % hạn mức.
+**Đọc ngoài mục lục:** `App.svelte`, `StudioPage.svelte`, `autosave.ts`, `backup.rs`, `configuration.rs`, `tests/package_jobs/`, `app/src/lib/bridge/`: nối lệnh và viết bộ thử.
+
+**Tiêu hao:** 2 phiên, ngữ cảnh cao nhất trên 200k token (vượt mốc 150k ở cả hai phiên); không đo được % hạn mức.
