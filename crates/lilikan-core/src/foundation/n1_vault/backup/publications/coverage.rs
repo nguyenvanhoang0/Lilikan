@@ -35,9 +35,10 @@ impl Verified {
         let confirmed = |job: super::Uuid, checksum: &str| {
             vault.read(super::DbFile::Workspace, |conn| {
                 Ok(conn.query_row(
-                    "SELECT EXISTS (SELECT 1 FROM op_jobs WHERE job_id=?1 AND phase='done'
-                 AND job_kind='vault_backup_now' AND json_extract(receipt,'$.coverage')=?2)",
-                    super::params![job.as_bytes(), checksum],
+                    "SELECT EXISTS (SELECT 1 FROM op_jobs JOIN op_item_results USING(job_id)
+                     WHERE job_id=?1 AND phase='done' AND job_kind='vault_backup_now'
+                       AND item_key=?2 AND target_id=?3 AND result='done')",
+                    super::params![job.as_bytes(), checksum, self.info.generation.id.as_bytes()],
                     |row| row.get::<_, bool>(0),
                 )?)
             })

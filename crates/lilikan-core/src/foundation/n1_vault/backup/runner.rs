@@ -264,24 +264,22 @@ fn write_receipt(
     generation: BackupGeneration,
     proof: Option<String>,
 ) -> Result<(), AppError> {
+    // Khóa nội bộ nhận diện lần kiểm cụ thể. Biên nhận IPC vẫn chỉ chứa thế hệ.
     tx.execute(
         "INSERT INTO op_item_results (job_id,item_key,result,target_id)
          VALUES (?1,?2,'done',?3)
          ON CONFLICT(job_id,item_key) DO NOTHING",
         params![
             job_id.as_bytes(),
-            generation.id.to_string(),
+            proof.unwrap_or_else(|| generation.id.to_string()),
             generation.id.as_bytes()
         ],
     )?;
-    let mut receipt = serde_json::to_value(&generation)
+    let receipt = serde_json::to_string(&generation)
         .map_err(|err| AppError::new("internal.bug").with_detail(err.to_string()))?;
-    if let Some(proof) = proof {
-        receipt["coverage"] = proof.into();
-    }
     tx.execute(
         "UPDATE op_jobs SET item_count = 1, receipt = ?2 WHERE job_id = ?1",
-        params![job_id.as_bytes(), receipt.to_string()],
+        params![job_id.as_bytes(), receipt],
     )?;
     Ok(())
 }
