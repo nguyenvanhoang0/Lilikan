@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `lenh_nen_v0.toml` (`vault_backup_auto`, thêm 22/12), Cài đặt › Dữ liệu, Thư viện, `vi.json` (hai câu của UX-01), [P-B28](P-B28-noi-man-sao-luu-lenh-that.md).
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25 theo mục 🔴 BS-03, UX-01 của PR #532 (rà soát app 21/12 20:44, #521). Sửa 22/12 (TL) theo mô phỏng #578, chủ dự án đồng ý 20:03: thêm lệnh `vault_backup_auto`, định nghĩa «rời Studio», đổi kho, thứ tự với lượt tay, chỗ hiện lỗi. Sửa 22/12 (TL) theo mô phỏng #595, chủ dự án cho duyệt 22:47: giữ lỗi của lượt tự động, nhớ nhiều phạm vi, một vòng tạo bù mỗi phiên kho, quy tắc rời Studio theo phần bù, kho mất thư mục.
 
-- **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #595 đã duyệt 22/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #595 đã duyệt 22/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-A53](P-A53-tao-bu-sao-luu-khong-sot-khong-trung.md) đã gộp 22/12 #556; [P-B28](P-B28-noi-man-sao-luu-lenh-that.md) đã gộp 22/12 #547, cùng màn Cài đặt và adapter); **Mở khóa** —
 
 ## Mục lục đọc
