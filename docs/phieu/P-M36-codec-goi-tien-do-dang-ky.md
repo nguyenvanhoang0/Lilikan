@@ -82,12 +82,12 @@ MHT-02, MHT-05.
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [x] Ca đỏ theo Bảng ca (ca B4 của #332 là ca 1)
-- [ ] Codec chụp, kiểm, nạp
+- [x] Codec chụp, kiểm, nạp
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười lăm ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [x] Mười lăm ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

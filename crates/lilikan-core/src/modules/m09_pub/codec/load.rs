@@ -101,6 +101,7 @@ pub(super) fn write(
     rows: &[Value],
     replace: &BTreeSet<Uuid>,
     ctx: &ImportLoadContext,
+    importing: bool,
 ) -> Result<(), AppError> {
     let mut reset = replace.clone();
     for v in rows {
@@ -117,14 +118,16 @@ pub(super) fn write(
     for v in rows.iter().filter(|v| v["kind"] == "pub_target") {
         let id = uuid(&v["id"])?;
         let story = uuid(&v["story_id"])?;
-        if replace.contains(&id)
-            && c.query_row(
-                "SELECT is_default FROM pub_targets WHERE target_id=?1",
-                [id.as_bytes()],
-                |r| r.get::<_, bool>(0),
-            )?
-        {
-            local.insert(story, id);
+        if importing && let std::collections::btree_map::Entry::Vacant(entry) = local.entry(story) {
+            let prior = c
+                .query_row(
+                    "SELECT target_id FROM pub_targets WHERE story_id=?1 AND is_default=1",
+                    [story.as_bytes()],
+                    |r| r.get::<_, [u8; 16]>(0),
+                )
+                .optional()?
+                .map(Uuid::from_bytes);
+            entry.insert(prior);
         }
         let existing = c
             .query_row(
@@ -160,8 +163,14 @@ pub(super) fn write(
             c.execute(&format!("DELETE FROM {name} WHERE target_id=?1"), p)?;
         }
     }
-    for (story, id) in local {
-        defaults.entry(story).or_insert(id);
+    // Đích mới hoặc được chọn từ gói thắng. Chỉ hạ cờ máy khi
+    // thay chính đích đó hoặc khi có một mặc định mới.
+    for (&story, &prior) in &local {
+        if let Some(id) = prior
+            && replace.contains(&id)
+        {
+            defaults.entry(story).or_insert(id);
+        }
     }
     for story in defaults.keys() {
         c.execute(
@@ -201,6 +210,24 @@ pub(super) fn write(
             "UPDATE pub_targets SET is_default=1 WHERE target_id=?1",
             [id.as_bytes()],
         )?;
+    }
+    // Kiểm sau câu lệnh cuối trong cùng giao dịch. Chỉ mục duy nhất
+    // chặn hai mặc định nhưng vẫn cho phép không có mặc định.
+    for (story, prior) in local {
+        let chosen = defaults
+            .get(&story)
+            .copied()
+            .or(prior)
+            .ok_or_else(invalid)?;
+        let valid = c.query_row(
+            "SELECT count(*)=1 AND count(*) FILTER (WHERE target_id=?2)=1
+             FROM pub_targets WHERE story_id=?1 AND is_default=1",
+            params![story.as_bytes(), chosen.as_bytes()],
+            |r| r.get::<_, bool>(0),
+        )?;
+        if !valid {
+            return Err(AppError::new("db.integrity").with_detail("Incorrect publication default"));
+        }
     }
     Ok(())
 }

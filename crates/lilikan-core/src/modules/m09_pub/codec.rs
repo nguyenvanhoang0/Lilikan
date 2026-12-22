@@ -3,7 +3,7 @@ mod load;
 use crate::{
     common::error::AppError,
     foundation::n1_vault::{
-        import::ImportLoadContext,
+        import::{ImportComparison, ImportLoadContext},
         package::{ModuleRecords, PackageCodec, PackageSelection, RestoreCodec},
     },
 };
@@ -131,6 +131,9 @@ fn references(v: &Value) -> &'static [(&'static str, &'static str)] {
     }
 }
 impl PackageCodec for PubPackageCodec {
+    fn capture_parent(&self, row: &Value) -> Option<(&'static str, &'static str)> {
+        self.import_parent(row)
+    }
     fn name(&self) -> &str {
         "m09_pub"
     }
@@ -236,7 +239,14 @@ impl RestoreCodec for PubPackageCodec {
         validate(v)
     }
     fn load(&self, c: &Transaction<'_>, r: &[Value]) -> Result<(), AppError> {
-        self.load_import(c, r, &ImportLoadContext::default())
+        load::write(c, r, &BTreeSet::new(), &ImportLoadContext::default(), false)?;
+        // Dựng kho phải giữ nguyên từng cờ, kể cả khi gói không có mặc định.
+        for row in r {
+            if self.matches_existing(c, row)? != ImportComparison::Same {
+                return Err(invalid());
+            }
+        }
+        Ok(())
     }
     fn load_import(
         &self,
@@ -244,7 +254,7 @@ impl RestoreCodec for PubPackageCodec {
         r: &[Value],
         ctx: &ImportLoadContext,
     ) -> Result<(), AppError> {
-        load::write(c, r, &BTreeSet::new(), ctx)
+        load::write(c, r, &BTreeSet::new(), ctx, true)
     }
     fn load_import_with_replacements(
         &self,
@@ -253,40 +263,56 @@ impl RestoreCodec for PubPackageCodec {
         ids: &BTreeSet<Uuid>,
         ctx: &ImportLoadContext,
     ) -> Result<(), AppError> {
-        load::write(c, r, ids, ctx)
+        load::write(c, r, ids, ctx, true)
     }
-    fn verify(&self, c: &Connection, rows: &[Value]) -> Result<(), AppError> {
-        for v in rows {
-            let t = table(v)?;
-            let mut actual = t
-                .read(c, t.key(), uuid(&v["id"])?)?
-                .pop()
-                .ok_or_else(invalid)?;
-            // N1 so từng đích khi hòa giải. Khi kiểm cả nhóm đã nạp, mặc định
-            // máy được giữ nếu trong nhóm không có mặc định gói của Truyện đó.
-            if t.kind == "pub_target"
-                && rows.len() > 1
-                && v["is_default"] == 0
-                && actual["is_default"] == 1
+    fn matches_existing(
+        &self,
+        db: &Connection,
+        record: &Value,
+    ) -> Result<ImportComparison, AppError> {
+        Ok(if matches_row(db, record, false)? {
+            ImportComparison::Same
+        } else {
+            ImportComparison::Different
+        })
+    }
+
+    fn verify(&self, db: &Connection, rows: &[Value]) -> Result<(), AppError> {
+        // Khi nhập, write đã kiểm chính xác ID được chọn trong cùng giao dịch.
+        // Có thể giữ cờ máy nếu gói không đưa vào đích mặc định cho Truyện.
+        for row in rows {
+            let keep_local = row["kind"] == "pub_target"
+                && row["is_default"] == 0
                 && !rows.iter().any(|r| {
                     r["kind"] == "pub_target"
-                        && r["story_id"] == v["story_id"]
+                        && r["story_id"] == row["story_id"]
                         && r["is_default"] == 1
-                })
-            {
-                actual["is_default"] = json!(0);
-            }
-            let mut expected = v.clone();
-            if let Some(revs) = expected.get_mut("revisions").and_then(Value::as_array_mut) {
-                revs.sort_by_key(|r| r["position"].as_i64());
-            }
-            if actual != expected {
-                return Err(invalid().with_detail(format!("Publishing record differs: {}", t.kind)));
+                });
+            if !matches_row(db, row, keep_local)? {
+                return Err(
+                    invalid().with_detail(format!("Publishing record differs: {}", row["kind"]))
+                );
             }
         }
         Ok(())
     }
 }
+
+fn matches_row(db: &Connection, row: &Value, keep_local: bool) -> Result<bool, AppError> {
+    let t = table(row)?;
+    let Some(actual) = t.read(db, t.key(), uuid(&row["id"])?)?.pop() else {
+        return Ok(false);
+    };
+    let mut expected = row.clone();
+    if keep_local {
+        expected["is_default"] = actual["is_default"].clone();
+    }
+    if let Some(revs) = expected.get_mut("revisions").and_then(Value::as_array_mut) {
+        revs.sort_by_key(|r| r["position"].as_i64());
+    }
+    Ok(actual == expected)
+}
+
 // Bảng mới chưa có hợp đồng phạm vi. Kiểm toàn kho, kể cả khi chọn một Truyện.
 fn check_tables(c: &Connection) -> Result<(), AppError> {
     let mut stmt = c.prepare(

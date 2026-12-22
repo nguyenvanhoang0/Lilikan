@@ -726,6 +726,14 @@ fn single_target_flag_requires_choice_and_keeps_local_default() {
         .unwrap();
     let out = TempDir::new();
     let p = export(&f, &out);
+    let rebuilt = restore_with_pub(&p, &out.0);
+    assert_eq!(
+        count(
+            &rebuilt,
+            "SELECT count(*) FROM pub_targets WHERE is_default=0"
+        ),
+        1
+    );
     set_default_target(&f.vault, id).unwrap();
     let mut capture = CodecRegistry::default();
     capture.register(&PubPackageCodec).unwrap();
@@ -768,4 +776,45 @@ fn import_checks_selected_default_before_returning() {
         default_target(&f.vault, f.story_id).unwrap().unwrap().name,
         "T1"
     );
+}
+
+// Nghiệm thu P-M36: chụp sổ cha đúng một lần, không kéo theo đích Truyện khác.
+#[test]
+fn story_ledger_contains_only_selected_parent() {
+    let (mut f, target, chapter, revision) = sample();
+    let scope = f.scope(chapter, target, "vi");
+    f.append_publication(scope, 1, None, "publish", 7, Some(revision));
+    f.append_publication(scope, 2, None, "publish", 8, None);
+    let selected = f.story_id;
+    let other = lib_story_create(&f.vault, LibStoryCreateReq { op_id: OpId::new() }, 10)
+        .unwrap()
+        .story_id;
+    f.set_enabled(ScopeTarget::Story(other), true);
+    let outside = create_target(&f.vault, other, "Other", 11).unwrap();
+    f.story_id = other;
+    f.context_id = lib_story_get(&f.vault, LibStoryGetReq { story_id: other })
+        .unwrap()
+        .context_id;
+    let (ch, r) = f.chapter();
+    f.append_publication(f.scope(ch, outside, "vi"), 3, None, "publish", 12, Some(r));
+    let out = TempDir::new();
+    let p = capture_with_pub(
+        &f.vault,
+        &out.0,
+        PackageScope::Story(selected.0),
+        HistoryPolicy::Full,
+    )
+    .unwrap();
+    let core = read_batch(&p, &manifest_batch_path(&p, "records/core/"));
+    let parents: Vec<_> = core
+        .iter()
+        .filter(|v| v["object_kind"] == "pub_target")
+        .collect();
+    assert_eq!(parents.len(), 1);
+    assert_eq!(parents[0]["object_id"], json!(target));
+    assert_eq!(parents[0]["owner_scope_id"], json!(selected.0));
+    assert_eq!(parents[0]["lifecycle"], "active");
+    let restored = restore_with_pub(&p, &out.0);
+    assert_eq!(count(&restored, "SELECT count(*) FROM pub_targets"), 1);
+    assert_eq!(count(&restored, "SELECT count(*) FROM pub_records"), 2);
 }
