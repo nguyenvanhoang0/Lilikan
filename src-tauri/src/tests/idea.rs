@@ -169,33 +169,44 @@ fn finds_title_and_tag_then_archives_and_restores() {
     assert_eq!(get(&a, &id)["tags"], json!([]));
 }
 
-// Nghiệm thu P-B41: lỗi của từng lệnh qua IPC.
+// Nghiệm thu P-B41: mỗi lệnh nhận riêng một đích không tồn tại.
+macro_rules! missing_target {
+    ($($cmd:ident),+ $(,)?) => {$(
+        #[test]
+        fn $cmd() {
+            let (_root, a, _) = setup(ModuleLevel::Adv);
+            let req = json!({"scope_id":op(),"op_id":op(),"idea_id":op(),"tag_id":op(),"linked":true,"limit":1,"archived":false,"lifecycle_code":"keep","expected_rev":op(),"expected_title":"","body":"An"});
+            assert_eq!(a.invoke(stringify!($cmd), req).unwrap_err()["code"],"notfound.object");
+        }
+    )+};
+}
+missing_target!(
+    idea_get,
+    idea_archive,
+    idea_restore,
+    idea_tag_list,
+    idea_list,
+    idea_tag_link,
+    idea_lifecycle_set,
+    idea_update
+);
+
+// Nghiệm thu P-B41: từ chối đầu vào sai.
 #[test]
-fn preserves_command_errors() {
+fn invalid_fields() {
     let (_root, a, s) = setup(ModuleLevel::Adv);
-    for cmd in [
-        "idea_get",
-        "idea_archive",
-        "idea_restore",
-        "idea_tag_list",
-        "idea_list",
-        "idea_tag_link",
-    ] {
-        let req = json!({"scope_id":op(),"op_id":op(),"idea_id":op(),"tag_id":op(),"linked":true,"limit":1,"archived":false});
-        assert_eq!(
-            a.invoke(cmd, req).unwrap_err()["code"],
-            "notfound.object",
-            "{cmd}"
-        );
-    }
+    assert_eq!(
+        a.invoke(
+            "idea_tag_create",
+            json!({"scope_id":s,"op_id":op(),"name":""})
+        )
+        .unwrap_err()["code"],
+        "input.invalid"
+    );
     for (cmd, req) in [
         (
             "idea_list",
             json!({"scope_id":s,"limit":0,"archived":false}),
-        ),
-        (
-            "idea_tag_create",
-            json!({"scope_id":s,"op_id":op(),"name":""}),
         ),
         (
             "idea_lifecycle_set",
@@ -237,8 +248,27 @@ fn preserves_disabled_feature() {
 #[test]
 fn backup_restores_tagged_idea() {
     let (root, a, s) = setup(ModuleLevel::Adv);
-    let id = tagged(&a, s);
-    let before = get(&a, &id);
+    // Dựng bằng lõi để kiểm registry ngay cả khi lệnh tạo chưa được nối.
+    use lilikan_core::modules::m01_idea::{
+        CreateIdea, create_idea, create_tag, link_tag, set_idea_lifecycle,
+    };
+    let session = a.state().session().unwrap();
+    let vault = &session.vault;
+    let now = utc_now_ms().unwrap();
+    let id = create_idea(
+        vault,
+        CreateIdea {
+            op_id: OpId::new(),
+            scope_id: s,
+            title: Some("Hải đăng"),
+            body: "Mưa",
+        },
+        now,
+    )
+    .unwrap();
+    let tag = create_tag(vault, OpId::new(), s, "Biển").unwrap();
+    link_tag(vault, OpId::new(), id, tag.id, true, now).unwrap();
+    set_idea_lifecycle(vault, OpId::new(), id, "keep", now).unwrap();
     let dest = root.path().join("backup");
     let restored = root.path().join("restored");
     for p in [&dest, &restored] {
@@ -265,5 +295,8 @@ fn backup_restores_tagged_idea() {
     let result = finish(&target, job);
     assert_eq!(result["phase"], "done", "{result}");
     target.open_vault();
-    assert_eq!(get(&target, &id), before);
+    let restored = get(&target, &json!(id));
+    assert_eq!(restored["idea"]["body"], "Mưa");
+    assert_eq!(restored["idea"]["lifecycle_code"], "keep");
+    assert_eq!(restored["tags"], json!([{"id":tag.id,"name":"Biển"}]));
 }

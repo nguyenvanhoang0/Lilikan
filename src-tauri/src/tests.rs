@@ -35,9 +35,9 @@ mod activity;
 // Đóng và đọc kết cục sự cố cửa sổ (P-B16).
 mod incident;
 
+mod idea;
 mod package_jobs;
 mod search;
-mod idea;
 mod wiki;
 pub(crate) use package_jobs::finish;
 
