@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 1–225 | 1–225 | 761 |
+| 1 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 1–225 | 1–225 | 794 |
 | 2 | `docs/thiet-ke/van-ban/B1-Thu-vien.md` | toàn tệp | 1–25 | 121 |
 | 3 | `docs/thiet-ke/van-ban/Trang-thai.md` | 1 · Kho trống (Thư viện) | 7–13 | 57 |
 | 4 | `src-tauri/src/editor.rs` | toàn tệp | 1–178 | 633 |

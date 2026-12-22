@@ -124,7 +124,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B38](P-B38-thanh-cuon-gon-va-che-do-thanh-cuon.md) | Thanh cuộn gọn 8 px và ba chế độ Thanh cuộn | B | Đợt 2 (2d) | S | Thường | UI/UX | P-B02 |
 | [P-B39](P-B39-bo-chon-co-o-loc-nhom-va-chon-nhieu.md) | Bộ chọn dropdown có ô lọc, nhóm và chọn nhiều | B | Đợt 2 (2d) | M | Thường | UI/UX | P-B07 |
 | [P-B40](P-B40-mau-thanh-theo-chu-de.md) | Màu thanh điều hướng, dải tiêu đề và toast theo chủ đề | B | Đợt 2 (2d) | S | Thường | UI/UX | P-B02 |
-| [P-B41](P-B41-lenh-tauri-y-tuong.md) | Lệnh Tauri của Ý tưởng (phần ghi nhanh, thẻ, vòng đời) | B | Đợt 3 (7A) | M | Thường | — | P-M45, P-M32, P-B24, P-M16, P-M17 |
+| [P-B41](P-B41-lenh-tauri-y-tuong.md) | Lệnh Tauri của Ý tưởng (phần ghi nhanh, thẻ, vòng đời) | B | Đợt 3 (7A) | M | Thường | — | P-M32, P-M45, P-B24, P-M16, P-M17 |
 | [P-B42](P-B42-lenh-tauri-wiki.md) | Lệnh Tauri của Wiki (phần hồ sơ, tên và bí danh) | B | Đợt 3 (7B) | M | Thường | — | P-M45, P-B24, P-M18, P-M19, P-M34 |
 | [P-B43](P-B43-lenh-tauri-timeline.md) | Lệnh Tauri của Timeline (phần cảnh dự kiến và Arc) | B | Đợt 3 (7C) | M | Thường | — | P-M45, P-M35, P-B24, P-M20, P-M21 |
 | [P-B44](P-B44-lenh-tauri-hanh-trinh-viet.md) | Lệnh Tauri của Hành trình viết (phiên, ghi chú, cột mốc, ghim) | B | Đợt 3 (7D) | M | Thường | — | P-M29, P-M23, P-M31, P-C17 |

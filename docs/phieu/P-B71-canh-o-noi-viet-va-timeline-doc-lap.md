@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Soạn thảo; [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md) (bảng Timeline); Thư viện (nhóm Timeline)
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -33,7 +33,7 @@
 
 ## Hợp đồng
 
-- **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `scene-panel` (`tool`); `scene-from-text` (`page`); `timelines` (`library`). Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `scene_forms.`.
+- **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `scene-panel` (`tool`, `order` 30); `scene-from-text` (`page`); `timelines` (`library`). Thứ tự trên ray theo bảng `order` ở [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md). Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `scene_forms.`.
 - **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
 - **Thanh nổi** khi bôi chữ: «Tạo cảnh từ vùng chọn…». Các lệnh khác của thanh nổi để phiếu của chúng. Hủy thì giữ vùng chọn.
 - **Cột Timeline** (`tool`): cảnh của Chương đang mở theo thứ tự đoạn, ‹ › sang Chương kề, thêm cảnh dự kiến, bấm cảnh thì tô đoạn, «Bỏ tô».
@@ -43,7 +43,7 @@
 
 ## Điểm nối
 
-[P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) → `FeatureView`, `viewState()`, `Toast`, `ViewStateNotice` ở `app/src/lib/shell/`; mẫu cách dùng ở `app/src/lib/shell/demo/`.
+[P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) (đã gộp, `3af419ee`) → `app/src/lib/shell/`: `FeatureView` (`registry.ts`), `viewState(params)` (`view-state.ts`), `showToast({ message, onundo?, onview? })` (`toast.ts`, không tự vẽ `Toast.svelte`), `ViewStateNotice.svelte`. Chép `app/src/lib/shell/demo/` làm khuôn rồi đổi id, tiền tố khóa chữ. Màn `library` khi nằm trong dải tab của Thư viện nhận `params` rỗng.
 
 ## Miền hỗ trợ
 

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu và nhập gói có Ý tưởng, [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md), [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md).
 - **Bản sửa của** Không có. Tách từ Chặn B1 của PR #354 (P-A34) theo quyết định TL 18/12. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`.
 
-- **Làn** D · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** linhLan22
+- **Làn** D · **Bước** Đợt 3 (3a) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md); **Mở khóa** luồng Dùng chung của [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md) (cùng P-A37)
 
 ## Mục lục đọc
@@ -94,7 +94,7 @@ MHT-02, MHT-05.
 - [x] Các ca Bảng ca đạt. Ca hành vi mới đỏ trước khi sửa. Ghi riêng ca hồi quy đã xanh trên mã cũ.
 - [x] Ca B1 của PR #354 (Hà) chạy lại qua sao lưu và phục hồi thật: đạt.
 - [x] Hai biến thể Lưu trữ ca 10 và hai vị trí sai phạm vi ca 13 đỏ trên `1c0e12f`, xanh sau khi cập nhật.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh. [Kết quả CI trên PR](https://github.com/nguyenvanhoang0/Lilikan/pull/394/checks)
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (5/5 trên `d973175b`). [Kết quả CI trên PR](https://github.com/nguyenvanhoang0/Lilikan/pull/394/checks)
   - Cloud thiếu thư viện GTK cho kiểm Rust toàn workspace. Kết quả đầy đủ trên GitHub Actions.
 
 ## Không làm
@@ -108,7 +108,8 @@ Dấu nguồn và tham chiếu Dùng chung ở lõi gói (P-A37), điều phối
 - **Đã đọc** 12/12 mục bước đầu, 5/5 mục tiếp tục, 6/6 mục sửa góp ý, 4/4 mục phiếu, 1/1 mục Rust. Đọc thêm báo cáo vòng 1, các quyết định TL, điểm nối P-A43/P-A44, gom Lưu trữ của P-A54, kiểm vị trí của M1 và danh sách tự duyệt để đối chiếu hành vi.
 - **Đã xong** Codec v1 giữ ID, revision, thẻ, vòng đời và lịch sử lượt dùng. Ca 7 giữ quyết định nhập. Doc ngoài gói nối qua P-A44. Với P-A54, ca 10 giữ Ý tưởng và Doc ở Lưu trữ, giữ lượt còn gắn hoặc đã gỡ, khôi phục được sau khi bật `idea.quick`. Tham chiếu Dùng chung vẫn vắng. Ca 13 chặn vị trí có ngữ cảnh hoặc Quyển sai phạm vi. Commit mã `97cd7780`.
 - **Kiểm** `cargo test --locked -p lilikan-core modules::m01_idea::tests::package` đạt 24 ca. Trên `1c0e12f`, hai ca 10 thiếu `archive_op`, hai ca 13 nạp sai phạm vi thành công. `cargo fmt`, DDL, hợp đồng, mọi `check_*.py` và ba lệnh app đạt. Cloud thiếu thư viện GTK để chạy Clippy và test toàn workspace. [CI PR #394](https://github.com/nguyenvanhoang0/Lilikan/pull/394/checks)
-- **Còn mở** Hà duyệt vòng 2. Adapter đăng ký codec theo P-B24/P-B28. Việc đổi ID trường lồng khi Sao chép thuộc phiếu nối tiếp sau P-A46.
+- **Đã gộp** 22/12 20:47 (`b558dd76`, PR #394) sau duyệt vòng 2 Đạt (Hà), theo lệnh chủ dự án 20:46.
+- **Còn mở** Adapter đăng ký codec ở [P-B41](P-B41-lenh-tauri-y-tuong.md). Việc đổi ID trường lồng khi Sao chép thuộc phiếu nối tiếp sau P-A46.
 - **Tiêu hao** 6 phiên. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
 - **Tự kiểm §4** Đã đối chiếu mọi quyết định trên PR và phiếu. Ca đỏ chạm đường sao lưu thật và giao dịch nạp. P-A54 sửa việc gom nhóm tại N1, M1 kiểm quan hệ sở hữu ngay khi chèn vị trí. Các hành vi đã chốt trong phạm vi có ca kiểm.
 

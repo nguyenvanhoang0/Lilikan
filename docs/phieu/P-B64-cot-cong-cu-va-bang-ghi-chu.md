@@ -26,7 +26,7 @@
 
 ## Phạm vi sửa
 
-`app/src/lib/features/tool-rail/` (mới), `app/tests/tool-rail.spec.js` (mới), một dòng nợ hình. Khi nối sổ đăng ký: thêm hai trường tùy chọn `iconPath?`, `shortKey?` vào `FeatureView` ở `app/src/lib/shell/registry.ts`, không sửa phần khác của vỏ. Không chạm `StudioPage.svelte`. Khung tạm: tài khoản nào cũng nhận, dựng từ bản sao thiết kế, phần hình vào nợ hình.
+`app/src/lib/features/tool-rail/` (mới), `app/tests/tool-rail.spec.js` (mới), một dòng nợ hình. Thêm hai trường tùy chọn `iconPath?`, `shortKey?` vào `FeatureView` ở `app/src/lib/shell/registry.ts`, không sửa phần khác của vỏ. Không chạm `StudioPage.svelte`. Khung tạm: tài khoản nào cũng nhận, dựng từ bản sao thiết kế, phần hình vào nợ hình.
 
 ## Thiết kế
 
@@ -34,7 +34,7 @@
 
 ## Hợp đồng
 
-- **Không chờ [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md):** làm ray, cột trước; thêm `register.sample.ts` khi P-B62 gộp, trước khi mời duyệt. Playwright trên tuyến `#/p` và ảnh chụp cũng chờ P-B62; mô hình ray, mô hình ghi chú và bộ thử Node thì không. `tool-rail` (`page`) là vùng viết mẫu có ray và cột; `notes` (`tool`) là bảng Ghi chú. Chữ khóa `tool_rail.`.
+- **[P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 (#569):** đăng ký bằng `register.sample.ts` ngay từ đầu, Playwright chạy trên tuyến `#/p`; chép `app/src/lib/shell/demo/` làm khuôn. `tool-rail` (`page`) là vùng viết mẫu có ray và cột; `notes` (`tool`) là bảng Ghi chú. Chữ khóa `tool_rail.`.
 - **Ray** đọc mọi màn `place: "tool"`. Thứ tự mặc định (A1.2 #95): Tài liệu, Ghi chú, Timeline, Kiểm tra, Ý tưởng, Phiên bản. Bảng chưa có màn thì không có nút, không vẽ nút chết. Không có nút Mệnh đề. `demo-tool` của vỏ chỉ ở danh mục mẫu, không lên ray.
 - **`order` của màn `tool`:** 10 Tài liệu, 20 Ghi chú (`notes`), 30 Timeline (`scene-panel`), 40 Kiểm tra, 50 Ý tưởng (`idea-panel`), 60 Phiên bản (`versions`), từ 100 cho màn khác; bằng nhau thì theo `id`.
 - **Biểu tượng và nhãn ngắn** lấy từ `iconPath`, `shortKey` của màn; thiếu thì dùng biểu tượng công cụ chung và `titleKey`. Tên đọc và chú giải luôn là tên đầy đủ (`titleKey`).
@@ -52,7 +52,7 @@
 ## Tiến độ
 
 - [ ] Ca đỏ theo Nghiệm thu
-- [ ] Mô hình ray, mô hình ghi chú và bộ thử Node (làm được ngay)
+- [ ] Mô hình ray, mô hình ghi chú và bộ thử Node
 - [ ] Ray, cột, đầu bảng, cửa sổ lớn
 - [ ] Sắp xếp và ẩn; bảng Ghi chú
 - [ ] Đăng ký theo P-B62, ảnh chụp, nợ hình, Bàn giao

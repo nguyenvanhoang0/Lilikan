@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi phiếu màn mới P-B63 đến P-B86; `app/src/app/` (tuyến), `translate.ts`, Thư viện (hàng nhóm).
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 22/12 theo mô phỏng [#565](https://github.com/nguyenvanhoang0/Lilikan/pull/565), chủ dự án đồng ý 16:25.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** Claude (Hope23232)
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** xong · **Nhận** Claude (Hope23232)
 - **Cần có trước** —; **Mở khóa** [P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md), [P-B66](P-B66-wiki-tao-va-soan-ho-so.md), [P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md), [P-B68](P-B68-trang-y-tuong.md), [P-B69](P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md), [P-B70](P-B70-tab-timeline-va-cot-arc.md), [P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md), [P-B72](P-B72-hanh-trinh-viet.md), [P-B73](P-B73-trang-tien-do-va-ghi-lan-dang.md), [P-B76](P-B76-viet-tiep-va-thanh-trang-thai.md), [P-B77](P-B77-cai-dat-giao-dien-phim-tat-tro-giup.md), [P-B78](P-B78-cai-dat-soan-thao-va-mac-dinh-truyen-moi.md), [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md), [P-B80](P-B80-luu-tru-xoa-khoi-phuc.md), [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md), [P-B82](P-B82-cot-phien-ban-va-so-sanh.md), [P-B83](P-B83-bang-lenh-va-mo-nhanh.md), [P-B84](P-B84-bo-cong-cu-cua-truyen.md), [P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md), [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md); phần đăng ký của [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md), [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md)
 
 ## Mục lục đọc
@@ -94,7 +94,7 @@ Không đổi lệnh, mã lỗi hay kiểu sinh từ lõi.
 - [x] Không có màn `library` nào ở `register.ts`: Thư viện không có dải tab dù bản dev có màn mẫu; các ca `library.spec.js` giữ nguyên và xanh. Dải với hai mục đo ở `#/p/demo-library`.
 - [x] Quay lại từ một màn về đúng tuyến trước; Lùi của trình duyệt cũng vậy. Có điểm Viết tiếp mà mở thẳng `#/p/demo-library`: vẫn ở màn đó, quay lại thì về Thư viện.
 - [x] Toast: Hoàn tác gọi đúng một lần khi bấm nhanh hai lần; toast mới thay toast cũ và tính lại thời gian; hết `thong_bao_tu_an` thì tự ẩn, gọi `ondismiss` một lần.
-- [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm` ở `docs/quy-trinh/phien-code.md` mục 4 và bộ thử Node, Playwright của `app/` đạt; CI xanh. (chờ CI trên PR; phần chạy ở máy đã đạt)
+- [x] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm` ở `docs/quy-trinh/phien-code.md` mục 4 và bộ thử Node, Playwright của `app/` đạt; CI xanh (5/5 trên `170aeaaf`).
 
 ## Không làm
 
@@ -112,6 +112,7 @@ Dải tab và khung thật ([P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md)); c�
   - B1, dải tab: chưa có biểu tượng, số đếm, mục «Bản thảo» (phiếu cho phép); tab đang chọn chữ đậm theo `Tabs` có sẵn, B1 để thường.
   - A20, thông báo: chữ 12,5 px (13), bo 8 px (10), khoảng cách 12 px (14), theo token.
   - A20, dải chỉ đọc: dùng câu `loi.vault.read_only` như phiếu; nền pha từ `--color-warm` vì chưa có token nền cảnh báo.
+- **Đã gộp** 22/12 20:47 (`3af419ee`, PR #569) sau duyệt vòng 3 Đạt, theo lệnh chủ dự án 20:46.
 - **Còn mở** Phần hình ở nợ hình. Dải tab giả của `place: "tab"` bỏ khi P-B63 gộp.
 - **Tiêu hao** 1 phiên, 3 lượt; phiên không đọc được % hạn mức và ngữ cảnh cao nhất.
 
