@@ -108,14 +108,42 @@ fn interval(span: &Span, order: &HashMap<Uuid, usize>) -> Option<(bool, f64, f64
     (start < end).then_some((world, start, end))
 }
 
+/// Chỉ kiểm thứ tự biên khi nhận khoảng mới. Việc đổi thứ tự Chương
+/// sau khi ghi thuộc quy trình N2, không phân loại lại khi khôi phục.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum SpanSource {
+    Submitted,
+    Stored,
+}
+
 /// Kiểm cả khi sửa khoảng hoặc khôi phục. Loại chính cạnh đang thay thế khỏi tập cũ.
 pub(super) fn validate(
     tx: &Transaction,
     r: &Relation,
     rules: &Rules,
+    source: SpanSource,
 ) -> Result<Option<Uuid>, AppError> {
     if r.source == r.target {
         return Err(invalid_fields([("target_id", "self_reference")]));
+    }
+    let mut q = tx.prepare(
+        "SELECT chapter_id FROM chapter_placements WHERE context_id=?1 ORDER BY
+            sort_key, chapter_id",
+    )?;
+    let order = q
+        .query_map([r.context.as_bytes()], |row| uuid(row, 0))?
+        .enumerate()
+        .map(|(i, id)| id.map(|id| (id, i)))
+        .collect::<rusqlite::Result<HashMap<_, _>>>()?;
+    if source == SpanSource::Submitted {
+        for span in &r.spans {
+            if let (Bound::Chapter(start), Bound::Chapter(end)) = (&span.start, &span.end)
+                && let (Some(first), Some(last)) = (order.get(start), order.get(end))
+                && first > last
+            {
+                return Err(invalid("spans"));
+            }
+        }
     }
     let mut stmt = tx.prepare(
         "SELECT relation_id, source_id, target_id FROM rel_relations JOIN objects ON
@@ -139,15 +167,6 @@ pub(super) fn validate(
     if edges.is_empty() || (!rules.acyclic && rules.limit.is_none()) {
         return Ok(None);
     }
-    let mut q = tx.prepare(
-        "SELECT chapter_id FROM chapter_placements WHERE context_id=?1 ORDER BY
-            sort_key, chapter_id",
-    )?;
-    let order = q
-        .query_map([r.context.as_bytes()], |row| uuid(row, 0))?
-        .enumerate()
-        .map(|(i, id)| id.map(|id| (id, i)))
-        .collect::<rusqlite::Result<HashMap<_, _>>>()?;
     let mut periods = HashMap::new();
     let mut q = tx.prepare(
         "SELECT relation_id, span_id, start_mode, start_chapter_id, start_scene_id,
@@ -186,9 +205,11 @@ pub(super) fn validate(
         }
     }
     // Cùng mốc thì gỡ trước, thêm sau. Nhiều khoảng của một ID chỉ tính một lần.
+    // Hai dấu của số 0 là cùng một phút. total_cmp phân biệt chúng.
+    let time = |t: f64| if t == 0.0 { 0.0 } else { t };
     events.sort_by(|a, b| {
         a.0.cmp(&b.0)
-            .then_with(|| a.1.total_cmp(&b.1))
+            .then_with(|| time(a.1).total_cmp(&time(b.1)))
             .then(a.2.cmp(&b.2))
     });
     let mut active = HashMap::<Uuid, i32>::new();

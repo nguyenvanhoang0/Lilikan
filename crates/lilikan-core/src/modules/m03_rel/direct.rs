@@ -10,6 +10,7 @@ mod data;
 mod graph;
 pub use data::{get_relation, list_relations};
 use data::{load, read_span, store, uuid};
+use graph::SpanSource;
 
 /// Biên tồn tại. Chương và cảnh cuối được tính trọn.
 #[derive(Debug, Clone, PartialEq)]
@@ -172,7 +173,7 @@ pub fn create_relation(
         r.source = profile(tx, wiki, scope, r.source, "source_id", &rules.from)?;
         r.target = profile(tx, wiki, scope, r.target, "target_id", &rules.to)?;
         bounds(tx, scope, world, &r.spans)?;
-        if let Some(id) = graph::validate(tx, &r, &rules)? {
+        if let Some(id) = graph::validate(tx, &r, &rules, SpanSource::Submitted)? {
             return Ok(id);
         }
         create_object(tx, r.id, "rel_relation", Some(scope), now)?;
@@ -226,10 +227,11 @@ fn validate_change(
     r: &Relation,
     scope: Uuid,
     world: bool,
+    source: SpanSource,
 ) -> Result<(), AppError> {
     bounds(tx, scope, world, &r.spans)?;
     let rules = graph::rules(tx, scope, r.type_id)?;
-    if graph::validate(tx, r, &rules)?.is_some() {
+    if graph::validate(tx, r, &rules, source)?.is_some() {
         return Err(invalid("relation_id"));
     }
     Ok(())
@@ -242,7 +244,7 @@ pub fn replace_spans(v: &Vault, context: Uuid, id: Uuid, spans: &[Span]) -> Resu
         check_object(tx, scope, id, "rel_relation", "relation_id")?;
         let mut r = load(tx, context, id)?;
         r.spans = spans.to_vec();
-        validate_change(tx, &r, scope, world)?;
+        validate_change(tx, &r, scope, world, SpanSource::Submitted)?;
         store(tx, &r)
     })
 }
@@ -271,7 +273,7 @@ pub fn set_archived(
         archive::restore(tx, &req, |tx, _| {
             check_object(tx, scope, r.source, "wiki_profile", "source_id")?;
             check_object(tx, scope, r.target, "wiki_profile", "target_id")?;
-            validate_change(tx, &r, scope, world)
+            validate_change(tx, &r, scope, world, SpanSource::Stored)
         })
     })
 }

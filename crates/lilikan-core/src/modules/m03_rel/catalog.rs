@@ -115,8 +115,6 @@ pub(super) fn seed(tx: &Transaction, scope: Uuid, now: UtcMs) -> Result<(), AppE
                     | "identity"
                     | "control"
                     | "loyal"
-                    | "own"
-                    | "hold"
                     | "oppose"
                     | "promise"
                     | "love"

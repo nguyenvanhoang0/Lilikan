@@ -6,9 +6,36 @@ use super::*;
 #[test]
 fn seeds_once() {
     let f = Fixture::new();
+    let check_flags = || {
+        let c = f._dir.snapshot();
+        let mut stmt = c
+            .prepare(
+                "SELECT builtin_code, important, max_count, max_side
+            FROM rel_types WHERE builtin_code IN ('own','hold') ORDER BY builtin_code",
+            )
+            .unwrap();
+        let actual = stmt
+            .query_map([], |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, bool>(1)?,
+                    row.get::<_, i64>(2)?,
+                    row.get::<_, String>(3)?,
+                ))
+            })
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap();
+        assert_eq!(
+            actual,
+            ["hold", "own"].map(|code| (code.to_owned(), false, 1, "target".to_owned()))
+        );
+    };
     f.seed();
+    check_flags();
     let before = f.snapshot();
     f.seed();
+    check_flags();
     assert_eq!(before, f.snapshot());
     let c = f._dir.snapshot();
     let names = rows(
