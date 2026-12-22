@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** giao diện Đối chiếu bản dịch (P-B50), [P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md), `lenh_nen_v0.toml` (hai lệnh `tr_*` thêm 19/12).
 - **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12). Theo quy tắc «lệnh ghi chờ codec» (`phieu-viec.md`, 18/12) phiếu chờ [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md). Chủ dự án đồng ý 19/12 14:14. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#447](https://github.com/nguyenvanhoang0/Lilikan/pull/447), chủ dự án đồng ý 10:55 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo mô phỏng #506 (nhóm 2): `#[ts(optional)]` cho `url`, `pub use` ở `m10_tr/mod.rs`, sinh lại TS. Sửa 21/12 theo mô phỏng #506 (nhóm 4): mục Chốt 21/12 ở Hợp đồng.
 
-- **Làn** B · **Bước** Đợt 3 (3c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** — ([P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md) đã gộp 21/12 #478, [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) registry codec chung của adapter đã gộp 21/12 #279; [P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md) đã gộp); **Mở khóa** P-B50 (dự kiến)
 
 ## Mục lục đọc
@@ -58,19 +58,27 @@ MHT-02.
 
 ## Tiến độ
 
-- [ ] Hai lệnh, kiểu TS sinh
-- [ ] Đăng ký codec `m10_tr`
-- [ ] Bộ thử adapter, Bàn giao
+- [x] Hai lệnh, kiểu TS sinh
+- [x] Đăng ký codec `m10_tr`
+- [x] Bộ thử adapter, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Gắn, đổi có xác nhận, đọc qua lệnh cho đúng kết quả của ca 7F bước 1 (P-M25).
-- [ ] Đổi nguồn thiếu `confirmed` trả `input.invalid`; `lang.pair` tắt thì ghi trả `module.off`, đọc vẫn chạy.
-- [ ] Sao lưu rồi phục hồi qua adapter giữ liên kết (codec đã đăng ký).
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Gắn, đổi có xác nhận, đọc qua lệnh cho đúng kết quả của ca 7F bước 1 (P-M25).
+- [x] Đổi nguồn thiếu `confirmed` trả `input.invalid`; `lang.pair` tắt thì ghi trả `module.off`, đọc vẫn chạy.
+- [x] Sao lưu rồi phục hồi qua adapter giữ liên kết (codec đã đăng ký).
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
 Giao diện (P-B50); đổi ngôn ngữ Doc; thuật ngữ, gói ngữ cảnh (P-M30).
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 6/6 mục phiếu**, Rust 1/1, TypeScript 1/1. Đọc thêm mục tiêu, điểm nối, phạm vi, hợp đồng, nghiệm thu và giới hạn của P-B45 để áp dụng các chốt. Tra SO_HUU, danh mục và mẫu PR để kiểm phạm vi, mã và bàn giao. Đọc phần chọn revision trong n3_editor/mod.rs và src-tauri/src/editor.rs vì ca VI v2 mở nhầm bản chính. Tra n4_versions/create.rs để kiểm đầu đang viết, bộ thử M10 và P-B24 để dựng kho và phục hồi.
+- **Đã xong** Hai lệnh Tauri dùng ca có sẵn của M10. Kiểu TS phân biệt revision và external, cho phép bỏ url. Registry chụp và phục hồi cùng dùng TrPackageCodec.
+- **Kiểm** Sáu ca adapter đỏ trên mã cũ do thiếu lệnh hoặc thiếu codec, nay xanh. Đã kiểm gửi lại, đổi có xác nhận, ba trạng thái, nguồn ngoài, lỗi url, tắt lang.pair và ID sau phục hồi. 39 ca M10 đạt. quick_check 10/10 gồm fmt, Clippy, cargo test, mọi check_*.py, check, lint, format:check và node --test. Kiểm SQLite và hợp đồng đạt. Máy thiếu sudo nên dùng thư viện Tauri giải nén trong thư mục tạm.
+- **Tự kiểm** Đã đọc các quyết định trên phiếu và PR. Các ca đỏ gọi IPC và sao lưu thật qua adapter thử. Đã sửa ở điểm đăng ký lệnh và codec, giữ nghiệp vụ tại lõi. Không thấy thiếu hành vi đã chốt.
+- **Còn mở** Giao diện thuộc P-B50.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau không có số đo. Một phiên, ngữ cảnh cao nhất ước tính 55k token.
+- **Câu hỏi cho chủ dự án** Không có.

@@ -27,6 +27,7 @@ mod recovery;
 // Nối bộ ghi phiên và trạng thái khung qua adapter (P-B12).
 mod journal;
 mod journey;
+mod translation;
 
 // Dấu thao tác editor cho nhật ký (P-B14).
 mod activity;
@@ -36,6 +37,7 @@ mod incident;
 
 mod package_jobs;
 mod search;
+mod wiki;
 pub(crate) use package_jobs::finish;
 
 #[cfg(windows)]
