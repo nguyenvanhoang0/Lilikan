@@ -334,18 +334,21 @@
   }
 
   function show(next: Route) {
-    const cameFrom = trail[0]?.page;
+    // Tìm kiếm, Cài đặt đã có trên đường đi thì đây là lượt quay về: nơi trở lại là nơi mở trang đó lúc đầu,
+    // không phải màn vừa rời.
+    const returning = trail.some(({ page }) => page === next.page);
     trail = trailTo(next);
+    const opener = trail[0] ?? { page: "library" };
     if (next.page === "feature") replaceRoute(next, trail);
     if (next.page === "settings" && route.page !== "settings") {
-      settingsReturn = route;
+      settingsReturn = opener;
       settingsReturnLabel =
-        route.page === "studio"
+        opener.page === "studio"
           ? t("settings.page.return_writing")
-          : route.page === "story" ||
-              route.page === "volume" ||
-              route.page === "search" ||
-              route.page === "feature"
+          : opener.page === "story" ||
+              opener.page === "volume" ||
+              opener.page === "search" ||
+              opener.page === "feature"
             ? t("settings.page.return_previous")
             : t("settings.page.return_library");
     }
@@ -358,13 +361,9 @@
       dismissNotice();
     }
 
-    if (
-      next.page === "search" &&
-      route.page !== "search" &&
-      !(route.page === "settings" && settingsReturn.page === "search") &&
-      !(route.page === "feature" && cameFrom === "search")
-    ) {
-      searchReturn = lastStudio ?? route;
+    if (next.page === "search" && route.page !== "search")
+      searchReturn = lastStudio ?? opener;
+    if (next.page === "search" && route.page !== "search" && !returning) {
       searchPreferences.preferCurrentDraft = route.page === "studio";
       if (route.page === "studio") searchHint = { target: route.target };
       else if (route.page === "volume")

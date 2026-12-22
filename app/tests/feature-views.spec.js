@@ -348,19 +348,22 @@ test("back does not loop through Search or a ring of views", async ({
   await expect(frame).toBeVisible();
   await page.getByRole("link", { name: "Tìm kiếm" }).click();
   await expect(frame).toHaveCount(0);
-  const leaveSearch = page.getByRole("button", { name: "Trở lại vùng viết" });
-  await leaveSearch.last().click();
+  // Thanh điều hướng có mục cùng tên, đang mờ; chỉ lấy nút của trang Tìm kiếm.
+  const leaveSearch = page
+    .getByRole("main")
+    .getByRole("button", { name: "Trở lại vùng viết" });
+  await leaveSearch.click();
   await expect(frame).toBeVisible();
   await back.click();
   await expect(page).toHaveURL(story);
 
   // Truyện → Tìm kiếm → màn → Tìm kiếm → Truyện.
   await page.getByRole("link", { name: "Tìm kiếm" }).click();
-  await expect(leaveSearch.last()).toBeVisible();
+  await expect(leaveSearch).toBeVisible();
   await open("#/p/demo-tool");
   await back.click();
   await expect(page).toHaveURL(/#\/search$/);
-  await leaveSearch.last().click();
+  await leaveSearch.click();
   await expect(page).toHaveURL(story);
 
   // Vòng màn A → B → A: chỉ còn một bước về Truyện.
@@ -372,6 +375,71 @@ test("back does not loop through Search or a ring of views", async ({
   await expect(frame).toHaveAttribute("data-feature-frame", "library");
   await back.click();
   await expect(page).toHaveURL(story);
+});
+
+test("Search and Settings keep their return page across the views they opened", async ({
+  page,
+}) => {
+  const main = page.getByRole("main");
+  const rail = page.getByRole("navigation", { name: "Điều hướng chính" });
+  const leaveSearch = main.getByRole("button", { name: "Trở lại vùng viết" });
+  const leaveSettings = main.getByRole("button", { name: /^Trở lại / });
+  const frame = page.locator("[data-feature-frame]");
+  const openView = async (id, place) => {
+    await page.evaluate((next) => {
+      location.hash = `#/p/${next}`;
+    }, id);
+    await expect(frame).toHaveAttribute("data-feature-frame", place);
+  };
+  await page.goto("/#/library");
+  await page
+    .getByRole("region", { name: /^Truyện/ })
+    .getByRole("link")
+    .first()
+    .click();
+  await expect(page).toHaveURL(/#\/story\//);
+  const story = page.url();
+
+  await test.step("Story, Search, A, B, Search, back", async () => {
+    await rail.getByRole("link", { name: "Tìm kiếm" }).click();
+    await expect(leaveSearch).toBeVisible();
+    await openView("demo-library", "library");
+    await openView("demo-tool", "tool");
+    await rail.getByRole("link", { name: "Tìm kiếm" }).click();
+    await leaveSearch.click();
+    await expect.soft(page).toHaveURL(story);
+  });
+
+  await page.goto(story);
+  await test.step("Story, Settings, A, Settings, back", async () => {
+    await rail.getByRole("link", { name: "Cài đặt" }).click();
+    await expect(leaveSettings).toBeVisible();
+    await openView("demo-library", "library");
+    await rail.getByRole("link", { name: "Cài đặt" }).click();
+    await leaveSettings.click();
+    await expect.soft(page).toHaveURL(story);
+  });
+});
+
+test("Search and Settings opened from Studio still return to the document", async ({
+  page,
+}) => {
+  const main = page.getByRole("main");
+  const rail = page.getByRole("navigation", { name: "Điều hướng chính" });
+  await page.goto("/#/library");
+  await page.getByRole("button", { name: "Truyện mới" }).click();
+  await page.getByRole("button", { name: "Chương mới" }).click();
+  await expect(page.getByRole("textbox", { name: "Vùng viết" })).toBeFocused();
+  const doc = page.url();
+  expect(doc).toMatch(/#\/studio\//);
+  for (const name of ["Tìm kiếm", "Cài đặt"]) {
+    await rail.getByRole("link", { name }).click();
+    await main.getByRole("button", { name: /^(← )?Trở lại / }).click();
+    await expect(page).toHaveURL(doc);
+    await expect(
+      page.getByRole("textbox", { name: "Vùng viết" }),
+    ).toBeVisible();
+  }
 });
 
 test("an address opened before the samples finish loading still arrives", async ({

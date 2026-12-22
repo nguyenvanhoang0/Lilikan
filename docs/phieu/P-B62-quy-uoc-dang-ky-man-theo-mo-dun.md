@@ -102,19 +102,17 @@ Dải tab và khung thật ([P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md)); c�
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 10/10 mục phiếu + 1/1 mục `ma-ts`; vòng 1: 6/6 mục `sua-gop-y`, báo cáo duyệt và quyết định TL ở #569. Đọc thêm: phần còn lại của `App.svelte`, `LibraryPage.svelte`; `Tabs`, `Dropdown`, `tokens.css` để dùng lại; CSS `.sh-tab` (B1), `.toast`, `.ban` (A20) để lấy số đo.
-- **Đã xong** Đủ Hợp đồng; chép `app/src/lib/shell/demo/` làm khuôn cho phiếu màn. Vòng 1:
-  - Chặn C1: bộ thử bản phát hành không còn tìm chuỗi id. Nó kiểm tệp mẫu không vào đồ thị mô-đun và mọi id mẫu ra trang không tồn tại; thư mục dò có id trùng tên thư mục.
-  - Nên sửa: quay lại không lặp qua Tìm kiếm hay vòng nhiều màn; tải lại trang giữ nơi mở; cửa sổ Tauri bản dev không tải tệp mẫu.
-  - Gợi ý: đóng thông báo bằng bàn phím trả focus về nút đã gọi.
-  - Quyết định TL: màn trong tab Thư viện nhận `params` rỗng, `onback` giữ nguyên tab đang chọn.
-- **Ca đỏ vòng 1** Thêm thư mục `ideas` (id `ideas`) rồi chạy `node --test tests/support/test-release-build.js`: tệp cũ đỏ `ideas in assets/index-….js`, tệp mới xanh. Các ca Tìm kiếm, vòng ba màn, tải lại, Tauri, focus trong `feature-views.spec.js` đỏ trên `5be0735b`.
-- **Kiểm** Sau khi gộp main: `pnpm` check, lint, format:check, build đạt; Node 184/184; Playwright 452/452 trên Chromium có sẵn của máy (khác bản ghim); `kiem_tra.py`, `kiem_hop_dong.py`, mọi `check_*.py` đạt. Vòng 1 không chạy lại Rust vì PR không sửa Rust, chờ CI.
+- **Đã đọc** 12/12 mục bước + 10/10 mục phiếu + 1/1 mục `ma-ts`; 6/6 mục `sua-gop-y`; báo cáo duyệt và quyết định TL vòng 1, 2 ở #569. Đọc thêm: phần còn lại của `App.svelte`, `LibraryPage.svelte`; `Tabs`, `Dropdown`, `tokens.css` để dùng lại; CSS `.sh-tab` (B1), `.toast`, `.ban` (A20) để lấy số đo.
+- **Đã xong** Đủ Hợp đồng; chép `app/src/lib/shell/demo/` làm khuôn cho phiếu màn.
+  - Vòng 1: bộ thử bản phát hành kiểm đồ thị mô-đun và tuyến thay cho tìm chuỗi id (C1); tải lại trang giữ nơi mở; cửa sổ Tauri bản dev không tải tệp mẫu; đóng thông báo trả focus; màn trong tab Thư viện nhận `params` rỗng, `onback` giữ tab đang chọn.
+  - Vòng 2 (thủ tục), theo Quyết định TL 22/12: N1, nút «Trở lại vùng viết» trong ca thử giới hạn ở `main`; Tìm kiếm và Cài đặt lấy nơi trở lại từ đường đi `trail`, nên đi qua nhiều màn rồi quay về vẫn ra đúng Truyện.
+- **Ca đỏ** C1: thư mục `ideas` làm tệp thử cũ đỏ, tệp mới xanh. Vòng 2: «Search and Settings keep their return page…» đỏ cả hai đường trên `274e56c4`. «…opened from Studio still return to the document» là hồi quy, xanh trên mã cũ.
+- **Kiểm** `pnpm` check, lint, format:check, build đạt; Node 184/184; Playwright 454/454 trên Chromium có sẵn của máy (khác bản ghim); `kiem_tra.py`, `kiem_hop_dong.py`, mọi `check_*.py` đạt. Không chạy lại Rust vì PR không sửa Rust; CI chạy lại cùng commit mới.
 - **Chỗ lệch bản sao** (canvas `1797928071-7cbb`)
   - B1, dải tab: chưa có biểu tượng, số đếm, mục «Bản thảo» (phiếu cho phép); tab đang chọn chữ đậm theo `Tabs` có sẵn, B1 để thường.
   - A20, thông báo: chữ 12,5 px (13), bo 8 px (10), khoảng cách 12 px (14), theo token.
   - A20, dải chỉ đọc: dùng câu `loi.vault.read_only` như phiếu; nền pha từ `--color-warm` vì chưa có token nền cảnh báo.
 - **Còn mở** Phần hình ở nợ hình. Dải tab giả của `place: "tab"` bỏ khi P-B63 gộp.
-- **Tiêu hao** 1 phiên, 2 lượt; phiên không đọc được % hạn mức và ngữ cảnh cao nhất.
+- **Tiêu hao** 1 phiên, 3 lượt; phiên không đọc được % hạn mức và ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án:** không còn; hai câu trước đã được trả lời ở #569.
