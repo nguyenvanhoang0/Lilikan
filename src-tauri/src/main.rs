@@ -14,6 +14,7 @@ mod search;
 mod state;
 #[cfg(test)]
 mod tests;
+mod translation;
 mod vault;
 mod wiki;
 mod window_recovery;
@@ -105,6 +106,8 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         journey::jour_pin_add,
         journey::jour_pin_remove,
         journey::jour_pin_sort,
+        translation::tr_source_set,
+        translation::tr_source_list,
         library::lib_story_get,
         library::lib_volume_create,
         library::lib_volume_delete,
