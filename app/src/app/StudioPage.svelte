@@ -20,6 +20,7 @@
   } from "../lib/bridge/runtime";
   import type { EditMark } from "../lib/editor/activity-marks";
   import DocEditor from "../lib/editor/DocEditor.svelte";
+  import FindBar from "../lib/editor/FindBar.svelte";
   import type {
     DocContent,
     DocEditor as DocEditorApi,
@@ -114,6 +115,7 @@
   }: Props = $props();
 
   let editor = $state<{ docEditor(): DocEditorApi | null }>();
+  let findBar = $state<{ show(withReplace: boolean): Promise<void> }>();
   let opened = $state<EdDocOpenRes | null>(null);
   let error = $state<unknown>(null);
   let unsaved = $state(false);
@@ -465,6 +467,22 @@
     }
   }
 
+  // Ctrl+F, Ctrl+H của Chương thay cho tìm trong trang của WebView2, dù focus đang ở đâu trong màn (P-B74).
+  function findKeys(event: KeyboardEvent) {
+    const key = event.key.toLowerCase();
+    if (
+      !event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      (key !== "f" && key !== "h") ||
+      findBar === undefined
+    )
+      return;
+    event.preventDefault();
+    if (globalThis.document.querySelector("dialog[open]") === null)
+      void findBar.show(key === "h");
+  }
+
   function changed(content: DocContent, marks: EditMark[]) {
     if (session === null) return;
     session.change(content, marks);
@@ -741,6 +759,8 @@
   }
 </script>
 
+<svelte:window onkeydown={findKeys} />
+
 <article class="studio" aria-labelledby="studio-title">
   <header class="bar">
     <a class="back" href={libraryHref} bind:this={backLink}>
@@ -820,6 +840,11 @@
     {#if metaError !== null}
       <ErrorState error={metaError} onretry={() => void loadChapterMeta()} />
     {/if}
+    <FindBar
+      bind:this={findBar}
+      docEditor={() => editor?.docEditor() ?? null}
+      target={chapterMeta?.title || t("studio.find.target")}
+    />
     <DocEditor
       bind:this={editor}
       content={opened.content as DocContent}
