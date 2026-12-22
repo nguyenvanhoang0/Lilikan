@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M35](P-M35-codec-goi-timeline.md) (#528, điểm A và B), [P-M36](P-M36-codec-goi-tien-do-dang-ky.md) (#546, điểm 2), mọi codec nạp gói.
 - **Bản sửa của** Không có. Chủ dự án chốt tách 21/12 19:29 trên #528; #546 dùng chung điểm nối này (22/12 09:18). Cho viết phiếu 22/12 10:28.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho_duyet · **Nhận** linhLan22
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** — ([P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md) đã gộp); **Mở khóa** [P-A56](P-A56-kiem-neo-nguon-va-giu-ban-kho-cho-codec.md), [P-M35](P-M35-codec-goi-timeline.md), [P-M36](P-M36-codec-goi-tien-do-dang-ky.md)
 
 ## Mục lục đọc
@@ -94,6 +94,6 @@ Kiểm neo và kết quả Giữ bản kho của Doc ([P-A56](P-A56-kiem-neo-ngu
   1. Ca 1, 2, 5, 7 đối chiếu đầu vào đã ánh xạ, ID, lỗi và kho trước/sau, kể cả chương mới trước lô mô-đun. Ca 5 không có nhóm con. Ca 4 dùng hai kho và thay tại chỗ theo P-A48. Hậu kiểm chạy riêng. Dùng `ImportComparison` thay cho bool trong đề xuất để phân biệt `Different` (chặn trước ghi) với `LegacyDifference` (codec mặc định giữ biên nhận P-A48, M2).
   2. Ca 8–10 quan sát `copy_source_id` khi nạp, ngắt sau lô lõi và sau lô codec, mở lại và tiếp tục cùng việc, đối chiếu biên nhận, ID cha/con và số hàng. Chỉ bản được chọn trực tiếp có nguồn. Con đi theo cha, nhập lần đầu và thay cùng ID không có nguồn. Phục hồi dùng `load` không có ngữ cảnh nhập.
 - **Kiểm** Ở 00f12132, 8 thử nghiệm đỏ (ca 1, 2, 4, 5, 7, 8 và hai điểm ngắt ca 9). Hồi quy xanh cho nhập trùng, mặc định và phục hồi. Sau sửa 10/10 đạt, kiểm nhanh 6/6. Bộ đầy đủ đạt, gồm P-A45/46/48, M2 và M10. Dùng bộ công cụ sẵn trong workspace vì setup thiếu sudo.
-- **Còn mở** Theo dõi CI tại #559. Neo nguồn và Giữ bản kho của Doc thuộc P-A56.
+- **Còn mở** Không còn (PR #559, Hà Đạt vòng 1, CI 5/5 sau một lần chạy lại Windows, gộp `78f6b24` 22/12). Nên sửa của vòng 1 (ca 7: cha khớp, con lỗi `db.busy`) để lượt bổ sung bộ thử. Neo nguồn và Giữ bản kho của Doc thuộc P-A56.
 - **Tiêu hao** 2 phiên. Hệ thống không hiện % hạn mức 5 giờ trước/sau hoặc đỉnh ngữ cảnh.
 - **Câu hỏi cho chủ dự án** Không còn.
