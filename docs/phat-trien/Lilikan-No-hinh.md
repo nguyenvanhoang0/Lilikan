@@ -24,3 +24,4 @@ Lô duyệt đầu tiên là [P-T22](../phieu/P-T22-duyet-no-hinh-lo-1.md) (22/1
 | P-B26 | #378 | B4 `1797323672-45cb` | Cài đặt › Dữ liệu, thẻ sao lưu và việc nền, các bước phục hồi Toàn Thư viện, 4c khi có bản làm việc. Kiểm hình và hộp chọn đường dẫn tiếng Việt trên Windows/WebView2 | chưa duyệt |
 | P-B29 | #397 | B5 `1797521026-cef4` (B5 đồng bộ `1797408574-7b73`) | Màn thật, số đếm và phân trang, trạng thái đích, phạm vi Thư viện và cửa sổ 360 px. Đối chiếu màu, khoảng cách và thông báo Soạn thảo trên Windows/WebView2. | chưa duyệt |
 | P-B51 | #548 | Không ghi trong PR; nguồn là B4 «Thẻ việc nền» và A0 ⋯ tài liệu (TL bổ sung dòng 22/12) | Menu ⋯ ở đầu Soạn thảo; thẻ việc nền nằm trong trang Soạn thảo, tên tệp dài; chưa có nút «Mở thư mục» (chốt 22/12) | chưa duyệt |
+| P-B62 | #569 | B1, A20 `1797928071-7cbb` | Dải tab «Mục khác trong Thư viện», thông báo ngắn và dải chỉ đọc ở năm chủ đề, Tương phản cao và cửa sổ 360 px trên Windows/WebView2 | chưa duyệt |

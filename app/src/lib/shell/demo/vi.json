@@ -1,0 +1,15 @@
+{
+  "demo.back": "Quay lại",
+  "demo.library.first_group": "Nhóm mẫu 1",
+  "demo.library.first_text": "Nội dung của nhóm mẫu 1.",
+  "demo.library.leave_group": "Rời nhóm mẫu",
+  "demo.library.second_group": "Nhóm mẫu 2",
+  "demo.library.second_text": "Nội dung của nhóm mẫu 2.",
+  "demo.library.title": "Mẫu nhóm Thư viện",
+  "demo.tool.archived": "Đã lưu trữ một mục mẫu.",
+  "demo.tool.saved": "Đã lưu.",
+  "demo.tool.show_archived": "Thử thông báo lưu trữ",
+  "demo.tool.show_saved": "Thử thông báo ngắn",
+  "demo.tool.title": "Mẫu bảng công cụ",
+  "demo.tool.undone": "Đã hoàn tác {count} lần."
+}

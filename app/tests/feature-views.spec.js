@@ -1,0 +1,341 @@
+import { expect, test } from "@playwright/test";
+import { createServer } from "vite";
+import { PARAMS } from "../src/lib/types/gen/params.ts";
+import { copyAppWithProbe } from "./support/app-copy.js";
+
+// Đăng ký màn theo mô-đun (phiếu P-B62): danh mục `#/p`, khung xem, đường quay lại, dải nhóm Thư viện, Toast.
+
+const heading = (page) => page.getByRole("heading", { level: 1 });
+const groups = (page) =>
+  page.getByRole("tablist", { name: "Mục khác trong Thư viện" });
+const situation = (page) => page.getByRole("combobox", { name: /^Tình huống/ });
+const box = async (locator) => {
+  const result = await locator.boundingBox();
+  expect(result).not.toBeNull();
+  return result;
+};
+
+test.describe("a new feature folder", () => {
+  let copy;
+  let server;
+  let origin;
+
+  test.beforeAll(async () => {
+    copy = await copyAppWithProbe();
+    server = await createServer({
+      root: copy.root,
+      configFile: `${copy.root}/vite.config.ts`,
+      logLevel: "error",
+      server: { port: 0, strictPort: false, hmr: false, watch: null },
+    });
+    await server.listen();
+    origin = `http://127.0.0.1:${server.httpServer.address().port}`;
+  });
+  test.afterAll(async () => {
+    await server?.close();
+    await copy?.remove();
+  });
+
+  test("shows up in #/p and opens without touching another file", async ({
+    page,
+  }) => {
+    await page.goto(`${origin}/#/p`);
+    await expect(heading(page)).toHaveText("Danh mục màn");
+    await page.getByRole("link", { name: /^Màn dò/ }).click();
+    await expect(page).toHaveURL(/#\/p\/probe-page$/);
+    await expect(page.locator("[data-probe]")).toBeVisible();
+    await page.getByRole("button", { name: "Về nơi mở màn dò" }).click();
+    await expect(page).toHaveURL(/#\/p$/);
+  });
+
+  test("a page view uses the full width, a tab view sits under a tab strip", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await page.goto(`${origin}/#/p/probe-page?note=x`);
+    await expect(page.locator("[data-probe]")).toHaveText("x");
+    const main = await box(page.getByRole("main"));
+    const view = await box(page.locator("[data-feature-frame]"));
+    expect(main.x + main.width).toBe(1600);
+    expect(view.width).toBe(main.width);
+
+    await page.goto(`${origin}/#/p/probe-tab`);
+    const strip = await box(page.locator("[data-feature-tabs]"));
+    const tab = await box(page.locator("[data-feature-frame]"));
+    expect(strip.width).toBe(main.width);
+    expect(tab.y).toBe(strip.y + strip.height);
+  });
+
+  test("a real library view adds the strip under the shelf", async ({
+    page,
+  }) => {
+    await page.goto(`${origin}/#/library`);
+    await expect(groups(page).getByRole("tab")).toHaveText(["Nhóm dò"]);
+    await expect(page.getByRole("tabpanel")).toContainText("Về nơi mở màn dò");
+    const pager = await box(page.getByRole("navigation", { name: /trang/i }));
+    const strip = await box(groups(page));
+    expect(strip.y).toBeGreaterThanOrEqual(pager.y + pager.height);
+  });
+
+  test("the renderer reload keeps a registered view in the Tauri window", async ({
+    page,
+  }) => {
+    // Chỉ lần mở lại sau sự cố mới đọc điểm Viết tiếp khi địa chỉ đã chỉ định trang (App.svelte, continueStartup).
+    await page.addInitScript(() => {
+      window.isTauri = true;
+      window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
+      let sample;
+      window.__TAURI_INTERNALS__ = {
+        metadata: { currentWindow: { label: "main" } },
+        transformCallback: () => 0,
+        invoke: async (name, args) => {
+          if (name.startsWith("plugin:")) return null;
+          if (name === "cfg_incident_get")
+            return {
+              reloaded: sessionStorage.getItem("reopen") ? 1 : 0,
+              previous_outcome: "clean",
+            };
+          sample ??= import("/src/lib/bridge/sample-commands.ts").then(
+            ({ sampleCommands }) =>
+              sampleCommands(sessionStorage, {
+                empty: true,
+                failLibraryWith: null,
+              }),
+          );
+          const command = name.replace(/_([a-z])/g, (_, letter) =>
+            letter.toUpperCase(),
+          );
+          return (await sample)[command](args.req);
+        },
+      };
+    });
+    await page.goto(`${origin}/#/library`);
+    await page.getByRole("button", { name: "Truyện mới" }).click();
+    await page.getByRole("button", { name: "Chương mới" }).click();
+    await expect(
+      page.getByRole("textbox", { name: "Vùng viết" }),
+    ).toBeFocused();
+    await page.keyboard.type("Bến sông");
+    await page.getByRole("link", { name: "← Thư viện" }).click();
+    await expect(heading(page)).toHaveText("Thư viện");
+    await page.evaluate(() => {
+      sessionStorage.setItem("reopen", "1");
+      history.replaceState(null, "", "#/p/probe-real");
+    });
+    await page.reload();
+    await expect(page.locator("[data-probe]")).toBeVisible();
+    await expect(page).toHaveURL(/#\/p\/probe-real$/);
+    await page.getByRole("button", { name: "Về nơi mở màn dò" }).click();
+    await expect(page).toHaveURL(/#\/library$/);
+
+    await page.goto(`${origin}/#/p/probe-page`);
+    await expect(heading(page)).toHaveText("Không có trang này");
+  });
+
+  test("Toast runs undo once and dismisses once", async ({ page }) => {
+    await page.clock.install();
+    await page.goto(`${origin}/#/p/probe-tab`);
+    await page.getByRole("button", { name: "Hoàn tác" }).dblclick();
+    await expect(page.locator("[data-undone]")).toHaveText("1");
+    await expect(page.locator("[data-dismissed]")).toHaveText("1");
+    await page.clock.runFor(PARAMS.cua_so.thong_bao_tu_an * 2);
+    await expect(page.locator("[data-dismissed]")).toHaveText("1");
+
+    await page.reload();
+    await expect(page.locator("[data-dismissed]")).toHaveText("0");
+    await page.clock.runFor(PARAMS.cua_so.thong_bao_tu_an * 2);
+    await expect(page.locator("[data-dismissed]")).toHaveText("1");
+    await expect(page.locator("[data-undone]")).toHaveText("0");
+  });
+});
+
+test("the state picker drives the open view", async ({ page }) => {
+  await page.goto("/#/p/demo-library?state=read_only");
+  const notice = page.getByRole("status").filter({ hasText: "chỉ đọc" });
+  await expect(notice).toHaveText(
+    "Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.",
+  );
+  await expect(situation(page)).toContainText("Kho chỉ đọc");
+
+  await situation(page).click();
+  await page.getByRole("option", { name: "Kho đang bận" }).click();
+  await expect(page).toHaveURL(/\?state=busy$/);
+  await expect(page.getByText("Kho đang bận. Thử lại sau")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Thử lại" })).toBeVisible();
+
+  await page.goto("/#/p/demo-library?state=locked");
+  await expect(page.getByRole("button", { name: "Mở lại" })).toBeVisible();
+
+  await page.goto("/#/p/demo-library?state=xyz");
+  await expect(situation(page)).toContainText("Bình thường");
+  await expect(groups(page)).toBeVisible();
+  await expect(notice).toHaveCount(0);
+});
+
+test("unknown addresses under #/p show the missing page", async ({ page }) => {
+  for (const hash of ["#/p/%", "#/p/khong-co"]) {
+    await page.goto(`/${hash}`);
+    await page.reload();
+    await expect(heading(page)).toHaveText("Không có trang này");
+  }
+});
+
+test("sample views stay out of the Library", async ({ page }) => {
+  await page.goto("/#/library");
+  await expect(heading(page)).toHaveText("Thư viện");
+  await expect(page.getByRole("region", { name: /^Truyện/ })).toBeVisible();
+  await expect(page.getByRole("tablist")).toHaveCount(0);
+});
+
+test("the group strip follows B1 and works from the keyboard", async ({
+  page,
+}) => {
+  await page.goto("/#/p/demo-library");
+  const tabs = groups(page).getByRole("tab");
+  await expect(tabs).toHaveCount(2);
+  const [first, second] = [await box(tabs.nth(0)), await box(tabs.nth(1))];
+  // B1 `.sh-tab`, `.sh-tabs`: tab cao 44 px, cách nhau 2 px.
+  expect(first.height).toBe(44);
+  expect(second.y).toBe(first.y);
+  expect(second.x - first.x - first.width).toBeCloseTo(2, 1);
+  const panel = page.getByRole("tabpanel");
+  const before = await panel.textContent();
+  await tabs.nth(0).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(tabs.nth(1)).toBeFocused();
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(panel).not.toHaveText(before);
+
+  await page.setViewportSize({ width: 360, height: 700 });
+  expect(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth <=
+        document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+});
+
+test("a tool view sits in a 320 px column on the right edge", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/#/p/demo-tool");
+  const column = await box(page.locator("[data-feature-frame]"));
+  expect(column.width).toBe(320);
+  expect(column.x + column.width).toBe(1280);
+});
+
+test("back returns to the page that opened the view", async ({ page }) => {
+  const back = page.getByRole("button", { name: "Quay lại" });
+  await page.goto("/#/library");
+  await page
+    .getByRole("region", { name: /^Truyện/ })
+    .getByRole("link")
+    .first()
+    .click();
+  await expect(page).toHaveURL(/#\/story\//);
+  const story = page.url();
+  const open = (hash) =>
+    page.evaluate((next) => {
+      location.hash = next;
+    }, hash);
+
+  await open("#/p/demo-library");
+  await back.click();
+  await expect(page).toHaveURL(story);
+
+  await open("#/p/demo-library");
+  await expect(back).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(story);
+
+  // Màn này mở màn kia rồi quay lại: nơi mở màn đầu không bị màn thứ hai ghi đè.
+  await open("#/p/demo-library");
+  await open("#/p/demo-tool");
+  await expect(page.locator("[data-feature-frame]")).toHaveAttribute(
+    "data-feature-frame",
+    "tool",
+  );
+  await back.click();
+  await expect(page).toHaveURL(/demo-library$/);
+  await back.click();
+  await expect(page).toHaveURL(story);
+
+  // Lùi của trình duyệt về một màn cũng giữ nơi mở của nó, và đổi tình huống không thêm bước lùi.
+  await open("#/p/demo-library");
+  await situation(page).click();
+  await page.getByRole("option", { name: "Đang tải" }).click();
+  await open("#/library");
+  await expect(heading(page)).toHaveText("Thư viện");
+  await page.goBack();
+  await expect(page).toHaveURL(/state=loading$/);
+  await back.click();
+  await expect(page).toHaveURL(story);
+
+  // Ghé Cài đặt rồi trở lại màn: vẫn về nơi đã mở màn.
+  await open("#/p/demo-library");
+  await page.getByRole("link", { name: "Cài đặt" }).click();
+  await page.getByRole("button", { name: "Trở lại trang trước" }).click();
+  await expect(page).toHaveURL(/demo-library$/);
+  await back.click();
+  await expect(page).toHaveURL(story);
+});
+
+test("a direct address wins over the resume point", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Truyện mới" }).click();
+  await page.getByRole("button", { name: "Chương mới" }).click();
+  await expect(page.getByRole("textbox", { name: "Vùng viết" })).toBeFocused();
+  await page.keyboard.type("Bến sông");
+  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await expect(heading(page)).toHaveText("Thư viện");
+  await page.goto("about:blank");
+  await page.goto("/");
+  // Có điểm Viết tiếp thật: địa chỉ trống mở thẳng Soạn thảo.
+  await expect(page).toHaveURL(/#\/studio\//);
+
+  await page.goto("about:blank");
+  await page.goto("/#/p/demo-library");
+  await expect(page.locator("[data-feature-frame]")).toBeVisible();
+  await page.getByRole("button", { name: "Quay lại" }).click();
+  await expect(page).toHaveURL(/#\/library$/);
+});
+
+test("a new toast replaces the old one and restarts the timer", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto("/#/p/demo-tool");
+  const life = PARAMS.cua_so.thong_bao_tu_an;
+  const toast = page.locator("[data-toast]");
+  const archive = page.getByRole("button", { name: "Thử thông báo lưu trữ" });
+  await archive.click();
+  await expect(toast).toHaveCount(1);
+  await expect(toast).toHaveAttribute("role", "status");
+  await expect(archive).toBeFocused();
+
+  await page.clock.runFor(life - 1000);
+  await page.getByRole("button", { name: "Thử thông báo ngắn" }).click();
+  await expect(toast).toHaveCount(1);
+  await expect(toast).toContainText("Đã lưu");
+  await page.clock.runFor(life - 1000);
+  await expect(toast).toHaveCount(1);
+  await page.clock.runFor(1000);
+  await expect(toast).toHaveCount(0);
+
+  // Hoàn tác tự báo kết quả bằng thông báo mới; thông báo cũ không được đóng nhầm thông báo mới.
+  await archive.click();
+  await toast.getByRole("button", { name: "Hoàn tác" }).dblclick();
+  await expect(toast).toHaveText("Đã hoàn tác 1 lần.");
+
+  await archive.click();
+  const view = page.viewportSize();
+  const rect = await box(toast);
+  // A20 `.toast`: cách đáy 46 px, giữa cửa sổ, rộng nhất 640 px.
+  expect(rect.y + rect.height).toBeCloseTo(view.height - 46, 0);
+  expect(rect.x + rect.width / 2).toBeCloseTo(view.width / 2, 0);
+  expect(rect.width).toBeLessThanOrEqual(640);
+  await toast.getByRole("button", { name: "Xem trong Lưu trữ" }).click();
+  await expect(toast).toHaveCount(0);
+});

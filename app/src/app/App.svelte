@@ -59,6 +59,7 @@
     parseRoute,
     replaceRoute,
     routeHref,
+    savedOrigin,
     type Route,
   } from "./router";
   import StudioPage from "./StudioPage.svelte";
@@ -66,6 +67,11 @@
   import VaultGate from "./VaultGate.svelte";
   import VaultStatusPage from "./VaultStatusPage.svelte";
   import type { WindowFrame } from "./window-frame";
+  import FeatureFrame from "../lib/shell/FeatureFrame.svelte";
+  import FeatureList from "../lib/shell/FeatureList.svelte";
+  import { findFeatureView, realFeatureViews } from "../lib/shell/registry";
+  import Toast from "../lib/shell/Toast.svelte";
+  import { currentToast, dismissToast } from "../lib/shell/toast";
 
   type VaultLanding = "startup" | "library";
 
@@ -177,6 +183,13 @@
   let lastStudio = $state<Extract<Route, { page: "studio" }> | null>(
     untrack(() => (route.page === "studio" ? route : null)),
   );
+
+  // Nơi đã mở màn đang xem, và nơi mở của từng màn đã xem (để quay lại qua nhiều màn không lạc).
+  let featureReturn = $state.raw<Route>({ page: "library" });
+  const featureOrigins: Record<string, Route | undefined> = {};
+  const inFeature = $derived(route.page === "feature");
+  const libraryGroups = realFeatureViews("library");
+  const toast = $derived(currentToast());
 
   const libraryHref = routeHref({ page: "library" });
   const searchHref = routeHref({ page: "search" });
@@ -293,7 +306,39 @@
     });
   }
 
+  // Nơi mở của một màn: mục lịch sử cũ đã ghi sẵn; quay về từ Cài đặt hay từ màn mà nó mở thì giữ nơi mở cũ;
+  // còn lại là trang đang đứng.
+  function featureOrigin(id: string): Route {
+    const saved = savedOrigin();
+    if (saved !== null) return saved;
+    const cameThrough =
+      route.page === "settings"
+        ? settingsReturn
+        : route.page === "feature" && route.id !== id
+          ? featureReturn
+          : route;
+    const known = featureOrigins[id];
+    if (known && cameThrough.page === "feature" && cameThrough.id === id)
+      return known;
+    return route;
+  }
+
+  function openFeature(
+    next: Extract<Route, { page: "feature" }>,
+    origin: Route,
+  ) {
+    featureReturn = origin;
+    featureOrigins[next.id] = origin;
+    replaceRoute(next, origin);
+  }
+
+  function setFeatureParams(id: string, params: URLSearchParams) {
+    route = { page: "feature", id, params };
+    replaceRoute(route, featureReturn);
+  }
+
   function show(next: Route) {
+    if (next.page === "feature") openFeature(next, featureOrigin(next.id));
     if (next.page === "settings" && route.page !== "settings") {
       settingsReturn = route;
       settingsReturnLabel =
@@ -301,7 +346,8 @@
           ? t("settings.page.return_writing")
           : route.page === "story" ||
               route.page === "volume" ||
-              route.page === "search"
+              route.page === "search" ||
+              route.page === "feature"
             ? t("settings.page.return_previous")
             : t("settings.page.return_library");
     }
@@ -368,14 +414,19 @@
   async function resumeAtStartup() {
     phase = "opening";
     startError = null;
+    // Địa chỉ chỉ định một màn thì ở lại màn đó, như Cài đặt.
+    const staysPut = () =>
+      route.page === "settings" ||
+      route.page === "feature" ||
+      route.page === "feature_list";
     try {
       const resume = await findStartupResume(commands);
-      if (resume !== null && route.page !== "settings") {
+      if (resume !== null && !staysPut()) {
         startupResume = resume;
         route = { page: "studio", target: resume.target };
         lastStudio = route;
         replaceRoute(route);
-      } else if (reopening && route.page !== "settings") {
+      } else if (reopening && !staysPut()) {
         route = { page: "library" };
         replaceRoute(route);
       }
@@ -521,6 +572,8 @@
   }
 
   onMount(() => {
+    // Mở thẳng bằng địa chỉ thì quay lại về Thư viện.
+    if (route.page === "feature") openFeature(route, { page: "library" });
     markReady(commands, "first_window");
     incidentRead = commands.cfgIncidentGet({}).then(
       (incident) => {
@@ -584,6 +637,7 @@
       class="content"
       class:search-content={inSearch}
       class:settings={inSettings}
+      class:feature={inFeature}
     >
       {#if !inSettings}{@render page()}{/if}
       <SettingsPage
@@ -597,6 +651,12 @@
       />
     </main>
   </div>
+{/if}
+
+{#if toast}
+  {#key toast}
+    <Toast {...toast} ondismiss={() => dismissToast(toast)} />
+  {/key}
 {/if}
 
 {#snippet gate()}
@@ -653,6 +713,8 @@
       bind:returnTo={shelfReturn}
       {storyHref}
       {openStory}
+      groups={libraryGroups}
+      ongroupback={() => navigate({ page: "library" })}
       onready={libraryReady}
     />
   {:else if route.page === "story"}
@@ -695,6 +757,25 @@
         onacknowledge={dismissNotice}
       />
     {/key}
+  {:else if route.page === "feature"}
+    {@const { id, params } = route}
+    {@const view = findFeatureView(id)}
+    {#if view}
+      {#key id}
+        <FeatureFrame
+          {view}
+          {params}
+          listHref={routeHref({ page: "feature_list" })}
+          onback={() => navigate(featureReturn)}
+          onparams={(next: URLSearchParams) => setFeatureParams(id, next)}
+        />
+      {/key}
+    {/if}
+  {:else if import.meta.env.DEV && route.page === "feature_list"}
+    <FeatureList
+      viewHref={(id: string) =>
+        routeHref({ page: "feature", id, params: new URLSearchParams() })}
+    />
   {:else}
     <h1>{t("shell.not_found.title")}</h1>
     <p>{t("shell.not_found.description")}</p>
@@ -811,6 +892,7 @@
       padding: var(--space-4);
     }
   }
+  .content.feature,
   .content.search-content {
     max-inline-size: none;
     padding: 0;
