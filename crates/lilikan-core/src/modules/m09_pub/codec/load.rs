@@ -21,12 +21,19 @@ fn ordered<'a>(
         result.extend(rows.iter().filter(|r| r["kind"] == t.kind));
     }
     // Đi ngược tới gốc của từng chuỗi rồi đảo lại, không dựa vào thời điểm hay thứ tự UUID.
-    let mut done = BTreeSet::new();
-    while let Some(mut id) = pending.keys().next().copied() {
+    // Mỗi chuỗi chỉ thuộc một đích sau ánh xạ. Giữ cả đích của phần
+    // đã xếp để kiểm liên kết kể cả khi gặp lại một tiền nhiệm cũ.
+    let mut done = BTreeMap::new();
+    while let Some((&start, first)) = pending.first_key_value() {
+        let mut id = start;
+        let target = uuid(&first["target_id"])?;
         let mut chain = vec![];
         let mut visiting = BTreeSet::new();
         loop {
-            if done.contains(&id) {
+            if let Some(previous_target) = done.get(&id) {
+                if *previous_target != target {
+                    return Err(invalid());
+                }
                 break;
             }
             if !visiting.insert(id) {
@@ -40,11 +47,14 @@ fn ordered<'a>(
                         |r| r.get::<_, [u8; 16]>(0),
                     )
                     .optional()?;
-                if parent.is_none_or(|p| reset.contains(&Uuid::from_bytes(p))) {
+                if parent != Some(*target.as_bytes()) || reset.contains(&target) {
                     return Err(invalid());
                 }
                 break;
             };
+            if uuid(&v["target_id"])? != target {
+                return Err(invalid());
+            }
             chain.push(v);
             if v["replaces_publication_id"].is_null() {
                 break;
@@ -52,7 +62,7 @@ fn ordered<'a>(
             id = uuid(&v["replaces_publication_id"])?;
         }
         result.extend(chain.into_iter().rev());
-        done.extend(visiting);
+        done.extend(visiting.into_iter().map(|key| (key, target)));
     }
     Ok(result)
 }
