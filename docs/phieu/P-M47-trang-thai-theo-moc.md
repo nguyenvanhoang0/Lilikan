@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** các phiếu M7 sau (9-3 lịch sử và dời mốc, 9-4 mốc thế giới, 9-5 quan hệ theo mốc, 9-6 codec `m07_moc`, 9-8 `moc.v1`), [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md) §1, §3 hàng 9-2.
 - **Bản sửa của** Không có. Phiếu 9-2 của Kế hoạch đợt 4, viết 21/12 theo lệnh chủ dự án 16:37. Biên theo neo tách sang phiếu sau (xem Không làm) vì `timeline.v1` chưa cho vị trí bắt đầu của cảnh trong Chương để so neo với cảnh.
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** — ([P-M43](P-M43-ddl-du-kien-theo-moc-bo-sung.md) migration `m07_moc/0002` đã gộp 21/12 #498; [P-M22](P-M22-hop-dong-doc-timeline-v1-that.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) đã gộp); **Mở khóa** 9-3, 9-4, 9-5, 9-6, 9-8 (Kế hoạch đợt 4), mẫu Dữ kiện của [P-D07](P-D07-du-lieu-mau-dot-4.md)
 
 ## Mục lục đọc
@@ -91,15 +91,15 @@ Không có migration. Bộ thử dựng Truyện có dãy đơn vị như Bảng
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch: nói lại Bất biến 1, 5, 7 bằng ví dụ số của mình, ca đỏ ứng với Bảng ca)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Quy biên về chỉ số, tra tại mốc
-- [ ] Ghi từ mốc, ghi khoảng, xóa
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch: nói lại Bất biến 1, 5, 7 bằng ví dụ số của mình, ca đỏ ứng với Bảng ca)
+- [x] Ca đỏ theo Bảng ca
+- [x] Quy biên về chỉ số, tra tại mốc
+- [x] Ghi từ mốc, ghi khoảng, xóa
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười bốn ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [x] Mười bốn ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -107,3 +107,10 @@ Không có migration. Bộ thử dựng Truyện có dãy đơn vị như Bảng
 Biên theo neo (phiếu sau, cần `timeline.v1` cho vị trí bắt đầu của cảnh, cùng nhu cầu của 8C-8); lịch sử thay đổi, cảnh báo dời mốc, Cần gắn lại (9-3); mốc thế giới và sự kiện (9-4); quan hệ theo mốc (9-5); codec gói (9-6); lệnh Tauri và giao diện A5 (9-7); `moc.v1` (9-8); góc nhìn nhân vật, độc giả (bước 2 của M7).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục tiếp tục, 7/7 mục phiếu, 1/1 mục Rust. Ngoài mục lục đã tra mẫu PR, SO_HUU, danh mục, DDL nền và chữ ký API để kiểm phạm vi, mã và khóa. Đọc phần đọc tính năng N6 vì Điểm nối chưa nêu cách xác định phạm vi. Xem bộ thử P-M40 để dựng provider, phần tạo Chương N2 vì ca 10 gặp hai ID trùng.
+- **Đã xong** Ghi từ mốc, ghi khoảng, xóa và tra qua giao dịch. Đối chiếu thời điểm đọc bằng ID, giữ các căn cứ, không ghi lại khi dời Chương. Chủ dự án xác nhận kế hoạch trong chat, không có điều kiện bổ sung trên PR.
+- **Kiểm** 14 ca bảng và 4 ca kề đỏ với khung tạm chỉ trong bộ thử, xanh sau khi thay bằng mã thật. Ca 10 gọi N2 dời Chương rồi so toàn bộ hàng. Rust fmt, Clippy, test, kiểm SQLite, hợp đồng, mọi tools/check_*.py và ba lệnh pnpm đạt. Dùng môi trường có sẵn vì setup thiếu sudo.
+- **Còn mở** CI trên PR. MHT-01, MHT-02, MHT-05. Bộ thử dùng kho thật và provider giả.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Có giữ cách từ chối bằng `input.invalid` nếu nhiều hàng cùng bắt đầu tại mốc ghi và giữ nguyên hàng có cuối `unknown` khi không chắc phủ mốc ghi không?
