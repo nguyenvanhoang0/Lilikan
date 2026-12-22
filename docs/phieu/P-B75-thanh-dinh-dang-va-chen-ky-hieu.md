@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `StudioPage.svelte`, `app/src/lib/editor/`; [P-B74](P-B74-tim-va-thay-trong-chuong.md) (cùng đầu trang, đã gộp 22/12 #572).
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 22/12 (TL) theo mô phỏng #574, chủ dự án đồng ý 20:03: menu «Kiểu đoạn», «Chèn» theo A0, cách thử ⋯, focus, Telex, vùng viết bị khóa giữa phiên, nút «Tìm».
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #574 đã duyệt 22/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #574 đã duyệt 22/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — (trình soạn P-B04, P-B25 đã gộp); **Mở khóa** phiếu mở rộng lược đồ định dạng (issue #383)
 
 ## Mục lục đọc
