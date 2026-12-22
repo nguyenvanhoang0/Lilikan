@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M35](P-M35-codec-goi-timeline.md) (#528, điểm C).
 - **Bản sửa của** Không có. Chủ dự án chốt tách 21/12 19:29 trên #528. Cho viết phiếu 22/12 10:28; tách khỏi P-A55 vì là cơ chế khác.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A55](P-A55-so-khop-truoc-nhap-va-id-nguon-khi-sao-chep.md) đã gộp 22/12 #559, cùng `import/` và `ImportLoadContext`); **Mở khóa** [P-M35](P-M35-codec-goi-timeline.md)
 
 ## Mục lục đọc
@@ -69,7 +69,7 @@ Gói sửa tay khai phần cảnh dùng lần gắn 99 của một neo chỉ có
 ## Nghiệm thu
 
 - [x] Chín ca của Bảng ca đạt; ca 1–4, 6, 7 đỏ trước khi sửa.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -80,6 +80,6 @@ Hòa giải neo, mở việc `lost` hay `anchor_relink` (thuộc #528).
 - **Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục tiếp tục, 4/4 mục phiếu, 1/1 mục Rust. Đọc thêm #577 và #583 để áp điều kiện, mẫu PR và SO_HUU.toml để đối chiếu phạm vi. Tra codecs.rs, reader/{identity,references}, snapshot/document_records, reference_path, apply/{modules,receipts} và nhánh xử lý đầu trong apply.rs, reconcile.rs để kiểm đường đọc, ánh xạ và biên nhận. Tra DDL neo, bộ thử import, N2 chapter/empty_items và N4 write_revision để dựng hai Doc khác nhau, ngắt đúng lô.
 - **Đã xong** Ba điều kiện #583. Hai trait mặc định không khai bộ. Bộ đọc chung đối chiếu từng phần tử với Doc, neo và lần gắn nguồn trước ghi. Doc ưu tiên hơn Chương, Truyện không truyền lựa chọn giữ. Codec hỏi theo ID đích, chỉ đầu khác gói thực sự giữ mới trả đúng. Tiếp tục cùng việc dùng kết quả của đúng đầu đã commit.
 - **Kiểm** 7 bài Rust phủ 9 ca. Ca 1–4 đỏ trên mã cũ qua xem trước thư mục/ZIP, nhập và phục hồi. So số dòng mọi bảng và đích phục hồi. Ca 6–7 đỏ với truy vấn tạm. Ca 9 chạy liền xanh, mở lại đỏ khi thiếu đọc biên nhận, nay xanh cả hai và chỉ nạp một lần. Đối chiếu đầu sau nhập cho các lựa chọn và biên #577. Bộ trống, đúng và codec cũ là hồi quy. fmt, Clippy, cargo test (1.791 đạt, 4 bỏ qua), SQLite, hợp đồng, mọi check_*.py và ba lệnh pnpm đạt. B16 lỗi khi kiểm nhanh đã qua ở bộ đầy đủ. Tra incident.rs để xác định lỗi khởi chạy tiến trình con.
-- **Còn mở** Xem CI và duyệt trên #583.
+- **Còn mở** Không còn (PR #583, Hà Đạt vòng 1, CI 5/5, gộp `6d4f7d6` 22/12). Nên sửa của vòng 1 (gộp hai khai báo trùng của `Fake` trong `outside_package.rs`) để lượt bổ sung bộ thử.
 - **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
 - **Câu hỏi cho chủ dự án** Không còn. Theo MHT-02, MHT-05, MHT-06. Không sửa hay đoán neo, không mở việc gắn lại.
