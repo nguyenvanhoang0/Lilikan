@@ -194,6 +194,7 @@ pub(super) fn collect(
     selection.objects.extend(documents.iter().copied());
 
     let mut module_ids = BTreeSet::new();
+    let mut parents = BTreeSet::new();
     for (name, codec) in codecs.iter() {
         let mut captured = codec.capture(conn, &selection)?;
         assets.extend(captured.asset_ids);
@@ -208,6 +209,11 @@ pub(super) fn collect(
                 {
                     module_ids.insert((kind.to_owned(), id));
                 }
+                if let Some((field, kind)) = codec.capture_parent(record)
+                    && let Some(id) = record_uuid(record, field)
+                {
+                    parents.insert((kind, id));
+                }
                 record.sort_all_objects();
             }
             captured.records.sort_by_cached_key(Value::to_string);
@@ -218,7 +224,13 @@ pub(super) fn collect(
     verify_module_objects(conn, &selection.objects, &home_scopes, &module_ids, codecs)?;
     collect_documents(conn, &documents, &home_scopes, history, &mut snapshot)?;
     let archive_members = if matches!(scope, PackageScope::Library | PackageScope::Story(_)) {
-        collect_archive(conn, &selection.objects, &mut snapshot)?
+        collect_archive(
+            conn,
+            &selection.objects,
+            &module_ids,
+            &parents,
+            &mut snapshot,
+        )?
     } else {
         BTreeSet::new()
     };
@@ -291,13 +303,41 @@ pub(super) fn collect(
 fn collect_archive(
     conn: &Connection,
     selected: &BTreeSet<Uuid>,
+    captured: &BTreeSet<(String, Uuid)>,
+    parents: &BTreeSet<(&str, Uuid)>,
     snapshot: &mut Snapshot,
 ) -> Result<BTreeSet<Uuid>, AppError> {
+    // Chỉ mở rộng đầu vào gom nhóm. Không đổi lựa chọn của codec, ảnh hay Dùng chung.
+    let mut archived = selected.clone();
+    let mut ledger_ids = BTreeSet::new();
+    if !captured.is_empty() {
+        let keys = captured.iter().map(|(_, id)| *id).collect();
+        let mut query = conn.prepare(
+            "SELECT object_id, kind, lifecycle FROM objects
+             WHERE object_id IN (SELECT unhex(value) FROM json_each(?1))
+             AND presence='present' AND lifecycle IN ('archived','active')",
+        )?;
+        let mut rows = query.query([uuid_list(&keys)])?;
+        while let Some(row) = rows.next()? {
+            let id = Uuid::from_bytes(row.get(0)?);
+            let kind: String = row.get(1)?;
+            let is_parent = parents.contains(&(kind.as_str(), id));
+            // Revision và đối tượng khác loại có thể dùng chung UUID.
+            if !captured.contains(&(kind, id)) {
+                continue;
+            }
+            if row.get::<_, String>(2)? == "archived" {
+                archived.insert(id);
+            } else if is_parent {
+                ledger_ids.insert(id);
+            }
+        }
+    }
     // Một thao tác đang giữ đối tượng trong Lưu trữ cần đủ gốc và cả nhóm để khôi phục.
     let operations = ids(
         conn,
         "SELECT DISTINCT archive_op_id FROM objects WHERE object_id IN ids AND lifecycle='archived'",
-        selected,
+        &archived,
     )?;
     let members = ids(
         conn,
@@ -316,7 +356,8 @@ fn collect_archive(
     ] {
         snapshot.select(conn, REFERENCES, kind, &operations, query)?;
     }
-    snapshot.select(conn, CORE, "object", &members,
+    ledger_ids.extend(&members);
+    snapshot.select(conn, CORE, "object", &ledger_ids,
         "SELECT object_id, kind AS object_kind, owner_part, owner_scope_id, lifecycle, archive_op_id,
                 presence, created_utc_ms, updated_utc_ms FROM objects WHERE object_id IN ids ORDER BY object_id")?;
     Ok(members)

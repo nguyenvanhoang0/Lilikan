@@ -50,6 +50,12 @@ pub trait PackageCodec: Send + Sync {
         selection: &PackageSelection,
     ) -> Result<ModuleRecords, AppError>;
 
+    /// Trả tên trường UUID và loại cha như `RestoreCodec::import_parent`.
+    /// Chỉ khai cho con của đối tượng mô-đun cần dòng sổ trong gói.
+    fn capture_parent(&self, _record: &Value) -> Option<(&'static str, &'static str)> {
+        None
+    }
+
     /// Các đường dẫn tham chiếu và kiểu đích. Dùng dấu chấm cho đối tượng lồng,
     /// `[]` cho từng phần tử mảng, ví dụ `revisions[].doc_id`.
     /// Lá có giá trị phải trỏ đến bản ghi đúng loại trong gói, sai trả `io.unreadable`.
