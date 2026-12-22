@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B66`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 3.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B66`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | Hợp đồng | 31–66 | 402 |
+| 1 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | Hợp đồng | 35–74 | 631 |
 | 2 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 9–40 | 9–40 | 590 |
 | 3 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 42–107 | 42–107 | 388 |
 | 4 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | 3 · Quy tắc | 126–145 | 1.211 |

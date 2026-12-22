@@ -1,19 +1,19 @@
 # P-B77 · Cài đặt: giao diện, phím tắt và trợ giúp
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
-- **Ảnh hưởng đến** trang Cài đặt
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52.
+- **Ảnh hưởng đến** trang Cài đặt; trang Tìm kiếm (kiểu nhúng trong tab); [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md).
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 22/12 theo mô phỏng [#566](https://github.com/nguyenvanhoang0/Lilikan/pull/566) của P-B63, chủ dự án đồng ý 16:25.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md); **Mở khóa** —
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B77`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B77`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | Hợp đồng | 31–66 | 402 |
+| 1 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | Hợp đồng | 35–74 | 631 |
 | 2 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 49–95 | 49–95 | 274 |
 | 3 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 132–136 | 132–136 | 40 |
 | 4 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 175–209 | 175–209 | 144 |
@@ -26,7 +26,7 @@ Ctrl+, mở Cài đặt; gõ «thanh cuon» nhảy tới đúng dòng Thanh cu�
 
 ## Phạm vi sửa
 
-`app/src/lib/features/settings-general/` (mới), `app/tests/settings-general.spec.js` (mới), một dòng ở `docs/phat-trien/Lilikan-No-hinh.md`. Không chạm `App.svelte`, `router.ts`, `vi.json` chung, các trang đang chạy lệnh thật, `src-tauri/`, `crates/`. Chỉ làm phần hình trên dữ liệu mẫu, không hiện trong app thật. Khung tạm: tài khoản nào cũng nhận, dựng từ bản sao thiết kế, phần hình vào nợ hình.
+`app/src/lib/features/settings-general/` (mới), `app/tests/settings-general.spec.js` (mới), một dòng ở `docs/phat-trien/Lilikan-No-hinh.md`. `app/src/lib/features/search/SearchPage.svelte` và `app/src/lib/features/settings/SettingsPage.svelte`: chỉ thêm prop `embedded`. Không chạm `App.svelte`, `router.ts`, `vi.json` chung, phần khác của các trang đang chạy lệnh thật, `src-tauri/`, `crates/`. Còn lại chỉ làm phần hình trên dữ liệu mẫu, không hiện trong app thật. Khung tạm: tài khoản nào cũng nhận, dựng từ bản sao thiết kế, phần hình vào nợ hình.
 
 ## Thiết kế
 
@@ -39,6 +39,8 @@ Ctrl+, mở Cài đặt; gõ «thanh cuon» nhảy tới đúng dòng Thanh cu�
 - **Khung Cài đặt:** cột nhóm 272 px gồm Giao diện, Soạn thảo, Phím tắt, Dữ liệu, Trợ giúp. Phiếu này dựng Giao diện, Phím tắt, Trợ giúp; Soạn thảo và Dữ liệu là chỗ trống nhận nội dung qua props.
 - **Tìm thiết lập** không phân biệt dấu; chọn kết quả thì focus vào đúng điều khiển.
 - **Giao diện:** Chủ đề (6 lựa chọn, dropdown), Thanh cuộn, vị trí thanh, Kiểu xem, Số mục mỗi trang, «Mở Tìm kiếm và Cài đặt vào», «Khoảng cách giữa các khung» (A1.2 #98, #99), mục của thanh trạng thái (#96). Chủ đề áp thử ngay qua `applyAppearance`; mục khác chỉ giữ trong bộ nhớ.
+- **«Khoảng cách giữa các khung»** dùng đúng hai giá trị `"gap"` và `"line"` của `frameGap` ở [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md); phiếu nối dây nối hai chỗ.
+- **Kiểu nhúng trong tab** (A1.2 #99): `SearchPage` và `SettingsPage` nhận `embedded?: boolean`, mặc định `false`, app thật không đổi. Bật thì không vẽ tiêu đề lớn và mọi nút Quay lại; vùng trang vẫn có tên cho trình đọc màn hình. Hai thư mục tính năng không import nhau (RG-06), nên bộ thử dựng thẳng từng trang trong trình duyệt như `app/tests/editor.spec.js`.
 - **Phím tắt:** danh mục đủ lệnh và phím, gồm Ctrl+U, Ctrl+K, Ctrl+Shift+I, Ctrl+Shift+O, Ctrl+Shift+K (A1.2 #97); lọc, gán, bỏ phím, về mặc định. Phím của hệ thống và bộ gõ không gán được.
 - **Trợ giúp:** Bắt đầu với Lilikan, danh sách phím, giấy phép phông (`OFL.txt` đã có trong bản dựng) và phần mềm. Đọc được khi kho khóa.
 - **Tình huống** (`?state=`): `read_only`, `locked` (Trợ giúp vẫn đọc), `no_match`. Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
@@ -64,12 +66,13 @@ Ctrl+, mở Cài đặt; gõ «thanh cuon» nhảy tới đúng dòng Thanh cu�
 - [ ] Ca ở Mục tiêu.
 - [ ] Gán phím trùng rồi Hủy: hai lệnh giữ phím cũ.
 - [ ] Nhấn Ctrl+Alt+M (trùng AltGr): từ chối, nêu lý do.
+- [ ] `embedded` bật ở Tìm kiếm và Cài đặt: không có `h1` lớn, không có nút Quay lại, vùng trang vẫn có tên; tắt thì các ca cũ của hai trang giữ nguyên và xanh.
 - [ ] Đổi chủ đề rồi rời trang: màu vẫn theo lựa chọn trong phiên.
 - [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
 - [ ] Ca đo hình học: cột nhóm 272 px; mỗi dòng thiết lập một dòng mô tả, phần dài ở nút ?; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
 - [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm` ở `docs/quy-trinh/phien-code.md` mục 4 và bộ thử Node, Playwright của `app/` đạt; CI xanh.
 - [ ] **Người kiểm:** xem hình trên Windows.
 
 ## Không làm

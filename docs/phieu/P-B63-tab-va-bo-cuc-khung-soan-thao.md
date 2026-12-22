@@ -2,24 +2,30 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo; mọi màn `place: "tab"` ([P-B66](P-B66-wiki-tao-va-soan-ho-so.md), [P-B70](P-B70-tab-timeline-va-cot-arc.md), [P-B72](P-B72-hanh-trinh-viet.md), [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md)).
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 22/12 theo mô phỏng [#566](https://github.com/nguyenvanhoang0/Lilikan/pull/566), chủ dự án đồng ý 16:25.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** phiếu nối tab với Doc thật (dự kiến)
 
 ## Mục lục đọc
 
-**7 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B63`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**13 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B63`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | Hợp đồng | 31–66 | 402 |
+| 1 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | Hợp đồng | 35–74 | 631 |
 | 2 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | 4 · Vai trò khung | 45–58 | 276 |
 | 3 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | 5 · Đổi vai trò, đổi chỗ, đóng | 59–72 | 292 |
 | 4 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | 6 · Tab soạn thảo | 73–80 | 182 |
 | 5 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | 7 · Bố cục trong tab | 81–94 | 262 |
-| 6 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 66–112 | 66–112 | 381 |
-| 7 | `app/src/lib/ui/basic/Tabs.svelte` | toàn tệp | 1–155 | 522 |
+| 6 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | 10 · Phím tắt | 135–147 | 100 |
+| 7 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 66–112 | 66–112 | 381 |
+| 8 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 1784–1788 | 1784–1788 | 236 |
+| 9 | `docs/thiet-ke/bang/L2-Studio-nhieu-tab.dc.html` | dòng 322–330 | 322–330 | 202 |
+| 10 | `app/src/lib/ui/overlay/menu.ts` | toàn tệp | 1–19 | 134 |
+| 11 | `app/src/lib/ui/overlay/MenuList.svelte` | dòng 80–112 | 80–112 | 83 |
+| 12 | `app/src/lib/ui/basic/roving.ts` | toàn tệp | 1–21 | 140 |
+| 13 | `app/src/lib/editor/DocEditor.svelte` | dòng 15–31 | 15–31 | 62 |
 
 ## Mục tiêu
 
@@ -27,23 +33,34 @@ Trên dữ liệu mẫu, tác giả đang viết Chương 12, bấm ＋ mở th�
 
 ## Phạm vi sửa
 
-`app/src/lib/features/studio-tabs/` (mới), `app/tests/studio-tabs.spec.js` (mới), một dòng nợ hình. Không chạm `StudioPage.svelte`, `writing-session.ts`: Soạn thảo thật giữ một Doc cho tới phiếu nối. Khung tạm: tài khoản nào cũng nhận, dựng từ bản sao thiết kế, phần hình vào nợ hình.
+`app/src/lib/features/studio-tabs/` (mới), `app/tests/studio-tabs.spec.js` (mới), `app/src/lib/ui/overlay/menu.ts` và `MenuList.svelte` (chỉ thêm mục có dấu chọn và tiêu đề nhóm, menu cũ không đổi), một dòng nợ hình. Không chạm `StudioPage.svelte`, `writing-session.ts`, `SearchPage.svelte`, `SettingsPage.svelte`: Soạn thảo thật giữ một Doc cho tới phiếu nối. Khung tạm: tài khoản nào cũng nhận, dựng từ bản sao thiết kế, phần hình vào nợ hình.
 
 ## Thiết kế
 
-`docs/thiet-ke/bang/A0-Trang-tong.dc.html` (phần Soạn thảo: dải tab, menu Bố cục), `L3-Quy-tac-bo-cuc.dc.html` mục 4–7, `A24-Lenh-cua-so-phien-ban.dc.html` mục 3 (tên tab, ⋯ khung Phụ).
+`docs/thiet-ke/bang/A0-Trang-tong.dc.html`: dải tab, menu ＋, menu Bố cục (dòng 1784–1788), khe và Liền khung (436, 547–553), lưới năm bố cục (3809–3810). `L2-Studio-nhieu-tab.dc.html` dòng 328–329: khe kéo (chỉ L2 có) và «Khung trống». `L3-Quy-tac-bo-cuc.dc.html` mục 4–7, 10. `A24-Lenh-cua-so-phien-ban.dc.html` mục 3 (tên tab, ⋯ khung Phụ). A0 nặng, tìm theo dòng, không mở cả tệp.
 
 ## Hợp đồng
 
-- **Không chờ [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md):** làm mô hình và thành phần trước; thêm `register.sample.ts` (`studio`, `page`) khi P-B62 gộp, trước khi mời duyệt. Chữ khóa `studio_tabs.`.
+- **Không chờ [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md):** làm mô hình và thành phần trước; thêm `register.sample.ts` (`studio`, `page`) khi P-B62 gộp, trước khi mời duyệt. Bộ thử Playwright và ảnh chụp cũng chờ tới lúc đó; mô hình và bộ thử Node thì không. Chữ khóa `studio_tabs.`.
 - **Mô hình** ở `tabs.ts`, hàm thuần không phụ thuộc Svelte: mở, đóng, đổi tên tab; đổi bố cục; đổi vai trò, đổi chỗ khung; chuyển quyền sửa. Phiếu nối dây dùng lại nguyên mô hình.
 - **Hai điều luôn đúng:** cả không gian có tối đa một khung Chính; tối đa một khung giữ quyền sửa.
-- **Năm bố cục** theo L3 mục 7, tối đa ba khung một tab. Hẹp hơn ngưỡng thì khung thừa thành tab con của ô cuối, không bị đóng; rộng lại thì trở về.
-- **Khe** kéo được, nhận focus, mũi tên đổi 5 %, Home và nhấp đúp về tỷ lệ đầu.
-- **Khoảng cách giữa các khung** (A1.2 #98): Có khe (mặc định) hoặc Liền khung, chọn ở menu Bố cục. Liền khung: đường kẻ 1 px, không lề, không bo, không bóng; khung giữ quyền sửa có chấm màu nhấn ở đầu khung thay viền.
-- **＋ ở dải tab** liệt kê mọi màn `place: "tab"`; mở màn đã có tab thì chuyển tới tab đó. Nhóm «Trang ứng dụng» có Tìm kiếm và Cài đặt (A1.2 #99), mỗi loại một tab, bỏ tiêu đề lớn và nút Quay lại.
-- **Đổi tên tab** tại chỗ: nhấp đúp hoặc ⋯; Enter chốt, Esc hủy; xóa hết chữ thì về tên tài liệu.
-- **Phím:** Ctrl+T, Ctrl+W, Ctrl+Tab, Ctrl+Shift+Tab, Ctrl+1…9, `Ctrl+\`, Ctrl+Shift+M, Ctrl+Shift+E, F6, Shift+F6. Đóng tab chứa khung Chính thì hỏi trước.
+- **Năm bố cục** theo L3 mục 7, tối đa ba khung một tab. Tab mới là Hai cột với ô «Khung trống»; đóng tab cuối thì còn một tab trống như vậy.
+- **Đủ chỗ hay không đo trên vùng khung** (phần còn lại sau thanh điều hướng và cột công cụ), không theo cửa sổ. Bố cục hiện được khi, ở tỷ lệ đầu, khung lớn nhất ≥ 560 px và mọi khung còn lại ≥ 320 px. Thiếu thì lần lượt thử Hai cột rồi Một khung; khung thừa thành tab con của ô cuối, không bị đóng, bố cục đã chọn không bị ghi đè; rộng lại thì trở về. Vùng khung tối thiểu:
+
+| Bố cục | Có khe | Liền khung |
+|---|---|---|
+| Hai cột; Một lớn, hai chồng | 982 px | 935 px |
+| Ba cột | 1.344 px | 1.282 px |
+| Hai trên, một dưới | 1.168 px | 1.121 px |
+
+- **Khe** kéo được, nhận focus, mũi tên đổi 5 %, Home và nhấp đúp về tỷ lệ đầu. Kéo hay bấm phím đều dừng ở bề rộng tối thiểu trên.
+- **Khoảng cách giữa các khung** (A1.2 #98): Có khe (mặc định) hoặc Liền khung, chọn ở menu Bố cục; giá trị là `frameGap: "gap" | "line"` của không gian trong `tabs.ts`, [P-B77](P-B77-cai-dat-giao-dien-phim-tat-tro-giup.md) dùng cùng hai giá trị. Có khe: khe và lề 16 px (`--space-4`), bản sao là 18 px, ghi lệch vào nợ hình. Liền khung: đường kẻ 1 px, không lề, không bo, không bóng; khung giữ quyền sửa có chấm màu nhấn ở đầu khung thay viền.
+- **＋ ở dải tab** liệt kê mọi màn `featureViews("tab")`; mở màn đã có tab thì chuyển tới tab đó. Nhóm «Trang ứng dụng» có Tìm kiếm và Cài đặt (A1.2 #99), mỗi loại một tab; nội dung hai tab này ở phiếu này là chỗ trống có tên trang. Phần bỏ tiêu đề lớn và nút Quay lại do [P-B77](P-B77-cai-dat-giao-dien-phim-tat-tro-giup.md) làm.
+- **Đổi tên tab** tại chỗ: nhấp đúp hoặc ⋯; Enter chốt, Esc hủy; xóa hết chữ hoặc chỉ còn dấu cách thì về tên tài liệu. Bộ gõ đang ghép chữ thì Enter, Esc và các phím dưới đây thuộc bộ gõ.
+- **Phím:** Ctrl+T, Ctrl+W, Ctrl+Tab, Ctrl+Shift+Tab, Ctrl+1…9, `Ctrl+\`, Ctrl+Shift+M, Ctrl+Shift+E, F6, Shift+F6. Nghĩa từng phím ở L3 mục 10. Đóng tab chứa khung Chính, kể cả khi khung đó đang là tab con, thì hỏi trước. Đóng khung Chính xong thì không khung nào giữ quyền sửa.
+- **Đặt làm chính** khi khung Chính ở tab khác: hộp nêu tên bản và tab đang giữ, đồng ý mới chuyển (L3 mục 5). Nút ⇥ và «Tách cửa sổ» của bản sao hiện mờ.
+- **Không dùng `Tabs.svelte`** cho dải tab: nó dựng lại nội dung khi đổi tab, mất lịch sử hoàn tác. Đổi tab rồi quay lại thì hoàn tác và vị trí cuộn còn nguyên.
+- **Bản mẫu** ở `sample.ts` của thư mục: Doc «Cầu Bến Gió» (nhãn «Chương 12 · Cầu Bến Gió») và một Doc Chương 11, không sửa `workspace.json`.
 - Khung viết dùng `DocEditor` với bản mẫu; khung không giữ quyền sửa thì chỉ đọc.
 
 ## Miền hỗ trợ
@@ -62,13 +79,14 @@ Trên dữ liệu mẫu, tác giả đang viết Chương 12, bấm ＋ mở th�
 
 - [ ] Ca ở Mục tiêu chạy bằng chuột và chạy lại chỉ bằng bàn phím.
 - [ ] Đặt khung Phụ làm chính: khung cũ thành Phụ, không lúc nào có hai khung Chính hay hai khung sửa được.
-- [ ] Ba cột ở 1.440 px, thu còn 1.000 px: hai khung và một tab con; rộng lại 1.440 px thì về ba cột đúng thứ tự.
-- [ ] Đo hình học: Hai cột 60 : 40, khung chính ≥ 560 px, khung phụ ≥ 320 px; Liền khung cách nhau đúng 1 px; Có khe đúng khe của bản sao.
+- [ ] Ba cột, Có khe, theo bề rộng vùng khung: 1.344 px hiện ba cột 640 : 320 : 320; 1.343 px còn hai khung và một tab con; 981 px còn một khung và hai tab con; rộng lại 1.344 px thì về ba cột đúng thứ tự.
+- [ ] Đo hình học (± 1 px): Hai cột 60 : 40, khung chính ≥ 560 px, khung phụ ≥ 320 px; Liền khung cách nhau đúng 1 px, không lề; Có khe cách nhau và lề 16 px.
 - [ ] Đổi tên tab thành rỗng rồi Enter: hiện lại «Cầu Bến Gió».
 - [ ] Ctrl+W ở tab có khung Chính: có hộp hỏi, Hủy giữ nguyên tab và focus.
+- [ ] Gõ ở tab Viết, sang tab Timeline rồi quay lại, Ctrl+Z: vẫn hoàn tác được chữ vừa gõ.
 - [ ] Ảnh chụp năm bố cục, hai kiểu khoảng cách, chủ đề Sáng và Tối; Bàn giao có mục «Chỗ lệch bản sao».
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
-- [ ] **Người kiểm:** xem hình trên Windows.
+- [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm` ở `docs/quy-trinh/phien-code.md` mục 4 và bộ thử Node, Playwright của `app/` đạt; CI xanh.
+- [ ] **Người kiểm:** xem hình trên Windows; thử Ctrl+T, Ctrl+W, Ctrl+Tab trong app Windows.
 
 ## Không làm
 
