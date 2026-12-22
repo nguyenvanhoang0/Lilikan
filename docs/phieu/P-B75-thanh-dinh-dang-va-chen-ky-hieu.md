@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**7 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B75`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B75`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,9 +17,9 @@
 | 2 | `docs/hien-hanh/Lilikan-03-Yeu-cau-soan-thao-va-nghiem-thu.md` | dòng 39–39 | 39–39 | 111 |
 | 3 | `docs/thiet-ke/van-ban/A0-Trang-tong.md` | dòng 123–129 | 123–129 | 42 |
 | 4 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | Danh mục lệnh | 158–175 | 379 |
-| 5 | `app/src/lib/editor/create-editor.ts` | dòng 45–112 | 45–112 | 292 |
-| 6 | `app/src/lib/editor/DocEditor.svelte` | toàn tệp | 1–141 | 434 |
-| 7 | `app/src/app/StudioPage.svelte` | dòng 742–831 | 742–831 | 249 |
+| 5 | `app/src/lib/editor/create-editor.ts` | dòng 45–112 | 45–112 | 307 |
+| 6 | `app/src/lib/editor/DocEditor.svelte` | toàn tệp | 1–112 | 321 |
+| 7 | `app/src/app/StudioPage.svelte` | dòng 742–831 | 742–831 | 184 |
 
 ## Mục tiêu
 
