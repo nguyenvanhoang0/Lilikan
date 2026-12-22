@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** các phiếu sau của 8A (gỡ quan hệ, gia phả và nơi chốn, cấp bậc, hợp đồng đọc Quan hệ, codec `m03_rel`), bước 9 (quan hệ có hiệu lực theo mốc), [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), 09 M3 §2 (câu khoảng tồn tại sửa 20/12).
 - **Bản sửa của** Không có. Sửa 21/12 theo báo cáo định kì 23:30 và 05:30: `max_side`, tối đa và vòng theo khoảng tồn tại, mỗi thái độ là một loại, mở rộng tạo loại và gieo loại mẫu, biên cuối Chương, đổi `calendar` ở cả bốn bảng. Phiếu 8A-1 của Kế hoạch đợt 4, viết 20/12 sau khi chủ dự án chốt Q2 (22:03): `rel_spans` là khoảng tồn tại của quan hệ, giá trị đổi theo mốc chỉ ở M7; thống nhất tên chế độ `world` (đổi `calendar` của `rel_spans`). Sửa 21/12 theo mô phỏng (nhóm 3): kiểm phạm vi hồ sơ qua `objects` trước `wiki.v1.profile_get`. Sửa 21/12 theo mô phỏng #499 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo báo cáo định kì 08:30: `builtin_code`, gieo ở lần ghi đầu, `max_side` của từng loại mẫu, không gieo «đã học».
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** L · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** L · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M03](P-M03-ho-17-khac-cho-loai-quan-he.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) đã gộp); **Mở khóa** 8A-2 đến 8A-6, 9-5 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -90,12 +90,12 @@ Truyện A bật Quan hệ thì có sẵn bộ loại mẫu của đặc tả 30
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [x] Ca đỏ theo Bảng ca
-- [ ] Migration, loại và loại mẫu, quan hệ, khoảng tồn tại, kiểm tính chất
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Migration, loại và loại mẫu, quan hệ, khoảng tồn tại, kiểm tính chất
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Hai mươi ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [x] Hai mươi ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -104,9 +104,9 @@ Gỡ quan hệ có xem trước, xóa loại (8A-2); cờ `must_coexist`, `min_a
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 7/7 mục phiếu, 1/1 Rust và quyết định trên PR #535. Đọc thêm mẫu PR, SO_HUU, danh mục nhãn và lỗi để kiểm phạm vi, mã. Tra DDL 0001 phần bậc, kỹ năng, mục tiêu, chỉ mục và DDL nền để nâng kho thật. Tra thứ tự N2, kiểm tính năng M2, chữ ký N1, N6 và bộ thử M4 để dựng dữ liệu.
-- **Đã xong** migration 0003, gieo mẫu, tạo và đọc hai chiều, sửa, thay tập khoảng, Lưu trữ và khôi phục. Điều kiện 1 đã kiểm giao chung, đếm ID phân biệt, Chương 40/41, biên chưa biết, thêm, sửa, bỏ khoảng cuối. Điều kiện 2 đã mở lại kho 0002 có hàng ở bốn bảng, so giá trị, khóa ngoại và chỉ mục. Khôi phục kiểm trong giao dịch N1, ca từ chối so toàn bộ bảng trước và sau, gồm sự kiện và khoảng.
-- **Kiểm** 20 ca có lượt đỏ, dùng đầu nối thử khi thiếu ca dùng. M3 đạt 37/37. Fmt, Clippy, SQLite, hợp đồng, mọi tools/check_*.py và ba lệnh app đạt. cargo test song song trượt một ca nhật ký Tauri ở activity.rs:517. Chạy Tauri tuần tự và các gói còn lại đạt tổng 1.484, bỏ qua 3.
-- **Còn mở** chờ PR TL bổ sung năm khóa lý do vào loi.toml theo duyệt #535. Đang dùng lý do chung. Sau khi gộp, nối khóa, kiểm chính xác từng lỗi kể cả khôi phục và chạy lại bộ kiểm. Chưa nghiệm thu.
-- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
-- **Câu hỏi cho chủ dự án** Danh mục Wiki chưa có nhãn Kỹ năng và Chức vụ. Có giữ mảng rỗng ở các đầu này cho tới khi có mã không?
+- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 7/7 mục phiếu, 1/1 Rust và các quyết định trên PR #535. Đọc thêm mẫu PR, SO_HUU, danh mục nhãn và lỗi để đối chiếu phạm vi và mã. Tra DDL 0001 phần bậc, kỹ năng, mục tiêu, chỉ mục và DDL nền để dựng kho cũ. Tra thứ tự N2, kiểm tính năng M2, chữ ký N1, N6 và bộ thử M4 để dựng dữ liệu.
+- **Đã xong** tạo loại, gieo mẫu, tạo và đọc quan hệ hai chiều, sửa, đổi khoảng, Lưu trữ và khôi phục. Điều kiện 1 đã kiểm giao chung, đếm ID riêng, Chương 40/41, biên chưa biết và bỏ khoảng cuối. Điều kiện 2 đã mở lại kho 0002 có hàng ở bốn bảng, so giá trị, khóa ngoại và chỉ mục sau 0003. Khôi phục kiểm trong giao dịch N1, ca từ chối so toàn bộ bảng gồm sự kiện và khoảng. Đã nối năm khóa từ #553 và kiểm mã, trường, lý do khi tạo, đổi khoảng và khôi phục.
+- **Kiểm** 20 ca có lượt đỏ, dùng đầu nối thử khi thiếu ca dùng. 14 ca đỏ khi bổ sung yêu cầu TL. Bộ kiểm 7/7 đạt gồm fmt, Clippy, cargo test toàn workspace, SQLite và mọi tools/check_*.py. Kiểm hợp đồng và ba lệnh app đạt.
+- **Còn mở** Theo TL 22/12, hoãn «là điều kiện của · cần» và «giữ chức» tới khi Wiki có nhãn Kỹ năng và Chức vụ. Ca 16 kiểm cả hai chưa gieo, «bảo hộ» nối hai Nhân vật, «sở hữu» và «đang giữ» nhận đích Vật phẩm. Theo dõi CI trên PR.
+- **Tiêu hao** 3 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không còn.
