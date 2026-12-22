@@ -399,6 +399,13 @@ use std::collections::BTreeSet;
 #[derive(Default)]
 struct Probe(Mutex<Vec<(Uuid, bool)>>);
 impl RestoreCodec for Probe {
+    fn matches_existing(
+        &self,
+        db: &Connection,
+        row: &Value,
+    ) -> Result<crate::foundation::n1_vault::import::ImportComparison, AppError> {
+        PubPackageCodec.matches_existing(db, row)
+    }
     fn name(&self) -> &str {
         "m09_pub"
     }
@@ -704,4 +711,61 @@ fn mismatched_registry() {
     let (f, _, ch, _) = sample();
     let row = json!({"kind":"pub_target","codec_version":1,"id":ch.0,"story_id":f.story_id.0,"name":"T","platform_code":null,"is_default":1,"created_utc_ms":3});
     assert_eq!(load(&f, &[row]).unwrap_err().code, "db.integrity");
+}
+
+// Nghiệm thu P-M36: quyết định TL 22/12, một đích không con chỉ khác cờ.
+#[test]
+fn single_target_flag_requires_choice_and_keeps_local_default() {
+    let f = Fixture::new();
+    let id = create_target(&f.vault, f.story_id, "T1", 3).unwrap();
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute("UPDATE pub_targets SET is_default=0", [])?;
+            Ok(())
+        })
+        .unwrap();
+    let out = TempDir::new();
+    let p = export(&f, &out);
+    set_default_target(&f.vault, id).unwrap();
+    let mut capture = CodecRegistry::default();
+    capture.register(&PubPackageCodec).unwrap();
+    let mut restore = RestoreCodecRegistry::default();
+    restore.register(&PubPackageCodec).unwrap();
+    let preview = vault_import_preview(&f.vault, &p, &capture, &restore).unwrap();
+    let item = preview.matches.iter().find(|m| m.id == id).unwrap();
+    assert!(!item.can_reuse);
+    assert_eq!(item.conflict.as_ref().unwrap().code, "conflict.state");
+    let err = import_with_pub(&f.vault, &p, &ImportRequest::default()).unwrap_err();
+    assert_eq!(err.code, "conflict.state");
+    let request = ImportRequest {
+        decisions: [(id, ImportDecision::TakeIncoming)].into(),
+        ..Default::default()
+    };
+    let seen = import_with_pub(&f.vault, &p, &request).unwrap();
+    assert_eq!(seen.iter().map(|x| x.0).collect::<Vec<_>>(), [id]);
+    assert_eq!(f.default_target(), Some(id));
+    assert_eq!(
+        count(
+            &f.vault,
+            "SELECT count(*) FROM pub_targets WHERE is_default=1"
+        ),
+        1
+    );
+}
+
+// Nghiệm thu P-M36: phát hiện ngay trong giao dịch khi ghi cờ không có hiệu lực.
+#[test]
+fn import_checks_selected_default_before_returning() {
+    let f = Fixture::new();
+    let id = create_target(&f.vault, f.story_id, "T1", 3).unwrap();
+    let row = json!({"kind":"pub_target","codec_version":1,"id":id,"story_id":f.story_id.0,"name":"Incoming","platform_code":null,"is_default":0,"created_utc_ms":3});
+    let result=f.vault.write(DbFile::Workspace,|tx|{
+ tx.execute_batch("CREATE TEMP TRIGGER skip_default BEFORE UPDATE OF is_default ON pub_targets WHEN NEW.is_default=1 BEGIN SELECT RAISE(IGNORE); END;")?;
+ PubPackageCodec.load_import_with_replacements(tx,&[row],&[id].into(),&ImportLoadContext::default())
+ });
+    assert!(result.is_err());
+    assert_eq!(
+        default_target(&f.vault, f.story_id).unwrap().unwrap().name,
+        "T1"
+    );
 }
