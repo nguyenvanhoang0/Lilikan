@@ -87,7 +87,8 @@ Dùng đúng một từ tiếng Anh cho mỗi khái niệm; khái niệm đã c�
 - **Svelte 5:** dùng runes (`$state`, `$derived`, `$props`); không dùng store cũ cho trạng thái mới.
 - **CSS:** chỉ biến token của `app/src/lib/ui/token/`; không mã màu, cỡ chữ, khoảng cách cứng.
 - **Chữ hiện cho tác giả:** không viết cứng trong thành phần. Gọi `t('<khóa>', { tham_so })` với khóa tiếng Anh theo dạng `<vùng>.<thành phần>.<ý>` (`library.empty.title`, `error.db.busy`); nội dung tiếng Việt ở `app/src/lib/i18n/vi.json`. Không ghép câu bằng cộng chuỗi; câu có số dùng tham số. Hạ tầng `t()` dựng ở P-B02.
-- **Nhiều phiếu cùng thêm khóa** (05/12): giữ một tệp `vi.json`. Mỗi phiếu thêm khóa trong khối tiền tố vùng của mình (`ui.basic.*`, `ui.overlay.*`…), xếp theo thứ tự chữ trong khối, không sửa khối của phiếu khác. Tham số thiếu giá trị thì giữ nguyên `{name}` và cảnh báo trong console ở bản dev.
+- **Chữ của màn mới** (22/12): từ khi P-B62 gộp, màn đăng ký ở `app/src/lib/features/<tên>/` để chữ trong `vi.json` của chính thư mục đó, khóa bắt đầu bằng tên thư mục (gạch nối đổi thành gạch dưới). Khóa trùng giữa hai tệp làm bộ thử đỏ.
+- **Nhiều phiếu cùng thêm khóa** (05/12): phần chữ dùng chung và các màn có trước P-B62 vẫn giữ một tệp `app/src/lib/i18n/vi.json`. Mỗi phiếu thêm khóa trong khối tiền tố vùng của mình (`ui.basic.*`, `ui.overlay.*`…), xếp theo thứ tự chữ trong khối, không sửa khối của phiếu khác. Tham số thiếu giá trị thì giữ nguyên `{name}` và cảnh báo trong console ở bản dev.
 
 ## 6. Mã sinh tự động
 
