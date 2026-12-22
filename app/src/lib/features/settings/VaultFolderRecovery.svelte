@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import type {
-    BackupSample,
+    BackupRecoverySource,
     JobSubmission,
   } from "../../bridge/backup-commands";
   import { newOpId } from "../../bridge/commands";
@@ -19,7 +19,7 @@
   } from "./backup-text";
 
   interface Props {
-    sample: BackupSample;
+    sample: BackupRecoverySource;
     relink: boolean;
     rebuild: boolean;
     pending: boolean;

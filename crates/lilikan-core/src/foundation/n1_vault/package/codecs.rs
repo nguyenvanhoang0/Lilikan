@@ -6,7 +6,7 @@ use rusqlite::Connection;
 use serde_json::Value;
 use uuid::Uuid;
 
-use super::super::import::ImportConflict;
+use super::super::import::{ImportComparison, ImportConflict};
 use super::manifest::{ExternalEndpoint, valid_codec_name};
 use crate::common::error::AppError;
 
@@ -50,8 +50,15 @@ pub trait PackageCodec: Send + Sync {
         selection: &PackageSelection,
     ) -> Result<ModuleRecords, AppError>;
 
-    /// Các trường tham chiếu có kiểu đích. Giá trị có mặt phải trỏ đến bản ghi
-    /// đúng loại trong gói. Gói sai trả `io.unreadable`.
+    /// Trả tên trường UUID và loại cha như `RestoreCodec::import_parent`.
+    /// Chỉ khai cho con của đối tượng mô-đun cần dòng sổ trong gói.
+    fn capture_parent(&self, _record: &Value) -> Option<(&'static str, &'static str)> {
+        None
+    }
+
+    /// Các đường dẫn tham chiếu và kiểu đích. Dùng dấu chấm cho đối tượng lồng,
+    /// `[]` cho từng phần tử mảng, ví dụ `revisions[].doc_id`.
+    /// Lá có giá trị phải trỏ đến bản ghi đúng loại trong gói, sai trả `io.unreadable`.
     fn reference_targets(&self, _record: &Value) -> &'static [(&'static str, &'static str)] {
         &[]
     }
@@ -103,8 +110,9 @@ pub struct ExternalObject {
 pub trait RestoreCodec: Send + Sync {
     fn name(&self) -> &str;
 
-    /// Các trường tham chiếu có kiểu đích. Giá trị có mặt phải trỏ đến bản ghi
-    /// đúng loại trong gói. Gói sai trả `io.unreadable`.
+    /// Các đường dẫn tham chiếu và kiểu đích. Dùng dấu chấm cho đối tượng lồng,
+    /// `[]` cho từng phần tử mảng, ví dụ `revisions[].doc_id`.
+    /// Lá có giá trị phải trỏ đến bản ghi đúng loại trong gói, sai trả `io.unreadable`.
     fn reference_targets(&self, _record: &Value) -> &'static [(&'static str, &'static str)] {
         &[]
     }
@@ -156,6 +164,33 @@ pub trait RestoreCodec: Send + Sync {
         _context: &crate::foundation::n1_vault::import::ImportLoadContext,
     ) -> Result<(), AppError> {
         self.load(workspace, records)
+    }
+
+    /// Nạp cả lô đã ánh xạ trong cùng giao dịch, thay tại chỗ đúng các ID độc lập
+    /// trong `replacements`. Ngữ cảnh con vẫn chỉ quyết định nhóm con cần thay.
+    /// Codec chưa hỗ trợ trả `conflict.state` trước khi ghi bất kỳ dòng nào.
+    fn load_import_with_replacements(
+        &self,
+        _workspace: &rusqlite::Transaction<'_>,
+        _records: &[Value],
+        _replacements: &BTreeSet<Uuid>,
+        _context: &crate::foundation::n1_vault::import::ImportLoadContext,
+    ) -> Result<(), AppError> {
+        Err(AppError::new("conflict.state").with_detail("Codec cannot replace existing records"))
+    }
+
+    /// So bản ghi đã ánh xạ với kho trước khi ghi. Truyền nguyên lỗi đọc kho.
+    /// Mặc định giữ quy ước cũ, chỉ io.unreadable của verify biểu thị khác.
+    fn matches_existing(
+        &self,
+        db: &Connection,
+        record: &Value,
+    ) -> Result<ImportComparison, AppError> {
+        match self.verify(db, std::slice::from_ref(record)) {
+            Ok(()) => Ok(ImportComparison::Same),
+            Err(error) if error.code == "io.unreadable" => Ok(ImportComparison::LegacyDifference),
+            Err(error) => Err(error),
+        }
     }
 
     /// Đọc lại dữ liệu đã nạp. Sai dấu vết hoặc thiếu trường bắt buộc trả `io.unreadable`.

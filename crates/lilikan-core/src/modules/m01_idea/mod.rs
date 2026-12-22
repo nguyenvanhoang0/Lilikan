@@ -24,7 +24,12 @@ mod ideas;
 mod lifecycle;
 mod package;
 mod placement;
+mod review;
 mod search;
+pub use review::{
+    ReviewFilter, ReviewOutcome, ReviewSession, begin_review, close_review, next_card, open_review,
+    rate_card, undo_review,
+};
 mod tags;
 mod uses;
 
@@ -99,7 +104,7 @@ fn require_feature(conn: &Connection, scope_id: Uuid, feature: &str) -> Result<(
         .get(feature)
         .is_some_and(|enabled| enabled.value)
     {
-        return Err(AppError::new("conflict.state").with_detail(feature));
+        return Err(AppError::new("module.off").with_detail(feature));
     }
     Ok(())
 }
@@ -159,6 +164,7 @@ fn require_active_idea(target: &IdeaTarget) -> Result<(), AppError> {
 
 #[derive(Deserialize)]
 struct IdeaCodes {
+    review_action: Vec<String>,
     lifecycle_code: Vec<String>,
     use_code: Vec<String>,
 }

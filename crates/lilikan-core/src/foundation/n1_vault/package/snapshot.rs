@@ -12,7 +12,7 @@ use super::{
     identity::record_uuid,
     manifest::{ExternalEndpoint, asset_path, codec_directory},
 };
-use crate::common::error::AppError;
+use crate::common::error::{AppError, FieldError};
 use crate::foundation::n1_vault::storage::workspace_commit_seq;
 
 mod document_records;
@@ -124,11 +124,20 @@ pub(super) fn collect(
         objects: ids(conn,
             "SELECT object_id FROM objects WHERE owner_scope_id IN ids AND lifecycle <> 'purged_stub'
              UNION SELECT id FROM ids
-             UNION SELECT object_id FROM scope_shared_refs WHERE using_scope_id IN ids",
+             UNION SELECT r.object_id FROM scope_shared_refs r
+                   JOIN objects o ON o.object_id = r.object_id
+                   WHERE r.using_scope_id IN ids AND o.lifecycle <> 'purged_stub'",
             &scopes,
         )?,
         scopes,
     };
+    let purged_shared = ids(
+        conn,
+        "SELECT r.object_id FROM scope_shared_refs r
+         JOIN objects o ON o.object_id = r.object_id
+         WHERE r.using_scope_id IN ids AND o.lifecycle = 'purged_stub'",
+        &selection.scopes,
+    )?;
     if let PackageScope::LibraryItem(id) = scope {
         selection.objects.insert(id);
     }
@@ -185,6 +194,7 @@ pub(super) fn collect(
     selection.objects.extend(documents.iter().copied());
 
     let mut module_ids = BTreeSet::new();
+    let mut parents = BTreeSet::new();
     for (name, codec) in codecs.iter() {
         let mut captured = codec.capture(conn, &selection)?;
         assets.extend(captured.asset_ids);
@@ -199,6 +209,11 @@ pub(super) fn collect(
                 {
                     module_ids.insert((kind.to_owned(), id));
                 }
+                if let Some((field, kind)) = codec.capture_parent(record)
+                    && let Some(id) = record_uuid(record, field)
+                {
+                    parents.insert((kind, id));
+                }
                 record.sort_all_objects();
             }
             captured.records.sort_by_cached_key(Value::to_string);
@@ -206,11 +221,33 @@ pub(super) fn collect(
         }
     }
 
-    verify_module_objects(conn, &selection.objects, &module_ids)?;
+    verify_module_objects(conn, &selection.objects, &home_scopes, &module_ids, codecs)?;
     collect_documents(conn, &documents, &home_scopes, history, &mut snapshot)?;
-    if matches!(scope, PackageScope::Library | PackageScope::Story(_)) {
-        collect_archive(conn, &selection.objects, &mut snapshot)?;
-    }
+    let archive_members = if matches!(scope, PackageScope::Library | PackageScope::Story(_)) {
+        collect_archive(
+            conn,
+            &selection.objects,
+            &module_ids,
+            &parents,
+            &mut snapshot,
+        )?
+    } else {
+        BTreeSet::new()
+    };
+    let missing_stubs: BTreeSet<_> = purged_shared
+        .difference(&archive_members)
+        .copied()
+        .collect();
+    snapshot.select(
+        conn,
+        CORE,
+        "object",
+        &missing_stubs,
+        "SELECT object_id, kind AS object_kind, owner_part, owner_scope_id, lifecycle,
+                NULL AS archive_op_id, 'outside_package' AS presence,
+                created_utc_ms, updated_utc_ms
+         FROM objects WHERE object_id IN ids ORDER BY object_id",
+    )?;
     let mut asset_targets = selection.objects;
     asset_targets.extend(documents);
     assets.extend(ids(
@@ -244,6 +281,21 @@ pub(super) fn collect(
         );
     }
     collect_assets(conn, &assets, &mut snapshot)?;
+    let mut provenance_targets = asset_targets.clone();
+    provenance_targets.extend(assets.iter().copied());
+    snapshot.select(
+        conn,
+        REFERENCES,
+        "provenance",
+        &provenance_targets,
+        "SELECT p.provenance_id AS id, p.dest_object_id, p.source_object_id, p.source_kind,
+                p.source_vault_id, p.source_revision_id, p.operation_kind, p.operation_id,
+                p.recorded_utc_ms
+         FROM provenance p
+         JOIN objects o ON o.object_id = p.dest_object_id
+         WHERE p.dest_object_id IN ids AND o.lifecycle <> 'purged_stub'
+         ORDER BY p.recorded_utc_ms, p.provenance_id",
+    )?;
     collect_external_endpoints(&mut snapshot, &asset_targets)?;
     Ok(snapshot)
 }
@@ -251,13 +303,41 @@ pub(super) fn collect(
 fn collect_archive(
     conn: &Connection,
     selected: &BTreeSet<Uuid>,
+    captured: &BTreeSet<(String, Uuid)>,
+    parents: &BTreeSet<(&str, Uuid)>,
     snapshot: &mut Snapshot,
-) -> Result<(), AppError> {
+) -> Result<BTreeSet<Uuid>, AppError> {
+    // Chỉ mở rộng đầu vào gom nhóm. Không đổi lựa chọn của codec, ảnh hay Dùng chung.
+    let mut archived = selected.clone();
+    let mut ledger_ids = BTreeSet::new();
+    if !captured.is_empty() {
+        let keys = captured.iter().map(|(_, id)| *id).collect();
+        let mut query = conn.prepare(
+            "SELECT object_id, kind, lifecycle FROM objects
+             WHERE object_id IN (SELECT unhex(value) FROM json_each(?1))
+             AND presence='present' AND lifecycle IN ('archived','active')",
+        )?;
+        let mut rows = query.query([uuid_list(&keys)])?;
+        while let Some(row) = rows.next()? {
+            let id = Uuid::from_bytes(row.get(0)?);
+            let kind: String = row.get(1)?;
+            let is_parent = parents.contains(&(kind.as_str(), id));
+            // Revision và đối tượng khác loại có thể dùng chung UUID.
+            if !captured.contains(&(kind, id)) {
+                continue;
+            }
+            if row.get::<_, String>(2)? == "archived" {
+                archived.insert(id);
+            } else if is_parent {
+                ledger_ids.insert(id);
+            }
+        }
+    }
     // Một thao tác đang giữ đối tượng trong Lưu trữ cần đủ gốc và cả nhóm để khôi phục.
     let operations = ids(
         conn,
         "SELECT DISTINCT archive_op_id FROM objects WHERE object_id IN ids AND lifecycle='archived'",
-        selected,
+        &archived,
     )?;
     let members = ids(
         conn,
@@ -276,34 +356,86 @@ fn collect_archive(
     ] {
         snapshot.select(conn, REFERENCES, kind, &operations, query)?;
     }
-    snapshot.select(conn, CORE, "object", &members,
+    ledger_ids.extend(&members);
+    snapshot.select(conn, CORE, "object", &ledger_ids,
         "SELECT object_id, kind AS object_kind, owner_part, owner_scope_id, lifecycle, archive_op_id,
                 presence, created_utc_ms, updated_utc_ms FROM objects WHERE object_id IN ids ORDER BY object_id")?;
-    Ok(())
+    Ok(members)
 }
 
 fn verify_module_objects(
     conn: &Connection,
     selected: &BTreeSet<Uuid>,
+    scopes: &BTreeSet<Uuid>,
     captured: &BTreeSet<(String, Uuid)>,
+    codecs: &CodecRegistry<'_>,
 ) -> Result<(), AppError> {
+    // Gom theo owner_part và sắp tên ổn định để không phụ thuộc thứ tự ID đối tượng.
     let required = records(
         conn,
         "object",
-        "SELECT object_id, kind AS object_kind FROM objects WHERE object_id IN ids AND presence='present'
-         AND lifecycle <> 'purged_stub' AND owner_part GLOB 'm[0-9][0-9]_*'",
+        "SELECT object_id, kind AS object_kind, owner_part FROM objects
+         WHERE object_id IN ids AND presence='present'
+           AND lifecycle <> 'purged_stub' AND owner_part GLOB 'm[0-9][0-9]_*'
+         ORDER BY owner_part, object_id",
         &uuid_list(selected),
     )?;
+    let mut missing = BTreeMap::new();
+    let mut first_missing_id = None;
     for row in &required {
         let id = record_uuid(row, "object_id")
             .ok_or_else(|| AppError::new("db.integrity").with_detail("Missing object ID"))?;
         let kind = row["object_kind"]
             .as_str()
             .ok_or_else(|| AppError::new("db.integrity").with_detail("Missing object kind"))?;
+        let owner_part = row["owner_part"]
+            .as_str()
+            .ok_or_else(|| AppError::new("db.integrity").with_detail("Missing owner part"))?;
         if !captured.contains(&(kind.to_owned(), id)) {
-            return Err(AppError::new("io.unreadable")
-                .with_detail(format!("Missing module exchange record for {id}")));
+            first_missing_id.get_or_insert(id);
+            let reason_key = if codecs.get(owner_part).is_some() {
+                "missing_record"
+            } else {
+                "missing_codec"
+            };
+            missing.entry(owner_part.to_owned()).or_insert(reason_key);
         }
+    }
+    // tr_sources không có dòng riêng trong objects nên kiểm thẳng theo phạm vi gói.
+    if codecs.get("m10_tr").is_none() {
+        let missing_binding: Option<[u8; 16]> = conn
+            .query_row(
+                "SELECT ts.source_binding_id
+                 FROM tr_sources ts
+                 JOIN contexts c ON c.context_id = ts.context_id
+                 WHERE ts.translated_doc_id IN (SELECT unhex(value) FROM json_each(?1))
+                   AND c.scope_id IN (SELECT unhex(value) FROM json_each(?2))
+                 ORDER BY ts.source_binding_id
+                 LIMIT 1",
+                rusqlite::params![uuid_list(selected), uuid_list(scopes)],
+                |row| row.get(0),
+            )
+            .optional()?;
+        if let Some(id) = missing_binding {
+            first_missing_id.get_or_insert(Uuid::from_bytes(id));
+            missing
+                .entry("m10_tr".to_owned())
+                .or_insert("missing_codec");
+        }
+    }
+    if let Some(id) = first_missing_id {
+        let mut error = AppError::new("io.unreadable")
+            .with_detail(format!("Missing module exchange record for {id}"));
+        error.fields = Some(
+            missing
+                .into_iter()
+                .map(|(field, reason_key)| FieldError {
+                    field,
+                    reason_key: reason_key.to_owned(),
+                })
+                .collect(),
+        );
+        return Err(error);
     }
     Ok(())
 }

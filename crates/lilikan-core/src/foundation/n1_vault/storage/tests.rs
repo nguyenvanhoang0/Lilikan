@@ -29,6 +29,9 @@ const WORKSPACE_SAMPLE: &str = include_str!(concat!(
     "/../../docs/phat-trien/sqlite/du_lieu_mau/workspace.sql"
 ));
 
+// P-M29 và P-B44 thêm hai migration M8 vào bảy migration trước đó.
+const JOURNAL_MIGRATION_COUNT: i64 = 9;
+
 // Đối chiếu sổ với tệp SQL trên đĩa thay vì lấy số đếm từ bộ chạy migration.
 static WORKSPACE_MIGRATIONS: LazyLock<Vec<(String, i64, String)>> = LazyLock::new(|| {
     let root = Path::new(concat!(
@@ -337,7 +340,10 @@ fn creates_workspace_files_and_loads_sample_data() {
                 assert_eq!(wal, "wal");
                 match file {
                     DbFile::Workspace => assert_workspace_schema(conn),
-                    DbFile::Journal => assert_database_schema(conn, file, 17, 6),
+                    DbFile::Journal => {
+                        // P-C20 thêm bảng tổng phiên theo phạm vi.
+                        assert_database_schema(conn, file, 17 + 1, JOURNAL_MIGRATION_COUNT)
+                    }
                     DbFile::Index => assert_database_schema(conn, file, 3, 1),
                     _ => unreachable!("Only the vault databases are checked here"),
                 }
@@ -466,7 +472,7 @@ fn resumes_after_third_file_migration_fails() {
                     row.get(0)
                 })
                 .unwrap();
-            assert_eq!(count, 6, "{file:?}");
+            assert_eq!(count, JOURNAL_MIGRATION_COUNT, "{file:?}");
         }
         // Đánh dấu các mục đã ghi để kiểm lần mở sau giữ nguyên sổ.
         conn.execute("UPDATE schema_migrations SET applied_utc_ms = 0", [])
@@ -495,7 +501,11 @@ fn resumes_after_third_file_migration_fails() {
     let workspace_count = WORKSPACE_MIGRATIONS.len() as i64;
     for (file, expected_count, previous_count) in [
         (DbFile::Workspace, workspace_count, workspace_count),
-        (DbFile::Journal, 6, 6),
+        (
+            DbFile::Journal,
+            JOURNAL_MIGRATION_COUNT,
+            JOURNAL_MIGRATION_COUNT,
+        ),
         (DbFile::Index, 1, 0),
     ] {
         let counts: (i64, i64) = vault

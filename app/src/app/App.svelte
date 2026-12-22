@@ -5,9 +5,15 @@
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
   import type { BackupSample } from "../lib/bridge/backup-commands";
+  import { isTauri } from "../lib/bridge/runtime";
+  import { tauriBackup } from "../lib/bridge/tauri-backup";
   import SettingsPage from "../lib/features/settings/SettingsPage.svelte";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
-  import type { SearchCommands, SearchHint } from "../lib/bridge/search";
+  import type {
+    SearchCommands,
+    SearchHint,
+    SearchOpenTarget,
+  } from "../lib/bridge/search";
   import SearchPage from "../lib/features/search/SearchPage.svelte";
   import { initialSearch } from "../lib/features/search/results";
   import { pickVaultFolder } from "../lib/bridge/vault";
@@ -67,14 +73,21 @@
     commands: WritingCommands;
     searchCommands: SearchCommands | null;
     backupSample?: BackupSample;
+    pickExportFolder?: () => Promise<string | null>;
     // `location.hash` lúc mở app; sau đó tuyến đổi theo sự kiện hashchange.
     initialHash: string;
     // Ba nút và tiêu đề của dải khung riêng (P-B23).
     frame: WindowFrame;
   }
 
-  let { commands, searchCommands, backupSample, initialHash, frame }: Props =
-    $props();
+  let {
+    commands,
+    searchCommands,
+    backupSample,
+    pickExportFolder,
+    initialHash,
+    frame,
+  }: Props = $props();
 
   const shelfAdapter = libraryAdapter(untrack(() => commands));
   let shelfLoad = 0;
@@ -131,6 +144,18 @@
   let vaultTargets = $state<VaultLastGetRes | null>(null);
   let workspaceOpened = $state(false);
   let vaultFolder = $state<string | null>(null);
+  let folderAvailable = $state(true);
+  // Trong Tauri dùng cầu thật cho màn Cài đặt › Dữ liệu; giữ VaultGate trên cầu mẫu vì biên nhận relink/rebuild chưa trả vault_folder.
+  const settingsBackup = untrack(
+    () =>
+      backupSample ??
+      (isTauri()
+        ? tauriBackup({
+            folder: () => vaultFolder,
+            folderAvailable: () => folderAvailable,
+          })
+        : undefined),
+  );
   let settingsReturn = $state.raw<Route>({ page: "library" });
   let settingsReturnLabel = $state(t("settings.page.return_library"));
   const vaultGate = $derived(
@@ -148,6 +173,7 @@
   let searchPreferences = $state(initialSearch());
   let searchReturn = $state<Route>({ page: "library" });
   let searchHint = $state<SearchHint>({});
+  let searchOpening = $state.raw<SearchOpenTarget | null>(null);
   let lastStudio = $state<Extract<Route, { page: "studio" }> | null>(
     untrack(() => (route.page === "studio" ? route : null)),
   );
@@ -203,6 +229,31 @@
 
   function openDoc(target: DocTarget) {
     navigate({ page: "studio", target });
+  }
+
+  function openSearchResult(opening: SearchOpenTarget) {
+    if (route.page !== "search" || isWindowClosing()) return;
+    searchOpening = opening;
+    openDoc(opening.target);
+  }
+
+  async function openMainFromSnapshot() {
+    const opening = searchOpening;
+    const adapter = searchCommands;
+    if (!opening?.snapshot || !adapter || isWindowClosing()) return;
+    const { target, open } = await adapter.searchTargetResolve({
+      hit: opening.hit,
+      version: "main_tip",
+    });
+    if (
+      searchOpening !== opening ||
+      route.page !== "studio" ||
+      isWindowClosing()
+    )
+      return;
+    if (!open) return target.status;
+    searchOpening = open;
+    routeVersion += 1;
   }
 
   const startupScreens: StartupScreen[] = [];
@@ -269,12 +320,19 @@
       !(route.page === "settings" && settingsReturn.page === "search")
     ) {
       searchReturn = lastStudio ?? route;
+      searchPreferences.preferCurrentDraft = route.page === "studio";
       if (route.page === "studio") searchHint = { target: route.target };
       else if (route.page === "volume")
         searchHint = { storyId: route.storyId, volumeId: route.volumeId };
       else if (route.page === "story") searchHint = { storyId: route.storyId };
       else if (lastStudio) searchHint = { target: lastStudio.target };
     }
+    if (
+      next.page !== "studio" ||
+      next.target.context_id !== searchOpening?.target.context_id ||
+      next.target.doc_id !== searchOpening.target.doc_id
+    )
+      searchOpening = null;
     if (next.page === "studio") lastStudio = next;
     route = next;
     routeVersion += 1;
@@ -391,10 +449,10 @@
       }
       workspaceOpened = true;
       vaultFolder = opened.vault_status.vault_folder;
-      if (
-        !opened.vault_status.folder_exists ||
-        opened.vault_status.folder_state === "missing"
-      ) {
+      folderAvailable =
+        opened.vault_status.folder_exists &&
+        opened.vault_status.folder_state !== "missing";
+      if (!folderAvailable) {
         await showVaultGate("missing", action);
         return;
       }
@@ -530,7 +588,7 @@
       {#if !inSettings}{@render page()}{/if}
       <SettingsPage
         active={inSettings}
-        sample={backupSample}
+        sample={settingsBackup}
         {vaultFolder}
         returnLabel={settingsReturnLabel}
         onreturn={() => navigate(settingsReturn)}
@@ -621,13 +679,17 @@
       bind:preferences={searchPreferences}
       hint={searchHint}
       onback={() => navigate(searchReturn)}
+      onopen={openSearchResult}
     />
   {:else if route.page === "studio"}
     {#key routeVersion}
       <StudioPage
         {commands}
+        pickExportFolder={pickExportFolder ?? pickVaultFolder}
         target={route.target}
         resume={startupResume}
+        {searchOpening}
+        onopenmain={openMainFromSnapshot}
         {libraryHref}
         {notice}
         onacknowledge={dismissNotice}

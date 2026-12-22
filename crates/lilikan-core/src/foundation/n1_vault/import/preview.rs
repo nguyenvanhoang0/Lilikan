@@ -1,13 +1,19 @@
 //! Đối chiếu gói đã kiểm với đúng một giao dịch đọc của Workspace.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use rusqlite::{Connection, OptionalExtension, Row};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use super::{ImportLocalState, ImportMatch, ImportPreview, RestoreCodecRegistry};
+use super::{
+    ImportLocalState, ImportMatch, ImportPreview, RestoreCodecRegistry,
+    apply::accepted_heads,
+    parents::{self, PreviewGroups, child_conflict},
+    reconcile::{ImportRows, Reconciliation},
+    records::CompareRows,
+};
 use crate::{
     common::error::AppError,
     foundation::n1_vault::{
@@ -15,7 +21,7 @@ use crate::{
         package::{
             ExternalEndpoint, VerifiedPackage,
             identity::{OBJECTS, namespace, object_kinds, record_uuid},
-            objects::local_module_object,
+            objects::{live_ledger_record, local_module_object},
         },
         storage::{DbFile, Vault},
     },
@@ -24,19 +30,21 @@ use crate::{
 pub(super) fn compare(
     vault: &Vault,
     mut package: VerifiedPackage,
+    manifest_digest: &[u8; 32],
     restore: &RestoreCodecRegistry<'_>,
 ) -> Result<ImportPreview, AppError> {
     vault.read(DbFile::Workspace, |db| {
-        let missing_endpoints = missing_endpoints(db, package.manifest.external_endpoints)?;
-        let matches = matches(db, &package.records)?;
+        let missing_endpoints =
+            missing_endpoints(db, package.manifest.external_endpoints, &package.records)?;
+        let mut matches = matches(db, &package.records)?;
         let purged = matches
             .iter()
             .filter(|item| item.local_state == Some(ImportLocalState::Purged))
             .map(|item| (item.kind.as_str(), item.id))
             .collect::<BTreeSet<_>>();
         let mut conflicts = Vec::new();
-        let source = super::parents::source_kinds(&package.records);
-        let mut child_groups = super::parents::PreviewGroups::default();
+        let source = parents::source_kinds(&package.records);
+        let mut child_groups = PreviewGroups::default();
         let mut module_groups = Vec::new();
         for (name, ranges) in package.module_ranges {
             let codec = restore
@@ -44,26 +52,68 @@ pub(super) fn compare(
                 .ok_or_else(|| super::apply::conflict(format!("Restore codec missing: {name}")))?;
             for range in &ranges {
                 for record in &package.records[range.clone()] {
-                    if let Some(parent) = super::parents::declared_parent(codec, record, &source)? {
+                    if let Some(parent) = parents::declared_parent(codec, record, &source)? {
                         child_groups.add(parent, &name, record)?;
                     }
                 }
             }
-            module_groups.push((codec, ranges));
+            module_groups.push((name, codec, ranges));
         }
-        for (codec, ranges) in module_groups {
+        let mut modules = BTreeMap::new();
+        for (name, codec, ranges) in module_groups {
             // Đã ghép UUID xong, chuyển từng nhóm sang codec mà không sao chép JSON.
             let mut records = Vec::new();
             for range in ranges {
                 for record in &mut package.records[range] {
                     let key = record["kind"].as_str().zip(record_uuid(record, "id"));
-                    if key.is_none_or(|key| !purged.contains(&key)) {
-                        records.push(record.take());
+                    let include = key.is_none_or(|key| !purged.contains(&key));
+                    let record = record.take();
+                    if include {
+                        records.push(record);
                     }
                 }
             }
             if !records.is_empty() {
                 conflicts.extend(codec.check_conflicts(db, &records)?);
+                modules.insert(name, records);
+            }
+        }
+        let child_groups = child_groups.finish();
+        if !modules.is_empty() {
+            package.records.retain(|record| !record.is_null());
+            let source = ImportRows {
+                core: &package.records,
+                modules: &modules,
+            };
+            let mut probe = CompareRows::default();
+            let accepted = accepted_heads(db, package.manifest.package_id, manifest_digest)?;
+            let mut plan = Reconciliation::inspect(
+                db,
+                source,
+                &BTreeMap::new(),
+                &mut probe,
+                &accepted,
+                restore,
+                &|id, _| id,
+            )?;
+            plan.compare_modules(db, source, restore, |_, _| false)?;
+            let groups = plan.compare_child_groups(db, &mut probe, source, restore, |_| None)?;
+            for item in &mut matches {
+                if item.local_state == Some(ImportLocalState::Present)
+                    && plan.module_comparison(item.id) == Some(super::ImportComparison::Different)
+                {
+                    item.can_reuse = false;
+                    item.conflict = Some(parents::module_conflict(item.id));
+                    continue;
+                }
+                let Some((&parent, &same)) = groups.get_key_value(&(item.kind.as_str(), item.id))
+                else {
+                    continue;
+                };
+                if !same {
+                    item.can_reuse = false;
+                    item.conflict = Some(child_conflict(parent));
+                }
             }
         }
         Ok(ImportPreview {
@@ -72,7 +122,7 @@ pub(super) fn compare(
             snapshot_commit_seq: package.manifest.snapshot_commit_seq,
             missing_endpoints,
             matches,
-            child_groups: child_groups.finish(),
+            child_groups,
             unsupported_codecs: package.unsupported_codecs,
         })
     })
@@ -81,15 +131,69 @@ pub(super) fn compare(
 fn missing_endpoints(
     db: &Connection,
     endpoints: Vec<ExternalEndpoint>,
+    records: &[Value],
 ) -> Result<Vec<ExternalEndpoint>, AppError> {
     let mut missing = Vec::new();
+    let mut seen = BTreeSet::new();
     for endpoint in endpoints {
+        if !seen.insert((endpoint.id, endpoint.kind.clone())) {
+            continue;
+        }
         let present = read_object(db, endpoint.id)?.is_some_and(|object| {
             object.kind == endpoint.kind && object.import_state() == Some(ImportLocalState::Present)
         });
         if !present {
             missing.push(endpoint);
         }
+    }
+    let ledger_kinds = object_kinds(records.iter());
+    let mut live_in_package = BTreeSet::new();
+    for record in records {
+        if live_ledger_record(record)
+            && let (Some(kind), Some(id)) = (
+                record["object_kind"].as_str(),
+                record_uuid(record, "object_id"),
+            )
+        {
+            live_in_package.insert((id, kind));
+        } else if let Some(kind) = record["kind"].as_str()
+            && kind != OBJECTS
+            && kind != "scope"
+            && namespace(kind, &ledger_kinds) == OBJECTS
+            && let Some(id) = record_uuid(record, "id")
+        {
+            live_in_package.insert((id, kind));
+        }
+    }
+    for record in records
+        .iter()
+        .filter(|record| record["kind"] == "scope_shared_ref")
+    {
+        let (Some(id), Some(kind)) = (
+            record_uuid(record, "object_id"),
+            record["object_kind"].as_str(),
+        ) else {
+            continue;
+        };
+        let local_state = read_object(db, id)?.and_then(|object| {
+            (object.kind == kind)
+                .then(|| object.import_state())
+                .flatten()
+        });
+        if local_state == Some(ImportLocalState::Present) {
+            continue;
+        }
+        if local_state != Some(ImportLocalState::Purged) && live_in_package.contains(&(id, kind)) {
+            continue;
+        }
+        if !seen.insert((id, kind.to_owned())) {
+            continue;
+        }
+        missing.push(ExternalEndpoint {
+            id,
+            kind: kind.to_owned(),
+            reason: "Endpoint is outside the selected scope".to_owned(),
+        });
     }
     Ok(missing)
 }

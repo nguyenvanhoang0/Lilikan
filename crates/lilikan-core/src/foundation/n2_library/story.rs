@@ -102,6 +102,7 @@ pub enum ShelfSort {
 pub struct LibShelfListRes {
     pub stories: Vec<Story>,
     pub total_stories: i64,
+    pub library_context_id: Option<ContextId>,
 }
 
 /// Mở lại Truyện còn trống, hoặc tạo Truyện và chụp mặc định Thư viện trong một giao dịch.
@@ -222,7 +223,7 @@ pub fn lib_shelf_list(vault: &Vault, req: LibShelfListReq) -> Result<LibShelfLis
     })
 }
 
-const STORY_SELECT: &str =
+pub(super) const STORY_SELECT: &str =
     "SELECT s.story_id, s.title, s.description, s.cover_asset_id, s.created_utc_ms, s.updated_utc_ms
      FROM stories s";
 
@@ -288,9 +289,18 @@ fn shelf_page(
         .skip(usize::try_from(offset).unwrap_or(usize::MAX))
         .take(usize::try_from(limit).unwrap_or(usize::MAX))
         .collect();
+    // Kho cũ chưa có phạm vi Thư viện trả rỗng như các phép đọc theo scope.
+    let library_context_id = conn
+        .query_row(
+            "SELECT context_id FROM contexts WHERE context_kind = 'library'",
+            [],
+            |row| row.get(0).map(ContextId::from_bytes),
+        )
+        .optional()?;
     Ok(LibShelfListRes {
         stories,
         total_stories,
+        library_context_id,
     })
 }
 
@@ -387,7 +397,7 @@ fn title_sort_key(title: &str) -> (Vec<u32>, Vec<usize>, Vec<bool>) {
     (letters, tones, case)
 }
 
-fn read_story(row: &Row<'_>) -> rusqlite::Result<Story> {
+pub(super) fn read_story(row: &Row<'_>) -> rusqlite::Result<Story> {
     Ok(Story {
         story_id: StoryId::from_bytes(row.get(0)?),
         title: row.get(1)?,

@@ -8,9 +8,10 @@ use std::{
 };
 
 use lilikan_core::{
-    common::{UtcMs, error::AppError},
+    common::{UtcMs, error::AppError, id::LibraryId},
     foundation::{
         n1_vault::storage::Vault,
+        n2_library::library_scope_id,
         n3_editor::{DocTarget, Editor},
         n6_framework::diagnostics::{Recorder, RunOutcome, previous_run_outcome},
     },
@@ -31,6 +32,7 @@ pub(crate) struct EditGrant {
 
 /// Kho đã mở và dịch vụ soạn thảo dùng chung cho các cửa sổ của tiến trình (MHT-05).
 pub(crate) struct Session {
+    library_id: Option<LibraryId>,
     pub(crate) vault_id: Option<Uuid>,
     pub(crate) vault: Vault,
     pub(crate) editor: Editor,
@@ -40,6 +42,15 @@ pub(crate) struct Session {
 }
 
 impl Session {
+    // Kho trống có thể chỉ được N2 tạo Thư viện khi tạo Truyện đầu tiên.
+    pub(crate) fn library_id(&self) -> Result<LibraryId, AppError> {
+        if let Some(id) = self.library_id {
+            return Ok(id);
+        }
+        library_scope_id(&self.vault)?
+            .ok_or_else(|| AppError::new("notfound.object").with_detail("Library scope not found"))
+    }
+
     pub(crate) fn lock_grant(&self) -> Result<MutexGuard<'_, Option<EditGrant>>, AppError> {
         self.edit_grant
             .lock()
@@ -51,6 +62,11 @@ impl Session {
 pub(crate) struct AppState {
     data_directory: PathBuf,
     pick_folder: FolderPicker,
+    pick_zip: FolderPicker,
+    pub(crate) jobs: crate::jobs::Jobs,
+    #[cfg(test)]
+    pub(crate) backup_codec:
+        Option<Arc<dyn lilikan_core::foundation::n1_vault::package::PackageCodec>>,
     session: Mutex<Option<Arc<Session>>>,
     /// Đích đã biết của lượt mở kho gần nhất, kể cả khi lượt đó trả lỗi.
     pub(crate) last_vault_attempt: Mutex<Option<String>>,
@@ -71,6 +87,10 @@ impl AppState {
         Self {
             data_directory,
             pick_folder,
+            pick_zip: Box::new(|| None),
+            jobs: crate::jobs::Jobs::default(),
+            #[cfg(test)]
+            backup_codec: None,
             session: Mutex::new(None),
             last_vault_attempt: Mutex::new(None),
             recorder: Mutex::new(recorder),
@@ -87,6 +107,25 @@ impl AppState {
 
     pub(crate) fn pick_folder(&self) -> Option<PathBuf> {
         (self.pick_folder)()
+    }
+
+    /// Gắn hộp chọn ZIP của hệ điều hành khi khởi động ứng dụng.
+    pub(crate) fn with_zip_picker(mut self, pick_zip: FolderPicker) -> Self {
+        self.pick_zip = pick_zip;
+        self
+    }
+
+    /// Chọn một gói ZIP hoặc trả rỗng khi tác giả hủy.
+    pub(crate) fn pick_zip(&self) -> Option<PathBuf> {
+        (self.pick_zip)()
+    }
+
+    /// Kho hiện tại để đọc việc đã lưu, kể cả khi chưa có phiên đang mở.
+    pub(crate) fn current_vault(&self) -> Result<Option<Vault>, AppError> {
+        Ok(self
+            .lock_session()?
+            .as_ref()
+            .map(|session| session.vault.clone()))
     }
 
     /// Phiên đang mở. Lệnh gọi trước `vault_open` nhận `conflict.state`.
@@ -109,6 +148,7 @@ impl AppState {
             .as_ref()
             .is_none_or(|current| current.vault_id != vault_id)
         {
+            let library_id = library_scope_id(&vault)?;
             // Đóng nhật ký của kho cũ trước khi mở nhật ký của kho mới.
             if let Some(journal) = session.take().as_ref().and_then(|old| old.journal.as_ref()) {
                 journal.close();
@@ -118,6 +158,7 @@ impl AppState {
                 .journal_timing
                 .and_then(|timing| Journal::start(&editor, &vault, self.clock, timing));
             *session = Some(Arc::new(Session {
+                library_id,
                 vault_id,
                 editor,
                 vault,

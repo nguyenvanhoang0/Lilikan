@@ -18,6 +18,7 @@ import { ERROR_CODE, ERROR_RETRY, KIND } from "../types/gen/codes";
 import type { ContextId } from "../types/gen/ContextId";
 import type { DocId } from "../types/gen/DocId";
 import type { DocTarget } from "../types/gen/DocTarget";
+import type { FieldError } from "../types/gen/FieldError";
 import type { LibChapterCreateRes } from "../types/gen/LibChapterCreateRes";
 import type { LibStoryCreateRes } from "../types/gen/LibStoryCreateRes";
 import type { ResumePoint } from "../types/gen/ResumePoint";
@@ -46,6 +47,7 @@ interface SampleStory {
 
 interface SampleChapter extends Chapter {
   story_id: StoryId;
+  archived?: boolean;
 }
 
 interface SampleDoc {
@@ -53,6 +55,8 @@ interface SampleDoc {
   version_id: string;
   revision_id: string;
   content: JsonValue;
+  title?: string;
+  archived?: boolean;
   // Bản mẫu cũ chưa biết lịch sử nên chỉ mở lại khi cờ này xác nhận còn trống.
   blank_history?: boolean;
 }
@@ -74,6 +78,7 @@ export interface SampleOptions {
   readonly empty: boolean;
   readonly backup?: BackupSampleOptions;
   readonly failLibraryWith: ErrorCode | null;
+  readonly exportConflict?: boolean;
 }
 
 function appError(code: ErrorCode, detail: string | null = null): AppError {
@@ -215,6 +220,7 @@ export function sampleOptionsFor(search: string): SampleOptions {
   return {
     empty: params.get("sample") === "empty",
     backup: backupSampleOptions(params),
+    exportConflict: params.get("export-conflict") === "1",
     failLibraryWith:
       params.get("sample") === "error"
         ? code !== null && Object.hasOwn(ERROR_CODE, code)
@@ -236,7 +242,9 @@ interface SampleFault {
   readonly hold?: boolean;
   readonly after?: boolean;
   readonly reasonKey?: string;
+  readonly fields?: FieldError[];
   readonly detail?: string;
+  readonly receipt?: JsonValue | null;
 }
 
 interface SampleCallKey {
@@ -297,11 +305,23 @@ async function viaHook(
     });
   }
   try {
-    if (fault?.code === undefined) return await run(req);
+    if (fault?.code === undefined) {
+      const result = await run(req);
+      if (
+        fault?.receipt !== undefined &&
+        result !== null &&
+        typeof result === "object" &&
+        "receipt" in result
+      ) {
+        return { ...result, receipt: fault.receipt };
+      }
+      return result;
+    }
     if (fault.after) await run(req);
     const error = appError(fault.code);
     if (fault.detail !== undefined) error.detail = fault.detail;
-    if (fault.reasonKey !== undefined)
+    if (fault.fields !== undefined) error.fields = fault.fields;
+    else if (fault.reasonKey !== undefined)
       error.fields = [{ field: "destination", reason_key: fault.reasonKey }];
     return await rejectWith(error);
   } finally {
@@ -309,10 +329,62 @@ async function viaHook(
   }
 }
 
+// Bản mẫu dev chỉ ghép tiêu đề và chữ thô từ các khối để minh họa (không chuyển đổi Markdown).
+function sampleText(content: JsonValue): string {
+  if (typeof content !== "object" || content === null || Array.isArray(content))
+    return "";
+  const blocks = content.content;
+  if (!Array.isArray(blocks)) return "";
+  return blocks
+    .map((block) => {
+      if (typeof block !== "object" || block === null || Array.isArray(block))
+        return "";
+      if (block.type === "sceneBreak") return "* * *";
+      const children = block.content;
+      if (!Array.isArray(children)) return "";
+      return children
+        .map((node) => {
+          if (typeof node !== "object" || node === null || Array.isArray(node))
+            return "";
+          if (node.type === "hardBreak") return "\n";
+          return typeof node.text === "string" ? node.text : "";
+        })
+        .join("");
+    })
+    .join("\n\n");
+}
+
+function sampleExportFileName(title: string): string {
+  const cleaned = Array.from(title)
+    .filter((ch) => {
+      const code = ch.charCodeAt(0);
+      return code >= 0x20 && code !== 0x7f && !'\\/:*?"<>|'.includes(ch);
+    })
+    .join("")
+    .trimStart()
+    .replace(/[.\s]+$/u, "");
+  const stem = (cleaned || "Chương").slice(0, 60).replace(/[.\s]+$/u, "");
+  return `001-${stem || "Chương"}.md`;
+}
+
+interface SampleExportJob {
+  phase: "queued" | "running" | "done" | "failed" | "cancelled";
+  item_count: number;
+  receipt: { file_name: string } | null;
+  error: AppError | null;
+  polls: number;
+  conflict: boolean;
+  singleChapter: boolean;
+  fileName: string;
+}
+
 export function sampleCommands(
   storage: Storage,
   options: SampleOptions,
-): WritingCommands & { backup: BackupSample } {
+): WritingCommands & {
+  backup: BackupSample;
+  pickExportFolder: () => Promise<string | null>;
+} {
   const stored = storage.getItem(STORAGE_KEY);
   const state: SampleState =
     stored === null
@@ -399,6 +471,13 @@ export function sampleCommands(
           folder_exists: backup.folderAvailable(),
         }
       : null;
+  const exportJobs = new Map<string, SampleExportJob>();
+  const pickExportFolder = (): Promise<string | null> =>
+    viaHook("vaultFolderPick", {}, () =>
+      Promise.resolve(
+        options.backup?.picker === "cancel" ? null : "D:\\Xuất\\Chương",
+      ),
+    ) as Promise<string | null>;
   const commands: WritingCommands = {
     vaultLastGet: () =>
       Promise.resolve({
@@ -457,6 +536,7 @@ export function sampleCommands(
         return {
           stories: stories.slice(offset, end),
           total_stories: stories.length,
+          library_context_id: SAMPLE_WORKSPACE.library_context_id,
         };
       }),
     libStoryGet: (req) =>
@@ -485,6 +565,7 @@ export function sampleCommands(
         const chapters = state.chapters
           .filter(
             (chapter) =>
+              chapter.archived !== true &&
               chapter.story_id === req.story_id &&
               (req.scope === "story" ||
                 chapter.volume_id ===
@@ -692,10 +773,109 @@ export function sampleCommands(
       }),
     // Bản mẫu không có nhật ký: nhận dấu rồi bỏ (P-B14).
     cfgActivityMark: (req) => once(req.op_id, () => ({ accepted: true })),
+    vaultChapterMarkdownGet: (req) =>
+      attempt(() => {
+        const doc = findDoc({
+          context_id: req.context_id,
+          doc_id: req.doc_id,
+        });
+        if (doc.revision_id !== req.revision_id) fail("notfound.object");
+        const chapter = state.chapters.find(
+          (item) => item.doc_id === req.doc_id,
+        );
+        const title = chapter?.title ?? doc.title ?? "";
+        const body = sampleText(doc.content);
+        const markdown =
+          body.length > 0 ? `# ${title}\n\n${body}\n` : `# ${title}\n`;
+        return chapter
+          ? {
+              markdown,
+              revision_id: doc.revision_id,
+              title,
+              story_id: chapter.story_id,
+              chapter_id: chapter.chapter_id,
+              include_archived: Boolean(chapter.archived || doc.archived),
+            }
+          : {
+              markdown,
+              revision_id: doc.revision_id,
+              title,
+            };
+      }),
+    vaultExport: async (req) => {
+      const directory =
+        req.directory === null ? await pickExportFolder() : req.directory;
+      if (directory === null) return { status: "cancelled" as const };
+      if (directory === "") return rejectWith(appError("input.invalid"));
+      return once(req.op_id, () => {
+        findStory(req.story_id);
+        const scope = req.scope;
+        const singleChapter = typeof scope === "object" && "Chapter" in scope;
+        const chapterTitle = singleChapter
+          ? (state.chapters.find((item) => item.chapter_id === scope.Chapter)
+              ?.title ?? "Chương")
+          : "Chương";
+        const fileName = sampleExportFileName(chapterTitle);
+        exportJobs.set(req.op_id, {
+          phase: "queued",
+          item_count: 0,
+          receipt: null,
+          error: null,
+          polls: 0,
+          conflict: Boolean(options.exportConflict && !req.replace_existing),
+          singleChapter,
+          fileName,
+        });
+        return { status: "accepted" as const, job_id: req.op_id };
+      });
+    },
+    vaultJobStatus: (req) =>
+      attempt(() => {
+        const job = exportJobs.get(req.job_id);
+        if (!job) fail("notfound.object");
+        if (job.phase === "queued" || job.phase === "running") {
+          job.polls += 1;
+          if (job.conflict) {
+            job.phase = "failed";
+            job.error = {
+              code: ERROR_CODE["conflict.state"],
+              retry: ERROR_RETRY["conflict.state"],
+              detail: "Export paths are occupied",
+              fields: [{ field: job.fileName, reason_key: "exists" }],
+            };
+          } else if (job.polls === 1) {
+            job.phase = "running";
+          } else {
+            job.phase = "done";
+            job.item_count = 1;
+            job.receipt = job.singleChapter
+              ? { file_name: job.fileName }
+              : null;
+          }
+        }
+        return {
+          phase: job.phase,
+          item_count: job.item_count,
+          receipt: job.receipt,
+          error: job.error,
+        };
+      }),
+    vaultJobCancel: (req) =>
+      attempt(() => {
+        const job = exportJobs.get(req.job_id);
+        if (!job) fail("notfound.object");
+        if (job.phase === "queued" || job.phase === "running") {
+          job.phase = "cancelled";
+          job.error = appError("op.cancelled");
+          return { cancelled: true };
+        }
+        return { cancelled: false };
+      }),
   };
   return {
     ...wrapSampleCommands(commands),
     backup: { ...backup, commands: wrapSampleCommands(backup.commands) },
+    pickExportFolder,
   };
 }
 

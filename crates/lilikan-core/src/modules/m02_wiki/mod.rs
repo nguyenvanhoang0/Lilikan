@@ -14,10 +14,14 @@ use crate::{
 };
 
 pub mod catalog;
+pub mod commands;
+pub mod copy;
 pub mod definition;
 pub mod lifecycle;
+mod package;
 pub mod profile;
 mod restore;
+pub mod scope;
 pub mod search;
 pub mod section;
 mod shared_stamp;
@@ -27,9 +31,10 @@ mod wiki_reader;
 #[cfg(test)]
 mod tests;
 
+pub use package::{LegacyWikiCodec, WikiPackageCodec};
 pub use restore::{WikiProfileRecord, load_wiki_profile};
 pub use shared_stamp::shared_wiki_stamp;
-pub use wiki_reader::WikiReadProvider;
+pub use wiki_reader::{WikiReadProvider, list_profiles};
 
 const PROFILE_KIND: &str = "wiki_profile";
 const WIKI_FEATURE: &str = "wiki.prof";
@@ -99,3 +104,6 @@ fn available_wiki_features(
 fn require_wiki_enabled(conn: &Connection, scope_id: Uuid) -> Result<(), AppError> {
     available_wiki_features(conn, scope_id).map(drop)
 }
+
+#[cfg(test)]
+mod package_tests;

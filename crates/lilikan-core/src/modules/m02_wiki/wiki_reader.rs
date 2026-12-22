@@ -114,16 +114,17 @@ impl WikiProvider<Connection> for WikiReadProvider {
         let exact_key = keep_accents(&request.text).to_lowercase();
         let mut matches = BTreeMap::<_, NameMatch>::new();
         let mut query = conn.prepare(
-            "WITH RECURSIVE candidates(id, target) AS (
+            &format!("{VISIBLE} , candidates(id, target) AS (
                SELECT p.profile_id, p.profile_id
                FROM wiki_profiles p JOIN objects o ON o.object_id = p.profile_id
-               WHERE o.owner_scope_id = ?1 AND o.lifecycle = 'active' AND o.presence = 'present'
+               WHERE (o.owner_scope_id = ?1 OR o.object_id IN shared) AND o.lifecycle = 'active' AND o.presence = 'present'
                  AND NOT EXISTS (SELECT 1 FROM wiki_redirects r WHERE r.from_profile_id = p.profile_id)
                UNION
                SELECT r.from_profile_id, c.target
                FROM wiki_redirects r JOIN candidates c ON r.to_profile_id = c.id
                JOIN objects o ON o.object_id = r.from_profile_id
-               WHERE o.owner_scope_id = ?1 AND o.lifecycle = 'active' AND o.presence = 'present'
+               JOIN objects target ON target.object_id = c.target
+               WHERE o.owner_scope_id = target.owner_scope_id AND o.lifecycle = 'active' AND o.presence = 'present'
              )
              SELECT c.target, n.name_text,
                CASE WHEN c.id <> c.target AND n.name_role = 'primary' THEN 'alias' ELSE n.name_role END
@@ -136,7 +137,7 @@ impl WikiProvider<Connection> for WikiReadProvider {
                SELECT 1 FROM wiki_names n WHERE n.profile_id = c.id AND n.name_text = p.title
                  AND n.name_role = 'primary' AND n.review_code = 'confirmed'
              )
-             ORDER BY 1, 2, 3",
+             ORDER BY 1, 2, 3"),
         )?;
         let rows = query.query_map(
             params![request.scope_id.as_bytes(), request.language_tag],
@@ -178,60 +179,7 @@ impl WikiProvider<Connection> for WikiReadProvider {
         request: ProfilesListRequest,
     ) -> Result<ProfilePage, AppError> {
         require_provider(conn, request.scope_id)?;
-        let limit = request.limit.unwrap_or(DEFAULT_LIST_LIMIT);
-        if !(1..=MAX_LIST_LIMIT).contains(&limit) {
-            return Err(invalid("limit"));
-        }
-        let limit = limit as usize;
-        let after: Option<ProfileSortKey> = request
-            .after
-            .as_deref()
-            .map(|after| serde_json::from_str(after).map_err(|_| invalid("after")))
-            .transpose()?;
-        let types = request
-            .types
-            .filter(|types| !types.is_empty())
-            .map(|types| serde_json::json!(types).to_string());
-
-        // Tính khóa bỏ dấu bằng cùng bộ phân tích với tìm tên, trên số hồ sơ trong phạm vi.
-        let mut query = conn.prepare(
-            "SELECT p.profile_id, p.title
-             FROM wiki_profiles p JOIN objects o ON o.object_id = p.profile_id
-             WHERE o.owner_scope_id = ?1 AND o.lifecycle = 'active' AND o.presence = 'present'
-               AND NOT EXISTS (SELECT 1 FROM wiki_redirects r WHERE r.from_profile_id = p.profile_id)
-               AND (?2 IS NULL OR EXISTS (
-                 SELECT 1 FROM wiki_profile_types t JOIN json_each(?2) f ON f.value = t.type_code
-                 WHERE t.profile_id = p.profile_id
-               ))",
-        )?;
-        let rows = query.query_map(params![request.scope_id.as_bytes(), types], |row| {
-            let id = Uuid::from_bytes(row.get(0)?);
-            let title = row.get::<_, String>(1)?;
-            Ok((fold_accents(&title), title, id))
-        })?;
-        let mut keys = rows.collect::<Result<Vec<_>, _>>()?;
-        if let Some(after) = after {
-            keys.retain(|key| key > &after);
-        }
-        keys.sort_unstable();
-        let has_more = keys.len() > limit;
-        keys.truncate(limit);
-        let next = if has_more {
-            keys.last().map(|key| serde_json::json!(key).to_string())
-        } else {
-            None
-        };
-        let items = keys
-            .into_iter()
-            .map(|(_, title, id)| {
-                Ok(ProfileListItem {
-                    id,
-                    title,
-                    types: read_types(conn, id)?,
-                })
-            })
-            .collect::<Result<_, AppError>>()?;
-        Ok(ProfilePage { items, next })
+        list_profiles(conn, request)
     }
 
     fn resolve(&self, conn: &Connection, request: ResolveRequest) -> Result<Uuid, AppError> {
@@ -386,6 +334,73 @@ fn name_role(role: &str) -> Result<NameRole, AppError> {
 fn priority_within_profile(item: &NameMatch) -> (bool, bool) {
     (!item.exact, item.role != NameRole::Primary)
 }
+
+/// Liệt kê hồ sơ nội bộ kể cả khi Wiki tắt. Giới hạn và con trỏ sai trả `input.invalid`.
+pub fn list_profiles(
+    conn: &Connection,
+    request: ProfilesListRequest,
+) -> Result<ProfilePage, AppError> {
+    let limit = request.limit.unwrap_or(DEFAULT_LIST_LIMIT);
+    if !(1..=MAX_LIST_LIMIT).contains(&limit) {
+        return Err(invalid("limit"));
+    }
+    let limit = limit as usize;
+    let after: Option<ProfileSortKey> = request
+        .after
+        .as_deref()
+        .map(|after| serde_json::from_str(after).map_err(|_| invalid("after")))
+        .transpose()?;
+    let types = request
+        .types
+        .filter(|types| !types.is_empty())
+        .map(|types| serde_json::json!(types).to_string());
+
+    // Tính khóa bỏ dấu bằng cùng bộ phân tích với tìm tên, trên số hồ sơ trong phạm vi.
+    let mut query = conn.prepare(
+            &format!("{VISIBLE} SELECT p.profile_id, p.title
+             FROM wiki_profiles p JOIN objects o ON o.object_id = p.profile_id
+             WHERE (o.owner_scope_id = ?1 OR o.object_id IN shared) AND o.lifecycle = 'active' AND o.presence = 'present'
+               AND NOT EXISTS (SELECT 1 FROM wiki_redirects r WHERE r.from_profile_id = p.profile_id)
+               AND (?2 IS NULL OR EXISTS (
+                 SELECT 1 FROM wiki_profile_types t JOIN json_each(?2) f ON f.value = t.type_code
+                 WHERE t.profile_id = p.profile_id
+               ))"),
+        )?;
+    let rows = query.query_map(params![request.scope_id.as_bytes(), types], |row| {
+        let id = Uuid::from_bytes(row.get(0)?);
+        let title = row.get::<_, String>(1)?;
+        Ok((fold_accents(&title), title, id))
+    })?;
+    let mut keys = rows.collect::<Result<Vec<_>, _>>()?;
+    if let Some(after) = after {
+        keys.retain(|key| key > &after);
+    }
+    keys.sort_unstable();
+    let has_more = keys.len() > limit;
+    keys.truncate(limit);
+    let next = if has_more {
+        keys.last().map(|key| serde_json::json!(key).to_string())
+    } else {
+        None
+    };
+    let items = keys
+        .into_iter()
+        .map(|(_, title, id)| {
+            Ok(ProfileListItem {
+                id,
+                title,
+                types: read_types(conn, id)?,
+            })
+        })
+        .collect::<Result<_, AppError>>()?;
+    Ok(ProfilePage { items, next })
+}
+
+// Đi xuôi từ ID đã tham chiếu trước khi tìm ngược các tên cũ của hồ sơ đích.
+pub(super) const VISIBLE: &str = "WITH RECURSIVE shared(id) AS (
+ SELECT object_id FROM scope_shared_refs WHERE using_scope_id=?1 AND object_kind='wiki_profile'
+ UNION SELECT r.to_profile_id FROM wiki_redirects r JOIN shared ON shared.id=r.from_profile_id
+)";
 
 #[cfg(test)]
 mod tests {

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `modules/m04_tl/`, hợp đồng đọc Timeline (P-M22), Timeline × Wiki (P-M28), lệnh Timeline (P-B43).
 - **Bản sửa của** Không có. Dự kiến đợt 3 (7C bước 1, neo), viết 18/12 sau khi P-A33 gộp. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`. Sửa 20/12 theo mô phỏng [#433](https://github.com/nguyenvanhoang0/Lilikan/pull/433), chủ dự án đồng ý 08:37 (mục Chốt 20/12).
 
-- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-A33](P-A33-neo-van-ban-tao-doc-gan-lai.md) đã gộp); **Mở khóa** P-M22, P-M28 (dự kiến)
 
 ## Mục lục đọc
@@ -76,11 +76,11 @@ MHT-02, MHT-05.
 ## Nghiệm thu
 
 - [x] Mười ba ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca 7 dùng cột `description` của migration 0002).
-- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #460, Hà Đạt, CI 5/5, gộp 3078afe 20/12).
 
 ## Không làm
 
-Tự dò neo khi lưu (bên phát hiện mất đích, phiếu N3 sau); Wiki × Timeline (P-M28); hợp đồng đọc Timeline (P-M22); lệnh Tauri (P-B43); giao diện.
+Tự dò neo khi lưu (bên phát hiện mất đích: [P-A47](P-A47-do-neo-khi-luu-doc.md)); Wiki × Timeline (P-M28); hợp đồng đọc Timeline (P-M22); lệnh Tauri (P-B43); giao diện.
 
 ## Bàn giao
 

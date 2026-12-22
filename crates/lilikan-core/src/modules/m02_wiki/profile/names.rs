@@ -24,7 +24,7 @@ pub struct ProfileAlias {
 }
 
 /// Đổi tên chính ở hồ sơ đích và giữ tên cũ làm bí danh.
-/// Hồ sơ Lưu trữ trả `notfound.archived`, tính năng tắt trả `conflict.state`.
+/// Hồ sơ Lưu trữ trả `notfound.archived`, tính năng tắt trả `module.off`.
 pub fn rename_profile(
     vault: &Vault,
     op_id: OpId,
@@ -78,7 +78,7 @@ pub fn rename_profile(
 }
 
 /// Thêm bí danh hoặc trả ID bí danh tương đương theo bộ bỏ dấu v1.
-/// Trùng tên chính trả `None`. Tên rỗng trả `input.invalid`, tính năng tắt trả `conflict.state`.
+/// Trùng tên chính trả `None`. Tên rỗng trả `input.invalid`, tính năng tắt trả `module.off`.
 pub fn add_alias(
     vault: &Vault,
     op_id: OpId,
@@ -104,7 +104,7 @@ pub fn add_alias(
 }
 
 /// Sửa bí danh thuộc hồ sơ đích, giữ ID và ngôn ngữ.
-/// Bí danh thiếu trả `notfound.object`, tên trùng hoặc tính năng tắt trả `conflict.state`.
+/// Bí danh thiếu trả `notfound.object`, tên trùng trả `conflict.state`, tính năng tắt trả `module.off`.
 pub fn edit_alias(
     vault: &Vault,
     op_id: OpId,
@@ -140,7 +140,7 @@ pub fn edit_alias(
 }
 
 /// Gỡ bí danh thuộc hồ sơ đích, giữ các liên kết đã xác nhận tới hồ sơ.
-/// Bí danh đã vắng giữ nguyên dữ liệu. Tính năng tắt trả `conflict.state`.
+/// Bí danh đã vắng giữ nguyên dữ liệu. Tính năng tắt trả `module.off`.
 pub fn remove_alias(
     vault: &Vault,
     op_id: OpId,

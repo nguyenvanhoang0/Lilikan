@@ -6,6 +6,8 @@
 
 Mỗi PR gộp theo chế độ khung tạm thêm một dòng. Tài khoản Claude duyệt theo lô khi còn hạn mức, đối chiếu với canvas hiện hành, rồi ghi kết quả vào cột cuối. Lỗi tìm ra thành phiếu sửa hình riêng. Từ 16/12, ô **Người kiểm** chỉ xem hình của phiếu khung tạm không chặn `xong`: dòng ở đây thay cho ô ([phien-code.md](../quy-trinh/phien-code.md) §1).
 
+Lô duyệt đầu tiên là [P-T22](../phieu/P-T22-duyet-no-hinh-lo-1.md) (22/12), gồm mười bốn dòng dưới đây tới P-B51. Dòng thêm sau thuộc lô kế tiếp.
+
 | Phiếu | PR | Phiên bản canvas của bản sao | Chỗ chưa đối chiếu | Kết quả duyệt lô |
 |---|---|---|---|---|
 | P-B20 | #116 | A0 `1796777652-0773` | Lưới thẻ Kệ; bìa Quyển tên dài; hàng nút Chương kiểu Cột (lệch canvas, không chặn); kiểu Lưới | chưa duyệt |
@@ -20,3 +22,6 @@ Mỗi PR gộp theo chế độ khung tạm thêm một dòng. Tài khoản Clau
 | P-B25 | #376 | T1 `1797521026-cef4` | Vùng viết và dấu phân cảnh sau dán trên WebView2. Bản sao dùng lề dọc 14 px cho dấu phân cảnh, editor hiện dùng `--space-6`. | chưa duyệt |
 | P-B27 | #381 | B5 `1797521026-cef4` (B5 đồng bộ `1797408574-7b73`) | Cơ bản, Nâng cao và dải mật độ, rỗng, lỗi đích, cửa sổ 360 px. Đối chiếu màu, khoảng cách và bố cục trên Windows/WebView2 theo B5 | chưa duyệt |
 | P-B26 | #378 | B4 `1797323672-45cb` | Cài đặt › Dữ liệu, thẻ sao lưu và việc nền, các bước phục hồi Toàn Thư viện, 4c khi có bản làm việc. Kiểm hình và hộp chọn đường dẫn tiếng Việt trên Windows/WebView2 | chưa duyệt |
+| P-B29 | #397 | B5 `1797521026-cef4` (B5 đồng bộ `1797408574-7b73`) | Màn thật, số đếm và phân trang, trạng thái đích, phạm vi Thư viện và cửa sổ 360 px. Đối chiếu màu, khoảng cách và thông báo Soạn thảo trên Windows/WebView2. | chưa duyệt |
+| P-B51 | #548 | Không ghi trong PR; nguồn là B4 «Thẻ việc nền» và A0 ⋯ tài liệu (TL bổ sung dòng 22/12) | Menu ⋯ ở đầu Soạn thảo; thẻ việc nền nằm trong trang Soạn thảo, tên tệp dài; chưa có nút «Mở thư mục» (chốt 22/12) | chưa duyệt |
+| P-B74 | #572 | A0 `1797928071-7cbb` | Thanh «Tìm trong tài liệu» và hàng thay ở Sáng/Tối, 1.280 và 480 px; màu chỗ tô ở năm chủ đề; menu «⋯» có dấu ✓; hộp «Thay tất cả?» (bản sao không có hình). Đối chiếu trên Windows/WebView2 | chưa duyệt |

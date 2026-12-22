@@ -8,6 +8,7 @@ use rusqlite::params;
 
 use super::*;
 
+mod scope_totals;
 pub(super) mod session_day_totals;
 
 const UTC_MIDNIGHT: i64 = 1_767_312_000_000; // 2026-01-02 00:00 UTC

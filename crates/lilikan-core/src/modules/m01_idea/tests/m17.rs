@@ -225,12 +225,10 @@ fn changes_lifecycle_and_rejects_unknown_or_archived_ideas() {
         .unwrap();
     };
     enable(false);
-    assert_eq!(
-        set_idea_lifecycle(&vault, OpId::new(), idea, "keep", NOW)
-            .unwrap_err()
-            .code,
-        "conflict.state"
-    );
+    // Nghiệm thu P-M45: từ chối ghi đúng khóa tính năng.
+    let error = set_idea_lifecycle(&vault, OpId::new(), idea, "keep", NOW).unwrap_err();
+    assert_eq!(error.code, "module.off");
+    assert_eq!(error.detail.as_deref(), Some("idea.review"));
     enable(true);
     for code in ["later", "keep"] {
         set_idea_lifecycle(&vault, OpId::new(), idea, code, NOW).unwrap();
