@@ -532,9 +532,9 @@ fn rejects_wrong_destination_or_source() {
     );
 }
 
-// Nghiệm thu P-A52 ca 6, 7: khôi phục mốc cũ ghi revision ở Truyện, và so được hai phía.
+// Nghiệm thu P-A52 ca 6: khôi phục mốc cũ ghi revision mới ở Truyện.
 #[test]
-fn restores_and_compares_across_the_move() {
+fn restores_a_revision_from_before_the_move() {
     let case = Case::new();
     case.move_draft();
     let target = case.target();
@@ -569,6 +569,15 @@ fn restores_and_compares_across_the_move() {
             Ok(())
         })
         .unwrap();
+}
+
+// Nghiệm thu P-A52 ca 7: so được mốc trước khi dời với mốc ghi sau khi dời.
+#[test]
+fn compares_revisions_across_the_move() {
+    let case = Case::new();
+    case.move_draft();
+    let target = case.target();
+    let written = write(&case.editor, target, case.revisions[7], "Bản 9");
     let compared = ver_compare(
         case.v(),
         VerCompareReq {

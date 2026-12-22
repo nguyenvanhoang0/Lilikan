@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md), chỉ mục Tìm kiếm, sao lưu theo Truyện, thống kê phiên viết.
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25 theo mục 🔴 BS-02 của PR #532 (rà soát app 21/12 20:44, #521). Ở v0 chưa có thao tác nào dời Doc giữa hai phạm vi (ghi nhận ở P-C12, P-C15). Sửa 22/12 (TL) theo mô phỏng #575, chủ dự án đồng ý 20:03: cách đọc lịch sử sau khi dời, mã lỗi quyền sửa, dữ liệu mô-đun, nhập lại gói cũ, cách ghi lượt dời.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N4) · **Mô phỏng** #575 đã duyệt 22/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N4) · **Mô phỏng** #575 đã duyệt 22/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A51](P-A51-danh-sach-ban-thao-va-tao-chuong.md) đã gộp 22/12 #582); **Mở khóa** [P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md)
 
 ## Mục lục đọc
@@ -83,14 +83,14 @@ Bản thảo độc lập «Cảnh đoàn tụ» có 8 revision, một mốc ghi
 
 ## Tiến độ
 
-- [ ] Kế hoạch kèm bảng đủ các bảng có `context_id` (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Ca dùng dời và bộ chiếu
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bảng đủ các bảng có `context_id` (tự động II không nộp kế hoạch; bảng ở thân PR #604)
+- [x] Ca đỏ theo Bảng ca
+- [x] Ca dùng dời và bộ chiếu
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười sáu ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca 10, 15 có thể là ca hồi quy; ca 7 phải đỏ).
+- [x] Mười sáu ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca 10, 15 có thể là ca hồi quy; ca 7 phải đỏ).
 - [ ] Các lệnh kiểm ở mục Lệnh của `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -98,3 +98,16 @@ Bản thảo độc lập «Cảnh đoàn tụ» có 8 revision, một mốc ghi
 Dời giữa hai Truyện, dời ngược về Thư viện, Sao chép, Liên kết trích dẫn (hai lựa chọn này của Trang-thai §5 để phiếu sau); giao diện ([P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md)).
 
 ## Bàn giao
+
+- **Đã đọc 10/10 mục phiếu**, 12/12 mục bước, ma-rust 1/1, mô phỏng #575. Đọc thêm vì Điểm nối không đủ: `n4_versions/{mod,main_version,restore,create,retention}.rs` (mọi nơi lọc revision theo ngữ cảnh), `import/{apply,reconcile,preview}.rs` (ca 11), `n5_search/target.rs`, `n3_editor/anchor.rs`, `contracts/doc_references.rs`.
+- **Đã xong** — `lib_draft_move(&Editor, req, now)` ở `n2_library/draft_move.rs`. N4 có một quy tắc đọc `history_contexts` cho danh sách, so sánh, khôi phục, Viết tiếp, tạo phiên bản, nội dung mốc, chốt phiên, bản chính tự động, neo, tiến độ và xuất Chương. Phiên bản đổi chủ cùng Doc. Nhập gói mà chủ của Doc khác chủ trong kho: giữ bản kho, kể cả khi chưa có quyết định; Lấy bản gói bị từ chối trước khi tạo việc.
+- **Ngoài Phạm vi sửa** — `contracts/doc_references.rs`: thêm hàm chỉ đọc nêu mô-đun còn giữ dữ liệu (ca 16), dùng lại sổ chủ sở hữu ở đó. `n1_vault/export/mod.rs`: một chỗ lọc ngữ cảnh, nếu giữ thì Chương tạo từ bản thảo vừa dời không xuất được.
+- **Kiểm** — 23 ca mới. Bảng ca → bộ thử → đỏ hay hồi quy ở thân PR #604. Đạt fmt, clippy, hai bộ kiểm đặc tả, mọi `tools/check_*.py`, pnpm check, lint, format:check. `cargo test --workspace`: chỉ 3 ca `rebuild_faults` đỏ khi chạy bằng root, xanh khi chạy lại bằng người dùng thường. Sau lượt đó chỉ tách ca 7 thành bộ thử riêng và chạy lại nhóm P-A52. Không chạy Playwright (không đổi giao diện). Chờ CI.
+- **Còn mở** — P-B60 nối lệnh Tauri và giao diện. `policy_exceptions` có `context_id` nhưng v0 chưa có nơi ghi, nên chưa chuyển.
+- **Tiêu hao** — 1 phiên. Không có số đo hạn mức và ngữ cảnh.
+
+**Câu hỏi cho TL:**
+
+1. Ba chỗ của mô-đun vẫn lọc revision đúng ngữ cảnh, tôi chưa sửa vì phiếu yêu cầu hỏi trước: `m09_pub/records.rs:237` (ghi lần đăng), `m09_pub/summary.rs:200` (bản cập nhật chờ đăng), `m10_tr/codec.rs:566` (phục hồi nguồn dịch). Theo đọc mã, chưa chạy thử: Chương tạo từ bản thảo đã dời mà chưa lưu lần nào ở Truyện sẽ không ghi được lần đăng. Mở phiếu riêng cho M9, M10 hay cho sửa ở đây?
+2. Ca 16: bảng mô-đun không có `context_id` (như `wiki_citations`) thì mọi dòng trỏ Doc đều chặn dời, kể cả hồ sơ Wiki của một Truyện trích bản thảo này. Giữ vậy không?
+3. Lỗi ca 16 nêu mã mô-đun ở `fields[].field` với `reason_key = "in_use"` có sẵn. P-B60 cần chữ hiển thị cho mã này không?
