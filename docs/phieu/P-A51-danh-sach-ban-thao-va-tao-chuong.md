@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md), [P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md), [P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md); `lenh_nen_v0.toml` (`lib_draft_list` thêm 22/12, `lib_draft_to_chapter` đã có tên).
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25 theo mục 🔴 BS-02, UX-12 của PR #532 (rà soát app 21/12 20:44, #521).
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** — ([P-A49](P-A49-doi-ten-va-dat-bia-truyen-quyen-chuong.md) đã gộp 22/12 #554, tên bản thảo, cùng thư mục N2; [P-A29](P-A29-tao-hoac-mo-lai-muc-trong.md), [P-A30](P-A30-them-ban-thao-trong-quyen.md) đã gộp); **Mở khóa** [P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md), [P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md)
 
 ## Mục lục đọc
@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n2_library/draft_placement.rs` | toàn tệp | 1–121 | 398 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 115–230 | 115–230 | 393 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 115–240 | 115–240 | 390 |
 | 3 | `docs/phat-trien/sqlite/workspace/nen/0005_n2_vi_tri_anh_can_xu_ly.sql` | dòng 1–40 | 1–40 | 284 |
 | 4 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 100–126 | 100–126 | 145 |
 | 5 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | 3 · Bản thảo: đưa vào Truyện và tạo Chương | 110–139 | 234 |
@@ -45,21 +45,28 @@ MHT-02, MHT-05, MHT-06, MHT-12.
 
 - [x] Ca đỏ theo Nghiệm thu
 - [x] Danh sách bản thảo
-- [ ] Tạo Chương từ bản thảo
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Tạo Chương từ bản thảo
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu, đọc lại sau khi mở lại kho; lịch sử và điểm Viết tiếp của Doc không đổi.
+- [x] Ca ở Mục tiêu, đọc lại sau khi mở lại kho; lịch sử và điểm Viết tiếp của Doc không đổi.
 - [x] Danh sách của Thư viện, của Truyện và của Quyển 2 không lẫn nhau; Doc của Chương và Doc thân Wiki không xuất hiện.
 - [x] Tạo Chương chèn sau Chương 5: Chương 6–12 cũ đọc ra 7–13, chỉ có một lượt `structure_ops`.
 - [x] Gửi lại cùng `op_id`: một Chương, một sự kiện.
 - [x] Ngữ cảnh Thư viện, Quyển của Truyện khác, `after_chapter_id` khác chỗ chứa: `input.invalid` đúng trường, không ghi.
 - [x] Tìm kiếm chữ trong bản thảo sau khi thành Chương: kết quả hiện tên Chương 13.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
 Dời bản thảo giữa hai phạm vi ([P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md)); hoàn tác tạo Chương; Sao chép; lệnh Tauri và giao diện ([P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md), [P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md)).
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 5/5 mục phiếu**, ma-rust 1/1, ma-ts 1/1. Đọc thêm các dòng sở hữu, danh mục, lỗi và lệnh để đối chiếu hợp đồng, mẫu PR để bàn giao. Xem phần tạo Doc trong N3 và `chapter.rs` để dùng chung đường tạo Chương, `story.rs` để lấy cỡ trang, `structure.rs` để ghi lịch sử, `storage/mod.rs` để kiểm ảnh chụp giao dịch. Xem `n3_editor/rename.rs` vì hàm cũ tự mở giao dịch. Xem phần khởi tạo chỉ mục trong `n5_search/index.rs`, `tests.rs` vì ca tìm kiếm cần kho có ID.
+- **Đã xong** — N2 liệt kê Bản thảo theo chỗ chứa, lấy dòng đầu từ revision đang làm việc qua N4. Tạo Chương dùng Doc gốc, ghi vị trí trước và sau, chống lặp theo lượt. Chủ dự án cho phép thêm hàm N3 trong `rename.rs` để xóa tên Doc cùng giao dịch. Đã sinh kiểu TS và cập nhật cầu nối.
+- **Kiểm** — 6/6 ca nghiệp vụ đạt. Mã cũ thiếu API, đã chạy đỏ qua lớp nối tạm với hàm vị trí và tạo Chương cũ. Kiểm lại riêng tìm kiếm trên `513510b0` với kho có ID. Đạt fmt, clippy, cargo test, hai bộ kiểm đặc tả, mọi `tools/check_*.py`, pnpm check, lint, format:check.
+- **Còn mở** — Không còn việc trong phạm vi. P-A52 dời bản thảo độc lập, P-B59 và P-B60 nối giao diện.
+- **Tiêu hao** — 1 phiên. Không có số đo hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** — Có giữ các mặc định sau không? Dùng cỡ trang Thư viện, cùng mốc sửa thì xếp theo ID Doc. Chỗ chứa chưa có Chương và không chỉ mốc chèn thì đặt cuối Truyện.
