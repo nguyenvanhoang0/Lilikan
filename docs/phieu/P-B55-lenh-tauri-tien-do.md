@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-20 21:05 (UTC+07:00)
 - **Ảnh hưởng đến** giao diện Tiến độ (P-B49, dự kiến), `lenh_nen_v0.toml` (mười lệnh `pub_*` thêm 20/12), [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md), [P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md), [P-M39](P-M39-tien-do-trung-gio-dang.md).
-- **Bản sửa của** Không có. Tách từ dự kiến P-B44 (17/12, «Hành trình viết và Tiến độ») khi viết 20/12 theo lệnh chủ dự án 20:56: Tiến độ chờ codec M9 theo quy tắc «codec gói trước lệnh ghi» (`phieu-viec.md`), Hành trình viết thì không. Sửa 21/12 theo báo cáo định kì 06:30: Req của `pub_record_list`, nhiều đích để phiếu Nâng cao. Sửa 21/12 theo mô phỏng #508 (nhóm 2): ngoại lệ `progress_id` ở `n2_library/progress.rs`, kiểu Req/Res riêng. Sửa 21/12 theo mô phỏng #508 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo báo cáo định kì 09:30: tra `progress_id = op_id` trước `confirm_progress`.
+- **Bản sửa của** Không có. Tách từ dự kiến P-B44 (17/12, «Hành trình viết và Tiến độ») khi viết 20/12 theo lệnh chủ dự án 20:56: Tiến độ chờ codec M9 theo quy tắc «codec gói trước lệnh ghi» (`phieu-viec.md`), Hành trình viết thì không. Sửa 21/12 theo báo cáo định kì 06:30: Req của `pub_record_list`, nhiều đích để phiếu Nâng cao. Sửa 21/12 theo mô phỏng #508 (nhóm 2): ngoại lệ `progress_id` ở `n2_library/progress.rs`, kiểu Req/Res riêng. Sửa 21/12 theo mô phỏng #508 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo báo cáo định kì 09:30: tra `progress_id = op_id` trước `confirm_progress`. Sửa 22/12 (TL): dòng lệnh 115–124 (lệch một dòng từ 21/12).
 
 - **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M36](P-M36-codec-goi-tien-do-dang-ky.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (registry codec chung của adapter) ([P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md), [P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md), [P-M39](P-M39-tien-do-trung-gio-dang.md) đã gộp); **Mở khóa** P-B49 (dự kiến, cùng P-B44)
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 114–123 | 114–123 | 276 |
+| 1 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 115–124 | 115–124 | 266 |
 | 2 | `crates/lilikan-core/src/modules/m09_pub/targets.rs` | dòng 15–100 | 15–100 | 339 |
 | 3 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 20–140 | 20–140 | 503 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 100–145 | 100–145 | 151 |
@@ -35,7 +35,7 @@ Từ giao diện (hoặc bộ thử adapter), tác giả tạo đích «Wattpad�
 
 ## Hợp đồng
 
-- Mười lệnh ở `lenh_nen_v0.toml` dòng 114–123; tên kiểu PascalCase. Mutation có `op_id`; Res không có dữ liệu là `{}`.
+- Mười lệnh ở `lenh_nen_v0.toml` dòng 115–124; tên kiểu PascalCase. Mutation có `op_id`; Res không có dữ liệu là `{}`.
 - **Chống trùng (MHT-06):** `pub_target_create`, `pub_record_add` dùng `op_id` làm ID mới (khuôn `create_profile`); `pub_readiness_confirm` gửi lại cùng `op_id` trả cùng `progress_id` (mức sẵn sàng là hàng `work_progress` của N2): `confirm_readiness` tra `work_progress` theo `progress_id = op_id` **trước** khi gọi `confirm_progress`; có hàng cùng Chương, ngôn ngữ, đích thì trả ID đó và không ghi, kể cả khi hàng đã bị một lần xác nhận sau thu hồi (vì `replace_progress` thu hồi rồi chèn, gọi lại sẽ trùng khóa chính); khác nội dung thì `conflict.state`. Gửi lại cùng `op_id` khác nội dung trả `conflict.state`.
 - `pub_record_add`: Req `{ op_id, scope, revisions }`, `revisions` rỗng là lần đăng chưa gắn bản; `pub_record_bind` chỉ nhận lần đăng chưa gắn bản (lỗi theo lõi).
 - `pub_record_list`: Req `{ context_id, chapter_id, language_tag, target_id }` theo `PublicationScope` (lần đăng của một Chương ở một đích); Res `{ publications }`. Lần đăng chưa gắn bản của cả Truyện đọc từ `unbound_publications` của `pub_progress_get`.

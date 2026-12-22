@@ -6,6 +6,12 @@ import type { DocId } from "../lib/types/gen/DocId";
 import type { DocTarget } from "../lib/types/gen/DocTarget";
 import type { StoryId } from "../lib/types/gen/StoryId";
 import type { VolumeId } from "../lib/types/gen/VolumeId";
+import {
+  findFeatureView,
+  loadSampleViews,
+  previewsAvailable,
+  sampleViewsReady,
+} from "../lib/shell/registry";
 
 export type Route =
   | { page: "library" }
@@ -14,11 +20,28 @@ export type Route =
   | { page: "story"; storyId: StoryId }
   | { page: "volume"; storyId: StoryId; volumeId: VolumeId }
   | { page: "studio"; target: DocTarget }
+  // Màn đăng ký theo thư mục (phiếu P-B62). `id` luôn có trong sổ của bản đang chạy.
+  | { page: "feature"; id: string; params: URLSearchParams }
+  // Danh mục `#/p`, chỉ có ở bản dev trên trình duyệt.
+  | { page: "feature_list" }
   // Màn thử lệnh `vault_status` của P-B01, giữ cho bộ thử IPC; không có trên thanh điều hướng.
   | { page: "vault_status" }
   | { page: "not_found" };
 
 const VAULT_STATUS_PATH = "vault-status";
+const FEATURE_PATH = "p";
+
+// Màn mẫu nạp chạy ngầm để app vẫn dựng xong cùng lúc trang tải xong; chỉ khi mở thẳng một địa chỉ `#/p` mới chờ.
+// Không chờ trong `registry.ts`: màn mẫu có thể import ngược tệp đó và hai bên sẽ chờ nhau mãi.
+if (import.meta.env.DEV) {
+  const loading = loadSampleViews();
+  if (awaitsSampleViews(globalThis.location?.hash ?? "")) await loading;
+}
+
+// Địa chỉ thuộc `#/p` mà sổ chưa nạp xong màn mẫu thì chưa đọc được tuyến.
+export function awaitsSampleViews(hash: string): boolean {
+  return !sampleViewsReady() && /^#\/?p(\/|$)/.test(hash);
+}
 
 // Đọc tuyến từ `location.hash`. Hash rỗng mở Thư viện (16 §2: chưa có Viết tiếp hợp lệ thì vào Thư viện).
 export function parseRoute(hash: string): Route {
@@ -27,6 +50,10 @@ export function parseRoute(hash: string): Route {
   if (path === "search") return { page: "search" };
   if (path === "settings/data") return { page: "settings" };
   if (path === VAULT_STATUS_PATH) return { page: "vault_status" };
+  if (path === FEATURE_PATH && previewsAvailable())
+    return { page: "feature_list" };
+  if (path.startsWith(`${FEATURE_PATH}/`))
+    return parseFeature(path.slice(FEATURE_PATH.length + 1));
 
   let parts: string[];
   try {
@@ -51,14 +78,33 @@ export function parseRoute(hash: string): Route {
   return { page: "not_found" };
 }
 
+// `<id>?<tham số>`. Id chỉ gồm a–z, 0–9, gạch nối nên không cần giải mã; id lạ thì như trang không tồn tại.
+function parseFeature(address: string): Route {
+  const mark = address.indexOf("?");
+  const id = mark < 0 ? address : address.slice(0, mark);
+  if (findFeatureView(id) === undefined) return { page: "not_found" };
+  const query = mark < 0 ? "" : address.slice(mark + 1);
+  return { page: "feature", id, params: new URLSearchParams(query) };
+}
+
 // Sang tuyến mới, có mục trong lịch sử để quay lại.
 export function navigate(route: Route): void {
   location.hash = routeHref(route);
 }
 
 // Thay tuyến hiện tại mà không thêm mục lịch sử và không phát hashchange (tuyến đầu lúc khởi động).
-export function replaceRoute(route: Route): void {
-  history.replaceState(null, "", routeHref(route));
+// `trail`: các nơi đã đi qua để tới màn, gần nhất trước. Ghi vào chính mục lịch sử để Lùi, Tiến hay tải lại trang
+// về màn vẫn biết đường quay lại.
+export function replaceRoute(route: Route, trail?: readonly Route[]): void {
+  const state = trail ? { trail: trail.map(routeHref) } : null;
+  history.replaceState(state, "", routeHref(route));
+}
+
+export function savedTrail(): Route[] | null {
+  const state = history.state as { trail?: unknown } | null;
+  return Array.isArray(state?.trail)
+    ? state.trail.map((href) => parseRoute(String(href)))
+    : null;
 }
 
 export function routeHref(route: Route): string {
@@ -76,6 +122,12 @@ export function routeHref(route: Route): string {
       return `#/story/${encodeURIComponent(route.storyId)}/volume/${encodeURIComponent(route.volumeId)}`;
     case "studio":
       return `#/studio/${encodeURIComponent(route.target.context_id)}/${encodeURIComponent(route.target.doc_id)}`;
+    case "feature": {
+      const query = route.params.toString();
+      return `#/${FEATURE_PATH}/${route.id}${query === "" ? "" : `?${query}`}`;
+    }
+    case "feature_list":
+      return `#/${FEATURE_PATH}`;
     case "vault_status":
       return `#/${VAULT_STATUS_PATH}`;
   }
