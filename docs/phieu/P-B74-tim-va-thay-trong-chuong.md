@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `StudioPage.svelte`, `app/src/lib/editor/`; [P-B75](P-B75-thanh-dinh-dang-va-chen-ky-hieu.md) (cùng đầu trang).
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 22/12 theo mô phỏng [#564](https://github.com/nguyenvanhoang0/Lilikan/pull/564), chủ dự án đồng ý 16:25.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3) · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3) · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — (trình soạn P-B04, P-B25 đã gộp); **Mở khóa** [P-B83](P-B83-bang-lenh-va-mo-nhanh.md) gọi lệnh này sau khi nối
 
 ## Mục lục đọc
@@ -87,22 +87,43 @@ Chương có 3 chỗ «Ông Sáu», 1 chỗ «ông Sáu». Ctrl+H, gõ «ông s�
 
 ## Tiến độ
 
-- [ ] Kế hoạch được xác nhận
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Tìm, đi tới, tô
-- [ ] Thay, thay tất cả, hoàn tác
-- [ ] Bộ kiểm đầy đủ, ảnh chụp, nợ hình, Bàn giao
+- [x] Kế hoạch được xác nhận
+- [x] Ca đỏ theo Bảng ca
+- [x] Tìm, đi tới, tô
+- [x] Thay, thay tất cả, hoàn tác
+- [x] Bộ kiểm đầy đủ, ảnh chụp, nợ hình, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu và 20 ca của Bảng ca, phần so khớp thử bằng Node, phần trình soạn bằng Playwright.
-- [ ] Sau thay tất cả và tự lưu, mở lại Chương: đúng chữ, ID các đoạn không đổi.
-- [ ] Đóng thanh thì không còn chữ nào bị tô; nội dung lưu không chứa dấu vết tô.
+- [x] Ca ở Mục tiêu và 20 ca của Bảng ca, phần so khớp thử bằng Node, phần trình soạn bằng Playwright.
+- [x] Sau thay tất cả và tự lưu, mở lại Chương: đúng chữ, ID các đoạn không đổi.
+- [x] Đóng thanh thì không còn chữ nào bị tô; nội dung lưu không chứa dấu vết tô.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm` ở `docs/quy-trinh/phien-code.md` mục 4 và bộ thử Node, Playwright của `app/` đạt; CI xanh.
-- [ ] **Người kiểm:** gõ Telex và VNI trong ô tìm trên Windows, Ctrl+F và Ctrl+H mở đúng thanh của Lilikan, thay một tên trong Chương thật.
+- [ ] **Người kiểm:** gõ Telex và VNI trong ô tìm trên Windows, Ctrl+F và Ctrl+H mở đúng thanh của Lilikan, thay một tên trong Chương thật. (chờ người kiểm)
 
 ## Không làm
 
 Tìm toàn kho; tìm không dấu trong Chương; «Chỉ khớp cả từ»; lịch sử tìm; thanh định dạng ([P-B75](P-B75-thanh-dinh-dang-va-chen-ky-hieu.md)).
 
 ## Bàn giao
+
+- **Đã đọc:** 12/12 mục bước, 12/12 mục phiếu, 1/1 mục `ma-ts`. Đọc thêm: A0 dòng 344–348, 4039–4044 (màu, hành vi nút); `word-count.ts` (đếm tiếng khi thay nhiều chỗ); `ui/overlay` (hộp, menu dùng lại); báo cáo mô phỏng #564.
+- **Đã xong:** Ctrl+F, Ctrl+H ở Soạn thảo mở thanh tìm; tìm, đi tới, thay một, thay tất cả có hỏi trước, hoàn tác một bước. Ba điều kiện duyệt kế hoạch đã làm:
+  1. Ca 6 (có dấu cách) và cả hai loại ngắt của ca 15 đỏ trên bản thô; «ế» trong «İế» là `[1, 2)`; Mục tiêu 4 chỗ, 3 chỗ khác hoa thường.
+  2. Ctrl+Z qua giao diện, chữ gõ sát trước và sát sau lượt thay; lưu rồi mở lại đúng chữ, đúng ID, không vết tô.
+  3. Không thay khi đang ghép chữ (ô tìm, ô thay, vùng viết), khi chỉ đọc; tự lưu xong lúc hộp mở vẫn thay một lần rồi lưu.
+- **Ca đỏ:** trên bản thô 18/32 ca Playwright và 6/10 ca Node đỏ. Hồi quy, xanh cả trên bản thô: 4, 8, 13, 14, 17, 20 và ca 6, 15 không có dấu cách; ca 11 thử chung với ca 10. Gỡ riêng từng chốt chặn ghép chữ thì ca 9, 16 đỏ.
+- **Kiểm:** Playwright 434 ca (32 ca mới), Node 174, ba lệnh `pnpm`, `cargo fmt`, `clippy`, `cargo test`, `kiem_tra.py`, `kiem_hop_dong.py`, `tools/check_*.py` đạt. Do máy thử: 8 ca `scrollbar` cần chỉ đúng bản Chromium có sẵn, 3 ca `rebuild_faults` đỏ khi chạy bằng root; cả 11 xanh khi chạy lại đúng điều kiện. CI xem trên PR. Người kiểm còn chờ: Telex, VNI và Ctrl+F, Ctrl+H trên Windows.
+- **Ngoài Phạm vi sửa** (đã được đồng ý ở duyệt kế hoạch): `ui/overlay/menu.ts`, `MenuList.svelte` thêm mục bật tắt; `ui/token/tokens.css` thêm màu tô. Thêm ngoài hai màu đã duyệt: `--color-on-find-current`, vì chữ sáng trên màu tô tối khó đọc.
+- **Chỗ lệch bản sao** (A0, canvas `1797928071-7cbb`):
+  - Bỏ mục «Chỉ khớp cả từ», theo phiếu.
+  - Ô thay rộng 192 px (bản sao 190), ô nhập cao 32 px (bản sao 34), theo token.
+  - Thanh dính ở mép trên khi cuộn, vì màn hiện cuộn cả trang.
+  - Chỗ tô ở giao diện tối dùng chữ của giao diện, không dùng `#26382C`.
+  - Hộp hỏi «Thay tất cả?» không có hình trong bản sao, dùng `Dialog` sẵn có.
+- **Còn mở:** P-B63 (#570) cũng sửa `StudioPage.svelte`; PR gộp sau trộn lại chỗ gắn thanh và phím. Một dòng ở nợ hình.
+- **Tiêu hao:** % hạn mức không đọc được từ phiên; 1 phiên (kế hoạch và mã); ngữ cảnh cao nhất chưa đo được, ước khoảng 150k.
+
+**Câu hỏi cho chủ dự án:**
+1. Esc chỉ đóng thanh khi focus ở trong thanh. Đang ở vùng viết (như sau «Thay tất cả») thì Esc không đóng, để không dời con trỏ đang viết. Đồng ý không?
+2. Chữ thay có ký tự điều khiển thì ô thay viền đỏ và nút không làm gì, chưa có câu báo. Có cần câu báo không?

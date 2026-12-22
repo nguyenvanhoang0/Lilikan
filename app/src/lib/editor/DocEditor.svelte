@@ -105,7 +105,22 @@
 
   .doc-editor :global(.find-current) {
     background: var(--color-find-current);
+    color: var(--color-on-find-current);
     box-shadow: 0 0 0 var(--selected-ring-width) var(--color-warm);
+  }
+
+  /* Chế độ tương phản của Windows bỏ màu nền tự đặt: dùng màu hệ thống để chỗ tô còn thấy. */
+  @media (forced-colors: active) {
+    .doc-editor :global(.find-hit) {
+      forced-color-adjust: none;
+      background: Mark;
+      color: MarkText;
+    }
+
+    .doc-editor :global(.find-current) {
+      background: Highlight;
+      color: HighlightText;
+    }
   }
 
   /* Dấu phân cảnh hiện ba dấu sao như T1; ký hiệu chỉ để trang trí, không vào nội dung. */

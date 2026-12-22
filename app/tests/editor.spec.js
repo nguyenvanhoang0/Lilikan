@@ -1677,14 +1677,16 @@ const position = (page) =>
       at: hit === null ? null : view.posAtDOM(hit, 0),
     };
   });
-const insertAt = (page, at, text) =>
-  page.evaluate(
-    ([pos, value]) =>
-      window.docEditor.editor.view.dispatch(
-        window.docEditor.editor.state.tr.insertText(value, pos),
-      ),
-    [at, text],
-  );
+// Thêm một đoạn ở đầu Doc; mọi vị trí sau đó dời `text.length + 2`.
+const prependParagraph = (page, text) =>
+  page.evaluate((value) => {
+    const { state, view } = window.docEditor.editor;
+    const paragraph = state.schema.nodes.paragraph.create(
+      null,
+      state.schema.text(value),
+    );
+    view.dispatch(state.tr.insert(0, paragraph));
+  }, text);
 const placeCaret = (page, from, to = from) =>
   page.evaluate(
     (range) => window.docEditor.editor.commands.setTextSelection(range),
@@ -1786,10 +1788,10 @@ test("P-B74 cases 10 and 11 keep the same match while the text changes", async (
   const third = await position(page);
   expect(third.count).toBe("3/4");
 
-  await insertAt(page, 1, "Gió. ");
-  expect(await position(page)).toEqual({ count: "3/4", at: third.at + 5 });
-  await insertAt(page, 1, "x. ");
-  expect(await position(page)).toEqual({ count: "4/5", at: third.at + 8 });
+  await prependParagraph(page, "Gió.");
+  expect(await position(page)).toEqual({ count: "3/4", at: third.at + 6 });
+  await prependParagraph(page, "x.");
+  expect(await position(page)).toEqual({ count: "4/5", at: third.at + 10 });
   await page.keyboard.press("Control+z");
 
   const now = await position(page);
@@ -2092,6 +2094,12 @@ test("P-B74 case 12 a read-only chapter can be searched but offers no replacing"
 }) => {
   await openChapter(page, GOAL);
   await expect(saved(page)).toBeVisible();
+  // Đặt tên Chương để kiểm tên đích ở ô đếm (ED-04); đặt lúc trang mới mở vì trang cũ còn ghi khi rời.
+  await page.addInitScript(() => {
+    const state = JSON.parse(sessionStorage.getItem("lilikan.sample"));
+    for (const chapter of state.chapters) chapter.title = "Cầu Bến Gió";
+    sessionStorage.setItem("lilikan.sample", JSON.stringify(state));
+  });
   // Mở lại đúng Chương đó với quyền chỉ đọc do bộ lệnh mẫu trả.
   await page.route("**/sample-commands.ts*", async (route) => {
     const response = await route.fetch();
@@ -2106,7 +2114,7 @@ test("P-B74 case 12 a read-only chapter can be searched but offers no replacing"
   await expect(page.getByText("chỉ để đọc")).toBeVisible();
   await page.keyboard.press("Control+h");
   await findInput(page).fill("ông sáu");
-  await expect(findCount(page)).toHaveText(/^1 \/ 4 /);
+  await expect(findCount(page)).toHaveText("1 / 4 kết quả trong Cầu Bến Gió");
   await expect(replaceInput(page)).toHaveCount(0);
   await expect(bar(page).getByRole("button", { name: /^Thay/ })).toHaveCount(0);
   await page.keyboard.press("Enter");
