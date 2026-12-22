@@ -162,6 +162,8 @@ impl TimelineProvider<Transaction<'_>> for TimelineReadProvider {
 }
 
 // Thứ tự biến thể bảo đảm neo mất đứng sau mọi Doc của Chương.
+// P-A47 dò và gắn lại neo mỗi lượt lưu nên start_offset của mọi neo còn sống
+// đều so được trên chữ hiện hành bất kể revision_id; bằng nhau mới xếp plan_sort_key rồi scene_id.
 #[derive(Eq, PartialEq, Ord, PartialOrd)]
 enum Position {
     Located(i64, DocId, usize, i64),
