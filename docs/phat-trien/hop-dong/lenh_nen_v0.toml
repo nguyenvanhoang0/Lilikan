@@ -133,3 +133,12 @@ cfg_diag_mark = { loai = "mutation", buoc = 4, mo_ta = "Giao diện báo mốc �
 cfg_incident_get = { loai = "query", buoc = 4, mo_ta = "Sự cố cần báo cho lần tải trang này: trang được tải lại sau khi WebView2 sập (số lần trong tiến trình), kết cục lần chạy trước của máy (run_outcome, ví dụ forced_close); chỉ đọc, không đổi gì (A19, P-B16)" }
 cfg_activity_mark = { loai = "mutation", buoc = 4, mo_ta = "Giao diện gửi dấu thao tác soạn thảo đã chốt (loại, tuổi, số tiếng thêm/bỏ) của một Doc sau khi lượt lưu chứa chúng thành công; adapter quy về đồng hồ của mình và chuyển cho bộ ghi phiên N6 (08/12, P-B14)" }
 vault_chapter_markdown_get = { loai = "query", buoc = 5, mo_ta = "Chuỗi Markdown của một Doc ở revision đã lưu, dựng bằng cùng bộ chuyển của vault_export (P-A19) để sao chép trùng byte với tệp xuất. Req { context_id, doc_id, revision_id }; Res { markdown, revision_id, title, story_id?, chapter_id? }; story_id, chapter_id chỉ có khi Doc là Doc chính (role_code = main) của Chương, vì vault_export xuất Doc chính (TL 18/12, chữ ký 20/12, sửa 20/12 tối; dùng: B51)" }
+lib_volume_update = { loai = "mutation", buoc = 4, mo_ta = "Sửa tên, bìa của Quyển (P-A49; dùng: B57, B58, TL 22/12)" }
+lib_chapter_update = { loai = "mutation", buoc = 4, mo_ta = "Sửa tên Chương (P-A49; dùng: B57, TL 22/12)" }
+lib_doc_place_get = { loai = "query", buoc = 4, mo_ta = "Chỗ chứa và tên của một Doc: Chương hoặc Bản thảo, kèm Truyện và Quyển (P-A49; dùng: B57, TL 22/12)" }
+lib_draft_list = { loai = "query", buoc = 4, mo_ta = "Danh sách Bản thảo của Thư viện, Truyện hoặc Quyển, phân trang (P-A51; dùng: B59, TL 22/12)" }
+lib_draft_move = { loai = "mutation", buoc = 4, mo_ta = "Dời Bản thảo độc lập vào Truyện hoặc Quyển, giữ ID và lịch sử (P-A52; dùng: B60, TL 22/12)" }
+lib_image_import = { loai = "mutation", buoc = 4, mo_ta = "Nhập một tệp ảnh vào kho ảnh, bỏ EXIF; adapter mở hộp chọn khi không có đường dẫn (P-A50; dùng: B58, TL 22/12)" }
+lib_image_list = { loai = "query", buoc = 4, mo_ta = "Danh sách ảnh của Thư viện và của Truyện, phân trang, lọc theo tên (P-A50; dùng: B58, TL 22/12)" }
+lib_image_read = { loai = "query", buoc = 4, mo_ta = "Byte ảnh của phiên bản hiện hành, trả thô qua IPC (P-A50; dùng: B58, TL 22/12)" }
+ed_doc_rename = { loai = "mutation", buoc = 4, mo_ta = "Đổi tên Bản thảo; Doc của Chương đổi qua lib_chapter_update (P-A49; dùng: B57, TL 22/12)" }
