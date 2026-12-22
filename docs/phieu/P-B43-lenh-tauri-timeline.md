@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-20 21:05 (UTC+07:00)
 - **Ảnh hưởng đến** giao diện Timeline (P-B48, dự kiến), `lenh_nen_v0.toml` (mười một lệnh `tl_*` thêm 20/12), [P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-M21](P-M21-timeline-phan-canh-co-neo.md).
-- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12) theo lệnh chủ dự án 20/12 20:56. Theo quy tắc «codec gói trước lệnh ghi» (`phieu-viec.md`) phiếu chờ [P-M35](P-M35-codec-goi-timeline.md). Phần cảnh, neo, Cần gắn lại và tách cảnh để phiếu lệnh sau (cần chọn vùng từ editor). Sửa 21/12 theo báo cáo định kì 04:30: `tl_arc_update` không có mốc mở, đóng. Sửa 21/12 theo mô phỏng #505: `tl_scene_update` chỉ sửa tiêu đề, tóm tắt, loại; `tl_view_get` chưa lọc theo Quyển. Sửa 21/12 theo mô phỏng #505 (nhóm 2): kiểu Req/Res riêng, `pub mod commands;`, sinh lại TS. Sửa 21/12 theo mô phỏng #505 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo báo cáo định kì 09:30: `tl_scene_update` đặt được loại cảnh; Không làm chỉ còn danh mục loại cảnh. Sửa 21/12 theo lựa chọn C1 (chủ dự án 13:54): chờ P-M45, Timeline tắt trả `module.off`.
+- **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12) theo lệnh chủ dự án 20/12 20:56. Theo quy tắc «codec gói trước lệnh ghi» (`phieu-viec.md`) phiếu chờ [P-M35](P-M35-codec-goi-timeline.md). Phần cảnh, neo, Cần gắn lại và tách cảnh để phiếu lệnh sau (cần chọn vùng từ editor). Sửa 21/12 theo báo cáo định kì 04:30: `tl_arc_update` không có mốc mở, đóng. Sửa 21/12 theo mô phỏng #505: `tl_scene_update` chỉ sửa tiêu đề, tóm tắt, loại; `tl_view_get` chưa lọc theo Quyển. Sửa 21/12 theo mô phỏng #505 (nhóm 2): kiểu Req/Res riêng, `pub mod commands;`, sinh lại TS. Sửa 21/12 theo mô phỏng #505 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo báo cáo định kì 09:30: `tl_scene_update` đặt được loại cảnh; Không làm chỉ còn danh mục loại cảnh. Sửa 21/12 theo lựa chọn C1 (chủ dự án 13:54): chờ P-M45, Timeline tắt trả `module.off`. Sửa 22/12 (TL) theo mục 🔴 của PR #532 đã đối chiếu với main `63741d6`.
 
 - **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M45](P-M45-module-off-khi-tinh-nang-tat.md) (mã `module.off` khi tính năng tắt), [P-M35](P-M35-codec-goi-timeline.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (registry codec chung của adapter) ([P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-M21](P-M21-timeline-phan-canh-co-neo.md) đã gộp); **Mở khóa** P-B48 (dự kiến)
@@ -45,10 +45,10 @@ Từ giao diện (hoặc bộ thử adapter), tác giả mở Timeline của Tru
 
 **Chốt 21/12** (mô phỏng #505, chủ dự án đồng ý 09:03):
 
-- `tl_scene_restore`: `op_id` phải là `op_id` của lượt Lưu trữ cảnh (`restore_scene` đòi đúng lượt); `op_id` mới trả lỗi theo lõi.
+- `tl_scene_restore` (sửa 22/12, TL): gửi `op_id` **mới** như mọi mutation. Lõi tự tìm lượt Lưu trữ của cảnh (`n1_vault/archive.rs` `restore` qua `archived_items`) rồi ghi một lượt `restore` cho `op_id` này; gửi lại cùng `op_id` cho cùng kết quả, không lỗi. Gửi `op_id` của lượt Lưu trữ thì lõi trả `conflict.state` vì `op_id` đó đã thuộc lượt khác. Giao diện không cần đọc ID lượt Lưu trữ.
 - `tl_arc_member_remove`: Req có `op_id` theo quy ước lệnh, lõi không nhận nên không truyền xuống; gửi lại cho cùng kết quả.
 - `tl_scene_create`: không có `timeline_id` mà `timeline_name` thiếu, rỗng hoặc chỉ khoảng trắng trả `input.invalid` (`timeline_name`). `tl_arc_create` trả `{ arc_id }`.
-- `conflict.state` (không còn dùng cho Timeline tắt sau P-M45) có: `op_id` đã dùng cho Timeline khác, hết khe chèn, sai lượt Lưu trữ; giao diện xét `detail`.
+- `conflict.state` (không còn dùng cho Timeline tắt sau P-M45) có: `op_id` đã dùng cho Timeline khác, hết khe chèn, cảnh không còn ở lượt Lưu trữ cũ; giao diện xét `detail`.
 
 ## Miền hỗ trợ
 
@@ -65,6 +65,7 @@ MHT-02, MHT-06 (gửi lại).
 - [ ] Ca ở Mục tiêu chạy qua lệnh, kết quả khớp ca dùng lõi.
 - [ ] Mỗi lệnh có một ca thành công và một ca lỗi đi nguyên mã lõi.
 - [ ] `tl_scene_create` gửi lại cùng `op_id`: một cảnh, một Timeline chính.
+- [ ] Lưu trữ cảnh rồi `tl_scene_restore` với `op_id` mới: cảnh hoạt động lại; gửi lại cùng `op_id`: không lỗi, không ghi thêm.
 - [ ] Sao lưu rồi phục hồi qua adapter giữ cảnh, Arc, thành viên Arc.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
