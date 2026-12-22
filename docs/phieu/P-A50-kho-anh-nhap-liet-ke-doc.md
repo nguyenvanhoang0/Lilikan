@@ -80,3 +80,10 @@ Tác giả chọn `cau-ben-gio.jpg` (4000 × 3000, 3 MB, có GPS) trên máy. Kh
 Ảnh thu nhỏ lưu sẵn, thay tệp tạo phiên bản mới, xóa và Lưu trữ ảnh, Tài nguyên bản đồ, `asset_uses`, trang Thư viện › Ảnh, lệnh Tauri và giao diện ([P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md)).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục (trùng quy trình đã đọc), 4/4 mục phiếu, 1/1 mục Rust. Đọc thêm mẫu PR, SO_HUU và các dòng danh mục để kiểm phạm vi, tên và trần. Tra bộ thử N1 package, rebuild/restore, chữ ký và đoạn chọn bìa trong snapshot.rs để dựng ca 9 với gói thật.
+- **Đã xong** Ca 9 hồi quy xanh trên mã cũ. Gói Truyện giữ liên kết bìa cấp Thư viện, ID và byte. Đối chứng N1 ca 10 xanh. Có mẫu EXIF/GPS/XMP và GIF ba khung.
+- **Kiểm** Đo trên P-A06 ở 346441ef, bảy phép thử đỏ cho ca 1–7. Ca 6 mới quan sát số byte đọc và điểm gọi xác thực. Ca 7 thấy tệp hợp lệ trước rollback, bốn bảng rỗng, nhập lại chưa có mục. Phép đo riêng mã cũ lưu ở commit trên.
+- **Còn mở** Chờ chủ dự án duyệt phụ thuộc trên PR #555. Chưa viết mã sản phẩm. Chưa đủ ca đỏ, nhất là phát lại op và đọc theo ID. Cần kiểm điểm ảnh, metadata trên cả hai đường đọc, hành vi GIF, nguồn bất biến, điểm trước giải mã, sát trần, ID và số dòng theo ba điều kiện duyệt. Trần 20 MiB chỉ áp cho nguồn. Chưa chạy bộ kiểm bàn giao.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ và đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Có đồng ý thêm image 0.25.9 (tắt mặc định, bật jpeg/png/webp/gif) và mã hóa lại JPEG không? Giấy phép MIT hoặc Apache-2.0, riêng gói nguồn nén 294.591 byte. Chưa có Cargo.lock mới để đo tổng.
