@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Thư viện (nhóm Lưu trữ), trang Quyển
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -45,7 +45,7 @@ Xóa Chương 13 không kéo theo gì: đi ngay, thông báo có Hoàn tác. Xó
 
 ## Điểm nối
 
-[P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) → `FeatureView`, `viewState()`, `Toast`, `ViewStateNotice` ở `app/src/lib/shell/`; mẫu cách dùng ở `app/src/lib/shell/demo/`.
+[P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) (đã gộp, `3af419ee`) → `app/src/lib/shell/`: `FeatureView` (`registry.ts`), `viewState(params)` (`view-state.ts`), `showToast({ message, onundo?, onview? })` (`toast.ts`, không tự vẽ `Toast.svelte`), `ViewStateNotice.svelte`. Chép `app/src/lib/shell/demo/` làm khuôn rồi đổi id, tiền tố khóa chữ. Màn `library` khi nằm trong dải tab của Thư viện nhận `params` rỗng.
 
 ## Miền hỗ trợ
 

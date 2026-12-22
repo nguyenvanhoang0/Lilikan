@@ -942,3 +942,4 @@ fn rejects_old_title_at_the_same_revision_and_keeps_the_committed_edit() {
 
 mod m17;
 pub(super) mod m26;
+mod package;

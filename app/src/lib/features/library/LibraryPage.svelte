@@ -13,6 +13,8 @@
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import LoadError from "./LoadError.svelte";
+  import LibraryGroups from "../../shell/LibraryGroups.svelte";
+  import type { FeatureView } from "../../shell/registry";
   import Button from "../../ui/basic/Button.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { PAGE_SIZE_CHOICES } from "./page-size";
@@ -27,6 +29,8 @@
     returnTo: ShelfReturn | null;
     storyHref: (storyId: StoryId) => string;
     openStory: (storyId: StoryId) => void;
+    // Các nhóm khác của Thư viện, hiện thành dải tab dưới Kệ (phiếu P-B62); rỗng thì không có dải.
+    groups: readonly FeatureView[];
     // Kệ đã dựng xong lần đầu và thao tác được (mốc `library_ready` của HP-01).
     onready?: () => void;
   }
@@ -38,6 +42,7 @@
     returnTo = $bindable(),
     storyHref,
     openStory,
+    groups,
     onready,
   }: Props = $props();
 
@@ -212,6 +217,9 @@
         />
       </span>
     </nav>
+  {/if}
+  {#if error === null && shelf !== null}
+    <LibraryGroups views={groups} />
   {/if}
 </section>
 
