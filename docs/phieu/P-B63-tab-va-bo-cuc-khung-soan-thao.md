@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo; mọi màn `place: "tab"` ([P-B66](P-B66-wiki-tao-va-soan-ho-so.md), [P-B70](P-B70-tab-timeline-va-cot-arc.md), [P-B72](P-B72-hanh-trinh-viet.md), [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md)).
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 22/12 theo mô phỏng [#566](https://github.com/nguyenvanhoang0/Lilikan/pull/566), chủ dự án đồng ý 16:25.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 22/12 theo mô phỏng [#566](https://github.com/nguyenvanhoang0/Lilikan/pull/566), chủ dự án đồng ý 16:25; cách co tỷ lệ khi hẹp chốt 16:51.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** phiếu nối tab với Doc thật (dự kiến)
@@ -45,13 +45,12 @@ Trên dữ liệu mẫu, tác giả đang viết Chương 12, bấm ＋ mở th�
 - **Mô hình** ở `tabs.ts`, hàm thuần không phụ thuộc Svelte: mở, đóng, đổi tên tab; đổi bố cục; đổi vai trò, đổi chỗ khung; chuyển quyền sửa. Phiếu nối dây dùng lại nguyên mô hình.
 - **Hai điều luôn đúng:** cả không gian có tối đa một khung Chính; tối đa một khung giữ quyền sửa.
 - **Năm bố cục** theo L3 mục 7, tối đa ba khung một tab. Tab mới là Hai cột với ô «Khung trống»; đóng tab cuối thì còn một tab trống như vậy.
-- **Đủ chỗ hay không đo trên vùng khung** (phần còn lại sau thanh điều hướng và cột công cụ), không theo cửa sổ. Bố cục hiện được khi, ở tỷ lệ đầu, khung lớn nhất ≥ 560 px và mọi khung còn lại ≥ 320 px. Thiếu thì lần lượt thử Hai cột rồi Một khung; khung thừa thành tab con của ô cuối, không bị đóng, bố cục đã chọn không bị ghi đè; rộng lại thì trở về. Vùng khung tối thiểu:
+- **Đủ chỗ hay không đo trên vùng khung** (phần còn lại sau thanh điều hướng và cột công cụ), không theo cửa sổ. Bố cục hiện được khi ô lớn nhất (bằng nhau thì ô đầu) còn ≥ 560 px và mọi ô còn lại ≥ 320 px. Tỷ lệ đầu chỉ là điểm xuất phát: ô nào hụt mức tối thiểu ở tỷ lệ đó thì giữ đúng mức tối thiểu, phần thiếu lấy từ ô còn dư. Tỷ lệ đã chọn không bị ghi đè, đủ rộng lại thì trở về. Không đủ cho mọi mức tối thiểu thì lần lượt thử Hai cột rồi Một khung; khung thừa thành tab con của ô cuối, không bị đóng, bố cục đã chọn không bị ghi đè; rộng lại thì trở về. Vùng khung tối thiểu:
 
 | Bố cục | Có khe | Liền khung |
 |---|---|---|
-| Hai cột; Một lớn, hai chồng | 982 px | 935 px |
-| Ba cột | 1.344 px | 1.282 px |
-| Hai trên, một dưới | 1.168 px | 1.121 px |
+| Hai cột; Một lớn, hai chồng; Hai trên, một dưới | 928 px | 881 px |
+| Ba cột | 1.264 px | 1.202 px |
 
 - **Khe** kéo được, nhận focus, mũi tên đổi 5 %, Home và nhấp đúp về tỷ lệ đầu. Kéo hay bấm phím đều dừng ở bề rộng tối thiểu trên.
 - **Khoảng cách giữa các khung** (A1.2 #98): Có khe (mặc định) hoặc Liền khung, chọn ở menu Bố cục; giá trị là `frameGap: "gap" | "line"` của không gian trong `tabs.ts`, [P-B77](P-B77-cai-dat-giao-dien-phim-tat-tro-giup.md) dùng cùng hai giá trị. Có khe: khe và lề 16 px (`--space-4`), bản sao là 18 px, ghi lệch vào nợ hình. Liền khung: đường kẻ 1 px, không lề, không bo, không bóng; khung giữ quyền sửa có chấm màu nhấn ở đầu khung thay viền.
@@ -79,8 +78,8 @@ Trên dữ liệu mẫu, tác giả đang viết Chương 12, bấm ＋ mở th�
 
 - [ ] Ca ở Mục tiêu chạy bằng chuột và chạy lại chỉ bằng bàn phím.
 - [ ] Đặt khung Phụ làm chính: khung cũ thành Phụ, không lúc nào có hai khung Chính hay hai khung sửa được.
-- [ ] Ba cột, Có khe, theo bề rộng vùng khung: 1.344 px hiện ba cột 640 : 320 : 320; 1.343 px còn hai khung và một tab con; 981 px còn một khung và hai tab con; rộng lại 1.344 px thì về ba cột đúng thứ tự.
-- [ ] Đo hình học (± 1 px): Hai cột 60 : 40, khung chính ≥ 560 px, khung phụ ≥ 320 px; Liền khung cách nhau đúng 1 px, không lề; Có khe cách nhau và lề 16 px.
+- [ ] Ba cột, Có khe, theo bề rộng vùng khung: 1.344 px hiện 640 : 320 : 320; 1.264 px vẫn ba cột 560 : 320 : 320; 1.263 px còn hai khung và một tab con; 928 px còn hai khung 560 : 320; 927 px còn một khung và hai tab con; rộng lại 1.344 px thì về ba cột 640 : 320 : 320 đúng thứ tự.
+- [ ] Đo hình học (± 1 px): Hai cột 60 : 40 khi vùng khung từ 982 px (Có khe), hẹp hơn thì ô lớn giữ 560 px; khung chính ≥ 560 px, khung phụ ≥ 320 px; Liền khung cách nhau đúng 1 px, không lề; Có khe cách nhau và lề 16 px.
 - [ ] Đổi tên tab thành rỗng rồi Enter: hiện lại «Cầu Bến Gió».
 - [ ] Ctrl+W ở tab có khung Chính: có hộp hỏi, Hủy giữ nguyên tab và focus.
 - [ ] Gõ ở tab Viết, sang tab Timeline rồi quay lại, Ctrl+Z: vẫn hoàn tác được chữ vừa gõ.
