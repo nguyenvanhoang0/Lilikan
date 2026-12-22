@@ -2,4 +2,4 @@
 import type { ChapterId } from "./ChapterId";
 import type { StoryId } from "./StoryId";
 
-export type VaultChapterMarkdownGetRes = { markdown: string, revision_id: string, title: string, story_id?: StoryId, chapter_id?: ChapterId, };
+export type VaultChapterMarkdownGetRes = { markdown: string, revision_id: string, title: string, story_id?: StoryId, chapter_id?: ChapterId, include_archived?: boolean, };

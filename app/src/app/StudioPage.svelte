@@ -179,6 +179,22 @@
       ? backupError(exportJob.status.error)
       : null,
   );
+  const exportMessage = $derived.by(() => {
+    if (!exportJob) return undefined;
+    if (exportError) return exportError.message;
+    const fileName =
+      exportJob.status.phase === "done"
+        ? exportReceiptFileName(exportJob.status.receipt)
+        : null;
+    return fileName !== null
+      ? t("studio.export.job_file", {
+          file: fileName,
+          directory: exportJob.intent.directory,
+        })
+      : t("studio.export.job_directory", {
+          directory: exportJob.intent.directory,
+        });
+  });
 
   onMount(() => {
     const current = untrack(() => ({
@@ -544,17 +560,19 @@
     }
   }
 
-  async function isChapterArchived(
-    storyId: StoryId,
-    chapterId: ChapterId,
-  ): Promise<boolean> {
-    const list = await commands.libChapterList({
-      story_id: storyId,
-      context_id: target.context_id,
-      scope: "story",
-      volume_id: null,
-    });
-    return !list.chapters.some((chapter) => chapter.chapter_id === chapterId);
+  function exportReceiptFileName(
+    receipt: VaultJobStatusRes["receipt"],
+  ): string | null {
+    if (
+      receipt !== null &&
+      typeof receipt === "object" &&
+      !Array.isArray(receipt) &&
+      typeof receipt.file_name === "string" &&
+      receipt.file_name.length > 0
+    ) {
+      return receipt.file_name;
+    }
+    return null;
   }
 
   function failExport(
@@ -568,7 +586,7 @@
         storyId: meta.story_id,
         chapterId: meta.chapter_id,
         title: meta.title,
-        includeArchived: false,
+        includeArchived: meta.include_archived ?? false,
         directory,
       },
       jobId: null,
@@ -600,21 +618,12 @@
       return;
     }
     if (!alive || directory === null) return;
-    let includeArchived: boolean;
-    try {
-      includeArchived = await isChapterArchived(meta.story_id, meta.chapter_id);
-    } catch (reason) {
-      if (!alive) return;
-      failExport(meta, directory, reason);
-      return;
-    }
-    if (!alive) return;
     await startExport(
       {
         storyId: meta.story_id,
         chapterId: meta.chapter_id,
         title: meta.title,
-        includeArchived,
+        includeArchived: meta.include_archived ?? false,
         directory,
       },
       false,
@@ -832,10 +841,7 @@
           })}
       running={exportJob.status.phase === "running"}
       failed={exportJob.status.phase === "failed"}
-      message={exportError?.message ??
-        t("studio.export.job_directory", {
-          directory: exportJob.intent.directory,
-        })}
+      message={exportMessage}
       onminimize={() => void minimizeExportJob()}
       ondismiss={!exportPolling
         ? () => {

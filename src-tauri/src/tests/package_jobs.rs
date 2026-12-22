@@ -930,13 +930,50 @@ fn chapter_markdown_ipc_matches_export_and_hides_non_main_chapter() {
     );
     let status = finish(&app, job_id);
     assert_eq!(status["phase"], "done", "{status}");
-    let file = std::fs::read_dir(&output)
-        .unwrap()
-        .next()
-        .unwrap()
-        .unwrap()
-        .path();
-    let exported = std::fs::read(file).unwrap();
+    let file_entry = std::fs::read_dir(&output).unwrap().next().unwrap().unwrap();
+    let exported_name = file_entry.file_name().into_string().unwrap();
+    let exported = std::fs::read(file_entry.path()).unwrap();
+    assert_eq!(status["receipt"], json!({ "file_name": exported_name }));
+    assert_eq!(
+        app.call("vault_job_status", json!({ "job_id": job_id }))["receipt"],
+        status["receipt"]
+    );
+    app.call(
+        "vault_export",
+        json!({"op_id": job_id, "story_id": story_id, "context_id": context_id,
+               "scope": {"Chapter": chapter_id}, "include_archived": false, "directory": output}),
+    );
+    assert_eq!(finish(&app, job_id)["receipt"], status["receipt"]);
+
+    // Thay tệp cũ trả đúng tên tệp vừa thay; xuất Quyển và hủy giữ receipt null.
+    std::fs::write(file_entry.path(), "bản sửa tay").unwrap();
+    let replace_job = Uuid::new_v4();
+    app.call(
+        "vault_export",
+        json!({"op_id": replace_job, "story_id": story_id, "context_id": context_id,
+               "scope": {"Chapter": chapter_id}, "include_archived": false,
+               "replace_existing": true, "directory": output}),
+    );
+    let replaced = finish(&app, replace_job);
+    assert_eq!(replaced["phase"], "done", "{replaced}");
+    assert_eq!(replaced["receipt"], json!({ "file_name": exported_name }));
+
+    let volume = app.call(
+        "lib_volume_create",
+        json!({"op_id": Uuid::new_v4(), "story_id": story_id}),
+    );
+    let volume_job = Uuid::new_v4();
+    let volume_dir = root.path().join("volume-out");
+    std::fs::create_dir(&volume_dir).unwrap();
+    app.call(
+        "vault_export",
+        json!({"op_id": volume_job, "story_id": story_id, "context_id": context_id,
+               "scope": {"Volume": volume["volume_id"]}, "include_archived": false,
+               "directory": volume_dir}),
+    );
+    let volume_status = finish(&app, volume_job);
+    assert_eq!(volume_status["phase"], "done", "{volume_status}");
+    assert!(volume_status["receipt"].is_null(), "{volume_status}");
 
     let res = app.call(
         "vault_chapter_markdown_get",
@@ -950,12 +987,39 @@ fn chapter_markdown_ipc_matches_export_and_hides_non_main_chapter() {
     assert_eq!(res["title"], "Chương 1: Ra khơi?");
     assert_eq!(res["story_id"], story_id.to_string());
     assert_eq!(res["chapter_id"], chapter_id.to_string());
+    assert_eq!(res["include_archived"], false);
 
     // Revision sai context_id hoặc doc_id phải trả notfound.object.
     let other_chapter = app.call(
         "lib_chapter_create",
         json!({"op_id": Uuid::new_v4(), "story_id": story_id, "context_id": null, "volume_id": null}),
     );
+    let other_doc_id: Uuid = serde_json::from_value(other_chapter["doc_id"].clone()).unwrap();
+    let other_opened = app.call(
+        "ed_doc_open",
+        json!({"context_id": context_id, "doc_id": other_doc_id, "pane_id": "other", "is_main_pane": true, "workspace_key": "other"}),
+    );
+    // Chỉ riêng Doc chính Lưu trữ trong Chương active cũng trả include_archived: true.
+    session
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            archive(
+                tx,
+                &ArchiveOperation {
+                    op_id: OpId::new(),
+                    root_object_id: other_doc_id,
+                    reason: None,
+                    now: 9,
+                },
+                &[],
+            )
+        })
+        .unwrap();
+    let doc_archived = app.call(
+        "vault_chapter_markdown_get",
+        json!({"context_id": context_id, "doc_id": other_doc_id, "revision_id": other_opened["revision_id"]}),
+    );
+    assert_eq!(doc_archived["include_archived"], true);
     let wrong_doc = app
         .invoke(
             "vault_chapter_markdown_get",
@@ -971,7 +1035,7 @@ fn chapter_markdown_ipc_matches_export_and_hides_non_main_chapter() {
         .unwrap_err();
     assert_eq!(wrong_ctx["code"], "notfound.object");
 
-    // Chuyển Doc thành bản dịch: không trả story_id/chapter_id và dùng docs.title.
+    // Chuyển Doc thành bản dịch: không trả story_id/chapter_id/include_archived và dùng docs.title.
     session
         .vault
         .write(DbFile::Workspace, |tx| {
@@ -993,6 +1057,7 @@ fn chapter_markdown_ipc_matches_export_and_hides_non_main_chapter() {
     assert_eq!(translated["title"], "Chapter 1 EN");
     assert!(translated.get("story_id").is_none(), "{translated}");
     assert!(translated.get("chapter_id").is_none(), "{translated}");
+    assert!(translated.get("include_archived").is_none(), "{translated}");
     assert!(
         translated["markdown"]
             .as_str()
@@ -1021,4 +1086,5 @@ fn chapter_markdown_ipc_matches_export_and_hides_non_main_chapter() {
         json!({"context_id": context_id, "doc_id": doc_id, "revision_id": revision_id}),
     );
     assert_eq!(archived["markdown"], translated["markdown"]);
+    assert!(archived.get("include_archived").is_none(), "{archived}");
 }

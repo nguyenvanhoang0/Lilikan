@@ -55,6 +55,7 @@ interface SampleDoc {
   revision_id: string;
   content: JsonValue;
   title?: string;
+  archived?: boolean;
   // Bản mẫu cũ chưa biết lịch sử nên chỉ mở lại khi cờ này xác nhận còn trống.
   blank_history?: boolean;
 }
@@ -241,6 +242,7 @@ interface SampleFault {
   readonly after?: boolean;
   readonly reasonKey?: string;
   readonly detail?: string;
+  readonly receipt?: JsonValue | null;
 }
 
 interface SampleCallKey {
@@ -301,7 +303,18 @@ async function viaHook(
     });
   }
   try {
-    if (fault?.code === undefined) return await run(req);
+    if (fault?.code === undefined) {
+      const result = await run(req);
+      if (
+        fault?.receipt !== undefined &&
+        result !== null &&
+        typeof result === "object" &&
+        "receipt" in result
+      ) {
+        return { ...result, receipt: fault.receipt };
+      }
+      return result;
+    }
     if (fault.after) await run(req);
     const error = appError(fault.code);
     if (fault.detail !== undefined) error.detail = fault.detail;
@@ -338,13 +351,27 @@ function sampleText(content: JsonValue): string {
     .join("\n\n");
 }
 
+function sampleExportFileName(title: string): string {
+  const cleaned = Array.from(title)
+    .filter((ch) => {
+      const code = ch.charCodeAt(0);
+      return code >= 0x20 && code !== 0x7f && !'\\/:*?"<>|'.includes(ch);
+    })
+    .join("")
+    .trimStart()
+    .replace(/[.\s]+$/u, "");
+  const stem = (cleaned || "Chương").slice(0, 60).replace(/[.\s]+$/u, "");
+  return `001-${stem || "Chương"}.md`;
+}
+
 interface SampleExportJob {
   phase: "queued" | "running" | "done" | "failed" | "cancelled";
   item_count: number;
-  receipt: null;
+  receipt: { file_name: string } | null;
   error: AppError | null;
   polls: number;
   conflict: boolean;
+  singleChapter: boolean;
   fileName: string;
 }
 
@@ -764,6 +791,7 @@ export function sampleCommands(
               title,
               story_id: chapter.story_id,
               chapter_id: chapter.chapter_id,
+              include_archived: Boolean(chapter.archived || doc.archived),
             }
           : {
               markdown,
@@ -779,12 +807,12 @@ export function sampleCommands(
       return once(req.op_id, () => {
         findStory(req.story_id);
         const scope = req.scope;
-        const chapterTitle =
-          typeof scope === "object" && "Chapter" in scope
-            ? (state.chapters.find((item) => item.chapter_id === scope.Chapter)
-                ?.title ?? "Chương")
-            : "Chương";
-        const fileName = `001-${chapterTitle || "Chương"}.md`;
+        const singleChapter = typeof scope === "object" && "Chapter" in scope;
+        const chapterTitle = singleChapter
+          ? (state.chapters.find((item) => item.chapter_id === scope.Chapter)
+              ?.title ?? "Chương")
+          : "Chương";
+        const fileName = sampleExportFileName(chapterTitle);
         exportJobs.set(req.op_id, {
           phase: "queued",
           item_count: 0,
@@ -792,6 +820,7 @@ export function sampleCommands(
           error: null,
           polls: 0,
           conflict: Boolean(options.exportConflict && !req.replace_existing),
+          singleChapter,
           fileName,
         });
         return { status: "accepted" as const, job_id: req.op_id };
@@ -816,6 +845,9 @@ export function sampleCommands(
           } else {
             job.phase = "done";
             job.item_count = 1;
+            job.receipt = job.singleChapter
+              ? { file_name: job.fileName }
+              : null;
           }
         }
         return {

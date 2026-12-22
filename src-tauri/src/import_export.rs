@@ -40,6 +40,9 @@ pub(crate) struct VaultChapterMarkdownGetRes {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[cfg_attr(test, ts(optional))]
     chapter_id: Option<ChapterId>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, ts(optional))]
+    include_archived: Option<bool>,
 }
 
 impl From<ChapterMarkdown> for VaultChapterMarkdownGetRes {
@@ -50,6 +53,7 @@ impl From<ChapterMarkdown> for VaultChapterMarkdownGetRes {
             title: value.title,
             story_id: value.story_id,
             chapter_id: value.chapter_id,
+            include_archived: value.include_archived,
         }
     }
 }

@@ -198,9 +198,9 @@ test("B51-4 cancels folder picker without calling export, then exports and confi
   await expect(replaceDialog).toBeVisible();
   await replaceDialog.getByRole("button", { name: "Thay tệp cũ" }).click();
 
-  await expect(page.getByRole("region", { name: "Việc nền" })).toContainText(
-    "Xong",
-  );
+  const job = page.getByRole("region", { name: "Việc nền" });
+  await expect(job).toContainText("Xong");
+  await expect(job).toContainText(".md");
   const exports = await calls(page, "vaultExport");
   expect(exports.length).toBe(3);
   expect(exports[0].replace_existing).toBe(false);
@@ -483,4 +483,105 @@ test("B51-10 returns focus on Escape and keeps replace dialog and job card insid
     expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
     expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
   }
+});
+
+test("B51-11 shows verbatim receipt.file_name (sanitized/truncated), wraps long names at 390x720, and falls back when receipt is null", async ({
+  page,
+}) => {
+  await installHooks(page);
+  await openNewChapter(page);
+  const studioHash = new URL(page.url()).hash;
+  const docId = decodeURIComponent(studioHash.split("/")[3]);
+  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
+
+  await page.evaluate(
+    ([key, id]) => {
+      const state = JSON.parse(sessionStorage.getItem(key));
+      const chapter = state.chapters.find((item) => item.doc_id === id);
+      chapter.title = "Chương 1: Ra khơi?";
+      sessionStorage.setItem(key, JSON.stringify(state));
+    },
+    [SAMPLE_KEY, docId],
+  );
+  await page.goto(`/?reloaded=1${studioHash}`);
+  await expect(editor(page)).toBeVisible();
+  await expect
+    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
+    .toBe(1);
+
+  // Tiêm receipt rút gọn không khoảng trắng khác với tiêu đề để chắc UI hiện nguyên văn.
+  const longShortened = `001-${"chuongdai".repeat(12)}.md`;
+  await addFault(page, {
+    command: "vaultJobStatus",
+    callNumber: 2,
+    receipt: { file_name: longShortened },
+  });
+  await page.setViewportSize({ width: 390, height: 720 });
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
+
+  const job = page.getByRole("region", { name: "Việc nền" });
+  await expect(job).toContainText("Xong");
+  await expect(job).toContainText(longShortened);
+  await expect(job).not.toContainText("001-Chương 1: Ra khơi?.md");
+  const box = await job.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+  const messageScroll = await job
+    .locator("p")
+    .evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+  expect(messageScroll.scroll).toBeLessThanOrEqual(messageScroll.client + 1);
+
+  // Đóng thẻ và thử việc cũ có receipt: null → giữ hiển thị thư mục, không hiện null/undefined.
+  await job.getByRole("button", { name: "Đóng" }).first().click();
+  await addFault(page, {
+    command: "vaultJobStatus",
+    callNumber: 4,
+    receipt: null,
+  });
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
+  await expect(job).toContainText("Xong");
+  await expect(job).toContainText("Bản chính hiện tại của Chương");
+  await expect(job).not.toContainText(".md");
+  await expect(job).not.toContainText("null");
+  await expect(job).not.toContainText("undefined");
+});
+
+test("B51-12 sends include_archived true for archived main doc inside active chapter without calling libChapterList", async ({
+  page,
+}) => {
+  await installHooks(page);
+  await openNewChapter(page);
+  const studioHash = new URL(page.url()).hash;
+  const docId = decodeURIComponent(studioHash.split("/")[3]);
+  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
+
+  await page.evaluate(
+    ([key, id]) => {
+      const state = JSON.parse(sessionStorage.getItem(key));
+      const chapter = state.chapters.find((item) => item.doc_id === id);
+      chapter.archived = false;
+      state.docs[id].archived = true;
+      sessionStorage.setItem(key, JSON.stringify(state));
+    },
+    [SAMPLE_KEY, docId],
+  );
+  await page.goto(`/?reloaded=1${studioHash}`);
+  await expect(editor(page)).toBeVisible();
+  await expect
+    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
+    .toBe(1);
+  const listCallsBefore = (await calls(page, "libChapterList")).length;
+
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
+  const job = page.getByRole("region", { name: "Việc nền" });
+  await expect(job).toContainText("Xong");
+  const exports = await calls(page, "vaultExport");
+  expect(exports.at(-1).include_archived).toBe(true);
+  expect((await calls(page, "libChapterList")).length).toBe(listCallsBefore);
 });

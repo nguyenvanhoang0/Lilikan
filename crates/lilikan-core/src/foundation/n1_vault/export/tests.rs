@@ -433,6 +433,7 @@ fn chapter_markdown_matches_export_and_handles_edge_cases() {
     assert_eq!(md.title, "Chương 2: Ra khơi?");
     assert_eq!(md.story_id, Some(fixture.story_id));
     assert_eq!(md.chapter_id, Some(chapter.chapter_id));
+    assert_eq!(md.include_archived, Some(false));
 
     // Sai context_id hoặc doc_id đều trả notfound.object.
     assert_eq!(
@@ -456,7 +457,7 @@ fn chapter_markdown_matches_export_and_handles_edge_cases() {
         "notfound.object"
     );
 
-    // Hai dòng main trong cùng Chương: chỉ dòng đầu theo (position, doc_id) trả story_id/chapter_id.
+    // Hai dòng main trong cùng Chương: chỉ dòng đầu theo (position, doc_id) trả story_id/chapter_id/include_archived.
     let second_doc = fixture.first.doc_id;
     let second_rev = fixture
         .vault
@@ -497,9 +498,10 @@ fn chapter_markdown_matches_export_and_handles_edge_cases() {
         .unwrap();
     assert_eq!(secondary.story_id, None);
     assert_eq!(secondary.chapter_id, None);
+    assert_eq!(secondary.include_archived, None);
     assert_eq!(secondary.title, "Bản main phụ");
 
-    // Doc đứng ngoài chapter_docs: trả docs.title và không có story_id/chapter_id.
+    // Doc đứng ngoài chapter_docs: trả docs.title và không có story_id/chapter_id/include_archived.
     fixture
         .vault
         .write(DbFile::Workspace, |tx| {
@@ -516,9 +518,10 @@ fn chapter_markdown_matches_export_and_handles_edge_cases() {
         .unwrap();
     assert_eq!(standalone.story_id, None);
     assert_eq!(standalone.chapter_id, None);
+    assert_eq!(standalone.include_archived, None);
     assert_eq!(standalone.title, "Bản main phụ");
 
-    // Chương và Doc chính đã Lưu trữ vẫn đọc được kèm story_id/chapter_id và chapters.title.
+    // Chương và Doc chính đã Lưu trữ vẫn đọc được kèm story_id/chapter_id và include_archived = Some(true).
     fixture
         .vault
         .write(DbFile::Workspace, |tx| {
@@ -541,6 +544,7 @@ fn chapter_markdown_matches_export_and_handles_edge_cases() {
     assert_eq!(archived.markdown.as_bytes(), exported.as_slice());
     assert_eq!(archived.story_id, Some(fixture.story_id));
     assert_eq!(archived.chapter_id, Some(chapter.chapter_id));
+    assert_eq!(archived.include_archived, Some(true));
 
     // Doc không còn present trả notfound.object.
     fixture
@@ -561,4 +565,273 @@ fn chapter_markdown_matches_export_and_handles_edge_cases() {
             .code,
         "notfound.object"
     );
+}
+
+// Quyết định TL P-B51 (22/12), B1: việc xuất một Chương trả đúng Item::file_name trong receipt.
+#[test]
+fn single_chapter_receipt_matches_sanitized_filename_and_replays() {
+    let fixture = StoryFixture::new();
+    let chapter = fixture.second; // "Chương 2: Ra khơi?"
+    let mut request = fixture.request();
+    let job_id = request.job_id;
+    request.scope = ExportScope::Chapter(chapter.chapter_id);
+
+    let status = fixture.run(request);
+    assert_eq!((status.phase, status.item_count), (JobPhase::Done, 1));
+    assert_eq!(fixture.names(), ["001-Chương 2 Ra khơi.md"]);
+    assert_eq!(
+        status.receipt,
+        Some(json!({ "file_name": "001-Chương 2 Ra khơi.md" }))
+    );
+
+    // Đọc lại job_status và gửi lại cùng việc vẫn trả đúng file_name.
+    assert_eq!(
+        fixture.vault.job_status(job_id).unwrap().receipt,
+        status.receipt
+    );
+    let mut replay_req = fixture.request();
+    replay_req.job_id = job_id;
+    replay_req.scope = ExportScope::Chapter(chapter.chapter_id);
+    assert_eq!(fixture.run(replay_req).receipt, status.receipt);
+}
+
+#[test]
+fn single_chapter_receipt_matches_truncated_filename_in_long_directory() {
+    let fixture = StoryFixture::new();
+    let chapter = fixture.second;
+    let long_title = "Chương dài ".repeat(25);
+    fixture
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE chapters SET title = ?1 WHERE chapter_id = ?2",
+                params![long_title, chapter.chapter_id.to_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let mut nested = fixture.output.clone();
+    let target_len = 240usize.saturating_sub("001-.md".len() + 25);
+    let mut current_len = nested.to_string_lossy().encode_utf16().count();
+    while current_len + 2 < target_len {
+        let seg_len = (target_len - current_len - 1).min(80);
+        nested.push("d".repeat(seg_len));
+        current_len = nested.to_string_lossy().encode_utf16().count();
+    }
+    fs::create_dir_all(&nested).unwrap();
+
+    let mut request = fixture.request();
+    request.scope = ExportScope::Chapter(chapter.chapter_id);
+    request.directory = nested.clone();
+    let status = fixture.run(request);
+    let mut names = fs::read_dir(&nested)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .collect::<Vec<_>>();
+    names.sort();
+    assert_eq!(names.len(), 1);
+    assert!(
+        names[0].len() < long_title.len(),
+        "expected truncated filename: {}",
+        names[0]
+    );
+    assert_eq!(status.receipt, Some(json!({ "file_name": names[0] })));
+}
+
+#[test]
+fn single_chapter_receipt_records_replaced_filename_and_keeps_null_on_conflict() {
+    let fixture = StoryFixture::new();
+    let chapter = fixture.second;
+    let mut initial = fixture.request();
+    initial.scope = ExportScope::Chapter(chapter.chapter_id);
+    fixture.run(initial);
+    let path = fixture.output.join("001-Chương 2 Ra khơi.md");
+    fs::write(&path, "bản tác giả sửa").unwrap();
+
+    let mut conflict = fixture.request();
+    let conflict_id = conflict.job_id;
+    conflict.scope = ExportScope::Chapter(chapter.chapter_id);
+    fixture.vault.enqueue_markdown_export(conflict).unwrap();
+    let err = fixture
+        .vault
+        .run_markdown_export(conflict_id, &AtomicBool::new(false))
+        .unwrap_err();
+    assert_eq!(err.code, "conflict.state");
+    assert_eq!(fixture.vault.job_status(conflict_id).unwrap().receipt, None);
+
+    let mut replace = fixture.request();
+    replace.scope = ExportScope::Chapter(chapter.chapter_id);
+    replace.replace_existing = true;
+    let status = fixture.run(replace);
+    assert_eq!((status.phase, status.item_count), (JobPhase::Done, 1));
+    assert_eq!(
+        status.receipt,
+        Some(json!({ "file_name": "001-Chương 2 Ra khơi.md" }))
+    );
+}
+
+#[test]
+fn cancelled_export_and_volume_export_leave_receipt_null() {
+    let fixture = StoryFixture::new();
+    let volume = lib_volume_create(
+        &fixture.vault,
+        LibVolumeCreateReq {
+            op_id: OpId::new(),
+            story_id: fixture.story_id,
+        },
+        4,
+    )
+    .unwrap();
+    for chapter in [fixture.first.chapter_id, fixture.second.chapter_id] {
+        lib_chapter_move(
+            &fixture.vault,
+            LibChapterMoveReq {
+                op_id: OpId::new(),
+                story_id: fixture.story_id,
+                context_id: Some(fixture.context_id),
+                chapter_id: chapter,
+                volume_id: Some(volume.volume_id),
+                before_chapter_id: None,
+            },
+            5,
+        )
+        .unwrap();
+    }
+
+    // Hủy giữa chừng việc xuất một Chương (trước lô đầu) -> receipt là None.
+    let mut chapter_req = fixture.request();
+    let chapter_job = chapter_req.job_id;
+    chapter_req.scope = ExportScope::Chapter(fixture.second.chapter_id);
+    fixture.vault.enqueue_markdown_export(chapter_req).unwrap();
+    let cancelled = AtomicBool::new(true);
+    assert_eq!(
+        fixture
+            .vault
+            .run_markdown_export(chapter_job, &cancelled)
+            .unwrap_err()
+            .code,
+        "op.cancelled"
+    );
+    assert_eq!(fixture.vault.job_status(chapter_job).unwrap().receipt, None);
+
+    // Hủy giữa chừng việc xuất Quyển sau lô 1 -> receipt là None.
+    let mut vol_cancel_req = fixture.request();
+    let vol_cancel_job = vol_cancel_req.job_id;
+    vol_cancel_req.scope = ExportScope::Volume(volume.volume_id);
+    fixture
+        .vault
+        .enqueue_markdown_export(vol_cancel_req)
+        .unwrap();
+    let flag = AtomicBool::new(false);
+    let (res, _) = with_breakpoints(
+        &[("markdown_export.cancel_at_boundary", NonZeroUsize::MIN)],
+        || fixture.vault.run_markdown_export(vol_cancel_job, &flag),
+    )
+    .unwrap();
+    assert_eq!(res.unwrap_err().code, "op.cancelled");
+    assert_eq!(
+        fixture.vault.job_status(vol_cancel_job).unwrap().receipt,
+        None
+    );
+
+    // Xuất cả Quyển hoàn tất -> receipt là None.
+    let mut vol_req = fixture.request();
+    vol_req.scope = ExportScope::Volume(volume.volume_id);
+    vol_req.directory = fixture._root.0.join("volume-export");
+    fs::create_dir(&vol_req.directory).unwrap();
+    let vol_status = fixture.run(vol_req);
+    assert_eq!(
+        (vol_status.phase, vol_status.item_count),
+        (JobPhase::Done, 2)
+    );
+    assert_eq!(vol_status.receipt, None);
+}
+
+#[test]
+fn chapter_markdown_sets_include_archived_for_archived_doc_or_volume_only() {
+    let fixture = StoryFixture::new();
+    let chapter = fixture.second;
+    let rev = fixture
+        .vault
+        .read(DbFile::Workspace, |conn| {
+            Ok(read_main_tip(conn, fixture.context_id, chapter.doc_id)?.revision_id)
+        })
+        .unwrap();
+
+    // Chỉ riêng Doc chính Lưu trữ trong Chương active (không thuộc Quyển).
+    fixture
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            archive(
+                tx,
+                &ArchiveOperation {
+                    op_id: OpId::new(),
+                    root_object_id: chapter.doc_id.0,
+                    reason: None,
+                    now: 10,
+                },
+                &[],
+            )
+        })
+        .unwrap();
+    let archived_doc = fixture
+        .vault
+        .chapter_markdown(fixture.context_id, chapter.doc_id, rev)
+        .unwrap();
+    assert_eq!(archived_doc.include_archived, Some(true));
+    assert_eq!(archived_doc.story_id, Some(fixture.story_id));
+    assert_eq!(archived_doc.chapter_id, Some(chapter.chapter_id));
+
+    // Khôi phục bằng cách kiểm một Chương khác đặt trong Quyển Lưu trữ riêng.
+    let other_chapter = fixture.first;
+    let other_rev = fixture
+        .vault
+        .read(DbFile::Workspace, |conn| {
+            Ok(read_main_tip(conn, fixture.context_id, other_chapter.doc_id)?.revision_id)
+        })
+        .unwrap();
+    let volume = lib_volume_create(
+        &fixture.vault,
+        LibVolumeCreateReq {
+            op_id: OpId::new(),
+            story_id: fixture.story_id,
+        },
+        11,
+    )
+    .unwrap();
+    lib_chapter_move(
+        &fixture.vault,
+        LibChapterMoveReq {
+            op_id: OpId::new(),
+            story_id: fixture.story_id,
+            context_id: Some(fixture.context_id),
+            chapter_id: other_chapter.chapter_id,
+            volume_id: Some(volume.volume_id),
+            before_chapter_id: None,
+        },
+        12,
+    )
+    .unwrap();
+    fixture
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            archive(
+                tx,
+                &ArchiveOperation {
+                    op_id: OpId::new(),
+                    root_object_id: volume.volume_id.0,
+                    reason: None,
+                    now: 13,
+                },
+                &[],
+            )
+        })
+        .unwrap();
+    let archived_vol = fixture
+        .vault
+        .chapter_markdown(fixture.context_id, other_chapter.doc_id, other_rev)
+        .unwrap();
+    assert_eq!(archived_vol.include_archived, Some(true));
+    assert_eq!(archived_vol.story_id, Some(fixture.story_id));
+    assert_eq!(archived_vol.chapter_id, Some(other_chapter.chapter_id));
 }

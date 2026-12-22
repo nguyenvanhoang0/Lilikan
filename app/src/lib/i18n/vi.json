@@ -153,6 +153,7 @@
   "studio.editor.label": "Vùng viết",
   "studio.export.job_directory": "Bản chính hiện tại của Chương · {directory}",
   "studio.export.job_done": "Xong · {count} tệp",
+  "studio.export.job_file": "Bản chính hiện tại của Chương · {file} · {directory}",
   "studio.export.job_title": "Xuất Markdown · {title}",
   "studio.export.keep_old": "Giữ tệp cũ",
   "studio.export.replace_confirm": "Thay tệp cũ",

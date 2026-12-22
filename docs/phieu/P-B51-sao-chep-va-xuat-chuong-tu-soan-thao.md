@@ -24,7 +24,7 @@ Từ Chương đang mở, tác giả sao chép cả Chương ra clipboard (Markd
 
 ## Phạm vi sửa
 
-`app/src/app/` (menu ⋯ của Soạn thảo), `app/src/lib/bridge/`, `app/src/lib/workspace/writing-session.ts` (chỉ thêm `flush()` lưu mà không đóng phiên và getter `revisionId`; sửa 21/12, mô phỏng #507), `app/src/lib/i18n/vi.json`, `src-tauri/src/` (đăng ký lệnh `vault_chapter_markdown_get`). Ngoại lệ lõi có tên (TL 18/12): trong `crates/lilikan-core/src/foundation/n1_vault/export/` chỉ được thêm một hàm đọc công khai theo Doc ở một revision, trả chuỗi Markdown, tiêu đề và Chương mà Doc là Doc chính, gọi lại `markdown::to_markdown` của P-A19; không đổi hành vi xuất tệp, bộ thử P-A19 phải đạt trước và sau.
+`app/src/app/` (menu ⋯ của Soạn thảo), `app/src/lib/bridge/`, `app/src/lib/workspace/writing-session.ts` (chỉ thêm `flush()` lưu mà không đóng phiên và getter `revisionId`; sửa 21/12, mô phỏng #507), `app/src/lib/i18n/vi.json`, `app/src/lib/ui/basic/BackgroundJob.svelte` (1 dòng `overflow-wrap: anywhere` ở `p` để tên tệp dài không tràn thẻ ở `390×720`), `src-tauri/src/` (đăng ký lệnh `vault_chapter_markdown_get`). Ngoại lệ lõi có tên (TL 18/12, mở rộng TL 22/12): trong `crates/lilikan-core/src/foundation/n1_vault/export/` chỉ được (a) thêm một hàm đọc công khai theo Doc ở một revision, trả chuỗi Markdown, tiêu đề, Chương và cờ `include_archived` mà Doc là Doc chính, gọi lại `markdown::to_markdown` của P-A19; (b) với việc xuất một Chương chạy tới `Done`, ghi `receipt` là `{ "file_name": "<tên tệp>.md" }` lấy nguyên từ `Item::file_name` (phạm vi Quyển/Truyện, hủy, lỗi giữ `null`). Không đổi cách đặt tên, kiểm trùng, ghi tệp, tiến độ và vòng đời việc; bộ thử P-A19, P-A39 phải đạt trước và sau.
 
 ## Điểm nối
 
@@ -53,6 +53,12 @@ Từ Chương đang mở, tác giả sao chép cả Chương ra clipboard (Markd
 - **Revision:** kiểm revision thuộc đúng (`context_id`, `doc_id`), sai trả `notfound.object` (`find_revision` không tự lọc).
 - **Thiết kế:** đọc thêm `docs/thiet-ke/bang/B4-Cai-dat.dc.html` (hộp xuất, thẻ việc nền), `T10-Chon-dich-xem-truoc.dc.html`, `A0-Trang-tong.dc.html` (menu ⋯); `StudioPage.svelte` chưa có menu ⋯ thì đặt nút trên `header.bar`.
 
+**Chốt 22/12** (quyết định TL 10:00 trên PR #548, chủ dự án đồng ý 09:18):
+
+- **Tên tệp trên thẻ việc nền (B1):** việc xuất một Chương chạy tới `Done` ghi `receipt` là `{ "file_name": "<tên tệp>.md" }` lấy nguyên từ `Item::file_name` (đã làm sạch và rút gọn, không kèm đường dẫn). Giao diện hiện nguyên văn kèm thư mục đích; việc cũ có `receipt: null` giữ hiển thị thư mục. Phạm vi Quyển/Truyện, hủy hoặc lỗi giữ `receipt: null`. Không migration.
+- **Lưu trữ:** `vault_chapter_markdown_get` trả thêm trường tùy chọn `include_archived` (chỉ có cùng `story_id`, `chapter_id` khi Doc là Doc chính), phản ánh việc Chương, Quyển chứa hoặc Doc chính đang Lưu trữ. Thay thế lượt gọi phụ `lib_chapter_list`; `vault_export` vẫn kiểm cuối cùng nếu vòng đời đổi giữa hai lệnh.
+- **Mở thư mục & hộp chọn thư mục:** chưa thêm nút «Mở thư mục» (chờ phiếu màn xuất đầy đủ); giữ mở thẳng hộp chọn thư mục từ menu `⋯` với nhãn «Bản chính hiện tại của Chương».
+
 ## Miền hỗ trợ
 
 Chỉ các mã MHT (MHT-02, MHT-06).
@@ -69,11 +75,11 @@ Chỉ các mã MHT (MHT-02, MHT-06).
 - [x] Chương mẫu của P-A19 (tiêu đề, dấu phân cảnh, ngắt dòng cứng, chữ NFD): chuỗi `vault_chapter_markdown_get` trả và chuỗi trong clipboard trùng byte với tệp lõi P-A19 xuất cho cùng revision (trùng byte kiểm ở lõi & IPC; Playwright kiểm UI chép nguyên văn).
 - [x] Sao chép văn bản thuần theo cách Ctrl+C của editor (P-B25): mỗi đoạn một dòng, đoạn rỗng là dòng trống, không còn ký hiệu Markdown. Chép thuần rồi dán thuần vào Chương trống ra cùng số đoạn.
 - [x] Đang có thay đổi chưa lưu: lệnh sao chép chờ lượt lưu và chép bản vừa lưu.
-- [ ] Xuất: hộp chọn thư mục (không phải «Lưu thành…»); tên tệp theo Bất biến 3 của P-A19; thẻ việc nền hiện tiến độ và tên tệp đã tạo; hủy hộp chọn thì không gọi lệnh. (Còn thiếu **tên tệp đã tạo** trên thẻ khi xong vì `run_markdown_export` trả `receipt: None` — xem Câu hỏi cho TL #1.)
+- [x] Xuất: hộp chọn thư mục (không phải «Lưu thành…»); tên tệp theo Bất biến 3 của P-A19; thẻ việc nền hiện tiến độ và tên tệp đã tạo (`receipt.file_name` nguyên văn kèm thư mục, rơi về thư mục nếu `receipt: null`); hủy hộp chọn thì không gọi lệnh.
 - [x] Tệp cùng tên đã có (P-A39 trả `conflict.state` kèm tên tệp): hỏi «Thay tệp cũ?»; đồng ý thì gửi lại với cờ thay, không thì không ghi.
 - [x] Mở Doc bản dịch EN của Chương: Sao chép ra đúng bản EN, menu không có Xuất (Res không có `chapter_id`).
 - [ ] **Người kiểm:** trên Windows, xuất một Chương thật và mở tệp bằng Notepad, dán bản sao chép vào Word.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (Kiểm cục bộ đạt; `cargo test -p lilikan-core --locked` quá hạn 10 phút trên VM ở `m02_wiki::package_tests`, chưa đỏ — chờ CI 5/5.)
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (Kiểm cục bộ đạt; chờ CI 5/5.)
 
 ## Không làm
 
@@ -83,19 +89,19 @@ Xuất Word, EPUB, PDF; xuất nhiều Chương (màn xuất của B4); gõ và 
 
 **Đã đọc 4/4** mục (`--print P-B51`) và tra bản sao `A0-Trang-tong.dc.html`, `B4-Cai-dat.dc.html`, `T10-Chon-dich-xem-truoc.dc.html` (chế độ khung tạm).
 
-**Ca đỏ trước sửa:** `writing-session.test.js` `37/1` (`revisionId` là `undefined`); `chapter-export.spec.js` `6/6` đỏ (chưa có nút `Thao tác Chương`); `cargo test -p lilikan chapter_markdown_ipc_...` đỏ (`Command vault_chapter_markdown_get not found`).
+**Ca đỏ trước sửa (B1 & sửa vòng 1):**
+- Rust `export::tests::single_chapter_receipt_*`: 3 đỏ (`left: None`, `right: Some({"file_name": ...})`); `cancelled_export_and_volume_export_leave_receipt_null`: hồi quy xanh.
+- Playwright `chapter-export.spec.js`: `9 passed, 3 failed` (`B51-4`, `B51-11` thiếu tên tệp `.md`; `B51-12` gửi `include_archived: false` cho Doc chính Lưu trữ). Sau khi thêm hiển thị tên tệp, `B51-11` đỏ lần nữa do tràn ngang ở `390×720` (`904px > 307px`) ở `<p>` của `BackgroundJob.svelte`.
+- Trước đó (đợt đầu & vòng 1 B2): `writing-session.test.js` `37/1`, `chapter-export.spec.js` `6/6` và `7/3` (`B51-7`, `B51-8`, `B51-9`), `chapter_markdown_ipc` chưa có lệnh.
 
 **Đã sửa:**
-- Lõi (`export/mod.rs`, ngoại lệ TL 18/12): thêm `ChapterMarkdown` và `Vault::chapter_markdown` (lọc revision theo `context_id`/`doc_id`, `presence = 'present'`, chọn Doc chính `ORDER BY position, doc_id LIMIT 1`, dùng `chapters.title` cho Doc chính và `docs.title` cho Doc khác, không đổi xuất tệp). Thêm ca `export/tests.rs`.
-- Tauri (`import_export.rs`, `main.rs`, `tests/package_jobs.rs`): thêm và đăng ký `vault_chapter_markdown_get`; sinh kiểu `VaultChapterMarkdownGetReq/Res` và `gen/commands.ts`.
-- App: `writing-session.ts` thêm `revisionId`, `flush("manual")`; `commands.ts`, `sample-commands.ts` nối 4 lệnh, `pickExportFolder`, `?export-conflict=1`; `StudioPage.svelte`, `App.svelte`, `main.ts`, `vi.json` thêm menu `⋯` (Sao chép Markdown từ lõi, Sao chép thuần qua `getText` + `blockSeparator: "\n"` từ bản đã lưu, Xuất Markdown… ẩn khi thiếu `story_id`/`chapter_id`), chờ `flush()`, xử lý lỗi clipboard, hộp **Thay tệp cũ?** (`op_id` mới, `replace_existing: true`) và thẻ `BackgroundJob` thu gọn được; thêm `tests/chapter-export.spec.js`.
+- Lõi (`export/mod.rs`, `export/tests.rs`): `ChapterMarkdown` + `Vault::chapter_markdown` trả thêm `include_archived` (Chương, Quyển chứa hoặc Doc chính Lưu trữ; `None` cho Doc không phải Doc chính); `run_markdown_export` trả `receipt: { "file_name": item.file_name }` khi việc xuất một Chương tới `Done` (kể cả nhánh khôi phục `index == item_count == 1`), giữ `None` cho Quyển/Truyện/hủy/lỗi. Không đổi đặt tên, kiểm trùng, ghi tệp, tiến độ hay vòng đời.
+- Hợp đồng & Tauri (`lenh_nen_v0.toml`, `import_export.rs`, `main.rs`, `tests/package_jobs.rs`): cập nhật `mo_ta` tại dòng cho `vault_export` và `vault_chapter_markdown_get`; thêm `include_archived` tùy chọn cho `VaultChapterMarkdownGetRes`; sinh lại `commands.ts` và `VaultChapterMarkdownGetRes.ts`.
+- App: `StudioPage.svelte` hiện `receipt.file_name` nguyên văn kèm thư mục (`studio.export.job_file`, rơi về `studio.export.job_directory` khi `receipt` rỗng) và bỏ `lib_chapter_list` phụ (dùng `meta.include_archived ?? false`); `sample-commands.ts` đồng bộ `receipt.file_name`, `include_archived` và hỗ trợ `SampleFault.receipt`; `BackgroundJob.svelte` thêm 1 dòng `overflow-wrap: anywhere` ở `p` để tên tệp dài không tràn ở `390×720`; `app/tests/chapter-export.spec.js` thêm `B51-11`, `B51-12` và khẳng định tên tệp ở `B51-4`. Đã gộp `origin/main` (`6ea2685`).
 
-**Kiểm đã chạy:** `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` đạt; `export::` `40/0`; `lilikan --locked` `196/0` (`2` bỏ qua, `error_catalog` `1/1`); `lilikan-core --locked` quá hạn 10 phút trên VM ở `m02_wiki::package_tests` (chưa đỏ, chờ CI); `kiem_tra.py` `2361/0`, `kiem_hop_dong.py` `338/0`, `check_boundaries.py` `315/0`, `check_generated_ts.py` khớp, `check_phieu_doc.py` `183/0`. `app/`: `check` (`0/0`), `lint`, `format:check` đạt; `writing-session.test.js` `38/38`; `writing-flow` + `editor` `78/78`; `chapter-export.spec.js` `6/6`. Ô **Người kiểm** Windows để trống.
+**Kiểm đã chạy:** `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` đạt; `export::` `45/0` (đủ P-A19, P-A39, B1, `include_archived`); `lilikan --locked -- tests::package_jobs` `19/0`, `error_catalog` `1/1`; `kiem_tra.py` `2366/0`, `kiem_hop_dong.py` `347/0`, `check_boundaries.py` `315/0`, `check_generated_ts.py` khớp, `check_phieu_doc.py` `193/0`. `app/`: `check` (`0/0`), `lint`, `format:check` đạt; `writing-session.test.js` `38/38`; `chapter-export.spec.js` `12/12`; `backup-settings.spec.js` `44/44`. Ô **Người kiểm** Windows để trống.
 
-**Nợ hình / lệch bản sao:** Menu `⋯` gắn ở `header.bar`; thẻ `BackgroundJob` nằm trong `StudioPage` (rời trang dừng hỏi); chưa có nút «Mở thư mục» và hộp trung gian B4 màn 6.
+**Nợ hình / lệch bản sao:** Menu `⋯` gắn ở `header.bar`; thẻ `BackgroundJob` nằm trong `StudioPage` (rời trang dừng hỏi); chưa có nút «Mở thư mục» và hộp trung gian B4 màn 6 (chốt 22/12).
 
-**Câu hỏi cho TL:**
-1. `run_markdown_export` trả `receipt: None` nên thẻ xong chưa hiện tên tệp/rút gọn tên Windows; nhờ chốt định dạng `receipt` (ngoại lệ P-B51 không đổi xuất tệp).
-2. `VaultChapterMarkdownGetRes` chưa có cờ Lưu trữ; UI tạm gọi `lib_chapter_list` suy `include_archived` (chưa phủ ca Chương active nhưng riêng Doc Lưu trữ).
-3. `vault_folder_show` chỉ mở `last_attempt` kho nên chưa có nút «Mở thư mục» xuất.
-4. Giữ luồng mở thẳng hộp chọn thư mục (3 thao tác, ghi «Bản chính hiện tại của Chương» ở thẻ và hộp thay) hay thêm hộp trung gian B4 màn 6.
+**Câu hỏi cho TL:** Không còn câu hỏi mở (4 câu đã chốt ở bình luận 09:18 và quyết định TL 22/12 10:00).
+
