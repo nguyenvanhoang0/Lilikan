@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo; mọi màn `place: "tool"` ([P-B69](P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md), [P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md), [P-B82](P-B82-cot-phien-ban-va-so-sanh.md)).
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 22/12 (TL) theo mô phỏng #573, chủ dự án đồng ý 20:03: chỗ của «Sắp xếp và ẩn», biểu tượng và nhãn ngắn, `order`, số đo, cửa sổ lớn, thanh điều hướng bên phải.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #573 đã duyệt 22/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #573 đã duyệt 22/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** phiếu nối cột công cụ vào Soạn thảo thật (dự kiến)
 
 ## Mục lục đọc
@@ -51,21 +51,21 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Mô hình ray, mô hình ghi chú và bộ thử Node
-- [ ] Ray, cột, đầu bảng, cửa sổ lớn
-- [ ] Sắp xếp và ẩn; bảng Ghi chú
-- [ ] Đăng ký theo P-B62, ảnh chụp, nợ hình, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Mô hình ray, mô hình ghi chú và bộ thử Node
+- [x] Ray, cột, đầu bảng, cửa sổ lớn
+- [x] Sắp xếp và ẩn; bảng Ghi chú
+- [x] Đăng ký theo P-B62, ảnh chụp, nợ hình, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu; mở, kéo, đóng cột thì con trỏ vùng viết không đổi và đoạn có con trỏ vẫn trong khung nhìn.
-- [ ] Đo hình học: cột mặc định 280 px, kéo không vượt 240–420 px; ray 64 px, nút ray ≥ 40 px. Ở cửa sổ 840 px, đo và ghi vào Bàn giao bề rộng còn lại của vùng viết khi cột 280 và 420 px.
-- [ ] `?nav=right`: cột sang trái, kéo và mũi tên đúng hướng.
-- [ ] Màn `tool` mới đăng ký hiện trên ray mà không sửa mã phiếu này.
-- [ ] Ẩn nút của bảng đang mở: bảng đóng, focus về nút «Sắp xếp và ẩn».
-- [ ] Mở cửa sổ lớn rồi Esc: về bảng, danh sách ở đúng chỗ cuộn cũ, focus về nút đã mở.
-- [ ] Ảnh chụp Sáng và Tối; Bàn giao có mục «Chỗ lệch bản sao».
+- [x] Ca ở Mục tiêu; mở, kéo, đóng cột thì con trỏ vùng viết không đổi và đoạn có con trỏ vẫn trong khung nhìn.
+- [x] Đo hình học: cột mặc định 280 px, kéo không vượt 240–420 px; ray 64 px, nút ray ≥ 40 px. Ở cửa sổ 840 px, đo và ghi vào Bàn giao bề rộng còn lại của vùng viết khi cột 280 và 420 px.
+- [x] `?nav=right`: cột sang trái, kéo và mũi tên đúng hướng.
+- [x] Màn `tool` mới đăng ký hiện trên ray mà không sửa mã phiếu này.
+- [x] Ẩn nút của bảng đang mở: bảng đóng, focus về nút «Sắp xếp và ẩn».
+- [x] Mở cửa sổ lớn rồi Esc: về bảng, danh sách ở đúng chỗ cuộn cũ, focus về nút đã mở.
+- [x] Ảnh chụp Sáng và Tối; Bàn giao có mục «Chỗ lệch bản sao».
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xem hình trên Windows.
 
@@ -74,3 +74,31 @@
 Bảng Tài liệu, Timeline, Kiểm tra, Ý tưởng, Phiên bản (phiếu riêng); ghim lệnh vào thanh định dạng; nối dữ liệu thật.
 
 ## Bàn giao
+
+**Đã đọc** 12/12 mục bước, 6/6 mục phiếu, 1/1 mục `ma-ts`. Đọc thêm: A0 (ray, cột, bảng Ghi chú, «Thứ tự trên ray»), A24 mục 3, mô phỏng #573; `StudioSample.svelte` ở #570.
+
+**Đã xong:** đủ Hợp đồng, xem ở `#/p/tool-rail`. Phiếu nối dây dùng `ToolRail.svelte`, `reading-place.ts` (giữ dòng có con trỏ khi đổi bề rộng) và `context.ts` (nối bảng Ghi chú với Doc).
+
+**Kiểm:** Node 196, Playwright 474, `check`, `lint`, `format:check`, `build` và các bộ kiểm Python đạt. `cargo fmt`, `clippy`, `cargo test` đạt; 3 ca `rebuild_faults` đỏ khi chạy quyền root, xanh khi chạy bằng người dùng thường. Ảnh: `app/screenshots/P-B64/`.
+
+**Ca đỏ:** 20 ca `tool-rail.spec.js`, viết cùng lúc với mã. Lần chạy đầu 4 ca đỏ, lộ hai lỗi thật: ẩn bảng đang mở không trả focus, bấm tay kéo làm dời vùng chọn. Gỡ `reading-place.ts` thì 3 ca giữ chỗ đỏ; gỡ cách rời cửa sổ lớn thì ca «Tới chỗ gắn ghi chú» đỏ.
+
+**Vùng viết ở cửa sổ 840 px:** còn 343 px khi cột 280 và 203 px khi cột 420, gồm lề 32 px mỗi bên.
+
+**Chỗ lệch bản sao** (A0, A24, canvas `1797939879-0320`):
+
+- «Sắp xếp và ẩn» là lớp nổi, A0 đặt trong bảng «Thêm công cụ»; cửa sổ lớn 640 px, A24 vẽ 760 px (phiếu chốt).
+- Tên bảng 15 px chữ giao diện, nhãn ray 12 px; A0 là 22 px chữ viết và 10,5 px. Thang token không có hai cỡ đó.
+- Đầu bảng không có dòng phụ; ghi chú ghi «Đoạn 4», A24 ghi «Chương 12 · đoạn 4».
+- Ô ghi chú là vùng chữ nhiều dòng, Ctrl+Enter lưu; A0 là ô một dòng, Enter lưu.
+- Không có nút «Xong», huy hiệu số trên ray, dòng «Lưu trên máy này»: phiếu không nêu.
+
+**Còn mở:** thứ tự ray chỉ giữ trong bộ nhớ; xem hình và thử Telex trong ô ghi chú trên Windows. Một dòng ở nợ hình.
+
+**Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án:**
+
+1. Ẩn bảng đang mở thì lớp «Sắp xếp và ẩn» đóng luôn để trả focus về nút. Ẩn bảng khác thì lớp vẫn mở. Giữ vậy không?
+2. Mũi tên trên tay kéo đổi 10 px mỗi lần; phiếu không ghi số. Giữ 10 px không?
+3. «Đặt lại thứ tự» cũng hiện lại công cụ đã ẩn, theo A0. Đúng ý không?
