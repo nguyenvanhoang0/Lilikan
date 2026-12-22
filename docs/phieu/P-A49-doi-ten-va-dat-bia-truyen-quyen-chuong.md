@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B57](P-B57-doi-ten-tai-cho.md), [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md), chỉ mục Tìm kiếm (tên Doc), `lenh_nen_v0.toml` (bốn lệnh thêm 22/12).
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25 theo mục 🔴 BS-01, UX-13 của PR #532 (rà soát app 21/12 20:44, #521).
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Thường · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** — ([P-A03](P-A03-cau-truc-thu-vien.md), [P-A29](P-A29-tao-hoac-mo-lai-muc-trong.md) đã gộp); **Mở khóa** [P-B57](P-B57-doi-ten-tai-cho.md), [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md), [P-A51](P-A51-danh-sach-ban-thao-va-tao-chuong.md)
 
 ## Mục lục đọc
@@ -76,6 +76,6 @@ Thể loại (chưa có cột); hoàn tác đổi tên; nhập và đọc ảnh 
 - **Đã xong** bốn lệnh ghi, truy vấn chỗ chứa Doc, kiểu TS. Tên Chương tách khỏi Doc chính. Bìa dùng ảnh hoạt động của Thư viện hoặc cùng Truyện. N5 cập nhật mọi ngữ cảnh có đầu Doc khi đổi tên Bản thảo, giữ một giao dịch và một sự kiện.
 - **Kiểm** `cargo test -p lilikan-core --lib n2_library::tests::updates` trên 6abb2d08 với ca B1 mới đỏ ở mạch chính khi tìm “đoàn”, sau sửa đạt 11/11. Đã kiểm 1–3 ngữ cảnh, cập nhật tăng dần và gửi lại. Gửi lại bìa Quyển và tên Chương là ca hồi quy, xanh trên mã cũ. Đạt fmt, Clippy, cargo test, SQLite, hợp đồng, mọi check_*.py và ba lệnh pnpm.
 - **Tự kiểm §4** Đã đọc mọi quyết định trên phiếu và PR. Ca đỏ chạy đúng thứ tự. Sửa gốc ở cách chọn đích theo phạm vi tên dùng chung. Không thấy hành vi đã chốt còn thiếu.
-- **Còn mở** Chờ duyệt vòng 2. P-A50 nhập và đọc ảnh, P-B57/P-B58 nối Tauri và giao diện.
+- **Còn mở** PR #554 Hà Đạt vòng 2, CI 5/5, gộp `ed61d32` 22/12. P-A50 nhập và đọc ảnh, P-B57/P-B58 nối Tauri và giao diện.
 - **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
 - **Câu hỏi cho chủ dự án** Không còn. TL chốt giữ nguyên mô tả khi vắng, lưu nguyên chuỗi kể cả chuỗi rỗng, trả vị trí và số Chương theo mạch chính.
