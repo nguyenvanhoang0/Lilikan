@@ -111,7 +111,7 @@ fn require_linear_feature(conn: &Connection, target: ScopeTarget) -> Result<(), 
     {
         Ok(())
     } else {
-        Err(AppError::new("conflict.state").with_detail(LINEAR_FEATURE))
+        Err(AppError::new("module.off").with_detail(LINEAR_FEATURE))
     }
 }
 

@@ -522,8 +522,11 @@ fn feature_off_blocks_mutation_and_keeps_goal_history_readable() {
     let target = journey.change_goal_target(goal, DAY, None, 700.0);
     let report = progress(&journey, goal, DAY);
 
-    assert_eq!(pause.unwrap_err().code, "conflict.state");
-    assert_eq!(target.unwrap_err().code, "conflict.state");
+    // Nghiệm thu P-M45: từ chối ghi đúng khóa tính năng.
+    let error = pause.unwrap_err();
+    assert_eq!(error.code, "module.off");
+    assert_eq!(error.detail.as_deref(), Some("jour.goal"));
+    assert_eq!(target.unwrap_err().code, "module.off");
     assert_eq!(report.target, 500.0);
 }
 

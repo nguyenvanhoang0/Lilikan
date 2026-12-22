@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** các phiếu sau của 8C (lượt và luật R01–R25, lượt mất cảnh, codec `m06_prop`, lệnh Tauri, giao diện theo P-T15), [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), 09 M6 (MD-01, MD-03).
 - **Bản sửa của** Không có. Phiếu đầu của bước 8C (15 §4), viết 20/12 theo lệnh chủ dự án 21:49. Chỉ phần DDL `m06_prop/0001` đã đủ: mệnh đề, đáp án, người tham gia. Lượt (MD-02) chưa viết vì `prop_turns` thiếu cột loại lượt, người nói, người nghe mà A8 cần (hợp đồng D-03 còn mở, xem Kế hoạch đợt 4). Sửa 21/12 theo báo cáo định kì 00:30 và 07:30: chặn trùng giữ dấu, luôn ghi Chương bắt đầu, phiên bản đáp án chép `is_final`, Độc giả là người tham gia ngầm, đáp án gắn hồ sơ để P-M41. Sửa 21/12 theo mô phỏng #496: bỏ dấu câu cuối câu khi so trùng, cho khớp ví dụ ở Mục tiêu. Sửa 21/12 theo mô phỏng (nhóm 3): kiểm phạm vi hồ sơ qua `objects` trước `wiki.v1.profile_get`. Sửa 21/12 theo mô phỏng #496 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo báo cáo định kì 09:30: sửa câu hỏi và khôi phục cũng chặn trùng. Sửa 21/12 theo lựa chọn B1 (chủ dự án 13:54): «Nền» để 8C-3.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** — ([P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) đã gộp: đọc hồ sơ qua `wiki.v1`); **Mở khóa** phiếu lượt mệnh đề, codec `m06_prop` (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -82,18 +82,25 @@ Trong Truyện A (Wiki bật, `wiki.prop` bật), tác giả tạo mệnh đề 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Mệnh đề, đáp án, người tham gia
-- [ ] Danh sách, Lưu trữ
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca (tái dựng theo quyết định vòng 1)
+- [x] Mệnh đề, đáp án, người tham gia
+- [x] Danh sách, Lưu trữ
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười tám ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Mười tám ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa. (Bằng chứng tái dựng theo quyết định vòng 1, xem Bàn giao.)
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
 Lượt và luật (phiếu lượt mệnh đề); lượt mất cảnh (MD-04); điểm bắt đầu «Nền» trước Chương đầu (A8 §4; chủ dự án chốt 21/12, lựa chọn B1: để phiếu luật 8C-3 thêm migration khi «Nền» có ý nghĩa trong luật); đáp án gắn hồ sơ Wiki (P-M41 thêm cột, phiếu này chỉ lưu chữ); gộp người tham gia khi gộp hồ sơ; codec, lệnh Tauri, giao diện.
 
 ## Bàn giao
+
+- **Đã đọc 6/6 mục bước sửa + 6/6 mục phiếu**, 12/12 mục bước đầu và 1/1 Rust. Đọc thêm kiểu Timeline, chữ ký N1, N6, bộ bỏ dấu N5, kiểm Wiki M2 và DDL Chương để xác thực trong giao dịch. Tra bộ thử M3, M4 để dựng kho, riêng `m04_tl/tests/reader.rs` để tái hiện cảnh bị lọc bằng P-M22 thật.
+- **Đã xong** Tạo trọn bộ, so nội dung gửi lại, sửa câu, đáp án có phiên bản, vai, đóng/mở, lọc và Lưu trữ qua N1. Timeline bật phải tìm thấy cảnh trong thứ tự kể. Cảnh bị lọc báo `start_scene_id`, đặt sai Chương báo `start_chapter_id`. Cảnh chưa đặt hoặc Timeline tắt nhận Chương hợp lệ bên gọi gửi.
+- **Kiểm** `cargo test --lib filtered_scene_cannot_borrow_a_chapter` đỏ trên `88930c0` vì nhận Ok thay vì lỗi. Chương trình thử tạm gọi P-M22 thật xác nhận cảnh 3.2 chuyển cut, gửi Chương 4, trước sửa ghi cả hai dòng, sau sửa trả `input.invalid` và không ghi dòng nào. Đối chứng chưa đặt đạt. M6 xanh 28/28. [Bằng chứng 18 ca đỏ tái dựng và ca thứ tự tạo](https://github.com/nguyenvanhoang0/Lilikan/pull/530#issuecomment-7908602454) theo quyết định vòng 1. Bản đầu chưa có bằng chứng đỏ trực tiếp cho 18 ca. Đã kiểm toàn workspace Rust, SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm.
+- **Đã gộp** PR #530 (`acba57a`), lethihaha Đạt vòng 2 trên `97e8d94`, [CI 5/5](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50778216649).
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không còn.

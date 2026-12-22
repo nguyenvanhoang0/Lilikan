@@ -1,0 +1,221 @@
+//! Ca P-B24 quan sát C13 trong khi bộ chiếu đang xử lý kho vừa đăng ký.
+
+use std::{
+    fs,
+    sync::{Mutex, mpsc},
+    time::Duration,
+};
+
+use lilikan_core::{
+    common::id::OpId,
+    foundation::{
+        n1_vault::{
+            core_events::CoreEvent,
+            opening::{VaultOpenReq, vault_open},
+            package::{CaptureRequest, HistoryPolicy, PackageScope, capture_package},
+            rebuild::{RestoreIdentity, RestoreRegistration, VerifiedWorkspace},
+            storage::DbFile,
+        },
+        n2_library::{LibStoryCreateReq, LibStoryGetReq, lib_story_create, lib_story_get},
+        n5_search::{SearchProjection, SearchProjector, SearchTarget, search_status},
+    },
+};
+use rusqlite::Connection;
+
+use super::*;
+use crate::tests::{Harness, finish};
+
+const WAIT: Duration = Duration::from_secs(15);
+
+struct HeldProjection {
+    entered: mpsc::Sender<()>,
+    release: Mutex<mpsc::Receiver<()>>,
+}
+
+impl SearchProjector for HeldProjection {
+    fn name(&self) -> &'static str {
+        "test_projector"
+    }
+
+    fn source_part(&self) -> &'static str {
+        "m02_wiki"
+    }
+
+    fn source_kind(&self) -> &'static str {
+        "wiki_profile"
+    }
+
+    fn event_kinds(&self) -> &'static [&'static str] {
+        &[]
+    }
+
+    fn targets(&self, _: &Connection, _: &CoreEvent) -> Result<Vec<SearchTarget>, AppError> {
+        Ok(Vec::new())
+    }
+
+    fn snapshot_targets(&self, _: &Connection) -> Result<Vec<SearchTarget>, AppError> {
+        self.entered.send(()).unwrap();
+        self.release.lock().unwrap().recv_timeout(WAIT).unwrap();
+        Ok(Vec::new())
+    }
+
+    fn project(
+        &self,
+        _: &Connection,
+        _: SearchTarget,
+    ) -> Result<Option<SearchProjection>, AppError> {
+        Ok(None)
+    }
+}
+
+struct RejectRegistration;
+
+impl RestoreRegistry for RejectRegistration {
+    fn lookup(&self, _: &RestoreIdentity) -> Result<Option<RestoreRegistration>, AppError> {
+        Ok(None)
+    }
+
+    fn reserve(&self, identity: &RestoreIdentity) -> Result<RestoreRegistration, AppError> {
+        Ok(RestoreRegistration::Reserved(
+            identity.source_vault_id.unwrap(),
+        ))
+    }
+
+    fn publish(&self, _: VerifiedWorkspace<'_>) -> Result<(), AppError> {
+        Err(AppError::new("conflict.state").with_detail("Registration refused at publish"))
+    }
+}
+
+#[test]
+fn cancels_the_index_job_from_restore_receipt_and_keeps_registered_data() {
+    // Nghiệm thu P-B24: từ chối tại biên công bố, thử lại qua IPC, rồi hủy C13 tại biên lô.
+    let root = tempfile::tempdir().unwrap();
+    let source_folder = root.path().join("source");
+    let destination = root.path().join("destination");
+    let data = root.path().join("data");
+    fs::create_dir(&source_folder).unwrap();
+    fs::create_dir(&destination).unwrap();
+    fs::create_dir(&data).unwrap();
+    let (source, _) = vault_open(VaultOpenReq {
+        op_id: OpId::new(),
+        workspace_directory: root.path().join("source-data").to_str().unwrap().into(),
+        vault_folder: Some(source_folder.to_str().unwrap().into()),
+    })
+    .unwrap();
+    let story_id = lib_story_create(&source, LibStoryCreateReq { op_id: OpId::new() }, 1)
+        .unwrap()
+        .story_id;
+    let package = capture_package(
+        &source,
+        &CaptureRequest {
+            job_id: Uuid::new_v4(),
+            destination: &source_folder,
+            scope: PackageScope::Library,
+            history: HistoryPolicy::Full,
+            policy_version: 1,
+            config_version: 1,
+        },
+        &CodecRegistry::default(),
+        || false,
+    )
+    .unwrap();
+    let registry = RegistryRestore(&data);
+    let staging = registry.staging_root();
+    let request = RestoreVaultRequest {
+        job_id: Uuid::new_v4(),
+        package_directory: &package.directory,
+        vault_folder: &destination,
+        staging_root: &staging,
+    };
+    let error = restore_then_search(&request, &RejectRegistration, |_| {
+        panic!("Search was started before registration");
+    })
+    .unwrap_err();
+    assert_eq!(
+        error.detail.as_deref(),
+        Some("Registration refused at publish")
+    );
+    assert!(registry.registered_job(request.job_id).unwrap().is_none());
+
+    let error = restore_then_search(&request, &registry, |vault_id| {
+        let job = registry.registered_job(request.job_id).unwrap().unwrap();
+        assert_eq!(job.vault_id, vault_id);
+        assert!(job.vault_folder.is_some());
+        Err(AppError::new("internal.bug").with_detail("Search startup failed"))
+    })
+    .unwrap_err();
+    assert_eq!(error.detail.as_deref(), Some("Search startup failed"));
+    let vault_id = registry
+        .registered_job(request.job_id)
+        .unwrap()
+        .unwrap()
+        .vault_id;
+    let vault = Vault::open(registry.workspace(vault_id)).unwrap();
+    let registered = fs::read(data.join("vaults.json")).unwrap();
+    let committed_story = lib_story_get(&vault, LibStoryGetReq { story_id }).unwrap();
+    let (entered, wait_entered) = mpsc::channel();
+    let (release, wait_release) = mpsc::channel();
+    let mut projectors = SearchProjectors::default();
+    projectors
+        .register(HeldProjection {
+            entered,
+            release: Mutex::new(wait_release),
+        })
+        .unwrap();
+    let index = SearchIndex::bind(&vault, projectors).unwrap();
+    let launch = |id| {
+        assert_eq!(id, vault_id);
+        start_search_after_restore(&index, NonZeroU32::MIN, utc_now_ms()?)
+    };
+    let app = Harness::with_picker(&data, None);
+    let restore = app.call(
+        "vault_backup_restore",
+        json!({"op_id": request.job_id,
+        "package_directory": package.directory, "vault_folder": destination}),
+    );
+    assert_eq!(restore["job_id"], request.job_id.to_string());
+    let restored = finish(&app, request.job_id);
+    assert_eq!(restored["phase"], "done", "{restored}");
+    assert_eq!(restored["receipt"]["vault_id"], vault_id.to_string());
+    let job: Uuid = serde_json::from_value(restored["receipt"]["search_job_id"].clone()).unwrap();
+    wait_entered.recv_timeout(WAIT).unwrap();
+    let status_req = json!({"job_id": job});
+    assert_eq!(
+        app.call("vault_job_status", status_req.clone())["phase"],
+        "running"
+    );
+    assert!(search_status(&vault).unwrap().updating);
+
+    let (repeated, repeated_search) = restore_then_search(&request, &registry, launch).unwrap();
+    assert_eq!(repeated.vault_id, vault_id);
+    assert_eq!(repeated_search, Some(job));
+    let rebuild_count = vault
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT COUNT(*) FROM op_jobs WHERE job_kind = ?1",
+                ["search_index_rebuild"],
+                |row| row.get::<_, i64>(0),
+            )?)
+        })
+        .unwrap();
+    assert_eq!(rebuild_count, 1);
+    let cancel_req = json!({"op_id": Uuid::new_v4(), "job_id": job});
+    let cancelled = app.call("vault_job_cancel", cancel_req.clone());
+    let held = app.call("vault_job_status", status_req);
+    release.send(()).unwrap();
+    assert_eq!(cancelled, json!({"cancelled": true}));
+    assert_eq!(held["phase"], "running", "{held}");
+    let outcome = finish(&app, job);
+    assert_eq!(outcome["phase"], "cancelled", "{outcome}");
+    assert_eq!(outcome["error"]["code"], "op.cancelled");
+    assert_eq!(
+        app.call("vault_job_cancel", cancel_req),
+        json!({"cancelled": false})
+    );
+    assert!(search_status(&vault).unwrap().generation.is_none());
+    assert_eq!(fs::read(data.join("vaults.json")).unwrap(), registered);
+    assert_eq!(
+        lib_story_get(&vault, LibStoryGetReq { story_id }).unwrap(),
+        committed_story
+    );
+}

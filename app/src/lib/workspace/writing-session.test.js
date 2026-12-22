@@ -1225,3 +1225,25 @@ test("P-B18 a session without edits ends with the caret it opened at", async () 
   assert.equal(await writing.end(), true);
   assert.deepEqual(caretsOf(recorder.points), [["doc", "r0", at("p9", 0)]]);
 });
+
+test("P-B51 flush saves unsaved edits without ending the session and exposes revisionId", async () => {
+  const recorder = recordingCommands();
+  const { writing, editable } = open(recorder.commands);
+  assert.equal(writing.revisionId, "r0");
+  writing.change(paragraphs(["p1", "bản mới"]));
+  recorder.holdSave();
+  const flushing = writing.flush();
+  await settle();
+  assert.equal(recorder.saves.length, 1);
+  assert.equal(recorder.saves[0].save_kind, "manual");
+  recorder.held.shift()();
+  const rev = await flushing;
+  assert.equal(rev, "r1");
+  assert.equal(writing.revisionId, "r1");
+  assert.equal(writing.hasUnsaved, false);
+  assert.deepEqual(editable, []);
+  // Phiên vẫn mở: thay đổi kế tiếp vẫn được lưu khi kết phiên.
+  writing.change(paragraphs(["p1", "sửa tiếp"]));
+  assert.equal(await writing.end(), true);
+  assert.equal(recorder.saves.length, 2);
+});

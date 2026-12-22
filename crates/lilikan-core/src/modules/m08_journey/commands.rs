@@ -210,7 +210,7 @@ pub struct JourNoteAddRes {
     pub note_no: i64,
 }
 
-/// Thêm ghi chú một lần. Khi tắt trả `conflict.state`, giữ nguyên lỗi ca dùng.
+/// Thêm ghi chú một lần. Khi tắt trả `module.off`, giữ nguyên lỗi ca dùng.
 pub fn jour_note_add(
     j: &Journey<'_>,
     req: JourNoteAddReq,
@@ -236,7 +236,7 @@ pub struct JourNoteEditReq {
 #[ts(export)]
 pub struct JourNoteEditRes {}
 
-/// Sửa ghi chú. Khi tắt trả `conflict.state`, giữ nguyên lỗi ca dùng.
+/// Sửa ghi chú. Khi tắt trả `module.off`, giữ nguyên lỗi ca dùng.
 pub fn jour_note_edit(j: &Journey<'_>, req: JourNoteEditReq) -> Result<JourNoteEditRes, AppError> {
     super::check_number(req.note_no, "note_no")?;
     j.edit_session_note(req.session_id, req.note_no, &req.body)?;
@@ -257,7 +257,7 @@ pub struct JourNoteDeleteReq {
 #[ts(export)]
 pub struct JourNoteDeleteRes {}
 
-/// Xóa ghi chú. Khi tắt trả `conflict.state`, giữ nguyên lỗi ca dùng.
+/// Xóa ghi chú. Khi tắt trả `module.off`, giữ nguyên lỗi ca dùng.
 pub fn jour_note_delete(
     j: &Journey<'_>,
     req: JourNoteDeleteReq,
@@ -316,7 +316,7 @@ pub struct JourMilestoneCreateRes {
     pub milestone_id: Uuid,
 }
 
-/// Tạo cột mốc theo mã thao tác. Khi tắt trả `conflict.state`, giữ nguyên lỗi ca dùng.
+/// Tạo cột mốc theo mã thao tác. Khi tắt trả `module.off`, giữ nguyên lỗi ca dùng.
 pub fn jour_milestone_create(
     j: &Journey<'_>,
     req: JourMilestoneCreateReq,
@@ -345,7 +345,7 @@ pub struct JourMilestoneRenameReq {
 #[ts(export)]
 pub struct JourMilestoneRenameRes {}
 
-/// Đổi tên cột mốc. Khi tắt trả `conflict.state`, giữ nguyên lỗi ca dùng.
+/// Đổi tên cột mốc. Khi tắt trả `module.off`, giữ nguyên lỗi ca dùng.
 pub fn jour_milestone_rename(
     j: &Journey<'_>,
     req: JourMilestoneRenameReq,
@@ -368,7 +368,7 @@ pub struct JourMilestoneReachedSetReq {
 #[ts(export)]
 pub struct JourMilestoneReachedSetRes {}
 
-/// Đặt hoặc bỏ ngày đạt. Khi tắt trả `conflict.state`, giữ nguyên lỗi ca dùng.
+/// Đặt hoặc bỏ ngày đạt. Khi tắt trả `module.off`, giữ nguyên lỗi ca dùng.
 pub fn jour_milestone_reached_set(
     j: &Journey<'_>,
     req: JourMilestoneReachedSetReq,
@@ -391,7 +391,7 @@ pub struct JourMilestoneHiddenSetReq {
 #[ts(export)]
 pub struct JourMilestoneHiddenSetRes {}
 
-/// Ẩn hoặc hiện cột mốc. Khi tắt trả `conflict.state`, giữ nguyên lỗi ca dùng.
+/// Ẩn hoặc hiện cột mốc. Khi tắt trả `module.off`, giữ nguyên lỗi ca dùng.
 pub fn jour_milestone_hidden_set(
     j: &Journey<'_>,
     req: JourMilestoneHiddenSetReq,
@@ -442,7 +442,7 @@ pub struct JourPinAddReq {
 #[ts(export)]
 pub struct JourPinAddRes {}
 
-/// Ghim cột mốc. Khi tắt trả `conflict.state`, giữ nguyên lỗi ca dùng.
+/// Ghim cột mốc. Khi tắt trả `module.off`, giữ nguyên lỗi ca dùng.
 pub fn jour_pin_add(j: &Journey<'_>, req: JourPinAddReq) -> Result<JourPinAddRes, AppError> {
     j.pin_milestone(req.milestone_id)?;
     Ok(JourPinAddRes {})
@@ -461,7 +461,7 @@ pub struct JourPinRemoveReq {
 #[ts(export)]
 pub struct JourPinRemoveRes {}
 
-/// Gỡ ghim. Khi tắt trả `conflict.state`, giữ nguyên lỗi ca dùng.
+/// Gỡ ghim. Khi tắt trả `module.off`, giữ nguyên lỗi ca dùng.
 pub fn jour_pin_remove(
     j: &Journey<'_>,
     req: JourPinRemoveReq,
@@ -483,7 +483,7 @@ pub struct JourPinSortReq {
 #[ts(export)]
 pub struct JourPinSortRes {}
 
-/// Sắp toàn bộ ghim đang hiện. Khi tắt trả `conflict.state`, giữ nguyên lỗi ca dùng.
+/// Sắp toàn bộ ghim đang hiện. Khi tắt trả `module.off`, giữ nguyên lỗi ca dùng.
 pub fn jour_pin_sort(j: &Journey<'_>, req: JourPinSortReq) -> Result<JourPinSortRes, AppError> {
     j.write(|tx| {
         // Chốt thứ tự cả ghim ẩn trước khi thay các ô đang hiện, kể cả khi trùng sort.

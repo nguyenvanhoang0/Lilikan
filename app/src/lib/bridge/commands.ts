@@ -14,6 +14,10 @@ import {
   libShelfList,
   libStoryCreate,
   libStoryGet,
+  vaultChapterMarkdownGet,
+  vaultExport,
+  vaultJobCancel,
+  vaultJobStatus,
   vaultLastGet,
   vaultOpen,
 } from "./gen/commands";
@@ -28,6 +32,10 @@ export function newOpId(): OpId {
 export interface WritingCommands {
   readonly vaultLastGet: typeof vaultLastGet;
   readonly vaultOpen: typeof vaultOpen;
+  readonly vaultChapterMarkdownGet: typeof vaultChapterMarkdownGet;
+  readonly vaultExport: typeof vaultExport;
+  readonly vaultJobStatus: typeof vaultJobStatus;
+  readonly vaultJobCancel: typeof vaultJobCancel;
   readonly libShelfList: typeof libShelfList;
   readonly libStoryGet: typeof libStoryGet;
   readonly libStoryCreate: typeof libStoryCreate;
@@ -46,6 +54,10 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   ...SEARCH_TAURI_COMMANDS,
   vaultLastGet,
   vaultOpen,
+  vaultChapterMarkdownGet,
+  vaultExport,
+  vaultJobStatus,
+  vaultJobCancel,
   libShelfList,
   libStoryGet,
   libStoryCreate,

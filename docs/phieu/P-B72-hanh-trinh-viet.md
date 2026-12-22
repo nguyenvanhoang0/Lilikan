@@ -1,0 +1,80 @@
+# P-B72 · Hành trình viết
+
+- **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
+- **Ảnh hưởng đến** [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) (tab Hành trình viết)
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52.
+
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
+
+## Mục lục đọc
+
+**6 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B72`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | Hợp đồng | 35–74 | 631 |
+| 2 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 204–250 | 204–250 | 314 |
+| 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 260–275 | 260–275 | 83 |
+| 4 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 335–353 | 335–353 | 317 |
+| 5 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | Tình huống chung | 367–396 | 438 |
+| 6 | `docs/phieu/P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md` | Hợp đồng | 32–41 | 258 |
+
+## Mục tiêu
+
+Tác giả mở Hành trình viết của «Mùa gió chướng», xem các phiên trong bảy ngày; ngày 19–20/11 ghi «Chưa đo», không phải 0. Tạo cột mốc «Xong Quyển 1», đổi tên, ghim ra Thư viện. Sang Sản lượng thấy số tổng ghi rõ chỉ gồm phần đã đo.
+
+## Phạm vi sửa
+
+`app/src/lib/features/journey/` (mới), `app/tests/journey.spec.js` (mới), một dòng ở `docs/phat-trien/Lilikan-No-hinh.md`. Không chạm `App.svelte`, `router.ts`, `vi.json` chung, các trang đang chạy lệnh thật, `src-tauri/`, `crates/`. Chỉ làm phần hình trên dữ liệu mẫu, không hiện trong app thật. Khung tạm: tài khoản nào cũng nhận, dựng từ bản sao thiết kế, phần hình vào nợ hình.
+
+## Thiết kế
+
+`docs/thiet-ke/bang/A26-Theo-doi-quanh-Truyen.dc.html` (mục 2, màn Hành trình viết, và mục 4). Mở tệp HTML, tìm theo tên mục để lấy cây khối, kích thước và token; mục lục đọc ở trên chỉ là phần chữ.
+
+## Hợp đồng
+
+- **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `journey` (`tab`). Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `journey.`.
+- **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
+- **Phạm vi, Xem** là dropdown; **Kỳ** là nút đoạn hai lựa chọn. Bốn cách xem: Phiên, Cột mốc, Tiến độ, Sản lượng; Phiên là mặc định.
+- **Ba nghĩa tách nhau:** «0» là đã đo mà không viết thêm; «Chưa đo» là lúc tắt ghi; «Chưa có dữ liệu» là nguồn chưa đủ. Không cộng, không vẽ ba thứ như nhau.
+- **Phiên:** nạp thêm khi cuộn; phiên còn mốc thì có nút mở bản đã ghi (gọi hàm truyền vào), mất mốc thì ghi «Không còn mốc để mở lại».
+- **Cột mốc:** form ngay dưới tiêu đề; ⋯ có Đổi tên…, Ghim hoặc Bỏ ghim, Ẩn cột mốc, đều có Hoàn tác.
+- **Mục tiêu viết…:** hộp «Số tiếng mỗi ngày» cho cả Truyện, có «Bỏ mục tiêu». Không có lựa chọn «Chương này» (quyết định 22/12, P-T21).
+- **Tình huống** (`?state=`): `first`, `loading`, `read_only`, `busy`, `locked`, `off`, `many` (500 phiên). Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
+
+## Điểm nối
+
+[P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) (đã gộp, `3af419ee`) → `app/src/lib/shell/`: `FeatureView` (`registry.ts`), `viewState(params)` (`view-state.ts`), `showToast({ message, onundo?, onview? })` (`toast.ts`, không tự vẽ `Toast.svelte`), `ViewStateNotice.svelte`. Chép `app/src/lib/shell/demo/` làm khuôn rồi đổi id, tiền tố khóa chữ. Màn `library` khi nằm trong dải tab của Thư viện nhận `params` rỗng.
+
+## Miền hỗ trợ
+
+- Trong miền: cửa sổ 1440 × 900 và 1.100 px; năm chủ đề; chuột và bàn phím; Telex, VNI (đang ghép chữ thì Enter, Esc, mũi tên thuộc bộ gõ).
+- Ngoài miền: lệnh thật và lỗi thật của lõi; giữ trạng thái giữa hai lần mở; cảm ứng.
+
+## Tiến độ
+
+- [ ] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
+- [ ] Màn và dữ liệu mẫu
+- [ ] Các tình huống, bàn phím, focus
+- [ ] Ảnh chụp, nợ hình, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Ca ở Mục tiêu.
+- [ ] Kỳ có hai ngày «Chưa đo»: tổng không tính hai ngày đó là 0 và có dòng giải thích.
+- [ ] Phiên qua nửa đêm tính một phiên ở ngày bắt đầu, số tiếng chia theo ngày.
+- [ ] Mục tiêu nhập 0, số âm hoặc chữ: báo tại ô, không lưu.
+- [ ] Tắt Hành trình viết: dải nêu chỗ bật lại, lịch sử không bị nói là đã mất.
+- [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [ ] Ca đo hình học: 500 phiên cuộn không mất hàng đang focus; số căn phải thẳng cột; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
+- [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
+- [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] **Người kiểm:** xem hình trên Windows.
+
+## Không làm
+
+Màn Mục tiêu theo kỳ (chờ [P-T21](P-T21-thiet-ke-chinh-hop-sau-moi-lo.md) vẽ); xuất nhật ký; chuỗi ngày viết; thẻ tóm tắt ở Thư viện. Nối lệnh thật (P-B49, dự kiến).
+
+## Bàn giao

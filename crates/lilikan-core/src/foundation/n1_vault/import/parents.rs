@@ -2,7 +2,6 @@
 
 use std::collections::BTreeMap;
 
-use rusqlite::Connection;
 use serde_json::Value;
 use uuid::Uuid;
 
@@ -74,17 +73,8 @@ pub(super) fn map_child_working_version(
     Ok(())
 }
 
-/// Dùng cùng phép nhận diện bản ghi khớp của hòa giải mô-đun.
-pub(super) fn module_matches(
-    db: &Connection,
-    codec: &dyn RestoreCodec,
-    record: &Value,
-) -> Result<bool, AppError> {
-    match codec.verify(db, std::slice::from_ref(record)) {
-        Ok(()) => Ok(true),
-        Err(error) if error.code == "io.unreadable" => Ok(false),
-        Err(error) => Err(error),
-    }
+pub(super) fn module_conflict(id: Uuid) -> AppError {
+    AppError::new("conflict.state").with_detail(format!("Module record differs for {id}"))
 }
 
 pub(super) fn child_conflict((kind, id): (&str, Uuid)) -> AppError {

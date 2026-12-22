@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lilikan · Lưu trữ, xóa và khôi phục</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.tz{--navW:68px;--nbS:48px;--sbH:30px;--sbF:12px;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.5;color:var(--ink);background:var(--bg);min-height:100vh}
+.tz *{box-sizing:border-box}
+.tz button{font:inherit;color:inherit;cursor:pointer}
+.tz :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tz .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.dd-sub{flex-basis:100%;font-size:11.5px;color:var(--muted)}
+.dd-sub:empty{display:none}
+.doc{padding:8px 64px 80px}
+.doc .btn{gap:6px;flex:none;justify-content:center}
+.dd{position:relative;display:inline-block;vertical-align:middle;max-width:100%;width:max-content;justify-self:start;margin:0}
+.dd-btn{display:inline-flex;align-items:center;gap:8px;max-width:100%;height:32px;padding:0 9px 0 12px;border:1px solid var(--ctl);border-radius:9px;background:var(--surface);font-size:12.5px;color:var(--ink);cursor:pointer}
+.dd-btn:hover{background:var(--line2)}
+.dd-btn[aria-expanded=true]{border-color:var(--accent)}
+.dd-btn>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-btn>svg{flex:none;width:12px;height:12px;color:var(--muted)}
+.dd-bk{position:fixed;inset:0;z-index:59;background:transparent}
+.dd-menu{position:absolute;z-index:60;top:calc(100% + 4px);left:0;min-width:220px;width:max-content;max-width:min(420px,92vw);max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:1px;padding:4px;background:var(--surface);border:1px solid var(--ctl);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.dd-list{display:flex;flex-direction:column;gap:1px}
+.dd-q{flex:none;height:30px;margin:2px 2px 6px;padding:0 10px;border:1px solid var(--ctl);border-radius:7px;background:var(--bg);font:inherit;font-size:13px;color:var(--ink)}
+.dd-none{margin:6px 10px;font-size:12.5px;color:var(--muted)}
+.dd-list>button{position:relative;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:1px;flex:none;width:100%;min-height:32px;height:auto;margin:0;padding:6px 10px 6px 28px;border:0;border-radius:6px;background:transparent;text-align:left;font-size:13px;line-height:1.35;color:var(--ink);cursor:pointer}
+.dd-list>button:hover{background:var(--line2)}
+.dd-list>button[aria-selected=true]{background:var(--sel)}
+.dd-list>button[aria-selected=true]::before{content:"✓";position:absolute;left:10px;top:6px;color:var(--accent)}
+.dd-list>button[aria-disabled=true]{opacity:.45;cursor:default}
+.dd-list>button>*{max-width:100%}
+.dd-list>button>div{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;width:100%}
+.dd-menu [class*=radio],.dd-menu [class*=-chk],.dd-menu [class*=check]{display:none}
+.sb{flex:0 0 30px;display:flex;align-items:center;gap:2px;padding:0 10px;border-top:1px solid var(--line2);background:var(--bg2);font-size:12px;color:var(--muted)}
+.app[data-st=top] .sb{order:-1;border-top:0;border-bottom:1px solid var(--line2)}
+.app[data-st=hide] .sb{display:none}
+.si{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:12px;white-space:nowrap}
+.si:hover{background:var(--line2);color:var(--ink)}
+.si.end{margin-left:auto}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface);color:var(--ink);font-size:13px;white-space:nowrap}
+.btn:hover{background:var(--sel)}
+.btn.pri{border-color:var(--btn);background:var(--btn);color:var(--onbtn);font-weight:600}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--line2)}
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;vertical-align:middle;gap:0;padding:0;border:1px solid var(--ctl);border-radius:9px;background:var(--surface);overflow:hidden}
+.seg button{height:30px;padding:0 12px;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;font-size:12.5px;color:var(--ink2)}
+.seg button:first-child{border-left:0}
+.seg button:hover{background:var(--line2)}
+.seg button[aria-checked=true]{background:var(--accent);color:var(--onaccent)}
+.seg button[aria-checked=true] .ico{color:inherit}
+.seg button[aria-disabled=true]{opacity:.45;cursor:default}
+.chk{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface);font-size:12.5px}
+.box{flex:none;width:16px;height:16px;border-radius:4px;border:1.5px solid var(--ctl);background:var(--surface);color:var(--onaccent);font-size:11px;line-height:13px;text-align:center}
+.chk[aria-checked=true]{border-color:var(--accent)}
+[aria-checked=true]>.box{border-color:var(--accent);background:var(--accent)}
+[aria-disabled=true]>.box{color:var(--muted)}
+.btn .ico{width:17px;height:17px}
+.ltabs .seg{margin-bottom:8px}
+.ltool .btn{height:36px}
+.btn[data-on=true]{border-color:var(--accent);background:var(--sel)}
+.sb{flex-basis:var(--sbH);font-size:var(--sbF)}
+.wf{position:relative;display:flex;flex-direction:column;height:100vh;min-height:620px;overflow:hidden;background:var(--rail)}
+.wf>.app{flex:1 1 0;height:auto;min-height:0}
+.wf .tbar{flex:0 0 36px;display:flex;align-items:center;background:var(--rail);color:var(--railInk);user-select:none;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+.wf .tb-l{position:relative;flex:none;display:grid;place-items:center;width:22px;height:22px;margin:0 10px 0 12px;border-radius:7px;background:var(--logoBg);border:1px solid var(--logoLine)}
+.wf .tb-l b{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:15px;line-height:1;color:#F3EFE3;margin-top:-1px}
+.wf .tb-l i{position:absolute;left:13px;bottom:4px;width:3px;height:3px;border-radius:50%;background:#E0AE8A}
+.wf .tb-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+.wf .tb-sp{flex:1}
+.wf .tb-b{display:flex;align-self:stretch}
+.wf .tbb{position:relative;display:grid;place-items:center;width:46px;height:100%;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}
+.wf .tbb::before{content:"";position:absolute;inset:0;border-radius:0;transition:background .12s}
+.wf .tbb svg{position:relative;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.wf .tbb:hover::before{background:var(--railHover)}
+.wf .tbb:active::before{background:var(--railOn)}
+.wf .tbb.x:hover{color:#fff}
+.wf .tbb.x:hover::before{background:#B13A2B}
+.wf .tbb.x:active::before{background:#962F22}
+.wf[data-nav=left] .tb-l{display:none}
+.wf[data-nav=left] .tb-t{padding-left:calc(var(--navW) + 16px)}
+.wf[data-mode=focus1] .tbar,.wf[data-mode=focus2] .tbar{position:absolute;top:0;left:0;right:0;z-index:40;transform:translateY(-100%);transition:transform .18s ease .6s;box-shadow:0 6px 18px var(--shadow)}
+.wf[data-mode] .tbar:hover,.wf[data-mode] .tbar:focus-within{transform:none;transition-delay:0s}
+.wf .tbar{transition:none!important}
+.wf .tbb:hover::before{background:Highlight}
+.wf .tbb:hover{color:HighlightText}
+.tbar{position:relative;display:flex;align-items:center;height:36px;background:var(--rail);color:var(--railInk);user-select:none;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+.tb-l{position:relative;flex:none;display:grid;place-items:center;width:22px;height:22px;margin:0 10px 0 12px;border-radius:7px;background:var(--logoBg);border:1px solid var(--logoLine)}
+.tb-l b{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:15px;line-height:1;color:#F3EFE3;margin-top:-1px}
+.tb-l i{position:absolute;left:13px;bottom:4px;width:3px;height:3px;border-radius:50%;background:#E0AE8A}
+.tb-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+.tb-sp{flex:1}
+.tb-b{display:flex;align-self:stretch}
+.tbb{position:relative;display:grid;place-items:center;width:46px;height:100%;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}
+.tbb::before{content:"";position:absolute;inset:0;border-radius:0;transition:background .12s}
+.tbb svg{position:relative;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tbb:hover::before{background:var(--railHover)}
+.tbb:active::before{background:var(--railOn)}
+.tbb.x:hover{color:#fff}
+.tbb.x:hover::before{background:#B13A2B}
+.tbb.x:active::before{background:#962F22}
+.wf .tbar .tb-l{display:none}
+.wf .tbar .tb-t{padding-left:calc(var(--navW) + 16px)}
+.wf{position:relative;display:flex;flex-direction:column;height:1080px;overflow:hidden;background:var(--rail);box-shadow:0 0 0 1px var(--pborder)}
+.app{position:relative;display:flex;flex:1 1 0;min-height:0;overflow:hidden;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;color:var(--ink);background:var(--bg)}
+.app *{box-sizing:border-box}
+.app .nav{flex:0 0 var(--navW);display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0;background:var(--rail)}
+.app .logo{position:relative;flex:none;width:38px;height:38px;margin-bottom:10px;border-radius:11px;background:var(--logoBg);border:1px solid var(--logoLine);display:grid;place-items:center}
+.app .logo b{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:26px;line-height:1;color:#F3EFE3;margin-top:-2px}
+.app .logo i{position:absolute;left:24px;bottom:8px;width:5px;height:5px;border-radius:50%;background:#E0AE8A}
+.app .spring{flex:1 1 auto}
+.app .nb{flex:none;width:var(--nbS);height:var(--nbS);display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:12px;background:transparent;color:var(--railInk)}
+.app .nb:hover{background:var(--railHover)}
+.app .nb[aria-current=page]{background:var(--railOn);color:var(--railOnInk)}
+.app .nb svg,.app .ico{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.app .body{position:relative;flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column}
+.app .page{flex:1 1 0;min-height:0;display:flex;overflow:hidden}
+.app .h1{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:34px;line-height:1.15}
+.app .sbox{position:relative;display:block}
+.app .sbox .ico{position:absolute;left:11px;top:10px;width:18px;height:18px;color:var(--muted)}
+.app .inp{width:100%;height:38px;padding:0 12px 0 36px;border:1.5px solid var(--ctl);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px}
+.app .inp::placeholder{color:var(--muted)}
+.app .main{flex:1;min-width:0;overflow:auto;padding:28px 40px 120px}
+.app .mlead{margin:8px 0 0;max-width:720px;font-size:14px;line-height:1.6;color:var(--ink2)}
+.app .rl{flex:1;min-width:0}
+.app .rlh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.app .info{font-size:13px;font-weight:600}
+@keyframes b4sp{to{transform:rotate(360deg)}}
+.app .sb .si i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.app .sb .si.err{color:var(--errText);font-weight:700}
+.app .sb .si.err i{border-radius:2px;background:var(--err)}
+.doc h3{font-size:15px;margin:26px 0 10px}
+.doc code{font-family:'Cascadia Mono',Consolas,monospace;font-size:12px;padding:1px 5px;border-radius:5px;background:var(--bg2)}
+@keyframes sp{to{transform:rotate(360deg)}}
+.doc .acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.doc .tb{width:100%;border-collapse:collapse;margin-top:18px;font-size:13px}
+.doc .tb th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+.doc .tb td{padding:10px;border-bottom:1px solid var(--line2);vertical-align:top;color:var(--ink2)}
+.doc .tb td:first-child{color:var(--ink);font-weight:600;width:24%}
+.doc .ph{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.doc .opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-top:8px;font-size:13px}
+.doc .opt.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--sel)}
+.doc .opt small{display:block;color:var(--muted);font-size:12px}
+.doc .rad{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ctl);margin-top:2px;background:var(--surface)}
+.doc .on .rad{border:5px solid var(--accent)}
+.doc .tb td{vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line2)}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:8px;background:color-mix(in srgb,var(--ink,#2C332A) 26%,transparent) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--ink,#2C332A) 44%,transparent)}
+::-webkit-scrollbar-thumb:active{background-color:color-mix(in srgb,var(--accent,#3C624F) 70%,transparent)}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink,#2C332A) 30%,transparent) transparent}}
+:where(.tkx) button{font:inherit;color:inherit;cursor:pointer}
+.tkx *{box-sizing:border-box}
+.tkx .seg{margin:0}
+.tkx .tk-pg{max-width:1380px;margin:0 auto;padding:48px 30px 90px;display:flex;flex-direction:column;gap:36px}
+.tkx h1{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:38px;line-height:1.15}
+.tkx h2{margin:0 0 6px;font-size:21px;font-weight:600}
+.tk-kick{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tk-lead{margin:12px 0 0;font-size:15px;line-height:1.65;color:var(--ink2);max-width:1080px}
+.tk-sub{margin:0 0 14px;font-size:13.5px;line-height:1.6;color:var(--muted);max-width:1100px}
+.tk-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tk-lbl{font-size:12.5px;color:var(--muted)}
+.tk-box{border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.tk-app{overflow:hidden}
+.tk-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.tk-top .crumb{font-size:12.5px;color:var(--muted)}
+.tk-top h3{margin:2px 0 0;font-size:19px;font-weight:600}
+.tk-note{font-size:12px;line-height:1.5;color:var(--muted)}
+.tk-rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tk-rule{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);font-size:12.5px;line-height:1.55;color:var(--ink2)}
+.tk-rule b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:4px}
+.app .main.lib{padding:28px 36px 90px}
+.app .lhd{display:flex;align-items:flex-start;gap:16px}
+.app .lhd .h1{font-size:34px}
+.app .lsub{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.app .lsub b{font-weight:500;color:var(--ink2)}
+.app .lnav{display:flex;align-items:center;gap:18px;margin-top:6px;font-size:13px;color:var(--muted)}
+.app .lnav .btn.ghost{height:28px;padding:0 8px;color:var(--ink)}
+.app .hacts{margin-left:auto;display:flex;align-items:center;gap:8px}
+.app .kbd,.kbd{display:inline-flex;align-items:center;height:18px;padding:0 5px;border:1px solid var(--ctl);border-radius:5px;font-family:'Cascadia Mono',Consolas,monospace;font-size:10.5px;color:var(--muted);background:var(--surface)}
+.btn.pri .kbd{border-color:rgba(255,255,255,.5);color:inherit;background:transparent}
+.app .ltabs{display:flex;align-items:flex-end;gap:2px;margin-top:20px;border-bottom:1px solid var(--line)}
+.app .lt{display:inline-flex;align-items:center;gap:8px;height:40px;margin-bottom:-1px;padding:0 13px;border:0;border-bottom:2.5px solid transparent;background:transparent;font-size:14.5px;color:var(--ink2)}
+.app .lt small{font-size:12px;color:var(--muted)}
+.app .lt[aria-selected=true]{border-bottom-color:var(--accent);color:var(--ink);font-weight:600}
+.app .lt .ico{width:17px;height:17px}
+.app .lt.sep{margin-left:10px;position:relative}
+.app .lt.sep::before{content:"";position:absolute;left:-7px;top:11px;bottom:11px;border-left:1px solid var(--line)}
+.app .lhint{margin:12px 0 0;font-size:13px;color:var(--ink2)}
+.app .ltool{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.app .ltool .sbox{width:280px}
+.app .ltool .inp{height:36px}
+.app .ltool .cnt{margin-left:auto;font-size:13px;color:var(--muted)}
+.app .ltool .dd-btn{height:36px;font-size:13px}
+.app .ban{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:13px;color:var(--ink2)}
+.app .ban.warn{background:var(--warnBg);border-color:color-mix(in srgb,var(--warn) 28%,transparent)}
+.app .ban.err{background:var(--errBg);border-color:color-mix(in srgb,var(--err) 30%,transparent);color:var(--errText)}
+.app .ban .btn{margin-left:auto}
+.app .lh,.app .lr{display:grid;grid-template-columns:40px minmax(0,1fr) 112px minmax(0,.9fr) 96px 236px;gap:12px;align-items:center}
+.app .lh{margin-top:14px;padding:0 10px;height:32px;border-bottom:1px solid var(--line);font-size:12px;font-weight:600;color:var(--muted)}
+.app .lr{min-height:50px;padding:5px 10px;border-bottom:1px solid var(--line2);font-size:13.5px}
+.app .lr:hover,.app .lr:focus-within{background:var(--line2)}
+.app .bdg{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--sel);color:var(--ink2)}
+.app .bdg .ico{width:16px;height:16px}
+.app .lr .nm{min-width:0}
+.app .lr .nm b{display:block;font-weight:500;overflow-wrap:anywhere;line-height:1.35}
+.app .lr .nm small{display:block;font-size:12px;color:var(--muted)}
+.app .lr .k,.app .lr .w,.app .lr .d{font-size:12.5px;color:var(--ink2);overflow-wrap:anywhere}
+.app .lr .d{color:var(--muted);font-variant-numeric:tabular-nums}
+.app .lr .a{display:flex;justify-content:flex-end;gap:6px}
+.app .lr .a .btn{height:30px;font-size:12.5px}
+.app .lr .xv{visibility:hidden}
+.app .lr:hover .xv,.app .lr:focus-within .xv{visibility:visible}
+.app .lr[data-ro=true] .a .btn{opacity:.45;pointer-events:none}
+.app .lft{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:13px;color:var(--muted)}
+.app .lft .sp{flex:1}
+.app .pg{display:inline-flex;align-items:center;gap:6px}
+.app .pg .btn{width:32px;padding:0;justify-content:center}
+.app .pg output{min-width:52px;text-align:center;font-variant-numeric:tabular-nums;color:var(--ink)}
+.app .empty{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:40px;padding:28px 30px;border:1px dashed var(--ctl);border-radius:14px;max-width:620px}
+.app .empty b{font-size:15px}
+.app .empty p{margin:0;font-size:13px;color:var(--ink2)}
+.app .empty .btn{margin-top:8px}
+.app .skel{height:44px;margin-top:6px;border-radius:8px;background:linear-gradient(90deg,var(--line2),var(--bg2),var(--line2))}
+.app .toast,.tkx .toast{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:14px;max-width:640px;padding:10px 12px 10px 16px;border-radius:10px;background:var(--color-toast,var(--btn));color:var(--on-toast,var(--onbtn));font-size:13px;box-shadow:0 10px 28px var(--shadow)}
+.app .toast .btn,.tkx .toast .btn{height:28px;border-color:transparent;background:rgba(255,255,255,.14);color:inherit;font-weight:600}
+.app .ov,.tkx .ov{position:absolute;inset:0;z-index:50;display:grid;place-items:center;background:rgba(15,25,20,.32)}
+.app .dlg2,.tkx .dlg2{width:520px;max-width:calc(100% - 40px);padding:22px 24px 20px;border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 24px 64px rgba(0,0,0,.28),0 0 0 1px var(--pborder);font-size:13.5px}
+.dlg2 h4{margin:0 0 6px;font-size:18px;font-weight:600;line-height:1.3}
+.dlg2 .crumb{margin:0 0 4px;font-size:12px;color:var(--muted)}
+.dlg2 p{margin:0 0 12px;color:var(--ink2);line-height:1.55}
+.dlg2 .grpl{margin:6px 0 14px;padding:0;list-style:none;border:1px solid var(--line);border-radius:10px}
+.dlg2 .grpl li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line2);font-size:13px}
+.dlg2 .grpl li:last-child{border-bottom:0}
+.dlg2 .grpl li b{margin-left:auto;font-variant-numeric:tabular-nums}
+.dlg2 .grpl .ico{width:16px;height:16px;color:var(--muted)}
+.dlg2 .fld2{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px;font-size:12.5px;color:var(--ink2)}
+.dlg2 .fld2 input{height:36px;padding:0 12px;border:1.5px solid var(--ctl);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px}
+.dlg2 .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.btn.dng{border-color:var(--err);background:var(--err);color:#fff;font-weight:600}
+.btn.dng[aria-disabled=true],.btn.pri[aria-disabled=true]{opacity:.45;cursor:default}
+.dlg2 .opt{display:flex;gap:10px;align-items:flex-start;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-top:8px;background:var(--surface);text-align:left;font-size:13px;color:var(--ink)}
+.dlg2 .opt.on,.dlg2 .opt[aria-checked=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--sel)}
+.dlg2 .opt small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.dlg2 .rad{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ctl);margin-top:2px;background:var(--surface)}
+.dlg2 .opt[aria-checked=true] .rad,.dlg2 .opt.on .rad{border:5px solid var(--accent)}
+.dlg2 .note2{margin:12px 0 0;font-size:12px;color:var(--muted)}
+.dlg2 .diff{margin:4px 0 12px;padding:10px 12px;border-radius:10px;background:var(--bg2);font-size:13px}
+.dlg2 .diff .r{display:flex;align-items:center;gap:8px;padding:3px 0}
+.dlg2 .diff .r b{font-weight:600}
+.dlg2 .diff .num{font-variant-numeric:tabular-nums;color:var(--ink2)}
+.dlg2 .diff .num i{font-style:normal;color:var(--accent);font-weight:700}
+.dlg2 .diff .sub2{font-size:12px;color:var(--muted)}
+.dlg2 .frow{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:10px;margin-top:8px;font-size:13px}
+.dlg2 .frow>span{color:var(--muted)}
+.dlg2 .frow .dd,.dlg2 .frow .dd-btn{width:100%}
+.dlg2 .frow .dd-btn{justify-content:space-between;height:34px}
+.mn{position:absolute;z-index:45;min-width:230px;padding:5px;border:1px solid var(--ctl);border-radius:10px;background:var(--surface);box-shadow:0 10px 28px var(--shadow);font-size:13px}
+.mn button{display:flex;align-items:center;gap:10px;width:100%;min-height:32px;padding:5px 10px;border:0;border-radius:6px;background:transparent;text-align:left;color:var(--ink);font-size:13px}
+.mn button:hover{background:var(--line2)}
+.mn .ico{width:16px;height:16px;color:var(--muted)}
+.mn .kbd{margin-left:auto}
+.mn hr{margin:4px 2px;border:0;border-top:1px solid var(--line)}
+.mn .dang{color:var(--errText)}
+.mn .dang .ico{color:var(--errText)}
+.tz .ico{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.app .lt{white-space:nowrap}
+.tkx .chr{display:grid;grid-template-columns:34px minmax(0,1fr) auto 86px 28px;gap:12px;align-items:center;min-height:44px;padding:3px 8px;border-bottom:1px solid var(--line2);font-size:13.5px;background:var(--bg)}
+.tkx .chr.on{background:var(--sel)}
+.tkx .chr .n{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--bg2);font-size:12.5px;font-weight:600}
+.tkx .chr small{display:block;font-size:11.5px;color:var(--muted)}
+.tkx .chr .w{font-size:12.5px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.tkx .chr .mb{width:28px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--muted);display:grid;place-items:center}
+.tkx .chr .mb.on{background:var(--line2);color:var(--ink)}
+.tkx .chr .mb .ico{width:16px;height:16px}
+.tkx .stl{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 8px;border:1px solid transparent;border-radius:7px;background:transparent;font-size:12.5px;color:var(--ink2)}
+.tkx .stl i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.tkx .stl i.w{background:#A0651A}
+.tkx .stl i.p{background:transparent;border:1.5px dashed var(--ctl)}
+.tkx .stl i.r{background:transparent;border:2px solid var(--accent)}
+.tkx .ghost{opacity:.55;border:1px dashed var(--accent)}
+.tkx .tb td:first-child{width:20%}
+.tkx .tb.c4 td:first-child{width:16%}
+.tkx .q{display:inline-block;padding:0 7px;border-radius:6px;background:var(--warnBg);color:var(--warn);font-size:11.5px;font-weight:700}
+.doc ul.pl{margin:10px 0 0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.6}
+.doc ul.pl li{margin:3px 0}
+.app .main.wp{padding:22px 32px 40px;overflow:auto}
+.app .wp .crumb{margin:0;font-size:12.5px;color:var(--muted)}
+.app .ph{display:flex;align-items:center;gap:14px;margin:8px 0 16px}
+.app .ph .av{display:grid;place-items:center;width:52px;height:52px;border-radius:12px;background:var(--sel);color:var(--accent)}
+.app .ph .av .ico{width:26px;height:26px}
+.app .ph .pt{flex:1;min-width:0}
+.app .ph .h1{font-size:30px}
+.app .psub{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.app .mw2{position:relative}
+.app .pm{right:0;top:38px;min-width:230px}
+.app .pcards,.tkx .pcards{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px}
+.app .pc,.tkx .pc{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:13px}
+.app .pc b,.tkx .pc b{display:block;margin-bottom:6px;font-size:13.5px}
+.app .pc p,.tkx .pc p{margin:0;color:var(--ink2);line-height:1.55}
+.app .use{list-style:none;margin:0;padding:0}
+.app .use li{display:flex;align-items:center;gap:8px;padding:3px 0;color:var(--ink2)}
+.app .use li b{margin:0 0 0 auto;font-size:13px}
+.app .use .ico{width:15px;height:15px;color:var(--muted)}
+.app .lhd2{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+.app .lhd2 .h1{font-size:28px}
+.app .lr .a .btn.xv{opacity:1}
+.app .ban.ok2{margin:8px 0;background:var(--line2);color:var(--ink)}
+.app .fchip{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:2px 4px 2px 12px;border:1px solid var(--accent);border-radius:999px;font-size:12.5px}
+.app .fchip .btn{height:24px;min-width:24px;padding:0 6px}
+.tdl{display:flex;flex-direction:column}
+.tdg{display:flex;align-items:baseline;gap:10px;margin:12px 0 4px;font-size:13px}
+.tdg span{color:var(--muted);font-size:12px}
+.tdr{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:13px;margin-bottom:6px}
+.tdr small{color:var(--muted);font-size:12px}
+.gxs{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.gx{display:block;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.gx .gh{display:flex;align-items:center;gap:8px;width:100%;height:34px;padding:0 10px;border:0;background:transparent;font-size:13px;color:var(--ink);text-align:left}
+.gx .gh .ico{width:15px;height:15px;color:var(--muted)}
+.gx .gh b{margin-left:auto}
+.gx .gh .cv svg{width:12px;height:12px;transition:transform .15s}
+.gx[data-open=true] .gh .cv svg{transform:rotate(180deg)}
+.gx .gl{max-height:120px;overflow:auto;margin:0;padding:2px 12px 8px 33px;font-size:12.5px;color:var(--ink2);line-height:1.7}
+.dlg2.wide{width:560px}
+.dlg2 .frow .seg{justify-self:start}
+.tkx .ban{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:var(--warnBg);color:var(--warn);font-size:12.5px}
+.tkx .ban .ico{flex:none;width:16px;height:16px}
+.tkx .ban span:first-of-type{flex:1;color:var(--ink)}
+.dlg2 .chks{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.dlg2 .chk{cursor:pointer}
+.dlg2 .pvh{margin:10px 0 2px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.tkx .rsb{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.tkx .rsb b{display:block;font-size:13.5px}
+.tkx .rsb small{font-size:12px;color:var(--muted)}
+.tkx .quote{font-family:'Source Serif 4',Georgia,serif;font-size:15px;line-height:1.7}
+.tkx .tk-pg.doc{padding:48px 30px 90px}
+.tkx section>h3,.tkx .tk-cols h3{font-size:15px;margin:22px 0 4px}
+.tkx .tk-box .wf{height:auto;min-height:0;border-radius:0;box-shadow:none}
+.tkx .tk-box.tk-app+.tk-note{margin:8px 2px 0}
+.tkx .tk-top .seg{flex:none}
+.tkx .wf .tb-l{display:grid}
+.tkx .wf .tbar .tb-t{padding-left:0}
+.app .lr[data-hl=true]{background:var(--sel);box-shadow:inset 3px 0 0 var(--accent)}
+.app .main.lib{overflow:auto;padding:22px 32px 70px}
+.app .main.lib>.crumb,.app .main .crumb{margin:0;font-size:12.5px;color:var(--muted)}
+.app .lhd .h1{font-size:30px}
+.app .chl{margin-top:16px;border-top:1px solid var(--line2)}
+.tkx .chr .mw2{position:relative;display:grid;place-items:center}
+.tkx .chr .nm b{display:block;font-weight:500}
+.tkx .chr .n .ico{width:15px;height:15px;color:var(--muted)}
+.tkx .chr:hover .mb,.tkx .chr:focus-within .mb,.tkx .chr .mb[aria-expanded=true]{background:var(--line2);color:var(--ink)}
+.tkx .chr .pm{right:0;top:32px}
+.tkx .mn button[aria-disabled=true]{opacity:.45;cursor:default}
+.dlg2.xl{width:760px}
+.dlg2 .ga{display:grid;grid-template-columns:1fr 1.25fr;gap:14px;margin:10px 0 12px}
+.dlg2 .gpn{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.tkx .gph{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--muted)}
+.tkx .quote{margin:0 0 8px;font-family:'Source Serif 4',Georgia,serif;font-size:15px;line-height:1.65;color:var(--ink)}
+.tkx .quote.sm{font-size:14px}
+.dlg2 .para{display:block;width:100%;margin:0 0 6px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);text-align:left;font-family:'Source Serif 4',Georgia,serif;font-size:14px;line-height:1.55;color:var(--ink)}
+.dlg2 .para small{display:block;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:11.5px;color:var(--muted)}
+.dlg2 .para[aria-checked=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--sel)}
+.dlg2 .ban{margin:0 0 10px}
+.app .nrow{grid-template-columns:1fr auto auto}
+.app .nrow b{display:block;font-weight:500}
+.app .nrow small{display:block}
+.app .rl{padding:2px 8px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--ink2)}
+.app .lhd2 .cnt{font-size:13px;color:var(--muted)}
+.app .main.ed{display:flex;flex-direction:column;gap:10px;padding:16px 24px 24px;overflow:hidden;background:var(--desk)}
+.app .rsb{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.app .rsb b{display:block;font-size:13.5px;font-weight:600}
+.app .rsb small{display:block;font-size:12px;color:var(--muted)}
+.app .rsb .rbt{display:flex;gap:8px}
+.app .main.ed .ban{margin-top:0}
+.app .ban>span{flex:1}
+.app .ban.info{background:var(--surface)}
+.app .ban.okb{background:var(--sel);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+.app .edw{flex:1;min-height:0;display:flex;gap:14px}
+.app .paper{flex:1;min-width:0;max-width:720px;margin:0 auto;padding:30px 46px;border-radius:6px;background:var(--paper);box-shadow:0 0 0 1px var(--pborder),0 6px 18px var(--shadow);font-family:'Source Serif 4',Georgia,serif;font-size:16.5px;line-height:1.75;overflow:hidden}
+.app .paper .ct{margin:0 0 12px;font-size:22px;font-weight:500}
+.app .paper p{margin:0 0 10px}
+.app .paper .caret{display:inline-block;width:1.5px;height:1.1em;margin-left:2px;vertical-align:-3px;background:var(--ink)}
+.app .paper .appl{background:var(--hi);border-radius:4px;box-shadow:0 0 0 3px var(--hi)}
+.app .rside{flex:0 0 320px;display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:13px}
+.app .rside .rsh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.app .rside .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:auto}
+.app .rside .note2{margin:4px 0;font-size:12px;color:var(--muted)}
+.tkx .ub{display:grid;grid-template-columns:1.1fr 1fr;gap:0}
+.tkx .ul,.tkx .ur{padding:18px 22px}
+.tkx .ur{border-left:1px solid var(--line);background:var(--bg)}
+.tkx .ust{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.tkx .ust li{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:13px}
+.tkx .ust li b{display:block;font-weight:500}
+.tkx .ust li small{color:var(--muted);font-size:12px}
+.tkx .ust li[data-st=undone]{opacity:.55;border-style:dashed}
+.tkx .ust li[data-st=hit]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.tkx .ukeys{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tkx .ukeys .btn{gap:8px}
+.tkx .ures{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--ink2)}
+.tkx .ures b{color:var(--ink);font-size:13.5px}
+.tkx .tk-cols .tb{margin-top:8px}
+.tkx .tk-spec{margin-top:22px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.tkx .tk-spec dl{display:grid;grid-template-columns:150px 1fr;gap:6px 16px;margin:0;font-size:13px}
+.tkx .tk-spec dt{font-weight:600}
+.tkx .tk-spec dd{margin:0;color:var(--ink2)}
+.tkx .tb.c5 td:first-child{width:14%}
+.tkx .tb.c3 td:first-child{width:22%}
+.tkx .tb.c3 td:last-child{width:18%}
+.tkx .tb td .q{white-space:nowrap}
+.tkx .tk-rules{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tkx .ban.err{background:var(--errBg);border:1px solid color-mix(in srgb,var(--err) 30%,transparent);color:var(--errText)}
+.tkx .ban .btn{margin-left:auto}
+.tkx .dlg2 .ban{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;font-size:12.5px}
+.tkx .main h1.h1{font-size:30px}
+.app .rlh{display:flex;align-items:center;gap:8px;max-width:760px;margin:6px 0 8px;font-size:12.5px;color:var(--muted)}
+.app .rlh .sp{flex:1}
+.app .rls{display:flex;flex-direction:column;max-width:760px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.app .rlr{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 10px 6px 14px;border-bottom:1px solid var(--line2)}
+.app .rlr:last-child{border-bottom:0}
+.app .rlr[data-hl=true]{background:var(--sel)}
+.app .rlr .rdot{width:12px;height:12px;border-radius:3px;flex:none}
+.app .rlr .nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.app .rlr .nm b{font-size:13.5px;font-weight:600;color:var(--ink)}
+.app .rlr .nm small{font-size:12px;color:var(--muted)}
+.app .rlr .rg{font-size:12px;color:var(--ink2);white-space:nowrap}
+.app .rlr .rmb{width:32px;flex:none}
+</style>
+</helmet>
+<div class="tz tkx" style="{{themeVars}}"><div class="tk-pg doc"><header><p class="tk-kick">Thư viện, Soạn thảo, Wiki · lưu trữ, xóa, khôi phục và hoàn tác</p>
+<h1>Không mất gì vì một lần bấm. Xóa là đưa vào Lưu trữ, mục kéo theo thì xem trước, chỗ cũ còn thì về đúng chỗ cũ.</h1>
+<p class="tk-lead">Bảng gộp hai thiết kế T09 (xóa, lưu trữ, khôi phục) và T13 (hệ quả dây chuyền, định danh) thành năm bản thử. Lưu trữ là nhóm cuối của Thư viện, chứa 50 mục của mọi Truyện; Xóa vĩnh viễn chỉ có ở đó. Hồ sơ đang được dùng ở 30 chỗ ưu tiên Lưu trữ, đổi tên theo ID, và khi xóa thì mỗi chỗ còn trỏ tới thành một việc ở Cần xử lý. Ví dụ xuyên suốt: Truyện «Mùa gió chướng», Quyển 2 · Gió chướng, Chương 12 «Cầu Bến Gió», hồ sơ «Ông Sáu».</p>
+<div class="tk-row" style="margin-top:16px"><span class="tk-lbl">Chủ đề</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{thOpen}}" aria-label="Chủ đề" onClick="{{thTog}}" aria-disabled="{{thDis}}"><span>{{thCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{thIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{thClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Chủ đề"><sc-for list="{{thItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span></div></button></sc-for></div></div></sc-if></div><button class="btn" style="margin-left:auto" onClick="{{reset}}">Đặt lại</button></div></header><section id="m1"><h2>1 · Lưu trữ, xóa và khôi phục</h2><p class="tk-sub">Theo 17 §3, F7 §1–2, F8 §2, A3 F24, A1.2 #9. Ba màn trong một cửa sổ: trang Quyển 2 (xóa và lưu trữ Chương), trang Quyển 3 (lưu trữ hoặc xóa cả Quyển) và Thư viện › Lưu trữ (khôi phục, xóa vĩnh viễn). Đổi màn ở ô Màn hoặc đi theo nút trong cửa sổ; đổi Tình huống để xem kho chỉ đọc, bận, khóa, trống, đang tải.</p><div class="tk-box tk-app"><div class="tk-top"><div style="flex:1;min-width:260px"><div class="crumb">Thư viện · Mùa gió chướng</div><h3>{{a_h3}}</h3></div><span class="tk-lbl">Màn</span><div class="seg" role="radiogroup" aria-label="Màn"><sc-for list="{{a_views}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.sel}}" onClick="{{o.go}}">{{o.t}}</button></sc-for></div><span class="tk-lbl">Tình huống</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{a_sttOpen}}" aria-label="Tình huống" onClick="{{a_sttTog}}" aria-disabled="{{a_sttDis}}"><span>{{a_sttCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{a_sttIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{a_sttClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Tình huống"><sc-for list="{{a_sttItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span><small class="dd-sub">{{o.sub}}</small></div></button></sc-for></div></div></sc-if></div></div><div class="wf" style="height:760px"><div class="tbar"><span class="tb-l" aria-hidden="true"><b>L</b><i></i></span><span class="tb-t">{{a_winTitle}}</span><span class="tb-sp"></span><div class="tb-b" role="group" aria-label="Điều khiển cửa sổ"><button class="tbb" tabindex="-1" aria-label="Ẩn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></button><button class="tbb" tabindex="-1" aria-label="Thu gọn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"/><rect x="2.6" y="4.4" width="5" height="5" rx="1.3"/></svg></button><button class="tbb x" tabindex="-1" aria-label="Đóng"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></button></div></div><div class="app"><nav class="nav" aria-label="Điều hướng chính"><div class="logo" role="img" aria-label="Lilikan"><b>L</b><i aria-hidden="true"></i></div><button class="nb" aria-label="Thư viện" title="Thư viện" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M8 4v16M12 4v16M17 5l4 14M2 20h20"/></svg></button><button class="nb" aria-label="Viết" title="Viết"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4"/></svg></button><button class="nb" aria-label="Tìm kiếm" title="Tìm kiếm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z"/></svg></button><span class="spring" aria-hidden="true"></span><button class="nb" aria-label="Cài đặt" title="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg></button></nav>
+<div class="body"><div class="page"><main class="main lib" aria-label="{{a_winLbl}}">
+<sc-if value="{{a_isLock}}" hint-placeholder-val="{{ false }}"><div class="empty"><b>Kho đang bị khóa.</b><p>Mở lại kho để xem và sửa. Các mục vẫn nằm trong kho, chưa có gì bị xóa.</p><button class="btn pri" onClick="{{a_unlock}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg>Mở lại kho</button></div></sc-if><sc-if value="{{a_notLock}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{a_vQ2}}" hint-placeholder-val="{{ true }}"><p class="crumb">Thư viện › Mùa gió chướng</p>
+<div class="lhd"><div><h1 class="h1">Quyển 2 · Gió chướng</h1><p class="lsub">{{a_q2Sub}}</p></div>
+<div class="hacts"><button class="btn pri" onClick="{{a_other}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4"/></svg>Viết tiếp · Chương 12</button><button class="btn" onClick="{{a_other}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Chương</button><button class="btn ghost" onClick="{{a_toArch}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></svg>Lưu trữ</button></div></div>
+<sc-if value="{{a_isRo}}" hint-placeholder-val="{{ false }}"><div class="ban warn" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg>Kho đang mở chỉ đọc. Lưu trữ và Xóa tạm mờ đi.</div></sc-if>
+<div class="chl" role="list" aria-label="Chương của Quyển 2"><sc-for list="{{a_chs}}" as="c" hint-placeholder-count="4"><div class="chr {{c.cls}}" role="listitem"><span class="n">{{c.n}}</span><span class="nm"><b>{{c.name}}</b><small>{{c.sub}}</small></span><span class="stl"><i class="{{c.dot}}"></i>{{c.stl}}</span><span class="w">{{c.w}}</span>
+<span class="mw2"><button class="mb" aria-label="Lệnh của Chương {{c.n}}" aria-haspopup="menu" aria-expanded="{{c.mOpen}}" onClick="{{c.mTog}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01"/></svg></button><sc-if value="{{c.mIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{c.mClose}}"></div><div class="mn pm" role="menu" aria-label="Lệnh của Chương {{c.n}}">
+<button role="menuitem" onClick="{{c.other}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4"/></svg>Mở</button><button role="menuitem" onClick="{{c.other}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7V3ZM14 3v5h5M10 13h6M10 17h6"/></svg>Mở ở khung Phụ</button><button role="menuitem" onClick="{{c.other}}">Đổi tên…</button><button role="menuitem" onClick="{{c.other}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Dời…</button><hr>
+<button role="menuitem" aria-disabled="{{c.ro}}" onClick="{{c.arch}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></svg>Lưu trữ</button><hr><button role="menuitem" class="dang" aria-disabled="{{c.ro}}" onClick="{{c.del}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Xóa<span class="kbd">Delete</span></button></div></sc-if></span></div></sc-for></div>
+<p class="lhint">Rê hoặc Tab vào dòng để thấy ⋯. Chuột phải và Shift+F10 mở cùng menu.</p></sc-if><sc-if value="{{a_vQ3}}" hint-placeholder-val="{{ false }}"><p class="crumb">Thư viện › Mùa gió chướng</p>
+<sc-if value="{{a_q3Here}}" hint-placeholder-val="{{ true }}"><div class="lhd"><div><h1 class="h1">Quyển 3 · Ra cửa sông</h1><p class="lsub">4 Chương · 1 bản thảo</p></div>
+<div class="hacts"><button class="btn pri" onClick="{{a_other}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4"/></svg>Viết tiếp · Chương 28</button><button class="btn" onClick="{{a_other}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Chương</button>
+<span class="mw2"><button class="btn ghost" aria-label="Lệnh của Quyển 3" aria-haspopup="menu" aria-expanded="{{a_qmOpen}}" onClick="{{a_qmTog}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01"/></svg></button>
+<sc-if value="{{a_qmIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{a_qmClose}}"></div><div class="mn pm" role="menu" aria-label="Lệnh của Quyển 3"><button role="menuitem" onClick="{{a_other}}">Đổi tên Quyển…</button><button role="menuitem" onClick="{{a_other}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9.5h.01"/></svg>Đổi ảnh bìa…</button><button role="menuitem" onClick="{{a_other}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>Xuất Markdown…</button><hr><button role="menuitem" aria-disabled="{{a_roS}}" onClick="{{a_q3ArcOpen}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></svg>Lưu trữ cả Quyển…</button><hr><button role="menuitem" class="dang" aria-disabled="{{a_roS}}" onClick="{{a_q3DelOpen}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Xóa Quyển</button></div></sc-if></span></div></div>
+<div class="chl" role="list" aria-label="Chương của Quyển 3"><sc-for list="{{a_q3chs}}" as="c" hint-placeholder-count="4"><div class="chr" role="listitem"><span class="n">{{c.n}}</span><span class="nm"><b>{{c.name}}</b><small>{{c.sub}}</small></span><span class="stl"><i class="{{c.dot}}"></i>{{c.stl}}</span><span class="w">{{c.w}}</span><span></span></div></sc-for>
+<div class="chr"><span class="n"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7V3ZM14 3v5h5M10 13h6M10 17h6"/></svg></span><span class="nm"><b>Ghi chép cửa sông</b><small>Bản thảo của Quyển</small></span><span class="stl"><i class="p"></i>Nháp</span><span class="w">820 tiếng</span><span></span></div></div></sc-if>
+<sc-if value="{{a_q3Gone}}" hint-placeholder-val="{{ false }}"><div class="empty"><b>{{a_q3GoneT}}</b><p>{{a_q3GoneP}}</p><button class="btn" onClick="{{a_q3GoneAct}}">{{a_q3GoneBtn}}</button></div></sc-if></sc-if><sc-if value="{{a_vArch}}" hint-placeholder-val="{{ false }}"><div class="lhd"><div><h1 class="h1">Thư viện</h1><div class="lnav"><button class="btn ghost" onClick="{{a_toQ2}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Quyển 2</button><span>Danh sách đầy đủ · tìm, lọc, phân trang</span></div></div></div>
+<div class="ltabs" role="tablist" aria-label="Nhóm"><button class="lt" role="tab" aria-selected="false" onClick="{{a_other}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v15H4zM10 5h5v15h-5zM15.5 6l4 1-3.4 13.4-4-1"/></svg>Truyện <small>7</small></button><button class="lt" role="tab" aria-selected="false" onClick="{{a_other}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM5 20a7 7 0 0 1 14 0"/></svg>Wiki <small>46</small></button><button class="lt" role="tab" aria-selected="false" onClick="{{a_other}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h16M4 18h7M17 4v4M11 10v4M14 16v4"/></svg>Timeline <small>28</small></button><button class="lt" role="tab" aria-selected="false" onClick="{{a_other}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z"/></svg>Ý tưởng <small>40</small></button><button class="lt" role="tab" aria-selected="false" onClick="{{a_other}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9.5h.01"/></svg>Ảnh <small>24</small></button><button class="lt sep" role="tab" aria-selected="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></svg>Lưu trữ <small>{{a_total}}</small></button></div>
+<p class="lhint">Mục đã xóa hoặc đã lưu trữ của mọi Truyện. Khôi phục đưa mục về chỗ cũ; Xóa vĩnh viễn chỉ có ở đây.</p>
+<sc-if value="{{a_isRo}}" hint-placeholder-val="{{ false }}"><div class="ban warn" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg>Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa khôi phục hay xóa được.</div></sc-if>
+<sc-if value="{{a_isBusy}}" hint-placeholder-val="{{ false }}"><div class="ban err" role="alert"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01"/></svg>Kho đang bận nên chưa khôi phục được «Sáng chợ · 3». Thử lại sau giây lát.<button class="btn" onClick="{{a_retry}}">Thử lại</button></div></sc-if>
+<div class="ltool"><label class="sbox"><span class="sr">Tìm trong Lưu trữ</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z"/></svg><input class="inp" type="search" placeholder="Tìm theo tên" value="{{a_q}}" onInput="{{a_onQ}}"></label>
+<div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{a_kiOpen}}" aria-label="Loại" onClick="{{a_kiTog}}" aria-disabled="{{a_kiDis}}"><span>{{a_kiCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{a_kiIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{a_kiClose}}"></div><div class="dd-menu"><input class="dd-q" type="text" placeholder="Lọc…" aria-label="Lọc Loại" onInput="{{a_kiQ}}"><div class="dd-list" role="listbox" aria-label="Loại"><sc-for list="{{a_kiItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span></div></button></sc-for><sc-if value="{{a_kiNone}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{a_syOpen}}" aria-label="Truyện" onClick="{{a_syTog}}" aria-disabled="{{a_syDis}}"><span>{{a_syCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{a_syIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{a_syClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Truyện"><sc-for list="{{a_syItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span></div></button></sc-for></div></div></sc-if></div>
+<sc-if value="{{a_filtered}}" hint-placeholder-val="{{ false }}"><button class="btn ghost" onClick="{{a_clearF}}">Bỏ lọc</button></sc-if><span class="cnt" role="status">{{a_cntText}}</span></div>
+<sc-if value="{{a_isLoad}}" hint-placeholder-val="{{ false }}"><div aria-busy="true" aria-label="Đang tải Lưu trữ…"><div class="lh"><span></span><span>Tên</span><span>Loại</span><span>Vị trí cũ</span><span>Ngày lưu trữ</span><span></span></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></sc-if>
+<sc-if value="{{a_isFirst}}" hint-placeholder-val="{{ false }}"><div class="empty"><b>Chưa có mục nào trong Lưu trữ.</b><p>Mục bạn xóa hoặc lưu trữ ở Thư viện và Soạn thảo sẽ nằm ở đây, kèm vị trí cũ, cho tới khi bạn khôi phục.</p></div></sc-if>
+<sc-if value="{{a_noMatch}}" hint-placeholder-val="{{ false }}"><div class="empty"><b>Không có mục khớp bộ lọc.</b><p>Thử tên khác, hoặc bỏ lọc để xem cả {{a_total}} mục.</p><button class="btn" onClick="{{a_clearF}}">Bỏ lọc</button></div></sc-if>
+<sc-if value="{{a_hasRows}}" hint-placeholder-val="{{ true }}">
+<div class="lh" role="row"><span></span><span>Tên</span><span>Loại</span><span>Vị trí cũ</span><span>Ngày lưu trữ</span><span class="sr">Thao tác</span></div>
+<div role="list" aria-label="Mục trong Lưu trữ"><sc-for list="{{a_rows}}" as="r" hint-placeholder-count="8"><div class="lr" role="listitem" data-ro="{{r.ro}}" data-hl="{{r.hl}}"><span class="bdg"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="{{r.icD}}"/></svg></span><span class="nm"><b>{{r.name}}</b><small>{{r.story}}</small></span><span class="k">{{r.kind}}</span><span class="w">{{r.where}}</span><span class="d">{{r.date}}</span><span class="a"><button class="btn xv" onClick="{{r.del}}" aria-label="{{r.delLbl}}">Xóa vĩnh viễn…</button><button class="btn" onClick="{{r.res}}" aria-label="{{r.resLbl}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg>Khôi phục</button></span></div></sc-for></div>
+<div class="lft"><span>Mục mỗi trang</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{a_ppOpen}}" aria-label="Mục mỗi trang" onClick="{{a_ppTog}}" aria-disabled="{{a_ppDis}}"><span>{{a_ppCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{a_ppIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{a_ppClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Mục mỗi trang"><sc-for list="{{a_ppItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span></div></button></sc-for></div></div></sc-if></div><span class="sp"></span><span class="pg"><button class="btn" aria-label="Trang trước" aria-disabled="{{a_prevDis}}" onClick="{{a_prev}}">‹</button><output>{{a_pageText}}</output><button class="btn" aria-label="Trang sau" aria-disabled="{{a_nextDis}}" onClick="{{a_next}}">›</button></span></div>
+</sc-if></sc-if>
+</sc-if></main></div>
+<div class="sb"><span class="si"><i></i>Mọi thay đổi đã lưu</span><span class="si">{{a_sbText}}</span><sc-if value="{{a_isRo}}" hint-placeholder-val="{{ false }}"><span class="si end"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg>Chỉ đọc</span></sc-if></div></div>
+<sc-if value="{{a_hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><span>{{a_toastText}}</span><sc-if value="{{a_toastUndo}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{a_undo}}">Hoàn tác</button></sc-if><sc-if value="{{a_toastArch}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{a_toArch}}">Xem trong Lưu trữ</button></sc-if></div></sc-if><sc-if value="{{a_dPv}}" hint-placeholder-val="{{ false }}"><div class="ov"><div class="dlg2 wide" role="dialog" aria-modal="true" aria-labelledby="a20pv"><p class="crumb">{{a_pvCrumb}}</p><h4 id="a20pv">{{a_pvT}}</h4><p>{{a_pvLead}}</p><ul class="grpl"><sc-for list="{{a_pvG}}" as="g" hint-placeholder-count="3"><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="{{g.icD}}"/></svg>{{g.t}}<b>{{g.n}}</b></li></sc-for></ul><p class="note2" style="margin:0 0 12px">{{a_pvNote}}</p><div class="acts"><button class="btn" onClick="{{a_dlgClose}}">Hủy</button><button class="btn {{a_pvCls}}" onClick="{{a_pvGo}}">{{a_pvBtn}}</button></div></div></div></sc-if>
+<sc-if value="{{a_dQdel}}" hint-placeholder-val="{{ false }}"><div class="ov"><div class="dlg2 wide" role="dialog" aria-modal="true" aria-labelledby="a20qd"><p class="crumb">Mùa gió chướng › Quyển 3</p><h4 id="a20qd">Xóa Quyển 3 · Ra cửa sông?</h4><p>Quyển có 4 Chương và 1 bản thảo. Chọn nơi giữ nội dung trước khi xóa Quyển.</p><div role="radiogroup" aria-label="Nội dung của Quyển"><sc-for list="{{a_qdOpts}}" as="o" hint-placeholder-count="3"><button class="opt" role="radio" aria-checked="{{o.sel}}" onClick="{{o.go}}"><span class="rad"></span><span><b>{{o.t}}</b><small>{{o.sub}}</small></span></button></sc-for></div><div class="acts" style="margin-top:14px"><button class="btn" onClick="{{a_dlgClose}}">Hủy</button><button class="btn dng" onClick="{{a_qdGo}}">Xóa Quyển</button></div></div></div></sc-if>
+<sc-if value="{{a_dDel}}" hint-placeholder-val="{{ false }}"><div class="ov"><div class="dlg2" role="alertdialog" aria-modal="true" aria-labelledby="a20dd"><p class="crumb">Thư viện › Lưu trữ</p><h4 id="a20dd">Xóa vĩnh viễn «{{a_delName}}»?</h4><p>{{a_delLead}}</p><ul class="grpl"><sc-for list="{{a_delGroups}}" as="g" hint-placeholder-count="3"><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="{{g.icD}}"/></svg>{{g.t}}<b>{{g.n}}</b></li></sc-for></ul><sc-if value="{{a_delType}}" hint-placeholder-val="{{ false }}"><label class="fld2">Gõ tên Truyện để xác nhận: <b>{{a_delName}}</b><input type="text" value="{{a_delQv}}" onInput="{{a_delQ}}" placeholder="{{a_delName}}"></label></sc-if><div class="acts"><button class="btn" onClick="{{a_dlgClose}}">Hủy</button><button class="btn dng" aria-disabled="{{a_delDis}}" onClick="{{a_delGo}}">{{a_delBtn}}</button></div></div></div></sc-if>
+<sc-if value="{{a_dRes}}" hint-placeholder-val="{{ false }}"><div class="ov"><div class="dlg2 wide" role="dialog" aria-modal="true" aria-labelledby="a20dr"><p class="crumb">Thư viện › Lưu trữ › Khôi phục</p><h4 id="a20dr">Khôi phục «Bến đợi» về đâu?</h4><p>Quyển 4 · Nước rong, nơi Chương này nằm trước khi lưu trữ, cũng đang ở Lưu trữ.</p><div role="radiogroup" aria-label="Nơi khôi phục"><sc-for list="{{a_resOpts}}" as="o" hint-placeholder-count="2"><button class="opt" role="radio" aria-checked="{{o.sel}}" onClick="{{o.go}}"><span class="rad"></span><span><b>{{o.t}}</b><small>{{o.sub}}</small></span></button></sc-for></div><p class="note2">Hủy giữ mục trong Lưu trữ, focus về nút Khôi phục của hàng.</p><div class="acts"><button class="btn" onClick="{{a_dlgClose}}">Hủy</button><button class="btn pri" onClick="{{a_resGo}}">Khôi phục</button></div></div></div></sc-if></div></div></div><p class="tk-note">Bấm ⋯ trên dòng Chương 12 (có 9 mục đi kèm) để thấy bước xem trước; Chương 11, 13, 14 đi thẳng ra thông báo có Hoàn tác. ⋯ của Quyển 3 có Lưu trữ cả Quyển… và Xóa Quyển. Ở Lưu trữ: rê hoặc Tab vào hàng để thấy Xóa vĩnh viễn…; «Bến đợi» là ca chỗ cũ cũng đang ở Lưu trữ, «Chậu mai của ông Bảy» là Truyện phải gõ tên.</p></section><section id="m2"><h2>2 · Hồ sơ đang dùng: đổi tên, gộp, lưu trữ, xóa vĩnh viễn</h2><p class="tk-sub">Theo 17 §6.9, A15 §1–2, KT-03. Hồ sơ «Ông Sáu» được dùng ở 30 chỗ trong bốn nhóm. Mọi lệnh có hoàn tác trừ Xóa vĩnh viễn; xóa xong, dòng kết quả mở đúng 30 việc của lượt đó ở Cần xử lý.</p><div class="tk-box tk-app"><div class="tk-top"><div style="flex:1;min-width:260px"><div class="crumb">Thư viện · Mùa gió chướng › Wiki</div><h3>Hồ sơ «{{w_pName}}»</h3></div><span class="tk-lbl">Tình huống</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{w_sttOpen}}" aria-label="Tình huống" onClick="{{w_sttTog}}" aria-disabled="{{w_sttDis}}"><span>{{w_sttCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{w_sttIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{w_sttClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Tình huống"><sc-for list="{{w_sttItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span><small class="dd-sub">{{o.sub}}</small></div></button></sc-for></div></div></sc-if></div></div><div class="wf" style="height:640px"><div class="tbar"><span class="tb-l" aria-hidden="true"><b>L</b><i></i></span><span class="tb-t">{{w_winTitle}}</span><span class="tb-sp"></span><div class="tb-b" role="group" aria-label="Điều khiển cửa sổ"><button class="tbb" tabindex="-1" aria-label="Ẩn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></button><button class="tbb" tabindex="-1" aria-label="Thu gọn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"/><rect x="2.6" y="4.4" width="5" height="5" rx="1.3"/></svg></button><button class="tbb x" tabindex="-1" aria-label="Đóng"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></button></div></div><div class="app"><nav class="nav" aria-label="Điều hướng chính"><div class="logo" role="img" aria-label="Lilikan"><b>L</b><i aria-hidden="true"></i></div><button class="nb" aria-label="Thư viện" title="Thư viện" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M8 4v16M12 4v16M17 5l4 14M2 20h20"/></svg></button><button class="nb" aria-label="Viết" title="Viết"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4"/></svg></button><button class="nb" aria-label="Tìm kiếm" title="Tìm kiếm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z"/></svg></button><span class="spring" aria-hidden="true"></span><button class="nb" aria-label="Cài đặt" title="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg></button></nav>
+<div class="body"><div class="page"><main class="main wp" aria-label="{{w_viewLbl}}">
+<sc-if value="{{w_vProf}}" hint-placeholder-val="{{ true }}"><sc-if value="{{w_wikiOff}}" hint-placeholder-val="{{ false }}"><div class="empty"><b>Wiki đang tắt ở Truyện này.</b><p>Hồ sơ vẫn nằm trong kho. Bật Wiki ở Bộ công cụ của Truyện để xem và sửa.</p><button class="btn" onClick="{{w_other}}">Mở Bộ công cụ</button></div></sc-if>
+<sc-if value="{{w_wikiOn}}" hint-placeholder-val="{{ true }}"><p class="crumb">Thư viện › Mùa gió chướng › Wiki</p>
+<sc-if value="{{w_archived}}" hint-placeholder-val="{{ false }}"><div class="ban warn" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></svg>Hồ sơ đang ở Lưu trữ. 30 chỗ vẫn trỏ tới và hiện tên như cũ.<button class="btn" onClick="{{w_toArch}}">Xem trong Lưu trữ</button></div></sc-if>
+<div class="ph"><span class="av"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM5 20a7 7 0 0 1 14 0"/></svg></span><div class="pt"><h1 class="h1">{{w_pName}}</h1><p class="psub">Nhân vật · Mùa gió chướng{{w_aliasTxt}}</p></div>
+<div class="hacts"><button class="btn" onClick="{{w_renOpen}}" aria-disabled="{{w_roS}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4"/></svg>Đổi tên…</button><span class="mw2"><button class="btn ghost" aria-label="Thêm lệnh của hồ sơ" aria-haspopup="menu" aria-expanded="{{w_mOpen}}" onClick="{{w_mTog}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01"/></svg></button>
+<sc-if value="{{w_mIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{w_mClose}}"></div><div class="mn pm" role="menu" aria-label="Lệnh của hồ sơ"><button role="menuitem" onClick="{{w_renOpen}}" aria-disabled="{{w_roS}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4"/></svg>Đổi tên…</button><button role="menuitem" onClick="{{w_mergeOpen}}" aria-disabled="{{w_roS}}">Gộp với hồ sơ khác…</button><button role="menuitem" onClick="{{w_other}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8L3 12ZM7.5 8h.01"/></svg>Đổi biểu tượng…</button><hr><button role="menuitem" onClick="{{w_arcOpen}}" aria-disabled="{{w_arcMenuDis}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></svg>Lưu trữ…</button></div></sc-if></span></div></div>
+<sc-if value="{{w_isRo}}" hint-placeholder-val="{{ false }}"><div class="ban warn" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg>Kho chỉ mở đọc. Tên và bí danh vẫn xem được trong hồ sơ.</div></sc-if>
+<div class="pcards"><div class="pc"><b>Tổng quan</b><p>Người giữ đò ở Bến Gió. Biết Hạnh từ nhỏ, giữ lá thư gấp tư cho cha cô.</p></div>
+<div class="pc"><b>Đang được dùng</b><ul class="use"><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7V3ZM14 3v5h5M10 13h6M10 17h6"/></svg>Liên kết trong chữ<b>12</b></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v12l-4 4H5V4ZM15 20v-4h4M9 9h6M9 13h4"/></svg>Mệnh đề<b>8</b></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM5 20a7 7 0 0 1 14 0"/></svg>Quan hệ<b>6</b></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h16M4 18h7M17 4v4M11 10v4M14 16v4"/></svg>Bản ghi theo mốc<b>4</b></li></ul></div>
+<div class="pc"><b>Tên và bí danh</b><p>{{w_nameLine}}</p></div></div></sc-if></sc-if><sc-if value="{{w_vArch}}" hint-placeholder-val="{{ false }}"><div class="lhd2"><div><p class="crumb">Thư viện</p><h1 class="h1">Lưu trữ</h1></div><button class="btn ghost" onClick="{{w_toProf}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Về hồ sơ</button></div>
+<sc-if value="{{w_purged}}" hint-placeholder-val="{{ false }}"><div class="ban ok2" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Đã xóa vĩnh viễn «{{w_pName}}». 30 chỗ trỏ tới hồ sơ giờ hiện «Hồ sơ đã xóa».</span><button class="btn" onClick="{{w_toTodo}}">Xem 30 việc trong Cần xử lý</button></div></sc-if>
+<div class="lh" role="row"><span></span><span>Tên</span><span>Loại</span><span>Vị trí cũ</span><span>Ngày lưu trữ</span><span class="sr">Thao tác</span></div>
+<sc-if value="{{w_arcRow}}" hint-placeholder-val="{{ true }}"><div class="lr" role="listitem" data-hl="true"><span class="bdg"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM5 20a7 7 0 0 1 14 0"/></svg></span><span class="nm"><b>{{w_pName}}</b><small>Mùa gió chướng</small></span><span class="k">Hồ sơ Wiki</span><span class="w">Wiki · Nhân vật</span><span class="d">Hôm nay</span><span class="a"><button class="btn xv" onClick="{{w_purgeOpen}}" aria-disabled="{{w_roS}}">Xóa vĩnh viễn…</button><button class="btn" onClick="{{w_restore}}" aria-disabled="{{w_roS}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg>Khôi phục</button></span></div></sc-if>
+<div class="lr" role="listitem"><span class="bdg"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM5 20a7 7 0 0 1 14 0"/></svg></span><span class="nm"><b>Người giữ đèn</b><small>Mùa gió chướng</small></span><span class="k">Hồ sơ Wiki</span><span class="w">Wiki · Nhân vật</span><span class="d">02/12</span><span class="a"><button class="btn xv" onClick="{{w_other}}">Xóa vĩnh viễn…</button><button class="btn" onClick="{{w_other}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg>Khôi phục</button></span></div></sc-if><sc-if value="{{w_vTodo}}" hint-placeholder-val="{{ false }}"><div class="lhd2"><div><p class="crumb">Thư viện › Mùa gió chướng</p><h1 class="h1">Cần xử lý</h1></div><button class="btn ghost" onClick="{{w_toArchB}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Quay lại Lưu trữ</button></div>
+<div class="fchip">Lọc theo lượt: Xóa vĩnh viễn «{{w_pName}}» · 30 việc <button class="btn ghost" aria-label="Bỏ lọc" onClick="{{w_toArchB}}">×</button></div>
+<div class="tdl"><sc-for list="{{w_todo}}" as="t" hint-placeholder-count="4"><div class="tdg"><b>{{t.g}}</b><span>{{t.n}} việc</span></div><div class="tdr"><span>{{t.ex}}</span><small>Trỏ tới «Hồ sơ đã xóa»</small><button class="btn" onClick="{{t.go}}">{{t.act}}</button></div></sc-for></div></sc-if>
+</main></div><div class="sb"><span class="si"><i></i>Mọi thay đổi đã lưu</span><span class="si">{{w_sbText}}</span><sc-if value="{{w_isRo}}" hint-placeholder-val="{{ false }}"><span class="si end"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg>Chỉ đọc</span></sc-if></div></div>
+<sc-if value="{{w_hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><span>{{w_toastText}}</span><sc-if value="{{w_toastUndo}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{w_undo}}">Hoàn tác</button></sc-if><sc-if value="{{w_toastArch}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{w_toArch}}">Xem trong Lưu trữ</button></sc-if></div></sc-if><sc-if value="{{w_dRen}}" hint-placeholder-val="{{ false }}"><div class="ov"><div class="dlg2 wide" role="dialog" aria-modal="true" aria-labelledby="a20rn"><p class="crumb">Mùa gió chướng › Wiki › {{w_pName}}</p><h4 id="a20rn">Đổi tên «{{w_pName}}»</h4>
+<div class="frow"><span>Cách đổi</span><div class="seg" role="radiogroup" aria-label="Cách đổi tên"><sc-for list="{{w_modes}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.sel}}" onClick="{{o.go}}">{{o.t}}</button></sc-for></div></div>
+<label class="fld2">Tên mới<input type="text" value="{{w_nNew}}" onInput="{{w_onNew}}"></label>
+<sc-if value="{{w_isFix}}" hint-placeholder-val="{{ true }}"><p class="note2">Sửa tên trên hồ sơ, như thể tên này đúng từ đầu. Chỉ thay chữ trong bản văn khi bật ô bên dưới.</p><div class="chks"><button class="chk" role="checkbox" aria-checked="{{w_keepA}}" onClick="{{w_togKeep}}"><span class="box">{{w_keepBox}}</span>Giữ tên cũ làm bí danh</button><button class="chk" role="checkbox" aria-checked="{{w_repl}}" onClick="{{w_togRepl}}" aria-disabled="{{w_replDis}}"><span class="box">{{w_replBox}}</span>{{w_replLbl}}</button></div><sc-if value="{{w_showRepl}}" hint-placeholder-val="{{ false }}"><p class="pvh">{{w_replHead}}</p><div class="gxs"><sc-for list="{{w_G}}" as="g" hint-placeholder-count="4"><div class="gx" data-open="{{g.open}}"><button class="gh" aria-expanded="{{g.open}}" onClick="{{g.tog}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="{{g.icD}}"/></svg><span>{{g.t}}</span><b>{{g.n}}</b><span class="cv"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></button><sc-if value="{{g.isOpen}}" hint-placeholder-val="{{ false }}"><ul class="gl"><sc-for list="{{g.items}}" as="i" hint-placeholder-count="3"><li>{{i}}</li></sc-for></ul></sc-if></div></sc-for></div><p class="note2">Chỉ đếm neo đã xác nhận của đúng hồ sơ này. Hồ sơ «Ông Sáu» khác ID và chữ chưa xác nhận giữ nguyên.</p></sc-if><sc-if value="{{w_noAnchor}}" hint-placeholder-val="{{ false }}"><p class="note2">Chưa có vị trí đã xác nhận. Chỉ cập nhật tên hồ sơ.</p></sc-if></sc-if>
+<sc-if value="{{w_isPt}}" hint-placeholder-val="{{ false }}"><div class="frow"><span>Từ mốc</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{w_ptOpen}}" aria-label="Mốc đổi tên" onClick="{{w_ptTog}}" aria-disabled="{{w_ptDis}}"><span>{{w_ptCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{w_ptIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{w_ptClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Mốc đổi tên"><sc-for list="{{w_ptItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span><small class="dd-sub">{{o.sub}}</small></div></button></sc-for></div></div></sc-if></div></div><p class="note2">Tên mới có hiệu lực trong truyện từ mốc đã chọn; trước mốc vẫn hiện tên cũ, tên cũ vẫn tra được. Bản văn giữ nguyên.</p></sc-if>
+<sc-if value="{{w_stale}}" hint-placeholder-val="{{ false }}"><div class="ban err" role="alert"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01"/></svg>Bản văn đã đổi ở vị trí cần thay. Xem lại danh sách trước khi lưu.<button class="btn" onClick="{{w_reprev}}">Xem trước lại</button></div></sc-if>
+<div class="acts"><button class="btn" onClick="{{w_dlgClose}}">Hủy</button><button class="btn pri" aria-disabled="{{w_renDis}}" onClick="{{w_renGo}}">Lưu tên</button></div></div></div></sc-if>
+<sc-if value="{{w_dArc}}" hint-placeholder-val="{{ false }}"><div class="ov"><div class="dlg2 wide" role="dialog" aria-modal="true" aria-labelledby="a20ar"><p class="crumb">Mùa gió chướng › Wiki</p><h4 id="a20ar">{{w_arcTitle}}</h4><p>{{w_arcLead}}</p><sc-if value="{{w_isLoad}}" hint-placeholder-val="{{ false }}"><p class="note2" aria-busy="true">Đang kiểm tra các chỗ dùng hồ sơ…</p></sc-if><sc-if value="{{w_notLoad}}" hint-placeholder-val="{{ true }}"><div class="gxs"><sc-for list="{{w_G}}" as="g" hint-placeholder-count="4"><div class="gx" data-open="{{g.open}}"><button class="gh" aria-expanded="{{g.open}}" onClick="{{g.tog}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="{{g.icD}}"/></svg><span>{{g.t}}</span><b>{{g.n}}</b><span class="cv"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></button><sc-if value="{{g.isOpen}}" hint-placeholder-val="{{ false }}"><ul class="gl"><sc-for list="{{g.items}}" as="i" hint-placeholder-count="3"><li>{{i}}</li></sc-for></ul></sc-if></div></sc-for></div><p class="pvh">{{w_arcFoot}}</p></sc-if><sc-if value="{{w_stale}}" hint-placeholder-val="{{ false }}"><div class="ban err" role="alert"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01"/></svg>Các chỗ dùng hồ sơ đã đổi. Xem lại ảnh hưởng trước khi {{w_arcVerb}}.<button class="btn" onClick="{{w_reprev}}">Xem trước lại</button></div></sc-if><div class="acts"><button class="btn" onClick="{{w_dlgClose}}">Hủy</button><button class="btn {{w_arcCls}}" aria-disabled="{{w_arcDis}}" onClick="{{w_arcGo}}">{{w_arcBtn}}</button></div></div></div></sc-if>
+<sc-if value="{{w_dMerge}}" hint-placeholder-val="{{ false }}"><div class="ov"><div class="dlg2 wide" role="dialog" aria-modal="true" aria-labelledby="a20mg"><p class="crumb">Mùa gió chướng › Wiki › {{w_pName}}</p><h4 id="a20mg">Gộp với hồ sơ khác</h4><p>Hồ sơ giữ lại nhận tên, bí danh, trường và mọi chỗ đang trỏ tới hồ sơ kia. Một lượt, hoàn tác được.</p><div class="frow"><span>Gộp vào đây</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{w_mgOpen}}" aria-label="Hồ sơ để gộp" onClick="{{w_mgTog}}" aria-disabled="{{w_mgDis}}"><span>{{w_mgCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{w_mgIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{w_mgClose}}"></div><div class="dd-menu"><input class="dd-q" type="text" placeholder="Lọc…" aria-label="Lọc Hồ sơ để gộp" onInput="{{w_mgQ}}"><div class="dd-list" role="listbox" aria-label="Hồ sơ để gộp"><sc-for list="{{w_mgItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span><small class="dd-sub">{{o.sub}}</small></div></button></sc-for><sc-if value="{{w_mgNone}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></div><div class="diff"><div class="r"><b>Sẽ chuyển</b><span class="num">{{w_mgMove}}</span></div><div class="r"><span class="sub2">{{w_mgNote}}</span></div></div><div class="acts"><button class="btn" onClick="{{w_dlgClose}}">Hủy</button><button class="btn pri" aria-disabled="{{w_mgDis}}" onClick="{{w_mergeGo}}">Gộp hai hồ sơ</button></div></div></div></sc-if></div></div></div><p class="tk-note">Đổi tên… có hai cách: Sửa tên (bật thay chữ ở 30 neo đã xác nhận, mở từng nhóm để xem vị trí) và Đổi tên từ mốc (bản văn giữ nguyên). ⋯ › Lưu trữ… xem trước bốn nhóm chỗ dùng; từ thông báo sang Lưu trữ, Xóa vĩnh viễn… nêu số việc sẽ vào Cần xử lý và mở đúng các việc đó.</p></section><section id="m3"><h2>3 · Neo cần gắn lại</h2><p class="tk-sub">Theo 17 §6.1, A12 §4, A11 §2. Khi Chương hay đoạn bị xóa, cảnh và mệnh đề neo vào đó không tự dời; chúng vào nhóm Neo cần gắn lại của Cần xử lý. Bộ chọn mở trong cửa sổ A11 với hai khung.</p><div class="tk-box tk-app"><div class="tk-top"><div style="flex:1;min-width:260px"><div class="crumb">Thư viện · Mùa gió chướng › Cần xử lý</div><h3>Neo cần gắn lại</h3></div><span class="tk-lbl">Tình huống</span><div class="seg" role="radiogroup" aria-label="Tình huống"><sc-for list="{{n_modes}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.sel}}" onClick="{{o.go}}">{{o.t}}</button></sc-for></div></div><div class="wf" style="height:600px"><div class="tbar"><span class="tb-l" aria-hidden="true"><b>L</b><i></i></span><span class="tb-t">Thư viện · Cần xử lý — Lilikan</span><span class="tb-sp"></span><div class="tb-b" role="group" aria-label="Điều khiển cửa sổ"><button class="tbb" tabindex="-1" aria-label="Ẩn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></button><button class="tbb" tabindex="-1" aria-label="Thu gọn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"/><rect x="2.6" y="4.4" width="5" height="5" rx="1.3"/></svg></button><button class="tbb x" tabindex="-1" aria-label="Đóng"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></button></div></div><div class="app"><nav class="nav" aria-label="Điều hướng chính"><div class="logo" role="img" aria-label="Lilikan"><b>L</b><i aria-hidden="true"></i></div><button class="nb" aria-label="Thư viện" title="Thư viện" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M8 4v16M12 4v16M17 5l4 14M2 20h20"/></svg></button><button class="nb" aria-label="Viết" title="Viết"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4"/></svg></button><button class="nb" aria-label="Tìm kiếm" title="Tìm kiếm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z"/></svg></button><span class="spring" aria-hidden="true"></span><button class="nb" aria-label="Cài đặt" title="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg></button></nav>
+<div class="body"><div class="page"><main class="main wp" aria-label="Cần xử lý">
+<p class="crumb">Thư viện › Mùa gió chướng</p><div class="lhd2"><h1 class="h1">Cần xử lý</h1><span class="cnt">{{n_cnt}}</span></div>
+<div class="tdg"><b>Neo cần gắn lại</b><span>{{n_gN}}</span></div>
+<sc-for list="{{n_rows}}" as="r" hint-placeholder-count="2"><div class="tdr nrow"><span><b>{{r.t}}</b><small>{{r.sub}}</small></span><span class="rl">{{r.role}}</span><button class="btn" onClick="{{r.go}}">Gắn lại…</button></div></sc-for>
+<sc-if value="{{n_empty}}" hint-placeholder-val="{{ false }}"><div class="empty"><b>Không còn neo cần gắn lại.</b><p>Các việc khác của Cần xử lý vẫn ở nhóm của chúng.</p></div></sc-if>
+<div class="tdg"><b>Tham chiếu tới hồ sơ đã xóa</b><span>30 việc · từ lượt xóa «Ông Sáu» ở mục 2</span></div>
+</main></div><div class="sb"><span class="si"><i></i>Mọi thay đổi đã lưu</span><span class="si">Cần xử lý · Mùa gió chướng</span></div></div>
+<sc-if value="{{n_hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><span>{{n_toastText}}</span><sc-if value="{{n_toastUndo}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{n_undo}}">Hoàn tác</button></sc-if><sc-if value="{{n_toastArch}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{n_toArch}}">Xem trong Lưu trữ</button></sc-if></div></sc-if>
+<sc-if value="{{n_dlg}}" hint-placeholder-val="{{ false }}"><div class="ov"><div class="dlg2 xl" role="dialog" aria-modal="true" aria-labelledby="a20ga"><p class="crumb">Cần xử lý › Neo cần gắn lại</p><h4 id="a20ga">Gắn lại «{{n_dT}}»</h4>
+<div class="ga"><div class="gpn"><p class="gph">Mốc gốc · {{n_dMk}}</p><p class="quote">«{{n_dOrig}}»</p><p class="note2">Đoạn này đã bị xóa ở bản đang làm việc.</p></div>
+<div class="gpn"><p class="gph">Bản đang làm việc · {{n_dCh}}</p><div role="radiogroup" aria-label="Chọn đoạn để gắn"><sc-for list="{{n_paras}}" as="p" hint-placeholder-count="4"><button class="para" role="radio" aria-checked="{{p.sel}}" onClick="{{p.go}}"><small>Đoạn {{p.n}}</small>{{p.t}}</button></sc-for></div>
+<p class="note2">Chương chỉ là ngữ cảnh để tìm, không tự gắn vào Chương hay vào đoạn gần nhất.</p></div></div>
+<sc-if value="{{n_chg}}" hint-placeholder-val="{{ false }}"><div class="ban err" role="alert"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01"/></svg>Đoạn đã thay đổi, chọn lại vị trí.</div></sc-if>
+<div class="acts"><button class="btn" onClick="{{n_close}}">Hủy</button><button class="btn pri" aria-disabled="{{n_saveDis}}" onClick="{{n_save}}">Lưu lần gắn</button></div></div></div></sc-if></div></div></div><p class="tk-note">Gắn lại… mở bộ chọn: bên trái giữ đoạn gốc ở mốc, bên phải là bản đang làm việc. Chọn một đoạn rồi Lưu lần gắn; ở tình huống «Đoạn đổi giữa chừng» lần lưu đầu báo lỗi và bỏ chọn.</p></section><section id="m4"><h2>4 · Mở lại sau khi tắt đột ngột</h2><p class="tk-sub">Theo 17 §5.2, 16, A19 §2. Lần mở sau khi mất điện hay treo máy: mở đúng mốc đã lưu, báo có phần chữ cứu được, để tác giả quyết. Tám tình huống ở ô Tình huống.</p><div class="tk-box tk-app"><div class="tk-top"><div style="flex:1;min-width:260px"><div class="crumb">Soạn thảo · khởi động sau khi tắt đột ngột</div><h3>Mở lại sau khi tắt đột ngột</h3></div><span class="tk-lbl">Tình huống</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{r_sttOpen}}" aria-label="Tình huống" onClick="{{r_sttTog}}" aria-disabled="{{r_sttDis}}"><span>{{r_sttCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{r_sttIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{r_sttClose}}"></div><div class="dd-menu"><input class="dd-q" type="text" placeholder="Lọc…" aria-label="Lọc Tình huống" onInput="{{r_sttQ}}"><div class="dd-list" role="listbox" aria-label="Tình huống"><sc-for list="{{r_sttItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span><small class="dd-sub">{{o.sub}}</small></div></button></sc-for><sc-if value="{{r_sttNone}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></div><div class="wf" style="height:600px"><div class="tbar"><span class="tb-l" aria-hidden="true"><b>L</b><i></i></span><span class="tb-t">Soạn thảo · Mùa gió chướng › Quyển 2 — Lilikan</span><span class="tb-sp"></span><div class="tb-b" role="group" aria-label="Điều khiển cửa sổ"><button class="tbb" tabindex="-1" aria-label="Ẩn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></button><button class="tbb" tabindex="-1" aria-label="Thu gọn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"/><rect x="2.6" y="4.4" width="5" height="5" rx="1.3"/></svg></button><button class="tbb x" tabindex="-1" aria-label="Đóng"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></button></div></div><div class="app"><nav class="nav" aria-label="Điều hướng chính"><div class="logo" role="img" aria-label="Lilikan"><b>L</b><i aria-hidden="true"></i></div><button class="nb" aria-label="Thư viện" title="Thư viện"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M8 4v16M12 4v16M17 5l4 14M2 20h20"/></svg></button><button class="nb" aria-label="Viết" title="Viết" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4"/></svg></button><button class="nb" aria-label="Tìm kiếm" title="Tìm kiếm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z"/></svg></button><span class="spring" aria-hidden="true"></span><button class="nb" aria-label="Cài đặt" title="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg></button></nav>
+<div class="body"><div class="page"><main class="main ed" aria-label="Soạn thảo">
+<sc-if value="{{r_nowhere}}" hint-placeholder-val="{{ false }}"><div class="empty"><b>Chưa có chỗ viết để mở lại.</b><p>Chọn bản thảo trong Thư viện để tiếp tục.</p><button class="btn pri" onClick="{{r_other}}">Về Thư viện</button></div></sc-if>
+<sc-if value="{{r_hasEd}}" hint-placeholder-val="{{ true }}">
+<div class="rsb"><span><sc-if value="{{r_readErr}}" hint-placeholder-val="{{ false }}"><b>Chưa đọc được vị trí viết tiếp.</b><small>Đích cũ vẫn giữ; Lilikan không tự chọn chỗ khác.</small></sc-if><sc-if value="{{r_readOk}}" hint-placeholder-val="{{ true }}"><b>Đã mở lại theo lần lưu lúc 14:32</b><small>Chương 12 · Cầu Bến Gió · Cảnh 12.3, cuối đoạn · {{r_tabsTxt}}</small></sc-if></span>
+<sc-if value="{{r_readErr}}" hint-placeholder-val="{{ false }}"><span class="rbt"><button class="btn" onClick="{{r_reread}}">Đọc lại</button><button class="btn" onClick="{{r_other}}">Chọn trong Thư viện</button></span></sc-if><sc-if value="{{r_readOk}}" hint-placeholder-val="{{ true }}"><button class="btn pri" onClick="{{r_write}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4"/></svg>Viết tiếp</button></sc-if></div>
+<sc-if value="{{r_band}}" hint-placeholder-val="{{ false }}"><div class="ban {{r_bandCls}}" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01"/></svg><span>{{r_bandText}}</span><sc-if value="{{r_bandBtn}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{r_bandGo}}">{{r_bandBtnT}}</button></sc-if></div></sc-if>
+<div class="edw"><div class="paper"><h2 class="ct">Cầu Bến Gió</h2><p>Chiều xuống, nước bắt đầu ròng. Con đò của ông Sáu nằm nghiêng bên chân cầu, mũi còn ướt.</p><p>Hạnh đứng trên bậc đá, tay giữ lá thư gấp tư. Gió chướng thổi ngược, mấy lần cô phải nghiêng người cho khỏi chúi.</p><p class="cur">«Gió thổi giạt tiếng mái chèo…»<span class="caret" aria-hidden="true"></span></p><sc-if value="{{r_applied}}" hint-placeholder-val="{{ false }}"><p class="appl">Gió thổi giạt tiếng mái chèo. Hạnh dừng lại dưới chân cầu, nghe ông Sáu gọi.</p></sc-if></div>
+<sc-if value="{{r_aside}}" hint-placeholder-val="{{ false }}"><aside class="rside" aria-label="Phần chưa lưu"><div class="rsh"><b>Cầu Bến Gió · Phần chưa lưu</b><button class="btn ghost" aria-label="Đóng" onClick="{{r_asideClose}}">×</button></div>
+<sc-if value="{{r_cmp}}" hint-placeholder-val="{{ false }}"><p class="gph">Bản đang mở · đã sửa sau 14:32</p><p class="quote sm">«Gió thổi giạt tiếng mái chèo…» Hạnh quay lưng, đi về phía chợ.</p></sc-if>
+<p class="gph">Bản cứu được · sau lần lưu 14:32 · Cảnh 12.3</p><p class="quote sm">«Gió thổi giạt tiếng mái chèo. Hạnh dừng lại dưới chân cầu, nghe ông Sáu gọi.»</p>
+<p class="note2">{{r_asideNote}}</p><div class="acts"><button class="btn" onClick="{{r_asideClose}}">Để sau</button><sc-if value="{{r_canApply}}" hint-placeholder-val="{{ false }}"><button class="btn pri" onClick="{{r_apply}}">{{r_applyT}}</button></sc-if></div></aside></sc-if></div>
+</sc-if></main></div>
+<div class="sb"><span class="si"><i></i>{{r_sbSave}}</span><span class="si">Chương 12 · 3.164 tiếng</span><sc-if value="{{r_isRo}}" hint-placeholder-val="{{ false }}"><span class="si end"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg>Chỉ đọc</span></sc-if></div></div>
+<sc-if value="{{r_held}}" hint-placeholder-val="{{ false }}"><div class="ov"><div class="dlg2" role="alertdialog" aria-modal="true" aria-labelledby="a20hd"><p class="crumb">Khởi động · A19</p><h4 id="a20hd">Kho đang bị một chương trình khác giữ</h4><p>Đóng chương trình đó rồi thử lại. Chưa có gì bị ghi đè.</p><div class="acts"><button class="btn pri" onClick="{{r_retry}}">Thử lại</button></div></div></div></sc-if>
+<sc-if value="{{r_hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><span>{{r_toastText}}</span><sc-if value="{{r_toastUndo}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{r_undo}}">Hoàn tác</button></sc-if><sc-if value="{{r_toastArch}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{r_toArch}}">Xem trong Lưu trữ</button></sc-if></div></sc-if></div></div></div><p class="tk-note">Lilikan mở lại mốc đã lưu, không chặn viết. Xem phần chưa lưu mở khung bên phải; Áp dụng chỉ khi tác giả chọn và vẫn cần Lưu. «Bản đang mở đã đổi» thay Áp dụng bằng đối chiếu.</p></section><section id="m5"><h2>5 · Hoàn tác thao tác cấu trúc</h2><p class="tk-sub">Theo 17 §5.5, A11 §2. Đề xuất cho lượt đầu: hoàn tác một lượt nghiệp vụ nguyên vẹn (dời, gộp, đổi tên, lưu trữ) trong phiên đang mở, từ thông báo hoặc Ctrl+Z theo ngữ cảnh. Qua phiên: trang Lịch sử cấu trúc ở bản thử thứ hai (A1.2 #101).</p><div class="tk-box tk-app"><div class="tk-top"><div style="flex:1;min-width:260px"><div class="crumb">Mọi màn · lượt cấu trúc trong phiên</div><h3>Ctrl+Z ở đâu thì hoàn tác lượt của chỗ đó</h3></div><span class="tk-lbl">Focus đang ở</span><div class="seg" role="radiogroup" aria-label="Focus đang ở"><sc-for list="{{u_places}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.sel}}" onClick="{{o.go}}">{{o.t}}</button></sc-for></div></div><div class="ub"><div class="ul"><p class="gph">Lượt trong phiên, mới nhất ở trên</p><ol class="ust"><sc-for list="{{u_steps}}" as="k" hint-placeholder-count="4"><li data-st="{{k.st}}"><b>{{k.t}}</b><small>{{k.where}} · {{k.stT}}</small></li></sc-for></ol></div>
+<div class="ur"><p class="gph">Thử phím</p><div class="ukeys"><button class="btn" onClick="{{u_z}}"><span class="kbd">Ctrl+Z</span>Hoàn tác</button><button class="btn" aria-disabled="{{u_yDis}}" onClick="{{u_y}}"><span class="kbd">Ctrl+Y</span>Làm lại</button><button class="btn ghost" onClick="{{u_reset}}">Bắt đầu lại</button></div>
+<div class="ures" role="status"><b>{{u_resT}}</b><span>{{u_resP}}</span></div></div></div></div><p class="tk-note">Chọn nơi focus đang đứng rồi bấm Ctrl+Z. Trong vùng gõ, Ctrl+Z luôn là hoàn tác chữ. Ngoài vùng gõ, Ctrl+Z hoàn tác lượt cấu trúc gần nhất còn hợp lệ tại phạm vi đang đứng; lượt ở chỗ khác giữ nguyên.</p><div class="tk-box tk-app"><div class="tk-top"><div style="flex:1;min-width:260px"><div class="crumb">Mùa gió chướng › ⋯ › Lịch sử cấu trúc…</div><h3>Lịch sử cấu trúc: hoàn tác qua phiên</h3></div><span class="tk-lbl">Nhóm</span><div class="seg" role="radiogroup" aria-label="Nhóm"><sc-for list="{{h_filt}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.sel}}" onClick="{{o.go}}">{{o.t}}</button></sc-for></div><span class="tk-lbl">Tình huống</span><div class="seg" role="radiogroup" aria-label="Tình huống"><sc-for list="{{h_modes}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.sel}}" onClick="{{o.go}}">{{o.t}}</button></sc-for></div></div><div style="position:relative;min-height:440px"><div style="padding:18px 22px">
+<sc-for list="{{h_days}}" as="d" hint-placeholder-count="3"><p class="gph" style="margin-top:10px">{{d.t}}</p><ol class="ust"><sc-for list="{{d.rows}}" as="k" hint-placeholder-count="2"><li data-st="{{k.st}}" style="display:flex;align-items:center;gap:12px"><span style="flex:1;min-width:0"><b>{{k.t}}</b><small>{{k.meta}}</small></span><sc-if value="{{k.can}}" hint-placeholder-val="{{ true }}"><button class="btn" onClick="{{k.go}}" aria-disabled="{{h_roS}}">Hoàn tác lượt này…</button></sc-if><sc-if value="{{k.cant}}" hint-placeholder-val="{{ false }}"><small style="max-width:240px;text-align:right">{{k.why}}</small></sc-if></li></sc-for></ol></sc-for>
+<sc-if value="{{h_none}}" hint-placeholder-val="{{ false }}"><p class="tk-note" style="margin-top:12px">Không có lượt nào trong nhóm này.</p></sc-if>
+<p class="tk-note" style="margin-top:14px">Lượt hoàn tác cũng được ghi vào lịch sử, nên hoàn tác ngược lại được. Ctrl+Z không chạm lượt của phiên trước.</p></div>
+<sc-if value="{{h_dOn}}" hint-placeholder-val="{{ false }}"><div class="ov"><div class="dlg2" role="dialog" aria-modal="true" aria-labelledby="a20hh"><p class="crumb">Mùa gió chướng › Lịch sử cấu trúc</p><h4 id="a20hh">{{h_dT}}</h4><p>{{h_dLead}}</p>
+<sc-if value="{{h_dHasWarn}}" hint-placeholder-val="{{ false }}"><div class="ban warn" style="margin:0 0 10px"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01"/></svg><span>{{h_dWarn}}</span></div></sc-if>
+<ul class="gl" style="padding-left:20px"><sc-for list="{{h_dItems}}" as="i" hint-placeholder-count="3"><li>{{i}}</li></sc-for></ul>
+<div class="acts" style="margin-top:14px"><button class="btn" onClick="{{h_dClose}}">Hủy</button><button class="btn pri" onClick="{{h_dGo}}">Hoàn tác lượt này</button></div></div></div></sc-if>
+<sc-if value="{{h_hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><span>{{h_toastText}}</span><sc-if value="{{h_toastUndo}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{h_undo}}">Hoàn tác</button></sc-if><sc-if value="{{h_toastArch}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{h_toArch}}">Xem trong Lưu trữ</button></sc-if></div></sc-if></div></div><p class="tk-note">Mở lại ứng dụng thì Ctrl+Z chỉ còn hoàn tác chữ; lượt cấu trúc của phiên trước nằm ở trang này (A1.2 #101). Mỗi lượt xem trước tác động và xung đột rồi mới áp. Lượt không còn hoàn tác được ghi rõ lý do. Không có thời hạn tự xóa.</p></section><section id="m6"><h2>6 · Xóa vai trò tự đặt; Arc và bản ghi theo mốc</h2><p class="tk-sub">Theo A14 §5, F3, A3 F24. Vai trò văn bản dùng chung mẫu xóa; Arc và bản ghi theo mốc đã vẽ ở A25 §1 (Xóa Arc…) và A25 §4 (Gỡ bản ghi); bảng ở mục 7 ghi lối mở của cả ba.</p><div class="tk-box tk-app"><div class="tk-top"><div style="flex:1;min-width:260px"><div class="crumb">Mùa gió chướng › Cài đặt của Truyện</div><h3>Xóa vai trò tự đặt</h3></div><span class="tk-lbl">Tình huống</span><div class="seg" role="radiogroup" aria-label="Tình huống"><sc-for list="{{v_modes}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.sel}}" onClick="{{o.go}}">{{o.t}}</button></sc-for></div></div><div class="wf" style="height:620px"><div class="tbar"><span class="tb-l" aria-hidden="true"><b>L</b><i></i></span><span class="tb-t">Cài đặt của Truyện · Mùa gió chướng — Lilikan</span><span class="tb-sp"></span><div class="tb-b" role="group" aria-label="Điều khiển cửa sổ"><button class="tbb" tabindex="-1" aria-label="Ẩn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></button><button class="tbb" tabindex="-1" aria-label="Thu gọn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"/><rect x="2.6" y="4.4" width="5" height="5" rx="1.3"/></svg></button><button class="tbb x" tabindex="-1" aria-label="Đóng"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></button></div></div><div class="app"><nav class="nav" aria-label="Điều hướng chính"><div class="logo" role="img" aria-label="Lilikan"><b>L</b><i aria-hidden="true"></i></div><button class="nb" aria-label="Thư viện" title="Thư viện" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M8 4v16M12 4v16M17 5l4 14M2 20h20"/></svg></button><button class="nb" aria-label="Viết" title="Viết"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4"/></svg></button><button class="nb" aria-label="Tìm kiếm" title="Tìm kiếm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z"/></svg></button><span class="spring" aria-hidden="true"></span><button class="nb" aria-label="Cài đặt" title="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg></button></nav><div class="body"><div class="page"><main class="main" aria-label="Bộ định dạng vai trò"><p class="crumb">Mùa gió chướng › Cài đặt của Truyện › Bộ định dạng vai trò</p><h2 class="h1">Vai trò</h2><p class="mlead">Bốn vai trò gốc không xóa được. Vai trò tự đặt chưa dùng thì xóa ngay, có Hoàn tác; đang dùng thì chọn vai trò nhận các vùng của nó.</p><sc-if value="{{v_isRo}}" hint-placeholder-val="{{ false }}"><div class="ban warn" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.</span></div></sc-if><div class="rlh"><span>{{v_nRole}}</span><span class="sp"></span><button class="btn" onClick="{{v_addRole}}" aria-disabled="{{v_roS}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Thêm vai trò</button></div><div class="rls" role="list"><sc-for list="{{v_rows}}" as="r" hint-placeholder-count="12"><div class="rlr" role="listitem" data-hl="{{r.hl}}"><span class="rdot" style="{{r.dot}}"></span><span class="nm"><b>{{r.t}}</b><small>{{r.use}}</small></span><span class="rg">{{r.grp}}</span><sc-if value="{{r.base}}" hint-placeholder-val="{{ false }}"><span class="rmb" aria-hidden="true"></span></sc-if><sc-if value="{{r.own}}" hint-placeholder-val="{{ true }}"><span class="mw2"><button class="mb" aria-label="{{r.lbl}}" aria-haspopup="menu" aria-expanded="{{r.open}}" onClick="{{r.tog}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01"/></svg></button><sc-if value="{{r.isOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{v_mClose}}"></div><div class="mn pm" role="menu" aria-label="{{r.lbl}}"><button role="menuitem" onClick="{{r.ren}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4"/></svg>Đổi tên</button><hr><button role="menuitem" class="dang" aria-disabled="{{v_roS}}" onClick="{{r.del}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Xóa vai trò…</button></div></sc-if></span></sc-if></div></sc-for></div></main></div><div class="sb"><span class="si"><i></i>Mọi thay đổi đã lưu</span><span class="si">{{v_nRole}}</span></div></div><sc-if value="{{v_hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><span>{{v_toastText}}</span><sc-if value="{{v_toastUndo}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{v_undo}}">Hoàn tác</button></sc-if><sc-if value="{{v_toastArch}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{v_toArch}}">Xem trong Lưu trữ</button></sc-if></div></sc-if><sc-if value="{{v_dDel}}" hint-placeholder-val="{{ false }}"><div class="ov"><div class="dlg2 wide" role="alertdialog" aria-modal="true" aria-labelledby="a20vr"><p class="crumb">Mùa gió chướng › Bộ định dạng vai trò</p><h4 id="a20vr">{{v_dT}}</h4><p>{{v_dLead}}</p><ul class="grpl"><sc-for list="{{v_dG}}" as="g" hint-placeholder-count="3"><li>{{g.t}}<b>{{g.n}}</b></li></sc-for></ul><div class="frow"><span>Chuyển sang</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{v_toOpen}}" aria-label="Vai trò nhận các vùng" onClick="{{v_toTog}}" aria-disabled="{{v_toDis}}"><span>{{v_toCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{v_toIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{v_toClose}}"></div><div class="dd-menu"><input class="dd-q" type="text" placeholder="Lọc…" aria-label="Lọc Vai trò nhận các vùng" onInput="{{v_toQ}}"><div class="dd-list" role="listbox" aria-label="Vai trò nhận các vùng"><sc-for list="{{v_toItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span><small class="dd-sub">{{o.sub}}</small></div></button></sc-for><sc-if value="{{v_toNone}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></div><p class="note2" style="margin:8px 0 12px">{{v_dNote}}</p><sc-if value="{{v_dStale}}" hint-placeholder-val="{{ false }}"><div class="ban warn" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01"/></svg><span>Số vùng đã đổi từ lúc mở hộp. Xem lại ảnh hưởng trước khi xóa.</span></div></sc-if><div class="acts"><button class="btn" onClick="{{v_dlgClose}}">Hủy</button><sc-if value="{{v_dStale}}" hint-placeholder-val="{{ false }}"><button class="btn pri" onClick="{{v_reload}}">Xem trước lại</button></sc-if><sc-if value="{{v_dOk}}" hint-placeholder-val="{{ true }}"><button class="btn dang" onClick="{{v_dGo}}">Xóa vai trò</button></sc-if></div></div></div></sc-if></div></div></div><p class="tk-note">Thử Xóa vai trò… ở «Thần giao cách cảm» (chưa dùng: xóa ngay, có Hoàn tác) và ở «Tin nhắn» (đang dùng: hộp nêu ký hiệu, số vùng, đoạn gán tay và chọn vai trò nhận). Tình huống «Ảnh hưởng đã đổi» thay nút Xóa bằng Xem trước lại.</p></section><section id="m7"><h2>7 · Bảng và đặc tả</h2><p class="tk-sub">Theo thiet-ke-man §8.2. Lối mở tới các hộp xóa, gộp; nơi khôi phục theo từng loại; tình huống chung; đặc tả màn chín phần cho cả bảng.</p><div class="tk-cols"><div>
+<h3>Lối mở tới các hộp xóa và gộp</h3><table class="tb c5"><thead><tr><th scope="col">Việc</th><th scope="col">Lối vào</th><th scope="col">Hộp đích</th><th scope="col">Thao tác</th><th scope="col">Lối ra, focus</th></tr></thead><tbody><tr><td>Xóa Chương</td><td>Trang Quyển, Mục lục › ⋯ › Xóa</td><td>Mục 1: xem trước khi có mục đi kèm</td><td>2 mở · 3 xong</td><td>Hủy về ⋯; xong sang hàng kế; Hoàn tác về hàng gốc</td></tr><tr><td>Lưu trữ cả Quyển</td><td>⋯ của Quyển › Lưu trữ cả Quyển…</td><td>Mục 1: xem trước 5 mục đi kèm</td><td>3</td><td>Trang Quyển hiện «Quyển đang ở Lưu trữ»</td></tr><tr><td>Xóa Quyển có nội dung</td><td>⋯ của Quyển › Xóa Quyển</td><td>Mục 1: ba nơi giữ nội dung</td><td>3</td><td>Hủy trả focus về ⋯</td></tr><tr><td>Xóa cảnh</td><td>Cột Timeline › cảnh › ⋯ › Xóa cảnh…</td><td>Như Xóa Chương; A11 §2</td><td>2 mở · 3 xong</td><td>Focus cảnh kế hoặc tiêu đề cột</td></tr><tr><td>Gộp hai hồ sơ</td><td>Hồ sơ › ⋯ › Gộp với hồ sơ khác…; gợi ý «Có thể trùng» khi tạo, ở Duyệt Wiki, Kiểm tra, Cần xử lý</td><td>Mục 2; so trường đầy đủ ở A15 §1</td><td>2 từ hồ sơ · 1 từ gợi ý</td><td>Focus tiêu đề hồ sơ giữ lại; Hoàn tác trả cả cặp</td></tr><tr><td>Gỡ quan hệ hai chiều</td><td>Quan hệ › hàng cạnh › ⋯ › Gỡ quan hệ…</td><td>A18 §2</td><td>2 mở · 4 xong khi chọn nửa</td><td>Focus cạnh kế; việc đối chiếu sang Cần xử lý</td></tr><tr><td>Bỏ lịch đang dùng</td><td>Lịch và thời gian thế giới › Bỏ lịch này…</td><td>A16 §1–2</td><td>1 mở · 3 xong</td><td>Chặn khi còn lịch mượn; cảnh thiếu giờ sang Cần xử lý</td></tr><tr><td>Xóa vai trò tự đặt</td><td>Cài đặt của Truyện › Bộ định dạng vai trò › ⋯ › Xóa vai trò…</td><td>Mục 6: chọn vai trò nhận các vùng</td><td>2 mở · 3 xong · 2 khi chưa dùng</td><td>Hủy về ⋯; xong focus hàng kế</td></tr><tr><td>Xóa Arc</td><td>Timeline › cột Arc › ⋯ › Xóa Arc…</td><td>A25 §1, mẫu F24: Chương và cảnh giữ nguyên</td><td>2 mở · 3 xong</td><td>Focus Arc kế hoặc + Arc</td></tr><tr><td>Gỡ bản ghi theo mốc</td><td>Wiki × Timeline › Xem tại mốc › ⋯ › Gỡ bản ghi</td><td>A25 §4: nêu giá trị còn hiệu lực</td><td>2 từ ô</td><td>Về ô; Hoàn tác trả lại</td></tr></tbody></table>
+<p class="tk-note">Menu ⋯, chuột phải và Shift+F10 mở cùng thứ tự; lệnh xóa đứng cuối sau vạch ngăn. Bảy nơi đang có Lưu trữ ở A0 (Chương, ghi chú, hồ sơ, Timeline, Ý tưởng, Ảnh, thẻ Truyện) dùng chung luồng mục 1.</p>
+<h3>Khôi phục về đâu</h3><table class="tb"><thead><tr><th scope="col">Loại</th><th scope="col">Lưu trữ hoặc xóa từ</th><th scope="col">Về đâu khi chỗ cũ còn</th><th scope="col">Khi chỗ cũ đổi, mất hoặc khóa</th></tr></thead><tbody><tr><td>Truyện</td><td>Thẻ Truyện › ⋯</td><td>Kệ, giữ ID và nội dung đi cùng lượt</td><td>Trùng tên hoặc kho chỉ đọc: giữ trong Lưu trữ, báo tại hàng</td></tr><tr><td>Quyển</td><td>Trang Quyển › ⋯</td><td>Truyện cũ, giữa hai Quyển lân cận</td><td>Truyện đang ở Lưu trữ: khôi phục Truyện trước. Hàng xóm đã đổi: hỏi chỗ đặt</td></tr><tr><td>Chương</td><td>Dòng Chương, Mục lục › ⋯</td><td>Quyển hoặc Truyện cũ theo thứ tự kể và nhánh; mục đi kèm về cùng</td><td>Quyển đang ở Lưu trữ hoặc đã mất: hộp như «Bến đợi», gợi ý Chương ngoài Quyển</td></tr><tr><td>Bản thảo</td><td>Chi tiết bản thảo › ⋯</td><td>Chỗ cũ ở Thư viện, Truyện, Quyển hoặc Chương</td><td>Mất Quyển: về Bản thảo của Truyện sau khi tác giả chọn</td></tr><tr><td>Phiên bản</td><td>A13 › Lưu trữ nhánh</td><td>Danh sách Phiên bản của tài liệu cũ</td><td>Khôi phục tài liệu cha trước <span class="q">Cần chốt</span></td></tr><tr><td>Hồ sơ Wiki</td><td>Chi tiết hồ sơ › ⋯</td><td>Wiki ở Truyện, Quyển hoặc Dùng chung, đúng ID</td><td>Mất Quyển: về Wiki của Truyện nếu tác giả chọn</td></tr><tr><td>Thẻ Wiki</td><td>Danh sách thẻ › ⋯ › Xóa</td><td>Danh sách thẻ của phạm vi gốc</td><td>Trùng tên với thẻ mới <span class="q">Cần chốt</span></td></tr><tr><td>Timeline, Cảnh</td><td>Chi tiết Timeline, hàng Cảnh › ⋯</td><td>Nhóm Timeline của phạm vi cũ; cảnh đã kể kiểm lại neo</td><td>Mô-đun tắt: giữ lại, hiện khi bật. Mất neo: Cần gắn lại (mục 3)</td></tr><tr><td>Ý tưởng, Ảnh</td><td>Chi tiết › ⋯</td><td>Nhóm của phạm vi cũ</td><td>Mất Quyển: về nhóm của Truyện. Thiếu tệp ảnh: báo tại hàng</td></tr><tr><td>Arc</td><td>A25 §1</td><td>Lưu trữ › Khôi phục: Arc trở lại với đúng phạm vi Chương (KHO-06)</td><td>Chương đã dời: Arc giữ phạm vi theo ID Chương</td></tr><tr><td>Vai trò tự đặt, bản ghi theo mốc</td><td>Mục 6; A25 §4</td><td>Không vào Lưu trữ. Vai trò: Hoàn tác trong phiên trả lại mục và các vùng đã chuyển. Bản ghi theo mốc đã gỡ vẫn ở Lịch sử thay đổi của hồ sơ (WIKI-08), lấy lại từ đó</td><td>Vai trò nhận đã bị xóa sau đó: các vùng về Chưa phân loại <span class="q">Cần chốt</span></td></tr></tbody></table>
+<p class="tk-note">Sau khi khôi phục, trang Lưu trữ giữ tìm, lọc và trang; focus sang hàng kế. Trang cuối rỗng thì về trang trước. Hoàn tác khôi phục chỉ hiện khi lượt đó đảo được.</p>
+<h3>Tình huống chung</h3><table class="tb"><thead><tr><th scope="col">Tình huống</th><th scope="col">Hiện thế nào</th><th scope="col">Mã</th></tr></thead><tbody><tr><td>Có mục</td><td>«50 mục», 24 mục mỗi trang (12, 24, 48 như Thư viện).</td><td>objects.lifecycle = archived</td></tr><tr><td>Lần đầu</td><td>«Chưa có mục nào trong Lưu trữ.» kèm một câu giải thích; không có bộ lọc.</td><td>—</td></tr><tr><td>Không khớp lọc</td><td>«Không có mục khớp bộ lọc.» và Bỏ lọc.</td><td>—</td></tr><tr><td>Đang tải</td><td>Năm hàng chờ, giữ hàng tiêu đề cột.</td><td>—</td></tr><tr><td>Kho chỉ đọc</td><td>Dải cảnh báo; Lưu trữ, Xóa, Khôi phục, Xóa vĩnh viễn, Đổi tên mờ đi.</td><td>vault.read_only</td></tr><tr><td>Kho đang bận</td><td>Dải lỗi nêu mục chưa khôi phục được và Thử lại tại chỗ.</td><td>db.busy</td></tr><tr><td>Kho khóa</td><td>Thay nội dung bằng thông báo và Mở lại kho.</td><td>vault.locked</td></tr><tr><td>Wiki và Timeline tắt</td><td>Bỏ loại khỏi bộ lọc và hàng; mục vẫn còn trong kho. Hồ sơ hiện lối Mở Bộ công cụ.</td><td>module.off</td></tr><tr><td>Ảnh hưởng đã đổi</td><td>Trong hộp xem trước: «… đã đổi. Xem lại ảnh hưởng trước khi …» và Xem trước lại; không ghi dở.</td><td>conflict.stale</td></tr></tbody></table></div></div>
+<div class="tk-spec"><dl><dt>Mục tiêu</dt><dd>Không mất dữ liệu vì một lần bấm: mọi lượt xóa đi qua Lưu trữ, có xem trước khi kéo theo mục khác, hoàn tác được trong phiên.</dd>
+<dt>Lối vào</dt><dd>⋯, chuột phải, Shift+F10, Delete trên hàng có focus; thanh điều hướng › Thư viện › Lưu trữ; Bảng lệnh («Mở Lưu trữ»).</dd>
+<dt>Bố cục</dt><dd>Không màn mới ngoài trang Lưu trữ (nhóm cuối của Thư viện) và các hộp; hộp rộng 520–560 px, cửa sổ gắn lại rộng 760 px.</dd>
+<dt>Dữ liệu</dt><dd>Danh sách đọc chung của Lưu trữ, tính tác động của lượt, biên nhận lượt cấu trúc. Phần chưa có ghi «Cần chốt» ở mục 11.</dd>
+<dt>Trạng thái</dt><dd>Bảng «Tình huống chung» trên; mỗi bản thử có ô Tình huống.</dd>
+<dt>Phím</dt><dd>Mới: Delete trên hàng (ngoài vùng viết, ô nhập và lúc Telex/VNI đang ghép chữ). Giữ: Shift+F10, Ctrl+Z, Ctrl+Y, Enter, Esc.</dd>
+<dt>Focus</dt><dd>Hộp xóa mở vào Hủy, Enter không kích nút xóa; Esc trả focus về nút đã mở hộp. Xong việc focus sang hàng kế.</dd>
+<dt>Chữ</dt><dd>Nút chính mang tên việc và số mục («Lưu trữ 10 mục»). Thông báo nêu nơi đến khi khôi phục.</dd>
+<dt>Ngoài phạm vi</dt><dd>Trang Lịch sử cấu trúc qua phiên; hoàn tác Xóa vĩnh viễn.</dd></dl></div></section><section id="m8"><h2>8 · Nguyên tắc</h2><p class="tk-sub">Tám nguyên tắc dùng chung cho mọi lượt xóa, khôi phục và hoàn tác trong Lilikan.</p><div class="tk-rules"><div class="tk-rule"><b>Xóa là đưa vào Lưu trữ</b>Xóa và Lưu trữ cùng đưa mục vào Lưu trữ. Xóa vĩnh viễn chỉ có ở trang Lưu trữ, không có ở nơi đang viết.</div><div class="tk-rule"><b>Xem trước khi kéo theo</b>Mục có mục đi kèm mở hộp nêu từng nhóm và tổng; mục đơn đi ngay kèm Hoàn tác.</div><div class="tk-rule"><b>Một menu, một thứ tự</b>⋯, chuột phải và Shift+F10 cùng nội dung; Lưu trữ trên, Xóa cuối sau vạch ngăn.</div><div class="tk-rule"><b>Khôi phục về đúng chỗ</b>Kiểm lại cha, nhánh, vị trí. Cha cũng đang ở Lưu trữ thì hỏi: khôi phục cha trước hay đặt chỗ thay thế hợp lệ.</div><div class="tk-rule"><b>Không ghi dở</b>Dữ liệu đổi từ lúc mở hộp thì báo và có Xem trước lại; chưa ghi gì cho tới khi bấm lại.</div><div class="tk-rule"><b>Định danh theo ID</b>Đổi tên chỉ thay ở neo đã xác nhận của đúng hồ sơ; hai hồ sơ cùng tên vẫn tách nhau. Đổi tên từ mốc không sửa bản văn.</div><div class="tk-rule"><b>Không tự gắn</b>Neo mất đoạn vào Cần xử lý; không gắn tự động vào đoạn gần nhất hay vào Chương.</div><div class="tk-rule"><b>Phiên mở lại không chặn viết</b>Sau khi tắt đột ngột mở mốc đã lưu; phần cứu được chỉ áp khi tác giả chọn và vẫn cần Lưu.</div></div></section><section id="m9"><h2>9 · Lối vào và số thao tác</h2><p class="tk-sub">Mỗi lần bấm, nhấp đôi, tổ hợp phím hoặc lần gõ vào một trường tính một thao tác. Mốc xóa là nơi đang thấy mục; mốc khôi phục là thanh điều hướng.</p><table class="tb c3"><thead><tr><th scope="col">Lối vào</th><th scope="col">Đường đi, cách hiện</th><th scope="col">Thao tác</th></tr></thead><tbody><tr><td>Lưu trữ hoặc xóa mục đơn</td><td>⋯ hoặc chuột phải › Lưu trữ / Xóa; Delete trên hàng có focus. Thông báo có Hoàn tác và Xem trong Lưu trữ.</td><td>2 · Delete 1</td></tr><tr><td>Lưu trữ mục có mục đi kèm</td><td>⋯ › Lưu trữ › hộp xem trước › nút chính</td><td>3</td></tr><tr><td>Quyển</td><td>⋯ của Quyển › Lưu trữ cả Quyển… / Xóa Quyển › nút chính</td><td>2 Quyển trống · 3 có nội dung</td></tr><tr><td>Hoàn tác ngay sau thao tác</td><td>Hoàn tác trên thông báo; Ctrl+Z ngoài vùng gõ</td><td>1</td></tr><tr><td>Từ thông báo tới Lưu trữ</td><td>Xem trong Lưu trữ › Khôi phục trên hàng đã tô</td><td>2</td></tr><tr><td>Khôi phục từ Thư viện</td><td>Thanh điều hướng › Thư viện › nhóm Lưu trữ › Khôi phục trên hàng đang thấy</td><td>3</td></tr><tr><td>Bảng lệnh</td><td>Ctrl+Shift+P › «Mở Lưu trữ» › Enter, rồi Khôi phục</td><td>3 + 1</td></tr><tr><td>Xóa vĩnh viễn</td><td>Lưu trữ › rê hoặc Tab vào hàng › Xóa vĩnh viễn… › nút xóa (Truyện: gõ tên)</td><td>2 · Truyện 3</td></tr><tr><td>Đổi tên hồ sơ</td><td>Hồ sơ › Đổi tên… › Tên mới › Lưu tên; bật thay chữ thêm 1</td><td>3–4 · từ mốc 5</td></tr><tr><td>Gộp hồ sơ</td><td>Hồ sơ › ⋯ › Gộp với hồ sơ khác… › chọn › Gộp hai hồ sơ</td><td>4</td></tr><tr><td>Neo cần gắn lại</td><td>Cần xử lý › Gắn lại… › chọn đoạn › Lưu lần gắn</td><td>3 (vượt 2 vì phải chọn vùng)</td></tr><tr><td>Mở lại sau khi tắt đột ngột</td><td>Tự mở khi khởi động › Xem phần chưa lưu › Áp dụng</td><td>0 · 1 · 2</td></tr><tr><td>Xóa vai trò tự đặt</td><td>Cài đặt của Truyện › Bộ định dạng vai trò › ⋯ › Xóa vai trò… › chọn vai trò nhận › Xóa vai trò</td><td>2 chưa dùng · 3–4 đang dùng</td></tr></tbody></table><h3>Ghép vào A0</h3><table class="tb"><thead><tr><th scope="col">Chỗ trong A0</th><th scope="col">Thay đổi</th><th scope="col">Đã ghép</th></tr></thead><tbody><tr><td>Thư viện · hàng nhóm dưới Kệ</td><td>Nhóm Lưu trữ cuối, sau vạch ngăn; trang như mục 1.</td><td>20/12</td></tr><tr><td>Bảy lệnh Lưu trữ đang ra toast</td><td>Luồng mục 1: mục đơn đi ngay kèm Hoàn tác; có mục đi kèm thì xem trước.</td><td>20/12</td></tr><tr><td>Hồ sơ Wiki · ⋯ và nút Đổi tên…</td><td>Thêm Đổi tên…, Gộp với hồ sơ khác…; Lưu trữ… mở xem trước.</td><td>20/12</td></tr><tr><td>Thẻ ghi chú</td><td>Sửa đầu menu, nhấp đôi để sửa; Enter lưu, Esc hủy.</td><td>20/12</td></tr><tr><td>Khởi động, A19</td><td>Dải mở lại phiên và khung xem phần chưa lưu.</td><td>20/12</td></tr><tr><td>Cần xử lý</td><td>Nhóm Neo cần gắn lại và nhóm tham chiếu tới hồ sơ đã xóa.</td><td>chờ bảng Cần xử lý</td></tr></tbody></table></section><section id="m10"><h2>10 · Bảng tương tác</h2><p class="tk-sub">Theo thiet-ke-man §5. Mỗi thành phần có thao tác, phản hồi và phím, focus.</p><table class="tb c4"><thead><tr><th scope="col">Thành phần</th><th scope="col">Thao tác</th><th scope="col">Phản hồi</th><th scope="col">Phím, focus</th></tr></thead><tbody><tr><td>⋯ trên dòng</td><td>Bấm; chuột phải; Shift+F10</td><td>Menu cùng thứ tự; mục không dùng được mờ đi kèm lý do</td><td>Mũi tên đi trong menu; Esc đóng, focus về ⋯</td></tr><tr><td>Lưu trữ / Xóa (mục đơn)</td><td>Bấm trong menu; Delete trên hàng</td><td>Dòng rời danh sách; thông báo 8 giây có Hoàn tác, Xem trong Lưu trữ</td><td>Focus hàng kế; thông báo không lấy focus</td></tr><tr><td>Hộp xem trước</td><td>Mở khi có mục đi kèm</td><td>Nhóm và số; nút chính mang tổng</td><td>Focus Hủy; Enter không tự chọn nút</td></tr><tr><td>Khôi phục trên hàng</td><td>Bấm</td><td>Mục về chỗ cũ; thông báo nêu nơi đến; cha thiếu thì mở hộp hỏi</td><td>Focus hàng kế; giữ lọc và trang</td></tr><tr><td>Xóa vĩnh viễn…</td><td>Rê hoặc Tab vào hàng rồi bấm</td><td>Hộp nêu nhóm và tổng; Truyện phải gõ tên; hồ sơ nêu số việc vào Cần xử lý</td><td>Focus Hủy; nút xóa khóa tới khi gõ đúng</td></tr><tr><td>Thay chữ ở N vị trí</td><td>Bật ô trong hộp Đổi tên</td><td>Danh sách theo Quyển, gập sẵn</td><td>Space bật tắt; Enter trên nhóm mở</td></tr><tr><td>Đoạn trong bộ chọn gắn lại</td><td>Bấm chọn</td><td>Tô đoạn; Lưu lần gắn mở khóa</td><td>Mũi tên đổi đoạn trong nhóm</td></tr><tr><td>Dải mở lại phiên</td><td>Xem phần chưa lưu / Mở đối chiếu</td><td>Khung phải; Áp dụng thêm chữ, thanh trạng thái báo Chưa lưu</td><td>Viết tiếp đưa focus vào vùng viết</td></tr><tr><td>Hộp xóa vai trò</td><td>Chọn vai trò nhận › Xóa vai trò</td><td>Ký hiệu và vùng chuyển sang vai trò nhận; Thành phần văn bản tính lại; thông báo có Hoàn tác</td><td>Focus Hủy; xong focus hàng kế</td></tr><tr><td>Ctrl+Z, Ctrl+Y</td><td>Trong và ngoài vùng gõ</td><td>Vùng gõ: chữ. Ngoài: lượt cấu trúc của phạm vi đang đứng</td><td>—</td></tr></tbody></table></section><section id="m11"><h2>11 · Ca kiểm và phần còn chờ chốt</h2><p class="tk-sub">Chạy được trên các bản thử ở mục 1–6. Phần «Cần chốt» là dữ liệu hoặc hợp đồng chưa có, không tự đặt mã hay tên lệnh.</p><table class="tb c3"><thead><tr><th scope="col">Ca kiểm</th><th scope="col">Cách thử</th><th scope="col">Đúng khi</th></tr></thead><tbody><tr><td>Mục đơn</td><td>Mục 1 · ⋯ Chương 13 › Lưu trữ</td><td>Không có hộp; thông báo có Hoàn tác; Hoàn tác trả dòng về vị trí 13</td></tr><tr><td>Mục đi kèm</td><td>Mục 1 · ⋯ Chương 12 › Xóa</td><td>Hộp «Xóa Chương 12 … và 9 mục đi kèm?»; nút «Xóa 10 mục»</td></tr><tr><td>Từ thông báo sang Lưu trữ</td><td>Sau khi lưu trữ, Xem trong Lưu trữ</td><td>Mở Lưu trữ, bỏ lọc, hàng vừa thêm đứng đầu và được tô</td></tr><tr><td>Cha cũng ở Lưu trữ</td><td>Mục 1 · Lưu trữ › Khôi phục «Bến đợi»</td><td>Hộp hỏi khôi phục Quyển 4 trước hay đặt vào Chương ngoài Quyển</td></tr><tr><td>Gõ tên Truyện</td><td>Xóa vĩnh viễn «Chậu mai của ông Bảy»</td><td>Nút xóa khóa tới khi gõ đúng tên (không phân biệt dấu khi so)</td></tr><tr><td>Chỉ đọc</td><td>Tình huống › Kho chỉ đọc ở mục 1 và mục 2</td><td>Mọi lệnh ghi mờ đi; vẫn mở menu và đọc được</td></tr><tr><td>Hai hồ sơ cùng tên</td><td>Mục 2 · Đổi tên, bật thay chữ</td><td>Chỉ 30 neo của hồ sơ đang sửa; «Ông Sáu» của Truyện khác giữ nguyên</td></tr><tr><td>Xóa hồ sơ đang dùng</td><td>Mục 2 · Lưu trữ… › Xem trong Lưu trữ › Xóa vĩnh viễn…</td><td>Dòng kết quả có lối «Xem 30 việc trong Cần xử lý» lọc đúng lượt</td></tr><tr><td>Đoạn đổi giữa chừng</td><td>Mục 3 · Tình huống «Đoạn đổi giữa chừng», chọn đoạn, Lưu</td><td>Báo lỗi, bỏ chọn, không ghi</td></tr><tr><td>Ctrl+Z đúng phạm vi</td><td>Mục 5 · focus Danh sách Chương, Ctrl+Z</td><td>Hoàn tác «Dời Chương 13», không chạm lượt ở Wiki</td></tr><tr><td>Hoàn tác qua phiên</td><td>Mục 5 · Lịch sử cấu trúc › Gom Chương 30–33 › Hoàn tác lượt này…</td><td>Hộp báo Chương 31 giữ ở Quyển 4; ba Chương về ngoài Quyển; hàng ghi đã hoàn tác</td></tr><tr><td>Lượt không còn hoàn tác được</td><td>Mục 5 · Lịch sử cấu trúc, lượt 18/12</td><td>Không có nút; ghi lý do «đã xóa vĩnh viễn»</td></tr><tr><td>Vai trò chưa dùng</td><td>Mục 6 · ⋯ Thần giao cách cảm › Xóa vai trò…</td><td>Không có hộp; thông báo có Hoàn tác</td></tr><tr><td>Vai trò đang dùng</td><td>Mục 6 · ⋯ Tin nhắn › Xóa vai trò… › Xóa vai trò</td><td>Hộp nêu ký hiệu ⟨ ⟩, 18 vùng, 5 đoạn; Hội thoại nhận +23 vùng; Hoàn tác trả lại</td></tr><tr><td>Ảnh hưởng đã đổi</td><td>Mục 6 · Tình huống «Ảnh hưởng đã đổi», mở hộp xóa</td><td>Nút Xóa thay bằng Xem trước lại; số vùng cập nhật</td></tr></tbody></table><h3>Còn chờ chốt</h3><ul class="pl"><li><span class="q">Cần chốt</span> Hợp đồng danh sách đọc chung của Lưu trữ: tiêu đề theo loại, lọc, phân trang, tổng.</li><li><span class="q">Cần chốt</span> Trường ảnh chụp đường dẫn cũ cho các loại ngoài cấu trúc (Timeline, Thẻ Wiki, ghi chú, vai trò văn bản).</li><li><span class="q">Cần chốt</span> Lệnh và quyền Xóa vĩnh viễn, dữ kiện đếm tác động, số việc theo từng bên sở hữu; phần còn lại cho tham chiếu lịch sử.</li><li><span class="q">Cần chốt</span> Vòng đời Thẻ Wiki và quy tắc gắn lại khi trùng tên.</li><li><span class="q">Cần chốt</span> Đổi tên: biểu diễn mốc, danh sách neo trả từ xem trước, một biên nhận cho tên, bí danh và vị trí.</li><li><span class="q">Cần chốt</span> Mở lại phiên: danh sách tab, áp và phát hiện bản cứu.</li></ul><h3>Đã chốt theo đặc tả (rà 22/12)</h3><ul class="pl"><li><span class="q" style="background:var(--accentBg);color:var(--accent);border-color:transparent">Đã chốt</span> Khôi phục phiên bản đã lưu trữ dùng vault_restore (từ Lưu trữ), tách với ver_restore (đưa một mốc thành bản làm việc) · lenh_nen_v0.</li><li><span class="q" style="background:var(--accentBg);color:var(--accent);border-color:transparent">Đã chốt</span> Gộp hồ sơ: từ 70 điểm đề xuất gộp; 40–69 chỉ hiện khi tác giả mở Gộp; dưới 40 vẫn gộp được, cảnh báo nêu lý do và cần xác nhận lần hai · đặc tả 02/12 §4.</li><li><span class="q" style="background:var(--accentBg);color:var(--accent);border-color:transparent">Đã chốt</span> Arc và cảnh bị xóa vào Lưu trữ như mọi loại mục, khôi phục ở Lưu trữ · 09 KHO-06, LT-05; A25 §1 đã đổi theo.</li></ul><h3>Đã chốt 22/12 theo đề xuất</h3><ul class="pl"><li><span class="q" style="background:var(--accentBg);color:var(--accent);border-color:transparent">Đã chốt</span> Hoàn tác cấu trúc: trong phiên dùng Ctrl+Z theo phạm vi đang đứng; qua phiên dùng trang Lịch sử cấu trúc (⋯ của Truyện), mỗi lượt xem trước xung đột rồi mới áp, không có thời hạn tự xóa · A1.2 #101, mục 5.</li><li><span class="q" style="background:var(--accentBg);color:var(--accent);border-color:transparent">Đã chốt</span> Vai trò tự đặt chỉ Hoàn tác trong phiên; bản ghi theo mốc đã gỡ giữ ở Lịch sử thay đổi của hồ sơ (WIKI-08) · A1.2 #107.</li></ul></section></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":10200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const TV = {"light": "--bg:#F3F5F2;--bg2:#E9EEE9;--surface:#FFFFFF;--paper:#FFFFFF;--desk:#EEF1EC;--ink:#20302A;--ink2:#3A4A42;--muted:#58655E;--line:rgba(32,48,42,.16);--line2:rgba(32,48,42,.09);--ctl:#77857D;--accent:#325F4B;--onaccent:#FFFFFF;--sel:#E3EAE4;--accentBg:#DCE8DF;--btn:#233D32;--onbtn:#FFFFFF;--rail:#233D32;--railInk:rgba(235,242,230,.82);--railHover:rgba(235,242,230,.1);--railOn:rgba(210,231,201,.22);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.09);--logoLine:rgba(255,255,255,.2);--warn:#8F5409;--warnBg:#FBF1DC;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:rgba(32,48,42,.14);--shadow:rgba(30,45,38,.12);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "giay": "--bg:#F4EFE3;--bg2:#EFE9DB;--surface:#FFFAEE;--paper:#FFFAEE;--desk:#F1EBDD;--ink:#2C332A;--ink2:#3D453A;--muted:#5C6558;--line:rgba(44,51,42,.16);--line2:rgba(44,51,42,.09);--ctl:#7A8274;--accent:#3C624F;--onaccent:#FFFFFF;--sel:#E6E2D0;--accentBg:#DCE6DD;--btn:#233D32;--onbtn:#FFFFFF;--rail:#233D32;--railInk:rgba(235,242,230,.82);--railHover:rgba(235,242,230,.1);--railOn:rgba(210,231,201,.22);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.09);--logoLine:rgba(255,255,255,.2);--warn:#8F5409;--warnBg:#F8EDD3;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:rgba(44,51,42,.16);--shadow:rgba(46,60,44,.1);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "nga": "--bg:#FAF8F0;--bg2:#F2F4EC;--surface:#FFFCF4;--paper:#FFFCF4;--desk:#F6F5EC;--ink:#26382C;--ink2:#3D4F43;--muted:#5F6F62;--line:rgba(50,74,57,.15);--line2:rgba(50,74,57,.09);--ctl:#7A887D;--accent:#3E6B56;--onaccent:#FFFFFF;--sel:#E9EEE5;--accentBg:#E0EBE2;--btn:#233D32;--onbtn:#FFFFFF;--rail:#233D32;--railInk:rgba(236,242,229,.8);--railHover:rgba(236,242,229,.1);--railOn:rgba(210,231,201,.2);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.09);--logoLine:rgba(255,255,255,.2);--warn:#8F5409;--warnBg:#F8EDD3;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:rgba(159,180,152,.45);--shadow:rgba(46,60,44,.085);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "dongco": "--bg:#EEF2E8;--bg2:#E4EEE3;--surface:#FCFAF4;--paper:#FCFAF4;--desk:#E9EFE4;--ink:#24312B;--ink2:#3A4A41;--muted:#56655C;--line:rgba(36,49,43,.15);--line2:rgba(36,49,43,.09);--ctl:#76857B;--accent:#3E6B56;--onaccent:#FFFFFF;--sel:#DAE8DD;--accentBg:#D3E5D8;--btn:#24312B;--onbtn:#FFFFFF;--rail:#F7F5EE;--railInk:#56655C;--railHover:rgba(36,49,43,.07);--railOn:#3E6B56;--railOnInk:#FFFFFF;--logoBg:#3E6B56;--logoLine:rgba(36,49,43,.15);--warn:#8F5409;--warnBg:#F8EDD3;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:#D9E0D3;--shadow:rgba(46,60,44,.09);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "dark": "--bg:#19231F;--bg2:#141C18;--surface:#232F28;--paper:#232F28;--desk:#1C2622;--ink:#E7EFE8;--ink2:#CBD6CE;--muted:#A9B8AD;--line:rgba(235,245,234,.16);--line2:rgba(235,245,234,.09);--ctl:#8C9C92;--accent:#ABD2B8;--onaccent:#12231C;--sel:#2D4034;--accentBg:#28402F;--btn:#ABD2B8;--onbtn:#12231C;--rail:#12231C;--railInk:rgba(231,239,232,.8);--railHover:rgba(231,239,232,.08);--railOn:rgba(171,210,184,.2);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.07);--logoLine:rgba(255,255,255,.18);--warn:#E8C27A;--warnBg:#3A3020;--err:#F09A8A;--errText:#F4B3A6;--errBg:#3A2420;--focus:#8DB8FF;--halo:#19231F;--pborder:rgba(235,245,234,.12);--shadow:rgba(0,0,0,.35);--hiCur:#B8913A;--hi:#5A4A22;--marginLine:rgba(240,154,138,.32)"};
+    const TH = [['light', 'Sáng'], ['giay', 'Giấy ấm'], ['nga', 'Ngà'], ['dongco', 'Đồng cỏ'], ['dark', 'Tối']];
+    const IC = {"story": "M4 5h6v15H4zM10 5h5v15h-5zM15.5 6l4 1-3.4 13.4-4-1", "book": "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11", "ch": "M12 3 3 8l9 5 9-5-9-5ZM3 13l9 5 9-5", "doc": "M7 3h7l5 5v13H7V3ZM14 3v5h5M10 13h6M10 17h6", "ver": "M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 9a9 9 0 0 1-9 9", "wiki": "M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM5 20a7 7 0 0 1 14 0", "tag": "M3 12V4h8l10 10-8 8L3 12ZM7.5 8h.01", "tl": "M4 6h10M4 12h16M4 18h7M17 4v4M11 10v4M14 16v4", "scene": "M4 5h16v14H4zM4 9h16M8 5v4M12 5v4M16 5v4", "idea": "M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z", "img": "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9.5h.01", "note": "M5 4h14v12l-4 4H5V4ZM15 20v-4h4M9 9h6M9 13h4"};
+    const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+    const pre = (p, o) => { const r = {}; for (const k in o) r[p + k] = o[k]; return r; };
+    const mkT = (k) => (p) => this.setState({ [k]: Object.assign({}, (this.state || {})[k] || {}, p) });
+    const mkToast = (k) => (text, undo, arch) => {
+      clearTimeout(this['_t' + k]);
+      this['_t' + k] = setTimeout(() => { const s = Object.assign({}, (this.state || {})[k] || {}); s.toast = null; this.setState({ [k]: s }); }, 8000);
+      return { toast: { text, undo: undo || null, arch: !!arch } };
+    };
+    const toastVals = (s, T) => ({
+      hasToast: !!s.toast, toastText: s.toast ? s.toast.text : '', toastUndo: !!(s.toast && s.toast.undo), toastArch: !!(s.toast && s.toast.arch),
+      undo: () => { if (!s.toast || !s.toast.undo) return; const u = Object.assign({}, s.toast.undo); const b = u.back || 'Đã hoàn tác.'; delete u.back; T(Object.assign(u, { toast: { text: b } })); },
+    });
+    const mkdd = (S, Tn) => (key, list, cur, setFn, opts) => {
+      opts = opts || {};
+      const open = S.open === key;
+      const q = fold(S[key + 'Q'] || '');
+      const vis = list.filter((x) => !q || fold(x[1]).indexOf(q) >= 0);
+      const o = {};
+      o[key + 'Open'] = open ? 'true' : 'false';
+      o[key + 'IsOpen'] = open;
+      o[key + 'Dis'] = opts.dis ? 'true' : 'false';
+      o[key + 'Tog'] = () => { if (opts.dis) return; Tn({ open: open ? '' : key, [key + 'Q']: '' }); };
+      o[key + 'Close'] = () => Tn({ open: '' });
+      o[key + 'Q'] = (e) => Tn({ [key + 'Q']: e.target.value });
+      o[key + 'None'] = vis.length === 0;
+      o[key + 'Cur'] = (opts.pre || '') + (list.find((x) => x[0] === cur) || list[0])[1];
+      o[key + 'Items'] = vis.map((x) => ({ t: x[1], sub: x[2] || '', sel: x[0] === cur ? 'true' : 'false', go: () => Tn(Object.assign({ open: '' }, setFn(x[0]) || {})) }));
+      return o;
+    };
+    const segv = (list, cur, set) => list.map((x) => ({ t: x[1], sel: x[0] === cur ? 'true' : 'false', go: () => set(x[0]) }));
+    const groups = (src, op, T) => src.map((g) => { const k = g[1]; const o = !!op[k]; return { t: g[1], n: String(g[2].length), icD: IC[g[0]] || IC.doc, items: g[2], open: o ? 'true' : 'false', isOpen: o, tog: () => T({ gopen: Object.assign({}, op, { [k]: !o }) }) }; });
+
+    // ================= Mục 1 · Lưu trữ, xóa, khôi phục =================
+    const S1 = (() => {
+      const s = st.a || {}; const T = mkT('a'); const toast = mkToast('a'); const dd = mkdd(s, T);
+      const stt = s.stt || 'ok', ro = stt === 'ro', lock = stt === 'lock', first = stt === 'first', load = stt === 'load', off = stt === 'off';
+      const av = s.av || 'q2';
+      const chSt = s.ch || {}, q3 = s.q3 || 'here', gone = s.gone || {}, seq = s.seq || {};
+      const CH = [
+        { id: '11', n: 11, name: 'Lá thư gấp tư', sub: 'Hôm qua', dot: '', stl: 'Xong nháp', w: '2.767 tiếng' },
+        { id: '12', n: 12, name: 'Cầu Bến Gió', sub: '✎ đang dở · Hôm nay', dot: 'w', stl: 'Đang viết', w: '3.164 tiếng', kids: [['doc', 'Bản thảo cấu thành Chương', 2], ['note', 'Ghi chú của Chương', 3], ['ver', 'Phiên bản', 4]] },
+        { id: '13', n: 13, name: 'Con nước ròng', sub: '02/11', dot: 'p', stl: 'Dự kiến', w: '—' },
+        { id: '14', n: 14, name: 'Ngọn đèn dầu', sub: '02/11', dot: 'p', stl: 'Dự kiến', w: '—' },
+      ];
+      const Q3CH = [
+        { id: '28', n: 28, name: 'Cửa sông', sub: 'Tuần trước', dot: '', stl: 'Xong nháp', w: '2.410 tiếng' },
+        { id: '29', n: 29, name: 'Nước lợ', sub: 'Tuần trước', dot: 'w', stl: 'Đang viết', w: '1.208 tiếng' },
+        { id: '30', n: 30, name: 'Hàng đáy', sub: '05/11', dot: 'p', stl: 'Dự kiến', w: '—' },
+        { id: '31', n: 31, name: 'Biển động', sub: '05/11', dot: 'p', stl: 'Dự kiến', w: '—' },
+      ];
+      const ALLCH = CH.concat(Q3CH);
+      const kidsN = (k) => (k || []).reduce((a, g) => a + g[2], 0);
+      const other = () => T(Object.assign({ menu: '', qm: false }, toast('Bản thử này chỉ chạy các lệnh Lưu trữ, Xóa và Khôi phục.')));
+      const snap = (back) => ({ ch: chSt, q3, gone, seq, back });
+      const archCh = (c, verb) => {
+        const n = kidsN(c.kids);
+        T(Object.assign({ ch: Object.assign({}, chSt, { [c.id]: 'arch' }), seq: Object.assign({}, seq, { ['c' + c.id]: Date.now() }), dlg: null, menu: '', hl: 'c' + c.id },
+          toast((verb === 'del' ? 'Đã xóa ' : 'Đã lưu trữ ') + 'Chương ' + c.n + ' · ' + c.name + (n ? ' và ' + n + ' mục đi kèm' : '') + '.', snap('Đã hoàn tác. Chương ' + c.n + ' trở lại Quyển 2.'), true)));
+      };
+      const q2list = CH.concat(q3 === 'merged' ? Q3CH : []).filter((c) => !chSt[c.id]);
+      const menu = s.menu || '';
+      const chs = q2list.map((c) => {
+        const mo = menu === c.id;
+        return { n: String(c.n), name: c.name, sub: c.sub, dot: c.dot, stl: c.stl, w: c.w, cls: c.id === '12' ? 'on' : '', ro: ro ? 'true' : 'false',
+          mOpen: mo ? 'true' : 'false', mIsOpen: mo, mTog: () => T({ menu: mo ? '' : c.id }), mClose: () => T({ menu: '' }), other,
+          arch: () => { if (ro) return; if (c.kids) T({ dlg: { t: 'pv', id: c.id, verb: 'arch' }, menu: '' }); else archCh(c, 'arch'); },
+          del: () => { if (ro) return; if (c.kids) T({ dlg: { t: 'pv', id: c.id, verb: 'del' }, menu: '' }); else archCh(c, 'del'); } };
+      });
+      // ---- Lưu trữ
+      const BASE = [
+        { id: 'a1', name: 'Bến đợi', k: 'ch', s: 'mgc', where: 'Mùa gió chướng › Quyển 4 · Nước rong', date: '17/12/2026', lost: true },
+        { id: 'a2', name: 'Quyển 4 · Nước rong', k: 'book', s: 'mgc', where: 'Mùa gió chướng', date: '17/12/2026', grp: [['ch', 'Chương', 2], ['doc', 'Bản thảo', 1]] },
+        { id: 'a3', name: 'Chậu mai của ông Bảy', k: 'story', s: 'cmb', where: 'Kệ', date: '16/12/2026', grp: [['ch', 'Chương', 9], ['doc', 'Bản thảo', 3], ['wiki', 'Hồ sơ Wiki', 12], ['tl', 'Timeline', 1]] },
+        { id: 'a4', name: 'Lá thư gấp tư · bản tả cảnh bến sông sau trận nước lớn cuối mùa', k: 'doc', s: 'mgc', where: 'Mùa gió chướng › Quyển 1 · Mùa nước nổi', date: '16/12/2026' },
+        { id: 'a5', name: 'Người giữ đèn', k: 'wiki', s: 'mgc', where: 'Mùa gió chướng › Wiki', date: '15/12/2026' },
+        { id: 'a6', name: 'Lần viết trước khi đổi đoạn kết', k: 'ver', s: 'mgc', where: 'Mùa gió chướng › Chương 12 · Cầu Bến Gió', date: '15/12/2026' },
+        { id: 'a7', name: 'Lịch kể mùa nước', k: 'tl', s: 'mgc', where: 'Mùa gió chướng', date: '14/12/2026', grp: [['scene', 'Cảnh', 6]] },
+        { id: 'a8', name: 'Đợi đò lúc trời tạnh', k: 'scene', s: 'mgc', where: 'Mùa gió chướng › Lịch kể mùa nước', date: '14/12/2026' },
+        { id: 'a9', name: 'Con đò ở bến sau', k: 'idea', s: 'free', where: 'Độc lập › Ý tưởng', date: '13/12/2026' },
+        { id: 'a10', name: 'Ảnh bến lúc chạng vạng', k: 'img', s: 'free', where: 'Độc lập › Ảnh', date: '13/12/2026' },
+        { id: 'a11', name: 'nhân vật phụ', k: 'tag', s: 'mgc', where: 'Mùa gió chướng › Thẻ Wiki', date: '12/12/2026' },
+      ];
+      const FN = [['Chuyến xuồng thứ', 'ch', 'blt', 'Bến Lục Thủy'], ['Người giữ bến', 'wiki', 'blt', 'Bến Lục Thủy › Wiki'], ['Sáng chợ', 'doc', 'cn', 'Chợ nổi'], ['Ghe hàng', 'img', 'cn', 'Chợ nổi › Ảnh'], ['Đêm thứ', 'scene', 'blt', 'Bến Lục Thủy › Chín đêm'], ['Tiếng rao', 'idea', 'cn', 'Chợ nổi › Ý tưởng'], ['Mưa dầm', 'doc', 'free', 'Độc lập › Bản thảo']];
+      for (let i = 0; i < 39; i++) { const f = FN[i % FN.length]; const d = 11 - Math.floor(i / 4); BASE.push({ id: 'g' + i, name: f[0] + ' · ' + (i + 1), k: f[1], s: f[2], where: f[3], date: (d < 10 ? '0' + d : d) + '/12/2026' }); }
+      const KINDS = [['all', 'Tất cả'], ['story', 'Truyện'], ['book', 'Quyển'], ['ch', 'Chương'], ['doc', 'Bản thảo'], ['ver', 'Phiên bản'], ['wiki', 'Hồ sơ Wiki'], ['tag', 'Thẻ Wiki'], ['tl', 'Timeline'], ['scene', 'Cảnh'], ['idea', 'Ý tưởng'], ['img', 'Ảnh']];
+      const KN = {}; KINDS.forEach((k) => { KN[k[0]] = k[1]; });
+      const STORIES = [['all', 'Tất cả Truyện'], ['mgc', 'Mùa gió chướng'], ['cmb', 'Chậu mai của ông Bảy'], ['blt', 'Bến Lục Thủy'], ['cn', 'Chợ nổi'], ['free', 'Độc lập']];
+      const SN = {}; STORIES.forEach((k) => { SN[k[0]] = k[1]; }); SN.all = '';
+      const isMod = (k) => k === 'wiki' || k === 'tag' || k === 'tl' || k === 'scene';
+      const sess = [];
+      if (q3 === 'arch') sess.push({ id: 'q3', name: 'Quyển 3 · Ra cửa sông', k: 'book', s: 'mgc', where: 'Mùa gió chướng', date: 'Hôm nay', grp: [['ch', 'Chương', 4], ['doc', 'Bản thảo', 1]] });
+      ALLCH.filter((c) => chSt[c.id] === 'arch').forEach((c) => sess.push({ id: 'c' + c.id, cid: c.id, name: 'Chương ' + c.n + ' · ' + c.name, k: 'ch', s: 'mgc', where: 'Mùa gió chướng › Quyển 2 · Gió chướng', date: 'Hôm nay', grp: c.kids }));
+      sess.sort((x, y) => (seq[y.id] || 0) - (seq[x.id] || 0));
+      const all = sess.concat(first ? [] : BASE.filter((r) => !gone[r.id])).filter((r) => !(off && isMod(r.k)));
+      const ki = s.ki || 'all', sy = s.sy || 'all', q = s.q || '', qf = fold(q);
+      const list = all.filter((r) => (ki === 'all' || r.k === ki) && (sy === 'all' || r.s === sy) && (!qf || fold(r.name).indexOf(qf) >= 0));
+      const per = s.per || 24, pages = Math.max(1, Math.ceil(list.length / per)), page = Math.min(s.page || 0, pages - 1);
+      const restore = (r) => {
+        if (ro) return;
+        if (stt === 'busy' && r.id === 'g2') return;
+        if (r.lost) { T({ dlg: { t: 'res', id: r.id }, pick: 'a' }); return; }
+        const sn = snap('Đã hoàn tác. «' + r.name + '» trở lại Lưu trữ.');
+        if (r.id === 'q3') { T(Object.assign({ q3: 'here', hl: '' }, toast('Đã khôi phục Quyển 3 · Ra cửa sông và 5 mục đi kèm về Mùa gió chướng, sau Quyển 2.', sn))); return; }
+        if (r.cid) { const c = ALLCH.find((x) => x.id === r.cid); const n = kidsN(c.kids); const ch = Object.assign({}, chSt); delete ch[r.cid]; T(Object.assign({ ch, hl: '' }, toast('Đã khôi phục Chương ' + c.n + ' · ' + c.name + (n ? ' và ' + n + ' mục đi kèm' : '') + ' về Quyển 2, vị trí ' + c.n + '.', sn))); return; }
+        T(Object.assign({ gone: Object.assign({}, gone, { [r.id]: 'res' }) }, toast('Đã khôi phục «' + r.name + '» về ' + r.where + '.', sn)));
+      };
+      const rows = list.slice(page * per, page * per + per).map((r) => ({
+        name: r.name, story: SN[r.s] || '', kind: KN[r.k], where: r.where, date: r.date, icD: IC[r.k] || IC.doc, ro: ro ? 'true' : 'false', hl: r.id === s.hl ? 'true' : 'false',
+        resLbl: 'Khôi phục ' + r.name, delLbl: 'Xóa vĩnh viễn ' + r.name,
+        res: () => restore(r), del: () => { if (!ro) T({ dlg: { t: 'del', id: r.id }, delQ: '' }); },
+      }));
+      const D = s.dlg || null;
+      const dr = D && (D.t === 'del' || D.t === 'res') ? sess.concat(BASE).find((x) => x.id === D.id) : null;
+      const grp = dr && dr.grp ? dr.grp : [];
+      const tot = grp.reduce((a, g) => a + g[2], 0);
+      const isStory = !!(dr && dr.k === 'story');
+      const delOk = !isStory || fold(s.delQ || '').trim() === fold(dr.name);
+      let pv = null;
+      if (D && D.t === 'pv') {
+        if (D.id === 'q3') pv = { crumb: 'Mùa gió chướng › Quyển 3', t: 'Lưu trữ Quyển 3 · Ra cửa sông và 5 mục đi kèm?', lead: 'Quyển rời Mùa gió chướng. Các mục dưới đi cùng lượt này và trở lại cùng nhau khi khôi phục.', g: [['ch', 'Chương', 4], ['doc', 'Bản thảo của Quyển', 1]], note: 'Hồ sơ Wiki và Timeline của Truyện không đổi. Cảnh neo vào các Chương này chuyển sang Neo cần gắn lại.', btn: 'Lưu trữ 6 mục', cls: 'pri',
+          go: () => T(Object.assign({ q3: 'arch', seq: Object.assign({}, seq, { q3: Date.now() }), dlg: null, hl: 'q3' }, toast('Đã lưu trữ Quyển 3 · Ra cửa sông và 5 mục đi kèm.', snap('Đã hoàn tác. Quyển 3 trở lại Mùa gió chướng.'), true))) };
+        else {
+          const c = ALLCH.find((x) => x.id === D.id); const n = kidsN(c.kids); const del = D.verb === 'del';
+          pv = { crumb: 'Mùa gió chướng › Quyển 2', t: (del ? 'Xóa' : 'Lưu trữ') + ' Chương ' + c.n + ' · ' + c.name + ' và ' + n + ' mục đi kèm?',
+            lead: del ? 'Chương và các mục dưới vào Lưu trữ; khôi phục được cho tới khi xóa vĩnh viễn ở đó.' : 'Chương rời Quyển 2. Các mục dưới đi cùng lượt này và trở lại cùng nhau khi khôi phục.',
+            g: c.kids, note: 'Cảnh trên Timeline giữ lại, chuyển sang Neo cần gắn lại. Hồ sơ Wiki không đổi.', btn: (del ? 'Xóa ' : 'Lưu trữ ') + (n + 1) + ' mục', cls: del ? 'dng' : 'pri', go: () => archCh(c, D.verb) };
+        }
+      }
+      const QD = [['out', 'Đưa ra Chương ngoài Quyển', 'Chương 28–31 giữ thứ tự kể và số; bản thảo về Bản thảo của Truyện.'], ['merged', 'Gộp vào cuối Quyển 2 · Gió chướng', 'Chương 28–31 giữ số. Mở hộp Dời nếu cần chọn vị trí khác.'], ['arch', 'Lưu trữ cùng Quyển', 'Quyển và cả 5 mục vào Lưu trữ, khôi phục cùng nhau.']];
+      const qpick = s.qpick || 'out';
+      const RS = [['a', 'Khôi phục cả Quyển 4 trước', 'Quyển 4 · Nước rong và 2 Chương của nó về Mùa gió chướng sau Quyển 3. Bến đợi về đúng vị trí cũ, Chương 34.'], ['b', 'Đặt vào Chương ngoài Quyển', 'Bến đợi về khối Chương ngoài Quyển của Mùa gió chướng. Quyển 4 vẫn ở Lưu trữ.']];
+      const pick = s.pick || 'a';
+      const GONE = { arch: ['Quyển 3 đang ở Lưu trữ.', 'Quyển và 5 mục đi kèm khôi phục cùng nhau từ trang Lưu trữ.', 'Xem trong Lưu trữ', 'arch'],
+        out: ['Quyển 3 đã được xóa.', 'Chương 28–31 nằm ở Chương ngoài Quyển của Mùa gió chướng, giữ thứ tự kể và số; bản thảo về Bản thảo của Truyện.', 'Về Quyển 2', 'q2'],
+        merged: ['Quyển 3 đã được xóa.', 'Chương 28–31 nằm ở cuối Quyển 2 · Gió chướng, giữ số.', 'Mở Quyển 2', 'q2'],
+        purged: ['Quyển 3 đã bị xóa vĩnh viễn.', 'Quyển và 5 mục đi kèm không còn trong kho.', 'Về Quyển 2', 'q2'] };
+      const gn = GONE[q3] || GONE.arch;
+      const go = (v) => T({ av: v, toast: null, menu: '', qm: false, ki: 'all', sy: 'all', q: '', page: 0, dlg: null });
+      const STT = [['ok', 'Có mục', '50 mục, 3 trang'], ['first', 'Lần đầu', 'Lưu trữ trống'], ['load', 'Đang tải', 'năm hàng chờ'], ['ro', 'Kho chỉ đọc', 'vault.read_only'], ['busy', 'Kho đang bận', 'db.busy · có Thử lại'], ['lock', 'Kho khóa', 'vault.locked'], ['off', 'Wiki và Timeline tắt', 'module.off']];
+      const filtered = ki !== 'all' || sy !== 'all' || !!q;
+      return Object.assign({
+        h3: { q2: 'Trang Quyển 2 · Gió chướng', q3: 'Trang Quyển 3 · Ra cửa sông', arch: 'Thư viện › Lưu trữ' }[av],
+        views: segv([['q2', 'Quyển 2'], ['q3', 'Quyển 3'], ['arch', 'Lưu trữ']], av, go),
+        winTitle: av === 'arch' ? 'Thư viện · Lưu trữ — Lilikan' : 'Thư viện · Mùa gió chướng · ' + (av === 'q2' ? 'Quyển 2' : 'Quyển 3') + ' — Lilikan',
+        winLbl: av === 'arch' ? 'Lưu trữ' : 'Trang Quyển',
+        isLock: lock, notLock: !lock, unlock: () => T({ stt: 'ok' }),
+        vQ2: av === 'q2', vQ3: av === 'q3', vArch: av === 'arch', isRo: ro, roS: ro ? 'true' : 'false',
+        q2Sub: q2list.length + ' Chương · sửa lần cuối hôm nay', chs, other, toArch: () => go('arch'), toQ2: () => go('q2'),
+        q3Here: q3 === 'here', q3Gone: q3 !== 'here', q3GoneT: gn[0], q3GoneP: gn[1], q3GoneBtn: gn[2], q3GoneAct: () => go(gn[3]),
+        qmOpen: s.qm ? 'true' : 'false', qmIsOpen: !!s.qm, qmTog: () => T({ qm: !s.qm }), qmClose: () => T({ qm: false }),
+        q3ArcOpen: () => { if (!ro) T({ qm: false, dlg: { t: 'pv', id: 'q3' } }); }, q3DelOpen: () => { if (!ro) T({ qm: false, dlg: { t: 'qdel' }, qpick: 'out' }); },
+        q3chs: Q3CH.map((c) => ({ n: String(c.n), name: c.name, sub: c.sub, dot: c.dot, stl: c.stl, w: c.w })),
+        total: String(all.length), isBusy: stt === 'busy' && !gone.g2,
+        retry: () => T(Object.assign({ gone: Object.assign({}, gone, { g2: 'res' }) }, toast('Đã khôi phục «Sáng chợ · 3» về Chợ nổi.', snap('Đã hoàn tác. «Sáng chợ · 3» trở lại Lưu trữ.')))),
+        q, onQ: (e) => T({ q: e.target.value, page: 0 }), filtered, clearF: () => T({ ki: 'all', sy: 'all', q: '', page: 0 }),
+        cntText: first && !all.length ? '0 mục' : (load ? 'Đang tải Lưu trữ…' : (filtered ? list.length + ' / ' + all.length + ' mục' : all.length + ' mục')),
+        isLoad: load, isFirst: !load && !all.length, noMatch: !load && all.length > 0 && list.length === 0, hasRows: !load && list.length > 0,
+        rows, pageText: (page + 1) + ' / ' + pages, prevDis: page === 0 ? 'true' : 'false', nextDis: page >= pages - 1 ? 'true' : 'false',
+        prev: () => { if (page > 0) T({ page: page - 1 }); }, next: () => { if (page < pages - 1) T({ page: page + 1 }); },
+        dPv: !!pv, pvCrumb: pv ? pv.crumb : '', pvT: pv ? pv.t : '', pvLead: pv ? pv.lead : '', pvNote: pv ? pv.note : '', pvBtn: pv ? pv.btn : '', pvCls: pv ? pv.cls : 'pri',
+        pvG: pv ? pv.g.map((g) => ({ t: g[1], n: String(g[2]), icD: IC[g[0]] || IC.doc })) : [], pvGo: () => { if (pv) pv.go(); },
+        dQdel: !!(D && D.t === 'qdel'), qdOpts: QD.map((x) => ({ t: x[1], sub: x[2], sel: x[0] === qpick ? 'true' : 'false', go: () => T({ qpick: x[0] }) })),
+        qdGo: () => {
+          const msg = { out: 'Đã xóa Quyển 3. Chương 28–31 ở Chương ngoài Quyển.', merged: 'Đã xóa Quyển 3. Chương 28–31 về cuối Quyển 2.', arch: 'Đã xóa Quyển 3. Quyển và 5 mục đi kèm ở Lưu trữ.' }[qpick];
+          const p = { q3: qpick, dlg: null }; if (qpick === 'arch') { p.seq = Object.assign({}, seq, { q3: Date.now() }); p.hl = 'q3'; }
+          T(Object.assign(p, toast(msg, snap('Đã hoàn tác. Quyển 3 trở lại cùng 4 Chương.'), qpick === 'arch')));
+        },
+        dDel: !!(D && D.t === 'del'), delName: dr ? dr.name : '', delType: isStory, delQv: s.delQ || '',
+        delLead: dr ? (tot ? 'Mục và ' + tot + ' mục đi kèm dưới đây bị xóa khỏi kho. Không hoàn tác được; gói sao lưu cũ vẫn giữ bản trước đó.' : 'Mục bị xóa khỏi kho. Không hoàn tác được.') : '',
+        delGroups: dr ? (grp.length ? grp.map((g) => ({ t: g[1], n: String(g[2]), icD: IC[g[0]] || IC.doc })) : [{ t: 'Chỉ xóa mục này', n: '0 mục đi kèm', icD: IC[dr.k] || IC.doc }]) : [],
+        delQ: (e) => T({ delQ: e.target.value }), delDis: delOk ? 'false' : 'true', delBtn: tot ? 'Xóa vĩnh viễn ' + (tot + 1) + ' mục' : 'Xóa vĩnh viễn',
+        delGo: () => {
+          if (!delOk || !dr) return;
+          const p = { dlg: null };
+          if (dr.cid) p.ch = Object.assign({}, chSt, { [dr.cid]: 'gone' }); else if (dr.id === 'q3') p.q3 = 'purged'; else p.gone = Object.assign({}, gone, { [dr.id]: 'del' });
+          T(Object.assign(p, toast('Đã xóa vĩnh viễn «' + dr.name + '».')));
+        },
+        dRes: !!(D && D.t === 'res'), resOpts: RS.map((x) => ({ t: x[1], sub: x[2], sel: x[0] === pick ? 'true' : 'false', go: () => T({ pick: x[0] }) })),
+        resGo: () => {
+          const sn = snap('Đã hoàn tác. «Bến đợi» trở lại Lưu trữ.');
+          if (pick === 'a') T(Object.assign({ dlg: null, gone: Object.assign({}, gone, { a1: 'res', a2: 'res' }) }, toast('Đã khôi phục Quyển 4 · Nước rong và «Bến đợi» về Mùa gió chướng.', sn)));
+          else T(Object.assign({ dlg: null, gone: Object.assign({}, gone, { a1: 'res' }) }, toast('Đã khôi phục «Bến đợi» về Mùa gió chướng › Chương ngoài Quyển.', sn)));
+        },
+        dlgClose: () => T({ dlg: null }),
+        sbText: av === 'arch' ? 'Thư viện · Lưu trữ · ' + all.length + ' mục' : (av === 'q2' ? 'Quyển 2 · ' + q2list.length + ' Chương' : 'Quyển 3'),
+      }, toastVals(s, T),
+      dd('stt', STT, stt, (v) => ({ stt: v, dlg: null, menu: '', qm: false, toast: null, ki: 'all', page: 0 })),
+      dd('ki', KINDS.filter((k) => !(off && isMod(k[0]))), ki, (v) => ({ ki: v, page: 0 }), { pre: 'Loại: ', dis: !all.length || load }),
+      dd('sy', STORIES, sy, (v) => ({ sy: v, page: 0 }), { pre: 'Truyện: ', dis: !all.length || load }),
+      dd('pp', [['12', '12'], ['24', '24'], ['48', '48']], String(per), (v) => ({ per: +v, page: 0 })));
+    })();
+
+    // ================= Mục 2 · Hồ sơ đang dùng =================
+    const S2 = (() => {
+      const s = st.w || {}; const T = mkT('w'); const toast = mkToast('w'); const dd = mkdd(s, T);
+      const stt = s.stt || 'ok', ro = stt === 'ro';
+      const view = s.view || 'prof';
+      const name = s.name || 'Ông Sáu', alias = s.alias || [];
+      const USE = [['doc', 'Liên kết trong chữ', ['Ch. 7 · Người bên sông', 'Ch. 7 · Sau cơn mưa', 'Ch. 8 · Đầu con nước', 'Ch. 8 · Buổi chợ tan', 'Ch. 9 · Người viết thư', 'Ch. 10 · Về lại bến', 'Ch. 11 · Lá thư gấp tư', 'Ch. 11 · Bên giếng', 'Ch. 12 · Cầu Bến Gió', 'Ch. 12 · Dưới chân cầu', 'Ch. 13 · Con nước ròng', 'Ch. 15 · Mũi ghe']],
+        ['note', 'Mệnh đề', ['Ai giữ lá thư?', 'Con đò ở đâu?', 'Ai thấy nước dâng?', 'Ai đóng cửa chợ?', 'Hạnh đã gặp ai?', 'Ai là người đưa tin?', 'Ai giữ chìa khóa?', 'Ai về trước đêm lũ?']],
+        ['wiki', 'Quan hệ', ['Hạnh · cha nuôi', 'Bà Tư · láng giềng', 'Chị Năm · biết mặt', 'Ông Bảy · bạn cũ', 'Bé Tí · người đưa đò', 'Chợ nổi · làm việc ở']],
+        ['tl', 'Bản ghi theo mốc', ['Ch. 7 · Đến bến', 'Ch. 10 · Rời bến', 'Ch. 12 · Gặp Hạnh', 'Ch. 15 · Giữ con đò']]];
+      const POS = [['book', 'Quyển 1 · Mùa nước nổi', ['Ch. 1 · Bên mép nước', 'Ch. 1 · Người chèo ghe', 'Ch. 2 · Mùa gió về', 'Ch. 2 · Tiếng gọi bên kia', 'Ch. 3 · Bến cũ', 'Ch. 4 · Nước đục', 'Ch. 4 · Con đò nhỏ', 'Ch. 5 · Chợ chiều', 'Ch. 6 · Đèn bão', 'Ch. 6 · Chỗ trống ven sông']],
+        ['book', 'Quyển 2 · Gió chướng', ['Ch. 7 · Cây bần', 'Ch. 7 · Người bên sông', 'Ch. 8 · Đầu con nước', 'Ch. 8 · Buổi chợ tan', 'Ch. 9 · Người viết thư', 'Ch. 10 · Về lại bến', 'Ch. 10 · Bóng xuồng', 'Ch. 11 · Lá thư gấp tư', 'Ch. 11 · Bên giếng', 'Ch. 12 · Cầu Bến Gió', 'Ch. 12 · Dưới chân cầu', 'Ch. 12 · Tiếng máy đò xa dần', 'Ch. 13 · Con nước ròng', 'Ch. 14 · Ngọn đèn dầu']],
+        ['book', 'Quyển 3 · Ra cửa sông', ['Ch. 28 · Cửa sông', 'Ch. 28 · Gió lặng', 'Ch. 29 · Nước lợ', 'Ch. 30 · Hàng đáy', 'Ch. 31 · Biển động', 'Ch. 31 · Về bến']]];
+      const op = s.gopen || {};
+      const dlg = s.dlg || '';
+      const mode = s.mode || 'fix', nNew = s.nNew !== undefined ? s.nNew : 'Ông Sáu Bến Gió';
+      const keep = s.keep !== false, repl = !!s.repl, noAnc = stt === 'noanc';
+      const PT = [['12', 'Ch. 12 · Cầu Bến Gió', 'Quyển 2'], ['13', 'Ch. 13 · Con nước ròng', 'Quyển 2'], ['14', 'Ch. 14 · Ngọn đèn dầu', 'Quyển 2'], ['28', 'Ch. 28 · Cửa sông', 'Quyển 3']];
+      const pt = s.pt || '13';
+      const arcMode = dlg === 'purge' ? 'purge' : 'arc';
+      const STT = [['ok', 'Thường', ''], ['load', 'Đang tính ảnh hưởng', 'trong hộp'], ['stale', 'Ảnh hưởng đã đổi', 'conflict.stale'], ['noanc', 'Chưa có neo đã xác nhận', 'Đổi tên'], ['ro', 'Kho chỉ đọc', 'vault.read_only'], ['off', 'Wiki tắt', 'module.off']];
+      const MG = [['lai', 'Ông lái đò', 'Nhân vật · có thể trùng'], ['sau2', 'Ông Sáu', 'Nhân vật · Chậu mai của ông Bảy'], ['tu', 'Bà Tư', 'Nhân vật'], ['ben', 'Bến Gió', 'Nơi chốn']];
+      const mg = s.mg || 'lai';
+      const MGI = { lai: ['3 bí danh, 7 liên kết, 2 quan hệ', 'Cùng nghề chèo đò ở Bến Gió; hai hồ sơ có thể là một người.'], sau2: ['—', 'Hồ sơ thuộc Truyện khác. Chuyển sang Dùng chung trước khi gộp.'], tu: ['1 bí danh, 5 liên kết, 4 quan hệ', 'Hai hồ sơ khác người; chỉ gộp khi chắc là một.'], ben: ['—', 'Khác loại hồ sơ (Nơi chốn). Không gộp được với Nhân vật.'] };
+      const mgOk = (mg === 'lai' || mg === 'tu') && !ro;
+      const other = () => T(Object.assign({ m: false }, toast('Bản thử này chỉ chạy Đổi tên, Gộp, Lưu trữ và Xóa vĩnh viễn.')));
+      const back = () => T({ view: 'arch' });
+      return Object.assign({
+        isRo: ro, roS: ro ? 'true' : 'false', wikiOff: stt === 'off', wikiOn: stt !== 'off', other,
+        winTitle: view === 'prof' ? 'Thư viện · Wiki · ' + name + ' — Lilikan' : (view === 'arch' ? 'Thư viện · Lưu trữ — Lilikan' : 'Thư viện · Cần xử lý — Lilikan'),
+        viewLbl: view === 'prof' ? 'Hồ sơ Wiki' : (view === 'arch' ? 'Lưu trữ' : 'Cần xử lý'),
+        vProf: view === 'prof', vArch: view === 'arch', vTodo: view === 'todo', archived: !!s.archived && !s.purged,
+        pName: name, aliasTxt: alias.length ? ' · bí danh: ' + alias.join(', ') : '',
+        nameLine: name + (alias.length ? ' · bí danh ' + alias.join(', ') : ' · chưa có bí danh') + (s.ptName ? ' · từ Ch. ' + s.ptName[0] + ' gọi là «' + s.ptName[1] + '»' : ''),
+        mOpen: s.m ? 'true' : 'false', mIsOpen: !!s.m, mTog: () => T({ m: !s.m }), mClose: () => T({ m: false }),
+        renOpen: () => { if (!ro) T({ m: false, dlg: 'ren', nNew: undefined, mode: 'fix', repl: false, keep: true, gopen: {} }); },
+        arcOpen: () => { if (!ro && !s.archived) T({ m: false, dlg: 'arc', gopen: {} }); }, arcMenuDis: ro || s.archived ? 'true' : 'false',
+        mergeOpen: () => { if (!ro) T({ m: false, dlg: 'merge', mg: 'lai' }); },
+        purgeOpen: () => { if (!ro) T({ dlg: 'purge', gopen: {} }); },
+        dRen: dlg === 'ren', dArc: dlg === 'arc' || dlg === 'purge', dMerge: dlg === 'merge',
+        modes: segv([['fix', 'Sửa tên'], ['pt', 'Đổi tên từ mốc…']], mode, (v) => T({ mode: v })),
+        isFix: mode === 'fix', isPt: mode === 'pt', nNew, onNew: (e) => T({ nNew: e.target.value }),
+        keepA: keep ? 'true' : 'false', keepBox: keep ? '✓' : '', togKeep: () => T({ keep: !keep }),
+        repl: repl && !noAnc ? 'true' : 'false', replBox: repl && !noAnc ? '✓' : '', togRepl: () => { if (!noAnc) T({ repl: !repl, gopen: {} }); }, replDis: noAnc ? 'true' : 'false',
+        replLbl: noAnc ? 'Thay chữ trong bản văn' : 'Thay chữ ở 30 vị trí', showRepl: repl && !noAnc, noAnchor: noAnc,
+        replHead: '30 vị trí sẽ thay · ' + name + ' → ' + (nNew.trim() || '…'),
+        G: groups(dlg === 'ren' ? POS : USE, op, T),
+        stale: stt === 'stale' && (dlg === 'ren' || dlg === 'arc' || dlg === 'purge'), reprev: () => T({ stt: 'ok' }),
+        renDis: (!nNew.trim() || nNew.trim() === name || stt === 'stale') ? 'true' : 'false',
+        renGo: () => {
+          const nn = nNew.trim(); if (!nn || nn === name || stt === 'stale') return;
+          if (mode === 'pt') { const p = PT.find((x) => x[0] === pt); T(Object.assign({ dlg: '', ptName: [pt, nn] }, toast('Đã thêm tên «' + nn + '» từ ' + p[1] + '. Bản văn giữ nguyên.', { ptName: s.ptName || null, back: 'Đã hoàn tác. Bỏ tên theo mốc.' }))); return; }
+          const n = repl && !noAnc ? 30 : 0;
+          T(Object.assign({ dlg: '', name: nn, alias: keep ? alias.concat([name]) : alias }, toast('Đã đổi tên «' + name + '» thành «' + nn + '»' + (n ? ' và thay ' + n + ' vị trí.' : '.'), { name, alias, back: 'Đã khôi phục tên «' + name + '»' + (n ? ' và ' + n + ' vị trí.' : '.') })));
+        },
+        isLoad: stt === 'load', notLoad: stt !== 'load',
+        arcTitle: arcMode === 'purge' ? 'Xóa vĩnh viễn «' + name + '»?' : 'Lưu trữ «' + name + '»?',
+        arcLead: arcMode === 'purge' ? 'Xóa hồ sơ khỏi kho. Không thể hoàn tác.' : 'Hồ sơ rời danh sách đang dùng và khôi phục được từ Lưu trữ. Các chỗ dưới vẫn trỏ tới hồ sơ.',
+        arcFoot: arcMode === 'purge' ? '30 việc sẽ vào Cần xử lý. Chỗ trỏ tới hồ sơ sẽ hiện «Hồ sơ đã xóa».' : '30 chỗ vẫn trỏ tới hồ sơ đã lưu trữ.',
+        arcVerb: arcMode === 'purge' ? 'xóa' : 'lưu trữ', arcBtn: arcMode === 'purge' ? 'Xóa vĩnh viễn' : 'Lưu trữ', arcCls: arcMode === 'purge' ? 'dng' : 'pri',
+        arcDis: (stt === 'load' || stt === 'stale') ? 'true' : 'false',
+        arcGo: () => {
+          if (stt === 'load' || stt === 'stale') return;
+          if (arcMode === 'purge') { T({ dlg: '', purged: true, toast: null }); return; }
+          T(Object.assign({ dlg: '', archived: true }, toast('Đã lưu trữ «' + name + '».', { archived: false, view: 'prof', back: 'Đã hoàn tác. «' + name + '» trở lại Wiki.' }, true)));
+        },
+        mgMove: MGI[mg][0], mgNote: MGI[mg][1],
+        mergeGo: () => { if (!mgOk) return; const t = MG.find((x) => x[0] === mg)[1]; T(Object.assign({ dlg: '', alias: alias.concat([t]) }, toast('Đã gộp «' + t + '» vào «' + name + '».', { alias, back: 'Đã tách lại «' + t + '» và mọi chỗ trỏ tới.' }))); },
+        arcRow: !s.purged, purged: !!s.purged,
+        restore: () => { if (!ro) T(Object.assign({ view: 'prof', archived: false }, toast('Đã khôi phục «' + name + '» về Wiki.', { archived: true, view: 'arch', back: 'Đã hoàn tác. Hồ sơ trở lại Lưu trữ.' }))); },
+        toArch: () => T({ view: 'arch', toast: null }), toProf: () => T({ view: 'prof' }), toTodo: () => T({ view: 'todo' }), toArchB: back,
+        todo: [{ g: 'Liên kết trong chữ', n: 12, ex: 'Ch. 12 · Cầu Bến Gió · đoạn 4', act: 'Gắn lại…' }, { g: 'Mệnh đề', n: 8, ex: 'Ai giữ lá thư? · lượt 11.2', act: 'Mở mệnh đề' }, { g: 'Quan hệ', n: 6, ex: 'Hạnh · cha nuôi', act: 'Mở Quan hệ' }, { g: 'Bản ghi theo mốc', n: 4, ex: 'Ch. 10 · Rời bến', act: 'Mở Tại mốc' }]
+          .map((t) => Object.assign(t, { n: String(t.n), go: () => T(toast('Mở đúng chỗ: ' + t.ex + '.')) })),
+        sbText: view === 'todo' ? 'Cần xử lý · 30 việc từ lượt xóa' : (view === 'arch' ? 'Thư viện · Lưu trữ' : 'Wiki · Mùa gió chướng · ' + (s.archived ? 'hồ sơ đang ở Lưu trữ' : '46 hồ sơ')),
+        dlgClose: () => T({ dlg: '' }),
+      }, toastVals(s, T),
+      dd('stt', STT, stt, (v) => ({ stt: v, dlg: '', view: 'prof', purged: false, archived: false, toast: null })),
+      dd('pt', PT, pt, (v) => ({ pt: v })), dd('mg', MG, mg, (v) => ({ mg: v })), { mgDis: mgOk ? 'false' : 'true' });
+    })();
+
+    // ================= Mục 3 · Neo cần gắn lại =================
+    const S3 = (() => {
+      const s = st.n || {}; const T = mkT('n'); const toast = mkToast('n');
+      const mode = s.mode || 'ok';
+      const N = [
+        { id: 'a', t: 'Ông Sáu ở đầu cầu', sub: 'Cầu Bến Gió · Đoạn gốc đã bị xóa', role: 'Bản văn', ch: 'Chương 12 · Cầu Bến Gió', mk: 'bản 2.3', orig: '…ông Sáu đứng ở đầu cầu, nhìn con đò cập bến…',
+          paras: ['Chiều xuống, nước bắt đầu ròng. Con đò của ông Sáu nằm nghiêng bên chân cầu.', 'Hạnh đứng trên bậc đá, tay giữ lá thư gấp tư.', 'Ông Sáu bước lên đầu cầu, nheo mắt nhìn con đò vừa cập bến.', 'Gió thổi giạt tiếng mái chèo.'] },
+        { id: 'b', t: 'Ngồi chờ nước xuống', sub: 'Ngọn đèn dầu · Vị trí chưa xác định', role: 'Dàn ý', ch: 'Chương 14 · Ngọn đèn dầu', mk: 'dàn ý 3', orig: 'Hạnh ngồi chờ nước xuống bên bậc đá.',
+          paras: ['Đèn dầu leo lét trong gian bếp.', 'Hạnh ngồi trên bậc đá, chờ con nước xuống hẳn.', 'Ngoài sông, tiếng máy đò xa dần.'] },
+      ];
+      const done = s.done || {};
+      const left = N.filter((x) => !done[x.id]);
+      const cur = N.find((x) => x.id === s.dlg) || null;
+      const sel = s.sel === undefined ? null : s.sel;
+      return Object.assign({
+        modes: segv([['ok', 'Thường'], ['chg', 'Đoạn đổi giữa chừng']], mode, (v) => T({ mode: v, err: false, errShown: false })),
+        cnt: (left.length + 30) + ' việc', gN: left.length + ' việc', empty: left.length === 0,
+        rows: left.map((x) => ({ t: x.t, sub: x.sub, role: x.role, go: () => T({ dlg: x.id, sel: null, err: false, errShown: false }) })),
+        dlg: !!cur, dT: cur ? cur.t : '', dMk: cur ? cur.mk : '', dOrig: cur ? cur.orig : '', dCh: cur ? cur.ch : '',
+        paras: cur ? cur.paras.map((t, i) => ({ t, n: String(i + 1), sel: sel === i ? 'true' : 'false', go: () => T({ sel: i, err: false }) })) : [],
+        chg: !!s.err, saveDis: sel === null ? 'true' : 'false', close: () => T({ dlg: null }),
+        save: () => {
+          if (!cur || sel === null) return;
+          if (mode === 'chg' && !s.errShown) { T({ err: true, errShown: true, sel: null }); return; }
+          T(Object.assign({ dlg: null, done: Object.assign({}, done, { [cur.id]: true }) }, toast('Đã gắn lại «' + cur.t + '» vào ' + cur.ch + ', đoạn ' + (sel + 1) + '.', { done, back: 'Đã hoàn tác. Việc trở lại Cần xử lý.' })));
+        },
+      }, toastVals(s, T), { toArch: () => {} });
+    })();
+
+    // ================= Mục 4 · Mở lại sau khi tắt đột ngột =================
+    const S4 = (() => {
+      const s = st.r || {}; const T = mkT('r'); const toast = mkToast('r'); const dd = mkdd(s, T);
+      const stt = s.stt || 'ok', ro = stt === 'ro';
+      const applied = !!s.applied, saved = !!s.saved;
+      const STT = [['ok', 'Có phần chữ cứu được', 'thường gặp'], ['none', 'Không có phần cứu', ''], ['chg', 'Bản đang mở đã đổi', 'mở đối chiếu'], ['nowhere', 'Chưa có chỗ viết', ''], ['readerr', 'Lỗi đọc điểm Viết tiếp', ''], ['held', 'Kho bị giữ', 'màn A19'], ['ro', 'Kho chỉ đọc', ''], ['taboff', 'Công cụ ở tab phụ đã tắt', 'Timeline tắt']];
+      let band = null;
+      if (stt === 'none') band = ['info', 'Không tìm thấy phần chữ cứu được sau lần lưu này.', null];
+      else if (stt === 'chg') band = applied ? (saved ? null : ['okb', 'Đã chép phần cứu được vào bản đang mở. Bạn vẫn cần lưu.', 'Lưu']) : ['warn', 'Có phần chữ cứu được từ mốc 14:32, nhưng bản đang mở đã đổi sau đó. Mở đối chiếu để chọn phần cần giữ.', 'Mở đối chiếu'];
+      else if (stt === 'ok' || stt === 'ro' || stt === 'taboff') {
+        if (applied) band = saved ? null : ['okb', 'Đã áp dụng phần chữ cứu được vào Chương 12. Bạn vẫn cần lưu phần vừa khôi phục.', 'Lưu'];
+        else band = ['warn', 'Có phần chữ cứu được sau lần lưu này. Bạn có thể viết tiếp theo bản đã lưu và xem bản cứu sau.' + (stt === 'ro' ? ' Kho đang mở chỉ đọc nên chưa áp dụng được.' : '') + (stt === 'taboff' ? ' Tab Timeline không mở lại vì Timeline đang tắt.' : ''), 'Xem phần chưa lưu'];
+      }
+      const bandGo = () => {
+        if (!band) return;
+        if (band[2] === 'Lưu') { T(Object.assign({ saved: true }, toast('Đã lưu Chương 12 · Cầu Bến Gió.'))); return; }
+        T({ aside: true, cmp: stt === 'chg' });
+      };
+      return Object.assign({
+        nowhere: stt === 'nowhere', hasEd: stt !== 'nowhere', readErr: stt === 'readerr', readOk: stt !== 'readerr', isRo: ro,
+        tabsTxt: stt === 'taboff' ? 'đã mở lại 1 tab' : 'đã mở lại 2 tab',
+        band: !!band, bandCls: band ? band[0] : '', bandText: band ? band[1] : '', bandBtn: !!(band && band[2]), bandBtnT: band && band[2] ? band[2] : '', bandGo,
+        applied, aside: !!s.aside && stt !== 'nowhere', cmp: !!s.cmp, asideClose: () => T({ aside: false }),
+        asideNote: ro ? 'Kho đang mở chỉ đọc: xem được phần cứu, chưa áp dụng được.' : (s.cmp ? 'Chép phần cứu vào cuối cảnh; phần đã sửa sau 14:32 giữ nguyên.' : 'Áp dụng vào bản đang viết. Bạn vẫn cần lưu phần vừa khôi phục.'),
+        canApply: !ro && !applied, applyT: s.cmp ? 'Chép phần cứu vào bản đang mở' : 'Áp dụng phần cứu được',
+        apply: () => T({ applied: true, aside: false }),
+        sbSave: applied && !saved ? 'Có thay đổi chưa lưu' : (saved ? 'Đã lưu lúc 14:41' : 'Đã lưu lúc 14:32'),
+        write: () => T(toast('Con trỏ ở cuối Cảnh 12.3. Phần cứu được vẫn chờ ở dải trên.')),
+        reread: () => T({ stt: 'ok' }), held: stt === 'held', retry: () => T({ stt: 'ok' }),
+        other: () => T(toast('Mở Thư viện.')),
+      }, toastVals(s, T), { toArch: () => {} },
+      dd('stt', STT, stt, (v) => ({ stt: v, aside: false, cmp: false, applied: false, saved: false, toast: null })));
+    })();
+
+    // ================= Mục 5 · Hoàn tác thao tác cấu trúc =================
+    const S5 = (() => {
+      const s = st.u || {}; const T = mkT('u');
+      const place = s.place || 'list';
+      const L = [
+        { id: 's3', t: 'Đổi tên «Ông Sáu» thành «Ông Sáu Bến Gió», thay 30 vị trí', where: 'Hồ sơ Wiki', sc: 'wiki' },
+        { id: 's2', t: 'Gộp «Ông lái đò» vào «Ông Sáu»', where: 'Hồ sơ Wiki', sc: 'wiki' },
+        { id: 's1', t: 'Dời Chương 13 · Con nước ròng xuống sau Chương 14', where: 'Danh sách Chương', sc: 'list' },
+        { id: 's0', t: 'Lưu trữ Chương 9 · Người viết thư và 2 mục đi kèm', where: 'Danh sách Chương', sc: 'list' },
+      ];
+      const un = s.un || [];
+      const PL = { text: 'Vùng viết', list: 'Danh sách Chương', wiki: 'Hồ sơ Wiki' };
+      const res = s.res || ['Chưa bấm phím nào.', 'Bốn lượt trong phiên: hai ở Danh sách Chương, hai ở Hồ sơ Wiki. Chọn nơi focus rồi bấm Ctrl+Z.'];
+      const redoable = un.filter((id) => L.find((x) => x.id === id).sc === place);
+      return {
+        places: segv([['text', 'Vùng viết'], ['list', 'Danh sách Chương'], ['wiki', 'Hồ sơ Wiki']], place, (v) => T({ place: v, hit: '' })),
+        steps: L.map((x) => { const u = un.indexOf(x.id) >= 0; return { t: x.t, where: x.where, stT: u ? 'đã hoàn tác' : 'còn hoàn tác được', st: s.hit === x.id ? 'hit' : (u ? 'undone' : '') }; }),
+        z: () => {
+          if (place === 'text') { T({ hit: '', res: ['Hoàn tác chữ vừa gõ trong Chương 12.', 'Trong vùng gõ, Ctrl+Z luôn là hoàn tác chữ. Bốn lượt cấu trúc giữ nguyên.'] }); return; }
+          const x = L.find((y) => y.sc === place && un.indexOf(y.id) < 0);
+          if (!x) { T({ hit: '', res: ['Không còn lượt cấu trúc để hoàn tác ở ' + PL[place] + '.', 'Lượt ở chỗ khác không bị chạm tới.'] }); return; }
+          T({ un: [x.id].concat(un), hit: x.id, res: ['Đã hoàn tác: ' + x.t + '.', 'Thông báo «Đã hoàn tác» có Làm lại. Lượt ở ' + (place === 'list' ? 'Hồ sơ Wiki' : 'Danh sách Chương') + ' giữ nguyên.'] });
+        },
+        yDis: place !== 'text' && !redoable.length ? 'true' : 'false',
+        y: () => {
+          if (place === 'text') { T({ res: ['Làm lại chữ vừa hoàn tác.', 'Ctrl+Y trong vùng gõ chỉ chạm chữ.'] }); return; }
+          if (!redoable.length) return;
+          const id = redoable[0]; const x = L.find((y) => y.id === id);
+          T({ un: un.filter((u) => u !== id), hit: id, res: ['Đã làm lại: ' + x.t + '.', 'Làm lại chỉ khi lõi cho phép và dữ liệu chưa đổi từ lúc hoàn tác.'] });
+        },
+        reset: () => T({ un: [], hit: '', res: null }),
+        resT: res[0], resP: res[1],
+      };
+    })();
+
+    // ================= Mục 5b · Lịch sử cấu trúc (qua phiên, A1.2 #101) =================
+    const S5h = (() => {
+      const s = st.h || {}; const T = mkT('h'); const toast = mkToast('h');
+      const mode = s.mode || 'ok', ro = mode === 'ro', filt = s.filt || 'all';
+      // [id, ngày, mô tả, nơi, giờ, nhóm, xung đột, mục bị chạm, lý do không hoàn tác được]
+      const H = [
+        ['h1', 'Hôm nay · 22/12', 'Dời Chương 13 · Con nước ròng xuống sau Chương 14', 'Danh sách Chương', '10:42', 'ch', '', ['Chương 13 về sau Chương 12', 'Chương 14 thành Chương 13 như trước'], ''],
+        ['h2', 'Hôm nay · 22/12', 'Lưu trữ Chương 9 · Người viết thư và 2 mục đi kèm', 'Danh sách Chương', '10:15', 'ch', '', ['Chương 9 trở lại vị trí 9', 'Bản thảo «Thư chưa gửi» và 1 ghi chú khôi phục theo'], ''],
+        ['h3', 'Hôm qua · 21/12', 'Gom Chương 30–33 vào Quyển 3', 'Trang Truyện', '21:05', 'ch', 'Chương 31 đã dời sang Quyển 4 sau lượt này. Chương 31 giữ ở Quyển 4; chỉ Chương 30, 32, 33 về lại ngoài Quyển.', ['Chương 30, 32, 33 về lại ngoài Quyển', 'Quyển 3 còn 0 Chương, không bị xóa'], ''],
+        ['h4', 'Hôm qua · 21/12', 'Đổi tên «Ông lái đò» thành «Ông Sáu», thay 30 vị trí', 'Hồ sơ Wiki', '16:30', 'wiki', '', ['Tên trở lại «Ông lái đò»', '30 vị trí trong bản văn trở lại tên cũ', 'Bí danh «Ông Sáu» bỏ đi'], ''],
+        ['h5', 'Thứ Sáu · 18/12', 'Gộp «Bà Năm chợ» vào «Bà Năm»', 'Hồ sơ Wiki', '09:12', 'wiki', '', [], 'Không hoàn tác được: «Bà Năm» đã xóa vĩnh viễn ngày 20/12.'],
+      ];
+      const done = s.done || {};
+      const vis = H.filter((h) => filt === 'all' || h[5] === filt);
+      const days = []; vis.forEach((h) => { let d = days.find((x) => x.t === h[1]); if (!d) { d = { t: h[1], rows: [] }; days.push(d); }
+        const u = !!done[h[0]], cant = !!h[8] && !u;
+        d.rows.push({ t: h[2], meta: h[3] + ' · ' + h[4] + (u ? ' · đã hoàn tác lúc ' + done[h[0]] : ''), st: u ? 'undone' : '', can: !u && !h[8], cant, why: h[8], go: () => { if (!ro) T({ dlg: h[0] }); } }); });
+      const D = H.find((h) => h[0] === s.dlg);
+      return Object.assign({
+        filt: segv([['all', 'Tất cả'], ['ch', 'Chương và Quyển'], ['wiki', 'Wiki']], filt, (v) => T({ filt: v })),
+        modes: segv([['ok', 'Thường'], ['ro', 'Kho chỉ đọc']], mode, (v) => T({ mode: v, dlg: '' })),
+        roS: ro ? 'true' : 'false', days, none: days.length === 0,
+        dOn: !!D, dT: D ? 'Hoàn tác «' + D[2] + '»?' : '', dLead: D ? 'Lượt của ' + D[1].toLowerCase() + ', ' + D[4] + ' ở ' + D[3] + '. Lilikan kiểm lại dữ liệu hiện tại trước khi áp.' : '',
+        dHasWarn: !!(D && D[6]), dWarn: D ? D[6] : '', dItems: D ? D[7] : [],
+        dClose: () => T({ dlg: '' }),
+        dGo: () => { if (!D) return; const nd = Object.assign({}, done, { [D[0]]: '15:12' }); T(Object.assign({ dlg: '', done: nd }, toast('Đã hoàn tác «' + D[2] + '». Lượt này cũng ghi vào Lịch sử cấu trúc.', { done, back: 'Đã làm lại lượt đó.' }))); },
+      }, toastVals(s, T), { toArch: () => {} });
+    })();
+    // ================= Mục 6 · Xóa vai trò tự đặt =================
+    const S6 = (() => {
+      const s = st.v || {}; const T = mkT('v'); const toast = mkToast('v'); const dd = mkdd(s, T);
+      const mode = s.mode || 'ok', ro = mode === 'ro';
+      const GN = { thoai: 'Hội thoại', nghi: 'Suy nghĩ', tt: 'Thông tin', khac: 'Khác', out: 'Ngoài phạm vi', inh: 'Theo câu chứa nó' };
+      const GC = { thoai: '#2F6DB5', nghi: '#7B5AA6', tt: '#3C8A5A', khac: '#B7791F', out: '#8A948E', inh: '#6B7A72' };
+      // [khóa, tên, nhóm, gốc, ký hiệu, vùng theo ký hiệu, đoạn gán tay]
+      const R0 = [['thoai', 'Hội thoại', 'thoai', true, '" "', 412, 3], ['nghi', 'Suy nghĩ', 'nghi', true, 'nghiêng', 96, 0], ['tt', 'Thông tin', 'tt', true, '', 0, 0], ['khac', 'Khác', 'khac', true, '', 0, 0],
+        ['heThong', 'Thông báo hệ thống', 'tt', false, '[ ]', 41, 0], ['chiSo', 'Bảng chỉ số, kỹ năng', 'tt', false, '{ }', 12, 0], ['tinNhan', 'Tin nhắn', 'thoai', false, '⟨ ⟩', 18, 5],
+        ['thanGiao', 'Thần giao cách cảm', 'thoai', false, '', 0, 0], ['amThanh', 'Âm thanh, hành động', 'khac', false, '* *', 9, 0], ['chiDan', 'Chỉ dẫn sân khấu', 'khac', false, '', 0, 0],
+        ['ghiChu', 'Ghi chú tác giả', 'out', false, '//', 6, 0], ['nhan', 'Nhấn mạnh, trích từ', 'inh', false, '', 0, 2]];
+      const roles = s.roles || R0.map((r) => ({ k: r[0], t: r[1], g: r[2], base: r[3], mk: r[4] ? [r[4]] : [], v: r[5], h: r[6], got: 0 }));
+      const dk = s.dk || '', dr = roles.find((r) => r.k === dk);
+      const used = (r) => r.mk.length > 0 || r.v > 0 || r.h > 0;
+      const useTxt = (r) => { if (!used(r)) return 'Chưa dùng'; const a = []; if (r.mk.length) a.push('Ký hiệu ' + r.mk.join(', ')); if (r.v) a.push(r.v + ' vùng'); if (r.h) a.push(r.h + ' đoạn gán tay'); return a.join(' · '); };
+      const TO = dr ? [['unc', 'Chưa phân loại']].concat(roles.filter((r) => r.k !== dr.k).map((r) => [r.k, r.t, r.base ? 'Vai trò gốc' : GN[r.g]])) : [['unc', 'Chưa phân loại']];
+      const defTo = dr ? (['thoai', 'nghi', 'tt', 'khac'].includes(dr.g) ? dr.g : 'unc') : 'unc';
+      const to = s.to || defTo;
+      const toName = (TO.find((x) => x[0] === to) || TO[0])[1];
+      const stale = mode === 'stale' && !s.seen;
+      const dv = dr ? dr.v + (mode === 'stale' && s.seen ? 2 : 0) : 0;
+      const doDel = (r, target) => {
+        const n = r.v + r.h; const before = roles;
+        const nx = roles.filter((x) => x.k !== r.k).map((x) => x.k === target ? Object.assign({}, x, { mk: x.mk.concat(r.mk), got: x.got + n }) : x);
+        const msg = used(r) ? 'Đã xóa vai trò «' + r.t + '»; ' + n + ' vùng chuyển sang ' + (target === 'unc' ? 'Chưa phân loại' : (roles.find((x) => x.k === target) || {}).t) + '.' : 'Đã xóa vai trò «' + r.t + '».';
+        T(Object.assign({ roles: nx, dk: '', to: '', m: '', seen: false, hl: '' }, toast(msg, { roles: before, back: 'Đã trả lại vai trò «' + r.t + '».', hl: r.k })));
+      };
+      return Object.assign({
+        isRo: ro, roS: ro ? 'true' : 'false', nRole: String(roles.length) + ' vai trò · ' + roles.filter((r) => !r.base).length + ' tự đặt',
+        rows: roles.map((r) => { const o = s.m === r.k; return { t: r.t, grp: r.base ? 'Vai trò gốc' : '→ ' + GN[r.g], use: useTxt(r) + (r.got ? ' · +' + r.got + ' vùng nhận từ vai trò đã xóa' : ''),
+          dot: 'background:' + GC[r.g], base: r.base, own: !r.base, hl: s.hl === r.k ? 'true' : 'false', lbl: 'Lệnh của vai trò ' + r.t,
+          open: o ? 'true' : 'false', isOpen: o, tog: () => T({ m: o ? '' : r.k }),
+          ren: () => T(Object.assign({ m: '' }, toast('Đổi tên tại chỗ theo A14 §5; tên mới áp cho mọi đoạn ngay.'))),
+          del: () => { if (ro) return; if (!used(r)) doDel(r, 'unc'); else T({ m: '', dk: r.k, to: '', seen: false }); } }; }),
+        mClose: () => T({ m: '' }),
+        addRole: () => T(toast('Thêm vai trò theo A14 §5: đặt tên, chọn nhóm.')),
+        dDel: !!dr, dT: dr ? 'Xóa vai trò «' + dr.t + '»?' : '',
+        dLead: 'Chữ trong bản văn giữ nguyên. Các vùng đang mang vai trò này sẽ nhận vai trò bạn chọn; Thành phần văn bản tính lại.',
+        dG: dr ? [dr.mk.length ? ['Ký hiệu ' + dr.mk.join(', ') + ' gán cho vai trò này', '1'] : null, ['Vùng nhận theo ký hiệu', String(dv)], ['Đoạn gán tay', String(dr.h)]].filter((x) => x && x[1] !== '0').map((x) => ({ t: x[0], n: x[1] })) : [],
+        dNote: dr ? 'Ký hiệu ' + (dr.mk.join(', ') || '') + ' sẽ gán cho ' + toName + '. Bản dịch có bộ riêng nên không đổi.' : '',
+        dStale: stale, dOk: !stale,
+        reload: () => T({ seen: true }),
+        dGo: () => { if (dr && !stale) doDel(Object.assign({}, dr, { v: dv }), to); },
+        dlgClose: () => T({ dk: '', to: '', seen: false }),
+        modes: segv([['ok', 'Thường'], ['ro', 'Kho chỉ đọc'], ['stale', 'Ảnh hưởng đã đổi']], mode, (v) => T({ mode: v, dk: '', m: '', seen: false })),
+      }, dd('to', TO, to, (v) => ({ to: v }), { sub: true }), toastVals(s, T), { toArch: () => {} });
+    })();
+
+    const th = st.th || 'light';
+    const G = mkdd(st, (p) => this.setState(p));
+    return Object.assign({
+      themeVars: TV[th],
+      reset: () => this.setState({ a: {}, w: {}, n: {}, r: {}, u: {}, h: {}, v: {}, open: '' }),
+    }, G('th', TH, th, (v) => ({ th: v })), pre('a_', S1), pre('w_', S2), pre('n_', S3), pre('r_', S4), pre('u_', S5), pre('h_', S5h), pre('v_', S6));
+  }
+}
+
+</script>
+</body>
+</html>

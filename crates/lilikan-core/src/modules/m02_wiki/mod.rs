@@ -14,6 +14,7 @@ use crate::{
 };
 
 pub mod catalog;
+pub mod commands;
 pub mod copy;
 pub mod definition;
 pub mod lifecycle;

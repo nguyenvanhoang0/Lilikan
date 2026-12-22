@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi phiếu M7 sau (9-2 đến 9-6), [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), DDL `m07_moc`.
 - **Bản sửa của** Không có. Phiếu 9-1 của Kế hoạch đợt 4, viết 20/12 sau khi chủ dự án chốt Q3, Q4 (22:03), theo báo cáo định kì 13:30 ngày 20/12 mục 🟠 1, 🟠 3 ([#409](https://github.com/nguyenvanhoang0/Lilikan/pull/409)). Sửa 21/12 theo báo cáo định kì 03:30: `line_id` trống là dòng chính của M5.
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** 9-2 (trạng thái theo mốc) và các phiếu M7 sau
 
 ## Mục lục đọc
@@ -59,18 +59,26 @@ Không đổi lệnh, không đổi mã danh mục. Ba bảng giữ tên; chỉ 
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Migration, sổ chủ
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Ca đỏ theo Bảng ca
+- [x] Migration, sổ chủ
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Chín ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Chín ca của Bảng ca đạt: ca 1–8 đỏ trước khi sửa trên `0001`, xanh sau `0002`; ca 9 (`kiem_tra.py`) là hồi quy, xanh trên cả hai lược đồ.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #498, Hà Đạt vòng 1, xác nhận CI, CI 5/5, gộp `b8b6644` 21/12).
 
 ## Không làm
 
 Ca dùng ghi, đọc dữ kiện theo mốc (9-2); `moc_claims`, `moc_reveals`, `moc_trials` (bước 2 của M7).
 
 ## Bàn giao
+
+- **Đã đọc 4/4.** Đọc ngoài mục lục: `m07_moc/0001_khoi_tao.sql` dòng 121–184 (chỉ mục cũ); `du_lieu_mau/workspace.sql` dòng 1–50, 125–145 và `nen/0002–0004` (fixture FK); `m03_rel/tests.rs`, `tests/migration.rs` (khuôn bộ thử); `n1_vault/storage/migration.rs` dòng 130–260 (giao dịch); `kiem_tra.py` dòng 1–125, 500–540 (`--tao-so`).
+- **Đã làm:** Gộp `origin/main` (`6ca473c`, gồm PR #510). Thêm `docs/phat-trien/sqlite/workspace/m07_moc/0002_bo_sung_bien_va_dong.sql` (giữ `0001`, ghi chú đầu tệp đúng Quyết định TL 21/12): dựng lại `moc_fact_states`, `moc_relation_states`, `moc_knowledge`; thêm cột neo (`moc_relation_states`), sự kiện (`moc_knowledge`), `line_id BLOB` (không FK M5), đủ `CHECK` chế độ ↔ cột, chỉ mục FK mới và `ix_*_context_line` (giữ chỉ mục cũ). `kiem_tra.py --tao-so` không đổi `so_chu_so_huu.toml`; `storage/tests.rs` tính động nên không sửa.
+- **Điều kiện kế hoạch:** (1) Ca 3–5 gieo đích FK hợp lệ, kiểm đúng `CHECK constraint failed` trên 5 tiền tố, đủ hai chiều thiếu cặp `anchor`/`event` và chế độ rỗng `unknown`/`ongoing`. (2) Ca 1, 8 mở kho `0001` thật; ca 8 đặt lỗi ở `moc_knowledge` (bảng thứ 3), xác nhận hoàn nguyên lược đồ, chỉ mục, dữ liệu, không có `('m07_moc', 2)` hay bảng `moc_%_new`.
+- **Ca đỏ (`0001`):** `p_m43` `0 passed; 8 failed` (ca 1: `1 != 2`; ca 2: thiếu `start_anchor_id`; ca 3–5: không báo `CHECK`; ca 6: thiếu `from_event_id`; ca 7: thiếu `line_id`; ca 8: mở kho thành công).
+- **Kiểm cục bộ:** `cargo fmt --check`, `cargo clippy -p lilikan-core --all-targets -- -D warnings`, `kiem_tra.py` (`2348/0`), `kiem_hop_dong.py` (`337/0`), `check_boundaries.py` (`310/0`), `check_generated_ts.py`, `check_phieu_doc.py` (`176/0`), `p_m43` (`8/8`), `n1_vault::storage` + `m03_rel`..`m10_tr` (`290/290`), `rebuild_d03` (`1/1`), `import_package` (`28/28`), doc-test (`1/1`). Lượt gộp `cargo test -p lilikan-core --lib` hết hạn 10 phút sau 1.051 ca đạt (`0` lỗi, gồm `m02_wiki::tests::lifecycle`). Chưa chạy clippy toàn workspace/`src-tauri/`, `app/` (kiểm qua CI).
+- **Còn mở:** Không có câu hỏi cho TL. Chờ duyệt vòng 1 và CI.
+- **Tiêu hao:** không đo được trong máy ảo · phiên 2.

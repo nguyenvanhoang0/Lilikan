@@ -21,6 +21,9 @@ use uuid::Uuid;
 use crate::state::{AppState, utc_now_ms};
 
 pub(crate) mod desktop;
+pub(crate) mod package_scope;
+pub(crate) mod relink;
+pub(crate) mod restore;
 
 #[derive(Deserialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
@@ -182,6 +185,9 @@ pub(crate) fn open_vault(state: &AppState, req: VaultOpenReq) -> Result<VaultOpe
         drop(registry);
         return open_entry(state, data, &entry, req.op_id, false);
     }
+    if registry.file.restores.blocks_folder(&key) {
+        return Err(AppError::new("vault.locked").with_detail("Vault restore owns this folder"));
+    }
     // Dựng mới dưới khóa sổ, để hai lượt mở cùng thư mục chỉ dựng một bản làm việc. Mục chốt rồi mới
     // mở như mọi kho đã có; chỉ lượt mở đó tăng `open_seq` (P-B11, bất biến 3).
     let entry = registry.create(key, folder, req.op_id)?;
@@ -316,6 +322,10 @@ struct RegistryFile {
     open_seq: u64,
     vaults: Vec<RegistryEntry>,
     pending: Vec<PendingEntry>,
+    #[serde(default, skip_serializing_if = "restore::Restores::is_empty")]
+    restores: restore::Restores,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    relink: Option<relink::PendingRelink>,
 }
 
 /// Sổ đăng ký kho trên máy (MHT-05), đọc và ghi dưới khóa tệp ngắn `vaults.lock` của riêng sổ.
@@ -331,6 +341,8 @@ impl Registry {
     fn lock(data: &Path) -> Result<Self, AppError> {
         let mut registry = Self::peek(data)?;
         registry.recover()?;
+        registry.recover_restores()?;
+        registry.recover_relink()?;
         Ok(registry)
     }
 
@@ -363,7 +375,13 @@ impl Registry {
         self.file
             .vaults
             .iter()
-            .find(|entry| entry.folder == folder)
+            .find(|entry| {
+                entry.folder == folder
+                    || self
+                        .file
+                        .restores
+                        .matches_registered(entry.vault_id, &entry.folder, folder)
+            })
             .cloned()
     }
 
@@ -380,6 +398,13 @@ impl Registry {
     /// Ghi một lần mở thành công: tăng `open_seq`, thay mục cùng thư mục kho.
     fn record(&mut self, entry: RegistryEntry) -> Result<(), AppError> {
         self.file.open_seq += 1;
+        let entry = self
+            .file
+            .vaults
+            .iter()
+            .find(|current| current.vault_id == entry.vault_id)
+            .cloned()
+            .unwrap_or(entry);
         let entry = RegistryEntry {
             open_seq: self.file.open_seq,
             last_opened_utc_ms: Some(utc_now_ms()?),

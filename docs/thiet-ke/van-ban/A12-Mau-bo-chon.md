@@ -3,7 +3,7 @@
 Lilikan · Mẫu bộ chọn, bộ lọc
 Thành phần chung · bộ chọn và bộ lọc
 ## Nhìn là biết chọn gì, chọn xong thấy ngay kết quả.
-19 mẫu bộ chọn, bộ lọc có bản bấm thử: nút đoạn có icon, thẻ lựa chọn, thanh nấc, ma trận, bậc thang phạm vi, câu lọc, token, lớp có mắt, khoảng có biểu đồ, bộ lọc đã lưu… Mỗi mẫu ghi khi nào dùng, khi nào tránh, và chỗ dùng trong Lilikan. Quy tắc 01/12: chọn một từ 4 lựa chọn trở lên dùng Menu đổ xuống (P6); nút đoạn, nút icon, thẻ chỉ cho 2–3 lựa chọn.
+20 mẫu bộ chọn, bộ lọc có bản bấm thử: nút đoạn có icon, thẻ lựa chọn, thanh nấc, ma trận, bậc thang phạm vi, câu lọc, token, lớp có mắt, khoảng có biểu đồ, bộ lọc đã lưu… Mỗi mẫu ghi khi nào dùng, khi nào tránh, và chỗ dùng trong Lilikan. Quy tắc 01/12: chọn một từ 4 lựa chọn trở lên dùng Menu đổ xuống (P6); nút đoạn, nút icon, thẻ chỉ cho 2–3 lựa chọn.
 Chủ đề
 ### 1 · Chọn mẫu bằng bốn câu hỏi
 Trả lời bốn câu, mẫu hợp nhất được tô viền ở các mục dưới. Câu trả lời mặc định là trường hợp của lớp xem Wiki × Timeline.
@@ -62,13 +62,19 @@ Dùng khiChỗ chật; vẫn biết đang lọc gìTránh khiBộ lọc dùng li
 Bộ lọc đã lưuHợp câu trả lờiF8
 + Lưu bộ lọc này
 Dùng khiBộ lọc lặp lại; một chạm để quay lạiTránh khiLọc một lầnTrong LilikanDanh sách mệnh đề, Cần xử lý
+Picker: ô lọc luôn hiện, nhóm, chọn nhiềuF9
+Gắn với
+Bỏ chọn
+Dùng khiDanh sách có nhóm (mọi số mục), hoặc chọn nhiều từ 9 mụcTránh khiChọn một phẳng: dùng Menu đổ xuống (P6); chọn nhiều tới 8 mục: F1, F2Trong LilikanA8 Gắn với, Người nói, Người nhận; A0 Wiki × Timeline › Chủ thể
 ### 4 · Quy tắc chung
 Luôn hiện giá trị đang chọnKể cả khi thu gọn: “Lớp: Người biết ▾”, “Bộ lọc · 3”. Không để người dùng đoán.
 Báo kết quả trước khi đóngSố mục khớp đi kèm mỗi lựa chọn và dòng kết quả; số 0 thì làm mờ thay vì ẩn.
 Icon đi kèm chữChỉ dùng icon trơn ở thanh công cụ quen thuộc, luôn có chú giải khi rê và tên cho trình đọc màn hình.
 Nói hệ quả bằng một câuLựa chọn làm đổi cách trang hoạt động (góc nhìn, mức kiểm tra) có câu hệ quả ngay dưới.
 Thứ tự có nghĩaMức (ít → nhiều) dùng thanh nấc; phạm vi lồng nhau dùng bậc thang; ngang hàng mới dùng nút đoạn.
-Hơn 3 lựa chọnChọn một từ 4 lựa chọn trở lên dùng Menu đổ xuống (P6), gồm cả hàng tab, hàng nút chọn dữ liệu và thẻ có mô tả. Nút đoạn, nút icon, thẻ chỉ dùng cho 2–3 lựa chọn. Số lựa chọn đổi theo dữ liệu thì tự đổi kiểu. Quy tắc 01/12.
+Hơn 3 lựa chọnChọn một từ 4 lựa chọn trở lên dùng Menu đổ xuống (P6), gồm cả hàng tab, hàng nút chọn dữ liệu và thẻ có mô tả. Nút đoạn, nút icon, thẻ chỉ dùng cho 2–3 lựa chọn. Số lựa chọn đổi theo dữ liệu thì tự đổi kiểu. Quy tắc 01/12; mã: DROPDOWN_MIN_OPTIONS = 4 ở choice.ts.
+Ô lọc từ 8 lựa chọnMenu đổ xuống có từ 8 lựa chọn thì có ô lọc ở đầu menu; dưới 8 thì không. Mã: FILTER_MIN_OPTIONS = 8 ở choice.ts (A11 §3).
+Picker khi có nhóm hoặc chọn nhiềuDanh sách có nhóm dùng Picker (F9) với mọi số mục, ô lọc luôn hiện. Chọn nhiều không nhóm: tới 8 mục dùng chip hoặc hộp kiểm (F1, F2), từ 9 mục dùng Picker. Mã: usesPicker ở choice.ts.
 Ô không hợp lệ vẫn hiệnTổ hợp không làm được thì gạch chéo, bấm nói lý do, thay vì biến mất.
 Bỏ lọc một chạmMỗi điều kiện có × riêng và một nút Bỏ hết; bộ lọc hay dùng lưu thành thẻ.
 Cùng mẫu cho cùng việcMột loại lựa chọn dùng một mẫu ở mọi bảng; đổi mẫu thì đổi cả hệ thống.
@@ -92,4 +98,7 @@ Các điều khiển đang có và mẫu đề xuất thay thế.
 | Khoảng Chương | Chưa có | F6 · Khoảng có biểu đồ | Khoảng trên trục có thứ tự; thấy dữ liệu dày ở đâu |
 | Bộ lọc trên thanh trang viết | Hàng chip | F7 · Nút “Bộ lọc · n” thu gọn | Chỗ chật; vẫn biết đang lọc gì |
 | Bộ lọc hay dùng của tác giả | Chưa có | F8 · Bộ lọc đã lưu | Bộ lọc lặp lại; một chạm để quay lại |
+| Gắn với, Người nói, Người nhận (A8) | Menu đổ xuống | F9 · Picker | Hồ sơ chia nhóm theo loại; Gắn với chọn nhiều. Ô lọc luôn hiện, không mở cửa sổ giữa màn |
+| Chủ thể ở Wiki × Timeline (A0) | Menu đổ xuống | F9 · Picker | Chọn một hồ sơ trong các nhóm loại; nhóm thì dùng Picker với mọi số mục |
+| Loại hồ sơ khi tạo (A15) | Chip chọn nhiều | F1 · Chip lọc có số đếm | Giữ chip: tới 8 loại, không nhóm. Từ 9 loại chuyển sang F9 |
 

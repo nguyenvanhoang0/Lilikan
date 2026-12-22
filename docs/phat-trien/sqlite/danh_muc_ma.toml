@@ -57,6 +57,8 @@ pub_target = { bang = "pub_targets", chu = "m09_pub" }
 "version.created" = "Tạo phiên bản (bản sao độc lập của revision)"
 "structure.created" = "Tạo Truyện, Quyển hoặc Chương"
 "structure.moved" = "Dời, gom, đổi thứ tự, đánh số lại"
+"structure.updated" = "Đổi tên, mô tả hoặc bìa của Truyện, Quyển, Chương (TL 22/12, P-A49)"
+"doc.renamed" = "Đổi tên Bản thảo (TL 22/12, P-A49)"
 "object.archived" = "Đối tượng vào Lưu trữ"
 "idea.changed" = "Ý tưởng tạo, đổi tiêu đề, gắn hoặc gỡ tag (M1, P-M16)"
 "object.restored" = "Đối tượng được khôi phục"
@@ -351,3 +353,7 @@ lifecycle_code = ["new", "keep", "later"]
 review_action = ["keep", "later", "skip", "archive"]
 # Trạng thái từng lượt dùng ở idea_uses.use_code (09 M1 §3: Tham khảo → Dự định dùng → Đã dùng). Migration m01_idea/0002 bỏ CHECK IN cũ ('planned', 'used').
 use_code = ["reference", "planned", "used"]
+
+[m05.cal]
+# cal_calendars.template_code: lịch quen làm điểm xuất phát (A16 TPLN; P-M46, TL 21/12). Gregory (1 = giây, nhuận 4/100/400), Âm dương (lịch trung bình, không phải âm lịch thiên văn), Chỉ đếm ngày, Không năm (tuần và mùa song song). DDL không CHECK IN; app kiểm theo mục này.
+template_code = ["greg", "amduong", "ngay", "chuky"]

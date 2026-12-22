@@ -63,7 +63,7 @@ impl Journey<'_> {
         })
     }
 
-    /// Tạo cột mốc và trả ID. Tính năng tắt trả `conflict.state`.
+    /// Tạo cột mốc và trả ID. Tính năng tắt trả `module.off`.
     pub fn create_milestone(
         &self,
         scope: MilestoneScope,
@@ -110,7 +110,7 @@ impl Journey<'_> {
         })
     }
 
-    /// Đổi tên cột mốc. ID thiếu trả `notfound.object`, tính năng tắt trả `conflict.state`.
+    /// Đổi tên cột mốc. ID thiếu trả `notfound.object`, tính năng tắt trả `module.off`.
     pub fn rename_milestone(&self, id: Uuid, name: &str) -> Result<(), AppError> {
         self.write(|tx| {
             require_changed(
@@ -124,7 +124,7 @@ impl Journey<'_> {
     }
 
     /// Đặt hoặc bỏ ngày đạt. Ngày sai trả `input.invalid`, ID thiếu trả `notfound.object`,
-    /// tính năng tắt trả `conflict.state`.
+    /// tính năng tắt trả `module.off`.
     pub fn set_milestone_reached_day(&self, id: Uuid, day: Option<&str>) -> Result<(), AppError> {
         self.write(|tx| {
             // So ngày đã chuẩn hóa để từ chối cả ngày lệch tháng lẫn chuỗi sai dạng.
@@ -149,7 +149,7 @@ impl Journey<'_> {
     }
 
     /// Ẩn hoặc hiện cột mốc, giữ nguyên ghim đã có. ID thiếu trả `notfound.object`,
-    /// tính năng tắt trả `conflict.state`.
+    /// tính năng tắt trả `module.off`.
     pub fn set_milestone_hidden(&self, id: Uuid, hidden: bool) -> Result<(), AppError> {
         self.write(|tx| {
             require_changed(
@@ -163,7 +163,7 @@ impl Journey<'_> {
     }
 
     /// Ghim cột mốc vào cuối danh sách. Ghim lại giữ thứ tự đã có. Vượt miền số IPC trả `input.invalid`.
-    /// ID thiếu trả `notfound.object`, cột mốc ẩn hoặc tính năng tắt trả `conflict.state`.
+    /// ID thiếu trả `notfound.object`, cột mốc ẩn trả `conflict.state`, tính năng tắt trả `module.off`.
     pub fn pin_milestone(&self, id: Uuid) -> Result<(), AppError> {
         self.write(|tx| {
             let hidden: bool = tx
@@ -200,7 +200,7 @@ impl Journey<'_> {
         })
     }
 
-    /// Gỡ ghim cột mốc, kể cả đã ẩn. Tính năng tắt trả `conflict.state`.
+    /// Gỡ ghim cột mốc, kể cả đã ẩn. Tính năng tắt trả `module.off`.
     pub fn unpin_milestone(&self, id: Uuid) -> Result<(), AppError> {
         self.write(|tx| {
             tx.execute(
@@ -212,7 +212,7 @@ impl Journey<'_> {
     }
 
     /// Đổi thứ tự một ghim đã có. Ghim thiếu trả `notfound.object`,
-    /// tính năng tắt trả `conflict.state`.
+    /// tính năng tắt trả `module.off`.
     pub fn set_milestone_pin_sort(&self, id: Uuid, sort: i64) -> Result<(), AppError> {
         self.write(|tx| Self::set_pin_sort(tx, id, sort))
     }

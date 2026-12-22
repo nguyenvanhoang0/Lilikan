@@ -77,6 +77,8 @@ fn seed(
 
 #[derive(Default)]
 struct Fake {
+    check_bindings: bool,
+    answers: Mutex<Vec<(Uuid, bool)>>,
     records: Vec<Value>,
     observed: Mutex<Vec<(Uuid, Ledger)>>,
     loaded: Mutex<Vec<Uuid>>,
@@ -85,6 +87,20 @@ struct Fake {
 }
 
 impl PackageCodec for Fake {
+    fn anchor_bindings(
+        &self,
+        _: &Value,
+    ) -> &'static [(&'static str, &'static str, &'static str, &'static str)] {
+        if self.check_bindings {
+            &[
+                ("parts[]", "anchor_id", "binding_no", "doc_id"),
+                ("", "anchor_id", "binding_no", "doc_id"),
+            ]
+        } else {
+            &[]
+        }
+    }
+
     fn name(&self) -> &str {
         "wiki"
     }
@@ -97,7 +113,10 @@ impl PackageCodec for Fake {
         let records = self
             .records
             .iter()
-            .filter(|row| selection.contains_object(record_id(row)))
+            .filter(|row| {
+                selection.contains_object(record_id(row))
+                    || (row["profile_id"] == json!(Z) && selection.contains_object(Z))
+            })
             .cloned()
             .collect::<Vec<_>>();
         Ok(ModuleRecords {
@@ -132,6 +151,20 @@ fn endpoint(record: &Value) -> Option<ExternalObject> {
 }
 
 impl RestoreCodec for Fake {
+    fn anchor_bindings(
+        &self,
+        _: &Value,
+    ) -> &'static [(&'static str, &'static str, &'static str, &'static str)] {
+        if self.check_bindings {
+            &[
+                ("parts[]", "anchor_id", "binding_no", "doc_id"),
+                ("", "anchor_id", "binding_no", "doc_id"),
+            ]
+        } else {
+            &[]
+        }
+    }
+
     fn name(&self) -> &str {
         "wiki"
     }
@@ -158,6 +191,26 @@ impl RestoreCodec for Fake {
         Ok(vec![])
     }
 
+    fn reference_targets(&self, _: &Value) -> &'static [(&'static str, &'static str)] {
+        &[("subject", "doc")]
+    }
+    fn load_import(
+        &self,
+        tx: &Transaction<'_>,
+        rows: &[Value],
+        ctx: &ImportLoadContext,
+    ) -> Result<(), AppError> {
+        for row in rows {
+            if let Some(id) = row["subject"].as_str() {
+                let id = Uuid::parse_str(id).unwrap();
+                self.answers
+                    .lock()
+                    .unwrap()
+                    .push((id, ctx.keeps_local_doc(id)));
+            }
+        }
+        self.load(tx, rows)
+    }
     fn load(&self, tx: &Transaction<'_>, records: &[Value]) -> Result<(), AppError> {
         let mut ordered = records.iter().collect::<Vec<_>>();
         ordered.sort_by_key(|record| endpoint(record).is_none());
@@ -287,7 +340,10 @@ impl Packages {
     }
 
     fn b_with_ledger(&self) -> PathBuf {
-        let package = self.b();
+        self.with_ledger(self.b())
+    }
+
+    fn with_ledger(&self, package: PathBuf) -> PathBuf {
         let mut core = fs::read(package.join(CORE)).unwrap();
         core.extend(serde_json::to_vec(&json!({
             "kind":"object","codec_version":1,"object_id":Z,"object_kind":KIND,
@@ -784,3 +840,7 @@ fn p_a44_10_preserves_both_purged_states() {
         assert_eq!(outcome(target.vault()), "keep_local");
     }
 }
+
+mod replacement;
+
+mod anchors;

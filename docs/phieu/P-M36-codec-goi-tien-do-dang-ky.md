@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** sao lưu và nhập gói có đích đăng, lệnh Tiến độ ([P-B55](P-B55-lenh-tauri-tien-do.md), chờ phiếu này), [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md).
 - **Bản sửa của** Không có. Tách từ Chặn B4 của PR #332 (P-M24, dừng vá vòng 3) theo quyết định TL 18/12. Sửa 20/12 theo mô phỏng [#437](https://github.com/nguyenvanhoang0/Lilikan/pull/437), chủ dự án đồng ý 08:37 (mục Chốt 20/12) Nâng cỡ S → M, chờ P-A42, làm đủ đường nhập. Sửa 20/12: chờ thêm P-A45 (mô phỏng #438, chủ dự án đồng ý 08:46). Sửa 20/12 theo báo cáo định kì 09:30–11:30 (#409), chủ dự án đồng ý 18:51 (mục Chốt 20/12 tối). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo báo cáo định kì 02:30: nạp đích với `is_default = 0` rồi đặt mặc định ở câu lệnh cuối. Sửa 21/12 theo mô phỏng #500 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo lựa chọn E2 (chủ dự án 13:54): chờ P-A48 thay cho dòng Cần chốt trước.
 
-- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md) (nhánh «Lấy bản gói» của N1 cho ca 8, ca 13) ([P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) đã gộp 21/12 #480; [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md), [P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md) đã gộp 20/12; [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md) đã gộp 19/12, #332); **Mở khóa** [P-B55](P-B55-lenh-tauri-tien-do.md)
+- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md) đã gộp 21/12 #527, nhánh «Lấy bản gói» của N1 cho ca 8, ca 13; [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) đã gộp 21/12 #480; [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md), [P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md) đã gộp 20/12; [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md) đã gộp 19/12, #332); **Mở khóa** [P-B55](P-B55-lenh-tauri-tien-do.md)
 
 ## Mục lục đọc
 
@@ -51,6 +51,12 @@ Truyện A có đích đăng mặc định và hai lần đăng (một gắn rev
 | 11 | Lần đăng trỏ revision không có trong gói | lượt chụp thất bại có lý do |
 | 12 | Nhập gói Truyện A vào kho khác, bản ghi lần đăng đứng trước đích theo thứ tự chuỗi | nạp đủ, không lỗi khóa ngoại |
 | 15 | Phạm vi có dòng ở một bảng `pub_*` codec chưa mang (bộ thử tạo bảng `pub_probe` trong giao dịch thử) | lượt chụp `io.unreadable`, `fields[0] = {field: "pub_probe", reason_key: "unsupported_table"}` |
+
+## Điểm nối
+
+- [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md) → `RestoreCodec::load_import_with_replacements(workspace, records, replacements, context)` ở `foundation/n1_vault/package/codecs.rs`: thân mặc định trả `conflict.state`, codec `m09_pub` cài lại để thay tại chỗ đúng các ID trong `replacements` (ca 8, ca 13). Codec thử đã cài cách thay: `foundation/n1_vault/import/tests/outside_package/replacement.rs`.
+- [P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md), [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md) → `RestoreCodec::load_import` (cùng tệp) và `ImportLoadContext::takes_incoming(parent)` ở `foundation/n1_vault/import/mod.rs`; codec thật làm khuôn: `modules/m02_wiki/package/mod.rs` (`load_import`).
+- [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md) → bảng và ca dùng của M9 ở `modules/m09_pub/` (`targets.rs`, `records.rs`, `summary.rs`). Đăng ký codec `m09_pub` vào registry của adapter (`package_codecs()` ở `src-tauri/src/backup.rs`) thuộc P-B55, không thuộc phiếu này.
 
 ## Phạm vi sửa
 
