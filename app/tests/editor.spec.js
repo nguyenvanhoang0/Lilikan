@@ -1645,3 +1645,649 @@ for (const denied of [false, true]) {
     expect(await snapshot()).toEqual(before);
   });
 }
+
+// Tìm và thay trong Chương (phiếu P-B74). Số ca theo Bảng ca của phiếu; phần so khớp thuần ở find-match.test.js.
+const bold = (text) => ({ type: "text", text, marks: [{ type: "bold" }] });
+const block = (id, ...parts) => ({
+  type: "paragraph",
+  attrs: { id },
+  content: parts.map((part) =>
+    typeof part === "string" ? { type: "text", text: part } : part,
+  ),
+});
+const docOf = (...content) => ({ type: "doc", content });
+const SOFT_BREAK = { type: "hardBreak" };
+
+// Gọi lệnh của `docEditor.find`, trả giá trị của lệnh.
+const finder = (page, method, ...args) =>
+  page.evaluate(
+    ([name, values]) => window.docEditor.find[name](...values),
+    [method, args],
+  );
+const search = (page, query, matchCase = false) =>
+  finder(page, "setQuery", query, matchCase);
+// Số đếm kèm vị trí thật của chỗ đang xem trong Doc, để số đúng mà sai chỗ vẫn đỏ.
+const position = (page) =>
+  page.evaluate(() => {
+    const { current, total } = window.docEditor.find.snapshot();
+    const { view } = window.docEditor.editor;
+    const hit = view.dom.querySelector(".find-current");
+    return {
+      count: `${current}/${total}`,
+      at: hit === null ? null : view.posAtDOM(hit, 0),
+    };
+  });
+// Thêm một đoạn ở đầu Doc; mọi vị trí sau đó dời `text.length + 2`.
+const prependParagraph = (page, text) =>
+  page.evaluate((value) => {
+    const { state, view } = window.docEditor.editor;
+    const paragraph = state.schema.nodes.paragraph.create(
+      null,
+      state.schema.text(value),
+    );
+    view.dispatch(state.tr.insert(0, paragraph));
+  }, text);
+const placeCaret = (page, from, to = from) =>
+  page.evaluate(
+    (range) => window.docEditor.editor.commands.setTextSelection(range),
+    { from, to },
+  );
+
+test("P-B74 case 1 highlights the whole decomposed word and stores nothing", async ({
+  page,
+}) => {
+  const word = "tiếng".normalize("NFD");
+  const content = docOf(block("a", `một ${word} vang`));
+  await mountEditor(page, content);
+  await search(page, "tiếng");
+  await expect(page.locator(".find-hit")).toHaveText([word]);
+  expect(await getContent(page)).toEqual(content);
+  expect(await page.evaluate(() => window.changes)).toEqual([]);
+  await finder(page, "close");
+  await expect(page.locator(".find-hit")).toHaveCount(0);
+});
+
+test("P-B74 case 5 replaces across formatting with the format of the first letter", async ({
+  page,
+}) => {
+  await mountEditor(
+    page,
+    docOf(
+      block("a", "Ông ", bold("Sáu"), " đi"),
+      block("b", bold("Ông"), " Sáu về"),
+    ),
+  );
+  await search(page, "ông sáu");
+  // Đậm đang bật ở con trỏ không được dính vào chữ thay.
+  await placeCaret(page, 1);
+  await page.evaluate(() => window.docEditor.toggleBold());
+  expect(await finder(page, "replaceAll", "ông Bảy")).toBe(2);
+  expect(await getContent(page)).toEqual(
+    docOf(block("a", "ông Bảy đi"), block("b", bold("ông Bảy"), " về")),
+  );
+});
+
+for (const [name, content] of [
+  ["6 across paragraphs", docOf(block("a", "gặp ông"), block("b", "Sáu"))],
+  [
+    "6 across paragraphs after a space",
+    docOf(block("a", "gặp ông "), block("b", "Sáu")),
+  ],
+  ["15 across a line break", docOf(block("a", "ông", SOFT_BREAK, "Sáu"))],
+  [
+    "15 across a line break after a space",
+    docOf(block("a", "ông ", SOFT_BREAK, "Sáu")),
+  ],
+  [
+    "15 across a scene break",
+    docOf(block("a", "ông"), { type: "sceneBreak" }, block("b", "Sáu")),
+  ],
+  [
+    "15 across a scene break after a space",
+    docOf(block("a", "ông "), { type: "sceneBreak" }, block("b", "Sáu")),
+  ],
+]) {
+  test(`P-B74 case ${name} finds nothing`, async ({ page }) => {
+    await mountEditor(page, content);
+    await search(page, "ông Sáu");
+    expect((await position(page)).count).toBe("0/0");
+    // Chữ sau điểm ngắt vẫn tìm được đúng chỗ.
+    await search(page, "sáu");
+    await expect(page.locator(".find-current")).toHaveText("Sáu");
+  });
+}
+
+for (const [before, after] of [
+  ["aaa", "aaaaaa"],
+  ["a-a-a", "aa-aa-aa"],
+]) {
+  test(`P-B74 case 7 replaces every match of ${before} once and undoes in one step`, async ({
+    page,
+  }) => {
+    await mountEditor(page, docOf(block("a", before)));
+    await search(page, "a");
+    expect(await finder(page, "replaceAll", "aa")).toBe(3);
+    expect(await getText(page)).toBe(after);
+    expect(blockIds(await getContent(page))).toEqual(["a"]);
+    await page.keyboard.press("Control+z");
+    expect(await getText(page)).toBe(before);
+  });
+}
+
+test("P-B74 cases 10 and 11 keep the same match while the text changes", async ({
+  page,
+}) => {
+  await mountEditor(
+    page,
+    docOf(block("a", "Mở đầu."), block("b", "x1 x2 x3 x4")),
+  );
+  await placeCaret(page, 1);
+  await search(page, "x");
+  await finder(page, "next");
+  await finder(page, "next");
+  const third = await position(page);
+  expect(third.count).toBe("3/4");
+
+  await prependParagraph(page, "Gió.");
+  expect(await position(page)).toEqual({ count: "3/4", at: third.at + 6 });
+  await prependParagraph(page, "x.");
+  expect(await position(page)).toEqual({ count: "4/5", at: third.at + 10 });
+  await page.keyboard.press("Control+z");
+
+  const now = await position(page);
+  await page.evaluate(
+    (at) =>
+      window.docEditor.editor.commands.deleteRange({ from: at, to: at + 3 }),
+    now.at,
+  );
+  // Chỗ kế trượt về đúng vị trí chỗ vừa xóa.
+  expect((await position(page)).at).toBe(now.at);
+  expect((await position(page)).count).toMatch(/^3\/3$/);
+  await expect(page.locator(".find-current")).toHaveText("x");
+  expect((await getText(page)).endsWith("x1 x2 x4")).toBe(true);
+});
+
+test("P-B74 steps through matches in both directions and wraps", async ({
+  page,
+}) => {
+  await mountEditor(page, docOf(block("a", "x x x")));
+  await placeCaret(page, 2);
+  expect(await finder(page, "start")).toBe("");
+  await search(page, "x");
+  expect(await position(page)).toEqual({ count: "2/3", at: 3 });
+  await finder(page, "next");
+  await finder(page, "next");
+  expect(await position(page)).toEqual({ count: "1/3", at: 1 });
+  await finder(page, "previous");
+  expect(await position(page)).toEqual({ count: "3/3", at: 5 });
+  // Thay một chỗ thì sang chỗ kế, không dừng trong chữ vừa thay.
+  await finder(page, "next");
+  await finder(page, "replaceCurrent", "xx");
+  expect(await position(page)).toEqual({ count: "3/4", at: 4 });
+});
+
+test("P-B74 case 12 a replace command leaves a read-only doc unchanged", async ({
+  page,
+}) => {
+  const content = docOf(block("a", "ông Sáu"));
+  await mountEditor(page, content);
+  await page.evaluate(() => window.docEditor.editor.setEditable(false));
+  await search(page, "sáu");
+  expect((await position(page)).count).toBe("1/1");
+  expect(await finder(page, "replaceCurrent", "Bảy")).toBe(0);
+  expect(await finder(page, "replaceAll", "Bảy")).toBe(0);
+  expect(await getContent(page)).toEqual(content);
+});
+
+test("P-B74 case 13 an empty replacement deletes the match and keeps the paragraph", async ({
+  page,
+}) => {
+  await mountEditor(page, docOf(block("a", "Sáu"), block("b", "x")));
+  await placeCaret(page, 1);
+  await search(page, "Sáu");
+  expect(await finder(page, "replaceCurrent", "")).toBe(1);
+  expect(blockIds(await getContent(page))).toEqual(["a", "b"]);
+  expect(await getText(page)).toBe("\nx");
+});
+
+test("P-B74 refuses a replacement with a control character or a lone surrogate", async ({
+  page,
+}) => {
+  const content = docOf(block("a", "Sáu"));
+  await mountEditor(page, content);
+  await search(page, "Sáu");
+  // Tạo ký tự trong trang: surrogate lẻ không đi qua được lớp truyền của bộ thử.
+  const counts = await page.evaluate(() =>
+    ["a\u0000", String.fromCharCode(0xd83d), "a\nb"].map((text) =>
+      window.docEditor.find.replaceAll(text),
+    ),
+  );
+  expect(counts).toEqual([0, 0, 0]);
+  expect(await getContent(page)).toEqual(content);
+});
+
+test("P-B74 case 16 composing in the writing area freezes the count and blocks replacing", async ({
+  page,
+}) => {
+  await mountEditor(page, docOf(block("a", "sau sau "), block("b", "sau")));
+  await search(page, "sau");
+  await placeCaret(page, 9);
+  const client = await page.context().newCDPSession(page);
+  for (const text of ["s", "sa", "sau"]) {
+    await client.send("Input.imeSetComposition", {
+      text,
+      selectionStart: text.length,
+      selectionEnd: text.length,
+    });
+    expect((await position(page)).count).toMatch(/\/3$/);
+  }
+  await expect.poll(() => getText(page)).toBe("sau sau sau\nsau");
+  expect(await finder(page, "replaceAll", "x")).toBe(0);
+  expect(await finder(page, "replaceCurrent", "x")).toBe(0);
+  expect(await getText(page)).toBe("sau sau sau\nsau");
+  await client.send("Input.insertText", { text: "sau" });
+  await expect.poll(async () => (await position(page)).count).toMatch(/\/4$/);
+  expect(await finder(page, "replaceAll", "x")).toBe(4);
+});
+
+test("P-B74 case 18 typing next to a match and replacing are separate undo steps", async ({
+  page,
+}) => {
+  await mountEditor(page, docOf(block("a", "a-a-a")));
+  await search(page, "a");
+  await placeCaret(page, 6);
+  // Chữ gõ sát chỗ khớp cuối: gõ xa chỗ khớp thì lịch sử tự tách nhóm, không thử được gì.
+  await page.keyboard.insertText("!");
+  await finder(page, "replaceAll", "aa");
+  await page.keyboard.insertText("?");
+  expect(await getText(page)).toBe("aa-aa-aa!?");
+  await page.keyboard.press("Control+z");
+  expect(await getText(page)).toBe("aa-aa-aa!");
+  await page.keyboard.press("Control+z");
+  expect(await getText(page)).toBe("a-a-a!");
+  await page.keyboard.press("Control+z");
+  expect(await getText(page)).toBe("a-a-a");
+});
+
+test("P-B74 typing right after a replaced match is its own undo step", async ({
+  page,
+}) => {
+  await mountEditor(page, docOf(block("a", "a-a-a")));
+  await search(page, "a");
+  await placeCaret(page, 6);
+  await finder(page, "replaceAll", "aa");
+  await page.keyboard.insertText("?");
+  expect(await getText(page)).toBe("aa-aa-aa?");
+  await page.keyboard.press("Control+z");
+  expect(await getText(page)).toBe("aa-aa-aa");
+  await page.keyboard.press("Control+z");
+  expect(await getText(page)).toBe("a-a-a");
+});
+
+test("P-B74 case 19 the activity mark follows the replacement, not the last key", async ({
+  page,
+}) => {
+  await mountEditor(page, docOf(block("a", "Ông Sáu gặp Ông Sáu xy")));
+  await placeCaret(page, 23);
+  await page.keyboard.press("Backspace");
+  await placeCaret(page, 1);
+  await search(page, "ông sáu");
+  await finder(page, "replaceCurrent", "ông Bảy rồi");
+  await finder(page, "replaceCurrent", "");
+  expect(
+    await page.evaluate(() =>
+      window.marks.map(({ kind, added, removed }) => [kind, added, removed]),
+    ),
+  ).toEqual([
+    ["delete", 0, 0],
+    ["typing", 1, 0],
+    ["delete", 0, 2],
+  ]);
+});
+
+// Phần dưới chạy trên màn Soạn thảo thật với bộ lệnh mẫu.
+const writing = (page) => page.getByRole("textbox", { name: "Vùng viết" });
+const bar = (page) => page.getByRole("search");
+const findCount = (page) => bar(page).getByRole("status");
+const findInput = (page) =>
+  page.getByRole("textbox", { name: "Tìm trong tài liệu" });
+const replaceInput = (page) => page.getByRole("textbox", { name: "Thay bằng" });
+const barButton = (page, name) =>
+  bar(page).getByRole("button", { name, exact: true });
+const writingText = (page) =>
+  writing(page).evaluate((dom) => dom.editor.getText({ blockSeparator: "\n" }));
+const writingContent = (page) =>
+  writing(page).evaluate((dom) => dom.editor.getJSON());
+// Lệnh focus của Tiptap chạy ở khung hình kế: chờ focus rồi mới gõ.
+async function select(page, from, to = from) {
+  await writing(page).evaluate(
+    (dom, range) => dom.editor.chain().focus().setTextSelection(range).run(),
+    { from, to },
+  );
+  await expect(writing(page)).toBeFocused();
+}
+const saved = (page) => page.getByText("Đã lưu", { exact: true });
+const GOAL = docOf(
+  block("a", "Ông Sáu ra bến."),
+  block("b", "Gặp ông Sáu. Ông Sáu cười."),
+  block("c", "Ông Sáu về."),
+);
+
+async function openChapter(page, content) {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Truyện mới" }).click();
+  await page.getByRole("button", { name: "Chương mới" }).click();
+  await expect(writing(page)).toBeFocused();
+  await writing(page).evaluate(
+    (dom, next) => dom.editor.commands.setContent(next, { emitUpdate: true }),
+    content,
+  );
+  await select(page, 1);
+}
+
+test("P-B74 goal: find, step, replace all after confirming, undo once", async ({
+  page,
+}) => {
+  await openChapter(page, GOAL);
+  await page.keyboard.press("Control+h");
+  await expect(findInput(page)).toBeFocused();
+  await expect(findCount(page)).toHaveText("Nhập chữ cần tìm");
+  await page.keyboard.type("ông tư");
+  await expect(findCount(page)).toHaveText(/^Không có kết quả trong .+/);
+  await findInput(page).fill("ông sáu");
+  await expect(findCount(page)).toHaveText(/^1 \/ 4 kết quả trong .+/);
+  await page.keyboard.press("Enter");
+  await expect(findCount(page)).toHaveText(/^2 \/ 4 /);
+  await expect(page.locator(".find-current")).toHaveText("ông Sáu");
+  await page.keyboard.press("Shift+Enter");
+  await expect(findCount(page)).toHaveText(/^1 \/ 4 /);
+
+  await replaceInput(page).fill("ông Bảy");
+  await barButton(page, "Thay tất cả…").click();
+  const dialog = page.getByRole("dialog", { name: "Thay tất cả?" });
+  await expect(dialog).toContainText("Thay 4 chỗ «ông sáu»");
+  await expect(dialog).toContainText("3 chỗ khác hoa thường");
+  await dialog.getByRole("button", { name: "Thay tất cả" }).click();
+  await expect(dialog).toBeHidden();
+  expect(await writingText(page)).toBe(
+    "ông Bảy ra bến.\nGặp ông Bảy. ông Bảy cười.\nông Bảy về.",
+  );
+  await expect(bar(page)).toBeVisible();
+  await expect(writing(page)).toBeFocused();
+  await page.keyboard.press("Control+z");
+  expect(await writingContent(page)).toEqual(GOAL);
+});
+
+test("P-B74 cancelling the confirmation changes nothing and keeps the bar", async ({
+  page,
+}) => {
+  await openChapter(page, GOAL);
+  await page.keyboard.press("Control+h");
+  await findInput(page).fill("sáu");
+  await barButton(page, "Thay tất cả…").click();
+  await expect(page.getByRole("dialog")).toContainText("Xóa 4 chỗ «sáu»");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(bar(page)).toBeVisible();
+  await expect(barButton(page, "Thay tất cả…")).toBeFocused();
+  expect(await writingContent(page)).toEqual(GOAL);
+});
+
+test("P-B74 case 9 the Enter that commits a composed query does not step", async ({
+  page,
+}) => {
+  await openChapter(page, docOf(block("a", "sau sau s sau")));
+  await page.keyboard.press("Control+h");
+  await replaceInput(page).fill("x");
+  await findInput(page).focus();
+  const client = await page.context().newCDPSession(page);
+  for (const text of ["s", "sa", "sau"]) {
+    await client.send("Input.imeSetComposition", {
+      text,
+      selectionStart: text.length,
+      selectionEnd: text.length,
+    });
+    await expect(findInput(page)).toHaveValue(text);
+    await expect(findCount(page)).toHaveText("Nhập chữ cần tìm");
+  }
+  // Phím Enter chốt chữ: Chromium báo keyCode 229 khi bộ gõ đang giữ phím.
+  await client.send("Input.dispatchKeyEvent", {
+    type: "rawKeyDown",
+    key: "Enter",
+    code: "Enter",
+    windowsVirtualKeyCode: 229,
+  });
+  await client.send("Input.insertText", { text: "sau" });
+  await expect(findCount(page)).toHaveText(/^1 \/ 3 /);
+  await page.keyboard.press("Enter");
+  await expect(findCount(page)).toHaveText(/^2 \/ 3 /);
+});
+
+for (const name of ["Tìm trong tài liệu", "Thay bằng"]) {
+  test(`P-B74 case 9 nothing is replaced while composing in «${name}»`, async ({
+    page,
+  }) => {
+    await openChapter(page, docOf(block("a", "sau sau")));
+    await page.keyboard.press("Control+h");
+    await findInput(page).fill("sau");
+    await replaceInput(page).fill("x");
+    const field = page.getByRole("textbox", { name });
+    await field.focus();
+    const client = await page.context().newCDPSession(page);
+    await client.send("Input.imeSetComposition", {
+      text: "o",
+      selectionStart: 1,
+      selectionEnd: 1,
+    });
+    // Bấm bằng mã để focus ở lại ô, bộ gõ còn đang ghép.
+    await barButton(page, "Thay").evaluate((button) => button.click());
+    expect(await writingText(page)).toBe("sau sau");
+    await client.send("Input.insertText", { text: "" });
+    await field.fill(name === "Thay bằng" ? "x" : "sau");
+    await barButton(page, "Thay").click();
+    expect(await writingText(page)).toBe("x sau");
+  });
+}
+
+test("P-B74 case 12 a read-only chapter can be searched but offers no replacing", async ({
+  page,
+}) => {
+  await openChapter(page, GOAL);
+  await expect(saved(page)).toBeVisible();
+  // Đặt tên Chương để kiểm tên đích ở ô đếm (ED-04); đặt lúc trang mới mở vì trang cũ còn ghi khi rời.
+  await page.addInitScript(() => {
+    const state = JSON.parse(sessionStorage.getItem("lilikan.sample"));
+    for (const chapter of state.chapters) chapter.title = "Cầu Bến Gió";
+    sessionStorage.setItem("lilikan.sample", JSON.stringify(state));
+  });
+  // Mở lại đúng Chương đó với quyền chỉ đọc do bộ lệnh mẫu trả.
+  await page.route("**/sample-commands.ts*", async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    expect(body).toContain("can_edit: true");
+    await route.fulfill({
+      response,
+      body: body.replace("can_edit: true", "can_edit: false"),
+    });
+  });
+  await page.reload();
+  await expect(page.getByText("chỉ để đọc")).toBeVisible();
+  await page.keyboard.press("Control+h");
+  await findInput(page).fill("ông sáu");
+  await expect(findCount(page)).toHaveText("1 / 4 kết quả trong Cầu Bến Gió");
+  await expect(replaceInput(page)).toHaveCount(0);
+  await expect(bar(page).getByRole("button", { name: /^Thay/ })).toHaveCount(0);
+  await page.keyboard.press("Enter");
+  await expect(findCount(page)).toHaveText(/^2 \/ 4 /);
+  await page.keyboard.press("Escape");
+  await expect(bar(page)).toHaveCount(0);
+  expect(await writingContent(page)).toEqual(GOAL);
+});
+
+test("P-B74 case 14 autosave keeps the confirmation open and the replacement is saved and reopened", async ({
+  page,
+}) => {
+  await openChapter(page, GOAL);
+  await page.keyboard.press("Control+h");
+  await findInput(page).fill("ông sáu");
+  await replaceInput(page).fill("ông Bảy");
+  await select(page, 1);
+  await page.keyboard.insertText("A ");
+  await expect(page.getByText("Đang chờ lưu")).toBeVisible();
+  await barButton(page, "Thay tất cả…").click();
+  const dialog = page.getByRole("dialog", { name: "Thay tất cả?" });
+  await expect(dialog).toBeVisible();
+  await expect(page.getByText("Đã lưu", { exact: true })).toBeAttached();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Thay tất cả" }).click();
+  const expected = docOf(
+    block("a", "A ông Bảy ra bến."),
+    block("b", "Gặp ông Bảy. ông Bảy cười."),
+    block("c", "ông Bảy về."),
+  );
+  expect(await writingContent(page)).toEqual(expected);
+  await expect(page.getByText("Đang chờ lưu")).toBeVisible();
+  await expect(saved(page)).toBeVisible();
+  // Mở lại khi thanh còn đang tô: kho không được giữ dấu vết nào.
+  await page.reload();
+  await expect(writing(page)).toBeVisible();
+  expect(await writingContent(page)).toEqual(expected);
+  await expect(page.locator(".find-hit")).toHaveCount(0);
+});
+
+test("P-B74 case 18 undo from the page after confirming keeps the letter typed just before", async ({
+  page,
+}) => {
+  await openChapter(page, docOf(block("a", "a-a-a")));
+  await page.keyboard.press("Control+h");
+  await findInput(page).fill("a");
+  await replaceInput(page).fill("aa");
+  await select(page, 6);
+  await page.keyboard.insertText("!");
+  await barButton(page, "Thay tất cả…").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Thay tất cả" })
+    .click();
+  await expect(writing(page)).toBeFocused();
+  expect(await writingText(page)).toBe("aa-aa-aa!");
+  await page.keyboard.press("Control+z");
+  expect(await writingText(page)).toBe("a-a-a!");
+});
+
+test("P-B74 replacing one keeps focus on the button and its Ctrl+Z undoes the text", async ({
+  page,
+}) => {
+  await openChapter(page, GOAL);
+  await page.keyboard.press("Control+h");
+  await findInput(page).fill("ông sáu");
+  await replaceInput(page).fill("ông Bảy");
+  await barButton(page, "Thay").click();
+  await expect(barButton(page, "Thay")).toBeFocused();
+  await expect(findCount(page)).toHaveText(/^1 \/ 3 /);
+  await page.keyboard.press("Control+z");
+  expect(await writingContent(page)).toEqual(GOAL);
+  await expect(barButton(page, "Thay")).toBeFocused();
+  // Trong ô chữ thì Ctrl+Z là của ô, bản văn giữ nguyên lượt thay.
+  await barButton(page, "Thay").click();
+  const replaced = await writingContent(page);
+  await replaceInput(page).focus();
+  await page.keyboard.press("Control+z");
+  expect(await writingContent(page)).toEqual(replaced);
+});
+
+test("P-B74 case 20 seeds the query from the selection and Esc returns to the match", async ({
+  page,
+}) => {
+  await openChapter(page, GOAL);
+  // «Sáu» thứ ba: đoạn b bắt đầu ở 18, «Gặp ông Sáu. Ông » dài 17.
+  await select(page, 35, 38);
+  await page.keyboard.press("Control+f");
+  await expect(findInput(page)).toHaveValue("Sáu");
+  await expect(findCount(page)).toHaveText(/^3 \/ 4 /);
+  await expect(replaceInput(page)).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(bar(page)).toHaveCount(0);
+  await expect(page.locator(".find-hit")).toHaveCount(0);
+  await expect(writing(page)).toBeFocused();
+  expect(
+    await writing(page).evaluate((dom) => {
+      const { from, to } = dom.editor.state.selection;
+      return [from, to];
+    }),
+  ).toEqual([35, 35]);
+
+  await select(page, 5, 25);
+  await page.keyboard.press("Control+f");
+  await expect(findInput(page)).toHaveValue("");
+  await expect(findCount(page)).toHaveText("Nhập chữ cần tìm");
+});
+
+test("P-B74 match case is a checkable menu item and Alt+C", async ({
+  page,
+}) => {
+  await openChapter(page, GOAL);
+  await page.keyboard.press("Control+f");
+  await page.keyboard.type("ông Sáu");
+  await expect(findCount(page)).toHaveText(/ \/ 4 /);
+  await barButton(page, "Tùy chọn tìm").click();
+  const item = page.getByRole("menuitemcheckbox", {
+    name: /Phân biệt hoa thường/,
+  });
+  await expect(item).toBeFocused();
+  await expect(item).toHaveAttribute("aria-checked", "false");
+  await page.keyboard.press("Enter");
+  await expect(findCount(page)).toHaveText(/^1 \/ 1 /);
+  await bar(page)
+    .getByRole("button", { name: /^Tùy chọn tìm/ })
+    .click();
+  await expect(item).toHaveAttribute("aria-checked", "true");
+  // Esc đóng menu, chưa đóng thanh.
+  await page.keyboard.press("Escape");
+  await expect(item).toBeHidden();
+  await expect(bar(page)).toBeVisible();
+  await page.keyboard.press("Alt+c");
+  await expect(findCount(page)).toHaveText(/ \/ 4 /);
+});
+
+for (const width of [1280, 480]) {
+  test(`P-B74 the bar keeps its sizes, stays inside and never covers the match at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 600 });
+    const lines = Array.from({ length: 60 }, (_, index) =>
+      block(`p${index}`, index % 20 === 0 ? "Ông Sáu" : "Gió chướng về."),
+    );
+    await openChapter(page, docOf(...lines));
+    await page.keyboard.press("Control+h");
+    await findInput(page).fill("ông sáu");
+    const box = async (locator) => await locator.boundingBox();
+    expect((await box(findInput(page))).width).toBe(240);
+    expect((await box(replaceInput(page))).width).toBe(192);
+    for (let step = 0; step < 4; step += 1) {
+      const frame = await box(bar(page));
+      const hit = await box(page.locator(".find-current"));
+      expect(frame.y).toBeGreaterThanOrEqual(0);
+      expect(hit.y).toBeGreaterThanOrEqual(frame.y + frame.height);
+      expect(hit.y + hit.height).toBeLessThanOrEqual(600);
+      await page.keyboard.press("Enter");
+    }
+    const frame = await box(bar(page));
+    const parts = await bar(page)
+      .locator("input, button, [role=status]")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => node.getBoundingClientRect().toJSON()),
+      );
+    for (const [index, part] of parts.entries()) {
+      expect(part.left).toBeGreaterThanOrEqual(frame.x);
+      expect(part.right).toBeLessThanOrEqual(frame.x + frame.width);
+      for (const other of parts.slice(index + 1))
+        expect(
+          part.right <= other.left ||
+            other.right <= part.left ||
+            part.bottom <= other.top ||
+            other.bottom <= part.top,
+        ).toBe(true);
+    }
+  });
+}
