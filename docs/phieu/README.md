@@ -139,6 +139,31 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md) | Tạo nháp và danh sách bản thảo | B | Đợt 3 (3e) | M | Thường | UI/UX | P-A51, P-B57 |
 | [P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md) | Đưa bản thảo vào Truyện và Tạo Chương từ bản thảo | B | Đợt 3 (3e) | M | Thường | UI/UX | P-A52, P-B59 |
 | [P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md) | Sao lưu tự động khi rời phiên viết và tạo bù khi mở kho | B | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N1), UI/UX | P-A53, P-B28 |
+| [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) | Quy ước đăng ký màn và chữ theo mô-đun | B | Đợt 3 (3f) | M | Thường | UI/UX | — |
+| [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) | Soạn thảo: thanh tab và bố cục khung | B | Đợt 3 (3f) | M | Thường | UI/UX | — |
+| [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md) | Soạn thảo: cột công cụ và bảng Ghi chú | B | Đợt 3 (3f) | M | Thường | UI/UX | — |
+| [P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md) | Wiki: danh sách và trang hồ sơ | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B66](P-B66-wiki-tao-va-soan-ho-so.md) | Wiki: tạo và soạn hồ sơ | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md) | Wiki: đổi tên, gộp và lưu trữ hồ sơ đang dùng | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B68](P-B68-trang-y-tuong.md) | Trang Ý tưởng | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B69](P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md) | Ghi ý nhanh, Duyệt nhanh và Ý tưởng cạnh bản văn | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B70](P-B70-tab-timeline-va-cot-arc.md) | Tab Timeline và cột Arc | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md) | Cảnh ở nơi đang viết và Timeline độc lập | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B72](P-B72-hanh-trinh-viet.md) | Hành trình viết | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B73](P-B73-trang-tien-do-va-ghi-lan-dang.md) | Trang Tiến độ và Ghi lần đăng | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B74](P-B74-tim-va-thay-trong-chuong.md) | Tìm và thay trong Chương đang viết | B | Đợt 3 (3f) | M | Cơ chế | UI/UX, Cơ chế (N3) | P-B04, P-B25 |
+| [P-B75](P-B75-thanh-dinh-dang-va-chen-ky-hieu.md) | Thanh định dạng và chèn ký hiệu | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B04, P-B25 |
+| [P-B76](P-B76-viet-tiep-va-thanh-trang-thai.md) | Thẻ Viết tiếp và thanh trạng thái | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B77](P-B77-cai-dat-giao-dien-phim-tat-tro-giup.md) | Cài đặt: giao diện, phím tắt và trợ giúp | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B78](P-B78-cai-dat-soan-thao-va-mac-dinh-truyen-moi.md) | Cài đặt soạn thảo và mặc định cho Truyện mới | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md) | Dời, gom Chương và thứ tự kể | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B80](P-B80-luu-tru-xoa-khoi-phuc.md) | Lưu trữ, xóa và khôi phục | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md) | Cần xử lý và gắn lại đoạn | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B82](P-B82-cot-phien-ban-va-so-sanh.md) | Cột Phiên bản, so sánh và đặt bản chính | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B83](P-B83-bang-lenh-va-mo-nhanh.md) | Bảng lệnh và Mở nhanh | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B84](P-B84-bo-cong-cu-cua-truyen.md) | Bộ công cụ của Truyện | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md) | Màn nhập gói và xuất Markdown | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md) | Đối chiếu bản dịch ở khung Phụ | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
 | [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | S | — | — | — |
 | [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | M | — | — | P-A02 |
 | [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | — | — | P-A01 |
