@@ -108,3 +108,33 @@ Nơi lưu đã chọn. Tác giả viết Chương 12 rồi về trang Truyện: 
 Chọn nơi lưu mặc định; sao lưu Toàn Thư viện tự động; nhắc theo lịch; trạng thái sao lưu ở thanh trạng thái (app chưa có thanh này).
 
 ## Bàn giao
+
+**Dừng 22/12, chưa viết mã.** Phiên 1 dừng ở mốc 150k token (phien-code.md §3): đo được trên 200k ngay sau khi đọc. Đã đọc 15/15 mục, chưa có câu hỏi cho TL.
+
+**Để phiên sau không vượt mốc:** không đọc lại báo cáo mô phỏng #595; đọc phiếu, mục này, rồi từng đoạn mã khi sửa tới.
+
+**Thiết kế đã chọn, chưa kiểm bằng mã**
+
+- `src-tauri/src/backup/automatic.rs` (mới): trạng thái nằm trong `Session`, gồm Doc đã lưu `session_end`, cờ đã tạo bù, `op_id` kèm kết quả, hàng phạm vi, cờ hủy, các phạm vi lỗi kèm mã lỗi. Mỗi phiên kho một worker, xong phạm vi này mới gọi `Backup::run` cho phạm vi kế.
+- Lượt tự động không vào bảng `Jobs`, nên đổi kho chỉ hủy đúng nó (ca 20). `keep_session` và `close_vault` đặt cờ hủy, không chờ.
+- `ed_doc_save` chỉ nhớ `DocTarget`, kể cả khi revision không đổi: lượt tự lưu có thể đã ghi hết trước lượt `session_end`. Phạm vi suy bằng `doc_scope` lúc nhận `left_studio`.
+- Khóa giữ `op_id` tách khỏi khóa mà `ed_doc_save` dùng, để lượt đọc `automatic_scopes()` không chặn lưu.
+- Chưa có nơi lưu hoặc mất thư mục kho thì `opened` không chạy và không dùng mất cờ tạo bù.
+- `with_backup_request` nhận thêm chính sách; hiện ghi cứng `Manual`.
+
+**Hai chỗ dễ sót**
+
+- Ca 8: nơi lưu mất thì chính `vault_backup_list` trả lỗi, và Cài đặt đọc mọi phạm vi bằng một `Promise.all` nên bật hộp thoại. Adapter cần trả `failed` cho phạm vi đã lỗi, `pending` cho phạm vi khác, khi mã lỗi trùng lỗi đã nhớ và đích là nơi lưu hiện hành.
+- Đổi nơi lưu đi qua cả `cfg_local_set` lẫn hộp chọn của `vault_backup_now`; xóa lỗi đã nhớ ở cả hai.
+
+**Giao diện**
+
+- `App.svelte` `show()`: nhớ đã rời Studio, gửi `left_studio` khi tới tuyến ngoài Studio, Cài đặt, Tìm kiếm.
+- Gửi `opened` ở `libraryReady` và ở `StudioPage` cạnh mốc `resume_editable`; bỏ kết quả về muộn khi đặt dòng nhắc.
+- `shell.vault.missing_hint` dùng ở hai nơi: `VaultGate` và `SettingsPage`.
+
+**Môi trường:** `setup_env.sh` hỏng ở bước tải Chromium (`cdn.playwright.dev` bị chặn, 403); dùng `/opt/pw-browsers/chromium`. Bộ kiểm mã chưa chạy.
+
+**Đọc ngoài mục lục:** `App.svelte`, `StudioPage.svelte`, `backup.rs`, `configuration.rs`, `tests.rs`, `tests/package_jobs/`, `app/src/lib/bridge/`.
+
+**Tiêu hao:** 1 phiên, ngữ cảnh cao nhất trên 200k token; không đo được % hạn mức.
