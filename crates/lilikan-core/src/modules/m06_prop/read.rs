@@ -26,7 +26,7 @@ pub(super) fn read_one(c: &Connection, ctx: ContextId, id: Uuid) -> Result<Propo
         .ok_or_else(|| AppError::new("notfound.object"))?;
     p.answers = c
         .prepare_cached(
-            "SELECT answer_id, answer_text, answer_version, is_final
+            "SELECT answer_id, answer_text, answer_version, is_final, answer_profile_id
              FROM prop_answers a
              WHERE context_id=?1
              AND proposition_id=?2
@@ -44,6 +44,7 @@ pub(super) fn read_one(c: &Connection, ctx: ContextId, id: Uuid) -> Result<Propo
                 text: r.get(1)?,
                 version: r.get(2)?,
                 is_final: r.get(3)?,
+                profile: r.get::<_, Option<[u8; 16]>>(4)?.map(Uuid::from_bytes),
             })
         })?
         .collect::<Result<_, _>>()?;
