@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md); Thư viện › Ảnh, chân dung Wiki và ảnh trong bản văn (phiếu sau dùng lại); `lenh_nen_v0.toml` (ba lệnh `lib_image_*`).
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25: đổi ảnh bìa lấy từ thư viện ảnh hoặc từ máy. Kho đã có bảng `asset_items`, `asset_versions` và hàm byte của P-A06, nhưng chưa có ca dùng nào tạo mục Ảnh ngoài đường nhập gói.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** dang_lam · **Nhận** linhLan22
 - **Cần có trước** — ([P-A06](P-A06-viec-nen-va-anh.md), [P-A24](P-A24-sieu-du-lieu-phien-ban-anh.md) đã gộp); **Mở khóa** [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md)
 
 ## Mục lục đọc
