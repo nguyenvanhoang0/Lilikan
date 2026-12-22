@@ -565,34 +565,62 @@ test("B57-9 the pencil and focus ring are visible in every theme and in forced c
   await page.keyboard.press("Tab");
   const button = pencil(page, STORY.title);
   await expect(button).toBeFocused();
+  // Tương phản với nền trang theo WCAG; nền là màu của `<html>` hoặc của vùng chứa gần nhất có tô màu.
   const look = () =>
     button.evaluate((element) => {
+      const channels = (color) => color.match(/[\d.]+/g).map(Number);
+      const luminance = (color) => {
+        const [r, g, b] = channels(color)
+          .slice(0, 3)
+          .map((value) => value / 255)
+          .map((value) =>
+            value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4,
+          );
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      let painted = element;
+      while (
+        painted.parentElement !== null &&
+        channels(getComputedStyle(painted).backgroundColor)[3] === 0
+      )
+        painted = painted.parentElement;
+      const background = getComputedStyle(painted).backgroundColor;
+      const contrast = (color) => {
+        const [light, dark] = [luminance(color), luminance(background)].sort(
+          (left, right) => right - left,
+        );
+        return (light + 0.05) / (dark + 0.05);
+      };
       const style = getComputedStyle(element);
       return {
+        background,
         opacity: style.opacity,
-        color: style.color,
-        outlineStyle: style.outlineStyle,
-        outlineWidth: Number.parseFloat(style.outlineWidth),
-        outlineColor: style.outlineColor,
-        background: getComputedStyle(document.body).backgroundColor,
+        pencil: contrast(style.color),
+        ring: contrast(style.outlineColor),
+        ringStyle: style.outlineStyle,
+        ringWidth: Number.parseFloat(style.outlineWidth),
       };
     });
+  async function expectVisible(name) {
+    await expect.poll(async () => (await look()).opacity, name).toBe("1");
+    const seen = await look();
+    expect(seen.pencil, name).toBeGreaterThanOrEqual(3);
+    expect(seen.ring, name).toBeGreaterThanOrEqual(3);
+    expect(seen.ringStyle, name).toBe("solid");
+    expect(seen.ringWidth, name).toBeGreaterThanOrEqual(2);
+    return seen.background;
+  }
+  const backgrounds = new Set();
   for (const theme of ["sys", "giay_am", "nga", "dong_co", "dark"]) {
     await page.evaluate((value) => {
       document.documentElement.dataset.chuDe = value;
     }, theme);
-    await expect.poll(async () => (await look()).opacity).toBe("1");
-    const seen = await look();
-    expect(seen.outlineStyle, theme).toBe("solid");
-    expect(seen.outlineWidth, theme).toBeGreaterThanOrEqual(2);
-    expect(seen.color, theme).not.toBe(seen.background);
-    expect(seen.outlineColor, theme).not.toBe(seen.background);
+    backgrounds.add(await expectVisible(theme));
   }
+  // Mỗi chủ đề có nền riêng: ca này thật sự đã đổi chủ đề.
+  expect(backgrounds.size).toBe(5);
   await page.emulateMedia({ forcedColors: "active" });
-  const forced = await look();
-  expect(forced.opacity).toBe("1");
-  expect(forced.outlineStyle).toBe("solid");
-  expect(forced.color).not.toBe(forced.background);
+  await expectVisible("forced colors");
   await page.keyboard.press("Enter");
   await expect(field(page)).toHaveCSS("outline-style", "solid");
 });

@@ -37,12 +37,14 @@
 <div class="titles">
   <EditableTitle
     size="page"
+    tag="p"
     value={title}
     untitled={t("ui.basic.editable_title.sample_untitled")}
     onsave={save((next: string) => (title = next))}
   />
   <EditableTitle
     size="heading"
+    tag="p"
     value={empty}
     untitled={t("ui.basic.editable_title.sample_untitled")}
     onsave={save((next: string) => (empty = next))}
@@ -63,6 +65,7 @@
   </EditableTitle>
   <EditableTitle
     size="heading"
+    tag="p"
     readOnly
     value={t("ui.basic.editable_title.sample_read_only")}
     untitled={t("ui.basic.editable_title.sample_untitled")}

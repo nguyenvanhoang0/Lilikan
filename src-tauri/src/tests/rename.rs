@@ -21,8 +21,7 @@ impl Opened {
         let app = Harness::with_picker(&root.join("data"), Some(folder));
         app.open_vault();
         let story = app.call("lib_story_create", json!({ "op_id": op() }))["story_id"].clone();
-        let context =
-            app.call("lib_story_get", json!({ "story_id": story }))["context_id"].clone();
+        let context = app.call("lib_story_get", json!({ "story_id": story }))["context_id"].clone();
         let volume = app.call(
             "lib_volume_create",
             json!({ "op_id": op(), "story_id": story }),
@@ -44,7 +43,7 @@ impl Opened {
 
     // Chưa có lệnh tạo Bản thảo (P-B59) nên tạo thẳng qua lõi của phiên đang mở.
     fn draft(&self, title: &str) -> Value {
-        let session = self.app._app.state::<AppState>().session().unwrap();
+        let session = self.app.state().session().unwrap();
         let created = session
             .editor
             .ed_doc_create(EdDocCreateReq {

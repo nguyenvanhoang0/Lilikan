@@ -15,9 +15,11 @@
     untitled: string;
     // Lưu tên mới rồi cập nhật `value`; ném lỗi thì ô còn mở. Gửi lại cùng chữ nhận lại cùng `op_id` (MHT-06).
     onsave: (opId: OpId, title: string) => Promise<unknown>;
-    // `page`, `heading`: tên lớn trong `<h1>`, khác nhau cỡ chữ. `row`: dòng danh sách.
+    // `page`, `heading`: tên lớn, khác nhau cỡ chữ. `row`: dòng danh sách.
     size?: "page" | "heading" | "row";
-    // `id` của `<h1>`, cho `aria-labelledby` ở nơi gọi.
+    // Thẻ bọc tên lớn; trang catalog đã có `<h1>` riêng nên ví dụ dùng `p`.
+    tag?: "h1" | "p";
+    // `id` của thẻ bọc tên lớn, cho `aria-labelledby` ở nơi gọi.
     id?: string;
     // Kho chỉ đọc: tên là chữ thường, không có bút.
     readOnly?: boolean;
@@ -32,6 +34,7 @@
     untitled,
     onsave,
     size = "row",
+    tag = "h1",
     id,
     readOnly = false,
     editing = $bindable(false),
@@ -186,7 +189,7 @@
         {@render children?.()}
       {/if}
     {:else}
-      <h1 {id}>
+      <svelte:element this={tag} {id} class="title">
         {#if editing}
           {@render field()}
         {:else if readOnly}
@@ -201,7 +204,7 @@
             {shown}
           </button>
         {/if}
-      </h1>
+      </svelte:element>
     {/if}
     {#if !editing && !readOnly}
       <button
@@ -257,22 +260,22 @@
     max-inline-size: 100%;
   }
 
-  h1 {
+  .title {
     margin: 0;
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }
 
-  .editing h1 {
+  .editing .title {
     flex: 1 1 auto;
   }
 
-  .page h1 {
+  .page .title {
     font-size: var(--font-size-page-title);
     line-height: var(--line-height-page-title);
   }
 
-  .heading h1 {
+  .heading .title {
     font-size: var(--font-size-heading);
     line-height: var(--line-height-heading);
   }
