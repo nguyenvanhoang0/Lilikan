@@ -228,14 +228,23 @@ pub(super) fn load(tx: &Transaction<'_>, idea: &IdeaRecord) -> Result<(), AppErr
         )?;
     }
     for placement in &idea.placements {
-        tx.execute(
-            "INSERT INTO idea_placements (context_id, idea_id, volume_id) VALUES (?1, ?2, ?3)",
+        let inserted = tx.execute(
+            "INSERT INTO idea_placements (context_id, idea_id, volume_id)
+             SELECT ?1, ?2, ?3
+             WHERE EXISTS (SELECT 1 FROM contexts WHERE context_id = ?1 AND scope_id = ?4)
+               AND EXISTS (SELECT 1 FROM volumes WHERE volume_id = ?3 AND story_id = ?4)",
             params![
                 placement.context_id.as_bytes(),
                 id,
-                placement.volume_id.as_bytes()
+                placement.volume_id.as_bytes(),
+                scope
             ],
         )?;
+        if inserted == 0 {
+            return Err(AppError::new("db.integrity").with_detail(
+                "Idea placement context and volume must belong to the Idea owner scope",
+            ));
+        }
     }
     for usage in &idea.usages {
         tx.execute(

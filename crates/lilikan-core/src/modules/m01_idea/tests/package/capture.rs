@@ -110,6 +110,131 @@ fn story_usage_includes_a_library_idea_without_a_shared_reference() {
     assert_eq!(read_shared_count(&restored, story.0, idea), 0);
 }
 
+// Nghiệm thu P-M32 ca 10: lượt dùng còn gắn kéo theo cả nhóm Lưu trữ của ý.
+#[test]
+fn archived_library_idea_round_trips_with_attached_use_only() {
+    round_trip_archived_library_idea(None);
+}
+
+// Nghiệm thu P-M32 ca 10: lượt đã gỡ cũng giữ nhóm Lưu trữ và mốc gỡ.
+#[test]
+fn archived_library_idea_round_trips_with_detached_use_only() {
+    round_trip_archived_library_idea(Some(101));
+}
+
+fn round_trip_archived_library_idea(detached_at: Option<crate::common::UtcMs>) {
+    use super::super::super::{
+        archive_idea, attach_idea_use, detach_idea_use, idea_target, list_idea_uses, restore_idea,
+        root_context,
+    };
+    use super::super::{create, set_quick};
+    use crate::{
+        common::id::LibraryId,
+        foundation::{
+            n1_vault::archive::ArchiveOperation,
+            n2_library::shared_refs::remove_shared_ref,
+            n3_editor::{DocKind, EdDocCreateReq, create_doc},
+            n6_framework::configuration::ScopeTarget,
+        },
+    };
+
+    let (root, vault, library, story) = fixture();
+    let idea = create(&vault, library, None, "Nội dung đã lưu trữ");
+    let body_doc = vault
+        .read(DbFile::Workspace, |db| {
+            Ok(idea_target(db, idea)?.doc_id.unwrap().0)
+        })
+        .unwrap();
+    let target = vault
+        .write(DbFile::Workspace, |tx| {
+            Ok(create_doc(
+                tx,
+                EdDocCreateReq {
+                    op_id: OpId::new(),
+                    context_id: root_context(tx, story.0)?.unwrap(),
+                    volume_id: None,
+                    title: "Bản thảo của Truyện B".into(),
+                    doc_kind: DocKind::Prose,
+                    language_tag: "vi".into(),
+                },
+            )?
+            .doc_id
+            .0)
+        })
+        .unwrap();
+    let usage = attach_idea_use(&vault, OpId::new(), idea, target, 100).unwrap();
+    assert_eq!(read_shared_count(&vault, story.0, idea), 1);
+    if let Some(now) = detached_at {
+        detach_idea_use(&vault, OpId::new(), usage, now).unwrap();
+    }
+    vault
+        .write(DbFile::Workspace, |tx| remove_shared_ref(tx, story.0, idea))
+        .unwrap();
+    assert_eq!(read_shared_count(&vault, story.0, idea), 0);
+    let archive = ArchiveOperation {
+        op_id: OpId::new(),
+        root_object_id: idea,
+        reason: None,
+        now: 102,
+    };
+    archive_idea(&vault, &archive).unwrap();
+    assert!(read_idea(&vault, idea).unwrap().archived);
+    assert_eq!(
+        vault.read_object(body_doc).unwrap().unwrap().lifecycle,
+        "archived"
+    );
+
+    let path = backup(&vault, &root.0, PackageScope::Story(story.0)).unwrap();
+    let package = open_package(&path, &capture_codecs()).unwrap();
+    let ops: Vec<_> = package
+        .records
+        .iter()
+        .filter(|row| row["kind"] == "archive_op")
+        .collect();
+    assert_eq!(
+        ops.len(),
+        1,
+        "Package must contain the Idea archive operation"
+    );
+    assert_eq!(ops[0]["op_id"], archive.op_id.0.to_string());
+    assert_eq!(ops[0]["root_object_id"], idea.to_string());
+
+    let destination = TempDir::new();
+    let restored = restore(&path, &destination.0).unwrap();
+    let saved = read_idea(&restored, idea).unwrap();
+    assert!(saved.archived);
+    assert_eq!(saved.body, "Nội dung đã lưu trữ");
+    for id in [idea, body_doc] {
+        let object = restored.read_object(id).unwrap().unwrap();
+        assert_eq!(object.lifecycle, "archived");
+        assert_eq!(object.archive_op_id, Some(archive.op_id.0));
+    }
+    let usages = list_idea_uses(&restored, idea).unwrap();
+    assert_eq!(usages.len(), 1);
+    assert_eq!(
+        (usages[0].id, usages[0].target_id, usages[0].detached_utc_ms),
+        (usage, target, detached_at)
+    );
+    assert_eq!(read_shared_count(&restored, story.0, idea), 0);
+
+    set_quick(&restored, ScopeTarget::Library(LibraryId(library)), true);
+    restore_idea(
+        &restored,
+        &ArchiveOperation {
+            op_id: OpId::new(),
+            now: 103,
+            ..archive
+        },
+    )
+    .unwrap();
+    assert!(!read_idea(&restored, idea).unwrap().archived);
+    assert_eq!(
+        restored.read_object(body_doc).unwrap().unwrap().lifecycle,
+        "active"
+    );
+    assert_eq!(read_shared_count(&restored, story.0, idea), 0);
+}
+
 // Nghiệm thu P-M32: sao lưu Toàn Thư viện rồi dựng một Workspace mới.
 #[test]
 fn full_library_package_restores_all_idea_usage_contexts_into_a_new_workspace() {

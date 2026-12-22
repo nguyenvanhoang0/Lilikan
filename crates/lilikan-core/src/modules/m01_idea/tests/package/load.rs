@@ -164,6 +164,68 @@ fn exercise_mismatched_object(wrong_kind: bool) {
     }
 }
 
+// Nghiệm thu P-M32 ca 13: ngữ cảnh đúng vẫn không cho nạp Quyển của Truyện khác.
+#[test]
+fn rejects_placement_with_volume_from_another_story() {
+    exercise_mismatched_placement(false);
+}
+
+// Nghiệm thu P-M32 ca 13: Quyển đúng vẫn không cho nạp ngữ cảnh của Truyện khác.
+#[test]
+fn rejects_placement_with_context_from_another_story() {
+    exercise_mismatched_placement(true);
+}
+
+fn exercise_mismatched_placement(wrong_context: bool) {
+    use super::super::super::root_context;
+    use super::super::create;
+    use crate::{
+        common::id::OpId,
+        foundation::n2_library::{
+            LibStoryCreateReq, LibVolumeCreateReq, lib_story_create, lib_volume_create,
+        },
+    };
+
+    let (_root, vault, _, story) = fixture();
+    let sentinel = create(&vault, story.0, None, "Ý tưởng đã có trong kho");
+    let other = lib_story_create(&vault, LibStoryCreateReq { op_id: OpId::new() }, 7)
+        .unwrap()
+        .story_id;
+    assert_ne!(story, other);
+    let (context_story, volume_story) = if wrong_context {
+        (other, story)
+    } else {
+        (story, other)
+    };
+    let context = vault
+        .read(DbFile::Workspace, |db| root_context(db, context_story.0))
+        .unwrap()
+        .unwrap();
+    let volume = lib_volume_create(
+        &vault,
+        LibVolumeCreateReq {
+            op_id: OpId::new(),
+            story_id: volume_story,
+        },
+        7,
+    )
+    .unwrap()
+    .volume_id;
+    let id = Uuid::new_v4();
+    let mut row = record(id, story.0);
+    row["placements"] = json!([{ "context_id": context, "volume_id": volume }]);
+
+    let error = vault
+        .write(DbFile::Workspace, |tx| {
+            RestoreCodec::load(&IdeaPackageCodec, tx, &[row])
+        })
+        .unwrap_err();
+    assert_eq!(error.code, "db.integrity");
+    assert!(vault.read_object(id).unwrap().is_none());
+    assert_eq!(idea_mark(&vault, id), None);
+    assert!(idea_mark(&vault, sentinel).is_some());
+}
+
 // Nghiệm thu P-M32 ca 6: biên phục hồi ánh xạ lỗi sổ thành lỗi gói và không công bố kho.
 #[test]
 fn mismatched_foundation_object_is_unreadable_at_restore_boundary() {
