@@ -4,7 +4,7 @@
   bàn phím thì focus ở lại nút, trừ lệnh chèn. Chỗ chứa hẹp thì các nút cuối dồn vào ⋯.
 -->
 <script lang="ts">
-  import { onMount, tick } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { t } from "../i18n/translate";
   import { nextIndex } from "../ui/basic/roving";
   import { isComposing } from "../ui/overlay/keyboard";
@@ -78,7 +78,8 @@
       // Gõ chữ thường không đổi trạng thái nút nào: khỏi dựng lại thanh.
       if (keys.some((key) => next[key] !== snapshot[key])) snapshot = next;
     };
-    refresh();
+    // Chỉ đăng ký lại khi đổi trình soạn, không phải mỗi lần trạng thái đổi.
+    untrack(refresh);
     return format.subscribe(refresh);
   });
 
@@ -109,7 +110,11 @@
   onMount(() => {
     if (!bar) return;
     const node = bar;
+    let width = -1;
     const observer = new ResizeObserver(() => {
+      // Chỉ bề rộng quyết định nút nào vừa chỗ; đổi chiều cao thì không đóng menu đang mở.
+      if (node.clientWidth === width) return;
+      width = node.clientWidth;
       const focused = node.contains(node.ownerDocument.activeElement);
       menu = null;
       fit();

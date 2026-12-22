@@ -2473,8 +2473,17 @@ test("P-B75 a partly bold selection counts as not bold and moving the caret upda
   await pressed("true");
   await select(page, 9);
   await pressed("false");
+  // Kiểm vị trí sau từng phím: con trỏ phải tới chỗ mới thì trạng thái nút mới có nghĩa.
+  const caretAtPos = (at) =>
+    expect
+      .poll(() =>
+        writing(page).evaluate((dom) => dom.editor.state.selection.head),
+      )
+      .toBe(at);
   await page.keyboard.press("Home");
+  await caretAtPos(1);
   await page.keyboard.press("ArrowRight");
+  await caretAtPos(2);
   await pressed("true");
 });
 
@@ -2821,7 +2830,14 @@ test("P-B75 a 360 px container keeps one row and the last buttons work from ⋯ 
     expect(box.right).toBeLessThanOrEqual(frame.x + 360);
   }
   await page.getByRole("textbox", { name: "editor" }).click();
-  await page.evaluate(() => window.docEditor.editor.commands.focus("start"));
+  // Lệnh focus của Tiptap chạy ở khung hình kế: chờ xong để nó không lấy lại focus từ ⋯.
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        window.docEditor.editor.commands.focus("start");
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      }),
+  );
   await more.focus();
   await page.keyboard.press("Enter");
   await page.getByRole("menuitem", { name: "Chèn dấu ba chấm" }).focus();
