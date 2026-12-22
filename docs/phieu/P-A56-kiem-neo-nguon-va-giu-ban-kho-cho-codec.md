@@ -13,10 +13,10 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/reader.rs` | dòng 330–400 | 330–400 | 205 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/reader.rs` | dòng 343–413 | 343–413 | 201 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 502–577 | 502–577 | 171 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 191–268 | 191–268 | 237 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 98–118 | 98–118 | 102 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 192–269 | 192–269 | 237 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 98–121 | 98–121 | 125 |
 
 ## Mục tiêu
 
@@ -27,7 +27,7 @@ Gói sửa tay khai phần cảnh dùng lần gắn 99 của một neo chỉ có
 1. **Bộ ba phải có thật.** Codec khai được nơi trong bản ghi giữ (neo, số lần gắn, Doc). N1 so từng bộ với bản ghi `anchor_revision` và Doc trong gói. Thiếu neo, thiếu lần gắn hoặc neo thuộc Doc khác: `io.unreadable`.
 2. **Trước mọi lô ghi.** Phép kiểm chạy khi đọc gói, cho cả xem trước, nhập và phục hồi. Bộ trống thì bỏ qua; chỉ có một phần (neo mà thiếu số lần gắn) là sai.
 3. **Đường dẫn lồng** theo cách viết của P-A46 (`parts[].prose_anchor_id`), nhiều bộ trong một bản ghi.
-4. **Kết quả thật của Doc.** `ImportLoadContext` trả lời «Doc này giữ bản ở kho không» theo kết quả N1 đã áp, kể cả khi quyết định đến từ Chương hoặc Truyện chứa Doc. Doc có ở kho mà không do quyết định giữ thì trả «không».
+4. **Kết quả thật của Doc.** `ImportLoadContext` trả lời «Doc này giữ bản ở kho không» theo kết quả N1 đã áp, kể cả khi quyết định đến từ Chương chứa Doc. Lựa chọn trực tiếp cho Doc ưu tiên hơn Chương, riêng Truyện không truyền lựa chọn giữ xuống Doc. Doc có ở kho mà không do quyết định giữ thì trả «không».
 5. **Codec cũ không đổi:** không khai bộ neo thì không kiểm thêm.
 
 ## Bảng ca
@@ -50,7 +50,7 @@ Gói sửa tay khai phần cảnh dùng lần gắn 99 của một neo chỉ có
 
 ## Hợp đồng
 
-- Thêm phương thức mặc định cho `RestoreCodec`, không đổi chữ ký đang có. Không lệnh, không mã lỗi mới.
+- Thêm phương thức mặc định cho cả `PackageCodec` và `RestoreCodec`, không đổi chữ ký đang có. Không lệnh, không mã lỗi mới.
 - Doc dùng lại vì giống hệt trả «không giữ»: neo của nó trùng bản gói nên codec không cần hòa giải.
 
 ## Miền hỗ trợ
@@ -60,15 +60,15 @@ Gói sửa tay khai phần cảnh dùng lần gắn 99 của một neo chỉ có
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Kiểm bộ neo khi đọc gói
-- [ ] Kết quả giữ bản kho của Doc
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Ca đỏ theo Bảng ca
+- [x] Kiểm bộ neo khi đọc gói
+- [x] Kết quả giữ bản kho của Doc
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Chín ca của Bảng ca đạt; ca 1–4, 6, 7 đỏ trước khi sửa.
+- [x] Chín ca của Bảng ca đạt; ca 1–4, 6, 7 đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
