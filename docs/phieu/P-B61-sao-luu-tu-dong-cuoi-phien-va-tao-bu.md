@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25 theo mục 🔴 BS-03, UX-01 của PR #532 (rà soát app 21/12 20:44, #521).
 
 - **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A53](P-A53-tao-bu-sao-luu-khong-sot-khong-trung.md), [P-B28](P-B28-noi-man-sao-luu-lenh-that.md) (#547, cùng màn Cài đặt và adapter); **Mở khóa** —
+- **Cần có trước** [P-A53](P-A53-tao-bu-sao-luu-khong-sot-khong-trung.md) ([P-B28](P-B28-noi-man-sao-luu-lenh-that.md) đã gộp 22/12 #547, cùng màn Cài đặt và adapter); **Mở khóa** —
 
 ## Mục lục đọc
 
