@@ -9,16 +9,16 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A55`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A55`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 90–182 | 90–182 | 511 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/parents.rs` | dòng 77–88 | 77–88 | 47 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 60–125 | 60–125 | 181 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 45–282 | 45–282 | 679 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | toàn tệp | 1–120 | 388 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 72–110 | 72–110 | 190 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 90–192 | 90–192 | 552 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/parents.rs` | dòng 76–88 | 76–88 | 44 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 60–129 | 60–129 | 199 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 45–289 | 45–289 | 707 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | toàn tệp | 1–169 | 545 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 77–126 | 77–126 | 213 |
 
 ## Mục tiêu
 
