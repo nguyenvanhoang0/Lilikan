@@ -3,6 +3,26 @@
 Lilikan · Trang tổng
 L
 LILIKAN›
+## Công cụ và kiểm tra
+Phạm vi
+Mục đổi riêng ở Quyển ghi «Khác Truyện»; còn lại «Theo Truyện».
+Cơ bản
+Nâng cao
+Mỗi thay đổi qua xem trước Bật, Tắt, Đổi, Giữ; dữ liệu đã ghi không mất. Mỗi chức năng ở đâu, mức nào:
+Xem tất cả chức năng
+## Cài đặt của Truyện
+Thiết lập riêng của Truyện này. Thiết lập chung ở Cài đặt; bật, tắt công cụ ở Công cụ và kiểm tra.
+Công cụ và kiểm tra…
+#### Bộ danh sách
+Chuyển thành bản riêng…
+Áp bộ của Thư viện…
+Sửa mục trong bộMenu ⋯ của thẻ trên hồ sơ Wiki có dòng cuối «Mở Bộ danh sách…» dẫn về đúng chỗ này.
+#### Vai trò
+Bộ định dạng vai tròCách hiện hội thoại, suy nghĩ và các vai trò khác trong Truyện này.
+Tô vai trò trong vùng viếtTô nhẹ đoạn đã nhận vai trò; không đổi màu chữ.
+— Ông Sáu ơi, nước lên rồi kìa! Hạnh gọi với theo.
+Gió chướng thổi ngược, mặt sông gợn từng lớp.
+Hội thoạiSuy nghĩ
 ## Thư viện
 Viết tiếp
 ## Thư viện
@@ -290,6 +310,10 @@ Thử lại
 Xem lịch sử
 Xuất nhật ký…
 Xóa lịch sử…
+Truyện mới nhận bộ này bằng Chép (bản riêng) hoặc Tham chiếu (theo Thư viện); đổi cách nhận ở Cài đặt của Truyện.
+Tìm trong danh sách
+Thêm mục
+Đổi tên hoặc màu…
 Không thuộc giao diện thật.
 Lilikan đã đóng đột ngột lúc 20:31. Chương 12 · Cầu Bến Gió còn 2 đoạn chưa lưu (đoạn 3–4, 18 tiếng). Bản đã lưu lúc 20:30 vẫn nguyên.
 Xem phần chưa lưu
@@ -309,17 +333,59 @@ Bỏ chọn
 Lượt đầu ghi ở cảnh 12.2 · Chương 12. Người nói, Người nhận, Gắn với dùng Picker (A12 F9).
 Bản đã lưu · 20:30Bà ngoại ngồi trên bậc cửa, quạt mo cau phe phẩy.
 Phần chưa lưu · 20:31Bà ngoại ngồi trên bậc cửa, quạt mo cau phe phẩy. Bà không nói gì về chuyện con đò cuối ngày.
+Mở Công cụ và kiểm tra
+Hủy
+Áp thay đổi
+Tên
+Màu
+Hủy
+GiữMục cập nhật trong các Truyện tham chiếu. Các bản riêng (Chép) giữ nguyên.
+Quay lại
+Hủy
+Áp thay đổi
+Cài đặt › Soạn thảo › Mặc định cho Truyện mới
+### Gói đặc thù cho Truyện mới
+Chọn nhiều. Mỗi gói thêm công cụ theo nhu cầu của Truyện; Truyện đã có không đổi.
+Xong
+Cài đặt › Dữ liệu › Thống kê sử dụng
+### Giúp Lilikan biết chức năng nào hữu ích?
+Lilikan có thể gửi số lần dùng từng chức năng cho nhóm phát triển, mỗi tuần một lần. Chỉ có mã chức năng và con số, không có chữ bạn viết hay tên bất cứ thứ gì.
+Gửi
+Mã cài đặt ngẫu nhiên, phiên bản app, hệ điều hành, ngôn ngữ giao diện
+Theo ngày: mã chức năng, lối mở, số lần mở, số lần dùng thành công
+Mức bộ công cụ và cỡ kho theo khoảng
+Không bao giờ gửi
+Nội dung, tên Truyện, Chương, hồ sơ, tên tệp, đường dẫn
+Chữ tìm kiếm, phím gõ, đoạn dán
+Nhật ký viết cá nhân: phiên, thời lượng, mục tiêu
+Tắt là ngừng gửi và xóa phần chưa gửi. Chưa có trang quản lý thì lô chỉ giữ trên máy.
+Xem dữ liệu mẫu
+Không gửi
+Đồng ý gửi
+Cài đặt › Dữ liệu › Thống kê sử dụng
+
+| Ngày | Mã chức năng | Lối mở | Mở | Dùng được |
+|---|---|---|---|---|
+
+### Xóa thống kê trên máy?
+Số lần dùng của 47 chức năng về 0; Thư viện chức năng đếm lại từ đầu. Lô chưa gửi cũng bị xóa. Không hoàn tác được.
+Hủy
+Xóa thống kê
+### Chọn cách nhận bộ của Thư viện
+Quay lại
+Áp bộ
+### Chuyển thành bản riêng?
+Chép bộ hiện tại vào Truyện. Các thay đổi sau này ở Thư viện sẽ không theo vào Truyện này.
+Hủy
+Chép và chuyển
+GiữChữ của đoạn; chỉ đổi cách hiện.
+Hủy
+Đổi bộ
 Đóng
 ×
 Lọc theo tên
 Không có tên nào khớp.
 Đóng
-Soạn thảo · công cụ theo phạm vi
-### Công cụ và kiểm tra
-Không có lựa chọn khớp
-×
-Đóng
-Mở Công cụ và kiểm tra
 Hủy
 Chọn phím khác
 ### Xóa lịch sử hoạt động?

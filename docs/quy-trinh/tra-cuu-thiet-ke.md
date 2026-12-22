@@ -17,7 +17,7 @@ Cột «App» là thành phần đã dựng trong `app/src/lib/ui/` (dùng lại
 | Khuôn trình bày bảng A (đầu trang, mục đánh số, hộp bản thử) | `bang/A10-Bo-cong-cu.dc.html` (khối `<style>` trong `<helmet>`, `<header>` và mục 1), quy tắc ở [thiet-ke-man.md](thiet-ke-man.md) §8.5 | — |
 | Năm nguyên tắc | `vb/He-thiet-ke.md` 8–11 (bản chữ chỉ có tiêu đề: đọc `bang/He-thiet-ke.dc.html`, tìm «Năm nguyên tắc») | — |
 | Token màu theo chủ đề | `vb/A1-1-Nen-tang-chung.md` 7–41 | `token/tokens.css` |
-| Màu thanh, dải tiêu đề, toast theo chủ đề | `vb/A1-2-Quyet-dinh-va-lo-trinh.md` 197–231 | — (chờ P-B40 gộp: `--color-toast`, `--color-rail-*` mới) |
+| Màu thanh, dải tiêu đề, toast theo chủ đề | `vb/A1-2-Quyet-dinh-va-lo-trinh.md` 201–235 | — (chờ P-B40 gộp: `--color-toast`, `--color-rail-*` mới) |
 | Chữ giao diện và vùng viết, cỡ chữ | `vb/He-thiet-ke.md` 14–23 | `token/tokens.css`, `token/fonts.css` |
 | Bộ icon và quy tắc icon | `vb/A4-Bo-icon.md` 9–16, 123–163; `vb/A3-Form-thiet-ke-lai.md` 31–76; bảng chọn biểu tượng F27 ở A4 (`vb/A4-Bo-icon.md` 99–122; đổi số từ F24 ngày 17/12, F24 là Xóa và hoàn tác của A3) | — |
 | Thanh cuộn | `vb/A0-Trang-tong.md` (tìm «thanh cuộn») | `token/scrollbars.css` (P-B38) |
@@ -95,7 +95,7 @@ Phím mới không được trùng hàng nào dưới đây trong cùng nơi có
 
 ### A7. Mục đã ghép vào A0 → bảng rời đọc trước
 
-Đọc bảng rời trước; chỉ đọc A0 (theo dòng ở §C1) khi cột «Khi nào phải đọc A0» đúng ([thiet-ke-man.md](thiet-ke-man.md) §8.3). Nguồn: A1.2 §4 «Thứ tự ghép» (`vb/A1-2-Quyet-dinh-va-lo-trinh.md` 144–178).
+Đọc bảng rời trước; chỉ đọc A0 (theo dòng ở §C1) khi cột «Khi nào phải đọc A0» đúng ([thiet-ke-man.md](thiet-ke-man.md) §8.3). Nguồn: A1.2 §4 «Thứ tự ghép» (`vb/A1-2-Quyet-dinh-va-lo-trinh.md` 165–200).
 
 | Mục trong A0 | Bảng rời đọc trước | Khi nào phải đọc A0 |
 |---|---|---|
@@ -105,7 +105,7 @@ Phím mới không được trùng hàng nào dưới đây trong cùng nơi có
 | Soạn thảo: thanh định dạng, Thêm, thanh nổi, Tìm–thay, ray | `vb/T1-Bo-cong-cu.md`, `vb/T2-Quy-tac-bo-cong-cu.md`, `vb/T3-Cot-cong-cu.md`, `vb/T4-Quy-tac-cot-cong-cu.md` | **Có**: N7 (16/12) đổi hàng tab, menu Thêm, Tìm–thay, chế độ Đơn giản chỉ ở A0; đọc kèm `vb/F5-Nhom-viec.md` 54–67 trước |
 | Tab, bố cục, khung Chính / Phụ / Tài liệu | `vb/L2-Studio-nhieu-tab.md`, `vb/L3-Quy-tac-bo-cuc.md` 45–94 | Tab nhiều khung đóng cột mặc định (N7) |
 | Timeline trong Thư viện, tab toàn không gian | — (bảng M05 đã gỡ) | **Có**: đọc đoạn Timeline của A0 |
-| Cột công cụ, hộp Công cụ nâng cao | `vb/T3-Cot-cong-cu.md`, `vb/T4-Quy-tac-cot-cong-cu.md`, `vb/A10-Bo-cong-cu.md` | Hộp Công cụ nâng cao: `vb/A0-Trang-tong.md` 286–292 |
+| Cột công cụ, hộp Công cụ nâng cao | `vb/T3-Cot-cong-cu.md`, `vb/T4-Quy-tac-cot-cong-cu.md`, `vb/A10-Bo-cong-cu.md` | Trang Công cụ và kiểm tra (thay hộp Công cụ nâng cao, ghép A22 22/12): `vb/A0-Trang-tong.md` 6–12, `vb/A22-Cong-cu-va-Cai-dat.md` §1 |
 | Bộ icon gắn mục | `vb/A4-Bo-icon.md` | — |
 | Wiki × Timeline | `vb/A5-Wiki-x-Timeline.md` | Menu Hiển thị gom Góc nhìn, Cột (N7) |
 | Hồ sơ Wiki chi tiết | `vb/A9-Ho-so-Wiki.md` | — |
@@ -176,7 +176,7 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 
 | Bảng | Mục · dòng |
 |---|---|
-| `vb/A0-Trang-tong.md` (331 dòng) | Thư viện 6–99 (Truyện 18–99, Lưu trữ 51–69, hộp «Bến đợi» 64) · Tìm kiếm 100–113 · vùng viết: tiêu đề, thanh tab, thanh định dạng, tìm và thay 114–138 · tab Wiki × Timeline, Mệnh đề 139–183 · tab Timeline 184–203 · khung, cột công cụ 204–263 (Thứ tự trên ray 250, Chưa thiết kế, chưa ghép 255) · Chưa có tài liệu đang mở 264–267 · Cài đặt 268–275 · trang viết «Cầu Bến Gió» 276–317 · Công cụ và kiểm tra 318–324 · Xóa lịch sử hoạt động? 325–327 · Tạo gói chẩn đoán 328–331 |
+| `vb/A0-Trang-tong.md` (397 dòng) | trang phủ Công cụ và kiểm tra 6–12 · Cài đặt của Truyện 13–25 · Thư viện 26–119 (Truyện 38–119, Lưu trữ 71–89, hộp «Bến đợi» 84) · Tìm kiếm 120–133 · vùng viết: tiêu đề, thanh tab, thanh định dạng, tìm và thay 134–158 · tab Wiki × Timeline, Mệnh đề 159–203 · tab Timeline 204–223 · khung, cột công cụ 224–283 (Thứ tự trên ray 270, Chưa thiết kế, chưa ghép 275) · Chưa có tài liệu đang mở 284–287 · Cài đặt 288–295 · trang viết «Cầu Bến Gió» 296–335 · hộp thoại ghép A22 (xem trước công cụ, Bộ danh sách, Gói đặc thù, Thống kê sử dụng, Cài đặt của Truyện) 336–383 · hộp Gán phím 384–390 · Xóa lịch sử hoạt động? 391–393 · Tạo gói chẩn đoán 394–397 |
 | `vb/A5-Wiki-x-Timeline.md` (158 dòng) | Wiki × Timeline 10–46 · 1 · Trang này trả lời câu hỏi gì 47–54 · 2 · Bố cục trang 55–61 · 3 · Góc nhìn: sự thật khác điều người ta biết 62–83 · 4 · Từ dữ liệu đặc tả đến ký hiệu 84–99 · 5 · Theo cấu hình mô-đun 100–110 · 6 · Thao tác và quy tắc 111–137 · 7 · Ca nghiệm thu dùng dữ liệu mẫu 138–150 · 8 · Đề xuất bổ sung đặc tả 151–158 |
 | `vb/A6-Mo-phong-goi-y.md` (75 dòng) | 1 · Chạy luồng theo từng Chương 10–22 · 3 · Số liệu cần nhập 23–62 · 4 · Điều cần đo khi thử với tác giả thật 63–75 |
 | `vb/A7-Duyet-Wiki-sau-chuong.md` (80 dòng) | 1 · Duyệt Wiki sau Chương 20 17–46 · 2 · Hồ sơ tại Chương N (bản rút gọn trong luồng duyệt) · Dữ kiện theo  47–55 · 3 · Quy tắc của luồng 56–80 |
@@ -196,7 +196,9 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 | `vb/A23-Wiki-va-Menh-de.md` (317 dòng) | 1 · Neo trong bản văn và Duyệt Wiki 9–47 · 2 · Quan hệ chưa xác định và rà cặp đồng hiện 48–67 · 3 · Soạn hồ sơ: mật độ, mục, trường và tên trùng 68–117 · 4 · Tab Mệnh đề và cảnh báo xung đột 118–160 · 5 · Bảng và đặc tả 161–239 · 6 · Nguyên tắc 240–249 · 7 · Lối vào và số thao tác 250–278 · 8 · Bảng tương tác 279–293 · 9 · Ca kiểm và phần còn chờ chốt 294–317 |
 | `vb/A24-Lenh-cua-so-phien-ban.md` (304 dòng) | 1 · Bảng lệnh và Mở nhanh 9–27 · 2 · Cột Phiên bản, so sánh và nhánh 28–65 · 3 · Khung Phụ, cửa sổ lớn, tên tab và menu rút gọn 66–112 · 4 · Bản đồ phiên bản 113–132 · 5 · Viết tiếp theo điểm cục bộ 133–155 · 6 · Bảng và đặc tả 156–215 · 7 · Nguyên tắc 216–225 · 8 · Lối vào và số thao tác 226–258 · 9 · Bảng tương tác 259–274 · 10 · Ca kiểm và phần còn chờ chốt 275–304 |
 | `vb/A25-Timeline-va-thoi-gian.md` (324 dòng) | 1 · Tab Timeline, Bộ lịch và Arc 9–84 · 2 · Cảnh ở nơi đang viết và cảnh thiếu giờ 85–121 · 3 · Timeline độc lập và đổi lịch từ trang Truyện 122–150 · 4 · Wiki × Timeline và bản ghi tại mốc 151–175 · 5 · Nhánh, lượt lặp, tầng thực tại và du hành 176–190 · 6 · Bảng và đặc tả 191–246 · 7 · Nguyên tắc 247–256 · 8 · Lối vào và số thao tác 257–284 · 9 · Bảng tương tác 285–298 · 10 · Ca kiểm và phần còn chờ chốt 299–324 |
-| `vb/A26-Theo-doi-quanh-Truyen.md` (500 dòng) | 1 · Thư viện: Cần xử lý, Ý tưởng và Tiến độ 9–157 · 2 · Soạn thảo: công cụ quanh vùng viết 158–289 · 3 · Đưa việc về Cần xử lý 290–304 · 4 · Bảng và đặc tả 305–398 · 5 · Nguyên tắc 399–408 · 6 · Lối vào và số thao tác 409–441 · 7 · Bảng tương tác 442–457 · 8 · Số đo, ca kiểm và phần còn chờ chốt 458–500 |
+| `vb/A26-Theo-doi-quanh-Truyen.md` (498 dòng) | 1 · Thư viện: Cần xử lý, Ý tưởng và Tiến độ 9–156 · 2 · Soạn thảo: công cụ quanh vùng viết 157–287 · 3 · Đưa việc về Cần xử lý 288–302 · 4 · Bảng và đặc tả 303–396 · 5 · Nguyên tắc 397–406 · 6 · Lối vào và số thao tác 407–439 · 7 · Bảng tương tác 440–455 · 8 · Số đo, ca kiểm và phần còn chờ chốt 456–498 |
+| `vb/A27-Muc-tieu-theo-ky.md` (210 dòng) | 1 · Mục tiêu trong Hành trình viết 9–60 · 2 · Ô ngày và cách đo 61–83 · 3 · Đặc tả màn 84–121 · 4 · Nguyên tắc 122–131 · 5 · Lối vào và số thao tác 132–154 · 6 · Bảng tương tác 155–177 · 7 · Số đo, ca kiểm và phần còn chờ chốt 178–210 |
+| `vb/A28-Thuat-ngu-ban-dich.md` (191 dòng) | 1 · Thuật ngữ bản dịch 9–49 · 2 · Trạng thái và tên 50–70 · 3 · Đặc tả màn 71–105 · 4 · Nguyên tắc 106–115 · 5 · Lối vào và số thao tác 116–138 · 6 · Bảng tương tác 139–157 · 7 · Số đo, ca kiểm và phần còn chờ chốt 158–191 |
 | `vb/B1-Thu-vien.md` (25 dòng) | Truyện 10–25 |
 | `vb/B2-Chi-tiet-truyen.md` (40 dòng) | Quyển 30–40 |
 | `vb/B3-Chi-tiet-quyen.md` (37 dòng) | Chương 25–37 |

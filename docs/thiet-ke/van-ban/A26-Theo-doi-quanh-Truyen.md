@@ -103,7 +103,6 @@ Kho đang bị một chương trình khác giữ.
 Mở lại kho
 Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.
 Đăng kỳ đang tắt. Bạn vẫn xem được nhãn tiến độ của Chương.
-Xem
 Chưa có Chương trong phạm vi này.
 Mở Truyện để xem các Quyển và Chương của bạn.
 Mở Truyện
@@ -210,7 +209,6 @@ Lịch sử vẫn đọc được ở Cài đặt › Dữ liệu › Ghi hoạt
 Công cụ và kiểm tra
 Phạm vi
 Kỳ
-Xem
 Kho chỉ đọc. Bạn vẫn có thể xem các bản đã lưu.
 Ghi hoạt động đang tắt từ 19/11. Khoảng tắt ghi hiện «Chưa đo».
 Cài đặt › Ghi hoạt động
@@ -325,9 +323,9 @@ Nguồn việc, bộ lọc, cách xem và cách đọc số dùng chung cho ba b
 | Tag | Mọi tag · Hội thoại · Nhân vật · Thế giới · Cảnh | dropdown; Quản lý tag… ở ⋯ |
 | Nâng cao | Ưu tiên, bộ lọc đã lưu, chọn nhiều ý | ⋯ của Ý tưởng; không chiếm hàng công cụ |
 
-#### Tiến độ: bốn cách xem
+#### Tiến độ: bốn mục trên hàng mục lớn
 
-| Xem | Hàng gồm | Nút của hàng |
+| Mục | Hàng gồm | Nút của hàng |
 |---|---|---|
 | Theo Chương | Nhãn tiến độ của bản đang viết: Dự kiến … Sẵn sàng đăng, Đã đăng | Mở tiến độ |
 | Kho sẵn sàng | Bản đã xác nhận sẵn sàng cho đúng đích, nhánh, ngôn ngữ | Mở bản đã lưu |
@@ -340,7 +338,7 @@ Nguồn việc, bộ lọc, cách xem và cách đọc số dùng chung cho ba b
 |---|---|
 | Lối vào | Thêm công cụ › Hành trình viết (2); Ctrl+Shift+P › Hành trình viết (2); thẻ tóm tắt đã ghim ở Thư viện, Truyện, Quyển (1, giữ phạm vi và kỳ của thẻ). |
 | Lối ra | Quay lại vùng viết hoặc Esc ở gốc trang về nút gọi, giữ tab và vị trí viết; tab nguồn đã đóng thì về Truyện. |
-| Bố cục | Dòng vị trí, Quay lại; Phạm vi (4) và Xem (Phiên, Cột mốc, Tiến độ, Sản lượng) là dropdown; Kỳ (2 kỳ gần nhất) là nút đoạn. Phiên là mặc định khi vào từ vùng viết. |
+| Bố cục | Dòng vị trí, Quay lại; hàng mục lớn Phiên, Cột mốc, Tiến độ, Sản lượng ngay dưới tiêu đề (điều hướng giữa các phần nên giữ hàng tab, A1.1 §4 ngoại lệ 08/12); Phạm vi (4) là dropdown; Kỳ (2 kỳ gần nhất) là nút đoạn. Phiên là mặc định khi vào từ vùng viết. |
 | Phiên | Hàng có mốc mở đúng bản đã ghi ở khung Phụ chỉ đọc; thiếu mốc ghi «Không còn mốc để mở lại» và cho về Chương. |
 | Cột mốc | Tạo cột mốc… mở form ngay dưới tiêu đề (Tên, Phạm vi Truyện hoặc Cá nhân). ⋯ của hàng: Đổi tên…, Ghim/Bỏ ghim ở Thư viện, Ẩn cột mốc; mỗi việc có Hoàn tác. |
 | Tiến độ | Ảnh chụp trạng thái lõi lúc đọc, không theo kỳ. Sửa ở trang sở hữu: Chương hoặc Tiến độ (mục 1). |
@@ -452,7 +450,7 @@ Theo thiet-ke-man §5.
 | Nơi dùng | Tham khảo / Dự định dùng / Đã dùng | Trạng thái riêng của nơi dùng | Mũi tên trong nhóm |
 | Ô ghi ý nhanh | Gõ, Enter / Esc | Lưu và tăng số / bỏ | Trả caret; chờ bộ gõ chốt |
 | Khung Phụ bản dịch | Cảnh tương ứng / Chuẩn bị chương | Đổi phần, giữ cuộn | F6, Shift+F6 |
-| Hành trình viết · Xem | Phiên / Cột mốc / Tiến độ / Sản lượng | Đổi nội dung, giữ phạm vi, kỳ | Mũi tên trong danh sách |
+| Hàng mục lớn (Tiến độ, Hành trình viết) | Bấm mục: Theo Chương … Lần đăng; Phiên … Sản lượng | Đổi nội dung, giữ phạm vi, kỳ; mục đang mở gạch accent | ←→ giữa các mục, Enter |
 | Ghi lần đăng | Chọn bản, đích › Ghi lần đăng | Toast có Hoàn tác; hàng mới ở Lần đăng | Về nút mở |
 
 ### 8 · Số đo, ca kiểm và phần còn chờ chốt

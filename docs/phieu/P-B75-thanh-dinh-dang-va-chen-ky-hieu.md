@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 343–344 | 343–344 | 87 |
 | 2 | `docs/hien-hanh/Lilikan-03-Yeu-cau-soan-thao-va-nghiem-thu.md` | dòng 39–39 | 39–39 | 111 |
-| 3 | `docs/thiet-ke/van-ban/A0-Trang-tong.md` | dòng 123–129 | 123–129 | 42 |
+| 3 | `docs/thiet-ke/van-ban/A0-Trang-tong.md` | dòng 143–149 | 143–149 | 42 |
 | 4 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | Danh mục lệnh | 158–175 | 379 |
 | 5 | `app/src/lib/editor/create-editor.ts` | dòng 45–112 | 45–112 | 307 |
 | 6 | `app/src/lib/editor/DocEditor.svelte` | toàn tệp | 1–112 | 321 |

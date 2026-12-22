@@ -17,8 +17,8 @@
 | 2 | `docs/hien-hanh/Lilikan-03-Yeu-cau-soan-thao-va-nghiem-thu.md` | dòng 77–77 | 77–77 | 91 |
 | 3 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 346–346 | 346–346 | 42 |
 | 4 | `docs/quy-trinh/mien-ho-tro.md` | dòng 38–38 | 38–38 | 155 |
-| 5 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 1807–1812 | 1807–1812 | 164 |
-| 6 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 3538–3541 | 3538–3541 | 100 |
+| 5 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 1916–1921 | 1916–1921 | 164 |
+| 6 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 3889–3892 | 3889–3892 | 100 |
 | 7 | `app/src/lib/editor/create-editor.ts` | dòng 131–147 | 131–147 | 89 |
 | 8 | `app/src/lib/editor/create-editor.ts` | dòng 255–321 | 255–321 | 236 |
 | 9 | `app/src/lib/editor/extensions.ts` | dòng 36–178 | 36–178 | 623 |
