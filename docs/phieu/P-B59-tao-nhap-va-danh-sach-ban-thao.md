@@ -17,7 +17,7 @@
 | 2 | `docs/thiet-ke/van-ban/B1-Thu-vien.md` | toàn tệp | 1–25 | 121 |
 | 3 | `docs/thiet-ke/van-ban/Trang-thai.md` | 1 · Kho trống (Thư viện) | 7–13 | 57 |
 | 4 | `src-tauri/src/editor.rs` | toàn tệp | 1–178 | 633 |
-| 5 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 205–216 | 205–216 | 81 |
+| 5 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 207–218 | 207–218 | 81 |
 
 ## Mục tiêu
 

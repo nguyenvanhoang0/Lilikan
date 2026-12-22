@@ -15,8 +15,10 @@ pub mod anchor;
 pub(crate) mod body;
 mod empty_drafts;
 pub(super) mod rebuild_rows;
+mod rename;
 mod resume;
 pub(super) use empty_drafts::is_empty_doc;
+pub use rename::*;
 pub use resume::{
     EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, EdResumeSetRes, RecentDoc, ResumePoint,
     ResumeScope, ResumeSource,

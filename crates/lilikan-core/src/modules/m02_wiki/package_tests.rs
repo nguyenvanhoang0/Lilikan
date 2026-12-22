@@ -1496,3 +1496,76 @@ fn stamp_covers_library_target_without_a_saved_shared_link() {
     assert!(changed.0.is_some());
     assert_ne!(changed.0, changed.1);
 }
+
+// Nghiệm thu P-A54 ca 1: chỉ H được dùng chung, Y đi theo liên kết Thư viện.
+#[test]
+fn a54_restores_indirect_library_archive() {
+    use crate::foundation::n1_vault::archive::{ArchiveOperation, archive, restore};
+    let source = Fixture::new();
+    let story = source.story();
+    let library = source.library();
+    let op = ArchiveOperation {
+        op_id: OpId::new(),
+        root_object_id: Y,
+        reason: None,
+        now: 10,
+    };
+    source.write(|tx| {
+        profile(tx, library, H, "Hạnh")?;
+        profile(tx, library, Y, "Lão Lục")?;
+        ref_field(tx, library, Y)?;
+        add_shared_ref(tx, story, H, "wiki_profile", 1)?;
+        archive(tx, &op, &[])
+    });
+    let path = source.capture(story, &WikiCodec);
+    let rows = open_package(&path, &registered_codec()).unwrap().records;
+    let of_kind = |kind: &str| {
+        rows.iter()
+            .filter(|r| r["kind"] == kind)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(of_kind("scope_shared_ref").len(), 1);
+    assert_eq!(of_kind("scope_shared_ref")[0]["object_id"], json!(H));
+    let ops = of_kind("archive_op");
+    assert_eq!(ops.len(), 1);
+    assert_eq!(ops[0]["root_object_id"], json!(Y));
+    assert_eq!(ops[0]["op_id"], json!(op.op_id.0));
+    let items = of_kind("archive_op_item");
+    assert_eq!(items.len(), 1);
+    assert_eq!(items[0]["object_id"], json!(Y));
+    assert_eq!(items[0]["op_id"], json!(op.op_id.0));
+    let ledger = of_kind("object");
+    assert_eq!(
+        ledger.iter().filter(|r| r["object_id"] == json!(Y)).count(),
+        1
+    );
+    assert!(ledger.iter().any(|r| r["object_id"] == json!(Y)
+        && r["archive_op_id"] == json!(op.op_id.0)
+        && r["lifecycle"] == "archived"));
+    let target = Fixture::restore(&path, &WikiCodec).unwrap();
+    assert_eq!(target.count("SELECT count(*) FROM scope_shared_refs"), 1);
+    assert_eq!(
+        target.vault.read_object(Y).unwrap().unwrap().archive_op_id,
+        Some(op.op_id.0)
+    );
+    target.write(|tx| {
+        restore(
+            tx,
+            &ArchiveOperation {
+                op_id: OpId::new(),
+                now: 11,
+                ..op
+            },
+            |_, _| Ok(()),
+        )
+    });
+    assert_eq!(
+        target.vault.read_object(Y).unwrap().unwrap().archive_op_id,
+        None
+    );
+    assert_eq!(
+        target
+            .count("SELECT count(*) FROM objects WHERE kind='wiki_profile' AND lifecycle='active'"),
+        2
+    );
+}

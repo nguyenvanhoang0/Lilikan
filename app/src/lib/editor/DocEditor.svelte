@@ -94,6 +94,35 @@
     font-weight: var(--font-weight-medium);
   }
 
+  /* Chỗ khớp khi tìm (P-B74): chỉ là lớp tô, không vào nội dung. */
+  .doc-editor :global(.find-hit) {
+    border-radius: var(--border-width);
+    background: var(--color-find);
+    /* Chừa chỗ cho thanh tìm dính ở mép trên khi cuộn tới; FindBar đặt chiều cao thật, vì thanh có thể xuống hàng. */
+    scroll-margin-block: calc(var(--find-bar-height, 0px) + var(--space-4))
+      var(--space-4);
+  }
+
+  .doc-editor :global(.find-current) {
+    background: var(--color-find-current);
+    color: var(--color-on-find-current);
+    box-shadow: 0 0 0 var(--selected-ring-width) var(--color-warm);
+  }
+
+  /* Chế độ tương phản của Windows bỏ màu nền tự đặt: dùng màu hệ thống để chỗ tô còn thấy. */
+  @media (forced-colors: active) {
+    .doc-editor :global(.find-hit) {
+      forced-color-adjust: none;
+      background: Mark;
+      color: MarkText;
+    }
+
+    .doc-editor :global(.find-current) {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+
   /* Dấu phân cảnh hiện ba dấu sao như T1; ký hiệu chỉ để trang trí, không vào nội dung. */
   .doc-editor :global(hr) {
     margin: var(--space-6) 0;

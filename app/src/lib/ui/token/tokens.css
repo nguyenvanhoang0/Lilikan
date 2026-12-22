@@ -65,6 +65,10 @@
   --rail-logo-size: 38px;
   --rail-logo-radius: 11px;
   --rail-logo-font-size: 26px;
+  /* Chỗ khớp khi tìm trong tài liệu và chỗ đang xem (`--hi`, `--hiCur` của A0, P-B74). */
+  --color-find: #f4e6b8;
+  --color-find-current: #e2be5e;
+  --color-on-find-current: #26382c;
   --color-logo-dot: #e0ae8a;
   --frame-close: #b13a2b;
   --frame-close-pressed: #962f22;
@@ -212,6 +216,9 @@
   --color-toast: #abd2b8;
   --color-on-toast: #12231c;
   --color-margin-line: rgb(224 174 138 / 0.3);
+  --color-find: #5a4a22;
+  --color-find-current: #b8913a;
+  --color-on-find-current: #19231f;
   --shadow-rgb: 0 0 0;
 }
 
@@ -242,6 +249,9 @@
     --color-toast: #abd2b8;
     --color-on-toast: #12231c;
     --color-margin-line: rgb(224 174 138 / 0.3);
+    --color-find: #5a4a22;
+    --color-find-current: #b8913a;
+    --color-on-find-current: #19231f;
     --shadow-rgb: 0 0 0;
   }
 }

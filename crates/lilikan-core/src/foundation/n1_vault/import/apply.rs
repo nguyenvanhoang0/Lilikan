@@ -188,7 +188,7 @@ pub fn vault_import_with_cancel(
                 core: &source.package.records,
                 modules: &source.module_records,
             };
-            let plan = Reconciliation::inspect(
+            let mut plan = Reconciliation::inspect(
                 tx,
                 rows,
                 &request.decisions,
@@ -227,6 +227,20 @@ pub fn vault_import_with_cancel(
                     return Err(conflict(json!(first_conflict).to_string()));
                 }
             }
+            import.created_objects = import
+                .committed
+                .iter()
+                .filter(|(key, item)| key.starts_with("object:") && item.changed())
+                .filter_map(|(_, item)| item.target)
+                .collect();
+            plan.compare_modules(tx, rows, codecs, |key, id| {
+                import.committed.contains_key(key) || import.created_objects.contains(&id)
+            })?;
+            if !request.allow_partial
+                && let Some(id) = plan.unresolved_module()
+            {
+                return Err(parents::module_conflict(id));
+            }
             let groups = plan.compare_child_groups(tx, &mut import.probe, rows, codecs, |key| {
                 import.committed.get(key).map(|item| item.result.as_str())
             })?;
@@ -237,12 +251,6 @@ pub fn vault_import_with_cancel(
                 import.reusable_child_groups.insert(parent);
             }
             import.changed = import.committed.values().any(|item| item.changed());
-            import.created_objects = import
-                .committed
-                .iter()
-                .filter(|(key, item)| key.starts_with("object:") && item.changed())
-                .filter_map(|(_, item)| item.target)
-                .collect();
             count = import.core(tx, plan, &mut assets, now)?;
             if let Some(count) = NonZeroU32::new(count) {
                 check_references(tx)?;
