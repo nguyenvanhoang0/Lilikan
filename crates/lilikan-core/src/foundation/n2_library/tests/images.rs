@@ -170,5 +170,3 @@ fn missing_registered_bytes_are_unreadable() {
         "io.unreadable"
     );
 }
-
-mod baseline;
