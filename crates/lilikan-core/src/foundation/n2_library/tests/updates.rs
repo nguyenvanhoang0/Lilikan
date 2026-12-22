@@ -1,0 +1,338 @@
+use super::empty_items::{archive_item, cover};
+use super::*;
+use crate::{
+    common::{
+        error::AppError,
+        id::{ContextId, DocId},
+    },
+    foundation::{
+        n3_editor::{DocKind, EdDocCreateReq, EdDocRenameReq, Editor},
+        n5_search::{
+            SearchIndex, SearchProjectors, SearchQueryReq, SearchScope, search_query,
+            update_search_index,
+        },
+    },
+};
+use std::num::NonZeroU32;
+
+fn request(story_id: StoryId, title: &str) -> LibStoryUpdateReq {
+    LibStoryUpdateReq {
+        op_id: OpId::new(),
+        story_id,
+        title: Some(title.into()),
+        description: None,
+        cover: None,
+    }
+}
+
+fn state(v: &Vault) -> (i64, i64) {
+    v.read(DbFile::Workspace, |c| {
+        Ok(c.query_row(
+            "SELECT commit_seq,
+                    (SELECT count(*) FROM core_events
+                     WHERE event_kind IN ('structure.updated','doc.renamed')) FROM workspace_marks",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )?)
+    })
+    .unwrap()
+}
+
+fn invalid(e: AppError, field: &str) {
+    assert_eq!(e.code, "input.invalid");
+    assert_eq!(e.fields.unwrap()[0].field, field);
+}
+
+fn context(v: &Vault, story_id: StoryId) -> ContextId {
+    lib_story_get(v, LibStoryGetReq { story_id })
+        .unwrap()
+        .context_id
+}
+
+fn draft(v: &Vault, context_id: ContextId, volume_id: Option<VolumeId>) -> DocId {
+    Editor::new(v.clone())
+        .ed_doc_create(EdDocCreateReq {
+            op_id: OpId::new(),
+            context_id,
+            volume_id,
+            title: "Mưa".into(),
+            doc_kind: DocKind::Prose,
+            language_tag: "vi".into(),
+        })
+        .unwrap()
+        .doc_id
+}
+
+fn rename(context_id: ContextId, doc_id: DocId) -> EdDocRenameReq {
+    EdDocRenameReq {
+        op_id: OpId::new(),
+        context_id,
+        doc_id,
+        title: "Cảnh đoàn tụ".into(),
+    }
+}
+
+#[test]
+fn updates_survive_reopen() {
+    // Nghiệm thu P-A49: giữ ID và đọc đủ cấp chứa sau khi mở lại.
+    let mut t = TestVault::new();
+    let v = t.vault();
+    let s = story(v);
+    let context_id = context(v, s);
+    let b = volume(v, s);
+    let c = chapter(v, s, Some(b));
+    let body = chapters(v, s, None)[0].doc_id.unwrap();
+    let d = draft(v, context_id, Some(b));
+    let asset_id = v.write(DbFile::Workspace, |tx| cover(tx, s.0)).unwrap();
+    let mut r = request(s, "Mùa gió chướng");
+    r.description = Some("Mô tả".into());
+    lib_story_update(v, r, 4).unwrap();
+    let book = LibVolumeUpdateReq {
+        story_id: s,
+        volume_id: b,
+        op_id: OpId::new(),
+        title: Some("Mùa nước nổi".into()),
+        cover: Some(CoverChange::Set { asset_id }),
+    };
+    let saved = lib_volume_update(v, book.clone(), 5).unwrap();
+    lib_chapter_update(
+        v,
+        LibChapterUpdateReq {
+            story_id: s,
+            chapter_id: c,
+            op_id: OpId::new(),
+            title: Some("Cầu Bến Gió".into()),
+        },
+        6,
+    )
+    .unwrap();
+    Editor::new(v.clone())
+        .ed_doc_rename(rename(context_id, d))
+        .unwrap();
+    let v = t.reopen();
+    let page = lib_story_get(v, LibStoryGetReq { story_id: s }).unwrap();
+    assert_eq!(page.story.title, "Mùa gió chướng");
+    assert_eq!(page.story.description.as_deref(), Some("Mô tả"));
+    assert_eq!(saved.cover_asset_id, Some(asset_id));
+    assert_eq!(page.volumes[0], saved);
+    assert_eq!(chapters(v, s, None)[0].title, "Cầu Bến Gió");
+    for (doc_id, kind, title) in [
+        (body, "chapter", "Cầu Bến Gió"),
+        (d, "draft", "Cảnh đoàn tụ"),
+    ] {
+        let p = json!(lib_doc_place_get(v, LibDocPlaceGetReq { context_id, doc_id }).unwrap());
+        assert_eq!(p["kind"], kind);
+        assert_eq!(p["title"], title);
+        assert_eq!(p["story_id"], json!(s));
+        assert_eq!(p["story_title"], "Mùa gió chướng");
+        assert_eq!(p["volume_id"], json!(b));
+        assert_eq!(p["volume_title"], "Mùa nước nổi");
+        if doc_id == body {
+            assert_eq!(p["chapter_id"], json!(c));
+        }
+    }
+    let cleared = lib_volume_update(
+        v,
+        LibVolumeUpdateReq {
+            op_id: OpId::new(),
+            cover: Some(CoverChange::Clear),
+            title: None,
+            ..book
+        },
+        7,
+    )
+    .unwrap();
+    assert_eq!(cleared.cover_asset_id, None);
+    assert_eq!(cleared.title, "Mùa nước nổi");
+    let mut r = request(s, "");
+    r.cover = Some(CoverChange::Set { asset_id });
+    let result = lib_story_update(v, r, 8).unwrap();
+    assert_eq!(result.title, "");
+    assert_eq!(result.description, page.story.description);
+    assert_eq!(result.cover_asset_id, Some(asset_id));
+}
+
+#[test]
+fn replay_skips_writes() {
+    // Nghiệm thu P-A49: gửi lại không đổi mốc hay thêm sự kiện.
+    let t = TestVault::new();
+    let v = t.vault();
+    let s = story(v);
+    let r = request(s, "  Cầu  ");
+    let before = state(v);
+    let a = lib_story_update(v, r.clone(), 8).unwrap();
+    assert_eq!(a, lib_story_update(v, r, 9).unwrap());
+    assert_eq!(state(v), (before.0 + 1, before.1 + 1));
+    assert_eq!(a.title, "Cầu");
+}
+
+#[test]
+fn preserves_title_bytes() {
+    // Nghiệm thu P-A49: đếm scalar và giữ dấu tổ hợp.
+    let t = TestVault::new();
+    let v = t.vault();
+    let s = story(v);
+    for title in ["Cầu", "Ca\u{302}\u{300}u", &"ế".repeat(200), ""] {
+        assert_eq!(
+            lib_story_update(v, request(s, &format!("  {title}  ")), 9)
+                .unwrap()
+                .title,
+            title
+        );
+    }
+}
+
+#[test]
+fn rejects_bad_titles() {
+    // Nghiệm thu P-A49: không cắt mất ký tự điều khiển ở biên.
+    let t = TestVault::new();
+    let v = t.vault();
+    let s = story(v);
+    let before = state(v);
+    for title in ["abc\n", "a\tb", "a\u{2028}b", &"ế".repeat(201)] {
+        invalid(
+            lib_story_update(v, request(s, title), 9).unwrap_err(),
+            "title",
+        );
+    }
+    assert_eq!(state(v), before);
+}
+
+#[test]
+fn rejects_invalid_covers() {
+    // Nghiệm thu P-A49: ảnh khác Truyện và ảnh đã Lưu trữ.
+    let t = TestVault::new();
+    let v = t.vault();
+    let s = story(v);
+    let other = story(v);
+    let ids = v
+        .write(DbFile::Workspace, |tx| {
+            let a = cover(tx, s.0)?;
+            archive_item(tx, a)?;
+            Ok([cover(tx, other.0)?, a])
+        })
+        .unwrap();
+    let before = state(v);
+    for asset_id in ids {
+        let mut r = request(s, "Sai");
+        r.cover = Some(CoverChange::Set { asset_id });
+        invalid(lib_story_update(v, r, 9).unwrap_err(), "cover");
+    }
+    assert_eq!(state(v), before);
+}
+
+#[test]
+fn rejects_chapter_body() {
+    // Nghiệm thu P-A49: Doc chính không có tên riêng.
+    let t = TestVault::new();
+    let v = t.vault();
+    let s = story(v);
+    chapter(v, s, None);
+    let d = chapters(v, s, None)[0].doc_id.unwrap();
+    invalid(
+        Editor::new(v.clone())
+            .ed_doc_rename(rename(context(v, s), d))
+            .unwrap_err(),
+        "doc_id",
+    );
+}
+
+#[test]
+fn named_story_is_not_reused() {
+    // Nghiệm thu P-A49: đặt tên rồi bấm Thêm.
+    let t = TestVault::new();
+    let v = t.vault();
+    let s = story(v);
+    lib_story_update(v, request(s, "Mưa"), 8).unwrap();
+    let new = lib_story_create(v, LibStoryCreateReq { op_id: OpId::new() }, 9).unwrap();
+    assert!(!new.reused);
+    assert_ne!(new.story_id, s);
+}
+
+#[test]
+fn search_tracks_rename() {
+    // Nghiệm thu P-A49: cập nhật chỉ mục sau khi tên cũ đã tìm được.
+    let t = TestVault::new();
+    let v = t.vault();
+    let s = story(v);
+    let ctx = context(v, s);
+    v.write(DbFile::Workspace, |tx| {
+        tx.execute(
+            "INSERT INTO vault_info
+                 (singleton,vault_id,format_version,created_utc_ms,created_app_version)
+                 VALUES(1,?1,1,1,'test')",
+            [Uuid::new_v4().as_bytes()],
+        )?;
+        Ok(())
+    })
+    .unwrap();
+    let d = draft(v, ctx, None);
+    let index = SearchIndex::bind(v, SearchProjectors::default()).unwrap();
+    let limit = NonZeroU32::new(10).unwrap();
+    let find = |q: &str| {
+        search_query(
+            v,
+            SearchQueryReq {
+                query: q.into(),
+                scope: SearchScope::Context(ctx),
+                limit,
+                doc_kinds: None,
+            },
+        )
+        .unwrap()
+        .hits
+        .into_iter()
+        .any(|h| h.source_id == d.0)
+    };
+    update_search_index(&index, limit, 10).unwrap();
+    assert!(find("Mưa"));
+    let e = Editor::new(v.clone());
+    let r = rename(ctx, d);
+    let before = state(v);
+    e.ed_doc_rename(r.clone()).unwrap();
+    e.ed_doc_rename(r).unwrap();
+    update_search_index(&index, limit, 11).unwrap();
+    assert!(find("đoàn"));
+    assert!(!find("Mưa"));
+    assert_eq!(state(v), (before.0 + 1, before.1 + 1));
+}
+
+#[test]
+fn rejects_wrong_story_and_archived_targets() {
+    // Nghiệm thu P-A49: không đổi nhầm đối tượng khi sai Truyện hoặc đã Lưu trữ.
+    let t = TestVault::new();
+    let v = t.vault();
+    let s = story(v);
+    let other = story(v);
+    let b = volume(v, s);
+    let c = chapter(v, s, None);
+    let book = LibVolumeUpdateReq {
+        story_id: other,
+        volume_id: b,
+        title: Some("Sai".into()),
+        cover: None,
+        op_id: OpId::new(),
+    };
+    let ch = LibChapterUpdateReq {
+        story_id: other,
+        chapter_id: c,
+        title: Some("Sai".into()),
+        op_id: OpId::new(),
+    };
+    assert_eq!(
+        lib_volume_update(v, book, 10).unwrap_err().code,
+        "input.invalid"
+    );
+    assert_eq!(
+        lib_chapter_update(v, ch, 10).unwrap_err().code,
+        "input.invalid"
+    );
+    v.write(DbFile::Workspace, |tx| archive_item(tx, other.0))
+        .unwrap();
+    assert_eq!(
+        lib_story_update(v, request(other, "Sai"), 10)
+            .unwrap_err()
+            .code,
+        "notfound.archived"
+    );
+}

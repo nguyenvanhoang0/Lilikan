@@ -50,20 +50,20 @@ MHT-02, MHT-05, MHT-06, MHT-12.
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Ca dùng N2, N3 và sự kiện
-- [ ] Chỉ mục Tìm kiếm nhận `doc.renamed`
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Ca dùng N2, N3 và sự kiện
+- [x] Chỉ mục Tìm kiếm nhận `doc.renamed`
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu, gồm mở lại kho rồi đọc.
-- [ ] Đổi tên bản thảo rồi chạy lượt cập nhật chỉ mục: tìm tên mới ra bản thảo, tìm tên cũ không ra.
-- [ ] Gửi lại cùng yêu cầu: một sự kiện, `commit_seq` không tăng ở lượt sau.
-- [ ] Tên «  Cầu  » lưu «Cầu»; tên có dấu tổ hợp NFD giữ nguyên byte; tên có xuống dòng và tên dài hơn trần bị từ chối, không ghi.
-- [ ] Bìa trỏ ảnh của Truyện khác, ảnh đã Lưu trữ: `input.invalid` (`cover`), không ghi.
-- [ ] `ed_doc_rename` với Doc của Chương: `input.invalid` (`doc_id`).
-- [ ] Đổi tên Truyện trống rồi tạo Truyện: ra Truyện mới (`reused: false`).
+- [x] Ca ở Mục tiêu, gồm mở lại kho rồi đọc.
+- [x] Đổi tên bản thảo rồi chạy lượt cập nhật chỉ mục: tìm tên mới ra bản thảo, tìm tên cũ không ra.
+- [x] Gửi lại cùng yêu cầu: một sự kiện, `commit_seq` không tăng ở lượt sau.
+- [x] Tên «  Cầu  » lưu «Cầu»; tên có dấu tổ hợp NFD giữ nguyên byte; tên có xuống dòng và tên dài hơn trần bị từ chối, không ghi.
+- [x] Bìa trỏ ảnh của Truyện khác, ảnh đã Lưu trữ: `input.invalid` (`cover`), không ghi.
+- [x] `ed_doc_rename` với Doc của Chương: `input.invalid` (`doc_id`).
+- [x] Đổi tên Truyện trống rồi tạo Truyện: ra Truyện mới (`reused: false`).
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

@@ -30,6 +30,7 @@ impl SearchProjector for DocProjector {
     fn event_kinds(&self) -> &'static [&'static str] {
         &[
             "doc.created",
+            "doc.renamed",
             "doc.saved",
             "doc.main_changed",
             "object.restored",
