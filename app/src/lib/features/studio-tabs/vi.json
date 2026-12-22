@@ -1,7 +1,4 @@
 {
-  "studio_tabs.close_frame.body": "Lilikan lưu “{doc}” trước khi đóng. Không còn bản chính; Viết tiếp vẫn mở lại đúng bản và vị trí đã lưu.",
-  "studio_tabs.close_frame.confirm": "Lưu và đóng khung",
-  "studio_tabs.close_frame.title": "Đóng khung bản thảo chính?",
   "studio_tabs.close_tab.after": "Sau đó không tab nào có bản chính; Viết tiếp vẫn mở lại đúng bản và vị trí này.",
   "studio_tabs.close_tab.body": "Tab “{tab}” giữ bản chính “{doc}”. Lilikan lưu trước khi đóng.",
   "studio_tabs.close_tab.confirm": "Lưu và đóng tab",
@@ -65,5 +62,6 @@
   "studio_tabs.tab.menu": "Lệnh của tab",
   "studio_tabs.tab.rename": "Đổi tên",
   "studio_tabs.tab.rename_input": "Tên tab",
-  "studio_tabs.tab.untitled": "Tab mới"
+  "studio_tabs.tab.untitled": "Tab mới",
+  "studio_tabs.title": "Soạn thảo nhiều tab"
 }

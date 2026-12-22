@@ -61,7 +61,6 @@
 
   type Prompt =
     | { readonly kind: "close_tab"; readonly tabId: string }
-    | { readonly kind: "close_frame"; readonly frameId: string }
     | { readonly kind: "set_main"; readonly frameId: string };
 
   let space = $state.raw(untrack(() => initial));
@@ -169,12 +168,6 @@
     else update(closeTab(space, tabId), focusContent);
   }
 
-  function requestCloseFrame(frameId: string): void {
-    const role = findFrame(space, frameId)?.frame.role;
-    if (role === "main") prompt = { kind: "close_frame", frameId };
-    else update(closeFrame(space, frameId), focusContent);
-  }
-
   function requestMain(frameId: string): void {
     if (findFrame(space, frameId)?.frame.role !== "side") return;
     if (mainInOtherTab(space, frameId)) prompt = { kind: "set_main", frameId };
@@ -187,8 +180,6 @@
     if (!asked) return;
     if (asked.kind === "close_tab") {
       update(closeTab(space, asked.tabId), focusContent);
-    } else if (asked.kind === "close_frame") {
-      update(closeFrame(space, asked.frameId), focusContent);
     } else {
       update(setMain(space, asked.frameId), () => focusFrame(asked.frameId));
     }
@@ -303,9 +294,6 @@
         }),
         t("studio_tabs.close_tab.after"),
       ],
-      close_frame: () => [
-        t("studio_tabs.close_frame.body", { doc: main.frame.label }),
-      ],
       set_main: () => [
         t("studio_tabs.set_main.body", {
           doc: main.frame.label,
@@ -370,7 +358,8 @@
             onedit={(frameId: string) =>
               update(takeEdit(space, frameId), () => focusFrame(frameId))}
             onswap={swap}
-            onclose={requestCloseFrame}
+            onclose={(frameId: string) =>
+              update(closeFrame(space, frameId), focusContent)}
             oncontent={(docId: string, content: DocContent) => {
               docs = docs.map((doc) =>
                 doc.docId === docId ? { ...doc, content } : doc,

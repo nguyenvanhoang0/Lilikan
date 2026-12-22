@@ -1,9 +1,9 @@
 <!-- Tab Timeline của bản mẫu; P-B70 làm màn thật (phiếu P-B63). -->
 <script lang="ts">
   import PagePlaceholder from "./PagePlaceholder.svelte";
-  import type { StudioViewProps } from "./sources";
+  import type { FeatureViewProps } from "../../shell/registry";
 
-  let { params }: StudioViewProps = $props();
+  let { params }: FeatureViewProps = $props();
 </script>
 
 <div data-params={params.toString()}>

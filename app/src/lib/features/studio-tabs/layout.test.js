@@ -168,3 +168,25 @@ test("grip_reports_percent_and_limits", () => {
   assert.deepEqual([grip.value, grip.min, grip.max], [60, 59, 66]);
   assert.equal(grip.rect.width, 16);
 });
+
+test("stacked_rows_keep_one_fifth_of_divisible_height", () => {
+  // 500 px chia được: vùng cao 548 px trừ hai lề và một khe 16 px.
+  const area = { width: 1344, height: 548 };
+  for (const [change, expected] of [
+    [{ delta: -900 }, 100],
+    [{ delta: 900 }, 400],
+    [{ share: -0.9 }, 100],
+  ]) {
+    const ratios = m.moveGrip(
+      "main2",
+      {},
+      area,
+      "gap",
+      { axis: "rows", index: 0 },
+      change,
+    );
+    assert.deepEqual(ratios.rows, [expected, 500 - expected]);
+    const placed = m.placeFrames("main2", { main2: ratios }, area, "gap");
+    assert.equal(placed.cells[1].height, expected);
+  }
+});

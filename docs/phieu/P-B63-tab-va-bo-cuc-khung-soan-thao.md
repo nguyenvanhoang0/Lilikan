@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo; mọi màn `place: "tab"` ([P-B66](P-B66-wiki-tao-va-soan-ho-so.md), [P-B70](P-B70-tab-timeline-va-cot-arc.md), [P-B72](P-B72-hanh-trinh-viet.md), [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md)).
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 22/12 theo mô phỏng [#566](https://github.com/nguyenvanhoang0/Lilikan/pull/566), chủ dự án đồng ý 16:25; cách co tỷ lệ khi hẹp chốt 16:51.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** phiếu nối tab với Doc thật (dự kiến)
 
 ## Mục lục đọc
@@ -72,20 +72,20 @@ Trên dữ liệu mẫu, tác giả đang viết Chương 12, bấm ＋ mở th�
 - [x] Mô hình `tabs.ts` và bộ thử Node
 - [x] Dải tab, menu ＋ và ⋯
 - [x] Năm bố cục, khe, Liền khung
-- [ ] Đăng ký theo P-B62, ảnh chụp, nợ hình, Bàn giao
+- [x] Đăng ký theo P-B62, ảnh chụp, nợ hình, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu chạy bằng chuột và chạy lại chỉ bằng bàn phím.
-- [ ] Đặt khung Phụ làm chính: khung cũ thành Phụ, không lúc nào có hai khung Chính hay hai khung sửa được.
-- [ ] Ba cột, Có khe, theo bề rộng vùng khung: 1.344 px hiện 640 : 320 : 320; 1.264 px vẫn ba cột 560 : 320 : 320; 1.263 px còn hai khung và một tab con; 928 px còn hai khung 560 : 320; 927 px còn một khung và hai tab con; rộng lại 1.344 px thì về ba cột 640 : 320 : 320 đúng thứ tự.
-- [ ] Đo hình học (± 1 px): Hai cột 60 : 40 khi vùng khung từ 982 px (Có khe), hẹp hơn thì ô lớn giữ 560 px; khung chính ≥ 560 px, khung phụ ≥ 320 px; Liền khung cách nhau đúng 1 px, không lề; Có khe cách nhau và lề 16 px.
-- [ ] Đổi tên tab thành rỗng rồi Enter: hiện lại «Cầu Bến Gió».
-- [ ] Ctrl+W ở tab có khung Chính: có hộp hỏi, Hủy giữ nguyên tab và focus.
-- [ ] Gõ ở tab Viết, sang tab Timeline rồi quay lại, Ctrl+Z: vẫn hoàn tác được chữ vừa gõ.
-- [ ] Ảnh chụp năm bố cục, hai kiểu khoảng cách, chủ đề Sáng và Tối; Bàn giao có mục «Chỗ lệch bản sao».
-- [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm` ở `docs/quy-trinh/phien-code.md` mục 4 và bộ thử Node, Playwright của `app/` đạt; CI xanh.
-- [ ] **Người kiểm:** xem hình trên Windows; thử Ctrl+T, Ctrl+W, Ctrl+Tab trong app Windows.
+- [x] Ca ở Mục tiêu chạy bằng chuột và chạy lại chỉ bằng bàn phím.
+- [x] Đặt khung Phụ làm chính: khung cũ thành Phụ, không lúc nào có hai khung Chính hay hai khung sửa được.
+- [x] Ba cột, Có khe, theo bề rộng vùng khung: 1.344 px hiện 640 : 320 : 320; 1.264 px vẫn ba cột 560 : 320 : 320; 1.263 px còn hai khung và một tab con; 928 px còn hai khung 560 : 320; 927 px còn một khung và hai tab con; rộng lại 1.344 px thì về ba cột 640 : 320 : 320 đúng thứ tự.
+- [x] Đo hình học (± 1 px): Hai cột 60 : 40 khi vùng khung từ 982 px (Có khe), hẹp hơn thì ô lớn giữ 560 px; khung chính ≥ 560 px, khung phụ ≥ 320 px; Liền khung cách nhau đúng 1 px, không lề; Có khe cách nhau và lề 16 px.
+- [x] Đổi tên tab thành rỗng rồi Enter: hiện lại «Cầu Bến Gió».
+- [x] Ctrl+W ở tab có khung Chính: có hộp hỏi, Hủy giữ nguyên tab và focus.
+- [x] Gõ ở tab Viết, sang tab Timeline rồi quay lại, Ctrl+Z: vẫn hoàn tác được chữ vừa gõ.
+- [x] Ảnh chụp năm bố cục, hai kiểu khoảng cách, chủ đề Sáng và Tối; Bàn giao có mục «Chỗ lệch bản sao».
+- [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm` ở `docs/quy-trinh/phien-code.md` mục 4 và bộ thử Node, Playwright của `app/` đạt; CI xanh. (chờ CI)
+- [ ] **Người kiểm:** xem hình trên Windows; thử Ctrl+T, Ctrl+W, Ctrl+Tab trong app Windows. (chờ người kiểm)
 
 ## Không làm
 
@@ -93,27 +93,25 @@ Cột công cụ ([P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md)); thanh trạng 
 
 ## Bàn giao
 
-Trạng thái: đang làm, chờ [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) gộp. Đã đọc 12/12 mục bước, 13/13 mục phiếu, 1/1 mục `ma-ts`; đọc thêm A0 dòng 418–571, 1970–1990, 3816–4000 (đầu khung, hộp hỏi, menu ＋) và báo cáo mô phỏng.
+**Đã đọc** 12/12 mục bước, 13/13 mục phiếu, 1/1 mục `ma-ts`, 5/5 mục `tiep-tuc`; Quyết định TL ở [#570](https://github.com/nguyenvanhoang0/Lilikan/pull/570). Đọc thêm: A0 dòng 418–571, 1970–1990, 3816–4000 (đầu khung, hộp hỏi, menu ＋); báo cáo mô phỏng; `registry.ts`, `FeatureFrame.svelte` để đăng ký màn.
 
-**Đã xong:** mô hình `tabs.ts`, hình học `layout.ts`, nhãn `labels.ts`; dải tab, vùng khung, hộp hỏi, phím tắt, bản mẫu `StudioSample.svelte`; `MenuItem` có `heading`, `choice`, `checked`.
+**Đã xong:** đủ Hợp đồng, xem ở `#/p/studio`. Phiếu nối dây dùng `tabs.ts`, `layout.ts` và `StudioTabs.svelte`. Bốn quyết định TL đã làm: hàng giữ 20 %; đóng khung Phụ đang sửa thì quyền về bản chính; đóng khung Chính không hỏi, đóng tab có bản chính mới hỏi; F6 qua dải tab và các khung đang thấy. `MenuItem` dùng chung `checked` của P-B74, thêm `radio`, `heading`.
 
-**Kiểm:** bộ thử Node 194/194; `check`, `lint`, `format:check`, `build` và các bộ kiểm Python đạt. 17 ca Playwright của phiếu đạt trên trang tạm không commit; tệp ca đính ở [PR #570](https://github.com/nguyenvanhoang0/Lilikan/pull/570). Chưa chạy `cargo` vì không đổi Rust.
+**Kiểm:** Node 215/215; Playwright 466/474, gồm 20/20 ca của phiếu. Tám ca `scrollbar.spec.js` không mở được trình duyệt vì máy thiếu bản Chromium ghim, chờ CI. `check`, `lint`, `format:check`, `cargo fmt`, `clippy` và các bộ kiểm Python đạt. `cargo test`: xem CI, phiếu không đổi Rust. Ảnh: `app/screenshots/P-B63/`.
 
-**Còn mở, sau khi P-B62 gộp:** thêm `register.sample.ts` (`studio`, `page`) và nối `featureViews("tab")` vào `views`; thêm `app/tests/studio-tabs.spec.js` từ PR; ảnh chụp; dòng nợ hình; tick Nghiệm thu; bộ kiểm đầy đủ.
+**Ca đỏ:** tính năng mới nên không có mã cũ để chạy đỏ.
 
 **Chỗ lệch bản sao** (A0, L2, A24, canvas `1797928071-7cbb`):
 
 - Khe và lề 16 px, bản sao 18 px (phiếu chốt).
+- Đóng khung Chính không có hộp hỏi như A0 (TL chốt theo L3 mục 5).
 - Menu ＋ và Bố cục không có biểu tượng, dòng mô tả: `MenuItem` chưa có, ngoài phạm vi.
-- Một khung vẫn có đầu khung; A0 thì không. Cần chỗ đặt ⋯, × và chấm quyền sửa.
+- Một khung vẫn có đầu khung, A0 không có: cần chỗ đặt ×, vai trò và chấm quyền sửa.
 - ⋯ trên dải là lệnh của tab; menu tài liệu của A0 thuộc phiếu khác.
-- Bản mẫu có thêm «Ghi chép về Bến Gió» để đủ ba khung.
+- Bản mẫu thêm «Ghi chép về Bến Gió» để đủ ba khung; tab Timeline là chỗ trống tới P-B70.
 
-**Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.
+**Còn mở:** xem hình và thử phím trên Windows. Dải tab giả của `FeatureFrame.svelte` nên bỏ ở phiếu sau, vì tệp ngoài phạm vi.
 
-**Câu hỏi cho chủ dự án:**
+**Tiêu hao:** 2 lượt trong 1 phiên; không đo được % hạn mức và ngữ cảnh cao nhất.
 
-1. Đặc tả chưa có chiều cao tối thiểu của hàng. Đã chọn 20 % vùng khung (`ROW_MIN_SHARE`). Có đổi không?
-2. Đóng khung Phụ đang giữ quyền sửa: đã cho quyền về bản chính như A0. Đúng ý không?
-3. L3 mục 5 không hỏi khi đóng khung Chính, A0 có hộp hỏi. Đã theo A0. Giữ không?
-4. F6 hiện đi vòng dải tab và các khung; thanh điều hướng, cột công cụ, thanh trạng thái để phiếu của chúng nối. Được không?
+**Câu hỏi cho chủ dự án:** không còn.
