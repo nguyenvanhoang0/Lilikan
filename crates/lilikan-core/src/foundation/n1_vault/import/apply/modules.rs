@@ -64,7 +64,10 @@ impl ImportRun<'_> {
         let mut replacements = BTreeSet::new();
         let mut outcomes = Vec::new();
         let mut parent_actions = BTreeMap::new();
-        let mut context = ImportLoadContext::default();
+        let mut context = ImportLoadContext {
+            kept_docs: self.kept_docs.clone(),
+            ..Default::default()
+        };
         let mut module_parents = BTreeMap::new();
         for record in records
             .iter()

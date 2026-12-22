@@ -165,6 +165,7 @@ pub fn vault_import_with_cancel(
         scope_id: None,
         deferred: Vec::new(),
         committed: CommittedItems::new(),
+        kept_docs: Default::default(),
         created_objects: BTreeSet::new(),
         parent_effects: ParentEffects::default(),
         child_results: ChildResults::default(),
@@ -339,6 +340,7 @@ struct ImportRun<'a> {
     scope_id: Option<Uuid>,
     deferred: Vec<&'a Value>,
     committed: CommittedItems,
+    kept_docs: std::sync::Arc<BTreeSet<Uuid>>,
     created_objects: BTreeSet<Uuid>,
     parent_effects: ParentEffects,
     child_results: ChildResults,
@@ -418,6 +420,22 @@ impl<'a> ImportRun<'a> {
         item_count(count)
     }
 
+    fn observe_head(
+        kept_docs: &mut std::sync::Arc<BTreeSet<Uuid>>,
+        plan: &Reconciliation<'_>,
+        original: &Value,
+        result: &str,
+    ) {
+        // Các hàng phụ của Lấy bản gói cũng có thể mang kết quả keep_local.
+        if original["kind"] == "doc_head"
+            && result == "keep_local"
+            && let Some(doc) = plan.changed_document(original)
+            && plan.doc_decision(doc) == Some(ImportDecision::KeepLocal)
+        {
+            std::sync::Arc::make_mut(kept_docs).insert(plan.remap_object(doc));
+        }
+    }
+
     fn apply_record(
         &mut self,
         tx: &Transaction<'_>,
@@ -449,6 +467,7 @@ impl<'a> ImportRun<'a> {
         };
         if let Some(item) = self.committed.get(&key) {
             item.require_copy_target(target)?;
+            Self::observe_head(&mut self.kept_docs, plan, original, &item.result);
             self.parent_effects
                 .observe(plan, original, &key, &item.result);
             return Ok(None);
@@ -667,6 +686,7 @@ impl<'a> ImportRun<'a> {
         {
             self.created_objects.insert(id);
         }
+        Self::observe_head(&mut self.kept_docs, plan, original, result);
         self.parent_effects.observe(plan, original, &key, result);
         receipt_item(tx, self.staged.job_id, &key, result, target, Some(kind))?;
         Ok(Some(changed))
