@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** giao diện Ý tưởng (P-B46, dự kiến), `lenh_nen_v0.toml` (mười lệnh `idea_*` thêm 20/12), [P-M16](P-M16-y-tuong-ghi-nhanh-tag-danh-sach-tim.md), [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md).
 - **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12) theo lệnh chủ dự án 20/12 20:56. Theo quy tắc «codec gói trước lệnh ghi» (`phieu-viec.md`) phiếu chờ [P-M32](P-M32-codec-y-tuong-trong-goi.md). Phần Dùng chung, sao chép, lượt dùng và đặt theo Quyển để phiếu lệnh sau (lối Dùng chung còn chờ [P-A37](P-A37-dau-nguon-va-tham-chieu-dung-chung-qua-goi.md)). Sửa 21/12 theo báo cáo định kì 04:30: `idea_update` theo revision, `idea_list` ở mục Lưu trữ. Sửa 21/12 theo mô phỏng #503 (nhóm 2): helper đọc một lượt cho `idea_get`, kiểu Req/Res riêng. Sửa 21/12 theo mô phỏng #503 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo lựa chọn C1 (chủ dự án 13:54): chờ P-M45, tính năng tắt trả `module.off`. Sửa 22/12 (TL) theo mô phỏng #585, chủ dự án đồng ý 20:03: nối nguồn tìm tách sang [P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md), khuôn lệnh theo P-B42, danh sách lỗi theo lệnh.
 
-- **Làn** B · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M45](P-M45-module-off-khi-tinh-nang-tat.md) (mã `module.off` khi tính năng tắt), [P-M32](P-M32-codec-y-tuong-trong-goi.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (registry codec chung của adapter) ([P-M16](P-M16-y-tuong-ghi-nhanh-tag-danh-sach-tim.md), [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md) đã gộp); **Mở khóa** P-B46 (dự kiến)
+- **Làn** B · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M32](P-M32-codec-y-tuong-trong-goi.md) đã gộp 22/12 #394, codec; [P-M45](P-M45-module-off-khi-tinh-nang-tat.md) (mã `module.off` khi tính năng tắt), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (registry codec chung của adapter), [P-M16](P-M16-y-tuong-ghi-nhanh-tag-danh-sach-tim.md), [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md) đã gộp); **Mở khóa** P-B46 (dự kiến)
 
 ## Mục lục đọc
 
@@ -32,7 +32,7 @@ Từ giao diện (hoặc bộ thử adapter), tác giả ghi nhanh một ý, s�
 
 - Ca dùng sẵn có: `create_idea`, `edit_idea`, `read_idea`, `list_ideas`, `search_ideas` (`ideas.rs`, `search.rs`); `set_idea_lifecycle`, `archive_idea`, `restore_idea` (`lifecycle.rs`); `list_tags`, `create_tag`, `link_tag`, `tags_for_idea` (`tags.rs`); `summarize_idea_uses` (`uses.rs`).
 - Khuôn lệnh theo [P-B42](P-B42-lenh-tauri-wiki.md): Req/Res và hàm lệnh ở `m02_wiki/commands.rs`, adapter một dòng ở `src-tauri/src/wiki.rs`, bộ thử IPC ở `src-tauri/src/tests/wiki.rs`.
-- Codec `m01_idea` của P-M32 → registry chung của adapter do P-B24 dựng.
+- Codec: `IdeaPackageCodec` (`lilikan_core::modules::m01_idea`) → `package_codecs()` ở `src-tauri/src/backup.rs`.
 
 ## Phạm vi sửa
 
@@ -49,7 +49,7 @@ Từ giao diện (hoặc bộ thử adapter), tác giả ghi nhanh một ý, s�
 - `idea_tag_link`: Req `{ op_id, idea_id, tag_id, linked }`.
 - Lỗi đi nguyên từ lõi (`input.invalid`, `notfound.object`, `conflict.stale` của `idea_update`, `module.off` kèm `detail` là `idea.quick` hoặc `idea.review` khi tính năng tắt, sau P-M45).
 - **Lỗi theo lệnh:** ba lệnh đọc (`idea_get`, `idea_list`, `idea_tag_list`) không trả `module.off`. `idea_create` trả `conflict.state` khi `op_id` đã dùng cho nội dung khác. `idea_tag_link` trả `conflict.state` khi thẻ khác phạm vi. `idea_lifecycle_set` trên ý đã Lưu trữ trả `conflict.state`, khác `notfound.archived` của sửa và gắn thẻ: giữ nguyên lõi, giao diện P-B46 ẩn nút vòng đời ở mục Lưu trữ.
-- Đăng ký codec của P-M32 bằng một dòng `register(…)` trong `package_codecs()` (`src-tauri/src/backup.rs`).
+- Đăng ký codec bằng một dòng `register(&mut capture, &mut restore, &IdeaPackageCodec)?;` trong `package_codecs()` (`src-tauri/src/backup.rs`).
 
 **Chốt 21/12** (mô phỏng #503, chủ dự án đồng ý 09:03):
 

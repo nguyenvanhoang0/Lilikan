@@ -19,7 +19,7 @@
 | 4 | `app/src/lib/features/library/ChapterList.svelte` | toàn tệp | 1–75 | 201 |
 | 5 | `src-tauri/src/library.rs` | dòng 1–85 | 1–85 | 198 |
 | 6 | `app/src/lib/bridge/commands.ts` | dòng 32–73 | 32–73 | 106 |
-| 7 | `app/src/app/App.svelte` | dòng 444–454 | 444–454 | 33 |
+| 7 | `app/src/app/App.svelte` | dòng 500–510 | 500–510 | 33 |
 | 8 | `docs/thiet-ke/bang/B2-Chi-tiet-truyen.dc.html` | dòng 106–112 | 106–112 | 20 |
 | 9 | `docs/thiet-ke/bang/B2-Chi-tiet-truyen.dc.html` | dòng 160–164 | 160–164 | 132 |
 

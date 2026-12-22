@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**8 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B61`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 4.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B61`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 136–312 | 136–312 | 705 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/backup/candidates.rs` | dòng 14–60 | 14–60 | 236 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/queue.rs` | toàn tệp | 1–80 | 211 |
-| 7 | `app/src/app/App.svelte` | dòng 285–364 | 285–364 | 304 |
+| 7 | `app/src/app/App.svelte` | dòng 302–415 | 302–415 | 534 |
 | 8 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.3. Tự sao lưu, nhất quán và dung lượng đỉnh | 630–643 | 624 |
 
 ## Mục tiêu
