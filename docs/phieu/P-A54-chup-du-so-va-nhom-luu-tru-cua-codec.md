@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M32](P-M32-codec-y-tuong-trong-goi.md) (#394), [P-M36](P-M36-codec-goi-tien-do-dang-ky.md) (#546), codec Wiki của [P-M34](P-M34-codec-goi-wiki.md), sao lưu và phục hồi theo Truyện.
 - **Bản sửa của** Không có. TL kiểm 22/12 10:20, chủ dự án đồng ý 10:28. Gộp hai việc đã chốt tách sang N1: Chặn B1 của #394 (20/12 16:53) và điểm 1 của #546 (22/12 09:18). Lỗi đã có trên main ở Wiki, tái hiện 22/12 ở `6ea2685`.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** — ([P-A44](P-A44-doi-tuong-ngoai-goi-khi-nap.md), [P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md), [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md) đã gộp); **Mở khóa** [P-M32](P-M32-codec-y-tuong-trong-goi.md), [P-M36](P-M36-codec-goi-tien-do-dang-ky.md)
 
 ## Mục lục đọc
@@ -68,7 +68,7 @@ Truyện B dùng hồ sơ X của Thư viện, X trỏ tới hồ sơ Y cũng �
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [x] Ca đỏ theo Bảng ca
 - [x] Gom nhóm Lưu trữ và dòng sổ cha
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -81,9 +81,9 @@ Codec M1, M9 (thuộc #394, #546); so khớp trước nhập ([P-A55](P-A55-so-k
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 4/4 mục phiếu, 1/1 mục Rust. Đọc thêm Bảng ca, ràng buộc và tiến độ P-A54 để lập kế hoạch, mẫu PR để điền mô tả.
-- **Đã xong** Nhận phiếu, lập kế hoạch cho 9 ca trên PR #558.
-- **Kiểm** Cổng bắt đầu đạt. Kiểm tay tệp của 16 PR mở vì gh thiếu --slurp.
-- **Còn mở** Chờ xác nhận kế hoạch. Chưa dựng môi trường, viết mã hay chạy bộ thử.
-- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
-- **Câu hỏi cho chủ dự án** Codec M9 sẽ khai báo cha ở #546 theo phương thức mới của PackageCodec chứ?
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục tiếp tục, 4/4 mục phiếu, 1/1 mục Rust. Đọc thêm yêu cầu và Bảng ca P-A54, mẫu PR, SO_HUU, chữ ký codec và archive, bộ thử gói, Wiki và nhập P-A44/P-A48 để dựng ca. Đọc snapshot/sql.rs để dùng lại truy vấn theo lô, import/apply/{children,modules}.rs để kiểm đường Replace và tools/{setup_env.sh,quick_check.py} để xử lý môi trường.
+- **Đã xong** Cả hai điều kiện ở [PR #558](https://github.com/nguyenvanhoang0/Lilikan/pull/558#issuecomment-7941861194). (1) Đối chiếu loại và UUID đã chụp với sổ trong giao dịch đọc. Kiểm đúng gốc, nhóm, dòng sổ, Dùng chung, khôi phục Y bằng tay và các ca đối chứng. (2) PackageCodec::capture_parent mặc định không khai cha. Hai con chung cha có một dòng sổ. Kiểm phục hồi, nhập lần đầu, Giữ, Lấy và Sao chép trên kho riêng, thiếu cha với kê khai hợp lệ và đọc dạng gói cũ.
+- **Kiểm** 9/9 ca, 14 phép thử đạt. Trên mã cũ 10 đỏ, 4 hồi quy xanh. Ca 8 báo đúng lỗi từ trước nhưng chưa có dòng cha để bỏ. Đạt fmt, Clippy, cargo test (1.684 đạt, 3 bỏ qua), kiểm SQLite, hợp đồng, mọi tools/check_*.py và pnpm check, lint, format:check. Bộ kiểm mục lục cảnh báo số dòng hoặc chữ cũ. Đã tự kiểm quyết định, ca đỏ, sửa tại bước chụp và hành vi đã chốt.
+- **Còn mở** M9 nối khai báo cha tại #546. Không sửa gói cũ thiếu nhóm. Xem CI trên PR.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Không còn.

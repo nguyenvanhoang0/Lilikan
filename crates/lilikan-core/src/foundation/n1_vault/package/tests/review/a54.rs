@@ -332,7 +332,7 @@ fn decide(choice: ImportDecision) {
     let (story, path, _) = parent_package(&f, false);
     let (v, _) = open_vault(&f, "target");
     // Nhập Truyện trước để cha ở máy có cùng phạm vi với bản gói.
-    let source = Vault::open(&f.root.join("source")).unwrap();
+    let source = Vault::open(f.root.join("source")).unwrap();
     let (baseline, _) = emit(&f, &source, Scope::Story(story), vec![profile(story)]);
     import(&v, &baseline, None).unwrap();
     v.write(DbFile::Workspace, |tx| {
