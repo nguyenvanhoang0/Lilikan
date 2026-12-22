@@ -3,7 +3,8 @@ use super::*;
 use crate::foundation::{
     n1_vault::{
         import::{
-            ImportDecision, ImportLoadContext, ImportRequest, stage_import_package, vault_import,
+            ImportComparison, ImportDecision, ImportLoadContext, ImportRequest,
+            stage_import_package, vault_import,
         },
         object_registry::create_object,
         package::*,
@@ -96,7 +97,10 @@ impl Case {
         self.capture(&TimelineCodec)
     }
     fn restore(&self, path: &Path) -> Result<Vault> {
-        let folder = self.dir.0.join(Uuid::new_v4().to_string());
+        self.restore_at(path, &self.dir.0.join(Uuid::new_v4().to_string()))
+    }
+    fn restore_at(&self, path: &Path, root: &Path) -> Result<Vault> {
+        let folder = root.to_path_buf();
         fs::create_dir(&folder)?;
         let dest = Destination(folder.join("workspace"), Uuid::new_v4());
         vault_backup_restore(
@@ -187,6 +191,7 @@ fn read(p: &Path) -> Result<VerifiedPackage> {
     r.register(&TimelineCodec)?;
     open_package(p, &r)
 }
+// Gói cố tình sai vẫn cần kê khai và hash đúng. Chỉ kiểm bằng codec thật khi đọc.
 struct Wire(Vec<Value>);
 impl PackageCodec for Wire {
     fn name(&self) -> &str {
@@ -365,6 +370,28 @@ fn issue_and_mention() {
 // Nghiệm thu P-M35 ca 7. Đổi dòng sổ sau kiểm gói để thực sự vào load.
 struct Collision;
 impl RestoreCodec for Collision {
+    fn anchor_bindings(
+        &self,
+        row: &Value,
+    ) -> &'static [(&'static str, &'static str, &'static str, &'static str)] {
+        RestoreCodec::anchor_bindings(&TimelineCodec, row)
+    }
+
+    fn matches_existing(&self, db: &Connection, v: &Value) -> Result<ImportComparison> {
+        TimelineCodec.matches_existing(db, v)
+    }
+    fn external_objects(&self, row: &Value) -> Result<Vec<ExternalObject>> {
+        TimelineCodec.external_objects(row)
+    }
+
+    fn reference_targets(&self, row: &Value) -> &'static [(&'static str, &'static str)] {
+        RestoreCodec::reference_targets(&TimelineCodec, row)
+    }
+
+    fn import_parent(&self, v: &Value) -> Option<(&'static str, &'static str)> {
+        TimelineCodec.import_parent(v)
+    }
+
     fn name(&self) -> &str {
         "m04_tl"
     }
@@ -576,6 +603,24 @@ mod subjects;
 // Quan sát phụ thuộc tại biên M4, vì N1 cũng chọn các Doc thuộc Truyện.
 struct Docs([Uuid; 2]);
 impl PackageCodec for Docs {
+    fn anchor_bindings(
+        &self,
+        row: &Value,
+    ) -> &'static [(&'static str, &'static str, &'static str, &'static str)] {
+        PackageCodec::anchor_bindings(&TimelineCodec, row)
+    }
+
+    fn reference_targets(&self, row: &Value) -> &'static [(&'static str, &'static str)] {
+        PackageCodec::reference_targets(&TimelineCodec, row)
+    }
+
+    fn validate(&self, v: &Value) -> Result<()> {
+        PackageCodec::validate(&TimelineCodec, v)
+    }
+    fn capture_parent(&self, v: &Value) -> Option<(&'static str, &'static str)> {
+        TimelineCodec.capture_parent(v)
+    }
+
     fn name(&self) -> &str {
         "m04_tl"
     }
@@ -589,6 +634,20 @@ impl PackageCodec for Docs {
 // Kiểm đúng lô N1 đưa vào load_import, trước khi M4 xếp lại.
 struct Order;
 impl RestoreCodec for Order {
+    fn anchor_bindings(
+        &self,
+        row: &Value,
+    ) -> &'static [(&'static str, &'static str, &'static str, &'static str)] {
+        RestoreCodec::anchor_bindings(&TimelineCodec, row)
+    }
+
+    fn matches_existing(&self, db: &Connection, v: &Value) -> Result<ImportComparison> {
+        TimelineCodec.matches_existing(db, v)
+    }
+    fn external_objects(&self, row: &Value) -> Result<Vec<ExternalObject>> {
+        TimelineCodec.external_objects(row)
+    }
+
     fn name(&self) -> &str {
         "m04_tl"
     }

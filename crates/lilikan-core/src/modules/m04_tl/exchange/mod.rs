@@ -2,7 +2,7 @@
 use crate::{
     common::error::AppError,
     foundation::n1_vault::{
-        import::ImportLoadContext,
+        import::{ImportComparison, ImportLoadContext},
         package::{
             ExternalEndpoint, ExternalObject, ModuleRecords, PackageCodec, PackageSelection,
             RestoreCodec,
@@ -14,6 +14,7 @@ use serde_json::{Value, json};
 use uuid::Uuid;
 mod capture;
 mod load;
+mod matching;
 mod verify;
 mod wire;
 use wire::*;
@@ -46,6 +47,12 @@ fn subjects(v: &Value) -> impl Iterator<Item = &Value> {
 }
 
 impl PackageCodec for TimelineCodec {
+    fn anchor_bindings(
+        &self,
+        record: &Value,
+    ) -> &'static [(&'static str, &'static str, &'static str, &'static str)] {
+        wire::bindings(record)
+    }
     fn name(&self) -> &str {
         NAME
     }
@@ -60,6 +67,12 @@ impl PackageCodec for TimelineCodec {
     }
 }
 impl RestoreCodec for TimelineCodec {
+    fn anchor_bindings(
+        &self,
+        record: &Value,
+    ) -> &'static [(&'static str, &'static str, &'static str, &'static str)] {
+        wire::bindings(record)
+    }
     fn name(&self) -> &str {
         NAME
     }
@@ -68,6 +81,9 @@ impl RestoreCodec for TimelineCodec {
     }
     fn reference_targets(&self, v: &Value) -> &'static [(&'static str, &'static str)] {
         targets(v)
+    }
+    fn matches_existing(&self, db: &Connection, record: &Value) -> Result<ImportComparison> {
+        matching::compare(db, record)
     }
     fn import_parent(&self, v: &Value) -> Option<(&'static str, &'static str)> {
         (v["kind"] != "tl_scene").then_some((
@@ -93,10 +109,15 @@ impl RestoreCodec for TimelineCodec {
             .collect()
     }
     fn load(&self, tx: &Transaction, rows: &[Value]) -> Result<()> {
-        load::apply(tx, rows, false)
+        load::apply(tx, rows, None)
     }
-    fn load_import(&self, tx: &Transaction, rows: &[Value], _: &ImportLoadContext) -> Result<()> {
-        load::apply(tx, rows, true)
+    fn load_import(
+        &self,
+        tx: &Transaction,
+        rows: &[Value],
+        context: &ImportLoadContext,
+    ) -> Result<()> {
+        load::apply(tx, rows, Some(context))
     }
     fn verify(&self, db: &Connection, rows: &[Value]) -> Result<()> {
         verify::verify(db, rows)

@@ -1,6 +1,9 @@
 use super::*;
 // Nghiệm thu P-M35 ca 9–9d. Gói đầu tạo kho đích trước khi cảnh thứ hai xuất hiện.
 fn reconcile(mode: &str) {
+    reconcile_choice(mode, false)
+}
+fn reconcile_choice(mode: &str, explicit: bool) {
     let c = Case::new();
     let (t, _, rev) = parts::doc(&c.f, c.f.context);
     let chapter = c.f.chapter(None);
@@ -95,7 +98,10 @@ fn reconcile(mode: &str) {
     .unwrap();
     let p = c.package();
     let decisions = [
-        (chapter.0, ImportDecision::KeepLocal),
+        (
+            if explicit { t.doc_id.0 } else { chapter.0 },
+            ImportDecision::KeepLocal,
+        ),
         (c.f.story.0, ImportDecision::KeepLocal),
     ];
     let empty = matches!(mode, "lost" | "lost_equal" | "missing");
@@ -183,4 +189,12 @@ fn resolved_issue() {
 #[test]
 fn lost_same_number() {
     reconcile("lost_equal")
+}
+
+// P-M35 C. Quyết định giữ cũng có thể đặt trực tiếp trên Doc.
+#[test]
+fn explicit_keep_local() {
+    for mode in ["once", "missing", "lost"] {
+        reconcile_choice(mode, true)
+    }
 }

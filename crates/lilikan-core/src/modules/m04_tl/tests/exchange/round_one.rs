@@ -120,7 +120,8 @@ fn copy_children() {
             NOW,
         )
     });
-    let dest = c.roundtrip();
+    let root = c.dir.0.join("retry");
+    let dest = c.restore_at(&c.package(), &root).unwrap();
     assert_eq!(children(&dest, c.scene), [part, mention, issue]);
     c.write(|tx| {
         tx.execute("UPDATE tl_scenes SET title='incoming'", [])?;
@@ -128,9 +129,9 @@ fn copy_children() {
     });
     let p = c.package();
     let job = Uuid::new_v4();
-    let copy = || {
+    let copy = |dest: &Vault| {
         apply(
-            &dest,
+            dest,
             &p,
             job,
             &[
@@ -149,12 +150,15 @@ fn copy_children() {
             })
             .unwrap();
         assert_ne!(new, c.scene);
-        assert_eq!(children(&dest, c.scene), [part, mention, issue]);
-        let ids = children(&dest, new);
+        assert_eq!(children(dest, c.scene), [part, mention, issue]);
+        let ids = children(dest, new);
         assert!(ids.iter().all(|x| ![part, mention, issue].contains(x)));
         (new, ids)
     };
-    assert_eq!(copy(), copy());
+    let saved = copy(&dest);
+    drop(dest);
+    let dest = Vault::open(root.join("workspace")).unwrap();
+    assert_eq!(saved, copy(&dest));
     assert_eq!(count(&dest, "SELECT count(*) FROM tl_scenes"), 2);
 }
 

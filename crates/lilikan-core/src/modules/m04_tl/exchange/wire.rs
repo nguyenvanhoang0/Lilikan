@@ -338,3 +338,33 @@ pub(super) fn chapter(v: &Value) -> Result<Option<Uuid>> {
         _ => Err(bad("chapter_id")),
     }
 }
+
+// Dùng chung cho đọc gói, xem trước, dựng kho và nhập để kiểm trên dữ liệu nguồn.
+type Binding = (&'static str, &'static str, &'static str, &'static str);
+pub(super) fn bindings(v: &Value) -> &'static [Binding] {
+    match v["kind"].as_str() {
+        Some("tl_scene") => &[
+            (
+                "parts[]",
+                "outline_anchor_id",
+                "outline_binding_no",
+                "outline_doc_id",
+            ),
+            (
+                "parts[]",
+                "prose_anchor_id",
+                "prose_binding_no",
+                "prose_doc_id",
+            ),
+            ("mentions[]", "anchor_id", "binding_no", "doc_id"),
+            (
+                "issues[]",
+                "original_anchor_id",
+                "original_binding_no",
+                "original_doc_id",
+            ),
+        ],
+        Some("tl_chapter_mention") => &[("", "anchor_id", "binding_no", "doc_id")],
+        _ => &[],
+    }
+}

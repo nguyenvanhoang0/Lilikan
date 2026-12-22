@@ -119,7 +119,7 @@ struct Group<'a> {
     tx: &'a Transaction<'a>,
     scope: Uuid,
     context: Uuid,
-    import: bool,
+    import: Option<&'a ImportLoadContext>,
 }
 impl Group<'_> {
     fn has_pair(&self, a: Uuid, b: i64, d: Uuid, require_live: bool) -> Result<bool> {
@@ -131,13 +131,7 @@ impl Group<'_> {
         )?)
     }
     fn local_doc(&self, d: Uuid) -> Result<()> {
-        if !self.import
-            || !self.tx.query_row(
-                "SELECT EXISTS(SELECT 1 FROM docs WHERE doc_id=?1)",
-                [d.as_bytes()],
-                |r| r.get::<_, bool>(0),
-            )?
-        {
+        if !self.import.is_some_and(|ctx| ctx.keeps_local_doc(d)) {
             return Err(bad("anchor_revisions"));
         }
         Ok(())
@@ -156,7 +150,12 @@ impl Group<'_> {
         let a = id(v, ak)?;
         let d = id(v, dk)?;
         // Khi nhập, số trùng nhưng lần gắn máy đã mất không còn là căn cứ.
-        if self.has_pair(a, number(v, bk)?, d, self.import)? {
+        if self.has_pair(
+            a,
+            number(v, bk)?,
+            d,
+            self.import.is_some_and(|ctx| ctx.keeps_local_doc(d)),
+        )? {
             return Ok(None);
         }
         self.local_doc(d)?;
@@ -312,6 +311,12 @@ impl Group<'_> {
         match s.kind {
             "tl_scene" => {
                 ledger(self.tx, &row, self.scope, key)?;
+                if let Some(source) = self.import.and_then(|ctx| ctx.copy_source_id(key)) {
+                    if source == key {
+                        return Err(bad("id"));
+                    }
+                    remap_children(&mut row, key)?;
+                }
                 if !row["outside_volume_id"].is_null() {
                     row["volume_id"] = Value::Null;
                 }
@@ -344,7 +349,11 @@ impl Group<'_> {
         Ok(())
     }
 }
-pub(super) fn apply(tx: &Transaction, rows: &[Value], import: bool) -> Result<()> {
+pub(super) fn apply(
+    tx: &Transaction,
+    rows: &[Value],
+    import: Option<&ImportLoadContext>,
+) -> Result<()> {
     for row in rows {
         validate(row)?;
     }
@@ -364,7 +373,7 @@ pub(super) fn apply(tx: &Transaction, rows: &[Value], import: bool) -> Result<()
                     shape,
                     row,
                     &[("scope_id", scope)],
-                    import && row["builtin"] == 1,
+                    import.is_some() && row["builtin"] == 1,
                 )?;
             } else {
                 Group {
@@ -386,4 +395,25 @@ pub(super) fn placed(db: &Connection, ctx: Uuid, ch: Uuid) -> Result<bool> {
         params![ctx.as_bytes(), ch.as_bytes()],
         |r| r.get(0),
     )?)
+}
+
+// Không suy Sao chép từ việc trùng khóa. Chỉ N1 biết cảnh đích nào đã được cấp ID mới.
+pub(super) fn copy_id(scene: Uuid, field: &str, original: Uuid) -> Uuid {
+    Uuid::new_v5(&scene, format!("{field}:{original}").as_bytes())
+}
+fn remap_children(v: &mut Value, scene: Uuid) -> Result<()> {
+    for (group, key) in [
+        ("parts", "scene_part_id"),
+        ("mentions", "mention_id"),
+        ("issues", "issue_id"),
+    ] {
+        for item in v[group].as_array_mut().ok_or_else(|| bad(group))? {
+            item[key] = json!(copy_id(scene, key, id(item, key)?));
+            if key != "scene_part_id" && !item["scene_part_id"].is_null() {
+                item["scene_part_id"] =
+                    json!(copy_id(scene, "scene_part_id", id(item, "scene_part_id")?));
+            }
+        }
+    }
+    Ok(())
 }

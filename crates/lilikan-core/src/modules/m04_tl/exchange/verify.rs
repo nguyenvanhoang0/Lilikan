@@ -11,13 +11,19 @@ pub(super) fn has_review(db: &Connection, anchor: Uuid) -> Result<bool> {
     )?)
 }
 
-fn verify_link(db: &Connection, ctx: Uuid, scene: Uuid, p: &Value, role: &str) -> Result<()> {
+pub(super) fn verify_link(
+    db: &Connection,
+    ctx: Uuid,
+    scene: Uuid,
+    p: &Value,
+    part: Uuid,
+    role: &str,
+) -> Result<()> {
     let field = format!("{role}_anchor_id");
     if p[&field].is_null() {
         return Ok(());
     }
     let anchor = id(p, &field)?;
-    let part = id(p, "scene_part_id")?;
     let binding = number(p, &format!("{role}_binding_no"))?;
     // Vai chỉ lấy từ hai hằng ở vòng lặp bên dưới.
     let sql = format!(
@@ -108,22 +114,17 @@ pub(super) fn verify(db: &Connection, rows: &[Value]) -> Result<()> {
                 return Err(bad("owner_scope_id"));
             }
             for p in items(v, "parts")? {
-                let part = id(p, "scene_part_id")?;
+                // N1 hậu kiểm bằng bản ghi đầu vào, trước khi M4 cấp ID con cho bản sao.
+                let original = id(p, "scene_part_id")?;
+                let copied = load::copy_id(key, "scene_part_id", original);
+                let part=db.query_row(
+                    "SELECT scene_part_id FROM tl_scene_parts WHERE context_id=?1 AND scene_id=?2
+                     AND scene_part_id IN (?3,?4) AND description IS ?5",
+                    params![ctx.as_bytes(),key.as_bytes(),original.as_bytes(),copied.as_bytes(),p["description"].as_str()],
+                    |r|r.get(0).map(Uuid::from_bytes)
+                ).optional()?.ok_or_else(||bad("description"))?;
                 for role in ["outline", "prose"] {
-                    verify_link(db, ctx, key, p, role)?;
-                }
-                if !db.query_row(
-                    "SELECT EXISTS(SELECT 1 FROM tl_scene_parts WHERE context_id=?1 AND scene_id=?2
-                     AND scene_part_id=?3 AND description IS ?4)",
-                    params![
-                        ctx.as_bytes(),
-                        key.as_bytes(),
-                        part.as_bytes(),
-                        p["description"].as_str()
-                    ],
-                    |r| r.get::<_, bool>(0),
-                )? {
-                    return Err(bad("description"));
+                    verify_link(db, ctx, key, p, part, role)?;
                 }
             }
         }

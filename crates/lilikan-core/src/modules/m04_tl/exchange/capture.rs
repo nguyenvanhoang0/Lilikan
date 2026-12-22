@@ -2,7 +2,7 @@
 use super::*;
 use rusqlite::types::ValueRef;
 use std::collections::BTreeSet;
-fn row(r: &rusqlite::Row) -> Result<Value> {
+pub(super) fn row(r: &rusqlite::Row) -> Result<Value> {
     let mut v = json!({});
     for (i, k) in r.as_ref().column_names().into_iter().enumerate() {
         v[k] = match r.get_ref(i)? {
