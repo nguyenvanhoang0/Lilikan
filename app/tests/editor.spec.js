@@ -1049,6 +1049,7 @@ async function mountEditorComponent(page, content) {
     const component = mount(Component, { target: host, props });
     flushSync();
     window.docEditor = component.docEditor();
+    window.mountComponent = mount;
     window.clearProp = () => {
       props.sceneBreakBackspace = undefined;
       flushSync();
@@ -2291,3 +2292,553 @@ for (const width of [1280, 480]) {
     }
   });
 }
+
+// Phiếu P-B75: thanh định dạng trên màn Soạn thảo thật với bộ lệnh mẫu.
+const formatBar = (page) =>
+  page.getByRole("toolbar", { name: "Thanh định dạng" });
+const tool = (page, name) =>
+  formatBar(page).getByRole("button", { name, exact: true });
+const styleTool = (page) =>
+  formatBar(page).getByRole("button", { name: /^Kiểu đoạn/ });
+const chooseItem = async (page, name) =>
+  await page
+    .getByRole("menu")
+    .locator('[role^="menuitem"]')
+    .filter({ hasText: name })
+    .click();
+const insertSymbol = async (page, name) => {
+  await tool(page, "Chèn").click();
+  await page.getByRole("menuitem", { name, exact: true }).click();
+  await expect(page.getByRole("menu")).toHaveCount(0);
+};
+const setStyle = async (page, name) => {
+  await styleTool(page).click();
+  await page.getByRole("menuitemradio", { name, exact: true }).click();
+};
+const THREE = docOf(
+  block("a", "Gió bấc về."),
+  block("b", "Nghe tiếng tre."),
+  block("c", "Đêm xuống."),
+);
+const marked = (text, ...marks) => ({
+  type: "text",
+  marks: marks.map((type) => ({ type })),
+  text,
+});
+
+test("P-B75 goal: italic, heading and ✦ from the bar keep the caret and survive reopening", async ({
+  page,
+}) => {
+  await openChapter(page, THREE);
+  // «tiếng tre» ở đoạn thứ hai.
+  const from = 13 + 1 + "Nghe ".length;
+  await select(page, from, from + "tiếng tre".length);
+  await tool(page, "Nghiêng").click();
+  await expect(writing(page)).toBeFocused();
+  await expect(tool(page, "Nghiêng")).toHaveAttribute("aria-pressed", "true");
+  expect(
+    await writing(page).evaluate((dom) => {
+      const { from, to } = dom.editor.state.selection;
+      return dom.editor.state.doc.textBetween(from, to);
+    }),
+  ).toBe("tiếng tre");
+
+  await select(page, 3);
+  await styleTool(page).click();
+  await expect(writing(page)).toBeFocused();
+  await page
+    .getByRole("menuitemradio", { name: "Tiêu đề 1", exact: true })
+    .click();
+  await expect(writing(page)).toBeFocused();
+  await expect(styleTool(page)).toHaveText(/Tiêu đề 1/);
+  await insertSymbol(page, "Chèn sao bốn cánh");
+  await expect(writing(page)).toBeFocused();
+  await page.keyboard.type("x");
+  const expected = {
+    type: "doc",
+    content: [
+      {
+        type: "heading",
+        attrs: { id: "a", level: 2 },
+        content: [{ type: "text", text: "Gi✦xó bấc về." }],
+      },
+      {
+        type: "paragraph",
+        attrs: { id: "b" },
+        content: [
+          { type: "text", text: "Nghe " },
+          marked("tiếng tre", "italic"),
+          { type: "text", text: "." },
+        ],
+      },
+      THREE.content[2],
+    ],
+  };
+  expect(await writingContent(page)).toEqual(expected);
+  expectValidContent(expected);
+  await expect(saved(page)).toBeVisible();
+  await page.reload();
+  await expect(writing(page)).toBeVisible();
+  expect(await writingContent(page)).toEqual(expected);
+});
+
+for (const [name, key] of [
+  ["Đậm", "Control+b"],
+  ["Nghiêng", "Control+i"],
+]) {
+  test(`P-B75 ${name} gives the same content as ${key}, undo and redo match their keys`, async ({
+    page,
+  }) => {
+    await openChapter(page, THREE);
+    await select(page, 1, 4);
+    await page.keyboard.press(key);
+    const formatted = await writingContent(page);
+    expect(formatted).not.toEqual(THREE);
+    await page.keyboard.press("Control+z");
+    expect(await writingContent(page)).toEqual(THREE);
+    await page.keyboard.press("Control+y");
+    expect(await writingContent(page)).toEqual(formatted);
+    await tool(page, "Hoàn tác").click();
+    expect(await writingContent(page)).toEqual(THREE);
+    await tool(page, "Làm lại").click();
+    expect(await writingContent(page)).toEqual(formatted);
+    // Lượt hoàn tác thứ hai trả vùng chọn rỗng, bằng phím hay bằng nút đều vậy (lịch sử của ProseMirror).
+    await select(page, 1, 4);
+    await tool(page, name).click();
+    expect(await writingContent(page)).toEqual(THREE);
+    await tool(page, name).click();
+    expect(await writingContent(page)).toEqual(formatted);
+  });
+}
+
+test("P-B75 undo and redo dim when there is nothing left", async ({ page }) => {
+  await openChapter(page, THREE);
+  await page.reload();
+  await expect(writing(page)).toBeFocused();
+  await expect(tool(page, "Hoàn tác")).toHaveAttribute("aria-disabled", "true");
+  await expect(tool(page, "Làm lại")).toHaveAttribute("aria-disabled", "true");
+  await page.keyboard.type("x");
+  await expect(tool(page, "Hoàn tác")).not.toHaveAttribute("aria-disabled");
+  await tool(page, "Hoàn tác").click();
+  await expect(tool(page, "Hoàn tác")).toHaveAttribute("aria-disabled", "true");
+  await expect(tool(page, "Làm lại")).not.toHaveAttribute("aria-disabled");
+});
+
+test("P-B75 changing the style keeps paragraph ids, for one block and across blocks", async ({
+  page,
+}) => {
+  await openChapter(page, THREE);
+  await select(page, 3);
+  await setStyle(page, "Tiêu đề 1");
+  await setStyle(page, "Đoạn thường");
+  expect(await writingContent(page)).toEqual(THREE);
+  await select(page, 3, 16);
+  await setStyle(page, "Tiêu đề 2");
+  expect(blockIds(await writingContent(page))).toEqual(["a", "b", "c"]);
+  await expect(styleTool(page)).toHaveText(/Tiêu đề 2/);
+  await select(page, 3, 34);
+  // Vùng chọn có hai kiểu thì không nhận kiểu nào.
+  await expect(styleTool(page)).toHaveText(/Kiểu đoạn/);
+  await page.keyboard.press("Control+Alt+2");
+  expect(blockIds(await writingContent(page))).toEqual(["a", "b", "c"]);
+  await expect(styleTool(page)).toHaveText(/Tiêu đề 1/);
+});
+
+test("P-B75 bold over three paragraphs undoes in one step", async ({
+  page,
+}) => {
+  await openChapter(page, THREE);
+  await writing(page).evaluate((dom) => dom.editor.commands.selectAll());
+  await tool(page, "Đậm").click();
+  const bold = await writingContent(page);
+  expect(
+    bold.content.map((node) => node.content.map((text) => text.marks)),
+  ).toEqual(Array(3).fill([[{ type: "bold" }]]));
+  await page.keyboard.press("Control+z");
+  expect(await writingContent(page)).toEqual(THREE);
+});
+
+test("P-B75 a partly bold selection counts as not bold and moving the caret updates the button", async ({
+  page,
+}) => {
+  await openChapter(page, THREE);
+  await select(page, 1, 4);
+  await tool(page, "Đậm").click();
+  const pressed = (value) =>
+    expect(tool(page, "Đậm")).toHaveAttribute("aria-pressed", value);
+  await pressed("true");
+  await select(page, 1, 8);
+  await pressed("false");
+  await select(page, 3);
+  await pressed("true");
+  await select(page, 9);
+  await pressed("false");
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowRight");
+  await pressed("true");
+});
+
+test("P-B75 a symbol is its own undo step between typed letters", async ({
+  page,
+}) => {
+  await openChapter(page, docOf(block("a", "")));
+  await page.keyboard.type("gió");
+  await insertSymbol(page, "Chèn mũi tên");
+  await page.keyboard.type("về");
+  expect(await writingText(page)).toBe("gió→về");
+  await page.keyboard.press("Control+z");
+  expect(await writingText(page)).toBe("gió→");
+  await page.keyboard.press("Control+z");
+  expect(await writingText(page)).toBe("gió");
+});
+
+test("P-B75 lists ten named symbols in order and replaces the selection", async ({
+  page,
+}) => {
+  await openChapter(page, THREE);
+  await select(page, 1, 4);
+  await tool(page, "Chèn").click();
+  const cells = page
+    .getByRole("group", { name: "Ký hiệu" })
+    .getByRole("menuitem");
+  expect((await cells.allInnerTexts()).map((text) => text.trim())).toEqual([
+    ..."✦…→—«»“”‘’",
+  ]);
+  for (const cell of await cells.all())
+    await expect(cell).toHaveAccessibleName(/^Chèn .+/);
+  await page
+    .getByRole("menuitem", { name: "Chèn ngoặc góc mở", exact: true })
+    .click();
+  expect(await writingText(page)).toBe(
+    "« bấc về.\nNghe tiếng tre.\nĐêm xuống.",
+  );
+  await page.keyboard.press("Control+z");
+  expect(await writingContent(page)).toEqual(THREE);
+});
+
+test("P-B75 inserts beside a selected scene break and keeps the break", async ({
+  page,
+}) => {
+  await openChapter(page, THREE);
+  await select(page, 12);
+  await tool(page, "Chèn").click();
+  await chooseItem(page, "Dấu phân cảnh");
+  await expect(writing(page)).toBeFocused();
+  expect(types(await writingContent(page))).toContain("sceneBreak");
+  const before = await writingContent(page);
+  await writing(page).evaluate((dom) => {
+    let at = -1;
+    dom.editor.state.doc.descendants((node, pos) => {
+      if (node.type.name === "sceneBreak") at = pos;
+    });
+    dom.editor.commands.setNodeSelection(at);
+  });
+  await insertSymbol(page, "Chèn sao bốn cánh");
+  const after = await writingContent(page);
+  expect(types(after)).toEqual(types(before));
+  const at = types(after).indexOf("sceneBreak");
+  expect(after.content[at + 1].content[0].text).toMatch(/^✦/);
+  expectValidContent(after);
+  await page.keyboard.press("Control+z");
+  expect(await writingContent(page)).toEqual(before);
+});
+
+test("P-B75 a locked writing area dims every edit button and unlocking restores them", async ({
+  page,
+}) => {
+  await openChapter(page, THREE);
+  await select(page, 1, 4);
+  await tool(page, "Đậm").click();
+  const bold = await writingContent(page);
+  const place = await formatBar(page).boundingBox();
+  await writing(page).evaluate((dom) => dom.editor.setEditable(false));
+  const names = ["Hoàn tác", "Làm lại", "Đậm", "Nghiêng", "Chèn"];
+  for (const name of names) {
+    await expect(tool(page, name)).toHaveAttribute("aria-disabled", "true");
+    await tool(page, name).click({ force: true });
+  }
+  await styleTool(page).click({ force: true });
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  expect(await writingContent(page)).toEqual(bold);
+  expect(await formatBar(page).boundingBox()).toEqual(place);
+  await expect(tool(page, "Tìm trong tài liệu")).not.toHaveAttribute(
+    "aria-disabled",
+  );
+  await writing(page).evaluate((dom) => dom.editor.setEditable(true));
+  await expect(tool(page, "Đậm")).toHaveAttribute("aria-pressed", "true");
+  await expect(tool(page, "Đậm")).not.toHaveAttribute("aria-disabled");
+  await tool(page, "Đậm").click();
+  expect(await writingContent(page)).toEqual(THREE);
+});
+
+test("P-B75 the find button opens the find bar like Ctrl+F", async ({
+  page,
+}) => {
+  await openChapter(page, GOAL);
+  await select(page, 1, 8);
+  await tool(page, "Tìm trong tài liệu").click();
+  await expect(findInput(page)).toBeFocused();
+  await expect(findInput(page)).toHaveValue("Ông Sáu");
+  await expect(findCount(page)).toHaveText(/^1 \/ 4 /);
+  const format = await formatBar(page).boundingBox();
+  const find = await bar(page).boundingBox();
+  expect(find.y).toBeGreaterThanOrEqual(format.y + format.height);
+});
+
+test("P-B75 a read-only chapter has no format bar", async ({ page }) => {
+  await openChapter(page, GOAL);
+  await expect(saved(page)).toBeVisible();
+  await page.route("**/sample-commands.ts*", async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    await route.fulfill({
+      response,
+      body: body.replace("can_edit: true", "can_edit: false"),
+    });
+  });
+  await page.reload();
+  await expect(page.getByText("chỉ để đọc")).toBeVisible();
+  await expect(formatBar(page)).toHaveCount(0);
+});
+
+test("P-B75 keyboard: one Tab stop, arrows, focus stays on format buttons and returns after inserting", async ({
+  page,
+}) => {
+  await openChapter(page, THREE);
+  await select(page, 1, 4);
+  await expect(formatBar(page).locator('[tabindex="0"]')).toHaveCount(1);
+  await page.keyboard.press("Shift+Tab");
+  await expect(tool(page, "Hoàn tác")).toBeFocused();
+  for (let step = 0; step < 3; step += 1)
+    await page.keyboard.press("ArrowRight");
+  await expect(tool(page, "Đậm")).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(tool(page, "Đậm")).toBeFocused();
+  await expect(tool(page, "Đậm")).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await expect(tool(page, "Nghiêng")).toBeFocused();
+  expect((await writingContent(page)).content[0].content[0]).toEqual(
+    marked("Gió", "bold", "italic"),
+  );
+
+  // Kiểu đoạn: Enter mở menu, chọn xong focus về nút.
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("menuitemradio", { name: "Đoạn thường" }),
+  ).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(styleTool(page)).toBeFocused();
+  await expect(styleTool(page)).toHaveText(/Tiêu đề 1/);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(styleTool(page)).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(writing(page)).toBeFocused();
+
+  // Chèn: lưới đi theo ô và theo hàng, chèn xong về vùng viết.
+  await select(page, 12);
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("End");
+  await page.keyboard.press("ArrowLeft");
+  await expect(tool(page, "Chèn")).toBeFocused();
+  await page.keyboard.press("Enter");
+  for (const key of ["ArrowDown", "ArrowRight", "ArrowDown"])
+    await page.keyboard.press(key);
+  await expect(
+    page.getByRole("menuitem", { name: "Chèn ngoặc kép mở" }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(writing(page)).toBeFocused();
+  await page.keyboard.type("x");
+  expect((await writingText(page)).split("\n")[0]).toBe("Gió bấc về.“x");
+});
+
+test("P-B75 a menu opened by mouse closes on Esc or typing without leaving the text", async ({
+  page,
+}) => {
+  await openChapter(page, THREE);
+  await select(page, 1);
+  await tool(page, "Chèn").click();
+  await expect(writing(page)).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await tool(page, "Chèn").click();
+  await page.keyboard.type("x");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  expect(await writingText(page)).toMatch(/^xGió/);
+  await styleTool(page).click();
+  await page.keyboard.press("ArrowDown");
+  await expect(
+    page.getByRole("menuitemradio", { name: "Đoạn thường" }),
+  ).toBeFocused();
+});
+
+// Bộ gõ đang ghép chữ: lệnh chờ chốt.
+const compositionOf = (client, text) =>
+  client.send("Input.imeSetComposition", {
+    text,
+    selectionStart: text.length,
+    selectionEnd: text.length,
+  });
+
+async function pressWhileComposing(page, name) {
+  // Trình duyệt thử chốt chữ ngay khi có chuột; phát sự kiện chuột trên nút để giữ lượt ghép như WebView2 với
+  // bộ gõ còn mở.
+  await tool(page, name).evaluate((node) => {
+    node.dispatchEvent(
+      new MouseEvent("mousedown", { bubbles: true, cancelable: true }),
+    );
+    node.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
+    );
+  });
+}
+
+test("P-B75 bold pressed while composing waits and applies to the next letters only", async ({
+  page,
+}) => {
+  await openChapter(page, docOf(block("a", "")));
+  const client = await page.context().newCDPSession(page);
+  for (const text of ["t", "ti", "tiê", "tiế"])
+    await compositionOf(client, text);
+  await pressWhileComposing(page, "Đậm");
+  await expect(tool(page, "Đậm")).toHaveAttribute("aria-pressed", "false");
+  await compositionOf(client, "tiến");
+  await client.send("Input.insertText", { text: "tiếng" });
+  await expect(tool(page, "Đậm")).toHaveAttribute("aria-pressed", "true");
+  await page.waitForTimeout(60);
+  await compose(client, ["t", "tr"], "tre");
+  await expect
+    .poll(async () => (await writingContent(page)).content[0].content)
+    .toEqual([{ type: "text", text: "tiếng" }, marked("tre", "bold")]);
+});
+
+test("P-B75 a command waiting for the IME is dropped when the area locks", async ({
+  page,
+}) => {
+  await openChapter(page, docOf(block("a", "")));
+  const client = await page.context().newCDPSession(page);
+  await compositionOf(client, "tiế");
+  await pressWhileComposing(page, "Đậm");
+  await writing(page).evaluate((dom) => dom.editor.setEditable(false));
+  await writing(page).evaluate((dom) => dom.editor.setEditable(true));
+  await select(page, 1);
+  await page.keyboard.insertText("x");
+  await page.waitForTimeout(60);
+  expect(JSON.stringify(await writingContent(page))).not.toContain("bold");
+  await expect(tool(page, "Đậm")).toHaveAttribute("aria-pressed", "false");
+});
+
+for (const width of [760, 1100, 1440]) {
+  test(`P-B75 the bar is one row of 40 px buttons above the first line at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 700 });
+    const lines = Array.from({ length: 60 }, (_, index) =>
+      block(`p${index}`, "Gió chướng về."),
+    );
+    await openChapter(page, docOf(...lines));
+    await page.evaluate(() => globalThis.scrollTo(0, 0));
+    const boxes = await formatBar(page)
+      .locator("button:visible")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => node.getBoundingClientRect().toJSON()),
+      );
+    expect(boxes).toHaveLength(7);
+    const frame = await formatBar(page).boundingBox();
+    for (const [index, box] of boxes.entries()) {
+      expect(box.height).toBeGreaterThanOrEqual(40);
+      expect(box.width).toBeGreaterThanOrEqual(40);
+      expect(box.top).toBe(boxes[0].top);
+      expect(box.right).toBeLessThanOrEqual(frame.x + frame.width);
+      if (index > 0)
+        expect(box.left).toBeGreaterThanOrEqual(boxes[index - 1].right);
+    }
+    const first = await writing(page).locator("p").first().boundingBox();
+    expect(first.y).toBeGreaterThanOrEqual(frame.y + frame.height);
+    // Cuộn xa thì thanh dính dưới dải khung, và con trỏ được cuộn tới không nằm dưới thanh.
+    const reveal = async (at) => {
+      await select(page, at);
+      await writing(page).evaluate((dom) =>
+        dom.editor.commands.scrollIntoView(),
+      );
+    };
+    await reveal(900);
+    await reveal(500);
+    const stuck = await formatBar(page).boundingBox();
+    expect(stuck.y).toBe(36);
+    const caret = await writing(page).evaluate(
+      (dom) => dom.editor.view.coordsAtPos(500).top,
+    );
+    expect(caret).toBeGreaterThanOrEqual(stuck.y + stuck.height);
+    await tool(page, "Chèn").click();
+    for (const cell of await page.getByRole("menuitem").all()) {
+      const box = await cell.boundingBox();
+      expect(box.height).toBeGreaterThanOrEqual(40);
+      expect(box.width).toBeGreaterThanOrEqual(40);
+    }
+  });
+}
+
+test("P-B75 a 360 px container keeps one row and the last buttons work from ⋯ by keyboard", async ({
+  page,
+}) => {
+  await mountEditorComponent(page, THREE);
+  await page.evaluate(async () => {
+    const { default: Bar } = await import("/src/lib/editor/FormatBar.svelte");
+    const host = document.createElement("div");
+    host.id = "narrow";
+    host.style.width = "360px";
+    document.body.prepend(host);
+    window.searched = 0;
+    window.mountComponent(Bar, {
+      target: host,
+      props: {
+        docEditor: () => window.docEditor,
+        onsearch: () => (window.searched += 1),
+      },
+    });
+  });
+  const more = tool(page, "Thêm công cụ");
+  await expect(more).toBeVisible();
+  await expect(tool(page, "Chèn")).toBeHidden();
+  await expect(tool(page, "Tìm trong tài liệu")).toBeHidden();
+  const frame = await formatBar(page).boundingBox();
+  expect(frame.width).toBe(360);
+  const boxes = await formatBar(page)
+    .locator("button:visible")
+    .evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect().toJSON()),
+    );
+  for (const box of boxes) {
+    expect(box.top).toBe(boxes[0].top);
+    expect(box.right).toBeLessThanOrEqual(frame.x + 360);
+  }
+  await page.getByRole("textbox", { name: "editor" }).click();
+  await page.evaluate(() => window.docEditor.editor.commands.focus("start"));
+  await more.focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("menuitem", { name: "Chèn dấu ba chấm" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("textbox", { name: "editor" })).toBeFocused();
+  expect((await getText(page)).startsWith("…Gió")).toBe(true);
+  await more.focus();
+  await page.keyboard.press("ArrowUp");
+  await expect(
+    page.getByRole("menuitem", { name: /Tìm trong tài liệu/ }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  expect(await page.evaluate(() => window.searched)).toBe(1);
+  // Chỗ chứa rộng lại thì đủ nút và ⋯ biến mất.
+  await page.evaluate(() => {
+    document.querySelector("#narrow").style.width = "700px";
+  });
+  await expect(tool(page, "Tìm trong tài liệu")).toBeVisible();
+  await expect(more).toBeHidden();
+});
