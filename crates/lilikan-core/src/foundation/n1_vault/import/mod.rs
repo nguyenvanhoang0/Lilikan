@@ -81,6 +81,17 @@ pub struct ImportChild {
     pub id: Uuid,
 }
 
+/// Kết quả đối chiếu bản ghi với kho trước khi nhập.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ImportComparison {
+    /// Được dùng lại.
+    Same,
+    /// Cần quyết định trước lô ghi đầu.
+    Different,
+    /// Codec cũ báo lệch qua hậu kiểm, giữ cách báo trong biên nhận cho bản độc lập.
+    LegacyDifference,
+}
+
 /// Cha hiện có đã được chọn lấy bản trong gói cho lô codec này.
 #[derive(Default)]
 pub struct ImportLoadContext {
@@ -88,6 +99,11 @@ pub struct ImportLoadContext {
 }
 
 impl ImportLoadContext {
+    /// ID nguồn của bản ghi được chọn Sao chép trực tiếp trong lô này.
+    pub fn copy_source_id(&self, _target: Uuid) -> Option<Uuid> {
+        None
+    }
+
     /// Cha này có thay nhóm bản ghi đang có ở kho đích trong lượt nạp không.
     pub fn takes_incoming(&self, parent: Uuid) -> bool {
         self.take_incoming.contains(&parent)
