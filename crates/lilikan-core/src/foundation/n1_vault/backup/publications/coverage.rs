@@ -9,27 +9,48 @@ pub(super) const TEMP_COVERAGE: &str = ".tmp-coverage";
 
 #[derive(Serialize, Deserialize)]
 struct Marker {
+    job_id: super::Uuid,
     seq: i64,
     checksum: String,
 }
 
 impl Verified {
     // Hash manifest đã kiểm bao gồm kho, phạm vi, chính sách, cấu hình và danh sách tệp.
-    fn checksum(&self, seq: i64) -> Result<String, AppError> {
+    pub(in crate::foundation::n1_vault::backup) fn checksum(
+        &self,
+        seq: i64,
+    ) -> Result<String, AppError> {
         let bytes = encode_json(&(seq, &self.info))?;
         Ok(format!("{:x}", Sha256::digest(bytes)))
     }
 
     pub(in crate::foundation::n1_vault::backup) fn load_marker(
         &mut self,
+        vault: &super::Vault,
         io: StagingIo<'_>,
         root: &Path,
     ) -> Result<(), AppError> {
+        // P-A17 giữ ID và mốc nhưng không mang theo sổ việc của Workspace cũ.
+        // Chỉ biên nhận đã chốt trong chính SQLite này mới chứng minh cùng lịch sử.
+        let confirmed = |job: super::Uuid, checksum: &str| {
+            vault.read(super::DbFile::Workspace, |conn| {
+                Ok(conn.query_row(
+                    "SELECT EXISTS (SELECT 1 FROM op_jobs WHERE job_id=?1 AND phase='done'
+                 AND job_kind='vault_backup_now' AND json_extract(receipt,'$.coverage')=?2)",
+                    super::params![job.as_bytes(), checksum],
+                    |row| row.get::<_, bool>(0),
+                )?)
+            })
+        };
         if let Some(marker) = read_json::<Marker>(io, &root.join(COVERAGE))?
-            && marker.seq > self.manifest.snapshot_commit_seq
+            && marker.seq >= self.manifest.snapshot_commit_seq
             && marker.checksum == self.checksum(marker.seq)?
+            && confirmed(marker.job_id, &marker.checksum)?
         {
             self.covered_seq = marker.seq;
+            self.trusted = true;
+        } else {
+            self.trusted = confirmed(self.info.generation.id, &self.checksum(self.covered_seq)?)?;
         }
         Ok(())
     }
@@ -38,6 +59,7 @@ impl Verified {
         &self,
         io: StagingIo<'_>,
         root: &Path,
+        job_id: super::Uuid,
         seq: i64,
         before: impl FnOnce() -> Result<(), AppError>,
     ) -> Result<(), AppError> {
@@ -46,6 +68,7 @@ impl Verified {
             io,
             &temp,
             &Marker {
+                job_id,
                 seq,
                 checksum: self.checksum(seq)?,
             },

@@ -256,6 +256,9 @@ impl<'a> Backup<'a> {
         let mut cached = publication.write().unwrap_or_else(PoisonError::into_inner);
         let writable = !self.vault.is_read_only();
         let mut inventory = publications::read_generations(root, source, codecs, io, writable)?;
+        if let Some(current) = inventory.verified.last_mut() {
+            current.load_marker(self.vault, io, root)?;
+        }
         if writable {
             support::discard_journal_snapshot(self.vault.directory())?;
             self.finalize(root, source, &mut inventory, io, &mut observe, &mut cached)?;
@@ -299,7 +302,8 @@ impl<'a> Backup<'a> {
         };
         let journal = support::include_journal(self.vault, req.scope)?;
         self.vault.read_transaction(DbFile::Workspace, |tx| {
-            Ok(current.covered_seq == workspace_commit_seq(tx)?
+            Ok(current.trusted
+                && current.covered_seq == workspace_commit_seq(tx)?
                 && current.manifest.policy_version == req.policy_version
                 && current.manifest.config_version == req.config_version
                 && current.info.journal_hash.is_some() == journal

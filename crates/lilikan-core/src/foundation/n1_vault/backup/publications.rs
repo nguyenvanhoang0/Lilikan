@@ -72,6 +72,7 @@ pub(super) struct Publication {
 
 pub(super) struct Verified {
     pub covered_seq: i64,
+    pub trusted: bool,
     pub path: PathBuf,
     pub info: Publication,
     pub manifest: PackageManifest,
@@ -322,6 +323,9 @@ pub(super) fn read_committed(
         }
         Ok(confirmed)
     })?;
+    if let Some(item) = inventory.verified.last_mut() {
+        item.load_marker(vault, io, root)?;
+    }
     Ok(inventory.status(source, BackupState::Running))
 }
 
@@ -406,9 +410,6 @@ fn scan(
         .verified
         .sort_unstable_by_key(|item| item.info.generation);
     inventory.managed.sort_unstable();
-    if let Some(current) = inventory.verified.last_mut() {
-        current.load_marker(io, root)?;
-    }
     Ok(inventory)
 }
 
@@ -451,6 +452,7 @@ fn verify(
     Ok(Some(Verified {
         path,
         info,
+        trusted: false,
         covered_seq: opened.manifest.snapshot_commit_seq,
         manifest: opened.manifest,
     }))

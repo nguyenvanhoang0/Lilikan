@@ -586,3 +586,5 @@ fn untrusted_marker() {
         assert_eq!(worker(&f, s), (first.clone(), 1));
     }
 }
+
+mod restored;
