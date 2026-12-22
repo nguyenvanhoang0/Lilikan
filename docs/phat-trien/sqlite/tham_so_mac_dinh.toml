@@ -47,6 +47,7 @@ tai_lai_giao_dien_toi_da = { gia_tri = 2, don_vi = "lần", trang_thai = "thu", 
 hoi_giao_dien_toi_da = { gia_tri = 3000, don_vi = "ms", trang_thai = "thu", nguon = "A19 mục 5, chốt 09/12", mo_ta = "Hạn hỏi giao diện cũ còn sống khi có lần mở thứ hai; quá hạn thì báo cửa sổ không phản hồi" }
 hien_dang_luu_khi_dong = { gia_tri = 600, don_vi = "ms", trang_thai = "thu", nguon = "A19 mục 5, chốt 09/12", mo_ta = "Cổng kết phiên quá khoảng này mới hiện chữ Đang lưu trước khi đóng" }
 an_dai_khung_tap_trung = { gia_tri = 1200, don_vi = "ms", trang_thai = "thu", nguon = "A19 mục 1 (Tập trung), 09/12", mo_ta = "Ở chế độ Tập trung, chuột rời dải khung bao lâu thì dải ẩn lại" }
+thong_bao_tu_an = { gia_tri = 8000, don_vi = "ms", trang_thai = "thu", nguon = "bản sao A20, TL 22/12 (P-B62, mô phỏng #565)", mo_ta = "Thông báo ngắn ở đáy cửa sổ (Toast, có thể kèm Hoàn tác) hiện bao lâu thì tự ẩn" }
 
 [phien]
 # Bộ ghi phiên (17 §6.6)

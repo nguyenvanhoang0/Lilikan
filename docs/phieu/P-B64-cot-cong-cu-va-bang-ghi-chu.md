@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**7 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B64`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B64`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | Hợp đồng | 31–66 | 402 |
+| 1 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | Hợp đồng | 35–74 | 631 |
 | 2 | `docs/thiet-ke/van-ban/T4-Quy-tac-cot-cong-cu.md` | 1 · Cấu trúc ray và bảng | 8–14 | 178 |
 | 3 | `docs/thiet-ke/van-ban/T4-Quy-tac-cot-cong-cu.md` | 2 · Bảy bảng | 15–27 | 689 |
 | 4 | `docs/thiet-ke/van-ban/T4-Quy-tac-cot-cong-cu.md` | 5 · Quy tắc chung | 46–52 | 129 |
