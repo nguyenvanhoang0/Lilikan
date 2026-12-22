@@ -25,6 +25,16 @@ Bản để mọi tài khoản AI đọc được thiết kế mà không cần 
 
 ## Thay đổi canvas đã đồng bộ
 
+### 22/12 tối · Hàng tab lớn thay ô Xem; kiểm kê vùng cần thu nhỏ
+
+Canvas phiên bản `1797939879-0320`. Chép lại A0, A1.1, A1.2, A26, A27; `bang/` khớp canvas từng byte. Sinh lại `van-ban/`.
+
+- **A0** (sửa theo neo, §8.3): thanh mục con ở đầu mọi nhóm Cài đặt luôn là hàng tab 44 px như nhóm Thư viện, bỏ nhánh dropdown khi từ 4 mục (Giao diện).
+- **A26, A27:** Theo Chương, Kho sẵn sàng, Lịch đăng, Lần đăng (Tiến độ) và Phiên, Cột mốc, Mục tiêu, Tiến độ, Sản lượng (Hành trình viết) thành hàng tab dưới tiêu đề, thay ô «Xem».
+- **A1.1 §4:** ngoại lệ 08/12 nối thêm mục con Cài đặt, Tiến độ, Hành trình viết; kiểu xem của cùng nội dung vẫn là bộ chọn. **A1.2 #111** ghi quyết định; F9 (Nhóm), A10 (Nhóm gói) chưa đổi.
+- **A1.2 #112:** kiểm kê 17 vùng canvas, sơ đồ, bảng rộng chưa thu nhỏ được để xem tổng quát (7 trục và làn, 6 sơ đồ, 4 bảng); đề xuất bộ thu phóng chung; chưa áp, chờ chốt phạm vi.
+- Phiếu `P-B40`, `P-B68`, `P-B69`, `P-B72`, `P-B73`, `P-B81`, `P-B86`: Mục lục đọc trỏ dòng A1.2, A26 đã dời. Tra cứu §A (A1.2), §C1 (A26, A27), dòng Thứ tự ghép A1.2 §4.
+
 ### 22/12 chiều · Ghép A22 vào A0; thêm A27 Mục tiêu theo kỳ, A28 Thuật ngữ bản dịch
 
 Canvas phiên bản `1797934975-45c6`. Chép lại mọi bảng và `canvas.json` (sha256 `50cc3987…`); `bang/` khớp canvas từng byte (65 bảng). Sinh lại `van-ban/`.

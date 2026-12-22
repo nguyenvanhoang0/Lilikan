@@ -7,8 +7,8 @@ Màn mới của P-T21 (22/12) cho HTV-05, dựng đúng điều lõi P-M29 đã
 Chủ đề
 Đặt lại
 ### 1 · Mục tiêu trong Hành trình viết
-Theo 09 M8 §3 HTV-05, «Mục tiêu»; P-M29 Hợp đồng và các chốt 19/12, 20/12; A26 mục 2. Màn nằm ở tab Hành trình viết, ô Xem › Mục tiêu.
-Soạn thảo · tab Hành trình viết · Xem › Mục tiêu
+Theo 09 M8 §3 HTV-05, «Mục tiêu»; P-M29 Hợp đồng và các chốt 19/12, 20/12; A26 mục 2. Màn nằm ở tab Hành trình viết, mục Mục tiêu trên hàng mục lớn.
+Soạn thảo · tab Hành trình viết · Mục tiêu
 #### Mục tiêu theo kỳ
 Tình huống
 LHành trình viết · Mùa gió chướng — Lilikan
@@ -20,13 +20,12 @@ Mùa gió chướng › Hành trình viết
 ## Hành trình viết
 Quay lại vùng viết
 Phạm vi
-Xem
 Tạo mục tiêu…
 Kho chỉ đọc. Bạn vẫn xem được mục tiêu và lịch sử chỉ tiêu.
 Ghi hoạt động đang tắt ở Mùa gió chướng từ 19/12. Mục tiêu theo tiếng, phút, phiên hiện «Tạm dừng do tắt theo dõi» ở những ngày này, không tính là chưa đạt; mục tiêu theo Chương vẫn đếm.
 Cài đặt › Ghi hoạt động
 Phiên viết
-Ở mức Cơ bản, ô Xem có Phiên, Cột mốc, Tiến độ, Sản lượng (A26 mục 2). Mục tiêu theo kỳ thuộc mức Nâng cao nên không có trong danh sách; mục tiêu đã đặt vẫn giữ trong kho.
+Ở mức Cơ bản, hàng mục của Hành trình viết có Phiên, Cột mốc, Tiến độ, Sản lượng (A26 mục 2). Mục tiêu theo kỳ thuộc mức Nâng cao nên không có trong danh sách; mục tiêu đã đặt vẫn giữ trong kho.
 Chưa đọc được mục tiêu.
 Kho đang bận. Thử lại sau giây lát.
 Thử lại
@@ -85,11 +84,11 @@ Mỗi ô là một ngày (mục tiêu ngày) hoặc một kỳ (tuần, tháng).
 ### 3 · Đặc tả màn
 Chín phần theo thiet-ke-man §8.2; bảng đối chiếu dữ liệu ngay dưới.
 1 · Màn
-Mục tiêu theo kỳ: ô Xem › Mục tiêu của tab Hành trình viết (A26 mục 2). Phạm vi Tất cả, một Truyện (gồm Quyển của Truyện). Mức Nâng cao (HTV-05).
+Mục tiêu theo kỳ: mục Mục tiêu trên hàng mục của tab Hành trình viết (A26 mục 2). Phạm vi Tất cả, một Truyện (gồm Quyển của Truyện). Mức Nâng cao (HTV-05).
 2 · Lối vào, lối ra
 Bảng ở mục 5. Lối ra: Quay lại vùng viết hoặc Esc ở gốc trang về nút gọi; hộp đóng trả focus về nút đã mở.
 3 · Bố cục
-Dòng vị trí, tiêu đề, Quay lại; hàng Phạm vi, Xem, Tạo mục tiêu…; thẻ mục tiêu nhóm Theo ngày, Theo tuần, Theo tháng; chú giải ô ngày; thanh trạng thái có số hôm nay của mục tiêu ngày đã ghim. Hộp Tạo mục tiêu và Đổi chỉ tiêu là cửa sổ vừa (A11).
+Dòng vị trí, tiêu đề, Quay lại; hàng mục lớn Phiên, Cột mốc, Mục tiêu, Tiến độ, Sản lượng; hàng Phạm vi, Tạo mục tiêu…; thẻ mục tiêu nhóm Theo ngày, Theo tuần, Theo tháng; chú giải ô ngày; thanh trạng thái có số hôm nay của mục tiêu ngày đã ghim. Hộp Tạo mục tiêu và Đổi chỉ tiêu là cửa sổ vừa (A11).
 4 · Thành phần tái dùng
 Tab Soạn thảo, dropdown và nút đoạn A12, menu ⋯, cửa sổ vừa A11, trường và lỗi nhập A3, khối Trống, dải cảnh báo, toast có Hoàn tác. Mới: thẻ mục tiêu theo kỳ và ô ngày (đăng ký tra cứu §D).
 5 · Bảng tương tác
@@ -135,8 +134,8 @@ Một lần bấm hoặc phím là một thao tác; tính từ vùng viết.
 
 | Lối vào | Đường đi, cách hiện | Thao tác |
 |---|---|---|
-| Từ vùng viết | Thêm công cụ › Hành trình viết (tab), Xem › Mục tiêu | 3 (2 khi tab đã mở) |
-| Bảng lệnh | Ctrl+Shift+P › «Mục tiêu» › Enter: mở tab Hành trình viết ở Xem Mục tiêu | 2 |
+| Từ vùng viết | Thêm công cụ › Hành trình viết (tab), mục Mục tiêu | 3 (2 khi tab đã mở) |
+| Bảng lệnh | Ctrl+Shift+P › «Mục tiêu» › Enter: mở tab Hành trình viết ở mục Mục tiêu | 2 |
 | Thanh trạng thái | Bấm số hôm nay của mục tiêu đã ghim | 1 |
 | Thư viện | Thẻ mục tiêu đã ghim ở Thư viện, Truyện, Quyển: mở tab với đúng phạm vi | 1 |
 | Tạo nhanh từ Chương | ⋯ tài liệu › Mục tiêu viết… (F25): tiếng mỗi ngày cho cả Truyện; mở ở đây để đổi | 2 |
@@ -148,7 +147,7 @@ Một lần bấm hoặc phím là một thao tác; tính từ vùng viết.
 
 | Việc | Thiết kế đã có | Lối vào từ A0 | Hiện ở đâu | Thao tác | Lối ra, focus | Chỗ lệch |
 |---|---|---|---|---|---|---|
-| Xem › Mục tiêu | A27 mục 1 | Tab Hành trình viết › Xem | Tab Soạn thảo | 1 từ tab | Quay lại vùng viết | A26 mục 2 chưa có Mục tiêu trong Xem; thêm khi ghép |
+| Mục Mục tiêu | A27 mục 1 | Tab Hành trình viết › hàng mục | Tab Soạn thảo | 1 từ tab | Quay lại vùng viết | A26 mục 2 chưa có Mục tiêu trên hàng mục; thêm khi ghép |
 | Số hôm nay | A27 mục 1 (thanh trạng thái) | Thanh trạng thái › mục Mục tiêu (stGoal, đã có ở A0, mặc định tắt) | Thanh trạng thái | 1 | Về vùng viết | A0 hiện «Mục tiêu» tĩnh; nối với mục tiêu ngày đã ghim |
 | Mục tiêu viết (F25) | A26 mục 2 | ⋯ tài liệu › Mục tiêu viết… | Cửa sổ vừa | 2 | Về ⋯ | Bỏ «Chương này» theo quyết định 22/12 (P-T21 mục 8) |
 | Thẻ ghim ở Thư viện | 09 M8 §2 | Thư viện, Truyện, Quyển | Khối tóm tắt | 1 | Tab giữ phạm vi | Chưa vẽ thẻ ghim; dùng thẻ tóm tắt Hành trình viết của A26 |
@@ -158,6 +157,7 @@ Theo thiet-ke-man §5.
 
 | Phần tử | Chuột: bấm · nhấp đôi · chuột phải · kéo | Rê chuột, focus | Bàn phím | Phản hồi | Hoàn tác |
 |---|---|---|---|---|---|
+| Hàng mục (Phiên … Sản lượng) | bấm chuyển mục · — · — · — | nền nhạt khi rê; mục đang mở gạch accent | ←→ giữa các mục, Enter | Mở mục; Phạm vi giữ nguyên | — |
 | Tạo mục tiêu… | bấm mở hộp · — · — · — | viền focus | Enter, Space | Hộp mở, focus Đo theo | — |
 | Đo theo, Phạm vi (dropdown) | bấm mở danh sách · — · — · — | mục đang chọn tô nền | ↑↓ chọn, Enter, Esc | Chọn Quyển: Đo theo về Chương kèm dòng giải thích | — |
 | Mỗi (nút đoạn) | bấm chọn · — · — · — | viền focus | ←→ | Dòng xem trước đổi | — |
