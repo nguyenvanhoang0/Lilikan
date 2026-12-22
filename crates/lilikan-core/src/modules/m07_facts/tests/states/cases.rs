@@ -114,10 +114,10 @@ fn conflicting_holders() {
 fn equivalent_json() {
     check(|tx, f| {
         let x = f.facts(tx);
-        let v = r#"{"a":1,"b":2}"#;
+        let v = r#"{"t":"text","v":"buôn ghe"}"#;
         let mut ids = vec![
             x.record_span(v, f.c(1), Ongoing, 1).unwrap(),
-            x.record_span(r#"{"b":2, "a":1}"#, f.s(2), Ongoing, 2)
+            x.record_span(r#"{"v":"buôn ghe", "t":"text"}"#, f.s(2), Ongoing, 2)
                 .unwrap(),
         ];
         ids.sort();
@@ -351,6 +351,7 @@ fn uncertain_split() {
 fn ambiguous_start() {
     check(|tx, f| {
         let x = f.facts(tx);
+        x.seed(B, f.c(1), Ongoing);
         x.seed(A, f.c(2), Ongoing);
         x.seed(B, f.s(1), Ongoing);
         let before = rows(tx);
@@ -358,6 +359,108 @@ fn ambiguous_start() {
             x.record_from(A, f.s(1), 2).unwrap_err().code,
             "input.invalid"
         );
+        assert_eq!(rows(tx), before)
+    })
+}
+
+// Nghiệm thu P-M47 R1: biên cuối mất chỉ gây nghi ngờ bên trong dãy.
+#[test]
+fn removed_end_after_last() {
+    check(|tx, f| {
+        let x = f.facts(tx);
+        let a = x.record_span(A, f.c(1), f.s(2), 100).unwrap();
+        let b = x.record_span(B, f.c(3), Ongoing, 1).unwrap();
+        f.deleted = true;
+        let x = f.facts(tx);
+        let mut ids = vec![a, b];
+        ids.sort();
+        for phase in [Before, During] {
+            assert_eq!(
+                x.state_at(f.c(5), phase).unwrap(),
+                StateAt {
+                    status: Undetermined("boundary_missing"),
+                    fact_ids: ids.clone()
+                }
+            );
+        }
+        let after = x.state_at(f.c(5), After).unwrap();
+        let c = x.record_span(A, f.c(3), Unknown, 2).unwrap();
+        let uncertain = x.state_at(f.c(5), After).unwrap();
+        assert_eq!(
+            after,
+            StateAt {
+                status: val(B),
+                fact_ids: vec![b]
+            }
+        );
+        let mut ids = vec![b, c];
+        ids.sort();
+        assert_eq!(
+            uncertain,
+            StateAt {
+                status: Undetermined("uncertain_boundary"),
+                fact_ids: ids
+            }
+        );
+    })
+}
+
+// Nghiệm thu P-M47: giữ ID và cuối của hàng trùng, cắt mọi hàng chắc chắn.
+#[test]
+fn replace_and_cut() {
+    check(|tx, f| {
+        let x = f.facts(tx);
+        x.seed(A, f.c(1), Ongoing);
+        x.seed(A, f.s(1), f.c(5));
+        let id = x.seed(B, f.c(3), f.c(4));
+        let c = r#""lái đò""#;
+        assert_eq!(x.record_from(c, f.c(3), 3).unwrap(), id);
+        assert_eq!(
+            x.state_at(f.c(3), During).unwrap(),
+            StateAt {
+                status: val(c),
+                fact_ids: vec![id]
+            }
+        );
+        assert_eq!(x.at(f.c(4)), Empty);
+        assert_eq!(x.at(f.s(2)), val(A));
+    })
+}
+
+// Nghiệm thu P-M47: không cắt các hàng chỉ có thể phủ mốc ghi.
+#[test]
+fn preserve_uncertain_ends() {
+    check(|tx, f| {
+        let x = f.facts(tx);
+        x.seed(A, f.c(1), Unknown);
+        x.seed(A, f.c(1), f.s(2));
+        let before = rows(tx);
+        let id = x.seed(B, f.c(3), Ongoing);
+        f.deleted = true;
+        let x = f.facts(tx);
+        assert_eq!(x.record_from(A, f.c(3), 2).unwrap(), id);
+        x.delete_fact(id).unwrap();
+        assert_eq!(rows(tx), before)
+    })
+}
+
+// Nghiệm thu P-M47: giá trị khác null theo schema chung.
+#[test]
+fn reject_invalid_shapes() {
+    check(|tx, f| {
+        let x = f.facts(tx);
+        x.seed(A, f.c(1), Ongoing);
+        let before = rows(tx);
+        for v in [r#"{"a":1,"b":2}"#, "[]", r#"{"t":"number","v":"2"}"#] {
+            assert_eq!(
+                x.record_from(v, f.c(3), 2).unwrap_err(),
+                super::invalid("value", "invalid")
+            );
+            assert_eq!(
+                x.record_span(v, f.c(3), Ongoing, 2).unwrap_err(),
+                super::invalid("value", "invalid")
+            );
+        }
         assert_eq!(rows(tx), before)
     })
 }

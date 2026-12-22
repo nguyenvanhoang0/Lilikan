@@ -65,10 +65,46 @@ impl Bound {
     }
 }
 
+// Chỉ M7 cho phép null ở cấp gốc. Dùng nguyên schema chung cho mọi giá trị khác.
+fn value_schema() -> Option<jsonschema::Validator> {
+    let common: Value = serde_json::from_str(include_str!(
+        "../../../../../docs/phat-trien/sqlite/json/chung.schema.json"
+    ))
+    .ok()?;
+    let point: Value = serde_json::from_str(include_str!(
+        "../../../../../docs/phat-trien/sqlite/json/moc.schema.json"
+    ))
+    .ok()?;
+    let schema: Value = serde_json::from_str(include_str!(
+        "../../../../../docs/phat-trien/sqlite/json/gia_tri.schema.json"
+    ))
+    .ok()?;
+    let registry = jsonschema::Registry::new()
+        .add("https://lilikan.app/schema/chung.schema.json", common)
+        .ok()?
+        .add("https://lilikan.app/schema/moc.schema.json", point)
+        .ok()?
+        .prepare()
+        .ok()?;
+    jsonschema::draft202012::options()
+        .with_registry(&registry)
+        .offline()
+        .build(&schema)
+        .ok()
+}
+
 fn validate(value: &str) -> Result<(), AppError> {
-    serde_json::from_str::<Value>(value)
-        .map(|_| ())
-        .map_err(|_| invalid("value", "invalid"))
+    static SCHEMA: std::sync::LazyLock<Option<jsonschema::Validator>> =
+        std::sync::LazyLock::new(value_schema);
+    let value: Value = serde_json::from_str(value).map_err(|_| invalid("value", "invalid"))?;
+    let validator = SCHEMA
+        .as_ref()
+        .ok_or_else(|| AppError::new("internal.bug"))?;
+    if value.is_null() || validator.is_valid(&value) {
+        Ok(())
+    } else {
+        Err(invalid("value", "invalid"))
+    }
 }
 
 impl Facts<'_, '_> {
@@ -156,13 +192,6 @@ impl Facts<'_, '_> {
                 cut.push(fact.id)
             }
         }
-        if let Some(id) = same {
-            self.tx.execute(
-                "UPDATE moc_fact_states SET value=? WHERE fact_id=?",
-                params![value, id.as_bytes()],
-            )?;
-            return Ok(id);
-        }
         let e = start.columns()?;
         for id in cut {
             self.tx.execute(
@@ -170,6 +199,13 @@ impl Facts<'_, '_> {
                  WHERE fact_id=?",
                 params![e.mode, e.chapter, e.scene, id.as_bytes()],
             )?;
+        }
+        if let Some(id) = same {
+            self.tx.execute(
+                "UPDATE moc_fact_states SET value=? WHERE fact_id=?",
+                params![value, id.as_bytes()],
+            )?;
+            return Ok(id);
         }
         self.insert(
             v.profile,

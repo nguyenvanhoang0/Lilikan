@@ -108,9 +108,9 @@ Biên theo neo (phiếu sau, cần `timeline.v1` cho vị trí bắt đầu củ
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục tiếp tục, 7/7 mục phiếu, 1/1 mục Rust. Ngoài mục lục đã tra mẫu PR, SO_HUU, danh mục, DDL nền và chữ ký API để kiểm phạm vi, mã và khóa. Đọc phần đọc tính năng N6 vì Điểm nối chưa nêu cách xác định phạm vi. Xem bộ thử P-M40 để dựng provider, phần tạo Chương N2 vì ca 10 gặp hai ID trùng.
-- **Đã xong** Ghi từ mốc, ghi khoảng, xóa và tra qua giao dịch. Đối chiếu thời điểm đọc bằng ID, giữ các căn cứ, không ghi lại khi dời Chương. Chủ dự án xác nhận kế hoạch trong chat, không có điều kiện bổ sung trên PR.
-- **Kiểm** 14 ca bảng và 4 ca kề đỏ với khung tạm chỉ trong bộ thử, xanh sau khi thay bằng mã thật. Ca 10 gọi N2 dời Chương rồi so toàn bộ hàng. Rust fmt, Clippy, test, kiểm SQLite, hợp đồng, mọi tools/check_*.py và ba lệnh pnpm đạt. Dùng môi trường có sẵn vì setup thiếu sudo.
-- **Còn mở** CI trên PR. MHT-01, MHT-02, MHT-05. Bộ thử dùng kho thật và provider giả.
-- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
-- **Câu hỏi cho chủ dự án** Có giữ cách từ chối bằng `input.invalid` nếu nhiều hàng cùng bắt đầu tại mốc ghi và giữ nguyên hàng có cuối `unknown` khi không chắc phủ mốc ghi không?
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục tiếp tục, 6/6 mục sửa góp ý, 7/7 mục phiếu, 1/1 mục Rust. Ngoài mục lục đã tra mẫu PR, SO_HUU, danh mục, DDL nền và chữ ký API để kiểm phạm vi, mã và khóa. Đọc phần đọc tính năng N6 vì Điểm nối chưa nêu cách xác định phạm vi. Xem bộ thử P-M40 để dựng provider, phần tạo Chương N2 vì ca 10 gặp hai ID trùng. Đọc thêm gia_tri.schema.json, các tham chiếu chung, moc và bộ thử M10 để dùng đúng schema ngoại tuyến theo quyết định TL.
+- **Đã xong** Tra và ghi trạng thái theo thứ tự kể. Sau đơn vị cuối chỉ xét cuối ongoing hoặc unknown. Trong dãy giữ căn cứ mất biên. Ghi trùng một đầu giữ ID và cuối, cắt các hàng trước chắc chắn phủ mốc. Nhiều đầu trùng trả input.invalid tại start trước khi ghi. Giữ khoảng chưa chắc phủ. JSON null là tác giả chưa quyết, giá trị khác theo schema chung.
+- **Kiểm** `cargo test -p lilikan-core --lib m07_facts::tests::states` trên mã 51d01519 với ca mới đỏ 3 ca (removed_end_after_last thừa ID và trả boundary_missing, replace_and_cut còn xung đột, reject_invalid_shapes nhận đối tượng thiếu nhãn), 19 xanh. Sau sửa 22/22 xanh, gồm 14 ca bảng. Kho thật, provider giả. quick_check.py đạt 6/6 (fmt, Clippy, cargo test và mọi tools/check_*.py). Kiểm SQLite, hợp đồng và ba lệnh pnpm đạt.
+- **Còn mở** CI trên PR. TL tách schema riêng cho moc_fact_states.value trước P-D07. Giữ nguyên DDL và schema chung. MHT-01, MHT-02, MHT-05.
+- **Tiêu hao** 3 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Không còn. Áp dụng [quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/552#issuecomment-7941655625).

@@ -116,6 +116,12 @@ enum Coverage {
 
 impl Fact {
     fn coverage(&self, v: &View, i: u64) -> Coverage {
+        // Sau đơn vị cuối, cả biên hữu hạn đã mất cũng không thể phủ mốc tra.
+        if !matches!(self.end, Bound::Unknown | Bound::Ongoing)
+            && v.units.last().is_some_and(|last| i > last.index.get())
+        {
+            return Coverage::Outside;
+        }
         let start = v.index(self.start);
         let end = v.index(self.end);
         if start.is_some_and(|s| s > i) || end.is_some_and(|e| i >= e) {
