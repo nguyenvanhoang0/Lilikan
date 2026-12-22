@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi phiếu màn mới P-B63 đến P-B86; `app/src/app/` (tuyến), `translate.ts`, Thư viện (hàng nhóm).
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 22/12 theo mô phỏng [#565](https://github.com/nguyenvanhoang0/Lilikan/pull/565), chủ dự án đồng ý 16:25.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** Claude (Hope23232)
 - **Cần có trước** —; **Mở khóa** [P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md), [P-B66](P-B66-wiki-tao-va-soan-ho-so.md), [P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md), [P-B68](P-B68-trang-y-tuong.md), [P-B69](P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md), [P-B70](P-B70-tab-timeline-va-cot-arc.md), [P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md), [P-B72](P-B72-hanh-trinh-viet.md), [P-B73](P-B73-trang-tien-do-va-ghi-lan-dang.md), [P-B76](P-B76-viet-tiep-va-thanh-trang-thai.md), [P-B77](P-B77-cai-dat-giao-dien-phim-tat-tro-giup.md), [P-B78](P-B78-cai-dat-soan-thao-va-mac-dinh-truyen-moi.md), [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md), [P-B80](P-B80-luu-tru-xoa-khoi-phuc.md), [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md), [P-B82](P-B82-cot-phien-ban-va-so-sanh.md), [P-B83](P-B83-bang-lenh-va-mo-nhanh.md), [P-B84](P-B84-bo-cong-cu-cua-truyen.md), [P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md), [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md); phần đăng ký của [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md), [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md)
 
 ## Mục lục đọc
