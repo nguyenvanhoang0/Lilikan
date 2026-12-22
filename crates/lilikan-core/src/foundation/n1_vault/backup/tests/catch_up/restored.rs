@@ -76,7 +76,7 @@ fn reused_counter(marker: bool) {
         VaultOpenReq {
             op_id: OpId::new(),
             workspace_directory: f.workspace.to_str().unwrap().into(),
-            vault_folder: Some(f.destination.to_str().unwrap().into()),
+            vault_folder: None,
         },
         f.clock.clone(),
     )
