@@ -164,6 +164,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B84](P-B84-bo-cong-cu-cua-truyen.md) | Bộ công cụ của Truyện | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
 | [P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md) | Màn nhập gói và xuất Markdown | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
 | [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md) | Đối chiếu bản dịch ở khung Phụ | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
+| [P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md) | Đăng ký nguồn tìm của Ý tưởng và Wiki vào chỉ mục của app | B | Đợt 3 (7A) | S | Thường | — | P-B54, P-C11, P-M16, P-M18 |
 | [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | S | — | — | — |
 | [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | M | — | — | P-A02 |
 | [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | — | — | P-A01 |
@@ -228,6 +229,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M45](P-M45-module-off-khi-tinh-nang-tat.md) | Tính năng tắt trả `module.off` ở Ý tưởng, Wiki, Timeline, Hành trình viết | D | Đợt 3 | S | Thường | — | — |
 | [P-M46](P-M46-lich-hu-cau-co-ban.md) | Lịch hư cấu: lịch từ mẫu, chỉnh con số và quy đổi vị trí ↔ phút thế giới | D | Đợt 4 (8B) | M | Đầu nhóm | Cơ chế (N5) | — |
 | [P-M47](P-M47-trang-thai-theo-moc.md) | Dữ kiện theo mốc: ghi và tra trạng thái của hồ sơ theo Chương và cảnh | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N5) | P-M43, P-M22, P-M19 |
+| [P-M48](P-M48-codec-wiki-ho-so-khong-nhan.md) | Codec Wiki: sao lưu và phục hồi hồ sơ không có nhãn loại | D | Đợt 3 (7B) | S | Cơ chế | Cơ chế (N1) | P-M34, P-M18 |
 | [P-T01](P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md) | PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2 | TL | Đợt 2 | M | TL | — | — |
 | [P-T02](P-T02-bat-bien-ca-n1-va-n4.md) | Bất biến, bảng ca và dòng MHT cho N1 (nhiều bản sao dữ liệu) và N4 (hệ tệp Windows) | TL | Đợt 2 | M | TL | — | — |
 | [P-T03](P-T03-bat-bien-ca-n3-unicode-viet.md) | Bất biến, bảng ca và dòng MHT cho N3 (văn bản Unicode và tiếng Việt) | TL | Đợt 2 | M | TL | — | — |

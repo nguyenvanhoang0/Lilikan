@@ -142,3 +142,4 @@ lib_image_import = { loai = "mutation", buoc = 4, mo_ta = "Nhập một tệp �
 lib_image_list = { loai = "query", buoc = 4, mo_ta = "Danh sách ảnh của Thư viện và của Truyện, phân trang, lọc theo tên (P-A50; dùng: B58, TL 22/12)" }
 lib_image_read = { loai = "query", buoc = 4, mo_ta = "Byte ảnh của phiên bản hiện hành, trả thô qua IPC (P-A50; dùng: B58, TL 22/12)" }
 ed_doc_rename = { loai = "mutation", buoc = 4, mo_ta = "Đổi tên Bản thảo; Doc của Chương đổi qua lib_chapter_update (P-A49; dùng: B57, TL 22/12)" }
+vault_backup_auto = { loai = "mutation", buoc = 5, mo_ta = "Giao diện báo vừa rời Studio (left_studio) hoặc kho đã mở xong và dùng được (opened); adapter tự chọn phạm vi và sao lưu nền theo 17 §7.3, trả ngay kèm cờ no_destination (dùng: B61, TL 22/12)" }
