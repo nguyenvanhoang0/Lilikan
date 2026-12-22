@@ -15,7 +15,7 @@ bash tools/setup_env.sh   # chỉ khi phiếu cần build hoặc chạy bộ th�
 ```
 
 - **Khai báo nhận phiếu ngay sau bước 0** (quyết định 19/12 của chủ dự án; trước đó người làm chỉ báo khi đẩy mã, TL sửa phiếu mà không biết phiếu đã có người làm, ví dụ #399, #400 nộp kế hoạch theo phiếu cũ). Cổng `--gate bat-dau` đạt thì làm ngay, **trước khi đọc tài liệu, dựng môi trường hay viết mã**:
-  1. Kiểm chưa ai nhận: `gh pr list --state open --search "<mã-phiếu> in:title"`. Đã có PR mở của tài khoản khác thì dừng, báo chủ dự án; PR của chính bạn thì dùng bước `tiep-tuc`. PR tiêu đề bắt đầu `[Mô phỏng]` không tính là nhận ([mo-phong-phieu.md](mo-phong-phieu.md)): đọc báo cáo trong đó rồi nhận bình thường; TL đóng PR mô phỏng. PR nhãn `tu-dong` (tiêu đề `[Tự động] …`) là của người làm tự động ([lam-tu-dong.md](lam-tu-dong.md)) và tính là đã nhận. Rồi chạy `python3 tools/phieu_pr_mo.py --nhan <mã-phiếu>`: mã thoát 2 nghĩa là một PR khác (thường là PR TL) đang sửa tệp phiếu này, chờ PR đó gộp rồi mới nhận, để không làm theo bản phiếu cũ (21/12); mã thoát 3 thì kiểm tay danh sách tệp của các PR mở.
+  1. Kiểm chưa ai nhận: `gh pr list --state open --search "<mã-phiếu> in:title"`. Đã có PR mở của tài khoản khác thì dừng, báo chủ dự án; PR của chính bạn thì dùng bước `tiep-tuc`. PR tiêu đề bắt đầu `[Mô phỏng]` không tính là nhận ([mo-phong-phieu.md](mo-phong-phieu.md)): đọc báo cáo trong đó rồi nhận bình thường; TL đóng PR mô phỏng. PR nhãn `tu-dong` (tiêu đề `[Tự động] …`) hoặc `tự động II` (tiêu đề `[Tự động II] …`) là của người làm tự động ([lam-tu-dong.md](lam-tu-dong.md)) và tính là đã nhận. Rồi chạy `python3 tools/phieu_pr_mo.py --nhan <mã-phiếu>`: mã thoát 2 nghĩa là một PR khác (thường là PR TL) đang sửa tệp phiếu này, chờ PR đó gộp rồi mới nhận, để không làm theo bản phiếu cũ (21/12); mã thoát 3 thì kiểm tay danh sách tệp của các PR mở.
   2. Tạo nhánh, commit đầu chỉ đổi tệp phiếu: trạng thái `dang_lam`, tên tài khoản ở trường **Nhận**.
   3. Đẩy nhánh và mở **PR nháp** tiêu đề `<mã-phiếu> · <kết quả>`, thân PR theo mẫu (Tiến độ còn trống). Phiếu Cơ chế dùng chính PR này để nộp kế hoạch (§2).
   4. Từ lúc này mọi thay đổi của TL cho phiếu đi qua bình luận trên PR, không sửa tệp phiếu trên `main` ([phieu-viec.md](phieu-viec.md) Sửa phiếu đã có người nhận).
@@ -49,7 +49,7 @@ bash tools/setup_env.sh   # chỉ khi phiếu cần build hoặc chạy bộ th�
   - danh sách ca đỏ, mỗi ca ứng với một ô của Bảng ca, cách làm cho ca đó đỏ trên mã hiện tại;
   - chỗ nghi ngờ hoặc hai cách hiểu.
 
-  Chủ dự án hoặc người duyệt trả lời trên PR rồi mới viết mã. Kế hoạch ngắn, khoảng 300–500 chữ.
+  Chủ dự án hoặc người duyệt trả lời trên PR rồi mới viết mã. Kế hoạch ngắn, khoảng 300–500 chữ. Ngoại lệ (chủ dự án 22/12): người làm **tự động II** viết mã ngay, không nộp kế hoạch, vì chỉ nhận phiếu có mô phỏng đã duyệt ([lam-tu-dong.md](lam-tu-dong.md) mục 4).
 
   **Kế hoạch chỉ duyệt một lượt** (quyết định 09/12, sau P-B16 hai lượt duyệt kế hoạch tốn như một vòng duyệt mã). Kết quả chỉ có hai: "Xác nhận kế hoạch", hoặc "Xác nhận kế hoạch kèm điều kiện" với danh sách điều kiện. Không nộp lại kế hoạch, không duyệt kế hoạch lượt hai. Người làm thực hiện điều kiện ngay trong phiên viết mã (ca đỏ trước) và ghi từng điều kiện vào Bàn giao; vòng 1 coi điều kiện chưa làm là lỗi Chặn có căn cứ. Câu hỏi cho chủ dự án trong lượt duyệt: TL trả lời trên PR; chỉ câu trả lời làm đổi bất biến mới cần TL sửa phiếu, người làm vẫn đi tiếp, không duyệt lại kế hoạch.
 

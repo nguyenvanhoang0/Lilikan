@@ -137,7 +137,7 @@ Quyết định 08/12, sau tổng kết đợt đầu: 12 lần Dừng vá và 1
   - **Mẫu chưa kết luận không tính đạt.** Ghi cách thay mẫu có giới hạn số lần và việc báo "thiếu bằng chứng" khi hết lượt; không để một mẫu khác bù độ phủ cho mẫu này.
   - **Mục tiêu tách khỏi phép đo.** Chế độ thường chạy ít mẫu để CI không thêm nhiễu; chế độ đo nhiều mẫu chỉ thu phân bố và Người kiểm. Phân bố đo trước khi hiệu chỉnh phép đo (ví dụ trễ pipe) không dùng làm căn cứ chốt cận.
   Khi một quyết định TL cho ca "đo" điều kiện, quyết định đó nêu bằng chứng độc lập dùng để đo.
-- **Phiên đầu chỉ nộp kế hoạch** ([phien-code.md](phien-code.md) §2): bất biến đã hiểu, danh sách ca đỏ ứng với bảng ca, chỗ nghi ngờ. Chủ dự án hoặc người duyệt xác nhận rồi mới viết mã.
+- **Phiên đầu chỉ nộp kế hoạch** ([phien-code.md](phien-code.md) §2): bất biến đã hiểu, danh sách ca đỏ ứng với bảng ca, chỗ nghi ngờ. Chủ dự án hoặc người duyệt xác nhận rồi mới viết mã. Người làm tự động II không nộp kế hoạch ([lam-tu-dong.md](lam-tu-dong.md) mục 4).
 - **Tách theo nhóm bất biến** (sổ kho, kết phiên, quy mốc…), mỗi nhóm một phiếu; không gom nhiều nhóm thành một phiếu có hàng chục phiếu phụ thuộc như P-B05.
 - **Bộ thử dùng hạ tầng chung**: đồng hồ và điểm ngắt điều khiển được ([P-A14](../phieu/P-A14-dong-ho-va-diem-ngat-cho-bo-thu-rust.md) cho lõi Rust, [P-B19](../phieu/P-B19-dong-ho-va-giu-lenh-cho-bo-thu-giao-dien.md) cho giao diện); không tự dựng lại trong từng phiếu.
 
