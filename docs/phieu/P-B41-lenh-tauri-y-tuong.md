@@ -62,20 +62,20 @@ MHT-02, MHT-06 (gửi lại).
 
 ## Tiến độ
 
-- [ ] Hàm lệnh và kiểu ở `commands.rs`, kiểu TS sinh
-- [ ] Mười lệnh ở adapter, đăng ký codec
+- [x] Hàm lệnh và kiểu ở `commands.rs`, kiểu TS sinh
+- [x] Mười lệnh ở adapter, đăng ký codec
 - [ ] Bộ thử adapter, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu chạy qua lệnh, kết quả khớp ca dùng lõi.
-- [ ] Mỗi lệnh có một ca thành công và một ca lỗi đi nguyên mã lõi. Bộ thử bật `m01_idea` mức `Adv`, vì đổi vòng đời cần `idea.review`.
-- [ ] Tìm theo tiêu đề và theo thẻ ra đúng ý, trong bộ thử IPC chốt sổ có `IdeaSearchProjector`.
-- [ ] Ý có tiêu đề toàn khoảng trắng: `idea_get` rồi `idea_update` bằng giá trị vừa đọc thì đạt.
-- [ ] `idea_create` gửi lại cùng `op_id`: một ý.
-- [ ] `idea_update` hai lần liền, lần sau dùng `revision_id` vừa trả: đạt; dùng revision cũ: `conflict.stale`.
-- [ ] `idea_list` với `archived = true` và `text`: danh sách rỗng, không lỗi.
-- [ ] Sao lưu rồi phục hồi qua adapter giữ ý, thẻ, vòng đời.
+- [x] Ca ở Mục tiêu chạy qua lệnh, kết quả khớp ca dùng lõi.
+- [x] Mỗi lệnh có một ca thành công và một ca lỗi đi nguyên mã lõi. Bộ thử bật `m01_idea` mức `Adv`, vì đổi vòng đời cần `idea.review`.
+- [x] Tìm theo tiêu đề và theo thẻ ra đúng ý, trong bộ thử IPC chốt sổ có `IdeaSearchProjector`.
+- [x] Ý có tiêu đề toàn khoảng trắng: `idea_get` rồi `idea_update` bằng giá trị vừa đọc thì đạt.
+- [x] `idea_create` gửi lại cùng `op_id`: một ý.
+- [x] `idea_update` hai lần liền, lần sau dùng `revision_id` vừa trả: đạt; dùng revision cũ: `conflict.stale`.
+- [x] `idea_list` với `archived = true` và `text`: danh sách rỗng, không lỗi.
+- [x] Sao lưu rồi phục hồi qua adapter giữ ý, thẻ, vòng đời.
 - [ ] Các lệnh kiểm ở mục Lệnh của `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

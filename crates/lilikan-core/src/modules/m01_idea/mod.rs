@@ -19,6 +19,8 @@ use crate::{
     },
 };
 
+/// Lệnh IPC của Ý tưởng.
+pub mod commands;
 mod copy;
 mod ideas;
 mod lifecycle;

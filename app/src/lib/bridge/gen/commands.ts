@@ -28,6 +28,26 @@ import type { EdResumeGetReq } from "../../types/gen/EdResumeGetReq";
 import type { EdResumeGetRes } from "../../types/gen/EdResumeGetRes";
 import type { EdResumeSetReq } from "../../types/gen/EdResumeSetReq";
 import type { EdResumeSetRes } from "../../types/gen/EdResumeSetRes";
+import type { IdeaArchiveReq } from "../../types/gen/IdeaArchiveReq";
+import type { IdeaArchiveRes } from "../../types/gen/IdeaArchiveRes";
+import type { IdeaCreateReq } from "../../types/gen/IdeaCreateReq";
+import type { IdeaCreateRes } from "../../types/gen/IdeaCreateRes";
+import type { IdeaGetReq } from "../../types/gen/IdeaGetReq";
+import type { IdeaGetRes } from "../../types/gen/IdeaGetRes";
+import type { IdeaLifecycleSetReq } from "../../types/gen/IdeaLifecycleSetReq";
+import type { IdeaLifecycleSetRes } from "../../types/gen/IdeaLifecycleSetRes";
+import type { IdeaListReq } from "../../types/gen/IdeaListReq";
+import type { IdeaListRes } from "../../types/gen/IdeaListRes";
+import type { IdeaRestoreReq } from "../../types/gen/IdeaRestoreReq";
+import type { IdeaRestoreRes } from "../../types/gen/IdeaRestoreRes";
+import type { IdeaTagCreateReq } from "../../types/gen/IdeaTagCreateReq";
+import type { IdeaTagCreateRes } from "../../types/gen/IdeaTagCreateRes";
+import type { IdeaTagLinkReq } from "../../types/gen/IdeaTagLinkReq";
+import type { IdeaTagLinkRes } from "../../types/gen/IdeaTagLinkRes";
+import type { IdeaTagListReq } from "../../types/gen/IdeaTagListReq";
+import type { IdeaTagListRes } from "../../types/gen/IdeaTagListRes";
+import type { IdeaUpdateReq } from "../../types/gen/IdeaUpdateReq";
+import type { IdeaUpdateRes } from "../../types/gen/IdeaUpdateRes";
 import type { JourMilestoneCreateReq } from "../../types/gen/JourMilestoneCreateReq";
 import type { JourMilestoneCreateRes } from "../../types/gen/JourMilestoneCreateRes";
 import type { JourMilestoneHiddenSetReq } from "../../types/gen/JourMilestoneHiddenSetReq";
@@ -159,26 +179,6 @@ type CfgScopeGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgScopeGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddReq = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaLifecycleSetReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaLifecycleSetRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaListReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaListRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaTagCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaTagCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaTagLinkReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaTagLinkRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaTagListReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaTagListRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibDraftListReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibDraftListRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibDraftMoveReq = unknown; // Chờ ts-rs sinh kiểu.
