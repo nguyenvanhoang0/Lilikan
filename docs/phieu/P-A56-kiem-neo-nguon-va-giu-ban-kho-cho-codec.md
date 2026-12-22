@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M35](P-M35-codec-goi-timeline.md) (#528, điểm C).
 - **Bản sửa của** Không có. Chủ dự án chốt tách 21/12 19:29 trên #528. Cho viết phiếu 22/12 10:28; tách khỏi P-A55 vì là cơ chế khác.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A55](P-A55-so-khop-truoc-nhap-va-id-nguon-khi-sao-chep.md) đã gộp 22/12 #559, cùng `import/` và `ImportLoadContext`); **Mở khóa** [P-M35](P-M35-codec-goi-timeline.md)
 
 ## Mục lục đọc
