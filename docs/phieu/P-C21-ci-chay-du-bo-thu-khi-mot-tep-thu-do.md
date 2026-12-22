@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** job Lõi Rust (cả hai hệ điều hành) của mọi PR trong `.github/workflows/kiem.yml`; [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 (quy tắc tạm cho ca Tauri chập chờn: TL sửa khi đóng phiếu).
 - **Bản sửa của** Không có. Chủ dự án đồng ý 21/12 19:51. Ở #478 (P-M38) và #498 (P-M43), cả ba lần chạy job Lõi Rust (windows-latest) đều dừng khi tệp thử của `src-tauri` đỏ ở ca chập chờn b17, b33, b34 (nhóm P-B52), trước khi tới tệp thử của `lilikan-core`: các ca M10, M7 chưa từng chạy trên Windows, người duyệt và TL phải đọc log Ubuntu để biết mã của PR.
 
-- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** cho_duyet · **Nhận** linhLan22
+- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -44,8 +44,8 @@ MHT-02 (không áp dụng trực tiếp; CI của repo).
 ## Nghiệm thu
 
 - [x] Một lượt CI của PR có commit tạm làm đỏ một ca của `src-tauri` (ví dụ `assert!(false)` trong một ca, gỡ trước khi chuyển duyệt): log Lõi Rust có dòng `test result` của `lilikan-core` và hai bước kiểm sau vẫn chạy; job đỏ. Dán liên kết log vào Bàn giao.
-- [ ] Lượt CI cuối (đã gỡ commit tạm) xanh như trước; thời gian job không tăng quá 10% so với một lượt main gần nhất.
-- [ ] `python3 tools/check_phieu_doc.py` và mọi `tools/check_*.py` đạt, CI xanh.
+- [x] Lượt CI cuối (đã gỡ commit tạm) xanh như trước; thời gian job không tăng quá 10% so với một lượt main gần nhất (Hà đo: Ubuntu +4,8%, Windows −22,0%).
+- [x] `python3 tools/check_phieu_doc.py` và mọi `tools/check_*.py` đạt, CI xanh (PR #542, Hà Đạt vòng 1, CI 5/5, gộp `2cc8826` 22/12).
 
 ## Không làm
 
