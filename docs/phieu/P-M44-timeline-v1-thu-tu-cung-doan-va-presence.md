@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `timeline.v1` (bên đọc 8B, 8C, 9, P-T07), [P-M22](P-M22-hop-dong-doc-timeline-v1-that.md) (đã gộp, hai dòng Nghiệm thu để phiếu sau).
 - **Bản sửa của** Không có. Phiếu nối tiếp của P-M22 theo [Quyết định TL 21/12 trên #517](https://github.com/nguyenvanhoang0/Lilikan/pull/517): hai điểm do báo cáo định kì 08:30 (🟡 7) và 09:30 (🟠 1) nêu, PR TL #520 thêm vào P-M22 sau khi #517 đã mở, được xếp «để phiếu sau».
 
-- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** S · **Hạng** Thường · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M22](P-M22-hop-dong-doc-timeline-v1-that.md) đã gộp 21/12 #517); **Mở khóa** không
 
 ## Mục lục đọc
@@ -46,7 +46,7 @@ Hai chỗ của `timeline.v1` trên kho thật còn chưa đúng ý tác giả. 
 - [x] Chương 3 có cảnh 31, có hàng gắn Chương 3 và hàng gắn cảnh 31: `presence` ra Chương 3 rồi cảnh 31.
 - [x] Hàng gắn cảnh `cut`, cảnh Lưu trữ, Chương Lưu trữ hay `detached`: `presence` không trả.
 - [x] Các ca của P-M22 vẫn đạt (hồi quy).
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #524, Hà Đạt vòng 3, CI 5/5 sau một lần chạy lại Windows theo ngoại lệ P-B52, gộp `7e90b58` 22/12).
 
 ## Không làm
 
