@@ -31,7 +31,7 @@
   function focusItem(index: number): void {
     active = index;
     void tick().then(() => {
-      list?.querySelectorAll<HTMLElement>('[role="menuitem"]')[index]?.focus();
+      list?.querySelectorAll<HTMLElement>("[data-menu-item]")[index]?.focus();
     });
   }
 
@@ -91,8 +91,14 @@
     {#if item.separatorBefore && index > 0}
       <li role="separator" class="separator"></li>
     {/if}
+    {#if item.heading}
+      <li role="presentation" class="heading">{item.heading}</li>
+    {/if}
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex (Role luôn là một loại menuitem; bộ kiểm không đọc được giá trị động.) -->
     <li
-      role="menuitem"
+      role={item.choice ? `menuitem${item.choice}` : "menuitem"}
+      data-menu-item
+      aria-checked={item.choice ? item.checked === true : undefined}
       tabindex={index === active ? 0 : -1}
       data-overlay-active={index === active ? "" : undefined}
       aria-disabled={item.disabled ? "true" : undefined}
@@ -104,6 +110,9 @@
         if (!item.disabled && index !== active) focusItem(index);
       }}
     >
+      {#if item.choice}
+        <span class="mark" aria-hidden="true">{item.checked ? "✓" : ""}</span>
+      {/if}
       <span class="label">{item.label}</span>
       {#if item.shortcut}
         <kbd>{item.shortcut}</kbd>
@@ -120,7 +129,7 @@
     outline: none;
   }
 
-  li[role="menuitem"] {
+  li[data-menu-item] {
     display: flex;
     align-items: center;
     gap: var(--space-4);
@@ -130,12 +139,12 @@
     white-space: nowrap;
   }
 
-  li[role="menuitem"]:focus {
+  li[data-menu-item]:focus {
     outline: none;
     background: var(--color-selected);
   }
 
-  li[role="menuitem"]:focus-visible {
+  li[data-menu-item]:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: calc(-1 * var(--focus-ring-width));
   }
@@ -151,6 +160,29 @@
 
   .label {
     flex: 1;
+  }
+
+  .mark {
+    flex: none;
+    width: var(--space-3);
+    margin-right: calc(-1 * var(--space-2));
+    color: var(--color-accent);
+  }
+
+  .heading {
+    margin-top: var(--space-1);
+    padding: var(--space-2) var(--space-2) var(--space-1);
+    border-top: var(--border-width) solid var(--color-line);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+  }
+
+  .heading:first-child {
+    margin-top: 0;
+    border-top: 0;
   }
 
   kbd {

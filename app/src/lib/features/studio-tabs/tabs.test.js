@@ -159,10 +159,7 @@ test("closing_main_leaves_no_edit_holder", () => {
   assert.equal(m.findMain(closed), null);
   // Kể cả khi khung Phụ đang giữ quyền sửa.
   const edited = m.takeEdit(space, frameOf(space, "b").id);
-  assert.equal(
-    m.closeFrame(edited, frameOf(edited, "a").id).editFrameId,
-    null,
-  );
+  assert.equal(m.closeFrame(edited, frameOf(edited, "a").id).editFrameId, null);
 });
 
 test("closing_other_tab_with_edit_returns_edit_to_main", () => {
@@ -203,8 +200,13 @@ test("last_cell_shows_chosen_child_then_edit_holder_then_first", () => {
   let space = m.openFrame(writing(), "t1", draft("c"));
   const shown = (state, cells) =>
     m.shownChild(state, state.tabs[0], cells)?.docId;
-  assert.equal(shown(space, 2), "c");
+  assert.equal(shown(space, 2), "b");
+  // Hẹp còn một ô: khung giữ quyền sửa phải còn thấy, dù vừa mở thêm khung khác.
+  assert.equal(shown(space, 1), "a");
+  assert.equal(shown(m.takeEdit(space, frameOf(space, "c").id), 1), "c");
   space = m.selectChild(space, frameOf(space, "b").id);
+  assert.equal(shown(space, 1), "b");
+  assert.equal(shown(m.takeEdit(space, frameOf(space, "a").id), 1), "a");
   assert.equal(shown(space, 2), "b");
   // `b` không ở ô cuối của ba ô, nên ô đó vẫn hiện `c`.
   assert.equal(shown(space, 3), "c");

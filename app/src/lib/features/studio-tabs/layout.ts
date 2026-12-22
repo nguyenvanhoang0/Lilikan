@@ -103,9 +103,7 @@ function divide(
     const room =
       available - sum(minimums.filter((_, index) => pinned.has(index)));
     sizes = ratio.map((part, index) =>
-      pinned.has(index)
-        ? (minimums[index] ?? 0)
-        : (room * part) / sum(free),
+      pinned.has(index) ? (minimums[index] ?? 0) : (room * part) / sum(free),
     );
     const short = sizes.flatMap((size, index) =>
       !pinned.has(index) && size < (minimums[index] ?? 0) ? [index] : [],
@@ -132,9 +130,7 @@ function availableOf(
 function columnsFit(layout: LayoutId, width: number, gap: FrameGap): boolean {
   const count = INITIAL_RATIOS[layout].columns.length;
   if (count === 1) return true;
-  return (
-    availableOf(width, count, gap) >= LARGE_MIN + SMALL_MIN * (count - 1)
-  );
+  return availableOf(width, count, gap) >= LARGE_MIN + SMALL_MIN * (count - 1);
 }
 
 // Thử bố cục đã chọn, rồi Hai cột, rồi Một khung.

@@ -81,13 +81,13 @@ export function createWorkspace(): Workspace {
 
 export function activeTab(space: Workspace): StudioTab {
   // Không gian luôn còn ít nhất một tab và `activeId` luôn trỏ tới tab đang có.
-  return (
-    space.tabs.find((tab) => tab.id === space.activeId) ??
-    (space.tabs[0] as StudioTab)
-  );
+  return space.tabs.find((tab) => tab.id === space.activeId) ?? space.tabs[0];
 }
 
-export function findFrame(space: Workspace, frameId: string): FramePlace | null {
+export function findFrame(
+  space: Workspace,
+  frameId: string,
+): FramePlace | null {
   for (const tab of space.tabs) {
     const frame = tab.frames.find((item) => item.id === frameId);
     if (frame) return { tab, frame };
@@ -177,7 +177,7 @@ export function closeTab(space: Workspace, tabId: string): Workspace {
   if (rest.length === 0) {
     next = openTab({ ...space, tabs: [] });
   } else {
-    const neighbour = rest[Math.min(index, rest.length - 1)] as StudioTab;
+    const neighbour = rest[Math.min(index, rest.length - 1)];
     next = {
       ...space,
       tabs: rest,
@@ -217,7 +217,7 @@ export function nextLayout(space: Workspace, tabId: string): Workspace {
   const tab = space.tabs.find((item) => item.id === tabId);
   if (!tab) return space;
   const index = LAYOUT_IDS.indexOf(tab.layout);
-  const next = LAYOUT_IDS[(index + 1) % LAYOUT_IDS.length] as LayoutId;
+  const next = LAYOUT_IDS[(index + 1) % LAYOUT_IDS.length];
   return setLayout(space, tabId, next);
 }
 
@@ -256,7 +256,6 @@ export function openFrame(
   return {
     ...patchTab(space, tabId, {
       frames: [...tab.frames, { ...frame, id }],
-      childId: id,
     }),
     seq: space.seq + 1,
   };
@@ -280,16 +279,14 @@ export function swapFrame(space: Workspace, frameId: string): Workspace {
   const frames = [...place.tab.frames];
   const index = frames.indexOf(place.frame);
   const other = (index - 1 + frames.length) % frames.length;
-  frames[index] = frames[other] as Frame;
+  frames[index] = frames[other];
   frames[other] = place.frame;
-  return patchTab(space, place.tab.id, { frames, childId: frameId });
+  return patchTab(space, place.tab.id, { frames });
 }
 
 export function selectChild(space: Workspace, frameId: string): Workspace {
   const place = findFrame(space, frameId);
-  return place
-    ? patchTab(space, place.tab.id, { childId: frameId })
-    : space;
+  return place ? patchTab(space, place.tab.id, { childId: frameId }) : space;
 }
 
 // Bản chính đang ở tab khác tab của `frameId`: nơi dùng phải hỏi trước khi gọi `setMain` (L3 mục 5).
@@ -302,6 +299,9 @@ export function mainInOtherTab(
   return main && place && main.tab.id !== place.tab.id ? main : null;
 }
 
+const holds = (tab: StudioTab, frameId: string) =>
+  tab.frames.some((frame) => frame.id === frameId);
+
 // Bản chính cũ thành Phụ trong cùng một bước, nên không lúc nào có hai khung Chính.
 export function setMain(space: Workspace, frameId: string): Workspace {
   if (findFrame(space, frameId)?.frame.role !== "side") return space;
@@ -310,6 +310,7 @@ export function setMain(space: Workspace, frameId: string): Workspace {
     editFrameId: frameId,
     tabs: space.tabs.map((tab) => ({
       ...tab,
+      childId: holds(tab, frameId) ? null : tab.childId,
       frames: tab.frames.map((frame) => {
         if (frame.id === frameId) return { ...frame, role: "main" as const };
         return frame.role === "main"
@@ -322,9 +323,12 @@ export function setMain(space: Workspace, frameId: string): Workspace {
 
 export function takeEdit(space: Workspace, frameId: string): Workspace {
   const place = findFrame(space, frameId);
-  return place && place.frame.role !== "doc"
-    ? { ...space, editFrameId: frameId }
-    : space;
+  if (!place || place.frame.role === "doc") return space;
+  // Bỏ tab con đã chọn trước đó: cửa sổ hẹp lại thì khung vừa nhận quyền sửa là khung còn thấy.
+  return {
+    ...patchTab(space, place.tab.id, { childId: null }),
+    editFrameId: frameId,
+  };
 }
 
 // ---------- khung nào ở ô nào ----------

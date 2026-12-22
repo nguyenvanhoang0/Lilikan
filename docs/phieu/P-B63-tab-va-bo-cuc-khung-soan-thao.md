@@ -69,9 +69,9 @@ Trên dữ liệu mẫu, tác giả đang viết Chương 12, bấm ＋ mở th�
 
 ## Tiến độ
 
-- [ ] Mô hình `tabs.ts` và bộ thử Node
-- [ ] Dải tab, menu ＋ và ⋯
-- [ ] Năm bố cục, khe, Liền khung
+- [x] Mô hình `tabs.ts` và bộ thử Node
+- [x] Dải tab, menu ＋ và ⋯
+- [x] Năm bố cục, khe, Liền khung
 - [ ] Đăng ký theo P-B62, ảnh chụp, nợ hình, Bàn giao
 
 ## Nghiệm thu
@@ -92,3 +92,28 @@ Trên dữ liệu mẫu, tác giả đang viết Chương 12, bấm ＋ mở th�
 Cột công cụ ([P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md)); thanh trạng thái ([P-B76](P-B76-viet-tiep-va-thanh-trang-thai.md)); thanh định dạng ([P-B75](P-B75-thanh-dinh-dang-va-chen-ky-hieu.md)); nội dung từng loại tab; nối Doc thật.
 
 ## Bàn giao
+
+Trạng thái: đang làm, chờ [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) gộp. Đã đọc 12/12 mục bước, 13/13 mục phiếu, 1/1 mục `ma-ts`; đọc thêm A0 dòng 418–571, 1970–1990, 3816–4000 (đầu khung, hộp hỏi, menu ＋) và báo cáo mô phỏng.
+
+**Đã xong:** mô hình `tabs.ts`, hình học `layout.ts`, nhãn `labels.ts`; dải tab, vùng khung, hộp hỏi, phím tắt, bản mẫu `StudioSample.svelte`; `MenuItem` có `heading`, `choice`, `checked`.
+
+**Kiểm:** bộ thử Node 194/194; `check`, `lint`, `format:check`, `build` và các bộ kiểm Python đạt. 17 ca Playwright của phiếu đạt trên trang tạm không commit; tệp ca đính ở [PR #570](https://github.com/nguyenvanhoang0/Lilikan/pull/570). Chưa chạy `cargo` vì không đổi Rust.
+
+**Còn mở, sau khi P-B62 gộp:** thêm `register.sample.ts` (`studio`, `page`) và nối `featureViews("tab")` vào `views`; thêm `app/tests/studio-tabs.spec.js` từ PR; ảnh chụp; dòng nợ hình; tick Nghiệm thu; bộ kiểm đầy đủ.
+
+**Chỗ lệch bản sao** (A0, L2, A24, canvas `1797928071-7cbb`):
+
+- Khe và lề 16 px, bản sao 18 px (phiếu chốt).
+- Menu ＋ và Bố cục không có biểu tượng, dòng mô tả: `MenuItem` chưa có, ngoài phạm vi.
+- Một khung vẫn có đầu khung; A0 thì không. Cần chỗ đặt ⋯, × và chấm quyền sửa.
+- ⋯ trên dải là lệnh của tab; menu tài liệu của A0 thuộc phiếu khác.
+- Bản mẫu có thêm «Ghi chép về Bến Gió» để đủ ba khung.
+
+**Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.
+
+**Câu hỏi cho chủ dự án:**
+
+1. Đặc tả chưa có chiều cao tối thiểu của hàng. Đã chọn 20 % vùng khung (`ROW_MIN_SHARE`). Có đổi không?
+2. Đóng khung Phụ đang giữ quyền sửa: đã cho quyền về bản chính như A0. Đúng ý không?
+3. L3 mục 5 không hỏi khi đóng khung Chính, A0 có hộp hỏi. Đã theo A0. Giữ không?
+4. F6 hiện đi vòng dải tab và các khung; thanh điều hướng, cột công cụ, thanh trạng thái để phiếu của chúng nối. Được không?

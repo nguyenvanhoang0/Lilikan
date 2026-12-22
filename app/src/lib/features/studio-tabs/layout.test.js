@@ -68,9 +68,7 @@ test("cells_fill_area_with_exact_gaps_at_every_width", () => {
       for (let width = 700; width <= 1920; width += 1) {
         const { cells, layout: shown } = place(layout, width, gap);
         if (shown === "one") {
-          assert.deepEqual(cells, [
-            { left: 0, top: 0, width, height: HEIGHT },
-          ]);
+          assert.deepEqual(cells, [{ left: 0, top: 0, width, height: HEIGHT }]);
           continue;
         }
         const [first, second] = cells;
@@ -96,7 +94,9 @@ test("stacked_layouts_place_third_cell", () => {
   const top2 = place("top2", 1344);
   const [left, , bottom] = top2.cells;
   assert.equal(bottom.width, 1344 - 32);
-  assert.ok(Math.abs(bottom.height / (left.height + bottom.height) - 0.4) < 0.01);
+  assert.ok(
+    Math.abs(bottom.height / (left.height + bottom.height) - 0.4) < 0.01,
+  );
   assert.deepEqual(
     top2.grips.map((grip) => grip.axis),
     ["columns", "rows"],
@@ -126,14 +126,16 @@ test("grip_stops_at_minimum_widths_and_keeps_chosen_ratio", () => {
   assert.equal(move("col2", 928, { delta: 200 }), null);
   assert.equal(move("col2", 928, { delta: -200 }), null);
   // 1.000 px, chia 952: ô lớn dừng ở 560 và 632.
-  const cells = (ratios) => widths(place("col2", 1000, "gap", { col2: ratios }));
+  const cells = (ratios) =>
+    widths(place("col2", 1000, "gap", { col2: ratios }));
   assert.deepEqual(cells(move("col2", 1000, { delta: -500 })), [560, 392]);
   assert.deepEqual(cells(move("col2", 1000, { delta: 500 })), [632, 320]);
   // Đủ rộng thì ô sau có thể thành ô lớn.
   const wide = move("col2", 1344, { delta: -2000 });
-  assert.deepEqual(widths(place("col2", 1344, "gap", { col2: wide })), [
-    320, 976,
-  ]);
+  assert.deepEqual(
+    widths(place("col2", 1344, "gap", { col2: wide })),
+    [320, 976],
+  );
 });
 
 test("every_grip_position_still_fits_minimums", () => {
@@ -163,9 +165,6 @@ test("chosen_ratio_returns_when_area_widens_again", () => {
 
 test("grip_reports_percent_and_limits", () => {
   const [grip] = place("col2", 1000).grips;
-  assert.deepEqual(
-    [grip.value, grip.min, grip.max],
-    [60, 59, 66],
-  );
+  assert.deepEqual([grip.value, grip.min, grip.max], [60, 59, 66]);
   assert.equal(grip.rect.width, 16);
 });

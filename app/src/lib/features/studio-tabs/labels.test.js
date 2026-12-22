@@ -1,0 +1,41 @@
+// Bộ thử nhãn và chỗ của tab trên dải (phiếu P-B63; L3 mục 6).
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { createServer } from "vite";
+
+let server;
+let m;
+
+before(async () => {
+  server = await createServer({
+    root: fileURLToPath(new URL("../../../..", import.meta.url)),
+    logLevel: "silent",
+    server: { middlewareMode: true },
+  });
+  m = await server.ssrLoadModule("/src/lib/features/studio-tabs/labels.ts");
+});
+
+after(() => server.close());
+
+test("short_label_stays_whole_and_long_label_keeps_tail", () => {
+  assert.deepEqual(m.splitLabel("Cầu Bến Gió"), ["Cầu Bến Gió", ""]);
+  assert.deepEqual(m.splitLabel("Bên kia mùa nước lớn"), [
+    "Bên kia mùa nư",
+    "ớc lớn",
+  ]);
+});
+
+test("split_never_breaks_combining_marks", () => {
+  const label = "Bên kia mùa nước lớn".normalize("NFD");
+  const [head, tail] = m.splitLabel(label);
+  assert.equal(head + tail, label);
+  assert.equal(tail.normalize("NFC"), "ớc lớn");
+});
+
+test("active_tab_is_always_visible", () => {
+  assert.deepEqual(m.visibleTabs(3, 2, 5), [0, 1, 2]);
+  assert.deepEqual(m.visibleTabs(12, 1, 4), [0, 1, 2, 3]);
+  assert.deepEqual(m.visibleTabs(12, 9, 4), [0, 1, 2, 9]);
+  assert.deepEqual(m.visibleTabs(12, 9, 0), [9]);
+});
