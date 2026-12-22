@@ -65,6 +65,6 @@ MHT-03, MHT-06, MHT-12.
 
 ## Không làm
 
-Đổi tên trên thẻ ở Thư viện; mô tả, thể loại; ảnh bìa ([P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md)); đổi tên tab (Studio chưa có tab); menu ⋯ đầy đủ của T09, T10.
+Đổi tên trên thẻ ở Thư viện; mô tả, thể loại; ảnh bìa ([P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md)); đổi tên tab (Studio chưa có tab); menu ⋯ đầy đủ của A20, A21.
 
 ## Bàn giao

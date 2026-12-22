@@ -28,7 +28,7 @@
 
 ## Hợp đồng
 
-- **Hộp hai bước** theo T10: bước 1 chọn nơi nhận, bước 2 xem trước; chỉ bước 2 mới ghi. Chọn Truyện bằng `Picker` có ô lọc; nơi nhận gồm «Bản thảo của Truyện» và từng Quyển. Kho chưa có Truyện thì bước 1 có nút «Truyện mới», tạo xong chọn sẵn.
+- **Hộp hai bước** theo A21 §3: bước 1 chọn nơi nhận, bước 2 xem trước; chỉ bước 2 mới ghi. Chọn Truyện bằng `Picker` có ô lọc; nơi nhận gồm «Bản thảo của Truyện» và từng Quyển. Kho chưa có Truyện thì bước 1 có nút «Truyện mới», tạo xong chọn sẵn.
 - **V0 chỉ có Dời.** Không hiện Sao chép và Liên kết trích dẫn, vì lõi chưa có; không để nút chết. Bước 2 ghi rõ: «Giữ nguyên ID, lịch sử và liên kết. Không còn ở Thư viện. Chưa thành Chương.»
 - **Tạo Chương từ bản thảo…** có ở dòng bản thảo của Truyện, Quyển và menu ⋯ của Studio khi tài liệu là bản thảo. Bước 1 chọn Quyển hoặc ngoài Quyển và vị trí (mặc định sau Chương cuối); bước 2 nêu số Chương mới và số Chương khác đổi số. Từ bản thảo độc lập thì hộp dời vào Truyện trước, xong hỏi tiếp «Tạo Chương luôn», không ghép hai lệnh ngầm.
 - **Đang viết chính bản thảo đó:** đi qua cổng kết phiên, trả quyền sửa, gọi lệnh, rồi mở lại cùng Doc ở ngữ cảnh mới, đúng vị trí con trỏ. Lệnh lỗi thì mở lại ở chỗ cũ, chữ còn đủ.

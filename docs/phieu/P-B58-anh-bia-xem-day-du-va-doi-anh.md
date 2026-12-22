@@ -1,8 +1,8 @@
 # P-B58 · Ảnh bìa: bấm để xem đầy đủ và đổi ảnh
 
 - **Tạo lúc** 2026-12-22 09:31 (UTC+07:00)
-- **Ảnh hưởng đến** trang Truyện, trang Quyển, Thư viện (thẻ Truyện, bìa nhỏ của Quyển); T10 mục «Ảnh bìa và Kho ảnh» (bản thiết kế còn ghi bấm bìa mở thẳng hộp đổi; phiếu này là chuẩn cho tới khi canvas cập nhật).
-- **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25: bấm ảnh bìa để xem ảnh đầy đủ và có nút đổi ảnh, lấy trong thư viện ảnh hoặc trong máy. T10 vẽ bấm bìa là mở thẳng hộp đổi; phiếu này theo lời chốt mới, giữ hộp F26 cho bước đổi.
+- **Ảnh hưởng đến** trang Truyện, trang Quyển, Thư viện (thẻ Truyện, bìa nhỏ của Quyển); A21 §4 «Kho ảnh và dùng ảnh làm bìa» (bản thiết kế còn ghi bấm bìa mở thẳng hộp đổi; phiếu này là chuẩn cho tới khi canvas cập nhật).
+- **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25: bấm ảnh bìa để xem ảnh đầy đủ và có nút đổi ảnh, lấy trong thư viện ảnh hoặc trong máy. A21 vẽ bấm bìa là mở thẳng hộp đổi; phiếu này theo lời chốt mới, giữ hộp F26 cho bước đổi.
 
 - **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A49](P-A49-doi-ten-va-dat-bia-truyen-quyen-chuong.md), [P-A50](P-A50-kho-anh-nhap-liet-ke-doc.md), [P-B57](P-B57-doi-ten-tai-cho.md) (cùng trang Truyện, trang Quyển); **Mở khóa** —
@@ -35,7 +35,7 @@ Trang Truyện đã có bìa: bấm bìa thì ảnh mở lớn, thấy trọn �
 - **Chỉ đổi sau khi Lưu.** Chọn xong hiện xem trước theo khung bìa 2:3, cắt giữa. Hủy thì bìa giữ nguyên; ảnh vừa nhập từ máy vẫn ở thư viện ảnh.
 - **Lệnh:** `lib_image_import` ở adapter mở hộp chọn khi Req không có đường dẫn, hủy thì trả `cancelled`; giao diện không tự dựng đường dẫn. `lib_image_read` trả byte thô qua `tauri::ipc::Response`, giao diện dựng URL đối tượng và thu hồi khi rời màn. Đổi hoặc bỏ bìa gọi `lib_story_update`, `lib_volume_update` với `cover`.
 - **Hiện bìa:** trang Truyện, trang Quyển, thẻ ở Thư viện và bìa nhỏ của Quyển. Ở Thư viện chỉ đọc ảnh của thẻ đang trong tầm nhìn. Đọc ảnh lỗi thì hiện bìa mặc định, không chặn trang.
-- **Câu lỗi:** tệp không phải ảnh «Không đọc được tệp này. Hãy chọn tệp ảnh được hỗ trợ.»; quá trần «Tệp vượt giới hạn dung lượng.» Cả hai có nút «Chọn tệp khác…» (chữ theo T10).
+- **Câu lỗi:** tệp không phải ảnh «Không đọc được tệp này. Hãy chọn tệp ảnh được hỗ trợ.»; quá trần «Tệp vượt giới hạn dung lượng.» Cả hai có nút «Chọn tệp khác…» (chữ theo A21).
 
 ## Miền hỗ trợ
 
