@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md); Thư viện › Ảnh, chân dung Wiki và ảnh trong bản văn (phiếu sau dùng lại); `lenh_nen_v0.toml` (ba lệnh `lib_image_*`).
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25: đổi ảnh bìa lấy từ thư viện ảnh hoặc từ máy. Kho đã có bảng `asset_items`, `asset_versions` và hàm byte của P-A06, nhưng chưa có ca dùng nào tạo mục Ảnh ngoài đường nhập gói.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** — ([P-A06](P-A06-viec-nen-va-anh.md), [P-A24](P-A24-sieu-du-lieu-phien-ban-anh.md) đã gộp); **Mở khóa** [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md)
 
 ## Mục lục đọc
@@ -66,9 +66,9 @@ Tác giả chọn `cau-ben-gio.jpg` (4000 × 3000, 3 MB, có GPS) trên máy. Kh
 ## Tiến độ
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [x] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca (đối chứng và giới hạn ở Bàn giao)
 - [x] Nhập, liệt kê, đọc
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -81,9 +81,11 @@ Tác giả chọn `cau-ben-gio.jpg` (4000 × 3000, 3 MB, có GPS) trên máy. Kh
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục (trùng quy trình đã đọc), 4/4 mục phiếu, 1/1 mục Rust. Đọc thêm mẫu PR, SO_HUU và các dòng danh mục để kiểm phạm vi, tên và trần. Tra bộ thử N1 package, rebuild/restore, chữ ký và đoạn chọn bìa trong snapshot.rs để dựng ca 9 với gói thật.
-- **Đã xong** Ca 9 hồi quy xanh trên mã cũ. Gói Truyện giữ liên kết bìa cấp Thư viện, ID và byte. Đối chứng N1 ca 10 xanh. Có mẫu EXIF/GPS/XMP và GIF ba khung.
-- **Kiểm** Đo trên P-A06 ở 346441ef, bảy phép thử đỏ cho ca 1–7. Ca 6 mới quan sát số byte đọc và điểm gọi xác thực. Ca 7 thấy tệp hợp lệ trước rollback, bốn bảng rỗng, nhập lại chưa có mục. Phép đo riêng mã cũ lưu ở commit trên.
-- **Còn mở** Chờ chủ dự án duyệt phụ thuộc trên PR #555. Chưa viết mã sản phẩm. Chưa đủ ca đỏ, nhất là phát lại op và đọc theo ID. Cần kiểm điểm ảnh, metadata trên cả hai đường đọc, hành vi GIF, nguồn bất biến, điểm trước giải mã, sát trần, ID và số dòng theo ba điều kiện duyệt. Trần 20 MiB chỉ áp cho nguồn. Chưa chạy bộ kiểm bàn giao.
-- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ và đỉnh ngữ cảnh.
-- **Câu hỏi cho chủ dự án** Có đồng ý thêm image 0.25.9 (tắt mặc định, bật jpeg/png/webp/gif) và mã hóa lại JPEG không? Giấy phép MIT hoặc Apache-2.0, riêng gói nguồn nén 294.591 byte. Chưa có Cargo.lock mới để đo tổng.
+- **Đã đọc** 12/12 mục bắt đầu, 5/5 tiếp tục, 4/4 phiếu (cập nhật A21), 1/1 Rust. Tra thêm mẫu PR, SO_HUU, danh mục, tham số và hợp đồng để kiểm phạm vi, trần, lỗi, lệnh. Tra bộ thử N1 package, rebuild/restore và đoạn chọn bìa snapshot.rs để dựng gói thật. Tra mã codec để kiểm hướng và XMP.
+- **Đã xong** Nhập, liệt kê, đọc ảnh N2, kiểu TS. (1) Giải mã lại byte kho, so với luồng đọc theo ID, kiểm góc xoay, metadata, alpha, khung GIF, thời lượng, disposal và vòng lặp. So hash nguồn. (2) Chặn trước chép và giải mã, chỉ giới hạn nguồn 20 MiB. Kiểm rollback sau công bố, thử lại, phân biệt trùng hash với phát lại ID. (3) Gói Truyện giữ bìa Thư viện, ID và byte. Đọc theo ID khi mất tệp trả io.unreadable.
+- **Phụ thuộc** Chọn image 0.25.10 theo TL vì mới hơn 0.25.9 và cùng yêu cầu Rust 1.88. Kiểm bằng rustc 1.100.1 của repo. Linux x86_64, cargo build --release -p lilikan, cùng app/dist trước gộp P-A51, trước 33.036.008 byte, sau 33.135.648 (+99.640). Chưa đo Windows, chưa nối Tauri.
+- **Giấy phép** image và các gói gián tiếp gif 0.14.2, image-webp 0.2.5, quick-error 2.0.1, weezl 0.1.12 dùng MIT hoặc Apache-2.0. zune-core 0.5.5 và zune-jpeg 0.5.17 còn có Zlib. moxcms 0.8.2 và pxfm 0.2.2 dùng BSD-3-Clause hoặc Apache-2.0. byteorder-lite 0.1.0 dùng Unlicense hoặc MIT. color_quant 1.1.0 dùng MIT.
+- **Kiểm** Ca 1–8 đo đỏ trên đường cũ. Ca 9, đối chứng N1 ca 10 hồi quy xanh. Đường đọc theo ID mới kiểm sau triển khai. quick_check hết 900 giây, chạy riêng cargo test đạt 1.829 ca, bỏ qua 4 trước gộp P-A51. Sau gộp 151 ca N2 đạt. Cargo fmt, clippy, test, SQLite, hợp đồng, ba check_*.py và pnpm check, lint, format:check đạt.
+- **Còn mở** Duyệt PR. CI theo PR.
+- **Tiêu hao** 4 phiên, không có số đo hạn mức 5 giờ hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Khi thiếu limit, có cần giới hạn trang mặc định? Hiện trả hết kết quả khớp.
