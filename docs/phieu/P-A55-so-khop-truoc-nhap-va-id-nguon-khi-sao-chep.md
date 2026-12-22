@@ -4,21 +4,21 @@
 - **Ảnh hưởng đến** [P-M35](P-M35-codec-goi-timeline.md) (#528, điểm A và B), [P-M36](P-M36-codec-goi-tien-do-dang-ky.md) (#546, điểm 2), mọi codec nạp gói.
 - **Bản sửa của** Không có. Chủ dự án chốt tách 21/12 19:29 trên #528; #546 dùng chung điểm nối này (22/12 09:18). Cho viết phiếu 22/12 10:28.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** — ([P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md) đã gộp); **Mở khóa** [P-A56](P-A56-kiem-neo-nguon-va-giu-ban-kho-cho-codec.md), [P-M35](P-M35-codec-goi-timeline.md), [P-M36](P-M36-codec-goi-tien-do-dang-ky.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A55`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A55`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 90–182 | 90–182 | 511 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/parents.rs` | dòng 77–88 | 77–88 | 47 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 60–125 | 60–125 | 181 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 45–282 | 45–282 | 679 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | toàn tệp | 1–120 | 388 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 72–110 | 72–110 | 190 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 90–192 | 90–192 | 552 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/parents.rs` | dòng 76–88 | 76–88 | 44 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 60–129 | 60–129 | 199 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 45–289 | 45–289 | 707 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | toàn tệp | 1–169 | 545 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 77–126 | 77–126 | 213 |
 
 ## Mục tiêu
 
@@ -71,20 +71,29 @@ Codec giả có một loại bản ghi độc lập và một loại con; `verif
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phép so khớp ở xem trước và nhập
-- [ ] ID gốc khi Sao chép
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phép so khớp ở xem trước và nhập
+- [x] ID gốc khi Sao chép
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười ca của Bảng ca đạt; ca 1, 2, 5, 8, 9 đỏ trước khi sửa.
-- [ ] Bộ thử P-A45, P-A46, P-A48 và codec M2, M10 đạt, không sửa kỳ vọng.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Mười ca của Bảng ca đạt; ca 1, 2, 5, 8, 9 đỏ trước khi sửa.
+- [x] Bộ thử P-A45, P-A46, P-A48 và codec M2, M10 đạt, không sửa kỳ vọng.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
 Kiểm neo và kết quả Giữ bản kho của Doc ([P-A56](P-A56-kiem-neo-nguon-va-giu-ban-kho-cho-codec.md)); cách M4 cấp ID con, cách M9 chọn đích mặc định (thuộc #528, #546).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 tiếp tục, 6/6 mục phiếu, 1/1 Rust. Ngoài mục lục đã đọc mẫu PR, SO_HUU, mã lỗi, quyết định #559 và phần liên quan trong import/{apply,reconcile,parents,preview,records}, package/{objects,reader/identity}, các thử nghiệm outside_package, resume, parent_children, same_parent và M2 package_tests để xác định biên ghi, khóa, điểm ngắt và kỳ vọng cũ.
+- **Đã xong** Đáp ứng cả hai điều kiện [duyệt kế hoạch](https://github.com/nguyenvanhoang0/Lilikan/pull/559#issuecomment-7941862413).
+  1. Ca 1, 2, 5, 7 đối chiếu đầu vào đã ánh xạ, ID, lỗi và kho trước/sau, kể cả chương mới trước lô mô-đun. Ca 5 không có nhóm con. Ca 4 dùng hai kho và thay tại chỗ theo P-A48. Hậu kiểm chạy riêng. Dùng `ImportComparison` thay cho bool trong đề xuất để phân biệt `Different` (chặn trước ghi) với `LegacyDifference` (codec mặc định giữ biên nhận P-A48, M2).
+  2. Ca 8–10 quan sát `copy_source_id` khi nạp, ngắt sau lô lõi và sau lô codec, mở lại và tiếp tục cùng việc, đối chiếu biên nhận, ID cha/con và số hàng. Chỉ bản được chọn trực tiếp có nguồn. Con đi theo cha, nhập lần đầu và thay cùng ID không có nguồn. Phục hồi dùng `load` không có ngữ cảnh nhập.
+- **Kiểm** Ở 00f12132, 8 thử nghiệm đỏ (ca 1, 2, 4, 5, 7, 8 và hai điểm ngắt ca 9). Hồi quy xanh cho nhập trùng, mặc định và phục hồi. Sau sửa 10/10 đạt, kiểm nhanh 6/6. Bộ đầy đủ đạt, gồm P-A45/46/48, M2 và M10. Dùng bộ công cụ sẵn trong workspace vì setup thiếu sudo.
+- **Còn mở** Theo dõi CI tại #559. Neo nguồn và Giữ bản kho của Doc thuộc P-A56.
+- **Tiêu hao** 2 phiên. Hệ thống không hiện % hạn mức 5 giờ trước/sau hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không còn.

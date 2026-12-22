@@ -6,7 +6,7 @@ use rusqlite::Connection;
 use serde_json::Value;
 use uuid::Uuid;
 
-use super::super::import::ImportConflict;
+use super::super::import::{ImportComparison, ImportConflict};
 use super::manifest::{ExternalEndpoint, valid_codec_name};
 use crate::common::error::AppError;
 
@@ -171,6 +171,20 @@ pub trait RestoreCodec: Send + Sync {
         _context: &crate::foundation::n1_vault::import::ImportLoadContext,
     ) -> Result<(), AppError> {
         Err(AppError::new("conflict.state").with_detail("Codec cannot replace existing records"))
+    }
+
+    /// So bản ghi đã ánh xạ với kho trước khi ghi. Truyền nguyên lỗi đọc kho.
+    /// Mặc định giữ quy ước cũ, chỉ io.unreadable của verify biểu thị khác.
+    fn matches_existing(
+        &self,
+        db: &Connection,
+        record: &Value,
+    ) -> Result<ImportComparison, AppError> {
+        match self.verify(db, std::slice::from_ref(record)) {
+            Ok(()) => Ok(ImportComparison::Same),
+            Err(error) if error.code == "io.unreadable" => Ok(ImportComparison::LegacyDifference),
+            Err(error) => Err(error),
+        }
     }
 
     /// Đọc lại dữ liệu đã nạp. Sai dấu vết hoặc thiếu trường bắt buộc trả `io.unreadable`.
