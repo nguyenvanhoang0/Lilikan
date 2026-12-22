@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B57`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B57`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@
 | 2 | `app/src/lib/features/library/VolumePage.svelte` | toàn tệp | 1–137 | 381 |
 | 3 | `app/src/lib/features/library/ChapterList.svelte` | toàn tệp | 1–75 | 201 |
 | 4 | `src-tauri/src/library.rs` | dòng 1–85 | 1–85 | 198 |
-| 5 | `docs/thiet-ke/van-ban/T16-Bang-lenh-va-cua-so.md` | Đổi tên tab và hai lối vào Thư viện chức năng | 73–82 | 112 |
+| 5 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | 3 · Khung Phụ, cửa sổ lớn, tên tab và menu rút gọn | 66–112 | 381 |
 
 ## Mục tiêu
 

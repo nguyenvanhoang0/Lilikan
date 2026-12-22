@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B58`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B58`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/library/StoryPage.svelte` | dòng 160–330 | 160–330 | 333 |
-| 2 | `docs/thiet-ke/van-ban/T10-Chon-dich-xem-truoc.md` | Ảnh bìa · Quyển 2 | 54–62 | 39 |
-| 3 | `docs/thiet-ke/van-ban/T10-Chon-dich-xem-truoc.md` | Ảnh bìa và Kho ảnh | 182–204 | 226 |
+| 2 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | Ảnh bìa · Quyển 2 | 60–67 | 83 |
+| 3 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | 4 · Kho ảnh và dùng ảnh làm bìa | 140–147 | 54 |
 | 4 | `app/src/lib/ui/overlay/Dialog.svelte` | toàn tệp | 1–245 | 679 |
 | 5 | `src-tauri/src/state.rs` | dòng 58–125 | 58–125 | 242 |
 

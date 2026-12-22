@@ -17,7 +17,7 @@
 | 2 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 34–170 | 34–170 | 668 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 105–165 | 105–165 | 233 |
 | 4 | `docs/thiet-ke/van-ban/Trang-thai.md` | 5 · Đưa bản thảo vào Truyện: Dời, Sao chép hoặc Liên kết trích dẫn | 41–52 | 121 |
-| 5 | `docs/thiet-ke/van-ban/T10-Chon-dich-xem-truoc.md` | Dời Chương hoặc bản thảo | 63–89 | 297 |
+| 5 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | 3 · Bản thảo: đưa vào Truyện và tạo Chương | 110–139 | 234 |
 
 ## Mục tiêu
 
