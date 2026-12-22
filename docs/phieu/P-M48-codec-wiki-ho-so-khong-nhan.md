@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** codec `m02_wiki` của [P-M34](P-M34-codec-goi-wiki.md), bộ nạp D03 của [P-M13](P-M13-nap-ho-so-wiki-tu-goi-v2.md), mọi lượt sao lưu của kho có Wiki; giao diện Wiki (P-B47, dự kiến) chỉ mở sau phiếu này.
 - **Bản sửa của** Không có. Mục 🔴 P-M34 của PR #532 (báo cáo định kì 22/12 9:30) và câu hỏi còn lại ở Bàn giao [P-B42](P-B42-lenh-tauri-wiki.md). TL tái hiện 22/12 trên main `513510b`: một hồ sơ không nhãn làm `capture_package` trả `io.unreadable` ở cả phạm vi Truyện và Thư viện. Chủ dự án đồng ý mở phiếu 22/12 20:03. Sửa 22/12 (TL) theo mô phỏng #596, chủ dự án cho duyệt 22:47: thu hẹp ca 5, thêm ca 11, chỗ kiểm bản ghi D03, ca hồi quy.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #596 đã duyệt 22/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #596 đã duyệt 22/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M34](P-M34-codec-goi-wiki.md), [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md) đã gộp); **Mở khóa** P-B47 (dự kiến)
 
 ## Mục lục đọc
@@ -77,14 +77,14 @@ Không lệnh mới, không mã lỗi mới. Bản ghi `wiki_profile` codec 1 nh
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Bản ghi, nạp, đối chiếu
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: không nộp, theo ngoại lệ của tự động II (lam-tu-dong.md mục 4)
+- [x] Ca đỏ theo Bảng ca
+- [x] Bản ghi, nạp, đối chiếu
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười một ca của Bảng ca đạt; ca 1–5, 9, 10 đỏ trước khi sửa. Ca 6, 7, 8, 11 là ca hồi quy: mã cũ đã từ chối hoặc nhận đúng, viết trước để khóa hành vi.
+- [x] Mười một ca của Bảng ca đạt; ca 1–5, 9, 10 đỏ trước khi sửa. Ca 6, 7, 8, 11 là ca hồi quy: mã cũ đã từ chối hoặc nhận đúng, viết trước để khóa hành vi.
 - [ ] Các lệnh kiểm ở mục Lệnh của `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -92,3 +92,13 @@ Không lệnh mới, không mã lỗi mới. Bản ghi `wiki_profile` codec 1 nh
 Bắt buộc nhãn khi tạo hồ sơ; đổi cách chọn nhãn chính; codec của mô-đun khác; «Lấy bản gói» cho hồ sơ Wiki đã có ở máy (chưa codec nào cài `load_import_with_replacements` của P-A48 nên N1 trả `conflict.state` với mọi hồ sơ, có nhãn hay không; phiếu riêng, chưa viết).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục phiếu, 12/12 mục bước bắt đầu, 1/1 mục Rust. Đọc thêm `package/mod.rs` của M2 (đường `LegacyWikiCodec` đi qua cùng bộ kiểm) và phần đầu `package_tests.rs` (dùng lại fixture).
+- **Đã xong** Hồ sơ không nhãn đi trọn vòng sao lưu, phục hồi và nhập, ở gói Truyện và gói Thư viện, không tự có nhãn. `from_package_record` là chỗ duy nhất phân biệt `null`, thiếu khóa và bản ghi D03. Gói của hồ sơ có nhãn giữ từng byte. `capture.rs` không phải sửa.
+- **Kiểm** Bảy ca đỏ trước khi sửa (1–5, 9, 10), đều dừng ở `invalid type: null, expected a string`; ca 6, 7, 8, 11 là hồi quy. Bảng ca → bộ thử và kết quả bộ kiểm ở thân PR.
+- **Chọn hẹp** `null` chỉ được nhận khi `types` là mảng rỗng, chặt hơn câu «có khóa `types`» ở Bất biến 3: `from_package_record` là hàm `pub`, bên gọi thẳng không qua bước kiểm chi tiết nên `null` kèm `["character"]` sẽ mất nhãn trong im lặng.
+- **Sửa fixture** Kho đích của `package_tests.rs` nhận ID kho nguồn khi gói là gói Thư viện, vì N1 đòi hai ID bằng nhau.
+- **Còn mở** «Lấy bản gói» cho hồ sơ Wiki (Không làm). Mở khóa P-B47.
+- **Tiêu hao** 1 phiên; môi trường không có số đo hạn mức và đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án:** Không có.
