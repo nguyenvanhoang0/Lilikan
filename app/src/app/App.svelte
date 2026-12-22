@@ -59,7 +59,8 @@
     parseRoute,
     replaceRoute,
     routeHref,
-    savedOrigin,
+    awaitsSampleViews,
+    savedTrail,
     type Route,
   } from "./router";
   import StudioPage from "./StudioPage.svelte";
@@ -69,7 +70,11 @@
   import type { WindowFrame } from "./window-frame";
   import FeatureFrame from "../lib/shell/FeatureFrame.svelte";
   import FeatureList from "../lib/shell/FeatureList.svelte";
-  import { findFeatureView, realFeatureViews } from "../lib/shell/registry";
+  import {
+    findFeatureView,
+    loadSampleViews,
+    realFeatureViews,
+  } from "../lib/shell/registry";
   import Toast from "../lib/shell/Toast.svelte";
   import { currentToast, dismissToast } from "../lib/shell/toast";
 
@@ -184,9 +189,8 @@
     untrack(() => (route.page === "studio" ? route : null)),
   );
 
-  // Nơi đã mở màn đang xem, và nơi mở của từng màn đã xem (để quay lại qua nhiều màn không lạc).
-  let featureReturn = $state.raw<Route>({ page: "library" });
-  const featureOrigins: Record<string, Route | undefined> = {};
+  // Các nơi đã đi qua để tới trang đang xem, gần nhất trước; trang thường là điểm đầu nên không có.
+  let trail = $state.raw<readonly Route[]>([]);
   const inFeature = $derived(route.page === "feature");
   const libraryGroups = realFeatureViews("library");
   const toast = $derived(currentToast());
@@ -306,39 +310,33 @@
     });
   }
 
-  // Nơi mở của một màn: mục lịch sử cũ đã ghi sẵn; quay về từ Cài đặt hay từ màn mà nó mở thì giữ nơi mở cũ;
-  // còn lại là trang đang đứng.
-  function featureOrigin(id: string): Route {
-    const saved = savedOrigin();
-    if (saved !== null) return saved;
-    const cameThrough =
-      route.page === "settings"
-        ? settingsReturn
-        : route.page === "feature" && route.id !== id
-          ? featureReturn
-          : route;
-    const known = featureOrigins[id];
-    if (known && cameThrough.page === "feature" && cameThrough.id === id)
-      return known;
-    return route;
+  function samePlace(a: Route, b: Route): boolean {
+    return a.page === "feature" && b.page === "feature"
+      ? a.id === b.id
+      : routeHref(a) === routeHref(b);
   }
 
-  function openFeature(
-    next: Extract<Route, { page: "feature" }>,
-    origin: Route,
-  ) {
-    featureReturn = origin;
-    featureOrigins[next.id] = origin;
-    replaceRoute(next, origin);
+  // Đường quay lại của `next`. Mục lịch sử cũ đã ghi sẵn thì dùng lại. Nơi đã có trên đường thì cắt về đó thay vì
+  // nối thêm, nên đi vòng qua nhiều màn, Tìm kiếm hay Cài đặt vẫn ra được nơi mở đầu tiên.
+  function trailTo(next: Route): readonly Route[] {
+    if (next.page === "feature") {
+      const saved = savedTrail();
+      if (saved !== null) return saved;
+    } else if (next.page !== "search" && next.page !== "settings") return [];
+    const here = [route, ...trail];
+    const visited = here.findIndex((place) => samePlace(place, next));
+    return visited < 0 ? here : here.slice(visited + 1);
   }
 
   function setFeatureParams(id: string, params: URLSearchParams) {
     route = { page: "feature", id, params };
-    replaceRoute(route, featureReturn);
+    replaceRoute(route, trail);
   }
 
   function show(next: Route) {
-    if (next.page === "feature") openFeature(next, featureOrigin(next.id));
+    const cameFrom = trail[0]?.page;
+    trail = trailTo(next);
+    if (next.page === "feature") replaceRoute(next, trail);
     if (next.page === "settings" && route.page !== "settings") {
       settingsReturn = route;
       settingsReturnLabel =
@@ -363,7 +361,8 @@
     if (
       next.page === "search" &&
       route.page !== "search" &&
-      !(route.page === "settings" && settingsReturn.page === "search")
+      !(route.page === "settings" && settingsReturn.page === "search") &&
+      !(route.page === "feature" && cameFrom === "search")
     ) {
       searchReturn = lastStudio ?? route;
       searchPreferences.preferCurrentDraft = route.page === "studio";
@@ -388,7 +387,14 @@
   // Rời Studio đi qua cổng kết phiên: lưu xong mới đổi tuyến; lưu lỗi thì ở lại Doc và trả địa chỉ cũ.
   // Cửa sổ đang đóng thì không nhận điều hướng nào (17 §5.2, bất biến 7).
   function followHash(event: HashChangeEvent) {
-    const next = parseRoute(new URL(event.newURL).hash);
+    const { hash } = new URL(event.newURL);
+    if (awaitsSampleViews(hash)) {
+      void loadSampleViews().then(() => {
+        if (globalThis.location.hash === hash) followHash(event);
+      });
+      return;
+    }
+    const next = parseRoute(hash);
     if (isWindowClosing()) {
       replaceRoute(route);
       return;
@@ -572,8 +578,11 @@
   }
 
   onMount(() => {
-    // Mở thẳng bằng địa chỉ thì quay lại về Thư viện.
-    if (route.page === "feature") openFeature(route, { page: "library" });
+    // Tải lại trang giữ đường quay lại đã ghi; mở thẳng bằng địa chỉ thì không có, quay lại về Thư viện.
+    if (route.page === "feature") {
+      trail = savedTrail() ?? [];
+      replaceRoute(route, trail);
+    }
     markReady(commands, "first_window");
     incidentRead = commands.cfgIncidentGet({}).then(
       (incident) => {
@@ -714,7 +723,6 @@
       {storyHref}
       {openStory}
       groups={libraryGroups}
-      ongroupback={() => navigate({ page: "library" })}
       onready={libraryReady}
     />
   {:else if route.page === "story"}
@@ -766,7 +774,7 @@
           {view}
           {params}
           listHref={routeHref({ page: "feature_list" })}
-          onback={() => navigate(featureReturn)}
+          onback={() => navigate(trail[0] ?? { page: "library" })}
           onparams={(next: URLSearchParams) => setFeatureParams(id, next)}
         />
       {/key}

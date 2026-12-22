@@ -31,8 +31,6 @@
     openStory: (storyId: StoryId) => void;
     // Các nhóm khác của Thư viện, hiện thành dải tab dưới Kệ (phiếu P-B62); rỗng thì không có dải.
     groups: readonly FeatureView[];
-    // Đường quay lại trao cho màn của nhóm.
-    ongroupback: () => void;
     // Kệ đã dựng xong lần đầu và thao tác được (mốc `library_ready` của HP-01).
     onready?: () => void;
   }
@@ -45,7 +43,6 @@
     storyHref,
     openStory,
     groups,
-    ongroupback,
     onready,
   }: Props = $props();
 
@@ -222,7 +219,7 @@
     </nav>
   {/if}
   {#if error === null && shelf !== null}
-    <LibraryGroups views={groups} onback={ongroupback} />
+    <LibraryGroups views={groups} />
   {/if}
 </section>
 

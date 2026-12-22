@@ -6,26 +6,29 @@ import { fileURLToPath } from "node:url";
 
 const APP = fileURLToPath(new URL("../..", import.meta.url));
 
-// Đúng những tệp một phiếu màn sẽ thêm: một thư mục trong `features/`, không sửa tệp nào khác.
+// Đúng những tệp một phiếu màn sẽ thêm: một thư mục trong `features/`, không sửa tệp nào khác. Id màn mẫu trùng
+// tên thư mục, như `ideas`, `wiki` của các phiếu sau: chuỗi đó còn trong bản phát hành qua khóa chữ là hợp lệ.
 const PROBE_FILES = {
   "vi.json": JSON.stringify({
-    "probe_view.page": "Màn dò",
-    "probe_view.tab": "Tab dò",
-    "probe_view.real": "Nhóm dò",
-    "probe_view.back": "Về nơi mở màn dò",
+    "probe.page": "Màn dò",
+    "probe.tab": "Tab dò",
+    "probe.real": "Nhóm dò",
+    "probe.other": "Nhóm dò khác",
+    "probe.back": "Về nơi mở màn dò",
   }),
   "register.sample.ts": `import type { FeatureView } from "../../shell/registry";
 import Probe from "./Probe.svelte";
 import ProbeToast from "./ProbeToast.svelte";
 export default [
-  { id: "probe-page", place: "page", titleKey: "probe_view.page", order: 1, component: Probe },
-  { id: "probe-tab", place: "tab", titleKey: "probe_view.tab", order: 1, component: ProbeToast },
+  { id: "probe", place: "page", titleKey: "probe.page", order: 1, component: Probe },
+  { id: "probe-tab", place: "tab", titleKey: "probe.tab", order: 1, component: ProbeToast },
 ] satisfies readonly FeatureView[];
 `,
   "register.ts": `import type { FeatureView } from "../../shell/registry";
 import Probe from "./Probe.svelte";
 export default [
-  { id: "probe-real", place: "library", titleKey: "probe_view.real", order: 1, component: Probe },
+  { id: "probe-real", place: "library", titleKey: "probe.real", order: 1, component: Probe },
+  { id: "probe-other", place: "library", titleKey: "probe.other", order: 2, component: Probe },
 ] satisfies readonly FeatureView[];
 `,
   "Probe.svelte": `<script lang="ts">
@@ -34,7 +37,7 @@ export default [
   let { params, onback }: FeatureViewProps = $props();
 </script>
 <div data-probe>{params.get("note") ?? "probe"}</div>
-<button onclick={onback}>{t("probe_view.back")}</button>
+<button onclick={onback}>{t("probe.back")}</button>
 `,
   // Giữ Toast lại sau khi ẩn để lộ lần gọi thừa của \`onundo\`, \`ondismiss\`.
   "ProbeToast.svelte": `<script lang="ts">
@@ -65,7 +68,7 @@ export async function copyAppWithProbe() {
       recursive: true,
     });
   }
-  const folder = path.join(root, "src/lib/features/probe-view");
+  const folder = path.join(root, "src/lib/features/probe");
   await mkdir(folder, { recursive: true });
   for (const [name, content] of Object.entries(PROBE_FILES)) {
     await writeFile(path.join(folder, name), content);

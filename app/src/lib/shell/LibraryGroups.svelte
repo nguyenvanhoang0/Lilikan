@@ -7,13 +7,14 @@
 
   interface Props {
     views: readonly FeatureView[];
-    onback: () => void;
   }
 
-  let { views, onback }: Props = $props();
+  let { views }: Props = $props();
 
-  // Màn nằm trong Thư viện không có tuyến riêng nên không có tham số.
+  // Màn nằm trong tab không mở qua tuyến: không có tham số, và không có nơi để quay lại nên `onback` giữ nguyên
+  // tab đang chọn (quyết định TL, duyệt vòng 1 #569).
   const params = new URLSearchParams();
+  const stay = () => {};
   const tabs = $derived(
     views.map(({ id, titleKey }) => ({ id, label: t(titleKey) })),
   );
@@ -25,7 +26,7 @@
       {#snippet panel(selected)}
         {@const view = views.find(({ id }) => id === selected)}
         {#if view}
-          <view.component {params} {onback} />
+          <view.component {params} onback={stay} />
         {/if}
       {/snippet}
     </Tabs>

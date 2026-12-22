@@ -102,18 +102,19 @@ Dải tab và khung thật ([P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md)); c�
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 10/10 mục phiếu + 1/1 mục `ma-ts`. Đọc thêm: báo cáo mô phỏng #565 (quy trình yêu cầu); phần còn lại của `App.svelte`, `LibraryPage.svelte`; `Tabs`, `Dropdown`, `tokens.css` để dùng lại; CSS `.sh-tab` (B1) và `.toast`, `.ban` (A20) để lấy số đo.
-- **Đã xong** Đủ Hợp đồng. Sổ và màn mẫu ở `app/src/lib/shell/`; chép `shell/demo/` làm khuôn cho phiếu màn. Quay lại qua nhiều màn, qua Cài đặt và qua nút Lùi đều về đúng nơi mở.
-- **Kiểm** `cargo fmt`, clippy đạt; `cargo test` đạt trừ ba ca `rebuild_faults::p_c13_round_*` đỏ vì phiên chạy bằng root (hệ tệp không từ chối ghi), chạy lại bằng người dùng thường thì xanh; PR không sửa Rust. `kiem_tra.py`, `kiem_hop_dong.py`, mọi `check_*.py`, `pnpm` check, lint, format:check, build đạt; Node 174/174; Playwright 415/415 trên Chromium có sẵn của máy (khác bản ghim). Ca đỏ chạy trước trên mã cũ; hai ca hồi quy xanh sẵn: trang không tồn tại, Thư viện không có dải. Bốn lần bỏ thử nhánh sửa đều làm ca đỏ.
-- **Tự kiểm** (1) Đã đọc mọi quyết định ở phiếu và #565. (2) Ca đỏ thật, chạm đúng nhánh. (3) Sửa ở gốc: màn mẫu nạp đồng bộ, vì nạp chờ làm app dựng sau sự kiện `load` (`vault.spec.js` bắt được). (4) Không thấy hành vi đã chốt nào bị bỏ.
+- **Đã đọc** 12/12 mục bước + 10/10 mục phiếu + 1/1 mục `ma-ts`; vòng 1: 6/6 mục `sua-gop-y`, báo cáo duyệt và quyết định TL ở #569. Đọc thêm: phần còn lại của `App.svelte`, `LibraryPage.svelte`; `Tabs`, `Dropdown`, `tokens.css` để dùng lại; CSS `.sh-tab` (B1), `.toast`, `.ban` (A20) để lấy số đo.
+- **Đã xong** Đủ Hợp đồng; chép `app/src/lib/shell/demo/` làm khuôn cho phiếu màn. Vòng 1:
+  - Chặn C1: bộ thử bản phát hành không còn tìm chuỗi id. Nó kiểm tệp mẫu không vào đồ thị mô-đun và mọi id mẫu ra trang không tồn tại; thư mục dò có id trùng tên thư mục.
+  - Nên sửa: quay lại không lặp qua Tìm kiếm hay vòng nhiều màn; tải lại trang giữ nơi mở; cửa sổ Tauri bản dev không tải tệp mẫu.
+  - Gợi ý: đóng thông báo bằng bàn phím trả focus về nút đã gọi.
+  - Quyết định TL: màn trong tab Thư viện nhận `params` rỗng, `onback` giữ nguyên tab đang chọn.
+- **Ca đỏ vòng 1** Thêm thư mục `ideas` (id `ideas`) rồi chạy `node --test tests/support/test-release-build.js`: tệp cũ đỏ `ideas in assets/index-….js`, tệp mới xanh. Các ca Tìm kiếm, vòng ba màn, tải lại, Tauri, focus trong `feature-views.spec.js` đỏ trên `5be0735b`.
+- **Kiểm** Sau khi gộp main: `pnpm` check, lint, format:check, build đạt; Node 184/184; Playwright 452/452 trên Chromium có sẵn của máy (khác bản ghim); `kiem_tra.py`, `kiem_hop_dong.py`, mọi `check_*.py` đạt. Vòng 1 không chạy lại Rust vì PR không sửa Rust, chờ CI.
 - **Chỗ lệch bản sao** (canvas `1797928071-7cbb`)
   - B1, dải tab: chưa có biểu tượng, số đếm, mục «Bản thảo» (phiếu cho phép); tab đang chọn chữ đậm theo `Tabs` có sẵn, B1 để thường.
   - A20, thông báo: chữ 12,5 px (13), bo 8 px (10), khoảng cách 12 px (14), theo token.
-  - A20, dải chỉ đọc: dùng câu `loi.vault.read_only` như phiếu, không theo câu riêng từng màn; nền pha từ `--color-warm` vì chưa có token nền cảnh báo.
-- **Còn mở** Phần hình đã ghi vào nợ hình. Dải tab giả của `place: "tab"` bỏ khi P-B63 gộp.
-- **Tiêu hao** 1 phiên; phiên không đọc được % hạn mức và ngữ cảnh cao nhất.
+  - A20, dải chỉ đọc: dùng câu `loi.vault.read_only` như phiếu; nền pha từ `--color-warm` vì chưa có token nền cảnh báo.
+- **Còn mở** Phần hình ở nợ hình. Dải tab giả của `place: "tab"` bỏ khi P-B63 gộp.
+- **Tiêu hao** 1 phiên, 2 lượt; phiên không đọc được % hạn mức và ngữ cảnh cao nhất.
 
-**Câu hỏi cho chủ dự án**
-
-1. Khi chạy dev trong cửa sổ Tauri, mã màn mẫu vẫn được tải cùng gói nhưng không đăng ký, không mở được. Bản phát hành loại hẳn. Đã chọn vậy để app dựng kịp lúc trang tải xong; cần chặn cả việc tải không?
-2. Màn nằm trong tab Thư viện không có «nơi đã mở»: `onback` đang về Thư viện, `params` rỗng. Phiếu sau có cần khác không?
+**Câu hỏi cho chủ dự án:** không còn; hai câu trước đã được trả lời ở #569.

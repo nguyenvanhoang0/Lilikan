@@ -1,11 +1,12 @@
 <!-- Nội dung một nhóm mẫu của `demo-library`. -->
 <script lang="ts">
   import { t } from "../../i18n/translate";
-  import Button from "../../ui/basic/Button.svelte";
   import type { FeatureViewProps } from "../registry";
+  import { viewState } from "../view-state";
+  import ViewStateNotice from "../ViewStateNotice.svelte";
 
-  let { onback }: FeatureViewProps = $props();
+  let { params }: FeatureViewProps = $props();
 </script>
 
+<ViewStateNotice state={viewState(params)} />
 <p>{t("demo.library.first_text")}</p>
-<Button label={t("demo.library.leave_group")} onclick={onback} />

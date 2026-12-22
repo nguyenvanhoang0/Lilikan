@@ -33,6 +33,10 @@ async function sourceFiles(patterns) {
 let server;
 before(async () => {
   server = await openServer();
+  const { loadSampleViews } = await server.ssrLoadModule(
+    "/src/lib/shell/registry.ts",
+  );
+  await loadSampleViews();
 });
 after(async () => {
   await server?.close();

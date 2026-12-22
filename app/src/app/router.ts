@@ -6,7 +6,12 @@ import type { DocId } from "../lib/types/gen/DocId";
 import type { DocTarget } from "../lib/types/gen/DocTarget";
 import type { StoryId } from "../lib/types/gen/StoryId";
 import type { VolumeId } from "../lib/types/gen/VolumeId";
-import { findFeatureView, previewsAvailable } from "../lib/shell/registry";
+import {
+  findFeatureView,
+  loadSampleViews,
+  previewsAvailable,
+  sampleViewsReady,
+} from "../lib/shell/registry";
 
 export type Route =
   | { page: "library" }
@@ -25,6 +30,18 @@ export type Route =
 
 const VAULT_STATUS_PATH = "vault-status";
 const FEATURE_PATH = "p";
+
+// Màn mẫu nạp chạy ngầm để app vẫn dựng xong cùng lúc trang tải xong; chỉ khi mở thẳng một địa chỉ `#/p` mới chờ.
+// Không chờ trong `registry.ts`: màn mẫu có thể import ngược tệp đó và hai bên sẽ chờ nhau mãi.
+if (import.meta.env.DEV) {
+  const loading = loadSampleViews();
+  if (awaitsSampleViews(globalThis.location?.hash ?? "")) await loading;
+}
+
+// Địa chỉ thuộc `#/p` mà sổ chưa nạp xong màn mẫu thì chưa đọc được tuyến.
+export function awaitsSampleViews(hash: string): boolean {
+  return !sampleViewsReady() && /^#\/?p(\/|$)/.test(hash);
+}
 
 // Đọc tuyến từ `location.hash`. Hash rỗng mở Thư viện (16 §2: chưa có Viết tiếp hợp lệ thì vào Thư viện).
 export function parseRoute(hash: string): Route {
@@ -76,15 +93,18 @@ export function navigate(route: Route): void {
 }
 
 // Thay tuyến hiện tại mà không thêm mục lịch sử và không phát hashchange (tuyến đầu lúc khởi động).
-// `origin`: nơi đã mở màn, ghi vào chính mục lịch sử để Lùi, Tiến của trình duyệt về màn vẫn biết nơi quay lại.
-export function replaceRoute(route: Route, origin?: Route): void {
-  const state = origin ? { origin: routeHref(origin) } : null;
+// `trail`: các nơi đã đi qua để tới màn, gần nhất trước. Ghi vào chính mục lịch sử để Lùi, Tiến hay tải lại trang
+// về màn vẫn biết đường quay lại.
+export function replaceRoute(route: Route, trail?: readonly Route[]): void {
+  const state = trail ? { trail: trail.map(routeHref) } : null;
   history.replaceState(state, "", routeHref(route));
 }
 
-export function savedOrigin(): Route | null {
-  const state = history.state as { origin?: unknown } | null;
-  return typeof state?.origin === "string" ? parseRoute(state.origin) : null;
+export function savedTrail(): Route[] | null {
+  const state = history.state as { trail?: unknown } | null;
+  return Array.isArray(state?.trail)
+    ? state.trail.map((href) => parseRoute(String(href)))
+    : null;
 }
 
 export function routeHref(route: Route): string {

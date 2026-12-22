@@ -37,7 +37,7 @@
   {#if state === "loading"}
     <LoadingState />
   {:else}
-    <LibraryGroups views={GROUPS} {onback} />
+    <LibraryGroups views={GROUPS} />
   {/if}
 </div>
 

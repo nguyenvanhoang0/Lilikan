@@ -1,7 +1,7 @@
 <!-- Thông báo ngắn ở đáy cửa sổ (phiếu P-B62; A20 `.toast`). Không lấy focus. Tự ẩn sau `cua_so.thong_bao_tu_an`;
      nơi giữ dựng lại thành phần cho mỗi thông báo nên thời gian tính lại từ đầu. -->
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import { t } from "../i18n/translate";
   import { PARAMS } from "../types/gen/params";
 
@@ -16,6 +16,9 @@
 
   let { message, onundo, onview, ondismiss }: Props = $props();
 
+  let root: HTMLDivElement;
+  // Nút đã gọi ra thông báo, để trả focus khi nút đang bấm trong thông báo biến mất.
+  let opener: HTMLElement | null = null;
   let closed = false;
 
   // Mỗi thông báo kết thúc đúng một lần dù bấm nhanh hai lần hay hết giờ đúng lúc bấm. Đóng trước, chạy việc
@@ -23,11 +26,23 @@
   function close(action?: () => void) {
     if (closed) return;
     closed = true;
+    const doc = root.ownerDocument;
+    const hadFocus = root.contains(doc.activeElement);
     ondismiss();
     action?.();
+    // Việc vừa chạy đã tự chuyển focus, hoặc nút cũ không còn, thì thôi.
+    if (hadFocus)
+      void tick().then(() => {
+        const lost =
+          doc.activeElement === null || doc.activeElement === doc.body;
+        if (lost && opener?.isConnected) opener.focus();
+      });
   }
 
   onMount(() => {
+    const doc = root.ownerDocument;
+    if (doc.activeElement !== doc.body)
+      opener = doc.activeElement as HTMLElement | null;
     const timer = globalThis.setTimeout(
       () => close(),
       PARAMS.cua_so.thong_bao_tu_an,
@@ -36,7 +51,7 @@
   });
 </script>
 
-<div class="toast" role="status" data-toast>
+<div class="toast" role="status" data-toast bind:this={root}>
   <span>{message}</span>
   {#if onundo}
     <button type="button" onclick={() => close(onundo)}>

@@ -8,22 +8,40 @@ import { copyAppWithProbe } from "./app-copy.js";
 
 const APP = fileURLToPath(new URL("../..", import.meta.url));
 
-async function releaseFiles(root) {
+async function collectSampleIds(root) {
+  const ids = [];
+  for await (const file of glob(
+    [
+      "src/lib/features/*/register.sample.ts",
+      "src/lib/shell/demo/register.sample.ts",
+    ],
+    { cwd: root },
+  )) {
+    const source = await readFile(path.join(root, file), "utf8");
+    for (const [, id] of source.matchAll(/\bid: "([^"]+)"/g)) ids.push(id);
+  }
+  return ids;
+}
+
+async function releaseFiles(root, plugin) {
   const result = await build({
     root,
     logLevel: "silent",
+    plugins: plugin ? [plugin] : [],
     build: { write: false },
   });
   return [result].flat().flatMap(({ output }) => output);
 }
 
-let files;
+let copy;
 before(async () => {
-  files = await releaseFiles(APP);
+  copy = await copyAppWithProbe();
 });
+after(() => copy?.remove());
 
-test("P-B19 7: production chunks contain no sample IPC hook", () => {
+test("P-B19 7: production chunks contain no sample IPC hook", async () => {
   // Hồi quy, xanh trên mã cũ: Vite phải loại móc dev khỏi bản phát hành.
+  const files = await releaseFiles(APP);
   const chunks = files.filter((file) => file.type === "chunk");
   assert.ok(chunks.length > 0);
   for (const chunk of chunks) {
@@ -31,45 +49,34 @@ test("P-B19 7: production chunks contain no sample IPC hook", () => {
   }
 });
 
-test("P-B62: production files contain no sample view", async () => {
-  const ids = [];
-  for (const pattern of [
-    "src/lib/features/*/register.sample.ts",
-    "src/lib/shell/demo/register.sample.ts",
+test("P-B62: a release never reads a sample register", async () => {
+  // Tệp mẫu không vào đồ thị mô-đun thì mọi thành phần chỉ nó import cũng không vào. Không tìm chuỗi id trong
+  // bản dựng: id thường trùng tên thư mục và khóa chữ, là những thứ được phép còn.
+  const modules = [];
+  const files = await releaseFiles(copy.root, {
+    name: "list-modules",
+    buildEnd() {
+      for (const id of this.getModuleIds())
+        modules.push(id.replaceAll("\\", "/"));
+    },
+  });
+  const includes = (name) => modules.some((id) => id.includes(name));
+  // Đối chứng: thành phần của màn thật có mặt.
+  assert.ok(includes("/features/probe/Probe.svelte"));
+  for (const name of [
+    "register.sample",
+    "/features/probe/ProbeToast.svelte",
+    "/shell/demo/DemoLibrary.svelte",
+    "/shell/demo/DemoTool.svelte",
   ])
-    for await (const file of glob(pattern, { cwd: APP }))
-      for (const [, id] of (
-        await readFile(path.join(APP, file), "utf8")
-      ).matchAll(/\bid: "([^"]+)"/g))
-        ids.push(id);
-  assert.ok(ids.includes("demo-library") && ids.includes("demo-tool"));
-  // Thành phần của màn mẫu cũng phải bị loại, không chỉ id của nó.
-  const bundled = files.flatMap((file) =>
-    Object.entries(file.modules ?? {})
-      .filter(([, { renderedLength }]) => renderedLength > 0)
-      .map(([module]) => module.replaceAll("\\", "/")),
-  );
-  assert.ok(
-    bundled.some((module) => module.endsWith("/shell/LibraryGroups.svelte")),
-  );
-  assert.deepEqual(
-    bundled.filter((module) =>
-      /shell\/demo\/.*\.svelte|register\.sample/.test(module),
-    ),
-    [],
-  );
+    assert.ok(!includes(name), name);
   for (const file of files) {
     const content = String(file.type === "chunk" ? file.code : file.source);
-    for (const text of [...ids, "register.sample"]) {
-      assert.ok(!file.fileName.includes(text), file.fileName);
-      assert.ok(!content.includes(text), `${text} in ${file.fileName}`);
-    }
+    assert.ok(!content.includes("register.sample"), file.fileName);
   }
 });
 
-test("P-B62: a release opens registered views and nothing else under #/p", async (t) => {
-  const copy = await copyAppWithProbe();
-  after(copy.remove);
+test("P-B62: a release opens registered views and nothing else under #/p", async () => {
   const outDir = path.join(copy.root, "route-build");
   await build({
     root: copy.root,
@@ -81,8 +88,10 @@ test("P-B62: a release opens registered views and nothing else under #/p", async
   const { parseRoute } = await import(
     pathToFileURL(path.join(outDir, entry)).href
   );
+  const sampleIds = await collectSampleIds(copy.root);
+  for (const id of ["probe", "demo-library", "demo-tool"])
+    assert.ok(sampleIds.includes(id), id);
   assert.equal(parseRoute("#/p/probe-real").page, "feature");
-  for (const hash of ["#/p", "#/p/demo-library", "#/p/probe-page"])
+  for (const hash of ["#/p", ...sampleIds.map((id) => `#/p/${id}`)])
     assert.equal(parseRoute(hash).page, "not_found", hash);
-  t.diagnostic("release router built with one real view");
 });

@@ -42,7 +42,7 @@ test.describe("a new feature folder", () => {
     await page.goto(`${origin}/#/p`);
     await expect(heading(page)).toHaveText("Danh mục màn");
     await page.getByRole("link", { name: /^Màn dò/ }).click();
-    await expect(page).toHaveURL(/#\/p\/probe-page$/);
+    await expect(page).toHaveURL(/#\/p\/probe$/);
     await expect(page.locator("[data-probe]")).toBeVisible();
     await page.getByRole("button", { name: "Về nơi mở màn dò" }).click();
     await expect(page).toHaveURL(/#\/p$/);
@@ -52,7 +52,7 @@ test.describe("a new feature folder", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1600, height: 900 });
-    await page.goto(`${origin}/#/p/probe-page?note=x`);
+    await page.goto(`${origin}/#/p/probe?note=x`);
     await expect(page.locator("[data-probe]")).toHaveText("x");
     const main = await box(page.getByRole("main"));
     const view = await box(page.locator("[data-feature-frame]"));
@@ -70,16 +70,56 @@ test.describe("a new feature folder", () => {
     page,
   }) => {
     await page.goto(`${origin}/#/library`);
-    await expect(groups(page).getByRole("tab")).toHaveText(["Nhóm dò"]);
+    await expect(groups(page).getByRole("tab")).toHaveText([
+      "Nhóm dò",
+      "Nhóm dò khác",
+    ]);
     await expect(page.getByRole("tabpanel")).toContainText("Về nơi mở màn dò");
     const pager = await box(page.getByRole("navigation", { name: /trang/i }));
     const strip = await box(groups(page));
     expect(strip.y).toBeGreaterThanOrEqual(pager.y + pager.height);
+
+    // Màn nằm trong tab không có nơi đã mở: `onback` giữ nguyên tab đang chọn, `params` rỗng (TL, vòng 1).
+    const other = groups(page).getByRole("tab", { name: "Nhóm dò khác" });
+    await other.click();
+    const steps = await page.evaluate(() => history.length);
+    await page.getByRole("button", { name: "Về nơi mở màn dò" }).click();
+    await expect(other).toHaveAttribute("aria-selected", "true");
+    await expect(page).toHaveURL(/#\/library$/);
+    expect(await page.evaluate(() => history.length)).toBe(steps);
+    await expect(page.locator("[data-probe]")).toHaveText("probe");
+  });
+
+  test("three views opened in a ring lead back to the opener", async ({
+    page,
+  }) => {
+    await page.goto(`${origin}/#/search`);
+    for (const id of ["probe", "probe-real", "probe-other", "probe"]) {
+      await page.evaluate((next) => {
+        location.hash = `#/p/${next}`;
+      }, id);
+      await expect(page).toHaveURL(new RegExp(`#/p/${id}$`));
+      await expect(page.locator("[data-feature-frame]")).toHaveAttribute(
+        "data-feature-frame",
+        id === "probe" ? "page" : "library",
+      );
+    }
+    await page.getByRole("button", { name: "Về nơi mở màn dò" }).click();
+    await expect(page).toHaveURL(/#\/search$/);
   });
 
   test("the renderer reload keeps a registered view in the Tauri window", async ({
     page,
   }) => {
+    const sampleRequests = [];
+    page.on("request", (request) => {
+      if (
+        /register\.sample|\/shell\/demo\/.*\.svelte|ProbeToast/.test(
+          request.url(),
+        )
+      )
+        sampleRequests.push(request.url());
+    });
     // Chỉ lần mở lại sau sự cố mới đọc điểm Viết tiếp khi địa chỉ đã chỉ định trang (App.svelte, continueStartup).
     await page.addInitScript(() => {
       window.isTauri = true;
@@ -128,8 +168,11 @@ test.describe("a new feature folder", () => {
     await page.getByRole("button", { name: "Về nơi mở màn dò" }).click();
     await expect(page).toHaveURL(/#\/library$/);
 
-    await page.goto(`${origin}/#/p/probe-page`);
+    await page.goto(`${origin}/#/p/probe`);
     await expect(heading(page)).toHaveText("Không có trang này");
+    // Không chỉ thiếu tuyến: cửa sổ Tauri không tải và không chạy tệp mẫu nào.
+    await page.waitForLoadState("networkidle");
+    expect(sampleRequests).toEqual([]);
   });
 
   test("Toast runs undo once and dismisses once", async ({ page }) => {
@@ -282,6 +325,95 @@ test("back returns to the page that opened the view", async ({ page }) => {
   await expect(page).toHaveURL(story);
 });
 
+test("back does not loop through Search or a ring of views", async ({
+  page,
+}) => {
+  const back = page.getByRole("button", { name: "Quay lại" });
+  const open = (hash) =>
+    page.evaluate((next) => {
+      location.hash = next;
+    }, hash);
+  const frame = page.locator("[data-feature-frame]");
+  await page.goto("/#/library");
+  await page
+    .getByRole("region", { name: /^Truyện/ })
+    .getByRole("link")
+    .first()
+    .click();
+  await expect(page).toHaveURL(/#\/story\//);
+  const story = page.url();
+
+  // Truyện → màn → Tìm kiếm → màn → Truyện.
+  await open("#/p/demo-library");
+  await expect(frame).toBeVisible();
+  await page.getByRole("link", { name: "Tìm kiếm" }).click();
+  await expect(frame).toHaveCount(0);
+  const leaveSearch = page.getByRole("button", { name: "Trở lại vùng viết" });
+  await leaveSearch.last().click();
+  await expect(frame).toBeVisible();
+  await back.click();
+  await expect(page).toHaveURL(story);
+
+  // Truyện → Tìm kiếm → màn → Tìm kiếm → Truyện.
+  await page.getByRole("link", { name: "Tìm kiếm" }).click();
+  await expect(leaveSearch.last()).toBeVisible();
+  await open("#/p/demo-tool");
+  await back.click();
+  await expect(page).toHaveURL(/#\/search$/);
+  await leaveSearch.last().click();
+  await expect(page).toHaveURL(story);
+
+  // Vòng màn A → B → A: chỉ còn một bước về Truyện.
+  await open("#/p/demo-library");
+  await expect(frame).toHaveAttribute("data-feature-frame", "library");
+  await open("#/p/demo-tool");
+  await expect(frame).toHaveAttribute("data-feature-frame", "tool");
+  await open("#/p/demo-library");
+  await expect(frame).toHaveAttribute("data-feature-frame", "library");
+  await back.click();
+  await expect(page).toHaveURL(story);
+});
+
+test("an address opened before the samples finish loading still arrives", async ({
+  page,
+}) => {
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  await page.route(/register\.sample/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("/#/library");
+  await expect(heading(page)).toHaveText("Thư viện");
+  await page.evaluate(() => {
+    location.hash = "#/p/demo-tool";
+  });
+  await expect(heading(page)).toHaveText("Thư viện");
+  release();
+  await expect(page.locator("[data-feature-frame]")).toBeVisible();
+  await page.getByRole("button", { name: "Quay lại" }).click();
+  await expect(heading(page)).toHaveText("Thư viện");
+});
+
+test("reloading a view keeps the page that opened it", async ({ page }) => {
+  const back = page.getByRole("button", { name: "Quay lại" });
+  await page.goto("/#/library");
+  await page
+    .getByRole("region", { name: /^Truyện/ })
+    .getByRole("link")
+    .first()
+    .click();
+  await expect(page).toHaveURL(/#\/story\//);
+  const story = page.url();
+  await page.evaluate(() => {
+    location.hash = "#/p/demo-tool";
+  });
+  await expect(back).toBeVisible();
+  await page.reload();
+  await back.click();
+  await expect(page).toHaveURL(story);
+});
+
 test("a direct address wins over the resume point", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Truyện mới" }).click();
@@ -300,6 +432,21 @@ test("a direct address wins over the resume point", async ({ page }) => {
   await expect(page.locator("[data-feature-frame]")).toBeVisible();
   await page.getByRole("button", { name: "Quay lại" }).click();
   await expect(page).toHaveURL(/#\/library$/);
+});
+
+test("closing a focused toast returns focus to the control that raised it", async ({
+  page,
+}) => {
+  await page.goto("/#/p/demo-tool");
+  const archive = page.getByRole("button", { name: "Thử thông báo lưu trữ" });
+  for (const name of ["Hoàn tác", "Xem trong Lưu trữ"]) {
+    await archive.focus();
+    await page.keyboard.press("Enter");
+    await page.getByRole("button", { name }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name })).toHaveCount(0);
+    await expect(archive).toBeFocused();
+  }
 });
 
 test("a new toast replaces the old one and restarts the timer", async ({

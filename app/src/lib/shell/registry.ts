@@ -30,18 +30,35 @@ const real = import.meta.glob<Register>("../features/*/register.ts", {
   import: "default",
 });
 
-// Nạp đồng bộ để app dựng xong cùng lúc trang tải xong như trước. Bản phát hành thay `DEV` bằng `false` nên bỏ hẳn
-// các tệp này; `tests/support/test-release-build.js` canh việc đó.
-const samples: Record<string, Register> = import.meta.env.DEV
-  ? import.meta.glob<Register>(
-      ["../features/*/register.sample.ts", "./demo/register.sample.ts"],
-      { eager: true, import: "default" },
-    )
-  : {};
+let samples: readonly Register[] = [];
 
 // Màn mẫu và danh mục `#/p` chỉ có ở bản dev trên trình duyệt, không có trong cửa sổ Tauri và bản phát hành.
 export function previewsAvailable(): boolean {
   return import.meta.env.DEV && !isTauri();
+}
+
+let sampleLoad: Promise<void> | undefined;
+let samplesReady = !previewsAvailable();
+
+export function sampleViewsReady(): boolean {
+  return samplesReady;
+}
+
+// Cửa sổ Tauri không tải tệp mẫu nào. Lệnh import nằm trong nhánh DEV để bản phát hành bỏ hẳn các tệp đó.
+export function loadSampleViews(): Promise<void> {
+  sampleLoad ??= importSamples();
+  return sampleLoad;
+}
+
+async function importSamples(): Promise<void> {
+  if (import.meta.env.DEV && previewsAvailable()) {
+    const files = import.meta.glob<Register>(
+      ["../features/*/register.sample.ts", "./demo/register.sample.ts"],
+      { import: "default" },
+    );
+    samples = await Promise.all(Object.values(files).map((load) => load()));
+    samplesReady = true;
+  }
 }
 
 export function sortViews(views: Register): FeatureView[] {
@@ -60,8 +77,7 @@ function select(registers: readonly Register[], place?: FeaturePlace) {
 
 // Mọi màn của bản đang chạy, gồm cả màn mẫu khi có nạp.
 export function featureViews(place?: FeaturePlace): readonly FeatureView[] {
-  const shown = previewsAvailable() ? Object.values(samples) : [];
-  return select([...Object.values(real), ...shown], place);
+  return select([...Object.values(real), ...samples], place);
 }
 
 // Chỉ màn ở `register.ts`: Thư viện dùng để màn mẫu không lọt vào hình của app thật.
