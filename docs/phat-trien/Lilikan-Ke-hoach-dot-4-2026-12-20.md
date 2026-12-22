@@ -11,11 +11,11 @@
 | Phiếu | Nội dung | Trạng thái |
 |---|---|---|
 | [P-M40](../phieu/P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md) | 8C-1 · M6: tạo mệnh đề, đáp án có phiên bản, người tham gia, danh sách, Lưu trữ (MD-01, MD-03) | sẵn sàng |
-| [P-M41](../phieu/P-M41-menh-de-luot.md) | 8C-2 · M6: lượt, loại lượt, người trong lượt, ngụ ý; migration `m06_prop/0002` (Q1) | chờ P-M40, P-M22 |
-| [P-M42](../phieu/P-M42-quan-he-truc-tiep.md) | 8A-1 · M3: quan hệ trực tiếp, nửa cạnh (mỗi thái độ một loại), khoảng tồn tại, tối đa theo `max_side`, gieo loại mẫu; migration `m03_rel/0003` thêm `max_side`, đổi `calendar` thành `world` (Q2) | sẵn sàng |
+| [P-M41](../phieu/P-M41-menh-de-luot.md) | 8C-2 · M6: lượt, loại lượt, người trong lượt, ngụ ý; migration `m06_prop/0002` (Q1) | sẵn sàng (22/12, TL) |
+| [P-M42](../phieu/P-M42-quan-he-truc-tiep.md) | 8A-1 · M3: quan hệ trực tiếp, nửa cạnh (mỗi thái độ một loại), khoảng tồn tại, tối đa theo `max_side`, gieo loại mẫu; migration `m03_rel/0003` thêm `max_side`, đổi `calendar` thành `world` (Q2) | đã gộp 22/12 #535 |
 | [P-M43](../phieu/P-M43-ddl-du-kien-theo-moc-bo-sung.md) | 9-1 · M7: migration `m07_moc/0002` (cột biên thiếu, CHECK chế độ ↔ cột, `line_id`) (Q3, Q4) | sẵn sàng |
 | [P-M46](../phieu/P-M46-lich-hu-cau-co-ban.md) | 8B-1 · M5: lịch từ bốn mẫu A16, chỉnh con số Cơ bản, quy đổi vị trí ↔ phút thế giới bằng số nguyên chính xác, dòng `main`; migration `m05_cal/0002`; phiếu đầu nhóm N5 phần Lịch | chờ chốt dòng MHT của N5 và `[m05.cal] template_code` |
-| [P-M47](../phieu/P-M47-trang-thai-theo-moc.md) | 9-2 · M7: ghi và tra trạng thái theo Chương, cảnh (Có giá trị, Chưa xác định, Cần đối chiếu, ô trống); biên theo neo để phiếu sau | chờ P-M43 |
+| [P-M47](../phieu/P-M47-trang-thai-theo-moc.md) | 9-2 · M7: ghi và tra trạng thái theo Chương, cảnh (Có giá trị, Chưa xác định, Cần đối chiếu, ô trống); biên theo neo để phiếu sau | đã gộp 22/12 #552 |
 | [P-D07](../phieu/P-D07-du-lieu-mau-dot-4.md) | 4-D · dữ liệu mẫu đợt 4 (Quan hệ, Lịch, Mệnh đề, Dữ kiện) | chờ P-M41, P-M42, P-M43, P-M46 |
 
 Các phiếu còn lại chưa viết vì cần phiếu trước gộp hoặc TL cần đọc thêm thiết kế (8B-1). Mã phiếu cấp khi viết; mục dưới dùng nhãn tạm.

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** các phiếu M7 sau (9-3 lịch sử và dời mốc, 9-4 mốc thế giới, 9-5 quan hệ theo mốc, 9-6 codec `m07_moc`, 9-8 `moc.v1`), [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md) §1, §3 hàng 9-2.
 - **Bản sửa của** Không có. Phiếu 9-2 của Kế hoạch đợt 4, viết 21/12 theo lệnh chủ dự án 16:37. Biên theo neo tách sang phiếu sau (xem Không làm) vì `timeline.v1` chưa cho vị trí bắt đầu của cảnh trong Chương để so neo với cảnh.
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** — ([P-M43](P-M43-ddl-du-kien-theo-moc-bo-sung.md) migration `m07_moc/0002` đã gộp 21/12 #498; [P-M22](P-M22-hop-dong-doc-timeline-v1-that.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) đã gộp); **Mở khóa** 9-3, 9-4, 9-5, 9-6, 9-8 (Kế hoạch đợt 4), mẫu Dữ kiện của [P-D07](P-D07-du-lieu-mau-dot-4.md)
 
 ## Mục lục đọc
@@ -91,19 +91,26 @@ Không có migration. Bộ thử dựng Truyện có dãy đơn vị như Bảng
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch: nói lại Bất biến 1, 5, 7 bằng ví dụ số của mình, ca đỏ ứng với Bảng ca)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Quy biên về chỉ số, tra tại mốc
-- [ ] Ghi từ mốc, ghi khoảng, xóa
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch: nói lại Bất biến 1, 5, 7 bằng ví dụ số của mình, ca đỏ ứng với Bảng ca)
+- [x] Ca đỏ theo Bảng ca
+- [x] Quy biên về chỉ số, tra tại mốc
+- [x] Ghi từ mốc, ghi khoảng, xóa
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười bốn ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Mười bốn ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (PR #552, Hà Đạt vòng 2, CI 5/5, gộp `be5fcfc` 22/12).
 
 ## Không làm
 
 Biên theo neo (phiếu sau, cần `timeline.v1` cho vị trí bắt đầu của cảnh, cùng nhu cầu của 8C-8); lịch sử thay đổi, cảnh báo dời mốc, Cần gắn lại (9-3); mốc thế giới và sự kiện (9-4); quan hệ theo mốc (9-5); codec gói (9-6); lệnh Tauri và giao diện A5 (9-7); `moc.v1` (9-8); góc nhìn nhân vật, độc giả (bước 2 của M7).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục tiếp tục, 6/6 mục sửa góp ý, 7/7 mục phiếu, 1/1 mục Rust. Ngoài mục lục đã tra mẫu PR, SO_HUU, danh mục, DDL nền và chữ ký API để kiểm phạm vi, mã và khóa. Đọc phần đọc tính năng N6 vì Điểm nối chưa nêu cách xác định phạm vi. Xem bộ thử P-M40 để dựng provider, phần tạo Chương N2 vì ca 10 gặp hai ID trùng. Đọc thêm gia_tri.schema.json, các tham chiếu chung, moc và bộ thử M10 để dùng đúng schema ngoại tuyến theo quyết định TL.
+- **Đã xong** Tra và ghi trạng thái theo thứ tự kể. Sau đơn vị cuối chỉ xét cuối ongoing hoặc unknown. Trong dãy giữ căn cứ mất biên. Ghi trùng một đầu giữ ID và cuối, cắt các hàng trước chắc chắn phủ mốc. Nhiều đầu trùng trả input.invalid tại start trước khi ghi. Giữ khoảng chưa chắc phủ. JSON null là tác giả chưa quyết, giá trị khác theo schema chung.
+- **Kiểm** `cargo test -p lilikan-core --lib m07_facts::tests::states` trên mã 51d01519 với ca mới đỏ 3 ca (removed_end_after_last thừa ID và trả boundary_missing, replace_and_cut còn xung đột, reject_invalid_shapes nhận đối tượng thiếu nhãn), 19 xanh. Sau sửa 22/22 xanh, gồm 14 ca bảng. Kho thật, provider giả. quick_check.py đạt 6/6 (fmt, Clippy, cargo test và mọi tools/check_*.py). Kiểm SQLite, hợp đồng và ba lệnh pnpm đạt.
+- **Còn mở** CI trên PR. TL tách schema riêng cho moc_fact_states.value trước P-D07. Giữ nguyên DDL và schema chung. MHT-01, MHT-02, MHT-05.
+- **Tiêu hao** 3 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Không còn. Áp dụng [quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/552#issuecomment-7941655625).

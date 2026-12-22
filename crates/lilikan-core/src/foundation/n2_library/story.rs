@@ -223,7 +223,7 @@ pub fn lib_shelf_list(vault: &Vault, req: LibShelfListReq) -> Result<LibShelfLis
     })
 }
 
-const STORY_SELECT: &str =
+pub(super) const STORY_SELECT: &str =
     "SELECT s.story_id, s.title, s.description, s.cover_asset_id, s.created_utc_ms, s.updated_utc_ms
      FROM stories s";
 
@@ -397,7 +397,7 @@ fn title_sort_key(title: &str) -> (Vec<u32>, Vec<usize>, Vec<bool>) {
     (letters, tones, case)
 }
 
-fn read_story(row: &Row<'_>) -> rusqlite::Result<Story> {
+pub(super) fn read_story(row: &Row<'_>) -> rusqlite::Result<Story> {
     Ok(Story {
         story_id: StoryId::from_bytes(row.get(0)?),
         title: row.get(1)?,

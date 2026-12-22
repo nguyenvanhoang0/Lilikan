@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) (tab Đối chiếu)
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -14,9 +14,9 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | Hợp đồng | 35–74 | 631 |
-| 2 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 189–204 | 189–204 | 77 |
-| 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 254–261 | 254–261 | 42 |
-| 4 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | Khung Phụ bản dịch | 357–368 | 139 |
+| 2 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 188–203 | 188–203 | 77 |
+| 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 252–259 | 252–259 | 42 |
+| 4 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | Khung Phụ bản dịch | 355–366 | 139 |
 | 5 | `docs/thiet-ke/van-ban/M07-Ngon-ngu-doi-chieu.md` | toàn tệp | 1–33 | 255 |
 | 6 | `docs/phieu/P-B45-lenh-tauri-doi-chieu-ban-dich.md` | Hợp đồng | 36–54 | 263 |
 
@@ -45,7 +45,7 @@
 
 ## Điểm nối
 
-[P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) → `FeatureView`, `viewState()`, `Toast`, `ViewStateNotice` ở `app/src/lib/shell/`; mẫu cách dùng ở `app/src/lib/shell/demo/`.
+[P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) (đã gộp, `3af419ee`) → `app/src/lib/shell/`: `FeatureView` (`registry.ts`), `viewState(params)` (`view-state.ts`), `showToast({ message, onundo?, onview? })` (`toast.ts`, không tự vẽ `Toast.svelte`), `ViewStateNotice.svelte`. Chép `app/src/lib/shell/demo/` làm khuôn rồi đổi id, tiền tố khóa chữ. Màn `library` khi nằm trong dải tab của Thư viện nhận `params` rỗng.
 
 ## Miền hỗ trợ
 

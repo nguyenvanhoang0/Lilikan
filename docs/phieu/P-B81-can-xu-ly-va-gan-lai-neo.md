@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** trang Truyện (lối Cần xử lý)
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -15,10 +15,10 @@
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | Hợp đồng | 35–74 | 631 |
 | 2 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 31–56 | 31–56 | 143 |
-| 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 290–304 | 290–304 | 145 |
-| 4 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | Cần xử lý: nguồn và việc làm tiếp | 307–317 | 225 |
+| 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 288–302 | 288–302 | 145 |
+| 4 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | Cần xử lý: nguồn và việc làm tiếp | 305–315 | 225 |
 | 5 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 147–169 | 147–169 | 229 |
-| 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | Tình huống chung | 369–398 | 438 |
+| 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | Tình huống chung | 367–396 | 438 |
 
 ## Mục tiêu
 
@@ -45,7 +45,7 @@ Thanh trạng thái báo 3 việc. Tác giả mở Cần xử lý, chọn «Đo�
 
 ## Điểm nối
 
-[P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) → `FeatureView`, `viewState()`, `Toast`, `ViewStateNotice` ở `app/src/lib/shell/`; mẫu cách dùng ở `app/src/lib/shell/demo/`.
+[P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) (đã gộp, `3af419ee`) → `app/src/lib/shell/`: `FeatureView` (`registry.ts`), `viewState(params)` (`view-state.ts`), `showToast({ message, onundo?, onview? })` (`toast.ts`, không tự vẽ `Toast.svelte`), `ViewStateNotice.svelte`. Chép `app/src/lib/shell/demo/` làm khuôn rồi đổi id, tiền tố khóa chữ. Màn `library` khi nằm trong dải tab của Thư viện nhận `params` rỗng.
 
 ## Miền hỗ trợ
 

@@ -2,22 +2,27 @@
 
 - **Tạo lúc** 2026-12-22 09:31 (UTC+07:00)
 - **Ảnh hưởng đến** [P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md), chỉ mục Tìm kiếm, sao lưu theo Truyện, thống kê phiên viết.
-- **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25 theo mục 🔴 BS-02 của PR #532 (rà soát app 21/12 20:44, #521). Ở v0 chưa có thao tác nào dời Doc giữa hai phạm vi (ghi nhận ở P-C12, P-C15).
+- **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25 theo mục 🔴 BS-02 của PR #532 (rà soát app 21/12 20:44, #521). Ở v0 chưa có thao tác nào dời Doc giữa hai phạm vi (ghi nhận ở P-C12, P-C15). Sửa 22/12 (TL) theo mô phỏng #575, chủ dự án đồng ý 20:03: cách đọc lịch sử sau khi dời, mã lỗi quyền sửa, dữ liệu mô-đun, nhập lại gói cũ, cách ghi lượt dời.
 
 - **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N4) · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A51](P-A51-danh-sach-ban-thao-va-tao-chuong.md); **Mở khóa** [P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md)
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A52`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**10 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A52`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/workspace/nen/0004_n4_phien_ban.sql` | dòng 28–100 | 28–100 | 424 |
-| 2 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 34–170 | 34–170 | 668 |
+| 2 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 23–170 | 23–170 | 741 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 105–165 | 105–165 | 233 |
-| 4 | `docs/thiet-ke/van-ban/Trang-thai.md` | 5 · Đưa bản thảo vào Truyện: Dời, Sao chép hoặc Liên kết trích dẫn | 41–52 | 121 |
-| 5 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | 3 · Bản thảo: đưa vào Truyện và tạo Chương | 110–139 | 234 |
+| 4 | `crates/lilikan-core/src/foundation/n4_versions/storage.rs` | dòng 118–128 | 118–128 | 36 |
+| 5 | `crates/lilikan-core/src/foundation/n4_versions/list.rs` | dòng 120–187 | 120–187 | 202 |
+| 6 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 518–538 | 518–538 | 82 |
+| 7 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 169–205 | 169–205 | 142 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/draft_placement.rs` | dòng 13–76 | 13–76 | 172 |
+| 9 | `crates/lilikan-core/src/foundation/n2_library/structure.rs` | dòng 24–124 | 24–124 | 269 |
+| 10 | `crates/lilikan-core/src/foundation/n5_search/doc.rs` | dòng 26–52 | 26–52 | 61 |
 
 ## Mục tiêu
 
@@ -26,10 +31,10 @@ Bản thảo độc lập «Cảnh đoàn tụ» có 8 revision, một mốc ghi
 ## Bất biến
 
 1. **Một Doc, một chỗ.** Sau khi dời, đầu Doc (`doc_heads`, `doc_version_tips`) và vị trí chỉ còn ở ngữ cảnh chính của Truyện đích. Không có trạng thái Doc mở được ở cả hai nơi.
-2. **Lịch sử không bị sửa.** `doc_revisions` có trigger cấm sửa và giữ `context_id` cũ: revision trước khi dời vẫn ghi ngữ cảnh Thư viện, đọc được từ ngữ cảnh mới. Mốc, ghim, phiên bản và bản chính giữ nguyên.
+2. **Lịch sử không bị sửa.** `doc_revisions` có trigger cấm sửa và giữ `context_id` cũ: revision trước khi dời vẫn ghi ngữ cảnh Thư viện, đọc được từ ngữ cảnh mới. Mốc, ghim, phiên bản và bản chính giữ nguyên. **Quy tắc đọc** (một hàm N4 dùng chung cho danh sách lịch sử, so sánh, khôi phục và Viết tiếp: `read_source`, `query_history`, `can_resume_at`): từ ngữ cảnh chính của Truyện đang sở hữu Doc, nhận thêm revision của **đúng Doc đó** ở ngữ cảnh Thư viện khi Doc không còn đầu ở Thư viện. Ngữ cảnh Thư viện tra qua `library_aliases` khi kho được phục hồi. Không mở lẫn giữa các nhánh, không áp cho Doc khác. Không migration.
 3. **Đổi chủ phạm vi.** `objects.owner_scope_id` của Doc chuyển sang Truyện qua ca dùng của N1, cùng giao dịch. Bản sao lưu Truyện sau đó mang đủ Doc và lịch sử; gói «mục Thư viện» cũ của Doc vẫn đọc được.
-4. **Dữ liệu trỏ theo ngữ cảnh đi theo.** Neo, ghi chú, điểm Viết tiếp và mọi bảng có `context_id` gắn với Doc chuyển hoặc đọc đúng ở ngữ cảnh mới. Kế hoạch liệt kê đủ từng bảng (nền và mô-đun) và cách xử lý từng bảng; bảng của mô-đun đi qua ca dùng của mô-đun đó.
-5. **Không dời khi đang có quyền sửa chưa chốt.** Bên gọi chốt lưu và trả quyền sửa trước. Còn quyền sửa của ngữ cảnh cũ thì `conflict.state`, không ghi.
+4. **Dữ liệu trỏ theo ngữ cảnh đi theo.** Neo, ghi chú, điểm Viết tiếp và mọi bảng có `context_id` gắn với Doc chuyển hoặc đọc đúng ở ngữ cảnh mới. Kế hoạch liệt kê đủ từng bảng (nền và mô-đun) và cách xử lý từng bảng; bảng của mô-đun: v0 **không chuyển**. Còn dòng mô-đun gắn với Doc hoặc neo của Doc ở ngữ cảnh Thư viện thì từ chối `conflict.state`, nêu mô-đun trong lỗi, không ghi gì. Chuyển dữ liệu mô-đun để phiếu sau.
+5. **Không dời khi đang có quyền sửa chưa chốt.** Ca dùng đi qua `Editor` và giữ khóa quyền sửa suốt giao dịch. Còn khung nào giữ quyền sửa Doc thì `conflict.edit_rights`. Không ai giữ quyền nhưng còn bản cứu chưa xử lý (`local_rescue_buffers`) thì `conflict.state`. Cả hai không ghi gì.
 6. **Hoặc xong hết, hoặc không gì.** Một giao dịch; ngắt giữa chừng thì mở lại vẫn ở Thư viện, đủ dữ liệu.
 
 ## Bảng ca
@@ -39,23 +44,29 @@ Bản thảo độc lập «Cảnh đoàn tụ» có 8 revision, một mốc ghi
 | 1 | Ca ở Mục tiêu | như Mục tiêu, sau khi mở lại kho |
 | 2 | Ngắt trước commit | bản thảo còn nguyên ở Thư viện |
 | 3 | Gửi lại cùng `op_id` | một lần dời, một sự kiện |
-| 4 | Khung khác còn quyền sửa | `conflict.state`, không ghi |
+| 4 | Khung khác còn quyền sửa | `conflict.edit_rights`, không ghi |
 | 5 | Quyển của Truyện khác; Truyện đã Lưu trữ | `input.invalid` (`volume_id`); `notfound.archived` |
 | 6 | Khôi phục mốc có từ trước khi dời | mở được, tạo revision mới ở ngữ cảnh Truyện |
 | 7 | So sánh revision trước và sau khi dời | so được |
 | 8 | Sao lưu Truyện rồi phục hồi vào kho trống | đủ Doc, 8 revision, mốc ghim |
 | 9 | Cập nhật chỉ mục sau khi dời | tìm trong Truyện ra; tìm ở phạm vi Thư viện không ra bản cũ |
 | 10 | Dời rồi Tạo Chương từ bản thảo | Chương dùng cùng Doc, đủ lịch sử |
-| 11 | Nhập lại gói «mục Thư viện» cũ của Doc sau khi dời | theo quyết định nhập, không tạo Doc thứ hai cùng ID ở Thư viện |
+| 11 | Nhập lại gói «mục Thư viện» cũ của Doc sau khi dời | Giữ bản kho: Doc vẫn ở Truyện. Sao chép: Doc mới, ID mới. Lấy bản gói: `conflict.state`, không ghi (đó là dời ngược, ngoài phiếu) |
+| 12 | Điểm Viết tiếp trỏ một revision không phải bản mới nhất | dời xong vẫn mở đúng chỗ đó |
+| 13 | Gửi lại cùng `op_id` với Truyện hoặc Quyển khác | `conflict.state`, không ghi |
+| 14 | Còn bản cứu chưa xử lý, không ai giữ quyền sửa | `conflict.state`, không ghi |
+| 15 | Đọc lịch sử của một Doc khác, hoặc từ một nhánh khác của cùng Truyện | không thấy revision Thư viện của Doc đã dời |
+| 16 | Còn dữ liệu mô-đun gắn neo của Doc ở Thư viện | `conflict.state` nêu tên mô-đun, không ghi |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n2_library/`, `n3_editor/`, `n4_versions/`, và phần `n1_vault/object_registry.rs` cho đổi phạm vi sở hữu; bộ chiếu Doc ở `n5_search/doc.rs` nếu ca 9 cần. Cần chạm mô-đun hay migration thì nêu trong kế hoạch và chờ TL.
+`crates/lilikan-core/src/foundation/n2_library/`, `n3_editor/`, `n4_versions/`, phần `n1_vault/object_registry.rs` cho đổi phạm vi sở hữu, `n1_vault/import/` (chỉ ca 11: gói và kho khác chủ), và bộ chiếu Doc ở `n5_search/doc.rs` (hiện chưa nghe `structure.moved`). Cần chạm mô-đun hay migration thì nêu trong kế hoạch và chờ TL.
 
 ## Hợp đồng
 
 - **`lib_draft_move`** (mutation): Req `{ op_id, doc_id, from_context_id, story_id, volume_id? }`; Res `{ context_id }` là ngữ cảnh chính của Truyện đích. V0 chỉ nhận nguồn là Bản thảo độc lập của Thư viện; nguồn khác trả `input.invalid` (`from_context_id`).
-- Đặt ở cuối chỗ chứa. Phát `structure.moved` với `object_kind = "doc"`, payload có ngữ cảnh cũ và mới, để bộ chiếu chỉ mục bỏ bản cũ và lập bản mới.
+- Ghi một lượt `move` sẵn có trong `structure_ops`, một mục loại `doc`, trước và sau gồm ngữ cảnh và chỗ đặt; gửi lại thì so cả Doc lẫn đích. Kế hoạch kiểm rằng đường Hoàn tác hiện có không đọc nhầm mục này.
+- Đặt ở cuối chỗ chứa. Phát `structure.moved` với `object_kind = "doc"`, payload `{ op_id, from_context_id, to_context_id, volume_id }`, để bộ chiếu chỉ mục bỏ bản cũ và lập bản mới.
 - Thống kê phiên đã ghi giữ phạm vi lúc viết (09, dòng «Chi tiết phiên giữ phạm vi tại lúc viết»); không chuyển lịch sử phiên.
 
 ## Miền hỗ trợ
@@ -67,13 +78,13 @@ Bản thảo độc lập «Cảnh đoàn tụ» có 8 revision, một mốc ghi
 
 - [ ] Kế hoạch kèm bảng đủ các bảng có `context_id` (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
-- [ ] Ca dùng dời và bộ chiếu
+- [ ] Ca dùng dời và bộ chiếu. Chỉ danh sách ở ca 1 và cả ca 10 cần P-A51
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười một ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca 7, 10 có thể là ca hồi quy).
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] Mười sáu ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca 10, 15 có thể là ca hồi quy; ca 7 phải đỏ).
+- [ ] Các lệnh kiểm ở mục Lệnh của `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 

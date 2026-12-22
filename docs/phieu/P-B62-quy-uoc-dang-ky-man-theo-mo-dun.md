@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi phiếu màn mới P-B63 đến P-B86; `app/src/app/` (tuyến), `translate.ts`, Thư viện (hàng nhóm).
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 22/12 theo mô phỏng [#565](https://github.com/nguyenvanhoang0/Lilikan/pull/565), chủ dự án đồng ý 16:25.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** xong · **Nhận** Claude (Hope23232)
 - **Cần có trước** —; **Mở khóa** [P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md), [P-B66](P-B66-wiki-tao-va-soan-ho-so.md), [P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md), [P-B68](P-B68-trang-y-tuong.md), [P-B69](P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md), [P-B70](P-B70-tab-timeline-va-cot-arc.md), [P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md), [P-B72](P-B72-hanh-trinh-viet.md), [P-B73](P-B73-trang-tien-do-va-ghi-lan-dang.md), [P-B76](P-B76-viet-tiep-va-thanh-trang-thai.md), [P-B77](P-B77-cai-dat-giao-dien-phim-tat-tro-giup.md), [P-B78](P-B78-cai-dat-soan-thao-va-mac-dinh-truyen-moi.md), [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md), [P-B80](P-B80-luu-tru-xoa-khoi-phuc.md), [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md), [P-B82](P-B82-cot-phien-ban-va-so-sanh.md), [P-B83](P-B83-bang-lenh-va-mo-nhanh.md), [P-B84](P-B84-bo-cong-cu-cua-truyen.md), [P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md), [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md); phần đăng ký của [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md), [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md)
 
 ## Mục lục đọc
@@ -79,25 +79,41 @@ Không đổi lệnh, mã lỗi hay kiểu sinh từ lõi.
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Sổ đăng ký, tuyến, danh mục `#/p`
-- [ ] Chữ theo thư mục, hàng nhóm Thư viện
-- [ ] `Toast`, `ViewStateNotice`, màn mẫu trong `demo/`
-- [ ] Bộ thử bản phát hành, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Sổ đăng ký, tuyến, danh mục `#/p`
+- [x] Chữ theo thư mục, hàng nhóm Thư viện
+- [x] `Toast`, `ViewStateNotice`, màn mẫu trong `demo/`
+- [x] Bộ thử bản phát hành, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Thêm một thư mục thử có `register.sample.ts` và `vi.json`: màn hiện ở `#/p` và mở được, không sửa tệp nào khác.
-- [ ] Bản dựng phát hành không chứa id màn mẫu hay đường dẫn `register.sample` nào (chữ trong `vi.json` thì được phép còn). Vế «`#/p/<id mẫu>` và `#/p` ra trang không tồn tại» thử bằng Node, vì Playwright chỉ chạy bản dev.
-- [ ] Hai màn cùng `id`, hai tệp cùng khóa chữ (kể cả `lib/i18n/vi.json` với một `vi.json` của thư mục): bộ thử đỏ, thông báo nêu đủ hai đường dẫn. Khóa không mang tiền tố của thư mục: bộ thử đỏ.
-- [ ] `#/p/demo-library?state=read_only` hiện dải chỉ đọc; `?state=xyz` như `normal`. `#/p/%` và `#/p/khong-co` ra trang không tồn tại.
-- [ ] Không có màn `library` nào ở `register.ts`: Thư viện không có dải tab dù bản dev có màn mẫu; các ca `library.spec.js` giữ nguyên và xanh. Dải với hai mục đo ở `#/p/demo-library`.
-- [ ] Quay lại từ một màn về đúng tuyến trước; Lùi của trình duyệt cũng vậy. Có điểm Viết tiếp mà mở thẳng `#/p/demo-library`: vẫn ở màn đó, quay lại thì về Thư viện.
-- [ ] Toast: Hoàn tác gọi đúng một lần khi bấm nhanh hai lần; toast mới thay toast cũ và tính lại thời gian; hết `thong_bao_tu_an` thì tự ẩn, gọi `ondismiss` một lần.
-- [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm` ở `docs/quy-trinh/phien-code.md` mục 4 và bộ thử Node, Playwright của `app/` đạt; CI xanh.
+- [x] Thêm một thư mục thử có `register.sample.ts` và `vi.json`: màn hiện ở `#/p` và mở được, không sửa tệp nào khác.
+- [x] Bản dựng phát hành không chứa id màn mẫu hay đường dẫn `register.sample` nào (chữ trong `vi.json` thì được phép còn). Vế «`#/p/<id mẫu>` và `#/p` ra trang không tồn tại» thử bằng Node, vì Playwright chỉ chạy bản dev.
+- [x] Hai màn cùng `id`, hai tệp cùng khóa chữ (kể cả `lib/i18n/vi.json` với một `vi.json` của thư mục): bộ thử đỏ, thông báo nêu đủ hai đường dẫn. Khóa không mang tiền tố của thư mục: bộ thử đỏ.
+- [x] `#/p/demo-library?state=read_only` hiện dải chỉ đọc; `?state=xyz` như `normal`. `#/p/%` và `#/p/khong-co` ra trang không tồn tại.
+- [x] Không có màn `library` nào ở `register.ts`: Thư viện không có dải tab dù bản dev có màn mẫu; các ca `library.spec.js` giữ nguyên và xanh. Dải với hai mục đo ở `#/p/demo-library`.
+- [x] Quay lại từ một màn về đúng tuyến trước; Lùi của trình duyệt cũng vậy. Có điểm Viết tiếp mà mở thẳng `#/p/demo-library`: vẫn ở màn đó, quay lại thì về Thư viện.
+- [x] Toast: Hoàn tác gọi đúng một lần khi bấm nhanh hai lần; toast mới thay toast cũ và tính lại thời gian; hết `thong_bao_tu_an` thì tự ẩn, gọi `ondismiss` một lần.
+- [x] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm` ở `docs/quy-trinh/phien-code.md` mục 4 và bộ thử Node, Playwright của `app/` đạt; CI xanh (5/5 trên `170aeaaf`).
 
 ## Không làm
 
 Dải tab và khung thật ([P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md)); cột công cụ ([P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md)); màn của từng mô-đun; chuyển chữ đang có trong `vi.json` chung sang thư mục.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 10/10 mục phiếu + 1/1 mục `ma-ts`; 6/6 mục `sua-gop-y`; báo cáo duyệt và quyết định TL vòng 1, 2 ở #569. Đọc thêm: phần còn lại của `App.svelte`, `LibraryPage.svelte`; `Tabs`, `Dropdown`, `tokens.css` để dùng lại; CSS `.sh-tab` (B1), `.toast`, `.ban` (A20) để lấy số đo.
+- **Đã xong** Đủ Hợp đồng; chép `app/src/lib/shell/demo/` làm khuôn cho phiếu màn.
+  - Vòng 1: bộ thử bản phát hành kiểm đồ thị mô-đun và tuyến thay cho tìm chuỗi id (C1); tải lại trang giữ nơi mở; cửa sổ Tauri bản dev không tải tệp mẫu; đóng thông báo trả focus; màn trong tab Thư viện nhận `params` rỗng, `onback` giữ tab đang chọn.
+  - Vòng 2 (thủ tục), theo Quyết định TL 22/12: N1, nút «Trở lại vùng viết» trong ca thử giới hạn ở `main`; Tìm kiếm và Cài đặt lấy nơi trở lại từ đường đi `trail`, nên đi qua nhiều màn rồi quay về vẫn ra đúng Truyện.
+- **Ca đỏ** C1: thư mục `ideas` làm tệp thử cũ đỏ, tệp mới xanh. Vòng 2: «Search and Settings keep their return page…» đỏ cả hai đường trên `274e56c4`. «…opened from Studio still return to the document» là hồi quy, xanh trên mã cũ.
+- **Kiểm** `pnpm` check, lint, format:check, build đạt; Node 184/184; Playwright 454/454 trên Chromium có sẵn của máy (khác bản ghim); `kiem_tra.py`, `kiem_hop_dong.py`, mọi `check_*.py` đạt. Không chạy lại Rust vì PR không sửa Rust; CI chạy lại cùng commit mới.
+- **Chỗ lệch bản sao** (canvas `1797928071-7cbb`)
+  - B1, dải tab: chưa có biểu tượng, số đếm, mục «Bản thảo» (phiếu cho phép); tab đang chọn chữ đậm theo `Tabs` có sẵn, B1 để thường.
+  - A20, thông báo: chữ 12,5 px (13), bo 8 px (10), khoảng cách 12 px (14), theo token.
+  - A20, dải chỉ đọc: dùng câu `loi.vault.read_only` như phiếu; nền pha từ `--color-warm` vì chưa có token nền cảnh báo.
+- **Đã gộp** 22/12 20:47 (`3af419ee`, PR #569) sau duyệt vòng 3 Đạt, theo lệnh chủ dự án 20:46.
+- **Còn mở** Phần hình ở nợ hình. Dải tab giả của `place: "tab"` bỏ khi P-B63 gộp.
+- **Tiêu hao** 1 phiên, 3 lượt; phiên không đọc được % hạn mức và ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án:** không còn; hai câu trước đã được trả lời ở #569.

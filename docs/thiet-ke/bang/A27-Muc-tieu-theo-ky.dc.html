@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lilikan · Mục tiêu theo kỳ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.tz{--navW:68px;--nbS:48px;--sbH:30px;--sbF:12px;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.5;color:var(--ink);background:var(--bg);min-height:100vh}
+.tz *{box-sizing:border-box}
+.tz button{font:inherit;color:inherit;cursor:pointer}
+.tz :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.dd-sub{flex-basis:100%;font-size:11.5px;color:var(--muted)}
+.dd-sub:empty{display:none}
+.doc{padding:8px 64px 80px}
+.doc .btn{gap:6px;flex:none;justify-content:center}
+.dd{position:relative;display:inline-block;vertical-align:middle;max-width:100%;width:max-content;justify-self:start;margin:0}
+.dd-btn{display:inline-flex;align-items:center;gap:8px;max-width:100%;height:32px;padding:0 9px 0 12px;border:1px solid var(--ctl);border-radius:9px;background:var(--surface);font-size:12.5px;color:var(--ink);cursor:pointer}
+.dd-btn:hover{background:var(--line2)}
+.dd-btn[aria-expanded=true]{border-color:var(--accent)}
+.dd-btn>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-btn>svg{flex:none;width:12px;height:12px;color:var(--muted)}
+.dd-bk{position:fixed;inset:0;z-index:59;background:transparent}
+.dd-menu{position:absolute;z-index:60;top:calc(100% + 4px);left:0;min-width:220px;width:max-content;max-width:min(420px,92vw);max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:1px;padding:4px;background:var(--surface);border:1px solid var(--ctl);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.dd-list{display:flex;flex-direction:column;gap:1px}
+.dd-list>button{position:relative;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:1px;flex:none;width:100%;min-height:32px;height:auto;margin:0;padding:6px 10px 6px 28px;border:0;border-radius:6px;background:transparent;text-align:left;font-size:13px;line-height:1.35;color:var(--ink);cursor:pointer}
+.dd-list>button:hover{background:var(--line2)}
+.dd-list>button[aria-selected=true]{background:var(--sel)}
+.dd-list>button[aria-selected=true]::before{content:"✓";position:absolute;left:10px;top:6px;color:var(--accent)}
+.dd-list>button[aria-disabled=true]{opacity:.45;cursor:default}
+.dd-list>button>*{max-width:100%}
+.dd-list>button>div{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;width:100%}
+.dd-menu [class*=radio],.dd-menu [class*=-chk],.dd-menu [class*=check]{display:none}
+.sb{flex:0 0 30px;display:flex;align-items:center;gap:2px;padding:0 10px;border-top:1px solid var(--line2);background:var(--bg2);font-size:12px;color:var(--muted)}
+.app[data-st=top] .sb{order:-1;border-top:0;border-bottom:1px solid var(--line2)}
+.app[data-st=hide] .sb{display:none}
+.si{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:12px;white-space:nowrap}
+.si:hover{background:var(--line2);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface);color:var(--ink);font-size:13px;white-space:nowrap}
+.btn:hover{background:var(--sel)}
+.btn.pri{border-color:var(--btn);background:var(--btn);color:var(--onbtn);font-weight:600}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--line2)}
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;vertical-align:middle;gap:0;padding:0;border:1px solid var(--ctl);border-radius:9px;background:var(--surface);overflow:hidden}
+.seg button{height:30px;padding:0 12px;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;font-size:12.5px;color:var(--ink2)}
+.seg button:first-child{border-left:0}
+.seg button:hover{background:var(--line2)}
+.seg button[aria-checked=true]{background:var(--accent);color:var(--onaccent)}
+.seg button[aria-checked=true] .ico{color:inherit}
+.seg button[aria-disabled=true]{opacity:.45;cursor:default}
+.btn .ico{width:17px;height:17px}
+.ltool .btn{height:36px}
+.btn[data-on=true]{border-color:var(--accent);background:var(--sel)}
+.sb{flex-basis:var(--sbH);font-size:var(--sbF)}
+.wf{position:relative;display:flex;flex-direction:column;height:100vh;min-height:620px;overflow:hidden;background:var(--rail)}
+.wf>.app{flex:1 1 0;height:auto;min-height:0}
+.wf .tbar{flex:0 0 36px;display:flex;align-items:center;background:var(--rail);color:var(--railInk);user-select:none;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+.wf .tb-l{position:relative;flex:none;display:grid;place-items:center;width:22px;height:22px;margin:0 10px 0 12px;border-radius:7px;background:var(--logoBg);border:1px solid var(--logoLine)}
+.wf .tb-l b{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:15px;line-height:1;color:#F3EFE3;margin-top:-1px}
+.wf .tb-l i{position:absolute;left:13px;bottom:4px;width:3px;height:3px;border-radius:50%;background:#E0AE8A}
+.wf .tb-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+.wf .tb-sp{flex:1}
+.wf .tb-b{display:flex;align-self:stretch}
+.wf .tbb{position:relative;display:grid;place-items:center;width:46px;height:100%;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}
+.wf .tbb::before{content:"";position:absolute;inset:0;border-radius:0;transition:background .12s}
+.wf .tbb svg{position:relative;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.wf .tbb:hover::before{background:var(--railHover)}
+.wf .tbb:active::before{background:var(--railOn)}
+.wf .tbb.x:hover{color:#fff}
+.wf .tbb.x:hover::before{background:#B13A2B}
+.wf .tbb.x:active::before{background:#962F22}
+.wf[data-nav=left] .tb-l{display:none}
+.wf[data-nav=left] .tb-t{padding-left:calc(var(--navW) + 16px)}
+.wf[data-mode=focus1] .tbar,.wf[data-mode=focus2] .tbar{position:absolute;top:0;left:0;right:0;z-index:40;transform:translateY(-100%);transition:transform .18s ease .6s;box-shadow:0 6px 18px var(--shadow)}
+.wf[data-mode] .tbar:hover,.wf[data-mode] .tbar:focus-within{transform:none;transition-delay:0s}
+.wf .tbar{transition:none!important}
+.wf .tbb:hover::before{background:Highlight}
+.wf .tbb:hover{color:HighlightText}
+.tbar{position:relative;display:flex;align-items:center;height:36px;background:var(--rail);color:var(--railInk);user-select:none;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+.tb-l{position:relative;flex:none;display:grid;place-items:center;width:22px;height:22px;margin:0 10px 0 12px;border-radius:7px;background:var(--logoBg);border:1px solid var(--logoLine)}
+.tb-l b{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:15px;line-height:1;color:#F3EFE3;margin-top:-1px}
+.tb-l i{position:absolute;left:13px;bottom:4px;width:3px;height:3px;border-radius:50%;background:#E0AE8A}
+.tb-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+.tb-sp{flex:1}
+.tb-b{display:flex;align-self:stretch}
+.tbb{position:relative;display:grid;place-items:center;width:46px;height:100%;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}
+.tbb::before{content:"";position:absolute;inset:0;border-radius:0;transition:background .12s}
+.tbb svg{position:relative;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tbb:hover::before{background:var(--railHover)}
+.tbb:active::before{background:var(--railOn)}
+.tbb.x:hover{color:#fff}
+.tbb.x:hover::before{background:#B13A2B}
+.tbb.x:active::before{background:#962F22}
+.wf .tbar .tb-l{display:none}
+.wf .tbar .tb-t{padding-left:calc(var(--navW) + 16px)}
+.wf{position:relative;display:flex;flex-direction:column;height:1080px;overflow:hidden;background:var(--rail);box-shadow:0 0 0 1px var(--pborder)}
+.app{position:relative;display:flex;flex:1 1 0;min-height:0;overflow:hidden;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;color:var(--ink);background:var(--bg)}
+.app *{box-sizing:border-box}
+.app .nav{flex:0 0 var(--navW);display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0;background:var(--rail)}
+.app .logo{position:relative;flex:none;width:38px;height:38px;margin-bottom:10px;border-radius:11px;background:var(--logoBg);border:1px solid var(--logoLine);display:grid;place-items:center}
+.app .logo b{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:26px;line-height:1;color:#F3EFE3;margin-top:-2px}
+.app .logo i{position:absolute;left:24px;bottom:8px;width:5px;height:5px;border-radius:50%;background:#E0AE8A}
+.app .spring{flex:1 1 auto}
+.app .nb{flex:none;width:var(--nbS);height:var(--nbS);display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:12px;background:transparent;color:var(--railInk)}
+.app .nb:hover{background:var(--railHover)}
+.app .nb[aria-current=page]{background:var(--railOn);color:var(--railOnInk)}
+.app .nb svg,.app .ico{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.app .body{position:relative;flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column}
+.app .page{flex:1 1 0;min-height:0;display:flex;overflow:hidden}
+.app .h1{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:34px;line-height:1.15}
+.app .main{flex:1;min-width:0;overflow:auto;padding:28px 40px 120px}
+.app .info{font-size:13px;font-weight:600}
+@keyframes b4sp{to{transform:rotate(360deg)}}
+.app .sb .si i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.app .sb .si.err{color:var(--errText);font-weight:700}
+.app .sb .si.err i{border-radius:2px;background:var(--err)}
+.doc h3{font-size:15px;margin:26px 0 10px}
+.doc code{font-family:'Cascadia Mono',Consolas,monospace;font-size:12px;padding:1px 5px;border-radius:5px;background:var(--bg2)}
+@keyframes sp{to{transform:rotate(360deg)}}
+.doc .acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.doc .tb{width:100%;border-collapse:collapse;margin-top:18px;font-size:13px}
+.doc .tb th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+.doc .tb td{padding:10px;border-bottom:1px solid var(--line2);vertical-align:top;color:var(--ink2)}
+.doc .tb td:first-child{color:var(--ink);font-weight:600;width:24%}
+.doc .tb td{vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line2)}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:8px;background:color-mix(in srgb,var(--ink,#2C332A) 26%,transparent) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--ink,#2C332A) 44%,transparent)}
+::-webkit-scrollbar-thumb:active{background-color:color-mix(in srgb,var(--accent,#3C624F) 70%,transparent)}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink,#2C332A) 30%,transparent) transparent}}
+:where(.tkx) button{font:inherit;color:inherit;cursor:pointer}
+.tkx *{box-sizing:border-box}
+.tkx .seg{margin:0}
+.tkx .tk-pg{max-width:1380px;margin:0 auto;padding:48px 30px 90px;display:flex;flex-direction:column;gap:36px}
+.tkx h1{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:38px;line-height:1.15}
+.tkx h2{margin:0 0 6px;font-size:21px;font-weight:600}
+.tk-kick{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tk-lead{margin:12px 0 0;font-size:15px;line-height:1.65;color:var(--ink2);max-width:1080px}
+.tk-sub{margin:0 0 14px;font-size:13.5px;line-height:1.6;color:var(--muted);max-width:1100px}
+.tk-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tk-lbl{font-size:12.5px;color:var(--muted)}
+.tk-box{border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.tk-app{overflow:hidden}
+.tk-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.tk-top .crumb{font-size:12.5px;color:var(--muted)}
+.tk-top h3{margin:2px 0 0;font-size:19px;font-weight:600}
+.tk-note{font-size:12px;line-height:1.5;color:var(--muted)}
+.tk-rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tk-rule{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);font-size:12.5px;line-height:1.55;color:var(--ink2)}
+.tk-rule b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:4px}
+.app .ltool{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.app .ltool .dd-btn{height:36px;font-size:13px}
+.app .ban{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:13px;color:var(--ink2)}
+.app .ban.warn{background:var(--warnBg);border-color:color-mix(in srgb,var(--warn) 28%,transparent)}
+.app .ban.err{background:var(--errBg);border-color:color-mix(in srgb,var(--err) 30%,transparent);color:var(--errText)}
+.app .ban .btn{margin-left:auto}
+.app .empty{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:40px;padding:28px 30px;border:1px dashed var(--ctl);border-radius:14px;max-width:620px}
+.app .empty b{font-size:15px}
+.app .empty p{margin:0;font-size:13px;color:var(--ink2)}
+.app .empty .btn{margin-top:8px}
+.app .skel{height:44px;margin-top:6px;border-radius:8px;background:linear-gradient(90deg,var(--line2),var(--bg2),var(--line2))}
+.app .toast,.tkx .toast{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:14px;max-width:640px;padding:10px 12px 10px 16px;border-radius:10px;background:var(--color-toast,var(--btn));color:var(--on-toast,var(--onbtn));font-size:13px;box-shadow:0 10px 28px var(--shadow)}
+.app .toast .btn,.tkx .toast .btn{height:28px;border-color:transparent;background:rgba(255,255,255,.14);color:inherit;font-weight:600}
+.app .ov,.tkx .ov{position:absolute;inset:0;z-index:50;display:grid;place-items:center;background:rgba(15,25,20,.32)}
+.app .dlg2,.tkx .dlg2{width:520px;max-width:calc(100% - 40px);padding:22px 24px 20px;border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 24px 64px rgba(0,0,0,.28),0 0 0 1px var(--pborder);font-size:13.5px}
+.dlg2 h4{margin:0 0 6px;font-size:18px;font-weight:600;line-height:1.3}
+.dlg2 .crumb{margin:0 0 4px;font-size:12px;color:var(--muted)}
+.dlg2 p{margin:0 0 12px;color:var(--ink2);line-height:1.55}
+.dlg2 .fld2{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px;font-size:12.5px;color:var(--ink2)}
+.dlg2 .fld2 input{height:36px;padding:0 12px;border:1.5px solid var(--ctl);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px}
+.dlg2 .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.btn.dng{border-color:var(--err);background:var(--err);color:#fff;font-weight:600}
+.btn.dng[aria-disabled=true],.btn.pri[aria-disabled=true]{opacity:.45;cursor:default}
+.dlg2 .note2{margin:12px 0 0;font-size:12px;color:var(--muted)}
+.dlg2 .frow{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:10px;margin-top:8px;font-size:13px}
+.dlg2 .frow>span{color:var(--muted)}
+.dlg2 .frow .dd,.dlg2 .frow .dd-btn{width:100%}
+.dlg2 .frow .dd-btn{justify-content:space-between;height:34px}
+.mn{position:absolute;z-index:45;min-width:230px;padding:5px;border:1px solid var(--ctl);border-radius:10px;background:var(--surface);box-shadow:0 10px 28px var(--shadow);font-size:13px}
+.mn button{display:flex;align-items:center;gap:10px;width:100%;min-height:32px;padding:5px 10px;border:0;border-radius:6px;background:transparent;text-align:left;color:var(--ink);font-size:13px}
+.mn button:hover{background:var(--line2)}
+.mn .ico{width:16px;height:16px;color:var(--muted)}
+.mn hr{margin:4px 2px;border:0;border-top:1px solid var(--line)}
+.tz .ico{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tkx .ghost{opacity:.55;border:1px dashed var(--accent)}
+.tkx .tb td:first-child{width:20%}
+.tkx .q{display:inline-block;padding:0 7px;border-radius:6px;background:var(--warnBg);color:var(--warn);font-size:11.5px;font-weight:700}
+.doc ul.pl{margin:10px 0 0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.6}
+.doc ul.pl li{margin:3px 0}
+.dlg2 .frow .seg{justify-self:start}
+.tkx .ban{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:var(--warnBg);color:var(--warn);font-size:12.5px}
+.tkx .ban .ico{flex:none;width:16px;height:16px}
+.tkx .ban span:first-of-type{flex:1;color:var(--ink)}
+.tkx .tk-pg.doc{padding:48px 30px 90px}
+.tkx section>h3{font-size:15px;margin:22px 0 4px}
+.tkx .tk-box .wf{height:auto;min-height:0;border-radius:0;box-shadow:none}
+.tkx .tk-box.tk-app+.tk-note{margin:8px 2px 0}
+.tkx .tk-top .seg{flex:none}
+.tkx .wf .tb-l{display:grid}
+.tkx .wf .tbar .tb-t{padding-left:0}
+.app .main .crumb{margin:0;font-size:12.5px;color:var(--muted)}
+.tkx .mn button[aria-disabled=true]{opacity:.45;cursor:default}
+.dlg2 .ban{margin:0 0 10px}
+.app .ban>span{flex:1}
+.app .ban.info{background:var(--surface)}
+.app .ban.okb{background:var(--sel);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+.tkx .tk-spec{margin-top:22px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.tkx .tk-spec dl{display:grid;grid-template-columns:150px 1fr;gap:6px 16px;margin:0;font-size:13px}
+.tkx .tk-spec dt{font-weight:600}
+.tkx .tk-spec dd{margin:0;color:var(--ink2)}
+.tkx .tb.c3 td:first-child{width:22%}
+.tkx .tb.c3 td:last-child{width:18%}
+.tkx .tb td .q{white-space:nowrap}
+.tkx .tk-rules{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tkx .ban.err{background:var(--errBg);border:1px solid color-mix(in srgb,var(--err) 30%,transparent);color:var(--errText)}
+.tkx .ban .btn{margin-left:auto}
+.tkx .dlg2 .ban{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;font-size:12.5px}
+.tkx .main h1.h1{font-size:30px}
+.app .page{position:relative;display:flex;flex-direction:column}
+.app .tabs2{display:flex;align-items:flex-end;gap:2px;height:40px;padding:0 12px;background:var(--bg2);border-bottom:1px solid var(--line)}
+.app .t2{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:transparent;font-size:13px;color:var(--ink2)}
+.app .t2[aria-selected=true]{background:var(--bg);border-color:var(--line);color:var(--ink);font-weight:600}
+.app .t2 .ico{width:15px;height:15px}
+.app .t2.add{width:34px;padding:0;justify-content:center}
+.app .main.jm{flex:1;min-width:0;padding:20px 32px 30px;overflow:auto}
+.app .whd{display:flex;align-items:flex-end;gap:8px;margin-bottom:12px}
+.app .whd .sp{flex:1}
+.app .whd .crumb{margin:0;font-size:12.5px;color:var(--muted)}
+.app .whd .h1{font-size:28px}
+.mw3{position:relative}
+.btn.mb{width:32px;height:32px;padding:0;justify-content:center}
+.app .am{left:0;top:38px;min-width:240px}
+.app .am.r{left:auto;right:0}
+.app .ban.info{background:var(--sel);color:var(--ink)}
+.app .ban span{flex:1}
+.note3{margin:0;font-size:12.5px;color:var(--ink2);line-height:1.5}
+.ltool{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.cl2{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.ferr{margin:4px 0 0;font-size:12px;color:var(--errText)}
+.gh2{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:4px 0;border:0;background:transparent;font-size:13px;font-weight:600;color:var(--ink)}
+.gh2 svg{width:12px;height:12px;transform:rotate(-90deg);transition:transform .15s}
+.gh2[aria-expanded=true] svg{transform:none}
+.dlg2 .acts .sp{flex:1}
+.dlg2 .frow .seg{justify-self:start}
+.gh2{display:flex;align-items:baseline;gap:8px;margin:22px 0 8px;font-size:14px;font-weight:600}
+.gh2 small{font-size:12px;font-weight:400;color:var(--muted)}
+.gls{display:flex;flex-direction:column;gap:10px}
+.gc{padding:14px 16px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.gc[data-paused=true]{background:var(--bg2)}
+.gch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gch .sp{flex:1}
+.gct{display:flex;flex-direction:column;gap:2px;min-width:0}
+.gct b{font-size:15px;font-weight:600}
+.gct small{font-size:12.5px;color:var(--muted)}
+.gst{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:var(--accentBg);color:var(--accent);font-size:12px;font-weight:600}
+.gst[data-k=pz],.gst[data-k=rec]{background:var(--line2);color:var(--ink2)}
+.gpin{display:inline-flex;color:var(--muted)}
+.gpin .ico{width:16px;height:16px}
+.gnow{display:grid;grid-template-columns:auto auto minmax(80px,220px) 1fr;align-items:center;gap:12px;margin:12px 0 10px;font-size:13px}
+.gnl{color:var(--muted)}
+.gnow b{font-variant-numeric:tabular-nums}
+.gnow small{color:var(--ink2);font-size:12.5px}
+.gbar{height:6px;border-radius:999px;background:var(--line2);overflow:hidden}
+.gbar i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+.gdays{display:flex;gap:6px;flex-wrap:wrap}
+.gd{display:flex;flex-direction:column;gap:1px;min-width:86px;padding:6px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-size:11.5px;color:var(--ink2)}
+.gd small{font-size:11px;color:var(--muted)}
+.gd b{font-size:13.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.gd em{font-style:normal;font-size:11px;color:var(--muted)}
+.gd[data-k=ok]{background:var(--accentBg);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.gd[data-k=today]{border:1.5px solid var(--accent)}
+.gd[data-k=paused],.gd[data-k=offrec]{background:repeating-linear-gradient(135deg,var(--line2) 0 4px,transparent 4px 9px)}
+.gd[data-k=offrec]{border-style:dashed;border-color:var(--ctl)}
+.gd[data-k=part]{border-style:dashed;border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.gd[data-k=nodata]{border-style:dashed;background:transparent}
+.gd[data-k=paused] b,.gd[data-k=offrec] b,.gd[data-k=nodata] b{color:var(--muted)}
+.gpend{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:12.5px;color:var(--ink2)}
+.gpend .ico{width:15px;height:15px;color:var(--accent)}
+.gh3{display:inline-flex;align-items:center;gap:6px;height:28px;margin-top:8px;padding:0 6px;border:0;border-radius:6px;background:transparent;color:var(--ink2);font:inherit;font-size:12.5px;cursor:pointer}
+.gh3:hover{background:var(--line2)}
+.gh3 .chv{width:12px;height:12px}
+.gh3[aria-expanded=true] .chv{transform:rotate(180deg)}
+.ghist{margin:4px 0 4px;padding:0;list-style:none;font-size:12.5px}
+.ghist li{display:flex;gap:16px;padding:4px 6px;border-top:1px solid var(--line2)}
+.ghist li span{min-width:120px;color:var(--muted)}
+.ghist li b{font-weight:500}
+.glg{display:flex;flex-wrap:wrap;gap:14px;margin:16px 0 0;font-size:12px;color:var(--ink2)}
+.glg span{display:inline-flex;align-items:center;gap:6px}
+.glg .gd{display:inline-block;min-width:0;width:16px;height:14px;padding:0;border-radius:4px}
+.garc{margin-top:12px}
+.dlg2.w{width:560px}
+.dlg2 .frow{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:10px;margin:0 0 12px;font-size:12.5px;color:var(--ink2)}
+.dlg2 .frow .dd-btn{min-width:260px}
+.pv2{display:flex;flex-direction:column;gap:2px;margin:4px 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg2)}
+.pvr{display:flex;align-items:flex-start;gap:10px;padding:4px 0;font-size:12.5px;line-height:1.5;color:var(--ink2)}
+.pvr b{flex:none;width:38px;font-size:12px;font-weight:700;color:var(--muted)}
+.pvr b[data-k=chg]{color:var(--accent)}
+.btabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);margin:2px 0 14px}
+.btab{flex:none;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;border-radius:8px 8px 0 0;background:transparent;color:var(--ink2);font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}
+.btab:hover{background:var(--line2);color:var(--ink)}
+.btab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.btab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+</style>
+</helmet>
+<div class="tz tkx" style="{{themeVars}}"><div class="tk-pg doc"><header><p class="tk-kick">Hành trình viết · Mục tiêu theo kỳ</p><h1>Mục tiêu đo theo kỳ bạn chọn; tạm dừng hay chưa đo không bao giờ là trượt.</h1><p class="tk-lead">Màn mới của P-T21 (22/12) cho HTV-05, dựng đúng điều lõi P-M29 đã có: đo theo tiếng, phút, phiên hoặc Chương; kỳ ngày, tuần, tháng; phạm vi Mọi Truyện, một Truyện hoặc một Quyển (Quyển chỉ đo theo Chương). Đổi chỉ tiêu áp từ đầu kỳ kế tiếp hoặc ngày chọn, giữ quá khứ; tạm dừng và tắt theo dõi không tính là chưa đạt. Ví dụ xuyên suốt: Mùa gió chướng, hôm nay 22/12.</p><div class="tk-row" style="margin-top:16px"><span class="tk-lbl">Chủ đề</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{thOpen}}" aria-label="Chủ đề" onClick="{{thTog}}" aria-disabled="{{thDis}}"><span>{{thCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{thIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{thClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Chủ đề"><sc-for list="{{thItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span></div></button></sc-for></div></div></sc-if></div><button class="btn" style="margin-left:auto" onClick="{{reset}}">Đặt lại</button></div></header><section id="m1"><h2>1 · Mục tiêu trong Hành trình viết</h2><p class="tk-sub">Theo 09 M8 §3 HTV-05, «Mục tiêu»; P-M29 Hợp đồng và các chốt 19/12, 20/12; A26 mục 2. Màn nằm ở tab Hành trình viết, mục Mục tiêu trên hàng mục lớn.</p><div class="tk-box tk-app"><div class="tk-top"><div style="flex:1;min-width:260px"><div class="crumb">Soạn thảo · tab Hành trình viết · Mục tiêu</div><h3>Mục tiêu theo kỳ</h3></div><span class="tk-lbl">Tình huống</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{a_sttOpen}}" aria-label="Tình huống" onClick="{{a_sttTog}}" aria-disabled="{{a_sttDis}}"><span>{{a_sttCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{a_sttIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{a_sttClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Tình huống"><sc-for list="{{a_sttItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span><small class="dd-sub">{{o.sub}}</small></div></button></sc-for></div></div></sc-if></div></div><div class="wf" style="height:700px">
+<div class="tbar"><span class="tb-l" aria-hidden="true"><b>L</b><i></i></span><span class="tb-t">Hành trình viết · Mùa gió chướng — Lilikan</span><span class="tb-sp"></span><div class="tb-b" role="group" aria-label="Điều khiển cửa sổ"><button class="tbb" tabindex="-1" aria-label="Ẩn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></button><button class="tbb" tabindex="-1" aria-label="Thu gọn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"/><rect x="2.6" y="4.4" width="5" height="5" rx="1.3"/></svg></button><button class="tbb x" tabindex="-1" aria-label="Đóng"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></button></div></div>
+<div class="app">
+<nav class="nav" aria-label="Điều hướng chính"><div class="logo" role="img" aria-label="Lilikan"><b>L</b><i aria-hidden="true"></i></div><button class="nb" aria-label="Thư viện" title="Thư viện"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M8 4v16M12 4v16M17 5l4 14M2 20h20"/></svg></button><button class="nb" aria-label="Viết" title="Viết" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4"/></svg></button><button class="nb" aria-label="Tìm kiếm" title="Tìm kiếm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z"/></svg></button><span class="spring" aria-hidden="true"></span><button class="nb" aria-label="Cài đặt" title="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg></button></nav>
+<div class="body"><div class="tabs2" role="tablist"><button class="t2" role="tab" aria-selected="false" onClick="{{a_toWrite}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7V3ZM14 3v5h5M10 13h6M10 17h6"/></svg>Cầu Bến Gió</button><button class="t2" role="tab" aria-selected="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h16M4 18h7M17 4v4M11 10v4M14 16v4"/></svg>Hành trình viết</button><button class="t2 add" aria-label="Tab mới">＋</button></div><div class="page"><main class="main jm" aria-label="Hành trình viết"><div class="whd"><div><p class="crumb">Mùa gió chướng › Hành trình viết</p><h1 class="h1">Hành trình viết</h1></div><span class="sp"></span><button class="btn ghost" onClick="{{a_toWrite}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Quay lại vùng viết</button></div><div class="btabs" role="tablist" aria-label="Xem"><sc-for list="{{a_jvItems}}" as="o" hint-placeholder-count="5"><button class="btab" role="tab" aria-selected="{{o.sel}}" onClick="{{o.go}}">{{o.t}}</button></sc-for></div><div class="ltool"><div class="cl2"><span>Phạm vi</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{a_scOpen}}" aria-label="Phạm vi" onClick="{{a_scTog}}" aria-disabled="{{a_scDis}}"><span>{{a_scCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{a_scIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{a_scClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Phạm vi"><sc-for list="{{a_scItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span></div></button></sc-for></div></div></sc-if></div></div><span class="sp"></span><sc-if value="{{a_isGoals}}" hint-placeholder-val="{{ true }}"><button class="btn pri" onClick="{{a_newOpen}}" aria-disabled="{{a_roS}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tạo mục tiêu…</button></sc-if></div><sc-if value="{{a_isRo}}" hint-placeholder-val="{{ false }}"><div class="ban warn" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Kho chỉ đọc. Bạn vẫn xem được mục tiêu và lịch sử chỉ tiêu.</span></div></sc-if><sc-if value="{{a_isRec}}" hint-placeholder-val="{{ false }}"><div class="ban" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01"/></svg><span>Ghi hoạt động đang tắt ở Mùa gió chướng từ 19/12. Mục tiêu theo tiếng, phút, phiên hiện «Tạm dừng do tắt theo dõi» ở những ngày này, không tính là chưa đạt; mục tiêu theo Chương vẫn đếm.</span><button class="btn" onClick="{{a_rdRec}}">Cài đặt › Ghi hoạt động</button></div></sc-if><sc-if value="{{a_isBasic}}" hint-placeholder-val="{{ false }}"><div class="empty"><b>Phiên viết</b><p>Ở mức Cơ bản, hàng mục của Hành trình viết có Phiên, Cột mốc, Tiến độ, Sản lượng (A26 mục 2). Mục tiêu theo kỳ thuộc mức Nâng cao nên không có trong danh sách; mục tiêu đã đặt vẫn giữ trong kho.</p></div></sc-if><sc-if value="{{a_isLoad}}" hint-placeholder-val="{{ false }}"><div aria-busy="true"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></sc-if><sc-if value="{{a_isErr}}" hint-placeholder-val="{{ false }}"><div class="empty"><b>Chưa đọc được mục tiêu.</b><p>Kho đang bận. Thử lại sau giây lát.</p><button class="btn" onClick="{{a_retry}}">Thử lại</button></div></sc-if><sc-if value="{{a_isEmpty}}" hint-placeholder-val="{{ false }}"><div class="empty"><b>Chưa có mục tiêu.</b><p>Đặt một mục tiêu theo ngày, tuần hoặc tháng: tiếng viết thêm, phút viết, số phiên hay số Chương xong nháp. Không đặt cũng không sao; Hành trình viết vẫn ghi phiên và cột mốc.</p><button class="btn pri" onClick="{{a_newOpen}}" aria-disabled="{{a_roS}}">Tạo mục tiêu…</button></div></sc-if><sc-if value="{{a_isNone}}" hint-placeholder-val="{{ false }}"><div class="empty"><b>Phạm vi này chưa có mục tiêu.</b><p>Mục tiêu của Mọi Truyện và của Truyện khác nằm ở Phạm vi Tất cả.</p><button class="btn" onClick="{{a_scAll}}">Xem Tất cả</button></div></sc-if><sc-if value="{{a_isList}}" hint-placeholder-val="{{ true }}"><sc-for list="{{a_grp}}" as="y" hint-placeholder-count="2"><h3 class="gh2">{{y.t}}<small>{{y.n}}</small></h3><div class="gls"><sc-for list="{{y.goals}}" as="g" hint-placeholder-count="2"><article class="gc" data-paused="{{g.pz}}" aria-label="{{g.aria}}"><div class="gch"><div class="gct"><b>{{g.title}}</b><small>{{g.scope}}</small></div><span class="gst" data-k="{{g.stK}}">{{g.st}}</span><sc-if value="{{g.pinned}}" hint-placeholder-val="{{ false }}"><span class="gpin" title="Đã ghim ở Thư viện" aria-label="Đã ghim ở Thư viện"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 4 3v2H6v-2l4-3-1-6ZM12 15v6"/></svg></span></sc-if><span class="sp"></span><sc-if value="{{g.isPz}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{g.resume}}" aria-disabled="{{a_roS}}">Tiếp tục</button></sc-if><sc-if value="{{g.isAct}}" hint-placeholder-val="{{ true }}"><button class="btn" onClick="{{g.chg}}" aria-disabled="{{a_roS}}">Đổi chỉ tiêu…</button></sc-if><span class="mw3"><button class="btn ghost mb" aria-label="{{g.mLbl}}" aria-haspopup="menu" aria-expanded="{{g.open}}" onClick="{{g.tog}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01"/></svg></button><sc-if value="{{g.isOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{a_mClose}}"></div><div class="mn am r" role="menu"><button role="menuitem" onClick="{{g.chg}}" aria-disabled="{{a_roS}}">Đổi chỉ tiêu…</button><button role="menuitem" onClick="{{g.pz2}}" aria-disabled="{{a_roS}}">{{g.pzL}}</button><button role="menuitem" onClick="{{g.pin}}" aria-disabled="{{a_roS}}">{{g.pinL}}</button><hr><button role="menuitem" onClick="{{g.arch}}" aria-disabled="{{a_roS}}">Lưu trữ mục tiêu</button></div></sc-if></span></div><div class="gnow"><span class="gnl">{{g.nowL}}</span><b>{{g.nowV}}</b><span class="gbar" aria-hidden="true"><i style="{{g.barS}}"></i></span><small>{{g.nowNote}}</small></div><div class="gdays" role="list" aria-label="{{g.daysL}}"><sc-for list="{{g.days}}" as="d" hint-placeholder-count="7"><span class="gd" role="listitem" data-k="{{d.k}}" aria-label="{{d.aria}}" title="{{d.aria}}"><small>{{d.l}}</small><b>{{d.v}}</b><em>{{d.s}}</em></span></sc-for></div><sc-if value="{{g.hasPend}}" hint-placeholder-val="{{ false }}"><p class="gpend"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2"/></svg><span>{{g.pend}}</span></p></sc-if><button class="gh3" aria-expanded="{{g.hOpen}}" onClick="{{g.hTog}}">Lịch sử chỉ tiêu<svg viewBox="0 0 12 12" aria-hidden="true" class="chv"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><sc-if value="{{g.hIs}}" hint-placeholder-val="{{ false }}"><ul class="ghist"><sc-for list="{{g.hist}}" as="h" hint-placeholder-count="2"><li><span>{{h.a}}</span><b>{{h.b}}</b></li></sc-for></ul></sc-if></article></sc-for></div></sc-for><div class="glg" aria-label="Chú giải ngày"><span><i class="gd" data-k="ok"></i>Đạt</span><span><i class="gd" data-k="low"></i>Chưa đủ (đã đo)</span><span><i class="gd" data-k="today"></i>Đang tính</span><span><i class="gd" data-k="paused"></i>Tạm dừng</span><span><i class="gd" data-k="offrec"></i>Tạm dừng do tắt theo dõi</span><span><i class="gd" data-k="part"></i>Một phần chưa đo</span><span><i class="gd" data-k="nodata"></i>Chưa có dữ liệu</span></div><sc-if value="{{a_hasArch}}" hint-placeholder-val="{{ false }}"><p class="note3 garc">Đã lưu trữ: {{a_archTxt}} <button class="btn ghost" onClick="{{a_unarch}}">Đưa lại</button></p></sc-if></sc-if></main></div><div class="sb"><span class="si"><i></i>Mọi thay đổi đã lưu</span><span class="si">{{a_sbGoal}}</span></div></div><sc-if value="{{a_hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><span>{{a_toastText}}</span><sc-if value="{{a_toastUndo}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{a_undo}}">Hoàn tác</button></sc-if></div></sc-if><sc-if value="{{a_dNew}}" hint-placeholder-val="{{ false }}"><div class="ov"><div class="dlg2 w" role="dialog" aria-modal="true" aria-labelledby="ng-t"><p class="crumb">Hành trình viết › Mục tiêu</p><h4 id="ng-t">Tạo mục tiêu</h4><div class="frow"><span>Đo theo</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{a_nmOpen}}" aria-label="Đo theo" onClick="{{a_nmTog}}" aria-disabled="{{a_nmDis}}"><span>{{a_nmCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{a_nmIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{a_nmClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Đo theo"><sc-for list="{{a_nmItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span><small class="dd-sub">{{o.sub}}</small></div></button></sc-for></div></div></sc-if></div></div><div class="frow"><span>Mỗi</span><div class="seg" role="radiogroup" aria-label="Kỳ"><sc-for list="{{a_npS}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.sel}}" onClick="{{o.go}}">{{o.t}}</button></sc-for></div></div><div class="frow"><span>Phạm vi</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{a_nsOpen}}" aria-label="Phạm vi mục tiêu" onClick="{{a_nsTog}}" aria-disabled="{{a_nsDis}}"><span>{{a_nsCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{a_nsIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{a_nsClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Phạm vi mục tiêu"><sc-for list="{{a_nsItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span><small class="dd-sub">{{o.sub}}</small></div></button></sc-for></div></div></sc-if></div></div><sc-if value="{{a_nsNote}}" hint-placeholder-val="{{ false }}"><p class="note2">{{a_nsNoteT}}</p></sc-if><label class="fld2">Chỉ tiêu ({{a_nUnitL}})<input type="text" inputMode="numeric" value="{{a_nv}}" onInput="{{a_onNv}}" aria-invalid="{{a_nInv}}"></label><sc-if value="{{a_nErr}}" hint-placeholder-val="{{ false }}"><p class="ferr">Nhập số lớn hơn 0.</p></sc-if><p class="note2">{{a_nPrev}}</p><div class="acts"><button class="btn" onClick="{{a_dlgClose}}">Hủy</button><button class="btn pri" onClick="{{a_newGo}}">Tạo mục tiêu</button></div></div></div></sc-if><sc-if value="{{a_dChg}}" hint-placeholder-val="{{ false }}"><div class="ov"><div class="dlg2 w" role="dialog" aria-modal="true" aria-labelledby="cg-t"><p class="crumb">Mục tiêu › {{a_cTitle}}</p><h4 id="cg-t">Đổi chỉ tiêu</h4><p class="note2">Đang áp: {{a_cCur}}</p><label class="fld2">Chỉ tiêu mới ({{a_cUnitL}})<input type="text" inputMode="numeric" value="{{a_cv}}" onInput="{{a_onCv}}" aria-invalid="{{a_cInv}}"></label><sc-if value="{{a_cErr}}" hint-placeholder-val="{{ false }}"><p class="ferr">Nhập số lớn hơn 0.</p></sc-if><div class="frow"><span>Áp từ</span><div class="seg" role="radiogroup" aria-label="Áp từ"><sc-for list="{{a_cwS}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.sel}}" onClick="{{o.go}}">{{o.t}}</button></sc-for></div></div><sc-if value="{{a_cDate}}" hint-placeholder-val="{{ false }}"><label class="fld2">Ngày (ngày/tháng)<input type="text" value="{{a_cd}}" onInput="{{a_onCd}}" aria-invalid="{{a_cdInv}}" placeholder="dd/mm"></label><sc-if value="{{a_cdErr}}" hint-placeholder-val="{{ false }}"><p class="ferr">{{a_cdErrT}}</p></sc-if></sc-if><sc-if value="{{a_cHasPend}}" hint-placeholder-val="{{ false }}"><div class="ban" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01"/></svg><span>Đang hẹn {{a_cPendT}}. Lưu sẽ thay lịch hẹn này; chỉ giữ một lần đổi đang chờ.</span></div></sc-if><div class="pv2" aria-label="Xem trước"><sc-for list="{{a_cPv}}" as="r" hint-placeholder-count="2"><div class="pvr"><b data-k="{{r.k}}">{{r.l}}</b><span>{{r.t}}</span></div></sc-for></div><div class="acts"><button class="btn" onClick="{{a_dlgClose}}">Hủy</button><button class="btn pri" onClick="{{a_chgGo}}">Lưu chỉ tiêu</button></div></div></div></sc-if><sc-if value="{{a_dRead}}" hint-placeholder-val="{{ false }}"><div class="ov"><div class="dlg2" role="dialog" aria-modal="true" aria-labelledby="rd-t"><p class="crumb">{{a_rdCrumb}}</p><h4 id="rd-t">{{a_rdTitle}}</h4><p>{{a_rdBody}}</p><div class="acts"><button class="btn" onClick="{{a_dlgClose}}">Quay lại</button></div></div></div></sc-if></div></div></div><p class="tk-note">Thẻ mục tiêu xếp theo kỳ; mỗi thẻ luôn ghi chỉ tiêu, đơn vị và kỳ. Ô ngày: nền đậm là đạt, viền nhấn là kỳ đang tính, gạch chéo là tạm dừng, viền đứt là chưa đo hoặc chưa có dữ liệu. Thử: Tạo mục tiêu… (đổi Đo theo, chọn Quyển); Đổi chỉ tiêu… với Hôm nay, Ngày khác (gõ 01/12 để thấy lỗi) hoặc ở mục theo tuần để thấy chỉ tiêu tính theo tỷ lệ; ⋯ › Tạm dừng rồi Tiếp tục; Tình huống «Đã tắt ghi hoạt động».</p></section><section id="m2"><h2>2 · Ô ngày và cách đo</h2><p class="tk-sub">Mỗi ô là một ngày (mục tiêu ngày) hoặc một kỳ (tuần, tháng). Bảy cách hiện; bốn cách cuối không tính là chưa đạt.</p><h3>Ô ngày</h3><table class="tb"><thead><tr><th scope="col">Ô ngày</th><th scope="col">Khi nào</th><th scope="col">Chữ trên ô</th><th scope="col">Tính vào kỳ</th></tr></thead><tbody><tr><td>Đạt</td><td>Đã đo, số ≥ chỉ tiêu của ngày hoặc kỳ</td><td>912 / 800</td><td>Có</td></tr><tr><td>Chưa đủ</td><td>Đã đo, số < chỉ tiêu (gồm 0 đã đo)</td><td>410 / 800 · 0 / 800</td><td>Có; vẽ trung tính, không đỏ</td></tr><tr><td>Đang tính</td><td>Ngày hoặc kỳ hiện tại</td><td>320 / 800</td><td>Có, chưa chốt</td></tr><tr><td>Tạm dừng</td><td>Đoạn chỉ tiêu có paused = 1</td><td>— · tạm dừng</td><td>Không; chỉ tiêu kỳ tính theo ngày không tạm dừng</td></tr><tr><td>Tạm dừng do tắt theo dõi</td><td>Ngày có quãng tắt ghi ở phạm vi mục tiêu hoặc phạm vi cha; chỉ với tiếng, phút, phiên</td><td>— · tạm dừng do tắt theo dõi</td><td>Không</td></tr><tr><td>Một phần chưa đo</td><td>Quãng tắt ghi ở phạm vi con (Quyển trong Truyện, Truyện trong Mọi Truyện)</td><td>655 đã đo</td><td>Không tính là chưa đạt</td></tr><tr><td>Chưa có dữ liệu</td><td>Phút: tổng phiên của ngày rỗng</td><td>—</td><td>Không; khác 0</td></tr></tbody></table><h3>Đo theo</h3><table class="tb"><thead><tr><th scope="col">Đo theo</th><th scope="col">Nguồn</th><th scope="col">Phạm vi nhận</th><th scope="col">Ghi chú</th></tr></thead><tbody><tr><td>Tiếng viết thêm</td><td>Tổng tiếng thêm theo ngày của từng quãng (N6)</td><td>Mọi Truyện, một Truyện</td><td>Không gồm số chữ hiện có trong Chương</td></tr><tr><td>Phút viết tích cực</td><td>Tổng phiên đã chốt theo (phiên, ngày) cộng ghi tay cùng ngày, cùng phạm vi</td><td>Mọi Truyện, một Truyện</td><td>Ghi tay gắn Quyển cộng vào Truyện chứa Quyển</td></tr><tr><td>Phiên viết</td><td>Phiên viết đã khép, theo ngày bắt đầu</td><td>Mọi Truyện, một Truyện</td><td>Phiên qua nửa đêm đếm một lần</td></tr><tr><td>Chương xong nháp</td><td>Mốc Xong nháp chưa thu hồi, lần sớm nhất trong kỳ; mỗi Chương một lần, gộp mọi ngôn ngữ</td><td>Mọi Truyện, một Truyện, một Quyển</td><td>Không phụ thuộc ghi hoạt động; ngày theo múi giờ máy lúc đọc</td></tr></tbody></table></section><section id="m3"><h2>3 · Đặc tả màn</h2><p class="tk-sub">Chín phần theo thiet-ke-man §8.2; bảng đối chiếu dữ liệu ngay dưới.</p><div class="tk-spec"><dl><dt>1 · Màn</dt><dd>Mục tiêu theo kỳ: mục Mục tiêu trên hàng mục của tab Hành trình viết (A26 mục 2). Phạm vi Tất cả, một Truyện (gồm Quyển của Truyện). Mức Nâng cao (HTV-05).</dd><dt>2 · Lối vào, lối ra</dt><dd>Bảng ở mục 5. Lối ra: Quay lại vùng viết hoặc Esc ở gốc trang về nút gọi; hộp đóng trả focus về nút đã mở.</dd><dt>3 · Bố cục</dt><dd>Dòng vị trí, tiêu đề, Quay lại; hàng mục lớn Phiên, Cột mốc, Mục tiêu, Tiến độ, Sản lượng; hàng Phạm vi, Tạo mục tiêu…; thẻ mục tiêu nhóm Theo ngày, Theo tuần, Theo tháng; chú giải ô ngày; thanh trạng thái có số hôm nay của mục tiêu ngày đã ghim. Hộp Tạo mục tiêu và Đổi chỉ tiêu là cửa sổ vừa (A11).</dd><dt>4 · Thành phần tái dùng</dt><dd>Tab Soạn thảo, dropdown và nút đoạn A12, menu ⋯, cửa sổ vừa A11, trường và lỗi nhập A3, khối Trống, dải cảnh báo, toast có Hoàn tác. Mới: thẻ mục tiêu theo kỳ và ô ngày (đăng ký tra cứu §D).</dd><dt>5 · Bảng tương tác</dt><dd>Mục 6.</dd><dt>6 · Phím mới</dt><dd>Không có phím mới. Hộp: Enter lưu khi focus ở nút chính, Esc đóng (chờ bộ gõ chốt).</dd><dt>7 · Trạng thái</dt><dd>Ô Tình huống: Bình thường, Chưa có mục tiêu, Đang tải, Lỗi đọc, Kho chỉ đọc, Đã tắt ghi hoạt động, Nhiều mục tiêu, Mức Cơ bản; lọc Phạm vi Đêm trăng cho trạng thái lọc trống. Năm chủ đề theo ô Chủ đề.</dd><dt>8 · Chỉ số</dt><dd>Mục 7: mở 2 thao tác từ vùng viết, tạo mục tiêu 4, đổi chỉ tiêu 3.</dd><dt>9 · Đối chiếu dữ liệu</dt><dd>Bảng «Dữ liệu» ở trên.</dd></dl></div><h3>Dữ liệu</h3><table class="tb"><thead><tr><th scope="col">Trên màn</th><th scope="col">Trường, nguồn</th><th scope="col">Ghi chú</th></tr></thead><tbody><tr><td>Đo theo</td><td>journey_goals.measure (words, minutes, sessions, chapters)</td><td>—</td></tr><tr><td>Mỗi ngày / tuần / tháng</td><td>journey_goals.period_kind (day, week, month)</td><td>custom không hiện; ca dùng trả input.invalid</td></tr><tr><td>Phạm vi</td><td>journey_goals.scope_kind (all, story, volume), scope_id</td><td>volume chỉ với chapters</td></tr><tr><td>Chỉ tiêu, Lịch sử chỉ tiêu</td><td>journey_goal_periods (period_no, start_day, end_day, target)</td><td>Mỗi dòng một đoạn chỉ tiêu</td></tr><tr><td>Đã hẹn … từ …</td><td>Đoạn chờ: start_day là ngày hẹn, khoảng ngày rỗng</td><td>Tối đa một đoạn chờ</td></tr><tr><td>Tạm dừng từ …, Tiếp tục</td><td>journey_goals.state = paused cùng đoạn paused = 1</td><td>Đổi cùng giao dịch</td></tr><tr><td>Lưu trữ mục tiêu</td><td>journey_goals.state = archived</td><td>Cần chốt: done dùng khi nào</td></tr><tr><td>Ghim lên Thư viện</td><td>journey_pins (pin_kind = goal)</td><td>—</td></tr><tr><td>Tạm dừng do tắt theo dõi, Một phần chưa đo</td><td>act_unmeasured (reason_code = recording_off) của phạm vi, phạm vi cha, phạm vi con</td><td>Quãng đang mở đọc last_seen_utc_ms</td></tr><tr><td>Số trên ô ngày</td><td>Theo bảng «Đo theo» ở trên</td><td>—</td></tr><tr><td>Ngày hiệu lực không hợp lệ</td><td>input.invalid (trước start_day của đoạn đang áp)</td><td>«Chọn từ 13/12 trở đi…»</td></tr><tr><td>Ngày đã ghi khi đồng hồ lùi</td><td>conflict.state (journey_goals.last_written_day)</td><td>«Ngày này đã có lần ghi chỉ tiêu. Chọn từ 23/12.»</td></tr><tr><td>Lệnh đọc, tạo, đổi, tạm dừng, tiếp tục, lưu trữ</td><td>—</td><td>Cần chốt: chưa có tên lệnh ở lenh_nen_v0</td></tr></tbody></table></section><section id="m4"><h2>4 · Nguyên tắc</h2><p class="tk-sub">Tám nguyên tắc cho mục tiêu theo kỳ.</p><div class="tk-rules"><div class="tk-rule"><b>Luôn ghi kỳ và đơn vị</b>Mỗi thẻ ghi đủ «800 tiếng mỗi ngày»; hai mục tiêu khác kỳ hoặc khác đơn vị không gộp số, không chung một thanh.</div><div class="tk-rule"><b>Tạm dừng không phải trượt</b>Tạm dừng, tạm dừng do tắt theo dõi, một phần chưa đo và chưa có dữ liệu vẽ trung tính, không màu lỗi, không vào số ngày chưa đạt.</div><div class="tk-rule"><b>0 khác chưa đo</b>0 là đã đo mà không có; «—» kèm lý do là chưa đo hay chưa có dữ liệu (như A26 «Đọc số kèm độ phủ»).</div><div class="tk-rule"><b>Đổi không viết lại quá khứ</b>Ngày trước mốc đổi giữ chỉ tiêu cũ; mặc định áp từ đầu kỳ kế tiếp; kỳ bị cắt chia chỉ tiêu theo số ngày, làm tròn lên.</div><div class="tk-rule"><b>Một lần hẹn</b>Chỉ giữ một lần đổi đang chờ; đổi lần nữa thay lịch hẹn và hộp nói trước điều đó.</div><div class="tk-rule"><b>Tiếp tục do tác giả</b>Tạm dừng chỉ kết thúc khi bấm Tiếp tục; chỉ tiêu đã hẹn áp từ ngày muộn hơn giữa ngày hẹn và ngày tiếp tục.</div><div class="tk-rule"><b>Không lựa chọn cụt</b>Không có kỳ tùy chọn; chọn Quyển thì Đo theo tự về Chương, đổi khỏi Chương thì phạm vi về Truyện, kèm một dòng giải thích.</div><div class="tk-rule"><b>Mục tiêu không bắt buộc</b>Không nhắc khi chưa đặt, không thông báo khi chưa đạt; số hôm nay chỉ hiện ở thanh trạng thái khi có mục tiêu ngày đã ghim.</div></div></section><section id="m5"><h2>5 · Lối vào và số thao tác</h2><p class="tk-sub">Một lần bấm hoặc phím là một thao tác; tính từ vùng viết.</p><table class="tb c3"><thead><tr><th scope="col">Lối vào</th><th scope="col">Đường đi, cách hiện</th><th scope="col">Thao tác</th></tr></thead><tbody><tr><td>Từ vùng viết</td><td>Thêm công cụ › Hành trình viết (tab), mục Mục tiêu</td><td>3 (2 khi tab đã mở)</td></tr><tr><td>Bảng lệnh</td><td>Ctrl+Shift+P › «Mục tiêu» › Enter: mở tab Hành trình viết ở mục Mục tiêu</td><td>2</td></tr><tr><td>Thanh trạng thái</td><td>Bấm số hôm nay của mục tiêu đã ghim</td><td>1</td></tr><tr><td>Thư viện</td><td>Thẻ mục tiêu đã ghim ở Thư viện, Truyện, Quyển: mở tab với đúng phạm vi</td><td>1</td></tr><tr><td>Tạo nhanh từ Chương</td><td>⋯ tài liệu › Mục tiêu viết… (F25): tiếng mỗi ngày cho cả Truyện; mở ở đây để đổi</td><td>2</td></tr><tr><td>Tạo mục tiêu</td><td>Tạo mục tiêu… › Đo theo, Mỗi, Phạm vi, Chỉ tiêu › Tạo mục tiêu</td><td>4 khi giữ mặc định Đo theo, Phạm vi</td></tr><tr><td>Đổi chỉ tiêu</td><td>Đổi chỉ tiêu… trên thẻ › gõ số › Lưu chỉ tiêu</td><td>3</td></tr><tr><td>Tạm dừng, Tiếp tục</td><td>⋯ › Tạm dừng; Tiếp tục ngay trên thẻ</td><td>2 · 1</td></tr></tbody></table><h3>Luồng ghép vào A0</h3><table class="tb c7"><thead><tr><th scope="col">Việc</th><th scope="col">Thiết kế đã có</th><th scope="col">Lối vào từ A0</th><th scope="col">Hiện ở đâu</th><th scope="col">Thao tác</th><th scope="col">Lối ra, focus</th><th scope="col">Chỗ lệch</th></tr></thead><tbody><tr><td>Mục Mục tiêu</td><td>A27 mục 1</td><td>Tab Hành trình viết › hàng mục</td><td>Tab Soạn thảo</td><td>1 từ tab</td><td>Quay lại vùng viết</td><td>A26 mục 2 chưa có Mục tiêu trên hàng mục; thêm khi ghép</td></tr><tr><td>Số hôm nay</td><td>A27 mục 1 (thanh trạng thái)</td><td>Thanh trạng thái › mục Mục tiêu (stGoal, đã có ở A0, mặc định tắt)</td><td>Thanh trạng thái</td><td>1</td><td>Về vùng viết</td><td>A0 hiện «Mục tiêu» tĩnh; nối với mục tiêu ngày đã ghim</td></tr><tr><td>Mục tiêu viết (F25)</td><td>A26 mục 2</td><td>⋯ tài liệu › Mục tiêu viết…</td><td>Cửa sổ vừa</td><td>2</td><td>Về ⋯</td><td>Bỏ «Chương này» theo quyết định 22/12 (P-T21 mục 8)</td></tr><tr><td>Thẻ ghim ở Thư viện</td><td>09 M8 §2</td><td>Thư viện, Truyện, Quyển</td><td>Khối tóm tắt</td><td>1</td><td>Tab giữ phạm vi</td><td>Chưa vẽ thẻ ghim; dùng thẻ tóm tắt Hành trình viết của A26</td></tr></tbody></table></section><section id="m6"><h2>6 · Bảng tương tác</h2><p class="tk-sub">Theo thiet-ke-man §5.</p><table class="tb c6"><thead><tr><th scope="col">Phần tử</th><th scope="col">Chuột: bấm · nhấp đôi · chuột phải · kéo</th><th scope="col">Rê chuột, focus</th><th scope="col">Bàn phím</th><th scope="col">Phản hồi</th><th scope="col">Hoàn tác</th></tr></thead><tbody><tr><td>Hàng mục (Phiên … Sản lượng)</td><td>bấm chuyển mục · — · — · —</td><td>nền nhạt khi rê; mục đang mở gạch accent</td><td>←→ giữa các mục, Enter</td><td>Mở mục; Phạm vi giữ nguyên</td><td>—</td></tr><tr><td>Tạo mục tiêu…</td><td>bấm mở hộp · — · — · —</td><td>viền focus</td><td>Enter, Space</td><td>Hộp mở, focus Đo theo</td><td>—</td></tr><tr><td>Đo theo, Phạm vi (dropdown)</td><td>bấm mở danh sách · — · — · —</td><td>mục đang chọn tô nền</td><td>↑↓ chọn, Enter, Esc</td><td>Chọn Quyển: Đo theo về Chương kèm dòng giải thích</td><td>—</td></tr><tr><td>Mỗi (nút đoạn)</td><td>bấm chọn · — · — · —</td><td>viền focus</td><td>←→</td><td>Dòng xem trước đổi</td><td>—</td></tr><tr><td>Chỉ tiêu (ô số)</td><td>bấm vào ô · — · — · —</td><td>viền focus</td><td>gõ số</td><td>Lỗi tại ô khi trống hoặc 0</td><td>—</td></tr><tr><td>Tạo mục tiêu (nút chính)</td><td>bấm · — · — · —</td><td>viền focus</td><td>Enter</td><td>Thẻ mới ở nhóm kỳ; toast</td><td>Hoàn tác ở toast</td></tr><tr><td>Thẻ mục tiêu</td><td>— · — · chuột phải mở menu ⋯ · —</td><td>không ẩn nút nào</td><td>Tab qua nút của thẻ; Shift+F10 menu</td><td>—</td><td>—</td></tr><tr><td>Đổi chỉ tiêu…</td><td>bấm mở hộp · — · — · —</td><td>viền focus</td><td>Enter</td><td>Hộp mở, focus Chỉ tiêu mới</td><td>—</td></tr><tr><td>Áp từ (nút đoạn)</td><td>bấm chọn · — · — · —</td><td>viền focus</td><td>←→</td><td>Xem trước Giữ, Đổi, Tính, Hẹn đổi theo</td><td>—</td></tr><tr><td>Ngày (ô chữ)</td><td>bấm vào ô · — · — · —</td><td>viền focus</td><td>gõ ngày/tháng</td><td>Lỗi tại ô: sai dạng, trước đoạn đang áp</td><td>—</td></tr><tr><td>Lưu chỉ tiêu</td><td>bấm · — · — · —</td><td>viền focus</td><td>Enter</td><td>Thẻ đổi số hoặc hiện «Đã hẹn …»; toast</td><td>Hoàn tác ở toast</td></tr><tr><td>⋯ của thẻ</td><td>bấm mở menu · — · — · —</td><td>viền focus</td><td>Enter, ↑↓, Esc</td><td>Đổi chỉ tiêu…, Tạm dừng / Tiếp tục, Ghim, Lưu trữ</td><td>—</td></tr><tr><td>Tạm dừng / Tiếp tục</td><td>bấm · — · — · —</td><td>viền focus</td><td>Enter</td><td>Ô hôm nay thành Tạm dừng; nhãn trạng thái đổi; toast</td><td>Hoàn tác ở toast</td></tr><tr><td>Ghim lên Thư viện</td><td>bấm · — · — · —</td><td>viền focus</td><td>Enter</td><td>Dấu ghim trên thẻ; thanh trạng thái đổi</td><td>Hoàn tác ở toast</td></tr><tr><td>Lưu trữ mục tiêu</td><td>bấm · — · — · —</td><td>viền focus</td><td>Enter</td><td>Thẻ rời danh sách, dòng «Đã lưu trữ» có Đưa lại</td><td>Hoàn tác ở toast; Đưa lại</td></tr><tr><td>Ô ngày</td><td>— · — · — · —</td><td>chú thích nêu số, chỉ tiêu và trạng thái</td><td>đọc theo nhãn ô</td><td>—</td><td>—</td></tr><tr><td>Lịch sử chỉ tiêu</td><td>bấm mở, đóng · — · — · —</td><td>viền focus</td><td>Enter, Space</td><td>Danh sách đoạn chỉ tiêu</td><td>—</td></tr></tbody></table></section><section id="m7"><h2>7 · Số đo, ca kiểm và phần còn chờ chốt</h2><p class="tk-sub">Đếm ở 1440 × 900 theo F4, ước trên bản thử; đo lại khi ghép A0.</p><h3>Số đo</h3><table class="tb c3"><thead><tr><th scope="col">Màn</th><th scope="col">Điều khiển · ký tự</th><th scope="col">Mức</th></tr></thead><tbody><tr><td>Mục tiêu · ba thẻ</td><td>24 · khoảng 1.150</td><td>Thoáng</td></tr><tr><td>Mục tiêu · Nhiều mục tiêu (8 thẻ, phần trong khung nhìn)</td><td>36 · khoảng 1.190</td><td>Thoáng</td></tr><tr><td>Hộp Tạo mục tiêu</td><td>9 · khoảng 230</td><td>Thoáng</td></tr><tr><td>Hộp Đổi chỉ tiêu (tuần, ngày khác)</td><td>9 · khoảng 420</td><td>Thoáng</td></tr></tbody></table><h3>Ca kiểm</h3><table class="tb c3"><thead><tr><th scope="col">Ca kiểm</th><th scope="col">Cách thử</th><th scope="col">Đúng khi</th></tr></thead><tbody><tr><td>Đổi từ đầu kỳ kế tiếp</td><td>Mục 1 · 800 tiếng › Đổi chỉ tiêu… › 1.000 › Lưu</td><td>Thẻ hiện «Đã hẹn 1.000 tiếng mỗi ngày từ 23/12»; hôm nay vẫn / 800</td></tr><tr><td>Đổi từ hôm nay</td><td>Áp từ Hôm nay</td><td>Ô 22/12 thành / 1.000; lịch sử có hai đoạn; ngày trước giữ 800</td></tr><tr><td>Ngày trước đoạn đang áp</td><td>Ngày khác › 01/12</td><td>«Chọn từ 13/12 trở đi…»; không lưu</td></tr><tr><td>Chỉ tiêu theo tỷ lệ</td><td>Mục theo tuần (2 Chương) › Đổi chỉ tiêu… › 3 › Ngày khác 24/12</td><td>Xem trước: 2 × 3/7 + 3 × 4/7 = 3 Chương (làm tròn lên)</td></tr><tr><td>Một lần hẹn</td><td>Đổi hai lần, cả hai sau hôm nay</td><td>Lần hai có dải «Đang hẹn … Lưu sẽ thay lịch hẹn này»; chỉ một dòng hẹn</td></tr><tr><td>Tạm dừng không phải trượt</td><td>⋯ › Tạm dừng</td><td>Ô hôm nay gạch chéo, không màu lỗi; nhãn «Tạm dừng từ 22/12»</td></tr><tr><td>Tiếp tục với lịch hẹn</td><td>Mục 120 phút (đang tạm dừng) › Đổi chỉ tiêu… 150 › Lưu › Tiếp tục</td><td>Toast nêu chỉ tiêu áp từ ngày muộn hơn</td></tr><tr><td>Tắt ghi hoạt động</td><td>Tình huống «Đã tắt ghi hoạt động»</td><td>19–22/12 của mục tiêu tiếng: Tạm dừng do tắt theo dõi; mục tiêu Chương vẫn có số</td></tr><tr><td>Quyển chỉ đo theo Chương</td><td>Tạo mục tiêu… › Phạm vi Quyển 2</td><td>Đo theo về Chương xong nháp, có dòng giải thích</td></tr><tr><td>Tách theo kỳ, đơn vị</td><td>Tình huống «Nhiều mục tiêu»</td><td>Ba nhóm Theo ngày, tuần, tháng; mỗi thẻ ghi đơn vị riêng</td></tr><tr><td>Kho chỉ đọc</td><td>Tình huống «Kho chỉ đọc»</td><td>Nút tạo, đổi, menu mờ; thẻ và lịch sử vẫn xem được</td></tr></tbody></table><h3>Còn chờ chốt</h3><ul class="pl"><li><span class="q">Cần chốt</span> Tên lệnh đọc và ghi mục tiêu (danh sách, tạo, đổi chỉ tiêu, tạm dừng, tiếp tục, lưu trữ, ghim) chưa có trong lenh_nen_v0.</li><li><span class="q">Cần chốt</span> Tạo mục tiêu tuần, tháng giữa kỳ: kỳ đầu tính đủ hay theo tỷ lệ số ngày còn lại.</li><li><span class="q">Cần chốt</span> state = done dùng khi nào (chưa có mục tiêu theo mốc ngày ở v0); bản thử chỉ dùng Lưu trữ (archived).</li><li><span class="q">Cần chốt</span> Bỏ lịch hẹn đang chờ mà không đặt lịch mới: có cho không.</li><li><span class="q">Cần chốt</span> Thẻ mục tiêu ghim ở Thư viện: hình thẻ (dùng thẻ tóm tắt Hành trình viết của A26 khi ghép).</li></ul></section></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const TV = {"light": "--bg:#F3F5F2;--bg2:#E9EEE9;--surface:#FFFFFF;--paper:#FFFFFF;--desk:#EEF1EC;--ink:#20302A;--ink2:#3A4A42;--muted:#58655E;--line:rgba(32,48,42,.16);--line2:rgba(32,48,42,.09);--ctl:#77857D;--accent:#325F4B;--onaccent:#FFFFFF;--sel:#E3EAE4;--accentBg:#DCE8DF;--btn:#233D32;--onbtn:#FFFFFF;--rail:#233D32;--railInk:rgba(235,242,230,.82);--railHover:rgba(235,242,230,.1);--railOn:rgba(210,231,201,.22);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.09);--logoLine:rgba(255,255,255,.2);--warn:#8F5409;--warnBg:#FBF1DC;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:rgba(32,48,42,.14);--shadow:rgba(30,45,38,.12);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "giay": "--bg:#F4EFE3;--bg2:#EFE9DB;--surface:#FFFAEE;--paper:#FFFAEE;--desk:#F1EBDD;--ink:#2C332A;--ink2:#3D453A;--muted:#5C6558;--line:rgba(44,51,42,.16);--line2:rgba(44,51,42,.09);--ctl:#7A8274;--accent:#3C624F;--onaccent:#FFFFFF;--sel:#E6E2D0;--accentBg:#DCE6DD;--btn:#233D32;--onbtn:#FFFFFF;--rail:#233D32;--railInk:rgba(235,242,230,.82);--railHover:rgba(235,242,230,.1);--railOn:rgba(210,231,201,.22);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.09);--logoLine:rgba(255,255,255,.2);--warn:#8F5409;--warnBg:#F8EDD3;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:rgba(44,51,42,.16);--shadow:rgba(46,60,44,.1);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "nga": "--bg:#FAF8F0;--bg2:#F2F4EC;--surface:#FFFCF4;--paper:#FFFCF4;--desk:#F6F5EC;--ink:#26382C;--ink2:#3D4F43;--muted:#5F6F62;--line:rgba(50,74,57,.15);--line2:rgba(50,74,57,.09);--ctl:#7A887D;--accent:#3E6B56;--onaccent:#FFFFFF;--sel:#E9EEE5;--accentBg:#E0EBE2;--btn:#233D32;--onbtn:#FFFFFF;--rail:#233D32;--railInk:rgba(236,242,229,.8);--railHover:rgba(236,242,229,.1);--railOn:rgba(210,231,201,.2);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.09);--logoLine:rgba(255,255,255,.2);--warn:#8F5409;--warnBg:#F8EDD3;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:rgba(159,180,152,.45);--shadow:rgba(46,60,44,.085);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "dongco": "--bg:#EEF2E8;--bg2:#E4EEE3;--surface:#FCFAF4;--paper:#FCFAF4;--desk:#E9EFE4;--ink:#24312B;--ink2:#3A4A41;--muted:#56655C;--line:rgba(36,49,43,.15);--line2:rgba(36,49,43,.09);--ctl:#76857B;--accent:#3E6B56;--onaccent:#FFFFFF;--sel:#DAE8DD;--accentBg:#D3E5D8;--btn:#24312B;--onbtn:#FFFFFF;--rail:#F7F5EE;--railInk:#56655C;--railHover:rgba(36,49,43,.07);--railOn:#3E6B56;--railOnInk:#FFFFFF;--logoBg:#3E6B56;--logoLine:rgba(36,49,43,.15);--warn:#8F5409;--warnBg:#F8EDD3;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:#D9E0D3;--shadow:rgba(46,60,44,.09);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "dark": "--bg:#19231F;--bg2:#141C18;--surface:#232F28;--paper:#232F28;--desk:#1C2622;--ink:#E7EFE8;--ink2:#CBD6CE;--muted:#A9B8AD;--line:rgba(235,245,234,.16);--line2:rgba(235,245,234,.09);--ctl:#8C9C92;--accent:#ABD2B8;--onaccent:#12231C;--sel:#2D4034;--accentBg:#28402F;--btn:#ABD2B8;--onbtn:#12231C;--rail:#12231C;--railInk:rgba(231,239,232,.8);--railHover:rgba(231,239,232,.08);--railOn:rgba(171,210,184,.2);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.07);--logoLine:rgba(255,255,255,.18);--warn:#E8C27A;--warnBg:#3A3020;--err:#F09A8A;--errText:#F4B3A6;--errBg:#3A2420;--focus:#8DB8FF;--halo:#19231F;--pborder:rgba(235,245,234,.12);--shadow:rgba(0,0,0,.35);--hiCur:#B8913A;--hi:#5A4A22;--marginLine:rgba(240,154,138,.32)"};
+    const TH = [['light', 'Sáng'], ['giay', 'Giấy ấm'], ['nga', 'Ngà'], ['dongco', 'Đồng cỏ'], ['dark', 'Tối']];
+    const IC = {"ch": "M12 3 3 8l9 5 9-5-9-5ZM3 13l9 5 9-5", "book": "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11", "story": "M4 5h6v15H4zM10 5h5v15h-5zM15.5 6l4 1-3.4 13.4-4-1", "doc": "M7 3h7l5 5v13H7V3ZM14 3v5h5M10 13h6M10 17h6", "wiki": "M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM5 20a7 7 0 0 1 14 0", "ver": "M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 9a9 9 0 0 1-9 9", "tl": "M4 6h10M4 12h16M4 18h7M17 4v4M11 10v4M14 16v4", "scene": "M4 5h16v14H4zM4 9h16M8 5v4M12 5v4M16 5v4", "idea": "M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z", "img": "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9.5h.01", "tag": "M3 12V4h8l10 10-8 8L3 12ZM7.5 8h.01", "note": "M5 4h14v12l-4 4H5V4ZM15 20v-4h4M9 9h6M9 13h4", "more": "M6 12h.01M12 12h.01M18 12h.01", "pen": "m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4", "plus": "M12 5v14M5 12h14", "back": "M19 12H5M11 6l-6 6 6 6", "search": "M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z", "arch": "M3 5h18v4H3zM5 9v10h14V9M10 13h4", "restore": "M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4", "trash": "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3", "grip": "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01", "up": "M12 19V5M6 11l6-6 6 6", "down": "M12 5v14M6 13l6 6 6-6", "move": "M5 12h14M13 6l6 6-6 6", "filter": "M4 6h16M7 12h10M10 18h4", "grid": "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", "list": "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01", "upload": "M12 16V4M7 9l5-5 5 5M4 16v4h16v-4", "folder": "M3 6h6l2 2h10v11H3z", "x": "M6 6l12 12M18 6 6 18", "chev": "M9 6l6 6-6 6", "lock": "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3", "warn": "M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01", "export": "M12 4v12M7 11l5 5 5-5M4 20h16"};
+    const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+    const pre = (p, o) => { const r = {}; for (const k in o) r[p + k] = o[k]; return r; };
+    const mkT = (k) => (p) => this.setState({ [k]: Object.assign({}, (this.state || {})[k] || {}, p) });
+    const mkToast = (k) => (text, undo, arch) => {
+      clearTimeout(this['_t' + k]);
+      this['_t' + k] = setTimeout(() => { const s = Object.assign({}, (this.state || {})[k] || {}); s.toast = null; this.setState({ [k]: s }); }, 8000);
+      return { toast: { text, undo: undo || null, arch: !!arch } };
+    };
+    const toastVals = (s, T) => ({
+      hasToast: !!s.toast, toastText: s.toast ? s.toast.text : '', toastUndo: !!(s.toast && s.toast.undo), toastArch: !!(s.toast && s.toast.arch),
+      undo: () => { if (!s.toast || !s.toast.undo) return; const u = Object.assign({}, s.toast.undo); const b = u.back || 'Đã hoàn tác.'; delete u.back; T(Object.assign(u, { toast: { text: b } })); },
+    });
+    const mkdd = (S, Tn) => (key, list, cur, setFn, opts) => {
+      opts = opts || {};
+      const open = S.open === key;
+      const q = fold(S[key + 'Q'] || '');
+      const vis = list.filter((x) => !q || fold(x[1]).indexOf(q) >= 0);
+      const o = {};
+      o[key + 'Open'] = open ? 'true' : 'false';
+      o[key + 'IsOpen'] = open;
+      o[key + 'Dis'] = opts.dis ? 'true' : 'false';
+      o[key + 'Tog'] = () => { if (opts.dis) return; Tn({ open: open ? '' : key, [key + 'Q']: '' }); };
+      o[key + 'Close'] = () => Tn({ open: '' });
+      o[key + 'Q'] = (e) => Tn({ [key + 'Q']: e.target.value });
+      o[key + 'None'] = vis.length === 0;
+      o[key + 'Cur'] = (opts.pre || '') + (list.find((x) => x[0] === cur) || list[0])[1];
+      o[key + 'Items'] = vis.map((x) => ({ t: x[1], sub: x[2] || '', sel: x[0] === cur ? 'true' : 'false', go: () => Tn(Object.assign({ open: '' }, setFn(x[0]) || {})) }));
+      return o;
+    };
+    const segv = (list, cur, set) => list.map((x) => ({ t: x[1], sel: x[0] === cur ? 'true' : 'false', go: () => set(x[0]) }));
+    const groups = (src, op, T) => src.map((g) => { const k = g[1]; const o = !!op[k]; return { t: g[1], n: String(g[2].length), icD: IC[g[0]] || IC.doc, items: g[2], open: o ? 'true' : 'false', isOpen: o, tog: () => T({ gopen: Object.assign({}, op, { [k]: !o }) }) }; });
+
+    // ================= A27 · Mục tiêu theo kỳ (bản thử) =================
+    const S_a = (() => {
+      const s = st.a || {}; const T = mkT('a'); const toast = mkToast('a'); const ddA = mkdd(s, T);
+      const stt = s.stt || 'ok', ro = stt === 'ro', rec = stt === 'rec', basic = stt === 'basic', many = stt === 'many';
+      const Y = 2026, TODAY = new Date(Y, 11, 22);
+      const D = (d, m) => new Date(m === 1 ? Y + 1 : Y, m - 1, d);
+      const f2 = (n) => (n < 10 ? '0' : '') + n;
+      const dl = (x) => f2(x.getDate()) + '/' + f2(x.getMonth() + 1);
+      const add = (x, n) => new Date(x.getFullYear(), x.getMonth(), x.getDate() + n);
+      const dayN = (x) => Math.round((x - new Date(Y, 0, 1)) / 864e5);
+      const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      const U = { words: 'tiếng', minutes: 'phút', sessions: 'phiên', chapters: 'Chương' };
+      const ML = { words: 'Tiếng viết thêm', minutes: 'Phút viết tích cực', sessions: 'Phiên viết', chapters: 'Chương xong nháp' };
+      const PER = { day: 'ngày', week: 'tuần', month: 'tháng' };
+      const SC = { all: 'Mọi Truyện', mgc: 'Mùa gió chướng', q1: 'Quyển 1 · Mùa nước nổi', q2: 'Quyển 2 · Gió chướng', dem: 'Đêm trăng' };
+      const inMgc = (k) => k === 'mgc' || k === 'q1' || k === 'q2';
+      const weekStart = (x) => add(x, -((x.getDay() + 6) % 7));
+      const nextStart = (p) => (p === 'day' ? add(TODAY, 1) : p === 'week' ? add(weekStart(TODAY), 7) : new Date(Y, TODAY.getMonth() + 1, 1));
+      const title = (g, t) => fmt(t) + ' ' + U[g.m] + ' mỗi ' + PER[g.p];
+      // dữ liệu mẫu (không phải hợp đồng)
+      const G0 = [
+        { id: 'g1', m: 'words', p: 'day', sc: 'mgc', t: 800, since: D(13, 12), pin: true,
+          days: [['16/12', 912, 'ok'], ['17/12', 410, 'low'], ['18/12', 0, 'low'], ['19/12', 834, 'ok'], ['20/12', 655, 'part'], ['21/12', 560, 'low'], ['22/12', 320, 'today']],
+          hist: [['01–04/12', '500 tiếng mỗi ngày'], ['05–09/12', '800 tiếng mỗi ngày'], ['10–12/12', 'Tạm dừng'], ['Từ 13/12', '800 tiếng mỗi ngày']] },
+        { id: 'g2', m: 'chapters', p: 'week', sc: 'q2', t: 2, since: D(24, 11),
+          days: [['30/11–06/12', 2, 'ok'], ['07–13/12', 1, 'low'], ['14–20/12', 3, 'ok'], ['21–27/12', 1, 'today']],
+          hist: [['Từ 24/11', '2 Chương mỗi tuần']] },
+        { id: 'g3', m: 'minutes', p: 'week', sc: 'all', t: 120, since: D(20, 12), pz: '20/12',
+          days: [['30/11–06/12', 135, 'ok'], ['07–13/12', null, 'nodata'], ['14–20/12', 64, 'low', 103], ['21–27/12', null, 'paused']],
+          hist: [['30/11–19/12', '120 phút mỗi tuần'], ['Từ 20/12', 'Tạm dừng']] },
+      ];
+      const MANY = [['g4', 'sessions', 'week', 'dem', 3], ['g5', 'words', 'month', 'dem', 20000], ['g6', 'chapters', 'month', 'mgc', 6], ['g7', 'minutes', 'day', 'mgc', 45], ['g8', 'sessions', 'day', 'all', 1]]
+        .map(([id, m, p, sc, t]) => ({ id, m, p, sc, t, since: D(1, 12), days: p === 'day' ? [['20/12', Math.round(t * 0.6), 'low'], ['21/12', t, 'ok'], ['22/12', Math.round(t * 0.3), 'today']] : p === 'week' ? [['14–20/12', t, 'ok'], ['21–27/12', 1, 'today']] : [['11/2026', Math.round(t * 1.1), 'ok'], ['12/2026', Math.round(t * 0.55), 'today']], hist: [['Từ 01/12', title({ m, p }, t)]] }));
+      let G = s.goals || (G0.concat(many ? MANY : []));
+      if (stt === 'empty') G = s.goals || [];
+      const arch = s.arch || [];
+      const live = G.filter((g) => arch.indexOf(g.id) < 0);
+      const sc = s.sc || 'all', jv = basic ? 'ses' : 'goal';
+      const vis = live.filter((g) => sc === 'all' || (sc === 'mgc' ? inMgc(g.sc) : g.sc === sc));
+      const openM = s.open || '';
+      const setG = (id, fn) => G.map((g) => (g.id === id ? fn(Object.assign({}, g)) : g));
+      const undoOf = (back) => ({ goals: G, arch, back });
+      const recDay = (g, d) => rec && inMgc(g.sc) && g.m !== 'chapters' && g.p === 'day' && ['19/12', '20/12', '21/12', '22/12'].indexOf(d[0]) >= 0;
+      const SL = { ok: 'đạt', low: 'chưa đủ', today: 'đang tính', paused: 'tạm dừng', offrec: 'tạm dừng do tắt theo dõi', part: 'một phần chưa đo', nodata: 'chưa có dữ liệu' };
+      const cards = (list) => list.map((g) => {
+        const pz = !!g.pz, isOpen = openM === g.id, hOpen = !!(s.hist || {})[g.id];
+        const days = g.days.map((d) => { let k = d[2], v = d[1]; if (recDay(g, d)) { k = 'offrec'; v = null; } if (pz && d[2] === 'today') { k = 'paused'; v = null; }
+          const tg = d[3] || g.t; const vs = v === null || v === undefined ? '—' : fmt(v);
+          return { l: d[0], v: vs, s: k === 'low' || k === 'ok' || k === 'today' ? '/ ' + fmt(tg) : (k === 'part' ? 'đã đo một phần' : SL[k]), k,
+            aria: d[0] + ' · ' + (v === null || v === undefined ? '' : vs + ' / ' + fmt(tg) + ' ' + U[g.m] + ' · ') + SL[k] + (d[3] ? ' (chỉ tiêu tính theo tỷ lệ ngày không tạm dừng)' : '') }; });
+        const cur = g.days[g.days.length - 1];
+        const curRec = recDay(g, cur);
+        const v = cur[1] || 0, pct = Math.min(100, Math.round(100 * v / g.t));
+        const nowL = (g.p === 'day' ? 'Hôm nay ' : g.p === 'week' ? 'Tuần này ' : 'Tháng này ') + cur[0];
+        const stK = pz ? 'pz' : (curRec ? 'rec' : 'on');
+        return { aria: title(g, g.t) + ' · ' + SC[g.sc], title: title(g, g.t), scope: SC[g.sc] + ' · ' + ML[g.m], pz: pz ? 'true' : 'false', isPz: pz, isAct: !pz,
+          st: pz ? 'Tạm dừng từ ' + g.pz : (curRec ? 'Tạm dừng do tắt theo dõi' : 'Đang theo dõi'), stK, pinned: !!g.pin,
+          nowL, nowV: pz || curRec ? '—' : fmt(v) + ' / ' + fmt(g.t) + ' ' + U[g.m], barS: 'width:' + (pz || curRec ? 0 : pct) + '%',
+          nowNote: pz ? 'Không tính trong lúc tạm dừng; chọn Tiếp tục để đo lại.' : (curRec ? 'Không tính khi tắt theo dõi.' : (v >= g.t ? 'Đã đạt chỉ tiêu kỳ này.' : 'Còn ' + fmt(g.t - v) + ' ' + U[g.m] + '.')),
+          days, daysL: 'Các ' + PER[g.p] + ' gần đây của ' + title(g, g.t),
+          hasPend: !!g.pend, pend: g.pend ? 'Đã hẹn ' + title(g, g.pend.t) + ' từ ' + dl(g.pend.from) + '. Đổi lần nữa sẽ thay lịch hẹn này.' : '',
+          hOpen: hOpen ? 'true' : 'false', hIs: hOpen, hTog: () => T({ hist: Object.assign({}, s.hist || {}, { [g.id]: !hOpen }) }),
+          hist: g.hist.map((h) => ({ a: h[0], b: h[1] })).concat(g.pend ? [{ a: 'Từ ' + dl(g.pend.from), b: title(g, g.pend.t) + ' (đang hẹn)' }] : []),
+          mLbl: 'Lệnh của mục tiêu ' + title(g, g.t), open: isOpen ? 'true' : 'false', isOpen, tog: () => T({ open: isOpen ? '' : g.id }),
+          chg: () => { if (ro) return; T({ open: '', dlg: 'chg', cg: g.id, cv: '', cw: 'next', cd: '', cTry: false }); },
+          pzL: pz ? 'Tiếp tục' : 'Tạm dừng',
+          pz2: () => { if (ro) return; if (pz) resume(g); else T(Object.assign({ open: '', goals: setG(g.id, (x) => { x.pz = dl(TODAY); x.hist = x.hist.concat([['Từ ' + dl(TODAY), 'Tạm dừng']]); return x; }) }, toast('Đã tạm dừng ' + title(g, g.t) + ' từ hôm nay. Những ngày tạm dừng không tính là chưa đạt.', undoOf('Đã bỏ tạm dừng.')))); },
+          resume: () => { if (!ro) resume(g); },
+          pinL: g.pin ? 'Bỏ ghim khỏi Thư viện' : 'Ghim lên Thư viện',
+          pin: () => { if (ro) return; T(Object.assign({ open: '', goals: setG(g.id, (x) => { x.pin = !g.pin; return x; }) }, toast(g.pin ? 'Đã bỏ ghim khỏi Thư viện.' : 'Đã ghim lên Thư viện; thẻ hiện số kỳ này.', undoOf('Đã hoàn tác ghim.')))); },
+          arch: () => { if (ro) return; T(Object.assign({ open: '', arch: arch.concat([g.id]) }, toast('Đã lưu trữ ' + title(g, g.t) + '. Lịch sử giữ nguyên.', undoOf('Đã đưa mục tiêu trở lại.')))); } };
+      });
+      function resume(g) {
+        let msg = 'Đã tiếp tục ' + title(g, g.t) + ' từ hôm nay.';
+        if (g.pend) msg += ' Chỉ tiêu ' + fmt(g.pend.t) + ' áp từ ' + dl(g.pend.from > TODAY ? g.pend.from : TODAY) + ' (ngày muộn hơn giữa ngày hẹn và ngày tiếp tục).';
+        T(Object.assign({ open: '', goals: setG(g.id, (x) => { delete x.pz; x.hist = x.hist.concat([['Từ ' + dl(TODAY), title(x, x.t)]]); x.days = x.days.map((d, i) => (i === x.days.length - 1 && d[2] === 'paused' ? [d[0], 0, 'today'] : d)); return x; }) }, toast(msg, undoOf('Đã tạm dừng lại.'))));
+      }
+      const groupsOf = (list) => [['day', 'Theo ngày'], ['week', 'Theo tuần'], ['month', 'Theo tháng']].map(([p, t]) => { const L = list.filter((g) => g.p === p); return { t, n: L.length + ' mục tiêu', goals: cards(L), has: L.length > 0 }; }).filter((x) => x.has);
+      const pinned = live.find((g) => g.pin && g.p === 'day');
+      // ---- hộp Tạo mục tiêu
+      const dlg = s.dlg || '';
+      const nm = s.nm || 'words', np = s.np || 'day', ns = s.ns || 'mgc', nv = s.nv || '', nOk = /^\d+$/.test(nv.replace(/\./g, '')) && +nv.replace(/\./g, '') > 0;
+      const nErr = !!s.nTry && !nOk;
+      // ---- hộp Đổi chỉ tiêu
+      const cgG = G.find((g) => g.id === s.cg) || G[0] || G0[0];
+      const cv = s.cv || '', cvn = +cv.replace(/\./g, ''), cOk = /^\d+$/.test(cv.replace(/\./g, '')) && cvn > 0, cErr = !!s.cTry && !cOk;
+      const cw = s.cw || 'next';
+      const nx = nextStart(cgG.p);
+      let cDay = cw === 'next' ? nx : cw === 'today' ? TODAY : null, cdErrT = '';
+      if (cw === 'date') { const m = /^(\d{1,2})\/(\d{1,2})$/.exec((s.cd || '').trim());
+        if (!m) cdErrT = (s.cd || '').trim() ? 'Nhập ngày dạng ngày/tháng, ví dụ 24/12.' : (s.cTry ? 'Nhập ngày áp chỉ tiêu mới.' : '');
+        else { const x = D(+m[1], +m[2]); if (x < cgG.since) cdErrT = 'Chọn từ ' + dl(cgG.since) + ' trở đi: trước đó là đoạn chỉ tiêu đã chốt.'; else cDay = x; } }
+      const cPv = [];
+      if (cDay) {
+        const unit = U[cgG.m];
+        cPv.push({ k: 'keep', l: 'Giữ', t: 'Đến ' + dl(add(cDay, -1)) + ': ' + title(cgG, cgG.t) + '.' });
+        cPv.push({ k: 'chg', l: 'Đổi', t: 'Từ ' + dl(cDay) + ': ' + (cOk ? title(cgG, cvn) : '…') + '.' });
+        if (cgG.p === 'week' && cOk && cDay.getDay() !== 1) { const ws = weekStart(cDay), a = Math.round((cDay - ws) / 864e5), b = 7 - a, tot = Math.ceil(cgG.t * a / 7 + cvn * b / 7);
+          cPv.push({ k: 'chg', l: 'Tính', t: 'Tuần ' + dl(ws) + '–' + dl(add(ws, 6)) + ': ' + fmt(cgG.t) + ' × ' + a + '/7 + ' + fmt(cvn) + ' × ' + b + '/7 = ' + fmt(tot) + ' ' + unit + ' (làm tròn lên).' }); }
+        if (cgG.p === 'month' && cOk && cDay.getDate() !== 1) cPv.push({ k: 'chg', l: 'Tính', t: 'Tháng này chia theo số ngày của từng đoạn, làm tròn lên.' });
+        if (cDay > TODAY) cPv.push({ k: 'keep', l: 'Hẹn', t: 'Hôm nay vẫn tính theo ' + fmt(cgG.t) + ' ' + unit + '.' });
+        if (cgG.pz) cPv.push({ k: 'keep', l: 'Giữ', t: 'Mục tiêu đang tạm dừng; chỉ tiêu mới áp từ ngày muộn hơn giữa ngày đã chọn và ngày Tiếp tục.' });
+      }
+      const chgGo = () => { if (!cOk || !cDay) { T({ cTry: true }); return; }
+        if (cDay > TODAY || cgG.pz) {
+          T(Object.assign({ dlg: '', goals: setG(cgG.id, (x) => { x.pend = { t: cvn, from: cDay }; return x; }) }, toast('Đã hẹn ' + title(cgG, cvn) + ' từ ' + dl(cDay) + '.', undoOf('Đã bỏ lịch hẹn vừa đặt.'))));
+        } else {
+          T(Object.assign({ dlg: '', goals: setG(cgG.id, (x) => { const old = x.t; x.t = cvn; x.since = cDay; delete x.pend;
+            x.hist = x.hist.slice(0, -1).concat([[x.hist[x.hist.length - 1][0].replace(/^Từ /, '') + '–' + dl(add(cDay, -1)), title(x, old)], ['Từ ' + dl(cDay), title(x, cvn)]]);
+            x.days = x.days.map((d) => { const m2 = /^(\d{2})\/(\d{2})$/.exec(d[0]); if (m2 && D(+m2[1], +m2[2]) >= cDay) { const k = d[2] === 'today' ? 'today' : (d[2] === 'ok' || d[2] === 'low' ? (d[1] >= cvn ? 'ok' : 'low') : d[2]); return [d[0], d[1], k]; } return d; });
+            return x; }) }, toast('Đã đổi thành ' + title(cgG, cvn) + ' từ ' + dl(cDay) + '. Các ngày trước giữ chỉ tiêu cũ.', undoOf('Đã trả chỉ tiêu cũ.'))));
+        } };
+      const newGo = () => { if (!nOk) { T({ nTry: true }); return; } const t = +nv.replace(/\./g, ''), id = 'n' + G.length;
+        const cur = np === 'day' ? dl(TODAY) : np === 'week' ? dl(weekStart(TODAY)) + '–' + dl(add(weekStart(TODAY), 6)) : '12/2026';
+        const g = { id, m: nm, p: np, sc: ns, t, since: TODAY, days: [[cur, 0, 'today']], hist: [['Từ ' + dl(TODAY), title({ m: nm, p: np }, t)]] };
+        T(Object.assign({ dlg: '', goals: G.concat([g]), sc: sc === 'all' || (sc === 'mgc' && inMgc(ns)) || sc === ns ? sc : 'all' }, toast('Đã tạo ' + title(g, t) + ' · ' + SC[ns] + '.', undoOf('Đã bỏ mục tiêu vừa tạo.')))); };
+      const isVol = (k) => k === 'q1' || k === 'q2';
+      const out = Object.assign({
+        roS: ro ? 'true' : 'false', isRo: ro, isRec: rec, isBasic: basic, isLoad: stt === 'load', isErr: stt === 'err',
+        isGoals: !basic && stt !== 'load' && stt !== 'err',
+        isEmpty: !basic && stt === 'empty' && live.length === 0, isNone: !basic && live.length > 0 && vis.length === 0 && ['load', 'err'].indexOf(stt) < 0,
+        isList: !basic && vis.length > 0 && ['load', 'err'].indexOf(stt) < 0,
+        grp: groupsOf(vis), hasArch: arch.length > 0, archTxt: G.filter((g) => arch.indexOf(g.id) >= 0).map((g) => title(g, g.t)).join(', '),
+        unarch: () => T(Object.assign({ arch: [] }, toast('Đã đưa mục tiêu trở lại.'))),
+        scAll: () => T({ sc: 'all' }), mClose: () => T({ open: '' }),
+        sbGoal: pinned && !pinned.pz && !(rec && inMgc(pinned.sc)) ? 'Hôm nay ' + fmt(pinned.days[pinned.days.length - 1][1]) + ' / ' + fmt(pinned.t) + ' tiếng' : 'Mục tiêu: không tính hôm nay',
+        toWrite: () => T(toast('Về Cầu Bến Gió, giữ vị trí viết (A26 mục 2).')),
+        rdRec: () => T(toast('Mở Cài đặt › Dữ liệu › Hoạt động và thống kê (A0).')), retry: () => T({ stt: 'ok' }),
+        newOpen: () => { if (ro) return; T({ dlg: 'new', nm: 'words', np: 'day', ns: 'mgc', nv: '', nTry: false, nsNote: false, open: '' }); },
+        dNew: dlg === 'new', dChg: dlg === 'chg', dRead: false, rdCrumb: '', rdTitle: '', rdBody: '', dlgClose: () => T({ dlg: '' }),
+        nUnitL: U[nm], nv, onNv: (e) => T({ nv: e.target.value }), nInv: nErr ? 'true' : 'false', nErr, nsNote: !!s.nsNote, nsNoteT: s.nsNote === 'vol' ? 'Quyển chỉ đo theo Chương; Đo theo đã đổi sang Chương xong nháp.' : 'Quyển chỉ đo theo Chương; phạm vi đã về Mùa gió chướng.',
+        nPrev: (nOk ? title({ m: nm, p: np }, +nv.replace(/\./g, '')) : 'Chỉ tiêu ' + U[nm] + ' mỗi ' + PER[np]) + ' · ' + SC[ns] + '. Bắt đầu hôm nay, 22/12' + (np === 'week' ? '; tuần tính từ Thứ Hai.' : np === 'month' ? '; tháng tính theo lịch.' : '.'),
+        npS: segv([['day', 'Ngày'], ['week', 'Tuần'], ['month', 'Tháng']], np, (v) => T({ np: v })),
+        newGo,
+        cTitle: title(cgG, cgG.t), cCur: title(cgG, cgG.t) + ' từ ' + dl(cgG.since) + (cgG.pz ? ' · đang tạm dừng' : ''), cUnitL: U[cgG.m], cv, onCv: (e) => T({ cv: e.target.value }), cInv: cErr ? 'true' : 'false', cErr,
+        cwS: segv([['next', 'Đầu kỳ kế tiếp · ' + dl(nx)], ['today', 'Hôm nay · ' + dl(TODAY)], ['date', 'Ngày khác']], cw, (v) => T({ cw: v })),
+        cDate: cw === 'date', cd: s.cd || '', onCd: (e) => T({ cd: e.target.value }), cdInv: cdErrT ? 'true' : 'false', cdErr: !!cdErrT, cdErrT,
+        cHasPend: !!cgG.pend, cPendT: cgG.pend ? title(cgG, cgG.pend.t) + ' từ ' + dl(cgG.pend.from) : '', cPv, chgGo,
+      },
+      ddA('sc', [['all', 'Tất cả'], ['mgc', 'Mùa gió chướng'], ['dem', 'Đêm trăng']], sc, (v) => ({ sc: v })),
+      ddA('jv', (basic ? [['ses', 'Phiên'], ['ms', 'Cột mốc'], ['prog', 'Tiến độ'], ['out', 'Sản lượng']] : [['ses', 'Phiên'], ['ms', 'Cột mốc'], ['goal', 'Mục tiêu'], ['prog', 'Tiến độ'], ['out', 'Sản lượng']]), jv,
+        (v) => (v === 'goal' ? {} : toast('Xem «' + { ses: 'Phiên', ms: 'Cột mốc', prog: 'Tiến độ', out: 'Sản lượng' }[v] + '» đã vẽ ở A26 mục 2; bản thử này chỉ có Mục tiêu.'))),
+      ddA('nm', [['words', ML.words, 'từ các lượt gõ đã ghi'], ['minutes', ML.minutes, 'phiên đã chốt và ghi tay'], ['sessions', ML.sessions, 'phiên đã kết thúc'], ['chapters', ML.chapters, 'mỗi Chương một lần mỗi kỳ']], nm,
+        (v) => (v !== 'chapters' && isVol(ns) ? { nm: v, ns: 'mgc', nsNote: true } : { nm: v, nsNote: false })),
+      ddA('ns', [['all', SC.all, 'mọi Truyện trong kho'], ['mgc', SC.mgc], ['q1', SC.q1, 'chỉ đo theo Chương'], ['q2', SC.q2, 'chỉ đo theo Chương'], ['dem', SC.dem]], ns,
+        (v) => (isVol(v) && nm !== 'chapters' ? { ns: v, nm: 'chapters', nsNote: 'vol', nTry: false } : { ns: v, nsNote: false })),
+      ddA('stt', [['ok', 'Bình thường'], ['empty', 'Chưa có mục tiêu', 'lần đầu'], ['load', 'Đang tải'], ['err', 'Lỗi đọc', 'db.busy'], ['ro', 'Kho chỉ đọc', 'vault.read_only'], ['rec', 'Đã tắt ghi hoạt động', 'act_unmeasured · recording_off'], ['many', 'Nhiều mục tiêu', '8 mục tiêu, ba kỳ'], ['basic', 'Mức Cơ bản', 'Xem không có Mục tiêu']], stt, (v) => ({ stt: v, goals: null, arch: [], dlg: '', open: '', sc: 'all', hist: {} })),
+      toastVals(s, T));
+      return out;
+    })();
+
+    const th = st.th || 'light';
+    const G = mkdd(st, (p) => this.setState(p));
+    return Object.assign({ themeVars: TV[th], reset: () => this.setState({ a: {}, open: '' }) },
+      G('th', TH, th, (v) => ({ th: v })), pre('a_', S_a));
+  }
+}
+
+</script>
+</body>
+</html>

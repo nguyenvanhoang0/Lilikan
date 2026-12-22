@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 4a7a8791d37411f4c847fc1c3b22a0ebeda18696bcfbdfd212466662964bffce
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 e9d8d3f3de84eba5b253b83a20b3579ed41ee749e92bebf70859bf1e86af277c
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 6ed73a0f2887300c757147f6a3b351ecf155aa0448ac01dbe614ea0d01fc1950
 
 import { invoke } from "@tauri-apps/api/core";
@@ -20,6 +20,8 @@ import type { EdDocCreateReq } from "../../types/gen/EdDocCreateReq";
 import type { EdDocCreateRes } from "../../types/gen/EdDocCreateRes";
 import type { EdDocOpenReq } from "../../types/gen/EdDocOpenReq";
 import type { EdDocOpenRes } from "../../types/gen/EdDocOpenRes";
+import type { EdDocRenameReq } from "../../types/gen/EdDocRenameReq";
+import type { EdDocRenameRes } from "../../types/gen/EdDocRenameRes";
 import type { EdDocSaveReq } from "../../types/gen/EdDocSaveReq";
 import type { EdDocSaveRes } from "../../types/gen/EdDocSaveRes";
 import type { EdResumeGetReq } from "../../types/gen/EdResumeGetReq";
@@ -60,16 +62,24 @@ import type { LibChapterListReq } from "../../types/gen/LibChapterListReq";
 import type { LibChapterListRes } from "../../types/gen/LibChapterListRes";
 import type { LibChapterMoveReq } from "../../types/gen/LibChapterMoveReq";
 import type { LibChapterMoveRes } from "../../types/gen/LibChapterMoveRes";
+import type { LibChapterUpdateReq } from "../../types/gen/LibChapterUpdateReq";
+import type { LibChapterUpdateRes } from "../../types/gen/LibChapterUpdateRes";
+import type { LibDocPlaceGetReq } from "../../types/gen/LibDocPlaceGetReq";
+import type { LibDocPlaceGetRes } from "../../types/gen/LibDocPlaceGetRes";
 import type { LibShelfListReq } from "../../types/gen/LibShelfListReq";
 import type { LibShelfListRes } from "../../types/gen/LibShelfListRes";
 import type { LibStoryCreateReq } from "../../types/gen/LibStoryCreateReq";
 import type { LibStoryCreateRes } from "../../types/gen/LibStoryCreateRes";
 import type { LibStoryGetReq } from "../../types/gen/LibStoryGetReq";
 import type { LibStoryGetRes } from "../../types/gen/LibStoryGetRes";
+import type { LibStoryUpdateReq } from "../../types/gen/LibStoryUpdateReq";
+import type { LibStoryUpdateRes } from "../../types/gen/LibStoryUpdateRes";
 import type { LibVolumeCreateReq } from "../../types/gen/LibVolumeCreateReq";
 import type { LibVolumeCreateRes } from "../../types/gen/LibVolumeCreateRes";
 import type { LibVolumeDeleteReq } from "../../types/gen/LibVolumeDeleteReq";
 import type { LibVolumeDeleteRes } from "../../types/gen/LibVolumeDeleteRes";
+import type { LibVolumeUpdateReq } from "../../types/gen/LibVolumeUpdateReq";
+import type { LibVolumeUpdateRes } from "../../types/gen/LibVolumeUpdateRes";
 import type { SearchQueryReq } from "../../types/gen/SearchQueryReq";
 import type { SearchQueryRes } from "../../types/gen/SearchQueryRes";
 import type { SearchStatusReq } from "../../types/gen/SearchStatusReq";
@@ -147,8 +157,6 @@ type CfgModuleSetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgModuleSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type CfgScopeGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgScopeGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type EdDocRenameReq = unknown; // Chờ ts-rs sinh kiểu.
-type EdDocRenameRes = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddReq = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddRes = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -171,10 +179,6 @@ type IdeaTagListReq = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaTagListRes = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibChapterUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibChapterUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibDocPlaceGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibDocPlaceGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibDraftListReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibDraftListRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibDraftMoveReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -191,10 +195,6 @@ type LibReviewListReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewListRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewResolveReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewResolveRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibStoryUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibStoryUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibVolumeUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibVolumeUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
 type PubProgressGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type PubProgressGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type PubReadinessConfirmReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -241,6 +241,8 @@ type TlViewGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlViewGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
+type VaultBackupAutoReq = unknown; // Chờ ts-rs sinh kiểu.
+type VaultBackupAutoRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -633,6 +635,10 @@ export function trSourceSet(req: TrSourceSetReq): Promise<TrSourceSetRes> {
 
 export function vaultArchive(req: VaultArchiveReq): Promise<VaultArchiveRes> {
   return invoke<VaultArchiveRes>("vault_archive", { req }).catch(throwAppError);
+}
+
+export function vaultBackupAuto(req: VaultBackupAutoReq): Promise<VaultBackupAutoRes> {
+  return invoke<VaultBackupAutoRes>("vault_backup_auto", { req }).catch(throwAppError);
 }
 
 export function vaultBackupList(req: VaultBackupListReq): Promise<VaultBackupListRes> {

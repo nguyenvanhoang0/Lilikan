@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B57](P-B57-doi-ten-tai-cho.md), [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md), chỉ mục Tìm kiếm (tên Doc), `lenh_nen_v0.toml` (bốn lệnh thêm 22/12).
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25 theo mục 🔴 BS-01, UX-13 của PR #532 (rà soát app 21/12 20:44, #521).
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Thường · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** — ([P-A03](P-A03-cau-truc-thu-vien.md), [P-A29](P-A29-tao-hoac-mo-lai-muc-trong.md) đã gộp); **Mở khóa** [P-B57](P-B57-doi-ten-tai-cho.md), [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md), [P-A51](P-A51-danh-sach-ban-thao-va-tao-chuong.md)
 
 ## Mục lục đọc
@@ -30,7 +30,7 @@ Truyện vừa tạo có tên trống. Đổi tên thành «Mùa gió chướng�
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n2_library/` (ca dùng đổi tên, đặt bìa, đọc chỗ chứa của Doc), `crates/lilikan-core/src/foundation/n3_editor/` (đổi tên Doc), `crates/lilikan-core/src/foundation/n5_search/doc.rs` (ngoại lệ làn C có tên: chỉ thêm `"doc.renamed"` vào `event_kinds`), bộ thử, kiểu TS sinh lại.
+`crates/lilikan-core/src/foundation/n2_library/` (ca dùng đổi tên, đặt bìa, đọc chỗ chứa của Doc), `crates/lilikan-core/src/foundation/n3_editor/` (đổi tên Doc), `crates/lilikan-core/src/foundation/n5_search/doc.rs` (ngoại lệ làn C theo [quyết định TL vòng 1](https://github.com/nguyenvanhoang0/Lilikan/pull/554#issuecomment-7943741914): thêm `"doc.renamed"` vào `event_kinds` và xử lý riêng sự kiện này trong `DocProjector::targets`, dùng chung truy vấn `doc_heads` với khôi phục Doc để cập nhật mọi ngữ cảnh có Doc từ một sự kiện), bộ thử, kiểu TS sinh lại.
 
 ## Hợp đồng
 
@@ -50,24 +50,32 @@ MHT-02, MHT-05, MHT-06, MHT-12.
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Ca dùng N2, N3 và sự kiện
-- [ ] Chỉ mục Tìm kiếm nhận `doc.renamed`
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Ca dùng N2, N3 và sự kiện
+- [x] Chỉ mục Tìm kiếm nhận `doc.renamed`
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu, gồm mở lại kho rồi đọc.
-- [ ] Đổi tên bản thảo rồi chạy lượt cập nhật chỉ mục: tìm tên mới ra bản thảo, tìm tên cũ không ra.
-- [ ] Gửi lại cùng yêu cầu: một sự kiện, `commit_seq` không tăng ở lượt sau.
-- [ ] Tên «  Cầu  » lưu «Cầu»; tên có dấu tổ hợp NFD giữ nguyên byte; tên có xuống dòng và tên dài hơn trần bị từ chối, không ghi.
-- [ ] Bìa trỏ ảnh của Truyện khác, ảnh đã Lưu trữ: `input.invalid` (`cover`), không ghi.
-- [ ] `ed_doc_rename` với Doc của Chương: `input.invalid` (`doc_id`).
-- [ ] Đổi tên Truyện trống rồi tạo Truyện: ra Truyện mới (`reused: false`).
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Ca ở Mục tiêu, gồm mở lại kho rồi đọc.
+- [x] Đổi tên bản thảo rồi chạy lượt cập nhật chỉ mục: tìm tên mới ra bản thảo, tìm tên cũ không ra.
+- [x] Gửi lại cùng yêu cầu: một sự kiện, `commit_seq` không tăng ở lượt sau.
+- [x] Tên «  Cầu  » lưu «Cầu»; tên có dấu tổ hợp NFD giữ nguyên byte; tên có xuống dòng và tên dài hơn trần bị từ chối, không ghi.
+- [x] Bìa trỏ ảnh của Truyện khác, ảnh đã Lưu trữ: `input.invalid` (`cover`), không ghi.
+- [x] `ed_doc_rename` với Doc của Chương: `input.invalid` (`doc_id`).
+- [x] Đổi tên Truyện trống rồi tạo Truyện: ra Truyện mới (`reused: false`).
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
 Thể loại (chưa có cột); hoàn tác đổi tên; nhập và đọc ảnh ([P-A50](P-A50-kho-anh-nhap-liet-ke-doc.md)); lệnh Tauri và giao diện ([P-B57](P-B57-doi-ten-tai-cho.md), [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md)).
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 5/5 mục phiếu**, ma-rust 1/1, ma-ts 1/1, sửa góp ý 6/6 (kế thừa các mục trùng). Ngoài mục lục đã tra SO_HUU, bốn danh mục, DDL 0005, mẫu PR và gen_ts.py để kiểm phạm vi, mã, ảnh, liên kết và kiểu. Đọc các đoạn N1 storage, N2 storage/story/volume/chapter/draft_placement, N3 mod và bộ thử N2/N5 để kiểm giao dịch, vị trí, sự kiện. Đọc thêm n4_versions/tests/resume.rs dòng 124–158 để dựng nhánh thừa hưởng và n5_search/doc.rs phần targets để sửa B1.
+- **Đã xong** bốn lệnh ghi, truy vấn chỗ chứa Doc, kiểu TS. Tên Chương tách khỏi Doc chính. Bìa dùng ảnh hoạt động của Thư viện hoặc cùng Truyện. N5 cập nhật mọi ngữ cảnh có đầu Doc khi đổi tên Bản thảo, giữ một giao dịch và một sự kiện.
+- **Kiểm** `cargo test -p lilikan-core --lib n2_library::tests::updates` trên 6abb2d08 với ca B1 mới đỏ ở mạch chính khi tìm “đoàn”, sau sửa đạt 11/11. Đã kiểm 1–3 ngữ cảnh, cập nhật tăng dần và gửi lại. Gửi lại bìa Quyển và tên Chương là ca hồi quy, xanh trên mã cũ. Đạt fmt, Clippy, cargo test, SQLite, hợp đồng, mọi check_*.py và ba lệnh pnpm.
+- **Tự kiểm §4** Đã đọc mọi quyết định trên phiếu và PR. Ca đỏ chạy đúng thứ tự. Sửa gốc ở cách chọn đích theo phạm vi tên dùng chung. Không thấy hành vi đã chốt còn thiếu.
+- **Còn mở** PR #554 Hà Đạt vòng 2, CI 5/5, gộp `ed61d32` 22/12. P-A50 nhập và đọc ảnh, P-B57/P-B58 nối Tauri và giao diện.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Không còn. TL chốt giữ nguyên mô tả khi vắng, lưu nguyên chuỗi kể cả chuỗi rỗng, trả vị trí và số Chương theo mạch chính.

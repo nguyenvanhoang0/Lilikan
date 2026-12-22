@@ -20,7 +20,7 @@
 | 5 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | 7 · Bố cục trong tab | 81–94 | 262 |
 | 6 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | 10 · Phím tắt | 135–147 | 100 |
 | 7 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 66–112 | 66–112 | 381 |
-| 8 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 1784–1788 | 1784–1788 | 236 |
+| 8 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 1893–1897 | 1893–1897 | 236 |
 | 9 | `docs/thiet-ke/bang/L2-Studio-nhieu-tab.dc.html` | dòng 322–330 | 322–330 | 202 |
 | 10 | `app/src/lib/ui/overlay/menu.ts` | toàn tệp | 1–19 | 134 |
 | 11 | `app/src/lib/ui/overlay/MenuList.svelte` | dòng 80–112 | 80–112 | 83 |

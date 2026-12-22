@@ -69,14 +69,13 @@
     ...LAYOUT_IDS.map((layout, index): MenuItem => ({
       id: layout,
       label: t(`studio_tabs.layout.${layout}`),
-      choice: "radio",
+      radio: true,
       checked: active?.layout === layout,
       heading: index === 0 ? t("studio_tabs.layout.heading") : undefined,
     })),
     {
       id: GAP_ITEM,
       label: t("studio_tabs.layout.line"),
-      choice: "checkbox",
       checked: space.frameGap === "line",
       heading: t("studio_tabs.layout.gap_heading"),
     },

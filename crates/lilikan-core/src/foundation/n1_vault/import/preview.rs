@@ -79,7 +79,7 @@ pub(super) fn compare(
             }
         }
         let child_groups = child_groups.finish();
-        if !child_groups.is_empty() {
+        if !modules.is_empty() {
             package.records.retain(|record| !record.is_null());
             let source = ImportRows {
                 core: &package.records,
@@ -87,7 +87,7 @@ pub(super) fn compare(
             };
             let mut probe = CompareRows::default();
             let accepted = accepted_heads(db, package.manifest.package_id, manifest_digest)?;
-            let plan = Reconciliation::inspect(
+            let mut plan = Reconciliation::inspect(
                 db,
                 source,
                 &BTreeMap::new(),
@@ -96,8 +96,16 @@ pub(super) fn compare(
                 restore,
                 &|id, _| id,
             )?;
+            plan.compare_modules(db, source, restore, |_, _| false)?;
             let groups = plan.compare_child_groups(db, &mut probe, source, restore, |_| None)?;
             for item in &mut matches {
+                if item.local_state == Some(ImportLocalState::Present)
+                    && plan.module_comparison(item.id) == Some(super::ImportComparison::Different)
+                {
+                    item.can_reuse = false;
+                    item.conflict = Some(parents::module_conflict(item.id));
+                    continue;
+                }
                 let Some((&parent, &same)) = groups.get_key_value(&(item.kind.as_str(), item.id))
                 else {
                     continue;
