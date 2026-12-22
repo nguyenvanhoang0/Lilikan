@@ -48,7 +48,7 @@ Hủy
 ↑↓ chọn · Enter mở · Esc đóng
 Xóa 3 cảnh khỏi Chương 12?Không xóa văn bản; 2 neo Wiki và 1 mệnh đề đang dùng các cảnh này sẽ chuyển Cần đối chiếu.
 Gió chướng về · Ông Sáu ở đầu cầu · Chuyện đêm ấy
-Hoàn tác được trong 30 ngày ở Lịch sử cấu trúc.
+Cảnh vào Lưu trữ: hoàn tác ngay từ thông báo, hoặc khôi phục ở Lưu trữ.
 Hủy
 Xóa 3 cảnh
 Dời Chương 9 lên trước Chương 7?Thứ tự kể đổi; thời gian thế giới giữ nguyên. Xem trước rồi mới áp.

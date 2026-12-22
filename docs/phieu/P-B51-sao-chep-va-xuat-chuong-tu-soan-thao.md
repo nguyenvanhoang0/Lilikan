@@ -51,7 +51,7 @@ Từ Chương đang mở, tác giả sao chép cả Chương ra clipboard (Markd
 - **Doc chính:** dùng đúng truy vấn chọn Doc chính của `export/snapshot.rs` (`ORDER BY position, doc_id LIMIT 1`); chỉ Doc được chọn như vậy mới trả `story_id`, `chapter_id`.
 - **Tiêu đề:** Doc chính dùng `chapters.title` (trùng byte với `vault_export`); Doc khác dùng `docs.title`. Doc hoặc Chương đã Lưu trữ đang mở chỉ đọc vẫn sao chép được; nút Xuất gửi `include_archived` theo trạng thái Chương.
 - **Revision:** kiểm revision thuộc đúng (`context_id`, `doc_id`), sai trả `notfound.object` (`find_revision` không tự lọc).
-- **Thiết kế:** đọc thêm `docs/thiet-ke/bang/B4-Cai-dat.dc.html` (hộp xuất, thẻ việc nền), `T10-Chon-dich-xem-truoc.dc.html`, `A0-Trang-tong.dc.html` (menu ⋯); `StudioPage.svelte` chưa có menu ⋯ thì đặt nút trên `header.bar`.
+- **Thiết kế:** đọc thêm `docs/thiet-ke/bang/B4-Cai-dat.dc.html` (hộp xuất, thẻ việc nền), `A21-Cau-truc-Truyen.dc.html` (§3 bản thảo, chọn đích; thay bảng T10 đã gộp 22/12), `A0-Trang-tong.dc.html` (menu ⋯); `StudioPage.svelte` chưa có menu ⋯ thì đặt nút trên `header.bar`.
 
 **Chốt 22/12** (quyết định TL 10:00 trên PR #548, chủ dự án đồng ý 09:18):
 

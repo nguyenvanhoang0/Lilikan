@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A51`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A51`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 115–230 | 115–230 | 393 |
 | 3 | `docs/phat-trien/sqlite/workspace/nen/0005_n2_vi_tri_anh_can_xu_ly.sql` | dòng 1–40 | 1–40 | 284 |
 | 4 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 100–126 | 100–126 | 145 |
-| 5 | `docs/thiet-ke/van-ban/T10-Chon-dich-xem-truoc.md` | Tạo Chương từ bản thảo | 114–136 | 178 |
+| 5 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | 3 · Bản thảo: đưa vào Truyện và tạo Chương | 110–139 | 234 |
 
 ## Mục tiêu
 

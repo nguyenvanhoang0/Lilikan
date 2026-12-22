@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A50`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A50`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/assets.rs` | dòng 1–271 | 1–271 | 943 |
 | 2 | `docs/phat-trien/sqlite/workspace/nen/0005_n2_vi_tri_anh_can_xu_ly.sql` | dòng 55–114 | 55–114 | 334 |
 | 3 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | 8. Ảnh và tài nguyên bản đồ (D-12) | 146–157 | 251 |
-| 4 | `docs/thiet-ke/van-ban/T10-Chon-dich-xem-truoc.md` | Ảnh bìa và Kho ảnh | 182–204 | 226 |
+| 4 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | 4 · Kho ảnh và dùng ảnh làm bìa | 140–147 | 54 |
 
 ## Mục tiêu
 

@@ -11,14 +11,13 @@ L
 ## Cài đặt
 Tìm trong Cài đặt
 Giao diệnChủ đề, ngôn ngữ, thanh
-Soạn thảoChữ, ngoặc, chính tả
+Soạn thảoChữ, quy ước, Truyện mới
 Phím tắtGán và kiểm trùng
 Dữ liệuKho, sao lưu, nhập, xuất
 Trợ giúpCập nhật, chẩn đoán
 ←Trở lại Chương 12
 ### Dữ liệu
 Lilikan lưu trên máy; sao lưu là bản chụp hoàn chỉnh theo Truyện. Thay đổi áp ngay, không có nút Lưu.
-Mặc định cho Truyện mới
 Kho và sao lưu
 Hoạt động trên máy
 Chỉ mục tìm kiếm

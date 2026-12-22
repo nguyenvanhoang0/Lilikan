@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lilikan · Đối chiếu 5 phiếu T với các trang F</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.kt{box-sizing:border-box;width:100%;min-height:100vh;padding:48px 56px;background:#f3f5f2;color:#20302a;font:16px/1.55 system-ui,"Segoe UI",sans-serif}
+.kt h1{font-size:28px;margin:0 0 6px}
+.kt h2{font-size:20px;margin:36px 0 12px}
+.kt p{margin:0;color:#58655e}
+.kt table{width:100%;border-collapse:collapse;background:#fff}
+.kt th,.kt td{border:1px solid #c6cdc8;padding:10px 14px;text-align:left;vertical-align:top}
+.kt thead th{background:#e9eee9}
+.kt tbody th{width:270px;font-weight:600}
+.kt .tag{display:inline-block;padding:0 10px;border-radius:999px;border:1px solid;font-weight:600}
+.kt .ok{color:#325f4b}
+.kt .miss{color:#8a2a1d}
+.kt ol,.kt ul{margin:0;padding-left:22px}
+.kt li{margin:0 0 10px}
+.kt code{font:14px ui-monospace,Consolas,monospace}
+</style>
+</helmet>
+<main class="kt">
+<h1>Đối chiếu 5 phiếu T với các trang F</h1>
+<p>Ngày 18/12/2026. Mẫu của PR #360 (T13), #368 (T14), #364 (T17), #362 (T18), #370 (T19) so với F1–F9. Kết quả: T13, T17, T18, T19 phủ đủ dòng việc của nhóm F5; T14 thiếu một dòng. Mã hàng F2 và số đo gốc F4 đều khớp. Còn 6 điểm lệch giữa các phiếu và với F3, F6, F7, F8, F9.</p>
+<h2>Độ phủ theo phiếu (F5)</h2>
+<table>
+<thead><tr><th scope="col">Phiếu</th><th scope="col">Nhóm F5</th><th scope="col">Dòng việc</th><th scope="col">Còn lại</th></tr></thead>
+<tbody>
+<tr><th scope="row">T13 · Hệ quả dây chuyền và định danh</th><td>N14</td><td><span class="tag ok">Đủ</span> 8/8</td><td>Hoàn tác cấu trúc mới có phương án: chưa chọn một phiên hay qua phiên. Câu “30 ngày ở Lịch sử cấu trúc” ở A11 §2 vẫn còn.</td></tr>
+<tr><th scope="row">T14 · Ghép Wiki, hồ sơ và gợi ý</th><td>N4</td><td><span class="tag miss">Thiếu</span> 19/20</td><td>Duyệt ý tưởng thành hồ sơ (WIKI-05) để chờ N10, nhưng T18 (N10) cũng không vẽ. Hợp đồng A7–M3 cho rà cặp và giá trị “chưa xác định” chưa chốt.</td></tr>
+<tr><th scope="row">T17 · Timeline và thời gian</th><td>N6</td><td><span class="tag ok">Đủ</span> 15/15</td><td>Hợp đồng ghi bản ghi theo mốc, cách ghi bậc Arc trong F09, điều kiện mở Arc cho Timeline độc lập chưa chốt.</td></tr>
+<tr><th scope="row">T18 · Cần xử lý, Ý tưởng, Tiến độ</th><td>N10</td><td><span class="tag ok">Đủ</span> 11/11</td><td>Tìm toàn kho giữ Một phần đúng như F5. Bộ trường Ghi lần đăng và phạm vi Toàn kho chưa chốt.</td></tr>
+<tr><th scope="row">T19 · Mô-đun cạnh bản văn, Hành trình viết</th><td>N15</td><td><span class="tag ok">Đủ</span> 6/6</td><td>Mục tiêu viết của Chương chưa chốt phạm vi lưu (DDL chưa có đích Chương). Vị trí nút Ý tưởng trên ray chưa chốt.</td></tr>
+</tbody>
+</table>
+<h2>Đối chiếu từng trang F</h2>
+<table>
+<thead><tr><th scope="col">Trang</th><th scope="col">Kết quả</th><th scope="col">Chi tiết</th></tr></thead>
+<tbody>
+<tr><th scope="row">F1 · Sơ đồ điều hướng</th><td><span class="tag ok">Khớp</span></td><td>T14, T17, T18, T19 có hàng cập nhật F1; T13 ghi lối vào ở §1, §4, §9. Bốn mục “Chưa có đường vào” ở F1 §3 đã có lối vào mẫu: Tạo hồ sơ (T14), Cần xử lý (T18), Lịch và Thời gian đặc biệt (T17), Quan hệ (T14). Lối vào cụt Tiến độ có trang ở T18.</td></tr>
+<tr><th scope="row">F2 · Luồng thao tác</th><td><span class="tag ok">Khớp</span></td><td>Mã hàng các mẫu dẫn đều có trong F2: t4, t5, t7 (T17); k4, l5, l6, l7, s10 (T18); w13, w14, w15 (T19). T14 không ghi mã, nhưng 7 hàng chưa xong của Wiki (wk2–wk5, wk7–wk9) khớp số “7 từ F2” của N4.</td></tr>
+<tr><th scope="row">F3 · Ma trận tạo, xem, sửa, xóa</th><td><span class="tag miss">Chưa có hàng</span></td><td>Không mẫu nào có hàng cập nhật F3. Các ô sẽ đổi khi ghép: Hồ sơ Wiki (Tạo, Xóa), Trường (Tạo, Sửa, Ẩn), Liên kết Wiki (Đổi đích, Bỏ gán), Quan hệ (Tạo, Sửa, Gỡ), Timeline (Tạo), Cảnh (Sửa, Xóa), Arc (Tạo, Sửa, Xóa), Trạng thái theo mốc (Sửa, Gỡ), Lịch hư cấu (4 ô), Ý tưởng (Tạo, Xem, Sửa, Lưu trữ). Vẫn trống sau 5 phiếu: Khôi phục của Hồ sơ, Timeline, Cảnh, Ý tưởng (chờ trang Lưu trữ của T09); Xóa Timeline vẫn là toast.</td></tr>
+<tr><th scope="row">F4 · Mật độ màn hình</th><td><span class="tag ok">Khớp</span></td><td>Số “trước” trong mẫu khớp F4 17/12: Tab Timeline 49 · 1.672, Wiki × Timeline 115 · 1.377, A16 Bộ lịch 67 · 1.487, A16 Gắn thời gian 35 · 2.565, A15 62 · 2.157, A7 68 · 2.126, Thư viện › Ý tưởng 35 · 758. Chưa phiếu nào đo lại bốn khung Dày: A16 Sự kiện lặp (48), A16 Tạo và sửa lịch (48), A17 (61), A18 Sơ đồ quan hệ (40). F5 không giao việc này.</td></tr>
+<tr><th scope="row">F5 · Nhóm việc</th><td><span class="tag miss">Thiếu 1</span></td><td>Xem bảng trên. Chân năm nhóm N4, N6, N10, N14, N15 trên canvas vẫn ghi “chưa có mẫu”.</td></tr>
+<tr><th scope="row">F6 · Phần chạm dữ liệu</th><td><span class="tag miss">Chưa có hàng</span></td><td>Ở mục 4 “Bỏ qua” của F6, 7 thao tác đã có mẫu: Xóa hồ sơ đang dùng, Đổi tên hồ sơ, Neo lệch, Đoạn có neo bị xóa, Mở lại sau khi tắt đột ngột, Hoàn tác cấu trúc (T13); Cảnh thiếu giờ (T17, T18). Không mẫu nào ghi hàng cập nhật F6, nên cột Thiết kế cần đổi khi ghép.</td></tr>
+<tr><th scope="row">F7 · Xóa Quyển, gộp hồ sơ</th><td><span class="tag miss">Lệch</span></td><td>T13 dẫn đúng F7 §3 (gộp hồ sơ). F7 §2 đưa việc “Cần đối chiếu” vào Cần xử lý khi lưu trữ Quyển, nhưng bộ lọc Nguồn của T18 không có nguồn này.</td></tr>
+<tr><th scope="row">F8 · Các ca dữ liệu còn lại</th><td><span class="tag miss">Lệch</span></td><td>T13 dẫn đúng §2–§4, T17 dẫn đúng §4. F8 §2 có “Cần quyết định sau khi xóa” Chương, cũng chưa có nguồn trong Cần xử lý của T18.</td></tr>
+<tr><th scope="row">F9 · Thư viện chức năng</th><td><span class="tag miss">F9 cũ</span></td><td>T19 lấy tùy chọn nhật ký từ F9 §3 và dùng tên bảng theo DDL (<code>journey_prefs</code>, <code>journey_goals</code>, <code>journey_milestones</code>). F9 §4 còn ghi tên cũ <code>local_journal_prefs</code>, <code>local_goals</code>, <code>local_milestones</code>: F9 lệch DDL, mẫu đúng.</td></tr>
+</tbody>
+</table>
+<h2>Điểm cần xử lý</h2>
+<ol>
+<li><b>WIKI-05 không thuộc phiếu nào.</b> T14 chờ trang Ý tưởng của N10; Duyệt nhanh trong T18 có Giữ, Để sau, Lưu trữ nhưng không có “Thành hồ sơ Wiki…”. Cần giao cho T18 hoặc P-T21.</li>
+<li><b>Cần xử lý thiếu nguồn.</b> Bộ lọc Nguồn của T18 chỉ có Kiểm tra, Wiki × Timeline, Gắn lại, Timeline. Còn thiếu việc từ Xóa hồ sơ (T13 §2, dấu thay thế), Lưu trữ Quyển (F7 §2), Xóa Chương (F8 §2) và việc tồn sau gộp hồ sơ (F7 §3).</li>
+<li><b>Tên bộ lọc lệch nhau.</b> T19 mở Ý tưởng “với Chương này” và dẫn T18 §2, nhưng bộ lọc của T18 tên là “Gắn với bản thảo này”.</li>
+<li><b>F3 và F6 chưa có hàng cập nhật.</b> Các mẫu chỉ ghi F1, F2, F4, F5. Khi ghép ở P-T21 cần thêm các ô F3 và cột Thiết kế F6 liệt kê ở bảng trên.</li>
+<li><b>F9 §4 lệch DDL.</b> Cần đổi tên bảng nhật ký theo <code>journal/m08_journey</code>.</li>
+<li><b>Hoàn tác cấu trúc chờ chủ dự án chốt.</b> T13 đưa câu thay cho A11 §2 nếu chọn một phiên; nếu chọn qua phiên thì phải vẽ trang Lịch sử cấu trúc.</li>
+</ol>
+<h2>Đã kiểm gì, chưa kiểm gì</h2>
+<ul>
+<li><b>Đã kiểm:</b> chữ của 5 mẫu với từng dòng F5 của nhóm; mã hàng F2; số gốc F4; các ô chưa đủ của F3; danh sách mục 4 của F6; các mục F7, F8, F9 mà mẫu dẫn. Nguồn F là bản sao <code>docs/thiet-ke</code> đồng bộ sáng 18/12, tiêu đề các bảng F khớp canvas.</li>
+<li><b>Chưa kiểm:</b> sơ đồ hình của F1; từng bước luồng F7, F8 so với lát cắt; chưa đo lại số “sau”; bấm thử các mẫu mới làm ngoài canvas.</li>
+</ul>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 2080}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>
