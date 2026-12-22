@@ -276,7 +276,7 @@ fn search_tracks_rename() {
         search_query(
             v,
             SearchQueryReq {
-                query: q.into(),
+                query: q,
                 scope: SearchScope::Context(ctx),
                 limit,
                 doc_kinds: None,
