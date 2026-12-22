@@ -66,6 +66,10 @@ import type { LibChapterUpdateReq } from "../../types/gen/LibChapterUpdateReq";
 import type { LibChapterUpdateRes } from "../../types/gen/LibChapterUpdateRes";
 import type { LibDocPlaceGetReq } from "../../types/gen/LibDocPlaceGetReq";
 import type { LibDocPlaceGetRes } from "../../types/gen/LibDocPlaceGetRes";
+import type { LibDraftListReq } from "../../types/gen/LibDraftListReq";
+import type { LibDraftListRes } from "../../types/gen/LibDraftListRes";
+import type { LibDraftToChapterReq } from "../../types/gen/LibDraftToChapterReq";
+import type { LibDraftToChapterRes } from "../../types/gen/LibDraftToChapterRes";
 import type { LibShelfListReq } from "../../types/gen/LibShelfListReq";
 import type { LibShelfListRes } from "../../types/gen/LibShelfListRes";
 import type { LibStoryCreateReq } from "../../types/gen/LibStoryCreateReq";
@@ -179,12 +183,8 @@ type IdeaTagListReq = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaTagListRes = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibDraftListReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibDraftListRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibDraftMoveReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibDraftMoveRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibDraftToChapterReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibDraftToChapterRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageImportReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageImportRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageListReq = unknown; // Chờ ts-rs sinh kiểu.

@@ -1,0 +1,288 @@
+//! N2 quản lý Bản thảo theo ngữ cảnh và vị trí, không sao chép nội dung Doc.
+use crate::{
+    common::{
+        UtcMs,
+        error::AppError,
+        id::{ChapterId, ContextId, DocId, OpId, StoryId, VolumeId},
+    },
+    foundation::n1_vault::storage::{DbFile, Vault},
+};
+use rusqlite::{Connection, OptionalExtension, params};
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
+
+/// Phân trang trong đúng một cấp chứa Bản thảo.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibDraftListReq {
+    pub context_id: ContextId,
+    pub volume_id: Option<VolumeId>,
+    pub offset: Option<i64>,
+    pub limit: Option<i64>,
+}
+
+/// Dòng xem trước từ revision đang làm việc.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Draft {
+    pub doc_id: DocId,
+    pub title: String,
+    pub first_line: String,
+    pub updated_utc_ms: UtcMs,
+}
+
+/// Tổng số tính trước khi phân trang.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibDraftListRes {
+    pub drafts: Vec<Draft>,
+    pub total: i64,
+}
+
+/// Đích Chương trong ngữ cảnh chính của Truyện đang giữ Doc.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibDraftToChapterReq {
+    pub op_id: OpId,
+    pub context_id: ContextId,
+    pub doc_id: DocId,
+    pub volume_id: Option<VolumeId>,
+    pub after_chapter_id: Option<ChapterId>,
+}
+
+/// Chương dùng lại Doc gốc và nhận ID của lượt tạo.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibDraftToChapterRes {
+    pub chapter_id: ChapterId,
+}
+
+use super::{
+    draft_placement::require_draft_volume, storage::require_active, story::default_shelf_page_size,
+    update::invalid_field,
+};
+use crate::foundation::n4_versions;
+use serde_json::Value;
+
+/// Liệt kê Doc văn xuôi đang hoạt động. Trả `input.invalid` nếu sai phân trang
+/// hoặc Quyển, `notfound.*` nếu ngữ cảnh không còn dùng được.
+pub fn lib_draft_list(vault: &Vault, req: LibDraftListReq) -> Result<LibDraftListRes, AppError> {
+    let offset = req.offset.unwrap_or_default();
+    let limit = match req.limit {
+        Some(n) => n,
+        None => default_shelf_page_size()?,
+    };
+    for (name, n) in [("offset", offset), ("limit", limit)] {
+        if !(0..(1_i64 << f64::MANTISSA_DIGITS)).contains(&n) {
+            return Err(invalid_field(name));
+        }
+    }
+    vault.read(DbFile::Workspace, |db| {
+        require_active(db, req.context_id.0, "context")?;
+        if let Some(volume) = req.volume_id {
+            require_draft_volume(db, req.context_id, volume)?;
+        }
+        // Cả hai truy vấn ở cùng ảnh chụp. Trang rỗng vẫn trả đúng tổng.
+        const SOURCE: &str = "FROM doc_heads h JOIN docs d USING(doc_id)
+ JOIN objects o ON o.object_id=d.doc_id
+ LEFT JOIN doc_placements p USING(context_id,doc_id)
+ WHERE h.context_id=?1 AND p.volume_id IS ?2 AND d.doc_kind='prose'
+ AND o.lifecycle='active' AND o.presence='present'
+ AND NOT EXISTS(SELECT 1 FROM chapter_docs c
+ WHERE c.context_id=h.context_id AND c.doc_id=h.doc_id)";
+        let ctx = req.context_id.to_bytes();
+        let vol = req.volume_id.map(|v| v.to_bytes());
+        let total = db.query_row(
+            &format!("SELECT count(*) {SOURCE}"),
+            params![ctx, vol],
+            |row| row.get(0),
+        )?;
+        let mut stmt = db.prepare(&format!(
+            "SELECT d.doc_id,d.title,d.updated_utc_ms,h.working_revision_id {SOURCE}
+ ORDER BY d.updated_utc_ms DESC,d.doc_id LIMIT ?3 OFFSET ?4"
+        ))?;
+        let mut rows = stmt.query(params![ctx, vol, limit, offset])?;
+        let mut drafts = Vec::new();
+        while let Some(row) = rows.next()? {
+            let doc_id = DocId::from_bytes(row.get(0)?);
+            let content = n4_versions::revision_content(
+                db,
+                req.context_id,
+                doc_id,
+                uuid::Uuid::from_bytes(row.get(3)?),
+            )?;
+            let mut first_line = String::new();
+            first_text(&content, &mut first_line);
+            drafts.push(Draft {
+                doc_id,
+                title: row.get(1)?,
+                updated_utc_ms: row.get(2)?,
+                first_line,
+            });
+        }
+        Ok(LibDraftListRes { drafts, total })
+    })
+}
+
+// Dừng ở ngắt dòng hoặc hết khối chữ đầu, kể cả khi định dạng chia chữ thành nhiều nút.
+fn first_text(node: &Value, line: &mut String) -> bool {
+    let kind = node["type"].as_str();
+    if kind == Some("hardBreak") {
+        return true;
+    }
+    if let Some(text) = node["text"].as_str() {
+        let left = 80 - line.chars().count();
+        for (index, ch) in text.chars().enumerate() {
+            if index == left || matches!(ch, '\r' | '\n') {
+                return true;
+            }
+            line.push(ch);
+        }
+    }
+    if let Some(children) = node["content"].as_array()
+        && children.iter().any(|n| first_text(n, line))
+    {
+        return true;
+    }
+    matches!(kind, Some("paragraph" | "heading" | "codeBlock"))
+}
+
+use super::{
+    chapter::{LibChapterCreateReq, insert_chapter, link_main_doc, read_chapters},
+    storage::{creation_recorded, sort_key_between},
+    structure::{Change, record_changes},
+};
+use serde_json::json;
+
+/// Chuyển vị trí trong Truyện, giữ nguyên ID và revision. Sai đích trả
+/// `input.invalid`, trùng lượt khác hoặc Doc đã thuộc Chương trả `conflict.state`.
+pub fn lib_draft_to_chapter(
+    vault: &Vault,
+    req: LibDraftToChapterReq,
+    now: UtcMs,
+) -> Result<LibDraftToChapterRes, AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        let context = req.context_id;
+        let ctx = context.to_bytes();
+        let doc = req.doc_id.to_bytes();
+        let chapter_id = ChapterId(req.op_id.0);
+        let story = tx
+            .query_row(
+                "SELECT c.scope_id FROM contexts c JOIN scopes s USING(scope_id)
+             WHERE context_id=? AND context_kind='main' AND s.scope_kind='story'",
+                [ctx],
+                |row| row.get(0).map(StoryId::from_bytes),
+            )
+            .optional()?
+            .ok_or_else(|| invalid_field("context_id"))?;
+        require_active(tx, story.0, "story")?;
+        require_active(tx, context.0, "context")?;
+
+        let recorded = creation_recorded(tx, req.op_id, "chapter", story)?;
+        if let Some(matches) = replay(tx, req)? {
+            if recorded && matches {
+                return Ok(LibDraftToChapterRes { chapter_id });
+            }
+            return Err(AppError::new("conflict.state"));
+        }
+        if recorded
+            || tx.query_row(
+                "SELECT EXISTS(SELECT 1 FROM chapter_docs WHERE context_id=? AND doc_id=?)",
+                params![ctx, doc],
+                |row| row.get::<_, bool>(0),
+            )?
+        {
+            return Err(AppError::new("conflict.state"));
+        }
+        if let Some(volume) = req.volume_id {
+            require_draft_volume(tx, context, volume)?;
+        }
+        require_active(tx, req.doc_id.0, "doc")?;
+        let (title, volume, key) = tx
+            .query_row(
+                "SELECT d.title,p.volume_id,p.sort_key FROM doc_heads h JOIN docs d USING(doc_id)
+             LEFT JOIN doc_placements p USING(context_id,doc_id)
+             WHERE h.context_id=? AND h.doc_id=? AND d.doc_kind='prose'",
+                params![ctx, doc],
+                |row| {
+                    Ok((
+                        row.get::<_, String>(0)?,
+                        row.get::<_, Option<[u8; 16]>>(1)?.map(VolumeId::from_bytes),
+                        row.get::<_, Option<String>>(2)?,
+                    ))
+                },
+            )
+            .optional()?
+            .ok_or_else(|| invalid_field("doc_id"))?;
+        let sort_key = placement_key(tx, req)?;
+        let create = LibChapterCreateReq {
+            op_id: req.op_id,
+            story_id: story,
+            volume_id: req.volume_id,
+            context_id: Some(context),
+        };
+        insert_chapter(tx, create, context, &title, &sort_key, now)?;
+        // Hai loại vị trí loại trừ nhau ngay khi INSERT, không chỉ lúc commit.
+        tx.execute(
+            "DELETE FROM doc_placements WHERE context_id=? AND doc_id=?",
+            params![ctx, doc],
+        )?;
+        link_main_doc(tx, context, chapter_id, req.doc_id)?;
+        crate::foundation::n3_editor::clear_chapter_doc_title(tx, req.doc_id)?;
+        let change = Change {
+            object_id: req.doc_id.0,
+            kind: "doc",
+            before: Some(json!({
+                "context_id": context, "volume_id": volume, "sort_key": key, "title": title
+            })),
+            after: Some(json!({
+                "context_id": context, "chapter_id": chapter_id, "volume_id": req.volume_id,
+                "sort_key": sort_key, "role_code": "main", "after_chapter_id": req.after_chapter_id
+            })),
+            neighbors: None,
+        };
+        record_changes(tx, req.op_id, context, "chapter_from_doc", &[change], now)?;
+        Ok(LibDraftToChapterRes { chapter_id })
+    })
+}
+
+// Một Chương tạo trắng cũng dùng op_id làm ID. Phải đối chiếu cả loại lượt và đích.
+fn replay(db: &Connection, req: LibDraftToChapterReq) -> Result<Option<bool>, AppError> {
+    Ok(db
+        .query_row(
+            "SELECT s.op_kind='chapter_from_doc' AND s.context_id=?2 AND i.object_id=?3
+ AND json_extract(i.after,'$.volume_id') IS ?4 AND json_extract(i.after,'$.after_chapter_id') IS ?5
+ FROM structure_ops s LEFT JOIN structure_op_items i ON i.op_id=s.op_id AND i.item_no=0
+ WHERE s.operation_id=?1 OR s.op_id=?1",
+            params![
+                req.op_id.to_bytes(),
+                req.context_id.to_bytes(),
+                req.doc_id.to_bytes(),
+                req.volume_id.map(|id| id.0.to_string()),
+                req.after_chapter_id.map(|id| id.0.to_string())
+            ],
+            |row| row.get(0),
+        )
+        .optional()?)
+}
+
+fn placement_key(db: &Connection, req: LibDraftToChapterReq) -> Result<String, AppError> {
+    let chapters = read_chapters(db, req.context_id)?;
+    let mut same = chapters.iter().filter(|ch| ch.volume_id == req.volume_id);
+    let previous = match req.after_chapter_id {
+        Some(id) => Some(
+            same.find(|ch| ch.chapter_id == id)
+                .ok_or_else(|| invalid_field("after_chapter_id"))?,
+        ),
+        None => same.next_back().or_else(|| chapters.last()),
+    };
+    // Thứ tự kể là toàn Truyện. Chương kế có thể thuộc một Quyển khác hoặc đã lưu trữ.
+    let lower = previous.map(|ch| ch.sort_key.as_str());
+    let upper: Option<String> = db.query_row(
+        "SELECT min(sort_key) FROM chapter_placements
+         WHERE context_id=?1 AND (?2 IS NULL OR sort_key>?2)",
+        params![req.context_id.to_bytes(), lower],
+        |row| row.get(0),
+    )?;
+    sort_key_between(lower, upper.as_deref())
+}
