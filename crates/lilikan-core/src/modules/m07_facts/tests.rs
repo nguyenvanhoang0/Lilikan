@@ -224,3 +224,5 @@ fn scalar_i64(conn: &Connection, sql: &str) -> i64 {
 fn run_write<T>(vault: &Vault, f: impl FnOnce(&Transaction<'_>) -> Result<T, AppError>) -> T {
     vault.write(DbFile::Workspace, f).unwrap()
 }
+
+mod states;

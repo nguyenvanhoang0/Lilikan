@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu, Thư viện, `vi.json` (hai câu của UX-01), [P-B28](P-B28-noi-man-sao-luu-lenh-that.md).
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25 theo mục 🔴 BS-03, UX-01 của PR #532 (rà soát app 21/12 20:44, #521).
 
-- **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A53](P-A53-tao-bu-sao-luu-khong-sot-khong-trung.md) ([P-B28](P-B28-noi-man-sao-luu-lenh-that.md) đã gộp 22/12 #547, cùng màn Cài đặt và adapter); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A53](P-A53-tao-bu-sao-luu-khong-sot-khong-trung.md) đã gộp 22/12 #556; [P-B28](P-B28-noi-man-sao-luu-lenh-that.md) đã gộp 22/12 #547, cùng màn Cài đặt và adapter); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -16,7 +16,7 @@
 | 1 | `src-tauri/src/backup/manual.rs` | toàn tệp | 1–287 | 721 |
 | 2 | `src-tauri/src/state.rs` | dòng 30–215 | 30–215 | 693 |
 | 3 | `src-tauri/src/jobs.rs` | dòng 105–235 | 105–235 | 373 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 205–250 | 205–250 | 198 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 207–252 | 207–252 | 198 |
 | 5 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.3. Tự sao lưu, nhất quán và dung lượng đỉnh | 630–643 | 624 |
 
 ## Mục tiêu
@@ -51,7 +51,7 @@ Nơi lưu đã chọn. Tác giả viết Chương 12 rồi về trang Truyện: 
 
 ## Phạm vi sửa
 
-`src-tauri/src/` (`backup/`, `state.rs`, `vault.rs`, `jobs.rs` khi cần, bộ thử), `app/src/app/App.svelte` và cổng kết phiên để báo rời Studio, `app/src/lib/features/settings/`, `app/src/lib/features/library/LibraryPage.svelte` (dòng nhắc), `app/src/lib/i18n/vi.json`, `app/tests/`. Không SQL ở adapter; danh sách phạm vi lấy từ hàm của P-A53.
+`src-tauri/src/` (`backup/`, `state.rs`, `vault.rs`, `jobs.rs` khi cần, bộ thử), `app/src/app/App.svelte` và cổng kết phiên để báo rời Studio, `app/src/lib/features/settings/`, `app/src/lib/features/library/LibraryPage.svelte` (dòng nhắc), `app/src/lib/i18n/vi.json`, `app/tests/`. Không SQL ở adapter; danh sách phạm vi lấy từ `Backup::automatic_scopes()` (P-A53).
 
 ## Hợp đồng
 

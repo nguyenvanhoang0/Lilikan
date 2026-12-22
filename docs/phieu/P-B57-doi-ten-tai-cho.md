@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, Studio; [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md), [P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md); `lenh_nen_v0.toml` (bốn lệnh của P-A49).
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25 theo mục 🔴 BS-01, UX-13 của PR #532 (rà soát app 21/12 20:44, #521). Cách làm theo lời chủ dự án: ở trang Truyện, trang Quyển và Chương đang viết, bấm hoặc rê chuột vào tên thì hiện biểu tượng đổi tên.
 
-- **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A49](P-A49-doi-ten-va-dat-bia-truyen-quyen-chuong.md); **Mở khóa** [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md), [P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md)
+- **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A49](P-A49-doi-ten-va-dat-bia-truyen-quyen-chuong.md) đã gộp 22/12 #554); **Mở khóa** [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md), [P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md)
 
 ## Mục lục đọc
 

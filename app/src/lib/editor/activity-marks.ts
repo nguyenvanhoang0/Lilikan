@@ -10,6 +10,10 @@ import { wordDelta } from "./word-count";
 // Siêu dữ liệu của giao dịch do lệnh cấu trúc tạo (chèn dấu phân cảnh, đổi kiểu khối): không cho dấu (B14-Q4).
 export const STRUCTURAL_META = "activityStructural";
 
+// Siêu dữ liệu của lượt thay chữ (P-B74), giá trị là `InputIntent`: lượt thay không do phím bấm trong vùng
+// viết tạo ra, nên không được lấy ý định của phím bấm trước đó.
+export const REPLACE_META = "activityReplace";
+
 // Ý định của sự kiện nhập gần nhất: phím xóa hoặc `beforeinput` kiểu `delete*` là xóa; mọi phím, kiểu nhập
 // khác là gõ (kể cả Enter và gõ đè vùng chọn).
 export type InputIntent = "typing" | "delete";
@@ -99,6 +103,8 @@ function classify(
 ): TransactionKind | null {
   if (tr.getMeta(STRUCTURAL_META) === true) return null;
   if (isHistoryTransaction(tr)) return structureOnly(tr) ? null : "undo";
+  const replaced = tr.getMeta(REPLACE_META) as InputIntent | undefined;
+  if (replaced !== undefined) return replaced;
   const event: unknown = tr.getMeta("uiEvent");
   if (event === "paste" || event === "drop") return "paste";
   if (event === "cut" || intent === "delete") return "delete";

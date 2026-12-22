@@ -77,7 +77,7 @@ fn assert_reused(result: &impl serde::Serialize, expected: bool) {
     );
 }
 
-fn archive_item(tx: &Transaction<'_>, object_id: Uuid) -> Result<(), AppError> {
+pub(super) fn archive_item(tx: &Transaction<'_>, object_id: Uuid) -> Result<(), AppError> {
     archive(
         tx,
         &ArchiveOperation {
@@ -90,7 +90,7 @@ fn archive_item(tx: &Transaction<'_>, object_id: Uuid) -> Result<(), AppError> {
     )
 }
 
-fn cover(tx: &Transaction<'_>, scope_id: Uuid) -> Result<Uuid, AppError> {
+pub(super) fn cover(tx: &Transaction<'_>, scope_id: Uuid) -> Result<Uuid, AppError> {
     let asset_id = Uuid::new_v4();
     create_object(tx, asset_id, "asset", Some(scope_id), 11)?;
     tx.execute(
