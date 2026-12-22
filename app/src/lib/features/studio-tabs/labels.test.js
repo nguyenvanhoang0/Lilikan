@@ -12,6 +12,10 @@ before(async () => {
     root: fileURLToPath(new URL("../../../..", import.meta.url)),
     logLevel: "silent",
     server: { middlewareMode: true },
+    // Thư mục đệm riêng và không gom phụ thuộc: các bộ thử chạy song song tranh nhau đổi tên `deps_ssr` trên Windows.
+    cacheDir: "node_modules/.cache/vite-studio-labels-test",
+    optimizeDeps: { noDiscovery: true, include: [] },
+    ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
   });
   m = await server.ssrLoadModule("/src/lib/features/studio-tabs/labels.ts");
 });
