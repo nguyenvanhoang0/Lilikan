@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md), [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md) (Bất biến 5).
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25 theo mục 🔴 BS-03 của PR #532 (rà soát app 21/12 20:44, #521). TL tra khi viết phiếu: mốc phủ của P-A16 so `commit_seq` của **cả kho**, nên sửa một Truyện làm mọi Truyện khác thành `pending`. Nối thẳng tạo bù theo mốc này thì mỗi lần mở kho sao lưu lại mọi Truyện, và sau năm lần, năm thế hệ của một Truyện không ai sửa đều là bản giống nhau.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md), [P-A22](P-A22-moc-commit-seq-ben-cua-workspace.md) đã gộp); **Mở khóa** [P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md)
 
 ## Mục lục đọc
