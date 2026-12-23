@@ -88,7 +88,7 @@ Codec giả có một loại cha độc lập thuộc Truyện và hai loại co
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Giới hạn Sao chép ở nhập và xem trước
 - [ ] Tham chiếu tùy chọn
