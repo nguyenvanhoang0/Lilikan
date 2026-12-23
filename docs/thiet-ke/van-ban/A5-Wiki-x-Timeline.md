@@ -5,7 +5,7 @@ Trang mô-đun ghép · Wiki Nâng cao × Timeline
 ## Wiki × Timeline: điều gì đúng, ở mốc nào, ai biết.
 Dựng theo đặc tả 09 (WIKI-07–09, TL-04/07/08), hồ sơ 02 (nhóm 5–9, ba trục của một chi tiết) và hợp đồng 17 §6.1. Bản chạy thử dùng dữ liệu Mùa gió chướng như A0: 16 Chương, 10 mốc thế giới, 6 chủ thể, 6 quan hệ, 2 mệnh đề, và góc nhìn của tác giả, độc giả, POV từng Chương, bốn nhân vật. Đổi cấu hình mô-đun ở dưới để xem trang phản ứng.
 Chủ đề
-L
+(logo)
 Thư viện › Mùa gió chướng › Wiki
 ### Wiki × Timeline
 Không có lựa chọn khớp

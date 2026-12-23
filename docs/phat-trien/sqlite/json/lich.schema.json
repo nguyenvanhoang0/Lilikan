@@ -4,22 +4,22 @@
   "title": "Các khối của lịch hư cấu (đặc tả 30/11 §2.1, §2.6)",
   "$defs": {
     "level_spec": {
-      "description": "cal_levels.spec theo level_kind",
+      "description": "cal_levels.spec theo level_kind. Khóa tiếng Anh từ 23/12 (TL, mô phỏng P-M46); lược đồ gốc ở đặc tả 30/11 §2.6 ghi tiếng Việt. remainder là chỉ số trong lengths",
       "oneOf": [
         {
           "type": "object",
           "required": [
-            "loai"
+            "unit"
           ],
           "additionalProperties": false,
           "properties": {
-            "loai": {
+            "unit": {
               "enum": [
-                "deu",
-                "dau"
+                "flow",
+                "tick"
               ]
             },
-            "sai": {
+            "tolerance": {
               "type": "number",
               "minimum": 0
             }
@@ -29,19 +29,19 @@
         {
           "type": "object",
           "required": [
-            "tu",
+            "from",
             "n"
           ],
           "additionalProperties": false,
           "properties": {
-            "tu": {
+            "from": {
               "type": "string"
             },
             "n": {
               "type": "number",
               "exclusiveMinimum": 0
             },
-            "nhuan": {
+            "leap": {
               "type": "array",
               "items": {
                 "type": "array",
@@ -60,8 +60,8 @@
                 "maxItems": 3
               }
             },
-            "lech": {
-              "type": "number"
+            "phase": {
+              "type": "integer"
             }
           },
           "title": "even · gom đều"
@@ -69,24 +69,24 @@
         {
           "type": "object",
           "required": [
-            "tu",
-            "bang"
+            "from",
+            "lengths"
           ],
           "additionalProperties": false,
           "properties": {
-            "tu": {
+            "from": {
               "type": "string"
             },
-            "trong": {
+            "within": {
               "type": "string"
             },
-            "bang": {
+            "lengths": {
               "type": "array",
               "minItems": 1,
               "items": {
                 "oneOf": [
                   {
-                    "type": "number",
+                    "type": "integer",
                     "exclusiveMinimum": 0
                   },
                   {
@@ -95,8 +95,12 @@
                 ]
               }
             },
-            "du": {
-              "type": "string"
+            "remainder": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
             }
           },
           "title": "table · chia bảng"
@@ -104,15 +108,15 @@
         {
           "type": "object",
           "required": [
-            "tu",
-            "mo"
+            "from",
+            "starts"
           ],
           "additionalProperties": false,
           "properties": {
-            "tu": {
+            "from": {
               "type": "string"
             },
-            "mo": {
+            "starts": {
               "type": "array",
               "items": {
                 "type": "array",
@@ -128,7 +132,7 @@
                 "maxItems": 2
               }
             },
-            "truoc": {
+            "before": {
               "type": "string"
             }
           },
@@ -137,21 +141,21 @@
         {
           "type": "object",
           "required": [
-            "chia"
+            "divide"
           ],
           "additionalProperties": false,
           "properties": {
-            "chia": {
-              "type": "number",
-              "exclusiveMinimum": 0
+            "divide": {
+              "type": "integer",
+              "minimum": 1
             },
-            "ds": {
+            "names": {
               "type": "array",
               "items": {
                 "type": "string"
               }
             },
-            "nhap": {
+            "input": {
               "type": "boolean"
             }
           },

@@ -1,4 +1,4 @@
-//! Hai mốc không đích chỉ được sửa khi tắt tính năng đăng ở phạm vi của Chương.
+//! Hai mốc không đích chỉ được đặt khi tắt tính năng đăng ở phạm vi của Chương.
 use super::{ScopeTarget, invalid, read_scope_features};
 use crate::{
     common::{
@@ -15,6 +15,7 @@ use crate::{
     },
 };
 use rusqlite::{Connection, OptionalExtension, params};
+use uuid::Uuid;
 
 /// Đặt mốc đăng không đích. Đang bật trả `input.invalid`, có dữ liệu đăng trả `conflict.state`.
 pub fn confirm_untargeted(
@@ -30,7 +31,7 @@ pub fn confirm_untargeted(
                 req.chapter_id,
                 &req.language_tag,
                 &req.stage_code,
-                "stage_code",
+                None,
             )
         })
     })
@@ -52,7 +53,7 @@ pub fn lib_progress_revoke(
                 scope.chapter_id,
                 &scope.language_tag,
                 &stage,
-                "progress_id",
+                Some(req.progress_id),
             )?;
         }
         revoke_progress(tx, req.progress_id, now)?;
@@ -66,20 +67,39 @@ fn check_untargeted(
     chapter: ChapterId,
     language: &str,
     stage: &str,
-    field: &str,
+    revoke_id: Option<Uuid>,
 ) -> Result<(), AppError> {
-    let query = match stage {
-        "ready" => {
+    // P-M62: khi thu hồi ready, chỉ đích của chính mốc đó mới chặn.
+    // Lần đăng thật lại thuộc Chương và ngôn ngữ, kể cả khi ID mốc đã đổi.
+    let field = if revoke_id.is_some() {
+        "progress_id"
+    } else {
+        "stage_code"
+    };
+    let in_scope = |query: &str| {
+        conn.query_row(
+            query,
+            params![context.to_bytes(), chapter.to_bytes(), language],
+            |row| row.get::<_, bool>(0),
+        )
+    };
+    let protected = match (stage, revoke_id) {
+        ("ready", Some(id)) => conn.query_row(
+            "SELECT EXISTS (SELECT 1 FROM pub_readiness WHERE progress_id = ?1)",
+            [id.as_bytes()],
+            |row| row.get::<_, bool>(0),
+        )?,
+        ("ready", None) => in_scope(
             "SELECT EXISTS (
-            SELECT 1 FROM pub_readiness JOIN work_progress USING (progress_id)
-            WHERE context_id = ?1 AND chapter_id = ?2 AND language_tag = ?3
-              AND stage_code = 'ready' AND revoked_utc_ms IS NULL)"
-        }
-        "published" => {
+                SELECT 1 FROM pub_readiness JOIN work_progress USING (progress_id)
+                WHERE context_id = ?1 AND chapter_id = ?2 AND language_tag = ?3
+                  AND stage_code = 'ready' AND revoked_utc_ms IS NULL)",
+        )?,
+        ("published", _) => in_scope(
             "SELECT EXISTS (
-            SELECT 1 FROM pub_records
-            WHERE context_id = ?1 AND chapter_id = ?2 AND language_tag = ?3)"
-        }
+                SELECT 1 FROM pub_records
+                WHERE context_id = ?1 AND chapter_id = ?2 AND language_tag = ?3)",
+        )?,
         _ => return Err(invalid(field, "invalid", "Expected a publishing stage")),
     };
     let target = conn.query_row(
@@ -92,6 +112,9 @@ fn check_untargeted(
             Ok(volume.map_or(ScopeTarget::Story(story), ScopeTarget::Volume))
         },
     ).optional()?.ok_or_else(|| AppError::new("notfound.object"))?;
+    if revoke_id.is_some() && !protected {
+        return Ok(());
+    }
     if read_scope_features(conn, target)?
         .get("lib.pub")
         .is_some_and(|f| f.value)
@@ -102,11 +125,7 @@ fn check_untargeted(
             "Publishing is enabled for this chapter",
         ));
     }
-    if conn.query_row(
-        query,
-        params![context.to_bytes(), chapter.to_bytes(), language],
-        |row| row.get::<_, bool>(0),
-    )? {
+    if protected {
         return Err(AppError::new("conflict.state"));
     }
     Ok(())

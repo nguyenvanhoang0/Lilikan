@@ -43,11 +43,12 @@ use crate::common::{
 
 pub(super) use content::{ContentBlob, read_content};
 pub(super) use main_version::read_main_tip;
-pub(super) use relocation::{find_visible_revision, history_contexts, move_head};
+pub(super) use relocation::move_head;
+pub(crate) use relocation::{find_visible_revision, history_contexts};
 pub(super) use storage::has_doc_head;
 
 /// Mốc bất biến kèm đích đọc hoặc ghi trong ngữ cảnh hiện tại.
-pub(super) struct Revision {
+pub(crate) struct Revision {
     pub(super) context_id: ContextId,
     pub(super) doc_id: DocId,
     pub(super) version_id: Uuid,

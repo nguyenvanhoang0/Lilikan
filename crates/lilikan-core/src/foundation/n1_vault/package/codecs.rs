@@ -135,6 +135,19 @@ pub trait RestoreCodec: Send + Sync {
         &[]
     }
 
+    /// Khóa lý do chặn Sao chép cha. Có khóa mà thiếu cha hợp lệ thì trả io.unreadable.
+    fn parent_copy_block_reason(&self, _record: &Value) -> Option<&'static str> {
+        None
+    }
+
+    /// Đường dẫn và loại đích chỉ đổi khi có bản sao cùng loại, không buộc có trong gói.
+    fn optional_reference_targets(
+        &self,
+        _record: &Value,
+    ) -> &'static [(&'static str, &'static str)] {
+        &[]
+    }
+
     /// Tên trường chứa UUID cha và loại của cha trong sổ đối tượng.
     /// Chỉ khai cho bản ghi con không có dòng sổ riêng.
     fn import_parent(&self, _record: &Value) -> Option<(&'static str, &'static str)> {

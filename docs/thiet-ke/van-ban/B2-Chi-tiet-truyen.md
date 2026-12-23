@@ -1,7 +1,7 @@
 <!-- Sinh từ bang/B2-Chi-tiet-truyen.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Chi tiết Truyện (tách từ A0)
-L
+(logo)
 Mùa gió chướng2 Quyển · 16 Chương
 ←Thư viện
 Truyện

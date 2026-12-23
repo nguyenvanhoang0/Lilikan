@@ -83,45 +83,54 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
-      # Job đã qua cổng `pham-vi`; bước này giữ lại để không đụng #630, P-C22 gỡ cùng các điều kiện `ma`.
-      - name: Phạm vi thay đổi
-        id: pv
-        shell: bash
-        run: bash tools/ci_scope.sh
       - uses: dtolnay/rust-toolchain@stable
-        if: steps.pv.outputs.ma == 'true'
         with:
           components: rustfmt, clippy
       - uses: actions/setup-python@v5
-        if: steps.pv.outputs.ma == 'true'
         with:
           python-version: "3.13"
       - uses: Swatinem/rust-cache@v2
-        if: steps.pv.outputs.ma == 'true'
-      # Soạn sẵn cho P-B01: khi có src-tauri, Linux cần thư viện hệ thống của Tauri 2,
-      # và tauri::generate_context! cần thư mục giao diện (frontendDist = ../app/dist) tồn tại lúc biên dịch.
+      - name: Khóa đệm gói Tauri trên Linux
+        id: apt
+        if: runner.os == 'Linux' && hashFiles('src-tauri/Cargo.toml') != ''
+        run: |
+          packages='libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev'
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
+          echo "key=apt-$ImageOS-$ImageVersion-$(echo "$packages" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        if: steps.apt.outputs.key != ''
+        with:
+          path: ${{ runner.temp }}/tauri-apt/*.deb
+          key: ${{ steps.apt.outputs.key }}
       - name: Thư viện hệ thống cho Tauri (Linux)
-        if: steps.pv.outputs.ma == 'true' && runner.os == 'Linux' && hashFiles('src-tauri/Cargo.toml') != ''
+        if: steps.apt.outputs.key != ''
+        env:
+          PACKAGES_TO_INSTALL: ${{ steps.apt.outputs.packages }}
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+          read -ra packages <<< "$PACKAGES_TO_INSTALL"
+          archives="$RUNNER_TEMP/tauri-apt"
+          mkdir -p "$archives"
+          # Chỉ đệm tệp tải về. APT vẫn chọn phiên bản theo chỉ mục mới nhất.
+          if ! sudo apt-get -o "Dir::Cache::archives=$archives" install -y "${packages[@]}"; then
+            echo "Retrying installation without cached packages"
+            sudo apt-get install -y "${packages[@]}"
+          fi
       - name: Thư mục giao diện tối thiểu cho biên dịch Tauri
-        if: steps.pv.outputs.ma == 'true' && hashFiles('src-tauri/Cargo.toml') != ''
+        if: hashFiles('src-tauri/Cargo.toml') != ''
         shell: bash
         run: mkdir -p app/dist
       - shell: bash
-        if: steps.pv.outputs.ma == 'true'
         run: |
           cargo fmt --check
           rustfmt --check --edition 2024 tools/test_bundled_sqlite.rs
       - run: cargo clippy --all-targets -- -D warnings
-        if: steps.pv.outputs.ma == 'true'
       - run: cargo test --no-fail-fast
-        if: steps.pv.outputs.ma == 'true'
+        if: runner.os == 'Linux'
+      - run: cargo test --no-fail-fast --workspace --exclude lilikan
+        if: runner.os == 'Windows'
       - name: Kiểu TypeScript sinh ra đã được commit
-        if: ${{ !cancelled() && steps.pv.outputs.ma == 'true' }}
+        if: ${{ !cancelled() }}
         shell: bash
         run: |
           python tools/check_generated_ts.py
@@ -131,8 +140,39 @@ jobs:
             exit 1
           fi
       - name: Phiên bản SQLite nhúng
-        if: ${{ !cancelled() && steps.pv.outputs.ma == 'true' }}
+        if: ${{ !cancelled() }}
         run: python tools/test_bundled_sqlite.py
+
+  tauri:
+    name: Tauri (windows-latest)
+    needs: pham-vi
+    # Xếp loại lỗi thì vẫn chạy.
+    if: ${{ !cancelled() && needs.pham-vi.outputs.rust != 'false' }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: tauri-windows
+      - name: Thư mục giao diện tối thiểu cho biên dịch Tauri
+        if: hashFiles('src-tauri/Cargo.toml') != ''
+        shell: bash
+        run: mkdir -p app/dist
+      - run: cargo test --no-fail-fast -p lilikan
+      - name: Kiểu TypeScript sinh ra đã được commit
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          python tools/check_generated_ts.py
+          generated_status=$(git status --porcelain -- app/src/lib/types/gen app/src/lib/bridge/gen)
+          if [ -n "$generated_status" ]; then
+            printf 'Generated TypeScript differs from the commit:\n%s\n' "$generated_status"
+            exit 1
+          fi
 
   # Soạn sẵn cho P-B01: tự chạy khi app/package.json đã có. app/package.json phải có script `check` (svelte-check), `lint` (ESLint), `format:check` (Prettier) và `build`.
   giao-dien:
@@ -146,17 +186,10 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
-      - name: Phạm vi thay đổi
-        id: pv
-        shell: bash
-        run: bash tools/ci_scope.sh
       - name: Có app/package.json chưa
         id: co
         shell: bash
         run: |
-          if [ "${{ steps.pv.outputs.ma }}" != "true" ]; then echo "co=false" >> "$GITHUB_OUTPUT"; echo "Chỉ đổi tài liệu, bỏ qua."; exit 0; fi
           if [ -f app/package.json ]; then echo "co=true" >> "$GITHUB_OUTPUT"; else echo "co=false" >> "$GITHUB_OUTPUT"; echo "Chưa có app/package.json, bỏ qua."; fi
       - uses: pnpm/action-setup@v4
         if: steps.co.outputs.co == 'true'

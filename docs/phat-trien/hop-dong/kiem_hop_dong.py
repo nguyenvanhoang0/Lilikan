@@ -272,7 +272,7 @@ def rel_relations_of(db, context_id, profile_id):
 
 def rel_relation_get(db, context_id, ids):
     ctx, out, missing = B(context_id), [], []
-    for i in ids:
+    for i in dict.fromkeys(ids):  # ID trùng trả một lần, giữ thứ tự gặp đầu
         r = db.execute('SELECT r.type_id, t.builtin_code, r.source_id, r.target_id, t.directed, r.variant, o.lifecycle '
                        'FROM rel_relations r JOIN rel_types t ON t.type_id = r.type_id JOIN objects o ON o.object_id = r.relation_id '
                        "WHERE r.context_id = ? AND r.relation_id = ? AND o.lifecycle <> 'purged_stub'", (ctx, B(i))).fetchone()
