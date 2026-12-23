@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md) (nút Tạo nháp), bộ ghi phiên ở adapter (`src-tauri/src/journal.rs`).
 - **Bản sửa của** Không có. Tách từ câu 1 và câu 6 của mô phỏng P-B59 ([#591](https://github.com/nguyenvanhoang0/Lilikan/pull/591)), chốt trên PR đó 22/12 20:25: hai sửa nhỏ ở N3, phiếu riêng. Sửa 23/12 theo mô phỏng [#612](https://github.com/nguyenvanhoang0/Lilikan/pull/612) (chủ dự án đồng ý 08:51).
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #612 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #612 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** — ([P-A30](P-A30-them-ban-thao-trong-quyen.md), [P-A51](P-A51-danh-sach-ban-thao-va-tao-chuong.md) đã gộp); **Mở khóa** [P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md)
 
 ## Mục lục đọc
@@ -57,7 +57,7 @@ MHT-05, MHT-06 (gửi lại).
 - [x] Ca đỏ theo Nghiệm thu
 - [x] Ngôn ngữ của bản thảo mới
 - [x] Quyển của bản thảo trong `doc_scope`
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -78,3 +78,10 @@ MHT-05, MHT-06 (gửi lại).
 Thân Ý tưởng tự đọc `lang.default` ở `m01_idea` (làn D, phiếu riêng nếu cần); đổi ngôn ngữ của Doc đã có; kiểm thẻ BCP 47; giao diện ([P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md)).
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 9/9 mục phiếu**, ma-rust 1/1, ma-ts 1/1. Đọc thêm quyết định TL ở #612 để chốt chuỗi trống, SO_HUU và các dòng danh mục, hợp đồng để đối chiếu phạm vi và mã. Tra bộ thử N2, N3 để dựng kho, journal.rs và tests/activity.rs để gửi đúng dấu gõ, scope.rs để kiểm kiểu thiết lập, mẫu PR để bàn giao.
+- **Đã xong** N3 đọc lang.default trong giao dịch tạo mới, dùng chung với Chương. Thẻ rỗng lấy giá trị hiệu lực, thiết lập rỗng hoặc kho thiếu Thư viện lấy mặc định danh mục. Gửi lại và mở lại giữ ngôn ngữ cũ. doc_scope xét vị trí trực tiếp trước Quyển của Chương. Kiểu TS chỉ đổi chú thích.
+- **Kiểm** 7/7 ca P-A59 đạt. Trên mã cũ 6 ca đỏ, 1 ca hồi quy xanh. Đạt fmt, Clippy, cargo test (1.834 đạt, 4 bỏ qua), SQLite, hợp đồng, mọi tools/check_*.py, pnpm check, lint và format:check chạy riêng. quick_check đạt 6/10 do giới hạn 900 giây và pnpm yêu cầu cài lại gói. Chạy riêng dùng gói có sẵn.
+- **Còn mở** Theo dõi CI trên PR #622. P-B59 phụ trách giao diện.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo. Một phiên.
+- **Câu hỏi cho chủ dự án** Không có.
