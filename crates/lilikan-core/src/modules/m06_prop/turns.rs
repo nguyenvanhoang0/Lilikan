@@ -1,5 +1,5 @@
 //! Ghi lượt của mệnh đề (phiếu P-M41). Luật R01–R25 và lượt mất cảnh ở phiếu sau.
-use super::turn_read::{NarrativeOrder, owned_turn, stored_turn};
+use super::turn_read::{NarrativeOrder, owned_turn, start_of, stored_turn};
 use super::*;
 
 // Miền số nguyên qua IPC (MHT-01).
@@ -116,7 +116,7 @@ fn location<'a>(
     tx: &Transaction<'a>,
     timeline: &impl timeline::TimelineProvider<Transaction<'a>>,
     story: StoryId,
-    start: &Proposition,
+    start: (Option<ChapterId>, Option<Uuid>),
     context_id: ContextId,
     previous: Option<&Turn>,
     r: &TurnContent,
@@ -155,9 +155,10 @@ fn location<'a>(
     let position = order
         .position(Some(r.chapter_id), r.scene_id)
         .ok_or_else(|| invalid("chapter_id"))?;
-    // Chương bắt đầu đã rời ngữ cảnh thì không còn mốc để so.
+    // Chương bắt đầu đã rời ngữ cảnh, hoặc mệnh đề chỉ lưu cảnh mà Timeline tắt, thì không còn
+    // mốc để so.
     if order
-        .position(Some(start.chapter), start.scene)
+        .position(start.0, start.1)
         .is_some_and(|start| position < start)
     {
         return Err(invalid(if r.scene_id.is_some() && order.scenes.is_some() {
@@ -174,6 +175,66 @@ fn location<'a>(
     Ok(previous
         .filter(|old| old.chapter == Some(r.chapter_id))
         .and_then(|old| old.scene))
+}
+
+/// Mỗi cảnh, hoặc cả Chương khi không gắn cảnh, chỉ có một lượt của mệnh đề (MD-02).
+/// Lượt đang tắt vẫn giữ chỗ. So cảnh đã lưu, nên hai cảnh cùng Chương vẫn khác chỗ khi
+/// Timeline tắt.
+fn vacant(
+    c: &Connection,
+    (ctx, proposition, id): (ContextId, Uuid, Uuid),
+    chapter: ChapterId,
+    scene: Option<Uuid>,
+) -> Result<(), AppError> {
+    let taken = c.query_row(
+        "SELECT EXISTS(SELECT 1
+             FROM prop_turns
+             WHERE context_id=?1
+             AND proposition_id=?2
+             AND turn_id<>?3
+             AND scene_id IS ?5
+             AND (?5 IS NOT NULL OR chapter_id=?4))",
+        params![
+            ctx.to_bytes(),
+            proposition.as_bytes(),
+            id.as_bytes(),
+            chapter.to_bytes(),
+            scene.map(Uuid::into_bytes),
+        ],
+        |r| r.get::<_, bool>(0),
+    )?;
+    if taken {
+        return Err(invalid(if scene.is_some() {
+            "scene_id"
+        } else {
+            "chapter_id"
+        }));
+    }
+    Ok(())
+}
+
+/// Số thứ tự tự gán: lớn nhất của các lượt ghi trước lượt `id`, cộng 1.
+/// Lượt chưa có thì xét mọi lượt. `rowid` tăng theo lần tạo và không đổi khi sửa lượt.
+fn automatic_sort(
+    c: &Connection,
+    ctx: ContextId,
+    proposition: Uuid,
+    id: Uuid,
+) -> Result<i64, AppError> {
+    c.query_row(
+        "SELECT coalesce(max(sort), 0)
+             FROM prop_turns
+             WHERE context_id=?1
+             AND proposition_id=?2
+             AND rowid<coalesce((SELECT rowid
+             FROM prop_turns
+             WHERE turn_id=?3), 9223372036854775807)",
+        params![ctx.to_bytes(), proposition.as_bytes(), id.as_bytes()],
+        |r| r.get::<_, i64>(0),
+    )?
+    .checked_add(1)
+    .filter(|sort| is_safe(*sort))
+    .ok_or_else(|| invalid("sort"))
 }
 
 fn current_version(
@@ -195,7 +256,7 @@ fn current_version(
     .ok_or_else(|| invalid(field))
 }
 
-/// So phần ngoài người. Phiên bản đáp án và `sort` tự gán không thuộc nội dung bên gọi gửi.
+/// So phần ngoài người và `sort`. Phiên bản đáp án không thuộc nội dung bên gọi gửi.
 fn same_fields(turn: &Turn, r: &TurnContent) -> bool {
     let answer = turn.answer.as_ref().map(|answer| SpokenAnswer {
         answer_id: answer.id,
@@ -211,7 +272,6 @@ fn same_fields(turn: &Turn, r: &TurnContent) -> bool {
     turn.kind == r.kind
         && turn.chapter == Some(r.chapter_id)
         && turn.scene == r.scene_id
-        && r.sort.is_none_or(|sort| sort == turn.sort)
         && answer == r.answer
         && implication == r.implication
 }
@@ -227,8 +287,8 @@ fn save<'a>(
     r: &TurnContent,
 ) -> Result<(), AppError> {
     check_fields(r)?;
-    let start = read_one(tx, ctx, proposition)?;
-    let scene = location(tx, timeline, story, &start, ctx, previous, r)?;
+    let start = start_of(tx, ctx, proposition)?;
+    let scene = location(tx, timeline, story, start, ctx, previous, r)?;
     let people = people(tx, wiki, story, r)?;
     // Lượt giữ câu đã nói: chọn lại cùng đáp án không nhảy sang phiên bản mới.
     let answer_version = r
@@ -271,19 +331,9 @@ fn save<'a>(
         .transpose()?;
     let sort = match r.sort.or(previous.map(|turn| turn.sort)) {
         Some(sort) => sort,
-        None => tx
-            .query_row(
-                "SELECT coalesce(max(sort), 0)
-             FROM prop_turns
-             WHERE context_id=?1
-             AND proposition_id=?2",
-                params![ctx.to_bytes(), proposition.as_bytes()],
-                |r| r.get::<_, i64>(0),
-            )?
-            .checked_add(1)
-            .filter(|sort| is_safe(*sort))
-            .ok_or_else(|| invalid("sort"))?,
+        None => automatic_sort(tx, ctx, proposition, id)?,
     };
+    vacant(tx, (ctx, proposition, id), r.chapter_id, scene)?;
     tx.execute(
         "INSERT INTO prop_turns(turn_id, context_id, proposition_id, turn_kind, chapter_id, scene_id,
                  scene_kind, sort, leans_answer_id, leans_version, answer_negated,
@@ -346,7 +396,8 @@ fn save<'a>(
 
 /// Tạo lượt trong một giao dịch, `op` cũng là ID lượt.
 /// Gửi lại cùng nội dung trả ID cũ, khác nội dung trả `conflict.state` kèm ID.
-/// Trường thiếu, thừa hoặc sai trả `input.invalid` theo trường. Gửi cảnh khi Timeline tắt trả
+/// Trường thiếu, thừa hoặc sai trả `input.invalid` theo trường. Cảnh, hoặc Chương khi không gửi
+/// cảnh, đã có lượt khác của mệnh đề cũng vậy. Gửi cảnh khi Timeline tắt trả
 /// `module.off` (`tl.lin`). Tắt tính năng trả `module.off`, mệnh đề đã Lưu trữ trả
 /// `conflict.state`, không có mệnh đề trả `notfound.object`.
 pub fn create_turn(
@@ -363,6 +414,14 @@ pub fn create_turn(
         let story = writable(tx, ctx, proposition)?;
         if let Some(old) = stored_turn(tx, id)? {
             if old.context != ctx || old.proposition != proposition || !same_fields(&old.turn, r) {
+                return Err(conflict(id));
+            }
+            // Bỏ `sort` là yêu cầu số tự gán, không khớp với lượt đã gửi rõ một số khác.
+            let sort = match r.sort {
+                Some(sort) => sort,
+                None => automatic_sort(tx, ctx, proposition, id)?,
+            };
+            if sort != old.turn.sort {
                 return Err(conflict(id));
             }
             // Người không hợp lệ không thể thuộc lượt đã ghi. Lỗi kho và lỗi cổng đọc giữ nguyên.
@@ -460,9 +519,20 @@ pub fn add_profile_answer(
 ) -> Result<Uuid, AppError> {
     change(v, ctx, id, |tx, story| {
         let card = profile(tx, wiki, story, profile_id, "answer_profile_id")?;
-        if let Some(a) = read_one(tx, ctx, id)?.answers.iter().find(|a| a.id == op.0) {
-            return if a.profile == Some(card.id) {
-                Ok(a.id)
+        let stored = tx
+            .query_row(
+                "SELECT answer_profile_id
+             FROM prop_answers
+             WHERE context_id=?1
+             AND proposition_id=?2
+             AND answer_id=?3",
+                params![ctx.to_bytes(), id.as_bytes(), op.0.as_bytes()],
+                |r| r.get::<_, Option<[u8; 16]>>(0),
+            )
+            .optional()?;
+        if let Some(source) = stored {
+            return if source == Some(card.id.into_bytes()) {
+                Ok(op.0)
             } else {
                 Err(conflict(id))
             };

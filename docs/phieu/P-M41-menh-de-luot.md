@@ -128,17 +128,17 @@ Luật và điểm kết thúc (8C-3); lượt mất cảnh, `orphan_code`, cậ
 - **Đã xong** Tạo, sửa, tắt bật và đọc lượt; đáp án lấy từ hồ sơ; migration `m06_prop/0002`. Hàm công khai: `create_turn`, `update_turn`, `set_turn_hidden`, `list_turns`, `add_profile_answer`.
 - **DDL** SQLite không thêm được khóa ngoại ghép bằng `ADD COLUMN`, nên `0002` dựng lại `prop_answers`, `prop_turns`, `prop_endpoints`, giữ nguyên cột và hàng cũ. `prop_turn_people` khóa bằng hai chỉ mục duy nhất, vì bảng STRICT không cho cột trống trong khóa chính.
 - **Cho D-03** `leans_answer_id`, `leans_version` nay là đáp án mà lượt nói ra; `answer_negated` là «Không phải X»; ba cột `implied_*` là ngụ ý; `implication` cũ bỏ không dùng.
-- **Kiểm** 23 bộ thử lượt đỏ khi chưa có migration và hàm còn rỗng; nay M6 đạt 52/52. Kết quả bộ kiểm đầy đủ và bảng ca ở thân PR.
+- **Kiểm** M6 đạt 59/59; bảng ca và bộ kiểm đầy đủ ở thân PR, ca đỏ của từng lượt sửa ở bình luận PR #605.
+- **Quyết định TL 23/12 09:08** đã làm đủ bốn mục và ca nâng cấp `0002`.
+- **Sửa vòng 1** (23/12):
+  - Mỗi mệnh đề có một lượt ở mỗi cảnh, và một lượt gắn cả Chương ở mỗi Chương (MD-02). Trùng chỗ trả `input.invalid` (`scene_id` hoặc `chapter_id`); lượt đang tắt vẫn giữ chỗ.
+  - Gửi lại bỏ `sort` chỉ khớp số lõi tự gán lúc tạo. Sửa lượt mà bỏ `sort` thì giữ số cũ; «lớn nhất cộng 1» chỉ dùng khi tạo.
+  - Lượt đọc và ghi được ở mệnh đề chỉ lưu cảnh bắt đầu, như dữ liệu mẫu.
+- **CI Windows** vòng 1 chỉ đỏ `b17_*`, thuộc quy tắc tạm ở duyet-pr.md §1.
 - **Còn mở** Chưa thử chung với `TimelineReadProvider` thật, vì mô-đun không import nhau. `list_turns` nhận `&Transaction`, mà `Vault::read` chỉ đưa `&Connection`: phiếu lệnh Tauri cần N1 mở đường đọc có giao dịch.
-- **Tiêu hao** 1 phiên; không có số đo hạn mức.
+- **Tiêu hao** 3 phiên; không có số đo hạn mức.
 
-**Sửa theo Quyết định TL 23/12 09:08** (PR #605), bốn câu hỏi đã được trả lời:
+**Câu hỏi cho TL:**
 
-- Mục 1, 4: mã đã đúng, không đổi.
-- Mục 2. Timeline tắt: gửi lại đúng `scene_id` đang lưu nay được nhận, cảnh khác vẫn trả `module.off`; đổi Chương thì bỏ cảnh. Bộ thử `timeline_off_accepts_the_stored_scene`, đỏ trên mã `3c244f50` (`module.off`), xanh sau khi sửa.
-- Mục 3. Điểm bắt đầu so theo Chương khi Timeline tắt: mã đã đúng, không đổi. Bộ thử hồi quy `timeline_off_compares_the_start_by_chapter`.
-- Migration `0002`: `migration_keeps_existing_turns` nay có hai hàng ở mỗi bảng và so mọi cột của `0001`, lấy tên cột từ schema cũ. Thử cho migration chép sai `created_utc_ms` thì ca đỏ.
-
-**Câu hỏi cho TL** (đã làm theo đúng chữ của mục 2):
-
-1. Timeline tắt, gửi cảnh đang lưu kèm Chương khác thì lượt bỏ cảnh. Gửi lại y hệt lần nữa trả `module.off`, vì lượt không còn cảnh để khớp; dữ liệu không đổi. Bên gọi gửi `scene_id` trống khi đổi Chương thì không gặp. Có cần nhận cả lần gửi lại này không?
+1. Timeline tắt, gửi cảnh đang lưu kèm Chương khác thì lượt bỏ cảnh; gửi lại y hệt trả `module.off`, dữ liệu không đổi. Có cần nhận cả lần gửi lại này không?
+2. `get_proposition` và `list_propositions` của P-M40 báo `db.integrity` với mệnh đề không có Chương bắt đầu (dữ liệu mẫu). Có mở lượt sửa cho P-M40 không?

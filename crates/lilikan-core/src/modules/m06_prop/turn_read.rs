@@ -169,6 +169,31 @@ pub(super) fn owned_turn(
         .ok_or_else(|| AppError::new("notfound.object"))
 }
 
+/// Chương và cảnh bắt đầu. Mệnh đề có thể chỉ lưu cảnh, không lưu Chương.
+/// Không có mệnh đề trong ngữ cảnh trả `notfound.object`.
+pub(super) fn start_of(
+    c: &Connection,
+    ctx: ContextId,
+    proposition: Uuid,
+) -> Result<(Option<ChapterId>, Option<Uuid>), AppError> {
+    c.query_row(
+        "SELECT start_chapter_id, start_scene_id
+             FROM prop_propositions
+             WHERE context_id=?1
+             AND proposition_id=?2",
+        params![ctx.to_bytes(), proposition.as_bytes()],
+        |r| {
+            Ok((
+                r.get::<_, Option<[u8; 16]>>(0)?
+                    .map(|id| ChapterId(Uuid::from_bytes(id))),
+                r.get::<_, Option<[u8; 16]>>(1)?.map(Uuid::from_bytes),
+            ))
+        },
+    )
+    .optional()?
+    .ok_or_else(|| AppError::new("notfound.object"))
+}
+
 /// Đọc mọi lượt, gồm lượt đang tắt, theo thứ tự kể rồi `sort` rồi ID. Không ghi gì.
 /// Timeline tắt thì xếp theo Chương và để trống `scene`. Đọc được cả khi tắt Mệnh đề.
 /// Chạy trong giao dịch của bên gọi vì cổng Timeline cần cùng ảnh chụp.
@@ -179,7 +204,7 @@ pub fn list_turns<'a>(
     ctx: ContextId,
     proposition: Uuid,
 ) -> Result<Vec<Turn>, AppError> {
-    read_one(tx, ctx, proposition)?;
+    start_of(tx, ctx, proposition)?;
     let order = NarrativeOrder::load(tx, timeline, ctx)?;
     let mut turns: Vec<_> = read_turns(
         tx,
