@@ -2,6 +2,8 @@
 # Quyết định job Rust và Giao diện có cần chạy không (quyết định 08/12).
 # PR chỉ sửa tài liệu (docs/ ngoài sqlite/, hop-dong/, tệp .md ở gốc, mẫu PR) thì ghi ma=false:
 # các bước của hai job được bỏ qua, job vẫn báo đạt nên bảo vệ nhánh không chờ.
+# Nhánh báo cáo định kì chỉ có Markdown ở bao-cao-*/, tong-hop-bao-cao/, ket-qua-kiem-tra-quan-trong/ cũng tính là
+# tài liệu (chủ dự án đồng ý 23/12). Tệp khác đuôi trong các thư mục đó vẫn tính là mã.
 # docs/phat-trien/sqlite/ và docs/phat-trien/hop-dong/ được mã nhúng lúc biên dịch, nên vẫn tính là mã.
 # Push vào main luôn chạy đủ.
 set -euo pipefail
@@ -27,6 +29,7 @@ while IFS= read -r path; do
     docs/phat-trien/sqlite/*|docs/phat-trien/hop-dong/*) code=true ;;
     docs/*) ;;
     .github/pull_request_template.md) ;;
+    bao-cao-*/*.md|tong-hop-bao-cao/*.md|ket-qua-kiem-tra-quan-trong/*.md) ;;
     */*) code=true ;;
     *.md) ;;
     *) code=true ;;

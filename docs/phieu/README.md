@@ -139,7 +139,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B54](P-B54-vong-doi-worker-tim-kiem.md) | Vòng đời worker cập nhật chỉ mục Tìm kiếm của phiên | B | Đợt 2 (2d) | M | Cơ chế | — | P-A41, P-B29 |
 | [P-B55](P-B55-lenh-tauri-tien-do.md) | Lệnh Tauri của Tiến độ và đăng kỳ | B | Đợt 3 (7E) | M | Thường | — | P-M36, P-B24, P-M24, P-M37, P-M39 |
 | [P-B57](P-B57-doi-ten-tai-cho.md) | Đổi tên tại chỗ: Truyện, Quyển, Chương và bản thảo | B | Đợt 3 (3e) | M | Thường | UI/UX | P-A49 |
-| [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md) | Ảnh bìa: bấm để xem đầy đủ và đổi ảnh | B | Đợt 3 (3e) | M | Thường | UI/UX | P-A50, P-B57, P-A49 |
+| [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md) | Ảnh bìa: bấm để xem đầy đủ và đổi ảnh | B | Đợt 3 (3e) | M | Thường | UI/UX | P-A50, P-A49, P-B57 |
 | [P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md) | Tạo nháp và danh sách bản thảo | B | Đợt 3 (3e) | M | Thường | UI/UX | P-A59, P-A51 |
 | [P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md) | Đưa bản thảo vào Truyện và Tạo Chương từ bản thảo | B | Đợt 3 (3e) | M | Thường | UI/UX | P-A52, P-B59 |
 | [P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md) | Sao lưu tự động khi rời phiên viết và tạo bù khi mở kho | B | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N1), UI/UX | P-A53, P-B28 |
@@ -250,6 +250,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M58](P-M58-lich-su-thay-doi-du-kien.md) | Lịch sử thay đổi của dữ kiện theo mốc | D | Đợt 4 (9) | S | Thường | — | P-M47 |
 | [P-M59](P-M59-hop-dong-doc-moc-v1.md) | Hợp đồng đọc Dữ kiện theo mốc `moc.v1` chạy trên dữ liệu thật | D | Đợt 4 (9) | S | Thường | — | P-M58, P-M47 |
 | [P-M60](P-M60-gioi-tinh-cua-nhan-vat.md) | Trường Giới tính có sẵn, để trống được, cho hồ sơ Wiki | D | Đợt 4 (8A) | S | Thường | Schema | P-M02 |
+| [P-M61](P-M61-khoi-phuc-noi-dung-da-go.md) | Ý tưởng: khôi phục nơi dùng đã gỡ | D | Đợt 3 (3f) | S | Thường | — | P-M17 |
 | [P-T01](P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md) | PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2 | TL | Đợt 2 | M | TL | — | — |
 | [P-T02](P-T02-bat-bien-ca-n1-va-n4.md) | Bất biến, bảng ca và dòng MHT cho N1 (nhiều bản sao dữ liệu) và N4 (hệ tệp Windows) | TL | Đợt 2 | M | TL | — | — |
 | [P-T03](P-T03-bat-bien-ca-n3-unicode-viet.md) | Bất biến, bảng ca và dòng MHT cho N3 (văn bản Unicode và tiếng Việt) | TL | Đợt 2 | M | TL | — | — |

@@ -4,8 +4,8 @@
 use lilikan_core::{
     common::{error::AppError, id::OpId},
     foundation::n3_editor::{
-        self, DocTarget, EdDocOpenReq, EdDocOpenRes, EdResumeGetReq, EdResumeGetRes,
-        EdResumeSetReq, EdResumeSetRes, SaveKind,
+        self, DocTarget, EdDocOpenReq, EdDocOpenRes, EdDocRenameReq, EdDocRenameRes,
+        EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, EdResumeSetRes, SaveKind,
     },
     modules::m04_tl::TimelineAnchorSave,
 };
@@ -159,6 +159,15 @@ pub(crate) fn ed_doc_save(
     Ok(EdDocSaveRes {
         revision_id: res.revision_id,
     })
+}
+
+/// Đổi tên Bản thảo. Không tạo revision và không chạm quyền sửa đang giữ, nên khung đang mở vẫn lưu tiếp được.
+#[tauri::command]
+pub(crate) fn ed_doc_rename(
+    state: State<'_, AppState>,
+    req: EdDocRenameReq,
+) -> Result<EdDocRenameRes, AppError> {
+    state.session()?.editor.ed_doc_rename(req)
 }
 
 #[tauri::command]
