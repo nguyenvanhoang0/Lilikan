@@ -74,12 +74,12 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 
 ## mo-phong · Mô phỏng phiếu chưa làm
 
-**3 mục · khoảng 1.000 chữ.**
+**3 mục · khoảng 1.100 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/mo-phong-phieu.md` | 1. Quy tắc | 9–17 | 311 |
-| 2 | `docs/quy-trinh/mo-phong-phieu.md` | 2. Prompt giao việc | 18–37 | 337 |
+| 1 | `docs/quy-trinh/mo-phong-phieu.md` | 1. Quy tắc | 9–17 | 381 |
+| 2 | `docs/quy-trinh/mo-phong-phieu.md` | 2. Prompt giao việc | 18–37 | 365 |
 | 3 | `docs/quy-trinh/mo-phong-phieu.md` | 3. Khuôn báo cáo | 38–76 | 346 |
 
 Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust` hoặc `ma-ts`, mục lục của phiếu) và ghi số mục, số chữ đã đọc vào báo cáo.
@@ -201,7 +201,7 @@ Thay bước `bat-dau` cho phiếu có dấu «UI/UX (thiết kế trên canvas)
 
 ## viet-phieu · Viết phiếu mới (chủ dự án hoặc điều phối)
 
-**8 mục · khoảng 3.400 chữ.**
+**8 mục · khoảng 3.500 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -211,5 +211,5 @@ Thay bước `bat-dau` cho phiếu có dấu «UI/UX (thiết kế trên canvas)
 | 4 | `docs/quy-trinh/phieu-viec.md` | Phiếu Cơ chế | 123–143 | 671 |
 | 5 | `docs/quy-trinh/phieu-viec.md` | Phiếu UI/UX | 148–158 | 330 |
 | 6 | `docs/quy-trinh/phieu-viec.md` | Quyết định của TL | 159–168 | 210 |
-| 7 | `docs/quy-trinh/phieu-viec.md` | Hạng phiếu | 98–122 | 384 |
+| 7 | `docs/quy-trinh/phieu-viec.md` | Hạng phiếu | 98–122 | 412 |
 | 8 | `docs/phat-trien/Lilikan-Nhom-ca-bien-2026-12-08.md` | Các nhóm | 11–31 | 715 |
