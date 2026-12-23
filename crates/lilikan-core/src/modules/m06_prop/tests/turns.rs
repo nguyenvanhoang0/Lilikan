@@ -1392,6 +1392,16 @@ fn timeline_off_accepts_the_stored_scene() {
         ("module.off", Some("tl.lin"))
     );
     assert_eq!(f.rows(), rows);
+    // Để trống cảnh khi đổi Chương thì gửi lại cho cùng kết quả (Quyết định TL 23/12 19:47).
+    let blank = TurnContent {
+        chapter_id: f.chapters[1],
+        scene_id: None,
+        ..said.clone()
+    };
+    for _ in 0..2 {
+        f.update(pot, turn, &blank).unwrap();
+        assert_eq!(f.rows(), rows);
+    }
     *f.timeline_off.borrow_mut() = false;
     let moved = f.turn(pot, turn);
     assert_eq!((moved.chapter, moved.scene), (Some(f.chapters[1]), None));
@@ -1588,6 +1598,36 @@ fn retry_without_sort_matches_only_the_automatic_order() {
     );
 }
 
+// Duyệt vòng 2 #605, Nên sửa: số tự gán được suy lại từ `sort` hiện tại của các lượt tạo trước.
+// Sửa một lượt trước đó rồi mới gửi lại là ngoài MHT-06: trả `conflict.state`, không ghi gì.
+#[test]
+fn retry_without_sort_conflicts_after_an_earlier_turn_moves() {
+    let f = Story::new();
+    let pot = f.pot();
+    let at = |scene, sort| TurnContent {
+        scene_id: Some(scene),
+        sort,
+        ..f.witness(TurnSubject::Reader)
+    };
+    let first = f.create(pot, &at(f.s20_1, Some(9))).unwrap();
+    let automatic = OpId::new();
+    let retry = |sort| f.create_as(automatic, pot, &at(f.s20_2, sort));
+    retry(None).unwrap();
+    let later = f.create(pot, &at(f.s20_3, None)).unwrap();
+    // Sửa lượt tạo sau không ảnh hưởng.
+    f.update(pot, later, &at(f.s20_3, Some(40))).unwrap();
+    retry(None).unwrap();
+
+    for moved in [12, 3] {
+        f.update(pot, first, &at(f.s20_1, Some(moved))).unwrap();
+        let rows = f.rows();
+        super::conflict(retry(None).unwrap_err(), automatic.0);
+        // Gửi rõ số đang lưu vẫn khớp.
+        assert_eq!(retry(Some(10)).unwrap(), automatic.0);
+        assert_eq!(f.rows(), rows);
+    }
+}
+
 // Duyệt vòng 1 #605, Nên sửa: sửa lượt mà bỏ `sort` thì giữ chỗ cũ, không nhảy xuống cuối.
 #[test]
 fn update_without_sort_keeps_the_position() {
@@ -1600,9 +1640,8 @@ fn update_without_sort_keeps_the_position() {
     assert_eq!([first, second].map(|id| f.turn(pot, id).sort), [1, 2]);
 }
 
-// Duyệt vòng 1 #605 mục C: mệnh đề của dữ liệu mẫu chỉ có cảnh bắt đầu, không có Chương.
-#[test]
-fn sample_proposition_without_a_start_chapter_works() {
+/// Kho nạp dữ liệu mẫu: mệnh đề 2A chỉ lưu cảnh bắt đầu 26, ở Chương 13.
+fn sample() -> (Story, ChapterId, Uuid, Uuid) {
     let dir = TempDir::new();
     let vault = Vault::open(&dir.0).unwrap();
     let conn = Connection::open(dir.0.join("workspace.sqlite3")).unwrap();
@@ -1634,6 +1673,14 @@ fn sample_proposition_without_a_start_chapter_works() {
         titles: RefCell::new(HashMap::from([(id(0x21), "Hạnh".into())])),
         merged: RefCell::default(),
     };
+    (f, chapter, scene, question)
+}
+
+// Duyệt vòng 1 #605 mục C: mệnh đề của dữ liệu mẫu chỉ có cảnh bắt đầu, không có Chương.
+#[test]
+fn sample_proposition_without_a_start_chapter_works() {
+    let id = Uuid::from_u128;
+    let (f, chapter, scene, question) = sample();
     let [turn] = f.turns(question).try_into().unwrap();
     assert_eq!(
         (turn.id, turn.kind, turn.chapter, turn.scene),
@@ -1668,4 +1715,39 @@ fn sample_proposition_without_a_start_chapter_works() {
         let added = add_profile_answer(&f.vault, &f, f.context, question, op, id(0x21), 3);
         assert_eq!(added.unwrap(), op.0);
     }
+}
+
+// Quyết định TL 23/12 19:47 mục 2: DDL cho phép mệnh đề chỉ có cảnh bắt đầu, nên đọc được.
+#[test]
+fn proposition_without_a_start_chapter_reads() {
+    let (f, chapter, scene, question) = sample();
+    let list = |filter| list_propositions(&f.vault, f.context, filter);
+    let p = get_proposition(&f.vault, f.context, question).unwrap();
+    // Cùng cách đọc với lượt: Chương không lưu thì để trống, không báo lỗi.
+    assert_eq!((p.chapter, p.scene), (None, Some(scene)));
+    assert_eq!(p.answers[0].text, "Ông Sáu");
+    assert_eq!(list(Filter::default()).unwrap(), [p]);
+
+    // Các ca dùng đọc lại mệnh đề trước khi ghi cũng không vướng Chương trống.
+    let op = OpId::new();
+    for _ in 0..2 {
+        let added = add_answer(&f.vault, f.context, question, op, "Hạnh", 3);
+        assert_eq!(added.unwrap(), op.0);
+    }
+    revise_answer(&f.vault, f.context, question, op.0, "Bé Hạnh", 4).unwrap();
+    for (archived, shown) in [(true, 0), (false, 1)] {
+        let op = ArchiveOperation {
+            op_id: OpId::new(),
+            root_object_id: question,
+            reason: None,
+            now: 5,
+        };
+        set_archived(&f.vault, f.context, &op, archived).unwrap();
+        assert_eq!(list(Filter::default()).unwrap().len(), shown);
+    }
+    let by_chapter = Filter {
+        chapter: Some(chapter),
+        ..Filter::default()
+    };
+    assert!(list(by_chapter).unwrap().is_empty());
 }

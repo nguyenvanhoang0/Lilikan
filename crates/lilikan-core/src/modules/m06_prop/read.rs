@@ -1,11 +1,13 @@
 //! Đọc mệnh đề trong cùng ảnh chụp của kho.
+use super::turn_read::start_of;
 use super::*;
 
 pub(super) fn read_one(c: &Connection, ctx: ContextId, id: Uuid) -> Result<Proposition, AppError> {
+    let (chapter, scene) = start_of(c, ctx, id)?;
     let args = params![ctx.to_bytes(), id.as_bytes()];
     let mut p = c
         .query_row(
-            "SELECT question, start_chapter_id, start_scene_id, status
+            "SELECT question, status
              FROM prop_propositions
              WHERE context_id=?1
              AND proposition_id=?2",
@@ -14,9 +16,9 @@ pub(super) fn read_one(c: &Connection, ctx: ContextId, id: Uuid) -> Result<Propo
                 Ok(Proposition {
                     id,
                     question: r.get(0)?,
-                    chapter: ChapterId(uuid(r, 1)?),
-                    scene: r.get::<_, Option<[u8; 16]>>(2)?.map(Uuid::from_bytes),
-                    closed: r.get::<_, String>(3)? == "closed",
+                    chapter,
+                    scene,
+                    closed: r.get::<_, String>(1)? == "closed",
                     answers: vec![],
                     participants: vec![],
                 })
@@ -67,6 +69,7 @@ pub fn get_proposition(v: &Vault, ctx: ContextId, id: Uuid) -> Result<Propositio
 }
 
 /// Đọc các mệnh đề đang hoạt động theo thời gian tạo rồi ID, kể cả khi tắt tính năng.
+/// Lọc theo Chương so với Chương đã lưu, nên bỏ qua mệnh đề chỉ lưu cảnh bắt đầu.
 pub fn list_propositions(
     v: &Vault,
     ctx: ContextId,

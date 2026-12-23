@@ -98,7 +98,7 @@ Mệnh đề «Ai làm vỡ chậu cây?» (Truyện A, bắt đầu ở cảnh 
 - **Trường theo loại lượt:** theo bảng ở Bất biến 2 (sửa 22/12).
 - **Sửa lượt** nhận đủ các trường như lúc tạo, kể cả `chapter_id`, kiểm lại như lúc tạo và giữ `turn_id`. **Tắt bật** là hàm riêng, chỉ đổi `hidden`. Gửi lại cả hai cho cùng kết quả.
 - **Đáp án nói ra:** dùng lại `leans_answer_id`, `leans_version` cho đáp án mà lượt nói ra (khớp dữ liệu mẫu), migration thêm cờ `answer_negated` cho «Không phải X». Ghi nghĩa mới của hai cột này vào Bàn giao để TL cập nhật D-03.
-- **Timeline tắt:** chỉ nhận lượt gắn Chương; gửi `scene_id` khi `tl.lin` tắt trả `module.off` kèm `detail = "tl.lin"`.
+- **Timeline tắt:** chỉ nhận lượt gắn Chương; gửi `scene_id` khi `tl.lin` tắt trả `module.off` kèm `detail = "tl.lin"`. Khi sửa lượt mà đổi Chương lúc Timeline tắt, bên gọi phải để trống `scene_id`; gửi lại y hệt khi đó cho cùng kết quả (MHT-06), còn vẫn gửi cảnh đã bỏ thì trả `module.off` (Quyết định TL 23/12 19:47).
 - **`op_id` và thứ tự:** `turn_id` là `op_id` (gửi lại cùng nội dung trả cùng ID, khác nội dung trả `conflict.state`); `sort` trống thì tự gán bằng `sort` lớn nhất của cả mệnh đề cộng 1; một người được giữ cả `from` và `to`.
 
 ## Miền hỗ trợ
@@ -128,17 +128,17 @@ Luật và điểm kết thúc (8C-3); lượt mất cảnh, `orphan_code`, cậ
 - **Đã xong** Tạo, sửa, tắt bật và đọc lượt; đáp án lấy từ hồ sơ; migration `m06_prop/0002`. Hàm công khai: `create_turn`, `update_turn`, `set_turn_hidden`, `list_turns`, `add_profile_answer`.
 - **DDL** SQLite không thêm được khóa ngoại ghép bằng `ADD COLUMN`, nên `0002` dựng lại `prop_answers`, `prop_turns`, `prop_endpoints`, giữ nguyên cột và hàng cũ. `prop_turn_people` khóa bằng hai chỉ mục duy nhất, vì bảng STRICT không cho cột trống trong khóa chính.
 - **Cho D-03** `leans_answer_id`, `leans_version` nay là đáp án mà lượt nói ra; `answer_negated` là «Không phải X»; ba cột `implied_*` là ngụ ý; `implication` cũ bỏ không dùng.
-- **Kiểm** M6 đạt 59/59; bảng ca và bộ kiểm đầy đủ ở thân PR, ca đỏ của từng lượt sửa ở bình luận PR #605.
-- **Quyết định TL 23/12 09:08** đã làm đủ bốn mục và ca nâng cấp `0002`.
+- **Kiểm** M6 đạt 61/61; bảng ca và bộ kiểm đầy đủ ở thân PR, ca đỏ của từng lượt sửa ở bình luận PR #605.
 - **Sửa vòng 1** (23/12):
-  - Mỗi mệnh đề có một lượt ở mỗi cảnh, và một lượt gắn cả Chương ở mỗi Chương (MD-02). Trùng chỗ trả `input.invalid` (`scene_id` hoặc `chapter_id`); lượt đang tắt vẫn giữ chỗ.
-  - Gửi lại bỏ `sort` chỉ khớp số lõi tự gán lúc tạo. Sửa lượt mà bỏ `sort` thì giữ số cũ; «lớn nhất cộng 1» chỉ dùng khi tạo.
-  - Lượt đọc và ghi được ở mệnh đề chỉ lưu cảnh bắt đầu, như dữ liệu mẫu.
-- **CI Windows** vòng 1 chỉ đỏ `b17_*`, thuộc quy tắc tạm ở duyet-pr.md §1.
+  - Mỗi mệnh đề có một lượt ở mỗi cảnh, và một lượt gắn cả Chương ở mỗi Chương (MD-02); lượt đang tắt vẫn giữ chỗ.
+  - Sửa lượt mà bỏ `sort` thì giữ số cũ; «lớn nhất cộng 1» chỉ dùng khi tạo.
+- **Sửa vòng 2** (23/12, kèm Quyết định TL 19:47):
+  - `get_proposition`, `list_propositions` đọc được mệnh đề chỉ lưu cảnh bắt đầu, dùng chung `start_of` với lượt. `Proposition.chapter` nay là `Option<ChapterId>`.
+  - Gửi lại bỏ `sort` so với số suy từ `sort` hiện tại của các lượt tạo trước. Lượt trước đã đổi `sort` thì trả `conflict.state`, không ghi gì (ngoài MHT-06).
+- **CI Windows** hai vòng chỉ đỏ `b17_*`, thuộc quy tắc tạm ở duyet-pr.md §1.
 - **Còn mở** Chưa thử chung với `TimelineReadProvider` thật, vì mô-đun không import nhau. `list_turns` nhận `&Transaction`, mà `Vault::read` chỉ đưa `&Connection`: phiếu lệnh Tauri cần N1 mở đường đọc có giao dịch.
-- **Tiêu hao** 3 phiên; không có số đo hạn mức.
+- **Tiêu hao** 4 phiên; không có số đo hạn mức.
 
 **Câu hỏi cho TL:**
 
-1. Timeline tắt, gửi cảnh đang lưu kèm Chương khác thì lượt bỏ cảnh; gửi lại y hệt trả `module.off`, dữ liệu không đổi. Có cần nhận cả lần gửi lại này không?
-2. `get_proposition` và `list_propositions` của P-M40 báo `db.integrity` với mệnh đề không có Chương bắt đầu (dữ liệu mẫu). Có mở lượt sửa cho P-M40 không?
+1. Quyết định 19:47 mục 2 nói `start_of` suy Chương từ cảnh, nhưng hàm này chỉ đọc hai cột đã lưu. Mệnh đề chỉ có cảnh bắt đầu trả `chapter` trống, và lọc theo Chương không thấy nó. Muốn hiện Chương của cảnh thì hai hàm phải nhận cổng Timeline. Có cần không?

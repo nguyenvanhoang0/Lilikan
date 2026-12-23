@@ -632,7 +632,7 @@ fn fallback_chapter_when_off_or_unplaced() {
             })
             .unwrap();
         let p = f.get(id);
-        assert_eq!((p.scene, p.chapter), (Some(f.scene), f.other));
+        assert_eq!((p.scene, p.chapter), (Some(f.scene), Some(f.other)));
     }
 }
 

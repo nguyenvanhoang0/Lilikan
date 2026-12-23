@@ -46,7 +46,8 @@ pub struct Answer {
 pub struct Proposition {
     pub id: Uuid,
     pub question: String,
-    pub chapter: ChapterId,
+    /// Chương bắt đầu đã lưu. Trống khi mệnh đề chỉ lưu cảnh bắt đầu.
+    pub chapter: Option<ChapterId>,
     pub scene: Option<Uuid>,
     pub closed: bool,
     pub answers: Vec<Answer>,
@@ -162,7 +163,7 @@ pub fn create_proposition(
             let mut expected = r.answers.clone();
             expected.sort();
             if p.question != r.question
-                || Some(p.chapter) != r.start_chapter_id
+                || p.chapter != r.start_chapter_id
                 || p.scene != r.start_scene_id
                 || texts != expected
                 || roles != p.participants

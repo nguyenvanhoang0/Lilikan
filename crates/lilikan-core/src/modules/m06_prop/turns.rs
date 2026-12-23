@@ -213,8 +213,10 @@ fn vacant(
     Ok(())
 }
 
-/// Số thứ tự tự gán: lớn nhất của các lượt ghi trước lượt `id`, cộng 1.
+/// Số thứ tự tự gán: `sort` hiện tại lớn nhất của các lượt tạo trước lượt `id`, cộng 1.
 /// Lượt chưa có thì xét mọi lượt. `rowid` tăng theo lần tạo và không đổi khi sửa lượt.
+/// Với lượt đã có, đây chỉ là số suy lại, không phải số gốc đã lưu: đúng khi chưa lượt nào tạo
+/// trước nó bị đổi `sort`. Gửi lại sau một lần sửa như vậy nằm ngoài MHT-06.
 fn automatic_sort(
     c: &Connection,
     ctx: ContextId,
@@ -396,6 +398,7 @@ fn save<'a>(
 
 /// Tạo lượt trong một giao dịch, `op` cũng là ID lượt.
 /// Gửi lại cùng nội dung trả ID cũ, khác nội dung trả `conflict.state` kèm ID.
+/// Gửi lại mà bỏ `sort` có thể trả `conflict.state` nếu lượt tạo trước đã bị đổi `sort`.
 /// Trường thiếu, thừa hoặc sai trả `input.invalid` theo trường. Cảnh, hoặc Chương khi không gửi
 /// cảnh, đã có lượt khác của mệnh đề cũng vậy. Gửi cảnh khi Timeline tắt trả
 /// `module.off` (`tl.lin`). Tắt tính năng trả `module.off`, mệnh đề đã Lưu trữ trả
@@ -456,8 +459,9 @@ pub fn create_turn(
 /// Ghi lại đủ bộ trường và kiểm như lúc tạo, giữ ID, cờ ẩn và `orphan_code`.
 /// Chọn lại cùng đáp án thì giữ phiên bản đã nói. `sort` trống thì giữ số cũ.
 /// Khi Timeline tắt, gửi lại đúng cảnh đang lưu cũng được, đổi Chương thì bỏ cảnh.
-/// Gửi lại cùng nội dung cho cùng kết quả, trừ khi lần trước đã bỏ cảnh mà vẫn gửi cảnh đó:
-/// trả `module.off`. Lỗi như `create_turn`, thêm `notfound.object` khi lượt không thuộc mệnh đề.
+/// Bên gọi đổi Chương lúc Timeline tắt phải để trống `scene_id`, khi đó gửi lại cho cùng kết quả.
+/// Vẫn gửi cảnh đã bỏ thì trả `module.off`.
+/// Lỗi như `create_turn`, thêm `notfound.object` khi lượt không thuộc mệnh đề.
 pub fn update_turn(
     v: &Vault,
     wiki: &impl for<'a> wiki::WikiProvider<Transaction<'a>>,
