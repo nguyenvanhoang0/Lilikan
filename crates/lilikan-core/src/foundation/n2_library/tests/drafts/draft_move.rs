@@ -778,6 +778,7 @@ fn creates_chapter_from_moved_draft() {
             confirm_progress(
                 tx,
                 &ConfirmProgress {
+                    progress_id: None,
                     context_id: case.context,
                     chapter_id: chapters[0].chapter_id,
                     language_tag: "vi",
