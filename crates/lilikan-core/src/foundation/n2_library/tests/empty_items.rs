@@ -22,8 +22,8 @@ use crate::{
     },
 };
 
-mod chapters;
-mod rebuild;
+pub(super) mod chapters;
+pub(super) mod rebuild;
 mod volume_drafts;
 mod volumes;
 
