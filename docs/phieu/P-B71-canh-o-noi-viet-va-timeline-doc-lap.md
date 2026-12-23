@@ -59,22 +59,22 @@
 
 ## Tiến độ
 
-- [ ] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
-- [ ] Màn và dữ liệu mẫu
-- [ ] Các tình huống, bàn phím, focus
-- [ ] Ảnh chụp, nợ hình, Bàn giao (dòng nối: ray của P-B64 đã gộp; «Mở Timeline» sang tab khi P-B70 gộp)
+- [x] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
+- [x] Màn và dữ liệu mẫu
+- [x] Các tình huống, bàn phím, focus
+- [x] Ảnh chụp, nợ hình, Bàn giao (dòng nối: ray của P-B64 đã gộp; «Mở Timeline» sang tab khi P-B70 gộp)
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu.
-- [ ] Vùng chọn qua ba đoạn: nơi gắn ghi «đoạn 2–4», tô đủ ba đoạn.
-- [ ] Hộp «Timeline mới»: chọn Truyện đã có Timeline không được, nút Mở Timeline tới đúng Timeline đó; Timeline độc lập tạo được nhiều.
-- [ ] Vùng chọn trống hoặc chỉ có khoảng trắng (cả U+00A0, U+202F, U+2007; MHT-12): không có thanh nổi. «– Ông Sáu ơi, trời sắp mưa.» lấy tên «Ông Sáu ơi».
-- [ ] Bản thảo độc lập: cột nêu lý do chưa có Timeline, không có nút chết.
-- [ ] Mỗi tình huống hiện đúng câu ghi ở mục Tình huống của Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
-- [ ] Ca đo hình học: thanh nổi không che vùng chọn; cột lấp đầy cha, đo ở 240 và 420 px trong màn `scene-from-text` (khung `tool` của vỏ cố định 320 px); không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
-- [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
-- [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
+- [x] Ca ở Mục tiêu.
+- [x] Vùng chọn qua ba đoạn: nơi gắn ghi «đoạn 2–4», tô đủ ba đoạn.
+- [x] Hộp «Timeline mới»: chọn Truyện đã có Timeline không được, nút Mở Timeline tới đúng Timeline đó; Timeline độc lập tạo được nhiều.
+- [x] Vùng chọn trống hoặc chỉ có khoảng trắng (cả U+00A0, U+202F, U+2007; MHT-12): không có thanh nổi. «– Ông Sáu ơi, trời sắp mưa.» lấy tên «Ông Sáu ơi».
+- [x] Bản thảo độc lập: cột nêu lý do chưa có Timeline, không có nút chết.
+- [x] Mỗi tình huống hiện đúng câu ghi ở mục Tình huống của Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [x] Ca đo hình học: thanh nổi không che vùng chọn; cột lấp đầy cha, đo ở 240 và 420 px trong màn `scene-from-text` (khung `tool` của vỏ cố định 320 px); không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
+- [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
+- [x] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xem hình trên Windows.
 
@@ -83,3 +83,33 @@
 Tab Timeline, Arc ([P-B70](P-B70-tab-timeline-va-cot-arc.md)); giờ của cảnh, đổi lịch của Truyện; neo cảnh vào Doc thật. Nối lệnh thật (P-B48, dự kiến).
 
 ## Bàn giao
+
+- **Đã đọc:** 9/9, cộng HTML, CSS và script của A25 (canvas `1797939879-0320`), `Floating`, `Dialog`, `Dropdown`, báo cáo mô phỏng #640, mã màn mẫu của P-B69 (#673, để theo cùng cách dựng màn mẫu).
+- **Đã xong:** `#/p/scene-from-text` (`?doc=draft` là bản thảo độc lập, `?width=240…420` đổi bề rộng cột), `#/p/scene-panel` và cùng cột đó trên ray của `#/p/tool-rail`, `#/p/timelines`. Ảnh ở `app/screenshots/P-B71/`.
+- **Kiểm:** `app/tests/scene-forms.spec.js` 30 ca, đỏ khi chưa đăng ký màn; `scenes.test.js` 8 ca phép tính. Ngoài phạm vi: `app/tests/tool-rail.spec.js` (P-B64) giả định ray chỉ có Ghi chú; sửa **đúng như #673**, bên gộp sau lấy `main`. Kết quả bộ đầy đủ ở thân PR. Chờ CI và Người kiểm.
+- **Còn mở:** nối lệnh thật (P-B48, dự kiến): thay `sample.ts`, giữ props của `ScenePanel`, `CreateSceneDialog`, `TimelineList`, `NewTimelineDialog`. P-B70 gộp thì «Mở Timeline» tự sang `#/p/timeline`; chưa có thì tô dòng trong danh sách.
+- **Giới hạn của mẫu:** nơi gắn là số đoạn, nên thêm hay bớt đoạn phía trên thì phần tô không dời theo (neo thật ngoài phiếu).
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.
+
+**Chỗ lệch bản sao**
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Thanh nổi | Chèn dưới đoạn; có Tạo hồ sơ, Liên kết | Lớp nổi cạnh vùng chọn; chỉ «Tạo cảnh từ vùng chọn…» | Hợp đồng |
+| «Điền giờ…», Thiếu giờ, dải Cần xử lý, câu về giờ ở hộp và thông báo | Có | Không vẽ | Hợp đồng (cần Lịch) |
+| Đầu cột | «Cột Timeline · Chương 12» | «Chương 12» giữa ‹ › | Hợp đồng; tên bảng do ray vẽ |
+| Dòng phụ của cảnh | Chương và giờ | Đoạn và loại cảnh | Chưa có giờ; T4 đòi loại có nhãn |
+| Cảnh dự kiến | Viền liền | Viền đứt, không bấm được | T4 §3; chưa có đoạn để tô |
+| Thanh trạng thái | Số cảnh | Không vẽ | Ngoài phiếu |
+| Ô Truyện | Ba nút đoạn | `Dropdown`, dòng báo và «Mở Timeline» | Hợp đồng |
+| Nhãn cuối dòng Timeline | «Thuộc Truyện» | Tên Truyện | Hợp đồng |
+| Dòng Timeline | Không bấm được | Nút mở Timeline | Kho chỉ đọc vẫn phải mở được |
+| Tình huống `off` | Nút «Công cụ và kiểm tra» | Chỉ có câu báo | Hợp đồng: app chưa có trang đó |
+| Hai hộp | 520 px, đường dẫn trên tiêu đề, gợi ý trong ô Tên | 480 px, đường dẫn dưới tiêu đề, gợi ý dưới ô | `Dialog`, `TextField` chung |
+
+**Câu hỏi cho TL**
+
+1. Loại cảnh lấy theo cảnh trước. Chương chưa có cảnh nào trước đó thì mẫu lấy theo cảnh đầu Chương, không có nữa thì «Hành động». Được không?
+2. Bấm một dòng Timeline ở Thư viện thì mở Timeline đó, giống «Mở Timeline». Được không?
+3. Nhãn loại cảnh theo `danh_muc_ma.toml` («Đối thoại», «Lắng, nghỉ», «Chuyển cảnh»), khác T4 («Hội thoại», «Nghỉ ngơi», «Chuyển tiếp»). Giữ theo danh mục chứ?
+4. Câu mới: `scene_forms.timelines.new.taken` («… đã có Timeline. Mỗi Truyện chỉ có một Timeline.»). Được không?
