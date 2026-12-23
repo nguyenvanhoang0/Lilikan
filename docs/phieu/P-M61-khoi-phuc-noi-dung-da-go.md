@@ -62,12 +62,12 @@ MHT-02, MHT-06. Hàng do `attach_idea_use` và `detach_idea_use` ghi, hoặc do 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca
 - [ ] Hàm khôi phục, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Tám ca của Bảng ca đạt. Dữ liệu ghi qua hàm công khai của lõi, không chèn hàng tay.
+- [x] Tám ca của Bảng ca đạt. Dữ liệu ghi qua hàm công khai của lõi, không chèn hàng tay.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

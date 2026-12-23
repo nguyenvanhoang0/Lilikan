@@ -48,7 +48,7 @@ pub use tags::{Tag, create_tag, link_tag, list_tags, remove_tag, rename_tag, tag
 
 pub use uses::{
     IdeaUse, IdeaUseSummary, IdeaUseTargetState, attach_idea_use, detach_idea_use, list_idea_uses,
-    set_idea_use_code, summarize_idea_uses,
+    restore_idea_use, set_idea_use_code, summarize_idea_uses,
 };
 
 #[cfg(test)]
