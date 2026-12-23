@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25 theo mục 🔴 BS-02, UX-12 của PR #532 (rà soát app 21/12 20:44, #521).
 
 - **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md), [P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md); **Mở khóa** —
+- **Cần có trước** [P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md) ([P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) đã gộp 23/12 #604); **Mở khóa** —
 
 ## Mục lục đọc
 

@@ -4,21 +4,22 @@
 - **Ảnh hưởng đến** ghi lần đăng và kho Chương của M9 ([P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md)), nạp gói của M10 ([P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md)).
 - **Bản sửa của** Không có. Câu hỏi 1 ở vòng duyệt 1 của [P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) (#604); chủ dự án đồng ý mở phiếu 23/12 09:08.
 
-- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** S · **Hạng** Thường · **Dấu** Cơ chế (N4) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) (quy tắc đọc ở Bất biến 2, hàm N4 của nó); **Mở khóa** —
+- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** S · **Hạng** Thường · **Dấu** Cơ chế (N4) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) đã gộp 23/12 #604: quy tắc đọc ở Bất biến 2, hàm N4); **Mở khóa** —
 
 ## Mục lục đọc
 
-**4 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M51`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**5 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M51`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-A52-doi-ban-thao-doc-lap-vao-truyen.md` | Bất biến | 31–39 | 357 |
-| 2 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 228–264 | 228–264 | 131 |
+| 2 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 228–264 | 228–264 | 132 |
 | 3 | `crates/lilikan-core/src/modules/m09_pub/summary.rs` | dòng 183–222 | 183–222 | 230 |
 | 4 | `crates/lilikan-core/src/modules/m10_tr/codec.rs` | dòng 545–586 | 545–586 | 114 |
+| 5 | `crates/lilikan-core/src/foundation/n4_versions/relocation.rs` | dòng 12–53 | 12–53 | 221 |
 
-TL thêm dòng của hàm đọc N4 khi P-A52 gộp.
+Hàm đọc của N4: `find_visible_revision` cho một revision, `history_contexts` cho câu SQL đọc nhiều dòng. Cả hai nay chỉ mở trong `foundation`.
 
 ## Mục tiêu
 
