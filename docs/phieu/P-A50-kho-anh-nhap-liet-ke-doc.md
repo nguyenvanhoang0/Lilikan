@@ -45,6 +45,8 @@ Tác giả chọn `cau-ben-gio.jpg` (4000 × 3000, 3 MB, có GPS) trên máy. Kh
 | 8 | Gửi lại cùng `op_id` sau khi commit | cùng `asset_id`, một mục |
 | 9 | Sao lưu rồi phục hồi Truyện có bìa là ảnh cấp Thư viện | ảnh và bìa còn đủ, cùng ID |
 | 10 | Đọc ảnh mất tệp byte | `io.unreadable`, không sập |
+| 11 | 31 ảnh khớp, vắng `limit`, rồi `offset: 24` | 24 rồi 7, cả hai lượt có `total: 31`, không trùng, không sót |
+| 12 | Gió (NFC và NFD), Giò, Gio | lọc gió ở NFC và NFD đều ra đúng hai Gió, lọc gio chỉ ra Gio |
 
 ## Phạm vi sửa
 
@@ -53,7 +55,7 @@ Tác giả chọn `cau-ben-gio.jpg` (4000 × 3000, 3 MB, có GPS) trên máy. Kh
 ## Hợp đồng
 
 - **`lib_image_import`** (mutation): lõi nhận `{ op_id, scope_id, path, display_name? }`; `op_id` là ID mục mới; Res `{ image, reused }`. `display_name` vắng thì lấy tên tệp bỏ đuôi. Ảnh bìa nhập ở phạm vi Thư viện để Truyện khác dùng lại được (TL 22/12).
-- **`lib_image_list`** (query): `{ story_id?, offset?, limit?, name_filter? }`; trả ảnh thư mục `images` còn hoạt động của Thư viện và của Truyện nếu có, mới nhất trước, kèm `total`. `image` gồm `asset_id`, `display_name`, `width`, `height`, `mime`, `byte_size`, `created_utc_ms`.
+- **`lib_image_list`** (query): `{ story_id?, offset?, limit?, name_filter? }`; trả ảnh thư mục `images` còn hoạt động của Thư viện và của Truyện nếu có, mới nhất trước. Vắng `limit` lấy 24 ảnh, có thì theo số truyền vào. `total` tính sau lọc, trước cắt trang. Tìm đoạn con không phân biệt hoa thường, có phân biệt dấu, coi NFC và NFD tương đương, trả tên gốc. `image` gồm `asset_id`, `display_name`, `width`, `height`, `mime`, `byte_size`, `created_utc_ms`.
 - **`lib_image_read`** (query): `{ asset_id }`; lõi trả MIME và luồng byte của phiên bản hiện hành.
 - **Thư viện giải mã ảnh:** kho chưa có. Kế hoạch so ít nhất hai cách (chỉ sửa phần đầu tệp và bỏ đoạn siêu dữ liệu; giải mã rồi mã hóa lại), nêu crate, giấy phép, kích thước thêm, cách xử lý bất biến 2 cho từng định dạng. **Thêm phụ thuộc workspace thì chờ chủ dự án đồng ý trên PR rồi mới viết mã.**
 - Ảnh bìa đi trong gói sao lưu theo đường đã có của P-A15; ca 9 kiểm, nếu ảnh cấp Thư viện không đi theo gói Truyện thì dừng và báo TL.
@@ -81,11 +83,11 @@ Tác giả chọn `cau-ben-gio.jpg` (4000 × 3000, 3 MB, có GPS) trên máy. Kh
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu, 5/5 tiếp tục, 4/4 phiếu (cập nhật A21), 1/1 Rust. Tra thêm mẫu PR, SO_HUU, danh mục, tham số và hợp đồng để kiểm phạm vi, trần, lỗi, lệnh. Tra bộ thử N1 package, rebuild/restore và đoạn chọn bìa snapshot.rs để dựng gói thật. Tra mã codec để kiểm hướng và XMP.
-- **Đã xong** Nhập, liệt kê, đọc ảnh N2, kiểu TS. (1) Giải mã lại byte kho, so với luồng đọc theo ID, kiểm góc xoay, metadata, alpha, khung GIF, thời lượng, disposal và vòng lặp. So hash nguồn. (2) Chặn trước chép và giải mã, chỉ giới hạn nguồn 20 MiB. Kiểm rollback sau công bố, thử lại, phân biệt trùng hash với phát lại ID. (3) Gói Truyện giữ bìa Thư viện, ID và byte. Đọc theo ID khi mất tệp trả io.unreadable.
+- **Đã đọc** 6/6 mục bước sửa góp ý + 4/4 mục phiếu. Tra thêm storage/mod.rs và writer.rs để kiểm vòng đời kết nối ghi. 12/12 mục bắt đầu, 5/5 tiếp tục, 4/4 phiếu (cập nhật A21), 1/1 Rust. Tra thêm mẫu PR, SO_HUU, danh mục, tham số và hợp đồng để kiểm phạm vi, trần, lỗi, lệnh. Tra bộ thử N1 package, rebuild/restore và đoạn chọn bìa snapshot.rs để dựng gói thật. Tra mã codec để kiểm hướng và XMP.
+- **Đã xong** Nhập, liệt kê, đọc ảnh N2 và kiểu TS. MHT-06 giữ ID và reused trong bảng TEMP riêng kết nối ghi, cùng giao dịch với kết quả, tra trước khi mở nguồn. Không lưu qua đóng kho. Kiểm mốc kết thúc JPEG chính, biên RIFF và khối WebP. Trang mặc định 24, total trước cắt. Tìm đoạn con không phân biệt hoa thường, phân biệt dấu, NFC và NFD tương đương, giữ tên gốc. Dùng chung helper thử.
 - **Phụ thuộc** Chọn image 0.25.10 theo TL vì mới hơn 0.25.9 và cùng yêu cầu Rust 1.88. Kiểm bằng rustc 1.100.1 của repo. Linux x86_64, cargo build --release -p lilikan, cùng app/dist trước gộp P-A51, trước 33.036.008 byte, sau 33.135.648 (+99.640). Chưa đo Windows, chưa nối Tauri.
 - **Giấy phép** image và các gói gián tiếp gif 0.14.2, image-webp 0.2.5, quick-error 2.0.1, weezl 0.1.12 dùng MIT hoặc Apache-2.0. zune-core 0.5.5 và zune-jpeg 0.5.17 còn có Zlib. moxcms 0.8.2 và pxfm 0.2.2 dùng BSD-3-Clause hoặc Apache-2.0. byteorder-lite 0.1.0 dùng Unlicense hoặc MIT. color_quant 1.1.0 dùng MIT.
-- **Kiểm** Ca 1–8 đo đỏ trên đường cũ. Ca 9, đối chứng N1 ca 10 hồi quy xanh. Đường đọc theo ID mới kiểm sau triển khai. quick_check hết 900 giây, chạy riêng cargo test đạt 1.829 ca, bỏ qua 4 trước gộp P-A51. Sau gộp 151 ca N2 đạt. Cargo fmt, clippy, test, SQLite, hợp đồng, ba check_*.py và pnpm check, lint, format:check đạt.
-- **Còn mở** Duyệt PR. CI theo PR.
-- **Tiêu hao** 4 phiên, không có số đo hạn mức 5 giờ hoặc đỉnh ngữ cảnh.
-- **Câu hỏi cho chủ dự án** Khi thiếu limit, có cần giới hạn trang mặc định? Hiện trả hết kết quả khớp.
+- **Kiểm** `cargo test -p lilikan-core --lib n2_library::images::tests::review_` đỏ cả 5 ca A, B, C, 11, 12 trước sửa (39df46ff). Sau sửa 18/18 nhóm n2_library::images xanh, kể cả rollback khi dùng lại. fmt, Clippy, SQLite, hợp đồng, tools/check_*.py và pnpm check, lint, format:check đạt. Kết quả toàn workspace ghi trong phản hồi vòng 1.
+- **Còn mở** Duyệt PR. CI theo PR. Ô CI để trống chờ lượt Windows sau sửa theo duyet-pr.md §1 (b33, b34, b37).
+- **Tiêu hao** 5 phiên, không có số đo hạn mức 5 giờ hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không còn.
