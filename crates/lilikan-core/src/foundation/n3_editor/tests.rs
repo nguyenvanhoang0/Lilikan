@@ -599,16 +599,37 @@ fn saves_and_opens_a_twenty_thousand_word_chapter() {
 fn draft_language_without_library_uses_catalog() {
     let directory = TempDir::new();
     let editor = directory.open();
-    editor.vault.write(DbFile::Workspace,|tx|{
- let story=Uuid::new_v4();
- let context=ContextId::new();
- create_object(tx,story,"story",None,1)?;
- tx.execute("INSERT INTO scopes(scope_id,scope_kind,created_utc_ms) VALUES (?1,'story',1)",[story.as_bytes()])?;
- create_object(tx,context.0,"context",Some(story),1)?;
- tx.execute("INSERT INTO contexts(context_id,scope_id,context_kind,created_utc_ms) VALUES (?1,?2,'main',1)",params![context.to_bytes(),story.as_bytes()])?;
- let doc=super::create_doc(tx,EdDocCreateReq{language_tag:String::new(),..create_request(context,OpId::new())})?;
- let tag:String=tx.query_row("SELECT language_tag FROM docs WHERE doc_id=?1",[doc.doc_id.to_bytes()],|row|row.get(0))?;
- assert_eq!(tag,"vi");
- Ok(())
- }).unwrap();
+    editor
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            let story = Uuid::new_v4();
+            let context = ContextId::new();
+            create_object(tx, story, "story", None, 1)?;
+            tx.execute(
+                "INSERT INTO scopes (scope_id, scope_kind, created_utc_ms)
+                 VALUES (?1, 'story', 1)",
+                [story.as_bytes()],
+            )?;
+            create_object(tx, context.0, "context", Some(story), 1)?;
+            tx.execute(
+                "INSERT INTO contexts (context_id, scope_id, context_kind, created_utc_ms)
+                 VALUES (?1, ?2, 'main', 1)",
+                params![context.to_bytes(), story.as_bytes()],
+            )?;
+            let doc = super::create_doc(
+                tx,
+                EdDocCreateReq {
+                    language_tag: String::new(),
+                    ..create_request(context, OpId::new())
+                },
+            )?;
+            let tag: String = tx.query_row(
+                "SELECT language_tag FROM docs WHERE doc_id=?1",
+                [doc.doc_id.to_bytes()],
+                |row| row.get(0),
+            )?;
+            assert_eq!(tag, "vi");
+            Ok(())
+        })
+        .unwrap();
 }

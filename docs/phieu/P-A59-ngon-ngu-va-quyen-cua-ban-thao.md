@@ -54,7 +54,7 @@ MHT-05, MHT-06 (gửi lại).
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
+- [x] Ca đỏ theo Nghiệm thu
 - [ ] Ngôn ngữ của bản thảo mới
 - [ ] Quyển của bản thảo trong `doc_scope`
 - [ ] Bộ kiểm đầy đủ, Bàn giao

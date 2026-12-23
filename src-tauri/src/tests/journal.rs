@@ -993,7 +993,7 @@ fn draft_language_volume_recording_override() {
                 language_tag: String::new(),
             })
             .unwrap();
-        app.type_twice(&json!({"context_id":context,"doc_id":doc.doc_id}));
+        app.type_twice_in_one_save(&json!({"context_id":context,"doc_id":doc.doc_id}));
         app.state().close_vault();
         let conn = journal(&root.path().join("data"), &vault_id);
         assert_eq!(

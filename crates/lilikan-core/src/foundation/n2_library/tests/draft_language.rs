@@ -6,10 +6,16 @@ use crate::{
 };
 
 fn set(v: &Vault, kind: &str, id: Uuid, value: Value) {
-    v.write(DbFile::Workspace,|tx|{
- tx.execute("INSERT OR REPLACE INTO scope_settings (target_id,target_kind,setting_key,value,updated_utc_ms)
- VALUES (?1,?2,'lang.default',?3,2)",params![id.as_bytes(),kind,value.to_string()])?;
- Ok(())}).unwrap()
+    v.write(DbFile::Workspace, |tx| {
+        tx.execute(
+            "INSERT OR REPLACE INTO scope_settings
+             (target_id, target_kind, setting_key, value, updated_utc_ms)
+             VALUES (?1,?2,'lang.default',?3,2)",
+            params![id.as_bytes(), kind, value.to_string()],
+        )?;
+        Ok(())
+    })
+    .unwrap()
 }
 
 fn library(v: &Vault) -> (Uuid, ContextId) {
