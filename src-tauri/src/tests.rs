@@ -25,6 +25,7 @@ use crate::{register_commands, state::AppState};
 mod recovery;
 
 // Nối bộ ghi phiên và trạng thái khung qua adapter (P-B12).
+mod b88;
 mod journal;
 mod journey;
 mod translation;
@@ -38,6 +39,7 @@ mod incident;
 // Đổi tên Truyện, Quyển, Chương và Bản thảo (P-B57).
 mod rename;
 
+mod idea;
 mod package_jobs;
 mod search;
 mod wiki;

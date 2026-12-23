@@ -200,23 +200,26 @@ pub fn list_idea_uses(vault: &Vault, idea_id: Uuid) -> Result<Vec<IdeaUse>, AppE
 /// Tính trạng thái dùng từ các lượt còn gắn, kể cả đích đã Lưu trữ hoặc mất.
 /// Ý không tồn tại trả `notfound.object`.
 pub fn summarize_idea_uses(vault: &Vault, idea_id: Uuid) -> Result<IdeaUseSummary, AppError> {
-    vault.read(DbFile::Workspace, |conn| {
-        idea_target(conn, idea_id)?;
-        Ok(conn.query_row(
-            "SELECT count(DISTINCT CASE WHEN use_code = 'reference' THEN target_id END),
+    vault.read(DbFile::Workspace, |conn| summarize_on(conn, idea_id))
+}
+
+/// Đếm trên cùng ảnh chụp với nội dung và thẻ của ý.
+pub(super) fn summarize_on(conn: &Connection, idea_id: Uuid) -> Result<IdeaUseSummary, AppError> {
+    idea_target(conn, idea_id)?;
+    Ok(conn.query_row(
+        "SELECT count(DISTINCT CASE WHEN use_code = 'reference' THEN target_id END),
                     count(DISTINCT CASE WHEN use_code = 'planned' THEN target_id END),
                     count(DISTINCT CASE WHEN use_code = 'used' THEN target_id END)
              FROM idea_uses WHERE idea_id = ?1 AND detached_utc_ms IS NULL",
-            [idea_id.as_bytes()],
-            |row| {
-                Ok(IdeaUseSummary {
-                    reference: row.get(0)?,
-                    planned: row.get(1)?,
-                    used: row.get(2)?,
-                })
-            },
-        )?)
-    })
+        [idea_id.as_bytes()],
+        |row| {
+            Ok(IdeaUseSummary {
+                reference: row.get(0)?,
+                planned: row.get(1)?,
+                used: row.get(2)?,
+            })
+        },
+    )?)
 }
 
 fn target_scope(conn: &Connection, id: Uuid) -> Result<(String, Uuid), AppError> {

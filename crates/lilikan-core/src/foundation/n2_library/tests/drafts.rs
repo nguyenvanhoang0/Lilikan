@@ -4,6 +4,8 @@ use crate::{
     foundation::{n3_editor::*, n5_search::*},
 };
 
+mod draft_move;
+
 fn draft(
     v: &Vault,
     context_id: ContextId,

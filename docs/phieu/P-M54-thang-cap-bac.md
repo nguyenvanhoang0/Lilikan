@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-23 10:00 (UTC+07:00)
 - **Ảnh hưởng đến** mục Thang bậc của Wiki, cách xem Cấp bậc (8A-8), codec `m03_rel` (8A-6), [P-M55](P-M55-cay-ky-nang.md).
-- **Bản sửa của** Không có. Phần thang bậc của hàng 8A-4, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24.
+- **Bản sửa của** Không có. Phần thang bậc của hàng 8A-4, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. Sửa 23/12 (TL) theo báo cáo định kì 10:30, 13:30, chủ dự án đồng ý 14:01: mốc không còn vị trí, điểm nối gộp hồ sơ.
 
 - **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M42](P-M42-quan-he-truc-tiep.md), [P-M22](P-M22-hop-dong-doc-timeline-v1-that.md) đã gộp); **Mở khóa** P-M55, 8A-7 (Kế hoạch đợt 4)
@@ -27,7 +27,7 @@ Tác giả tạo hệ «Cảnh giới tu luyện» cho Nhân vật với ba bậ
 
 ## Bất biến
 
-1. **Mốc là Chương hoặc cảnh.** Vị trí lấy từ `timeline.v1.narrative_units`: Chương là đơn vị đầu tiên của nó, cảnh là chính nó. Timeline tắt thì xếp theo Chương của N2 và bỏ qua hàng gắn cảnh, kết quả ghi `uncertain = true` nếu có hàng bị bỏ. Biên `world` bị từ chối `mode_not_supported` ở phiếu này.
+1. **Mốc là Chương hoặc cảnh.** Vị trí lấy từ `timeline.v1.narrative_units`: Chương là đơn vị đầu tiên của nó, cảnh là chính nó. Timeline tắt thì xếp theo Chương của N2 và bỏ qua hàng gắn cảnh, kết quả ghi `uncertain = true` nếu có hàng bị bỏ. Biên `world` bị từ chối `mode_not_supported` ở phiếu này. Lần giữ có mốc **không còn vị trí** (Chương, cảnh đã Lưu trữ hay đã mất) không dùng để tính bậc, kết quả ghi `uncertain = true`; `rank_history` vẫn trả hàng đó, vị trí trống, xếp cuối.
 2. **Bậc tại mốc** là lần giữ có mốc bắt đầu muộn nhất không sau mốc tra, trong cùng hệ (09 M3 §2). Hàng `unknown` xếp trước mọi mốc đã biết. Lần giữ có `rank_id` trống nghĩa là rời hệ: từ đó không có bậc, khác với chưa từng có hàng nào.
 3. **Một mốc một lần giữ.** Cùng ngữ cảnh, hệ, hồ sơ và mốc bắt đầu chỉ có một hàng; ghi lần hai trả `conflict.state`, muốn đổi thì sửa hàng. Chỉ mục duy nhất theo biểu thức chặn cả giá trị trống (Kế hoạch đợt 4, 8A-4).
 4. **Chỉ so trong cùng hệ.** So hai bậc khác hệ trả `CrossSystem`, không đoán. Trong hệ, thứ tự là `sort` của bậc.
@@ -51,6 +51,7 @@ Tác giả tạo hệ «Cảnh giới tu luyện» cho Nhân vật với ba bậ
 | 10 | Ai ở bậc nào tại Chương 7 | mỗi bậc một danh sách, cả người vừa rời hệ không hiện |
 | 11 | Migration trên kho có hàng cũ ở `rel_rank_holdings` | hàng, khóa ngoại, chỉ mục giữ nguyên; `rank_id` nhận trống |
 | 12 | `wiki.stat` tắt | ghi `module.off` (`detail = "wiki.stat"`); đọc vẫn chạy |
+| 13 | Trúc Cơ ở Chương 5, Lưu trữ Chương 5, tra Chương 7 | Luyện Khí, `uncertain = true`; khôi phục Chương thì ra Trúc Cơ |
 
 ## Phạm vi sửa
 
@@ -59,10 +60,11 @@ Tác giả tạo hệ «Cảnh giới tu luyện» cho Nhân vật với ba bậ
 ## Hợp đồng
 
 - Migration dựng lại `rel_rank_holdings`: `rank_id` được trống; chỉ mục duy nhất `(context_id, system_id, holder_id, from_mode, ifnull(from_chapter_id, x''), ifnull(from_scene_id, x''), ifnull(from_world_min, -1))`. Không sửa migration cũ.
+- **Gộp hồ sơ:** [P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md) đã gộp thì thêm `rel_rank_holdings` vào điểm nối M3. Ca: gộp người giữ vào hồ sơ khác, tra ở đích thấy lần giữ; hai bên cùng hệ, cùng mốc thì hàng của đích ở lại, hàng kia vào `needs_review`; hoàn tác trả lại.
 - Hệ: `create_rank_system`, `rename_rank_system`, `set_ranks(system, &[RankInput { rank_id, name }])` (thay cả danh sách, thứ tự là `sort`), `set_rank_system_archived`, `list_rank_systems`.
 - Lần giữ: `hold_rank(op_id, context, system, holder, rank_id: Option, from)`, `op_id` là `holding_id`; `edit_holding`, `delete_holding`.
 - Đọc: `rank_at(context, system, holder, unit) -> { rank_id, holding_id, uncertain }`, `rank_history(context, holder)`, `ranks_at(context, system, unit)`, `compare_ranks(a, b)`.
-- Ghi kiểm `wiki.prof` và `wiki.stat`. Lõi kiểm công tắc, không kiểm mức. Chỉ dùng khóa lý do đã có.
+- Ghi kiểm `wiki.prof` và `wiki.stat` (mức Cơ bản, chủ dự án chốt 23/12). Lõi kiểm công tắc, không kiểm mức. Phiếu sau làm bậc con và luật nối thì kiểm thêm `wiki.relx`. Chỉ dùng khóa lý do đã có.
 
 ## Miền hỗ trợ
 
@@ -76,7 +78,7 @@ MHT-02, MHT-05, MHT-06. Hệ tới 100 bậc, hồ sơ tới 200 lần giữ. Ng
 
 ## Nghiệm thu
 
-- [ ] Mười hai ca của Bảng ca đạt, đỏ trước khi sửa.
+- [ ] Mười ba ca của Bảng ca đạt, đỏ trước khi sửa. P-M57 đã gộp thì thêm ca gộp ở Hợp đồng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

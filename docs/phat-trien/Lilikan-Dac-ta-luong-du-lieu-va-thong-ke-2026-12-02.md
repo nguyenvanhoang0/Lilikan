@@ -89,7 +89,7 @@ Mở từ đề xuất “Có thể trùng” (Duyệt Wiki sau Chương, Kiểm
 | Ngưỡng | Từ 70: đề xuất gộp. 40–69: chỉ hiện khi tác giả mở Gộp. Dưới 40: vẫn gộp được, cảnh báo nêu lý do và cần xác nhận lần hai. |
 | Đích | Mặc định hồ sơ có nhiều trường và liên kết hơn; đổi đích được. Đích giữ ID; ID hồ sơ bị gộp thành **chuyển hướng** về đích để lịch sử, gói, bản xuất cũ mở đúng; tên của nó thành bí danh. |
 | Trường | Giống nhau giữ một; một bên có thì bổ sung; mâu thuẫn để tác giả chọn A, B hoặc giữ cả hai. Giá trị theo mốc ở mốc khác nhau nối thành chuỗi; cùng mốc khác giá trị là mâu thuẫn. |
-| Liên kết đang dùng | Liệt kê theo loại trước khi gộp: liên kết trong bản văn (chữ giữ nguyên), cảnh có mặt, bản ghi theo mốc, mệnh đề, quan hệ, ý tưởng, phạm vi. Tất cả trỏ sang đích; trùng thì gộp căn cứ; quan hệ giữa hai hồ sơ với nhau bị bỏ và ghi vào nhật ký gộp; cảnh có cả hai vào Cần đối chiếu. Một bên Dùng chung thì đích phải là Dùng chung. |
+| Liên kết đang dùng | Liệt kê theo loại trước khi gộp: liên kết trong bản văn (chữ giữ nguyên), cảnh có mặt, bản ghi theo mốc, mệnh đề, quan hệ, ý tưởng, phạm vi. Tất cả trỏ sang đích; trùng thì gộp căn cứ; quan hệ giữa hai hồ sơ với nhau vào Lưu trữ, hoàn tác thì trở lại (sửa 23/12, P-M57); cảnh có cả hai vào Cần đối chiếu. Một bên Dùng chung thì đích phải là Dùng chung. |
 | Hoàn tác | Trả lại cả hai hồ sơ và từng liên kết. |
 
 <a id="kho"></a>

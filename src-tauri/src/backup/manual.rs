@@ -12,7 +12,7 @@ use lilikan_core::{
             Backup, BackupCoverage, BackupGeneration, BackupPolicy, BackupRequest, BackupState,
             DependencyStamp,
         },
-        package::PackageScope,
+        package::{CodecRegistry, PackageCodec, PackageScope},
     },
     modules::m02_wiki::shared_wiki_stamp,
 };
@@ -20,9 +20,6 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use tauri::State;
 use uuid::Uuid;
-
-#[cfg(test)]
-use lilikan_core::foundation::n1_vault::package::CodecRegistry;
 
 use crate::{
     import_export::choose_path, jobs::JobSubmission, state::AppState,
@@ -69,8 +66,8 @@ pub(crate) fn vault_backup_now(
     let vault = session.vault.clone();
     let job_id = req.op_id.0;
     let identity = json!(["vault_backup_now", session.vault_id, destination, req.scope]);
-    #[cfg(test)]
-    let codec = state.backup_codec.clone();
+    let codec = state.extra_codec();
+    let automatic = session.automatic.clone();
     state.jobs.start(
         job_id,
         identity,
@@ -86,27 +83,30 @@ pub(crate) fn vault_backup_now(
             let clock = SystemClock::default();
             let backup = Backup::new(&vault, &clock);
             let (codecs, _) = super::package_codecs()?;
-            #[cfg(test)]
-            let codecs = with_test_codec(codecs, codec.as_deref())?;
-            with_backup_request(&destination, req.scope.into(), |request| {
+            let codecs = with_extra_codec(codecs, codec.as_deref())?;
+            let scope = PackageScope::from(req.scope);
+            with_backup_request(&destination, scope, manual_policy(scope), |request| {
                 if picked {
                     // A16 kiểm cả đường dẫn đã phân giải trước khi N6 ghi đích mới.
                     backup.status(request, &codecs)?;
+                    let path = destination.to_str().ok_or_else(|| {
+                        AppError::new("input.invalid").with_detail("Invalid backup path")
+                    })?;
                     cfg_local_set(
                         &vault,
                         CfgLocalSetReq {
                             op_id: req.op_id,
                             key: DESTINATION.into(),
                             target: None,
-                            value: json!(destination.to_str().ok_or_else(|| {
-                                AppError::new("input.invalid").with_detail("Invalid backup path")
-                            })?),
+                            value: json!(path),
                         },
                         crate::state::utc_now_ms()?,
                     )?;
+                    automatic.destination_saved(path);
                 }
                 backup.run(job_id, request, &codecs, cancel)
             })?;
+            automatic.clear_failure(scope);
             vault.job_status(job_id)
         },
     )?;
@@ -219,22 +219,48 @@ pub(crate) fn vault_backup_list(
     let clock = SystemClock::default();
     let backup = Backup::new(&session.vault, &clock);
     let (codecs, _) = super::package_codecs()?;
-    #[cfg(test)]
-    let codecs = with_test_codec(codecs, state.backup_codec.as_deref())?;
-    let status = with_backup_request(Path::new(destination), req.scope.into(), |request| {
-        backup.status(request, &codecs)
-    })?;
+    let codec = state.extra_codec();
+    let codecs = with_extra_codec(codecs, codec.as_deref())?;
+    let scope = PackageScope::from(req.scope);
+    let failed = session.automatic.has_failed(scope, destination);
+    let status = with_backup_request(
+        Path::new(destination),
+        scope,
+        manual_policy(scope),
+        |request| backup.status(request, &codecs),
+    );
+    let status = match status {
+        // Nơi lưu vẫn hỏng đúng như lượt tự động đã gặp: báo ở thẻ sao lưu, không trả thành lỗi của lệnh.
+        Err(error) if session.automatic.has_failed_with(destination, &error.code) => {
+            return Ok(VaultBackupListRes {
+                destination: saved,
+                state: if failed {
+                    VaultBackupState::Failed
+                } else {
+                    VaultBackupState::Pending
+                },
+                generations: Vec::new(),
+                coverage: None,
+            });
+        }
+        status => status?,
+    };
     Ok(VaultBackupListRes {
         destination: saved,
-        state: status.state.into(),
+        // Hàng đợi của lõi quên lỗi khi không còn ai giữ nó, nên lỗi của lượt tự động lấy từ phiên kho.
+        state: if failed && status.state != BackupState::Running {
+            VaultBackupState::Failed
+        } else {
+            status.state.into()
+        },
         generations: status.generations.into_iter().map(Into::into).collect(),
         coverage: status.coverage.map(Into::into),
     })
 }
 
-const DESTINATION: &str = "backup.destination";
+pub(crate) const DESTINATION: &str = "backup.destination";
 
-fn saved_destination(
+pub(super) fn saved_destination(
     vault: &lilikan_core::foundation::n1_vault::storage::Vault,
 ) -> Result<Option<String>, AppError> {
     let setting = cfg_local_get(
@@ -251,9 +277,10 @@ fn saved_destination(
 }
 
 /// Dùng chung chính sách và dấu phụ thuộc cho lượt chụp và lượt đọc độ phủ.
-fn with_backup_request<T>(
+pub(super) fn with_backup_request<T>(
     destination: &Path,
     scope: PackageScope,
+    policy: BackupPolicy,
     action: impl FnOnce(&BackupRequest<'_>) -> Result<T, AppError>,
 ) -> Result<T, AppError> {
     // Dấu tính tại giao dịch A16 cấp cho lần chụp hoặc kiểm độ phủ của Truyện.
@@ -264,21 +291,24 @@ fn with_backup_request<T>(
     action(&BackupRequest {
         destination,
         scope,
-        policy: if scope == PackageScope::Library {
-            BackupPolicy::FullLibrary
-        } else {
-            BackupPolicy::Manual
-        },
+        policy,
         policy_version: 1,
         config_version: 1,
         shared_dependencies: Some(read_stamp),
     })
 }
 
-#[cfg(test)]
-fn with_test_codec<'a>(
+fn manual_policy(scope: PackageScope) -> BackupPolicy {
+    if scope == PackageScope::Library {
+        BackupPolicy::FullLibrary
+    } else {
+        BackupPolicy::Manual
+    }
+}
+
+pub(super) fn with_extra_codec<'a>(
     mut codecs: CodecRegistry<'a>,
-    codec: Option<&'a dyn lilikan_core::foundation::n1_vault::package::PackageCodec>,
+    codec: Option<&'a dyn PackageCodec>,
 ) -> Result<CodecRegistry<'a>, AppError> {
     if let Some(codec) = codec {
         codecs.register(codec)?;

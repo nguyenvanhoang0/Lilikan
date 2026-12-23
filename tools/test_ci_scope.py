@@ -1,0 +1,176 @@
+"""Bộ thử của tools/ci_scope.sh: chọn đúng job nặng theo loại thay đổi, và chạy đủ khi không chắc."""
+
+import os
+import pathlib
+import re
+import stat
+import subprocess
+import tempfile
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "tools/ci_scope.sh"
+NONE, RUST, UI, BOTH = (False, False), (True, False), (False, True), (True, True)
+
+
+class Repo:
+    """Kho git tạm có nhánh main; mỗi lần gộp tạo commit gộp như GitHub."""
+
+    def __init__(self, folder):
+        self.path = pathlib.Path(folder) / "repo"
+        self.path.mkdir()
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.email", "test@example.invalid")
+        self.git("config", "user.name", "Test")
+        self.git("config", "uploadpack.allowAnySHA1InWant", "true")
+        self.git("remote", "add", "origin", str(self.path))
+        self.write("crates/a.rs", "fn a() {}\n" * 20)
+        self.commit()
+
+    def git(self, *args):
+        done = subprocess.run(["git", *args], cwd=self.path, check=True, capture_output=True, text=True)
+        return done.stdout.strip()
+
+    def write(self, name, text="x\n"):
+        target = self.path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+
+    def commit(self):
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "x")
+        return self.git("rev-parse", "HEAD")
+
+    def merge(self, *files, move=None):
+        self.git("switch", "-q", "-c", "work")
+        for name in files:
+            self.write(name, f"{name} {self.git('rev-parse', 'HEAD')}\n")
+        if move:
+            (self.path / move[1]).parent.mkdir(parents=True, exist_ok=True)
+            self.git("mv", *move)
+        self.commit()
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", "merge", "work")
+        self.git("branch", "-q", "-D", "work")
+        return self.git("rev-parse", "HEAD")
+
+
+class CiScope(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = pathlib.Path(folder.name)
+        self.repo = Repo(folder.name)
+
+    def scope(self, event, runs=None):
+        """Chạy tập lệnh; runs là JSON mà gh trả về, None là gh báo lỗi."""
+        output = self.folder / "output"
+        output.write_text("")
+        env = {**os.environ, "GITHUB_OUTPUT": str(output), "GITHUB_EVENT_NAME": event, "GITHUB_REPOSITORY": "o/r"}
+        env.pop("GH_TOKEN", None)
+        if event == "push":
+            tools = self.folder / "bin"
+            tools.mkdir(exist_ok=True)
+            fake = tools / "gh"
+            # gh giả áp đúng bộ lọc --jq của tập lệnh lên dữ liệu của ca.
+            (self.folder / "runs.json").write_text(runs or "")
+            fake.write_text(
+                "#!/usr/bin/env bash\n"
+                + ("exit 1\n" if runs is None else f'jq -r "${{@: -1}}" "{self.folder}/runs.json"\n')
+            )
+            fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+            env.update(GH_TOKEN="t", PATH=f"{tools}{os.pathsep}{env['PATH']}")
+        subprocess.run(["bash", str(SCRIPT)], cwd=self.repo.path, env=env, check=True, capture_output=True)
+        values = dict(line.split("=") for line in output.read_text().split())
+        self.assertEqual(values["ma"] == "true", "true" in (values["rust"], values["giao_dien"]))
+        return values["rust"] == "true", values["giao_dien"] == "true"
+
+    @staticmethod
+    def runs(*items):
+        rows = ",".join(f'{{"head_sha":"{sha}","conclusion":"{conclusion}"}}' for sha, conclusion in items)
+        return f'{{"workflow_runs":[{rows}]}}'
+
+    def test_pull_request_by_kind(self):
+        cases = {
+            ("docs/phieu/P-A01.md", "AGENTS.md", ".github/pull_request_template.md"): NONE,
+            ("docs/ghi chú có dấu.md",): NONE,
+            ("bao-cao-dinh-ky/2026-12-23/0900.md", "tong-hop-bao-cao/a/b.md"): NONE,
+            ("bao-cao-dinh-ky/2026-12-23/so.json",): BOTH,
+            ("app/src/lib/features/ideas/IdeasPage.svelte", "docs/phieu/P-B68.md"): UI,
+            ("app/README.md",): UI,
+            ("crates/lilikan-core/src/lib.rs", "Cargo.lock"): RUST,
+            ("src-tauri/src/main.rs",): RUST,
+            ("crates/x.rs", "app/src/x.ts"): BOTH,
+            ("app/src/lib/types/gen/Lib.ts",): BOTH,
+            ("app/src/lib/bridge/gen/commands.ts",): BOTH,
+            ("docs/phat-trien/sqlite/danh_muc_ma.toml",): BOTH,
+            ("docs/phat-trien/hop-dong/loi.toml",): BOTH,
+            ("tools/gen_ts.py",): BOTH,
+            (".github/workflows/kiem.yml",): BOTH,
+            ("vendor/x/src/lib.rs",): BOTH,
+            ("rust-toolchain.toml",): BOTH,
+            ("thu-muc-moi/a.txt",): BOTH,
+        }
+        for files, expected in cases.items():
+            with self.subTest(files=files):
+                self.repo.merge(*files)
+                self.assertEqual(self.scope("pull_request"), expected)
+
+    def test_moving_code_into_docs_still_runs_rust(self):
+        self.repo.merge(move=("crates/a.rs", "docs/a.md"))
+        self.assertEqual(self.scope("pull_request"), RUST)
+
+    def test_unknown_change_runs_everything(self):
+        self.assertEqual(self.scope("pull_request"), BOTH)  # commit đầu, không có cha
+        self.assertEqual(self.scope("workflow_dispatch"), BOTH)
+
+    def test_main_docs_only_after_green_run(self):
+        code = self.repo.merge("crates/b.rs")
+        self.repo.merge("docs/a.md")
+        self.assertEqual(self.scope("push", self.runs((code, "success"))), NONE)
+
+    def test_main_reruns_code_of_red_runs(self):
+        # Lượt đỏ chưa chứng minh mã đạt: lượt sau chạy lại phần mã đó, dù chỉ đổi tài liệu hay giao diện.
+        green = self.repo.merge("docs/a.md")
+        red = self.repo.merge("crates/b.rs")
+        history = self.runs((red, "failure"), (green, "success"))
+        self.repo.merge("docs/b.md")
+        self.assertEqual(self.scope("push", history), RUST)
+        self.repo.merge("app/src/x.ts")
+        self.assertEqual(self.scope("push", history), BOTH)
+        self.assertEqual(self.scope("push", self.runs((red, "failure"))), BOTH)  # chưa có lượt xanh nào
+
+    def test_main_keeps_code_of_replaced_runs(self):
+        # Lượt của commit mã bị thay khi còn xếp hàng: lượt tài liệu theo sau phải chạy phần mã đó.
+        tested = self.repo.merge("docs/a.md")
+        replaced = self.repo.merge("crates/b.rs")
+        self.repo.merge("docs/b.md")
+        self.assertEqual(self.scope("push", self.runs((replaced, "cancelled"), (tested, "success"))), RUST)
+
+    def test_main_runs_everything_when_history_is_unknown(self):
+        self.repo.merge("docs/a.md")
+        self.assertEqual(self.scope("push", None), BOTH)
+        self.assertEqual(self.scope("push", self.runs()), BOTH)
+        self.assertEqual(self.scope("push", self.runs(("0" * 40, "success"))), BOTH)
+
+    def test_app_files_read_by_rust_are_listed(self):
+        found = set()
+        for folder in ("crates", "src-tauri"):
+            for source in (ROOT / folder).rglob("*.rs"):
+                if "target" not in source.parts:
+                    found.update(re.findall(r'"(?:/?\.\./)+(app/[^"]+)"', source.read_text(encoding="utf-8")))
+        self.assertIn("app/src/lib/i18n/vi.json", found)
+        for name in sorted(found):
+            with self.subTest(name=name):
+                self.repo.merge(name)
+                self.assertEqual(self.scope("pull_request"), BOTH, "Thêm tệp này vào tools/ci_scope.sh")
+
+    def test_app_does_not_read_rust_sources(self):
+        pattern = re.compile(r"""["'`](?:\.\./)+(?:crates|src-tauri)/""")
+        for source in (ROOT / "app").rglob("*"):
+            if source.suffix in {".js", ".ts", ".mjs", ".svelte"} and "node_modules" not in source.parts:
+                self.assertIsNone(pattern.search(source.read_text(encoding="utf-8")), source)
+
+
+if __name__ == "__main__":
+    unittest.main()

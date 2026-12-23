@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-23 10:00 (UTC+07:00)
 - **Ảnh hưởng đến** `moc.v1` ([P-M59](P-M59-hop-dong-doc-moc-v1.md)), mục Tình trạng của hồ sơ, màn Wiki × Timeline.
-- **Bản sửa của** Không có. Phần lịch sử của hàng 9-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. Phần báo khi dời mốc chờ [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md).
+- **Bản sửa của** Không có. Phần lịch sử của hàng 9-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. Phần báo khi dời mốc chờ [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md). Sửa 23/12 (TL) theo báo cáo định kì 10:30, chủ dự án đồng ý 14:01: `conflicting` theo đúng `state_at`.
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M47](P-M47-trang-thai-theo-moc.md) đã gộp); **Mở khóa** P-M59
@@ -27,7 +27,7 @@ Nghề của cha Hạnh: chài lưới từ Chương 1, buôn ghe từ cảnh 2.
 
 1. **Lịch sử là chuỗi bản ghi theo mốc**, không phải nhật ký các lần sửa (Kế hoạch đợt 4, 9-3).
 2. **Thứ tự tính lúc đọc**, đúng quy tắc của `fact_history` ở `docs/phat-trien/hop-dong/doc/moc.v1.toml`: đầu `unknown` trước, rồi vị trí tăng dần, rồi biên đã mất, cuối cùng `fact_id`.
-3. **Không giấu chỗ hỏng.** Bản ghi mất biên vẫn có trong danh sách, vị trí để trống. Hai bản ghi chồng nhau khác giá trị đều đánh dấu `conflicting`.
+3. **Không giấu chỗ hỏng.** Bản ghi mất biên vẫn có trong danh sách, vị trí để trống. `conflicting` khi có ít nhất một đơn vị mà `state_at` trả `conflict` và bản ghi phủ **chắc chắn** đơn vị đó với giá trị khác `null`, để lịch sử và tra cứu nói cùng một điều. Không lấy cả `fact_ids`: tập đó gồm mọi bản ghi đã xét, kể cả bản ghi không chắc.
 4. **Một chỗ đọc.** Dùng lại `view` và cách so biên của `state_at`; không viết câu SQL thứ hai cho cùng tập bản ghi.
 
 ## Bảng ca
@@ -43,6 +43,7 @@ Nghề của cha Hạnh: chài lưới từ Chương 1, buôn ghe từ cảnh 2.
 | 7 | Hồ sơ đang Lưu trữ | vẫn đọc được |
 | 8 | Hồ sơ không có bản ghi; hồ sơ không có | danh sách rỗng; `notfound.object` |
 | 9 | `wiki.time` tắt; `tl.lin` tắt | `module.off` như `state_at` |
+| 10 | Chài lưới Chương 3–5 chắc chắn, một khoảng biên không chắc «buôn ghe» chồng lên | không dòng nào `conflicting` |
 
 ## Phạm vi sửa
 
@@ -63,7 +64,7 @@ MHT-01, MHT-02, MHT-05. Hồ sơ tới 500 bản ghi, Truyện 3.000 đơn vị 
 
 ## Nghiệm thu
 
-- [ ] Chín ca của Bảng ca đạt.
+- [ ] Mười ca của Bảng ca đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

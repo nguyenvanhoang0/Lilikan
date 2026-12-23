@@ -11,6 +11,8 @@
     screen: "closed" | "locked" | "missing";
     folder: string | null;
     workspaceOpened: boolean;
+    // Kho đã chọn nơi lưu; chưa đọc được thì coi như chưa, để không nói quá về sao lưu (P-B61).
+    hasDestination: boolean;
     backupSample?: BackupSample;
     openingVault: boolean;
     vaultLookupError: unknown;
@@ -25,6 +27,7 @@
     screen,
     folder,
     workspaceOpened,
+    hasDestination,
     backupSample,
     openingVault,
     vaultLookupError,
@@ -125,7 +128,9 @@
         {t(
           screen === "locked"
             ? "shell.vault.locked_hint"
-            : "shell.vault.missing_hint",
+            : hasDestination
+              ? "shell.vault.missing_hint"
+              : "shell.vault.missing_hint_no_backup",
         )}
       </p>
     {/if}
