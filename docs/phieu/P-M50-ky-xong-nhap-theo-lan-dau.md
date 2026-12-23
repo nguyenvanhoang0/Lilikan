@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** số `chapters` của mục tiêu theo kỳ ([P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md)), lệnh mốc ([P-B88](P-B88-lenh-xac-nhan-moc-tien-do.md)).
 - **Bản sửa của** Hợp đồng của P-M29, câu «lấy lần xác nhận `draft_done` chưa thu hồi sớm nhất rơi vào kỳ». Chủ dự án đồng ý 23/12 09:08.
 
-- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
