@@ -76,10 +76,19 @@ Sửa các ca chập chờn (P-B52); tách job Linux; đổi quy tắc chạy l�
 
 ## Bàn giao
 
-- Đã đọc 12/12 mục bước + 5/5 mục phiếu. Đọc thêm SO_HUU.toml (làn), mẫu PR và khung Bàn giao phieu-viec.md, Cargo.toml (thành viên), phần job còn lại của kiem.yml, test_ci_scope.py và quyết định TL trên #630 (áp dụng #644), khai báo main.rs và diagnostics.rs (chọn điểm thử tạm), đoạn dựng môi trường của setup_env.sh và hai tệp env của máy (thiếu sudo).
-- Đã xong ở a6b926ae. Theo [TL trên #630](https://github.com/nguyenvanhoang0/Lilikan/pull/630), ba job nặng dùng pham-vi của #644, bỏ kiểm ma lặp. Tauri và Lõi Rust Windows chạy độc lập, tách khóa Rust, cùng kiểm kiểu. Linux đệm deb theo ảnh và danh sách gói, cài lại từ kho mặc định khi cài qua đệm lỗi. Đã gỡ các bước tạm.
-- Kiểm đạt cargo fmt, clippy, test (1.827 đạt, 4 bỏ qua trên nền ban đầu), kiem_tra.py, kiem_hop_dong.py, mọi check_*.py, quick_check, pnpm check/lint/format:check. Sau đồng bộ, 18 ca test_ci_scope và test_generated_ts đạt, [CI 7/7](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51255107893), Tauri 6 phút 1 giây. [Đối chứng và số đo](https://github.com/nguyenvanhoang0/Lilikan/pull/630#issuecomment-7979958350) có 1.851 ca Windows mỗi cách. #634 đạt 6/6, #651 xác nhận cổng mới bỏ qua ba job nặng khi chỉ sửa tài liệu.
-- Còn mở P-B52 (#380) đặt bước làm ấm vào job Tauri khi gộp sau.
-- Tiêu hao một phiên, hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo.
+- Đã đọc 6/6 mục bước + 5/5 mục phiếu. Đọc thêm Nghiệm thu và Bàn giao để sửa B1, hai job trong kiem.yml sau dòng 99 và các chỗ gọi run_rust_generated_check để kiểm đúng phạm vi từng job, diff main để giữ cổng #644 khi rebase.
+- Đã xong. Tauri Windows chạy riêng, hai job Windows kiểm kiểu sau lệnh thử của mình (702856b2). Linux đệm deb. [Đối chứng](https://github.com/nguyenvanhoang0/Lilikan/pull/630#issuecomment-7979958350) 1.851 ca mỗi cách. PR chỉ tài liệu #651 bỏ qua ba job nặng.
+- Kiểm B1 bằng `gh api repos/{owner}/{repo}/actions/runs/ID/attempts/N/jobs` và Python. Đòi ba lượt có đủ ba bước cargo test thực chạy. Mẫu cũ đỏ 2/3 vì fd145ed5 dừng ở Clippy. Mẫu dưới đây đạt 3/3, cùng khóa đệm Rust, Tauri dưới 12 phút. Theo [quyết định chủ dự án](https://github.com/nguyenvanhoang0/Lilikan/pull/630#issuecomment-7982860065), đo từ job đầu đến job cuối như [#603](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51101790259) (78:52). Cột chờ gồm cả xếp hàng từ lúc tạo lượt hoặc yêu cầu chạy lại.
 
-**Câu hỏi cho chủ dự án:** Có tính thời gian xếp hàng ban đầu vào «cả lượt»? Đã đo từ job đầu bắt đầu tới job cuối xong và so với #603, ghi riêng cả thời gian chờ máy. Hai lượt thử lỗi vượt 79 phút nếu tính cả hàng đợi.
+| Lượt | Tauri | Cả lượt | Chờ |
+|---|---:|---:|---:|
+| [a6b926ae](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51255107893) | 6:01 | 16:58 | 17:05 |
+| [6420730f lần 1](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51257906129/attempts/1) | 6:47 | 18:04 | 18:11 |
+| [6420730f lần 2](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51257906129/attempts/2) | 5:57 | 18:41 | 18:50 |
+
+- Lần 2 chạy đủ, b17 và b33 đỏ. [Chạy riêng Tauri](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51257906129/attempts/3) đạt 6:40, tính riêng. Hai lượt thử lỗi chờ 1:39:51 và 1:43:30 vẫn ghi ở đối chứng.
+- Kiểm cục bộ đạt fmt, clippy, cargo test (1.991 đạt, 4 bỏ qua), hai bộ kiểm tài liệu, mọi check_*.py, quick_check, 22 ca unittest, pnpm check/lint/format:check. Xóa hoặc dời từng lệnh Windows sau bước kiểm kiểu trong bản thử, bộ cũ bỏ lọt 4/4, bộ mới bắt đủ.
+- Còn mở P-B52 đặt bước làm ấm trong job Tauri khi gộp sau.
+- Tiêu hao một phiên sửa vòng 1. Không có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án:** Không còn.
