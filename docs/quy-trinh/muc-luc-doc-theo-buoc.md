@@ -110,12 +110,12 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 
 ## duyet-1 · Duyệt chéo vòng 1
 
-**14 mục · khoảng 7.300 chữ.**
+**14 mục · khoảng 7.400 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
-| 2 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–16 | 428 |
+| 2 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–16 | 465 |
 | 3 | `docs/quy-trinh/duyet-pr.md` | 2. Phạm vi | 17–22 | 54 |
 | 4 | `docs/quy-trinh/duyet-pr.md` | 3. Dữ liệu | 23–29 | 80 |
 | 5 | `docs/quy-trinh/duyet-pr.md` | 4. Hợp đồng | 30–35 | 58 |
@@ -123,7 +123,7 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 | 7 | `docs/quy-trinh/duyet-pr.md` | 5. Hành vi | 42–48 | 230 |
 | 8 | `docs/quy-trinh/duyet-pr.md` | 6. Bàn giao | 49–53 | 40 |
 | 9 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 54–174 | 2.742 |
-| 10 | `docs/quy-trinh/duyet-pr.md` | 8. Tiêu chuẩn theo loại phiếu, gộp sớm, đóng băng quy ước | 175–211 | 622 |
+| 10 | `docs/quy-trinh/duyet-pr.md` | 8. Tiêu chuẩn theo loại phiếu, gộp sớm, đóng băng quy ước | 175–212 | 740 |
 | 11 | `docs/quy-trinh/quy-uoc-ma.md` | 7. Khi duyệt | 98–100 | 46 |
 | 12 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 23–40 | 2.150 |
 | 13 | `docs/quy-trinh/mau-duyet.md` | Báo cáo duyệt | 56–89 | 410 |
