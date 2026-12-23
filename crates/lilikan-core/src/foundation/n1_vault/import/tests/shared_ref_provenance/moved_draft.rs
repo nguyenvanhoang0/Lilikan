@@ -13,8 +13,9 @@ use crate::{
 };
 
 struct Draft {
-    fixture: Fixture,
+    /// Hủy trước `fixture`: Windows không xóa được thư mục khi `Editor` còn giữ kho mở.
     editor: Editor,
+    fixture: Fixture,
     source: DocTarget,
     story: StoryId,
     context: ContextId,

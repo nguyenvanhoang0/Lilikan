@@ -102,12 +102,9 @@ Dời giữa hai Truyện, dời ngược về Thư viện, Sao chép, Liên k�
 - **Đã đọc 10/10 mục phiếu**, 12/12 mục bước, ma-rust 1/1, mô phỏng #575. Đọc thêm vì Điểm nối không đủ: `n4_versions/{mod,main_version,restore,create,retention}.rs` (mọi nơi lọc revision theo ngữ cảnh), `import/{apply,reconcile,preview}.rs` (ca 11), `n5_search/target.rs`, `n3_editor/anchor.rs`, `contracts/doc_references.rs`.
 - **Đã xong** — `lib_draft_move(&Editor, req, now)` ở `n2_library/draft_move.rs`. N4 có một quy tắc đọc `history_contexts` cho danh sách, so sánh, khôi phục, Viết tiếp, tạo phiên bản, nội dung mốc, chốt phiên, bản chính tự động, neo, tiến độ và xuất Chương. Phiên bản đổi chủ cùng Doc. Nhập gói mà chủ của Doc khác chủ trong kho: giữ bản kho, kể cả khi chưa có quyết định; Lấy bản gói bị từ chối trước khi tạo việc.
 - **Ngoài Phạm vi sửa** — `contracts/doc_references.rs`: thêm hàm chỉ đọc nêu mô-đun còn giữ dữ liệu (ca 16), dùng lại sổ chủ sở hữu ở đó. `n1_vault/export/mod.rs`: một chỗ lọc ngữ cảnh, nếu giữ thì Chương tạo từ bản thảo vừa dời không xuất được.
-- **Kiểm** — 23 ca mới. Bảng ca → bộ thử → đỏ hay hồi quy ở thân PR #604. Đạt fmt, clippy, hai bộ kiểm đặc tả, mọi `tools/check_*.py`, pnpm check, lint, format:check. `cargo test --workspace`: chỉ 3 ca `rebuild_faults` đỏ khi chạy bằng root, xanh khi chạy lại bằng người dùng thường. Sau lượt đó chỉ tách ca 7 thành bộ thử riêng và chạy lại nhóm P-A52. Không chạy Playwright (không đổi giao diện). Chờ CI.
+- **Sửa vòng 1** — Bốn ca `moved_draft` đỏ trên Windows vì fixture xóa thư mục khi `Editor` còn giữ kho mở; ca `story_backup_…` làm tiến trình abort. Đổi thứ tự hủy ở fixture gói và N2 (18 ca N2 cùng lỗi, CI chưa chạy tới). Ca 1, 2 nay mở lại kho thật. Chỉ sửa bộ thử. Đầu dò tạm trên Linux (tệp trong thư mục còn mở lúc xóa): 23/23 ca đỏ trước, đạt sau.
+- **Kiểm** — 24 ca mới; bảng ca và kết quả bộ kiểm ở PR #604. Chờ CI Windows.
 - **Còn mở** — P-B60 nối lệnh Tauri và giao diện. `policy_exceptions` có `context_id` nhưng v0 chưa có nơi ghi, nên chưa chuyển.
-- **Tiêu hao** — 1 phiên. Không có số đo hạn mức và ngữ cảnh.
+- **Tiêu hao** — 2 phiên, không có số đo.
 
-**Câu hỏi cho TL:**
-
-1. Ba chỗ của mô-đun vẫn lọc revision đúng ngữ cảnh, tôi chưa sửa vì phiếu yêu cầu hỏi trước: `m09_pub/records.rs:237` (ghi lần đăng), `m09_pub/summary.rs:200` (bản cập nhật chờ đăng), `m10_tr/codec.rs:566` (phục hồi nguồn dịch). Theo đọc mã, chưa chạy thử: Chương tạo từ bản thảo đã dời mà chưa lưu lần nào ở Truyện sẽ không ghi được lần đăng. Mở phiếu riêng cho M9, M10 hay cho sửa ở đây?
-2. Ca 16: bảng mô-đun không có `context_id` (như `wiki_citations`) thì mọi dòng trỏ Doc đều chặn dời, kể cả hồ sơ Wiki của một Truyện trích bản thảo này. Giữ vậy không?
-3. Lỗi ca 16 nêu mã mô-đun ở `fields[].field` với `reason_key = "in_use"` có sẵn. P-B60 cần chữ hiển thị cho mã này không?
+**Quyết định TL 23/12 09:08** (PR #604): M9, M10 lọc revision theo ngữ cảnh để [P-M51](P-M51-doc-moc-cua-ban-thao-da-doi.md); trích dẫn Wiki vẫn chặn dời; giữ `conflict.state` với `in_use`, P-B60 đổi mã thành tên hiển thị; Doc giữ `language_tag` khi dời (ca `keeps_draft_language_in_a_story_with_another_language`, hồi quy). Không còn câu hỏi.

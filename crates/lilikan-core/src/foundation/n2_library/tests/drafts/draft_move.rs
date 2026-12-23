@@ -16,8 +16,10 @@ use crate::{
 const WORKSPACE: &str = "main-1";
 
 struct Case {
+    /// Hủy trước `test`: Windows không xóa được thư mục khi `Editor` còn giữ kho mở.
+    /// `None` chỉ trong lúc mở lại kho.
+    editor: Option<Editor>,
     test: TestVault,
-    editor: Editor,
     source: DocTarget,
     story: StoryId,
     context: ContextId,
@@ -71,7 +73,7 @@ impl Case {
         })
         .unwrap();
         Self {
-            editor,
+            editor: Some(editor),
             source,
             story,
             context,
@@ -84,6 +86,16 @@ impl Case {
 
     fn v(&self) -> &Vault {
         self.test.vault()
+    }
+
+    fn editor(&self) -> &Editor {
+        self.editor.as_ref().unwrap()
+    }
+
+    /// Bỏ `Editor` cũ trước, nếu không `Vault::open` trả lại đúng kho đang mở.
+    fn reopen(&mut self) {
+        self.editor = None;
+        self.editor = Some(Editor::new(self.test.reopen().clone()));
     }
 
     fn target(&self) -> DocTarget {
@@ -105,7 +117,7 @@ impl Case {
 
     fn move_draft(&self) -> LibDraftMoveReq {
         let req = self.req();
-        let res = lib_draft_move(&self.editor, req, 20).unwrap();
+        let res = lib_draft_move(self.editor(), req, 20).unwrap();
         assert_eq!(res.context_id, self.context);
         req
     }
@@ -113,7 +125,7 @@ impl Case {
     /// Lượt bị từ chối phải giữ nguyên từng dòng của mọi bảng.
     fn rejects(&self, req: LibDraftMoveReq, code: &str) -> AppError {
         let before = dump(self.v());
-        let error = lib_draft_move(&self.editor, req, 30).unwrap_err();
+        let error = lib_draft_move(self.editor(), req, 30).unwrap_err();
         assert_eq!(error.code, code, "{error:?}");
         assert_eq!(dump(self.v()), before);
         error
@@ -131,7 +143,7 @@ impl Case {
     }
 
     fn resume_at(&self, scope: ResumeScope, revision_id: Uuid) {
-        self.editor
+        self.editor()
             .ed_resume_set(EdResumeSetReq {
                 op_id: OpId::new(),
                 workspace_key: WORKSPACE.into(),
@@ -148,7 +160,7 @@ impl Case {
     }
 
     fn resume(&self, scope: ResumeScope) -> EdResumeGetRes {
-        self.editor
+        self.editor()
             .ed_resume_get(EdResumeGetReq {
                 workspace_key: WORKSPACE.into(),
                 scope,
@@ -244,7 +256,7 @@ fn moves_draft_with_history_and_resume_after_reopen() {
     assert_eq!(before.checkpoints.len(), 1);
     case.move_draft();
 
-    case.editor = Editor::new(case.test.reopen().clone());
+    case.reopen();
     let v = case.v();
     assert!(list(v, case.source.context_id, None).is_empty());
     let drafts = list(v, case.context, Some(case.volume));
@@ -293,7 +305,7 @@ fn moves_draft_with_history_and_resume_after_reopen() {
         assert_eq!(resume.recent[0].target, case.target());
     }
     assert!(
-        case.editor
+        case.editor()
             .acquire_edit_rights(case.source, "draft")
             .is_err()
     );
@@ -307,11 +319,54 @@ fn moves_draft_to_story_without_volume() {
         volume_id: None,
         ..case.req()
     };
-    lib_draft_move(&case.editor, req, 20).unwrap();
-    lib_draft_move(&case.editor, req, 21).unwrap();
+    lib_draft_move(case.editor(), req, 20).unwrap();
+    lib_draft_move(case.editor(), req, 21).unwrap();
     let drafts = list(case.v(), case.context, None);
     assert_eq!(drafts.len(), 1);
     assert_eq!(drafts[0].doc_id, case.source.doc_id);
+}
+
+// Quyết định TL 23/12 cho P-A52: Truyện khác ngôn ngữ vẫn nhận, Doc giữ ngôn ngữ của mình.
+#[test]
+fn keeps_draft_language_in_a_story_with_another_language() {
+    let mut case = Case::new();
+    case.v()
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO scope_settings (target_id, target_kind, setting_key, value, updated_utc_ms)
+                 VALUES (?1, 'story', 'lang.default', json_quote('en'), 2)",
+                [case.story.to_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    // Chương tạo mới lấy ngôn ngữ của Truyện, nên thiết lập trên có hiệu lực ở đích.
+    let native = lib_chapter_create(
+        case.v(),
+        LibChapterCreateReq {
+            op_id: OpId::new(),
+            story_id: case.story,
+            context_id: None,
+            volume_id: Some(case.volume),
+        },
+        3,
+    )
+    .unwrap();
+    case.move_draft();
+    case.reopen();
+    let language = |doc_id: DocId| -> String {
+        case.v()
+            .read(DbFile::Workspace, |db| {
+                Ok(db.query_row(
+                    "SELECT language_tag FROM docs WHERE doc_id = ?1",
+                    [doc_id.to_bytes()],
+                    |row| row.get(0),
+                )?)
+            })
+            .unwrap()
+    };
+    assert_eq!(language(native.doc_id), "en");
+    assert_eq!(language(case.source.doc_id), "vi");
 }
 
 // Nghiệm thu P-A52 bất biến 4: neo, căn cứ, ghi chú, khung và việc Cần xử lý đi theo Doc.
@@ -403,11 +458,11 @@ fn interruption_before_commit_keeps_library_draft() {
     let before = dump(case.v());
     let name = "n2.draft_move.before_commit";
     let (result, _) = with_breakpoints(&[(name, NonZeroUsize::MIN)], || {
-        lib_draft_move(&case.editor, case.req(), 20)
+        lib_draft_move(case.editor(), case.req(), 20)
     })
     .unwrap();
     assert!(is_breakpoint(&result.unwrap_err(), name));
-    case.editor = Editor::new(case.test.reopen().clone());
+    case.reopen();
     assert_eq!(dump(case.v()), before);
     assert_eq!(case.list(case.source).revisions.len(), 8);
     case.move_draft();
@@ -418,11 +473,11 @@ fn interruption_before_commit_keeps_library_draft() {
 fn replays_the_same_move_once() {
     let case = Case::new();
     let req = case.move_draft();
-    case.editor
+    case.editor()
         .acquire_edit_rights(case.target(), "draft")
         .unwrap();
     let before = dump(case.v());
-    let retry = lib_draft_move(&case.editor, req, 21).unwrap();
+    let retry = lib_draft_move(case.editor(), req, 21).unwrap();
     assert_eq!(retry.context_id, case.context);
     assert_eq!(dump(case.v()), before);
     assert_eq!(
@@ -439,11 +494,11 @@ fn replays_the_same_move_once() {
 fn rejects_move_while_a_pane_can_edit() {
     let case = Case::new();
     let token = case
-        .editor
+        .editor()
         .acquire_edit_rights(case.source, "other")
         .unwrap();
     case.rejects(case.req(), "conflict.edit_rights");
-    case.editor.release_edit_rights(token).unwrap();
+    case.editor().release_edit_rights(token).unwrap();
     case.move_draft();
 }
 
@@ -453,11 +508,11 @@ fn holds_edit_rights_until_the_move_commits() {
     let case = Case::new();
     let (send, receive) = mpsc::channel();
     thread::scope(|scope| {
-        case.editor
+        case.editor()
             .with_draft_move(case.source.doc_id, |_, is_editing| {
                 assert!(!is_editing);
                 scope.spawn(|| {
-                    let result = case.editor.acquire_edit_rights(case.source, "other");
+                    let result = case.editor().acquire_edit_rights(case.source, "other");
                     send.send(result.is_ok()).unwrap();
                 });
                 assert!(receive.recv_timeout(Duration::from_millis(200)).is_err());
@@ -538,9 +593,9 @@ fn restores_a_revision_from_before_the_move() {
     let case = Case::new();
     case.move_draft();
     let target = case.target();
-    let written = write(&case.editor, target, case.revisions[7], "Bản 9");
+    let written = write(case.editor(), target, case.revisions[7], "Bản 9");
     let restored = ver_restore(
-        &case.editor,
+        case.editor(),
         VerRestoreReq {
             op_id: OpId::new(),
             context_id: target.context_id,
@@ -551,7 +606,7 @@ fn restores_a_revision_from_before_the_move() {
         22,
     )
     .unwrap();
-    let opened = open(&case.editor, target);
+    let opened = open(case.editor(), target);
     assert_eq!(opened.revision_id, restored.revision_id);
     assert_eq!(
         opened.content["content"][0]["content"][0]["text"],
@@ -577,7 +632,7 @@ fn compares_revisions_across_the_move() {
     let case = Case::new();
     case.move_draft();
     let target = case.target();
-    let written = write(&case.editor, target, case.revisions[7], "Bản 9");
+    let written = write(case.editor(), target, case.revisions[7], "Bản 9");
     let compared = ver_compare(
         case.v(),
         VerCompareReq {
@@ -599,7 +654,7 @@ fn session_end_and_auto_main_use_moved_history() {
     case.move_draft();
     let target = case.target();
     let closed = save_as(
-        &case.editor,
+        case.editor(),
         target,
         case.revisions[7],
         "Bản 8",
