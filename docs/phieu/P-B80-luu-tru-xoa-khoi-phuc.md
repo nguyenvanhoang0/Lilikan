@@ -36,7 +36,7 @@ Xóa Chương 13 không kéo theo gì: đi ngay, thông báo có Hoàn tác. Xó
 
 - **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `archive` (`library`); `archive-actions` (`story`). Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `archive.`.
 - **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
-- **Xóa và Lưu trữ đều đưa vào Lưu trữ.** «Xóa vĩnh viễn…» chỉ có ở trang Lưu trữ; Truyện thì phải gõ tên.
+- **Xóa và Lưu trữ đều đưa vào Lưu trữ.** «Xóa vĩnh viễn…» chỉ có ở trang Lưu trữ; Truyện thì phải gõ tên. Xóa vĩnh viễn một hồ sơ Wiki còn chỗ dùng thuộc phiếu này: xong thì hiện «Xem 30 việc trong Cần xử lý», gọi hàm truyền vào (màn ở [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md)).
 - **Màn `archive-actions`** là trang Quyển mẫu có ⋯, chuột phải, Shift+F10 và Delete trên hàng đang focus; Delete không chạy trong ô nhập hay khi đang ghép Telex.
 - **Quyển:** «Lưu trữ cả Quyển…» và «Xóa Quyển» với ba nơi giữ nội dung.
 - **Trang Lưu trữ:** tìm, lọc theo loại và Truyện, 24 mục một trang; cột Tên, Loại, Vị trí cũ, Ngày. Khôi phục xong giữ trang, lọc và focus sang hàng kế.
@@ -74,6 +74,6 @@ Xóa Chương 13 không kéo theo gì: đi ngay, thông báo có Hoàn tác. Xó
 
 ## Không làm
 
-Hồ sơ Wiki đang dùng ([P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md)); Lịch sử cấu trúc; mở lại sau tắt đột ngột; xóa vai trò, Arc, bản ghi theo mốc. Nối lệnh thật (phiếu nối dây, dự kiến; lệnh Xóa vĩnh viễn còn chờ chốt).
+Đổi tên, gộp, lưu trữ hồ sơ Wiki đang dùng ([P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md)); Lịch sử cấu trúc; mở lại sau tắt đột ngột; xóa vai trò, Arc, bản ghi theo mốc. Nối lệnh thật (phiếu nối dây, dự kiến; lệnh Xóa vĩnh viễn còn chờ chốt).
 
 ## Bàn giao
