@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện (lối Tiến độ)
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): Hoàn tác là hoãn ghi vài giây. Sửa 23/12 (TL) theo mô phỏng #648, chủ dự án đồng ý 14:01: thứ tự và số lần gọi `onclose`, phạm vi của Đã đăng, Bổ sung bản, dữ liệu mẫu; nhận việc xác nhận Sẵn sàng đăng.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #648 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #648 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** Hope23232 (tự động II)
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
