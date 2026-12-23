@@ -73,8 +73,18 @@
     }
   }
 
+  // Nút cuối của lớp có thể là chỗ cuối của trang: Tab khi đó rời trang, `focusout` không có đích để nhận ra.
+  // Trả focus về nút mở trước, để Tab đi tiếp từ đó như khi lớp không có mặt.
+  function closeOnTabOut(event: KeyboardEvent): void {
+    if (event.shiftKey) {
+      if (event.target === trigger) open = false;
+    } else if (layer && event.target === tabbables(layer).at(-1)) close();
+  }
+
   function onKeydown(event: KeyboardEvent): void {
-    if (!open || event.key !== "Escape" || isComposing(event)) return;
+    if (!open || isComposing(event)) return;
+    if (event.key === "Tab") return closeOnTabOut(event);
+    if (event.key !== "Escape") return;
     event.preventDefault();
     event.stopPropagation();
     close();

@@ -71,7 +71,9 @@ export class NoteBook {
     return true;
   }
 
+  // Đang sửa dở ghi chú khác thì lưu lại trước; phần sửa rỗng không lưu được nên giữ chữ cũ.
   startEdit(note: ParagraphNote): void {
+    if (this.#state.editing !== note.id) this.saveEdit();
     this.#write({ editing: note.id, editText: note.text });
   }
 

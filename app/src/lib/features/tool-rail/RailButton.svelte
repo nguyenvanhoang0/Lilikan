@@ -1,4 +1,5 @@
-<!-- Nút trên ray công cụ (phiếu P-B64, A0 `.rb`): biểu tượng trên nhãn ngắn; tên đọc và chú giải là tên đủ. -->
+<!-- Nút trên ray công cụ (phiếu P-B64, A0 `.rb`): biểu tượng trên nhãn ngắn; tên đọc là tên đủ, chú giải là
+  tên đủ hoặc `tip`. -->
 <script lang="ts">
   import type { HTMLButtonAttributes } from "svelte/elements";
   import ToolIcon from "./ToolIcon.svelte";
@@ -7,6 +8,7 @@
     label: string;
     shortLabel: string;
     iconPath?: string;
+    tip?: string;
     element?: HTMLButtonElement;
   }
 
@@ -14,6 +16,7 @@
     label,
     shortLabel,
     iconPath,
+    tip = label,
     element = $bindable(),
     ...rest
   }: Props = $props();
@@ -24,7 +27,7 @@
   bind:this={element}
   type="button"
   aria-label={label}
-  title={label}
+  title={tip}
 >
   <ToolIcon path={iconPath} />
   <span>{shortLabel}</span>
@@ -59,8 +62,9 @@
     overflow-wrap: anywhere;
   }
 
+  /* A0 `--line2`: nền ray đã sẫm nên màu mục chọn không đủ tách. */
   button:hover {
-    background: var(--color-selected);
+    background: color-mix(in srgb, var(--color-text) 9%, transparent);
   }
 
   button[aria-pressed="true"] {

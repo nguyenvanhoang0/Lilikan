@@ -9,6 +9,7 @@
   import { featureViews, type FeatureView } from "../../shell/registry";
   import Button from "../../ui/basic/Button.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
+  import { isComposing } from "../../ui/overlay/keyboard";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import ArrangeTools from "./ArrangeTools.svelte";
   import { provideToolHost } from "./context";
@@ -43,8 +44,11 @@
   const tools = railTools(featureViews("tool"));
   let arrangement = $state.raw(DEFAULT_ARRANGEMENT);
   let openId = $state<string>();
+  // Công cụ mở gần nhất, để phím thu / giãn mở lại đúng bảng.
+  let lastId: string | undefined;
   let width = $state(COLUMN_DEFAULT);
   let rail = $state<HTMLElement>();
+  let panel = $state<HTMLElement>();
   let drag = $state.raw<{ pointer: number; x: number; width: number }>();
   let windowOpen = $state(false);
   // Đổi số thì hộp thoại cũ bị gỡ hẳn, không còn đường trả focus về nút đã mở.
@@ -58,22 +62,58 @@
     onfootprint?.(footprint(view !== undefined, width));
   });
 
-  provideToolHost({
-    leaveWindow: (then) => {
-      if (!windowOpen) return then();
-      windowOpen = false;
-      windowRun += 1;
-      void tick().then(then);
-    },
-  });
+  function leaveWindow(then: () => void): void {
+    if (!windowOpen) return then();
+    windowOpen = false;
+    windowRun += 1;
+    void tick().then(then);
+  }
 
-  function closeTool(): void {
-    const closed = openId;
+  provideToolHost({ leaveWindow });
+
+  function openTool(toolId: string): void {
+    openId = toolId;
+    lastId = toolId;
+  }
+
+  function closePanel(): void {
     openId = undefined;
     drag = undefined;
-    rail
-      ?.querySelector<HTMLElement>(`[data-tool-button="${closed ?? ""}"]`)
-      ?.focus();
+  }
+
+  // Bảng có thể gọi qua `onback` khi đang nằm trong cửa sổ lớn, nên phải rời cửa sổ trước.
+  function closeTool(): void {
+    const closed = openId;
+    leaveWindow(() => {
+      closePanel();
+      rail
+        ?.querySelector<HTMLElement>(`[data-tool-button="${closed ?? ""}"]`)
+        ?.focus();
+    });
+  }
+
+  // Ctrl+Shift+L thu / giãn cột (T4 §4). Đang viết thì con trỏ ở yên vùng viết; đang ở trong bảng thì về ray.
+  function onToggleKey(event: KeyboardEvent): void {
+    if (
+      event.key.toLowerCase() !== "l" ||
+      !event.ctrlKey ||
+      !event.shiftKey ||
+      event.altKey ||
+      event.metaKey ||
+      event.repeat ||
+      isComposing(event)
+    )
+      return;
+    event.preventDefault();
+    const page = rail?.ownerDocument;
+    if (!page || page.querySelector("dialog[open]")) return;
+    if (view) {
+      if (panel?.contains(page.activeElement)) closeTool();
+      else closePanel();
+      return;
+    }
+    const next = shown.find((tool) => tool.id === lastId) ?? shown[0];
+    if (next) openTool(next.id);
   }
 
   function onGripDown(event: PointerEvent): void {
@@ -97,6 +137,8 @@
   }
 </script>
 
+<svelte:window onkeydown={onToggleKey} />
+
 {#snippet content(tool: FeatureView)}
   <tool.component {params} onback={closeTool} />
 {/snippet}
@@ -108,7 +150,12 @@
   style:--column-width={`${width}px`}
 >
   {#if view}
-    <section class="panel" id={`${id}-panel`} aria-labelledby={`${id}-title`}>
+    <section
+      class="panel"
+      id={`${id}-panel`}
+      aria-labelledby={`${id}-title`}
+      bind:this={panel}
+    >
       <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions (Tay kéo là separator có focus và giá trị theo WAI-ARIA.) -->
       <div
         class="grip"
@@ -139,7 +186,8 @@
           type="button"
           class="close"
           aria-label={t("tool_rail.close", { name: t(view.titleKey) })}
-          title={t("tool_rail.close", { name: t(view.titleKey) })}
+          title={t("tool_rail.close_tip", { name: t(view.titleKey) })}
+          aria-keyshortcuts="Control+Shift+L"
           onclick={closeTool}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -159,13 +207,16 @@
           label={t(tool.titleKey)}
           shortLabel={t(tool.shortKey ?? tool.titleKey)}
           iconPath={tool.iconPath}
+          tip={tool.id === view?.id
+            ? t("tool_rail.open_tip", { name: t(tool.titleKey) })
+            : undefined}
           aria-pressed={tool.id === view?.id}
           data-tool-button={tool.id}
-          onclick={() =>
-            tool.id === openId ? closeTool() : (openId = tool.id)}
+          onclick={() => (tool.id === openId ? closeTool() : openTool(tool.id))}
         />
       {/each}
     </div>
+    <span class="rule" aria-hidden="true" data-rail-rule></span>
     <ArrangeTools
       {tools}
       bind:arrangement
@@ -322,7 +373,17 @@
     inline-size: var(--rail-width);
     min-block-size: 0;
     padding-block: var(--space-2);
-    background: var(--color-paper);
+    /* `--bg2` của A0: sẫm hơn bảng một chút để ray tách khỏi trang viết; chưa có token riêng. */
+    background: color-mix(in srgb, var(--color-bg) 95%, rgb(var(--shadow-rgb)));
+  }
+
+  /* A0 `.rsep`: tách các công cụ khỏi nút cố định. */
+  .rule {
+    flex: none;
+    inline-size: var(--space-6);
+    block-size: var(--border-width);
+    margin-block: var(--space-1);
+    background: var(--color-line);
   }
 
   /* Cửa sổ thấp thì phần nút cuộn, nút «Sắp xếp và ẩn» luôn còn thấy. */

@@ -3,6 +3,8 @@
 import { getContext, setContext } from "svelte";
 import type { NoteBook } from "./note-book";
 
+// Khi cửa sổ lớn mở, cột bên dưới vẫn giữ bảng: cùng một màn công cụ có hai bản chạy song song. Trạng thái cần
+// giống nhau ở hai nơi (chữ gõ dở, dòng đang chọn) phải để ngoài thành phần, như `NoteBook` của bảng Ghi chú.
 export interface ToolHost {
   // Đóng cửa sổ lớn nếu đang mở, rồi mới chạy `then`: hộp thoại đóng không giành lại focus của việc kế tiếp.
   leaveWindow: (then: () => void) => void;
@@ -12,7 +14,7 @@ export interface NotesHost {
   readonly book: NoteBook;
   // `paragraph_id` của Doc đang viết, theo thứ tự.
   readonly paragraphIds: readonly string[];
-  // Đoạn đang có con trỏ; ghi chú mới gắn vào đây.
+  // Đoạn đang có con trỏ, hoặc đoạn có con trỏ gần nhất khi chọn cả bản văn; ghi chú mới gắn vào đây.
   readonly caretParagraph: string | undefined;
   goTo: (paragraphId: string) => void;
 }

@@ -75,30 +75,30 @@ Bảng Tài liệu, Timeline, Kiểm tra, Ý tưởng, Phiên bản (phiếu ri�
 
 ## Bàn giao
 
-**Đã đọc** 12/12 mục bước, 6/6 mục phiếu, 1/1 mục `ma-ts`. Đọc thêm: A0 (ray, cột, bảng Ghi chú, «Thứ tự trên ray»), A24 mục 3, mô phỏng #573; `StudioSample.svelte` ở #570.
+**Đã đọc** 12/12 mục bước, 6/6 mục phiếu, 1/1 mục `ma-ts`; vòng 2: 6/6 mục `sua-gop-y`. Đọc thêm: A0, A24 mục 3, T4 §4, #573, #570.
 
-**Đã xong:** đủ Hợp đồng, xem ở `#/p/tool-rail`. Phiếu nối dây dùng `ToolRail.svelte`, `reading-place.ts` (giữ dòng có con trỏ khi đổi bề rộng) và `context.ts` (nối bảng Ghi chú với Doc).
+**Đã xong:** đủ Hợp đồng, xem ở `#/p/tool-rail`. Phiếu nối dây dùng `ToolRail.svelte`, `reading-place.ts` (giữ dòng có con trỏ khi đổi bề rộng) và `context.ts` (nối bảng với Doc).
 
-**Kiểm:** Node 196, Playwright 474, `check`, `lint`, `format:check`, `build` và các bộ kiểm Python đạt. `cargo fmt`, `clippy`, `cargo test` đạt; 3 ca `rebuild_faults` đỏ khi chạy quyền root, xanh khi chạy bằng người dùng thường. Ảnh: `app/screenshots/P-B64/`.
+**Sửa vòng 1:** Tab ra khỏi «Sắp xếp và ẩn» thì lớp đóng; sửa ghi chú khác thì lưu phần đang sửa; `onback` từ cửa sổ lớn đóng cả hai; chọn cả bản văn vẫn gắn đúng đoạn. Theo A0: nền ray, vạch trên nút cố định, Ctrl+Shift+L thu / giãn cột.
 
-**Ca đỏ:** 20 ca `tool-rail.spec.js`, viết cùng lúc với mã. Lần chạy đầu 4 ca đỏ, lộ hai lỗi thật: ẩn bảng đang mở không trả focus, bấm tay kéo làm dời vùng chọn. Gỡ `reading-place.ts` thì 3 ca giữ chỗ đỏ; gỡ cách rời cửa sổ lớn thì ca «Tới chỗ gắn ghi chú» đỏ.
+**Kiểm:** kết quả từng lệnh ở bình luận xin duyệt của PR. Ảnh: `app/screenshots/P-B64/`; công cụ khác trong ảnh `arrange` là màn giả.
+
+**Ca đỏ:** vòng 1 có 20 ca, gỡ `reading-place.ts` thì 3 ca giữ chỗ đỏ. Vòng 2 thêm 8 ca, cả 8 đỏ trên `4b9bde2`.
 
 **Vùng viết ở cửa sổ 840 px:** còn 343 px khi cột 280 và 203 px khi cột 420, gồm lề 32 px mỗi bên.
 
-**Chỗ lệch bản sao** (A0, A24, canvas `1797939879-0320`):
+**Chỗ lệch bản sao** (A0, A24):
 
 - «Sắp xếp và ẩn» là lớp nổi, A0 đặt trong bảng «Thêm công cụ»; cửa sổ lớn 640 px, A24 vẽ 760 px (phiếu chốt).
 - Tên bảng 15 px chữ giao diện, nhãn ray 12 px; A0 là 22 px chữ viết và 10,5 px. Thang token không có hai cỡ đó.
+- Nền ray pha từ token vì chưa có token cho `--bg2`.
+- ⋯ không có «Thu gọn bảng» của A24: phiếu chỉ nêu «Mở cửa sổ lớn», và ray, nút × hay Ctrl+Shift+L đã thu cả cột.
 - Đầu bảng không có dòng phụ; ghi chú ghi «Đoạn 4», A24 ghi «Chương 12 · đoạn 4».
 - Ô ghi chú là vùng chữ nhiều dòng, Ctrl+Enter lưu; A0 là ô một dòng, Enter lưu.
 - Không có nút «Xong», huy hiệu số trên ray, dòng «Lưu trên máy này»: phiếu không nêu.
 
-**Còn mở:** thứ tự ray chỉ giữ trong bộ nhớ; xem hình và thử Telex trong ô ghi chú trên Windows. Một dòng ở nợ hình.
+**Còn mở:** thứ tự ray chỉ giữ trong bộ nhớ; xem hình, thử Telex trong ô ghi chú và Ctrl+Shift+L trên Windows. Một dòng ở nợ hình.
 
-**Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh cao nhất.
+**Tiêu hao:** 2 phiên; không đo được % hạn mức và ngữ cảnh cao nhất.
 
-**Câu hỏi cho chủ dự án:**
-
-1. Ẩn bảng đang mở thì lớp «Sắp xếp và ẩn» đóng luôn để trả focus về nút. Ẩn bảng khác thì lớp vẫn mở. Giữ vậy không?
-2. Mũi tên trên tay kéo đổi 10 px mỗi lần; phiếu không ghi số. Giữ 10 px không?
-3. «Đặt lại thứ tự» cũng hiện lại công cụ đã ẩn, theo A0. Đúng ý không?
+**Câu hỏi cho chủ dự án:** không còn. TL chốt giữ cả ba cách ở vòng 1 (23/12, trên PR).

@@ -303,6 +303,109 @@ test("hiding the open tool closes it and focuses the arrange button", async ({
   await expect(arrangeButton(page)).toBeFocused();
 });
 
+for (const nav of ["left", "right"]) {
+  test(`Tab past either end of the arrange layer closes it, navigation on the ${nav}`, async ({
+    page,
+  }) => {
+    await open(page, nav === "right" ? "?nav=right" : "");
+    await toolButton(page).click();
+    await arrangeButton(page).click();
+    // Nút cuối là chỗ cuối của trang: Tab rời trang nên không có phần tử nào nhận focus.
+    const last = arrange(page).getByRole("button", { name: "Đặt lại thứ tự" });
+    await last.focus();
+    await page.keyboard.press("Shift+Tab");
+    await expect(arrange(page)).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(last).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(arrange(page)).toBeHidden();
+    await expect(panel(page)).toBeVisible();
+
+    // Lùi khỏi nút đầu: về nút đã mở, lớp còn mở và Esc vẫn đóng được; lùi tiếp thì đóng.
+    await arrangeButton(page).click();
+    await expect(arrange(page).getByRole("button").first()).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(arrangeButton(page)).toBeFocused();
+    await expect(arrange(page)).toBeVisible();
+    await page.keyboard.press("Shift+Tab");
+    await expect(arrange(page)).toBeHidden();
+    await expect(toolButton(page)).toBeFocused();
+  });
+}
+
+test("Ctrl+Shift+L closes and reopens the column without taking the caret", async ({
+  page,
+}) => {
+  await open(page);
+  await putCaret(page, 4);
+  await page.keyboard.press("Control+Shift+L");
+  await expect(panel(page)).toBeVisible();
+  await expect(toolButton(page)).toHaveAttribute(
+    "title",
+    "Ghi chú · bấm để đóng (Ctrl+Shift+L)",
+  );
+  await expect(editor(page)).toBeFocused();
+  await page.keyboard.press("Control+Shift+L");
+  await expect(panel(page)).toHaveCount(0);
+  await expect(toolButton(page)).toHaveAttribute("title", "Ghi chú");
+  await expect(editor(page)).toBeFocused();
+
+  // Focus đang ở trong bảng thì về nút trên ray, không rơi mất.
+  await page.keyboard.press("Control+Shift+L");
+  await newNote(panel(page)).fill("gõ dở");
+  await page.keyboard.press("Control+Alt+Shift+L");
+  await expect(panel(page)).toBeVisible();
+  await page.keyboard.press("Control+Shift+L");
+  await expect(panel(page)).toHaveCount(0);
+  await expect(toolButton(page)).toBeFocused();
+
+  // Cửa sổ lớn đang mở thì phím không đổi cột bên dưới.
+  await page.keyboard.press("Control+Shift+L");
+  await expect(newNote(panel(page))).toHaveValue("gõ dở");
+  await panel(page)
+    .getByRole("button", { name: "Lệnh của bảng Ghi chú" })
+    .click();
+  await page.getByRole("menuitem", { name: "Mở cửa sổ lớn" }).click();
+  await page.keyboard.press("Control+Shift+L");
+  await expect(bigWindow(page)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel(page)).toBeVisible();
+
+  // Ẩn hết công cụ thì phím không mở gì.
+  await arrangeButton(page).click();
+  await arrange(page)
+    .getByRole("checkbox", { name: "Hiện Ghi chú trên ray" })
+    .click();
+  await page.keyboard.press("Control+Shift+L");
+  await expect(panel(page)).toHaveCount(0);
+});
+
+test("the rail has its own background and a rule above the fixed button", async ({
+  page,
+}) => {
+  await open(page);
+  await toolButton(page).click();
+  for (const theme of ["sys", "giay_am", "nga", "dong_co", "dark"]) {
+    await page.evaluate(
+      (value) => (document.documentElement.dataset.chuDe = value),
+      theme,
+    );
+    const colors = await Promise.all(
+      [rail(page), panel(page), area(page)].map((locator) =>
+        locator.evaluate(
+          (element) => getComputedStyle(element).backgroundColor,
+        ),
+      ),
+    );
+    expect(new Set(colors).size, `${theme}: ${colors}`).toBe(3);
+  }
+  const rule = await box(page.locator("[data-rail-rule]"));
+  expect([rule.width, rule.height]).toEqual([32, 1]);
+  const last = await box(toolButton(page));
+  expect(rule.y).toBeGreaterThanOrEqual(last.y + last.height);
+  expect((await box(arrangeButton(page))).y).toBeGreaterThan(rule.y);
+});
+
 test("the header closes the panel back to its rail button", async ({
   page,
 }) => {
@@ -396,6 +499,49 @@ test("blank notes cannot be saved, long ones keep their paragraphs", async ({
   await panel(page).getByRole("button", { name: "Lưu" }).click();
   await expect(text).toHaveText("Ba");
   await expect(noteMenu(panel(page), 1)).toBeFocused();
+});
+
+test("editing another note first keeps the text of the one being edited", async ({
+  page,
+}) => {
+  await open(page);
+  await toolButton(page).click();
+  const rows = noteRows(panel(page));
+  const field = panel(page).getByRole("textbox", { name: /^Sửa ghi chú/ });
+  const edit = async (number) => {
+    await noteMenu(panel(page), number).click();
+    await page.getByRole("menuitem", { name: "Sửa" }).click();
+  };
+  await edit(4);
+  await field.fill("Nước ròng lúc mấy giờ?");
+  await edit(9);
+  await expect(field).toHaveCount(1);
+  await expect(field).toHaveValue("Thằng Tư chưa biết lá thư.");
+  await expect(rows.first()).toContainText("Nước ròng lúc mấy giờ?");
+  // Xóa hết chữ rồi sửa ghi chú khác: không lưu ghi chú rỗng, chữ cũ còn nguyên.
+  await field.fill("  ");
+  await edit(4);
+  await expect(field).toHaveValue("Nước ròng lúc mấy giờ?");
+  await expect(rows.nth(1)).toContainText("Thằng Tư chưa biết lá thư.");
+});
+
+test("selecting the whole text keeps the paragraph the caret was in", async ({
+  page,
+}) => {
+  await open(page);
+  await toolButton(page).click();
+  await putCaret(page, 6);
+  await expect(panel(page).getByText("Gắn vào đoạn 6")).toBeVisible();
+  await page.keyboard.press("ControlOrMeta+A");
+  await expect(panel(page).getByText("Gắn vào đoạn 6")).toBeVisible();
+  await newNote(panel(page)).fill("Cả bài");
+  await panel(page).getByRole("button", { name: "Thêm" }).click();
+  await expect(noteRows(panel(page)).nth(1)).toContainText("Đoạn 6");
+  // Đoạn đã nhớ mất rồi thì theo con trỏ.
+  await editor(page).focus();
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.type("Mới");
+  await expect(panel(page).getByText("Gắn vào đoạn 1")).toBeVisible();
 });
 
 for (const from of ["panel", "large window"]) {
@@ -493,7 +639,16 @@ test.describe("other registered tools", () => {
         "more_tools.docs": "Tài liệu",
       }),
     );
-    await writeFile(`${folder}/Empty.svelte`, `<p data-other-tool>tool</p>\n`);
+    await writeFile(
+      `${folder}/Empty.svelte`,
+      `<script lang="ts">
+  import type { FeatureViewProps } from "../../shell/registry";
+  let { onback }: FeatureViewProps = $props();
+</script>
+<p data-other-tool>tool</p>
+<button data-other-done onclick={onback}>done</button>
+`,
+    );
     await writeFile(
       `${folder}/register.sample.ts`,
       `import type { FeatureView } from "../../shell/registry";
@@ -535,6 +690,32 @@ export default [
     await expect(panel(page)).toHaveCount(0);
     await expect(rail(page).locator("[aria-pressed=true]")).toHaveCount(1);
   });
+
+  for (const from of ["panel", "large window"]) {
+    test(`a tool that goes back from the ${from} closes everything it opened`, async ({
+      page,
+    }) => {
+      await page.goto(url);
+      const versions = rail(page).getByRole("button", { name: "Phiên bản" });
+      await versions.click();
+      const done = page.locator("[data-other-done]");
+      if (from === "large window") {
+        await page
+          .getByRole("button", { name: "Lệnh của bảng Phiên bản" })
+          .click();
+        await page.getByRole("menuitem", { name: "Mở cửa sổ lớn" }).click();
+        await page.locator("dialog[open] [data-other-done]").click();
+      } else await done.click();
+      await expect(page.locator("dialog[open]")).toHaveCount(0);
+      await expect(done).toHaveCount(0);
+      await expect(versions).toHaveAttribute("aria-pressed", "false");
+      await expect(versions).toBeFocused();
+      // Phím mở lại đúng công cụ vừa đóng, không phải công cụ đầu ray.
+      await page.keyboard.press("Control+Shift+L");
+      await expect(versions).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator("dialog[open]")).toHaveCount(0);
+    });
+  }
 
   test("can be reordered by keyboard, hidden and reset", async ({ page }) => {
     await page.goto(url);

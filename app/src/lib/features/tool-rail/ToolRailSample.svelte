@@ -47,6 +47,7 @@
   $effect(() => {
     const editor = host?.docEditor()?.editor;
     if (!editor || !area) return;
+    let known: string | undefined;
     const read = () => {
       const { doc, selection } = editor.state;
       const ids: string[] = [];
@@ -58,8 +59,10 @@
         if (selection.head > offset && selection.head < offset + node.nodeSize)
           caret = id;
       });
+      // Chọn cả bản văn thì đầu vùng chọn không nằm trong đoạn nào: giữ đoạn vừa có con trỏ nếu còn.
+      known = caret ?? ids.find((id) => id === known);
       paragraphIds = ids;
-      caretParagraph = caret;
+      caretParagraph = known;
     };
     read();
     editor.on("transaction", read);
