@@ -115,7 +115,7 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
-| 2 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–26 | 700 |
+| 2 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–26 | 742 |
 | 3 | `docs/quy-trinh/duyet-pr.md` | 2. Phạm vi | 27–32 | 54 |
 | 4 | `docs/quy-trinh/duyet-pr.md` | 3. Dữ liệu | 33–39 | 80 |
 | 5 | `docs/quy-trinh/duyet-pr.md` | 4. Hợp đồng | 40–45 | 58 |
@@ -123,7 +123,7 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 | 7 | `docs/quy-trinh/duyet-pr.md` | 5. Hành vi | 52–58 | 230 |
 | 8 | `docs/quy-trinh/duyet-pr.md` | 6. Bàn giao | 59–63 | 40 |
 | 9 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 64–184 | 2.742 |
-| 10 | `docs/quy-trinh/duyet-pr.md` | 8. Tiêu chuẩn theo loại phiếu, gộp sớm, đóng băng quy ước | 185–222 | 741 |
+| 10 | `docs/quy-trinh/duyet-pr.md` | 8. Tiêu chuẩn theo loại phiếu, gộp sớm, đóng băng quy ước | 185–222 | 740 |
 | 11 | `docs/quy-trinh/quy-uoc-ma.md` | 7. Khi duyệt | 98–100 | 46 |
 | 12 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–43 | 2.243 |
 | 13 | `docs/quy-trinh/mau-duyet.md` | Báo cáo duyệt | 56–89 | 410 |

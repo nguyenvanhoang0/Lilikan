@@ -23,7 +23,7 @@
 | 6 | `docs/thiet-ke/bang/A16-Lich-hu-cau.dc.html` | dòng 1506–1559 | 1506–1559 | 1.185 |
 | 7 | `docs/thiet-ke/bang/A16-Lich-hu-cau.dc.html` | dòng 1929–1945 | 1929–1945 | 584 |
 | 8 | `docs/phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md` | 8B · M5 Lịch và thời gian thế giới (bước 1: một dòng thế giới) | 77–91 | 361 |
-| 9 | `crates/lilikan-core/src/modules/m09_pub/mod.rs` | dòng 15–32 | 15–32 | 43 |
+| 9 | `crates/lilikan-core/src/modules/m09_pub/mod.rs` | dòng 17–34 | 17–34 | 43 |
 | 10 | `docs/phat-trien/sqlite/json/lich.schema.json` | dòng 6–162 | 6–162 | 289 |
 
 Mục 6 là bộ quy đổi của canvas A16 (`ENG`: `S`, `K`, `fromPos`, `toPos`); mục 7 là bốn mẫu (`TPL`, `TPLN`). Canvas là bản phác bằng JavaScript có sai số dấu phẩy động; phiếu này lấy **ý nghĩa** của nó, còn cách tính chính xác theo Bất biến 2–5. Mẫu dùng các mảng `K.MON_G`, `K.MON_GN`, `K.MON_V`, `K.DOW`, `K.CAN`, `K.CHI`, nằm ở dòng 1498 rất dài của tệp; lấy riêng bằng `grep -oE '"(MON_G|MON_GN|MON_V|DOW|CAN|CHI)": \[[^]]*\]' docs/thiet-ke/bang/A16-Lich-hu-cau.dc.html`.
