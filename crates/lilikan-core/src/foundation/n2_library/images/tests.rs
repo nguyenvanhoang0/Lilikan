@@ -37,9 +37,6 @@ fn setup(data: &[u8]) -> (TestVault, LibImageImportReq, StoryId) {
 fn list(v: &Vault) -> LibImageListRes {
     lib_image_list(v, Default::default()).unwrap()
 }
-fn path(root: &TestVault, hash: &str) -> std::path::PathBuf {
-    root.1.join("assets").join(&hash[..2]).join(hash)
-}
 fn stored(data: &[u8], mime: &str) -> Vec<u8> {
     let (root, req, _) = setup(data);
     let v = root.vault();
@@ -61,7 +58,7 @@ fn stored(data: &[u8], mime: &str) -> Vec<u8> {
     read.bytes.read_to_end(&mut bytes).unwrap();
     assert_eq!(item.byte_size, bytes.len() as i64);
     let hash = format!("{:x}", Sha256::digest(&bytes));
-    assert_eq!(bytes, fs::read(path(&root, &hash)).unwrap());
+    assert_eq!(bytes, fs::read(root.asset_path(&hash)).unwrap());
     for key in [
         b"private-xmp".as_slice(),
         b"private-exif",
@@ -234,7 +231,7 @@ fn rolls_back_after_publication_then_detects_missing_bytes() {
     let v = root.vault();
     let mut hash = String::new();
     let err = import(v, req.clone(), 10, |_, h| {
-        let bytes = fs::read(path(&root, h)).unwrap();
+        let bytes = fs::read(root.asset_path(h)).unwrap();
         assert_eq!(format!("{:x}", Sha256::digest(&bytes)), h);
         image::load_from_memory(&bytes).unwrap();
         hash = h.into();
@@ -263,7 +260,7 @@ fn rolls_back_after_publication_then_detects_missing_bytes() {
     .unwrap();
     let asset_id = lib_image_import(v, req, 11).unwrap().image.asset_id;
     assert_eq!(list(v).total, 1);
-    fs::remove_file(path(&root, &hash)).unwrap();
+    fs::remove_file(root.asset_path(&hash)).unwrap();
     assert_eq!(
         lib_image_read(v, LibImageReadReq { asset_id })
             .unwrap_err()

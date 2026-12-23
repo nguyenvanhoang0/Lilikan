@@ -30,21 +30,10 @@ impl RestoreRegistry for Registry {
     }
 }
 
-fn library(v: &Vault) -> Uuid {
-    v.read(DbFile::Workspace, |db| {
-        Ok(Uuid::from_bytes(db.query_row(
-            "SELECT scope_id FROM scopes WHERE scope_kind='library'",
-            [],
-            |r| r.get(0),
-        )?))
-    })
-    .unwrap()
-}
-
 const JPEG: &[u8] = include_bytes!("../../n1_vault/package/tests/asset-version.jpg");
 
 fn seed(v: &Vault, id: Uuid) -> String {
-    let owner = library(v);
+    let owner = library_scope_id(v).unwrap().unwrap().0;
     let staged = v
         .stage_asset(
             JPEG,
@@ -154,17 +143,13 @@ fn story_restores_library_cover() {
     assert_eq!(bytes, JPEG);
 }
 
-fn asset_path(root: &TestVault, hash: &str) -> PathBuf {
-    root.1.join("assets").join(&hash[..2]).join(hash)
-}
-
 // Nghiệm thu P-A50 ca 10, đối chứng hồi quy N1 trước khi kiểm đường đọc theo ID.
 #[test]
 fn missing_registered_bytes_are_unreadable() {
     let root = TestVault::new();
     story(root.vault());
     let hash = seed(root.vault(), Uuid::new_v4());
-    fs::remove_file(asset_path(&root, &hash)).unwrap();
+    fs::remove_file(root.asset_path(&hash)).unwrap();
     assert_eq!(
         root.vault().read_asset(&hash).unwrap_err().code,
         "io.unreadable"

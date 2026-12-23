@@ -13,6 +13,10 @@ use crate::{
 pub(super) struct TestVault(Option<Vault>, pub(super) PathBuf);
 
 impl TestVault {
+    pub(super) fn asset_path(&self, hash: &str) -> PathBuf {
+        self.1.join("assets").join(&hash[..2]).join(hash)
+    }
+
     pub(super) fn new() -> Self {
         let path = env::temp_dir().join(format!("lilikan-n2-{}", Uuid::new_v4()));
         fs::create_dir(&path).unwrap();
@@ -696,5 +700,5 @@ fn review_creates_emit_one_event_per_operation() {
 }
 mod draft_language;
 mod drafts;
-mod updates;
 mod images;
+mod updates;
