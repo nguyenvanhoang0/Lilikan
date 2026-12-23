@@ -104,6 +104,19 @@
     heading?.focus({ preventScroll: true });
   }
 
+  // Mở mục để viết ngay từ đầu; kho không sửa được thì chỉ đi tới đầu mục.
+  export async function enter(): Promise<void> {
+    if (readOnly) {
+      reveal();
+      return;
+    }
+    await expand();
+    card?.querySelector("h2")?.scrollIntoView({ block: "start" });
+    const { activeElement } = card?.ownerDocument ?? {};
+    if (activeElement instanceof HTMLInputElement)
+      activeElement.setSelectionRange(0, 0);
+  }
+
   async function expand(): Promise<void> {
     onexpand();
     await tick();
@@ -168,7 +181,12 @@
       <div class="fields">
         {#each shown as attribute (attribute.attribute_id)}
           {@const value = profile.values[attribute.attribute_id] ?? ""}
-          <div class="field" role="group" aria-label={attribute.name}>
+          <div
+            class="field"
+            role="group"
+            aria-label={attribute.name}
+            data-field={attribute.attribute_id}
+          >
             {#if attribute.source === "typed"}
               <TextField
                 label={attribute.name}
@@ -235,7 +253,7 @@
       {/if}
     {/each}
     {#each concealed as attribute (attribute.attribute_id)}
-      <div class="gone">
+      <div class="gone" data-concealed={attribute.attribute_id}>
         <span>{t("wiki_edit.hidden", { field: attribute.name })}</span>
         <button
           type="button"

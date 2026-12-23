@@ -18,17 +18,20 @@
 </script>
 
 <div class="quote">
-  <button
-    type="button"
-    aria-expanded={open}
-    aria-controls={id}
-    onclick={() => (open = !open)}
-  >
-    <span aria-hidden="true">{open ? "▾" : "▸"}</span>
-    {types
-      ? t("wiki_edit.quote_split", { title: source.title, types })
-      : t("wiki_edit.quote", { title: source.title })}
-  </button>
+  <div class="line">
+    <button
+      type="button"
+      aria-expanded={open}
+      aria-controls={id}
+      onclick={() => (open = !open)}
+    >
+      <span aria-hidden="true">{open ? "▾" : "▸"}</span>
+      {types
+        ? t("wiki_edit.quote_split", { title: source.title, types })
+        : t("wiki_edit.quote", { title: source.title })}
+    </button>
+    <small>{t("wiki_edit.quote_edit_there")}</small>
+  </div>
   <div {id} class="text" hidden={!open}>
     <p>{docText(source.bodies["overview"]) || t("wiki_edit.no_value")}</p>
     <Button label={t("wiki_edit.open_profile")} onclick={onopen} />
@@ -36,6 +39,18 @@
 </div>
 
 <style>
+  .line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-2);
+  }
+
+  small {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+  }
+
   button {
     display: flex;
     gap: var(--space-1);

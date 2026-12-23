@@ -1,7 +1,11 @@
 <!-- Phần nối chung của hai màn mẫu: đưa danh mục và các hàm sửa của bộ mẫu vào `ProfileEditor`. -->
 <script lang="ts">
-  import { withViewState, type ViewState } from "../../shell/view-state";
-  import type { Naming, WikiProfile } from "./profile";
+  import {
+    viewState,
+    withViewState,
+    type ViewState,
+  } from "../../shell/view-state";
+  import type { Naming, TextItem, WikiProfile } from "./profile";
   import ProfileEditor from "./ProfileEditor.svelte";
   import {
     CITED_IN,
@@ -23,10 +27,11 @@
   interface Props {
     profile: WikiProfile;
     situation: ViewState;
+    startSection?: string;
     naming?: Naming;
   }
 
-  let { profile, situation, naming }: Props = $props();
+  let { profile, situation, startSection, naming }: Props = $props();
 
   const relationsOn = $derived(situation !== "off");
   const sections = $derived(
@@ -60,12 +65,32 @@
     };
   });
 
+  const ROUTE = "#/p/wiki-edit?";
+
+  const hrefOf = (id: string, state: ViewState) =>
+    `${ROUTE}${withViewState(new URLSearchParams({ profile: id }), state)}`;
+
   function open(id: string): void {
-    const query = withViewState(
-      new URLSearchParams({ profile: id }),
-      situation,
-    );
-    globalThis.location.hash = `#/p/wiki-edit?${query}`;
+    globalThis.location.hash = hrefOf(id, situation);
+  }
+
+  // Hoàn tác xóa hồ sơ vừa tách: đang mở chính hồ sơ đó thì về hồ sơ nguồn. Thay địa chỉ chứ không thêm mục lịch
+  // sử, để nút Lùi không dẫn lại hồ sơ đã xóa.
+  function split(
+    sourceId: string,
+    sectionCode: string,
+    item: TextItem,
+    typeCode: string,
+  ): () => void {
+    const { id, undo } = splitItem(sourceId, sectionCode, item, typeCode);
+    return () => {
+      undo();
+      const { location } = globalThis;
+      if (!location.hash.startsWith(ROUTE)) return;
+      const params = new URLSearchParams(location.hash.slice(ROUTE.length));
+      if (params.get("profile") === id)
+        location.replace(hrefOf(sourceId, viewState(params)));
+    };
   }
 </script>
 
@@ -73,6 +98,7 @@
   profile={shown}
   {naming}
   {situation}
+  {startSection}
   {sections}
   {attributes}
   types={SAMPLE_TYPES}
@@ -81,6 +107,6 @@
   lang={SAMPLE_LANGUAGE}
   onedit={editProfile}
   onhide={setAttributeHidden}
-  onsplit={splitItem}
+  onsplit={split}
   onopen={open}
 />

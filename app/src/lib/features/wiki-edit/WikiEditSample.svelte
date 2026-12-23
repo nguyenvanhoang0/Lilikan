@@ -1,4 +1,4 @@
-<!-- Màn `wiki-edit?profile=<id>`: nối trang soạn với dữ liệu mẫu. -->
+<!-- Màn `wiki-edit?profile=<id>&section=<mã mục>`: nối trang soạn với dữ liệu mẫu. -->
 <script lang="ts">
   import { t } from "../../i18n/translate";
   import type { FeatureViewProps } from "../../shell/registry";
@@ -16,12 +16,13 @@
     return SAMPLE_REDIRECTS.get(asked) ?? asked;
   });
   const profile = $derived(findProfile(id));
+  const section = $derived(params.get("section") ?? undefined);
 </script>
 
 {#if profile}
-  <!-- Editor và các hộp giữ trạng thái riêng của một hồ sơ, nên đổi hồ sơ hay tình huống thì dựng lại. -->
-  {#key `${id} ${situation}`}
-    <SampleEditor {profile} {situation} />
+  <!-- Editor và các hộp giữ trạng thái riêng của một hồ sơ, nên đổi hồ sơ, tình huống hay mục cần mở thì dựng lại. -->
+  {#key `${id} ${situation} ${section}`}
+    <SampleEditor {profile} {situation} startSection={section} />
   {/key}
 {:else}
   <p class="missing" role="status">{t("wiki_edit.not_found")}</p>

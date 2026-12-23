@@ -1,7 +1,7 @@
 <!-- Trang soạn hồ sơ Wiki (A15 §1–3, mật độ theo A23 §3), dùng cho cả hồ sơ mới và hồ sơ đã có.
      Không tự đọc dữ liệu: mọi thay đổi đi qua các hàm nhận vào (phiếu P-B66). -->
 <script lang="ts">
-  import { onDestroy, untrack } from "svelte";
+  import { onDestroy, onMount, tick, untrack } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import type { DocContent } from "../../editor/create-editor";
   import { t } from "../../i18n/translate";
@@ -16,6 +16,7 @@
   import { isComposing } from "../../ui/overlay/keyboard";
   import type { MenuItem } from "../../ui/overlay/menu";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
+  import { guardRoute } from "./leave-guard";
   import {
     addItem,
     dropSection,
@@ -47,6 +48,8 @@
     profile: WikiProfile;
     naming?: Naming;
     situation: ViewState;
+    // Mã mục cần mở và đặt con trỏ vào, từ `section` của địa chỉ.
+    startSection?: string;
     types: readonly WikiTypeEntry[];
     // Mục và trường của các mô-đun đang bật, theo thứ tự hiện.
     sections: readonly WikiSectionEntry[];
@@ -72,6 +75,7 @@
     profile,
     naming,
     situation,
+    startSection,
     types,
     sections,
     attributes,
@@ -91,7 +95,10 @@
     { value: "fields", label: t("wiki_edit.mode.fields") },
   ] as const;
 
-  const readOnly = $derived(situation === "read_only");
+  const readOnly = $derived(
+    situation === "read_only" || situation === "locked",
+  );
+  let page = $state<HTMLDivElement>();
   let retried = $state(false);
 
   let name = $state(untrack(() => profile.title));
@@ -105,7 +112,10 @@
   const expanded = new SvelteSet<string>(
     untrack(() => profile.sections.filter(has)),
   );
-  const cards: Record<string, { reveal(): void } | undefined> = $state({});
+  const cards: Record<
+    string,
+    { reveal(): void; enter(): Promise<void> } | undefined
+  > = $state({});
 
   const rows = $derived(
     sections.filter(
@@ -117,9 +127,12 @@
     rows.filter(({ section_code }) => profile.sections.includes(section_code)),
   );
 
+  // Theo thứ tự gắn: nhãn đầu là nhãn chính (A15 §3 «Đầu hồ sơ»).
   const typeNames = (entry: WikiProfile) =>
-    types
-      .filter(({ type_code }) => entry.types.includes(type_code))
+    entry.types
+      .flatMap(
+        (code) => types.find(({ type_code }) => type_code === code) ?? [],
+      )
       .map(({ name: typeName }) => typeName)
       .join(", ");
 
@@ -143,7 +156,10 @@
   let typesOpen = $state(false);
   let sectionsOpen = $state(false);
   let otherShown = $state(false);
+  let otherGroup = $state<HTMLDivElement>();
   let discardOpen = $state(false);
+  // Đi tiếp tới nơi tác giả định sang khi đồng ý bỏ trang mới.
+  let proceed: () => void = () => undefined;
   let quoteOpen = $state(untrack(() => situation === "no_match"));
   let quoteSection = $state(untrack(() => profile.sections[0] ?? ""));
   let splitOpen = $state(false);
@@ -181,17 +197,71 @@
     if (!sameName) create();
   }
 
-  // Rời trang khi ô tên còn focus cũng là mất focus. Làm ở đây vì sự kiện blur của ô đến sau khi trang đã hủy.
+  let composing = false;
   let left = false;
-  onDestroy(() => {
-    settleName();
-    left = true;
+  onDestroy(() => (left = true));
+
+  // Chỉ tạo khi tác giả bấm sang chỗ khác trong trang. Đổi cửa sổ thì ô vẫn là phần tử đang chọn của trang; bấm
+  // lối đi nơi khác thì focus sang phần tử ngoài trang; đang ghép vần thì tên chưa xong.
+  async function leaveName(
+    event: FocusEvent & { currentTarget: HTMLInputElement },
+  ): Promise<void> {
+    const { currentTarget: input, relatedTarget: next } = event;
+    const switchedWindow = input.ownerDocument.activeElement === input;
+    const outside = next instanceof Node && !page?.contains(next);
+    if (composing || switchedWindow || outside) return;
+    // Rời tuyến thì ô bị gỡ và cũng nhận blur, trước khi trang kịp báo hủy: chờ một nhịp mới biết.
+    await tick();
+    if (!left) settleName();
+  }
+
+  onMount(() => {
+    if (startSection) void openSection(startSection);
+    const view = page?.ownerDocument.defaultView;
+    if (!naming || !view) return;
+    return guardRoute(
+      view,
+      () => unlisted && !isBlank(profile),
+      (go) => {
+        proceed = go;
+        discardOpen = true;
+      },
+    );
   });
 
-  function openSame(): void {
-    if (!sameName) return;
-    if (isBlank(profile)) onopen(sameName.profile.id);
-    else discardOpen = true;
+  // Mục từ địa chỉ: mã lạ, không áp cho nhãn của hồ sơ hoặc thuộc tính năng đang tắt thì bỏ qua.
+  async function openSection(code: string): Promise<void> {
+    const entry = sections.find(({ section_code }) => section_code === code);
+    const applies = entry?.applies_to.some(
+      (type) => type === "*" || profile.types.includes(type),
+    );
+    if (!applies) return;
+    if (!profile.sections.includes(code)) {
+      if (readOnly) return;
+      show(code);
+    }
+    await tick();
+    await cards[code]?.enter();
+  }
+
+  // Nút vừa bấm biến mất theo nội dung: đưa focus tới chỗ đầu tiên tìm thấy để làm tiếp bằng bàn phím, cuối cùng
+  // là nút Mục Wiki.
+  async function focusNext(...selectors: string[]): Promise<void> {
+    await tick();
+    for (const selector of [...selectors, ".bar [aria-haspopup='menu']"]) {
+      const target = page?.querySelector<HTMLElement>(selector);
+      if (!target) continue;
+      target.focus();
+      return;
+    }
+  }
+
+  const headingOf = (code: string) => `[data-section="${code}"] h2`;
+
+  function closeTypes(): void {
+    typesOpen = false;
+    // Bỏ hết nhãn thì nút «+ Loại» đã mở hộp không còn.
+    if (profile.types.length === 0) void focusNext();
   }
 
   function show(code: string): void {
@@ -205,17 +275,35 @@
     save(id, dropSection(code, has(code)));
     showToast({
       message: t("wiki_edit.dropped_toast", { section }),
-      onundo: () => save(id, showSection(code)),
+      onundo: () => {
+        save(id, showSection(code));
+        void focusNext(headingOf(code));
+      },
     });
+    void focusNext(`[data-dropped="${code}"] button`);
   }
 
-  function hideField({ attribute_id, name: field }: WikiAttribute): void {
+  function showField(
+    { attribute_id, section_code }: WikiAttribute,
+    setHidden = onhide,
+  ): void {
+    setHidden(attribute_id, false);
+    void focusNext(
+      `[data-field="${attribute_id}"] :is(input:enabled, button)`,
+      headingOf(section_code),
+    );
+  }
+
+  function hideField(attribute: WikiAttribute): void {
+    const { attribute_id, name: field } = attribute;
+    // Hoàn tác có thể bấm khi đã rời trang, lúc đó không đọc lại được hàm nhận vào.
     const setHidden = onhide;
     setHidden(attribute_id, true);
     showToast({
       message: t("wiki_edit.hidden_toast", { field }),
-      onundo: () => setHidden(attribute_id, false),
+      onundo: () => showField(attribute, setHidden),
     });
+    void focusNext(`[data-concealed="${attribute_id}"] button`);
   }
 
   function quote(source: WikiProfile): void {
@@ -264,7 +352,7 @@
   </fieldset>
 {/snippet}
 
-<div class="page">
+<div class="page" bind:this={page}>
   <div class="bar" role="toolbar" aria-label={t("wiki_edit.bar")}>
     <span class="mark" aria-hidden="true">
       <svg viewBox="0 0 24 24">
@@ -288,7 +376,13 @@
   </div>
 
   {#if !retried}
-    <ViewStateNotice state={situation} onretry={() => (retried = true)} />
+    <ViewStateNotice
+      state={situation}
+      onretry={() => {
+        retried = true;
+        void focusNext();
+      }}
+    />
   {/if}
 
   {#if naming}
@@ -301,9 +395,9 @@
       placeholder={t("wiki_edit.name")}
       readonly={readOnly || naming.listed}
       bind:value={name}
-      onblur={() => {
-        if (!left) settleName();
-      }}
+      onblur={leaveName}
+      oncompositionstart={() => (composing = true)}
+      oncompositionend={() => (composing = false)}
       onkeydown={(event) => {
         if (event.key === "Enter" && !isComposing(event)) settleName();
       }}
@@ -312,15 +406,24 @@
 
   {#if sameName}
     <div class="same" role="status">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01" />
+      </svg>
       <span>
         {@render sameNameText(sameName)}
       </span>
-      <Button label={t("wiki_edit.same_name.open")} onclick={openSame} />
+      <Button
+        label={t("wiki_edit.same_name.open")}
+        onclick={() => sameName && onopen(sameName.profile.id)}
+      />
       <Button
         label={t("wiki_edit.same_name.create")}
         variant="primary"
         disabled={readOnly}
-        onclick={create}
+        onclick={() => {
+          create();
+          void focusNext(".name");
+        }}
       />
     </div>
   {/if}
@@ -366,8 +469,7 @@
         }}
         onitem={(item: SectionItem) => edit(replaceItem(code, item))}
         onhide={hideField}
-        onshow={({ attribute_id }: WikiAttribute) =>
-          onhide(attribute_id, false)}
+        onshow={(attribute: WikiAttribute) => showField(attribute)}
         onsplit={(item: TextItem) => {
           splitting = { section, item };
           splitType = DEFAULT_SPLIT_TYPE;
@@ -381,14 +483,17 @@
         {onopen}
       />
     {:else}
-      <div class="gone">
+      <div class="gone" data-dropped={code}>
         <span>{t("wiki_edit.dropped", { section: section.name })}</span>
         <button
           type="button"
           class="link"
           disabled={readOnly}
           aria-label={t("wiki_edit.show_again_named", { name: section.name })}
-          onclick={() => show(code)}
+          onclick={() => {
+            show(code);
+            void focusNext(headingOf(code));
+          }}
         >
           {t("wiki_edit.show_again")}
         </button>
@@ -399,7 +504,11 @@
   {/each}
 </div>
 
-<Dialog bind:open={typesOpen} title={t("wiki_edit.types.title")}>
+<Dialog
+  bind:open={typesOpen}
+  title={t("wiki_edit.types.title")}
+  oncancel={closeTypes}
+>
   <fieldset>
     {#each types as { type_code: code, name: label } (code)}
       <Checkbox
@@ -413,7 +522,7 @@
     <Button
       label={t("wiki_edit.done")}
       variant="primary"
-      onclick={() => (typesOpen = false)}
+      onclick={closeTypes}
     />
   {/snippet}
 </Dialog>
@@ -431,12 +540,18 @@
       <p class="hint">{t("wiki_edit.sections.own_empty")}</p>
     {/if}
     {#if otherShown}
-      {@render sectionChecks(t("wiki_edit.sections.other"), groups.other)}
+      <div bind:this={otherGroup}>
+        {@render sectionChecks(t("wiki_edit.sections.other"), groups.other)}
+      </div>
     {:else}
       <div>
         <Button
           label={t("wiki_edit.sections.other_show")}
-          onclick={() => (otherShown = true)}
+          onclick={async () => {
+            otherShown = true;
+            await tick();
+            otherGroup?.querySelector("input")?.focus();
+          }}
         />
       </div>
     {/if}
@@ -451,18 +566,19 @@
 </Dialog>
 
 <Dialog bind:open={discardOpen} title={t("wiki_edit.discard.title")}>
-  <p>
-    {t("wiki_edit.discard.body", { title: sameName?.profile.title ?? "" })}
-  </p>
+  <p>{t("wiki_edit.discard.body")}</p>
   {#snippet footer()}
     <Button
-      label={t("wiki_edit.cancel")}
+      label={t("wiki_edit.discard.stay")}
       onclick={() => (discardOpen = false)}
     />
     <Button
       label={t("wiki_edit.discard.confirm")}
       variant="primary"
-      onclick={() => sameName && onopen(sameName.profile.id)}
+      onclick={() => {
+        discardOpen = false;
+        proceed();
+      }}
     />
   {/snippet}
 </Dialog>
@@ -597,6 +713,11 @@
 
   .same span {
     flex: 1;
+  }
+
+  .same svg {
+    flex: none;
+    color: var(--color-warm);
   }
 
   .types,

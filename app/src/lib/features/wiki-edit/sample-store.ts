@@ -86,13 +86,13 @@ export function setAttributeHidden(id: string, hidden: boolean): void {
   change({ hiddenAttributes: hidden ? [...others, id] : others });
 }
 
-// Trả hàm hoàn tác: bỏ hồ sơ vừa tạo, mọi trích dẫn tới nó, và đặt mục viết tại chỗ về đúng vị trí.
+// Trả ID hồ sơ vừa tạo và hàm hoàn tác: bỏ hồ sơ vừa tạo, mọi trích dẫn tới nó, và đặt mục viết tại chỗ về đúng vị trí.
 export function splitItem(
   profileId: string,
   sectionCode: string,
   item: TextItem,
   typeCode: string,
-): () => void {
+): { id: string; undo: () => void } {
   const id = newId();
   change({
     profiles: [
@@ -113,7 +113,7 @@ export function splitItem(
       profile_id: id,
     }),
   );
-  return () => {
+  const undo = () => {
     editProfile(profileId, (profile) =>
       replaceItem(
         sectionCode,
@@ -141,4 +141,5 @@ export function splitItem(
         })),
     });
   };
+  return { id, undo };
 }
