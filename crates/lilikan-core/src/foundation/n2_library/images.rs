@@ -16,6 +16,7 @@ use rusqlite::{Connection, OptionalExtension, Row, Transaction, params};
 use serde::{Deserialize, Serialize};
 use std::{fs::File, path::Path};
 use ts_rs::TS;
+use unicode_normalization::UnicodeNormalization;
 use uuid::Uuid;
 
 /// Phiên bản hiện hành của mục Ảnh.
@@ -159,21 +160,17 @@ pub fn lib_image_list(vault: &Vault, req: LibImageListReq) -> Result<LibImageLis
             "{SELECT} AND (s.scope_kind='library' OR (s.scope_kind='story' AND s.scope_id=?))
  ORDER BY i.created_utc_ms DESC,i.asset_id"
         ))?;
-        let filter = req
-            .name_filter
-            .as_deref()
-            .unwrap_or_default()
-            .to_lowercase();
+        let key = |name: &str| name.nfc().collect::<String>().to_lowercase();
+        let filter = key(req.name_filter.as_deref().unwrap_or_default());
+        let limit = req.limit.unwrap_or(normalize::DEFAULT_LIMIT) as usize;
         let mut images = Vec::new();
         let mut total = 0i64;
         for row in q.query_map([req.story_id.map(|id| id.to_bytes())], image)? {
             let item = row?;
-            if !filter.is_empty() && !item.display_name.to_lowercase().contains(&filter) {
+            if !filter.is_empty() && !key(&item.display_name).contains(&filter) {
                 continue;
             }
-            if total >= i64::from(req.offset.unwrap_or_default())
-                && req.limit.is_none_or(|n| images.len() < n as usize)
-            {
+            if total >= i64::from(req.offset.unwrap_or_default()) && images.len() < limit {
                 images.push(item);
             }
             total += 1;

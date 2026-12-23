@@ -4,6 +4,8 @@ use image::{
     AnimationDecoder, DynamicImage, ImageDecoder, ImageFormat, ImageReader, codecs::gif::GifDecoder,
 };
 use std::io::{Cursor, Read};
+// Quyết định TL P-A50 ngày 23/12.
+pub(super) const DEFAULT_LIMIT: u32 = 24;
 pub(super) const MAX_BYTES: u64 = 20 * 1024 * 1024;
 pub(super) const MAX_EDGE: u32 = 12000;
 pub(super) struct Data {
