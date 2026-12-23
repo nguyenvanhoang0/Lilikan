@@ -14,10 +14,11 @@ Bản nhỏ, từ 24 px trở xuống. Khung 16. Gáy và chấm rộng đúng 2
 Khoảng trống quanh dấu. Chừa ít nhất một gáy sách (10/64 bề ngang khung) ở cả bốn phía.
 Bản một màu. Dùng khi in đen trắng hoặc khắc. Hình giữ nguyên vì chấm luôn tách khỏi gáy.
 
-| Phần | Nền sáng | Nền đậm và ô logo |
+| Phần | Nền sáng | Nền đậm, ô logo, đang chọn |
 |---|---|---|
 | Gáy sách, chữ | #233D32 | #F3EFE3; ô logo dùng logoInk của chủ đề |
 | Hai chấm | #A4572F | #E0AE8A |
+| Nút Thư viện trên thanh | Gáy sách theo màu chữ của thanh railInk, chấm #C4764C | Đang ở Thư viện: gáy railOnInk, chấm #E0AE8A |
 
 ### 2 · Mười hai mẫu đã xem
 Mỗi thẻ có dấu lớn, dấu ghép chữ, và dấu trong ô logo 38 px, 22 px của app.
@@ -31,7 +32,7 @@ Thư viện · Lilikan
 #### Kệ sách còn trống
 Tạo Truyện đầu tiên và bắt đầu viết.
 Truyện mới
-Thanh điều hướng bên trái, ô logo 38 px; màn trống dùng dấu cỡ lớn.
+Trên thanh điều hướng, logo là nút vào Thư viện; màn trống dùng dấu cỡ lớn.
 Mở là viết ngay
 Màn khởi động.
 (logo)Chương 12 · Mùa gió chướng
