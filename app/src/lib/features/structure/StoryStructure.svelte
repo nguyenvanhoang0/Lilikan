@@ -125,6 +125,13 @@
     <ul class="volumes" aria-label={t("structure.page.volumes")}>
       {#each volumes as volume (volume.volume_id)}
         <li>
+          <span class="badge" data-volume-icon aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11"
+              />
+            </svg>
+          </span>
           <span class="name">
             <a href={volumeHref(volume.volume_id)}>{volume.label}</a>
             <small>
@@ -247,6 +254,28 @@
 
   section li:last-child {
     border-block-end: 0;
+  }
+
+  /* A21 `.bdg`: ô biểu tượng 30 px. */
+  .badge {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: calc(var(--control-height) - var(--space-1) / 2);
+    block-size: calc(var(--control-height) - var(--space-1) / 2);
+    border-radius: var(--radius-control);
+    background: var(--color-selected);
+    color: var(--color-text-muted);
+  }
+
+  .badge svg {
+    inline-size: var(--space-4);
+    block-size: var(--space-4);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .name {

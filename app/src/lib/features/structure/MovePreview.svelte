@@ -73,10 +73,13 @@
       </ul>
     {/if}
   {/if}
-  {#if !destination}
-    <p class="muted">{t("structure.preview.keep_time")}</p>
-  {/if}
-  <p class="muted">{keptText(kinds, [...plan.moved, ...plan.shifted])}</p>
+  <p class="muted">
+    {keptText(
+      kinds,
+      [...plan.moved, ...plan.shifted],
+      destination ? "keep" : "keep_order",
+    )}
+  </p>
   <p class="muted">
     {review > 0
       ? t("structure.preview.review", { count: review })

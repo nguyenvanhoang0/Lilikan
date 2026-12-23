@@ -1,7 +1,6 @@
 <!-- Nhãn Chương: nút riêng trên dòng, chọn là áp (phiếu P-B79; A21 `.stl`). -->
 <script lang="ts">
   import { t } from "../../i18n/translate";
-  import Button from "../../ui/basic/Button.svelte";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import type { MenuItem } from "../../ui/overlay/menu";
   import { STAGES, currentStage, stageAllowed, type Stage } from "./stages";
@@ -20,6 +19,9 @@
 
   const stage = $derived(currentStage(chapter));
   const text = $derived(t(`structure.stage.${stage}`));
+  const label = $derived(
+    t("structure.stage.button", { chapter: name, stage: text }),
+  );
   // Lý do của các nhãn mờ nằm ở cuối menu, như dòng cuối của A21.
   const reasons = $derived([
     ...(chapter.revisions.length === 0 ? ["need_revision"] : []),
@@ -45,11 +47,13 @@
 {#snippet dot()}<i class={stage}></i>{/snippet}
 
 {#if readOnly}
-  <Button label={text} icon={dot} disabled />
+  <button type="button" aria-label={label} title={label} disabled>
+    {@render dot()}{text}
+  </button>
 {:else}
   <MenuButton
     {items}
-    label={t("structure.stage.button", { chapter: name, stage: text })}
+    {label}
     onselect={(id: string) => {
       const picked = STAGES.find((item) => item === id);
       if (picked) onselect(picked);
@@ -60,6 +64,23 @@
 {/if}
 
 <style>
+  /* Cùng cỡ với nút của `MenuButton`, để dòng không đổi khi kho chỉ đọc. */
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-inline-size: var(--control-height);
+    block-size: var(--control-height);
+    padding: 0 var(--space-3);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: var(--color-bg);
+    color: var(--color-text-muted);
+    font: inherit;
+    font-size: var(--font-size-secondary);
+  }
+
   i {
     box-sizing: border-box;
     flex: none;

@@ -204,7 +204,7 @@
           story: structure.story_title,
         })}
       </p>
-      <h1>{volume.title || volumeShort(structure, volume.volume_id)}</h1>
+      <h1>{volume.title || t("structure.volume.untitled")}</h1>
     </header>
     <ViewStateNotice state={situation} />
     <section aria-labelledby={`${id}-chapters`}>

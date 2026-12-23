@@ -73,8 +73,13 @@
   async function submit(): Promise<void> {
     if (!ready || stale || pending) return;
     pending = true;
-    const result = await onsubmit();
-    pending = false;
+    let result: MoveOutcome;
+    try {
+      result = await onsubmit();
+    } finally {
+      // Ghi hỏng thì nút bấm lại được; câu báo lỗi do phiếu nối lệnh thêm.
+      pending = false;
+    }
     if (result.kind === "stale") {
       void focusStep();
     } else if (closed) {

@@ -95,10 +95,10 @@
 
 - **Đã đọc:** 10/10, cộng HTML của A21 mục 1, 2 (dòng 185–531), mô phỏng #656, #678; `progress.rs` (cách xác nhận, thu hồi mốc), P-M50, và mã P-B67 làm khuôn.
 - **Đã xong:** `#/p/structure-volume` (`?id=`, `?pub=off`, `?case=moved`) và `#/p/structure-story` trên dữ liệu mẫu. Hai màn chung một kho nên thấy kết quả của nhau. Ảnh ở `app/screenshots/P-B79/`.
-- **Kiểm:** `structure.spec.js` 32 ca, `renumber.test.js` và `stages.test.js` 21 ca; chạy lại 10 ca kéo, gom, hình học khi bỏ đăng ký màn thì đỏ cả 10. Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
-- **Còn mở:** nối lệnh thật: thay `sample.ts`, giữ props. `MoveRequest.moves` đã là chuỗi `lib_chapter_move`, chạy lần lượt trong một giao dịch; lõi chưa có `expected_rev` cho thứ tự kể và chưa có lệnh dời nhiều Chương kèm tạo Quyển.
+- **Kiểm:** `structure.spec.js` 37 ca, `renumber.test.js` và `stages.test.js` 21 ca; chạy lại 10 ca kéo, gom, hình học khi bỏ đăng ký màn thì đỏ cả 10. Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
+- **Còn mở:** nối lệnh thật: thay `sample.ts`, giữ props. `MoveRequest.moves` đã là chuỗi `lib_chapter_move`, chạy lần lượt trong một giao dịch; lõi chưa có `expected_rev` cho thứ tự kể và chưa có lệnh dời nhiều Chương kèm tạo Quyển. Khi lệnh ghi báo lỗi, hộp vẫn mở và nút bấm lại được, nhưng chưa có câu báo lỗi: phiếu nối lệnh thêm câu theo mã lỗi.
 - **Ngoài phạm vi, thấy khi làm:** ô lọc của `Dropdown` mở lên trên thì khi lọc còn ít dòng, danh sách đứng xa nút (`no-match-light.png`), vì `Dropdown` chưa bật `trackSize` của `Floating`.
-- **Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.
+- **Tiêu hao:** 2 phiên (phiên 2 sửa góp ý vòng 1); không đo được % hạn mức và ngữ cảnh.
 
 **Chỗ lệch bản sao**
 
@@ -112,6 +112,8 @@
 | «Giữ» | «Chương 1–6» cố định | Chỉ Chương đã đăng bị đổi số | Mục tiêu |
 | Gom | Câu «Quyển 2 lùi 2 số» | Danh sách «25 Chương khác đổi số» mở được | Khuôn chung |
 | Menu ⋯ | Đổi tên, Lưu trữ, Xóa | Không có | Không làm (P-B57, P-B80) |
+| Menu ⋯ | Biểu tượng trước Mở, Mở ở khung Phụ, Dời, Lên, Xuống | Chỉ có chữ | `MenuItem` chung không có biểu tượng, `ui/` ngoài phạm vi |
+| «Giữ» ở Thứ tự kể | Luôn là «thời gian thế giới của cảnh và số bản đã đăng» | Cùng một dòng; có Chương đã đăng đổi số thì nêu số của các Chương đó | Hợp đồng: Chương đã đăng nêu ở nhóm «Giữ» |
 | Đầu trang | Bìa, số liệu, nút tạo, tab, ⋯ Truyện | Không có | Phiếu khác |
 | Đường dẫn, dòng bước | Trên tiêu đề | Dưới tiêu đề | `Dialog` chung |
 | Ô Quyển, Vị trí | Nút chỉ có giá trị | Lặp nhãn trong nút | `Dropdown` chung |

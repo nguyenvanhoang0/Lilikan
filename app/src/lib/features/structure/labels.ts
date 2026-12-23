@@ -28,9 +28,11 @@ export function chapterLabel(
   return t("structure.chapter.main", { number });
 }
 
+const volumeNumber = (structure: Structure, id: VolumeId) =>
+  structure.volumes.findIndex((item) => item.volume_id === id) + 1;
+
 export function volumeShort(structure: Structure, id: VolumeId): string {
-  const index = structure.volumes.findIndex((item) => item.volume_id === id);
-  return t("structure.volume.number", { number: index + 1 });
+  return t("structure.volume.number", { number: volumeNumber(structure, id) });
 }
 
 export function volumeLabel(structure: Structure, id: TargetVolume): string {
@@ -40,10 +42,14 @@ export function volumeLabel(structure: Structure, id: TargetVolume): string {
       number: structure.volumes.length + 1,
     });
   const volume = structure.volumes.find((item) => item.volume_id === id);
-  const short = volumeShort(structure, id);
   return volume?.title
-    ? t("structure.volume.titled", { volume: short, title: volume.title })
-    : short;
+    ? t("structure.volume.titled", {
+        volume: volumeShort(structure, id),
+        title: volume.title,
+      })
+    : t("structure.volume.full_untitled", {
+        number: volumeNumber(structure, id),
+      });
 }
 
 export function rangeText(numbers: readonly number[]): string {
@@ -78,16 +84,18 @@ export function chaptersText(
   ].join(", ");
 }
 
-// Chương đã đăng bị đổi số làm việc: bản đã đăng vẫn giữ số cũ.
+// Chương đã đăng bị đổi số làm việc: bản đã đăng vẫn giữ số cũ. Thứ tự kể gộp thêm thời gian thế giới của cảnh
+// vào cùng một dòng, như A21.
 export function keptText(
   kinds: readonly ChapterKind[],
   changes: readonly NumberChange[],
+  use: "keep" | "keep_order",
 ): string {
   const kept = changes.filter(
     (item) => item.from !== item.to && isPublished(item.chapter),
   );
-  if (kept.length === 0) return t("structure.preview.keep_none");
-  return t("structure.preview.keep", {
+  if (kept.length === 0) return t(`structure.preview.${use}_none`);
+  return t(`structure.preview.${use}`, {
     chapters: chaptersText(
       kinds,
       kept.map(({ chapter, from }) => ({ chapter, number: from })),

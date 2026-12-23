@@ -126,7 +126,24 @@
   .picks {
     display: flex;
     flex-direction: column;
+    gap: var(--space-2);
     max-block-size: calc(var(--space-6) * 6);
     overflow: auto;
+  }
+
+  /* A21 `.chks.col .chk`: mỗi Chương một hàng 34 px có viền. */
+  .picks :global(.checkbox) {
+    box-sizing: border-box;
+    flex: none;
+    min-block-size: calc(var(--control-height) + var(--space-1) / 2);
+    padding: 0 var(--space-3);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: var(--color-paper);
+    font-size: var(--font-size-secondary);
+  }
+
+  .picks :global(.checkbox:has(input:checked)) {
+    border-color: var(--color-accent);
   }
 </style>

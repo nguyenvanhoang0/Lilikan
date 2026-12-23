@@ -52,6 +52,16 @@ async function setStage(page, title, name) {
   await item(page, name).click();
 }
 
+// Tạo Quyển 3 chưa đặt tên bằng cách gom hai Chương 32, 33 ngoài Quyển.
+async function gatherIntoNewVolume(page) {
+  await openStory(page);
+  await gather(page).click();
+  await pick(page, "Quyển", /Quyển mới/);
+  await inDialog(page, "Tiếp").click();
+  await inDialog(page, "Gom 2 Chương").click();
+  await expect(dialog(page)).toHaveCount(0);
+}
+
 async function moveBridge(page) {
   await command(page, "Cầu Bến Gió", "Dời…");
   await pick(page, "Vị trí", /^Sau Chương 3 /);
@@ -491,6 +501,133 @@ test.describe("gathering", () => {
       await box.uncheck();
     await expect(inDialog(page, "Tiếp")).toBeDisabled();
   });
+});
+
+test("a volume without a title says so in lists, choices and its own heading", async ({
+  page,
+}) => {
+  await gatherIntoNewVolume(page);
+  const link = page.getByRole("link", {
+    name: "Quyển 3 · chưa đặt tên",
+    exact: true,
+  });
+  await link.click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Chưa đặt tên",
+  );
+  await expect(page.getByText("Quyển 3 · Mùa gió chướng")).toBeVisible();
+  await command(page, "Bên kia bến", "Dời…");
+  await field(page, "Quyển").click();
+  await expect(
+    page.getByRole("option", { name: "Quyển 3 · chưa đặt tên" }),
+  ).toBeVisible();
+});
+
+test("a rejected write frees the button and keeps the box open", async ({
+  page,
+}) => {
+  // Kho mẫu không từ chối lần nào, nên cho lượt ghi đầu hỏng ở tệp gửi tới trình duyệt.
+  await page.route("**/structure/sample.ts*", async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    const start = "move(request) {";
+    expect(body).toContain(start);
+    await route.fulfill({
+      response,
+      body: body.replace(
+        start,
+        `${start}
+    if (!globalThis.moveFailed) {
+      globalThis.moveFailed = true;
+      return Promise.reject(new Error("write failed"));
+    }`,
+      ),
+    });
+  });
+  await open(page);
+  await moveBridge(page);
+  const failure = page.waitForEvent("pageerror");
+  await inDialog(page, "Dời Chương").click();
+  expect((await failure).message).toContain("write failed");
+  await expect(dialog(page)).toBeVisible();
+  await expect(inDialog(page, "Dời Chương")).toHaveAttribute(
+    "aria-busy",
+    "false",
+  );
+  await expect(rows(page)).toHaveCount(25);
+  await inDialog(page, "Dời Chương").click();
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(rows(page)).toHaveCount(24);
+});
+
+test("the read-only label keeps its size and its full name", async ({
+  page,
+}) => {
+  const look = (page) =>
+    label(page, "Cầu Bến Gió").evaluate((node) => {
+      const { width, height } = node.getBoundingClientRect();
+      return {
+        width,
+        height,
+        name: node.getAttribute("aria-label"),
+        title: node.title,
+        font: getComputedStyle(node).font,
+      };
+    });
+  await open(page);
+  const editable = await look(page);
+  expect(editable.name).toMatch(/^Trạng thái Chương 12: /);
+  await open(page, "?state=read_only");
+  await expect(label(page, "Cầu Bến Gió")).toBeDisabled();
+  expect(await look(page)).toEqual(editable);
+});
+
+test("row buttons, volume icons and chapter picks follow A21", async ({
+  page,
+}) => {
+  await open(page);
+  // `.chr2 .mb`: 30 × 30 px, không viền.
+  await expect(more(page, "Cầu Bến Gió")).toHaveCSS("border-top-width", "0px");
+  const button = await more(page, "Cầu Bến Gió").boundingBox();
+  expect([button.width, button.height]).toEqual([30, 30]);
+
+  await openStory(page);
+  // `.qrow .bdg`: ô biểu tượng 30 × 30 px đầu mỗi dòng Quyển.
+  const icons = volumes(page).locator("[data-volume-icon]");
+  await expect(icons).toHaveCount(2);
+  const icon = await icons.first().boundingBox();
+  expect([icon.width, icon.height]).toEqual([30, 30]);
+
+  // `.chks.col .chk`: mỗi Chương một hàng cao 34 px, có viền, rộng hết hộp; bấm chỗ trống của hàng cũng đổi.
+  await gather(page).click();
+  const picks = dialog(page).getByRole("group", { name: "Chương để gom" });
+  const boxes = picks.locator("label");
+  await expect(boxes).toHaveCount(3);
+  const group = await picks.boundingBox();
+  for (const entry of await boxes.all()) {
+    await expect(entry).toHaveCSS("border-top-width", "1px");
+    const box = await entry.boundingBox();
+    expect(box.height).toBe(34);
+    expect(box.width).toBe(group.width);
+  }
+  const side = boxes.filter({ hasText: "Đêm hội đèn" });
+  await side.click({ position: { x: group.width - 12, y: 17 } });
+  await expect(side.getByRole("checkbox")).toBeChecked();
+});
+
+test("the order preview keeps one line for what stays", async ({ page }) => {
+  await open(page);
+  const kept = dialog(page).getByText(/^Giữ · /);
+  await command(page, "Cầu Bến Gió", "Lên");
+  await expect(kept).toHaveText(
+    "Giữ · thời gian thế giới của cảnh và số bản đã đăng.",
+  );
+  await page.keyboard.press("Escape");
+  await open(page, `?id=${VOLUME_1}`);
+  await command(page, "Người lái đò", "Lên");
+  await expect(kept).toHaveText(
+    "Giữ · thời gian thế giới của cảnh; Chương 2–3 đã đăng vẫn theo số của bản đã đăng.",
+  );
 });
 
 test.describe("the story changed while a box is open", () => {

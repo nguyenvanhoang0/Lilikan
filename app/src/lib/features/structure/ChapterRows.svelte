@@ -369,6 +369,23 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* A21 `.chr2 .mb`: nút ⋯ 30 px, không viền. */
+  [data-more] :global(.trigger) {
+    min-width: 0;
+    width: calc(var(--control-height) - var(--space-1) / 2);
+    height: calc(var(--control-height) - var(--space-1) / 2);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-muted);
+  }
+
+  [data-more] :global(.trigger:hover),
+  [data-more] :global(.trigger[aria-expanded="true"]) {
+    background: var(--color-selected);
+    color: var(--color-text);
+  }
+
   svg {
     inline-size: var(--space-4);
     block-size: var(--space-4);
