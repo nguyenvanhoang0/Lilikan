@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo; [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md) (bảng Ý tưởng)
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): phạm vi của lượt duyệt và lượt dở. Sửa 23/12 (TL) theo mô phỏng #627, chủ dự án đồng ý 10:05.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #627 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #627 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
@@ -64,23 +64,23 @@
 
 ## Tiến độ
 
-- [ ] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
-- [ ] Màn và dữ liệu mẫu
-- [ ] Các tình huống, bàn phím, focus
-- [ ] Ảnh chụp, nợ hình, Bàn giao
+- [x] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
+- [x] Màn và dữ liệu mẫu
+- [x] Các tình huống, bàn phím, focus
+- [x] Ảnh chụp, nợ hình, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu; sau khi lưu ý, gõ tiếp thì chữ vào đúng chỗ cũ.
-- [ ] Ô ghi ý ở dòng cuối và ở mép phải màn hình: nằm trọn trong cửa sổ, không che dòng đang gõ.
-- [ ] Đang ghép Telex «triều», Enter lần đầu chốt chữ, lần hai mới lưu.
-- [ ] Duyệt 12 ý rồi Ctrl+Z ba lần: ba ý cuối về trạng thái cũ, trong đó có một ý vừa Lưu trữ và một ý vừa Bỏ qua; thẻ quay lại đúng ý. Bấm Ctrl+Z ngay ở màn «Đã duyệt hết lượt này.».
-- [ ] Dừng ở ý 5, mở lại: Tiếp tục vào ý 5; Bắt đầu lại vào ý 1.
-- [ ] Hoàn tác bị từ chối: câu lý do hiện, ý không đổi.
-- [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
-- [ ] Ca đo hình học: ô ghi ý cách dòng đang gõ ít nhất 4 px; bảng đứng vừa ở cột 240 px (bộ thử đặt bề rộng khung `tool` là 240 px; khi [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md) gộp thì đo ở cột thật); không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
-- [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
-- [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
+- [x] Ca ở Mục tiêu; sau khi lưu ý, gõ tiếp thì chữ vào đúng chỗ cũ.
+- [x] Ô ghi ý ở dòng cuối và ở mép phải màn hình: nằm trọn trong cửa sổ, không che dòng đang gõ.
+- [x] Đang ghép Telex «triều», Enter lần đầu chốt chữ, lần hai mới lưu.
+- [x] Duyệt 12 ý rồi Ctrl+Z ba lần: ba ý cuối về trạng thái cũ, trong đó có một ý vừa Lưu trữ và một ý vừa Bỏ qua; thẻ quay lại đúng ý. Bấm Ctrl+Z ngay ở màn «Đã duyệt hết lượt này.».
+- [x] Dừng ở ý 5, mở lại: Tiếp tục vào ý 5; Bắt đầu lại vào ý 1.
+- [x] Hoàn tác bị từ chối: câu lý do hiện, ý không đổi.
+- [x] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [x] Ca đo hình học: ô ghi ý cách dòng đang gõ ít nhất 4 px; bảng đứng vừa ở cột 240 px (bộ thử đặt bề rộng khung `tool` là 240 px; khi [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md) gộp thì đo ở cột thật); không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
+- [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
+- [x] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xem hình trên Windows.
 
@@ -89,3 +89,33 @@
 Trang Ý tưởng đầy đủ ([P-B68](P-B68-trang-y-tuong.md)); đăng ký phím ở Soạn thảo thật; nhận `#` thành tag, `@` thành tên, nút «Ghi tiếp». Nối lệnh thật (P-B46, dự kiến).
 
 ## Bàn giao
+
+- **Đã đọc:** 8/8, cộng HTML, CSS và script của A26 (canvas `1797939879-0320`), `Floating`, `placement`, `Dialog`, `Dropdown`, `ToolRail`, báo cáo mô phỏng #627.
+- **Đã xong:** `#/p/idea-quick` (`?doc=draft` là bản thảo độc lập), `#/p/idea-triage` (`?scope=`, `?lifecycle=`, `?use=` giả bộ lọc của trang Ý tưởng; `?case=undo_conflict`), `#/p/idea-panel` và cùng bảng đó trên ray của `#/p/tool-rail`. Ảnh ở `app/screenshots/P-B69/`.
+- **Kiểm:** `app/tests/idea-capture.spec.js` 33 ca, đỏ khi chưa đăng ký màn; `triage.test.js` 9 ca phép tính. Ngoài phạm vi: `app/tests/tool-rail.spec.js` (P-B64) giả định ray chỉ có Ghi chú; ca Tab nay nhắm nút cuối ray, nhóm «other registered tools» bỏ màn mẫu của phiếu khác trong bản chép app. Kết quả bộ đầy đủ ở thân PR. Chờ CI và Người kiểm.
+- **Khi nối vào Soạn thảo thật:** editor đang hiểu Ctrl+Shift+I là In nghiêng khi có chữ bôi. Phải nhận phím ở lượt đi xuống (capture) và chặn tiếp, như `IdeaQuickSample.svelte`; ca «restore a selected range» giữ điều này.
+- **Còn mở:** nối lệnh thật (P-B46, dự kiến): thay `sample.ts`, giữ props của `IdeaPanel`, `IdeaTriage`, `QuickIdea`. «Mở ý đầy đủ» chưa mở gì, chờ trang của P-B68; «Mở trong Thư viện» mới về Thư viện.
+- **Câu mới cần TL xem:** các khóa `idea_capture.triage.changed`, `gone`, `none`, `choose_*`, `resume_*`, `idea_capture.panel.saved`, `idea_capture.attach.busy`, `exists`.
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.
+
+**Chỗ lệch bản sao**
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Ô ghi ý | Chỗ cố định | Neo dưới dòng có con trỏ, lật lên khi thiếu chỗ | Hợp đồng |
+| Chữ gợi ý trong ô | «Một dòng; # tag, @ tên» | «Ghi một dòng» | Hợp đồng |
+| Menu «Thêm công cụ» | Năm lệnh | Chỉ «Ghi ý nhanh» | Các lệnh khác thuộc phiếu khác; bảng Ý tưởng mở từ ray |
+| ⋯ tài liệu, dải tab | Có | Không vẽ | Ngoài phiếu |
+| Đầu bảng: ghi nhanh; ⋯ của thẻ và hộp gắn | Không có | Có | Hợp đồng |
+| Tên bảng, «Khung Tài liệu», nút × | Trong bảng | Cột công cụ vẽ tên và × | Theo P-B64 |
+| Màn hết lượt | Không có Hoàn tác | Có nút Hoàn tác | Hết thẻ vẫn hoàn tác được, cả bằng chuột |
+| Chọn phạm vi, hỏi lượt dở, câu từ chối hoàn tác | Không có | Khung cùng kiểu thẻ | Hợp đồng |
+| Tên ý trên thẻ | 20 px | 15 px (`--font-size-heading`) | Không có token 20 px |
+| Đường dẫn trong hộp gắn | Trên tiêu đề | Dưới tiêu đề | `Dialog` chung |
+
+**Câu hỏi cho TL**
+
+1. Hoàn tác bị từ chối thì bước đó vẫn ở đầu lịch sử, nên các bước trước cũng chưa hoàn tác được. Lõi có `force`; giao diện có cần nút «Vẫn hoàn tác» hay «Bỏ bước này» không?
+2. Ý ghi ở đầu bảng thuộc Truyện nhưng chưa gắn Chương, nên không hiện ở bộ lọc mặc định; hiện chỉ có thông báo «Đã ghi ý vào …». Có tự gắn vào Chương đang mở không?
+3. Bấm ra ngoài ô ghi ý thì ô đóng và giữ chữ cho lần mở sau; chỉ Esc mới bỏ. Được không?
+4. Lượt đã hết thẻ rồi rời màn: mở lại là lượt mới, không hỏi. Được không?
