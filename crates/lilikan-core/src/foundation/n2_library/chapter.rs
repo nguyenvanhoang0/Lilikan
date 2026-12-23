@@ -284,6 +284,16 @@ pub fn lib_chapter_move(
     req: LibChapterMoveReq,
     now: UtcMs,
 ) -> Result<LibChapterMoveRes, AppError> {
+    lib_chapter_move_with_hooks(vault, req, now, &[])
+}
+
+/// Dời Chương và báo khi thứ tự đổi. Lỗi điểm nối hủy cả lượt như lỗi ghi.
+pub fn lib_chapter_move_with_hooks(
+    vault: &Vault,
+    req: LibChapterMoveReq,
+    now: UtcMs,
+    hooks: &[&dyn super::NarrativeChangeHook],
+) -> Result<LibChapterMoveRes, AppError> {
     let res = LibChapterMoveRes {
         chapter_id: req.chapter_id,
     };
@@ -350,6 +360,20 @@ pub fn lib_chapter_move(
             }
         }
         record_changes(tx, req.op_id, context_id, "move", &changes, now)?;
+        if before
+            .iter()
+            .map(|c| c.chapter_id)
+            .ne(after.iter().map(|c| c.chapter_id))
+        {
+            super::NarrativeChange {
+                story_id: req.story_id,
+                context_id,
+                op_id: req.op_id,
+                now,
+                kind: super::NarrativeKind::Moved(req.chapter_id),
+            }
+            .notify(tx, hooks)?;
+        }
         Ok(res)
     })
 }

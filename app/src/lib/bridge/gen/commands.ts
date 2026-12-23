@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 f7f300c2a8a728184554a5d7c86b667b0afa79cf27e983ce07ac3b5b8e666328
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 6ed73a0f2887300c757147f6a3b351ecf155aa0448ac01dbe614ea0d01fc1950
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 8980b2346628146f69838fb7622c77771cf5cb84bcdc7ea7088712fa626ad27b
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 4ad2e414a0091742cbea7e483395cc8cfb86bbe12b35581e97548724aa90315f
 
 import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "../../types/gen/AppError";
@@ -92,6 +92,11 @@ import type { LibDraftMoveReq } from "../../types/gen/LibDraftMoveReq";
 import type { LibDraftMoveRes } from "../../types/gen/LibDraftMoveRes";
 import type { LibDraftToChapterReq } from "../../types/gen/LibDraftToChapterReq";
 import type { LibDraftToChapterRes } from "../../types/gen/LibDraftToChapterRes";
+import type { LibImageImportReq } from "../../types/gen/LibImageImportReq";
+import type { LibImageImportRes } from "../../types/gen/LibImageImportRes";
+import type { LibImageListReq } from "../../types/gen/LibImageListReq";
+import type { LibImageListRes } from "../../types/gen/LibImageListRes";
+import type { LibImageReadReq } from "../../types/gen/LibImageReadReq";
 import type { LibProgressConfirmReq } from "../../types/gen/LibProgressConfirmReq";
 import type { LibProgressConfirmRes } from "../../types/gen/LibProgressConfirmRes";
 import type { LibProgressGetReq } from "../../types/gen/LibProgressGetReq";
@@ -193,11 +198,6 @@ type CfgScopeGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgScopeGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddReq = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibImageImportReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibImageImportRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibImageListReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibImageListRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibImageReadReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageReadRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewListReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewListRes = unknown; // Chờ ts-rs sinh kiểu.

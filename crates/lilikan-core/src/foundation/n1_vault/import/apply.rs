@@ -180,6 +180,9 @@ pub fn vault_import_with_cancel(
     let mut first = true;
     let mut foreign_records = Some(foreign_records);
     let status = vault.run_job(staged.job_id, cancel, |tx, _| {
+        if !first {
+            crate::common::breakpoint::breakpoint!("import.after_batch_commit");
+        }
         let now = vault.utc_now_ms()?;
         // Doc mới có khóa ngoại vòng giữa phiên bản, revision, tip và đầu.
         tx.pragma_update(None, "defer_foreign_keys", true)?;
@@ -201,6 +204,7 @@ pub fn vault_import_with_cancel(
                 codecs,
                 &|id, namespace| proof.copy_id(id, namespace),
             )?;
+            plan.check_copy_blocks()?;
             // Kiểm lại ngay tại biên ghi. Lô đã bền không được tự xung đột khi tiếp tục.
             for (name, records) in &source.module_records {
                 let codec = codecs

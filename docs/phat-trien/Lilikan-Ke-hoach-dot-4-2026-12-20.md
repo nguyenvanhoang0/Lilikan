@@ -25,7 +25,7 @@
 | [P-M58](../phieu/P-M58-lich-su-thay-doi-du-kien.md) | 9-3, phần lịch sử · M7: chuỗi bản ghi theo thứ tự kể | sẵn sàng |
 | [P-M59](../phieu/P-M59-hop-dong-doc-moc-v1.md) | 9-8 · hợp đồng `moc.v1` (TL đã viết) và bên cung cấp thật | chờ P-M58 |
 | [P-M60](../phieu/P-M60-gioi-tinh-cua-nhan-vat.md) | Trường Giới tính để trống được, đầu vào của xưng hô (8A-3) | sẵn sàng |
-| [P-A60](../phieu/P-A60-luu-tru-chuong-va-bao-mo-dun.md) | N2: Lưu trữ, khôi phục Chương và Quyển, báo mô-đun; đầu vào của 9-3 (phần dời mốc) và 8C-4 | sẵn sàng |
+| [P-A60](../phieu/P-A60-luu-tru-chuong-va-bao-mo-dun.md) | N2: Lưu trữ, khôi phục Chương và Quyển, báo mô-đun; đầu vào của 9-3 (phần dời mốc) và 8C-4 | đã gộp 23/12 #684 |
 | [P-D07](../phieu/P-D07-du-lieu-mau-dot-4.md) | 4-D · dữ liệu mẫu đợt 4 (Quan hệ, Lịch, Mệnh đề, Dữ kiện) | chờ P-M41, P-M42, P-M43, P-M46 |
 
 Các phiếu còn lại chưa viết vì cần phiếu trước gộp hoặc TL cần đọc thêm thiết kế (8B-1). Mã phiếu cấp khi viết; mục dưới dùng nhãn tạm.
