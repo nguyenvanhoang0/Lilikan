@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** nút Hoàn tác của «Gỡ nơi dùng này» ([P-B68](P-B68-trang-y-tuong.md)); phiếu lệnh cho nơi dùng (chưa viết).
 - **Bản sửa của** Không có. Tách từ câu 6 của mô phỏng #626, chủ dự án đồng ý 23/12 10:05. Sửa 23/12 (TL) theo báo cáo định kì 13:30, chủ dự án đồng ý 14:01: Truyện của đích không còn.
 
-- **Làn** D · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
