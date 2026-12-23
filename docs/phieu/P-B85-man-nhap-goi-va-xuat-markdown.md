@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu, trang Truyện
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL) theo báo cáo định kì 08:30, chủ dự án đồng ý 14:01: lỗi theo mã và lý do, «Nhận từ gói» khi nối lệnh. Sửa 23/12 (TL) theo mô phỏng #682, chủ dự án đồng ý 22:07: mặc định của dòng xung đột, «Áp cho tất cả», hai câu báo đã có khóa, nút theo bảng lỗi.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #682 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #682 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
@@ -56,22 +56,22 @@ Tác giả chọn gói «Mua-gio-chuong.lilikan»: trước khi ghi gì, thấy 
 
 ## Tiến độ
 
-- [ ] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
-- [ ] Màn và dữ liệu mẫu
-- [ ] Các tình huống, bàn phím, focus
-- [ ] Ảnh chụp, nợ hình, Bàn giao
+- [x] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
+- [x] Màn và dữ liệu mẫu
+- [x] Các tình huống, bàn phím, focus
+- [x] Ảnh chụp, nợ hình, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu.
-- [ ] «Áp cho tất cả» Nhận từ gói rồi đổi riêng một mục: chỉ mục đó khác.
-- [ ] Quay lại từ bước hai: lựa chọn còn nguyên.
-- [ ] Dừng việc giữa chừng: câu nêu mục đã nhập vẫn giữ, có «Chạy lại».
-- [ ] Đủ mười hai mã của Bảng lỗi hiện đúng câu và nút, gồm các dòng theo lý do. «Tên tệp bị rút gọn» không phải lỗi: hiện câu ở kết quả xuất, không có nút cho tới khi có lệnh mở thư mục.
-- [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
-- [ ] Ca đo hình học: 500 mục khác nhau cuộn trong bảng, đầu bảng và nút Nhập luôn thấy; đường dẫn dài cắt giữa; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
-- [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
-- [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
+- [x] Ca ở Mục tiêu.
+- [x] «Áp cho tất cả» Nhận từ gói rồi đổi riêng một mục: chỉ mục đó khác.
+- [x] Quay lại từ bước hai: lựa chọn còn nguyên.
+- [x] Dừng việc giữa chừng: câu nêu mục đã nhập vẫn giữ, có «Chạy lại».
+- [x] Đủ mười hai mã của Bảng lỗi hiện đúng câu và nút, gồm các dòng theo lý do. «Tên tệp bị rút gọn» không phải lỗi: hiện câu ở kết quả xuất, không có nút cho tới khi có lệnh mở thư mục.
+- [x] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [x] Ca đo hình học: 500 mục khác nhau cuộn trong bảng, đầu bảng và nút Nhập luôn thấy; đường dẫn dài cắt giữa; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
+- [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
+- [x] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xem hình trên Windows.
 
@@ -80,3 +80,28 @@ Tác giả chọn gói «Mua-gio-chuong.lilikan»: trước khi ghi gì, thấy 
 Nhập .docx, .md, .txt; phục hồi toàn Thư viện (P-B26); màn 4c nối lại thư mục; chuyển kho. Nối lệnh thật (phiếu nối dây, dự kiến: chỉ hiện «Nhận từ gói» cho loại bản ghi mà lõi thay được, vì codec mô-đun nay trả `conflict.state`; `vault_import_preview`, `vault_import`, `vault_export` đã có).
 
 ## Bàn giao
+
+- **Đã đọc:** 8/8, cộng HTML và CSS của B4 mục 4–8 (kích thước, token), B4 mục 9 (văn bản: «Bỏ mục này» là không gửi quyết định), mô phỏng #682. Mở mã `lib/shell/`, `Dialog`, `Dropdown`, `SegmentedControl` để lấy chữ ký và cách trả focus.
+- **Đã xong:** `#/p/import-package` và `#/p/export-markdown` trên dữ liệu mẫu, theo canvas `1798042426-8033`. Ngoài các tình huống của Hợp đồng, có `?case=same`, `new_only`, `partial` cho màn nhập; `?state=first` ở màn xuất là chưa chọn thư mục. Ảnh ở `app/screenshots/P-B85/`.
+- **Kiểm:** `app/tests/transfer.spec.js` 39 ca. Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
+- **Còn mở:** phiếu nối dây (dự kiến) thay `sample.ts`, giữ props của `ImportPackage.svelte`, `ExportMarkdown.svelte`. `VaultImportMatch` chưa có tên mục, hai mốc sửa; kết quả xem trước chưa có số mục mới và ngày tạo gói.
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.
+
+**Chỗ lệch bản sao**
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Cột «Cách xử lý» | 230 px, ba lựa chọn xuống hai hàng | 288 px, một hàng | Hàng thấp hơn, dễ quét khi có 500 mục |
+| Bảng mục trùng | Không giới hạn chiều cao | Cao tối đa nửa cửa sổ, đầu bảng và hàng nút dính | Nghiệm thu |
+| Cỡ chữ | Tiêu đề 17 px, số đếm 22 px | 15 px, 18,5 px | Token |
+| Nút phụ | Không viền | `Button` thường, có viền | `Button` chưa có kiểu không viền |
+| Dropdown Truyện, Quyển | Chữ thường | Chữ đậm | `Dropdown` có sẵn |
+| Câu tên tệp rút gọn | «Một tên tệp được rút gọn… Nội dung đầy đủ.» | Câu `studio.export.truncated_names` | Hợp đồng |
+| «Mở thư mục» | Có ở kết quả và thẻ | Không có | Chưa có lệnh |
+| Thu gọn thẻ | Ô trên thanh trạng thái | Ô ở đúng góc của thẻ | Màn mẫu không có thanh trạng thái |
+
+**Câu hỏi cho TL**
+
+1. Câu cho gói có phần chưa hiểu: bản sao chỉ mô tả, chưa có chữ. Đã viết «Lilikan chưa hiểu phần {parts} nên giữ nguyên phần đó trong gói. Các phần còn lại được nhập.» Dùng câu này không?
+2. Thẻ nhập xong chưa có hình. Đã ghi «Xong · {count} mục», đếm mục mới cùng mục nhận từ gói và tạo bản sao; «Đóng» thì rời màn. Đúng ý không?
+3. `Dialog` chung: mở lại hộp trong khoảng 5 ms sau Esc thì hộp mới bị đóng theo sự kiện `close` đến trễ. Người dùng khó gặp, chỉ thấy ở bộ thử, chưa sửa vì ngoài phạm vi. Có cần phiếu không?
