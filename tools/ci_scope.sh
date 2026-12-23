@@ -13,8 +13,9 @@
 # docs/phat-trien/sqlite/ và docs/phat-trien/hop-dong/ được mã nhúng lúc biên dịch nên tính là mã, chạy cả hai.
 # Không xác định được thay đổi thì chạy đủ.
 #
-# Pull request: so commit gộp thử với nhánh đích. Push vào main: so với lượt main gần nhất đã chạy xong, không so với
-# commit trước, vì lượt ở giữa có thể đã bị lượt mới hơn thay khi còn xếp hàng. Sự kiện khác (chạy tay): chạy đủ.
+# Pull request: so commit gộp thử với nhánh đích. Push vào main: so với lượt main xanh gần nhất (23/12, chủ dự án đồng ý
+# 13:45), không so với commit trước: lượt ở giữa có thể đã đỏ, hoặc bị lượt mới hơn thay khi còn xếp hàng. Nhờ vậy
+# main chỉ xanh khi phần mã đỏ trước đó đã chạy lại và đạt. Sự kiện khác (chạy tay): chạy đủ.
 set -euo pipefail
 
 out="${GITHUB_OUTPUT:-/dev/stdout}"
@@ -46,11 +47,11 @@ case "$event" in
     ;;
   push)
     [ -n "${GH_TOKEN:-}" ] || full "push không có quyền đọc các lượt trước"
-    # Lượt đã hủy không tính. Lượt đỏ vẫn tính: mã của nó đã được chạy.
-    last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/kiem.yml/runs?branch=main&event=push&status=completed&per_page=30" \
-      --jq '[.workflow_runs[] | select(.conclusion == "success" or .conclusion == "failure")][0].head_sha // ""') \
+    # Lượt đỏ và lượt đã hủy không tính: phần mã của chúng phải chạy lại ở lượt này.
+    last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/kiem.yml/runs?branch=main&event=push&status=success&per_page=1" \
+      --jq '[.workflow_runs[] | select(.conclusion == "success")][0].head_sha // ""') \
       || full "không đọc được các lượt của main"
-    [ -n "$last" ] || full "main chưa có lượt nào chạy xong"
+    [ -n "$last" ] || full "main chưa có lượt nào xanh"
     git fetch --quiet --depth=1 origin "$last" || full "không tải được commit $last"
     changed=$(changed_between "$last" HEAD) || full "không so được với commit $last"
     ;;
