@@ -3,7 +3,12 @@ use super::*;
 use crate::foundation::n1_vault::import::vault_import_preview;
 use crate::modules::m04_tl::parts::{PartKey, Problem, Role, report};
 
-fn apply(v: &Vault, p: &Path, job: Uuid, choices: &[(Uuid, ImportDecision)]) -> Result<()> {
+pub(super) fn apply(
+    v: &Vault,
+    p: &Path,
+    job: Uuid,
+    choices: &[(Uuid, ImportDecision)],
+) -> Result<()> {
     let registry = readers();
     let staged = stage_import_package(v, p, job, &registry)?;
     vault_import(

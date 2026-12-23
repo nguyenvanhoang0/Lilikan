@@ -115,6 +115,15 @@ fn subject(tx: &Transaction, v: &mut Value, scope: Uuid, key: Uuid) -> Result<()
     Ok(())
 }
 
+pub(super) fn last_live_binding(db: &Connection, anchor: Uuid, doc: Uuid) -> Result<Option<i64>> {
+    Ok(db.query_row(
+        "SELECT max(binding_no) FROM anchor_revisions WHERE anchor_id=?1 AND doc_id=?2
+         AND attachment_code<>'lost'",
+        params![anchor.as_bytes(), doc.as_bytes()],
+        |r| r.get(0),
+    )?)
+}
+
 struct Group<'a> {
     tx: &'a Transaction<'a>,
     scope: Uuid,
@@ -159,12 +168,7 @@ impl Group<'_> {
             return Ok(None);
         }
         self.local_doc(d)?;
-        let last: Option<i64> = self.tx.query_row(
-            "SELECT max(binding_no) FROM anchor_revisions WHERE anchor_id=?1 AND doc_id=?2
-             AND attachment_code<>'lost'",
-            params![a.as_bytes(), d.as_bytes()],
-            |r| r.get(0),
-        )?;
+        let last = last_live_binding(self.tx, a, d)?;
         v[bk] = json!(last);
         if last.is_none() {
             v[ak] = Value::Null;

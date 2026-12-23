@@ -30,6 +30,7 @@ fn reconcile_choice(mode: &str, explicit: bool) {
     let dest = c.roundtrip();
     let a = existing.unwrap_or_else(|| create("prose"));
     let scene = c.f.scene(c.key, "incoming");
+    let mention = Uuid::new_v4();
     let part = Uuid::new_v4();
     c.write(|tx| {
         let binding = anchor::relink(
@@ -53,6 +54,20 @@ fn reconcile_choice(mode: &str, explicit: bool) {
                 b.as_bytes()
             ],
         )?;
+        if mode == "mention" {
+            tx.execute(
+                "INSERT INTO tl_mentions(mention_id,context_id,subject_id,subject_kind,
+                mention_code,scene_id,anchor_id,binding_no)
+                VALUES(?1,?2,?3,'tl_scene','present',?3,?4,?5)",
+                params![
+                    mention.as_bytes(),
+                    c.f.context.to_bytes(),
+                    scene.as_bytes(),
+                    a.as_bytes(),
+                    binding
+                ],
+            )?;
+        }
         Ok(())
     });
     use crate::foundation::n3_editor::{EdDocOpenReq, EdDocSaveReq, Editor, SaveKind};
@@ -113,6 +128,11 @@ fn reconcile_choice(mode: &str, explicit: bool) {
             assert_eq!(list[0].description.as_deref(), Some("keep"));
             assert_eq!(list[0].outline, Some((b, 1)));
             assert_eq!(list[0].prose, (!empty).then_some((a, 1)));
+            if mode == "mention" {
+                let rows = tx.query_row("SELECT count(*),mention_id,anchor_id,binding_no FROM tl_mentions WHERE scene_id=?1",
+                    [scene.as_bytes()], |r| Ok((r.get::<_,i64>(0)?,r.get::<_,[u8;16]>(1)?,r.get::<_,[u8;16]>(2)?,r.get::<_,i64>(3)?)))?;
+                assert_eq!(rows,(1,mention.into_bytes(),a.into_bytes(),1));
+            }
             if empty {
                 let state = if i == 0 { "open" } else { "done" };
                 let reviews = tx.query_row(
@@ -163,6 +183,38 @@ fn reconcile_choice(mode: &str, explicit: bool) {
             break;
         }
     }
+    if mode == "mention" {
+        // Chỉnh liên kết Phần, rồi hoàn tác và đổi sang neo khác cùng Doc.
+        for (sql, target) in [
+            (
+                "UPDATE tl_mentions SET scene_part_id=?2 WHERE mention_id=?1",
+                part,
+            ),
+            (
+                "UPDATE tl_mentions SET scene_part_id=NULL,anchor_id=?2 WHERE mention_id=?1",
+                b,
+            ),
+        ] {
+            dest.write(DbFile::Workspace, |tx| {
+                assert_eq!(
+                    tx.execute(sql, params![mention.as_bytes(), target.as_bytes()])?,
+                    1
+                );
+                Ok(())
+            })
+            .unwrap();
+            assert_eq!(
+                round_one::apply(&dest, &p, Uuid::new_v4(), &decisions)
+                    .unwrap_err()
+                    .code,
+                "conflict.state"
+            );
+        }
+    }
+}
+#[test]
+fn retry_scene_mention() {
+    reconcile("mention")
 }
 #[test]
 fn kept_doc() {

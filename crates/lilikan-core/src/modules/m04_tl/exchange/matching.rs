@@ -106,6 +106,13 @@ fn same_children(db: &Connection, v: &Value, ctx: Uuid, scene: Uuid) -> Result<b
                 {
                     continue;
                 }
+                if name == "mentions"
+                    && field == "binding_no"
+                    && item[field] != local[field]
+                    && reconciled_mention(db, v, item, &local)?
+                {
+                    continue;
+                }
                 if item[field] != local[field] {
                     return Ok(false);
                 }
@@ -116,4 +123,45 @@ fn same_children(db: &Connection, v: &Value, ctx: Uuid, scene: Uuid) -> Result<b
         }
     }
     Ok(true)
+}
+
+// N1 so trước khi nạp. Chỉ dùng lại lần gắn đã hòa giải cho cùng bộ
+// Doc, neo, lần gắn nguồn của một Phần trong chính cảnh này.
+fn reconciled_mention(db: &Connection, scene: &Value, item: &Value, local: &Value) -> Result<bool> {
+    if item["anchor_id"].is_null() || local["binding_no"].is_null() {
+        return Ok(false);
+    }
+    let anchor = id(item, "anchor_id")?;
+    let doc = id(item, "doc_id")?;
+    let source = number(item, "binding_no")?;
+    let target = number(local, "binding_no")?;
+    if load::last_live_binding(db, anchor, doc)? != Some(target) {
+        return Ok(false);
+    }
+    for part in items(scene, "parts")? {
+        for role in ["outline", "prose"] {
+            if part[format!("{role}_anchor_id")] != item["anchor_id"]
+                || part[format!("{role}_doc_id")] != item["doc_id"]
+                || part[format!("{role}_binding_no")] != item["binding_no"]
+            {
+                continue;
+            }
+            let tracked: bool = db.query_row(
+                &format!("SELECT EXISTS(SELECT 1 FROM tl_scene_parts p
+                    JOIN tl_anchor_issues i USING(context_id,scene_part_id)
+                    WHERE p.context_id=?1 AND p.scene_id=?2 AND p.scene_part_id=?3
+                    AND p.{role}_anchor_id=?4 AND p.{role}_binding_no=?5
+                    AND i.anchor_role=?6 AND i.issue_code='lost'
+                    AND i.original_anchor_id=?4 AND i.original_binding_no=?5)
+                    AND NOT EXISTS(SELECT 1 FROM anchor_revisions
+                    WHERE anchor_id=?4 AND doc_id=?7 AND binding_no=?8 AND attachment_code<>'lost')"),
+                params![id(scene,"context_id")?.as_bytes(),id(scene,"id")?.as_bytes(),
+                id(part,"scene_part_id")?.as_bytes(),anchor.as_bytes(),target,role,doc.as_bytes(),source],
+                |r|r.get(0))?;
+            if tracked {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
 }
