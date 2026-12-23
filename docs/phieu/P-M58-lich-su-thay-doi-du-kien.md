@@ -27,7 +27,7 @@ Nghề của cha Hạnh: chài lưới từ Chương 1, buôn ghe từ cảnh 2.
 
 1. **Lịch sử là chuỗi bản ghi theo mốc**, không phải nhật ký các lần sửa (Kế hoạch đợt 4, 9-3).
 2. **Thứ tự tính lúc đọc**, đúng quy tắc của `fact_history` ở `docs/phat-trien/hop-dong/doc/moc.v1.toml`: đầu `unknown` trước, rồi vị trí tăng dần, rồi biên đã mất, cuối cùng `fact_id`.
-3. **Không giấu chỗ hỏng.** Bản ghi mất biên vẫn có trong danh sách, vị trí để trống. `conflicting` khi có ít nhất một đơn vị mà `state_at` trả `conflict` và bản ghi nằm trong `fact_ids` của kết quả đó. Giá trị `null` hay biên không chắc không tính, để lịch sử và tra cứu nói cùng một điều.
+3. **Không giấu chỗ hỏng.** Bản ghi mất biên vẫn có trong danh sách, vị trí để trống. `conflicting` khi có ít nhất một đơn vị mà `state_at` trả `conflict` và bản ghi phủ **chắc chắn** đơn vị đó với giá trị khác `null`, để lịch sử và tra cứu nói cùng một điều. Không lấy cả `fact_ids`: tập đó gồm mọi bản ghi đã xét, kể cả bản ghi không chắc.
 4. **Một chỗ đọc.** Dùng lại `view` và cách so biên của `state_at`; không viết câu SQL thứ hai cho cùng tập bản ghi.
 
 ## Bảng ca
