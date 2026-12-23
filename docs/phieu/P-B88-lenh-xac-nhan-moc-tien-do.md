@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 12–115 | 12–115 | 421 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 136–228 | 136–228 | 300 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 136–221 | 136–221 | 292 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 13–70 | 13–70 | 204 |
 | 4 | `src-tauri/src/library.rs` | dòng 1–60 | 1–60 | 145 |
 | 5 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1196–1202 | 1196–1202 | 390 |
