@@ -100,13 +100,32 @@ jobs:
           python-version: "3.13"
       - uses: Swatinem/rust-cache@v2
         if: steps.pv.outputs.ma == 'true'
-      # Soạn sẵn cho P-B01: khi có src-tauri, Linux cần thư viện hệ thống của Tauri 2,
-      # và tauri::generate_context! cần thư mục giao diện (frontendDist = ../app/dist) tồn tại lúc biên dịch.
-      - name: Thư viện hệ thống cho Tauri (Linux)
+      - name: Khóa đệm gói Tauri trên Linux
+        id: apt
         if: steps.pv.outputs.ma == 'true' && runner.os == 'Linux' && hashFiles('src-tauri/Cargo.toml') != ''
         run: |
+          packages='libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev'
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
+          echo "key=apt-$ImageOS-$ImageVersion-$(echo "$packages" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        if: steps.apt.outputs.key != ''
+        with:
+          path: ${{ runner.temp }}/tauri-apt/*.deb
+          key: ${{ steps.apt.outputs.key }}
+      - name: Thư viện hệ thống cho Tauri (Linux)
+        if: steps.apt.outputs.key != ''
+        env:
+          PACKAGES_TO_INSTALL: ${{ steps.apt.outputs.packages }}
+        run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+          read -ra packages <<< "$PACKAGES_TO_INSTALL"
+          archives="$RUNNER_TEMP/tauri-apt"
+          mkdir -p "$archives"
+          # Chỉ đệm tệp tải về. APT vẫn chọn phiên bản theo chỉ mục mới nhất.
+          if ! sudo apt-get -o "Dir::Cache::archives=$archives" install -y "${packages[@]}"; then
+            echo "Retrying installation without cached packages"
+            sudo apt-get install -y "${packages[@]}"
+          fi
       - name: Thư mục giao diện tối thiểu cho biên dịch Tauri
         if: steps.pv.outputs.ma == 'true' && hashFiles('src-tauri/Cargo.toml') != ''
         shell: bash
