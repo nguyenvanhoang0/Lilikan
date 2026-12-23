@@ -7,6 +7,7 @@
 - **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md) đã gộp 21/12 #527, nhánh «Lấy bản gói» của N1 cho ca 8, ca 13; [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md) đã gộp 21/12 #480; [P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md), [P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md) đã gộp 20/12; [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md) đã gộp 19/12, #332); **Mở khóa** [P-B55](P-B55-lenh-tauri-tien-do.md)
   - **Cần có trước bổ sung** theo [quyết định TL 22/12](https://github.com/nguyenvanhoang0/Lilikan/pull/546#issuecomment-7935781242) · [P-A54](P-A54-chup-du-so-va-nhom-luu-tru-cua-codec.md) #558, [P-A55](P-A55-so-khop-truoc-nhap-va-id-nguon-khi-sao-chep.md) #559 đều đã `xong`.
+  - **Cần có trước bổ sung** theo [quyết định TL 23/12](https://github.com/nguyenvanhoang0/Lilikan/pull/546#issuecomment-7976033578) · [P-A57](P-A57-gioi-han-sao-chep-va-tham-chieu-tuy-chon.md) đã gộp ở #617.
 
 ## Mục lục đọc
 
@@ -32,6 +33,7 @@ Truyện A có đích đăng mặc định và hai lần đăng (một gắn rev
 2. Chụp đích, edition (`pub_editions`), lần đăng (kèm `record_kind`, `replaces_publication_id`), revision của lần đăng (kèm `position`), lịch đăng (`pub_schedule`) và mức sẵn sàng của phạm vi trong giao dịch đọc của lượt chụp. Bảng nào của M9 có dòng trong phạm vi mà codec chưa mang thì lượt chụp thất bại có lý do, không bỏ qua lặng lẽ: `capture` đọc `sqlite_schema` lấy mọi bảng `pub_*` và so với tập đã biết; lỗi là `io.unreadable` với `fields[] = {field: "<tên bảng>", reason_key: "unsupported_table"}`, như P-M38 (sửa 20/12 19:26). Revision mà lần đăng trỏ phải có trong gói; thiếu thì lượt chụp thất bại có lý do.
 3. Nạp trong giao dịch dựng kho hoặc nhập của N1, giữ ID, thời điểm và `position`, không tự commit, kể cả khi `lib.pub` tắt. Dòng sổ có sẵn theo quy tắc của P-M34. Làm đủ cả đường phục hồi lẫn `vault_import` vào kho đã có (sửa 20/12). **Sửa 20/12 tối:** đích (`pub_targets`) có dòng `objects` riêng (`targets.rs:37`), nên đi hòa giải thường và nhận quyết định theo **từng đích**; các bản ghi `pub_*` khác (edition, lần đăng, lịch, mức sẵn sàng) khai cha là đích hoặc Truyện qua P-A45: cài `RestoreCodec::load_import` và hỏi `ImportLoadContext::takes_incoming(cha)` để biết đích hay Truyện nào thay nhóm bản ghi đang có (`codecs.rs` 150–160, `import/mod.rs` 83–95). **Cờ mặc định:** sau khi áp quyết định từng đích trong cùng giao dịch, Truyện phải còn đúng một đích mặc định: ưu tiên đích được lấy bản gói có `is_default = 1`, rồi đích mặc định đang có ở máy; các đích khác về `is_default = 0` (báo cáo định kì 00:30, 09:30; `ux_pub_targets_one_default`). Vì SQLite kiểm chỉ mục duy nhất theo từng câu lệnh, nạp mọi đích với `is_default = 0`, rồi đặt đích mặc định bằng một câu lệnh cuối trong cùng giao dịch (sửa 21/12, báo cáo định kì 02:30). `reference_targets` khai cả trường lồng `revisions[].doc_id`, `revisions[].revision_id` (P-A46).
 4. `validate` từ chối bản ghi sai hợp đồng bằng `io.unreadable`. Không import mô-đun khác.
+6. **Sao chép đích đăng.** Theo P-A57 bất biến 1, `pub_readiness` khai giới hạn Sao chép cho cha `pub_target` với khóa lý do `pub_readiness`. Giới hạn áp dụng cả khi Sao chép Truyện chứa đích. Theo P-A57 bất biến 6, `replaces_publication_id` là tham chiếu tùy chọn tới `pub_record`. Khi có bản sao cùng loại thì trỏ vào bản sao. Nếu không, giữ ID và kiểm tiền nhiệm cùng đích khi nạp.
 
 ## Bảng ca
 
@@ -52,6 +54,8 @@ Truyện A có đích đăng mặc định và hai lần đăng (một gắn rev
 | 11 | Lần đăng trỏ revision không có trong gói | lượt chụp thất bại có lý do |
 | 12 | Nhập gói Truyện A vào kho khác, bản ghi lần đăng đứng trước đích theo thứ tự chuỗi | nạp đủ, không lỗi khóa ngoại |
 | 15 | Phạm vi có dòng ở một bảng `pub_*` codec chưa mang (bộ thử tạo bảng `pub_probe` trong giao dịch thử) | lượt chụp `io.unreadable`, `fields[0] = {field: "pub_probe", reason_key: "unsupported_table"}` |
+| 16 | Sao chép đích còn mốc Sẵn sàng đăng, trực tiếp hoặc qua Truyện | `conflict.state` trước lô ghi đầu, không đổi dòng nghiệp vụ nào |
+| 17 | Sao chép đích có chuỗi đăng rồi gỡ | lần gỡ của bản sao trỏ lần đăng của bản sao, chuỗi gốc giữ nguyên |
 
 ## Điểm nối
 
@@ -69,7 +73,7 @@ Tên codec `m09_pub`, phiên bản codec 1. Không đổi lệnh, không migrati
 
 **Chốt 21/12** (mô phỏng #500, chủ dự án đồng ý 09:03):
 
-- **Cha của bản ghi con:** `pub_editions`, `pub_readiness`, `pub_schedule`, `pub_records` khai `import_parent = ("target_id", "pub_target")`. `validate` kiểm `replaces_publication_id` có trong gói hoặc đã có ở kho.
+- **Cha của bản ghi con:** `pub_editions`, `pub_readiness`, `pub_schedule`, `pub_records` khai `import_parent = ("target_id", "pub_target")`.
 - **Bảng `pub_*` lạ (ca 15):** kiểm có dòng trên toàn kho (`EXISTS … LIMIT 1`), không đoán tên cột phạm vi.
 - **Ca 11:** `capture` kiểm (`doc_id`, `revision_id`) có trong `doc_revisions` và Doc nằm trong phạm vi chọn; ghi rõ chế độ lịch sử đã dùng trong bộ thử.
 - **Đích mặc định:** đích lấy bản gói có `is_default = 1`, hoặc đích mới chưa có ở máy có `is_default = 1`, thắng và hạ đích mặc định ở máy; theo cách nạp ở Bất biến 3 (câu lệnh cuối).
@@ -88,7 +92,7 @@ MHT-02, MHT-05.
 
 ## Nghiệm thu
 
-- [x] Mười lăm ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [ ] Mười bảy ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
