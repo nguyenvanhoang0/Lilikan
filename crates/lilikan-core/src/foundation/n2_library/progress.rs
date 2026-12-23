@@ -14,6 +14,7 @@ use crate::{
 
 /// Dữ liệu xác nhận một mốc. Doc và revision đi cùng nhau; chỉ Dự kiến và Đang viết được bỏ cả hai.
 pub struct ConfirmProgress<'a> {
+    pub progress_id: Option<Uuid>,
     pub context_id: ContextId,
     pub chapter_id: ChapterId,
     pub language_tag: &'a str,
@@ -24,7 +25,8 @@ pub struct ConfirmProgress<'a> {
 }
 
 /// Mốc hiện hành cùng revision được xác nhận vào thời điểm ghi nhận.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
+#[ts(export)]
 pub struct ProgressRow {
     pub progress_id: Uuid,
     pub stage_code: String,
@@ -44,7 +46,7 @@ pub fn confirm_progress(
 
     // Bên gọi có thể xử lý lỗi và vẫn commit việc khác, nên hai lượt ghi phải cùng thành công.
     tx.execute_batch("SAVEPOINT n2_confirm_progress")?;
-    let progress_id = Uuid::new_v4();
+    let progress_id = request.progress_id.unwrap_or_else(Uuid::new_v4);
     let result = replace_progress(tx, request, progress_id).and_then(|()| {
         tx.execute_batch("RELEASE n2_confirm_progress")?;
         Ok(progress_id)
@@ -208,7 +210,7 @@ fn replace_progress(
     Ok(())
 }
 
-fn invalid(field: &str, detail: &str) -> AppError {
+pub(super) fn invalid(field: &str, detail: &str) -> AppError {
     let mut error = AppError::new("input.invalid").with_detail(detail);
     error.fields = Some(vec![FieldError {
         field: field.into(),

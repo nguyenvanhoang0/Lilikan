@@ -179,6 +179,7 @@ fn check_error(cmd: &str) {
 }
 
 // Nghiệm thu P-B42: chụp và nạp bằng registry chung, đọc lại qua IPC.
+// Nghiệm thu P-M48 ca 10: hồ sơ giữ nguyên trạng thái không nhãn.
 #[test]
 fn backup_keeps_aliases() {
     let (root, a, s) = setup(ModuleLevel::Basic);
@@ -187,12 +188,9 @@ fn backup_keeps_aliases() {
         "wiki_alias_add",
         json!({"op_id":op(),"profile_id":id,"text":"Hạnh Nhi"}),
     );
-    a.call(
-        "wiki_profile_types_set",
-        json!({"op_id":op(),"profile_id":id,"type_codes":["character"]}),
-    );
     let before = get(&a, &id);
     assert_eq!(before["aliases"][0]["text"], "Hạnh Nhi");
+    assert_eq!(before["type_codes"], json!([]));
     let dest = root.path().join("backup");
     let restored = root.path().join("restored");
     for p in [&dest, &restored] {
@@ -219,5 +217,7 @@ fn backup_keeps_aliases() {
     let result = finish(&target, job);
     assert_eq!(result["phase"], "done", "{result}");
     target.open_vault();
-    assert_eq!(get(&target, &id), before);
+    let after = get(&target, &id);
+    assert_eq!(after["type_codes"], json!([]));
+    assert_eq!(after, before);
 }

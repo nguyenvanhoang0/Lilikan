@@ -22,7 +22,7 @@
 | 5 | `docs/phat-trien/sqlite/workspace/m05_cal/0001_khoi_tao.sql` | dòng 111–143 | 111–143 | 196 |
 | 6 | `docs/thiet-ke/bang/A16-Lich-hu-cau.dc.html` | dòng 1506–1530 | 1506–1530 | 436 |
 | 7 | `docs/thiet-ke/bang/A16-Lich-hu-cau.dc.html` | dòng 1929–1945 | 1929–1945 | 584 |
-| 8 | `docs/phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md` | 8B · M5 Lịch và thời gian thế giới (bước 1: một dòng thế giới) | 67–81 | 361 |
+| 8 | `docs/phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md` | 8B · M5 Lịch và thời gian thế giới (bước 1: một dòng thế giới) | 77–91 | 361 |
 | 9 | `crates/lilikan-core/src/modules/m09_pub/mod.rs` | dòng 15–32 | 15–32 | 39 |
 
 Mục 6 là bộ quy đổi của canvas A16 (`ENG`: `S`, `K`, `fromPos`, `toPos`); mục 7 là bốn mẫu (`TPL`, `TPLN`). Canvas là bản phác bằng JavaScript có sai số dấu phẩy động; phiếu này lấy **ý nghĩa** của nó, còn cách tính chính xác theo Bất biến 2–5.

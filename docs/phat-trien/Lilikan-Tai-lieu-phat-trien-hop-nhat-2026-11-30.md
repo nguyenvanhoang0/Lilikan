@@ -81,8 +81,8 @@ Một **Cách viết** kết hợp các **gói xếp lớp**, phần tự chỉn
 
 | Mức | Phần mới hoặc đổi |
 |---|---|
-| Cơ bản | Hồ sơ và mục chọn theo nhãn; Quan hệ trực tiếp và gia phả; Lịch hư cấu. |
-| Nâng cao | Quan hệ nâng cao; Nơi chốn (cai quản, đường đi); Hệ cấp bậc, cây kỹ năng, chỉ số theo khả năng nâng cao; Nhiều lịch và sự kiện lặp; Thời gian đặc biệt. |
+| Cơ bản | Hồ sơ và mục chọn theo nhãn; Quan hệ trực tiếp và gia phả; Hệ cấp bậc, cây kỹ năng (thang bậc lớn, cây tổng; chủ dự án chốt 23/12); Lịch hư cấu. |
+| Nâng cao | Quan hệ nâng cao; Nơi chốn (cai quản, đường đi); bậc con, luật nối hai hệ và chỉ số nâng cao của Hệ cấp bậc; Nhiều lịch và sự kiện lặp; Thời gian đặc biệt. |
 
 Cách viết Kết hợp thêm Quan hệ trực tiếp. Lập kế hoạch thêm Quan hệ trực tiếp, Quan hệ nâng cao và Lịch hư cấu. A10 cập nhật sáu nhóm gói thể loại: Huyền huyễn/Fantasy/Khoa học viễn tưởng; Tiên hiệp/Tu chân/Võ hiệp; Trinh thám/Bí ẩn/Kinh dị; Ngôn tình/Tình cảm; LitRPG/Hệ thống/Game; Lịch sử/Dã sử. LitRPG giữ chức năng và đổi mô tả. Chi tiết tính năng theo từng gói, mức và điều kiện kế thừa theo A10/BS-07/08. [A10 · Danh mục thay đổi](Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a10).
 
