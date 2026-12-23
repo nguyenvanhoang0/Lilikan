@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** nhập gói ([P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md)), màn nhập gói ([P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md)), Tiến độ của Truyện được chép, sao lưu sau khi chép.
 - **Bản sửa của** Không có. TL thấy khi thử cho [P-A57](P-A57-gioi-han-sao-chep-va-tham-chieu-tuy-chon.md) (22/12 22:00); chủ dự án cho viết phiếu 22/12 22:25. Rà tiếp ra cùng một nguyên nhân ở các loại bản ghi khác, gom vào phiếu này.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** — ([P-A43](P-A43-dinh-danh-ban-ghi-theo-loai-trong-goi.md), [P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md), [P-A54](P-A54-chup-du-so-va-nhom-luu-tru-cua-codec.md) đã gộp); **Mở khóa** phiếu nối màn nhập gói với lệnh thật (dự kiến)
 
 ## Mục lục đọc
