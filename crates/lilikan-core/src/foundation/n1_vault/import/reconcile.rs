@@ -27,6 +27,9 @@ use super::super::package::{
 };
 
 mod children;
+mod copies;
+
+type CopyGraph<'a> = BTreeMap<RecordKey<'a>, Vec<RecordKey<'a>>>;
 
 type RecordKey<'a> = (&'a str, Uuid);
 
@@ -39,6 +42,7 @@ pub(super) struct ImportRows<'a> {
 }
 
 pub(super) struct Reconciliation<'a> {
+    copy_blocks: BTreeSet<(Parent, &'static str)>,
     decisions: BTreeMap<RecordKey<'a>, ImportDecision>,
     copies: BTreeMap<RecordKey<'a>, Uuid>,
     library_aliases: BTreeMap<RecordKey<'static>, Uuid>,
@@ -90,6 +94,7 @@ impl<'a> Reconciliation<'a> {
         let source_records = records.iter().chain(source.modules.values().flatten());
         let ledger_kinds = object_kinds(records.iter());
         let source_kinds = parents::source_kinds(records);
+        let mut copy_blocks = BTreeSet::new();
         let mut child_parents = BTreeMap::new();
         let mut parent_kinds = BTreeMap::new();
         for (name, rows) in source.modules {
@@ -100,6 +105,9 @@ impl<'a> Reconciliation<'a> {
                         parents::declared_parent(codec, row, &source_kinds)?
                 {
                     let key = (text(row, "kind")?, require_uuid(row, "id")?);
+                    if let Some(reason) = codec.parent_copy_block_reason(row) {
+                        copy_blocks.insert(((kind, parent), reason));
+                    }
                     child_parents.insert(key, (kind, parent));
                     parent_kinds.insert(parent, kind);
                 }
@@ -134,14 +142,7 @@ impl<'a> Reconciliation<'a> {
                 }
                 space
             };
-            if space == OBJECTS
-                && read_object(db, id)?.is_some_and(|local| {
-                    matches!(
-                        local.import_state(),
-                        Some(ImportLocalState::Placeholder | ImportLocalState::Purged)
-                    )
-                })
-            {
+            if space == OBJECTS && copies::ignored_choice(db, id)? {
                 continue;
             }
             typed_decisions.insert((space, id), decision);
@@ -152,6 +153,7 @@ impl<'a> Reconciliation<'a> {
             .map(|(&key, _)| (key, copied_id(&namespaces, key, copy_id)))
             .collect();
         let mut plan = Self {
+            copy_blocks,
             decisions: typed_decisions,
             copies,
             library_aliases: library_aliases(db, records)?,
@@ -243,49 +245,6 @@ impl<'a> Reconciliation<'a> {
         // Phạm vi sở hữu phải đóng trước khi đổi bất kỳ tham chiếu nào.
         plan.extend_copies(source_records, copy_id);
         Ok(plan)
-    }
-
-    fn extend_copies(
-        &mut self,
-        records: impl Iterator<Item = &'a Value>,
-        copy_id: &impl Fn(Uuid, Option<&str>) -> Uuid,
-    ) {
-        let mut children = BTreeMap::<RecordKey<'_>, Vec<RecordKey<'_>>>::new();
-        for (&doc, &chapter) in &self.chapters {
-            children
-                .entry((OBJECTS, chapter))
-                .or_default()
-                .push((OBJECTS, doc));
-        }
-        for record in records {
-            let Some(child) = record_key(record, &self.ledger_kinds, &self.child_parents) else {
-                continue;
-            };
-            if let Some(&(_, parent)) = self.child_parents.get(&child) {
-                children.entry((OBJECTS, parent)).or_default().push(child);
-                continue;
-            }
-            let parent_field = match record["kind"].as_str() {
-                Some("context") => "scope_id",
-                Some("volume" | "chapter") => "story_id",
-                Some("doc_version" | "doc_revision" | "text_anchor" | "doc_checkpoint") => "doc_id",
-                Some("provenance") => "dest_object_id",
-                _ => "owner_scope_id",
-            };
-            if let Some(parent) = uuid(record, parent_field) {
-                children.entry((OBJECTS, parent)).or_default().push(child);
-            }
-        }
-        let mut pending = self.copies.keys().copied().collect::<Vec<_>>();
-        while let Some(key) = pending.pop() {
-            for &child in children.get(&key).into_iter().flatten() {
-                if let std::collections::btree_map::Entry::Vacant(entry) = self.copies.entry(child)
-                {
-                    entry.insert(copied_id(&self.namespaces, child, copy_id));
-                    pending.push(child);
-                }
-            }
-        }
     }
 
     fn namespace<'r>(&self, kind: &'r str, id: Uuid) -> &'r str {
