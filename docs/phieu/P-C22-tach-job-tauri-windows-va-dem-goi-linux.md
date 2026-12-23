@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi PR có mã (`.github/workflows/kiem.yml`); [duyet-pr.md](../quy-trinh/duyet-pr.md) §1, §8 và các chỗ ghi «CI 5/5» (TL sửa khi đóng phiếu); [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) (#380 cũng sửa `kiem.yml`).
 - **Bản sửa của** Không có. Chủ dự án đồng ý 23/12 08:43, sau khi #603 chờ CI 79 phút.
 
-- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** — ([P-C21](P-C21-ci-chay-du-bo-thu-khi-mot-tep-thu-do.md) đã gộp #542); **Mở khóa** —
 
 ## Mục lục đọc
@@ -56,22 +56,39 @@ MHT-02 (không áp dụng trực tiếp; CI của repo).
 
 ## Tiến độ
 
-- [ ] Tách job Windows
-- [ ] Đệm gói Linux
-- [ ] Chứng cứ trên PR, Bàn giao
+- [x] Tách job Windows
+- [x] Đệm gói Linux
+- [x] Chứng cứ trên PR, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Bảng số ca theo gói trước và sau khi tách trên cùng commit: tổng bằng nhau.
-- [ ] Commit tạm làm đỏ một ca của `src-tauri`: chỉ job Tauri đỏ, Lõi Rust Windows xanh; bấm chạy lại job đỏ thì chỉ job Tauri chạy. Gỡ commit tạm trước khi xin duyệt.
-- [ ] Commit tạm làm lệch một kiểu TS do `src-tauri` sinh: có job Windows báo đỏ ở bước kiểu TS.
-- [ ] Ba lượt liền: ghi thời gian job Tauri và cả lượt. Job Tauri không quá 12 phút khi đã có bộ đệm; cả lượt không dài hơn trước.
-- [ ] Hai lượt liền có đệm gói: nhật ký lượt sau cho thấy gói lấy từ đệm; bước Thư viện hệ thống không quá 2 phút.
-- [ ] PR chỉ có tài liệu: sáu job báo đạt, không biên dịch (thử bằng một commit tạm ở nhánh khác hoặc dẫn lượt có sẵn sau khi gộp).
-- [ ] `python3 -m unittest tools/test_generated_ts.py`, mọi `tools/check_*.py` đạt và CI xanh.
+- [x] Bảng số ca theo gói trước và sau khi tách trên cùng commit: tổng bằng nhau.
+- [x] Commit tạm làm đỏ một ca của `src-tauri`: chỉ job Tauri đỏ, Lõi Rust Windows xanh; bấm chạy lại job đỏ thì chỉ job Tauri chạy. Gỡ commit tạm trước khi xin duyệt.
+- [x] Commit tạm làm lệch một kiểu TS do `src-tauri` sinh: có job Windows báo đỏ ở bước kiểu TS.
+- [x] Ba lượt liền: ghi thời gian job Tauri và cả lượt. Job Tauri không quá 12 phút khi đã có bộ đệm; cả lượt không dài hơn trước.
+- [x] Hai lượt liền có đệm gói: nhật ký lượt sau cho thấy gói lấy từ đệm; bước Thư viện hệ thống không quá 2 phút.
+- [x] PR chỉ có tài liệu: sáu job báo đạt, không biên dịch (thử bằng một commit tạm ở nhánh khác hoặc dẫn lượt có sẵn sau khi gộp).
+- [x] `python3 -m unittest tools/test_generated_ts.py`, mọi `tools/check_*.py` đạt và CI xanh. (PR #630, duyệt vòng 2 Đạt, CI xanh, gộp `2203875` 23/12)
 
 ## Không làm
 
 Sửa các ca chập chờn (P-B52); tách job Linux; đổi quy tắc chạy lại và chữ «5/5» trong tài liệu (TL sửa khi đóng phiếu, vì CI thành sáu job); bật bảo vệ nhánh.
 
 ## Bàn giao
+
+- Đã đọc 6/6 mục bước + 5/5 mục phiếu. Đọc thêm Nghiệm thu và Bàn giao để sửa B1, hai job trong kiem.yml sau dòng 99 và các chỗ gọi run_rust_generated_check để kiểm đúng phạm vi từng job, diff main để giữ cổng #644 khi rebase.
+- Đã xong. Tauri Windows chạy riêng, hai job Windows kiểm kiểu sau lệnh thử của mình (702856b2). Linux đệm deb. [Đối chứng](https://github.com/nguyenvanhoang0/Lilikan/pull/630#issuecomment-7979958350) 1.851 ca mỗi cách. PR chỉ tài liệu #651 bỏ qua ba job nặng.
+- Kiểm B1 bằng `gh api repos/{owner}/{repo}/actions/runs/ID/attempts/N/jobs` và Python. Đòi ba lượt có đủ ba bước cargo test thực chạy. Mẫu cũ đỏ 2/3 vì fd145ed5 dừng ở Clippy. Mẫu dưới đây đạt 3/3, cùng khóa đệm Rust, Tauri dưới 12 phút. Theo [quyết định chủ dự án](https://github.com/nguyenvanhoang0/Lilikan/pull/630#issuecomment-7982860065), đo từ job đầu đến job cuối như [#603](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51101790259) (78:52). Cột chờ gồm cả xếp hàng từ lúc tạo lượt hoặc yêu cầu chạy lại.
+
+| Lượt | Tauri | Cả lượt | Chờ |
+|---|---:|---:|---:|
+| [a6b926ae](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51255107893) | 6:01 | 16:58 | 17:05 |
+| [6420730f lần 1](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51257906129/attempts/1) | 6:47 | 18:04 | 18:11 |
+| [6420730f lần 2](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51257906129/attempts/2) | 5:57 | 18:41 | 18:50 |
+
+- Lần 2 chạy đủ, b17 và b33 đỏ. [Chạy riêng Tauri](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51257906129/attempts/3) đạt 6:40, tính riêng. Hai lượt thử lỗi chờ 1:39:51 và 1:43:30 vẫn ghi ở đối chứng.
+- Kiểm cục bộ đạt fmt, clippy, cargo test (1.991 đạt, 4 bỏ qua), hai bộ kiểm tài liệu, mọi check_*.py, quick_check, 22 ca unittest, pnpm check/lint/format:check. Xóa hoặc dời từng lệnh Windows sau bước kiểm kiểu trong bản thử, bộ cũ bỏ lọt 4/4, bộ mới bắt đủ.
+- Còn mở P-B52 đặt bước làm ấm trong job Tauri khi gộp sau.
+- Tiêu hao một phiên sửa vòng 1. Không có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án:** Không còn.

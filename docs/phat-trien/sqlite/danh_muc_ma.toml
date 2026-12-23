@@ -329,6 +329,8 @@ resolution_code = ["relinked", "unlinked"]
 [m02.attribute]
 # wiki_attribute_defs.value_kind (P-M02, chốt 12/12). DDL không có CHECK IN cho tập sẽ còn tăng; app kiểm theo mục này.
 value_kind = ["text", "number", "date", "option", "ref"]
+# wiki_attribute_options.builtin_code của trường có sẵn gender (P-M60, TL 23/12). Lựa chọn tác giả tự thêm không có mã.
+gender_code = ["male", "female", "other"]
 
 [m03.relation]
 # rel_types.family_no (đặc tả 30/11 §4.2; họ 17 «Khác» chốt 12/12, P-M03). DDL chỉ kiểm family_no >= 1; app kiểm theo mục này.

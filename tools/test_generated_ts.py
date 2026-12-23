@@ -54,10 +54,10 @@ class GeneratedTypeScriptTest(unittest.TestCase):
         ):
             subprocess.run(["git", *args], cwd=self.root, check=True)
 
-    def run_rust_generated_check(self):
-        # Chạy đúng bước của job Rust để kiểm cả thứ tự lẫn lệnh CI sử dụng.
-        workflow = (ROOT / ".github/workflows/kiem.yml").read_text(encoding="utf-8")
-        rust_job = workflow.split("\n  rust:\n", 1)[1].split("\n  giao-dien:\n", 1)[0]
+    def generated_check_command(self, workflow, job_name, test_commands):
+        # Dừng tại job kế tiếp để lệnh của job khác không thể làm ca này xanh.
+        job = workflow.split(f"\n  {job_name}:\n", 1)[1]
+        job = re.split(r"^  [\w-]+:", job, maxsplit=1, flags=re.MULTILINE)[0]
         step = re.search(
             r"^      - name: Kiểu TypeScript sinh ra đã được commit\n"
             # Dòng `if:` tùy chọn (bước chỉ chạy khi PR có đổi mã, thêm ở #103).
@@ -65,13 +65,25 @@ class GeneratedTypeScriptTest(unittest.TestCase):
             r"        shell: bash\n"
             r"        run: (?P<command>[^\n]+)\n"
             r"(?P<block>(?:^          [^\n]*\n)*)",
-            rust_job, re.MULTILINE,
+            job, re.MULTILINE,
         )
-        self.assertIsNotNone(step)
-        self.assertIn("\n      - run: cargo test --no-fail-fast\n", rust_job[:step.start()])
+        self.assertIsNotNone(step, job_name)
+        for test_command in test_commands:
+            self.assertIn(f"\n      - run: {test_command}\n", job[:step.start()], job_name)
         command = step["command"]
-        if command == "|":
-            command = textwrap.dedent(step["block"])
+        return textwrap.dedent(step["block"]) if command == "|" else command
+
+    def run_rust_generated_check(self):
+        workflow = (ROOT / ".github/workflows/kiem.yml").read_text(encoding="utf-8")
+        command = self.generated_check_command(workflow, "rust", (
+            "cargo test --no-fail-fast",
+            "cargo test --no-fail-fast --workspace --exclude lilikan",
+        ))
+        tauri_command = self.generated_check_command(workflow, "tauri", (
+            "cargo test --no-fail-fast -p lilikan",
+        ))
+        # Hai job dùng cùng lệnh nên chỉ cần chạy một lần trên mỗi cây thử.
+        self.assertEqual(command, tauri_command)
         return subprocess.run(
             ["bash", "-e", "-o", "pipefail", "-c", command], cwd=self.root,
             capture_output=True, text=True, encoding="utf-8",
