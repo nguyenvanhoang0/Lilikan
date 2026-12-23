@@ -11,7 +11,6 @@ import {
   type Idea,
   type IdeaUse,
   type Lifecycle,
-  type SaveOutcome,
   type ScopeFilter,
   type UseCode,
 } from "./ideas";
@@ -212,7 +211,7 @@ export type AttachOutcome =
   | { readonly kind: "done"; readonly undo: () => void }
   | { readonly kind: "busy" };
 
-// `undo_conflict`: ý vừa chấm bị sửa ngay ở nơi khác, để xem Hoàn tác bị từ chối.
+// `undo_conflict`: ý vừa chấm bị sửa ngay ở nơi khác, ý vừa Lưu trữ thì bị xóa hẳn, để xem Hoàn tác bị từ chối.
 type SampleCase = "undo_conflict" | null;
 
 export class IdeaStore {
@@ -274,14 +273,15 @@ export class IdeaStore {
     this.#notify();
   }
 
-  // Ý mới đứng đầu danh sách, như lõi xếp theo lần sửa gần nhất.
-  capture(value: string, scope_id: string): SaveOutcome {
+  // Ý mới đứng đầu danh sách, như lõi xếp theo lần sửa gần nhất. Trả mã của ý, hoặc `undefined` khi chưa ghi được.
+  capture(value: string, scope_id: string): string | undefined {
     const title = ideaText(value);
-    if (title === undefined || this.#blocked()) return "busy";
+    if (title === undefined || this.#blocked()) return undefined;
     this.#captured += 1;
+    const id = `sample-captured-${this.#captured}`;
     this.#ideas = [
       {
-        id: `sample-captured-${this.#captured}`,
+        id,
         scope_id,
         title,
         body: "",
@@ -294,7 +294,7 @@ export class IdeaStore {
       ...this.#ideas,
     ];
     this.#notify();
-    return "saved";
+    return id;
   }
 
   attach(ideaId: string, target: AttachTarget): AttachOutcome {
@@ -339,19 +339,22 @@ export class IdeaStore {
     this.#runs.set(scopeId, result.run);
     if (this.#case === "undo_conflict" && action !== "skip") {
       const updated_utc_ms = this.#now();
-      this.#ideas = this.#ideas.map((idea) =>
-        idea.id === graded ? { ...idea, updated_utc_ms } : idea,
-      );
+      this.#ideas =
+        action === "archive"
+          ? this.#ideas.filter((idea) => idea.id !== graded)
+          : this.#ideas.map((idea) =>
+              idea.id === graded ? { ...idea, updated_utc_ms } : idea,
+            );
     }
     this.#notify();
   }
 
-  undo(scopeId: string): UndoResult | undefined {
+  undo(scopeId: string, force = false): UndoResult | undefined {
     const run = this.#runs.get(scopeId);
     if (!run) return undefined;
     if (run.steps.at(-1)?.action !== "skip" && this.#blocked())
       return undefined;
-    const result = undoStep(this.#ideas, run, this.#now());
+    const result = undoStep(this.#ideas, run, this.#now(), force);
     if (result?.kind === "done") {
       this.#ideas = result.ideas;
       this.#runs.set(scopeId, result.run);

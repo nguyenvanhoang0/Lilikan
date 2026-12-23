@@ -107,6 +107,10 @@
     font-size: var(--font-size-body);
   }
 
+  input::placeholder {
+    color: var(--color-text-muted);
+  }
+
   input[aria-invalid="true"] {
     border-color: var(--color-error);
   }

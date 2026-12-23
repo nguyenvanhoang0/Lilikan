@@ -45,6 +45,11 @@
   - Bỏ qua cũng là một bước, hoàn tác được. Hết thẻ vẫn hoàn tác được lần chấm cuối.
 - Ý ghi nhanh thuộc phạm vi Truyện đang mở; ở bản thảo độc lập thì thuộc Thư viện.
 - **Bảng Ý tưởng** (`tool`): dropdown Phạm vi bốn lựa chọn như bảng «Ý tưởng: bộ lọc», mặc định «Gắn với bản thảo này»; ghi nhanh ở đầu bảng bằng cùng thành phần với Ghi ý nhanh; gắn ý vào Chương từ ⋯ của thẻ, mở hộp «Gắn nơi dùng» chọn sẵn Chương đang mở, thông báo có Hoàn tác. Hai phần ghi nhanh và gắn ý không có ở bản sao, ghi vào «Chỗ lệch bản sao»; «Mở trong Thư viện» gọi hàm truyền vào.
+- **Quyết định TL 23/12 19:47:**
+  - Hoàn tác bị từ chối vì ý đã đổi: dưới câu báo có câu «Ý sẽ về «{lifecycle}» như trước khi bạn chấm; thay đổi ở nơi khác bị bỏ.» và nút «Vẫn hoàn tác» (`force` của lõi). Ý không còn trong kho: nút «Bỏ bước này», chỉ lùi vị trí. Không tự làm thay tác giả; sau đó Ctrl+Z hoàn tác tiếp các bước trước.
+  - Ý ghi ở đầu bảng không tự gắn vào Chương; thông báo có nút xem, chuyển bộ lọc sang cả Truyện và đưa focus tới thẻ vừa ghi.
+  - Bấm ra ngoài ô ghi ý thì đóng và giữ chữ trong phiên đang mở; Esc là bỏ.
+  - Hết thẻ rồi rời màn, mở lại là lượt mới.
 - Phím G, S, A, → chỉ nhận khi focus ở thẻ, không nhận khi đang gõ ở ô nào, không nhận khi giữ Ctrl, Alt. **Ctrl+Z nhận ở cả màn** Duyệt nhanh, trừ khi focus ở ô nhập.
 - **Tình huống** (`?state=`): `first`, `read_only`, `busy`, `off`.
   - `off`: «Ý tưởng đang tắt ở phạm vi này. Ý đã ghi vẫn nằm trong kho. Bật lại ở Bộ công cụ.», không vẽ ô ghi và thẻ.
@@ -92,11 +97,12 @@ Trang Ý tưởng đầy đủ ([P-B68](P-B68-trang-y-tuong.md)); đăng ký ph�
 
 - **Đã đọc:** 8/8, cộng HTML, CSS và script của A26 (canvas `1797939879-0320`), `Floating`, `placement`, `Dialog`, `Dropdown`, `ToolRail`, báo cáo mô phỏng #627.
 - **Đã xong:** `#/p/idea-quick` (`?doc=draft` là bản thảo độc lập), `#/p/idea-triage` (`?scope=`, `?lifecycle=`, `?use=` giả bộ lọc của trang Ý tưởng; `?case=undo_conflict`), `#/p/idea-panel` và cùng bảng đó trên ray của `#/p/tool-rail`. Ảnh ở `app/screenshots/P-B69/`.
-- **Kiểm:** `app/tests/idea-capture.spec.js` 33 ca, đỏ khi chưa đăng ký màn; `triage.test.js` 9 ca phép tính. Ngoài phạm vi: `app/tests/tool-rail.spec.js` (P-B64) giả định ray chỉ có Ghi chú; ca Tab nay nhắm nút cuối ray, nhóm «other registered tools» bỏ màn mẫu của phiếu khác trong bản chép app. Kết quả bộ đầy đủ ở thân PR. Chờ CI và Người kiểm.
+- **Sửa vòng 1:** nút «Vẫn hoàn tác», «Bỏ bước này» (`?case=undo_conflict`: ý vừa Lưu trữ thành ý đã mất); trong cửa sổ lớn, kết quả ghi ý và gắn ý hiện ngay trong bảng kèm nút, vì thông báo chung bị hộp che; chữ gợi ý dùng `--color-text-muted`; bốn chỗ hình A26. Trả lời từng mục ở bình luận PR.
+- **Kiểm:** `app/tests/idea-capture.spec.js` 43 ca, `triage.test.js` 9 ca. Ngoài phạm vi: `app/tests/tool-rail.spec.js` (P-B64) giả định ray chỉ có Ghi chú; ca Tab nay nhắm nút cuối ray, nhóm «other registered tools» bỏ màn mẫu của phiếu khác trong bản chép app, và `open` chờ phông tải xong. Ca «caret line» đỏ trên CI Windows khớp với việc phông tới sau lúc đo làm chữ xuống dòng lại: giả phông chậm 400 ms thì ca cũ đỏ 3/10 (lệch 32 px), ca mới xanh 10/10. Ngưỡng 2 px giữ nguyên. Chờ CI và Người kiểm.
 - **Khi nối vào Soạn thảo thật:** editor đang hiểu Ctrl+Shift+I là In nghiêng khi có chữ bôi. Phải nhận phím ở lượt đi xuống (capture) và chặn tiếp, như `IdeaQuickSample.svelte`; ca «restore a selected range» giữ điều này.
 - **Còn mở:** nối lệnh thật (P-B46, dự kiến): thay `sample.ts`, giữ props của `IdeaPanel`, `IdeaTriage`, `QuickIdea`. «Mở ý đầy đủ» chưa mở gì, chờ trang của P-B68; «Mở trong Thư viện» mới về Thư viện.
-- **Câu mới cần TL xem:** các khóa `idea_capture.triage.changed`, `gone`, `none`, `choose_*`, `resume_*`, `idea_capture.panel.saved`, `idea_capture.attach.busy`, `exists`.
-- **Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.
+- **Câu mới cần TL xem:** `idea_capture.panel.view` («Xem ý vừa ghi»).
+- **Tiêu hao:** 2 phiên; không đo được % hạn mức và ngữ cảnh.
 
 **Chỗ lệch bản sao**
 
@@ -108,14 +114,12 @@ Trang Ý tưởng đầy đủ ([P-B68](P-B68-trang-y-tuong.md)); đăng ký ph�
 | ⋯ tài liệu, dải tab | Có | Không vẽ | Ngoài phiếu |
 | Đầu bảng: ghi nhanh; ⋯ của thẻ và hộp gắn | Không có | Có | Hợp đồng |
 | Tên bảng, «Khung Tài liệu», nút × | Trong bảng | Cột công cụ vẽ tên và × | Theo P-B64 |
+| Kết quả ghi ý, gắn ý trong cửa sổ lớn | Không có | Dòng chữ kèm nút dưới ô ghi | Thông báo chung nằm dưới hộp thoại, không bấm được |
 | Màn hết lượt | Không có Hoàn tác | Có nút Hoàn tác | Hết thẻ vẫn hoàn tác được, cả bằng chuột |
-| Chọn phạm vi, hỏi lượt dở, câu từ chối hoàn tác | Không có | Khung cùng kiểu thẻ | Hợp đồng |
+| Chọn phạm vi, hỏi lượt dở, câu từ chối hoàn tác kèm nút | Không có | Khung cùng kiểu thẻ | Hợp đồng, Quyết định TL 23/12 19:47 |
 | Tên ý trên thẻ | 20 px | 15 px (`--font-size-heading`) | Không có token 20 px |
 | Đường dẫn trong hộp gắn | Trên tiêu đề | Dưới tiêu đề | `Dialog` chung |
 
 **Câu hỏi cho TL**
 
-1. Hoàn tác bị từ chối thì bước đó vẫn ở đầu lịch sử, nên các bước trước cũng chưa hoàn tác được. Lõi có `force`; giao diện có cần nút «Vẫn hoàn tác» hay «Bỏ bước này» không?
-2. Ý ghi ở đầu bảng thuộc Truyện nhưng chưa gắn Chương, nên không hiện ở bộ lọc mặc định; hiện chỉ có thông báo «Đã ghi ý vào …». Có tự gắn vào Chương đang mở không?
-3. Bấm ra ngoài ô ghi ý thì ô đóng và giữ chữ cho lần mở sau; chỉ Esc mới bỏ. Được không?
-4. Lượt đã hết thẻ rồi rời màn: mở lại là lượt mới, không hỏi. Được không?
+1. Ở cột (không phải cửa sổ lớn), thông báo «Đã ghi ý vào …» **chưa có nút xem**: `Toast` luôn ghi nút `onview` là «Xem trong Lưu trữ», sai nghĩa, và `shell/` ngoài phạm vi phiếu. Người duyệt đề xuất TL mở việc nhỏ cho `Toast` nhận nhãn riêng, gộp việc thông báo bị hộp che. Làm theo hướng đó hay cho P-B69 sửa `shell/`? `IdeaPanel` đã có sẵn hàm xem, chỉ còn truyền vào thông báo.

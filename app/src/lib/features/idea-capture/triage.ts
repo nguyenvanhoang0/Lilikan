@@ -33,8 +33,12 @@ interface Written {
 
 export type UndoResult =
   | ({ readonly kind: "done" } & Written)
-  // Ý đã đổi hoặc không còn: không ghi gì.
-  | { readonly kind: "changed"; readonly title: string }
+  // Ý đã đổi hoặc không còn: không ghi gì. `lifecycle` là vòng đời ý sẽ về nếu ép hoàn tác.
+  | {
+      readonly kind: "changed";
+      readonly title: string;
+      readonly lifecycle: Lifecycle;
+    }
   | { readonly kind: "gone" };
 
 const matches = (idea: Idea, scopeId: string, lifecycle: Lifecycle) =>
@@ -106,10 +110,12 @@ export function gradeCard(
   };
 }
 
+// `force` như của lõi: ý đã đổi thì ghi đè, ý không còn thì chỉ lùi vị trí.
 export function undoStep(
   ideas: readonly Idea[],
   run: TriageRun,
   now: number,
+  force = false,
 ): UndoResult | undefined {
   const step = run.steps.at(-1);
   if (!step) return undefined;
@@ -121,9 +127,14 @@ export function undoStep(
   // Bỏ qua không ghi gì vào ý, nên hoàn tác chỉ lùi vị trí.
   if (step.action === "skip") return { kind: "done", ideas, run: back };
   const idea = ideas.find((item) => item.id === step.idea_id);
-  if (!idea) return { kind: "gone" };
-  if (idea.updated_utc_ms !== step.after_utc_ms)
-    return { kind: "changed", title: idea.title };
+  if (!idea)
+    return force ? { kind: "done", ideas, run: back } : { kind: "gone" };
+  if (!force && idea.updated_utc_ms !== step.after_utc_ms)
+    return {
+      kind: "changed",
+      title: idea.title,
+      lifecycle: step.before.lifecycle_code,
+    };
   return {
     kind: "done",
     ideas: replace(ideas, { ...idea, ...step.before, updated_utc_ms: now }),

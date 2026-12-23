@@ -1,10 +1,11 @@
-<!-- Nút của Duyệt nhanh có phím đi kèm (phiếu P-B69; A26 `.racts .btn .kbd`). -->
+<!-- Nút của Duyệt nhanh, có thể kèm phím (phiếu P-B69; A26 `.racts .btn .kbd`); `quiet` là nút không viền
+     (`.btn.ghost`). -->
 <script lang="ts">
   interface Props {
     // Đã qua t().
     label: string;
     // Phím hiện trên nút, và tên phím cho trình đọc màn hình.
-    shortcut: string;
+    shortcut?: string;
     ariaShortcut?: string;
     quiet?: boolean;
     disabled?: boolean;
@@ -28,7 +29,8 @@
   {disabled}
   {onclick}
 >
-  {label}<kbd aria-hidden="true">{shortcut}</kbd>
+  {label}
+  {#if shortcut}<kbd aria-hidden="true">{shortcut}</kbd>{/if}
 </button>
 
 <style>

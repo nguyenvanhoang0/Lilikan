@@ -24,6 +24,8 @@ const scopeFilter = (page) =>
 async function open(page, view, query = "") {
   await page.goto(`/#/p/${view}${query ? `?${query}` : ""}`);
   await expect(frame(page)).toBeVisible();
+  // Phông tới sau lúc đo thì chữ xuống dòng lại, số đo cũ không còn đúng.
+  await page.evaluate(() => globalThis.document.fonts.ready);
 }
 
 // Mở từ danh mục `#/p` để có nơi mà «Dừng và lưu vị trí» quay về.
@@ -161,6 +163,20 @@ test.describe("quick idea", () => {
     await expect(count(page)).toHaveText("Ý tưởng · 18");
   });
 
+  for (const theme of ["light", "dark"])
+    test(`the hint inside the field stays readable: ${theme}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: theme });
+      await open(page, "idea-panel");
+      const [hint, muted] = await quickField(page).evaluate((input) => [
+        globalThis.getComputedStyle(input, "::placeholder").color,
+        globalThis.getComputedStyle(input.parentElement.querySelector("small"))
+          .color,
+      ]);
+      expect(hint).toBe(muted);
+    });
+
   test("a blank line is refused at the field", async ({ page }) => {
     await open(page, "idea-quick");
     await select(page, { paragraph: 0, offset: 3 });
@@ -212,6 +228,7 @@ test.describe("quick idea", () => {
   }) => {
     await open(page, "idea-quick");
     const tools = button(page, "Thêm công cụ");
+    await expect(tools.locator("svg")).toHaveCount(1);
     await tools.click();
     await page.keyboard.press("Escape");
     await expect(tools).toBeFocused();
@@ -437,16 +454,79 @@ test.describe("triage", () => {
     const [graded] = await titles(page, ["g"]);
     const next = await cardTitle(page).innerText();
     await page.keyboard.press("Control+z");
-    await expect(page.getByRole("alert")).toHaveText(
+    await expect(page.getByRole("alert").locator("p")).toHaveText([
       `Không hoàn tác được: ý «${graded}» đã đổi ở nơi khác sau khi bạn chấm. Ý được giữ nguyên.`,
-    );
+      "Ý sẽ về «Mới» như trước khi bạn chấm; thay đổi ở nơi khác bị bỏ.",
+    ]);
     await expect(cardTitle(page)).toHaveText(next);
     await expect(meta(page)).toContainText("2 / 12");
     await page.keyboard.press("ArrowRight");
     await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(button(page, "Vẫn hoàn tác")).toHaveCount(0);
     await open(page, "idea-panel", CONFLICT);
     await pick(page, scopeFilter(page), "Trong Truyện này");
     await expect(idea(page, graded)).toContainText("Giữ");
+  });
+
+  test("a changed idea can still be undone, then the steps before it", async ({
+    page,
+  }) => {
+    await open(page, "idea-triage", CONFLICT);
+    const [first, graded] = await titles(page, ["ArrowRight", "g"]);
+    // Nhấn lại Ctrl+Z không tự ghi đè: phải bấm nút.
+    await page.keyboard.press("Control+z");
+    await page.keyboard.press("Control+z");
+    await expect(meta(page)).toContainText("3 / 12");
+    await button(page, "Vẫn hoàn tác").click();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(cardTitle(page)).toHaveText(graded);
+    await expect(card(page)).toContainText("Mới");
+    await expect(card(page)).toBeFocused();
+    await page.keyboard.press("Control+z");
+    await expect(cardTitle(page)).toHaveText(first);
+    await expect(meta(page)).toContainText("1 / 12");
+  });
+
+  test("the step of an idea that is gone can be dropped", async ({ page }) => {
+    await open(page, "idea-triage", CONFLICT);
+    // Ở tình huống này, ý vừa Lưu trữ bị xóa hẳn ở nơi khác.
+    const [first, , third] = await titles(page, ["ArrowRight", "a", "x"]);
+    await page.keyboard.press("Control+z");
+    await expect(page.getByRole("alert")).toHaveText(
+      "Không hoàn tác được: ý này không còn trong kho.",
+    );
+    await expect(button(page, "Vẫn hoàn tác")).toHaveCount(0);
+    await button(page, "Bỏ bước này").click();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    // Không còn ý để quay lại: thẻ đang duyệt giữ nguyên, bước trước đó hoàn tác tiếp được.
+    await expect(cardTitle(page)).toHaveText(third);
+    await expect(card(page)).toBeFocused();
+    await page.keyboard.press("Control+z");
+    await expect(cardTitle(page)).toHaveText(first);
+  });
+
+  test("a refused undo at the end of the run has the same way out", async ({
+    page,
+  }) => {
+    await open(page, "idea-triage", `${CONFLICT}&scope=library`);
+    const [graded] = await titles(page, ["s"]);
+    await expect(frame(page)).toContainText("Đã duyệt hết lượt này.");
+    await button(page, "Hoàn tác").click();
+    await button(page, "Vẫn hoàn tác").click();
+    await expect(cardTitle(page)).toHaveText(graded);
+    await expect(card(page)).toBeFocused();
+    await expect(button(page, "Hoàn tác")).toBeDisabled();
+  });
+
+  test("stopping and opening the full idea are borderless", async ({
+    page,
+  }) => {
+    await open(page, "idea-triage");
+    for (const name of ["Dừng và lưu vị trí", "Mở ý đầy đủ"])
+      await expect(button(page, name)).toHaveCSS(
+        "border-top-color",
+        "rgba(0, 0, 0, 0)",
+      );
   });
 
   test("grading keys need the card and no Ctrl or Alt", async ({ page }) => {
@@ -668,6 +748,108 @@ test.describe("idea panel", () => {
     await expect(large).toBeVisible();
     await quickField(large).press("Escape");
     await expect(large).toBeHidden();
+  });
+
+  test("attaching while the vault is busy keeps the dialog", async ({
+    page,
+  }) => {
+    await open(page, "idea-panel", "state=busy");
+    await pick(page, scopeFilter(page), "Trong Truyện này");
+    const title = "Cây cầu ván thiếu một nhịp";
+    await idea(page, title).getByRole("button").click();
+    await page.getByRole("menuitem", { name: "Gắn vào Chương…" }).click();
+    const dialog = page.getByRole("dialog", { name: "Gắn nơi dùng" });
+    await button(dialog, "Gắn").click();
+    await expect(dialog.getByRole("status")).toHaveText(
+      "Kho đang bận. Ý chưa được gắn.",
+    );
+    await expect(dialog).toBeVisible();
+    await expect(toast(page)).toHaveCount(0);
+    await button(dialog, "Hủy").click();
+    await expect(idea(page, title)).not.toContainText("Tham khảo");
+  });
+
+  // Thông báo chung nằm dưới hộp thoại đang mở: trong cửa sổ lớn, kết quả phải bấm được ngay trong bảng.
+  async function openLarge(page) {
+    await open(page, "tool-rail");
+    await page.locator('[data-tool-button="idea-panel"]').click();
+    await button(page, "Lệnh của bảng Ý tưởng").click();
+    await page.getByRole("menuitem", { name: "Mở cửa sổ lớn" }).click();
+    return page.getByRole("dialog", { name: "Ý tưởng" });
+  }
+
+  test("the large window shows the saved idea and a way to it", async ({
+    page,
+  }) => {
+    const large = await openLarge(page);
+    await quickField(large).fill("Đèn chài ở cửa sông");
+    await quickField(large).press("Enter");
+    await expect(large.getByRole("status")).toContainText(
+      `Đã ghi ý vào ${STORY}.`,
+    );
+    await expect(toast(page)).toHaveCount(0);
+    await expect(idea(large, "Đèn chài ở cửa sông")).toHaveCount(0);
+    await button(large, "Xem ý vừa ghi").click();
+    await expect(scopeFilter(large)).toContainText("Trong Truyện này");
+    await expect(
+      idea(large, "Đèn chài ở cửa sông").getByRole("button"),
+    ).toBeFocused();
+    await expect(button(large, "Xem ý vừa ghi")).toHaveCount(0);
+  });
+
+  test("attaching in the large window can be undone there", async ({
+    page,
+  }) => {
+    const large = await openLarge(page);
+    await pick(large, scopeFilter(large), "Trong Truyện này");
+    const title = "Cây cầu ván thiếu một nhịp";
+    const more = idea(large, title).getByRole("button");
+    await more.click();
+    await large.getByRole("menuitem", { name: "Gắn vào Chương…" }).click();
+    await button(
+      page.getByRole("dialog", { name: "Gắn nơi dùng" }),
+      "Gắn",
+    ).click();
+    await expect(idea(large, title)).toContainText("Tham khảo");
+    await expect(large.getByRole("status")).toContainText(
+      "Đã gắn nơi dùng Chương 12 · Cầu Bến Gió · Tham khảo.",
+    );
+    await button(large, "Hoàn tác").click();
+    await expect(idea(large, title)).not.toContainText("Tham khảo");
+    await expect(more).toBeFocused();
+    await expect(large.getByRole("status")).toHaveText("");
+  });
+
+  test("the scope fills the column; the library button ends it at the right", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 1200 });
+    await open(page, "tool-rail");
+    await page.locator('[data-tool-button="idea-panel"]').click();
+    const body = page.locator("[data-tool-body]");
+    const inner = await body.evaluate((element) => {
+      const { paddingLeft, paddingRight, paddingBottom } =
+        globalThis.getComputedStyle(element);
+      const box = element.getBoundingClientRect();
+      return {
+        left: box.left + parseFloat(paddingLeft),
+        right: box.right - parseFloat(paddingRight),
+        bottom: box.bottom - parseFloat(paddingBottom),
+      };
+    });
+    const scope = await scopeFilter(page).boundingBox();
+    expect(Math.abs(scope.x - inner.left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(scope.x + scope.width - inner.right)).toBeLessThanOrEqual(
+      1,
+    );
+    const library = await button(page, "Mở trong Thư viện").boundingBox();
+    expect(
+      Math.abs(library.x + library.width - inner.right),
+    ).toBeLessThanOrEqual(1);
+    // Đệm 4 px của bảng chừa chỗ cho viền focus.
+    expect(
+      Math.abs(library.y + library.height - inner.bottom),
+    ).toBeLessThanOrEqual(5);
   });
 });
 

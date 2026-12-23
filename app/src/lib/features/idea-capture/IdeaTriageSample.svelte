@@ -16,6 +16,7 @@
   import OffNotice from "./OffNotice.svelte";
   import { LIBRARY_ID, SAMPLE_SCOPES, sampleStore, STORY_ID } from "./sample";
   import { currentCard, type ReviewAction } from "./triage";
+  import TriageAction from "./TriageAction.svelte";
   import TriageStart from "./TriageStart.svelte";
 
   let { params, onback }: FeatureViewProps = $props();
@@ -80,7 +81,11 @@
       <h1>{t("idea_capture.triage.title")}</h1>
     </div>
     {#if situation !== "off" && phase === "cards" && card}
-      <Button label={t("idea_capture.triage.stop")} onclick={stop} />
+      <TriageAction
+        label={t("idea_capture.triage.stop")}
+        quiet
+        onclick={stop}
+      />
     {/if}
   </header>
   <ViewStateNotice state={situation} onretry={() => store.retry()} />
@@ -106,7 +111,7 @@
       canUndo={lastStep !== undefined &&
         (!readOnly || lastStep.action === "skip")}
       ongrade={(action: ReviewAction) => store.grade(scopeId, action)}
-      onundo={() => store.undo(scopeId)}
+      onundo={(force: boolean) => store.undo(scopeId, force)}
       onfull={() => {}}
       onfinish={onback}
     />

@@ -5,7 +5,7 @@
 <script lang="ts">
   import { tick } from "svelte";
   import { t } from "../../i18n/translate";
-  import { showToast } from "../../shell/toast";
+  import { showToast, type ToastRequest } from "../../shell/toast";
   import type { ViewState } from "../../shell/view-state";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
@@ -32,7 +32,8 @@
     situation: ViewState;
     draft: string;
     filter: ScopeFilter;
-    onsave: (text: string) => SaveOutcome;
+    // Trả mã của ý vừa ghi, hoặc `undefined` khi kho bận.
+    onsave: (text: string) => string | undefined;
     // Trả hàm hoàn tác, hoặc `undefined` khi kho bận.
     onattach: (
       ideaId: string,
@@ -59,6 +60,8 @@
   let attaching = $state.raw<Idea>();
   let attachOpen = $state(false);
   let targetId = $state("");
+  // Kết quả hiện ngay trong bảng khi bảng nằm trong cửa sổ lớn.
+  let notice = $state.raw<ToastRequest>();
 
   const readOnly = $derived(
     situation === "read_only" || situation === "locked",
@@ -73,15 +76,30 @@
     })),
   );
 
+  // Hộp thoại đang mở che thông báo chung và chặn bấm vào nó. Ở cột chưa có nút xem: nhãn của `Toast` cố định là «Xem
+  // trong Lưu trữ».
+  function report(request: ToastRequest): void {
+    if (root?.closest("dialog")) notice = request;
+    else showToast({ ...request, onview: undefined });
+  }
+
+  function answer(action: () => void): void {
+    notice = undefined;
+    action();
+  }
+
   function save(text: string): SaveOutcome {
-    const outcome = onsave(text);
-    if (outcome === "saved") {
-      const scope = targets.find((item) => item.id === place.story_id)?.label;
-      showToast({
-        message: t("idea_capture.panel.saved", { scope: scope ?? "" }),
-      });
-    }
-    return outcome;
+    const ideaId = onsave(text);
+    if (ideaId === undefined) return "busy";
+    const scope = targets.find((item) => item.id === place.story_id)?.label;
+    report({
+      message: t("idea_capture.panel.saved", { scope: scope ?? "" }),
+      onview: () => {
+        filter = "story";
+        void focusIdea(ideaId);
+      },
+    });
+    return "saved";
   }
 
   function openAttach(idea: Idea): void {
@@ -93,7 +111,7 @@
   function attach(idea: Idea, target: AttachTarget): boolean {
     const undo = onattach(idea.id, target);
     if (!undo) return false;
-    showToast({
+    report({
       message: t("idea_capture.attach.done", { target: target.label }),
       onundo: () => {
         undo();
@@ -103,7 +121,7 @@
     return true;
   }
 
-  // Nút Hoàn tác biến mất cùng thông báo: focus về ⋯ của ý, hoặc về bộ lọc khi ý không còn trong danh sách.
+  // Nút vừa bấm biến mất cùng thông báo: focus về ⋯ của ý, hoặc về bộ lọc khi ý không còn trong danh sách.
   async function focusIdea(ideaId: string): Promise<void> {
     await tick();
     const card = root?.querySelector(`[data-idea="${ideaId}"] button`);
@@ -130,6 +148,24 @@
       busy={situation === "busy"}
       onsave={save}
     />
+    <div class="notice" role="status">
+      {#if notice}
+        {@const { message, onundo, onview } = notice}
+        <span>{message}</span>
+        {#if onundo}
+          <Button
+            label={t("idea_capture.panel.undo")}
+            onclick={() => answer(onundo)}
+          />
+        {/if}
+        {#if onview}
+          <Button
+            label={t("idea_capture.panel.view")}
+            onclick={() => answer(onview)}
+          />
+        {/if}
+      {/if}
+    </div>
     <div class="scope" data-scope>
       <Dropdown
         label={t("idea_capture.panel.scope")}
@@ -179,7 +215,7 @@
         {/if}
       </div>
     {/if}
-    <div>
+    <div class="footer">
       <Button label={t("idea_capture.panel.library")} onclick={onlibrary} />
     </div>
     <AttachDialog
@@ -197,8 +233,41 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
+    box-sizing: border-box;
+    min-block-size: 100%;
     /* Viền focus của ô nhập không bị vùng cuộn cắt. */
     padding-block: var(--space-1);
+  }
+
+  .notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+  }
+
+  /* Vẫn ở trong cây truy cập để câu tới sau được đọc, nhưng không chiếm khoảng cách. */
+  .notice:empty {
+    position: absolute;
+  }
+
+  /* A26 `.vcol .dd-btn`: rộng hết cột, mũi tên ở mép phải. */
+  .scope {
+    display: grid;
+  }
+
+  .scope :global(.chevron) {
+    margin-inline-start: auto;
+  }
+
+  /* A26 `.vft`: đáy cột, sát phải. */
+  .footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-block-start: auto;
   }
 
   ul {

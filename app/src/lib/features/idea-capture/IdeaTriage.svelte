@@ -25,7 +25,8 @@
     readOnly: boolean;
     canUndo: boolean;
     ongrade: (action: ReviewAction) => void;
-    onundo: () => UndoResult | undefined;
+    // `force`: hoàn tác cả khi ý đã đổi hoặc không còn, sau khi tác giả đã đọc hậu quả.
+    onundo: (force: boolean) => UndoResult | undefined;
     onfull: (ideaId: string) => void;
     onfinish: () => void;
   }
@@ -46,7 +47,7 @@
   let root: HTMLElement;
   let cardElement = $state<HTMLElement>();
   let doneElement = $state<HTMLElement>();
-  let refusal = $state<string>();
+  let refusal = $state.raw<Exclude<UndoResult, { kind: "done" }>>();
 
   // Nút vừa bấm biến mất hoặc bị tắt thì focus về thẻ (hay màn hết lượt), để phím sau vẫn tới đúng chỗ.
   async function keepFocus(): Promise<void> {
@@ -63,15 +64,10 @@
     void keepFocus();
   }
 
-  function undo(): void {
+  function undo(force = false): void {
     if (!canUndo) return;
-    const result = onundo();
-    refusal =
-      result?.kind === "changed"
-        ? t("idea_capture.triage.changed", { title: result.title })
-        : result?.kind === "gone"
-          ? t("idea_capture.triage.gone")
-          : undefined;
+    const result = onundo(force);
+    refusal = result?.kind === "done" ? undefined : result;
     void keepFocus();
   }
 
@@ -108,7 +104,28 @@
       total,
     })}
   </p>
-  {#if refusal}<p class="refusal" role="alert">{refusal}</p>{/if}
+  {#if refusal}
+    <div class="refusal">
+      <div role="alert">
+        {#if refusal.kind === "changed"}
+          <p>{t("idea_capture.triage.changed", { title: refusal.title })}</p>
+          <p>
+            {t("idea_capture.triage.force_hint", {
+              lifecycle: lifecycleLabel(refusal.lifecycle),
+            })}
+          </p>
+        {:else}
+          <p>{t("idea_capture.triage.gone")}</p>
+        {/if}
+      </div>
+      <Button
+        label={refusal.kind === "changed"
+          ? t("idea_capture.triage.force")
+          : t("idea_capture.triage.drop_step")}
+        onclick={() => undo(true)}
+      />
+    </div>
+  {/if}
   {#if card}
     {@const { idea } = card}
     <!-- Thẻ nhận phím chấm nên phải nhận focus; các nút bên dưới làm cùng việc cho chuột. -->
@@ -132,8 +149,9 @@
       <h2 id={`${id}-title`}>{idea.title}</h2>
       {#if idea.body}<p>{idea.body}</p>{/if}
       <p class="uses">{usesLine(idea.uses)}</p>
-      <Button
+      <TriageAction
         label={t("idea_capture.triage.full")}
+        quiet
         onclick={() => onfull(idea.id)}
       />
     </div>
@@ -178,7 +196,7 @@
       ariaShortcut="Control+Z"
       quiet
       disabled={!canUndo}
-      onclick={undo}
+      onclick={() => undo()}
     />
   </div>
 </div>
@@ -207,6 +225,10 @@
   }
 
   .refusal {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-control);
     background: var(--color-error-bg);

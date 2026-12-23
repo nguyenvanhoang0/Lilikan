@@ -88,8 +88,24 @@ test("undo is refused when the idea changed or disappeared elsewhere", () => {
   const changed = ideas.map((item) =>
     item.id === "a" ? { ...item, updated_utc_ms: 50 } : item,
   );
-  assert.deepEqual(undoStep(changed, run, 99), { kind: "changed", title: "a" });
+  assert.deepEqual(undoStep(changed, run, 99), {
+    kind: "changed",
+    title: "a",
+    lifecycle: "new",
+  });
   assert.deepEqual(undoStep([idea("b")], run, 99), { kind: "gone" });
+
+  // Ép hoàn tác như `force` của lõi: ý đã đổi thì ghi đè, ý đã mất thì chỉ lùi vị trí.
+  const forced = undoStep(changed, run, 99, true);
+  assert.equal(forced.kind, "done");
+  assert.equal(forced.ideas[0].lifecycle_code, "new");
+  assert.equal(forced.ideas[0].updated_utc_ms, 99);
+  assert.deepEqual([forced.run.position, forced.run.steps.length], [0, 0]);
+  const rest = [idea("b")];
+  const dropped = undoStep(rest, run, 99, true);
+  assert.equal(dropped.kind, "done");
+  assert.equal(dropped.ideas, rest);
+  assert.deepEqual([dropped.run.position, dropped.run.steps.length], [0, 0]);
 });
 
 test("cards that no longer match are passed over", () => {

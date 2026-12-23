@@ -87,9 +87,9 @@
   }
 
   function save(text: string): SaveOutcome {
-    const outcome = store.capture(text, place.scope_id);
-    if (outcome === "saved") void close();
-    return outcome;
+    if (store.capture(text, place.scope_id) === undefined) return "busy";
+    void close();
+    return "saved";
   }
 
   function onShortcut(event: KeyboardEvent): void {
@@ -150,7 +150,12 @@
             },
           ]}
           onselect={() => void show()}
-        />
+        >
+          <svg class="plus" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          {t("idea_capture.quick.tools")}
+        </MenuButton>
       {/if}
     </header>
     <DocEditor
@@ -240,6 +245,14 @@
     font-size: var(--font-size-page-title);
     font-weight: var(--font-weight-medium);
     line-height: var(--line-height-page-title);
+  }
+
+  .plus {
+    inline-size: var(--space-4);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
   }
 
   footer {

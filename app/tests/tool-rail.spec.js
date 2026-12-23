@@ -35,6 +35,8 @@ const box = async (locator) => {
 const open = async (page, query = "") => {
   await page.goto(`${PAGE}${query}`);
   await expect(editor(page)).toBeVisible();
+  // Phông tới sau lúc đo thì chữ xuống dòng lại và dòng có con trỏ dời chỗ, dù bề rộng cột không đổi.
+  await page.evaluate(() => document.fonts.ready);
 };
 
 // Đặt con trỏ vào giữa một đoạn bằng chuột, đọc lại từ vùng chọn của trang.
