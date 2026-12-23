@@ -67,7 +67,7 @@ MHT-02, MHT-06 (gửi lại).
 ## Nghiệm thu
 
 - [ ] Xác nhận A (`op_id` 1), xác nhận B, gửi lại `op_id` 1: trả ID của A, không ghi, B vẫn hiện hành.
-- [ ] Ca ở Mục tiêu: `draft_done` và `edited` gieo qua ca dùng lõi của N2 (lệnh của N2 là phiếu riêng, xem Không làm); Sẵn sàng, Đã đăng và tổng hợp đi qua lệnh. `pub_progress_get` trả 60 / 48 / 32 và 16 trong kho, bằng `summarize_progress` gọi trực tiếp.
+- [ ] Ca ở Mục tiêu: `draft_done` và `edited` gieo qua ca dùng lõi của N2 (lệnh của N2 thuộc [P-B88](P-B88-lenh-xac-nhan-moc-tien-do.md)); Sẵn sàng, Đã đăng và tổng hợp đi qua lệnh. `pub_progress_get` trả 60 / 48 / 32 và 16 trong kho, bằng `summarize_progress` gọi trực tiếp.
 - [ ] Mỗi lệnh có một ca thành công và một ca lỗi đi nguyên mã lõi, trừ `pub_target_default_get` (không có ca lỗi ở lõi).
 - [ ] Gửi lại ba lệnh tạo cùng `op_id`: không có bản thứ hai.
 - [ ] Sao lưu rồi phục hồi qua adapter giữ đích, mức sẵn sàng, lần đăng.
@@ -75,6 +75,6 @@ MHT-02, MHT-06 (gửi lại).
 
 ## Không làm
 
-Edition, lịch đăng (chưa có ca dùng ghi); gỡ và đăng lại; nhiều đích (TD-03, Nâng cao): giao diện Cơ bản chỉ tạo đích khi Truyện chưa có và đổi tên đích đó, danh sách đích và đổi đích mặc định giữa nhiều đích là phiếu lệnh Nâng cao (`pub_target_default_set` giữ cho đích đầu tiên); lệnh xác nhận Xong nháp, Đã biên tập của N2 (phiếu riêng, không chờ P-M36); giao diện (P-B49).
+Edition, lịch đăng (chưa có ca dùng ghi); gỡ và đăng lại; nhiều đích (TD-03, Nâng cao): giao diện Cơ bản chỉ tạo đích khi Truyện chưa có và đổi tên đích đó, danh sách đích và đổi đích mặc định giữa nhiều đích là phiếu lệnh Nâng cao (`pub_target_default_set` giữ cho đích đầu tiên); lệnh xác nhận Xong nháp, Đã biên tập của N2 ([P-B88](P-B88-lenh-xac-nhan-moc-tien-do.md), không chờ P-M36; nếu P-B88 gộp trước thì dùng lại trường `progress_id` đã có); giao diện (P-B49).
 
 ## Bàn giao
