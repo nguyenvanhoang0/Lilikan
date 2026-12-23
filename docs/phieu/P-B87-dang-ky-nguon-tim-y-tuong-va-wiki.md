@@ -39,7 +39,8 @@ Tác giả ghi ý «Trả kiếm bên cầu», gắn thẻ «Kết truyện», t
 - Một hàm `search_projectors()` cạnh `package_codecs()`, đăng ký bản văn, `IdeaSearchProjector`, `WikiSearchProjector`. **Mọi** chỗ chốt sổ trong `src-tauri`, kể cả bộ thử, dùng hàm này; không còn `SearchProjectors::default()` ở nơi khác.
 - Mô-đun sau thêm nguồn tìm bằng một dòng ở hàm này.
 - Kết quả nhìn thấy ở màn Tìm kiếm không đổi: hit mô-đun không hiện thành Chương hay bản nháp, số đếm giữ nguyên. Lõi tính hit mô-đun vào `limit`, nên cầu nối phải bảo đảm trang bản văn vẫn đủ dòng khi còn kết quả.
-- Không đổi lệnh, mã lỗi hay schema.
+- **Lọc ở lõi, không lọc sau:** được thêm trường tùy chọn `source_parts: Option<Vec<String>>` vào `SearchQueryReq` (N5). Có thì câu truy vấn, `limit`, con trỏ trang và số đếm chỉ tính các nguồn đó; bỏ trống thì như cũ. Màn Tìm kiếm gửi nguồn bản văn. Thêm 23/12 (TL, chủ dự án đồng ý 09:08), chạm N5 ngoài làn B nên ghi lý do trong PR.
+- Không đổi tên lệnh, mã lỗi hay schema.
 
 ## Miền hỗ trợ
 
