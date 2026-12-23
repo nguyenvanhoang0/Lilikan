@@ -54,6 +54,8 @@ async function record(page, name) {
   await chooseChapter(page, name);
   await inDialog(page, "Ghi lần đăng").click();
   await expect(dialog(page)).toHaveCount(0);
+  // Thông báo hiện sau khi hộp đóng hẳn; từ lúc đó việc ghi mới chờ gửi.
+  await expect(toast(page)).toContainText(`Đã ghi lần đăng ${name}.`);
 }
 
 async function command(page, name, item) {
