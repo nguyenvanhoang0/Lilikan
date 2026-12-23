@@ -83,7 +83,7 @@ MHT-02, MHT-05, MHT-06. Truyện 3.000 Chương. Ngoài miền: xóa vĩnh viễ
 ## Tiến độ
 
 - [x] Ca đỏ theo Bảng ca
-- [ ] Lưu trữ, khôi phục
+- [x] Lưu trữ, khôi phục
 - [ ] Điểm nối, Bàn giao
 
 ## Nghiệm thu

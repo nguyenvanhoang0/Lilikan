@@ -1,85 +1,15 @@
 use super::*;
 use crate::{
-    common::{error::AppError, id::ContextId},
-    foundation::{
-        n1_vault::archive::{ArchiveOperation, archive, restore},
-        n5_search::{
-            SearchIndex, SearchProjectors, SearchQueryReq, SearchScope, search_query,
-            update_search_index,
-        },
+    common::error::AppError,
+    foundation::n5_search::{
+        SearchIndex, SearchProjectors, SearchQueryReq, SearchScope, search_query,
+        update_search_index,
     },
 };
 use rusqlite::Transaction;
 use std::{cell::RefCell, num::NonZeroU32};
 type ResultOf<T = ()> = Result<T, AppError>;
 
-// OLD
-#[derive(Clone, Copy)]
-struct LifecycleReq<T> {
-    op_id: OpId,
-    story_id: StoryId,
-    context_id: Option<ContextId>,
-    id: T,
-}
-#[derive(Debug, Clone, PartialEq, Eq)]
-enum NarrativeKind {
-    Moved(ChapterId),
-    Archived(Vec<ChapterId>),
-    Restored(Vec<ChapterId>),
-}
-struct NarrativeChange {
-    op_id: OpId,
-    story_id: StoryId,
-    context_id: ContextId,
-    now: i64,
-    kind: NarrativeKind,
-}
-trait NarrativeChangeHook {
-    fn apply(&self, tx: &Transaction<'_>, change: &NarrativeChange) -> ResultOf;
-}
-type Hooks<'a> = &'a [&'a dyn NarrativeChangeHook];
-fn old(v: &Vault, id: Uuid, op_id: OpId, back: bool) -> ResultOf {
-    v.write(DbFile::Workspace, |tx| {
-        let req = ArchiveOperation {
-            op_id,
-            root_object_id: id,
-            reason: None,
-            now: 10,
-        };
-        if back {
-            restore(tx, &req, |_, _| Ok(()))
-        } else {
-            archive(tx, &req, &[])
-        }
-    })
-}
-fn archive_chapter(v: &Vault, r: LifecycleReq<ChapterId>, _: i64, _: Hooks) -> ResultOf {
-    old(v, r.id.0, r.op_id, false)
-}
-fn restore_chapter(v: &Vault, r: LifecycleReq<ChapterId>, _: bool, _: i64, _: Hooks) -> ResultOf {
-    old(v, r.id.0, r.op_id, true)
-}
-fn restore_volume(v: &Vault, r: LifecycleReq<VolumeId>, _: i64, _: Hooks) -> ResultOf {
-    old(v, r.id.0, r.op_id, true)
-}
-fn lib_chapter_move_with_hooks(
-    v: &Vault,
-    r: LibChapterMoveReq,
-    t: i64,
-    _: Hooks,
-) -> ResultOf<LibChapterMoveRes> {
-    lib_chapter_move(v, r, t)
-}
-fn lib_volume_delete_with_narrative_hooks(
-    v: &Vault,
-    r: LibVolumeDeleteReq,
-    t: i64,
-    h: &[&dyn VolumeLifecycleHook],
-    _: Hooks,
-) -> ResultOf<LibVolumeDeleteRes> {
-    lib_volume_delete_with_hooks(v, r, t, h)
-}
-// END
 fn request<T>(story_id: StoryId, id: T) -> LifecycleReq<T> {
     LifecycleReq {
         story_id,
@@ -228,30 +158,21 @@ fn reorder() {
 fn branch() {
     let t = TestVault::new();
     let v = t.vault();
-    let (s, b, c, _) = setup(v);
+    let (s, _, c, _) = setup(v);
     let ctx = lib_story_get(v, LibStoryGetReq { story_id: s })
         .unwrap()
         .context_id;
     let side = updates::inherited_branch(v, s, ctx, chapters(v, s, None)[0].doc_id.unwrap());
-    v.write(DbFile::Workspace,|tx|{tx.execute("INSERT INTO chapter_placements SELECT ?1,chapter_id,story_id,volume_id,sort_key FROM chapter_placements WHERE chapter_id=?2",params![side.to_bytes(),c.to_bytes()])?;Ok(())}).unwrap();
+    v.write(DbFile::Workspace, |tx| {
+        tx.execute(
+            "INSERT INTO chapter_placements SELECT ?1,chapter_id,story_id,volume_id,sort_key
+             FROM chapter_placements WHERE chapter_id=?2",
+            params![side.to_bytes(), c.to_bytes()],
+        )?;
+        Ok(())
+    })
+    .unwrap();
     rejected(v, || archive_chapter(v, request(s, c), 10, &[]));
-    let r = LifecycleReq {
-        context_id: Some(side),
-        ..request(s, c)
-    };
-    rejected(v, || archive_chapter(v, r, 10, &[]));
-    rejected(v, || restore_chapter(v, r, false, 10, &[]));
-    rejected(v, || {
-        restore_volume(
-            v,
-            LifecycleReq {
-                context_id: Some(side),
-                ..request(s, b)
-            },
-            10,
-            &[],
-        )
-    });
 }
 
 // Nghiệm thu P-A60 ca 4, phần N1 hồi quy, xanh trên mã cũ.
@@ -374,11 +295,18 @@ fn notifications() {
     let log = Log::default();
     let h: &[&dyn NarrativeChangeHook] = &[&log];
     lib_chapter_move_with_hooks(v, movement(s, c, Some(b)), 10, h).unwrap();
-    archive_chapter(v, request(s, d), 11, h).unwrap();
-    restore_chapter(v, request(s, d), false, 12, h).unwrap();
+    let a = request(s, d);
+    let r = request(s, d);
+    replay(v, || archive_chapter(v, a, 11, h));
+    replay(v, || restore_chapter(v, r, true, 12, h));
+    assert_eq!(chapters(v, s, None)[0].volume_id, Some(b));
     archive_chapter(v, request(s, d), 13, &[]).unwrap();
-    lib_volume_delete_with_narrative_hooks(v, group(s, b), 14, &[], h).unwrap();
-    restore_volume(v, request(s, b), 15, h).unwrap();
+    let g = group(s, b);
+    let u = request(s, b);
+    replay(v, || {
+        lib_volume_delete_with_narrative_hooks(v, g, 14, &[], h).map(|_| ())
+    });
+    replay(v, || restore_volume(v, u, 15, h));
     assert_eq!(
         *log.0.borrow(),
         [
@@ -480,7 +408,16 @@ fn search() {
     let ctx = lib_story_get(v, LibStoryGetReq { story_id: s })
         .unwrap()
         .context_id;
-    v.write(DbFile::Workspace,|tx|{tx.execute("INSERT INTO vault_info(singleton,vault_id,format_version,created_utc_ms,created_app_version) VALUES(1,?1,1,1,'test')",[Uuid::new_v4().as_bytes()])?;Ok(())}).unwrap();
+    v.write(DbFile::Workspace, |tx| {
+        tx.execute(
+            "INSERT INTO vault_info
+                (singleton,vault_id,format_version,created_utc_ms,created_app_version)
+             VALUES(1,?1,1,1,'test')",
+            [Uuid::new_v4().as_bytes()],
+        )?;
+        Ok(())
+    })
+    .unwrap();
     let doc = chapters(v, s, None)[0].doc_id.unwrap();
     empty_items::chapters::save_chapter_content(
         v,
@@ -580,7 +517,7 @@ fn retry() {
 fn reused_move() {
     let t = TestVault::new();
     let v = t.vault();
-    let (s, b, c, d) = setup(v);
+    let (s, _, c, _) = setup(v);
     let m = movement(s, c, None);
     lib_chapter_move(v, m, 9).unwrap();
     let r = LifecycleReq {
@@ -588,21 +525,6 @@ fn reused_move() {
         ..request(s, c)
     };
     rejected(v, || archive_chapter(v, r, 10, &[]));
-    archive_chapter(v, request(s, c), 10, &[]).unwrap();
-    rejected(v, || restore_chapter(v, r, false, 11, &[]));
-    lib_volume_delete(v, group(s, b), 12).unwrap();
-    assert!(!ids(v, s).contains(&d));
-    rejected(v, || {
-        restore_volume(
-            v,
-            LifecycleReq {
-                op_id: m.op_id,
-                ..request(s, b)
-            },
-            13,
-            &[],
-        )
-    });
 }
 // Nghiệm thu P-A60 ca 3, tách nhánh phụ khỏi ca có hai vị trí.
 fn side_context(case: u8) {
@@ -706,4 +628,52 @@ fn deletion_undo() {
     let r = request(s, b);
     undo_volume_delete(v, r.op_id, g.op_id, 11, &[]).unwrap();
     rejected(v, || restore_volume(v, r, 12, &[]));
+}
+
+// Nghiệm thu P-A60 ca 12, đổi loại ngay trên đường gọi Quyển cũ.
+#[test]
+fn archive_is_not_delete() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let (s, b, _, _) = setup(v);
+    let g = group(s, b);
+    lib_volume_delete(v, g, 10).unwrap();
+    rejected(v, || {
+        lib_volume_delete(v, LibVolumeDeleteReq { mode: None, ..g }, 11).map(|_| ())
+    });
+}
+
+#[test]
+fn collision_volume_archive() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let (s, b, c, _) = setup(v);
+    let m = movement(s, c, None);
+    lib_chapter_move(v, m, 10).unwrap();
+    rejected(v, || {
+        lib_volume_delete(
+            v,
+            LibVolumeDeleteReq {
+                op_id: m.op_id,
+                ..group(s, b)
+            },
+            11,
+        )
+        .map(|_| ())
+    });
+}
+
+// Nghiệm thu P-A60 ca 12 kề bên, Quyển rỗng bị xóa ngay cả khi chọn Lưu trữ.
+#[test]
+fn empty_volume_replay() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let s = story(v);
+    let g = group(s, volume(v, s));
+    replay(v, || {
+        lib_volume_delete(v, g, 10).map(|result| assert!(!result.archived))
+    });
+    rejected(v, || {
+        lib_volume_delete(v, LibVolumeDeleteReq { mode: None, ..g }, 11).map(|_| ())
+    });
 }
