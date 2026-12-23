@@ -9,6 +9,7 @@ pub use draft_move::*;
 mod drafts;
 pub use drafts::*;
 mod empty_items;
+mod images;
 mod progress;
 mod progress_commands;
 pub use progress_commands::*;
@@ -27,6 +28,7 @@ pub use chapter::*;
 pub(in crate::foundation) use draft_placement::{
     draft_sort_key, draft_volume, place_draft, require_draft_volume,
 };
+pub use images::*;
 pub use progress::*;
 pub(super) use storage::ensure_library_scope;
 pub use storage::library_scope_id;
