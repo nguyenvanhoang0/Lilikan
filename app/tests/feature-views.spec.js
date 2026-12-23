@@ -554,3 +554,51 @@ test("a new toast replaces the old one and restarts the timer", async ({
   await toast.getByRole("button", { name: "Xem trong Lưu trữ" }).click();
   await expect(toast).toHaveCount(0);
 });
+
+test("a toast reports its end once, after the work of its buttons", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto("/#/p/demo-tool");
+  const life = PARAMS.cua_so.thong_bao_tu_an;
+  const toast = page.locator("[data-toast]");
+  // Vite trả đúng mô-đun mà app đang dùng để vẽ thông báo.
+  const show = (name) =>
+    page.evaluate(async (label) => {
+      const { showToast } = await import("/src/lib/shell/toast.ts");
+      const log = (globalThis.toastLog ??= []);
+      globalThis.lastToast = showToast({
+        message: label,
+        onundo: () => log.push(`${label} undo`),
+        onview: () => log.push(`${label} view`),
+        onclose: () => log.push(`${label} close`),
+      });
+    }, name);
+  const log = () => page.evaluate(() => globalThis.toastLog);
+
+  await show("a");
+  await toast.getByRole("button", { name: "Hoàn tác" }).click();
+  await expect.poll(log).toEqual(["a undo", "a close"]);
+  await show("b");
+  await toast.getByRole("button", { name: "Xem trong Lưu trữ" }).click();
+  await expect.poll(log).toEqual(["a undo", "a close", "b view", "b close"]);
+
+  await page.evaluate(() => (globalThis.toastLog.length = 0));
+  await show("c");
+  await show("d");
+  await expect(toast).toContainText("d");
+  expect(await log()).toEqual(["c close"]);
+  await page.clock.runFor(life * 2);
+  await expect(toast).toHaveCount(0);
+  expect(await log()).toEqual(["c close", "d close"]);
+
+  await show("e");
+  await page.evaluate(async () => {
+    const { dismissToast } = await import("/src/lib/shell/toast.ts");
+    dismissToast(globalThis.lastToast);
+    dismissToast(globalThis.lastToast);
+  });
+  await expect(toast).toHaveCount(0);
+  await page.clock.runFor(life * 2);
+  expect(await log()).toEqual(["c close", "d close", "e close"]);
+});

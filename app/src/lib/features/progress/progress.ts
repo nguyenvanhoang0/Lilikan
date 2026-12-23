@@ -1,0 +1,359 @@
+// Quy tắc của màn Tiến độ (phiếu P-B73): nhãn của Chương, lần đăng gần nhất, kho sẵn sàng, bộ lọc và ngày đăng.
+// Không giữ trạng thái và không có chữ giao diện.
+
+export type StageCode =
+  "planned" | "writing" | "draft_done" | "edited" | "ready" | "published";
+export type RecordKind = "publish" | "unpublish" | "republish";
+export type ProgressTab = "chapters" | "stock" | "records";
+
+export interface SavedRevision {
+  readonly revision_id: string;
+  readonly version_no: number;
+}
+
+export interface ProgressVolume {
+  readonly volume_id: string;
+  readonly title: string;
+}
+
+export interface ProgressChapter {
+  readonly chapter_id: string;
+  readonly chapter_no: number | null;
+  readonly title: string;
+  readonly volume_id: string | null;
+  // Mốc đã xác nhận trước khi tính Sẵn sàng đăng và Đã đăng.
+  readonly stage: Exclude<StageCode, "ready" | "published">;
+  // Các bản đã lưu, cũ trước mới sau.
+  readonly revisions: readonly SavedRevision[];
+}
+
+export interface PublishTarget {
+  readonly target_id: string;
+  readonly name: string;
+  readonly is_default: boolean;
+}
+
+// Mỗi Chương có tối đa một mốc Sẵn sàng đăng trong một nhánh, một ngôn ngữ; xác nhận lại thì thay mốc cũ.
+export interface Readiness {
+  readonly progress_id: string;
+  readonly chapter_id: string;
+  readonly target_id: string;
+  readonly revision_id: string;
+}
+
+export interface PublicationRecord {
+  readonly publication_id: string;
+  readonly chapter_id: string;
+  readonly target_id: string;
+  readonly language_tag: string;
+  readonly record_kind: RecordKind;
+  readonly replaces_publication_id: string | null;
+  readonly published_utc_ms: number;
+  readonly published_link: string | null;
+  // `null` là lần đăng chưa gắn bản, hoặc lần gỡ.
+  readonly revision_id: string | null;
+}
+
+export interface ProgressData {
+  readonly story_title: string;
+  // Ngôn ngữ mặc định của Truyện: nhãn chỉ xét lần đăng ở ngôn ngữ này.
+  readonly language_tag: string;
+  readonly enabled_stages: readonly StageCode[];
+  readonly volumes: readonly ProgressVolume[];
+  // Theo thứ tự kể.
+  readonly chapters: readonly ProgressChapter[];
+  readonly targets: readonly PublishTarget[];
+  readonly readiness: readonly Readiness[];
+  // Theo thứ tự ghi.
+  readonly records: readonly PublicationRecord[];
+}
+
+// Việc ghi chờ gửi. ID do màn tạo, để gửi lại cùng một việc không thành hai hàng.
+export type ProgressAction =
+  | { readonly kind: "record"; readonly record: PublicationRecord }
+  | {
+      readonly kind: "bind";
+      readonly chapter_id: string;
+      readonly publication_id: string;
+      readonly revision_id: string;
+    }
+  | { readonly kind: "confirm"; readonly readiness: Readiness }
+  | {
+      readonly kind: "revoke";
+      readonly chapter_id: string;
+      readonly progress_id: string;
+    };
+
+export interface ProgressFilter {
+  // `ALL` hoặc mã; Chương ngoài Quyển dùng `NO_VOLUME`.
+  readonly volume: string;
+  readonly stage: string;
+  readonly target: string;
+}
+
+export const ALL = "all";
+export const NO_VOLUME = "none";
+export const NO_FILTER: ProgressFilter = {
+  volume: ALL,
+  stage: ALL,
+  target: ALL,
+};
+
+// Mặc định của `lib.page_size` (danh_muc_ma.toml); A26 «Nhiều dữ liệu» cũng ghi 24 mục một trang.
+export const PAGE_SIZE = 24;
+
+const STAGE_AXES: readonly (readonly StageCode[])[] = [
+  ["planned", "writing"],
+  ["draft_done", "edited", "ready", "published"],
+];
+
+// Nhãn bị tắt thì lấy nhãn bật gần nhất phía trước trong cùng trục; không có thì để trống.
+export function shownStage(
+  stage: StageCode,
+  enabled: readonly StageCode[],
+): StageCode | null {
+  const axis = STAGE_AXES.find((codes) => codes.includes(stage)) ?? [];
+  return (
+    axis
+      .slice(0, axis.indexOf(stage) + 1)
+      .findLast((code) => enabled.includes(code)) ?? null
+  );
+}
+
+export const chapterOfAction = (action: ProgressAction): string =>
+  action.kind === "record"
+    ? action.record.chapter_id
+    : action.kind === "confirm"
+      ? action.readiness.chapter_id
+      : action.chapter_id;
+
+// Áp một việc ghi lên dữ liệu. Áp lại việc đã có thì không đổi gì thêm.
+export function applyAction(
+  data: ProgressData,
+  action: ProgressAction,
+): ProgressData {
+  switch (action.kind) {
+    case "record": {
+      const { record } = action;
+      if (
+        data.records.some(
+          (item) => item.publication_id === record.publication_id,
+        )
+      )
+        return data;
+      const next = { ...data, records: [...data.records, record] };
+      // Ghi bù một lần cũ hơn lần gần nhất thì tình trạng ở đích không đổi.
+      if (latestRecord(next, record.chapter_id, record.target_id) !== record)
+        return next;
+      return {
+        ...next,
+        // Đã đăng ở đích nào thì mốc sẵn sàng cho đích đó hết việc.
+        readiness: data.readiness.filter(
+          (item) =>
+            item.chapter_id !== record.chapter_id ||
+            item.target_id !== record.target_id,
+        ),
+      };
+    }
+    case "bind":
+      return {
+        ...data,
+        records: data.records.map((item) =>
+          item.publication_id === action.publication_id
+            ? { ...item, revision_id: action.revision_id }
+            : item,
+        ),
+      };
+    case "confirm":
+      return {
+        ...data,
+        readiness: [
+          ...data.readiness.filter(
+            (item) => item.chapter_id !== action.readiness.chapter_id,
+          ),
+          action.readiness,
+        ],
+      };
+    case "revoke":
+      return {
+        ...data,
+        readiness: data.readiness.filter(
+          (item) => item.progress_id !== action.progress_id,
+        ),
+      };
+  }
+}
+
+// Mới trước cũ sau; cùng thời điểm thì lần ghi sau đứng trước.
+export function newestFirst(
+  records: readonly PublicationRecord[],
+): PublicationRecord[] {
+  return records
+    .toReversed()
+    .toSorted((a, b) => b.published_utc_ms - a.published_utc_ms);
+}
+
+export function latestRecord(
+  data: ProgressData,
+  chapterId: string,
+  targetId: string,
+  until = Infinity,
+): PublicationRecord | null {
+  return (
+    newestFirst(
+      data.records.filter(
+        (item) =>
+          item.chapter_id === chapterId &&
+          item.target_id === targetId &&
+          item.language_tag === data.language_tag &&
+          item.published_utc_ms <= until,
+      ),
+    )[0] ?? null
+  );
+}
+
+export interface ChapterStatus {
+  readonly stage: StageCode;
+  // Lần đăng còn hiệu lực gần nhất trong các đích đang xét.
+  readonly live: PublicationRecord | null;
+  readonly ready: Readiness | null;
+}
+
+// `target` là `ALL` thì Đã đăng khi ít nhất một đích còn đăng.
+export function chapterStatus(
+  data: ProgressData,
+  chapter: ProgressChapter,
+  target: string,
+): ChapterStatus {
+  const inScope = (id: string) => target === ALL || target === id;
+  const live =
+    newestFirst(
+      data.targets.flatMap(({ target_id }) => {
+        if (!inScope(target_id)) return [];
+        const latest = latestRecord(data, chapter.chapter_id, target_id);
+        return latest && latest.record_kind !== "unpublish" ? [latest] : [];
+      }),
+    )[0] ?? null;
+  const ready =
+    data.readiness.find(
+      (item) =>
+        item.chapter_id === chapter.chapter_id && inScope(item.target_id),
+    ) ?? null;
+  return {
+    stage: live ? "published" : ready ? "ready" : chapter.stage,
+    live,
+    ready,
+  };
+}
+
+// Đăng ở đích mà lần liền trước thời điểm đó là gỡ thì là đăng lại, và giữ liên hệ tới lần gỡ.
+export function nextRecordKind(
+  data: ProgressData,
+  chapterId: string,
+  targetId: string,
+  utcMs: number,
+): Pick<PublicationRecord, "record_kind" | "replaces_publication_id"> {
+  const latest = latestRecord(data, chapterId, targetId, utcMs);
+  return latest?.record_kind === "unpublish"
+    ? {
+        record_kind: "republish",
+        replaces_publication_id: latest.publication_id,
+      }
+    : { record_kind: "publish", replaces_publication_id: null };
+}
+
+export function versionNo(
+  chapter: ProgressChapter,
+  revisionId: string | null,
+): number | null {
+  return (
+    chapter.revisions.find((item) => item.revision_id === revisionId)
+      ?.version_no ?? null
+  );
+}
+
+// Bản của một lần đăng; lần gỡ lấy bản của lần bị gỡ.
+export function recordRevision(
+  data: ProgressData,
+  record: PublicationRecord,
+): string | null {
+  if (record.record_kind !== "unpublish") return record.revision_id;
+  return (
+    data.records.find(
+      (item) => item.publication_id === record.replaces_publication_id,
+    )?.revision_id ?? null
+  );
+}
+
+// Lọc theo Quyển và theo nhãn đang hiện của Chương.
+export function chapterMatches(
+  data: ProgressData,
+  chapter: ProgressChapter,
+  filter: ProgressFilter,
+): boolean {
+  if (
+    filter.volume !== ALL &&
+    filter.volume !== (chapter.volume_id ?? NO_VOLUME)
+  )
+    return false;
+  if (filter.stage === ALL) return true;
+  const { stage } = chapterStatus(data, chapter, filter.target);
+  return shownStage(stage, data.enabled_stages) === filter.stage;
+}
+
+export function stageCounts(
+  data: ProgressData,
+  target: string,
+): { stage: StageCode; count: number }[] {
+  const shown = data.chapters.map((chapter) =>
+    shownStage(chapterStatus(data, chapter, target).stage, data.enabled_stages),
+  );
+  return data.enabled_stages.map((stage) => ({
+    stage,
+    count: shown.filter((item) => item === stage).length,
+  }));
+}
+
+export const defaultTarget = (
+  targets: readonly PublishTarget[],
+): PublishTarget | undefined =>
+  targets.find((item) => item.is_default) ?? targets[0];
+
+const startOfDay = (date: Date): number =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+
+const twoDigits = (value: number): string => String(value).padStart(2, "0");
+
+// Ngày dạng 21/12/2026 theo múi giờ của máy.
+export function formatDay(ms: number): string {
+  const date = new Date(ms);
+  return `${twoDigits(date.getDate())}/${twoDigits(date.getMonth() + 1)}/${date.getFullYear()}`;
+}
+
+export type DayResult =
+  | { readonly kind: "ok"; readonly utc_ms: number }
+  | { readonly kind: "invalid" | "future" };
+
+// Hôm nay lấy giờ hiện tại, ngày đã qua lấy 12 giờ trưa để đổi múi giờ gần không lệch ngày.
+export function parseDay(text: string, now: Date): DayResult {
+  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text.trim());
+  if (!match) return { kind: "invalid" };
+  const [day, month, year] = match.slice(1).map(Number) as [
+    number,
+    number,
+    number,
+  ];
+  const date = new Date(year, month - 1, day, 12);
+  if (
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  )
+    return { kind: "invalid" };
+  const today = startOfDay(now);
+  if (startOfDay(date) > today) return { kind: "future" };
+  return {
+    kind: "ok",
+    utc_ms: startOfDay(date) === today ? now.getTime() : date.getTime(),
+  };
+}

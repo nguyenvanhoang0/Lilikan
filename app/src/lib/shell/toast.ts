@@ -5,6 +5,9 @@ export interface ToastRequest {
   readonly message: string;
   readonly onundo?: () => void;
   readonly onview?: () => void;
+  // Chạy đúng một lần khi thông báo tự ẩn, bị đóng hoặc bị thông báo khác thay, luôn sau `onundo` và `onview`
+  // (phiếu P-B73).
+  readonly onclose?: () => void;
 }
 
 let current: ToastRequest | null = null;
@@ -18,10 +21,20 @@ const subscribe = createSubscriber((update) => {
   };
 });
 
-// Thông báo mới thay thông báo cũ. Chép ra đối tượng mới để gọi lại cùng một yêu cầu vẫn tính lại thời gian.
-export function showToast(request: ToastRequest): void {
-  current = { ...request };
+// `Toast` đóng trước rồi mới chạy việc của nút, nên `onclose` đợi hết lượt xử lý đó.
+function closed(toast: ToastRequest): void {
+  if (toast.onclose) queueMicrotask(toast.onclose);
+}
+
+// Thông báo mới thay thông báo cũ. Chép ra đối tượng mới để gọi lại cùng một yêu cầu vẫn tính lại thời gian. Trả
+// về yêu cầu đã lưu để nơi gọi tự đóng bằng `dismissToast`.
+export function showToast(request: ToastRequest): ToastRequest {
+  const previous = current;
+  const toast = { ...request };
+  current = toast;
   notify();
+  if (previous) closed(previous);
+  return toast;
 }
 
 export function currentToast(): ToastRequest | null {
@@ -34,4 +47,5 @@ export function dismissToast(toast: ToastRequest): void {
   if (current !== toast) return;
   current = null;
   notify();
+  closed(toast);
 }

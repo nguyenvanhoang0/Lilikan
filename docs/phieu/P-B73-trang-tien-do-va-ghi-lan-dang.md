@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện (lối Tiến độ)
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): Hoàn tác là hoãn ghi vài giây. Sửa 23/12 (TL) theo mô phỏng #648, chủ dự án đồng ý 14:01: thứ tự và số lần gọi `onclose`, phạm vi của Đã đăng, Bổ sung bản, dữ liệu mẫu; nhận việc xác nhận Sẵn sàng đăng.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #648 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** Hope23232 (tự động II)
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #648 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232 (tự động II)
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
@@ -61,24 +61,24 @@ Tác giả mở Tiến độ của «Mùa gió chướng», thấy Chương nào
 
 ## Tiến độ
 
-- [ ] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
-- [ ] Màn và dữ liệu mẫu
-- [ ] Các tình huống, bàn phím, focus
-- [ ] Ảnh chụp, nợ hình, Bàn giao
+- [x] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
+- [x] Màn và dữ liệu mẫu
+- [x] Các tình huống, bàn phím, focus
+- [x] Ảnh chụp, nợ hình, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu; Hoàn tác trả nhãn và bỏ hàng vừa ghi.
-- [ ] Hàm gửi truyền vào: Hoàn tác trước 8 giây thì không gọi; hết 8 giây thì gọi một lần; rời trang ở giây thứ 3 thì gọi ngay một lần, chờ hết hạn vẫn một lần và Hoàn tác không còn tác dụng; ghi lần B khi A còn chờ thì A gửi ngay, đúng một lần.
-- [ ] Ngày tương lai: không lưu, báo tại ô.
-- [ ] Chương đăng, gỡ, đăng lại: ba hàng ở Lần đăng, Theo Chương ghi Đã đăng.
-- [ ] Hai lần đăng cùng Chương, hai đích: hiện tách nhau.
-- [ ] Bổ sung v1 cho lần chưa gắn bản: hàng hết «chưa gắn bản»; Hoàn tác thì trở lại.
-- [ ] Xác nhận rồi thu hồi Sẵn sàng đăng ở Theo Chương: nhãn và Kho sẵn sàng đổi theo; Hoàn tác trả lại.
-- [ ] Mỗi tình huống hiện đúng câu ghi ở mục Tình huống của Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
-- [ ] Ca đo hình học: 24 hàng một trang; hộp Ghi lần đăng rộng 560 px, không cuộn ở 900 px chiều cao, kể cả khi đang báo lỗi ngày; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
-- [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
-- [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
+- [x] Ca ở Mục tiêu; Hoàn tác trả nhãn và bỏ hàng vừa ghi.
+- [x] Hàm gửi truyền vào: Hoàn tác trước 8 giây thì không gọi; hết 8 giây thì gọi một lần; rời trang ở giây thứ 3 thì gọi ngay một lần, chờ hết hạn vẫn một lần và Hoàn tác không còn tác dụng; ghi lần B khi A còn chờ thì A gửi ngay, đúng một lần.
+- [x] Ngày tương lai: không lưu, báo tại ô.
+- [x] Chương đăng, gỡ, đăng lại: ba hàng ở Lần đăng, Theo Chương ghi Đã đăng.
+- [x] Hai lần đăng cùng Chương, hai đích: hiện tách nhau.
+- [x] Bổ sung v1 cho lần chưa gắn bản: hàng hết «chưa gắn bản»; Hoàn tác thì trở lại.
+- [x] Xác nhận rồi thu hồi Sẵn sàng đăng ở Theo Chương: nhãn và Kho sẵn sàng đổi theo; Hoàn tác trả lại.
+- [x] Mỗi tình huống hiện đúng câu ghi ở mục Tình huống của Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [x] Ca đo hình học: 24 hàng một trang; hộp Ghi lần đăng rộng 560 px, không cuộn ở 900 px chiều cao, kể cả khi đang báo lỗi ngày; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
+- [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
+- [x] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xem hình trên Windows.
 
@@ -87,3 +87,35 @@ Tác giả mở Tiến độ của «Mùa gió chướng», thấy Chương nào
 Lịch đăng, quản lý đích, edition; tự đăng lên trang ngoài; đổi nhãn ở trang Quyển ([P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md)). Nối lệnh thật (P-B49, dự kiến).
 
 ## Bàn giao
+
+- **Trạng thái:** đủ phạm vi, chờ duyệt vòng 1, PR #676. Đã đọc 9/9. Đọc thêm: `Toast.svelte`, `Dialog.svelte`, `Dropdown.svelte` (props), màn `wiki-usage` (khuôn), `m09_pub/records.rs` và `summary.rs` (quy tắc lần gần nhất, đăng lại).
+- **Đã làm:** `#/p/progress` trên dữ liệu mẫu; `showToast` có `onclose` và trả về yêu cầu đã lưu. Mọi việc ghi (lần đăng, bổ sung bản, xác nhận, thu hồi) đi qua một hàm gửi `onsend`, chỉ gọi khi thông báo đóng.
+- **Kiểm:** `progress.spec.js` 24 ca và ca `onclose` ở `feature-views.spec.js`, đều đỏ khi chưa đăng ký màn hoặc còn `toast.ts` cũ; `progress.test.js` 8 ca quy tắc. Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
+- **Còn mở cho P-B49 (dự kiến):** thay `sample.ts`, giữ props của `ProgressPage.svelte`. Lõi còn thiếu: ngày đăng do tác giả chọn và liên kết (`record_publication` lấy giờ hiện tại), đích không mặc định, ghi gỡ, ghi đăng lại; đổi nhầm sau khi hết Hoàn tác thì chưa có cách sửa. Đóng cửa sổ: màn gửi ở `pagehide`, cần chờ lệnh xong trước khi cửa sổ thật đóng. Lệnh lỗi khi gửi chưa có cách báo.
+- **Câu mới cần TL xem:** «Nhập ngày theo dạng ngày/tháng/năm, ví dụ 21/12/2026.», «Chương này chưa có bản đã lưu.», «Chưa có Chương nào sẵn sàng đăng.», «Chưa có lần đăng nào.», «Sẵn sàng cho đúng đích và bản đã chọn. Lần đăng thực tế cần bạn xác nhận.», «Đang ghi», bốn câu thông báo ở `progress.toast.*`.
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.
+
+**Chỗ lệch bản sao**
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Tab | Bốn, có Lịch đăng | Ba | Hợp đồng |
+| Ghi xong | Sang Lần đăng, mở hàng mới | Ở lại, hàng có dấu «Đang ghi» | Hợp đồng |
+| Hộp | 520 px, đường dẫn trên tiêu đề | 560 px, đường dẫn dưới tiêu đề | Cỡ và khung của `Dialog` chung |
+| Chọn Chương | Nhãn bên trái, điền sẵn Chương 13 | Nhãn trong nút, để trống khi mở từ đầu trang | `Dropdown` chung; tránh ghi nhầm Chương |
+| Nút «Ghi đã gỡ…», «Ghi đăng lại…» | Có | Không vẽ | Hợp đồng (Nâng cao) |
+| «Có bản cập nhật chờ đăng», nhãn Đã biên tập | Có | Không có; hiện «Xong nháp» | Hợp đồng |
+| Bộ lọc Nhãn | Sáu nhãn | Ba nhãn đang bật | 09 §2 «chỉ liệt kê nhãn đang dùng» |
+| «Mọi đích» | Tên lựa chọn | «Tất cả» | Chữ của Hợp đồng |
+| «Bổ sung bản» | Mở chi tiết rồi «Chọn bản đã lưu…» | Mở thẳng hộp | Hợp đồng |
+| Hàng ở Theo Chương | Một nút | Thêm ⋯ (cột nút 192 px, bản sao 150 px) | Hợp đồng |
+| Hàng Lần đăng | Ngày 16/12; lần chưa gắn bản không ghi ngày | Ngày đủ năm; ghi ngày ở dòng phụ | Danh sách qua nhiều năm |
+| Phân trang, đang tải, kho bận, kho bị giữ | «Trang 1 / 21», khung xương, thẻ trống | `Pagination`, `LoadingState`, `ViewStateNotice` | Thành phần chung, Hợp đồng |
+| Nút «Về Mùa gió chướng» | Nút chìm có mũi tên | Nút thường | `Button` chung chưa có kiểu chìm |
+
+**Câu hỏi cho TL**
+
+1. Ngày đã qua được lưu lúc 12 giờ trưa giờ máy, hôm nay lấy giờ hiện tại. Được không?
+2. Ghi lần đăng ở đích nào thì mẫu chỉ bỏ mốc Sẵn sàng đăng của đích đó. Lõi giữ một mốc cho mỗi Chương, nên đăng ở đích khác cũng thay mốc này. P-B49 theo bên nào?
+3. Ở Kho sẵn sàng và Lần đăng, bộ lọc Nhãn lọc theo nhãn hiện tại của Chương. Giữ, hay ẩn ở hai tab này?
+4. «Về Mùa gió chướng» và «Mở Truyện» về nơi đã mở màn. P-B49 nối sang trang Truyện chứ?

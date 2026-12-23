@@ -1,0 +1,199 @@
+// Nhãn của Chương, việc ghi và ngày đăng của màn Tiến độ (phiếu P-B73).
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  ALL,
+  applyAction,
+  chapterMatches,
+  chapterStatus,
+  formatDay,
+  nextRecordKind,
+  NO_FILTER,
+  NO_VOLUME,
+  parseDay,
+  recordRevision,
+  shownStage,
+  stageCounts,
+} from "./progress.ts";
+
+const chapter = {
+  chapter_id: "c",
+  chapter_no: 1,
+  title: "Cầu",
+  volume_id: null,
+  stage: "edited",
+  revisions: [{ revision_id: "r1", version_no: 1 }],
+};
+const record = (extra) => ({
+  publication_id: "p1",
+  chapter_id: "c",
+  target_id: "site",
+  language_tag: "vi",
+  record_kind: "publish",
+  replaces_publication_id: null,
+  published_utc_ms: 10,
+  published_link: null,
+  revision_id: "r1",
+  ...extra,
+});
+const ready = (extra) => ({
+  progress_id: "g1",
+  chapter_id: "c",
+  target_id: "site",
+  revision_id: "r1",
+  ...extra,
+});
+const data = (extra) => ({
+  story_title: "",
+  language_tag: "vi",
+  enabled_stages: ["draft_done", "ready", "published"],
+  volumes: [],
+  chapters: [chapter],
+  targets: [
+    { target_id: "site", name: "Trang", is_default: true },
+    { target_id: "mail", name: "Tin", is_default: false },
+  ],
+  readiness: [],
+  records: [],
+  ...extra,
+});
+const stage = (value, target = ALL) =>
+  chapterStatus(value, chapter, target).stage;
+
+test("a disabled label falls back to the nearest enabled one on its axis", () => {
+  const enabled = ["draft_done", "ready", "published"];
+  assert.equal(shownStage("edited", enabled), "draft_done");
+  assert.equal(shownStage("published", ["draft_done"]), "draft_done");
+  assert.equal(shownStage("ready", enabled), "ready");
+  assert.equal(shownStage("writing", enabled), null);
+  assert.equal(shownStage("writing", ["planned"]), "planned");
+  assert.equal(shownStage("draft_done", ["writing", "ready"]), null);
+});
+
+test("the latest event at each target decides Published", () => {
+  const removed = record({
+    publication_id: "p2",
+    record_kind: "unpublish",
+    published_utc_ms: 20,
+  });
+  assert.equal(stage(data()), "edited");
+  assert.equal(stage(data({ records: [record()] })), "published");
+  // Lần gỡ mới hơn thắng dù được ghi trước.
+  assert.equal(stage(data({ records: [removed, record()] })), "edited");
+  const again = record({ publication_id: "p3", published_utc_ms: 20 });
+  // Cùng thời điểm thì lần ghi sau thắng.
+  assert.equal(
+    stage(data({ records: [record(), removed, again] })),
+    "published",
+  );
+  assert.equal(stage(data({ records: [record(), again, removed] })), "edited");
+});
+
+test("targets are judged apart and other languages do not count", () => {
+  const mail = record({ publication_id: "p2", target_id: "mail" });
+  const gone = record({
+    publication_id: "p3",
+    record_kind: "unpublish",
+    published_utc_ms: 20,
+  });
+  const both = data({ records: [record(), mail, gone] });
+  assert.equal(stage(both), "published");
+  assert.equal(stage(both, "site"), "edited");
+  assert.equal(stage(both, "mail"), "published");
+  const english = record({ language_tag: "en", published_utc_ms: 30 });
+  assert.equal(stage(data({ records: [english] })), "edited");
+});
+
+test("ready belongs to one target and yields to Published", () => {
+  const waiting = data({ readiness: [ready()] });
+  assert.equal(stage(waiting), "ready");
+  assert.equal(stage(waiting, "mail"), "edited");
+  const mail = record({ target_id: "mail" });
+  const other = applyAction(waiting, { kind: "record", record: mail });
+  assert.equal(other.readiness.length, 1);
+  assert.equal(stage(other), "published");
+  assert.equal(stage(other, "site"), "ready");
+  const same = applyAction(waiting, { kind: "record", record: record() });
+  assert.deepEqual(same.readiness, []);
+});
+
+test("applying an action twice changes nothing more", () => {
+  const start = data({
+    readiness: [ready()],
+    records: [record({ revision_id: null })],
+  });
+  const actions = [
+    { kind: "record", record: record({ publication_id: "p9" }) },
+    {
+      kind: "bind",
+      chapter_id: "c",
+      publication_id: "p1",
+      revision_id: "r1",
+    },
+    { kind: "confirm", readiness: ready({ progress_id: "g2" }) },
+    { kind: "revoke", chapter_id: "c", progress_id: "g1" },
+  ];
+  for (const action of actions) {
+    const once = applyAction(start, action);
+    assert.notDeepEqual(once, start, action.kind);
+    assert.deepEqual(applyAction(once, action), once, action.kind);
+  }
+  assert.equal(applyAction(start, actions[2]).readiness.length, 1);
+});
+
+test("publishing after a removal is a republish linked to it", () => {
+  assert.equal(nextRecordKind(data(), "c", "site", 30).record_kind, "publish");
+  const gone = record({
+    publication_id: "p2",
+    record_kind: "unpublish",
+    published_utc_ms: 20,
+    replaces_publication_id: "p1",
+    revision_id: null,
+  });
+  const removed = data({ records: [record(), gone] });
+  assert.deepEqual(nextRecordKind(removed, "c", "site", 30), {
+    record_kind: "republish",
+    replaces_publication_id: "p2",
+  });
+  assert.equal(nextRecordKind(removed, "c", "mail", 30).record_kind, "publish");
+  assert.equal(recordRevision(removed, gone), "r1");
+  // Ghi bù một lần trước khi gỡ: không phải đăng lại, không đổi nhãn, không làm mất mốc sẵn sàng.
+  assert.equal(nextRecordKind(removed, "c", "site", 15).record_kind, "publish");
+  const late = applyAction(
+    { ...removed, readiness: [ready()] },
+    {
+      kind: "record",
+      record: record({ publication_id: "p3", published_utc_ms: 15 }),
+    },
+  );
+  assert.equal(stage(late, "site"), "ready");
+});
+
+test("filters use the label on screen", () => {
+  const value = data({ readiness: [ready()] });
+  const match = (extra) =>
+    chapterMatches(value, chapter, { ...NO_FILTER, ...extra });
+  assert.ok(match({}));
+  assert.ok(match({ volume: NO_VOLUME }));
+  assert.ok(!match({ volume: "v1" }));
+  assert.ok(match({ stage: "ready" }));
+  assert.ok(match({ stage: "draft_done", target: "mail" }));
+  assert.deepEqual(
+    stageCounts(value, ALL).map(({ count }) => count),
+    [0, 1, 0],
+  );
+});
+
+test("dates are day first, real and never in the future", () => {
+  const now = new Date(2026, 11, 21, 9, 30);
+  assert.deepEqual(parseDay("21/12/2026", now), {
+    kind: "ok",
+    utc_ms: now.getTime(),
+  });
+  const past = parseDay(" 1/3/2026 ", now);
+  assert.equal(formatDay(past.utc_ms), "01/03/2026");
+  assert.equal(parseDay("22/12/2026", now).kind, "future");
+  assert.equal(parseDay("29/02/2028", now).kind, "future");
+  for (const text of ["", "31/02/2026", "2026-12-21", "21/13/2026", "21/12/26"])
+    assert.equal(parseDay(text, now).kind, "invalid", text);
+});
