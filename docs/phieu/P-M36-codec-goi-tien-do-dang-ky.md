@@ -71,6 +71,8 @@ Truyện A có đích đăng mặc định và hai lần đăng (một gắn rev
 
 Tên codec `m09_pub`, phiên bản codec 1. Không đổi lệnh, không migration.
 
+**Sao chép (P-A57)** · `pub_target` mang `owner_scope_id` bằng `story_id`, tham chiếu `scope`. Với con `pub_readiness`, khóa lý do là `pub_readiness` ở xem trước và trong `fields[0].reason_key` của lỗi `conflict.state` (trường `decisions`). `replaces_publication_id` khai qua `optional_reference_targets` với loại `pub_record`.
+
 **Chốt 21/12** (mô phỏng #500, chủ dự án đồng ý 09:03):
 
 - **Cha của bản ghi con:** `pub_editions`, `pub_readiness`, `pub_schedule`, `pub_records` khai `import_parent = ("target_id", "pub_target")`.
@@ -103,7 +105,7 @@ Thứ tự revision sau phục hồi ([P-A38](P-A38-thu-tu-revision-qua-goi.md) 
 
 - **Đã đọc** 12/12 mục bắt đầu, 5/5 tiếp tục, 6/6 sửa góp ý, 7/7 phiếu, 1/1 Rust và các quyết định trên #546. Đọc thêm Bảng ca, Hợp đồng, Điểm nối, mẫu PR để nghiệm thu. Tra bất biến và hợp đồng P-A57, bộ thử N1 copy_rules, P-A48 và M10 để đối chứng. Tra N1 `package/{snapshot,codecs,reader,reader/identity}.rs`, `import/{mod,parents,preview,reconcile,reconcile/children,apply,apply/modules}.rs`, `rebuild/payload.rs` và M1 package để kiểm dòng sổ, chủ, ánh xạ, thời điểm chặn và hậu kiểm. Tra check_phieu_doc.py để xác định nguồn bảng sinh.
 - **Đã xong** 17/17 ca. Chụp và phục hồi năm loại kể cả khi tắt. Kiểm Automatic, bảng lạ ngoài phạm vi, thứ tự chuỗi, vị trí revision. Nhập theo P-A48/54/55, giữ đúng một mặc định kể cả một đích không con, thiếu cả hai nguồn mặc định trả `io.unreadable`. Copy Doc giữ đúng revision lịch sử. P-A57 chặn Sao chép đích có mốc và Truyện chứa đích trước ghi, khóa `pub_readiness`. Đích khác vẫn sao chép được. B1 ánh xạ tiền nhiệm theo loại và ID, giữ đường nối cùng đích ở kho. Đích trống đi theo Truyện qua `owner_scope_id`.
-- **Kiểm** `cargo test --locked -p lilikan-core --lib probe_copy_` trước sửa đỏ 2/2 với `io.unreadable`. Sau sửa 36/36 bài codec đạt. Rust toàn workspace 2.027 đạt, 4 bỏ qua. Fmt, Clippy, SQLite, hợp đồng, mọi check_*.py và ba lệnh pnpm đạt.
+- **Kiểm** `cargo test --locked -p lilikan-core --lib probe_copy_` trước sửa đỏ 2/2 với `io.unreadable`. Sau sửa 36/36 bài codec đạt. Chạy toàn workspace bằng `cargo test --locked --no-fail-fast`. Fmt, Clippy, SQLite, hợp đồng, mọi check_*.py và ba lệnh pnpm đạt.
 - **Còn mở** CI, duyệt vòng 2. Dùng chung bộ thử M9/M10 thuộc đợt dọn TL. Ghi phụ thuộc bổ sung dưới dòng điều kiện để giữ nguyên README sinh tự động.
 - **Tiêu hao** 5 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 - **Câu hỏi cho chủ dự án** Không còn.
