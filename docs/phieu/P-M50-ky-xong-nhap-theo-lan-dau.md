@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** số `chapters` của mục tiêu theo kỳ ([P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md)), lệnh mốc ([P-B88](P-B88-lenh-xac-nhan-moc-tien-do.md)).
 - **Bản sửa của** Hợp đồng của P-M29, câu «lấy lần xác nhận `draft_done` chưa thu hồi sớm nhất rơi vào kỳ». Chủ dự án đồng ý 23/12 09:08.
 
-- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thường · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -63,7 +63,7 @@ MHT-04. Hàng do `confirm_progress` ghi; kho 500 Chương, mỗi Chương tới 
 ## Nghiệm thu
 
 - [x] Sáu ca của Bảng ca đạt; ca 1, 2 đỏ trước khi sửa. Ca 1–4 ghi mốc qua `confirm_progress`, `revoke_progress`, không chèn hàng tay.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #632, duyệt Đạt vòng 1, CI 5/5, gộp `867e93a` 23/12; ca thử thiếu `progress_id` sau khi gộp cùng #629, sửa ở #652)
 
 ## Không làm
 
@@ -77,4 +77,4 @@ MHT-04. Hàng do `confirm_progress` ghi; kho 500 Chương, mỗi Chương tới 
 - Còn mở — xem CI trên PR #632.
 - Tiêu hao — 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
 
-**Câu hỏi cho chủ dự án:** Nếu đồng hồ quay lại đúng mili giây cũ tạo vòng A → B → A, có cần quy ước chọn đầu chuỗi không? Hiện truy vấn dừng khi gặp lại cùng mốc, không đếm vòng không có đầu. Các lượt liền nhau cùng mili giây được gộp.
+**Câu hỏi cho chủ dự án:** đã trả lời trên PR 23/12 10:06: vòng không xác định được đầu thì không đếm, giữ nguyên các hàng; đồng hồ chạy lùi mà vẫn có đầu chuỗi thì đếm theo đầu chuỗi. Hai ca thử cho hai trường hợp này để phiếu dọn dẹp. Câu gốc: nếu đồng hồ quay lại đúng mili giây cũ tạo vòng A → B → A, có cần quy ước chọn đầu chuỗi không? Hiện truy vấn dừng khi gặp lại cùng mốc, không đếm vòng không có đầu. Các lượt liền nhau cùng mili giây được gộp.

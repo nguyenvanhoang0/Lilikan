@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B55](P-B55-lenh-tauri-tien-do.md) (cùng thêm `progress_id` vào `ConfirmProgress`), màn Tiến độ [P-B73](P-B73-trang-tien-do-va-ghi-lan-dang.md), phiếu nối lệnh thật P-B49 (dự kiến), `lenh_nen_v0.toml` (ba lệnh `lib_progress_*`, thêm 22/12); nhãn Chương ở [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md).
 - **Bản sửa của** Không có. Tách từ câu 2 của mô phỏng P-B55 ([#589](https://github.com/nguyenvanhoang0/Lilikan/pull/589)), chốt trên PR đó 22/12 20:25: 09 M9 cho tác giả xác nhận các mốc này ở màn Tiến độ, nhưng chưa có lệnh nào ghi.
 
-- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** linhLan22
+- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thường · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** — ([P-A31](P-A31-xac-nhan-va-thu-hoi-tien-do-chuong.md) đã gộp #319; mốc Tiến độ đã đi theo gói của N1 nên không chờ codec nào); **Mở khóa** P-B49 (dự kiến, cùng P-B55)
 
 ## Mục lục đọc
@@ -60,7 +60,7 @@ MHT-02, MHT-06 (gửi lại).
 - [x] Revision của Doc khác, ngôn ngữ không khớp Doc: lỗi đi nguyên mã và trường của lõi.
 - [x] Tắt `lib.pub`: ba lệnh vẫn chạy.
 - [x] Sao lưu rồi phục hồi qua adapter: hai mốc còn đủ.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #629, duyệt Đạt vòng 1, CI 5/5, gộp `2cd3ea7` 23/12)
 
 ## Không làm
 
@@ -71,6 +71,6 @@ Sẵn sàng đăng, lần đăng và tổng hợp ([P-B55](P-B55-lenh-tauri-tien
 - **Đã đọc** 12/12 mục bước + 6/6 mục phiếu, Rust 1/1, TypeScript 1/1. Ngoài mục lục đã đối chiếu SO_HUU, các dòng danh mục, khung Bàn giao và mẫu PR để kiểm phạm vi, hợp đồng và cách nộp. Đọc phần liên quan trong M9 (mod.rs, records.rs, summary.rs, tests.rs) để xác định phạm vi công tắc, đích và cách dựng ca. Dùng mẫu IPC ở tests.rs và tests/translation.rs để kiểm mở lại và phục hồi.
 - **Đã xong** Ba lệnh Tauri và kiểu sinh. N2 so yêu cầu với cả hàng đã thu hồi trước khi thay mốc. M9 kiểm công tắc của Quyển hoặc Truyện và dữ liệu đăng trong giao dịch ghi. Khi thu hồi, lõi tra loại mốc theo ID vì yêu cầu không gửi loại.
 - **Kiểm** 3 ca lõi và 4 ca IPC đỏ trên mã cũ, xanh sau sửa. Đã kiểm mở lại, sao lưu và phục hồi hai revision. Đạt fmt, Clippy, cargo test với 3 luồng (1.841 đạt, 4 bỏ qua), hai bộ kiểm đặc tả, mọi tools/check_*.py, pnpm check, lint, format:check và bộ thử Node.
-- **Còn mở** Xem CI trên [PR #629](https://github.com/nguyenvanhoang0/Lilikan/pull/629). Chưa đánh dấu ô cần CI xanh.
+- **Còn mở** Xem CI trên [PR #629](https://github.com/nguyenvanhoang0/Lilikan/pull/629). Hai mục Nên sửa của vòng 1 (tách ca có riêng `ready` gắn đích và riêng lần đăng; dời các lệnh lên trên khối thử) để phiếu dọn dẹp.
 - **Tiêu hao** Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo trong phiên. 1 phiên.
-- **Câu hỏi cho chủ dự án** Nhờ TL đồng bộ mô tả lib_progress_confirm và lib_progress_revoke trong lenh_nen_v0.toml theo bình luận PR. Đã áp dụng quyết định 23/12 cho phép hai mốc không đích có revision khi tắt lib.pub và không có dữ liệu đăng tương ứng.
+- **Câu hỏi cho chủ dự án** Đã xong ở #643: TL đồng bộ mô tả lib_progress_confirm và lib_progress_revoke trong lenh_nen_v0.toml theo bình luận PR. Đã áp dụng quyết định 23/12 cho phép hai mốc không đích có revision khi tắt lib.pub và không có dữ liệu đăng tương ứng.
