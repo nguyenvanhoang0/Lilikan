@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** trang Quyển, trang Truyện
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): nhãn Chương cần bản đã lưu.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
@@ -38,7 +38,7 @@
 - **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
 - **Hộp hai bước dùng chung** `MoveSteps.svelte`: bước 1 chọn nơi đến, bước 2 xem số đổi «trước → sau»; chỉ bước 2 ghi. Số mới tính bằng hàm thuần `renumber.ts`, đánh số theo Truyện như lõi.
 - **Dời…, Lên, Xuống** ở ⋯ của dòng; kéo thả hiện đường chèn, thả thì mở xem trước, thả ngoài đích không đổi gì.
-- **Nhãn Chương** là nút riêng trên dòng: chọn là áp, có Hoàn tác.
+- **Nhãn Chương** là nút riêng trên dòng: chọn là áp, có Hoàn tác. Bốn nhãn Xong nháp, Đã biên tập, Sẵn sàng đăng, Đã đăng gắn vào **bản đã lưu mới nhất** của bản chính; Chương chưa có bản lưu thì bốn nhãn này mờ, kèm lý do. Dự kiến, Đang viết luôn chọn được.
 - **Gom vào Quyển…:** đánh dấu nhiều Chương, chọn Quyển hoặc «+ Quyển mới…»; hoàn tác bỏ cả Quyển vừa tạo.
 - Chương đã đăng giữ số của bản đã đăng, xem trước nêu ở nhóm «Giữ».
 - Vị trí đổi khi hộp đang mở: dải cảnh báo, nút ghi mờ cho tới khi «Xem trước lại». Mở bằng `?case=moved`.
@@ -64,6 +64,7 @@
 
 - [ ] Ca ở Mục tiêu.
 - [ ] `renumber.ts`: dời đầu, giữa, cuối, qua Quyển trống, Chương ngoài Quyển; số luôn liền từ 1, thử bằng Node.
+- [ ] Chương chưa có bản lưu: chọn được Dự kiến, Đang viết; bốn nhãn kia mờ.
 - [ ] Lên ở dòng đầu và Xuống ở dòng cuối mờ đi.
 - [ ] Dời xong focus theo đúng Chương ở chỗ mới, hoặc về tiêu đề khối nếu Chương đã rời trang.
 - [ ] Dời chỉ bằng bàn phím làm được đủ mọi việc của kéo thả.
