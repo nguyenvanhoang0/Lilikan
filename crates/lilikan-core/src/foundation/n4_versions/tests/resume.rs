@@ -121,7 +121,7 @@ fn choosing_main_retargets_doc_and_only_the_matching_space() {
     assert_eq!(count_event(&vault, "doc.main_changed", req.op_id.0), 1);
 }
 
-fn inherited_branch(vault: &Vault, target: DocTarget, main: Uuid, working: Uuid) -> DocTarget {
+pub(super) fn inherited_branch(vault: &Vault, target: DocTarget, main: Uuid, working: Uuid) -> DocTarget {
     let branch = ContextId(Uuid::new_v4());
     vault.write(DbFile::Workspace, |tx| {
         let parent = target.context_id.to_bytes();

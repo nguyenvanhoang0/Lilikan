@@ -56,12 +56,16 @@ Chương 1 có bản chính v1 do tác giả chọn tay. Tối qua tác giả vi
 | 9 | Bản chính tự động, điểm ở phiên bản vừa tạo chưa có chữ mới | phiên bản đó; bản chính tự động không đổi |
 | 10 | Đặt v1 làm bản chính khi đang ở v2 | điểm sang v1, như nay |
 | 11 | Khung khác vừa lưu vào v2 sau khi mở | lưu với revision cũ: `conflict.stale` |
+| 12 | Điểm không gian ở v2, đóng Doc sau khi đọc v1 tạo điểm Doc ở v1 | Lấy điểm và Viết tiếp cùng mở v2, cùng revision và neo |
 
 ## Phạm vi sửa
 
 `crates/lilikan-core/src/foundation/n3_editor/` (`resume.rs`, `mod.rs`), hàm đọc tip của `n4_versions/`, bộ thử hai phần; `src-tauri/src/editor.rs` và kiểu TS sinh lại; đoạn quyết định 06–07/12 ở `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md`. Không migration: `local_resume_points` đã có `version_id`. Thêm trường làm vỡ mọi chỗ dựng `EdDocOpenReq` bằng tay (khoảng 29 tệp thử ở `n1_vault`, `n2_library`, `n5_search`, `m02_wiki`, `m04_tl`, `m09_pub`, `m10_tr` và `tests/`) cùng `StudioPage.svelte`, `sample-commands.ts`, `writing-session.test.js`: được sửa, **chỉ điền giá trị mặc định**, không đổi ca.
 
 ## Hợp đồng
+
+- Theo xác nhận #689, lấy điểm và mở Viết tiếp dùng chung cách chọn. Ưu tiên điểm không gian cùng Doc và nhánh, nếu không dùng điểm Doc. Chỉ xét điểm đã chọn, kể cả khi dự phòng qua khung chính. Giữ lý do mất Doc cũ, báo dự phòng phiên bản của Doc thực mở.
+- Studio gửi `continue_writing: current.resume !== null` khi khởi động, mở từ mục lục hay tìm kiếm gửi `false`.
 
 - `EdDocOpenReq` thêm `continue_writing: bool`, mặc định `false` (`#[serde(default)]`). `true` thì đi lối Viết tiếp và cần `workspace_key`, thiếu thì `input.invalid` ở `workspace_key`. Studio chỉ gửi `true` khi vào từ Viết tiếp.
 - `EdResumeGetRes`, `EdDocOpenRes` thêm `fallback` (trống khi mở đúng chỗ): `nearest_paragraph`, `document_start`, `main_version`; và `lost_version_id` khi là `main_version`, cả khi phiên bản ở Lưu trữ lẫn khi đã mất. `EdResumeGetRes.reason` khi đó là `notfound.archived` hoặc `notfound.object` để phân biệt, `point_source` vẫn `saved_point` vì Doc còn; sửa chú thích của `reason` theo nghĩa mới. `nearest_paragraph` đặt con trỏ ở đầu đoạn (`offset = 0`). `resume_relocated` giữ nghĩa cũ.
@@ -74,7 +78,7 @@ MHT-02, MHT-05, MHT-06, MHT-12. Doc tới 5.000 đoạn, 60 phiên bản. Ngoài
 
 ## Tiến độ
 
-- [ ] Kế hoạch: bất biến, ca đỏ
+- [x] Kế hoạch: bất biến, ca đỏ
 - [ ] Chọn đích và dò đoạn
 - [ ] Lưu vào phiên bản của điểm, adapter, Bàn giao
 

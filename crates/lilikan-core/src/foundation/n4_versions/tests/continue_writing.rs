@@ -1,0 +1,158 @@
+// Nghiệm thu P-A61: mở, dò lại neo và lưu đúng tip.
+use super::*;
+use crate::foundation::n3_editor::{EdDocOpenReq,EdDocSaveReq,EdResumeGetReq,EdResumeSetReq,ResumePoint,ResumeScope,SaveKind};
+use serde_json::{json,Value};
+
+const KEY:&str="main";
+fn remember(e:&Editor, scope:ResumeScope,p:&ResumePoint) -> Result<(),AppError>{
+ e.ed_resume_set(EdResumeSetReq{op_id:OpId::new(),workspace_key:KEY.into(),scope,point:p.clone()}).map(|_|())
+}
+fn get(e:&Editor,t:DocTarget,space:bool)->crate::foundation::n3_editor::EdResumeGetRes{
+ e.ed_resume_get(EdResumeGetReq{workspace_key:KEY.into(),scope:if space{ResumeScope::Space}else{ResumeScope::Doc(t)}}).unwrap()
+}
+fn open(e:&Editor,t:DocTarget,resume:bool)->crate::foundation::n3_editor::EdDocOpenRes{
+ let req=EdDocOpenReq{target:t,pane_id:PANE.into(),workspace_key:Some(KEY.into()),is_main_pane:true};
+ let mut input=json!(req);
+ input["continue_writing"]=json!(resume);
+ e.ed_doc_open(serde_json::from_value(input).unwrap()).unwrap()
+}
+struct Fixture{
+ dir:TestDirectory,t:DocTarget,main:ResumePoint,p:ResumePoint,body:Value
+}
+impl Fixture{
+ fn new(auto:bool)->Self{
+ let dir=TestDirectory::new();let v=dir.open();let e=Editor::new(dir.open());let t=doc(&e,context(&v));
+ let mut body=opened(&e,t).content;
+ let mut block=body["content"][0].clone();
+ body["content"]=Value::Array((1..=5).map(|i|{
+ block["attrs"]["id"]=json!(Uuid::new_v4());
+ block["content"]=json!([{"type":"text","text":format!("line {i}")}]);block.clone()
+ }).collect());
+ let r=save_content(&e,t,body.clone(),SaveKind::Auto);
+ let id=opened(&e,t).version_id;
+ if !auto{ver_set_main(&v,main_req(&e,t,Some(id)),2).unwrap();}
+ let main=ResumePoint{target:t,version_id:id,revision_id:r,caret:None,scroll_ratio:None};
+ let copy=ver_create(&v,create_req(&e,t),3).unwrap();
+ let rev=if auto{copy.revision_id}else{body["content"][3]["content"][0]["text"]=json!("new text");save_content(&e,t,body.clone(),SaveKind::Auto)};
+ let p=ResumePoint{version_id:copy.version_id,revision_id:rev,caret:Some(json!({"paragraph_id":body["content"][3]["attrs"]["id"],"offset":2})),..main.clone()};
+ remember(&e,ResumeScope::Space,&p).unwrap();
+ Self{dir,t,main,p,body}
+ }
+ fn head_to_main(&self){
+ self.dir.open().write(DbFile::Workspace,|tx|{tx.execute("UPDATE doc_heads SET working_revision_id=?1 WHERE doc_id=?2",params![self.main.revision_id.as_bytes(),self.t.doc_id.to_bytes()])?;Ok(())}).unwrap()
+ }
+ fn check(&self,e:&Editor,expected:&ResumePoint,fallback:Option<&str>){
+ let opened=open(e,self.t,true);
+ for space in [true,false]{
+ let got=get(e,self.t,space);
+ assert_eq!(got.point.as_ref(),Some(expected));
+ assert_eq!(json!(got)["fallback"],json!(fallback));
+ assert_eq!(got.resume_relocated,opened.resume_relocated);
+ }
+ assert_eq!(opened.resume.as_ref(),Some(expected));
+ assert_eq!(opened.revision_id,expected.revision_id);
+ assert_eq!(opened.version_id,expected.version_id);
+ assert_eq!(json!(opened)["fallback"],json!(fallback));
+ }
+ fn save(&self,e:&Editor,op_id:OpId,rev:Uuid,end:bool)->Result<Uuid,AppError>{
+ let mut content=self.body.clone();
+ if !end{content["content"][0]["content"][0]["text"]=json!("changed");}
+ e.ed_doc_save(EdDocSaveReq{op_id,target:self.t,pane_id:PANE.into(),edit_token:e.acquire_edit_rights(self.t,PANE).unwrap(),expected_rev:rev,save_kind:if end{SaveKind::SessionEnd}else{SaveKind::Auto},content}).map(|s|s.revision_id)
+ }
+}
+#[test]
+fn reopen_manual_and_retry(){
+ let f=Fixture::new(false);f.head_to_main();let e=Editor::new(f.dir.open());
+ f.check(&e,&f.p,None);
+ assert_eq!(open(&e,f.t,true).content,f.body);
+ let op=OpId::new();let saved=f.save(&e,op,f.p.revision_id,false).unwrap();
+ assert_eq!(f.save(&e,op,f.p.revision_id,false).unwrap(),saved);
+ assert_eq!(opened(&e,f.t).version_id,f.p.version_id);
+ assert_eq!(history(&f.dir.open(),f.t).main_version_id,f.main.version_id);
+}
+#[test]
+fn non_working_tip_session_end(){
+ let f=Fixture::new(false);f.head_to_main();let e=Editor::new(f.dir.open());
+ f.save(&e,OpId::new(),f.p.revision_id,true).unwrap();
+ assert_eq!(opened(&e,f.t).revision_id,f.main.revision_id);
+ assert_eq!(history(&f.dir.open(),f.t).main_version_id,f.main.version_id);
+ f.save(&e,OpId::new(),f.p.revision_id,false).unwrap();
+}
+#[test]
+fn space_beats_doc(){
+ let f=Fixture::new(false);let e=Editor::new(f.dir.open());
+ assert_eq!(open(&e,f.t,false).version_id,f.main.version_id);
+ remember(&e,ResumeScope::Doc(f.t),&f.main).unwrap();
+ f.check(&e,&f.p,None);
+}
+#[test]
+fn automatic_copy(){
+ let f=Fixture::new(true);let e=Editor::new(f.dir.open());
+ for _ in 0..2{f.check(&e,&f.p,None);}
+ assert_eq!(history(&f.dir.open(),f.t).main_version_id,f.main.version_id);
+ f.save(&e,OpId::new(),f.p.revision_id,false).unwrap();
+ assert_eq!(history(&f.dir.open(),f.t).main_version_id,f.p.version_id);
+}
+fn moved(remove:usize,purge:bool){
+ let f=Fixture::new(false);let e=Editor::new(f.dir.open());
+ let mut body=f.body.clone();
+ body["content"][4]["content"][0]["text"]=json!("last");
+ if remove>0{body["content"].as_array_mut().unwrap().drain(4-remove..4);}
+ let tip=save_content(&e,f.t,body,SaveKind::Auto);
+ if purge{
+ f.dir.open().write(DbFile::Workspace,|tx|{assert_eq!(tx.execute("DELETE FROM doc_revisions WHERE revision_id=?1",[f.p.revision_id.as_bytes()])?,1);Ok(())}).unwrap();
+ assert!(remember(&e,ResumeScope::Space,&f.p).is_err());
+ }
+ let (caret,why)=if remove==0{(f.p.caret.clone(),None)}else if purge{(None,Some("document_start"))}else{
+ let index=if remove==1{2}else{4};
+ (Some(json!({"paragraph_id":f.body["content"][index]["attrs"]["id"],"offset":0})),Some("nearest_paragraph"))};
+ let expected=ResumePoint{revision_id:tip,caret,..f.p.clone()};
+ if !purge{
+ // Mở thường cũng phải dò hàng xóm trên bản chính.
+ let main=opened(&e,f.t).version_id;
+ ver_set_main(&f.dir.open(),main_req(&e,f.t,Some(main)),5).unwrap();
+ remember(&e,ResumeScope::Space,&f.p).unwrap();
+ assert_eq!(open(&e,f.t,false).resume.as_ref(),Some(&expected));
+ }
+ f.check(&e,&expected,why);
+}
+#[test] fn purged_keeps_id(){moved(0,true)}
+#[test] fn previous(){moved(1,false)}
+#[test] fn next(){moved(4,false)}
+#[test] fn purged_missing(){moved(1,true)}
+#[test] fn archived_version(){lost_version(true)}
+#[test] fn missing_version(){lost_version(false)}
+fn lost_version(archived:bool){
+ let f=Fixture::new(false);f.head_to_main();let e=Editor::new(f.dir.open());
+ f.dir.open().write(DbFile::Workspace,|tx|{
+ use crate::foundation::n1_vault::archive::{ArchiveOperation,archive};
+ if archived{return archive(tx,&ArchiveOperation{op_id:OpId::new(),root_object_id:f.p.version_id,reason:None,now:4},&[]);}
+ let sql="DELETE FROM doc_version_tips WHERE version_id=?1";
+ assert_eq!(tx.execute(sql,[f.p.version_id.as_bytes()])?,1);Ok(())}).unwrap();
+ assert!(remember(&e,ResumeScope::Space,&f.p).is_err());
+ assert_eq!(f.save(&e,OpId::new(),f.p.revision_id,false).unwrap_err().code,"conflict.stale");
+ let got=get(&e,f.t,true);
+ assert_eq!(got.reason.as_ref().map(|r|r.code.as_str()),Some(if archived{"notfound.archived"}else{"notfound.object"}));
+ f.check(&e,&f.main,Some("main_version"));
+ for result in [json!(got),json!(open(&e,f.t,true))]{assert_eq!(result["lost_version_id"],json!(f.p.version_id));}
+}
+
+// Hồi quy, xanh trên mã cũ (2, 7, 11). Ca 8 và 10 ở bộ thử điểm và đổi bản chính.
+#[test]
+fn ordinary_missing_and_concurrent_save(){
+ let f=Fixture::new(false);let v=f.dir.open();let e=Editor::new(f.dir.open());
+ assert_eq!(open(&e,f.t,false).version_id,f.main.version_id);
+ v.write(DbFile::Workspace,|tx|{tx.execute("DELETE FROM local_resume_points",[])?;Ok(())}).unwrap();
+ let result=get(&e,f.t,false);
+ assert_eq!(result.point,Some(f.main.clone()));assert!(result.reason.is_none());
+ let before=opened(&e,f.t);
+ let other=Editor::new(f.dir.open());
+ let mut changed=before.content;
+ changed["content"][0]["content"][0]["text"]=json!("other");
+ other.ed_doc_save(EdDocSaveReq{op_id:OpId::new(),target:f.t,pane_id:"other".into(),edit_token:other.acquire_edit_rights(f.t,"other").unwrap(),expected_rev:before.revision_id,save_kind:SaveKind::Auto,content:changed}).unwrap();
+ assert_eq!(f.save(&e,OpId::new(),before.revision_id,false).unwrap_err().code,"conflict.stale");
+ let branch=super::resume::inherited_branch(&v,f.t,f.main.version_id,opened(&e,f.t).revision_id);
+ let branch_editor=Editor::new(f.dir.open());
+ let foreign=write_text(&branch_editor,branch,"branch");
+ assert_eq!(f.save(&e,OpId::new(),foreign,false).unwrap_err().code,"conflict.stale");
+}
