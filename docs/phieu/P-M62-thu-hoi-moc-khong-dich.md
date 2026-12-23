@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `lib_progress_revoke` ([P-B88](P-B88-lenh-xac-nhan-moc-tien-do.md)); [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md), [P-B73](P-B73-trang-tien-do-va-ghi-lan-dang.md) khi nối lệnh.
 - **Bản sửa của** Không có. Báo cáo định kì 23/12 09:30 mục 1 và 11:30 mục 5; chủ dự án đồng ý mở phiếu 23/12 14:01.
 
-- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-B88](P-B88-lenh-xac-nhan-moc-tien-do.md) đã gộp 23/12 #629); **Mở khóa** —
 
 ## Mục lục đọc
