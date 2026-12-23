@@ -284,3 +284,40 @@ mod tests {
         app.state::<AppState>().close_vault();
     }
 }
+
+use lilikan_core::{
+    foundation::n2_library::{
+        LibProgressConfirmReq, LibProgressConfirmRes, LibProgressGetReq, LibProgressGetRes,
+        LibProgressRevokeReq, LibProgressRevokeRes,
+    },
+    modules::m09_pub,
+};
+
+#[tauri::command]
+pub(crate) fn lib_progress_get(
+    state: State<'_, AppState>,
+    req: LibProgressGetReq,
+) -> Result<LibProgressGetRes, AppError> {
+    n2_library::lib_progress_get(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn lib_progress_confirm(
+    state: State<'_, AppState>,
+    req: LibProgressConfirmReq,
+) -> Result<LibProgressConfirmRes, AppError> {
+    let session = state.session()?;
+    let now = utc_now_ms()?;
+    match req.stage_code.as_str() {
+        "ready" | "published" => m09_pub::confirm_untargeted(&session.vault, req, now),
+        _ => n2_library::lib_progress_confirm(&session.vault, req, now),
+    }
+}
+
+#[tauri::command]
+pub(crate) fn lib_progress_revoke(
+    state: State<'_, AppState>,
+    req: LibProgressRevokeReq,
+) -> Result<LibProgressRevokeRes, AppError> {
+    m09_pub::lib_progress_revoke(&state.session()?.vault, req, utc_now_ms()?)
+}

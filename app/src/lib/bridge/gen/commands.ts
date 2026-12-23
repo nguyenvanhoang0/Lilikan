@@ -70,6 +70,12 @@ import type { LibDraftListReq } from "../../types/gen/LibDraftListReq";
 import type { LibDraftListRes } from "../../types/gen/LibDraftListRes";
 import type { LibDraftToChapterReq } from "../../types/gen/LibDraftToChapterReq";
 import type { LibDraftToChapterRes } from "../../types/gen/LibDraftToChapterRes";
+import type { LibProgressConfirmReq } from "../../types/gen/LibProgressConfirmReq";
+import type { LibProgressConfirmRes } from "../../types/gen/LibProgressConfirmRes";
+import type { LibProgressGetReq } from "../../types/gen/LibProgressGetReq";
+import type { LibProgressGetRes } from "../../types/gen/LibProgressGetRes";
+import type { LibProgressRevokeReq } from "../../types/gen/LibProgressRevokeReq";
+import type { LibProgressRevokeRes } from "../../types/gen/LibProgressRevokeRes";
 import type { LibShelfListReq } from "../../types/gen/LibShelfListReq";
 import type { LibShelfListRes } from "../../types/gen/LibShelfListRes";
 import type { LibStoryCreateReq } from "../../types/gen/LibStoryCreateReq";
@@ -191,12 +197,6 @@ type LibImageListReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageListRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageReadReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageReadRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibProgressConfirmReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibProgressConfirmRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibProgressGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibProgressGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibProgressRevokeReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibProgressRevokeRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewListReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewListRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewResolveReq = unknown; // Chờ ts-rs sinh kiểu.

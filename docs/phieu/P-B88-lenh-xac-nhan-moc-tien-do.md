@@ -44,22 +44,22 @@ MHT-02, MHT-06 (gửi lại).
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Hàm lệnh ở lõi, kiểu TS sinh
-- [ ] Ba lệnh ở adapter
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Hàm lệnh ở lõi, kiểu TS sinh
+- [x] Ba lệnh ở adapter
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu chạy qua lệnh, đọc lại sau khi mở lại kho.
-- [ ] Gửi lại theo ví dụ ở Hợp đồng; gửi lại cùng `op_id` với revision khác: `conflict.state`.
-- [ ] `lib.pub` bật: xác nhận `ready`, `published` và thu hồi hai mốc đó đều `input.invalid` đúng trường, không ghi.
-- [ ] `lib.pub` tắt: đặt `ready` ở r7 rồi `published` ở r7, thu hồi `published`; bật lại: `ready` còn, kho Chương của M9 không đếm nó.
-- [ ] `lib.pub` tắt, có từ trước `ready` gắn đích và một lần đăng: đặt, thu hồi `ready`, `published` đều `conflict.state`, mốc cũ còn nguyên.
-- [ ] Xác nhận «Xong nháp» r5 rồi r7: `lib_progress_get` chỉ có r7; hai hàng nối nhau bằng cùng một mốc thời gian (đầu vào của [P-M50](P-M50-ky-xong-nhap-theo-lan-dau.md)).
-- [ ] Revision của Doc khác, ngôn ngữ không khớp Doc: lỗi đi nguyên mã và trường của lõi.
-- [ ] Tắt `lib.pub`: ba lệnh vẫn chạy.
-- [ ] Sao lưu rồi phục hồi qua adapter: hai mốc còn đủ.
+- [x] Ca ở Mục tiêu chạy qua lệnh, đọc lại sau khi mở lại kho.
+- [x] Gửi lại theo ví dụ ở Hợp đồng; gửi lại cùng `op_id` với revision khác: `conflict.state`.
+- [x] `lib.pub` bật: xác nhận `ready`, `published` và thu hồi hai mốc đó đều `input.invalid` đúng trường, không ghi.
+- [x] `lib.pub` tắt: đặt `ready` ở r7 rồi `published` ở r7, thu hồi `published`; bật lại: `ready` còn, kho Chương của M9 không đếm nó.
+- [x] `lib.pub` tắt, có từ trước `ready` gắn đích và một lần đăng: đặt, thu hồi `ready`, `published` đều `conflict.state`, mốc cũ còn nguyên.
+- [x] Xác nhận «Xong nháp» r5 rồi r7: `lib_progress_get` chỉ có r7; hai hàng nối nhau bằng cùng một mốc thời gian (đầu vào của [P-M50](P-M50-ky-xong-nhap-theo-lan-dau.md)).
+- [x] Revision của Doc khác, ngôn ngữ không khớp Doc: lỗi đi nguyên mã và trường của lõi.
+- [x] Tắt `lib.pub`: ba lệnh vẫn chạy.
+- [x] Sao lưu rồi phục hồi qua adapter: hai mốc còn đủ.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

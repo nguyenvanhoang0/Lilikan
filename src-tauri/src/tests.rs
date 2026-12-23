@@ -25,6 +25,7 @@ use crate::{register_commands, state::AppState};
 mod recovery;
 
 // Nối bộ ghi phiên và trạng thái khung qua adapter (P-B12).
+mod b88;
 mod journal;
 mod journey;
 mod translation;
