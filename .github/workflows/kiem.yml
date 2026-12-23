@@ -155,11 +155,6 @@ jobs:
         if: ${{ !cancelled() && steps.pv.outputs.ma == 'true' }}
         run: python tools/test_bundled_sqlite.py
 
-
-      - name: Đối chứng tạm P-C22 trên cùng commit
-        if: runner.os == 'Windows' && steps.pv.outputs.ma == 'true'
-        run: cargo test --no-fail-fast
-
   tauri:
     name: Tauri (windows-latest)
     runs-on: windows-latest
