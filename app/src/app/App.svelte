@@ -29,6 +29,7 @@
   import type { AppError } from "../lib/types/gen/AppError";
   import type { DocTarget } from "../lib/types/gen/DocTarget";
   import type { StoryId } from "../lib/types/gen/StoryId";
+  import type { VaultBackupTrigger } from "../lib/types/gen/VaultBackupTrigger";
   import type { VaultLastGetRes } from "../lib/types/gen/VaultLastGetRes";
   import type { VaultOpenReq } from "../lib/types/gen/VaultOpenReq";
   import type { VolumeId } from "../lib/types/gen/VolumeId";
@@ -141,6 +142,47 @@
     if (notice === "forced_close") markIncidentShown(notice);
     notice = null;
   }
+  // Đã rời Studio mà chưa báo: Cài đặt và Tìm kiếm chỉ là chỗ ghé (P-B61, bất biến 2).
+  let awayFromStudio = false;
+  // Đã báo kho dùng được trong lượt mở kho này.
+  let openingReported = false;
+  // Lượt báo sau cùng; kết quả của lượt cũ hay của kho trước thì bỏ.
+  let backupReport = 0;
+  let noDestination = $state(false);
+  let backupNoticeHidden = $state(false);
+  let gateHasDestination = $state(false);
+
+  // Chỉ báo thời điểm, adapter tự chọn phạm vi. Lỗi không hiện ở đây: thẻ sao lưu của Cài đặt nói thay.
+  function reportBackup(trigger: VaultBackupTrigger) {
+    const report = ++backupReport;
+    commands
+      .vaultBackupAuto({ op_id: newOpId(), trigger })
+      .then(({ no_destination }) => {
+        if (report === backupReport) noDestination = no_destination;
+      })
+      .catch(() => undefined);
+  }
+
+  // Kho dùng được: Kệ đã hiện hoặc trình soạn đã nhận chữ. Khi chưa có nơi lưu thì mỗi lần Kệ hiện lại hỏi lại,
+  // để dòng nhắc theo kịp nơi lưu vừa chọn.
+  function vaultUsable() {
+    if (openingReported && !noDestination) return;
+    openingReported = true;
+    reportBackup("opened");
+  }
+
+  async function readGateDestination(): Promise<boolean> {
+    try {
+      const res = await settingsBackup?.commands.cfgLocalGet({
+        key: "backup.destination",
+        target: null,
+      });
+      return res !== undefined && res.value !== "";
+    } catch {
+      return false;
+    }
+  }
+
   // Tuyến đích đang chờ cổng kết phiên: rời Studio chỉ sau khi phiên cũ chốt xong (17 §5.2).
   let leavingTo: Route | null = null;
   // Tăng mỗi lần đổi tuyến, để Studio dựng lại kể cả khi quay về đúng Doc vừa rời.
@@ -299,16 +341,13 @@
 
   function libraryReady() {
     void tick().then(() => {
-      if (
-        phase !== "ready" ||
-        route.page !== "library" ||
-        startupScreens.includes("library")
-      ) {
-        return;
+      if (phase !== "ready" || route.page !== "library") return;
+      if (!startupScreens.includes("library")) {
+        observeStartupScreen("library");
+        if (isStartupLibrary(startupScreens))
+          markReady(commands, "library_ready");
       }
-      observeStartupScreen("library");
-      if (isStartupLibrary(startupScreens))
-        markReady(commands, "library_ready");
+      vaultUsable();
     });
   }
 
@@ -353,6 +392,16 @@
               opener.page === "feature"
             ? t("settings.page.return_previous")
             : t("settings.page.return_library");
+    }
+    if (route.page === "studio") awayFromStudio = true;
+    if (next.page === "studio") awayFromStudio = false;
+    else if (
+      awayFromStudio &&
+      next.page !== "settings" &&
+      next.page !== "search"
+    ) {
+      awayFromStudio = false;
+      reportBackup("left_studio");
     }
     // Dải 2d thuộc đích mở đầu. Chỉ kết thúc khi tuyến mới thật sự được nhận.
     if (
@@ -506,12 +555,21 @@
         return;
       }
       workspaceOpened = true;
-      vaultFolder = opened.vault_status.vault_folder;
       vaultReadOnly = opened.vault_status.read_only;
       folderAvailable =
         opened.vault_status.folder_exists &&
         opened.vault_status.folder_state !== "missing";
+      // Phiên kho mới: bỏ lượt báo và dòng nhắc của kho trước.
+      backupReport += 1;
+      if (vaultFolder !== opened.vault_status.vault_folder)
+        awayFromStudio = false;
+      vaultFolder = opened.vault_status.vault_folder;
+      openingReported = false;
+      noDestination = false;
+      backupNoticeHidden = false;
       if (!folderAvailable) {
+        gateHasDestination = await readGateDestination();
+        if (activeVaultAction !== action) return;
         await showVaultGate("missing", action);
         return;
       }
@@ -615,6 +673,7 @@
               : null
             : (vaultTargets?.last_attempt?.vault_folder ?? null)}
           {workspaceOpened}
+          hasDestination={gateHasDestination}
           {backupSample}
           openingVault={activeVaultAction !== null}
           {vaultLookupError}
@@ -726,6 +785,9 @@
       {openStory}
       groups={libraryGroups}
       onready={libraryReady}
+      needsBackup={noDestination && !backupNoticeHidden}
+      onchoosebackup={() => navigate({ page: "settings" })}
+      onhidebackup={() => (backupNoticeHidden = true)}
     />
   {:else if route.page === "story"}
     {@const storyId = route.storyId}
@@ -763,6 +825,7 @@
         target={route.target}
         resume={startupResume}
         {searchOpening}
+        oneditable={vaultUsable}
         onopenmain={openMainFromSnapshot}
         readOnly={vaultReadOnly}
         {libraryHref}

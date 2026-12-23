@@ -527,6 +527,16 @@ test.describe("review round 1", () => {
     page,
   }) => {
     await page.addInitScript(installSampleHook);
+    // Câu «sao lưu tạm dừng» chỉ đúng khi kho đã có nơi lưu (P-B61).
+    await page.addInitScript(() =>
+      sessionStorage.setItem(
+        "lilikan.backup-sample",
+        JSON.stringify({
+          "backup.destination": "D:\\Sao lưu\\Lilikan",
+          "journal.in_backup": true,
+        }),
+      ),
+    );
     await page.goto("/?backup-missing=workspace");
     const ipc = sampleIpc(page.evaluate.bind(page));
     await button(page, "Để sau, vẫn viết").click();

@@ -10,7 +10,7 @@ use std::{
 use lilikan_core::{
     common::{UtcMs, error::AppError, id::LibraryId},
     foundation::{
-        n1_vault::storage::Vault,
+        n1_vault::{package::PackageCodec, storage::Vault},
         n2_library::library_scope_id,
         n3_editor::{DocTarget, Editor},
         n6_framework::diagnostics::{Recorder, RunOutcome, previous_run_outcome},
@@ -18,7 +18,10 @@ use lilikan_core::{
 };
 use uuid::Uuid;
 
-use crate::journal::{Clock, Journal, Timing};
+use crate::{
+    backup::automatic::AutomaticBackup,
+    journal::{Clock, Journal, Timing},
+};
 
 /// Hộp chọn thư mục kho. Bản chạy thật mở hộp thoại hệ điều hành; bộ thử cấp thư mục tạm.
 pub(crate) type FolderPicker = Box<dyn Fn() -> Option<PathBuf> + Send + Sync>;
@@ -39,7 +42,12 @@ pub(crate) struct Session {
     pub(crate) edit_grant: Mutex<Option<EditGrant>>,
     /// Bộ ghi phiên của lần mở kho này (P-B12); rỗng khi kho chỉ đọc hoặc không mở được luồng.
     pub(crate) journal: Option<Journal>,
+    /// Sao lưu tự động của lần mở kho này (P-B61).
+    pub(crate) automatic: AutomaticBackup,
 }
+
+/// Codec bộ thử thêm vào lượt sao lưu để giữ lượt đang chạy. Bản chạy thật luôn rỗng.
+pub(crate) type ExtraCodec = Option<Arc<dyn PackageCodec>>;
 
 impl Session {
     // Kho trống có thể chỉ được N2 tạo Thư viện khi tạo Truyện đầu tiên.
@@ -49,6 +57,14 @@ impl Session {
         }
         library_scope_id(&self.vault)?
             .ok_or_else(|| AppError::new("notfound.object").with_detail("Library scope not found"))
+    }
+
+    /// Kho đóng hoặc đổi: khép nhật ký, hủy đúng lượt sao lưu tự động. Việc khác của kho chạy tiếp.
+    fn end(&self) {
+        self.automatic.cancel();
+        if let Some(journal) = &self.journal {
+            journal.close();
+        }
     }
 
     pub(crate) fn lock_grant(&self) -> Result<MutexGuard<'_, Option<EditGrant>>, AppError> {
@@ -65,8 +81,7 @@ pub(crate) struct AppState {
     pick_zip: FolderPicker,
     pub(crate) jobs: crate::jobs::Jobs,
     #[cfg(test)]
-    pub(crate) backup_codec:
-        Option<Arc<dyn lilikan_core::foundation::n1_vault::package::PackageCodec>>,
+    pub(crate) backup_codec: ExtraCodec,
     session: Mutex<Option<Arc<Session>>>,
     /// Đích đã biết của lượt mở kho gần nhất, kể cả khi lượt đó trả lỗi.
     pub(crate) last_vault_attempt: Mutex<Option<String>>,
@@ -120,6 +135,14 @@ impl AppState {
         (self.pick_zip)()
     }
 
+    pub(crate) fn extra_codec(&self) -> ExtraCodec {
+        #[cfg(test)]
+        let codec = self.backup_codec.clone();
+        #[cfg(not(test))]
+        let codec = None;
+        codec
+    }
+
     /// Kho hiện tại để đọc việc đã lưu, kể cả khi chưa có phiên đang mở.
     pub(crate) fn current_vault(&self) -> Result<Option<Vault>, AppError> {
         Ok(self
@@ -149,9 +172,9 @@ impl AppState {
             .is_none_or(|current| current.vault_id != vault_id)
         {
             let library_id = library_scope_id(&vault)?;
-            // Đóng nhật ký của kho cũ trước khi mở nhật ký của kho mới.
-            if let Some(journal) = session.take().as_ref().and_then(|old| old.journal.as_ref()) {
-                journal.close();
+            // Kết thúc phiên của kho cũ trước khi mở nhật ký của kho mới.
+            if let Some(old) = session.take() {
+                old.end();
             }
             let editor = Editor::new(vault.clone());
             let journal = self
@@ -164,6 +187,7 @@ impl AppState {
                 vault,
                 edit_grant: Mutex::new(None),
                 journal,
+                automatic: AutomaticBackup::default(),
             }));
         }
         Ok(())
@@ -172,9 +196,9 @@ impl AppState {
     /// Đóng kho đang mở khi tiến trình thoát bình thường: khép nhật ký tại mốc đóng.
     pub(crate) fn close_vault(&self) {
         if let Ok(mut session) = self.lock_session()
-            && let Some(journal) = session.take().as_ref().and_then(|old| old.journal.as_ref())
+            && let Some(old) = session.take()
         {
-            journal.close();
+            old.end();
         }
     }
 
