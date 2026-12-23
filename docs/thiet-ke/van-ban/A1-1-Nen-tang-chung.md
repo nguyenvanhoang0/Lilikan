@@ -41,12 +41,12 @@ Chữ lỗi#8A2A1D#8A2A1D#8A2A1D#8A2A1D#F4B3A6
 Vòng focus + quầng halo#1D5FD0#1D5FD0#1D5FD0#1D5FD0#8DB8FF
 ### 2 · Navbar điều hướng
 Cùng cấu trúc ở mọi chủ đề; Đồng cỏ dùng navbar sáng.
-L
+(logo)
 Thư viện
 Tìm
 Viết
 Cài đặt
-L
+(logo)
 Thư viện
 Tìm
 Viết

@@ -30,6 +30,17 @@ Bản để mọi tài khoản AI đọc được thiết kế mà không cần 
 
 ## Thay đổi canvas đã đồng bộ
 
+### 23/12 · Logo chính thức; phân loại vùng cần thu nhỏ
+
+Canvas phiên bản `1798041165-0294`. Chép lại A0, A1.0, A1.1, A1.2, A5, A19–A28, B1–B5, `canvas.json`; thêm A29; `bang/` khớp canvas từng byte (66 bảng). Sinh lại `van-ban/`.
+
+- **A29 Logo Lilikan** (bảng mới, trang Tổng quan): logo chính thức là mẫu 09 «Lili gáy sách», chữ đi kèm Be Vietnam Pro (chủ dự án chốt 23/12, A1.2 #113). Bản đủ khung 64 cho cỡ trên 24 px, bản nhỏ khung 16 cho cỡ từ 24 px trở xuống; mã màu nền sáng, nền đậm; khoảng trống quanh dấu. Mười một mẫu khác giữ để tra, không dùng.
+- **A0** (sửa theo neo, §8.3) và 18 bảng khác: logo thay chữ L có chấm ở ô logo 38 px, dải tiêu đề 22 px, màn khởi động và màn chưa mở kho (A19).
+- **A1.2 #112:** 17 vùng cần thu nhỏ chia 5 nhóm (trục và làn, cây, làn có điểm rẽ, lưới, mạng), 7 trường hợp riêng, 7 phần dùng chung; sửa chỗ ghi nhầm ma trận A23 là §4 «người × lượt». Chưa áp, chờ chốt phạm vi.
+- `tools/design_to_text.py` ghi «(logo)» ở chỗ có logo, nên số dòng `van-ban/` không dời khi chữ L bị thay.
+- Phiếu `P-B60`, `P-B77`: dời số dòng trỏ vào HTML. `P-B59`, `P-B75` đang có PR mở nên không sửa: số dòng của chúng trong B1 lệch 2, trong A0 lệch 2 đến 5 (lùi lên).
+- Chưa làm: logo trong mã và tệp icon của app (cần phiếu); tra trùng nhãn hiệu trước khi công bố.
+
 ### 22/12 tối · Hàng tab lớn thay ô Xem; kiểm kê vùng cần thu nhỏ
 
 Canvas phiên bản `1797939879-0320`. Chép lại A0, A1.1, A1.2, A26, A27; `bang/` khớp canvas từng byte. Sinh lại `van-ban/`.
@@ -151,7 +162,7 @@ Canvas phiên bản `1796777652-0773`. Bản sao `bang/A0-Trang-tong.dc.html` ch
 | Mã | Nội dung | HTML | Văn bản |
 |---|---|---|---|
 | A0 ⚙ | A0 · Trang tổng · navbar, thanh trạng thái, Thư viện kiểu Kệ (Truyện ở đầu, mục khác bên dưới) và trang Truyện, Timeline | [html](bang/A0-Trang-tong.dc.html) | [md](van-ban/A0-Trang-tong.md) (397 dòng) |
-| A1.2 | A1.2 · Quyết định và lộ trình ghép · các chỗ đã chốt, hai cách trình bày Thư viện, thiết lập trong Cài đặt, thứ tự ghép | [html](bang/A1-2-Quyet-dinh-va-lo-trinh.dc.html) | [md](van-ban/A1-2-Quyet-dinh-va-lo-trinh.md) (233 dòng) |
+| A1.2 | A1.2 · Quyết định và lộ trình ghép · các chỗ đã chốt, hai cách trình bày Thư viện, thiết lập trong Cài đặt, thứ tự ghép | [html](bang/A1-2-Quyet-dinh-va-lo-trinh.dc.html) | [md](van-ban/A1-2-Quyet-dinh-va-lo-trinh.md) (236 dòng) |
 | A6 | A6 · Mô phỏng gợi ý Wiki · chậu mai của ông Bảy · 5 nhân vật, 7 chương · phiên bản + nhóm + gợi ý theo lô · số liệu cần | [html](bang/A6-Mo-phong-goi-y.dc.html) | [md](van-ban/A6-Mo-phong-goi-y.md) (75 dòng) |
 | A7 | A7 · Duyệt Wiki sau Chương · chậu cây vỡ ở Chương 20 · xuất hiện theo cảnh, hồ sơ mới, cập nhật, mệnh đề dùng chung, man | [html](bang/A7-Duyet-Wiki-sau-chuong.dc.html) | [md](van-ban/A7-Duyet-Wiki-sau-chuong.md) (80 dòng) |
 | A8 | A8 · Mệnh đề không cần AI · chậu cây Ch.20–22, phù thủy, Đồ ma lệnh · danh sách và bộ lọc, lượt, ngụ ý, hai tầng, lồng, | [html](bang/A8-Menh-de.dc.html) | [md](van-ban/A8-Menh-de.md) (147 dòng) |
@@ -173,6 +184,7 @@ Canvas phiên bản `1796777652-0773`. Bản sao `bang/A0-Trang-tong.dc.html` ch
 | A26 ⚙ | A26 · Cần xử lý, Ý tưởng, Tiến độ và Hành trình viết · gộp T18 + T19 theo khuôn bảng A: ba bản thử (Thư viện, Soạn thảo, Vào Cần xử lý) | [html](bang/A26-Theo-doi-quanh-Truyen.dc.html) | [md](van-ban/A26-Theo-doi-quanh-Truyen.md) (500 dòng) |
 | A27 ⚙ | A27 · Mục tiêu theo kỳ · màn mới 22/12 theo P-M29: Hành trình viết › Xem › Mục tiêu, đổi chỉ tiêu, tạm dừng, ô ngày bảy cách hiện | [html](bang/A27-Muc-tieu-theo-ky.dc.html) | [md](van-ban/A27-Muc-tieu-theo-ky.md) (210 dòng) |
 | A28 ⚙ | A28 · Thuật ngữ bản dịch · màn mới 22/12 theo P-M30: bảng theo cặp ngôn ngữ, Đề xuất / Đã duyệt / Từ chối, gắn hồ sơ Wiki, tên lệch Wiki | [html](bang/A28-Thuat-ngu-ban-dich.dc.html) | [md](van-ban/A28-Thuat-ngu-ban-dich.md) (191 dòng) |
+| A29 ⚙ | A29 · Logo Lilikan · bản chính thức «Lili gáy sách», bản nhỏ, màu, khoảng trống; 12 mẫu đã xem | [html](bang/A29-Logo-Lilikan.dc.html) | [md](van-ban/A29-Logo-Lilikan.md) (63 dòng) |
 | B4 ⚙ | B4 · Cài đặt › Dữ liệu (P-T05, gộp A20) · kho, sao lưu, phục hồi Toàn Thư viện, nhập gói và mục trùng, xuất Markdown, việc nền, bảng lỗi, đối chiếu | [html](bang/B4-Cai-dat.dc.html) | [md](van-ban/B4-Cai-dat.md) (322 dòng) |
 | B5 ⚙ | B5 · Tìm toàn kho (P-T06) · Cơ bản và Nâng cao, kết quả theo Đoạn, Chương, Quyển có mẫu số, hồ sơ Wiki theo tên và bí danh, xem nhanh, đích khi mở theo P-C15 · đã ghép vào trang Tìm kiếm của A0 | [html](bang/B5-Tim-toan-kho.dc.html) | [md](van-ban/B5-Tim-toan-kho.md) (181 dòng) |
 
@@ -180,7 +192,7 @@ Canvas phiên bản `1796777652-0773`. Bản sao `bang/A0-Trang-tong.dc.html` ch
 
 | Mã | Nội dung | HTML | Văn bản |
 |---|---|---|---|
-| A1.0 ⚙ | A1.0 · Mục lục · 6 trang, 65 bảng; các đầu mục trong từng trang (cập nhật 22/12) | [html](bang/A1-0-Muc-luc.dc.html) | [md](van-ban/A1-0-Muc-luc.md) (65 dòng) |
+| A1.0 ⚙ | A1.0 · Mục lục · 6 trang, 66 bảng; các đầu mục trong từng trang (cập nhật 23/12) | [html](bang/A1-0-Muc-luc.dc.html) | [md](van-ban/A1-0-Muc-luc.md) (65 dòng) |
 | A1.1 | A1.1 · Nền tảng chung · token màu 5 chủ đề, navbar, thanh trạng thái, 6 loại điều khiển, khối và thẻ thu gọn được | [html](bang/A1-1-Nen-tang-chung.dc.html) | [md](van-ban/A1-1-Nen-tang-chung.md) (157 dòng) |
 | A3 | A3 · Form nhập liệu · ba tầng (phải điền · đoán sẵn · tùy chọn), bộ icon dùng chung, thành phần mới, 23 form (bản đầu A2 | [html](bang/A3-Form-thiet-ke-lai.dc.html) | [md](van-ban/A3-Form-thiet-ke-lai.md) (612 dòng) |
 | A4 | A4 · Bộ icon gắn mục · 106 icon, 9 nhóm cho Timeline, Wiki, Ý tưởng · bảng chọn F27 · quy tắc | [html](bang/A4-Bo-icon.dc.html) | [md](van-ban/A4-Bo-icon.md) (163 dòng) |

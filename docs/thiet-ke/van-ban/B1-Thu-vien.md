@@ -1,7 +1,7 @@
 <!-- Sinh từ bang/B1-Thu-vien.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Thư viện (tách từ A0)
-L
+(logo)
 ## Thư viện
 Viết tiếp · Chương 12 · Cầu Bến Gió
 Viết tiếp

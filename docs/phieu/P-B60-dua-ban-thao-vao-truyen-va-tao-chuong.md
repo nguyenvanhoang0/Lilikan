@@ -22,7 +22,7 @@
 | 7 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 157–288 | 157–288 | 472 |
 | 8 | `app/src/lib/ui/overlay/Dropdown.svelte` | dòng 1–60 | 1–60 | 265 |
 | 9 | `app/src/lib/shell/toast.ts` | dòng 1–30 | 1–30 | 137 |
-| 10 | `docs/thiet-ke/bang/A21-Cau-truc-Truyen.dc.html` | dòng 566–608 | 566–608 | 838 |
+| 10 | `docs/thiet-ke/bang/A21-Cau-truc-Truyen.dc.html` | dòng 560–602 | 560–602 | 838 |
 
 ## Mục tiêu
 

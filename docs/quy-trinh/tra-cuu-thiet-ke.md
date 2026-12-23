@@ -17,7 +17,7 @@ Cột «App» là thành phần đã dựng trong `app/src/lib/ui/` (dùng lại
 | Khuôn trình bày bảng A (đầu trang, mục đánh số, hộp bản thử) | `bang/A10-Bo-cong-cu.dc.html` (khối `<style>` trong `<helmet>`, `<header>` và mục 1), quy tắc ở [thiet-ke-man.md](thiet-ke-man.md) §8.5 | — |
 | Năm nguyên tắc | `vb/He-thiet-ke.md` 8–11 (bản chữ chỉ có tiêu đề: đọc `bang/He-thiet-ke.dc.html`, tìm «Năm nguyên tắc») | — |
 | Token màu theo chủ đề | `vb/A1-1-Nen-tang-chung.md` 7–41 | `token/tokens.css` |
-| Màu thanh, dải tiêu đề, toast theo chủ đề | `vb/A1-2-Quyet-dinh-va-lo-trinh.md` 201–235 | — (chờ P-B40 gộp: `--color-toast`, `--color-rail-*` mới) |
+| Màu thanh, dải tiêu đề, toast theo chủ đề | `vb/A1-2-Quyet-dinh-va-lo-trinh.md` 202–236 | — (chờ P-B40 gộp: `--color-toast`, `--color-rail-*` mới) |
 | Chữ giao diện và vùng viết, cỡ chữ | `vb/He-thiet-ke.md` 14–23 | `token/tokens.css`, `token/fonts.css` |
 | Bộ icon và quy tắc icon | `vb/A4-Bo-icon.md` 9–16, 123–163; `vb/A3-Form-thiet-ke-lai.md` 31–76; bảng chọn biểu tượng F27 ở A4 (`vb/A4-Bo-icon.md` 99–122; đổi số từ F24 ngày 17/12, F24 là Xóa và hoàn tác của A3) | — |
 | Thanh cuộn | `vb/A0-Trang-tong.md` (tìm «thanh cuộn») | `token/scrollbars.css` (P-B38) |
@@ -95,7 +95,7 @@ Phím mới không được trùng hàng nào dưới đây trong cùng nơi có
 
 ### A7. Mục đã ghép vào A0 → bảng rời đọc trước
 
-Đọc bảng rời trước; chỉ đọc A0 (theo dòng ở §C1) khi cột «Khi nào phải đọc A0» đúng ([thiet-ke-man.md](thiet-ke-man.md) §8.3). Nguồn: A1.2 §4 «Thứ tự ghép» (`vb/A1-2-Quyet-dinh-va-lo-trinh.md` 165–200).
+Đọc bảng rời trước; chỉ đọc A0 (theo dòng ở §C1) khi cột «Khi nào phải đọc A0» đúng ([thiet-ke-man.md](thiet-ke-man.md) §8.3). Nguồn: A1.2 §4 «Thứ tự ghép» (`vb/A1-2-Quyet-dinh-va-lo-trinh.md` 166–201).
 
 | Mục trong A0 | Bảng rời đọc trước | Khi nào phải đọc A0 |
 |---|---|---|
@@ -199,6 +199,7 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 | `vb/A26-Theo-doi-quanh-Truyen.md` (498 dòng) | 1 · Thư viện: Cần xử lý, Ý tưởng và Tiến độ 9–156 · 2 · Soạn thảo: công cụ quanh vùng viết 157–287 · 3 · Đưa việc về Cần xử lý 288–302 · 4 · Bảng và đặc tả 303–396 · 5 · Nguyên tắc 397–406 · 6 · Lối vào và số thao tác 407–439 · 7 · Bảng tương tác 440–455 · 8 · Số đo, ca kiểm và phần còn chờ chốt 456–498 |
 | `vb/A27-Muc-tieu-theo-ky.md` (210 dòng) | 1 · Mục tiêu trong Hành trình viết 9–60 · 2 · Ô ngày và cách đo 61–83 · 3 · Đặc tả màn 84–121 · 4 · Nguyên tắc 122–131 · 5 · Lối vào và số thao tác 132–154 · 6 · Bảng tương tác 155–177 · 7 · Số đo, ca kiểm và phần còn chờ chốt 178–210 |
 | `vb/A28-Thuat-ngu-ban-dich.md` (191 dòng) | 1 · Thuật ngữ bản dịch 9–49 · 2 · Trạng thái và tên 50–70 · 3 · Đặc tả màn 71–105 · 4 · Nguyên tắc 106–115 · 5 · Lối vào và số thao tác 116–138 · 6 · Bảng tương tác 139–157 · 7 · Số đo, ca kiểm và phần còn chờ chốt 158–191 |
+| `vb/A29-Logo-Lilikan.md` (63 dòng) | 1 · Bản chính thức (bản đủ, bản nhỏ, khoảng trống, màu) 9–21 · 2 · Mười hai mẫu đã xem 22–23 · 3 · Xem thử mẫu đang chọn 24–41 · 4 · So sánh 42–59 · 5 · Cần chốt 60–63 |
 | `vb/B1-Thu-vien.md` (25 dòng) | Truyện 10–25 |
 | `vb/B2-Chi-tiet-truyen.md` (40 dòng) | Quyển 30–40 |
 | `vb/B3-Chi-tiet-quyen.md` (37 dòng) | Chương 25–37 |

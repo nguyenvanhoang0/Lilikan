@@ -11,8 +11,8 @@ Theo 09 KHUNG-05, A11 §1, §3, tra cứu §A6. Danh mục lệnh đầy đủ �
 Soạn thảo · Mùa gió chướng › Quyển 2
 #### Bảng lệnh và Mở nhanh
 Tình huống
-LSoạn thảo · Mùa gió chướng · Cầu Bến Gió — Lilikan
-L
+(logo)Soạn thảo · Mùa gió chướng · Cầu Bến Gió — Lilikan
+(logo)
 ＋
 Mùa gió chướng › Quyển 2 › Chương 12
 ## Cầu Bến Gió
@@ -30,8 +30,8 @@ Theo 09 PB-04, PB-05, A13 §2, §5, §7, A3 F12. Bản chính là VI v3.2, bản
 Soạn thảo · Mùa gió chướng › Quyển 2
 #### Cột Phiên bản và chip nhánh
 Tình huống
-LSoạn thảo · Mùa gió chướng · Cầu Bến Gió — Lilikan
-L
+(logo)Soạn thảo · Mùa gió chướng · Cầu Bến Gió — Lilikan
+(logo)
 Mùa gió chướng › Quyển 2 › Chương 12
 ## Cầu Bến Gió
 Sơ đồ nhánh…
@@ -67,8 +67,8 @@ Mở một mốc ở khung Phụ (chỉ đọc); So sánh có dải Chỗ trư�
 Theo A11 §1, §4, A19, L3 §6, 16 P04, F4. Vùng viết chia đôi với khung Phụ chỉ đọc và bảng Ghi chú của cột công cụ.
 Soạn thảo · Mùa gió chướng › Quyển 2
 #### Khung Phụ, cửa sổ lớn, tên tab và menu rút gọn
-LSoạn thảo · Mùa gió chướng · Cầu Bến Gió — Lilikan
-L
+(logo)Soạn thảo · Mùa gió chướng · Cầu Bến Gió — Lilikan
+(logo)
 ✓
 ✕
 Timeline
@@ -115,8 +115,8 @@ Theo A13 §2, §5, F4 §3. Ba làn: VI v3 (bản biên tập), VI v5 (viết l�
 Soạn thảo · Cầu Bến Gió
 #### Bản đồ phiên bản
 Tình huống
-LSoạn thảo · Cầu Bến Gió · Bản đồ phiên bản — Lilikan
-L
+(logo)Soạn thảo · Cầu Bến Gió · Bản đồ phiên bản — Lilikan
+(logo)
 Soạn thảo › Cầu Bến Gió
 ## Bản đồ phiên bản
 +10 mốc
@@ -136,7 +136,7 @@ Thư viện › Soạn thảo · Mùa gió chướng
 #### Viết tiếp theo điểm cục bộ
 Tình huống
 Đặt lại điểm
-L
+(logo)
 ### Thư viện
 Viết tiếp
 Mục lục · Quyển 2 · Gió chướng

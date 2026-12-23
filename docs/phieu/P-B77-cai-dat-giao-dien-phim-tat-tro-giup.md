@@ -19,9 +19,9 @@
 | 4 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 175–209 | 175–209 | 144 |
 | 5 | `docs/thiet-ke/van-ban/P10b-Danh-muc-cai-dat.md` | 3 · Phím tắt | 57–62 | 124 |
 | 6 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | 8 · Chủ đề | 95–108 | 232 |
-| 7 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 2374–2382 | 2374–2382 | 242 |
-| 8 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4471–4502 | 4471–4502 | 1.211 |
-| 9 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4655–4682 | 4655–4682 | 582 |
+| 7 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 2369–2377 | 2369–2377 | 242 |
+| 8 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4466–4497 | 4466–4497 | 1.211 |
+| 9 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4650–4677 | 4650–4677 | 582 |
 | 10 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 106–109 | 106–109 | 460 |
 | 11 | `app/src/lib/ui/token/appearance.ts` | dòng 4–33 | 4–33 | 127 |
 | 12 | `app/src/app/main.ts` | dòng 50–59 | 50–59 | 70 |

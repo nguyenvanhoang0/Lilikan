@@ -102,6 +102,7 @@ Màn mới ngoài hai màn ở Việc còn lại. Phạm vi mục tiêu theo Ch�
 
 - **Đã đọc** `thiet-ke-man.md` 9–204; P-M29, P-M30 mục Mục tiêu và Hợp đồng; 09 M8 (1081–1213), M10 §4; DDL `m08_journey/0001`, `m10_tr/0001` (`tr_terms`); `lenh_nen_v0.toml` (không có lệnh mục tiêu, thuật ngữ); `vb/A26` mục 2 và §4.
 - **Đã xong** #560 (22/12, bản `1797928071-7cbb`). Mục 1, 2 (#571, bản `1797934975-45c6`): A27 Mục tiêu theo kỳ, A28 Thuật ngữ bản dịch theo khuôn bảng A, mỗi bảng có bản thử, Đặc tả màn chín phần, bảng dữ liệu, Nguyên tắc, Lối vào và Luồng ghép vào A0, Bảng tương tác, số đo, ca kiểm. Mục 3 (bản `1797929531-adb1`): ghép A22 vào A0, nhưng **gửi lại cả tệp A0** thay vì sửa theo neo (§8.3); canvas khớp bản giữ trước khi gửi nên không ghi đè sửa đổi nào. A1.2 #109, #110; A1.0 thêm A27, A28; F5 lượt 15. Theo yêu cầu 22/12 tối (bản `1797939879-0320`): mục con Cài đặt (A0, sửa theo neo), Tiến độ và Hành trình viết (A26, A27) thành hàng tab lớn, A1.1 §4 nối ngoại lệ 08/12, A1.2 #111; A1.2 #112 kiểm kê 17 vùng cần thu nhỏ, chưa áp.
+- **Lượt 23/12** (bản `1798041165-0294`, theo yêu cầu trực tiếp của chủ dự án, ngoài mục Việc còn lại): A29 Logo Lilikan, logo chính thức thay chữ L ở A0 (sửa theo neo) và 18 bảng; A1.2 #112 phân loại, #113 logo.
 - **Thành phần mới** (§D, #576): thẻ mục tiêu theo kỳ và ô ngày; bảng thuật ngữ theo cặp ngôn ngữ.
 - **Phím mới** Không có.
 - **Số đo** Mục tiêu 24 điều khiển · ~1.150 ký tự; Thuật ngữ 22 · ~760; các hộp ≤ 9 điều khiển; đều Thoáng (ước trên bản thử).
