@@ -83,7 +83,7 @@ Nhập .docx, .md, .txt; phục hồi toàn Thư viện (P-B26); màn 4c nối l
 
 - **Đã đọc:** 8/8, cộng HTML và CSS của B4 mục 4–8 (kích thước, token), B4 mục 9 (văn bản: «Bỏ mục này» là không gửi quyết định), mô phỏng #682. Mở mã `lib/shell/`, `Dialog`, `Dropdown`, `SegmentedControl` để lấy chữ ký và cách trả focus.
 - **Đã xong:** `#/p/import-package` và `#/p/export-markdown` trên dữ liệu mẫu, theo canvas `1798042426-8033`. Ngoài các tình huống của Hợp đồng, có `?case=same`, `new_only`, `partial` cho màn nhập; `?state=first` ở màn xuất là chưa chọn thư mục. Ảnh ở `app/screenshots/P-B85/`.
-- **Kiểm:** `app/tests/transfer.spec.js` 39 ca. Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
+- **Kiểm:** `app/tests/transfer.spec.js` 39 ca, 36 ca đỏ khi chưa đăng ký màn (ba ca còn lại thử luật trong `transfer.ts`). Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
 - **Còn mở:** phiếu nối dây (dự kiến) thay `sample.ts`, giữ props của `ImportPackage.svelte`, `ExportMarkdown.svelte`. `VaultImportMatch` chưa có tên mục, hai mốc sửa; kết quả xem trước chưa có số mục mới và ngày tạo gói.
 - **Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.
 
