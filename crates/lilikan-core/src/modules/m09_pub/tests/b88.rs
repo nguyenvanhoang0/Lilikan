@@ -149,16 +149,64 @@ fn untargeted_stages_follow_volume() {
             .collect::<Vec<_>>(),
         ["draft_done", "edited", "ready"]
     );
-    assert_eq!(
-        remove(
-            &f,
-            rows.iter()
-                .find(|x| x.stage_code == "ready")
-                .unwrap()
-                .progress_id
-        )
-        .unwrap_err()
-        .code,
-        "input.invalid"
-    );
+    // Nghiệm thu P-M62: bật lại Quyển vẫn gỡ được nhãn không đích.
+    let ready = rows.iter().find(|x| x.stage_code == "ready").unwrap();
+    remove(&f, ready.progress_id).unwrap();
+    assert_eq!(get(&f, c).len(), 2);
+}
+
+// Nghiệm thu P-M62: tổng ở đích mặc định giảm một và giữ nguyên sau khi mở lại.
+#[test]
+fn revokes_published_after_reenabling() {
+    let mut f = Fixture::new();
+    let target = create_target(&f.vault, f.story_id, "Đích", 4).unwrap();
+    assert_eq!(f.default_target(), Some(target));
+    let (c, r) = f.chapter();
+    let story = ScopeTarget::Story(f.story_id);
+    f.set_enabled(story, false);
+    let id = put(&f, c, "published", r, OpId::new(), 10).unwrap();
+    f.set_enabled(story, true);
+    assert_eq!(f.summary(target, "vi").published, 1);
+    remove(&f, id).unwrap();
+    assert_eq!(remove(&f, id).unwrap_err().code, "conflict.state");
+    drop(f.vault);
+    f.vault = Vault::open(&f._dir.0).unwrap();
+    assert_eq!(f.summary(target, "vi").published, 0);
+    assert!(get(&f, c).is_empty());
+}
+
+// Nghiệm thu P-M62: hồi quy, xanh trên mã cũ. Lần đăng thật bảo vệ cả ID nhãn cũ.
+#[test]
+fn protects_publication_recorded_after_reenabling() {
+    let f = Fixture::new();
+    let target = create_target(&f.vault, f.story_id, "Đích", 4).unwrap();
+    let (c, r) = f.chapter();
+    let scope = f.scope(c, target, "vi");
+    f.set_enabled(ScopeTarget::Story(f.story_id), false);
+    let id = put(&f, c, "published", r, OpId::new(), 10).unwrap();
+    f.set_enabled(ScopeTarget::Story(f.story_id), true);
+    let publication = record_publication(&f.vault, scope, &[r], 20).unwrap();
+    let before = get(&f, c);
+    let error = remove(&f, id).unwrap_err();
+    assert_eq!(error.code, "input.invalid");
+    assert_eq!(error.fields.unwrap()[0].field, "progress_id");
+    assert_eq!(f.publication_ids(scope), [publication]);
+    assert_eq!(get(&f, c), before);
+}
+
+// Nghiệm thu P-M62: hồi quy, xanh trên mã cũ. Tắt thì gỡ được, bật thì không đặt mới.
+#[test]
+fn only_confirms_untargeted_when_disabled() {
+    let f = Fixture::new();
+    let (c, r) = f.chapter();
+    for stage in ["ready", "published"] {
+        f.set_enabled(ScopeTarget::Story(f.story_id), false);
+        let id = put(&f, c, stage, r, OpId::new(), 10).unwrap();
+        remove(&f, id).unwrap();
+        f.set_enabled(ScopeTarget::Story(f.story_id), true);
+        let error = put(&f, c, stage, r, OpId::new(), 40).unwrap_err();
+        assert_eq!(error.code, "input.invalid");
+        assert_eq!(error.fields.unwrap()[0].field, "stage_code");
+        assert!(get(&f, c).is_empty());
+    }
 }
