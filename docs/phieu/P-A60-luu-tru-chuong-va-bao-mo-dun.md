@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** dữ kiện theo mốc (phần báo dời mốc của 9-3), lượt mệnh đề mất cảnh (8C-4), màn [P-B80](P-B80-luu-tru-xoa-khoi-phuc.md) khi nối lệnh thật.
 - **Bản sửa của** Không có. Lõi mới Lưu trữ được Quyển, chưa có hàm Lưu trữ một Chương hay khôi phục Quyển đã Lưu trữ, và chưa báo cho M6, M7 khi Chương dời; chủ dự án đồng ý 23/12 09:24. Sửa 23/12 (TL) theo mô phỏng #639, chủ dự án đồng ý 14:01: Hạng Cơ chế, giữ chữ ký hàm xóa Quyển, luật khôi phục Chương Lưu trữ cùng Quyển, cách so mạch kể. Sửa 23/12 (TL) theo mô phỏng [#675](https://github.com/nguyenvanhoang0/Lilikan/pull/675), chủ dự án đồng ý 19:04: `undo_of_op_id` sau phục hồi, chỉ báo Chương thật sự đổi trạng thái, `context_id` ở ba hàm mới, kiểm gửi lại.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #675 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #675 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A03](P-A03-cau-truc-thu-vien.md) đã gộp); **Mở khóa** phần báo của 9-3, 8C-4 (Kế hoạch đợt 4), phiếu nối màn Lưu trữ (dự kiến)
 
 ## Mục lục đọc
