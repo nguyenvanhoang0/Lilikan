@@ -4,9 +4,11 @@ use lilikan_core::{
     common::error::AppError,
     foundation::n2_library::{
         self, LibChapterCreateReq, LibChapterCreateRes, LibChapterListReq, LibChapterListRes,
-        LibChapterMoveReq, LibChapterMoveRes, LibShelfListReq, LibShelfListRes, LibStoryCreateReq,
-        LibStoryCreateRes, LibStoryGetReq, LibStoryGetRes, LibVolumeCreateReq, LibVolumeCreateRes,
-        LibVolumeDeleteReq, LibVolumeDeleteRes,
+        LibChapterMoveReq, LibChapterMoveRes, LibChapterUpdateReq, LibChapterUpdateRes,
+        LibDocPlaceGetReq, LibDocPlaceGetRes, LibShelfListReq, LibShelfListRes, LibStoryCreateReq,
+        LibStoryCreateRes, LibStoryGetReq, LibStoryGetRes, LibStoryUpdateReq, LibStoryUpdateRes,
+        LibVolumeCreateReq, LibVolumeCreateRes, LibVolumeDeleteReq, LibVolumeDeleteRes,
+        LibVolumeUpdateReq, LibVolumeUpdateRes,
     },
     modules::{m01_idea::IdeaVolumeLifecycle, m04_tl::TimelineVolumeLifecycle},
 };
@@ -81,6 +83,38 @@ pub(crate) fn lib_chapter_move(
     req: LibChapterMoveReq,
 ) -> Result<LibChapterMoveRes, AppError> {
     n2_library::lib_chapter_move(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn lib_story_update(
+    state: State<'_, AppState>,
+    req: LibStoryUpdateReq,
+) -> Result<LibStoryUpdateRes, AppError> {
+    n2_library::lib_story_update(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn lib_volume_update(
+    state: State<'_, AppState>,
+    req: LibVolumeUpdateReq,
+) -> Result<LibVolumeUpdateRes, AppError> {
+    n2_library::lib_volume_update(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn lib_chapter_update(
+    state: State<'_, AppState>,
+    req: LibChapterUpdateReq,
+) -> Result<LibChapterUpdateRes, AppError> {
+    n2_library::lib_chapter_update(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn lib_doc_place_get(
+    state: State<'_, AppState>,
+    req: LibDocPlaceGetReq,
+) -> Result<LibDocPlaceGetRes, AppError> {
+    n2_library::lib_doc_place_get(&state.session()?.vault, req)
 }
 
 #[cfg(test)]
