@@ -274,6 +274,35 @@ test.describe("scene from text", () => {
     await expect(editor(page)).toContainText("Sửa. ");
   });
 
+  for (const view of [PAGE, "scene-panel"]) {
+    test(`focus stays in the column of ${view} when a button goes away`, async ({
+      page,
+    }) => {
+      await open(page, view);
+      const previous = button(panel(page), "Chương trước");
+      const next = button(panel(page), "Chương sau");
+      await next.focus();
+      await page.keyboard.press("Enter");
+      await expect(next).toBeDisabled();
+      await expect(previous).toBeFocused();
+      // Còn Chương phía trước thì focus ở lại nút vừa bấm.
+      await page.keyboard.press("Enter");
+      await expect(next).toBeEnabled();
+      await expect(previous).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(previous).toBeDisabled();
+      await expect(next).toBeFocused();
+      await page.keyboard.press("Enter");
+
+      const clear = button(panel(page), "Bỏ tô");
+      await scene(page, "Nước dâng dưới cầu").click();
+      await clear.focus();
+      await page.keyboard.press("Enter");
+      await expect(clear).toHaveCount(0);
+      await expect(scene(page, "Nước dâng dưới cầu")).toBeFocused();
+    });
+  }
+
   test("a planned scene is added last and can be undone", async ({ page }) => {
     await open(page, PAGE);
     await button(panel(page), "Cảnh dự kiến").click();
@@ -407,6 +436,20 @@ test.describe("timelines", () => {
     await expect(button(dialog(page), "Mở Timeline")).toBeVisible();
   });
 
+  test("creating the first Timeline moves focus to the header button", async ({
+    page,
+  }) => {
+    await open(page, "timelines", "state=first");
+    await button(frame(page), "+ Timeline").focus();
+    await page.keyboard.press("Enter");
+    await dialog(page).getByRole("radio", { name: "Độc lập" }).click();
+    await nameField(page, "Tên").fill("Biên niên làng Bến Gió");
+    await page.keyboard.press("Enter");
+    await expect(dialog(page)).toBeHidden();
+    await expect(rows(page)).toHaveCount(1);
+    await expect(button(frame(page), "+ Timeline")).toBeFocused();
+  });
+
   test("Escape returns focus to the button that opened the dialog", async ({
     page,
   }) => {
@@ -476,6 +519,32 @@ test.describe("geometry", () => {
       expect(overflow).toEqual([0, 0]);
     });
   }
+
+  test("the column header keeps one row of small buttons at 280 px", async ({
+    page,
+  }) => {
+    await open(page, PAGE);
+    const add = button(panel(page), "Cảnh dự kiến");
+    const [plan, next] = [
+      await boxOf(add),
+      await boxOf(button(panel(page), "Chương sau")),
+    ];
+    expect(plan.height).toBe(26);
+    expect(next.height).toBe(26);
+    expect(plan.y).toBe(next.y);
+    await expect(add).toHaveCSS("font-size", "12px");
+    const cut = await add
+      .locator(".label")
+      .evaluate((label) => label.scrollWidth - label.clientWidth);
+    expect(cut).toBe(0);
+  });
+
+  test("the owner label of a Timeline is a filled pill", async ({ page }) => {
+    await open(page, "timelines");
+    const owner = rows(page).first().locator(".owner");
+    await expect(owner).toHaveCSS("border-top-width", "0px");
+    await expect(owner).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  });
 
   test("targets are at least 24 px and pages do not scroll sideways", async ({
     page,

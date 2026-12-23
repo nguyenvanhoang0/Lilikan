@@ -1,6 +1,7 @@
 <!-- Cột Timeline: cảnh của Chương đang mở theo thứ tự đoạn (phiếu P-B71; A25 mục 2, T4 §3). Bấm cảnh thì nơi dùng tô
      đoạn; cảnh dự kiến chưa có đoạn nên không bấm được. -->
 <script lang="ts">
+  import { tick } from "svelte";
   import { t } from "../../i18n/translate";
   import type { ViewState } from "../../shell/view-state";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
@@ -46,6 +47,29 @@
   const shown = $derived(scenesOfChapter(scenes, chapter?.chapter_id ?? null));
   const available = $derived(situation !== "off" && place.kind !== "draft");
   const planCount = $derived(shown.filter((scene) => !scene.passage).length);
+  const pickedHere = $derived(
+    shown.some(({ scene_id }) => scene_id === picked),
+  );
+
+  let steps = $state<HTMLElement>();
+  let list = $state<HTMLElement>();
+
+  // Tới Chương đầu hoặc cuối thì nút vừa bấm mờ đi và mất focus: đưa focus sang nút còn lại.
+  async function step(by: -1 | 1): Promise<void> {
+    onstep(by);
+    await tick();
+    if (by === 1 ? hasNext : hasPrevious) return;
+    const [previous, next] = steps?.querySelectorAll("button") ?? [];
+    (by === 1 ? previous : next)?.focus();
+  }
+
+  // Nút «Bỏ tô» biến mất sau khi bấm: đưa focus về cảnh vừa được tô.
+  async function clear(): Promise<void> {
+    const marked = list?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    onpick(null);
+    await tick();
+    marked?.focus();
+  }
 </script>
 
 {#snippet plus()}
@@ -70,13 +94,13 @@
   {#if available}
     <div class="head">
       {#if chapter}
-        <div class="steps">
+        <div class="steps" bind:this={steps}>
           <Button
             label={t("scene_forms.panel.previous")}
             iconOnly
             icon={left}
             disabled={!hasPrevious}
-            onclick={() => onstep(-1)}
+            onclick={() => void step(-1)}
           />
           <b>
             {t("scene_forms.panel.chapter", { chapter: chapter.chapter_no })}
@@ -86,7 +110,7 @@
             iconOnly
             icon={right}
             disabled={!hasNext}
-            onclick={() => onstep(1)}
+            onclick={() => void step(1)}
           />
         </div>
       {/if}
@@ -109,7 +133,7 @@
         <p class="message">{t("scene_forms.panel.empty")}</p>
       {/if}
       {#if shown.length > 0}
-        <ul aria-label={t("scene_forms.panel.list")}>
+        <ul aria-label={t("scene_forms.panel.list")} bind:this={list}>
           {#each shown as scene (scene.scene_id)}
             <li>
               {#if scene.passage}
@@ -143,11 +167,11 @@
           {/each}
         </ul>
       {/if}
-      {#if picked !== null}
+      {#if pickedHere}
         <div>
           <Button
             label={t("scene_forms.panel.clear")}
-            onclick={() => onpick(null)}
+            onclick={() => void clear()}
           />
         </div>
       {/if}
@@ -175,6 +199,25 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-1);
+  }
+
+  /* `.btn.xs` của bản sao: cao 26 px, chữ 12 px, biểu tượng 14 px, để đầu cột vừa một hàng ở 280 px. */
+  .head :global(button) {
+    gap: var(--space-1);
+    min-block-size: calc(var(--space-5) + var(--space-1) / 2);
+    padding-inline: var(--space-2);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
+  }
+
+  .steps :global(button) {
+    inline-size: calc(var(--space-5) + var(--space-1) / 2);
+    padding: 0;
+  }
+
+  .head svg {
+    inline-size: calc(var(--space-3) + var(--space-1) / 2);
+    block-size: calc(var(--space-3) + var(--space-1) / 2);
   }
 
   .steps {

@@ -47,6 +47,7 @@
 - Màn `scene-from-text` là vùng viết mẫu ghép thanh nổi với cột. Chưa hiện «Điền giờ…», dấu Thiếu giờ và các vế «chưa có giờ», «vào Cần xử lý» ở hộp và thông báo (cần Lịch, đợt 4): thông báo chỉ là «Đã tạo cảnh «…».» kèm Hoàn tác. Ghi vào Chỗ lệch bản sao.
 - **Tình huống** (`?state=`): `first` (chưa có Chương), `loading`, `read_only`, `off`. Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
 - **Câu của từng tình huống.** `read_only`: câu của `ViewStateNotice`. `loading`: `LoadingState`. `first` ở cột và vùng viết: «Truyện chưa có Chương. Thêm cảnh dự kiến để lập kế hoạch trước.»; ở danh sách: «Chưa có Timeline nào.» kèm nút «+ Timeline». Bản thảo độc lập: «Bản thảo độc lập không thuộc Truyện nào nên chưa có Timeline.» `off`: ẩn mọi lệnh Timeline, hiện `loi.module.off`, không vẽ nút «Công cụ và kiểm tra» vì app chưa có trang đó (ghi Chỗ lệch).
+- **Quyết định TL 23/12 19:47** (#674): chưa có cảnh trước vùng chọn thì loại lấy theo cảnh đầu Chương, không có nữa thì «Hành động»; bấm dòng Timeline thì mở Timeline đó, tên truy cập của nút là tên Timeline; nhãn loại cảnh theo `danh_muc_ma.toml`; duyệt câu `scene_forms.timelines.new.taken`.
 
 ## Điểm nối
 
@@ -86,7 +87,7 @@ Tab Timeline, Arc ([P-B70](P-B70-tab-timeline-va-cot-arc.md)); giờ của cản
 
 - **Đã đọc:** 9/9, cộng HTML, CSS và script của A25 (canvas `1797939879-0320`), `Floating`, `Dialog`, `Dropdown`, báo cáo mô phỏng #640, mã màn mẫu của P-B69 (#673, để theo cùng cách dựng màn mẫu).
 - **Đã xong:** `#/p/scene-from-text` (`?doc=draft` là bản thảo độc lập, `?width=240…420` đổi bề rộng cột), `#/p/scene-panel` và cùng cột đó trên ray của `#/p/tool-rail`, `#/p/timelines`. Ảnh ở `app/screenshots/P-B71/`.
-- **Kiểm:** `app/tests/scene-forms.spec.js` 30 ca, đỏ khi chưa đăng ký màn; `scenes.test.js` 8 ca phép tính. Ngoài phạm vi: `app/tests/tool-rail.spec.js` (P-B64) giả định ray chỉ có Ghi chú; sửa **đúng như #673**, bên gộp sau lấy `main`. Kết quả bộ đầy đủ ở thân PR. Chờ CI và Người kiểm.
+- **Kiểm:** `app/tests/scene-forms.spec.js` 35 ca, đỏ khi chưa đăng ký màn; `scenes.test.js` 8 ca phép tính. Ngoài phạm vi: `app/tests/tool-rail.spec.js` (P-B64) giả định ray chỉ có Ghi chú; sửa **đúng như #673**, bên gộp sau lấy `main`. Kết quả bộ đầy đủ ở thân PR. Chờ CI và Người kiểm.
 - **Còn mở:** nối lệnh thật (P-B48, dự kiến): thay `sample.ts`, giữ props của `ScenePanel`, `CreateSceneDialog`, `TimelineList`, `NewTimelineDialog`. P-B70 gộp thì «Mở Timeline» tự sang `#/p/timeline`; chưa có thì tô dòng trong danh sách.
 - **Giới hạn của mẫu:** nơi gắn là số đoạn, nên thêm hay bớt đoạn phía trên thì phần tô không dời theo (neo thật ngoài phiếu).
 - **Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.
@@ -104,12 +105,11 @@ Tab Timeline, Arc ([P-B70](P-B70-tab-timeline-va-cot-arc.md)); giờ của cản
 | Ô Truyện | Ba nút đoạn | `Dropdown`, dòng báo và «Mở Timeline» | Hợp đồng |
 | Nhãn cuối dòng Timeline | «Thuộc Truyện» | Tên Truyện | Hợp đồng |
 | Dòng Timeline | Không bấm được | Nút mở Timeline | Kho chỉ đọc vẫn phải mở được |
+| Nhãn loại cảnh | T4: «Hội thoại», «Nghỉ ngơi», «Chuyển tiếp» | «Đối thoại», «Lắng, nghỉ», «Chuyển cảnh» | Quyết định TL 23/12: theo `danh_muc_ma.toml` |
+| Đầu cột ở 240 px | Một hàng (cột 280 px) | «Cảnh dự kiến» xuống hàng hai | Có thêm ‹ › nên không đủ chỗ; từ 280 px là một hàng |
 | Tình huống `off` | Nút «Công cụ và kiểm tra» | Chỉ có câu báo | Hợp đồng: app chưa có trang đó |
 | Hai hộp | 520 px, đường dẫn trên tiêu đề, gợi ý trong ô Tên | 480 px, đường dẫn dưới tiêu đề, gợi ý dưới ô | `Dialog`, `TextField` chung |
 
-**Câu hỏi cho TL**
+**Câu hỏi cho TL:** không còn; bốn câu vòng 1 đã trả lời ở Quyết định TL 23/12 19:47 (mục Hợp đồng).
 
-1. Loại cảnh lấy theo cảnh trước. Chương chưa có cảnh nào trước đó thì mẫu lấy theo cảnh đầu Chương, không có nữa thì «Hành động». Được không?
-2. Bấm một dòng Timeline ở Thư viện thì mở Timeline đó, giống «Mở Timeline». Được không?
-3. Nhãn loại cảnh theo `danh_muc_ma.toml` («Đối thoại», «Lắng, nghỉ», «Chuyển cảnh»), khác T4 («Hội thoại», «Nghỉ ngơi», «Chuyển tiếp»). Giữ theo danh mục chứ?
-4. Câu mới: `scene_forms.timelines.new.taken` («… đã có Timeline. Mỗi Truyện chỉ có một Timeline.»). Được không?
+**Sửa sau vòng 1** (23/12): tạo Timeline đầu tiên thì focus sang «+ Timeline» ở đầu trang; «Bỏ tô» trả focus về cảnh vừa tô; ‹ › tới Chương đầu hoặc cuối thì focus sang nút còn lại; «Bỏ tô» chỉ hiện khi cảnh được tô có trong cột. Nút đầu cột cao 26 px, nhãn cuối dòng Timeline là viên đặc không viền, theo A25. Năm ca mới ở `scene-forms.spec.js` đỏ trên mã cũ.

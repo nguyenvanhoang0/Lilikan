@@ -23,6 +23,7 @@
     $props();
 
   let root = $state<HTMLElement>();
+  let header = $state<HTMLElement>();
   let dialogOpen = $state(false);
   let current = $state<string | null>(null);
 
@@ -39,18 +40,32 @@
     dialogOpen = false;
     if (onopentimeline(timelineId)) return;
     current = timelineId;
-    await tick();
-    // Hộp vừa đóng còn trả focus về nút mở nó ở sự kiện `close`; chờ xong rồi mới đưa tới dòng.
-    const view = root?.ownerDocument.defaultView;
-    view?.requestAnimationFrame(() =>
-      root?.querySelector<HTMLElement>("[aria-current]")?.focus(),
+    await focusAfterClose(() =>
+      root?.querySelector<HTMLElement>("[aria-current]"),
     );
+  }
+
+  // Hộp vừa đóng còn trả focus về nút mở nó ở sự kiện `close`; chờ xong rồi mới đưa tới đích.
+  async function focusAfterClose(
+    target: () => HTMLElement | null | undefined,
+  ): Promise<void> {
+    await tick();
+    const view = root?.ownerDocument.defaultView;
+    view?.requestAnimationFrame(() => target()?.focus());
+  }
+
+  function create(name: string, storyId: string | null): void {
+    const first = timelines.length === 0;
+    dialogOpen = false;
+    oncreate(name, storyId);
+    // Timeline đầu tiên làm trạng thái rỗng biến mất cùng nút đã mở hộp: focus sang nút ở đầu trang.
+    if (first) void focusAfterClose(() => header?.querySelector("button"));
   }
 </script>
 
 <section bind:this={root}>
   <ViewStateNotice state={situation} />
-  <header>
+  <header bind:this={header}>
     <h2>{t("scene_forms.timelines.title")}</h2>
     {#if situation !== "off" && (timelines.length > 0 || situation === "loading")}
       {@render add()}
@@ -114,10 +129,7 @@
   {timelines}
   {stories}
   onopentimeline={(id: string) => void open(id)}
-  oncreate={(name: string, storyId: string | null) => {
-    dialogOpen = false;
-    oncreate(name, storyId);
-  }}
+  oncreate={create}
 />
 
 <style>
@@ -225,10 +237,11 @@
     line-height: var(--line-height-label);
   }
 
+  /* `.tg`: viên đặc không viền; nền pha từ màu chữ như `--line2` nên vẫn tách khi dòng đang tô. */
   .owner {
-    padding-inline: var(--space-2);
-    border: var(--border-width) solid var(--color-line);
+    padding: calc(var(--space-1) / 4) var(--space-2);
     border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--color-text) 9%, transparent);
     font-size: var(--font-size-label);
     line-height: var(--line-height-label);
     overflow-wrap: anywhere;
