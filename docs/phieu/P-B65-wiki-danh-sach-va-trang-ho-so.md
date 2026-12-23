@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện (nhóm Wiki)
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 theo mô phỏng [#613](https://github.com/nguyenvanhoang0/Lilikan/pull/613) và báo cáo định kì 23/12 07:30 (chủ dự án đồng ý 08:51).
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #613 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #613 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** [P-B66](P-B66-wiki-tao-va-soan-ho-so.md), [P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md) không chờ phiếu này
 
 ## Mục lục đọc
@@ -62,22 +62,22 @@ Mở `#/p/wiki` (màn mẫu; app thật chưa có lối vào), tác giả lọc 
 
 ## Tiến độ
 
-- [ ] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
-- [ ] Màn và dữ liệu mẫu
-- [ ] Các tình huống, bàn phím, focus
-- [ ] Ảnh chụp, nợ hình, Bàn giao
+- [x] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
+- [x] Màn và dữ liệu mẫu
+- [x] Các tình huống, bàn phím, focus
+- [x] Ảnh chụp, nợ hình, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu; tìm «sau» và «Sáu» cho cùng kết quả.
-- [ ] Mở thẳng địa chỉ của «Sáu lái đò»: ghi rõ đã gộp vào «Ông Sáu» và dẫn tới hồ sơ giữ lại. Địa chỉ lạ: câu không tìm thấy.
-- [ ] Lọc Nguồn: Riêng, Dùng chung cho đúng hồ sơ; lọc theo loại tự đặt ra đúng hồ sơ mang loại đó.
-- [ ] Hồ sơ Địa điểm hiện «Vị trí và địa lý» trong nhóm Tình trạng tại mốc.
-- [ ] Với 300 hồ sơ, gõ ô tìm không làm mất chữ đang ghép Telex.
-- [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu ở Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
-- [ ] Ca đo hình học, đếm trong `[data-feature-frame]` ở cửa sổ 1.440 × 900: trang hồ sơ có không quá 70 điều khiển và 2.000 ký tự thấy được khi mở; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
-- [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter trong ô tìm khi đang ghép Telex không mở hồ sơ.
-- [ ] Ảnh chụp chủ đề Theo hệ thống ở chế độ sáng (`sys`) và Tối (`dark`) đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
+- [x] Ca ở Mục tiêu; tìm «sau» và «Sáu» cho cùng kết quả.
+- [x] Mở thẳng địa chỉ của «Sáu lái đò»: ghi rõ đã gộp vào «Ông Sáu» và dẫn tới hồ sơ giữ lại. Địa chỉ lạ: câu không tìm thấy.
+- [x] Lọc Nguồn: Riêng, Dùng chung cho đúng hồ sơ; lọc theo loại tự đặt ra đúng hồ sơ mang loại đó.
+- [x] Hồ sơ Địa điểm hiện «Vị trí và địa lý» trong nhóm Tình trạng tại mốc.
+- [x] Với 300 hồ sơ, gõ ô tìm không làm mất chữ đang ghép Telex.
+- [x] Mỗi tình huống ở Hợp đồng hiện đúng câu ở Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [x] Ca đo hình học, đếm trong `[data-feature-frame]` ở cửa sổ 1.440 × 900: trang hồ sơ có không quá 70 điều khiển và 2.000 ký tự thấy được khi mở; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
+- [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter trong ô tìm khi đang ghép Telex không mở hồ sơ.
+- [x] Ảnh chụp chủ đề Theo hệ thống ở chế độ sáng (`sys`) và Tối (`dark`) đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xem hình trên Windows.
 
@@ -86,3 +86,26 @@ Mở `#/p/wiki` (màn mẫu; app thật chưa có lối vào), tác giả lọc 
 Tạo, sửa hồ sơ ([P-B66](P-B66-wiki-tao-va-soan-ho-so.md)); đổi tên, gộp ([P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md)); bố cục thẻ, màu thẻ; hồ sơ trong khung tài liệu; quan hệ. Nối lệnh thật (P-B47, dự kiến).
 
 ## Bàn giao
+
+- **Đã đọc:** 10/10, cộng phần chữ và CSS của ba bảng bản sao (A9, A23, B1 theo canvas `1797934975-45c6`), hợp đồng thành phần UI, `LibraryPage.svelte` (cách `ShelfReturn` đặt lại chỗ cuộn), `App.svelte` (đường quay lại).
+- **Đã xong:** `#/p/wiki` và `#/p/wiki-profile` trên dữ liệu mẫu, đủ các tình huống. Ảnh ở `app/screenshots/P-B65/`.
+- **Kiểm:** `app/tests/wiki-browse.spec.js` 18 ca, đỏ hết khi chưa có màn. Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
+- **Câu mới cần TL xem:** `first` «Chưa có hồ sơ nào.»; `off` «Wiki đang tắt.»; địa chỉ lạ «Không tìm thấy hồ sơ này.»; kèm một dòng giải thích mỗi câu, ở `vi.json` của thư mục.
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.
+
+**Chỗ lệch bản sao**
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Hàng hồ sơ | B1 chỉ có hàng bản thảo, bốn cột | Khuôn `sh-row`, thêm cột Nguồn và dòng «Tên khớp» | B1 không vẽ danh sách Wiki; phiếu đòi nguồn và tên khớp |
+| Bố cục hồ sơ | A9 có cột «Mục lớn» và lưới thẻ | Một cột thẻ mục như A23 §3, hàng trường của A9 | A23 mới hơn; thanh dính chỉ có tên, loại, ⋯ |
+| Nhóm hợp loại | Ma trận ●/○ của A9 §3 | Theo `ap_dung` | Hợp đồng |
+| Thanh mốc, Góc nhìn, Gõ nhanh, Tùy chọn, ★ | Có | Không vẽ | Đợt 4 hoặc ngoài phiếu |
+
+**Kiểu lõi còn thiếu (cho P-B47):** `WikiProfileListItem` thiếu tóm tắt, lần sửa, nguồn, tên khác kèm dấu đã gộp; `WikiProfileGetRes` thiếu mục, trường, trích dẫn, chuyển hướng; chưa có kiểu cho danh mục loại và danh mục mục lưu.
+
+**Câu hỏi cho TL**
+
+1. Enter trong ô tìm khi không ghép chữ: phiếu chưa nói. Đã chọn không làm gì. Vì vậy ca «Enter khi đang ghép không mở hồ sơ» đúng sẵn, chỉ là ca giữ chỗ.
+2. Nhóm Quan hệ trống: phiếu ghi nhóm trống gom vào «+ Thêm», nhưng cũng ghi Quan hệ không có lệnh sửa. Đã chọn không mời thêm Quan hệ.
+3. Mã nhóm gửi cho «+ Thêm»: danh mục chưa có mã nhóm. Đã dùng mã mục lưu đầu tiên của nhóm (ví dụ `status`).
