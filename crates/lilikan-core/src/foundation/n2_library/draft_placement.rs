@@ -46,17 +46,19 @@ fn invalid_volume_field(mut error: AppError) -> AppError {
     error
 }
 
-/// Đặt Doc trực tiếp ở cuối Quyển đã kiểm bằng `require_draft_volume` trong cùng giao dịch.
-pub(in crate::foundation) fn place_draft_in_volume(
+/// Đặt Doc ở cuối Truyện, hoặc cuối Quyển đã kiểm bằng `require_draft_volume` trong cùng giao dịch.
+/// Trả khóa thứ tự đã ghi.
+pub(in crate::foundation) fn place_draft(
     tx: &Transaction<'_>,
     context: ContextId,
     doc: DocId,
     story: StoryId,
-    volume: VolumeId,
-) -> Result<(), AppError> {
+    volume: Option<VolumeId>,
+) -> Result<String, AppError> {
+    let volume = volume.map(|id| id.to_bytes());
     let last: Option<String> = tx.query_row(
-        "SELECT MAX(sort_key) FROM doc_placements WHERE volume_id = ?1",
-        [volume.to_bytes()],
+        "SELECT MAX(sort_key) FROM doc_placements WHERE scope_id = ?1 AND volume_id IS ?2",
+        params![story.to_bytes(), volume],
         |row| row.get(0),
     )?;
     let sort_key = sort_key_between(last.as_deref(), None)?;
@@ -67,11 +69,11 @@ pub(in crate::foundation) fn place_draft_in_volume(
             context.to_bytes(),
             doc.to_bytes(),
             story.to_bytes(),
-            volume.to_bytes(),
+            volume,
             sort_key
         ],
     )?;
-    Ok(())
+    Ok(sort_key)
 }
 
 /// Đọc Quyển của vị trí trực tiếp để so lại đích khi gửi lại lượt tạo.
@@ -101,7 +103,7 @@ pub(in crate::foundation) fn draft_sort_key(
     Ok((volume == requested_volume).then_some(key))
 }
 
-fn read_placement(
+pub(super) fn read_placement(
     conn: &Connection,
     context: ContextId,
     doc: DocId,

@@ -17,7 +17,7 @@
 | 2 | `docs/thiet-ke/bang/B1-Thu-vien.dc.html` | dòng 157–191 | 157–191 | 379 |
 | 3 | `docs/thiet-ke/van-ban/Trang-thai.md` | 1 · Kho trống (Thư viện) | 7–13 | 57 |
 | 4 | `src-tauri/src/editor.rs` | toàn tệp | 1–187 | 674 |
-| 5 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 101–122 | 101–122 | 96 |
+| 5 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 101–122 | 101–122 | 93 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 14–70 | 14–70 | 204 |
 | 7 | `app/src/app/router.ts` | dòng 16–29 | 16–29 | 114 |
 
@@ -32,11 +32,11 @@ Kho mới, chưa có Truyện: tác giả bấm «Tạo nháp» hoặc Ctrl+N l�
 ## Hợp đồng
 
 - **Nút «+ Tạo nháp»** ở Thư viện, cả khi kho trống; đứng trước «Truyện mới». Ở trang Truyện và trang Quyển là «+ Bản thảo», tạo ngay trong Truyện hoặc Quyển đó. Ctrl+N ở mọi màn, kể cả trang Truyện và trang Quyển, tạo bản thảo độc lập ở Thư viện; đang ở Studio thì đi qua cổng kết phiên (17 §5.2) **trước**, đạt rồi mới tạo, để lưu lỗi không để lại bản trống thừa.
-- **Lệnh:** `ed_doc_create` với `doc_kind: "prose"`, `title` trống, `language_tag` trống (lõi tự lấy ngôn ngữ của chỗ chứa, P-A59; giao diện không gửi `"vi"`), `volume_id` khi ở trang Quyển; ngữ cảnh Thư viện lấy từ `library_context_id` của `lib_shelf_list`. Trống (kho chỉ đọc chưa có phạm vi) thì khóa nút kèm lý do. Đã có bản thảo trống thì lõi mở lại bản đó (`reused`), giao diện mở thẳng, không báo lỗi. Mở Studio bằng `doc_id` của kết quả, không bằng `op_id`: hai ID chỉ trùng ở lượt tạo mới.
+- **Lệnh:** `ed_doc_create` với `doc_kind: "prose"`, `title` trống, `language_tag` trống (lõi tự lấy ngôn ngữ của chỗ chứa, P-A59; giao diện không gửi `"vi"`), `volume_id` khi ở trang Quyển; ngữ cảnh Thư viện lấy từ `library_context_id` của `lib_shelf_list`; ở trang Truyện và trang Quyển, `context_id` là ngữ cảnh chính của Truyện, như `lib_draft_list` của trang đó. Trống (kho chỉ đọc chưa có phạm vi) thì khóa nút kèm lý do. Đã có bản thảo trống thì lõi mở lại bản đó (`reused`), giao diện mở thẳng, không báo lỗi. Mở Studio bằng `doc_id` của kết quả, không bằng `op_id`: hai ID chỉ trùng ở lượt tạo mới.
 - **Kho chỉ đọc:** nút và Ctrl+N bị khóa theo trạng thái chỉ đọc của kho, kể cả khi `library_context_id` có giá trị, kèm câu giải thích đọc được bằng trình đọc màn hình. Kho chuyển sang chỉ đọc giữa chừng thì lõi từ chối, hiện lỗi theo danh mục.
 - **Danh sách bản thảo:** ở Thư viện là hàng tab dưới nhóm Truyện như bảng B1, chỉ dựng tab «Bản thảo» (ba tab còn lại do phiếu của mô-đun đó thêm, ghi vào Chỗ lệch bản sao); ở trang Truyện là khối «Bản thảo» sau danh sách Quyển và Chương, ở trang Quyển là sau danh sách Chương (bản sao chưa vẽ, ghi vào nợ hình). Mỗi dòng: tên, trống thì chữ đầu của bài in mờ, trống nốt thì «Bản thảo chưa đặt tên»; kèm lần sửa cuối; ở Thư viện thêm dòng phụ «Chưa thuộc Truyện». Mỗi lượt tải `[thu_vien] ban_thao_moi_lan` dòng (10), gửi rõ `limit` cho `lib_draft_list`; còn nữa thì có «Hiện thêm», mỗi lần tải thêm bấy nhiêu.
 - **Kho trống:** tiêu đề hai dòng «Chưa có gì trong Thư viện.» và «Viết câu đầu tiên đi.», nút «Tạo nháp» là nút chính. «Nhập dự án» chỉ dựng khi app đã có đường nhập thật; chưa có thì ghi vào Chỗ lệch bản sao. Có bản thảo mà chưa có Truyện thì không còn hiện màn «Chưa có gì trong Thư viện».
-- **Đầu Studio** với bản thảo chưa đặt tên: hiện mờ chữ sẽ dùng làm tên; đổi tên tại chỗ theo [P-B57](P-B57-doi-ten-tai-cho.md). P-B57 chưa gộp thì làm phần còn lại trước và để phần đổi tên cho bên gộp sau, ghi vào Bàn giao. Đường quay lại về đúng nơi mở: Thư viện, Truyện hoặc Quyển.
+- **Đầu Studio** với bản thảo chưa đặt tên: hiện mờ chữ sẽ dùng làm tên; đổi tên tại chỗ bằng thành phần của [P-B57](P-B57-doi-ten-tai-cho.md) (đã gộp #600). Đường quay lại về đúng nơi mở: Thư viện, Truyện hoặc Quyển.
 - Viết tiếp lúc khởi động mở lại được bản thảo độc lập như mở Chương.
 
 ## Miền hỗ trợ

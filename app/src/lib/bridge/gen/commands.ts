@@ -88,6 +88,8 @@ import type { LibDocPlaceGetReq } from "../../types/gen/LibDocPlaceGetReq";
 import type { LibDocPlaceGetRes } from "../../types/gen/LibDocPlaceGetRes";
 import type { LibDraftListReq } from "../../types/gen/LibDraftListReq";
 import type { LibDraftListRes } from "../../types/gen/LibDraftListRes";
+import type { LibDraftMoveReq } from "../../types/gen/LibDraftMoveReq";
+import type { LibDraftMoveRes } from "../../types/gen/LibDraftMoveRes";
 import type { LibDraftToChapterReq } from "../../types/gen/LibDraftToChapterReq";
 import type { LibDraftToChapterRes } from "../../types/gen/LibDraftToChapterRes";
 import type { LibProgressConfirmReq } from "../../types/gen/LibProgressConfirmReq";
@@ -120,6 +122,8 @@ import type { TrSourceListReq } from "../../types/gen/TrSourceListReq";
 import type { TrSourceListRes } from "../../types/gen/TrSourceListRes";
 import type { TrSourceSetReq } from "../../types/gen/TrSourceSetReq";
 import type { TrSourceSetRes } from "../../types/gen/TrSourceSetRes";
+import type { VaultBackupAutoReq } from "../../types/gen/VaultBackupAutoReq";
+import type { VaultBackupAutoRes } from "../../types/gen/VaultBackupAutoRes";
 import type { VaultBackupListReq } from "../../types/gen/VaultBackupListReq";
 import type { VaultBackupListRes } from "../../types/gen/VaultBackupListRes";
 import type { VaultBackupNowReq } from "../../types/gen/VaultBackupNowReq";
@@ -189,8 +193,6 @@ type CfgScopeGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgScopeGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddReq = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibDraftMoveReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibDraftMoveRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageImportReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageImportRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageListReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -247,8 +249,6 @@ type TlViewGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlViewGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultBackupAutoReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultBackupAutoRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreReq = unknown; // Chờ ts-rs sinh kiểu.

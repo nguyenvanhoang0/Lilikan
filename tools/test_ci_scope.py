@@ -124,11 +124,21 @@ class CiScope(unittest.TestCase):
         self.assertEqual(self.scope("pull_request"), BOTH)  # commit đầu, không có cha
         self.assertEqual(self.scope("workflow_dispatch"), BOTH)
 
-    def test_main_docs_only_after_finished_run(self):
+    def test_main_docs_only_after_green_run(self):
         code = self.repo.merge("crates/b.rs")
         self.repo.merge("docs/a.md")
-        for conclusion in ("success", "failure"):
-            self.assertEqual(self.scope("push", self.runs((code, conclusion))), NONE)
+        self.assertEqual(self.scope("push", self.runs((code, "success"))), NONE)
+
+    def test_main_reruns_code_of_red_runs(self):
+        # Lượt đỏ chưa chứng minh mã đạt: lượt sau chạy lại phần mã đó, dù chỉ đổi tài liệu hay giao diện.
+        green = self.repo.merge("docs/a.md")
+        red = self.repo.merge("crates/b.rs")
+        history = self.runs((red, "failure"), (green, "success"))
+        self.repo.merge("docs/b.md")
+        self.assertEqual(self.scope("push", history), RUST)
+        self.repo.merge("app/src/x.ts")
+        self.assertEqual(self.scope("push", history), BOTH)
+        self.assertEqual(self.scope("push", self.runs((red, "failure"))), BOTH)  # chưa có lượt xanh nào
 
     def test_main_keeps_code_of_replaced_runs(self):
         # Lượt của commit mã bị thay khi còn xếp hàng: lượt tài liệu theo sau phải chạy phần mã đó.

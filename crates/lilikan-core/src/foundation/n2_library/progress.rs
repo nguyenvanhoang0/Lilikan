@@ -3,10 +3,13 @@
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use uuid::Uuid;
 
-use crate::common::{
-    UtcMs,
-    error::{AppError, FieldError},
-    id::{ChapterId, ContextId, DocId},
+use crate::{
+    common::{
+        UtcMs,
+        error::{AppError, FieldError},
+        id::{ChapterId, ContextId, DocId},
+    },
+    foundation::n4_versions::find_visible_revision,
 };
 
 /// Dữ liệu xác nhận một mốc. Doc và revision đi cùng nhau; chỉ Dự kiến và Đang viết được bỏ cả hai.
@@ -168,17 +171,7 @@ fn validate_confirmation(conn: &Connection, request: &ConfirmProgress<'_>) -> Re
         ));
     }
 
-    let matches_revision: bool = conn.query_row(
-        "SELECT EXISTS (SELECT 1 FROM doc_revisions
-         WHERE doc_id = ?1 AND revision_id = ?2 AND context_id = ?3)",
-        params![
-            doc_id.to_bytes(),
-            revision_id.as_bytes(),
-            request.context_id.to_bytes()
-        ],
-        |row| row.get(0),
-    )?;
-    if !matches_revision {
+    if find_visible_revision(conn, request.context_id, doc_id, revision_id)?.is_none() {
         return Err(invalid(
             "revision_id",
             "Revision does not belong to the document in this context",

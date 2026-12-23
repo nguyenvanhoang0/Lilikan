@@ -10,7 +10,7 @@ use crate::common::{
     id::{ContextId, DocId, LibraryId, OpId, StoryId, VolumeId},
 };
 
-use super::{Revision, find_revision};
+use super::{Revision, find_visible_revision};
 use crate::foundation::{
     n1_vault::core_events::{NewCoreEvent, append_core_event},
     n6_framework::configuration::{ScopeTarget, read_scope_setting},
@@ -121,8 +121,7 @@ pub(super) fn read_source(
     doc_id: DocId,
     revision_id: Uuid,
 ) -> Result<Revision, AppError> {
-    let source = find_revision(conn, revision_id)?
-        .filter(|revision| revision.context_id == context_id && revision.doc_id == doc_id)
+    let source = find_visible_revision(conn, context_id, doc_id, revision_id)?
         .ok_or_else(|| AppError::new("notfound.object"))?;
     read_tip(conn, context_id, doc_id, source.version_id)?;
     Ok(source)

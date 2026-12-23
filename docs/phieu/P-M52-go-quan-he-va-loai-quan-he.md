@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-23 10:00 (UTC+07:00)
 - **Ảnh hưởng đến** tab Quan hệ của hồ sơ, codec `m03_rel` (8A-6), lệnh Quan hệ (8A-7).
-- **Bản sửa của** Không có. Hàng 8A-2 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24.
+- **Bản sửa của** Không có. Hàng 8A-2 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. Sửa 23/12 (TL) theo báo cáo định kì 10:30, chủ dự án đồng ý 14:01: quan hệ đã gỡ khi loại đổi hay vào Lưu trữ.
 
 - **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M42](P-M42-quan-he-truc-tiep.md) đã gộp); **Mở khóa** 8A-7 (Kế hoạch đợt 4)
@@ -30,8 +30,8 @@ Lão Lục là sư phụ của Hạnh; Hạnh kính trọng và sợ Lão Lục.
 1. **Gỡ là Lưu trữ.** Quan hệ chính là gốc, các quan hệ chọn gỡ theo đi cùng một lượt N1 (`archive` với `child_ids`). Không xóa hàng, không đổi khoảng.
 2. **Xem trước không ghi.** Trả tên loại, tên nghịch, hai đầu, khoảng, và mọi thái độ (`half_edge = 1`) đang dùng giữa hai đầu ở cả hai chiều. Quan hệ được mệnh đề dùng (`proposition_id`) thì nêu ID mệnh đề, không tự sửa mệnh đề.
 3. **Chỉ gỡ theo thái độ của đúng cặp đó.** ID khác trong danh sách gỡ theo: `input.invalid` (`relation_ids`), không ghi gì.
-4. **Khôi phục kiểm cả nhóm.** Mọi quan hệ trong lượt được kiểm hai đầu, tối đa và vòng **sau khi** cả nhóm đã trở lại, trong cùng giao dịch; một quan hệ sai thì quay lui cả lượt. Ví dụ: gỡ A→B và B→C của loại không vòng cùng loại, thêm C→A, khôi phục thì `cycle`.
-5. **Xóa loại có hai cách.** *Chuyển* sang loại khác: giữ ID, hai đầu, ghi chú và khoảng; biến thể không có ở loại đích thì bỏ trống. *Gỡ cả*: loại là gốc, mọi quan hệ đang dùng của loại đi cùng. Cả hai đều đưa loại vào Lưu trữ, không xóa hẳn, kể cả loại mẫu; `seed` không gieo lại loại mẫu đang Lưu trữ.
+4. **Khôi phục kiểm cả nhóm.** Mọi quan hệ trong lượt được kiểm hai đầu, tối đa và vòng **sau khi** cả nhóm đã trở lại, trong cùng giao dịch; một quan hệ sai thì quay lui cả lượt. Ví dụ: gỡ A→B và B→C của loại không vòng cùng loại, thêm C→A, khôi phục thì `cycle`. Loại của quan hệ đang Lưu trữ thì `input.invalid` (`type_id`), không ghi.
+5. **Xóa loại có hai cách.** *Chuyển* sang loại khác: giữ ID, hai đầu, ghi chú và khoảng; biến thể không có ở loại đích thì bỏ trống. Áp cho cả quan hệ đang Lưu trữ của loại, ghi vào `rel_type_changes`. *Gỡ cả*: loại là gốc, mọi quan hệ đang dùng của loại đi cùng. Cả hai đều đưa loại vào Lưu trữ, không xóa hẳn, kể cả loại mẫu; `seed` không gieo lại loại mẫu đang Lưu trữ.
 6. **Chuyển loại không đoán chiều.** Loại nguồn không hướng mà loại đích có hướng thì bên gọi cho danh sách quan hệ cần đảo; thiếu quyết định cho cặp nào thì `input.invalid`. Thái độ chỉ chuyển sang thái độ. Loại đích đang Lưu trữ, sai loại hồ sơ, quá tối đa hoặc tạo vòng: từ chối cả lượt, lỗi nêu quan hệ đầu tiên bị vướng ở `detail`.
 7. **Khôi phục loại** trả các quan hệ đã chuyển về loại cũ, đúng chiều và biến thể cũ, nếu từ đó chưa đổi loại lần nữa. Quan hệ đã đổi tiếp hoặc đã Lưu trữ thì để nguyên và đếm trong kết quả.
 
@@ -49,7 +49,9 @@ Lão Lục là sư phụ của Hạnh; Hạnh kính trọng và sợ Lão Lục.
 | 8 | Khôi phục loại sau ca 5 bản đạt; một quan hệ đã được chuyển tiếp | 4 cặp về «thích», 1 giữ nguyên, kết quả nêu 1 |
 | 9 | Tạo quan hệ với loại đang Lưu trữ | `input.invalid` (`type_id`) |
 | 10 | Gửi lại cùng `op_id` của từng lượt | không ghi lần hai |
-| 11 | `wiki.rel` tắt | ghi `module.off`; xem trước vẫn chạy |
+| 11 | Gỡ một quan hệ, rồi Chuyển loại của nó; khôi phục quan hệ | trở lại với loại mới |
+| 12 | Gỡ một quan hệ, rồi Gỡ cả loại; khôi phục quan hệ | `input.invalid` (`type_id`); khôi phục loại trước thì được |
+| 13 | `wiki.rel` tắt | ghi `module.off`; xem trước vẫn chạy |
 
 ## Phạm vi sửa
 
@@ -74,7 +76,7 @@ MHT-02, MHT-05, MHT-06. Một loại tới 2.000 cặp. Ngoài miền: xóa vĩn
 
 ## Nghiệm thu
 
-- [ ] Mười một ca của Bảng ca đạt, đỏ trước khi sửa.
+- [ ] Mười ba ca của Bảng ca đạt, đỏ trước khi sửa.
 - [ ] Các ca đã có của P-M42 vẫn đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
