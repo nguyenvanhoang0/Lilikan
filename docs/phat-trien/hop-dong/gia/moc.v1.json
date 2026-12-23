@@ -81,7 +81,8 @@
             "scene_id": null
           },
           "start_index": 1,
-          "end_index": null
+          "end_index": null,
+          "conflicting": false
         }
       ]
     },

@@ -138,9 +138,9 @@ lib_chapter_update = { loai = "mutation", buoc = 4, mo_ta = "Sửa tên Chương
 lib_doc_place_get = { loai = "query", buoc = 4, mo_ta = "Chỗ chứa và tên của một Doc: Chương hoặc Bản thảo, kèm Truyện và Quyển (P-A49; dùng: B57, TL 22/12)" }
 lib_draft_list = { loai = "query", buoc = 4, mo_ta = "Danh sách Bản thảo của Thư viện, Truyện hoặc Quyển, phân trang (P-A51; dùng: B59, TL 22/12)" }
 lib_draft_move = { loai = "mutation", buoc = 4, mo_ta = "Dời Bản thảo độc lập vào Truyện hoặc Quyển, giữ ID và lịch sử (P-A52; dùng: B60, TL 22/12)" }
-lib_image_import = { loai = "mutation", buoc = 4, mo_ta = "Nhập một tệp ảnh vào kho ảnh, bỏ EXIF; adapter mở hộp chọn khi không có đường dẫn (P-A50; dùng: B58, TL 22/12)" }
+lib_image_import = { loai = "mutation", buoc = 4, mo_ta = "Nhập một tệp ảnh vào kho ảnh, bỏ EXIF. Req { op_id, display_name? }; adapter luôn mở hộp chọn và điền phạm vi Thư viện; Res imported hoặc cancelled; gửi lại cùng op_id không mở lại hộp (P-A50; dùng: B58, TL 22/12, sửa 23/12)" }
 lib_image_list = { loai = "query", buoc = 4, mo_ta = "Danh sách ảnh của Thư viện và của Truyện, phân trang, lọc theo tên (P-A50; dùng: B58, TL 22/12)" }
-lib_image_read = { loai = "query", buoc = 4, mo_ta = "Byte ảnh của phiên bản hiện hành, trả thô qua IPC (P-A50; dùng: B58, TL 22/12)" }
+lib_image_read = { loai = "query", buoc = 4, mo_ta = "Byte ảnh của phiên bản hiện hành, trả thô qua tauri::ipc::Response; MIME lấy từ lib_image_list (P-A50; dùng: B58, TL 22/12, sửa 23/12)" }
 ed_doc_rename = { loai = "mutation", buoc = 4, mo_ta = "Đổi tên Bản thảo; Doc của Chương đổi qua lib_chapter_update (P-A49; dùng: B57, TL 22/12)" }
 vault_backup_auto = { loai = "mutation", buoc = 5, mo_ta = "Giao diện báo vừa rời Studio (left_studio) hoặc kho đã mở xong và dùng được (opened); adapter tự chọn phạm vi và sao lưu nền theo 17 §7.3, trả ngay kèm cờ no_destination (dùng: B61, TL 22/12)" }
 lib_progress_get = { loai = "query", buoc = 7, mo_ta = "Mốc tiến độ hiện hành của một Chương theo nhánh và ngôn ngữ qua current_progress (dùng: B88, TL 22/12)" }

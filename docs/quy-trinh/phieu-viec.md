@@ -118,7 +118,7 @@ Mỗi phiếu ghi **Hạng** ở dòng đầu. Hạng quyết định người l
 
 **Bốn đặc điểm trở lên ở cột phải, hoặc chạm từ ba phần: tách phiếu trước khi giao.** Không tách được thì ghi lý do trong phiếu. Ví dụ đợt 2: một phiếu "sao lưu" gom chụp bộ tệp, khôi phục và dựng lại chỉ mục (M, Khó, ba phần, N1) phải tách theo nhóm bất biến, không để thành một P-B05 thứ hai.
 
-`--gate bat-dau` dừng khi phiếu thiếu Hạng, hoặc có dấu Cơ chế mà Hạng không phải Cơ chế hay Đầu nhóm.
+`--gate bat-dau` dừng khi phiếu thiếu Hạng, hoặc có dấu Cơ chế mà Hạng không phải Cơ chế hay Đầu nhóm. `check_phieu_doc.py` (CI) chạy cổng này trên **mọi phiếu `san_sang`** và báo lỗi khi cổng dừng (TL 23/12, sau khi bốn phiếu ghi `san_sang` mà không ai nhận được).
 
 ## Phiếu Cơ chế
 
