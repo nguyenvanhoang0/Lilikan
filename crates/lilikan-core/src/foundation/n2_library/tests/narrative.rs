@@ -432,7 +432,7 @@ fn search() {
         search_query(
             v,
             SearchQueryReq {
-                query: "quỳnh".into(),
+                query: "quỳnh",
                 scope: SearchScope::Context(ctx),
                 limit,
                 doc_kinds: None,
