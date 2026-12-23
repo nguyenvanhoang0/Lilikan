@@ -4,17 +4,17 @@
 - **Ảnh hưởng đến** nút Hoàn tác của «Gỡ nơi dùng này» ([P-B68](P-B68-trang-y-tuong.md)); phiếu lệnh cho nơi dùng (chưa viết).
 - **Bản sửa của** Không có. Tách từ câu 6 của mô phỏng #626, chủ dự án đồng ý 23/12 10:05. Sửa 23/12 (TL) theo báo cáo định kì 13:30, chủ dự án đồng ý 14:01: Truyện của đích không còn.
 
-- **Làn** D · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
 
-**4 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M61`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M61`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 45–165 | 45–165 | 478 |
-| 2 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 247–264 | 247–264 | 51 |
+| 1 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 45–209 | 45–209 | 712 |
+| 2 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 299–312 | 299–312 | 49 |
 | 3 | `crates/lilikan-core/src/modules/m01_idea/copy.rs` | dòng 24–43 | 24–43 | 97 |
 | 4 | `crates/lilikan-core/src/modules/m01_idea/tests/m17.rs` | dòng 160–204 | 160–204 | 148 |
 
@@ -63,7 +63,7 @@ MHT-02, MHT-06. Hàng do `attach_idea_use` và `detach_idea_use` ghi, hoặc do 
 ## Tiến độ
 
 - [x] Ca đỏ theo Bảng ca
-- [ ] Hàm khôi phục, Bàn giao
+- [x] Hàm khôi phục, Bàn giao
 
 ## Nghiệm thu
 
@@ -75,3 +75,15 @@ MHT-02, MHT-06. Hàng do `attach_idea_use` và `detach_idea_use` ghi, hoặc do 
 Lệnh Tauri cho nơi dùng (phiếu lệnh sau); khôi phục mốc gieo, thu hoạch đã xóa; giao diện.
 
 ## Bàn giao
+
+**Đã đọc 12/12 mục bước + 4/4 mục phiếu**, thêm 1/1 mục Rust. Ngoài mục lục đã tra SO_HUU, danh mục mã, tham số, lỗi và lệnh để kiểm phạm vi, mẫu PR và duyet-pr §7 để tự duyệt L2. Đọc thêm phần đọc đích trong uses.rs, xuất hàm ở mod.rs, fixture ở tests.rs và m17.rs, DDL ngữ cảnh, package/storage.rs và N2 shared_refs.rs để xác định Truyện. Tra N1 object_registry, archive, storage và N2 story để dựng ca xóa và kiểm lỗi SQLite.
+
+**Đã xong** — Khôi phục đúng ID bằng cách xóa dấu gỡ. Giữ trạng thái, dấu từng dùng, thời điểm tạo và mốc. Kiểm lượt thay thế trước khi ghi. Khôi phục Dùng chung trong cùng giao dịch nếu Truyện còn tồn tại. Gửi lại không phát thêm sự kiện.
+
+**Kiểm** — Tám ca đỏ qua đường gắn lại cũ, tám ca xanh qua hàm mới. Ca 7 ép lỗi sau khi thấy Dùng chung, phân biệt chèn với cập nhật. Dùng API sổ đối tượng cho cảnh và API Lưu trữ cho xóa Truyện. Đạt quick_check 6/6 gồm fmt, Clippy, cargo test, mọi check_*.py. SQLite 2.370, hợp đồng 506, app check/lint/format đạt. Dùng môi trường sẵn có vì setup_env thiếu sudo.
+
+**Còn mở** — Chờ CI xanh. Không còn việc trong phạm vi lõi. Lệnh Tauri thuộc phiếu sau.
+
+**Tiêu hao** — 1 phiên. Không có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án** — Không có.
