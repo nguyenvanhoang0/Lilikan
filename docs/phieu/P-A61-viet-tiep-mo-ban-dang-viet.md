@@ -23,7 +23,7 @@
 | 6 | `crates/lilikan-core/src/foundation/n4_versions/tests/resume.rs` | dòng 346–361 | 346–361 | 52 |
 | 7 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 251–316 | 251–316 | 227 |
 | 8 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 580–654 | 580–654 | 228 |
-| 9 | `crates/lilikan-core/src/foundation/n4_versions/mod.rs` | dòng 197–245 | 197–245 | 128 |
+| 9 | `crates/lilikan-core/src/foundation/n4_versions/mod.rs` | dòng 198–246 | 198–246 | 128 |
 | 10 | `crates/lilikan-core/src/foundation/n4_versions/storage.rs` | dòng 85–116 | 85–116 | 88 |
 | 11 | `src-tauri/src/editor.rs` | dòng 66–89 | 66–89 | 93 |
 
@@ -86,7 +86,7 @@ MHT-02, MHT-05, MHT-06, MHT-12. Doc tới 5.000 đoạn, 60 phiên bản. Ngoài
 
 - [x] Mười hai ca của Bảng ca đạt; ca 1, 3–6, 9, 12 đỏ trước khi sửa.
 - [x] 09 ghi quy tắc mới, đoạn 07/12 chuyển thành ghi chú «thay bởi P-A61».
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
