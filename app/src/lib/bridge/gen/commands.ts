@@ -88,6 +88,8 @@ import type { LibDocPlaceGetReq } from "../../types/gen/LibDocPlaceGetReq";
 import type { LibDocPlaceGetRes } from "../../types/gen/LibDocPlaceGetRes";
 import type { LibDraftListReq } from "../../types/gen/LibDraftListReq";
 import type { LibDraftListRes } from "../../types/gen/LibDraftListRes";
+import type { LibDraftMoveReq } from "../../types/gen/LibDraftMoveReq";
+import type { LibDraftMoveRes } from "../../types/gen/LibDraftMoveRes";
 import type { LibDraftToChapterReq } from "../../types/gen/LibDraftToChapterReq";
 import type { LibDraftToChapterRes } from "../../types/gen/LibDraftToChapterRes";
 import type { LibProgressConfirmReq } from "../../types/gen/LibProgressConfirmReq";
@@ -191,8 +193,6 @@ type CfgScopeGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgScopeGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddReq = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibDraftMoveReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibDraftMoveRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageImportReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageImportRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageListReq = unknown; // Chờ ts-rs sinh kiểu.

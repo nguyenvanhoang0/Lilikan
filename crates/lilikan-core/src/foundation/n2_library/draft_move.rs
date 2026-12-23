@@ -1,0 +1,226 @@
+//! Dời Bản thảo độc lập từ Thư viện vào Truyện, giữ ID, lịch sử và chỗ viết (P-A52).
+
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
+use serde::{Deserialize, Serialize};
+use serde_json::json;
+use ts_rs::TS;
+use uuid::Uuid;
+
+use super::{
+    draft_placement::{place_draft, read_placement, require_draft_volume},
+    storage::{require_active, story_context},
+    structure::{Change, publish_draft_move, record_changes},
+    update::invalid_field,
+};
+use crate::{
+    common::{
+        UtcMs,
+        breakpoint::breakpoint,
+        error::{AppError, FieldError},
+        id::{ContextId, DocId, OpId, StoryId, VolumeId},
+    },
+    contracts::doc_references::module_references,
+    foundation::{
+        n1_vault::object_registry::{read_object, reassign_owner_scope},
+        n3_editor::{DocTarget, Editor, has_rescue_buffer, move_doc_rows},
+        n4_versions::{has_doc_head, move_head},
+    },
+};
+
+/// Đích dời của một Bản thảo độc lập. Bỏ trống Quyển thì đặt trực tiếp ở Truyện.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibDraftMoveReq {
+    pub op_id: OpId,
+    pub doc_id: DocId,
+    pub from_context_id: ContextId,
+    pub story_id: StoryId,
+    pub volume_id: Option<VolumeId>,
+}
+
+/// Ngữ cảnh chính của Truyện đang giữ Bản thảo sau khi dời.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibDraftMoveRes {
+    pub context_id: ContextId,
+}
+
+/// Dời Bản thảo vào cuối chỗ chứa đích trong một giao dịch. Nguồn hoặc đích sai trả
+/// `input.invalid`, không còn dùng được trả `notfound.*`. Khung đang giữ quyền sửa Doc trả
+/// `conflict.edit_rights`. Còn bản cứu, còn dữ liệu mô-đun hoặc dùng lại mã lượt cho yêu cầu khác
+/// trả `conflict.state`. Dùng cùng `Editor` với các khung để thấy quyền đang cấp.
+pub fn lib_draft_move(
+    editor: &Editor,
+    req: LibDraftMoveReq,
+    now: UtcMs,
+) -> Result<LibDraftMoveRes, AppError> {
+    editor.with_draft_move(req.doc_id, |tx, is_editing| {
+        // Lượt đã xong phải nhận lại được cả khi Doc đang mở để viết ở chỗ mới.
+        if let Some(context_id) = replay(tx, req)? {
+            return Ok(LibDraftMoveRes { context_id });
+        }
+        let source = DocTarget {
+            context_id: req.from_context_id,
+            doc_id: req.doc_id,
+        };
+        let library = require_library_draft(tx, source)?;
+        let to = story_context(tx, req.story_id, None)?;
+        if let Some(volume) = req.volume_id {
+            require_draft_volume(tx, to, volume)?;
+        }
+        if is_editing {
+            return Err(AppError::new("conflict.edit_rights"));
+        }
+        if has_rescue_buffer(tx, source)? {
+            return Err(AppError::new("conflict.state")
+                .with_detail("Draft has an unresolved rescue buffer"));
+        }
+        require_no_module_data(tx, source)?;
+        move_draft(tx, req, library, to, now)?;
+        Ok(LibDraftMoveRes { context_id: to })
+    })
+}
+
+fn move_draft(
+    tx: &Transaction<'_>,
+    req: LibDraftMoveReq,
+    library: Uuid,
+    to: ContextId,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let from = req.from_context_id;
+    let (old_volume, old_key) = read_placement(tx, from, req.doc_id)?.unzip();
+    tx.execute(
+        "DELETE FROM doc_placements WHERE context_id = ?1 AND doc_id = ?2",
+        params![from.to_bytes(), req.doc_id.to_bytes()],
+    )?;
+    let versions = move_head(tx, from, to, req.doc_id)?;
+    for object in versions.into_iter().chain([req.doc_id.0]) {
+        reassign_owner_scope(tx, object, library, req.story_id.0, now)?;
+    }
+    move_doc_rows(
+        tx,
+        DocTarget {
+            context_id: from,
+            doc_id: req.doc_id,
+        },
+        to,
+    )?;
+    // Việc Cần xử lý của Doc theo Doc sang Truyện, để bấm vào mở đúng chỗ mới.
+    tx.execute(
+        "UPDATE review_queue SET scope_id = ?3, context_id = ?4
+         WHERE context_id = ?1 AND target_id = ?2 AND target_kind = 'doc'",
+        params![
+            from.to_bytes(),
+            req.doc_id.to_bytes(),
+            req.story_id.to_bytes(),
+            to.to_bytes()
+        ],
+    )?;
+    let sort_key = place_draft(tx, to, req.doc_id, req.story_id, req.volume_id)?;
+    let change = Change {
+        object_id: req.doc_id.0,
+        kind: "doc",
+        before: Some(json!({
+            "context_id": from, "volume_id": old_volume.flatten(), "sort_key": old_key
+        })),
+        after: Some(json!({
+            "context_id": to, "volume_id": req.volume_id, "sort_key": sort_key
+        })),
+        neighbors: None,
+    };
+    record_changes(tx, req.op_id, to, "move", &[change], now)?;
+    publish_draft_move(
+        tx,
+        req.op_id,
+        req.story_id,
+        req.doc_id,
+        (from, to),
+        req.volume_id,
+        now,
+    )?;
+    breakpoint!("n2.draft_move.before_commit");
+    Ok(())
+}
+
+/// Trả phạm vi Thư viện sau khi kiểm nguồn là Bản thảo độc lập còn hoạt động.
+fn require_library_draft(conn: &Connection, source: DocTarget) -> Result<Uuid, AppError> {
+    let library = conn
+        .query_row(
+            "SELECT scope_id FROM contexts WHERE context_id = ?1 AND context_kind = 'library'",
+            [source.context_id.to_bytes()],
+            |row| row.get(0).map(Uuid::from_bytes),
+        )
+        .optional()?
+        .ok_or_else(|| invalid_field("from_context_id"))?;
+    require_active(conn, source.context_id.0, "context")?;
+    require_active(conn, source.doc_id.0, "doc")?;
+    if !has_doc_head(conn, source.context_id, source.doc_id)? {
+        return Err(invalid_field("from_context_id"));
+    }
+    if !conn.query_row(
+        "SELECT doc_kind = 'prose' FROM docs WHERE doc_id = ?1",
+        [source.doc_id.to_bytes()],
+        |row| row.get::<_, bool>(0),
+    )? {
+        return Err(invalid_field("doc_id"));
+    }
+    Ok(library)
+}
+
+/// V0 chưa chuyển dữ liệu của mô-đun, nên từ chối và nêu mã từng mô-đun còn giữ.
+fn require_no_module_data(conn: &Connection, source: DocTarget) -> Result<(), AppError> {
+    let modules = module_references(conn, source.context_id, source.doc_id)?;
+    if modules.is_empty() {
+        return Ok(());
+    }
+    let mut error = AppError::new("conflict.state").with_detail(format!(
+        "Draft still has module data: {}",
+        modules.iter().cloned().collect::<Vec<_>>().join(", ")
+    ));
+    error.fields = Some(
+        modules
+            .into_iter()
+            .map(|module| FieldError {
+                field: module,
+                reason_key: "in_use".into(),
+            })
+            .collect(),
+    );
+    Err(error)
+}
+
+/// Nhận lại lượt đã ghi khi cả Doc, nguồn và đích đều khớp.
+fn replay(conn: &Connection, req: LibDraftMoveReq) -> Result<Option<ContextId>, AppError> {
+    let recorded = conn
+        .query_row(
+            "SELECT s.context_id,
+                    s.op_kind = 'move' AND i.object_kind = 'doc' AND i.object_id = ?2
+                      AND c.scope_id = ?3
+                      AND json_extract(i.before, '$.context_id') IS ?4
+                      AND json_extract(i.after, '$.volume_id') IS ?5
+             FROM structure_ops s JOIN contexts c ON c.context_id = s.context_id
+             LEFT JOIN structure_op_items i ON i.op_id = s.op_id AND i.item_no = 0
+             WHERE s.operation_id = ?1 OR s.op_id = ?1",
+            params![
+                req.op_id.to_bytes(),
+                req.doc_id.to_bytes(),
+                req.story_id.to_bytes(),
+                req.from_context_id.0.to_string(),
+                req.volume_id.map(|id| id.0.to_string()),
+            ],
+            |row| {
+                Ok((
+                    ContextId::from_bytes(row.get(0)?),
+                    row.get::<_, Option<bool>>(1)?,
+                ))
+            },
+        )
+        .optional()?;
+    match recorded {
+        Some((context, Some(true))) => Ok(Some(context)),
+        // Các ca tạo dùng op_id làm ID đối tượng mà có thể không ghi lượt cấu trúc.
+        None if read_object(conn, req.op_id.0)?.is_none() => Ok(None),
+        _ => Err(AppError::new("conflict.state").with_detail("op_id already used")),
+    }
+}
