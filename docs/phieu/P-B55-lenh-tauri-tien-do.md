@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/modules/m09_pub/targets.rs` | dòng 15–100 | 15–100 | 339 |
 | 3 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 20–225 | 20–225 | 703 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 100–145 | 100–145 | 151 |
-| 5 | `src-tauri/src/library.rs` | dòng 1–60 | 1–60 | 145 |
+| 5 | `src-tauri/src/library.rs` | dòng 1–60 | 1–60 | 151 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 12–53 | 12–53 | 184 |
 | 7 | `crates/lilikan-core/src/modules/m09_pub/summary.rs` | dòng 16–33 | 16–33 | 85 |
 | 8 | `src-tauri/src/backup.rs` | dòng 35–54 | 35–54 | 77 |
