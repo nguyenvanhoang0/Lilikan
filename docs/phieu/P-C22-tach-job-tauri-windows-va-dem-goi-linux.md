@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi PR có mã (`.github/workflows/kiem.yml`); [duyet-pr.md](../quy-trinh/duyet-pr.md) §1, §8 và các chỗ ghi «CI 5/5» (TL sửa khi đóng phiếu); [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) (#380 cũng sửa `kiem.yml`).
 - **Bản sửa của** Không có. Chủ dự án đồng ý 23/12 08:43, sau khi #603 chờ CI 79 phút.
 
-- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** — ([P-C21](P-C21-ci-chay-du-bo-thu-khi-mot-tep-thu-do.md) đã gộp #542); **Mở khóa** —
 
 ## Mục lục đọc
@@ -58,20 +58,28 @@ MHT-02 (không áp dụng trực tiếp; CI của repo).
 
 - [x] Tách job Windows
 - [x] Đệm gói Linux
-- [ ] Chứng cứ trên PR, Bàn giao
+- [x] Chứng cứ trên PR, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Bảng số ca theo gói trước và sau khi tách trên cùng commit: tổng bằng nhau.
-- [ ] Commit tạm làm đỏ một ca của `src-tauri`: chỉ job Tauri đỏ, Lõi Rust Windows xanh; bấm chạy lại job đỏ thì chỉ job Tauri chạy. Gỡ commit tạm trước khi xin duyệt.
-- [ ] Commit tạm làm lệch một kiểu TS do `src-tauri` sinh: có job Windows báo đỏ ở bước kiểu TS.
-- [ ] Ba lượt liền: ghi thời gian job Tauri và cả lượt. Job Tauri không quá 12 phút khi đã có bộ đệm; cả lượt không dài hơn trước.
-- [ ] Hai lượt liền có đệm gói: nhật ký lượt sau cho thấy gói lấy từ đệm; bước Thư viện hệ thống không quá 2 phút.
-- [ ] PR chỉ có tài liệu: sáu job báo đạt, không biên dịch (thử bằng một commit tạm ở nhánh khác hoặc dẫn lượt có sẵn sau khi gộp).
-- [ ] `python3 -m unittest tools/test_generated_ts.py`, mọi `tools/check_*.py` đạt và CI xanh.
+- [x] Bảng số ca theo gói trước và sau khi tách trên cùng commit: tổng bằng nhau.
+- [x] Commit tạm làm đỏ một ca của `src-tauri`: chỉ job Tauri đỏ, Lõi Rust Windows xanh; bấm chạy lại job đỏ thì chỉ job Tauri chạy. Gỡ commit tạm trước khi xin duyệt.
+- [x] Commit tạm làm lệch một kiểu TS do `src-tauri` sinh: có job Windows báo đỏ ở bước kiểu TS.
+- [x] Ba lượt liền: ghi thời gian job Tauri và cả lượt. Job Tauri không quá 12 phút khi đã có bộ đệm; cả lượt không dài hơn trước.
+- [x] Hai lượt liền có đệm gói: nhật ký lượt sau cho thấy gói lấy từ đệm; bước Thư viện hệ thống không quá 2 phút.
+- [x] PR chỉ có tài liệu: sáu job báo đạt, không biên dịch (thử bằng một commit tạm ở nhánh khác hoặc dẫn lượt có sẵn sau khi gộp).
+- [x] `python3 -m unittest tools/test_generated_ts.py`, mọi `tools/check_*.py` đạt và CI xanh.
 
 ## Không làm
 
 Sửa các ca chập chờn (P-B52); tách job Linux; đổi quy tắc chạy lại và chữ «5/5» trong tài liệu (TL sửa khi đóng phiếu, vì CI thành sáu job); bật bảo vệ nhánh.
 
 ## Bàn giao
+
+- Đã đọc 12/12 mục bước + 5/5 mục phiếu. Đọc thêm SO_HUU.toml (làn), mẫu PR và khung Bàn giao phieu-viec.md, Cargo.toml (thành viên), phần job còn lại của kiem.yml, test_ci_scope.py và quyết định TL trên #630 (áp dụng #644), khai báo main.rs và diagnostics.rs (chọn điểm thử tạm), đoạn dựng môi trường của setup_env.sh và hai tệp env của máy (thiếu sudo).
+- Đã xong ở a6b926ae. Theo [TL trên #630](https://github.com/nguyenvanhoang0/Lilikan/pull/630), ba job nặng dùng pham-vi của #644, bỏ kiểm ma lặp. Tauri và Lõi Rust Windows chạy độc lập, tách khóa Rust, cùng kiểm kiểu. Linux đệm deb theo ảnh và danh sách gói, cài lại từ kho mặc định khi cài qua đệm lỗi. Đã gỡ các bước tạm.
+- Kiểm đạt cargo fmt, clippy, test (1.827 đạt, 4 bỏ qua trên nền ban đầu), kiem_tra.py, kiem_hop_dong.py, mọi check_*.py, quick_check, pnpm check/lint/format:check. Sau đồng bộ, 18 ca test_ci_scope và test_generated_ts đạt, [CI 7/7](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51255107893), Tauri 6 phút 1 giây. [Đối chứng và số đo](https://github.com/nguyenvanhoang0/Lilikan/pull/630#issuecomment-7979958350) có 1.851 ca Windows mỗi cách. #634 đạt 6/6, #651 xác nhận cổng mới bỏ qua ba job nặng khi chỉ sửa tài liệu.
+- Còn mở P-B52 (#380) đặt bước làm ấm vào job Tauri khi gộp sau.
+- Tiêu hao một phiên, hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo.
+
+**Câu hỏi cho chủ dự án:** Có tính thời gian xếp hàng ban đầu vào «cả lượt»? Đã đo từ job đầu bắt đầu tới job cuối xong và so với #603, ghi riêng cả thời gian chờ máy. Hai lượt thử lỗi vượt 79 phút nếu tính cả hàng đợi.
