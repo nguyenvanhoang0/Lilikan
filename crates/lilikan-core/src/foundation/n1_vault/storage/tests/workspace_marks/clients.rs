@@ -88,6 +88,7 @@ fn story_creation_and_editor_save_advance_the_mark() {
     };
     let open = editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target,
             pane_id: "main".into(),
             is_main_pane: false,

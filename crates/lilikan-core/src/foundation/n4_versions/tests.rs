@@ -130,6 +130,7 @@ const PANE: &str = "main";
 fn opened(editor: &Editor, target: DocTarget) -> crate::foundation::n3_editor::EdDocOpenRes {
     editor
         .ed_doc_open(crate::foundation::n3_editor::EdDocOpenReq {
+            continue_writing: false,
             target,
             pane_id: PANE.to_owned(),
             is_main_pane: false,

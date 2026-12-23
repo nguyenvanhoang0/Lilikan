@@ -42,7 +42,7 @@ use crate::common::{
 };
 
 pub(super) use content::{ContentBlob, read_content};
-pub(super) use main_version::read_main_tip;
+pub(super) use main_version::{read_expected_tip, read_main_tip, read_version_tip};
 pub(super) use relocation::{find_visible_revision, history_contexts, move_head};
 pub(super) use storage::has_doc_head;
 

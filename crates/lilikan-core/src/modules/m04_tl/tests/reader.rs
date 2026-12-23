@@ -64,6 +64,7 @@ impl Fixture {
         let edit_token = e.acquire_edit_rights(target, &pane_id).unwrap();
         let expected_rev = e
             .ed_doc_open(EdDocOpenReq {
+                continue_writing: false,
                 target,
                 pane_id: pane_id.clone(),
                 is_main_pane: true,
@@ -562,6 +563,7 @@ fn save_paragraphs(f: &Fixture, target: DocTarget, items: &[(&str, &str)]) -> Uu
     let edit_token = e.acquire_edit_rights(target, &pane_id).unwrap();
     let expected_rev = e
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target,
             pane_id: pane_id.clone(),
             is_main_pane: true,

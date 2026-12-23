@@ -22,8 +22,8 @@ pub(super) use empty_drafts::is_empty_doc;
 pub(super) use relocation::{has_rescue_buffer, move_doc_rows};
 pub use rename::*;
 pub use resume::{
-    EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, EdResumeSetRes, RecentDoc, ResumePoint,
-    ResumeScope, ResumeSource,
+    EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, EdResumeSetRes, RecentDoc, ResumeFallback,
+    ResumePoint, ResumeScope, ResumeSource,
 };
 
 pub(super) use resume::retarget_resume_points;
@@ -136,6 +136,19 @@ pub struct EdDocOpenReq {
     pub is_main_pane: bool,
     /// Không gian có điểm Viết tiếp cần đọc kèm.
     pub workspace_key: Option<String>,
+    // Chỉ Viết tiếp dùng phiên bản của điểm cục bộ.
+    #[serde(default)]
+    pub continue_writing: bool,
+}
+
+impl EdDocOpenReq {
+    /// Trả `input.invalid` trước khi adapter nhận quyền sửa nếu Viết tiếp thiếu khóa.
+    pub fn validate_workspace(&self) -> Result<(), AppError> {
+        if self.continue_writing {
+            resume::validate_workspace_key(self.workspace_key.as_deref().unwrap_or_default())?;
+        }
+        Ok(())
+    }
 }
 
 /// Nội dung và mốc làm việc đã commit, kèm quyền của khung yêu cầu.
@@ -150,6 +163,8 @@ pub struct EdDocOpenRes {
     /// Điểm Viết tiếp khi adapter cấp không gian.
     pub resume: Option<ResumePoint>,
     pub resume_relocated: bool,
+    pub fallback: Option<ResumeFallback>,
+    pub lost_version_id: Option<Uuid>,
 }
 
 /// Yêu cầu lưu nội dung đã chốt với mốc gốc và mã quyền của khung.
@@ -221,33 +236,38 @@ impl Editor {
     /// Đọc mốc và blob tại cùng một snapshot theo đầu làm việc hoặc đích Viết tiếp.
     /// Trả `notfound.*` cho đích không dùng được, hoặc `db.integrity` khi blob không toàn vẹn.
     pub fn ed_doc_open(&self, req: EdDocOpenReq) -> Result<EdDocOpenRes, AppError> {
+        req.validate_workspace()?;
         let grant = self.lock_grant()?;
         let open = |conn: &Connection| {
-            let revision = if req.workspace_key.is_some() {
-                n4_versions::read_main_tip(conn, req.target.context_id, req.target.doc_id)?
-            } else {
-                read_context_scope(conn, req.target.context_id)?;
-                read_doc_scope(conn, req.target.doc_id)?;
-                n4_versions::read_working_revision(conn, req.target.context_id, req.target.doc_id)?
-            };
-            let content = n4_versions::read_content(conn, &revision.content_key)?;
-            let (resume, resume_relocated) = if let Some(key) = req.workspace_key.as_deref() {
-                let saved = resume::saved_doc_position(conn, key, req.target)?;
-                let (point, relocated) =
-                    resume::resolve_resume(conn, &revision, saved, Some(&content))?;
-                (Some(point), relocated)
-            } else {
-                (None, false)
-            };
+            let can_edit = grant
+                .as_ref()
+                .is_some_and(|grant| grant.matches(req.target, &req.pane_id));
+            if let Some(key) = req.workspace_key.as_deref() {
+                let dest = resume::destination(conn, key, req.target, req.continue_writing)?;
+                return Ok(EdDocOpenRes {
+                    revision_id: dest.point.revision_id,
+                    version_id: dest.point.version_id,
+                    can_edit,
+                    content: dest.content,
+                    resume: Some(dest.point),
+                    resume_relocated: dest.relocated,
+                    fallback: dest.fallback,
+                    lost_version_id: dest.lost_version_id,
+                });
+            }
+            read_context_scope(conn, req.target.context_id)?;
+            read_doc_scope(conn, req.target.doc_id)?;
+            let revision =
+                n4_versions::read_working_revision(conn, req.target.context_id, req.target.doc_id)?;
             Ok(EdDocOpenRes {
                 revision_id: revision.revision_id,
                 version_id: revision.version_id,
-                can_edit: grant
-                    .as_ref()
-                    .is_some_and(|grant| grant.matches(req.target, &req.pane_id)),
-                content,
-                resume,
-                resume_relocated,
+                can_edit,
+                content: n4_versions::read_content(conn, &revision.content_key)?,
+                resume: None,
+                resume_relocated: false,
+                fallback: None,
+                lost_version_id: None,
             })
         };
         if req.is_main_pane && !self.vault.is_read_only() {
@@ -450,29 +470,30 @@ impl Editor {
     fn write_doc(
         tx: &Transaction<'_>,
         req: DocWrite,
-        allow_main_tip: bool,
+        allow_version_tip: bool,
         hooks: &[&dyn anchor::AnchorSaveHook],
         now: impl FnOnce() -> Result<UtcMs, AppError>,
     ) -> Result<EdDocSaveRes, AppError> {
         read_context_scope(tx, req.target.context_id)?;
         let scope_id = read_doc_scope(tx, req.target.doc_id)?;
-        let current =
-            n4_versions::read_working_revision(tx, req.target.context_id, req.target.doc_id)?;
-        // Revision của lần lưu có đổi nội dung cũng là dấu nhận của op_id, kể cả sau lần lưu kế.
+        // Revision của lần ghi trước là dấu nhận của op_id. Chỉ kiểm tip
+        // cho lần ghi mới, vì lượt gửi lại có thể đến sau khi tip đã đổi.
         let prior = n4_versions::find_revision(tx, req.op_id.0)?;
-        let current = if prior.is_none() && req.expected_rev != current.revision_id {
-            if !allow_main_tip {
-                return Err(AppError::new("conflict.stale"));
-            }
-            // Mở Viết tiếp có thể đọc tip chính khi đầu làm việc còn ở bản khác.
-            // Lượt lưu chỉ có thể chuyển đầu từ một tip còn hiệu lực.
-            let main = n4_versions::read_main_tip(tx, req.target.context_id, req.target.doc_id)?;
-            if main.revision_id != req.expected_rev {
-                return Err(AppError::new("conflict.stale"));
-            }
-            main
+        let current = if allow_version_tip && prior.is_none() {
+            n4_versions::read_expected_tip(
+                tx,
+                req.target.context_id,
+                req.target.doc_id,
+                req.expected_rev,
+            )?
         } else {
-            current
+            // Ghi thân từ mô-đun vẫn chỉ được dùng đầu làm việc.
+            let working =
+                n4_versions::read_working_revision(tx, req.target.context_id, req.target.doc_id)?;
+            if prior.is_none() && working.revision_id != req.expected_rev {
+                return Err(AppError::new("conflict.stale"));
+            }
+            working
         };
         let blob = ContentBlob::from_content(req.content)?;
         if let Some(prior) = prior {
@@ -484,7 +505,7 @@ impl Editor {
             {
                 return Err(op_conflict());
             }
-            if !allow_main_tip && prior.revision_id != current.revision_id {
+            if !allow_version_tip && prior.revision_id != current.revision_id {
                 return Err(AppError::new("conflict.stale"));
             }
             return Ok(EdDocSaveRes {

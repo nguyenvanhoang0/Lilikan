@@ -812,6 +812,8 @@ export function sampleCommands(
               ? null
               : pointOn(target, state.doc_points[targetKey(target)] ?? null),
           resume_relocated: false,
+          fallback: null,
+          lost_version_id: null,
         };
       }),
     edDocSave: (req) => {
@@ -844,6 +846,8 @@ export function sampleCommands(
             reason: null,
             recent: [],
             resume_relocated: false,
+            fallback: null,
+            lost_version_id: null,
             point_source: null,
           };
         }
@@ -853,6 +857,8 @@ export function sampleCommands(
             reason: null,
             recent: [],
             resume_relocated: false,
+            fallback: null,
+            lost_version_id: null,
             point_source: "saved_point",
           };
         } catch (error) {
@@ -861,6 +867,8 @@ export function sampleCommands(
             reason: error as AppError,
             recent: [],
             resume_relocated: false,
+            fallback: null,
+            lost_version_id: null,
             point_source: null,
           };
         }

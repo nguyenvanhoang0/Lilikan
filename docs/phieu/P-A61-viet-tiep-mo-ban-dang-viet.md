@@ -11,21 +11,21 @@
 
 ## Mục lục đọc
 
-**11 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A61`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A61`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 260–280 | 260–280 | 701 |
-| 2 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 220–271 | 220–271 | 178 |
-| 3 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 451–502 | 451–502 | 205 |
-| 4 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 301–362 | 301–362 | 268 |
-| 5 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 386–465 | 386–465 | 264 |
-| 6 | `crates/lilikan-core/src/foundation/n4_versions/tests/resume.rs` | dòng 325–340 | 325–340 | 49 |
-| 7 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 231–290 | 231–290 | 175 |
-| 8 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 466–545 | 466–545 | 236 |
+| 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 260–282 | 260–282 | 707 |
+| 2 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 236–293 | 236–293 | 178 |
+| 3 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 470–523 | 470–523 | 191 |
+| 4 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 318–487 | 318–487 | 620 |
+| 5 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 513–579 | 513–579 | 221 |
+| 6 | `crates/lilikan-core/src/foundation/n4_versions/tests/resume.rs` | dòng 346–361 | 346–361 | 52 |
+| 7 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 251–316 | 251–316 | 227 |
+| 8 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 580–654 | 580–654 | 228 |
 | 9 | `crates/lilikan-core/src/foundation/n4_versions/mod.rs` | dòng 197–245 | 197–245 | 128 |
 | 10 | `crates/lilikan-core/src/foundation/n4_versions/storage.rs` | dòng 85–116 | 85–116 | 88 |
-| 11 | `src-tauri/src/editor.rs` | dòng 66–86 | 66–86 | 90 |
+| 11 | `src-tauri/src/editor.rs` | dòng 66–89 | 66–89 | 93 |
 
 ## Mục tiêu
 
@@ -79,7 +79,7 @@ MHT-02, MHT-05, MHT-06, MHT-12. Doc tới 5.000 đoạn, 60 phiên bản. Ngoài
 ## Tiến độ
 
 - [x] Kế hoạch: bất biến, ca đỏ
-- [ ] Chọn đích và dò đoạn
+- [x] Chọn đích và dò đoạn
 - [ ] Lưu vào phiên bản của điểm, adapter, Bàn giao
 
 ## Nghiệm thu

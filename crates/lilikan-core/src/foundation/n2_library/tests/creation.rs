@@ -48,6 +48,7 @@ fn opens_blank_chapter_doc_and_replays_across_reopen() {
     let open_doc = |path: &Path| {
         Editor::new(Vault::open(path).unwrap())
             .ed_doc_open(EdDocOpenReq {
+                continue_writing: false,
                 target: DocTarget {
                     context_id,
                     doc_id: created.doc_id,

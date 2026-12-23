@@ -74,6 +74,7 @@ fn save_chapter_content(vault: &Vault, story_id: StoryId, doc_id: DocId, content
     let edit_token = editor.acquire_edit_rights(target, &pane_id).unwrap();
     let opened = editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target,
             pane_id: pane_id.clone(),
             is_main_pane: true,

@@ -936,6 +936,7 @@ fn shared_stamp_includes_alias_and_tag_content() {
     let pane = "m34-body";
     let head = editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target: doc,
             pane_id: pane.into(),
             is_main_pane: false,
