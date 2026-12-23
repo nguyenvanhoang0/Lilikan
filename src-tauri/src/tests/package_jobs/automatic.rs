@@ -154,6 +154,34 @@ impl Desk {
         }
     }
 
+    /// Bản thảo độc lập của Thư viện. Giao diện chưa tạo được loại này nên đi qua lõi.
+    fn draft(&self) -> Value {
+        let session = self.state().session().unwrap();
+        let context = session
+            .vault
+            .read(DbFile::Workspace, |db| {
+                Ok(Uuid::from_bytes(db.query_row(
+                    "SELECT context_id FROM contexts WHERE context_kind = 'library'",
+                    [],
+                    |row| row.get(0),
+                )?))
+            })
+            .unwrap();
+        let doc = session
+            .editor
+            .ed_doc_create(EdDocCreateReq {
+                op_id: OpId::new(),
+                context_id: ContextId(context),
+                volume_id: None,
+                title: "Bản thảo".into(),
+                doc_kind: DocKind::Prose,
+                language_tag: "vi".into(),
+            })
+            .unwrap()
+            .doc_id;
+        json!({"context_id": context, "doc_id": doc})
+    }
+
     fn save(&self, target: &Value, text: &str, kind: &str) {
         let doc = self.app.call(
             "ed_doc_open",
@@ -327,34 +355,9 @@ fn an_independent_draft_is_backed_up_as_its_own_item() {
     desk.save(&other.target, "Truyện khác", "auto");
     desk.report("left_studio");
     desk.wait_idle();
-    let session = desk.state().session().unwrap();
-    let context = session
-        .vault
-        .read(DbFile::Workspace, |db| {
-            Ok(Uuid::from_bytes(db.query_row(
-                "SELECT context_id FROM contexts WHERE context_kind = 'library'",
-                [],
-                |row| row.get(0),
-            )?))
-        })
-        .unwrap();
-    let doc = session
-        .editor
-        .ed_doc_create(EdDocCreateReq {
-            op_id: OpId::new(),
-            context_id: ContextId(context),
-            volume_id: None,
-            title: "Bản thảo".into(),
-            doc_kind: DocKind::Prose,
-            language_tag: "vi".into(),
-        })
-        .unwrap()
-        .doc_id;
-    desk.save(
-        &json!({"context_id": context, "doc_id": doc}),
-        "Bản thảo độc lập",
-        "session_end",
-    );
+    let draft = desk.draft();
+    let doc = draft["doc_id"].clone();
+    desk.save(&draft, "Bản thảo độc lập", "session_end");
     desk.report("left_studio");
     desk.wait_idle();
     assert_eq!(desk.policies(), ["session_end", "session_end"]);
@@ -429,6 +432,41 @@ fn an_automatic_failure_stays_on_the_card_until_the_scope_succeeds() {
             assert_eq!(desk.list_story(&chapter.story)["state"], "pending");
         }
     }
+}
+
+#[test]
+fn a_failed_draft_backup_shows_on_the_library_row() {
+    // Ca 5, 8: thẻ sao lưu không có dòng riêng cho bản thảo độc lập nên lỗi hiện ở dòng Toàn Thư viện.
+    let (root, destination) = root_with_backup();
+    let desk = Desk::open(root.path(), "vault");
+    let story = desk.chapter();
+    desk.save(&story.target, "Truyện", "auto");
+    desk.choose(&destination);
+    desk.report("opened");
+    desk.wait_idle();
+    let draft = desk.draft();
+    desk.save(&draft, "Bản thảo độc lập", "session_end");
+    fs::rename(&destination, root.path().join("rút")).unwrap();
+    desk.report("left_studio");
+    desk.wait_idle();
+    let library = || desk.list(json!({"kind": "library"}))["state"].clone();
+    let item =
+        || desk.list(json!({"kind": "library_item", "id": draft["doc_id"]}))["state"].clone();
+    assert_eq!(item(), "failed");
+    assert_eq!(library(), "failed");
+    assert_eq!(desk.list_story(&story.story)["state"], "pending");
+
+    // Nơi lưu trở lại thì lỗi còn đó; «Thử lại» ở dòng Toàn Thư viện sao lưu cả bản thảo và xóa lỗi.
+    fs::rename(root.path().join("rút"), &destination).unwrap();
+    assert_eq!(library(), "failed");
+    let job = Uuid::new_v4();
+    desk.app.call(
+        "vault_backup_now",
+        json!({"op_id": job, "scope": {"kind": "library"}}),
+    );
+    assert_eq!(finish(&desk.app, job)["phase"], "done");
+    assert_eq!(library(), "up_to_date");
+    assert_ne!(item(), "failed");
 }
 
 #[test]
@@ -593,6 +631,94 @@ fn a_missing_vault_folder_pauses_backups_without_a_failure() {
     desk.wait_idle();
     assert!(desk.published().is_empty());
     assert_eq!(desk.list_story(&chapter.story)["state"], "pending");
+}
+
+#[test]
+fn text_written_while_the_folder_is_missing_is_backed_up_when_it_returns() {
+    // Ca 19, kề bên: tập vừa viết chỉ được quên khi đã có lượt nhận nó, trước hay sau lượt tạo bù.
+    for caught_up in [true, false] {
+        let (root, destination) = root_with_backup();
+        let (folder, away) = (root.path().join("vault"), root.path().join("rút"));
+        let desk = Desk::open(root.path(), "vault");
+        desk.choose(&destination);
+        let chapter = desk.chapter();
+        if caught_up {
+            desk.report("opened");
+            desk.wait_idle();
+        }
+        let before = desk.published().len();
+        desk.save(&chapter.target, "Chữ", "session_end");
+        fs::rename(&folder, &away).unwrap();
+        desk.report("left_studio");
+        desk.wait_idle();
+        assert_eq!(desk.published().len(), before);
+
+        fs::rename(&away, &folder).unwrap();
+        desk.report("left_studio");
+        desk.wait_idle();
+        assert_eq!(
+            desk.published()[before..],
+            [(id(&chapter.story), "session_end".into())]
+        );
+        desk.report("left_studio");
+        desk.wait_idle();
+        assert_eq!(desk.published().len(), before + 1);
+    }
+}
+
+#[test]
+fn scopes_left_when_the_folder_disappears_resume_when_it_returns() {
+    // Ca 19, kề bên: thư mục mất giữa hai phạm vi thì phần còn lại chờ, không bị bỏ.
+    for trigger in ["opened", "left_studio"] {
+        let (root, destination) = root_with_backup();
+        let (folder, away) = (root.path().join("vault"), root.path().join("rút"));
+        let desk = Desk::open(root.path(), "vault");
+        desk.choose(&destination);
+        let second = desk.chapter();
+        desk.save(&second.target, "B", "auto");
+        let first = desk.chapter();
+        desk.save(&first.target, "A", "auto");
+        let held = desk.codec.hold_next();
+        desk.report("opened");
+        held.entered();
+        fs::rename(&folder, &away).unwrap();
+        held.release();
+        desk.wait_idle();
+        assert_eq!(desk.published(), [(id(&first.story), "catch_up".into())]);
+
+        fs::rename(&away, &folder).unwrap();
+        desk.report(trigger);
+        desk.wait_idle();
+        assert_eq!(
+            desk.published()[1..],
+            [(id(&second.story), "catch_up".into())]
+        );
+    }
+}
+
+#[test]
+fn catching_up_takes_over_what_was_written_before() {
+    // Ca 1, 7: chưa có nơi lưu thì tập vừa viết còn nguyên, và lượt tạo bù nhận cả tập đó. Rời Studio sau
+    // này không tạo thêm thế hệ cho Truyện không viết lại.
+    let (root, destination) = root_with_backup();
+    let desk = Desk::open(root.path(), "vault");
+    let first = desk.chapter();
+    desk.save(&first.target, "A", "session_end");
+    assert!(desk.report("left_studio"));
+    desk.choose(&destination);
+    desk.report("opened");
+    desk.wait_idle();
+    let second = desk.chapter();
+    desk.save(&second.target, "B", "session_end");
+    desk.report("left_studio");
+    desk.wait_idle();
+    assert_eq!(
+        desk.published(),
+        [
+            (id(&first.story), "catch_up".into()),
+            (id(&second.story), "session_end".into())
+        ]
+    );
 }
 
 #[test]

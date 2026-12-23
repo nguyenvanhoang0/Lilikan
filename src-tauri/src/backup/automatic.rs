@@ -61,7 +61,7 @@ struct Failure {
 
 #[derive(Default)]
 struct Progress {
-    /// Doc đã ghi bền kể từ lần rời Studio trước.
+    /// Doc đã ghi bền mà chưa có lượt nào nhận. Chỉ quên khi lượt phủ nó đã vào `waiting`.
     written: Vec<DocTarget>,
     /// Đã nhận lượt tạo bù của phiên kho này.
     caught_up: bool,
@@ -98,18 +98,17 @@ impl AutomaticBackup {
         lock(&self.0.progress).waiting.clear();
     }
 
-    /// Không còn phạm vi chờ và luồng nền đã dừng.
+    /// Luồng nền đã dừng. Có thể còn phạm vi chờ thư mục kho hoặc nơi lưu trở lại.
     #[cfg(test)]
     pub(crate) fn is_idle(&self) -> bool {
-        let progress = lock(&self.0.progress);
-        !progress.working && progress.waiting.is_empty()
+        !lock(&self.0.progress).working
     }
 
     /// Một lượt của phạm vi đã thành công, tay hay tự động.
     pub(super) fn clear_failure(&self, scope: PackageScope) {
         lock(&self.0.progress)
             .failures
-            .retain(|failure| failure.scope != scope);
+            .retain(|failure| !shown_on(scope, failure.scope));
     }
 
     /// Nơi lưu vừa được ghi: lỗi ở nơi khác không còn đúng.
@@ -123,7 +122,7 @@ impl AutomaticBackup {
         lock(&self.0.progress)
             .failures
             .iter()
-            .any(|failure| failure.scope == scope && failure.destination == destination)
+            .any(|failure| shown_on(scope, failure.scope) && failure.destination == destination)
     }
 
     /// Nơi lưu đang hỏng đúng theo lỗi mà một lượt tự động đã gặp.
@@ -169,15 +168,26 @@ impl AutomaticBackup {
         next
     }
 
+    /// Thư mục kho hoặc nơi lưu không còn: trả phạm vi về đầu hàng và dừng luồng nền. Lần báo sau chạy tiếp.
+    fn pause(&self, scope: PackageScope, policy: BackupPolicy) {
+        let mut progress = lock(&self.0.progress);
+        progress.working = false;
+        if !self.0.cancel.load(Ordering::Acquire)
+            && !progress.waiting.iter().any(|(queued, _)| *queued == scope)
+        {
+            progress.waiting.push_front((scope, policy));
+        }
+    }
+
     /// Mỗi lúc chỉ gửi một phạm vi vào hàng của lõi, nên lượt tay chờ nhiều nhất một phạm vi.
     fn work(&self, vault: &Vault, codec: Option<&dyn PackageCodec>) {
         while let Some((scope, policy)) = self.next() {
             // Nơi lưu và thư mục kho có thể đổi giữa hai phạm vi.
             let Ok(Some(destination)) = saved_destination(vault) else {
-                continue;
+                return self.pause(scope, policy);
             };
             if !folder_available(vault).unwrap_or(false) {
-                continue;
+                return self.pause(scope, policy);
             }
             match self.back_up(vault, codec, &destination, scope, policy) {
                 Ok(()) => self.clear_failure(scope),
@@ -239,6 +249,23 @@ impl AutomaticBackup {
         Ok(scopes)
     }
 
+    /// Lượt tạo bù nhận mọi phạm vi, gồm cả tập vừa viết. Quên tập trước khi đọc kho: Doc lưu xen giữa
+    /// được ghi nhận lại, không bị sót.
+    fn take_all(
+        &self,
+        candidates: impl FnOnce() -> Result<Vec<PackageScope>, AppError>,
+    ) -> Result<Vec<PackageScope>, AppError> {
+        let written = std::mem::take(&mut lock(&self.0.progress).written);
+        let scopes = candidates();
+        let mut progress = lock(&self.0.progress);
+        if scopes.is_ok() {
+            progress.caught_up = true;
+        } else {
+            progress.written.extend(written);
+        }
+        scopes
+    }
+
     fn accept(
         &self,
         session: &Session,
@@ -252,10 +279,6 @@ impl AutomaticBackup {
         if vault.is_read_only() {
             return Ok(res);
         }
-        let written = match trigger {
-            VaultBackupTrigger::LeftStudio => self.take_written(&session.editor)?,
-            VaultBackupTrigger::Opened => Vec::new(),
-        };
         let clock = SystemClock::default();
         let candidates = || Backup::new(vault, &clock).automatic_scopes();
         if saved_destination(vault)?.is_none() {
@@ -266,13 +289,17 @@ impl AutomaticBackup {
             return Ok(res);
         }
         let start = match trigger {
-            VaultBackupTrigger::LeftStudio => self.enqueue(written, BackupPolicy::SessionEnd),
+            VaultBackupTrigger::LeftStudio => {
+                let scopes = self.take_written(&session.editor)?;
+                self.enqueue(scopes, BackupPolicy::SessionEnd)
+            }
             VaultBackupTrigger::Opened => {
-                if lock(&self.0.progress).caught_up {
-                    return Ok(res);
-                }
-                let scopes = candidates()?;
-                lock(&self.0.progress).caught_up = true;
+                let scopes = if lock(&self.0.progress).caught_up {
+                    Vec::new()
+                } else {
+                    self.take_all(candidates)?
+                };
+                // Đã tạo bù thì không thêm phạm vi, chỉ chạy tiếp phần đang chờ thư mục kho.
                 self.enqueue(scopes, BackupPolicy::CatchUp)
             }
         };
@@ -281,6 +308,13 @@ impl AutomaticBackup {
         }
         Ok(res)
     }
+}
+
+/// Lỗi của phạm vi `failed` có hiện ở dòng `listed` của thẻ sao lưu không. Thẻ không có dòng riêng cho bản
+/// thảo độc lập nên lỗi của nó hiện ở dòng Toàn Thư viện; lượt Toàn Thư viện cũng sao lưu nó.
+fn shown_on(listed: PackageScope, failed: PackageScope) -> bool {
+    listed == failed
+        || (listed == PackageScope::Library && matches!(failed, PackageScope::LibraryItem(_)))
 }
 
 /// Thư mục kho còn truy cập được. Mất thư mục thì sao lưu tạm dừng (MHT-05).

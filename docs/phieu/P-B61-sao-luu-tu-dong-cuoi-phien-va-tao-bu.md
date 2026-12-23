@@ -9,25 +9,25 @@
 
 ## Mục lục đọc
 
-**15 mục · khoảng 5.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B61`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
+**15 mục · khoảng 5.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B61`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/backup/manual.rs` | toàn tệp | 1–287 | 721 |
-| 2 | `src-tauri/src/state.rs` | dòng 30–215 | 30–215 | 693 |
+| 1 | `src-tauri/src/backup/manual.rs` | toàn tệp | 1–317 | 853 |
+| 2 | `src-tauri/src/state.rs` | dòng 30–215 | 30–215 | 701 |
 | 3 | `src-tauri/src/jobs.rs` | dòng 105–337 | 105–337 | 683 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 136–312 | 136–312 | 705 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/backup/candidates.rs` | dòng 14–60 | 14–60 | 236 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/queue.rs` | toàn tệp | 1–80 | 211 |
-| 7 | `app/src/app/App.svelte` | dòng 302–415 | 302–415 | 534 |
+| 7 | `app/src/app/App.svelte` | dòng 302–415 | 302–415 | 491 |
 | 8 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.3. Tự sao lưu, nhất quán và dung lượng đỉnh | 630–643 | 624 |
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 32–117 | 32–117 | 278 |
-| 10 | `src-tauri/src/editor.rs` | dòng 124–160 | 124–160 | 148 |
+| 10 | `src-tauri/src/editor.rs` | dòng 124–160 | 124–160 | 138 |
 | 11 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 272–300 | 272–300 | 124 |
 | 12 | `app/src/lib/workspace/writing-session.ts` | dòng 93–160 | 93–160 | 389 |
-| 13 | `app/src/app/App.svelte` | dòng 247–255 | 247–255 | 26 |
-| 14 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 296–330 | 296–330 | 120 |
-| 15 | `app/src/app/VaultGate.svelte` | dòng 110–131 | 110–131 | 43 |
+| 13 | `app/src/app/App.svelte` | dòng 247–255 | 247–255 | 54 |
+| 14 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 296–330 | 296–330 | 118 |
+| 15 | `app/src/app/VaultGate.svelte` | dòng 110–131 | 110–131 | 44 |
 
 ## Mục tiêu
 
@@ -77,7 +77,7 @@ Nơi lưu đã chọn. Tác giả viết Chương 12 rồi về trang Truyện: 
 
 - Dùng `Backup::after_save` và chính sách `SessionEnd`, `CatchUp` đã có. Codec, dấu Wiki và nơi lưu dùng chung đường với `vault_backup_now`.
 - **Lệnh mới `vault_backup_auto`** (mutation): Req `{ op_id, trigger }`, `trigger` là `left_studio` hoặc `opened`. Res `{ no_destination }`: `true` khi kho chưa có nơi lưu **và** `automatic_scopes()` khác rỗng; giao diện dùng đúng cờ này cho dòng nhắc. Lệnh trả ngay, không chờ sao lưu xong. Kho chỉ đọc: không chạy, `no_destination = false`.
-- **Giao diện chỉ báo lúc nào, không gửi phạm vi.** Adapter nhớ **tập phạm vi** có lượt lưu `session_end` thành công kể từ lần `left_studio` trước, trong phiên kho; nhận `left_studio` thì chạy lần lượt từng phạm vi (Bất biến 8) rồi quên cả tập. Phạm vi suy từ `Editor::doc_scope`: có Truyện thì là Truyện, không thì là mục Thư viện của chính Doc đó, không phải cả Thư viện. Mỗi lượt sao lưu dùng `job_id` mới; `op_id` đã nhận nhớ trong phiên kho. `opened` gửi sau khi trình soạn nhận được chữ hoặc Thư viện đã hiện.
+- **Giao diện chỉ báo lúc nào, không gửi phạm vi.** Adapter nhớ tập phạm vi có **lượt lưu ghi được nội dung mới** hoặc lượt `session_end` thành công kể từ lần `left_studio` trước, trong phiên kho; nhận `left_studio` thì chạy lần lượt từng phạm vi (Bất biến 8) rồi quên cả tập. Phạm vi suy từ `Editor::doc_scope`: có Truyện thì là Truyện, không thì là mục Thư viện của chính Doc đó, không phải cả Thư viện. Mỗi lượt sao lưu dùng `job_id` mới; `op_id` đã nhận nhớ trong phiên kho. `opened` gửi sau khi trình soạn nhận được chữ hoặc Thư viện đã hiện.
 - Không dùng `cfg_diag_mark` (mỗi mốc chỉ gửi một lần mỗi lượt tải trang) và không coi riêng lượt lưu `session_end` là rời Studio (lượt này chạy cả khi đổi Chương).
 - **Chữ:** `settings.page.lead` thành «Lilikan lưu trên máy và tự sao lưu theo Truyện khi bạn rời trang viết. Thay đổi áp ngay, không có nút Lưu.» khi đã có nơi lưu; chưa có thì khóa mới `settings.page.lead_no_backup`: «Lilikan lưu trên máy. Chưa có nơi sao lưu nên chưa tự sao lưu.» Dòng nhắc ở Thư viện, chỉ khi `no_destination = true`: «Chưa có bản sao lưu.» kèm nút «Chọn nơi lưu…» mở Cài đặt › Dữ liệu; tác giả ẩn được trong lần mở đó.
 - `shell.vault.missing_hint` giữ câu hiện nay khi kho có `backup.destination` (đọc bằng `cfg_local_get` như trang Cài đặt); không có thì hiện «Bản làm việc vẫn mở được.», khóa mới `shell.vault.missing_hint_no_backup`. Không dùng cờ `no_destination` ở màn này vì chưa có lượt `opened` nào.
@@ -111,9 +111,12 @@ Chọn nơi lưu mặc định; sao lưu Toàn Thư viện tự động; nhắc 
 
 **Đã làm.** Rời Studio thì app sao lưu nền từng Truyện hay bản thảo độc lập vừa viết; mở kho xong thì tạo bù một vòng. Đóng cửa sổ hoặc mở kho khác hủy đúng lượt tự động, không chờ. Lỗi của lượt tự động nằm lại ở thẻ sao lưu. Bảng ca → bộ thử ở thân PR.
 
-**Chỗ khác câu chữ của phiếu, cần TL xem trước**
+**Sửa theo duyệt vòng 1 và Quyết định TL 23/12**
 
-- Hợp đồng nói nhớ phạm vi có lượt lưu `session_end`. Mã nhớ **mọi lượt lưu có ghi mới**, cộng lượt `session_end`. Lý do: khi vòng tự lưu đã ghi hết, giao diện không gửi lượt `session_end` nào (`autosave.ts`, `#drain`), nên làm đúng câu chữ thì gõ, dừng vài giây rồi rời trang sẽ không được sao lưu. Ca `text_already_autosaved_is_backed_up_when_leaving` giữ điều này.
+- Lượt sao lưu tự động của bản thảo độc lập bị lỗi thì hiện ở dòng Toàn Thư viện của thẻ sao lưu; «Thử lại» ở dòng đó xóa lỗi.
+- Tập vừa viết chỉ được quên khi đã có lượt nhận nó (lượt rời Studio, hoặc lượt tạo bù nhận tất cả). Mất thư mục kho, trước hay giữa lượt, thì phần còn lại chờ lần báo sau.
+- Câu Hợp đồng đã sửa theo Quyết định TL.
+- Đã gộp `main` (sau #600). `App.svelte` so thư mục kho cũ với mới trước khi gán `vaultFolder`.
 
 **Điểm nối**
 
@@ -121,17 +124,14 @@ Chọn nơi lưu mặc định; sao lưu Toàn Thư viện tự động; nhắc 
 - `vault_backup_list`: nơi lưu hỏng với đúng mã lỗi mà lượt tự động đã gặp thì trả `failed` hoặc `pending`, không trả lỗi. Đường dẫn khác nơi lưu đó vẫn trả lỗi như cũ.
 - `App.svelte`: `reportBackup`, `vaultUsable`. Khi chưa có nơi lưu, mỗi lần Kệ hiện lại hỏi lại, nên chọn nơi lưu xong về Thư viện là được tạo bù ngay.
 
-**Câu hỏi cho TL**
+**Câu hỏi cho TL:** không còn. Để lại: dòng «Đang sao lưu» ở Cài đặt đứng yên tới khi mở lại trang (Gợi ý vòng 1, cần cơ chế mới).
 
-1. Giữ cách nhớ mọi lượt lưu có ghi mới như trên, và sửa câu Hợp đồng?
-2. Nút ẩn dòng nhắc phiếu chưa cho chữ. Đang dùng «Ẩn dòng nhắc», vì «Ẩn» trùng tên nút thu nhỏ cửa sổ.
+**Đo mở nguội:** kho 20 Truyện, có nơi lưu; mốc `resume_editable`, bản phát hành. Trước: 1084, 1049, 1088, 1108, 1099 ms (trung vị 1088). Sau: 1077, 1055, 1095, 1102, 1085 ms (1085). Máy đám mây Linux 4 nhân (Xeon 2,1 GHz), WebKitGTK trên Xvfb; chưa đo trên Windows.
 
-**Đo mở nguội:** kho 20 Truyện, chưa có bản sao lưu nào, có nơi lưu; mốc `resume_editable`, bản phát hành, đổi thứ tự hai bản mỗi lượt. Trước: 1084, 1049, 1088, 1108, 1099 ms, trung vị 1088. Sau: 1077, 1055, 1095, 1102, 1085 ms, trung vị 1085. Bản sau tạo bù đủ 20 Truyện trong mỗi lượt. Máy đám mây Linux 4 nhân (Xeon 2,1 GHz), WebKitGTK trên Xvfb; chưa đo trên Windows.
-
-**Kiểm:** đạt trên Linux, trừ ba ca lõi `p_c13_round_*` đỏ khi chạy bằng root; cùng ba ca đạt khi chạy bằng người dùng thường, và nhánh này không sửa lõi. `setup_env.sh` hỏng ở bước tải Chromium (403), nên Playwright chạy bằng Chromium cài sẵn, khác bản mà gói ghim.
+**Kiểm:** đủ bộ đạt trên Linux (Playwright bằng Chromium cài sẵn, khác bản gói ghim). Ba ca lõi `p_c13_round_*` chỉ đạt khi không chạy bằng root.
 
 **Còn mở:** ô Người kiểm (Windows); phần hình ở nợ hình.
 
 **Đọc ngoài mục lục:** `App.svelte`, `StudioPage.svelte`, `autosave.ts`, `backup.rs`, `configuration.rs`, `tests/package_jobs/`, `app/src/lib/bridge/`: nối lệnh và viết bộ thử.
 
-**Tiêu hao:** 2 phiên, ngữ cảnh cao nhất trên 200k token (vượt mốc 150k ở cả hai phiên); không đo được % hạn mức.
+**Tiêu hao:** 3 phiên (phiên 3 là lượt sửa vòng 1), phiên 1, 2 trên 200k token; không đo được % hạn mức.
