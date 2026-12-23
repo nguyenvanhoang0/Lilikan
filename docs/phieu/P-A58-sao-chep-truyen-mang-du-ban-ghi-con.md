@@ -88,8 +88,8 @@ Hậu quả của dòng `archive_op`: sau khi chép, sao lưu **cả hai Truyệ
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Ca đỏ theo Bảng ca
 - [ ] Quy tắc cha cho từng loại, bộ thử canh loại mới
 - [ ] Nhóm Lưu trữ của bản sao và ca 9
 - [ ] Bộ kiểm đầy đủ, Bàn giao

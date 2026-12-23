@@ -265,15 +265,15 @@ impl<'a> Reconciliation<'a> {
                 children.entry((OBJECTS, parent)).or_default().push(child);
                 continue;
             }
-            let parent_field = match record["kind"].as_str() {
-                Some("context") => "scope_id",
-                Some("volume" | "chapter") => "story_id",
-                Some("doc_version" | "doc_revision" | "text_anchor" | "doc_checkpoint") => "doc_id",
-                Some("provenance") => "dest_object_id",
-                _ => "owner_scope_id",
+            let fields = match copy_rule(record["kind"].as_str().unwrap_or_default()) {
+                Some(CopyRule::Parents(fields)) => fields,
+                Some(CopyRule::Root | CopyRule::Borrowed) => continue,
+                None => &["owner_scope_id"][..],
             };
-            if let Some(parent) = uuid(record, parent_field) {
-                children.entry((OBJECTS, parent)).or_default().push(child);
+            for &field in fields {
+                if let Some(parent) = uuid(record, field) {
+                    children.entry((OBJECTS, parent)).or_default().push(child);
+                }
             }
         }
         let mut pending = self.copies.keys().copied().collect::<Vec<_>>();
@@ -775,6 +775,26 @@ pub(super) fn apply_head(
     }
     write_revision(tx, &current, new, &blob, "import", now)?;
     Ok(Some(new))
+}
+
+pub(super) enum CopyRule {
+    Root,
+    Borrowed,
+    Parents(&'static [&'static str]),
+}
+
+pub(super) fn copy_rule(kind: &str) -> Option<CopyRule> {
+    use CopyRule::*;
+    Some(match kind {
+        "library" | "scope" | "story" => Root,
+        "branch_meta" => Borrowed,
+        "object" | "asset" | "doc" => Parents(&["owner_scope_id"]),
+        "context" => Parents(&["scope_id"]),
+        "volume" | "chapter" => Parents(&["story_id"]),
+        "doc_version" | "doc_revision" | "text_anchor" | "doc_checkpoint" => Parents(&["doc_id"]),
+        "provenance" => Parents(&["dest_object_id"]),
+        _ => return None,
+    })
 }
 
 fn record_key<'a>(
