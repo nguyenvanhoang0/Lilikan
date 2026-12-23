@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) (tab Wiki)
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 theo mô phỏng [#614](https://github.com/nguyenvanhoang0/Lilikan/pull/614) và báo cáo định kì 23/12 01:30 (chủ dự án đồng ý 08:51).
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #614 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #614 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
@@ -63,22 +63,22 @@ Mở `#/p/wiki-new` là có ngay trang trống với ô tên. Gõ «Ông Sáu»:
 
 ## Tiến độ
 
-- [ ] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
-- [ ] Màn và dữ liệu mẫu
-- [ ] Các tình huống, bàn phím, focus
-- [ ] Ảnh chụp, nợ hình, Bàn giao
+- [x] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
+- [x] Màn và dữ liệu mẫu
+- [x] Các tình huống, bàn phím, focus
+- [x] Ảnh chụp, nợ hình, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu.
-- [ ] Trang mới đã gắn nhãn rồi đổi tên thành «Ông Sáu», bấm Mở hồ sơ đó: hỏi trước; trang còn trống: đóng luôn.
-- [ ] Tách «Chèo đò ngược con nước» thành hồ sơ loại Thuật ngữ rồi Hoàn tác: nội dung trở lại đúng mục.
-- [ ] Đổi Bản thảo sang Điền trường rồi về: chữ và trường nguyên vẹn.
-- [ ] Trường lấy từ Quan hệ ghi «từ Quan hệ», không có ô nhập.
-- [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu ở Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
-- [ ] Ca đo hình học: thanh dính và đầu mục không che dòng đang gõ; trang soạn không quá 70 điều khiển và 2.000 ký tự, đếm phần tử trong khung nhìn ở 1.440 × 900, menu đóng; không cuộn ngang trang ở 1.100 px cả khi Mục Wiki ▾ và ⋯ đang mở; không đích bấm nào dưới 24 px, trừ chữ bấm được nằm trong dòng bài. Bám mật độ của A23 mục 3, không chép nguyên A15 (F4 đo mức Ngợp).
-- [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
-- [ ] Ảnh chụp chủ đề Theo hệ thống ở chế độ sáng (`sys`) và Tối (`dark`) đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
+- [x] Ca ở Mục tiêu.
+- [x] Trang mới đã gắn nhãn rồi đổi tên thành «Ông Sáu», bấm Mở hồ sơ đó: hỏi trước; trang còn trống: đóng luôn.
+- [x] Tách «Chèo đò ngược con nước» thành hồ sơ loại Thuật ngữ rồi Hoàn tác: nội dung trở lại đúng mục.
+- [x] Đổi Bản thảo sang Điền trường rồi về: chữ và trường nguyên vẹn.
+- [x] Trường lấy từ Quan hệ ghi «từ Quan hệ», không có ô nhập.
+- [x] Mỗi tình huống ở Hợp đồng hiện đúng câu ở Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [x] Ca đo hình học: thanh dính và đầu mục không che dòng đang gõ; trang soạn không quá 70 điều khiển và 2.000 ký tự, đếm phần tử trong khung nhìn ở 1.440 × 900, menu đóng; không cuộn ngang trang ở 1.100 px cả khi Mục Wiki ▾ và ⋯ đang mở; không đích bấm nào dưới 24 px, trừ chữ bấm được nằm trong dòng bài. Bám mật độ của A23 mục 3, không chép nguyên A15 (F4 đo mức Ngợp).
+- [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
+- [x] Ảnh chụp chủ đề Theo hệ thống ở chế độ sáng (`sys`) và Tối (`dark`) đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xem hình trên Windows.
 
@@ -87,3 +87,27 @@ Mở `#/p/wiki-new` là có ngay trang trống với ô tên. Gõ «Ông Sáu»:
 Gán chữ vào trường trong Bản thảo; biểu tượng hồ sơ; gán trạng thái theo mốc; chia khung cho từng mục; mục nhỏ tự tạo; tạo từ vùng chọn trong Chương; Duyệt Wiki. Nối lệnh thật (P-B47, dự kiến).
 
 ## Bàn giao
+
+- **Đã đọc:** 10/10, cộng khối mục 3 của `A23` (HTML, script), Bàn giao và bộ mẫu của #624 (để cùng cách dựng hồ sơ), thành phần `ui/overlay/`, `ui/basic/`. Bản sao theo canvas `1797939879-0320`.
+- **Đã xong:** `#/p/wiki-new`, `#/p/wiki-edit?profile=<id>` trên dữ liệu mẫu, đủ tình huống. Ảnh ở `app/screenshots/P-B66/`.
+- **Kiểm:** `app/tests/wiki-edit.spec.js` 21 ca. Bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
+- **Cho P-B47:** thay `sample-store.ts`; `ProfileEditor` chỉ nhận props. Hàm sửa nhận ID và phép sửa, nên Hoàn tác bấm muộn không ghi đè chữ gõ sau.
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.
+
+**Chỗ lệch bản sao**
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Hồ sơ mới | A23 có ô Loại, nút «Tạo hồ sơ» | Trang trống, chỉ ô tên | Hợp đồng |
+| Mục Wiki ▾ | A15: một bảng nổi ba phần | Menu: «Gắn nhãn…», «Thêm hoặc bỏ mục…» mở hộp, và «Đi tới» | Dùng `MenuButton`, `Dialog` có sẵn; chọn nhiều không bị đóng |
+| Dải trùng tên | Có số chỗ dùng, «Thêm làm bí danh» | Bỏ cả hai | Bộ mẫu chưa có số; hợp đồng bỏ nút |
+| Thanh dính | Mốc xem, Gõ nhanh, Tùy chọn | Cách soạn, Mục Wiki | Việc của phiếu khác, không để nút cụt |
+| «Đổi tên trường…», «Mở Quan hệ để sửa» | Có | Không vẽ | Chưa có màn đích |
+| Neo đậu, Chủ sở hữu | Thẻ riêng từng trường | Trường trong mục của nó | Mục lưu theo danh mục mã |
+
+**Câu hỏi cho TL**
+
+1. Sau khi hồ sơ vào danh sách, ô tên khóa lại vì đổi tên thuộc P-B67. Gõ nhầm lúc tạo thì chưa sửa được ở đây. Giữ vậy?
+2. Rời trang khi ô tên còn con trỏ: đã chọn tính là mất focus nên vẫn tạo hồ sơ.
+3. Loại gợi ý khi tách: đã chọn «Hệ thống, quy tắc» như A15 gợi ý cho kỹ năng.
+4. Bảng mã chưa có mã trường: ID trường trong `sample.ts` chỉ là của bộ mẫu.
