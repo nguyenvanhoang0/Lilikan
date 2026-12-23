@@ -67,7 +67,7 @@ MHT-13; bản thảo dời một lần từ Thư viện vào Truyện. Ngoài mi
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca
 - [ ] M9, M10, Bàn giao
 
 ## Nghiệm thu

@@ -447,6 +447,7 @@ fn seed_library_pair(f: &Fixture) -> (ContextId, DocId, Uuid, DocId, Uuid) {
         })
         .unwrap()
         .revision_id;
+    f.editor.release_edit_rights(token).unwrap();
     let en_ver = crate::foundation::n4_versions::ver_list(
         &f.vault,
         VerListReq {
@@ -1912,3 +1913,4 @@ fn p_m30_restore_and_reimport() {
         })
         .unwrap();
 }
+mod moved;
