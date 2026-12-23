@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** nút Hoàn tác của «Gỡ nơi dùng này» ([P-B68](P-B68-trang-y-tuong.md)); phiếu lệnh cho nơi dùng (chưa viết).
 - **Bản sửa của** Không có. Tách từ câu 6 của mô phỏng #626, chủ dự án đồng ý 23/12 10:05. Sửa 23/12 (TL) theo báo cáo định kì 13:30, chủ dự án đồng ý 14:01: Truyện của đích không còn.
 
-- **Làn** D · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -68,7 +68,7 @@ MHT-02, MHT-06. Hàng do `attach_idea_use` và `detach_idea_use` ghi, hoặc do 
 ## Nghiệm thu
 
 - [x] Tám ca của Bảng ca đạt. Dữ liệu ghi qua hàm công khai của lõi, không chèn hàng tay.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #685, duyệt vòng 1 Đạt, CI xanh sau một lần chạy lại job Windows, gộp `d6c4275` 23/12. Một mục Nên sửa để phiếu dọn dẹp: ca mở lại so thêm thời điểm tạo và mốc gieo, thu hoạch)
 
 ## Không làm
 

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** ghi lần đăng và kho Chương của M9 ([P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md)), nạp gói của M10 ([P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md)).
 - **Bản sửa của** Không có. Câu hỏi 1 ở vòng duyệt 1 của [P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) (#604); chủ dự án đồng ý mở phiếu 23/12 09:08. Sửa 23/12 (TL, chủ dự án đồng ý 14:01): Hạng Cơ chế và dòng Ngoài miền để qua cổng nhận việc; thêm ca 7. Sửa 23/12 (TL) theo mô phỏng [#666](https://github.com/nguyenvanhoang0/Lilikan/pull/666), chủ dự án đồng ý 19:04: mở kiểu `Revision` cùng hai hàm đọc, cách đưa lịch sử vào câu SQL của kho Chương, ca 3–6.
 
-- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Mô phỏng** #666 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Mô phỏng** #666 đã duyệt 23/12 · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) đã gộp 23/12 #604: quy tắc đọc ở Bất biến 2, hàm N4); **Mở khóa** —
 
 ## Mục lục đọc
@@ -73,7 +73,7 @@ MHT-13; bản thảo dời một lần từ Thư viện vào Truyện. Ngoài mi
 ## Nghiệm thu
 
 - [x] Tám ca của Bảng ca đạt; ca 1, 2, 5, 6 đỏ trước khi sửa, ca 3, 3b, 4, 7 là hồi quy.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #686, duyệt vòng 1 Đạt, CI xanh, gộp `fbad0ba` 23/12)
 
 ## Không làm
 
