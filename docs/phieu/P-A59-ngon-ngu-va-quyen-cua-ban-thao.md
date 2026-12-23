@@ -55,22 +55,22 @@ MHT-05, MHT-06 (gửi lại).
 ## Tiến độ
 
 - [x] Ca đỏ theo Nghiệm thu
-- [ ] Ngôn ngữ của bản thảo mới
-- [ ] Quyển của bản thảo trong `doc_scope`
+- [x] Ngôn ngữ của bản thảo mới
+- [x] Quyển của bản thảo trong `doc_scope`
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu cho cả ba chỗ chứa.
-- [ ] Thư viện đặt `fr` rồi tạo Truyện không đặt riêng: bản thảo ra `fr`. Đổi Thư viện sau đó: vẫn `fr`.
-- [ ] Quyển lưu `lang.default = ""`: bản thảo và Chương mới ra `vi`, không lỗi.
-- [ ] Ngữ cảnh Thư viện kèm `volume_id`, thẻ trống: `input.invalid` tại `volume_id`.
-- [ ] Gửi thẻ `en` ở nơi mặc định `vi`: lưu `en`.
-- [ ] Tạo, đổi mặc định ở đúng lớp Doc đang đọc (Truyện hoặc Quyển), gửi lại cùng `op_id`: cùng Doc, ngôn ngữ của lượt đầu.
-- [ ] Bản trống đang có mở lại (`reused`): ngôn ngữ không đổi.
-- [ ] Kho cũ chưa có phạm vi Thư viện: `vi`.
-- [ ] `doc_scope` của bản thảo ở Quyển 2, ở gốc Truyện, ở Thư viện và của Doc thuộc Chương trong Quyển 2.
-- [ ] Quyển 2 tắt ghi phiên, Truyện bật: viết bản thảo trong Quyển 2 không tạo phiên viết; bản thảo ở gốc Truyện vẫn ghi.
+- [x] Ca ở Mục tiêu cho cả ba chỗ chứa.
+- [x] Thư viện đặt `fr` rồi tạo Truyện không đặt riêng: bản thảo ra `fr`. Đổi Thư viện sau đó: vẫn `fr`.
+- [x] Quyển lưu `lang.default = ""`: bản thảo và Chương mới ra `vi`, không lỗi.
+- [x] Ngữ cảnh Thư viện kèm `volume_id`, thẻ trống: `input.invalid` tại `volume_id`.
+- [x] Gửi thẻ `en` ở nơi mặc định `vi`: lưu `en`.
+- [x] Tạo, đổi mặc định ở đúng lớp Doc đang đọc (Truyện hoặc Quyển), gửi lại cùng `op_id`: cùng Doc, ngôn ngữ của lượt đầu.
+- [x] Bản trống đang có mở lại (`reused`): ngôn ngữ không đổi.
+- [x] Kho cũ chưa có phạm vi Thư viện: `vi`.
+- [x] `doc_scope` của bản thảo ở Quyển 2, ở gốc Truyện, ở Thư viện và của Doc thuộc Chương trong Quyển 2.
+- [x] Quyển 2 tắt ghi phiên, Truyện bật: viết bản thảo trong Quyển 2 không tạo phiên viết; bản thảo ở gốc Truyện vẫn ghi.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
