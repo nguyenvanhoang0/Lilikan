@@ -23,6 +23,10 @@ Bản để mọi tài khoản AI đọc được thiết kế mà không cần 
 
 - 18/12 (chủ dự án): bỏ ô Mệnh đề ở cột công cụ Soạn thảo; lối vào Mệnh đề là ＋ tab › Mệnh đề, cảnh báo ở cột Kiểm tra (theo T4, T15; 09 M6 đã sửa). **Đã ghép vào A0 ngày 22/12** (ray không còn ô Mệnh đề; A1.2 #95, A26, F5 ghi theo). Còn: A8 «Lối vào» và F27 (đủ đáp án, cảnh bắt đầu; Người nói, Người nhận chỉ ở «Sửa lượt») sửa ở P-T21.
 
+## Chờ đưa lên canvas
+
+- **A10** (23/12, chủ dự án chốt 09:47): «Hệ cấp bậc, cây kỹ năng, chỉ số» (`wiki.stat`) chuyển từ Nâng cao xuống Cơ bản; bậc con và luật nối hai hệ thuộc «Quan hệ nâng cao». Phiếu dựng màn ([P-B84](../phieu/P-B84-bo-cong-cu-cua-truyen.md)) lấy mức ở `danh_muc_ma.toml`, không theo bản sao.
+
 ## Thay đổi canvas đã đồng bộ
 
 ### 22/12 tối · Hàng tab lớn thay ô Xem; kiểm kê vùng cần thu nhỏ
