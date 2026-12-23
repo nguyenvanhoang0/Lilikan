@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi PR có mã (`.github/workflows/kiem.yml`); [duyet-pr.md](../quy-trinh/duyet-pr.md) §1, §8 và các chỗ ghi «CI 5/5» (TL sửa khi đóng phiếu); [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) (#380 cũng sửa `kiem.yml`).
 - **Bản sửa của** Không có. Chủ dự án đồng ý 23/12 08:43, sau khi #603 chờ CI 79 phút.
 
-- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** dang_lam · **Nhận** linhLan22
 - **Cần có trước** — ([P-C21](P-C21-ci-chay-du-bo-thu-khi-mot-tep-thu-do.md) đã gộp #542); **Mở khóa** —
 
 ## Mục lục đọc
