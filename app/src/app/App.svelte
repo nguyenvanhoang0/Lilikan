@@ -197,6 +197,8 @@
   let vaultTargets = $state<VaultLastGetRes | null>(null);
   let workspaceOpened = $state(false);
   let vaultFolder = $state<string | null>(null);
+  // `vault_status.read_only` của lượt mở kho: trang Truyện, trang Quyển và Studio không cho đổi tên (P-B57).
+  let vaultReadOnly = $state(false);
   let folderAvailable = $state(true);
   // Trong Tauri dùng cầu thật cho màn Cài đặt › Dữ liệu; giữ VaultGate trên cầu mẫu vì biên nhận relink/rebuild chưa trả vault_folder.
   const settingsBackup = untrack(
@@ -553,6 +555,7 @@
         return;
       }
       workspaceOpened = true;
+      vaultReadOnly = opened.vault_status.read_only;
       folderAvailable =
         opened.vault_status.folder_exists &&
         opened.vault_status.folder_state !== "missing";
@@ -795,6 +798,7 @@
       volumeHref={volumeHrefIn(storyId)}
       {docHref}
       {openDoc}
+      readOnly={vaultReadOnly}
     />
   {:else if route.page === "volume"}
     <VolumePage
@@ -803,6 +807,7 @@
       volumeId={route.volumeId}
       storyHref={storyHref(route.storyId)}
       {docHref}
+      readOnly={vaultReadOnly}
     />
   {:else if route.page === "search"}
     <SearchPage
@@ -822,6 +827,7 @@
         {searchOpening}
         oneditable={vaultUsable}
         onopenmain={openMainFromSnapshot}
+        readOnly={vaultReadOnly}
         {libraryHref}
         {notice}
         onacknowledge={dismissNotice}

@@ -1,7 +1,8 @@
 <!-- P02 · Chi tiết Truyện (phiếu P-B03, 16 §3): bìa, tên, thể loại, tổng Chương và chữ, Chương ngoài
      Quyển và các Quyển mở sẵn kèm Chương của từng Quyển. Đọc qua `LibraryAdapter`; nút Chương mới tạo Chương
      ở cuối Truyện rồi mở Doc của nó (phiếu P-B10). Lõi chưa giải bìa thành ảnh nên bìa là bìa mặc định.
-     Mục Quyển có hai kiểu xem Cột / Lưới theo canvas A0 09/12 (phiếu P-B20). -->
+     Mục Quyển có hai kiểu xem Cột / Lưới theo canvas A0 09/12 (phiếu P-B20). Đổi tên tại chỗ Truyện, Quyển (kiểu
+     Cột) và Chương (P-B57). -->
 <script lang="ts" module>
   export type VolumeView = "column" | "grid";
 
@@ -19,8 +20,10 @@
   import type { DocTarget } from "../../types/gen/DocTarget";
   import type { OpId } from "../../types/gen/OpId";
   import type { StoryId } from "../../types/gen/StoryId";
+  import type { Volume } from "../../types/gen/Volume";
   import type { VolumeId } from "../../types/gen/VolumeId";
   import Button from "../../ui/basic/Button.svelte";
+  import EditableTitle from "../../ui/basic/EditableTitle.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import type { LibraryAdapter, StoryDetails } from "./library-adapter";
@@ -35,15 +38,24 @@
     volumeHref: (volumeId: VolumeId) => string;
     docHref: (target: DocTarget) => string;
     openDoc: (target: DocTarget) => void;
+    // Kho chỉ đọc: không đổi tên được.
+    readOnly: boolean;
   }
 
-  let { library, storyId, libraryHref, volumeHref, docHref, openDoc }: Props =
-    $props();
+  let {
+    library,
+    storyId,
+    libraryHref,
+    volumeHref,
+    docHref,
+    openDoc,
+    readOnly,
+  }: Props = $props();
 
   interface Loaded {
     story: StoryDetails;
     outside: Chapter[];
-    volumes: { volume: StoryDetails["volumes"][number]; chapters: Chapter[] }[];
+    volumes: { volume: Volume; chapters: Chapter[] }[];
   }
 
   let loaded = $state<Loaded | null>(null);
@@ -62,6 +74,11 @@
   let view = $state<VolumeView>(rememberedView);
   // Quyển đang thu ở kiểu Cột; giữ khi đổi sang Lưới rồi về Cột. Quyển mặc định mở.
   const collapsed = new SvelteSet<VolumeId>();
+  // Dòng Quyển đang sửa tên, ô sửa và dòng `<summary>` của từng Quyển ở kiểu Cột.
+  const renaming = new SvelteSet<VolumeId>();
+  const volumeTitles: Record<VolumeId, { edit(): Promise<void> } | undefined> =
+    $state({});
+  const summaries: Record<VolumeId, HTMLElement | undefined> = $state({});
 
   async function load(id: StoryId): Promise<Loaded> {
     const [story, outside] = await Promise.all([
@@ -87,6 +104,7 @@
     loaded = null;
     error = null;
     collapsed.clear();
+    renaming.clear();
     load(id).then(
       (result) => {
         if (current) loaded = result;
@@ -130,7 +148,44 @@
     }
   }
 
+  async function renameStory(shown: Loaded, opId: OpId, title: string) {
+    shown.story.story = await library.renameStory(
+      opId,
+      shown.story.story.story_id,
+      title,
+    );
+  }
+
+  async function renameVolume(volume: Volume, opId: OpId, title: string) {
+    const renamed = await library.renameVolume(
+      opId,
+      storyId,
+      volume.volume_id,
+      title,
+    );
+    volume.title = renamed.title;
+  }
+
+  async function renameChapter(opId: OpId, chapter: Chapter, title: string) {
+    const renamed = await library.renameChapter(
+      opId,
+      storyId,
+      chapter.chapter_id,
+      title,
+    );
+    chapter.title = renamed.title;
+  }
+
+  // F2 ở dòng Quyển; ô sửa nằm ngoài `<summary>` nên dòng gọi sang.
+  function volumeKeys(event: KeyboardEvent, volumeId: VolumeId) {
+    if (event.key !== "F2") return;
+    event.preventDefault();
+    void volumeTitles[volumeId]?.edit();
+  }
+
   function chooseView(next: VolumeView) {
+    // Kiểu Lưới không có ô sửa: bỏ lượt đang sửa ở kiểu Cột, về lại sẽ thấy tên đang lưu.
+    renaming.clear();
     view = next;
     rememberedView = next;
   }
@@ -175,11 +230,19 @@
   {:else if loaded === null}
     <LoadingState />
   {:else}
+    {@const shown = loaded}
     {@const story = loaded.story}
     <header class="head">
       <span class="cover placeholder" aria-hidden="true"></span>
       <div class="facts">
-        <h1>{story.story.title || t("library.story.untitled")}</h1>
+        <EditableTitle
+          size="page"
+          value={story.story.title}
+          untitled={t("library.story.untitled")}
+          {readOnly}
+          onsave={(opId: OpId, title: string) =>
+            renameStory(shown, opId, title)}
+        />
         <dl>
           <dt>{t("library.story.genre")}</dt>
           <dd>{story.genre ?? t("library.story.genre_unset")}</dd>
@@ -215,6 +278,8 @@
         chapters={loaded.outside}
         empty={t("library.story.outside_volume_empty")}
         docHref={chapterHref}
+        {readOnly}
+        onrename={renameChapter}
       />
     </section>
 
@@ -281,6 +346,7 @@
       {:else}
         {#each loaded.volumes as { volume, chapters }, index (volume.volume_id)}
           {@const number = index + 1}
+          {@const editing = renaming.has(volume.volume_id)}
           <div class="volume">
             <a
               class="volume-thumb placeholder"
@@ -289,41 +355,82 @@
             >
               {volumeLabel(number)}
             </a>
-            <details
-              open={!collapsed.has(volume.volume_id)}
-              ontoggle={(event) =>
-                toggleVolume(volume.volume_id, event.currentTarget.open)}
-            >
-              <summary>
-                <span class="volume-title">
-                  {volumeFullTitle(number, volume.title)}
-                </span>
-                <span class="muted">{chapterCountText(chapters.length)}</span>
-              </summary>
-              <ChapterList
-                {chapters}
-                empty={t("library.volume.chapters_empty")}
-                docHref={chapterHref}
-              />
-              <div class="volume-actions">
-                <a href={volumeHref(volume.volume_id)}>
-                  {t("library.story.open_volume", {
-                    title: volume.title || t("library.story.volume_untitled"),
-                  })}
-                </a>
-                <button
-                  type="button"
-                  class="add-chapter"
-                  aria-busy={creating === volume.volume_id}
-                  onclick={() => void createChapter(story, volume.volume_id)}
-                >
-                  {t("library.story.volume_new_chapter", { number })}
-                </button>
+            <div class="volume-main">
+              <!-- Bút và ô sửa ở ngoài `<summary>`, nên dấu cách hay cú bấm trong đó không gập Quyển. -->
+              <div
+                class="volume-rename"
+                class:editing
+                class:open={!collapsed.has(volume.volume_id)}
+              >
+                {#if editing}
+                  <span>{t("library.story.volume_prefix", { number })}</span>
+                {/if}
+                <EditableTitle
+                  bind:this={volumeTitles[volume.volume_id]}
+                  bind:editing={
+                    () => editing,
+                    (next: boolean) =>
+                      next
+                        ? renaming.add(volume.volume_id)
+                        : renaming.delete(volume.volume_id)
+                  }
+                  value={volume.title}
+                  untitled={t("library.story.volume_untitled")}
+                  {readOnly}
+                  onsave={(opId: OpId, title: string) =>
+                    renameVolume(volume, opId, title)}
+                  returnFocus={() => summaries[volume.volume_id]}
+                />
+                {#if editing}
+                  <span class="muted">{chapterCountText(chapters.length)}</span>
+                {/if}
               </div>
-              {#if createError !== null && createError.volumeId === volume.volume_id}
-                <ErrorState error={createError.error} />
-              {/if}
-            </details>
+              <!-- `bind:open` chứ không phải `open` kèm `ontoggle`: sự kiện `toggle` tới sau, lượt vẽ khi vào sửa tên sẽ
+                   ghi đè trạng thái vừa gập bằng giá trị cũ. -->
+              <details
+                bind:open={
+                  () => !collapsed.has(volume.volume_id),
+                  (open: boolean) => toggleVolume(volume.volume_id, open)
+                }
+              >
+                <summary
+                  bind:this={summaries[volume.volume_id]}
+                  hidden={editing}
+                  class:renamable={!readOnly}
+                  onkeydown={(event) => volumeKeys(event, volume.volume_id)}
+                >
+                  <span class="volume-title">
+                    {volumeFullTitle(number, volume.title)}
+                  </span>
+                  <span class="muted">{chapterCountText(chapters.length)}</span>
+                </summary>
+                <ChapterList
+                  {chapters}
+                  empty={t("library.volume.chapters_empty")}
+                  docHref={chapterHref}
+                  {readOnly}
+                  onrename={renameChapter}
+                />
+                <div class="volume-actions">
+                  <a href={volumeHref(volume.volume_id)}>
+                    {t("library.story.open_volume", {
+                      title: volume.title || t("library.story.volume_untitled"),
+                    })}
+                  </a>
+                  <button
+                    type="button"
+                    class="add-chapter"
+                    aria-busy={creating === volume.volume_id}
+                    onclick={() => void createChapter(story, volume.volume_id)}
+                  >
+                    {t("library.story.volume_new_chapter", { number })}
+                  </button>
+                </div>
+                {#if createError !== null && createError.volumeId === volume.volume_id}
+                  <ErrorState error={createError.error} />
+                {/if}
+              </details>
+            </div>
           </div>
         {/each}
       {/if}
@@ -491,6 +598,53 @@
     gap: var(--space-3);
     align-items: baseline;
     cursor: pointer;
+  }
+
+  summary[hidden] {
+    display: none;
+  }
+
+  /* Chỗ của bút ở cuối dòng; tên dài không chạy xuống dưới bút. */
+  summary.renamable {
+    padding-inline-end: calc(var(--space-5) + var(--space-2));
+  }
+
+  .volume-main {
+    position: relative;
+    min-inline-size: 0;
+  }
+
+  .volume-rename {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+  }
+
+  .volume-main:has(> details > summary:is(:hover, :focus-visible))
+    > .volume-rename {
+    --editable-title-pencil: 1;
+  }
+
+  /* Đang sửa: hàng này thay chỗ `<summary>` đang ẩn, giữ khoảng cách tới danh sách Chương. */
+  .volume-rename.editing {
+    position: static;
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-1);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .volume-rename.editing.open {
+    margin-block-end: var(--space-2);
+  }
+
+  .volume-rename.editing span {
+    flex: none;
+  }
+
+  .volume-rename .muted {
+    margin-inline-start: var(--space-2);
+    font-weight: var(--font-weight-regular);
   }
 
   .volume-title {

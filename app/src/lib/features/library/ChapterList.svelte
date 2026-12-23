@@ -1,9 +1,11 @@
 <!-- Danh sách Chương của trang Truyện và Quyển (phiếu P-B03). Chương có Doc mở vào Studio qua `docHref` (P-B10);
-     Chương tạo trước P-A12 chưa có Doc thì chỉ hiện tên. -->
+     Chương tạo trước P-A12 chưa có Doc thì chỉ hiện tên. Đổi tên tại dòng bằng bút hoặc F2 (P-B57). -->
 <script lang="ts">
   import { t } from "../../i18n/translate";
   import type { Chapter } from "../../types/gen/Chapter";
   import type { DocId } from "../../types/gen/DocId";
+  import type { OpId } from "../../types/gen/OpId";
+  import EditableTitle from "../../ui/basic/EditableTitle.svelte";
 
   interface Props {
     chapters: readonly Chapter[];
@@ -11,9 +13,11 @@
     empty: string;
     // Địa chỉ Studio của Doc chính của Chương.
     docHref: (docId: DocId) => string;
+    readOnly: boolean;
+    onrename: (opId: OpId, chapter: Chapter, title: string) => Promise<void>;
   }
 
-  let { chapters, empty, docHref }: Props = $props();
+  let { chapters, empty, docHref, readOnly, onrename }: Props = $props();
 </script>
 
 {#if chapters.length === 0}
@@ -27,13 +31,20 @@
             ? t("library.chapter.unnumbered")
             : t("library.chapter.number", { number: chapter.chapter_no })}
         </span>
-        {#if chapter.doc_id === null}
-          <span>{chapter.title || t("library.chapter.untitled")}</span>
-        {:else}
-          <a href={docHref(chapter.doc_id)}>
-            {chapter.title || t("library.chapter.untitled")}
-          </a>
-        {/if}
+        <EditableTitle
+          value={chapter.title}
+          untitled={t("library.chapter.untitled")}
+          {readOnly}
+          onsave={(opId: OpId, title: string) => onrename(opId, chapter, title)}
+        >
+          {#if chapter.doc_id === null}
+            <span>{chapter.title || t("library.chapter.untitled")}</span>
+          {:else}
+            <a href={docHref(chapter.doc_id)}>
+              {chapter.title || t("library.chapter.untitled")}
+            </a>
+          {/if}
+        </EditableTitle>
       </li>
     {/each}
   </ol>
