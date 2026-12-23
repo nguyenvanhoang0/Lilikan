@@ -105,7 +105,7 @@ MHT-02, MHT-05.
 ## Nghiệm thu
 
 - [x] Mười chín ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh. Chờ TL đồng bộ bảng phiếu. [Windows vẫn quá giờ B33 sau một lần chạy lại](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51099559983/job/158240542079).
 
 ## Không làm
 
@@ -117,7 +117,8 @@ Ghi neo (N1 đã mang); lệnh Tauri; giao diện.
 - **Đã xong** `TimelineCodec` v1 chụp và nạp theo nhóm. Mỗi bản ghi có kind, id, codec_version, scope_id, scope_kind. `tl_scene` chứa parts, mentions và issues. `tl_timeline`, `tl_scene_type`, `tl_lane`, `tl_arc`, `tl_arc_member`, `tl_chapter_mention` theo Truyện hoặc Thư viện. ID loại cảnh là UUID v5 theo phạm vi và mã. Chủ dự án cho phép bật uuid/v5.
 - **Điều kiện 1** Kiểm hai Doc, gói đúng hash, rollback, hai tầng lỗi, lô đảo thứ tự, Copy lồng và ba loại đích Wiki. P-A55 tách so nội dung trước nhập khỏi hậu kiểm. Khi N1 xác nhận Copy, M4 cấp UUID v5 theo cảnh đích, loại khóa và ID con gốc. Mở lại kho và chạy lại cùng việc giữ ID.
 - **Điều kiện 2** Hai codec khai chung bộ neo cho P-A56. Chỉ hòa giải khi N1 xác nhận giữ Doc trực tiếp hoặc qua Chương. Giữ mô tả và việc đã đóng, dùng hàm N2 của P-A47 kể cả khi chỉ còn lost.
-- **Kiểm** `cargo test -p lilikan-core --lib m04_tl::tests::exchange` đỏ arc_title, scene_title, copy_children, forged_binding trước sửa, sau đạt 31/31. Cargo fmt, Clippy, cargo test (1846 đạt, 4 bỏ qua), ranh giới, kiểu sinh, SQLite 2368, hợp đồng 348, pnpm check, lint, format:check đạt.
-- **Còn mở** Hà duyệt vòng 2 ở L4. check_phieu_doc.py báo bảng README thiếu P-A55 và P-A56 tại dòng P-M35. Giữ nguyên bảng theo yêu cầu. P-B43 và P-B24 nối adapter.
-- **Tiêu hao** 4 phiên. Không có số đo % hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
-- **Câu hỏi cho chủ dự án** Xin phép sinh lại dòng P-M35 hoặc nhờ TL cập nhật bảng.
+- **Nhập lại** Hàng Có mặt chỉ nhận số lần gắn khác khi Phần cùng cảnh chứng minh đúng Doc, neo và lần nguồn, có dấu vết lost tương ứng và đích là lần còn dùng mới nhất. Sửa Phần hoặc đổi neo vẫn xung đột.
+- **Kiểm** Bốn ca vòng 1 và retry_scene_mention đỏ trước sửa. Bộ trao đổi đạt 32/32. Cargo fmt, Clippy, cargo test (1847 đạt, 4 bỏ qua), ranh giới, kiểu sinh, SQLite 2368, hợp đồng 348, pnpm check, lint, format:check đạt.
+- **Còn mở** Hà duyệt vòng 3. TL đồng bộ dòng P-M35 thiếu P-A55 và P-A56 trong README để check_phieu_doc.py đạt. Windows chỉ lỗi tests::incident::b33_native_close_latency sau một lần chạy lại (P-B52). P-B43 và P-B24 nối adapter.
+- **Tiêu hao** 5 phiên. Không có số đo % hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Không còn.
