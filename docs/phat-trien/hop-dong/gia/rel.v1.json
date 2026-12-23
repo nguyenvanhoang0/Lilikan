@@ -1,0 +1,159 @@
+{
+  "hop_dong": "rel",
+  "phien_ban": 1,
+  "nguon": "sqlite/du_lieu_mau/workspace.sql",
+  "ca": [
+    {
+      "phuong_thuc": "relations_of",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000011",
+        "profile_id": "00000000-0000-0000-0000-000000000021"
+      },
+      "ket_qua": [
+        {
+          "relation_id": "00000000-0000-0000-0000-000000000025",
+          "type_id": "00000000-0000-0000-0000-000000000024",
+          "type_code": null,
+          "family_no": 7,
+          "label": "kính trọng",
+          "direction": "out",
+          "other_id": "00000000-0000-0000-0000-000000000022",
+          "half_edge": true,
+          "important": false,
+          "variant": null,
+          "note": null,
+          "spans": [
+            {
+              "id": "00000000-0000-0000-0000-0000000000fb",
+              "start": {
+                "mode": "chapter",
+                "chapter_id": "00000000-0000-0000-0000-000000000013",
+                "scene_id": null,
+                "world_min": null
+              },
+              "end": {
+                "mode": "ongoing",
+                "chapter_id": null,
+                "scene_id": null,
+                "world_min": null
+              },
+              "note": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phuong_thuc": "relations_of",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000011",
+        "profile_id": "00000000-0000-0000-0000-000000000022"
+      },
+      "ket_qua": [
+        {
+          "relation_id": "00000000-0000-0000-0000-000000000025",
+          "type_id": "00000000-0000-0000-0000-000000000024",
+          "type_code": null,
+          "family_no": 7,
+          "label": "kính trọng",
+          "direction": "in",
+          "other_id": "00000000-0000-0000-0000-000000000021",
+          "half_edge": true,
+          "important": false,
+          "variant": null,
+          "note": null,
+          "spans": [
+            {
+              "id": "00000000-0000-0000-0000-0000000000fb",
+              "start": {
+                "mode": "chapter",
+                "chapter_id": "00000000-0000-0000-0000-000000000013",
+                "scene_id": null,
+                "world_min": null
+              },
+              "end": {
+                "mode": "ongoing",
+                "chapter_id": null,
+                "scene_id": null,
+                "world_min": null
+              },
+              "note": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phuong_thuc": "relations_of",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000011",
+        "profile_id": "00000000-0000-0000-0000-000000000023"
+      },
+      "ket_qua": []
+    },
+    {
+      "phuong_thuc": "relation_get",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000011",
+        "ids": [
+          "00000000-0000-0000-0000-000000000025",
+          "00000000-0000-0000-0000-000000000099"
+        ]
+      },
+      "ket_qua": {
+        "relations": [
+          {
+            "id": "00000000-0000-0000-0000-000000000025",
+            "type_id": "00000000-0000-0000-0000-000000000024",
+            "type_code": null,
+            "source_id": "00000000-0000-0000-0000-000000000021",
+            "target_id": "00000000-0000-0000-0000-000000000022",
+            "directed": true,
+            "variant": null,
+            "lifecycle": "active",
+            "spans": [
+              {
+                "id": "00000000-0000-0000-0000-0000000000fb",
+                "start": {
+                  "mode": "chapter",
+                  "chapter_id": "00000000-0000-0000-0000-000000000013",
+                  "scene_id": null,
+                  "world_min": null
+                },
+                "end": {
+                  "mode": "ongoing",
+                  "chapter_id": null,
+                  "scene_id": null,
+                  "world_min": null
+                },
+                "note": null
+              }
+            ]
+          }
+        ],
+        "missing": [
+          "00000000-0000-0000-0000-000000000099"
+        ]
+      }
+    },
+    {
+      "phuong_thuc": "types_list",
+      "tham_so": {
+        "scope_id": "00000000-0000-0000-0000-000000000010"
+      },
+      "ket_qua": [
+        {
+          "id": "00000000-0000-0000-0000-000000000024",
+          "code": null,
+          "family_no": 7,
+          "name": "kính trọng",
+          "inverse_name": null,
+          "directed": true,
+          "half_edge": true,
+          "max_count": null,
+          "max_side": null
+        }
+      ]
+    }
+  ]
+}

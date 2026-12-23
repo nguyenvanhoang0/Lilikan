@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện (lối Cần xử lý)
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): bốn tình trạng, gồm Nguồn đã đổi.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
@@ -37,6 +37,7 @@ Thanh trạng thái báo 3 việc. Tác giả mở Cần xử lý, chọn «Đo�
 - **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `review-queue` (`story`); `review-source` (`page`). Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `review_queue.`.
 - **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
 - **Danh sách:** Việc, Nguồn, Tình trạng, một nút làm tiếp cho mỗi hàng; lọc theo Nguồn và Tình trạng; ⋯ có Bỏ qua, Đóng việc, Mở lại.
+- **Bốn tình trạng** theo `review_queue.state`: Đang mở (`open`), Đã xong (`done`, từ «Đóng việc»), Đã bỏ qua (`dismissed`), Nguồn đã đổi (`stale`, do nguồn đặt, không có Mở lại). Lệnh thêm việc và Mở lại chưa có ở lõi, dùng dữ liệu mẫu.
 - **Đủ sáu nguồn** của bảng nguồn, gồm «Xóa hồ sơ» và «Lưu trữ Quyển, xóa Chương, gộp hồ sơ». Nút làm tiếp gọi hàm truyền vào; đích chưa có màn thì mở một trang giữ chỗ nêu tên đích.
 - **Vào Cần xử lý** (màn `review-source`): bấm lần đầu thêm việc, sau đó thành «Mở việc»; không tạo việc trùng.
 - **Gắn lại:** cửa sổ 760 px hai khung; không tự chọn đoạn gần nhất. Đoạn đổi trước khi lưu thì báo, bỏ chọn, không ghi (`?case=stale`).
@@ -63,6 +64,7 @@ Thanh trạng thái báo 3 việc. Tác giả mở Cần xử lý, chọn «Đo�
 
 - [ ] Ca ở Mục tiêu.
 - [ ] Vào Cần xử lý hai lần cho một phát hiện: số việc chỉ tăng một.
+- [ ] Việc «Nguồn đã đổi»: lọc ra được, ⋯ không có Mở lại.
 - [ ] Mở việc, quay lại: đúng trang, lọc, hàng.
 - [ ] Đóng việc rồi Hoàn tác: hàng về chỗ cũ, số ở đầu trang khớp.
 - [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.

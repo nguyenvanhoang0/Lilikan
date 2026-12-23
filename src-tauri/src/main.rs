@@ -5,6 +5,7 @@ mod backup;
 mod configuration;
 mod diagnostics;
 mod editor;
+mod idea;
 mod import_export;
 mod jobs;
 mod journal;
@@ -83,6 +84,16 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         import_export::vault_import,
         library::lib_shelf_list,
         library::lib_story_create,
+        idea::idea_create,
+        idea::idea_update,
+        idea::idea_get,
+        idea::idea_list,
+        idea::idea_lifecycle_set,
+        idea::idea_archive,
+        idea::idea_restore,
+        idea::idea_tag_list,
+        idea::idea_tag_create,
+        idea::idea_tag_link,
         wiki::wiki_profile_create,
         wiki::wiki_profile_get,
         wiki::wiki_profile_list,
@@ -115,9 +126,17 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         library::lib_volume_delete,
         library::lib_chapter_create,
         library::lib_chapter_list,
+        library::lib_progress_get,
+        library::lib_progress_confirm,
+        library::lib_progress_revoke,
         library::lib_chapter_move,
+        library::lib_story_update,
+        library::lib_volume_update,
+        library::lib_chapter_update,
+        library::lib_doc_place_get,
         editor::ed_doc_open,
         editor::ed_doc_save,
+        editor::ed_doc_rename,
         editor::ed_resume_get,
         editor::ed_resume_set,
         search::search_query,

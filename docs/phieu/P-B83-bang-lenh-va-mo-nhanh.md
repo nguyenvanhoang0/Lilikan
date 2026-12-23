@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** vỏ app, Soạn thảo
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): danh mục gồm cả lệnh A24, kho chỉ đọc thì mờ thay vì ẩn.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
@@ -22,7 +22,7 @@
 
 ## Mục tiêu
 
-Ctrl+P, dòng đầu là «Viết tiếp · Chương 12», Enter là về chỗ viết. Ctrl+P rồi gõ «12» ra Chương 12 đầu tiên. Ctrl+Shift+P, gõ «>tap» chỉ còn các lệnh Tập trung, dòng Tập trung 1 ghi F11. Gõ «@sau» ra hồ sơ Ông Sáu.
+Ctrl+P, dòng đầu là «Viết tiếp · Chương 12», Enter là về chỗ viết. Ctrl+P rồi gõ «12» ra Chương 12 đầu tiên. Ctrl+Shift+P, gõ «>bo cuc» ra các lệnh bố cục, có Hai cột. Gõ «@sau» ra hồ sơ Ông Sáu.
 
 ## Phạm vi sửa
 
@@ -36,12 +36,12 @@ Ctrl+P, dòng đầu là «Viết tiếp · Chương 12», Enter là về chỗ 
 
 - **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `command-palette` (`page`). Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `command_palette.`.
 - **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
-- **Một khung** rộng 620 px cho cả Bảng lệnh (Ctrl+Shift+P) và Mở nhanh (Ctrl+P). Tiền tố `>` lệnh, `@` hồ sơ, `#` thẻ. Mở nhanh chỉ tìm Chương và tài liệu.
-- **Danh mục lệnh** ở `commands.ts` của thư mục: mã, khóa chữ, menu nguồn, phím, điều kiện. Lệnh chưa có màn thì không vào danh mục.
+- **Một khung** rộng 620 px cho cả Bảng lệnh (Ctrl+Shift+P) và Mở nhanh (Ctrl+P). Tiền tố `>` lệnh, `@` hồ sơ, `#` thẻ. Tiền tố gõ được ở cả hai lối; Mở nhanh không tiền tố thì chỉ tìm Chương và tài liệu.
+- **Danh mục lệnh** ở `commands.ts` của thư mục: mã, khóa chữ, menu nguồn, phím, điều kiện. Gồm lệnh của các màn đã đăng ký ở `registry.ts` và lệnh bố cục của A24; lệnh A24 chưa có màn thì ghi chú `mẫu` trong mã, chọn thì báo ở màn mẫu, không gọi gì.
 - **Tìm** không phân biệt dấu; Chương tìm theo số hoặc tên, khớp đúng số đứng đầu. Tối đa 8 kết quả một nhóm, còn thì ghi «Còn n kết quả, gõ thêm để lọc».
 - **Mở nhanh:** ô trống thì dòng đầu là «Viết tiếp · …» (A1.2 #105), rồi các tài liệu gần đây.
 - Phím chỉ gắn trong màn mẫu. Đóng thì focus và vùng chọn về đúng chỗ cũ.
-- **Tình huống** (`?state=`): `first`, `loading`, `read_only` (lệnh ghi không hiện), `off` (lệnh của mô-đun tắt không hiện), `many` (500 Chương, 300 hồ sơ), `no_match`. Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
+- **Tình huống** (`?state=`): `first`, `loading`, `read_only` (lệnh ghi mờ, có lý do, Enter không chạy), `off` (lệnh của mô-đun tắt không hiện), `many` (500 Chương, 300 hồ sơ), `no_match`. Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
 
 ## Điểm nối
 

@@ -16,7 +16,7 @@
 | 1 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 1–225 | 1–225 | 794 |
 | 2 | `docs/thiet-ke/bang/B1-Thu-vien.dc.html` | dòng 157–191 | 157–191 | 379 |
 | 3 | `docs/thiet-ke/van-ban/Trang-thai.md` | 1 · Kho trống (Thư viện) | 7–13 | 57 |
-| 4 | `src-tauri/src/editor.rs` | toàn tệp | 1–178 | 633 |
+| 4 | `src-tauri/src/editor.rs` | toàn tệp | 1–187 | 674 |
 | 5 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 101–122 | 101–122 | 96 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 14–70 | 14–70 | 204 |
 | 7 | `app/src/app/router.ts` | dòng 16–29 | 16–29 | 114 |

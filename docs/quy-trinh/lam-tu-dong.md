@@ -72,7 +72,7 @@ Không bao giờ: gộp PR; duyệt PR; tick ô "Người kiểm"; đụng PR kh
 
 ## 3. Việc của TL và người duyệt
 
-- PR nhãn `tu-dong` và `tự động II` duyệt như PR người làm thường ([duyet-pr.md](duyet-pr.md)), cùng số vòng và quy tắc Dừng vá. Gộp vẫn cần Đạt, CI 5/5 và chủ dự án nói rõ.
+- PR nhãn `tu-dong` và `tự động II` duyệt như PR người làm thường ([duyet-pr.md](duyet-pr.md)), cùng số vòng và quy tắc Dừng vá. Gộp vẫn cần Đạt, CI xanh ([duyet-pr.md](duyet-pr.md) §1) và chủ dự án nói rõ.
 - TL theo dõi số vòng duyệt và số Chặn của PR tự động so với phiếu cùng cỡ của người làm thường; ghi nhận xét vào Bàn giao của phiếu khi đóng.
 - Sửa tệp phiếu đang có PR tự động: như phiếu có người nhận (đăng Quyết định TL lên PR, không sửa thẳng trên main).
 - **Duyệt mô phỏng:** khi đã đưa phần đúng của mô phỏng vào phiếu và đóng PR mô phỏng, TL ghi dấu **Mô phỏng** vào dòng đầu tệp phiếu ([mo-phong-phieu.md](mo-phong-phieu.md) §4). Chỉ TL ghi dấu này.
