@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-23 10:00 (UTC+07:00)
 - **Ảnh hưởng đến** cách xem Cây kỹ năng (8A-8), codec `m03_rel` (8A-6).
-- **Bản sửa của** Không có. Phần cây kỹ năng của hàng 8A-4, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24.
+- **Bản sửa của** Không có. Phần cây kỹ năng của hàng 8A-4, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. Sửa 23/12 (TL) theo báo cáo định kì 13:30, chủ dự án đồng ý 14:01: điểm nối gộp hồ sơ.
 
 - **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M54](P-M54-thang-cap-bac.md) (cách xếp mốc, dãy migration); **Mở khóa** 8A-7 (Kế hoạch đợt 4)
@@ -56,6 +56,7 @@ Cây «Kiếm thuật» có gốc Cầm kiếm; Kiếm khí cần Cầm kiếm; 
 ## Hợp đồng
 
 - Migration dựng lại `rel_skill_learned`: khóa chính `learn_id BLOB` 16 byte (hàng cũ lấy `randomblob(16)`), thêm `lost INTEGER NOT NULL DEFAULT 0 CHECK (lost IN (0, 1))`, chỉ mục duy nhất theo biểu thức cùng kiểu P-M54.
+- **Gộp hồ sơ:** [P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md) đã gộp thì thêm `rel_skill_learned` vào điểm nối M3, cùng luật trùng mốc và cùng ca như P-M54.
 - Cây là đối tượng `rel_skill_tree`: `create_skill_tree`, `rename_skill_tree`, `set_skill_tree_archived`, `upsert_skill`, `remove_skill`, `set_prerequisites(node, mode, ids)` (mỗi kỹ năng một `mode`).
 - `record_skill(op_id, context, node, learner, from, lost) -> { learn_id, missing }`, `op_id` là `learn_id`; `delete_skill_record`.
 - `skill_tree(tree)` trả kỹ năng, điều kiện, tầng; `skills_at(context, tree, learner, unit)` trả trạng thái và `missing` của từng kỹ năng.

@@ -33,6 +33,10 @@
     groups: readonly FeatureView[];
     // Kệ đã dựng xong lần đầu và thao tác được (mốc `library_ready` của HP-01).
     onready?: () => void;
+    // Có nội dung mà chưa chọn nơi lưu: hiện dòng nhắc (phiếu P-B61).
+    needsBackup?: boolean;
+    onchoosebackup?: () => void;
+    onhidebackup?: () => void;
   }
 
   let {
@@ -44,6 +48,9 @@
     openStory,
     groups,
     onready,
+    needsBackup = false,
+    onchoosebackup,
+    onhidebackup,
   }: Props = $props();
 
   let cards = $state<HTMLElement>();
@@ -152,6 +159,20 @@
     {/if}
   {/if}
 
+  {#if needsBackup}
+    <div class="backup-notice" data-backup-notice>
+      <p>{t("library.backup.none")}</p>
+      <Button label={t("library.backup.choose")} onclick={onchoosebackup} />
+      <Button
+        label={t("library.backup.hide")}
+        onclick={() => {
+          onhidebackup?.();
+          title?.focus();
+        }}
+      />
+    </div>
+  {/if}
+
   {#if error !== null}
     <LoadError {error} onretry={() => (attempt += 1)} focusFallback={title} />
   {:else if shelf === null}
@@ -249,6 +270,22 @@
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
     color: var(--color-text-muted);
+  }
+
+  .backup-notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-panel);
+    background: var(--color-paper);
+  }
+
+  .backup-notice p {
+    flex: 1;
+    margin: 0;
   }
 
   /* Lưới thẻ Kệ theo canvas A0 09/12 (`.sh-cards`): cột tối thiểu 156 px, khoảng cách 18 px; bộ token

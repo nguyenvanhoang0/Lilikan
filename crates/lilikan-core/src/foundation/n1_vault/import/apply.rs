@@ -30,7 +30,7 @@ use super::{
         storage::{DbFile, Vault},
     },
     StagedImport, foreign, parents,
-    reconcile::{ImportRows, Reconciliation, apply_head},
+    reconcile::{ImportRows, Reconciliation, apply_head, reject_moved_documents},
     records::{self, CompareRows, Match, require_uuid, text, unreadable, uuid},
     resume::{ImportProof, completed_codec_names, job_status},
 };
@@ -139,6 +139,9 @@ pub fn vault_import_with_cancel(
             codec.validate(record)?;
         }
     }
+    vault.read(DbFile::Workspace, |db| {
+        reject_moved_documents(db, &source.package.records, &request.decisions)
+    })?;
     proof.bind(&staged, has_job, &clock)?;
     let foreign_records = foreign::read(source, path)?;
     let mut assets = assets::prepare(vault, source, path)?;
@@ -177,6 +180,9 @@ pub fn vault_import_with_cancel(
     let mut first = true;
     let mut foreign_records = Some(foreign_records);
     let status = vault.run_job(staged.job_id, cancel, |tx, _| {
+        if !first {
+            crate::common::breakpoint::breakpoint!("import.after_batch_commit");
+        }
         let now = vault.utc_now_ms()?;
         // Doc mới có khóa ngoại vòng giữa phiên bản, revision, tip và đầu.
         tx.pragma_update(None, "defer_foreign_keys", true)?;
@@ -198,6 +204,7 @@ pub fn vault_import_with_cancel(
                 codecs,
                 &|id, namespace| proof.copy_id(id, namespace),
             )?;
+            plan.check_copy_blocks()?;
             // Kiểm lại ngay tại biên ghi. Lô đã bền không được tự xung đột khi tiếp tục.
             for (name, records) in &source.module_records {
                 let codec = codecs

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** số `chapters` của mục tiêu theo kỳ ([P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md)), lệnh mốc ([P-B88](P-B88-lenh-xac-nhan-moc-tien-do.md)).
 - **Bản sửa của** Hợp đồng của P-M29, câu «lấy lần xác nhận `draft_done` chưa thu hồi sớm nhất rơi vào kỳ». Chủ dự án đồng ý 23/12 09:08.
 
-- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thường · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -57,16 +57,24 @@ MHT-04. Hàng do `confirm_progress` ghi; kho 500 Chương, mỗi Chương tới 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Truy vấn, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Truy vấn, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Sáu ca của Bảng ca đạt; ca 1, 2 đỏ trước khi sửa. Ca 1–4 ghi mốc qua `confirm_progress`, `revoke_progress`, không chèn hàng tay.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Sáu ca của Bảng ca đạt; ca 1, 2 đỏ trước khi sửa. Ca 1–4 ghi mốc qua `confirm_progress`, `revoke_progress`, không chèn hàng tay.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #632, duyệt Đạt vòng 1, CI 5/5, gộp `867e93a` 23/12; ca thử thiếu `progress_id` sau khi gộp cùng #629, sửa ở #652)
 
 ## Không làm
 
 Đếm theo Đã biên tập, Đã đăng; đổi cách N2 ghi mốc; giao diện.
 
 ## Bàn giao
+
+- Đã đọc 12/12 mục bước + 4/4 mục phiếu, 1/1 mục Rust. Đọc thêm phần dựng kho, chữ ký và kiểm tra đầu vào N2 trong tests.rs, goal_tests.rs, progress.rs, storage/mod.rs, ID mẫu workspace.sql để gọi đúng lệnh thật. Tra SO_HUU.toml, danh mục mã, khung Bàn giao, mẫu PR và phần chạy kiểm trong setup_env.sh, quick_check.py, kiem.yml để đối chiếu phạm vi và lệnh.
+- Đã xong ở 0690de3e. M8 lần ngược từ mốc còn hiệu lực theo ngữ cảnh, Chương và ngôn ngữ rồi lọc đầu chuỗi theo kỳ. Thu hồi thật ngắt chuỗi. Giữ cách gộp ngôn ngữ và múi giờ lúc đọc. Không đổi N2 hay dữ liệu lưu.
+- Kiểm trên mã cũ 27d0f575, ca 1 và 2 đỏ vì chỉ tuần cuối được tính, ca 3–6 hồi quy xanh. Sau sửa đạt 34/34 ca mục tiêu. Thử riêng SQL trên 500 Chương × 20 lần xác nhận lại, kỳ đầu 500, kỳ sau 0. Cargo fmt, clippy, test (1.833 đạt, 4 bỏ qua), kiem_tra.py, kiem_hop_dong.py, mọi check_*.py và pnpm check, lint, format:check đạt. Dùng công cụ và thư viện tạm vì máy thiếu sudo.
+- Còn mở — xem CI trên PR #632.
+- Tiêu hao — 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án:** đã trả lời trên PR 23/12 10:06: vòng không xác định được đầu thì không đếm, giữ nguyên các hàng; đồng hồ chạy lùi mà vẫn có đầu chuỗi thì đếm theo đầu chuỗi. Hai ca thử cho hai trường hợp này để phiếu dọn dẹp. Câu gốc: nếu đồng hồ quay lại đúng mili giây cũ tạo vòng A → B → A, có cần quy ước chọn đầu chuỗi không? Hiện truy vấn dừng khi gặp lại cùng mốc, không đếm vòng không có đầu. Các lượt liền nhau cùng mili giây được gộp.

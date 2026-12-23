@@ -94,7 +94,8 @@
         "start",
         "end",
         "start_index",
-        "end_index"
+        "end_index",
+        "conflicting"
       ],
       "additionalProperties": false,
       "properties": {
@@ -136,6 +137,10 @@
               "type": "null"
             }
           ]
+        },
+        "conflicting": {
+          "type": "boolean",
+          "description": "Có đơn vị mà state_at trả conflict và bản ghi phủ chắc chắn đơn vị đó với giá trị khác null"
         }
       }
     },

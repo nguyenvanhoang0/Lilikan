@@ -1,7 +1,6 @@
 <!-- Sinh từ bang/A0-Trang-tong.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Trang tổng
-L
 LILIKAN›
 ## Công cụ và kiểm tra
 Phạm vi

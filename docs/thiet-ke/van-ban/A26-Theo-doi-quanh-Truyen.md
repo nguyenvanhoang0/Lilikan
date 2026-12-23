@@ -15,7 +15,7 @@ Cần xử lý
 Ý tưởng
 Tiến độ
 Tình huống
-L
+(logo)
 ## Thư viện
 Viết tiếp: Mùa gió chướng › Chương 12 · Cầu Bến Gió · sửa 11:42
 Truyện 7
@@ -159,7 +159,7 @@ Theo 09 M1, M8, M10, L3 §3–7, A3 F04, F10, F25. Thêm công cụ và ⋯ tài
 Soạn thảo · Mùa gió chướng › Quyển 2 › Chương 12
 #### Công cụ quanh vùng viết
 Tình huống
-L
+(logo)
 Cầu Bến Gió
 Hành trình viết
 ＋
@@ -290,8 +290,8 @@ Theo 17 §6.1, N2. Cùng nút ở Kiểm tra và Wiki × Timeline.
 Soạn thảo · Mùa gió chướng
 #### Đưa việc về Cần xử lý
 Tình huống
-LKiểm tra · Mùa gió chướng — Lilikan
-L
+(logo)Kiểm tra · Mùa gió chướng — Lilikan
+(logo)
 Mùa gió chướng › Kiểm tra
 ### Kiểm tra
 Mỗi phát hiện có nút Vào Cần xử lý. Bấm lần nữa thành Mở việc: mở hàng đã có, không tạo việc trùng.

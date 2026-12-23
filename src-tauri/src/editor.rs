@@ -2,10 +2,13 @@
 //! để mã quyền không đi qua IPC.
 
 use lilikan_core::{
-    common::{error::AppError, id::OpId},
-    foundation::n3_editor::{
-        self, DocTarget, EdDocOpenReq, EdDocOpenRes, EdDocRenameReq, EdDocRenameRes,
-        EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, EdResumeSetRes, SaveKind,
+    common::{clock::SystemClock, error::AppError, id::OpId},
+    foundation::{
+        n1_vault::backup::Backup,
+        n3_editor::{
+            self, DocTarget, EdDocOpenReq, EdDocOpenRes, EdDocRenameReq, EdDocRenameRes,
+            EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, EdResumeSetRes, SaveKind,
+        },
     },
     modules::m04_tl::TimelineAnchorSave,
 };
@@ -135,7 +138,8 @@ pub(crate) fn ed_doc_save(
         .map(|grant| grant.token)
         .ok_or_else(|| AppError::new("conflict.edit_rights"))?;
     let op_id = req.op_id;
-    let res = session.editor.ed_doc_save_with_hooks(
+    let session_end = matches!(req.save_kind, EditorSaveKind::SessionEnd);
+    let saved = session.editor.ed_doc_save_with_hooks(
         n3_editor::EdDocSaveReq {
             op_id,
             target: req.target,
@@ -146,7 +150,19 @@ pub(crate) fn ed_doc_save(
             content: req.content,
         },
         &[&TimelineAnchorSave],
-    )?;
+    );
+    let written = session_end
+        || saved
+            .as_ref()
+            .is_ok_and(|res| res.revision_id != req.expected_rev);
+    let clock = SystemClock::default();
+    // Vòng tự lưu có thể đã ghi hết trước khi rời trang, khi đó không có lượt `session_end` nào. Vì vậy
+    // nhớ mọi lượt đã ghi bền; giao diện chỉ báo rời Studio sau khi lượt chốt thành công (P-B61).
+    let res = Backup::new(&session.vault, &clock).after_save(saved, || {
+        if written {
+            session.automatic.note_saved(req.target);
+        }
+    })?;
     // Chỉ lần lưu tạo revision mới là hoạt động có ích; lưu trả lại `expected_rev` (nội dung tương
     // đương) hay gửi lại cùng `op_id` (MHT-06, nhật ký tự lọc) không phải thao tác mới. Quãng và
     // dòng đếm đến từ dấu thao tác (`cfg_activity_mark`, P-B14), không suy từ lần lưu.

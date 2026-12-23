@@ -272,7 +272,7 @@ def rel_relations_of(db, context_id, profile_id):
 
 def rel_relation_get(db, context_id, ids):
     ctx, out, missing = B(context_id), [], []
-    for i in ids:
+    for i in dict.fromkeys(ids):  # ID trùng trả một lần, giữ thứ tự gặp đầu
         r = db.execute('SELECT r.type_id, t.builtin_code, r.source_id, r.target_id, t.directed, r.variant, o.lifecycle '
                        'FROM rel_relations r JOIN rel_types t ON t.type_id = r.type_id JOIN objects o ON o.object_id = r.relation_id '
                        "WHERE r.context_id = ? AND r.relation_id = ? AND o.lifecycle <> 'purged_stub'", (ctx, B(i))).fetchone()
@@ -334,6 +334,13 @@ def _moc_tai(units, facts, i):
             'reason': ly_do if status == 'undetermined' else None, 'fact_ids': ids}
 
 
+def _moc_phu_chac(units, f, i):
+    s, e, em = f['start_index'], f['end_index'], f['end']['mode']
+    if s is None or s > i or i > units[-1]['index'] or (e and i >= e) or f['value'] is None:
+        return False
+    return e is not None or em == 'ongoing' or (em == 'unknown' and s == i)
+
+
 def moc_state_at(db, context_id, profile_id, attribute_code, chapter_id, scene_id, phase):
     units = tl_narrative_units(db, context_id, None, None)
     i = _moc_chi_so(units, 'scene' if scene_id else 'chapter', chapter_id, scene_id) + {'before': -1, 'during': 0, 'after': 1}[phase]
@@ -344,7 +351,13 @@ def moc_fact_history(db, context_id, profile_id, attribute_code):
     units = tl_narrative_units(db, context_id, None, None)
     ds = _moc_ban_ghi(db, units, context_id, wiki_resolve(db, profile_id), attribute_code)
     ds.sort(key=lambda f: (f['attribute_code'], 0 if f['start']['mode'] == 'unknown' else 1 if f['start_index'] else 2, f['start_index'] or 0, f['fact_id']))
-    return [{k: v for k, v in f.items() if k != 'profile_id'} for f in ds]
+    xung_dot = set()
+    for u in units:
+        for ma in {f['attribute_code'] for f in ds}:
+            chac = [f for f in ds if f['attribute_code'] == ma and _moc_phu_chac(units, f, u['index'])]
+            if any(f['value'] != chac[0]['value'] for f in chac):
+                xung_dot.update(f['fact_id'] for f in chac)
+    return [{k: v for k, v in f.items() if k != 'profile_id'} | {'conflicting': f['fact_id'] in xung_dot} for f in ds]
 
 
 def moc_states_query(db, context_id, attribute_code, value, from_chapter_id, from_scene_id, to_chapter_id, to_scene_id, mode):

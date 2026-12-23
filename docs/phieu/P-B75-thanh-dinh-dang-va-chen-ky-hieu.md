@@ -15,10 +15,10 @@
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 343–344 | 343–344 | 87 |
 | 2 | `docs/hien-hanh/Lilikan-03-Yeu-cau-soan-thao-va-nghiem-thu.md` | dòng 39–39 | 39–39 | 111 |
-| 3 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 312–322 | 312–322 | 21 |
-| 4 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 342–343 | 342–343 | 9 |
-| 5 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 1902–1911 | 1902–1911 | 163 |
-| 6 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 3855–3881 | 3855–3881 | 743 |
+| 3 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 310–320 | 310–320 | 21 |
+| 4 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 340–341 | 340–341 | 9 |
+| 5 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 1897–1906 | 1897–1906 | 163 |
+| 6 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 3850–3876 | 3850–3876 | 743 |
 | 7 | `app/src/lib/editor/create-editor.ts` | dòng 45–63 | 45–63 | 105 |
 | 8 | `app/src/lib/editor/create-editor.ts` | dòng 250–321 | 250–321 | 229 |
 | 9 | `app/src/lib/editor/DocEditor.svelte` | toàn tệp | 1–149 | 468 |
@@ -108,5 +108,5 @@ Mở rộng lược đồ lưu; thanh nổi khi bôi chữ; bộ định dạng 
 - 12 ca mới, `playwright test -g "P-B75"`: 10 ca đỏ trên mã trước khi sửa (8 ca vùng chọn, 2 ca bộ gõ), 2 ca hồi quy (con trỏ không bôi chữ, phím bộ gõ trong menu mở bằng phím). Ca Doc chỉ đọc đổi chuỗi thay vì `main` đã đổi bộ lệnh mẫu.
 
 - **Ca «partly bold» đỏ trên CI:** do ca thử. Home về đầu tài liệu trong 200 ms sau khi có focus thì ProseMirror trả con trỏ về chỗ cũ (`DOMObserver.flush`): đo 191 ms thì kẹt ở 9, từ 207 ms thì đúng; ép mốc focus thì đỏ 6/6. Ca giữ phím Home, chờ qua khoảng đó.
-- **Bước kế:** duyệt vòng 2. #607, #608 cũng sửa `StudioPage.svelte`; bên gộp sau lấy `main`.
-- **Tiêu hao:** 3 phiên; không đọc được % hạn mức.
+- **Bước kế:** duyệt vòng 2. Đã lấy `main` ngày 24/12 (có #607, #608); số dòng A0 ở Mục lục đọc theo #708, mã không đổi.
+- **Tiêu hao:** 4 phiên; không đọc được % hạn mức.
