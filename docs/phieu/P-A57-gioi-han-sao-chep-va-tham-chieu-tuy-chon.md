@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M36](P-M36-codec-goi-tien-do-dang-ky.md) (#546, hai ca `probe_copy_ready`, `probe_copy_chain`), mọi codec nạp gói có bản ghi con.
 - **Bản sửa của** Không có. Tách từ #546 theo Quyết định TL 22/12 21:00, đề xuất ở [#592](https://github.com/nguyenvanhoang0/Lilikan/issues/592). Chủ dự án cho viết phiếu 22/12 21:55.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md), [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A55](P-A55-so-khop-truoc-nhap-va-id-nguon-khi-sao-chep.md), [P-A56](P-A56-kiem-neo-nguon-va-giu-ban-kho-cho-codec.md) đã gộp); **Mở khóa** [P-M36](P-M36-codec-goi-tien-do-dang-ky.md)
 
 ## Mục lục đọc
