@@ -75,3 +75,5 @@ MHT-02 (không áp dụng trực tiếp; CI của repo).
 Sửa các ca chập chờn (P-B52); tách job Linux; đổi quy tắc chạy lại và chữ «5/5» trong tài liệu (TL sửa khi đóng phiếu, vì CI thành sáu job); bật bảo vệ nhánh.
 
 ## Bàn giao
+
+Kiểm PR tài liệu khi dùng cổng chung của #644.
