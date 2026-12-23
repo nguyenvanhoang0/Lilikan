@@ -345,7 +345,7 @@ Bộ công cụ = một cách viết + các gói xếp lớp + phần tự chỉ
 | Wiki | **Quan hệ trực tiếp, gia phả** (đổi từ “Quan hệ, cảm xúc theo mốc”, chuyển từ Nâng cao xuống Cơ bản) | Cơ bản | A18 Cơ bản |
 | Wiki | **Quan hệ nâng cao** (mới): góc nhìn, ai biết, P2, toàn cảnh, sư môn, cây chỉ huy suy ra, mục tiêu, cam kết, trung thành, luật suy ra và kiểm tra | Nâng cao | A18 Nâng cao |
 | Wiki | **Nơi chốn: cai quản, đường đi** (mới) | Nâng cao | A18 §4.4 |
-| Wiki | **Hệ cấp bậc, cây kỹ năng, chỉ số** (đổi từ “Chỉ số, cấp bậc, vật phẩm”) | Nâng cao | A18 §4.5 |
+| Wiki | **Hệ cấp bậc, cây kỹ năng, chỉ số** (đổi từ “Chỉ số, cấp bậc, vật phẩm”) | Cơ bản cho thang bậc lớn, nhiều hệ độc lập và cây kỹ năng tổng; bậc con, tên gọi theo bối cảnh, luật nối hai hệ, xem từng nhánh thuộc Quan hệ nâng cao (`wiki.relx`). Trước 23/12 ghi Nâng cao, lệch với 09 WIKI-13; chủ dự án chốt 23/12 09:47 | A18 §4.5 |
 | Timeline | **Lịch hư cấu** (mới) | Cơ bản | A16 Cơ bản |
 | Timeline | **Nhiều lịch, sự kiện lặp** (mới) | Nâng cao | A16 Nâng cao |
 | Timeline | **Thời gian đặc biệt** (mới) | Nâng cao | A17 |
