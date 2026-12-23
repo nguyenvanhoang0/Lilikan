@@ -42,6 +42,7 @@ pub(super) struct ImportRows<'a> {
 }
 
 pub(super) struct Reconciliation<'a> {
+    archive_children: BTreeMap<Uuid, Vec<Uuid>>,
     copy_blocks: BTreeSet<(Parent, &'static str)>,
     decisions: BTreeMap<RecordKey<'a>, ImportDecision>,
     copies: BTreeMap<RecordKey<'a>, Uuid>,
@@ -154,6 +155,7 @@ impl<'a> Reconciliation<'a> {
             .map(|(&key, _)| (key, copied_id(&namespaces, key, copy_id)))
             .collect();
         let mut plan = Self {
+            archive_children: copies::archive_children(records),
             copy_blocks,
             decisions: typed_decisions,
             copies,
@@ -284,20 +286,14 @@ impl<'a> Reconciliation<'a> {
                 .or_default()
                 .push((OBJECTS, doc));
         }
+        // Gốc kéo cả nhóm. Mục không có UUID riêng, không dùng ID lượt làm ID đối tượng.
+        for (&root, members) in &self.archive_children {
+            children
+                .entry((OBJECTS, root))
+                .or_default()
+                .extend(members.iter().map(|&id| (OBJECTS, id)));
+        }
         for record in records {
-            // Mục không có UUID riêng. Chép gốc kéo cả lượt và từng con, không đi ngược từ con.
-            if record["kind"] == "archive_op_item" {
-                if record["item_role"] == "child"
-                    && let (Some(op), Some(member)) =
-                        (uuid(record, "op_id"), uuid(record, "object_id"))
-                {
-                    children
-                        .entry(("archive_op", op))
-                        .or_default()
-                        .push((OBJECTS, member));
-                }
-                continue;
-            }
             let Some(child) = record_key(record, &self.ledger_kinds, &self.child_parents) else {
                 continue;
             };
@@ -383,25 +379,6 @@ impl<'a> Reconciliation<'a> {
 
     pub(super) fn copies_object(&self, id: Uuid) -> bool {
         self.copies.contains_key(&(OBJECTS, id))
-    }
-
-    // Kiểm sau khi đã mở rộng hết tập chép, kể cả con nhận quyết định gián tiếp.
-    pub(super) fn missing_archive_root(&self, rows: &[Value]) -> Option<Uuid> {
-        if self.copies.is_empty() {
-            return None;
-        }
-        let roots: BTreeMap<_, _> = rows
-            .iter()
-            .filter(|r| r["kind"] == "archive_op")
-            .filter_map(|r| Some((uuid(r, "op_id")?, uuid(r, "root_object_id")?)))
-            .collect();
-        rows.iter()
-            .filter(|r| r["kind"] == "archive_op_item" && r["item_role"] == "child")
-            .find_map(|r| {
-                let root = *roots.get(&uuid(r, "op_id")?)?;
-                (self.copies_object(uuid(r, "object_id")?) && !self.copies_object(root))
-                    .then_some(root)
-            })
     }
 
     pub(super) fn previously_had_module(&self, record: &Value) -> bool {

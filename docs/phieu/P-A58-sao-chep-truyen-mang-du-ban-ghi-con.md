@@ -13,12 +13,12 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 248–307 | 248–307 | 202 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 816–929 | 816–929 | 370 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 281–342 | 281–342 | 209 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 916–1029 | 916–1029 | 370 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/import/records.rs` | dòng 58–152 | 58–152 | 282 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/package/reader/identity.rs` | dòng 38–78 | 38–78 | 112 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/package/reader/references.rs` | dòng 243–315 | 243–315 | 223 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 176–263 | 176–263 | 292 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 179–267 | 179–267 | 285 |
 
 ## Mục tiêu
 
@@ -75,7 +75,7 @@ Hậu quả của dòng `archive_op`: sau khi chép, sao lưu **cả hai Truyệ
 | 6 | Hai lượt `kit_apply`, lượt sau trỏ lượt trước | chuỗi của bản sao không trỏ về bản gốc |
 | 7 | Doc dùng bộ quy ước chữ của Thư viện; của Truyện | dùng chung bộ Thư viện; bản sao có bộ riêng |
 | 8 | Chỉ chép một Chương có mốc Tiến độ | mốc đi theo Chương mới, cùng ngữ cảnh |
-| 9 | Chỉ chép một Chương là `child` của lượt Lưu trữ Quyển | `conflict.state`, đếm mọi bảng nghiệp vụ không đổi |
+| 9 | Chỉ chép một Chương là `child` của lượt Lưu trữ Quyển | `conflict.state`, mọi bảng nghiệp vụ không đổi. Xem trước nêu ID con và ID Quyển trong danh sách P-A57 |
 | 10 | Ngắt sau lô lõi rồi chạy lại cùng `job_id` | cùng ID, mỗi bản ghi một bản chép |
 | 11 | Nhập vào kho chưa có Truyện gốc, chọn Sao chép | đủ bản ghi, đúng tham chiếu |
 | 12 | Giữ bản kho; Lấy bản gói; nhập lần đầu; phục hồi, trên gói của ca 5 | như trước phiếu (hồi quy) |
@@ -103,7 +103,7 @@ Hậu quả của dòng `archive_op`: sau khi chép, sao lưu **cả hai Truyệ
 - [x] Ca đỏ theo Bảng ca
 - [x] Quy tắc cha cho từng loại, bộ thử canh loại mới
 - [x] Nhóm Lưu trữ của bản sao và ca 9
-- [ ] Sau khi P-A57 gộp, tích hợp xem trước và thử ca 9
+- [x] Sau khi P-A57 gộp, tích hợp xem trước và thử ca 9
 - [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
