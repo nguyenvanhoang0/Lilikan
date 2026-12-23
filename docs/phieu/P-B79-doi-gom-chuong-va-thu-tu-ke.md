@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Quyển, trang Truyện
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): nhãn Chương cần bản đã lưu. Sửa 23/12 (TL) theo mô phỏng #656, chủ dự án đồng ý 14:01: cỡ hộp 560 px, sáu nhãn và hai nhãn đăng, Hoàn tác nhãn, chỗ đứng khi Gom, cách đánh số. Sửa 23/12 (TL) theo mô phỏng [#678](https://github.com/nguyenvanhoang0/Lilikan/pull/678), chủ dự án đồng ý 19:04: số Chương khi dời ra ngoài Quyển, «+ Quyển mới…» ở cả hộp Dời, ca `no_match`, dữ liệu mẫu cho Hoàn tác nhãn.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #678 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #678 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
