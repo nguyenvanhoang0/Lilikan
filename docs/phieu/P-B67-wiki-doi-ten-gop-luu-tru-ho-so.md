@@ -19,7 +19,7 @@
 | 4 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | 10 · Bảng tương tác | 358–373 | 371 |
 | 5 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | 11 · Ca kiểm và phần còn chờ chốt | 374–408 | 833 |
 | 6 | `docs/thiet-ke/bang/A20-Luu-tru-xoa-khoi-phuc.dc.html` | dòng 763–842 | 763–842 | 1.842 |
-| 7 | `app/src/lib/ui/overlay/Dialog.svelte` | dòng 12–49 | 12–49 | 150 |
+| 7 | `app/src/lib/ui/overlay/Dialog.svelte` | dòng 12–49 | 12–49 | 162 |
 | 8 | `app/src/lib/ui/overlay/Dialog.svelte` | dòng 130–160 | 130–160 | 79 |
 | 9 | `app/src/lib/shell/view-state.ts` | dòng 1–19 | 1–19 | 60 |
 
