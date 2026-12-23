@@ -317,6 +317,44 @@ test("confirming in the guide finishes the item", async ({ page }) => {
   await expect(count(page)).toHaveText("5 việc");
 });
 
+for (const [title, action, confirm] of [
+  [TWINS, "So hồ sơ", "Xác nhận đã rà"],
+  [MARK, "Xem mâu thuẫn", "Xác nhận đã rà"],
+  ["Cảnh đợi đò chưa có giờ kết thúc", "Gắn thời gian", "Xác nhận đã gắn"],
+]) {
+  test(`double-clicking to finish "${title}" touches nothing else`, async ({
+    page,
+  }) => {
+    await open(page);
+    const before = await titles(page);
+    const next = before[before.indexOf(title) + 1];
+    await button(row(page, title), action).click();
+    await button(guide(page), confirm).dblclick();
+    await expect(count(page)).toHaveText("5 việc");
+    expect(await titles(page)).toEqual(before.filter((item) => item !== title));
+    // Lần bấm thứ hai rơi vào hàng vừa trôi lên: không mở gì và không lấy mất focus.
+    await expect(guide(page)).toHaveCount(0);
+    await expect(dialog(page)).toHaveCount(0);
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await expect(row(page, next).locator("[data-follow] button")).toBeFocused();
+    // Cú bấm mới vẫn chạy.
+    await row(page, before.at(-1)).locator("[data-follow] button").click();
+    await expect(guide(page)).toHaveCount(1);
+  });
+}
+
+test("double-clicking back in the guide keeps focus on its row", async ({
+  page,
+}) => {
+  await open(page);
+  const follow = button(row(page, TWINS), "So hồ sơ");
+  await follow.click();
+  await button(guide(page), "Quay lại").dblclick();
+  await expect(guide(page)).toHaveCount(0);
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(follow).toBeFocused();
+});
+
 test("finishing the last item says nothing is left", async ({ page }) => {
   await open(page);
   for (const title of await titles(page))
@@ -355,6 +393,109 @@ test("adds a finding once, then opens the item it made", async ({ page }) => {
   await expect(heading(page)).toHaveText("Kiểm tra");
   await finding(NEW_MARK).click();
   await expect(count(page)).toHaveText("7 việc");
+});
+
+test("the requested item is opened once, then the filter is kept", async ({
+  page,
+}) => {
+  await open(page, "", "review-source");
+  await button(
+    page.getByRole("listitem").filter({ hasText: TWINS }),
+    "Mở việc",
+  ).click();
+  await expect(guide(page)).toHaveCount(1);
+  await expect(button(row(page, TWINS), "So hồ sơ")).toBeFocused();
+  await expect(page).toHaveURL(/#\/p\/review-queue$/);
+
+  await choose(page, "Nguồn", "Timeline");
+  await expect(count(page)).toHaveText("1 việc");
+  await page.evaluate(() => (location.hash = "#/library"));
+  await expect(frame(page)).toHaveCount(0);
+  await page.goBack();
+  await expect(count(page)).toHaveText("1 việc");
+  await expect(guide(page)).toHaveCount(0);
+
+  // Nút «Về …» vẫn dẫn về nơi đã mở; mở lại đúng việc đó thì lại đưa tới.
+  await button(page, "Về Mùa gió chướng").click();
+  await expect(heading(page)).toHaveText("Kiểm tra");
+  await button(
+    page.getByRole("listitem").filter({ hasText: TWINS }),
+    "Mở việc",
+  ).click();
+  await expect(count(page)).toHaveText("6 việc");
+  await expect(guide(page)).toHaveCount(1);
+});
+
+test("undoing an add from the queue moves focus on", async ({ page }) => {
+  const addAndOpen = async (query) => {
+    await open(page, query, "review-source");
+    const finding = page
+      .getByRole("listitem")
+      .filter({ hasText: NEW_MARK })
+      .getByRole("button");
+    await finding.click();
+    await finding.click();
+    await expect(button(row(page, NEW_MARK), "Xem mâu thuẫn")).toBeFocused();
+  };
+  await addAndOpen("");
+  await undo(page);
+  await expect(row(page, NEW_MARK)).toHaveCount(0);
+  await expect(count(page)).toHaveText("6 việc");
+  // Việc vừa gỡ ở cuối danh sách: focus sang hàng cuối còn lại.
+  await expect(rows(page).last().locator("[data-follow] button")).toBeFocused();
+
+  // Không còn hàng nào thì về tiêu đề.
+  await addAndOpen("?state=first");
+  await undo(page);
+  await expect(rows(page)).toHaveCount(0);
+  await expect(heading(page)).toBeFocused();
+});
+
+test("an empty queue ignores the filter kept from another situation", async ({
+  page,
+}) => {
+  await open(page);
+  await choose(page, "Tình trạng", "Nguồn đã đổi");
+  await expect(rows(page)).toHaveCount(1);
+  await page.evaluate(() => (location.hash = "#/p/review-queue?state=first"));
+  await expect(page.getByText("Không còn việc nào cần xử lý.")).toBeVisible();
+  await expect(button(page, "Bỏ lọc")).toHaveCount(0);
+  await page.goBack();
+  await expect(rows(page)).toHaveCount(1);
+  await expect(row(page, STALE)).toBeVisible();
+});
+
+test("says how many findings a disabled tool hides", async ({ page }) => {
+  const hidden = page.getByText(/phát hiện đang ẩn/);
+  await open(page, "?state=off", "review-source");
+  await expect(hidden).toHaveText(
+    "1 phát hiện đang ẩn vì công cụ của chúng đang tắt.",
+  );
+  await expect(
+    page.getByRole("list", { name: "Phát hiện" }).locator("li"),
+  ).toHaveCount(2);
+  await open(page, "", "review-source");
+  await expect(hidden).toHaveCount(0);
+});
+
+test("findings are separate cards and an added one stands out", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, "", "review-source");
+  const cards = page.getByRole("list", { name: "Phát hiện" }).locator("li");
+  const [first, second] = [
+    await cards.nth(0).boundingBox(),
+    await cards.nth(1).boundingBox(),
+  ];
+  expect(first.width).toBe(760);
+  expect(second.y - first.y - first.height).toBeCloseTo(8, 1);
+  const border = (index) =>
+    cards.nth(index).evaluate((node) => getComputedStyle(node).borderTopColor);
+  const plain = await border(1);
+  expect(await border(0)).not.toBe(plain);
+  await cards.nth(1).getByRole("button").click();
+  await expect.poll(() => border(1)).toBe(await border(0));
 });
 
 test("opening a finished item shows it under its own state", async ({

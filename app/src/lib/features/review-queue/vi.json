@@ -50,6 +50,7 @@
   "review_queue.source_view.add": "Vào Cần xử lý",
   "review_queue.source_view.crumb": "{story} › Kiểm tra",
   "review_queue.source_view.detail": "{source} · {subject}",
+  "review_queue.source_view.hidden": "{count} phát hiện đang ẩn vì công cụ của chúng đang tắt.",
   "review_queue.source_view.list": "Phát hiện",
   "review_queue.source_view.note": "Mỗi phát hiện có nút Vào Cần xử lý. Bấm lần nữa thành Mở việc: mở hàng đã có, không tạo việc trùng.",
   "review_queue.source_view.open": "Mở việc",

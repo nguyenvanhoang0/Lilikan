@@ -7,12 +7,15 @@
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import Band from "./Band.svelte";
   import { findExisting, type ReviewFinding, type ReviewItem } from "./queue";
 
   interface Props {
     story: string;
     findings: readonly ReviewFinding[];
     items: readonly ReviewItem[];
+    // Số phát hiện không hiện vì công cụ của chúng đang tắt.
+    hiddenCount: number;
     situation: ViewState;
     onadd: (finding: ReviewFinding) => void;
     onremove: (finding: ReviewFinding) => void;
@@ -24,6 +27,7 @@
     story,
     findings,
     items,
+    hiddenCount,
     situation,
     onadd,
     onremove,
@@ -53,10 +57,15 @@
   {#if situation === "loading"}
     <LoadingState />
   {:else if !unread}
+    {#if hiddenCount > 0}
+      <Band tone="info">
+        {t("review_queue.source_view.hidden", { count: hiddenCount })}
+      </Band>
+    {/if}
     <ul aria-label={t("review_queue.source_view.list")}>
       {#each findings as finding (`${finding.source_part}/${finding.dedupe_key}`)}
         {@const existing = findExisting(items, finding)}
-        <li>
+        <li class:added={existing !== undefined}>
           <span class="name">
             <b>{finding.title}</b>
             <small>
@@ -109,10 +118,14 @@
     line-height: 1.2;
   }
 
+  /* `.fl3`, `.fr3` của A26: thẻ rời cách nhau 8 px, danh sách rộng nhất 760 px. */
   ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    max-inline-size: 760px;
     margin: 0;
     padding: 0;
-    border-block-start: var(--border-width) solid var(--color-line);
     list-style: none;
   }
 
@@ -120,9 +133,14 @@
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    min-block-size: calc(var(--space-7) + var(--space-1));
-    padding: var(--space-1) var(--space-3);
-    border-block-end: var(--border-width) solid var(--color-line);
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: var(--color-paper);
+  }
+
+  .added {
+    border-color: var(--color-accent);
   }
 
   .name {

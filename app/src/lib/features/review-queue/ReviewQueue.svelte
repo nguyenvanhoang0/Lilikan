@@ -1,6 +1,6 @@
 <!-- Danh sách Cần xử lý của một Truyện (phiếu P-B81; A26 mục 1). -->
 <script lang="ts">
-  import { onMount, tick, untrack } from "svelte";
+  import { tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import { showToast } from "../../shell/toast";
   import type { ViewState } from "../../shell/view-state";
@@ -10,6 +10,7 @@
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import Pagination from "../../ui/basic/Pagination.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
+  import Band from "./Band.svelte";
   import {
     DEFAULT_FILTER,
     DEFAULT_PAGE_SIZE,
@@ -23,7 +24,7 @@
     type ReviewSource,
     type ReviewState,
   } from "./queue";
-  import { queueState } from "./queue-state";
+  import { queueState, type QueueView } from "./queue-state";
   import RelinkDialog from "./RelinkDialog.svelte";
   import ReviewRow from "./ReviewRow.svelte";
 
@@ -35,6 +36,8 @@
     situation: ViewState;
     // Việc cần đưa tới ngay khi mở màn, từ nút «Mở việc».
     focusId: string | null;
+    // Đã đưa tới việc đó: nơi gọi bỏ yêu cầu để quay lại màn không áp lại lần nữa.
+    onfocused: () => void;
     onstate: (id: string, state: ReviewState) => void;
     onrelink: (id: string, paragraphId: string) => RelinkResult;
     // Tác giả bấm nút làm tiếp của một việc.
@@ -50,6 +53,7 @@
     hiddenSources,
     situation,
     focusId,
+    onfocused,
     onstate,
     onrelink,
     onfollow,
@@ -70,15 +74,12 @@
     ).length,
   );
 
-  // `no_match` mở với bộ lọc không việc nào khớp; bộ lọc đó không được nhớ lại.
-  const remembered = untrack(() => situation !== "no_match");
-  let view = $state(
-    untrack(() =>
-      remembered
-        ? { ...queueState.view }
-        : { ...DEFAULT_FILTER, source: "xc" as const, page: 1 },
-    ),
+  // `no_match` mở với bộ lọc không việc nào khớp, `first` với bộ lọc mặc định; hai tình huống này không đọc và
+  // không ghi bộ lọc đã nhớ.
+  const remembered = untrack(
+    () => situation !== "no_match" && situation !== "first",
   );
+  let view = $state(untrack(startingView));
   let currentId = $state<string | null>(null);
   let relinkId = $state<string | null>(null);
   let root: HTMLDivElement;
@@ -114,6 +115,25 @@
     if (remembered) queueState.view = $state.snapshot(view);
   });
 
+  function startingView(): QueueView {
+    if (remembered) return { ...queueState.view };
+    const source = situation === "no_match" ? "xc" : DEFAULT_FILTER.source;
+    return { ...DEFAULT_FILTER, source, page: 1 };
+  }
+
+  // Bấm nhanh hai lần: lần đầu làm hàng dời chỗ thì lần sau rơi vào thứ khác vừa trôi tới dưới con trỏ. Bỏ lần
+  // sau, cả việc nó lấy mất focus khi rơi vào chỗ trống.
+  let moved = false;
+
+  function guardRepeatedPress(event: MouseEvent) {
+    if (event.detail <= 1) {
+      if (event.type === "mousedown") moved = false;
+    } else if (moved) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+
   function filterBy(change: Partial<ReviewFilter>) {
     Object.assign(view, change, { page: 1 });
     currentId = null;
@@ -131,6 +151,7 @@
   }
 
   async function clearFilter() {
+    moved = true;
     filterBy(DEFAULT_FILTER);
     // Nút «Bỏ lọc» biến mất theo bộ lọc.
     await tick();
@@ -144,6 +165,7 @@
   }
 
   function follow(item: ReviewItem) {
+    moved = true;
     onfollow(item);
     if (item.relink && item.state === "open") {
       currentId = null;
@@ -154,6 +176,7 @@
   }
 
   async function leaveGuide(item: ReviewItem) {
+    moved = true;
     currentId = null;
     await tick();
     followButton(item.item_id)?.focus();
@@ -198,6 +221,7 @@
   ) {
     const previous = item.state;
     const index = visible.indexOf(item);
+    moved = true;
     currentId = null;
     onstate(item.item_id, state);
     await focusRow(item.item_id, index);
@@ -228,8 +252,25 @@
     announceWithUndo(saved, id, "open", relinkIndex);
   }
 
-  onMount(() => {
-    const item = shown.find(({ item_id }) => item_id === focusId);
+  // Việc bị gỡ hẳn từ nơi khác, như Hoàn tác lần thêm ở thông báo: không còn gì giữ focus thì sang hàng thế chỗ.
+  let lastVisible: readonly ReviewItem[] = [];
+
+  $effect(() => {
+    const removed = lastVisible.findIndex(
+      ({ item_id }) => !items.some((item) => item.item_id === item_id),
+    );
+    const id = lastVisible[removed]?.item_id;
+    lastVisible = visible;
+    if (id === undefined) return;
+    void tick().then(() => {
+      const { activeElement, body } = root.ownerDocument;
+      if (activeElement === null || activeElement === body)
+        void focusRow(id, removed);
+    });
+  });
+
+  function openRequested(id: string) {
+    const item = shown.find(({ item_id }) => item_id === id);
     if (!item) return;
     const filter: ReviewFilter = { source: "", state: item.state };
     const index = filterItems(shown, filter).indexOf(item);
@@ -237,8 +278,22 @@
     view.page = Math.floor(index / DEFAULT_PAGE_SIZE) + 1;
     if (!item.relink) currentId = item.item_id;
     void tick().then(() => followButton(item.item_id)?.focus());
+  }
+
+  $effect(() => {
+    if (focusId === null) return;
+    const id = focusId;
+    untrack(() => {
+      openRequested(id);
+      onfocused();
+    });
   });
 </script>
+
+<svelte:window
+  onmousedowncapture={guardRepeatedPress}
+  onclickcapture={guardRepeatedPress}
+/>
 
 <div class="queue" bind:this={root}>
   <header>
@@ -257,12 +312,12 @@
     <LoadingState />
   {:else if !unread}
     {#if hiddenSources.length > 0}
-      <div class="off" role="status">
+      <Band tone="info">
         <p>{t("review_queue.off.text")}</p>
         {#if hiddenCount > 0}
           <p>{t("review_queue.off.hidden", { count: hiddenCount })}</p>
         {/if}
-      </div>
+      </Band>
     {/if}
     <div class="filters">
       <Dropdown
@@ -326,30 +381,34 @@
         {pages}
         onchange={openPage}
       />
-    {:else if filtered}
-      <EmptyState
-        title={t("review_queue.no_match.title")}
-        description={t("review_queue.no_match.description")}
-      >
-        {#snippet actions()}
-          <Button
-            label={t("review_queue.action.clear_filter")}
-            onclick={clearFilter}
-          />
-        {/snippet}
-      </EmptyState>
     {:else}
-      <EmptyState
-        title={t("review_queue.first.title")}
-        description={t("review_queue.first.description")}
-      >
-        {#snippet actions()}
-          <Button
-            label={t("review_queue.action.library")}
-            onclick={onlibrary}
-          />
-        {/snippet}
-      </EmptyState>
+      <div class="empty-card">
+        {#if filtered}
+          <EmptyState
+            title={t("review_queue.no_match.title")}
+            description={t("review_queue.no_match.description")}
+          >
+            {#snippet actions()}
+              <Button
+                label={t("review_queue.action.clear_filter")}
+                onclick={clearFilter}
+              />
+            {/snippet}
+          </EmptyState>
+        {:else}
+          <EmptyState
+            title={t("review_queue.first.title")}
+            description={t("review_queue.first.description")}
+          >
+            {#snippet actions()}
+              <Button
+                label={t("review_queue.action.library")}
+                onclick={onlibrary}
+              />
+            {/snippet}
+          </EmptyState>
+        {/if}
+      </div>
     {/if}
   {/if}
 </div>
@@ -402,17 +461,15 @@
     outline-offset: var(--focus-ring-width);
   }
 
-  .off {
-    padding: var(--space-2) var(--space-3);
-    border: var(--border-width) solid var(--color-line);
-    border-radius: var(--radius-control);
-    background: var(--color-selected);
-    font-size: var(--font-size-secondary);
-    line-height: var(--line-height-secondary);
-  }
-
-  .off p {
-    margin: 0;
+  /* `.empty` của A26: thẻ viền đứt, rộng nhất 620 px, cách phần trên 40 px. */
+  .empty-card {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 620px;
+    margin-block-start: calc(var(--space-6) + var(--space-2));
+    padding-inline: var(--space-6);
+    border: var(--border-width) dashed var(--color-line);
+    border-radius: var(--radius-panel);
   }
 
   .filters {

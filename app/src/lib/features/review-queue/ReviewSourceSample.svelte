@@ -33,6 +33,7 @@
   story={SAMPLE_STORY}
   {findings}
   items={store.items}
+  hiddenCount={SAMPLE_FINDINGS.length - findings.length}
   situation={store.situation}
   onadd={(finding: ReviewFinding) => store.add(finding)}
   onremove={(finding: ReviewFinding) => store.remove(finding)}

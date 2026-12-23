@@ -46,6 +46,10 @@ Tác giả mở Cần xử lý, thanh lọc ghi «6 việc». Chọn «Đoạn �
 - Việc chỉ xong khi nguồn hoặc tác giả xác nhận.
 - **Tình huống** (`?state=`): `first`, `loading`, `read_only`, `busy`, `locked`, `off` (tắt Wiki × Timeline: giữ việc, nêu số bị ẩn), `many` (100 việc, 24 mục một trang), `no_match`. Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
 - **Câu của từng tình huống.** `read_only`, `busy`, `locked`: câu của `ViewStateNotice`; ở `busy`, `locked` không vẽ danh sách (câu thứ hai của bản sao ghi Chỗ lệch). `loading`: `LoadingState`. `first`: «Không còn việc nào cần xử lý.» `no_match`: «Không có mục khớp bộ lọc.» kèm Bỏ lọc. `off`: câu của bản sao, thêm «{count} việc đang ẩn vì công cụ của chúng đang tắt.»
+- **Quyết định TL 23/12 19:47** (trả lời ba câu ở Bàn giao):
+  1. «Mở việc» đưa tới hàng của việc ở đúng tình trạng của nó và mở sẵn phần hướng dẫn. Riêng việc «Gắn lại» chỉ đưa focus tới hàng, không tự mở hộp; tác giả bấm «Gắn lại đoạn».
+  2. Ở `off`, màn `review-source` có ít nhất một phát hiện bị ẩn thì hiện «{count} phát hiện đang ẩn vì công cụ của chúng đang tắt.» (khóa riêng). Không có gì bị ẩn thì không hiện.
+  3. Đóng rồi Mở lại việc «Nguồn đã đổi» thì việc về Đang mở. Nguồn vẫn là bên quyết định: lần kiểm kế tiếp mà căn cứ vẫn đổi thì nguồn đặt lại «Nguồn đã đổi». Nút Hoàn tác trên thông báo của «Đóng việc» trả về đúng «Nguồn đã đổi».
 
 ## Điểm nối
 
@@ -87,7 +91,8 @@ Mục trong thanh trạng thái ([P-B76](P-B76-viet-tiep-va-thanh-trang-thai.md)
 - **Đã xong:** `#/p/review-queue` và `#/p/review-source` trên một kho mẫu chung, đủ tám tình huống và `?case=para_changed`. `Dialog.svelte` thêm cỡ `wide` 760 px. Ảnh ở `app/screenshots/P-B81/`.
 - **Kiểm:** `app/tests/review-queue.spec.js` 21 ca; 18 ca màn hình đỏ khi chưa đăng ký màn, 3 ca phép tính. Ca đo hai khung đỏ khi bỏ CSS `wide` của thân hộp. Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
 - **Còn mở:** phiếu nối lệnh (dự kiến) thay `sample.ts`, giữ props của `ReviewQueue.svelte` và `ReviewSource.svelte`. Ánh xạ nguồn sang `item_kind`: `kt` → `wiki_duplicate`; `tl` → `scene_missing_time`; `xh` → `wiki_ref_purged`; `gl` → `anchor_relink`, `turn_orphaned` hoặc `idea_target_relink` theo loại đích; `wt` có thể là `rule_hit`; `lq`, `xc`, `gh` chưa có mã trong `danh_muc_ma.toml`.
-- **Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.
+- **Sửa vòng 1** (duyệt 23/12 22:14, Quyết định TL 23/12 19:47): bấm đúp nút xác nhận không chạm hàng vừa trôi lên và không mất focus; `item` chỉ áp một lần rồi rời địa chỉ; Hoàn tác lần thêm khi đang ở danh sách thì focus sang hàng thế chỗ hoặc tiêu đề; `first` không dùng bộ lọc đã nhớ; câu báo phát hiện bị ẩn; thẻ rời, biểu tượng ở dải báo, thẻ viền đứt khi trống theo canvas. Thêm 9 ca (đều đỏ trên mã cũ), tổng 30 ca. Điểm 1 và 3 của Quyết định TL đã đúng từ trước, có ca. `ReviewQueue.svelte` thêm prop `onfocused`, `ReviewSource.svelte` thêm prop `hiddenCount`.
+- **Tiêu hao:** 2 phiên; không đo được % hạn mức và ngữ cảnh.
 
 **Chỗ lệch bản sao**
 
@@ -107,9 +112,9 @@ Mục trong thanh trạng thái ([P-B76](P-B76-viet-tiep-va-thanh-trang-thai.md)
 | Cột nút | 190 px | 192 px | Bội của token |
 | Nút «Về …», «Bỏ lọc» | Nút không viền, có biểu tượng | Nút thường | `Button` chưa có kiểu này |
 | Thanh trạng thái ở màn đưa việc về | Có số việc | Không có | P-B76 |
+| Thẻ phát hiện, dải báo | Bo góc 10 px | 8 px | Token `--radius-control` |
+| Thẻ trống | Chữ phụ 13 px, dòng cách 6 px | 14 px, 12 px | `EmptyState` chung |
 
 **Câu hỏi cho TL**
 
-1. «Mở việc» đưa tới hàng của việc ở đúng tình trạng của nó và mở sẵn phần hướng dẫn. Riêng việc «Gắn lại» chỉ đưa focus tới hàng, không tự mở hộp. Được không?
-2. Ở `off`, màn đưa việc về ẩn phát hiện của công cụ đang tắt và không báo gì. Có cần câu báo không?
-3. Đóng việc của nguồn «Nguồn đã đổi» rồi Mở lại thì việc thành Đang mở. Có nên để nguồn quyết không?
+Không còn câu nào mở; ba câu của vòng trước đã trả lời ở Quyết định TL 23/12 19:47 (mục Hợp đồng).

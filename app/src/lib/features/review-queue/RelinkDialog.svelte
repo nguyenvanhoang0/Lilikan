@@ -5,6 +5,7 @@
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
+  import Band from "./Band.svelte";
   import type { RelinkResult, RelinkTarget } from "./queue";
 
   interface Props {
@@ -116,7 +117,7 @@
         </section>
       </div>
       {#if changed}
-        <p class="error" role="alert">{t("review_queue.relink.changed")}</p>
+        <Band tone="error">{t("review_queue.relink.changed")}</Band>
       {/if}
     </div>
     {#snippet footer()}
@@ -238,17 +239,5 @@
     font-family: var(--font-writing);
     font-size: var(--font-size-body);
     line-height: 1.55;
-  }
-
-  .error {
-    margin: 0;
-    padding: var(--space-2) var(--space-3);
-    border: var(--border-width) solid
-      color-mix(in srgb, var(--color-error) 30%, transparent);
-    border-radius: var(--radius-control);
-    background: var(--color-error-bg);
-    color: var(--color-error);
-    font-size: var(--font-size-secondary);
-    line-height: var(--line-height-secondary);
   }
 </style>
