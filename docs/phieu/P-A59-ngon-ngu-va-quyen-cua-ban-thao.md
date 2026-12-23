@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md) (nút Tạo nháp), bộ ghi phiên ở adapter (`src-tauri/src/journal.rs`).
 - **Bản sửa của** Không có. Tách từ câu 1 và câu 6 của mô phỏng P-B59 ([#591](https://github.com/nguyenvanhoang0/Lilikan/pull/591)), chốt trên PR đó 22/12 20:25: hai sửa nhỏ ở N3, phiếu riêng. Sửa 23/12 theo mô phỏng [#612](https://github.com/nguyenvanhoang0/Lilikan/pull/612) (chủ dự án đồng ý 08:51).
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #612 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** linhLan22
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #612 đã duyệt 23/12 · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** — ([P-A30](P-A30-them-ban-thao-trong-quyen.md), [P-A51](P-A51-danh-sach-ban-thao-va-tao-chuong.md) đã gộp); **Mở khóa** [P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md)
 
 ## Mục lục đọc
@@ -71,7 +71,7 @@ MHT-05, MHT-06 (gửi lại).
 - [x] Kho cũ chưa có phạm vi Thư viện: `vi`.
 - [x] `doc_scope` của bản thảo ở Quyển 2, ở gốc Truyện, ở Thư viện và của Doc thuộc Chương trong Quyển 2.
 - [x] Quyển 2 tắt ghi phiên, Truyện bật: viết bản thảo trong Quyển 2 không tạo phiên viết; bản thảo ở gốc Truyện vẫn ghi.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #622, duyệt vòng 1 Đạt, CI 5/5, gộp `0a0d42a` 23/12. Một mục Nên sửa để phiếu dọn dẹp: ca bản thảo ở Quyển đặt ngôn ngữ khác `vi`)
 
 ## Không làm
 
