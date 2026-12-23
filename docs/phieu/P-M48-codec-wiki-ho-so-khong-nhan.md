@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** codec `m02_wiki` của [P-M34](P-M34-codec-goi-wiki.md), bộ nạp D03 của [P-M13](P-M13-nap-ho-so-wiki-tu-goi-v2.md), mọi lượt sao lưu của kho có Wiki; giao diện Wiki (P-B47, dự kiến) chỉ mở sau phiếu này.
 - **Bản sửa của** Không có. Mục 🔴 P-M34 của PR #532 (báo cáo định kì 22/12 9:30) và câu hỏi còn lại ở Bàn giao [P-B42](P-B42-lenh-tauri-wiki.md). TL tái hiện 22/12 trên main `513510b`: một hồ sơ không nhãn làm `capture_package` trả `io.unreadable` ở cả phạm vi Truyện và Thư viện. Chủ dự án đồng ý mở phiếu 22/12 20:03. Sửa 22/12 (TL) theo mô phỏng #596, chủ dự án cho duyệt 22:47: thu hẹp ca 5, thêm ca 11, chỗ kiểm bản ghi D03, ca hồi quy.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #596 đã duyệt 22/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #596 đã duyệt 22/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M34](P-M34-codec-goi-wiki.md), [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md) đã gộp); **Mở khóa** P-B47 (dự kiến)
 
 ## Mục lục đọc
@@ -85,7 +85,7 @@ Không lệnh mới, không mã lỗi mới. Bản ghi `wiki_profile` codec 1 nh
 ## Nghiệm thu
 
 - [x] Mười một ca của Bảng ca đạt; ca 1–5, 9, 10 đỏ trước khi sửa. Ca 6, 7, 8, 11 là ca hồi quy: mã cũ đã từ chối hoặc nhận đúng, viết trước để khóa hành vi.
-- [ ] Các lệnh kiểm ở mục Lệnh của `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở mục Lệnh của `AGENTS.md` đạt và CI xanh. (PR #606, duyệt Đạt vòng 1, CI 5/5 sau một lần chạy lại Windows, gộp `43a2d0a` 23/12)
 
 ## Không làm
 
