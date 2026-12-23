@@ -84,7 +84,7 @@ Mở rộng lược đồ lưu; thanh nổi khi bôi chữ; bộ định dạng 
 
 - **Đã đọc** 12/12 và #574. Đọc thêm `extensions.ts`, `FindBar.svelte`, `activity-marks.ts`, `Floating.svelte`, `MenuList.svelte`: giữ ID đoạn, xếp hai thanh dính, dấu thao tác, dùng lại lớp nổi.
 - **Đã xong:** `format.ts` (lệnh, trạng thái, chờ IME), `FormatBar.svelte`, `FormatMenu.svelte`, `format-items.ts`; `StudioPage` đặt thanh trên thanh tìm, hai thanh dính chung dưới dải khung cửa sổ; con trỏ và chỗ khớp được cuộn ra dưới thanh. Lệnh kiểu đoạn trong `extensions.ts` nay giữ ID khi bôi nhiều đoạn, kể cả phím Ctrl+Alt+2 và Ctrl+Alt+3.
-- **Kiểm:** 26 ca P-B75 ở `editor.spec.js`. Trên mã cũ, 20 trong 21 ca đầu đỏ; ca Doc chỉ đọc là hồi quy, năm ca màu theo chủ đề thêm sau. Chỉ trả `extensions.ts` về bản cũ thì ca giữ ID đỏ. Ctrl+Y đã gắn sẵn. Ảnh ở `app/screenshots/P-B75/`.
+- **Kiểm:** 38 ca P-B75 ở `editor.spec.js`, gồm 12 ca của vòng 1 (dưới). Với 26 ca đầu, trên mã cũ, 20 trong 21 ca đầu đỏ; ca Doc chỉ đọc là hồi quy, năm ca màu theo chủ đề thêm sau. Chỉ trả `extensions.ts` về bản cũ thì ca giữ ID đỏ. Ctrl+Y đã gắn sẵn. Ảnh ở `app/screenshots/P-B75/`.
 - **Chờ Người kiểm:** gõ Telex rồi bấm Đậm trên Windows. Ca tự động phát sự kiện chuột bằng mã để giữ lượt ghép, chưa thay được bộ gõ thật.
 
 **Chỗ lệch bản sao** (A0, canvas `1797939879-0320`)
@@ -95,14 +95,18 @@ Mở rộng lược đồ lưu; thanh nổi khi bôi chữ; bộ định dạng 
 | Ký hiệu | 8 ô, «gõ :sao:» | 10 ô, 5 cột, bỏ gợi ý gõ tắt | Hợp đồng; gõ tắt ngoài miền |
 | Kiểu đoạn | 7 mục, gợi ý «vào mục lục» | 3 mục, không gợi ý | Lược đồ; ứng dụng chưa có Mục lục |
 | Chèn | thêm Liên kết, Bảng, Ảnh | Dấu phân cảnh, Ký hiệu | Chưa lưu được |
+| Mục «Dấu phân cảnh» | dòng phụ «Điều hướng được trong Mục lục», ✦ trên ô nền màu | chỉ tên mục và ✦, không dòng phụ, không ô nền | Ứng dụng chưa có Mục lục; ô nền chưa dựng, để ở nợ hình |
 | «Thêm» | luôn hiện | ⋯ chỉ hiện khi thiếu chỗ | Hợp đồng |
 | Hoàn tác, Làm lại khi hẹp | ẩn | dồn vào ⋯ sau các nút cuối | Hợp đồng |
 
-**Câu hỏi cho TL**
+**Câu hỏi cho TL:** không còn. Quyết định TL 23/12 đã trả lời hai câu; mã làm theo cả hai.
 
-1. Đang bôi chữ mà chèn Dấu phân cảnh thì dấu **thay** chữ đã bôi (lệnh có từ P-B04; Ctrl+Z trả lại). Bản sao ghi «chèn sau đoạn». Có đổi thành chèn sau đoạn và giữ chữ không? Hiện giữ lệnh cũ.
-2. Menu mở bằng chuột để focus ở vùng viết: Esc đóng, ↑↓ vào menu, gõ chữ thì đóng menu và chữ vào bài. Đồng ý không?
+**Sửa vòng 1**
+
+- Đang bôi chữ mà chèn Dấu phân cảnh: dấu nằm sau đoạn chứa cuối vùng chọn, chữ đã bôi còn nguyên, một Ctrl+Z bỏ đúng dấu. Sửa ở lệnh trong `extensions.ts`, nên mọi chỗ gọi lệnh đều đúng. Đoạn đó ở cuối Chương thì thêm một đoạn rỗng để gõ tiếp. Con trỏ không bôi chữ thì như cũ.
+- Menu mở bằng chuột đóng khi bộ gõ bắt đầu ghép hoặc đang ghép; menu đang giữ focus thì không đóng.
+- 12 ca mới, `playwright test -g "P-B75"`: 10 ca đỏ trên mã trước khi sửa (8 ca vùng chọn, 2 ca bộ gõ), 2 ca hồi quy (con trỏ không bôi chữ, phím bộ gõ trong menu mở bằng phím). Ca Doc chỉ đọc đổi chuỗi thay vì `main` đã đổi bộ lệnh mẫu.
 
 - **Ca «partly bold» đỏ trên CI:** do ca thử. Home về đầu tài liệu trong 200 ms sau khi có focus thì ProseMirror trả con trỏ về chỗ cũ (`DOMObserver.flush`): đo 191 ms thì kẹt ở 9, từ 207 ms thì đúng; ép mốc focus thì đỏ 6/6. Ca giữ phím Home, chờ qua khoảng đó.
-- **Bước kế:** duyệt vòng 1. #600, #607, #608 cũng sửa `StudioPage.svelte`; bên gộp sau lấy `main`.
-- **Tiêu hao:** 2 phiên; không đọc được % hạn mức.
+- **Bước kế:** duyệt vòng 2. #607, #608 cũng sửa `StudioPage.svelte`; bên gộp sau lấy `main`.
+- **Tiêu hao:** 3 phiên; không đọc được % hạn mức.

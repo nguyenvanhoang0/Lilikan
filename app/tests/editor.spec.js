@@ -2556,6 +2556,97 @@ test("P-B75 inserts beside a selected scene break and keeps the break", async ({
   expect(await writingContent(page)).toEqual(before);
 });
 
+// Quyết định TL 23/12: đang bôi chữ thì dấu nằm sau đoạn chứa cuối vùng chọn, chữ đã bôi còn nguyên.
+
+const [A, B, C] = THREE.content;
+const BROKEN = docOf(A, BREAK, B, C);
+for (const { name, before = THREE, from, to, blocks, caret } of [
+  { name: "inside one paragraph", from: 3, to: 5, blocks: [A, BREAK, B, C] },
+  { name: "of a whole paragraph", from: 1, to: 12, blocks: [A, BREAK, B, C] },
+  { name: "across two paragraphs", from: 3, to: 20, blocks: [A, B, BREAK, C] },
+  {
+    name: "dragged backwards across two paragraphs",
+    from: 20,
+    to: 3,
+    blocks: [A, B, BREAK, C],
+  },
+  {
+    name: "across an existing scene break",
+    before: BROKEN,
+    from: 3,
+    to: 20,
+    blocks: [A, BREAK, B, BREAK, C],
+  },
+  {
+    name: "in the last paragraph",
+    from: 32,
+    to: 35,
+    blocks: [A, B, C, BREAK, null],
+  },
+  { name: "of everything", blocks: [A, B, C, BREAK, null] },
+  {
+    name: "just before an existing scene break",
+    before: BROKEN,
+    from: 3,
+    to: 5,
+    blocks: [A, BREAK, BREAK, B, C],
+    // Khối kế là dấu có sẵn: dấu đó được chọn, chữ gõ tiếp vào đoạn sau nó.
+    caret: 14,
+  },
+])
+  test(`P-B75 a scene break goes after a selection ${name} and keeps the text`, async ({
+    page,
+  }) => {
+    await openChapter(page, before);
+    if (from === undefined)
+      await writing(page).evaluate((dom) => dom.editor.commands.selectAll());
+    else await select(page, from, to);
+    await tool(page, "Chèn").click();
+    await chooseItem(page, "Dấu phân cảnh");
+    await expect(writing(page)).toBeFocused();
+    const after = await writingContent(page);
+    // `null`: đoạn rỗng mới ở cuối Chương để có chỗ gõ tiếp.
+    expect(after.content).toEqual(
+      blocks.map(
+        (node) =>
+          node ?? { type: "paragraph", attrs: { id: expect.any(String) } },
+      ),
+    );
+    expectValidContent(after);
+    const state = await writing(page).evaluate((dom) => {
+      const { doc, selection } = dom.editor.state;
+      let last = 0;
+      doc.forEach((node, offset) => {
+        if (node.type.name === "sceneBreak") last = offset;
+      });
+      return { from: selection.from, to: selection.to, last };
+    });
+    // Đầu đoạn ngay sau dấu vừa chèn, là dấu cuối cùng ở các ca này.
+    expect(state.from).toBe(caret ?? state.last + 2);
+    if (caret === undefined) expect(state.to).toBe(state.from);
+    await page.keyboard.press("Control+z");
+    expect(await writingContent(page)).toEqual(before);
+  });
+
+test("P-B75 a scene break at a bare caret still splits the paragraph", async ({
+  page,
+}) => {
+  await openChapter(page, THREE);
+  await select(page, 4);
+  await tool(page, "Chèn").click();
+  await chooseItem(page, "Dấu phân cảnh");
+  const after = await writingContent(page);
+  expect(types(after).slice(0, 3)).toEqual([
+    "paragraph",
+    "sceneBreak",
+    "paragraph",
+  ]);
+  expect(getTextOf(after, 0)).toBe("Gió");
+  expect(getTextOf(after, 2)).toBe(" bấc về.");
+  await page.keyboard.press("Control+z");
+  expect(await writingContent(page)).toEqual(THREE);
+});
+
 test("P-B75 a locked writing area dims every edit button and unlocking restores them", async ({
   page,
 }) => {
@@ -2604,9 +2695,11 @@ test("P-B75 a read-only chapter has no format bar", async ({ page }) => {
   await page.route("**/sample-commands.ts*", async (route) => {
     const response = await route.fetch();
     const body = await response.text();
+    const editable = "can_edit: options.readOnly !== true";
+    expect(body).toContain(editable);
     await route.fulfill({
       response,
-      body: body.replace("can_edit: true", "can_edit: false"),
+      body: body.replace(editable, "can_edit: false"),
     });
   });
   await page.reload();
@@ -2730,6 +2823,57 @@ test("P-B75 bold pressed while composing waits and applies to the next letters o
   await expect
     .poll(async () => (await writingContent(page)).content[0].content)
     .toEqual([{ type: "text", text: "tiếng" }, marked("tre", "bold")]);
+});
+
+// Phím mà bộ gõ đang xử lý: trình duyệt báo keyCode 229.
+const imeKey = (client) =>
+  client.send("Input.dispatchKeyEvent", {
+    type: "rawKeyDown",
+    key: "Process",
+    windowsVirtualKeyCode: 229,
+  });
+
+test("P-B75 a menu opened by mouse closes when a composition begins and the next arrow stays in the text", async ({
+  page,
+}) => {
+  await openChapter(page, docOf(block("a"), block("b", "Đêm xuống.")));
+  const client = await page.context().newCDPSession(page);
+  await tool(page, "Chèn").click();
+  await expect(page.getByRole("menu")).toBeVisible();
+  await compositionOf(client, "t");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await compose(client, ["ti", "tiê"], "tiên");
+  expect(await writingText(page)).toBe("tiên\nĐêm xuống.");
+  await page.keyboard.press("ArrowDown");
+  await expect(writing(page)).toBeFocused();
+  await expect(page.getByRole("menu")).toHaveCount(0);
+});
+
+test("P-B75 a menu opened mid-composition closes on the next IME key and keeps the whole word", async ({
+  page,
+}) => {
+  await openChapter(page, docOf(block("a", "")));
+  const client = await page.context().newCDPSession(page);
+  await compositionOf(client, "ti");
+  await pressWhileComposing(page, "Chèn");
+  await expect(page.getByRole("menu")).toBeVisible();
+  await imeKey(client);
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await compose(client, ["tiê"], "tiên");
+  expect(await writingText(page)).toBe("tiên");
+});
+
+test("P-B75 an IME key inside a menu opened by keyboard does not close it", async ({
+  page,
+}) => {
+  await openChapter(page, THREE);
+  const client = await page.context().newCDPSession(page);
+  await tool(page, "Chèn").focus();
+  await page.keyboard.press("Enter");
+  const first = page.getByRole("menuitem", { name: /Dấu phân cảnh/ });
+  await expect(first).toBeFocused();
+  await imeKey(client);
+  await expect(first).toBeFocused();
 });
 
 test("P-B75 a command waiting for the IME is dropped when the area locks", async ({

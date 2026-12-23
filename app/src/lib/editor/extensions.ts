@@ -293,6 +293,34 @@ export const SceneBreak = HorizontalRule.extend<SceneBreakOptions>({
       backspace: () => DEFAULT_SCENE_BREAK_BACKSPACE,
     };
   },
+  // Đang bôi chữ thì dấu nằm sau khối chứa cuối vùng chọn, chữ đã bôi giữ nguyên (P-B75, quyết định 23/12).
+  // Con trỏ không bôi chữ hoặc đang chọn một dấu thì theo lệnh có sẵn của Tiptap.
+  addCommands() {
+    const insertAtCaret = this.parent?.().setHorizontalRule;
+    return {
+      setHorizontalRule: () => (props: CommandProps) => {
+        const { tr, state, dispatch } = props;
+        const { selection } = tr;
+        if (selection.empty || selection instanceof NodeSelection)
+          return insertAtCaret?.()(props) ?? false;
+        if (!dispatch) return true;
+        const { $to } = selection;
+        const at = $to.depth === 0 ? $to.pos : $to.after(1);
+        tr.insert(at, this.type.create());
+        const next = at + 1;
+        const following = tr.doc.nodeAt(next);
+        // Dấu ở cuối Doc: thêm đoạn rỗng để có chỗ gõ tiếp.
+        if (following === null)
+          tr.insert(next, state.schema.nodes.paragraph.create());
+        tr.setSelection(
+          following === null || following.isTextblock
+            ? TextSelection.create(tr.doc, next + 1)
+            : NodeSelection.create(tr.doc, next),
+        ).scrollIntoView();
+        return true;
+      },
+    };
+  },
   addKeyboardShortcuts() {
     const handle = (dir: -1 | 1) => () => {
       const { state, view } = this.editor;

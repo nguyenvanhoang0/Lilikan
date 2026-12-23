@@ -75,8 +75,16 @@
     if (start !== null) focusEdge(start);
   });
 
+  // Bộ gõ bắt đầu ghép chữ, hoặc đang ghép khi menu mở: đóng menu như khi gõ chữ thường, không chặn sự kiện.
+  function closeForIme(event: Event): void {
+    if (!menu?.contains(event.target as Node)) onclose(false);
+  }
+
   function onKeydown(event: KeyboardEvent): void {
-    if (isComposing(event)) return;
+    if (isComposing(event)) {
+      closeForIme(event);
+      return;
+    }
     const { key } = event;
     if (menu?.contains(event.target as Node)) {
       const index = active;
@@ -110,7 +118,10 @@
 </script>
 
 <!-- Bắt ở pha đi xuống để Esc và mũi tên không tới vùng viết khi menu mở bằng chuột. -->
-<svelte:window onkeydowncapture={onKeydown} />
+<svelte:window
+  onkeydowncapture={onKeydown}
+  oncompositionstartcapture={closeForIme}
+/>
 
 <!-- Giữ focus và vùng chọn ở vùng viết khi bấm chuột. -->
 <div
