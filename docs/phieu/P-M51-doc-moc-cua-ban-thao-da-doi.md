@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-23 09:40 (UTC+07:00)
 - **Ảnh hưởng đến** ghi lần đăng và kho Chương của M9 ([P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md)), nạp gói của M10 ([P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md)).
-- **Bản sửa của** Không có. Câu hỏi 1 ở vòng duyệt 1 của [P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) (#604); chủ dự án đồng ý mở phiếu 23/12 09:08. Sửa 23/12 (TL, chủ dự án đồng ý 14:01): Hạng Cơ chế và dòng Ngoài miền để qua cổng nhận việc; thêm ca 7.
+- **Bản sửa của** Không có. Câu hỏi 1 ở vòng duyệt 1 của [P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) (#604); chủ dự án đồng ý mở phiếu 23/12 09:08. Sửa 23/12 (TL, chủ dự án đồng ý 14:01): Hạng Cơ chế và dòng Ngoài miền để qua cổng nhận việc; thêm ca 7. Sửa 23/12 (TL) theo mô phỏng [#666](https://github.com/nguyenvanhoang0/Lilikan/pull/666), chủ dự án đồng ý 19:04: mở kiểu `Revision` cùng hai hàm đọc, cách đưa lịch sử vào câu SQL của kho Chương, ca 3–6.
 
-- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Mô phỏng** #666 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) đã gộp 23/12 #604: quy tắc đọc ở Bất biến 2, hàm N4); **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M51`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**8 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M51`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,8 +18,11 @@
 | 3 | `crates/lilikan-core/src/modules/m09_pub/summary.rs` | dòng 183–222 | 183–222 | 230 |
 | 4 | `crates/lilikan-core/src/modules/m10_tr/codec.rs` | dòng 545–586 | 545–586 | 114 |
 | 5 | `crates/lilikan-core/src/foundation/n4_versions/relocation.rs` | dòng 12–53 | 12–53 | 221 |
+| 6 | `crates/lilikan-core/src/foundation/n4_versions/mod.rs` | dòng 44–58 | 44–58 | 55 |
+| 7 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 178–204 | 178–204 | 83 |
+| 8 | `crates/lilikan-core/src/foundation/n4_versions/list.rs` | dòng 170–180 | 170–180 | 59 |
 
-Hàm đọc của N4: `find_visible_revision` cho một revision, `history_contexts` cho câu SQL đọc nhiều dòng. Cả hai nay chỉ mở trong `foundation`.
+Hàm đọc của N4: `find_visible_revision` cho một revision, `history_contexts` cho câu SQL đọc nhiều dòng. Cả hai nay chỉ mở trong `foundation`. Dựng ca «dời rồi thành Chương»: `lib_draft_move` rồi `lib_draft_to_chapter`, mẫu ở `n2_library/tests/drafts/draft_move.rs:752-794`; phục hồi và nhập gói kèm M10: `restore_with_m10`, `import_with_m10` ở `m10_tr/tests/codec.rs`.
 
 ## Mục tiêu
 
@@ -32,32 +35,35 @@ Revision viết trước khi dời giữ ngữ cảnh Thư viện (P-A52 Bất b
 ## Bất biến
 
 1. **Một quy tắc đọc.** M9, M10 dùng hàm đọc revision của N4 mà P-A52 đã đặt, không viết lại điều kiện. Từ ngữ cảnh chính của Truyện đang sở hữu Doc, revision cũ của **đúng Doc đó** ở Thư viện là hợp lệ.
-2. **Không nới cho nơi khác.** Truyện khác, nhánh khác, Doc khác vẫn bị từ chối bằng đúng mã và trường như hiện nay.
+2. **Không nới cho nơi khác.** Truyện khác, nhánh khác, Doc khác vẫn bị từ chối bằng đúng mã và trường như hiện nay. Phần «nhánh» đã có ca ở P-A52 (`hides_moved_history_from_other_docs_and_branches`), phiếu này gọi đúng hàm đó nên không lặp lại.
 3. **Thứ tự mới, cũ giữ như một dòng.** So «bản cập nhật chờ đăng» giữa revision trước và sau khi dời theo `version_no` rồi thứ tự ghi, như revision cùng ngữ cảnh.
 
 ## Bảng ca
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Ca ở Mục tiêu | hai lượt đều ghi; kho 0 Chương |
+| 1 | Ca ở Mục tiêu | hai lượt đều ghi; nhóm chưa đăng và nhóm bản cập nhật chờ đăng đều 0 Chương |
 | 2 | Đăng r5, sửa thành r9, xác nhận Sẵn sàng đăng r9 | Chương 12 ở nhóm bản cập nhật chờ đăng |
-| 3 | Truyện B ghi lần đăng với r5 của Chương 12 thuộc Truyện A | từ chối như hiện nay, không ghi |
-| 4 | Lần đăng của Chương 12 với revision của Doc khác | từ chối như hiện nay |
-| 5 | Bản dịch gắn nguồn r5, sao lưu Truyện rồi phục hồi vào kho mới | phục hồi đạt, nguồn vẫn là r5 |
-| 6 | Như ca 1 trên kho vừa phục hồi (ID Thư viện đã đổi) | như ca 1 |
+| 3 | Truyện B ghi lần đăng với r5 của Chương 12 thuộc Truyện A | `notfound.object`, không ghi |
+| 3b | Gói có bản dịch ở ngữ cảnh chính của Truyện B, nguồn là r5 của Doc thuộc Truyện A | `io.unreadable`, không ghi |
+| 4 | Lần đăng của Chương 12 với revision của một Doc khác **còn ở Thư viện** | `input.invalid` ở `revisions` |
+| 5 | Bản dịch gắn nguồn r5, sao lưu Truyện rồi phục hồi vào kho mới; và nhập gói vào kho đã có Thư viện riêng | cả hai đường đạt, nguồn vẫn là r5 |
+| 6 | Như ca 1 sau khi **nhập gói** Truyện vào kho đã có Thư viện riêng (chỉ đường này đổi ID Thư viện, qua `library_aliases`) | như ca 1 |
 | 7 | Xác nhận Xong nháp ở r5 qua `lib_progress_confirm` | ghi (hồi quy của P-A52) |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m09_pub/`, `crates/lilikan-core/src/modules/m10_tr/` và bộ thử của hai mô-đun. Ở N4 chỉ mở tầm nhìn (`pub(crate)`) cho hàm đọc của P-A52, không đổi cách tính. Không migration.
+`crates/lilikan-core/src/modules/m09_pub/`, `crates/lilikan-core/src/modules/m10_tr/` và bộ thử của hai mô-đun. Ở N4 chỉ mở tầm nhìn `pub(crate)`, không đổi cách tính, cho đúng ba chỗ: `find_visible_revision`, `history_contexts` và kiểu `Revision` (các trường giữ `pub(super)`; mở hàm mà không mở kiểu thì vướng lint `private_interfaces`). Không mở `move_head`. Không migration.
 
 ## Hợp đồng
 
 Không đổi hàm công khai, lệnh, mã lỗi hay định dạng gói.
 
+**Kho Chương (`summary.rs`)** là một câu SQL cho mọi Chương, còn `history_contexts` trả một cặp cho một Doc. Đọc trước các `doc_id` của mốc Sẵn sàng đăng hiện hành, gọi `history_contexts` cho từng Doc, truyền bảng `(doc_id, context_id)` vào câu chính bằng một tham số JSON (`json_each`), thay điều kiện `bound.context_id = candidate.context_id`. Không bỏ hẳn điều kiện này: codec của M9 (P-M36) sẽ đưa lần đăng vào kho mà không qua kiểm lúc ghi.
+
 ## Miền hỗ trợ
 
-MHT-02, MHT-13; bản thảo dời một lần từ Thư viện vào Truyện. Ngoài miền: dời giữa hai Truyện, dời ngược về Thư viện.
+MHT-13; bản thảo dời một lần từ Thư viện vào Truyện. Ngoài miền: dời giữa hai Truyện, dời ngược về Thư viện.
 
 ## Tiến độ
 
@@ -66,7 +72,7 @@ MHT-02, MHT-13; bản thảo dời một lần từ Thư viện vào Truyện. N
 
 ## Nghiệm thu
 
-- [ ] Bảy ca của Bảng ca đạt; ca 1, 2, 5, 6 đỏ trước khi sửa, ca 3, 4, 7 là hồi quy.
+- [ ] Tám ca của Bảng ca đạt; ca 1, 2, 5, 6 đỏ trước khi sửa, ca 3, 3b, 4, 7 là hồi quy.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
