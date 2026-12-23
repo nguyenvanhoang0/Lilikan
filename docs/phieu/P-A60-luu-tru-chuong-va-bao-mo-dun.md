@@ -82,13 +82,13 @@ MHT-02, MHT-05, MHT-06. Truyện 3.000 Chương. Ngoài miền: xóa vĩnh viễ
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca
 - [ ] Lưu trữ, khôi phục
 - [ ] Điểm nối, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười ba ca của Bảng ca đạt, đỏ trước khi sửa. Hồi quy, xanh sẵn: phần N1 của ca 4, vị trí ở ca 6, vế «không ra» của ca 10.
+- [ ] Mười ba ca của Bảng ca đạt, đỏ trước khi sửa. Hồi quy, xanh sẵn: phần N1 của ca 4, ca 5b, vị trí ở ca 6, vế «không ra» của ca 10.
 - [ ] Ca cũ của N2, M1, M4 về vòng đời Quyển vẫn đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
