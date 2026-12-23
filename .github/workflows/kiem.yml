@@ -182,6 +182,10 @@ jobs:
         if: steps.pv.outputs.ma == 'true' && hashFiles('src-tauri/Cargo.toml') != ''
         shell: bash
         run: mkdir -p app/dist
+      - name: Thử nghiệm tạm P-C22
+        shell: bash
+        run: |
+          echo '#[test] fn c22_failure_probe() { assert_eq!(1, 2); }' >> src-tauri/src/main.rs
       - run: cargo test --no-fail-fast -p lilikan
         if: steps.pv.outputs.ma == 'true'
       - name: Kiểu TypeScript sinh ra đã được commit
