@@ -132,9 +132,13 @@ Luật và điểm kết thúc (8C-3); lượt mất cảnh, `orphan_code`, cậ
 - **Còn mở** Chưa thử chung với `TimelineReadProvider` thật, vì mô-đun không import nhau. `list_turns` nhận `&Transaction`, mà `Vault::read` chỉ đưa `&Connection`: phiếu lệnh Tauri cần N1 mở đường đọc có giao dịch.
 - **Tiêu hao** 1 phiên; không có số đo hạn mức.
 
-**Câu hỏi cho TL** (đã chọn cách hẹp nhất):
+**Sửa theo Quyết định TL 23/12 09:08** (PR #605), bốn câu hỏi đã được trả lời:
 
-1. Sửa lượt mà vẫn chọn cùng đáp án: giữ phiên bản đã nói, chỉ lấy phiên bản hiện hành khi đổi sang đáp án khác. Đúng ý không?
-2. Timeline tắt, sửa lượt đang có cảnh mà không đổi Chương: giữ cảnh đã lưu để bật lại về đúng chỗ; đổi Chương thì bỏ cảnh. Đúng ý không?
-3. Mệnh đề bắt đầu ở cảnh 20.3 từ chối lượt gắn cả Chương 20, vì theo Bất biến 5 lượt đó đứng trước cảnh đầu của Chương. Có cần nới không?
-4. Một hồ sơ gửi hai lần cùng vai: giống hệt thì gộp một hàng, khác phản ứng thì `input.invalid` (`to`). Đúng ý không?
+- Mục 1, 4: mã đã đúng, không đổi.
+- Mục 2. Timeline tắt: gửi lại đúng `scene_id` đang lưu nay được nhận, cảnh khác vẫn trả `module.off`; đổi Chương thì bỏ cảnh. Bộ thử `timeline_off_accepts_the_stored_scene`, đỏ trên mã `3c244f50` (`module.off`), xanh sau khi sửa.
+- Mục 3. Điểm bắt đầu so theo Chương khi Timeline tắt: mã đã đúng, không đổi. Bộ thử hồi quy `timeline_off_compares_the_start_by_chapter`.
+- Migration `0002`: `migration_keeps_existing_turns` nay có hai hàng ở mỗi bảng và so mọi cột của `0001`, lấy tên cột từ schema cũ. Thử cho migration chép sai `created_utc_ms` thì ca đỏ.
+
+**Câu hỏi cho TL** (đã làm theo đúng chữ của mục 2):
+
+1. Timeline tắt, gửi cảnh đang lưu kèm Chương khác thì lượt bỏ cảnh. Gửi lại y hệt lần nữa trả `module.off`, vì lượt không còn cảnh để khớp; dữ liệu không đổi. Bên gọi gửi `scene_id` trống khi đổi Chương thì không gặp. Có cần nhận cả lần gửi lại này không?

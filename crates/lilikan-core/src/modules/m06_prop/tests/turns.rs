@@ -873,23 +873,64 @@ fn migration_keeps_existing_turns() {
                  VALUES(?1, ?2, 'R01', ?3, 'reached')",
                 params![f.context.to_bytes(), id.as_bytes(), turn.as_bytes()],
             )?;
+            // Hàng thứ hai ở mỗi bảng để trống các cột cho phép trống.
+            tx.execute(
+                "INSERT INTO prop_answers(context_id, proposition_id, answer_id, answer_text, created_utc_ms)
+                 VALUES(?1, ?2, ?3, 'Mèo', 8)",
+                params![f.context.to_bytes(), id.as_bytes(), Uuid::new_v4().as_bytes()],
+            )?;
+            tx.execute(
+                "INSERT INTO prop_turns(turn_id, context_id, proposition_id, chapter_id, sort)
+                 VALUES(?1, ?2, ?3, ?4, 5)",
+                params![Uuid::new_v4().as_bytes(), f.context.to_bytes(), id.as_bytes(), f.chapters[1].to_bytes()],
+            )?;
+            tx.execute(
+                "INSERT INTO prop_endpoints(context_id, proposition_id, rule_code, state)
+                 VALUES(?1, ?2, 'R02', 'pending')",
+                params![f.context.to_bytes(), id.as_bytes()],
+            )?;
             Ok(())
+        })
+        .unwrap();
+    // Danh sách cột lấy từ schema 0001 nên không sót cột cũ nào.
+    let selects = f
+        .vault
+        .read(DbFile::Workspace, |c| {
+            ["prop_answers", "prop_turns", "prop_endpoints"]
+                .into_iter()
+                .map(|table| {
+                    let columns: String = c.query_row(
+                        "SELECT group_concat(name, ', ') FROM pragma_table_info(?1)",
+                        [table],
+                        |r| r.get(0),
+                    )?;
+                    Ok(format!("SELECT {columns} FROM {table} ORDER BY {columns}"))
+                })
+                .collect::<Result<Vec<_>, AppError>>()
         })
         .unwrap();
     let old_columns = |v: &Vault| {
         v.read(DbFile::Workspace, |c| {
-            Ok(c.query_row(
-                "SELECT t.sort, t.implication, t.leans_version, t.hidden, t.orphan_code, t.scene_id,
-                 a.answer_text, a.group_key, a.is_final, a.created_utc_ms, e.state
-                 FROM prop_turns t JOIN prop_answers a ON a.answer_id=t.leans_answer_id
-                 JOIN prop_endpoints e ON e.endpoint_turn_id=t.turn_id",
-                [],
-                |r| (0..11).map(|i| Ok(format!("{:?}", r.get_ref(i)?))).collect::<rusqlite::Result<Vec<_>>>(),
-            )?)
+            selects
+                .iter()
+                .map(|sql| {
+                    let mut stmt = c.prepare(sql)?;
+                    let width = stmt.column_count();
+                    let rows = stmt
+                        .query_map([], |r| {
+                            (0..width)
+                                .map(|i| Ok(format!("{:?}", r.get_ref(i)?)))
+                                .collect::<rusqlite::Result<Vec<_>>>()
+                        })?
+                        .collect::<rusqlite::Result<Vec<_>>>()?;
+                    Ok(rows)
+                })
+                .collect::<Result<Vec<_>, AppError>>()
         })
         .unwrap()
     };
     let before = old_columns(&f.vault);
+    assert_eq!(before.iter().map(Vec::len).collect::<Vec<_>>(), [2, 2, 2]);
     let Story {
         vault,
         dir,
@@ -1117,7 +1158,15 @@ fn timeline_off_accepts_only_chapter_turns() {
     let rows = f.rows();
     for e in [
         f.create(pot, &r).unwrap_err(),
-        f.update(pot, placed, &r).unwrap_err(),
+        f.update(
+            pot,
+            placed,
+            &TurnContent {
+                scene_id: Some(f.s20_2),
+                ..r.clone()
+            },
+        )
+        .unwrap_err(),
     ] {
         assert_eq!(
             (e.code.as_str(), e.detail.as_deref()),
@@ -1288,4 +1337,117 @@ fn codes_match_the_catalog() {
     assert_eq!(codes("turn_kind"), TurnKind::ALL.map(TurnKind::code));
     assert_eq!(codes("reaction"), Reaction::ALL.map(Reaction::code));
     assert_eq!(codes("turn_role"), ["from", "to"]);
+}
+
+/// Quyết định TL 23/12 mục 2.
+#[test]
+fn timeline_off_accepts_the_stored_scene() {
+    let f = Story::new();
+    let pot = f.pot();
+    let [worker, lan] = ["Anh thợ", "Lan"].map(|n| f.profile(n));
+    let said = f.say(pot, worker, lan);
+    let turn = f.create(pot, &said).unwrap();
+    *f.timeline_off.borrow_mut() = true;
+    let doubted = TurnContent {
+        to: vec![hears(lan, Reaction::Doubt)],
+        ..said.clone()
+    };
+    for scene_id in [Some(f.s20_3), None] {
+        f.update(
+            pot,
+            turn,
+            &TurnContent {
+                scene_id,
+                ..doubted.clone()
+            },
+        )
+        .unwrap();
+    }
+    *f.timeline_off.borrow_mut() = false;
+    let back = f.turn(pot, turn);
+    assert_eq!(
+        (back.chapter, back.scene),
+        (Some(f.chapters[0]), Some(f.s20_3))
+    );
+    assert_eq!(back.to, doubted.to);
+
+    // Đổi Chương thì bỏ cảnh, kể cả khi bên gọi còn gửi cảnh cũ.
+    *f.timeline_off.borrow_mut() = true;
+    f.update(
+        pot,
+        turn,
+        &TurnContent {
+            chapter_id: f.chapters[1],
+            ..said.clone()
+        },
+    )
+    .unwrap();
+    // Lượt không còn cảnh thì cảnh nào gửi lên cũng là cảnh khác.
+    let rows = f.rows();
+    let e = f.update(pot, turn, &said).unwrap_err();
+    assert_eq!(
+        (e.code.as_str(), e.detail.as_deref()),
+        ("module.off", Some("tl.lin"))
+    );
+    assert_eq!(f.rows(), rows);
+    *f.timeline_off.borrow_mut() = false;
+    let moved = f.turn(pot, turn);
+    assert_eq!((moved.chapter, moved.scene), (Some(f.chapters[1]), None));
+}
+
+/// Quyết định TL 23/12 mục 3.
+#[test]
+fn timeline_off_compares_the_start_by_chapter() {
+    let f = Story::new();
+    // 21.1 đứng giữa các cảnh Chương 20 và 22.2.
+    let s21_1 = object(&f.vault, "tl_scene", f.story.0);
+    f.placed
+        .borrow_mut()
+        .insert(3, (s21_1, Some(f.chapters[1])));
+    let late = create_proposition(
+        &f.vault,
+        &f,
+        &f,
+        &CreateProposition {
+            op_id: OpId::new(),
+            context_id: f.context,
+            question: "Ai giấu mảnh vỡ?".into(),
+            start_chapter_id: Some(f.chapters[1]),
+            start_scene_id: Some(s21_1),
+            answers: vec!["Dũng".into()],
+            participants: vec![],
+        },
+        2,
+    )
+    .unwrap();
+    let whole = |chapter_id| TurnContent {
+        chapter_id,
+        scene_id: None,
+        ..f.witness(TurnSubject::Reader)
+    };
+    let [before, same, after] = f.chapters.map(whole);
+    f.refuses(late, &before, "chapter_id");
+    f.refuses(late, &same, "chapter_id");
+
+    *f.timeline_off.borrow_mut() = true;
+    f.refuses(late, &before, "chapter_id");
+    let kept = f.create(late, &same).unwrap();
+    let next = f.create(late, &after).unwrap();
+
+    // Bật lại không sửa, không ẩn lượt đã ghi, nhưng lượt mới lại bị từ chối.
+    let rows = f.rows();
+    *f.timeline_off.borrow_mut() = false;
+    let turns = f.turns(late);
+    assert_eq!(
+        turns
+            .iter()
+            .map(|t| (t.id, t.chapter, t.scene, t.hidden))
+            .collect::<Vec<_>>(),
+        [
+            (kept, Some(f.chapters[1]), None, false),
+            (next, Some(f.chapters[2]), None, false)
+        ]
+    );
+    assert_eq!(f.rows(), rows);
+    f.refuses(late, &same, "chapter_id");
 }

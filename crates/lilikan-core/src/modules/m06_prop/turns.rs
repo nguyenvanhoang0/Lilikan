@@ -122,7 +122,11 @@ fn location<'a>(
     r: &TurnContent,
 ) -> Result<Option<Uuid>, AppError> {
     let order = NarrativeOrder::load(tx, timeline, context_id)?;
-    if r.scene_id.is_some() && order.scenes.is_none() {
+    // Timeline tắt chỉ nhận lại đúng cảnh đang lưu (Quyết định TL 23/12).
+    if order.scenes.is_none()
+        && r.scene_id.is_some()
+        && r.scene_id != previous.and_then(|old| old.scene)
+    {
         return Err(AppError::new("module.off").with_detail("tl.lin"));
     }
     chapter_in_story(tx, story, r.chapter_id, "chapter_id")?;
@@ -156,18 +160,20 @@ fn location<'a>(
         .position(Some(start.chapter), start.scene)
         .is_some_and(|start| position < start)
     {
-        return Err(invalid(if r.scene_id.is_some() {
+        return Err(invalid(if r.scene_id.is_some() && order.scenes.is_some() {
             "scene_id"
         } else {
             "chapter_id"
         }));
     }
-    // Timeline tắt thì bên gọi không thấy cảnh nên không gửi được. Sửa trong cùng Chương giữ
-    // cảnh đã lưu để bật lại thì lượt về đúng chỗ (Bất biến 6).
-    Ok(match previous {
-        Some(old) if order.scenes.is_none() && old.chapter == Some(r.chapter_id) => old.scene,
-        _ => r.scene_id,
-    })
+    if order.scenes.is_some() {
+        return Ok(r.scene_id);
+    }
+    // Timeline tắt: sửa trong cùng Chương giữ cảnh đã lưu để bật lại thì lượt về đúng chỗ
+    // (Bất biến 6), đổi Chương thì cảnh cũ không còn đúng nên bỏ.
+    Ok(previous
+        .filter(|old| old.chapter == Some(r.chapter_id))
+        .and_then(|old| old.scene))
 }
 
 fn current_version(
@@ -390,8 +396,9 @@ pub fn create_turn(
 
 /// Ghi lại đủ bộ trường và kiểm như lúc tạo, giữ ID, cờ ẩn và `orphan_code`.
 /// Chọn lại cùng đáp án thì giữ phiên bản đã nói. `sort` trống thì giữ số cũ.
-/// Gửi lại cùng nội dung cho cùng kết quả. Lỗi như `create_turn`, thêm `notfound.object`
-/// khi lượt không thuộc mệnh đề.
+/// Khi Timeline tắt, gửi lại đúng cảnh đang lưu cũng được, đổi Chương thì bỏ cảnh.
+/// Gửi lại cùng nội dung cho cùng kết quả, trừ khi lần trước đã bỏ cảnh mà vẫn gửi cảnh đó:
+/// trả `module.off`. Lỗi như `create_turn`, thêm `notfound.object` khi lượt không thuộc mệnh đề.
 pub fn update_turn(
     v: &Vault,
     wiki: &impl for<'a> wiki::WikiProvider<Transaction<'a>>,
