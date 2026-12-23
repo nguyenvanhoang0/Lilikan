@@ -2,7 +2,7 @@
      qua `WritingSession`. Đổi Chương, rời trang và đóng cửa sổ đi qua cổng kết phiên của `WritingSession`
      (17 §5.2); Studio khóa, mở lại vùng viết theo cổng và hiện hộp xác nhận đóng khi lưu vẫn lỗi. Tải lại trang
      không chờ được: chỉ gửi lượt chốt. Mở từ điểm của không gian lúc khởi động thì đối chiếu kết quả SD-02 và báo
-     mốc `resume_editable`. -->
+     mốc `resume_editable`. Đầu trang là tên Chương hoặc Bản thảo, đổi tại chỗ (P-B57). -->
 <script lang="ts">
   import {
     getText,
@@ -37,12 +37,15 @@
   import type { ChapterId } from "../lib/types/gen/ChapterId";
   import type { DocTarget } from "../lib/types/gen/DocTarget";
   import type { EdDocOpenRes } from "../lib/types/gen/EdDocOpenRes";
+  import type { LibDocPlaceGetRes } from "../lib/types/gen/LibDocPlaceGetRes";
+  import type { OpId } from "../lib/types/gen/OpId";
   import { PARAMS } from "../lib/types/gen/params";
   import type { StoryId } from "../lib/types/gen/StoryId";
   import type { VaultChapterMarkdownGetRes } from "../lib/types/gen/VaultChapterMarkdownGetRes";
   import type { VaultJobStatusRes } from "../lib/types/gen/VaultJobStatusRes";
   import BackgroundJob from "../lib/ui/basic/BackgroundJob.svelte";
   import Button from "../lib/ui/basic/Button.svelte";
+  import EditableTitle from "../lib/ui/basic/EditableTitle.svelte";
   import ErrorState from "../lib/ui/basic/ErrorState.svelte";
   import LoadingState from "../lib/ui/basic/LoadingState.svelte";
   import Dialog from "../lib/ui/overlay/Dialog.svelte";
@@ -80,6 +83,8 @@
     resume: StartupResume | null;
     searchOpening: SearchOpenTarget | null;
     onopenmain: () => Promise<TargetResult["status"] | undefined>;
+    // Kho chỉ đọc: không đổi tên được. Khác `can_edit`, vốn còn sai khi khung khác giữ quyền.
+    readOnly: boolean;
     libraryHref: string;
     notice: IncidentNotice | null;
     onacknowledge: () => void;
@@ -110,6 +115,7 @@
     resume,
     searchOpening,
     onopenmain,
+    readOnly,
     libraryHref,
     notice,
     onacknowledge,
@@ -130,6 +136,9 @@
   let confirmClose = $state(false);
   // Đoạn mô tả trong hộp xác nhận đóng; dùng để tìm lại hộp khi đưa focus về (P-B13).
   let closeDescription = $state<HTMLParagraphElement>();
+  // Doc là Chương hay Bản thảo, và tên hiện hành: nguồn chung cho đầu trang, ô tìm và tên lúc xuất.
+  let place = $state.raw<LibDocPlaceGetRes | null>(null);
+  let placeError = $state.raw<AppError | null>(null);
   // Trạng thái sao chép và xuất Chương từ menu ⋯ (P-B51).
   let chapterMeta = $state.raw<VaultChapterMarkdownGetRes | null>(null);
   let metaError = $state.raw<AppError | null>(null);
@@ -153,6 +162,7 @@
   // Ngôn ngữ Doc chưa có trong `EdDocOpenRes`; tạm dùng ngôn ngữ giao diện (câu hỏi ở Bàn giao P-B10).
   const lang = pageLanguage();
 
+  const docTitle = $derived(place?.title ?? chapterMeta?.title ?? "");
   const canExport = $derived(
     chapterMeta?.story_id !== undefined &&
       chapterMeta?.chapter_id !== undefined,
@@ -228,6 +238,7 @@
           return;
         }
         opened = res;
+        void loadPlace();
         void loadChapterMeta(res.revision_id);
       },
       (received: unknown) => {
@@ -314,6 +325,47 @@
     return appError.fields
       .filter((entry) => entry.reason_key === "exists")
       .map((entry) => entry.field);
+  }
+
+  async function loadPlace() {
+    placeError = null;
+    try {
+      const res = await commands.libDocPlaceGet({
+        context_id: target.context_id,
+        doc_id: target.doc_id,
+      });
+      if (alive) place = res;
+    } catch (reason) {
+      if (alive) placeError = asAppError(reason);
+    }
+  }
+
+  // Tên Chương ở Chương, tên Bản thảo ở Doc. Không mở lại Doc: vùng viết và quyền sửa giữ nguyên.
+  async function renameDoc(
+    current: LibDocPlaceGetRes,
+    op_id: OpId,
+    title: string,
+  ) {
+    const renamed =
+      current.kind === "chapter"
+        ? await commands.libChapterUpdate({
+            op_id,
+            story_id: current.story_id,
+            chapter_id: current.chapter_id,
+            title,
+          })
+        : await commands.edDocRename({
+            op_id,
+            context_id: target.context_id,
+            doc_id: target.doc_id,
+            title,
+          });
+    place = { ...current, title: renamed.title };
+  }
+
+  function readNamesAgain() {
+    if (placeError !== null) void loadPlace();
+    if (metaError !== null) void loadChapterMeta();
   }
 
   async function loadChapterMeta(revisionId?: string) {
@@ -613,7 +665,7 @@
       intent: {
         storyId: meta.story_id,
         chapterId: meta.chapter_id,
-        title: meta.title,
+        title: docTitle,
         includeArchived: meta.include_archived ?? false,
         directory,
       },
@@ -650,7 +702,7 @@
       {
         storyId: meta.story_id,
         chapterId: meta.chapter_id,
-        title: meta.title,
+        title: docTitle,
         includeArchived: meta.include_archived ?? false,
         directory,
       },
@@ -776,7 +828,21 @@
     <a class="back" href={libraryHref} bind:this={backLink}>
       {t("studio.page.back")}
     </a>
-    <h1 id="studio-title">{t("studio.page.title")}</h1>
+    {#if place === null}
+      <h1 id="studio-title">{t("studio.page.title")}</h1>
+    {:else}
+      {@const current = place}
+      <EditableTitle
+        id="studio-title"
+        size="heading"
+        value={current.title}
+        untitled={current.kind === "chapter"
+          ? t("library.chapter.untitled")
+          : t("studio.page.draft_untitled")}
+        {readOnly}
+        onsave={(opId: OpId, title: string) => renameDoc(current, opId, title)}
+      />
+    {/if}
     {#if opened !== null && opened.can_edit}
       <span class="status" role="status">
         {unsaved ? t("studio.save.unsaved") : t("studio.save.saved")}
@@ -847,8 +913,8 @@
     {#if saveError !== null}
       <ErrorState error={saveError} />
     {/if}
-    {#if metaError !== null}
-      <ErrorState error={metaError} onretry={() => void loadChapterMeta()} />
+    {#if placeError !== null || metaError !== null}
+      <ErrorState error={placeError ?? metaError} onretry={readNamesAgain} />
     {/if}
     <div class="tools" class:pinned={opened.can_edit} bind:this={tools}>
       {#if opened.can_edit}
@@ -860,7 +926,7 @@
       <FindBar
         bind:this={findBar}
         docEditor={() => editor?.docEditor() ?? null}
-        target={chapterMeta?.title || t("studio.find.target")}
+        target={docTitle || t("studio.find.target")}
       />
     </div>
     <DocEditor

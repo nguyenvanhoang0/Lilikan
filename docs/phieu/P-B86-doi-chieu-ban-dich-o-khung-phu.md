@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) (tab Đối chiếu)
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): khung theo P-B63, bỏ ngưỡng riêng.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
@@ -36,7 +36,7 @@
 
 - **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `translation` (`tab`). Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `translation.`.
 - **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
-- **Hai khung:** bản gốc trái, bản dịch phải, mỗi khung có `lang` đúng ngôn ngữ, cuộn độc lập; đầu khung ghi ngôn ngữ và bản.
+- **Hai khung:** bản gốc ở khung Chính, bản dịch ở khung Phụ, theo độ rộng và ngưỡng chuyển thành tab của [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) (chép số vào hằng của màn mẫu, kèm nguồn), mỗi khung có `lang` đúng ngôn ngữ, cuộn độc lập; đầu khung ghi ngôn ngữ và bản.
 - **Chọn bản dịch:** danh sách bản đã liên kết; chưa có thì «Tạo bản dịch…» và «Đánh dấu là bản dịch…» (chọn bản thảo và mốc của bản gốc).
 - **Trạng thái nguồn** theo P-M25: khớp, «Cần rà», hoặc thiếu bản nguồn. «Đánh dấu đã rà» gắn bản dịch với mốc hiện tại của bản gốc; mọi lần đổi nguồn đều hỏi xác nhận.
 - **Cảnh tương ứng** chưa có dữ liệu ánh xạ nên hiện câu «Chưa có cảnh tương ứng. Hai khung cuộn độc lập.», không có nút chọn.
@@ -67,7 +67,7 @@
 - [ ] Đổi nguồn rồi Hủy ở hộp xác nhận: nguồn và trạng thái giữ nguyên.
 - [ ] Bản nguồn không còn: nêu thiếu bản nguồn, bản dịch vẫn đọc được.
 - [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
-- [ ] Ca đo hình học: ở 1.440 px hai khung rộng bằng nhau; dưới 840 px thành hai tab con; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
+- [ ] Ca đo hình học: tỷ lệ hai khung và ngưỡng thành tab con đúng số của P-B63; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
 - [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.

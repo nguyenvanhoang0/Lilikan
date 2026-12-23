@@ -2105,10 +2105,11 @@ test("P-B74 case 12 a read-only chapter can be searched but offers no replacing"
   await page.route("**/sample-commands.ts*", async (route) => {
     const response = await route.fetch();
     const body = await response.text();
-    expect(body).toContain("can_edit: true");
+    const editable = "can_edit: options.readOnly !== true";
+    expect(body).toContain(editable);
     await route.fulfill({
       response,
-      body: body.replace("can_edit: true", "can_edit: false"),
+      body: body.replace(editable, "can_edit: false"),
     });
   });
   await page.reload();
