@@ -25,7 +25,8 @@ Bản để mọi tài khoản AI đọc được thiết kế mà không cần 
 
 ## Chờ đưa lên canvas
 
-- **A10** (23/12, chủ dự án chốt 09:47): «Hệ cấp bậc, cây kỹ năng, chỉ số» (`wiki.stat`) chuyển từ Nâng cao xuống Cơ bản; bậc con và luật nối hai hệ thuộc «Quan hệ nâng cao». Phiếu dựng màn ([P-B84](../phieu/P-B84-bo-cong-cu-cua-truyen.md)) lấy mức ở `danh_muc_ma.toml`, không theo bản sao.
+- **A10** (23/12, chủ dự án chốt 09:47): «Hệ cấp bậc, cây kỹ năng, chỉ số» (`wiki.stat`) chuyển từ Nâng cao xuống Cơ bản; bậc con và luật nối hai hệ thuộc «Quan hệ nâng cao». Phiếu dựng màn ([P-B84](../phieu/P-B84-bo-cong-cu-cua-truyen.md)) lấy mức ở `danh_muc_ma.toml`, không theo bản sao. Gói LitRPG bật thêm «Quan hệ nâng cao» (chủ dự án chốt 14:01), để có bậc con.
+- **A18 §Cấp bậc** (23/12, theo A10): hàng «So sánh, luật nối hai hệ» tách thành «So trong cùng hệ: Có, Có» và «Luật nối hai hệ: —, Có»; dòng 77 bỏ «so sánh trong cùng hệ» khỏi phần Nâng cao.
 
 ## Thay đổi canvas đã đồng bộ
 

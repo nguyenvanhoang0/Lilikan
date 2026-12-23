@@ -72,7 +72,7 @@ Các phiếu còn lại chưa viết vì cần phiếu trước gộp hoặc TL 
 | 8A-6 | Codec gói `m03_rel` | M | 8A-1, P-A46 |
 | 8A-7 | Lệnh Tauri Quan hệ | M | 8A-6, P-B24 |
 | 8A-8 | Giao diện tab Quan hệ, sơ đồ (A18) | M | dữ liệu mẫu đợt 4 |
-| 8A-9 | Gộp hồ sơ (WIKI-15) gọi M3 chuyển quan hệ trong cùng giao dịch, ghi vào `wiki_merges.moved_links` để hoàn tác; quan hệ thành tự trỏ hoặc trùng thì Lưu trữ và liệt kê trong hộp gộp; vượt tối đa thì vào Cần đối chiếu. Ca: gộp Lão Lục vào Hạnh khi có «Lão Lục sư phụ của Hạnh»: quan hệ được Lưu trữ, hoàn tác gộp thì trả lại (09 M3 §3, 15 §4 hàng 8A) | S | 8A-1 |
+| 8A-9 | Gộp hồ sơ (WIKI-15) gọi M3 chuyển quan hệ trong cùng giao dịch, ghi vào `wiki_merges.moved_links` để hoàn tác; quan hệ thành tự trỏ hoặc trùng thì Lưu trữ và liệt kê trong hộp gộp; vượt tối đa thì vào Cần đối chiếu (P-M57 chỉ trả `needs_review`; đưa vào Cần đối chiếu chờ điểm nối chung của N2, chưa có phiếu). Ca: gộp Lão Lục vào Hạnh khi có «Lão Lục sư phụ của Hạnh»: quan hệ được Lưu trữ, hoàn tác gộp thì trả lại (09 M3 §3, 15 §4 hàng 8A) | S | 8A-1 |
 
 ### 8B · M5 Lịch và thời gian thế giới (bước 1: một dòng thế giới)
 

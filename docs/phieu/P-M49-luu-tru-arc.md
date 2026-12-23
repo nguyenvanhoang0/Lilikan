@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-23 09:40 (UTC+07:00)
 - **Ảnh hưởng đến** `tl_arcs` (migration mới của `m04_tl`), codec `m04_tl` của [P-M35](P-M35-codec-goi-timeline.md), màn [P-B70](P-B70-tab-timeline-va-cot-arc.md), lệnh `tl_arc_*` ở [P-B43](P-B43-lenh-tauri-timeline.md).
-- **Bản sửa của** Không có. Thiết kế nói xóa là đưa vào Lưu trữ, lõi chưa có cách bỏ Arc. Chủ dự án đồng ý mở phiếu 23/12 09:08.
+- **Bản sửa của** Không có. Thiết kế nói xóa là đưa vào Lưu trữ, lõi chưa có cách bỏ Arc. Chủ dự án đồng ý mở phiếu 23/12 09:08. Sửa 23/12 (TL) theo báo cáo định kì 09:30, chủ dự án đồng ý 14:01: cảnh nào thuộc Quyển.
 
 - **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** S · **Hạng** Thường · **Dấu** Schema · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M35](P-M35-codec-goi-timeline.md) (codec phải mang cột mới; [P-M20](P-M20-timeline-canh-du-kien-arc.md) đã gộp); **Mở khóa** P-B48 (dự kiến)
@@ -40,7 +40,8 @@ Arc «Lá thư cha để lại» gồm Chương 12, 13, 14. Tác giả xóa Arc:
 | 4 | Lưu trữ hai lần, khôi phục hai lần | thành công, mốc của lần đầu |
 | 5 | `tl.lin` tắt | `module.off` cho hai hàm ghi; hàm đọc vẫn chạy |
 | 6 | Arc có Chương ở Quyển 1 và Quyển 2, đọc theo Quyển 2 | có Arc, chỉ kèm thành viên của Quyển 2 |
-| 7 | Sao lưu rồi phục hồi Truyện có một Arc đang Lưu trữ | vẫn ở Lưu trữ, đủ thành viên |
+| 7 | Arc chỉ có một cảnh đã viết ở Chương của Quyển 2; thêm một cảnh `cut` | có khi đọc theo Quyển 2, không kèm cảnh `cut` |
+| 8 | Sao lưu rồi phục hồi Truyện có một Arc đang Lưu trữ | vẫn ở Lưu trữ, đủ thành viên |
 
 ## Phạm vi sửa
 
@@ -49,7 +50,7 @@ Arc «Lá thư cha để lại» gồm Chương 12, 13, 14. Tác giả xóa Arc:
 ## Hợp đồng
 
 - Cột `tl_arcs.archived_utc_ms INTEGER` (trống là đang dùng). Migration cũ không sửa.
-- `archive_arc(vault, context_id, arc_id, now)`, `restore_arc(vault, context_id, arc_id)`, `list_archived_arcs(vault, context_id)` (mới nhất trước), `list_volume_arcs(vault, context_id, volume_id)`: Arc đang dùng có ít nhất một Chương thuộc Quyển, hoặc một cảnh dự kiến đặt ở Quyển đó.
+- `archive_arc(vault, context_id, arc_id, now)`, `restore_arc(vault, context_id, arc_id)`, `list_archived_arcs(vault, context_id)` (mới nhất trước), `list_volume_arcs(vault, context_id, volume_id)`: Arc đang dùng có ít nhất một Chương hoặc cảnh thuộc Quyển. Cảnh thuộc Quyển khi có phần (`tl_scene_parts`) trong một Chương của Quyển; chưa có phần nào thì theo `volume_id`; có phần ở hai Quyển thì thuộc cả hai. Cảnh `cut` không tính.
 - Codec chụp và nạp cột mới; gói cũ không có trường này đọc thành trống.
 
 ## Miền hỗ trợ
@@ -64,7 +65,7 @@ MHT-02, MHT-05, MHT-06, MHT-13.
 
 ## Nghiệm thu
 
-- [ ] Bảy ca của Bảng ca đạt, đỏ trước khi sửa.
+- [ ] Tám ca của Bảng ca đạt, đỏ trước khi sửa.
 - [ ] Kho có Arc từ trước migration: mọi Arc còn và đang dùng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

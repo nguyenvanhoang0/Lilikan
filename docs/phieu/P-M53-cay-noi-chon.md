@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-23 10:00 (UTC+07:00)
 - **Ảnh hưởng đến** cách xem Nơi chốn của sơ đồ (8A-8), `rel.v1` không đổi.
-- **Bản sửa của** Không có. Phần nơi chốn của hàng 8A-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. Cây gia đình và xưng hô để phiếu sau [P-M60](P-M60-gioi-tinh-cua-nhan-vat.md).
+- **Bản sửa của** Không có. Phần nơi chốn của hàng 8A-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. Cây gia đình và xưng hô để phiếu sau [P-M60](P-M60-gioi-tinh-cua-nhan-vat.md). Sửa 23/12 (TL) theo báo cáo định kì 10:30, chủ dự án đồng ý 14:01: biên ở Chương đã Lưu trữ.
 
 - **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M42](P-M42-quan-he-truc-tiep.md) đã gộp); **Mở khóa** 8A-7, 8A-8 (Kế hoạch đợt 4)
@@ -27,7 +27,7 @@
 
 1. **Chỉ đọc.** Cây tính từ quan hệ loại mẫu `inside`, `adjacent`, `located`, `stay` (theo `builtin_code`, không theo tên). Loại tự đặt không vào cây.
 2. **Tại một Chương hoặc cả Truyện.** Cho Chương: lấy quan hệ có khoảng phủ Chương đó, biên cuối theo Chương tính trọn (P-M42). Không cho Chương: lấy mọi quan hệ đang dùng.
-3. **Không chắc thì nói rõ.** Khoảng có biên `unknown`, `scene` hoặc `world` không so được với Chương: vẫn trả, `certain = false`. Có một nơi chứa chắc chắn thì các nơi chứa không chắc nằm ở `other_parents`, không dời nút.
+3. **Không chắc thì nói rõ.** Khoảng có biên `unknown`, `scene` hoặc `world` không so được với Chương: vẫn trả, `certain = false`. Biên ở Chương, cảnh đã Lưu trữ hay đã mất cũng vậy. Có một nơi chứa chắc chắn thì các nơi chứa không chắc nằm ở `other_parents`, không dời nút.
 4. **Mọi hồ sơ Nơi chốn đều có trong cây.** Nơi chưa có nơi chứa là gốc. Nơi chứa đang Lưu trữ thì nơi bên trong thành gốc; hồ sơ Lưu trữ không hiện.
 5. **Không treo vì dữ liệu lạ.** Gặp vòng (do hai khoảng không chắc) thì cắt ở cạnh không chắc, mỗi nơi xuất hiện đúng một lần.
 
@@ -43,7 +43,8 @@
 | 6 | Hai cạnh không chắc tạo vòng | mỗi nơi một lần, không treo |
 | 7 | Hỏi «ở đâu» của Hạnh tại Chương 5 | chuỗi Bến Gió, Làng Hạ, Châu Hải Đông |
 | 8 | Đổi tên loại mẫu «nằm trong» | cây không đổi |
-| 9 | 600 nơi, sâu 8 tầng | đủ 600, một lượt đọc hồ sơ mỗi 500 nơi |
+| 9 | Bến Gió nằm trong Làng Hạ từ Chương 3, Chương 3 vào Lưu trữ; xem Chương 5 | có, `certain = false` |
+| 10 | 600 nơi, sâu 8 tầng | đủ 600, một lượt đọc hồ sơ mỗi 500 nơi |
 
 ## Phạm vi sửa
 
@@ -67,7 +68,7 @@ MHT-02, MHT-05. Tới 2.000 nơi. Ngoài miền: cai quản lan xuống, đườ
 
 ## Nghiệm thu
 
-- [ ] Chín ca của Bảng ca đạt.
+- [ ] Mười ca của Bảng ca đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
