@@ -148,7 +148,7 @@ jobs:
       - name: Thử nghiệm tạm P-C22
         shell: bash
         run: |
-          echo '#[test] fn c22_failure_probe() { assert_eq!(1, 2); }' >> src-tauri/src/main.rs
+          sed -i 's/^    reloaded: u32,/    #[cfg_attr(test, ts(rename = "c22Probe"))] reloaded: u32,/' src-tauri/src/diagnostics.rs
       - run: cargo test --no-fail-fast -p lilikan
         if: steps.pv.outputs.ma == 'true'
       - name: Kiểu TypeScript sinh ra đã được commit
