@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M36](P-M36-codec-goi-tien-do-dang-ky.md) (#546, hai ca `probe_copy_ready`, `probe_copy_chain`), mọi codec nạp gói có bản ghi con.
 - **Bản sửa của** Không có. Tách từ #546 theo Quyết định TL 22/12 21:00, đề xuất ở [#592](https://github.com/nguyenvanhoang0/Lilikan/issues/592). Chủ dự án cho viết phiếu 22/12 21:55.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md), [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A55](P-A55-so-khop-truoc-nhap-va-id-nguon-khi-sao-chep.md), [P-A56](P-A56-kiem-neo-nguon-va-giu-ban-kho-cho-codec.md) đã gộp); **Mở khóa** [P-M36](P-M36-codec-goi-tien-do-dang-ky.md)
 
 ## Mục lục đọc
@@ -99,16 +99,26 @@ Codec giả có một loại cha độc lập thuộc Truyện và hai loại co
 - [x] Ca đỏ theo Bảng ca
 - [x] Giới hạn Sao chép ở nhập và xem trước
 - [x] Tham chiếu tùy chọn
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Các ca 1–14 và 9b của Bảng ca đạt; ca 1, 3, 6, 7, 10 đỏ trước khi sửa. Ca 4 cần trường mới nên không tính đỏ vì lỗi biên dịch.
-- [ ] Bộ thử P-A45, P-A46, P-A55, P-A56 và codec M1, M2, M10 đạt, không sửa kỳ vọng.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các ca 1–14 và 9b của Bảng ca đạt; ca 1, 3, 6, 7, 10 đỏ trước khi sửa. Ca 4 cần trường mới nên không tính đỏ vì lỗi biên dịch.
+- [x] Bộ thử P-A45, P-A46, P-A55, P-A56 và codec M1, M2, M10 đạt, không sửa kỳ vọng.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt.
+- [ ] CI xanh trên PR #617.
 
 ## Không làm
 
 Khai báo của M9 và hai ca `probe_*` (thuộc #546); chép mốc Tiến độ của N2 khi Sao chép Truyện ([P-A58](P-A58-sao-chep-truyen-mang-du-ban-ghi-con.md), cùng sửa `reconcile.rs`, bên gộp sau lấy `main`); tạo mốc Sẵn sàng đăng mới cho bản sao; giao diện nhập gói.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục tiếp tục, 7/7 mục phiếu và 1/1 Rust. Đọc thêm quyết định #617, mô phỏng #610 và mẫu PR để chốt ca. Tra SO_HUU, danh mục, hợp đồng và mục lục P-A58 để giữ phạm vi và điểm nối. Xem thêm các đoạn `reconcile.rs`, `parents.rs`, `apply/modules.rs`, `reconcile/children.rs`, `preview.rs`, `resume.rs`, bộ thử nhập, `package/snapshot.rs`, `reader/identity.rs`, `rebuild/restore.rs`, `payload.rs`, `jobs.rs` và điểm ngắt để kiểm dòng sổ, kiểu đích, phục hồi và commit.
+- **Đã xong** Điều kiện 1 dùng chung `copy_graph`, chỉ chặn bản sao thật trước lô lõi, kể cả nhập một phần. Xem trước ở lõi nêu lựa chọn, cha và khóa. Ca 14 phân biệt giữ chỗ với sao chép qua Truyện. Thiếu cha hợp lệ trả `io.unreadable`. Đối chiếu nội dung và sự kiện trừ ba bảng việc nền, kiểm lỗi lượt thử và biên nhận riêng.
+- **Điều kiện 2** Tra theo loại và UUID trên cha, con và mảng lồng. Ca 9b và 12 tách trường tùy chọn khỏi đường cũ trên cha, giữ hành vi con và độ chặt của trường bắt buộc.
+- **Điều kiện 3** Ngắt sau commit lõi và codec ở hai lượt, mở lại, tiếp tục cùng việc, so ID, số bản và liên kết với đối chứng.
+- **Kiểm** 13 đỏ, 6 hồi quy xanh trước sửa. Sau sửa đạt 19/19, Rust toàn workspace (1.846 đạt, 4 bỏ qua), SQLite, hợp đồng, mọi `tools/check_*.py`, check, lint và format:check của app. Máy thiếu sudo, dùng Rust và thư viện trong thư mục tạm.
+- **Còn mở** Theo dõi CI và duyệt mã. P-A57 gộp trước P-A58. M9 và hai ca probe thuộc #546.
+- **Tiêu hao** Hạn mức 5 giờ không hiển thị trước → sau, 2 phiên, không có số đo ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Không còn. Đã áp dụng các quyết định trên #617.
