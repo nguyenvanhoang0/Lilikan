@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Soạn thảo; [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md) (bảng Ý tưởng)
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -15,10 +15,10 @@
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | Hợp đồng | 35–74 | 631 |
 | 2 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 82–93 | 82–93 | 58 |
-| 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 158–188 | 158–188 | 171 |
-| 4 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 289–289 | 289–289 | 68 |
+| 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 157–187 | 157–187 | 171 |
+| 4 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 287–287 | 287–287 | 68 |
 | 5 | `docs/thiet-ke/van-ban/A3-Form-thiet-ke-lai.md` | dòng 197–220 | 197–220 | 141 |
-| 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | 7 · Bảng tương tác | 442–457 | 284 |
+| 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | 7 · Bảng tương tác | 440–455 | 293 |
 
 ## Mục tiêu
 
@@ -34,7 +34,7 @@
 
 ## Hợp đồng
 
-- **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `idea-triage` (`page`); `idea-panel` (`tool`); `idea-quick` (`page`). Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `idea_capture.`.
+- **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `idea-triage` (`page`); `idea-panel` (`tool`, `order` 50); `idea-quick` (`page`). Thứ tự trên ray theo bảng `order` ở [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md). Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `idea_capture.`.
 - **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
 - **Ghi ý nhanh:** ô một dòng neo ở con trỏ, đổi phía khi sát mép, không che dòng đang gõ. Enter lưu, Esc bỏ; ô trống thì báo «Nhập ít nhất một chữ.» tại ô. Màn `idea-quick` là vùng viết mẫu để thử ô này.
 - **Duyệt nhanh:** một thẻ mỗi lần; G Giữ, S Để sau, → Bỏ qua, A Lưu trữ, Ctrl+Z hoàn tác từng bước. Lượt dùng danh sách chốt lúc bắt đầu. «Dừng và lưu vị trí» trả về nơi mở.
@@ -44,7 +44,7 @@
 
 ## Điểm nối
 
-[P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) → `FeatureView`, `viewState()`, `Toast`, `ViewStateNotice` ở `app/src/lib/shell/`; mẫu cách dùng ở `app/src/lib/shell/demo/`.
+[P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) (đã gộp, `3af419ee`) → `app/src/lib/shell/`: `FeatureView` (`registry.ts`), `viewState(params)` (`view-state.ts`), `showToast({ message, onundo?, onview? })` (`toast.ts`, không tự vẽ `Toast.svelte`), `ViewStateNotice.svelte`. Chép `app/src/lib/shell/demo/` làm khuôn rồi đổi id, tiền tố khóa chữ. Màn `library` khi nằm trong dải tab của Thư viện nhận `params` rỗng.
 
 ## Miền hỗ trợ
 

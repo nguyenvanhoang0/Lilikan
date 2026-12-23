@@ -98,11 +98,17 @@ pub enum ImportComparison {
 /// Cha hiện có đã được chọn lấy bản trong gói cho lô codec này.
 #[derive(Default)]
 pub struct ImportLoadContext {
+    kept_docs: std::sync::Arc<BTreeSet<Uuid>>,
     take_incoming: BTreeSet<Uuid>,
     copy_sources: BTreeMap<Uuid, Uuid>,
 }
 
 impl ImportLoadContext {
+    /// Đúng khi N1 giữ đầu khác gói theo lựa chọn Giữ của Doc hoặc Chương.
+    /// Tra theo ID đích codec nhận được. Dùng lại đầu giống hệt trả sai.
+    pub fn keeps_local_doc(&self, doc: Uuid) -> bool {
+        self.kept_docs.contains(&doc)
+    }
     /// ID nguồn của bản ghi được chọn Sao chép trực tiếp trong lô này.
     pub fn copy_source_id(&self, target: Uuid) -> Option<Uuid> {
         self.copy_sources.get(&target).copied()

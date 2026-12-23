@@ -92,7 +92,7 @@ Trái
 Phải
 Trên
 Dưới
-Quy tắc 01/12: mọi bộ chọn một từ 4 lựa chọn (hàng nút, hàng tab, thẻ có mô tả) dùng menu đổ xuống. Nút ghi giá trị hiện tại + dấu ⌄; menu neo dưới nút, mục đang chọn có ✓ và nền sel; chọn là đóng, Esc hoặc bấm ngoài cũng đóng. Trên 7 lựa chọn có ô lọc ở đầu menu. Số lựa chọn đổi theo dữ liệu thì tự đổi giữa seg và dd. Ngoại lệ 08/12: hàng mục lớn (nhóm Thư viện, mục của Truyện, Quyển) là điều hướng giữa các phần nên giữ hàng tab, cuộn ngang khi hẹp.
+Quy tắc 01/12: mọi bộ chọn một từ 4 lựa chọn (hàng nút, hàng tab, thẻ có mô tả) dùng menu đổ xuống. Nút ghi giá trị hiện tại + dấu ⌄; menu neo dưới nút, mục đang chọn có ✓ và nền sel; chọn là đóng, Esc hoặc bấm ngoài cũng đóng. Trên 7 lựa chọn có ô lọc ở đầu menu. Số lựa chọn đổi theo dữ liệu thì tự đổi giữa seg và dd. Ngoại lệ 08/12: hàng mục lớn (nhóm Thư viện, mục của Truyện, Quyển) là điều hướng giữa các phần nên giữ hàng tab, cuộn ngang khi hẹp. 22/12 áp thêm cho mục con của một nhóm Cài đặt (Giao diện, Dữ liệu) và các mục của Tiến độ, Hành trình viết: hàng tab cao 44 px, chữ 14 px, mục đang mở gạch accent, không đổi sang dropdown dù có từ 4 mục. Kiểu xem của cùng một nội dung (Kiểu xem Timeline, Lưới hay Danh sách) vẫn là bộ chọn.
 Bật / tắt · switch
 Bật
 Tắt

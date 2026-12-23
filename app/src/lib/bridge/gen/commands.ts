@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 e9d8d3f3de84eba5b253b83a20b3579ed41ee749e92bebf70859bf1e86af277c
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 034833a085f6750d7dfc3bf48cacae44b19fa59401090a409b95bdfa4f1b6a04
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 6ed73a0f2887300c757147f6a3b351ecf155aa0448ac01dbe614ea0d01fc1950
 
 import { invoke } from "@tauri-apps/api/core";
@@ -86,6 +86,10 @@ import type { LibChapterUpdateReq } from "../../types/gen/LibChapterUpdateReq";
 import type { LibChapterUpdateRes } from "../../types/gen/LibChapterUpdateRes";
 import type { LibDocPlaceGetReq } from "../../types/gen/LibDocPlaceGetReq";
 import type { LibDocPlaceGetRes } from "../../types/gen/LibDocPlaceGetRes";
+import type { LibDraftListReq } from "../../types/gen/LibDraftListReq";
+import type { LibDraftListRes } from "../../types/gen/LibDraftListRes";
+import type { LibDraftToChapterReq } from "../../types/gen/LibDraftToChapterReq";
+import type { LibDraftToChapterRes } from "../../types/gen/LibDraftToChapterRes";
 import type { LibShelfListReq } from "../../types/gen/LibShelfListReq";
 import type { LibShelfListRes } from "../../types/gen/LibShelfListRes";
 import type { LibStoryCreateReq } from "../../types/gen/LibStoryCreateReq";
@@ -179,18 +183,20 @@ type CfgScopeGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgScopeGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddReq = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibDraftListReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibDraftListRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibDraftMoveReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibDraftMoveRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibDraftToChapterReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibDraftToChapterRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageImportReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageImportRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageListReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageListRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageReadReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageReadRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibProgressConfirmReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibProgressConfirmRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibProgressGetReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibProgressGetRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibProgressRevokeReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibProgressRevokeRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewListReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewListRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewResolveReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -487,6 +493,18 @@ export function libImageList(req: LibImageListReq): Promise<LibImageListRes> {
 
 export function libImageRead(req: LibImageReadReq): Promise<LibImageReadRes> {
   return invoke<LibImageReadRes>("lib_image_read", { req }).catch(throwAppError);
+}
+
+export function libProgressConfirm(req: LibProgressConfirmReq): Promise<LibProgressConfirmRes> {
+  return invoke<LibProgressConfirmRes>("lib_progress_confirm", { req }).catch(throwAppError);
+}
+
+export function libProgressGet(req: LibProgressGetReq): Promise<LibProgressGetRes> {
+  return invoke<LibProgressGetRes>("lib_progress_get", { req }).catch(throwAppError);
+}
+
+export function libProgressRevoke(req: LibProgressRevokeReq): Promise<LibProgressRevokeRes> {
+  return invoke<LibProgressRevokeRes>("lib_progress_revoke", { req }).catch(throwAppError);
 }
 
 export function libReviewList(req: LibReviewListReq): Promise<LibReviewListRes> {

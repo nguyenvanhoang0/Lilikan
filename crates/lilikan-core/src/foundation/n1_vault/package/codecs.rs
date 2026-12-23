@@ -40,6 +40,15 @@ pub struct ModuleRecords {
 
 /// Codec do phần sở hữu dữ liệu cung cấp, kể cả khi tính năng đang tắt.
 pub trait PackageCodec: Send + Sync {
+    /// Đường chứa (rỗng cho gốc), tên trường neo, lần gắn và Doc trong cùng phần tử.
+    /// Bộ thiếu hoặc trái nguồn làm gói bị từ chối với `io.unreadable`.
+    fn anchor_bindings(
+        &self,
+        _record: &Value,
+    ) -> &'static [(&'static str, &'static str, &'static str, &'static str)] {
+        &[]
+    }
+
     /// Tên thư mục trao đổi, dùng chữ thường ASCII, số hoặc dấu gạch dưới.
     fn name(&self) -> &str;
 
@@ -108,6 +117,15 @@ pub struct ExternalObject {
 
 /// Codec nạp lại do phần sở hữu cung cấp. Dùng chung giao dịch dựng kho.
 pub trait RestoreCodec: Send + Sync {
+    /// Đường chứa (rỗng cho gốc), tên trường neo, lần gắn và Doc trong cùng phần tử.
+    /// Bộ thiếu hoặc trái nguồn làm gói bị từ chối với `io.unreadable`.
+    fn anchor_bindings(
+        &self,
+        _record: &Value,
+    ) -> &'static [(&'static str, &'static str, &'static str, &'static str)] {
+        &[]
+    }
+
     fn name(&self) -> &str;
 
     /// Các đường dẫn tham chiếu và kiểu đích. Dùng dấu chấm cho đối tượng lồng,
