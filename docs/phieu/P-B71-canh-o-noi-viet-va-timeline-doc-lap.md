@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo; [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md) (bảng Timeline); Thư viện (nhóm Timeline)
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): mỗi Truyện một Timeline.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
@@ -37,7 +37,7 @@
 - **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
 - **Thanh nổi** khi bôi chữ: «Tạo cảnh từ vùng chọn…». Các lệnh khác của thanh nổi để phiếu của chúng. Hủy thì giữ vùng chọn.
 - **Cột Timeline** (`tool`): cảnh của Chương đang mở theo thứ tự đoạn, ‹ › sang Chương kề, thêm cảnh dự kiến, bấm cảnh thì tô đoạn, «Bỏ tô».
-- **Thư viện › Timeline:** danh sách Timeline, cột ghi tên Truyện hoặc «Độc lập». Hộp «Timeline mới» có Phạm vi Thuộc Truyện hoặc Độc lập; chọn Độc lập thì ẩn ô Truyện.
+- **Thư viện › Timeline:** danh sách Timeline, cột ghi tên Truyện hoặc «Độc lập». Hộp «Timeline mới» có Phạm vi Thuộc Truyện hoặc Độc lập; chọn Độc lập thì ẩn ô Truyện. **Mỗi Truyện chỉ có một Timeline** (P-M20): Truyện đã có thì dòng của nó mờ trong ô Truyện, ghi «Đã có Timeline», kèm nút «Mở Timeline».
 - Màn `scene-from-text` là vùng viết mẫu ghép thanh nổi với cột. Chưa hiện «Điền giờ…» và dấu Thiếu giờ (cần Lịch, đợt 4).
 - **Tình huống** (`?state=`): `first` (chưa có Chương), `loading`, `read_only`, `off`. Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
 
@@ -61,6 +61,7 @@
 
 - [ ] Ca ở Mục tiêu.
 - [ ] Vùng chọn qua ba đoạn: nơi gắn ghi «đoạn 2–4», tô đủ ba đoạn.
+- [ ] Hộp «Timeline mới»: chọn Truyện đã có Timeline không được, nút Mở Timeline tới đúng Timeline đó; Timeline độc lập tạo được nhiều.
 - [ ] Vùng chọn trống hoặc chỉ có khoảng trắng: không có thanh nổi.
 - [ ] Bản thảo độc lập: cột nêu lý do chưa có Timeline, không có nút chết.
 - [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.

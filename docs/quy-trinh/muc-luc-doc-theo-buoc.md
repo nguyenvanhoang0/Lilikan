@@ -37,7 +37,7 @@ Công cụ kiểm phần có trong repo (trạng thái phiếu, phiếu cần c�
 
 ## bat-dau · Bắt đầu phiếu
 
-**12 mục · khoảng 6.300 chữ.**
+**12 mục · khoảng 6.400 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -51,8 +51,8 @@ Công cụ kiểm phần có trong repo (trạng thái phiếu, phiếu cần c�
 | 8 | `docs/quy-trinh/phien-code.md` | 5. Bàn giao | 101–109 | 258 |
 | 9 | `docs/quy-trinh/quy-uoc-ma.md` | 1. Ngôn ngữ | 9–52 | 582 |
 | 10 | `docs/quy-trinh/quy-uoc-ma.md` | 4. Chú thích | 75–81 | 101 |
-| 11 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 23–40 | 2.150 |
-| 12 | `docs/quy-trinh/mien-ho-tro.md` | Cách dùng | 41–45 | 115 |
+| 11 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–43 | 2.243 |
+| 12 | `docs/quy-trinh/mien-ho-tro.md` | Cách dùng | 44–48 | 115 |
 
 Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3. Rust`; phiếu chạm `app/` đọc thêm mục `5. TypeScript và Svelte`. Hai mục này nằm ở bước `ma-rust` và `ma-ts`.
 
@@ -98,19 +98,19 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 
 ## duyet-ke-hoach · Duyệt kế hoạch của phiếu Cơ chế
 
-**3 mục · khoảng 2.700 chữ.**
+**3 mục · khoảng 2.800 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/quy-trinh/duyet-pr.md` | Phiếu Cơ chế và PR của TL | 114–119 | 251 |
 | 2 | `docs/quy-trinh/phien-code.md` | 2. Trước khi sửa | 42–55 | 323 |
-| 3 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 23–40 | 2.150 |
+| 3 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–43 | 2.243 |
 
 Đọc thêm mục Bất biến, Bảng ca của phiếu (nằm ngay trong tệp phiếu, `--print` không in).
 
 ## duyet-1 · Duyệt chéo vòng 1
 
-**14 mục · khoảng 7.500 chữ.**
+**14 mục · khoảng 7.600 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -125,24 +125,24 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 | 9 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 54–174 | 2.742 |
 | 10 | `docs/quy-trinh/duyet-pr.md` | 8. Tiêu chuẩn theo loại phiếu, gộp sớm, đóng băng quy ước | 175–212 | 741 |
 | 11 | `docs/quy-trinh/quy-uoc-ma.md` | 7. Khi duyệt | 98–100 | 46 |
-| 12 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 23–40 | 2.150 |
+| 12 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–43 | 2.243 |
 | 13 | `docs/quy-trinh/mau-duyet.md` | Báo cáo duyệt | 56–89 | 410 |
 | 14 | `docs/quy-trinh/mau-duyet.md` | Ca tái hiện | 90–102 | 75 |
 
 ## duyet-2 · Duyệt vòng 2 trở đi
 
-**4 mục · khoảng 5.400 chữ.**
+**4 mục · khoảng 5.500 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 54–174 | 2.742 |
-| 2 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 23–40 | 2.150 |
+| 2 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–43 | 2.243 |
 | 3 | `docs/quy-trinh/mau-duyet.md` | Báo cáo duyệt | 56–89 | 410 |
 | 4 | `docs/quy-trinh/mau-duyet.md` | Ca tái hiện | 90–102 | 75 |
 
 ## sua-gop-y · Sửa theo góp ý
 
-**6 mục · khoảng 3.800 chữ.**
+**6 mục · khoảng 3.900 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -151,7 +151,7 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 | 3 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 75–100 | 296 |
 | 4 | `docs/quy-trinh/phien-code.md` | 6. Sửa sau khi duyệt | 110–125 | 299 |
 | 5 | `docs/quy-trinh/quy-uoc-ma.md` | 1. Ngôn ngữ | 9–52 | 582 |
-| 6 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 23–40 | 2.150 |
+| 6 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–43 | 2.243 |
 
 ## sua-loi · Sửa lỗi phát sinh sau khi gộp
 

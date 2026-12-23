@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) (tab Timeline)
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): Arc là danh sách thành viên, xóa Arc là đưa vào Lưu trữ.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
@@ -39,6 +39,8 @@ Mở tab Timeline của «Mùa gió chướng», tác giả xem tám cảnh theo
 - **Danh sách cảnh** theo thứ tự kể, gom theo Chương; cảnh dự kiến viền đứt, có chữ «Dự kiến». Bản đồ Chương thu sẵn, bấm mới mở; vùng dạng canvas kéo được hai chiều.
 - **Cảnh dự kiến:** thêm, «Sửa cảnh…», «Xóa cảnh…» (vào Lưu trữ, có Hoàn tác) từ ⋯, chuột phải và Shift+F10.
 - **Cột Arc** 300 px: phạm vi Cả Truyện hoặc một Quyển, tìm, tạo, sửa, xóa. Tạo Arc: tên, Từ Chương, Đến Chương; Đến trước Từ thì báo tại ô.
+- **Arc là danh sách thành viên** (Chương hoặc cảnh), như lõi. «Từ, Đến» chỉ là cách thêm nhanh một dãy: lúc lưu, mọi Chương trong dãy thành thành viên. Chương chèn vào giữa sau đó **không** tự vào Arc. Ví dụ: Arc gồm Chương 12–14, thêm Chương mới sau Chương 12 thì Arc vẫn ba Chương.
+- **Xóa Arc… là đưa vào Lưu trữ**, có Hoàn tác. Phiếu này dùng dữ liệu mẫu; lõi làm ở [P-M49](P-M49-luu-tru-arc.md).
 - **Chưa hiện:** Lịch…, Gắn thời gian…, kiểu xem Ngang và Làn, dấu Thiếu giờ. Các phần này cần mô-đun Lịch của đợt 4.
 - **Tình huống** (`?state=`): `first`, `loading`, `read_only`, `off` (kèm nút Công cụ và kiểm tra), `many` (500 Chương). Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
 
@@ -62,7 +64,8 @@ Mở tab Timeline của «Mùa gió chướng», tác giả xem tám cảnh theo
 
 - [ ] Ca ở Mục tiêu.
 - [ ] Arc đi qua hai Quyển hiện đủ khi xem Cả Truyện, và phần thuộc Quyển khi lọc theo Quyển.
-- [ ] Xóa Arc: Chương và cảnh giữ nguyên; Hoàn tác trả Arc.
+- [ ] Xóa Arc: Chương và cảnh giữ nguyên; Hoàn tác trả Arc với đủ thành viên cũ.
+- [ ] Chèn Chương vào giữa dãy của Arc: Arc không thêm thành viên.
 - [ ] Truyện chưa có Chương vẫn thêm được cảnh dự kiến.
 - [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
 - [ ] Ca đo hình học: cột Arc 300 px; màn lúc mở không quá 20 điều khiển, bản đồ Chương thu; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.

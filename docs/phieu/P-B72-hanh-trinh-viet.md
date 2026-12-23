@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) (tab Hành trình viết)
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): hàng mục lớn thay ô Xem, hộp mục tiêu theo A27.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
@@ -36,11 +36,11 @@ Tác giả mở Hành trình viết của «Mùa gió chướng», xem các phi�
 
 - **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `journey` (`tab`). Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `journey.`.
 - **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
-- **Phạm vi, Xem** là dropdown; **Kỳ** là nút đoạn hai lựa chọn. Bốn cách xem: Phiên, Cột mốc, Tiến độ, Sản lượng; Phiên là mặc định.
+- **Bốn mục** Phiên, Cột mốc, Tiến độ, Sản lượng là **hàng mục lớn** ngay dưới tiêu đề (A1.2 #111, ngoại lệ có chốt cho nhóm 4 mục); Phiên là mặc định. **Phạm vi** là dropdown; **Kỳ** là nút đoạn hai lựa chọn.
 - **Ba nghĩa tách nhau:** «0» là đã đo mà không viết thêm; «Chưa đo» là lúc tắt ghi; «Chưa có dữ liệu» là nguồn chưa đủ. Không cộng, không vẽ ba thứ như nhau.
 - **Phiên:** nạp thêm khi cuộn; phiên còn mốc thì có nút mở bản đã ghi (gọi hàm truyền vào), mất mốc thì ghi «Không còn mốc để mở lại».
 - **Cột mốc:** form ngay dưới tiêu đề; ⋯ có Đổi tên…, Ghim hoặc Bỏ ghim, Ẩn cột mốc, đều có Hoàn tác.
-- **Mục tiêu viết…:** hộp «Số tiếng mỗi ngày» cho cả Truyện, có «Bỏ mục tiêu». Không có lựa chọn «Chương này» (quyết định 22/12, P-T21).
+- **Mục tiêu viết…:** hộp «Số tiếng mỗi ngày» cho cả Truyện. Chưa có mục tiêu ngày thì tạo và ghim; có một thì **Đổi chỉ tiêu**, áp từ kỳ kế tiếp; «Bỏ mục tiêu» là Lưu trữ, có Hoàn tác; có từ hai trở lên thì hộp chỉ có nút «Mở Hành trình viết › Mục tiêu», gọi hàm truyền vào. Không có lựa chọn «Chương này» (quyết định 22/12, P-T21).
 - **Tình huống** (`?state=`): `first`, `loading`, `read_only`, `busy`, `locked`, `off`, `many` (500 phiên). Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
 
 ## Điểm nối
@@ -64,6 +64,7 @@ Tác giả mở Hành trình viết của «Mùa gió chướng», xem các phi�
 - [ ] Ca ở Mục tiêu.
 - [ ] Kỳ có hai ngày «Chưa đo»: tổng không tính hai ngày đó là 0 và có dòng giải thích.
 - [ ] Phiên qua nửa đêm tính một phiên ở ngày bắt đầu, số tiếng chia theo ngày.
+- [ ] Hộp mục tiêu với 0, 1 và 2 mục tiêu ngày: đúng ba cách ở Hợp đồng.
 - [ ] Mục tiêu nhập 0, số âm hoặc chữ: báo tại ô, không lưu.
 - [ ] Tắt Hành trình viết: dải nêu chỗ bật lại, lịch sử không bị nói là đã mất.
 - [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
@@ -75,6 +76,6 @@ Tác giả mở Hành trình viết của «Mùa gió chướng», xem các phi�
 
 ## Không làm
 
-Màn Mục tiêu theo kỳ (chờ [P-T21](P-T21-thiet-ke-chinh-hop-sau-moi-lo.md) vẽ); xuất nhật ký; chuỗi ngày viết; thẻ tóm tắt ở Thư viện. Nối lệnh thật (P-B49, dự kiến).
+Mục Mục tiêu theo kỳ (A27, mức Nâng cao, phiếu riêng); xuất nhật ký; chuỗi ngày viết; thẻ tóm tắt ở Thư viện. Nối lệnh thật (P-B49, dự kiến).
 
 ## Bàn giao
