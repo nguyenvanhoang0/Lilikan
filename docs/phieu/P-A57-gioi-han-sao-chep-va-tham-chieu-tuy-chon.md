@@ -9,16 +9,16 @@
 
 ## Mục lục đọc
 
-**7 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A57`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A57`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 113–170 | 113–170 | 351 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 248–300 | 248–300 | 169 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 364–463 | 364–463 | 338 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 176–260 | 176–260 | 279 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 30–129 | 30–129 | 304 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 37–95 | 37–95 | 283 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 113–183 | 113–183 | 413 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 255–317 | 255–317 | 210 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 380–506 | 380–506 | 432 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 176–264 | 176–264 | 285 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 30–132 | 30–132 | 314 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 37–110 | 37–110 | 361 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/package/reader.rs` | dòng 378–413 | 378–413 | 98 |
 
 ## Mục tiêu
@@ -65,11 +65,11 @@ Codec giả có một loại cha độc lập thuộc Truyện và hai loại co
 | 7 | Cha có hai con trỏ nhau, Sao chép cha; Sao chép Truyện chứa cha | liên kết của bản sao trỏ con bản sao; liên kết gốc không đổi |
 | 8 | Con trỏ bản ghi chỉ có ở kho, nhập bình thường | gói được nhận, ID giữ nguyên |
 | 9 | Như ca 8, UUID đó trùng ID một bản ghi loại khác đang được Sao chép | ID giữ nguyên |
+| 9b | Trường `*_id` tùy chọn trên cha không có khai báo khác, trùng UUID loại khác được Sao chép | giữ ID, không đi đường cũ |
 | 10 | Tham chiếu tùy chọn nằm trong mảng lồng | đổi từng phần tử có bản sao |
 | 11 | Tham chiếu bắt buộc thiếu đích trong gói; đường dẫn khai cả hai nơi, thiếu đích | `io.unreadable` ở cả hai |
 | 12 | Codec chỉ khai tham chiếu tùy chọn, bản ghi có thêm trường `_id` cũ chưa khai | trường cũ vẫn đổi theo bản sao như trước |
 | 13 | Ca 7 ngắt sau lô lõi, sau lô codec rồi chạy lại cùng `job_id` | cùng ID, cùng liên kết, một bản sao |
-| 9b | Trường `*_id` tùy chọn trên cha không có khai báo khác, trùng UUID loại khác được Sao chép | giữ ID, không đi đường cũ |
 | 14 | A là dòng giữ chỗ, lần lượt chọn A và Truyện | A không tạo bản sao, Truyện bị chặn, xem trước chỉ nêu Truyện |
 
 ## Quyết định của TL trên PR #617 (23/12)

@@ -252,6 +252,58 @@ impl<'a> Reconciliation<'a> {
         Ok(plan)
     }
 
+    // Một đồ thị cho cả lan truyền bản sao khi nhập và truy ngược khi xem trước.
+    fn copy_graph(&self, records: impl Iterator<Item = &'a Value>) -> CopyGraph<'a> {
+        let mut children = BTreeMap::<RecordKey<'_>, Vec<RecordKey<'_>>>::new();
+        for (&doc, &chapter) in &self.chapters {
+            children
+                .entry((OBJECTS, chapter))
+                .or_default()
+                .push((OBJECTS, doc));
+        }
+        for record in records {
+            let Some(child) = record_key(record, &self.ledger_kinds, &self.child_parents) else {
+                continue;
+            };
+            if let Some(&(_, parent)) = self.child_parents.get(&child) {
+                children.entry((OBJECTS, parent)).or_default().push(child);
+                continue;
+            }
+            let parent_field = match record["kind"].as_str() {
+                Some("context") => "scope_id",
+                Some("volume" | "chapter") => "story_id",
+                Some("doc_version" | "doc_revision" | "text_anchor" | "doc_checkpoint") => "doc_id",
+                Some("provenance") => "dest_object_id",
+                _ => "owner_scope_id",
+            };
+            if let Some(parent) = uuid(record, parent_field) {
+                children.entry((OBJECTS, parent)).or_default().push(child);
+            }
+        }
+        children
+    }
+
+    fn extend_copies(
+        &mut self,
+        records: impl Iterator<Item = &'a Value>,
+        copy_id: &impl Fn(Uuid, Option<&str>) -> Uuid,
+    ) {
+        if self.copies.is_empty() {
+            return;
+        }
+        let children = self.copy_graph(records);
+        let mut pending = self.copies.keys().copied().collect::<Vec<_>>();
+        while let Some(key) = pending.pop() {
+            for &child in children.get(&key).into_iter().flatten() {
+                if let std::collections::btree_map::Entry::Vacant(entry) = self.copies.entry(child)
+                {
+                    entry.insert(copied_id(&self.namespaces, child, copy_id));
+                    pending.push(child);
+                }
+            }
+        }
+    }
+
     fn namespace<'r>(&self, kind: &'r str, id: Uuid) -> &'r str {
         if self.child_parents.contains_key(&(kind, id)) {
             kind
