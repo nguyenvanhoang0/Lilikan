@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo; [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md) (bảng Ý tưởng)
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): phạm vi của lượt duyệt và lượt dở.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
@@ -37,7 +37,8 @@
 - **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `idea-triage` (`page`); `idea-panel` (`tool`, `order` 50); `idea-quick` (`page`). Thứ tự trên ray theo bảng `order` ở [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md). Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `idea_capture.`.
 - **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
 - **Ghi ý nhanh:** ô một dòng neo ở con trỏ, đổi phía khi sát mép, không che dòng đang gõ. Enter lưu, Esc bỏ; ô trống thì báo «Nhập ít nhất một chữ.» tại ô. Màn `idea-quick` là vùng viết mẫu để thử ô này.
-- **Duyệt nhanh:** một thẻ mỗi lần; G Giữ, S Để sau, → Bỏ qua, A Lưu trữ, Ctrl+Z hoàn tác từng bước. Lượt dùng danh sách chốt lúc bắt đầu. «Dừng và lưu vị trí» trả về nơi mở.
+- **Duyệt nhanh:** một thẻ mỗi lần; G Giữ, S Để sau, → Bỏ qua, A Lưu trữ, Ctrl+Z hoàn tác từng bước. **Một lượt gồm một phạm vi và một vòng đời** (như lõi P-M26), dùng danh sách chốt lúc bắt đầu. Đang lọc «Tất cả» hay theo Nơi dùng thì hỏi chọn phạm vi trước khi mở. Có lượt dở thì hỏi «Tiếp tục» hoặc «Bắt đầu lại». Hoàn tác một ý đã đổi ở nơi khác thì bị từ chối: nêu lý do tại thẻ, giữ nguyên ý. «Dừng và lưu vị trí» trả về nơi mở.
+- Ý ghi nhanh thuộc phạm vi Truyện đang mở; ở bản thảo độc lập thì thuộc Thư viện.
 - **Bảng Ý tưởng** (`tool`): lọc «Gắn với bản thảo này» hoặc «Trong Truyện này», ghi nhanh ở đầu bảng, gắn ý vào Chương, «Mở trong Thư viện» gọi hàm truyền vào.
 - Phím G, S, A, → chỉ nhận khi focus ở thẻ, không nhận khi đang gõ ở ô nào.
 - **Tình huống** (`?state=`): `first`, `read_only`, `busy`, `off`. Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
@@ -64,6 +65,8 @@
 - [ ] Ô ghi ý ở dòng cuối và ở mép phải màn hình: nằm trọn trong cửa sổ, không che dòng đang gõ.
 - [ ] Đang ghép Telex «triều», Enter lần đầu chốt chữ, lần hai mới lưu.
 - [ ] Duyệt 12 ý rồi Ctrl+Z ba lần: ba ý cuối về vòng đời cũ, thẻ quay lại đúng ý.
+- [ ] Dừng ở ý 5, mở lại: Tiếp tục vào ý 5; Bắt đầu lại vào ý 1.
+- [ ] Hoàn tác bị từ chối: câu lý do hiện, ý không đổi.
 - [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
 - [ ] Ca đo hình học: ô ghi ý cách dòng đang gõ ít nhất 4 px; bảng đứng vừa ở cột 240 px; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.

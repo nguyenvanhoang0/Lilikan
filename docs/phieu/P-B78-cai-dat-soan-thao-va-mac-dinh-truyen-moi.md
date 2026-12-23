@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** trang Cài đặt, trang Truyện
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): khối Bộ công cụ mặc định giao P-B84.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
@@ -37,6 +37,8 @@ Trong Cài đặt › Soạn thảo, tác giả thêm thẻ «Bến sông» vào
 - **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `settings-writing` (`settings`); `story-settings` (`story`). Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `settings_writing.`.
 - **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
 - **Nhóm Soạn thảo** ba khối: Quy ước biên tập (công tắc Tô vai trò, nút mở bộ định dạng gọi hàm truyền vào), Chữ (phông, cỡ), Mặc định cho Truyện mới.
+- Phông, cỡ và Tô vai trò **chưa có khóa thiết lập** trong `danh_muc_ma.toml`: chỉ giữ trong bộ nhớ, không tự đặt khóa.
+- Trong khối Mặc định cho Truyện mới, phần Bộ công cụ chỉ là nút «Mở danh sách công cụ…» gọi hàm truyền vào; màn ở [P-B84](P-B84-bo-cong-cu-cua-truyen.md).
 - **Bộ danh sách của Thư viện:** Thẻ Wiki, Nhãn loại, Loại cảnh; tìm, thêm, «Đổi tên hoặc màu…». Đổi mục đang dùng thì qua bước xem trước rồi «Áp thay đổi», có Hoàn tác.
 - **Trùng tên** (A1.2 #103): so sau khi bỏ dấu và chữ thường, không tự gộp. Gộp giữ mục cũ; Giữ cả hai thêm «(2)»; Hủy bỏ mục mới.
 - **Cài đặt của Truyện:** mỗi bộ ghi «Bản riêng» hoặc «Tham chiếu Thư viện». Tham chiếu chỉ đọc, có «Chuyển thành bản riêng…»; Chép thì sửa tại Truyện.
@@ -74,6 +76,6 @@ Trong Cài đặt › Soạn thảo, tác giả thêm thẻ «Bến sông» vào
 
 ## Không làm
 
-Bộ định dạng vai trò (A14, còn chờ chốt mô hình); bộ công cụ mặc định ([P-B84](P-B84-bo-cong-cu-cua-truyen.md)); nhãn Chương. Nối lệnh thật (phiếu nối dây, dự kiến; lệnh mặc định phạm vi Thư viện còn chờ chốt).
+Bộ định dạng vai trò (A14, còn chờ chốt mô hình); màn Bộ công cụ mặc định (P-B84); nhãn Chương. Nối lệnh thật (phiếu nối dây, dự kiến; lệnh mặc định phạm vi Thư viện còn chờ chốt).
 
 ## Bàn giao
