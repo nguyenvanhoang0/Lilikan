@@ -4,8 +4,38 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Chạy đủ mọi job bằng tay, ví dụ trước khi phát hành.
+  workflow_dispatch:
+
+# PR có commit mới thì hủy lượt cũ, trừ PR gắn nhãn `giữ-ci` (phiếu cần đo nhiều lượt).
+# main chạy lần lượt, không hủy lượt đang chạy; lượt đang xếp hàng bị lượt mới hơn thay (tools/ci_scope.sh tính bù phần mã đó).
+concurrency:
+  group: >-
+    kiem-${{ github.event_name == 'push' && 'main'
+    || github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'giữ-ci') && format('pr-{0}', github.event.pull_request.number)
+    || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Xếp loại thay đổi trước khi cấp máy cho job nặng (tools/ci_scope.sh). Job bị bỏ qua tính là đạt.
+  pham-vi:
+    name: Phạm vi thay đổi
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      rust: ${{ steps.pv.outputs.rust }}
+      giao_dien: ${{ steps.pv.outputs.giao_dien }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: pv
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/ci_scope.sh
+
   tai-lieu:
     name: Hợp đồng dữ liệu và giao tiếp
     runs-on: ubuntu-latest
@@ -36,9 +66,14 @@ jobs:
 
       - name: Bộ thử sinh và kiểm tên kiểu lệnh
         run: python3 -m unittest tools/test_generated_ts.py
+      - name: Bộ thử xếp loại thay đổi của CI
+        run: python3 -m unittest tools/test_ci_scope.py
 
   rust:
     name: Lõi Rust (${{ matrix.os }})
+    needs: pham-vi
+    # Xếp loại lỗi thì vẫn chạy.
+    if: ${{ !cancelled() && needs.pham-vi.outputs.rust != 'false' }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -46,26 +81,16 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
-      # PR chỉ sửa tài liệu thì bỏ qua các bước dưới; job vẫn báo đạt (tools/ci_scope.sh).
-      - name: Phạm vi thay đổi
-        id: pv
-        shell: bash
-        run: bash tools/ci_scope.sh
       - uses: dtolnay/rust-toolchain@stable
-        if: steps.pv.outputs.ma == 'true'
         with:
           components: rustfmt, clippy
       - uses: actions/setup-python@v5
-        if: steps.pv.outputs.ma == 'true'
         with:
           python-version: "3.13"
       - uses: Swatinem/rust-cache@v2
-        if: steps.pv.outputs.ma == 'true'
       - name: Khóa đệm gói Tauri trên Linux
         id: apt
-        if: steps.pv.outputs.ma == 'true' && runner.os == 'Linux' && hashFiles('src-tauri/Cargo.toml') != ''
+        if: runner.os == 'Linux' && hashFiles('src-tauri/Cargo.toml') != ''
         run: |
           packages='libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev'
           echo "packages=$packages" >> "$GITHUB_OUTPUT"
@@ -90,22 +115,20 @@ jobs:
             sudo apt-get install -y "${packages[@]}"
           fi
       - name: Thư mục giao diện tối thiểu cho biên dịch Tauri
-        if: steps.pv.outputs.ma == 'true' && hashFiles('src-tauri/Cargo.toml') != ''
+        if: hashFiles('src-tauri/Cargo.toml') != ''
         shell: bash
         run: mkdir -p app/dist
       - shell: bash
-        if: steps.pv.outputs.ma == 'true'
         run: |
           cargo fmt --check
           rustfmt --check --edition 2024 tools/test_bundled_sqlite.rs
       - run: cargo clippy --all-targets -- -D warnings
-        if: steps.pv.outputs.ma == 'true'
       - run: cargo test --no-fail-fast
-        if: steps.pv.outputs.ma == 'true' && runner.os == 'Linux'
+        if: runner.os == 'Linux'
       - run: cargo test --no-fail-fast --workspace --exclude lilikan
-        if: steps.pv.outputs.ma == 'true' && runner.os == 'Windows'
+        if: runner.os == 'Windows'
       - name: Kiểu TypeScript sinh ra đã được commit
-        if: ${{ !cancelled() && steps.pv.outputs.ma == 'true' }}
+        if: ${{ !cancelled() }}
         shell: bash
         run: |
           python tools/check_generated_ts.py
@@ -115,39 +138,31 @@ jobs:
             exit 1
           fi
       - name: Phiên bản SQLite nhúng
-        if: ${{ !cancelled() && steps.pv.outputs.ma == 'true' }}
+        if: ${{ !cancelled() }}
         run: python tools/test_bundled_sqlite.py
 
   tauri:
     name: Tauri (windows-latest)
+    needs: pham-vi
+    # Xếp loại lỗi thì vẫn chạy.
+    if: ${{ !cancelled() && needs.pham-vi.outputs.rust != 'false' }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
-      # PR chỉ sửa tài liệu thì bỏ qua các bước dưới; job vẫn báo đạt (tools/ci_scope.sh).
-      - name: Phạm vi thay đổi
-        id: pv
-        shell: bash
-        run: bash tools/ci_scope.sh
       - uses: dtolnay/rust-toolchain@stable
-        if: steps.pv.outputs.ma == 'true'
       - uses: actions/setup-python@v5
-        if: steps.pv.outputs.ma == 'true'
         with:
           python-version: "3.13"
       - uses: Swatinem/rust-cache@v2
-        if: steps.pv.outputs.ma == 'true'
         with:
           key: tauri-windows
       - name: Thư mục giao diện tối thiểu cho biên dịch Tauri
-        if: steps.pv.outputs.ma == 'true' && hashFiles('src-tauri/Cargo.toml') != ''
+        if: hashFiles('src-tauri/Cargo.toml') != ''
         shell: bash
         run: mkdir -p app/dist
       - run: cargo test --no-fail-fast -p lilikan
-        if: steps.pv.outputs.ma == 'true'
       - name: Kiểu TypeScript sinh ra đã được commit
-        if: ${{ !cancelled() && steps.pv.outputs.ma == 'true' }}
+        if: ${{ !cancelled() }}
         shell: bash
         run: |
           python tools/check_generated_ts.py
@@ -160,6 +175,8 @@ jobs:
   # Soạn sẵn cho P-B01: tự chạy khi app/package.json đã có. app/package.json phải có script `check` (svelte-check), `lint` (ESLint), `format:check` (Prettier) và `build`.
   giao-dien:
     name: Giao diện (${{ matrix.os }})
+    needs: pham-vi
+    if: ${{ !cancelled() && needs.pham-vi.outputs.giao_dien != 'false' }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -167,17 +184,10 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
-      - name: Phạm vi thay đổi
-        id: pv
-        shell: bash
-        run: bash tools/ci_scope.sh
       - name: Có app/package.json chưa
         id: co
         shell: bash
         run: |
-          if [ "${{ steps.pv.outputs.ma }}" != "true" ]; then echo "co=false" >> "$GITHUB_OUTPUT"; echo "Chỉ đổi tài liệu, bỏ qua."; exit 0; fi
           if [ -f app/package.json ]; then echo "co=true" >> "$GITHUB_OUTPUT"; else echo "co=false" >> "$GITHUB_OUTPUT"; echo "Chưa có app/package.json, bỏ qua."; fi
       - uses: pnpm/action-setup@v4
         if: steps.co.outputs.co == 'true'

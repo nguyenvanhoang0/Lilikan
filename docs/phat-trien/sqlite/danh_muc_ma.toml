@@ -92,7 +92,7 @@ pub_target = { bang = "pub_targets", chu = "m09_pub" }
 "wiki.rel" = { chu = "m03_rel", muc = "basic", ten = "Quan hệ trực tiếp, gia phả" }
 "wiki.relx" = { chu = "m03_rel", muc = "adv", ten = "Quan hệ nâng cao" }
 "wiki.place" = { chu = "m03_rel", muc = "adv", ten = "Nơi chốn: cai quản, đường đi" }
-"wiki.stat" = { chu = "m03_rel", muc = "adv", ten = "Hệ cấp bậc, cây kỹ năng, chỉ số" }
+"wiki.stat" = { chu = "m03_rel", muc = "basic", ten = "Hệ cấp bậc, cây kỹ năng, chỉ số" }
 "tl.lin" = { chu = "m04_tl", muc = "basic", ten = "Cảnh theo Chương, Arc" }
 "tl.multi" = { chu = "m04_tl", muc = "adv", ten = "Làn góc nhìn, đa tuyến" }
 "tl.series" = { chu = "m04_tl", muc = "adv", ten = "Xuyên Quyển, phân bổ" }

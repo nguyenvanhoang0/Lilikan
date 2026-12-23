@@ -1,0 +1,86 @@
+# P-A60 · Lưu trữ, khôi phục Chương và Quyển, báo mô-đun khi mạch kể đổi
+
+- **Tạo lúc** 2026-12-23 10:00 (UTC+07:00)
+- **Ảnh hưởng đến** dữ kiện theo mốc (phần báo dời mốc của 9-3), lượt mệnh đề mất cảnh (8C-4), màn [P-B80](P-B80-luu-tru-xoa-khoi-phuc.md) khi nối lệnh thật.
+- **Bản sửa của** Không có. Lõi mới Lưu trữ được Quyển, chưa có hàm Lưu trữ một Chương hay khôi phục Quyển đã Lưu trữ, và chưa báo cho M6, M7 khi Chương dời; chủ dự án đồng ý 23/12 09:24.
+
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Thường · **Dấu** Cơ chế (N2) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A03](P-A03-cau-truc-thu-vien.md) đã gộp); **Mở khóa** phần báo của 9-3, 8C-4 (Kế hoạch đợt 4), phiếu nối màn Lưu trữ (dự kiến)
+
+## Mục lục đọc
+
+**7 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A60`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 305–381 | 305–381 | 286 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 150–171 | 150–171 | 79 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 236–281 | 236–281 | 131 |
+| 4 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 343–371 | 343–371 | 132 |
+| 5 | `crates/lilikan-core/src/foundation/n2_library/volume_lifecycle.rs` | dòng 12–78 | 12–78 | 269 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/archive.rs` | dòng 57–120 | 57–120 | 321 |
+| 7 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 104–125 | 104–125 | 133 |
+
+## Mục tiêu
+
+Tác giả Lưu trữ Chương 13: Chương rời mạch kể, Chương 14 thành 13, bản văn và phiên bản còn nguyên. Khôi phục thì Chương về đúng chỗ cũ, số trở lại. Lưu trữ cả Quyển 2 rồi khôi phục cũng vậy. Mỗi lần mạch kể đổi, mô-đun đã đăng ký được gọi ngay trong cùng giao dịch, biết Chương nào dời, Lưu trữ hay trở lại.
+
+## Bất biến
+
+1. **Giữ chỗ.** Lưu trữ không đổi `sort_key`, `volume_id`, Doc, revision hay neo. Khôi phục trả Chương về đúng vị trí cũ so với các Chương còn lại.
+2. **Chương ở hai nhánh.** Chương còn được kể ở nhánh khác: `conflict.state`, không ghi, như Lưu trữ Quyển hiện nay.
+3. **Khôi phục Chương khi Quyển của nó đang ở Lưu trữ:** mặc định `conflict.state`; bên gọi cho `outside_volume = true` thì đặt ngoài Quyển, giữ `sort_key`.
+4. **Khôi phục Quyển trả đúng lượt đó.** Chương đã Lưu trữ riêng trước lượt Lưu trữ Quyển vẫn ở Lưu trữ. Hồ sơ, ý tưởng, cảnh đã dời về Truyện lúc Lưu trữ Quyển thì ở lại Truyện.
+5. **Báo trong giao dịch, sau khi ghi.** Điểm nối thấy trạng thái mới; lỗi của điểm nối quay lui cả lượt. Danh sách rỗng thì mọi hàm chạy như hiện nay.
+6. **Chỉ báo khi mạch kể thật sự đổi.** Gửi lại cùng `op_id`, dời về đúng chỗ cũ, xóa Quyển chỉ gỡ nhóm (thứ tự giữ nguyên): không gọi.
+7. **Lõi không đóng khung đang viết.** Bên gọi kết phiên trước, như Lưu trữ Quyển hiện nay.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu, mở lại kho giữa các bước | như Mục tiêu |
+| 2 | Lưu trữ Chương 13, dời Chương 14 lên đầu, khôi phục 13 | 13 đứng sau 12, số tính lại đúng |
+| 3 | Chương có ở nhánh phụ | `conflict.state`, không ghi |
+| 4 | Lưu trữ Chương 5, rồi Quyển chứa nó; khôi phục Quyển | Quyển và các Chương khác về, Chương 5 vẫn ở Lưu trữ |
+| 5 | Khôi phục Chương khi Quyển còn Lưu trữ, không và có `outside_volume` | `conflict.state`; về Truyện, ngoài Quyển |
+| 6 | Khôi phục Chương sau khi Quyển của nó đã xóa | về ngoài Quyển |
+| 7 | Điểm nối giả ghi lại lời gọi: dời, Lưu trữ, khôi phục Chương; Lưu trữ, khôi phục Quyển | mỗi lượt một lời gọi, đúng loại và đúng tập Chương |
+| 8 | Các trường hợp ở Bất biến 6 | không lời gọi nào |
+| 9 | Điểm nối trả lỗi | không hàng, sự kiện hay lịch sử nào được ghi |
+| 10 | Tìm chữ chỉ có ở Chương đã Lưu trữ | không ra; khôi phục và bắt kịp chỉ mục thì ra |
+| 11 | Sao lưu rồi phục hồi Truyện có Chương đang Lưu trữ | vẫn ở Lưu trữ; khôi phục đúng chỗ |
+| 12 | Gửi lại cùng `op_id` ở bốn lượt | không ghi lần hai |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/foundation/n2_library/` và bộ thử. Không migration: `structure_ops.op_kind` đã có `chapter_archive`, `chapter_restore`, `volume_restore`. Không lệnh Tauri, không sửa mô-đun. `chapter.rs` cũng đang sửa ở #622 (P-A59): bên gộp sau lấy `main`.
+
+## Hợp đồng
+
+- `archive_chapter`, `restore_chapter(…, outside_volume)`, `restore_volume`: nhận `op_id`, `story_id`, ID, `now`, danh sách điểm nối; đi qua `archive`, `restore` của N1 và ghi `structure_ops` như Lưu trữ Quyển.
+- `NarrativeChangeHook { fn apply(&self, tx, &NarrativeChange) -> Result<(), AppError> }`; `NarrativeChange` có `op_id`, `story_id`, `context_id`, `now` và `kind`: `Moved(chapter_id)`, `Archived(Vec<ChapterId>)`, `Restored(Vec<ChapterId>)`.
+- `lib_chapter_move_with_hooks`; `lib_volume_delete_with_hooks` nhận thêm danh sách này. Hàm cũ gọi bằng danh sách rỗng.
+- Phiếu nối lệnh sau dùng `vault_archive`, `vault_restore` đã có trong danh mục, không thêm tên lệnh.
+
+## Miền hỗ trợ
+
+MHT-02, MHT-05, MHT-06. Truyện 3.000 Chương. Ngoài miền: xóa vĩnh viễn Chương.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Lưu trữ, khôi phục
+- [ ] Điểm nối, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mười hai ca của Bảng ca đạt, đỏ trước khi sửa trừ phần đã có của Lưu trữ Quyển.
+- [ ] Ca cũ của N2, M1, M4 về vòng đời Quyển vẫn đạt.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Báo khi cảnh dời hoặc Lưu trữ (phiếu M4 sau, cùng khuôn); việc Cần gắn lại của M6, M7; hộp xem trước mục đi kèm; giao diện.
+
+## Bàn giao

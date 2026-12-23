@@ -264,19 +264,36 @@ fn chapter_confirmations(
     end_ms: i64,
     tz_offset_min: i32,
 ) -> Result<BTreeMap<String, i64>, AppError> {
-    // Lọc mốc trong kỳ trước khi lấy lần sớm nhất, bỏ khác biệt ngôn ngữ.
+    // P-M50: N2 thu hồi hàng cũ đúng lúc xác nhận lại. Lần ngược từ mốc
+    // còn hiệu lực trước khi lọc kỳ, kể cả khi đồng hồ chạy lùi.
+    // UNION gộp các lượt trùng mili giây để không lặp vô hạn.
     let mut stmt = workspace.prepare(
-        "WITH confirmations AS (
-             SELECT MIN(p.confirmed_utc_ms) AS first_utc_ms
+        "WITH RECURSIVE drafts AS MATERIALIZED (
+             SELECT p.context_id, p.chapter_id, p.language_tag,
+                    p.confirmed_utc_ms, p.revoked_utc_ms
              FROM work_progress p
              JOIN contexts c USING (context_id)
              JOIN chapter_placements cp USING (context_id, chapter_id)
              WHERE c.context_kind = 'main' AND p.stage_code = 'draft_done'
-               AND p.revoked_utc_ms IS NULL
-               AND p.confirmed_utc_ms >= ?1 - ?3 AND p.confirmed_utc_ms < ?2 - ?3
                AND (?4 = 'all' OR (?4 = 'story' AND cp.story_id = ?5)
                                OR (?4 = 'volume' AND cp.volume_id = ?5))
-             GROUP BY p.chapter_id
+         ), chain AS (
+             SELECT context_id, chapter_id, language_tag, confirmed_utc_ms
+             FROM drafts WHERE revoked_utc_ms IS NULL
+             UNION
+             SELECT d.context_id, d.chapter_id, d.language_tag, d.confirmed_utc_ms
+             FROM chain c JOIN drafts d USING (context_id, chapter_id, language_tag)
+             WHERE d.revoked_utc_ms = c.confirmed_utc_ms
+         ), roots AS (
+             SELECT * FROM chain
+             EXCEPT
+             SELECT context_id, chapter_id, language_tag, revoked_utc_ms
+             FROM drafts WHERE revoked_utc_ms <> confirmed_utc_ms
+         ), confirmations AS (
+             SELECT MIN(confirmed_utc_ms) AS first_utc_ms
+             FROM roots
+             WHERE confirmed_utc_ms >= ?1 - ?3 AND confirmed_utc_ms < ?2 - ?3
+             GROUP BY chapter_id
          )
          SELECT date((first_utc_ms + ?3) / 1000.0, 'unixepoch'), COUNT(*)
          FROM confirmations GROUP BY 1",

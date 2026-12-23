@@ -1,0 +1,304 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lilikan.app/schema/rel.v1.schema.json",
+  "title": "Hợp đồng đọc Quan hệ v1",
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "UUID chữ thường có gạch; trong SQLite là BLOB 16 byte"
+    },
+    "Bound": {
+      "type": "object",
+      "required": [
+        "mode",
+        "chapter_id",
+        "scene_id",
+        "world_min"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "chapter",
+            "scene",
+            "world",
+            "unknown",
+            "ongoing"
+          ]
+        },
+        "chapter_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scene_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "world_min": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "description": "Đúng một cột có giá trị theo mode; unknown và ongoing thì cả ba trống"
+    },
+    "Span": {
+      "type": "object",
+      "required": [
+        "id",
+        "start",
+        "end",
+        "note"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "start": {
+          "$ref": "#/$defs/Bound"
+        },
+        "end": {
+          "$ref": "#/$defs/Bound"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "RelationItem": {
+      "type": "object",
+      "required": [
+        "relation_id",
+        "type_id",
+        "type_code",
+        "family_no",
+        "label",
+        "direction",
+        "other_id",
+        "half_edge",
+        "important",
+        "variant",
+        "note",
+        "spans"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "relation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "type_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "type_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "family_no": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "label": {
+          "type": "string"
+        },
+        "direction": {
+          "enum": [
+            "out",
+            "in",
+            "both"
+          ]
+        },
+        "other_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "half_edge": {
+          "type": "boolean"
+        },
+        "important": {
+          "type": "boolean"
+        },
+        "variant": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "spans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Span"
+          }
+        }
+      }
+    },
+    "RelationCard": {
+      "type": "object",
+      "required": [
+        "id",
+        "type_id",
+        "type_code",
+        "source_id",
+        "target_id",
+        "directed",
+        "variant",
+        "lifecycle",
+        "spans"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "type_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "type_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "target_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "directed": {
+          "type": "boolean"
+        },
+        "variant": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lifecycle": {
+          "enum": [
+            "active",
+            "archived"
+          ]
+        },
+        "spans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Span"
+          }
+        }
+      }
+    },
+    "RelationGetResult": {
+      "type": "object",
+      "required": [
+        "relations",
+        "missing"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "relations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RelationCard"
+          }
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        }
+      }
+    },
+    "RelationType": {
+      "type": "object",
+      "required": [
+        "id",
+        "code",
+        "family_no",
+        "name",
+        "inverse_name",
+        "directed",
+        "half_edge",
+        "max_count",
+        "max_side"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "family_no": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "name": {
+          "type": "string"
+        },
+        "inverse_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "directed": {
+          "type": "boolean"
+        },
+        "half_edge": {
+          "type": "boolean"
+        },
+        "max_count": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_side": {
+          "enum": [
+            "source",
+            "target",
+            null
+          ]
+        }
+      }
+    }
+  }
+}
