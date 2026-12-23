@@ -48,7 +48,7 @@ MHT-02, MHT-06 (gửi lại).
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
+- [x] Ca đỏ theo Nghiệm thu
 - [ ] Sửa điều kiện, Bàn giao
 
 ## Nghiệm thu
