@@ -119,7 +119,9 @@ jobs:
       - run: cargo clippy --all-targets -- -D warnings
         if: steps.pv.outputs.ma == 'true'
       - run: cargo test --no-fail-fast
-        if: steps.pv.outputs.ma == 'true'
+        if: steps.pv.outputs.ma == 'true' && runner.os == 'Linux'
+      - run: cargo test --no-fail-fast --workspace --exclude lilikan
+        if: steps.pv.outputs.ma == 'true' && runner.os == 'Windows'
       - name: Kiểu TypeScript sinh ra đã được commit
         if: ${{ !cancelled() && steps.pv.outputs.ma == 'true' }}
         shell: bash
@@ -133,6 +135,46 @@ jobs:
       - name: Phiên bản SQLite nhúng
         if: ${{ !cancelled() && steps.pv.outputs.ma == 'true' }}
         run: python tools/test_bundled_sqlite.py
+
+
+  tauri:
+    name: Tauri (windows-latest)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      # PR chỉ sửa tài liệu thì bỏ qua các bước dưới; job vẫn báo đạt (tools/ci_scope.sh).
+      - name: Phạm vi thay đổi
+        id: pv
+        shell: bash
+        run: bash tools/ci_scope.sh
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.pv.outputs.ma == 'true'
+      - uses: actions/setup-python@v5
+        if: steps.pv.outputs.ma == 'true'
+        with:
+          python-version: "3.13"
+      - uses: Swatinem/rust-cache@v2
+        if: steps.pv.outputs.ma == 'true'
+        with:
+          key: tauri-windows
+      - name: Thư mục giao diện tối thiểu cho biên dịch Tauri
+        if: steps.pv.outputs.ma == 'true' && hashFiles('src-tauri/Cargo.toml') != ''
+        shell: bash
+        run: mkdir -p app/dist
+      - run: cargo test --no-fail-fast -p lilikan
+        if: steps.pv.outputs.ma == 'true'
+      - name: Kiểu TypeScript sinh ra đã được commit
+        if: ${{ !cancelled() && steps.pv.outputs.ma == 'true' }}
+        shell: bash
+        run: |
+          python tools/check_generated_ts.py
+          generated_status=$(git status --porcelain -- app/src/lib/types/gen app/src/lib/bridge/gen)
+          if [ -n "$generated_status" ]; then
+            printf 'Generated TypeScript differs from the commit:\n%s\n' "$generated_status"
+            exit 1
+          fi
 
   # Soạn sẵn cho P-B01: tự chạy khi app/package.json đã có. app/package.json phải có script `check` (svelte-check), `lint` (ESLint), `format:check` (Prettier) và `build`.
   giao-dien:
