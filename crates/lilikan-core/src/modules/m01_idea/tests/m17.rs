@@ -597,3 +597,197 @@ fn archiving_volume_releases_ideas_with_or_without_chapters() {
         );
     }
 }
+
+fn scene_use(vault: &Vault, library: Uuid, story: StoryId) -> (Uuid, Uuid, Uuid) {
+    let idea = create(vault, library, Some("Ngọn đèn dưới chân cầu"), BODY);
+    let scene = OpId::new().0;
+    vault
+        .write(DbFile::Workspace, |tx| {
+            crate::foundation::n1_vault::object_registry::create_object(
+                tx,
+                scene,
+                "tl_scene",
+                Some(story.0),
+                NOW,
+            )
+        })
+        .unwrap();
+    let id = attach_idea_use(vault, OpId::new(), idea, scene, NOW).unwrap();
+    set_idea_use_code(vault, OpId::new(), id, "used", NOW).unwrap();
+    detach_idea_use(vault, OpId::new(), id, NOW).unwrap();
+    (idea, scene, id)
+}
+
+fn changes(vault: &Vault) -> i64 {
+    vault
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT count(*) FROM core_events WHERE event_kind='idea.changed'",
+                [],
+                |row| row.get(0),
+            )?)
+        })
+        .unwrap()
+}
+
+fn operation(root_object_id: Uuid) -> ArchiveOperation<'static> {
+    ArchiveOperation {
+        op_id: OpId::new(),
+        root_object_id,
+        reason: None,
+        now: NOW,
+    }
+}
+
+#[test]
+fn m61_restores_original_use_after_reopen() {
+    // Nghiệm thu P-M61 ca 1: giữ cả dấu từng dùng và trạng thái của hàng cũ.
+    let (dir, vault, library, story) = fixture();
+    let (idea, _, id) = scene_use(&vault, library, story);
+    let mut expected = list_idea_uses(&vault, idea).unwrap();
+    expected[0].detached_utc_ms = None;
+    assert_eq!(summarize_idea_uses(&vault, idea).unwrap().used, 0);
+    drop(vault);
+    let vault = open(&dir);
+    restore_idea_use(&vault, OpId::new(), id, NOW + 1).unwrap();
+    assert_eq!(list_idea_uses(&vault, idea).unwrap(), expected);
+    assert_eq!(summarize_idea_uses(&vault, idea).unwrap().used, 1);
+}
+
+#[test]
+fn m61_retry_emits_only_one_change() {
+    // Nghiệm thu P-M61 ca 2: gửi lại trước thao tác khác theo MHT-06.
+    let (_dir, vault, library, story) = fixture();
+    let (idea, _, id) = scene_use(&vault, library, story);
+    let before = changes(&vault);
+    let op = OpId::new();
+    restore_idea_use(&vault, op, id, NOW).unwrap();
+    restore_idea_use(&vault, op, id, NOW + 1).unwrap();
+    assert_eq!(changes(&vault), before + 1);
+    assert_eq!(list_idea_uses(&vault, idea).unwrap().len(), 1);
+}
+
+#[test]
+fn m61_refuses_replaced_use() {
+    // Nghiệm thu P-M61 ca 3: giữ nguyên cả lịch sử và lượt mới.
+    let (_dir, vault, library, story) = fixture();
+    let (idea, scene, id) = scene_use(&vault, library, story);
+    attach_idea_use(&vault, OpId::new(), idea, scene, NOW).unwrap();
+    let before = list_idea_uses(&vault, idea).unwrap();
+    assert_eq!(
+        restore_idea_use(&vault, OpId::new(), id, NOW)
+            .unwrap_err()
+            .code,
+        "conflict.state"
+    );
+    assert_eq!(list_idea_uses(&vault, idea).unwrap(), before);
+}
+
+#[test]
+fn m61_keeps_archived_target() {
+    // Nghiệm thu P-M61 ca 4: không mở lại đích.
+    let (_dir, vault, library, story) = fixture();
+    let (idea, scene, id) = scene_use(&vault, library, story);
+    vault
+        .write(DbFile::Workspace, |tx| {
+            archive::archive(tx, &operation(scene), &[])
+        })
+        .unwrap();
+    restore_idea_use(&vault, OpId::new(), id, NOW).unwrap();
+    let uses = list_idea_uses(&vault, idea).unwrap();
+    assert_eq!(
+        (uses[0].target_state, uses[0].detached_utc_ms),
+        (IdeaUseTargetState::Archived, None)
+    );
+}
+
+#[test]
+fn m61_checks_use_and_idea_before_writing() {
+    // Nghiệm thu P-M61 ca 5: kiểm quyền theo phạm vi của ý.
+    let (_dir, vault, library, story) = fixture();
+    let (idea, _, id) = scene_use(&vault, library, story);
+    let error = |key| {
+        restore_idea_use(&vault, OpId::new(), key, NOW)
+            .unwrap_err()
+            .code
+    };
+    let unknown = error(OpId::new().0);
+    set_quick(&vault, ScopeTarget::Library(LibraryId(library)), false);
+    assert_eq!(error(id), "module.off");
+    set_quick(&vault, ScopeTarget::Library(LibraryId(library)), true);
+    archive_idea(&vault, &operation(idea)).unwrap();
+    assert_eq!(error(id), "conflict.state");
+    assert_eq!(unknown, "notfound.object");
+}
+
+#[test]
+fn m61_restores_sharing() {
+    // Nghiệm thu P-M61 ca 6: Truyện lại đọc được ý gốc.
+    let (_dir, vault, library, story) = fixture();
+    let (idea, _, id) = scene_use(&vault, library, story);
+    unshare_idea(&vault, idea, story.0).unwrap();
+    restore_idea_use(&vault, OpId::new(), id, NOW).unwrap();
+    assert_eq!(list_ideas(&vault, page(story.0)).unwrap()[0].id, idea);
+    let uses = list_idea_uses(&vault, idea).unwrap();
+    assert_eq!(uses.len(), 1);
+    assert_eq!((uses[0].id, uses[0].detached_utc_ms), (id, None));
+}
+
+#[test]
+fn m61_rolls_back_sharing_on_update_failure() {
+    // Nghiệm thu P-M61 ca 7: chỉ ép lỗi sau khi đã thấy tham chiếu trong giao dịch.
+    let (_dir, vault, library, story) = fixture();
+    let (idea, _, id) = scene_use(&vault, library, story);
+    unshare_idea(&vault, idea, story.0).unwrap();
+    vault.write(DbFile::Workspace, |tx| {
+        tx.execute_batch(
+          "CREATE TEMP TRIGGER reject_restore BEFORE UPDATE OF detached_utc_ms ON idea_uses
+          WHEN NEW.detached_utc_ms IS NULL AND EXISTS (SELECT 1 FROM scope_shared_refs WHERE object_id=NEW.idea_id)
+          BEGIN SELECT RAISE(ABORT,'forced restore failure'); END;
+          CREATE TEMP TRIGGER reject_replacement BEFORE INSERT ON idea_uses
+          WHEN EXISTS (SELECT 1 FROM scope_shared_refs WHERE object_id=NEW.idea_id)
+          BEGIN SELECT RAISE(ABORT,'unexpected replacement'); END;",
+        )?;
+        Ok(())
+    }).unwrap();
+    let before = changes(&vault);
+    let error = restore_idea_use(&vault, OpId::new(), id, NOW).unwrap_err();
+    assert_eq!(error.code, "db.integrity");
+    assert_eq!(error.detail.as_deref(), Some("forced restore failure"));
+    assert_eq!(changes(&vault), before);
+    assert!(list_ideas(&vault, page(story.0)).unwrap().is_empty());
+    assert_eq!(
+        list_idea_uses(&vault, idea).unwrap()[0].detached_utc_ms,
+        Some(NOW)
+    );
+}
+
+#[test]
+fn m61_skips_purged_story() {
+    // Nghiệm thu P-M61 ca 8: sổ vẫn giữ ID Truyện đã xóa.
+    let (_dir, vault, library, story) = fixture();
+    let (idea, scene, id) = scene_use(&vault, library, story);
+    unshare_idea(&vault, idea, story.0).unwrap();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            archive::archive(tx, &operation(story.0), &[scene])?;
+            archive::purge(tx, &operation(story.0), &[])
+        })
+        .unwrap();
+    restore_idea_use(&vault, OpId::new(), id, NOW).unwrap();
+    let uses = list_idea_uses(&vault, idea).unwrap();
+    assert_eq!(
+        (uses[0].target_state, uses[0].detached_utc_ms),
+        (IdeaUseTargetState::Missing, None)
+    );
+    assert_eq!(
+        vault
+            .read(DbFile::Workspace, |db| Ok(db.query_row(
+                "SELECT count(*) FROM scope_shared_refs WHERE object_id=?1",
+                [idea.as_bytes()],
+                |r| r.get::<_, i64>(0)
+            )?))
+            .unwrap(),
+        0
+    );
+}

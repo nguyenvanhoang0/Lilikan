@@ -115,10 +115,17 @@ impl Fixture {
     }
 
     fn save_as(&self, doc_id: DocId, text: &str, save_kind: SaveKind) -> PublishedRevision {
-        let target = DocTarget {
-            context_id: self.context_id,
-            doc_id,
-        };
+        self.save_in(self.context_id, doc_id, text, save_kind)
+    }
+
+    fn save_in(
+        &self,
+        context_id: ContextId,
+        doc_id: DocId,
+        text: &str,
+        save_kind: SaveKind,
+    ) -> PublishedRevision {
+        let target = DocTarget { context_id, doc_id };
         let pane_id = "publishing-test".to_owned();
         let edit_token = self.editor.acquire_edit_rights(target, &pane_id).unwrap();
         let opened = self
@@ -1185,3 +1192,4 @@ fn p_a38_reports_pending_update_for_same_version_after_restore() {
 }
 mod b88;
 mod codec;
+mod moved;

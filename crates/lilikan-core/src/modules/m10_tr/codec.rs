@@ -10,11 +10,15 @@ use uuid::Uuid;
 
 use super::ExternalSource;
 use crate::{
-    common::error::{AppError, FieldError},
+    common::{
+        error::{AppError, FieldError},
+        id::{ContextId, DocId},
+    },
     foundation::n1_vault::{
         import::ImportLoadContext,
         package::{ModuleRecords, PackageCodec, PackageSelection, RestoreCodec},
     },
+    foundation::n4_versions::find_visible_revision,
 };
 
 /// Tên codec gói của M10.
@@ -561,23 +565,17 @@ fn verify_references(tx: &Transaction<'_>, record: &TrSourceRecord) -> Result<()
     }
     if let (Some(source_doc_id), Some(source_revision_id)) =
         (record.source_doc_id, record.source_revision_id)
-    {
-        let revision_exists: bool = tx.prepare_cached(
-            "SELECT EXISTS(SELECT 1 FROM doc_revisions WHERE doc_id = ?1 AND revision_id = ?2 AND context_id = ?3)",
+        && find_visible_revision(
+            tx,
+            ContextId(record.context_id),
+            DocId(source_doc_id),
+            source_revision_id,
         )?
-        .query_row(
-            params![
-                source_doc_id.as_bytes(),
-                source_revision_id.as_bytes(),
-                record.context_id.as_bytes(),
-            ],
-            |row| row.get(0),
-        )?;
-        if !revision_exists {
-            return Err(unreadable(format!(
-                "Missing source revision for translation binding: {source_revision_id}"
-            )));
-        }
+        .is_none()
+    {
+        return Err(unreadable(format!(
+            "Missing source revision for translation binding: {source_revision_id}"
+        )));
     }
     Ok(())
 }

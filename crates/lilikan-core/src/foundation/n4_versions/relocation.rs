@@ -12,7 +12,7 @@ use crate::common::{
 /// Hai ngữ cảnh có revision đọc được từ `context_id` cho đúng Doc này. Phần tử sau là ngữ cảnh
 /// Thư viện khi Doc đã dời vào Truyện của ngữ cảnh chính đang đọc, còn lại lặp phần tử đầu.
 /// Tra ngữ cảnh Thư viện của kho hiện tại, vì gói phục hồi đổi ID đó qua `library_aliases`.
-pub(in crate::foundation) fn history_contexts(
+pub(crate) fn history_contexts(
     conn: &Connection,
     context_id: ContextId,
     doc_id: DocId,
@@ -36,7 +36,7 @@ pub(in crate::foundation) fn history_contexts(
 }
 
 /// Đọc mốc của đúng Doc mà ngữ cảnh được thấy. Trả `None` cho mốc của Doc hoặc nhánh khác.
-pub(in crate::foundation) fn find_visible_revision(
+pub(crate) fn find_visible_revision(
     conn: &Connection,
     context_id: ContextId,
     doc_id: DocId,

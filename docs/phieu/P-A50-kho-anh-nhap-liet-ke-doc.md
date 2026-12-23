@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md); Thư viện › Ảnh, chân dung Wiki và ảnh trong bản văn (phiếu sau dùng lại); `lenh_nen_v0.toml` (ba lệnh `lib_image_*`).
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25: đổi ảnh bìa lấy từ thư viện ảnh hoặc từ máy. Kho đã có bảng `asset_items`, `asset_versions` và hàm byte của P-A06, nhưng chưa có ca dùng nào tạo mục Ảnh ngoài đường nhập gói.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho_duyet · **Nhận** linhLan22
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** — ([P-A06](P-A06-viec-nen-va-anh.md), [P-A24](P-A24-sieu-du-lieu-phien-ban-anh.md) đã gộp); **Mở khóa** [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md)
 
 ## Mục lục đọc
@@ -74,8 +74,9 @@ Tác giả chọn `cau-ben-gio.jpg` (4000 × 3000, 3 MB, có GPS) trên máy. Kh
 
 ## Nghiệm thu
 
-- [ ] Mười ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca 9 có thể là ca hồi quy).
+- [x] Mười ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca 9 có thể là ca hồi quy). (PR #555, duyệt vòng 2 Đạt, gộp `0d3fbb4` 23/12; ca 11, 12 thêm theo Quyết định TL 23/12 cũng đạt)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  - Để trống theo quy tắc tạm ở `duyet-pr.md` §1: job Lõi Rust Windows chỉ đỏ `b33_native_close_latency` sau một lần chạy lại ([nhật ký](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51287959964/job/158431780328)), năm job còn lại xanh, PR không đổi `src-tauri/`. Chủ dự án cho đưa về `main` 23/12 19:56.
 
 ## Không làm
 
