@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [sổ nợ hình](../phat-trien/Lilikan-No-hinh.md); các phiếu sửa hình TL viết sau; canvas gốc (chỉ khi canvas phải theo app, sửa ở [P-T21](P-T21-thiet-ke-chinh-hop-sau-moi-lo.md)).
 - **Bản sửa của** Không có. Chủ dự án yêu cầu 22/12 16:12.
 
-- **Làn** TL · **Bước** Duyệt hình theo lô · **Cỡ** M · **Hạng** TL · **Trạng thái** san_sang · **Nhận** tài khoản Claude mở được canvas gốc (**chỉ** tài khoản đó; không mở được thì dừng, khung tạm không áp cho phiếu này)
+- **Làn** TL · **Bước** Duyệt hình theo lô · **Cỡ** M · **Hạng** TL · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0 (đã mở được canvas gốc `1797993055-4eac`; **chỉ** tài khoản đó; không mở được thì dừng, khung tạm không áp cho phiếu này)
 - **Cần có trước** —; **Mở khóa** phiếu sửa hình (TL viết từ kết quả)
 
 ## Mục lục đọc
