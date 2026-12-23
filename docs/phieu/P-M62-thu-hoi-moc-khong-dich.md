@@ -64,3 +64,10 @@ MHT-02, MHT-06 (gửi lại).
 Đổi cách tổng hợp đếm mốc không đích; gỡ lần đăng đã ghi; tự gắn đích cho mốc cũ; giao diện.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 4/4 mục phiếu, 1/1 mục Rust. Đọc thêm dòng `lib_progress_revoke` trong `lenh_nen_v0.toml` để đối chiếu hợp đồng, phần đầu `progress.rs` và các ca P-B88 để phân biệt đường đặt với thu hồi, mẫu PR để bàn giao.
+- **Đã xong** Nhận phiếu trên PR nháp #687. Chủ dự án yêu cầu giữ đặc tả hiện hành, chờ TL chốt. Chưa đổi mã hay bộ thử.
+- **Kiểm** Cổng đạt, kiểm tay tệp của 29 PR mở do gh thiếu --slurp. Dựng môi trường thiếu sudo. Đã cài Rust tạm và phụ thuộc app, chưa có kết quả thử lõi, chưa chạy bộ kiểm đầy đủ.
+- **Còn mở** Toàn bộ Tiến độ. Tự kiểm đã rà quyết định trên phiếu và PR. Chưa chạy ca đỏ, chưa sửa điều kiện gốc. Mã và ca P-B88 hiện giữ hành vi đã chốt trong danh mục lệnh.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau không hiển thị, 1 phiên, ngữ cảnh cao nhất không có số đo.
+- **Câu hỏi cho chủ dự án** TL có thay quy định trả `input.invalid` khi bật `lib.pub` bằng bảng P-M62, cho thu hồi riêng mốc không đích không? Nếu có, TL cần đồng bộ mô tả lệnh ngoài phạm vi phiếu.
