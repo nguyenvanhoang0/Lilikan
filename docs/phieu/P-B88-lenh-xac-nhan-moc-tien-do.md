@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B55](P-B55-lenh-tauri-tien-do.md) (cùng thêm `progress_id` vào `ConfirmProgress`), màn Tiến độ [P-B73](P-B73-trang-tien-do-va-ghi-lan-dang.md), phiếu nối lệnh thật P-B49 (dự kiến), `lenh_nen_v0.toml` (ba lệnh `lib_progress_*`, thêm 22/12); nhãn Chương ở [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md).
 - **Bản sửa của** Không có. Tách từ câu 2 của mô phỏng P-B55 ([#589](https://github.com/nguyenvanhoang0/Lilikan/pull/589)), chốt trên PR đó 22/12 20:25: 09 M9 cho tác giả xác nhận các mốc này ở màn Tiến độ, nhưng chưa có lệnh nào ghi.
 
-- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** linhLan22
 - **Cần có trước** — ([P-A31](P-A31-xac-nhan-va-thu-hoi-tien-do-chuong.md) đã gộp #319; mốc Tiến độ đã đi theo gói của N1 nên không chờ codec nào); **Mở khóa** P-B49 (dự kiến, cùng P-B55)
 
 ## Mục lục đọc
