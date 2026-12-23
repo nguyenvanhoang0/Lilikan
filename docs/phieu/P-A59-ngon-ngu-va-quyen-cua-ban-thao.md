@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md) (nút Tạo nháp), bộ ghi phiên ở adapter (`src-tauri/src/journal.rs`).
 - **Bản sửa của** Không có. Tách từ câu 1 và câu 6 của mô phỏng P-B59 ([#591](https://github.com/nguyenvanhoang0/Lilikan/pull/591)), chốt trên PR đó 22/12 20:25: hai sửa nhỏ ở N3, phiếu riêng. Sửa 23/12 theo mô phỏng [#612](https://github.com/nguyenvanhoang0/Lilikan/pull/612) (chủ dự án đồng ý 08:51).
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #612 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #612 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** linhLan22
 - **Cần có trước** — ([P-A30](P-A30-them-ban-thao-trong-quyen.md), [P-A51](P-A51-danh-sach-ban-thao-va-tao-chuong.md) đã gộp); **Mở khóa** [P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md)
 
 ## Mục lục đọc
