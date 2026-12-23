@@ -1,4 +1,4 @@
-//! Đổi tên Bản thảo độc lập.
+//! Quản lý tên Bản thảo và Doc chính của Chương.
 use super::*;
 use crate::foundation::n2_library::{
     LibDocPlaceGetRes,
@@ -56,4 +56,20 @@ impl Editor {
             Ok(EdDocRenameRes { title })
         })
     }
+}
+
+/// Chuyển tên sang Chương trong chính giao dịch N2 đã gắn Doc chính.
+/// Không tạo revision hay thay mốc sửa nội dung. Doc bị thiếu trả `notfound.object`.
+pub(in crate::foundation) fn clear_chapter_doc_title(
+    tx: &Transaction<'_>,
+    doc_id: DocId,
+) -> Result<(), AppError> {
+    if tx.execute(
+        "UPDATE docs SET title = '' WHERE doc_id = ?1",
+        [doc_id.to_bytes()],
+    )? != 1
+    {
+        return Err(AppError::new("notfound.object"));
+    }
+    Ok(())
 }

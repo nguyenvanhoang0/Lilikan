@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** [P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md), chỉ mục Tìm kiếm, sao lưu theo Truyện, thống kê phiên viết.
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25 theo mục 🔴 BS-02 của PR #532 (rà soát app 21/12 20:44, #521). Ở v0 chưa có thao tác nào dời Doc giữa hai phạm vi (ghi nhận ở P-C12, P-C15). Sửa 22/12 (TL) theo mô phỏng #575, chủ dự án đồng ý 20:03: cách đọc lịch sử sau khi dời, mã lỗi quyền sửa, dữ liệu mô-đun, nhập lại gói cũ, cách ghi lượt dời.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N4) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A51](P-A51-danh-sach-ban-thao-va-tao-chuong.md); **Mở khóa** [P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md)
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N4) · **Mô phỏng** #575 đã duyệt 22/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A51](P-A51-danh-sach-ban-thao-va-tao-chuong.md) đã gộp 22/12 #582); **Mở khóa** [P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md)
 
 ## Mục lục đọc
 
@@ -60,7 +60,7 @@ Bản thảo độc lập «Cảnh đoàn tụ» có 8 revision, một mốc ghi
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n2_library/`, `n3_editor/`, `n4_versions/`, phần `n1_vault/object_registry.rs` cho đổi phạm vi sở hữu, `n1_vault/import/` (chỉ ca 11: gói và kho khác chủ), và bộ chiếu Doc ở `n5_search/doc.rs` (hiện chưa nghe `structure.moved`). Cần chạm mô-đun hay migration thì nêu trong kế hoạch và chờ TL.
+`crates/lilikan-core/src/foundation/n2_library/`, `n3_editor/`, `n4_versions/`, phần `n1_vault/object_registry.rs` cho đổi phạm vi sở hữu, `n1_vault/import/` (chỉ ca 11: gói và kho khác chủ), và bộ chiếu Doc ở `n5_search/doc.rs` (hiện chưa nghe `structure.moved`). Cần chạm mô-đun hay migration thì hỏi trên PR và chờ TL trả lời, kể cả khi không nộp kế hoạch.
 
 ## Hợp đồng
 
@@ -68,6 +68,13 @@ Bản thảo độc lập «Cảnh đoàn tụ» có 8 revision, một mốc ghi
 - Ghi một lượt `move` sẵn có trong `structure_ops`, một mục loại `doc`, trước và sau gồm ngữ cảnh và chỗ đặt; gửi lại thì so cả Doc lẫn đích. Kế hoạch kiểm rằng đường Hoàn tác hiện có không đọc nhầm mục này.
 - Đặt ở cuối chỗ chứa. Phát `structure.moved` với `object_kind = "doc"`, payload `{ op_id, from_context_id, to_context_id, volume_id }`, để bộ chiếu chỉ mục bỏ bản cũ và lập bản mới.
 - Thống kê phiên đã ghi giữ phạm vi lúc viết (09, dòng «Chi tiết phiên giữ phạm vi tại lúc viết»); không chuyển lịch sử phiên.
+
+## Điểm nối
+
+- [P-A51](P-A51-danh-sach-ban-thao-va-tao-chuong.md) → `lib_draft_list(vault, LibDraftListReq { context_id, volume_id, offset, limit })` ở `n2_library/drafts.rs`: danh sách của ca 1; Thư viện hay Truyện phân biệt bằng `context_id`. `lib_draft_to_chapter` cùng tệp: ca 10; hàm chỉ nhận `context_id` là ngữ cảnh chính của Truyện và ghi lượt `chapter_from_doc`, dùng làm khuôn cho so lại khi gửi lại (`replay`).
+- `draft_placement.rs` → `require_draft_volume` (kiểm Quyển thuộc Truyện đích, ca 5), `place_draft_in_volume`, `draft_sort_key` (đặt cuối chỗ chứa).
+- `structure.rs` → `record_changes` với `Change` để ghi lượt `move`.
+- Bộ thử có sẵn: `n2_library/tests/drafts.rs` (`draft`, `library`, `list`, `revisions`, `save` là hàm dựng dùng lại được).
 
 ## Miền hỗ trợ
 
@@ -78,7 +85,7 @@ Bản thảo độc lập «Cảnh đoàn tụ» có 8 revision, một mốc ghi
 
 - [ ] Kế hoạch kèm bảng đủ các bảng có `context_id` (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
-- [ ] Ca dùng dời và bộ chiếu. Chỉ danh sách ở ca 1 và cả ca 10 cần P-A51
+- [ ] Ca dùng dời và bộ chiếu
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu

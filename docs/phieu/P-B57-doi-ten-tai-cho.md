@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, Studio; [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md), [P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md); `lenh_nen_v0.toml` (năm lệnh của P-A49).
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25 theo mục 🔴 BS-01, UX-13 của PR #532 (rà soát app 21/12 20:44, #521). Cách làm theo lời chủ dự án: ở trang Truyện, trang Quyển và Chương đang viết, bấm hoặc rê chuột vào tên thì hiện biểu tượng đổi tên. Sửa 22/12 (TL) theo mô phỏng #584, chủ dự án đồng ý 20:03: bấm vào tên lớn là sửa, kho chỉ đọc ở cả ba màn, dòng Quyển chỉ ở kiểu Cột, năm lệnh.
 
-- **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #584 đã duyệt 22/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A49](P-A49-doi-ten-va-dat-bia-truyen-quyen-chuong.md) đã gộp 22/12 #554); **Mở khóa** [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md), [P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md)
 
 ## Mục lục đọc
@@ -50,30 +50,49 @@ MHT-03, MHT-06, MHT-12.
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Năm lệnh ở adapter và bản mẫu
-- [ ] Thành phần tên sửa tại chỗ và catalog
-- [ ] Nối ba màn. Bản thảo: kiểm trên bản mẫu và ca adapter của `ed_doc_rename`; đối chiếu trên kho thật ở P-B59 (chưa có đường tạo bản thảo)
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Năm lệnh ở adapter và bản mẫu
+- [x] Thành phần tên sửa tại chỗ và catalog
+- [x] Nối ba màn. Bản thảo: kiểm trên bản mẫu và ca adapter của `ed_doc_rename`; đối chiếu trên kho thật ở P-B59 (chưa có đường tạo bản thảo)
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu cho Truyện, Quyển, Chương và bản thảo (bản thảo trên bản mẫu); tải lại trang vẫn đúng tên.
-- [ ] Rê chuột và Tab đều hiện bút; bấm tên lớn hoặc bấm bút đều vào sửa; dòng trong danh sách vẫn mở mục khi bấm.
-- [ ] Gõ dấu cách trong ô, bấm bút ở dòng Quyển: Quyển không gập, không mở.
-- [ ] Enter khi chữ không đổi và Esc: không gọi lệnh nào.
-- [ ] Kho chỉ đọc: trang Truyện, trang Quyển và Studio đều không có bút, bấm vào tên không có gì xảy ra.
-- [ ] Quyển chưa đặt tên: tiêu đề trang Quyển hiện chữ «chưa đặt tên».
-- [ ] Chỉ dùng bàn phím: Tab tới tên, F2, gõ, Enter; Esc trả tên cũ.
-- [ ] Gõ Telex «Cầu Bến Gió» trong ô, Enter lúc đang tổ hợp không chốt sớm.
-- [ ] Lệnh lỗi lần đầu (`db.busy`): chữ còn trong ô, thử lại gửi cùng `op_id`.
-- [ ] Đổi tên khi vùng viết còn chữ chưa lưu: chữ vẫn được lưu, con trỏ giữ chỗ.
-- [ ] Năm chủ đề và Tương phản cao của Windows: nút và vòng focus đều thấy rõ.
-- [ ] Các lệnh kiểm ở mục Lệnh của `AGENTS.md` đạt và CI xanh.
-- [ ] **Người kiểm:** xem trên Windows.
+- [x] Ca ở Mục tiêu cho Truyện, Quyển, Chương và bản thảo (bản thảo trên bản mẫu); tải lại trang vẫn đúng tên.
+- [x] Rê chuột và Tab đều hiện bút; bấm tên lớn hoặc bấm bút đều vào sửa; dòng trong danh sách vẫn mở mục khi bấm.
+- [x] Gõ dấu cách trong ô, bấm bút ở dòng Quyển: Quyển không gập, không mở.
+- [x] Enter khi chữ không đổi và Esc: không gọi lệnh nào.
+- [x] Kho chỉ đọc: trang Truyện, trang Quyển và Studio đều không có bút, bấm vào tên không có gì xảy ra.
+- [x] Quyển chưa đặt tên: tiêu đề trang Quyển hiện chữ «chưa đặt tên».
+- [x] Chỉ dùng bàn phím: Tab tới tên, F2, gõ, Enter; Esc trả tên cũ.
+- [x] Gõ Telex «Cầu Bến Gió» trong ô, Enter lúc đang tổ hợp không chốt sớm.
+- [x] Lệnh lỗi lần đầu (`db.busy`): chữ còn trong ô, thử lại gửi cùng `op_id`.
+- [x] Đổi tên khi vùng viết còn chữ chưa lưu: chữ vẫn được lưu, con trỏ giữ chỗ.
+- [x] Năm chủ đề và Tương phản cao của Windows: nút và vòng focus đều thấy rõ.
+- [x] Các lệnh kiểm ở mục Lệnh của `AGENTS.md` đạt và CI xanh. (PR #600, duyệt Đạt vòng 1, CI 5/5 sau một lần chạy lại Windows, gộp `bf00a3c` 23/12)
+- [ ] **Người kiểm:** xem trên Windows. (chờ người kiểm)
 
 ## Không làm
 
 Đổi tên trên thẻ ở Thư viện và trên bìa Quyển ở kiểu Lưới; mô tả, thể loại; ảnh bìa ([P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md)); đổi tên tab (Studio chưa có tab); menu ⋯ đầy đủ của A20, A21.
 
 ## Bàn giao
+
+- **Đã đọc:** 9/9 mục phiếu, đủ mục của bước. Đọc thêm: báo cáo mô phỏng #584; `update.rs`, `rename.rs` của lõi (chữ ký năm ca dùng); `StudioPage.svelte`, `sample-commands.ts` (chỗ nối).
+- **Đã xong:** năm lệnh ở adapter và bản mẫu; thành phần `EditableTitle` kèm catalog; đổi tên ở trang Truyện, trang Quyển, dòng Quyển (kiểu Cột), dòng Chương và đầu Studio. Kho chỉ đọc không có bút. Bản thảo mẫu «Ghi chép về Bến Gió» có tên ở bản mẫu.
+- **Ca đỏ trên mã cũ:** 3/3 ca Rust (`tests/rename.rs`), 23/25 ca Playwright đầu (`rename.spec.js`). Hai ca kho chỉ đọc ở trang Truyện, trang Quyển là hồi quy, vốn xanh. Hai ca thêm sau (đổi kiểu xem sau khi lưu lỗi; ô sửa trống ở Studio) đỏ trên bản đầu của phiếu này.
+- **Kiểm:** Playwright 481 ca (27 ca mới), Node 184, `pnpm run check`, `lint`, `format:check`, `build`, `cargo fmt`, `clippy`, `cargo test` (1.827 ca), `kiem_tra.py`, `kiem_hop_dong.py`, `tools/check_*.py` đạt. Do máy thử: 8 ca `scrollbar` cần chỉ đúng Chromium có sẵn, 3 ca `rebuild_faults` đỏ khi chạy bằng root; cả 11 xanh khi chạy lại đúng điều kiện. CI xem trên PR.
+- **Chỗ lệch bản sao** (B2, B3, L2, canvas `1797934975-45c6`):
+  - Thêm bút cạnh tên, lấy hình bút của nút «Viết tiếp» (B2), theo phiếu.
+  - Đầu Studio là tên Chương hoặc bản thảo, thay chữ «Đang viết», theo phiếu.
+  - Cỡ chữ và khoảng cách theo token hiện hành.
+- **Ngoài Phạm vi sửa:** một dòng ở nợ hình; ảnh ở `app/screenshots/P-B57/`. Bốn tệp thử có sẵn đổi kỳ vọng tiêu đề Studio hoặc chuỗi thay thế trong bản mẫu, không bỏ ca nào.
+- **Còn mở:**
+  - Bản thảo đối chiếu trên kho thật ở P-B59.
+  - Telex mới thử bằng sự kiện ghép chữ giả lập; bộ gõ thật và Tương phản cao thật chờ người kiểm trên Windows.
+  - P-B63 (#570) và P-B75 cũng sửa `StudioPage.svelte`: PR gộp sau trộn lại đầu trang.
+- **Tiêu hao:** % hạn mức không đọc được từ phiên; 2 phiên (phiên đầu chỉ nhận phiếu); phiên này phải tóm tắt ngữ cảnh một lần.
+
+**Câu hỏi cho TL:** đã chốt 23/12 09:08.
+1. Rời ô bằng cách chuyển trang hoặc đổi sang Lưới, rồi lệnh lưu lỗi: tên cũ còn nguyên nhưng không còn chỗ báo lỗi. Có cần thông báo ngắn không? Hiện không báo. **Chốt:** giữ tên cũ, báo ngắn bằng `Toast` chung ở phiếu sau.
+2. Studio đang mở một bản cũ từ Tìm kiếm vẫn cho đổi tên, vì phiếu chỉ loại kho chỉ đọc. Giữ vậy không? **Chốt:** giữ như đã làm.

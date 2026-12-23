@@ -1,0 +1,32 @@
+# Hợp đồng đọc Quan hệ v1 · bên cung cấp m03_rel (P-M56, TL 23/12)
+# Bên đọc: m07_moc (quan hệ theo mốc), n5 (tìm theo quan hệ), tab Quan hệ của hồ sơ
+# Biên cuối theo Chương, cảnh của khoảng tồn tại là HẾT Chương, cảnh đó (09 M3 §2), khác biên của moc.v1.
+
+[hop_dong]
+ma = "rel"
+phien_ban = 1
+chu = "m03_rel"
+su_kien = []
+khi_tat = "contract.provider_off khi wiki.prof hoặc wiki.rel tắt ở Truyện; bên đọc giữ ID, không gọi lại"
+
+[phuong_thuc.relations_of]
+mo_ta = """
+Quan hệ đang dùng của một hồ sơ, cả chiều ra và chiều vào, đúng tập của list_relations. ID đã gộp tự đi theo chuyển hướng.
+direction: out khi hồ sơ là nguồn, in khi là đích, both khi loại không hướng. label là tên loại, chiều in dùng tên nghịch, thiếu thì tên loại.
+important là giá trị hiệu lực (quan hệ không đặt thì theo loại). Xếp theo lúc tạo rồi relation_id. Khoảng theo thứ tự ghi, trống là suốt Truyện.
+"""
+tham_so = { context_id = "Id", profile_id = "Id" }
+ket_qua = "RelationItem[]"
+nguon = ["rel_relations.relation_id", "rel_relations.type_id", "rel_relations.source_id", "rel_relations.target_id", "rel_relations.variant", "rel_relations.scope_note", "rel_relations.important", "rel_relations.created_utc_ms", "rel_types.builtin_code", "rel_types.family_no", "rel_types.name", "rel_types.inverse_name", "rel_types.directed", "rel_types.half_edge", "rel_types.important", "rel_spans.span_id", "objects.lifecycle"]
+
+[phuong_thuc.relation_get]
+mo_ta = "Quan hệ theo danh sách ID trong một nhánh, kể cả đang Lưu trữ (lifecycle); ID không có hoặc đã xóa trả trong 'missing'. Quan hệ có một đầu đang Lưu trữ vẫn trả, bên đọc tự quyết hiện hay ẩn"
+tham_so = { context_id = "Id", ids = "Id[] (1–500)" }
+ket_qua = "RelationGetResult"
+nguon = ["rel_relations.relation_id", "rel_relations.type_id", "rel_relations.source_id", "rel_relations.target_id", "rel_relations.variant", "rel_types.builtin_code", "rel_types.directed", "rel_spans.span_id", "objects.lifecycle"]
+
+[phuong_thuc.types_list]
+mo_ta = "Loại quan hệ đang dùng của một Truyện, xếp theo họ, tên rồi ID"
+tham_so = { scope_id = "Id" }
+ket_qua = "RelationType[]"
+nguon = ["rel_types.type_id", "rel_types.builtin_code", "rel_types.family_no", "rel_types.name", "rel_types.inverse_name", "rel_types.directed", "rel_types.half_edge", "rel_types.max_count", "rel_types.max_side", "objects.lifecycle"]
