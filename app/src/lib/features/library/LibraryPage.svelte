@@ -371,8 +371,23 @@
     gap: var(--space-3);
   }
 
-  /* Tiêu đề kho trống có hai dòng (Trang-thai §1). */
+  /* Màn kho trống theo Trang-thai §1: thẻ có viền, tiêu đề hai dòng chữ có chân 32 px. */
+  .empty {
+    display: grid;
+    align-content: center;
+    box-sizing: border-box;
+    min-block-size: calc(var(--space-8) * 4 + var(--space-3));
+    padding: 0 calc(var(--space-5) + var(--space-1));
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-panel);
+    background: var(--color-bg);
+  }
+
   .empty :global(h2) {
+    font-family: var(--font-writing);
+    font-size: var(--space-6);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.2;
     white-space: pre-line;
   }
 

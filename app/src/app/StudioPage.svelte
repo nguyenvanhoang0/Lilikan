@@ -3,7 +3,7 @@
      (17 §5.2); Studio khóa, mở lại vùng viết theo cổng và hiện hộp xác nhận đóng khi lưu vẫn lỗi. Tải lại trang
      không chờ được: chỉ gửi lượt chốt. Mở từ điểm của không gian lúc khởi động thì đối chiếu kết quả SD-02 và báo
      mốc `resume_editable`. Đầu trang là tên Chương hoặc Bản thảo, đổi tại chỗ (P-B57); bản thảo chưa đặt tên thì
-     hiện mờ chữ đầu của bài và có đường về nơi mở nó (P-B59). -->
+     hiện mờ chữ đầu của bài. Nút quay lại về đúng nơi đã mở Doc (P-B59). -->
 <script lang="ts">
   import {
     getText,
@@ -89,8 +89,8 @@
     // Kho chỉ đọc: không đổi tên được. Khác `can_edit`, vốn còn sai khi khung khác giữ quyền.
     readOnly: boolean;
     libraryHref: string;
-    // Trang Truyện hoặc Quyển đã mở bản thảo; `null` là Thư viện. Chương vẫn quay lại Thư viện.
-    draftOpener: { href: string; label: string } | null;
+    // Trang Truyện hoặc Quyển đã mở Doc; `null` là Thư viện.
+    docOpener: { href: string; label: string } | null;
     notice: IncidentNotice | null;
     onacknowledge: () => void;
   }
@@ -123,7 +123,7 @@
     onopenmain,
     readOnly,
     libraryHref,
-    draftOpener,
+    docOpener,
     notice,
     onacknowledge,
   }: Props = $props();
@@ -173,7 +173,7 @@
 
   const docTitle = $derived(place?.title ?? chapterMeta?.title ?? "");
   const back = $derived(
-    (place?.kind === "draft" ? draftOpener : null) ?? {
+    docOpener ?? {
       href: libraryHref,
       label: t("studio.page.back"),
     },
@@ -356,6 +356,9 @@
     }
   }
 
+  // Ô tên bị gỡ khi rời trang vẫn chốt, lúc đó `target` đã là Doc kế: đổi tên theo Doc của trang này.
+  const ownTarget = untrack(() => target);
+
   // Tên Chương ở Chương, tên Bản thảo ở Doc. Không mở lại Doc: vùng viết và quyền sửa giữ nguyên.
   async function renameDoc(
     current: LibDocPlaceGetRes,
@@ -372,8 +375,7 @@
           })
         : await commands.edDocRename({
             op_id,
-            context_id: target.context_id,
-            doc_id: target.doc_id,
+            ...ownTarget,
             title,
           });
     place = { ...current, title: renamed.title };

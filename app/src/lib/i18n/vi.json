@@ -134,6 +134,7 @@
   "library.count.words_unknown": "Chưa có số chữ",
   "library.draft.about": "Bản thảo độc lập, chưa thuộc Truyện nào. Đặt tên và xếp vào Truyện sau.",
   "library.draft.count": "Bản thảo · {count}",
+  "library.draft.heading": "Bản thảo",
   "library.draft.locked": "Kho đang mở chỉ để đọc nên chưa tạo được bản thảo.",
   "library.draft.more": "Hiện thêm",
   "library.draft.new": "+ Tạo nháp",

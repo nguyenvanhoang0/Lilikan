@@ -6,7 +6,6 @@
   import type { Chapter } from "../../types/gen/Chapter";
   import type { DocId } from "../../types/gen/DocId";
   import type { DocTarget } from "../../types/gen/DocTarget";
-  import type { LibDraftListRes } from "../../types/gen/LibDraftListRes";
   import type { OpId } from "../../types/gen/OpId";
   import type { StoryId } from "../../types/gen/StoryId";
   import type { VolumeId } from "../../types/gen/VolumeId";
@@ -17,7 +16,7 @@
     LibraryAdapter,
     StoryDetails,
   } from "./library-adapter";
-  import DraftList from "./DraftList.svelte";
+  import DraftSection from "./DraftSection.svelte";
   import NewDraftButton from "./NewDraftButton.svelte";
   import LoadError from "./LoadError.svelte";
   import ChapterList from "./ChapterList.svelte";
@@ -52,7 +51,6 @@
     title: string;
     chapters: Chapter[];
     home: DraftHome;
-    drafts: LibDraftListRes;
   }
 
   let loaded = $state<Loaded | null>(null);
@@ -67,8 +65,7 @@
     ]);
     const volume = story.volumes.find((item) => item.volume_id === volume_id);
     const home = { context_id: story.context_id, volume_id };
-    const drafts = await library.listDrafts(home, 0);
-    return { story, title: volume?.title ?? "", chapters, home, drafts };
+    return { story, title: volume?.title ?? "", chapters, home };
   }
 
   $effect(() => {
@@ -159,12 +156,7 @@
         onrename={renameChapter}
       />
     </section>
-    <section aria-labelledby="volume-drafts">
-      <h2 id="volume-drafts">
-        {t("library.draft.count", { count: loaded.drafts.total })}
-      </h2>
-      <DraftList {library} home={loaded.home} first={loaded.drafts} {docHref} />
-    </section>
+    <DraftSection {library} home={loaded.home} {docHref} />
   {/if}
 </article>
 

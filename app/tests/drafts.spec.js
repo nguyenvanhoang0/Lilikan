@@ -12,7 +12,8 @@ import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 //   B59-6 kho chỉ đọc: nút và Ctrl+N khóa, có câu giải thích, không gọi lệnh;
 //   B59-7 25 bản thảo: 10, 20, 25;
 //   B59-8 nút quay lại về đúng nơi mở;
-//   B59-9 lỗi đọc, lỗi tạo và cửa sổ hẹp.
+//   B59-9 lỗi đọc, lỗi tạo và cửa sổ hẹp;
+//   B59-10 đang sửa tên mà tạo bản thảo hay rời trang: tên vào đúng bản đang sửa, lưu lỗi thì ở lại.
 const workspace = JSON.parse(
   await readFile(
     new URL("../src/lib/samples/workspace.json", import.meta.url),
@@ -26,9 +27,14 @@ const STORY = workspace.stories[0];
 const VOLUME = workspace.volumes[0];
 const CHAPTER = workspace.chapters.find((item) => item.doc_id !== null);
 const LIBRARY = workspace.library_context_id;
+const DRAFT = workspace.docs.find((doc) => doc.title === "Ghi chép về Bến Gió");
+const VOLUME_CHAPTER = workspace.chapters.find(
+  (item) => item.volume_id === VOLUME.volume_id && item.doc_id !== null,
+);
 const STORY_URL = `#/story/${STORY.story_id}`;
 const VOLUME_URL = `${STORY_URL}/volume/${VOLUME.volume_id}`;
 const CHAPTER_URL = `#/studio/${STORY.context_id}/${CHAPTER.doc_id}`;
+const DRAFT_URL = `#/studio/${DRAFT.context_id}/${DRAFT.doc_id}`;
 const SAMPLE_KEY = "lilikan.sample";
 const LOCKED = messages["library.draft.locked"];
 
@@ -47,6 +53,11 @@ const button = (page, name) => page.getByRole("button", { name, exact: true });
 const draftTab = (page) => page.getByRole("tab", { name: /^Bản thảo · / });
 const rows = (page) => page.getByRole("tabpanel").getByRole("listitem");
 const section = (page) => page.getByRole("region", { name: /^Bản thảo · / });
+const nameField = (page) => page.getByRole("textbox", { name: /^Đổi tên / });
+const sequence = async (page, names) =>
+  (await ipc(page).calls())
+    .map((call) => call.command)
+    .filter((command) => names.includes(command));
 const back = (page) => page.getByRole("link", { name: /^← / });
 const state = (page) =>
   page.evaluate((key) => JSON.parse(sessionStorage.getItem(key)), SAMPLE_KEY);
@@ -458,9 +469,44 @@ test("B59-8 the way back returns to the page that opened the draft", async ({
   await back(page).click();
   await expect(heading(page)).toHaveText(STORY.title);
 
-  // Chương giữ đường về Thư viện như trước.
+  // Mở thẳng bằng địa chỉ thì không có nơi mở, về Thư viện.
+  await page.goto("about:blank");
   await page.goto(`/${CHAPTER_URL}`);
   await expect(back(page)).toHaveText("← Thư viện");
+});
+
+test("B59-8 a Chapter also returns to the page that opened it", async ({
+  page,
+}) => {
+  for (const [hash, label, title] of [
+    [VOLUME_URL, "← Quyển", VOLUME.title],
+    [STORY_URL, "← Truyện", STORY.title],
+  ]) {
+    await page.goto("about:blank");
+    await page.goto(`/${hash}`);
+    await page
+      .getByRole("main")
+      .locator(`a[href$="${VOLUME_CHAPTER.doc_id}"]`)
+      .click();
+    await expect(editor(page)).toBeFocused();
+    await expect(back(page)).toHaveText(label);
+    await page.reload();
+    await expect(back(page)).toHaveText(label);
+    await back(page).click();
+    await expect(heading(page)).toHaveText(title);
+  }
+
+  // Từ Thư viện thì về Thư viện.
+  await page.goto("about:blank");
+  await page.goto("/#/library");
+  await expect(draftTab(page)).toBeVisible();
+  await page.evaluate((hash) => {
+    location.hash = hash;
+  }, CHAPTER_URL);
+  await expect(editor(page)).toBeFocused();
+  await expect(back(page)).toHaveText("← Thư viện");
+  await back(page).click();
+  await expect(heading(page)).toHaveText("Thư viện");
 });
 
 test("B59-8 a failed leave keeps the way back", async ({ page }) => {
@@ -493,6 +539,36 @@ test("B59-9 a failed draft list leaves the shelf usable", async ({ page }) => {
   await expect(draftTab(page)).toHaveText("Bản thảo · 1");
 });
 
+test("B59-9 a failed draft list leaves the Story and Volume pages usable", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    globalThis.lilikanSample.faults.push({
+      command: "libDraftList",
+      callNumber: 1,
+      code: "db.busy",
+    });
+  });
+  for (const hash of [STORY_URL, VOLUME_URL]) {
+    await page.goto("about:blank");
+    await page.goto(`/${hash}`);
+    const drafts = page.getByRole("region", { name: /^Bản thảo/ });
+    await expect(drafts).toContainText(messages["loi.db.busy"]);
+    await expect(
+      page.getByRole("main").locator(`a[href$="${VOLUME_CHAPTER.doc_id}"]`),
+    ).toBeVisible();
+    await expect(button(page, "+ Bản thảo")).toBeEnabled();
+    const before = (await calls(page, "libChapterList")).length;
+
+    // Thử lại chỉ đọc lại bản thảo; focus không rơi khỏi mục.
+    await drafts.getByRole("button", { name: "Thử lại" }).click();
+    await expect(section(page)).toContainText("Chưa có bản thảo nào.");
+    await expect(section(page).getByRole("heading")).toBeFocused();
+    expect(await calls(page, "libDraftList")).toHaveLength(2);
+    expect(await calls(page, "libChapterList")).toHaveLength(before);
+  }
+});
+
 test("B59-9 a vault that turned read-only shows the catalog error", async ({
   page,
 }) => {
@@ -522,4 +598,141 @@ test("B59-9 a long first line fits a narrow window", async ({ page }) => {
   await back(page).click();
   await expect(rows(page).locator(".name")).toHaveText("nước".repeat(20));
   expect(await fits()).toBe(true);
+});
+
+test("B59-10 Ctrl+N saves the open name on its own draft first", async ({
+  page,
+}) => {
+  await page.goto(`/${DRAFT_URL}`);
+  await heading(page).getByRole("button").click();
+  await page.keyboard.type("Tên mới gõ");
+  await page.keyboard.press("Control+n");
+  await expect(heading(page)).toHaveText("Bản thảo chưa đặt tên");
+  await expect(editor(page)).toBeFocused();
+  expect(await calls(page, "edDocRename")).toMatchObject([
+    { doc_id: DRAFT.doc_id, title: "Tên mới gõ" },
+  ]);
+  expect(await sequence(page, ["edDocRename", "edDocCreate"])).toEqual([
+    "edDocRename",
+    "edDocCreate",
+  ]);
+  await page.goto("/#/library");
+  await expect(rows(page)).toHaveCount(2);
+  await expect(rows(page).filter({ hasText: "Tên mới gõ" })).toHaveCount(1);
+  await expect(
+    rows(page).filter({ hasText: "Bản thảo chưa đặt tên" }),
+  ).toHaveCount(1);
+});
+
+test("B59-10 a name that cannot be saved keeps the author there and creates nothing", async ({
+  page,
+}) => {
+  await page.goto(`/${DRAFT_URL}`);
+  await ipc(page).fail("edDocRename", 1, "db.busy");
+  await heading(page).getByRole("button").click();
+  await page.keyboard.type("Tên mới gõ");
+  await page.keyboard.press("Control+n");
+  await expect(page.getByText(messages["loi.db.busy"])).toBeVisible();
+  await expect(nameField(page)).toHaveValue("Tên mới gõ");
+  await expect(nameField(page)).toBeFocused();
+  expect(page.url()).toContain(DRAFT_URL);
+  await expect(editor(page)).toHaveAttribute("contenteditable", "true");
+  expect(await calls(page, "edDocCreate")).toEqual([]);
+
+  // Bấm lại: gửi lại đúng lượt lưu tên rồi mới tạo.
+  await page.keyboard.press("Control+n");
+  await expect(heading(page)).toHaveText("Bản thảo chưa đặt tên");
+  const [first, second] = await calls(page, "edDocRename");
+  expect(second).toEqual(first);
+  expect(await calls(page, "edDocCreate")).toHaveLength(1);
+});
+
+test("B59-10 a name already being saved finishes before the new draft", async ({
+  page,
+}) => {
+  await page.goto(`/${DRAFT_URL}`);
+  await ipc(page).hold("edDocRename", 1);
+  await heading(page).getByRole("button").click();
+  await page.keyboard.type("Đang lưu");
+  await page.keyboard.press("Enter");
+  await expect.poll(async () => (await ipc(page).held()).length).toBe(1);
+  await page.keyboard.press("Control+n");
+  await expect(nameField(page)).toHaveValue("Đang lưu");
+  expect(await calls(page, "edDocCreate")).toEqual([]);
+  await ipc(page).release("edDocRename", 1);
+  await expect(heading(page)).toHaveText("Bản thảo chưa đặt tên");
+  expect(await calls(page, "edDocRename")).toHaveLength(1);
+  expect(await calls(page, "edDocCreate")).toHaveLength(1);
+});
+
+test("B59-10 an unchanged name is not sent and a Chapter name goes to its Chapter", async ({
+  page,
+}) => {
+  await page.goto(`/${DRAFT_URL}`);
+  await heading(page).getByRole("button").click();
+  await expect(nameField(page)).toBeFocused();
+  await page.keyboard.press("Control+n");
+  await expect(heading(page)).toHaveText("Bản thảo chưa đặt tên");
+  expect(await calls(page, "edDocRename")).toEqual([]);
+
+  await page.goto("about:blank");
+  await page.goto(`/${CHAPTER_URL}`);
+  await heading(page).getByRole("button").click();
+  await page.keyboard.type("Chương đổi tên");
+  await page.keyboard.press("Control+n");
+  await expect(heading(page)).toHaveText("Bản thảo chưa đặt tên");
+  expect(await calls(page, "libChapterUpdate")).toMatchObject([
+    { chapter_id: CHAPTER.chapter_id, title: "Chương đổi tên" },
+  ]);
+  expect(await sequence(page, ["libChapterUpdate", "edDocCreate"])).toEqual([
+    "libChapterUpdate",
+    "edDocCreate",
+  ]);
+});
+
+test("B59-10 a name being composed is saved whole", async ({ page }) => {
+  await page.goto(`/${DRAFT_URL}`);
+  await heading(page).getByRole("button").click();
+  await expect(nameField(page)).toBeFocused();
+  const client = await page.context().newCDPSession(page);
+  for (const text of ["n", "nu", "nướ", "nước"]) {
+    await client.send("Input.imeSetComposition", {
+      text,
+      selectionStart: text.length,
+      selectionEnd: text.length,
+    });
+  }
+  await nameField(page).evaluate((element) =>
+    element.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "n",
+        ctrlKey: true,
+        isComposing: true,
+        bubbles: true,
+        cancelable: true,
+      }),
+    ),
+  );
+  await expect(heading(page)).toHaveText("Bản thảo chưa đặt tên");
+  expect(await calls(page, "edDocRename")).toMatchObject([
+    { doc_id: DRAFT.doc_id, title: "nước" },
+  ]);
+});
+
+test("B59-10 going back in history keeps the name on the draft it was typed for", async ({
+  page,
+}) => {
+  await page.goto(`/${CHAPTER_URL}`);
+  await expect(editor(page)).toBeFocused();
+  await page.evaluate((hash) => {
+    location.hash = hash;
+  }, DRAFT_URL);
+  await expect(heading(page)).toHaveText(DRAFT.title);
+  await heading(page).getByRole("button").click();
+  await page.keyboard.type("Tên trước khi lùi");
+  await page.evaluate(() => history.back());
+  await expect(heading(page)).toHaveText(CHAPTER.title);
+  await expect
+    .poll(() => calls(page, "edDocRename"))
+    .toMatchObject([{ doc_id: DRAFT.doc_id, title: "Tên trước khi lùi" }]);
 });

@@ -18,7 +18,6 @@
   import type { Chapter } from "../../types/gen/Chapter";
   import type { DocId } from "../../types/gen/DocId";
   import type { DocTarget } from "../../types/gen/DocTarget";
-  import type { LibDraftListRes } from "../../types/gen/LibDraftListRes";
   import type { OpId } from "../../types/gen/OpId";
   import type { StoryId } from "../../types/gen/StoryId";
   import type { Volume } from "../../types/gen/Volume";
@@ -32,7 +31,7 @@
     LibraryAdapter,
     StoryDetails,
   } from "./library-adapter";
-  import DraftList from "./DraftList.svelte";
+  import DraftSection from "./DraftSection.svelte";
   import NewDraftButton from "./NewDraftButton.svelte";
   import LoadError from "./LoadError.svelte";
   import ChapterList from "./ChapterList.svelte";
@@ -69,7 +68,6 @@
     outside: Chapter[];
     volumes: { volume: Volume; chapters: Chapter[] }[];
     home: DraftHome;
-    drafts: LibDraftListRes;
   }
 
   let loaded = $state<Loaded | null>(null);
@@ -100,19 +98,16 @@
       library.listChapters(id, { kind: "outside_volume" }),
     ]);
     const home = { context_id: story.context_id, volume_id: null };
-    const [drafts, volumes] = await Promise.all([
-      library.listDrafts(home, 0),
-      Promise.all(
-        story.volumes.map(async (volume) => ({
-          volume,
-          chapters: await library.listChapters(id, {
-            kind: "volume",
-            volume_id: volume.volume_id,
-          }),
-        })),
-      ),
-    ]);
-    return { story, outside, volumes, home, drafts };
+    const volumes = await Promise.all(
+      story.volumes.map(async (volume) => ({
+        volume,
+        chapters: await library.listChapters(id, {
+          kind: "volume",
+          volume_id: volume.volume_id,
+        }),
+      })),
+    );
+    return { story, outside, volumes, home };
   }
 
   $effect(() => {
@@ -460,12 +455,7 @@
       {/if}
     </section>
 
-    <section aria-labelledby="story-drafts">
-      <h2 id="story-drafts">
-        {t("library.draft.count", { count: loaded.drafts.total })}
-      </h2>
-      <DraftList {library} home={loaded.home} first={loaded.drafts} {docHref} />
-    </section>
+    <DraftSection {library} home={loaded.home} {docHref} />
   {/if}
 </article>
 

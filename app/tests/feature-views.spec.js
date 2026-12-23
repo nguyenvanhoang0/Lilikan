@@ -160,7 +160,7 @@ test.describe("a new feature folder", () => {
       page.getByRole("textbox", { name: "Vùng viết" }),
     ).toBeFocused();
     await page.keyboard.type("Bến sông");
-    await page.getByRole("link", { name: "← Thư viện" }).click();
+    await page.getByRole("link", { name: "Thư viện", exact: true }).click();
     await expect(heading(page)).toHaveText("Thư viện");
     await page.evaluate(() => {
       sessionStorage.setItem("reopen", "1");
@@ -493,7 +493,7 @@ test("a direct address wins over the resume point", async ({ page }) => {
   await page.getByRole("button", { name: "Chương mới" }).click();
   await expect(page.getByRole("textbox", { name: "Vùng viết" })).toBeFocused();
   await page.keyboard.type("Bến sông");
-  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await expect(heading(page)).toHaveText("Thư viện");
   await page.goto("about:blank");
   await page.goto("/");

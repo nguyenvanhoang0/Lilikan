@@ -38,6 +38,7 @@
   import Button from "../lib/ui/basic/Button.svelte";
   import ErrorState from "../lib/ui/basic/ErrorState.svelte";
   import LoadingState from "../lib/ui/basic/LoadingState.svelte";
+  import { finishTitleEdits } from "../lib/ui/basic/title-edits";
   import {
     isStartupLibrary,
     markReady,
@@ -250,8 +251,8 @@
     inSearch && lastStudio ? routeHref(lastStudio) : undefined,
   );
 
-  // Nơi đã mở bản thảo đang viết, cho nút quay lại của Studio (P-B59).
-  const draftOpener = $derived.by(() => {
+  // Nơi đã mở Doc đang viết, Chương hay bản thảo, cho nút quay lại của Studio (P-B59).
+  const docOpener = $derived.by(() => {
     const from = trail[0];
     if (from?.page === "story")
       return { href: routeHref(from), label: t("studio.page.back_story") };
@@ -347,8 +348,9 @@
     return draftRequest.opId;
   }
 
-  // Tạo bản thảo rồi vào thẳng vùng viết. Đang ở Studio thì qua cổng kết phiên trước (17 §5.2): lưu lỗi thì ở lại,
-  // không để lại bản trống thừa. Tác giả đã đi nơi khác trong lúc chờ thì không kéo họ về.
+  // Tạo bản thảo rồi vào thẳng vùng viết. Tên đang sửa được lưu trước (Ctrl+N không làm ô tên mất focus), rồi tới
+  // cổng kết phiên nếu đang ở Studio (17 §5.2): lưu lỗi thì ở lại, không để lại bản trống thừa. Tác giả đã đi
+  // nơi khác trong lúc chờ thì không kéo họ về.
   async function newDraft(home: DraftHome | null) {
     if (creatingDraft || leavingTo !== null || isWindowClosing()) return;
     if (vaultReadOnly) {
@@ -362,6 +364,7 @@
       routeVersion !== from || leavingTo !== null || isWindowClosing();
     let gated = false;
     try {
+      if (!(await finishTitleEdits()) || moved()) return;
       if (route.page === "studio") {
         if (!(await endActiveSession()) || moved()) return;
         gated = true;
@@ -971,7 +974,7 @@
         onopenmain={openMainFromSnapshot}
         readOnly={vaultReadOnly}
         {libraryHref}
-        {draftOpener}
+        {docOpener}
         {notice}
         onacknowledge={dismissNotice}
       />
