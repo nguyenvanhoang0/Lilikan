@@ -5,19 +5,19 @@
 - **Bản sửa của** Không có. Chủ dự án đồng ý 23/12 11:04, sau khi hàng chờ CI lên hơn 100 job.
 
 - **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — (không chờ P-C22: không sửa `kiem.yml`); **Mở khóa** —
+- **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C23`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C23`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 186–262 | 186–262 | 1 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 730–782 | 730–782 | 1 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/storage/migration.rs` | dòng 119–148 | 119–148 | 1 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/storage/migration.rs` | dòng 223–271 | 223–271 | 1 |
-| 5 | `crates/lilikan-core/src/foundation/n2_library/tests.rs` | dòng 13–39 | 13–39 | 1 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 186–262 | 186–262 | 283 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 730–782 | 730–782 | 219 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/storage/migration.rs` | dòng 119–148 | 119–148 | 115 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/storage/migration.rs` | dòng 223–261 | 223–261 | 106 |
+| 5 | `crates/lilikan-core/src/foundation/n2_library/tests.rs` | dòng 13–39 | 13–39 | 65 |
 
 ## Mục tiêu
 
