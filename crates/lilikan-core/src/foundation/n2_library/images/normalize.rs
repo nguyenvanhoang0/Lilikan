@@ -58,6 +58,12 @@ pub(super) fn read(
         let (fields, _) = header.as_chunks::<4>();
         edge(u32::from_be_bytes(fields[0]), u32::from_be_bytes(fields[1]))?;
     }
+    match format {
+        ImageFormat::Jpeg => check_jpeg(&src)?,
+        ImageFormat::WebP => check_webp(&src)?,
+        ImageFormat::Png if !src.ends_with(b"IEND\xaeB`\x82") => return Err(invalid()),
+        _ => {}
+    }
     let mime = format.to_mime_type();
     let mut decoder = ImageReader::with_format(Cursor::new(&src), format)
         .into_decoder()
@@ -85,11 +91,6 @@ pub(super) fn read(
             height,
             mime,
         });
-    }
-    if (format == ImageFormat::Png && !src.ends_with(b"IEND\xaeB`\x82"))
-        || (format == ImageFormat::Jpeg && !src.windows(2).any(|b| b == [255, 217]))
-    {
-        return Err(invalid());
     }
     let orientation = decoder.orientation().map_err(|_| invalid())?;
     before_decode();
@@ -167,4 +168,61 @@ fn gif_blocks(src: &[u8]) -> Result<Vec<u8>, AppError> {
             out.extend_from_slice(&start[..start.len() - rest.len()]);
         }
     }
+}
+
+// Chỉ FF D9 ở luồng chính mới kết thúc ảnh. Bỏ qua toàn bộ đoạn có
+// độ dài (kể cả ảnh con EXIF), giữ đúng ranh giới giữa các lượt quét.
+fn check_jpeg(src: &[u8]) -> Result<(), AppError> {
+    let mut rest = src.strip_prefix(&[0xff, 0xd8]).ok_or_else(invalid)?;
+    let mut scan = false;
+    loop {
+        if scan {
+            let offset = rest.iter().position(|&b| b == 0xff).ok_or_else(invalid)?;
+            rest = &rest[offset..];
+        }
+        rest = rest.strip_prefix(&[0xff]).ok_or_else(invalid)?;
+        while rest.first() == Some(&0xff) {
+            rest = &rest[1..];
+        }
+        let (&marker, tail) = rest.split_first().ok_or_else(invalid)?;
+        rest = tail;
+        match marker {
+            0xd9 => return Ok(()),
+            0x00 | 0xd0..=0xd7 if scan => continue,
+            0x01 => continue,
+            0x00 | 0xd0..=0xd8 => return Err(invalid()),
+            _ => {}
+        }
+        let [hi, lo, ..] = *rest else {
+            return Err(invalid());
+        };
+        let len = usize::from(u16::from_be_bytes([hi, lo]));
+        if len < 2 {
+            return Err(invalid());
+        }
+        rest = rest.get(len..).ok_or_else(invalid)?;
+        scan = marker == 0xda;
+    }
+}
+
+// RIFF tính cả WEBP và byte đệm. Độ dài mỗi khối không gồm byte đệm.
+fn check_webp(src: &[u8]) -> Result<(), AppError> {
+    fn size(header: &[u8]) -> Result<usize, AppError> {
+        let bytes = header.get(4..8).ok_or_else(invalid)?;
+        Ok(u32::from_le_bytes(bytes.try_into().map_err(|_| invalid())?) as usize)
+    }
+    let body = src.get(8..).ok_or_else(invalid)?;
+    if size(src)? != body.len() {
+        return Err(invalid());
+    }
+    let mut rest = body.strip_prefix(b"WEBP").ok_or_else(invalid)?;
+    while !rest.is_empty() {
+        let n = size(rest)?;
+        rest = rest
+            .get(8..)
+            .and_then(|data| data.get(n..))
+            .and_then(|data| data.get(n % 2..))
+            .ok_or_else(invalid)?;
+    }
+    Ok(())
 }
