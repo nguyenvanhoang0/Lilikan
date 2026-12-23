@@ -1,0 +1,37 @@
+# Hợp đồng đọc Dữ kiện theo mốc v1 · bên cung cấp m07_moc (P-M59, TL 23/12)
+# Bên đọc: n5 (TK-07), màn Wiki × Timeline (A5), hồ sơ tại Chương N
+# Khoảng nửa mở [đầu, cuối) theo đơn vị kể của timeline.v1; quy tắc phủ và bốn kết quả theo P-M47. Chỉ dòng chính.
+# Một đơn vị kể cho bằng cặp (chapter_id, scene_id), đúng một ID có giá trị.
+
+[hop_dong]
+ma = "moc"
+phien_ban = 1
+chu = "m07_moc"
+su_kien = []
+khi_tat = "contract.provider_off khi wiki.time hoặc tl.lin tắt ở Truyện; bên đọc ẩn phần theo mốc, dữ liệu giữ"
+
+[phuong_thuc.state_at]
+mo_ta = "Giá trị của một thuộc tính tại một đơn vị kể, pha before, during hoặc after; status và reason như P-M47; fact_ids là mọi bản ghi đã xét, theo ID"
+tham_so = { context_id = "Id", profile_id = "Id", attribute_code = "string", chapter_id = "Id?", scene_id = "Id?", phase = "before | during | after" }
+ket_qua = "StateAt"
+nguon = ["moc_fact_states.fact_id", "moc_fact_states.profile_id", "moc_fact_states.attribute_code", "moc_fact_states.value", "moc_fact_states.start_mode", "moc_fact_states.end_mode", "moc_fact_states.line_id"]
+
+[phuong_thuc.fact_history]
+mo_ta = """
+Chuỗi bản ghi của một hồ sơ theo thứ tự kể hiện tại; attribute_code trống thì mọi thuộc tính. Xếp theo mã thuộc tính, đầu unknown, rồi start_index tăng dần, rồi đầu không xếp được, cuối cùng fact_id.
+start_index, end_index trống khi biên không có vị trí: chưa rõ, còn tiếp diễn, hoặc Chương hay cảnh đã mất.
+"""
+tham_so = { context_id = "Id", profile_id = "Id", attribute_code = "string?" }
+ket_qua = "FactItem[]"
+nguon = ["moc_fact_states.fact_id", "moc_fact_states.attribute_code", "moc_fact_states.value", "moc_fact_states.start_mode", "moc_fact_states.start_chapter_id", "moc_fact_states.start_scene_id", "moc_fact_states.end_mode", "moc_fact_states.end_chapter_id", "moc_fact_states.end_scene_id"]
+
+[phuong_thuc.states_query]
+mo_ta = """
+Tìm hồ sơ theo một thuộc tính trong khoảng đơn vị [from, to], tính cả hai đầu. value trống là mọi giá trị; có thì so bằng JSON.
+mode sometime: mỗi đoạn liền nhau cùng giá trị là một hit. throughout: một hit khi mọi đơn vị trong khoảng đều có cùng một giá trị. changed: mỗi đơn vị sau from mà giá trị khác đơn vị liền trước là một hit, value là giá trị mới.
+Tại một mốc là sometime với from bằng to. Chỉ đơn vị có status value mới thành hit; hồ sơ có đơn vị undetermined hoặc conflict trong khoảng nằm ở unresolved, theo ID.
+Hồ sơ đang Lưu trữ không trả. hits xếp theo from_index rồi profile_id.
+"""
+tham_so = { context_id = "Id", attribute_code = "string", value = "json?", from_chapter_id = "Id?", from_scene_id = "Id?", to_chapter_id = "Id?", to_scene_id = "Id?", mode = "sometime | throughout | changed" }
+ket_qua = "StatesQueryResult"
+nguon = ["moc_fact_states.fact_id", "moc_fact_states.profile_id", "moc_fact_states.attribute_code", "moc_fact_states.value", "objects.lifecycle"]

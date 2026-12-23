@@ -1,0 +1,86 @@
+# P-M54 · Thang cấp bậc lớn và bậc của hồ sơ theo mốc
+
+- **Tạo lúc** 2026-12-23 10:00 (UTC+07:00)
+- **Ảnh hưởng đến** mục Thang bậc của Wiki, cách xem Cấp bậc (8A-8), codec `m03_rel` (8A-6), [P-M55](P-M55-cay-ky-nang.md).
+- **Bản sửa của** Không có. Phần thang bậc của hàng 8A-4, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24.
+
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M42](P-M42-quan-he-truc-tiep.md), [P-M22](P-M22-hop-dong-doc-timeline-v1-that.md) đã gộp); **Mở khóa** P-M55, 8A-7 (Kế hoạch đợt 4)
+
+## Mục lục đọc
+
+**7 mục · khoảng 1.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M54`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | 4.5. Hệ cấp bậc và cây kỹ năng | 272–279 | 181 |
+| 2 | `docs/phat-trien/sqlite/workspace/m03_rel/0001_khoi_tao.sql` | dòng 104–142 | 104–142 | 230 |
+| 3 | `docs/phat-trien/sqlite/workspace/m03_rel/0003_direct_relations.sql` | dòng 52–86 | 52–86 | 155 |
+| 4 | `crates/lilikan-core/src/modules/m03_rel/mod.rs` | dòng 73–88 | 73–88 | 55 |
+| 5 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 52–104 | 52–104 | 157 |
+| 6 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 143–164 | 143–164 | 147 |
+| 7 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 80–103 | 80–103 | 90 |
+
+## Mục tiêu
+
+Tác giả tạo hệ «Cảnh giới tu luyện» cho Nhân vật với ba bậc Luyện Khí, Trúc Cơ, Kim Đan. Hạnh lên Luyện Khí ở Chương 2, Trúc Cơ ở Chương 5, bị phế ở Chương 9. Tra tại Chương 7 ra Trúc Cơ; Chương 10 ra không có bậc; Chương 1 chưa có gì.
+
+## Bất biến
+
+1. **Mốc là Chương hoặc cảnh.** Vị trí lấy từ `timeline.v1.narrative_units`: Chương là đơn vị đầu tiên của nó, cảnh là chính nó. Timeline tắt thì xếp theo Chương của N2 và bỏ qua hàng gắn cảnh, kết quả ghi `uncertain = true` nếu có hàng bị bỏ. Biên `world` bị từ chối `mode_not_supported` ở phiếu này.
+2. **Bậc tại mốc** là lần giữ có mốc bắt đầu muộn nhất không sau mốc tra, trong cùng hệ (09 M3 §2). Hàng `unknown` xếp trước mọi mốc đã biết. Lần giữ có `rank_id` trống nghĩa là rời hệ: từ đó không có bậc, khác với chưa từng có hàng nào.
+3. **Một mốc một lần giữ.** Cùng ngữ cảnh, hệ, hồ sơ và mốc bắt đầu chỉ có một hàng; ghi lần hai trả `conflict.state`, muốn đổi thì sửa hàng. Chỉ mục duy nhất theo biểu thức chặn cả giá trị trống (Kế hoạch đợt 4, 8A-4).
+4. **Chỉ so trong cùng hệ.** So hai bậc khác hệ trả `CrossSystem`, không đoán. Trong hệ, thứ tự là `sort` của bậc.
+5. **Hồ sơ đúng loại.** Hệ áp cho một nhãn (`applies_to`); hồ sơ không mang nhãn đó: `profile_type_mismatch`. Hồ sơ đã gộp thì lưu ID hiện hành.
+6. **Bậc đang dùng không mất lặng lẽ.** Bỏ một bậc còn lần giữ nào trỏ tới: `conflict.state`, không ghi. Đổi tên, đổi thứ tự giữ `rank_id`.
+7. **Hệ là đối tượng** (`rel_rank_system`), Lưu trữ và khôi phục qua N1; hệ đang Lưu trữ không nhận lần giữ mới, lần giữ cũ còn nguyên.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu, mở lại kho | như Mục tiêu |
+| 2 | Ghi hai lần Trúc Cơ ở Chương 5, khác `op_id` | lần sau `conflict.state` |
+| 3 | Hai hàng `unknown` cho cùng hồ sơ, hệ | lần sau `conflict.state` |
+| 4 | Dời Chương 5 lên trước Chương 2 | tra tại Chương 2 ra Luyện Khí, tại Chương 5 ra Trúc Cơ; không hàng nào đổi |
+| 5 | Lên bậc ở cảnh 3.2; tra cảnh 3.1, 3.2 | bậc cũ; bậc mới |
+| 6 | Như ca 5, Timeline tắt, tra Chương 4 | theo các hàng Chương, `uncertain = true` |
+| 7 | Bỏ Trúc Cơ khi Hạnh đang có hàng | `conflict.state`; đổi tên và đổi thứ tự thì được |
+| 8 | Giữ bậc cho hồ sơ Vật phẩm ở hệ của Nhân vật | `profile_type_mismatch` |
+| 9 | So Kim Đan với «Đan dược tứ phẩm» của hệ khác | `CrossSystem` |
+| 10 | Ai ở bậc nào tại Chương 7 | mỗi bậc một danh sách, cả người vừa rời hệ không hiện |
+| 11 | Migration trên kho có hàng cũ ở `rel_rank_holdings` | hàng, khóa ngoại, chỉ mục giữ nguyên; `rank_id` nhận trống |
+| 12 | `wiki.stat` tắt | ghi `module.off` (`detail = "wiki.stat"`); đọc vẫn chạy |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m03_rel/`, một migration mới của `m03_rel` (số kế tiếp), số kỳ vọng ở `foundation/n1_vault/storage/tests.rs`. Không lệnh Tauri.
+
+## Hợp đồng
+
+- Migration dựng lại `rel_rank_holdings`: `rank_id` được trống; chỉ mục duy nhất `(context_id, system_id, holder_id, from_mode, ifnull(from_chapter_id, x''), ifnull(from_scene_id, x''), ifnull(from_world_min, -1))`. Không sửa migration cũ.
+- Hệ: `create_rank_system`, `rename_rank_system`, `set_ranks(system, &[RankInput { rank_id, name }])` (thay cả danh sách, thứ tự là `sort`), `set_rank_system_archived`, `list_rank_systems`.
+- Lần giữ: `hold_rank(op_id, context, system, holder, rank_id: Option, from)`, `op_id` là `holding_id`; `edit_holding`, `delete_holding`.
+- Đọc: `rank_at(context, system, holder, unit) -> { rank_id, holding_id, uncertain }`, `rank_history(context, holder)`, `ranks_at(context, system, unit)`, `compare_ranks(a, b)`.
+- Ghi kiểm `wiki.prof` và `wiki.stat`. Lõi kiểm công tắc, không kiểm mức. Chỉ dùng khóa lý do đã có.
+
+## Miền hỗ trợ
+
+MHT-02, MHT-05, MHT-06. Hệ tới 100 bậc, hồ sơ tới 200 lần giữ. Ngoài miền: bậc con (`sub_no`, `sub_spec`), tên theo bối cảnh, luật nối hai hệ, chức vụ.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Migration, hệ và bậc
+- [ ] Lần giữ, hàm đọc, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mười hai ca của Bảng ca đạt, đỏ trước khi sửa.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Cây kỹ năng (P-M55); codec gói (8A-6); giao diện.
+
+## Bàn giao
