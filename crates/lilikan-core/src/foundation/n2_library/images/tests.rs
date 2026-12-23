@@ -397,3 +397,21 @@ fn review_canonical_names() {
     }
     assert_eq!(names("gio"), ["Gio"]);
 }
+
+// Nghiệm thu P-A50 vòng 1 A. Không phát lại kết quả đã rollback.
+#[test]
+fn review_reuse_rollback_forgets_reply() {
+    let (root, mut req, _) = setup(PNG);
+    let v = root.vault();
+    lib_image_import(v, req.clone(), 10).unwrap();
+    req.op_id = OpId::new();
+    let e = import(v, req.clone(), 11, |_, _| {
+        Err(AppError::new("op.cancelled"))
+    })
+    .unwrap_err();
+    assert_eq!(e.code, "op.cancelled");
+    fs::write(&req.path, JPG).unwrap();
+    let r = lib_image_import(v, req.clone(), 12).unwrap();
+    assert!(!r.reused);
+    assert_eq!(r.image.asset_id, req.op_id.0);
+}

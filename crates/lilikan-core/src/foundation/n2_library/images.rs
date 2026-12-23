@@ -101,6 +101,57 @@ fn existing(db: &Connection, req: &LibImageImportReq) -> Result<Option<LibraryIm
         )
         .optional()?)
 }
+// MHT-06 chỉ giữ kết quả trong phiên. Kết nối ghi thuộc riêng kho,
+// bảng TEMP cùng commit/rollback với mục ảnh, không đi vào bản sao lưu.
+fn replay(
+    tx: &Transaction<'_>,
+    req: &LibImageImportReq,
+) -> Result<Option<LibImageImportRes>, AppError> {
+    tx.execute_batch("CREATE TEMP TABLE IF NOT EXISTS image_import_results (
+        op_id BLOB PRIMARY KEY, scope_id BLOB NOT NULL, asset_id BLOB NOT NULL, reused INTEGER NOT NULL
+    )")?;
+    let result: Option<([u8; 16], bool)> = tx
+        .query_row(
+            "SELECT asset_id,reused FROM temp.image_import_results WHERE op_id=? AND scope_id=?",
+            params![req.op_id.to_bytes(), req.scope_id.as_bytes()],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()?;
+    if let Some((id, reused)) = result {
+        let item = tx
+            .query_row(&format!("{SELECT} AND i.asset_id=?"), [id], image)
+            .optional()?
+            .ok_or_else(|| AppError::new("conflict.state"))?;
+        return Ok(Some(LibImageImportRes {
+            image: item,
+            reused,
+        }));
+    }
+    Ok(existing(tx, req)?.map(|image| LibImageImportRes {
+        image,
+        reused: false,
+    }))
+}
+
+fn remember(
+    tx: &Transaction<'_>,
+    req: &LibImageImportReq,
+    image: LibraryImage,
+    reused: bool,
+) -> Result<LibImageImportRes, AppError> {
+    tx.execute(
+        "INSERT INTO temp.image_import_results(op_id,scope_id,asset_id,reused)
+                VALUES (?,?,?,?)",
+        params![
+            req.op_id.to_bytes(),
+            req.scope_id.as_bytes(),
+            image.asset_id.as_bytes(),
+            reused
+        ],
+    )?;
+    Ok(LibImageImportRes { image, reused })
+}
+
 /// Liệt kê ảnh còn hoạt động của Thư viện và Truyện. Chuyển tiếp lỗi đọc kho.
 pub fn lib_image_list(vault: &Vault, req: LibImageListReq) -> Result<LibImageListRes, AppError> {
     vault.read(DbFile::Workspace, |db| {
@@ -161,11 +212,8 @@ fn import(
     now: UtcMs,
     after: impl FnOnce(&Transaction<'_>, &str) -> Result<(), AppError>,
 ) -> Result<LibImageImportRes, AppError> {
-    if let Some(image) = vault.read(DbFile::Workspace, |db| existing(db, &req))? {
-        return Ok(LibImageImportRes {
-            image,
-            reused: false,
-        });
+    if let Some(result) = vault.write(DbFile::Workspace, |tx| replay(tx, &req))? {
+        return Ok(result);
     }
     let path = Path::new(&req.path);
     let source = File::open(path)?;
@@ -182,11 +230,8 @@ fn import(
     )?;
     // Một lượt khác có thể đã commit trong lúc giải mã.
     vault.write(DbFile::Workspace, |tx| {
-        if let Some(image) = existing(tx, &req)? {
-            return Ok(LibImageImportRes {
-                image,
-                reused: false,
-            });
+        if let Some(result) = replay(tx, &req)? {
+            return Ok(result);
         }
         let scope = req.scope_id.as_bytes();
         let allowed: bool = tx.query_row(
@@ -207,10 +252,9 @@ fn import(
             .query_row(&sql, params![scope, obj.sha256], image)
             .optional()?;
         if let Some(image) = duplicate {
-            return Ok(LibImageImportRes {
-                image,
-                reused: true,
-            });
+            let result = remember(tx, &req, image, true)?;
+            after(tx, &obj.sha256)?;
+            return Ok(result);
         }
         let id = req.op_id.0;
         let name = req
@@ -230,12 +274,10 @@ fn import(
              VALUES(?,1,?,?,?,1,?)",
             params![id.as_bytes(), obj.sha256, data.width, data.height, now],
         )?;
-        after(tx, &obj.sha256)?;
         let image = existing(tx, &req)?.ok_or_else(|| AppError::new("internal.bug"))?;
-        Ok(LibImageImportRes {
-            image,
-            reused: false,
-        })
+        let result = remember(tx, &req, image, false)?;
+        after(tx, &obj.sha256)?;
+        Ok(result)
     })
 }
 
