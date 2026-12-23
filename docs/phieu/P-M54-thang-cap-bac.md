@@ -62,7 +62,7 @@ Tác giả tạo hệ «Cảnh giới tu luyện» cho Nhân vật với ba bậ
 - Hệ: `create_rank_system`, `rename_rank_system`, `set_ranks(system, &[RankInput { rank_id, name }])` (thay cả danh sách, thứ tự là `sort`), `set_rank_system_archived`, `list_rank_systems`.
 - Lần giữ: `hold_rank(op_id, context, system, holder, rank_id: Option, from)`, `op_id` là `holding_id`; `edit_holding`, `delete_holding`.
 - Đọc: `rank_at(context, system, holder, unit) -> { rank_id, holding_id, uncertain }`, `rank_history(context, holder)`, `ranks_at(context, system, unit)`, `compare_ranks(a, b)`.
-- Ghi kiểm `wiki.prof` và `wiki.stat`. Lõi kiểm công tắc, không kiểm mức. Chỉ dùng khóa lý do đã có.
+- Ghi kiểm `wiki.prof` và `wiki.stat` (mức Cơ bản, chủ dự án chốt 23/12). Lõi kiểm công tắc, không kiểm mức. Phiếu sau làm bậc con và luật nối thì kiểm thêm `wiki.relx`. Chỉ dùng khóa lý do đã có.
 
 ## Miền hỗ trợ
 

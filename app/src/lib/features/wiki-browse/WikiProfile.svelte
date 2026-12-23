@@ -1,0 +1,429 @@
+<!-- Trang đọc một hồ sơ Wiki theo tám nhóm (phiếu P-B65; thẻ mục `.sc` của A23 §3, hàng trường `.hs-it` của A9).
+     Thanh mốc và Góc nhìn thuộc đợt 4 nên chưa vẽ; mỗi trường có một giá trị. -->
+<script lang="ts">
+  import { onMount } from "svelte";
+  import { SvelteSet } from "svelte/reactivity";
+  import { t } from "../../i18n/translate";
+  import type { ViewState } from "../../shell/view-state";
+  import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
+  import EmptyState from "../../ui/basic/EmptyState.svelte";
+  import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import type { MenuItem } from "../../ui/overlay/menu";
+  import MenuButton from "../../ui/overlay/MenuButton.svelte";
+  import { applicableGroups, type WikiGroupCode } from "./browse";
+  import { otherNameText, sourceText, typeNames } from "./labels";
+  import type {
+    WikiProfileResult,
+    WikiSectionContent,
+    WikiSectionEntry,
+    WikiTypeEntry,
+  } from "./sample";
+
+  interface Props {
+    result: WikiProfileResult;
+    types: readonly WikiTypeEntry[];
+    sections: readonly WikiSectionEntry[];
+    situation: ViewState;
+    profileHref: (id: string) => string;
+    onback: () => void;
+    // `edit`, `rename`, `merge`, `archive`.
+    oncommand: (command: string) => void;
+    onadd: (group: WikiGroupCode) => void;
+    onretry: () => void;
+  }
+
+  let {
+    result,
+    types,
+    sections,
+    situation,
+    profileHref,
+    onback,
+    oncommand,
+    onadd,
+    onretry,
+  }: Props = $props();
+
+  let root = $state<HTMLDivElement>();
+  const uid = $props.id();
+  const readOnly = $derived(situation === "read_only");
+  const openQuotes = new SvelteSet<string>();
+
+  const commands = $derived<MenuItem[]>(
+    ["edit", "rename", "merge", "archive"].map((id) => ({
+      id,
+      label: t(`wiki_browse.command.${id}`),
+      disabled: readOnly,
+    })),
+  );
+
+  interface ShownSection extends WikiSectionContent {
+    name: string;
+  }
+
+  const groups = $derived.by(() => {
+    if (result.kind !== "profile") return [];
+    const { row, contents } = result;
+    const overview: WikiSectionContent = {
+      section_code: "overview",
+      text: row.summary,
+      fields: [
+        ...(row.other_names.length > 0
+          ? [
+              {
+                name: t("wiki_browse.profile.other_names"),
+                value: row.other_names.map(otherNameText).join(", "),
+              },
+            ]
+          : []),
+        {
+          name: t("wiki_browse.profile.source"),
+          value: sourceText(row.source),
+        },
+      ],
+    };
+    return applicableGroups(sections, row.types).map((group) => ({
+      code: group.code,
+      name: t(`wiki_browse.group.${group.code}`),
+      shown: group.sections.flatMap(({ section_code, name }): ShownSection[] =>
+        [overview, ...contents]
+          .filter((content) => content.section_code === section_code)
+          .map((content) => ({ ...content, name })),
+      ),
+    }));
+  });
+  const filled = $derived(groups.filter(({ shown }) => shown.length > 0));
+  // Quan hệ chưa có lệnh sửa ở màn này nên nhóm trống không được mời thêm.
+  const empty = $derived(
+    groups.filter(
+      ({ code, shown }) => shown.length === 0 && code !== "relations",
+    ),
+  );
+
+  function toggleQuote(code: string) {
+    if (!openQuotes.delete(code)) openQuotes.add(code);
+  }
+
+  // Vỏ không đổi chỗ cuộn khi đổi màn: mở từ hàng cuối danh sách thì hồ sơ vẫn phải bắt đầu từ đầu trang.
+  onMount(() => root?.ownerDocument.defaultView?.scrollTo({ top: 0 }));
+</script>
+
+<div class="profile" bind:this={root}>
+  <div class="lead">
+    <button class="back" type="button" onclick={onback}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M19 12H5M11 6l-6 6 6 6" />
+      </svg>
+      {t("wiki_browse.profile.back")}
+    </button>
+    <ViewStateNotice state={situation} {onretry} />
+  </div>
+  {#if situation === "loading"}
+    <LoadingState label={t("wiki_browse.loading")} />
+  {:else if situation === "off"}
+    <EmptyState
+      title={t("wiki_browse.off.title")}
+      description={t("wiki_browse.off.description")}
+    />
+  {:else if result.kind === "not_found"}
+    <EmptyState
+      title={t("wiki_browse.not_found.title")}
+      description={t("wiki_browse.not_found.description")}
+    />
+  {:else if result.kind === "merged"}
+    {@const { title, into } = result}
+    {#snippet openKept()}
+      <a class="open-kept" href={profileHref(into.id)}>
+        {t("wiki_browse.merged.open", { name: into.title })}
+      </a>
+    {/snippet}
+    <EmptyState
+      title={t("wiki_browse.merged.title", { name: into.title })}
+      description={t("wiki_browse.merged.description", { name: title })}
+      actions={openKept}
+    />
+  {:else}
+    <header class="bar">
+      <h1>{result.row.title}</h1>
+      <span class="types">{typeNames(types, result.row.types)}</span>
+      <MenuButton
+        items={commands}
+        label={t("wiki_browse.command.label")}
+        onselect={oncommand}
+      >
+        <svg class="dots" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 12h.01M12 12h.01M18 12h.01" />
+        </svg>
+      </MenuButton>
+    </header>
+    {#each filled as group (group.code)}
+      <section class="card" aria-labelledby={`${uid}-${group.code}`}>
+        <h2 id={`${uid}-${group.code}`}>{group.name}</h2>
+        {#each group.shown as section (section.section_code)}
+          {#if section.name !== group.name}<h3>{section.name}</h3>{/if}
+          {#if section.text}<p>{section.text}</p>{/if}
+          {#if section.fields}
+            <dl>
+              {#each section.fields as field (field.name)}
+                <div class="field">
+                  <dt>{field.name}</dt>
+                  <dd>{field.value}</dd>
+                </div>
+              {/each}
+            </dl>
+          {/if}
+          {#if section.quote}
+            {@const { quote, section_code: code } = section}
+            {@const open = openQuotes.has(code)}
+            <button
+              class="disclosure"
+              type="button"
+              aria-expanded={open}
+              onclick={() => toggleQuote(code)}
+            >
+              <svg class:open viewBox="0 0 12 12" aria-hidden="true">
+                <path d="M4.5 3 7.5 6 4.5 9" />
+              </svg>
+              {t("wiki_browse.profile.quote", { name: quote.profile_title })}
+            </button>
+            {#if open}
+              <blockquote>
+                <p>{quote.text}</p>
+                <cite>
+                  {t("wiki_browse.profile.quote_source", {
+                    name: quote.profile_title,
+                    section: quote.section_name,
+                  })}
+                </cite>
+              </blockquote>
+            {/if}
+          {/if}
+        {/each}
+      </section>
+    {/each}
+    {#if empty.length > 0}
+      <div
+        class="add"
+        role="group"
+        aria-label={t("wiki_browse.profile.add_label")}
+      >
+        <span aria-hidden="true">{t("wiki_browse.profile.add_prefix")}</span>
+        {#each empty as { code, name } (code)}
+          <button type="button" disabled={readOnly} onclick={() => onadd(code)}>
+            {t("wiki_browse.profile.add", { group: name })}
+          </button>
+        {/each}
+      </div>
+    {/if}
+  {/if}
+</div>
+
+<style>
+  .profile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    box-sizing: border-box;
+    max-inline-size: var(--content-max-width);
+    padding: var(--space-5) var(--space-6) var(--space-7);
+  }
+
+  .lead {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  svg {
+    flex: none;
+    inline-size: var(--space-4);
+    block-size: var(--space-4);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .dots {
+    stroke-width: 3;
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .back,
+  .disclosure {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--space-2);
+    min-block-size: var(--space-5);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+  }
+
+  .back:focus-visible,
+  .disclosure:focus-visible,
+  .open-kept:focus-visible,
+  .add button:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-width);
+  }
+
+  .bar {
+    position: sticky;
+    inset-block-start: var(--frame-height);
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: var(--color-paper);
+  }
+
+  h1 {
+    min-inline-size: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-family: var(--font-writing);
+    font-size: var(--font-size-writing);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-body);
+  }
+
+  .types {
+    flex: 1;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+  }
+
+  .card {
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: var(--color-paper);
+    overflow-wrap: anywhere;
+  }
+
+  h2 {
+    margin: 0 0 var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: 0.04em;
+    line-height: var(--line-height-label);
+    text-transform: uppercase;
+  }
+
+  h3 {
+    margin: var(--space-2) 0 0;
+    font-size: var(--font-size-secondary);
+    font-weight: var(--font-weight-strong);
+    line-height: var(--line-height-secondary);
+  }
+
+  p,
+  dl,
+  dd,
+  blockquote {
+    margin: 0;
+  }
+
+  .card > p {
+    padding-block: var(--space-1);
+  }
+
+  .field {
+    display: grid;
+    grid-template-columns: calc(var(--space-8) * 3) minmax(0, 1fr);
+    gap: var(--space-3);
+    padding-block: var(--space-1);
+  }
+
+  .field + .field {
+    border-block-start: var(--border-width) solid var(--color-line);
+  }
+
+  dt {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+  }
+
+  .disclosure {
+    gap: var(--space-1);
+    color: var(--color-accent);
+    font-weight: var(--font-weight-strong);
+  }
+
+  .disclosure svg {
+    inline-size: var(--space-3);
+    block-size: var(--space-3);
+  }
+
+  .disclosure svg.open {
+    transform: rotate(90deg);
+  }
+
+  blockquote {
+    margin-block-start: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    border-inline-start: calc(3 * var(--border-width)) solid var(--color-accent);
+    background: var(--color-bg);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+  }
+
+  cite {
+    color: var(--color-text-muted);
+    font-style: normal;
+  }
+
+  .add {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border: var(--border-width) dashed var(--color-line);
+    border-radius: var(--radius-control);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+  }
+
+  .add button {
+    min-block-size: var(--space-5);
+    padding: 0 var(--space-2);
+    border: var(--border-width) dashed var(--color-line);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-text);
+    font-size: var(--font-size-label);
+  }
+
+  .add button:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+
+  .open-kept {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--control-height);
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-control);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: var(--font-weight-strong);
+    text-decoration: none;
+  }
+</style>

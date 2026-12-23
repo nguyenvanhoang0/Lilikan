@@ -193,6 +193,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-C20](P-C20-tong-phien-theo-pham-vi.md) | Bộ ghi phiên giữ tổng thời gian đã chốt theo từng phạm vi | C | Đợt 3 (7D) | S | Cơ chế | — | P-C17 |
 | [P-C21](P-C21-ci-chay-du-bo-thu-khi-mot-tep-thu-do.md) | CI chạy đủ bộ thử Rust khi một tệp thử đỏ | C | Đợt 3 (dọn CI) | S | Thẳng | — | — |
 | [P-C22](P-C22-tach-job-tauri-windows-va-dem-goi-linux.md) | CI: tách bộ thử Tauri Windows thành job riêng, đệm gói hệ thống Linux | C | Đợt 3 (dọn CI) | S | Thẳng | — | P-C21 |
+| [P-C23](P-C23-rut-ngan-bo-thu-loi-windows.md) | Rút ngắn bộ thử lõi trên Windows | C | Đợt 3 (dọn CI) | M | Cơ chế | Cơ chế (N1) | — |
 | [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | — | — | P-B01 |
 | [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | — | — |
 | [P-D03](P-D03-mau-vong-sqlite-bo-tep.md) | Mẫu vòng SQLite ↔ bộ tệp | D | Đợt 2 (2a) | S | Thường | — | P-T01, P-T02 |
@@ -250,6 +251,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M58](P-M58-lich-su-thay-doi-du-kien.md) | Lịch sử thay đổi của dữ kiện theo mốc | D | Đợt 4 (9) | S | Thường | — | P-M47 |
 | [P-M59](P-M59-hop-dong-doc-moc-v1.md) | Hợp đồng đọc Dữ kiện theo mốc `moc.v1` chạy trên dữ liệu thật | D | Đợt 4 (9) | S | Thường | — | P-M58, P-M47 |
 | [P-M60](P-M60-gioi-tinh-cua-nhan-vat.md) | Trường Giới tính có sẵn, để trống được, cho hồ sơ Wiki | D | Đợt 4 (8A) | S | Thường | Schema | P-M02 |
+| [P-M61](P-M61-khoi-phuc-noi-dung-da-go.md) | Ý tưởng: khôi phục nơi dùng đã gỡ | D | Đợt 3 (3f) | S | Thường | — | P-M17 |
 | [P-T01](P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md) | PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2 | TL | Đợt 2 | M | TL | — | — |
 | [P-T02](P-T02-bat-bien-ca-n1-va-n4.md) | Bất biến, bảng ca và dòng MHT cho N1 (nhiều bản sao dữ liệu) và N4 (hệ tệp Windows) | TL | Đợt 2 | M | TL | — | — |
 | [P-T03](P-T03-bat-bien-ca-n3-unicode-viet.md) | Bất biến, bảng ca và dòng MHT cho N3 (văn bản Unicode và tiếng Việt) | TL | Đợt 2 | M | TL | — | — |

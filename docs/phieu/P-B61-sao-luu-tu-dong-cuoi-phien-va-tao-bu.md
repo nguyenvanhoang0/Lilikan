@@ -115,23 +115,24 @@ Chọn nơi lưu mặc định; sao lưu Toàn Thư viện tự động; nhắc 
 
 - Lượt sao lưu tự động của bản thảo độc lập bị lỗi thì hiện ở dòng Toàn Thư viện của thẻ sao lưu; «Thử lại» ở dòng đó xóa lỗi.
 - Tập vừa viết chỉ được quên khi đã có lượt nhận nó (lượt rời Studio, hoặc lượt tạo bù nhận tất cả). Mất thư mục kho, trước hay giữa lượt, thì phần còn lại chờ lần báo sau.
-- Câu Hợp đồng đã sửa theo Quyết định TL.
-- Đã gộp `main` (sau #600). `App.svelte` so thư mục kho cũ với mới trước khi gán `vaultFolder`.
+- `App.svelte` so thư mục kho cũ với mới trước khi gán `vaultFolder`.
+
+**Vòng 2:** không sửa mã. Đã gộp `main` 364bb943. Chạy lại job Windows một lần trên `b6b71506`: còn đỏ đúng một ca `b33_native_close_latency` (`close-busy`, 1/3 mẫu hết giờ); `main` 364bb943 đỏ y hệt.
 
 **Điểm nối**
 
 - `src-tauri/src/backup/automatic.rs`: trạng thái theo phiên kho; không vào bảng `Jobs`, nên không hiện ở thẻ việc nền.
-- `vault_backup_list`: nơi lưu hỏng với đúng mã lỗi mà lượt tự động đã gặp thì trả `failed` hoặc `pending`, không trả lỗi. Đường dẫn khác nơi lưu đó vẫn trả lỗi như cũ.
+- `vault_backup_list`: nơi lưu hỏng với đúng mã lỗi mà lượt tự động đã gặp thì trả `failed` hoặc `pending`, không trả lỗi.
 - `App.svelte`: `reportBackup`, `vaultUsable`. Khi chưa có nơi lưu, mỗi lần Kệ hiện lại hỏi lại, nên chọn nơi lưu xong về Thư viện là được tạo bù ngay.
 
-**Câu hỏi cho TL:** không còn. Để lại: dòng «Đang sao lưu» ở Cài đặt đứng yên tới khi mở lại trang (Gợi ý vòng 1, cần cơ chế mới).
+**Câu hỏi cho TL:** nếu CI mới vẫn chỉ đỏ ở nhóm `b17`, `b33`, `b34`, `b35`, `b37`, có cho PR theo quy tắc tạm không? Để lại: dòng «Đang sao lưu» ở Cài đặt đứng yên tới khi mở lại trang (Gợi ý vòng 1, cần cơ chế mới).
 
-**Đo mở nguội:** kho 20 Truyện, có nơi lưu; mốc `resume_editable`, bản phát hành. Trước: 1084, 1049, 1088, 1108, 1099 ms (trung vị 1088). Sau: 1077, 1055, 1095, 1102, 1085 ms (1085). Máy đám mây Linux 4 nhân (Xeon 2,1 GHz), WebKitGTK trên Xvfb; chưa đo trên Windows.
+**Đo mở nguội:** kho 20 Truyện, có nơi lưu: trung vị trước 1088 ms, sau 1085 ms (Linux, số đủ ở thân PR).
 
-**Kiểm:** đủ bộ đạt trên Linux (Playwright bằng Chromium cài sẵn, khác bản gói ghim). Ba ca lõi `p_c13_round_*` chỉ đạt khi không chạy bằng root.
+**Kiểm:** đủ bộ đạt trên Linux (Chromium cài sẵn, khác bản ghim). Ba ca lõi `p_c13_round_*` chỉ đạt khi không chạy bằng root.
 
 **Còn mở:** ô Người kiểm (Windows); phần hình ở nợ hình.
 
 **Đọc ngoài mục lục:** `App.svelte`, `StudioPage.svelte`, `autosave.ts`, `backup.rs`, `configuration.rs`, `tests/package_jobs/`, `app/src/lib/bridge/`: nối lệnh và viết bộ thử.
 
-**Tiêu hao:** 3 phiên (phiên 3 là lượt sửa vòng 1), phiên 1, 2 trên 200k token; không đo được % hạn mức.
+**Tiêu hao:** 4 phiên (phiên 3, 4 là lượt sửa vòng 1, 2); không đo được % hạn mức.

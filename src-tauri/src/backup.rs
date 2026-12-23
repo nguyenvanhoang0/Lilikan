@@ -36,6 +36,7 @@ use crate::{
 /// Mỗi codec phải có mặt ở cả đường chụp và đường nạp gói.
 pub(crate) fn package_codecs()
 -> Result<(CodecRegistry<'static>, RestoreCodecRegistry<'static>), AppError> {
+    use lilikan_core::modules::m01_idea::IdeaPackageCodec;
     use lilikan_core::modules::m02_wiki::{LegacyWikiCodec, WikiPackageCodec};
     use lilikan_core::modules::m10_tr::TrPackageCodec;
     let mut capture = CodecRegistry::default();
@@ -48,6 +49,7 @@ pub(crate) fn package_codecs()
         capture.register(codec)?;
         restore.register(codec)
     }
+    register(&mut capture, &mut restore, &IdeaPackageCodec)?;
     register(&mut capture, &mut restore, &WikiPackageCodec)?;
     register(&mut capture, &mut restore, &LegacyWikiCodec)?;
     register(&mut capture, &mut restore, &TrPackageCodec)?;
