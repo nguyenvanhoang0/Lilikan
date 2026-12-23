@@ -4,10 +4,10 @@
 - **Ảnh hưởng đến** [09](../hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md) «Mở tài liệu và Viết tiếp»; Studio; thẻ Viết tiếp của [P-B76](P-B76-viet-tiep-va-thanh-trang-thai.md) khi nối lệnh.
 - **Bản sửa của** Không có. Câu 2 của mô phỏng #649; chủ dự án đồng ý mở phiếu 23/12 14:01.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6, N10) · **Trạng thái** cho · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6, N10) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A08](P-A08-don-lich-su-va-so-sanh.md), [P-A09](P-A09-mo-kho-va-viet-tiep.md) đã gộp); **Mở khóa** phiếu nối thẻ Viết tiếp (dự kiến)
 
-**Cần chốt trước `san_sang`.** Phiếu này thay một quy tắc đã chốt. 09 ghi ngày 06–07/12: Viết tiếp luôn mở **bản chính**, chỉ dò lại chỗ đứng. Thiết kế A24 §5 và quyết định #105 ngày 22/12: Viết tiếp mở **bản đang viết lần trước**, kể cả khi khác bản chính. Ví dụ: bản chính là v1, tối qua viết dở ở v2; hôm nay bấm Viết tiếp thì hiện vào v1, chữ mới ghi tiếp vào v1. TL đề xuất theo 22/12. Quy tắc 07/12 sinh ra để đích mở luôn là đích ghi được; phiếu này giữ điều đó ở Bất biến 1.
+**Đã chốt** (chủ dự án, 23/12 14:22): Viết tiếp mở **bản đang viết dở lần trước**, kể cả khi khác bản chính, theo A24 §5 và quyết định #105 ngày 22/12. Quyết định này thay quy tắc 06–07/12 ở 09 (Viết tiếp luôn mở bản chính, chỉ dò lại chỗ đứng). Ví dụ: bản chính là v1, tối qua viết dở ở v2; hôm nay bấm Viết tiếp vào v2, chữ mới ghi tiếp vào v2. Quy tắc cũ sinh ra để đích mở luôn là đích ghi được; phiếu này giữ điều đó ở Bất biến 1.
 
 ## Mục lục đọc
 
