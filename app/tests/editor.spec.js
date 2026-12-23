@@ -2480,6 +2480,9 @@ test("P-B75 a partly bold selection counts as not bold and moving the caret upda
         writing(page).evaluate((dom) => dom.editor.state.selection.head),
       )
       .toBe(at);
+  // Trong 200 ms sau khi có focus, ProseMirror coi con trỏ về đầu tài liệu là trình duyệt đặt lại vùng chọn và trả con
+  // trỏ về chỗ cũ. Chờ qua khoảng đó rồi mới nhấn Home.
+  await page.waitForTimeout(250);
   await page.keyboard.press("Home");
   await caretAtPos(1);
   await page.keyboard.press("ArrowRight");

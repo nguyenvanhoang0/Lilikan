@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** `StudioPage.svelte`, `app/src/lib/editor/`; [P-B74](P-B74-tim-va-thay-trong-chuong.md) (cùng đầu trang, đã gộp 22/12 #572).
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 22/12 (TL) theo mô phỏng #574, chủ dự án đồng ý 20:03: menu «Kiểu đoạn», «Chèn» theo A0, cách thử ⋯, focus, Telex, vùng viết bị khóa giữa phiên, nút «Tìm».
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #574 đã duyệt 22/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #574 đã duyệt 22/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — (trình soạn P-B04, P-B25 đã gộp); **Mở khóa** phiếu mở rộng lược đồ định dạng (issue #383)
 
 ## Mục lục đọc
 
-**12 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B75`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B75`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,11 +19,11 @@
 | 4 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 342–343 | 342–343 | 9 |
 | 5 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 1902–1911 | 1902–1911 | 163 |
 | 6 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 3855–3881 | 3855–3881 | 743 |
-| 7 | `app/src/lib/editor/create-editor.ts` | dòng 45–63 | 45–63 | 75 |
-| 8 | `app/src/lib/editor/create-editor.ts` | dòng 250–321 | 250–321 | 249 |
-| 9 | `app/src/lib/editor/DocEditor.svelte` | toàn tệp | 1–141 | 434 |
-| 10 | `app/src/app/StudioPage.svelte` | dòng 389–434 | 389–434 | 234 |
-| 11 | `app/src/app/StudioPage.svelte` | dòng 762–870 | 762–870 | 231 |
+| 7 | `app/src/lib/editor/create-editor.ts` | dòng 45–63 | 45–63 | 105 |
+| 8 | `app/src/lib/editor/create-editor.ts` | dòng 250–321 | 250–321 | 229 |
+| 9 | `app/src/lib/editor/DocEditor.svelte` | toàn tệp | 1–149 | 468 |
+| 10 | `app/src/app/StudioPage.svelte` | dòng 389–434 | 389–434 | 233 |
+| 11 | `app/src/app/StudioPage.svelte` | dòng 762–870 | 762–870 | 254 |
 | 12 | `app/src/lib/ui/overlay/MenuButton.svelte` | dòng 64–111 | 64–111 | 78 |
 
 ## Mục tiêu
@@ -66,7 +66,7 @@ Tác giả chưa nhớ phím tắt vẫn định dạng được: bôi «tiếng
 - [x] Bôi ba đoạn rồi bấm Đậm: cả ba đậm, một lần Ctrl+Z trả lại.
 - [x] Gõ rồi chèn ✦ ngay: một Ctrl+Z chỉ bỏ ✦, chữ vừa gõ còn nguyên.
 - [x] Đang chọn dấu phân cảnh rồi chèn ✦: dấu phân cảnh còn, ✦ ở đoạn kế bên.
-- [ ] Dời con trỏ từ chữ đậm sang chữ thường: nút Đậm đổi trạng thái.
+- [x] Dời con trỏ từ chữ đậm sang chữ thường: nút Đậm đổi trạng thái.
 - [x] Khóa vùng viết giữa phiên: bấm Đậm không đổi gì; mở khóa thì dùng lại được.
 - [x] Bấm nút Tìm: thanh tìm của P-B74 mở như Ctrl+F.
 - [x] Chỗ chứa 360 px: thanh một hàng, nút cuối ở trong ⋯ và dùng được bằng bàn phím.
@@ -103,6 +103,6 @@ Mở rộng lược đồ lưu; thanh nổi khi bôi chữ; bộ định dạng 
 1. Đang bôi chữ mà chèn Dấu phân cảnh thì dấu **thay** chữ đã bôi (lệnh có từ P-B04; Ctrl+Z trả lại). Bản sao ghi «chèn sau đoạn». Có đổi thành chèn sau đoạn và giữ chữ không? Hiện giữ lệnh cũ.
 2. Menu mở bằng chuột để focus ở vùng viết: Esc đóng, ↑↓ vào menu, gõ chữ thì đóng menu và chữ vào bài. Đồng ý không?
 
-- **Chỗ đang vướng:** ca «a partly bold selection…» đỏ trên CI (Windows 3/3 lượt, Linux 2/3), chưa rõ nguyên nhân. Đặt con trỏ ở 9 rồi nhấn Home thì `selection.head` vẫn là 9, nên sai ở con trỏ, không ở nút Đậm. Máy này không dựng lại được qua 162 lượt; Chromium ở đây là 159.0.8154.112, CI là 159.0.8154.6. Đã loại trừ: lệnh focus trễ một khung hình của Tiptap, `suppressChanges` của ProseMirror.
-- **Bước kế:** ghi nhật ký `keydown`, `selectionchange` và giao dịch trong ca đó để CI cho biết gì đặt con trỏ về 9; sửa ở gốc, không bỏ phím Home khỏi ca. #600, #607, #608 cũng sửa `StudioPage.svelte`; bên gộp sau lấy `main`.
-- **Tiêu hao:** 1 phiên; không đọc được % hạn mức.
+- **Ca «partly bold» đỏ trên CI:** do ca thử. Home về đầu tài liệu trong 200 ms sau khi có focus thì ProseMirror trả con trỏ về chỗ cũ (`DOMObserver.flush`): đo 191 ms thì kẹt ở 9, từ 207 ms thì đúng; ép mốc focus thì đỏ 6/6. Ca giữ phím Home, chờ qua khoảng đó.
+- **Bước kế:** duyệt vòng 1. #600, #607, #608 cũng sửa `StudioPage.svelte`; bên gộp sau lấy `main`.
+- **Tiêu hao:** 2 phiên; không đọc được % hạn mức.
