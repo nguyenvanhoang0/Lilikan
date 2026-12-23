@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, Studio; [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md), [P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md); `lenh_nen_v0.toml` (năm lệnh của P-A49).
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25 theo mục 🔴 BS-01, UX-13 của PR #532 (rà soát app 21/12 20:44, #521). Cách làm theo lời chủ dự án: ở trang Truyện, trang Quyển và Chương đang viết, bấm hoặc rê chuột vào tên thì hiện biểu tượng đổi tên. Sửa 22/12 (TL) theo mô phỏng #584, chủ dự án đồng ý 20:03: bấm vào tên lớn là sửa, kho chỉ đọc ở cả ba màn, dòng Quyển chỉ ở kiểu Cột, năm lệnh.
 
-- **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #584 đã duyệt 22/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #584 đã duyệt 22/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A49](P-A49-doi-ten-va-dat-bia-truyen-quyen-chuong.md) đã gộp 22/12 #554); **Mở khóa** [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md), [P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md)
 
 ## Mục lục đọc
@@ -69,8 +69,8 @@ MHT-03, MHT-06, MHT-12.
 - [x] Lệnh lỗi lần đầu (`db.busy`): chữ còn trong ô, thử lại gửi cùng `op_id`.
 - [x] Đổi tên khi vùng viết còn chữ chưa lưu: chữ vẫn được lưu, con trỏ giữ chỗ.
 - [x] Năm chủ đề và Tương phản cao của Windows: nút và vòng focus đều thấy rõ.
-- [ ] Các lệnh kiểm ở mục Lệnh của `AGENTS.md` đạt và CI xanh.
-- [ ] **Người kiểm:** xem trên Windows.
+- [x] Các lệnh kiểm ở mục Lệnh của `AGENTS.md` đạt và CI xanh. (PR #600, duyệt Đạt vòng 1, CI 5/5 sau một lần chạy lại Windows, gộp `bf00a3c` 23/12)
+- [ ] **Người kiểm:** xem trên Windows. (chờ người kiểm)
 
 ## Không làm
 
@@ -93,6 +93,6 @@ MHT-03, MHT-06, MHT-12.
   - P-B63 (#570) và P-B75 cũng sửa `StudioPage.svelte`: PR gộp sau trộn lại đầu trang.
 - **Tiêu hao:** % hạn mức không đọc được từ phiên; 2 phiên (phiên đầu chỉ nhận phiếu); phiên này phải tóm tắt ngữ cảnh một lần.
 
-**Câu hỏi cho TL:**
-1. Rời ô bằng cách chuyển trang hoặc đổi sang Lưới, rồi lệnh lưu lỗi: tên cũ còn nguyên nhưng không còn chỗ báo lỗi. Có cần thông báo ngắn không? Hiện không báo.
-2. Studio đang mở một bản cũ từ Tìm kiếm vẫn cho đổi tên, vì phiếu chỉ loại kho chỉ đọc. Giữ vậy không?
+**Câu hỏi cho TL:** đã chốt 23/12 09:08.
+1. Rời ô bằng cách chuyển trang hoặc đổi sang Lưới, rồi lệnh lưu lỗi: tên cũ còn nguyên nhưng không còn chỗ báo lỗi. Có cần thông báo ngắn không? Hiện không báo. **Chốt:** giữ tên cũ, báo ngắn bằng `Toast` chung ở phiếu sau.
+2. Studio đang mở một bản cũ từ Tìm kiếm vẫn cho đổi tên, vì phiếu chỉ loại kho chỉ đọc. Giữ vậy không? **Chốt:** giữ như đã làm.
