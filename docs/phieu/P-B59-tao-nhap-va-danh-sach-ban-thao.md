@@ -4,20 +4,20 @@
 - **Ảnh hưởng đến** Thư viện, trang Truyện, trang Quyển, Studio; [P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md).
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25 theo mục 🔴 BS-02, UX-12 của PR #532 (rà soát app 21/12 20:44, #521). Sửa 22/12 (TL) theo mô phỏng #591, chốt trên PR đó 20:25: ngôn ngữ do lõi điền (P-A59), cỡ trang bản thảo, hàng tab Thư viện, kho trống, chỗ đặt danh sách, kho chỉ đọc; bỏ P-B57 khỏi Cần có trước.
 
-- **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #591 đã duyệt 22/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A59](P-A59-ngon-ngu-va-quyen-cua-ban-thao.md) ([P-A51](P-A51-danh-sach-ban-thao-va-tao-chuong.md) đã gộp 22/12 #582); **Mở khóa** [P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md)
+- **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #591 đã duyệt 22/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A59](P-A59-ngon-ngu-va-quyen-cua-ban-thao.md) đã gộp 23/12 #622; [P-A51](P-A51-danh-sach-ban-thao-va-tao-chuong.md) đã gộp 22/12 #582); **Mở khóa** [P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md)
 
 ## Mục lục đọc
 
-**7 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B59`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B59`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 1–225 | 1–225 | 794 |
+| 1 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 1–225 | 1–225 | 797 |
 | 2 | `docs/thiet-ke/bang/B1-Thu-vien.dc.html` | dòng 157–191 | 157–191 | 379 |
 | 3 | `docs/thiet-ke/van-ban/Trang-thai.md` | 1 · Kho trống (Thư viện) | 7–13 | 57 |
-| 4 | `src-tauri/src/editor.rs` | toàn tệp | 1–187 | 674 |
-| 5 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 101–122 | 101–122 | 93 |
+| 4 | `src-tauri/src/editor.rs` | toàn tệp | 1–203 | 753 |
+| 5 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 102–123 | 102–123 | 99 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 14–70 | 14–70 | 204 |
 | 7 | `app/src/app/router.ts` | dòng 16–29 | 16–29 | 114 |
 

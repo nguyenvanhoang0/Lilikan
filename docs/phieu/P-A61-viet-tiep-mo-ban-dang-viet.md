@@ -16,8 +16,8 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 260–280 | 260–280 | 701 |
-| 2 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 219–270 | 219–270 | 178 |
-| 3 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 449–500 | 449–500 | 205 |
+| 2 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 220–271 | 220–271 | 178 |
+| 3 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 451–502 | 451–502 | 205 |
 | 4 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 301–362 | 301–362 | 268 |
 | 5 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 386–465 | 386–465 | 264 |
 | 6 | `crates/lilikan-core/src/foundation/n4_versions/tests/resume.rs` | dòng 325–340 | 325–340 | 49 |

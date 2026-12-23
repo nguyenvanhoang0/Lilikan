@@ -13,14 +13,14 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 305–381 | 305–381 | 286 |
+| 1 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 279–355 | 279–355 | 286 |
 | 2 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 150–171 | 150–171 | 79 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 236–281 | 236–281 | 131 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 343–371 | 343–371 | 132 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/volume_lifecycle.rs` | dòng 12–78 | 12–78 | 269 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/archive.rs` | dòng 57–120 | 57–120 | 321 |
 | 7 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 104–125 | 104–125 | 133 |
-| 8 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 429–489 | 429–489 | 278 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 403–463 | 403–463 | 278 |
 | 9 | `crates/lilikan-core/src/foundation/n2_library/storage.rs` | dòng 131–166 | 131–166 | 107 |
 | 10 | `crates/lilikan-core/src/foundation/n2_library/volume_undo.rs` | dòng 40–137 | 40–137 | 301 |
 | 11 | `crates/lilikan-core/src/foundation/n1_vault/archive.rs` | dòng 226–261 | 226–261 | 130 |
@@ -60,7 +60,7 @@ Tác giả Lưu trữ Chương 13: Chương rời mạch kể, Chương 14 thàn
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n2_library/` và bộ thử. Không migration: `structure_ops.op_kind` đã có `chapter_archive`, `chapter_restore`, `volume_restore`. Không lệnh Tauri, không sửa mô-đun. `chapter.rs` cũng đang sửa ở #622 (P-A59): bên gộp sau lấy `main`.
+`crates/lilikan-core/src/foundation/n2_library/` và bộ thử. Không migration: `structure_ops.op_kind` đã có `chapter_archive`, `chapter_restore`, `volume_restore`. Không lệnh Tauri, không sửa mô-đun. #622 (P-A59) đã gộp, `chapter.rs` ngắn đi: làm trên `main` mới nhất.
 
 ## Hợp đồng
 
@@ -68,7 +68,7 @@ Tác giả Lưu trữ Chương 13: Chương rời mạch kể, Chương 14 thàn
 - `NarrativeChangeHook { fn apply(&self, tx, &NarrativeChange) -> Result<(), AppError> }`; `NarrativeChange` có `op_id`, `story_id`, `context_id`, `now` và `kind`: `Moved(chapter_id)`, `Archived(Vec<ChapterId>)`, `Restored(Vec<ChapterId>)`.
 - `lib_chapter_move_with_hooks`; thêm `lib_volume_delete_with_narrative_hooks` nhận cả hai danh sách. `lib_volume_delete_with_hooks` **giữ chữ ký** và gọi hàm mới với danh sách rỗng, vì M1, M4 và adapter đang gọi nó.
 - **`structure_ops`:** khôi phục Quyển từ Lưu trữ dùng `op_kind` `volume_restore` như hoàn tác xóa Quyển; `undo_of_op_id` trỏ lượt `volume_archive`, `chapter_archive` tương ứng. Gọi ở nhánh phụ: `conflict.state`, như Lưu trữ Quyển.
-- Kiểu mới không derive `TS`. Mã mới nên ở tệp riêng, `chapter.rs` đã gần 490 dòng.
+- Kiểu mới không derive `TS`. Mã mới nên ở tệp riêng, `chapter.rs` đã hơn 460 dòng.
 - Phiếu nối lệnh sau dùng `vault_archive`, `vault_restore` đã có trong danh mục, không thêm tên lệnh.
 
 ## Miền hỗ trợ

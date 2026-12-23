@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo; mọi màn `place: "tab"` ([P-B66](P-B66-wiki-tao-va-soan-ho-so.md), [P-B70](P-B70-tab-timeline-va-cot-arc.md), [P-B72](P-B72-hanh-trinh-viet.md), [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md)).
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 22/12 theo mô phỏng [#566](https://github.com/nguyenvanhoang0/Lilikan/pull/566), chủ dự án đồng ý 16:25; cách co tỷ lệ khi hẹp chốt 16:51.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** phiếu nối tab với Doc thật (dự kiến)
 
 ## Mục lục đọc
@@ -84,7 +84,8 @@ Trên dữ liệu mẫu, tác giả đang viết Chương 12, bấm ＋ mở th�
 - [x] Ctrl+W ở tab có khung Chính: có hộp hỏi, Hủy giữ nguyên tab và focus.
 - [x] Gõ ở tab Viết, sang tab Timeline rồi quay lại, Ctrl+Z: vẫn hoàn tác được chữ vừa gõ.
 - [x] Ảnh chụp năm bố cục, hai kiểu khoảng cách, chủ đề Sáng và Tối; Bàn giao có mục «Chỗ lệch bản sao».
-- [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm` ở `docs/quy-trinh/phien-code.md` mục 4 và bộ thử Node, Playwright của `app/` đạt; CI xanh. (chờ CI)
+- [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm` ở `docs/quy-trinh/phien-code.md` mục 4 và bộ thử Node, Playwright của `app/` đạt; CI xanh.
+  - Để trống theo quy tắc tạm ở `duyet-pr.md` §1: job Lõi Rust Windows chỉ đỏ `b17`, `b33` sau một lần chạy lại ([nhật ký](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51242047574/job/158295053655)), PR không đổi tệp Rust. Chủ dự án cho gộp 23/12 14:41 (PR #570, duyệt vòng 2 Đạt, gộp `f437648`).
 - [ ] **Người kiểm:** xem hình trên Windows; thử Ctrl+T, Ctrl+W, Ctrl+Tab trong app Windows. (chờ người kiểm)
 
 ## Không làm

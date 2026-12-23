@@ -19,9 +19,9 @@
 | 4 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | Tình huống chung | 174–203 | 355 |
 | 5 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | 6 · Nguyên tắc | 204–213 | 198 |
 | 6 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | 8 · Bảng tương tác | 240–253 | 255 |
-| 7 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 333–348 | 333–348 | 63 |
-| 8 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 447–489 | 447–489 | 231 |
-| 9 | `app/src/lib/ui/overlay/Dialog.svelte` | dòng 12–49 | 12–49 | 150 |
+| 7 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 307–322 | 307–322 | 63 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 421–463 | 421–463 | 231 |
+| 9 | `app/src/lib/ui/overlay/Dialog.svelte` | dòng 12–49 | 12–49 | 162 |
 
 ## Mục tiêu
 
