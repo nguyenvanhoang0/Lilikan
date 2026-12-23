@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use rusqlite::{Transaction, params};
+use rusqlite::{Connection, Transaction, params};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
@@ -69,12 +69,13 @@ pub(super) fn complete(
     Ok(report)
 }
 
-/// Ánh xạ đầu nguồn từ lượt đã hoàn tất trong chính Workspace đang ghi.
-pub(super) fn accepted_heads(
-    tx: &Transaction<'_>,
-    staged: &StagedImport,
+/// Đọc đầu đã nhận từ lượt hoàn tất của đúng gói trong giao dịch Workspace hiện tại.
+pub(in crate::foundation::n1_vault::import) fn accepted_heads(
+    db: &Connection,
+    package_id: Uuid,
+    manifest_digest: &[u8; 32],
 ) -> Result<AcceptedHeads, AppError> {
-    let mut query = tx.prepare_cached(
+    let mut query = db.prepare_cached(
         "SELECT item.item_key, item.target_id
          FROM import_receipts AS receipt
          JOIN op_jobs AS job ON job.job_id = receipt.job_id
@@ -84,10 +85,7 @@ pub(super) fn accepted_heads(
            AND item.target_kind = 'doc_head' AND item.result = 'take_incoming'
            AND item.target_id IS NOT NULL"
     )?;
-    let mut rows = query.query(params![
-        staged.manifest().package_id.to_string(),
-        hex(&staged.manifest_sha256())
-    ])?;
+    let mut rows = query.query(params![package_id.to_string(), hex(manifest_digest)])?;
     let mut heads = AcceptedHeads::new();
     while let Some(row) = rows.next()? {
         heads

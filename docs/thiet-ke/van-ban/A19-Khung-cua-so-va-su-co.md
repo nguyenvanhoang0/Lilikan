@@ -34,13 +34,13 @@ Một nút hai trạng thái: cửa sổ thường hiện ô vuông, nhãn “Ph
 6 px trong suốt quanh cửa sổ (ngoài phần vẽ), góc 12 px. Bóng và bo góc 8 px theo Windows 11; phóng to thì bỏ bo góc.
 #### Trạng thái nút
 ThườngNét chữ thanh điều hướng, 82 % độ đậm
-TrỏÔ bo 8 px nền sáng 10 %; Đóng: nền đỏ đất #B13A2B, nét trắng
+TrỏCả ô 46 × 36 px nền sáng 10 %; Đóng: cả ô nền đỏ đất #B13A2B, nét trắng
 Trỏ ĐóngNét trắng trên #B13A2B, tương phản khoảng 6 : 1
 NhấnNền 22 %; Đóng: #962F22
 Không có focusTiêu đề và nét còn 55 %; vẫn bấm được
 #### Quy tắc
 Kích thước
-Dải 36 px. Vùng bấm mỗi nút 44 × 36 px, ô hiện 32 × 26 px bo 8 px, nét 12 px dày 1,5 px đầu tròn. Tính theo DIP, theo tỉ lệ màn hình.
+Dải 36 px. Mỗi nút 46 × 36 px; khi trỏ, cả ô 46 × 36 px đổi nền, không bo, như nút khung của Windows 11. Nét 12 px dày 1,5 px đầu tròn. Tính theo DIP, theo tỉ lệ màn hình.
 Mép màn hình
 Phóng to thì vùng bấm của Đóng chạm góc trên phải, ba nút chạm mép trên: đẩy chuột vào góc là trúng (luật Fitts). Không chừa lề phải.
 Bố cục ghép

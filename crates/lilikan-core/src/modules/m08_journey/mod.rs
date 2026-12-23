@@ -12,9 +12,14 @@ use crate::{
     },
 };
 
+pub mod commands;
+mod goal_progress;
+mod goals;
 mod milestones;
 mod sessions;
 
+pub use goal_progress::{GoalDayProgress, GoalDayStatus, GoalProgress};
+pub use goals::{CreateGoal, GoalMeasure, GoalPeriod, GoalScope};
 pub use milestones::{Milestone, MilestonePin, MilestoneScope};
 pub use sessions::{SessionFilter, SessionNote, SessionTarget, WritingSession};
 
@@ -46,11 +51,26 @@ impl<'a> Journey<'a> {
                     .is_some_and(|feature| feature.value))
             })?;
             if !enabled {
-                return Err(AppError::new("conflict.state").with_detail("jour.goal"));
+                return Err(AppError::new("module.off").with_detail("jour.goal"));
             }
             operation(tx)
         })
     }
+}
+
+// MHT-01: từ chối trước khi công bố qua IPC hoặc ghi số không thể gửi lại.
+const MAX_SAFE_INTEGER: i64 = (1_i64 << 53) - 1;
+
+fn check_number(value: i64, field: &str) -> Result<(), AppError> {
+    if !(-MAX_SAFE_INTEGER..=MAX_SAFE_INTEGER).contains(&value) {
+        let mut error = AppError::new("input.invalid");
+        error.fields = Some(vec![crate::common::error::FieldError {
+            field: field.into(),
+            reason_key: "invalid".into(),
+        }]);
+        return Err(error);
+    }
+    Ok(())
 }
 
 fn require_changed(rows: usize, detail: &str) -> Result<(), AppError> {

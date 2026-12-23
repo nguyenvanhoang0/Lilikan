@@ -212,6 +212,16 @@ export class WritingSession {
     return this.#autosave.hasUnsaved;
   }
 
+  // Revision bền sau cùng mà phiên biết (dùng khi sao chép Markdown theo P-B51).
+  get revisionId(): string {
+    return this.#revision;
+  }
+
+  // Lưu ngay phần đang sửa mà không đóng phiên (P-B51); lỗi lưu sẽ ném AppError và giữ phiên mở.
+  flush(): Promise<string> {
+    return this.#autosave.flush("manual");
+  }
+
   change(content: JsonValue, marks: readonly EditMark[] = []): void {
     this.#editCaret = this.#options.readCaret();
     this.#autosave.change(content, marks);

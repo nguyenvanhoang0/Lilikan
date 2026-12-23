@@ -3,15 +3,15 @@
 Lilikan · Mật độ màn hình
 Luồng điều hướng · mật độ màn hình
 ## Màn nào đang chật nút, chật chữ
-Đo 44 trạng thái màn của A0 ở khung nhìn 1440 × 900: số điều khiển bấm được, số ký tự hiển thị, nút chỉ có biểu tượng, đích nhỏ hơn 24px, số cỡ chữ. Chỉ đếm phần nằm trong khung nhìn và không bị vùng cuộn che. Mục 3 đo thêm 16 khung mẫu ở các bảng chưa ghép, quy về một màn để so được. Đo lại toàn bộ 17/12 trên bộ chạy canvas, cùng cách đếm như lần đo 02/12; đích nhỏ tính theo vùng bấm thật (kể cả phần nới bằng lớp phủ). Cột Wiki theo thẻ không còn trên ray nên thay bằng cột Mệnh đề; tab Wiki × Timeline nay mặc định là lưới Có mặt / Được nhắc.
+Đo 45 trạng thái màn của A0 ở khung nhìn 1440 × 900: số điều khiển bấm được, số ký tự hiển thị, nút chỉ có biểu tượng, đích nhỏ hơn 24px, số cỡ chữ. Chỉ đếm phần nằm trong khung nhìn và không bị vùng cuộn che. Mục 3 đo thêm 16 khung mẫu ở các bảng chưa ghép, quy về một màn để so được. Đo lại toàn bộ 17/12 trên bộ chạy canvas, cùng cách đếm như lần đo 02/12; đích nhỏ tính theo vùng bấm thật (kể cả phần nới bằng lớp phủ). Cột Wiki theo thẻ không còn trên ray nên thay bằng cột Mệnh đề; tab Wiki × Timeline nay mặc định là lưới Có mặt / Được nhắc.
 Chủ đề
 Không có lựa chọn khớp
 ### 1 · Tổng quan
 Ngưỡng là ước lượng dùng để xếp hạng, không phải chuẩn cứng. Một màn Ngợp vì menu đang mở thường là do nền phía sau đã dày.
 4NgợpHơn 70 điều khiển hoặc hơn 2.000 ký tự trong một màn 1440 × 900
-20Dày41–70 điều khiển hoặc 1.201–2.000 ký tự
+21Dày41–70 điều khiển hoặc 1.201–2.000 ký tự
 20ThoángTối đa 40 điều khiển và 1.200 ký tự
-44Màn đã đo ở A0Mỗi trạng thái mở (cột, menu, hộp, tab) tính là một màn; chỉ đếm phần nằm trong khung nhìn.
+45Màn đã đo ở A0Mỗi trạng thái mở (cột, menu, hộp, tab) tính là một màn; chỉ đếm phần nằm trong khung nhìn.
 ### 2 · Các màn của A0
 Thanh ngang so với màn nặng nhất; màu thanh theo ngưỡng riêng của từng chỉ số.
 Mức
@@ -25,7 +25,7 @@ Không có lựa chọn khớp
 |---|---|---|---|---|---|
 
 ### 3 · Khung mẫu ở bảng chưa ghép
-Đo trong khung giao diện mẫu của từng bảng, rồi quy về diện tích một màn 1440 × 900 (khung nhỏ hơn 35% màn tính như 35%). Khung mẫu có thể kèm chữ chú thích, nên số ký tự chỉ để tham khảo. Đo lại 17/12; chỉ ghi khung có từ 20 điều khiển. Đã đo thêm A19, T11, T12, T16 và 6 bảng nháp P-T: A19 có khung cửa sổ và màn sự cố nhỏ (tối đa 3 điều khiển); T11, T16 chỉ có bảng đặc tả, không có khung giao diện; T12 có hai khung (Thẻ Wiki 4, Trợ giúp 10 điều khiển); bảng nháp có khung tối đa 18 điều khiển (sơ đồ nhánh P-T20). Không khung nào tới 20 nên không vào bảng.
+Đo trong khung giao diện mẫu của từng bảng, rồi quy về diện tích một màn 1440 × 900 (khung nhỏ hơn 35% màn tính như 35%). Khung mẫu có thể kèm chữ chú thích, nên số ký tự chỉ để tham khảo. Đo lại 17/12; chỉ ghi khung có từ 20 điều khiển. Đã đo thêm A19: khung cửa sổ và màn sự cố nhỏ (tối đa 3 điều khiển), không vào bảng. Các bảng A20–A26 (gộp từ bảng T ngày 21–22/12) có khung chạy thử theo A0 nhưng chưa đo ở đây; đo khi ghép vào A0 (F5). Màn Thư viện · Lưu trữ (nay ở A20 §1) đã ghép nên đo ở mục 2.
 
 | Khung mẫu | Mức | Điều khiển / màn | Ký tự / màn | Biểu tượng · nhỏ | Ghi chú |
 |---|---|---|---|---|---|

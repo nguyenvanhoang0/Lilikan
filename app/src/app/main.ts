@@ -89,6 +89,7 @@ if (incidentWindow && (incident === "crash" || incident === "unresponsive")) {
         ? tauriSearchCommands()
         : sampleSearchCommands(params),
       backupSample: sample?.backup,
+      pickExportFolder: sample?.pickExportFolder,
       initialHash: location.hash,
       frame: windowFrame(closeWindow),
     },

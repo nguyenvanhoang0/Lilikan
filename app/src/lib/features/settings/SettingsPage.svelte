@@ -8,8 +8,8 @@
   import type {
     BackupJobStatus,
     BackupListing,
-    BackupSample,
     BackupScope,
+    BackupSettingsSource,
     JobSubmission,
   } from "../../bridge/backup-commands";
   import { newOpId } from "../../bridge/commands";
@@ -35,7 +35,7 @@
 
   interface Props {
     active: boolean;
-    sample?: BackupSample;
+    sample?: BackupSettingsSource;
     vaultFolder: string | null;
     returnLabel: string;
     onreturn: () => void;
@@ -154,9 +154,13 @@
       if (location !== destination) rows = [];
       destination = location;
       journal = include.value;
+      const storyList = sample.loadStories
+        ? await sample.loadStories()
+        : sample.stories();
+      if (id !== refreshId) return;
       const scopes: Omit<ScopeRow, "listing">[] = [
         { scope: fullScope, title: t("settings.backup.library") },
-        ...sample.stories().map(({ id, title }) => ({
+        ...storyList.map(({ id, title }) => ({
           scope: { kind: "story" as const, id },
           title,
         })),

@@ -169,11 +169,41 @@ fn create_new_chapter(
     let language_tag = chapter_doc_language(vault, tx, req.story_id, req.volume_id)?;
     let previous_key = previous_key(tx, context_id, None, None)?;
     let sort_key = sort_key_between(previous_key.as_deref(), None)?;
+    insert_chapter(tx, req, context_id, "", &sort_key, now)?;
+    let doc = create_doc(
+        tx,
+        EdDocCreateReq {
+            // N2 và N3 đều dùng mã lượt làm ID đối tượng. Sổ đối tượng dùng chung.
+            op_id: OpId::new(),
+            context_id,
+            volume_id: None,
+            title: String::new(),
+            doc_kind: DocKind::Prose,
+            language_tag,
+        },
+    )?;
+    link_main_doc(tx, context_id, chapter_id, doc.doc_id)?;
+    Ok(LibChapterCreateRes {
+        chapter_id,
+        doc_id: doc.doc_id,
+        reused: false,
+    })
+}
+
+pub(super) fn insert_chapter(
+    tx: &Transaction<'_>,
+    req: LibChapterCreateReq,
+    context_id: ContextId,
+    title: &str,
+    sort_key: &str,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let chapter_id = ChapterId(req.op_id.0);
     create_object(tx, chapter_id.0, "chapter", Some(req.story_id.0), now)?;
     tx.execute(
         "INSERT INTO chapters (chapter_id, story_id, title, created_utc_ms)
-             VALUES (?1, ?2, '', ?3)",
-        params![chapter_id.to_bytes(), req.story_id.to_bytes(), now],
+             VALUES (?1, ?2, ?3, ?4)",
+        params![chapter_id.to_bytes(), req.story_id.to_bytes(), title, now],
     )?;
     tx.execute(
         "INSERT INTO chapter_placements (context_id, chapter_id, story_id, volume_id, sort_key)
@@ -187,32 +217,25 @@ fn create_new_chapter(
         ],
     )?;
     publish_creation(tx, req.op_id, req.story_id, context_id, "chapter", now)?;
-    let doc = create_doc(
-        tx,
-        EdDocCreateReq {
-            // N2 và N3 đều dùng mã lượt làm ID đối tượng. Sổ đối tượng dùng chung.
-            op_id: OpId::new(),
-            context_id,
-            volume_id: None,
-            title: String::new(),
-            doc_kind: DocKind::Prose,
-            language_tag,
-        },
-    )?;
+    Ok(())
+}
+
+pub(super) fn link_main_doc(
+    tx: &Transaction<'_>,
+    context_id: ContextId,
+    chapter_id: ChapterId,
+    doc_id: DocId,
+) -> Result<(), AppError> {
     tx.execute(
         "INSERT INTO chapter_docs (context_id, chapter_id, doc_id, role_code)
              VALUES (?1, ?2, ?3, 'main')",
         params![
             context_id.to_bytes(),
             chapter_id.to_bytes(),
-            doc.doc_id.to_bytes()
+            doc_id.to_bytes()
         ],
     )?;
-    Ok(LibChapterCreateRes {
-        chapter_id,
-        doc_id: doc.doc_id,
-        reused: false,
-    })
+    Ok(())
 }
 
 // Dữ liệu của các bộ thử khác có thể cần nhiều Chương trắng trong cùng chỗ chứa.

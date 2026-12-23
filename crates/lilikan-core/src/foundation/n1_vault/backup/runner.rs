@@ -78,9 +78,10 @@ impl Backup<'_> {
         let result = self
             .vault
             .run_job_with_progress(job_id, |_| {
-                let generation = self.publish(job_id, req, source, codecs, cancel, hooks)?;
+                let (generation, proof) =
+                    self.publish(job_id, req, source, codecs, cancel, hooks)?;
                 Ok(JobCompletion::Write(Box::new(move |tx| {
-                    write_receipt(tx, job_id, generation)
+                    write_receipt(tx, job_id, generation, proof)
                 })))
             })
             .and_then(|status| read_receipt(self.vault, source, status.receipt));
@@ -96,7 +97,7 @@ impl Backup<'_> {
         codecs: &CodecRegistry<'_>,
         cancel: &AtomicBool,
         Hooks { observe, available }: Hooks<'_, '_>,
-    ) -> Result<BackupGeneration, AppError> {
+    ) -> Result<(BackupGeneration, Option<String>), AppError> {
         let io = StagingIo(Some(self.clock));
         let base = support::destination(io, req.destination)?;
         let root = support::root(io, &base, source)?;
@@ -106,13 +107,13 @@ impl Backup<'_> {
             .iter()
             .find(|item| item.info.generation.id == job_id)
         {
-            return Ok(existing.label());
+            return Ok((existing.label(), None));
         }
-        if let Some(current) = inventory.verified.last()
+        if let Some(current) = inventory.current()
             && req.policy.automatic()
             && self.is_covered(req, Some(current))?
         {
-            return Ok(current.label());
+            return Ok((current.label(), None));
         }
         let generation = Generation {
             number: inventory.max_number.checked_add(1).ok_or_else(|| {
@@ -187,6 +188,25 @@ impl Backup<'_> {
         let (info, journal) = plan.ok_or_else(|| {
             AppError::new("internal.bug").with_detail("Missing measured backup plan")
         })?;
+        if req.policy.automatic()
+            && let Some(current) = inventory.current()
+            && current.same_content(&info, &captured.manifest, || {
+                observe(Boundary::Comparing)?;
+                check_cancelled(cancel)
+            })?
+        {
+            let seq = captured.manifest.snapshot_commit_seq;
+            let publication = self.queue.publication(&root);
+            let mut cached = publication.write().unwrap_or_else(PoisonError::into_inner);
+            current.remember(io, &root, job_id, seq, || {
+                observe(Boundary::BeforeCoverage)?;
+                check_cancelled(cancel)
+            })?;
+            if let Some(coverage) = cached.as_mut().and_then(|status| status.coverage.as_mut()) {
+                coverage.commit_seq = seq;
+            }
+            return Ok((current.label(), Some(current.checksum(seq)?)));
+        }
         if let Some(journal) = journal {
             journal.save(io, stage_dir)?;
         }
@@ -199,15 +219,18 @@ impl Backup<'_> {
         let verified = Verified {
             path,
             info,
+            trusted: false,
+            covered_seq: captured.manifest.snapshot_commit_seq,
             manifest: captured.manifest,
         };
         let label = verified.label();
+        let proof = verified.checksum(label.commit_seq)?;
         inventory.managed.push(generation);
         inventory.verified.push(verified);
         let publication = self.queue.publication(&root);
         let mut cached = publication.write().unwrap_or_else(PoisonError::into_inner);
         self.finalize(&root, source, &mut inventory, io, observe, &mut cached)?;
-        Ok(label)
+        Ok((label, Some(proof)))
     }
 }
 
@@ -239,14 +262,16 @@ fn write_receipt(
     tx: &rusqlite::Transaction<'_>,
     job_id: Uuid,
     generation: BackupGeneration,
+    proof: Option<String>,
 ) -> Result<(), AppError> {
+    // Khóa nội bộ nhận diện lần kiểm cụ thể. Biên nhận IPC vẫn chỉ chứa thế hệ.
     tx.execute(
         "INSERT INTO op_item_results (job_id,item_key,result,target_id)
          VALUES (?1,?2,'done',?3)
          ON CONFLICT(job_id,item_key) DO NOTHING",
         params![
             job_id.as_bytes(),
-            generation.id.to_string(),
+            proof.unwrap_or_else(|| generation.id.to_string()),
             generation.id.as_bytes()
         ],
     )?;

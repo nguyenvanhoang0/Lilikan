@@ -293,6 +293,7 @@ fn b17_desktop_child() {
                 app,
                 directory,
                 Box::new(move || Some(vault.clone())),
+                Box::new(|| None),
                 started,
             )?;
             clock::publish(&adapter_ready);

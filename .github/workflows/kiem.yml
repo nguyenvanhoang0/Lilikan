@@ -85,10 +85,10 @@ jobs:
         if: steps.pv.outputs.ma == 'true' && runner.os == 'Windows'
         shell: pwsh
         run: ./src-tauri/src/tests/warmup.ps1
-      - run: cargo test
+      - run: cargo test --no-fail-fast
         if: steps.pv.outputs.ma == 'true'
       - name: Kiểu TypeScript sinh ra đã được commit
-        if: steps.pv.outputs.ma == 'true'
+        if: ${{ !cancelled() && steps.pv.outputs.ma == 'true' }}
         shell: bash
         run: |
           python tools/check_generated_ts.py
@@ -98,7 +98,7 @@ jobs:
             exit 1
           fi
       - name: Phiên bản SQLite nhúng
-        if: steps.pv.outputs.ma == 'true'
+        if: ${{ !cancelled() && steps.pv.outputs.ma == 'true' }}
         run: python tools/test_bundled_sqlite.py
 
   # Soạn sẵn cho P-B01: tự chạy khi app/package.json đã có. app/package.json phải có script `check` (svelte-check), `lint` (ESLint), `format:check` (Prettier) và `build`.
@@ -131,7 +131,7 @@ jobs:
           LILIKAN_MEASURE_TAURI: '1'
         run: |
           Write-Host "B52_RUN luot=${{ matrix.luot }} commit=$env:GITHUB_SHA image=$env:ImageOS/$env:ImageVersion"
-          cargo test
+          cargo test --no-fail-fast
 
   giao-dien:
     name: Giao diện (${{ matrix.os }})

@@ -1,0 +1,79 @@
+# P-B80 · Lưu trữ, xóa và khôi phục
+
+- **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
+- **Ảnh hưởng đến** Thư viện (nhóm Lưu trữ), trang Quyển
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52.
+
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
+
+## Mục lục đọc
+
+**6 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B80`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | Hợp đồng | 35–74 | 631 |
+| 2 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 9–84 | 9–84 | 546 |
+| 3 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | Khôi phục về đâu | 269–285 | 468 |
+| 4 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | Tình huống chung | 286–317 | 419 |
+| 5 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | 8 · Nguyên tắc | 318–327 | 226 |
+| 6 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | 10 · Bảng tương tác | 358–373 | 371 |
+
+## Mục tiêu
+
+Xóa Chương 13 không kéo theo gì: đi ngay, thông báo có Hoàn tác. Xóa Chương 12 có 9 mục đi kèm: hộp nêu từng nhóm, nút «Xóa 10 mục». Vào Lưu trữ, khôi phục «Bến đợi» khi Quyển của nó cũng đang ở Lưu trữ: hỏi khôi phục Quyển trước hay đặt ngoài Quyển.
+
+## Phạm vi sửa
+
+`app/src/lib/features/archive/` (mới), `app/tests/archive.spec.js` (mới), một dòng ở `docs/phat-trien/Lilikan-No-hinh.md`. Không chạm `App.svelte`, `router.ts`, `vi.json` chung, các trang đang chạy lệnh thật, `src-tauri/`, `crates/`. Chỉ làm phần hình trên dữ liệu mẫu, không hiện trong app thật. Khung tạm: tài khoản nào cũng nhận, dựng từ bản sao thiết kế, phần hình vào nợ hình.
+
+## Thiết kế
+
+`docs/thiet-ke/bang/A20-Luu-tru-xoa-khoi-phuc.dc.html` (mục 1, 7 và 8). Mở tệp HTML, tìm theo tên mục để lấy cây khối, kích thước và token; mục lục đọc ở trên chỉ là phần chữ.
+
+## Hợp đồng
+
+- **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `archive` (`library`); `archive-actions` (`story`). Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `archive.`.
+- **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
+- **Xóa và Lưu trữ đều đưa vào Lưu trữ.** «Xóa vĩnh viễn…» chỉ có ở trang Lưu trữ; Truyện thì phải gõ tên. Xóa vĩnh viễn một hồ sơ Wiki còn chỗ dùng thuộc phiếu này: xong thì hiện «Xem 30 việc trong Cần xử lý», gọi hàm truyền vào (màn ở [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md)).
+- **Màn `archive-actions`** là trang Quyển mẫu có ⋯, chuột phải, Shift+F10 và Delete trên hàng đang focus; Delete không chạy trong ô nhập hay khi đang ghép Telex.
+- **Quyển:** «Lưu trữ cả Quyển…» và «Xóa Quyển» với ba nơi giữ nội dung.
+- **Trang Lưu trữ:** tìm, lọc theo loại và Truyện, 24 mục một trang; cột Tên, Loại, Vị trí cũ, Ngày. Khôi phục xong giữ trang, lọc và focus sang hàng kế.
+- Hộp xóa mở vào nút Hủy; Enter không kích nút xóa. Tác động đổi giữa chừng thì phải «Xem trước lại» (`?case=stale`).
+- **Tình huống** (`?state=`): `first`, `loading`, `read_only`, `busy`, `locked`, `off` (Wiki, Timeline tắt thì bỏ loại đó khỏi lọc), `many`, `no_match`. Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
+
+## Điểm nối
+
+[P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) (đã gộp, `3af419ee`) → `app/src/lib/shell/`: `FeatureView` (`registry.ts`), `viewState(params)` (`view-state.ts`), `showToast({ message, onundo?, onview? })` (`toast.ts`, không tự vẽ `Toast.svelte`), `ViewStateNotice.svelte`. Chép `app/src/lib/shell/demo/` làm khuôn rồi đổi id, tiền tố khóa chữ. Màn `library` khi nằm trong dải tab của Thư viện nhận `params` rỗng.
+
+## Miền hỗ trợ
+
+- Trong miền: cửa sổ 1440 × 900 và 1.100 px; năm chủ đề; chuột và bàn phím; Telex, VNI (đang ghép chữ thì Enter, Esc, mũi tên thuộc bộ gõ).
+- Ngoài miền: lệnh thật và lỗi thật của lõi; giữ trạng thái giữa hai lần mở; cảm ứng.
+
+## Tiến độ
+
+- [ ] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
+- [ ] Màn và dữ liệu mẫu
+- [ ] Các tình huống, bàn phím, focus
+- [ ] Ảnh chụp, nợ hình, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Ca ở Mục tiêu; mỗi lượt có Hoàn tác trả đúng vị trí cũ.
+- [ ] Từ thông báo «Xem trong Lưu trữ»: bỏ lọc, hàng vừa thêm được tô và trong tầm nhìn.
+- [ ] Xóa vĩnh viễn Truyện: gõ sai tên thì nút khóa; gõ đúng không dấu thì mở khóa.
+- [ ] Khôi phục mục cuối của trang cuối: về trang trước, không hiện trang trống.
+- [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [ ] Ca đo hình học: hộp rộng 520–560 px; nút Hủy và nút chính luôn thấy khi có 200 mục đi kèm; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
+- [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
+- [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] **Người kiểm:** xem hình trên Windows.
+
+## Không làm
+
+Đổi tên, gộp, lưu trữ hồ sơ Wiki đang dùng ([P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md)); Lịch sử cấu trúc; mở lại sau tắt đột ngột; xóa vai trò, Arc, bản ghi theo mốc. Nối lệnh thật (phiếu nối dây, dự kiến; lệnh Xóa vĩnh viễn còn chờ chốt).
+
+## Bàn giao

@@ -2,6 +2,8 @@
 
 mod chapter;
 mod draft_placement;
+mod drafts;
+pub use drafts::*;
 mod empty_items;
 mod progress;
 pub(super) mod rebuild_rows;
@@ -10,6 +12,7 @@ pub mod shared_refs;
 mod storage;
 mod story;
 mod structure;
+pub(super) mod update;
 mod volume;
 mod volume_lifecycle;
 mod volume_undo;
@@ -20,7 +23,9 @@ pub(in crate::foundation) use draft_placement::{
 };
 pub use progress::*;
 pub(super) use storage::ensure_library_scope;
+pub use storage::library_scope_id;
 pub use story::*;
+pub use update::*;
 pub use volume::*;
 pub use volume_lifecycle::{
     PreviousVolumePlacement, VolumeLifecycleAction, VolumeLifecycleHook, VolumeLifecycleOperation,

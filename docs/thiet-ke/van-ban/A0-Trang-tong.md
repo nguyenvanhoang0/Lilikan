@@ -3,6 +3,26 @@
 Lilikan · Trang tổng
 L
 LILIKAN›
+## Công cụ và kiểm tra
+Phạm vi
+Mục đổi riêng ở Quyển ghi «Khác Truyện»; còn lại «Theo Truyện».
+Cơ bản
+Nâng cao
+Mỗi thay đổi qua xem trước Bật, Tắt, Đổi, Giữ; dữ liệu đã ghi không mất. Mỗi chức năng ở đâu, mức nào:
+Xem tất cả chức năng
+## Cài đặt của Truyện
+Thiết lập riêng của Truyện này. Thiết lập chung ở Cài đặt; bật, tắt công cụ ở Công cụ và kiểm tra.
+Công cụ và kiểm tra…
+#### Bộ danh sách
+Chuyển thành bản riêng…
+Áp bộ của Thư viện…
+Sửa mục trong bộMenu ⋯ của thẻ trên hồ sơ Wiki có dòng cuối «Mở Bộ danh sách…» dẫn về đúng chỗ này.
+#### Vai trò
+Bộ định dạng vai tròCách hiện hội thoại, suy nghĩ và các vai trò khác trong Truyện này.
+Tô vai trò trong vùng viếtTô nhẹ đoạn đã nhận vai trò; không đổi màu chữ.
+— Ông Sáu ơi, nước lên rồi kìa! Hạnh gọi với theo.
+Gió chướng thổi ngược, mặt sông gợn từng lớp.
+Hội thoạiSuy nghĩ
 ## Thư viện
 Viết tiếp
 ## Thư viện
@@ -11,6 +31,7 @@ Viết tiếp
 ⋯
 Xem theo mốc
 Mở ở khung phụ
+⋯
 Không có lựa chọn khớp
 Đang theo dõicũng hiện ở khung phụ
 ✓
@@ -97,6 +118,7 @@ Cùng các lệnh này có ở menu chuột phải trên mỗi hàng. Bấm lạ
 Mỗi trang
 Không có lựa chọn khớp
 ## Tìm kiếm
+Mở thành tab Soạn thảo
 Ông Sáutên và 2 bí danh: chú Sáu, ông lái đò
 Trong
 Điều kiện
@@ -120,9 +142,10 @@ Mỗi trang
 +
 ▾
 Bố cục · Ctrl+\
+Khoảng cách giữa khung
 ⋯
 Ký hiệu · gõ :sao:
-Công cụ nâng cao…Bảng lệnh
+Công cụ và kiểm tra…Bảng lệnh
 Rê vào một lệnh để ghim (tối đa 4); lệnh ghim nằm sau Nghiêng. Tập trung ở Chế độ viết (F11).
 Tìm trong tài liệu
 ‹
@@ -133,8 +156,6 @@ Thay bằng
 Thay
 Thay tất cả…
 ×
-Thư viện › Mùa gió chướng › Wiki
-### Wiki × Timeline
 Đổi trong Cài đặt
 Không có lựa chọn khớp
 Trục
@@ -170,7 +191,12 @@ Góc nhìn
 Không có lựa chọn khớp
 Chủ thể
 Không có lựa chọn khớp
-Bấm một hàng để xem lịch sử ở cột bên · ↺ Chương hồi tưởng · mô hình đầy đủ theo A8↺ Chương hồi tưởng · bấm tên để mở hồ sơ ở khung phụ
+Bấm một hàng để xem lịch sử ở cột bên · ↺ Chương hồi tưởng · mô hình đầy đủ theo A8
++ Thêm mệnh đề
+↺ Chương hồi tưởng · bấm tên để mở hồ sơ ở khung phụ
+Mệnh đề 1 có đáp án xung đột. Hai lượt ở cảnh 12.2 ghi khác nhau cho Bà ngoại («Nghĩ: ông Sáu» và «Không biết»). Chọn một lượt hoặc tách mốc ở bảng đầy đủ.
+Mở bảng đầy đủ
+Đóng
 Chủ thể
 Mở hồ sơ ở khung phụ
 Xem toàn bộ theo mốc
@@ -221,6 +247,9 @@ Sắp xếp và ẩn
 Ghi chú mới
 Thêm
 Gắn vào vùng chọn “tiếng tre gõ vào nhau” · đoạn 1
+⋯
+Sửa
+Tới chỗ gắn ghi chú
 Chưa có Timeline. Bản thảo độc lập chưa thuộc Truyện nên cảnh chưa có chỗ trên dòng thời gian.
 Dời vào Truyện / Quyển…
 ‹
@@ -237,7 +266,7 @@ Chưa có mệnh đề. Bản thảo độc lập chưa thuộc Truyện nên ch
 Tab Mệnh đề ⇱
 Không có lựa chọn khớp
 Chương này chưa có lượt của mệnh đề nào. Chọn Cả Truyện để xem hết.
-Công cụ nâng cao…Cơ bản / Nâng cao theo phạm vi · cũng có trong Bảng lệnh (Ctrl+Shift+P)
+Công cụ và kiểm tra…Bật, tắt công cụ của Quyển đang viết · cũng có trong Bảng lệnh (Ctrl+Shift+P)
 #### Thứ tự trên ray
 ↑
 ↓
@@ -246,6 +275,10 @@ Lưu trên máy này · kéo trên ray cũng đổi được thứ tự.
 #### Chưa thiết kế, chưa ghép
 Mở Timeline toàn không gian
 Tab riêng che cả thanh định dạng và cột công cụ; quay lại bằng tab viết.
+Ghi ý nhanh
+Lưu
+Xem ý của cả Truyện
+Mở trong Thư viện
 Ghép ở bước sau · nguồn T3
 Thoát tập trungEsc
 ## Chưa có tài liệu đang mở
@@ -254,6 +287,7 @@ Mở Chương 12 mẫu
 Đến Thư viện
 ## Cài đặt
 Tìm trong Cài đặt
+Mở thành tab Soạn thảo
 Không có lựa chọn khớp
 −
 +
@@ -276,18 +310,82 @@ Thử lại
 Xem lịch sử
 Xuất nhật ký…
 Xóa lịch sử…
+Truyện mới nhận bộ này bằng Chép (bản riêng) hoặc Tham chiếu (theo Thư viện); đổi cách nhận ở Cài đặt của Truyện.
+Tìm trong danh sách
+Thêm mục
+Đổi tên hoặc màu…
 Không thuộc giao diện thật.
+Lilikan đã đóng đột ngột lúc 20:31. Chương 12 · Cầu Bến Gió còn 2 đoạn chưa lưu (đoạn 3–4, 18 tiếng). Bản đã lưu lúc 20:30 vẫn nguyên.
+Xem phần chưa lưu
+Giữ bản đã lưu
+Sửa tên
+Đổi tên từ mốc
+Tên mới
+Từ mốc
+Gộp với
+Câu hỏi
+Người nói
+Bỏ chọn
+Người nhận
+Bỏ chọn
+Gắn với
+Bỏ chọn
+Lượt đầu ghi ở cảnh 12.2 · Chương 12. Người nói, Người nhận, Gắn với dùng Picker (A12 F9).
+Bản đã lưu · 20:30Bà ngoại ngồi trên bậc cửa, quạt mo cau phe phẩy.
+Phần chưa lưu · 20:31Bà ngoại ngồi trên bậc cửa, quạt mo cau phe phẩy. Bà không nói gì về chuyện con đò cuối ngày.
+Mở Công cụ và kiểm tra
+Hủy
+Áp thay đổi
+Tên
+Màu
+Hủy
+GiữMục cập nhật trong các Truyện tham chiếu. Các bản riêng (Chép) giữ nguyên.
+Quay lại
+Hủy
+Áp thay đổi
+Cài đặt › Soạn thảo › Mặc định cho Truyện mới
+### Gói đặc thù cho Truyện mới
+Chọn nhiều. Mỗi gói thêm công cụ theo nhu cầu của Truyện; Truyện đã có không đổi.
+Xong
+Cài đặt › Dữ liệu › Thống kê sử dụng
+### Giúp Lilikan biết chức năng nào hữu ích?
+Lilikan có thể gửi số lần dùng từng chức năng cho nhóm phát triển, mỗi tuần một lần. Chỉ có mã chức năng và con số, không có chữ bạn viết hay tên bất cứ thứ gì.
+Gửi
+Mã cài đặt ngẫu nhiên, phiên bản app, hệ điều hành, ngôn ngữ giao diện
+Theo ngày: mã chức năng, lối mở, số lần mở, số lần dùng thành công
+Mức bộ công cụ và cỡ kho theo khoảng
+Không bao giờ gửi
+Nội dung, tên Truyện, Chương, hồ sơ, tên tệp, đường dẫn
+Chữ tìm kiếm, phím gõ, đoạn dán
+Nhật ký viết cá nhân: phiên, thời lượng, mục tiêu
+Tắt là ngừng gửi và xóa phần chưa gửi. Chưa có trang quản lý thì lô chỉ giữ trên máy.
+Xem dữ liệu mẫu
+Không gửi
+Đồng ý gửi
+Cài đặt › Dữ liệu › Thống kê sử dụng
+
+| Ngày | Mã chức năng | Lối mở | Mở | Dùng được |
+|---|---|---|---|---|
+
+### Xóa thống kê trên máy?
+Số lần dùng của 47 chức năng về 0; Thư viện chức năng đếm lại từ đầu. Lô chưa gửi cũng bị xóa. Không hoàn tác được.
+Hủy
+Xóa thống kê
+### Chọn cách nhận bộ của Thư viện
+Quay lại
+Áp bộ
+### Chuyển thành bản riêng?
+Chép bộ hiện tại vào Truyện. Các thay đổi sau này ở Thư viện sẽ không theo vào Truyện này.
+Hủy
+Chép và chuyển
+GiữChữ của đoạn; chỉ đổi cách hiện.
+Hủy
+Đổi bộ
 Đóng
 ×
 Lọc theo tên
 Không có tên nào khớp.
 Đóng
-Soạn thảo · công cụ theo phạm vi
-### Công cụ nâng cao
-Không có lựa chọn khớp
-×
-Đóng
-Mở Công cụ và kiểm tra
 Hủy
 Chọn phím khác
 ### Xóa lịch sử hoạt động?

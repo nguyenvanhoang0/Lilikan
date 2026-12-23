@@ -20,6 +20,7 @@ pub(super) use publications::publish_rebuilt_library;
 use publications::{Inventory, Source, Verified};
 use queue::{Queue, lock};
 
+mod candidates;
 mod publications;
 mod queue;
 mod runner;
@@ -111,6 +112,7 @@ pub struct BackupCoverage {
     pub generation_id: Uuid,
     pub source_vault_id: Uuid,
     pub scope: PackageScope,
+    /// Mốc đã so trùng có thể mới hơn mốc chụp bất biến của thế hệ.
     pub commit_seq: i64,
     pub shared_deps_stamp: Option<String>,
     pub policy_version: u32,
@@ -177,7 +179,7 @@ impl<'a> Backup<'a> {
         let failed = lock(&self.queue.state).failed.contains(&req.scope);
         let state = if failed {
             BackupState::Failed
-        } else if self.is_covered(req, inventory.verified.last())? {
+        } else if self.is_covered(req, inventory.current())? {
             BackupState::UpToDate
         } else {
             BackupState::Pending
@@ -254,6 +256,9 @@ impl<'a> Backup<'a> {
         let mut cached = publication.write().unwrap_or_else(PoisonError::into_inner);
         let writable = !self.vault.is_read_only();
         let mut inventory = publications::read_generations(root, source, codecs, io, writable)?;
+        if let Some(current) = inventory.verified.last_mut() {
+            current.load_marker(self.vault, io, root)?;
+        }
         if writable {
             support::discard_journal_snapshot(self.vault.directory())?;
             self.finalize(root, source, &mut inventory, io, &mut observe, &mut cached)?;
@@ -297,13 +302,12 @@ impl<'a> Backup<'a> {
         };
         let journal = support::include_journal(self.vault, req.scope)?;
         self.vault.read_transaction(DbFile::Workspace, |tx| {
-            Ok(
-                current.manifest.snapshot_commit_seq == workspace_commit_seq(tx)?
-                    && current.manifest.policy_version == req.policy_version
-                    && current.manifest.config_version == req.config_version
-                    && current.info.journal_hash.is_some() == journal
-                    && current.info.shared_deps_stamp == dependency_stamp(req, tx)?,
-            )
+            Ok(current.trusted
+                && current.covered_seq == workspace_commit_seq(tx)?
+                && current.manifest.policy_version == req.policy_version
+                && current.manifest.config_version == req.config_version
+                && current.info.journal_hash.is_some() == journal
+                && current.info.shared_deps_stamp == dependency_stamp(req, tx)?)
         })
     }
 }
@@ -318,6 +322,8 @@ fn dependency_stamp(
 #[cfg_attr(not(test), allow(dead_code))]
 enum Boundary<'a> {
     Capture(Phase<'a>),
+    Comparing,
+    BeforeCoverage,
     AfterRename,
     BeforePrune,
 }

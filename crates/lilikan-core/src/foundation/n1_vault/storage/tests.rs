@@ -29,7 +29,8 @@ const WORKSPACE_SAMPLE: &str = include_str!(concat!(
     "/../../docs/phat-trien/sqlite/du_lieu_mau/workspace.sql"
 ));
 
-const JOURNAL_MIGRATION_COUNT: i64 = 7;
+// P-M29 và P-B44 thêm hai migration M8 vào bảy migration trước đó.
+const JOURNAL_MIGRATION_COUNT: i64 = 9;
 
 // Đối chiếu sổ với tệp SQL trên đĩa thay vì lấy số đếm từ bộ chạy migration.
 static WORKSPACE_MIGRATIONS: LazyLock<Vec<(String, i64, String)>> = LazyLock::new(|| {
@@ -340,7 +341,8 @@ fn creates_workspace_files_and_loads_sample_data() {
                 match file {
                     DbFile::Workspace => assert_workspace_schema(conn),
                     DbFile::Journal => {
-                        assert_database_schema(conn, file, 18, JOURNAL_MIGRATION_COUNT)
+                        // P-C20 thêm bảng tổng phiên theo phạm vi.
+                        assert_database_schema(conn, file, 17 + 1, JOURNAL_MIGRATION_COUNT)
                     }
                     DbFile::Index => assert_database_schema(conn, file, 3, 1),
                     _ => unreachable!("Only the vault databases are checked here"),

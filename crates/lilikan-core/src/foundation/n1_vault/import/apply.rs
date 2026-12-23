@@ -29,8 +29,8 @@ use super::{
         rebuild::rows::RestoreRows,
         storage::{DbFile, Vault},
     },
-    StagedImport, foreign,
-    reconcile::{Reconciliation, apply_head},
+    StagedImport, foreign, parents,
+    reconcile::{ImportRows, Reconciliation, apply_head},
     records::{self, CompareRows, Match, require_uuid, text, unreadable, uuid},
     resume::{ImportProof, completed_codec_names, job_status},
 };
@@ -51,9 +51,10 @@ mod modules;
 mod receipts;
 
 use children::{ChildResults, ParentEffects};
+pub(super) use receipts::accepted_heads;
 use receipts::{
-    CommittedItems, IDENTITY_CONFLICT, UNRESOLVED, accepted_heads, committed_items, complete,
-    receipt_item, signal_index,
+    CommittedItems, IDENTITY_CONFLICT, UNRESOLVED, committed_items, complete, receipt_item,
+    signal_index,
 };
 
 /// Quyết định áp dụng cho một ID nguồn có xung đột.
@@ -164,9 +165,11 @@ pub fn vault_import_with_cancel(
         scope_id: None,
         deferred: Vec::new(),
         committed: CommittedItems::new(),
+        kept_docs: Default::default(),
         created_objects: BTreeSet::new(),
         parent_effects: ParentEffects::default(),
         child_results: ChildResults::default(),
+        reusable_child_groups: BTreeSet::new(),
         module_ledger: BTreeMap::new(),
         purged_in_package,
     };
@@ -181,10 +184,14 @@ pub fn vault_import_with_cancel(
         if first {
             first = false;
             import.committed = committed_items(tx, staged.job_id)?;
-            let accepted = accepted_heads(tx, &staged)?;
-            let plan = Reconciliation::inspect(
+            let accepted = accepted_heads(tx, manifest.package_id, &staged.manifest_sha256())?;
+            let rows = ImportRows {
+                core: &source.package.records,
+                modules: &source.module_records,
+            };
+            let mut plan = Reconciliation::inspect(
                 tx,
-                source,
+                rows,
                 &request.decisions,
                 &mut import.probe,
                 &accepted,
@@ -221,13 +228,30 @@ pub fn vault_import_with_cancel(
                     return Err(conflict(json!(first_conflict).to_string()));
                 }
             }
-            import.changed = import.committed.values().any(|item| item.changed());
             import.created_objects = import
                 .committed
                 .iter()
                 .filter(|(key, item)| key.starts_with("object:") && item.changed())
                 .filter_map(|(_, item)| item.target)
                 .collect();
+            plan.compare_modules(tx, rows, codecs, |key, id| {
+                import.committed.contains_key(key) || import.created_objects.contains(&id)
+            })?;
+            if !request.allow_partial
+                && let Some(id) = plan.unresolved_module()
+            {
+                return Err(parents::module_conflict(id));
+            }
+            let groups = plan.compare_child_groups(tx, &mut import.probe, rows, codecs, |key| {
+                import.committed.get(key).map(|item| item.result.as_str())
+            })?;
+            for (parent, same) in groups {
+                if !same {
+                    return Err(parents::child_conflict(parent));
+                }
+                import.reusable_child_groups.insert(parent);
+            }
+            import.changed = import.committed.values().any(|item| item.changed());
             count = import.core(tx, plan, &mut assets, now)?;
             if let Some(count) = NonZeroU32::new(count) {
                 check_references(tx)?;
@@ -316,9 +340,11 @@ struct ImportRun<'a> {
     scope_id: Option<Uuid>,
     deferred: Vec<&'a Value>,
     committed: CommittedItems,
+    kept_docs: std::sync::Arc<BTreeSet<Uuid>>,
     created_objects: BTreeSet<Uuid>,
     parent_effects: ParentEffects,
     child_results: ChildResults,
+    reusable_child_groups: BTreeSet<parents::Parent>,
     module_ledger: BTreeMap<Uuid, &'a Value>,
     purged_in_package: BTreeSet<Uuid>,
 }
@@ -394,6 +420,22 @@ impl<'a> ImportRun<'a> {
         item_count(count)
     }
 
+    fn observe_head(
+        kept_docs: &mut std::sync::Arc<BTreeSet<Uuid>>,
+        plan: &Reconciliation<'_>,
+        original: &Value,
+        result: &str,
+    ) {
+        // Các hàng phụ của Lấy bản gói cũng có thể mang kết quả keep_local.
+        if original["kind"] == "doc_head"
+            && result == "keep_local"
+            && let Some(doc) = plan.changed_document(original)
+            && plan.doc_decision(doc) == Some(ImportDecision::KeepLocal)
+        {
+            std::sync::Arc::make_mut(kept_docs).insert(plan.remap_object(doc));
+        }
+    }
+
     fn apply_record(
         &mut self,
         tx: &Transaction<'_>,
@@ -425,6 +467,7 @@ impl<'a> ImportRun<'a> {
         };
         if let Some(item) = self.committed.get(&key) {
             item.require_copy_target(target)?;
+            Self::observe_head(&mut self.kept_docs, plan, original, &item.result);
             self.parent_effects
                 .observe(plan, original, &key, &item.result);
             return Ok(None);
@@ -643,6 +686,7 @@ impl<'a> ImportRun<'a> {
         {
             self.created_objects.insert(id);
         }
+        Self::observe_head(&mut self.kept_docs, plan, original, result);
         self.parent_effects.observe(plan, original, &key, result);
         receipt_item(tx, self.staged.job_id, &key, result, target, Some(kind))?;
         Ok(Some(changed))

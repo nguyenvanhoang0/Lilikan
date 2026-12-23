@@ -146,7 +146,7 @@ fn applied_sequence(conn: &Connection) -> i64 {
 }
 
 fn assert_upgraded(conn: &Connection) {
-    assert_eq!(applied_sequence(conn), 2, "m03_rel/0002 was not committed");
+    assert_eq!(applied_sequence(conn), 3, "m03_rel/0003 was not committed");
     let version = rusqlite::version_number();
     assert!(
         version >= 3_035_000,
@@ -158,6 +158,16 @@ fn assert_upgraded(conn: &Connection) {
 
 fn related_data(conn: &Connection) -> [Vec<Vec<Value>>; 6] {
     RELATION_ROWS.map(|statement| rows(conn, statement))
+}
+
+fn migrated(mut data: [Vec<Vec<Value>>; 6]) -> [Vec<Vec<Value>>; 6] {
+    for row in &mut data[2] {
+        row[7] = Value::Text("world".into());
+    }
+    for row in &mut data[3] {
+        row[3] = Value::Text("world".into());
+    }
+    data
 }
 
 fn assert_opened_upgraded(directory: &TestWorkspace) {
@@ -195,7 +205,7 @@ fn commits_upgrade_with_incoming_foreign_keys() {
     };
     assert_eq!(before.each_ref().map(Vec::len), [5, 2, 1, 1, 1, 1]);
     assert_opened_upgraded(&directory);
-    assert_eq!(related_data(&directory.snapshot()), before);
+    assert_eq!(related_data(&directory.snapshot()), migrated(before));
 }
 
 // Nghiệm thu P-M03: ca 2 đường tạo mới commit 0002 và giống đường nâng kho có dữ liệu.
@@ -258,7 +268,7 @@ fn rolls_back_when_drop_column_is_interrupted_after_copy() {
     drop(writer);
 
     assert_opened_upgraded(&directory);
-    assert_eq!(related_data(&directory.snapshot()), data_before);
+    assert_eq!(related_data(&directory.snapshot()), migrated(data_before));
 }
 
 fn assert_refuses_unknown(
@@ -324,9 +334,13 @@ fn upgraded_workspace_refuses_m3_0001_opener_without_writing() {
                 &conn,
                 "SELECT seq FROM schema_migrations WHERE owner = 'm03_rel' ORDER BY seq"
             ),
-            [[Value::Integer(1)], [Value::Integer(2)]]
+            [
+                [Value::Integer(1)],
+                [Value::Integer(2)],
+                [Value::Integer(3)]
+            ]
         );
-        assert_eq!(related_data(&conn), before_upgrade);
+        assert_eq!(related_data(&conn), migrated(before_upgrade));
     }
     assert_refuses_unknown(&directory, 2, open_m3_0001);
     assert_opened_upgraded(&directory);
@@ -365,7 +379,11 @@ fn preserves_type_indexes_after_committed_upgrade() {
             .any(|row| row[0] == Value::Text("ix_rel_types_scope".into()))
     );
     assert_opened_upgraded(&directory);
-    assert_eq!(rows(&directory.snapshot(), INDEX), before);
+    assert!(
+        before
+            .iter()
+            .all(|index| rows(&directory.snapshot(), INDEX).contains(index))
+    );
 }
 
 // Nghiệm thu P-M03: ca 10 giữ nguyên ID và số họ của cả 16 họ đã có.
@@ -378,4 +396,96 @@ fn retains_all_existing_family_numbers_after_commit() {
     assert_eq!(original.len(), 16);
     assert_opened_upgraded(&directory);
     assert_eq!(rows(&directory.snapshot(), query), original);
+}
+
+// Nghiệm thu P-M42 ca 15, mở lại kho 0002 có dữ liệu ở cả bốn bảng.
+#[test]
+fn preserves_calendar_rows_and_constraints() {
+    let directory = TestWorkspace::new();
+    legacy_workspace(&directory, 1, true);
+    let vault = open_with_workspace_migrations_through(directory.path(), "m03_rel", 2).unwrap();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            assert_eq!(applied_sequence(tx), 2);
+            let scope = tx.query_row("SELECT scope_id FROM rel_types", [], |r| {
+                r.get::<_, [u8; 16]>(0)
+            })?;
+            let system = Uuid::new_v4();
+            let tree = Uuid::new_v4();
+            for (id, kind) in [(system, "rel_rank_system"), (tree, "rel_skill_tree")] {
+                create_object(tx, id, kind, Some(Uuid::from_bytes(scope)), 1)?;
+            }
+            tx.execute(
+                "INSERT INTO rel_rank_systems(system_id, scope_id, name, applies_to,
+            created_utc_ms) VALUES(?1, ?2, 'Ranks', 'character', 1)",
+                params![system.as_bytes(), scope],
+            )?;
+            tx.execute(
+                "INSERT INTO rel_ranks(system_id,rank_id,name,sort) VALUES(?1,'r','Rank',1)",
+                [system.as_bytes()],
+            )?;
+            tx.execute(
+                "INSERT INTO rel_rank_holdings SELECT randomblob(16), context_id, ?1, 'r',
+            NULL, holder_id, holder_kind, 'calendar', NULL, NULL, 12.25 FROM rel_goals",
+                [system.as_bytes()],
+            )?;
+            tx.execute(
+                "INSERT INTO rel_skill_trees(tree_id, scope_id, name, created_utc_ms)
+            VALUES(?1, ?2, 'Skills', 1)",
+                params![tree.as_bytes(), scope],
+            )?;
+            tx.execute(
+                "INSERT INTO rel_skill_nodes(tree_id,node_id,name) VALUES(?1,'s','Skill')",
+                [tree.as_bytes()],
+            )?;
+            tx.execute(
+                "INSERT INTO rel_skill_learned SELECT context_id, ?1, 's', holder_id,
+            holder_kind, 'calendar', NULL, NULL, 7.75 FROM rel_goals",
+                [tree.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    drop(vault);
+    let snapshot = || {
+        let conn = directory.snapshot();
+        [
+            "rel_spans",
+            "rel_rank_holdings",
+            "rel_skill_learned",
+            "rel_goals",
+        ]
+        .map(|table| {
+            let data = rows(&conn, &format!("SELECT * FROM {table}"));
+            assert_eq!(data.len(), 1);
+            (
+                data,
+                rows(&conn, &format!("PRAGMA foreign_key_list({table})")),
+                rows(
+                    &conn,
+                    &format!(
+                        "SELECT name, sql FROM sqlite_schema WHERE type='index' AND
+            tbl_name='{table}' ORDER BY name"
+                    ),
+                ),
+            )
+        })
+    };
+    let mut expected = snapshot();
+    for (data, _, _) in &mut expected {
+        let mode = data[0]
+            .iter_mut()
+            .find(|v| **v == Value::Text("calendar".into()))
+            .unwrap();
+        *mode = Value::Text("world".into());
+    }
+    drop(directory.open());
+    assert_eq!(snapshot(), expected);
+    let conn = directory.snapshot();
+    assert_eq!(
+        rows(&conn, "SELECT max_side FROM rel_types"),
+        [[Value::Null]]
+    );
+    assert_eq!(applied_sequence(&conn), 3);
+    assert!(rows(&conn, "PRAGMA foreign_key_check").is_empty());
 }

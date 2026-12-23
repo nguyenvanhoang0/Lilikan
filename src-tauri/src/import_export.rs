@@ -1,0 +1,339 @@
+//! Chuyển yêu cầu IPC của N9 và xuất Markdown sang ca dùng của lõi.
+
+use std::{collections::BTreeMap, path::PathBuf};
+
+use lilikan_core::{
+    common::{
+        error::AppError,
+        id::{ChapterId, ContextId, DocId, OpId, StoryId, VolumeId},
+    },
+    foundation::n1_vault::{
+        export::{ChapterMarkdown, ExportScope, MarkdownExportRequest},
+        import::{self, ImportDecision, ImportRequest},
+        package::ExternalEndpoint,
+    },
+};
+use serde::{Deserialize, Serialize};
+use serde_json::json;
+use tauri::State;
+use uuid::Uuid;
+
+use crate::{jobs::JobSubmission, state::AppState, vault::package_scope::VaultPackageScope};
+
+#[derive(Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultChapterMarkdownGetReq {
+    context_id: ContextId,
+    doc_id: DocId,
+    revision_id: Uuid,
+}
+
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultChapterMarkdownGetRes {
+    markdown: String,
+    revision_id: Uuid,
+    title: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, ts(optional))]
+    story_id: Option<StoryId>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, ts(optional))]
+    chapter_id: Option<ChapterId>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, ts(optional))]
+    include_archived: Option<bool>,
+}
+
+impl From<ChapterMarkdown> for VaultChapterMarkdownGetRes {
+    fn from(value: ChapterMarkdown) -> Self {
+        Self {
+            markdown: value.markdown,
+            revision_id: value.revision_id,
+            title: value.title,
+            story_id: value.story_id,
+            chapter_id: value.chapter_id,
+            include_archived: value.include_archived,
+        }
+    }
+}
+
+/// Dựng chuỗi Markdown của một Doc ở revision đã lưu qua cùng bộ chuyển với `vault_export`.
+#[tauri::command(async)]
+pub(crate) fn vault_chapter_markdown_get(
+    state: State<'_, AppState>,
+    req: VaultChapterMarkdownGetReq,
+) -> Result<VaultChapterMarkdownGetRes, AppError> {
+    let session = state.session()?;
+    Ok(session
+        .vault
+        .chapter_markdown(req.context_id, req.doc_id, req.revision_id)?
+        .into())
+}
+
+#[derive(Clone, Copy, Deserialize, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+enum VaultExportScope {
+    Chapter(ChapterId),
+    Volume(VolumeId),
+    Story,
+}
+
+impl From<VaultExportScope> for ExportScope {
+    fn from(scope: VaultExportScope) -> Self {
+        match scope {
+            VaultExportScope::Chapter(id) => Self::Chapter(id),
+            VaultExportScope::Volume(id) => Self::Volume(id),
+            VaultExportScope::Story => Self::Story,
+        }
+    }
+}
+
+#[derive(Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultExportReq {
+    op_id: OpId,
+    story_id: StoryId,
+    context_id: Option<ContextId>,
+    scope: VaultExportScope,
+    include_archived: bool,
+    #[serde(default)]
+    replace_existing: bool,
+    directory: Option<String>,
+}
+
+#[derive(Serialize)]
+#[serde(transparent)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultExportRes(JobSubmission);
+
+/// Chốt mốc xuất ở lõi trước khi cấp ID. Sau đó ghi Markdown ở luồng nền.
+#[tauri::command(async)]
+pub(crate) fn vault_export(
+    state: State<'_, AppState>,
+    req: VaultExportReq,
+) -> Result<VaultExportRes, AppError> {
+    let Some(directory) = choose_path(req.directory, || state.pick_folder())? else {
+        return Ok(VaultExportRes(JobSubmission::Cancelled));
+    };
+    let job_id = req.op_id.0;
+    let session = state.session()?;
+    let vault = session.vault.clone();
+    let identity = json!([
+        "vault_export",
+        session.vault_id,
+        directory,
+        req.story_id,
+        req.context_id,
+        req.scope,
+        req.include_archived,
+        req.replace_existing
+    ]);
+    let request = MarkdownExportRequest {
+        job_id,
+        story_id: req.story_id,
+        context_id: req.context_id,
+        scope: req.scope.into(),
+        include_archived: req.include_archived,
+        replace_existing: req.replace_existing,
+        directory,
+    };
+    state.jobs.start(
+        job_id,
+        identity,
+        Some(vault.clone()),
+        true,
+        || session.vault.enqueue_markdown_export(request).map(|_| ()),
+        move |cancel| vault.run_markdown_export(job_id, cancel),
+    )?;
+    Ok(VaultExportRes(JobSubmission::Accepted { job_id }))
+}
+
+#[derive(Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultImportPreviewReq {
+    op_id: OpId,
+    package_path: Option<String>,
+}
+
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultImportEndpoint {
+    id: Uuid,
+    kind: String,
+    reason: String,
+}
+
+impl From<ExternalEndpoint> for VaultImportEndpoint {
+    fn from(endpoint: ExternalEndpoint) -> Self {
+        Self {
+            id: endpoint.id,
+            kind: endpoint.kind,
+            reason: endpoint.reason,
+        }
+    }
+}
+
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultImportMatch {
+    id: Uuid,
+    kind: String,
+    can_reuse: bool,
+    conflict: Option<AppError>,
+    using_stories: Vec<Uuid>,
+}
+
+impl From<import::ImportMatch> for VaultImportMatch {
+    fn from(entry: import::ImportMatch) -> Self {
+        Self {
+            id: entry.id,
+            kind: entry.kind,
+            can_reuse: entry.can_reuse,
+            conflict: entry.conflict,
+            using_stories: entry.using_stories,
+        }
+    }
+}
+
+#[derive(Serialize)]
+#[serde(tag = "status", rename_all = "snake_case")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) enum VaultImportPreviewRes {
+    Ready {
+        job_id: Uuid,
+        scope: VaultPackageScope,
+        snapshot_commit_seq: i64,
+        missing_endpoints: Vec<VaultImportEndpoint>,
+        matches: Vec<VaultImportMatch>,
+        unsupported_codecs: Vec<String>,
+    },
+    Cancelled,
+}
+
+/// Kiểm nguồn và đối chiếu mà không dựng vùng tạm hoặc thay đổi kho.
+#[tauri::command(async)]
+pub(crate) fn vault_import_preview(
+    state: State<'_, AppState>,
+    req: VaultImportPreviewReq,
+) -> Result<VaultImportPreviewRes, AppError> {
+    let Some(source) = choose_path(req.package_path, || state.pick_zip())? else {
+        return Ok(VaultImportPreviewRes::Cancelled);
+    };
+    let (codecs, restore) = crate::backup::package_codecs()?;
+    let preview =
+        import::vault_import_preview(&state.session()?.vault, &source, &codecs, &restore)?;
+    Ok(VaultImportPreviewRes::Ready {
+        job_id: req.op_id.0,
+        scope: preview.scope.into(),
+        snapshot_commit_seq: preview.snapshot_commit_seq,
+        missing_endpoints: preview
+            .missing_endpoints
+            .into_iter()
+            .map(Into::into)
+            .collect(),
+        matches: preview.matches.into_iter().map(Into::into).collect(),
+        unsupported_codecs: preview.unsupported_codecs,
+    })
+}
+
+#[derive(Clone, Copy, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+enum VaultImportDecision {
+    KeepLocal,
+    TakeIncoming,
+    Copy,
+}
+
+impl From<VaultImportDecision> for ImportDecision {
+    fn from(decision: VaultImportDecision) -> Self {
+        match decision {
+            VaultImportDecision::KeepLocal => Self::KeepLocal,
+            VaultImportDecision::TakeIncoming => Self::TakeIncoming,
+            VaultImportDecision::Copy => Self::Copy,
+        }
+    }
+}
+
+#[derive(Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultImportReq {
+    op_id: OpId,
+    package_path: Option<String>,
+    decisions: BTreeMap<Uuid, VaultImportDecision>,
+    allow_partial: bool,
+}
+
+#[derive(Serialize)]
+#[serde(transparent)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultImportRes(JobSubmission);
+
+/// Dựng vùng tạm và nhập qua lõi, dùng cùng ID việc khi gửi lại.
+#[tauri::command(async)]
+pub(crate) fn vault_import(
+    state: State<'_, AppState>,
+    req: VaultImportReq,
+) -> Result<VaultImportRes, AppError> {
+    let Some(source) = choose_path(req.package_path, || state.pick_zip())? else {
+        return Ok(VaultImportRes(JobSubmission::Cancelled));
+    };
+    let job_id = req.op_id.0;
+    let session = state.session()?;
+    let vault = session.vault.clone();
+    let identity = json!([
+        "vault_import",
+        session.vault_id,
+        source,
+        req.decisions,
+        req.allow_partial
+    ]);
+    let request = ImportRequest {
+        decisions: req
+            .decisions
+            .into_iter()
+            .map(|(id, decision)| (id, decision.into()))
+            .collect(),
+        allow_partial: req.allow_partial,
+    };
+    state.jobs.start(
+        job_id,
+        identity,
+        Some(vault.clone()),
+        true,
+        || Ok(()),
+        move |cancel| {
+            let (_, codecs) = crate::backup::package_codecs()?;
+            let staged =
+                import::stage_import_package_with_cancel(&vault, &source, job_id, &codecs, cancel)?;
+            let result =
+                import::vault_import_with_cancel(&vault, staged, &codecs, &request, cancel)?;
+            let mut status = result.status;
+            if let Some(diagnostic) = result.diagnostic {
+                let receipt = status.receipt.get_or_insert_with(|| json!({}));
+                let fields = receipt.as_object_mut().ok_or_else(|| {
+                    AppError::new("internal.bug").with_detail("Invalid import receipt")
+                })?;
+                fields.insert(
+                    "diagnostic".into(),
+                    json!(crate::backup::diagnostic_key(diagnostic)),
+                );
+            }
+            Ok(status)
+        },
+    )?;
+    Ok(VaultImportRes(JobSubmission::Accepted { job_id }))
+}
+
+/// Thiếu đường dẫn thì dùng hộp chọn. Hủy hộp chọn kết thúc trước khi nhận việc.
+pub(crate) fn choose_path(
+    requested: Option<String>,
+    pick: impl FnOnce() -> Option<PathBuf>,
+) -> Result<Option<PathBuf>, AppError> {
+    match requested {
+        None => Ok(pick()),
+        Some(path) if !path.is_empty() => Ok(Some(PathBuf::from(path))),
+        Some(_) => Err(AppError::new("input.invalid").with_detail("Empty package path")),
+    }
+}

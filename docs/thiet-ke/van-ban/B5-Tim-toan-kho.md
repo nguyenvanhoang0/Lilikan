@@ -70,7 +70,7 @@ Nút đoạn «Mức» ở đầu trang như A16, A18. Cơ bản: ô tìm, «Tro
 Đoạn khớp, có mẫu số
 Một Chương nhắc ông Sáu 20 lần không làm danh sách dài 20 dòng, và 200 Chương có ông Sáu vẫn đọc được. Đơn vị đếm thống nhất là đoạn khớp; số chỗ khớp trong một đoạn chỉ hiện ở xem nhanh.
 ##### Dòng đếm
-«Bản thảo: 348 đoạn trong 96 Chương và 1 nháp (trên 119 Chương của phạm vi) · Hồ sơ Wiki: 3». Mẫu số là số Chương trong phạm vi sau điều kiện. Toàn kho ghi thêm số Truyện có khớp. Thiếu dữ liệu ghi «không áp», không ghi 0.
+«Bản thảo: 348 đoạn trong 96 Chương và 1 nháp (trên 119 Chương của phạm vi) · Hồ sơ Wiki: 3». Mẫu số là số Chương chưa Lưu trữ trong phạm vi. Khi chỉ lọc Nháp, dòng đếm không ghi «trên X Chương» (P-C18). Toàn kho ghi thêm số Truyện có khớp. Thiếu dữ liệu ghi «không áp», không ghi 0.
 ##### Hồ sơ Wiki theo ID
 Ông Sáu ở Wiki Dùng chung dùng trong 2 Truyện vẫn là một dòng. Ở Toàn kho, Lão Sáu (Đồ ma lệnh) khớp bí danh «ông Sáu» nên hiện riêng, ghi «khớp bí danh». Hai ID khác nhau không gộp.
 ##### Kết quả theo Chương

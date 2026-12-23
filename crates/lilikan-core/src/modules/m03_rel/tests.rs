@@ -12,6 +12,7 @@ use crate::foundation::n1_vault::{
     storage::{DbFile, Vault},
 };
 
+mod direct;
 mod migration;
 
 struct TestWorkspace {
@@ -75,6 +76,12 @@ fn request(scope_id: Uuid, family_no: Option<i64>) -> CreateRelationType {
         from_types: vec!["character".into()],
         to_types: vec!["place".into()],
         half_edge: false,
+        directed: true,
+        inverse_name: None,
+        max_count: None,
+        max_side: None,
+        variants: None,
+        important: false,
         must_coexist: false,
         acyclic: false,
         transitive: false,
