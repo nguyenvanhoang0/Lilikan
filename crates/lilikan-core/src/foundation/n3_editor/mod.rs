@@ -15,9 +15,11 @@ pub mod anchor;
 pub(crate) mod body;
 mod empty_drafts;
 pub(super) mod rebuild_rows;
+mod relocation;
 mod rename;
 mod resume;
 pub(super) use empty_drafts::is_empty_doc;
+pub(super) use relocation::{has_rescue_buffer, move_doc_rows};
 pub use rename::*;
 pub use resume::{
     EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, EdResumeSetRes, RecentDoc, ResumePoint,
@@ -32,7 +34,7 @@ use super::{
         object_registry::create_object,
         storage::{DbFile, Vault},
     },
-    n2_library::{draft_volume, place_draft_in_volume, require_draft_volume},
+    n2_library::{draft_volume, place_draft, require_draft_volume},
     n4_versions::{self, ContentBlob},
 };
 use crate::common::{
@@ -620,7 +622,7 @@ fn create_doc_in_transaction(
     let context = req.context_id;
     let created = create_new_doc(tx, req, scope_id, doc_id)?;
     if let Some((story, volume)) = volume {
-        place_draft_in_volume(tx, context, doc_id, story, volume)?;
+        place_draft(tx, context, doc_id, story, Some(volume))?;
     }
     Ok(created)
 }

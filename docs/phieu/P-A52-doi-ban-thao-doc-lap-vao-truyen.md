@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md), chỉ mục Tìm kiếm, sao lưu theo Truyện, thống kê phiên viết.
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25 theo mục 🔴 BS-02 của PR #532 (rà soát app 21/12 20:44, #521). Ở v0 chưa có thao tác nào dời Doc giữa hai phạm vi (ghi nhận ở P-C12, P-C15). Sửa 22/12 (TL) theo mô phỏng #575, chủ dự án đồng ý 20:03: cách đọc lịch sử sau khi dời, mã lỗi quyền sửa, dữ liệu mô-đun, nhập lại gói cũ, cách ghi lượt dời.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N4) · **Mô phỏng** #575 đã duyệt 22/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N4) · **Mô phỏng** #575 đã duyệt 22/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A51](P-A51-danh-sach-ban-thao-va-tao-chuong.md) đã gộp 22/12 #582); **Mở khóa** [P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md)
 
 ## Mục lục đọc
@@ -83,14 +83,14 @@ Bản thảo độc lập «Cảnh đoàn tụ» có 8 revision, một mốc ghi
 
 ## Tiến độ
 
-- [ ] Kế hoạch kèm bảng đủ các bảng có `context_id` (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Ca dùng dời và bộ chiếu
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bảng đủ các bảng có `context_id` (tự động II không nộp kế hoạch; bảng ở thân PR #604)
+- [x] Ca đỏ theo Bảng ca
+- [x] Ca dùng dời và bộ chiếu
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười sáu ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca 10, 15 có thể là ca hồi quy; ca 7 phải đỏ).
+- [x] Mười sáu ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca 10, 15 có thể là ca hồi quy; ca 7 phải đỏ).
 - [ ] Các lệnh kiểm ở mục Lệnh của `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -98,3 +98,13 @@ Bản thảo độc lập «Cảnh đoàn tụ» có 8 revision, một mốc ghi
 Dời giữa hai Truyện, dời ngược về Thư viện, Sao chép, Liên kết trích dẫn (hai lựa chọn này của Trang-thai §5 để phiếu sau); giao diện ([P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md)).
 
 ## Bàn giao
+
+- **Đã đọc 10/10 mục phiếu**, 12/12 mục bước, ma-rust 1/1, mô phỏng #575. Đọc thêm vì Điểm nối không đủ: `n4_versions/{mod,main_version,restore,create,retention}.rs` (mọi nơi lọc revision theo ngữ cảnh), `import/{apply,reconcile,preview}.rs` (ca 11), `n5_search/target.rs`, `n3_editor/anchor.rs`, `contracts/doc_references.rs`.
+- **Đã xong** — `lib_draft_move(&Editor, req, now)` ở `n2_library/draft_move.rs`. N4 có một quy tắc đọc `history_contexts` cho danh sách, so sánh, khôi phục, Viết tiếp, tạo phiên bản, nội dung mốc, chốt phiên, bản chính tự động, neo, tiến độ và xuất Chương. Phiên bản đổi chủ cùng Doc. Nhập gói mà chủ của Doc khác chủ trong kho: giữ bản kho, kể cả khi chưa có quyết định; Lấy bản gói bị từ chối trước khi tạo việc.
+- **Ngoài Phạm vi sửa** — `contracts/doc_references.rs`: thêm hàm chỉ đọc nêu mô-đun còn giữ dữ liệu (ca 16), dùng lại sổ chủ sở hữu ở đó. `n1_vault/export/mod.rs`: một chỗ lọc ngữ cảnh, nếu giữ thì Chương tạo từ bản thảo vừa dời không xuất được.
+- **Sửa vòng 1** — Bốn ca `moved_draft` đỏ trên Windows vì fixture xóa thư mục khi `Editor` còn giữ kho mở; ca `story_backup_…` làm tiến trình abort. Đổi thứ tự hủy ở fixture gói và N2 (18 ca N2 cùng lỗi, CI chưa chạy tới). Ca 1, 2 nay mở lại kho thật. Chỉ sửa bộ thử. Đầu dò tạm trên Linux (tệp trong thư mục còn mở lúc xóa): 23/23 ca đỏ trước, đạt sau.
+- **Kiểm** — 24 ca mới; bảng ca và kết quả bộ kiểm ở PR #604. Chờ CI Windows.
+- **Còn mở** — P-B60 nối lệnh Tauri và giao diện. `policy_exceptions` có `context_id` nhưng v0 chưa có nơi ghi, nên chưa chuyển.
+- **Tiêu hao** — 2 phiên, không có số đo.
+
+**Quyết định TL 23/12 09:08** (PR #604): M9, M10 lọc revision theo ngữ cảnh để [P-M51](P-M51-doc-moc-cua-ban-thao-da-doi.md); trích dẫn Wiki vẫn chặn dời; giữ `conflict.state` với `in_use`, P-B60 đổi mã thành tên hiển thị; Doc giữ `language_tag` khi dời (ca `keeps_draft_language_in_a_story_with_another_language`, hồi quy). Không còn câu hỏi.
