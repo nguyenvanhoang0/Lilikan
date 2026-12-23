@@ -608,3 +608,26 @@ fn exception_one_parent() {
         clean(&s.f, job);
     }
 }
+
+// Nghiệm thu P-A58 ca 9. Gói chỉ có lõi, chọn gốc hoặc cả Truyện vẫn hợp lệ.
+#[test]
+fn preview_requires_archive_root_for_each_lone_child() {
+    let s = seed(true, false);
+    let empty = Fixture::new();
+    empty.initialize_vault_id();
+    let expected = s
+        .children
+        .iter()
+        .map(|&source_id| ImportCopyRestriction {
+            source_id,
+            parent_id: s.root,
+            parent_kind: "volume".into(),
+            reason_key: "conflict.state".into(),
+        })
+        .collect::<BTreeSet<_>>();
+    for target in [&s.f, &empty] {
+        let restrictions = basic_preview(target, &s.path).unwrap().copy_restrictions;
+        assert_eq!(restrictions.len(), expected.len());
+        assert_eq!(restrictions.into_iter().collect::<BTreeSet<_>>(), expected);
+    }
+}
