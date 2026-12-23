@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** nhập gói ([P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md)), màn nhập gói ([P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md)), Tiến độ của Truyện được chép, sao lưu sau khi chép.
 - **Bản sửa của** Không có. TL thấy khi thử cho [P-A57](P-A57-gioi-han-sao-chep-va-tham-chieu-tuy-chon.md) (22/12 22:00); chủ dự án cho viết phiếu 22/12 22:25. Rà tiếp ra cùng một nguyên nhân ở các loại bản ghi khác, gom vào phiếu này.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** — ([P-A43](P-A43-dinh-danh-ban-ghi-theo-loai-trong-goi.md), [P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md), [P-A54](P-A54-chup-du-so-va-nhom-luu-tru-cua-codec.md) đã gộp); **Mở khóa** phiếu nối màn nhập gói với lệnh thật (dự kiến)
 
 ## Mục lục đọc
@@ -118,18 +118,18 @@ Mốc Sẵn sàng đăng của M9 khi chép Truyện (P-A57 đang chặn; mở l
 
 ## Bàn giao
 
-**Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục tiếp tục, 6/6 mục phiếu, 1/1 Rust. Đọc thêm thân phiếu, #611, mẫu PR và quyết định #619 để chốt ca. Tra SO_HUU, danh mục, hợp đồng, DDL nền 0001–0007 và mẫu M7 để dựng dữ liệu. Tra N2 chapter/empty_items vì Chương trống được dùng lại. Tra import/{apply,reconcile,resume,records,tests}, archive, jobs, storage/workspace_marks, package/snapshot, rebuild/tests để kiểm khóa, điểm ngắt và phục hồi.
+**Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục tiếp tục, 6/6 mục phiếu, 1/1 Rust. Đọc thêm thân phiếu, #611, quyết định #619 và mẫu PR để đối chiếu điều kiện. Tra SO_HUU, danh mục, hợp đồng, DDL nền 0001–0007, mẫu M7 và N2 chapter/empty_items để dựng dữ liệu. Tra import/{apply,reconcile,resume,records,tests}, archive, jobs, storage/workspace_marks, package/snapshot và rebuild/tests để kiểm khóa, điểm ngắt, phục hồi. Tra P-A57, import/{mod,preview,parents,reconcile/copies} và tests/copy_rules để nối xem trước.
 
-**Đã xong** theo ba điều kiện của chủ dự án và bổ sung của TL, trừ tích hợp xem trước.
+**Đã xong**
 
-1. Chép đủ chín loại, kiểm ID và dòng gốc. Bằng chứng theo neo, ngoại lệ theo từng cha hoặc cả hai đúng một lần. Ca 13 duyệt khóa từ lược đồ và bắt thiếu `kit_apply`.
-2. Lượt riêng mỗi bên có một gốc. Đã thử sao lưu, phục hồi, mở lại từng bên, chép gốc Quyển kèm con và gốc Chương. Chép riêng con báo ID gốc trước ghi dù cho nhập một phần, không cần xem trước.
-3. Ngắt sau commit lõi, mở kho, chạy lại cùng việc giữ ID, liên kết, số dòng và biên nhận. Giữ bộ chữ Thư viện và bốn đường ngoài Sao chép.
+1. Chép đủ chín loại, kiểm ID và dòng gốc. Bằng chứng theo neo, ngoại lệ theo ngữ cảnh hoặc đối tượng, đủ hai đường vẫn chỉ chép một lần. Ca 13 duyệt khóa theo lược đồ, phát hiện thiếu `kit_apply`.
+2. Mỗi bên có lượt Lưu trữ riêng đúng một gốc. Đã thử sao lưu, phục hồi, mở lại từng bên, chép gốc Quyển kèm con và gốc Chương. Xem trước dùng danh sách P-A57, báo ID con và gốc cả ở kho trống. Chép riêng con bị chặn trước ghi dù cho nhập một phần, không cần xem trước.
+3. Ngắt sau commit lõi, mở lại kho và chạy tiếp cùng việc giữ ID, liên kết, số dòng và biên nhận. Giữ bộ chữ Thư viện và bốn đường ngoài Sao chép.
 
-**Kiểm** 16/16 ca đạt, gồm 14 ô và hai ca kề. Trước sửa 15 đỏ, ca 12 xanh. Hồi quy thêm phần Thư viện ca 7 và `undo_of_op_id` trống. Quick check 6/6 gồm fmt, Clippy, cargo test và ba check_*.py. SQLite, hợp đồng và ba lệnh pnpm đạt. Dùng môi trường có sẵn vì setup thiếu sudo.
+**Kiểm** 17/17 ca P-A58, 19/19 ca P-A57. Trước sửa 15 ca đỏ, ca 12 xanh. Ca xem trước bổ sung đỏ 0/2 rồi xanh 2/2. Bộ chữ Thư viện và `undo_of_op_id` trống là hồi quy. Quick check 6/6 gồm fmt, Clippy, cargo test và ba check_*.py. SQLite, hợp đồng và ba lệnh pnpm đạt. Dùng môi trường có sẵn vì setup thiếu sudo.
 
-**Còn mở** #617 chưa gộp. Sau khi lấy main, dùng chung danh sách xem trước, thêm ca 9 báo cả ID con và gốc, chạy lại kiểm trước khi chuyển trạng thái.
+**Còn mở** Theo dõi CI và duyệt mã.
 
-**Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+**Tiêu hao** 3 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 
-**Câu hỏi cho chủ dự án** Không còn. TL đã chốt thứ tự với P-A57.
+**Câu hỏi cho chủ dự án** Không còn. Xem trước dùng mã hiện có `conflict.state` cho trường `reason_key` khi thiếu gốc.
