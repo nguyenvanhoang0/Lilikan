@@ -156,6 +156,10 @@ jobs:
         run: python tools/test_bundled_sqlite.py
 
 
+      - name: Đối chứng tạm P-C22 trên cùng commit
+        if: runner.os == 'Windows' && steps.pv.outputs.ma == 'true'
+        run: cargo test --no-fail-fast
+
   tauri:
     name: Tauri (windows-latest)
     runs-on: windows-latest
@@ -182,10 +186,6 @@ jobs:
         if: steps.pv.outputs.ma == 'true' && hashFiles('src-tauri/Cargo.toml') != ''
         shell: bash
         run: mkdir -p app/dist
-      - name: Thử nghiệm tạm P-C22
-        shell: bash
-        run: |
-          sed -i 's/^    reloaded: u32,/    #[cfg_attr(test, ts(rename = "c22Probe"))] reloaded: u32,/' src-tauri/src/diagnostics.rs
       - run: cargo test --no-fail-fast -p lilikan
         if: steps.pv.outputs.ma == 'true'
       - name: Kiểu TypeScript sinh ra đã được commit
