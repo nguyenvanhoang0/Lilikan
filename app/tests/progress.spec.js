@@ -68,6 +68,12 @@ async function menuReady(page) {
   await expect(page.getByRole("menuitem").first()).toBeFocused();
 }
 
+// Hộp ẩn trước, sự kiện `close` tới sau và lúc đó `Dialog` mới trả focus về nơi mở. Màn gỡ hộp sau sự kiện này, nên
+// chờ hộp rời trang rồi mới làm tiếp; không thì focus vừa chuyển bị kéo về.
+async function dialogGone(page) {
+  await expect(page.locator("[data-feature-frame] dialog")).toHaveCount(0);
+}
+
 async function command(page, name, item) {
   await more(page, name).click();
   await menuReady(page);
@@ -532,7 +538,7 @@ test("keyboard: Escape returns focus and an IME Enter stays in the field", async
   await page.keyboard.press("Enter");
   await expect(dialog(page)).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(dialog(page)).toHaveCount(0);
+  await dialogGone(page);
   await expect(recordButton(page)).toBeFocused();
 
   await more(page, BRIDGE).focus();
@@ -543,6 +549,7 @@ test("keyboard: Escape returns focus and an IME Enter stays in the field", async
   await command(page, BRIDGE, "Xác nhận sẵn sàng đăng…");
   await expect(dialog(page)).toBeVisible();
   await page.keyboard.press("Escape");
+  await dialogGone(page);
   await expect(more(page, BRIDGE)).toBeFocused();
 
   await recordButton(page).click();

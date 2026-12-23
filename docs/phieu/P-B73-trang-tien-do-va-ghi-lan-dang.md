@@ -97,7 +97,7 @@ Lịch đăng, quản lý đích, edition; tự đăng lên trang ngoài; đổi
 
 - **Trạng thái:** đã sửa vòng 1, chờ duyệt vòng 2, PR #676. Đã đọc 9/9. Đọc thêm: `Toast.svelte`, `Dialog.svelte`, `Dropdown.svelte` (props), màn `wiki-usage` (khuôn), `m09_pub/records.rs` và `summary.rs` (quy tắc lần gần nhất, đăng lại).
 - **Đã làm:** `#/p/progress` trên dữ liệu mẫu; `showToast` có `onclose` và trả về yêu cầu đã lưu. Mọi việc ghi (lần đăng, bổ sung bản, xác nhận, thu hồi) đi qua một hàm gửi `onsend`, chỉ gọi khi thông báo đóng.
-- **Sửa vòng 1:** ca bàn phím chờ focus vào mục đầu rồi mới nhấn Esc (nhấn liền hai phím: 0/5 về nút, chờ focus: 5/5); trả focus trước khi hiện thông báo; ba quyết định của TL ở Hợp đồng; biểu tượng ở dải «Đăng kỳ đang tắt».
+- **Sửa vòng 1:** ca bàn phím chờ focus vào mục đầu rồi mới nhấn Esc, và chờ hộp rời trang rồi mới làm tiếp. `Dialog` trả focus ở sự kiện `close`, tới sau khi hộp đã ẩn, nên có thể kéo focus khỏi menu vừa mở; hoãn sự kiện này 60 và 300 ms thì ca cũ đỏ 8/8, ca mới xanh 8/8; trả focus trước khi hiện thông báo; ba quyết định của TL ở Hợp đồng; biểu tượng ở dải «Đăng kỳ đang tắt».
 - **Kiểm:** `progress.spec.js` 30 ca, `progress.test.js` 11 ca quy tắc, ca `onclose` ở `feature-views.spec.js`. Sáu ca mới (bốn ca focus, bộ lọc Nhãn, nhãn không đích) và ca `off` đều đỏ trên mã trước khi sửa. Ca «mỗi Chương một mốc Sẵn sàng đăng» là hồi quy, mã cũ đã đúng. Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
 - **Còn mở cho P-B49 (dự kiến):** thay `sample.ts`, giữ props của `ProgressPage.svelte`. Lõi còn thiếu: ngày đăng do tác giả chọn và liên kết (`record_publication` lấy giờ hiện tại), đích không mặc định, ghi gỡ, ghi đăng lại; đổi nhầm sau khi hết Hoàn tác thì chưa có cách sửa. Đóng cửa sổ: màn gửi ở `pagehide`, cần chờ lệnh xong trước khi cửa sổ thật đóng. Lệnh lỗi khi gửi chưa có cách báo.
 - **Câu mới cần TL xem:** «Nhập ngày theo dạng ngày/tháng/năm, ví dụ 21/12/2026.», «Chương này chưa có bản đã lưu.», «Chưa có Chương nào sẵn sàng đăng.», «Chưa có lần đăng nào.», «Sẵn sàng cho đúng đích và bản đã chọn. Lần đăng thực tế cần bạn xác nhận.», «Đang ghi», bốn câu thông báo ở `progress.toast.*` (TL đã duyệt 23/12 19:47). Thêm ở vòng 1: «Đã đăng bản v1, không gắn đích. Nhãn này được đặt lúc Đăng kỳ tắt.», «Bản v1 sẵn sàng đăng, không gắn đích. Nhãn này được đặt lúc Đăng kỳ tắt.», «Đã thu hồi nhãn không đích của ….»
@@ -127,6 +127,7 @@ Lịch đăng, quản lý đích, edition; tự đăng lên trang ngoài; đổi
 
 **Câu hỏi cho TL**
 
-Bốn câu của vòng đầu đã được trả lời 23/12 19:47, ghi ở Hợp đồng. Còn một câu:
+Bốn câu của vòng đầu đã được trả lời 23/12 19:47, ghi ở Hợp đồng. Còn hai câu:
 
 1. Kho chỉ đọc: mọi mục trong ⋯ đều mờ nên không mục nào nhận focus, và phím Esc không đóng được menu. Lỗi ở `MenuList`, `MenuButton` chung (P-B07), ngoài phạm vi phiếu. Tách phiếu sửa ở thành phần chung chứ?
+2. `Dialog` chung (P-B07) trả focus về nơi mở kể cả khi focus đã sang chỗ khác sau lúc hộp ẩn. Tay người khó gặp, nhưng làm bộ thử đỏ chập chờn. Có đưa vào cùng phiếu sửa ở câu 1 không?
