@@ -56,7 +56,7 @@ MHT-02 (không áp dụng trực tiếp; CI của repo).
 
 ## Tiến độ
 
-- [ ] Tách job Windows
+- [x] Tách job Windows
 - [ ] Đệm gói Linux
 - [ ] Chứng cứ trên PR, Bàn giao
 
