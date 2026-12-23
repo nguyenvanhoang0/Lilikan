@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Wiki
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 theo mô phỏng [#615](https://github.com/nguyenvanhoang0/Lilikan/pull/615) và báo cáo định kì 23/12 01:30 (chủ dự án đồng ý 08:51).
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #615 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #615 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
@@ -61,22 +61,22 @@ Hồ sơ «Ông Sáu» đang dùng ở 30 chỗ: 12 liên kết, 8 mệnh đề,
 
 ## Tiến độ
 
-- [ ] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
-- [ ] Màn và dữ liệu mẫu
-- [ ] Các tình huống, bàn phím, focus
-- [ ] Ảnh chụp, nợ hình, Bàn giao
+- [x] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
+- [x] Màn và dữ liệu mẫu
+- [x] Các tình huống, bàn phím, focus
+- [x] Ảnh chụp, nợ hình, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu; Hoàn tác trên thông báo của từng lượt trả đúng tên, bí danh, số chỗ dùng.
-- [ ] Gộp với hồ sơ Truyện khác, khác loại: bị chặn, có lý do. «Bà Tư» dưới 40 điểm: hỏi lần hai. `undo_conflict`: đúng câu ở Hợp đồng, hai hồ sơ giữ như sau khi gộp.
-- [ ] Hai hồ sơ cùng tên «Ông Sáu»: đổi tên một hồ sơ, hồ sơ kia và chữ chưa xác nhận giữ nguyên.
-- [ ] Hồ sơ chưa dùng ở đâu: Lưu trữ làm ngay kèm Hoàn tác, không có hộp.
-- [ ] Chỗ dùng đổi giữa chừng: không ghi gì cho tới khi xem trước lại.
-- [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng hoặc của Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
-- [ ] Ca đo hình học: hộp rộng 520–560 px, nút chính nêu tên việc và luôn thấy khi danh sách dài; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
-- [ ] Hộp xem trước mở vào nút Hủy. Đóng hộp bằng Esc thì focus về nút đã mở; hộp mở từ ⋯ thì về ⋯. Gộp xong focus tiêu đề hồ sơ giữ lại. Enter khi đang ghép Telex không gửi hộp.
-- [ ] Ảnh chụp chủ đề Theo hệ thống ở chế độ sáng (`sys`) và Tối (`dark`) đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
+- [x] Ca ở Mục tiêu; Hoàn tác trên thông báo của từng lượt trả đúng tên, bí danh, số chỗ dùng.
+- [x] Gộp với hồ sơ Truyện khác, khác loại: bị chặn, có lý do. «Bà Tư» dưới 40 điểm: hỏi lần hai. `undo_conflict`: đúng câu ở Hợp đồng, hai hồ sơ giữ như sau khi gộp.
+- [x] Hai hồ sơ cùng tên «Ông Sáu»: đổi tên một hồ sơ, hồ sơ kia và chữ chưa xác nhận giữ nguyên.
+- [x] Hồ sơ chưa dùng ở đâu: Lưu trữ làm ngay kèm Hoàn tác, không có hộp.
+- [x] Chỗ dùng đổi giữa chừng: không ghi gì cho tới khi xem trước lại.
+- [x] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng hoặc của Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [x] Ca đo hình học: hộp rộng 520–560 px, nút chính nêu tên việc và luôn thấy khi danh sách dài; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
+- [x] Hộp xem trước mở vào nút Hủy. Đóng hộp bằng Esc thì focus về nút đã mở; hộp mở từ ⋯ thì về ⋯. Gộp xong focus tiêu đề hồ sơ giữ lại. Enter khi đang ghép Telex không gửi hộp.
+- [x] Ảnh chụp chủ đề Theo hệ thống ở chế độ sáng (`sys`) và Tối (`dark`) đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xem hình trên Windows.
 
@@ -85,3 +85,28 @@ Hồ sơ «Ông Sáu» đang dùng ở 30 chỗ: 12 liên kết, 8 mệnh đề,
 Xóa vĩnh viễn ([P-B80](P-B80-luu-tru-xoa-khoi-phuc.md)); đổi tên từ mốc; so từng trường khi gộp; việc sinh ra ở Cần xử lý. Nối lệnh thật (P-B47, dự kiến).
 
 ## Bàn giao
+
+- **Đã đọc:** 9/9, cộng phần HTML và CSS của A20 mục 2 (dòng 298–335, 483–500, canvas `1797934975-45c6`), `FeatureFrame`, `Toast`, `MenuButton`, `Dropdown`.
+- **Đã xong:** `#/p/wiki-usage` trên dữ liệu mẫu, đủ tình huống và hai ca `?case=stale`, `?case=undo_conflict`. `Dialog.svelte` thêm cỡ `preview` 560 px, P-B80 dùng lại. Ảnh ở `app/screenshots/P-B67/`.
+- **Kiểm:** `app/tests/wiki-usage.spec.js` 23 ca; 20 ca màn hình đỏ khi chưa đăng ký màn, 3 ca phép tính. Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
+- **Còn mở:** nối lệnh thật (P-B47, dự kiến): thay `sample.ts`, giữ props của `WikiUsage.svelte`. Lệnh ghi gửi `expected_rev`; lõi chưa có kiểu xem trước chỗ dùng, gộp và Hoàn tác.
+- **Câu mới cần TL xem:** «Hồ sơ chưa được dùng ở đâu.», «Hồ sơ đang ở Lưu trữ.» (khi không có chỗ dùng), «Hai hồ sơ ít giống nhau. Vẫn gộp «…» vào «…»?», «Các chỗ dùng hồ sơ đã đổi. Xem lại ảnh hưởng trước khi gộp.»
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.
+
+**Chỗ lệch bản sao**
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Thay chữ | 30 vị trí, nhãn đổi theo số | 12 liên kết, nhãn «Thay chữ trong bản văn» | Hợp đồng |
+| Hàng «Cách đổi» | Hai nút đoạn | Không vẽ | «Đổi tên từ mốc» chưa hiện, còn một cách |
+| Thẻ «Đang được dùng» | Bốn dòng số | Bốn nhóm mở được | Hợp đồng |
+| Đường dẫn trong hộp | Trên tiêu đề | Dưới tiêu đề | `Dialog` chung đặt tiêu đề ở đầu |
+| Dải chỉ đọc | «Kho chỉ mở đọc. Tên và bí danh…» | Câu của `ViewStateNotice` | Hợp đồng |
+| «Đổi biểu tượng…» khi chỉ đọc | Vẫn bấm được | Mờ | Nghiệm thu: mọi lệnh ghi mờ đi |
+| Dữ liệu «Ông Sáu» | Chưa có bí danh | Hai bí danh, tóm tắt của `SAMPLE_WORKSPACE` | Hợp đồng |
+
+**Câu hỏi cho TL**
+
+1. Hộp Đổi tên mở vào nút Hủy như hai hộp kia theo Nghiệm thu. Có đổi sang ô «Tên mới» không?
+2. Enter trong ô «Tên mới» (không ghép chữ): đã chọn là lưu.
+3. Ngưỡng giống nhau 40 và 70 chưa có trong `tham_so_mac_dinh.toml`. Hiện chỉ ở `sample.ts`.
