@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện, Soạn thảo
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): điểm Viết tiếp dời theo lần lưu.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
@@ -37,7 +37,7 @@ Mở Thư viện, thẻ Viết tiếp ghi «Mùa gió chướng › Chương 12 
 - **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
 - **Thẻ Viết tiếp:** tên Truyện, Chương, bản, đoạn, lần sửa; một nút chính.
 - **Dải dự phòng** ở nơi mở tới: mất vị trí thì về đoạn gần nhất còn lại; bản ở Lưu trữ thì mở bản chính, có «Xem trong Lưu trữ»; máy mới chưa có điểm thì mở bản chính. Mỗi ca một câu.
-- **Điểm chỉ dời khi gõ** (A1.2 #105): mở hay đọc bản khác không đổi thẻ.
+- **Điểm chỉ dời khi chữ đầu tiên được lưu** (A1.2 #105): mở, đọc, hay gõ rồi hoàn tác trước khi lưu không đổi thẻ.
 - **Thanh trạng thái:** trạng thái lưu luôn hiện, không tắt được, có «Thử lại» khi lỗi; các mục khác theo L3 mục 3 và A1.2 #96: Cần xử lý bật sẵn và chỉ hiện khi còn việc, Mục tiêu và Số Ý tưởng tắt sẵn, Ngôn ngữ chỉ hiện khi Truyện có từ hai ngôn ngữ. Menu của thanh bật tắt từng mục.
 - Mỗi mục là một thành phần nhận giá trị qua props; bấm mục gọi hàm truyền vào.
 - **Tình huống** (`?state=`): `first` (chưa có gì để viết tiếp), `loading`, `read_only`, `busy` (lưu lỗi). Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
@@ -61,7 +61,7 @@ Mở Thư viện, thẻ Viết tiếp ghi «Mùa gió chướng › Chương 12 
 ## Nghiệm thu
 
 - [ ] Ca ở Mục tiêu, đủ ba dải dự phòng.
-- [ ] Mở bản khác để đọc rồi về Thư viện: thẻ không đổi; gõ một chữ rồi về: thẻ đổi.
+- [ ] Mở bản khác để đọc rồi về Thư viện: thẻ không đổi; gõ một chữ, đợi lưu xong rồi về: thẻ đổi.
 - [ ] Tắt hết các mục tắt được: vẫn còn trạng thái lưu.
 - [ ] Lưu lỗi: câu lỗi và «Thử lại» hiện cả khi thanh đang ẩn.
 - [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.

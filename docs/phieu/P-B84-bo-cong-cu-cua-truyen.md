@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, trang Quyển
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): thêm phạm vi Mặc định cho Truyện mới, sửa ca ở Mục tiêu theo `[kit_base]`.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
@@ -22,7 +22,7 @@
 
 ## Mục tiêu
 
-Tác giả mở Bộ công cụ của «Mùa gió chướng», chọn cách viết Kết hợp, tắt Wiki: xem trước nêu Quan hệ, Mệnh đề tắt theo và 24 hồ sơ vẫn giữ. Bấm Hủy. Sang phạm vi Quyển 2, nâng Timeline lên Nâng cao, áp: dòng đó ghi «Khác Truyện», có nút Theo Truyện.
+Tác giả mở Bộ công cụ của «Mùa gió chướng», chọn cách viết Kết hợp, tắt Wiki: xem trước nêu Quan hệ tắt theo và 24 hồ sơ vẫn giữ (số hồ sơ dựng trong `sample.ts`). Bấm Hủy. Sang phạm vi Quyển 2, nâng Timeline lên Nâng cao, áp: dòng đó ghi «Khác Truyện», có nút Theo Truyện.
 
 ## Phạm vi sửa
 
@@ -39,6 +39,7 @@ Tác giả mở Bộ công cụ của «Mùa gió chướng», chọn cách vi�
 - **Một danh sách** mười mô-đun: biểu tượng, tên, một dòng mô tả, nút đoạn Cơ bản, Nâng cao, công tắc. Phần nền luôn bật, không hiện.
 - **Mọi thay đổi qua xem trước** bốn loại dòng Bật, Tắt, Đổi, Giữ; bật thiếu mô-đun gốc thì liệt kê mô-đun bật kèm. Áp xong có Hoàn tác một lượt.
 - **Phạm vi:** Truyện hoặc một Quyển; mục đổi riêng ghi «Khác Truyện».
+- **Phạm vi thứ ba, Mặc định cho Truyện mới** (`?scope=new-story`): cùng danh sách, mở từ Cài đặt › Soạn thảo. Đầu trang ghi «Chỉ áp cho Truyện tạo sau này»; không có dòng Giữ dữ liệu, vì chưa có Truyện.
 - **Cách viết và gói** là hai lựa chọn đầu trang; gói chỉ thêm công cụ. Mục tác giả tự chỉnh có dấu chấm, giữ nguyên khi đổi cách viết.
 - Quan hệ phụ thuộc lấy từ danh mục `danh_muc_ma.toml`, chép vào `sample.ts` kèm chú thích dòng nguồn; không đặt mã mới. `?focus=<mô-đun>` mở đúng dòng.
 - Cấu hình đổi khi đang xem trước: dải báo và «Tải lại», nút Áp mờ (`?case=stale`).
@@ -65,6 +66,7 @@ Tác giả mở Bộ công cụ của «Mùa gió chướng», chọn cách vi�
 - [ ] Ca ở Mục tiêu.
 - [ ] Bật Quan hệ khi Wiki tắt: xem trước có hai dòng Bật.
 - [ ] Đổi cách viết: mục tự chỉnh giữ nguyên, có nút Đặt lại riêng.
+- [ ] Mặc định cho Truyện mới: đổi rồi áp, các Truyện mẫu đang có không đổi.
 - [ ] Hoàn tác sau khi áp ba thay đổi: cả ba trở lại.
 - [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
 - [ ] Ca đo hình học: trang rộng tối đa 1.000 px; mười mô-đun thấy đủ ở 1440 × 900 khi tinh chỉnh thu gọn; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
@@ -75,6 +77,6 @@ Tác giả mở Bộ công cụ của «Mùa gió chướng», chọn cách vi�
 
 ## Không làm
 
-Bộ của tôi; mức kiểm tra; mặc định cho Truyện mới; gợi ý trong lúc viết. Nối lệnh thật (phiếu nối dây, dự kiến; hoàn tác một lượt đổi mức còn chờ chốt).
+Bộ của tôi; mức kiểm tra; gợi ý trong lúc viết. Nối lệnh thật (phiếu nối dây, dự kiến; hoàn tác một lượt đổi mức còn chờ chốt).
 
 ## Bàn giao
