@@ -790,9 +790,9 @@ Quan hệ giữa các hồ sơ Wiki: gia đình, vai vế, cấp bậc, cây k�
 
 | Mã | Chức năng | Mức |
 |---|---|---|
-| WIKI-11 | Quan hệ trực tiếp giữa hồ sơ, thái độ hai nửa cạnh, cây gia đình và xưng hô tự tính, thang cấp bậc lớn, cây nằm trong của nơi chốn | Cơ bản |
+| WIKI-11 | Quan hệ trực tiếp giữa hồ sơ, thái độ hai nửa cạnh, cây gia đình và xưng hô tự tính, cây nằm trong của nơi chốn (thang bậc ở WIKI-13, theo công tắc `wiki.stat`) | Cơ bản |
 | WIKI-12 | Quan hệ theo góc nhìn và lớp “ai biết”, vòng P2, xem tổng thể, sư môn, quyền hạn và cây chỉ huy suy ra, cam kết, mục tiêu, phần suy ra kèm lý do, gợi ý | Nâng cao |
-| WIKI-13 | Nhiều hệ cấp bậc độc lập, bậc con, tên gọi theo bối cảnh, luật nối hai hệ; cây kỹ năng có nhánh và điều kiện học | Cơ bản cho thang bậc lớn và cây tổng, Nâng cao cho phần còn lại |
+| WIKI-13 | Nhiều hệ cấp bậc độc lập, bậc con, tên gọi theo bối cảnh, luật nối hai hệ; cây kỹ năng có nhánh và điều kiện học | Cơ bản cho thang bậc lớn, nhiều hệ độc lập, so trong cùng hệ và cây tổng; Nâng cao cho bậc con, tên gọi theo bối cảnh, luật nối hai hệ và xem từng nhánh (sửa 23/12, theo A10) |
 | WIKI-14 | Nơi chốn là hồ sơ Wiki: nằm trong, giáp, đặt tại, đang ở; cai quản lan xuống, đường đi và kiểm tra di chuyển giữa các cảnh | Cơ bản cho cây nằm trong, Nâng cao cho cai quản và đường đi. Bản đồ để sau |
 | QH-01 | Gỡ một quan hệ: hiện cả hai chiều trước khi gỡ; xóa loại quan hệ chuyển hoặc gỡ các cặp, khôi phục được ([đặc tả 02/12 §6](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#ca-du-lieu)) | Cơ bản |
 | QH-02 | Bảng giáp ranh trên hồ sơ nơi chốn (vùng, hướng, ngăn cách, trung tâm) làm dữ liệu cho bản đồ; trình vẽ bản đồ là phần mở rộng | Nâng cao |
@@ -952,7 +952,7 @@ Một truyện có nhiều lịch, mỗi lịch một làn trên cùng trục th
 - Cuối trống thì lấy đầu cảnh tiếp theo theo thứ tự kể, tính lúc đọc (không ghi vào `end_world_min`), nên dời cảnh thì cuối suy ra đổi theo. Nếu cảnh sau chưa gắn, sớm hơn (hồi tưởng) hoặc cách xa hơn ngưỡng tác giả đặt, cuối vẫn trống và cảnh vào **Việc cần làm** (hiện ở Truyện › Cần xử lý và cột công cụ).
 - Timeline theo thời gian thế giới dùng số thứ tự kể trên chấm. Một khoảng đã kể được kể lại thì các cảnh đó tạo mạch mới ở làn trên.
 - Sự kiện lặp = nhịp + vị trí trong nhịp + lịch. Sinh nhật, ngày giỗ tự có từ Wiki; lễ hội gắn khu vực. Khi nơi gắn đổi lịch, tác giả chọn giữ ngày thật hay giữ con số.
-- **Thời gian đặc biệt** dùng cùng mô hình: thời gian chạy khác là tốc độ của khu vực, đơn vị đếm khác là “1” của lịch, trùng sinh là mạch **Dòng thời gian mới** (Wiki tách dòng cũ, nhân vật có tuổi thân xác và tuổi đã trải). Mã `cal_world_lines.line_kind` (TL 18/12): `main` là dòng chính; `auto` là mạch tự tạo khi một khoảng đã kể được kể lại; `new` là dòng tác giả tự mở; `rebirth` là trùng sinh, nhãn «Dòng thời gian mới». Mỗi ngữ cảnh có đúng một dòng `main`; `line_id` trống ở M7 và ở giờ của cảnh nghĩa là dòng chính đó (TL 21/12).
+- **Thời gian đặc biệt** dùng cùng mô hình: thời gian chạy khác là tốc độ của khu vực, đơn vị đếm khác là “1” của lịch, trùng sinh là mạch **Dòng thời gian mới** (Wiki tách dòng cũ, nhân vật có tuổi thân xác và tuổi đã trải). Mã `cal_world_lines.line_kind` (TL 18/12): `main` là dòng chính; `auto` là mạch tự tạo khi một khoảng đã kể được kể lại; `new` là dòng tác giả tự mở; `rebirth` là trùng sinh, nhãn «Dòng thời gian mới». Mỗi ngữ cảnh dùng Lịch có đúng một dòng `main` (P-M46 mới tạo cho ngữ cảnh chính của Truyện); `line_id` trống ở M7 và ở giờ của cảnh nghĩa là dòng chính đó (TL 21/12).
 
 Chi tiết và lược đồ theo [đặc tả 30/11 §2–3](../phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a16).
 

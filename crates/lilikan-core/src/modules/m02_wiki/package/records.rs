@@ -50,7 +50,7 @@ impl Record {
                         return Err(unreadable("Missing extended Wiki profile field"));
                     }
                     let mut details: Details = decode(value)?;
-                    details.validate(&profile.profile_type)?;
+                    details.validate(profile.profile_type.as_deref())?;
                     details.sort();
                     profile.details = Some(details);
                 }
@@ -87,7 +87,8 @@ pub(super) struct Profile {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub owner_scope_kind: Option<ScopeKind>,
     pub title: String,
-    pub profile_type: String,
+    /// Trống khi và chỉ khi hồ sơ không có nhãn nào.
+    pub profile_type: Option<String>,
     pub created_utc_ms: UtcMs,
     pub updated_utc_ms: UtcMs,
     #[serde(skip_deserializing, flatten)]
@@ -128,14 +129,22 @@ impl Details {
         self.redirects.sort_by_key(|item| item.from_profile_id);
     }
 
-    fn validate(&self, primary_type: &str) -> Result<(), AppError> {
+    /// Không nhãn chính thì danh sách phải rỗng; có nhãn chính thì danh sách phải chứa nó.
+    pub(super) fn matches_primary_type(&self, primary_type: Option<&str>) -> bool {
+        match primary_type {
+            Some(primary) => self.types.iter().any(|kind| kind == primary),
+            None => self.types.is_empty(),
+        }
+    }
+
+    fn validate(&self, primary_type: Option<&str>) -> Result<(), AppError> {
         unique(self.types.iter())?;
         unique(self.names.iter().map(|item| item.name_id))?;
         unique(self.sections.iter().map(|item| &item.section_code))?;
         unique(self.attributes.iter().map(|item| item.attribute_id))?;
         unique(self.tags.iter().map(|item| &item.name))?;
         unique(self.redirects.iter().map(|item| item.from_profile_id))?;
-        if !self.types.iter().any(|kind| kind == primary_type)
+        if !self.matches_primary_type(primary_type)
             || self.names.iter().any(|name| {
                 !matches!(
                     name.name_role.as_str(),

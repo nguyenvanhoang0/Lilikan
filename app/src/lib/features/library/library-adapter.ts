@@ -3,12 +3,14 @@
 // dựng từ cùng `WritingCommands`, nên cùng kiểu và cùng cách đổi trang Kệ sang `offset`/`limit`.
 import type { WritingCommands } from "../../bridge/commands";
 import type { Chapter } from "../../types/gen/Chapter";
+import type { ChapterId } from "../../types/gen/ChapterId";
 import type { ContextId } from "../../types/gen/ContextId";
 import type { LibChapterCreateRes } from "../../types/gen/LibChapterCreateRes";
 import type { LibStoryGetRes } from "../../types/gen/LibStoryGetRes";
 import type { OpId } from "../../types/gen/OpId";
 import type { Story } from "../../types/gen/Story";
 import type { StoryId } from "../../types/gen/StoryId";
+import type { Volume } from "../../types/gen/Volume";
 import type { VolumeId } from "../../types/gen/VolumeId";
 
 // Giá trị mặc định của `lib.page_size` trong danh_muc_ma.toml; lõi dùng cùng giá trị khi `limit` trống.
@@ -49,6 +51,20 @@ export interface LibraryAdapter {
   // Mutation: gửi lại cùng `op_id` khi lượt trước chưa có kết quả (MHT-06) trả lại cùng Truyện, Chương.
   createStory(opId: OpId): Promise<StoryId>;
   createChapter(chapter: NewChapter): Promise<LibChapterCreateRes>;
+  // Đổi tên trả bản ghi sau khi ghi: tên lõi giữ có thể khác chữ đã gõ (bỏ khoảng trắng hai đầu).
+  renameStory(opId: OpId, storyId: StoryId, title: string): Promise<Story>;
+  renameVolume(
+    opId: OpId,
+    storyId: StoryId,
+    volumeId: VolumeId,
+    title: string,
+  ): Promise<Volume>;
+  renameChapter(
+    opId: OpId,
+    storyId: StoryId,
+    chapterId: ChapterId,
+    title: string,
+  ): Promise<Chapter>;
 }
 
 export function libraryAdapter(
@@ -59,6 +75,9 @@ export function libraryAdapter(
     | "libChapterList"
     | "libStoryCreate"
     | "libChapterCreate"
+    | "libStoryUpdate"
+    | "libVolumeUpdate"
+    | "libChapterUpdate"
   >,
 ): LibraryAdapter {
   return {
@@ -86,5 +105,11 @@ export function libraryAdapter(
       return (await commands.libStoryCreate({ op_id: opId })).story_id;
     },
     createChapter: (chapter) => commands.libChapterCreate(chapter),
+    renameStory: (op_id, story_id, title) =>
+      commands.libStoryUpdate({ op_id, story_id, title }),
+    renameVolume: (op_id, story_id, volume_id, title) =>
+      commands.libVolumeUpdate({ op_id, story_id, volume_id, title }),
+    renameChapter: (op_id, story_id, chapter_id, title) =>
+      commands.libChapterUpdate({ op_id, story_id, chapter_id, title }),
   };
 }

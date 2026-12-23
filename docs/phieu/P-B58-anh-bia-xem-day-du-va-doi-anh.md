@@ -5,23 +5,23 @@
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25: bấm ảnh bìa để xem ảnh đầy đủ và có nút đổi ảnh, lấy trong thư viện ảnh hoặc trong máy. A21 vẽ bấm bìa là mở thẳng hộp đổi; phiếu này theo lời chốt mới, giữ hộp F26 cho bước đổi. Sửa 22/12 (TL) theo mô phỏng #590, chốt trên PR đó 20:25: hình dạng lệnh ảnh ở adapter, gửi lại không mở lại hộp chọn, khung xem riêng, câu lỗi quá trần, focus sau Lưu và Bỏ.
 
 - **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #590 đã duyệt 22/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A50](P-A50-kho-anh-nhap-liet-ke-doc.md), [P-B57](P-B57-doi-ten-tai-cho.md) (cùng trang Truyện, trang Quyển; đăng ký `lib_story_update`, `lib_volume_update`) ([P-A49](P-A49-doi-ten-va-dat-bia-truyen-quyen-chuong.md) đã gộp 22/12 #554); **Mở khóa** —
+- **Cần có trước** [P-A50](P-A50-kho-anh-nhap-liet-ke-doc.md) ([P-A49](P-A49-doi-ten-va-dat-bia-truyen-quyen-chuong.md) đã gộp 22/12 #554; [P-B57](P-B57-doi-ten-tai-cho.md) đã gộp 23/12 #600, đã đăng ký `lib_story_update`, `lib_volume_update`); **Mở khóa** —
 
 ## Mục lục đọc
 
-**9 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B58`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B58`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/library/StoryPage.svelte` | dòng 160–330 | 160–330 | 333 |
+| 1 | `app/src/lib/features/library/StoryPage.svelte` | dòng 160–330 | 160–330 | 407 |
 | 2 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | Ảnh bìa · Quyển 2 | 60–67 | 83 |
 | 3 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | dòng 140–160 | 140–160 | 143 |
 | 4 | `app/src/lib/ui/overlay/Dialog.svelte` | toàn tệp | 1–245 | 679 |
 | 5 | `src-tauri/src/state.rs` | dòng 58–125 | 58–125 | 242 |
 | 6 | `src-tauri/src/import_export.rs` | dòng 196–224 | 196–224 | 81 |
 | 7 | `src-tauri/src/import_export.rs` | dòng 329–339 | 329–339 | 50 |
-| 8 | `app/src/lib/features/library/VolumePage.svelte` | dòng 36–100 | 36–100 | 163 |
-| 9 | `app/src/lib/features/library/StoryPage.svelte` | dòng 530–620 | 530–620 | 257 |
+| 8 | `app/src/lib/features/library/VolumePage.svelte` | dòng 36–100 | 36–100 | 178 |
+| 9 | `app/src/lib/features/library/StoryPage.svelte` | dòng 530–620 | 530–620 | 204 |
 
 ## Mục tiêu
 

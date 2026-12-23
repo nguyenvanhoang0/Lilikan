@@ -1,0 +1,464 @@
+<!--
+  Dải tab soạn thảo: tab, ＋, nút gom tab thừa, menu Bố cục và ⋯ (phiếu P-B63; A0 `.tabsx`, L3 mục 6).
+  Không dùng `Tabs.svelte`: thành phần đó dựng lại nội dung khi đổi tab, làm mất lịch sử hoàn tác.
+-->
+<script lang="ts">
+  import { tick } from "svelte";
+  import { t } from "../../i18n/translate";
+  import { nextIndex } from "../../ui/basic/roving";
+  import ContextMenu from "../../ui/overlay/ContextMenu.svelte";
+  import { isComposing } from "../../ui/overlay/keyboard";
+  import type { MenuItem } from "../../ui/overlay/menu";
+  import MenuButton from "../../ui/overlay/MenuButton.svelte";
+  import Picker from "../../ui/overlay/Picker.svelte";
+  import { splitLabel, visibleTabs } from "./labels";
+  import { LAYOUT_IDS, type LayoutId } from "./layout";
+  import LayoutIcon from "./LayoutIcon.svelte";
+  import { tabHoldsMain, type StudioTab, type Workspace } from "./tabs";
+
+  interface Props {
+    space: Workspace;
+    // Mục của menu ＋.
+    openItems: readonly MenuItem[];
+    tabName: (tab: StudioTab) => string;
+    // `id` của vùng nội dung mà tab điều khiển.
+    panelId: (tabId: string) => string;
+    onopen: (id: string) => void;
+    onactivate: (tabId: string, focusContent: boolean) => void;
+    onclose: (tabId: string) => void;
+    onrename: (tabId: string, name: string) => void;
+    onlayout: (layout: LayoutId) => void;
+    ongap: () => void;
+  }
+
+  let {
+    space,
+    openItems,
+    tabName,
+    panelId,
+    onopen,
+    onactivate,
+    onclose,
+    onrename,
+    onlayout,
+    ongap,
+  }: Props = $props();
+
+  // Tab hẹp nhất còn đọc được phần đầu và phần cuối của tên; hẹp hơn thì gom vào nút ⌄.
+  const TAB_MIN_WIDTH = 120;
+  // Chỗ của nút ＋ trong cùng hàng với các tab.
+  const PLUS_WIDTH = 40;
+  const GAP_ITEM = "line";
+
+  let room = $state(0);
+  let list = $state<HTMLElement>();
+  let renaming = $state<string | null>(null);
+  let draftName = $state("");
+
+  const activeIndex = $derived(
+    space.tabs.findIndex((tab) => tab.id === space.activeId),
+  );
+  const active = $derived(space.tabs[activeIndex]);
+  const shown = $derived(
+    visibleTabs(
+      space.tabs.length,
+      activeIndex,
+      Math.floor((room - PLUS_WIDTH) / TAB_MIN_WIDTH),
+    ).flatMap((index) => space.tabs[index] ?? []),
+  );
+  const rest = $derived(space.tabs.filter((tab) => !shown.includes(tab)));
+
+  const layoutItems = $derived<readonly MenuItem[]>([
+    ...LAYOUT_IDS.map((layout, index): MenuItem => ({
+      id: layout,
+      label: t(`studio_tabs.layout.${layout}`),
+      radio: true,
+      checked: active?.layout === layout,
+      heading: index === 0 ? t("studio_tabs.layout.heading") : undefined,
+    })),
+    {
+      id: GAP_ITEM,
+      label: t("studio_tabs.layout.line"),
+      checked: space.frameGap === "line",
+      heading: t("studio_tabs.layout.gap_heading"),
+    },
+  ]);
+
+  const tabItems: readonly MenuItem[] = [
+    { id: "rename", label: t("studio_tabs.tab.rename") },
+    {
+      id: "close",
+      label: t("studio_tabs.tab.close"),
+      shortcut: t("studio_tabs.key.close_tab"),
+    },
+  ];
+
+  const holdsEdit = (tab: StudioTab) =>
+    tab.frames.some((frame) => frame.id === space.editFrameId);
+
+  // Chú giải và tên truy cập: tên đủ, kèm vai trò mà ★ và chấm chỉ báo bằng hình.
+  function describe(tab: StudioTab): string {
+    let name = tabName(tab);
+    if (tabHoldsMain(tab)) name = t("studio_tabs.tab.main", { name });
+    if (holdsEdit(tab)) name = t("studio_tabs.tab.edit", { name });
+    return name;
+  }
+
+  function focusTab(tabId: string): void {
+    void tick().then(() =>
+      list?.querySelector<HTMLElement>(`[data-tab="${tabId}"] .pick`)?.focus(),
+    );
+  }
+
+  function startRename(tab: StudioTab): void {
+    renaming = tab.id;
+    draftName = tabName(tab);
+    void tick().then(() => {
+      const input = list?.querySelector("input");
+      input?.focus();
+      input?.select();
+    });
+  }
+
+  // `renaming` xóa trước khi ghi, nên blur do ô nhập biến mất không chốt lần thứ hai.
+  function endRename(commit: boolean): void {
+    const tabId = renaming;
+    if (tabId === null) return;
+    renaming = null;
+    const tab = space.tabs.find((item) => item.id === tabId);
+    // Không sửa gì thì không lưu tên riêng, để tab vẫn theo tên tài liệu.
+    if (commit && tab && draftName.trim() !== tabName(tab)) {
+      onrename(tabId, draftName);
+    }
+  }
+
+  function onRenameKeydown(event: KeyboardEvent): void {
+    if (isComposing(event)) return;
+    if (event.key !== "Enter" && event.key !== "Escape") return;
+    event.preventDefault();
+    event.stopPropagation();
+    const tabId = renaming;
+    endRename(event.key === "Enter");
+    if (tabId !== null) focusTab(tabId);
+  }
+
+  function onTabKeydown(event: KeyboardEvent, tab: StudioTab): void {
+    if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey)
+      return;
+    const index = space.tabs.indexOf(tab);
+    const next = nextIndex(event.key, index, space.tabs.length, "horizontal");
+    const target = next === null ? undefined : space.tabs[next];
+    if (!target) return;
+    event.preventDefault();
+    onactivate(target.id, false);
+    focusTab(target.id);
+  }
+
+  function onTabMenu(id: string, tab: StudioTab | undefined): void {
+    if (!tab) return;
+    if (id === "close") {
+      onclose(tab.id);
+      return;
+    }
+    onactivate(tab.id, false);
+    startRename(tab);
+  }
+
+  function onContextMenu(id: string, origin: Element): void {
+    const tabId = origin.closest<HTMLElement>("[data-tab]")?.dataset.tab;
+    onTabMenu(
+      id,
+      space.tabs.find((tab) => tab.id === tabId),
+    );
+  }
+</script>
+
+<div class="strip" data-tab-strip>
+  <div class="lead" bind:clientWidth={room}>
+    <div
+      class="tabs"
+      role="tablist"
+      aria-label={t("studio_tabs.strip.label")}
+      bind:this={list}
+    >
+      {#each shown as tab (tab.id)}
+        {@const selected = tab.id === space.activeId}
+        {@const name = tabName(tab)}
+        {@const [head, tail] = splitLabel(name)}
+        <div class="tab" class:selected data-tab={tab.id} role="presentation">
+          {#if renaming === tab.id}
+            <input
+              bind:value={draftName}
+              aria-label={t("studio_tabs.tab.rename_input")}
+              onkeydown={onRenameKeydown}
+              onblur={() => endRename(true)}
+            />
+          {:else}
+            <button
+              type="button"
+              class="pick"
+              role="tab"
+              aria-selected={selected}
+              aria-controls={panelId(tab.id)}
+              aria-label={describe(tab)}
+              title={describe(tab)}
+              tabindex={selected ? 0 : -1}
+              onclick={() => onactivate(tab.id, false)}
+              ondblclick={() => startRename(tab)}
+              onkeydown={(event) => onTabKeydown(event, tab)}
+            >
+              {#if tabHoldsMain(tab)}
+                <span class="star" aria-hidden="true">★</span>
+              {/if}
+              {#if tab.viewId !== null}
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3v18M8 7h8M8 12h8M8 17h8" />
+                </svg>
+              {/if}
+              <span class="name">
+                <span class="head">{head}</span>{#if tail}<span class="tail">
+                    {tail}
+                  </span>{/if}
+              </span>
+              {#if holdsEdit(tab)}
+                <span class="dot" aria-hidden="true"></span>
+              {/if}
+            </button>
+          {/if}
+          <button
+            type="button"
+            class="close"
+            tabindex="-1"
+            aria-label={t("studio_tabs.tab.close_named", { tab: name })}
+            title={t("studio_tabs.tab.close_named", { tab: name })}
+            onclick={() => onclose(tab.id)}
+          >
+            ×
+          </button>
+        </div>
+      {/each}
+    </div>
+    <span class="plain">
+      <MenuButton
+        items={openItems}
+        label={t("studio_tabs.menu.open")}
+        onselect={onopen}
+      >
+        ＋
+      </MenuButton>
+    </span>
+  </div>
+
+  <div class="tools">
+    {#if rest.length > 0}
+      <Picker
+        compact
+        label={t("studio_tabs.strip.more", { count: rest.length })}
+        unit={t("studio_tabs.strip.unit")}
+        value=""
+        groups={[
+          {
+            title: t("studio_tabs.strip.label"),
+            options: rest.map((tab) => ({
+              value: tab.id,
+              label: describe(tab),
+            })),
+          },
+        ]}
+        onchange={(tabId: string) => onactivate(tabId, true)}
+      />
+    {/if}
+    {#if active && active.viewId === null}
+      <MenuButton
+        items={layoutItems}
+        label={t("studio_tabs.layout.menu", {
+          layout: t(`studio_tabs.layout.${active.layout}`),
+        })}
+        onselect={(id: string) => {
+          const layout = LAYOUT_IDS.find((item) => item === id);
+          if (layout) onlayout(layout);
+          else ongap();
+        }}
+      >
+        <LayoutIcon layout={active.layout} />
+        <span aria-hidden="true">▾</span>
+      </MenuButton>
+    {/if}
+    <span class="plain">
+      <MenuButton
+        items={tabItems}
+        label={t("studio_tabs.tab.menu")}
+        onselect={(id: string) => onTabMenu(id, active)}
+      >
+        ⋯
+      </MenuButton>
+    </span>
+  </div>
+</div>
+
+<ContextMenu
+  target={list}
+  items={tabItems}
+  label={t("studio_tabs.tab.menu")}
+  onselect={onContextMenu}
+/>
+
+<style>
+  .strip {
+    flex: 0 0 var(--strip-height);
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-2);
+    box-sizing: border-box;
+    padding: 0 var(--space-3);
+    border-bottom: var(--border-width) solid var(--color-line);
+    background: var(--color-chrome);
+    color: var(--color-text);
+    font-family: var(--font-ui);
+  }
+
+  .lead {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    min-width: 0;
+  }
+
+  .tabs {
+    display: flex;
+    align-items: flex-end;
+    gap: calc(var(--space-1) / 2);
+    min-width: 0;
+  }
+
+  .tab {
+    flex: 0 1 auto;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 220px;
+    margin-bottom: calc(-1 * var(--border-width));
+    border: var(--border-width) solid transparent;
+    border-bottom: 0;
+    border-radius: var(--radius-control) var(--radius-control) 0 0;
+  }
+
+  .tab.selected {
+    border-color: var(--color-line);
+    background: var(--color-paper);
+  }
+
+  .pick {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    height: var(--tab-height);
+    padding: 0 var(--space-1) 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--font-size-secondary);
+    cursor: pointer;
+  }
+
+  .name {
+    display: flex;
+    min-width: 0;
+    white-space: pre;
+  }
+
+  .head {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tail {
+    flex: none;
+  }
+
+  .star {
+    color: var(--color-warm);
+  }
+
+  .dot {
+    flex: none;
+    width: var(--dot-size);
+    height: var(--dot-size);
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+
+  svg {
+    flex: none;
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: var(--compact-control);
+    margin: var(--space-1);
+    padding: 0 var(--space-2);
+    box-sizing: border-box;
+    border: var(--border-width) solid var(--color-accent);
+    border-radius: var(--radius-control);
+    background: var(--color-paper);
+    color: inherit;
+    font: inherit;
+    font-size: var(--font-size-secondary);
+  }
+
+  .close {
+    flex: none;
+    width: var(--space-5);
+    height: var(--space-5);
+    margin-right: var(--space-1);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-text-muted);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .close:hover {
+    background: var(--color-selected);
+    color: var(--color-text);
+  }
+
+  button:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+
+  .tools {
+    flex: none;
+    display: flex;
+    align-items: center;
+    align-self: center;
+    gap: var(--space-2);
+  }
+
+  .plain {
+    flex: none;
+    align-self: center;
+    margin-left: var(--space-1);
+  }
+
+  .plain :global(.trigger) {
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+  }
+</style>

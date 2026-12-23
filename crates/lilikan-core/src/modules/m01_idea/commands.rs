@@ -1,0 +1,473 @@
+//! Hợp đồng IPC của Ý tưởng. Ca dùng M1 kiểm quyền ghi và xử lý gửi lại.
+use super::{CreateIdea, EditIdea, ListIdeas, ideas, uses};
+use crate::{
+    common::{UtcMs, error::AppError, id::OpId},
+    foundation::n1_vault::{
+        archive::ArchiveOperation,
+        storage::{DbFile, Vault},
+    },
+};
+use serde::{Deserialize, Serialize};
+use std::num::NonZeroU32;
+use ts_rs::TS;
+use uuid::Uuid;
+
+/// Thẻ của một phạm vi.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaTag {
+    /// Định danh.
+    pub id: Uuid,
+    /// Tên thẻ.
+    pub name: String,
+}
+
+impl From<super::Tag> for IdeaTag {
+    fn from(tag: super::Tag) -> Self {
+        Self {
+            id: tag.id,
+            name: tag.name,
+        }
+    }
+}
+/// Chi tiết ý để sửa.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaDetail {
+    /// Định danh.
+    pub id: Uuid,
+    /// Phạm vi Thư viện hoặc Truyện.
+    pub scope_id: Uuid,
+    /// Tiêu đề lưu trong kho.
+    pub title: String,
+    /// Nội dung ý.
+    pub body: String,
+    /// Mốc nội dung, có thể thiếu với ý cũ không có Doc.
+    pub revision_id: Option<Uuid>,
+    /// Mã vòng đời.
+    pub lifecycle_code: String,
+    /// Chọn trạng thái Lưu trữ.
+    pub archived: bool,
+}
+
+/// Số đích còn liên kết.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaUseSummary {
+    /// Số đích tham khảo.
+    pub reference: i64,
+    /// Số đích dự kiến.
+    pub planned: i64,
+    /// Số đích đã dùng.
+    pub used: i64,
+}
+
+/// Khóa trang khi nhiều ý trùng thời điểm sửa.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaCursor {
+    /// Thời điểm sửa theo mili giây UTC.
+    pub updated_utc_ms: UtcMs,
+    /// Định danh.
+    pub id: Uuid,
+}
+
+/// Nguồn ý trong danh sách.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "snake_case")]
+pub enum IdeaSource {
+    /// Thuộc phạm vi.
+    Owned,
+    /// Được dùng chung.
+    Shared,
+}
+/// Một dòng danh sách.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaSummary {
+    /// Định danh.
+    pub id: Uuid,
+    /// Tên hiển thị trong danh sách.
+    pub display_title: String,
+    /// Nguồn trong phạm vi đang đọc.
+    pub source: IdeaSource,
+    /// Thời điểm sửa theo mili giây UTC.
+    pub updated_utc_ms: UtcMs,
+}
+
+/// Yêu cầu ghi nhanh ý tưởng.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaCreateReq {
+    /// ID lượt ghi.
+    pub op_id: OpId,
+    /// Phạm vi Thư viện hoặc Truyện.
+    pub scope_id: Uuid,
+    /// Tiêu đề lưu trong kho.
+    #[ts(optional)]
+    pub title: Option<String>,
+    /// Nội dung ý.
+    pub body: String,
+}
+
+/// Kết quả ghi nhanh ý tưởng.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaCreateRes {
+    /// ID ý tưởng.
+    pub idea_id: Uuid,
+}
+
+/// Ghi nhanh ý tưởng. Giữ nguyên lỗi từ M1.
+pub fn idea_create(
+    vault: &Vault,
+    req: IdeaCreateReq,
+    now: UtcMs,
+) -> Result<IdeaCreateRes, AppError> {
+    let idea_id = super::create_idea(
+        vault,
+        CreateIdea {
+            op_id: req.op_id,
+            scope_id: req.scope_id,
+            title: req.title.as_deref(),
+            body: &req.body,
+        },
+        now,
+    )?;
+    Ok(IdeaCreateRes { idea_id })
+}
+
+/// Yêu cầu sửa ý theo mốc và tiêu đề đã đọc.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaUpdateReq {
+    /// ID lượt ghi.
+    pub op_id: OpId,
+    /// ID ý tưởng.
+    pub idea_id: Uuid,
+    /// Mốc nội dung đã đọc.
+    pub expected_rev: Uuid,
+    /// Tiêu đề đã đọc, giữ nguyên khoảng trắng.
+    pub expected_title: String,
+    /// Tiêu đề lưu trong kho.
+    #[ts(optional)]
+    pub title: Option<String>,
+    /// Nội dung ý.
+    pub body: String,
+}
+
+/// Kết quả sửa ý theo mốc và tiêu đề đã đọc.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaUpdateRes {
+    /// Mốc nội dung, có thể thiếu với ý cũ không có Doc.
+    pub revision_id: Uuid,
+}
+
+/// Sửa ý theo mốc và tiêu đề đã đọc. Giữ nguyên lỗi từ M1.
+pub fn idea_update(
+    vault: &Vault,
+    req: IdeaUpdateReq,
+    now: UtcMs,
+) -> Result<IdeaUpdateRes, AppError> {
+    let revision_id = super::edit_idea(
+        vault,
+        EditIdea {
+            op_id: req.op_id,
+            id: req.idea_id,
+            expected_rev: req.expected_rev,
+            expected_title: &req.expected_title,
+            title: req.title.as_deref(),
+            body: &req.body,
+        },
+        now,
+    )?;
+    Ok(IdeaUpdateRes { revision_id })
+}
+
+/// Yêu cầu đọc ý, thẻ và lượt dùng trong cùng một lượt đọc.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaGetReq {
+    /// ID ý tưởng.
+    pub idea_id: Uuid,
+}
+
+/// Kết quả đọc ý, thẻ và lượt dùng trong cùng một lượt đọc.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaGetRes {
+    /// Ý và nội dung đã lưu.
+    pub idea: IdeaDetail,
+    /// Danh sách thẻ.
+    pub tags: Vec<IdeaTag>,
+    /// Số đích theo cách dùng.
+    pub use_summary: IdeaUseSummary,
+}
+
+/// Đọc ý, thẻ và lượt dùng trong cùng một lượt đọc. Giữ nguyên lỗi từ M1.
+pub fn idea_get(vault: &Vault, req: IdeaGetReq) -> Result<IdeaGetRes, AppError> {
+    vault.read(DbFile::Workspace, |conn| {
+        let idea = ideas::read_record(conn, req.idea_id)?;
+        let counts = uses::summarize_on(conn, req.idea_id)?;
+        Ok(IdeaGetRes {
+            idea: IdeaDetail {
+                id: idea.id,
+                scope_id: idea.scope_id,
+                title: idea.title,
+                body: idea.body,
+                revision_id: idea.revision_id,
+                lifecycle_code: idea.lifecycle_code,
+                archived: idea.archived,
+            },
+            tags: idea.tags.into_iter().map(Into::into).collect(),
+            use_summary: IdeaUseSummary {
+                reference: counts.reference,
+                planned: counts.planned,
+                used: counts.used,
+            },
+        })
+    })
+}
+
+/// Yêu cầu liệt kê hoặc tìm ý.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaListReq {
+    /// Phạm vi Thư viện hoặc Truyện.
+    pub scope_id: Uuid,
+    /// ID thẻ.
+    #[ts(optional)]
+    pub tag_id: Option<Uuid>,
+    /// Chọn trạng thái Lưu trữ.
+    pub archived: bool,
+    /// Khóa cuối trang trước.
+    #[ts(optional)]
+    pub cursor: Option<IdeaCursor>,
+    /// Số dòng tối đa, phải dương.
+    pub limit: u32,
+    /// Chữ tìm, bỏ trống để liệt kê.
+    #[ts(optional)]
+    pub text: Option<String>,
+}
+
+/// Kết quả liệt kê hoặc tìm ý.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaListRes {
+    /// Trang kết quả.
+    pub items: Vec<IdeaSummary>,
+}
+
+/// Liệt kê hoặc tìm ý. Giữ nguyên lỗi từ M1.
+pub fn idea_list(vault: &Vault, req: IdeaListReq) -> Result<IdeaListRes, AppError> {
+    let page = ListIdeas {
+        scope_id: req.scope_id,
+        tag_id: req.tag_id,
+        archived: req.archived,
+        cursor: req.cursor.map(|c| super::IdeaCursor {
+            id: c.id,
+            updated_utc_ms: c.updated_utc_ms,
+        }),
+        limit: NonZeroU32::new(req.limit).ok_or_else(|| super::invalid("limit", "invalid"))?,
+    };
+    let rows = match req.text.as_deref() {
+        None | Some("") => super::list_ideas(vault, page)?,
+        Some(text) => super::search_ideas(vault, page, text)?,
+    };
+    let items = rows
+        .into_iter()
+        .map(|row| IdeaSummary {
+            id: row.id,
+            display_title: row.display_title,
+            source: match row.source {
+                super::IdeaSource::Owned => IdeaSource::Owned,
+                super::IdeaSource::Shared => IdeaSource::Shared,
+            },
+            updated_utc_ms: row.updated_utc_ms,
+        })
+        .collect();
+    Ok(IdeaListRes { items })
+}
+
+/// Yêu cầu đổi vòng đời ý.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaLifecycleSetReq {
+    /// ID lượt ghi.
+    pub op_id: OpId,
+    /// ID ý tưởng.
+    pub idea_id: Uuid,
+    /// Mã vòng đời.
+    pub lifecycle_code: String,
+}
+
+/// Kết quả đổi vòng đời ý.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaLifecycleSetRes {}
+
+/// Đổi vòng đời ý. Giữ nguyên lỗi từ M1.
+pub fn idea_lifecycle_set(
+    vault: &Vault,
+    req: IdeaLifecycleSetReq,
+    now: UtcMs,
+) -> Result<IdeaLifecycleSetRes, AppError> {
+    super::set_idea_lifecycle(vault, req.op_id, req.idea_id, &req.lifecycle_code, now)?;
+    Ok(IdeaLifecycleSetRes {})
+}
+
+/// Yêu cầu lưu trữ ý.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaArchiveReq {
+    /// ID lượt ghi.
+    pub op_id: OpId,
+    /// ID ý tưởng.
+    pub idea_id: Uuid,
+    /// Lý do thao tác.
+    #[ts(optional)]
+    pub reason: Option<String>,
+}
+
+/// Kết quả lưu trữ ý.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaArchiveRes {}
+
+/// Lưu trữ ý. Giữ nguyên lỗi từ M1.
+pub fn idea_archive(
+    vault: &Vault,
+    req: IdeaArchiveReq,
+    now: UtcMs,
+) -> Result<IdeaArchiveRes, AppError> {
+    super::archive_idea(
+        vault,
+        &ArchiveOperation {
+            op_id: req.op_id,
+            root_object_id: req.idea_id,
+            reason: req.reason.as_deref(),
+            now,
+        },
+    )?;
+    Ok(IdeaArchiveRes {})
+}
+
+/// Yêu cầu khôi phục ý.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaRestoreReq {
+    /// ID lượt ghi.
+    pub op_id: OpId,
+    /// ID ý tưởng.
+    pub idea_id: Uuid,
+    /// Lý do thao tác.
+    #[ts(optional)]
+    pub reason: Option<String>,
+}
+
+/// Kết quả khôi phục ý.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaRestoreRes {}
+
+/// Khôi phục ý. Giữ nguyên lỗi từ M1.
+pub fn idea_restore(
+    vault: &Vault,
+    req: IdeaRestoreReq,
+    now: UtcMs,
+) -> Result<IdeaRestoreRes, AppError> {
+    super::restore_idea(
+        vault,
+        &ArchiveOperation {
+            op_id: req.op_id,
+            root_object_id: req.idea_id,
+            reason: req.reason.as_deref(),
+            now,
+        },
+    )?;
+    Ok(IdeaRestoreRes {})
+}
+
+/// Yêu cầu liệt kê thẻ.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaTagListReq {
+    /// Phạm vi Thư viện hoặc Truyện.
+    pub scope_id: Uuid,
+}
+
+/// Kết quả liệt kê thẻ.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaTagListRes {
+    /// Danh sách thẻ.
+    pub tags: Vec<IdeaTag>,
+}
+
+/// Liệt kê thẻ. Giữ nguyên lỗi từ M1.
+pub fn idea_tag_list(vault: &Vault, req: IdeaTagListReq) -> Result<IdeaTagListRes, AppError> {
+    Ok(IdeaTagListRes {
+        tags: super::list_tags(vault, req.scope_id)?
+            .into_iter()
+            .map(Into::into)
+            .collect(),
+    })
+}
+
+/// Yêu cầu tạo thẻ.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaTagCreateReq {
+    /// ID lượt ghi.
+    pub op_id: OpId,
+    /// Phạm vi Thư viện hoặc Truyện.
+    pub scope_id: Uuid,
+    /// Tên thẻ.
+    pub name: String,
+}
+
+/// Kết quả tạo thẻ.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaTagCreateRes {
+    /// Thẻ vừa tạo hoặc đã có.
+    pub tag: IdeaTag,
+}
+
+/// Tạo thẻ. Giữ nguyên lỗi từ M1.
+pub fn idea_tag_create(vault: &Vault, req: IdeaTagCreateReq) -> Result<IdeaTagCreateRes, AppError> {
+    Ok(IdeaTagCreateRes {
+        tag: super::create_tag(vault, req.op_id, req.scope_id, &req.name)?.into(),
+    })
+}
+
+/// Yêu cầu gắn hoặc gỡ thẻ.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaTagLinkReq {
+    /// ID lượt ghi.
+    pub op_id: OpId,
+    /// ID ý tưởng.
+    pub idea_id: Uuid,
+    /// ID thẻ.
+    pub tag_id: Uuid,
+    /// Bật để gắn, tắt để gỡ.
+    pub linked: bool,
+}
+
+/// Kết quả gắn hoặc gỡ thẻ.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaTagLinkRes {}
+
+/// Gắn hoặc gỡ thẻ. Giữ nguyên lỗi từ M1.
+pub fn idea_tag_link(
+    vault: &Vault,
+    req: IdeaTagLinkReq,
+    now: UtcMs,
+) -> Result<IdeaTagLinkRes, AppError> {
+    super::link_tag(vault, req.op_id, req.idea_id, req.tag_id, req.linked, now)?;
+    Ok(IdeaTagLinkRes {})
+}

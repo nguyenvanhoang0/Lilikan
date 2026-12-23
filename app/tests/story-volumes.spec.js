@@ -275,7 +275,7 @@ for (const [view, number] of [
       .getByRole("button", { name: `+ Chương cuối Quyển ${number}` })
       .click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "Đang viết",
+      "Chương chưa đặt tên",
     );
     await expect(
       page.getByRole("textbox", { name: "Vùng viết" }),

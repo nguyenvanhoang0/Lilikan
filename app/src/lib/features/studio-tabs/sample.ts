@@ -1,0 +1,82 @@
+// Bản mẫu của Soạn thảo nhiều tab (phiếu P-B63); không dùng trong app thật.
+import type { DocContent } from "../../editor/create-editor";
+import type { StudioDoc } from "./sources";
+import { createWorkspace, openFrame, setLayout, setMain } from "./tabs";
+import type { Workspace } from "./tabs";
+
+function paragraphs(prefix: string, lines: readonly string[]): DocContent {
+  return {
+    type: "doc",
+    content: lines.map((text, index) => ({
+      type: "paragraph",
+      attrs: { id: `${prefix}${index + 1}` },
+      content: [{ type: "text", text }],
+    })),
+  };
+}
+
+export const CHAPTER_12: StudioDoc = {
+  docId: "sample-chapter-12",
+  title: "Cầu Bến Gió",
+  label: "Chương 12 · Cầu Bến Gió",
+  kicker: "Mùa gió chướng › Quyển 2",
+  role: "side",
+  lang: "vi",
+  content: paragraphs("c12-", [
+    "Hạnh gấp lá thư lại. Bên kia cầu, đèn chài đã sáng. Ông Sáu không nói gì, chỉ chống sào cho con đò lùi khỏi bến.",
+    "Gió chướng thổi ngược, mặt sông gợn từng lớp như vảy cá.",
+    "«Mai con qua sớm nghe, cô Hạnh.»",
+  ]),
+};
+
+export const CHAPTER_11: StudioDoc = {
+  docId: "sample-chapter-11",
+  title: "Bên kia mùa nước lớn",
+  label: "Chương 11 · Bên kia mùa nước lớn",
+  kicker: "Mùa gió chướng › Quyển 2",
+  role: "side",
+  lang: "vi",
+  content: paragraphs("c11-", [
+    "Nước rút khỏi sân từ hôm rằm, để lại một vệt bùn ngang chân vách.",
+    "Hạnh nhận ra nét chữ nghiêng của cha trên phong thư đã ố.",
+    "Thằng Tư đứng ngoài hiên, hỏi thư của ai. Cô nói không phải của ai hết.",
+  ]),
+};
+
+// Khung thứ ba để xem đủ Ba cột và tab con; cũng là mẫu của vai trò Tài liệu.
+export const NOTES: StudioDoc = {
+  docId: "sample-notes",
+  title: "Ghi chép về Bến Gió",
+  label: "Ghi chép về Bến Gió",
+  kicker: "Mùa gió chướng",
+  role: "doc",
+  lang: "vi",
+  content: paragraphs("note-", [
+    "Kiểm tra con nước trước cảnh ông Sáu chèo đò.",
+    "Thằng Tư chưa biết lá thư.",
+  ]),
+};
+
+export const SAMPLE_DOCS: readonly StudioDoc[] = [
+  CHAPTER_12,
+  CHAPTER_11,
+  NOTES,
+];
+
+// Không gian mở đầu: tab viết Một khung, Chương 12 là bản chính đang sửa.
+export function sampleWorkspace(): Workspace {
+  const { docId, title, label, role } = CHAPTER_12;
+  const space = createWorkspace();
+  const opened = openFrame(space, space.activeId, {
+    docId,
+    title,
+    label,
+    role,
+  });
+  const frame = opened.tabs[0]?.frames[0];
+  return setLayout(
+    frame ? setMain(opened, frame.id) : opened,
+    opened.activeId,
+    "one",
+  );
+}
