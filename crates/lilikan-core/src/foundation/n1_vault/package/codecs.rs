@@ -40,6 +40,15 @@ pub struct ModuleRecords {
 
 /// Codec do phần sở hữu dữ liệu cung cấp, kể cả khi tính năng đang tắt.
 pub trait PackageCodec: Send + Sync {
+    /// Đường chứa (rỗng cho gốc), tên trường neo, lần gắn và Doc trong cùng phần tử.
+    /// Bộ thiếu hoặc trái nguồn làm gói bị từ chối với `io.unreadable`.
+    fn anchor_bindings(
+        &self,
+        _record: &Value,
+    ) -> &'static [(&'static str, &'static str, &'static str, &'static str)] {
+        &[]
+    }
+
     /// Tên thư mục trao đổi, dùng chữ thường ASCII, số hoặc dấu gạch dưới.
     fn name(&self) -> &str;
 
@@ -108,12 +117,34 @@ pub struct ExternalObject {
 
 /// Codec nạp lại do phần sở hữu cung cấp. Dùng chung giao dịch dựng kho.
 pub trait RestoreCodec: Send + Sync {
+    /// Đường chứa (rỗng cho gốc), tên trường neo, lần gắn và Doc trong cùng phần tử.
+    /// Bộ thiếu hoặc trái nguồn làm gói bị từ chối với `io.unreadable`.
+    fn anchor_bindings(
+        &self,
+        _record: &Value,
+    ) -> &'static [(&'static str, &'static str, &'static str, &'static str)] {
+        &[]
+    }
+
     fn name(&self) -> &str;
 
     /// Các đường dẫn tham chiếu và kiểu đích. Dùng dấu chấm cho đối tượng lồng,
     /// `[]` cho từng phần tử mảng, ví dụ `revisions[].doc_id`.
     /// Lá có giá trị phải trỏ đến bản ghi đúng loại trong gói, sai trả `io.unreadable`.
     fn reference_targets(&self, _record: &Value) -> &'static [(&'static str, &'static str)] {
+        &[]
+    }
+
+    /// Khóa lý do chặn Sao chép cha. Có khóa mà thiếu cha hợp lệ thì trả io.unreadable.
+    fn parent_copy_block_reason(&self, _record: &Value) -> Option<&'static str> {
+        None
+    }
+
+    /// Đường dẫn và loại đích chỉ đổi khi có bản sao cùng loại, không buộc có trong gói.
+    fn optional_reference_targets(
+        &self,
+        _record: &Value,
+    ) -> &'static [(&'static str, &'static str)] {
         &[]
     }
 

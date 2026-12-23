@@ -17,6 +17,7 @@ use super::{
 };
 use crate::common::{clock::Clock, error::AppError};
 
+mod bindings;
 pub(in crate::foundation::n1_vault) mod identity;
 mod references;
 
@@ -149,6 +150,18 @@ impl Readers<'_, '_> {
             Self::Capture(codecs) => codecs.get(name).is_some(),
             Self::Restore(codecs) => codecs.get(name).is_some(),
         }
+    }
+
+    fn anchor_bindings(
+        &self,
+        name: &str,
+        record: &Value,
+    ) -> &'static [(&'static str, &'static str, &'static str, &'static str)] {
+        match self {
+            Self::Capture(codecs) => codecs.get(name).map(|codec| codec.anchor_bindings(record)),
+            Self::Restore(codecs) => codecs.get(name).map(|codec| codec.anchor_bindings(record)),
+        }
+        .unwrap_or_default()
     }
 
     fn reference_targets(
@@ -366,8 +379,20 @@ fn read_package(
         }
     }
     let identities = identity::verify(&records).map_err(ReadError::Invalid)?;
+    let mut bindings = None;
     for (row, codec) in records.iter().zip(&record_codecs) {
         let Some(codec) = codec else { continue };
+        for &fields in readers.anchor_bindings(codec, row) {
+            let index = bindings.get_or_insert_with(|| {
+                bindings::Bindings::collect(
+                    records
+                        .iter()
+                        .zip(&record_codecs)
+                        .filter_map(|(row, name)| name.is_none().then_some(row)),
+                )
+            });
+            index.check(codec, row, fields)?;
+        }
         for &(path, kind) in readers.reference_targets(codec, row) {
             super::super::import::reference_path::visit(row, path, &mut |value| {
                 let found = value

@@ -6,14 +6,20 @@ import {
   cfgDiagMark,
   cfgIncidentGet,
   edDocOpen,
+  edDocRename,
   edDocSave,
   edResumeGet,
   edResumeSet,
   libChapterCreate,
   libChapterList,
+  libChapterUpdate,
+  libDocPlaceGet,
   libShelfList,
   libStoryCreate,
   libStoryGet,
+  libStoryUpdate,
+  libVolumeUpdate,
+  vaultBackupAuto,
   vaultChapterMarkdownGet,
   vaultExport,
   vaultJobCancel,
@@ -32,6 +38,7 @@ export function newOpId(): OpId {
 export interface WritingCommands {
   readonly vaultLastGet: typeof vaultLastGet;
   readonly vaultOpen: typeof vaultOpen;
+  readonly vaultBackupAuto: typeof vaultBackupAuto;
   readonly vaultChapterMarkdownGet: typeof vaultChapterMarkdownGet;
   readonly vaultExport: typeof vaultExport;
   readonly vaultJobStatus: typeof vaultJobStatus;
@@ -41,8 +48,13 @@ export interface WritingCommands {
   readonly libStoryCreate: typeof libStoryCreate;
   readonly libChapterList: typeof libChapterList;
   readonly libChapterCreate: typeof libChapterCreate;
+  readonly libStoryUpdate: typeof libStoryUpdate;
+  readonly libVolumeUpdate: typeof libVolumeUpdate;
+  readonly libChapterUpdate: typeof libChapterUpdate;
+  readonly libDocPlaceGet: typeof libDocPlaceGet;
   readonly edDocOpen: typeof edDocOpen;
   readonly edDocSave: typeof edDocSave;
+  readonly edDocRename: typeof edDocRename;
   readonly edResumeGet: typeof edResumeGet;
   readonly edResumeSet: typeof edResumeSet;
   readonly cfgDiagMark: typeof cfgDiagMark;
@@ -54,6 +66,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   ...SEARCH_TAURI_COMMANDS,
   vaultLastGet,
   vaultOpen,
+  vaultBackupAuto,
   vaultChapterMarkdownGet,
   vaultExport,
   vaultJobStatus,
@@ -63,8 +76,13 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libStoryCreate,
   libChapterList,
   libChapterCreate,
+  libStoryUpdate,
+  libVolumeUpdate,
+  libChapterUpdate,
+  libDocPlaceGet,
   edDocOpen,
   edDocSave,
+  edDocRename,
   edResumeGet,
   edResumeSet,
   cfgDiagMark,

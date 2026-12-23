@@ -48,9 +48,24 @@ pub struct ImportConflict {
     pub detail: Option<String>,
 }
 
+/// Một lựa chọn Sao chép sẽ tạo bản sao của cha bị giới hạn.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct ImportCopyRestriction {
+    /// ID nguồn được chọn.
+    pub source_id: Uuid,
+    /// Loại cha trong sổ.
+    pub parent_kind: String,
+    /// ID cha nguồn do codec khai.
+    pub parent_id: Uuid,
+    /// Khóa lý do của codec.
+    pub reason_key: String,
+}
+
 /// Báo cáo gói đã kiểm, đối chiếu theo một giao dịch đọc của kho hiện có.
 #[derive(Debug)]
 pub struct ImportPreview {
+    /// Giới hạn theo lựa chọn, kể cả đối tượng chưa có tại kho.
+    pub copy_restrictions: Vec<ImportCopyRestriction>,
     /// Mọi trường xung đột, theo nhóm mô-đun.
     pub conflicts: Vec<ImportConflict>,
     pub scope: PackageScope,
@@ -98,11 +113,17 @@ pub enum ImportComparison {
 /// Cha hiện có đã được chọn lấy bản trong gói cho lô codec này.
 #[derive(Default)]
 pub struct ImportLoadContext {
+    kept_docs: std::sync::Arc<BTreeSet<Uuid>>,
     take_incoming: BTreeSet<Uuid>,
     copy_sources: BTreeMap<Uuid, Uuid>,
 }
 
 impl ImportLoadContext {
+    /// Đúng khi N1 giữ đầu khác gói theo lựa chọn Giữ của Doc hoặc Chương.
+    /// Tra theo ID đích codec nhận được. Dùng lại đầu giống hệt trả sai.
+    pub fn keeps_local_doc(&self, doc: Uuid) -> bool {
+        self.kept_docs.contains(&doc)
+    }
     /// ID nguồn của bản ghi được chọn Sao chép trực tiếp trong lô này.
     pub fn copy_source_id(&self, target: Uuid) -> Option<Uuid> {
         self.copy_sources.get(&target).copied()

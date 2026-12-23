@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu, trang Truyện
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL) theo báo cáo định kì 08:30, chủ dự án đồng ý 14:01: lỗi theo mã và lý do, «Nhận từ gói» khi nối lệnh.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -37,15 +37,15 @@ Tác giả chọn gói «Mua-gio-chuong.lilikan»: trước khi ghi gì, thấy 
 - **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `import-package` (`settings`); `export-markdown` (`settings`). Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `transfer.`.
 - **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
 - **Nhập gói ba bước:** xem trước, chọn cách xử lý, thẻ việc nền. Trùng hết thì «Không có gì mới»; không có mục khác nhau thì bỏ bước hai, nút chính là «Nhập».
-- **Mục trùng:** Giữ trong kho (mặc định), Nhận từ gói, Tạo bản sao; xung đột định danh chỉ có Bỏ mục này, Tạo bản sao. «Áp cho tất cả» chưa chọn gì cho tới khi bấm.
+- **Mục trùng:** Giữ trong kho (mặc định), Nhận từ gói, Tạo bản sao; xung đột định danh chỉ có Bỏ mục này, Tạo bản sao. «Áp cho tất cả» chưa chọn gì cho tới khi bấm. Mẫu vẽ đủ ba lựa chọn ở mọi loại (chủ dự án chốt 23/12 14:01).
 - **Xuất Markdown:** Chương, Quyển, Truyện; ô «Gồm cả Chương đang ở Lưu trữ»; thư mục đích. Tệp đã có thì hỏi trước khi thay, dùng lại câu của P-B51.
-- **Lỗi:** mỗi mã một câu và một nút theo bảng lỗi; mở từng ca bằng `?error=<mã>`. Thẻ dùng `BackgroundJob` có sẵn, không có phần trăm.
+- **Lỗi:** mỗi ca một câu và một nút theo bảng lỗi; mở bằng `?error=<mã>` hoặc `?error=<mã>.<lý do>`, ví dụ `io.unreadable.target_lost`. Câu lấy từ khóa `loi.*` có sẵn, không viết câu mới dưới `transfer.`. Hàm ánh xạ mã, lý do sang câu và nút nhận qua props, cùng dạng kết quả với `backupError()` của `features/settings/backup-text.ts`, để phiếu nối dây đưa hàm đó vào (RG-06 cấm import chéo). `conflict.state` kèm `exists` khi xuất thì hiện câu hỏi thay tệp, không hiện dòng bảng lỗi. Thẻ dùng `BackgroundJob` có sẵn, không có phần trăm.
 - Chỗ bảng ghi «Cần chốt» thì bỏ phần đó, không thêm trường. «Mở thư mục» chưa có lệnh nên không hiện.
 - **Tình huống** (`?state=`): `loading` (đang kiểm gói), `read_only`, `many` (500 mục khác nhau). Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
 
 ## Điểm nối
 
-[P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) → `FeatureView`, `viewState()`, `Toast`, `ViewStateNotice` ở `app/src/lib/shell/`; mẫu cách dùng ở `app/src/lib/shell/demo/`.
+[P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) (đã gộp, `3af419ee`) → `app/src/lib/shell/`: `FeatureView` (`registry.ts`), `viewState(params)` (`view-state.ts`), `showToast({ message, onundo?, onview? })` (`toast.ts`, không tự vẽ `Toast.svelte`), `ViewStateNotice.svelte`. Chép `app/src/lib/shell/demo/` làm khuôn rồi đổi id, tiền tố khóa chữ. Màn `library` khi nằm trong dải tab của Thư viện nhận `params` rỗng.
 
 ## Miền hỗ trợ
 
@@ -65,7 +65,7 @@ Tác giả chọn gói «Mua-gio-chuong.lilikan»: trước khi ghi gì, thấy 
 - [ ] «Áp cho tất cả» Nhận từ gói rồi đổi riêng một mục: chỉ mục đó khác.
 - [ ] Quay lại từ bước hai: lựa chọn còn nguyên.
 - [ ] Dừng việc giữa chừng: câu nêu mục đã nhập vẫn giữ, có «Chạy lại».
-- [ ] Đủ mười hai dòng của Bảng lỗi hiện đúng câu và nút.
+- [ ] Đủ mười hai mã của Bảng lỗi hiện đúng câu và nút, gồm các dòng theo lý do. «Tên tệp bị rút gọn» không phải lỗi: hiện câu ở kết quả xuất, không có nút cho tới khi có lệnh mở thư mục.
 - [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
 - [ ] Ca đo hình học: 500 mục khác nhau cuộn trong bảng, đầu bảng và nút Nhập luôn thấy; đường dẫn dài cắt giữa; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
@@ -75,6 +75,6 @@ Tác giả chọn gói «Mua-gio-chuong.lilikan»: trước khi ghi gì, thấy 
 
 ## Không làm
 
-Nhập .docx, .md, .txt; phục hồi toàn Thư viện (P-B26); màn 4c nối lại thư mục; chuyển kho. Nối lệnh thật (phiếu nối dây, dự kiến; `vault_import_preview`, `vault_import`, `vault_export` đã có).
+Nhập .docx, .md, .txt; phục hồi toàn Thư viện (P-B26); màn 4c nối lại thư mục; chuyển kho. Nối lệnh thật (phiếu nối dây, dự kiến: chỉ hiện «Nhận từ gói» cho loại bản ghi mà lõi thay được, vì codec mô-đun nay trả `conflict.state`; `vault_import_preview`, `vault_import`, `vault_export` đã có).
 
 ## Bàn giao

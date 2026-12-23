@@ -1,12 +1,15 @@
 <!-- P03 · Chi tiết Quyển (phiếu P-B03, 16 §3): tên Quyển, Truyện cha và danh sách Chương của Quyển.
+     Đổi tên Quyển và Chương tại chỗ (P-B57).
      Quyển không có trong Truyện thì adapter trả `notfound.object`, hiện bằng trạng thái lỗi. -->
 <script lang="ts">
   import { t } from "../../i18n/translate";
   import type { Chapter } from "../../types/gen/Chapter";
   import type { DocId } from "../../types/gen/DocId";
   import type { DocTarget } from "../../types/gen/DocTarget";
+  import type { OpId } from "../../types/gen/OpId";
   import type { StoryId } from "../../types/gen/StoryId";
   import type { VolumeId } from "../../types/gen/VolumeId";
+  import EditableTitle from "../../ui/basic/EditableTitle.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import type { LibraryAdapter, StoryDetails } from "./library-adapter";
   import LoadError from "./LoadError.svelte";
@@ -19,9 +22,12 @@
     volumeId: VolumeId;
     storyHref: string;
     docHref: (target: DocTarget) => string;
+    // Kho chỉ đọc: không đổi tên được.
+    readOnly: boolean;
   }
 
-  let { library, storyId, volumeId, storyHref, docHref }: Props = $props();
+  let { library, storyId, volumeId, storyHref, docHref, readOnly }: Props =
+    $props();
 
   interface Loaded {
     story: StoryDetails;
@@ -61,6 +67,26 @@
       current = false;
     };
   });
+
+  async function renameVolume(shown: Loaded, opId: OpId, title: string) {
+    const renamed = await library.renameVolume(
+      opId,
+      shown.story.story.story_id,
+      volumeId,
+      title,
+    );
+    shown.title = renamed.title;
+  }
+
+  async function renameChapter(opId: OpId, chapter: Chapter, title: string) {
+    const renamed = await library.renameChapter(
+      opId,
+      storyId,
+      chapter.chapter_id,
+      title,
+    );
+    chapter.title = renamed.title;
+  }
 </script>
 
 <article class="volume">
@@ -77,6 +103,7 @@
   {:else if loaded === null}
     <LoadingState />
   {:else}
+    {@const shown = loaded}
     {@const contextId = loaded.story.context_id}
     <a class="back" href={storyHref}>
       {t("library.volume.back_to", {
@@ -84,7 +111,13 @@
       })}
     </a>
     <header>
-      <h1>{loaded.title}</h1>
+      <EditableTitle
+        size="page"
+        value={loaded.title}
+        untitled={t("library.story.volume_untitled")}
+        {readOnly}
+        onsave={(opId: OpId, title: string) => renameVolume(shown, opId, title)}
+      />
       <p class="muted">{chapterCountText(loaded.chapters.length)}</p>
     </header>
     <section aria-labelledby="volume-chapters">
@@ -94,6 +127,8 @@
         empty={t("library.volume.chapters_empty")}
         docHref={(docId: DocId) =>
           docHref({ context_id: contextId, doc_id: docId })}
+        {readOnly}
+        onrename={renameChapter}
       />
     </section>
   {/if}

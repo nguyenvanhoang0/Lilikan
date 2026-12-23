@@ -25,7 +25,7 @@ use crate::{
         error::AppError,
         id::{ChapterId, ContextId, DocId, StoryId, VolumeId},
     },
-    foundation::n4_versions::{find_revision, read_content},
+    foundation::n4_versions::{find_visible_revision, read_content},
 };
 
 /// Phạm vi xuất trong một Truyện ở nhánh được yêu cầu.
@@ -160,8 +160,7 @@ impl Vault {
         revision_id: Uuid,
     ) -> Result<ChapterMarkdown, AppError> {
         self.read(DbFile::Workspace, |conn| {
-            let revision = find_revision(conn, revision_id)?
-                .filter(|rev| rev.context_id == context_id && rev.doc_id == doc_id)
+            let revision = find_visible_revision(conn, context_id, doc_id, revision_id)?
                 .ok_or_else(|| {
                     AppError::new("notfound.object")
                         .with_detail("Revision does not belong to this document and context")

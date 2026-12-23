@@ -27,6 +27,9 @@ use super::super::package::{
 };
 
 mod children;
+mod copies;
+
+type CopyGraph<'a> = BTreeMap<RecordKey<'a>, Vec<RecordKey<'a>>>;
 
 type RecordKey<'a> = (&'a str, Uuid);
 
@@ -39,11 +42,13 @@ pub(super) struct ImportRows<'a> {
 }
 
 pub(super) struct Reconciliation<'a> {
+    copy_blocks: BTreeSet<(Parent, &'static str)>,
     decisions: BTreeMap<RecordKey<'a>, ImportDecision>,
     copies: BTreeMap<RecordKey<'a>, Uuid>,
     library_aliases: BTreeMap<RecordKey<'static>, Uuid>,
     namespaces: BTreeMap<Uuid, BTreeSet<&'a str>>,
     ledger_kinds: BTreeSet<&'a str>,
+    source_kinds: BTreeMap<Uuid, &'a str>,
     version_source_targets: BTreeMap<(Uuid, Option<Uuid>), &'a str>,
     chapters: BTreeMap<Uuid, Uuid>,
     blocked_docs: BTreeSet<Uuid>,
@@ -90,6 +95,7 @@ impl<'a> Reconciliation<'a> {
         let source_records = records.iter().chain(source.modules.values().flatten());
         let ledger_kinds = object_kinds(records.iter());
         let source_kinds = parents::source_kinds(records);
+        let mut copy_blocks = BTreeSet::new();
         let mut child_parents = BTreeMap::new();
         let mut parent_kinds = BTreeMap::new();
         for (name, rows) in source.modules {
@@ -100,6 +106,9 @@ impl<'a> Reconciliation<'a> {
                         parents::declared_parent(codec, row, &source_kinds)?
                 {
                     let key = (text(row, "kind")?, require_uuid(row, "id")?);
+                    if let Some(reason) = codec.parent_copy_block_reason(row) {
+                        copy_blocks.insert(((kind, parent), reason));
+                    }
                     child_parents.insert(key, (kind, parent));
                     parent_kinds.insert(parent, kind);
                 }
@@ -134,14 +143,7 @@ impl<'a> Reconciliation<'a> {
                 }
                 space
             };
-            if space == OBJECTS
-                && read_object(db, id)?.is_some_and(|local| {
-                    matches!(
-                        local.import_state(),
-                        Some(ImportLocalState::Placeholder | ImportLocalState::Purged)
-                    )
-                })
-            {
+            if space == OBJECTS && copies::ignored_choice(db, id)? {
                 continue;
             }
             typed_decisions.insert((space, id), decision);
@@ -152,11 +154,13 @@ impl<'a> Reconciliation<'a> {
             .map(|(&key, _)| (key, copied_id(&namespaces, key, copy_id)))
             .collect();
         let mut plan = Self {
+            copy_blocks,
             decisions: typed_decisions,
             copies,
             library_aliases: library_aliases(db, records)?,
             namespaces,
             ledger_kinds,
+            source_kinds,
             version_source_targets: records.iter().filter_map(version_source_target).collect(),
             chapters,
             blocked_docs: BTreeSet::new(),
@@ -176,6 +180,9 @@ impl<'a> Reconciliation<'a> {
             let kind = text(record, "kind")?;
             let space = plan.namespace(kind, id);
             plan.module_ids.insert((space, id));
+            if space == OBJECTS {
+                plan.source_kinds.entry(id).or_insert(kind);
+            }
             if space == OBJECTS
                 && read_object(db, id)?.is_some_and(|local| {
                     local.import_state() != Some(ImportLocalState::Placeholder)
@@ -240,16 +247,36 @@ impl<'a> Reconciliation<'a> {
                 plan.reused_heads.insert((doc, context), reused);
             }
         }
+        plan.keep_moved_documents(db, records)?;
         // Phạm vi sở hữu phải đóng trước khi đổi bất kỳ tham chiếu nào.
         plan.extend_copies(source_records, copy_id);
         Ok(plan)
     }
 
-    fn extend_copies(
-        &mut self,
-        records: impl Iterator<Item = &'a Value>,
-        copy_id: &impl Fn(Uuid, Option<&str>) -> Uuid,
-    ) {
+    /// Doc có chủ trong kho khác chủ trong gói đã được dời sau khi xuất gói (P-A52). Đầu của gói ở
+    /// ngữ cảnh kia chưa có trong kho nên trông như mới, và nạp vào sẽ làm Doc mở được ở hai nơi.
+    /// Tính là đầu đã đổi để giữ bản kho; Lấy bản gói là dời ngược nên trả `conflict.state`.
+    fn keep_moved_documents(&mut self, db: &Connection, records: &[Value]) -> Result<(), AppError> {
+        for doc in moved_documents(db, records, &self.library_aliases)? {
+            match self.doc_decision(doc) {
+                Some(ImportDecision::Copy) => continue,
+                Some(ImportDecision::TakeIncoming) => return Err(moved_conflict(doc)),
+                Some(ImportDecision::KeepLocal) | None => {}
+            }
+            let contexts = self.changed_heads.entry(doc).or_default();
+            for record in records {
+                if uuid(record, "doc_id") == Some(doc)
+                    && let Some(context) = uuid(record, "context_id")
+                {
+                    contexts.insert(context);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    // Một đồ thị cho cả lan truyền bản sao khi nhập và truy ngược khi xem trước.
+    fn copy_graph(&self, records: impl Iterator<Item = &'a Value>) -> CopyGraph<'a> {
         let mut children = BTreeMap::<RecordKey<'_>, Vec<RecordKey<'_>>>::new();
         for (&doc, &chapter) in &self.chapters {
             children
@@ -276,6 +303,18 @@ impl<'a> Reconciliation<'a> {
                 children.entry((OBJECTS, parent)).or_default().push(child);
             }
         }
+        children
+    }
+
+    fn extend_copies(
+        &mut self,
+        records: impl Iterator<Item = &'a Value>,
+        copy_id: &impl Fn(Uuid, Option<&str>) -> Uuid,
+    ) {
+        if self.copies.is_empty() {
+            return;
+        }
+        let children = self.copy_graph(records);
         let mut pending = self.copies.keys().copied().collect::<Vec<_>>();
         while let Some(key) = pending.pop() {
             for &child in children.get(&key).into_iter().flatten() {
@@ -355,7 +394,7 @@ impl<'a> Reconciliation<'a> {
         record["kind"] != OBJECTS
             && record.as_object().is_some_and(|fields| {
                 fields.keys().any(|field| {
-                    self.field_key(record, field, None)
+                    self.field_key(record, field, None, &[])
                         .is_some_and(|key| self.module_ids.contains(&key))
                 })
             })
@@ -366,6 +405,7 @@ impl<'a> Reconciliation<'a> {
         record: &'r Value,
         field: &str,
         module_targets: Option<&[(&str, &'static str)]>,
+        optional: &[(&str, &str)],
     ) -> Option<RecordKey<'r>> {
         let kind = record["kind"].as_str()?;
         let id = uuid(record, field)?;
@@ -397,7 +437,11 @@ impl<'a> Reconciliation<'a> {
         }
         // Codec cũ chưa khai báo và trường đa loại của nền chỉ được chuyển khi ID có một đích.
         let legacy = match module_targets {
-            Some(targets) => targets.is_empty() && is_legacy_reference(field),
+            Some(targets) => {
+                targets.is_empty()
+                    && is_legacy_reference(field)
+                    && !optional.iter().any(|&(path, _)| path == field)
+            }
             None => matches!(field, "reason_ref" | "source_ref" | "target_ref"),
         };
         if legacy {
@@ -410,11 +454,12 @@ impl<'a> Reconciliation<'a> {
         &self,
         record: &Value,
         module_targets: Option<&[(&str, &'static str)]>,
+        optional: &[(&str, &str)],
     ) -> Value {
         let mut copy = record.clone();
         if let Some(fields) = copy.as_object_mut() {
             for (field, value) in fields {
-                if let Some(key) = self.field_key(record, field, module_targets)
+                if let Some(key) = self.field_key(record, field, module_targets, optional)
                     && let Some(new) = self
                         .library_aliases
                         .get(&key)
@@ -428,31 +473,52 @@ impl<'a> Reconciliation<'a> {
     }
 
     pub(super) fn remap(&self, record: &Value) -> Value {
-        self.remap_fields(record, None)
+        self.remap_fields(record, None, &[])
     }
 
     pub(super) fn remap_module(&self, record: &Value, codec: &dyn RestoreCodec) -> Value {
         let targets = codec.reference_targets(record);
-        let mut mapped = if let Some(parent) = codec.import_parent(record) {
+        let optional = codec.optional_reference_targets(record);
+        let parent = codec.import_parent(record);
+        let mut mapped = if let Some(parent) = parent {
             let mut declared = Vec::with_capacity(targets.len() + 1);
             declared.push(parent);
             declared.extend_from_slice(targets);
-            self.remap_fields(record, Some(&declared))
+            self.remap_fields(record, Some(&declared), optional)
         } else {
-            self.remap_fields(record, Some(targets))
+            self.remap_fields(record, Some(targets), optional)
         };
-        for &(path, kind) in targets {
-            if !path.contains('.') && !path.contains("[]") {
-                continue;
-            }
+        let required_paths = targets
+            .iter()
+            .copied()
+            .filter(|(path, _)| path.contains('.') || path.contains("[]"))
+            .map(|(path, kind)| (path, kind, true));
+        let optional_paths = optional
+            .iter()
+            .copied()
+            .filter(|(path, _)| {
+                !parent
+                    .iter()
+                    .chain(targets)
+                    .any(|(required, _)| required == path)
+            })
+            .map(|(path, kind)| (path, kind, false));
+        for (path, kind, required) in required_paths.chain(optional_paths) {
             let Ok(()) = super::reference_path::visit(&mut mapped, path, &mut |value| {
                 if let Some(id) = value.as_str().and_then(|text| Uuid::parse_str(text).ok()) {
                     let key = (self.namespace(kind, id), id);
-                    if let Some(new) = self
-                        .library_aliases
-                        .get(&key)
-                        .or_else(|| self.copies.get(&key))
+                    let new = if required {
+                        self.library_aliases
+                            .get(&key)
+                            .or_else(|| self.copies.get(&key))
+                    } else if key.0 == OBJECTS && self.source_kinds.get(&id).copied() != Some(kind)
                     {
+                        // Truyện và cha mô-đun cùng dùng không gian ID của sổ.
+                        None
+                    } else {
+                        self.copies.get(&key)
+                    };
+                    if let Some(new) = new {
                         *value = Value::String(new.to_string());
                     }
                 }
@@ -519,7 +585,7 @@ impl<'a> Reconciliation<'a> {
     pub(super) fn is_copy(&self, record: &Value) -> bool {
         record.as_object().is_some_and(|fields| {
             fields.keys().any(|field| {
-                self.field_key(record, field, None)
+                self.field_key(record, field, None, &[])
                     .is_some_and(|key| self.copies.contains_key(&key))
             })
         })
@@ -532,7 +598,7 @@ impl<'a> Reconciliation<'a> {
             Some("library" | "context") => "id",
             _ => "target_id",
         };
-        self.field_key(record, field, None)
+        self.field_key(record, field, None, &[])
             .is_some_and(|key| self.library_aliases.contains_key(&key))
     }
 
@@ -691,6 +757,63 @@ fn equivalent_working_revision(
         local_version: local.version_id,
         across_versions,
     }))
+}
+
+/// Từ chối Lấy bản gói cho Doc đã dời trước khi tạo việc nhập, để lượt bị từ chối không ghi gì.
+/// `inspect` kiểm lại tại biên ghi cho trường hợp Doc được dời xen giữa.
+pub(super) fn reject_moved_documents(
+    db: &Connection,
+    records: &[Value],
+    decisions: &BTreeMap<Uuid, ImportDecision>,
+) -> Result<(), AppError> {
+    // Cùng thứ tự với `doc_decision`: quyết định của Doc trước, rồi của Chương chứa Doc.
+    let decision = |doc| {
+        decisions.get(&doc).or_else(|| {
+            records
+                .iter()
+                .find(|record| {
+                    record["kind"] == "chapter_doc" && uuid(record, "doc_id") == Some(doc)
+                })
+                .and_then(|record| decisions.get(&uuid(record, "chapter_id")?))
+        })
+    };
+    match moved_documents(db, records, &library_aliases(db, records)?)?
+        .into_iter()
+        .find(|doc| decision(*doc) == Some(&ImportDecision::TakeIncoming))
+    {
+        Some(doc) => Err(moved_conflict(doc)),
+        None => Ok(()),
+    }
+}
+
+fn moved_conflict(doc: Uuid) -> AppError {
+    AppError::new("conflict.state")
+        .with_detail(format!("Document {doc} has moved to another scope"))
+}
+
+fn moved_documents(
+    db: &Connection,
+    records: &[Value],
+    aliases: &BTreeMap<RecordKey<'static>, Uuid>,
+) -> Result<Vec<Uuid>, AppError> {
+    let mut moved = Vec::new();
+    for record in records.iter().filter(|record| record["kind"] == "doc") {
+        let Some(incoming) = uuid(record, "owner_scope_id") else {
+            continue;
+        };
+        let incoming = aliases
+            .get(&(OBJECTS, incoming))
+            .copied()
+            .unwrap_or(incoming);
+        let doc = require_uuid(record, "id")?;
+        if read_object(db, doc)?.is_some_and(|local| {
+            local.import_state() == Some(ImportLocalState::Present)
+                && local.owner_scope_id.is_some_and(|owner| owner != incoming)
+        }) {
+            moved.push(doc);
+        }
+    }
+    Ok(moved)
 }
 
 fn missing_revision(revision: Uuid) -> AppError {

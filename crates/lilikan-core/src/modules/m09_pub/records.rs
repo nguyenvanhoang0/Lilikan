@@ -213,6 +213,7 @@ fn confirm_stage(
     confirm_progress(
         tx,
         &ConfirmProgress {
+            progress_id: None,
             context_id: scope.context_id,
             chapter_id: scope.chapter_id,
             language_tag: scope.language_tag,

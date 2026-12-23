@@ -785,3 +785,6 @@ fn preview_reports_each_module_in_both_formats() {
 
 #[path = "parent_children.rs"]
 mod parent_children;
+
+#[path = "copy_rules.rs"]
+mod copy_rules;

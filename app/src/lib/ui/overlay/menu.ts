@@ -15,6 +15,10 @@ export interface MenuItem {
   readonly separatorBefore?: boolean;
   // Mục bật tắt: có giá trị thì mục mang vai `menuitemcheckbox` và dấu ✓ khi bật (P-B74).
   readonly checked?: boolean;
+  // Mục có `checked` thuộc nhóm chọn một: mang vai `menuitemradio` (phiếu P-B63, menu Bố cục).
+  readonly radio?: boolean;
+  // Tiêu đề nhóm hiện phía trên mục này (phiếu P-B63).
+  readonly heading?: string;
 }
 
 // Mục đầu tiên khi mở menu: ↑ mở từ cuối, còn lại mở từ đầu.

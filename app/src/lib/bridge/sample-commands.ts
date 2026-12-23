@@ -4,6 +4,7 @@
 // gửi lại cùng `op_id` trả lại kết quả cũ (MHT-06), lưu sai `expected_rev` trả `conflict.stale`.
 // Khi chạy dev, `?sample=empty` dựng kho rỗng và `?sample=error&code=<mã loi.toml>` làm mọi lệnh đọc Thư viện
 // trả lỗi (mã ngoài danh mục giữ lỗi mẫu `db.busy`), để kiểm và chụp các trạng thái rỗng, lỗi (P-B03).
+// `?vault=read-only` mở kho chỉ đọc: `vault_status.read_only` đúng và Doc mở không quyền sửa (P-B57).
 import type { BackupSample } from "./backup-commands";
 import {
   backupSampleOptions,
@@ -20,6 +21,7 @@ import type { DocId } from "../types/gen/DocId";
 import type { DocTarget } from "../types/gen/DocTarget";
 import type { FieldError } from "../types/gen/FieldError";
 import type { LibChapterCreateRes } from "../types/gen/LibChapterCreateRes";
+import type { LibDocPlaceGetRes } from "../types/gen/LibDocPlaceGetRes";
 import type { LibStoryCreateRes } from "../types/gen/LibStoryCreateRes";
 import type { ResumePoint } from "../types/gen/ResumePoint";
 import type { JsonValue } from "../types/gen/serde_json/JsonValue";
@@ -35,6 +37,8 @@ type ErrorCode = keyof typeof ERROR_CODE;
 // Lỗi mẫu mặc định có `retry`, để trạng thái lỗi hiện cả nút Thử lại.
 const SAMPLE_LOAD_ERROR_CODE: ErrorCode = "db.busy";
 const STORAGE_KEY = "lilikan.sample";
+// `[thu_vien] ten_toi_da` như lõi, đếm Unicode scalar.
+const TITLE_LIMIT = 200;
 const TITLE_COLLATOR = new Intl.Collator("vi");
 
 interface SampleStory {
@@ -79,6 +83,7 @@ export interface SampleOptions {
   readonly backup?: BackupSampleOptions;
   readonly failLibraryWith: ErrorCode | null;
   readonly exportConflict?: boolean;
+  readonly readOnly?: boolean;
 }
 
 function appError(code: ErrorCode, detail: string | null = null): AppError {
@@ -94,6 +99,25 @@ function appError(code: ErrorCode, detail: string | null = null): AppError {
 export function fail(code: ErrorCode): never {
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- Lệnh mẫu từ chối bằng AppError như bridge.
   throw appError(code);
+}
+
+// Tên như `checked_title` của lõi: từ chối ký tự điều khiển và tên quá dài, rồi bỏ khoảng trắng hai đầu.
+function checkedTitle(raw: string): string {
+  const title = raw.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, "");
+  if (
+    /[\p{Cc}\u2028\u2029]/u.test(raw) ||
+    Array.from(title).length > TITLE_LIMIT
+  )
+    failField("title");
+  return title;
+}
+
+function failField(field: string): never {
+  // eslint-disable-next-line @typescript-eslint/only-throw-error -- Lệnh mẫu từ chối bằng AppError như bridge.
+  throw {
+    ...appError("input.invalid"),
+    fields: [{ field, reason_key: "invalid" }],
+  } satisfies AppError;
 }
 
 function rejectWith(error: AppError): Promise<never> {
@@ -198,6 +222,7 @@ function seedState(empty: boolean): SampleState {
         version_id: doc.resume_point?.version_id ?? doc.rev,
         revision_id: doc.rev,
         content: doc.content,
+        title: doc.title,
         blank_history: blankDocument(doc.content),
       };
     }
@@ -221,6 +246,7 @@ export function sampleOptionsFor(search: string): SampleOptions {
     empty: params.get("sample") === "empty",
     backup: backupSampleOptions(params),
     exportConflict: params.get("export-conflict") === "1",
+    readOnly: params.get("vault") === "read-only",
     failLibraryWith:
       params.get("sample") === "error"
         ? code !== null && Object.hasOwn(ERROR_CODE, code)
@@ -437,6 +463,42 @@ export function sampleCommands(
     return doc;
   }
 
+  // Doc của Chương mang tên Chương; Doc khác là Bản thảo mang tên của chính nó.
+  function docPlace(target: DocTarget): LibDocPlaceGetRes {
+    const doc = findDoc(target);
+    const chapter = state.chapters.find(
+      (item) => item.doc_id === target.doc_id,
+    );
+    const story = state.stories.find((item) =>
+      chapter
+        ? item.story.story_id === chapter.story_id
+        : item.context_id === target.context_id,
+    );
+    if (!chapter) {
+      return {
+        kind: "draft",
+        story_id: story?.story.story_id ?? null,
+        story_title: story?.story.title ?? null,
+        volume_id: null,
+        volume_title: null,
+        title: doc.title ?? "",
+      };
+    }
+    if (!story) fail("notfound.object");
+    const volume = story.volumes.find(
+      (item) => item.volume_id === chapter.volume_id,
+    );
+    return {
+      kind: "chapter",
+      story_id: story.story.story_id,
+      story_title: story.story.title,
+      volume_id: chapter.volume_id,
+      volume_title: volume?.title ?? null,
+      chapter_id: chapter.chapter_id,
+      title: chapter.title,
+    };
+  }
+
   // Điểm đã lưu trên mốc làm việc hiện tại; chưa có điểm thì đầu Doc (như `resolve_resume` của N3).
   function pointOn(target: DocTarget, saved: ResumePoint | null): ResumePoint {
     const doc = findDoc(target);
@@ -505,10 +567,17 @@ export function sampleCommands(
           vault_folder: target?.vault_folder ?? null,
           folder_state: backup.folderAvailable() ? "ok" : "missing",
           folder_error: null,
-          read_only: false,
+          read_only: options.readOnly === true,
           last_backup_utc_ms: null,
         },
       });
+    },
+    vaultBackupAuto: async () => {
+      const { value } = await backup.commands.cfgLocalGet({
+        key: "backup.destination",
+        target: null,
+      });
+      return { no_destination: value === "" && state.stories.length > 0 };
     },
     libShelfList: (req) =>
       libraryRead(() => {
@@ -691,6 +760,44 @@ export function sampleCommands(
           },
         );
       }),
+    libStoryUpdate: (req) =>
+      attempt(() => {
+        const { story } = findStory(req.story_id);
+        if (req.title !== undefined) story.title = checkedTitle(req.title);
+        persist();
+        return story;
+      }),
+    libVolumeUpdate: (req) =>
+      attempt(() => {
+        const volume = findStory(req.story_id).volumes.find(
+          (item) => item.volume_id === req.volume_id,
+        );
+        if (!volume) fail("notfound.object");
+        if (req.title !== undefined) volume.title = checkedTitle(req.title);
+        persist();
+        return volume;
+      }),
+    libChapterUpdate: (req) =>
+      attempt(() => {
+        const chapter = state.chapters.find(
+          (item) =>
+            item.chapter_id === req.chapter_id &&
+            item.story_id === req.story_id,
+        );
+        if (!chapter) fail("notfound.object");
+        if (req.title !== undefined) chapter.title = checkedTitle(req.title);
+        persist();
+        return toChapter(chapter);
+      }),
+    libDocPlaceGet: (req) => attempt(() => docPlace(req)),
+    edDocRename: (req) =>
+      attempt(() => {
+        if (docPlace(req).kind !== "draft") failField("doc_id");
+        const title = checkedTitle(req.title);
+        findDoc(req).title = title;
+        persist();
+        return { title };
+      }),
     edDocOpen: (req) =>
       attempt(() => {
         const target = { context_id: req.context_id, doc_id: req.doc_id };
@@ -698,7 +805,7 @@ export function sampleCommands(
         return {
           revision_id: doc.revision_id,
           version_id: doc.version_id,
-          can_edit: true,
+          can_edit: options.readOnly !== true,
           content: doc.content,
           resume:
             req.workspace_key === null

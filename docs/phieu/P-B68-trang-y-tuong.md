@@ -2,27 +2,28 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện (nhóm Ý tưởng)
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL) theo mô phỏng #626, chủ dự án đồng ý 10:05.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #626 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B68`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**7 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B68`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | Hợp đồng | 35–74 | 631 |
-| 2 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 57–93 | 57–93 | 193 |
-| 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 116–156 | 116–156 | 141 |
-| 4 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | Ý tưởng: bộ lọc | 318–327 | 142 |
-| 5 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | Tình huống chung | 369–398 | 438 |
-| 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | 7 · Bảng tương tác | 442–457 | 284 |
+| 2 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 57–81 | 57–81 | 135 |
+| 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 115–129 | 115–129 | 50 |
+| 4 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 143–148 | 143–148 | 25 |
+| 5 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | Ý tưởng: bộ lọc | 316–325 | 142 |
+| 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | Tình huống chung | 367–396 | 438 |
+| 7 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | 7 · Bảng tương tác | 440–455 | 293 |
 
 ## Mục tiêu
 
-Tác giả lọc vòng đời «Giữ», tag «Bến sông», mở ý «Ngọn đèn dưới chân cầu» ở cột bên phải, gắn thêm nơi dùng Chương 12 «Dự định dùng», gỡ một nơi dùng khác rồi Hoàn tác. Đóng cột chi tiết thì bộ lọc và hàng đang đứng còn nguyên.
+Tác giả lọc vòng đời «Giữ», tag «Bến sông», mở ý «Ngọn đèn dưới chân cầu» ở cột bên phải, gắn thêm nơi dùng «Chương 12 · Cầu Bến Gió» rồi đổi sang «Dự định dùng», gỡ nơi dùng «Đêm trước khi đi» (đang «Đã dùng») rồi Hoàn tác: nơi đó trở lại, vẫn «Đã dùng». Đóng cột chi tiết thì bộ lọc và hàng đang đứng còn nguyên.
 
 ## Phạm vi sửa
 
@@ -30,22 +31,34 @@ Tác giả lọc vòng đời «Giữ», tag «Bến sông», mở ý «Ngọn �
 
 ## Thiết kế
 
-`docs/thiet-ke/bang/A26-Theo-doi-quanh-Truyen.dc.html` (mục 1, màn Ý tưởng, và mục 4). Mở tệp HTML, tìm theo tên mục để lấy cây khối, kích thước và token; mục lục đọc ở trên chỉ là phần chữ.
+`docs/thiet-ke/bang/A26-Theo-doi-quanh-Truyen.dc.html` (mục 1, màn Ý tưởng, và mục 4). Mở tệp HTML, tìm theo tên mục để lấy cây khối, kích thước và token; mục lục đọc ở trên chỉ là phần chữ. Cây khối ở dòng 468, 496–504, 527–534 của tệp HTML; câu thông báo và cách lọc ở khối script, dòng 780–788 và 811–814.
+
+Hai chỗ bản sao tự mâu thuẫn, làm theo phiếu và ghi vào «Chỗ lệch bản sao»:
+
+- Cột chi tiết: CSS vẽ 320 px (dòng 374), đặc tả của bảng ghi 360 px (dòng 625). Dùng **360 px**, viết bằng `calc(var(--space-8) * 5)`.
+- CSS dòng 353 xếp `.page` theo cột, làm cột chi tiết rơi xuống dưới danh sách. Dùng **xếp ngang**.
 
 ## Hợp đồng
 
 - **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `ideas` (`library`). Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `ideas.`.
 - **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
-- **Bốn dropdown lọc** Phạm vi, Vòng đời, Nơi dùng, Tag đúng lựa chọn ở bảng; ô tìm không phân biệt dấu.
+- **Bộ mẫu còn thiếu**, `sample.ts` thêm: đích «Chương 12 · Cầu Bến Gió»; một ý có ba nơi dùng (mỗi nơi một trạng thái); nội dung cho vài ý; 5.000 ý cho `many` (209 trang).
+- **Bốn dropdown lọc.** Phạm vi, Vòng đời, Nơi dùng đúng lựa chọn ở bảng. **Tag lấy từ dữ liệu:** «Mọi tag» rồi tên các tag của những ý đang xem được, gộp tên trùng bằng `foldVi`, xếp theo chữ. Ví dụ: tag «Bến sông» có ở cả Truyện và Thư viện thì danh sách chỉ có một dòng; lọc «Giữ» và «Bến sông» ra bốn ý. Đổi bộ lọc thì về trang 1. Ô tìm không phân biệt dấu (`foldVi`).
+- **Truyện và bản thảo đang mở** (cho «Trong Truyện này», «Gắn với bản thảo này») truyền qua props; `sample.ts` cố định «Mùa gió chướng» và «Cầu Bến Gió».
 - **Danh sách** 24 ý một trang; hàng có tên, tag, vòng đời, nơi dùng.
 - **Cột chi tiết** 360 px: nội dung sửa được, tag, danh sách nơi dùng với trạng thái riêng (Tham khảo, Dự định dùng, Đã dùng), «Gắn nơi dùng…», «Gỡ nơi dùng này». Gỡ nơi dùng không đụng ý gốc.
+  - Nội dung là ô nhiều dòng, tag thêm và bỏ tại cột. Bản sao chưa vẽ hai khối này: dựng theo phiếu bằng thành phần có sẵn, ghi vào «Chỗ lệch bản sao».
+  - Gắn nơi dùng luôn ra «Tham khảo», như lõi; chọn lại đích đang gắn thì không thêm hàng.
+  - **Hoàn tác gỡ trả nguyên nơi dùng cũ**, đúng trạng thái trước khi gỡ, qua hàm riêng `onrestoreuse` trong props. Không gắn lại từ đầu, vì gắn mới luôn là «Tham khảo». Lõi làm ở [P-M61](P-M61-khoi-phuc-noi-dung-da-go.md).
+  - Tên trong nội dung là chữ thường, chưa bấm được.
 - **Gợi ý tên Wiki** là một dòng: Tạo hồ sơ…, Bỏ qua, Để sau; xem ý không ghi gì.
-- **Quản lý tag…** ở ⋯: thêm, đổi tên, bỏ tag. Ưu tiên, bộ lọc đã lưu, chọn nhiều ý thuộc mức Nâng cao, chưa hiện.
-- **Tình huống** (`?state=`): `first`, `loading`, `read_only`, `busy`, `locked`, `off`, `many` (5.000 ý), `no_match`. Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
+- **Quản lý tag…** ở ⋯: thêm, đổi tên, bỏ tag. Bản sao chỉ có hộp chữ giữ chỗ; dựng bằng `Dialog`, ghi vào «Chỗ lệch bản sao».
+- **Không vẽ nút chết.** Ẩn «Ghi ý», «Duyệt nhanh» khi không có hàm truyền vào (màn này không truyền); ẩn hẳn «Sao chép để dùng riêng…», «Lưu bộ lọc này…», «Chọn nhiều ý…», Ưu tiên. Ghi các nút đã ẩn vào «Chỗ lệch bản sao».
+- **Tình huống** (`?state=`): `first`, `loading`, `read_only`, `busy`, `locked`, `off`, `many` (5.000 ý), `no_match`. `busy`, `locked`: chỉ có dải báo, ẩn danh sách; bỏ câu phụ của bản sao, ghi lệch. Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
 
 ## Điểm nối
 
-[P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) → `FeatureView`, `viewState()`, `Toast`, `ViewStateNotice` ở `app/src/lib/shell/`; mẫu cách dùng ở `app/src/lib/shell/demo/`.
+[P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) (đã gộp, `3af419ee`) → `app/src/lib/shell/`: `FeatureView` (`registry.ts`), `viewState(params)` (`view-state.ts`), `showToast({ message, onundo?, onview? })` (`toast.ts`, không tự vẽ `Toast.svelte`), `ViewStateNotice.svelte`. Chép `app/src/lib/shell/demo/` làm khuôn rồi đổi id, tiền tố khóa chữ. Màn `library` khi nằm trong dải tab của Thư viện nhận `params` rỗng.
 
 ## Miền hỗ trợ
 
@@ -62,11 +75,12 @@ Tác giả lọc vòng đời «Giữ», tag «Bến sông», mở ý «Ngọn �
 ## Nghiệm thu
 
 - [ ] Ca ở Mục tiêu.
+- [ ] Dropdown Tag có một dòng «Bến sông»; lọc cùng «Giữ» ra bốn ý, có cả ý của Thư viện.
 - [ ] Một ý có ba nơi dùng, đổi trạng thái một nơi: hai nơi kia giữ nguyên.
 - [ ] Lọc ra 0 ý: có «Bỏ lọc», bấm thì về đủ danh sách.
-- [ ] Đi tới trang 3, mở ý rồi đóng: vẫn ở trang 3, focus về hàng.
+- [ ] Ở `?state=many`, đi tới trang 3, mở ý rồi đóng: vẫn ở trang 3, focus về hàng.
 - [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
-- [ ] Ca đo hình học: cột chi tiết 360 px; ở 1.100 px danh sách còn ít nhất 480 px; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
+- [ ] Ca đo hình học: cột chi tiết 360 px; ở 1.100 px vùng danh sách (cha của hàng công cụ và các hàng) còn ít nhất 480 px. Cách tính: 1.100 − 153 (thanh điều hướng) − 2 × 32 (lề của khung) − 360 = 523; không thêm lề ngang trong. Không cuộn ngang trang và cột chi tiết ở 1.100 px. Mọi nút đứng riêng cao ít nhất 24 px, kể cả tên nơi dùng trong thẻ; liên kết nằm giữa câu được miễn.
 - [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
 - [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
@@ -74,6 +88,6 @@ Tác giả lọc vòng đời «Giữ», tag «Bến sông», mở ý «Ngọn �
 
 ## Không làm
 
-Ghi ý nhanh, Duyệt nhanh, bảng Ý tưởng cạnh bản văn ([P-B69](P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md)); đưa ý thành hồ sơ; «Sao chép để dùng riêng…». Nối lệnh thật (P-B46, dự kiến).
+Ghi ý nhanh, Duyệt nhanh, bảng Ý tưởng cạnh bản văn ([P-B69](P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md)); đưa ý thành hồ sơ; «Sao chép để dùng riêng…». Nối lệnh thật (P-B46, dự kiến); lệnh cho nơi dùng, đổi tên và bỏ tag ở phiếu lệnh sau.
 
 ## Bàn giao
