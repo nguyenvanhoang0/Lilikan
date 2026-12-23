@@ -936,6 +936,7 @@ fn confirm_draft(vault: &Vault, now: i64) -> Uuid {
             confirm_progress(
                 tx,
                 &ConfirmProgress {
+                    progress_id: None,
                     context_id: ContextId(Uuid::from_u128(0x11)),
                     chapter_id: ChapterId(Uuid::from_u128(0x13)),
                     language_tag: "vi",
