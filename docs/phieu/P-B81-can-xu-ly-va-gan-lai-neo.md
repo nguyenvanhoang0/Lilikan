@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện (lối Cần xử lý)
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): bốn tình trạng, gồm Nguồn đã đổi. Sửa 23/12 (TL) theo mô phỏng #660, chủ dự án đồng ý 14:01: cỡ hộp 760 px, đích mở dưới hàng, menu theo tình trạng, kho mẫu chung, câu từng tình huống.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #660 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #660 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
@@ -58,22 +58,22 @@ Tác giả mở Cần xử lý, thanh lọc ghi «6 việc». Chọn «Đoạn �
 
 ## Tiến độ
 
-- [ ] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
-- [ ] Màn và dữ liệu mẫu
-- [ ] Các tình huống, bàn phím, focus
-- [ ] Ảnh chụp, nợ hình, Bàn giao
+- [x] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
+- [x] Màn và dữ liệu mẫu
+- [x] Các tình huống, bàn phím, focus
+- [x] Ảnh chụp, nợ hình, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu.
-- [ ] Vào Cần xử lý hai lần cho một phát hiện: số việc chỉ tăng một.
-- [ ] Việc «Nguồn đã đổi»: lọc ra được, ⋯ chỉ có Đóng việc.
-- [ ] Mở việc, quay lại: đúng trang, lọc, hàng.
-- [ ] Đóng việc rồi Hoàn tác: hàng về chỗ cũ, số ở đầu trang khớp.
-- [ ] Mỗi tình huống hiện đúng câu ghi ở mục Tình huống của Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
-- [ ] Ca đo hình học: cửa sổ gắn lại 760 px, hai khung cuộn riêng; ở 1.100 px bảng không mất cột nút, đo cả khi trang có thanh cuộn dọc; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px (nhãn tình trạng không phải đích bấm).
-- [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
-- [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
+- [x] Ca ở Mục tiêu.
+- [x] Vào Cần xử lý hai lần cho một phát hiện: số việc chỉ tăng một.
+- [x] Việc «Nguồn đã đổi»: lọc ra được, ⋯ chỉ có Đóng việc.
+- [x] Mở việc, quay lại: đúng trang, lọc, hàng.
+- [x] Đóng việc rồi Hoàn tác: hàng về chỗ cũ, số ở đầu trang khớp.
+- [x] Mỗi tình huống hiện đúng câu ghi ở mục Tình huống của Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [x] Ca đo hình học: cửa sổ gắn lại 760 px, hai khung cuộn riêng; ở 1.100 px bảng không mất cột nút, đo cả khi trang có thanh cuộn dọc; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px (nhãn tình trạng không phải đích bấm).
+- [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
+- [x] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xem hình trên Windows.
 
@@ -82,3 +82,34 @@ Tác giả mở Cần xử lý, thanh lọc ghi «6 việc». Chọn «Đoạn �
 Mục trong thanh trạng thái ([P-B76](P-B76-viet-tiep-va-thanh-trang-thai.md)); Điền giờ cho cảnh; các màn đích. Nối lệnh thật (phiếu nối dây, dự kiến; hàng việc do N2 ghi).
 
 ## Bàn giao
+
+- **Đã đọc:** 8/8, cộng HTML và CSS của A26 mục 1, 3 và A20 mục 3 (dòng phiếu nêu), báo cáo mô phỏng #660, `MenuButton`, `Dropdown`, `Toast`, `FeatureFrame`, `UsageDialog` (cách chờ hộp đóng hẳn rồi mới báo).
+- **Đã xong:** `#/p/review-queue` và `#/p/review-source` trên một kho mẫu chung, đủ tám tình huống và `?case=para_changed`. `Dialog.svelte` thêm cỡ `wide` 760 px. Ảnh ở `app/screenshots/P-B81/`.
+- **Kiểm:** `app/tests/review-queue.spec.js` 21 ca; 18 ca màn hình đỏ khi chưa đăng ký màn, 3 ca phép tính. Ca đo hai khung đỏ khi bỏ CSS `wide` của thân hộp. Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
+- **Còn mở:** phiếu nối lệnh (dự kiến) thay `sample.ts`, giữ props của `ReviewQueue.svelte` và `ReviewSource.svelte`. Ánh xạ nguồn sang `item_kind`: `kt` → `wiki_duplicate`; `tl` → `scene_missing_time`; `xh` → `wiki_ref_purged`; `gl` → `anchor_relink`, `turn_orphaned` hoặc `idea_target_relink` theo loại đích; `wt` có thể là `rule_hit`; `lq`, `xc`, `gh` chưa có mã trong `danh_muc_ma.toml`.
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.
+
+**Chỗ lệch bản sao**
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Bộ lọc | Bốn dropdown | Nguồn và Tình trạng | Hợp đồng |
+| Kho bận, kho khóa | Khối giữa trang, có câu thứ hai, nút «Mở lại kho» | Dải `ViewStateNotice`, nút «Mở lại» | Hợp đồng |
+| Đang tải | Khung xương bốn dòng | `LoadingState` | Hợp đồng |
+| Hết việc sau khi tác giả làm xong | «Không có mục khớp bộ lọc.» | «Không còn việc nào cần xử lý.» khi chưa lọc gì | Không có bộ lọc nào để bỏ |
+| Chữ «neo» | «mất neo», «Neo cần gắn lại» | «mất chỗ gắn», «Gắn lại đoạn» | Chữ của phiếu |
+| Đường dẫn trong hộp | Trên tiêu đề | Dưới tiêu đề | `Dialog` chung đặt tiêu đề ở đầu |
+| Việc «Gắn lại» | Phần hướng dẫn dưới hàng (A26) | Mở thẳng hộp (A20) | Hợp đồng |
+| Hướng dẫn cảnh thiếu giờ | «Focus trường giờ kết thúc…» | «Điền giờ kết thúc…» | Chữ cho tác giả |
+| Hướng dẫn của việc không còn mở | Vẫn có nút xác nhận | Chỉ có «Quay lại» | Việc đã xong, hoặc nguồn mới được đổi |
+| ⋯ khi chỉ đọc | Nút mờ | Mở được, mọi lệnh mờ | `MenuButton` chưa có trạng thái mờ |
+| Phân trang | «Trang 1 / 5» | Nút số trang | `Pagination` chung |
+| Cột nút | 190 px | 192 px | Bội của token |
+| Nút «Về …», «Bỏ lọc» | Nút không viền, có biểu tượng | Nút thường | `Button` chưa có kiểu này |
+| Thanh trạng thái ở màn đưa việc về | Có số việc | Không có | P-B76 |
+
+**Câu hỏi cho TL**
+
+1. «Mở việc» đưa tới hàng của việc ở đúng tình trạng của nó và mở sẵn phần hướng dẫn. Riêng việc «Gắn lại» chỉ đưa focus tới hàng, không tự mở hộp. Được không?
+2. Ở `off`, màn đưa việc về ẩn phát hiện của công cụ đang tắt và không báo gì. Có cần câu báo không?
+3. Đóng việc của nguồn «Nguồn đã đổi» rồi Mở lại thì việc thành Đang mở. Có nên để nguồn quyết không?
