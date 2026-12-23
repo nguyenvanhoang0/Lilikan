@@ -57,7 +57,7 @@ MHT-04. Hàng do `confirm_progress` ghi; kho 500 Chương, mỗi Chương tới 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca
 - [ ] Truy vấn, Bàn giao
 
 ## Nghiệm thu
