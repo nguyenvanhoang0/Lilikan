@@ -258,6 +258,19 @@ impl<'a> Reconciliation<'a> {
                 .push((OBJECTS, doc));
         }
         for record in records {
+            // Mục không có UUID riêng. Chép gốc kéo cả lượt và từng con, không đi ngược từ con.
+            if record["kind"] == "archive_op_item" {
+                if record["item_role"] == "child"
+                    && let (Some(op), Some(member)) =
+                        (uuid(record, "op_id"), uuid(record, "object_id"))
+                {
+                    children
+                        .entry(("archive_op", op))
+                        .or_default()
+                        .push((OBJECTS, member));
+                }
+                continue;
+            }
             let Some(child) = record_key(record, &self.ledger_kinds, &self.child_parents) else {
                 continue;
             };
@@ -268,11 +281,15 @@ impl<'a> Reconciliation<'a> {
             let fields = match copy_rule(record["kind"].as_str().unwrap_or_default()) {
                 Some(CopyRule::Parents(fields)) => fields,
                 Some(CopyRule::Root | CopyRule::Borrowed) => continue,
+                // Bản ghi mô-đun chưa khai cha qua codec vẫn đi theo phạm vi sở hữu.
                 None => &["owner_scope_id"][..],
             };
             for &field in fields {
-                if let Some(parent) = uuid(record, field) {
-                    children.entry((OBJECTS, parent)).or_default().push(child);
+                if let Some(parent) = uuid(record, field)
+                    && let Some(target) = core_reference_kind(record, field)
+                {
+                    let space = self.namespace(target, parent);
+                    children.entry((space, parent)).or_default().push(child);
                 }
             }
         }
@@ -327,6 +344,25 @@ impl<'a> Reconciliation<'a> {
 
     pub(super) fn copies_object(&self, id: Uuid) -> bool {
         self.copies.contains_key(&(OBJECTS, id))
+    }
+
+    // Kiểm sau khi đã mở rộng hết tập chép, kể cả con nhận quyết định gián tiếp.
+    pub(super) fn missing_archive_root(&self, rows: &[Value]) -> Option<Uuid> {
+        if self.copies.is_empty() {
+            return None;
+        }
+        let roots: BTreeMap<_, _> = rows
+            .iter()
+            .filter(|r| r["kind"] == "archive_op")
+            .filter_map(|r| Some((uuid(r, "op_id")?, uuid(r, "root_object_id")?)))
+            .collect();
+        rows.iter()
+            .filter(|r| r["kind"] == "archive_op_item" && r["item_role"] == "child")
+            .find_map(|r| {
+                let root = *roots.get(&uuid(r, "op_id")?)?;
+                (self.copies_object(uuid(r, "object_id")?) && !self.copies_object(root))
+                    .then_some(root)
+            })
     }
 
     pub(super) fn previously_had_module(&self, record: &Value) -> bool {
@@ -789,9 +825,16 @@ pub(super) fn copy_rule(kind: &str) -> Option<CopyRule> {
         "library" | "scope" | "story" => Root,
         "branch_meta" => Borrowed,
         "object" | "asset" | "doc" => Parents(&["owner_scope_id"]),
-        "context" => Parents(&["scope_id"]),
+        "context" | "format_role_set" => Parents(&["scope_id"]),
+        "work_progress" | "chapter_note" => Parents(&["chapter_id"]),
+        "relation_evidence" => Parents(&["anchor_id"]),
+        "policy_exception" => Parents(&["context_id", "object_id"]),
+        "asset_use" | "kit_apply" => Parents(&["target_id"]),
+        "archive_op" => Parents(&["root_object_id"]),
         "volume" | "chapter" => Parents(&["story_id"]),
-        "doc_version" | "doc_revision" | "text_anchor" | "doc_checkpoint" => Parents(&["doc_id"]),
+        "doc_note" | "doc_version" | "doc_revision" | "text_anchor" | "doc_checkpoint" => {
+            Parents(&["doc_id"])
+        }
         "provenance" => Parents(&["dest_object_id"]),
         _ => return None,
     })
@@ -872,6 +915,7 @@ fn core_reference_kind<'a>(record: &'a Value, field: &str) -> Option<&'a str> {
         "anchor_id" | "fork_anchor_id" => "text_anchor",
         "checkpoint_id" => "doc_checkpoint",
         "format_set_id" | "set_id" => "format_role_set",
+        "prev_apply_id" => "kit_apply",
         "pack_id" => "asset_pack",
         "archive_op_id" | "undo_of_op_id" => "archive_op",
         "op_id" if record["kind"] == "archive_op_item" => "archive_op",

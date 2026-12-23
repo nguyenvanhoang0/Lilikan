@@ -198,6 +198,9 @@ pub fn vault_import_with_cancel(
                 codecs,
                 &|id, namespace| proof.copy_id(id, namespace),
             )?;
+            if let Some(root) = plan.missing_archive_root(rows.core) {
+                return Err(conflict(format!("Copy requires archive root {root}")));
+            }
             // Kiểm lại ngay tại biên ghi. Lô đã bền không được tự xung đột khi tiếp tục.
             for (name, records) in &source.module_records {
                 let codec = codecs

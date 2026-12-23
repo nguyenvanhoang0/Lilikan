@@ -9,16 +9,16 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A58`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A58`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 248–289 | 248–289 | 134 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 780–865 | 780–865 | 276 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/records.rs` | dòng 58–145 | 58–145 | 246 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 248–307 | 248–307 | 202 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 816–929 | 816–929 | 370 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/records.rs` | dòng 58–152 | 58–152 | 282 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/package/reader/identity.rs` | dòng 38–78 | 38–78 | 112 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/package/reader/references.rs` | dòng 243–315 | 243–315 | 223 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 176–260 | 176–260 | 279 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 176–263 | 176–263 | 292 |
 
 ## Mục tiêu
 
@@ -34,13 +34,23 @@ TL đo trên `main` `dbff21f1`, một Truyện có mỗi loại một dòng, ch�
 |---|---|---|
 | `work_progress`, `chapter_note` | `chapter_id` | không chép |
 | `doc_note` | `doc_id` | không chép |
-| `policy_exception` | `object_id` | không chép |
+| `policy_exception` | `context_id` hoặc `object_id` (cả hai thì chỉ chép một lần) | không chép |
 | `kit_apply`, `asset_use` | `target_id` | không chép |
 | `format_role_set` | `scope_id` | không chép; Doc bản sao dùng chung bộ của Truyện gốc |
 | `archive_op` | `root_object_id` | không chép; mục của bản sao bị ghi vào **lượt Lưu trữ của Truyện gốc** |
-| `relation_evidence` | `link_object_id` | cùng dạng, TL chưa dựng được ca |
+| `relation_evidence` | `anchor_id` trong không gian `text_anchor` | cùng dạng, TL chưa dựng được ca |
 
 Hậu quả của dòng `archive_op`: sau khi chép, sao lưu **cả hai Truyện** đều trả `io.unreadable` («Invalid archive item»), và khôi phục Chương ở Truyện gốc mở luôn Chương ở bản sao.
+
+## Quyết định của TL
+
+[Chủ dự án xác nhận](https://github.com/nguyenvanhoang0/Lilikan/pull/619#issuecomment-7975421844) và [TL bổ sung 23/12](https://github.com/nguyenvanhoang0/Lilikan/pull/619#issuecomment-7975607949).
+
+- Tra không gian cha bằng `core_reference_kind`. Bằng chứng theo neo, ngoại lệ theo ngữ cảnh hoặc đối tượng như bảng trên. Đích hợp lệ ngoài phần chép giữ ID.
+- Ba dạng quy tắc gồm có cha, gốc (`library`, `scope`, `story`) và khóa mượn (`branch_meta`). Ca 13 lấy loại từ `records.rs::table` và khóa từ lược đồ.
+- `archive_op.undo_of_op_id` trống trong lượt Lưu trữ của gói. Đây là ca hồi quy.
+- Ca 9 chặn cả khi `allow_partial`, không cần gọi xem trước. Kiểm thêm khi chép trực tiếp gốc có con và ca 14.
+- P-A57 (#617) gộp trước. Sau khi lấy `main`, thêm ca xem trước báo ID con bị chặn kèm ID gốc bằng danh sách của P-A57. Nếu P-A57 chưa gộp thì báo TL, không mở hợp đồng mới.
 
 ## Bất biến
 
@@ -70,6 +80,7 @@ Hậu quả của dòng `archive_op`: sau khi chép, sao lưu **cả hai Truyệ
 | 11 | Nhập vào kho chưa có Truyện gốc, chọn Sao chép | đủ bản ghi, đúng tham chiếu |
 | 12 | Giữ bản kho; Lấy bản gói; nhập lần đầu; phục hồi, trên gói của ca 5 | như trước phiếu (hồi quy) |
 | 13 | Bộ thử duyệt mọi loại ở `records.rs::table` | loại có khóa UUID riêng đều có quy tắc cha; thử bỏ một quy tắc thì đỏ |
+| 14 | Chỉ chép Chương đã Lưu trữ là gốc của lượt riêng | Bản sao có lượt riêng đúng một `root`, không `conflict.state` |
 
 ## Phạm vi sửa
 
@@ -90,13 +101,14 @@ Hậu quả của dòng `archive_op`: sau khi chép, sao lưu **cả hai Truyệ
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [x] Ca đỏ theo Bảng ca
-- [ ] Quy tắc cha cho từng loại, bộ thử canh loại mới
-- [ ] Nhóm Lưu trữ của bản sao và ca 9
+- [x] Quy tắc cha cho từng loại, bộ thử canh loại mới
+- [x] Nhóm Lưu trữ của bản sao và ca 9
+- [ ] Sau khi P-A57 gộp, tích hợp xem trước và thử ca 9
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười ba ca của Bảng ca đạt; ca 1–9, 13 đỏ trước khi sửa. Phần «dùng chung bộ Thư viện» của ca 7 là hồi quy.
+- [x] Mười bốn ca của Bảng ca đạt; ca 1–9, 13, 14 đỏ trước khi sửa. Phần «dùng chung bộ Thư viện» của ca 7 là hồi quy.
 - [ ] Bộ thử P-A25, P-A43, P-A45, P-A46, P-A54, P-A55, P-A56 đạt, không sửa kỳ vọng.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
