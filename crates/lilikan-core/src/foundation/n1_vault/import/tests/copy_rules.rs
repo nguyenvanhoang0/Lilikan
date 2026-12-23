@@ -114,7 +114,6 @@ impl Case {
     fn new(block: bool) -> Self {
         let source = Fixture::new();
         let story = story(&source);
-        let mut codec = Codec::default();
         let mut rows = vec![];
         if block {
             rows.push(json!({"id":A,"kind":ROOT,"owner_scope_id":story}));
@@ -133,7 +132,10 @@ impl Case {
                 row["wrong_id"] = json!(B);
             }
         }
-        codec.rows = rows;
+        let codec = Codec {
+            rows,
+            ..Default::default()
+        };
         let mut w = CodecRegistry::default();
         w.register(&codec).unwrap();
         let path = capture(&source, story, &w);
@@ -170,6 +172,19 @@ impl Case {
     }
     fn target(&self) -> Fixture {
         let t = empty();
+        t.vault()
+            .write(DbFile::Workspace, |tx| {
+                tx.execute_batch("CREATE TABLE test_copy(id TEXT PRIMARY KEY, payload TEXT)")?;
+                tx.execute(
+                    "INSERT INTO test_copy VALUES(?1,?2)",
+                    params![
+                        LOCAL.to_string(),
+                        json!({"kind":"link","id":LOCAL}).to_string()
+                    ],
+                )?;
+                Ok(())
+            })
+            .unwrap();
         self.run(&t, Uuid::new_v4(), &ImportRequest::default())
             .unwrap();
         t
@@ -179,19 +194,6 @@ impl Case {
 fn empty() -> Fixture {
     let t = Fixture::new();
     t.initialize_vault_id();
-    t.vault()
-        .write(DbFile::Workspace, |tx| {
-            tx.execute_batch("CREATE TABLE test_copy(id TEXT PRIMARY KEY, payload TEXT)")?;
-            tx.execute(
-                "INSERT INTO test_copy VALUES(?1,?2)",
-                params![
-                    LOCAL.to_string(),
-                    json!({"kind":"link","id":LOCAL}).to_string()
-                ],
-            )?;
-            Ok(())
-        })
-        .unwrap();
     t
 }
 
@@ -215,18 +217,30 @@ fn rows(t: &Fixture) -> Vec<Value> {
 }
 
 fn snapshot(t: &Fixture) -> BTreeMap<String, Vec<Vec<rusqlite::types::Value>>> {
-    t.vault().read(DbFile::Workspace,|db|{
-        let mut tables=db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT IN ('op_jobs','op_attempts','op_item_results') AND name NOT LIKE 'sqlite_%'")?;
-        let mut data=BTreeMap::new();
-        for name in tables.query_map([],|r|r.get::<_,String>(0))?{
-            let name=name?;
-            let mut stmt=db.prepare(&format!("SELECT * FROM \"{name}\""))?;
-            let n=stmt.column_count();
-            let values=stmt.query_map([],|r|(0..n).map(|i|r.get(i)).collect::<rusqlite::Result<Vec<_>>>())?.collect::<rusqlite::Result<Vec<_>>>()?;
-            data.insert(name,values);
-        }
-        Ok(data)
-    }).unwrap()
+    t.vault()
+        .read(DbFile::Workspace, |db| {
+            let mut tables = db.prepare(
+                "SELECT name FROM sqlite_master WHERE type='table'
+             AND name NOT IN ('op_jobs','op_attempts','op_item_results')
+             AND name NOT LIKE 'sqlite_%'",
+            )?;
+            let mut data = BTreeMap::new();
+            for name in tables.query_map([], |r| r.get::<_, String>(0))? {
+                let name = name?;
+                let mut stmt = db.prepare(&format!("SELECT * FROM \"{name}\""))?;
+                let n = stmt.column_count();
+                let values = stmt
+                    .query_map([], |r| {
+                        (0..n)
+                            .map(|i| r.get(i))
+                            .collect::<rusqlite::Result<Vec<_>>>()
+                    })?
+                    .collect::<rusqlite::Result<Vec<_>>>()?;
+                data.insert(name, values);
+            }
+            Ok(data)
+        })
+        .unwrap()
 }
 
 fn rejected(c: &Case, t: &Fixture, key: Uuid, partial: bool) {
@@ -453,8 +467,7 @@ fn required() {
         c.codec.required = true;
         let err = c
             .run(&empty(), Uuid::new_v4(), &ImportRequest::default())
-            .err()
-            .unwrap();
+            .unwrap_err();
         assert_eq!(err.code, "io.unreadable");
     }
 }

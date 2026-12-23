@@ -98,7 +98,7 @@ Codec giả có một loại cha độc lập thuộc Truyện và hai loại co
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [x] Ca đỏ theo Bảng ca
 - [x] Giới hạn Sao chép ở nhập và xem trước
-- [ ] Tham chiếu tùy chọn
+- [x] Tham chiếu tùy chọn
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
