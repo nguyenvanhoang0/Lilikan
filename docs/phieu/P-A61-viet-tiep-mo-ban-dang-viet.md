@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [09](../hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md) «Mở tài liệu và Viết tiếp»; Studio; thẻ Viết tiếp của [P-B76](P-B76-viet-tiep-va-thanh-trang-thai.md) khi nối lệnh.
 - **Bản sửa của** Không có. Câu 2 của mô phỏng #649; chủ dự án đồng ý mở phiếu 23/12 14:01. Sửa 23/12 (TL) theo mô phỏng [#677](https://github.com/nguyenvanhoang0/Lilikan/pull/677), chủ dự án đồng ý 19:04: phạm vi cho các chỗ dựng `EdDocOpenReq`, đọc điểm khi revision đã dọn hay phiên bản đã Lưu trữ, lý do khi rơi về bản chính, lối mở không kèm `workspace_key` giữ như cũ.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6, N10) · **Mô phỏng** #677 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6, N10) · **Mô phỏng** #677 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A08](P-A08-don-lich-su-va-so-sanh.md), [P-A09](P-A09-mo-kho-va-viet-tiep.md) đã gộp); **Mở khóa** phiếu nối thẻ Viết tiếp (dự kiến)
 
 **Đã chốt** (chủ dự án, 23/12 14:22): Viết tiếp mở **bản đang viết dở lần trước**, kể cả khi khác bản chính, theo A24 §5 và quyết định #105 ngày 22/12. Quyết định này thay quy tắc 06–07/12 ở 09 (Viết tiếp luôn mở bản chính, chỉ dò lại chỗ đứng). Ví dụ: bản chính là v1, tối qua viết dở ở v2; hôm nay bấm Viết tiếp vào v2, chữ mới ghi tiếp vào v2. Quy tắc cũ sinh ra để đích mở luôn là đích ghi được; phiếu này giữ điều đó ở Bất biến 1.
@@ -80,12 +80,12 @@ MHT-02, MHT-05, MHT-06, MHT-12. Doc tới 5.000 đoạn, 60 phiên bản. Ngoài
 
 - [x] Kế hoạch: bất biến, ca đỏ
 - [x] Chọn đích và dò đoạn
-- [ ] Lưu vào phiên bản của điểm, adapter, Bàn giao
+- [x] Lưu vào phiên bản của điểm, adapter, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười một ca của Bảng ca đạt; ca 1, 3–6, 9 đỏ trước khi sửa.
-- [ ] 09 ghi quy tắc mới, đoạn 07/12 chuyển thành ghi chú «thay bởi P-A61».
+- [x] Mười hai ca của Bảng ca đạt; ca 1, 3–6, 9, 12 đỏ trước khi sửa.
+- [x] 09 ghi quy tắc mới, đoạn 07/12 chuyển thành ghi chú «thay bởi P-A61».
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -93,3 +93,23 @@ MHT-02, MHT-05, MHT-06, MHT-12. Doc tới 5.000 đoạn, 60 phiên bản. Ngoài
 Thẻ Viết tiếp và ba dải ở giao diện (P-B76 và phiếu nối dây); điểm ở khung phụ; đổi cách tính bản chính tự động.
 
 ## Bàn giao
+
+**Đã đọc** 12/12 mục bước + 11/11 mục phiếu, tiếp tục 5/5, Rust 1/1, TS 1/1. Ngoài mục lục đã tra xác nhận #689, mô phỏng #677, mẫu PR, SO_HUU và danh mục để chốt phạm vi. Đọc thêm các đoạn liên quan trong N3 (hợp đồng, lọc điểm, body), N4 (đọc tip, lịch sử, lưu và bộ thử), DDL điểm, revision, đối tượng, các chỗ dựng kiểu và Studio để kiểm nhánh kế thừa, lỗi dữ liệu và nguồn mở. Xem ca nhật ký trong `src-tauri/src/tests/activity.rs` để phân tích lần kiểm nhanh.
+
+**Đã xong** năm điều kiện #689.
+
+1. Lấy điểm và mở Viết tiếp ưu tiên điểm không gian cùng Doc, nhánh. Dự phòng khung chính giữ lý do cũ lẫn ID phiên bản mất của Doc mới.
+2. Studio chỉ gửi true khi có điểm khởi động. Tauri kiểm khóa trước khi nhận quyền.
+3. Đọc qua lịch sử nhìn thấy. Dọn revision giữ bản, blob hỏng báo lỗi. Ghi điểm và đổi bản chính giữ quy tắc cũ.
+4. Lưu kiểm đúng tip hoạt động tại Doc và nhánh. Đã thử gửi lại, chốt phiên, nhánh khác, revision cũ và bản Lưu trữ. Ghi thân mô-đun vẫn kiểm đầu làm việc.
+5. Cả hai lối mở dò đoạn trước rồi sau. Mất bản về đầu bản chính. Đã cập nhật 09.
+
+**Kiểm** 12/12 ca bảng, 30 ca Rust tập trung, 39 ca phiên viết. Ca 1, 3–6, 9, 12 đỏ trên mã cũ. Ca 2, 7, 8, 10, 11 hồi quy. Đã kiểm lại quyết định, nguyên nhân đỏ, cách chọn đích chung và hành vi đã chốt.
+
+Rust fmt, Clippy, toàn bộ cargo test (1.967 đạt, 4 bỏ qua), SQLite, hợp đồng, mọi tools/check_*.py và app check, lint, format:check, node đều đạt. Ca đóng tab qua 3/3 lần với Chromium 156 cục bộ.
+
+**Còn mở** Duyệt mã. Theo dõi CI trên PR, không tạo commit riêng để tick CI. Thẻ và dải thông báo thuộc phiếu sau.
+
+**Tiêu hao** 2 phiên. Công cụ không hiển thị % hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh chính xác.
+
+**Câu hỏi cho chủ dự án** Không còn. TL đã xác nhận thay quy tắc 07/12 và nối Studio lúc khởi động.
