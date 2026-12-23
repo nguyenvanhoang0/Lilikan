@@ -117,7 +117,7 @@ fn table(v: &Value) -> Result<Table, AppError> {
 }
 fn references(v: &Value) -> &'static [(&'static str, &'static str)] {
     match v["kind"].as_str() {
-        Some("pub_target") => &[("story_id", "story")],
+        Some("pub_target") => &[("story_id", "story"), ("owner_scope_id", "scope")],
         Some("pub_record") => &[
             ("target_id", "pub_target"),
             ("chapter_id", "chapter"),
@@ -164,7 +164,11 @@ impl PackageCodec for PubPackageCodec {
                 out.records.extend(t.read(c, "target_id", target)?);
             }
         }
-        for v in &out.records {
+        for v in &mut out.records {
+            // N1 dùng phạm vi chủ để sao chép cả đích chưa có bản ghi con.
+            if v["kind"] == TARGET.kind {
+                v["owner_scope_id"] = v["story_id"].clone();
+            }
             check_revisions(c, selection, v)?;
         }
         Ok(out)
@@ -173,6 +177,13 @@ impl PackageCodec for PubPackageCodec {
 fn validate(v: &Value) -> Result<(), AppError> {
     let t = table(v)?;
     if v["codec_version"] != 1 {
+        return Err(invalid());
+    }
+    // Bản ghi v1 cũ chỉ có story_id. Nếu có cả hai thì phải cùng chủ.
+    if t.kind == TARGET.kind
+        && v.get("owner_scope_id")
+            .is_some_and(|owner| owner != &v["story_id"])
+    {
         return Err(invalid());
     }
     for key in t.fields() {
@@ -226,6 +237,23 @@ fn validate(v: &Value) -> Result<(), AppError> {
     Ok(())
 }
 impl RestoreCodec for PubPackageCodec {
+    fn parent_copy_block_reason(&self, record: &Value) -> Option<&'static str> {
+        // ID con là mốc của N2. M9 không tạo mốc khi sao chép đích.
+        (record["kind"] == "pub_readiness").then_some("pub_readiness")
+    }
+
+    fn optional_reference_targets(
+        &self,
+        record: &Value,
+    ) -> &'static [(&'static str, &'static str)] {
+        // Tiền nhiệm chỉ có ở kho được kiểm cùng đích khi xếp chuỗi.
+        if record["kind"] == "pub_record" {
+            &[("replaces_publication_id", "pub_record")]
+        } else {
+            &[]
+        }
+    }
+
     fn name(&self) -> &str {
         "m09_pub"
     }
@@ -300,9 +328,12 @@ impl RestoreCodec for PubPackageCodec {
 
 fn matches_row(db: &Connection, row: &Value, keep_local: bool) -> Result<bool, AppError> {
     let t = table(row)?;
-    let Some(actual) = t.read(db, t.key(), uuid(&row["id"])?)?.pop() else {
+    let Some(mut actual) = t.read(db, t.key(), uuid(&row["id"])?)?.pop() else {
         return Ok(false);
     };
+    if t.kind == TARGET.kind && row.get("owner_scope_id").is_some() {
+        actual["owner_scope_id"] = actual["story_id"].clone();
+    }
     let mut expected = row.clone();
     if keep_local {
         expected["is_default"] = actual["is_default"].clone();

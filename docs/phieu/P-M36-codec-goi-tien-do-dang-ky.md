@@ -92,7 +92,7 @@ MHT-02, MHT-05.
 
 ## Nghiệm thu
 
-- [ ] Mười bảy ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [x] Mười bảy ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

@@ -399,6 +399,12 @@ use std::collections::BTreeSet;
 #[derive(Default)]
 struct Probe(Mutex<Vec<(Uuid, bool)>>);
 impl RestoreCodec for Probe {
+    fn parent_copy_block_reason(&self, row: &Value) -> Option<&'static str> {
+        PubPackageCodec.parent_copy_block_reason(row)
+    }
+    fn optional_reference_targets(&self, row: &Value) -> &'static [(&'static str, &'static str)] {
+        PubPackageCodec.optional_reference_targets(row)
+    }
     fn matches_existing(
         &self,
         db: &Connection,
