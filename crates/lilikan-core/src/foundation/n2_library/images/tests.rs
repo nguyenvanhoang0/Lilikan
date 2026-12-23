@@ -271,3 +271,129 @@ fn rolls_back_after_publication_then_detects_missing_bytes() {
         "io.unreadable"
     );
 }
+
+// Nghiệm thu P-A50 vòng 1 A. Kết quả thuộc lượt nhập, không thuộc đường dẫn.
+#[test]
+fn review_reused_reply_survives_source_change() {
+    let (root, mut req, _) = setup(PNG);
+    let v = root.vault();
+    let first = lib_image_import(v, req.clone(), 10).unwrap();
+    req.op_id = OpId::new();
+    let check = |r: LibImageImportRes| {
+        assert_eq!(r.image.asset_id, first.image.asset_id);
+        assert!(r.reused);
+        assert_eq!(list(v).total, 1);
+    };
+    check(lib_image_import(v, req.clone(), 11).unwrap());
+    fs::write(&req.path, JPG).unwrap();
+    check(lib_image_import(v, req.clone(), 12).unwrap());
+    fs::remove_file(&req.path).unwrap();
+    check(lib_image_import(v, req.clone(), 13).unwrap());
+    fs::write(&req.path, JPG).unwrap();
+    req.op_id = OpId::new();
+    let new = lib_image_import(v, req.clone(), 14).unwrap();
+    assert!(!new.reused);
+    assert_eq!(new.image.asset_id, req.op_id.0);
+    assert_eq!(list(v).total, 2);
+    fs::remove_file(&req.path).unwrap();
+    let replay = lib_image_import(v, req, 15).unwrap();
+    assert!(!replay.reused);
+    assert_eq!(replay.image.asset_id, new.image.asset_id);
+}
+
+fn rejected(data: &[u8]) {
+    let (root, req, _) = setup(data);
+    let e = lib_image_import(root.vault(), req, 10).unwrap_err();
+    assert_eq!(e.code, "input.invalid");
+    let f = e.fields.unwrap();
+    assert_eq!(f[0].field, "file");
+    assert_eq!(f[0].reason_key, "unsupported_image");
+    assert_eq!(list(root.vault()).total, 0);
+    let dir = root.1.join("assets");
+    assert!(!dir.exists() || fs::read_dir(dir).unwrap().next().is_none());
+}
+// Nghiệm thu P-A50 vòng 1 B. Dấu kết thúc trong chú thích không kết thúc ảnh chính.
+#[test]
+fn review_jpeg_main_scan() {
+    let mut bytes = JPG.to_vec();
+    bytes.splice(2..2, [255, 254, 0, 4, 255, 217]);
+    stored(&bytes, "image/jpeg");
+    rejected(&bytes[..bytes.len() - 10]);
+    rejected(&bytes[..bytes.len() - 1]);
+}
+// Nghiệm thu P-A50 vòng 1 C. Kiểm cả kích thước RIFF và khối cuối.
+#[test]
+fn review_webp_extents() {
+    stored(WEBP, "image/webp");
+    rejected(&WEBP[..248]);
+    rejected(&WEBP[..257]);
+    let mut short = WEBP[..248].to_vec();
+    short[4..8].copy_from_slice(&240u32.to_le_bytes());
+    rejected(&short);
+}
+fn named(names: &[&str]) -> TestVault {
+    let (root, mut req, _) = setup(PNG);
+    for (n, name) in names.iter().enumerate() {
+        image::GrayImage::new(1, n as u32 + 1)
+            .save_with_format(&req.path, image::ImageFormat::Png)
+            .unwrap();
+        req.op_id = OpId::new();
+        req.display_name = Some(name.to_string());
+        lib_image_import(root.vault(), req.clone(), n as i64 + 10).unwrap();
+    }
+    root
+}
+// Nghiệm thu P-A50 ca 11.
+#[test]
+fn review_default_page() {
+    let root = named(&["Gió"; 31]);
+    let page = |offset, limit| {
+        lib_image_list(
+            root.vault(),
+            LibImageListReq {
+                offset,
+                limit,
+                name_filter: Some("ió".into()),
+                ..Default::default()
+            },
+        )
+        .unwrap()
+    };
+    let a = page(None, None);
+    let b = page(Some(24), None);
+    assert_eq!(
+        (a.total, b.total, a.images.len(), b.images.len()),
+        (31, 31, 24, 7)
+    );
+    let ids = a
+        .images
+        .iter()
+        .chain(&b.images)
+        .map(|i| i.asset_id)
+        .collect::<std::collections::HashSet<_>>();
+    assert_eq!(ids.len(), 31);
+    assert_eq!(page(None, Some(30)).images.len(), 30);
+}
+// Nghiệm thu P-A50 ca 12.
+#[test]
+fn review_canonical_names() {
+    let root = named(&["Gió", "Gio\u{301}", "Giò", "Gio"]);
+    let names = |s: &str| {
+        lib_image_list(
+            root.vault(),
+            LibImageListReq {
+                name_filter: Some(s.into()),
+                ..Default::default()
+            },
+        )
+        .unwrap()
+        .images
+        .into_iter()
+        .map(|i| i.display_name)
+        .collect::<Vec<_>>()
+    };
+    for s in ["gió", "gio\u{301}"] {
+        assert_eq!(names(s), ["Gio\u{301}", "Gió"]);
+    }
+    assert_eq!(names("gio"), ["Gio"]);
+}
