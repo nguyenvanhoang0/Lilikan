@@ -100,17 +100,17 @@ fn same_children(db: &Connection, v: &Value, ctx: Uuid, scene: Uuid) -> Result<b
                     }
                 }
             }
+            let reconciled = name == "mentions"
+                && (item["anchor_id"] != local["anchor_id"]
+                    || item["binding_no"] != local["binding_no"])
+                && reconciled_mention(db, v, item, &local)?;
             for &field in shape.columns {
                 if name == "parts"
                     && (field.ends_with("_anchor_id") || field.ends_with("_binding_no"))
                 {
                     continue;
                 }
-                if name == "mentions"
-                    && field == "binding_no"
-                    && item[field] != local[field]
-                    && reconciled_mention(db, v, item, &local)?
-                {
+                if reconciled && matches!(field, "anchor_id" | "binding_no") {
                     continue;
                 }
                 if item[field] != local[field] {
@@ -128,16 +128,16 @@ fn same_children(db: &Connection, v: &Value, ctx: Uuid, scene: Uuid) -> Result<b
 // N1 so trước khi nạp. Chỉ dùng lại lần gắn đã hòa giải cho cùng bộ
 // Doc, neo, lần gắn nguồn của một Phần trong chính cảnh này.
 fn reconciled_mention(db: &Connection, scene: &Value, item: &Value, local: &Value) -> Result<bool> {
-    if item["anchor_id"].is_null() || local["binding_no"].is_null() {
+    if item["anchor_id"].is_null() {
         return Ok(false);
     }
-    let anchor = id(item, "anchor_id")?;
-    let doc = id(item, "doc_id")?;
-    let source = number(item, "binding_no")?;
-    let target = number(local, "binding_no")?;
-    if load::last_live_binding(db, anchor, doc)? != Some(target) {
+    let ctx = id(scene, "context_id")?;
+    let key = id(scene, "id")?;
+    let (anchor, binding) = load::mention_pair(db, ctx, key, item)?;
+    if local["anchor_id"] != anchor || local["binding_no"] != binding {
         return Ok(false);
     }
+    let source = id(item, "anchor_id")?;
     for part in items(scene, "parts")? {
         for role in ["outline", "prose"] {
             if part[format!("{role}_anchor_id")] != item["anchor_id"]
@@ -146,18 +146,33 @@ fn reconciled_mention(db: &Connection, scene: &Value, item: &Value, local: &Valu
             {
                 continue;
             }
+            // Không lọc trạng thái việc: đóng việc không làm mất dấu vết.
             let tracked: bool = db.query_row(
-                &format!("SELECT EXISTS(SELECT 1 FROM tl_scene_parts p
-                    JOIN tl_anchor_issues i USING(context_id,scene_part_id)
+                &format!(
+                    "SELECT EXISTS(SELECT 1 FROM tl_scene_parts p
                     WHERE p.context_id=?1 AND p.scene_id=?2 AND p.scene_part_id=?3
-                    AND p.{role}_anchor_id=?4 AND p.{role}_binding_no=?5
-                    AND i.anchor_role=?6 AND i.issue_code='lost'
-                    AND i.original_anchor_id=?4 AND i.original_binding_no=?5)
-                    AND NOT EXISTS(SELECT 1 FROM anchor_revisions
-                    WHERE anchor_id=?4 AND doc_id=?7 AND binding_no=?8 AND attachment_code<>'lost')"),
-                params![id(scene,"context_id")?.as_bytes(),id(scene,"id")?.as_bytes(),
-                id(part,"scene_part_id")?.as_bytes(),anchor.as_bytes(),target,role,doc.as_bytes(),source],
-                |r|r.get(0))?;
+                    AND p.{role}_anchor_id IS ?4 AND p.{role}_binding_no IS ?5
+                    AND (EXISTS(SELECT 1 FROM tl_anchor_issues i
+                         WHERE i.context_id=?1 AND i.scene_part_id=?3 AND i.anchor_role=?6
+                         AND i.issue_code='lost' AND i.original_anchor_id=?7
+                         AND i.original_binding_no=coalesce(?5,?8))
+                    OR (?4 IS NULL AND EXISTS(SELECT 1 FROM review_queue
+                         WHERE context_id=?1 AND target_id=?2 AND source_part='m04_tl'
+                         AND item_kind='anchor_relink' AND dedupe_key=?9))))"
+                ),
+                params![
+                    ctx.as_bytes(),
+                    key.as_bytes(),
+                    id(part, "scene_part_id")?.as_bytes(),
+                    binding.as_i64().map(|_| source.into_bytes()),
+                    binding.as_i64(),
+                    role,
+                    source.as_bytes(),
+                    number(item, "binding_no")?,
+                    format!("anchor:{source}")
+                ],
+                |r| r.get(0),
+            )?;
             if tracked {
                 return Ok(true);
             }

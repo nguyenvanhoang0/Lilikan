@@ -115,13 +115,42 @@ fn subject(tx: &Transaction, v: &mut Value, scope: Uuid, key: Uuid) -> Result<()
     Ok(())
 }
 
-pub(super) fn last_live_binding(db: &Connection, anchor: Uuid, doc: Uuid) -> Result<Option<i64>> {
+fn last_live_binding(db: &Connection, anchor: Uuid, doc: Uuid) -> Result<Option<i64>> {
     Ok(db.query_row(
         "SELECT max(binding_no) FROM anchor_revisions WHERE anchor_id=?1 AND doc_id=?2
          AND attachment_code<>'lost'",
         params![anchor.as_bytes(), doc.as_bytes()],
         |r| r.get(0),
     )?)
+}
+
+// Kết quả cho hàng Có mặt khi Doc giữ bản máy. Hai trường luôn đi cùng nhau.
+pub(super) fn mention_pair(
+    db: &Connection,
+    ctx: Uuid,
+    scene: Uuid,
+    item: &Value,
+) -> Result<(Value, Value)> {
+    let anchor = id(item, "anchor_id")?;
+    let doc = id(item, "doc_id")?;
+    let last: Option<i64> = db.query_row(
+        "SELECT max(r.binding_no) FROM anchor_revisions r
+         JOIN text_anchors a USING(anchor_id,doc_id)
+         JOIN tl_scenes s ON s.context_id=a.context_id
+         WHERE a.context_id=?1 AND s.scene_id=?2 AND a.doc_id=?3
+           AND a.anchor_id=?4 AND r.attachment_code<>'lost'",
+        params![
+            ctx.as_bytes(),
+            scene.as_bytes(),
+            doc.as_bytes(),
+            anchor.as_bytes()
+        ],
+        |r| r.get(0),
+    )?;
+    Ok(match last {
+        Some(n) => (item["anchor_id"].clone(), json!(n)),
+        None => (Value::Null, Value::Null),
+    })
 }
 
 struct Group<'a> {
@@ -281,7 +310,16 @@ impl Group<'_> {
             let mut row = item.clone();
             let key = id(item, "mention_id")?;
             subject(self.tx, &mut row, self.scope, key)?;
-            self.reconcile(&mut row, "anchor_id", "binding_no", "doc_id")?;
+            if !item["anchor_id"].is_null()
+                && let Some(import) = self.import
+                && import.keeps_local_doc(id(item, "doc_id")?)
+            {
+                let (anchor, binding) = mention_pair(self.tx, self.context, scene, item)?;
+                row["anchor_id"] = anchor;
+                row["binding_no"] = binding;
+            } else {
+                self.reconcile(&mut row, "anchor_id", "binding_no", "doc_id")?;
+            }
             insert(
                 self.tx,
                 &MENTION,

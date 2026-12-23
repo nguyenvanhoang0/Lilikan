@@ -4,6 +4,12 @@ fn reconcile(mode: &str) {
     reconcile_choice(mode, false)
 }
 fn reconcile_choice(mode: &str, explicit: bool) {
+    let edit = mode.strip_prefix("edit_");
+    let mode = if edit.is_some() { "missing" } else { mode };
+    let close = mode.starts_with("done_");
+    let mode = mode.strip_prefix("done_").unwrap_or(mode);
+    let empty = matches!(mode, "lost" | "lost_equal" | "missing");
+    let has_mention = empty || mode == "mention";
     let c = Case::new();
     let (t, _, rev) = parts::doc(&c.f, c.f.context);
     let chapter = c.f.chapter(None);
@@ -54,7 +60,7 @@ fn reconcile_choice(mode: &str, explicit: bool) {
                 b.as_bytes()
             ],
         )?;
-        if mode == "mention" {
+        if has_mention {
             tx.execute(
                 "INSERT INTO tl_mentions(mention_id,context_id,subject_id,subject_kind,
                 mention_code,scene_id,anchor_id,binding_no)
@@ -119,8 +125,43 @@ fn reconcile_choice(mode: &str, explicit: bool) {
         ),
         (c.f.story.0, ImportDecision::KeepLocal),
     ];
-    let empty = matches!(mode, "lost" | "lost_equal" | "missing");
     for i in 0..2 {
+        if i == 1
+            && let Some(change) = edit
+        {
+            let (sql, target) = match change {
+                "subject" => ("UPDATE tl_mentions SET subject_id=?1", c.scene),
+                "part" => ("UPDATE tl_mentions SET scene_part_id=?1", part),
+                "anchor" => ("UPDATE tl_mentions SET anchor_id=?1,binding_no=1", b),
+                "trace" => (
+                    "UPDATE review_queue SET target_id=?1 WHERE item_kind='anchor_relink'",
+                    c.scene,
+                ),
+                _ => unreachable!(),
+            };
+            dest.write(DbFile::Workspace, |tx| {
+                assert_eq!(tx.execute(sql, [target.as_bytes()])?, 1);
+                Ok(())
+            })
+            .unwrap();
+            let snapshot = || {
+                dest.write(DbFile::Workspace, |tx| {
+                    Ok(tx.query_row(
+                        "SELECT group_concat(hex(mention_id)||hex(subject_id)||hex(scene_part_id)||
+                    hex(anchor_id)||quote(binding_no)||hex(item_id)||hex(target_id)||state)
+                    FROM tl_mentions CROSS JOIN review_queue WHERE item_kind='anchor_relink'",
+                        [],
+                        |r| r.get::<_, String>(0),
+                    )?)
+                })
+                .unwrap()
+            };
+            let before = snapshot();
+            let err = round_one::apply(&dest, &p, Uuid::new_v4(), &decisions).unwrap_err();
+            assert_eq!(err.code, "conflict.state");
+            assert_eq!(before, snapshot());
+            return;
+        }
         import(&dest, &p, &decisions);
         dest.write(DbFile::Workspace, |tx| {
             let list = crate::modules::m04_tl::parts::list(tx, c.f.context, scene)?;
@@ -128,13 +169,22 @@ fn reconcile_choice(mode: &str, explicit: bool) {
             assert_eq!(list[0].description.as_deref(), Some("keep"));
             assert_eq!(list[0].outline, Some((b, 1)));
             assert_eq!(list[0].prose, (!empty).then_some((a, 1)));
-            if mode == "mention" {
-                let rows = tx.query_row("SELECT count(*),mention_id,anchor_id,binding_no FROM tl_mentions WHERE scene_id=?1",
-                    [scene.as_bytes()], |r| Ok((r.get::<_,i64>(0)?,r.get::<_,[u8;16]>(1)?,r.get::<_,[u8;16]>(2)?,r.get::<_,i64>(3)?)))?;
-                assert_eq!(rows,(1,mention.into_bytes(),a.into_bytes(),1));
+            if has_mention {
+                let mut stmt = tx.prepare(
+                    "SELECT mention_id,anchor_id,binding_no FROM tl_mentions WHERE scene_id=?1",
+                )?;
+                let mut rows = stmt.query([scene.as_bytes()])?;
+                let row = rows.next()?.unwrap();
+                assert_eq!(row.get::<_, [u8; 16]>(0)?, mention.into_bytes());
+                assert_eq!(
+                    row.get::<_, Option<[u8; 16]>>(1)?,
+                    (!empty).then_some(a.into_bytes())
+                );
+                assert_eq!(row.get::<_, Option<i64>>(2)?, (!empty).then_some(1));
+                assert!(rows.next()?.is_none());
             }
             if empty {
-                let state = if i == 0 { "open" } else { "done" };
+                let state = if !close || i == 0 { "open" } else { "done" };
                 let reviews = tx.query_row(
                     "SELECT count(*) FROM review_queue WHERE item_kind='anchor_relink'
                      AND dedupe_key=?1 AND target_id=?2 AND state=?3",
@@ -147,11 +197,21 @@ fn reconcile_choice(mode: &str, explicit: bool) {
                         .get::<_, i64>(0))?,
                     0
                 );
-                tx.execute(
-                    "UPDATE review_queue SET state='done', resolved_utc_ms=9
+                assert_eq!(
+                    tx.query_row(
+                        "SELECT count(*) FROM review_queue WHERE item_kind='anchor_relink'",
+                        [],
+                        |r| r.get::<_, i64>(0)
+                    )?,
+                    1
+                );
+                if close && i == 0 {
+                    tx.execute(
+                        "UPDATE review_queue SET state='done', resolved_utc_ms=9
                             WHERE item_kind='anchor_relink'",
-                    [],
-                )?;
+                        [],
+                    )?;
+                }
             } else {
                 let issues = tx.query_row(
                     "SELECT count(*) FROM tl_anchor_issues WHERE original_anchor_id=?1
@@ -214,7 +274,9 @@ fn reconcile_choice(mode: &str, explicit: bool) {
 }
 #[test]
 fn retry_scene_mention() {
-    reconcile("mention")
+    for explicit in [false, true] {
+        reconcile_choice("mention", explicit);
+    }
 }
 #[test]
 fn kept_doc() {
@@ -248,5 +310,27 @@ fn lost_same_number() {
 fn explicit_keep_local() {
     for mode in ["once", "missing", "lost"] {
         reconcile_choice(mode, true)
+    }
+}
+
+#[test]
+fn explicit_lost_same_number() {
+    reconcile_choice("lost_equal", true)
+}
+#[test]
+fn closed_mention_review() {
+    for explicit in [false, true] {
+        for mode in ["done_missing", "done_lost", "done_lost_equal"] {
+            reconcile_choice(mode, explicit);
+        }
+    }
+}
+
+#[test]
+fn empty_mention_requires_trace_and_unchanged_fields() {
+    for explicit in [false, true] {
+        for mode in ["edit_subject", "edit_part", "edit_anchor", "edit_trace"] {
+            reconcile_choice(mode, explicit);
+        }
     }
 }

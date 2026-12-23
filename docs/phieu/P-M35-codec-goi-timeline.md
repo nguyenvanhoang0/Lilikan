@@ -60,6 +60,11 @@ Truyện A có Timeline chính, Quyển 1 có hai cảnh dự kiến (một có 
 | 9c | Như ca 9, nhập lại cùng gói lần nữa | vẫn một việc `lost`, neo không thêm lần gắn `lost` |
 | 9d | Như ca 9c, nhưng tác giả đã xử lý việc `lost` trước khi nhập lại | không lỗi khóa `UNIQUE`; việc giữ trạng thái đã xử lý, không mở việc mới |
 | 9e | Truyện có hàng Có mặt gắn Chương 2 (chưa chia cảnh); sao lưu rồi phục hồi | hàng còn, cùng ID, `scene_id` trống |
+| 9f | 9f–9j nhập cùng gói hai lần, thử cả giữ Doc trực tiếp và qua Chương. Có mặt và Phần cùng cảnh trỏ (A, 2), máy còn (A, 1) | cả hai lần cùng một hàng (A, 1) |
+| 9g | Như 9f, máy thiếu neo A | cùng một hàng (NULL, NULL), một việc gắn lại |
+| 9h | Như 9f, máy chỉ còn lost, thử cả lần 1 và lần 2 | như 9g |
+| 9i | Như 9g và 9h, đóng việc trước lần hai | vẫn một việc đã đóng, một hàng trống neo |
+| 9j | Sau lần một đổi chủ thể, Phần, neo hoặc không còn dấu vết đúng cảnh | lần hai conflict.state, kho không đổi |
 | 10 | Thành viên Arc hoặc hàng Có mặt trỏ Chương không có trong gói lẫn kho | bỏ hàng đó, không ghi mồ côi |
 
 ## Phạm vi sửa
