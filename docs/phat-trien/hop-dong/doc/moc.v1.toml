@@ -20,6 +20,7 @@ nguon = ["moc_fact_states.fact_id", "moc_fact_states.profile_id", "moc_fact_stat
 mo_ta = """
 Chuỗi bản ghi của một hồ sơ theo thứ tự kể hiện tại; attribute_code trống thì mọi thuộc tính. Xếp theo mã thuộc tính, đầu unknown, rồi start_index tăng dần, rồi đầu không xếp được, cuối cùng fact_id.
 start_index, end_index trống khi biên không có vị trí: chưa rõ, còn tiếp diễn, hoặc Chương hay cảnh đã mất.
+conflicting: có ít nhất một đơn vị mà state_at trả conflict và bản ghi phủ chắc chắn đơn vị đó với giá trị khác null (sửa 23/12, P-M58).
 """
 tham_so = { context_id = "Id", profile_id = "Id", attribute_code = "string?" }
 ket_qua = "FactItem[]"
@@ -28,7 +29,7 @@ nguon = ["moc_fact_states.fact_id", "moc_fact_states.attribute_code", "moc_fact_
 [phuong_thuc.states_query]
 mo_ta = """
 Tìm hồ sơ theo một thuộc tính trong khoảng đơn vị [from, to], tính cả hai đầu. value trống là mọi giá trị; có thì so bằng JSON.
-mode sometime: mỗi đoạn liền nhau cùng giá trị là một hit. throughout: một hit khi mọi đơn vị trong khoảng đều có cùng một giá trị. changed: mỗi đơn vị sau from mà giá trị khác đơn vị liền trước là một hit, value là giá trị mới.
+mode sometime: mỗi đoạn liền nhau cùng giá trị là một hit. throughout: một hit khi mọi đơn vị trong khoảng đều có cùng một giá trị. changed: mỗi đơn vị sau from mà giá trị khác đơn vị liền trước là một hit, value là giá trị mới; đơn vị liền trước là empty cũng tính là khác, đơn vị liền trước undetermined hay conflict thì hồ sơ đã nằm ở unresolved.
 Tại một mốc là sometime với from bằng to. Chỉ đơn vị có status value mới thành hit; hồ sơ có đơn vị undetermined hoặc conflict trong khoảng nằm ở unresolved, theo ID.
 Hồ sơ đang Lưu trữ không trả. hits xếp theo from_index rồi profile_id.
 """

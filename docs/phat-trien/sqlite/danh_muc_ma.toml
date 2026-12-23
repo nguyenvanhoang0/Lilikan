@@ -228,7 +228,7 @@ fan = { nhom = "genre", ten = "Huyền huyễn, Fantasy, Khoa học viễn tư�
 tien = { nhom = "genre", ten = "Tiên hiệp, Tu chân, Võ hiệp", tinh_nang = ["wiki.prof", "wiki.time", "wiki.stat", "wiki.rel", "wiki.relx", "tl.lin", "tl.world", "tl.warp", "search.state"], kiem_tra = "record" }
 mys = { nhom = "genre", ten = "Trinh thám, Bí ẩn, Kinh dị", tinh_nang = ["wiki.prof", "wiki.prop", "wiki.time", "moc.know", "wiki.relx", "tl.lin", "tl.world", "tl.clue", "search.scene"], kiem_tra = "warn" }
 rom = { nhom = "genre", ten = "Ngôn tình, Tình cảm", tinh_nang = ["wiki.prof", "wiki.time", "wiki.rel", "moc.know", "tl.lin"], kiem_tra = "record" }
-rpg = { nhom = "genre", ten = "LitRPG, Hệ thống, Game", tinh_nang = ["wiki.prof", "wiki.time", "wiki.stat", "tl.lin", "search.state"], kiem_tra = "warn" }
+rpg = { nhom = "genre", ten = "LitRPG, Hệ thống, Game", tinh_nang = ["wiki.prof", "wiki.time", "wiki.stat", "wiki.rel", "wiki.relx", "tl.lin", "search.state"], kiem_tra = "warn" }
 his = { nhom = "genre", ten = "Lịch sử, Dã sử", tinh_nang = ["wiki.prof", "wiki.cite", "wiki.rel", "tl.lin", "tl.world", "tl.cal", "tl.calx"], kiem_tra = "record" }
 fanf = { nhom = "genre", ten = "Đồng nhân, Fanfiction", tinh_nang = ["wiki.prof", "wiki.canon", "tl.lin", "tl.world"], kiem_tra = "record" }
 life = { nhom = "genre", ten = "Đời thường, Hiện đại, Học đường", tinh_nang = ["wiki.prof", "jour.goal"], kiem_tra = "off" }
