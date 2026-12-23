@@ -117,6 +117,7 @@ pub(super) fn compare(
             }
         }
         Ok(ImportPreview {
+            copy_restrictions: Vec::new(),
             conflicts,
             scope: package.manifest.scope,
             snapshot_commit_seq: package.manifest.snapshot_commit_seq,

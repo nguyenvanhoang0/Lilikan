@@ -69,6 +69,13 @@ Codec giả có một loại cha độc lập thuộc Truyện và hai loại co
 | 11 | Tham chiếu bắt buộc thiếu đích trong gói; đường dẫn khai cả hai nơi, thiếu đích | `io.unreadable` ở cả hai |
 | 12 | Codec chỉ khai tham chiếu tùy chọn, bản ghi có thêm trường `_id` cũ chưa khai | trường cũ vẫn đổi theo bản sao như trước |
 | 13 | Ca 7 ngắt sau lô lõi, sau lô codec rồi chạy lại cùng `job_id` | cùng ID, cùng liên kết, một bản sao |
+| 9b | Trường `*_id` tùy chọn trên cha không có khai báo khác, trùng UUID loại khác được Sao chép | giữ ID, không đi đường cũ |
+| 14 | A là dòng giữ chỗ, lần lượt chọn A và Truyện | A không tạo bản sao, Truyện bị chặn, xem trước chỉ nêu Truyện |
+
+## Quyết định của TL trên PR #617 (23/12)
+
+- Ca 1, 3, 4, 6, 14 dùng chung đồ thị cha–con tách từ `extend_copies`. P-A57 gộp trước P-A58. So nội dung và sự kiện từ sau dựng vùng tạm, trừ ba bảng theo dõi việc nền. Có khóa chặn mà thiếu cha hợp lệ thì `io.unreadable` trước ghi.
+- Ca 7–12 kiểm loại và UUID trên cha, con và mảng lồng. Ca 12 dùng cha không khai `import_parent`. Giữ cách xử lý trường cũ trên con. Ca 13 ngắt sau từng commit trong hai lượt riêng, cùng `job_id` khi tiếp tục, đối chiếu lượt thành công.
 
 ## Phạm vi sửa
 
@@ -78,7 +85,7 @@ Codec giả có một loại cha độc lập thuộc Truyện và hai loại co
 
 - Hai phương thức mặc định mới ở `RestoreCodec`, không đổi chữ ký đang có. Tên do người làm đề xuất ở kế hoạch.
 - Lỗi nhập: `conflict.state`, `fields[0] = { field: "decisions", reason_key: <khóa của codec> }`, `detail` nêu loại và ID của cha bị giới hạn. Không mã lỗi mới.
-- `ImportPreview` thêm một danh sách cho giới hạn Sao chép. Cấu trúc này chưa có lệnh Tauri và chưa sinh kiểu TS nên thêm trường được. Không nhét vào `ImportMatch`, vì mục đó chỉ có khi ID đã có ở kho.
+- `ImportPreview` thêm một danh sách cho giới hạn Sao chép. Chỉ thêm ở lõi. Lệnh Tauri đã có, chép từng trường sang `VaultImportPreviewRes`, giữ nguyên hợp đồng. Không nhét vào `ImportMatch`, vì mục đó chỉ có khi ID đã có ở kho.
 - Nội dung của ID không phải UUID do `validate` của codec chặn, N1 không kiểm thêm.
 
 ## Miền hỗ trợ
@@ -89,14 +96,14 @@ Codec giả có một loại cha độc lập thuộc Truyện và hai loại co
 ## Tiến độ
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca
 - [ ] Giới hạn Sao chép ở nhập và xem trước
 - [ ] Tham chiếu tùy chọn
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười ba ca của Bảng ca đạt; ca 1, 3, 6, 7, 10 đỏ trước khi sửa. Ca 4 cần trường mới nên không tính đỏ vì lỗi biên dịch.
+- [ ] Các ca 1–14 và 9b của Bảng ca đạt; ca 1, 3, 6, 7, 10 đỏ trước khi sửa. Ca 4 cần trường mới nên không tính đỏ vì lỗi biên dịch.
 - [ ] Bộ thử P-A45, P-A46, P-A55, P-A56 và codec M1, M2, M10 đạt, không sửa kỳ vọng.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

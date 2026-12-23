@@ -177,6 +177,9 @@ pub fn vault_import_with_cancel(
     let mut first = true;
     let mut foreign_records = Some(foreign_records);
     let status = vault.run_job(staged.job_id, cancel, |tx, _| {
+        if !first {
+            crate::common::breakpoint::breakpoint!("import.after_batch_commit");
+        }
         let now = vault.utc_now_ms()?;
         // Doc mới có khóa ngoại vòng giữa phiên bản, revision, tip và đầu.
         tx.pragma_update(None, "defer_foreign_keys", true)?;
