@@ -940,3 +940,68 @@ fn a_slow_open_does_not_make_the_first_tick_a_sleep() {
         )]
     );
 }
+
+// Nghiệm thu P-A59: tắt riêng Quyển 2, bản thảo gốc Truyện vẫn ghi phiên.
+#[test]
+fn draft_language_volume_recording_override() {
+    for in_volume in [false, true] {
+        let root = tempfile::tempdir().unwrap();
+        let (app, vault_id) = start(root.path());
+        let story = app.create_story(1);
+        let context = &story.docs[0]["context_id"];
+        let volume = || {
+            app.call(
+                "lib_volume_create",
+                json!({"op_id":op(),"story_id":story.id}),
+            )["volume_id"]
+                .clone()
+        };
+        let first = volume();
+        app.call(
+            "lib_chapter_create",
+            json!({"op_id":op(),"story_id":story.id,"context_id":context,"volume_id":first}),
+        );
+        let second = volume();
+        assert_ne!(first, second);
+        let session = app.state().session().unwrap();
+        for (target, enabled) in [
+            (ScopeTarget::Story(story_id(&story)), true),
+            (
+                ScopeTarget::Volume(serde_json::from_value(second.clone()).unwrap()),
+                false,
+            ),
+        ] {
+            cfg_local_set(
+                &session.vault,
+                CfgLocalSetReq {
+                    op_id: OpId::new(),
+                    key: "journal.enabled".into(),
+                    target: Some(target),
+                    value: json!(enabled),
+                },
+                utc_now_ms().unwrap(),
+            )
+            .unwrap();
+        }
+        let doc = Editor::new(session.vault.clone())
+            .ed_doc_create(lilikan_core::foundation::n3_editor::EdDocCreateReq {
+                op_id: OpId::new(),
+                context_id: serde_json::from_value(context.clone()).unwrap(),
+                volume_id: in_volume.then(|| serde_json::from_value(second).unwrap()),
+                title: "Bến Gió".into(),
+                doc_kind: lilikan_core::foundation::n3_editor::DocKind::Prose,
+                language_tag: String::new(),
+            })
+            .unwrap();
+        app.type_twice(&json!({"context_id":context,"doc_id":doc.doc_id}));
+        app.state().close_vault();
+        let conn = journal(&root.path().join("data"), &vault_id);
+        assert_eq!(
+            count(
+                &conn,
+                "SELECT COUNT(*) FROM act_sessions WHERE session_kind='writing'"
+            ),
+            i64::from(!in_volume)
+        );
+    }
+}
