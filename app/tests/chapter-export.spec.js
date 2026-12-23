@@ -60,7 +60,9 @@ async function openNewChapter(page, search = "") {
     "Truyện chưa đặt tên",
   );
   await page.getByRole("button", { name: "Chương mới" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Đang viết");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Chương chưa đặt tên",
+  );
   await expect(editor(page)).toBeFocused();
 }
 

@@ -215,6 +215,7 @@ impl Fixture {
                 confirm_progress(
                     tx,
                     &ConfirmProgress {
+                        progress_id: None,
                         context_id: scope.context_id,
                         chapter_id: scope.chapter_id,
                         language_tag: scope.language_tag,
@@ -1182,3 +1183,4 @@ fn p_a38_reports_pending_update_for_same_version_after_restore() {
     assert_eq!(summary.published, 1);
     assert_eq!(summary.pending_updates, [chapter]);
 }
+mod b88;

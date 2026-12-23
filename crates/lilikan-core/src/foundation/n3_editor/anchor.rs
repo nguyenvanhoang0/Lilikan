@@ -314,9 +314,13 @@ fn validate_range(
     target: DocTarget,
     range: &AnchorRange,
 ) -> Result<String, AppError> {
-    let revision = n4_versions::find_revision(conn, range.revision_id)?
-        .filter(|rev| rev.doc_id == target.doc_id && rev.context_id == target.context_id)
-        .ok_or_else(|| invalid("revision_id"))?;
+    let revision = n4_versions::find_visible_revision(
+        conn,
+        target.context_id,
+        target.doc_id,
+        range.revision_id,
+    )?
+    .ok_or_else(|| invalid("revision_id"))?;
     let content = n4_versions::read_content(conn, &revision.content_key)?;
     let mut paragraphs = Vec::new();
     collect_paragraphs(&content, &mut paragraphs);

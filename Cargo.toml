@@ -9,6 +9,7 @@ rust-version = "1.88"
 license = "UNLICENSED"
 
 [workspace.dependencies]
+image = { version = "=0.25.10", default-features = false, features = ["jpeg", "png", "webp", "gif"] }
 zeitstempel = "0.2.2"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }

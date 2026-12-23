@@ -94,10 +94,17 @@
     {#if item.separatorBefore && index > 0}
       <li role="separator" class="separator"></li>
     {/if}
-    <!-- Cả hai vai đều là mục menu nhận focus (roving tabindex). -->
+    {#if item.heading}
+      <li role="presentation" class="heading">{item.heading}</li>
+    {/if}
+    <!-- Mọi vai đều là mục menu nhận focus (roving tabindex). -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <li
-      role={item.checked === undefined ? "menuitem" : "menuitemcheckbox"}
+      role={item.checked === undefined
+        ? "menuitem"
+        : item.radio
+          ? "menuitemradio"
+          : "menuitemcheckbox"}
       aria-checked={item.checked}
       tabindex={index === active ? 0 : -1}
       data-overlay-active={index === active ? "" : undefined}
@@ -161,6 +168,22 @@
   .check {
     inline-size: var(--space-4);
     color: var(--color-accent);
+  }
+
+  .heading {
+    margin-top: var(--space-1);
+    padding: var(--space-2) var(--space-2) var(--space-1);
+    border-top: var(--border-width) solid var(--color-line);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+  }
+
+  .heading:first-child {
+    margin-top: 0;
+    border-top: 0;
   }
 
   .label {

@@ -25,6 +25,8 @@ use crate::{
     foundation::n2_library::shared_refs::{list_shared_refs, list_using_scopes},
 };
 
+mod moved_draft;
+
 struct TestRegistry(PathBuf);
 
 impl RestoreRegistry for TestRegistry {

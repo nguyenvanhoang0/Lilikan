@@ -28,19 +28,28 @@ struct WikiProfileFields {
     id: Uuid,
     owner_scope_id: Uuid,
     title: String,
-    profile_type: String,
+    profile_type: Option<String>,
     created_utc_ms: UtcMs,
     updated_utc_ms: UtcMs,
 }
 
 impl WikiProfileRecord {
     /// Đọc bản ghi `wiki_profile` codec 1. Sai loại, phiên bản hoặc trường trả `io.unreadable`.
+    /// `profile_type` là chuỗi, hoặc `null` khi bản ghi có mảng `types` rỗng (hồ sơ không nhãn).
+    /// Thiếu khóa `profile_type`, hoặc `null` ở bản ghi D03 không có `types`, trả `io.unreadable`.
     pub fn from_package_record(record: &Value) -> Result<Self, AppError> {
         if record["kind"].as_str() != Some(PROFILE_KIND)
             || record["codec_version"].as_u64() != Some(1)
         {
             return Err(AppError::new("io.unreadable")
                 .with_detail("Expected a wiki_profile record with codec version 1"));
+        }
+        // Serde đọc khóa thiếu thành `None`, nên phân biệt thiếu khóa với `null` tại đây.
+        let unlabeled = record.get("profile_type").is_some_and(Value::is_null)
+            && record["types"].as_array().is_some_and(Vec::is_empty);
+        if !unlabeled && !record["profile_type"].is_string() {
+            return Err(AppError::new("io.unreadable")
+                .with_detail("Wiki profile type must be a string unless types is empty"));
         }
         WikiProfileFields::deserialize(record)
             .map(Self)
@@ -51,6 +60,7 @@ impl WikiProfileRecord {
 }
 
 /// Nạp hồ sơ vào Workspace mới trong giao dịch do bên gọi quản lý.
+/// Hồ sơ không nhãn thì không thêm hàng nhãn nào.
 /// Giữ dữ liệu nguồn, cấu hình tính năng và dòng sổ khớp loại, phạm vi nếu đã có.
 /// Thiếu phạm vi, dòng sổ không khớp hoặc trùng hồ sơ chi tiết trả `db.integrity`.
 pub fn load_wiki_profile(
@@ -105,10 +115,12 @@ pub fn load_wiki_profile(
             profile.updated_utc_ms
         ],
     )?;
-    tx.execute(
-        "INSERT INTO wiki_profile_types (profile_id, type_code) VALUES (?1, ?2)",
-        params![profile.id.as_bytes(), profile.profile_type],
-    )?;
+    if let Some(profile_type) = &profile.profile_type {
+        tx.execute(
+            "INSERT INTO wiki_profile_types (profile_id, type_code) VALUES (?1, ?2)",
+            params![profile.id.as_bytes(), profile_type],
+        )?;
+    }
     Ok(())
 }
 
