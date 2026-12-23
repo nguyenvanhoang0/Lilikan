@@ -104,12 +104,12 @@ Hậu quả của dòng `archive_op`: sau khi chép, sao lưu **cả hai Truyệ
 - [x] Quy tắc cha cho từng loại, bộ thử canh loại mới
 - [x] Nhóm Lưu trữ của bản sao và ca 9
 - [ ] Sau khi P-A57 gộp, tích hợp xem trước và thử ca 9
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [x] Mười bốn ca của Bảng ca đạt; ca 1–9, 13, 14 đỏ trước khi sửa. Phần «dùng chung bộ Thư viện» của ca 7 là hồi quy.
-- [ ] Bộ thử P-A25, P-A43, P-A45, P-A46, P-A54, P-A55, P-A56 đạt, không sửa kỳ vọng.
+- [x] Bộ thử P-A25, P-A43, P-A45, P-A46, P-A54, P-A55, P-A56 đạt, không sửa kỳ vọng.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -117,3 +117,19 @@ Hậu quả của dòng `archive_op`: sau khi chép, sao lưu **cả hai Truyệ
 Mốc Sẵn sàng đăng của M9 khi chép Truyện (P-A57 đang chặn; mở lại ở phiếu sau khi mốc Tiến độ đã đi theo bản sao); đích đăng trống không đi theo Truyện ([P-M36](P-M36-codec-goi-tien-do-dang-ky.md)); trường lồng của Ý tưởng khi Sao chép; giao diện nhập gói.
 
 ## Bàn giao
+
+**Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục tiếp tục, 6/6 mục phiếu, 1/1 Rust. Đọc thêm thân phiếu, #611, mẫu PR và quyết định #619 để chốt ca. Tra SO_HUU, danh mục, hợp đồng, DDL nền 0001–0007 và mẫu M7 để dựng dữ liệu. Tra N2 chapter/empty_items vì Chương trống được dùng lại. Tra import/{apply,reconcile,resume,records,tests}, archive, jobs, storage/workspace_marks, package/snapshot, rebuild/tests để kiểm khóa, điểm ngắt và phục hồi.
+
+**Đã xong** theo ba điều kiện của chủ dự án và bổ sung của TL, trừ tích hợp xem trước.
+
+1. Chép đủ chín loại, kiểm ID và dòng gốc. Bằng chứng theo neo, ngoại lệ theo từng cha hoặc cả hai đúng một lần. Ca 13 duyệt khóa từ lược đồ và bắt thiếu `kit_apply`.
+2. Lượt riêng mỗi bên có một gốc. Đã thử sao lưu, phục hồi, mở lại từng bên, chép gốc Quyển kèm con và gốc Chương. Chép riêng con báo ID gốc trước ghi dù cho nhập một phần, không cần xem trước.
+3. Ngắt sau commit lõi, mở kho, chạy lại cùng việc giữ ID, liên kết, số dòng và biên nhận. Giữ bộ chữ Thư viện và bốn đường ngoài Sao chép.
+
+**Kiểm** 16/16 ca đạt, gồm 14 ô và hai ca kề. Trước sửa 15 đỏ, ca 12 xanh. Hồi quy thêm phần Thư viện ca 7 và `undo_of_op_id` trống. Quick check 6/6 gồm fmt, Clippy, cargo test và ba check_*.py. SQLite, hợp đồng và ba lệnh pnpm đạt. Dùng môi trường có sẵn vì setup thiếu sudo.
+
+**Còn mở** #617 chưa gộp. Sau khi lấy main, dùng chung danh sách xem trước, thêm ca 9 báo cả ID con và gốc, chạy lại kiểm trước khi chuyển trạng thái.
+
+**Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án** Không còn. TL đã chốt thứ tự với P-A57.
