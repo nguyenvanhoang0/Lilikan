@@ -47,7 +47,7 @@ Hồ sơ Nhân vật có sẵn trường «Giới tính» với ba lựa chọn 
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m02_wiki/` (danh mục mặc định, định nghĩa, `package/`, `copy/`, bộ thử), một migration mới của `m02_wiki`, số kỳ vọng ở `foundation/n1_vault/storage/tests.rs`. `package/` cũng đang sửa ở #606 (P-M48): bên gộp sau lấy `main`.
+`crates/lilikan-core/src/modules/m02_wiki/` (danh mục mặc định, định nghĩa, `package/`, `copy/`, bộ thử), một migration mới của `m02_wiki`, số kỳ vọng ở `foundation/n1_vault/storage/tests.rs`. P-M48 (#606) đã sửa `package/` và đã gộp: làm trên `main` mới nhất.
 
 ## Hợp đồng
 

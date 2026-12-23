@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** vỏ app, Soạn thảo
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): danh mục gồm cả lệnh A24, kho chỉ đọc thì mờ thay vì ẩn.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): danh mục gồm cả lệnh A24, kho chỉ đọc thì mờ thay vì ẩn. Sửa 23/12 (TL) theo mô phỏng #662, chủ dự án đồng ý 14:01: năm bố cục của L3, khớp theo menu nguồn, cách xếp số Chương, 14 Chương mẫu, câu từng tình huống.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #662 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B83`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**9 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B83`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,6 +19,9 @@
 | 4 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | Tình huống chung | 185–215 | 385 |
 | 5 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | 9 · Bảng tương tác | 259–274 | 295 |
 | 6 | `docs/thiet-ke/van-ban/A3-Form-thiet-ke-lai.md` | dòng 506–510 | 506–510 | 58 |
+| 7 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | dòng 82–90 | 82–90 | 180 |
+| 8 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 115–115 | 115–115 | 62 |
+| 9 | `app/src/lib/ui/overlay/keyboard.ts` | dòng 1–57 | 1–57 | 355 |
 
 ## Mục tiêu
 
@@ -30,18 +33,20 @@ Ctrl+P, dòng đầu là «Viết tiếp · Chương 12», Enter là về chỗ 
 
 ## Thiết kế
 
-`docs/thiet-ke/bang/A24-Lenh-cua-so-phien-ban.dc.html` (mục 1 và mục 6) và `docs/thiet-ke/bang/A11-Cac-dang-cua-so.dc.html` (mục 3). Mở tệp HTML, tìm theo tên mục để lấy cây khối, kích thước và token; mục lục đọc ở trên chỉ là phần chữ.
+`docs/thiet-ke/bang/A24-Lenh-cua-so-phien-ban.dc.html` (mục 1 và mục 6) và `docs/thiet-ke/bang/A11-Cac-dang-cua-so.dc.html` (mục 3). Mở tệp HTML, tìm theo tên mục để lấy cây khối, kích thước và token; mục lục đọc ở trên chỉ là phần chữ. Khối và hành vi của bản thử A24 ở dòng 256–270, 482–511.
 
 ## Hợp đồng
 
 - **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `command-palette` (`page`). Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `command_palette.`.
-- **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
-- **Một khung** rộng 620 px cho cả Bảng lệnh (Ctrl+Shift+P) và Mở nhanh (Ctrl+P). Tiền tố `>` lệnh, `@` hồ sơ, `#` thẻ. Tiền tố gõ được ở cả hai lối; Mở nhanh không tiền tố thì chỉ tìm Chương và tài liệu.
-- **Danh mục lệnh** ở `commands.ts` của thư mục: mã, khóa chữ, menu nguồn, phím, điều kiện. Gồm lệnh của các màn đã đăng ký ở `registry.ts` và lệnh bố cục của A24; lệnh A24 chưa có màn thì ghi chú `mẫu` trong mã, chọn thì báo ở màn mẫu, không gọi gì.
-- **Tìm** không phân biệt dấu; Chương tìm theo số hoặc tên, khớp đúng số đứng đầu. Tối đa 8 kết quả một nhóm, còn thì ghi «Còn n kết quả, gõ thêm để lọc».
-- **Mở nhanh:** ô trống thì dòng đầu là «Viết tiếp · …» (A1.2 #105), rồi các tài liệu gần đây.
+- **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Dựng 14 Chương theo bản thử A24; Chương 12 là «Cầu Bến Gió», dùng lại `chapter_id`, `doc_id` thật (bộ mẫu chung chỉ có hai Chương). Hồ sơ đã gộp thì bỏ; thẻ theo bản thử, số hồ sơ tự đếm. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
+- **Một khung** rộng 620 px (theo A24; A11 ghi 640), canh giữa vùng giữa chứ không theo cửa sổ, cho cả Bảng lệnh (Ctrl+Shift+P) và Mở nhanh (Ctrl+P). Tiền tố `>` lệnh, `@` hồ sơ, `#` thẻ. Tiền tố gõ được ở cả hai lối; Mở nhanh không tiền tố thì chỉ tìm Chương và tài liệu.
+- **Danh mục lệnh** ở `commands.ts` của thư mục: mã, khóa chữ, menu nguồn, phím, điều kiện. Gồm: danh mục lệnh của A24; năm bố cục của L3 §7 (Một khung, Hai cột, Ba cột, Một lớn hai chồng, Hai trên một dưới) và «Bố cục kế tiếp»; mỗi màn đã đăng ký một lệnh «Mở <tên màn>», lấy qua props, trừ `command-palette`, các màn `demo-` và màn `page` cần tham số. Lệnh chưa có màn thì ghi chú `mẫu` trong mã. Mỗi lệnh có `writes` (đúng cho Định dạng, Kiểu đoạn, Chèn, Hoàn tác, Làm lại, Cắt, thêm hay gắn cảnh, tạo hồ sơ, đổi tên, tạo phiên bản) và `feature` theo `[feature]` của `danh_muc_ma.toml`.
+- **Enter:** kết quả gọi `onopen(item)`, lệnh gọi `onrun(command)` qua props. Màn mẫu đóng khung, báo bằng `showToast` theo câu của bản thử và trả focus về trang giấy.
+- **Tìm** không phân biệt dấu; lệnh khớp theo **tên hoặc menu nguồn** («>bo cuc» ra cả «Hai cột» thuộc menu Bố cục tab). Chương tìm theo số hoặc tên: gõ «12» thì Chương 12 đứng đầu, rồi 120, 121…, rồi Chương khớp tên; 112 và 212 không hiện. Xếp theo số Chương, không theo chữ. Tối đa 8 kết quả một nhóm, còn thì ghi «Còn n kết quả, gõ thêm để lọc».
+- **Mở nhanh:** ô trống thì dòng đầu là «Viết tiếp · …» (A1.2 #105), rồi tối đa 8 tài liệu gần đây dựng ở `sample.ts`. Bảng lệnh khi ô trống có nhóm «Gần đây» như bản thử.
 - Phím chỉ gắn trong màn mẫu. Đóng thì focus và vùng chọn về đúng chỗ cũ.
-- **Tình huống** (`?state=`): `first`, `loading`, `read_only` (lệnh ghi mờ, có lý do, Enter không chạy), `off` (lệnh của mô-đun tắt không hiện), `many` (500 Chương, 300 hồ sơ), `no_match`. Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
+- **Tình huống** (`?state=`): `first`, `loading`, `read_only` (lệnh ghi mờ, có lý do, Enter không chạy), `off` (tắt `tl.lin`: lệnh của Timeline không hiện), `many` (500 Chương, 300 hồ sơ), `no_match`. Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
+- **Câu của từng tình huống.** `read_only`: câu của `ViewStateNotice`, mỗi lệnh mờ có lý do ngắn ở khóa `command_palette.*`. `loading`: `LoadingState`. `first`: không có dòng Viết tiếp, hiện «Chưa có Chương nào để mở.» `off`: chỉ ẩn lệnh, không có câu. `no_match`: «Không có kết quả khớp. Thử sửa chữ tìm.»
 
 ## Điểm nối
 
@@ -62,11 +67,12 @@ Ctrl+P, dòng đầu là «Viết tiếp · Chương 12», Enter là về chỗ 
 ## Nghiệm thu
 
 - [ ] Ca ở Mục tiêu.
+- [ ] «>chen» ra cả nhóm Chèn; Ctrl+P rồi gõ «>tập» vẫn ra nhóm Lệnh. Ở trang khác (`#/library`), Ctrl+P không mở khung này.
 - [ ] Đang ghép Telex: Enter và mũi tên thuộc bộ gõ, danh sách không nhảy.
 - [ ] Mũi tên xuống ở dòng cuối về dòng đầu; dòng đang chọn luôn trong tầm nhìn.
 - [ ] 500 Chương và 300 hồ sơ: gõ liên tục không mất ký tự, danh sách luôn ứng với chữ cuối cùng.
-- [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
-- [ ] Ca đo hình học: khung 620 px, không chạm mép ở 840 px; mỗi dòng ≥ 40 px; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
+- [ ] Mỗi tình huống hiện đúng câu ghi ở mục Tình huống của Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [ ] Ca đo hình học: khung 620 px; ở cửa sổ 840 px mỗi bên cách mép vùng giữa ít nhất 16 px; mỗi dòng ≥ 40 px (bản sao 38 px, ghi Chỗ lệch); không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
 - [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.

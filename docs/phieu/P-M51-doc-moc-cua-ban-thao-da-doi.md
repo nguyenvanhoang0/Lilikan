@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-23 09:40 (UTC+07:00)
 - **Ảnh hưởng đến** ghi lần đăng và kho Chương của M9 ([P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md)), nạp gói của M10 ([P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md)).
-- **Bản sửa của** Không có. Câu hỏi 1 ở vòng duyệt 1 của [P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) (#604); chủ dự án đồng ý mở phiếu 23/12 09:08.
+- **Bản sửa của** Không có. Câu hỏi 1 ở vòng duyệt 1 của [P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) (#604); chủ dự án đồng ý mở phiếu 23/12 09:08. Sửa 23/12 (TL, chủ dự án đồng ý 14:01): Hạng Cơ chế và dòng Ngoài miền để qua cổng nhận việc; thêm ca 7.
 
-- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** S · **Hạng** Thường · **Dấu** Cơ chế (N4) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) đã gộp 23/12 #604: quy tắc đọc ở Bất biến 2, hàm N4); **Mở khóa** —
 
 ## Mục lục đọc
@@ -27,7 +27,7 @@ Bản thảo độc lập «Cảnh đoàn tụ» có revision r5, được dời
 
 ## Nguyên nhân
 
-Revision viết trước khi dời giữ ngữ cảnh Thư viện (P-A52 Bất biến 2). Ba chỗ của M9, M10 lại đòi `doc_revisions.context_id` bằng đúng ngữ cảnh của Truyện, nên báo revision không thuộc Chương.
+Revision viết trước khi dời giữ ngữ cảnh Thư viện (P-A52 Bất biến 2). Ba chỗ của M9, M10 lại đòi `doc_revisions.context_id` bằng đúng ngữ cảnh của Truyện, nên báo revision không thuộc Chương. Chỗ kiểm revision khi xác nhận mốc ở `n2_library/progress.rs` đã dùng hàm N4 từ P-A52, không sửa.
 
 ## Bất biến
 
@@ -45,6 +45,7 @@ Revision viết trước khi dời giữ ngữ cảnh Thư viện (P-A52 Bất b
 | 4 | Lần đăng của Chương 12 với revision của Doc khác | từ chối như hiện nay |
 | 5 | Bản dịch gắn nguồn r5, sao lưu Truyện rồi phục hồi vào kho mới | phục hồi đạt, nguồn vẫn là r5 |
 | 6 | Như ca 1 trên kho vừa phục hồi (ID Thư viện đã đổi) | như ca 1 |
+| 7 | Xác nhận Xong nháp ở r5 qua `lib_progress_confirm` | ghi (hồi quy của P-A52) |
 
 ## Phạm vi sửa
 
@@ -56,7 +57,7 @@ Không đổi hàm công khai, lệnh, mã lỗi hay định dạng gói.
 
 ## Miền hỗ trợ
 
-MHT-02, MHT-13; bản thảo dời một lần từ Thư viện vào Truyện.
+MHT-02, MHT-13; bản thảo dời một lần từ Thư viện vào Truyện. Ngoài miền: dời giữa hai Truyện, dời ngược về Thư viện.
 
 ## Tiến độ
 
@@ -65,7 +66,7 @@ MHT-02, MHT-13; bản thảo dời một lần từ Thư viện vào Truyện.
 
 ## Nghiệm thu
 
-- [ ] Sáu ca của Bảng ca đạt; ca 1, 2, 5, 6 đỏ trước khi sửa, ca 3, 4 là hồi quy.
+- [ ] Bảy ca của Bảng ca đạt; ca 1, 2, 5, 6 đỏ trước khi sửa, ca 3, 4, 7 là hồi quy.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

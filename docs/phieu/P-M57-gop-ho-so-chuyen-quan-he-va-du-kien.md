@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-23 10:00 (UTC+07:00)
 - **Ảnh hưởng đến** WIKI-15, màn gộp hồ sơ ([P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md)) khi nối lệnh thật (P-B47, dự kiến), 8C-5.
-- **Bản sửa của** Không có. Hàng 8A-9 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), mở rộng sang M7; chủ dự án đồng ý 23/12 09:24. TL thấy khi kiểm 23/12: M7 tra theo ID hiện hành, nên sau khi gộp, dữ kiện cũ của hồ sơ bị gộp không còn đọc ra.
+- **Bản sửa của** Không có. Hàng 8A-9 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), mở rộng sang M7; chủ dự án đồng ý 23/12 09:24. TL thấy khi kiểm 23/12: M7 tra theo ID hiện hành, nên sau khi gộp, dữ kiện cũ của hồ sơ bị gộp không còn đọc ra. Sửa 23/12 (TL, chủ dự án đồng ý 14:01): Hạng Cơ chế, nhóm ca biên, dòng Ngoài miền để qua cổng nhận việc; luật trùng mốc của cấp bậc và kỹ năng.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10, N0) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M42](P-M42-quan-he-truc-tiep.md), [P-M47](P-M47-trang-thai-theo-moc.md), [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md) đã gộp); **Mở khóa** 8C-5 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 22–198 | 22–198 | 594 |
-| 2 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | 4. Gộp hồ sơ trùng (F7) | 82–96 | 323 |
+| 2 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | 4. Gộp hồ sơ trùng (F7) | 82–96 | 326 |
 | 3 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 224–279 | 224–279 | 195 |
 | 4 | `crates/lilikan-core/src/modules/m03_rel/direct/graph.rs` | dòng 119–150 | 119–150 | 130 |
 | 5 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 15–43 | 15–43 | 91 |
@@ -62,11 +62,11 @@
 - `ProfileMergeHook { fn part(&self) -> &'static str; fn merge(&self, tx, &ProfileMerge) -> Result<Value, AppError>; fn undo(&self, tx, &ProfileMerge, &Value) -> Result<(), AppError> }`; `ProfileMerge` có `op_id`, `scope_id`, `source`, `destination`, `now`.
 - `merge_profiles_with_hooks(…, hooks) -> MergeOutcome { merge_id, needs_review }`, `undo_merge_with_hooks(…, hooks)`. Nhật ký có phần mà bên gọi không truyền điểm nối tương ứng: `undo` trả `conflict.state`. Hai hàm cũ giữ cho bộ thử, bằng danh sách rỗng.
 - Lưu trữ quan hệ trong lượt gộp đi qua N1 với một `op_id` sinh xác định từ `merge_id`.
-- Bảng `rel_rank_holdings`, `rel_skill_learned`: P-M54, P-M55 thêm vào điểm nối của M3 nếu gộp sau; phiếu này thêm nếu hai phiếu đó gộp trước.
+- Bảng `rel_rank_holdings`, `rel_skill_learned`: P-M54, P-M55 thêm vào điểm nối của M3 nếu gộp sau; phiếu này thêm nếu hai phiếu đó gộp trước. **Hai bên cùng giữ một hệ, hay cùng học một kỹ năng, ở cùng mốc** (chủ dự án chốt 23/12 14:01): hàng của đích ở lại; hàng của bên bị gộp không chuyển, ID nằm ở `needs_review` và nhật ký; hoàn tác thì hàng đó vẫn nguyên ở hồ sơ cũ.
 
 ## Miền hỗ trợ
 
-MHT-02, MHT-05, MHT-06. Mỗi hồ sơ tới 500 quan hệ, 500 dữ kiện.
+MHT-02, MHT-05, MHT-06. Mỗi hồ sơ tới 500 quan hệ, 500 dữ kiện. Ngoài miền: gộp quá hai hồ sơ một lượt; hoàn tác sau khi hồ sơ đích đã xóa vĩnh viễn.
 
 ## Tiến độ
 

@@ -790,9 +790,9 @@ Quan hệ giữa các hồ sơ Wiki: gia đình, vai vế, cấp bậc, cây k�
 
 | Mã | Chức năng | Mức |
 |---|---|---|
-| WIKI-11 | Quan hệ trực tiếp giữa hồ sơ, thái độ hai nửa cạnh, cây gia đình và xưng hô tự tính, thang cấp bậc lớn, cây nằm trong của nơi chốn | Cơ bản |
+| WIKI-11 | Quan hệ trực tiếp giữa hồ sơ, thái độ hai nửa cạnh, cây gia đình và xưng hô tự tính, cây nằm trong của nơi chốn (thang bậc ở WIKI-13, theo công tắc `wiki.stat`) | Cơ bản |
 | WIKI-12 | Quan hệ theo góc nhìn và lớp “ai biết”, vòng P2, xem tổng thể, sư môn, quyền hạn và cây chỉ huy suy ra, cam kết, mục tiêu, phần suy ra kèm lý do, gợi ý | Nâng cao |
-| WIKI-13 | Nhiều hệ cấp bậc độc lập, bậc con, tên gọi theo bối cảnh, luật nối hai hệ; cây kỹ năng có nhánh và điều kiện học | Cơ bản cho thang bậc lớn và cây tổng, Nâng cao cho phần còn lại |
+| WIKI-13 | Nhiều hệ cấp bậc độc lập, bậc con, tên gọi theo bối cảnh, luật nối hai hệ; cây kỹ năng có nhánh và điều kiện học | Cơ bản cho thang bậc lớn, nhiều hệ độc lập, so trong cùng hệ và cây tổng; Nâng cao cho bậc con, tên gọi theo bối cảnh, luật nối hai hệ và xem từng nhánh (sửa 23/12, theo A10) |
 | WIKI-14 | Nơi chốn là hồ sơ Wiki: nằm trong, giáp, đặt tại, đang ở; cai quản lan xuống, đường đi và kiểm tra di chuyển giữa các cảnh | Cơ bản cho cây nằm trong, Nâng cao cho cai quản và đường đi. Bản đồ để sau |
 | QH-01 | Gỡ một quan hệ: hiện cả hai chiều trước khi gỡ; xóa loại quan hệ chuyển hoặc gỡ các cặp, khôi phục được ([đặc tả 02/12 §6](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#ca-du-lieu)) | Cơ bản |
 | QH-02 | Bảng giáp ranh trên hồ sơ nơi chốn (vùng, hướng, ngăn cách, trung tâm) làm dữ liệu cho bản đồ; trình vẽ bản đồ là phần mở rộng | Nâng cao |

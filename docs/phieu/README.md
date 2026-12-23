@@ -87,7 +87,8 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A57](P-A57-gioi-han-sao-chep-va-tham-chieu-tuy-chon.md) | Nhập gói: giới hạn Sao chép theo từng cha và tham chiếu tùy chọn đổi ID theo bản sao | A | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N1) | P-A45, P-A46, P-A55, P-A56 |
 | [P-A58](P-A58-sao-chep-truyen-mang-du-ban-ghi-con.md) | Nhập gói: Sao chép Truyện mang đủ mốc Tiến độ, bản ghi con và nhóm Lưu trữ riêng | A | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N1) | P-A43, P-A45, P-A54 |
 | [P-A59](P-A59-ngon-ngu-va-quyen-cua-ban-thao.md) | Bản thảo mới lấy ngôn ngữ của chỗ chứa, phiên viết theo thiết lập của Quyển (lõi) | A | Đợt 3 (3e) | S | Thường | — | P-A30, P-A51 |
-| [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) | Lưu trữ, khôi phục Chương và Quyển, báo mô-đun khi mạch kể đổi | A | Đợt 3 (3e) | M | Thường | Cơ chế (N2) | P-A03 |
+| [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) | Lưu trữ, khôi phục Chương và Quyển, báo mô-đun khi mạch kể đổi | A | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N2) | P-A03 |
+| [P-A61](P-A61-viet-tiep-mo-ban-dang-viet.md) | Viết tiếp mở lại đúng bản và đoạn đang viết | A | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N6, N10) | P-A08, P-A09 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
@@ -241,17 +242,18 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M48](P-M48-codec-wiki-ho-so-khong-nhan.md) | Codec Wiki: sao lưu và phục hồi hồ sơ không có nhãn loại | D | Đợt 3 (7B) | S | Cơ chế | Cơ chế (N1) | P-M34, P-M18 |
 | [P-M49](P-M49-luu-tru-arc.md) | Lưu trữ và khôi phục Arc, đọc Arc theo Quyển | D | Đợt 3 (7C) | S | Thường | Schema | P-M35, P-M20 |
 | [P-M50](P-M50-ky-xong-nhap-theo-lan-dau.md) | Mục tiêu theo Chương: xác nhận lại không dời Chương sang kỳ khác | D | Đợt 3 (7E) | S | Thường | — | P-M29 |
-| [P-M51](P-M51-doc-moc-cua-ban-thao-da-doi.md) | Đăng và đối chiếu bản dịch dùng được mốc viết trước khi dời bản thảo | D | Đợt 3 (7F) | S | Thường | Cơ chế (N4) | P-A52 |
+| [P-M51](P-M51-doc-moc-cua-ban-thao-da-doi.md) | Đăng và đối chiếu bản dịch dùng được mốc viết trước khi dời bản thảo | D | Đợt 3 (7F) | S | Cơ chế | Cơ chế (N1, N10) | P-A52 |
 | [P-M52](P-M52-go-quan-he-va-loai-quan-he.md) | Gỡ quan hệ và xóa loại quan hệ, có xem trước và khôi phục | D | Đợt 4 (8A) | M | Thường | Schema | P-M42 |
 | [P-M53](P-M53-cay-noi-chon.md) | Cây nơi chốn: nằm trong, giáp, ai và tổ chức nào ở đâu | D | Đợt 4 (8A) | S | Thường | — | P-M42 |
 | [P-M54](P-M54-thang-cap-bac.md) | Thang cấp bậc lớn và bậc của hồ sơ theo mốc | D | Đợt 4 (8A) | M | Thường | Schema | P-M42, P-M22 |
 | [P-M55](P-M55-cay-ky-nang.md) | Cây kỹ năng tổng và kỹ năng đã học theo mốc | D | Đợt 4 (8A) | M | Thường | Schema | P-M54 |
 | [P-M56](P-M56-hop-dong-doc-rel-v1.md) | Hợp đồng đọc Quan hệ `rel.v1` chạy trên dữ liệu thật | D | Đợt 4 (8A) | S | Thường | — | P-M42 |
-| [P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md) | Gộp hồ sơ chuyển cả quan hệ và dữ kiện theo mốc, hoàn tác được | D | Đợt 4 (8A) | M | Thường | Cơ chế | P-M42, P-M47, P-M12 |
+| [P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md) | Gộp hồ sơ chuyển cả quan hệ và dữ kiện theo mốc, hoàn tác được | D | Đợt 4 (8A) | M | Cơ chế | Cơ chế (N10, N0) | P-M42, P-M47, P-M12 |
 | [P-M58](P-M58-lich-su-thay-doi-du-kien.md) | Lịch sử thay đổi của dữ kiện theo mốc | D | Đợt 4 (9) | S | Thường | — | P-M47 |
 | [P-M59](P-M59-hop-dong-doc-moc-v1.md) | Hợp đồng đọc Dữ kiện theo mốc `moc.v1` chạy trên dữ liệu thật | D | Đợt 4 (9) | S | Thường | — | P-M58, P-M47 |
 | [P-M60](P-M60-gioi-tinh-cua-nhan-vat.md) | Trường Giới tính có sẵn, để trống được, cho hồ sơ Wiki | D | Đợt 4 (8A) | S | Thường | Schema | P-M02 |
 | [P-M61](P-M61-khoi-phuc-noi-dung-da-go.md) | Ý tưởng: khôi phục nơi dùng đã gỡ | D | Đợt 3 (3f) | S | Thường | — | P-M17 |
+| [P-M62](P-M62-thu-hoi-moc-khong-dich.md) | Thu hồi được nhãn đăng không đích sau khi bật lại Đăng kỳ | D | Đợt 3 (7F) | S | Thường | — | P-B88 |
 | [P-T01](P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md) | PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2 | TL | Đợt 2 | M | TL | — | — |
 | [P-T02](P-T02-bat-bien-ca-n1-va-n4.md) | Bất biến, bảng ca và dòng MHT cho N1 (nhiều bản sao dữ liệu) và N4 (hệ tệp Windows) | TL | Đợt 2 | M | TL | — | — |
 | [P-T03](P-T03-bat-bien-ca-n3-unicode-viet.md) | Bất biến, bảng ca và dòng MHT cho N3 (văn bản Unicode và tiếng Việt) | TL | Đợt 2 | M | TL | — | — |
