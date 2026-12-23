@@ -13,6 +13,7 @@ import {
   type ProgressVolume,
   type PublicationRecord,
   type Readiness,
+  type UntargetedMark,
 } from "./progress";
 
 const STORY = "00000000-0000-0000-0000-000000000010";
@@ -81,6 +82,7 @@ const CHAPTERS: readonly ProgressChapter[] = [
       stage: "planned" as const,
       revisions: [],
     })),
+  chapter(8, "Bến cũ", VOLUME_1, "edited", 1),
   chapter(9, "Nhà ngoại", VOLUME_1, "edited", 2),
   chapter(10, "Đò ngang", VOLUME_1, "edited", 2),
   chapter(11, "Nước rong", VOLUME_1, "draft_done", 5),
@@ -178,6 +180,16 @@ const READINESS: readonly Readiness[] = [
   },
 ];
 
+// Chương 8 được đánh dấu Đã đăng lúc Đăng kỳ còn tắt.
+const UNTARGETED: readonly UntargetedMark[] = [
+  {
+    progress_id: sampleId("7ead0000", 8),
+    chapter_id: chapterId(8),
+    stage: "published",
+    revision_id: revisionId(8, 1),
+  },
+];
+
 const DATA: ProgressData = {
   story_title:
     SAMPLE_WORKSPACE.stories.find((item) => item.story_id === STORY)?.title ??
@@ -189,12 +201,20 @@ const DATA: ProgressData = {
   chapters: CHAPTERS,
   targets: TARGETS,
   readiness: READINESS,
+  untargeted: UNTARGETED,
   records: RECORDS,
 };
 
 function sampleData(situation: ViewState): ProgressData {
   if (situation === "first")
-    return { ...DATA, volumes: [], chapters: [], readiness: [], records: [] };
+    return {
+      ...DATA,
+      volumes: [],
+      chapters: [],
+      readiness: [],
+      untargeted: [],
+      records: [],
+    };
   if (situation !== "many") return DATA;
   const extra = Array.from(
     { length: MANY_CHAPTERS - CHAPTERS.length },

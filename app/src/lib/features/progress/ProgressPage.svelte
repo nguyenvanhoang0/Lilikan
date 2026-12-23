@@ -2,7 +2,7 @@
      và hàm gửi qua props. Việc ghi hiện ngay với dấu «Đang ghi» và chỉ gửi khi thông báo có Hoàn tác đóng lại, vì
      lõi chỉ ghi thêm lần đăng. -->
 <script lang="ts">
-  import { onDestroy, tick, untrack } from "svelte";
+  import { flushSync, onDestroy, untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import {
     dismissToast,
@@ -34,6 +34,7 @@
     recordRevision,
     shownStage,
     stageCounts,
+    untargetedMark,
     versionNo,
     type ProgressAction,
     type ProgressChapter,
@@ -42,6 +43,7 @@
     type ProgressTab,
     type PublicationRecord,
     type Readiness,
+    type UntargetedMark,
   } from "./progress";
   import ProgressRow from "./ProgressRow.svelte";
   import RecordDialog from "./RecordDialog.svelte";
@@ -52,6 +54,7 @@
     readonly chapter: ProgressChapter;
     readonly opens: RecordDialogMode;
     readonly ready: Readiness | null;
+    readonly untargeted: UntargetedMark | null;
   };
 
   interface Props {
@@ -82,6 +85,10 @@
   let openKey = $state<string | null>(null);
   let dialog = $state.raw<RecordDialogMode | null>(null);
   let heading = $state<HTMLHeadingElement>();
+  // Các hàng đang vẽ, theo khóa.
+  const rowNodes = $state<Record<string, { focusAction: () => void } | null>>(
+    {},
+  );
   // Các việc đã hiện trên màn mà chưa gửi xong, theo thứ tự ghi.
   let pending = $state.raw<readonly ProgressAction[]>([]);
   let toast: ToastRequest | null = null;
@@ -147,8 +154,13 @@
   const volumeName = (chapter: ProgressChapter): string =>
     view.volumes.find((item) => item.volume_id === chapter.volume_id)?.title ??
     t("progress.no_volume");
+  // Kho đều đang Sẵn sàng đăng, còn Lần đăng là lịch sử: bộ lọc Nhãn chỉ có ở Theo Chương.
   const matches = (chapter: ProgressChapter, targetId?: string): boolean =>
-    chapterMatches(view, chapter, filter) &&
+    chapterMatches(
+      view,
+      chapter,
+      tab === "chapters" ? filter : { ...filter, stage: ALL },
+    ) &&
     (targetId === undefined ||
       filter.target === ALL ||
       filter.target === targetId);
@@ -158,7 +170,7 @@
     return view.chapters
       .filter((chapter) => matches(chapter))
       .map((chapter): Row => {
-        const { stage, live, ready } = chapterStatus(
+        const { stage, live, ready, untargeted } = chapterStatus(
           view,
           chapter,
           filter.target,
@@ -167,17 +179,20 @@
         const newest = chapter.revisions.at(-1)?.revision_id ?? null;
         const number = versionNo(
           chapter,
-          live ? live.revision_id : (ready?.revision_id ?? newest),
+          live
+            ? live.revision_id
+            : (untargeted?.revision_id ?? ready?.revision_id ?? newest),
         );
         const any = view.readiness.find(
           (item) => item.chapter_id === chapter.chapter_id,
         );
+        const mark = untargetedMark(view, chapter.chapter_id);
         const sub = live
           ? number
             ? t("progress.sub.published", { number })
             : t("progress.sub.unbound")
-          : ready && number
-            ? t("progress.sub.ready", { number })
+          : (untargeted ?? ready) && number
+            ? t(`progress.sub.${untargeted?.stage ?? "ready"}`, { number })
             : number
               ? t("progress.version", { number })
               : t("progress.sub.no_revision");
@@ -190,22 +205,27 @@
             : t("progress.detail.unbound", {
                 target: targetName(live.target_id),
               })
-          : ready
-            ? t("progress.detail.ready", {
-                target: targetName(ready.target_id),
-                language: languageName(view.language_tag),
+          : untargeted
+            ? t(`progress.detail.${untargeted.stage}_untargeted`, {
+                number: number ?? "",
               })
-            : newest === null
-              ? t("progress.detail.no_revision")
-              : label
-                ? t("progress.detail.stage", {
-                    stage: t(`progress.stage.${label}`),
-                  })
-                : t("progress.detail.unconfirmed");
+            : ready
+              ? t("progress.detail.ready", {
+                  target: targetName(ready.target_id),
+                  language: languageName(view.language_tag),
+                })
+              : newest === null
+                ? t("progress.detail.no_revision")
+                : label
+                  ? t("progress.detail.stage", {
+                      stage: t(`progress.stage.${label}`),
+                    })
+                  : t("progress.detail.unconfirmed");
         return {
           key: chapter.chapter_id,
           chapter,
           ready: any ?? null,
+          untargeted: mark,
           name: chapterName(chapter),
           sub,
           place: t("progress.place", {
@@ -241,6 +261,15 @@
                   label: t("progress.revoke_command"),
                   disabled: !canRecord || !any,
                 },
+                ...(mark
+                  ? [
+                      {
+                        id: "revoke_untargeted",
+                        label: t("progress.revoke_untargeted_command"),
+                        disabled: !canRecord,
+                      },
+                    ]
+                  : []),
               ]
             : [],
         };
@@ -265,6 +294,7 @@
           key: ready.progress_id,
           chapter,
           ready,
+          untargeted: null,
           name: chapterName(chapter),
           sub: t("progress.version", { number }),
           place: t("progress.place", {
@@ -351,6 +381,7 @@
       key: record.publication_id,
       chapter,
       ready: null,
+      untargeted: null,
       name: chapterName(chapter),
       sub: unbound
         ? t("progress.sub.unbound_day", {
@@ -395,20 +426,27 @@
     showPage(1);
   }
 
+  // Lựa chọn Nhãn đang ẩn ở hai danh sách kia thì giữ lại.
+  function clearFilter(): void {
+    filterBy(
+      tab === "chapters" ? NO_FILTER : { ...NO_FILTER, stage: filter.stage },
+    );
+  }
+
   function showPage(next: number): void {
     page = next;
     openKey = null;
   }
 
   function command(row: Row, id: string): void {
-    if (id === "confirm")
-      dialog = { kind: "confirm", chapter_id: row.chapter.chapter_id };
-    else if (row.ready)
-      void write({
-        kind: "revoke",
-        chapter_id: row.chapter.chapter_id,
-        progress_id: row.ready.progress_id,
-      });
+    const { chapter_id } = row.chapter;
+    if (id === "confirm") {
+      dialog = { kind: "confirm", chapter_id };
+      return;
+    }
+    const kind = id === "revoke" ? "revoke" : "revoke_untargeted";
+    const mark = kind === "revoke" ? row.ready : row.untargeted;
+    if (mark) write({ kind, chapter_id, progress_id: mark.progress_id });
   }
 
   function messageOf(action: ProgressAction): string {
@@ -424,29 +462,43 @@
   }
 
   // Hiện ngay, gửi khi thông báo đóng. Thông báo sau thay thông báo trước nên việc trước tự gửi đi, đúng thứ tự.
-  async function write(action: ProgressAction): Promise<void> {
+  function write(action: ProgressAction): void {
     // Giữ hàm gửi lúc ghi: thông báo có thể đóng sau khi màn đã gỡ.
     const send = onsend;
     const drop = () => {
       pending = pending.filter((item) => item !== action);
     };
     let undone = false;
+    const closing = openKey;
     pending = [...pending, action];
     openKey = null;
+    // Vẽ và trả focus trước khi hiện thông báo, vì thông báo nhớ nơi đang giữ focus để Hoàn tác trả về đó. Làm
+    // trong cùng một lượt để rời trang không thể xen vào trước khi có thông báo.
+    flushSync();
+    const opener = restoreFocus(closing);
     toast = showToast({
       message: messageOf(action),
       onundo: () => {
         undone = true;
         drop();
+        // Đã sang danh sách khác thì nơi mở không còn.
+        if (!opener?.isConnected) heading?.focus();
       },
       onclose: () => {
         if (!undone) void send(action).finally(drop);
       },
     });
-    await tick();
-    // Hàng đã mở hộp có thể vừa rời danh sách và mang focus theo.
+  }
+
+  // Phần chi tiết vừa đóng có thể mang focus theo: về nút của chính hàng đó, hàng đã rời danh sách thì về tiêu đề.
+  // Trả về nơi đang giữ focus.
+  function restoreFocus(key: string | null): Element | null {
     const doc = heading?.ownerDocument;
-    if (doc && doc.activeElement === doc.body) heading?.focus();
+    if (!doc) return null;
+    if (doc.activeElement === doc.body && key !== null)
+      rowNodes[key]?.focusAction();
+    if (doc.activeElement === doc.body) heading?.focus();
+    return doc.activeElement;
   }
 
   function flush(): void {
@@ -455,7 +507,7 @@
 
   function onclosed(action: ProgressAction | null): void {
     dialog = null;
-    if (action) void write(action);
+    if (action) write(action);
   }
 
   onDestroy(flush);
@@ -481,12 +533,14 @@
         value={filter.volume}
         onchange={(volume: string) => filterBy({ volume })}
       />
-      <Dropdown
-        label={t("progress.filter.stage")}
-        options={stageOptions}
-        value={filter.stage}
-        onchange={(stage: string) => filterBy({ stage })}
-      />
+      {#if tab === "chapters"}
+        <Dropdown
+          label={t("progress.filter.stage")}
+          options={stageOptions}
+          value={filter.stage}
+          onchange={(stage: string) => filterBy({ stage })}
+        />
+      {/if}
       {#if publishing}
         {#if usesDropdown(targetOptions.length)}
           <Dropdown
@@ -533,6 +587,7 @@
       <ul aria-label={t(`progress.tab.${tab}`)}>
         {#each shown as row (row.key)}
           <ProgressRow
+            bind:this={rowNodes[row.key]}
             {row}
             open={openKey === row.key}
             ontoggle={() => (openKey = openKey === row.key ? null : row.key)}
@@ -557,10 +612,7 @@
         description={t("progress.no_match.text")}
       >
         {#snippet actions()}
-          <Button
-            label={t("progress.no_match.action")}
-            onclick={() => filterBy(NO_FILTER)}
-          />
+          <Button label={t("progress.no_match.action")} onclick={clearFilter} />
         {/snippet}
       </EmptyState>
     {:else}
@@ -604,7 +656,12 @@
     {#snippet panel()}
       <ViewStateNotice state={situation} {onretry} onreopen={onretry} />
       {#if situation === "off"}
-        <p class="off" role="status">{t("progress.off")}</p>
+        <div class="off" role="status">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6h10M4 12h16M4 18h7M17 4v4M11 10v4M14 16v4" />
+          </svg>
+          <span>{t("progress.off")}</span>
+        </div>
       {/if}
       {#if situation === "loading"}
         <div aria-busy="true"><LoadingState /></div>
@@ -681,6 +738,9 @@
   }
 
   .off {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
     margin-block-end: var(--space-3);
     padding: var(--space-2) var(--space-3);
     border: var(--border-width) solid var(--color-line);
@@ -688,6 +748,17 @@
     background: var(--color-selected);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
+  }
+
+  .off svg {
+    flex: none;
+    inline-size: var(--space-4);
+    block-size: var(--space-4);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .page :global(.notice) {

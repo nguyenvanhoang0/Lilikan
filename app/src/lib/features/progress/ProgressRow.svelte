@@ -21,6 +21,11 @@
   let actionSlot: HTMLSpanElement;
   let detailBox = $state<HTMLDivElement>();
 
+  // Nút của hàng, nơi focus về khi phần chi tiết đóng.
+  export function focusAction(): void {
+    actionSlot.querySelector("button")?.focus();
+  }
+
   async function toggle(): Promise<void> {
     if (!row.detail) {
       onaction();
@@ -35,7 +40,7 @@
   async function back(): Promise<void> {
     ontoggle();
     await tick();
-    actionSlot.querySelector("button")?.focus();
+    focusAction();
   }
 </script>
 

@@ -14,6 +14,7 @@ import {
   recordRevision,
   shownStage,
   stageCounts,
+  untargetedMark,
 } from "./progress.ts";
 
 const chapter = {
@@ -43,6 +44,13 @@ const ready = (extra) => ({
   revision_id: "r1",
   ...extra,
 });
+const mark = (extra) => ({
+  progress_id: "u1",
+  chapter_id: "c",
+  stage: "published",
+  revision_id: "r1",
+  ...extra,
+});
 const data = (extra) => ({
   story_title: "",
   language_tag: "vi",
@@ -54,6 +62,7 @@ const data = (extra) => ({
     { target_id: "mail", name: "Tin", is_default: false },
   ],
   readiness: [],
+  untargeted: [],
   records: [],
   ...extra,
 });
@@ -115,6 +124,65 @@ test("ready belongs to one target and yields to Published", () => {
   assert.equal(stage(other, "site"), "ready");
   const same = applyAction(waiting, { kind: "record", record: record() });
   assert.deepEqual(same.readiness, []);
+});
+
+test("a chapter keeps one ready mark, whatever the target", () => {
+  const next = applyAction(data({ readiness: [ready()] }), {
+    kind: "confirm",
+    readiness: ready({ progress_id: "g2", target_id: "mail" }),
+  });
+  assert.deepEqual(next.readiness, [
+    ready({ progress_id: "g2", target_id: "mail" }),
+  ]);
+  assert.equal(stage(next, "site"), "edited");
+  assert.equal(stage(next, "mail"), "ready");
+});
+
+test("a published mark without a target counts until a real record exists", () => {
+  const start = data({ untargeted: [mark()] });
+  // Lõi đếm mốc này ở mọi đích khi Chương chưa có lần đăng nào.
+  for (const target of [ALL, "site", "mail"])
+    assert.equal(stage(start, target), "published", target);
+  assert.equal(untargetedMark(start, "c")?.progress_id, "u1");
+  assert.equal(untargetedMark(start, "other"), null);
+  const revoke = {
+    kind: "revoke_untargeted",
+    chapter_id: "c",
+    progress_id: "u1",
+  };
+  const revoked = applyAction(start, revoke);
+  assert.equal(stage(revoked), "edited");
+  assert.equal(untargetedMark(revoked, "c"), null);
+  assert.deepEqual(applyAction(revoked, revoke), revoked);
+
+  // Đã có lần đăng thật thì mốc hết tác dụng, kể cả sau khi gỡ; lõi cũng từ chối thu hồi.
+  const gone = record({ record_kind: "unpublish" });
+  const recorded = applyAction(start, { kind: "record", record: gone });
+  assert.equal(stage(recorded), "edited");
+  assert.equal(untargetedMark(recorded, "c"), null);
+  // Lần đăng ở ngôn ngữ khác không đụng tới mốc.
+  const english = data({
+    untargeted: [mark()],
+    records: [record({ language_tag: "en" })],
+  });
+  assert.equal(untargetedMark(english, "c")?.progress_id, "u1");
+});
+
+test("a ready mark without a target belongs to no target", () => {
+  const start = data({ untargeted: [mark({ stage: "ready" })] });
+  assert.equal(stage(start), "ready");
+  assert.equal(stage(start, "site"), "edited");
+  // Ghi lần đăng không đụng mốc Sẵn sàng đăng; xác nhận cho một đích thì thay mốc.
+  const recorded = applyAction(start, { kind: "record", record: record() });
+  assert.equal(untargetedMark(recorded, "c")?.progress_id, "u1");
+  const confirmed = applyAction(start, { kind: "confirm", readiness: ready() });
+  assert.equal(untargetedMark(confirmed, "c"), null);
+  assert.equal(stage(confirmed, "site"), "ready");
+  // Có cả hai thì thu hồi nhãn đang hiện trước.
+  const both = data({
+    untargeted: [mark({ stage: "ready" }), mark({ progress_id: "u2" })],
+  });
+  assert.equal(untargetedMark(both, "c")?.progress_id, "u2");
 });
 
 test("applying an action twice changes nothing more", () => {

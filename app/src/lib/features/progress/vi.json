@@ -19,7 +19,9 @@
   "progress.detail.link": "Liên kết: {link}",
   "progress.detail.no_revision": "Chưa có bản đã lưu.",
   "progress.detail.published": "Đã đăng bản v{number} ở {target}. Bản đã công bố giữ mốc riêng; bản đang viết có tiến độ riêng.",
+  "progress.detail.published_untargeted": "Đã đăng bản v{number}, không gắn đích. Nhãn này được đặt lúc Đăng kỳ tắt.",
   "progress.detail.ready": "Sẵn sàng cho {target}, {language}. Lần đăng thực tế cần bạn xác nhận.",
+  "progress.detail.ready_untargeted": "Bản v{number} sẵn sàng đăng, không gắn đích. Nhãn này được đặt lúc Đăng kỳ tắt.",
   "progress.detail.record": "{target}, ngày {day}.",
   "progress.detail.removed": "Vẫn đọc được bản v{number} trong lịch sử. Đăng lại tạo lần mới tại cùng đích.",
   "progress.detail.reopen": "Mở bản v{number} để đọc lại đúng chữ đã công bố.",
@@ -75,6 +77,7 @@
   "progress.record.unpublish": "{day} · Đã gỡ",
   "progress.record_command": "Ghi lần đăng…",
   "progress.revoke_command": "Thu hồi sẵn sàng đăng",
+  "progress.revoke_untargeted_command": "Thu hồi nhãn không đích",
   "progress.stage.draft_done": "Xong nháp",
   "progress.stage.edited": "Đã biên tập",
   "progress.stage.planned": "Dự kiến",
@@ -97,6 +100,7 @@
   "progress.toast.confirm": "Đã xác nhận {name} sẵn sàng đăng.",
   "progress.toast.record": "Đã ghi lần đăng {name}.",
   "progress.toast.revoke": "Đã thu hồi sẵn sàng đăng của {name}.",
+  "progress.toast.revoke_untargeted": "Đã thu hồi nhãn không đích của {name}.",
   "progress.version": "Bản v{number}",
   "progress.views": "Xem"
 }

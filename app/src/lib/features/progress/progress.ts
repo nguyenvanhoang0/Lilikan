@@ -41,6 +41,14 @@ export interface Readiness {
   readonly revision_id: string;
 }
 
+// Mốc đặt lúc Đăng kỳ tắt nên không có đích. Đăng kỳ bật lại thì chỉ thu hồi được, không đặt mới (P-M62).
+export interface UntargetedMark {
+  readonly progress_id: string;
+  readonly chapter_id: string;
+  readonly stage: "ready" | "published";
+  readonly revision_id: string;
+}
+
 export interface PublicationRecord {
   readonly publication_id: string;
   readonly chapter_id: string;
@@ -64,6 +72,7 @@ export interface ProgressData {
   readonly chapters: readonly ProgressChapter[];
   readonly targets: readonly PublishTarget[];
   readonly readiness: readonly Readiness[];
+  readonly untargeted: readonly UntargetedMark[];
   // Theo thứ tự ghi.
   readonly records: readonly PublicationRecord[];
 }
@@ -79,7 +88,9 @@ export type ProgressAction =
     }
   | { readonly kind: "confirm"; readonly readiness: Readiness }
   | {
-      readonly kind: "revoke";
+      // `revoke`: mốc sẵn sàng có đích (`pub_readiness_revoke`). `revoke_untargeted`: mốc không đích
+      // (`lib_progress_revoke`).
+      readonly kind: "revoke" | "revoke_untargeted";
       readonly chapter_id: string;
       readonly progress_id: string;
     };
@@ -173,11 +184,23 @@ export function applyAction(
           ),
           action.readiness,
         ],
+        untargeted: data.untargeted.filter(
+          (item) =>
+            item.chapter_id !== action.readiness.chapter_id ||
+            item.stage !== "ready",
+        ),
       };
     case "revoke":
       return {
         ...data,
         readiness: data.readiness.filter(
+          (item) => item.progress_id !== action.progress_id,
+        ),
+      };
+    case "revoke_untargeted":
+      return {
+        ...data,
+        untargeted: data.untargeted.filter(
           (item) => item.progress_id !== action.progress_id,
         ),
       };
@@ -212,11 +235,31 @@ export function latestRecord(
   );
 }
 
+// Mốc không đích còn hiệu lực của Chương, Đã đăng trước Sẵn sàng đăng. Như lõi, Chương đã có lần đăng ở ngôn ngữ
+// này thì mốc Đã đăng không đích không còn được tính và không thu hồi được.
+export function untargetedMark(
+  data: ProgressData,
+  chapterId: string,
+): UntargetedMark | null {
+  const marks = data.untargeted.filter((item) => item.chapter_id === chapterId);
+  const recorded = data.records.some(
+    (item) =>
+      item.chapter_id === chapterId && item.language_tag === data.language_tag,
+  );
+  return (
+    (recorded ? undefined : marks.find((item) => item.stage === "published")) ??
+    marks.find((item) => item.stage === "ready") ??
+    null
+  );
+}
+
 export interface ChapterStatus {
   readonly stage: StageCode;
   // Lần đăng còn hiệu lực gần nhất trong các đích đang xét.
   readonly live: PublicationRecord | null;
   readonly ready: Readiness | null;
+  // Mốc không đích quyết định nhãn đang hiện; có lần đăng hay mốc có đích thì bỏ trống.
+  readonly untargeted: UntargetedMark | null;
 }
 
 // `target` là `ALL` thì Đã đăng khi ít nhất một đích còn đăng.
@@ -239,10 +282,21 @@ export function chapterStatus(
       (item) =>
         item.chapter_id === chapter.chapter_id && inScope(item.target_id),
     ) ?? null;
+  const mark = untargetedMark(data, chapter.chapter_id);
+  // Lõi tính mốc Đã đăng không đích ở mọi đích, còn mốc Sẵn sàng đăng không đích thì không thuộc đích nào.
+  const untargeted =
+    !live &&
+    (mark?.stage === "published" ||
+      (mark?.stage === "ready" && !ready && target === ALL))
+      ? mark
+      : null;
   return {
-    stage: live ? "published" : ready ? "ready" : chapter.stage,
+    stage: live
+      ? "published"
+      : (untargeted?.stage ?? (ready ? "ready" : chapter.stage)),
     live,
     ready,
+    untargeted,
   };
 }
 

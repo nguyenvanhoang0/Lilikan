@@ -7,6 +7,8 @@ const LIFE = PARAMS.cua_so.thong_bao_tu_an;
 const NOW = new Date(2026, 11, 21, 9, 30);
 const BRIDGE = "Chương 12 · Cầu Bến Gió";
 const FERRY = "Chương 10 · Đò ngang";
+// Nhãn Đã đăng đặt lúc Đăng kỳ tắt, không có đích.
+const OLD_MARK = "Chương 8 · Bến cũ";
 
 const tab = (page, name) => page.getByRole("tab", { name, exact: true });
 const rows = (page) =>
@@ -58,9 +60,25 @@ async function record(page, name) {
   await expect(toast(page)).toContainText(`Đã ghi lần đăng ${name}.`);
 }
 
+const more = (page, name) =>
+  page.getByRole("button", { name: `Thêm lệnh của ${name}` });
+
+// Menu hiện trước, focus vào mục đầu một nhịp sau. Phím nhấn giữa hai lúc đó rơi vào nút mở.
+async function menuReady(page) {
+  await expect(page.getByRole("menuitem").first()).toBeFocused();
+}
+
 async function command(page, name, item) {
-  await page.getByRole("button", { name: `Thêm lệnh của ${name}` }).click();
+  await more(page, name).click();
+  await menuReady(page);
   await page.getByRole("menuitem", { name: item }).click();
+}
+
+const stageFilter = (page) => page.getByRole("combobox", { name: /^Nhãn/ });
+
+async function chooseStage(page, name) {
+  await stageFilter(page).click();
+  await page.getByRole("option", { name, exact: true }).click();
 }
 
 test("recording Chapter 12 marks it published with its exact version", async ({
@@ -251,9 +269,7 @@ test("ready is confirmed and revoked from the chapter menu", async ({
   await expect(dialog(page).getByLabel("Trang tác giả")).toBeChecked();
   await inDialog(page, "Xác nhận").click();
   await expect(row(page, name)).toContainText("Sẵn sàng đăng");
-  await expect(
-    page.getByRole("button", { name: `Thêm lệnh của ${name}` }),
-  ).toBeFocused();
+  await expect(more(page, name)).toBeFocused();
   await tab(page, "Kho sẵn sàng").click();
   await expect(rows(page)).toHaveCount(3);
   await undo(page).click();
@@ -296,6 +312,125 @@ test("stock opens the dialog with its own version and target", async ({
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
 });
 
+test.describe("recording from an open row keeps focus in the list", () => {
+  const NAME = "Chương 16 · Ngã ba sông";
+  const opener = (page) =>
+    row(page, NAME).getByRole("button", { name: "Mở tiến độ" });
+
+  async function recordFromRow(page) {
+    await opener(page).click();
+    await row(page, NAME)
+      .getByRole("button", { name: "Ghi lần đăng…" })
+      .click();
+    await inDialog(page, "Ghi lần đăng").click();
+    await expect(toast(page)).toContainText(`Đã ghi lần đăng ${NAME}.`);
+  }
+
+  test("the row still listed takes it, also after undo", async ({ page }) => {
+    await open(page);
+    await recordFromRow(page);
+    await expect(opener(page)).toBeFocused();
+    await undo(page).click();
+    await expect(row(page, NAME)).not.toContainText("Đã đăng");
+    await expect(opener(page)).toBeFocused();
+  });
+
+  test("a stock row kept by another target takes it", async ({ page }) => {
+    await open(page);
+    await tab(page, "Kho sẵn sàng").click();
+    const chapter = row(page, "Mái chèo");
+    const button = chapter.getByRole("button", { name: "Mở bản đã lưu" });
+    await button.click();
+    await chapter.getByRole("button", { name: "Ghi lần đăng…" }).click();
+    await dialog(page).getByRole("radio", { name: "Trang tác giả" }).click();
+    await inDialog(page, "Ghi lần đăng").click();
+    await expect(toast(page)).toBeVisible();
+    await expect(button).toBeFocused();
+  });
+
+  test("the title takes it when the row leaves, also after undo", async ({
+    page,
+  }) => {
+    const title = page.getByRole("heading", { level: 1 });
+    await open(page);
+    await tab(page, "Kho sẵn sàng").click();
+    const chapter = row(page, "Mái chèo");
+    await chapter.getByRole("button", { name: "Mở bản đã lưu" }).click();
+    await chapter.getByRole("button", { name: "Ghi lần đăng…" }).click();
+    await inDialog(page, "Ghi lần đăng").click();
+    await expect(toast(page)).toBeVisible();
+    await expect(title).toBeFocused();
+    await undo(page).click();
+    await expect(chapter).toHaveCount(1);
+    await expect(title).toBeFocused();
+  });
+
+  test("undo from another tab does not drop it", async ({ page }) => {
+    await open(page);
+    await recordFromRow(page);
+    await tab(page, "Lần đăng").click();
+    await undo(page).click();
+    await expect(toast(page)).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  });
+});
+
+test("the label filter belongs to the chapter list only", async ({ page }) => {
+  await open(page);
+  await chooseStage(page, "Xong nháp");
+  const chapters = await rows(page).count();
+  for (const [name, count] of [
+    ["Kho sẵn sàng", 2],
+    ["Lần đăng", 10],
+  ]) {
+    await tab(page, name).click();
+    await expect(stageFilter(page)).toHaveCount(0);
+    await expect(rows(page)).toHaveCount(count);
+  }
+  // Bỏ lọc ở đây cũng không đụng lựa chọn đang ẩn.
+  await page.getByRole("combobox", { name: /^Quyển/ }).click();
+  await page.getByRole("option", { name: "Quyển 3" }).click();
+  await page.getByRole("button", { name: "Bỏ lọc" }).click();
+  await expect(rows(page)).toHaveCount(10);
+  await tab(page, "Theo Chương").click();
+  await expect(stageFilter(page)).toContainText("Xong nháp");
+  await expect(rows(page)).toHaveCount(chapters);
+});
+
+test("a published label without a target is revoked, then undone", async ({
+  page,
+}) => {
+  const COMMAND = "Thu hồi nhãn không đích";
+  const old = row(page, OLD_MARK);
+  const total = (count) =>
+    page.locator(".counts").getByText(`${count} Đã đăng`, { exact: true });
+  await open(page);
+  await expect(old).toContainText("Đã đăng bản v1");
+  await expect(total(4)).toBeVisible();
+  // Hàng không có mốc loại này thì không có mục đó.
+  await more(page, "Chương 13 · Bến đợi").click();
+  await menuReady(page);
+  await expect(page.getByRole("menuitem")).toHaveCount(2);
+  await page.keyboard.press("Escape");
+
+  await command(page, OLD_MARK, COMMAND);
+  await expect(toast(page)).toContainText(
+    `Đã thu hồi nhãn không đích của ${OLD_MARK}.`,
+  );
+  await expect(old).toContainText("Xong nháp");
+  await expect(old).toContainText("Đang ghi");
+  await expect(total(3)).toBeVisible();
+  await expect(more(page, OLD_MARK)).toBeFocused();
+  await undo(page).click();
+  await expect(old).toContainText("Đã đăng bản v1");
+  await expect(total(4)).toBeVisible();
+
+  await command(page, OLD_MARK, COMMAND);
+  await page.clock.runFor(LIFE + 1000);
+  expect(await sent(page)).toEqual(["revoke_untargeted"]);
+  await expect(total(3)).toBeVisible();
+});
+
 test("more than three versions use a dropdown", async ({ page }) => {
   await open(page);
   await recordButton(page).click();
@@ -327,15 +462,13 @@ test.describe("situations", () => {
       await open(page, `?state=${state}`);
       await expect(page.locator("[data-feature-frame]")).toContainText(text);
       const list = ["read_only", "off"].includes(state);
-      await expect(rows(page)).toHaveCount(list ? 10 : 0);
+      await expect(rows(page)).toHaveCount(list ? 11 : 0);
     });
 
   test("read-only dims every write and still opens rows", async ({ page }) => {
     await open(page, "?state=read_only");
     await expect(recordButton(page)).toBeDisabled();
-    await page
-      .getByRole("button", { name: `Thêm lệnh của Chương 13 · Bến đợi` })
-      .click();
+    await more(page, "Chương 13 · Bến đợi").click();
     for (const item of await page.getByRole("menuitem").all())
       await expect(item).toHaveAttribute("aria-disabled", "true");
     await page.keyboard.press("Escape");
@@ -359,6 +492,7 @@ test.describe("situations", () => {
 
   test("publishing turned off hides its commands", async ({ page }) => {
     await open(page, "?state=off");
+    await expect(page.locator(".off svg")).toBeVisible();
     await expect(row(page, FERRY)).toContainText("Đã đăng");
     await expect(page.getByRole("button", { name: /Ghi lần/ })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /^Thêm lệnh/ })).toHaveCount(
@@ -371,10 +505,10 @@ test.describe("situations", () => {
   }) => {
     await open(page, "?state=busy");
     await page.getByRole("button", { name: "Thử lại" }).click();
-    await expect(rows(page)).toHaveCount(10);
+    await expect(rows(page)).toHaveCount(11);
     await page.goto("/#/p/progress?state=no_match");
     await page.getByRole("button", { name: "Bỏ lọc" }).click();
-    await expect(rows(page)).toHaveCount(10);
+    await expect(rows(page)).toHaveCount(11);
   });
 
   test("500 chapters come 24 to a page", async ({ page }) => {
@@ -401,15 +535,15 @@ test("keyboard: Escape returns focus and an IME Enter stays in the field", async
   await expect(dialog(page)).toHaveCount(0);
   await expect(recordButton(page)).toBeFocused();
 
-  const more = page.getByRole("button", { name: `Thêm lệnh của ${BRIDGE}` });
-  await more.focus();
+  await more(page, BRIDGE).focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("menu")).toBeVisible();
+  await menuReady(page);
   await page.keyboard.press("Escape");
-  await expect(more).toBeFocused();
+  await expect(more(page, BRIDGE)).toBeFocused();
   await command(page, BRIDGE, "Xác nhận sẵn sàng đăng…");
+  await expect(dialog(page)).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(more).toBeFocused();
+  await expect(more(page, BRIDGE)).toBeFocused();
 
   await recordButton(page).click();
   await chooseChapter(page, BRIDGE);
