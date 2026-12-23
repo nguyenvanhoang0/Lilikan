@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo; mọi màn `place: "tool"` ([P-B69](P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md), [P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md), [P-B82](P-B82-cot-phien-ban-va-so-sanh.md)).
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 22/12 (TL) theo mô phỏng #573, chủ dự án đồng ý 20:03: chỗ của «Sắp xếp và ẩn», biểu tượng và nhãn ngắn, `order`, số đo, cửa sổ lớn, thanh điều hướng bên phải.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #573 đã duyệt 22/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #573 đã duyệt 22/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** phiếu nối cột công cụ vào Soạn thảo thật (dự kiến)
 
 ## Mục lục đọc
@@ -66,8 +66,8 @@
 - [x] Ẩn nút của bảng đang mở: bảng đóng, focus về nút «Sắp xếp và ẩn».
 - [x] Mở cửa sổ lớn rồi Esc: về bảng, danh sách ở đúng chỗ cuộn cũ, focus về nút đã mở.
 - [x] Ảnh chụp Sáng và Tối; Bàn giao có mục «Chỗ lệch bản sao».
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
-- [ ] **Người kiểm:** xem hình trên Windows.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #607, duyệt Đạt vòng 2, CI xanh, gộp `b53ecd2` 23/12)
+- [ ] **Người kiểm:** xem hình trên Windows. (chờ người kiểm)
 
 ## Không làm
 
@@ -97,7 +97,7 @@ Bảng Tài liệu, Timeline, Kiểm tra, Ý tưởng, Phiên bản (phiếu ri�
 - Ô ghi chú là vùng chữ nhiều dòng, Ctrl+Enter lưu; A0 là ô một dòng, Enter lưu.
 - Không có nút «Xong», huy hiệu số trên ray, dòng «Lưu trên máy này»: phiếu không nêu.
 
-**Còn mở:** thứ tự ray chỉ giữ trong bộ nhớ; xem hình, thử Telex trong ô ghi chú và Ctrl+Shift+L trên Windows. Một dòng ở nợ hình.
+**Còn mở:** thứ tự ray chỉ giữ trong bộ nhớ; xem hình, thử Telex trong ô ghi chú và Ctrl+Shift+L trên Windows. Một dòng ở nợ hình. Mục Nên sửa của vòng 2 (chữ nhãn ray khi rê chuột chỉ đạt 3,93–4,29:1, cần 4,5:1; dùng `--color-text`) để phiếu dọn dẹp.
 
 **Tiêu hao:** 2 phiên; không đo được % hạn mức và ngữ cảnh cao nhất.
 

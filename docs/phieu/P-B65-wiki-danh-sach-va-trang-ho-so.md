@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện (nhóm Wiki)
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 theo mô phỏng [#613](https://github.com/nguyenvanhoang0/Lilikan/pull/613) và báo cáo định kì 23/12 07:30 (chủ dự án đồng ý 08:51).
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #613 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #613 đã duyệt 23/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** [P-B66](P-B66-wiki-tao-va-soan-ho-so.md), [P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md) không chờ phiếu này
 
 ## Mục lục đọc
@@ -78,8 +78,8 @@ Mở `#/p/wiki` (màn mẫu; app thật chưa có lối vào), tác giả lọc 
 - [x] Ca đo hình học, đếm trong `[data-feature-frame]` ở cửa sổ 1.440 × 900: trang hồ sơ có không quá 70 điều khiển và 2.000 ký tự thấy được khi mở; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter trong ô tìm khi đang ghép Telex không mở hồ sơ.
 - [x] Ảnh chụp chủ đề Theo hệ thống ở chế độ sáng (`sys`) và Tối (`dark`) đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
-- [ ] **Người kiểm:** xem hình trên Windows.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #624, duyệt Đạt vòng 1, CI xanh, gộp `fbc50fa` 23/12)
+- [ ] **Người kiểm:** xem hình trên Windows. (chờ người kiểm)
 
 ## Không làm
 
@@ -104,7 +104,7 @@ Tạo, sửa hồ sơ ([P-B66](P-B66-wiki-tao-va-soan-ho-so.md)); đổi tên, g
 
 **Kiểu lõi còn thiếu (cho P-B47):** `WikiProfileListItem` thiếu tóm tắt, lần sửa, nguồn, tên khác kèm dấu đã gộp; `WikiProfileGetRes` thiếu mục, trường, trích dẫn, chuyển hướng; chưa có kiểu cho danh mục loại và danh mục mục lưu.
 
-**Câu hỏi cho TL**
+**Câu hỏi cho TL:** đã trả lời trên PR 23/12 10:06, giữ cả ba cách như mã. Ba mục Nên sửa của vòng 1 (ca Enter khi không ghép chữ, focus khi mở hồ sơ, dấu «» ở khối trích dẫn) để phiếu dọn dẹp.
 
 1. Enter trong ô tìm khi không ghép chữ: phiếu chưa nói. Đã chọn không làm gì. Vì vậy ca «Enter khi đang ghép không mở hồ sơ» đúng sẵn, chỉ là ca giữ chỗ.
 2. Nhóm Quan hệ trống: phiếu ghi nhóm trống gom vào «+ Thêm», nhưng cũng ghi Quan hệ không có lệnh sửa. Đã chọn không mời thêm Quan hệ.
