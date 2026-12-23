@@ -11,8 +11,8 @@ Theo 09 M10 §4 «Wiki đa ngôn ngữ và gói ngữ cảnh», NDO-06; P-M30 H�
 Soạn thảo · tab Thuật ngữ · Mùa gió chướng
 #### Thuật ngữ bản dịch
 Tình huống
-LThuật ngữ bản dịch · Mùa gió chướng — Lilikan
-L
+(logo)Thuật ngữ bản dịch · Mùa gió chướng — Lilikan
+(logo)
 Cầu Bến Gió
 ＋
 Mùa gió chướng › Đối chiếu bản dịch
