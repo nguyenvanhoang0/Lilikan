@@ -96,7 +96,7 @@ Lệnh Tauri (TL thêm tên lệnh khi viết P-B48); xóa vĩnh viễn (N1 có 
 - Đã xong: `archive_arc`, `restore_arc`, `list_volume_arcs`; `create_arc` đăng ký `tl_arc`; đọc Timeline ẩn Arc ở Lưu trữ; bản ghi `tl_arc` trong gói thêm `owner_scope_id`, `created_utc_ms`. Arc cũ chưa có dòng `objects` và gói cũ thiếu hai trường này vẫn dùng được.
 - Đổi hành vi nhập: N1 cấm đối tượng trong sổ nhận quyết định của cha, nên khi nhập, Arc khác bản máy hỏi riêng theo ID Arc, như cảnh, thay vì hỏi theo Truyện. Hai ca của P-M35 (`arc_title`, `local_arc`) sửa theo.
 - Ngoài phạm vi thư mục: `src-tauri/src/timeline.rs` và bộ thử `src-tauri/src/library.rs`, chỉ truyền thêm `now` vì chữ ký `create_arc` đổi. Không lệnh mới.
-- Kiểm: 19 ca mới (12 ở `tests/arc_archive.rs`, 7 ở `tests/exchange/arcs.rs`); fmt, clippy, `kiem_tra.py`, `kiem_hop_dong.py`, mọi `check_*.py` đạt. `cargo test`: Tauri đạt hết; lõi có 3 ca `n5_search::rebuild_faults` về tệp chỉ đọc đỏ vì máy chạy bằng root, chạy lại bằng người dùng thường thì đạt.
+- Kiểm: 19 ca mới (11 ở `tests/arc_archive.rs`, 8 ở `tests/exchange/arcs.rs`); fmt, clippy, `kiem_tra.py`, `kiem_hop_dong.py`, mọi `check_*.py` đạt. `cargo test`: Tauri đạt hết; lõi có 3 ca `n5_search::rebuild_faults` về tệp chỉ đọc đỏ vì máy chạy bằng root, chạy lại bằng người dùng thường thì đạt.
 - Còn mở: câu hỏi 1 dưới đây. Phiếu kế: P-B48.
 - Tiêu hao: 1 phiên; không đo được % hạn mức.
 
