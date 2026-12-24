@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** M7 quan hệ theo mốc (9-5), tìm theo quan hệ ([P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md)), tab Quan hệ của hồ sơ.
 - **Bản sửa của** Không có. Hàng 8A-5 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. TL đã viết hợp đồng, schema, bản giả và truy vấn tham chiếu cùng phiếu này. Sửa 23/12 (TL) theo mô phỏng #695, chủ dự án đồng ý 22:07: ID trùng, hồ sơ đã gộp, Truyện chưa gieo loại, hồ sơ không có.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #695 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #695 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M42](P-M42-quan-he-truc-tiep.md) đã gộp); **Mở khóa** 9-5 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -49,22 +49,29 @@ MHT-01, MHT-02, MHT-05. Hồ sơ tới 500 quan hệ.
 ## Tiến độ
 
 - [x] Ca đỏ theo Nghiệm thu
-- [ ] Trait, bản giả, bên cung cấp; Bàn giao
+- [x] Trait, bản giả, bên cung cấp; Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của `gia/rel.v1.json` chạy trên kho dựng từ dữ liệu mẫu (bật `wiki.prof`, `wiki.rel` ở Truyện mẫu trước, như `sample_vault` của M2), kết quả trùng và đạt schema.
-- [ ] Hồ sơ đã gộp, có quan hệ gắn ID hiện hành: gọi bằng ID cũ ra cùng kết quả với ID mới, **không rỗng**, `direction` và `other_id` đúng.
-- [ ] `ids` có ID trùng, cả ID có thật và ID không có: mỗi ID một lần ở đúng danh sách.
-- [ ] Loại không hướng: `direction` là `both` ở cả hai hồ sơ. Loại có tên nghịch: chiều vào ghi tên nghịch.
-- [ ] Quan hệ có một đầu đang Lưu trữ: không có ở `relations_of`, còn ở `relation_get`. Quan hệ đang Lưu trữ: `relation_get` trả `archived`.
-- [ ] Đủ năm chế độ biên của khoảng, gồm phút thế giới có phần lẻ.
-- [ ] Quan hệ không đặt `important`: theo loại; đặt `0` khi loại là `1`: `false`.
-- [ ] Tắt `wiki.rel`, rồi tắt `wiki.prof`: `contract.provider_off` ở cả ba phương thức.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Mọi ca của `gia/rel.v1.json` chạy trên kho dựng từ dữ liệu mẫu (bật `wiki.prof`, `wiki.rel` ở Truyện mẫu trước, như `sample_vault` của M2), kết quả trùng và đạt schema.
+- [x] Hồ sơ đã gộp, có quan hệ gắn ID hiện hành: gọi bằng ID cũ ra cùng kết quả với ID mới, **không rỗng**, `direction` và `other_id` đúng.
+- [x] `ids` có ID trùng, cả ID có thật và ID không có: mỗi ID một lần ở đúng danh sách.
+- [x] Loại không hướng: `direction` là `both` ở cả hai hồ sơ. Loại có tên nghịch: chiều vào ghi tên nghịch.
+- [x] Quan hệ có một đầu đang Lưu trữ: không có ở `relations_of`, còn ở `relation_get`. Quan hệ đang Lưu trữ: `relation_get` trả `archived`.
+- [x] Đủ năm chế độ biên của khoảng, gồm phút thế giới có phần lẻ.
+- [x] Quan hệ không đặt `important`: theo loại; đặt `0` khi loại là `1`: `false`.
+- [x] Tắt `wiki.rel`, rồi tắt `wiki.prof`: `contract.provider_off` ở cả ba phương thức.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
 Sự kiện đổi quan hệ (thêm khi có bên đọc lưu kết quả); ghi quan hệ; lệnh Tauri.
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 10/10 mục phiếu**, thêm 1/1 mục Rust. Ngoài mục lục, đối chiếu #695 và quyết định TL để xác định giới hạn gộp, SO_HUU và mẫu PR để bàn giao, schema và ca JSON rel.v1 để kiểm kiểu, bốn danh mục để tra mã. Đọc phần dữ liệu mẫu, DDL M3 và archive_ops để dựng ca, sample_vault và Wiki thử để bật tính năng và kiểm chuyển hướng, wiki_reader.rs và lifecycle.rs của M2 để xác định hành vi khi thiếu hồ sơ hoặc khác Truyện, scope_for và ánh xạ biên của M3 để dùng chung.
+- **Đã xong** Ba phương thức trong giao dịch bên gọi, bản giả và chín ca thử. Hai đường liệt kê dùng chung truy vấn. Lô kiểm cận trước khi bỏ trùng. Kho chưa gieo loại vẫn rỗng sau khi đọc.
+- **Kiểm** Năm ca JSON khớp schema và kết quả ở cả hai bên cung cấp. API chưa có trên mã cũ, tám ca đối chiếu đỏ qua đường đọc cũ với lớp thử tạm, đã bỏ lớp này. Chạy đủ lệnh AGENTS.md, Rust đạt 2.100 ca, bỏ qua 4. Kiểm nhanh hết 900 giây ở cargo test khi chạy đồng thời, bộ đầy đủ đạt. Dùng môi trường có sẵn vì setup thiếu sudo.
+- **Còn mở** P-M57 chuyển quan hệ ghi trước lúc gộp. Bên đọc chỉ theo chuyển hướng tới ID hiện hành.
+- **Tiêu hao** 1 phiên. Môi trường không cung cấp % hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không có.
