@@ -13,4 +13,4 @@ is_main_pane: boolean,
 /**
  * Không gian có điểm Viết tiếp cần đọc kèm.
  */
-workspace_key: string | null, context_id: ContextId, doc_id: DocId, };
+workspace_key: string | null, continue_writing: boolean, context_id: ContextId, doc_id: DocId, };
