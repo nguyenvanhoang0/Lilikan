@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** các phiếu sau của 8B (8B-2 gắn giờ cho cảnh, 8B-3 sự kiện, 8B-5 `lich.v1` thật, 8B-6 codec `m05_cal`), 9-4 (mốc thế giới của M7), [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md) §1, §3 hàng 8B-1; DDL `m05_cal` (migration `0002`); [mien-ho-tro.md](../quy-trinh/mien-ho-tro.md) (dòng MHT của nhóm N5 phần Lịch, mục Cần chốt).
 - **Bản sửa của** Không có. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): cách làm tròn khi quy ngược tính theo thời gian, không theo «1»; bậc `sub`; chỉ ngữ cảnh chính có dòng `main`. Phiếu 8B-1 của Kế hoạch đợt 4, viết 21/12 theo lệnh chủ dự án 16:37 («thực hiện viết các phiếu theo bạn đề xuất»). Phiếu đầu của nhóm ca biên N5 phần Lịch ([Nhóm ca biên](../phat-trien/Lilikan-Nhom-ca-bien-2026-12-08.md)). Sửa 23/12 (TL) theo mô phỏng #681, chủ dự án đồng ý 22:07: khóa JSON của bậc theo schema, ô dồn cộng thêm, đầu vào của ca 10, tên bộ tên gọi, giới hạn số. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: kiểm lại bảng khi đổi độ dài bậc cha; ô dồn không nhỏ hơn 1.
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N5) · **Mô phỏng** #681 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N5) · **Mô phỏng** #681 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — (không phiếu); **Mở khóa** 8B-2, 8B-3 (Kế hoạch đợt 4), mẫu Lịch của [P-D07](P-D07-du-lieu-mau-dot-4.md)
 
 **Đã chốt 23/12** (chủ dự án đồng ý 09:08): dòng [MHT-14](../quy-trinh/mien-ho-tro.md#mht-14) (miền số, âm lịch thật ngoài miền). (Mục `[m05.cal] template_code` đã thêm ở PR TL #534, gộp `bc80de5` 21/12.)
