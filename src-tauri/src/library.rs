@@ -233,7 +233,7 @@ mod tests {
         let timeline = create_timeline(&vault, context_id, OpId::new(), "Tuyến kể")
             .unwrap()
             .key;
-        let arc = create_arc(&vault, context_id, OpId::new(), "Arc", None).unwrap();
+        let arc = create_arc(&vault, context_id, OpId::new(), "Arc", None, now).unwrap();
         for title in ["Mở đầu", "Đổi hướng"] {
             let scene = create_scene(
                 &vault,

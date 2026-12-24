@@ -517,13 +517,18 @@ pub struct TlArcCreateRes {
 }
 
 /// Tạo Arc. Chuyển nguyên lỗi từ ca dùng Arc.
-pub fn tl_arc_create(vault: &Vault, req: TlArcCreateReq) -> Result<TlArcCreateRes, AppError> {
+pub fn tl_arc_create(
+    vault: &Vault,
+    req: TlArcCreateReq,
+    now: UtcMs,
+) -> Result<TlArcCreateRes, AppError> {
     let arc_id = super::create_arc(
         vault,
         req.context_id,
         req.op_id,
         &req.title,
         req.color.as_deref(),
+        now,
     )?;
     Ok(TlArcCreateRes { arc_id })
 }
