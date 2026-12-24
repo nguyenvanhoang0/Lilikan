@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn Lưu trữ khi nối lệnh thật ([P-B80](P-B80-luu-tru-xoa-khoi-phuc.md)).
 - **Bản sửa của** Không có. Mô phỏng #740 của P-B80 (24/12) thấy khi đọc mã, TL đã đối chiếu; chủ dự án đồng ý mở phiếu 24/12 14:18.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp); **Mở khóa** phiếu nối màn Lưu trữ (dự kiến)
 
 ## Mục lục đọc
