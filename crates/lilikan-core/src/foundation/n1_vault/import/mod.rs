@@ -10,6 +10,7 @@ mod parents;
 mod preview;
 mod reconcile;
 mod records;
+pub(super) mod reference_path;
 mod resume;
 mod staging;
 
@@ -19,7 +20,10 @@ pub use apply::{
 };
 pub use staging::{StagedImport, stage_import_package, stage_import_package_with_cancel};
 
-use std::{collections::BTreeSet, path::Path};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    path::Path,
+};
 
 use uuid::Uuid;
 
@@ -44,9 +48,24 @@ pub struct ImportConflict {
     pub detail: Option<String>,
 }
 
+/// Một lựa chọn Sao chép bị giới hạn bởi codec hoặc thiếu gốc Lưu trữ.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct ImportCopyRestriction {
+    /// ID nguồn được chọn.
+    pub source_id: Uuid,
+    /// Loại cha trong sổ.
+    pub parent_kind: String,
+    /// ID cha nguồn do codec khai hoặc ID gốc của lượt Lưu trữ.
+    pub parent_id: Uuid,
+    /// Khóa lý do của codec hoặc `conflict.state` khi thiếu gốc Lưu trữ.
+    pub reason_key: String,
+}
+
 /// Báo cáo gói đã kiểm, đối chiếu theo một giao dịch đọc của kho hiện có.
 #[derive(Debug)]
 pub struct ImportPreview {
+    /// Giới hạn theo lựa chọn, kể cả đối tượng chưa có tại kho.
+    pub copy_restrictions: Vec<ImportCopyRestriction>,
     /// Mọi trường xung đột, theo nhóm mô-đun.
     pub conflicts: Vec<ImportConflict>,
     pub scope: PackageScope,
@@ -80,13 +99,36 @@ pub struct ImportChild {
     pub id: Uuid,
 }
 
+/// Kết quả đối chiếu bản ghi với kho trước khi nhập.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ImportComparison {
+    /// Được dùng lại.
+    Same,
+    /// Cần quyết định trước lô ghi đầu.
+    Different,
+    /// Codec cũ báo lệch qua hậu kiểm, giữ cách báo trong biên nhận cho bản độc lập.
+    LegacyDifference,
+}
+
 /// Cha hiện có đã được chọn lấy bản trong gói cho lô codec này.
 #[derive(Default)]
 pub struct ImportLoadContext {
+    kept_docs: std::sync::Arc<BTreeSet<Uuid>>,
     take_incoming: BTreeSet<Uuid>,
+    copy_sources: BTreeMap<Uuid, Uuid>,
 }
 
 impl ImportLoadContext {
+    /// Đúng khi N1 giữ đầu khác gói theo lựa chọn Giữ của Doc hoặc Chương.
+    /// Tra theo ID đích codec nhận được. Dùng lại đầu giống hệt trả sai.
+    pub fn keeps_local_doc(&self, doc: Uuid) -> bool {
+        self.kept_docs.contains(&doc)
+    }
+    /// ID nguồn của bản ghi được chọn Sao chép trực tiếp trong lô này.
+    pub fn copy_source_id(&self, target: Uuid) -> Option<Uuid> {
+        self.copy_sources.get(&target).copied()
+    }
+
     /// Cha này có thay nhóm bản ghi đang có ở kho đích trong lượt nạp không.
     pub fn takes_incoming(&self, parent: Uuid) -> bool {
         self.take_incoming.contains(&parent)
@@ -159,7 +201,7 @@ fn preview_source(
         .map_err(|error| directory::unreadable(&display, error))?;
     directory::validate_location(&root)?;
     // Điểm nối với P-A18: thư mục đi đường cũ, tệp thường đi bộ đọc ZIP.
-    let package = if root.is_dir() {
+    let (package, manifest_digest) = if root.is_dir() {
         directory::check_directory(&root, codecs, limits)?
     } else if root.is_file() {
         archive::check_zip(&root, codecs, limits, probe)?
@@ -169,7 +211,7 @@ fn preview_source(
             "Expected a v2 package directory or ZIP file",
         ));
     };
-    preview::compare(vault, package, restore)
+    preview::compare(vault, package, &manifest_digest, restore)
 }
 
 #[cfg(test)]

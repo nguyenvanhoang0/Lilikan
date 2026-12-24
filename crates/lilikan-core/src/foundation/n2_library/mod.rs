@@ -1,26 +1,39 @@
 //! N2 · Tạo tức thì và sắp xếp Truyện, Quyển, Chương trong kho.
 
 mod chapter;
+mod narrative;
+pub use narrative::*;
+mod draft_move;
 mod draft_placement;
+pub use draft_move::*;
+mod drafts;
+pub use drafts::*;
 mod empty_items;
+mod images;
 mod progress;
+mod progress_commands;
+pub use progress_commands::*;
 pub(super) mod rebuild_rows;
 pub(crate) mod review;
 pub mod shared_refs;
 mod storage;
 mod story;
 mod structure;
+pub(super) mod update;
 mod volume;
 mod volume_lifecycle;
 mod volume_undo;
 
 pub use chapter::*;
 pub(in crate::foundation) use draft_placement::{
-    draft_sort_key, draft_volume, place_draft_in_volume, require_draft_volume,
+    draft_sort_key, draft_volume, place_draft, require_draft_volume,
 };
+pub use images::*;
 pub use progress::*;
 pub(super) use storage::ensure_library_scope;
+pub use storage::library_scope_id;
 pub use story::*;
+pub use update::*;
 pub use volume::*;
 pub use volume_lifecycle::{
     PreviousVolumePlacement, VolumeLifecycleAction, VolumeLifecycleHook, VolumeLifecycleOperation,

@@ -30,9 +30,11 @@ impl SearchProjector for DocProjector {
     fn event_kinds(&self) -> &'static [&'static str] {
         &[
             "doc.created",
+            "doc.renamed",
             "doc.saved",
             "doc.main_changed",
             "object.restored",
+            "structure.moved",
         ]
     }
 
@@ -41,7 +43,10 @@ impl SearchProjector for DocProjector {
         source: &Connection,
         event: &CoreEvent,
     ) -> Result<Vec<SearchTarget>, AppError> {
-        if event.event_kind != "object.restored" {
+        if event.event_kind == "structure.moved" {
+            return moved_targets(event);
+        }
+        if !matches!(event.event_kind.as_str(), "object.restored" | "doc.renamed") {
             let (context, source_id) = event.context_id.zip(event.object_id).ok_or_else(|| {
                 AppError::new("internal.bug")
                     .with_detail(format!("{} has no search target", event.event_kind))
@@ -52,25 +57,10 @@ impl SearchProjector for DocProjector {
             }]);
         }
 
-        let items = event
-            .payload
-            .as_ref()
-            .and_then(|payload| payload.get("items"))
-            .and_then(Value::as_array)
-            .ok_or_else(|| {
-                AppError::new("internal.bug").with_detail("object.restored has no items")
-            })?;
-        // Đích gốc của lượt khôi phục có thể khác Doc. Một Doc có đầu ở nhiều nhánh.
+        // Tên dùng chung cho mọi đầu của Doc. Khôi phục cũng cần chiếu lại từng đầu.
         let mut heads = source.prepare("SELECT context_id FROM doc_heads WHERE doc_id = ?1")?;
         let mut targets = Vec::new();
-        for item in items {
-            let source_id = item
-                .as_str()
-                .and_then(|id| Uuid::parse_str(id).ok())
-                .ok_or_else(|| {
-                    AppError::new("internal.bug")
-                        .with_detail("object.restored has an invalid item ID")
-                })?;
+        let mut add_heads = |source_id: Uuid| -> Result<(), AppError> {
             let contexts = heads.query_map([source_id.as_bytes()], |row| {
                 row.get(0).map(ContextId::from_bytes)
             })?;
@@ -80,6 +70,35 @@ impl SearchProjector for DocProjector {
                     source_id,
                 });
             }
+            Ok(())
+        };
+
+        if event.event_kind == "doc.renamed" {
+            let doc_id = event.object_id.ok_or_else(|| {
+                AppError::new("internal.bug").with_detail("doc.renamed has no Doc ID")
+            })?;
+            add_heads(doc_id)?;
+            return Ok(targets);
+        }
+
+        // Đích gốc của lượt khôi phục có thể khác Doc.
+        let items = event
+            .payload
+            .as_ref()
+            .and_then(|payload| payload.get("items"))
+            .and_then(Value::as_array)
+            .ok_or_else(|| {
+                AppError::new("internal.bug").with_detail("object.restored has no items")
+            })?;
+        for item in items {
+            let source_id = item
+                .as_str()
+                .and_then(|id| Uuid::parse_str(id).ok())
+                .ok_or_else(|| {
+                    AppError::new("internal.bug")
+                        .with_detail("object.restored has an invalid item ID")
+                })?;
+            add_heads(source_id)?;
         }
         Ok(targets)
     }
@@ -136,6 +155,35 @@ impl SearchProjector for DocProjector {
             segments,
         }))
     }
+}
+
+// Quyển và Chương dời thì Doc giữ nguyên ngữ cảnh. Bản thảo dời thì chiếu lại cả nơi cũ, vì
+// nơi đó không còn đầu Doc và bản chiếu rỗng sẽ xóa dòng chỉ mục.
+fn moved_targets(event: &CoreEvent) -> Result<Vec<SearchTarget>, AppError> {
+    if event.object_kind.as_deref() != Some("doc") {
+        return Ok(Vec::new());
+    }
+    let source_id = event.object_id.ok_or_else(|| {
+        AppError::new("internal.bug").with_detail("structure.moved has no Doc ID")
+    })?;
+    ["from_context_id", "to_context_id"]
+        .into_iter()
+        .map(|field| {
+            let context = event
+                .payload
+                .as_ref()
+                .and_then(|payload| payload[field].as_str())
+                .and_then(|id| Uuid::parse_str(id).ok())
+                .ok_or_else(|| {
+                    AppError::new("internal.bug")
+                        .with_detail(format!("structure.moved has no {field}"))
+                })?;
+            Ok(SearchTarget {
+                context_id: ContextId(context),
+                source_id,
+            })
+        })
+        .collect()
 }
 
 fn visit_segments(node: &Value, path: &str, segments: &mut Vec<SearchSegment>) {

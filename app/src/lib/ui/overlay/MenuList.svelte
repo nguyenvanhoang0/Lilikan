@@ -26,12 +26,15 @@
   let list = $state<HTMLUListElement>();
   let active = $state(-1);
 
+  // Có mục bật tắt thì mọi mục chừa cột dấu ✓ để chữ thẳng hàng.
+  const checkable = $derived(items.some((item) => item.checked !== undefined));
+
   const isDisabled = (index: number) => items[index]?.disabled === true;
 
   function focusItem(index: number): void {
     active = index;
     void tick().then(() => {
-      list?.querySelectorAll<HTMLElement>('[role="menuitem"]')[index]?.focus();
+      list?.querySelectorAll<HTMLElement>('[role^="menuitem"]')[index]?.focus();
     });
   }
 
@@ -91,8 +94,18 @@
     {#if item.separatorBefore && index > 0}
       <li role="separator" class="separator"></li>
     {/if}
+    {#if item.heading}
+      <li role="presentation" class="heading">{item.heading}</li>
+    {/if}
+    <!-- Mọi vai đều là mục menu nhận focus (roving tabindex). -->
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <li
-      role="menuitem"
+      role={item.checked === undefined
+        ? "menuitem"
+        : item.radio
+          ? "menuitemradio"
+          : "menuitemcheckbox"}
+      aria-checked={item.checked}
       tabindex={index === active ? 0 : -1}
       data-overlay-active={index === active ? "" : undefined}
       aria-disabled={item.disabled ? "true" : undefined}
@@ -104,6 +117,9 @@
         if (!item.disabled && index !== active) focusItem(index);
       }}
     >
+      {#if checkable}
+        <span class="check" aria-hidden="true">{item.checked ? "✓" : ""}</span>
+      {/if}
       <span class="label">{item.label}</span>
       {#if item.shortcut}
         <kbd>{item.shortcut}</kbd>
@@ -120,7 +136,7 @@
     outline: none;
   }
 
-  li[role="menuitem"] {
+  li[role^="menuitem"] {
     display: flex;
     align-items: center;
     gap: var(--space-4);
@@ -130,12 +146,12 @@
     white-space: nowrap;
   }
 
-  li[role="menuitem"]:focus {
+  li[role^="menuitem"]:focus {
     outline: none;
     background: var(--color-selected);
   }
 
-  li[role="menuitem"]:focus-visible {
+  li[role^="menuitem"]:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: calc(-1 * var(--focus-ring-width));
   }
@@ -147,6 +163,27 @@
 
   .danger {
     color: var(--color-error);
+  }
+
+  .check {
+    inline-size: var(--space-4);
+    color: var(--color-accent);
+  }
+
+  .heading {
+    margin-top: var(--space-1);
+    padding: var(--space-2) var(--space-2) var(--space-1);
+    border-top: var(--border-width) solid var(--color-line);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+  }
+
+  .heading:first-child {
+    margin-top: 0;
+    border-top: 0;
   }
 
   .label {

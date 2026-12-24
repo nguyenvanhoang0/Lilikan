@@ -8,9 +8,10 @@ use std::{
 };
 
 use lilikan_core::{
-    common::{UtcMs, error::AppError},
+    common::{UtcMs, error::AppError, id::LibraryId},
     foundation::{
-        n1_vault::storage::Vault,
+        n1_vault::{package::PackageCodec, storage::Vault},
+        n2_library::library_scope_id,
         n3_editor::{DocTarget, Editor},
         n6_framework::diagnostics::{Recorder, RunOutcome, previous_run_outcome},
     },
@@ -18,6 +19,7 @@ use lilikan_core::{
 use uuid::Uuid;
 
 use crate::{
+    backup::automatic::AutomaticBackup,
     journal::{Clock, Journal, Timing},
     search::worker::SearchWorker,
 };
@@ -34,6 +36,7 @@ pub(crate) struct EditGrant {
 
 /// Kho đã mở và dịch vụ soạn thảo dùng chung cho các cửa sổ của tiến trình (MHT-05).
 pub(crate) struct Session {
+    library_id: Option<LibraryId>,
     pub(crate) vault_id: Option<Uuid>,
     pub(crate) vault: Vault,
     pub(crate) editor: Editor,
@@ -41,7 +44,12 @@ pub(crate) struct Session {
     /// Bộ ghi phiên của lần mở kho này (P-B12); rỗng khi kho chỉ đọc hoặc không mở được luồng.
     pub(crate) journal: Option<Journal>,
     search: Mutex<Option<SearchWorker>>,
+    /// Sao lưu tự động của lần mở kho này (P-B61).
+    pub(crate) automatic: AutomaticBackup,
 }
+
+/// Codec bộ thử thêm vào lượt sao lưu để giữ lượt đang chạy. Bản chạy thật luôn rỗng.
+pub(crate) type ExtraCodec = Option<Arc<dyn PackageCodec>>;
 
 impl Session {
     pub(crate) fn request_search_update(&self) {
@@ -83,12 +91,22 @@ impl Session {
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .take();
         let started = worker.as_mut().map(SearchWorker::begin_close);
+        self.automatic.cancel();
         if let Some(journal) = &self.journal {
             journal.close();
         }
         if let (Some(mut worker), Some(start)) = (worker, started) {
             worker.close(start);
         }
+    }
+
+    // Kho trống có thể chỉ được N2 tạo Thư viện khi tạo Truyện đầu tiên.
+    pub(crate) fn library_id(&self) -> Result<LibraryId, AppError> {
+        if let Some(id) = self.library_id {
+            return Ok(id);
+        }
+        library_scope_id(&self.vault)?
+            .ok_or_else(|| AppError::new("notfound.object").with_detail("Library scope not found"))
     }
 
     pub(crate) fn lock_grant(&self) -> Result<MutexGuard<'_, Option<EditGrant>>, AppError> {
@@ -103,6 +121,10 @@ pub(crate) struct AppState {
     data_directory: PathBuf,
     pick_folder: FolderPicker,
     lifecycle: Mutex<()>,
+    pick_zip: FolderPicker,
+    pub(crate) jobs: crate::jobs::Jobs,
+    #[cfg(test)]
+    pub(crate) backup_codec: ExtraCodec,
     session: Mutex<Option<Arc<Session>>>,
     /// Đích đã biết của lượt mở kho gần nhất, kể cả khi lượt đó trả lỗi.
     pub(crate) last_vault_attempt: Mutex<Option<String>>,
@@ -124,6 +146,10 @@ impl AppState {
             data_directory,
             pick_folder,
             lifecycle: Mutex::new(()),
+            pick_zip: Box::new(|| None),
+            jobs: crate::jobs::Jobs::default(),
+            #[cfg(test)]
+            backup_codec: None,
             session: Mutex::new(None),
             last_vault_attempt: Mutex::new(None),
             recorder: Mutex::new(recorder),
@@ -140,6 +166,33 @@ impl AppState {
 
     pub(crate) fn pick_folder(&self) -> Option<PathBuf> {
         (self.pick_folder)()
+    }
+
+    /// Gắn hộp chọn ZIP của hệ điều hành khi khởi động ứng dụng.
+    pub(crate) fn with_zip_picker(mut self, pick_zip: FolderPicker) -> Self {
+        self.pick_zip = pick_zip;
+        self
+    }
+
+    /// Chọn một gói ZIP hoặc trả rỗng khi tác giả hủy.
+    pub(crate) fn pick_zip(&self) -> Option<PathBuf> {
+        (self.pick_zip)()
+    }
+
+    pub(crate) fn extra_codec(&self) -> ExtraCodec {
+        #[cfg(test)]
+        let codec = self.backup_codec.clone();
+        #[cfg(not(test))]
+        let codec = None;
+        codec
+    }
+
+    /// Kho hiện tại để đọc việc đã lưu, kể cả khi chưa có phiên đang mở.
+    pub(crate) fn current_vault(&self) -> Result<Option<Vault>, AppError> {
+        Ok(self
+            .lock_session()?
+            .as_ref()
+            .map(|session| session.vault.clone()))
     }
 
     /// Phiên đang mở. Lệnh gọi trước `vault_open` nhận `conflict.state`.
@@ -168,6 +221,7 @@ impl AppState {
         {
             return Ok(active.clone());
         }
+        let library_id = library_scope_id(&vault)?;
         let search = (!vault.is_read_only())
             .then(SearchWorker::start)
             .transpose()?;
@@ -181,6 +235,8 @@ impl AppState {
             .journal_timing
             .and_then(|timing| Journal::start(&editor, &vault, self.clock, timing));
         let session = Arc::new(Session {
+            library_id,
+            automatic: AutomaticBackup::default(),
             vault_id,
             editor,
             vault,

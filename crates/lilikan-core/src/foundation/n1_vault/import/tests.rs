@@ -464,6 +464,7 @@ mod receipt_batches;
 
 mod outside_package;
 mod resume;
+mod shared_ref_provenance;
 
 // Nghiệm thu P-A43 ca 2: chạm hòa giải trước khi lỗi trình đọc che mất.
 #[test]
@@ -498,7 +499,10 @@ fn p_a43_copy_plan_distinguishes_an_object_from_a_revision() {
             let decisions = [(id, ImportDecision::Copy), (doc, ImportDecision::Copy)].into();
             let plan = Reconciliation::inspect(
                 db,
-                &source,
+                super::reconcile::ImportRows {
+                    core: &source.package.records,
+                    modules: &source.module_records,
+                },
                 &decisions,
                 &mut CompareRows::default(),
                 &Default::default(),
@@ -514,3 +518,4 @@ fn p_a43_copy_plan_distinguishes_an_object_from_a_revision() {
         })
         .unwrap();
 }
+mod story_copy;

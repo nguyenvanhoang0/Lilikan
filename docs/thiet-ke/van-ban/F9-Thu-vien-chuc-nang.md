@@ -17,7 +17,7 @@ Cách dùng
 ##### Quy tắc
 Khám phá nghĩa là đã dùng thành công ít nhất một lần (lưu, tạo, áp dụng…), không phải chỉ mở rồi đóng. Mỗi chức năng tự định nghĩa lượt dùng thành công (SD-04)
 Không gợi ý (quyết định 02/12): trang này chỉ mở khi người dùng tự vào. Không có huy hiệu, chấm đỏ, thông báo “bạn chưa thử…”, và không xếp chức năng theo ý máy. Thứ tự do người dùng chọn
-Lối vào: Cài đặt › Trợ giúp › Thư viện chức năng; Bảng lệnh (Ctrl+Shift+P) “Thư viện chức năng”; liên kết “Xem tất cả chức năng” ở hộp Công cụ nâng cao
+Lối vào: Cài đặt › Trợ giúp › Thư viện chức năng; Bảng lệnh (Ctrl+Shift+P) “Thư viện chức năng”; liên kết “Xem tất cả chức năng” ở cuối danh sách Công cụ và kiểm tra
 Đang tắt: chức năng thuộc mô-đun đang tắt, hoặc ở mức Nâng cao chưa bật, trong bộ công cụ hiện hành. Nút là “Bật…”, mở đúng chỗ bật (Bộ công cụ của Truyện hoặc Cài đặt), không tự bật
 Danh mục đi kèm app theo phiên bản. Chức năng mới thêm ở bản cập nhật hiện là “Chưa dùng” như mọi mục khác, không đánh dấu “mới”
 Số đếm lấy từ bộ đếm trên máy của chính người dùng; tắt “Ghi số lần dùng chức năng” thì trang chỉ còn danh mục

@@ -22,6 +22,7 @@ use crate::{
     },
 };
 
+mod codec;
 mod fixture;
 use fixture::Fixture;
 
@@ -619,3 +620,4 @@ fn move_chapter(f: &Fixture, volume_id: Option<crate::common::id::VolumeId>) {
     )
     .unwrap();
 }
+mod context;

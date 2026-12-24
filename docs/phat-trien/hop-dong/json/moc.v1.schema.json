@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lilikan.app/schema/moc.v1.schema.json",
+  "title": "Hợp đồng đọc Dữ kiện theo mốc v1",
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "UUID chữ thường có gạch; trong SQLite là BLOB 16 byte"
+    },
+    "Bound": {
+      "type": "object",
+      "required": [
+        "mode",
+        "chapter_id",
+        "scene_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "chapter",
+            "scene",
+            "unknown",
+            "ongoing"
+          ]
+        },
+        "chapter_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scene_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "description": "ongoing chỉ ở biên cuối"
+    },
+    "StateAt": {
+      "type": "object",
+      "required": [
+        "status",
+        "value",
+        "reason",
+        "fact_ids"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "value",
+            "undetermined",
+            "conflict",
+            "empty"
+          ]
+        },
+        "value": {
+          "description": "JSON của bản ghi; null khi status khác value"
+        },
+        "reason": {
+          "enum": [
+            "boundary_missing",
+            "uncertain_boundary",
+            "author_undecided",
+            null
+          ]
+        },
+        "fact_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        }
+      }
+    },
+    "FactItem": {
+      "type": "object",
+      "required": [
+        "fact_id",
+        "attribute_code",
+        "value",
+        "start",
+        "end",
+        "start_index",
+        "end_index",
+        "conflicting"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fact_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "attribute_code": {
+          "type": "string"
+        },
+        "value": {
+          "description": "JSON của bản ghi; null là tác giả chưa quyết"
+        },
+        "start": {
+          "$ref": "#/$defs/Bound"
+        },
+        "end": {
+          "$ref": "#/$defs/Bound"
+        },
+        "start_index": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "end_index": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "conflicting": {
+          "type": "boolean",
+          "description": "Có đơn vị mà state_at trả conflict và bản ghi phủ chắc chắn đơn vị đó với giá trị khác null"
+        }
+      }
+    },
+    "StateHit": {
+      "type": "object",
+      "required": [
+        "profile_id",
+        "value",
+        "from_index",
+        "to_index",
+        "fact_ids"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "profile_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "value": {
+          "description": "JSON của giá trị khớp"
+        },
+        "from_index": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "to_index": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "fact_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        }
+      }
+    },
+    "StatesQueryResult": {
+      "type": "object",
+      "required": [
+        "hits",
+        "unresolved"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "hits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StateHit"
+          }
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        }
+      }
+    }
+  }
+}

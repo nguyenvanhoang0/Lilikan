@@ -17,7 +17,7 @@ Cột «App» là thành phần đã dựng trong `app/src/lib/ui/` (dùng lại
 | Khuôn trình bày bảng A (đầu trang, mục đánh số, hộp bản thử) | `bang/A10-Bo-cong-cu.dc.html` (khối `<style>` trong `<helmet>`, `<header>` và mục 1), quy tắc ở [thiet-ke-man.md](thiet-ke-man.md) §8.5 | — |
 | Năm nguyên tắc | `vb/He-thiet-ke.md` 8–11 (bản chữ chỉ có tiêu đề: đọc `bang/He-thiet-ke.dc.html`, tìm «Năm nguyên tắc») | — |
 | Token màu theo chủ đề | `vb/A1-1-Nen-tang-chung.md` 7–41 | `token/tokens.css` |
-| Màu thanh, dải tiêu đề, toast theo chủ đề | `vb/A1-2-Quyet-dinh-va-lo-trinh.md` 180–214 | — (chờ P-B40 gộp: `--color-toast`, `--color-rail-*` mới) |
+| Màu thanh, dải tiêu đề, toast theo chủ đề | `vb/A1-2-Quyet-dinh-va-lo-trinh.md` 203–237 | — (chờ P-B40 gộp: `--color-toast`, `--color-rail-*` mới) |
 | Chữ giao diện và vùng viết, cỡ chữ | `vb/He-thiet-ke.md` 14–23 | `token/tokens.css`, `token/fonts.css` |
 | Bộ icon và quy tắc icon | `vb/A4-Bo-icon.md` 9–16, 123–163; `vb/A3-Form-thiet-ke-lai.md` 31–76; bảng chọn biểu tượng F27 ở A4 (`vb/A4-Bo-icon.md` 99–122; đổi số từ F24 ngày 17/12, F24 là Xóa và hoàn tác của A3) | — |
 | Thanh cuộn | `vb/A0-Trang-tong.md` (tìm «thanh cuộn») | `token/scrollbars.css` (P-B38) |
@@ -95,7 +95,7 @@ Phím mới không được trùng hàng nào dưới đây trong cùng nơi có
 
 ### A7. Mục đã ghép vào A0 → bảng rời đọc trước
 
-Đọc bảng rời trước; chỉ đọc A0 (theo dòng ở §C1) khi cột «Khi nào phải đọc A0» đúng ([thiet-ke-man.md](thiet-ke-man.md) §8.3). Nguồn: A1.2 §4 «Thứ tự ghép» (`vb/A1-2-Quyet-dinh-va-lo-trinh.md` 144–178).
+Đọc bảng rời trước; chỉ đọc A0 (theo dòng ở §C1) khi cột «Khi nào phải đọc A0» đúng ([thiet-ke-man.md](thiet-ke-man.md) §8.3). Nguồn: A1.2 §4 «Thứ tự ghép» (`vb/A1-2-Quyet-dinh-va-lo-trinh.md` 167–202).
 
 | Mục trong A0 | Bảng rời đọc trước | Khi nào phải đọc A0 |
 |---|---|---|
@@ -105,7 +105,7 @@ Phím mới không được trùng hàng nào dưới đây trong cùng nơi có
 | Soạn thảo: thanh định dạng, Thêm, thanh nổi, Tìm–thay, ray | `vb/T1-Bo-cong-cu.md`, `vb/T2-Quy-tac-bo-cong-cu.md`, `vb/T3-Cot-cong-cu.md`, `vb/T4-Quy-tac-cot-cong-cu.md` | **Có**: N7 (16/12) đổi hàng tab, menu Thêm, Tìm–thay, chế độ Đơn giản chỉ ở A0; đọc kèm `vb/F5-Nhom-viec.md` 54–67 trước |
 | Tab, bố cục, khung Chính / Phụ / Tài liệu | `vb/L2-Studio-nhieu-tab.md`, `vb/L3-Quy-tac-bo-cuc.md` 45–94 | Tab nhiều khung đóng cột mặc định (N7) |
 | Timeline trong Thư viện, tab toàn không gian | — (bảng M05 đã gỡ) | **Có**: đọc đoạn Timeline của A0 |
-| Cột công cụ, hộp Công cụ nâng cao | `vb/T3-Cot-cong-cu.md`, `vb/T4-Quy-tac-cot-cong-cu.md`, `vb/A10-Bo-cong-cu.md` | Hộp Công cụ nâng cao: `vb/A0-Trang-tong.md` 286–292 |
+| Cột công cụ, hộp Công cụ nâng cao | `vb/T3-Cot-cong-cu.md`, `vb/T4-Quy-tac-cot-cong-cu.md`, `vb/A10-Bo-cong-cu.md` | Trang Công cụ và kiểm tra (thay hộp Công cụ nâng cao, ghép A22 22/12): `vb/A0-Trang-tong.md` 5–11, `vb/A22-Cong-cu-va-Cai-dat.md` §1 |
 | Bộ icon gắn mục | `vb/A4-Bo-icon.md` | — |
 | Wiki × Timeline | `vb/A5-Wiki-x-Timeline.md` | Menu Hiển thị gom Góc nhìn, Cột (N7) |
 | Hồ sơ Wiki chi tiết | `vb/A9-Ho-so-Wiki.md` | — |
@@ -176,7 +176,7 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 
 | Bảng | Mục · dòng |
 |---|---|
-| `vb/A0-Trang-tong.md` (299 dòng) | Truyện 17–136 (Lưu trữ 49–69, hộp «Bến đợi» 63) · Wiki × Timeline 137–285 · Công cụ nâng cao 286–292 · Xóa lịch sử hoạt động? 293–295 · Tạo gói chẩn đoán 296–299 |
+| `vb/A0-Trang-tong.md` (396 dòng) | trang phủ Công cụ và kiểm tra 5–11 · Cài đặt của Truyện 12–24 · Thư viện 25–118 (Truyện 37–118, Lưu trữ 70–88, hộp «Bến đợi» 83) · Tìm kiếm 119–132 · vùng viết: tiêu đề, thanh tab, thanh định dạng, tìm và thay 133–157 · tab Wiki × Timeline, Mệnh đề 158–202 · tab Timeline 203–222 · khung, cột công cụ 223–282 (Thứ tự trên ray 269, Chưa thiết kế, chưa ghép 274) · Chưa có tài liệu đang mở 283–286 · Cài đặt 287–294 · trang viết «Cầu Bến Gió» 295–334 · hộp thoại ghép A22 (xem trước công cụ, Bộ danh sách, Gói đặc thù, Thống kê sử dụng, Cài đặt của Truyện) 335–382 · hộp Gán phím 383–389 · Xóa lịch sử hoạt động? 390–392 · Tạo gói chẩn đoán 393–396 |
 | `vb/A5-Wiki-x-Timeline.md` (158 dòng) | Wiki × Timeline 10–46 · 1 · Trang này trả lời câu hỏi gì 47–54 · 2 · Bố cục trang 55–61 · 3 · Góc nhìn: sự thật khác điều người ta biết 62–83 · 4 · Từ dữ liệu đặc tả đến ký hiệu 84–99 · 5 · Theo cấu hình mô-đun 100–110 · 6 · Thao tác và quy tắc 111–137 · 7 · Ca nghiệm thu dùng dữ liệu mẫu 138–150 · 8 · Đề xuất bổ sung đặc tả 151–158 |
 | `vb/A6-Mo-phong-goi-y.md` (75 dòng) | 1 · Chạy luồng theo từng Chương 10–22 · 3 · Số liệu cần nhập 23–62 · 4 · Điều cần đo khi thử với tác giả thật 63–75 |
 | `vb/A7-Duyet-Wiki-sau-chuong.md` (80 dòng) | 1 · Duyệt Wiki sau Chương 20 17–46 · 2 · Hồ sơ tại Chương N (bản rút gọn trong luồng duyệt) · Dữ kiện theo  47–55 · 3 · Quy tắc của luồng 56–80 |
@@ -190,6 +190,16 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 | `vb/A17-Thoi-gian-dac-biet.md` (70 dòng) | 1 · Ba trường hợp 22–25 · 2 · Các lịch trên trục thời gian thế giới 26–50 · 3 · Timeline theo thời gian thế giới và Wiki 51–69 · 4 · Trình kiểm tra 70–70 |
 | `vb/A18-Quan-he-Wiki.md` (148 dòng) | 1 · Hai mức: Cơ bản và Nâng cao 22–59 · 2 · Sơ đồ 60–115 · 3 · Danh mục họ quan hệ 116–122 · 4 · Suy ra và gợi ý Nâng cao 123–127 · 5 · Kiểm tra 128–129 · 6 · Tham khảo và nguyên tắc 130–148 |
 | `vb/A19-Khung-cua-so-va-su-co.md` (188 dòng) | Khung cửa sổ riêng 9–63 · P-B16 · Giao diện sập không làm kẹt cửa sổ 64–118 · P-B17 · Mở Lilikan lần hai 119–146 · Màn Chưa mở kho 147–172 · Tham số, chữ và quyết định cần chốt 173–188 |
+| `vb/A20-Luu-tru-xoa-khoi-phuc.md` (408 dòng) | 1 · Lưu trữ, xóa và khôi phục 9–84 · 2 · Hồ sơ đang dùng: đổi tên, gộp, lưu trữ, xóa vĩnh viễn 85–146 · 3 · Neo cần gắn lại 147–169 · 4 · Mở lại sau khi tắt đột ngột 170–202 · 5 · Hoàn tác thao tác cấu trúc 203–226 · 6 · Xóa vai trò tự đặt; Arc và bản ghi theo mốc 227–250 · 7 · Bảng và đặc tả 251–317 · 8 · Nguyên tắc 318–327 · 9 · Lối vào và số thao tác 328–357 · 10 · Bảng tương tác 358–373 · 11 · Ca kiểm và phần còn chờ chốt 374–408 |
+| `vb/A21-Cau-truc-Truyen.md` (277 dòng) | 1 · Trang Quyển: nhãn, dời, thứ tự kể và ảnh bìa 9–67 · 2 · Trang Truyện: gom Chương ngoài Quyển và lệnh dữ liệu 68–109 · 3 · Bản thảo: đưa vào Truyện và tạo Chương 110–139 · 4 · Kho ảnh và dùng ảnh làm bìa 140–160 · 5 · Bảng và đặc tả 161–203 · 6 · Nguyên tắc 204–213 · 7 · Lối vào và số thao tác 214–239 · 8 · Bảng tương tác 240–253 · 9 · Ca kiểm và phần còn chờ chốt 254–277 |
+| `vb/A22-Cong-cu-va-Cai-dat.md` (415 dòng) | 1 · Công cụ và kiểm tra: một danh sách cho mọi lối vào 9–48 · 2 · Cài đặt › Soạn thảo và Mặc định cho Truyện mới 49–235 · 3 · Cài đặt của Truyện: bộ danh sách và vai trò 236–279 · 4 · Bảng và đặc tả 280–324 · 5 · Nguyên tắc 325–334 · 6 · Lối vào và số thao tác 335–369 · 7 · Bảng tương tác 370–388 · 8 · Ca kiểm và phần còn chờ chốt 389–415 |
+| `vb/A23-Wiki-va-Menh-de.md` (317 dòng) | 1 · Neo trong bản văn và Duyệt Wiki 9–47 · 2 · Quan hệ chưa xác định và rà cặp đồng hiện 48–67 · 3 · Soạn hồ sơ: mật độ, mục, trường và tên trùng 68–117 · 4 · Tab Mệnh đề và cảnh báo xung đột 118–160 · 5 · Bảng và đặc tả 161–239 · 6 · Nguyên tắc 240–249 · 7 · Lối vào và số thao tác 250–278 · 8 · Bảng tương tác 279–293 · 9 · Ca kiểm và phần còn chờ chốt 294–317 |
+| `vb/A24-Lenh-cua-so-phien-ban.md` (304 dòng) | 1 · Bảng lệnh và Mở nhanh 9–27 · 2 · Cột Phiên bản, so sánh và nhánh 28–65 · 3 · Khung Phụ, cửa sổ lớn, tên tab và menu rút gọn 66–112 · 4 · Bản đồ phiên bản 113–132 · 5 · Viết tiếp theo điểm cục bộ 133–155 · 6 · Bảng và đặc tả 156–215 · 7 · Nguyên tắc 216–225 · 8 · Lối vào và số thao tác 226–258 · 9 · Bảng tương tác 259–274 · 10 · Ca kiểm và phần còn chờ chốt 275–304 |
+| `vb/A25-Timeline-va-thoi-gian.md` (324 dòng) | 1 · Tab Timeline, Bộ lịch và Arc 9–84 · 2 · Cảnh ở nơi đang viết và cảnh thiếu giờ 85–121 · 3 · Timeline độc lập và đổi lịch từ trang Truyện 122–150 · 4 · Wiki × Timeline và bản ghi tại mốc 151–175 · 5 · Nhánh, lượt lặp, tầng thực tại và du hành 176–190 · 6 · Bảng và đặc tả 191–246 · 7 · Nguyên tắc 247–256 · 8 · Lối vào và số thao tác 257–284 · 9 · Bảng tương tác 285–298 · 10 · Ca kiểm và phần còn chờ chốt 299–324 |
+| `vb/A26-Theo-doi-quanh-Truyen.md` (498 dòng) | 1 · Thư viện: Cần xử lý, Ý tưởng và Tiến độ 9–156 · 2 · Soạn thảo: công cụ quanh vùng viết 157–287 · 3 · Đưa việc về Cần xử lý 288–302 · 4 · Bảng và đặc tả 303–396 · 5 · Nguyên tắc 397–406 · 6 · Lối vào và số thao tác 407–439 · 7 · Bảng tương tác 440–455 · 8 · Số đo, ca kiểm và phần còn chờ chốt 456–498 |
+| `vb/A27-Muc-tieu-theo-ky.md` (210 dòng) | 1 · Mục tiêu trong Hành trình viết 9–60 · 2 · Ô ngày và cách đo 61–83 · 3 · Đặc tả màn 84–121 · 4 · Nguyên tắc 122–131 · 5 · Lối vào và số thao tác 132–154 · 6 · Bảng tương tác 155–177 · 7 · Số đo, ca kiểm và phần còn chờ chốt 178–210 |
+| `vb/A28-Thuat-ngu-ban-dich.md` (191 dòng) | 1 · Thuật ngữ bản dịch 9–49 · 2 · Trạng thái và tên 50–70 · 3 · Đặc tả màn 71–105 · 4 · Nguyên tắc 106–115 · 5 · Lối vào và số thao tác 116–138 · 6 · Bảng tương tác 139–157 · 7 · Số đo, ca kiểm và phần còn chờ chốt 158–191 |
+| `vb/A29-Logo-Lilikan.md` (64 dòng) | 1 · Bản chính thức (bản đủ, bản nhỏ, khoảng trống, màu, nút Thư viện) 9–22 · 2 · Mười hai mẫu đã xem 23–24 · 3 · Xem thử mẫu đang chọn 25–42 · 4 · So sánh 43–60 · 5 · Cần chốt 61–64 |
 | `vb/B1-Thu-vien.md` (25 dòng) | Truyện 10–25 |
 | `vb/B2-Chi-tiet-truyen.md` (40 dòng) | Quyển 30–40 |
 | `vb/B3-Chi-tiet-quyen.md` (37 dòng) | Chương 25–37 |
@@ -231,25 +241,27 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 
 | Thành phần | Phiếu | Trạng thái | Bảng canvas · mục | Chỗ sẽ dùng | Ghi chú |
 |---|---|---|---|---|---|
-| Trang Lưu trữ dùng chung | P-T09 | đã vẽ | T09 · Xóa, lưu trữ, khôi phục (đã ghép A0) | Thư viện › Lưu trữ, cho mọi loại có vòng đời Lưu trữ | B1, lọc A12 theo loại và Truyện, 24 mục mỗi trang; Khôi phục có Hoàn tác và Xóa vĩnh viễn dùng mẫu có sẵn. |
-| Dòng số Chương trước → sau | P-T10 | đã vẽ | T10 · Chọn đích, xem trước | Tạo Chương từ bản thảo, Dời, Gom, đổi thứ tự | Biến thể nội dung của A11 và hộp Dời: hiện phạm vi, vị trí và số đổi. |
-| Kết quả theo từng tệp trong vùng tải ảnh | P-T10 | đã vẽ | T10 · Chọn đích, xem trước | Kho ảnh, F26 Ảnh và bìa | Mở rộng vùng nhận ảnh của F26 với tiến trình B4 và lỗi kèm tên từng tệp. |
-| Hàng mô-đun theo phạm vi | P-T11 | đã vẽ | T11 · Công cụ theo phạm vi | Cài đặt › Mặc định cho Truyện mới; ghép A10 | Biến thể dòng thiết lập và A12: tên, mô tả một dòng, công tắc; mô-đun có mức thêm menu mức. |
-| Áp bộ danh sách dùng chung: Chép hoặc Tham chiếu | P-T12 | đã vẽ | T12 · Cài đặt còn lại | Tạo Truyện; Cài đặt của Truyện | Biến thể A3 F16 và A12: phân biệt bản riêng, bộ tham chiếu theo Thư viện, lối «Chuyển thành bản riêng…». |
-| Trang Trợ giúp ngoại tuyến và giấy phép | P-T12 | đã vẽ | T12 · Cài đặt còn lại | Cài đặt › Trợ giúp | Dòng thiết lập và khối thu gọn A1.1; tài liệu đọc trong bản cài. |
-| Mốc trên sơ đồ A13 | P-T20 | đã vẽ | T20 · Phiên bản và nhánh | Bản đồ phiên bản, sơ đồ nhánh | Biến thể chấm A13: vùng bấm 24 px trở lên tách khỏi kích thước chấm; một menu cho chuột và bàn phím. |
-| Dải chuyển chỗ khác nhau | P-T20 | đã vẽ | T20 · Phiên bản và nhánh | So sánh phiên bản; đối chiếu bản dịch | Nút chung Chỗ trước / Chỗ kế tiếp, số thứ tự ở giữa; phím ← → khi focus trong dải. |
-| Hộp Đổi tên hồ sơ | P-T13 | đã vẽ (mẫu ở nhánh) | `lam/P-T13-he-qua-day-chuyen · §3` (PR đã đóng; chờ P-T21) | Trang hồ sơ Wiki; Sửa tên và Đổi tên từ mốc | A3 + A11: tách sửa hồi tố và tên theo mốc; xem trước neo đã xác nhận của đúng hồ sơ. |
-| Khối khôi phục phiên sau gián đoạn | P-T13 | đã vẽ (mẫu ở nhánh) | `lam/P-T13-he-qua-day-chuyen · §5` (PR đã đóng; chờ P-T21) | Lần mở kho sau gián đoạn; đường Viết tiếp | A19: tách vị trí đã lưu và ứng viên cứu phần đang viết, đối chiếu khi bản đã đổi. |
-| Hàng rà cặp hồ sơ | P-T14 | đã vẽ (mẫu ở nhánh) | `lam/P-T14-ghep-wiki · mục 4–5` (PR đã đóng; chờ P-T21) | A18 theo hồ sơ; bước cuối A7 | Hai hồ sơ, căn cứ theo cảnh và trạng thái tri thức; lệnh theo cặp, không tạo cạnh tự động. |
-| Hàng chọn hồ sơ trùng tên | P-T14 | đã vẽ (mẫu ở nhánh) | `lam/P-T14-ghep-wiki · mục 6` (PR đã đóng; chờ P-T21) | A11 chọn hồ sơ từ bản văn hoặc từ A7 | Biến thể hàng chọn A11: số ổn định, loại và cảnh gần nhất; chốt đúng một neo. |
-| Dấu gạch của ứng viên và neo Wiki | P-T14 | đã vẽ (mẫu ở nhánh) | `lam/P-T14-ghep-wiki · mục 3` (PR đã đóng; chờ P-T21) | Vùng viết và lối mở bộ chọn hồ sơ trùng tên | Gạch chấm và gạch liền; chữ trợ giúp khi focus, số xuất hiện chỉ tính neo xác nhận. |
-| Danh sách Arc trong Timeline | P-T17 | đã vẽ (mẫu ở nhánh) | `lam/P-T17-timeline-va-thoi-gian · §3` (PR đã đóng; chờ P-T21) | Timeline theo Truyện từ Thư viện và từ Soạn thảo | Danh sách A11 và hàng dùng chung; tìm Arc, mở F09 hoặc F24 tại đúng hàng. |
-| Dấu nhánh, lượt lặp, tầng thực tại và cặp đi–đến | P-T17 | đã vẽ (mẫu ở nhánh) | `lam/P-T17-timeline-va-thoi-gian · §7, đặc tả trục` (PR đã đóng; chờ P-T21) | Trục thế giới của Timeline, đối chiếu các mạch thời gian | Mở rộng dấu A13/A17; phân biệt trục thế giới với lượt và tầng, nối cặp đi–đến, dùng nhóm chấm N12. |
-| Hàng hồ sơ với dấu Chương | P-T17 | đã vẽ (mẫu ở nhánh) | `lam/P-T17-timeline-va-thoi-gian · §10` (PR đã đóng; chờ P-T21) | A5, các góc nhìn Wiki × Timeline theo Chương | Một điểm thao tác mỗi hàng; dấu Chương hiển thị quan hệ, thao tác theo cặp hồ sơ và Chương. |
-| Hàng Cần xử lý có lối về nguồn | P-T18 | đã vẽ (mẫu ở nhánh) | `lam/P-T18-cac-trang-con-trong · mục 1` (PR đã đóng; chờ P-T21) | Kiểm tra, Wiki × Timeline, neo lệch, cảnh thiếu giờ | Biến thể hàng B1/T09: nguyên nhân, nguồn, một việc làm tiếp và trạng thái xử lý. |
-| Thẻ duyệt từng mục | P-T18 | đã vẽ (mẫu ở nhánh) | `lam/P-T18-cac-trang-con-trong · mục 3` (PR đã đóng; chờ P-T21) | Ý tưởng; tham chiếu cho lượt duyệt Wiki sau Chương | M03b cập nhật: một thẻ, vị trí trong lượt, hành động và hoàn tác quay đúng thẻ. |
-| Hàng đối chiếu lần đăng với bản đã lưu | P-T18 | đã vẽ (mẫu ở nhánh) | `lam/P-T18-cac-trang-con-trong · mục 5` (PR đã đóng; chờ P-T21) | Tiến độ, lịch sử Chương và Hành trình viết | Biến thể B1 với đích, bản đã lưu và dấu lần đăng, kể cả khi đã gỡ. |
-| Hàng ánh xạ hai bản theo cảnh | P-T19 | đã vẽ (mẫu ở nhánh) | `lam/P-T19-trang-mo-dun · mục 3` (PR đã đóng; chờ P-T21) | Soạn thảo · khung Phụ; rà bản dịch | Hàng chọn A11 với cặp cảnh, dấu tách/gộp, trạng thái có hoặc thiếu ánh xạ; dùng chung điều hướng khung L3. |
-| Dòng phạm vi tiết lộ trong xem trước gói | P-T19 | đã vẽ (mẫu ở nhánh) | `lam/P-T19-trang-mo-dun · mục 3` (PR đã đóng; chờ P-T21) | Soạn thảo; Truyện/Quyển · xem trước xuất ngữ cảnh | B4/A11: ghi nguồn, mốc kể, đích và phần đã duyệt; không đưa dữ kiện bị ẩn vào bản xem trước hoặc gói. |
-| Dòng độ phủ theo dõi theo kỳ | P-T19 | đã vẽ (mẫu ở nhánh) | `lam/P-T19-trang-mo-dun · mục 4` (PR đã đóng; chờ P-T21) | Hành trình viết; thẻ tóm tắt tùy chọn ở Thư viện | Biến thể dòng tóm tắt B1: có đo bằng 0, có quãng chưa đo, kỳ và phạm vi đọc rõ cùng số. |
+| Trang Lưu trữ dùng chung | P-T09 | đã vẽ | A20 · §1 | Thư viện › Lưu trữ, cho mọi loại có vòng đời Lưu trữ | B1, lọc A12 theo loại và Truyện, 24 mục mỗi trang; Khôi phục có Hoàn tác và Xóa vĩnh viễn dùng mẫu có sẵn. |
+| Dòng số Chương trước → sau | P-T10 | đã vẽ | A21 · §1–3 | Tạo Chương từ bản thảo, Dời, Gom, đổi thứ tự | Biến thể nội dung của A11 và hộp Dời: hiện phạm vi, vị trí và số đổi. |
+| Kết quả theo từng tệp trong vùng tải ảnh | P-T10 | đã vẽ | A21 · §4 | Kho ảnh, F26 Ảnh và bìa | Mở rộng vùng nhận ảnh của F26 với tiến trình B4 và lỗi kèm tên từng tệp. |
+| Hàng mô-đun theo phạm vi | P-T11 | đã vẽ | A22 · §2 | Cài đặt › Mặc định cho Truyện mới; ghép A10 | Biến thể dòng thiết lập và A12: tên, mô tả một dòng, công tắc; mô-đun có mức thêm menu mức. |
+| Áp bộ danh sách dùng chung: Chép hoặc Tham chiếu | P-T12 | đã vẽ | A22 · §3 | Tạo Truyện; Cài đặt của Truyện | Biến thể A3 F16 và A12: phân biệt bản riêng, bộ tham chiếu theo Thư viện, lối «Chuyển thành bản riêng…». |
+| Trang Trợ giúp ngoại tuyến và giấy phép | P-T12 | đã vẽ | A22 · §2 (Cài đặt › Trợ giúp) | Cài đặt › Trợ giúp | Dòng thiết lập và khối thu gọn A1.1; tài liệu đọc trong bản cài. |
+| Mốc trên sơ đồ A13 | P-T20 | đã vẽ | A24 · §4 | Bản đồ phiên bản, sơ đồ nhánh | Biến thể chấm A13: vùng bấm 24 px trở lên tách khỏi kích thước chấm; một menu cho chuột và bàn phím. |
+| Dải chuyển chỗ khác nhau | P-T20 | đã vẽ | A24 · §2 | So sánh phiên bản; đối chiếu bản dịch | Nút chung Chỗ trước / Chỗ kế tiếp, số thứ tự ở giữa; phím ← → khi focus trong dải. |
+| Hộp Đổi tên hồ sơ | P-T13 | đã vẽ | A20 · §2 | Trang hồ sơ Wiki; Sửa tên và Đổi tên từ mốc | A3 + A11: tách sửa hồi tố và tên theo mốc; xem trước neo đã xác nhận của đúng hồ sơ. |
+| Khối khôi phục phiên sau gián đoạn | P-T13 | đã vẽ | A20 · §4 | Lần mở kho sau gián đoạn; đường Viết tiếp | A19: tách vị trí đã lưu và ứng viên cứu phần đang viết, đối chiếu khi bản đã đổi. |
+| Hàng rà cặp hồ sơ | P-T14 | đã vẽ | A23 · §2 | A18 theo hồ sơ; bước cuối A7 | Hai hồ sơ, căn cứ theo cảnh và trạng thái tri thức; lệnh theo cặp, không tạo cạnh tự động. |
+| Hàng chọn hồ sơ trùng tên | P-T14 | đã vẽ | A23 · §3 | A11 chọn hồ sơ từ bản văn hoặc từ A7 | Biến thể hàng chọn A11: số ổn định, loại và cảnh gần nhất; chốt đúng một neo. |
+| Dấu gạch của ứng viên và neo Wiki | P-T14 | đã vẽ | A23 · §1 | Vùng viết và lối mở bộ chọn hồ sơ trùng tên | Gạch chấm và gạch liền; chữ trợ giúp khi focus, số xuất hiện chỉ tính neo xác nhận. |
+| Danh sách Arc trong Timeline | P-T17 | đã vẽ | A25 · §1 | Timeline theo Truyện từ Thư viện và từ Soạn thảo | Danh sách A11 và hàng dùng chung; tìm Arc, mở F09 hoặc F24 tại đúng hàng. |
+| Dấu nhánh, lượt lặp, tầng thực tại và cặp đi–đến | P-T17 | đã vẽ | A25 · §5 | Trục thế giới của Timeline, đối chiếu các mạch thời gian | Mở rộng dấu A13/A17; phân biệt trục thế giới với lượt và tầng, nối cặp đi–đến, dùng nhóm chấm N12. |
+| Hàng hồ sơ với dấu Chương | P-T17 | đã vẽ | A25 · §4 | A5, các góc nhìn Wiki × Timeline theo Chương | Một điểm thao tác mỗi hàng; dấu Chương hiển thị quan hệ, thao tác theo cặp hồ sơ và Chương. |
+| Hàng Cần xử lý có lối về nguồn | P-T18 | đã vẽ | A26 · §1, §3 | Kiểm tra, Wiki × Timeline, neo lệch, cảnh thiếu giờ | Biến thể hàng B1/T09: nguyên nhân, nguồn, một việc làm tiếp và trạng thái xử lý. |
+| Thẻ duyệt từng mục | P-T18 | đã vẽ | A26 · §1 (Ý tưởng) | Ý tưởng; tham chiếu cho lượt duyệt Wiki sau Chương | M03b cập nhật: một thẻ, vị trí trong lượt, hành động và hoàn tác quay đúng thẻ. |
+| Hàng đối chiếu lần đăng với bản đã lưu | P-T18 | đã vẽ | A26 · §1 (Tiến độ) | Tiến độ, lịch sử Chương và Hành trình viết | Biến thể B1 với đích, bản đã lưu và dấu lần đăng, kể cả khi đã gỡ. |
+| Hàng ánh xạ hai bản theo cảnh | P-T19 | đã vẽ | A26 · §2 | Soạn thảo · khung Phụ; rà bản dịch | Hàng chọn A11 với cặp cảnh, dấu tách/gộp, trạng thái có hoặc thiếu ánh xạ; dùng chung điều hướng khung L3. |
+| Dòng phạm vi tiết lộ trong xem trước gói | P-T19 | đã vẽ | A26 · §2 | Soạn thảo; Truyện/Quyển · xem trước xuất ngữ cảnh | B4/A11: ghi nguồn, mốc kể, đích và phần đã duyệt; không đưa dữ kiện bị ẩn vào bản xem trước hoặc gói. |
+| Dòng độ phủ theo dõi theo kỳ | P-T19 | đã vẽ | A26 · §4 (Đọc số kèm độ phủ) | Hành trình viết; thẻ tóm tắt tùy chọn ở Thư viện | Biến thể dòng tóm tắt B1: có đo bằng 0, có quãng chưa đo, kỳ và phạm vi đọc rõ cùng số. |
+| Thẻ mục tiêu theo kỳ và ô ngày | P-T21 | đã vẽ | A27 · §1, §2 | Hành trình viết › Xem › Mục tiêu; thẻ ghim ở Thư viện; thanh trạng thái | Thẻ: chỉ tiêu, đơn vị, kỳ, trạng thái, số kỳ này; dải ô ngày hoặc kỳ với bảy cách hiện (đạt, chưa đủ, đang tính, tạm dừng, tạm dừng do tắt theo dõi, một phần chưa đo, chưa có dữ liệu), bốn cách cuối vẽ trung tính. Hộp Đổi chỉ tiêu có xem trước Giữ, Đổi, Tính, Hẹn. |
+| Bảng thuật ngữ theo cặp ngôn ngữ | P-T21 | đã vẽ | A28 · §1 | Đối chiếu bản dịch › tab Thuật ngữ; Chuẩn bị chương (bước bảng tên và thuật ngữ) | Năm cột (Gốc, Đích, Hồ sơ Wiki, Ghi chú, lệnh); lọc ba trạng thái bằng nút đoạn; dòng «Wiki ghi «…»» khi tên lệch; khối gập «Hồ sơ chưa có tên ở …». Dùng khuôn danh sách có lọc B1 và ⋯ hiện khi rê. |

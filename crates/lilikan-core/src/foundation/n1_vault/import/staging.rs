@@ -183,7 +183,8 @@ pub(super) fn stage(
     if staging_io(clock, || fs::metadata(&path))?.is_file() {
         return zip::stage_zip(vault, &path, directory, job_id, codecs, limits, control);
     }
-    let original = check_directory(&path, &CodecRegistry::default(), limits)?.manifest;
+    let (original, _) = check_directory(&path, &CodecRegistry::default(), limits)?;
+    let original = original.manifest;
     let job = job_status(vault, job_id)?;
     if job.is_some() || exists(&directory, clock)? {
         let source = open_package_for_restore(&path, codecs, clock)?;

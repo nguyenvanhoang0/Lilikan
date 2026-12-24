@@ -32,6 +32,7 @@ use crate::foundation::n3_editor::{
     DocKind, DocTarget, EdDocCreateReq, EdDocOpenReq, EdDocSaveReq, Editor, SaveKind,
 };
 
+mod catch_up;
 mod failures;
 mod interruption;
 mod publication_time;

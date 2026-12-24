@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lilikan · Wiki và Mệnh đề trong Soạn thảo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.tz{--navW:68px;--nbS:48px;--sbH:30px;--sbF:12px;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.5;color:var(--ink);background:var(--bg);min-height:100vh}
+.tz *{box-sizing:border-box}
+.tz button{font:inherit;color:inherit;cursor:pointer}
+.tz :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tz .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.dd-sub{flex-basis:100%;font-size:11.5px;color:var(--muted)}
+.dd-sub:empty{display:none}
+.doc{padding:8px 64px 80px}
+.doc .btn{gap:6px;flex:none;justify-content:center}
+.dd{position:relative;display:inline-block;vertical-align:middle;max-width:100%;width:max-content;justify-self:start;margin:0}
+.dd-btn{display:inline-flex;align-items:center;gap:8px;max-width:100%;height:32px;padding:0 9px 0 12px;border:1px solid var(--ctl);border-radius:9px;background:var(--surface);font-size:12.5px;color:var(--ink);cursor:pointer}
+.dd-btn:hover{background:var(--line2)}
+.dd-btn[aria-expanded=true]{border-color:var(--accent)}
+.dd-btn>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-btn>svg{flex:none;width:12px;height:12px;color:var(--muted)}
+.dd-bk{position:fixed;inset:0;z-index:59;background:transparent}
+.dd-menu{position:absolute;z-index:60;top:calc(100% + 4px);left:0;min-width:220px;width:max-content;max-width:min(420px,92vw);max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:1px;padding:4px;background:var(--surface);border:1px solid var(--ctl);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.dd-list{display:flex;flex-direction:column;gap:1px}
+.dd-q{flex:none;height:30px;margin:2px 2px 6px;padding:0 10px;border:1px solid var(--ctl);border-radius:7px;background:var(--bg);font:inherit;font-size:13px;color:var(--ink)}
+.dd-none{margin:6px 10px;font-size:12.5px;color:var(--muted)}
+.dd-list>button{position:relative;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:1px;flex:none;width:100%;min-height:32px;height:auto;margin:0;padding:6px 10px 6px 28px;border:0;border-radius:6px;background:transparent;text-align:left;font-size:13px;line-height:1.35;color:var(--ink);cursor:pointer}
+.dd-list>button:hover{background:var(--line2)}
+.dd-list>button[aria-selected=true]{background:var(--sel)}
+.dd-list>button[aria-selected=true]::before{content:"✓";position:absolute;left:10px;top:6px;color:var(--accent)}
+.dd-list>button[aria-disabled=true]{opacity:.45;cursor:default}
+.dd-list>button>*{max-width:100%}
+.dd-list>button>div{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;width:100%}
+.dd-menu [class*=radio],.dd-menu [class*=-chk],.dd-menu [class*=check]{display:none}
+.sb{flex:0 0 30px;display:flex;align-items:center;gap:2px;padding:0 10px;border-top:1px solid var(--line2);background:var(--bg2);font-size:12px;color:var(--muted)}
+.app[data-st=top] .sb{order:-1;border-top:0;border-bottom:1px solid var(--line2)}
+.app[data-st=hide] .sb{display:none}
+.si{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:12px;white-space:nowrap}
+.si:hover{background:var(--line2);color:var(--ink)}
+.si.end{margin-left:auto}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface);color:var(--ink);font-size:13px;white-space:nowrap}
+.btn:hover{background:var(--sel)}
+.btn.pri{border-color:var(--btn);background:var(--btn);color:var(--onbtn);font-weight:600}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--line2)}
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;vertical-align:middle;gap:0;padding:0;border:1px solid var(--ctl);border-radius:9px;background:var(--surface);overflow:hidden}
+.seg button{height:30px;padding:0 12px;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;font-size:12.5px;color:var(--ink2)}
+.seg button:first-child{border-left:0}
+.seg button:hover{background:var(--line2)}
+.seg button[aria-checked=true]{background:var(--accent);color:var(--onaccent)}
+.seg button[aria-checked=true] .ico{color:inherit}
+.seg button[aria-disabled=true]{opacity:.45;cursor:default}
+.sw{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 4px;border:0;background:transparent;font-size:12.5px}
+.trk{position:relative;flex:none;width:38px;height:22px;border-radius:11px;border:1.5px solid var(--ctl);background:var(--surface)}
+.knb{position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:var(--ctl);transition:left .15s}
+.app[data-motion=none] .knb{transition:none}
+.sw[aria-checked=true] .trk{border-color:var(--accent);background:var(--accent)}
+.sw[aria-checked=true] .knb{left:18px;background:var(--onaccent)}
+.sw[aria-disabled=true]{opacity:.5;cursor:default}
+.btn .ico{width:17px;height:17px}
+.btn[data-on=true]{border-color:var(--accent);background:var(--sel)}
+.sb{flex-basis:var(--sbH);font-size:var(--sbF)}
+.wf{position:relative;display:flex;flex-direction:column;height:100vh;min-height:620px;overflow:hidden;background:var(--rail)}
+.wf>.app{flex:1 1 0;height:auto;min-height:0}
+.wf .tbar{flex:0 0 36px;display:flex;align-items:center;background:var(--rail);color:var(--railInk);user-select:none;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+.wf .tb-l{position:relative;flex:none;display:grid;place-items:center;width:22px;height:22px;margin:0 10px 0 12px;border-radius:7px;background:var(--logoBg);border:1px solid var(--logoLine)}
+.wf .tb-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+.wf .tb-sp{flex:1}
+.wf .tb-b{display:flex;align-self:stretch}
+.wf .tbb{position:relative;display:grid;place-items:center;width:46px;height:100%;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}
+.wf .tbb::before{content:"";position:absolute;inset:0;border-radius:0;transition:background .12s}
+.wf .tbb svg{position:relative;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.wf .tbb:hover::before{background:var(--railHover)}
+.wf .tbb:active::before{background:var(--railOn)}
+.wf .tbb.x:hover{color:#fff}
+.wf .tbb.x:hover::before{background:#B13A2B}
+.wf .tbb.x:active::before{background:#962F22}
+.wf[data-nav=left] .tb-l{display:none}
+.wf[data-nav=left] .tb-t{padding-left:calc(var(--navW) + 16px)}
+.wf[data-mode=focus1] .tbar,.wf[data-mode=focus2] .tbar{position:absolute;top:0;left:0;right:0;z-index:40;transform:translateY(-100%);transition:transform .18s ease .6s;box-shadow:0 6px 18px var(--shadow)}
+.wf[data-mode] .tbar:hover,.wf[data-mode] .tbar:focus-within{transform:none;transition-delay:0s}
+.wf .tbar{transition:none!important}
+.wf .tbb:hover::before{background:Highlight}
+.wf .tbb:hover{color:HighlightText}
+.tbar{position:relative;display:flex;align-items:center;height:36px;background:var(--rail);color:var(--railInk);user-select:none;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+.tb-l{position:relative;flex:none;display:grid;place-items:center;width:22px;height:22px;margin:0 10px 0 12px;border-radius:7px;background:var(--logoBg);border:1px solid var(--logoLine)}
+.tb-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+.tb-sp{flex:1}
+.tb-b{display:flex;align-self:stretch}
+.tbb{position:relative;display:grid;place-items:center;width:46px;height:100%;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}
+.tbb::before{content:"";position:absolute;inset:0;border-radius:0;transition:background .12s}
+.tbb svg{position:relative;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tbb:hover::before{background:var(--railHover)}
+.tbb:active::before{background:var(--railOn)}
+.tbb.x:hover{color:#fff}
+.tbb.x:hover::before{background:#B13A2B}
+.tbb.x:active::before{background:#962F22}
+.wf .tbar .tb-l{display:none}
+.wf .tbar .tb-t{padding-left:calc(var(--navW) + 16px)}
+.wf{position:relative;display:flex;flex-direction:column;height:1080px;overflow:hidden;background:var(--rail);box-shadow:0 0 0 1px var(--pborder)}
+.app{position:relative;display:flex;flex:1 1 0;min-height:0;overflow:hidden;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;color:var(--ink);background:var(--bg)}
+.app *{box-sizing:border-box}
+.app .nav{flex:0 0 var(--navW);display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0;background:var(--rail)}
+.app .logo{position:relative;flex:none;width:38px;height:38px;margin-bottom:10px;border-radius:11px;background:var(--logoBg);border:1px solid var(--logoLine);display:grid;place-items:center}
+.app .spring{flex:1 1 auto}
+.app .nb{flex:none;width:var(--nbS);height:var(--nbS);display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:12px;background:transparent;color:var(--railInk)}
+.app .nb:hover{background:var(--railHover)}
+.app .nb[aria-current=page]{background:var(--railOn);color:var(--railOnInk)}
+.app .nb svg,.app .ico{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.app .body{position:relative;flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column}
+.app .page{flex:1 1 0;min-height:0;display:flex;overflow:hidden}
+.app .h1{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:34px;line-height:1.15}
+.app .sbox{position:relative;display:block}
+.app .sbox .ico{position:absolute;left:11px;top:10px;width:18px;height:18px;color:var(--muted)}
+.app .inp{width:100%;height:38px;padding:0 12px 0 36px;border:1.5px solid var(--ctl);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px}
+.app .inp::placeholder{color:var(--muted)}
+.app .main{flex:1;min-width:0;overflow:auto;padding:28px 40px 120px}
+.app .desc{margin:3px 0 0;max-width:540px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.app .info{font-size:13px;font-weight:600}
+@keyframes b4sp{to{transform:rotate(360deg)}}
+.app .sb .si i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.app .sb .si.err{color:var(--errText);font-weight:700}
+.app .sb .si.err i{border-radius:2px;background:var(--err)}
+.doc h3{font-size:15px;margin:26px 0 10px}
+.doc code{font-family:'Cascadia Mono',Consolas,monospace;font-size:12px;padding:1px 5px;border-radius:5px;background:var(--bg2)}
+@keyframes sp{to{transform:rotate(360deg)}}
+.doc .acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.doc .tb{width:100%;border-collapse:collapse;margin-top:18px;font-size:13px}
+.doc .tb th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+.doc .tb td{padding:10px;border-bottom:1px solid var(--line2);vertical-align:top;color:var(--ink2)}
+.doc .tb td:first-child{color:var(--ink);font-weight:600;width:24%}
+.doc .tb td{vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line2)}
+.doc .ok{display:inline-block;padding:0 7px;border-radius:6px;background:var(--accentBg);color:var(--accent);font-size:11.5px;font-weight:700;white-space:nowrap}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:8px;background:color-mix(in srgb,var(--ink,#2C332A) 26%,transparent) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--ink,#2C332A) 44%,transparent)}
+::-webkit-scrollbar-thumb:active{background-color:color-mix(in srgb,var(--accent,#3C624F) 70%,transparent)}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink,#2C332A) 30%,transparent) transparent}}
+:where(.tkx) button{font:inherit;color:inherit;cursor:pointer}
+.tkx *{box-sizing:border-box}
+.tkx .seg{margin:0}
+.tkx .tk-pg{max-width:1380px;margin:0 auto;padding:48px 30px 90px;display:flex;flex-direction:column;gap:36px}
+.tkx h1{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:38px;line-height:1.15}
+.tkx h2{margin:0 0 6px;font-size:21px;font-weight:600}
+.tk-kick{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tk-lead{margin:12px 0 0;font-size:15px;line-height:1.65;color:var(--ink2);max-width:1080px}
+.tk-sub{margin:0 0 14px;font-size:13.5px;line-height:1.6;color:var(--muted);max-width:1100px}
+.tk-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tk-lbl{font-size:12.5px;color:var(--muted)}
+.tk-box{border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.tk-app{overflow:hidden}
+.tk-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.tk-top .crumb{font-size:12.5px;color:var(--muted)}
+.tk-top h3{margin:2px 0 0;font-size:19px;font-weight:600}
+.tk-note{font-size:12px;line-height:1.5;color:var(--muted)}
+.tk-rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tk-rule{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);font-size:12.5px;line-height:1.55;color:var(--ink2)}
+.tk-rule b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:4px}
+.app .hacts{margin-left:auto;display:flex;align-items:center;gap:8px}
+.app .kbd,.kbd{display:inline-flex;align-items:center;height:18px;padding:0 5px;border:1px solid var(--ctl);border-radius:5px;font-family:'Cascadia Mono',Consolas,monospace;font-size:10.5px;color:var(--muted);background:var(--surface)}
+.btn.pri .kbd{border-color:rgba(255,255,255,.5);color:inherit;background:transparent}
+.app .ban{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:13px;color:var(--ink2)}
+.app .ban.warn{background:var(--warnBg);border-color:color-mix(in srgb,var(--warn) 28%,transparent)}
+.app .ban.err{background:var(--errBg);border-color:color-mix(in srgb,var(--err) 30%,transparent);color:var(--errText)}
+.app .ban .btn{margin-left:auto}
+.app .empty{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:40px;padding:28px 30px;border:1px dashed var(--ctl);border-radius:14px;max-width:620px}
+.app .empty b{font-size:15px}
+.app .empty p{margin:0;font-size:13px;color:var(--ink2)}
+.app .empty .btn{margin-top:8px}
+.app .toast,.tkx .toast{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:14px;max-width:640px;padding:10px 12px 10px 16px;border-radius:10px;background:var(--color-toast,var(--btn));color:var(--on-toast,var(--onbtn));font-size:13px;box-shadow:0 10px 28px var(--shadow)}
+.app .toast .btn,.tkx .toast .btn{height:28px;border-color:transparent;background:rgba(255,255,255,.14);color:inherit;font-weight:600}
+.app .ov,.tkx .ov{position:absolute;inset:0;z-index:50;display:grid;place-items:center;background:rgba(15,25,20,.32)}
+.app .dlg2,.tkx .dlg2{width:520px;max-width:calc(100% - 40px);padding:22px 24px 20px;border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 24px 64px rgba(0,0,0,.28),0 0 0 1px var(--pborder);font-size:13.5px}
+.dlg2 h4{margin:0 0 6px;font-size:18px;font-weight:600;line-height:1.3}
+.dlg2 .crumb{margin:0 0 4px;font-size:12px;color:var(--muted)}
+.dlg2 p{margin:0 0 12px;color:var(--ink2);line-height:1.55}
+.dlg2 .fld2{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px;font-size:12.5px;color:var(--ink2)}
+.dlg2 .fld2 input{height:36px;padding:0 12px;border:1.5px solid var(--ctl);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px}
+.dlg2 .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.btn.dng{border-color:var(--err);background:var(--err);color:#fff;font-weight:600}
+.btn.dng[aria-disabled=true],.btn.pri[aria-disabled=true]{opacity:.45;cursor:default}
+.dlg2 .note2{margin:12px 0 0;font-size:12px;color:var(--muted)}
+.dlg2 .frow{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:10px;margin-top:8px;font-size:13px}
+.dlg2 .frow>span{color:var(--muted)}
+.dlg2 .frow .dd,.dlg2 .frow .dd-btn{width:100%}
+.dlg2 .frow .dd-btn{justify-content:space-between;height:34px}
+.dlg2 .disc{display:flex;align-items:center;gap:6px;width:100%;margin-top:4px;padding:4px 0;border:0;background:transparent;font-size:12.5px;color:var(--accent);font-weight:600;text-align:left}
+.mn{position:absolute;z-index:45;min-width:230px;padding:5px;border:1px solid var(--ctl);border-radius:10px;background:var(--surface);box-shadow:0 10px 28px var(--shadow);font-size:13px}
+.mn button{display:flex;align-items:center;gap:10px;width:100%;min-height:32px;padding:5px 10px;border:0;border-radius:6px;background:transparent;text-align:left;color:var(--ink);font-size:13px}
+.mn button:hover{background:var(--line2)}
+.mn .ico{width:16px;height:16px;color:var(--muted)}
+.mn .kbd{margin-left:auto}
+.mn hr{margin:4px 2px;border:0;border-top:1px solid var(--line)}
+.tz .ico{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tkx .ghost{opacity:.55;border:1px dashed var(--accent)}
+.tkx .tb td:first-child{width:20%}
+.tkx .tb.c4 td:first-child{width:16%}
+.tkx .q{display:inline-block;padding:0 7px;border-radius:6px;background:var(--warnBg);color:var(--warn);font-size:11.5px;font-weight:700}
+.doc ul.pl{margin:10px 0 0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.6}
+.doc ul.pl li{margin:3px 0}
+.app .main.wp{padding:22px 32px 40px;overflow:auto}
+.app .wp .crumb{margin:0;font-size:12.5px;color:var(--muted)}
+.app .lhd2{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+.app .lhd2 .h1{font-size:28px}
+.dlg2.wide{width:560px}
+.dlg2 .frow .seg{justify-self:start}
+.tkx .ban{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:var(--warnBg);color:var(--warn);font-size:12.5px}
+.tkx .ban .ico{flex:none;width:16px;height:16px}
+.tkx .ban span:first-of-type{flex:1;color:var(--ink)}
+.tkx .tk-pg.doc{padding:48px 30px 90px}
+.tkx section>h3{font-size:15px;margin:22px 0 4px}
+.tkx .tk-box .wf{height:auto;min-height:0;border-radius:0;box-shadow:none}
+.tkx .tk-box.tk-app+.tk-note{margin:8px 2px 0}
+.tkx .tk-top .seg{flex:none}
+.tkx .wf .tb-l{display:grid}
+.tkx .wf .tbar .tb-t{padding-left:0}
+.app .main .crumb{margin:0;font-size:12.5px;color:var(--muted)}
+.tkx .mn button[aria-disabled=true]{opacity:.45;cursor:default}
+.dlg2.xl{width:760px}
+.dlg2 .ban{margin:0 0 10px}
+.app .lhd2 .cnt{font-size:13px;color:var(--muted)}
+.app .ban>span{flex:1}
+.app .ban.info{background:var(--surface)}
+.app .ban.okb{background:var(--sel);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+.app .paper{flex:1;min-width:0;max-width:720px;margin:0 auto;padding:30px 46px;border-radius:6px;background:var(--paper);box-shadow:0 0 0 1px var(--pborder),0 6px 18px var(--shadow);font-family:'Source Serif 4',Georgia,serif;font-size:16.5px;line-height:1.75;overflow:hidden}
+.app .paper p{margin:0 0 10px}
+.tkx .tk-spec{margin-top:22px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.tkx .tk-spec dl{display:grid;grid-template-columns:150px 1fr;gap:6px 16px;margin:0;font-size:13px}
+.tkx .tk-spec dt{font-weight:600}
+.tkx .tk-spec dd{margin:0;color:var(--ink2)}
+.tkx .tb.c5 td:first-child{width:14%}
+.tkx .tb.c3 td:first-child{width:22%}
+.tkx .tb.c3 td:last-child{width:18%}
+.tkx .tb td .q{white-space:nowrap}
+.tkx .tk-rules{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tkx .ban.err{background:var(--errBg);border:1px solid color-mix(in srgb,var(--err) 30%,transparent);color:var(--errText)}
+.tkx .ban .btn{margin-left:auto}
+.tkx .dlg2 .ban{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;font-size:12.5px}
+.tkx .main h1.h1{font-size:30px}
+.app .page{position:relative}
+.app .main.vv{padding:0;background:var(--desk,var(--bg));overflow:auto}
+.app .edh{padding:18px 32px 8px}
+.app .edh .crumb{margin:0;font-size:12.5px;color:var(--muted)}
+.app .edh .h1{font-size:28px}
+.app .paper{position:relative;margin:0 32px 30px;padding:30px 40px;border-radius:6px;background:var(--paper,var(--surface));box-shadow:0 1px 3px var(--shadow);font-family:'Source Serif 4',Georgia,serif;font-size:16.5px;line-height:1.85;color:var(--ink)}
+.app .paper p{margin:0 0 12px}
+.app .paper .leg{margin-top:18px;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:12px;color:var(--muted);line-height:1.5}
+.app .nm{display:inline;padding:0 1px;border:0;background:transparent;font:inherit;color:inherit;cursor:pointer;text-decoration-thickness:1.5px;text-underline-offset:4px}
+.app .nm.ok{text-decoration:underline solid var(--accent)}
+.app .nm.cand{text-decoration:underline dotted var(--warn)}
+.app .nm:focus-visible{outline:2px solid var(--accent);border-radius:3px}
+.app .pop{left:40px;min-width:250px}
+.app .mn .mh{margin:0;padding:6px 10px 4px;font-size:12px;color:var(--muted)}
+.app .vcol{flex:0 0 340px;display:flex;flex-direction:column;gap:8px;padding:16px 14px;border-left:1px solid var(--line);background:var(--bg2);overflow:auto}
+.app .vch b{display:block;font-size:15px}
+.app .vch small{font-size:12px;color:var(--muted)}
+.app .frow2{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.app .frow2 .dd,.app .frow2 .dd-btn{width:100%}
+.app .frow2 .dd-btn{justify-content:space-between}
+.note3{margin:0;font-size:12.5px;color:var(--ink2);line-height:1.5}
+.note3 .ico{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
+.app .empty.sm{padding:14px}
+.cds{display:flex;flex-direction:column;gap:6px}
+.cd{position:relative;display:flex;align-items:flex-start;gap:8px;padding:10px 10px 10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.cd[data-st=ok]{border-color:var(--accent)}
+.cd[data-st=skip]{opacity:.7}
+.cdt{flex:1;min-width:0}
+.cdt b{display:block;font-size:13.5px}
+.cdt small{display:block;font-size:12px;color:var(--muted)}
+.cs{display:inline-block;margin-top:5px;padding:1px 8px;border-radius:999px;background:var(--line2);font-size:11.5px;color:var(--ink2)}
+.cd[data-st=ok] .cs{background:var(--sel);color:var(--accent);font-weight:600}
+.btn.mb{width:32px;height:32px;padding:0;justify-content:center}
+.mw3{position:relative}
+.app .cm{right:0;top:36px;min-width:190px}
+.vft{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:12.5px;color:var(--muted)}
+.vft span{flex:1}
+.dlg2.xl{width:680px}
+.pkt{display:grid;grid-template-columns:1fr 170px;gap:8px;margin:8px 0}
+.pkt .sbox{display:block;position:relative}
+.pkt .dd,.pkt .dd-btn{width:100%}
+.pkt .dd-btn{justify-content:space-between;height:34px}
+.pkb{display:grid;grid-template-columns:1fr 220px;gap:12px;min-height:180px}
+.pkl{display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto}
+.cnt3{margin:0 0 2px;font-size:12px;color:var(--muted)}
+.pkr{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);text-align:left;font-size:13px}
+.pkr[aria-selected=true]{border-color:var(--accent);background:var(--sel)}
+.pkr b{display:block;font-weight:600}
+.pkr b i{font-style:normal;color:var(--muted);font-weight:500}
+.pkr small{display:block;font-size:12px;color:var(--muted)}
+.av2{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:8px;background:var(--line2);color:var(--accent)}
+.av2 .ico{width:16px;height:16px}
+.pkp{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);font-size:12.5px}
+.pkp b{display:block;margin-bottom:4px}
+.pkp p{margin:0;color:var(--ink2);line-height:1.55}
+.acts.sp2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.acts.sp2 .sp{flex:1}
+.app .tabs2{display:flex;align-items:flex-end;gap:2px;height:40px;padding:0 12px;background:var(--bg2);border-bottom:1px solid var(--line)}
+.app .t2{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:transparent;font-size:13px;color:var(--ink2)}
+.app .t2[aria-selected=true]{background:var(--bg);border-color:var(--line);color:var(--ink);font-weight:600}
+.app .t2 .ico{width:15px;height:15px}
+.app .t2.add{width:34px;padding:0;justify-content:center}
+.app .main.md{padding:22px 32px 40px;overflow:auto}
+.app .mdh{display:flex;align-items:flex-end;gap:14px}
+.app .mdh .crumb{margin:0;font-size:12.5px;color:var(--muted)}
+.app .mdh .h1{font-size:30px}
+.app .flt{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:var(--ink2)}
+.app .flt .btn.ghost{width:30px;padding:0;justify-content:center}
+.app .cnt2{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.app .mdg{display:grid;grid-template-columns:280px minmax(0,1fr);gap:20px;margin-top:14px}
+.app .mdl{display:flex;flex-direction:column;gap:6px}
+.app .mdi{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-align:left}
+.app .mdi[aria-selected=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.app .mdi b{font-weight:600;font-size:13.5px}
+.app .mdi small{font-size:12px;color:var(--muted)}
+.app .wtag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--warn);font-weight:600}
+.app .wtag .ico{width:13px;height:13px}
+.app .mq{margin:0 0 10px;font-size:19px;font-weight:600}
+.app .wb{width:100%;margin:0 0 10px;cursor:pointer;text-align:left}
+.app .mx{border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.app .mxh,.app .mxr{display:grid;grid-template-columns:120px repeat(3,64px) minmax(0,1fr);align-items:center;gap:0}
+.app .mxh{height:34px;padding:0 10px;background:var(--bg2);font-size:12px;font-weight:600;color:var(--muted)}
+.app .mxr{width:100%;min-height:42px;padding:0 10px;border:0;border-top:1px solid var(--line2);background:transparent;text-align:left;font-size:13.5px}
+.app .mxr:hover,.app .mxr[aria-selected=true]{background:var(--sel)}
+.app .leg{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.app .hist{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:13px}
+.app .hist .hnote{margin:4px 0 6px;color:var(--ink2)}
+.app .hist ol{margin:0;padding-left:18px;color:var(--ink2)}
+.app .full{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.app .fr{display:grid;grid-template-columns:minmax(0,1.3fr) 70px 110px 110px minmax(0,1fr) 110px;gap:10px;align-items:center;min-height:42px;padding:0 12px;border-top:1px solid var(--line2);font-size:13px}
+.app .fr.fh{border-top:0;background:var(--bg2);font-size:12px;font-weight:600;color:var(--muted);min-height:34px}
+.app .fr[data-hot=true]{background:color-mix(in srgb,var(--warn) 14%,var(--surface));box-shadow:inset 3px 0 0 var(--warn)}
+.app .fa{display:flex;justify-content:flex-end}
+.app .fa .btn{height:28px;font-size:12px}
+.app .main.vv .paper{max-width:none;flex:none}
+.app .vv{flex:1;min-width:0}
+.app .prt{margin:6px 0 12px;align-items:center}
+.app .prt .note2{margin:0;font-size:12px;color:var(--muted);flex:1;min-width:260px}
+.app .prs{display:flex;flex-direction:column;gap:6px}
+.app .pr{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto auto 32px;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:13px}
+.app .pr .nm b{display:block;font-weight:600}
+.app .pr .nm small{display:block;font-size:12px;color:var(--muted)}
+.app .pr[data-st=rel]{border-color:var(--accent)}
+.app .pr[data-st=rel] .cs{background:var(--sel);color:var(--accent);font-weight:600}
+.app .pr[data-st=skip]{opacity:.65}
+.app .pr[data-st=unk] .cs{background:var(--warnBg);color:var(--warn)}
+.app .pr .cs{margin:0}
+.app .pill{padding:1px 8px;border-radius:999px;border:1px solid var(--accent);font-size:11.5px;color:var(--accent);white-space:nowrap}
+.app .pbar{position:sticky;top:-22px;z-index:5;display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.app .pbar b{font-size:16px}
+.app .pbar .sp{flex:1}
+.app .mkr{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--ink2)}
+.app .mkr .btn{width:28px;height:28px;padding:0;justify-content:center}
+.app .popt{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg2)}
+.app .secs{display:grid;grid-template-columns:1fr;gap:8px}
+.app .secs[data-lay=two]{grid-template-columns:1fr 1fr}
+.app .sc{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:13.5px;line-height:1.55}
+.app .sc p{margin:0 0 6px}
+.app .sch{display:flex;align-items:center;justify-content:space-between}
+.app .sh{margin:0 0 4px!important;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.app .sh small{text-transform:none;letter-spacing:0;font-weight:500;color:var(--accent)}
+.app .qt{padding:6px 10px;border-left:3px solid var(--accent);background:var(--bg2);font-size:13px;color:var(--ink2)}
+.app .sc.gone{display:flex;align-items:center;justify-content:space-between;border-style:dashed;color:var(--muted);font-size:12.5px}
+.app .disc{display:flex;align-items:center;gap:6px;padding:2px 0;border:0;background:transparent;font-size:12.5px;color:var(--accent);font-weight:600}
+.app .fld2{display:flex;flex-direction:column;gap:6px;margin:12px 0;font-size:12.5px;color:var(--ink2)}
+.app .fld2 input{height:36px;padding:0 12px;border:1.5px solid var(--ctl);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;max-width:420px}
+.app .frow3{display:flex;align-items:center;gap:10px}
+.app .main.wp>.ban{margin:6px 0 10px}
+</style>
+</helmet>
+<div class="tz tkx" style="{{themeVars}}"><div class="tk-pg doc"><header><p class="tk-kick">Soạn thảo, Thư viện · Wiki và Mệnh đề ở chỗ đang viết</p><h1>Hồ sơ và mệnh đề đến từ chính bản văn: neo đã xác nhận mới tính, cái còn mơ hồ thì hỏi, và mỗi thay đổi được duyệt riêng.</h1><p class="tk-lead">Bảng gộp T14 (ghép Wiki: neo, gợi ý, duyệt) và T15 (Mệnh đề trong Soạn thảo) thành bốn bản thử. Ví dụ: Chương 12 «Cầu Bến Gió» với «Ông Sáu» đã xác nhận, «Bà Tư» là ứng viên, «Alex» khớp hai hồ sơ; hồ sơ «Con đò của ông Sáu»; tab Mệnh đề dùng ví dụ chậu cây của A8. Màn soạn hồ sơ rút từ 62 xuống 10 điều khiển, Duyệt Wiki từ 68 xuống 6.</p><div class="tk-row" style="margin-top:16px"><span class="tk-lbl">Chủ đề</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{thOpen}}" aria-label="Chủ đề" onClick="{{thTog}}" aria-disabled="{{thDis}}"><span>{{thCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{thIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{thClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Chủ đề"><sc-for list="{{thItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span></div></button></sc-for></div></div></sc-if></div><button class="btn" style="margin-left:auto" onClick="{{reset}}">Đặt lại</button></div></header><section id="m1"><h2>1 · Neo trong bản văn và Duyệt Wiki</h2><p class="tk-sub">Theo 09 M2–M3, 17 §6.9, A7, A11 §3–4, A3 F17. Vùng viết Chương 12 và cột Duyệt Wiki bên phải. Đổi Tình huống để thử lần đầu, đang tải, chỉ đọc, Quan hệ tắt và bộ chọn 300 hồ sơ.</p><div class="tk-box tk-app"><div class="tk-top"><div style="flex:1;min-width:260px"><div class="crumb">Soạn thảo · Mùa gió chướng › Quyển 2</div><h3>Chương 12 · Cầu Bến Gió và Duyệt Wiki</h3></div><span class="tk-lbl">Tình huống</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{w_sttOpen}}" aria-label="Tình huống" onClick="{{w_sttTog}}" aria-disabled="{{w_sttDis}}"><span>{{w_sttCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{w_sttIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{w_sttClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Tình huống"><sc-for list="{{w_sttItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span><small class="dd-sub">{{o.sub}}</small></div></button></sc-for></div></div></sc-if></div></div><div class="wf" style="height:720px">
+<div class="tbar"><span class="tb-l" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" style="display:block"><path style="fill:var(--logoInk,#F3EFE3);stroke:none" d="M1 2h2v12H1ZM5 6h2v8H5ZM9 2h2v12H9ZM13 6h2v8h-2Z"/><path style="fill:#E0AE8A;stroke:none" d="M5 2h2v2H5ZM13 2h2v2h-2Z"/></svg></span><span class="tb-t">Soạn thảo · Mùa gió chướng · Cầu Bến Gió — Lilikan</span><span class="tb-sp"></span><div class="tb-b" role="group" aria-label="Điều khiển cửa sổ"><button class="tbb" tabindex="-1" aria-label="Ẩn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></button><button class="tbb" tabindex="-1" aria-label="Thu gọn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"/><rect x="2.6" y="4.4" width="5" height="5" rx="1.3"/></svg></button><button class="tbb x" tabindex="-1" aria-label="Đóng"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></button></div></div>
+<div class="app">
+<nav class="nav" aria-label="Điều hướng chính"><button class="nb" aria-label="Thư viện" title="Thư viện"><svg viewBox="0 0 64 64" aria-hidden="true" style="width:28px;height:28px;margin:-4px;stroke:none"><path style="fill:currentColor" d="M10 9h6a2 2 0 0 1 2 2v42a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2ZM23 25h6a2 2 0 0 1 2 2v26a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V27a2 2 0 0 1 2-2ZM36 9h6a2 2 0 0 1 2 2v42a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2ZM49 25h6a2 2 0 0 1 2 2v26a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V27a2 2 0 0 1 2-2Z"/><path style="fill:#C4764C" d="M20.5 14.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0ZM46.5 14.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0Z"/></svg></button><button class="nb" aria-label="Viết" title="Viết" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4"/></svg></button><button class="nb" aria-label="Tìm kiếm" title="Tìm kiếm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z"/></svg></button><span class="spring" aria-hidden="true"></span><button class="nb" aria-label="Cài đặt" title="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg></button></nav>
+<div class="body"><div class="page"><main class="main vv" aria-label="Vùng viết">
+<div class="edh"><p class="crumb">Mùa gió chướng › Quyển 2 › Chương 12</p><h1 class="h1">Cầu Bến Gió</h1></div>
+<div class="paper"><p>Trời vừa hửng thì <button class="nm ok" onClick="{{w_pkSau}}" aria-label="Ông Sáu · hồ sơ đã xác nhận">Ông Sáu</button> đã chống sào cho con đò lùi khỏi bến. Hạnh đứng ở đầu cầu, tay giữ lá thư gấp tư.</p>
+<p><button class="nm {{w_alexCls}}" onClick="{{w_pkAlex}}" aria-label="{{w_alexLbl}}">Alex</button> đưa lá thư cho Hạnh rồi quay đi, không nói một lời.</p>
+<p>Ở bên kia bến, <button class="nm cand" onClick="{{w_pkTu}}" aria-label="Bà Tư · ứng viên chưa xác nhận">Bà Tư</button> đã nhóm bếp, khói bay ngang mặt nước.</p>
+<sc-if value="{{w_popOn}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{w_popClose}}"></div><div class="mn pop" role="menu" style="{{w_popPos}}"><p class="mh">{{w_popHead}}</p><sc-for list="{{w_popItems}}" as="m" hint-placeholder-count="3"><button role="menuitem" onClick="{{m.go}}">{{m.t}}<sc-if value="{{m.k}}" hint-placeholder-val="{{ false }}"><span class="kbd">{{m.k}}</span></sc-if></button></sc-for></div></sc-if>
+<p class="leg">Gạch liền: neo đã xác nhận. Gạch chấm: ứng viên hoặc tên còn mơ hồ, chưa tính là xuất hiện. Nhãn khi focus đọc rõ hai trạng thái, không chỉ dựa vào màu.</p></div>
+</main>
+<aside class="vcol" aria-label="Duyệt Wiki sau Chương"><div class="vch"><div><b>Duyệt Wiki</b><small>Chương 12 · bản đã lưu 14:32</small></div></div>
+<sc-if value="{{w_qOff}}" hint-placeholder-val="{{ false }}"><p class="note3">Quan hệ đang tắt ở Truyện này: ẩn bước Rà cặp đồng hiện, giữ hồ sơ Wiki nền.</p></sc-if>
+<div class="frow2"><span>Bước</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{w_stpOpen}}" aria-label="Bước duyệt" onClick="{{w_stpTog}}" aria-disabled="{{w_stpDis}}"><span>{{w_stpCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{w_stpIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{w_stpClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Bước duyệt"><sc-for list="{{w_stpItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span><small class="dd-sub">{{o.sub}}</small></div></button></sc-for></div></div></sc-if></div></div>
+<sc-if value="{{w_isEmpty}}" hint-placeholder-val="{{ false }}"><div class="empty sm"><b>Chương này chưa có thay đổi để duyệt.</b><p>Lượt mới mở khi bạn lưu Chương với nhãn Xong.</p></div></sc-if>
+<sc-if value="{{w_isLoad}}" hint-placeholder-val="{{ false }}"><p class="note3" aria-busy="true">Đang đọc hồ sơ và đối chiếu bản Chương đã lưu…</p></sc-if>
+<sc-if value="{{w_hasCards}}" hint-placeholder-val="{{ true }}"><p class="note3">{{w_stepLead}}</p>
+<div class="cds"><sc-for list="{{w_cards}}" as="c" hint-placeholder-count="3"><div class="cd" data-st="{{c.st}}"><div class="cdt"><b>{{c.t}}</b><small>{{c.sub}}</small><span class="cs">{{c.stl}}</span></div>
+<span class="mw3"><button class="btn ghost mb" aria-label="{{c.mlbl}}" aria-haspopup="menu" aria-expanded="{{c.open}}" onClick="{{c.tog}}" aria-disabled="{{w_roS}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01"/></svg></button>
+<sc-if value="{{c.isOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{w_cClose}}"></div><div class="mn cm" role="menu"><sc-for list="{{c.acts}}" as="a" hint-placeholder-count="3"><button role="menuitem" onClick="{{a.go}}">{{a.t}}</button></sc-for></div></sc-if></span></div></sc-for></div>
+<div class="vft"><span>{{w_pickedTxt}}</span><button class="btn pri" aria-disabled="{{w_writeDis}}" onClick="{{w_write}}">Ghi vào Wiki</button></div></sc-if>
+<sc-if value="{{w_isRo}}" hint-placeholder-val="{{ false }}"><p class="note3"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg>Kho đang mở chỉ đọc. Bạn vẫn có thể xem hồ sơ và căn cứ.</p></sc-if>
+</aside></div>
+<div class="sb"><span class="si"><i></i>Mọi thay đổi đã lưu</span><span class="si">Wiki · {{w_wikiCnt}} hồ sơ</span><sc-if value="{{w_isRo}}" hint-placeholder-val="{{ false }}"><span class="si end"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg>Chỉ đọc</span></sc-if></div>
+</div>
+<sc-if value="{{w_hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><span>{{w_toastText}}</span><sc-if value="{{w_toastUndo}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{w_undo}}">Hoàn tác</button></sc-if></div></sc-if>
+<sc-if value="{{w_dPick}}" hint-placeholder-val="{{ false }}"><div class="ov"><div class="dlg2 xl" role="dialog" aria-modal="true" aria-labelledby="pk-t"><p class="crumb">Mùa gió chướng › Cầu Bến Gió · Cảnh 2</p><h4 id="pk-t">Chọn hồ sơ cho «Alex»</h4>
+<div class="pkt"><label class="sbox"><span class="sr">Tìm theo tên hoặc bí danh</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z"/></svg><input class="inp" type="search" value="{{w_pq}}" placeholder="Tìm theo tên hoặc bí danh" onInput="{{w_onPq}}"></label><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{w_scOpen}}" aria-label="Phạm vi" onClick="{{w_scTog}}" aria-disabled="{{w_scDis}}"><span>{{w_scCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{w_scIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{w_scClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Phạm vi"><sc-for list="{{w_scItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span></div></button></sc-for></div></div></sc-if></div></div>
+<div class="pkb"><div class="pkl" role="listbox" aria-label="Hồ sơ khớp"><p class="cnt3">{{w_pCnt}}</p><sc-for list="{{w_pRows}}" as="r" hint-placeholder-count="2"><button class="pkr" role="option" aria-selected="{{r.sel}}" onClick="{{r.go}}"><span class="av2"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM5 20a7 7 0 0 1 14 0"/></svg></span><span><b>{{r.n}} <i>#{{r.id}}</i></b><small>{{r.sub}}</small></span></button></sc-for>
+<sc-if value="{{w_pNone}}" hint-placeholder-val="{{ false }}"><p class="note3">Không có hồ sơ khớp.</p><button class="btn" onClick="{{w_scAll}}">Xem cả Truyện</button></sc-if></div>
+<div class="pkp"><b>Xem trước hồ sơ</b><p>{{w_pPrev}}</p></div></div>
+<div class="acts sp2"><button class="btn ghost" onClick="{{w_pNot}}">Không phải ai trong số này</button><button class="btn" onClick="{{w_pNew}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tạo hồ sơ ‘Alex’…</button><span class="sp"></span><button class="btn" onClick="{{w_dlgClose}}">Hủy</button><button class="btn pri" aria-disabled="{{w_pDis}}" onClick="{{w_pGo}}">Chọn hồ sơ</button></div></div></div></sc-if>
+<sc-if value="{{w_dRead}}" hint-placeholder-val="{{ false }}"><div class="ov"><div class="dlg2" role="dialog" aria-modal="true" aria-labelledby="rd-t"><p class="crumb">{{w_rdCrumb}}</p><h4 id="rd-t">{{w_rdTitle}}</h4><p>{{w_rdBody}}</p><div class="acts"><button class="btn" onClick="{{w_dlgClose}}">Đóng</button></div></div></div></sc-if>
+</div></div></div><p class="tk-note">Bấm tên gạch liền («Ông Sáu») để mở hồ sơ, tên gạch chấm («Bà Tư») để tạo hoặc gắn hồ sơ, «Alex» để chọn giữa hai hồ sơ trùng tên. Cột phải là Duyệt Wiki: chọn Bước, mỗi thay đổi một thẻ, lệnh nằm trong ⋯, rồi Ghi vào Wiki.</p></section><section id="m2"><h2>2 · Quan hệ chưa xác định và rà cặp đồng hiện</h2><p class="tk-sub">Theo 09 M3 §2, 17 §6.9, A7 §3, A18. «Chưa xác định» là trạng thái tri thức của một cặp, không phải loại quan hệ; chỉ lưu cho cặp được chọn và mặc định ẩn.</p><div class="tk-box tk-app"><div class="tk-top"><div style="flex:1;min-width:260px"><div class="crumb">Thư viện · Wiki · Ông Sáu</div><h3>Rà cặp đồng hiện</h3></div><span class="tk-lbl">Tình huống</span><div class="seg" role="radiogroup" aria-label="Tình huống"><sc-for list="{{r_modes}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.sel}}" onClick="{{o.go}}">{{o.t}}</button></sc-for></div></div><div class="wf" style="height:540px"><div class="tbar"><span class="tb-l" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" style="display:block"><path style="fill:var(--logoInk,#F3EFE3);stroke:none" d="M1 2h2v12H1ZM5 6h2v8H5ZM9 2h2v12H9ZM13 6h2v8h-2Z"/><path style="fill:#E0AE8A;stroke:none" d="M5 2h2v2H5ZM13 2h2v2h-2Z"/></svg></span><span class="tb-t">Thư viện · Wiki · Ông Sáu · Quan hệ — Lilikan</span><span class="tb-sp"></span><div class="tb-b" role="group" aria-label="Điều khiển cửa sổ"><button class="tbb" tabindex="-1" aria-label="Ẩn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></button><button class="tbb" tabindex="-1" aria-label="Thu gọn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"/><rect x="2.6" y="4.4" width="5" height="5" rx="1.3"/></svg></button><button class="tbb x" tabindex="-1" aria-label="Đóng"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></button></div></div><div class="app"><nav class="nav" aria-label="Điều hướng chính"><button class="nb" aria-label="Thư viện" title="Thư viện" aria-current="page"><svg viewBox="0 0 64 64" aria-hidden="true" style="width:28px;height:28px;margin:-4px;stroke:none"><path style="fill:currentColor" d="M10 9h6a2 2 0 0 1 2 2v42a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2ZM23 25h6a2 2 0 0 1 2 2v26a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V27a2 2 0 0 1 2-2ZM36 9h6a2 2 0 0 1 2 2v42a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2ZM49 25h6a2 2 0 0 1 2 2v26a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V27a2 2 0 0 1 2-2Z"/><path style="fill:#E0AE8A" d="M20.5 14.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0ZM46.5 14.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0Z"/></svg></button><button class="nb" aria-label="Viết" title="Viết"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4"/></svg></button><button class="nb" aria-label="Tìm kiếm" title="Tìm kiếm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z"/></svg></button><span class="spring" aria-hidden="true"></span><button class="nb" aria-label="Cài đặt" title="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg></button></nav><div class="body"><div class="page"><main class="main wp" aria-label="Quan hệ"><p class="crumb">Thư viện › Mùa gió chướng › Wiki › Ông Sáu</p><div class="lhd2"><h1 class="h1">Quan hệ của Ông Sáu</h1><span class="cnt">{{r_cnt}}</span></div><sc-if value="{{r_qOff}}" hint-placeholder-val="{{ false }}"><div class="empty"><b>Quan hệ đang tắt ở Truyện này.</b><p>Bước rà cặp ẩn đi; dấu đã duyệt vẫn giữ trong kho.</p></div></sc-if><sc-if value="{{r_qOn}}" hint-placeholder-val="{{ true }}"><div class="tk-row prt"><button class="sw" role="switch" aria-checked="{{r_showUnk}}" onClick="{{r_togUnk}}"><span class="trk"><span class="knb"></span></span>Hiện cặp chưa xác định · {{r_unkTxt}}</button><span class="note2">Chỉ cặp mới hoặc có căn cứ đổi; hai hồ sơ phải cùng có mặt đã xác nhận trong một cảnh. Rà 19 cặp thay vì 66.</span></div>
+<div class="prs" role="list" aria-label="Cặp cần rà"><sc-for list="{{r_pairs}}" as="r" hint-placeholder-count="3"><div class="pr" role="listitem" data-st="{{r.st}}"><span class="av2"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM5 20a7 7 0 0 1 14 0"/></svg></span><span class="nm"><b>{{r.t}}</b><small>{{r.sub}}</small></span><span class="cs">{{r.stl}}</span><sc-if value="{{r.isNew}}" hint-placeholder-val="{{ false }}"><span class="pill">{{r.newTxt}}</span></sc-if><button class="btn" onClick="{{r.ev}}">Xem căn cứ</button><span class="mw3"><button class="btn ghost mb" aria-label="{{r.mlbl}}" aria-haspopup="menu" aria-expanded="{{r.open}}" onClick="{{r.tog}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01"/></svg></button><sc-if value="{{r.isOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{r.close}}"></div><div class="mn cm" role="menu" aria-label="{{r.mlbl}}"><sc-for list="{{r.acts}}" as="a" hint-placeholder-count="3"><button role="menuitem" onClick="{{a.go}}">{{a.t}}</button></sc-for></div></sc-if></span></div></sc-for></div><sc-if value="{{r_allDone}}" hint-placeholder-val="{{ false }}"><p class="note2">Không còn cặp cần rà ở Chương này.</p></sc-if></sc-if></main></div><div class="sb"><span class="si"><i></i>Mọi thay đổi đã lưu</span><span class="si">Quan hệ · Ông Sáu</span></div></div><sc-if value="{{r_hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><span>{{r_toastText}}</span><sc-if value="{{r_toastUndo}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{r_undo}}">Hoàn tác</button></sc-if><sc-if value="{{r_toastArch}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{r_toArch}}">Xem trong Lưu trữ</button></sc-if></div></sc-if><sc-if value="{{r_dEv}}" hint-placeholder-val="{{ false }}"><div class="ov"><div class="dlg2" role="dialog" aria-modal="true" aria-labelledby="a23ev"><p class="crumb">Quan hệ › căn cứ</p><h4 id="a23ev">{{r_evT}}</h4><p>{{r_evB}}</p><div class="acts"><button class="btn" onClick="{{r_dlgClose}}">Đóng</button></div></div></div></sc-if></div></div></div><p class="tk-note">⋯ trên cặp: Thêm quan hệ… mở form quan hệ với hai hồ sơ điền sẵn; Đánh dấu chưa xác định lưu dấu đã duyệt (cặp ẩn đi khi tắt «Hiện cặp chưa xác định»); Bỏ qua chỉ bỏ ứng viên lần này. Tình huống «Có căn cứ mới» đưa cặp đã đánh dấu trở lại hàng rà.</p></section><section id="m3"><h2>3 · Soạn hồ sơ: mật độ, mục, trường và tên trùng</h2><p class="tk-sub">Theo A15 §2–3, A9 §3–5, A1.2 #44, F4 17/12. Hồ sơ «Con đò của ông Sáu» sau khi rút mật độ; màn Hồ sơ mới cho ca trùng tên.</p><div class="tk-box tk-app"><div class="tk-top"><div style="flex:1;min-width:260px"><div class="crumb">Thư viện · Wiki</div><h3>{{h_h3}}</h3></div><span class="tk-lbl">Màn</span><div class="seg" role="radiogroup" aria-label="Màn"><sc-for list="{{h_views}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.sel}}" onClick="{{o.go}}">{{o.t}}</button></sc-for></div></div><div class="wf" style="height:640px"><div class="tbar"><span class="tb-l" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" style="display:block"><path style="fill:var(--logoInk,#F3EFE3);stroke:none" d="M1 2h2v12H1ZM5 6h2v8H5ZM9 2h2v12H9ZM13 6h2v8h-2Z"/><path style="fill:#E0AE8A;stroke:none" d="M5 2h2v2H5ZM13 2h2v2h-2Z"/></svg></span><span class="tb-t">{{h_winTitle}}</span><span class="tb-sp"></span><div class="tb-b" role="group" aria-label="Điều khiển cửa sổ"><button class="tbb" tabindex="-1" aria-label="Ẩn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></button><button class="tbb" tabindex="-1" aria-label="Thu gọn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"/><rect x="2.6" y="4.4" width="5" height="5" rx="1.3"/></svg></button><button class="tbb x" tabindex="-1" aria-label="Đóng"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></button></div></div><div class="app"><nav class="nav" aria-label="Điều hướng chính"><button class="nb" aria-label="Thư viện" title="Thư viện" aria-current="page"><svg viewBox="0 0 64 64" aria-hidden="true" style="width:28px;height:28px;margin:-4px;stroke:none"><path style="fill:currentColor" d="M10 9h6a2 2 0 0 1 2 2v42a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2ZM23 25h6a2 2 0 0 1 2 2v26a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V27a2 2 0 0 1 2-2ZM36 9h6a2 2 0 0 1 2 2v42a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2ZM49 25h6a2 2 0 0 1 2 2v26a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V27a2 2 0 0 1 2-2Z"/><path style="fill:#E0AE8A" d="M20.5 14.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0ZM46.5 14.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0Z"/></svg></button><button class="nb" aria-label="Viết" title="Viết"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4"/></svg></button><button class="nb" aria-label="Tìm kiếm" title="Tìm kiếm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z"/></svg></button><span class="spring" aria-hidden="true"></span><button class="nb" aria-label="Cài đặt" title="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg></button></nav><div class="body"><div class="page"><main class="main wp" aria-label="Soạn hồ sơ"><sc-if value="{{h_vProf}}" hint-placeholder-val="{{ true }}"><div class="pbar"><span class="av2"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM5 20a7 7 0 0 1 14 0"/></svg></span><b>{{h_pName}}</b><div class="mkr"><button class="btn ghost" aria-label="Mốc trước" onClick="{{h_mkPrev}}">‹</button><span>Mốc xem · {{h_mk}}</span><button class="btn ghost" aria-label="Mốc sau" onClick="{{h_mkNext}}">›</button></div><span class="sp"></span><button class="btn" onClick="{{h_other}}">Gõ nhanh</button><button class="btn" aria-expanded="{{h_optOpen}}" onClick="{{h_optTog}}">Tùy chọn</button></div><sc-if value="{{h_optIsOpen}}" hint-placeholder-val="{{ false }}"><div class="popt"><span class="tk-lbl">Bố cục</span><div class="seg" role="radiogroup" aria-label="Bố cục"><sc-for list="{{h_lays}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.sel}}" onClick="{{o.go}}">{{o.t}}</button></sc-for></div><span class="tk-lbl">Mỗi thẻ</span><div class="seg" role="radiogroup" aria-label="Mỗi thẻ"><sc-for list="{{h_dens}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.sel}}" onClick="{{o.go}}">{{o.t}}</button></sc-for></div><span class="tk-lbl">Sắp xếp</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{h_soOpen}}" aria-label="Sắp xếp mục" onClick="{{h_soTog}}" aria-disabled="{{h_soDis}}"><span>{{h_soCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{h_soIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{h_soClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Sắp xếp mục"><sc-for list="{{h_soItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span></div></button></sc-for></div></div></sc-if></div></div></sc-if><div class="secs" data-lay="{{h_lay}}"><div class="sc"><p class="sh">Tổng quan</p><p>Thuyền gỗ dùng để đưa người và hàng qua Bến Gió.</p><button class="disc" aria-expanded="{{h_qOpen}}" onClick="{{h_qTog}}">{{h_qCaret}} Xem trích dẫn · Ông Sáu</button><sc-if value="{{h_qIsOpen}}" hint-placeholder-val="{{ false }}"><p class="qt">«Con đò cũ, mũi sơn xanh, ông Sáu tự trét lại mỗi mùa nước.» · Hồ sơ Ông Sáu › Đồ vật · Chương 7</p></sc-if></div><sc-if value="{{h_secHere}}" hint-placeholder-val="{{ true }}"><div class="sc"><div class="sch"><p class="sh">Đặc tính và công dụng</p><span class="mw3"><button class="btn ghost mb" aria-label="Lệnh của mục Chèo đò ngược con nước" aria-haspopup="menu" aria-expanded="{{h_mOpen}}" onClick="{{h_mTog}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01"/></svg></button><sc-if value="{{h_mIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{h_mClose}}"></div><div class="mn cm" role="menu" aria-label="Lệnh của mục"><button role="menuitem" onClick="{{h_splitOpen}}">Tách thành hồ sơ riêng…</button><button role="menuitem" onClick="{{h_quoteOther}}">Trích dẫn từ hồ sơ khác…</button><hr><button role="menuitem" onClick="{{h_dropSec}}">Bỏ mục</button></div></sc-if></span></div>
+<p><b>Chèo đò ngược con nước.</b> Chỉ ông Sáu chèo được lúc nước ròng; người khác thì đò quay ngang.</p></div></sc-if><sc-if value="{{h_secSplit}}" hint-placeholder-val="{{ false }}"><div class="sc"><p class="sh">Đặc tính và công dụng</p><p class="qt">Trích dẫn · hồ sơ «Chèo đò ngược con nước» ({{h_splitKind}}). Sửa ở hồ sơ đó.</p></div></sc-if><sc-if value="{{h_secDrop}}" hint-placeholder-val="{{ false }}"><div class="sc gone"><span>1 mục đã bỏ · Đặc tính và công dụng</span><button class="btn ghost" onClick="{{h_undropSec}}">Hiện lại</button></div></sc-if><div class="sc"><div class="sch"><p class="sh">Chủ sở hữu <small>từ Quan hệ</small></p></div><p>Ông Sáu · từ Chương 1</p><button class="btn ghost" onClick="{{h_other}}">Mở Quan hệ để sửa</button></div><sc-if value="{{h_fHere}}" hint-placeholder-val="{{ true }}"><div class="sc"><div class="sch"><p class="sh">Neo đậu</p><span class="mw3"><button class="btn ghost mb" aria-label="Lệnh của trường Neo đậu" aria-haspopup="menu" aria-expanded="{{h_fOpen}}" onClick="{{h_fTog}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01"/></svg></button><sc-if value="{{h_fIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{h_fClose}}"></div><div class="mn cm" role="menu" aria-label="Lệnh của trường"><button role="menuitem" onClick="{{h_other}}">Đổi tên trường…</button><button role="menuitem" onClick="{{h_hideF}}">Ẩn trường</button></div></sc-if></span></div><p>Chân Cầu Bến Gió</p></div></sc-if><sc-if value="{{h_fHidden}}" hint-placeholder-val="{{ false }}"><div class="sc gone"><span>1 trường ẩn · Neo đậu (giữ giá trị, kiểu và mã)</span><button class="btn ghost" onClick="{{h_showF}}">Hiện lại</button></div></sc-if></div></sc-if><sc-if value="{{h_vNew}}" hint-placeholder-val="{{ false }}"><p class="crumb">Thư viện › Mùa gió chướng › Wiki › Hồ sơ mới</p><h1 class="h1">Hồ sơ mới</h1>
+<label class="fld2 wide">Tên hồ sơ<input type="text" value="{{h_nName}}" onInput="{{h_onName}}"></label><sc-if value="{{h_dup}}" hint-placeholder-val="{{ false }}"><div class="ban warn" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01"/></svg><span>Đã có hồ sơ tên «{{h_dupName}}» (Nhân vật · 30 chỗ dùng).</span></div><div class="tk-row"><button class="btn" onClick="{{h_dupOpen}}">Mở hồ sơ đó</button><button class="btn" onClick="{{h_dupAlias}}">Thêm làm bí danh</button><button class="btn pri" onClick="{{h_dupNew}}">Vẫn tạo hồ sơ mới</button></div></sc-if><sc-if value="{{h_noDup}}" hint-placeholder-val="{{ true }}"><div class="frow3"><span class="tk-lbl">Loại</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{h_kindOpen}}" aria-label="Loại hồ sơ" onClick="{{h_kindTog}}" aria-disabled="{{h_kindDis}}"><span>{{h_kindCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{h_kindIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{h_kindClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Loại hồ sơ"><sc-for list="{{h_kindItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span></div></button></sc-for></div></div></sc-if></div><button class="btn pri" aria-disabled="{{h_createDis}}" onClick="{{h_create}}">Tạo hồ sơ</button></div></sc-if></sc-if></main></div><div class="sb"><span class="si"><i></i>Mọi thay đổi đã lưu</span><span class="si">Wiki · Mùa gió chướng</span></div></div><sc-if value="{{h_hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><span>{{h_toastText}}</span><sc-if value="{{h_toastUndo}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{h_undo}}">Hoàn tác</button></sc-if><sc-if value="{{h_toastArch}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{h_toArch}}">Xem trong Lưu trữ</button></sc-if></div></sc-if><sc-if value="{{h_dSplit}}" hint-placeholder-val="{{ false }}"><div class="ov"><div class="dlg2" role="dialog" aria-modal="true" aria-labelledby="a23sp"><p class="crumb">Con đò của ông Sáu › Đặc tính và công dụng</p><h4 id="a23sp">Tách «Chèo đò ngược con nước» thành hồ sơ riêng?</h4><p>Hồ sơ mới nhận nội dung mục; mục nguồn thành trích dẫn sau khi lưu.</p><div class="frow"><span>Loại</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{h_skOpen}}" aria-label="Loại hồ sơ mới" onClick="{{h_skTog}}" aria-disabled="{{h_skDis}}"><span>{{h_skCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{h_skIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{h_skClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Loại hồ sơ mới"><sc-for list="{{h_skItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span></div></button></sc-for></div></div></sc-if></div></div><div class="acts"><button class="btn" onClick="{{h_dlgClose}}">Hủy</button><button class="btn pri" onClick="{{h_splitGo}}">Tách</button></div></div></div></sc-if></div></div></div><p class="tk-note">Thanh dính giữ tên, mốc và Gõ nhanh; Bố cục, Mỗi thẻ, Sắp xếp gom vào Tùy chọn. Trích dẫn chỉ một dòng, bấm mới mở. ⋯ của mục có Tách, Trích dẫn, Bỏ mục; ⋯ của trường có Ẩn trường thay Xóa. Màn «Hồ sơ mới» báo ngay khi tên trùng.</p></section><section id="m4"><h2>4 · Tab Mệnh đề và cảnh báo xung đột</h2><p class="tk-sub">Theo A8 §1, §3–5, A3 F24, F6. Ví dụ «Ai làm vỡ chậu cây?» của A8: Dũng biết đáp án, ông lão tin sai ở lượt 20.4. Đã ghép vào A0 ngày 21/12; bảng giữ làm chuẩn tra.</p><div class="tk-box tk-app"><div class="tk-top"><div style="flex:1;min-width:260px"><div class="crumb">Soạn thảo · Mùa gió chướng</div><h3>Tab Mệnh đề</h3></div><span class="tk-lbl">Tình huống</span><div class="seg" role="radiogroup" aria-label="Tình huống"><sc-for list="{{m_modes}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.sel}}" onClick="{{o.go}}">{{o.t}}</button></sc-for></div></div><div class="wf" style="height:700px">
+<div class="tbar"><span class="tb-l" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" style="display:block"><path style="fill:var(--logoInk,#F3EFE3);stroke:none" d="M1 2h2v12H1ZM5 6h2v8H5ZM9 2h2v12H9ZM13 6h2v8h-2Z"/><path style="fill:#E0AE8A;stroke:none" d="M5 2h2v2H5ZM13 2h2v2h-2Z"/></svg></span><span class="tb-t">Soạn thảo · Mùa gió chướng · Mệnh đề — Lilikan</span><span class="tb-sp"></span><div class="tb-b" role="group" aria-label="Điều khiển cửa sổ"><button class="tbb" tabindex="-1" aria-label="Ẩn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></button><button class="tbb" tabindex="-1" aria-label="Thu gọn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"/><rect x="2.6" y="4.4" width="5" height="5" rx="1.3"/></svg></button><button class="tbb x" tabindex="-1" aria-label="Đóng"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></button></div></div>
+<div class="app">
+<nav class="nav" aria-label="Điều hướng chính"><button class="nb" aria-label="Thư viện" title="Thư viện"><svg viewBox="0 0 64 64" aria-hidden="true" style="width:28px;height:28px;margin:-4px;stroke:none"><path style="fill:currentColor" d="M10 9h6a2 2 0 0 1 2 2v42a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2ZM23 25h6a2 2 0 0 1 2 2v26a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V27a2 2 0 0 1 2-2ZM36 9h6a2 2 0 0 1 2 2v42a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2ZM49 25h6a2 2 0 0 1 2 2v26a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V27a2 2 0 0 1 2-2Z"/><path style="fill:#C4764C" d="M20.5 14.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0ZM46.5 14.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0Z"/></svg></button><button class="nb" aria-label="Viết" title="Viết" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4"/></svg></button><button class="nb" aria-label="Tìm kiếm" title="Tìm kiếm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z"/></svg></button><span class="spring" aria-hidden="true"></span><button class="nb" aria-label="Cài đặt" title="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg></button></nav>
+<div class="body"><div class="tabs2" role="tablist"><span class="t2" role="tab" aria-selected="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7V3ZM14 3v5h5M10 13h6M10 17h6"/></svg>Cầu Bến Gió</span><span class="t2" role="tab" aria-selected="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v12l-4 4H5V4ZM15 20v-4h4M9 9h6M9 13h4"/></svg>Mệnh đề</span><button class="t2 add" aria-label="Tab mới">＋</button></div>
+<div class="page"><main class="main md" aria-label="Mệnh đề">
+<sc-if value="{{m_isTab}}" hint-placeholder-val="{{ true }}">
+<div class="mdh"><div><p class="crumb">Soạn thảo › Mùa gió chướng</p><h1 class="h1">Mệnh đề</h1></div><div class="hacts"><button class="btn" onClick="{{m_addOpen}}" aria-disabled="{{m_roS}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Thêm mệnh đề</button><button class="btn pri" onClick="{{m_toFull}}">Mở bảng đầy đủ</button></div></div>
+<div class="flt" role="group" aria-label="Câu lọc"><span>Hiện</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{m_faOpen}}" aria-label="Loại mệnh đề" onClick="{{m_faTog}}" aria-disabled="{{m_faDis}}"><span>{{m_faCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{m_faIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{m_faClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Loại mệnh đề"><sc-for list="{{m_faItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span><small class="dd-sub">{{o.sub}}</small></div></button></sc-for></div></div></sc-if></div><span>mà</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{m_fbOpen}}" aria-label="Người tham gia" onClick="{{m_fbTog}}" aria-disabled="{{m_fbDis}}"><span>{{m_fbCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{m_fbIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{m_fbClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Người tham gia"><sc-for list="{{m_fbItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span><small class="dd-sub">{{o.sub}}</small></div></button></sc-for></div></div></sc-if></div><sc-if value="{{m_fOn}}" hint-placeholder-val="{{ false }}"><button class="btn ghost" onClick="{{m_fClear}}" aria-label="Bỏ lọc">×</button></sc-if><span class="cnt2">{{m_fCnt}}</span></div>
+<div class="mdg"><div class="mdl" role="listbox" aria-label="Mệnh đề"><sc-for list="{{m_props}}" as="p" hint-placeholder-count="3"><button class="mdi" role="option" aria-selected="{{p.sel}}" onClick="{{p.go}}"><b>{{p.q}}</b><small>{{p.sub}}</small><sc-if value="{{p.warn}}" hint-placeholder-val="{{ false }}"><span class="wtag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01"/></svg>Có đáp án xung đột</span></sc-if></button></sc-for><sc-if value="{{m_noProp}}" hint-placeholder-val="{{ false }}"><p class="desc" style="padding:12px">Không có mệnh đề khớp câu lọc.</p></sc-if></div>
+<div class="mdm"><sc-if value="{{m_hasSel}}" hint-placeholder-val="{{ true }}"><h2 class="mq">{{m_selQ}}</h2>
+<sc-if value="{{m_selWarn}}" hint-placeholder-val="{{ false }}"><button class="ban warn wb" onClick="{{m_goWarn}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01"/></svg>Có đáp án xung đột · Xem lượt 20.4</button></sc-if>
+<div class="mx" role="grid" aria-label="Người biết gì qua các lượt"><div class="mxh" role="row"><span>Người</span><sc-for list="{{m_cols}}" as="c" hint-placeholder-count="4"><span class="{{c.cls}}">{{c.t}}</span></sc-for></div>
+<sc-for list="{{m_ppl}}" as="r" hint-placeholder-count="3"><button class="mxr" role="row" aria-selected="{{r.sel}}" onClick="{{r.go}}"><b>{{r.n}}</b><sc-for list="{{r.cells}}" as="x" hint-placeholder-count="4"><span class="{{x.cls}}" title="{{x.tip}}">{{x.t}}</span></sc-for></button></sc-for></div>
+<p class="leg">✓ Biết đáp án · ½ Biết một phần · ✗ Tin sai · ? Chưa rõ. Rê hoặc chọn hàng để đọc chú thích.</p>
+<div class="hist"><b>{{m_hTitle}}</b><p class="hnote">{{m_hNote}}</p><ol><sc-for list="{{m_hItems}}" as="h" hint-placeholder-count="2"><li>{{h.t}}</li></sc-for></ol></div></sc-if></div></div>
+</sc-if>
+<sc-if value="{{m_isFull}}" hint-placeholder-val="{{ false }}"><div class="mdh"><div><p class="crumb">Mùa gió chướng › Mệnh đề › Bảng mệnh đề (A8)</p><h1 class="h1">Bảng mệnh đề</h1></div><div class="hacts"><button class="btn" onClick="{{m_toTab}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Quay lại</button></div></div>
+<sc-if value="{{m_fromWarn}}" hint-placeholder-val="{{ false }}"><div class="ban warn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01"/></svg>Đang xem hàng từ cảnh báo: Ai làm vỡ chậu cây? · Cảnh 20.4 · Dũng / Anh thợ. Bộ lọc danh sách vẫn được giữ.</div></sc-if>
+<div class="full"><div class="fr fh"><span>Mệnh đề</span><span>Lượt</span><span>Người nói</span><span>Người nhận</span><span>Đáp án nêu</span><span></span></div>
+<sc-for list="{{m_turns}}" as="t" hint-placeholder-count="4"><div class="fr" data-hot="{{t.hot}}"><span>{{t.q}}</span><span>{{t.c}}</span><span>{{t.who}}</span><span>{{t.to}}</span><span>{{t.ans}}</span><span class="fa"><button class="btn ghost" onClick="{{t.edit}}" aria-label="{{t.eLbl}}">Sửa lượt…</button></span></div></sc-for></div>
+<p class="leg">A8 mở như một trang trong tab đang dùng. Quay lại trả về đúng nút nguồn, hàng, mốc, vị trí cuộn và bộ lọc.</p></sc-if>
+</main></div>
+<div class="sb"><span class="si"><i></i>Mọi thay đổi đã lưu</span><span class="si">Mùa gió chướng · {{m_propN}} mệnh đề</span></div>
+</div>
+<sc-if value="{{m_hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><span>{{m_toastText}}</span><sc-if value="{{m_toastUndo}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{m_undo}}">Hoàn tác</button></sc-if></div></sc-if>
+<sc-if value="{{m_dAdd}}" hint-placeholder-val="{{ false }}"><div class="ov"><div class="dlg2" role="dialog" aria-modal="true" aria-labelledby="ad-t"><p class="crumb">Mùa gió chướng › Mệnh đề · A8 §1</p><h4 id="ad-t">Thêm mệnh đề</h4>
+<label class="fld2">Câu hỏi mệnh đề<input type="text" placeholder="Ví dụ: Ai gửi lá thư gấp tư?" value="{{m_addQ}}" onInput="{{m_onAddQ}}"></label>
+<div class="frow"><span>Gắn với</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{m_agOpen}}" aria-label="Gắn với hồ sơ" onClick="{{m_agTog}}" aria-disabled="{{m_agDis}}"><span>{{m_agCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{m_agIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{m_agClose}}"></div><div class="dd-menu"><input class="dd-q" type="text" placeholder="Lọc…" aria-label="Lọc Gắn với hồ sơ" onInput="{{m_agQ}}"><div class="dd-list" role="listbox" aria-label="Gắn với hồ sơ"><sc-for list="{{m_agItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span><small class="dd-sub">{{o.sub}}</small></div></button></sc-for><sc-if value="{{m_agNone}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có mục khớp.</p></sc-if></div></div></sc-if></div></div>
+<div class="acts" style="margin-top:16px"><button class="btn" onClick="{{m_dlgClose}}">Hủy</button><button class="btn pri" aria-disabled="{{m_addDis}}" onClick="{{m_addGo}}">Thêm</button></div></div></div></sc-if>
+<sc-if value="{{m_dEdit}}" hint-placeholder-val="{{ false }}"><div class="ov"><div class="dlg2" role="dialog" aria-modal="true" aria-labelledby="ed-t"><p class="crumb">Bảng mệnh đề › {{m_eQ}}</p><h4 id="ed-t">Sửa lượt {{m_eC}}</h4>
+<div class="frow"><span>Người nói</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{m_ewOpen}}" aria-label="Người nói" onClick="{{m_ewTog}}" aria-disabled="{{m_ewDis}}"><span>{{m_ewCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{m_ewIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{m_ewClose}}"></div><div class="dd-menu"><input class="dd-q" type="text" placeholder="Lọc…" aria-label="Lọc Người nói" onInput="{{m_ewQ}}"><div class="dd-list" role="listbox" aria-label="Người nói"><sc-for list="{{m_ewItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span><small class="dd-sub">{{o.sub}}</small></div></button></sc-for><sc-if value="{{m_ewNone}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có mục khớp.</p></sc-if></div></div></sc-if></div></div><div class="frow"><span>Người nhận</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{m_etOpen}}" aria-label="Người nhận" onClick="{{m_etTog}}" aria-disabled="{{m_etDis}}"><span>{{m_etCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{m_etIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{m_etClose}}"></div><div class="dd-menu"><input class="dd-q" type="text" placeholder="Lọc…" aria-label="Lọc Người nhận" onInput="{{m_etQ}}"><div class="dd-list" role="listbox" aria-label="Người nhận"><sc-for list="{{m_etItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span><small class="dd-sub">{{o.sub}}</small></div></button></sc-for><sc-if value="{{m_etNone}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có mục khớp.</p></sc-if></div></div></sc-if></div></div>
+<p class="note2">Danh sách đặt người có mặt ở cảnh lên đầu, rồi đến toàn Truyện (A12). Xóa đáp án ở menu ⋯ của lượt, có Hoàn tác (A3 F24).</p>
+<div class="acts" style="margin-top:12px"><button class="btn" onClick="{{m_dlgClose}}">Hủy</button><button class="btn pri" onClick="{{m_eSave}}">Lưu lượt</button></div></div></div></sc-if>
+</div></div></div><p class="tk-note">Câu lọc «Hiện … mà …» ngay trên danh sách. Ma trận người × lượt giữ ký hiệu ngắn; chọn hàng để đọc chú thích và lịch sử. Dải «Có đáp án xung đột» mở bảng đầy đủ đúng hàng; Quay lại trả về chỗ cũ. Thêm mệnh đề và Sửa lượt… dùng bộ chọn có ô lọc.</p></section><section id="m5"><h2>5 · Bảng và đặc tả</h2><p class="tk-sub">Lối vào Wiki và Mệnh đề; ngân sách mật độ; sáu chỗ sửa theo neo ở bảng nguồn; 18 mục lưu trong 8 nhóm khi đọc; tình huống chung; đặc tả màn.</p><h3>Lối vào Wiki và Mệnh đề</h3><table class="tb c4"><thead><tr><th scope="col">Việc</th><th scope="col">Lối vào</th><th scope="col">Hiện ở đâu</th><th scope="col">Thao tác</th></tr></thead><tbody><tr><td>Hồ sơ chi tiết</td><td>Neo đã xác nhận; Bảng lệnh @; Tài liệu › Wiki › chọn; Thư viện › Wiki › hồ sơ</td><td>Đọc ở khung Tài liệu theo mốc con trỏ; sửa ở Chi tiết Wiki; soạn ở tab Wiki (A15)</td><td>1 · 3 · 3</td></tr><tr><td>Tạo hồ sơ</td><td>Bôi chữ › Tạo hồ sơ “…”; Ctrl+K › + Tạo hồ sơ; Wiki › + Tạo hồ sơ; Tài liệu › Wiki › + Hồ sơ</td><td>Tab Wiki A15, tên và căn cứ đi cùng vùng chọn</td><td>2 · 2 · 3</td></tr><tr><td>Biểu tượng, Quan hệ</td><td>Bấm biểu tượng hoặc chuột phải › Đổi biểu tượng; tab Quan hệ; ＋ tab › Quan hệ</td><td>F27 áp ngay; A18 theo hồ sơ hoặc toàn Truyện</td><td>2 · 1 · 2</td></tr><tr><td>Trang Wiki đầy đủ</td><td>Thư viện › Wiki › Danh sách có lọc</td><td>Khuôn B1 với lọc riêng của Wiki</td><td>3</td></tr><tr><td>Gợi ý Wiki</td><td>Bôi tên › Gợi ý Wiki; khung Gợi ý của tab Wiki × Timeline</td><td>A6 ở đoạn đang xét</td><td>2</td></tr><tr><td>Duyệt Wiki</td><td>Ray › Duyệt Wiki; cuối Chương; đổi nhãn Chương sang Xong</td><td>A7 theo bản Chương đã lưu, trong cột công cụ</td><td>1 · 2</td></tr><tr><td>Liên kết: Đổi đích, Bỏ gán</td><td>Neo gạch liền › ⋯ hoặc chuột phải</td><td>Đổi đích dùng A11; Bỏ gán giữ chữ, thông báo có Hoàn tác</td><td>3 · 2</td></tr><tr><td>Tab Mệnh đề</td><td>＋ tab › Mệnh đề; cột Kiểm tra › cảnh báo Mệnh đề</td><td>Tab toàn không gian của Truyện; cảnh báo mở A8 đúng hàng</td><td>2 · 1</td></tr></tbody></table><h3>Ngân sách mật độ (đường cơ sở F4 17/12, khung 1440 × 900)</h3><table class="tb c5"><thead><tr><th scope="col">Khung</th><th scope="col">Điều khiển</th><th scope="col">Ký tự thấy được</th><th scope="col">Đích dưới 24 px</th><th scope="col">Thao tác</th></tr></thead><tbody><tr><td>A15 Soạn hồ sơ</td><td>62 → 10</td><td>2.157 → 499</td><td>10 → 0</td><td>Việc thường dùng ≤ 3, giữ nguyên</td></tr><tr><td>A7 Duyệt Wiki</td><td>68 → 6</td><td>2.126 → 376</td><td>0 → 0</td><td>Nhận, Sửa, Bỏ qua: 1 → 2 mỗi thay đổi</td></tr><tr><td>A7 bước rà cặp</td><td>Chưa có → 4</td><td>Chưa có → 204</td><td>0</td><td>2 từ cặp</td></tr><tr><td>A11 tên trùng, 300 hồ sơ</td><td>Chưa có → 12</td><td>Chưa có → 590</td><td>0</td><td>3 từ chữ mơ hồ</td></tr></tbody></table><h3>Sửa theo neo ở bảng nguồn</h3><table class="tb"><thead><tr><th scope="col">Neo</th><th scope="col">Nội dung thay</th><th scope="col">Điều khiển</th></tr></thead><tbody><tr><td>A15 §3 · Thứ tự mục</td><td>Ghi «Bảng Sắp xếp và chia khung hiện các mục của hồ sơ», bỏ chữ «cả 8».</td><td>0 điều khiển thêm</td></tr><tr><td>A9 §3, A7 §2 · số mục</td><td>A9 gọi «8 nhóm khi đọc»; mục lưu là 18 mục theo nhãn (bảng dưới). A7 ghi «Mục của hồ sơ tại mốc này».</td><td>0 điều khiển thêm</td></tr><tr><td>A18 · họ quan hệ</td><td>«Mười bảy họ quan hệ»; họ 17 «Khác · loại tự đặt · không suy luận», có trong lọc Họ và khi tạo loại.</td><td>+1 lựa chọn trong bộ chọn</td></tr><tr><td>A9 §4 · menu trường</td><td>«Ẩn trường» thay «Xóa trường»; ẩn giữ giá trị, kiểu và mã; hiện lại từ phần trường ẩn (mục 3).</td><td>1 lệnh, 2 bấm</td></tr><tr><td>A15 §2, A9 §3 · dẫn xuất</td><td>Chủ hiện tại, Các đời chủ, Người đứng đầu, Thành viên chỉ đọc, ghi «từ Quan hệ», có lối Mở Quan hệ.</td><td>Bỏ ô nhập; +1 bộ lọc</td></tr><tr><td>A9 §5 · ứng viên và neo</td><td>Gạch chấm → gạch liền chỉ sau khi xác nhận. Xuất hiện chỉ tính từ neo đã xác nhận. Ứng viên đi A7.</td><td>Bỏ nút ứng viên từng hàng</td></tr></tbody></table><h3>18 mục lưu trong tám nhóm khi đọc</h3><table class="tb"><thead><tr><th scope="col">Nhóm A9</th><th scope="col">Mục lưu A15</th></tr></thead><tbody><tr><td>Tổng quan</td><td>Tổng quan, Định nghĩa và cách dùng</td></tr><tr><td>Tình trạng tại mốc</td><td>Tình trạng, Tập tính và môi trường, Vị trí và địa lý</td></tr><tr><td>Chỉ số và năng lực</td><td>Chỉ số và năng lực, Đặc tính và công dụng, Quy tắc và giới hạn, Thang bậc</td></tr><tr><td>Tính cách và động cơ</td><td>Tính cách và động cơ, Mục tiêu và quy tắc</td></tr><tr><td>Quan hệ</td><td>Quan hệ, Chủ sở hữu, Dân cư và cai quản, Cơ cấu và chức vụ</td></tr><tr><td>Ai biết gì</td><td>Ai biết gì</td></tr><tr><td>Hành trình và dấu vết</td><td>Hành trình và dấu vết</td></tr><tr><td>Nguồn và ghi chú</td><td>Nguồn và ghi chú</td></tr></tbody></table><h3>Tình huống chung</h3><table class="tb"><thead><tr><th scope="col">Tình huống</th><th scope="col">Hiện thế nào</th><th scope="col">Mã</th></tr></thead><tbody><tr><td>Chưa có thay đổi</td><td>Duyệt Wiki: «Chương này chưa có thay đổi để duyệt.» và cách mở lượt mới.</td><td>—</td></tr><tr><td>Đang tải</td><td>«Đang đọc hồ sơ và đối chiếu bản Chương đã lưu…»</td><td>—</td></tr><tr><td>Kho chỉ đọc</td><td>Xem được hồ sơ, căn cứ và ma trận; ⋯ thẻ, Ghi vào Wiki, Thêm mệnh đề, Sửa lượt mờ đi.</td><td>vault.read_only</td></tr><tr><td>Quan hệ tắt</td><td>Ẩn bước Rà cặp đồng hiện và trang rà cặp; dấu đã duyệt giữ trong kho.</td><td>module.off</td></tr><tr><td>300 hồ sơ</td><td>Bộ chọn hồ sơ cuộn trong cửa sổ, ô tìm giữ trên cùng; Telex/VNI đang ghép thì chưa lọc giữa vần.</td><td>—</td></tr><tr><td>Không khớp</td><td>«Không có hồ sơ khớp.» kèm Xem cả Truyện và Tạo hồ sơ.</td><td>—</td></tr><tr><td>Tên trùng khi tạo</td><td>Dải cảnh báo ở đầu hồ sơ mới với ba lựa chọn.</td><td>—</td></tr><tr><td>Câu lọc không khớp</td><td>«Không có mệnh đề khớp câu lọc.»</td><td>—</td></tr></tbody></table><div class="tk-spec"><dl><dt>Mục tiêu</dt><dd>Ghép Wiki và Mệnh đề vào chỗ đang viết mà không làm màn dày lên: neo rõ hai trạng thái, duyệt từng thay đổi, rà cặp ít mà đúng.</dd><dt>Lối vào</dt><dd>Neo trong bản văn, thanh nổi khi bôi chữ, Ctrl+K, ray Duyệt Wiki, tab Quan hệ, ＋ tab › Mệnh đề, cột Kiểm tra.</dd><dt>Bố cục</dt><dd>Cột Duyệt Wiki rộng 340 px; bộ chọn hồ sơ là cửa sổ A11 rộng 680 px; tab Mệnh đề là trang trong tab đang dùng.</dd><dt>Dữ liệu</dt><dd>18 mục lưu theo nhãn, đọc theo 8 nhóm; dấu «đã duyệt, chưa xác định» của cặp; mệnh đề, lượt, đáp án theo A8.</dd><dt>Trạng thái</dt><dd>Bảng «Tình huống chung» trên; mỗi bản thử có ô Tình huống.</dd><dt>Phím</dt><dd>Ctrl+K giữ nghĩa Liên kết; ↑↓ chọn người trong ma trận, Enter vào lịch sử, Esc trả về hàng. Không thêm phím mới.</dd><dt>Focus</dt><dd>Đóng khung Tài liệu về neo; Chọn hồ sơ về neo gạch liền; Quay lại từ bảng đầy đủ về đúng nút nguồn, hàng, mốc và bộ lọc.</dd><dt>Chữ</dt><dd>Nhãn neo khi focus đọc rõ «đã xác nhận» hay «ứng viên», không chỉ dựa vào màu.</dd><dt>Ngoài phạm vi</dt><dd>Đưa ý tưởng thành hồ sơ (WIKI-05); duyệt lại phần đổi khi Chương đổi bản.</dd></dl></div></section><section id="m6"><h2>6 · Nguyên tắc</h2><p class="tk-sub">Tám nguyên tắc cho Wiki và Mệnh đề trong Soạn thảo.</p><div class="tk-rules"><div class="tk-rule"><b>Hai nét cho hai trạng thái</b>Gạch liền là neo đã xác nhận, gạch chấm là ứng viên hoặc tên mơ hồ; chỉ neo đã xác nhận tính là xuất hiện.</div><div class="tk-rule"><b>Mỗi thay đổi một thẻ</b>Duyệt Wiki theo bản Chương đã lưu; lệnh nằm trong ⋯, ghi một lượt, có Hoàn tác.</div><div class="tk-rule"><b>Tên trùng thì hỏi</b>Bộ chọn xếp theo ngữ cảnh và hiện số nhận diện (#1, #2); không chọn ai thì giữ nguyên chữ.</div><div class="tk-rule"><b>Chưa xác định không phải loại quan hệ</b>Là dấu đã duyệt của một cặp, mặc định ẩn, không thêm cạnh vào sơ đồ.</div><div class="tk-rule"><b>Đồng hiện chỉ là ứng viên</b>Chỉ cặp cùng có mặt đã xác nhận trong một cảnh, mới hoặc có căn cứ đổi.</div><div class="tk-rule"><b>Ẩn chứ không xóa</b>Ẩn trường, Bỏ mục giữ nội dung và có Hiện lại.</div><div class="tk-rule"><b>Mật độ trong ngân sách</b>Thanh dính giữ việc thường dùng; phần còn lại vào Tùy chọn. Ngân sách ≤ 70 điều khiển, ≤ 2.000 ký tự, 0 đích dưới 24 px.</div><div class="tk-rule"><b>Cảnh báo dẫn đúng chỗ</b>Xung đột mệnh đề mở bảng đầy đủ đúng hàng kể cả khi hàng đang bị lọc; Quay lại trả về chỗ cũ.</div></div></section><section id="m7"><h2>7 · Lối vào và số thao tác</h2><p class="tk-sub">Một lần bấm, phím hoặc lần gõ truy vấn tính một thao tác.</p><table class="tb c3"><thead><tr><th scope="col">Lối vào</th><th scope="col">Đường đi, cách hiện</th><th scope="col">Thao tác</th></tr></thead><tbody><tr><td>Mở hồ sơ từ bản văn</td><td>Bấm tên gạch liền › Mở ở Tài liệu</td><td>1–2</td></tr><tr><td>Tạo hồ sơ từ chữ chọn</td><td>Bôi chữ › Tạo hồ sơ “…”; tab Wiki, focus ô tên</td><td>2</td></tr><tr><td>Chọn hồ sơ tên trùng</td><td>Bấm tên mơ hồ › chọn hàng › Chọn hồ sơ</td><td>3</td></tr><tr><td>Duyệt Wiki</td><td>Ray › Duyệt Wiki; đổi nhãn Chương sang Xong</td><td>1 · 2</td></tr><tr><td>Một thẻ duyệt</td><td>⋯ › Nhận / Sửa… / Bỏ qua</td><td>2</td></tr><tr><td>Rà cặp đồng hiện</td><td>Bước Rà cặp hoặc hồ sơ › Quan hệ › ⋯ › Thêm quan hệ… / Chưa xác định / Bỏ qua</td><td>2 từ cặp</td></tr><tr><td>Tách, trích dẫn, bỏ mục</td><td>⋯ mục hồ sơ › Tách thành hồ sơ riêng… / Trích dẫn từ hồ sơ khác… / Bỏ mục</td><td>2 · 3 · 2</td></tr><tr><td>Ẩn trường</td><td>⋯ trường › Ẩn trường; Hiện lại ở dòng trường ẩn</td><td>2 · 1</td></tr><tr><td>Tab Mệnh đề</td><td>＋ tab › Mệnh đề</td><td>2</td></tr><tr><td>Bảng mệnh đề từ cảnh báo</td><td>Tab hoặc cột Kiểm tra › cảnh báo</td><td>1</td></tr><tr><td>Thêm mệnh đề</td><td>+ Thêm mệnh đề › nhập › Thêm</td><td>2–3</td></tr><tr><td>Sửa lượt</td><td>Bảng › Sửa lượt… › Lưu lượt</td><td>2</td></tr></tbody></table><h3>Ghép vào A0</h3><table class="tb"><thead><tr><th scope="col">Chỗ trong A0</th><th scope="col">Thay đổi</th><th scope="col">Đã ghép</th></tr></thead><tbody><tr><td>Vùng viết · thanh nổi và neo</td><td>Tạo hồ sơ, Gợi ý Wiki, Liên kết; menu neo có Mở, Đổi đích…, Bỏ gán; nét gạch liền và gạch chấm.</td><td>chưa</td></tr><tr><td>Cột công cụ · Duyệt Wiki</td><td>A7 dạng thẻ có ⋯, bước Rà cặp đồng hiện, Ghi vào Wiki có Hoàn tác.</td><td>chưa</td></tr><tr><td>Hồ sơ Wiki (A9, A15)</td><td>Thanh dính, Tùy chọn, trích dẫn một dòng; Ẩn trường; dẫn xuất «từ Quan hệ»; tab Quan hệ.</td><td>chưa</td></tr><tr><td>Thư viện › Wiki</td><td>Nút Tạo hồ sơ, Sơ đồ quan hệ; trang đầy đủ theo B1.</td><td>chưa</td></tr><tr><td>A18</td><td>Họ 17 Khác; trạng thái chưa xác định của cặp.</td><td>chưa</td></tr><tr><td>Soạn thảo · ＋ tab, cột Kiểm tra, A8</td><td>Tab Mệnh đề, cảnh báo mở A8 đúng hàng, câu lọc chung.</td><td>21/12</td></tr></tbody></table></section><section id="m8"><h2>8 · Bảng tương tác</h2><p class="tk-sub">Theo thiet-ke-man §5.</p><table class="tb c4"><thead><tr><th scope="col">Thành phần</th><th scope="col">Thao tác</th><th scope="col">Phản hồi</th><th scope="col">Phím, focus</th></tr></thead><tbody><tr><td>Neo gạch liền</td><td>Bấm; chuột phải</td><td>Menu: Mở ở Tài liệu, Mở đầy đủ, Đổi đích…, Bỏ gán</td><td>Enter mở menu; Esc về neo</td></tr><tr><td>Tên gạch chấm</td><td>Bấm</td><td>Tạo hồ sơ, Gợi ý Wiki, Liên kết</td><td>Ctrl+K mở Chọn hồ sơ</td></tr><tr><td>Bộ chọn hồ sơ</td><td>Gõ tìm, đổi Phạm vi, chọn hàng</td><td>Xem trước loại và cảnh gần nhất; Chọn hồ sơ tạo một liên kết</td><td>Focus ô tìm; Esc giữ nguyên chữ</td></tr><tr><td>Thẻ Duyệt Wiki</td><td>⋯ › Nhận / Sửa… / Bỏ qua / Xem căn cứ</td><td>Nhãn trạng thái trên thẻ; số lựa chọn ở chân cột</td><td>Focus về ⋯ của thẻ</td></tr><tr><td>Cặp đồng hiện</td><td>⋯ › Thêm quan hệ… / Đánh dấu chưa xác định / Bỏ qua</td><td>Nhãn cặp đổi; thông báo có Hoàn tác</td><td>Về cặp kế</td></tr><tr><td>Tùy chọn của hồ sơ</td><td>Bấm</td><td>Mở hàng Bố cục, Mỗi thẻ, Sắp xếp</td><td>Esc đóng, focus về nút</td></tr><tr><td>⋯ mục, ⋯ trường</td><td>Bấm</td><td>Tách, Trích dẫn, Bỏ mục; Đổi tên trường, Ẩn trường</td><td>Hiện lại ở dòng đã ẩn</td></tr><tr><td>Ma trận mệnh đề</td><td>Rê hoặc chọn hàng</td><td>Chú thích và lịch sử của người đang chọn</td><td>↑↓, Enter vào lịch sử, Esc về hàng</td></tr><tr><td>Dải xung đột</td><td>Bấm</td><td>Bảng đầy đủ, hàng đích được tô</td><td>Quay lại về dải</td></tr></tbody></table></section><section id="m9"><h2>9 · Ca kiểm và phần còn chờ chốt</h2><p class="tk-sub">Chạy được trên các bản thử ở mục 1–4.</p><table class="tb c3"><thead><tr><th scope="col">Ca kiểm</th><th scope="col">Cách thử</th><th scope="col">Đúng khi</th></tr></thead><tbody><tr><td>Tên trùng</td><td>Mục 1 · bấm «Alex» › chọn #2 › Chọn hồ sơ</td><td>«Alex» thành gạch liền; thẻ «Nhận ra hồ sơ» ghi «Đã chọn hồ sơ»</td></tr><tr><td>Không phải ai</td><td>Mục 1 · bộ chọn › Không phải ai trong số này</td><td>Chữ giữ nguyên gạch chấm</td></tr><tr><td>Ghi vào Wiki</td><td>Mục 1 · Nhận hai thẻ › Ghi vào Wiki › Hoàn tác</td><td>Lượt trở lại với lựa chọn cũ</td></tr><tr><td>Quan hệ tắt</td><td>Mục 1 và 2 · Tình huống «Quan hệ tắt»</td><td>Bước Rà cặp và trang rà cặp ẩn</td></tr><tr><td>Chưa xác định bị ẩn</td><td>Mục 2 · Đánh dấu chưa xác định với «Hiện cặp chưa xác định» tắt</td><td>Cặp rời danh sách; bật lên thì thấy lại</td></tr><tr><td>Căn cứ mới</td><td>Mục 2 · Tình huống «Có căn cứ mới»</td><td>Cặp Lan trở lại hàng rà với nhãn «Có căn cứ mới · Cảnh 3»</td></tr><tr><td>Tách mục</td><td>Mục 3 · ⋯ mục › Tách… › Tách</td><td>Mục thành dòng trích dẫn; Hoàn tác trả nội dung</td></tr><tr><td>Tên trùng khi tạo</td><td>Mục 3 · Màn «Hồ sơ mới», tên «Ông Sáu»</td><td>Dải cảnh báo với ba lựa chọn; đổi tên thì dải biến mất</td></tr><tr><td>Cảnh báo xung đột</td><td>Mục 4 · bấm dải «Có đáp án xung đột» › Quay lại</td><td>Bảng đầy đủ tô lượt 20.4; quay lại cột 20.4 được tô</td></tr><tr><td>Chỉ đọc</td><td>Tình huống «Kho chỉ đọc» ở mục 1 và 4</td><td>⋯ thẻ, Thêm mệnh đề, Sửa lượt mờ đi</td></tr></tbody></table><h3>Còn chờ chốt</h3><ul class="pl"><li><span class="q">Cần chốt</span> Số nhận diện hiển thị (#1, #2): sinh theo Truyện hay toàn kho.</li><li><span class="q">Cần chốt</span> Duyệt lại khi Chương đổi bản: chỉ đưa phần đổi, giữ lựa chọn cũ.</li><li><span class="q">Cần chốt</span> Hợp đồng ghi và xóa mệnh đề, lượt, đáp án.</li><li><span class="q">Cần chốt</span> Mức ≤ 2.000 ký tự của bảng mệnh đề đầy đủ, đo lại sau khi ghép.</li></ul><h3>Đã chốt theo đặc tả (rà 22/12)</h3><ul class="pl"><li><span class="q" style="background:var(--accentBg);color:var(--accent);border-color:transparent">Đã chốt</span> WIKI-05: chủ ghi là Wiki, Ý tưởng chỉ hiện kết quả qua hợp đồng đọc; mức Cơ bản, hiện khi Ý tưởng bật; v0 không hoàn tác lượt đưa vào Wiki từ hàng đợi duyệt · 09 bảng tính năng kết hợp, WIKI-05. Giữ lối «Thành hồ sơ Wiki…»; phiếu dựng do TL mở.</li><li><span class="q" style="background:var(--accentBg);color:var(--accent);border-color:transparent">Đã chốt</span> «Đã duyệt, chưa xác định» là trạng thái tri thức, lưu thưa: chỉ cặp được chọn hoặc cần rà mới có dòng; chưa duyệt là không có dòng; chỉ nhắc lại khi có bằng chứng mới. Giá trị mới ở rel_inference_marks.decision thêm bằng migration của M3 · 17 §6.9.</li></ul></section></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":9000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const TV = {"light": "--bg:#F3F5F2;--bg2:#E9EEE9;--surface:#FFFFFF;--paper:#FFFFFF;--desk:#EEF1EC;--ink:#20302A;--ink2:#3A4A42;--muted:#58655E;--line:rgba(32,48,42,.16);--line2:rgba(32,48,42,.09);--ctl:#77857D;--accent:#325F4B;--onaccent:#FFFFFF;--sel:#E3EAE4;--accentBg:#DCE8DF;--btn:#233D32;--onbtn:#FFFFFF;--rail:#233D32;--railInk:rgba(235,242,230,.82);--railHover:rgba(235,242,230,.1);--railOn:rgba(210,231,201,.22);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.09);--logoLine:rgba(255,255,255,.2);--warn:#8F5409;--warnBg:#FBF1DC;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:rgba(32,48,42,.14);--shadow:rgba(30,45,38,.12);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "giay": "--bg:#F4EFE3;--bg2:#EFE9DB;--surface:#FFFAEE;--paper:#FFFAEE;--desk:#F1EBDD;--ink:#2C332A;--ink2:#3D453A;--muted:#5C6558;--line:rgba(44,51,42,.16);--line2:rgba(44,51,42,.09);--ctl:#7A8274;--accent:#3C624F;--onaccent:#FFFFFF;--sel:#E6E2D0;--accentBg:#DCE6DD;--btn:#233D32;--onbtn:#FFFFFF;--rail:#233D32;--railInk:rgba(235,242,230,.82);--railHover:rgba(235,242,230,.1);--railOn:rgba(210,231,201,.22);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.09);--logoLine:rgba(255,255,255,.2);--warn:#8F5409;--warnBg:#F8EDD3;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:rgba(44,51,42,.16);--shadow:rgba(46,60,44,.1);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "nga": "--bg:#FAF8F0;--bg2:#F2F4EC;--surface:#FFFCF4;--paper:#FFFCF4;--desk:#F6F5EC;--ink:#26382C;--ink2:#3D4F43;--muted:#5F6F62;--line:rgba(50,74,57,.15);--line2:rgba(50,74,57,.09);--ctl:#7A887D;--accent:#3E6B56;--onaccent:#FFFFFF;--sel:#E9EEE5;--accentBg:#E0EBE2;--btn:#233D32;--onbtn:#FFFFFF;--rail:#233D32;--railInk:rgba(236,242,229,.8);--railHover:rgba(236,242,229,.1);--railOn:rgba(210,231,201,.2);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.09);--logoLine:rgba(255,255,255,.2);--warn:#8F5409;--warnBg:#F8EDD3;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:rgba(159,180,152,.45);--shadow:rgba(46,60,44,.085);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "dongco": "--bg:#EEF2E8;--bg2:#E4EEE3;--surface:#FCFAF4;--paper:#FCFAF4;--desk:#E9EFE4;--ink:#24312B;--ink2:#3A4A41;--muted:#56655C;--line:rgba(36,49,43,.15);--line2:rgba(36,49,43,.09);--ctl:#76857B;--accent:#3E6B56;--onaccent:#FFFFFF;--sel:#DAE8DD;--accentBg:#D3E5D8;--btn:#24312B;--onbtn:#FFFFFF;--rail:#F7F5EE;--railInk:#56655C;--railHover:rgba(36,49,43,.07);--railOn:#3E6B56;--railOnInk:#FFFFFF;--logoBg:#3E6B56;--logoLine:rgba(36,49,43,.15);--warn:#8F5409;--warnBg:#F8EDD3;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:#D9E0D3;--shadow:rgba(46,60,44,.09);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "dark": "--bg:#19231F;--bg2:#141C18;--surface:#232F28;--paper:#232F28;--desk:#1C2622;--ink:#E7EFE8;--ink2:#CBD6CE;--muted:#A9B8AD;--line:rgba(235,245,234,.16);--line2:rgba(235,245,234,.09);--ctl:#8C9C92;--accent:#ABD2B8;--onaccent:#12231C;--sel:#2D4034;--accentBg:#28402F;--btn:#ABD2B8;--onbtn:#12231C;--rail:#12231C;--railInk:rgba(231,239,232,.8);--railHover:rgba(231,239,232,.08);--railOn:rgba(171,210,184,.2);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.07);--logoLine:rgba(255,255,255,.18);--warn:#E8C27A;--warnBg:#3A3020;--err:#F09A8A;--errText:#F4B3A6;--errBg:#3A2420;--focus:#8DB8FF;--halo:#19231F;--pborder:rgba(235,245,234,.12);--shadow:rgba(0,0,0,.35);--hiCur:#B8913A;--hi:#5A4A22;--marginLine:rgba(240,154,138,.32)"};
+    const TH = [['light', 'Sáng'], ['giay', 'Giấy ấm'], ['nga', 'Ngà'], ['dongco', 'Đồng cỏ'], ['dark', 'Tối']];
+    const IC = {"ch": "M12 3 3 8l9 5 9-5-9-5ZM3 13l9 5 9-5", "book": "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11", "story": "M4 5h6v15H4zM10 5h5v15h-5zM15.5 6l4 1-3.4 13.4-4-1", "doc": "M7 3h7l5 5v13H7V3ZM14 3v5h5M10 13h6M10 17h6", "wiki": "M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM5 20a7 7 0 0 1 14 0", "ver": "M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 9a9 9 0 0 1-9 9", "tl": "M4 6h10M4 12h16M4 18h7M17 4v4M11 10v4M14 16v4", "scene": "M4 5h16v14H4zM4 9h16M8 5v4M12 5v4M16 5v4", "idea": "M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z", "img": "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9.5h.01", "tag": "M3 12V4h8l10 10-8 8L3 12ZM7.5 8h.01", "note": "M5 4h14v12l-4 4H5V4ZM15 20v-4h4M9 9h6M9 13h4", "more": "M6 12h.01M12 12h.01M18 12h.01", "pen": "m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4", "plus": "M12 5v14M5 12h14", "back": "M19 12H5M11 6l-6 6 6 6", "search": "M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z", "arch": "M3 5h18v4H3zM5 9v10h14V9M10 13h4", "restore": "M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4", "trash": "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3", "grip": "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01", "up": "M12 19V5M6 11l6-6 6 6", "down": "M12 5v14M6 13l6 6 6-6", "move": "M5 12h14M13 6l6 6-6 6", "filter": "M4 6h16M7 12h10M10 18h4", "grid": "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", "list": "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01", "upload": "M12 16V4M7 9l5-5 5 5M4 16v4h16v-4", "folder": "M3 6h6l2 2h10v11H3z", "x": "M6 6l12 12M18 6 6 18", "chev": "M9 6l6 6-6 6", "lock": "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3", "warn": "M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01", "export": "M12 4v12M7 11l5 5 5-5M4 20h16"};
+    const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+    const pre = (p, o) => { const r = {}; for (const k in o) r[p + k] = o[k]; return r; };
+    const mkT = (k) => (p) => this.setState({ [k]: Object.assign({}, (this.state || {})[k] || {}, p) });
+    const mkToast = (k) => (text, undo, arch) => {
+      clearTimeout(this['_t' + k]);
+      this['_t' + k] = setTimeout(() => { const s = Object.assign({}, (this.state || {})[k] || {}); s.toast = null; this.setState({ [k]: s }); }, 8000);
+      return { toast: { text, undo: undo || null, arch: !!arch } };
+    };
+    const toastVals = (s, T) => ({
+      hasToast: !!s.toast, toastText: s.toast ? s.toast.text : '', toastUndo: !!(s.toast && s.toast.undo), toastArch: !!(s.toast && s.toast.arch),
+      undo: () => { if (!s.toast || !s.toast.undo) return; const u = Object.assign({}, s.toast.undo); const b = u.back || 'Đã hoàn tác.'; delete u.back; T(Object.assign(u, { toast: { text: b } })); },
+    });
+    const mkdd = (S, Tn) => (key, list, cur, setFn, opts) => {
+      opts = opts || {};
+      const open = S.open === key;
+      const q = fold(S[key + 'Q'] || '');
+      const vis = list.filter((x) => !q || fold(x[1]).indexOf(q) >= 0);
+      const o = {};
+      o[key + 'Open'] = open ? 'true' : 'false';
+      o[key + 'IsOpen'] = open;
+      o[key + 'Dis'] = opts.dis ? 'true' : 'false';
+      o[key + 'Tog'] = () => { if (opts.dis) return; Tn({ open: open ? '' : key, [key + 'Q']: '' }); };
+      o[key + 'Close'] = () => Tn({ open: '' });
+      o[key + 'Q'] = (e) => Tn({ [key + 'Q']: e.target.value });
+      o[key + 'None'] = vis.length === 0;
+      o[key + 'Cur'] = (opts.pre || '') + (list.find((x) => x[0] === cur) || list[0])[1];
+      o[key + 'Items'] = vis.map((x) => ({ t: x[1], sub: x[2] || '', sel: x[0] === cur ? 'true' : 'false', go: () => Tn(Object.assign({ open: '' }, setFn(x[0]) || {})) }));
+      return o;
+    };
+    const segv = (list, cur, set) => list.map((x) => ({ t: x[1], sel: x[0] === cur ? 'true' : 'false', go: () => set(x[0]) }));
+    const groups = (src, op, T) => src.map((g) => { const k = g[1]; const o = !!op[k]; return { t: g[1], n: String(g[2].length), icD: IC[g[0]] || IC.doc, items: g[2], open: o ? 'true' : 'false', isOpen: o, tog: () => T({ gopen: Object.assign({}, op, { [k]: !o }) }) }; });
+
+    const S_w = (() => {
+      const s = st.w || {}; const T = mkT('w'); const toast = mkToast('w'); const dd = mkdd(s, T);
+      const stt = s.stt || 'ok', ro = stt === 'ro', many = stt === 'many';
+      const pick = s.pick || {};
+      const STEPS = [['attr', 'Thuộc tính thay đổi', '3 thẻ'], ['who', 'Nhận ra hồ sơ', '1 thẻ'], ['new', 'Tạo hồ sơ thiếu', '1 thẻ'], ['sec', 'Điều giấu và manh mối', '0 thẻ'], ['pair', 'Rà cặp đồng hiện', '2 cặp']];
+      const steps = stt === 'qoff' ? STEPS.filter((x) => x[0] !== 'pair') : STEPS;
+      const step = steps.find((x) => x[0] === s.stp) ? s.stp : 'attr';
+      const DATA = {
+        attr: [['a1', 'Ông Sáu · Đang ở', 'Cảnh 2 · Từ nhà ra bến'], ['a2', 'Hạnh · Đồ mang theo', 'Cảnh 2 · Lá thư gấp tư'], ['a3', 'Con đò · Tình trạng', 'Cảnh 3 · Buộc lại dây']],
+        who: [['w1', '«Alex» khớp hai hồ sơ', 'Cảnh 2 · chọn hồ sơ trước khi tính xuất hiện']], new: [['n1', 'Bà Tư · chưa có hồ sơ', 'Cảnh 3 · nhóm bếp bên kia bến']], sec: [],
+        pair: [['p1', 'Ông Sáu và Hạnh', 'Cảnh 2 · Bến Gió'], ['p2', 'Bà Tư và Hạnh', 'Cảnh 3 · Đến cầu']] };
+      const LEAD = { attr: 'Mỗi thay đổi một thẻ. Lệnh nằm trong ⋯; xem căn cứ ở hàng gọn.', who: 'Tên còn mơ hồ chưa tính là xuất hiện.', new: 'Tạo hồ sơ mở tab Wiki với tên và căn cứ.', sec: 'Không có điều giấu hay manh mối mới.', pair: 'Chỉ cặp mới hoặc có căn cứ đổi; hai hồ sơ cùng có mặt đã xác nhận trong một cảnh.' };
+      const STL = { ok: 'Nhận', edit: 'Sửa', skip: 'Bỏ qua', rel: 'Thêm quan hệ', unk: 'Chưa xác định', amb: 'Đã chọn hồ sơ' };
+      const setPick = (id, v) => { const n = Object.assign({}, pick); n[id] = v; T({ pick: n, cm: '' }); };
+      const actsFor = (id) => {
+        if (step === 'pair') return [['Thêm quan hệ…', () => setPick(id, 'rel')], ['Chưa xác định', () => setPick(id, 'unk')], ['Bỏ qua', () => setPick(id, 'skip')], ['Hoàn tác lựa chọn', () => setPick(id, '')]];
+        if (step === 'who') return [['Chọn hồ sơ…', () => T({ cm: '', dlg: 'pick', pq: '', sc: 'ch', psel: '' })], ['Bỏ qua', () => setPick(id, 'skip')]];
+        if (step === 'new') return [['Tạo hồ sơ…', () => T(Object.assign({ cm: '' }, toast('Mở tab Wiki › Bà Tư · focus ô tên, căn cứ ở Cảnh 3.')))], ['Bỏ qua', () => setPick(id, 'skip')]];
+        return [['Nhận', () => setPick(id, 'ok')], ['Sửa…', () => setPick(id, 'edit')], ['Bỏ qua', () => setPick(id, 'skip')], ['Xem căn cứ', () => T({ cm: '', dlg: 'read', rd: 'ev' })], ['Hoàn tác lựa chọn', () => setPick(id, '')]];
+      };
+      const list = DATA[step] || [];
+      const cards = list.map((c) => { const p = pick[c[0]] || ''; const o = s.cm === c[0]; return { t: c[1], sub: c[2], st: p || 'wait', stl: p ? STL[p] : (step === 'pair' ? 'Chưa chọn' : 'Chờ duyệt'), mlbl: 'Lệnh cho ' + c[1], open: o ? 'true' : 'false', isOpen: o, tog: () => { if (!ro) T({ cm: o ? '' : c[0] }); }, acts: actsFor(c[0]).map((a) => ({ t: a[0], go: a[1] })) }; });
+      const picked = Object.keys(pick).filter((k) => pick[k] && pick[k] !== 'skip').length;
+      const empty = stt === 'first' || s.written, load = stt === 'load';
+      // bộ chọn hồ sơ
+      const SC = [['scene', 'Cảnh này'], ['ch', 'Chương này'], ['story', 'Cả Truyện'], ['shared', 'Dùng chung']];
+      const sc = s.sc || 'ch';
+      const PROF = [['2', 'Alex', 'Nhân vật · Cảnh 2 · Bến Gió', 'scene', 'Người đưa thư ở Bến Gió. Gần nhất: Cảnh 2, Chương 12.'], ['1', 'Alex', 'Nhân vật · Cảnh 1 · Sân nhà', 'ch', 'Em họ của Hạnh. Gần nhất: Cảnh 1, Chương 12.'], ['7', 'Alexandre', 'Nhân vật · Quyển 1', 'story', 'Thương lái người Pháp ở chợ nổi. Gần nhất: Chương 4.'], ['3', 'Alex Trần', 'Nhân vật · Dùng chung', 'shared', 'Hồ sơ dùng chung của kho.']];
+      const order = ['scene', 'ch', 'story', 'shared'];
+      let rows = PROF.filter((p) => order.indexOf(p[3]) <= order.indexOf(sc));
+      if (many) for (let i = 0; i < 296 && order.indexOf(sc) >= 2; i++) rows.push([String(10 + i), 'Hồ sơ mẫu ' + (i + 1), 'Nhân vật · Mùa gió chướng', 'story', 'Hồ sơ tạm cho ca 300 hồ sơ.']);
+      const pq = (s.pq || '').trim();
+      if (pq) rows = rows.filter((p) => fold(p[1]).indexOf(fold(pq)) >= 0);
+      const psel = s.psel || '';
+      const cur = rows.find((p) => p[0] === psel);
+      const linked = s.alex || '';
+      const POP = { sau: ['Ông Sáu · Nhân vật · đã xác nhận', [['Mở ở Tài liệu', '', () => T({ pop: '', dlg: 'read', rd: 'doc' })], ['Mở đầy đủ', '', () => T({ pop: '', dlg: 'read', rd: 'full' })], ['Đổi đích…', 'Ctrl+K', () => T({ pop: '', dlg: 'pick', pq: '', sc: 'ch', psel: '' })], ['Bỏ gán, giữ chữ', '', () => T(Object.assign({ pop: '' }, toast('Đã bỏ liên kết. Chữ “Ông Sáu” vẫn ở trong bản văn.', {})))]]],
+        tu: ['Bà Tư · ứng viên, chưa có hồ sơ', [['Tạo hồ sơ “Bà Tư”', '', () => T(Object.assign({ pop: '' }, toast('Mở tab Wiki › Bà Tư · focus ô tên, căn cứ tại chữ chọn.')))], ['Gợi ý Wiki', '', () => T({ pop: '', dlg: 'read', rd: 'sug' })], ['Liên kết', 'Ctrl+K', () => T({ pop: '', dlg: 'pick', pq: '', sc: 'ch', psel: '' })]]] };
+      const RD = { ev: ['Duyệt Wiki › căn cứ', 'Ông Sáu · Đang ở', 'Cầu Bến Gió · Cảnh 2 · đoạn 3–8: «…ông Sáu từ nhà ra bến từ lúc trời chưa sáng…»'], doc: ['Soạn thảo › khung Tài liệu', 'Ông Sáu', 'Đọc hồ sơ tại mốc con trỏ (Chương 12), có khóa giữ mốc. Đóng khung trả focus về neo.'], full: ['Thư viện › Wiki › Ông Sáu', 'Chi tiết Wiki', 'Mở trang hồ sơ đầy đủ; Quay lại về đúng neo trong Chương 12.'], sug: ['Gợi ý Wiki · A6', 'Bà Tư', 'Gợi ý mở ở đoạn đang xét: tạo hồ sơ Nhân vật «Bà Tư», căn cứ Cảnh 3. Bỏ qua, Để sau như mọi gợi ý.'] };
+      const STT = [['ok', 'Thường', ''], ['first', 'Chưa có thay đổi', 'Lần đầu'], ['load', 'Đang tải', ''], ['ro', 'Kho chỉ đọc', 'vault.read_only'], ['qoff', 'Quan hệ tắt', 'ẩn bước rà cặp'], ['many', '300 hồ sơ', 'trong bộ chọn']];
+      const R = s.rd;
+      return Object.assign({
+        isRo: ro, roS: ro ? 'true' : 'false', qOff: stt === 'qoff', wikiCnt: many ? 300 : 46,
+        alexCls: linked ? 'ok' : 'amb', alexLbl: linked ? 'Alex #' + linked + ' · đã xác nhận' : 'Alex · tên khớp hai hồ sơ, chưa xác nhận',
+        pkAlex: () => T({ pop: '', dlg: 'pick', pq: '', sc: 'ch', psel: '' }), pkSau: () => T({ pop: 'sau' }), pkTu: () => T({ pop: 'tu' }),
+        popOn: !!s.pop, popClose: () => T({ pop: '' }), popPos: s.pop === 'tu' ? 'top:150px' : 'top:46px',
+        popHead: s.pop ? POP[s.pop][0] : '', popItems: s.pop ? POP[s.pop][1].map((m) => ({ t: m[0], k: m[1], go: m[2] })) : [],
+        isEmpty: empty && !load, isLoad: load, hasCards: !empty && !load, stepLead: LEAD[step], cards, cClose: () => T({ cm: '' }),
+        pickedTxt: picked ? picked + ' lựa chọn sẽ được ghi.' : 'Chưa có thay đổi đã chọn để ghi.',
+        writeDis: (!picked || ro) ? 'true' : 'false',
+        write: () => { if (!picked || ro) return; T(Object.assign({ written: true, pick: {} }, toast('Đã ghi lượt duyệt vào Wiki (' + picked + ' lựa chọn).', { written: false, pick }))); },
+        dPick: s.dlg === 'pick', dRead: s.dlg === 'read' && !!R, rdCrumb: R ? RD[R][0] : '', rdTitle: R ? RD[R][1] : '', rdBody: R ? RD[R][2] : '',
+        pq: s.pq || '', onPq: (e) => T({ pq: e.target.value }),
+        pCnt: rows.length + ' hồ sơ' + (rows.length > 4 ? ' · cuộn để xem thêm' : ''), pNone: rows.length === 0, scAll: () => T({ sc: 'story', pq: '' }),
+        pRows: rows.slice(0, 60).map((p) => ({ n: p[1], id: p[0], sub: p[2], sel: p[0] === psel ? 'true' : 'false', go: () => T({ psel: p[0] }) })),
+        pPrev: cur ? cur[1] + ' #' + cur[0] + ' · ' + cur[4] : 'Chọn một hàng để xem loại và cảnh gần nhất.',
+        pDis: cur ? 'false' : 'true',
+        pGo: () => { if (!cur) return; const n = Object.assign({}, pick); n.w1 = 'amb'; T(Object.assign({ dlg: '', alex: cur[0], pick: n }, toast('Đã gắn «Alex» với Alex #' + cur[0] + '. Xuất hiện của #' + cur[0] + ': 1.', { alex: '', pick }))); },
+        pNot: () => T(Object.assign({ dlg: '' }, toast('Giữ nguyên chữ «Alex», chưa gắn hồ sơ.'))),
+        pNew: () => T(Object.assign({ dlg: '' }, toast('Mở tab Wiki › hồ sơ mới «Alex» · focus ô tên, căn cứ ở Cảnh 2.'))),
+        dlgClose: () => T({ dlg: '' }),
+      }, toastVals(s, T), { toArch: () => {} }, dd('stt', STT, stt, (v) => ({ stt: v, dlg: '', written: false, pick: {}, pop: '' })), dd('stp', steps, step, (v) => ({ stp: v, cm: '' })), dd('sc', SC, sc, (v) => ({ sc: v, psel: '' })));
+    })();
+    // ================= Mục 2 · rà cặp đồng hiện =================
+    const S_r = (() => {
+      const s = st.r || {}; const T = mkT('r'); const toast = mkToast('r');
+      const mode = s.mode || 'ok';
+      const P = [
+        { id: 'hanh', t: 'Ông Sáu và Hạnh', sub: 'Cầu Bến Gió · Cảnh 2 · cùng có mặt khi con đò cập bến', ev: 'Cảnh 2 · đoạn 3–6: «…Hạnh đứng ở đầu cầu… ông Sáu chống sào cho con đò lùi khỏi bến.»' },
+        { id: 'nam', t: 'Ông Sáu và Chị Năm', sub: 'Cầu Bến Gió · Cảnh 3 · Đến cầu', ev: 'Cảnh 3 · đoạn 2: «Chị Năm gánh hàng xuống bến, ông Sáu đỡ một bên quang gánh.»' },
+        { id: 'lan', t: 'Ông Sáu và Lan', sub: 'Ngọn đèn dầu · Cảnh 1 · đã đánh dấu chưa xác định 18/12', ev: 'Ngọn đèn dầu · Cảnh 1: hai người cùng ở chợ, không nói với nhau.', newEv: 'Cầu Bến Gió · Cảnh 3 · Đến cầu: Lan hỏi ông Sáu về con nước.' },
+      ];
+      const pickInit = { lan: 'unk' };
+      const pick = s.pick || pickInit;
+      const showUnk = !!s.showUnk;
+      const STL = { '': 'Chưa duyệt', rel: 'Đã thêm quan hệ', unk: 'Đã duyệt, chưa xác định', skip: 'Bỏ qua lần này' };
+      const setP = (id, v, msg) => { const before = pick; T(Object.assign({ pick: Object.assign({}, pick, { [id]: v }), cm: '' }, msg ? toast(msg, { pick: before, back: 'Đã hoàn tác lựa chọn cho cặp.' }) : {})); };
+      const vis = P.filter((p) => { const v = pick[p.id] || ''; if (mode === 'newev' && p.id === 'lan') return true; return v !== 'unk' || showUnk; });
+      const unkN = P.filter((p) => pick[p.id] === 'unk').length;
+      const ev = P.find((p) => p.id === s.ev);
+      return Object.assign({
+        qOff: mode === 'off', qOn: mode !== 'off',
+        cnt: vis.length + ' cặp cần rà · Chương 12',
+        showUnk: showUnk ? 'true' : 'false', togUnk: () => T({ showUnk: !showUnk }), unkTxt: showUnk ? 'Bật' : 'Tắt',
+        pairs: vis.map((p) => {
+          const v = pick[p.id] || ''; const o = s.cm === p.id; const isNew = mode === 'newev' && p.id === 'lan';
+          const acts = [['Thêm quan hệ…', () => setP(p.id, 'rel', 'Đã thêm quan hệ cho ' + p.t + ' (form quan hệ điền sẵn hai hồ sơ).')], ['Đánh dấu chưa xác định', () => setP(p.id, 'unk', 'Đã đánh dấu ' + p.t + ' là chưa xác định.')], ['Bỏ qua', () => setP(p.id, 'skip')]];
+          if (v) acts.push(['Hoàn tác lựa chọn', () => setP(p.id, '')]);
+          return { t: p.t, sub: isNew ? p.sub.replace(/ · đã đánh dấu.*/, '') : p.sub, st: isNew ? '' : (v || 'wait'), stl: isNew ? 'Cần rà lại' : STL[v], isNew, newTxt: 'Có căn cứ mới · Cảnh 3 · Đến cầu',
+            mlbl: 'Lệnh cho cặp ' + p.t, open: o ? 'true' : 'false', isOpen: o, tog: () => T({ cm: o ? '' : p.id }), close: () => T({ cm: '' }),
+            ev: () => T({ ev: p.id }), acts: acts.map((a) => ({ t: a[0], go: a[1] })) };
+        }),
+        allDone: vis.length > 0 && vis.every((p) => pick[p.id] && !(mode === 'newev' && p.id === 'lan')),
+        dEv: !!ev, evT: ev ? ev.t : '', evB: ev ? (mode === 'newev' && ev.newEv ? ev.ev + ' Căn cứ mới: ' + ev.newEv : ev.ev) : '', dlgClose: () => T({ ev: null }),
+        modes: segv([['ok', 'Thường'], ['newev', 'Có căn cứ mới'], ['off', 'Quan hệ tắt']], mode, (v) => T({ mode: v, cm: '', toast: null })),
+      }, toastVals(s, T), { toArch: () => {} });
+    })();
+
+    // ================= Mục 3 · soạn hồ sơ =================
+    const S_h = (() => {
+      const s = st.h || {}; const T = mkT('h'); const toast = mkToast('h'); const dd = mkdd(s, T);
+      const view = s.view || 'prof';
+      const MK = ['Chương 7', 'Chương 10', 'Chương 12', 'Chương 15'];
+      const mki = s.mki === undefined ? 2 : s.mki;
+      const sec = s.sec || 'here';      // here | split | drop
+      const fh = !!s.fh;
+      const SO = [['label', 'Theo nhãn mục'], ['group', 'Theo nhóm khi đọc'], ['recent', 'Sửa gần nhất'], ['manual', 'Tự xếp']];
+      const KIND = [['person', 'Nhân vật'], ['thing', 'Đồ vật'], ['skill', 'Kỹ năng'], ['concept', 'Khái niệm']];
+      const sk = s.sk || 'skill';
+      const nName = s.nName !== undefined ? s.nName : 'Ông Sáu';
+      const isDup = fold(nName.trim()) === fold('Ông Sáu');
+      const snap = (back) => ({ sec, fh, back });
+      return Object.assign({
+        h3: view === 'prof' ? 'Hồ sơ «Con đò của ông Sáu»' : 'Hồ sơ mới',
+        winTitle: view === 'prof' ? 'Thư viện · Wiki · Con đò của ông Sáu — Lilikan' : 'Thư viện · Wiki · Hồ sơ mới — Lilikan',
+        views: segv([['prof', 'Hồ sơ «Con đò của ông Sáu»'], ['new', 'Hồ sơ mới']], view, (v) => T({ view: v, m: false, f: false, opt: false })),
+        vProf: view === 'prof', vNew: view === 'new', pName: 'Con đò của ông Sáu',
+        other: () => T(Object.assign({ m: false, f: false }, toast('Bản thử này chạy Tùy chọn, ⋯ mục, ⋯ trường và tên trùng.'))),
+        mk: MK[mki], mkPrev: () => T({ mki: Math.max(0, mki - 1) }), mkNext: () => T({ mki: Math.min(MK.length - 1, mki + 1) }),
+        optOpen: s.opt ? 'true' : 'false', optIsOpen: !!s.opt, optTog: () => T({ opt: !s.opt }),
+        lays: segv([['one', 'Một cột'], ['two', 'Hai cột']], s.lay || 'one', (v) => T({ lay: v })), lay: s.lay || 'one',
+        dens: segv([['short', 'Gọn'], ['full', 'Đủ']], s.den || 'short', (v) => T({ den: v })),
+        qOpen: s.q ? 'true' : 'false', qIsOpen: !!s.q, qCaret: s.q ? '▾' : '▸', qTog: () => T({ q: !s.q }),
+        secHere: sec === 'here', secSplit: sec === 'split', secDrop: sec === 'drop', splitKind: (KIND.find((x) => x[0] === (s.skDone || sk)) || KIND[2])[1],
+        mOpen: s.m ? 'true' : 'false', mIsOpen: !!s.m, mTog: () => T({ m: !s.m, f: false }), mClose: () => T({ m: false }),
+        splitOpen: () => T({ m: false, dlg: 'split', sk: 'skill' }), dSplit: s.dlg === 'split',
+        splitGo: () => T(Object.assign({ dlg: null, sec: 'split', skDone: sk }, toast('Đã tách thành hồ sơ «Chèo đò ngược con nước». Mục nguồn thành trích dẫn.', snap('Đã hoàn tác. Mục trở lại hồ sơ.')))),
+        quoteOther: () => T(Object.assign({ m: false }, toast('Mở bộ chọn hồ sơ để chọn mục cần trích dẫn.'))),
+        dropSec: () => T(Object.assign({ m: false, sec: 'drop' }, toast('Đã bỏ mục «Đặc tính và công dụng». Nội dung vẫn giữ.', snap('Đã hoàn tác. Mục hiện lại.')))), undropSec: () => T({ sec: 'here' }),
+        fHere: !fh, fHidden: fh, fOpen: s.f ? 'true' : 'false', fIsOpen: !!s.f, fTog: () => T({ f: !s.f, m: false }), fClose: () => T({ f: false }),
+        hideF: () => T(Object.assign({ f: false, fh: true }, toast('Đã ẩn trường «Neo đậu». Giá trị, kiểu và mã vẫn giữ.', snap('Đã hoàn tác. Trường hiện lại.')))), showF: () => T({ fh: false }),
+        nName, onName: (e) => T({ nName: e.target.value }), dup: isDup, noDup: !isDup, dupName: 'Ông Sáu',
+        dupOpen: () => T(Object.assign({ view: 'prof' }, toast('Mở hồ sơ «Ông Sáu». Hồ sơ mới chưa được tạo.'))),
+        dupAlias: () => T(Object.assign({ nName: '' }, toast('Đã thêm «' + nName.trim() + '» làm bí danh của hồ sơ «Ông Sáu».'))),
+        dupNew: () => T(Object.assign({ nName: '' }, toast('Đã tạo hồ sơ mới «Ông Sáu» #2. Hai hồ sơ cùng tên được phân biệt bằng số.'))),
+        createDis: nName.trim() ? 'false' : 'true', create: () => { if (!nName.trim()) return; T(Object.assign({ nName: '' }, toast('Đã tạo hồ sơ «' + nName.trim() + '».'))); },
+        dlgClose: () => T({ dlg: null, open: '' }),
+      }, toastVals(s, T), { toArch: () => {} },
+      dd('so', SO, s.so || 'label', (v) => ({ so: v })), dd('sk', KIND, sk, (v) => ({ sk: v })), dd('kind', KIND, s.kind || 'person', (v) => ({ kind: v })));
+    })();
+
+    const S_m = (() => {
+      const s = st.m || {}; const T = mkT('m'); const toast = mkToast('m'); const dd = mkdd(s, T);
+      const stt = s.stt || 'ok', ro = stt === 'ro';
+      const SYM = { y: '✓', h: '½', n: '✗', u: '?' };
+      const P0 = [
+        { id: 'p1', q: 'Ai làm vỡ chậu cây?', open: true, warn: true, who: ['Dũng', 'Ông lão', 'Mẹ Dũng'], cols: ['20.3', '20.4', '20.6'],
+          m: { 'Dũng': ['y', 'y', 'y', 'Anh thợ'], 'Ông lão': ['u', 'n', 'n', 'Dũng'], 'Mẹ Dũng': ['u', 'u', 'h', 'Không phải Dũng'] },
+          note: { 'Dũng': 'Biết đáp án. Dũng có mặt khi anh thợ làm rơi cây sắt và chậu vỡ.', 'Ông lão': 'Tin sai. Ông lão không chứng kiến, tin lời anh thợ ở lượt 20.4.', 'Mẹ Dũng': 'Biết một phần. Mẹ tin Dũng không làm vỡ sau khi nghe Dũng nói ở 20.6.' },
+          hist: { 'Dũng': ['20.3 · Thấy anh thợ làm vỡ chậu.', '20.6 · Nói với mẹ: «Không phải con.»'], 'Ông lão': ['20.3 · Chưa rõ ai làm vỡ.', '20.4 · Tin Dũng làm vỡ vì nghe anh thợ nói.'], 'Mẹ Dũng': ['20.4 · Chưa rõ ai làm vỡ.', '20.6 · Tin Dũng không làm vỡ.'] } },
+        { id: 'p2', q: 'Ai gửi lá thư gấp tư?', open: true, warn: false, who: ['Hạnh', 'Ông Sáu', 'Lan'], cols: ['3.2', '11.1', '12.4'],
+          m: { 'Hạnh': ['u', 'h', 'h', 'Cha Hạnh?'], 'Ông Sáu': ['y', 'y', 'y', 'Cha Hạnh'], 'Lan': ['u', 'u', 'n', 'Ông Sáu'] },
+          note: { 'Hạnh': 'Biết một phần. Nhận ra nét chữ nghiêng của cha.', 'Ông Sáu': 'Biết đáp án. Giữ lá thư suốt mười năm.', 'Lan': 'Tin sai. Nghĩ ông Sáu tự viết.' }, hist: { 'Hạnh': ['11.1 · Nhận ra nét chữ.'], 'Ông Sáu': ['3.2 · Cất lá thư.'], 'Lan': ['12.4 · Đoán là ông Sáu.'] } },
+        { id: 'p3', q: 'Cây cầu sập vì đâu?', open: false, warn: false, who: ['Hạnh', 'Dũng'], cols: ['8.1', '9.3', '10.2'],
+          m: { 'Hạnh': ['u', 'h', 'y', 'Nước lớn'], 'Dũng': ['u', 'u', 'y', 'Nước lớn'] }, note: { 'Hạnh': 'Đã đóng ở 10.2.', 'Dũng': 'Đã đóng ở 10.2.' }, hist: { 'Hạnh': ['10.2 · Biết đáp án.'], 'Dũng': ['10.2 · Biết đáp án.'] } }];
+      const extra = s.extra || [];
+      const PS = P0.concat(extra);
+      const fa = s.fa || 'all', fb = s.fb || 'any';
+      const list = PS.filter((p) => (fa === 'all' || (fa === 'open') === p.open) && (fb === 'any' || p.who.indexOf(fb) >= 0));
+      const sel = PS.find((p) => p.id === (s.sel || 'p1')) || PS[0];
+      const person = sel.who.indexOf(s.per) >= 0 ? s.per : sel.who[0];
+      const hotCol = s.hot && sel.id === 'p1' ? 1 : -1;
+      const turns = [['Ai làm vỡ chậu cây?', '20.3', 'Dũng', 'Mẹ Dũng', 'Anh thợ'], ['Ai làm vỡ chậu cây?', '20.4', s.ew || 'Anh thợ', s.et || 'Ông lão', 'Dũng'], ['Ai làm vỡ chậu cây?', '20.6', 'Dũng', 'Mẹ Dũng', 'Không phải Dũng'], ['Ai gửi lá thư gấp tư?', '11.1', 'Hạnh', 'Lan', 'Cha Hạnh?']];
+      const ED = s.ed;
+      const PEOPLE = [['Anh thợ', 'Anh thợ', 'có mặt ở cảnh'], ['Ông lão', 'Ông lão', 'có mặt ở cảnh'], ['Lan', 'Lan', 'có mặt ở cảnh'], ['Dũng', 'Dũng', 'toàn Truyện'], ['Mẹ Dũng', 'Mẹ Dũng', 'toàn Truyện'], ['Hạnh', 'Hạnh', 'toàn Truyện'], ['Ông Sáu', 'Ông Sáu', 'toàn Truyện'], ['Minh', 'Minh', 'toàn Truyện']];
+      const STT = [['ok', 'Thường', ''], ['ro', 'Kho chỉ đọc', 'vault.read_only']];
+      return Object.assign({
+        roS: ro ? 'true' : 'false', isTab: !s.full, isFull: !!s.full, fromWarn: !!s.fromWarn, propN: String(PS.length),
+        toFull: () => T({ full: true, fromWarn: false }), toTab: () => T({ full: false, hot: s.fromWarn ? true : s.hot }),
+        goWarn: () => T({ full: true, fromWarn: true }),
+        fOn: fa !== 'all' || fb !== 'any', fClear: () => T({ fa: 'all', fb: 'any' }), fCnt: list.length + ' / ' + PS.length + ' mệnh đề',
+        props: list.map((p) => ({ q: p.q, sub: (p.open ? 'Đang mở' : 'Đã đóng') + ' · ' + p.who.length + ' người · ' + p.cols.length + ' lượt', warn: p.warn, sel: p.id === sel.id ? 'true' : 'false', go: () => T({ sel: p.id, per: null, hot: false }) })),
+        noProp: list.length === 0, hasSel: list.length > 0, selQ: sel.q, selWarn: sel.warn,
+        cols: sel.cols.map((c, i) => ({ t: c, cls: 'c' + (i === hotCol ? ' hot' : '') })).concat([{ t: 'Tại mốc', cls: 'now' }]),
+        ppl: sel.who.map((w) => ({ n: w, sel: w === person ? 'true' : 'false', go: () => T({ per: w }), cells: sel.m[w].slice(0, 3).map((x, i) => ({ t: SYM[x], cls: 'c' + (i === hotCol ? ' hot' : ''), tip: sel.note[w] })).concat([{ t: sel.m[w][3], cls: 'now', tip: sel.note[w] }]) })),
+        hTitle: 'Lịch sử · ' + person, hNote: sel.note[person], hItems: (sel.hist[person] || []).map((t) => ({ t })),
+        turns: turns.map((t, i) => ({ q: t[0], c: t[1], who: t[2], to: t[3], ans: t[4], hot: s.fromWarn && i === 1 ? 'true' : 'false', eLbl: 'Sửa lượt ' + t[1], edit: () => { if (!ro) T({ ed: { i, q: t[0], c: t[1] }, ew: t[2], et: t[3] }); } })),
+        dEdit: !!ED, eQ: ED ? ED.q : '', eC: ED ? ED.c : '', eSave: () => T(Object.assign({ ed: null }, toast('Đã lưu lượt ' + ED.c + '.', null))),
+        dAdd: !!s.add, addQ: s.addQ || '', onAddQ: (e) => T({ addQ: e.target.value }), addOpen: () => { if (!ro) T({ add: true, addQ: '' }); }, addDis: (s.addQ || '').trim() ? 'false' : 'true',
+        addGo: () => { const q = (s.addQ || '').trim(); if (!q) return; const id = 'x' + (extra.length + 1); const s0 = { extra: extra.slice(), sel: s.sel || 'p1' };
+          T(Object.assign({ add: false, extra: extra.concat([{ id, q, open: true, warn: false, who: [s.ag || 'Hạnh'], cols: ['—', '—', '—'], m: { [s.ag || 'Hạnh']: ['u', 'u', 'u', '—'] }, note: { [s.ag || 'Hạnh']: 'Chưa có lượt nào.' }, hist: {} }]), sel: id, per: null }, toast('Đã thêm mệnh đề «' + q + '».', s0))); },
+        dlgClose: () => T({ add: false, ed: null, open: '' }),
+      }, toastVals(s, T), { toArch: () => {} }, { modes: segv([['ok', 'Thường'], ['ro', 'Kho chỉ đọc']], stt, (v) => T({ stt: v, add: false, ed: null })) },
+        dd('fa', [['all', 'mọi mệnh đề'], ['open', 'mệnh đề đang mở'], ['closed', 'mệnh đề đã đóng']], fa, (v) => ({ fa: v })),
+        dd('fb', [['any', 'không xét người'], ['Dũng', 'có Dũng tham gia'], ['Hạnh', 'có Hạnh tham gia'], ['Lan', 'có Lan tham gia']], fb, (v) => ({ fb: v })),
+        dd('ag', PEOPLE, s.ag || 'Hạnh', (v) => ({ ag: v })), dd('ew', PEOPLE, s.ew || 'Anh thợ', (v) => ({ ew: v })), dd('et', PEOPLE, s.et || 'Ông lão', (v) => ({ et: v })));
+    })();
+
+    const th = st.th || 'light';
+    const G = mkdd(st, (p) => this.setState(p));
+    return Object.assign({ themeVars: TV[th], reset: () => this.setState({ w: {}, r: {}, h: {}, m: {}, open: '' }) },
+      G('th', TH, th, (v) => ({ th: v })), pre('w_', S_w), pre('r_', S_r), pre('h_', S_h), pre('m_', S_m));
+  }
+}
+
+</script>
+</body>
+</html>

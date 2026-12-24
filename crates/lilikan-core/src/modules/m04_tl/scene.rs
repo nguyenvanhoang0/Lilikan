@@ -58,7 +58,7 @@ struct SceneRow {
 
 /// Tạo đối tượng và cảnh dự kiến cùng giao dịch, dùng lại ID khi gửi lại.
 /// Trả `input.invalid` nếu Quyển, loại hoặc vị trí sai phạm vi, `notfound.object`
-/// khi thiếu Timeline, `conflict.state` khi `tl.lin` tắt ở nhóm đích hoặc hết khe chèn.
+/// khi thiếu Timeline, `module.off` khi `tl.lin` tắt ở nhóm đích và `conflict.state` khi hết khe chèn.
 pub fn create_scene(
     vault: &Vault,
     key: TimelineKey,
@@ -79,8 +79,8 @@ pub fn create_scene(
 }
 
 /// Tạo cảnh theo ngữ cảnh Truyện, có thể khởi tạo Timeline cùng giao dịch.
-/// Xét `tl.lin` tại vị trí đích. Trả `conflict.state` khi tính năng tắt
-/// hoặc vị trí hết khe chèn, `input.invalid` khi đích hay loại cảnh sai phạm vi.
+/// Xét `tl.lin` tại vị trí đích. Trả `module.off` khi tính năng tắt
+/// và `conflict.state` khi vị trí hết khe chèn, `input.invalid` khi đích hay loại cảnh sai phạm vi.
 pub fn create_story_scene(
     vault: &Vault,
     context_id: ContextId,
@@ -210,7 +210,7 @@ pub(super) fn split_scene(
 }
 
 /// Sửa nội dung cảnh dự kiến đang hoạt động. Trả `notfound.*` khi cảnh không
-/// sửa được, `input.invalid` nếu loại sai phạm vi, `conflict.state` khi tính năng
+/// sửa được, `input.invalid` nếu loại sai phạm vi, `module.off` khi tính năng
 /// tắt tại nhóm hiện hành của cảnh.
 pub fn update_scene(
     vault: &Vault,
@@ -241,8 +241,8 @@ pub fn update_scene(
 
 /// Dời cảnh trong hoặc giữa các nhóm, chỉ đổi vị trí và khóa của chính cảnh đó.
 /// Trả `input.invalid` nếu Quyển hoặc cảnh đích sai nhóm, `notfound.*` khi cảnh
-/// không sửa được, `conflict.state` khi tính năng tắt ở nơi đi hoặc nơi đến,
-/// hoặc khi vị trí hết khe chèn.
+/// không sửa được, `module.off` khi tính năng tắt ở nơi đi hoặc nơi đến,
+/// và `conflict.state` khi vị trí hết khe chèn.
 pub fn move_scene(
     vault: &Vault,
     context_id: ContextId,
@@ -287,7 +287,7 @@ pub fn move_scene(
 }
 
 /// Lưu trữ cảnh qua N1, giữ vị trí và thành viên Arc để khôi phục.
-/// Trả `notfound.*` cho cảnh thiếu/đã lưu trữ và `conflict.state` khi tính năng
+/// Trả `notfound.*` cho cảnh thiếu/đã lưu trữ và `module.off` khi tính năng
 /// tắt tại nhóm hiện hành.
 pub fn archive_scene(
     vault: &Vault,
@@ -314,7 +314,7 @@ pub fn archive_scene(
 }
 
 /// Khôi phục chính lượt lưu trữ của cảnh qua N1. Trả `notfound.object` khi
-/// thiếu cảnh, `conflict.state` khi cảnh không thuộc lượt đó hoặc tính năng tắt
+/// thiếu cảnh, `conflict.state` khi cảnh không thuộc lượt đó và `module.off` khi tính năng tắt
 /// tại vị trí đã lưu.
 pub fn restore_scene(
     vault: &Vault,

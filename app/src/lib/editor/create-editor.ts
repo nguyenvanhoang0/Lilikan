@@ -22,6 +22,8 @@ import {
   type HeadingLevel,
   type SceneBreakBackspace,
 } from "./extensions";
+import { createFinder, type Finder } from "./find-replace";
+import { INVALID_TEXT } from "./text-guard";
 
 // Cây nội dung theo content-schema.json (khung: noi_dung.schema.json).
 export type DocContent = JSONContent;
@@ -44,6 +46,8 @@ export interface EditorOptions {
 
 export interface DocEditor {
   readonly editor: Editor;
+  // Tìm và thay trong Doc này (P-B74).
+  readonly find: Finder;
   getContent(): DocContent;
   // Nạp lại nội dung thay toàn bộ Doc; không đi vào lịch sử hoàn tác. Giữ `attrs.id` có sẵn.
   setContent(content: DocContent): void;
@@ -61,9 +65,6 @@ export interface DocEditor {
   setSceneBreakBackspace(value: SceneBreakBackspace): void;
   destroy(): void;
 }
-
-// 17 §6.8: tab và xuống dòng hợp lệ; surrogate lẻ hoặc ký tự điều khiển khác làm hỏng cả lượt dán.
-const INVALID_CLIPBOARD_TEXT = /(?![\t\n\r])[\p{Cc}\p{Cs}]/u;
 
 // Dán thuần (Ctrl+Shift+V) và dán chỉ có chữ thuần: mỗi dòng là một đoạn, dòng rỗng là đoạn rỗng.
 // Ngược với bộ chép chữ thuần của editor (blockSeparator "\n"), nên đoạn trống được giữ (ED-03).
@@ -135,7 +136,7 @@ export function createDocEditor(options: EditorOptions): DocEditor {
   let pendingPaste: Promise<string | null> | null = null;
   const checkClipboardSource = (text: string, html: boolean) => {
     // Bộ đọc HTML có thể bỏ ký tự lỗi, như NUL, trước khi dựng cây.
-    clipboardSource = { html, invalid: INVALID_CLIPBOARD_TEXT.test(text) };
+    clipboardSource = { html, invalid: INVALID_TEXT.test(text) };
     return text;
   };
   const report = () => {
@@ -185,8 +186,7 @@ export function createDocEditor(options: EditorOptions): DocEditor {
         clipboardSource = { html: false, invalid: false };
         // Mã thực thể HTML cũng có thể tạo ký tự lỗi sau khi giải mã.
         slice.content.descendants((node) => {
-          if (node.text && INVALID_CLIPBOARD_TEXT.test(node.text))
-            invalid = true;
+          if (node.text && INVALID_TEXT.test(node.text)) invalid = true;
           return !invalid;
         });
         return invalid || slice.size === 0;
@@ -288,6 +288,7 @@ export function createDocEditor(options: EditorOptions): DocEditor {
 
   return {
     editor,
+    find: createFinder(editor),
     getContent: () => editor.getJSON(),
     setContent: (content) => {
       reloading = true;

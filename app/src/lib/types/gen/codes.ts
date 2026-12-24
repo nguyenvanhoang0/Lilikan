@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 f343d9fec4f851ad7cdc3c13f3988b5d23a707917eb5a13ee0f47ee89c663576
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 f3b9ca16482582f1497198098ddfa142a81ebbf789fc7dd53dde53e74b423ef0
+// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 4571939c80520ed3f520c178187be2a52994097a5628924dcaac9a531e8c2b74
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 4ad2e414a0091742cbea7e483395cc8cfb86bbe12b35581e97548724aa90315f
 
 export const KIND = {
   "asset": "asset",
@@ -79,6 +79,7 @@ export const EVENT_KIND = {
   "cal.time_changed": "cal.time_changed",
   "doc.created": "doc.created",
   "doc.main_changed": "doc.main_changed",
+  "doc.renamed": "doc.renamed",
   "doc.saved": "doc.saved",
   "idea.changed": "idea.changed",
   "import.completed": "import.completed",
@@ -88,6 +89,8 @@ export const EVENT_KIND = {
   "scope.level_changed": "scope.level_changed",
   "structure.created": "structure.created",
   "structure.moved": "structure.moved",
+  "structure.updated": "structure.updated",
+  "tl.anchor_lost": "tl.anchor_lost",
   "tl.order_changed": "tl.order_changed",
   "tl.scene_changed": "tl.scene_changed",
   "version.created": "version.created",

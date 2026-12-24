@@ -1,14 +1,22 @@
 //! M10 · Đối chiếu bản dịch. Lưu quan hệ nguồn theo mốc bất biến của N4.
 
+mod codec;
 mod comparison;
+mod context;
 mod source;
+mod terms;
 mod types;
 
+pub use codec::{TR_CODEC_NAME, TrPackageCodec};
 pub use comparison::list_sources;
+pub use context::{
+    Choice, Item, Preview, Selection, Suggestions, export, open_export, preview, suggestions,
+};
 pub use source::set_source;
+pub use terms::{Term, TermInput, review_term, save_term, terms};
 pub use types::{
     ActiveSource, ExternalSource, SetSourceReq, SourceReference, SourceStatus, SourceVersion,
-    VersionSource,
+    TrSourceListReq, TrSourceListRes, TrSourceSetReq, TrSourceSetRes, VersionSource,
 };
 
 use rusqlite::{Connection, OptionalExtension, params};

@@ -363,7 +363,7 @@ Tỷ lệ thành phần văn bản và độ phủ từ nhãn đã gán thuộc 
 
 ### 2. Khung phụ, bố cục và quyền sửa
 
-**ST-01 · Bố cục.** Lần đầu mở Soạn thảo dùng một khung. Đối chiếu mở hai khung sau khi chọn bản đối chiếu. Khung thứ ba mở theo nhu cầu. Có thể chỉnh tỷ lệ hoặc dùng tab và thu gọn trên màn hình hẹp. Bố cục hai trang giấy nằm trong một khung và giữ nguyên cấu trúc đoạn.
+**ST-01 · Bố cục.** Lần đầu mở Soạn thảo dùng một khung. Đối chiếu mở hai khung sau khi chọn bản đối chiếu. Khung thứ ba mở theo nhu cầu. Mỗi tab có tối đa một khung chính và hai khung phụ; khung thừa khi đổi bố cục thu vào tab con, không đóng (A1-2 quyết định 28, TL 21/12). Có thể chỉnh tỷ lệ hoặc dùng tab và thu gọn trên màn hình hẹp. Bố cục hai trang giấy nằm trong một khung và giữ nguyên cấu trúc đoạn.
 
 Hai khung phụ có cùng khả năng và giữ lịch sử mở, vị trí đọc cùng lệnh **Quay lại** riêng. Tối đa một khung phụ giữ vai trò linh hoạt để nhận lần mở nhanh tiếp theo. Đổi vai trò giữ nội dung, lịch sử và quyền sửa hiện tại.
 
@@ -381,7 +381,7 @@ Khung phụ mở đúng định danh, phạm vi và phiên bản. Trước khi s
 
 Trạng thái khóa được lưu theo khung hoặc bố cục trên máy. Quyền ghi của Doc do nơi sở hữu dữ liệu quyết định. Khung chỉ nhận quyền sửa khi Doc cho ghi.
 Khi khóa hoặc đóng khung đang sửa, chốt hoặc hủy rõ phần nhập đang tổ hợp, rồi lưu. Nếu lưu lỗi, giữ khung và phần đang sửa để tác giả thử lại hoặc chọn cách xử lý.
-**ST-03 · Quyền sửa và đích thao tác.** Mỗi không gian sáng tác có tối đa một khung được sửa, kể cả khi hai cửa sổ mở các phiên bản khác nhau. Cả ba khung có thể cùng khóa. Lưu, tự lưu, tìm–thay và hoàn tác trỏ đúng nhánh, Doc và phiên bản. Khi chuyển quyền, hoàn tất lượt nhập và lưu thành công trước. Nếu nguồn đổi trong lúc có sửa chưa lưu, giữ phần đang sửa và hiện xung đột để đối chiếu.
+**ST-03 · Quyền sửa và đích thao tác.** Mỗi không gian sáng tác có tối đa một khung được sửa, qua mọi tab, kể cả khi hai cửa sổ mở các phiên bản khác nhau. Quyền sửa áp cho mọi khung, kể cả khung Wiki, Timeline và Ý tưởng: mở khóa khung khác thì khung đang sửa chốt IME, lưu thành công rồi khóa; lưu lỗi thì giữ quyền và báo lỗi (A15 «Một quyền sửa», TL 21/12). Cả ba khung có thể cùng khóa. Lưu, tự lưu, tìm–thay và hoàn tác trỏ đúng nhánh, Doc và phiên bản. Khi chuyển quyền, hoàn tất lượt nhập và lưu thành công trước. Nếu nguồn đổi trong lúc có sửa chưa lưu, giữ phần đang sửa và hiện xung đột để đối chiếu.
 
 **Ẩn, khóa và tắt.** Hiện lại khung khôi phục Doc, phiên bản và vị trí đọc. Khung đã khóa giữ trạng thái khóa. Khi ẩn khung đang sửa, lưu rồi trả quyền cho khung đã sửa ngay trước đó nếu khung này còn hiển thị và Doc cho ghi. Nếu thiếu khung phù hợp, khóa toàn bộ. Tắt tính năng dừng hoạt động mới của tính năng. Nếu việc tắt đóng khung đang sửa, lưu trước theo ST-03. Nội dung, lịch sử và liên kết đã tạo được giữ.
 
@@ -425,7 +425,7 @@ Mở hoặc cuộn khung tham chiếu ghi lịch sử đọc theo vai trò, gi�
 |---|---|---|
 | 1 · Luồng viết | Chốt mô hình tài liệu, thao tác bàn phím, định dạng, clipboard, lưu/phục hồi, find–replace và xuất. Dựng giao diện song song với hợp đồng lưu | Chương thật có Telex/VNI, dấu tổ hợp, bảng, ảnh, liên kết, thơ và dấu cảnh đi qua gõ, dán, tìm–thay, hoàn tác, lưu, ngắt lúc ghi và mở bản xuất. Áp dụng KT-ED-01–03, 05 và KT-NN-01, 04, 05. |
 | 2 · Kiểm tra cơ bản | Đếm chữ/câu/đoạn, từ lặp, độ dài, từ khóa Wiki và tỷ lệ với nhãn tác giả. Gắn điểm đo từ đầu | Thử tên **Hope** dùng theo hai nghĩa, **Cây Thông Thiên**, chữ viết tắt và đoạn xen ngôn ngữ. Kiểm đếm không đổi khi thu hẹp khung. Tỷ lệ có mẫu số và độ phủ rõ. |
-| 3 · Khung phụ | Làm một khung phụ cho bản thảo, khóa/sửa/lưu, sau đó mở rộng tối đa hai khung và gắn Wiki, Timeline, Ý tưởng, Ghi chú | Hai khung phụ gồm một bản thảo và một Wiki dùng chung. Thử phím tắt khi khóa, tìm và cuộn, đổi bố cục, đổi đích hoàn tác, lỗi lưu khi đóng, hai khung cùng tài liệu và sửa từ mô-đun nguồn. Mọi thao tác đến đúng đích. |
+| 3 · Khung phụ | Làm một khung phụ cho bản thảo, khóa/sửa/lưu, sau đó mở rộng tối đa hai khung phụ và gắn Wiki, Timeline, Ý tưởng, Ghi chú | Hai khung phụ gồm một bản thảo và một Wiki dùng chung. Thử phím tắt khi khóa, tìm và cuộn, đổi bố cục, đổi đích hoàn tác, lỗi lưu khi đóng, hai khung cùng tài liệu và sửa từ mô-đun nguồn. Mọi thao tác đến đúng đích. |
 | 4 · Đối chiếu chuyên sâu | Nối neo Wiki, đối chiếu bản dịch và phân tích tự động theo nhu cầu | Dời hoặc nhân đôi cảnh giữ đúng neo hoặc yêu cầu gắn lại. Sửa nguồn đưa đúng cảnh dịch vào **Cần rà**. Mở tối đa ba khung trên dữ liệu dài, đo cùng cấu hình một khung. Áp dụng KT-ED-04, 07 và KT-NN-02, 03, 06. |
 
 **Cách dùng cùng hồ sơ trước** · Các mã ED, NN, KT-ED và KT-NN tiếp tục dẫn về hai tài liệu nguồn. ST-01–04 là yêu cầu bổ sung của đặc tả mô-đun. Các điểm làm rõ so với hồ sơ trước gồm bảng và ảnh cơ bản, kiểm tra văn bản trong editor, số khung tối đa và hành vi khóa. Bảng trên là kế hoạch nghiệm thu. Các luồng mới còn cần chạy trên Writing Studio.
@@ -741,7 +741,7 @@ Hồ sơ có thể thuộc một truyện hoặc thuộc nguồn **Dùng chung**
 1. Từ ý tưởng hoặc thẻ duyệt, chọn **Đưa vào Wiki**. Tác giả có thể lấy toàn bộ ý hoặc chỉ phần được chọn.
 2. Chọn **Dùng chung**, một Truyện hoặc một Quyển, rồi chọn **Tạo hồ sơ mới** hay **Bổ sung hồ sơ có sẵn**. Gợi ý hồ sơ trùng tên hoặc bí danh để đối chiếu. Tác giả chọn đích.
 3. Xem trước tên, loại hồ sơ và thông tin sẽ bổ sung. Khi trường đã có giá trị khác, hiện cả hai để tác giả chọn giữ, thay hoặc bổ sung tùy loại trường. Nếu còn chi tiết bỏ ngỏ, có thể ghi là **Chưa xác định**.
-4. Khi xác nhận và lưu thành công, Wiki lưu dữ kiện đã duyệt và một liên kết về ý tưởng nguồn. Ý tưởng giữ nội dung và vòng đời. Giao diện Ý tưởng hiển thị phần nào đã đưa vào Wiki và mở được hồ sơ đích.
+4. Khi xác nhận và lưu thành công, Wiki lưu dữ kiện đã duyệt và một liên kết về ý tưởng nguồn. Ý tưởng giữ nội dung và vòng đời. Giao diện Ý tưởng hiển thị phần nào đã đưa vào Wiki và mở được hồ sơ đích. Phần đã đưa được ghi bằng một neo (`text_anchors`) trên Doc nội dung của ý, không bằng offset, để đi theo khi ý được sửa; neo trống là toàn bộ ý (cột `source_anchor_id` của `wiki_adoptions`, migration của phiếu duyệt Ý tưởng vào Wiki). Ý tưởng đọc kết quả qua hợp đồng `wiki.v1` (phương thức đọc theo ý tưởng, trả hồ sơ đích và cờ đã dùng, đi theo chuyển hướng gộp; phiếu đó thêm). Wiki tắt thì Ý tưởng hiện «Đã đưa vào Wiki» không kèm tên hồ sơ (TL 21/12).
 
 **Chính thức** nghĩa là tác giả duyệt nội dung vào hồ sơ ở phạm vi đã chọn. Việc đó có thể xác lập thông tin nền từ trước khi viết chương. Ý tưởng đã đưa vào Wiki có thể vẫn **Chưa sử dụng** trong bản thảo. Trạng thái sử dụng theo bản thảo hoặc cảnh chỉ đổi khi có thao tác xác nhận ở đích tương ứng. Dữ kiện đã đưa vào Wiki có thể được biên tập độc lập. Sửa ý tưởng nguồn về sau giữ đường dẫn nguồn và cho tác giả chủ động mở một lượt duyệt mới. Sau khi lưu thành công chỉ có thông báo kết quả và các thao tác phù hợp (mở hồ sơ, tiếp tục duyệt); không hộp thoại bắt buộc chọn Giữ, Để sau hay Lưu trữ (14/12). v0 không hoàn tác việc đưa vào Wiki từ hàng đợi duyệt, vì hoàn tác sẽ buộc Ý tưởng ra lệnh xóa ở Wiki, trái một chủ ghi; muốn gỡ thì xóa hồ sơ hoặc liên kết nguồn qua chính Wiki. Hoàn tác lượt chấm Giữ, Để sau, Lưu trữ (IDEA-08) không đổi.
 
@@ -790,9 +790,9 @@ Quan hệ giữa các hồ sơ Wiki: gia đình, vai vế, cấp bậc, cây k�
 
 | Mã | Chức năng | Mức |
 |---|---|---|
-| WIKI-11 | Quan hệ trực tiếp giữa hồ sơ, thái độ hai nửa cạnh, cây gia đình và xưng hô tự tính, thang cấp bậc lớn, cây nằm trong của nơi chốn | Cơ bản |
+| WIKI-11 | Quan hệ trực tiếp giữa hồ sơ, thái độ hai nửa cạnh, cây gia đình và xưng hô tự tính, cây nằm trong của nơi chốn (thang bậc ở WIKI-13, theo công tắc `wiki.stat`) | Cơ bản |
 | WIKI-12 | Quan hệ theo góc nhìn và lớp “ai biết”, vòng P2, xem tổng thể, sư môn, quyền hạn và cây chỉ huy suy ra, cam kết, mục tiêu, phần suy ra kèm lý do, gợi ý | Nâng cao |
-| WIKI-13 | Nhiều hệ cấp bậc độc lập, bậc con, tên gọi theo bối cảnh, luật nối hai hệ; cây kỹ năng có nhánh và điều kiện học | Cơ bản cho thang bậc lớn và cây tổng, Nâng cao cho phần còn lại |
+| WIKI-13 | Nhiều hệ cấp bậc độc lập, bậc con, tên gọi theo bối cảnh, luật nối hai hệ; cây kỹ năng có nhánh và điều kiện học | Cơ bản cho thang bậc lớn, nhiều hệ độc lập, so trong cùng hệ và cây tổng; Nâng cao cho bậc con, tên gọi theo bối cảnh, luật nối hai hệ và xem từng nhánh (sửa 23/12, theo A10) |
 | WIKI-14 | Nơi chốn là hồ sơ Wiki: nằm trong, giáp, đặt tại, đang ở; cai quản lan xuống, đường đi và kiểm tra di chuyển giữa các cảnh | Cơ bản cho cây nằm trong, Nâng cao cho cai quản và đường đi. Bản đồ để sau |
 | QH-01 | Gỡ một quan hệ: hiện cả hai chiều trước khi gỡ; xóa loại quan hệ chuyển hoặc gỡ các cặp, khôi phục được ([đặc tả 02/12 §6](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#ca-du-lieu)) | Cơ bản |
 | QH-02 | Bảng giáp ranh trên hồ sơ nơi chốn (vùng, hướng, ngăn cách, trung tâm) làm dữ liệu cho bản đồ; trình vẽ bản đồ là phần mở rộng | Nâng cao |
@@ -805,7 +805,7 @@ Quan hệ Wiki × Wiki chia **16 họ** trong ba tầng: **Cấu trúc** (gia đ
 
 - **Cơ bản** trả lời ai liên quan tới ai, ai là gì của ai, ai đang ở đâu và ở bậc nào: quan hệ trực tiếp với hồ sơ đang chọn, góc nhìn tác giả, thái độ hai nửa cạnh, cây gia đình với xưng hô tự tính, thang bậc lớn, cây kỹ năng tổng, cây nằm trong của nơi chốn. Thêm quan hệ chọn thẳng loại. Kiểm tra chỉ báo lỗi chắc chắn sai.
 - **Nâng cao** thêm góc nhìn nhân vật (bí mật chỉ hiện với người biết, niềm tin sai hiện như thật với người tin), vòng P2 và xem tổng thể, sư môn, bậc con và luật nối hệ, cây chỉ huy suy ra, đường đi và cai quản, cam kết, mục tiêu, phần suy ra và gợi ý.
-- Thái độ là hai nửa cạnh: A với B và B với A có thể khác nhau. Cấp bậc chỉ so trong cùng hệ; hai hệ liên quan nhau qua luật viết ra. Mỗi quan hệ có khoảng hiệu lực theo lịch của truyện và có thể là một mệnh đề cho lớp ai biết.
+- Thái độ là hai nửa cạnh: A với B và B với A có thể khác nhau. Mỗi thái độ (yêu, thích, kính trọng, hận…) là một loại riêng của họ 7, nên một phía giữ được nhiều thái độ cùng lúc (đặc tả 30/11 §4.1). Tối đa của loại đếm ở một đầu (`max_side`: nguồn hoặc đích) và chỉ tính giữa các quan hệ có khoảng tồn tại chắc chắn chồng nhau; biên cuối theo Chương là hết Chương đó (TL 21/12). Cấp bậc chỉ so trong cùng hệ; hai hệ liên quan nhau qua luật viết ra. Mỗi quan hệ có **khoảng tồn tại** (`rel_spans`: theo Chương, cảnh hoặc thời gian thế giới, chế độ `world`) và có thể là một mệnh đề cho lớp ai biết. Giá trị đổi theo mốc trong khoảng đó (thái độ, cầm giữ) chỉ ghi ở [Dữ kiện theo mốc](#mo-dun-theo-moc) và chỉ đọc trong khoảng tồn tại (chủ dự án chốt 20/12, Kế hoạch đợt 4 Q2). Bậc trong hệ cấp bậc và kỹ năng đã học là chuỗi mốc riêng của M3, không theo câu trên: bậc tại một mốc là lần giữ có mốc bắt đầu muộn nhất không sau mốc đó, trong cùng hệ; lần giữ không có bậc nghĩa là rời hệ (TL 21/12, Kế hoạch đợt 4 8A-4).
 
 Đổi mức không mất dữ liệu. Danh mục họ, loại mẫu, quy tắc suy ra và kiểm tra theo [đặc tả 30/11 §4](../phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a18). Danh mục chung ở [02 §9](Lilikan-02-Thuoc-tinh-va-quan-he-trong-truyen.md#9-quan-hệ-và-mức-độ-liên-đới) vẫn là tham khảo cho quan hệ ngoài Wiki × Wiki (tự sự, bằng chứng, ngôn ngữ).
 
@@ -948,11 +948,11 @@ Một sự kiện có thể được kể qua nhiều cảnh. Ví dụ, một tr
 
 Một truyện có nhiều lịch, mỗi lịch một làn trên cùng trục thời gian thế giới. Lịch dựng từ sáu khối: **“1”** (đơn vị gốc do tác giả định nghĩa, trôi đều hoặc là dấu đếm), **bậc** (gom đều với nhuận tự sinh, chia bảng, theo sự kiện), **tên gọi** (thứ, tên tháng, can chi), **bộ đếm** (có điều kiện theo trạng thái), **quy đổi và neo** (tốc độ theo khúc, neo vào lịch khác) và **sống theo khu vực** (thôi dùng ở nơi này, nơi khác vẫn dùng; mượn lịch rồi sửa vài chỗ). **Cơ bản** lấy một lịch quen rồi chỉnh con số; **Nâng cao** là sáu bước ứng với sáu khối. Hai chế độ sửa cùng một mô hình.
 
-- Mỗi cảnh có **đầu** và **cuối**. Mốc có thể tuyệt đối theo một lịch, tương đối với cảnh khác, ước lượng, khoảng, chỉ biết thứ tự, chữ tự do hoặc **Chưa biết**. Mốc lưu trên thời gian thế giới, nên sửa hay đổi lịch không làm cảnh dời.
-- Cuối trống thì lấy đầu cảnh tiếp theo theo thứ tự kể. Nếu cảnh sau chưa gắn, sớm hơn (hồi tưởng) hoặc cách xa hơn ngưỡng tác giả đặt, cuối vẫn trống và cảnh vào **Việc cần làm** (hiện ở Truyện › Cần xử lý và cột công cụ).
+- Mỗi cảnh có **đầu** và **cuối**. Mốc có thể tuyệt đối theo một lịch, tương đối với cảnh khác, ước lượng, khoảng, chỉ biết thứ tự, chữ tự do hoặc **Chưa biết**. Mốc lưu trên thời gian thế giới, nên sửa hay đổi lịch không làm cảnh dời: phút thế giới (`start_world_min`, `end_world_min`) là nguồn của mốc tuyệt đối, còn tọa độ theo lịch (`['at', …]`) chỉ giữ cách tác giả đã nhập để hiện lại; sửa hay đổi lịch không tính lại phút thế giới. Chỉ mốc tương đối và ước lượng được giải lại khi cảnh mà chúng dựa vào đổi giờ. Câu này áp cho mốc của cảnh, sự kiện và mốc gốc; sự kiện lặp «giữ con số» vẫn đọc theo lịch (TL 21/12).
+- Cuối trống thì lấy đầu cảnh tiếp theo theo thứ tự kể, tính lúc đọc (không ghi vào `end_world_min`), nên dời cảnh thì cuối suy ra đổi theo. Nếu cảnh sau chưa gắn, sớm hơn (hồi tưởng) hoặc cách xa hơn ngưỡng tác giả đặt, cuối vẫn trống và cảnh vào **Việc cần làm** (hiện ở Truyện › Cần xử lý và cột công cụ).
 - Timeline theo thời gian thế giới dùng số thứ tự kể trên chấm. Một khoảng đã kể được kể lại thì các cảnh đó tạo mạch mới ở làn trên.
 - Sự kiện lặp = nhịp + vị trí trong nhịp + lịch. Sinh nhật, ngày giỗ tự có từ Wiki; lễ hội gắn khu vực. Khi nơi gắn đổi lịch, tác giả chọn giữ ngày thật hay giữ con số.
-- **Thời gian đặc biệt** dùng cùng mô hình: thời gian chạy khác là tốc độ của khu vực, đơn vị đếm khác là “1” của lịch, trùng sinh là mạch **Dòng thời gian mới** (Wiki tách dòng cũ, nhân vật có tuổi thân xác và tuổi đã trải). Mã `cal_world_lines.line_kind` (TL 18/12): `main` là dòng chính; `auto` là mạch tự tạo khi một khoảng đã kể được kể lại; `new` là dòng tác giả tự mở; `rebirth` là trùng sinh, nhãn «Dòng thời gian mới».
+- **Thời gian đặc biệt** dùng cùng mô hình: thời gian chạy khác là tốc độ của khu vực, đơn vị đếm khác là “1” của lịch, trùng sinh là mạch **Dòng thời gian mới** (Wiki tách dòng cũ, nhân vật có tuổi thân xác và tuổi đã trải). Mã `cal_world_lines.line_kind` (TL 18/12): `main` là dòng chính; `auto` là mạch tự tạo khi một khoảng đã kể được kể lại; `new` là dòng tác giả tự mở; `rebirth` là trùng sinh, nhãn «Dòng thời gian mới». Mỗi ngữ cảnh dùng Lịch có đúng một dòng `main` (P-M46 mới tạo cho ngữ cảnh chính của Truyện); `line_id` trống ở M7 và ở giờ của cảnh nghĩa là dòng chính đó (TL 21/12).
 
 Chi tiết và lược đồ theo [đặc tả 30/11 §2–3](../phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a16).
 
@@ -1001,6 +1001,8 @@ Mệnh đề là câu hỏi người đọc mang theo qua nhiều cảnh, cùng 
 ### 2. Dữ liệu
 
 Mô-đun Mệnh đề sở hữu mệnh đề như bản ghi riêng có ID. Một mệnh đề có thể gắn nhiều chủ thể, hồ sơ hoặc căn cứ. Mục **Ai biết gì** trong hồ sơ đọc dữ liệu theo liên kết và góc nhìn. Tác giả có thể ghi mệnh đề, lời nói và nhận thức trước khi lập Timeline, rồi gắn cảnh, sự kiện hoặc mốc khi dữ liệu đó có. [02 §8](Lilikan-02-Thuoc-tinh-va-quan-he-trong-truyen.md) · [A1.2 · 38–39, 49–50](../phat-trien/Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md#21--đã-làm-sạch-ở-bước-này)
+
+**Độc giả** là người tham gia ngầm của mọi mệnh đề, không lưu ở danh sách người tham gia; Độc giả có thể là người nhận của một lượt và là điều kiện của điểm kết thúc (A8 §3–4, TL 21/12). Đáp án có thể lấy từ hồ sơ Wiki và giữ liên kết tới hồ sơ đó.
 
 Lượt và đáp án theo D-03; mẫu lượt và nhóm tin theo D-15; ghép vào A0 theo V-13.
 
@@ -1254,7 +1256,7 @@ Nếu một chương hoặc bản thảo được chuyển quyển hay chuyển 
 
 ### 3. Quan hệ với Soạn thảo
 
-Soạn thảo cung cấp giao diện **một khung chính và tối đa hai khung phụ**. Mỗi khung hiện tên bản, ngôn ngữ, số/tên phiên bản, trạng thái lưu và khóa sửa. Ví dụ:
+Soạn thảo cung cấp giao diện **một khung chính và tối đa hai khung phụ** ở mỗi tab. Mỗi khung hiện tên bản, ngôn ngữ, số/tên phiên bản, trạng thái lưu và khóa sửa. Ví dụ:
 
 - **VI v1 + VI v2** để rà hai lần viết.
 - **VI v2 + EN v1** để dịch hoặc biên tập.

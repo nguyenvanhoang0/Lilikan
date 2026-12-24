@@ -1,0 +1,279 @@
+//! M3 · Quan hệ trực tiếp và vòng đời trong giao dịch N1.
+
+use super::*;
+use crate::{common::id::OpId, contracts::wiki::v1::WikiProvider, foundation::n1_vault::archive};
+use rusqlite::Transaction;
+
+use crate::contracts::wiki::v1::{Lifecycle, ProfileGetRequest, ResolveRequest};
+use rusqlite::OptionalExtension;
+mod data;
+mod graph;
+pub use data::{get_relation, list_relations};
+use data::{load, read_span, store, uuid};
+use graph::SpanSource;
+
+/// Biên tồn tại. Chương và cảnh cuối được tính trọn.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Bound {
+    Chapter(Uuid),
+    Scene(Uuid),
+    World(f64),
+    Unknown,
+    Ongoing,
+}
+
+/// Một khoảng tồn tại của quan hệ.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Span {
+    pub id: Uuid,
+    pub start: Bound,
+    pub end: Bound,
+    pub note: Option<String>,
+}
+
+/// Dữ liệu nền. Khi tạo, id là op_id của lượt ghi.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Relation {
+    pub id: Uuid,
+    pub context: Uuid,
+    pub type_id: Uuid,
+    pub source: Uuid,
+    pub target: Uuid,
+    pub spans: Vec<Span>,
+    pub note: Option<String>,
+    pub variant: Option<String>,
+    pub important: Option<bool>,
+}
+
+fn invalid(field: &str) -> AppError {
+    invalid_fields([(field, "invalid")])
+}
+
+fn scope_for(tx: &Transaction, context: Uuid) -> Result<(Uuid, bool), AppError> {
+    let scope = tx
+        .query_row(
+            "SELECT scope_id FROM contexts JOIN stories ON story_id=scope_id WHERE context_id=?1",
+            [context.as_bytes()],
+            |row| uuid(row, 0),
+        )
+        .optional()?
+        .ok_or_else(|| invalid("context_id"))?;
+    Ok((scope, require_features(tx, scope)?))
+}
+
+fn check_object(
+    tx: &Transaction,
+    scope: Uuid,
+    id: Uuid,
+    kind: &str,
+    field: &str,
+) -> Result<(), AppError> {
+    if !tx
+        .prepare(
+            "SELECT 1 FROM objects WHERE owner_scope_id=?1 AND object_id=?2 AND kind=?3
+            AND presence='present' AND lifecycle='active'",
+        )?
+        .exists(params![scope.as_bytes(), id.as_bytes(), kind])?
+    {
+        return Err(invalid(field));
+    }
+    Ok(())
+}
+
+fn profile(
+    tx: &Transaction,
+    wiki: &impl for<'a> WikiProvider<Transaction<'a>>,
+    scope: Uuid,
+    id: Uuid,
+    field: &str,
+    types: &[String],
+) -> Result<Uuid, AppError> {
+    check_object(tx, scope, id, "wiki_profile", field)?;
+    let current = wiki.resolve(tx, ResolveRequest { id })?;
+    check_object(tx, scope, current, "wiki_profile", field)?;
+    let cards = wiki.profile_get(tx, ProfileGetRequest { ids: vec![current] })?;
+    let card = cards
+        .profiles
+        .iter()
+        .find(|p| p.id == current && p.lifecycle == Lifecycle::Active)
+        .ok_or_else(|| invalid(field))?;
+    if !types.is_empty() && !types.iter().any(|t| card.types.contains(t)) {
+        return Err(invalid_fields([(field, "profile_type_mismatch")]));
+    }
+    Ok(current)
+}
+
+fn bounds(tx: &Transaction, scope: Uuid, world: bool, spans: &[Span]) -> Result<(), AppError> {
+    let mut ids = std::collections::HashSet::new();
+    for s in spans {
+        if !ids.insert(s.id) || s.start == Bound::Ongoing {
+            return Err(invalid("spans"));
+        }
+        for b in [&s.start, &s.end] {
+            match b {
+                Bound::Chapter(id) => {
+                    if !tx
+                        .prepare("SELECT 1 FROM chapters WHERE story_id=?1 AND chapter_id=?2")?
+                        .exists(params![scope.as_bytes(), id.as_bytes()])?
+                    {
+                        return Err(invalid("spans"));
+                    }
+                }
+                Bound::Scene(id) => check_object(tx, scope, *id, "tl_scene", "spans")?,
+                Bound::World(_) if !world => {
+                    return Err(invalid_fields([("spans", "world_disabled")]));
+                }
+                Bound::World(t) if !t.is_finite() => return Err(invalid("spans")),
+                _ => {}
+            }
+        }
+        if let (Bound::World(a), Bound::World(b)) = (&s.start, &s.end)
+            && a >= b
+        {
+            return Err(invalid("spans"));
+        }
+    }
+    Ok(())
+}
+
+/// Tạo cạnh và các khoảng nguyên tử. Gửi lại khác dữ liệu trả conflict.state.
+pub fn create_relation(
+    v: &Vault,
+    wiki: &impl for<'a> WikiProvider<Transaction<'a>>,
+    request: &Relation,
+    now: UtcMs,
+) -> Result<Uuid, AppError> {
+    v.write(DbFile::Workspace, |tx| {
+        let mut r = request.clone();
+        let (scope, world) = scope_for(tx, r.context)?;
+        // MHT-06: so ý định đã ghi trước khi áp cờ của loại mới hoặc gieo mẫu.
+        if tx
+            .prepare("SELECT 1 FROM objects WHERE object_id=?1")?
+            .exists([r.id.as_bytes()])?
+        {
+            let conflict = || AppError::new("conflict.state");
+            let old = load(tx, r.context, r.id).map_err(|e| {
+                if e.code == "notfound.object" {
+                    conflict()
+                } else {
+                    e
+                }
+            })?;
+            for (id, stored) in [(&mut r.source, old.source), (&mut r.target, old.target)] {
+                if *id != stored {
+                    check_object(tx, scope, *id, "wiki_profile", "relation_id")
+                        .map_err(|_| conflict())?;
+                    *id = wiki.resolve(tx, ResolveRequest { id: *id })?;
+                }
+            }
+            return if old == r { Ok(r.id) } else { Err(conflict()) };
+        }
+        catalog::seed(tx, scope, now)?;
+        let rules = graph::rules(tx, scope, r.type_id)?;
+        r.source = profile(tx, wiki, scope, r.source, "source_id", &rules.from)?;
+        r.target = profile(tx, wiki, scope, r.target, "target_id", &rules.to)?;
+        bounds(tx, scope, world, &r.spans)?;
+        if let Some(id) = graph::validate(tx, &r, &rules, SpanSource::Submitted)? {
+            return Ok(id);
+        }
+        create_object(tx, r.id, "rel_relation", Some(scope), now)?;
+        tx.execute(
+            "INSERT INTO rel_relations(context_id, relation_id, type_id, source_id,
+            source_kind, target_id, target_kind, variant, scope_note, important,
+            created_utc_ms) VALUES(?1, ?2, ?3, ?4, 'wiki_profile', ?5, 'wiki_profile',
+            ?6, ?7, ?8, ?9)",
+            params![
+                r.context.as_bytes(),
+                r.id.as_bytes(),
+                r.type_id.as_bytes(),
+                r.source.as_bytes(),
+                r.target.as_bytes(),
+                r.variant,
+                r.note,
+                r.important,
+                now
+            ],
+        )?;
+        store(tx, &r)?;
+        Ok(r.id)
+    })
+}
+
+/// Sửa biến thể, ghi chú và mức quan trọng. Không sửa hai đầu qua ca dùng này.
+pub fn edit_relation(v: &Vault, r: &Relation) -> Result<(), AppError> {
+    v.write(DbFile::Workspace, |tx| {
+        let (scope, _) = scope_for(tx, r.context)?;
+        check_object(tx, scope, r.id, "rel_relation", "relation_id")?;
+        if tx.execute(
+            "UPDATE rel_relations SET variant=?3, scope_note=?4, important=?5 WHERE
+            context_id=?1 AND relation_id=?2",
+            params![
+                r.context.as_bytes(),
+                r.id.as_bytes(),
+                r.variant,
+                r.note,
+                r.important
+            ],
+        )? == 0
+        {
+            return Err(AppError::new("notfound.object"));
+        }
+        Ok(())
+    })
+}
+
+fn validate_change(
+    tx: &Transaction,
+    r: &Relation,
+    scope: Uuid,
+    world: bool,
+    source: SpanSource,
+) -> Result<(), AppError> {
+    bounds(tx, scope, world, &r.spans)?;
+    let rules = graph::rules(tx, scope, r.type_id)?;
+    if graph::validate(tx, r, &rules, source)?.is_some() {
+        return Err(invalid("relation_id"));
+    }
+    Ok(())
+}
+
+/// Thêm, sửa hoặc bỏ khoảng bằng tập mới. Tập rỗng nghĩa là suốt Truyện.
+pub fn replace_spans(v: &Vault, context: Uuid, id: Uuid, spans: &[Span]) -> Result<(), AppError> {
+    v.write(DbFile::Workspace, |tx| {
+        let (scope, world) = scope_for(tx, context)?;
+        check_object(tx, scope, id, "rel_relation", "relation_id")?;
+        let mut r = load(tx, context, id)?;
+        r.spans = spans.to_vec();
+        validate_change(tx, &r, scope, world, SpanSource::Submitted)?;
+        store(tx, &r)
+    })
+}
+
+/// Lưu trữ hoặc khôi phục qua N1. Vi phạm khi khôi phục không sinh sự kiện.
+pub fn set_archived(
+    v: &Vault,
+    context: Uuid,
+    id: Uuid,
+    op_id: OpId,
+    archived: bool,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let req = archive::ArchiveOperation {
+        op_id,
+        root_object_id: id,
+        reason: None,
+        now,
+    };
+    v.write(DbFile::Workspace, |tx| {
+        let (scope, world) = scope_for(tx, context)?;
+        let r = load(tx, context, id)?;
+        if archived {
+            return archive::archive(tx, &req, &[]);
+        }
+        archive::restore(tx, &req, |tx, _| {
+            check_object(tx, scope, r.source, "wiki_profile", "source_id")?;
+            check_object(tx, scope, r.target, "wiki_profile", "target_id")?;
+            validate_change(tx, &r, scope, world, SpanSource::Stored)
+        })
+    })
+}

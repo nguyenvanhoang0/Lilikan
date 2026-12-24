@@ -135,7 +135,9 @@ def kiem_so_va_fk(kq, so, tep, con, tao_boi):
     for b in bangs:
         chu = so[b]['chu']
         if chu in TIEN_TO:
-            kq.kiem(b.startswith(TIEN_TO[chu]), f'KT-09 tiền tố {b}', f'{chu} cần tiền tố {TIEN_TO[chu]}')
+            # Bảng theo máy của mô-đun mang tiền tố local_<tiền tố mô-đun>, đóng gói «may» (P-M26, 20/12)
+            kq.kiem(b.startswith(TIEN_TO[chu]) or b.startswith('local_' + TIEN_TO[chu]), f'KT-09 tiền tố {b}',
+                    f'{chu} cần tiền tố {TIEN_TO[chu]} hoặc local_{TIEN_TO[chu]}')
         else:
             kq.kiem(not any(b.startswith(t) for t in TIEN_TO.values()), f'KT-09 bảng nền không mang tiền tố mô-đun {b}')
         for fk in con.execute(f"PRAGMA foreign_key_list('{b}')"):

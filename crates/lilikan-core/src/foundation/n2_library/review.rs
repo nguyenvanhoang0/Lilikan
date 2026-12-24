@@ -4,7 +4,36 @@ use rusqlite::{Transaction, params};
 use serde_json::json;
 use uuid::Uuid;
 
-use crate::common::{UtcMs, error::AppError};
+use crate::common::{UtcMs, error::AppError, id::ContextId};
+
+/// Ghi hoặc mở lại việc gắn neo cảnh của M4, giữ một ID việc cho mỗi neo.
+/// Trả lỗi ghi cho giao dịch bên gọi quay lui.
+pub(crate) fn enqueue_anchor_relink(
+    tx: &Transaction<'_>,
+    scope_id: Uuid,
+    context_id: ContextId,
+    anchor_id: Uuid,
+    scene_id: Uuid,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    tx.execute(
+        "INSERT INTO review_queue
+            (item_id, scope_id, context_id, source_part, item_kind, dedupe_key,
+             target_id, target_kind, created_utc_ms)
+         VALUES (?1, ?2, ?3, 'm04_tl', 'anchor_relink', ?4, ?5, 'tl_scene', ?6)
+         ON CONFLICT (source_part, dedupe_key) DO UPDATE
+         SET target_id = excluded.target_id, state = 'open', resolved_utc_ms = NULL",
+        params![
+            Uuid::new_v4().as_bytes(),
+            scope_id.as_bytes(),
+            context_id.to_bytes(),
+            format!("anchor:{anchor_id}"),
+            scene_id.as_bytes(),
+            now,
+        ],
+    )?;
+    Ok(())
+}
 
 /// Việc Cần xử lý của giá trị `ref`, kèm các đích mà M2 xác nhận còn được trỏ tới.
 pub(crate) struct WikiRefReview<'a> {
@@ -104,6 +133,96 @@ pub(crate) fn close_outside_wiki_ref_reviews(
          WHERE source_part='m02_wiki' AND item_kind='wiki_ref_outside_package' AND state='open'
            AND json_extract(payload,'$.outside_profile_id') IN (SELECT value FROM json_each(?1))",
         params![json!(profile_ids).to_string(), now],
+    )?;
+    Ok(())
+}
+
+/// Ghi một việc `shared_ref_missing` cho cặp Truyện B → đối tượng X trong giao dịch của N1.
+/// Phạm vi dùng không phải Truyện trả `io.unreadable` và không ghi việc.
+pub(in crate::foundation) fn enqueue_shared_ref_missing(
+    tx: &Transaction<'_>,
+    using_scope_id: Uuid,
+    object_id: Uuid,
+    object_kind: &str,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    upsert_shared_ref_missing(tx, using_scope_id, object_id, object_kind, false, now)
+}
+
+/// Ghi hoặc mở lại việc `shared_ref_missing` khi gói báo đối tượng đã dọn (`purged_stub`).
+/// Giữ nguyên `item_id` để không tạo bản trùng khi thử lại, nhưng xóa mốc đóng cũ.
+pub(in crate::foundation) fn reopen_shared_ref_missing(
+    tx: &Transaction<'_>,
+    using_scope_id: Uuid,
+    object_id: Uuid,
+    object_kind: &str,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    upsert_shared_ref_missing(tx, using_scope_id, object_id, object_kind, true, now)
+}
+
+fn upsert_shared_ref_missing(
+    tx: &Transaction<'_>,
+    using_scope_id: Uuid,
+    object_id: Uuid,
+    object_kind: &str,
+    reopen: bool,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let is_story: bool = tx.query_row(
+        "SELECT EXISTS (SELECT 1 FROM scopes WHERE scope_id = ?1 AND scope_kind = 'story')",
+        [using_scope_id.as_bytes()],
+        |row| row.get(0),
+    )?;
+    if !is_story {
+        return Err(AppError::new("io.unreadable")
+            .with_detail("Shared reference using_scope_id must be a story"));
+    }
+    let payload = json!({ "object_id": object_id, "object_kind": object_kind });
+    let sql = if reopen {
+        "INSERT INTO review_queue
+             (item_id, scope_id, source_part, item_kind, dedupe_key, target_id, target_kind,
+              payload, created_utc_ms)
+         VALUES (?1, ?2, 'n2', 'shared_ref_missing', ?3, ?2, 'story', ?4, ?5)
+         ON CONFLICT (source_part, dedupe_key) DO UPDATE
+         SET payload = excluded.payload, state = 'open', resolved_utc_ms = NULL
+         WHERE review_queue.item_kind = excluded.item_kind
+           AND review_queue.state <> 'open'"
+    } else {
+        "INSERT INTO review_queue
+             (item_id, scope_id, source_part, item_kind, dedupe_key, target_id, target_kind,
+              payload, created_utc_ms)
+         VALUES (?1, ?2, 'n2', 'shared_ref_missing', ?3, ?2, 'story', ?4, ?5)
+         ON CONFLICT (source_part, dedupe_key) DO NOTHING"
+    };
+    tx.execute(
+        sql,
+        params![
+            Uuid::new_v4().as_bytes(),
+            using_scope_id.as_bytes(),
+            format!("shared:{using_scope_id}:{object_id}"),
+            payload.to_string(),
+            now,
+        ],
+    )?;
+    Ok(())
+}
+
+/// Đóng các việc `shared_ref_missing` còn mở trỏ tới đối tượng vừa được nối lại thành `present`.
+/// Chỉ chuyển hàng đang `open` để giữ nguyên mốc đóng của lần nối đầu.
+pub(in crate::foundation) fn resolve_shared_ref_missing(
+    tx: &Transaction<'_>,
+    object_id: Uuid,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    tx.execute(
+        "UPDATE review_queue
+         SET state = 'done', resolved_utc_ms = ?2
+         WHERE source_part = 'n2'
+           AND item_kind = 'shared_ref_missing'
+           AND state = 'open'
+           AND json_extract(payload, '$.object_id') = ?1",
+        params![object_id.to_string(), now],
     )?;
     Ok(())
 }

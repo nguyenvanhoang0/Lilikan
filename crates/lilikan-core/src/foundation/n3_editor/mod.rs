@@ -15,8 +15,12 @@ pub mod anchor;
 pub(crate) mod body;
 mod empty_drafts;
 pub(super) mod rebuild_rows;
+mod relocation;
+mod rename;
 mod resume;
 pub(super) use empty_drafts::is_empty_doc;
+pub(super) use relocation::{has_rescue_buffer, move_doc_rows};
+pub use rename::*;
 pub use resume::{
     EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, EdResumeSetRes, RecentDoc, ResumePoint,
     ResumeScope, ResumeSource,
@@ -30,8 +34,9 @@ use super::{
         object_registry::create_object,
         storage::{DbFile, Vault},
     },
-    n2_library::{draft_volume, place_draft_in_volume, require_draft_volume},
+    n2_library::{draft_volume, place_draft, require_draft_volume},
     n4_versions::{self, ContentBlob},
+    n6_framework::configuration::{ScopeTarget, read_scope_setting},
 };
 use crate::common::{
     UtcMs,
@@ -98,7 +103,7 @@ impl SaveKind {
 
 /// Yêu cầu tạo Doc trắng trong một ngữ cảnh, giữ nguyên `op_id` khi gửi lại.
 /// Có `volume_id` thì đặt Bản thảo trực tiếp trong Quyển.
-/// Nơi gọi chọn thẻ ngôn ngữ BCP 47 trong `language_tag`.
+/// Thẻ BCP 47 trong `language_tag` để trống thì Doc mới lấy ngôn ngữ của chỗ chứa.
 #[derive(Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct EdDocCreateReq {
@@ -171,6 +176,7 @@ pub struct EdDocSaveRes {
 pub struct Editor {
     vault: Vault,
     edit_grant: Mutex<Option<EditGrant>>,
+    anchor_hooks: Vec<Box<dyn anchor::AnchorSaveHook>>,
 }
 
 struct EditGrant {
@@ -188,9 +194,18 @@ impl EditGrant {
 impl Editor {
     /// Dựng dịch vụ lõi dùng chung cho các khung của một không gian sáng tác.
     pub fn new(vault: Vault) -> Self {
+        Self::new_with_anchor_hooks(vault, Vec::new())
+    }
+
+    /// Đăng ký điểm nối cho các lượt ghi của Editor, gồm lưu và khôi phục mốc.
+    pub fn new_with_anchor_hooks(
+        vault: Vault,
+        anchor_hooks: Vec<Box<dyn anchor::AnchorSaveHook>>,
+    ) -> Self {
         Self {
             vault,
             edit_grant: Mutex::new(None),
+            anchor_hooks,
         }
     }
 
@@ -266,11 +281,12 @@ impl Editor {
             Ok(conn.query_row(
                 "SELECT (SELECT scope_id FROM scopes WHERE scope_kind = 'library'),
                         (SELECT story_id FROM stories WHERE story_id = ?1),
+                        coalesce((SELECT volume_id FROM doc_placements WHERE context_id = ?2 AND doc_id = ?3),
                         (SELECT placement.volume_id
                          FROM chapter_docs AS chapter_doc JOIN chapter_placements AS placement
                            ON placement.context_id = chapter_doc.context_id
                           AND placement.chapter_id = chapter_doc.chapter_id
-                         WHERE chapter_doc.context_id = ?2 AND chapter_doc.doc_id = ?3)",
+                         WHERE chapter_doc.context_id = ?2 AND chapter_doc.doc_id = ?3))",
                 params![
                     scope_id.as_bytes(),
                     target.context_id.to_bytes(),
@@ -350,6 +366,16 @@ impl Editor {
     /// Lưu sau khi kiểm quyền và mốc gốc. Nội dung sai schema trả `input.invalid`.
     /// Mốc cũ trả `conflict.stale`, mã quyền sai trả `conflict.edit_rights`.
     pub fn ed_doc_save(&self, req: EdDocSaveReq) -> Result<EdDocSaveRes, AppError> {
+        self.ed_doc_save_with_hooks(req, &self.registered_anchor_hooks())
+    }
+
+    /// Lưu và báo phần sở hữu đang nhận dò khi nội dung đổi, trong cùng giao dịch.
+    /// Giữ nguyên lỗi của lệnh lưu hoặc của điểm nối làm giao dịch quay lui.
+    pub fn ed_doc_save_with_hooks(
+        &self,
+        req: EdDocSaveReq,
+        hooks: &[&dyn anchor::AnchorSaveHook],
+    ) -> Result<EdDocSaveRes, AppError> {
         // Giữ quyền tới khi commit xong để một khung khác không nhận quyền giữa lần lưu.
         let grant = self.lock_grant()?;
         if !grant.as_ref().is_some_and(|grant| {
@@ -358,7 +384,7 @@ impl Editor {
             return Err(AppError::new("conflict.edit_rights"));
         }
         self.vault
-            .write(DbFile::Workspace, |tx| self.save_doc(tx, req))
+            .write(DbFile::Workspace, |tx| self.save_doc(tx, req, hooks))
     }
 
     /// Giữ quyền sửa đến khi giao dịch khôi phục xong, rồi thu quyền cũ của đúng Doc và nhánh.
@@ -366,14 +392,32 @@ impl Editor {
     pub(super) fn with_restore<T>(
         &self,
         target: DocTarget,
-        restore: impl FnOnce(&Transaction<'_>) -> Result<(T, bool), AppError>,
+        now: UtcMs,
+        restore: impl FnOnce(&Transaction<'_>) -> Result<(T, RestoreWrite), AppError>,
     ) -> Result<T, AppError> {
         let mut grant = self.lock_grant()?;
-        let (result, restored) = self.vault.write(DbFile::Workspace, restore)?;
+        let (result, restored) = self.vault.write(DbFile::Workspace, |tx| {
+            let (result, write) = restore(tx)?;
+            if let RestoreWrite::ContentChanged(revision) = &write {
+                anchor::scan_saved_doc(
+                    tx,
+                    target,
+                    revision.revision_id,
+                    &revision.content_key,
+                    now,
+                    &self.registered_anchor_hooks(),
+                )?;
+            }
+            Ok((result, !matches!(write, RestoreWrite::Replay)))
+        })?;
         if restored && grant.as_ref().is_some_and(|grant| grant.target == target) {
             *grant = None;
         }
         Ok(result)
+    }
+
+    fn registered_anchor_hooks(&self) -> Vec<&dyn anchor::AnchorSaveHook> {
+        self.anchor_hooks.iter().map(Box::as_ref).collect()
     }
 
     fn lock_grant(&self) -> Result<MutexGuard<'_, Option<EditGrant>>, AppError> {
@@ -382,7 +426,12 @@ impl Editor {
             .map_err(|_| AppError::new("internal.bug").with_detail("Edit rights mutex poisoned"))
     }
 
-    fn save_doc(&self, tx: &Transaction<'_>, req: EdDocSaveReq) -> Result<EdDocSaveRes, AppError> {
+    fn save_doc(
+        &self,
+        tx: &Transaction<'_>,
+        req: EdDocSaveReq,
+        hooks: &[&dyn anchor::AnchorSaveHook],
+    ) -> Result<EdDocSaveRes, AppError> {
         Self::write_doc(
             tx,
             DocWrite {
@@ -393,6 +442,7 @@ impl Editor {
                 content: req.content,
             },
             true,
+            hooks,
             utc_now,
         )
     }
@@ -401,6 +451,7 @@ impl Editor {
         tx: &Transaction<'_>,
         req: DocWrite,
         allow_main_tip: bool,
+        hooks: &[&dyn anchor::AnchorSaveHook],
         now: impl FnOnce() -> Result<UtcMs, AppError>,
     ) -> Result<EdDocSaveRes, AppError> {
         read_context_scope(tx, req.target.context_id)?;
@@ -460,6 +511,7 @@ impl Editor {
                 now,
             )?;
             record_content_write(tx, req.target, scope_id, revision_id, req.op_id, now)?;
+            anchor::scan_saved_doc(tx, req.target, revision_id, blob.key(), now, hooks)?;
             revision_id
         } else {
             current.revision_id
@@ -476,6 +528,13 @@ impl Editor {
         }
         Ok(EdDocSaveRes { revision_id })
     }
+}
+
+/// Kết quả ghi của N4 để N3 chỉ dò revision khôi phục mới có nội dung đổi.
+pub(super) enum RestoreWrite {
+    Replay,
+    SameContent,
+    ContentChanged(n4_versions::Revision),
 }
 
 struct DocWrite {
@@ -565,7 +624,7 @@ fn create_doc_in_transaction(
     let context = req.context_id;
     let created = create_new_doc(tx, req, scope_id, doc_id)?;
     if let Some((story, volume)) = volume {
-        place_draft_in_volume(tx, context, doc_id, story, volume)?;
+        place_draft(tx, context, doc_id, story, Some(volume))?;
     }
     Ok(created)
 }
@@ -594,12 +653,51 @@ fn creation_recorded(
     }
 }
 
+/// Đọc ngôn ngữ của chỗ chứa trong giao dịch tạo Doc. Kho cũ thiếu Thư viện
+/// hoặc thiết lập rỗng dùng mặc định danh mục. Giá trị sai kiểu trả `db.integrity`.
+pub(super) fn default_doc_language(
+    tx: &Transaction<'_>,
+    context: ContextId,
+    volume: Option<VolumeId>,
+) -> Result<String, AppError> {
+    let (scope, library) = tx.query_row(
+        "SELECT scope_id, (SELECT scope_id FROM scopes WHERE scope_kind = 'library')
+         FROM contexts WHERE context_id = ?1",
+        [context.to_bytes()],
+        |row| {
+            Ok((
+                row.get::<_, [u8; 16]>(0)?,
+                row.get::<_, Option<[u8; 16]>>(1)?,
+            ))
+        },
+    )?;
+    let target = library.map(|id| match volume {
+        Some(volume) => ScopeTarget::Volume(volume),
+        None if scope == id => ScopeTarget::Library(LibraryId::from_bytes(id)),
+        None => ScopeTarget::Story(StoryId::from_bytes(scope)),
+    });
+    let mut value = read_scope_setting(tx, target, "lang.default")?;
+    if value.as_str() == Some("") {
+        value = read_scope_setting(tx, None, "lang.default")?;
+    }
+    value
+        .as_str()
+        .filter(|tag| !tag.is_empty())
+        .map(str::to_owned)
+        .ok_or_else(|| AppError::new("db.integrity").with_detail("Invalid lang.default"))
+}
+
 fn create_new_doc(
     tx: &Transaction<'_>,
     req: EdDocCreateReq,
     scope_id: Uuid,
     doc_id: DocId,
 ) -> Result<EdDocCreateRes, AppError> {
+    let language_tag = if req.language_tag.is_empty() {
+        default_doc_language(tx, req.context_id, req.volume_id)?
+    } else {
+        req.language_tag
+    };
     let now = utc_now()?;
     create_object(tx, doc_id.0, "doc", Some(scope_id), now)?;
     tx.execute(
@@ -609,7 +707,7 @@ fn create_new_doc(
             doc_id.to_bytes(),
             req.title,
             req.doc_kind.as_str(),
-            req.language_tag,
+            language_tag,
             now
         ],
     )?;

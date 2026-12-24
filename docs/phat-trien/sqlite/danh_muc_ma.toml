@@ -57,6 +57,8 @@ pub_target = { bang = "pub_targets", chu = "m09_pub" }
 "version.created" = "Tạo phiên bản (bản sao độc lập của revision)"
 "structure.created" = "Tạo Truyện, Quyển hoặc Chương"
 "structure.moved" = "Dời, gom, đổi thứ tự, đánh số lại"
+"structure.updated" = "Đổi tên, mô tả hoặc bìa của Truyện, Quyển, Chương (TL 22/12, P-A49)"
+"doc.renamed" = "Đổi tên Bản thảo (TL 22/12, P-A49)"
 "object.archived" = "Đối tượng vào Lưu trữ"
 "idea.changed" = "Ý tưởng tạo, đổi tiêu đề, gắn hoặc gỡ tag (M1, P-M16)"
 "object.restored" = "Đối tượng được khôi phục"
@@ -69,6 +71,7 @@ pub_target = { bang = "pub_targets", chu = "m09_pub" }
 "wiki.profile_merged" = "Hồ sơ đã gộp; ID cũ chuyển hướng"
 "tl.scene_changed" = "Cảnh thêm, sửa, xóa"
 "tl.order_changed" = "Thứ tự kể đổi (dời cảnh, dời Chương, gắn neo)"
+"tl.anchor_lost" = "Neo cảnh mất sau khi sửa"
 "cal.time_changed" = "Giờ cảnh hoặc mốc thế giới đổi"
 "cal.calendar_changed" = "Lịch sửa, bỏ hoặc khôi phục liên kết"
 
@@ -89,7 +92,7 @@ pub_target = { bang = "pub_targets", chu = "m09_pub" }
 "wiki.rel" = { chu = "m03_rel", muc = "basic", ten = "Quan hệ trực tiếp, gia phả" }
 "wiki.relx" = { chu = "m03_rel", muc = "adv", ten = "Quan hệ nâng cao" }
 "wiki.place" = { chu = "m03_rel", muc = "adv", ten = "Nơi chốn: cai quản, đường đi" }
-"wiki.stat" = { chu = "m03_rel", muc = "adv", ten = "Hệ cấp bậc, cây kỹ năng, chỉ số" }
+"wiki.stat" = { chu = "m03_rel", muc = "basic", ten = "Hệ cấp bậc, cây kỹ năng, chỉ số" }
 "tl.lin" = { chu = "m04_tl", muc = "basic", ten = "Cảnh theo Chương, Arc" }
 "tl.multi" = { chu = "m04_tl", muc = "adv", ten = "Làn góc nhìn, đa tuyến" }
 "tl.series" = { chu = "m04_tl", muc = "adv", ten = "Xuyên Quyển, phân bổ" }
@@ -181,7 +184,7 @@ wiki_duplicate = { chu = "m02_wiki", ten = "Hồ sơ có thể trùng, gợi ý 
 wiki_ref_purged = { chu = "m02_wiki", ten = "Giá trị trỏ tới hồ sơ đã xóa vĩnh viễn", dedupe = "ref:<attribute_id>" }
 wiki_ref_outside_package = { chu = "m02_wiki", ten = "Hồ sơ ở ngoài gói", dedupe = "wiki_ref_outside_package:<attribute_id>:<profile_id>" }
 idea_target_relink = { chu = "m01_idea", ten = "Đích của lượt dùng ý tưởng cần gắn lại", dedupe = "use:<id>" }
-moc_shift_impact = { chu = "m07_moc", ten = "Dời mốc ảnh hưởng dữ kiện", dedupe = "shift:<id>" }
+moc_shift_impact = { chu = "m07_moc", ten = "Dời mốc ảnh hưởng dữ kiện", dedupe = "shift:<fact_id>" }
 moc_unresolved = { chu = "m07_moc", ten = "Chưa xác định hoặc cần đối chiếu", dedupe = "fact:<id>" }
 route_merge_broken = { chu = "n4", ten = "Điểm gộp tuyến bị lệch sau khi sửa", dedupe = "merge:<context>:<id>" }
 tr_review_needed = { chu = "m10_tr", ten = "Bản dịch cần rà", dedupe = "tr:<id>" }
@@ -225,7 +228,7 @@ fan = { nhom = "genre", ten = "Huyền huyễn, Fantasy, Khoa học viễn tư�
 tien = { nhom = "genre", ten = "Tiên hiệp, Tu chân, Võ hiệp", tinh_nang = ["wiki.prof", "wiki.time", "wiki.stat", "wiki.rel", "wiki.relx", "tl.lin", "tl.world", "tl.warp", "search.state"], kiem_tra = "record" }
 mys = { nhom = "genre", ten = "Trinh thám, Bí ẩn, Kinh dị", tinh_nang = ["wiki.prof", "wiki.prop", "wiki.time", "moc.know", "wiki.relx", "tl.lin", "tl.world", "tl.clue", "search.scene"], kiem_tra = "warn" }
 rom = { nhom = "genre", ten = "Ngôn tình, Tình cảm", tinh_nang = ["wiki.prof", "wiki.time", "wiki.rel", "moc.know", "tl.lin"], kiem_tra = "record" }
-rpg = { nhom = "genre", ten = "LitRPG, Hệ thống, Game", tinh_nang = ["wiki.prof", "wiki.time", "wiki.stat", "tl.lin", "search.state"], kiem_tra = "warn" }
+rpg = { nhom = "genre", ten = "LitRPG, Hệ thống, Game", tinh_nang = ["wiki.prof", "wiki.time", "wiki.stat", "wiki.rel", "wiki.relx", "tl.lin", "search.state"], kiem_tra = "warn" }
 his = { nhom = "genre", ten = "Lịch sử, Dã sử", tinh_nang = ["wiki.prof", "wiki.cite", "wiki.rel", "tl.lin", "tl.world", "tl.cal", "tl.calx"], kiem_tra = "record" }
 fanf = { nhom = "genre", ten = "Đồng nhân, Fanfiction", tinh_nang = ["wiki.prof", "wiki.canon", "tl.lin", "tl.world"], kiem_tra = "record" }
 life = { nhom = "genre", ten = "Đời thường, Hiện đại, Học đường", tinh_nang = ["wiki.prof", "jour.goal"], kiem_tra = "off" }
@@ -326,13 +329,33 @@ resolution_code = ["relinked", "unlinked"]
 [m02.attribute]
 # wiki_attribute_defs.value_kind (P-M02, chốt 12/12). DDL không có CHECK IN cho tập sẽ còn tăng; app kiểm theo mục này.
 value_kind = ["text", "number", "date", "option", "ref"]
+# wiki_attribute_options.builtin_code của trường có sẵn gender (P-M60, TL 23/12). Lựa chọn tác giả tự thêm không có mã.
+gender_code = ["male", "female", "other"]
 
 [m03.relation]
 # rel_types.family_no (đặc tả 30/11 §4.2; họ 17 «Khác» chốt 12/12, P-M03). DDL chỉ kiểm family_no >= 1; app kiểm theo mục này.
 family_no = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
 
+[m06.prop]
+# Lượt mệnh đề (A8 TYPES, chủ dự án chốt 20/12 theo Kế hoạch đợt 4 Q1; P-M41). DDL không CHECK IN; app kiểm theo mục này.
+turn_kind = ["witness", "say", "rebut", "reveal", "pretend", "evidence", "propaganda", "unmask"]
+# Vai của người trong lượt: from là người nói, người giả vờ, người lộ dấu hiệu; to là người nhận, người quan sát.
+turn_role = ["from", "to"]
+# Phản ứng của người nhận khi nghe kể (R2): Tin, Nghi, Không tin.
+reaction = ["believe", "doubt", "disbelieve"]
+# Lý do đóng mệnh đề (P-M40 Bất biến 6; TL 21/12): author là tác giả đóng, endpoint là đóng theo điểm kết thúc (8C-3).
+closed_reason = ["author", "endpoint"]
+# Vai của người tham gia mệnh đề (prop_participants.role_code; TL 21/12). Vai witness của người tham gia khác loại lượt witness ở turn_kind.
+participant_role = ["asker", "knower", "subject", "witness"]
+
 [m01.idea]
 # Vòng đời ý tưởng (09 M1 §3; chốt TL 17/12, P-M17). Lưu trữ đi qua objects (N1), không phải mã vòng đời. Chưa có «Hoàn tất» ở v0 nên tập còn có thể tăng: DDL không CHECK IN, app kiểm theo mục này.
 lifecycle_code = ["new", "keep", "later"]
+# Hành động chấm thẻ của lượt duyệt (P-M26; TL 21/12 theo mô phỏng #493). Lưu ở bảng local_idea_review_*, app kiểm theo mục này.
+review_action = ["keep", "later", "skip", "archive"]
 # Trạng thái từng lượt dùng ở idea_uses.use_code (09 M1 §3: Tham khảo → Dự định dùng → Đã dùng). Migration m01_idea/0002 bỏ CHECK IN cũ ('planned', 'used').
 use_code = ["reference", "planned", "used"]
+
+[m05.cal]
+# cal_calendars.template_code: lịch quen làm điểm xuất phát (A16 TPLN; P-M46, TL 21/12). Gregory (1 = giây, nhuận 4/100/400), Âm dương (lịch trung bình, không phải âm lịch thiên văn), Chỉ đếm ngày, Không năm (tuần và mùa song song). DDL không CHECK IN; app kiểm theo mục này.
+template_code = ["greg", "amduong", "ngay", "chuky"]

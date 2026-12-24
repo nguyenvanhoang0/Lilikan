@@ -8,8 +8,8 @@
   import type {
     BackupJobStatus,
     BackupListing,
-    BackupSample,
     BackupScope,
+    BackupSettingsSource,
     JobSubmission,
   } from "../../bridge/backup-commands";
   import { newOpId } from "../../bridge/commands";
@@ -35,7 +35,7 @@
 
   interface Props {
     active: boolean;
-    sample?: BackupSample;
+    sample?: BackupSettingsSource;
     vaultFolder: string | null;
     returnLabel: string;
     onreturn: () => void;
@@ -70,6 +70,8 @@
 
   let heading = $state<HTMLElement>();
   let destination = $state("");
+  // Câu mở đầu nói về nơi lưu nên chờ đọc xong lần đầu.
+  let destinationRead = $state(false);
   let journal = $state(true);
   let rows = $state.raw<ScopeRow[]>([]);
   let loading = $state(false);
@@ -153,10 +155,15 @@
       if (id !== refreshId) return;
       if (location !== destination) rows = [];
       destination = location;
+      destinationRead = true;
       journal = include.value;
+      const storyList = sample.loadStories
+        ? await sample.loadStories()
+        : sample.stories();
+      if (id !== refreshId) return;
       const scopes: Omit<ScopeRow, "listing">[] = [
         { scope: fullScope, title: t("settings.backup.library") },
-        ...sample.stories().map(({ id, title }) => ({
+        ...storyList.map(({ id, title }) => ({
           scope: { kind: "story" as const, id },
           title,
         })),
@@ -477,7 +484,17 @@
         <h2 id="settings-data-title" bind:this={heading} tabindex="-1">
           {t("settings.page.data")}
         </h2>
-        <p class="lead">{t("settings.page.lead")}</p>
+        <p class="lead" aria-busy={!destinationRead}>
+          {#if destinationRead}
+            {t(
+              destination === ""
+                ? "settings.page.lead_no_backup"
+                : "settings.page.lead",
+            )}
+          {:else}
+            &nbsp;
+          {/if}
+        </p>
         <Tabs
           label={t("settings.page.tabs")}
           tabs={[{ id: "backup", label: t("settings.backup.tab") }]}
@@ -501,7 +518,13 @@
               <section class="block" aria-label={t("settings.backup.title")}>
                 <h3>{t("settings.backup.title")}</h3>
                 {#if backupPaused}
-                  <p role="status">{t("shell.vault.missing_hint")}</p>
+                  <p role="status">
+                    {t(
+                      destination === ""
+                        ? "shell.vault.missing_hint_no_backup"
+                        : "shell.vault.missing_hint",
+                    )}
+                  </p>
                 {/if}
                 {#if rows.length > 0}
                   <div

@@ -6,8 +6,9 @@ mod snapshot;
 
 use std::{num::NonZeroU32, path::PathBuf, sync::atomic::AtomicBool};
 
-use rusqlite::Connection;
+use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
 use uuid::Uuid;
 
 use self::{
@@ -19,9 +20,12 @@ use super::{
     jobs::{JobBatch, JobRequest, JobStatus},
     storage::{DbFile, Vault},
 };
-use crate::common::{
-    error::AppError,
-    id::{ChapterId, ContextId, StoryId, VolumeId},
+use crate::{
+    common::{
+        error::AppError,
+        id::{ChapterId, ContextId, DocId, StoryId, VolumeId},
+    },
+    foundation::n4_versions::{find_visible_revision, read_content},
 };
 
 /// Phạm vi xuất trong một Truyện ở nhánh được yêu cầu.
@@ -94,9 +98,10 @@ impl Vault {
                 checked = true;
             }
             if index == manifest.item_count {
+                let receipt = chapter_receipt(tx, job_id, &manifest)?;
                 return Ok(JobBatch::Done {
                     item_count: 0,
-                    receipt: None,
+                    receipt,
                 });
             }
             let item = Item::load(tx, job_id, index)?;
@@ -117,9 +122,12 @@ impl Vault {
             }
             if index + 1 == manifest.item_count {
                 release_content(tx, job_id)?;
+                // Việc xuất một Chương ghi nguyên tên tệp đã làm sạch/rút gọn trong receipt (P-B51, TL 22/12).
+                let receipt = matches!(manifest.selection.scope, ExportScope::Chapter(_))
+                    .then(|| json!({ "file_name": item.file_name }));
                 Ok(JobBatch::Done {
                     item_count: 1,
-                    receipt: None,
+                    receipt,
                 })
             } else {
                 Ok(JobBatch::More(NonZeroU32::MIN))
@@ -140,6 +148,120 @@ impl Vault {
         }
         Ok(status)
     }
+
+    /// Dựng Markdown của một Doc ở đúng revision đã lưu bằng bộ chuyển của P-A19.
+    /// Kiểm revision thuộc `(context_id, doc_id)`; chỉ trả `story_id`, `chapter_id`,
+    /// `include_archived` và dùng `chapters.title` khi Doc là Doc chính được chọn bởi
+    /// `ORDER BY position, doc_id LIMIT 1`.
+    pub fn chapter_markdown(
+        &self,
+        context_id: ContextId,
+        doc_id: DocId,
+        revision_id: Uuid,
+    ) -> Result<ChapterMarkdown, AppError> {
+        self.read(DbFile::Workspace, |conn| {
+            let revision = find_visible_revision(conn, context_id, doc_id, revision_id)?
+                .ok_or_else(|| {
+                    AppError::new("notfound.object")
+                        .with_detail("Revision does not belong to this document and context")
+                })?;
+            let (doc_title, doc_lifecycle) = conn
+                .query_row(
+                    "SELECT d.title, o.lifecycle FROM docs d
+                     JOIN objects o ON o.object_id = d.doc_id
+                     WHERE d.doc_id = ?1 AND o.presence = 'present'",
+                    [doc_id.to_bytes()],
+                    |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)),
+                )
+                .optional()?
+                .ok_or_else(|| AppError::new("notfound.object"))?;
+            let main_chapter = main_chapter_for_doc(conn, context_id, doc_id)?;
+            let (title, story_id, chapter_id, include_archived) = match main_chapter {
+                Some((story_id, chapter_id, chapter_title, container_archived)) => (
+                    chapter_title,
+                    Some(story_id),
+                    Some(chapter_id),
+                    Some(container_archived || doc_lifecycle == "archived"),
+                ),
+                None => (doc_title, None, None, None),
+            };
+            let content = read_content(conn, &revision.content_key)?;
+            let markdown = to_markdown(&title, content)?;
+            Ok(ChapterMarkdown {
+                markdown,
+                revision_id: revision.revision_id,
+                title,
+                story_id,
+                chapter_id,
+                include_archived,
+            })
+        })
+    }
+}
+
+/// Chuỗi Markdown của một Doc ở một revision đã lưu kèm Chương và cờ Lưu trữ nếu Doc là Doc chính.
+#[derive(Debug, PartialEq, Eq)]
+pub struct ChapterMarkdown {
+    pub markdown: String,
+    pub revision_id: Uuid,
+    pub title: String,
+    pub story_id: Option<StoryId>,
+    pub chapter_id: Option<ChapterId>,
+    pub include_archived: Option<bool>,
+}
+
+fn chapter_receipt(
+    conn: &Connection,
+    job_id: Uuid,
+    manifest: &Manifest,
+) -> Result<Option<Value>, AppError> {
+    if !matches!(manifest.selection.scope, ExportScope::Chapter(_)) || manifest.item_count != 1 {
+        return Ok(None);
+    }
+    let item = Item::load(conn, job_id, 0)?;
+    Ok(Some(json!({ "file_name": item.file_name })))
+}
+
+fn main_chapter_for_doc(
+    conn: &Connection,
+    context_id: ContextId,
+    doc_id: DocId,
+) -> Result<Option<(StoryId, ChapterId, String, bool)>, AppError> {
+    conn.query_row(
+        "SELECT c.story_id, c.chapter_id, c.title,
+                (co.lifecycle = 'archived' OR COALESCE(vo.lifecycle, 'active') = 'archived')
+         FROM chapter_docs link
+         JOIN chapter_placements p
+           ON p.context_id = link.context_id AND p.chapter_id = link.chapter_id
+         JOIN chapters c ON c.chapter_id = link.chapter_id
+         JOIN objects co ON co.object_id = c.chapter_id
+         LEFT JOIN volumes v ON v.volume_id = p.volume_id
+         LEFT JOIN objects vo ON vo.object_id = p.volume_id
+         WHERE link.context_id = ?1
+           AND link.doc_id = ?2
+           AND c.detached = 0
+           AND co.presence = 'present'
+           AND (p.volume_id IS NULL OR (v.detached = 0 AND vo.presence = 'present'))
+           AND link.doc_id = (
+               SELECT main.doc_id FROM chapter_docs main
+               WHERE main.context_id = link.context_id
+                 AND main.chapter_id = link.chapter_id
+                 AND main.role_code = 'main'
+               ORDER BY main.position, main.doc_id
+               LIMIT 1
+           )",
+        params![context_id.to_bytes(), doc_id.to_bytes()],
+        |row| {
+            Ok((
+                StoryId::from_bytes(row.get(0)?),
+                ChapterId::from_bytes(row.get(1)?),
+                row.get(2)?,
+                row.get(3)?,
+            ))
+        },
+    )
+    .optional()
+    .map_err(Into::into)
 }
 
 fn preflight(

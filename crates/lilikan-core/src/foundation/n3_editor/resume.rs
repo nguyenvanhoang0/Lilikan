@@ -33,13 +33,14 @@ pub enum ResumeScope {
 impl ResumeScope {
     fn key(self, workspace_key: &str) -> (&'static str, String) {
         match self {
-            Self::Doc(target) => (
-                "doc",
-                format!("{}:{}", target.context_id.0, target.doc_id.0),
-            ),
+            Self::Doc(target) => ("doc", doc_key(target)),
             Self::Space => ("space", workspace_key.to_owned()),
         }
     }
+}
+
+pub(super) fn doc_key(target: DocTarget) -> String {
+    format!("{}:{}", target.context_id.0, target.doc_id.0)
 }
 
 /// Bản đã ghi bền và vị trí riêng của tác giả trong bản đó.
@@ -516,6 +517,8 @@ fn require_target(conn: &Connection, target: DocTarget) -> Result<(), AppError> 
 }
 
 fn can_resume_at(conn: &Connection, point: &ResumePoint) -> Result<bool, AppError> {
+    let [_, earlier] =
+        n4_versions::history_contexts(conn, point.target.context_id, point.target.doc_id)?;
     Ok(conn.query_row(
         "SELECT EXISTS (
             SELECT 1 FROM doc_revisions AS revision
@@ -524,7 +527,7 @@ fn can_resume_at(conn: &Connection, point: &ResumePoint) -> Result<bool, AppErro
             JOIN objects AS version ON version.object_id = tip.version_id
             WHERE tip.context_id = ?1 AND revision.doc_id = ?2 AND revision.version_id = ?3
               AND revision.revision_id = ?4
-              AND (revision.context_id = tip.context_id OR revision.revision_id = tip.revision_id)
+              AND (revision.context_id IN (tip.context_id, ?5) OR revision.revision_id = tip.revision_id)
               AND version.lifecycle = 'active' AND version.presence = 'present'
          )",
         params![
@@ -532,6 +535,7 @@ fn can_resume_at(conn: &Connection, point: &ResumePoint) -> Result<bool, AppErro
             point.target.doc_id.to_bytes(),
             point.version_id.as_bytes(),
             point.revision_id.as_bytes(),
+            earlier.to_bytes(),
         ],
         |row| row.get(0),
     )?)

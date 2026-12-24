@@ -12,10 +12,10 @@ Bỏ khung và ba nút mặc định của Windows (decorations tắt). Lilikan 
 Trạng thái
 Chủ đề
 Trỏ, nhấn thử ba nút. Bấm Đóng để xem trạng thái đang lưu trước khi đóng.
-LMùa gió chướng · Quyển 2 · Chương 12 · Cầu Bến Gió Đang lưu trước khi đóng…
+(logo)Mùa gió chướng · Quyển 2 · Chương 12 · Cầu Bến Gió Đang lưu trước khi đóng…
 Quyển 2 · Chương 12
 Cầu Bến Gió
-LMùa gió chướng · Quyển 2 · Chương 12 · Cầu Bến Gió
+(logo)Mùa gió chướng · Quyển 2 · Chương 12 · Cầu Bến Gió
 123 456 7
 Giải phẫu thanh khung, cao 36 px, khi thanh điều hướng ở phải, trên hoặc dưới. Số khớp với bảng bên phải.
 1 · Dấu L
@@ -34,13 +34,13 @@ Một nút hai trạng thái: cửa sổ thường hiện ô vuông, nhãn “Ph
 6 px trong suốt quanh cửa sổ (ngoài phần vẽ), góc 12 px. Bóng và bo góc 8 px theo Windows 11; phóng to thì bỏ bo góc.
 #### Trạng thái nút
 ThườngNét chữ thanh điều hướng, 82 % độ đậm
-TrỏÔ bo 8 px nền sáng 10 %; Đóng: nền đỏ đất #B13A2B, nét trắng
+TrỏCả ô 46 × 36 px nền sáng 10 %; Đóng: cả ô nền đỏ đất #B13A2B, nét trắng
 Trỏ ĐóngNét trắng trên #B13A2B, tương phản khoảng 6 : 1
 NhấnNền 22 %; Đóng: #962F22
 Không có focusTiêu đề và nét còn 55 %; vẫn bấm được
 #### Quy tắc
 Kích thước
-Dải 36 px. Vùng bấm mỗi nút 44 × 36 px, ô hiện 32 × 26 px bo 8 px, nét 12 px dày 1,5 px đầu tròn. Tính theo DIP, theo tỉ lệ màn hình.
+Dải 36 px. Mỗi nút 46 × 36 px; khi trỏ, cả ô 46 × 36 px đổi nền, không bo, như nút khung của Windows 11. Nét 12 px dày 1,5 px đầu tròn. Tính theo DIP, theo tỉ lệ màn hình.
 Mép màn hình
 Phóng to thì vùng bấm của Đóng chạm góc trên phải, ba nút chạm mép trên: đẩy chuột vào góc là trúng (luật Fitts). Không chừa lề phải.
 Bố cục ghép
@@ -56,7 +56,7 @@ Nền dải lấy màu thanh điều hướng của chủ đề (--rail), nên n
 Thanh điều hướng ở trên hoặc dưới
 Dải khung vẫn ở trên cùng, thanh điều hướng nằm ngay dưới. Thanh trạng thái không đổi chỗ.
 #### Tập trung
-LMùa gió chướng · Quyển 2 · Chương 12 · Cầu Bến Gió
+(logo)Mùa gió chướng · Quyển 2 · Chương 12 · Cầu Bến Gió
 Cầu Bến Gió
 Tập trung: dải khung ẩn. Đưa chuột lên mép trên 4 px, hoặc nhấn Alt, dải trượt xuống; rời chuột 1,2 giây thì ẩn lại. Esc vẫn là thoát Tập trung.
 Khi giao diện đã chết. Ba nút nằm trong WebView, nên khi WebView2 sập chúng không bấm được. Lối thoát còn lại là Alt+F4 và chuột phải nút trên thanh tác vụ › Đóng cửa sổ; adapter coi cả hai là yêu cầu đóng có hạn chờ (P-B16). Vì vậy mọi thông báo sự cố đều do adapter mở ở một cửa sổ riêng, không vẽ trong trang đang chết. Nền cửa sổ đặt màu --bg của chủ đề, để khi trang trắng hoặc chưa tải không thành khung đen.
@@ -79,17 +79,17 @@ AdapterNghe sự kiện tiến trình WebView2 lỗi
 AdapterLần 1, lần 2 trong tiến trình: tải lại trang ngay, không hỏi (hình 2a, 2b)
 AdapterLần 3: không tải lại; mở cửa sổ sự cố “Giao diện lỗi lặp lại” (hình 2c)
 Giao diệnVào lại Viết tiếp, hiện dải “Lilikan vừa mở lại giao diện”
-LLilikan
-L
+(logo)Lilikan
+(logo)
 Đang mở lại chỗ bạn đang viết…
 2a · Màn mở lại. Trang vừa tải lại hiện nền giấy và dấu L trong lúc đọc điểm Viết tiếp; không có khung đen, không có vòng xoay lớn.
-LMùa gió chướng · Quyển 2 · Chương 12 · Cầu Bến Gió
+(logo)Mùa gió chướng · Quyển 2 · Chương 12 · Cầu Bến Gió
 i
 Lilikan vừa mở lại giao diện vì phần hiển thị gặp lỗi. Bạn đang ở đúng chỗ, theo lần lưu lúc 14:32. Phần gõ sau giờ đó không giữ được.
 Đã hiểuXem chi tiết
 Cầu Bến Gió
 2b · Sau khi tự tải lại. Dải nằm trên vùng viết, không chặn gõ, không tự tắt; tắt bằng Đã hiểu. Giờ là lần lưu bền gần nhất.
-LLilikan · Sự cố
+(logo)Lilikan · Sự cố
 !
 ##### Giao diện Lilikan gặp lỗi lặp lại
 Lilikan đã mở lại giao diện hai lần nhưng vẫn lỗi. Phần đã lưu đến 14:32 vẫn an toàn trong kho.
@@ -103,13 +103,13 @@ Mở thư mục nhật ký
 Mở lại một lần nữaThoát Lilikan
 Trái: cửa sổ sự cố. Phải: bản dự phòng bằng hộp thoại Windows khi không mở được WebView mới (WebView2 hỏng hẳn); cùng chữ, cùng nút mặc định.
 2c · Lần sập thứ ba trong một tiến trình. Adapter mở cửa sổ sự cố riêng (WebView mới, khung Lilikan, chỉ có nút Đóng). Nút chính Thoát Lilikan; Enter chọn nút chính, Esc như Đóng.
-LMùa gió chướng · Quyển 2 · Chương 12 · Cầu Bến Gió
+(logo)Mùa gió chướng · Quyển 2 · Chương 12 · Cầu Bến Gió
 i
 Lần trước Lilikan đóng khi giao diện không phản hồi. Đã mở theo lần lưu lúc 21:05 hôm qua; phần gõ sau giờ đó không giữ được.
 Đã hiểu
 Cầu Bến Gió
 2d · Lần mở sau một lần đóng dự phòng. Chỉ hiện một lần; mở được đúng Chương thì nằm trên vùng viết, về Thư viện thì nằm đầu Thư viện.
-LMùa gió chướng · Quyển 2 · Chương 12 · Cầu Bến GióĐang lưu trước khi đóng…
+(logo)Mùa gió chướng · Quyển 2 · Chương 12 · Cầu Bến GióĐang lưu trước khi đóng…
 Cầu Bến Gió
 ##### Chưa lưu được phần đang viết
 Lilikan đã thử lưu nhưng chưa được: ổ đĩa đã đầy. Nếu đóng bây giờ, phần gõ từ 14:32 đến giờ sẽ mất.
@@ -128,7 +128,7 @@ Ca thường không có màn mới: cửa sổ cũ lên trước, lần mở th�
 | Kẹt (giao diện không trả lời trong [cua_so] hoi_giao_dien_toi_da) | Như trên | Tiến trình cũ mở cửa sổ sự cố “Lilikan đang mở nhưng không phản hồi” (hình 3a) |
 | Kho bị chương trình khác giữ | Không có tiến trình Lilikan cũ: mở bình thường, gặp vault.locked | Màn Chưa mở kho, trạng thái “Kho đang bị giữ” (hình 4b) |
 
-LLilikan · Sự cố
+(logo)Lilikan · Sự cố
 !
 ##### Lilikan đang mở nhưng không phản hồi
 Cửa sổ Lilikan đang chạy không trả lời. Có thể nó đang bận việc nặng; đợi thêm thường là đủ.
@@ -147,14 +147,14 @@ Mở lần hai kèm đường dẫn (bấm đúp gói .lilikan, lối tắt tớ
 ### Màn Chưa mở kho
 Nền N1 · làn B
 Hiện khi khởi động mà chưa có kho mở được (B05-R3). Thay trang trạng thái tạm hiện nay. Thanh điều hướng chỉ còn Cài đặt và Trợ giúp; dải khung đủ ba nút.
-LLilikan
-L
+(logo)Lilikan
+(logo)
 ##### Chưa mở kho nào
 Kho là thư mục giữ các Truyện, Wiki và bản sao lưu của bạn. Chọn thư mục kho có sẵn, hoặc tạo kho mới ở chỗ bạn muốn.
 Tạo kho mới…Mở kho…
 Kho lần trước: D:\Viết\Kho Lilikan · Mở lại
 4a · Chưa chọn kho (hủy hộp chọn, lần đầu dùng).
-LLilikan
+(logo)Lilikan
 !
 ##### Kho đang bị một chương trình khác giữ
 Lilikan không mở được D:\Viết\Kho Lilikan vì một chương trình khác đang dùng nó: Lilikan của tài khoản Windows khác, công cụ đồng bộ, hoặc một Lilikan cũ còn chạy ngầm.
@@ -162,7 +162,7 @@ Lilikan không mở được D:\Viết\Kho Lilikan vì một chương trình kh�
 Mở kho khác…Thử lại
 Mở thư mục kho để xem chương trình nào đang dùng nó
 4b · Kho đang bị chương trình khác giữ (vault.locked sau P-B17). Thử lại giữ op_id.
-LLilikan
+(logo)Lilikan
 !
 ##### Không thấy thư mục kho
 D:\Viết\Kho Lilikan không còn ở chỗ cũ: có thể đã đổi tên, dời đi, hoặc ổ đĩa chưa cắm.

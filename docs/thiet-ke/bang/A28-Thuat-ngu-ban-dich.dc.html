@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lilikan · Thuật ngữ bản dịch</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.tz{--navW:68px;--nbS:48px;--sbH:30px;--sbF:12px;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.5;color:var(--ink);background:var(--bg);min-height:100vh}
+.tz *{box-sizing:border-box}
+.tz button{font:inherit;color:inherit;cursor:pointer}
+.tz :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tz .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.dd-sub{flex-basis:100%;font-size:11.5px;color:var(--muted)}
+.dd-sub:empty{display:none}
+.doc{padding:8px 64px 80px}
+.doc .btn{gap:6px;flex:none;justify-content:center}
+.dd{position:relative;display:inline-block;vertical-align:middle;max-width:100%;width:max-content;justify-self:start;margin:0}
+.dd-btn{display:inline-flex;align-items:center;gap:8px;max-width:100%;height:32px;padding:0 9px 0 12px;border:1px solid var(--ctl);border-radius:9px;background:var(--surface);font-size:12.5px;color:var(--ink);cursor:pointer}
+.dd-btn:hover{background:var(--line2)}
+.dd-btn[aria-expanded=true]{border-color:var(--accent)}
+.dd-btn>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-btn>svg{flex:none;width:12px;height:12px;color:var(--muted)}
+.dd-bk{position:fixed;inset:0;z-index:59;background:transparent}
+.dd-menu{position:absolute;z-index:60;top:calc(100% + 4px);left:0;min-width:220px;width:max-content;max-width:min(420px,92vw);max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:1px;padding:4px;background:var(--surface);border:1px solid var(--ctl);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.dd-list{display:flex;flex-direction:column;gap:1px}
+.dd-q{flex:none;height:30px;margin:2px 2px 6px;padding:0 10px;border:1px solid var(--ctl);border-radius:7px;background:var(--bg);font:inherit;font-size:13px;color:var(--ink)}
+.dd-none{margin:6px 10px;font-size:12.5px;color:var(--muted)}
+.dd-list>button{position:relative;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:1px;flex:none;width:100%;min-height:32px;height:auto;margin:0;padding:6px 10px 6px 28px;border:0;border-radius:6px;background:transparent;text-align:left;font-size:13px;line-height:1.35;color:var(--ink);cursor:pointer}
+.dd-list>button:hover{background:var(--line2)}
+.dd-list>button[aria-selected=true]{background:var(--sel)}
+.dd-list>button[aria-selected=true]::before{content:"✓";position:absolute;left:10px;top:6px;color:var(--accent)}
+.dd-list>button[aria-disabled=true]{opacity:.45;cursor:default}
+.dd-list>button>*{max-width:100%}
+.dd-list>button>div{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;width:100%}
+.dd-menu [class*=radio],.dd-menu [class*=-chk],.dd-menu [class*=check]{display:none}
+.sb{flex:0 0 30px;display:flex;align-items:center;gap:2px;padding:0 10px;border-top:1px solid var(--line2);background:var(--bg2);font-size:12px;color:var(--muted)}
+.app[data-st=top] .sb{order:-1;border-top:0;border-bottom:1px solid var(--line2)}
+.app[data-st=hide] .sb{display:none}
+.si{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:12px;white-space:nowrap}
+.si:hover{background:var(--line2);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface);color:var(--ink);font-size:13px;white-space:nowrap}
+.btn:hover{background:var(--sel)}
+.btn.pri{border-color:var(--btn);background:var(--btn);color:var(--onbtn);font-weight:600}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--line2)}
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;vertical-align:middle;gap:0;padding:0;border:1px solid var(--ctl);border-radius:9px;background:var(--surface);overflow:hidden}
+.seg button{height:30px;padding:0 12px;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;font-size:12.5px;color:var(--ink2)}
+.seg button:first-child{border-left:0}
+.seg button:hover{background:var(--line2)}
+.seg button[aria-checked=true]{background:var(--accent);color:var(--onaccent)}
+.seg button[aria-checked=true] .ico{color:inherit}
+.seg button[aria-disabled=true]{opacity:.45;cursor:default}
+.btn .ico{width:17px;height:17px}
+.ltool .btn{height:36px}
+.btn[data-on=true]{border-color:var(--accent);background:var(--sel)}
+.sb{flex-basis:var(--sbH);font-size:var(--sbF)}
+.wf{position:relative;display:flex;flex-direction:column;height:100vh;min-height:620px;overflow:hidden;background:var(--rail)}
+.wf>.app{flex:1 1 0;height:auto;min-height:0}
+.wf .tbar{flex:0 0 36px;display:flex;align-items:center;background:var(--rail);color:var(--railInk);user-select:none;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+.wf .tb-l{position:relative;flex:none;display:grid;place-items:center;width:22px;height:22px;margin:0 10px 0 12px;border-radius:7px;background:var(--logoBg);border:1px solid var(--logoLine)}
+.wf .tb-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+.wf .tb-sp{flex:1}
+.wf .tb-b{display:flex;align-self:stretch}
+.wf .tbb{position:relative;display:grid;place-items:center;width:46px;height:100%;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}
+.wf .tbb::before{content:"";position:absolute;inset:0;border-radius:0;transition:background .12s}
+.wf .tbb svg{position:relative;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.wf .tbb:hover::before{background:var(--railHover)}
+.wf .tbb:active::before{background:var(--railOn)}
+.wf .tbb.x:hover{color:#fff}
+.wf .tbb.x:hover::before{background:#B13A2B}
+.wf .tbb.x:active::before{background:#962F22}
+.wf[data-nav=left] .tb-l{display:none}
+.wf[data-nav=left] .tb-t{padding-left:calc(var(--navW) + 16px)}
+.wf[data-mode=focus1] .tbar,.wf[data-mode=focus2] .tbar{position:absolute;top:0;left:0;right:0;z-index:40;transform:translateY(-100%);transition:transform .18s ease .6s;box-shadow:0 6px 18px var(--shadow)}
+.wf[data-mode] .tbar:hover,.wf[data-mode] .tbar:focus-within{transform:none;transition-delay:0s}
+.wf .tbar{transition:none!important}
+.wf .tbb:hover::before{background:Highlight}
+.wf .tbb:hover{color:HighlightText}
+.tbar{position:relative;display:flex;align-items:center;height:36px;background:var(--rail);color:var(--railInk);user-select:none;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+.tb-l{position:relative;flex:none;display:grid;place-items:center;width:22px;height:22px;margin:0 10px 0 12px;border-radius:7px;background:var(--logoBg);border:1px solid var(--logoLine)}
+.tb-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+.tb-sp{flex:1}
+.tb-b{display:flex;align-self:stretch}
+.tbb{position:relative;display:grid;place-items:center;width:46px;height:100%;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}
+.tbb::before{content:"";position:absolute;inset:0;border-radius:0;transition:background .12s}
+.tbb svg{position:relative;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tbb:hover::before{background:var(--railHover)}
+.tbb:active::before{background:var(--railOn)}
+.tbb.x:hover{color:#fff}
+.tbb.x:hover::before{background:#B13A2B}
+.tbb.x:active::before{background:#962F22}
+.wf .tbar .tb-l{display:none}
+.wf .tbar .tb-t{padding-left:calc(var(--navW) + 16px)}
+.wf{position:relative;display:flex;flex-direction:column;height:1080px;overflow:hidden;background:var(--rail);box-shadow:0 0 0 1px var(--pborder)}
+.app{position:relative;display:flex;flex:1 1 0;min-height:0;overflow:hidden;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;color:var(--ink);background:var(--bg)}
+.app *{box-sizing:border-box}
+.app .nav{flex:0 0 var(--navW);display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0;background:var(--rail)}
+.app .logo{position:relative;flex:none;width:38px;height:38px;margin-bottom:10px;border-radius:11px;background:var(--logoBg);border:1px solid var(--logoLine);display:grid;place-items:center}
+.app .spring{flex:1 1 auto}
+.app .nb{flex:none;width:var(--nbS);height:var(--nbS);display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:12px;background:transparent;color:var(--railInk)}
+.app .nb:hover{background:var(--railHover)}
+.app .nb[aria-current=page]{background:var(--railOn);color:var(--railOnInk)}
+.app .nb svg,.app .ico{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.app .body{position:relative;flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column}
+.app .page{flex:1 1 0;min-height:0;display:flex;overflow:hidden}
+.app .h1{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:34px;line-height:1.15}
+.app .sbox{position:relative;display:block}
+.app .sbox .ico{position:absolute;left:11px;top:10px;width:18px;height:18px;color:var(--muted)}
+.app .inp{width:100%;height:38px;padding:0 12px 0 36px;border:1.5px solid var(--ctl);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px}
+.app .inp::placeholder{color:var(--muted)}
+.app .main{flex:1;min-width:0;overflow:auto;padding:28px 40px 120px}
+.app .info{font-size:13px;font-weight:600}
+@keyframes b4sp{to{transform:rotate(360deg)}}
+.app .sb .si i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.app .sb .si.err{color:var(--errText);font-weight:700}
+.app .sb .si.err i{border-radius:2px;background:var(--err)}
+.doc h3{font-size:15px;margin:26px 0 10px}
+.doc code{font-family:'Cascadia Mono',Consolas,monospace;font-size:12px;padding:1px 5px;border-radius:5px;background:var(--bg2)}
+@keyframes sp{to{transform:rotate(360deg)}}
+.doc .acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.doc .tb{width:100%;border-collapse:collapse;margin-top:18px;font-size:13px}
+.doc .tb th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+.doc .tb td{padding:10px;border-bottom:1px solid var(--line2);vertical-align:top;color:var(--ink2)}
+.doc .tb td:first-child{color:var(--ink);font-weight:600;width:24%}
+.doc .tb td{vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line2)}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:8px;background:color-mix(in srgb,var(--ink,#2C332A) 26%,transparent) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--ink,#2C332A) 44%,transparent)}
+::-webkit-scrollbar-thumb:active{background-color:color-mix(in srgb,var(--accent,#3C624F) 70%,transparent)}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink,#2C332A) 30%,transparent) transparent}}
+:where(.tkx) button{font:inherit;color:inherit;cursor:pointer}
+.tkx *{box-sizing:border-box}
+.tkx .seg{margin:0}
+.tkx .tk-pg{max-width:1380px;margin:0 auto;padding:48px 30px 90px;display:flex;flex-direction:column;gap:36px}
+.tkx h1{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:38px;line-height:1.15}
+.tkx h2{margin:0 0 6px;font-size:21px;font-weight:600}
+.tk-kick{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tk-lead{margin:12px 0 0;font-size:15px;line-height:1.65;color:var(--ink2);max-width:1080px}
+.tk-sub{margin:0 0 14px;font-size:13.5px;line-height:1.6;color:var(--muted);max-width:1100px}
+.tk-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tk-lbl{font-size:12.5px;color:var(--muted)}
+.tk-box{border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.tk-app{overflow:hidden}
+.tk-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.tk-top .crumb{font-size:12.5px;color:var(--muted)}
+.tk-top h3{margin:2px 0 0;font-size:19px;font-weight:600}
+.tk-note{font-size:12px;line-height:1.5;color:var(--muted)}
+.tk-rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tk-rule{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);font-size:12.5px;line-height:1.55;color:var(--ink2)}
+.tk-rule b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:4px}
+.app .ltool{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.app .ltool .sbox{width:280px}
+.app .ltool .inp{height:36px}
+.app .ltool .dd-btn{height:36px;font-size:13px}
+.app .ban{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:13px;color:var(--ink2)}
+.app .ban.warn{background:var(--warnBg);border-color:color-mix(in srgb,var(--warn) 28%,transparent)}
+.app .ban.err{background:var(--errBg);border-color:color-mix(in srgb,var(--err) 30%,transparent);color:var(--errText)}
+.app .ban .btn{margin-left:auto}
+.app .empty{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:40px;padding:28px 30px;border:1px dashed var(--ctl);border-radius:14px;max-width:620px}
+.app .empty b{font-size:15px}
+.app .empty p{margin:0;font-size:13px;color:var(--ink2)}
+.app .empty .btn{margin-top:8px}
+.app .skel{height:44px;margin-top:6px;border-radius:8px;background:linear-gradient(90deg,var(--line2),var(--bg2),var(--line2))}
+.app .toast,.tkx .toast{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:14px;max-width:640px;padding:10px 12px 10px 16px;border-radius:10px;background:var(--color-toast,var(--btn));color:var(--on-toast,var(--onbtn));font-size:13px;box-shadow:0 10px 28px var(--shadow)}
+.app .toast .btn,.tkx .toast .btn{height:28px;border-color:transparent;background:rgba(255,255,255,.14);color:inherit;font-weight:600}
+.app .ov,.tkx .ov{position:absolute;inset:0;z-index:50;display:grid;place-items:center;background:rgba(15,25,20,.32)}
+.app .dlg2,.tkx .dlg2{width:520px;max-width:calc(100% - 40px);padding:22px 24px 20px;border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 24px 64px rgba(0,0,0,.28),0 0 0 1px var(--pborder);font-size:13.5px}
+.dlg2 h4{margin:0 0 6px;font-size:18px;font-weight:600;line-height:1.3}
+.dlg2 .crumb{margin:0 0 4px;font-size:12px;color:var(--muted)}
+.dlg2 p{margin:0 0 12px;color:var(--ink2);line-height:1.55}
+.dlg2 .fld2{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px;font-size:12.5px;color:var(--ink2)}
+.dlg2 .fld2 input{height:36px;padding:0 12px;border:1.5px solid var(--ctl);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px}
+.dlg2 .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.btn.dng{border-color:var(--err);background:var(--err);color:#fff;font-weight:600}
+.btn.dng[aria-disabled=true],.btn.pri[aria-disabled=true]{opacity:.45;cursor:default}
+.dlg2 .note2{margin:12px 0 0;font-size:12px;color:var(--muted)}
+.dlg2 .frow{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:10px;margin-top:8px;font-size:13px}
+.dlg2 .frow>span{color:var(--muted)}
+.dlg2 .frow .dd,.dlg2 .frow .dd-btn{width:100%}
+.dlg2 .frow .dd-btn{justify-content:space-between;height:34px}
+.mn{position:absolute;z-index:45;min-width:230px;padding:5px;border:1px solid var(--ctl);border-radius:10px;background:var(--surface);box-shadow:0 10px 28px var(--shadow);font-size:13px}
+.mn button{display:flex;align-items:center;gap:10px;width:100%;min-height:32px;padding:5px 10px;border:0;border-radius:6px;background:transparent;text-align:left;color:var(--ink);font-size:13px}
+.mn button:hover{background:var(--line2)}
+.mn .ico{width:16px;height:16px;color:var(--muted)}
+.mn hr{margin:4px 2px;border:0;border-top:1px solid var(--line)}
+.tz .ico{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tkx .ghost{opacity:.55;border:1px dashed var(--accent)}
+.tkx .tb td:first-child{width:20%}
+.tkx .q{display:inline-block;padding:0 7px;border-radius:6px;background:var(--warnBg);color:var(--warn);font-size:11.5px;font-weight:700}
+.doc ul.pl{margin:10px 0 0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.6}
+.doc ul.pl li{margin:3px 0}
+.dlg2 .frow .seg{justify-self:start}
+.tkx .ban{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:var(--warnBg);color:var(--warn);font-size:12.5px}
+.tkx .ban .ico{flex:none;width:16px;height:16px}
+.tkx .ban span:first-of-type{flex:1;color:var(--ink)}
+.tkx .tk-pg.doc{padding:48px 30px 90px}
+.tkx section>h3{font-size:15px;margin:22px 0 4px}
+.tkx .tk-box .wf{height:auto;min-height:0;border-radius:0;box-shadow:none}
+.tkx .tk-box.tk-app+.tk-note{margin:8px 2px 0}
+.tkx .tk-top .seg{flex:none}
+.tkx .wf .tb-l{display:grid}
+.tkx .wf .tbar .tb-t{padding-left:0}
+.app .main .crumb{margin:0;font-size:12.5px;color:var(--muted)}
+.tkx .mn button[aria-disabled=true]{opacity:.45;cursor:default}
+.dlg2 .ban{margin:0 0 10px}
+.app .ban>span{flex:1}
+.app .ban.info{background:var(--surface)}
+.app .ban.okb{background:var(--sel);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+.tkx .tk-spec{margin-top:22px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.tkx .tk-spec dl{display:grid;grid-template-columns:150px 1fr;gap:6px 16px;margin:0;font-size:13px}
+.tkx .tk-spec dt{font-weight:600}
+.tkx .tk-spec dd{margin:0;color:var(--ink2)}
+.tkx .tb.c3 td:first-child{width:22%}
+.tkx .tb.c3 td:last-child{width:18%}
+.tkx .tb td .q{white-space:nowrap}
+.tkx .tk-rules{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tkx .ban.err{background:var(--errBg);border:1px solid color-mix(in srgb,var(--err) 30%,transparent);color:var(--errText)}
+.tkx .ban .btn{margin-left:auto}
+.tkx .dlg2 .ban{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;font-size:12.5px}
+.tkx .main h1.h1{font-size:30px}
+.app .page{position:relative;display:flex;flex-direction:column}
+.app .tabs2{display:flex;align-items:flex-end;gap:2px;height:40px;padding:0 12px;background:var(--bg2);border-bottom:1px solid var(--line)}
+.app .t2{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:transparent;font-size:13px;color:var(--ink2)}
+.app .t2[aria-selected=true]{background:var(--bg);border-color:var(--line);color:var(--ink);font-weight:600}
+.app .t2 .ico{width:15px;height:15px}
+.app .t2.add{width:34px;padding:0;justify-content:center}
+.app .main.jm{flex:1;min-width:0;padding:20px 32px 30px;overflow:auto}
+.app .whd{display:flex;align-items:flex-end;gap:8px;margin-bottom:12px}
+.app .whd .sp{flex:1}
+.app .whd .crumb{margin:0;font-size:12.5px;color:var(--muted)}
+.app .whd .h1{font-size:28px}
+.mw3{position:relative}
+.btn.mb{width:32px;height:32px;padding:0;justify-content:center}
+.app .am{left:0;top:38px;min-width:240px}
+.app .am.r{left:auto;right:0}
+.app .ban.info{background:var(--sel);color:var(--ink)}
+.app .ban span{flex:1}
+.note3{margin:0;font-size:12.5px;color:var(--ink2);line-height:1.5}
+.ltool{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.cl2{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.ferr{margin:4px 0 0;font-size:12px;color:var(--errText)}
+.dlg2 .acts .sp{flex:1}
+.dlg2 .frow .seg{justify-self:start}
+.gh3{display:inline-flex;align-items:center;gap:6px;height:28px;margin-top:8px;padding:0 6px;border:0;border-radius:6px;background:transparent;color:var(--ink2);font:inherit;font-size:12.5px;cursor:pointer}
+.gh3:hover{background:var(--line2)}
+.gh3 .chv{width:12px;height:12px}
+.gh3[aria-expanded=true] .chv{transform:rotate(180deg)}
+.dlg2.w{width:560px}
+.dlg2 .frow{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:10px;margin:0 0 12px;font-size:12.5px;color:var(--ink2)}
+.dlg2 .frow .dd-btn{min-width:260px}
+.ltool .sbox{width:260px}
+.ltool .sbox .inp{width:100%;padding-left:36px}
+.ttb{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.tr2{display:grid;grid-template-columns:minmax(140px,1.1fr) minmax(150px,1.2fr) minmax(130px,1fr) minmax(160px,1.4fr) 196px;align-items:center;gap:12px;min-height:52px;padding:6px 14px;border-top:1px solid var(--line2);font-size:13px}
+.tr2.th{min-height:36px;border-top:0;background:var(--bg2);font-size:12px;font-weight:600;color:var(--muted)}
+.tr2[data-st=rejected] .tsrc b,.tr2[data-st=rejected] .tdst b{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--ctl)}
+.tsrc,.tdst{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tsrc b,.tdst b{font-weight:600;color:var(--ink)}
+.tsrc small:empty{display:none}
+.tdiff{font-size:12px;color:var(--warn)}
+.tchip{display:inline-flex;align-items:center;gap:5px;max-width:100%;height:24px;padding:0 9px;border-radius:999px;background:var(--line2);color:var(--ink2);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tchip .ico{flex:none;width:13px;height:13px}
+.tchip[data-k=arch]{background:transparent;border:1px dashed var(--ctl);color:var(--muted)}
+.tnone{font-size:12px;color:var(--muted)}
+.tnote{font-size:12.5px;color:var(--ink2);line-height:1.45}
+.tact{display:flex;align-items:center;justify-content:flex-end;gap:4px}
+.tact .mw3>.mb{opacity:0}
+.tr2:hover .tact .mw3>.mb,.tr2:focus-within .tact .mw3>.mb,.tact .mw3>.mb[aria-expanded=true]{opacity:1}
+.btn.sm{height:28px;padding:0 10px;font-size:12.5px}
+.tmiss{margin:4px 0 0;border:1px dashed var(--ctl);border-radius:10px}
+.tmr{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 12px;border-top:1px solid var(--line2)}
+.tmr:first-child{border-top:0}
+.tmr .sp{flex:1}
+.tfoot{margin-top:14px}
+.dlg2 .fld2 textarea{padding:8px 12px;border:1.5px solid var(--ctl);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px;resize:vertical}
+.dlg2 .frow .dd-menu{max-height:220px;overflow:auto}
+</style>
+</helmet>
+<div class="tz tkx" style="{{themeVars}}"><div class="tk-pg doc"><header><p class="tk-kick">Đối chiếu bản dịch · Thuật ngữ theo cặp ngôn ngữ</p><h1>Mỗi tên một cách dịch đã duyệt; mục mới chỉ là đề xuất, và Wiki không bị ghi đè.</h1><p class="tk-lead">Màn mới của P-T21 (22/12) cho NDO-06, dựng đúng điều lõi P-M30 đã có: một bảng cho mỗi cặp ngôn ngữ, ba trạng thái Đề xuất, Đã duyệt, Từ chối; mục mới luôn là đề xuất; gắn hồ sơ Wiki. Tên duyệt lệch tên Wiki thì hiện cả hai; thiếu tên đích thì hiện tên gốc kèm «chưa có tên đích»; không chép ngược về Wiki. Ví dụ xuyên suốt: Mùa gió chướng, bản dịch VI → EN.</p><div class="tk-row" style="margin-top:16px"><span class="tk-lbl">Chủ đề</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{thOpen}}" aria-label="Chủ đề" onClick="{{thTog}}" aria-disabled="{{thDis}}"><span>{{thCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{thIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{thClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Chủ đề"><sc-for list="{{thItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span></div></button></sc-for></div></div></sc-if></div><button class="btn" style="margin-left:auto" onClick="{{reset}}">Đặt lại</button></div></header><section id="m1"><h2>1 · Thuật ngữ bản dịch</h2><p class="tk-sub">Theo 09 M10 §4 «Wiki đa ngôn ngữ và gói ngữ cảnh», NDO-06; P-M30 Hợp đồng và các chốt 20/12, 21/12; A26 mục 2 (khung Phụ bản dịch). Màn là một tab Soạn thảo.</p><div class="tk-box tk-app"><div class="tk-top"><div style="flex:1;min-width:260px"><div class="crumb">Soạn thảo · tab Thuật ngữ · Mùa gió chướng</div><h3>Thuật ngữ bản dịch</h3></div><span class="tk-lbl">Tình huống</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{a_sttOpen}}" aria-label="Tình huống" onClick="{{a_sttTog}}" aria-disabled="{{a_sttDis}}"><span>{{a_sttCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{a_sttIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{a_sttClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Tình huống"><sc-for list="{{a_sttItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span><small class="dd-sub">{{o.sub}}</small></div></button></sc-for></div></div></sc-if></div></div><div class="wf" style="height:700px">
+<div class="tbar"><span class="tb-l" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" style="display:block"><path style="fill:var(--logoInk,#F3EFE3);stroke:none" d="M1 2h2v12H1ZM5 6h2v8H5ZM9 2h2v12H9ZM13 6h2v8h-2Z"/><path style="fill:#E0AE8A;stroke:none" d="M5 2h2v2H5ZM13 2h2v2h-2Z"/></svg></span><span class="tb-t">Thuật ngữ bản dịch · Mùa gió chướng — Lilikan</span><span class="tb-sp"></span><div class="tb-b" role="group" aria-label="Điều khiển cửa sổ"><button class="tbb" tabindex="-1" aria-label="Ẩn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></button><button class="tbb" tabindex="-1" aria-label="Thu gọn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"/><rect x="2.6" y="4.4" width="5" height="5" rx="1.3"/></svg></button><button class="tbb x" tabindex="-1" aria-label="Đóng"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></button></div></div>
+<div class="app">
+<nav class="nav" aria-label="Điều hướng chính"><button class="nb" aria-label="Thư viện" title="Thư viện"><svg viewBox="0 0 64 64" aria-hidden="true" style="width:28px;height:28px;margin:-4px;stroke:none"><path style="fill:currentColor" d="M10 9h6a2 2 0 0 1 2 2v42a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2ZM23 25h6a2 2 0 0 1 2 2v26a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V27a2 2 0 0 1 2-2ZM36 9h6a2 2 0 0 1 2 2v42a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2ZM49 25h6a2 2 0 0 1 2 2v26a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V27a2 2 0 0 1 2-2Z"/><path style="fill:#C4764C" d="M20.5 14.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0ZM46.5 14.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0Z"/></svg></button><button class="nb" aria-label="Viết" title="Viết" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4"/></svg></button><button class="nb" aria-label="Tìm kiếm" title="Tìm kiếm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z"/></svg></button><span class="spring" aria-hidden="true"></span><button class="nb" aria-label="Cài đặt" title="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg></button></nav>
+<div class="body"><div class="tabs2" role="tablist"><button class="t2" role="tab" aria-selected="false" onClick="{{a_toWrite}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7V3ZM14 3v5h5M10 13h6M10 17h6"/></svg>Cầu Bến Gió</button><button class="t2" role="tab" aria-selected="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h8M8 3v2M5 9c1.5 3 4 5 7 6M11 5c-1 4-3.5 7-7 9M13 21l4-10 4 10M14.5 17.5h5"/></svg>Thuật ngữ · {{a_pairShort}}</button><button class="t2 add" aria-label="Tab mới">＋</button></div><div class="page"><main class="main jm" aria-label="Thuật ngữ bản dịch"><div class="whd"><div><p class="crumb">Mùa gió chướng › Đối chiếu bản dịch</p><h1 class="h1">Thuật ngữ bản dịch</h1></div><span class="sp"></span><button class="btn ghost" onClick="{{a_toWrite}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Quay lại vùng viết</button></div><sc-if value="{{a_isOff}}" hint-placeholder-val="{{ false }}"><div class="empty"><b>Thuật ngữ bản dịch thuộc Đối chiếu bản dịch Nâng cao.</b><p>Ở mức Cơ bản, Thêm công cụ không có lối vào này. Thuật ngữ đã ghi vẫn giữ trong kho và vẫn vào các gói đã xuất.</p><button class="btn" onClick="{{a_offPv}}">Xem trước khi bật…</button></div></sc-if><sc-if value="{{a_isShow}}" hint-placeholder-val="{{ true }}"><div class="ltool"><div class="cl2"><span>Cặp ngôn ngữ</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{a_prOpen}}" aria-label="Cặp ngôn ngữ" onClick="{{a_prTog}}" aria-disabled="{{a_prDis}}"><span>{{a_prCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{a_prIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{a_prClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Cặp ngôn ngữ"><sc-for list="{{a_prItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span></div></button></sc-for></div></div></sc-if></div></div><div class="cl2"><span>Trạng thái</span><div class="seg" role="radiogroup" aria-label="Trạng thái"><sc-for list="{{a_stS}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.sel}}" onClick="{{o.go}}">{{o.t}}</button></sc-for></div></div><label class="sbox"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z"/></svg><input class="inp" type="search" placeholder="Tìm tên gốc, tên đích, ghi chú" aria-label="Tìm thuật ngữ" value="{{a_q}}" onInput="{{a_onQ}}"></label><span class="sp"></span><button class="btn pri" onClick="{{a_addOpen}}" aria-disabled="{{a_roS}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Thêm thuật ngữ…</button></div><sc-if value="{{a_isRo}}" hint-placeholder-val="{{ false }}"><div class="ban warn" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Kho chỉ đọc. Bạn vẫn xem và tìm được thuật ngữ.</span></div></sc-if><sc-if value="{{a_wikiOff}}" hint-placeholder-val="{{ false }}"><div class="ban" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01"/></svg><span>Wiki đang tắt. Thuật ngữ vẫn dùng được; cột Hồ sơ Wiki và phần tên chưa có ẩn, mục đã gắn hồ sơ không vào gợi ý và gói cho tới khi bật lại.</span></div></sc-if><sc-if value="{{a_isLoad}}" hint-placeholder-val="{{ false }}"><div aria-busy="true"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></sc-if><sc-if value="{{a_isErr}}" hint-placeholder-val="{{ false }}"><div class="empty"><b>Chưa đọc được thuật ngữ.</b><p>Kho đang bận. Thử lại sau giây lát.</p><button class="btn" onClick="{{a_retry}}">Thử lại</button></div></sc-if><sc-if value="{{a_isFirst}}" hint-placeholder-val="{{ false }}"><div class="empty"><b>Chưa có thuật ngữ cho {{a_pairLong}}.</b><p>Ghi tên, chức danh, cách gọi riêng của Truyện và cách dịch. Mục mới ở Đề xuất; khi duyệt mới vào gói ngữ cảnh gửi người dịch.</p><button class="btn pri" onClick="{{a_addOpen}}" aria-disabled="{{a_roS}}">Thêm thuật ngữ…</button></div></sc-if><sc-if value="{{a_isNoMatch}}" hint-placeholder-val="{{ false }}"><div class="empty"><b>Không có thuật ngữ khớp.</b><p>{{a_noMatchT}}</p><button class="btn" onClick="{{a_clearQ}}">Bỏ lọc</button></div></sc-if><sc-if value="{{a_hasRows}}" hint-placeholder-val="{{ false }}"><div class="ttb" role="table" aria-label="Thuật ngữ {{a_pairLong}}"><div class="tr2 th" role="row"><span role="columnheader">Gốc · {{a_srcL}}</span><span role="columnheader">Đích · {{a_dstL}}</span><span role="columnheader"><sc-if value="{{a_wikiOn}}" hint-placeholder-val="{{ true }}">Hồ sơ Wiki</sc-if></span><span role="columnheader">Ghi chú</span><span role="columnheader"><span class="sr">Lệnh</span></span></div><sc-for list="{{a_rows}}" as="r" hint-placeholder-count="5"><div class="tr2" role="row" data-st="{{r.stK}}"><span role="cell" class="tsrc"><b>{{r.src}}</b><small>{{r.srcNote}}</small></span><span role="cell" class="tdst"><b>{{r.dst}}</b><sc-if value="{{r.hasDiff}}" hint-placeholder-val="{{ false }}"><small class="tdiff">Wiki ghi «{{r.wikiName}}»</small></sc-if></span><span role="cell" class="tprof"><sc-if value="{{r.hasProf}}" hint-placeholder-val="{{ false }}"><span class="tchip" data-k="{{r.profK}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM5 20a7 7 0 0 1 14 0"/></svg>{{r.prof}}</span></sc-if><sc-if value="{{r.noProf}}" hint-placeholder-val="{{ false }}"><span class="tnone">Chưa gắn</span></sc-if></span><span role="cell" class="tnote">{{r.note}}</span><span role="cell" class="tact"><sc-if value="{{r.isPend}}" hint-placeholder-val="{{ false }}"><button class="btn sm" onClick="{{r.ok}}" aria-disabled="{{a_roS}}">Duyệt</button><button class="btn sm ghost" onClick="{{r.no}}" aria-disabled="{{a_roS}}">Từ chối</button></sc-if><sc-if value="{{r.isRej}}" hint-placeholder-val="{{ false }}"><button class="btn sm ghost" onClick="{{r.back}}" aria-disabled="{{a_roS}}">Đưa về đề xuất</button></sc-if><span class="mw3"><button class="btn ghost mb" aria-label="{{r.mLbl}}" aria-haspopup="menu" aria-expanded="{{r.open}}" onClick="{{r.tog}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01"/></svg></button><sc-if value="{{r.isOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{a_mClose}}"></div><div class="mn am r" role="menu"><button role="menuitem" onClick="{{r.edit}}" aria-disabled="{{a_roS}}">Sửa…</button><sc-if value="{{r.isApp}}" hint-placeholder-val="{{ false }}"><button role="menuitem" onClick="{{r.no}}" aria-disabled="{{a_roS}}">Từ chối</button></sc-if><sc-if value="{{r.canLink}}" hint-placeholder-val="{{ false }}"><button role="menuitem" onClick="{{r.link}}" aria-disabled="{{a_roS}}">{{r.linkL}}</button></sc-if><sc-if value="{{r.hasProf}}" hint-placeholder-val="{{ false }}"><hr><button role="menuitem" onClick="{{r.openProf}}">Mở hồ sơ {{r.prof}}</button></sc-if></div></sc-if></span></span></div></sc-for></div><sc-if value="{{a_isMany}}" hint-placeholder-val="{{ false }}"><p class="note3">Hiện 24 / {{a_manyN}} thuật ngữ · cuộn để nạp thêm.</p></sc-if></sc-if><sc-if value="{{a_hasMiss}}" hint-placeholder-val="{{ false }}"><button class="gh3" aria-expanded="{{a_missOpen}}" onClick="{{a_missTog}}">Hồ sơ chưa có tên ở {{a_dstL}} ({{a_missN}})<svg viewBox="0 0 12 12" aria-hidden="true" class="chv"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><sc-if value="{{a_missIs}}" hint-placeholder-val="{{ false }}"><div class="tmiss" role="list"><sc-for list="{{a_miss}}" as="m" hint-placeholder-count="2"><div class="tmr" role="listitem"><span class="tchip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM5 20a7 7 0 0 1 14 0"/></svg>{{m.t}}</span><span class="tnone">{{m.k}} · chưa có tên đích</span><span class="sp"></span><button class="btn sm" onClick="{{m.add}}" aria-disabled="{{a_roS}}">Thêm thuật ngữ…</button></div></sc-for></div></sc-if></sc-if><p class="note3 tfoot">Tên duyệt ở đây được ưu tiên khi chuẩn bị chương; tên Wiki chỉ dùng khi chưa có thuật ngữ. Lilikan không chép tên từ đây về Wiki.</p></sc-if></main></div><div class="sb"><span class="si"><i></i>Mọi thay đổi đã lưu</span><span class="si">{{a_sbTerm}}</span></div></div><sc-if value="{{a_hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><span>{{a_toastText}}</span><sc-if value="{{a_toastUndo}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{a_undo}}">Hoàn tác</button></sc-if></div></sc-if><sc-if value="{{a_dEd}}" hint-placeholder-val="{{ false }}"><div class="ov"><div class="dlg2 w" role="dialog" aria-modal="true" aria-labelledby="te-t"><p class="crumb">Thuật ngữ · {{a_pairLong}}</p><h4 id="te-t">{{a_eTitle}}</h4><label class="fld2">Gốc · {{a_srcL}}<input type="text" value="{{a_eSrc}}" onInput="{{a_onESrc}}" aria-invalid="{{a_eSrcInv}}"></label><sc-if value="{{a_eSrcErr}}" hint-placeholder-val="{{ false }}"><p class="ferr">Nhập tên gốc.</p></sc-if><sc-if value="{{a_eDup}}" hint-placeholder-val="{{ false }}"><div class="ban" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01"/></svg><span>{{a_eDupT}}</span></div></sc-if><label class="fld2">Đích · {{a_dstL}}<input type="text" value="{{a_eDst}}" onInput="{{a_onEDst}}" aria-invalid="{{a_eDstInv}}"></label><sc-if value="{{a_eDstErr}}" hint-placeholder-val="{{ false }}"><p class="ferr">Nhập tên đích.</p></sc-if><sc-if value="{{a_wikiOn}}" hint-placeholder-val="{{ true }}"><div class="frow"><span>Hồ sơ Wiki</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{a_epOpen}}" aria-label="Hồ sơ Wiki" onClick="{{a_epTog}}" aria-disabled="{{a_epDis}}"><span>{{a_epCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{a_epIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{a_epClose}}"></div><div class="dd-menu"><input class="dd-q" type="text" placeholder="Lọc…" aria-label="Lọc Hồ sơ Wiki" onInput="{{a_epQ}}"><div class="dd-list" role="listbox" aria-label="Hồ sơ Wiki"><sc-for list="{{a_epItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span><small class="dd-sub">{{o.sub}}</small></div></button></sc-for><sc-if value="{{a_epNone}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></div></sc-if><sc-if value="{{a_eDiff}}" hint-placeholder-val="{{ false }}"><p class="note2">{{a_eDiffT}}</p></sc-if><label class="fld2">Ghi chú<textarea rows="2" placeholder="Cách đọc, nghĩa, ví dụ" onInput="{{a_onENote}}">{{a_eNote}}</textarea></label><p class="note2">{{a_eStNote}}</p><div class="acts"><button class="btn" onClick="{{a_dlgClose}}">Hủy</button><button class="btn pri" onClick="{{a_eGo}}">{{a_eBtn}}</button></div></div></div></sc-if><sc-if value="{{a_dRead}}" hint-placeholder-val="{{ false }}"><div class="ov"><div class="dlg2" role="dialog" aria-modal="true" aria-labelledby="rd-t"><p class="crumb">{{a_rdCrumb}}</p><h4 id="rd-t">{{a_rdTitle}}</h4><p>{{a_rdBody}}</p><div class="acts"><button class="btn" onClick="{{a_dlgClose}}">Quay lại</button></div></div></div></sc-if></div></div></div><p class="tk-note">Một bảng cho mỗi cặp ngôn ngữ; ô Trạng thái lọc Đề xuất, Đã duyệt, Từ chối. Hàng Đề xuất có Duyệt, Từ chối; rê hoặc focus hàng để hiện ⋯ (Sửa…, Gắn hồ sơ…, Mở hồ sơ). Thử: Duyệt «Lão Lục»; Đã duyệt › hàng Kiếm Tâm (Wiki ghi tên khác); Thêm thuật ngữ… gõ «Ông Sáu» để thấy báo trùng; mở «Hồ sơ chưa có tên ở EN»; Tình huống «Wiki tắt», «Hồ sơ đã lưu trữ».</p></section><section id="m2"><h2>2 · Trạng thái và tên</h2><p class="tk-sub">Ba trạng thái của thuật ngữ và sáu tình huống về tên giữa thuật ngữ và Wiki.</p><h3>Trạng thái thuật ngữ</h3><table class="tb"><thead><tr><th scope="col">Trạng thái</th><th scope="col">Nghĩa</th><th scope="col">Vào gợi ý, gói ngữ cảnh</th><th scope="col">Lệnh trên hàng</th></tr></thead><tbody><tr><td>Đề xuất</td><td>Mục mới, kể cả mục thêm từ hồ sơ hay từ vùng chọn</td><td>Không</td><td>Duyệt, Từ chối; ⋯ Sửa…, Gắn hồ sơ…</td></tr><tr><td>Đã duyệt</td><td>Tác giả đã duyệt đích danh</td><td>Có; thắng tên Wiki vai bản dịch khi gắn cùng hồ sơ</td><td>⋯ Sửa…, Từ chối, Gắn / Bỏ gắn hồ sơ</td></tr><tr><td>Từ chối</td><td>Không dùng, giữ để khỏi đề xuất lại</td><td>Không</td><td>Đưa về đề xuất; ⋯ Sửa…</td></tr></tbody></table><h3>Tên giữa thuật ngữ và Wiki</h3><table class="tb"><thead><tr><th scope="col">Tình huống tên</th><th scope="col">Hiện thế nào</th><th scope="col">Theo</th></tr></thead><tbody><tr><td>Thuật ngữ đã duyệt, Wiki có tên khác</td><td>Hàng ghi «Wiki ghi «Heart-Sword»»; hộp Sửa nêu cả hai; xem trước gói hiện cả hai</td><td>P-M30: thuật ngữ thắng, hai bên lệch thì hiện cả hai</td></tr><tr><td>Hồ sơ chưa có tên ở ngôn ngữ đích, chưa có thuật ngữ</td><td>Khối «Hồ sơ chưa có tên ở EN»: tên gốc kèm «chưa có tên đích», nút Thêm thuật ngữ…</td><td>P-M30, 09 M10 §4</td></tr><tr><td>Hồ sơ có nhiều tên bản dịch</td><td>Lấy tên đầu theo thứ tự tên; các tên còn lại ở xem trước gói</td><td>P-M30 chốt 20/12</td></tr><tr><td>Wiki tắt</td><td>Cột Hồ sơ Wiki và khối tên chưa có ẩn; thuật ngữ không gắn hồ sơ vẫn dùng</td><td>P-M30 chốt 20/12 (wiki_off)</td></tr><tr><td>Hồ sơ đã lưu trữ</td><td>Chip viền đứt «đã lưu trữ, không vào gói»; thuật ngữ giữ</td><td>P-M30 chốt 21/12</td></tr><tr><td>Chép tên về Wiki</td><td>Không có lệnh; câu cuối trang nhắc</td><td>TL 18/12</td></tr></tbody></table></section><section id="m3"><h2>3 · Đặc tả màn</h2><p class="tk-sub">Chín phần theo thiet-ke-man §8.2; bảng đối chiếu dữ liệu ngay dưới.</p><div class="tk-spec"><dl><dt>1 · Màn</dt><dd>Thuật ngữ bản dịch: tab Soạn thảo của một Truyện, một bảng cho mỗi cặp ngôn ngữ. Mức Nâng cao (lang.term).</dd><dt>2 · Lối vào, lối ra</dt><dd>Bảng ở mục 5. Lối ra: Quay lại vùng viết hoặc Esc ở gốc trang về nút gọi; hộp đóng trả focus về nút đã mở hoặc hàng vừa sửa.</dd><dt>3 · Bố cục</dt><dd>Dòng vị trí, tiêu đề, Quay lại; hàng Cặp ngôn ngữ, Trạng thái, ô tìm, Thêm thuật ngữ…; bảng năm cột (Gốc, Đích, Hồ sơ Wiki, Ghi chú, lệnh); khối gập «Hồ sơ chưa có tên ở EN»; câu nhắc không chép về Wiki. Hộp Thêm, Sửa là cửa sổ vừa (A11).</dd><dt>4 · Thành phần tái dùng</dt><dd>Tab Soạn thảo, dropdown và nút đoạn A12, dropdown có ô lọc cho hồ sơ, ô tìm, menu ⋯ hiện khi rê, cửa sổ vừa, trường A3, khối Trống, dải cảnh báo, toast có Hoàn tác. Mới: bảng thuật ngữ theo cặp ngôn ngữ (đăng ký tra cứu §D).</dd><dt>5 · Bảng tương tác</dt><dd>Mục 6.</dd><dt>6 · Phím mới</dt><dd>Không có phím mới. Trong bảng: Tab qua nút của hàng, Shift+F10 mở ⋯; hộp: Enter lưu ở nút chính, Esc đóng (chờ bộ gõ chốt).</dd><dt>7 · Trạng thái</dt><dd>Ô Tình huống: Bình thường, Chưa có thuật ngữ, Đang tải, Lỗi đọc, Kho chỉ đọc, Wiki tắt, Hồ sơ đã lưu trữ, Nhiều thuật ngữ, Mức Cơ bản; ô tìm cho trạng thái không khớp. Năm chủ đề theo ô Chủ đề.</dd><dt>8 · Chỉ số</dt><dd>Mục 7: mở 2 thao tác từ vùng viết; duyệt 1; thêm 4.</dd><dt>9 · Đối chiếu dữ liệu</dt><dd>Bảng «Dữ liệu» ở trên.</dd></dl></div><h3>Dữ liệu</h3><table class="tb"><thead><tr><th scope="col">Trên màn</th><th scope="col">Trường, nguồn</th><th scope="col">Ghi chú</th></tr></thead><tbody><tr><td>Cặp ngôn ngữ</td><td>tr_terms.source_lang, target_lang</td><td>Danh sách cặp lấy từ các cặp đã có thuật ngữ hoặc bản dịch; Cần chốt nguồn cặp khi chưa có thuật ngữ</td></tr><tr><td>Gốc, Đích</td><td>tr_terms.source_text, target_text</td><td>Cả hai bắt buộc (NOT NULL)</td></tr><tr><td>Trạng thái</td><td>tr_terms.status (pending, approved, rejected)</td><td>Thêm mới luôn truyền pending, không dựa DEFAULT</td></tr><tr><td>Hồ sơ Wiki</td><td>tr_terms.profile_id, profile_kind; tên qua WikiProvider</td><td>Danh sách chọn qua profiles_list</td></tr><tr><td>Wiki ghi «…»</td><td>Tên vai translated của hồ sơ ở ngôn ngữ đích (wiki.v1)</td><td>Chỉ đọc</td></tr><tr><td>Ghi chú</td><td>tr_terms.note (cách đọc, nghĩa, ví dụ)</td><td>Tạm ghi chung một trường</td></tr><tr><td>Phạm vi</td><td>tr_terms.scope_id (Truyện)</td><td>Tab mở theo Truyện đang viết</td></tr><tr><td>Hồ sơ chưa có tên ở EN</td><td>Hồ sơ của Truyện không có thuật ngữ, không có tên translated ở ngôn ngữ đích</td><td>Cần chốt: lấy hồ sơ nào (cả Truyện hay chỉ hồ sơ đã gắn Chương)</td></tr><tr><td>Kiểm tính năng</td><td>lang.term (Nâng cao)</td><td>Tắt thì ẩn lối vào</td></tr><tr><td>Lệnh danh sách, thêm, sửa, duyệt, từ chối, gắn hồ sơ</td><td>—</td><td>Cần chốt: chưa có tên lệnh ở lenh_nen_v0</td></tr></tbody></table></section><section id="m4"><h2>4 · Nguyên tắc</h2><p class="tk-sub">Tám nguyên tắc cho thuật ngữ bản dịch.</p><div class="tk-rules"><div class="tk-rule"><b>Mới luôn là đề xuất</b>Thêm từ nút, từ hồ sơ hay từ vùng chọn đều vào Đề xuất; chỉ Duyệt đích danh mới đưa mục vào gợi ý và gói.</div><div class="tk-rule"><b>Thuật ngữ thắng, Wiki vẫn thấy</b>Tên đã duyệt được dùng khi chuẩn bị chương; tên Wiki khác thì hiện cả hai, không tự sửa bên nào.</div><div class="tk-rule"><b>Không chép ngược về Wiki</b>Bảng này không ghi Wiki; muốn đổi tên trên hồ sơ thì Mở hồ sơ và sửa ở đó.</div><div class="tk-rule"><b>Thiếu tên đích thì nói rõ</b>Hồ sơ chưa có tên ở ngôn ngữ đích hiện tên gốc kèm «chưa có tên đích», có lối Thêm thuật ngữ… ngay hàng đó.</div><div class="tk-rule"><b>Một bảng một cặp</b>Đổi cặp ngôn ngữ đổi cả bảng, số đếm và khối tên chưa có; không trộn hai ngôn ngữ đích.</div><div class="tk-rule"><b>Từ chối không xóa</b>Mục từ chối giữ lại để khỏi đề xuất lại; Đưa về đề xuất khi đổi ý. Mọi lệnh có Hoàn tác ở toast.</div><div class="tk-rule"><b>Chạy khi Wiki tắt</b>Thuật ngữ không gắn hồ sơ vẫn dùng; phần Wiki ẩn, không để nút cụt.</div><div class="tk-rule"><b>Ẩn khi tắt mức</b>Ở mức Cơ bản không có lối vào; dữ liệu và gói đã xuất giữ nguyên.</div></div></section><section id="m5"><h2>5 · Lối vào và số thao tác</h2><p class="tk-sub">Một lần bấm hoặc phím là một thao tác; tính từ vùng viết.</p><table class="tb c3"><thead><tr><th scope="col">Lối vào</th><th scope="col">Đường đi, cách hiện</th><th scope="col">Thao tác</th></tr></thead><tbody><tr><td>Từ vùng viết</td><td>Thêm công cụ › Thuật ngữ bản dịch: tab mới, cặp của bản dịch gần nhất</td><td>2</td></tr><tr><td>Bảng lệnh</td><td>Ctrl+Shift+P › «Thuật ngữ» › Enter</td><td>2</td></tr><tr><td>Vùng chọn trong bản gốc</td><td>Chuột phải › Thêm vào thuật ngữ…: hộp Thêm điền sẵn Gốc</td><td>2 (+ gõ Đích, Enter)</td></tr><tr><td>Khung Phụ bản dịch</td><td>Chuẩn bị chương › bước bảng tên và thuật ngữ › Sửa thuật ngữ…</td><td>1 từ bước đó</td></tr><tr><td>Hồ sơ Wiki</td><td>Hồ sơ › Tên theo ngôn ngữ › Thuật ngữ bản dịch…: tab lọc theo hồ sơ</td><td>1 từ hồ sơ</td></tr><tr><td>Duyệt một đề xuất</td><td>Hàng › Duyệt</td><td>1</td></tr><tr><td>Thêm thuật ngữ</td><td>Thêm thuật ngữ… › Gốc › Đích › Thêm đề xuất</td><td>4</td></tr><tr><td>Gắn hồ sơ</td><td>⋯ › Gắn hồ sơ… › chọn hồ sơ › Lưu</td><td>4</td></tr></tbody></table><h3>Luồng ghép vào A0</h3><table class="tb c7"><thead><tr><th scope="col">Việc</th><th scope="col">Thiết kế đã có</th><th scope="col">Lối vào từ A0</th><th scope="col">Hiện ở đâu</th><th scope="col">Thao tác</th><th scope="col">Lối ra, focus</th><th scope="col">Chỗ lệch</th></tr></thead><tbody><tr><td>Thuật ngữ bản dịch</td><td>A28 mục 1</td><td>Thêm công cụ › Thuật ngữ bản dịch (khi lang.term bật)</td><td>Tab Soạn thảo</td><td>2</td><td>Quay lại vùng viết</td><td>Thêm mục vào menu Thêm công cụ của A0</td></tr><tr><td>Thêm vào thuật ngữ…</td><td>A28 hộp Thêm</td><td>Chuột phải vùng chọn trong bản gốc</td><td>Cửa sổ vừa</td><td>2</td><td>Trả vùng chọn</td><td>Thêm mục vào menu chuột phải của A0</td></tr><tr><td>Sửa thuật ngữ… từ gói</td><td>A26 mục 2 (Chuẩn bị chương)</td><td>Khung Phụ › Chuẩn bị chương</td><td>Tab Thuật ngữ</td><td>1</td><td>Về khung Phụ</td><td>A26 chưa có nút này; thêm khi ghép</td></tr><tr><td>Từ hồ sơ</td><td>A9, A15 (Tên theo ngôn ngữ)</td><td>Hồ sơ › Tên theo ngôn ngữ</td><td>Tab Thuật ngữ, lọc theo hồ sơ</td><td>1</td><td>Về hồ sơ</td><td>Cần chốt: lọc theo hồ sơ ở tab</td></tr></tbody></table></section><section id="m6"><h2>6 · Bảng tương tác</h2><p class="tk-sub">Theo thiet-ke-man §5.</p><table class="tb c6"><thead><tr><th scope="col">Phần tử</th><th scope="col">Chuột: bấm · nhấp đôi · chuột phải · kéo</th><th scope="col">Rê chuột, focus</th><th scope="col">Bàn phím</th><th scope="col">Phản hồi</th><th scope="col">Hoàn tác</th></tr></thead><tbody><tr><td>Cặp ngôn ngữ (dropdown)</td><td>bấm mở · — · — · —</td><td>mục đang chọn tô nền</td><td>↑↓, Enter, Esc</td><td>Bảng, số đếm, tab đổi theo cặp</td><td>—</td></tr><tr><td>Trạng thái (nút đoạn)</td><td>bấm chọn · — · — · —</td><td>viền focus</td><td>←→</td><td>Bảng lọc lại; số trên nút giữ</td><td>—</td></tr><tr><td>Ô tìm</td><td>bấm vào ô · — · — · —</td><td>viền focus</td><td>gõ; Esc xóa chữ</td><td>Lọc theo gốc, đích, ghi chú; không khớp có Bỏ lọc</td><td>—</td></tr><tr><td>Thêm thuật ngữ…</td><td>bấm mở hộp · — · — · —</td><td>viền focus</td><td>Enter</td><td>Hộp mở, focus Gốc</td><td>—</td></tr><tr><td>Hàng thuật ngữ</td><td>— · nhấp đôi mở Sửa… · chuột phải mở ⋯ · —</td><td>hiện ⋯</td><td>Tab qua nút; Shift+F10 mở ⋯</td><td>—</td><td>—</td></tr><tr><td>Duyệt</td><td>bấm · — · — · —</td><td>luôn hiện ở hàng Đề xuất</td><td>Enter</td><td>Hàng rời Đề xuất, số đếm đổi; toast</td><td>Hoàn tác ở toast</td></tr><tr><td>Từ chối</td><td>bấm · — · — · —</td><td>luôn hiện ở hàng Đề xuất; trong ⋯ ở Đã duyệt</td><td>Enter</td><td>Hàng sang Từ chối; toast</td><td>Hoàn tác ở toast</td></tr><tr><td>Đưa về đề xuất</td><td>bấm · — · — · —</td><td>luôn hiện ở hàng Từ chối</td><td>Enter</td><td>Hàng sang Đề xuất; toast</td><td>Hoàn tác ở toast</td></tr><tr><td>⋯ của hàng</td><td>bấm mở menu · — · — · —</td><td>hiện khi rê hoặc focus hàng</td><td>Enter, ↑↓, Esc</td><td>Sửa…, Từ chối, Gắn / Bỏ gắn hồ sơ, Mở hồ sơ</td><td>—</td></tr><tr><td>Hồ sơ Wiki (dropdown có ô lọc)</td><td>bấm mở · — · — · —</td><td>mục đang chọn tô nền</td><td>gõ lọc, ↑↓, Enter, Esc</td><td>Dòng dưới nói Wiki ghi tên gì hoặc chưa có tên</td><td>—</td></tr><tr><td>Gốc, Đích (ô chữ)</td><td>bấm vào ô · — · — · —</td><td>viền focus</td><td>gõ</td><td>Lỗi tại ô khi trống; báo trùng tên gốc</td><td>—</td></tr><tr><td>Thêm đề xuất, Lưu</td><td>bấm · — · — · —</td><td>viền focus</td><td>Enter</td><td>Hàng mới ở Đề xuất hoặc hàng đổi; toast</td><td>Hoàn tác ở toast</td></tr><tr><td>Hồ sơ chưa có tên (khối gập)</td><td>bấm mở, đóng · — · — · —</td><td>viền focus</td><td>Enter, Space</td><td>Danh sách hồ sơ; Thêm thuật ngữ… điền sẵn Gốc và hồ sơ</td><td>—</td></tr></tbody></table></section><section id="m7"><h2>7 · Số đo, ca kiểm và phần còn chờ chốt</h2><p class="tk-sub">Đếm ở 1440 × 900 theo F4, ước trên bản thử; đo lại khi ghép A0.</p><h3>Số đo</h3><table class="tb c3"><thead><tr><th scope="col">Màn</th><th scope="col">Điều khiển · ký tự</th><th scope="col">Mức</th></tr></thead><tbody><tr><td>Đã duyệt · 6 hàng</td><td>22 · khoảng 760</td><td>Thoáng</td></tr><tr><td>Đề xuất · 2 hàng, khối tên chưa có mở</td><td>18 · khoảng 640</td><td>Thoáng</td></tr><tr><td>Nhiều thuật ngữ · phần trong khung nhìn (9 hàng)</td><td>31 · khoảng 1.050</td><td>Thoáng</td></tr><tr><td>Hộp Thêm thuật ngữ (có báo trùng, lệch Wiki)</td><td>8 · khoảng 470</td><td>Thoáng</td></tr></tbody></table><h3>Ca kiểm</h3><table class="tb c3"><thead><tr><th scope="col">Ca kiểm</th><th scope="col">Cách thử</th><th scope="col">Đúng khi</th></tr></thead><tbody><tr><td>Mục mới là đề xuất</td><td>Thêm thuật ngữ… › Gốc «Bà Tư», Đích «Aunt Tu» › Thêm đề xuất</td><td>Ô Trạng thái về Đề xuất; hàng mới ở đó; số Đề xuất tăng</td></tr><tr><td>Duyệt</td><td>Đề xuất › Lão Lục › Duyệt</td><td>Hàng rời Đề xuất; Đã duyệt tăng; Hoàn tác trả lại</td></tr><tr><td>Lệch tên Wiki</td><td>Đã duyệt › hàng Kiếm Tâm</td><td>«Wiki ghi «Heart-Sword»» dưới Heart Sword; không có lệnh chép về Wiki</td></tr><tr><td>Chưa có tên đích</td><td>Mở «Hồ sơ chưa có tên ở EN»</td><td>Bà Tư, Chợ Nổi… kèm «chưa có tên đích»; Thêm thuật ngữ… điền sẵn</td></tr><tr><td>Báo trùng</td><td>Thêm thuật ngữ… › Gốc «Ông Sáu»</td><td>Dải nêu mục đã có và trạng thái; vẫn lưu được</td></tr><tr><td>Thiếu trường</td><td>Thêm đề xuất khi Đích trống</td><td>«Nhập tên đích.» tại ô; không lưu</td></tr><tr><td>Đổi cặp</td><td>Cặp ngôn ngữ › VI → JA</td><td>Tab «Thuật ngữ · VI → JA»; bảng, số đếm, khối tên chưa có theo JA</td></tr><tr><td>Wiki tắt</td><td>Tình huống «Wiki tắt»</td><td>Không có cột Hồ sơ Wiki và khối tên chưa có; thuật ngữ vẫn hiện</td></tr><tr><td>Hồ sơ lưu trữ</td><td>Tình huống «Hồ sơ đã lưu trữ» › Đã duyệt › Xóm Lưới</td><td>Chip viền đứt «đã lưu trữ, không vào gói»</td></tr><tr><td>Không khớp</td><td>Gõ «xyz» ở ô tìm</td><td>«Không có mục ở «…» khớp «xyz».» kèm Bỏ lọc</td></tr><tr><td>Kho chỉ đọc</td><td>Tình huống «Kho chỉ đọc»</td><td>Nút Thêm, Duyệt, Từ chối, ⋯ mờ; vẫn tìm và xem được</td></tr></tbody></table><h3>Còn chờ chốt</h3><ul class="pl"><li><span class="q">Cần chốt</span> Tên lệnh danh sách, thêm, sửa, duyệt, từ chối, gắn hồ sơ của thuật ngữ chưa có trong lenh_nen_v0.</li><li><span class="q">Cần chốt</span> Sửa thuật ngữ đã duyệt: giữ Đã duyệt (bản thử) hay về Đề xuất.</li><li><span class="q">Cần chốt</span> Đưa mục Từ chối về Đề xuất: hợp đồng P-M30 chưa nói.</li><li><span class="q">Cần chốt</span> Hai thuật ngữ cùng tên gốc trong một cặp: cho lưu (bản thử) hay gộp theo #103.</li><li><span class="q">Cần chốt</span> Nguồn danh sách cặp ngôn ngữ khi Truyện chưa có thuật ngữ, và khối «Hồ sơ chưa có tên» lấy hồ sơ cả Truyện hay chỉ hồ sơ đã gắn Chương.</li><li><span class="q">Cần chốt</span> Lọc tab theo một hồ sơ khi mở từ hồ sơ Wiki.</li></ul></section></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const TV = {"light": "--bg:#F3F5F2;--bg2:#E9EEE9;--surface:#FFFFFF;--paper:#FFFFFF;--desk:#EEF1EC;--ink:#20302A;--ink2:#3A4A42;--muted:#58655E;--line:rgba(32,48,42,.16);--line2:rgba(32,48,42,.09);--ctl:#77857D;--accent:#325F4B;--onaccent:#FFFFFF;--sel:#E3EAE4;--accentBg:#DCE8DF;--btn:#233D32;--onbtn:#FFFFFF;--rail:#233D32;--railInk:rgba(235,242,230,.82);--railHover:rgba(235,242,230,.1);--railOn:rgba(210,231,201,.22);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.09);--logoLine:rgba(255,255,255,.2);--warn:#8F5409;--warnBg:#FBF1DC;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:rgba(32,48,42,.14);--shadow:rgba(30,45,38,.12);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "giay": "--bg:#F4EFE3;--bg2:#EFE9DB;--surface:#FFFAEE;--paper:#FFFAEE;--desk:#F1EBDD;--ink:#2C332A;--ink2:#3D453A;--muted:#5C6558;--line:rgba(44,51,42,.16);--line2:rgba(44,51,42,.09);--ctl:#7A8274;--accent:#3C624F;--onaccent:#FFFFFF;--sel:#E6E2D0;--accentBg:#DCE6DD;--btn:#233D32;--onbtn:#FFFFFF;--rail:#233D32;--railInk:rgba(235,242,230,.82);--railHover:rgba(235,242,230,.1);--railOn:rgba(210,231,201,.22);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.09);--logoLine:rgba(255,255,255,.2);--warn:#8F5409;--warnBg:#F8EDD3;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:rgba(44,51,42,.16);--shadow:rgba(46,60,44,.1);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "nga": "--bg:#FAF8F0;--bg2:#F2F4EC;--surface:#FFFCF4;--paper:#FFFCF4;--desk:#F6F5EC;--ink:#26382C;--ink2:#3D4F43;--muted:#5F6F62;--line:rgba(50,74,57,.15);--line2:rgba(50,74,57,.09);--ctl:#7A887D;--accent:#3E6B56;--onaccent:#FFFFFF;--sel:#E9EEE5;--accentBg:#E0EBE2;--btn:#233D32;--onbtn:#FFFFFF;--rail:#233D32;--railInk:rgba(236,242,229,.8);--railHover:rgba(236,242,229,.1);--railOn:rgba(210,231,201,.2);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.09);--logoLine:rgba(255,255,255,.2);--warn:#8F5409;--warnBg:#F8EDD3;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:rgba(159,180,152,.45);--shadow:rgba(46,60,44,.085);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "dongco": "--bg:#EEF2E8;--bg2:#E4EEE3;--surface:#FCFAF4;--paper:#FCFAF4;--desk:#E9EFE4;--ink:#24312B;--ink2:#3A4A41;--muted:#56655C;--line:rgba(36,49,43,.15);--line2:rgba(36,49,43,.09);--ctl:#76857B;--accent:#3E6B56;--onaccent:#FFFFFF;--sel:#DAE8DD;--accentBg:#D3E5D8;--btn:#24312B;--onbtn:#FFFFFF;--rail:#F7F5EE;--railInk:#56655C;--railHover:rgba(36,49,43,.07);--railOn:#3E6B56;--railOnInk:#FFFFFF;--logoBg:#3E6B56;--logoLine:rgba(36,49,43,.15);--warn:#8F5409;--warnBg:#F8EDD3;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:#D9E0D3;--shadow:rgba(46,60,44,.09);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "dark": "--bg:#19231F;--bg2:#141C18;--surface:#232F28;--paper:#232F28;--desk:#1C2622;--ink:#E7EFE8;--ink2:#CBD6CE;--muted:#A9B8AD;--line:rgba(235,245,234,.16);--line2:rgba(235,245,234,.09);--ctl:#8C9C92;--accent:#ABD2B8;--onaccent:#12231C;--sel:#2D4034;--accentBg:#28402F;--btn:#ABD2B8;--onbtn:#12231C;--rail:#12231C;--railInk:rgba(231,239,232,.8);--railHover:rgba(231,239,232,.08);--railOn:rgba(171,210,184,.2);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.07);--logoLine:rgba(255,255,255,.18);--warn:#E8C27A;--warnBg:#3A3020;--err:#F09A8A;--errText:#F4B3A6;--errBg:#3A2420;--focus:#8DB8FF;--halo:#19231F;--pborder:rgba(235,245,234,.12);--shadow:rgba(0,0,0,.35);--hiCur:#B8913A;--hi:#5A4A22;--marginLine:rgba(240,154,138,.32)"};
+    const TH = [['light', 'Sáng'], ['giay', 'Giấy ấm'], ['nga', 'Ngà'], ['dongco', 'Đồng cỏ'], ['dark', 'Tối']];
+    const IC = {"ch": "M12 3 3 8l9 5 9-5-9-5ZM3 13l9 5 9-5", "book": "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11", "story": "M4 5h6v15H4zM10 5h5v15h-5zM15.5 6l4 1-3.4 13.4-4-1", "doc": "M7 3h7l5 5v13H7V3ZM14 3v5h5M10 13h6M10 17h6", "wiki": "M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM5 20a7 7 0 0 1 14 0", "ver": "M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 9a9 9 0 0 1-9 9", "tl": "M4 6h10M4 12h16M4 18h7M17 4v4M11 10v4M14 16v4", "scene": "M4 5h16v14H4zM4 9h16M8 5v4M12 5v4M16 5v4", "idea": "M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z", "img": "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9.5h.01", "tag": "M3 12V4h8l10 10-8 8L3 12ZM7.5 8h.01", "note": "M5 4h14v12l-4 4H5V4ZM15 20v-4h4M9 9h6M9 13h4", "more": "M6 12h.01M12 12h.01M18 12h.01", "pen": "m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4", "plus": "M12 5v14M5 12h14", "back": "M19 12H5M11 6l-6 6 6 6", "search": "M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z", "arch": "M3 5h18v4H3zM5 9v10h14V9M10 13h4", "restore": "M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4", "trash": "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3", "grip": "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01", "up": "M12 19V5M6 11l6-6 6 6", "down": "M12 5v14M6 13l6 6 6-6", "move": "M5 12h14M13 6l6 6-6 6", "filter": "M4 6h16M7 12h10M10 18h4", "grid": "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", "list": "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01", "upload": "M12 16V4M7 9l5-5 5 5M4 16v4h16v-4", "folder": "M3 6h6l2 2h10v11H3z", "x": "M6 6l12 12M18 6 6 18", "chev": "M9 6l6 6-6 6", "lock": "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3", "warn": "M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01", "export": "M12 4v12M7 11l5 5 5-5M4 20h16"};
+    const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+    const pre = (p, o) => { const r = {}; for (const k in o) r[p + k] = o[k]; return r; };
+    const mkT = (k) => (p) => this.setState({ [k]: Object.assign({}, (this.state || {})[k] || {}, p) });
+    const mkToast = (k) => (text, undo, arch) => {
+      clearTimeout(this['_t' + k]);
+      this['_t' + k] = setTimeout(() => { const s = Object.assign({}, (this.state || {})[k] || {}); s.toast = null; this.setState({ [k]: s }); }, 8000);
+      return { toast: { text, undo: undo || null, arch: !!arch } };
+    };
+    const toastVals = (s, T) => ({
+      hasToast: !!s.toast, toastText: s.toast ? s.toast.text : '', toastUndo: !!(s.toast && s.toast.undo), toastArch: !!(s.toast && s.toast.arch),
+      undo: () => { if (!s.toast || !s.toast.undo) return; const u = Object.assign({}, s.toast.undo); const b = u.back || 'Đã hoàn tác.'; delete u.back; T(Object.assign(u, { toast: { text: b } })); },
+    });
+    const mkdd = (S, Tn) => (key, list, cur, setFn, opts) => {
+      opts = opts || {};
+      const open = S.open === key;
+      const q = fold(S[key + 'Q'] || '');
+      const vis = list.filter((x) => !q || fold(x[1]).indexOf(q) >= 0);
+      const o = {};
+      o[key + 'Open'] = open ? 'true' : 'false';
+      o[key + 'IsOpen'] = open;
+      o[key + 'Dis'] = opts.dis ? 'true' : 'false';
+      o[key + 'Tog'] = () => { if (opts.dis) return; Tn({ open: open ? '' : key, [key + 'Q']: '' }); };
+      o[key + 'Close'] = () => Tn({ open: '' });
+      o[key + 'Q'] = (e) => Tn({ [key + 'Q']: e.target.value });
+      o[key + 'None'] = vis.length === 0;
+      o[key + 'Cur'] = (opts.pre || '') + (list.find((x) => x[0] === cur) || list[0])[1];
+      o[key + 'Items'] = vis.map((x) => ({ t: x[1], sub: x[2] || '', sel: x[0] === cur ? 'true' : 'false', go: () => Tn(Object.assign({ open: '' }, setFn(x[0]) || {})) }));
+      return o;
+    };
+    const segv = (list, cur, set) => list.map((x) => ({ t: x[1], sel: x[0] === cur ? 'true' : 'false', go: () => set(x[0]) }));
+    const groups = (src, op, T) => src.map((g) => { const k = g[1]; const o = !!op[k]; return { t: g[1], n: String(g[2].length), icD: IC[g[0]] || IC.doc, items: g[2], open: o ? 'true' : 'false', isOpen: o, tog: () => T({ gopen: Object.assign({}, op, { [k]: !o }) }) }; });
+
+    // ================= A28 · Thuật ngữ bản dịch (bản thử) =================
+    const S_a = (() => {
+      const s = st.a || {}; const T = mkT('a'); const toast = mkToast('a'); const ddA = mkdd(s, T);
+      const stt = s.stt || 'ok', ro = stt === 'ro', wOff = stt === 'wikioff', off = stt === 'off', many = stt === 'many', archP = stt === 'arch';
+      const pr = s.pr || 'en';
+      const PR = { en: ['VI', 'EN', 'Tiếng Việt → Tiếng Anh'], ja: ['VI', 'JA', 'Tiếng Việt → Tiếng Nhật'] };
+      // dữ liệu mẫu (không phải hợp đồng)
+      const PF = { p1: ['Kiếm Tâm', 'Vật phẩm', { en: 'Heart-Sword', ja: '心剣' }], p2: ['Ông Sáu', 'Nhân vật', { en: 'Old Sau' }], p3: ['Bến Gió', 'Địa điểm', {}], p4: ['Lão Lục', 'Nhân vật', {}],
+        p5: ['Hạnh', 'Nhân vật', {}], p6: ['Cô Ba', 'Nhân vật', {}], p7: ['Xóm Lưới', 'Địa điểm', {}], p8: ['Bà Tư', 'Nhân vật', {}], p9: ['Chợ Nổi', 'Địa điểm', {}] };
+      const T0 = [
+        ['t1', 'en', 'Kiếm Tâm', 'Heart Sword', 'approved', 'p1', 'thanh kiếm của ông Sáu; đọc «kiếm tâm»'],
+        ['t2', 'en', 'Ông Sáu', 'Old Sau', 'approved', 'p2', 'giữ «Sau», không dịch số thứ'],
+        ['t3', 'en', 'Bến Gió', 'Windward Wharf', 'approved', 'p3', ''],
+        ['t4', 'en', 'gió chướng', 'contrary wind', 'approved', '', 'gió mùa đông bắc thổi ngược dòng sông'],
+        ['t5', 'en', 'ghe', 'sampan', 'approved', '', 'thuyền nhỏ có mui'],
+        ['t9', 'en', 'Xóm Lưới', 'Net Hamlet', 'approved', 'p7', ''],
+        ['t6', 'en', 'Lão Lục', 'Old Six', 'pending', 'p4', 'người trên bến; đề xuất từ Chương 12'],
+        ['t7', 'en', 'Hạnh', 'Hanh', 'pending', 'p5', 'giữ tên, bỏ dấu'],
+        ['t8', 'en', 'Cô Ba', 'Miss Three', 'rejected', 'p6', 'người dịch muốn giữ «Co Ba»'],
+        ['j1', 'ja', 'Kiếm Tâm', '心剣', 'approved', 'p1', 'しんけん'],
+        ['j2', 'ja', 'Ông Sáu', 'サウ翁', 'pending', 'p2', ''],
+      ];
+      let L = s.terms || T0;
+      if (stt === 'first') L = s.terms || T0.filter((x) => x[1] !== 'en');
+      const live = L.filter((x) => x[1] === pr);
+      const cnt = (k) => live.filter((x) => x[4] === k).length + (many && pr === 'en' ? { approved: 296, pending: 11, rejected: 5 }[k] : 0);
+      const stK = s.stK || (cnt('pending') ? 'pending' : 'approved');
+      const SN = { pending: 'Đề xuất', approved: 'Đã duyệt', rejected: 'Từ chối' };
+      const q = s.q || '', fq = fold(q);
+      const match = (x) => !fq || [x[2], x[3], x[6]].some((y) => fold(y).indexOf(fq) >= 0);
+      const shown = live.filter((x) => x[4] === stK && match(x));
+      const wikiName = (pid) => (PF[pid] ? PF[pid][2][pr] || '' : '');
+      const setL = (id, fn) => L.map((x) => (x[0] === id ? fn(x.slice()) : x));
+      const undoOf = (back) => ({ terms: L, back });
+      const openM = s.open || '';
+      const rows = shown.map((x) => {
+        const [id, , src, dst, sk, pid, note] = x, P = PF[pid], wn = wikiName(pid), isOpen = openM === id;
+        const pArch = archP && pid === 'p7';
+        return { stK: sk, src, srcNote: '', dst, hasDiff: !wOff && !!wn && wn !== dst, wikiName: wn,
+          hasProf: !wOff && !!P, noProf: !wOff && !P, prof: P ? P[0] + (pArch ? ' · đã lưu trữ, không vào gói' : '') : '', profK: pArch ? 'arch' : 'on',
+          note: note || '—', isPend: sk === 'pending', isRej: sk === 'rejected', isApp: sk === 'approved',
+          mLbl: 'Lệnh của thuật ngữ ' + src, open: isOpen ? 'true' : 'false', isOpen, tog: () => T({ open: isOpen ? '' : id }),
+          ok: () => { if (ro) return; T(Object.assign({ open: '', terms: setL(id, (y) => { y[4] = 'approved'; return y; }) }, toast('Đã duyệt «' + src + '» → «' + dst + '». Mục này vào gợi ý khi chuẩn bị chương.', undoOf('Đã đưa về Đề xuất.')))); },
+          no: () => { if (ro) return; T(Object.assign({ open: '', terms: setL(id, (y) => { y[4] = 'rejected'; return y; }) }, toast('Đã từ chối «' + src + '» → «' + dst + '». Không vào gợi ý và gói.', undoOf('Đã hoàn tác từ chối.')))); },
+          back: () => { if (ro) return; T(Object.assign({ open: '', terms: setL(id, (y) => { y[4] = 'pending'; return y; }) }, toast('Đã đưa «' + src + '» về Đề xuất.', undoOf('Đã hoàn tác.')))); },
+          edit: () => { if (ro) return; T({ open: '', dlg: 'ed', eId: id, eSrc: src, eDst: dst, ep: pid || '', eNote: note, eTry: false }); },
+          canLink: !wOff, linkL: P ? 'Bỏ gắn hồ sơ' : 'Gắn hồ sơ…',
+          link: () => { if (ro) return; if (P) T(Object.assign({ open: '', terms: setL(id, (y) => { y[5] = ''; return y; }) }, toast('Đã bỏ gắn hồ sơ ' + P[0] + '. Thuật ngữ vẫn giữ.', undoOf('Đã gắn lại hồ sơ.')))); else T({ open: '', dlg: 'ed', eId: id, eSrc: src, eDst: dst, ep: '', eNote: note, eTry: false, open: 'ep' }); },
+          openProf: () => T(Object.assign({ open: '' }, toast('Mở hồ sơ ' + (P ? P[0] : '') + ' ở khung Tài liệu (A9).'))) };
+      });
+      const usedP = new Set(live.filter((x) => x[4] !== 'rejected').map((x) => x[5]).filter(Boolean));
+      const miss = wOff ? [] : Object.keys(PF).filter((pid) => !usedP.has(pid) && !wikiName(pid) && ['p3', 'p6'].indexOf(pid) < 0).map((pid) => ({ t: PF[pid][0], k: PF[pid][1],
+        add: () => { if (ro) return; T({ dlg: 'ed', eId: null, eSrc: PF[pid][0], eDst: '', ep: pid, eNote: '', eTry: false }); } }));
+      // ---- hộp Thêm / Sửa
+      const dlg = s.dlg || '';
+      const eId = s.eId || null, eSrc = s.eSrc || '', eDst = s.eDst || '', ep = s.ep || '', eNote = s.eNote || '';
+      const eRow = L.find((x) => x[0] === eId);
+      const dup = eSrc.trim() ? live.find((x) => x[0] !== eId && x[4] !== 'rejected' && fold(x[2]) === fold(eSrc.trim())) : null;
+      const ewn = wikiName(ep);
+      const eSrcErr = !!s.eTry && !eSrc.trim(), eDstErr = !!s.eTry && !eDst.trim();
+      const eGo = () => { if (!eSrc.trim() || !eDst.trim()) { T({ eTry: true }); return; }
+        if (eRow) T(Object.assign({ dlg: '', terms: setL(eId, (y) => { y[2] = eSrc.trim(); y[3] = eDst.trim(); y[5] = ep; y[6] = eNote; return y; }) }, toast('Đã lưu «' + eSrc.trim() + '» → «' + eDst.trim() + '».', undoOf('Đã trả bản cũ.'))));
+        else T(Object.assign({ dlg: '', stK: 'pending', q: '', terms: L.concat([['n' + L.length, pr, eSrc.trim(), eDst.trim(), 'pending', ep, eNote]]) }, toast('Đã thêm đề xuất «' + eSrc.trim() + '» → «' + eDst.trim() + '». Duyệt để đưa vào gói ngữ cảnh.', undoOf('Đã bỏ đề xuất vừa thêm.')))); };
+      const pOpts = [['', 'Không gắn hồ sơ']].concat(Object.keys(PF).map((pid) => [pid, PF[pid][0], PF[pid][1] + (PF[pid][2][pr] ? ' · Wiki: ' + PF[pid][2][pr] : ' · chưa có tên ' + PR[pr][1])]));
+      const isEmptyPair = live.length === 0 && !many;
+      const busy = stt === 'load' || stt === 'err';
+      const nApp = cnt('approved'), nPend = cnt('pending');
+      return Object.assign({
+        roS: ro ? 'true' : 'false', isRo: ro, wikiOff: wOff, wikiOn: !wOff, isOff: off, isShow: !off, isLoad: stt === 'load', isErr: stt === 'err',
+        isFirst: !busy && isEmptyPair, isNoMatch: !busy && !isEmptyPair && shown.length === 0, hasRows: !busy && shown.length > 0, isMany: many && stK === 'approved' && pr === 'en', manyN: String(nApp),
+        noMatchT: q ? 'Không có mục ở «' + SN[stK] + '» khớp «' + q + '».' : 'Chưa có mục ở «' + SN[stK] + '». Chọn trạng thái khác ở ô Trạng thái.',
+        clearQ: () => T({ q: '' }), q, onQ: (e) => T({ q: e.target.value }), rows, mClose: () => T({ open: '' }),
+        hasMiss: !busy && !off && miss.length > 0, miss, missN: String(miss.length), missOpen: s.missOpen ? 'true' : 'false', missIs: !!s.missOpen, missTog: () => T({ missOpen: !s.missOpen }),
+        pairShort: PR[pr][0] + ' → ' + PR[pr][1], pairLong: PR[pr][2], srcL: PR[pr][0], dstL: PR[pr][1],
+        stS: segv([['pending', 'Đề xuất ' + cnt('pending')], ['approved', 'Đã duyệt ' + cnt('approved')], ['rejected', 'Từ chối ' + cnt('rejected')]], stK, (v) => T({ stK: v, open: '' })),
+        sbTerm: PR[pr][1] + ': ' + nApp + ' đã duyệt · ' + nPend + ' đề xuất',
+        toWrite: () => T(toast('Về Cầu Bến Gió, giữ vị trí viết.')), retry: () => T({ stt: 'ok' }),
+        offPv: () => T(toast('Mở xem trước Bật Đối chiếu bản dịch Nâng cao (trang Công cụ và kiểm tra, A0).')),
+        addOpen: () => { if (ro) return; T({ dlg: 'ed', eId: null, eSrc: '', eDst: '', ep: '', eNote: '', eTry: false, open: '' }); },
+        dEd: dlg === 'ed', dRead: false, rdCrumb: '', rdTitle: '', rdBody: '', dlgClose: () => T({ dlg: '', open: '' }),
+        eTitle: eRow ? 'Sửa thuật ngữ' : 'Thêm thuật ngữ', eSrc, eDst, eNote, onESrc: (e) => T({ eSrc: e.target.value }), onEDst: (e) => T({ eDst: e.target.value }), onENote: (e) => T({ eNote: e.target.value }),
+        eSrcErr, eDstErr, eSrcInv: eSrcErr ? 'true' : 'false', eDstInv: eDstErr ? 'true' : 'false',
+        eDup: !!dup, eDupT: dup ? 'Đã có «' + dup[2] + '» → «' + dup[3] + '» (' + SN[dup[4]] + '). Lưu vẫn được; khi chuẩn bị chương, hai cách dịch cùng tên gốc hiện cả hai để chọn.' : '',
+        eDiff: !wOff && !!ep, eDiffT: ep ? (ewn ? (ewn !== eDst.trim() ? 'Wiki ghi «' + ewn + '» cho ' + PF[ep][0] + ' ở ' + PR[pr][1] + '. Khi chuẩn bị chương, thuật ngữ đã duyệt được ưu tiên và hai tên cùng hiện; Lilikan không chép tên này về Wiki.' : 'Trùng tên ' + PR[pr][1] + ' trên Wiki của ' + PF[ep][0] + '.') : PF[ep][0] + ' chưa có tên ' + PR[pr][1] + ' trên Wiki; khi chuẩn bị chương, thuật ngữ này dùng thay tên gốc.') : '',
+        eStNote: eRow ? ('Đang ở ' + SN[eRow[4]] + '; sửa xong giữ trạng thái này.') : 'Mục mới ở Đề xuất. Duyệt ở danh sách để đưa vào gói ngữ cảnh.',
+        eBtn: eRow ? 'Lưu' : 'Thêm đề xuất', eGo,
+      },
+      ddA('pr', [['en', 'VI → EN', 'Tiếng Việt → Tiếng Anh'], ['ja', 'VI → JA', 'Tiếng Việt → Tiếng Nhật']], pr, (v) => ({ pr: v, stK: '', q: '', open: '' })),
+      ddA('ep', pOpts, ep, (v) => ({ ep: v })),
+      ddA('stt', [['ok', 'Bình thường'], ['first', 'Chưa có thuật ngữ', 'cặp VI → EN trống'], ['load', 'Đang tải'], ['err', 'Lỗi đọc', 'db.busy'], ['ro', 'Kho chỉ đọc', 'vault.read_only'],
+        ['wikioff', 'Wiki tắt', 'gợi ý trả rỗng, cờ wiki_off'], ['arch', 'Hồ sơ đã lưu trữ', 'Xóm Lưới'], ['many', 'Nhiều thuật ngữ', '312 mục'], ['off', 'Mức Cơ bản', 'lang.term tắt']], stt,
+        (v) => ({ stt: v, terms: null, dlg: '', open: '', stK: '', q: '', missOpen: false, pr: 'en' })),
+      toastVals(s, T));
+    })();
+
+    const th = st.th || 'light';
+    const G = mkdd(st, (p) => this.setState(p));
+    return Object.assign({ themeVars: TV[th], reset: () => this.setState({ a: {}, open: '' }) },
+      G('th', TH, th, (v) => ({ th: v })), pre('a_', S_a));
+  }
+}
+
+</script>
+</body>
+</html>

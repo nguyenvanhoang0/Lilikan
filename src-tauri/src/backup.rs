@@ -1,0 +1,317 @@
+//! Điều phối phục hồi A17 rồi lập lại chỉ mục C13 cho kho vừa đăng ký.
+
+pub(crate) mod automatic;
+pub(crate) mod manual;
+
+use std::{num::NonZeroU32, path::Path};
+
+use lilikan_core::{
+    common::{error::AppError, id::OpId},
+    foundation::{
+        n1_vault::{
+            jobs::{JobBatch, JobPhase, JobRequest, JobStatus},
+            package::{
+                CodecRegistry, PackageCodec, PackageDiagnostic, RestoreCodec, RestoreCodecRegistry,
+            },
+            rebuild::{
+                self, RebuildFolderRequest, RestoreRegistry, RestoreVaultRequest, RestoredVault,
+            },
+            storage::Vault,
+        },
+        n5_search::{SearchIndex, SearchProjectors, start_search_after_restore},
+    },
+};
+use serde::{Deserialize, Serialize};
+use serde_json::json;
+use tauri::State;
+use uuid::Uuid;
+
+use crate::{
+    import_export::choose_path,
+    jobs::{JobSubmission, Jobs},
+    state::{AppState, utc_now_ms},
+    vault::{relink, restore::RegistryRestore},
+};
+
+/// Mỗi codec phải có mặt ở cả đường chụp và đường nạp gói.
+pub(crate) fn package_codecs()
+-> Result<(CodecRegistry<'static>, RestoreCodecRegistry<'static>), AppError> {
+    use lilikan_core::modules::m01_idea::IdeaPackageCodec;
+    use lilikan_core::modules::m02_wiki::{LegacyWikiCodec, WikiPackageCodec};
+    use lilikan_core::modules::m10_tr::TrPackageCodec;
+    let mut capture = CodecRegistry::default();
+    let mut restore = RestoreCodecRegistry::default();
+    fn register<T: PackageCodec + RestoreCodec>(
+        capture: &mut CodecRegistry<'static>,
+        restore: &mut RestoreCodecRegistry<'static>,
+        codec: &'static T,
+    ) -> Result<(), AppError> {
+        capture.register(codec)?;
+        restore.register(codec)
+    }
+    register(&mut capture, &mut restore, &IdeaPackageCodec)?;
+    register(&mut capture, &mut restore, &WikiPackageCodec)?;
+    register(&mut capture, &mut restore, &LegacyWikiCodec)?;
+    register(&mut capture, &mut restore, &TrPackageCodec)?;
+    Ok((capture, restore))
+}
+
+pub(crate) fn diagnostic_key(diagnostic: PackageDiagnostic) -> &'static str {
+    match diagnostic {
+        PackageDiagnostic::LegacyRevisionOrder => "legacy_revision_order",
+    }
+}
+
+#[derive(Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultBackupRestoreReq {
+    op_id: OpId,
+    package_directory: Option<String>,
+    vault_folder: Option<String>,
+}
+
+#[derive(Serialize)]
+#[serde(tag = "status", rename_all = "snake_case")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) enum VaultBackupRestoreRes {
+    Accepted {
+        job_id: Uuid,
+        diagnostic: Option<String>,
+    },
+    Cancelled,
+}
+
+/// Nhận việc dựng kho mới. C13 chỉ khởi động sau khi A17 đã công bố mục kho.
+#[tauri::command(async)]
+pub(crate) fn vault_backup_restore(
+    state: State<'_, AppState>,
+    req: VaultBackupRestoreReq,
+) -> Result<VaultBackupRestoreRes, AppError> {
+    let Some(source) = choose_path(req.package_directory, || state.pick_folder())? else {
+        return Ok(VaultBackupRestoreRes::Cancelled);
+    };
+    let Some(destination) = choose_path(req.vault_folder, || state.pick_folder())? else {
+        return Ok(VaultBackupRestoreRes::Cancelled);
+    };
+    let job_id = req.op_id.0;
+    let data = state.data_directory().clone();
+    let identity = json!(["vault_backup_restore", source, destination]);
+    // Lượt đầu trả ID ngay. Khi gửi lại, có thể đã có chẩn đoán từ lần hoàn tất trước.
+    let diagnostic = state.jobs.restore_diagnostic(job_id)?;
+    let jobs = state.jobs.clone();
+    state.jobs.start(
+        job_id,
+        identity,
+        None,
+        false,
+        || Ok(()),
+        move |_| run_restore(&data, &source, &destination, &jobs, job_id),
+    )?;
+    Ok(VaultBackupRestoreRes::Accepted { job_id, diagnostic })
+}
+
+fn run_restore(
+    data: &Path,
+    source: &Path,
+    destination: &Path,
+    jobs: &Jobs,
+    job_id: Uuid,
+) -> Result<JobStatus, AppError> {
+    let registry = RegistryRestore(data);
+    let (restored, search_job_id) = restore_then_search(
+        &RestoreVaultRequest {
+            job_id,
+            package_directory: source,
+            vault_folder: destination,
+            staging_root: &registry.staging_root(),
+        },
+        &registry,
+        |vault_id| {
+            let workspace = registry.workspace(vault_id);
+            let vault = Vault::open(&workspace)?;
+            let index = match SearchIndex::for_vault(&vault) {
+                Err(error) if error.code == "conflict.state" => {
+                    SearchIndex::bind(&vault, SearchProjectors::default())?
+                }
+                result => result?,
+            };
+            let search_job_id = start_search_after_restore(&index, NonZeroU32::MIN, utc_now_ms()?)?;
+            if let Some(id) = search_job_id {
+                jobs.track_search(id, workspace)?;
+            }
+            Ok(search_job_id)
+        },
+    )?;
+    let folder = registry
+        .registered_job(job_id)?
+        .and_then(|job| job.vault_folder)
+        .ok_or_else(|| {
+            AppError::new("internal.bug").with_detail("Restored vault has no registry receipt")
+        })?;
+    Ok(JobStatus {
+        phase: JobPhase::Done,
+        item_count: 0,
+        receipt: Some(json!({
+            "vault_id": restored.vault_id,
+            "vault_folder": folder,
+            "unsupported_codecs": restored.unsupported_codecs,
+            "diagnostic": restored.diagnostic.map(diagnostic_key),
+            "search_job_id": search_job_id,
+        })),
+    })
+}
+
+fn restore_then_search(
+    request: &RestoreVaultRequest<'_>,
+    registry: &dyn RestoreRegistry,
+    start_search: impl FnOnce(Uuid) -> Result<Option<Uuid>, AppError>,
+) -> Result<(RestoredVault, Option<Uuid>), AppError> {
+    let restored = rebuild::vault_backup_restore(request, &package_codecs()?.1, registry)?;
+    let search_job_id = start_search(restored.vault_id)?;
+    Ok((restored, search_job_id))
+}
+
+#[cfg(test)]
+mod tests;
+
+#[derive(Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultFolderRelinkReq {
+    op_id: OpId,
+    vault_folder: Option<String>,
+}
+
+#[derive(Serialize)]
+#[serde(transparent)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultFolderRelinkRes(JobSubmission);
+
+/// Chỉ chỗ mới cho kho đang mở. Lõi kiểm ID gói trước khi đổi đích.
+#[tauri::command(async)]
+pub(crate) fn vault_folder_relink(
+    state: State<'_, AppState>,
+    req: VaultFolderRelinkReq,
+) -> Result<VaultFolderRelinkRes, AppError> {
+    let Some(destination) = choose_path(req.vault_folder, || state.pick_folder())? else {
+        return Ok(VaultFolderRelinkRes(JobSubmission::Cancelled));
+    };
+    let session = state.session()?;
+    let vault_id = session
+        .vault_id
+        .ok_or_else(|| AppError::new("vault.not_found"))?;
+    let vault = session.vault.clone();
+    let data = state.data_directory().clone();
+    let job_id = req.op_id.0;
+    let identity = json!(["vault_folder_relink", vault_id, destination]);
+    start_folder_job(
+        &state.jobs,
+        vault,
+        job_id,
+        "vault_folder_relink",
+        identity,
+        move |vault| {
+            let vault_id = relink::relink(&data, vault, vault_id, req.op_id, &destination)?;
+            Ok(json!({ "vault_id": vault_id }))
+        },
+    )
+    .map(VaultFolderRelinkRes)
+}
+
+#[derive(Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultRebuildFolderReq {
+    op_id: OpId,
+    destination: Option<String>,
+    policy_version: u32,
+    config_version: u32,
+}
+
+#[derive(Serialize)]
+#[serde(transparent)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultRebuildFolderRes(JobSubmission);
+
+/// Dựng bộ tệp kho vào thư mục rỗng theo chính sách và cấu hình của bên gọi.
+#[tauri::command(async)]
+pub(crate) fn vault_rebuild_folder(
+    state: State<'_, AppState>,
+    req: VaultRebuildFolderReq,
+) -> Result<VaultRebuildFolderRes, AppError> {
+    let Some(destination) = choose_path(req.destination, || state.pick_folder())? else {
+        return Ok(VaultRebuildFolderRes(JobSubmission::Cancelled));
+    };
+    let session = state.session()?;
+    let job_id = req.op_id.0;
+    let identity = json!([
+        "vault_rebuild_folder",
+        session.vault_id,
+        destination,
+        req.policy_version,
+        req.config_version
+    ]);
+    start_folder_job(
+        &state.jobs,
+        session.vault.clone(),
+        job_id,
+        "vault_rebuild_folder",
+        identity,
+        move |vault| {
+            let manifest = rebuild::vault_rebuild_folder(
+                vault,
+                &RebuildFolderRequest {
+                    destination: &destination,
+                    job_id,
+                    policy_version: req.policy_version,
+                    config_version: req.config_version,
+                },
+                &package_codecs()?.0,
+            )?;
+            Ok(json!({ "vault_id": manifest.vault_id }))
+        },
+    )
+    .map(VaultRebuildFolderRes)
+}
+
+fn start_folder_job(
+    jobs: &Jobs,
+    vault: Vault,
+    job_id: Uuid,
+    job_kind: &'static str,
+    identity: serde_json::Value,
+    run: impl FnOnce(&Vault) -> Result<serde_json::Value, AppError> + Send + 'static,
+) -> Result<JobSubmission, AppError> {
+    jobs.start(
+        job_id,
+        identity,
+        Some(vault.clone()),
+        false,
+        {
+            let vault = vault.clone();
+            move || {
+                vault
+                    .enqueue_job(JobRequest {
+                        job_id,
+                        job_kind,
+                        scope_id: None,
+                        format_code: None,
+                    })
+                    .map(|_| ())
+            }
+        },
+        move |cancel| {
+            let previous = vault.job_status(job_id)?;
+            if previous.phase == JobPhase::Done {
+                return Ok(previous);
+            }
+            // A17 tự giữ giao dịch. Biên nhận được chốt sau khi ca dùng trả kết quả.
+            let result = run(&vault);
+            vault.run_job(job_id, cancel, |_, _| {
+                Ok(JobBatch::Done {
+                    item_count: 0,
+                    receipt: Some(result.clone()?),
+                })
+            })
+        },
+    )?;
+    Ok(JobSubmission::Accepted { job_id })
+}

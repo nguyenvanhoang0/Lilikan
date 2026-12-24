@@ -11,7 +11,8 @@
 #
 # Cách dùng:
 #   python3 tools/check_phieu_doc.py               kiểm mọi phiếu chưa xong (CI chạy lệnh này); mục không
-#                                                  tìm thấy là lỗi, cột Dòng, Chữ lệch chỉ cảnh báo
+#                                                  tìm thấy là lỗi, cột Dòng, Chữ lệch chỉ cảnh báo;
+#                                                  phiếu san_sang mà cổng bat-dau chặn cũng là lỗi
 #   python3 tools/check_phieu_doc.py --fix         cập nhật cột Dòng, Chữ, dòng tổng và bảng phiếu trong README
 #   python3 tools/check_phieu_doc.py --print P-B18 in đúng các phần cần đọc của một phiếu
 #   python3 tools/check_phieu_doc.py --print-step duyet-1
@@ -21,6 +22,8 @@
 #   python3 tools/check_phieu_doc.py --gate bat-dau P-B18 [số PR]
 #                                                  kiểm điều kiện vào bước trước khi đọc gì khác;
 #                                                  mã thoát 2 là DỪNG
+import contextlib
+import io
 import re
 import subprocess
 import sys
@@ -292,6 +295,7 @@ PR_IDENTITY_CHECK = (
 GATE_REMOTE = {
     "bat-dau": [
         "Chưa ai nhận {id}: gh pr list --state open --search \"{id} in:title\" --json number,title,author,headRefName (có PR của tài khoản khác thì DỪNG, báo chủ dự án; PR của bạn thì dùng bước tiep-tuc; PR tiêu đề bắt đầu \"[Mô phỏng]\" không tính là nhận, mo-phong-phieu.md §1)",
+        "Không PR nào khác đang sửa tệp phiếu {id}: python3 tools/phieu_pr_mo.py --nhan {id} (mã 2 thì chờ PR đó gộp rồi mới nhận; mã 3 thì kiểm tay danh sách tệp của các PR mở; phieu-viec.md, Sửa phiếu song song với người làm)",
         "Đạt hết thì KHAI BÁO NHẬN NGAY, trước khi đọc tài liệu hay viết mã: nhánh lam/{id}-…, commit đầu đổi phiếu sang dang_lam và ghi tài khoản ở Nhận, đẩy nhánh, mở PR nháp tiêu đề \"{id} · …\" (phien-code.md §1)",
     ],
     "mo-phong": [
@@ -566,6 +570,23 @@ def all_headers() -> list[dict]:
     return sorted(heads, key=lambda h: (h["code"][2], int(h["code"][3:])))
 
 
+def ready_errors() -> list[str]:
+    """Phiếu `san_sang` mà cổng `bat-dau` chặn thì không ai nhận được: báo như lỗi của phiếu (TL 23/12)."""
+    errors = []
+    for h in all_headers():
+        if h["status"] != "san_sang":
+            continue
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            gate("bat-dau", h["code"], "")
+        errors += [
+            f"{h['file']}: san_sang nhưng cổng bat-dau {line}"
+            for line in output.getvalue().splitlines()
+            if line.startswith("DỪNG · ")
+        ]
+    return errors
+
+
 def readme_table(heads: list[dict]) -> str:
     rows = ["| Phiếu | Kết quả | Làn | Bước | Cỡ | Hạng | Dấu | Cần có trước |", "|---|---|---|---|---|---|---|---|"]
     for h in heads:
@@ -678,6 +699,7 @@ def main() -> int:
         found = process(file, fix)
         errors += found
         passed += 0 if found else 1
+    errors += ready_errors()
     errors += process_readme(fix)
     handoff_warnings()
     for error in errors:

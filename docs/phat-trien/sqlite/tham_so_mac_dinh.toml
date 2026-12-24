@@ -47,6 +47,7 @@ tai_lai_giao_dien_toi_da = { gia_tri = 2, don_vi = "lần", trang_thai = "thu", 
 hoi_giao_dien_toi_da = { gia_tri = 3000, don_vi = "ms", trang_thai = "thu", nguon = "A19 mục 5, chốt 09/12", mo_ta = "Hạn hỏi giao diện cũ còn sống khi có lần mở thứ hai; quá hạn thì báo cửa sổ không phản hồi" }
 hien_dang_luu_khi_dong = { gia_tri = 600, don_vi = "ms", trang_thai = "thu", nguon = "A19 mục 5, chốt 09/12", mo_ta = "Cổng kết phiên quá khoảng này mới hiện chữ Đang lưu trước khi đóng" }
 an_dai_khung_tap_trung = { gia_tri = 1200, don_vi = "ms", trang_thai = "thu", nguon = "A19 mục 1 (Tập trung), 09/12", mo_ta = "Ở chế độ Tập trung, chuột rời dải khung bao lâu thì dải ẩn lại" }
+thong_bao_tu_an = { gia_tri = 8000, don_vi = "ms", trang_thai = "thu", nguon = "bản sao A20, TL 22/12 (P-B62, mô phỏng #565)", mo_ta = "Thông báo ngắn ở đáy cửa sổ (Toast, có thể kèm Hoàn tác) hiện bao lâu thì tự ẩn" }
 
 [phien]
 # Bộ ghi phiên (17 §6.6)
@@ -68,10 +69,18 @@ cho_ghi_ket_cuc_toi_da = { gia_tri = 500, don_vi = "ms", trang_thai = "thu", ngu
 [tim]
 phien_ban_bo_phan_tich = { gia_tri = 1, don_vi = "phiên bản", trang_thai = "chot", nguon = "Thiết kế SQLite §12.3", mo_ta = "search_meta.analyzer_version; đổi quy tắc bỏ dấu thì tăng và dựng lại chỉ mục" }
 lo_cap_nhat_chi_muc = { gia_tri = 200, don_vi = "sự kiện", trang_thai = "thu", nguon = "TL 20/12, P-B54 (mô phỏng #443)", mo_ta = "Cỡ lô mỗi lượt worker bắt kịp chỉ mục Tìm kiếm (limit của run_search_index)" }
-cho_dong_worker_tim = { gia_tri = 500, don_vi = "ms", trang_thai = "thu", nguon = "TL 20/12, P-B54 (mô phỏng #443)", mo_ta = "Hạn chờ luồng worker Tìm kiếm kết thúc khi đóng phiên; phải dưới hạn đóng của nhóm ca b33; chạm hạn thì dừng ở biên lô" }
+cho_dong_worker_tim = { gia_tri = 500, don_vi = "ms", trang_thai = "thu", nguon = "TL 20/12, P-B54 (mô phỏng #443)", mo_ta = "Hạn ghi chẩn đoán «worker đóng chậm» khi đóng phiên; phải dưới hạn đóng của nhóm ca b33. Đóng phiên đặt cờ hủy ngay, lô đang chạy rollback, không có commit sau khi đóng phiên bắt đầu (sửa 21/12, P-B54)" }
 
 [hieu_nang]
 # Mục tiêu nghiệm thu (12, 17 §8)
 mo_nguoi = { gia_tri = 2000, don_vi = "ms", trang_thai = "chot", nguon = "12", mo_ta = "Mở nguội đến lúc sửa được chương gần nhất, laptop 8 GB" }
 tim_p95 = { gia_tri = 200, don_vi = "ms", trang_thai = "chot", nguon = "12", mo_ta = "p95 đến nhóm kết quả đầu, ~20 triệu từ" }
 mau_p95 = { gia_tri = 100, don_vi = "lượt", trang_thai = "chot", nguon = "17 §8", mo_ta = "Số lượt hợp lệ mỗi nhóm khi báo p95" }
+
+[thu_vien]
+# Tên và ảnh của Thư viện (TL 22/12; dùng: P-A49, P-A50, P-B59)
+ten_toi_da = { gia_tri = 200, don_vi = "ký tự", trang_thai = "thu", nguon = "TL 22/12 (P-A49)", mo_ta = "Độ dài tối đa của tên Truyện, Quyển, Chương, Bản thảo, đếm theo Unicode scalar; vượt thì input.invalid" }
+anh_byte_toi_da = { gia_tri = 20, don_vi = "MiB", trang_thai = "thu", nguon = "TL 22/12 (P-A50; D-12 yêu cầu có giới hạn)", mo_ta = "Dung lượng tối đa một tệp ảnh khi nhập; kiểm trước khi chép" }
+anh_canh_toi_da = { gia_tri = 12000, don_vi = "px", trang_thai = "thu", nguon = "TL 22/12 (P-A50)", mo_ta = "Cạnh dài tối đa của ảnh khi nhập; kiểm từ phần đầu tệp, trước khi giải mã điểm ảnh" }
+anh_moi_luot = { gia_tri = 24, don_vi = "ảnh", trang_thai = "thu", nguon = "chủ dự án 23/12 (P-A50, PR #555)", mo_ta = "Số ảnh lib_image_list trả mỗi lượt khi vắng limit; màn đổi ảnh tải thêm khi cuộn" }
+ban_thao_moi_lan = { gia_tri = 10, don_vi = "dòng", trang_thai = "thu", nguon = "TL 22/12 (P-B59, mô phỏng #591)", mo_ta = "Số bản thảo mỗi lượt tải ở danh sách Bản thảo của Thư viện, Truyện, Quyển; bấm Hiện thêm thì tải thêm bấy nhiêu" }

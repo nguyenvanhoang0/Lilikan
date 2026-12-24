@@ -89,7 +89,7 @@ Mở từ đề xuất “Có thể trùng” (Duyệt Wiki sau Chương, Kiểm
 | Ngưỡng | Từ 70: đề xuất gộp. 40–69: chỉ hiện khi tác giả mở Gộp. Dưới 40: vẫn gộp được, cảnh báo nêu lý do và cần xác nhận lần hai. |
 | Đích | Mặc định hồ sơ có nhiều trường và liên kết hơn; đổi đích được. Đích giữ ID; ID hồ sơ bị gộp thành **chuyển hướng** về đích để lịch sử, gói, bản xuất cũ mở đúng; tên của nó thành bí danh. |
 | Trường | Giống nhau giữ một; một bên có thì bổ sung; mâu thuẫn để tác giả chọn A, B hoặc giữ cả hai. Giá trị theo mốc ở mốc khác nhau nối thành chuỗi; cùng mốc khác giá trị là mâu thuẫn. |
-| Liên kết đang dùng | Liệt kê theo loại trước khi gộp: liên kết trong bản văn (chữ giữ nguyên), cảnh có mặt, bản ghi theo mốc, mệnh đề, quan hệ, ý tưởng, phạm vi. Tất cả trỏ sang đích; trùng thì gộp căn cứ; quan hệ giữa hai hồ sơ với nhau bị bỏ và ghi vào nhật ký gộp; cảnh có cả hai vào Cần đối chiếu. Một bên Dùng chung thì đích phải là Dùng chung. |
+| Liên kết đang dùng | Liệt kê theo loại trước khi gộp: liên kết trong bản văn (chữ giữ nguyên), cảnh có mặt, bản ghi theo mốc, mệnh đề, quan hệ, ý tưởng, phạm vi. Tất cả trỏ sang đích; trùng thì gộp căn cứ; quan hệ giữa hai hồ sơ với nhau vào Lưu trữ, hoàn tác thì trở lại (sửa 23/12, P-M57); cảnh có cả hai vào Cần đối chiếu. Một bên Dùng chung thì đích phải là Dùng chung. |
 | Hoàn tác | Trả lại cả hai hồ sơ và từng liên kết. |
 
 <a id="kho"></a>
@@ -111,8 +111,8 @@ Bản làm việc (SQLite) đi kèm ứng dụng, người dùng không thao tá
 | Ca | Quyết định hoặc đề xuất |
 |---|---|
 | Xóa Chương hoặc cảnh | Chương vào Lưu trữ cùng cảnh, bản thảo, phiên bản, ghi chú gắn đoạn; có Hoàn tác. Lượt mệnh đề ở cảnh bị xóa được **làm nổi ở trang Mệnh đề**; tác giả ẩn lượt hoặc gắn cảnh khác. Hộp xóa có tùy chọn **ẩn luôn**. Bản ghi theo mốc gắn đoạn trong Chương vào Cần gắn lại kèm mốc cũ (17 §6.1). Số Chương phía sau tính lại theo cấp Truyện; Chương đã đăng giữ số đã đăng. |
-| Gỡ một quan hệ | Hộp gỡ **hiện cả hai chiều** (tên ngược, thái độ từng nửa) trước khi cho gỡ. Chọn gỡ cả quan hệ hoặc chỉ thái độ của một nửa. Nêu phần suy ra mất theo, mệnh đề dùng quan hệ làm căn cứ (vào Cần đối chiếu); căn cứ trong bản văn giữ trong lịch sử. |
-| Xóa loại quan hệ | Liệt kê các cặp đang dùng; chuyển sang loại khác (giữ thái độ, khoảng hiệu lực; loại đích không đối xứng thì hỏi chiều từng cặp) hoặc gỡ cả; khôi phục được. |
+| Gỡ một quan hệ | Hộp gỡ **hiện cả hai chiều** (tên ngược) trước khi cho gỡ, kèm các thái độ giữa cặp đó (mỗi thái độ là một quan hệ nửa cạnh riêng, đặc tả 30/11 §4.1) để tác giả chọn gỡ theo (sửa 21/12). Nêu phần suy ra mất theo, mệnh đề dùng quan hệ làm căn cứ (vào Cần đối chiếu); căn cứ trong bản văn giữ trong lịch sử. |
+| Xóa loại quan hệ | Liệt kê các cặp đang dùng; chuyển sang loại khác (giữ khoảng hiệu lực; xóa một loại thái độ thì chuyển sang một loại thái độ khác; loại đích không đối xứng thì hỏi chiều từng cặp) hoặc gỡ cả; khôi phục được. |
 | Bỏ một lịch đang dùng | Kiểm ảnh hưởng (cảnh gắn giờ, khu vực, sự kiện lặp, lịch mượn, quy đổi). Nhắc xử lý trước: lịch mượn tách thành lịch độc lập; cảnh không quy đổi được vào Cần xử lý. Rồi **ẩn liên kết** giữ giá trị gốc, hoặc quy đổi sang lịch khác rồi ẩn. Lịch vào Lưu trữ; khôi phục là liên kết hiện lại như cũ. |
 | Đổi tên thẻ Wiki, nhãn Chương · đề xuất | Đổi tên giữ ID, mọi hồ sơ đổi theo. Tên mới trùng thẻ có sẵn thì đề nghị gộp thẻ, nêu số hồ sơ mang cả hai. |
 | Nhập tệp .docx, .md · đề xuất | Thư viện › Tạo › Nhập từ tệp…, bốn bước: chọn tệp, nhận cấu trúc, xem trước và chỉnh, chọn đích. Tách Chương theo đề mục, chữ “Chương N” hoặc ngắt trang; nhận loại Chương theo chữ “Ngoại truyện”, “Phụ lục”. Giữ đoạn, đề mục, đậm nghiêng, danh sách, chú thích, ảnh (vào kho Ảnh theo hash); bỏ và liệt kê bình luận, theo dõi thay đổi, phông, cỡ, màu. Trùng tên Chương hỏi thêm mới, thay nội dung (phiên bản mới) hay bỏ qua. Tệp rời luôn là nội dung mới (10 §1.2). |

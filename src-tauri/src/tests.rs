@@ -25,7 +25,10 @@ use crate::{register_commands, state::AppState};
 mod recovery;
 
 // Nối bộ ghi phiên và trạng thái khung qua adapter (P-B12).
+mod b88;
 mod journal;
+mod journey;
+mod translation;
 
 // Dấu thao tác editor cho nhật ký (P-B14).
 mod activity;
@@ -33,7 +36,14 @@ mod activity;
 // Đóng và đọc kết cục sự cố cửa sổ (P-B16).
 mod incident;
 
+// Đổi tên Truyện, Quyển, Chương và Bản thảo (P-B57).
+mod rename;
+
+mod idea;
+mod package_jobs;
 mod search;
+mod wiki;
+pub(crate) use package_jobs::finish;
 
 #[cfg(windows)]
 mod reopen;
@@ -41,7 +51,7 @@ mod reopen;
 const WORKSPACE_KEY: &str = "main";
 const PANE_ID: &str = "main";
 
-struct Harness {
+pub(crate) struct Harness {
     _app: tauri::App<MockRuntime>,
     webview: WebviewWindow<MockRuntime>,
 }
@@ -58,7 +68,7 @@ impl Harness {
         Self { _app: app, webview }
     }
 
-    fn with_picker(workspace: &Path, picked: Option<PathBuf>) -> Self {
+    pub(crate) fn with_picker(workspace: &Path, picked: Option<PathBuf>) -> Self {
         Self::start(AppState::new(
             workspace.to_path_buf(),
             Box::new(move || picked.clone()),
@@ -88,7 +98,7 @@ impl Harness {
         .map(|response| response.deserialize().unwrap())
     }
 
-    fn call(&self, cmd: &str, req: Value) -> Value {
+    pub(crate) fn call(&self, cmd: &str, req: Value) -> Value {
         self.invoke(cmd, req)
             .unwrap_or_else(|error| panic!("{cmd} failed: {error}"))
     }

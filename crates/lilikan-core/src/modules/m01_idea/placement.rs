@@ -20,7 +20,7 @@ use crate::{
 };
 
 /// Đặt hoặc dời ý tới một Quyển trong cùng Truyện và ngữ cảnh chính.
-/// Sai phạm vi trả `input.invalid`. Ý Lưu trữ hoặc tắt tính năng trả `conflict.state`.
+/// Sai phạm vi trả `input.invalid`. Ý Lưu trữ trả `conflict.state`, tắt tính năng trả `module.off`.
 pub fn place_idea_in_volume(
     vault: &Vault,
     op_id: OpId,

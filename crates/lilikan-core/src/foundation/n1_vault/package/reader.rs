@@ -17,6 +17,7 @@ use super::{
 };
 use crate::common::{clock::Clock, error::AppError};
 
+mod bindings;
 pub(in crate::foundation::n1_vault) mod identity;
 mod references;
 
@@ -37,12 +38,20 @@ pub struct VerifiedPackage {
 /// Mở gói v2 và kiểm toàn vẹn. Trả `io.unreadable` kèm tên tệp hoặc đích thiếu.
 /// Gói có codec lạ vẫn đọc được phần đã biết khi mọi tệp kê khai có byte hợp lệ.
 pub fn open_package(root: &Path, codecs: &CodecRegistry<'_>) -> Result<VerifiedPackage, AppError> {
+    open_package_with_digest(root, codecs).map(|(package, _)| package)
+}
+
+/// Mở gói thư mục và giữ SHA-256 của đúng byte kê khai đã dùng để kiểm.
+pub(in crate::foundation::n1_vault) fn open_package_with_digest(
+    root: &Path,
+    codecs: &CodecRegistry<'_>,
+) -> Result<(VerifiedPackage, [u8; 32]), AppError> {
     read_package(
         Source::Directory(root),
         Readers::Capture(codecs),
         StagingIo(None),
     )
-    .map(|verified| verified.package)
+    .map(|verified| (verified.package, verified.manifest_sha256))
     .map_err(ReadError::into_app_error)
 }
 
@@ -59,13 +68,13 @@ pub(in crate::foundation::n1_vault) trait EntrySource {
 pub(in crate::foundation::n1_vault) fn open_package_entries(
     source: &mut dyn EntrySource,
     codecs: &CodecRegistry<'_>,
-) -> Result<VerifiedPackage, AppError> {
+) -> Result<(VerifiedPackage, [u8; 32]), AppError> {
     read_package(
         Source::Entries(source),
         Readers::Capture(codecs),
         StagingIo(None),
     )
-    .map(|verified| verified.package)
+    .map(|verified| (verified.package, verified.manifest_sha256))
     .map_err(ReadError::into_app_error)
 }
 
@@ -141,6 +150,18 @@ impl Readers<'_, '_> {
             Self::Capture(codecs) => codecs.get(name).is_some(),
             Self::Restore(codecs) => codecs.get(name).is_some(),
         }
+    }
+
+    fn anchor_bindings(
+        &self,
+        name: &str,
+        record: &Value,
+    ) -> &'static [(&'static str, &'static str, &'static str, &'static str)] {
+        match self {
+            Self::Capture(codecs) => codecs.get(name).map(|codec| codec.anchor_bindings(record)),
+            Self::Restore(codecs) => codecs.get(name).map(|codec| codec.anchor_bindings(record)),
+        }
+        .unwrap_or_default()
     }
 
     fn reference_targets(
@@ -254,7 +275,7 @@ fn read_package(
     root.open(manifest_name, io)?
         .read_to_end(&mut bytes)
         .map_err(|error| ReadError::io(manifest_name, error))?;
-    let manifest_sha256 = if matches!(readers, Readers::Restore(_)) {
+    if matches!(readers, Readers::Restore(_)) {
         let header: ManifestVersion = serde_json::from_slice(&bytes)
             .map_err(|error| ReadError::invalid(manifest_name, error))?;
         if header.format_version >= version
@@ -265,10 +286,8 @@ fn read_package(
                 AppError::new("vault.format_newer").with_detail(manifest_name),
             ));
         }
-        Sha256::digest(&bytes).into()
-    } else {
-        [0; 32]
-    };
+    }
+    let manifest_sha256 = Sha256::digest(&bytes).into();
     let manifest: PackageManifest =
         serde_json::from_slice(&bytes).map_err(|error| ReadError::invalid(manifest_name, error))?;
     drop(bytes);
@@ -360,22 +379,35 @@ fn read_package(
         }
     }
     let identities = identity::verify(&records).map_err(ReadError::Invalid)?;
+    let mut bindings = None;
     for (row, codec) in records.iter().zip(&record_codecs) {
         let Some(codec) = codec else { continue };
-        for &(field, kind) in readers.reference_targets(codec, row) {
-            if row[field].is_null() {
-                continue;
-            }
-            let found = row[field]
-                .as_str()
-                .and_then(|id| uuid::Uuid::parse_str(id).ok())
-                .is_some_and(|id| identities.contains(&(kind, id)));
-            if !found {
-                return Err(ReadError::invalid(
-                    codec,
-                    format!("Missing reference {field} to {kind}: {}", row[field]),
-                ));
-            }
+        for &fields in readers.anchor_bindings(codec, row) {
+            let index = bindings.get_or_insert_with(|| {
+                bindings::Bindings::collect(
+                    records
+                        .iter()
+                        .zip(&record_codecs)
+                        .filter_map(|(row, name)| name.is_none().then_some(row)),
+                )
+            });
+            index.check(codec, row, fields)?;
+        }
+        for &(path, kind) in readers.reference_targets(codec, row) {
+            super::super::import::reference_path::visit(row, path, &mut |value| {
+                let found = value
+                    .as_str()
+                    .and_then(|id| uuid::Uuid::parse_str(id).ok())
+                    .is_some_and(|id| identities.contains(&(kind, id)));
+                if value.is_null() || found {
+                    Ok(())
+                } else {
+                    Err(ReadError::invalid(
+                        codec,
+                        format!("Missing reference {path} to {kind}: {value}"),
+                    ))
+                }
+            })?;
         }
     }
     references::verify(&manifest, &records, &content, &assets).map_err(ReadError::Invalid)?;

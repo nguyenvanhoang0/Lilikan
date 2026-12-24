@@ -1,0 +1,91 @@
+# P-B69 · Ghi ý nhanh, Duyệt nhanh và Ý tưởng cạnh bản văn
+
+- **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
+- **Ảnh hưởng đến** Soạn thảo; [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md) (bảng Ý tưởng)
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): phạm vi của lượt duyệt và lượt dở. Sửa 23/12 (TL) theo mô phỏng #627, chủ dự án đồng ý 10:05.
+
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #627 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
+
+## Mục lục đọc
+
+**8 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B69`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | Hợp đồng | 35–74 | 631 |
+| 2 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 82–93 | 82–93 | 58 |
+| 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 157–187 | 157–187 | 171 |
+| 4 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 287–287 | 287–287 | 68 |
+| 5 | `docs/phieu/P-M26-y-tuong-duyet-the.md` | dòng 30–35 | 30–35 | 412 |
+| 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | Ý tưởng: bộ lọc | 316–325 | 142 |
+| 7 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 143–148 | 143–148 | 25 |
+| 8 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | 7 · Bảng tương tác | 440–455 | 293 |
+
+## Mục tiêu
+
+Đang viết giữa câu, tác giả nhấn Ctrl+Shift+I, gõ «Đèn tắt đúng lúc triều lên», Enter: ô đóng, con trỏ về đúng chỗ, số Ý tưởng tăng một. Tối đến mở Duyệt nhanh, đi qua 12 ý «Mới» của «Mùa gió chướng» bằng G, S, →, A, lỡ tay thì Ctrl+Z.
+
+## Phạm vi sửa
+
+`app/src/lib/features/idea-capture/` (mới), `app/tests/idea-capture.spec.js` (mới), một dòng ở `docs/phat-trien/Lilikan-No-hinh.md`. Không chạm `App.svelte`, `router.ts`, `vi.json` chung, các trang đang chạy lệnh thật, `src-tauri/`, `crates/`. Chỉ làm phần hình trên dữ liệu mẫu, không hiện trong app thật. Khung tạm: tài khoản nào cũng nhận, dựng từ bản sao thiết kế, phần hình vào nợ hình.
+
+## Thiết kế
+
+`docs/thiet-ke/bang/A26-Theo-doi-quanh-Truyen.dc.html` (mục 1 (Duyệt nhanh) và mục 2). Mở tệp HTML, tìm theo tên mục để lấy cây khối, kích thước và token; mục lục đọc ở trên chỉ là phần chữ. Cây khối: Duyệt nhanh ở dòng 505–509, vùng viết và ô ghi ý ở 555–561, bảng Ý tưởng ở 562–566; hành vi ở khối script, dòng 723–727, 789–794, 911–914.
+
+## Hợp đồng
+
+- **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `idea-triage` (`page`); `idea-panel` (`tool`, `order` 50); `idea-quick` (`page`). Thứ tự trên ray theo bảng `order` ở [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md). Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `idea_capture.`.
+- **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
+- **Đủ 12 ý «Mới».** Bộ mẫu chỉ có ba ý «Mới» thuộc «Mùa gió chướng». `sample.ts` thêm chín ý. Ý của Thư viện không vào lượt duyệt của Truyện, như lõi.
+- **Ghi ý nhanh:** ô một dòng neo ở con trỏ, đổi phía khi sát mép, không che dòng đang gõ. Enter lưu, Esc bỏ; ô trống thì báo «Nhập ít nhất một chữ.» tại ô. Màn `idea-quick` là vùng viết mẫu để thử ô này. Neo theo **dòng chứa con trỏ**, dùng `Floating` có sẵn; bản sao đặt ở chỗ cố định, ghi lệch. Lưu hay bỏ đều trả đúng vùng chọn cũ, không chỉ trả focus. Ô chỉ nhận chữ trơn: `#`, `@` lưu như chữ thường, chữ gợi ý trong ô là «Ghi một dòng».
+- **Duyệt nhanh:** một thẻ mỗi lần; G Giữ, S Để sau, → Bỏ qua, A Lưu trữ, Ctrl+Z hoàn tác từng bước. **Một lượt gồm một phạm vi và một vòng đời** (như lõi P-M26), dùng danh sách chốt lúc bắt đầu. Đang lọc «Tất cả» hay theo Nơi dùng thì hỏi chọn phạm vi trước khi mở. Có lượt dở thì hỏi «Tiếp tục» hoặc «Bắt đầu lại». Hoàn tác một ý đã đổi ở nơi khác thì bị từ chối: nêu lý do tại thẻ, giữ nguyên ý. «Dừng và lưu vị trí» trả về nơi mở.
+  - Lưu trữ là trạng thái riêng, không phải vòng đời. Hoàn tác trả ý về trạng thái cũ: vòng đời cũ, hoặc ra khỏi Lưu trữ.
+  - Bỏ qua cũng là một bước, hoàn tác được. Hết thẻ vẫn hoàn tác được lần chấm cuối.
+- Ý ghi nhanh thuộc phạm vi Truyện đang mở; ở bản thảo độc lập thì thuộc Thư viện.
+- **Bảng Ý tưởng** (`tool`): dropdown Phạm vi bốn lựa chọn như bảng «Ý tưởng: bộ lọc», mặc định «Gắn với bản thảo này»; ghi nhanh ở đầu bảng bằng cùng thành phần với Ghi ý nhanh; gắn ý vào Chương từ ⋯ của thẻ, mở hộp «Gắn nơi dùng» chọn sẵn Chương đang mở, thông báo có Hoàn tác. Hai phần ghi nhanh và gắn ý không có ở bản sao, ghi vào «Chỗ lệch bản sao»; «Mở trong Thư viện» gọi hàm truyền vào.
+- Phím G, S, A, → chỉ nhận khi focus ở thẻ, không nhận khi đang gõ ở ô nào, không nhận khi giữ Ctrl, Alt. **Ctrl+Z nhận ở cả màn** Duyệt nhanh, trừ khi focus ở ô nhập.
+- **Tình huống** (`?state=`): `first`, `read_only`, `busy`, `off`.
+  - `off`: «Ý tưởng đang tắt ở phạm vi này. Ý đã ghi vẫn nằm trong kho. Bật lại ở Bộ công cụ.», không vẽ ô ghi và thẻ.
+  - `first`: Duyệt nhanh dùng «Chưa có ý tưởng nào.»; bảng dùng «Chưa có ý gắn với Chương này.» kèm «Xem ý của cả Truyện».
+  - `read_only`: G, S, A và Ctrl+Shift+I cũng không ghi; Bỏ qua vẫn dùng được.
+  - `busy`: ô ghi ý giữ chữ đang gõ, không đóng.
+  - Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
+
+## Điểm nối
+
+[P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) (đã gộp, `3af419ee`) → `app/src/lib/shell/`: `FeatureView` (`registry.ts`), `viewState(params)` (`view-state.ts`), `showToast({ message, onundo?, onview? })` (`toast.ts`, không tự vẽ `Toast.svelte`), `ViewStateNotice.svelte`. Chép `app/src/lib/shell/demo/` làm khuôn rồi đổi id, tiền tố khóa chữ. Màn `library` khi nằm trong dải tab của Thư viện nhận `params` rỗng.
+
+## Miền hỗ trợ
+
+- Trong miền: cửa sổ 1440 × 900 và 1.100 px; năm chủ đề; chuột và bàn phím; Telex, VNI (đang ghép chữ thì Enter, Esc, mũi tên thuộc bộ gõ).
+- Ngoài miền: lệnh thật và lỗi thật của lõi; giữ trạng thái giữa hai lần mở; cảm ứng.
+
+## Tiến độ
+
+- [ ] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
+- [ ] Màn và dữ liệu mẫu
+- [ ] Các tình huống, bàn phím, focus
+- [ ] Ảnh chụp, nợ hình, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Ca ở Mục tiêu; sau khi lưu ý, gõ tiếp thì chữ vào đúng chỗ cũ.
+- [ ] Ô ghi ý ở dòng cuối và ở mép phải màn hình: nằm trọn trong cửa sổ, không che dòng đang gõ.
+- [ ] Đang ghép Telex «triều», Enter lần đầu chốt chữ, lần hai mới lưu.
+- [ ] Duyệt 12 ý rồi Ctrl+Z ba lần: ba ý cuối về trạng thái cũ, trong đó có một ý vừa Lưu trữ và một ý vừa Bỏ qua; thẻ quay lại đúng ý. Bấm Ctrl+Z ngay ở màn «Đã duyệt hết lượt này.».
+- [ ] Dừng ở ý 5, mở lại: Tiếp tục vào ý 5; Bắt đầu lại vào ý 1.
+- [ ] Hoàn tác bị từ chối: câu lý do hiện, ý không đổi.
+- [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [ ] Ca đo hình học: ô ghi ý cách dòng đang gõ ít nhất 4 px; bảng đứng vừa ở cột 240 px (bộ thử đặt bề rộng khung `tool` là 240 px; khi [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md) gộp thì đo ở cột thật); không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
+- [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
+- [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] **Người kiểm:** xem hình trên Windows.
+
+## Không làm
+
+Trang Ý tưởng đầy đủ ([P-B68](P-B68-trang-y-tuong.md)); đăng ký phím ở Soạn thảo thật; nhận `#` thành tag, `@` thành tên, nút «Ghi tiếp». Nối lệnh thật (P-B46, dự kiến).
+
+## Bàn giao

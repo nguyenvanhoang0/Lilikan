@@ -48,6 +48,32 @@ pub fn create_object(
     Ok(())
 }
 
+/// Đổi phạm vi sở hữu của đối tượng đang có trong giao dịch của bên gọi.
+/// Trả `conflict.state` nếu đối tượng không còn thuộc phạm vi nguồn.
+pub(in crate::foundation) fn reassign_owner_scope(
+    tx: &Transaction<'_>,
+    object_id: Uuid,
+    from_scope_id: Uuid,
+    to_scope_id: Uuid,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    if tx.execute(
+        "UPDATE objects SET owner_scope_id = ?3, updated_utc_ms = ?4
+         WHERE object_id = ?1 AND owner_scope_id = ?2",
+        params![
+            object_id.as_bytes(),
+            from_scope_id.as_bytes(),
+            to_scope_id.as_bytes(),
+            now
+        ],
+    )? != 1
+    {
+        return Err(AppError::new("conflict.state")
+            .with_detail(format!("Object {object_id} belongs to another scope")));
+    }
+    Ok(())
+}
+
 /// Trạng thái cục bộ của bản ghi khớp ID khi xem trước.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ImportLocalState {
@@ -139,6 +165,7 @@ pub(super) fn reconnect_object(
     tx: &Transaction<'_>,
     local: &Object,
     incoming: &Object,
+    now: UtcMs,
 ) -> Result<(), AppError> {
     local.check_identity(&incoming.kind, &incoming.owner_part)?;
     if local.owner_scope_id.is_some() && local.owner_scope_id != incoming.owner_scope_id {
@@ -164,7 +191,24 @@ pub(super) fn reconnect_object(
             local.object_id
         )));
     }
+    if incoming.lifecycle != "purged_stub" {
+        crate::foundation::n2_library::review::resolve_shared_ref_missing(
+            tx,
+            local.object_id,
+            now,
+        )?;
+    }
     Ok(())
+}
+
+pub(super) fn library_scope(conn: &Connection) -> Result<Option<Uuid>, AppError> {
+    Ok(conn
+        .query_row(
+            "SELECT scope_id FROM scopes WHERE scope_kind = 'library'",
+            [],
+            |row| uuid_at(row, 0),
+        )
+        .optional()?)
 }
 
 impl Vault {

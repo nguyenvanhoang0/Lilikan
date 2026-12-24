@@ -309,6 +309,21 @@ chu = "n3"
 dong_goi = "may"
 migration = "workspace/nen/0003_n3_soan_thao.sql"
 
+[workspace.local_idea_review_cards]
+chu = "m01_idea"
+dong_goi = "may"
+migration = "workspace/m01_idea/0003_duyet_the.sql"
+
+[workspace.local_idea_review_sessions]
+chu = "m01_idea"
+dong_goi = "may"
+migration = "workspace/m01_idea/0003_duyet_the.sql"
+
+[workspace.local_idea_review_steps]
+chu = "m01_idea"
+dong_goi = "may"
+migration = "workspace/m01_idea/0003_duyet_the.sql"
+
 [workspace.local_keybindings]
 chu = "n6"
 dong_goi = "may"
@@ -883,6 +898,11 @@ migration = "journal/nen/0001_n6_bo_ghi_phien.sql"
 chu = "n6"
 dong_goi = "tep_nhat_ky"
 migration = "journal/nen/0001_n6_bo_ghi_phien.sql"
+
+[journal.act_session_day_scope_totals]
+chu = "n6"
+dong_goi = "tep_nhat_ky"
+migration = "journal/nen/0005_n6_tong_phien_theo_pham_vi.sql"
 
 [journal.act_session_day_totals]
 chu = "n6"

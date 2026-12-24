@@ -21,9 +21,59 @@ Bản để mọi tài khoản AI đọc được thiết kế mà không cần 
 
 ## Quyết định chờ ghép vào canvas
 
-- 18/12 (chủ dự án): bỏ ô Mệnh đề ở cột công cụ Soạn thảo; lối vào Mệnh đề là ＋ tab › Mệnh đề, cảnh báo ở cột Kiểm tra (theo T4, T15; 09 M6 đã sửa). A8 «Lối vào» và F27 (đủ đáp án, cảnh bắt đầu; Người nói, Người nhận chỉ ở «Sửa lượt») sửa ở P-T21.
+- 18/12 (chủ dự án): bỏ ô Mệnh đề ở cột công cụ Soạn thảo; lối vào Mệnh đề là ＋ tab › Mệnh đề, cảnh báo ở cột Kiểm tra (theo T4, T15; 09 M6 đã sửa). **Đã ghép vào A0 ngày 22/12** (ray không còn ô Mệnh đề; A1.2 #95, A26, F5 ghi theo). Còn: A8 «Lối vào» và F27 (đủ đáp án, cảnh bắt đầu; Người nói, Người nhận chỉ ở «Sửa lượt») sửa ở P-T21.
+
+## Chờ đưa lên canvas
+
+- **A10** (23/12, chủ dự án chốt 09:47): «Hệ cấp bậc, cây kỹ năng, chỉ số» (`wiki.stat`) chuyển từ Nâng cao xuống Cơ bản; bậc con và luật nối hai hệ thuộc «Quan hệ nâng cao». Phiếu dựng màn ([P-B84](../phieu/P-B84-bo-cong-cu-cua-truyen.md)) lấy mức ở `danh_muc_ma.toml`, không theo bản sao. Gói LitRPG bật thêm «Quan hệ nâng cao» (chủ dự án chốt 14:01), để có bậc con.
+- **A18 §Cấp bậc** (23/12, theo A10): hàng «So sánh, luật nối hai hệ» tách thành «So trong cùng hệ: Có, Có» và «Luật nối hai hệ: —, Có»; dòng 77 bỏ «so sánh trong cùng hệ» khỏi phần Nâng cao.
 
 ## Thay đổi canvas đã đồng bộ
+
+### 23/12 · Logo chính thức; phân loại vùng cần thu nhỏ
+
+Canvas phiên bản `1798042426-8033`. Chép lại A0, A1.0, A1.1, A1.2, A5, A19–A28, B1–B5, `canvas.json`; thêm A29; `bang/` khớp canvas từng byte (66 bảng). Sinh lại `van-ban/`.
+
+- **A29 Logo Lilikan** (bảng mới, trang Tổng quan): logo chính thức là mẫu 09 «Lili gáy sách», chữ đi kèm Be Vietnam Pro (chủ dự án chốt 23/12, A1.2 #113). Bản đủ khung 64 cho cỡ trên 24 px, bản nhỏ khung 16 cho cỡ từ 24 px trở xuống; mã màu nền sáng, nền đậm; khoảng trống quanh dấu. Mười một mẫu khác giữ để tra, không dùng.
+- **A0** (sửa theo neo, §8.3) và 18 bảng khác: logo thay chữ L có chấm ở thanh điều hướng, dải tiêu đề 22 px, màn khởi động và màn chưa mở kho (A19).
+- **Logo là nút vào Thư viện** (A1.2 #114, A1.1 §2): bỏ icon kệ sách và ô logo riêng trên thanh điều hướng ở A0, A1.1, A20–A28, B1–B5; logo 28 px ăn màu như icon khác, tên và nhãn vẫn là «Thư viện». Dải tiêu đề giữ logo, không bấm.
+- **A1.2 #112:** 17 vùng cần thu nhỏ chia 5 nhóm (trục và làn, cây, làn có điểm rẽ, lưới, mạng), 7 trường hợp riêng, 7 phần dùng chung; sửa chỗ ghi nhầm ma trận A23 là §4 «người × lượt». Chưa áp, chờ chốt phạm vi.
+- `tools/design_to_text.py` ghi «(logo)» ở chỗ có logo, nên số dòng `van-ban/` không dời khi chữ L bị thay.
+- Phiếu `P-B60`, `P-B77`: dời số dòng trỏ vào HTML. `P-B59`, `P-B75` đang có PR mở nên không sửa: số dòng của chúng trong B1 lệch 2, trong A0 lệch 2 đến 5 (lùi lên).
+- Chưa làm: logo và nút Thư viện trong mã (`app/src/app/Navbar.svelte` còn ô chữ L và icon riêng) và tệp icon của app (cần phiếu); tra trùng nhãn hiệu trước khi công bố.
+
+### 22/12 tối · Hàng tab lớn thay ô Xem; kiểm kê vùng cần thu nhỏ
+
+Canvas phiên bản `1797939879-0320`. Chép lại A0, A1.1, A1.2, A26, A27; `bang/` khớp canvas từng byte. Sinh lại `van-ban/`.
+
+- **A0** (sửa theo neo, §8.3): thanh mục con ở đầu mọi nhóm Cài đặt luôn là hàng tab 44 px như nhóm Thư viện, bỏ nhánh dropdown khi từ 4 mục (Giao diện).
+- **A26, A27:** Theo Chương, Kho sẵn sàng, Lịch đăng, Lần đăng (Tiến độ) và Phiên, Cột mốc, Mục tiêu, Tiến độ, Sản lượng (Hành trình viết) thành hàng tab dưới tiêu đề, thay ô «Xem».
+- **A1.1 §4:** ngoại lệ 08/12 nối thêm mục con Cài đặt, Tiến độ, Hành trình viết; kiểu xem của cùng nội dung vẫn là bộ chọn. **A1.2 #111** ghi quyết định; F9 (Nhóm), A10 (Nhóm gói) chưa đổi.
+- **A1.2 #112:** kiểm kê 17 vùng canvas, sơ đồ, bảng rộng chưa thu nhỏ được để xem tổng quát (7 trục và làn, 6 sơ đồ, 4 bảng); đề xuất bộ thu phóng chung; chưa áp, chờ chốt phạm vi.
+- Phiếu `P-B40`, `P-B68`, `P-B69`, `P-B72`, `P-B73`, `P-B81`, `P-B86`: Mục lục đọc trỏ dòng A1.2, A26 đã dời. Tra cứu §A (A1.2), §C1 (A26, A27), dòng Thứ tự ghép A1.2 §4.
+
+### 22/12 chiều · Ghép A22 vào A0; thêm A27 Mục tiêu theo kỳ, A28 Thuật ngữ bản dịch
+
+Canvas phiên bản `1797934975-45c6`. Chép lại mọi bảng và `canvas.json` (sha256 `50cc3987…`); `bang/` khớp canvas từng byte (65 bảng). Sinh lại `van-ban/`.
+
+- **A0 · ghép A22** (bản `1797929531-adb1`, P-T21 mục 3): trang Công cụ và kiểm tra phủ lên trang đang mở thay hộp Công cụ nâng cao (Phạm vi Truyện / Quyển, «Theo Truyện / Khác Truyện», 10 công cụ có mức và công tắc, xem trước Bật / Tắt / Đổi / Giữ có Hoàn tác); mọi lối bật công cụ (Thêm công cụ, Gắn cảnh ở Cơ bản, chip Bộ công cụ, ⋯ trang Truyện, Ngang / Làn ở tab Timeline, dải báo Wiki × Timeline) mở trang hoặc xem trước; ray ẩn Timeline, Ý tưởng khi mô-đun tắt. Cài đặt › Soạn thảo: Bộ định dạng vai trò, Tô vai trò, Mặc định cho Truyện mới (Bộ danh sách của Thư viện, Cách viết, Gói đặc thù, Tinh chỉnh). Cài đặt › Dữ liệu › Hoạt động và thống kê: khối Thống kê sử dụng. Trợ giúp: Thư viện chức năng, Phím tắt. Trang Cài đặt của Truyện. A1.2 #109; F5 lượt 15 (N3, N9: 13 việc xong, 9 việc một phần). Lần này gửi lại cả tệp A0 thay vì sửa theo neo (thiet-ke-man §8.3); canvas khớp bản giữ trước khi gửi, không ghi đè sửa đổi nào.
+- **A27 Mục tiêu theo kỳ** (P-T21 mục 1, theo P-M29): Hành trình viết › Xem › Mục tiêu; thẻ theo kỳ luôn ghi chỉ tiêu, đơn vị, kỳ; ô ngày bảy cách hiện, bốn cách không tính là chưa đạt; Tạo mục tiêu, Đổi chỉ tiêu (đầu kỳ kế tiếp, hôm nay, ngày khác; kỳ bị cắt chia theo số ngày, làm tròn lên; một lần hẹn), Tạm dừng, Tiếp tục, Ghim, Lưu trữ.
+- **A28 Thuật ngữ bản dịch** (P-T21 mục 2, theo P-M30): tab Thuật ngữ theo cặp ngôn ngữ; Đề xuất, Đã duyệt, Từ chối; mục mới luôn là đề xuất; gắn hồ sơ Wiki; tên lệch Wiki hiện cả hai; hồ sơ chưa có tên đích; không chép về Wiki; ẩn khi lang.term tắt.
+- A1.0 thêm A27, A28; A1.2 #110. Tra cứu §C1 (A0, A27, A28), §B (hàng Cột công cụ), §A (dòng A1.2); §D đăng ký ở PR riêng.
+- Phiếu `P-B40`, `P-B63`, `P-B74`, `P-B75`: Mục lục đọc trỏ dòng A0, A1.2 đã dời do ghép A22 và hàng #109, #110.
+- **Chưa làm:** P-T21 mục 4–8; F1, F2, F4, F5 chưa có hàng cho A27, A28.
+
+### 22/12 · Gộp bảng T thành A20–A26; A0 thêm Liền khung, tab Tìm kiếm và Cài đặt; quyết định #92–#108
+
+Canvas phiên bản `1797928071-7cbb`. Chép lại mọi bảng và `canvas.json` (sha256 `d380752d…`); `bang/` khớp canvas từng byte (63 bảng). Sinh lại `van-ban/`.
+
+- **Bảng T gộp thành bảng A** (theo khuôn bảng A: bản thử tương tác, bảng và đặc tả, nguyên tắc, lối vào và số thao tác, ca kiểm): `A20` Lưu trữ, xóa và khôi phục (T09 + T13); `A21` Cấu trúc Truyện (T10); `A22` Công cụ, Cài đặt và Mặc định cho Truyện mới (T11 + T12, gộp A10); `A23` Wiki và Mệnh đề trong Soạn thảo (T14 + T15); `A24` Bảng lệnh, cửa sổ, phiên bản và nhánh (T16 + T20); `A25` Timeline và thời gian (T17); `A26` Cần xử lý, Ý tưởng, Tiến độ và Hành trình viết (T18 + T19). Bỏ khỏi bản sao: `T09`, `T10`, `T11`, `T12`, `T15`, `T16`, `T20` và khung trống `Artboard-ayql` (canvas đã xóa). Thêm ghi chép nháp `P-doi-chieu-F-1812` (đối chiếu 5 phiếu T với F1–F9).
+- **A0 · Soạn thảo:** tùy chọn «Khoảng cách giữa các khung» (Có khe / Liền khung): Liền khung chỉ cách nhau đường kẻ 1 px, bỏ bo góc và bóng; cũng bật được ở menu Bố cục của tab. Khung đang chọn không còn viền focus, thay bằng chấm màu nhấn ở đầu khung. Tab mở trong Soạn thảo (Wiki × Timeline, Timeline…) bỏ đường dẫn và tiêu đề lớn, chỉ giữ dòng phạm vi.
+- **A0 · Tìm kiếm và Cài đặt mở thành tab Soạn thảo:** nút «Mở thành tab Soạn thảo» ở hai trang, nhóm «Trang ứng dụng» trong menu ＋ tab, thiết lập «Mở Tìm kiếm và Cài đặt vào» (Trang riêng / Tab Soạn thảo).
+- **A0 · ray, thanh trạng thái, phím:** ray bỏ ô Mệnh đề (quyết định 18/12), thêm bảng Ý tưởng (ghi nhanh, Chương này / Cả Truyện, Gắn, Mở trong Thư viện); thanh trạng thái thêm Cần xử lý (mặc định bật), Mục tiêu, Ý tưởng (mặc định tắt), mục Ngôn ngữ chỉ hiện khi Truyện có bản dịch. Danh mục phím thêm Ctrl+U, Ctrl+K, Ctrl+Shift+I, Ctrl+Shift+O, Ctrl+Shift+K. «Công cụ nâng cao» đổi tên «Công cụ và kiểm tra» (A0, F9).
+- **A1.2 #92–#108:** các mục đã chốt từ lượt rà 22/12, gồm: Liền khung (#98), Tìm kiếm và Cài đặt thành tab (#99), câu hỏi đã có đáp án trong đặc tả (#100: Arc và cảnh vào Lưu trữ theo 09 KHO-06, LT-05; gộp hồ sơ dưới 40 cần xác nhận lần hai; giới hạn ảnh theo `anh_byte_toi_da`, `anh_canh_toi_da`; `timeline_kind`…), Lịch sử cấu trúc hoàn tác qua phiên (#101), sao lưu ra gói (#102), trùng tên khi nhập có bốn lựa chọn Gộp, Đổi tên, Giữ cả hai, Hủy (#103), Viết tiếp qua Ctrl+P Enter (#105), lịch đăng theo đích (#108). Mỗi bảng A20–A26 có hai danh sách «Đã chốt theo đặc tả (rà 22/12)» và «Đã chốt 22/12 theo đề xuất».
+- **F1–F6, F9, A11:** khoảng 45 chỗ trỏ bảng T đổi sang A20–A26; F5 ghi lượt 14; A11 bỏ «30 ngày» (cảnh vào Lưu trữ). Phiếu `P-A50`, `P-A51`, `P-A52`, `P-B57`, `P-B58`, `P-B60`, `P-B51`, `P-B40` và [tra-cuu-thiet-ke.md](../quy-trinh/tra-cuu-thiet-ke.md) (§A1, §C1, §D) sửa theo bản chép này.
+- **Chưa làm:** A22 chưa ghép vào A0 (F5 N3); B4 chưa có các thiết lập mới; F4 chưa đo A20–A26; A8, F27 theo quyết định 18/12. A1.2 có thẻ lệch cân từ trước (không do lượt này).
 
 ### 17/12 tối · Bảng T vẽ lại từ mẫu nháp; A0 ghép Lưu trữ; dọn trang nháp
 
@@ -112,40 +162,43 @@ Canvas phiên bản `1796777652-0773`. Bản sao `bang/A0-Trang-tong.dc.html` ch
 
 | Mã | Nội dung | HTML | Văn bản |
 |---|---|---|---|
-| A0 ⚙ | A0 · Trang tổng · navbar, thanh trạng thái, Thư viện kiểu Kệ (Truyện ở đầu, mục khác bên dưới) và trang Truyện, Timeline | [html](bang/A0-Trang-tong.dc.html) | [md](van-ban/A0-Trang-tong.md) (299 dòng) |
-| A1.2 | A1.2 · Quyết định và lộ trình ghép · các chỗ đã chốt, hai cách trình bày Thư viện, thiết lập trong Cài đặt, thứ tự ghép | [html](bang/A1-2-Quyet-dinh-va-lo-trinh.dc.html) | [md](van-ban/A1-2-Quyet-dinh-va-lo-trinh.md) (214 dòng) |
+| A0 ⚙ | A0 · Trang tổng · navbar, thanh trạng thái, Thư viện kiểu Kệ (Truyện ở đầu, mục khác bên dưới) và trang Truyện, Timeline | [html](bang/A0-Trang-tong.dc.html) | [md](van-ban/A0-Trang-tong.md) (396 dòng) |
+| A1.2 | A1.2 · Quyết định và lộ trình ghép · các chỗ đã chốt, hai cách trình bày Thư viện, thiết lập trong Cài đặt, thứ tự ghép | [html](bang/A1-2-Quyet-dinh-va-lo-trinh.dc.html) | [md](van-ban/A1-2-Quyet-dinh-va-lo-trinh.md) (237 dòng) |
 | A6 | A6 · Mô phỏng gợi ý Wiki · chậu mai của ông Bảy · 5 nhân vật, 7 chương · phiên bản + nhóm + gợi ý theo lô · số liệu cần | [html](bang/A6-Mo-phong-goi-y.dc.html) | [md](van-ban/A6-Mo-phong-goi-y.md) (75 dòng) |
 | A7 | A7 · Duyệt Wiki sau Chương · chậu cây vỡ ở Chương 20 · xuất hiện theo cảnh, hồ sơ mới, cập nhật, mệnh đề dùng chung, man | [html](bang/A7-Duyet-Wiki-sau-chuong.dc.html) | [md](van-ban/A7-Duyet-Wiki-sau-chuong.md) (80 dòng) |
-| A8 | A8 · Mệnh đề không cần AI · chậu cây Ch.20–22, phù thủy, Đồ ma lệnh · danh sách và bộ lọc, lượt, ngụ ý, hai tầng, lồng, | [html](bang/A8-Menh-de.dc.html) | [md](van-ban/A8-Menh-de.md) (148 dòng) |
+| A8 | A8 · Mệnh đề không cần AI · chậu cây Ch.20–22, phù thủy, Đồ ma lệnh · danh sách và bộ lọc, lượt, ngụ ý, hai tầng, lồng, | [html](bang/A8-Menh-de.dc.html) | [md](van-ban/A8-Menh-de.md) (147 dòng) |
 | A9 | A9 · Hồ sơ Wiki · kiểu Hiện đại (sửa tại chỗ, gõ nhanh, dòng thay đổi) và Cổ điển · 8 mục lớn, mục nhỏ tự tạo, khung tài | [html](bang/A9-Ho-so-Wiki.dc.html) | [md](van-ban/A9-Ho-so-Wiki.md) (130 dòng) |
-| A10 | A10 · Trang chọn bộ công cụ · cách viết + 13 gói thể loại, cấu trúc, phát hành xếp lớp · tinh chỉnh 4 phần nền, 10 mô-đun có phụ thuộc | [html](bang/A10-Bo-cong-cu.dc.html) | [md](van-ban/A10-Bo-cong-cu.md) (63 dòng) |
+| A10 | A10 · Trang chọn bộ công cụ · cách viết + 13 gói thể loại, cấu trúc, phát hành xếp lớp · tinh chỉnh 4 phần nền, 10 mô-đun có phụ thuộc | [html](bang/A10-Bo-cong-cu.dc.html) | [md](van-ban/A10-Bo-cong-cu.md) (62 dòng) |
 | A13 | A13 · Phiên bản, nhánh và đăng tải · bản đồ Chương 12 (VI v1–v5 với 12 mốc gộp, nhánh C, EN v1–v3), bản chính chọn hoặc | [html](bang/A13-Phien-ban-va-luong-mo.dc.html) | [md](van-ban/A13-Phien-ban-va-luong-mo.md) (156 dòng) |
-| A14 | A14 · Bộ định dạng vai trò · 11 ký hiệu (" ", nghiêng, - , Tên:, [ ], { }, \| \|, \ \, < >, *…*, / /) gán vai trò, 4 bộ có | [html](bang/A14-Bo-dinh-dang-vai-tro.dc.html) | [md](van-ban/A14-Bo-dinh-dang-vai-tro.md) (54 dòng) |
-| A15 ⚙ | A15 · Soạn Wiki trong Soạn thảo · tab nhãn Wiki, Mục Wiki, Bản thảo / Điền trường, chuyển và sắp xếp mục giữa các khung, | [html](bang/A15-Soan-Wiki.dc.html) | [md](van-ban/A15-Soan-Wiki.md) (160 dòng) |
+| A14 | A14 · Bộ định dạng vai trò · 11 ký hiệu (" ", nghiêng, - , Tên:, [ ], { }, \| \|, \ \, < >, *…*, / /) gán vai trò, 4 bộ có | [html](bang/A14-Bo-dinh-dang-vai-tro.dc.html) | [md](van-ban/A14-Bo-dinh-dang-vai-tro.md) (53 dòng) |
+| A15 ⚙ | A15 · Soạn Wiki trong Soạn thảo · tab nhãn Wiki, Mục Wiki, Bản thảo / Điền trường, chuyển và sắp xếp mục giữa các khung, | [html](bang/A15-Soan-Wiki.dc.html) | [md](van-ban/A15-Soan-Wiki.md) (159 dòng) |
 | A16 | A16 · Lịch hư cấu · bắt đầu từ “1”; nhiều bộ lịch theo khu vực; mốc thế giới và truyện bắt đầu; Cơ bản / Nâng cao; sự kiện lặp | [html](bang/A16-Lich-hu-cau.dc.html) | [md](van-ban/A16-Lich-hu-cau.md) (300 dòng) |
 | A17 | A17 · Ba trường hợp thời gian · ×100 (nơi chốn), 1 = 100 ngày (lịch), trùng sinh (mạch kể) | [html](bang/A17-Thoi-gian-dac-biet.dc.html) | [md](van-ban/A17-Thoi-gian-dac-biet.md) (70 dòng) |
 | A18 | A18 · Quan hệ Wiki × Wiki v3 · hai mức Cơ bản / Nâng cao · 16 họ, mạng, phả hệ, cấp bậc, cây kỹ năng, nơi chốn | [html](bang/A18-Quan-he-Wiki.dc.html) | [md](van-ban/A18-Quan-he-Wiki.md) (148 dòng) |
-| A19 ⚙ | A19 · Khung cửa sổ riêng và sự cố (09/12) · thanh khung 36 px; P-B16 ba đường đóng, năm màn; P-B17 mở lần hai; màn Chưa mở kho; tham số `[cua_so]` | [html](bang/A19-Khung-cua-so-va-su-co.dc.html) | [md](van-ban/A19-Khung-cua-so-va-su-co.md) (188 dòng) |
-| B4 ⚙ | B4 · Cài đặt › Dữ liệu (P-T05, gộp A20) · kho, sao lưu, phục hồi Toàn Thư viện, nhập gói và mục trùng, xuất Markdown, việc nền, bảng lỗi, đối chiếu | [html](bang/B4-Cai-dat.dc.html) | [md](van-ban/B4-Cai-dat.md) (324 dòng) |
-| B5 ⚙ | B5 · Tìm toàn kho (P-T06) · Cơ bản và Nâng cao, kết quả theo Đoạn, Chương, Quyển có mẫu số, hồ sơ Wiki theo tên và bí danh, xem nhanh, đích khi mở theo P-C15 · đã ghép vào trang Tìm kiếm của A0 | [html](bang/B5-Tim-toan-kho.dc.html) | [md](van-ban/B5-Tim-toan-kho.md) (182 dòng) |
-| T09 ⚙ | T09 · Xóa, lưu trữ và khôi phục · Thư viện › Lưu trữ chạy thử, vẽ lại từ P-T09, chưa ghép A0 | [html](bang/T09-Xoa-luu-tru-khoi-phuc.dc.html) | [md](van-ban/T09-Xoa-luu-tru-khoi-phuc.md) (268 dòng) |
-| T10 ⚙ | T10 · Chọn đích, xem trước và xác nhận · trang Quyển chạy thử, vẽ lại từ P-T10, chưa ghép A0 | [html](bang/T10-Chon-dich-xem-truoc.dc.html) | [md](van-ban/T10-Chon-dich-xem-truoc.md) (285 dòng) |
-| T11 ⚙ | T11 · Bộ công cụ theo phạm vi · A10 chạy thử, vẽ lại từ P-T11, chưa ghép A0 | [html](bang/T11-Cong-cu-theo-pham-vi.dc.html) | [md](van-ban/T11-Cong-cu-theo-pham-vi.md) (178 dòng) |
-| T12 ⚙ | T12 · Cài đặt còn lại · Cài đặt chạy thử, vẽ lại từ P-T12, chưa ghép A0 | [html](bang/T12-Cai-dat-con-lai.dc.html) | [md](van-ban/T12-Cai-dat-con-lai.md) (223 dòng) |
-| T15 ⚙ | T15 · Mệnh đề trong Soạn thảo · tab Mệnh đề chạy thử, vẽ lại từ P-T15, chưa ghép A0 | [html](bang/T15-Menh-de-trong-soan-thao.dc.html) | [md](van-ban/T15-Menh-de-trong-soan-thao.md) (108 dòng) |
-| T16 ⚙ | T16 · Bảng lệnh và cửa sổ · Bảng lệnh, Mở nhanh chạy thử, vẽ lại từ P-T16, chưa ghép A0 | [html](bang/T16-Bang-lenh-va-cua-so.dc.html) | [md](van-ban/T16-Bang-lenh-va-cua-so.md) (124 dòng) |
-| T20 ⚙ | T20 · Phiên bản và nhánh · cột Phiên bản chạy thử, vẽ lại từ P-T20, chưa ghép A0 | [html](bang/T20-Phien-ban-va-nhanh.dc.html) | [md](van-ban/T20-Phien-ban-va-nhanh.md) (102 dòng) |
+| A19 ⚙ | A19 · Khung cửa sổ riêng và sự cố (09/12) · thanh khung 36 px; P-B16 ba đường đóng, năm màn; P-B17 mở lần hai; màn Chưa mở kho; tham số `[cua_so]` | [html](bang/A19-Khung-cua-so-va-su-co.dc.html) | [md](van-ban/A19-Khung-cua-so-va-su-co.md) (187 dòng) |
+| A20 ⚙ | A20 · Lưu trữ, xóa và khôi phục · gộp T09 + T13 theo khuôn bảng A: năm bản thử (Quyển và Lưu trữ, hồ sơ đang dùng, neo cần gắn lại, mở lại sau tắt đột ngột, hoàn tác cấu trúc) | [html](bang/A20-Luu-tru-xoa-khoi-phuc.dc.html) | [md](van-ban/A20-Luu-tru-xoa-khoi-phuc.md) (408 dòng) |
+| A21 ⚙ | A21 · Cấu trúc Truyện · làm lại T10 theo khuôn bảng A: bốn bản thử (trang Quyển, trang Truyện, bản thảo, Kho ảnh) | [html](bang/A21-Cau-truc-Truyen.dc.html) | [md](van-ban/A21-Cau-truc-Truyen.md) (277 dòng) |
+| A22 ⚙ | A22 · Công cụ, Cài đặt và mặc định cho Truyện mới · gộp T11 + T12 theo khuôn bảng A: ba bản thử (một danh sách công cụ cho mọi lối vào, Cài đặt › Soạn thảo có Mặc định cho Truyện mới, Cài đặt của Truyện) · đã ghép vào A0 22/12 | [html](bang/A22-Cong-cu-va-Cai-dat.dc.html) | [md](van-ban/A22-Cong-cu-va-Cai-dat.md) (415 dòng) |
+| A23 ⚙ | A23 · Wiki và Mệnh đề trong Soạn thảo · gộp T14 + T15 theo khuôn bảng A: bốn bản thử (neo và Duyệt Wiki, rà cặp, soạn hồ sơ, tab Mệnh đề) | [html](bang/A23-Wiki-va-Menh-de.dc.html) | [md](van-ban/A23-Wiki-va-Menh-de.md) (317 dòng) |
+| A24 ⚙ | A24 · Bảng lệnh, cửa sổ, phiên bản và nhánh · gộp T16 + T20 theo khuôn bảng A: bốn bản thử (Bảng lệnh, cột Phiên bản, khung Phụ và tab, bản đồ phiên bản) | [html](bang/A24-Lenh-cua-so-phien-ban.dc.html) | [md](van-ban/A24-Lenh-cua-so-phien-ban.md) (304 dòng) |
+| A25 ⚙ | A25 · Timeline và thời gian · làm lại T17 theo khuôn bảng A: năm bản thử (tab Timeline, cảnh ở nơi viết, Timeline độc lập và đổi lịch, Wiki × Timeline, trục nhiều mạch) | [html](bang/A25-Timeline-va-thoi-gian.dc.html) | [md](van-ban/A25-Timeline-va-thoi-gian.md) (324 dòng) |
+| A26 ⚙ | A26 · Cần xử lý, Ý tưởng, Tiến độ và Hành trình viết · gộp T18 + T19 theo khuôn bảng A: ba bản thử (Thư viện, Soạn thảo, Vào Cần xử lý) | [html](bang/A26-Theo-doi-quanh-Truyen.dc.html) | [md](van-ban/A26-Theo-doi-quanh-Truyen.md) (500 dòng) |
+| A27 ⚙ | A27 · Mục tiêu theo kỳ · màn mới 22/12 theo P-M29: Hành trình viết › Xem › Mục tiêu, đổi chỉ tiêu, tạm dừng, ô ngày bảy cách hiện | [html](bang/A27-Muc-tieu-theo-ky.dc.html) | [md](van-ban/A27-Muc-tieu-theo-ky.md) (210 dòng) |
+| A28 ⚙ | A28 · Thuật ngữ bản dịch · màn mới 22/12 theo P-M30: bảng theo cặp ngôn ngữ, Đề xuất / Đã duyệt / Từ chối, gắn hồ sơ Wiki, tên lệch Wiki | [html](bang/A28-Thuat-ngu-ban-dich.dc.html) | [md](van-ban/A28-Thuat-ngu-ban-dich.md) (191 dòng) |
+| A29 ⚙ | A29 · Logo Lilikan · bản chính thức «Lili gáy sách», bản nhỏ, màu, khoảng trống; 12 mẫu đã xem | [html](bang/A29-Logo-Lilikan.dc.html) | [md](van-ban/A29-Logo-Lilikan.md) (64 dòng) |
+| B4 ⚙ | B4 · Cài đặt › Dữ liệu (P-T05, gộp A20) · kho, sao lưu, phục hồi Toàn Thư viện, nhập gói và mục trùng, xuất Markdown, việc nền, bảng lỗi, đối chiếu | [html](bang/B4-Cai-dat.dc.html) | [md](van-ban/B4-Cai-dat.md) (322 dòng) |
+| B5 ⚙ | B5 · Tìm toàn kho (P-T06) · Cơ bản và Nâng cao, kết quả theo Đoạn, Chương, Quyển có mẫu số, hồ sơ Wiki theo tên và bí danh, xem nhanh, đích khi mở theo P-C15 · đã ghép vào trang Tìm kiếm của A0 | [html](bang/B5-Tim-toan-kho.dc.html) | [md](van-ban/B5-Tim-toan-kho.md) (181 dòng) |
 
 ## Tổng quan
 
 | Mã | Nội dung | HTML | Văn bản |
 |---|---|---|---|
-| A1.0 ⚙ | A1.0 · Mục lục · 6 trang, 62 bảng; các đầu mục trong từng trang (dựng lại 17/12) | [html](bang/A1-0-Muc-luc.dc.html) | [md](van-ban/A1-0-Muc-luc.md) (65 dòng) |
-| A1.1 | A1.1 · Nền tảng chung · token màu 5 chủ đề, navbar, thanh trạng thái, 6 loại điều khiển, khối và thẻ thu gọn được | [html](bang/A1-1-Nen-tang-chung.dc.html) | [md](van-ban/A1-1-Nen-tang-chung.md) (158 dòng) |
+| A1.0 ⚙ | A1.0 · Mục lục · 6 trang, 66 bảng; các đầu mục trong từng trang (cập nhật 23/12) | [html](bang/A1-0-Muc-luc.dc.html) | [md](van-ban/A1-0-Muc-luc.md) (65 dòng) |
+| A1.1 | A1.1 · Nền tảng chung · token màu 5 chủ đề, navbar, thanh trạng thái, 6 loại điều khiển, khối và thẻ thu gọn được | [html](bang/A1-1-Nen-tang-chung.dc.html) | [md](van-ban/A1-1-Nen-tang-chung.md) (157 dòng) |
 | A3 | A3 · Form nhập liệu · ba tầng (phải điền · đoán sẵn · tùy chọn), bộ icon dùng chung, thành phần mới, 23 form (bản đầu A2 | [html](bang/A3-Form-thiet-ke-lai.dc.html) | [md](van-ban/A3-Form-thiet-ke-lai.md) (612 dòng) |
 | A4 | A4 · Bộ icon gắn mục · 106 icon, 9 nhóm cho Timeline, Wiki, Ý tưởng · bảng chọn F27 · quy tắc | [html](bang/A4-Bo-icon.dc.html) | [md](van-ban/A4-Bo-icon.md) (163 dòng) |
-| A11 | A11 · Các dạng cửa sổ · menu, popover có ô lọc, cửa sổ vừa, cửa sổ lớn (bộ duyệt 154 hồ sơ Wiki), bảng lệnh, xác nhận, x | [html](bang/A11-Cac-dang-cua-so.dc.html) | [md](van-ban/A11-Cac-dang-cua-so.md) (113 dòng) |
-| A12 | A12 · Mẫu bộ chọn, bộ lọc · 11 mẫu chọn một (nút đoạn có icon, thẻ, Nhãn: giá trị, thanh nấc, ma trận, ô màu, bậc thang | [html](bang/A12-Mau-bo-chon.dc.html) | [md](van-ban/A12-Mau-bo-chon.md) (95 dòng) |
+| A11 | A11 · Các dạng cửa sổ · menu, popover có ô lọc, cửa sổ vừa, cửa sổ lớn (bộ duyệt 154 hồ sơ Wiki), bảng lệnh, xác nhận, x | [html](bang/A11-Cac-dang-cua-so.dc.html) | [md](van-ban/A11-Cac-dang-cua-so.md) (112 dòng) |
+| A12 | A12 · Mẫu bộ chọn, bộ lọc · 11 mẫu chọn một (nút đoạn có icon, thẻ, Nhãn: giá trị, thanh nấc, ma trận, ô màu, bậc thang | [html](bang/A12-Mau-bo-chon.dc.html) | [md](van-ban/A12-Mau-bo-chon.md) (103 dòng) |
 | Hệ thiết kế | Hệ thiết kế · token, chữ, thành phần | [html](bang/He-thiet-ke.dc.html) | [md](van-ban/He-thiet-ke.md) (56 dòng) |
 | Trang | Trạng thái & ca khó · lỗi lưu, chỉ đọc, kho trống, khung phụ | [html](bang/Trang-thai.dc.html) | [md](van-ban/Trang-thai.md) (56 dòng) |
 | Ke | Kế thừa từ Altair · giữ, đổi, bỏ | [html](bang/Ke-thua-Altair.dc.html) | [md](van-ban/Ke-thua-Altair.md) (104 dòng) |
@@ -154,7 +207,7 @@ Canvas phiên bản `1796777652-0773`. Bản sao `bang/A0-Trang-tong.dc.html` ch
 
 | Mã | Nội dung | HTML | Văn bản |
 |---|---|---|---|
-| R1 | Đối chiếu thiết kế với lưu ý trong repo · đã sửa, đạt, còn mở | [html](bang/R1-Doi-chieu-luu-y.dc.html) | [md](van-ban/R1-Doi-chieu-luu-y.md) (51 dòng) |
+| R1 | Đối chiếu thiết kế với lưu ý trong repo · đã sửa, đạt, còn mở | [html](bang/R1-Doi-chieu-luu-y.dc.html) | [md](van-ban/R1-Doi-chieu-luu-y.md) (50 dòng) |
 
 ## Luồng điều hướng
 
@@ -164,9 +217,9 @@ Canvas phiên bản `1796777652-0773`. Bản sao `bang/A0-Trang-tong.dc.html` ch
 | F2 ⚙ | F2 · Luồng thao tác chức năng · 79 chức năng, đường vào từng bước, hướng sửa | [html](bang/F2-Luong-thao-tac.dc.html) | [md](van-ban/F2-Luong-thao-tac.md) (31 dòng) |
 | F3 ⚙ | F3 · Ma trận tạo, xem, sửa, xóa · 24 loại dữ liệu, thao tác còn thiếu và nơi đã thiết kế | [html](bang/F3-Ma-tran-CRUD.dc.html) | [md](van-ban/F3-Ma-tran-CRUD.md) (35 dòng) |
 | F4 ⚙ | F4 · Mật độ màn hình · 44 màn A0 và 16 khung mẫu, đo lại 17/12 trên bộ chạy canvas: 4 Ngợp, 20 Dày, 20 Thoáng | [html](bang/F4-Mat-do-man-hinh.dc.html) | [md](van-ban/F4-Mat-do-man-hinh.md) (54 dòng) |
-| F5 ⚙ | F5 · Nhóm việc · 159 việc (18 xong), 33 mục Chưa có; mỗi việc ghi Đã có (bảng, trang, mục), Thiếu (loại phần thiếu), Cần làm · rà soát 17/12, số đo theo F4 đo lại 17/12 | [html](bang/F5-Nhom-viec.dc.html) | [md](van-ban/F5-Nhom-viec.md) (282 dòng) |
-| F6 ⚙ | F6 · Phần chạm dữ liệu · đối chiếu tài liệu; mọi mục đã có quy tắc trong tài liệu, 9 mục chưa vẽ theo dõi ở F5 | [html](bang/F6-Du-lieu-chua-thiet-ke.dc.html) | [md](van-ban/F6-Du-lieu-chua-thiet-ke.md) (43 dòng) |
-| F7 ⚙ | F7 · Xóa Quyển, lưu trữ Quyển, gộp hồ sơ, chuyển kho · quyết định 02/12 | [html](bang/F7-Xoa-Quyen-gop-ho-so.dc.html) | [md](van-ban/F7-Xoa-Quyen-gop-ho-so.md) (202 dòng) |
+| F5 ⚙ | F5 · Nhóm việc · 159 việc (37 xong), 8 mục Chưa có; mỗi việc ghi Đã có (bảng, trang, mục), Thiếu (loại phần thiếu), Cần | [html](bang/F5-Nhom-viec.dc.html) | [md](van-ban/F5-Nhom-viec.md) (282 dòng) |
+| F6 ⚙ | F6 · Phần chạm dữ liệu · đối chiếu tài liệu; mọi mục đã có quy tắc trong tài liệu, 9 mục chưa vẽ theo dõi ở F5 | [html](bang/F6-Du-lieu-chua-thiet-ke.dc.html) | [md](van-ban/F6-Du-lieu-chua-thiet-ke.md) (39 dòng) |
+| F7 ⚙ | F7 · Xóa Quyển, lưu trữ Quyển, gộp hồ sơ, chuyển kho · quyết định 02/12 | [html](bang/F7-Xoa-Quyen-gop-ho-so.dc.html) | [md](van-ban/F7-Xoa-Quyen-gop-ho-so.md) (201 dòng) |
 | F8 ⚙ | F8 · Các ca dữ liệu còn lại · đánh số theo loại Chương, xóa Chương, gỡ quan hệ, bỏ lịch, nhập tệp | [html](bang/F8-Ca-du-lieu-con-lai.dc.html) | [md](van-ban/F8-Ca-du-lieu-con-lai.md) (123 dòng) |
 | F9 ⚙ | F9 · Thư viện chức năng · thống kê sử dụng, gửi về trang quản lý, nhật ký cá nhân | [html](bang/F9-Thu-vien-chuc-nang.dc.html) | [md](van-ban/F9-Thu-vien-chuc-nang.md) (95 dòng) |
 
@@ -178,13 +231,13 @@ Canvas phiên bản `1796777652-0773`. Bản sao `bang/A0-Trang-tong.dc.html` ch
 | Main ⚙ | Vỏ ứng dụng bản đầu · Thư viện kiểu Tủ sách đã thành tùy chọn trong A0 (giữ làm lịch sử) | [html](bang/Main.dc.html) | [md](van-ban/Main.md) (72 dòng) |
 | L1 ⚙ | Vỏ ứng dụng tùy chỉnh · thiết lập đã chuyển vào Cài đặt của A0 (giữ làm bản xem trước) (chạy thử) | [html](bang/L1-Vo-tuy-chinh.dc.html) | [md](van-ban/L1-Vo-tuy-chinh.md) (8 dòng) |
 | L2 ⚙ | Soạn thảo nhiều tab · đã ghép vào A0 (tab, 5 bố cục, khung Chính / Phụ / Tài liệu) (chạy thử) | [html](bang/L2-Studio-nhieu-tab.dc.html) | [md](van-ban/L2-Studio-nhieu-tab.md) (22 dòng) |
-| Quy tắc bố cục | Quy tắc bố cục · thanh, vai trò khung, tab, chủ đề, kiểu trình bày, ngôn ngữ (thiết lập đã vào Cài đặt của A0) | [html](bang/L3-Quy-tac-bo-cuc.dc.html) | [md](van-ban/L3-Quy-tac-bo-cuc.md) (158 dòng) |
+| Quy tắc bố cục | Quy tắc bố cục · thanh, vai trò khung, tab, chủ đề, kiểu trình bày, ngôn ngữ (thiết lập đã vào Cài đặt của A0) | [html](bang/L3-Quy-tac-bo-cuc.dc.html) | [md](van-ban/L3-Quy-tac-bo-cuc.md) (157 dòng) |
 | T1 ⚙ | Bộ công cụ soạn thảo · đã ghép đủ vào A0 (thanh định dạng, Thêm có ghim, lưới Công cụ nâng cao) | [html](bang/T1-Bo-cong-cu.dc.html) | [md](van-ban/T1-Bo-cong-cu.md) (33 dòng) |
-| T2 | Quy tắc bộ công cụ · tầng lệnh, ma trận, thu gọn, ghim, bàn phím | [html](bang/T2-Quy-tac-bo-cong-cu.dc.html) | [md](van-ban/T2-Quy-tac-bo-cong-cu.md) (108 dòng) |
+| T2 | Quy tắc bộ công cụ · tầng lệnh, ma trận, thu gọn, ghim, bàn phím | [html](bang/T2-Quy-tac-bo-cong-cu.dc.html) | [md](van-ban/T2-Quy-tac-bo-cong-cu.md) (107 dòng) |
 | Cột công cụ ⚙ | Cột công cụ · đã ghép đủ vào A0 (ray, Bản thảo phụ, Timeline cột, Wiki theo thẻ, Thêm công cụ) | [html](bang/T3-Cot-cong-cu.dc.html) | [md](van-ban/T3-Cot-cong-cu.md) (42 dòng) |
-| T4 | Quy tắc cột công cụ · 7 bảng, Timeline cột, phím tắt, cập nhật tài liệu | [html](bang/T4-Quy-tac-cot-cong-cu.dc.html) | [md](van-ban/T4-Quy-tac-cot-cong-cu.md) (64 dòng) |
+| T4 | Quy tắc cột công cụ · 7 bảng, Timeline cột, phím tắt, cập nhật tài liệu | [html](bang/T4-Quy-tac-cot-cong-cu.dc.html) | [md](van-ban/T4-Quy-tac-cot-cong-cu.md) (63 dòng) |
 | P10 ⚙ | P10 · Cài đặt bản trước · đã làm sạch vào A0 Trang tổng (chạy thử) | [html](bang/P10-Cai-dat.dc.html) | [md](van-ban/P10-Cai-dat.md) (36 dòng) |
-| P10b | Danh mục cài đặt · nguyên tắc, khóa, nơi lưu, mốc, cập nhật tài liệu | [html](bang/P10b-Danh-muc-cai-dat.dc.html) | [md](van-ban/P10b-Danh-muc-cai-dat.md) (79 dòng) |
+| P10b | Danh mục cài đặt · nguyên tắc, khóa, nơi lưu, mốc, cập nhật tài liệu | [html](bang/P10b-Danh-muc-cai-dat.dc.html) | [md](van-ban/P10b-Danh-muc-cai-dat.md) (78 dòng) |
 | M03 ⚙ | M03 · Ý tưởng · danh sách, ghi ý nhanh, ý tưởng cạnh bản văn · nguồn cho M1 (bản 02/12, chạy thử) | [html](bang/M03-Y-tuong.dc.html) | [md](van-ban/M03-Y-tuong.md) (49 dòng) |
 | M03b ⚙ | M03b · Duyệt nhanh Ý tưởng · đưa ý thành hồ sơ Wiki hoặc bổ sung hồ sơ · nguồn cho M1 + M2 (bản 02/12, chạy thử) | [html](bang/M03b-Duyet-nhanh.dc.html) | [md](van-ban/M03b-Duyet-nhanh.md) (24 dòng) |
 | M06 ⚙ | M06 · Tìm kiếm toàn kho · phạm vi, kết quả theo nguồn · bản cũ 02/12, đã thay bằng B5 (P-T06); chỉ để tham khảo | [html](bang/M06-Tim-kiem.dc.html) | [md](van-ban/M06-Tim-kiem.md) (27 dòng) |
@@ -196,15 +249,12 @@ Canvas phiên bản `1796777652-0773`. Bản sao `bang/A0-Trang-tong.dc.html` ch
 
 ## Thiết kế nháp
 
-Các mẫu P-T đã chỉnh lý thành bảng T ở Trang tổng (17/12 tối); trang còn ghi chép đối chiếu.
+Các mẫu P-T đã chỉnh lý thành bảng T (17/12 tối), rồi gộp vào A20–A26 ở Trang tổng (22/12); trang còn hai ghi chép đối chiếu.
 
 | Mã | Nội dung | HTML | Văn bản |
 |---|---|---|---|
+| Ghi 18/12 | Ghi chép · đối chiếu 5 phiếu T với F1–F9 (18/12) | [html](bang/P-doi-chieu-F-1812.dc.html) | [md](van-ban/P-doi-chieu-F-1812.md) (39 dòng) |
 | Ghi | Ghi chép · đối chiếu 7 phiếu T (17/12) | [html](bang/P-kiem-tra-7-phieu.dc.html) | [md](van-ban/P-kiem-tra-7-phieu.md) (26 dòng) |
-
-## Page 7
-
-Trang tạo thêm trên canvas, chỉ có một khung trống «Artboard 1» (`bang/Artboard-ayql.dc.html`); chép để bản sao khớp canvas, không có nội dung thiết kế.
 
 ## Còn lại
 

@@ -93,6 +93,7 @@
   }
   p {
     margin: var(--space-2) 0 0;
+    overflow-wrap: anywhere;
   }
 
   .minimize {

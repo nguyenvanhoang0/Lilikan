@@ -13,7 +13,7 @@ use super::super::{
     rebuild::rows::RestoreRows,
 };
 use crate::{
-    common::error::AppError,
+    common::{UtcMs, error::AppError},
     foundation::{
         n2_library::rebuild_rows as library, n3_editor::rebuild_rows as editor,
         n4_versions::rebuild_rows as versions,
@@ -60,8 +60,23 @@ impl Table {
     }
 }
 
-fn table(kind: &str) -> Option<Table> {
-    Some(match kind {
+// Cùng một khai báo sinh phép tra và danh sách cho bộ thử đối chiếu lược đồ.
+macro_rules! tables {
+    ($($kind:literal => $table:expr,)*) => {
+        fn table(kind: &str) -> Option<Table> {
+            match kind {
+                $($kind => Some($table),)*
+                _ => None,
+            }
+        }
+        #[cfg(test)]
+        pub(super) fn table_names() -> impl Iterator<Item = (&'static str, &'static str)> {
+            [$($kind,)*].into_iter().map(|kind| (kind, table(kind).unwrap().name))
+        }
+    };
+}
+
+tables! {
         "object" => Table::id("objects", &[("object_kind", "kind")]),
         "scope" => Table::new("scopes"),
         "library" => Table::id("scopes", &[("id", "scope_id")]),
@@ -77,6 +92,7 @@ fn table(kind: &str) -> Option<Table> {
             &[("role", "role_code"), ("sort", "position")],
         ),
         "scope_shared_ref" => Table::new("scope_shared_refs"),
+        "provenance" => Table::id("provenance", &[("id", "provenance_id")]),
         "doc_placement" => Table::new("doc_placements"),
         "work_progress" => Table::new("work_progress"),
         "asset" => Table {
@@ -132,8 +148,6 @@ fn table(kind: &str) -> Option<Table> {
         "archive_op" => Table::new("archive_ops"),
         "archive_op_item" => Table::new("archive_op_items"),
         "chapter_note" => Table::id("chapter_notes", &[("id", "note_id")]),
-        _ => return None,
-    })
 }
 
 #[derive(Default)]
@@ -298,6 +312,7 @@ pub(super) fn load(
     tx: &Transaction<'_>,
     rows: &mut RestoreRows<'_>,
     record: &Value,
+    now: UtcMs,
 ) -> Result<(), AppError> {
     let kind = text(record, "kind")?;
     match kind {
@@ -318,6 +333,7 @@ pub(super) fn load(
                 id,
                 scope_kind,
                 (scope_kind == "story").then_some(id),
+                now,
             )?;
         }
         // Library là mô tả phụ của scope được bộ nạp N2 ghi.
@@ -330,6 +346,7 @@ pub(super) fn load(
         "chapter_note" => rows.apply("chapter_notes", record, &[("id", "note_id")], &[])?,
         "archive_op" => rows.apply("archive_ops", record, &[], &[])?,
         "archive_op_item" => rows.apply("archive_op_items", record, &[], &[])?,
+        "provenance" => rows.apply("provenance", record, &[("id", "provenance_id")], &[])?,
         _ => {
             if !library::restore_record(rows, kind, record)?
                 && !editor::restore_record(rows, kind, record)?
@@ -358,7 +375,7 @@ pub(super) fn load(
                     |row| Ok(row.get::<_, Option<[u8; 16]>>(0)?.map(Uuid::from_bytes)),
                 )?,
             };
-            finish_object(tx, local, record, id, kind, owner)?;
+            finish_object(tx, local, record, id, kind, owner, now)?;
         }
     }
     Ok(())
@@ -371,6 +388,7 @@ fn finish_object(
     id: Uuid,
     kind: &str,
     scope: Option<Uuid>,
+    now: UtcMs,
 ) -> Result<(), AppError> {
     if local
         .as_ref()
@@ -390,7 +408,7 @@ fn finish_object(
             updated_utc_ms: record["updated_utc_ms"].as_i64().unwrap_or(created),
             ..local.clone()
         };
-        reconnect_object(tx, &local, &incoming)
+        reconnect_object(tx, &local, &incoming, now)
     } else {
         create_object(tx, id, kind, scope, created)
     }

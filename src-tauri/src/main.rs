@@ -1,15 +1,23 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod activity;
+mod backup;
+mod configuration;
 mod diagnostics;
 mod editor;
+mod idea;
+mod import_export;
+mod jobs;
 mod journal;
+mod journey;
 mod library;
 mod search;
 mod state;
 #[cfg(test)]
 mod tests;
+mod translation;
 mod vault;
+mod wiki;
 mod window_recovery;
 
 use std::{num::NonZeroUsize, path::PathBuf, time::Instant};
@@ -61,16 +69,75 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         vault::desktop::vault_folder_pick,
         vault::desktop::vault_folder_show,
         vault::vault_status,
+        backup::automatic::vault_backup_auto,
+        backup::manual::vault_backup_list,
+        backup::manual::vault_backup_now,
+        backup::vault_backup_restore,
+        configuration::cfg_local_get,
+        configuration::cfg_local_set,
+        backup::vault_folder_relink,
+        backup::vault_rebuild_folder,
+        jobs::vault_job_status,
+        jobs::vault_job_cancel,
+        import_export::vault_chapter_markdown_get,
+        import_export::vault_export,
+        import_export::vault_import_preview,
+        import_export::vault_import,
         library::lib_shelf_list,
         library::lib_story_create,
+        idea::idea_create,
+        idea::idea_update,
+        idea::idea_get,
+        idea::idea_list,
+        idea::idea_lifecycle_set,
+        idea::idea_archive,
+        idea::idea_restore,
+        idea::idea_tag_list,
+        idea::idea_tag_create,
+        idea::idea_tag_link,
+        wiki::wiki_profile_create,
+        wiki::wiki_profile_get,
+        wiki::wiki_profile_list,
+        wiki::wiki_profile_find,
+        wiki::wiki_profile_rename,
+        wiki::wiki_profile_types_set,
+        wiki::wiki_profile_archive,
+        wiki::wiki_profile_restore,
+        wiki::wiki_alias_add,
+        wiki::wiki_alias_edit,
+        wiki::wiki_alias_remove,
+        journey::jour_session_list,
+        journey::jour_note_list,
+        journey::jour_note_add,
+        journey::jour_note_edit,
+        journey::jour_note_delete,
+        journey::jour_milestone_list,
+        journey::jour_milestone_create,
+        journey::jour_milestone_rename,
+        journey::jour_milestone_reached_set,
+        journey::jour_milestone_hidden_set,
+        journey::jour_pin_list,
+        journey::jour_pin_add,
+        journey::jour_pin_remove,
+        journey::jour_pin_sort,
+        translation::tr_source_set,
+        translation::tr_source_list,
         library::lib_story_get,
         library::lib_volume_create,
         library::lib_volume_delete,
         library::lib_chapter_create,
         library::lib_chapter_list,
+        library::lib_progress_get,
+        library::lib_progress_confirm,
+        library::lib_progress_revoke,
         library::lib_chapter_move,
+        library::lib_story_update,
+        library::lib_volume_update,
+        library::lib_chapter_update,
+        library::lib_doc_place_get,
         editor::ed_doc_open,
         editor::ed_doc_save,
+        editor::ed_doc_rename,
         editor::ed_resume_get,
         editor::ed_resume_set,
         search::search_query,
@@ -110,10 +177,11 @@ fn setup_desktop<R: tauri::Runtime>(
     app: &tauri::App<R>,
     directory: PathBuf,
     pick_folder: FolderPicker,
+    pick_zip: FolderPicker,
     started: Instant,
 ) -> Result<(), AppError> {
     // Đọc kết cục lần trước trước khi luồng ghi tạo dòng cho lần chạy mới.
-    let state = AppState::new(directory, pick_folder, None);
+    let state = AppState::new(directory, pick_folder, None).with_zip_picker(pick_zip);
     if let Ok(mut recorder) = state.lock_recorder() {
         // Còn lại: B05-Q3, chưa có khóa bật tắt chẩn đoán; không mở được bộ ghi vẫn viết được.
         *recorder = diagnostics_queue_capacity().ok().and_then(|capacity| {
@@ -149,7 +217,16 @@ fn main() -> Result<(), AppError> {
                     .blocking_pick_folder()
                     .and_then(|folder| folder.into_path().ok())
             });
-            setup_desktop(app, directory, pick_folder, started)?;
+            let handle = app.handle().clone();
+            let pick_zip = Box::new(move || {
+                handle
+                    .dialog()
+                    .file()
+                    .add_filter("ZIP", &["zip"])
+                    .blocking_pick_file()
+                    .and_then(|file| file.into_path().ok())
+            });
+            setup_desktop(app, directory, pick_folder, pick_zip, started)?;
             Ok(())
         })
         .build(tauri::generate_context!())

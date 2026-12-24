@@ -41,13 +41,13 @@ Chữ lỗi#8A2A1D#8A2A1D#8A2A1D#8A2A1D#F4B3A6
 Vòng focus + quầng halo#1D5FD0#1D5FD0#1D5FD0#1D5FD0#8DB8FF
 ### 2 · Navbar điều hướng
 Cùng cấu trúc ở mọi chủ đề; Đồng cỏ dùng navbar sáng.
-L
-Thư viện
+(logo)
+(logo)Thư viện
 Tìm
 Viết
 Cài đặt
-L
-Thư viện
+(logo)
+(logo)Thư viện
 Tìm
 Viết
 Cài đặt
@@ -55,8 +55,8 @@ Từ trái: Gọn (Sáng) · Vừa (Giấy ấm) · Vừa (Đồng cỏ) · Lớ
 
 | Thuộc tính | Quy tắc | Ghi chú |
 |---|---|---|
-| Thứ tự | Logo · Thư viện · Tìm kiếm · Trở lại vùng viết · (khoảng trống) · Cài đặt | Ý tưởng, Wiki, Timeline thêm sau Tìm kiếm khi mô-đun được giao; không thêm mục nào dưới Cài đặt. |
-| Vị trí | Trái (mặc định), Phải, Trên, Dưới | Ngang: logo bên trái, Cài đặt sát mép phải. Thanh trạng thái giữ vị trí riêng. |
+| Thứ tự | Thư viện (icon là logo) · Tìm kiếm · Trở lại vùng viết · (khoảng trống) · Cài đặt | Từ 23/12 logo là nút Thư viện, không còn ô logo riêng: 28 px, ăn màu chữ của thanh như icon khác, hai chấm #C4764C, khi đang ở là #E0AE8A. Ý tưởng, Wiki, Timeline thêm sau Tìm kiếm khi mô-đun được giao; không thêm mục nào dưới Cài đặt. |
+| Vị trí | Trái (mặc định), Phải, Trên, Dưới | Ngang: Thư viện (logo) ở đầu bên trái, Cài đặt sát mép phải. Thanh trạng thái giữ vị trí riêng. |
 | Cỡ | Gọn 52 / nút 38 px · Vừa 64 / 44 px · Lớn 84 / 60 px có nhãn | Ngang cao bằng 86 % bề rộng dọc. Vùng bấm tối thiểu 38 px. |
 | Trạng thái | Thường · Rê chuột (railHover) · Đang ở (railOn, aria-current="page") · Tắt (45 %, aria-disabled) | Không dùng gạch dưới hay chấm màu riêng; trạng thái đi theo thuộc tính ARIA. |
 | Trở lại vùng viết | Nhãn ghi tài liệu đang mở; tắt khi chưa mở gì, bấm thì báo cách mở | Không phải nút “Soạn thảo” mở trang trống. |
@@ -92,7 +92,7 @@ Trái
 Phải
 Trên
 Dưới
-Quy tắc 01/12: mọi bộ chọn một từ 4 lựa chọn (hàng nút, hàng tab, thẻ có mô tả) dùng menu đổ xuống. Nút ghi giá trị hiện tại + dấu ⌄; menu neo dưới nút, mục đang chọn có ✓ và nền sel; chọn là đóng, Esc hoặc bấm ngoài cũng đóng. Trên 7 lựa chọn có ô lọc ở đầu menu. Số lựa chọn đổi theo dữ liệu thì tự đổi giữa seg và dd. Ngoại lệ 08/12: hàng mục lớn (nhóm Thư viện, mục của Truyện, Quyển) là điều hướng giữa các phần nên giữ hàng tab, cuộn ngang khi hẹp.
+Quy tắc 01/12: mọi bộ chọn một từ 4 lựa chọn (hàng nút, hàng tab, thẻ có mô tả) dùng menu đổ xuống. Nút ghi giá trị hiện tại + dấu ⌄; menu neo dưới nút, mục đang chọn có ✓ và nền sel; chọn là đóng, Esc hoặc bấm ngoài cũng đóng. Trên 7 lựa chọn có ô lọc ở đầu menu. Số lựa chọn đổi theo dữ liệu thì tự đổi giữa seg và dd. Ngoại lệ 08/12: hàng mục lớn (nhóm Thư viện, mục của Truyện, Quyển) là điều hướng giữa các phần nên giữ hàng tab, cuộn ngang khi hẹp. 22/12 áp thêm cho mục con của một nhóm Cài đặt (Giao diện, Dữ liệu) và các mục của Tiến độ, Hành trình viết: hàng tab cao 44 px, chữ 14 px, mục đang mở gạch accent, không đổi sang dropdown dù có từ 4 mục. Kiểu xem của cùng một nội dung (Kiểu xem Timeline, Lưới hay Danh sách) vẫn là bộ chọn.
 Bật / tắt · switch
 Bật
 Tắt

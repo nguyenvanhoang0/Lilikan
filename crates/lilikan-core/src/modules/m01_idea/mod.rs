@@ -19,11 +19,19 @@ use crate::{
     },
 };
 
+/// Lệnh IPC của Ý tưởng.
+pub mod commands;
 mod copy;
 mod ideas;
 mod lifecycle;
+mod package;
 mod placement;
+mod review;
 mod search;
+pub use review::{
+    ReviewFilter, ReviewOutcome, ReviewSession, begin_review, close_review, next_card, open_review,
+    rate_card, undo_review,
+};
 mod tags;
 mod uses;
 
@@ -33,13 +41,14 @@ pub use ideas::{
     edit_idea, list_ideas, read_idea,
 };
 pub use lifecycle::{archive_idea, restore_idea, set_idea_lifecycle};
+pub use package::IdeaPackageCodec;
 pub use placement::{IdeaVolumeLifecycle, idea_volume, place_idea_in_volume};
 pub use search::{IdeaSearchProjector, search_ideas};
 pub use tags::{Tag, create_tag, link_tag, list_tags, remove_tag, rename_tag, tags_for_idea};
 
 pub use uses::{
     IdeaUse, IdeaUseSummary, IdeaUseTargetState, attach_idea_use, detach_idea_use, list_idea_uses,
-    set_idea_use_code, summarize_idea_uses,
+    restore_idea_use, set_idea_use_code, summarize_idea_uses,
 };
 
 #[cfg(test)]
@@ -97,7 +106,7 @@ fn require_feature(conn: &Connection, scope_id: Uuid, feature: &str) -> Result<(
         .get(feature)
         .is_some_and(|enabled| enabled.value)
     {
-        return Err(AppError::new("conflict.state").with_detail(feature));
+        return Err(AppError::new("module.off").with_detail(feature));
     }
     Ok(())
 }
@@ -157,6 +166,7 @@ fn require_active_idea(target: &IdeaTarget) -> Result<(), AppError> {
 
 #[derive(Deserialize)]
 struct IdeaCodes {
+    review_action: Vec<String>,
     lifecycle_code: Vec<String>,
     use_code: Vec<String>,
 }

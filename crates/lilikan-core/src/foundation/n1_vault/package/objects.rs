@@ -73,6 +73,7 @@ pub(in crate::foundation::n1_vault) fn reconnect_module_object(
     tx: &Transaction<'_>,
     local: &Object,
     record: &Value,
+    now: UtcMs,
 ) -> Result<(), AppError> {
     let incoming = Object {
         owner_scope_id: optional_id(record, "owner_scope_id")?,
@@ -80,13 +81,14 @@ pub(in crate::foundation::n1_vault) fn reconnect_module_object(
         updated_utc_ms: required_time(record, "updated_utc_ms")?,
         ..local.clone()
     };
-    reconnect_object(tx, local, &incoming)
+    reconnect_object(tx, local, &incoming, now)
 }
 
 pub(in crate::foundation::n1_vault) fn reconnect_ledger_object(
     tx: &Transaction<'_>,
     local: &Object,
     record: &Value,
+    now: UtcMs,
 ) -> Result<(), AppError> {
     let incoming = Object {
         kind: required_text(record, "object_kind")?.to_owned(),
@@ -98,7 +100,7 @@ pub(in crate::foundation::n1_vault) fn reconnect_ledger_object(
         updated_utc_ms: required_time(record, "updated_utc_ms")?,
         ..local.clone()
     };
-    reconnect_object(tx, local, &incoming)
+    reconnect_object(tx, local, &incoming, now)
 }
 
 fn required_text<'a>(record: &'a Value, key: &str) -> Result<&'a str, AppError> {

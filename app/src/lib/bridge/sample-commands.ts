@@ -4,6 +4,7 @@
 // gửi lại cùng `op_id` trả lại kết quả cũ (MHT-06), lưu sai `expected_rev` trả `conflict.stale`.
 // Khi chạy dev, `?sample=empty` dựng kho rỗng và `?sample=error&code=<mã loi.toml>` làm mọi lệnh đọc Thư viện
 // trả lỗi (mã ngoài danh mục giữ lỗi mẫu `db.busy`), để kiểm và chụp các trạng thái rỗng, lỗi (P-B03).
+// `?vault=read-only` mở kho chỉ đọc: `vault_status.read_only` đúng và Doc mở không quyền sửa (P-B57).
 import type { BackupSample } from "./backup-commands";
 import {
   backupSampleOptions,
@@ -18,7 +19,9 @@ import { ERROR_CODE, ERROR_RETRY, KIND } from "../types/gen/codes";
 import type { ContextId } from "../types/gen/ContextId";
 import type { DocId } from "../types/gen/DocId";
 import type { DocTarget } from "../types/gen/DocTarget";
+import type { FieldError } from "../types/gen/FieldError";
 import type { LibChapterCreateRes } from "../types/gen/LibChapterCreateRes";
+import type { LibDocPlaceGetRes } from "../types/gen/LibDocPlaceGetRes";
 import type { LibStoryCreateRes } from "../types/gen/LibStoryCreateRes";
 import type { ResumePoint } from "../types/gen/ResumePoint";
 import type { JsonValue } from "../types/gen/serde_json/JsonValue";
@@ -34,6 +37,8 @@ type ErrorCode = keyof typeof ERROR_CODE;
 // Lỗi mẫu mặc định có `retry`, để trạng thái lỗi hiện cả nút Thử lại.
 const SAMPLE_LOAD_ERROR_CODE: ErrorCode = "db.busy";
 const STORAGE_KEY = "lilikan.sample";
+// `[thu_vien] ten_toi_da` như lõi, đếm Unicode scalar.
+const TITLE_LIMIT = 200;
 const TITLE_COLLATOR = new Intl.Collator("vi");
 
 interface SampleStory {
@@ -46,6 +51,7 @@ interface SampleStory {
 
 interface SampleChapter extends Chapter {
   story_id: StoryId;
+  archived?: boolean;
 }
 
 interface SampleDoc {
@@ -53,6 +59,8 @@ interface SampleDoc {
   version_id: string;
   revision_id: string;
   content: JsonValue;
+  title?: string;
+  archived?: boolean;
   // Bản mẫu cũ chưa biết lịch sử nên chỉ mở lại khi cờ này xác nhận còn trống.
   blank_history?: boolean;
 }
@@ -74,6 +82,8 @@ export interface SampleOptions {
   readonly empty: boolean;
   readonly backup?: BackupSampleOptions;
   readonly failLibraryWith: ErrorCode | null;
+  readonly exportConflict?: boolean;
+  readonly readOnly?: boolean;
 }
 
 function appError(code: ErrorCode, detail: string | null = null): AppError {
@@ -89,6 +99,25 @@ function appError(code: ErrorCode, detail: string | null = null): AppError {
 export function fail(code: ErrorCode): never {
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- Lệnh mẫu từ chối bằng AppError như bridge.
   throw appError(code);
+}
+
+// Tên như `checked_title` của lõi: từ chối ký tự điều khiển và tên quá dài, rồi bỏ khoảng trắng hai đầu.
+function checkedTitle(raw: string): string {
+  const title = raw.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, "");
+  if (
+    /[\p{Cc}\u2028\u2029]/u.test(raw) ||
+    Array.from(title).length > TITLE_LIMIT
+  )
+    failField("title");
+  return title;
+}
+
+function failField(field: string): never {
+  // eslint-disable-next-line @typescript-eslint/only-throw-error -- Lệnh mẫu từ chối bằng AppError như bridge.
+  throw {
+    ...appError("input.invalid"),
+    fields: [{ field, reason_key: "invalid" }],
+  } satisfies AppError;
 }
 
 function rejectWith(error: AppError): Promise<never> {
@@ -193,6 +222,7 @@ function seedState(empty: boolean): SampleState {
         version_id: doc.resume_point?.version_id ?? doc.rev,
         revision_id: doc.rev,
         content: doc.content,
+        title: doc.title,
         blank_history: blankDocument(doc.content),
       };
     }
@@ -215,6 +245,8 @@ export function sampleOptionsFor(search: string): SampleOptions {
   return {
     empty: params.get("sample") === "empty",
     backup: backupSampleOptions(params),
+    exportConflict: params.get("export-conflict") === "1",
+    readOnly: params.get("vault") === "read-only",
     failLibraryWith:
       params.get("sample") === "error"
         ? code !== null && Object.hasOwn(ERROR_CODE, code)
@@ -236,7 +268,9 @@ interface SampleFault {
   readonly hold?: boolean;
   readonly after?: boolean;
   readonly reasonKey?: string;
+  readonly fields?: FieldError[];
   readonly detail?: string;
+  readonly receipt?: JsonValue | null;
 }
 
 interface SampleCallKey {
@@ -297,11 +331,23 @@ async function viaHook(
     });
   }
   try {
-    if (fault?.code === undefined) return await run(req);
+    if (fault?.code === undefined) {
+      const result = await run(req);
+      if (
+        fault?.receipt !== undefined &&
+        result !== null &&
+        typeof result === "object" &&
+        "receipt" in result
+      ) {
+        return { ...result, receipt: fault.receipt };
+      }
+      return result;
+    }
     if (fault.after) await run(req);
     const error = appError(fault.code);
     if (fault.detail !== undefined) error.detail = fault.detail;
-    if (fault.reasonKey !== undefined)
+    if (fault.fields !== undefined) error.fields = fault.fields;
+    else if (fault.reasonKey !== undefined)
       error.fields = [{ field: "destination", reason_key: fault.reasonKey }];
     return await rejectWith(error);
   } finally {
@@ -309,10 +355,62 @@ async function viaHook(
   }
 }
 
+// Bản mẫu dev chỉ ghép tiêu đề và chữ thô từ các khối để minh họa (không chuyển đổi Markdown).
+function sampleText(content: JsonValue): string {
+  if (typeof content !== "object" || content === null || Array.isArray(content))
+    return "";
+  const blocks = content.content;
+  if (!Array.isArray(blocks)) return "";
+  return blocks
+    .map((block) => {
+      if (typeof block !== "object" || block === null || Array.isArray(block))
+        return "";
+      if (block.type === "sceneBreak") return "* * *";
+      const children = block.content;
+      if (!Array.isArray(children)) return "";
+      return children
+        .map((node) => {
+          if (typeof node !== "object" || node === null || Array.isArray(node))
+            return "";
+          if (node.type === "hardBreak") return "\n";
+          return typeof node.text === "string" ? node.text : "";
+        })
+        .join("");
+    })
+    .join("\n\n");
+}
+
+function sampleExportFileName(title: string): string {
+  const cleaned = Array.from(title)
+    .filter((ch) => {
+      const code = ch.charCodeAt(0);
+      return code >= 0x20 && code !== 0x7f && !'\\/:*?"<>|'.includes(ch);
+    })
+    .join("")
+    .trimStart()
+    .replace(/[.\s]+$/u, "");
+  const stem = (cleaned || "Chương").slice(0, 60).replace(/[.\s]+$/u, "");
+  return `001-${stem || "Chương"}.md`;
+}
+
+interface SampleExportJob {
+  phase: "queued" | "running" | "done" | "failed" | "cancelled";
+  item_count: number;
+  receipt: { file_name: string } | null;
+  error: AppError | null;
+  polls: number;
+  conflict: boolean;
+  singleChapter: boolean;
+  fileName: string;
+}
+
 export function sampleCommands(
   storage: Storage,
   options: SampleOptions,
-): WritingCommands & { backup: BackupSample } {
+): WritingCommands & {
+  backup: BackupSample;
+  pickExportFolder: () => Promise<string | null>;
+} {
   const stored = storage.getItem(STORAGE_KEY);
   const state: SampleState =
     stored === null
@@ -365,6 +463,42 @@ export function sampleCommands(
     return doc;
   }
 
+  // Doc của Chương mang tên Chương; Doc khác là Bản thảo mang tên của chính nó.
+  function docPlace(target: DocTarget): LibDocPlaceGetRes {
+    const doc = findDoc(target);
+    const chapter = state.chapters.find(
+      (item) => item.doc_id === target.doc_id,
+    );
+    const story = state.stories.find((item) =>
+      chapter
+        ? item.story.story_id === chapter.story_id
+        : item.context_id === target.context_id,
+    );
+    if (!chapter) {
+      return {
+        kind: "draft",
+        story_id: story?.story.story_id ?? null,
+        story_title: story?.story.title ?? null,
+        volume_id: null,
+        volume_title: null,
+        title: doc.title ?? "",
+      };
+    }
+    if (!story) fail("notfound.object");
+    const volume = story.volumes.find(
+      (item) => item.volume_id === chapter.volume_id,
+    );
+    return {
+      kind: "chapter",
+      story_id: story.story.story_id,
+      story_title: story.story.title,
+      volume_id: chapter.volume_id,
+      volume_title: volume?.title ?? null,
+      chapter_id: chapter.chapter_id,
+      title: chapter.title,
+    };
+  }
+
   // Điểm đã lưu trên mốc làm việc hiện tại; chưa có điểm thì đầu Doc (như `resolve_resume` của N3).
   function pointOn(target: DocTarget, saved: ResumePoint | null): ResumePoint {
     const doc = findDoc(target);
@@ -399,6 +533,13 @@ export function sampleCommands(
           folder_exists: backup.folderAvailable(),
         }
       : null;
+  const exportJobs = new Map<string, SampleExportJob>();
+  const pickExportFolder = (): Promise<string | null> =>
+    viaHook("vaultFolderPick", {}, () =>
+      Promise.resolve(
+        options.backup?.picker === "cancel" ? null : "D:\\Xuất\\Chương",
+      ),
+    ) as Promise<string | null>;
   const commands: WritingCommands = {
     vaultLastGet: () =>
       Promise.resolve({
@@ -426,10 +567,17 @@ export function sampleCommands(
           vault_folder: target?.vault_folder ?? null,
           folder_state: backup.folderAvailable() ? "ok" : "missing",
           folder_error: null,
-          read_only: false,
+          read_only: options.readOnly === true,
           last_backup_utc_ms: null,
         },
       });
+    },
+    vaultBackupAuto: async () => {
+      const { value } = await backup.commands.cfgLocalGet({
+        key: "backup.destination",
+        target: null,
+      });
+      return { no_destination: value === "" && state.stories.length > 0 };
     },
     libShelfList: (req) =>
       libraryRead(() => {
@@ -486,6 +634,7 @@ export function sampleCommands(
         const chapters = state.chapters
           .filter(
             (chapter) =>
+              chapter.archived !== true &&
               chapter.story_id === req.story_id &&
               (req.scope === "story" ||
                 chapter.volume_id ===
@@ -611,6 +760,44 @@ export function sampleCommands(
           },
         );
       }),
+    libStoryUpdate: (req) =>
+      attempt(() => {
+        const { story } = findStory(req.story_id);
+        if (req.title !== undefined) story.title = checkedTitle(req.title);
+        persist();
+        return story;
+      }),
+    libVolumeUpdate: (req) =>
+      attempt(() => {
+        const volume = findStory(req.story_id).volumes.find(
+          (item) => item.volume_id === req.volume_id,
+        );
+        if (!volume) fail("notfound.object");
+        if (req.title !== undefined) volume.title = checkedTitle(req.title);
+        persist();
+        return volume;
+      }),
+    libChapterUpdate: (req) =>
+      attempt(() => {
+        const chapter = state.chapters.find(
+          (item) =>
+            item.chapter_id === req.chapter_id &&
+            item.story_id === req.story_id,
+        );
+        if (!chapter) fail("notfound.object");
+        if (req.title !== undefined) chapter.title = checkedTitle(req.title);
+        persist();
+        return toChapter(chapter);
+      }),
+    libDocPlaceGet: (req) => attempt(() => docPlace(req)),
+    edDocRename: (req) =>
+      attempt(() => {
+        if (docPlace(req).kind !== "draft") failField("doc_id");
+        const title = checkedTitle(req.title);
+        findDoc(req).title = title;
+        persist();
+        return { title };
+      }),
     edDocOpen: (req) =>
       attempt(() => {
         const target = { context_id: req.context_id, doc_id: req.doc_id };
@@ -618,7 +805,7 @@ export function sampleCommands(
         return {
           revision_id: doc.revision_id,
           version_id: doc.version_id,
-          can_edit: true,
+          can_edit: options.readOnly !== true,
           content: doc.content,
           resume:
             req.workspace_key === null
@@ -693,10 +880,109 @@ export function sampleCommands(
       }),
     // Bản mẫu không có nhật ký: nhận dấu rồi bỏ (P-B14).
     cfgActivityMark: (req) => once(req.op_id, () => ({ accepted: true })),
+    vaultChapterMarkdownGet: (req) =>
+      attempt(() => {
+        const doc = findDoc({
+          context_id: req.context_id,
+          doc_id: req.doc_id,
+        });
+        if (doc.revision_id !== req.revision_id) fail("notfound.object");
+        const chapter = state.chapters.find(
+          (item) => item.doc_id === req.doc_id,
+        );
+        const title = chapter?.title ?? doc.title ?? "";
+        const body = sampleText(doc.content);
+        const markdown =
+          body.length > 0 ? `# ${title}\n\n${body}\n` : `# ${title}\n`;
+        return chapter
+          ? {
+              markdown,
+              revision_id: doc.revision_id,
+              title,
+              story_id: chapter.story_id,
+              chapter_id: chapter.chapter_id,
+              include_archived: Boolean(chapter.archived || doc.archived),
+            }
+          : {
+              markdown,
+              revision_id: doc.revision_id,
+              title,
+            };
+      }),
+    vaultExport: async (req) => {
+      const directory =
+        req.directory === null ? await pickExportFolder() : req.directory;
+      if (directory === null) return { status: "cancelled" as const };
+      if (directory === "") return rejectWith(appError("input.invalid"));
+      return once(req.op_id, () => {
+        findStory(req.story_id);
+        const scope = req.scope;
+        const singleChapter = typeof scope === "object" && "Chapter" in scope;
+        const chapterTitle = singleChapter
+          ? (state.chapters.find((item) => item.chapter_id === scope.Chapter)
+              ?.title ?? "Chương")
+          : "Chương";
+        const fileName = sampleExportFileName(chapterTitle);
+        exportJobs.set(req.op_id, {
+          phase: "queued",
+          item_count: 0,
+          receipt: null,
+          error: null,
+          polls: 0,
+          conflict: Boolean(options.exportConflict && !req.replace_existing),
+          singleChapter,
+          fileName,
+        });
+        return { status: "accepted" as const, job_id: req.op_id };
+      });
+    },
+    vaultJobStatus: (req) =>
+      attempt(() => {
+        const job = exportJobs.get(req.job_id);
+        if (!job) fail("notfound.object");
+        if (job.phase === "queued" || job.phase === "running") {
+          job.polls += 1;
+          if (job.conflict) {
+            job.phase = "failed";
+            job.error = {
+              code: ERROR_CODE["conflict.state"],
+              retry: ERROR_RETRY["conflict.state"],
+              detail: "Export paths are occupied",
+              fields: [{ field: job.fileName, reason_key: "exists" }],
+            };
+          } else if (job.polls === 1) {
+            job.phase = "running";
+          } else {
+            job.phase = "done";
+            job.item_count = 1;
+            job.receipt = job.singleChapter
+              ? { file_name: job.fileName }
+              : null;
+          }
+        }
+        return {
+          phase: job.phase,
+          item_count: job.item_count,
+          receipt: job.receipt,
+          error: job.error,
+        };
+      }),
+    vaultJobCancel: (req) =>
+      attempt(() => {
+        const job = exportJobs.get(req.job_id);
+        if (!job) fail("notfound.object");
+        if (job.phase === "queued" || job.phase === "running") {
+          job.phase = "cancelled";
+          job.error = appError("op.cancelled");
+          return { cancelled: true };
+        }
+        return { cancelled: false };
+      }),
   };
   return {
     ...wrapSampleCommands(commands),
     backup: { ...backup, commands: wrapSampleCommands(backup.commands) },
+    pickExportFolder,
   };
 }
 

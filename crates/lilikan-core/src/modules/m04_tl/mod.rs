@@ -12,11 +12,14 @@ use crate::{
 
 mod arc;
 pub mod parts;
+mod reader;
+pub use reader::TimelineReadProvider;
 mod scene;
 mod timeline;
 mod view;
 
 pub use arc::{Arc, ArcTarget, add_arc_member, create_arc, remove_arc_member, update_arc};
+pub use parts::TimelineAnchorSave;
 pub use scene::{
     PlannedScene, SceneFields, ScenePosition, archive_scene, create_scene, create_story_scene,
     move_scene, restore_scene, update_scene,
@@ -106,7 +109,7 @@ fn require_linear_feature(conn: &Connection, target: ScopeTarget) -> Result<(), 
     {
         Ok(())
     } else {
-        Err(AppError::new("conflict.state").with_detail(LINEAR_FEATURE))
+        Err(AppError::new("module.off").with_detail(LINEAR_FEATURE))
     }
 }
 
