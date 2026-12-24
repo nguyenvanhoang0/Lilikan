@@ -24,7 +24,7 @@ impl Copy<'_> {
             ))
         })? {
             let (old, code, mut value) = row?;
-            self.tx.execute(
+            let inserted = self.tx.execute(
                 "INSERT INTO wiki_attribute_defs(scope_id, attribute_code, name, value_kind, ref_kind,
                  unit, function_key, time_varying, hidden, builtin, sort, created_utc_ms)
                  SELECT ?2, attribute_code, name, value_kind, ref_kind, unit, function_key, time_varying,
@@ -43,7 +43,7 @@ impl Copy<'_> {
                 let mapping = match options.entry(code) {
                     std::collections::btree_map::Entry::Occupied(e) => e.into_mut(),
                     std::collections::btree_map::Entry::Vacant(e) => {
-                        let ids = self.options(e.key(), dst.builtin)?;
+                        let ids = self.options(e.key(), dst.builtin, inserted != 0)?;
                         e.insert(ids)
                     }
                 };
@@ -69,7 +69,12 @@ impl Copy<'_> {
         Ok(())
     }
 
-    fn options(&self, code: &str, builtin: bool) -> Result<BTreeMap<Uuid, Uuid>, AppError> {
+    fn options(
+        &self,
+        code: &str,
+        builtin: bool,
+        new_field: bool,
+    ) -> Result<BTreeMap<Uuid, Uuid>, AppError> {
         let mut map = BTreeMap::new();
         let mut query = self.tx.prepare(
             "SELECT option_id, name, builtin_code FROM wiki_attribute_options WHERE scope_id = ?1
@@ -85,7 +90,12 @@ impl Copy<'_> {
             let (old, name, source_key) = row?;
             // Khi chép trong kho, tên tự đặt không được nhận mã của lựa chọn đích.
             let key = source_key.as_deref().filter(|_| builtin);
-            let found = self
+            // Trường mặc định vừa tạo chưa có lựa chọn đích nào để khớp.
+            // Mỗi hàng nguồn cần ID riêng dù trùng tên với hàng vừa chép.
+            let found = if new_field && builtin {
+                None
+            } else {
+                self
                 .tx
                 .query_row(
                     "SELECT option_id FROM wiki_attribute_options WHERE scope_id = ?1 AND attribute_code = ?2
@@ -94,7 +104,8 @@ impl Copy<'_> {
                     params![self.story.as_bytes(), code, name,key],
                     |r| r.get::<_, [u8; 16]>(0),
                 )
-                .optional()?;
+                .optional()?
+            };
             let target = if let Some(id) = found {
                 Uuid::from_bytes(id)
             } else {
