@@ -3,7 +3,7 @@
 Lilikan · Cần xử lý, Ý tưởng, Tiến độ và Hành trình viết
 Cần xử lý · Ý tưởng · Tiến độ · Hành trình viết
 ## Các việc theo dõi quanh một Truyện: việc cần làm tiếp, ý tưởng, tiến độ đăng và hành trình viết.
-Bảng gộp T18 (Cần xử lý, Ý tưởng và Tiến độ) và T19 (Mô-đun và Hành trình viết) theo khuôn bảng A, 22/12. Ghi ý nhanh và Ghi lần đăng từ Chương nay chạy trong bản thử Soạn thảo; Vào Cần xử lý có bản thử riêng. Ba bản thử chạy trên Truyện Mùa gió chướng, Quyển 2, Chương 12.
+Bảng gộp T18 (Cần xử lý, Ý tưởng và Tiến độ) và T19 (Mô-đun và Hành trình viết) theo khuôn bảng A, 22/12. Ghi ý nhanh và Ghi lần đăng từ Chương nay chạy trong bản thử Soạn thảo; Vào Cần xử lý thử ở A5, Gắn lại neo thử ở mục 1. Hai bản thử chạy trên Truyện Mùa gió chướng, Quyển 2, Chương 12.
 Chủ đề
 Đặt lại
 ### 1 · Thư viện: Cần xử lý, Ý tưởng và Tiến độ
@@ -48,7 +48,6 @@ Không có mục khớp bộ lọc.
 Bỏ bớt điều kiện để xem thêm mục.
 Bỏ lọc
 ViệcNguồnTình trạngViệc làm tiếp
-Bỏ qua
 Đóng việc
 Mở lại
 Quay lại
@@ -152,6 +151,12 @@ Gắn
 Phạm vi
 Hủy
 Lưu ý
+Cần xử lý › Neo cần gắn lại
+Đoạn này đã bị xóa ở bản đang làm việc.
+Chương chỉ là ngữ cảnh để tìm, không tự gắn vào Chương hay vào đoạn gần nhất.
+Đoạn đã thay đổi, chọn lại vị trí.
+Hủy
+Lưu lần gắn
 Quay lại
 Khối Mùa gió chướng ở tab Truyện và thanh trạng thái mở Cần xử lý, Tiến độ theo đúng phạm vi. Việc làm tiếp mở đúng đích rồi Xác nhận đã rà; ⋯ của hàng có Bỏ qua, Đóng việc, Mở lại. Tab Ý tưởng: lọc, Mở ý (cột chi tiết có gợi ý tên Wiki và nơi dùng), Duyệt nhanh bằng G, S, →, A. Tiến độ có bốn cách xem và Ghi lần đăng…. Lịch đăng (Nâng cao) thuộc từng đích, không chung cho Truyện (A1.2 #108).
 ### 2 · Soạn thảo: công cụ quanh vùng viết
@@ -196,7 +201,8 @@ Người nhận
 Mốc tiết lộ
 Đến Cầu Bến Gió
 Không có mốc kể
-Duyệt tên
+Tên dịch lấy từ Thuật ngữ.
+Mở Thuật ngữ
 Đang xuất gói…
 Dừng
 Xem trước gói…
@@ -257,14 +263,12 @@ Mở cạnh bản gốc
 Chưa có bản dịch cho bản gốc này.
 Hủy
 Tạo bản dịch…
-Cầu Bến Gió · A3 F25
+Hành trình viết › Mục tiêu
 ##### Mục tiêu viết
-Số tiếng mỗi ngày
-Nhập số tiếng lớn hơn 0.
-Áp cho
-Cả Truyện
-Chương này
-Số hôm nay hiện ở thanh trạng thái khi có mục tiêu và đủ số đo. Tính theo thời điểm và tài liệu của từng lần gõ; qua nửa đêm thì phần sau tính cho ngày mới.
+Đo theo
+Mỗi
+Phạm vi
+Nhập số lớn hơn 0.
 Bỏ mục tiêu
 Hủy
 Lưu
@@ -274,39 +278,21 @@ Tên
 Hủy
 Lưu tên
 Quay lại
-Cầu Bến Gió › ⋯ tài liệu
-##### Ghi lần đăng
-ChươngChương 12 · Cầu Bến Gió
-Bản đã lưu
-Đích
-Ngày đăng
-Liên kết (không bắt buộc)
-Cùng hộp với trang Tiến độ (mục 1), điền sẵn Chương đang mở và bản đã chọn. Ghi việc đã đăng ở ngoài Lilikan.
-Hủy
-Ghi lần đăng
 Thêm công cụ: Ý tưởng cạnh bản văn (khung Tài liệu), Ghi ý nhanh (ô một dòng neo ở con trỏ; Enter lưu, Esc bỏ; số Ý tưởng ở thanh trạng thái tăng), Đối chiếu bản dịch… (khung Phụ: Cảnh tương ứng, Chuẩn bị chương), Hành trình viết (tab riêng). ⋯ tài liệu: Ghi lần đăng… và Mục tiêu viết…; số hôm nay hiện ở thanh trạng thái.
 ### 3 · Đưa việc về Cần xử lý
-Theo 17 §6.1, N2. Cùng nút ở Kiểm tra và Wiki × Timeline.
-Soạn thảo · Mùa gió chướng
-#### Đưa việc về Cần xử lý
-Tình huống
-(logo)Kiểm tra · Mùa gió chướng — Lilikan
-(logo)
-Mùa gió chướng › Kiểm tra
-### Kiểm tra
-Mỗi phát hiện có nút Vào Cần xử lý. Bấm lần nữa thành Mở việc: mở hàng đã có, không tạo việc trùng.
-Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.
-Mọi thay đổi đã lưu
-Hoàn tác
-Xem trong Lưu trữ
-Kiểm tra và Wiki × Timeline dùng chung nút Vào Cần xử lý trên từng phát hiện; N2 ghi hàng kèm căn cứ và ngữ cảnh để việc làm tiếp mở đúng chỗ. Toast có Hoàn tác; số ở thanh trạng thái tăng.
+Theo 17 §6.1, N2. Nút ở Wiki, Timeline, Wiki × Timeline. Kiểm tra chỉ xem câu chữ của Chương, cuối bảng có một dòng dẫn sang Cần xử lý.
+Vào Cần xử lý là một nút trên từng phát hiện; trang nhận việc thử ở mục 1. Mục này không còn bản thử riêng (24/12).
+Nút ở đâuPhát hiện của Wiki × Timeline (thử ở A5: ô «Cần đối chiếu»), cảnh thiếu giờ, hồ sơ có thể trùng.
+Bấm lần đầuThêm một hàng kèm căn cứ và ngữ cảnh; thông báo có Hoàn tác; số ở thanh trạng thái tăng.
+Bấm lần nữaNút thành «Mở việc»: mở hàng đã có, không tạo việc trùng.
+Kho chỉ đọcNút mờ đi; «Mở việc» vẫn dùng được.
 ### 4 · Bảng và đặc tả
-Nguồn việc, bộ lọc, cách xem và cách đọc số dùng chung cho ba bản thử.
+Nguồn việc, bộ lọc, cách xem và cách đọc số dùng chung cho hai bản thử.
 #### Cần xử lý: nguồn và việc làm tiếp
 
 | Nguồn | Ví dụ | Nút làm tiếp | Đích | Kết thúc |
 |---|---|---|---|---|
-| Kiểm tra · Có thể trùng | Hai hồ sơ cùng tên Ông Sáu | So hồ sơ | Lượt so hồ sơ ở Kiểm tra | Xác nhận đã rà |
+| Wiki · Có thể trùng | Hai hồ sơ cùng tên Ông Sáu | So hồ sơ | Hộp Gộp hồ sơ (F7 §3) | Xác nhận đã rà |
 | Wiki × Timeline | Mốc ông Sáu rời bến không khớp | Xem mâu thuẫn | Ô mâu thuẫn ở Tại mốc, giữ góc nhìn | Xác nhận đã rà |
 | Gắn lại · Chương | Đoạn ở bến gió đã mất neo | Gắn lại đoạn | Chương 12, đoạn theo căn cứ cũ | Xác nhận đã gắn |
 | Timeline · Cảnh thiếu giờ | Cảnh đợi đò chưa có giờ kết thúc | Gắn thời gian | Hộp Điền giờ ở đúng biên (A25 §2) | Tự đóng khi lưu giờ |
@@ -364,19 +350,16 @@ Nguồn việc, bộ lọc, cách xem và cách đọc số dùng chung cho ba b
 | Bản thảo chưa liên kết | «Bản thảo English · Nháp chưa liên kết» | Đánh dấu là bản dịch… |
 | Kho khóa | «Kho đang được một chương trình khác sử dụng.» | Thử mở lại kho |
 
-#### Tình huống chung
+#### Tình huống của màn này
+Cách hiện chung ở A1.1 mục 6; bảng dưới chỉ ghi phần riêng.
 
 | Tình huống | Hiện thế nào | Mã |
 |---|---|---|
 | Trống lần đầu | «Không còn việc nào cần xử lý.» · «Chưa có ý tưởng nào.» · «Chưa có phiên được ghi.» kèm một nút làm tiếp | — |
-| Đang tải | Khung xương 3–4 dòng, aria-busy | — |
-| Lỗi đọc | «Kho đang bận. Thử lại sau giây lát.» kèm Thử lại | db.busy |
 | Kho chỉ đọc | Dải cảnh báo; nút ghi, sửa, gắn mờ; vẫn xem và mở | vault.read_only |
-| Kho khóa | «Kho đang bị một chương trình khác giữ.» kèm Mở lại kho | vault.locked |
 | Công cụ tắt | Việc, ý, lịch sử giữ trong kho; ẩn lối thực thi; dải ghi rõ chỗ bật lại | — |
 | Đã tắt ghi | Khoảng tắt ghi hiện «Chưa đo», không tính 0 | — |
 | Nhiều dữ liệu | 24 mục một trang (Cần xử lý, Ý tưởng, Tiến độ); 500 phiên nạp thêm khi cuộn | — |
-| Không khớp lọc | «Không có mục khớp bộ lọc.» kèm Bỏ lọc | — |
 
 Mục tiêu
 Gom các việc theo dõi quanh một Truyện: việc cần xử lý, ý tưởng, tiến độ đăng và hành trình viết; mỗi việc mở đúng đích rồi trả về chỗ cũ.
@@ -387,7 +370,7 @@ Trang danh sách trong vùng giữa, cột chi tiết 360 px bên phải cho ý 
 Dữ liệu
 Cần xử lý do N2 ghi, mô-đun gửi qua ca dùng của N2. Ý tưởng tách vòng đời khỏi nơi dùng; mỗi nơi dùng có trạng thái riêng. Một lần đăng khớp đích, nhánh, ngôn ngữ và bản đã công bố.
 Trạng thái
-Bảng «Tình huống chung» trên; mỗi bản thử có ô Tình huống.
+A1.1 mục 6 và bảng «Tình huống của màn này» trên; mỗi bản thử có ô Tình huống.
 Phím
 Ctrl+Shift+I ghi ý nhanh; G, S, →, A khi focus ở thẻ Duyệt nhanh; F6, Shift+F6 chuyển vùng sang khung Phụ. Enter, Esc chờ Telex/VNI chốt.
 Focus
@@ -410,7 +393,7 @@ Một lần bấm hoặc phím là một thao tác; tính từ thanh điều hư
 | Việc | Đường đi | Thao tác | Lối ra, focus |
 |---|---|---|---|
 | Cần xử lý | Thư viện › khối Truyện › Cần xử lý; thanh trạng thái › Cần xử lý | 2 mở · 3 tới việc | Quay lại giữ hàng, cuộn |
-| Đưa việc về Cần xử lý | Kiểm tra, Wiki × Timeline › Vào Cần xử lý | 1 | Toast có Mở, Hoàn tác |
+| Đưa việc về Cần xử lý | Wiki, Wiki × Timeline › Vào Cần xử lý | 1 | Toast có Mở, Hoàn tác |
 | Ý tưởng | Thư viện › tab Ý tưởng › Mở ý | 2 mở · 3 tới ý | Đóng chi tiết giữ lọc, focus hàng |
 | Duyệt nhanh | Ý tưởng › Duyệt nhanh | 3 mở · 1 mỗi thẻ | Dừng trả focus nút mở |
 | Ghi ý nhanh | Ctrl+Shift+I ở vùng viết; Thêm công cụ › Ghi ý nhanh | 1 phím + gõ + Enter · 2 | Trả caret, vùng chọn |
@@ -434,7 +417,7 @@ Một lần bấm hoặc phím là một thao tác; tính từ thanh điều hư
 | Soạn thảo · Thêm công cụ | Ý tưởng cạnh bản văn → khung Tài liệu; Ghi ý nhanh; Đối chiếu bản dịch… → khung Phụ; Hành trình viết → tab. Bỏ chữ «chưa thiết kế». | F2 l6, w13–w15; F5 N10, N15 |
 | Soạn thảo · ⋯ tài liệu | Ghi lần đăng… (hộp A13 §3), Mục tiêu viết… (F25). | F2 l7; F5 N10, N15 |
 | Soạn thảo · khung Phụ | Phần Cảnh tương ứng, Chuẩn bị chương. | F5 NDO-03, 05, 07 |
-| Kiểm tra, Wiki × Timeline | Nút Vào Cần xử lý trên phát hiện. | F5 N10 |
+| Wiki, Wiki × Timeline | Nút Vào Cần xử lý trên phát hiện. | F5 N10 |
 | Tìm kiếm | Đặt bản B5 đã rà vào lối Tìm kiếm, Ctrl+Shift+F. | F5 N10 |
 
 ### 7 · Bảng tương tác
@@ -443,7 +426,7 @@ Theo thiet-ke-man §5.
 | Thành phần | Thao tác | Phản hồi | Phím, focus |
 |---|---|---|---|
 | Hàng Cần xử lý | Nút làm tiếp | Đích mở ngay dưới hàng, có Xác nhận đã rà | Quay lại về nút |
-| ⋯ của hàng | Bỏ qua / Đóng việc / Mở lại | Đổi tình trạng, toast có Hoàn tác | Esc về ⋯ |
+| ⋯ của hàng | Bỏ qua (mâu thuẫn: «Bỏ qua, đây là chủ ý») / Đóng việc / Mở lại | Đổi tình trạng, toast có Hoàn tác | Esc về ⋯ |
 | Bộ lọc | Chọn ở dropdown hoặc nút đoạn | Danh sách lọc lại, về trang 1 | Mũi tên trong danh sách |
 | Thẻ Duyệt nhanh | G / S / → / A | Giữ, Để sau, Bỏ qua, Lưu trữ; Hoàn tác | Chỉ khi focus ở thẻ |
 | Tên trong ý | Bấm tên có gạch chấm | Mở hồ sơ ở khung Tài liệu | Esc đóng khung |
@@ -480,7 +463,7 @@ Số đo ở 1440 × 900, mức Thoáng; đo lại trên vỏ A0 khi ghép.
 | Ghi ý trống | Mục 2 · Enter khi ô trống | «Nhập ít nhất một chữ.» tại ô |
 | Ghi lần đăng từ Chương | Mục 2 · ⋯ tài liệu › Ghi lần đăng… › Ghi | Toast nêu Chương, đích, bản; có Hoàn tác |
 | Bản dịch | Mục 2 · Đối chiếu bản dịch… › EN v1 › Mở cạnh bản gốc | Khung Phụ chỉ đọc, hai phần |
-| Không trùng việc | Mục 3 · Vào Cần xử lý hai lần | Lần hai là Mở việc; số không tăng |
+| Không trùng việc | A5 · ô «Cần đối chiếu» › Vào Cần xử lý hai lần | Lần hai là Mở việc; số không tăng |
 | Chỉ đọc | Mục 1–3 · Tình huống «Chỉ đọc» | Nút ghi, sửa mờ; vẫn xem và mở |
 
 #### Còn chờ chốt
@@ -494,5 +477,7 @@ Cần chốt Toàn kho qua nhiều ngữ cảnh và số lần khớp của B5.
 Đã chốt Ghi lần đăng ở mức Cơ bản: thủ công theo Chương, bản đã lưu và đích; một đích mặc định đặt tên ở Truyện. Nhiều đích, edition, lịch đăng, gỡ và đăng lại ở Nâng cao · 09 TD-01, TD-03.
 #### Đã chốt 22/12 theo đề xuất
 Đã chốt Lịch đăng (Nâng cao) thuộc từng đích; mỗi đích gắn một nơi đăng, một ngôn ngữ, một nhánh (mặc định nhánh chính). Nhánh và ngôn ngữ không dùng chung lịch; nhánh không có đích thì không được nhắc. Đích bản dịch có thể «Đi sau đích khác N ngày», tính từ lần đăng thật của bản gốc: bản gốc trễ thì trễ theo, bỏ kỳ thì không nhắc. Lịch tháng gộp mọi đích, mỗi đích một màu, lọc theo đích; đến hạn mà kho trống thì vào Cần xử lý. Giờ theo múi giờ của máy · A1.2 #108.
-Đã chốt Mục tiêu viết (F25): mặc định cả Truyện, «Chương này» là lựa chọn phụ. Tiếng tính theo thời điểm và tài liệu của từng lần gõ: mục tiêu Truyện cộng hết, mục tiêu Chương chỉ cộng phần gõ ở Chương đó; qua nửa đêm phần sau tính ngày mới; ngày theo múi giờ của máy · A1.2 #104.
+Đã chốt Mục tiêu viết thuộc Hành trình viết, một hộp cho hai mức: Cơ bản chỉ có số tiếng mỗi ngày cho cả Truyện; Nâng cao thêm Đo theo, Mỗi, Phạm vi như A27. Không còn «Chương này»: độ dài của Chương là «Độ dài chương dự kiến» ở Cài đặt › Soạn thảo, xem ở Kiểm tra. Không nhắc giờ, không tô đỏ khi chưa đạt. Tiếng tính theo thời điểm và tài liệu của từng lần gõ; qua nửa đêm phần sau tính ngày mới · A1.2 #104, #118.
+Đã chốt Duyệt cách dịch ở Thuật ngữ (A28), một lần. Cho tên vào gói ở Chuẩn bị chương, theo từng người nhận; tên đã duyệt không tự vào gói. Tên lộ sau mốc của gói thì giữ lại. Khi Thuật ngữ ẩn, gói dùng tên trong Wiki; thiếu thì ghi tên gốc kèm «Chưa có tên đích» · A1.2 #118.
+Đã chốt Mâu thuẫn dữ liệu và hồ sơ có thể trùng vào Cần xử lý, không vào Kiểm tra · A1.2 #118.
 Đã chốt Ghi lần đăng: bắt buộc Chương, bản đã lưu, đích (đích mặc định điền sẵn), ngày (mặc định hôm nay); liên kết tùy chọn. Ngày lưu theo UTC kèm múi giờ lúc ghi, hiện theo múi giờ của máy · A1.2 #107.

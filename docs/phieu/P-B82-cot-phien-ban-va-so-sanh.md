@@ -15,9 +15,9 @@
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | Hợp đồng | 35–74 | 631 |
 | 2 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 28–65 | 28–65 | 286 |
-| 3 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | 9 · Bảng tương tác | 259–274 | 295 |
+| 3 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | 9 · Bảng tương tác | 248–263 | 295 |
 | 4 | `docs/thiet-ke/van-ban/A3-Form-thiet-ke-lai.md` | dòng 357–370 | 357–370 | 72 |
-| 5 | `docs/thiet-ke/van-ban/A13-Phien-ban-va-luong-mo.md` | dòng 113–125 | 113–125 | 142 |
+| 5 | `docs/thiet-ke/van-ban/A13-Phien-ban-va-luong-mo.md` | dòng 114–126 | 114–126 | 142 |
 | 6 | `docs/phieu/P-B64-cot-cong-cu-va-bang-ghi-chu.md` | dòng 35–45 | 35–45 | 403 |
 | 7 | `app/src/lib/features/tool-rail/rail.ts` | dòng 1–8 | 1–8 | 54 |
 | 8 | `crates/lilikan-core/src/foundation/n4_versions/main_version.rs` | dòng 44–90 | 44–90 | 181 |
@@ -35,7 +35,7 @@ Tác giả đã tự chọn v1 làm bản chính. Trước khi viết lại cả
 
 ## Thiết kế
 
-`docs/thiet-ke/bang/A24-Lenh-cua-so-phien-ban.dc.html` (mục 2 và mục 6). Mở tệp HTML, tìm theo tên mục để lấy cây khối, kích thước và token; mục lục đọc ở trên chỉ là phần chữ. Số đo và hàng «Đổi» của hộp xem trước chỉ có ở tệp HTML, dòng 270–295 và 407–425 (tính lại 24/12).
+`docs/thiet-ke/bang/A24-Lenh-cua-so-phien-ban.dc.html` (mục 2 và mục 6). Mở tệp HTML, tìm theo tên mục để lấy cây khối, kích thước và token; mục lục đọc ở trên chỉ là phần chữ. Số đo và hàng «Đổi» của hộp xem trước chỉ có ở tệp HTML, dòng 270–295 và 408–426 (tính lại 24/12).
 
 ## Hợp đồng
 

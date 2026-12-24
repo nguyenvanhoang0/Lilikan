@@ -11,10 +11,10 @@ su_kien = ["wiki.profile_changed", "wiki.profile_merged"]
 khi_tat = "contract.provider_off; bên đọc giữ ID, hiện tên đã lưu trong bản ghi của mình nếu có, không gọi lại"
 
 [phuong_thuc.profile_get]
-mo_ta = "Thẻ hồ sơ theo danh sách ID; ID đã gộp tự đi theo chuyển hướng, ID không có trả trong 'missing'"
+mo_ta = "Thẻ hồ sơ theo danh sách ID; ID đã gộp tự đi theo chuyển hướng, ID không có trả trong 'missing'; gender theo mã [m02.attribute].gender_code, đọc như profile_gender (P-M60), P-M71 làm"
 tham_so = { ids = "Id[] (1–500)" }
 ket_qua = "ProfileGetResult"
-nguon = ["wiki_profiles.profile_id", "wiki_profiles.title", "wiki_profiles.summary", "wiki_profile_types.type_code", "wiki_names.name_text", "wiki_names.language_tag", "wiki_names.name_role", "wiki_names.review_code", "wiki_redirects.to_profile_id", "objects.lifecycle"]
+nguon = ["wiki_profiles.profile_id", "wiki_profiles.title", "wiki_profiles.summary", "wiki_profile_types.type_code", "wiki_names.name_text", "wiki_names.language_tag", "wiki_names.name_role", "wiki_names.review_code", "wiki_redirects.to_profile_id", "objects.lifecycle", "wiki_attributes.value", "wiki_attribute_defs.builtin", "wiki_attribute_defs.value_kind", "wiki_attribute_options.builtin_code"]
 
 [phuong_thuc.find_by_name]
 mo_ta = "Tìm hồ sơ theo tên hoặc bí danh đã xác nhận; so khớp bằng bo_dau (không dấu) trong phạm vi; dùng cho gợi ý và liên kết từ khóa"

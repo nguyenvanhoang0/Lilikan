@@ -54,6 +54,22 @@ const selectParagraph = (page, index) => select(page, [index, 0], [index, -1]);
 const selectedText = (page) =>
   page.evaluate(() => globalThis.getSelection().toString());
 
+// Khung của phần tử khi phông đã nạp và hai khung hình liền nhau không xê dịch. Đo sớm hơn thì
+// chuột bấm vào chỗ cũ của đoạn.
+async function settledBox(page, locator) {
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  let previous = "";
+  await expect
+    .poll(async () => {
+      const current = JSON.stringify(await locator.boundingBox());
+      const settled = current === previous;
+      previous = current;
+      return settled;
+    })
+    .toBe(true);
+  return JSON.parse(previous);
+}
+
 async function openCreate(page) {
   await button(bar(page), CREATE).click();
   await expect(dialog(page)).toBeVisible();
@@ -202,11 +218,14 @@ test.describe("scene from text", () => {
     page,
   }) => {
     await open(page, PAGE);
-    const box = await editor(page).locator("p").nth(1).boundingBox();
+    const passage = editor(page).locator("p").nth(1);
+    const box = await settledBox(page, passage);
     await page.mouse.move(box.x + 5, box.y + 12);
     await page.mouse.down();
     await page.mouse.move(box.x + 200, box.y + 12, { steps: 5 });
     await expect.poll(() => selectedText(page)).not.toBe("");
+    // Kéo trượt sang đoạn khác thì báo ở đây, không chờ tới bước thanh nổi.
+    expect(await passage.textContent()).toContain(await selectedText(page));
     await expect(bar(page)).toBeHidden();
     await page.mouse.up();
     await expect(bar(page)).toBeVisible();
