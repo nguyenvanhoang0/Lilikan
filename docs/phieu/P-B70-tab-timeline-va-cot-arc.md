@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) (tab Timeline)
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): Arc là danh sách thành viên, xóa Arc là đưa vào Lưu trữ. Sửa 23/12 (TL) theo mô phỏng #628, chủ dự án đồng ý 10:05. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: cách xếp Arc. Sửa 24/12 (TL) theo mô phỏng #735, chủ dự án đồng ý 14:18: «Sửa Arc» theo danh sách thành viên, một Arc được tô, vị trí của cảnh khi xếp Arc, bấm bản đồ, số dòng HTML.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): Arc là danh sách thành viên, xóa Arc là đưa vào Lưu trữ. Sửa 23/12 (TL) theo mô phỏng #628, chủ dự án đồng ý 10:05. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: cách xếp Arc. Sửa 24/12 (TL) theo mô phỏng #735, chủ dự án đồng ý 14:18: «Sửa Arc» theo danh sách thành viên, một Arc được tô, vị trí của cảnh khi xếp Arc, bấm bản đồ, số dòng HTML. Sửa 24/12 (TL) theo mô phỏng #775, chủ dự án đồng ý 24/12 22:13: mở Timeline độc lập bằng `?timeline=`, Arc nào còn khi lọc Quyển, ô nào bắt buộc khi tạo Arc, giữ loại cảnh khi sửa.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #735 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #775 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
 
-**10 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B70`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**11 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B70`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,12 +17,13 @@
 | 2 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 9–84 | 9–84 | 431 |
 | 3 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | Tình huống chung | 215–246 | 395 |
 | 4 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | 9 · Bảng tương tác | 285–298 | 219 |
-| 5 | `docs/thiet-ke/van-ban/A3-Form-thiet-ke-lai.md` | dòng 313–319 | 313–319 | 66 |
+| 5 | `crates/lilikan-core/src/modules/m04_tl/view.rs` | dòng 54–79 | 54–79 | 107 |
 | 6 | `crates/lilikan-core/src/modules/m04_tl/view.rs` | dòng 25–52 | 25–52 | 126 |
 | 7 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 26–50 | 26–50 | 108 |
 | 8 | `crates/lilikan-core/src/modules/m04_tl/arc.rs` | dòng 12–35 | 12–35 | 77 |
 | 9 | `docs/thiet-ke/bang/A25-Timeline-va-thoi-gian.dc.html` | dòng 520–526 | 520–526 | 134 |
 | 10 | `docs/thiet-ke/bang/A25-Timeline-va-thoi-gian.dc.html` | dòng 552–568 | 552–568 | 526 |
+| 11 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 212–242 | 212–242 | 124 |
 
 ## Mục tiêu
 
@@ -41,14 +42,15 @@ Mở tab Timeline của «Mùa gió chướng», tác giả thấy các Chương
 
 ## Hợp đồng
 
-- **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `timeline` (`tab`). Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `timeline.`.
+- **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `timeline` (`tab`), nhận `?timeline=<id>`: [P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md) mở màn này cho mọi Timeline (`onopentimeline`). Thiếu tham số thì Timeline của Truyện. **Timeline độc lập** chỉ có nhóm Chưa phân bổ, dòng vị trí ghi «Độc lập», ẩn Bản đồ Chương, dropdown Quyển và Từ, Đến; cột Arc ghi «Arc dùng chung cho các Timeline độc lập». ID lạ: «Không tìm thấy Timeline này.» Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `timeline.`.
 - **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu. Hình dữ liệu bám `TimelineView` của lõi (`view.rs`).
 - **Bộ mẫu còn thiếu**, `sample.ts` thêm: «Quyển 1» và các Chương để có tới Chương 14 ở hai Quyển; 500 Chương cho `many`.
 - **Danh sách** theo thứ tự kể của lõi: các Chương giữ thứ tự toàn Truyện, Chương ngoài Quyển đứng đúng chỗ của nó; các Chương liền nhau cùng Quyển chung một tiêu đề Quyển. Cảnh dự kiến của một Quyển nằm sau Chương cuối của Quyển đó. Tiếp theo là Quyển chưa có Chương, cuối cùng là nhóm «Chưa phân bổ». Cảnh dự kiến không nằm trong Chương nào. Số Chương do `sample.ts` tính vì `TimelineView` của lõi chưa trả số; phiếu nối lệnh phải lấy thêm. Tên Chương là chữ, không phải nút. Cảnh dự kiến viền đứt, có chữ «Dự kiến». Bản đồ Chương thu sẵn, bấm mới mở; bấm một ô thì cuộn danh sách tới Chương đó và đưa focus theo; vùng dạng canvas kéo được hai chiều.
 - **Cảnh dự kiến:** thêm, «Sửa cảnh…», «Xóa cảnh…» (vào Lưu trữ, có Hoàn tác) từ ⋯, chuột phải và Shift+F10.
-  - Nút «Cảnh dự kiến» và «Sửa cảnh…» mở cùng một hộp chỉ có **Tên** (bắt buộc) và **Tóm tắt**. Cảnh mới vào cuối nhóm Chưa phân bổ. Bản sao chỉ có hộp chữ giữ chỗ và tự đưa cảnh vào Chương 12: ghi lệch.
-- **Cột Arc** 300 px: phạm vi Cả Truyện hoặc một Quyển, tìm, tạo, sửa, xóa. Arc xếp theo vị trí kể của thành viên đầu tiên, rồi theo tên (thứ tự chữ tiếng Việt); Arc chưa có thành viên, hoặc mọi thành viên đang Lưu trữ, ở cuối. Vị trí của cảnh dự kiến là chỗ cảnh đang hiện trong danh sách: sau Chương cuối của Quyển; Chưa phân bổ thì cuối, vẫn trước Arc trống. Luôn xếp theo cả Truyện, kể cả khi đang lọc một Quyển, để đổi phạm vi không làm danh sách nhảy chỗ. Giao diện tự xếp, vì lõi trả theo ID. Tạo Arc: tên, Từ Chương, Đến Chương; Đến trước Từ (so theo vị trí kể, không theo số Chương, vì có Chương không số) thì báo tại ô «Chương cuối phải ở sau hoặc trùng Chương đầu.», giữ nguyên hai lựa chọn; bản sao tự đổi mà không báo, ghi lệch.
+  - Nút «Cảnh dự kiến» và «Sửa cảnh…» mở cùng một hộp chỉ có **Tên** (bắt buộc) và **Tóm tắt**. Cảnh mới vào cuối nhóm Chưa phân bổ. Sửa Tên, Tóm tắt thì **giữ nguyên loại cảnh**: hàm lưu nhận cả ba trường, vì lõi ghi đè cả ba. Tương tự, sửa tên Arc giữ nguyên màu dù màn không hiện màu. Bản sao chỉ có hộp chữ giữ chỗ và tự đưa cảnh vào Chương 12: ghi lệch.
+- **Cột Arc** 300 px: phạm vi Cả Truyện hoặc một Quyển, tìm, tạo, sửa, xóa. Arc xếp theo vị trí kể của thành viên đầu tiên, rồi theo tên (thứ tự chữ tiếng Việt); Arc chưa có thành viên, hoặc mọi thành viên đang Lưu trữ, ở cuối. Vị trí của cảnh dự kiến là chỗ cảnh đang hiện trong danh sách: sau Chương cuối của Quyển; Chưa phân bổ thì cuối, vẫn trước Arc trống. Luôn xếp theo cả Truyện, kể cả khi đang lọc một Quyển, để đổi phạm vi không làm danh sách nhảy chỗ. Giao diện tự xếp, vì lõi trả theo ID. **Lọc theo một Quyển** thì còn Arc có ít nhất một thành viên đang dùng thuộc Quyển đó (cảnh dự kiến tính theo Quyển của nó), như [P-M49](P-M49-luu-tru-arc.md); tạo Arc không thuộc Quyển đang lọc thì phạm vi về Cả Truyện để thấy Arc mới. Tạo Arc: tên, Từ Chương, Đến Chương; chỉ **Tên** bắt buộc, hai ô kia để trống được, điền một ô thì ô kia lấy theo; Đến trước Từ (so theo vị trí kể, không theo số Chương, vì có Chương không số) thì báo tại ô «Chương cuối phải ở sau hoặc trùng Chương đầu.», giữ nguyên hai lựa chọn; bản sao tự đổi mà không báo, ghi lệch.
 - **Sửa Arc…** là hộp có tên và **danh sách thành viên**, mỗi dòng có nút gỡ, thêm mục «Thêm dãy Chương» với Từ, Đến để trống. Lưu mà không chạm dãy thì thành viên giữ nguyên. Không điền sẵn Từ, Đến: Arc có thể rời rạc hay chỉ gồm cảnh (mẫu «Lá thư cha để lại»), lưu lại cả dãy sẽ kéo Chương chèn giữa vào Arc. Bản sao dùng chung một hộp cho Tạo và Sửa, ghi lệch.
+- **Hàm lưu Arc** nhận tên cùng danh sách thêm và gỡ trong một lần gọi. Lõi có lệnh riêng cho từng thành viên; ghi vào Bàn giao việc báo khi dở giữa chừng.
 - **Tô theo Arc:** mỗi lần tô **một** Arc đang chọn, bằng màu nhấn của chủ đề kèm chữ, không ghi màu của Arc. Tô Chương là thành viên và cảnh đã là thành viên; màn này chưa có lối thêm cảnh vào Arc. Cảnh dự kiến không tự được tô theo Chương.
 - **Arc là danh sách thành viên** (Chương hoặc cảnh), như lõi. «Từ, Đến» chỉ là cách thêm nhanh một dãy: lúc lưu, mọi Chương trong dãy thành thành viên. Chương chèn vào giữa sau đó **không** tự vào Arc. Ví dụ: Arc gồm Chương 12–14, thêm Chương mới sau Chương 12 thì Arc vẫn ba Chương.
 - **Xóa Arc… là đưa vào Lưu trữ**, có Hoàn tác. «Xóa cảnh…», «Xóa Arc…» vẫn hỏi trước như bản sao, hộp chỉ nêu điều màn này biết: «Arc vào Lưu trữ. Chương và cảnh giữ nguyên.» và số Chương thuộc Arc; hai số của mô-đun khác ghi lệch. Phiếu này dùng dữ liệu mẫu; lõi làm ở [P-M49](P-M49-luu-tru-arc.md).
@@ -79,7 +81,10 @@ Mở tab Timeline của «Mùa gió chướng», tác giả thấy các Chương
 - [ ] Xóa Arc: Chương và cảnh giữ nguyên; Hoàn tác trả Arc với đủ thành viên cũ, đúng chỗ theo cách xếp trên.
 - [ ] Chèn Chương vào giữa dãy của Arc: Arc không thêm thành viên.
 - [ ] Sửa tên Arc chỉ có ba cảnh, và Arc có Chương 12, 14: thành viên không đổi. Gỡ một thành viên rồi lưu: chỉ thành viên đó rời Arc.
-- [ ] Arc bắt đầu ở Chương 12, ở Chương 3, chỉ có cảnh Chưa phân bổ, và Arc trống: xếp thành 3, 12, cảnh Chưa phân bổ, trống; lọc theo Quyển 2 thì thứ tự tương đối giữ nguyên.
+- [ ] Arc bắt đầu ở Chương 12, 3, 13, Arc gồm một cảnh dự kiến của Quyển 2, Arc chỉ có cảnh Chưa phân bổ, và Arc trống: xếp thành 3, 12, 13, cảnh Quyển 2, cảnh Chưa phân bổ, trống; lọc theo Quyển 2 còn đúng 12, 13, cảnh Quyển 2, theo thứ tự đó.
+- [ ] Đang lọc Quyển 2, tạo Arc trống: phạm vi về Cả Truyện, Arc mới trong tầm nhìn.
+- [ ] Sửa tên cảnh có loại: loại còn nguyên.
+- [ ] Từ danh sách Timeline mở «Lịch sử vùng sông nước»: đúng Timeline đó, không có Bản đồ Chương; ID lạ: câu không tìm thấy.
 - [ ] Truyện chưa có Chương vẫn thêm được cảnh dự kiến.
 - [ ] Đến Chương 11, Từ Chương 12: báo tại ô, không lưu, hai ô giữ nguyên.
 - [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
@@ -91,6 +96,6 @@ Mở tab Timeline của «Mùa gió chướng», tác giả thấy các Chương
 
 ## Không làm
 
-Tạo cảnh từ vùng chọn, cột Timeline ([P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md)); lịch và giờ; Wiki × Timeline; Arc chồng nhiều tầng trên bản đồ; hộp Chi tiết Cảnh đầy đủ (A3 F15); dời cảnh giữa các nhóm. Nối lệnh thật (P-B48, dự kiến, phiếu nối lệnh Timeline).
+Tạo cảnh từ vùng chọn, cột Timeline ([P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md)); lịch và giờ; Wiki × Timeline; Arc chồng nhiều tầng trên bản đồ; hộp Chi tiết Cảnh đầy đủ (A3 F15); dời cảnh giữa các nhóm. Nối lệnh thật (phiếu nối sau [P-B48](P-B48-noi-timeline-canh.md), dự kiến).
 
 ## Bàn giao
