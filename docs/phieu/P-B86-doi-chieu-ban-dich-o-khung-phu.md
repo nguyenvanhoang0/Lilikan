@@ -78,6 +78,6 @@
 
 ## Không làm
 
-«Chuyển quyền sửa», «Xem thay đổi nguồn từ v1.4» của M07, «Chọn cảnh tương ứng…», các hàng về xuất và tình huống Kho khóa của A26 (ghi Chỗ lệch bản sao); thuật ngữ và gói ngữ cảnh; ánh xạ cảnh; dịch tự động; ngôn ngữ viết phải sang trái. Nối lệnh thật (P-B50, dự kiến).
+«Chuyển quyền sửa», «Xem thay đổi nguồn từ v1.4» của M07, «Chọn cảnh tương ứng…», các hàng về xuất và tình huống Kho khóa của A26 (ghi Chỗ lệch bản sao); thuật ngữ và gói ngữ cảnh; ánh xạ cảnh; dịch tự động; ngôn ngữ viết phải sang trái. Nối lệnh thật (P-B50, dự kiến: nối lệnh Đối chiếu bản dịch và màn Chuẩn bị chương sau P-T21).
 
 ## Bàn giao

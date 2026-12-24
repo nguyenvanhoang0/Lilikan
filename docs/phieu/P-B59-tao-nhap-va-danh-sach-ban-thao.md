@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện, trang Truyện, trang Quyển, Studio; [P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md).
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25 theo mục 🔴 BS-02, UX-12 của PR #532 (rà soát app 21/12 20:44, #521). Sửa 22/12 (TL) theo mô phỏng #591, chốt trên PR đó 20:25: ngôn ngữ do lõi điền (P-A59), cỡ trang bản thảo, hàng tab Thư viện, kho trống, chỗ đặt danh sách, kho chỉ đọc; bỏ P-B57 khỏi Cần có trước.
 
-- **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #591 đã duyệt 22/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #591 đã duyệt 22/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A59](P-A59-ngon-ngu-va-quyen-cua-ban-thao.md) đã gộp 23/12 #622; [P-A51](P-A51-danh-sach-ban-thao-va-tao-chuong.md) đã gộp 22/12 #582); **Mở khóa** [P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md)
 
 ## Mục lục đọc
@@ -62,7 +62,7 @@ MHT-03 (gồm `vault.read_only`), MHT-06, MHT-12.
 - [x] 25 bản thảo: hiện 10, «Hiện thêm» ra 20 rồi 25.
 - [x] Từ trang Truyện, trang Quyển mở bản thảo: nút quay lại về đúng trang đó.
 - [x] Ca B03-3 cũ của màn kho trống sửa theo tiêu đề mới.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #672, duyệt vòng 2 Đạt, CI xanh, gộp `56b7a08` 24/12)
 - [ ] **Người kiểm:** xem trên Windows; Ctrl+N không mở cửa sổ mới của WebView2.
 
 ## Không làm

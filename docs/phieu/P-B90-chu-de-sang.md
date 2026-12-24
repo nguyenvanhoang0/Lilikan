@@ -20,7 +20,7 @@
 | 5 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | 8 · Chủ đề | 95–108 | 232 |
 | 6 | `app/tests/rail-theme.spec.js` | dòng 1–75 | 1–75 | 288 |
 | 7 | `app/tests/scrollbar.spec.js` | dòng 253–277 | 253–277 | 138 |
-| 8 | `app/tests/rename.spec.js` | dòng 614–623 | 614–623 | 46 |
+| 8 | `app/tests/rename.spec.js` | dòng 618–627 | 618–627 | 46 |
 | 9 | `app/tests/catalog.spec.js` | dòng 48–52 | 48–52 | 59 |
 | 10 | `app/src/lib/ui/catalog/CatalogPage.svelte` | dòng 18–27 | 18–27 | 41 |
 

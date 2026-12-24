@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) (tab Wiki)
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 theo mô phỏng [#614](https://github.com/nguyenvanhoang0/Lilikan/pull/614) và báo cáo định kì 23/12 01:30 (chủ dự án đồng ý 08:51).
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #614 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #614 đã duyệt 23/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
@@ -80,7 +80,7 @@ Mở `#/p/wiki-new` là có ngay trang trống với ô tên. Gõ «Ông Sáu»:
 - [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
 - [x] Ảnh chụp chủ đề Theo hệ thống ở chế độ sáng (`sys`) và Tối (`dark`) đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
 - [x] Mở với `section=status` ở hồ sơ chưa có Tình trạng: có mục đó và con trỏ nằm trong mục; mở lần nữa không thêm mục thứ hai; `section=khong_co` thì trang không đổi.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #636, duyệt vòng 2 Đạt, CI xanh, gộp `65b0f3b` 24/12)
 - [ ] **Người kiểm:** xem hình trên Windows.
 
 ## Không làm
