@@ -92,7 +92,8 @@ fn assert_empty(vault: &Vault, scope: Uuid) {
 fn strip(vault: &Vault) {
     sql(
         vault,
-        "DELETE FROM wiki_section_catalog; DELETE FROM wiki_attribute_defs;",
+        "DELETE FROM wiki_section_catalog; DELETE FROM wiki_attribute_options;
+         DELETE FROM wiki_attribute_defs;",
     );
 }
 
