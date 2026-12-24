@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. L3 §8 có Sáng là một chủ đề riêng, mã chỉ có `sys`. Chủ dự án đồng ý mở phiếu 23/12 09:08. Sửa 23/12 (TL) theo mô phỏng #688, chủ dự án đồng ý 22:07: ca thử chạy khi máy tối, một khóa chữ, tệp sinh, các ca đếm cứng số chủ đề.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #688 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ; **Mở khóa** [P-B77](P-B77-cai-dat-giao-dien-phim-tat-tro-giup.md)
+- **Cần có trước** — ; **Mở khóa** [P-B77](P-B77-cai-dat-giao-dien-phim-tat-tro-giup.md), [P-B92](P-B92-thay-logo-va-nut-thu-vien.md)
 
 ## Mục lục đọc
 
@@ -16,11 +16,11 @@
 | 1 | `app/src/lib/ui/token/tokens.css` | dòng 79–110 | 79–110 | 112 |
 | 2 | `app/src/lib/ui/token/tokens.css` | dòng 225–257 | 225–257 | 116 |
 | 3 | `app/src/lib/ui/token/appearance.ts` | dòng 1–24 | 1–24 | 129 |
-| 4 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 256–256 | 256–256 | 24 |
+| 4 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 257–257 | 257–257 | 24 |
 | 5 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | 8 · Chủ đề | 95–108 | 232 |
 | 6 | `app/tests/rail-theme.spec.js` | dòng 1–75 | 1–75 | 288 |
 | 7 | `app/tests/scrollbar.spec.js` | dòng 253–277 | 253–277 | 138 |
-| 8 | `app/tests/rename.spec.js` | dòng 614–623 | 614–623 | 46 |
+| 8 | `app/tests/rename.spec.js` | dòng 618–627 | 618–627 | 46 |
 | 9 | `app/tests/catalog.spec.js` | dòng 48–52 | 48–52 | 59 |
 | 10 | `app/src/lib/ui/catalog/CatalogPage.svelte` | dòng 18–27 | 18–27 | 41 |
 

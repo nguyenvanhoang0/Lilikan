@@ -155,7 +155,11 @@ test("B57-1 the Studio renames a draft through the document", async ({
   await nameButton(page).click();
   await page.keyboard.press("Delete");
   await page.keyboard.press("Enter");
-  await expect(heading(page)).toHaveText("Bản thảo chưa đặt tên");
+  // Tên trống thì chữ đầu của bài đứng thay tên (P-B59).
+  const [first] = DRAFT.content.content;
+  await expect(heading(page)).toHaveText(
+    first.content.map((node) => node.text).join(""),
+  );
 });
 
 for (const [place, url, title] of [

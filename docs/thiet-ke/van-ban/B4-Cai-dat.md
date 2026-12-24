@@ -6,8 +6,8 @@ B4 · Cài đặt › Dữ liệu · gộp A20 (P-T05) ngày 14/12/2026
 Khung trên là trang Cài đặt chạy thử: đổi chủ đề và trạng thái sao lưu ở bên phải, bật tắt công tắc nhật ký. Các màn trong luồng, bảng lỗi và bảng đối chiếu dữ liệu ở dưới. Điều khiển theo A1.1 §4; không dùng hộp chọn hay ô đánh dấu mặc định của trình duyệt.
 Chủ đề
 Trạng thái sao lưu
-LCài đặt · Dữ liệu · Kho và sao lưu — Lilikan
-L
+(logo)Cài đặt · Dữ liệu · Kho và sao lưu — Lilikan
+(logo)
 ## Cài đặt
 Tìm trong Cài đặt
 Giao diệnChủ đề, ngôn ngữ, thanh
@@ -125,7 +125,7 @@ Sao lưu toàn Thư viện
 ### Màn 4c: nối lại thư mục kho
 Ngoài Cài đặt · màn Chưa mở kho, mở rộng A19
 Giữ chữ và nút đã có; thêm “Chỉ chỗ mới…” và “Dựng lại bộ tệp từ bản làm việc”.
-LLilikan
+(logo)Lilikan
 !
 ##### Không thấy thư mục kho
 D:\Viết\Kho Lilikan không còn ở chỗ cũ: có thể đã đổi tên, dời đi, hoặc ổ đĩa chưa cắm.
@@ -135,7 +135,7 @@ Chỉ chỗ mới…
 Dựng lại bộ tệp từ bản làm việc…
 Mở thư mục cha
 4c · Đã mở được bản làm việc. “Chỉ chỗ mới…” là nút chính và nhận focus đầu (như A19).
-LLilikan
+(logo)Lilikan
 !
 ##### Không thấy thư mục kho
 D:\Viết\Kho Lilikan không còn ở chỗ cũ: có thể đã đổi tên, dời đi, hoặc ổ đĩa chưa cắm.

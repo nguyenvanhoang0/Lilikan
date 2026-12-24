@@ -89,6 +89,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A59](P-A59-ngon-ngu-va-quyen-cua-ban-thao.md) | Bản thảo mới lấy ngôn ngữ của chỗ chứa, phiên viết theo thiết lập của Quyển (lõi) | A | Đợt 3 (3e) | S | Thường | — | P-A30, P-A51 |
 | [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) | Lưu trữ, khôi phục Chương và Quyển, báo mô-đun khi mạch kể đổi | A | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N2) | P-A03 |
 | [P-A61](P-A61-viet-tiep-mo-ban-dang-viet.md) | Viết tiếp mở lại đúng bản và đoạn đang viết | A | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N6, N10) | P-A08, P-A09 |
+| [P-A62](P-A62-so-truoc-nhap-biet-doc-giu-ban-may.md) | Nhập gói: lúc so trước khi ghi biết Doc nào giữ bản máy | A | Đợt 3 (3e) | S | Cơ chế | Cơ chế (N1) | P-M35 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
@@ -171,9 +172,11 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md) | Đối chiếu bản dịch ở khung Phụ | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B62 |
 | [P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md) | Đăng ký nguồn tìm của Ý tưởng và Wiki vào chỉ mục của app | B | Đợt 3 (7A) | S | Thường | — | P-B54, P-C11, P-M16, P-M18 |
 | [P-B88](P-B88-lenh-xac-nhan-moc-tien-do.md) | Lệnh Tauri xác nhận và thu hồi mốc Xong nháp, Đã biên tập | B | Đợt 3 (7E) | S | Thường | — | P-A31 |
-| [P-B89](P-B89-ca-thay-cua-so-va-duoi-thoat-tauri-windows.md) | Tauri Windows: hết đỏ chập chờn ở lúc thay cửa sổ (b34) và đuôi thoát (b33) | B | Đợt 3 (dọn CI) | M | Thường | Cơ chế | P-B52 |
+| [P-B89](P-B89-ca-thay-cua-so-va-duoi-thoat-tauri-windows.md) | Tauri Windows: hết đỏ chập chờn ở lúc thay cửa sổ (b34) và đuôi thoát (b33) | B | Đợt 3 (dọn CI) | M | Cơ chế | Cơ chế (N0) | P-B52 |
 | [P-B90](P-B90-chu-de-sang.md) | Chủ đề Sáng là lựa chọn riêng | B | Đợt 3 (3f) | S | Thường | UI/UX | — |
 | [P-B91](P-B91-muc-mac-dinh-cua-wiki.md) | Mọi Truyện trong app có đủ trường và mục mặc định của Wiki | B | Đợt 3 (7B) | S | Thường | — | P-M02, P-B42 |
+| [P-B92](P-B92-thay-logo-va-nut-thu-vien.md) | Logo chính thức thay chữ L, logo là nút Thư viện | B | Đợt 3 (3f) | S | Thường | UI/UX | P-B90 |
+| [P-B93](P-B93-cong-bo-loi-trang-nguyen-tu.md) | Bộ thử Tauri: công bố lỗi trang một lần, đủ nội dung (b37) | B | Đợt 3 (dọn CI) | S | Thường | — | — |
 | [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | S | — | — | — |
 | [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | M | — | — | P-A02 |
 | [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | — | — | P-A01 |
@@ -203,6 +206,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-D05](P-D05-bo-chuoi-unicode-mau.md) | Bộ chuỗi Unicode mẫu dùng chung cho bộ thử | D | Đợt 2 | S | Thường | — | P-T03 |
 | [P-D06](P-D06-du-lieu-mau-dot-3.md) | Bộ dữ liệu mẫu đợt 3 cho vỏ giao diện và bộ thử | D | Đợt 3 (3a) | S | Thường | — | — |
 | [P-D07](P-D07-du-lieu-mau-dot-4.md) | Bộ dữ liệu mẫu đợt 4 cho vỏ giao diện và bộ thử | D | Đợt 4 (4-D) | S | Thường | — | P-M41, P-M42, P-M43, P-M46 |
+| [P-D08](P-D08-du-lieu-mau-the-gioi-dot-4.md) | Dữ liệu mẫu đợt 4: nơi chốn, cấp bậc, kỹ năng và giới tính | D | Đợt 4 (4-D) | S | Thường | — | P-D07, P-M53, P-M54, P-M55, P-M60 |
 | [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md) | Wiki: từ điển trường trong cơ sở dữ liệu, mục con của hồ sơ, giá trị trỏ hồ sơ khác | D | Đợt 3 (7B) | M | Đầu nhóm | Cơ chế (N10, N8) | P-T04 |
 | [P-M03](P-M03-ho-17-khac-cho-loai-quan-he.md) | Quan hệ: họ 17 «Khác» cho loại quan hệ tự đặt | D | Đợt 3 (7B) | S | Cơ chế | Cơ chế (N8) | P-T04 |
 | [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md) | Wiki: gộp hồ sơ chuyển đích `ref`, xóa vĩnh viễn để dấu và việc cần xử lý | D | Đợt 3 (7B) | M | Cơ chế | Cơ chế (N10) | P-M02 |
@@ -241,7 +245,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M46](P-M46-lich-hu-cau-co-ban.md) | Lịch hư cấu: lịch từ mẫu, chỉnh con số và quy đổi vị trí ↔ phút thế giới | D | Đợt 4 (8B) | M | Đầu nhóm | Cơ chế (N5) | — |
 | [P-M47](P-M47-trang-thai-theo-moc.md) | Dữ kiện theo mốc: ghi và tra trạng thái của hồ sơ theo Chương và cảnh | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N5) | P-M43, P-M22, P-M19 |
 | [P-M48](P-M48-codec-wiki-ho-so-khong-nhan.md) | Codec Wiki: sao lưu và phục hồi hồ sơ không có nhãn loại | D | Đợt 3 (7B) | S | Cơ chế | Cơ chế (N1) | P-M34, P-M18 |
-| [P-M49](P-M49-luu-tru-arc.md) | Lưu trữ và khôi phục Arc, đọc Arc theo Quyển | D | Đợt 3 (7C) | S | Thường | Schema | P-M35, P-M20 |
+| [P-M49](P-M49-luu-tru-arc.md) | Lưu trữ và khôi phục Arc, đọc Arc theo Quyển | D | Đợt 3 (7C) | M | Thường | — | P-M35, P-M20 |
 | [P-M50](P-M50-ky-xong-nhap-theo-lan-dau.md) | Mục tiêu theo Chương: xác nhận lại không dời Chương sang kỳ khác | D | Đợt 3 (7E) | S | Thường | — | P-M29 |
 | [P-M51](P-M51-doc-moc-cua-ban-thao-da-doi.md) | Đăng và đối chiếu bản dịch dùng được mốc viết trước khi dời bản thảo | D | Đợt 3 (7F) | S | Cơ chế | Cơ chế (N1, N10) | P-A52 |
 | [P-M52](P-M52-go-quan-he-va-loai-quan-he.md) | Gỡ quan hệ và xóa loại quan hệ, có xem trước và khôi phục | D | Đợt 4 (8A) | M | Thường | Schema | P-M42 |
@@ -255,13 +259,14 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M60](P-M60-gioi-tinh-cua-nhan-vat.md) | Trường Giới tính có sẵn, để trống được, cho hồ sơ Wiki | D | Đợt 4 (8A) | S | Thường | Schema | P-M02 |
 | [P-M61](P-M61-khoi-phuc-noi-dung-da-go.md) | Ý tưởng: khôi phục nơi dùng đã gỡ | D | Đợt 3 (3f) | S | Thường | — | P-M17 |
 | [P-M62](P-M62-thu-hoi-moc-khong-dich.md) | Thu hồi được nhãn đăng không đích sau khi bật lại Đăng kỳ | D | Đợt 3 (7F) | S | Thường | — | P-B88 |
+| [P-M63](P-M63-giu-ban-ghi-da-go.md) | Bản ghi theo mốc đã gỡ vẫn ở Lịch sử và lấy lại được | D | Đợt 4 (9) | S | Thường | Schema | P-M58, P-M47 |
 | [P-T01](P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md) | PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2 | TL | Đợt 2 | M | TL | — | — |
 | [P-T02](P-T02-bat-bien-ca-n1-va-n4.md) | Bất biến, bảng ca và dòng MHT cho N1 (nhiều bản sao dữ liệu) và N4 (hệ tệp Windows) | TL | Đợt 2 | M | TL | — | — |
 | [P-T03](P-T03-bat-bien-ca-n3-unicode-viet.md) | Bất biến, bảng ca và dòng MHT cho N3 (văn bản Unicode và tiếng Việt) | TL | Đợt 2 | M | TL | — | — |
 | [P-T04](P-T04-thao-luan-du-lieu-wiki-linh-hoat.md) | Thảo luận: dữ liệu Wiki linh hoạt (trường, ba cách nối, gói thư viện) | TL | Đợt 3 (chuẩn bị) | M | TL | — | — |
 | [P-T05](P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md) | Thiết kế trên canvas: sao lưu, phục hồi, nhập gói và xuất | TL | Đợt 2 (2b) | S | TL | UI/UX (thiết kế trên canvas) | — |
 | [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) | Thiết kế trên canvas: Tìm toàn kho | TL | Đợt 2 (2c) | S | TL | UI/UX (thiết kế trên canvas) | P-C12 |
-| [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md) | Thiết kế trên canvas: Tìm kiếm mức Chuyên sâu | TL | Đợt 4 | M | TL | UI/UX (thiết kế trên canvas) | P-T06, P-M19, P-M22 |
+| [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md) | Thiết kế trên canvas: Tìm kiếm mức Chuyên sâu | TL | Đợt 4 | M | TL | UI/UX (thiết kế trên canvas) | P-T06, P-M19, P-M22, P-M56, P-M59 |
 | [P-T08](P-T08-thiet-ke-chot-muc-mac-dinh-a0.md) | Thiết kế trên canvas: Chốt mức mặc định của bản mẫu A0 | TL | Thiết kế F5 (Lô 0) | S | TL | UI/UX (thiết kế trên canvas) | — |
 | [P-T09](P-T09-thiet-ke-xoa-luu-tru-khoi-phuc.md) | Thiết kế trên canvas: Xóa, Lưu trữ và Khôi phục cho mọi loại | TL | Thiết kế F5 (Lô 1) | S | TL | UI/UX (thiết kế trên canvas) | P-T08 |
 | [P-T10](P-T10-thiet-ke-hop-chon-dich-xem-truoc.md) | Thiết kế trên canvas: Hộp chọn đích, xem trước và xác nhận | TL | Thiết kế F5 (Lô 2) | M | TL | UI/UX (thiết kế trên canvas) | P-T08 |

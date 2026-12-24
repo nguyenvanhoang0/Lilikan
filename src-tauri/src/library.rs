@@ -5,10 +5,10 @@ use lilikan_core::{
     foundation::n2_library::{
         self, LibChapterCreateReq, LibChapterCreateRes, LibChapterListReq, LibChapterListRes,
         LibChapterMoveReq, LibChapterMoveRes, LibChapterUpdateReq, LibChapterUpdateRes,
-        LibDocPlaceGetReq, LibDocPlaceGetRes, LibShelfListReq, LibShelfListRes, LibStoryCreateReq,
-        LibStoryCreateRes, LibStoryGetReq, LibStoryGetRes, LibStoryUpdateReq, LibStoryUpdateRes,
-        LibVolumeCreateReq, LibVolumeCreateRes, LibVolumeDeleteReq, LibVolumeDeleteRes,
-        LibVolumeUpdateReq, LibVolumeUpdateRes,
+        LibDocPlaceGetReq, LibDocPlaceGetRes, LibDraftListReq, LibDraftListRes, LibShelfListReq,
+        LibShelfListRes, LibStoryCreateReq, LibStoryCreateRes, LibStoryGetReq, LibStoryGetRes,
+        LibStoryUpdateReq, LibStoryUpdateRes, LibVolumeCreateReq, LibVolumeCreateRes,
+        LibVolumeDeleteReq, LibVolumeDeleteRes, LibVolumeUpdateReq, LibVolumeUpdateRes,
     },
     modules::{m01_idea::IdeaVolumeLifecycle, m04_tl::TimelineVolumeLifecycle},
 };
@@ -115,6 +115,14 @@ pub(crate) fn lib_doc_place_get(
     req: LibDocPlaceGetReq,
 ) -> Result<LibDocPlaceGetRes, AppError> {
     n2_library::lib_doc_place_get(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn lib_draft_list(
+    state: State<'_, AppState>,
+    req: LibDraftListReq,
+) -> Result<LibDraftListRes, AppError> {
+    n2_library::lib_draft_list(&state.session()?.vault, req)
 }
 
 #[cfg(test)]
