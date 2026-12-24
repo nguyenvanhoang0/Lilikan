@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** cây gia đình và xưng hô tự tính (phần còn lại của 8A-3), giao diện Wiki (P-B47, dự kiến).
 - **Bản sửa của** Không có. Xưng hô ở A18 cần giới tính để phân biệt chú với cô, mà Wiki chưa có chỗ ghi; chủ dự án đồng ý 23/12 09:24. Sửa 23/12 (TL) theo mô phỏng #697, chủ dự án đồng ý 22:07: so sau khi nhập theo mã, trường `gender` của tác giả, hai giá trị, bộ thử phải sửa. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: bỏ hàng mục lục trùng, chỉ sang định nghĩa «thiếu» của P-B91.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** S · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #697 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** S · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #697 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** — ([P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md) đã gộp); **Mở khóa** phiếu cây gia đình và xưng hô (chưa viết)
 
 ## Mục lục đọc
@@ -78,7 +78,7 @@ MHT-02, MHT-05, MHT-13. Ngoài miền: giới tính đổi theo mốc; bản app
 
 - [x] Ca đỏ theo Bảng ca
 - [x] Migration, danh mục, hàm đọc
-- [ ] Gói, sao chép, Bàn giao
+- [x] Gói, sao chép, Bàn giao
 
 ## Nghiệm thu
 
@@ -90,3 +90,10 @@ MHT-02, MHT-05, MHT-13. Ngoài miền: giới tính đổi theo mốc; bản app
 Đưa giới tính vào `wiki.v1` và tính xưng hô (phiếu sau); giao diện; gợi ý giới tính từ bản văn.
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 11/11 mục phiếu**, Rust 1/1. Đọc thêm Hợp đồng P-B91 để xác định trường thiếu, SO_HUU và các dòng danh mục để đối chiếu làn và mã, bình luận #697 để kiểm quyết định, mẫu PR để bàn giao. Xem thêm catalog.rs, definition.rs, lifecycle.rs để dùng lại bộ đọc danh mục, kiểm đổi kiểu và chuyển hướng, copy/fields.rs và package/load/fields.rs để xác định trường đích, các đoạn tạo kho và hồ sơ trong bộ thử M2 để chạy đúng đường thật.
+- **Đã xong** 13 ca. Migration 0003 giữ lựa chọn cũ không mã. Khởi tạo bù mặc định, đọc theo mã qua chuyển hướng gộp. Gói v1 và sao chép giữ mã, tôn trọng trường tự tạo.
+- **Kiểm** 11 ca đỏ trên mã cũ, 4 và 7 là hồi quy xanh. Sau khi có mặc định, tái hiện riêng lỗi phục hồi, nhập và sao chép trước khi sửa các đường này. Đủ lệnh Rust, Python và pnpm đạt cục bộ (2.107 ca Rust đạt, 4 bỏ qua). Dùng môi trường có sẵn vì setup thiếu sudo. Tự kiểm đã đọc các quyết định trên phiếu và PR, sửa tại nơi lưu, khớp và so mã, chưa thấy thiếu hành vi đã chốt trong phạm vi.
+- **Còn mở** xem CI trên PR #728. P-B91 nối khởi tạo khi mở kho, tạo Truyện và nhập gói. Chưa đưa vào wiki.v1, giao diện hay xưng hô.
+- **Tiêu hao** hạn mức 5 giờ không hiển thị trước → sau, 1 phiên, không có số đo chính xác ngữ cảnh đỉnh.
+- **Câu hỏi cho chủ dự án** Nếu cùng hồ sơ vừa có mã mặc định vừa có lựa chọn tự thêm, có giữ cách đọc là chưa biết như hiện tại không?
