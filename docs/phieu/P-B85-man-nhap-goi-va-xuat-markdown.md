@@ -105,6 +105,6 @@ Nhập .docx, .md, .txt; phục hồi toàn Thư viện (P-B26); màn 4c nối l
 
 **Câu hỏi cho TL**
 
-1. Câu cho gói có phần chưa hiểu: bản sao chỉ mô tả, chưa có chữ. Đã viết «Lilikan chưa hiểu phần {parts} nên giữ nguyên phần đó trong gói. Các phần còn lại được nhập.» Dùng câu này không?
-2. Thẻ nhập xong chưa có hình. Đã ghi «Xong · {count} mục», đếm mục mới cùng mục nhận từ gói và tạo bản sao; «Đóng» thì rời màn. Đúng ý không?
-3. `Dialog` chung: mở lại hộp trong khoảng 5 ms sau Esc thì hộp mới bị đóng theo sự kiện `close` đến trễ. Người dùng khó gặp, chỉ thấy ở bộ thử, chưa sửa vì ngoài phạm vi. Có cần phiếu không? TL trả lời 24/12: lỗi ở `Dialog.svelte`, không thuộc PR này.
+1. Câu cho gói có phần chưa hiểu: bản sao chỉ mô tả, chưa có chữ. Đã viết «Lilikan chưa hiểu phần {parts} nên giữ nguyên phần đó trong gói. Các phần còn lại được nhập.» Dùng câu này không? **TL trả lời 24/12 (chủ dự án đồng ý 13:50):** dùng câu này.
+2. Thẻ nhập xong chưa có hình. Đã ghi «Xong · {count} mục», đếm mục mới cùng mục nhận từ gói và tạo bản sao; «Đóng» thì rời màn. Đúng ý không? **TL trả lời 24/12 (chủ dự án đồng ý 13:50):** đúng, giữ cách đếm và cách đóng này.
+3. `Dialog` chung: mở lại hộp trong khoảng 5 ms sau Esc thì hộp mới bị đóng theo sự kiện `close` đến trễ. Người dùng khó gặp, chỉ thấy ở bộ thử, chưa sửa vì ngoài phạm vi. Có cần phiếu không? TL trả lời 24/12: lỗi ở `Dialog.svelte`, không thuộc PR này; đã sửa ở #737.

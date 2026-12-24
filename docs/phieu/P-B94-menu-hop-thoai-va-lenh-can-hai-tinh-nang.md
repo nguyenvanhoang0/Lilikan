@@ -1,0 +1,74 @@
+# P-B94 · Menu mờ hết vẫn đóng được bằng Esc, hộp thoại không kéo focus
+
+- **Tạo lúc** 2026-12-24 14:00 (UTC+07:00)
+- **Ảnh hưởng đến** mọi màn dùng `MenuButton`, `ContextMenu`, `Dialog` chung; Bảng lệnh ([P-B83](P-B83-bang-lenh-va-mo-nhanh.md)); sổ đăng ký màn ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md)).
+- **Bản sửa của** Không có. Gom hai câu hỏi ở Bàn giao của [P-B73](P-B73-trang-tien-do-va-ghi-lan-dang.md) và câu 1, 3 của P-B83. Chủ dự án đồng ý 24/12 13:50. TL đã chạy lại hai lỗi đầu trên `main` `24d3af7` và thử hướng sửa ở Hợp đồng.
+
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — (#679 cũng sửa `Dialog.svelte`, bên gộp sau lấy `main`); **Mở khóa** —
+
+## Mục lục đọc
+
+**10 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B94`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `app/src/lib/ui/overlay/MenuList.svelte` | dòng 24–90 | 24–90 | 241 |
+| 2 | `app/src/lib/ui/overlay/keyboard.ts` | dòng 24–59 | 24–59 | 244 |
+| 3 | `app/src/lib/ui/overlay/Dialog.svelte` | dòng 36–73 | 36–73 | 144 |
+| 4 | `app/tests/overlay.spec.js` | dòng 166–232 | 166–232 | 263 |
+| 5 | `app/tests/overlay.spec.js` | dòng 376–403 | 376–403 | 135 |
+| 6 | `app/src/lib/shell/registry.ts` | dòng 16–28 | 16–28 | 74 |
+| 7 | `app/src/lib/features/command-palette/commands.ts` | dòng 1–37 | 1–37 | 179 |
+| 8 | `app/src/lib/features/command-palette/commands.ts` | dòng 104–141 | 104–141 | 134 |
+| 9 | `app/src/lib/features/command-palette/CommandPaletteSample.svelte` | dòng 27–52 | 27–52 | 127 |
+| 10 | `app/src/lib/features/command-palette/palette.test.js` | dòng 174–188 | 174–188 | 42 |
+
+## Mục tiêu
+
+Kho chỉ đọc, mở ⋯ của một Chương ở trang Tiến độ bằng Enter: thấy hai lệnh mờ, nghe được tên từng lệnh, Esc thì menu đóng và focus về nút ⋯. Đóng một hộp thoại rồi sang ngay ô khác: con trỏ ở lại ô đó. Tắt Wiki hoặc tắt Timeline thì Bảng lệnh không còn «Wiki × Timeline».
+
+## Nguyên nhân
+
+- **Menu:** `MenuList` chỉ đưa focus vào mục làm được. Mọi mục đều mờ thì không mục nào nhận focus, focus ở lại nút, mà Esc và Tab chỉ được xử lý ở từng mục. Chạy lại: `#/p/progress?state=read_only`, Enter ở ⋯ rồi Esc, menu vẫn mở.
+- **Hộp thoại:** `<dialog>` gốc đã tự trả focus về nơi mở ngay trong `close()`. `Dialog` trả thêm một lần ở sự kiện `close`, tới sau đó, nên kéo focus khỏi nơi nó vừa sang.
+
+## Phạm vi sửa
+
+`app/src/lib/ui/overlay/MenuList.svelte`, `app/src/lib/ui/overlay/Dialog.svelte`; `app/src/lib/shell/registry.ts` (một trường); `app/src/lib/features/command-palette/`; `register.sample.ts` của `wiki-browse` và `wiki-usage` (một dòng mỗi tệp); `app/tests/overlay.spec.js`, `app/tests/command-palette.spec.js`. Không thêm khóa chữ.
+
+## Hợp đồng
+
+- **Menu mờ hết:** khi **mọi** mục đều mờ, coi như không bỏ qua mục nào: mở là focus mục đầu (↑ thì mục cuối), ↑ ↓ Home End và chữ cái đầu đi qua các mục mờ, Esc và Tab đóng như thường. Enter, Space, bấm chuột vẫn không làm gì. Còn ít nhất một mục làm được thì giữ y như nay: bỏ qua mục mờ.
+- **Hộp thoại:** ở sự kiện `close`, chỉ trả focus về nơi mở khi chưa phần tử nào khác nhận focus, tức focus đang ở `body` hoặc còn trong hộp. Giữ hai điều đã có: hộp vừa mở lại thì bỏ qua `close` trễ (#737); nơi mở đã rời trang thì không trả.
+- **Lệnh cần nhiều tính năng:** một lệnh ghi được nhiều mã `[feature]`; tắt một mã bất kỳ thì lệnh không hiện. «Wiki × Timeline» cần `wiki.prof` và `tl.lin`. Các lệnh khác giữ nguyên mã.
+- **Màn cần tham số:** `FeatureView` có thêm trường tùy chọn `needsParams`, nghĩa là mở không kèm tham số thì màn không có gì để hiện. `wiki-profile`, `wiki-usage` đặt `true`. Bảng lệnh loại màn theo trường này, bỏ danh sách `NEEDS_PARAMS`.
+
+## Miền hỗ trợ
+
+Trong miền: chuột và bàn phím; menu nút và menu ngữ cảnh; hộp thoại mở từ nút, từ menu, từ hộp khác. Ngoài miền: menu không có mục nào (nơi gọi không vẽ nút), các mục đổi từ làm được sang mờ trong lúc menu đang mở.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Nghiệm thu
+- [ ] Menu, hộp thoại
+- [ ] Lệnh nhiều tính năng, màn cần tham số
+- [ ] Bàn giao
+
+## Nghiệm thu
+
+- [ ] Menu mọi mục đều mờ, mở bằng Enter: focus ở mục đầu; mở bằng ↑: mục cuối; ↓ và Home đi được; Enter không gọi `onselect` và menu vẫn mở; Esc đóng, focus về nút. Ca đỏ trên mã cũ ở bước Esc.
+- [ ] Cùng menu đó: Tab đóng menu.
+- [ ] Menu ngữ cảnh mọi mục đều mờ: Esc đóng được.
+- [ ] Hồi quy: menu có một mục mờ vẫn bỏ qua mục đó khi đi bằng phím («menu button navigates…», «menu ignores…» giữ nguyên và xanh).
+- [ ] Hộp vừa ẩn, focus đã sang nút khác trước khi sự kiện `close` tới: focus ở lại nút đó. Ca đỏ trên mã cũ (khuôn: ca «a late close event…»).
+- [ ] Hồi quy: đóng bằng Esc, ×, nút trong chân thì focus về nơi mở; hộp mở từ một hộp khác thì về đúng nút ở hộp ngoài.
+- [ ] Tắt `wiki.prof`: «Wiki × Timeline» không hiện, «Timeline» vẫn hiện. Tắt `tl.lin`: cả hai không hiện. Ca đầu đỏ trên mã cũ.
+- [ ] Bảng lệnh không có «Mở» của `wiki-profile`, `wiki-usage`; không còn danh sách mã màn viết cứng trong `CommandPaletteSample.svelte`.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. Hình chỉ khác ở viền focus trên mục mờ, không cần ghi nợ hình.
+
+## Không làm
+
+Lớp «Sắp xếp và ẩn», `Dropdown`, `Picker`; đổi chữ hay màu của mục mờ; nối lệnh thật vào Bảng lệnh.
+
+## Bàn giao
