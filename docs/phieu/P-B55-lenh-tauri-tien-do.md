@@ -64,20 +64,20 @@ MHT-02, MHT-06 (gửi lại).
 
 ## Tiến độ
 
-- [ ] Hàm lệnh và kiểu ở `commands.rs`, kiểu TS sinh
-- [ ] Mười lệnh ở adapter, đăng ký codec
-- [ ] Bộ thử adapter, Bàn giao
+- [x] Hàm lệnh và kiểu ở `commands.rs`, kiểu TS sinh
+- [x] Mười lệnh ở adapter, đăng ký codec
+- [x] Bộ thử adapter, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Xác nhận A (`op_id` 1), xác nhận B, gửi lại `op_id` 1: trả ID của A, không ghi, B vẫn hiện hành.
-- [ ] Ca ở Mục tiêu: `draft_done` và `edited` gieo qua ca dùng lõi của N2 (lệnh của N2 thuộc [P-B88](P-B88-lenh-xac-nhan-moc-tien-do.md)); Sẵn sàng, Đã đăng và tổng hợp đi qua lệnh. `pub_progress_get` trả 60 / 48 / 32 và 16 trong kho, bằng `summarize_progress` gọi trực tiếp.
-- [ ] Mỗi lệnh có một ca thành công và một ca lỗi đi nguyên mã lõi, trừ `pub_target_default_get` (không có ca lỗi ở lõi).
-- [ ] Gửi lại ba lệnh tạo cùng `op_id`: không có bản thứ hai, kể cả mốc Đã đăng.
-- [ ] Gửi lại khi đích đã đổi tên, và khi lần đăng đã gắn bản: `conflict.state`, không ghi.
-- [ ] `op_id` đã dùng cho mốc `ready` không đích (`lib_progress_confirm`), hoặc cho đích khác: `conflict.state`.
-- [ ] Ghi lần đăng của hôm qua kèm liên kết, đọc lại đúng cả hai; ngày mai bị từ chối.
-- [ ] Sao lưu rồi phục hồi qua adapter giữ đích, mức sẵn sàng, lần đăng.
+- [x] Xác nhận A (`op_id` 1), xác nhận B, gửi lại `op_id` 1: trả ID của A, không ghi, B vẫn hiện hành.
+- [x] Ca ở Mục tiêu: `draft_done` và `edited` gieo qua ca dùng lõi của N2 (lệnh của N2 thuộc [P-B88](P-B88-lenh-xac-nhan-moc-tien-do.md)); Sẵn sàng, Đã đăng và tổng hợp đi qua lệnh. `pub_progress_get` trả 60 / 48 / 32 và 16 trong kho, bằng `summarize_progress` gọi trực tiếp.
+- [x] Mỗi lệnh có một ca thành công và một ca lỗi đi nguyên mã lõi, trừ `pub_target_default_get` (không có ca lỗi ở lõi).
+- [x] Gửi lại ba lệnh tạo cùng `op_id`: không có bản thứ hai, kể cả mốc Đã đăng.
+- [x] Gửi lại khi đích đã đổi tên, và khi lần đăng đã gắn bản: `conflict.state`, không ghi.
+- [x] `op_id` đã dùng cho mốc `ready` không đích (`lib_progress_confirm`), hoặc cho đích khác: `conflict.state`.
+- [x] Ghi lần đăng của hôm qua kèm liên kết, đọc lại đúng cả hai; ngày mai bị từ chối.
+- [x] Sao lưu rồi phục hồi qua adapter giữ đích, mức sẵn sàng, lần đăng.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -85,3 +85,14 @@ MHT-02, MHT-06 (gửi lại).
 Edition, lịch đăng (chưa có ca dùng ghi); lưu múi giờ lúc ghi (A1.2 #107: cần thêm cột, để phiếu có migration); gỡ và đăng lại; nhiều đích (TD-03, Nâng cao): giao diện Cơ bản chỉ tạo đích khi Truyện chưa có và đổi tên đích đó, danh sách đích và đổi đích mặc định giữa nhiều đích là phiếu lệnh Nâng cao (`pub_target_default_set` giữ cho đích đầu tiên); lệnh xác nhận Xong nháp, Đã biên tập của N2 ([P-B88](P-B88-lenh-xac-nhan-moc-tien-do.md), không chờ P-M36, đã gộp #629); giao diện (P-B49).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12. Đọc thêm: `m09_pub/progress.rs`, `summary.rs` (thêm liên kết vào kết quả đọc), DDL `m09_pub/0001`, [P-B73](P-B73-trang-tien-do-va-ghi-lan-dang.md) và mã đổi ngày ở #676 (đối chiếu giá trị ngày mà giao diện sẽ gửi).
+- **Đã xong**
+  - Mười lệnh `pub_*` chạy qua IPC trên kho thật: hàm và kiểu ở `m09_pub/commands.rs`, adapter ở `src-tauri/src/publishing.rs`, kiểu TS đã sinh. Codec `m09_pub` có ở cả đường chụp và đường nạp.
+  - `create_target`, `confirm_readiness`, `record_publication` nhận `op_id` làm ID và tra trước mọi phần kiểm. Gửi lại đúng nội dung vẫn trả ID cũ khi Đăng kỳ đã tắt hoặc đích thôi mặc định.
+  - Lần đăng giữ ngày và liên kết tác giả nhập; mốc Đã đăng của N2 lấy giờ ghi.
+- **Kiểm** Bộ thử lõi ở `m09_pub/tests/b55.rs` (6 ca), adapter ở `src-tauri/src/tests/publishing.rs` (5 ca). Trả mã về hành vi cũ (ID ngẫu nhiên, ngày là giờ ghi) thì 6/6 ca lõi đỏ; bỏ riêng dòng đăng ký codec thì ca sao lưu đỏ với `missing_codec`. Kết quả bộ đầy đủ ở thân PR.
+- **Còn mở** P-B49 nối giao diện.
+- **Tiêu hao** Một phiên theo lịch; không đo được hạn mức và ngữ cảnh.
+
+**Câu hỏi cho TL:** hai lần đăng cùng Chương, cùng mili giây thì lần nào là mới nhất? Lõi phân định bằng ID, tức là ngẫu nhiên. Trước phiếu này gần như không gặp vì ngày đăng là giờ ghi. Nay #676 gửi 12 giờ trưa cho mọi ngày đã qua, nên ghi hai lần đăng của ngày hôm qua là trùng: mốc Đã đăng và «bản cập nhật chờ đăng» có thể theo lần ghi trước. Tôi giữ nguyên thứ tự của lõi vì phiếu không nêu; sửa cần một thứ tự ghi còn đúng sau sao lưu.
