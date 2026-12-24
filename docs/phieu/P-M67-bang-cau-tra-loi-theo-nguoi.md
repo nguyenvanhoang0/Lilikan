@@ -18,8 +18,8 @@
 | 3 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 197–228 | 197–228 | 142 |
 | 4 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 33–64 | 33–64 | 138 |
 | 5 | `docs/phieu/P-M41-menh-de-luot.md` | dòng 31–48 | 31–48 | 754 |
-| 6 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1669–1692 | 1669–1692 | 576 |
-| 7 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1703–1728 | 1703–1728 | 719 |
+| 6 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1673–1696 | 1673–1696 | 576 |
+| 7 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1707–1732 | 1707–1732 | 719 |
 
 Hai hàng cuối là bản chạy thử của A8. Chỗ nào phiếu này khác bản chạy thử thì theo phiếu.
 
