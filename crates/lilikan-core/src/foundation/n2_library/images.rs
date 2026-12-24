@@ -32,17 +32,16 @@ pub struct LibraryImage {
     pub created_utc_ms: UtcMs,
 }
 /// Nhập một nguồn chỉ đọc vào phạm vi đã chọn.
-#[derive(Debug, Clone, Serialize, Deserialize, TS)]
-#[ts(export)]
+/// Kiểu IPC cùng tên do adapter khai, không có đường dẫn (P-B58), nên kiểu này không sinh TS.
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LibImageImportReq {
     pub op_id: OpId,
     pub scope_id: Uuid,
     pub path: String,
     pub display_name: Option<String>,
 }
-/// Mục mới hoặc mục trùng trong cùng phạm vi.
-#[derive(Debug, Serialize, Deserialize, TS)]
-#[ts(export)]
+/// Mục mới hoặc mục trùng trong cùng phạm vi. Adapter khai kiểu IPC, thêm nhãn `status`.
+#[derive(Debug, Serialize, Deserialize)]
 pub struct LibImageImportRes {
     pub image: LibraryImage,
     pub reused: bool,

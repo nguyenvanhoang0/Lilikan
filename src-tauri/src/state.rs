@@ -2,13 +2,18 @@
 //! Adapter chỉ giữ đối tượng lõi và mã quyền sửa của khung; nghiệp vụ nằm trong `lilikan-core`.
 
 use std::{
+    collections::HashMap,
     path::PathBuf,
-    sync::{Arc, Mutex, MutexGuard},
+    sync::{Arc, Mutex, MutexGuard, OnceLock},
     time::{Instant, SystemTime, UNIX_EPOCH},
 };
 
 use lilikan_core::{
-    common::{UtcMs, error::AppError, id::LibraryId},
+    common::{
+        UtcMs,
+        error::AppError,
+        id::{LibraryId, OpId},
+    },
     foundation::{
         n1_vault::{package::PackageCodec, storage::Vault},
         n2_library::library_scope_id,
@@ -44,7 +49,12 @@ pub(crate) struct Session {
     pub(crate) journal: Option<Journal>,
     /// Sao lưu tự động của lần mở kho này (P-B61).
     pub(crate) automatic: AutomaticBackup,
+    /// Lựa chọn của hộp chọn ảnh theo `op_id` (P-B58); rỗng bên trong nghĩa là tác giả đã hủy.
+    image_picks: Mutex<HashMap<OpId, ImagePick>>,
 }
+
+/// Mỗi thao tác một ô: lượt đến sau chờ lượt đang mở hộp rồi dùng chung lựa chọn.
+type ImagePick = Arc<OnceLock<Option<PathBuf>>>;
 
 /// Codec bộ thử thêm vào lượt sao lưu để giữ lượt đang chạy. Bản chạy thật luôn rỗng.
 pub(crate) type ExtraCodec = Option<Arc<dyn PackageCodec>>;
@@ -79,6 +89,7 @@ pub(crate) struct AppState {
     data_directory: PathBuf,
     pick_folder: FolderPicker,
     pick_zip: FolderPicker,
+    pick_image: FolderPicker,
     pub(crate) jobs: crate::jobs::Jobs,
     #[cfg(test)]
     pub(crate) backup_codec: ExtraCodec,
@@ -103,6 +114,7 @@ impl AppState {
             data_directory,
             pick_folder,
             pick_zip: Box::new(|| None),
+            pick_image: Box::new(|| None),
             jobs: crate::jobs::Jobs::default(),
             #[cfg(test)]
             backup_codec: None,
@@ -133,6 +145,33 @@ impl AppState {
     /// Chọn một gói ZIP hoặc trả rỗng khi tác giả hủy.
     pub(crate) fn pick_zip(&self) -> Option<PathBuf> {
         (self.pick_zip)()
+    }
+
+    /// Gắn hộp chọn ảnh của hệ điều hành khi khởi động ứng dụng.
+    pub(crate) fn with_image_picker(mut self, pick_image: FolderPicker) -> Self {
+        self.pick_image = pick_image;
+        self
+    }
+
+    /// Chọn một tệp ảnh cho thao tác; rỗng khi tác giả hủy. Gửi lại cùng `op_id` trong phiên kho
+    /// không mở lại hộp chọn (MHT-06).
+    pub(crate) fn pick_image(
+        &self,
+        session: &Session,
+        op_id: OpId,
+    ) -> Result<Option<PathBuf>, AppError> {
+        // Không giữ khóa chung trong lúc hộp chọn đang mở.
+        let pick = Arc::clone(
+            session
+                .image_picks
+                .lock()
+                .map_err(|_| {
+                    AppError::new("internal.bug").with_detail("Image pick mutex poisoned")
+                })?
+                .entry(op_id)
+                .or_default(),
+        );
+        Ok(pick.get_or_init(|| (self.pick_image)()).clone())
     }
 
     pub(crate) fn extra_codec(&self) -> ExtraCodec {
@@ -188,6 +227,7 @@ impl AppState {
                 edit_grant: Mutex::new(None),
                 journal,
                 automatic: AutomaticBackup::default(),
+                image_picks: Mutex::default(),
             }));
         }
         Ok(())

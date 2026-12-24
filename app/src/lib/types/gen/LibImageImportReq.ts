@@ -2,6 +2,6 @@
 import type { OpId } from "./OpId";
 
 /**
- * Nhập một nguồn chỉ đọc vào phạm vi đã chọn.
+ * Giao diện không gửi và không nhận đường dẫn của tệp nguồn.
  */
-export type LibImageImportReq = { op_id: OpId, scope_id: string, path: string, display_name: string | null, };
+export type LibImageImportReq = { op_id: OpId, display_name?: string, };
