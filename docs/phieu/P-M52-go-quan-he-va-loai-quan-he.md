@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** tab Quan hệ của hồ sơ, codec `m03_rel` (8A-6), lệnh Quan hệ (8A-7).
 - **Bản sửa của** Không có. Hàng 8A-2 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. Sửa 23/12 (TL) theo báo cáo định kì 10:30, chủ dự án đồng ý 14:01: quan hệ đã gỡ khi loại đổi hay vào Lưu trữ. Sửa 23/12 (TL) theo mô phỏng #690, chủ dự án đồng ý 22:07: cổng Wiki khi chuyển loại, kiểm nhóm sau khi khôi phục, quan hệ và hồ sơ đang Lưu trữ, khóa nhật ký có ngữ cảnh, kiểm theo lô. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: từ chối khi chuyển loại làm trùng cặp, nghĩa của `kept`.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #690 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #690 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** — ([P-M42](P-M42-quan-he-truc-tiep.md) đã gộp); **Mở khóa** 8A-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -80,12 +80,12 @@ MHT-02, MHT-05, MHT-06. Một loại tới 2.000 cặp: đọc dữ liệu của
 
 - [x] Ca đỏ theo Bảng ca
 - [x] Gỡ và khôi phục nhóm
-- [ ] Xóa, chuyển, khôi phục loại; Bàn giao
+- [x] Xóa, chuyển, khôi phục loại; Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười chín ca của Bảng ca đạt; các ca mới đỏ trước khi sửa, trừ ca 9 là hồi quy.
-- [ ] Các ca đã có của P-M42 vẫn đạt.
+- [x] Mười chín ca của Bảng ca đạt; các ca mới đỏ trước khi sửa, trừ ca 9 là hồi quy.
+- [x] Các ca đã có của P-M42 vẫn đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -93,3 +93,10 @@ MHT-02, MHT-05, MHT-06. Một loại tới 2.000 cặp: đọc dữ liệu của
 Việc Cần đối chiếu cho mệnh đề dùng quan hệ (chờ điểm nối chung của N2); sửa tính chất của loại; giao diện.
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 9/9 mục phiếu**, Rust 1/1. Ngoài mục lục: #744 để đối chiếu đề xuất trùng cặp, SO_HUU và các danh mục để kiểm làn, mã, lỗi; wiki.v1 và wiki_reader.rs để kiểm lô 500; DDL N1/M3, direct.rs, graph.rs, data.rs, mod.rs để giữ khóa, biên, cờ và cách đọc; tests/direct.rs, migration.rs để dùng kho thật. Xem ca activity.rs khi kiểm Tauri lỗi thời gian, mẫu PR để bàn giao.
+- **Đã xong** Gỡ nhóm theo N1, kiểm sau khôi phục trong giao dịch. Xem trước hai chiều, thái độ, mệnh đề. Chuyển hoặc gỡ cả loại, khôi phục theo nhật ký 0004. Kiểm theo ngữ cảnh và lát thời gian. Gửi lại dùng lượt N1 đã ghi.
+- **Kiểm** Trên main, 42 ca M3 đạt. Qua lớp nối thử tạm dùng thao tác cũ cho API chưa có, 18 ca đỏ và ca 9 xanh. Ca 4 gọi thẳng set_archived cũ. Sau sửa 64/64 đạt, gồm ca bổ sung nêu đúng cạnh chuyển khi cạnh cũ bắt đầu muộn. Linux debug, 2.000 cặp bảo hộ → sư phụ của, chuyển 365 ms, khôi phục 96 ms. fmt, clippy, cargo test (3 luồng, 2.116 đạt, 4 bỏ qua), SQLite, hợp đồng, mọi check_*.py và pnpm check/lint/format:check đạt. quick_check hết 900 giây ở cargo test. Ca Tauri late_marks lỗi lần đầu, đạt khi chạy riêng và chạy lại toàn bộ.
+- **Còn mở** Theo dõi CI trên PR #753. Khi gộp sau P-M54 hoặc P-M55 cần kiểm lại số migration.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau không hiển thị. Một phiên, không có số đo đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Giữ ca 18 tính trùng cả cặp đã gỡ. Nếu gỡ riêng vẫn không chuyển được, có cần cách xử lý sau như #744 nêu? Khi khôi phục loại sau khi sửa khoảng, đã chọn từ chối cả lượt nếu tạo vòng hoặc quá tối đa. Xin xác nhận.
