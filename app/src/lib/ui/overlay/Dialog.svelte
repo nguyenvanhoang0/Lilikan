@@ -10,8 +10,9 @@
   import { isComposing, tabbables } from "./keyboard";
 
   // Cỡ theo A11 §1: hộp xác nhận 420 px, cửa sổ vừa 480 px, xem trước tác động 640 px. Xem trước chỗ dùng
-  // 560 px theo A20 (`.dlg2.wide`, phiếu P-B67).
-  type DialogSize = "confirm" | "medium" | "preview" | "impact";
+  // 560 px theo A20 (`.dlg2.wide`, phiếu P-B67). Cửa sổ hai khung 760 px theo A20 (`.dlg2.xl`, phiếu P-B81):
+  // thân hộp không cuộn, mỗi khung bên trong tự cuộn.
+  type DialogSize = "confirm" | "medium" | "preview" | "impact" | "wide";
 
   interface Props {
     open: boolean;
@@ -166,6 +167,10 @@
     --dialog-width: 640px;
   }
 
+  dialog.wide {
+    --dialog-width: 760px;
+  }
+
   dialog:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
   }
@@ -239,6 +244,12 @@
     min-height: 0;
     overflow: auto;
     padding: var(--space-2) var(--space-5) var(--space-4);
+  }
+
+  .wide .body {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
   }
 
   footer {
