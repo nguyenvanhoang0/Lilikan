@@ -72,25 +72,25 @@
 
 ## Tiến độ
 
-- [ ] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
-- [ ] Màn và dữ liệu mẫu
-- [ ] Các tình huống, bàn phím, focus
-- [ ] Ảnh chụp, nợ hình, Bàn giao
+- [x] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
+- [x] Màn và dữ liệu mẫu
+- [x] Các tình huống, bàn phím, focus
+- [x] Ảnh chụp, nợ hình, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Tắt hết các mục rồi mở `?backup=error`: vẫn thấy lỗi sao lưu. Sáu ca `?case=` hiện đúng câu; `resumeNotice` đúng cả bảy hàng của bảng.
-- [ ] Ca ở Mục tiêu.
-- [ ] Gõ tiếp ở đúng bản của điểm, sang đoạn khác, lưu xong: thẻ đổi đoạn, không có thông báo.
-- [ ] Bật đủ mười hai mục, `?backup=error`, chỗ chứa 480 px: trạng thái lưu và lỗi sao lưu vẫn ở ngoài ⋯.
-- [ ] Mở bản khác để đọc rồi về Thư viện: thẻ không đổi; gõ một chữ, đợi lưu xong rồi về: thẻ đổi.
-- [ ] Gõ ở bản khác, lưu xong rồi Hoàn tác từ thông báo: thẻ về điểm cũ, chữ còn.
-- [ ] Tắt hết các mục tắt được: vẫn còn trạng thái lưu.
-- [ ] Lưu lỗi: câu lỗi và «Thử lại» hiện cả khi thanh đang ẩn.
-- [ ] Mỗi tình huống hiện đúng câu ghi ở mục Tình huống của Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
-- [ ] Ca đo hình học: thanh 26 px ở cỡ Gọn, 34 px ở cỡ Vừa; đặt thanh trong chỗ chứa hẹp dần tới 480 px thì mục cuối dồn vào ⋯, không xuống hàng (đo theo chỗ chứa, không theo cửa sổ; A0 không có ⋯, ghi Chỗ lệch); không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
-- [ ] Đóng menu bằng Esc thì focus về nút đã mở.
-- [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
+- [x] Tắt hết các mục rồi mở `?backup=error`: vẫn thấy lỗi sao lưu. Sáu ca `?case=` hiện đúng câu; `resumeNotice` đúng cả bảy hàng của bảng.
+- [x] Ca ở Mục tiêu.
+- [x] Gõ tiếp ở đúng bản của điểm, sang đoạn khác, lưu xong: thẻ đổi đoạn, không có thông báo.
+- [x] Bật đủ mười hai mục, `?backup=error`, chỗ chứa 480 px: trạng thái lưu và lỗi sao lưu vẫn ở ngoài ⋯.
+- [x] Mở bản khác để đọc rồi về Thư viện: thẻ không đổi; gõ một chữ, đợi lưu xong rồi về: thẻ đổi.
+- [x] Gõ ở bản khác, lưu xong rồi Hoàn tác từ thông báo: thẻ về điểm cũ, chữ còn.
+- [x] Tắt hết các mục tắt được: vẫn còn trạng thái lưu.
+- [x] Lưu lỗi: câu lỗi và «Thử lại» hiện cả khi thanh đang ẩn.
+- [x] Mỗi tình huống hiện đúng câu ghi ở mục Tình huống của Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [x] Ca đo hình học: thanh 26 px ở cỡ Gọn, 34 px ở cỡ Vừa; đặt thanh trong chỗ chứa hẹp dần tới 480 px thì mục cuối dồn vào ⋯, không xuống hàng (đo theo chỗ chứa, không theo cửa sổ; A0 không có ⋯, ghi Chỗ lệch); không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
+- [x] Đóng menu bằng Esc thì focus về nút đã mở.
+- [x] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xem hình trên Windows.
 
@@ -99,3 +99,32 @@
 Đặt thanh ở cạnh khác; trạng thái lưu lên hàng tab (P-B63); điểm ở nhánh khác và nút «Đặt lại điểm» của bản thử; điểm Viết tiếp trong Mở nhanh ([P-B83](P-B83-bang-lenh-va-mo-nhanh.md)); cổng kết phiên. Nối lệnh thật (phiếu nối dây, dự kiến; `ed_resume_get`, `ed_resume_set` đã có, chờ P-A61).
 
 ## Bàn giao
+
+- **Trạng thái:** mã đã đủ, đang chạy bộ kiểm, PR #777. Đã đọc 8/8. Đọc thêm: báo cáo mô phỏng #738; A24 `S_w` và lớp `.vt-*`, A0 `.sb`, `.si` (kích thước); props của `DocEditor`, `MenuButton`, `Floating`; `ToolRailSample.svelte`, `progress/sample.ts` (khuôn). Bản sao thiết kế: canvas `1798042426-8033`.
+- **Đã làm:** `#/p/resume` (thẻ, Mục lục, nơi mở tới có vùng viết thật và sáu dải) và `#/p/status-bar`. Quy tắc nằm ở hàm thuần, không đọc bộ mẫu: `resumeNotice`, `noticeMessage`, `movePoint` (`resume.ts`); `visibleItems`, `itemText`, `fitCount` (`status.ts`). Tham số xem ở đầu `ResumeSample.svelte` và `StatusBarSample.svelte`.
+- **Kiểm:** `resume.test.js` 7 ca, `resume.spec.js` 23 ca. Màn mới nên trên mã cũ mọi ca đều đỏ vì chưa có màn. Ca đo ở 480 px đã bắt được một lỗi thật khi làm (trạng thái lưu bị ép, đè lên mục kế). Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
+- **Cho phiếu nối lệnh:** thay `sample.ts`; dải nhận `EdResumeGetRes` qua `resumeNotice`. Nhãn của bản đã mất tra từ `lost_version_id`.
+- **Câu mới cần TL xem:** «Mở từ Mục lục luôn mở bản chính…» và «Điểm Viết tiếp trở lại như trước.» lấy từ A24; «Mục trên thanh trạng thái», «Mục chưa đủ chỗ» (tên hai nút menu) và các chú giải `resume.status.tip.*` là mới.
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.
+
+**Chỗ lệch bản sao**
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Số Chương, tên bản | Chương 12, VI v5, VI v3.2 | Chương 1, v2, v1 | Bộ mẫu, Hợp đồng |
+| Chữ của thẻ | Chương và giờ sửa; dòng phụ là điểm | Truyện › Chương · bản · đoạn; dòng phụ là nhãn bản và giờ sửa | Mục tiêu của phiếu |
+| Thẻ khi chưa có điểm | Nút «Viết tiếp» | Nút «Mùa gió chướng · mở bản chính» | Hợp đồng |
+| Mục lục | Nút Mở ở một hàng | Mở ở mọi hàng | Hàng nào cũng mở được |
+| Tên Chương ở nơi mở tới | Cuối đường dẫn | Tiêu đề cấp 1 dưới đường dẫn | Màn cần một tiêu đề; nhận focus khi kho chỉ đọc |
+| «Gõ thử một chữ», «Đặt lại điểm» | Có | Không có, gõ thẳng vào vùng viết | Không làm; điểm chỉ dời khi lưu xong |
+| Đoạn đang đứng | Tô nền | Con trỏ và «Đoạn 4 / 6» trên thanh | Vùng viết thật, chưa có lớp tô đoạn |
+| Bật tắt mục | Ở Cài đặt | Thêm menu ở cuối thanh | Hợp đồng |
+| Thanh khi hẹp | Không có ⋯ | Dồn vào ⋯ từ cuối lên | Hợp đồng |
+| Lưu lỗi | «Chưa lưu được · Thử lại» | Câu đủ kèm nút «Thử lại»; quá hẹp thì câu co bằng dấu ba chấm | Hợp đồng |
+| Chữ cỡ Gọn | 11,5 px | 12 px (`--font-size-label`) | Hợp đồng |
+| Bo góc thẻ | 12 px | 14 px (`--radius-panel`) | Token có sẵn |
+
+**Câu hỏi cho TL**
+
+1. Lúc không viết, Quyền sửa, Bản chính, Ngôn ngữ, Số Ý tưởng, Thời gian phiên có ẩn không? Phiếu chỉ nêu năm mục ẩn; A0 thì ẩn mọi mục của vùng viết. Đang làm theo phiếu: năm mục đó ẩn, mục khác theo điều kiện riêng.
+2. Máy chưa có điểm mà lưu chữ đầu tiên thì có hiện «Điểm Viết tiếp… dời sang…» không? A24 có hiện. Đang làm: im lặng, vì chưa có điểm cũ để dời hay để Hoàn tác trả về.
