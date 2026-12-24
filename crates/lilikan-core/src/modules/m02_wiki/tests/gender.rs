@@ -135,3 +135,29 @@ fn gender_ambiguous() {
     select(&v, opts[1].id, 1);
     assert_eq!(profile_gender(&_d.workspace(), HANH), None);
 }
+
+#[test]
+fn gender_requires_all_selected_codes_to_agree() {
+    // Nghiệm thu P-M60 ca 12, quyết định vòng 1, hồi quy xanh trên mã cũ.
+    for custom in [true, false] {
+        let (d, v) = sample_vault();
+        let female = options(&v)[1].id;
+        let second = if custom {
+            add_option(&v, STORY, "gender", "Rồng cái", 4).unwrap()
+        } else {
+            female
+        };
+        let first_id = select(&v, female, 0);
+        let second_id = select(&v, second, 1);
+        assert_eq!(
+            profile_gender(&d.workspace(), HANH),
+            (!custom).then_some(Gender::Female)
+        );
+        for (id, option) in [(first_id, female), (second_id, second)] {
+            assert_eq!(
+                get_attribute(&v, id).unwrap().value,
+                AttributeValue::Option(option)
+            );
+        }
+    }
+}

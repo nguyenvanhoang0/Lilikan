@@ -13,7 +13,9 @@ fn prepare(kind: &str, legacy: bool) -> (Fixture, Fixture, PathBuf) {
     let dst = Fixture::restore(&src.capture(story, &Wire(vec![])), &WikiCodec).unwrap();
     if kind == "builtin" {
         initialize_scope(&dst.vault, story, 3).unwrap();
-        dst.write(|tx|{tx.execute("UPDATE wiki_attribute_options SET name='Con gái' WHERE attribute_code='gender' AND name='Nữ'",[])?;Ok(())});
+        if !legacy {
+            dst.write(|tx|{tx.execute("UPDATE wiki_attribute_options SET name='Con gái' WHERE attribute_code='gender' AND name='Nữ'",[])?;Ok(())});
+        }
     } else {
         dst.write(|tx|{tx.execute("INSERT INTO wiki_attribute_defs(scope_id,attribute_code,name,value_kind,created_utc_ms) VALUES(?,'gender','Riêng',?,1)",params![story.as_bytes(),kind])?;Ok(())});
     }
@@ -84,4 +86,28 @@ fn gender_restore() {
     let dst = Fixture::restore(&src.capture(s, &WikiCodec), &WikiCodec).unwrap();
     assert_eq!(dst.count("SELECT count(*) FROM wiki_attribute_options WHERE name='Con gái' AND builtin_code='female'"),1);
     assert_eq!(read(&dst), Some(Gender::Female));
+}
+
+#[test]
+fn gender_legacy_reuses_seeded_option() {
+    // Nghiệm thu P-M60 ca 7, hồi quy xanh trên mã cũ.
+    let (_src, dst, path) = prepare("builtin", true);
+    let existing = dst.read(|db| {
+        db.query_row(
+        "SELECT option_id FROM wiki_attribute_options WHERE attribute_code='gender' AND name='Nữ'",
+        [],|r|r.get(0).map(Uuid::from_bytes))
+    });
+    dst.import(&path, None).unwrap();
+    let value: String = dst.read(|db| {
+        db.query_row(
+            "SELECT value FROM wiki_attributes WHERE profile_id=? AND attribute_code='gender'",
+            [H.as_bytes()],
+            |r| r.get(0),
+        )
+    });
+    assert_eq!(serde_json::from_str::<Uuid>(&value).unwrap(), existing);
+    assert_eq!(
+        dst.count("SELECT count(*) FROM wiki_attribute_options WHERE attribute_code='gender'"),
+        3
+    );
 }

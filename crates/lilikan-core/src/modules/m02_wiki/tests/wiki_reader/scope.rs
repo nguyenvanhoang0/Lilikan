@@ -557,19 +557,9 @@ fn gender_copy(custom: bool) {
         list_selectable_options(&v, LIB, "gender").unwrap()[1].id
     };
     let c = d.workspace();
-    c.execute("INSERT INTO wiki_attributes(attribute_id,profile_id,section_code,attribute_code,value,position,updated_utc_ms) VALUES(?1,?2,'overview','gender',?3,0,5)",params![Uuid::new_v4().as_bytes(),H.as_bytes(),serde_json::json!(src).to_string()]).unwrap();
-    let id = copy(&v, H, B).unwrap().id;
-    let value: String = c
-        .query_row(
-            "SELECT value FROM wiki_attributes WHERE profile_id=? AND attribute_code='gender'",
-            [id.as_bytes()],
-            |r| r.get(0),
-        )
-        .unwrap();
-    assert_eq!(
-        serde_json::from_str::<Uuid>(&value).unwrap() == dst,
-        !custom
-    );
+    let id = copy_with_gender(&v, &c, src);
+    let selected = selected_gender(&c, id);
+    assert_eq!(selected == dst, !custom);
     use crate::modules::m02_wiki::{Gender, profile_gender};
     assert_eq!(profile_gender(&c, id), (!custom).then_some(Gender::Female));
 }
@@ -583,4 +573,96 @@ fn gender_copy_renamed() {
 fn gender_copy_custom() {
     // Nghiệm thu P-M60 ca 13.
     gender_copy(true);
+}
+
+fn copy_with_gender(v: &Vault, c: &Connection, src: Uuid) -> Uuid {
+    c.execute("INSERT INTO wiki_attributes(attribute_id,profile_id,section_code,attribute_code,value,position,updated_utc_ms) VALUES(?1,?2,'overview','gender',?3,0,5)",params![Uuid::new_v4().as_bytes(),H.as_bytes(),serde_json::json!(src).to_string()]).unwrap();
+    copy(v, H, B).unwrap().id
+}
+
+fn selected_gender(c: &Connection, id: Uuid) -> Uuid {
+    let value: String = c
+        .query_row(
+            "SELECT value FROM wiki_attributes WHERE profile_id=? AND attribute_code='gender'",
+            [id.as_bytes()],
+            |r| r.get(0),
+        )
+        .unwrap();
+    serde_json::from_str(&value).unwrap()
+}
+
+fn check_duplicate_gender(sort: i64, custom: bool) {
+    use crate::modules::m02_wiki::{
+        Gender, catalog::initialize_scope, definition::*, profile_gender,
+    };
+    let (d, v) = setup();
+    add_story(&v, B);
+    initialize_scope(&v, LIB, 5).unwrap();
+    let female = list_selectable_options(&v, LIB, "gender").unwrap()[1].id;
+    let extra = add_option(&v, LIB, "gender", "Nữ", sort).unwrap();
+    let c = d.workspace();
+    let id = copy_with_gender(&v, &c, if custom { extra } else { female });
+    let selected = selected_gender(&c, id);
+    let check = || {
+        let lookup = |key: Option<&str>| {
+            c.query_row(
+                "SELECT option_id FROM wiki_attribute_options
+                WHERE scope_id=?1 AND attribute_code='gender' AND name='Nữ' AND builtin_code IS ?2",
+                params![B.as_bytes(), key],
+                |r| r.get(0).map(Uuid::from_bytes),
+            )
+            .unwrap()
+        };
+        assert_eq!(profile_gender(&c, id), (!custom).then_some(Gender::Female));
+        let coded = lookup(Some("female"));
+        let uncoded = lookup(None);
+        assert_ne!(coded, uncoded);
+        assert_eq!(selected, if custom { uncoded } else { coded });
+        assert_eq!(selected_gender(&c, id), selected);
+        assert_eq!(list_selectable_options(&v, B, "gender").unwrap().len(), 4);
+    };
+    check();
+    initialize_scope(&v, B, 7).unwrap();
+    check();
+}
+
+#[test]
+fn gender_copy_custom_first() {
+    // Nghiệm thu P-M60 B1, lựa chọn trùng tên đứng trước Nữ mặc định.
+    check_duplicate_gender(0, false);
+}
+#[test]
+fn gender_copy_builtin_first() {
+    // Nghiệm thu P-M60 B1, đảo thứ tự, hồi quy xanh trên mã cũ.
+    check_duplicate_gender(2, false);
+}
+#[test]
+fn gender_copy_selects_uncoded_duplicate() {
+    // Nghiệm thu P-M60 B1, chọn hàng tự thêm ở cả hai thứ tự.
+    for sort in [0, 2] {
+        check_duplicate_gender(sort, true);
+    }
+}
+#[test]
+fn gender_copy_to_author_field() {
+    // Nghiệm thu P-M60 bất biến 6, hồi quy xanh trên mã cũ.
+    use crate::modules::m02_wiki::{catalog::initialize_scope, definition::*, profile_gender};
+    let (d, v) = setup();
+    add_story(&v, B);
+    initialize_scope(&v, LIB, 5).unwrap();
+    let c = d.workspace();
+    define(&c, B, "gender", "option", None);
+    let dst = add_option(&v, B, "gender", "Nữ", 0).unwrap();
+    let src = list_selectable_options(&v, LIB, "gender").unwrap()[1].id;
+    let id = copy_with_gender(&v, &c, src);
+    assert_eq!(selected_gender(&c, id), dst);
+    assert_eq!(profile_gender(&c, id), None);
+    assert!(
+        !c.prepare(
+            "SELECT 1 FROM wiki_attribute_options WHERE scope_id=? AND builtin_code IS NOT NULL"
+        )
+        .unwrap()
+        .exists([B.as_bytes()])
+        .unwrap()
+    );
 }
