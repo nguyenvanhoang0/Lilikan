@@ -48,7 +48,7 @@ MHT-01, MHT-02, MHT-05. Hồ sơ tới 500 quan hệ.
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
+- [x] Ca đỏ theo Nghiệm thu
 - [ ] Trait, bản giả, bên cung cấp; Bàn giao
 
 ## Nghiệm thu
