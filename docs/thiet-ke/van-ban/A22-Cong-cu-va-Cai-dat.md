@@ -12,7 +12,7 @@ Soạn thảo · Mùa gió chướng › Quyển 2
 #### Một danh sách công cụ cho mọi lối vào
 Bắt đầu ở
 Tình huống
-L
+(logo)
 Mùa gió chướng › Quyển 2 › Chương 12
 Thêm công cụ
 Mục lục
@@ -51,7 +51,7 @@ Theo P10b, A14, 17 §4.1, F9 §2. Nhóm Dữ liệu (sao lưu, nhập, xuất, h
 Cài đặt
 #### Soạn thảo và Mặc định cho Truyện mới
 Tình huống
-L
+(logo)
 ## Cài đặt
 Tìm trong Cài đặt
 Giao diệnChủ đề, thanh, Thư viện
@@ -238,8 +238,8 @@ Theo quyết định 17/12 (Chép hoặc Tham chiếu), A14 §1–6, F8 §5.
 Thư viện › Mùa gió chướng
 #### Cài đặt của Truyện: bộ danh sách và vai trò
 Tình huống
-LCài đặt của Truyện · Mùa gió chướng — Lilikan
-L
+(logo)Cài đặt của Truyện · Mùa gió chướng — Lilikan
+(logo)
 Mùa gió chướng › Cài đặt của Truyện
 ### Cài đặt của Truyện
 #### Bộ danh sách

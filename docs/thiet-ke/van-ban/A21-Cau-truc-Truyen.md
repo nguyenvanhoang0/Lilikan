@@ -11,8 +11,8 @@ Theo Trang-thai §5, B3, A11 §2, A3 F26, M4.1. Trang Quyển 2 với 10 Chươn
 Thư viện · Mùa gió chướng
 #### Trang Quyển 2 · Gió chướng
 Tình huống
-LThư viện · Mùa gió chướng · Quyển 2 — Lilikan
-L
+(logo)Thư viện · Mùa gió chướng · Quyển 2 — Lilikan
+(logo)
 Quyển 2Gió chướngĐổi ảnh bìa…
 Mùa gió chướng
 Quyển 2 · Mùa gió chướng
@@ -70,8 +70,8 @@ Theo F5 N2, 16 §P02, B4 màn 2–6. Khối Chương ngoài Quyển có nút Gom
 Thư viện · Mùa gió chướng
 #### Trang Truyện · Gom và lệnh dữ liệu
 Tình huống
-LThư viện · Mùa gió chướng — Lilikan
-L
+(logo)Thư viện · Mùa gió chướng — Lilikan
+(logo)
 Thư viện
 ## Mùa gió chướng
 Viết tiếp · Chương 12
@@ -111,7 +111,7 @@ Gom vào Quyển… ở đầu khối Chương ngoài Quyển mở hộp hai bư
 Theo Trang-thai §5. Bản thảo «Cảnh đoàn tụ (nháp)» đang ở Bản thảo độc lập. Đưa vào Truyện trước, rồi tạo Chương từ nó để thấy cả hai hộp.
 Soạn thảo · bản thảo
 Tình huống
-L
+(logo)
 Đổi tên…
 Tạo Chương từ bản thảo…
 Xuất Markdown…
@@ -142,8 +142,8 @@ Theo A3 F26, B4 việc nền, A1.2 #84. Hai thư mục Ảnh thường và Tài 
 Thư viện · Ảnh
 #### Kho ảnh
 Tình huống
-LThư viện · Ảnh — Lilikan
-L
+(logo)Thư viện · Ảnh — Lilikan
+(logo)
 Thư viện
 ## Ảnh
 Dùng làm bìa…

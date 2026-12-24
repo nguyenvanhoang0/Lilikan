@@ -71,9 +71,13 @@ test.describe("a new feature folder", () => {
   }) => {
     await page.goto(`${origin}/#/library`);
     await expect(groups(page).getByRole("tab")).toHaveText([
+      "Bản thảo · 1",
       "Nhóm dò",
       "Nhóm dò khác",
     ]);
+    await groups(page)
+      .getByRole("tab", { name: "Nhóm dò", exact: true })
+      .click();
     await expect(page.getByRole("tabpanel")).toContainText("Về nơi mở màn dò");
     const pager = await box(page.getByRole("navigation", { name: /trang/i }));
     const strip = await box(groups(page));
@@ -156,7 +160,7 @@ test.describe("a new feature folder", () => {
       page.getByRole("textbox", { name: "Vùng viết" }),
     ).toBeFocused();
     await page.keyboard.type("Bến sông");
-    await page.getByRole("link", { name: "← Thư viện" }).click();
+    await page.getByRole("link", { name: "Thư viện", exact: true }).click();
     await expect(heading(page)).toHaveText("Thư viện");
     await page.evaluate(() => {
       sessionStorage.setItem("reopen", "1");
@@ -227,7 +231,8 @@ test("sample views stay out of the Library", async ({ page }) => {
   await page.goto("/#/library");
   await expect(heading(page)).toHaveText("Thư viện");
   await expect(page.getByRole("region", { name: /^Truyện/ })).toBeVisible();
-  await expect(page.getByRole("tablist")).toHaveCount(0);
+  // Chỉ có tab của app thật (P-B59).
+  await expect(groups(page).getByRole("tab")).toHaveText(["Bản thảo · 1"]);
 });
 
 test("the group strip follows B1 and works from the keyboard", async ({
@@ -488,7 +493,7 @@ test("a direct address wins over the resume point", async ({ page }) => {
   await page.getByRole("button", { name: "Chương mới" }).click();
   await expect(page.getByRole("textbox", { name: "Vùng viết" })).toBeFocused();
   await page.keyboard.type("Bến sông");
-  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await expect(heading(page)).toHaveText("Thư viện");
   await page.goto("about:blank");
   await page.goto("/");
@@ -553,4 +558,72 @@ test("a new toast replaces the old one and restarts the timer", async ({
   expect(rect.width).toBeLessThanOrEqual(640);
   await toast.getByRole("button", { name: "Xem trong Lưu trữ" }).click();
   await expect(toast).toHaveCount(0);
+});
+
+test("the view button takes its own label and falls back to the archive one", async ({
+  page,
+}) => {
+  await page.goto("/#/p/demo-tool");
+  await expect(page.locator("[data-feature-frame]")).toBeVisible();
+  const toast = page.locator("[data-toast]");
+  for (const [viewLabel, shown] of [
+    ["Xem ý vừa ghi", "Xem ý vừa ghi"],
+    [undefined, "Xem trong Lưu trữ"],
+  ]) {
+    await page.evaluate(async (label) => {
+      const { showToast } = await import("/src/lib/shell/toast.ts");
+      showToast({ message: "Đã lưu", viewLabel: label, onview() {} });
+    }, viewLabel);
+    await expect(toast.getByRole("button")).toHaveText([shown]);
+    await toast.getByRole("button").click();
+    await expect(toast).toHaveCount(0);
+  }
+});
+
+test("a toast reports its end once, after the work of its buttons", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto("/#/p/demo-tool");
+  const life = PARAMS.cua_so.thong_bao_tu_an;
+  const toast = page.locator("[data-toast]");
+  // Vite trả đúng mô-đun mà app đang dùng để vẽ thông báo.
+  const show = (name) =>
+    page.evaluate(async (label) => {
+      const { showToast } = await import("/src/lib/shell/toast.ts");
+      const log = (globalThis.toastLog ??= []);
+      globalThis.lastToast = showToast({
+        message: label,
+        onundo: () => log.push(`${label} undo`),
+        onview: () => log.push(`${label} view`),
+        onclose: () => log.push(`${label} close`),
+      });
+    }, name);
+  const log = () => page.evaluate(() => globalThis.toastLog);
+
+  await show("a");
+  await toast.getByRole("button", { name: "Hoàn tác" }).click();
+  await expect.poll(log).toEqual(["a undo", "a close"]);
+  await show("b");
+  await toast.getByRole("button", { name: "Xem trong Lưu trữ" }).click();
+  await expect.poll(log).toEqual(["a undo", "a close", "b view", "b close"]);
+
+  await page.evaluate(() => (globalThis.toastLog.length = 0));
+  await show("c");
+  await show("d");
+  await expect(toast).toContainText("d");
+  expect(await log()).toEqual(["c close"]);
+  await page.clock.runFor(life * 2);
+  await expect(toast).toHaveCount(0);
+  expect(await log()).toEqual(["c close", "d close"]);
+
+  await show("e");
+  await page.evaluate(async () => {
+    const { dismissToast } = await import("/src/lib/shell/toast.ts");
+    dismissToast(globalThis.lastToast);
+    dismissToast(globalThis.lastToast);
+  });
+  await expect(toast).toHaveCount(0);
+  await page.clock.runFor(life * 2);
+  expect(await log()).toEqual(["c close", "d close", "e close"]);
 });

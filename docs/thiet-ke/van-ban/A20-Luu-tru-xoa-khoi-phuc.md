@@ -11,7 +11,7 @@ Theo 17 §3, F7 §1–2, F8 §2, A3 F24, A1.2 #9. Ba màn trong một cửa sổ
 Thư viện · Mùa gió chướng
 Màn
 Tình huống
-L
+(logo)
 Kho đang bị khóa.
 Mở lại kho để xem và sửa. Các mục vẫn nằm trong kho, chưa có gì bị xóa.
 Mở lại kho
@@ -86,7 +86,7 @@ Bấm ⋯ trên dòng Chương 12 (có 9 mục đi kèm) để thấy bước xe
 Theo 17 §6.9, A15 §1–2, KT-03. Hồ sơ «Ông Sáu» được dùng ở 30 chỗ trong bốn nhóm. Mọi lệnh có hoàn tác trừ Xóa vĩnh viễn; xóa xong, dòng kết quả mở đúng 30 việc của lượt đó ở Cần xử lý.
 Thư viện · Mùa gió chướng › Wiki
 Tình huống
-L
+(logo)
 Wiki đang tắt ở Truyện này.
 Hồ sơ vẫn nằm trong kho. Bật Wiki ở Bộ công cụ của Truyện để xem và sửa.
 Mở Bộ công cụ
@@ -149,8 +149,8 @@ Theo 17 §6.1, A12 §4, A11 §2. Khi Chương hay đoạn bị xóa, cảnh và 
 Thư viện · Mùa gió chướng › Cần xử lý
 #### Neo cần gắn lại
 Tình huống
-LThư viện · Cần xử lý — Lilikan
-L
+(logo)Thư viện · Cần xử lý — Lilikan
+(logo)
 Thư viện › Mùa gió chướng
 ## Cần xử lý
 Gắn lại…
@@ -173,8 +173,8 @@ Soạn thảo · khởi động sau khi tắt đột ngột
 #### Mở lại sau khi tắt đột ngột
 Tình huống
 Không có lựa chọn khớp
-LSoạn thảo · Mùa gió chướng › Quyển 2 — Lilikan
-L
+(logo)Soạn thảo · Mùa gió chướng › Quyển 2 — Lilikan
+(logo)
 Chưa có chỗ viết để mở lại.
 Chọn bản thảo trong Thư viện để tiếp tục.
 Về Thư viện
@@ -229,8 +229,8 @@ Theo A14 §5, F3, A3 F24. Vai trò văn bản dùng chung mẫu xóa; Arc và b�
 Mùa gió chướng › Cài đặt của Truyện
 #### Xóa vai trò tự đặt
 Tình huống
-LCài đặt của Truyện · Mùa gió chướng — Lilikan
-L
+(logo)Cài đặt của Truyện · Mùa gió chướng — Lilikan
+(logo)
 Mùa gió chướng › Cài đặt của Truyện › Bộ định dạng vai trò
 ### Vai trò
 Bốn vai trò gốc không xóa được. Vai trò tự đặt chưa dùng thì xóa ngay, có Hoàn tác; đang dùng thì chọn vai trò nhận các vùng của nó.

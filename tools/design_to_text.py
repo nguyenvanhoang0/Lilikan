@@ -3,7 +3,7 @@
 
 Dùng: python3 tools/design_to_text.py
 Lấy chữ hiển thị (bỏ style, script, chuỗi mẫu {{...}}); tiêu đề h1–h4 thành #; mỗi hàng bảng (<tr> hoặc role="row" với
-role="cell") thành một hàng Markdown có cột. Không lấy được: trạng thái chỉ sinh ra khi chạy (dữ liệu trong script) và hình vẽ SVG.
+role="cell") thành một hàng Markdown có cột. Không lấy được: trạng thái chỉ sinh ra khi chạy (dữ liệu trong script) và hình vẽ SVG (trừ logo, ghi là «(logo)»).
 """
 import glob, os, re
 from html.parser import HTMLParser
@@ -16,6 +16,9 @@ class BoardParser(HTMLParser):
     # Vai ARIA được đọc như thẻ bảng thật, để lưới div có role="row"/"cell" cũng ra bảng Markdown.
     ROLE_TAGS = {'row': 'tr', 'cell': 'td', 'gridcell': 'td', 'columnheader': 'th', 'rowheader': 'th', 'table': 'table', 'grid': 'table'}
     VOID_TAGS = {'br', 'img', 'input', 'hr', 'meta', 'link', 'source', 'wbr', 'path', 'circle', 'rect', 'line'}
+
+    # Logo Lilikan (A29): hai bản vẽ, nhận theo đầu nét gáy sách thứ nhất. Ghi «(logo)» để biết chỗ đó có logo.
+    LOGO_PATHS = ('M10 9h6a2 2', 'M1 2h2v12H1Z')
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -38,6 +41,8 @@ class BoardParser(HTMLParser):
             self.skip += 1
             return
         if self.skip:
+            if tag == 'path' and (dict(attrs).get('d') or '').startswith(self.LOGO_PATHS):
+                (self.cell if self.cell is not None else self.buf).append('(logo)')
             return
         if tag == 'table':
             self.flush(); self.table_depth += 1; self.out.append('')

@@ -48,16 +48,16 @@ pub struct ImportConflict {
     pub detail: Option<String>,
 }
 
-/// Một lựa chọn Sao chép sẽ tạo bản sao của cha bị giới hạn.
+/// Một lựa chọn Sao chép bị giới hạn bởi codec hoặc thiếu gốc Lưu trữ.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct ImportCopyRestriction {
     /// ID nguồn được chọn.
     pub source_id: Uuid,
     /// Loại cha trong sổ.
     pub parent_kind: String,
-    /// ID cha nguồn do codec khai.
+    /// ID cha nguồn do codec khai hoặc ID gốc của lượt Lưu trữ.
     pub parent_id: Uuid,
-    /// Khóa lý do của codec.
+    /// Khóa lý do của codec hoặc `conflict.state` khi thiếu gốc Lưu trữ.
     pub reason_key: String,
 }
 

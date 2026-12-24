@@ -11,7 +11,7 @@ import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 //   B57-6 Enter khi đang tổ hợp không chốt;
 //   B57-7 `db.busy` giữ chữ, thử lại cùng `op_id`; rời ô khi đang lưu không gửi hai lần;
 //   B57-8 đổi tên khi vùng viết còn chữ chưa lưu: chữ được lưu, con trỏ giữ chỗ, không mở lại Doc;
-//   B57-9 năm chủ đề và Tương phản cao: bút và vòng focus thấy rõ.
+//   B57-9 sáu chủ đề và Tương phản cao: bút và vòng focus thấy rõ.
 const workspace = JSON.parse(
   await readFile(
     new URL("../src/lib/samples/workspace.json", import.meta.url),
@@ -155,7 +155,11 @@ test("B57-1 the Studio renames a draft through the document", async ({
   await nameButton(page).click();
   await page.keyboard.press("Delete");
   await page.keyboard.press("Enter");
-  await expect(heading(page)).toHaveText("Bản thảo chưa đặt tên");
+  // Tên trống thì chữ đầu của bài đứng thay tên (P-B59).
+  const [first] = DRAFT.content.content;
+  await expect(heading(page)).toHaveText(
+    first.content.map((node) => node.text).join(""),
+  );
 });
 
 for (const [place, url, title] of [
@@ -610,15 +614,20 @@ test("B57-9 the pencil and focus ring are visible in every theme and in forced c
     expect(seen.ringWidth, name).toBeGreaterThanOrEqual(2);
     return seen.background;
   }
-  const backgrounds = new Set();
-  for (const theme of ["sys", "giay_am", "nga", "dong_co", "dark"]) {
+  const backgrounds = new Map();
+  for (const theme of ["sys", "sang", "nga", "dong_co", "giay_am", "dark"]) {
+    // `sang` không theo Windows: thử khi máy tối, vì ở máy sáng nó luôn trùng `sys` (P-B90).
+    await page.emulateMedia({
+      colorScheme: theme === "sang" ? "dark" : "light",
+    });
     await page.evaluate((value) => {
       document.documentElement.dataset.chuDe = value;
     }, theme);
-    backgrounds.add(await expectVisible(theme));
+    backgrounds.set(theme, await expectVisible(theme));
   }
-  // Mỗi chủ đề có nền riêng: ca này thật sự đã đổi chủ đề.
-  expect(backgrounds.size).toBe(5);
+  // Ca này thật sự đã đổi chủ đề: mỗi chủ đề có nền riêng, trừ `sang` trùng `sys` khi máy sáng.
+  expect(backgrounds.get("sang")).toBe(backgrounds.get("sys"));
+  expect(new Set(backgrounds.values()).size).toBe(5);
   await page.emulateMedia({ forcedColors: "active" });
   await expectVisible("forced colors");
   await page.keyboard.press("Enter");
@@ -682,13 +691,16 @@ test("B57-2 the Studio field stays usable when the name is empty", async ({
   expect((await box(field(page))).width).toBeGreaterThanOrEqual(240);
   // Cửa sổ hẹp: ô co lại, không tràn ngang.
   await page.setViewportSize({ width: 360, height: 640 });
+  // Thanh định dạng dồn nút ở khung hình kế tiếp, nên chờ bố cục ổn định rồi mới kết luận.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      ),
+    )
+    .toBeLessThanOrEqual(0);
   const input = await box(field(page));
   expect(input.x + input.width).toBeLessThanOrEqual(360);
-  expect(
-    await page.evaluate(
-      () =>
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
-    ),
-  ).toBeLessThanOrEqual(0);
 });

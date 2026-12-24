@@ -6,8 +6,9 @@ use lilikan_core::{
     foundation::{
         n1_vault::backup::Backup,
         n3_editor::{
-            self, DocTarget, EdDocOpenReq, EdDocOpenRes, EdDocRenameReq, EdDocRenameRes,
-            EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, EdResumeSetRes, SaveKind,
+            self, DocTarget, EdDocCreateReq, EdDocCreateRes, EdDocOpenReq, EdDocOpenRes,
+            EdDocRenameReq, EdDocRenameRes, EdResumeGetReq, EdResumeGetRes, EdResumeSetReq,
+            EdResumeSetRes, SaveKind,
         },
     },
     modules::m04_tl::TimelineAnchorSave,
@@ -58,6 +59,15 @@ pub(crate) struct EdDocSaveReq {
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) struct EdDocSaveRes {
     revision_id: Uuid,
+}
+
+/// Tạo Bản thảo, hoặc mở lại bản còn trống ở cùng chỗ chứa. Chưa nhận quyền sửa: khung nhận quyền khi mở Doc.
+#[tauri::command]
+pub(crate) fn ed_doc_create(
+    state: State<'_, AppState>,
+    req: EdDocCreateReq,
+) -> Result<EdDocCreateRes, AppError> {
+    state.session()?.editor.ed_doc_create(req)
 }
 
 /// Mở Doc. Khung chính nhận quyền sửa trước khi đọc (trả quyền của đích cũ nếu có), nên

@@ -19,6 +19,7 @@ import { ERROR_CODE, ERROR_RETRY, KIND } from "../types/gen/codes";
 import type { ContextId } from "../types/gen/ContextId";
 import type { DocId } from "../types/gen/DocId";
 import type { DocTarget } from "../types/gen/DocTarget";
+import type { EdDocCreateRes } from "../types/gen/EdDocCreateRes";
 import type { FieldError } from "../types/gen/FieldError";
 import type { LibChapterCreateRes } from "../types/gen/LibChapterCreateRes";
 import type { LibDocPlaceGetRes } from "../types/gen/LibDocPlaceGetRes";
@@ -28,6 +29,8 @@ import type { JsonValue } from "../types/gen/serde_json/JsonValue";
 import type { Story } from "../types/gen/Story";
 import type { StoryId } from "../types/gen/StoryId";
 import type { Volume } from "../types/gen/Volume";
+import type { VolumeId } from "../types/gen/VolumeId";
+import { firstLine } from "../features/library/draft-text";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import type { VaultLastTarget } from "../types/gen/VaultLastTarget";
 import type { WritingCommands } from "./commands";
@@ -60,6 +63,9 @@ interface SampleDoc {
   revision_id: string;
   content: JsonValue;
   title?: string;
+  // Có ở Bản thảo: Quyển đang chứa, `null` là đặt thẳng trong Truyện hoặc Thư viện (P-B59).
+  draft?: { volume_id: VolumeId | null };
+  updated_utc_ms?: number;
   archived?: boolean;
   // Bản mẫu cũ chưa biết lịch sử nên chỉ mở lại khi cờ này xác nhận còn trống.
   blank_history?: boolean;
@@ -223,6 +229,11 @@ function seedState(empty: boolean): SampleState {
         revision_id: doc.rev,
         content: doc.content,
         title: doc.title,
+        draft:
+          doc.context_id === workspace.library_context_id
+            ? { volume_id: null }
+            : undefined,
+        updated_utc_ms: Date.now(),
         blank_history: blankDocument(doc.content),
       };
     }
@@ -463,6 +474,31 @@ export function sampleCommands(
     return doc;
   }
 
+  // Quyển phải thuộc Truyện của ngữ cảnh, như `require_draft_volume` của lõi.
+  function requireDraftHome(
+    contextId: ContextId,
+    volumeId: VolumeId | null,
+  ): void {
+    const story = state.stories.find((item) => item.context_id === contextId);
+    if (!story && contextId !== SAMPLE_WORKSPACE.library_context_id)
+      fail("notfound.object");
+    if (
+      volumeId !== null &&
+      !story?.volumes.some((volume) => volume.volume_id === volumeId)
+    )
+      failField("volume_id");
+  }
+
+  function draftsIn(
+    contextId: ContextId,
+    volumeId: VolumeId | null,
+  ): [DocId, SampleDoc][] {
+    return (Object.entries(state.docs) as [DocId, SampleDoc][]).filter(
+      ([, doc]) =>
+        doc.context_id === contextId && doc.draft?.volume_id === volumeId,
+    );
+  }
+
   // Doc của Chương mang tên Chương; Doc khác là Bản thảo mang tên của chính nó.
   function docPlace(target: DocTarget): LibDocPlaceGetRes {
     const doc = findDoc(target);
@@ -475,12 +511,15 @@ export function sampleCommands(
         : item.context_id === target.context_id,
     );
     if (!chapter) {
+      const home = story?.volumes.find(
+        (item) => item.volume_id === doc.draft?.volume_id,
+      );
       return {
         kind: "draft",
         story_id: story?.story.story_id ?? null,
         story_title: story?.story.title ?? null,
-        volume_id: null,
-        volume_title: null,
+        volume_id: home?.volume_id ?? null,
+        volume_title: home?.title ?? null,
         title: doc.title ?? "",
       };
     }
@@ -790,11 +829,63 @@ export function sampleCommands(
         return toChapter(chapter);
       }),
     libDocPlaceGet: (req) => attempt(() => docPlace(req)),
+    libDraftList: (req) =>
+      libraryRead(() => {
+        requireDraftHome(req.context_id, req.volume_id);
+        const drafts = draftsIn(req.context_id, req.volume_id).map(
+          ([docId, doc]) => ({
+            doc_id: docId,
+            title: doc.title ?? "",
+            first_line: firstLine(doc.content),
+            updated_utc_ms: doc.updated_utc_ms ?? 0,
+          }),
+        );
+        drafts.sort(
+          (left, right) =>
+            right.updated_utc_ms - left.updated_utc_ms ||
+            left.doc_id.localeCompare(right.doc_id),
+        );
+        const offset = req.offset ?? 0;
+        const end = req.limit === null ? undefined : offset + req.limit;
+        return { drafts: drafts.slice(offset, end), total: drafts.length };
+      }),
+    edDocCreate: (req) =>
+      attempt(() => {
+        if (options.readOnly === true) fail("vault.read_only");
+        requireDraftHome(req.context_id, req.volume_id ?? null);
+      }).then(() =>
+        once<EdDocCreateRes>(
+          req.op_id,
+          () => {
+            const docId = req.op_id as unknown as DocId;
+            state.docs[docId] = {
+              context_id: req.context_id,
+              version_id: crypto.randomUUID(),
+              revision_id: crypto.randomUUID(),
+              content: { type: "doc", content: [{ type: "paragraph" }] },
+              title: req.title,
+              draft: { volume_id: req.volume_id ?? null },
+              updated_utc_ms: Date.now(),
+              blank_history: true,
+            };
+            return { doc_id: docId, reused: false };
+          },
+          () => {
+            const blank = draftsIn(req.context_id, req.volume_id ?? null).find(
+              ([, doc]) => doc.title === "" && doc.blank_history === true,
+            );
+            if (req.title === "" && blank)
+              return { doc_id: blank[0], reused: true };
+          },
+        ),
+      ),
     edDocRename: (req) =>
       attempt(() => {
         if (docPlace(req).kind !== "draft") failField("doc_id");
         const title = checkedTitle(req.title);
-        findDoc(req).title = title;
+        const doc = findDoc(req);
+        doc.title = title;
+        doc.updated_utc_ms = Date.now();
         persist();
         return { title };
       }),
@@ -829,6 +920,7 @@ export function sampleCommands(
               doc.blank_history =
                 doc.blank_history === true && blankDocument(req.content);
               doc.content = req.content;
+              doc.updated_utc_ms = Date.now();
               doc.revision_id = crypto.randomUUID();
               return { revision_id: doc.revision_id };
             }),

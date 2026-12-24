@@ -41,13 +41,13 @@ Chữ lỗi#8A2A1D#8A2A1D#8A2A1D#8A2A1D#F4B3A6
 Vòng focus + quầng halo#1D5FD0#1D5FD0#1D5FD0#1D5FD0#8DB8FF
 ### 2 · Navbar điều hướng
 Cùng cấu trúc ở mọi chủ đề; Đồng cỏ dùng navbar sáng.
-L
-Thư viện
+(logo)
+(logo)Thư viện
 Tìm
 Viết
 Cài đặt
-L
-Thư viện
+(logo)
+(logo)Thư viện
 Tìm
 Viết
 Cài đặt
@@ -55,8 +55,8 @@ Từ trái: Gọn (Sáng) · Vừa (Giấy ấm) · Vừa (Đồng cỏ) · Lớ
 
 | Thuộc tính | Quy tắc | Ghi chú |
 |---|---|---|
-| Thứ tự | Logo · Thư viện · Tìm kiếm · Trở lại vùng viết · (khoảng trống) · Cài đặt | Ý tưởng, Wiki, Timeline thêm sau Tìm kiếm khi mô-đun được giao; không thêm mục nào dưới Cài đặt. |
-| Vị trí | Trái (mặc định), Phải, Trên, Dưới | Ngang: logo bên trái, Cài đặt sát mép phải. Thanh trạng thái giữ vị trí riêng. |
+| Thứ tự | Thư viện (icon là logo) · Tìm kiếm · Trở lại vùng viết · (khoảng trống) · Cài đặt | Từ 23/12 logo là nút Thư viện, không còn ô logo riêng: 28 px, ăn màu chữ của thanh như icon khác, hai chấm #C4764C, khi đang ở là #E0AE8A. Ý tưởng, Wiki, Timeline thêm sau Tìm kiếm khi mô-đun được giao; không thêm mục nào dưới Cài đặt. |
+| Vị trí | Trái (mặc định), Phải, Trên, Dưới | Ngang: Thư viện (logo) ở đầu bên trái, Cài đặt sát mép phải. Thanh trạng thái giữ vị trí riêng. |
 | Cỡ | Gọn 52 / nút 38 px · Vừa 64 / 44 px · Lớn 84 / 60 px có nhãn | Ngang cao bằng 86 % bề rộng dọc. Vùng bấm tối thiểu 38 px. |
 | Trạng thái | Thường · Rê chuột (railHover) · Đang ở (railOn, aria-current="page") · Tắt (45 %, aria-disabled) | Không dùng gạch dưới hay chấm màu riêng; trạng thái đi theo thuộc tính ARIA. |
 | Trở lại vùng viết | Nhãn ghi tài liệu đang mở; tắt khi chưa mở gì, bấm thì báo cách mở | Không phải nút “Soạn thảo” mở trang trống. |
