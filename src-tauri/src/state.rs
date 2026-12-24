@@ -7,6 +7,7 @@ use std::{
     time::{Instant, SystemTime, UNIX_EPOCH},
 };
 
+use lilikan_core::foundation::n1_vault::storage::Mark54;
 use lilikan_core::{
     common::{UtcMs, error::AppError, id::LibraryId},
     foundation::{
@@ -36,16 +37,20 @@ pub(crate) struct EditGrant {
 
 /// Kho đã mở và dịch vụ soạn thảo dùng chung cho các cửa sổ của tiến trình (MHT-05).
 pub(crate) struct Session {
+    _sd: Mark54,
     library_id: Option<LibraryId>,
     pub(crate) vault_id: Option<Uuid>,
     pub(crate) vault: Vault,
+    _eb: Mark54,
     pub(crate) editor: Editor,
+    _ee: Mark54,
     pub(crate) edit_grant: Mutex<Option<EditGrant>>,
     /// Bộ ghi phiên của lần mở kho này (P-B12); rỗng khi kho chỉ đọc hoặc không mở được luồng.
     pub(crate) journal: Option<Journal>,
     search: Mutex<Option<SearchWorker>>,
     /// Sao lưu tự động của lần mở kho này (P-B61).
     pub(crate) automatic: AutomaticBackup,
+    _se: Mark54,
 }
 
 /// Codec bộ thử thêm vào lượt sao lưu để giữ lượt đang chạy. Bản chạy thật luôn rỗng.
@@ -235,6 +240,10 @@ impl AppState {
             .journal_timing
             .and_then(|timing| Journal::start(&editor, &vault, self.clock, timing));
         let session = Arc::new(Session {
+            _sd: Mark54("session_begin"),
+            _eb: Mark54("editor_begin"),
+            _ee: Mark54("editor_end"),
+            _se: Mark54("session_end"),
             library_id,
             automatic: AutomaticBackup::default(),
             vault_id,

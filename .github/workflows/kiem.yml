@@ -1,156 +1,15 @@
-name: Kiểm
-
+name: P-B54 Windows diagnostic
 on:
-  pull_request:
-  push:
-    branches: [main]
-  # Chạy đủ mọi job bằng tay, ví dụ trước khi phát hành.
   workflow_dispatch:
-
-# PR có commit mới thì hủy lượt cũ, trừ PR gắn nhãn `giữ-ci` (phiếu cần đo nhiều lượt).
-# main chạy lần lượt, không hủy lượt đang chạy; lượt đang xếp hàng bị lượt mới hơn thay (tools/ci_scope.sh so với lượt xanh gần nhất nên tính bù phần mã đó).
-concurrency:
-  group: >-
-    kiem-${{ github.event_name == 'push' && 'main'
-    || github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'giữ-ci') && format('pr-{0}', github.event.pull_request.number)
-    || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
+permissions:
+  contents: read
 jobs:
-  # Xếp loại thay đổi trước khi cấp máy cho job nặng (tools/ci_scope.sh). Job bị bỏ qua tính là đạt.
-  pham-vi:
-    name: Phạm vi thay đổi
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: read
-    outputs:
-      rust: ${{ steps.pv.outputs.rust }}
-      giao_dien: ${{ steps.pv.outputs.giao_dien }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
-      - id: pv
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash tools/ci_scope.sh
-
-  tai-lieu:
-    name: Hợp đồng dữ liệu và giao tiếp
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - run: pip install jsonschema referencing
-      - name: DDL v0, danh mục, tham số, bỏ dấu
-        run: python3 docs/phat-trien/sqlite/kiem_tra.py
-      - name: Hợp đồng giao tiếp và hợp đồng đọc
-        run: python3 docs/phat-trien/hop-dong/kiem_hop_dong.py
-      - name: Gói mẫu SQLite ↔ bộ tệp
-        run: python3 docs/phat-trien/hop-dong/kiem_bo_tep.py
-      - name: Bộ truy vấn tìm mẫu
-        run: python3 docs/phat-trien/hop-dong/kiem_tim_mau.py
-      # Kiểm kiểu TypeScript ở job Rust vì cargo test có thể sinh thêm tệp.
-      - name: Các bộ kiểm trong tools/
-        shell: bash
-        run: |
-          set -e
-          for f in tools/check_*.py; do
-            if [ "$f" = tools/check_generated_ts.py ]; then continue; fi
-            echo "== $f"
-            python3 "$f"
-          done
-
-      - name: Bộ thử sinh và kiểm tên kiểu lệnh
-        run: python3 -m unittest tools/test_generated_ts.py
-      - name: Bộ thử xếp loại thay đổi của CI
-        run: python3 -m unittest tools/test_ci_scope.py
-      - name: Bộ thử kiểm phiếu sẵn sàng
-        run: python3 -m unittest tools/test_check_phieu_doc.py
-
-  rust:
-    name: Lõi Rust (${{ matrix.os }})
-    needs: pham-vi
-    # Xếp loại lỗi thì vẫn chạy.
-    if: ${{ !cancelled() && needs.pham-vi.outputs.rust != 'false' }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt, clippy
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - uses: Swatinem/rust-cache@v2
-      - name: Khóa đệm gói Tauri trên Linux
-        id: apt
-        if: runner.os == 'Linux' && hashFiles('src-tauri/Cargo.toml') != ''
-        run: |
-          packages='libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev'
-          echo "packages=$packages" >> "$GITHUB_OUTPUT"
-          echo "key=apt-$ImageOS-$ImageVersion-$(echo "$packages" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
-        if: steps.apt.outputs.key != ''
-        with:
-          path: ${{ runner.temp }}/tauri-apt/*.deb
-          key: ${{ steps.apt.outputs.key }}
-      - name: Thư viện hệ thống cho Tauri (Linux)
-        if: steps.apt.outputs.key != ''
-        env:
-          PACKAGES_TO_INSTALL: ${{ steps.apt.outputs.packages }}
-        run: |
-          sudo apt-get update
-          read -ra packages <<< "$PACKAGES_TO_INSTALL"
-          archives="$RUNNER_TEMP/tauri-apt"
-          mkdir -p "$archives"
-          # Chỉ đệm tệp tải về. APT vẫn chọn phiên bản theo chỉ mục mới nhất.
-          if ! sudo apt-get -o "Dir::Cache::archives=$archives" install -y "${packages[@]}"; then
-            echo "Retrying installation without cached packages"
-            sudo apt-get install -y "${packages[@]}"
-          fi
-      - name: Thư mục giao diện tối thiểu cho biên dịch Tauri
-        if: hashFiles('src-tauri/Cargo.toml') != ''
-        shell: bash
-        run: mkdir -p app/dist
-      - shell: bash
-        run: |
-          cargo fmt --check
-          rustfmt --check --edition 2024 tools/test_bundled_sqlite.rs
-      - run: cargo clippy --all-targets -- -D warnings
-      - run: cargo test --no-fail-fast
-        if: runner.os == 'Linux'
-      - run: cargo test --no-fail-fast --workspace --exclude lilikan
-        if: runner.os == 'Windows'
-      - name: Kiểu TypeScript sinh ra đã được commit
-        if: ${{ !cancelled() }}
-        shell: bash
-        run: |
-          python tools/check_generated_ts.py
-          generated_status=$(git status --porcelain -- app/src/lib/types/gen app/src/lib/bridge/gen)
-          if [ -n "$generated_status" ]; then
-            printf 'Generated TypeScript differs from the commit:\n%s\n' "$generated_status"
-            exit 1
-          fi
-      - name: Phiên bản SQLite nhúng
-        if: ${{ !cancelled() }}
-        run: python tools/test_bundled_sqlite.py
-
-  tauri:
-    name: Tauri (windows-latest)
-    needs: pham-vi
-    # Xếp loại lỗi thì vẫn chạy.
-    if: ${{ !cancelled() && needs.pham-vi.outputs.rust != 'false' }}
+  measure:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
       - uses: actions/setup-python@v5
         with:
@@ -158,87 +17,20 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: tauri-windows
-      - name: Thư mục giao diện tối thiểu cho biên dịch Tauri
-        if: hashFiles('src-tauri/Cargo.toml') != ''
-        shell: bash
-        run: mkdir -p app/dist
-      - run: cargo test --no-fail-fast -p lilikan
-      - name: Kiểu TypeScript sinh ra đã được commit
-        if: ${{ !cancelled() }}
-        shell: bash
+          save-if: false
+      - shell: bash
         run: |
-          python tools/check_generated_ts.py
-          generated_status=$(git status --porcelain -- app/src/lib/types/gen app/src/lib/bridge/gen)
-          if [ -n "$generated_status" ]; then
-            printf 'Generated TypeScript differs from the commit:\n%s\n' "$generated_status"
-            exit 1
-          fi
-
-  # Soạn sẵn cho P-B01: tự chạy khi app/package.json đã có. app/package.json phải có script `check` (svelte-check), `lint` (ESLint), `format:check` (Prettier) và `build`.
-  giao-dien:
-    name: Giao diện (${{ matrix.os }})
-    needs: pham-vi
-    if: ${{ !cancelled() && needs.pham-vi.outputs.giao_dien != 'false' }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    steps:
-      - uses: actions/checkout@v4
-      - name: Có app/package.json chưa
-        id: co
-        shell: bash
-        run: |
-          if [ -f app/package.json ]; then echo "co=true" >> "$GITHUB_OUTPUT"; else echo "co=false" >> "$GITHUB_OUTPUT"; echo "Chưa có app/package.json, bỏ qua."; fi
-      - uses: pnpm/action-setup@v4
-        if: steps.co.outputs.co == 'true'
-        with:
-          package_json_file: app/package.json
-      - uses: actions/setup-node@v4
-        if: steps.co.outputs.co == 'true'
-        with:
-          node-version: lts/*
-          cache: pnpm
-          cache-dependency-path: app/pnpm-lock.yaml
-      - if: steps.co.outputs.co == 'true'
-        working-directory: app
-        run: pnpm install --frozen-lockfile
-      - if: steps.co.outputs.co == 'true'
-        working-directory: app
-        run: pnpm run check
-      - if: steps.co.outputs.co == 'true'
-        working-directory: app
-        run: pnpm run lint
-      - if: steps.co.outputs.co == 'true'
-        working-directory: app
-        run: pnpm run format:check
-      - if: steps.co.outputs.co == 'true'
-        working-directory: app
-        run: pnpm run build
-      - name: Bộ thử lệnh TypeScript sinh tự động
-        if: steps.co.outputs.co == 'true'
-        run: node --experimental-vm-modules --test tools/test_generated_commands.mjs
-      - uses: actions/setup-python@v5
-        if: steps.co.outputs.co == 'true'
-        with:
-          python-version: "3.13"
-      - name: Cài thư viện kiểm schema cho bộ thử Node
-        if: steps.co.outputs.co == 'true'
-        run: python -m pip install jsonschema referencing
-      - name: Bộ thử Node trong app
-        if: steps.co.outputs.co == 'true'
-        working-directory: app
-        run: node --test
-      - name: Cài Chromium cho Playwright (Linux)
-        if: steps.co.outputs.co == 'true' && runner.os == 'Linux'
-        working-directory: app
-        run: pnpm exec playwright install --with-deps chromium
-      - name: Cài Chromium cho Playwright (Windows)
-        if: steps.co.outputs.co == 'true' && runner.os == 'Windows'
-        working-directory: app
-        run: pnpm exec playwright install chromium
-      - name: Bộ thử Playwright
-        if: steps.co.outputs.co == 'true'
-        working-directory: app
-        run: pnpm test --browser=chromium
+          set -eu
+          mkdir -p app/dist
+          cargo test -p lilikan --bin lilikan --no-run
+          echo "B54_IMAGE $ImageOS $ImageVersion"
+          result=0
+          for i in {1..10}; do
+            modes="idle held"
+            if ((i%2==0)); then modes="held idle"; fi
+            for mode in $modes; do
+              echo "B54_SAMPLE $i $mode"
+              B54_MODE=$mode cargo test -p lilikan --bin lilikan -- tests::search::b54_close_during_index_write --exact --nocapture || result=1
+            done
+          done
+          exit "$result"

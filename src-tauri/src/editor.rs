@@ -172,7 +172,9 @@ pub(crate) fn ed_doc_save(
         journal.saved(req.expected_rev, res.revision_id);
         journal.activity(&session.editor, &session.vault, req.target, op_id);
     }
-    session.request_search_update();
+    if std::env::var("B54_MODE").as_deref() != Ok("idle") {
+        session.request_search_update();
+    }
     Ok(EdDocSaveRes {
         revision_id: res.revision_id,
     })

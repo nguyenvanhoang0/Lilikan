@@ -48,11 +48,24 @@ impl Writer {
                     connection = match request.send((connection, release)) {
                         Ok(()) => match released.recv() {
                             Ok(connection) => connection,
-                            Err(_) => break,
+                            Err(_) => return,
                         },
                         Err(SendError((connection, _))) => connection,
                     };
                 }
+                super::trace54(match file {
+                    DbFile::Workspace => "ws_close",
+                    DbFile::Journal => "jr_close",
+                    DbFile::Index => "ix_close",
+                    _ => "other_close",
+                });
+                drop(connection);
+                super::trace54(match file {
+                    DbFile::Workspace => "ws_end",
+                    DbFile::Journal => "jr_end",
+                    DbFile::Index => "ix_end",
+                    _ => "other_end",
+                });
             })
             .map_err(|error| {
                 AppError::new("internal.bug").with_detail(format!("{}: {error}", file.name()))
@@ -98,8 +111,20 @@ impl Drop for Writer {
     fn drop(&mut self) {
         if let Some((requests, worker)) = self.worker.take() {
             // Đóng kết nối trước khi bên gọi dọn tệp, đặc biệt trên Windows.
+            super::trace54(match self.file {
+                DbFile::Workspace => "ws_begin",
+                DbFile::Journal => "jr_begin",
+                DbFile::Index => "ix_begin",
+                _ => "other_begin",
+            });
             drop(requests);
             let _ = worker.join();
+            super::trace54(match self.file {
+                DbFile::Workspace => "ws_join",
+                DbFile::Journal => "jr_join",
+                DbFile::Index => "ix_join",
+                _ => "other_join",
+            });
             #[cfg(test)]
             super::tests::reopen::writer_joined(self.file);
         }
