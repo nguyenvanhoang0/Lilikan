@@ -93,6 +93,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A63](P-A63-hoan-tac-dat-chuong-ngoai-quyen.md) | Hoàn tác khôi phục Chương trả đúng Quyển cũ | A | Đợt 3 (3e) | S | Thường | — | P-A60 |
 | [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) | Xem trước nhập gói: đủ số, tên và mốc sửa cho màn | A | Đợt 3 (3g) | M | Thường | — | P-A62 |
 | [P-A65](P-A65-doi-nhieu-chuong-va-hoan-tac-nhan.md) | Dời nhiều Chương trong một lượt, hoàn tác được; hoàn tác nhãn Chương | A | Đợt 3 (3g) | M | Cơ chế | Cơ chế (N0, N2) | P-A60, P-B79 |
+| [P-A66](P-A66-xoa-quyen-con-ban-thao.md) | Xóa và Lưu trữ Quyển còn bản thảo: bản thảo đi theo, hoàn tác được | A | Đợt 3 (3g) | S | Cơ chế | Cơ chế (N0, N2) | P-A60, P-A63 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
@@ -185,6 +186,8 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) | Soạn thảo thật chạy trong tab và khung | B | Đợt 3 (3g) | M | Cơ chế | UI/UX, Cơ chế (N0, N6) | P-B63 |
 | [P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) | Bảng lệnh và Mở nhanh chạy thật trong Soạn thảo | B | Đợt 3 (3g) | S | Thường | UI/UX | P-B95, P-B83 |
 | [P-B97](P-B97-xuat-markdown-that.md) | Xuất Markdown cả Truyện, Quyển, Chương trên kho thật | B | Đợt 3 (3g) | S | Thường | UI/UX | P-B85 |
+| [P-B98](P-B98-kiem-tra-trong-luc-viet.md) | Kiểm tra trong lúc viết: lượng chữ, từ lặp, câu và đoạn dài, từ khóa Wiki | B | Đợt 3 (3f) | M | Thường | UI/UX | P-B64, P-B71, P-B81 |
+| [P-B99](P-B99-hai-khung-phu-khi-du-cho.md) | Soạn thảo: chỉ mở hai khung phụ khi đủ chỗ, không đủ thì hỏi | B | Đợt 3 (3f) | S | Thường | UI/UX | P-B63 |
 | [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | S | — | — | — |
 | [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | M | — | — | P-A02 |
 | [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | — | — | P-A01 |

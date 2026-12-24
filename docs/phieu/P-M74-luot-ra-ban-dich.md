@@ -1,6 +1,6 @@
 # P-M74 · Lượt rà bản dịch: ghi mốc của cả bản gốc lẫn bản dịch
 
-- **Tạo lúc** 2026-12-24 22:24 (UTC+07:00)
+- **Tạo lúc** 2026-12-24 22:17 (UTC+07:00)
 - **Ảnh hưởng đến** `m10_tr`; phiếu nối Đối chiếu bản dịch (P-B50, dự kiến); màn [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md).
 - **Bản sửa của** Không có. Mô phỏng #781 của [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md) (câu 2) thấy lõi có bảng `tr_reviews` mà chưa có ca dùng ghi; chủ dự án đồng ý 24/12 22:13.
 

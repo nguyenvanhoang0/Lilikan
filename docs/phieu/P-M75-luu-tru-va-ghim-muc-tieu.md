@@ -1,6 +1,6 @@
 # P-M75 · Mục tiêu viết: Lưu trữ, ghim và đọc danh sách
 
-- **Tạo lúc** 2026-12-24 22:24 (UTC+07:00)
+- **Tạo lúc** 2026-12-24 22:17 (UTC+07:00)
 - **Ảnh hưởng đến** `m08_journey`; hộp Mục tiêu viết của [P-B72](P-B72-hanh-trinh-viet.md); phiếu nối Hành trình viết (P-B49, dự kiến).
 - **Bản sửa của** Không có. Mô phỏng #776 của [P-B72](P-B72-hanh-trinh-viet.md) thấy lõi chưa có Lưu trữ mục tiêu và ghim mục tiêu, dù bảng đã có chỗ; chủ dự án đồng ý 24/12 22:13.
 
