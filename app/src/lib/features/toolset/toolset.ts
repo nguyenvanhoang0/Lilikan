@@ -93,29 +93,25 @@ function modeOf(module: ToolModule, features: readonly string[]): Mode {
     : "basic";
 }
 
-export function resolve(
+// `start` là tính năng trước khi xét phụ thuộc. `own` là mục riêng của phạm vi đang tính; `chosen` gồm cả mục của
+// Truyện khi tính cho Quyển. `inherited` là kết quả của Truyện.
+function settle(
   catalog: Catalog,
-  { base, packs, own }: KitConfig,
-  volumeOwn: OwnTools = {},
+  start: (module: ToolModule) => readonly string[],
+  own: OwnTools,
+  chosen: OwnTools,
+  inherited?: ToolStates,
 ): ToolStates {
-  const kit = new Set(
-    [
-      ...catalog.bases.filter(({ key }) => key === base),
-      ...catalog.packs.filter(({ key }) => packs.includes(key)),
-    ].flatMap(({ features }) => features),
-  );
-  const chosen: OwnTools = { ...own, ...volumeOwn };
   const features = new Map(
     catalog.modules.map((module) => [
       module.id,
-      chosen[module.id] ??
-        module.features.map(({ key }) => key).filter((key) => kit.has(key)),
+      own[module.id] ?? start(module),
     ]),
   );
   const isOn = (id: string) => (features.get(id)?.length ?? 0) > 0;
 
   // Mục tác giả bật kéo theo mô-đun gốc, trừ khi tác giả cũng đã tắt mô-đun gốc đó.
-  const wanted = new Set(Object.keys(chosen).filter(isOn));
+  const wanted = new Set(Object.keys(own).filter(isOn));
   for (const module of catalog.modules.toReversed())
     if (wanted.has(module.id))
       for (const root of module.requires)
@@ -127,9 +123,13 @@ export function resolve(
 
   const states = new Map<string, ToolState>();
   for (const module of catalog.modules) {
-    const missing = isOn(module.id)
-      ? module.requires.filter((root) => !isOn(root))
-      : [];
+    // Mục đã tắt theo ở Truyện thì Quyển nhận cả lý do, chừng nào mô-đun gốc còn tắt.
+    const needed = isOn(module.id)
+      ? module.requires
+      : module.id in own
+        ? []
+        : (inherited?.get(module.id)?.blockedBy ?? []);
+    const missing = needed.filter((root) => !isOn(root));
     if (missing.length > 0) features.set(module.id, []);
     const active = features.get(module.id) ?? [];
     states.set(module.id, {
@@ -139,6 +139,35 @@ export function resolve(
     });
   }
   return states;
+}
+
+export function resolve(
+  catalog: Catalog,
+  { base, packs, own }: KitConfig,
+  volumeOwn?: OwnTools,
+): ToolStates {
+  const kit = new Set(
+    [
+      ...catalog.bases.filter(({ key }) => key === base),
+      ...catalog.packs.filter(({ key }) => packs.includes(key)),
+    ].flatMap(({ features }) => features),
+  );
+  const story = settle(
+    catalog,
+    ({ features }) =>
+      features.map(({ key }) => key).filter((key) => kit.has(key)),
+    own,
+    own,
+  );
+  if (!volumeOwn) return story;
+  // Quyển kế thừa kết quả của Truyện, gồm cả mô-đun gốc bật kéo theo; chỉ mục Quyển tự đổi mới khác.
+  return settle(
+    catalog,
+    ({ id }) => story.get(id)?.features ?? [],
+    volumeOwn,
+    { ...own, ...volumeOwn },
+    story,
+  );
 }
 
 const configOf = (settings: ToolsetSettings, scope: ToolScope): KitConfig =>

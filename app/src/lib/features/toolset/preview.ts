@@ -21,6 +21,8 @@ export type PreviewLine =
       kind: "off";
       module: string;
       blockedBy: readonly string[];
+      // Tác giả không tắt nó: nó chỉ bật kéo theo, nay không còn công cụ nào cần.
+      unneeded: boolean;
       volume?: string;
     }
   | { kind: "level"; module: string; from: Mode; to: Mode; volume?: string }
@@ -58,6 +60,7 @@ function changeOf(
   module: string,
   before: ToolState,
   after: ToolState,
+  unneeded: boolean,
   volume?: string,
 ): PreviewLine | undefined {
   const place = volume === undefined ? {} : { volume };
@@ -65,7 +68,13 @@ function changeOf(
   if (before.mode === "off")
     return { kind: "on", module, mode: after.mode, ...place };
   if (after.mode === "off")
-    return { kind: "off", module, blockedBy: after.blockedBy, ...place };
+    return {
+      kind: "off",
+      module,
+      blockedBy: after.blockedBy,
+      unneeded: unneeded && after.blockedBy.length === 0,
+      ...place,
+    };
   if (before.mode !== after.mode)
     return {
       kind: "level",
@@ -97,8 +106,11 @@ export function previewEdit(
   const after = statesOf(catalog, next, scope);
   const ids = catalog.modules.map(({ id }) => id);
 
+  // Bấm một mô-đun mà mô-đun khác tắt theo. Đổi cách viết hay gói thì công cụ tắt vì bộ mới không có nó.
+  const follows = (id: string) => "module" in edit && edit.module !== id;
+
   const changes = ids.flatMap(
-    (id) => changeOf(id, at(before, id), at(after, id)) ?? [],
+    (id) => changeOf(id, at(before, id), at(after, id), follows(id)) ?? [],
   );
   const volumeKeeps: PreviewLine[] = [];
   if (scope === STORY_SCOPE)
@@ -108,7 +120,13 @@ export function previewEdit(
       const was = statesOf(catalog, settings, volume);
       const now = statesOf(catalog, next, volume);
       for (const id of ids) {
-        const change = changeOf(id, at(was, id), at(now, id), volume);
+        const change = changeOf(
+          id,
+          at(was, id),
+          at(now, id),
+          follows(id),
+          volume,
+        );
         const storyChanged = !same(at(before, id), at(after, id));
         // Quyển đổi y như Truyện thì dòng của Truyện đã nói.
         const told =

@@ -123,7 +123,9 @@ export function lineText(
             name,
             roots: moduleNames(line.blockedBy),
           })
-        : t("toolset.line.off", { name });
+        : t(line.unneeded ? "toolset.line.off_unneeded" : "toolset.line.off", {
+            name,
+          });
     case "level":
       return t("toolset.line.level", {
         name,

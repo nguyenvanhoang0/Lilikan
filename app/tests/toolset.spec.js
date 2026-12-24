@@ -230,6 +230,30 @@ test("a volume loses its own tool when the story turns the root off", async ({
   await expect(row(page, REL)).toContainText("Cần Wiki, bạn đã tắt.");
 });
 
+test("a volume that drops a tool keeps the root the story brought along", async ({
+  page,
+}) => {
+  await open(page);
+  await toggle(page, REL).click();
+  await apply(page);
+  await toggle(page, REL).click();
+  await expect(lines(page).first()).toContainText(
+    "Wiki, vì không còn công cụ nào cần.",
+  );
+  await inDialog(page, "Hủy").click();
+
+  await scope(page, "Quyển 2").click();
+  await toggle(page, REL).click();
+  await expect(lines(page).filter({ hasText: /^Tắt/ })).toHaveText([
+    /^Tắt\s*Quan hệ và thế giới\.$/,
+  ]);
+  await apply(page);
+  await expectOn(page, [WIKI]);
+  await expectOff(page, [REL]);
+  await expect(row(page, WIKI)).toContainText("Theo Truyện");
+  await expect(row(page, REL)).toContainText("Khác Truyện");
+});
+
 test("defaults for new stories leave the story alone", async ({ page }) => {
   await open(page, "?scope=new-story");
   await expect(
@@ -326,9 +350,55 @@ test("opening from another tool marks and focuses its row", async ({
   await expect(row(page, TL)).toBeFocused();
   await expect(row(page, TL)).toHaveClass(/marked/);
   await expect(page.locator("li.marked")).toHaveCount(1);
+  await expect(page.getByText(/^Mục đổi riêng ở Quyển ghi/)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Cột Timeline" }),
+  ).toBeVisible();
   // Cách viết và gói là của Truyện.
   await expect(base(page)).toBeDisabled();
   await expect(packs(page)).toBeDisabled();
+});
+
+test("the reminder for linking scenes stays until volume 2 has the level", async ({
+  page,
+}) => {
+  await open(page, "?scope=volume&focus=m04_tl");
+  const hint = page.getByText(
+    "Gắn cảnh cần Timeline ở mức Nâng cao cho Quyển 2. Đổi mức ở dòng được đánh dấu.",
+  );
+  await expect(hint).toBeVisible();
+  await toggle(page, TL).click();
+  await apply(page);
+  await expect(hint).toBeVisible();
+  await scope(page, "Truyện").click();
+  await expect(hint).toHaveCount(0);
+  await scope(page, "Quyển 2").click();
+  await level(page, TL, "Nâng cao").click();
+  await apply(page);
+  await expect(hint).toHaveCount(0);
+
+  await open(page, "?scope=volume&focus=m02_wiki");
+  await expect(row(page, WIKI)).toHaveClass(/marked/);
+  await expect(hint).toHaveCount(0);
+});
+
+test("the way back is named after where the page was opened", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(
+    page.getByRole("button", { name: "Mùa gió chướng", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator("[data-module]").nth(3)).toHaveAttribute(
+    "data-module",
+    "m06_prop",
+  );
+  await open(page, "?scope=new-story");
+  await expect(
+    page
+      .getByRole("button", { name: "Cài đặt", exact: true })
+      .and(page.locator(".back")),
+  ).toBeVisible();
 });
 
 for (const [state, message] of [

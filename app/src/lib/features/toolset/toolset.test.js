@@ -95,9 +95,11 @@ const list = (value) => [...value.matchAll(/"([^"]+)"/g)].map(([, key]) => key);
 test("sample_tables_match_the_catalog_file", () => {
   const { modules, bases, packs: allPacks, packGroups } = sample.CATALOG;
   assert.deepEqual(
-    modules.flatMap(({ id, features }) =>
-      features.map((item) => [item.key, id, item.level, item.name]),
-    ),
+    modules
+      .flatMap(({ id, features }) =>
+        features.map((item) => [item.key, id, item.level, item.name]),
+      )
+      .toSorted((a, b) => a[1].localeCompare(b[1])),
     section("feature")
       .map(([key, value]) => [
         key,
@@ -111,7 +113,8 @@ test("sample_tables_match_the_catalog_file", () => {
   assert.deepEqual(
     modules
       .filter(({ requires }) => requires.length > 0)
-      .map(({ id, requires }) => [id, requires]),
+      .map(({ id, requires }) => [id, requires])
+      .toSorted((a, b) => a[0].localeCompare(b[0])),
     section("mo_dun_can").map(([key, value]) => [key, list(value)]),
   );
   const features = (value) => list(value.match(/tinh_nang = \[([^\]]*)\]/)[1]);
@@ -305,6 +308,77 @@ test("a_volume_keeps_its_own_choices_and_loses_only_what_lacks_a_root", () => {
     modes(edit(again, volume, reset(REL)), volume)[REL],
     undefined,
   );
+});
+
+test("a_volume_inherits_a_root_the_story_only_has_through_a_dependent", () => {
+  const volume = "volume-2";
+  for (const [module, root] of [
+    [REL, WIKI],
+    ["m05_cal", TL],
+    [MOC, WIKI],
+    [MOC, TL],
+  ]) {
+    const start = edit(settings(config("free")), "story", on(module));
+    const cut = look(start, volume, off(module));
+    assert.deepEqual(brief(cut), [`off ${module}`, "story", "data"], module);
+    assert.equal(state(cut.next, root, volume).mode, "basic");
+    // Quyển tự đổi mức của mô-đun gốc rồi về theo Truyện thì lại như Truyện.
+    const raised = edit(cut.next, volume, level(root, "adv"), reset(root));
+    assert.deepEqual(
+      state(raised, root, volume),
+      state(start, root),
+      `${module} ${root}`,
+    );
+  }
+});
+
+test("a_volume_without_own_choices_is_the_story_reasons_included", () => {
+  const { bases, packs: all } = sample.CATALOG;
+  for (const own of [
+    {},
+    { [WIKI]: [] },
+    { [TL]: [] },
+    { [MOC]: ["wiki.time"] },
+  ])
+    for (const { key } of bases)
+      for (const pack of all) {
+        const current = settings(config(key, [pack.key], own));
+        assert.deepEqual(
+          toolset.statesOf(sample.CATALOG, current, "volume-2"),
+          toolset.statesOf(sample.CATALOG, current, "story"),
+          `${key} + ${pack.key}`,
+        );
+      }
+});
+
+test("a_volume_that_turns_a_root_on_changes_only_that_root", () => {
+  const volume = "volume-2";
+  const start = edit(settings(config("mix")), "story", off(WIKI));
+  assert.deepEqual(state(start, REL, volume).blockedBy, [WIKI]);
+  const wiki = look(start, volume, on(WIKI));
+  assert.deepEqual(brief(wiki), [`on ${WIKI}`, "story"]);
+  assert.deepEqual(state(wiki.next, REL, volume), {
+    mode: "off",
+    features: [],
+    blockedBy: [],
+  });
+});
+
+test("a_root_that_nothing_needs_any_more_says_so", () => {
+  const start = edit(settings(config("free")), "story", on(REL));
+  const reasons = (item) =>
+    look(start, "story", item)
+      .lines.filter(({ kind }) => kind === "off")
+      .map(({ module, unneeded }) => [module, unneeded]);
+  assert.deepEqual(reasons(off(REL)), [
+    [WIKI, true],
+    [REL, false],
+  ]);
+  // Tắt mô-đun gốc: mục theo nó đã có lý do «cần Wiki».
+  assert.deepEqual(reasons(off(WIKI)), [
+    [WIKI, false],
+    [REL, false],
+  ]);
 });
 
 test("defaults_for_new_stories_never_touch_the_story", () => {

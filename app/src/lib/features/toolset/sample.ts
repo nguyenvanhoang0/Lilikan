@@ -51,13 +51,14 @@ const REQUIRES: Readonly<Record<string, readonly string[]>> = {
   m07_moc: ["m02_wiki", "m04_tl"],
 };
 
+// Thứ tự hàng theo A22 mục 1.
 const MODULE_IDS = [
   "m01_idea",
   "m02_wiki",
   "m03_rel",
+  "m06_prop",
   "m04_tl",
   "m05_cal",
-  "m06_prop",
   "m07_moc",
   "m08_journey",
   "m09_pub",

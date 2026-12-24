@@ -96,8 +96,9 @@ Tinh chỉnh từng tính năng trong một mô-đun («Tinh chỉnh…» chỉ 
 
 - **Đã đọc** 10/10 và #758. Mở thêm các thành phần `ui/` đang dùng, để Hủy trả đúng giá trị và focus.
 - **Đã xong:** `toolset.ts` (tính công cụ), `preview.ts` (dòng xem trước), `ToolsetPage`, `ToolRow`, `PreviewDialog` chỉ nhận props. Phiếu nối lệnh thay `ToolsetSample.svelte` và `sample.ts`.
-- **Kiểm:** 13 ca Node (gồm 368 tổ hợp, và so bảng chép với `danh_muc_ma.toml`), 17 ca Playwright. Màn mới nên thay ca đỏ bằng 13 đột biến, ca tương ứng đều đỏ. Ảnh ở `app/screenshots/P-B84/`.
-- **Cho phiếu nối lệnh:** mục tự chỉnh giữ danh sách tính năng lúc bấm, không chỉ mức; `module_preferences` chỉ có mức, nên ghi cả `feature_overrides`.
+- **Kiểm:** 17 ca Node (gồm 368 tổ hợp, và so bảng chép với `danh_muc_ma.toml`), 20 ca Playwright. Màn mới nên thay ca đỏ bằng 13 đột biến, ca tương ứng đều đỏ. Ảnh ở `app/screenshots/P-B84/`.
+- **Vòng 1 (25/12):** Quyển tính từ kết quả của Truyện rồi mới xét mục đổi riêng, nên mô-đun gốc Truyện bật kéo theo vẫn còn khi Quyển tắt mục theo nó. Dòng Tắt của mô-đun chỉ bật kéo theo ghi «vì không còn công cụ nào cần». Năm chỗ lệch hình: thứ tự mô-đun, ô biểu tượng, nút về, câu ở Quyển, dải nhắc gắn cảnh đều sửa theo A22.
+- **Cho phiếu nối lệnh:** đưa tên nơi đã mở vào `backTo`, và `fromScene` khi mở từ «Xem cách bật gắn cảnh…»; bản mẫu suy cả hai từ `?focus=m04_tl` và phạm vi. mục tự chỉnh giữ danh sách tính năng lúc bấm, không chỉ mức; `module_preferences` chỉ có mức, nên ghi cả `feature_overrides`.
 
 **Đã chọn** (phiếu chưa nói)
 
@@ -105,6 +106,7 @@ Tinh chỉnh từng tính năng trong một mô-đun («Tinh chỉnh…» chỉ 
 - Ở phạm vi Quyển, cách viết và gói chỉ xem, vì Quyển chỉ giữ mục đổi riêng.
 - Mục tự chỉnh thắng cả gói thêm sau.
 - Mặc định cho Truyện mới bắt đầu bằng Kết hợp, theo A10.
+- Truyện tắt Wiki, Quyển bật riêng Wiki: chỉ Wiki bật ở Quyển đó; Quan hệ vẫn tắt như Truyện cho tới khi Quyển bật.
 
 **Chỗ lệch bản sao** (A22 mục 1 `1798042426-8033`, A10)
 
@@ -122,5 +124,5 @@ Tinh chỉnh từng tính năng trong một mô-đun («Tinh chỉnh…» chỉ 
 
 **Câu hỏi cho TL:** không có.
 
-- **Bước kế:** duyệt vòng 1; Người kiểm xem hình trên Windows.
-- **Tiêu hao:** 1 phiên; không đọc được % hạn mức.
+- **Bước kế:** duyệt vòng 2; Người kiểm xem hình trên Windows.
+- **Tiêu hao:** 2 phiên; không đọc được % hạn mức.

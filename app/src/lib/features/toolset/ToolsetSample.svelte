@@ -38,6 +38,12 @@
       : ((requested === "volume" ? SAMPLE_VOLUMES[0]?.id : undefined) ??
           STORY_SCOPE),
   );
+  // Lối «Xem cách bật gắn cảnh…» của cột Timeline là lối duy nhất mở đúng dòng Timeline (A22 §7).
+  const fromScene = $derived(params.get("focus") === "m04_tl");
+  const backTo = $derived.by(() => {
+    if (scope === NEW_STORY_SCOPE) return t("toolset.page.back_settings");
+    return fromScene ? t("toolset.page.back_timeline") : SAMPLE_STORY_TITLE;
+  });
   let stale = $derived(params.get("case") === "stale");
 
   // Kho chuyển sang chỉ đọc khi thông báo còn trên màn: Hoàn tác cũng là một lần ghi nên phải gỡ.
@@ -74,6 +80,8 @@
   {situation}
   {stale}
   focusModule={params.get("focus")}
+  {fromScene}
+  {backTo}
   onscope={(next: ToolScope) => (scope = next)}
   onreload={reload}
   onapply={apply}

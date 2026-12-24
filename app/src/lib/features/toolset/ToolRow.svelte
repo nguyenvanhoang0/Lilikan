@@ -56,9 +56,11 @@
   aria-labelledby={`${id}-name`}
   data-module={module.id}
 >
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d={MODULE_ICONS[module.id]} />
-  </svg>
+  <span class="icon">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d={MODULE_ICONS[module.id]} />
+    </svg>
+  </span>
   <div class="text">
     <p class="name">
       <b id={`${id}-name`}>{name}</b>
@@ -129,10 +131,21 @@
     outline: var(--focus-ring-width) solid var(--color-focus);
   }
 
-  svg {
+  /* A22 `.mi`: ô 30 px bo góc, nền nhạt, biểu tượng 16 px. */
+  .icon {
+    --tile: 30px;
+    display: grid;
     flex: none;
-    inline-size: var(--space-5);
-    block-size: var(--space-5);
+    place-items: center;
+    inline-size: var(--tile);
+    block-size: var(--tile);
+    border-radius: var(--radius-control);
+    background: var(--color-selected);
+  }
+
+  svg {
+    inline-size: var(--space-4);
+    block-size: var(--space-4);
     fill: none;
     stroke: currentColor;
     stroke-width: 1.6;
@@ -140,7 +153,7 @@
     stroke-linejoin: round;
   }
 
-  .off svg,
+  .off .icon,
   .off b {
     color: var(--color-text-muted);
   }
