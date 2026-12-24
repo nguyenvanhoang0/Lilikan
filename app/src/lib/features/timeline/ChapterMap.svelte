@@ -49,6 +49,8 @@
   }
 
   function moveDrag(event: PointerEvent & { currentTarget: HTMLElement }) {
+    // Nhả chuột ngoài bản đồ thì không có `pointerup` ở đây.
+    if (event.buttons === 0) drag = null;
     if (!drag) return;
     const dx = event.clientX - drag.x;
     const dy = event.clientY - drag.y;
@@ -61,8 +63,9 @@
     event.currentTarget.scrollTop = drag.top - dy;
   }
 
-  function pick(chapterId: string): void {
-    if (dragged) return;
+  // Chỉ bỏ cú bấm chuột kết thúc lượt kéo; bấm bằng phím có `detail` bằng 0.
+  function pick(event: MouseEvent, chapterId: string): void {
+    if (dragged && event.detail > 0) return;
     onpick(chapterId);
   }
 </script>
@@ -101,7 +104,7 @@
         aria-label={chapterLabel(chapter)}
         title={chapterLabel(chapter)}
         aria-current={chapter === current ? "true" : undefined}
-        onclick={() => pick(chapter.chapter_id)}
+        onclick={(event) => pick(event, chapter.chapter_id)}
       >
         {chapter.chapter_no ?? "–"}
       </button>

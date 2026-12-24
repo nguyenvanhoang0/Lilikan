@@ -212,7 +212,11 @@ test.describe("timeline list", () => {
       100, 60,
     ]);
     await expect(page.locator("[data-chapter]:focus")).toHaveCount(0);
-    // Bấm ngay sau khi kéo vẫn là bấm.
+    // Ngay sau khi kéo, phím Enter và bấm chuột vẫn tới Chương.
+    await map.getByRole("button", { name: /^Chương 99 / }).press("Enter");
+    await expect(page.locator("[data-chapter]:focus")).toContainText(
+      "Chương 99 ",
+    );
     await map.getByRole("button", { name: /^Chương 100 / }).click();
     await expect(page.locator("[data-chapter]:focus")).toHaveCount(1);
   });
