@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Quyển, trang Truyện
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): nhãn Chương cần bản đã lưu. Sửa 23/12 (TL) theo mô phỏng #656, chủ dự án đồng ý 14:01: cỡ hộp 560 px, sáu nhãn và hai nhãn đăng, Hoàn tác nhãn, chỗ đứng khi Gom, cách đánh số. Sửa 23/12 (TL) theo mô phỏng [#678](https://github.com/nguyenvanhoang0/Lilikan/pull/678), chủ dự án đồng ý 19:04: số Chương khi dời ra ngoài Quyển, «+ Quyển mới…» ở cả hộp Dời, ca `no_match`, dữ liệu mẫu cho Hoàn tác nhãn.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #678 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #678 đã duyệt 23/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
@@ -84,7 +84,7 @@
 - [x] Ca đo hình học: ba hộp rộng 560 px; danh sách đổi số cuộn trong hộp, hai nút luôn thấy; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
 - [x] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #717, duyệt vòng 2 Đạt, phần hình Đạt, CI xanh, gộp `79c6ea2` 24/12)
 - [ ] **Người kiểm:** xem hình trên Windows.
 
 ## Không làm
@@ -122,6 +122,6 @@
 
 **Câu hỏi cho TL**
 
-1. Quyển mới chưa có tên: hiện «Quyển 3», đổi tên sau. Bản thử nói đặt tên ở hộp riêng trước. Giữ cách này không?
-2. Nhãn đang hiện: đã chọn mốc xác nhận gần nhất. Vì vậy Hoàn tác có thể xác nhận lại hai mốc: bản cũ, rồi nhãn đang hiện trước đó. Khi Đăng kỳ bật và nhãn trước là Đã đăng, lõi sẽ từ chối lượt thứ hai. Cần quy tắc khác cho ca này không?
-3. Chữ mới: «Chưa có bản đã lưu để gắn nhãn», «Chương đang ở đúng chỗ này.», «Giữ chỗ kể, chỉ đổi Quyển», «Không Chương nào khác đổi số.» (có ở bản sao). Có sửa câu nào không?
+1. Quyển mới chưa có tên: hiện «Quyển 3 · chưa đặt tên», đổi tên sau. Bản thử nói đặt tên ở hộp riêng trước. Giữ cách này không? **TL trả lời 24/12 (chủ dự án đồng ý 14:18):** giữ, tên đổi tại chỗ (P-B57).
+2. Nhãn đang hiện: đã chọn mốc xác nhận gần nhất. Vì vậy Hoàn tác có thể xác nhận lại hai mốc: bản cũ, rồi nhãn đang hiện trước đó. Khi Đăng kỳ bật và nhãn trước là Đã đăng, lõi sẽ từ chối lượt thứ hai. Cần quy tắc khác cho ca này không? **TL trả lời 24/12 (chủ dự án đồng ý 14:18):** phiếu nối lệnh thêm một lệnh hoàn tác nhãn riêng ở lõi, trả đúng nhãn trước đó trong một giao dịch; không ghép hai lượt xác nhận. Màn mẫu giữ nguyên.
+3. Chữ mới: «Chưa có bản đã lưu để gắn nhãn», «Chương đang ở đúng chỗ này.», «Giữ chỗ kể, chỉ đổi Quyển», «Không Chương nào khác đổi số.» (có ở bản sao). Có sửa câu nào không? **TL trả lời 24/12 (chủ dự án đồng ý 14:18):** không.
