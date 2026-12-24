@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** nhập gói ([P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md)), màn nhập gói ([P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md)), Tiến độ của Truyện được chép, sao lưu sau khi chép.
 - **Bản sửa của** Không có. TL thấy khi thử cho [P-A57](P-A57-gioi-han-sao-chep-va-tham-chieu-tuy-chon.md) (22/12 22:00); chủ dự án cho viết phiếu 22/12 22:25. Rà tiếp ra cùng một nguyên nhân ở các loại bản ghi khác, gom vào phiếu này.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** — ([P-A43](P-A43-dinh-danh-ban-ghi-theo-loai-trong-goi.md), [P-A45](P-A45-ban-ghi-con-theo-quyet-dinh-cua-cha.md), [P-A54](P-A54-chup-du-so-va-nhom-luu-tru-cua-codec.md) đã gộp); **Mở khóa** phiếu nối màn nhập gói với lệnh thật (dự kiến)
 
 ## Mục lục đọc
@@ -110,7 +110,7 @@ Hậu quả của dòng `archive_op`: sau khi chép, sao lưu **cả hai Truyệ
 
 - [x] Mười bốn ca của Bảng ca đạt; ca 1–9, 13, 14 đỏ trước khi sửa. Phần «dùng chung bộ Thư viện» của ca 7 là hồi quy.
 - [x] Bộ thử P-A25, P-A43, P-A45, P-A46, P-A54, P-A55, P-A56 đạt, không sửa kỳ vọng.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #619, duyệt vòng 1 Đạt, CI xanh, gộp `7894204` 24/12)
 
 ## Không làm
 
