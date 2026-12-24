@@ -234,6 +234,7 @@ fn b17_desktop_child() {
                 directory,
                 Box::new(move || Some(vault.clone())),
                 Box::new(|| None),
+                Box::new(|| None),
                 started,
             )?;
             fs::write(&stage, "adapter ready").unwrap();
