@@ -35,6 +35,7 @@
   ]);
 
   let chord = $state("");
+  let box = $state<HTMLElement>();
   let actions = $state<HTMLElement>();
   const verdict = $derived(chord ? judge(command.id, chord, bindings) : null);
   const name = (id: string) => t(`settings_general.command.${id}`);
@@ -67,12 +68,12 @@
     if (next) void propose(next);
   }
 
-  // Focus sang nút Gán để Enter xác nhận ngay; bị từ chối thì đứng yên, chờ tổ hợp khác.
+  // Focus sang nút Gán để Enter xác nhận ngay. Bị từ chối thì nút Gán khóa và làm mất focus, nên về ô chờ phím.
   async function propose(next: string) {
     chord = next;
     await tick();
-    if (!verdict?.refused)
-      actions?.querySelector<HTMLElement>("[data-assign] button")?.focus();
+    if (verdict?.refused) box?.focus();
+    else actions?.querySelector<HTMLElement>("[data-assign] button")?.focus();
   }
 
   function finish(next: string) {
@@ -85,15 +86,27 @@
 
 <Dialog
   bind:open
+  size="medium"
   title={t("settings_general.keys.dialog", { name: name(command.id) })}
 >
   <p class="crumb">{t("settings_general.keys.crumb")}</p>
   <p>{t("settings_general.keys.prompt")}</p>
-  <div class="capture" aria-live="polite" data-chord>
+  <div
+    class="capture"
+    aria-live="polite"
+    tabindex="-1"
+    data-chord
+    bind:this={box}
+  >
     {chord || t("settings_general.keys.waiting")}
   </div>
   {#if message}
-    <p class="message" role="status" data-key-message>{message}</p>
+    <p class="message" role="status" data-key-message>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01" />
+      </svg>
+      <span>{message}</span>
+    </p>
   {/if}
   {#snippet footer()}
     <div class="actions" bind:this={actions}>
@@ -152,7 +165,14 @@
     font-size: var(--font-size-heading);
   }
 
+  .capture:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+  }
+
   .message {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
     margin-block: var(--space-3) 0;
     padding: var(--space-2) var(--space-3);
     border: var(--border-width) solid
@@ -160,6 +180,17 @@
     border-radius: var(--radius-control);
     background: color-mix(in srgb, var(--color-warm) 10%, var(--color-paper));
     font-size: var(--font-size-secondary);
+  }
+
+  svg {
+    flex: none;
+    inline-size: var(--space-4);
+    block-size: var(--space-4);
+    fill: none;
+    stroke: var(--color-warm);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .actions {

@@ -177,6 +177,7 @@ test("moves a used key only after confirming, and undo returns both", async ({
   await expect(message(page)).toHaveText(
     "Đang dùng cho «In đậm». Gán sẽ bỏ phím khỏi lệnh đó.",
   );
+  await expect(message(page).locator("svg")).toBeVisible();
   await expect(inDialog(page, "Gán và bỏ ở lệnh kia")).toBeFocused();
   await inDialog(page, "Hủy").click();
   await expect(dialog(page)).toHaveCount(0);
@@ -198,6 +199,81 @@ test("moves a used key only after confirming, and undo returns both", async ({
   await expect(command(page, "underline").locator("kbd")).toHaveText("Ctrl+U");
   await expect(command(page, "bold").locator("kbd")).toHaveText("Ctrl+B");
   await expect(command(page, "underline").getByRole("button")).toBeFocused();
+});
+
+test("undo after leaving and returning changes the visible table too", async ({
+  page,
+}) => {
+  await openKeys(page);
+  await assign(page, "underline");
+  await page.keyboard.press("Control+b");
+  await inDialog(page, "Gán và bỏ ở lệnh kia").click();
+  await expect(command(page, "underline").locator("kbd")).toHaveText("Ctrl+B");
+  await page.evaluate(() => (location.hash = "#/"));
+  await expect(frame(page)).toHaveCount(0);
+  await page.evaluate(() => (location.hash = "#/p/settings-general"));
+  await group(page, "Phím tắt").click();
+  await expect(command(page, "bold")).toContainText("Chưa gán");
+
+  await undo(page).click();
+  await expect(command(page, "underline").locator("kbd")).toHaveText("Ctrl+U");
+  await expect(command(page, "bold").locator("kbd")).toHaveText("Ctrl+B");
+  await expect(command(page, "underline").getByRole("button")).toBeFocused();
+
+  // Lần gán kế không ghi lại bảng cũ.
+  await assign(page, "clear_format");
+  await page.keyboard.press("Control+j");
+  await inDialog(page, "Gán").click();
+  await expect(command(page, "underline").locator("kbd")).toHaveText("Ctrl+U");
+  await expect(command(page, "bold").locator("kbd")).toHaveText("Ctrl+B");
+});
+
+test("undo from another group or from search results focuses the heading", async ({
+  page,
+}) => {
+  await openKeys(page);
+  for (const leave of [
+    () => group(page, "Trợ giúp").click(),
+    () => search(page).fill("chu de"),
+  ]) {
+    await assign(page, "italic");
+    await inDialog(page, "Bỏ phím").click();
+    await expect(command(page, "italic")).toContainText("Chưa gán");
+    await leave();
+    await expect(command(page, "italic")).toHaveCount(0);
+    await undo(page).click();
+    await expect(heading(page)).toBeFocused();
+    await group(page, "Phím tắt").click();
+    await expect(command(page, "italic").locator("kbd")).toHaveText("Ctrl+I");
+  }
+  // «Về mặc định» đi cùng đường.
+  await assign(page, "italic");
+  await inDialog(page, "Bỏ phím").click();
+  await page.getByRole("button", { name: "Về mặc định", exact: true }).click();
+  await expect(page.getByLabel("Lọc phím")).toBeFocused();
+  await group(page, "Trợ giúp").click();
+  await undo(page).click();
+  await expect(heading(page)).toBeFocused();
+});
+
+test("a refused key after a valid one keeps focus in the dialog", async ({
+  page,
+}) => {
+  await openKeys(page);
+  await assign(page, "underline");
+  const box = page.locator("[data-chord]");
+  for (let round = 0; round < 2; round += 1) {
+    await page.keyboard.press("Control+j");
+    await expect(inDialog(page, "Gán")).toBeFocused();
+    await page.keyboard.press("Control+Alt+m");
+    await expect(message(page)).toContainText("AltGr");
+    await expect(box).toBeFocused();
+    // Enter lúc này không gán gì và không đóng hộp.
+    await page.keyboard.press("Enter");
+    await expect(dialog(page)).toBeVisible();
+  }
+  await page.keyboard.press("Tab");
+  await expect(inDialog(page, "Bỏ phím")).toBeFocused();
 });
 
 test("names redo as the owner of Ctrl+Y", async ({ page }) => {
@@ -361,6 +437,7 @@ test("help and licenses open offline and return focus", async ({
   ]) {
     await page.getByRole("button", { name: button }).click();
     await expect(dialog(page).getByRole("region")).toContainText(text);
+    expect((await dialog(page).boundingBox()).width).toBe(560);
     await page.keyboard.press("Escape");
     await expect(dialog(page)).toHaveCount(0);
     await expect(page.getByRole("button", { name: button })).toBeFocused();
@@ -387,6 +464,11 @@ test("a read-only or locked vault dims writes and keeps reading open", async ({
     await expect(theme(page)).toBeDisabled();
     for (const radio of await frame(page).getByRole("radio").all())
       await expect(radio).toBeDisabled();
+    // Cả lựa chọn đang chọn cũng mờ, không chỉ bị khóa.
+    for (const id of ["scrollbar", "nav_position", "library_view"])
+      await expect(
+        setting(page, id).getByRole("radiogroup").locator(".."),
+      ).toHaveCSS("opacity", "0.45");
     for (const box of await frame(page).getByRole("checkbox").all())
       await expect(box).toBeDisabled();
     await search(page).fill("chu de");
@@ -454,8 +536,16 @@ test("the ? button explains on focus and Esc closes only the tip", async ({
   await expect(page.getByRole("tooltip")).toContainText(
     "Ẩn vẫn cuộn được bằng bánh xe và phím",
   );
+  // A22 `.htip`: nền tối, bên phải nút ?, rộng 300 px.
+  const tip = page.getByRole("tooltip");
+  const [place, anchor] = [await tip.boundingBox(), await button.boundingBox()];
+  expect(place.width).toBe(300);
+  expect(place.x).toBeGreaterThan(anchor.x + anchor.width);
+  expect(place.y).toBeLessThan(anchor.y);
+  await expect(tip).toHaveCSS("background-color", "rgb(35, 61, 50)");
+  await expect(tip).toHaveCSS("color", "rgb(255, 255, 255)");
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("tooltip")).toHaveCount(0);
+  await expect(tip).toHaveCount(0);
   await expect(button).toBeFocused();
 });
 

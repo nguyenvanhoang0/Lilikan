@@ -165,7 +165,7 @@
   "settings_general.look.theme.dark": "Tối",
   "settings_general.look.theme.description": "Màu của các thanh đi theo chủ đề.",
   "settings_general.look.theme.dong_co": "Đồng cỏ",
-  "settings_general.look.theme.explanation": "Theo hệ thống đi theo Sáng / Tối của Windows. Chế độ Tương phản của Windows luôn được ưu tiên.",
+  "settings_general.look.theme.explanation": "Sáng, Giấy ấm, Ngà, Đồng cỏ, Tối. Thanh điều hướng và thanh trạng thái đổi theo chủ đề.",
   "settings_general.look.theme.giay_am": "Giấy ấm",
   "settings_general.look.theme.nga": "Ngà",
   "settings_general.look.theme.sang": "Sáng",

@@ -74,16 +74,17 @@
   .tip {
     position: absolute;
     z-index: 1;
-    inset-block-start: calc(100% + var(--space-1));
-    inset-inline-start: 0;
+    inset-block-start: calc(var(--space-3) / -2);
+    inset-inline-start: calc(100% + var(--space-3) / 2);
     box-sizing: border-box;
-    inline-size: calc(var(--space-6) * 10);
+    inline-size: calc(var(--space-6) * 9 + var(--space-3));
     padding: var(--space-2) var(--space-3);
-    border: var(--border-width) solid var(--color-line);
+    /* Tương phản cao bỏ bóng và nền: viền trong suốt khi đó hiện thành đường bao. */
+    border: var(--border-width) solid transparent;
     border-radius: var(--radius-control);
-    background: var(--color-paper);
+    background: var(--color-toast);
     box-shadow: var(--shadow-overlay);
-    color: var(--color-text);
+    color: var(--color-on-toast);
     font-size: var(--font-size-secondary);
     font-weight: var(--font-weight-regular);
     line-height: var(--line-height-secondary);

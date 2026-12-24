@@ -49,16 +49,18 @@
     description={text(`${id}.description`)}
     explanation={explained ? text(`${id}.explanation`) : undefined}
   >
-    <SegmentedControl
-      label={text(id)}
-      options={options.map((value) => ({
-        value,
-        label: text(`${id}.${value}`),
-        disabled,
-      }))}
-      value={values[field]}
-      onchange={(value: string) => set({ [field]: value })}
-    />
+    <div class:locked={disabled}>
+      <SegmentedControl
+        label={text(id)}
+        options={options.map((value) => ({
+          value,
+          label: text(`${id}.${value}`),
+          disabled,
+        }))}
+        value={values[field]}
+        onchange={(value: string) => set({ [field]: value })}
+      />
+    </div>
   </SettingRow>
 {/snippet}
 
@@ -122,6 +124,11 @@
 </section>
 
 <style>
+  /* `SegmentedControl` chung khóa cả nhóm mà lựa chọn đang chọn vẫn đậm; mờ theo A22 `.seg`. */
+  .locked {
+    opacity: 0.45;
+  }
+
   .checks {
     display: flex;
     flex-wrap: wrap;

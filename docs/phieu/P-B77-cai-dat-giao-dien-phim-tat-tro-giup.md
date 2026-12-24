@@ -93,7 +93,7 @@ Nhóm Soạn thảo ([P-B78](P-B78-cai-dat-soan-thao-va-mac-dinh-truyen-moi.md))
 
 - **Đã đọc** 14/14, mô phỏng #699. Đọc thêm: HTML A22, A0 dòng 2361 (mặc định), `Dialog.svelte`, `Dropdown.svelte`.
 - **Đã xong:** `#/p/settings-general` trên dữ liệu mẫu. Lựa chọn còn khi rời trang, mất khi tải lại. `main.ts` giữ chủ đề đang đặt khi qua mốc 1.024 px. `SearchPage`, `SettingsPage` có `embedded`.
-- **Kiểm:** 20 ca `settings-general.spec.js`, 5 ca `shortcuts.test.js`. Trả ba tệp có sẵn về bản cũ thì ca đổi chủ đề và hai ca `embedded` bật đỏ; hai ca `embedded` tắt là hồi quy. Bỏ bắt phím ở pha capture thì ca phím của app đỏ. Ảnh: `app/screenshots/P-B77/`.
+- **Kiểm:** 23 ca `settings-general.spec.js`, 5 ca `shortcuts.test.js`. Trả ba tệp có sẵn về bản cũ thì ca đổi chủ đề và hai ca `embedded` bật đỏ; hai ca `embedded` tắt là hồi quy. Bỏ bắt phím ở pha capture thì ca phím của app đỏ. Ảnh: `app/screenshots/P-B77/`.
 - **Chờ Người kiểm:** hình; nhấn phím thật ở hộp Gán phím trên Windows (WebView2 có thể giữ vài tổ hợp).
 
 **Chỗ lệch bản sao** (A22, A0 `1798042426-8033`; P10b)
@@ -106,6 +106,9 @@ Nhóm Soạn thảo ([P-B78](P-B78-cai-dat-soan-thao-va-mac-dinh-truyen-moi.md))
 | Thư viện chức năng | một dòng ở Trợ giúp | không có | Không làm |
 | Dải kho khóa | một câu | câu của `ViewStateNotice`, thêm câu về Trợ giúp | Dùng thành phần chung |
 | Nút về | «Trở lại Chương 12» | «Quay lại» | Màn mẫu không biết Chương |
+| Hộp Gán phím, hộp đọc | 520 và 560 px, đường dẫn trên tiêu đề | 480 và 560 px, đường dẫn dưới tiêu đề | Cỡ và khung của `Dialog` chung |
+| Dải báo phím trùng | nền hổ phách `--warnBg` | nền pha từ `--color-warm`, ngả đỏ ở Sáng | Chưa có token; giống `ViewStateNotice` |
+| Giải thích Chủ đề | có «(A1.2 #87)» | bỏ phần trong ngoặc | Mã quyết định, không phải chữ cho tác giả |
 | Khung trang | sát mép, cột nhóm đứng yên | trong lề của `FeatureFrame`, cuộn cả trang | Khung xem chung |
 
 **Câu hỏi cho TL**
@@ -114,5 +117,6 @@ Nhóm Soạn thảo ([P-B78](P-B78-cai-dat-soan-thao-va-mac-dinh-truyen-moi.md))
 2. Từ chối thêm ba loại phiếu chưa nêu: mọi tổ hợp Win+…, phím gõ chữ không kèm Ctrl hoặc Alt, và phím của lệnh cố định. Giữ không?
 3. Thanh trạng thái dựng đủ 12 mục của A0, không chỉ ba mục phiếu nêu. Giữ không?
 
-- **Phiếu nối dây:** thay `sample.ts`, truyền `write`, `data`; bắt Ctrl+,; mã cho sáu thiết lập; danh sách giấy phép thật.
+- **Cho TL:** `SegmentedControl` chung bị khóa mà lựa chọn đang chọn vẫn đậm; phiếu này làm mờ ở `AppearanceGroup.svelte`. Sửa ở `ui/` thì bỏ lớp `locked` đó.
+- **Phiếu nối dây:** chặn Hoàn tác khi kho đã chuyển sang chỉ đọc; thay `sample.ts`, truyền `write`, `data`; bắt Ctrl+,; mã cho sáu thiết lập; danh sách giấy phép thật.
 - **Tiêu hao:** 1 phiên; không đọc được % hạn mức.

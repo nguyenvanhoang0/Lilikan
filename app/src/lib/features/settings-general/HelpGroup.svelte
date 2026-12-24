@@ -44,7 +44,7 @@
   {@render row("software_license", () => read("software_license"))}
 </section>
 
-<Dialog bind:open title={text(`${reading}.title`)}>
+<Dialog bind:open size="preview" title={text(`${reading}.title`)}>
   <p class="crumb">{text(`${reading}.crumb`)}</p>
   <!-- Vùng cuộn nhận focus để đọc bằng bàn phím. -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->

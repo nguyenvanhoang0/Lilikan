@@ -32,7 +32,6 @@
   let filter = $state<string>("all");
   let editing = $state<ShortcutCommand | null>(null);
   let dialogOpen = $state(false);
-  let root = $state<HTMLElement>();
 
   const name = (command: ShortcutCommand) =>
     t(`settings_general.command.${command.id}`);
@@ -67,12 +66,17 @@
       .join(" · ");
   }
 
-  // Dòng có thể đã rời bộ lọc sau khi đổi phím; khi đó focus về ô lọc thay vì mất.
-  async function focusCommand(id: string) {
+  // Hoàn tác có thể chạy khi nhóm này đã rời màn hoặc đã dựng lại, nên tìm trong trang đang mở, không giữ phần tử.
+  // Dòng rời bộ lọc thì focus về ô lọc; đang ở nhóm khác hoặc ở kết quả tìm thì về tiêu đề.
+  async function focusCommand(id?: string) {
     await tick();
+    const page = globalThis.document.querySelector("[data-settings-general]");
     const target =
-      root?.querySelector<HTMLElement>(`[data-command="${id}"] button`) ??
-      root?.querySelector<HTMLElement>("input");
+      page?.querySelector<HTMLElement>(
+        `[data-command="${id}"] button:enabled`,
+      ) ??
+      page?.querySelector<HTMLElement>('[data-setting="filter"] input') ??
+      page?.querySelector<HTMLElement>("h2");
     target?.focus();
   }
 
@@ -102,11 +106,9 @@
       );
     void focusCommand(command.id);
   }
-
-  const focusFilter = () => root?.querySelector("input")?.focus();
 </script>
 
-<div class="keys" bind:this={root}>
+<div class="keys">
   <div class="tools">
     <div class="filter" data-setting="filter">
       <div data-control>
@@ -135,9 +137,9 @@
         change(
           DEFAULT_BINDINGS,
           t("settings_general.keys.reset_done"),
-          focusFilter,
+          () => void focusCommand(),
         );
-        focusFilter();
+        void focusCommand();
       }}
     />
   </div>

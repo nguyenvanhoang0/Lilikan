@@ -11,17 +11,13 @@
   let { params, onback }: FeatureViewProps = $props();
 
   const situation = $derived(viewState(params));
-  let appearance = $state.raw(sampleSession.appearance);
-  let bindings = $state.raw(sampleSession.bindings);
 
   function changeAppearance(next: AppearanceValues) {
-    if (next.theme !== appearance.theme) applyTheme(next.theme);
-    appearance = next;
+    if (next.theme !== sampleSession.appearance.theme) applyTheme(next.theme);
     sampleSession.appearance = next;
   }
 
   function changeBindings(next: Bindings) {
-    bindings = next;
     sampleSession.bindings = next;
   }
 </script>
@@ -30,8 +26,8 @@
   <SettingsGeneral
     state={situation}
     initialQuery={sampleQuery(situation)}
-    {appearance}
-    {bindings}
+    appearance={sampleSession.appearance}
+    bindings={sampleSession.bindings}
     licenses={SAMPLE_LICENSES}
     onappearance={changeAppearance}
     onbindings={changeBindings}
