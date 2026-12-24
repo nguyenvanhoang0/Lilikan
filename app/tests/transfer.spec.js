@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import {
   applyToAll,
   choiceOf,
+  choicesFor,
   importRequest,
 } from "../src/lib/features/transfer/transfer.ts";
 
@@ -27,6 +28,10 @@ const CHAPTER_12 = "Chương 12 · Cầu Bến Gió";
 const CHAPTER_14 = "Chương 14 · Lá thư gấp tư";
 const SAU = "Ông Sáu";
 const COLLIDING = "Chương 9 · Nước lên";
+// Vào Lưu trữ cùng Quyển nên không chép riêng được.
+const BLOCKED = "Chương 34 · Ra cửa sông";
+const BLOCKED_REASON =
+  "Chương này vào Lưu trữ cùng Quyển 3. Muốn có bản sao thì chép cả Quyển.";
 const NEXT = "Tiếp: chọn cách xử lý";
 const STEP_MS = 500;
 
@@ -65,6 +70,11 @@ test.describe("rules", () => {
     stories: [],
     collides,
     edited: null,
+    copy_blocked: null,
+  });
+  const blocked = (id, collides) => ({
+    ...item(id, collides),
+    copy_blocked: "reason",
   });
   const items = [item("a"), item("b"), item("x", true)];
 
@@ -90,6 +100,30 @@ test.describe("rules", () => {
     });
   });
 
+  test("an item that cannot be copied alone offers the other choices", () => {
+    expect(choicesFor(blocked("a"))).toEqual(["keep_local", "take_incoming"]);
+    expect(choicesFor(blocked("x", true))).toEqual(["skip"]);
+  });
+
+  test("copying all leaves blocked items alone and never sends their copy", () => {
+    const mixed = [item("a"), blocked("b"), blocked("c"), blocked("x", true)];
+    const chosen = applyToAll(mixed, { b: "take_incoming" }, "copy");
+    expect(chosen).toEqual({ a: "copy", b: "take_incoming" });
+    const preview = { items: mixed, unsupported: [] };
+    expect(importRequest(preview, chosen).decisions).toEqual({
+      a: "copy",
+      b: "take_incoming",
+      c: "keep_local",
+    });
+    // Lựa chọn cũ không còn hợp thì về mặc định, không gửi đi.
+    const stale = { a: "copy", b: "copy", c: "copy", x: "copy" };
+    expect(importRequest(preview, stale).decisions).toEqual({
+      a: "copy",
+      b: "keep_local",
+      c: "keep_local",
+    });
+  });
+
   test("a skipped item sends no decision", () => {
     const preview = { items, unsupported: ["Lịch hư cấu"] };
     expect(importRequest(preview, { a: "copy" })).toEqual({
@@ -100,7 +134,7 @@ test.describe("rules", () => {
 });
 
 test.describe("import", () => {
-  test("shows the counts before writing, then the four items and defaults", async ({
+  test("shows the counts before writing, then the five items and defaults", async ({
     page,
   }) => {
     await openImport(page);
@@ -118,18 +152,19 @@ test.describe("import", () => {
     ).toHaveText([
       /^\s*14\s*mục mới\s*$/,
       /^\s*120\s*trùng hệt, dùng lại\s*$/,
-      /^\s*3\s*khác nhau, cần chọn\s*$/,
+      /^\s*4\s*khác nhau, cần chọn\s*$/,
       /^\s*1\s*xung đột định danh\s*$/,
     ]);
     await expect(card(page)).toHaveCount(0);
 
     await button(page, NEXT).click();
-    await expect(heading(page)).toHaveText("Nhập gói · 4 mục cần bạn chọn");
+    await expect(heading(page)).toHaveText("Nhập gói · 5 mục cần bạn chọn");
     await expect(heading(page)).toBeFocused();
     await expectChoices(page, {
       [CHAPTER_12]: "Giữ trong kho",
       [CHAPTER_14]: "Giữ trong kho",
       [SAU]: "Giữ trong kho",
+      [BLOCKED]: "Giữ trong kho",
       [COLLIDING]: "Bỏ mục này",
     });
     await expect(choice(page, COLLIDING, "Nhận từ gói")).toHaveCount(0);
@@ -152,6 +187,7 @@ test.describe("import", () => {
       [CHAPTER_12]: "Nhận từ gói",
       [CHAPTER_14]: "Nhận từ gói",
       [SAU]: "Nhận từ gói",
+      [BLOCKED]: "Nhận từ gói",
       [COLLIDING]: "Bỏ mục này",
     });
     await select(choice(page, CHAPTER_14, "Tạo bản sao"));
@@ -159,14 +195,49 @@ test.describe("import", () => {
       [CHAPTER_12]: "Nhận từ gói",
       [CHAPTER_14]: "Tạo bản sao",
       [SAU]: "Nhận từ gói",
+      [BLOCKED]: "Nhận từ gói",
       [COLLIDING]: "Bỏ mục này",
     });
     // Không còn đúng cho mọi mục, và bấm lại phải áp được lần nữa.
     await expect(applyAll(page, "Nhận bản trong gói")).not.toBeChecked();
     await select(applyAll(page, "Nhận bản trong gói"));
     await expectChoices(page, { [CHAPTER_14]: "Nhận từ gói" });
+  });
+
+  test("copying all skips the item that cannot be copied alone", async ({
+    page,
+  }) => {
+    await openResolve(page);
+    const row = table(page).getByRole("row").filter({ hasText: BLOCKED });
+    const copy = choice(page, BLOCKED, "Tạo bản sao");
+    await expect(copy).toBeVisible();
+    await expect(copy).toBeDisabled();
+    await expect(row).toContainText(BLOCKED_REASON);
+    await expect(table(page).getByText(BLOCKED_REASON)).toHaveCount(1);
+    // Mờ hơn lựa chọn bấm được cùng hàng.
+    const color = (name) =>
+      row
+        .getByText(name, { exact: true })
+        .evaluate((node) => getComputedStyle(node).color);
+    expect(await color("Tạo bản sao")).not.toBe(await color("Nhận từ gói"));
+
+    await select(choice(page, BLOCKED, "Nhận từ gói"));
     await select(applyAll(page, "Tạo bản sao"));
-    await expectChoices(page, { [COLLIDING]: "Tạo bản sao" });
+    const expected = {
+      [CHAPTER_12]: "Tạo bản sao",
+      [CHAPTER_14]: "Tạo bản sao",
+      [SAU]: "Tạo bản sao",
+      [BLOCKED]: "Nhận từ gói",
+      [COLLIDING]: "Tạo bản sao",
+    };
+    await expectChoices(page, expected);
+    // Bấm thẳng vào chữ mờ cũng không đổi.
+    await row.getByText("Tạo bản sao", { exact: true }).click({ force: true });
+    await expectChoices(page, expected);
+    // Phím mũi tên đi qua lựa chọn mờ.
+    await choice(page, BLOCKED, "Nhận từ gói").focus();
+    await page.keyboard.press("ArrowRight");
+    await expectChoices(page, { [BLOCKED]: "Giữ trong kho" });
   });
 
   test("keeps the choices after going back", async ({ page }) => {

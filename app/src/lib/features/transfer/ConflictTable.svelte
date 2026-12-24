@@ -6,6 +6,7 @@
   import {
     choiceOf,
     choicesFor,
+    shownChoices,
     type Choices,
     type ImportChoice,
     type ImportItem,
@@ -36,13 +37,17 @@
       <div role="cell">
         <SegmentedControl
           label={t("transfer.import.choice_label", { title: item.title })}
-          options={choicesFor(item).map((value) => ({
+          options={shownChoices(item).map((value) => ({
             value,
             label: t(`transfer.choice.${value}`),
+            disabled: !choicesFor(item).includes(value),
           }))}
           value={choiceOf(item, choices)}
           onchange={(choice: ImportChoice) => onchoose(item, choice)}
         />
+        {#if item.copy_blocked}
+          <small class="reason">{item.copy_blocked}</small>
+        {/if}
       </div>
     </div>
   {/each}
@@ -104,6 +109,10 @@
     color: var(--color-text-muted);
     font-size: var(--font-size-label);
     line-height: var(--line-height-label);
+  }
+
+  .reason {
+    margin-block-start: var(--space-1);
   }
 
   /* Cửa sổ hẹp: mỗi mục thành ba dòng, bỏ hàng đầu bảng vì không còn cột. */

@@ -15,6 +15,8 @@ export interface ImportItem extends Pick<VaultImportMatch, "id" | "kind"> {
   // Cùng ID phiên bản nhưng khác nội dung: không dùng lại, không thay được.
   readonly collides: boolean;
   readonly edited: { readonly local: number; readonly incoming: number } | null;
+  // Câu nói vì sao không chép riêng mục này được; trống khi chép được.
+  readonly copy_blocked: string | null;
 }
 
 export interface ImportPreview {
@@ -92,8 +94,16 @@ const DIFFERING: readonly ImportChoice[] = [
 ];
 const COLLIDING: readonly ImportChoice[] = ["skip", "copy"];
 
-export function choicesFor(item: ImportItem): readonly ImportChoice[] {
+// Mọi lựa chọn hiện ở mục, gồm cả «Tạo bản sao» đang bị chặn.
+export function shownChoices(item: ImportItem): readonly ImportChoice[] {
   return item.collides ? COLLIDING : DIFFERING;
+}
+
+// Lựa chọn dùng được: mục không chép riêng được thì không có «Tạo bản sao».
+export function choicesFor(item: ImportItem): readonly ImportChoice[] {
+  return shownChoices(item).filter(
+    (choice) => choice !== "copy" || item.copy_blocked === null,
+  );
 }
 
 // Mục chưa chọn, hoặc lựa chọn cũ không còn hợp với mục, thì về cách không đổi gì đang có.

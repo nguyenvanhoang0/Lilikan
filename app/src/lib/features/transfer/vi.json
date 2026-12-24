@@ -36,6 +36,7 @@
   "transfer.import.column.choice": "Cách xử lý",
   "transfer.import.column.difference": "Khác nhau",
   "transfer.import.column.item": "Mục",
+  "transfer.import.copy_blocked.volume": "Chương này vào Lưu trữ cùng {volume}. Muốn có bản sao thì chép cả Quyển.",
   "transfer.import.count.collides": "xung đột định danh",
   "transfer.import.count.differs": "khác nhau, cần chọn",
   "transfer.import.count.new": "mục mới",

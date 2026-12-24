@@ -33,6 +33,7 @@ function item(
     stories: [STORY_TITLE],
     collides: false,
     edited: null,
+    copy_blocked: null,
     ...extra,
   };
 }
@@ -45,6 +46,11 @@ const DIFFERING: readonly ImportItem[] = [
   item("wiki-sau", "Ông Sáu", {
     kind: "wiki_profile",
     stories: [STORY_TITLE, "Đồ ma lệnh"],
+  }),
+  item("chapter-34", "Chương 34 · Ra cửa sông", {
+    copy_blocked: t("transfer.import.copy_blocked.volume", {
+      volume: "Quyển 3",
+    }),
   }),
 ];
 const COLLIDING = item("chapter-9", "Chương 9 · Nước lên", { collides: true });
