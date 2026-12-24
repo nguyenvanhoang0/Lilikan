@@ -665,3 +665,51 @@ fn review_wide_year() {
         }
     })
 }
+
+// P-M46 vòng 2: mốc của lịch khác giữ đúng phía của ngưỡng 1 ms
+// ngay cả khi neo Gregory triệt tiêu gần hết số phút đã trôi.
+#[test]
+fn review_gregorian_threshold() {
+    run(true, |t, s| {
+        for anchor in [-10_000_000_000., 10_000_000_000.] {
+            let greg = create_calendar(t, s, "greg", "G", anchor, 3).unwrap();
+            for (w, second) in [
+                (0.083315, 4),            // sớm 1,10 ms
+                (0.083317, 5),            // sớm 0,98 ms
+                (0.08332333333333333, 5), // sớm 0,60 ms
+                (5. / 60., 5),
+                (5. / 60. + 0.00001, 5),
+            ] {
+                let lunar = create_calendar(t, s, "amduong", "A", w, 4).unwrap();
+                let g = load_calendar(t, greg).unwrap();
+                let a = load_calendar(t, lunar).unwrap();
+                let saved = to_world_min(&a, &Position::new()).unwrap();
+                assert_eq!(saved, w);
+                let p = from_world_min(&g, saved).unwrap();
+                assert_eq!(p["giay"], second, "anchor={anchor}, w={w}");
+            }
+            let g = load_calendar(t, greg).unwrap();
+            for second in [-6, -5, -4, 4, 5, 6] {
+                let w = f64::from(second) / 60.;
+                let p = from_world_min(&g, w).unwrap();
+                check(&g, p, w);
+            }
+        }
+    })
+}
+
+// P-M46 vòng 2: ở phút lớn, làm tròn cả ranh giới rồi trừ cũng làm mất độ chính xác.
+#[test]
+fn review_gregorian_large_world_minute() {
+    let g = model("greg");
+    // Hai giá trị f64 cách ranh giới lần lượt 0,9765625 ms và 0,9918212890625 ms.
+    for (w, second) in [(10_000_000_000.066_65_f64, 4), (10_000_000_000.083_317, 5)] {
+        for (at, expected) in [
+            (w.next_down(), second - 1),
+            (w, second),
+            (w.next_up(), second),
+        ] {
+            assert_eq!(from_world_min(&g, at).unwrap()["giay"], expected);
+        }
+    }
+}
