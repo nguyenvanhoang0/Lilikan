@@ -60,8 +60,23 @@ impl Table {
     }
 }
 
-fn table(kind: &str) -> Option<Table> {
-    Some(match kind {
+// Cùng một khai báo sinh phép tra và danh sách cho bộ thử đối chiếu lược đồ.
+macro_rules! tables {
+    ($($kind:literal => $table:expr,)*) => {
+        fn table(kind: &str) -> Option<Table> {
+            match kind {
+                $($kind => Some($table),)*
+                _ => None,
+            }
+        }
+        #[cfg(test)]
+        pub(super) fn table_names() -> impl Iterator<Item = (&'static str, &'static str)> {
+            [$($kind,)*].into_iter().map(|kind| (kind, table(kind).unwrap().name))
+        }
+    };
+}
+
+tables! {
         "object" => Table::id("objects", &[("object_kind", "kind")]),
         "scope" => Table::new("scopes"),
         "library" => Table::id("scopes", &[("id", "scope_id")]),
@@ -133,8 +148,6 @@ fn table(kind: &str) -> Option<Table> {
         "archive_op" => Table::new("archive_ops"),
         "archive_op_item" => Table::new("archive_op_items"),
         "chapter_note" => Table::id("chapter_notes", &[("id", "note_id")]),
-        _ => return None,
-    })
 }
 
 #[derive(Default)]

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** trang Cài đặt, trang Truyện
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): khối Bộ công cụ mặc định giao P-B84. Sửa 23/12 (TL) theo mô phỏng #650, chủ dự án đồng ý 14:01: đo ở khe Cài đặt thật, hai màn chung dữ liệu, thêm Ẩn và Hiện lại, gộp mục đang dùng qua xem trước.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): khối Bộ công cụ mặc định giao P-B84. Sửa 23/12 (TL) theo mô phỏng #650, chủ dự án đồng ý 14:01: đo ở khe Cài đặt thật, hai màn chung dữ liệu, thêm Ẩn và Hiện lại, gộp mục đang dùng qua xem trước. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: câu ở đầu khối Mặc định cho Truyện mới.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #650 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
@@ -43,7 +43,7 @@ Trong Cài đặt › Soạn thảo, tác giả thêm thẻ «Bến sông» vào
 - **Bộ danh sách của Thư viện:** Thẻ Wiki, Nhãn loại, Loại cảnh; tìm, thêm, «Đổi tên hoặc màu…», «Ẩn…» và «Hiện lại» (có Hoàn tác). Đổi mục đang dùng thì qua bước xem trước rồi «Áp thay đổi», có Hoàn tác. Màu thẻ chưa có token: tạm dùng token `--color-*` có sẵn, không viết mã màu, ghi nợ hình; mã màu lưu vào kho chờ danh mục.
 - **Trùng tên** (A1.2 #103): so sau khi bỏ dấu và chữ thường, không tự gộp. «Gộp» giữ ID mục cũ, chuyển mọi chỗ dùng; mục đang dùng thì qua bước xem trước nêu số chỗ chuyển và số Truyện tham chiếu (bản sao gộp ngay, ghi Chỗ lệch). «Đổi tên» xóa ô tên, giữ hộp. «Giữ cả hai» thêm «(2)», đã có thì «(3)». «Hủy» bỏ mục mới. Còn trùng thì «Áp dụng» mờ.
 - **Cài đặt của Truyện** (`story-settings`, `?story=<story_id>`, mặc định «Mùa gió chướng») chỉ có khối Bộ danh sách; khối Vai trò và menu ⋯ của thẻ trên hồ sơ không dựng. Màn `settings-writing` nhận `?list=tag&focus=<id>` để mở đúng mục. Mỗi bộ ghi «Bản riêng» hoặc «Tham chiếu Thư viện». Tham chiếu chỉ đọc, có «Chuyển thành bản riêng…»; Chép thì sửa tại Truyện.
-- Mặc định chỉ áp cho Truyện tạo sau này, câu này hiện ngay ở đầu khối.
+- Câu ở đầu khối: «Bộ công cụ chỉ áp cho Truyện tạo sau này. Truyện Tham chiếu theo bộ danh sách của Thư viện ngay khi bạn áp thay đổi.» Câu của A22 §5 chỉ nói vế đầu, ghi Chỗ lệch.
 - **Tình huống** (`?state=`): màn Soạn thảo có `first` (danh sách trống), `read_only`, `locked`, `many` (200 thẻ ở Thẻ Wiki), `no_match`; Cài đặt của Truyện có `read_only`, `locked`. Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
 - **Câu của từng tình huống.** `read_only`, `locked`: câu của `ViewStateNotice`, lệnh ghi mờ ở cả hai. `first`, `no_match`: câu của khối trong bản thử (dòng 437), `no_match` là ô tìm đã có chữ không khớp.
 

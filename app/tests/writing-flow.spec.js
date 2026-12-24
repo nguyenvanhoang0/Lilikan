@@ -231,7 +231,7 @@ test("B10-2 leaving the studio before the autosave tick still saves the text", a
   await page.keyboard.type("Chưa tới nhịp lưu");
   await expect(saveStatus(page)).toHaveText("Đang chờ lưu");
   // Rời Studio ngay: `session_end` chốt chữ dù chưa tới `[luu] tu_luu_lang`.
-  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
 
   await page.getByRole("link", { name: /^Truyện chưa đặt tên/ }).click();
@@ -298,7 +298,7 @@ test("B10-4 changing chapters waits for session_end and locks the editor meanwhi
   // Ghi nội dung ở B để lượt Thêm tiếp theo tạo Doc khác theo P-A29.
   await page.keyboard.type("Chương B");
   await expect(saveStatus(page)).toHaveText("Đã lưu");
-  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await page.getByRole("link", { name: /^Truyện chưa đặt tên/ }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
   await expect(editor(page)).toBeFocused();
@@ -352,7 +352,7 @@ test("B10-5 a retryable save error keeps the author in the doc with the text", a
     match: { save_kind: "session_end" },
     code: "db.busy",
   });
-  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await expect(page.getByText("Kho đang bận")).toBeVisible();
   await expect(pageTitle(page)).toHaveText("Chương chưa đặt tên");
   await expect(editor(page)).toHaveAttribute("contenteditable", "true");
@@ -360,7 +360,7 @@ test("B10-5 a retryable save error keeps the author in the doc with the text", a
   await page.keyboard.press("End");
   await page.keyboard.type(" nữa");
 
-  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await expect(pageTitle(page)).toHaveText("Thư viện");
   // Lượt lỗi được gửi lại nguyên văn, cùng `op_id`, trước lượt mới (MHT-06).
   const ends = (await calls(page, "edDocSave")).filter(
@@ -379,12 +379,12 @@ test("B10-6 a chapter only viewed does not take over the space resume point", as
   const chapterA = page.url();
   await page.keyboard.type("Đã viết ở A");
   await expect(saveStatus(page)).toHaveText("Đã lưu");
-  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await page.getByRole("link", { name: /^Truyện chưa đặt tên/ }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
   await expect(editor(page)).toBeFocused();
   expect(page.url()).not.toBe(chapterA);
-  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await expect(pageTitle(page)).toHaveText("Thư viện");
 
   await page.goto("/");
@@ -449,7 +449,7 @@ test("B10-9 a retryable resume write is resent with the same op_id", async ({
   await createChapter(page);
   await page.keyboard.type("Chương A");
   await expect(saveStatus(page)).toHaveText("Đã lưu");
-  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await page.getByRole("link", { name: /^Truyện chưa đặt tên/ }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
   await expect(editor(page)).toBeFocused();
@@ -460,7 +460,7 @@ test("B10-9 a retryable resume write is resent with the same op_id", async ({
     match: { scope: { kind: "space" } },
     code: "db.busy",
   });
-  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await expect(pageTitle(page)).toHaveText("Thư viện");
   const spaces = (await calls(page, "edResumeSet")).filter(
     (req) => req.scope.kind === "space",
@@ -513,7 +513,7 @@ test("B10-10 while the window is closing, the author cannot open another chapter
       ),
     )
     .toBe(true);
-  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   // Địa chỉ đổi khi bấm rồi được trả lại: chờ trình xử lý hashchange.
   await expect(page).toHaveURL(chapterA);
   await expect(pageTitle(page)).toHaveText("Chương chưa đặt tên");
@@ -591,7 +591,7 @@ test("B13-1 keeping writing cancels a pending close; doc B is still saved", asyn
   await page.getByRole("button", { name: "Tiếp tục viết" }).click();
   await expect(closeDialog(page)).toBeHidden();
 
-  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await expect(pageTitle(page)).toHaveText("Thư viện");
   await page.getByRole("link", { name: /^Truyện chưa đặt tên/ }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
@@ -830,7 +830,7 @@ test("B18-4 a click while session_end is in flight does not move the resume care
     match: { save_kind: "session_end" },
     hold: true,
   });
-  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await expect.poll(() => heldCount(page)).toBe(1);
   await expect(editor(page)).toHaveAttribute("contenteditable", "false");
   const box = await page.evaluate(() => {

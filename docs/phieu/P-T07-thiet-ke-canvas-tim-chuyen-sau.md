@@ -1,11 +1,11 @@
 # P-T07 · Thiết kế trên canvas: Tìm kiếm mức Chuyên sâu
 
 - **Tạo lúc** 2026-12-14 10:55 (UTC+07:00)
-- **Ảnh hưởng đến** [phân tích tìm kiếm 14/12](../phat-trien/Lilikan-Phan-tich-tim-kiem-voi-wiki-timeline-lich-2026-12-14.md) (§5, §7), bảng B5 trên canvas gốc (thêm mức Chuyên sâu), [docs/thiet-ke](../thiet-ke/README.md), `app/src/lib/i18n/vi.json`, phiếu dựng tìm kiếm P-B27 và P-B29 (dự kiến).
+- **Ảnh hưởng đến** [phân tích tìm kiếm 14/12](../phat-trien/Lilikan-Phan-tich-tim-kiem-voi-wiki-timeline-lich-2026-12-14.md) (§5, §7), bảng B5 trên canvas gốc (thêm mức Chuyên sâu), [docs/thiet-ke](../thiet-ke/README.md), `app/src/lib/i18n/vi.json`, phiếu dựng mức Chuyên sâu (chưa viết).
 - **Bản sửa của** Không có. Tách từ phân tích tìm kiếm 14/12 sau quyết định của chủ dự án.
 
 - **Làn** TL · **Bước** Đợt 4 · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
-- **Cần có trước** [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) (hai mức Cơ bản, Nâng cao); hợp đồng đọc thật `wiki.v1` ([P-M19](P-M19-hop-dong-doc-wiki-v1-that.md), đã gộp), `timeline.v1` ([P-M22](P-M22-hop-dong-doc-timeline-v1-that.md), đã gộp 21/12 #517), `rel.v1` (8A-5), `lich.v1` (8B-5) và hợp đồng đọc M7 `moc.v1` (9-8) của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md) (dời sang đợt 4 theo chủ dự án 18/12; sửa 21/12 theo báo cáo định kì 06:30); **Mở khóa** phiếu dựng mức Chuyên sâu
+- **Cần có trước** [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) (hai mức Cơ bản, Nâng cao); hợp đồng đọc thật `wiki.v1` ([P-M19](P-M19-hop-dong-doc-wiki-v1-that.md), đã gộp), `timeline.v1` ([P-M22](P-M22-hop-dong-doc-timeline-v1-that.md), đã gộp 21/12 #517), `rel.v1` chạy trên dữ liệu thật ([P-M56](P-M56-hop-dong-doc-rel-v1.md)), `moc.v1` ([P-M59](P-M59-hop-dong-doc-moc-v1.md)) và `lich.v1` (8B-5, chưa viết phiếu) của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md) (dời sang đợt 4 theo chủ dự án 18/12; sửa 21/12 theo báo cáo định kì 06:30); **Mở khóa** phiếu dựng mức Chuyên sâu
 
 ## Mục lục đọc
 
@@ -19,7 +19,7 @@
 
 ## Mục tiêu
 
-Vẽ mức **Chuyên sâu** của trang Tìm kiếm theo N5 (TK-05, TK-06, TK-07) và phần tìm có cấu trúc mà hai mức đầu chưa có, sau khi hợp đồng đọc của M3, M5, M7 đã chốt. Chủ dự án chốt 14/12 không vẽ trước hợp đồng, vì phiếu dựng sẽ nối vào màn không có dữ liệu thật. Phiếu ở `cho` tới khi TL viết xong hợp đồng và đổi sang `san_sang`.
+Vẽ mức **Chuyên sâu** của trang Tìm kiếm theo N5 (TK-05, TK-06, TK-07) và phần tìm có cấu trúc mà hai mức đầu chưa có, sau khi hợp đồng đọc của M3, M5, M7 đã chốt. Chủ dự án chốt 14/12 không vẽ trước hợp đồng, vì phiếu dựng sẽ nối vào màn không có dữ liệu thật. Hợp đồng đã viết; phiếu ở `cho` tới khi ba phiếu ở Cần có trước gộp, để màn vẽ theo dữ liệu thật.
 
 ## Việc cần vẽ
 

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** trang Cài đặt; trang Tìm kiếm (kiểu nhúng trong tab); [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md).
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): chủ đề Sáng là lựa chọn riêng, mã `sang` ([P-B90](P-B90-chu-de-sang.md)). Sửa 22/12 theo mô phỏng [#566](https://github.com/nguyenvanhoang0/Lilikan/pull/566) của P-B63, chủ dự án đồng ý 16:25. Sửa 23/12 (TL) theo mô phỏng #699, chủ dự án đồng ý 22:07: nguồn A0 cho phím và thanh trạng thái, loại phím bị từ chối, kiểu nhúng, giữ chủ đề khi đổi cỡ cửa sổ. Sáu thiết lập chưa có mã trong `danh_muc_ma.toml`: TL đặt ở phiếu nối dây.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): chủ đề Sáng là lựa chọn riêng, mã `sang` ([P-B90](P-B90-chu-de-sang.md)). Sửa 22/12 theo mô phỏng [#566](https://github.com/nguyenvanhoang0/Lilikan/pull/566) của P-B63, chủ dự án đồng ý 16:25. Sửa 23/12 (TL) theo mô phỏng #699, chủ dự án đồng ý 22:07: nguồn A0 cho phím và thanh trạng thái, loại phím bị từ chối, kiểu nhúng, giữ chủ đề khi đổi cỡ cửa sổ. Sáu thiết lập chưa có mã trong `danh_muc_ma.toml`: TL đặt ở phiếu nối dây. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: thêm Làm lại vào bảng phím.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #699 đã duyệt 23/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-B90](P-B90-chu-de-sang.md) ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
@@ -49,7 +49,7 @@ Mở `#/p/settings-general` (phím Ctrl+, thuộc phiếu nối dây); gõ «tha
 - **Giao diện:** Chủ đề (6 lựa chọn theo thứ tự của `THEMES`: Theo hệ thống, Sáng, Ngà, Đồng cỏ, Giấy ấm, Tối; dropdown; `sang` có từ P-B90), Thanh cuộn, vị trí thanh điều hướng (V0 ba vị trí: Trái, Phải, Trên), Kiểu xem, Số mục mỗi trang, «Mở Tìm kiếm và Cài đặt vào», «Khoảng cách giữa các khung» (A1.2 #98, #99), mục của thanh trạng thái (#96: Cần xử lý bật; Mục tiêu chương, Số Ý tưởng tắt). Chủ đề áp thử ngay qua `applyAppearance`; mục khác chỉ giữ trong bộ nhớ.
 - **«Khoảng cách giữa các khung»** dùng đúng hai giá trị `"gap"` và `"line"` của `frameGap` ở [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md); phiếu nối dây nối hai chỗ.
 - **Kiểu nhúng trong tab** (A1.2 #99): `SearchPage` và `SettingsPage` nhận `embedded?: boolean`, mặc định `false`, app thật không đổi. Bật thì không vẽ tiêu đề lớn và mọi nút Quay lại, **Esc không rời trang** (nay `SearchPage` còn gọi `onback`), liên kết nhóm Dữ liệu của Cài đặt không đổi tuyến; vùng trang vẫn có tên cho trình đọc màn hình. Hai thư mục tính năng không import nhau (RG-06), nên bộ thử dựng thẳng từng trang trong trình duyệt như `app/tests/editor.spec.js`.
-- **Phím tắt:** 30 lệnh, năm nhóm (Viết, Định dạng, Điều hướng, Công cụ, Tab và khung) chép từ `KEYS` của A0, gồm Ctrl+U, Ctrl+K, Ctrl+Shift+I, Ctrl+Shift+O, Ctrl+Shift+K (A1.2 #97); lọc, gán, bỏ phím, về mặc định. **Từ chối, nêu lý do:** phím hệ thống (Alt+F4, Ctrl+Alt+Del, Win+L), Ctrl+Alt+… (trùng AltGr), Ctrl+Space và Alt+Shift+… (đổi bộ gõ). **Cảnh báo rồi cho gán:** Alt + chữ cái (menu), Ctrl+Shift + số (bộ gõ). Ctrl+Tab, Ctrl+1…9, F6, Shift+F6 chỉ hiện, không có nút Gán. Trong lúc chờ gán, phím của app không chạy lệnh.
+- **Phím tắt:** 31 lệnh, năm nhóm (Viết, Định dạng, Điều hướng, Công cụ, Tab và khung) chép từ `KEYS` của A0 (30 lệnh) và thêm **Làm lại, Ctrl+Y** ở nhóm Viết, vì A0 còn thiếu (ghi Chỗ lệch); gồm Ctrl+U, Ctrl+K, Ctrl+Shift+I, Ctrl+Shift+O, Ctrl+Shift+K (A1.2 #97); lọc, gán, bỏ phím, về mặc định. **Từ chối, nêu lý do:** phím hệ thống (Alt+F4, Ctrl+Alt+Del, Win+L), Ctrl+Alt+… (trùng AltGr), Ctrl+Space và Alt+Shift+… (đổi bộ gõ). **Cảnh báo rồi cho gán:** Alt + chữ cái (menu), Ctrl+Shift + số (bộ gõ). Ctrl+Tab, Ctrl+1…9, F6, Shift+F6 chỉ hiện, không có nút Gán. Trong lúc chờ gán, phím của app không chạy lệnh.
 - **Trợ giúp:** Bắt đầu với Lilikan, danh sách phím, giấy phép phông (`OFL.txt` đã có trong bản dựng) và phần mềm: danh sách mẫu ngắn, danh sách thật do phiếu riêng sinh trước khi màn vào app thật. Đọc được khi kho khóa.
 - **Tình huống** (`?state=`): `read_only`, `locked` (Trợ giúp vẫn đọc), `no_match`. Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
 
@@ -72,7 +72,7 @@ Mở `#/p/settings-general` (phím Ctrl+, thuộc phiếu nối dây); gõ «tha
 ## Nghiệm thu
 
 - [ ] Ca ở Mục tiêu.
-- [ ] Gán phím trùng rồi Hủy: hai lệnh giữ phím cũ.
+- [ ] Gán phím trùng rồi Hủy: hai lệnh giữ phím cũ. Gán Ctrl+Y cho lệnh khác: báo đang dùng cho Làm lại.
 - [ ] Nhấn Ctrl+Alt+M (trùng AltGr): từ chối, nêu lý do.
 - [ ] `embedded` bật ở Tìm kiếm và Cài đặt: không có `h1` lớn, không có nút Quay lại, Esc không rời trang, vùng trang vẫn có tên; tắt thì các ca cũ của hai trang giữ nguyên và xanh.
 - [ ] Đổi chủ đề rồi rời trang, rồi kéo cửa sổ qua mốc 1.024 px hai chiều: màu vẫn theo lựa chọn trong phiên, kiểu Phẳng ở cửa sổ hẹp vẫn áp.
