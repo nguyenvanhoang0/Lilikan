@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện, trang Truyện, trang Quyển, Studio.
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25 theo mục 🔴 BS-02, UX-12 của PR #532 (rà soát app 21/12 20:44, #521). Sửa 23/12 (TL) theo mô phỏng #698, chủ dự án đồng ý 22:07: adapter trả quyền sửa trước khi dời, vị trí Chương theo lõi, ca qua lệnh thật. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: Chương mới ở Quyển còn trống; dòng của `editor.rs` sau #672. Sửa 24/12 (TL) theo mô phỏng #733, chủ dự án đồng ý 14:18: xóa bản giữ quyền và đổi đích sao lưu sau khi dời, giữ nguyên tên bản thảo, đọc lại danh sách, nơi quay lại, đổi đích cũ khi nhận tuyến.
 
-- **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #733 đã duyệt 24/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #733 đã duyệt 24/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md) đã gộp 24/12 #672; [P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) đã gộp 23/12 #604); **Mở khóa** —
 
 ## Mục lục đọc
@@ -54,21 +54,21 @@ MHT-03, MHT-06.
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
+- [x] Ca đỏ theo Nghiệm thu
 - [x] Lệnh ở adapter
-- [ ] Hộp hai bước và các lối vào
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Hộp hai bước và các lối vào
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu từ Thư viện và từ Studio.
+- [x] Ca ở Mục tiêu từ Thư viện và từ Studio.
 - [x] **Bốn ca Rust qua lệnh thật của adapter** (bộ Playwright chạy trên bản mẫu nên không bắt được): (1) mở bản thảo, lưu, dời ngay, mở lại ở ngữ cảnh mới và lưu được; (2) đang mở Doc khác thì quyền của Doc đó còn nguyên; (3) dời lỗi thì vẫn lưu tiếp được ở chỗ cũ; (4) lưu ở Thư viện, dời, rời Studio: sao lưu tự động ghi phạm vi Truyện, không báo lỗi. Ca (1) đỏ khi chưa có bước trả quyền, ca (4) đỏ khi chưa đổi đích.
-- [ ] Kho có 12 bản thảo, đã bấm «Hiện thêm», dời một dòng ở lượt đầu: danh sách đúng, không lỗi trùng khóa.
-- [ ] Dời xong, bấm nút Viết và lùi lịch sử: vào đúng bài ở ngữ cảnh mới.
-- [ ] Hủy ở bước 1, bước 2 khi chưa bấm «Truyện mới»: không lệnh nào được gọi.
-- [ ] Dời khi còn chữ chưa lưu: chữ có mặt ở nơi mới; lưu lỗi thì không dời.
-- [ ] Quyển đích bị xóa sau bước 1: có «Xem trước lại», không ghi.
-- [ ] Chỉ dùng bàn phím đi hết hai luồng.
+- [x] Kho có 12 bản thảo, đã bấm «Hiện thêm», dời một dòng ở lượt đầu: danh sách đúng, không lỗi trùng khóa.
+- [x] Dời xong, bấm nút Viết và lùi lịch sử: vào đúng bài ở ngữ cảnh mới.
+- [x] Hủy ở bước 1, bước 2 khi chưa bấm «Truyện mới»: không lệnh nào được gọi.
+- [x] Dời khi còn chữ chưa lưu: chữ có mặt ở nơi mới; lưu lỗi thì không dời.
+- [x] Quyển đích bị xóa sau bước 1: có «Xem trước lại», không ghi.
+- [x] Chỉ dùng bàn phím đi hết hai luồng.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xem trên Windows.
 
@@ -78,20 +78,15 @@ Sao chép, Liên kết trích dẫn, kéo thả, gộp nhiều bản thảo, ho�
 
 ## Bàn giao
 
-- **Trạng thái:** dừng giữa chừng 24/12, **xong phần Rust, chưa có giao diện**. Vượt mốc 150k token (đo được 216k) lúc đọc màn hiện có.
-- **Đã đọc:** 14/14. Đọc thêm: `App.svelte`, `StudioPage.svelte`, `LibraryPage.svelte`, `VolumePage.svelte`, `DraftSection.svelte`, `MoveSteps.svelte`, `MoveDialog.svelte` để tìm điểm nối.
-- **Đã làm:** `lib_draft_move`, `lib_draft_to_chapter` đã đăng ký; `with_released_rights` (`editor.rs`) trả quyền, lỗi thì nhận lại; `AutomaticBackup::note_moved` đổi đích đã viết.
-- **Kiểm:** `cargo fmt`, `clippy`, `cargo test -p lilikan` 268 đạt, `kiem_tra.py`, `kiem_hop_dong.py`, `check_boundaries.py` đạt. Ca 1 đỏ khi chưa trả quyền; ca 4 đỏ khi đã trả quyền mà chưa đổi đích; ca 2, 3 là hồi quy, xanh cả khi chưa sửa. Chưa chạy bộ thử của lõi (không đổi lõi), bộ `app/`.
-- **Môi trường:** `setup_env.sh` dừng ở bước tải Chromium (mạng chặn `cdn.playwright.dev`); dùng `executablePath: "/opt/pw-browsers/chromium"` trong cấu hình tạm ngoài git.
-- **Điểm nối cho phiên sau (đề xuất, chưa thử):**
-  - Cầu: thêm hai lệnh vào `WritingCommands`, `TAURI_COMMANDS` (`bridge/commands.ts`), `libraryAdapter`; bản mẫu cạnh `libDraftList` (`sample-commands.ts:832`), dùng `requireDraftHome`, `draftsIn`, `docPlace` có sẵn.
-  - `App.svelte`: dời khi đang viết theo mẫu `newDraft` (354): `finishTitleEdits` → `endActiveSession` → đọc lại đích → lệnh; lỗi thì `reopenDoc`. Bản đồ «Doc → ngữ cảnh mới» áp ở `followHash`, `trailTo` (đường đã lưu) và `lastStudio`; `docOpener` lấy `trail[0]` nên phải đặt lại đường về Truyện, Quyển nhận.
-  - Con trỏ: lõi đã dời `local_resume_points` theo Doc (`relocation.rs`), mở lại bằng `edDocOpen` là đủ.
-  - Studio: thêm mục vào `docMenuItems`, `handleDocMenu` khi `place.kind === "draft"`; «Dời vào Truyện…» chỉ khi `story_id` trống. Tạo Chương không đổi ngữ cảnh, đọc lại `loadPlace` và `loadChapterMeta`.
-  - Danh sách: `DraftList` nhận dòng thao tác; `LibraryPage.readDrafts` bỏ qua khi `drafts !== null`, dời xong đặt lại `null` và dựng lại `DraftList` bằng khóa để bỏ `more`. Tạo Chương xong thì trang Truyện, Quyển đọc lại cả Chương.
-  - Hộp: chép cấu trúc `MoveSteps.svelte` vào `features/library/` (không import chéo), thêm chỗ hiện lỗi. Số Chương mới tính trên danh sách cả Truyện theo quy tắc `placement_key`.
-  - `toast.ts` đã có `onview`, `viewLabel`: nút «Mở» có thể không cần sửa `Toast.svelte`.
-- **Còn mở:** giao diện và các ca Nghiệm thu còn lại. Hạn chế: phạm vi đã xếp hàng sao lưu trước khi dời có thể lỗi một lần. #763 (P-B58) cũng sửa adapter và Thư viện: bên gộp sau lấy `main`.
-- **Tiêu hao:** 1 phiên, ngữ cảnh cao nhất khoảng 225k (ước tính), không đo được % hạn mức.
+- **Trạng thái:** xong phần Rust và giao diện, chờ duyệt vòng 1. PR #767.
+- **Đã đọc:** 14/14. Đọc thêm: `App.svelte`, `StudioPage.svelte`, `LibraryPage.svelte`, `StoryPage.svelte`, `VolumePage.svelte`, `MoveSteps.svelte`, `MoveDialog.svelte`, `read_chapters` (`n2_library/chapter.rs`, cách lõi đánh số).
+- **Chỗ chính:** `DraftSteps.svelte` (khung hai bước), `DraftMoveDialog.svelte`, `DraftChapterDialog.svelte`, `draft-moves.ts` (số Chương, `op_id`, câu lỗi). `App.svelte` giữ hộp, cổng kết phiên và bản đồ «Doc → ngữ cảnh mới» (`settle`, áp khi nhận tuyến). Rust: `with_released_rights` (`editor.rs`), `AutomaticBackup::note_moved`.
+- **Kiểm:** bộ kiểm đầy đủ đạt trên Linux: `fmt`, `clippy`, `cargo test` cả lõi, các `kiem_*.py` và `check_*.py`, `check`, `lint`, `build`, Node, Playwright 970 ca. Ba ca `rebuild_faults` của lõi về chỉ mục chỉ đọc hỏng khi chạy bằng root, đạt khi chạy bằng người dùng thường; lõi không đổi. `app/tests/draft-move.spec.js` 24 ca. Đỏ khi gỡ phần sửa: B60-2 (không dựng lại danh sách), B60-3 (không đổi đích cũ); Rust ca 1, ca 4.
+- **Cách hiểu đã chọn:** «Tạo Chương luôn» chỉ hỏi khi bấm «Tạo Chương…» trên bản thảo độc lập trong Studio. Dời từ Studio thì bài đã mở sẵn ở chỗ mới, nên thông báo không có nút «Mở». Kho có đúng một Truyện thì chọn sẵn.
+- **Chỗ lệch bản sao:** không có «Cách đưa» (V0 chỉ Dời), «Dời sang Quyển khác…», Hoàn tác; hộp dời thêm bước xem trước; Tạo Chương tách ô Quyển và ô Vị trí, vì Vị trí liệt kê từng Chương; giữ nguyên «(nháp)»; bỏ câu «Tên tab đổi theo Chương» vì chưa có tab.
+- **Hạn chế:** phạm vi đã xếp hàng sao lưu trước khi dời có thể lỗi một lần. Số xem trước chỉ đếm Chương loại mặc định; loại khác cùng đánh số vào mạch chính chưa có chỗ tạo ở V0. Dời từ Studio đã ghi xong mà mất kết quả, rồi bấm Hủy thay vì «Thử lại»: Studio báo không tìm thấy, mở lại bài từ Truyện.
+- **Môi trường:** `setup_env.sh` dừng ở bước tải Chromium; chạy Playwright bằng cấu hình tạm ngoài git trỏ `/opt/pw-browsers/chromium`.
+- **Còn mở:** Người kiểm trên Windows; phần hình ở nợ hình. #763 (P-B58) cùng sửa Thư viện, trang Truyện, trang Quyển, adapter và bản mẫu: bên gộp sau lấy `main`.
+- **Tiêu hao:** 2 phiên, phiên này khoảng 260k ngữ cảnh (ước tính, vượt mốc 150k), không đo được % hạn mức.
 
 **Câu hỏi cho chủ dự án:** Không có.

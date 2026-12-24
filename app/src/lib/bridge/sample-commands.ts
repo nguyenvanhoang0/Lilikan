@@ -23,6 +23,8 @@ import type { EdDocCreateRes } from "../types/gen/EdDocCreateRes";
 import type { FieldError } from "../types/gen/FieldError";
 import type { LibChapterCreateRes } from "../types/gen/LibChapterCreateRes";
 import type { LibDocPlaceGetRes } from "../types/gen/LibDocPlaceGetRes";
+import type { LibDraftMoveRes } from "../types/gen/LibDraftMoveRes";
+import type { LibDraftToChapterRes } from "../types/gen/LibDraftToChapterRes";
 import type { LibStoryCreateRes } from "../types/gen/LibStoryCreateRes";
 import type { ResumePoint } from "../types/gen/ResumePoint";
 import type { JsonValue } from "../types/gen/serde_json/JsonValue";
@@ -282,6 +284,8 @@ interface SampleFault {
   readonly fields?: FieldError[];
   readonly detail?: string;
   readonly receipt?: JsonValue | null;
+  // Trường của kết quả bị đổi, để giả dữ liệu do nơi khác vừa sửa.
+  readonly patch?: Record<string, unknown>;
 }
 
 interface SampleCallKey {
@@ -344,6 +348,8 @@ async function viaHook(
   try {
     if (fault?.code === undefined) {
       const result = await run(req);
+      if (fault?.patch !== undefined)
+        return { ...(result as object), ...fault.patch };
       if (
         fault?.receipt !== undefined &&
         result !== null &&
@@ -849,6 +855,85 @@ export function sampleCommands(
         const end = req.limit === null ? undefined : offset + req.limit;
         return { drafts: drafts.slice(offset, end), total: drafts.length };
       }),
+    // Dời khỏi Thư viện: Doc giữ ID, chữ và điểm Viết tiếp, chỉ đổi ngữ cảnh và chỗ chứa.
+    libDraftMove: (req) =>
+      attempt(() => {
+        if (options.readOnly === true) fail("vault.read_only");
+      }).then(() =>
+        once<LibDraftMoveRes>(req.op_id, () => {
+          const from = { context_id: req.from_context_id, doc_id: req.doc_id };
+          if (from.context_id !== SAMPLE_WORKSPACE.library_context_id)
+            failField("from_context_id");
+          const doc = findDoc(from);
+          const { context_id } = findStory(req.story_id);
+          requireDraftHome(context_id, req.volume_id);
+          const to = { context_id, doc_id: req.doc_id };
+          doc.context_id = context_id;
+          doc.draft = { volume_id: req.volume_id };
+          const point = state.doc_points[targetKey(from)];
+          if (point) {
+            delete state.doc_points[targetKey(from)];
+            state.doc_points[targetKey(to)] = { ...point, target: to };
+          }
+          if (
+            state.space_point &&
+            targetKey(state.space_point.target) === targetKey(from)
+          )
+            state.space_point = { ...state.space_point, target: to };
+          return { context_id };
+        }),
+      ),
+    // Vị trí như `placement_key` của lõi: sau Chương mốc, không có thì sau Chương cuối cùng chỗ, rồi cuối Truyện.
+    libDraftToChapter: (req) =>
+      attempt(() => {
+        if (options.readOnly === true) fail("vault.read_only");
+      }).then(() =>
+        once<LibDraftToChapterRes>(req.op_id, () => {
+          const place = docPlace(req);
+          if (place.kind !== "draft") fail("conflict.state");
+          if (place.story_id === null) failField("context_id");
+          requireDraftHome(req.context_id, req.volume_id);
+          const doc = findDoc(req);
+          const storyId = place.story_id;
+          const inStory = state.chapters
+            .filter((item) => item.story_id === storyId)
+            .sort((a, b) => a.sort_key.localeCompare(b.sort_key));
+          const same = inStory.filter(
+            (item) => item.volume_id === req.volume_id,
+          );
+          const previous =
+            req.after_chapter_id === null
+              ? (same.at(-1) ?? inStory.at(-1))
+              : same.find((item) => item.chapter_id === req.after_chapter_id);
+          if (req.after_chapter_id !== null && !previous)
+            failField("after_chapter_id");
+          const chapterId = req.op_id as unknown as ChapterId;
+          inStory.splice(previous ? inStory.indexOf(previous) + 1 : 0, 0, {
+            chapter_id: chapterId,
+            story_id: storyId,
+            volume_id: req.volume_id,
+            title: place.title,
+            kind_id: KIND.chapter,
+            position_no: 0,
+            chapter_no: 0,
+            sort_key: "",
+            doc_id: req.doc_id,
+          });
+          let number = 0;
+          inStory.forEach((item, index) => {
+            item.position_no = index + 1;
+            item.sort_key = sortKey(index + 1);
+            if (item.chapter_no !== null) item.chapter_no = ++number;
+          });
+          state.chapters = [
+            ...state.chapters.filter((item) => item.story_id !== storyId),
+            ...inStory,
+          ];
+          delete doc.draft;
+          doc.title = "";
+          return { chapter_id: chapterId };
+        }),
+      ),
     edDocCreate: (req) =>
       attempt(() => {
         if (options.readOnly === true) fail("vault.read_only");

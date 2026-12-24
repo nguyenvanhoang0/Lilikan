@@ -31,6 +31,7 @@
     LibraryAdapter,
     StoryDetails,
   } from "./library-adapter";
+  import type { DraftRef } from "./draft-moves";
   import DraftSection from "./DraftSection.svelte";
   import NewDraftButton from "./NewDraftButton.svelte";
   import LoadError from "./LoadError.svelte";
@@ -46,6 +47,8 @@
     openDoc: (target: DocTarget) => void;
     // Tạo bản thảo trong Truyện rồi mở Studio; lỗi do vỏ hiện (phiếu P-B59).
     newDraft: (home: DraftHome) => void;
+    // Mở hộp «Tạo Chương từ bản thảo»; `oncreated` chạy sau khi hộp đóng mà đã tạo (phiếu P-B60).
+    draftToChapter: (draft: DraftRef, oncreated: () => void) => void;
     creatingDraft: boolean;
     // Kho chỉ đọc: không đổi tên, không tạo bản thảo được.
     readOnly: boolean;
@@ -59,6 +62,7 @@
     docHref,
     openDoc,
     newDraft,
+    draftToChapter,
     creatingDraft,
     readOnly,
   }: Props = $props();
@@ -74,6 +78,8 @@
   let error = $state<unknown>(null);
   let attempt = $state(0);
   let backLink = $state<HTMLAnchorElement>();
+  // Lượt đọc lại sau khi một bản thảo thành Chương, và chỗ của dòng đó để trả focus.
+  let draftsRead = $state.raw<{ focusAt: number | null }>({ focusAt: null });
   // `op_id` của lượt tạo Chương chưa có kết quả, kèm Quyển đích (`null` là cuối Truyện, ngoài Quyển).
   // Bấm lại cùng đích gửi lại cùng `op_id` (MHT-06); xong thì bỏ.
   let chapterOp: { volumeId: VolumeId | null; opId: OpId } | null = null;
@@ -108,6 +114,20 @@
       })),
     );
     return { story, outside, volumes, home };
+  }
+
+  // Giữ trang đang hiện trong lúc đọc, để Quyển đang thu và chỗ cuộn không đổi.
+  async function readAgain(index: number) {
+    const id = storyId;
+    const current = () => id === storyId;
+    try {
+      const result = await load(id);
+      if (!current()) return;
+      loaded = result;
+      draftsRead = { focusAt: index };
+    } catch (received) {
+      if (current()) error = received;
+    }
   }
 
   $effect(() => {
@@ -455,7 +475,17 @@
       {/if}
     </section>
 
-    <DraftSection {library} home={loaded.home} {docHref} />
+    {#key draftsRead}
+      <DraftSection
+        {library}
+        home={loaded.home}
+        {docHref}
+        {readOnly}
+        focusAt={draftsRead.focusAt}
+        ontochapter={(draft: DraftRef, index: number) =>
+          draftToChapter(draft, () => void readAgain(index))}
+      />
+    {/key}
   {/if}
 </article>
 
