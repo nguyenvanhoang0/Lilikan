@@ -24,7 +24,7 @@ pub(crate) struct SearchWorker {
     wake: Option<SyncSender<Vault>>,
     task: Option<JoinHandle<()>>,
     cancel: Arc<AtomicBool>,
-    finished: Receiver<()>,
+    finished: Receiver<Instant>,
     timeout: Duration,
     #[cfg(test)]
     closing: Option<mpsc::Sender<Instant>>,
@@ -72,7 +72,7 @@ impl SearchWorker {
                     }
                 }
                 drop(pending);
-                let _ = done.send(());
+                let _ = done.send(Instant::now());
             })
             .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
         Ok(Self {
@@ -130,11 +130,18 @@ impl SearchWorker {
         if let Some(notify) = &self.closing {
             let _ = notify.send(Instant::now());
         }
-        // Hạn mềm tính từ lúc hủy, kể cả thời gian đóng nhật ký.
-        // Không bỏ luồng còn giữ kho khi vượt hạn này (P-A41).
-        let _ = self
+        // Nếu nhật ký khép muộn, dùng mốc worker đã nhả kho để tránh báo chậm nhầm.
+        let slow = match self
             .finished
-            .recv_timeout(self.timeout.saturating_sub(start.elapsed()));
+            .recv_timeout(self.timeout.saturating_sub(start.elapsed()))
+        {
+            Ok(end) => end.duration_since(start) >= self.timeout,
+            Err(mpsc::RecvTimeoutError::Timeout) => true,
+            Err(mpsc::RecvTimeoutError::Disconnected) => false,
+        };
+        if slow {
+            let _ = writeln!(std::io::stderr().lock(), "Search worker close slow");
+        }
         let _ = task.join();
         #[cfg(test)]
         if let Some(notify) = self.closing.take() {

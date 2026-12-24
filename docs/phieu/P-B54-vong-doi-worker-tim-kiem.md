@@ -23,7 +23,7 @@ Tác giả ghi Chương rồi tìm ngay: chỉ mục bắt kịp sau commit nh�
 
 ## Bất biến
 
-1. Worker là của phiên; mỗi lượt bắt kịp giữ `Vault` chỉ trong lượt đó. Đóng phiên: đặt cờ hủy, đóng kênh, chờ luồng có hạn; không ghi vào kho sau khi phiên đã đóng. Mỗi lô kiểm cờ hủy ngay trước commit; thấy cờ thì rollback lô đó. `close()` của worker không trả trước khi luồng đã nhả `Vault`, kể cả khi vượt `cho_dong_worker_tim` (hạn này chỉ là lúc dừng nhận lô mới; hạn cứng vẫn là hạn đóng phiên của ca b33; sửa 20/12 19:26).
+1. Worker là của phiên; mỗi lượt bắt kịp giữ `Vault` chỉ trong lượt đó. Đóng kênh đánh thức và không ghi sau khi đóng. Kiểm cờ cả giữa các sự kiện trong lô. Đóng phiên đặt cờ hủy ngay; lô đang chạy rollback ở lần kiểm cờ trước commit. `cho_dong_worker_tim` chỉ là mốc ghi chẩn đoán «worker đóng chậm»; `close()` vẫn chờ tới khi luồng nhả `Vault`, trong hạn đóng của ca b33.
 2. Hạn đóng phiên và hạn mở lại giữ nguyên như các ca b17, b33 (hạn sản phẩm không đổi); worker không làm hai nhóm ca này đỏ thêm.
 3. `search_status` vẫn là lệnh đọc, không làm tiến con trỏ. Lỗi lượt ghi vào chẩn đoán; `updating` vẫn true tới khi bắt kịp (không đổi lệnh, không sửa lõi N5; chủ dự án chọn 19/12 20:38).
 4. Phối hợp P-A41: khi drop handle cuối phải nhả khóa như P-A41 chốt.
@@ -39,17 +39,18 @@ Tác giả ghi Chương rồi tìm ngay: chỉ mục bắt kịp sau commit nh�
 | 5 | Lượt bắt kịp lỗi một lần | có dòng chẩn đoán; `updating` vẫn true; lần ghi sau đánh thức lại và bắt kịp |
 | 6 | 30 lượt CI Windows nhóm b17, b33 | không đỏ thêm so với main |
 | 7 | Lô giả chậm hơn `cho_dong_worker_tim` (hook chờ trước commit trong bộ thử), đóng phiên khi lô đang chạy | lô rollback, không có commit sau khi đóng, con trỏ chỉ mục không tiến; nhả khóa trong hạn b33 |
+| 7b | Hủy giữa hai sự kiện trong lô | không xử lý sự kiện tiếp theo, con trỏ không tiến |
 | 8 | `close()` trả rồi mở lại kho ngay trong cùng luồng | mở được, không `vault.locked` |
 
 ## Phạm vi sửa
 
-Ngoại lệ [xác nhận kế hoạch #484](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-7887937005): trong `crates/lilikan-core/src/foundation/n5_search/` chỉ truyền cờ hủy từ `update_batch` đến `apply_events`, kiểm sau khi ghi ngay trước commit Index tăng dần, thêm điểm ngắt và bộ thử tại biên đó. Giữ nguyên API công khai.
+Ngoại lệ [xác nhận kế hoạch #484](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-7887937005): trong `crates/lilikan-core/src/foundation/n5_search/` chỉ truyền cờ hủy từ `update_batch` đến `apply_events`, kiểm giữa các sự kiện theo [quyết định 21/12](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-7898005384) và sau khi ghi ngay trước commit Index tăng dần, thêm điểm ngắt và bộ thử tại biên đó. Giữ nguyên API công khai.
 
 `src-tauri/src/search/` (worker), `src-tauri/src/state.rs` (chỗ phiên giữ và đóng worker; được nhả mutex phiên trước khi gọi `close()` của journal và worker), điểm đánh thức sau commit (`src-tauri/src/editor.rs`, một dòng ở `vault.rs`, `library.rs`), bộ thử adapter. Mã worker cũ ở commit `4e2537a` (`src-tauri/src/search/worker.rs`, Nam gỡ khỏi #397) dùng làm điểm xuất phát.
 
 ## Hợp đồng
 
-Không đổi lệnh. Không SQL, không nghiệp vụ ở adapter. Cỡ lô và hạn chờ đóng worker lấy từ `[tim]` (`lo_cap_nhat_chi_muc`, `cho_dong_worker_tim`, TL thêm 20/12); chạm hạn thì chỉ dừng ở biên lô. Lỗi lượt ghi qua nhật ký chẩn đoán của adapter, có hook đọc trong bộ thử cho ca 5; không chạm N6.
+Không đổi lệnh. Không SQL, không nghiệp vụ ở adapter. Cỡ lô và mốc chẩn đoán đóng chậm lấy từ `[tim]` (`lo_cap_nhat_chi_muc`, `cho_dong_worker_tim`, TL thêm 20/12). Đóng phiên đặt cờ hủy ngay; lô đang chạy rollback ở lần kiểm cờ trước commit. `cho_dong_worker_tim` chỉ là mốc ghi chẩn đoán «worker đóng chậm»; `close()` vẫn chờ tới khi luồng nhả `Vault`, trong hạn đóng của ca b33. Lỗi lượt ghi qua nhật ký chẩn đoán của adapter, có hook đọc trong bộ thử cho ca 5; không chạm N6.
 
 ## Miền hỗ trợ
 

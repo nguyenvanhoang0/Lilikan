@@ -310,3 +310,53 @@ fn b54_cancel_before_incremental_commit() {
     assert_eq!(workspace.cursor(), cursor);
     assert_eq!(result.unwrap_err().code, "op.cancelled");
 }
+
+thread_local! {
+    static AFTER_EVENT: RefCell<Option<Observer>> = RefCell::new(None);
+}
+
+pub(in crate::foundation::n5_search) fn after_event() {
+    AFTER_EVENT.with_borrow_mut(|hook| {
+        if let Some(observe) = hook {
+            observe();
+        }
+    });
+}
+
+// Nghiệm thu P-B54 ca 7 kề bên: hủy giữa hai sự kiện trước khi mở giao dịch Index.
+#[test]
+fn b54_cancel_between_events() {
+    let workspace = Workspace::new();
+    let editor = workspace.editor();
+    let target = workspace.create_doc(&editor, "Bản thảo");
+    workspace.update();
+    let cursor = workspace.cursor();
+    save(&editor, target, "Một");
+    save(&editor, target, "Hai");
+    let cancel = AtomicBool::new(false);
+    let (seen, events) = mpsc::channel();
+    let (release, resume) = mpsc::channel();
+    let result = thread::scope(|scope| {
+        let updating = scope.spawn(|| {
+            let mut first = true;
+            AFTER_EVENT.set(Some(Box::new(move || {
+                seen.send(()).unwrap();
+                if first {
+                    first = false;
+                    resume.recv_timeout(WAIT).unwrap();
+                }
+            })));
+            run_search_index(workspace.search(), LIMIT, NOW, &cancel)
+        });
+        events.recv_timeout(WAIT).unwrap();
+        cancel.store(true, Ordering::Release);
+        release.send(()).unwrap();
+        updating.join().unwrap()
+    });
+    assert!(
+        events.try_recv().is_err(),
+        "processed another event after cancellation"
+    );
+    assert_eq!(result.unwrap_err().code, "op.cancelled");
+    assert_eq!(workspace.cursor(), cursor);
+}
