@@ -55,14 +55,14 @@ MHT-03, MHT-06.
 ## Tiến độ
 
 - [ ] Ca đỏ theo Nghiệm thu
-- [ ] Lệnh ở adapter
+- [x] Lệnh ở adapter
 - [ ] Hộp hai bước và các lối vào
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Ca ở Mục tiêu từ Thư viện và từ Studio.
-- [ ] **Bốn ca Rust qua lệnh thật của adapter** (bộ Playwright chạy trên bản mẫu nên không bắt được): (1) mở bản thảo, lưu, dời ngay, mở lại ở ngữ cảnh mới và lưu được; (2) đang mở Doc khác thì quyền của Doc đó còn nguyên; (3) dời lỗi thì vẫn lưu tiếp được ở chỗ cũ; (4) lưu ở Thư viện, dời, rời Studio: sao lưu tự động ghi phạm vi Truyện, không báo lỗi. Ca (1) đỏ khi chưa có bước trả quyền, ca (4) đỏ khi chưa đổi đích.
+- [x] **Bốn ca Rust qua lệnh thật của adapter** (bộ Playwright chạy trên bản mẫu nên không bắt được): (1) mở bản thảo, lưu, dời ngay, mở lại ở ngữ cảnh mới và lưu được; (2) đang mở Doc khác thì quyền của Doc đó còn nguyên; (3) dời lỗi thì vẫn lưu tiếp được ở chỗ cũ; (4) lưu ở Thư viện, dời, rời Studio: sao lưu tự động ghi phạm vi Truyện, không báo lỗi. Ca (1) đỏ khi chưa có bước trả quyền, ca (4) đỏ khi chưa đổi đích.
 - [ ] Kho có 12 bản thảo, đã bấm «Hiện thêm», dời một dòng ở lượt đầu: danh sách đúng, không lỗi trùng khóa.
 - [ ] Dời xong, bấm nút Viết và lùi lịch sử: vào đúng bài ở ngữ cảnh mới.
 - [ ] Hủy ở bước 1, bước 2 khi chưa bấm «Truyện mới»: không lệnh nào được gọi.
@@ -77,3 +77,21 @@ MHT-03, MHT-06.
 Sao chép, Liên kết trích dẫn, kéo thả, gộp nhiều bản thảo, hoàn tác lượt dời.
 
 ## Bàn giao
+
+- **Trạng thái:** dừng giữa chừng 24/12, **xong phần Rust, chưa có giao diện**. Vượt mốc 150k token (đo được 216k) lúc đọc màn hiện có.
+- **Đã đọc:** 14/14. Đọc thêm: `App.svelte`, `StudioPage.svelte`, `LibraryPage.svelte`, `VolumePage.svelte`, `DraftSection.svelte`, `MoveSteps.svelte`, `MoveDialog.svelte` để tìm điểm nối.
+- **Đã làm:** `lib_draft_move`, `lib_draft_to_chapter` đã đăng ký; `with_released_rights` (`editor.rs`) trả quyền, lỗi thì nhận lại; `AutomaticBackup::note_moved` đổi đích đã viết.
+- **Kiểm:** `cargo fmt`, `clippy`, `cargo test -p lilikan` 268 đạt, `kiem_tra.py`, `kiem_hop_dong.py`, `check_boundaries.py` đạt. Ca 1 đỏ khi chưa trả quyền; ca 4 đỏ khi đã trả quyền mà chưa đổi đích; ca 2, 3 là hồi quy, xanh cả khi chưa sửa. Chưa chạy bộ thử của lõi (không đổi lõi), bộ `app/`.
+- **Môi trường:** `setup_env.sh` dừng ở bước tải Chromium (mạng chặn `cdn.playwright.dev`); dùng `executablePath: "/opt/pw-browsers/chromium"` trong cấu hình tạm ngoài git.
+- **Điểm nối cho phiên sau (đề xuất, chưa thử):**
+  - Cầu: thêm hai lệnh vào `WritingCommands`, `TAURI_COMMANDS` (`bridge/commands.ts`), `libraryAdapter`; bản mẫu cạnh `libDraftList` (`sample-commands.ts:832`), dùng `requireDraftHome`, `draftsIn`, `docPlace` có sẵn.
+  - `App.svelte`: dời khi đang viết theo mẫu `newDraft` (354): `finishTitleEdits` → `endActiveSession` → đọc lại đích → lệnh; lỗi thì `reopenDoc`. Bản đồ «Doc → ngữ cảnh mới» áp ở `followHash`, `trailTo` (đường đã lưu) và `lastStudio`; `docOpener` lấy `trail[0]` nên phải đặt lại đường về Truyện, Quyển nhận.
+  - Con trỏ: lõi đã dời `local_resume_points` theo Doc (`relocation.rs`), mở lại bằng `edDocOpen` là đủ.
+  - Studio: thêm mục vào `docMenuItems`, `handleDocMenu` khi `place.kind === "draft"`; «Dời vào Truyện…» chỉ khi `story_id` trống. Tạo Chương không đổi ngữ cảnh, đọc lại `loadPlace` và `loadChapterMeta`.
+  - Danh sách: `DraftList` nhận dòng thao tác; `LibraryPage.readDrafts` bỏ qua khi `drafts !== null`, dời xong đặt lại `null` và dựng lại `DraftList` bằng khóa để bỏ `more`. Tạo Chương xong thì trang Truyện, Quyển đọc lại cả Chương.
+  - Hộp: chép cấu trúc `MoveSteps.svelte` vào `features/library/` (không import chéo), thêm chỗ hiện lỗi. Số Chương mới tính trên danh sách cả Truyện theo quy tắc `placement_key`.
+  - `toast.ts` đã có `onview`, `viewLabel`: nút «Mở» có thể không cần sửa `Toast.svelte`.
+- **Còn mở:** giao diện và các ca Nghiệm thu còn lại. Hạn chế: phạm vi đã xếp hàng sao lưu trước khi dời có thể lỗi một lần. #763 (P-B58) cũng sửa adapter và Thư viện: bên gộp sau lấy `main`.
+- **Tiêu hao:** 1 phiên, ngữ cảnh cao nhất khoảng 225k (ước tính), không đo được % hạn mức.
+
+**Câu hỏi cho chủ dự án:** Không có.
