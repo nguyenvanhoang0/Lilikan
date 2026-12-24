@@ -28,11 +28,12 @@ nguon = ["moc_fact_states.fact_id", "moc_fact_states.attribute_code", "moc_fact_
 
 [phuong_thuc.states_query]
 mo_ta = """
-Tìm hồ sơ theo một thuộc tính trong khoảng đơn vị [from, to], tính cả hai đầu. value trống là mọi giá trị; có thì so bằng JSON.
+Tìm hồ sơ theo một thuộc tính trong khoảng đơn vị [from, to], tính cả hai đầu. from_chapter_id là đơn vị đầu của Chương, to_chapter_id là đơn vị cuối của Chương; from sau to thì input.invalid (sửa 24/12, P-M59).
+value trống là mọi giá trị; có thì so bằng JSON, phân biệt kiểu: 1, 1.0 và true khác nhau.
 mode sometime: mỗi đoạn liền nhau cùng giá trị là một hit. throughout: một hit khi mọi đơn vị trong khoảng đều có cùng một giá trị. changed: mỗi đơn vị sau from mà giá trị khác đơn vị liền trước là một hit, value là giá trị mới; đơn vị liền trước là empty cũng tính là khác, đơn vị liền trước undetermined hay conflict thì hồ sơ đã nằm ở unresolved.
 Tại một mốc là sometime với from bằng to. Chỉ đơn vị có status value mới thành hit; hồ sơ có đơn vị undetermined hoặc conflict trong khoảng nằm ở unresolved, theo ID.
-Hồ sơ đang Lưu trữ không trả. hits xếp theo from_index rồi profile_id.
+Hồ sơ đang Lưu trữ, và hồ sơ đã gộp vào hồ sơ khác, không trả ở cả hits lẫn unresolved. hits xếp theo from_index rồi profile_id.
 """
 tham_so = { context_id = "Id", attribute_code = "string", value = "json?", from_chapter_id = "Id?", from_scene_id = "Id?", to_chapter_id = "Id?", to_scene_id = "Id?", mode = "sometime | throughout | changed" }
 ket_qua = "StatesQueryResult"
-nguon = ["moc_fact_states.fact_id", "moc_fact_states.profile_id", "moc_fact_states.attribute_code", "moc_fact_states.value", "objects.lifecycle"]
+nguon = ["moc_fact_states.fact_id", "moc_fact_states.profile_id", "moc_fact_states.attribute_code", "moc_fact_states.value", "objects.lifecycle", "wiki_redirects.from_profile_id"]
