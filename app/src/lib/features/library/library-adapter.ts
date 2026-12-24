@@ -1,13 +1,16 @@
 // Giao diện đọc hẹp của trang Thư viện (phiếu P-B10, quyết định B05-Q6): chỉ gồm trường lõi trả qua các lệnh
-// `lib_*`, không bịa trường lõi chưa có (bìa đã giải, số chữ trên Kệ, Bản thảo độc lập). Adapter thật và mẫu
+// `lib_*`, không bịa trường lõi chưa có (bìa đã giải, số chữ trên Kệ). Bản thảo thêm ở P-B59. Adapter thật và mẫu
 // dựng từ cùng `WritingCommands`, nên cùng kiểu và cùng cách đổi trang Kệ sang `offset`/`limit`.
 import type { WritingCommands } from "../../bridge/commands";
 import type { Chapter } from "../../types/gen/Chapter";
 import type { ChapterId } from "../../types/gen/ChapterId";
 import type { ContextId } from "../../types/gen/ContextId";
+import type { DocTarget } from "../../types/gen/DocTarget";
 import type { LibChapterCreateRes } from "../../types/gen/LibChapterCreateRes";
+import type { LibDraftListRes } from "../../types/gen/LibDraftListRes";
 import type { LibStoryGetRes } from "../../types/gen/LibStoryGetRes";
 import type { OpId } from "../../types/gen/OpId";
+import { PARAMS } from "../../types/gen/params";
 import type { Story } from "../../types/gen/Story";
 import type { StoryId } from "../../types/gen/StoryId";
 import type { Volume } from "../../types/gen/Volume";
@@ -28,6 +31,14 @@ export interface ShelfPage {
   readonly total_stories: number;
   readonly page: number;
   readonly page_size: number;
+  // Trống ở kho chỉ đọc chưa có phạm vi Thư viện: không có nơi chứa bản thảo độc lập.
+  readonly library_context_id: ContextId | null;
+}
+
+// Chỗ chứa Bản thảo: Thư viện, Truyện (ngữ cảnh chính) hoặc một Quyển của Truyện.
+export interface DraftHome {
+  readonly context_id: ContextId;
+  readonly volume_id: VolumeId | null;
 }
 
 export type StoryDetails = LibStoryGetRes;
@@ -51,6 +62,11 @@ export interface LibraryAdapter {
   // Mutation: gửi lại cùng `op_id` khi lượt trước chưa có kết quả (MHT-06) trả lại cùng Truyện, Chương.
   createStory(opId: OpId): Promise<StoryId>;
   createChapter(chapter: NewChapter): Promise<LibChapterCreateRes>;
+  // `null` là Thư viện. Trả `null` khi kho chưa có phạm vi Thư viện để chứa. Đã có bản thảo trống ở chỗ đó thì
+  // lõi trả lại bản đó, nên luôn mở bằng đích trả về chứ không bằng `op_id`.
+  createDraft(opId: OpId, home: DraftHome | null): Promise<DocTarget | null>;
+  // Một lượt `[thu_vien] ban_thao_moi_lan` dòng từ `offset`, bản sửa gần nhất trước.
+  listDrafts(home: DraftHome, offset: number): Promise<LibDraftListRes>;
   // Đổi tên trả bản ghi sau khi ghi: tên lõi giữ có thể khác chữ đã gõ (bỏ khoảng trắng hai đầu).
   renameStory(opId: OpId, storyId: StoryId, title: string): Promise<Story>;
   renameVolume(
@@ -78,6 +94,8 @@ export function libraryAdapter(
     | "libStoryUpdate"
     | "libVolumeUpdate"
     | "libChapterUpdate"
+    | "libDraftList"
+    | "edDocCreate"
   >,
 ): LibraryAdapter {
   return {
@@ -105,6 +123,36 @@ export function libraryAdapter(
       return (await commands.libStoryCreate({ op_id: opId })).story_id;
     },
     createChapter: (chapter) => commands.libChapterCreate(chapter),
+    async createDraft(op_id, home) {
+      let context_id = home?.context_id ?? null;
+      if (home === null) {
+        const shelf = await commands.libShelfList({
+          offset: 0,
+          limit: 1,
+          title_filter: null,
+          sort: null,
+        });
+        context_id = shelf.library_context_id;
+      }
+      if (context_id === null) return null;
+      const { doc_id } = await commands.edDocCreate({
+        op_id,
+        context_id,
+        ...(home?.volume_id ? { volume_id: home.volume_id } : {}),
+        title: "",
+        doc_kind: "prose",
+        // Trống: lõi lấy ngôn ngữ của chỗ chứa (P-A59).
+        language_tag: "",
+      });
+      return { context_id, doc_id };
+    },
+    listDrafts: ({ context_id, volume_id }, offset) =>
+      commands.libDraftList({
+        context_id,
+        volume_id,
+        offset,
+        limit: PARAMS.thu_vien.ban_thao_moi_lan,
+      }),
     renameStory: (op_id, story_id, title) =>
       commands.libStoryUpdate({ op_id, story_id, title }),
     renameVolume: (op_id, story_id, volume_id, title) =>

@@ -162,7 +162,7 @@ fn package(source: &Fixture) -> (PathBuf, Links) {
     (capture(source, links.story, &writers), links)
 }
 
-fn capture(source: &Fixture, story: Uuid, writers: &CodecRegistry<'_>) -> PathBuf {
+pub(super) fn capture(source: &Fixture, story: Uuid, writers: &CodecRegistry<'_>) -> PathBuf {
     capture_package(
         source.vault(),
         &CaptureRequest {

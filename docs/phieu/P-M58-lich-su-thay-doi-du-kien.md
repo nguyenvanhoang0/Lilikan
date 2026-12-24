@@ -18,8 +18,8 @@
 | 3 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 218–258 | 218–258 | 152 |
 | 4 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 1–43 | 1–43 | 143 |
 | 5 | `docs/phieu/P-M47-trang-thai-theo-moc.md` | Bất biến | 28–43 | 864 |
-| 6 | `docs/phat-trien/hop-dong/doc/moc.v1.toml` | dòng 19–38 | 19–38 | 312 |
-| 7 | `docs/phat-trien/hop-dong/kiem_hop_dong.py` | dòng 337–362 | 337–362 | 193 |
+| 6 | `docs/phat-trien/hop-dong/doc/moc.v1.toml` | dòng 19–38 | 19–38 | 350 |
+| 7 | `docs/phat-trien/hop-dong/kiem_hop_dong.py` | dòng 349–374 | 349–374 | 193 |
 | 8 | `crates/lilikan-core/src/modules/m07_facts/tests/states.rs` | dòng 112–269 | 112–269 | 417 |
 
 ## Mục tiêu

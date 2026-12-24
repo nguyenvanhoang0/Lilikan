@@ -248,7 +248,7 @@ Tên ngược thuộc về loại quan hệ. Trình kiểm tra chỉ đọc các
 | 4 | cai quản · thuộc quyền | Tổ chức → Nơi chốn | tối đa 1; lan xuống nơi bên trong |
 | 4 | khống chế ngầm | Nhân vật → Nhân vật | quan trọng |
 | 6 | thành viên của; trung thành với | Nhân vật → Tổ chức / Nhân vật | trung thành: quan trọng |
-| 9 | sở hữu; đang giữ; đã học | Nhân vật, Tổ chức → Vật phẩm / Kỹ năng | sở hữu, đang giữ: tối đa 1 (tính ở vật); «đã học» ghi ở cây kỹ năng (`rel_skill_learned`, §4.5), không là loại quan hệ (TL 21/12) |
+| 9 | sở hữu; đang giữ; đã học | Nhân vật, Tổ chức → Vật phẩm / Kỹ năng | sở hữu, đang giữ: tối đa 1 (tính ở vật); «đã học» ghi ở cây kỹ năng (`rel_skill_learned`, §4.5), không là loại quan hệ (TL 21/12); người học là Nhân vật hoặc Sinh vật, không gồm Tổ chức (TL 24/12) |
 | 8 | liên minh; đối đầu | ↔ | theo phạm vi việc; đối đầu: quan trọng |
 | 15 | hứa / thề với | → | quan trọng; kết thúc khi một mệnh đề đúng |
 | 7 | yêu, thích, kính trọng, ác cảm, hận, sợ, nghi ngờ, ganh tị | Nhân vật → Nhân vật | một nửa cạnh; yêu, hận: quan trọng; mỗi loại một màu |
