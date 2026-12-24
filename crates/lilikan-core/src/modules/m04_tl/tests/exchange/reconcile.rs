@@ -4,12 +4,14 @@ fn reconcile(mode: &str) {
     reconcile_choice(mode, false)
 }
 fn reconcile_choice(mode: &str, explicit: bool) {
+    let both = mode.starts_with("both");
+    let change_source = mode.strip_prefix("both_");
     let edit = mode.strip_prefix("edit_");
     let mode = if edit.is_some() { "missing" } else { mode };
     let close = mode.starts_with("done_");
     let mode = mode.strip_prefix("done_").unwrap_or(mode);
     let empty = matches!(mode, "lost" | "lost_equal" | "missing");
-    let has_mention = empty || mode == "mention";
+    let has_mention = both || empty || mode == "mention";
     let c = Case::new();
     let (t, _, rev) = parts::doc(&c.f, c.f.context);
     let chapter = c.f.chapter(None);
@@ -35,6 +37,25 @@ fn reconcile_choice(mode: &str, explicit: bool) {
     let existing = (mode != "missing").then(|| create("prose"));
     let dest = c.roundtrip();
     let a = existing.unwrap_or_else(|| create("prose"));
+    if both {
+        dest.write(DbFile::Workspace, |tx| {
+            for n in [2, 3] {
+                assert_eq!(
+                    anchor::relink(
+                        tx,
+                        a,
+                        "m04_tl",
+                        &parts::region(rev, n, n + 4),
+                        anchor::Attachment::Relinked,
+                        NOW
+                    )?,
+                    n
+                );
+            }
+            Ok(())
+        })
+        .unwrap();
+    }
     let scene = c.f.scene(c.key, "incoming");
     let mention = Uuid::new_v4();
     let part = Uuid::new_v4();
@@ -125,7 +146,49 @@ fn reconcile_choice(mode: &str, explicit: bool) {
         ),
         (c.f.story.0, ImportDecision::KeepLocal),
     ];
-    for i in 0..2 {
+    let rounds = if both { 3 } else { 2 };
+    for i in 0..rounds {
+        if i == 1
+            && let Some(change) = change_source
+        {
+            let sql = match change {
+                "binding" => "UPDATE tl_mentions SET binding_no=3 WHERE scene_id=?1",
+                "unlink" => {
+                    "UPDATE tl_mentions SET anchor_id=NULL,binding_no=NULL WHERE scene_id=?1"
+                }
+                "kind" => "UPDATE tl_mentions SET mention_code='mentioned' WHERE scene_id=?1",
+                "part" => "UPDATE tl_scene_parts SET prose_binding_no=3 WHERE scene_id=?1",
+                _ => unreachable!(),
+            };
+            dest.write(DbFile::Workspace, |tx| {
+                assert_eq!(tx.execute(sql, [scene.as_bytes()])?, 1);
+                Ok(())
+            })
+            .unwrap();
+            let snapshot = || {
+                dest.write(DbFile::Workspace, |tx| {
+                    Ok(tx.query_row(
+                        "SELECT count(*),hex(mention_id),mention_code,hex(anchor_id),binding_no,
+                    hex(p.scene_part_id),hex(prose_anchor_id),prose_binding_no,
+                    (SELECT count(*) FROM tl_anchor_issues),(SELECT count(*) FROM review_queue)
+                    FROM tl_mentions m JOIN tl_scene_parts p USING(context_id,scene_id)
+                    WHERE m.scene_id=?1",
+                        [scene.as_bytes()],
+                        |r| {
+                            (0..10)
+                                .map(|i| r.get::<_, rusqlite::types::Value>(i))
+                                .collect::<rusqlite::Result<Vec<_>>>()
+                        },
+                    )?)
+                })
+                .unwrap()
+            };
+            let before = snapshot();
+            let err = round_one::apply(&dest, &p, Uuid::new_v4(), &decisions).unwrap_err();
+            assert_eq!(err.code, "conflict.state");
+            assert_eq!(before, snapshot());
+            return;
+        }
         if i == 1
             && let Some(change) = edit
         {
@@ -168,7 +231,8 @@ fn reconcile_choice(mode: &str, explicit: bool) {
             assert_eq!(list.len(), 1);
             assert_eq!(list[0].description.as_deref(), Some("keep"));
             assert_eq!(list[0].outline, Some((b, 1)));
-            assert_eq!(list[0].prose, (!empty).then_some((a, 1)));
+            let expected = if both {2} else {1};
+            assert_eq!(list[0].prose, (!empty).then_some((a, expected)));
             if has_mention {
                 let mut stmt = tx.prepare(
                     "SELECT mention_id,anchor_id,binding_no FROM tl_mentions WHERE scene_id=?1",
@@ -180,10 +244,13 @@ fn reconcile_choice(mode: &str, explicit: bool) {
                     row.get::<_, Option<[u8; 16]>>(1)?,
                     (!empty).then_some(a.into_bytes())
                 );
-                assert_eq!(row.get::<_, Option<i64>>(2)?, (!empty).then_some(1));
+                assert_eq!(row.get::<_, Option<i64>>(2)?, (!empty).then_some(expected));
                 assert!(rows.next()?.is_none());
             }
-            if empty {
+            if both {
+                assert_eq!(tx.query_row("SELECT count(*) FROM anchor_revisions WHERE anchor_id=?1 AND binding_no IN (2,3) AND attachment_code<>'lost'",[a.as_bytes()],|r|r.get::<_,i64>(0))?,2);
+                assert_eq!(tx.query_row("SELECT count(*) FROM tl_anchor_issues",[],|r|r.get::<_,i64>(0))?,0);
+            } else if empty {
                 let state = if !close || i == 0 { "open" } else { "done" };
                 let reviews = tx.query_row(
                     "SELECT count(*) FROM review_queue WHERE item_kind='anchor_relink'
@@ -330,6 +397,24 @@ fn closed_mention_review() {
 fn empty_mention_requires_trace_and_unchanged_fields() {
     for explicit in [false, true] {
         for mode in ["edit_subject", "edit_part", "edit_anchor", "edit_trace"] {
+            reconcile_choice(mode, explicit);
+        }
+    }
+}
+
+// 9k–9l. Cả hai lần gắn đều còn dùng được trên Doc máy.
+#[test]
+fn source_pair_chapter() {
+    reconcile_choice("both", false)
+}
+#[test]
+fn source_pair_doc() {
+    reconcile_choice("both", true)
+}
+#[test]
+fn source_pair_edits() {
+    for explicit in [false, true] {
+        for mode in ["both_binding", "both_unlink", "both_kind", "both_part"] {
             reconcile_choice(mode, explicit);
         }
     }

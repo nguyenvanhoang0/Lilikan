@@ -124,6 +124,15 @@ fn last_live_binding(db: &Connection, anchor: Uuid, doc: Uuid) -> Result<Option<
     )?)
 }
 
+fn has_pair(db: &Connection, a: Uuid, b: i64, d: Uuid, require_live: bool) -> Result<bool> {
+    Ok(db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM anchor_revisions WHERE anchor_id=?1 AND
+             binding_no=?2 AND doc_id=?3 AND (NOT ?4 OR attachment_code<>'lost'))",
+        params![a.as_bytes(), b, d.as_bytes(), require_live],
+        |r| r.get(0),
+    )?)
+}
+
 // Kết quả cho hàng Có mặt khi Doc giữ bản máy. Hai trường luôn đi cùng nhau.
 pub(super) fn mention_pair(
     db: &Connection,
@@ -133,6 +142,10 @@ pub(super) fn mention_pair(
 ) -> Result<(Value, Value)> {
     let anchor = id(item, "anchor_id")?;
     let doc = id(item, "doc_id")?;
+    // Giữ lần nguồn còn dùng được như Phần, kể cả khi có lần mới hơn.
+    if has_pair(db, anchor, number(item, "binding_no")?, doc, true)? {
+        return Ok((item["anchor_id"].clone(), item["binding_no"].clone()));
+    }
     let last: Option<i64> = db.query_row(
         "SELECT max(r.binding_no) FROM anchor_revisions r
          JOIN text_anchors a USING(anchor_id,doc_id)
@@ -160,14 +173,6 @@ struct Group<'a> {
     import: Option<&'a ImportLoadContext>,
 }
 impl Group<'_> {
-    fn has_pair(&self, a: Uuid, b: i64, d: Uuid, require_live: bool) -> Result<bool> {
-        Ok(self.tx.query_row(
-            "SELECT EXISTS(SELECT 1 FROM anchor_revisions WHERE anchor_id=?1 AND
-             binding_no=?2 AND doc_id=?3 AND (NOT ?4 OR attachment_code<>'lost'))",
-            params![a.as_bytes(), b, d.as_bytes(), require_live],
-            |r| r.get(0),
-        )?)
-    }
     fn local_doc(&self, d: Uuid) -> Result<()> {
         if !self.import.is_some_and(|ctx| ctx.keeps_local_doc(d)) {
             return Err(bad("anchor_revisions"));
@@ -188,7 +193,8 @@ impl Group<'_> {
         let a = id(v, ak)?;
         let d = id(v, dk)?;
         // Khi nhập, số trùng nhưng lần gắn máy đã mất không còn là căn cứ.
-        if self.has_pair(
+        if has_pair(
+            self.tx,
             a,
             number(v, bk)?,
             d,
@@ -290,7 +296,7 @@ impl Group<'_> {
             if self.known(id(item, "scene_part_id")?, text(item, "anchor_role")?, a, b)? {
                 continue;
             }
-            if !self.has_pair(a, b, d, false)? {
+            if !has_pair(self.tx, a, b, d, false)? {
                 self.local_doc(d)?;
                 self.relink(scene, a)?;
                 continue;
