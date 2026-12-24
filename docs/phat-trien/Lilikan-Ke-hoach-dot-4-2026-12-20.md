@@ -25,8 +25,9 @@
 | [P-M58](../phieu/P-M58-lich-su-thay-doi-du-kien.md) | 9-3, phần lịch sử · M7: chuỗi bản ghi theo thứ tự kể | sẵn sàng |
 | [P-M59](../phieu/P-M59-hop-dong-doc-moc-v1.md) | 9-8 · hợp đồng `moc.v1` (TL đã viết) và bên cung cấp thật | chờ P-M58 |
 | [P-M60](../phieu/P-M60-gioi-tinh-cua-nhan-vat.md) | Trường Giới tính để trống được, đầu vào của xưng hô (8A-3) | sẵn sàng |
-| [P-A60](../phieu/P-A60-luu-tru-chuong-va-bao-mo-dun.md) | N2: Lưu trữ, khôi phục Chương và Quyển, báo mô-đun; đầu vào của 9-3 (phần dời mốc) và 8C-4 | sẵn sàng |
-| [P-D07](../phieu/P-D07-du-lieu-mau-dot-4.md) | 4-D · dữ liệu mẫu đợt 4 (Quan hệ, Lịch, Mệnh đề, Dữ kiện) | chờ P-M41, P-M42, P-M43, P-M46 |
+| [P-A60](../phieu/P-A60-luu-tru-chuong-va-bao-mo-dun.md) | N2: Lưu trữ, khôi phục Chương và Quyển, báo mô-đun; đầu vào của 9-3 (phần dời mốc) và 8C-4 | đã gộp 23/12 #684 |
+| [P-D07](../phieu/P-D07-du-lieu-mau-dot-4.md) | 4-D · dữ liệu mẫu đợt 4 (Quan hệ, Lịch, Mệnh đề, Dữ kiện) | chờ P-M41, P-M46 |
+| [P-D08](../phieu/P-D08-du-lieu-mau-the-gioi-dot-4.md) | 4-D · dữ liệu mẫu nơi chốn, cấp bậc, kỹ năng, giới tính (thêm 24/12) | chờ P-D07, P-M53, P-M54, P-M55, P-M60 |
 
 Các phiếu còn lại chưa viết vì cần phiếu trước gộp hoặc TL cần đọc thêm thiết kế (8B-1). Mã phiếu cấp khi viết; mục dưới dùng nhãn tạm.
 
@@ -71,7 +72,7 @@ Các phiếu còn lại chưa viết vì cần phiếu trước gộp hoặc TL 
 | 8A-5 | Hợp đồng đọc Quan hệ cho M7 và tab Quan hệ của hồ sơ (chưa có hợp đồng; TL viết `rel.v1` khi viết phiếu) | S | 8A-1 |
 | 8A-6 | Codec gói `m03_rel` | M | 8A-1, P-A46 |
 | 8A-7 | Lệnh Tauri Quan hệ | M | 8A-6, P-B24 |
-| 8A-8 | Giao diện tab Quan hệ, sơ đồ (A18) | M | dữ liệu mẫu đợt 4 |
+| 8A-8 | Giao diện tab Quan hệ, sơ đồ (A18) | M | dữ liệu mẫu đợt 4 (P-D07, P-D08) |
 | 8A-9 | Gộp hồ sơ (WIKI-15) gọi M3 chuyển quan hệ trong cùng giao dịch, ghi vào `wiki_merges.moved_links` để hoàn tác; quan hệ thành tự trỏ hoặc trùng thì Lưu trữ và liệt kê trong hộp gộp; vượt tối đa thì vào Cần đối chiếu (P-M57 chỉ trả `needs_review`; đưa vào Cần đối chiếu chờ điểm nối chung của N2, chưa có phiếu). Ca: gộp Lão Lục vào Hạnh khi có «Lão Lục sư phụ của Hạnh»: quan hệ được Lưu trữ, hoàn tác gộp thì trả lại (09 M3 §3, 15 §4 hàng 8A) | S | 8A-1 |
 
 ### 8B · M5 Lịch và thời gian thế giới (bước 1: một dòng thế giới)

@@ -11,8 +11,8 @@ Theo 09 M2–M3, 17 §6.9, A7, A11 §3–4, A3 F17. Vùng viết Chương 12 và
 Soạn thảo · Mùa gió chướng › Quyển 2
 #### Chương 12 · Cầu Bến Gió và Duyệt Wiki
 Tình huống
-LSoạn thảo · Mùa gió chướng · Cầu Bến Gió — Lilikan
-L
+(logo)Soạn thảo · Mùa gió chướng · Cầu Bến Gió — Lilikan
+(logo)
 Mùa gió chướng › Quyển 2 › Chương 12
 ## Cầu Bến Gió
 Trời vừa hửng thì
@@ -50,8 +50,8 @@ Theo 09 M3 §2, 17 §6.9, A7 §3, A18. «Chưa xác định» là trạng thái 
 Thư viện · Wiki · Ông Sáu
 #### Rà cặp đồng hiện
 Tình huống
-LThư viện · Wiki · Ông Sáu · Quan hệ — Lilikan
-L
+(logo)Thư viện · Wiki · Ông Sáu · Quan hệ — Lilikan
+(logo)
 Thư viện › Mùa gió chướng › Wiki › Ông Sáu
 ## Quan hệ của Ông Sáu
 Quan hệ đang tắt ở Truyện này.
@@ -69,7 +69,7 @@ Quan hệ › căn cứ
 Theo A15 §2–3, A9 §3–5, A1.2 #44, F4 17/12. Hồ sơ «Con đò của ông Sáu» sau khi rút mật độ; màn Hồ sơ mới cho ca trùng tên.
 Thư viện · Wiki
 Màn
-L
+(logo)
 ‹
 ›
 Gõ nhanh
@@ -120,8 +120,8 @@ Theo A8 §1, §3–5, A3 F24, F6. Ví dụ «Ai làm vỡ chậu cây?» của A
 Soạn thảo · Mùa gió chướng
 #### Tab Mệnh đề
 Tình huống
-LSoạn thảo · Mùa gió chướng · Mệnh đề — Lilikan
-L
+(logo)Soạn thảo · Mùa gió chướng · Mệnh đề — Lilikan
+(logo)
 Cầu Bến GióMệnh đề
 ＋
 Soạn thảo › Mùa gió chướng

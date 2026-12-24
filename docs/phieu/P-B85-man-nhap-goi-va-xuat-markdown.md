@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu, trang Truyện
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL) theo báo cáo định kì 08:30, chủ dự án đồng ý 14:01: lỗi theo mã và lý do, «Nhận từ gói» khi nối lệnh.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL) theo báo cáo định kì 08:30, chủ dự án đồng ý 14:01: lỗi theo mã và lý do, «Nhận từ gói» khi nối lệnh. Sửa 23/12 (TL) theo mô phỏng #682, chủ dự án đồng ý 22:07: mặc định của dòng xung đột, «Áp cho tất cả», hai câu báo đã có khóa, nút theo bảng lỗi.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #682 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B85`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**8 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B85`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,10 +19,12 @@
 | 4 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 203–228 | 203–228 | 142 |
 | 5 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | Thẻ việc nền | 230–253 | 164 |
 | 6 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | Bảng lỗi | 254–274 | 350 |
+| 7 | `app/src/lib/ui/basic/BackgroundJob.svelte` | dòng 5–59 | 5–59 | 93 |
+| 8 | `app/src/lib/features/settings/backup-text.ts` | dòng 128–209 | 128–209 | 242 |
 
 ## Mục tiêu
 
-Tác giả chọn gói «Mua-gio-chuong.lilikan»: trước khi ghi gì, thấy 14 mục mới, 120 mục trùng hệt, 3 mục khác nhau, 1 xung đột. Bốn mục cần chọn, mặc định giữ bản trong kho. Ở màn xuất, chọn Quyển 2 và thư mục, thẻ việc nền chạy rồi báo số tệp.
+Tác giả chọn gói «Mua-gio-chuong.lilikan»: trước khi ghi gì, thấy 14 mục mới, 120 mục trùng hệt, 3 mục khác nhau, 1 xung đột. Bốn mục cần chọn: ba mục khác nhau mặc định Giữ trong kho, một xung đột mặc định Bỏ mục này. Ở màn xuất, chọn Quyển 2 và thư mục, thẻ việc nền chạy rồi báo số tệp.
 
 ## Phạm vi sửa
 
@@ -37,9 +39,9 @@ Tác giả chọn gói «Mua-gio-chuong.lilikan»: trước khi ghi gì, thấy 
 - **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `import-package` (`settings`); `export-markdown` (`settings`). Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `transfer.`.
 - **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
 - **Nhập gói ba bước:** xem trước, chọn cách xử lý, thẻ việc nền. Trùng hết thì «Không có gì mới»; không có mục khác nhau thì bỏ bước hai, nút chính là «Nhập».
-- **Mục trùng:** Giữ trong kho (mặc định), Nhận từ gói, Tạo bản sao; xung đột định danh chỉ có Bỏ mục này, Tạo bản sao. «Áp cho tất cả» chưa chọn gì cho tới khi bấm. Mẫu vẽ đủ ba lựa chọn ở mọi loại (chủ dự án chốt 23/12 14:01).
-- **Xuất Markdown:** Chương, Quyển, Truyện; ô «Gồm cả Chương đang ở Lưu trữ»; thư mục đích. Tệp đã có thì hỏi trước khi thay, dùng lại câu của P-B51.
-- **Lỗi:** mỗi ca một câu và một nút theo bảng lỗi; mở bằng `?error=<mã>` hoặc `?error=<mã>.<lý do>`, ví dụ `io.unreadable.target_lost`. Câu lấy từ khóa `loi.*` có sẵn, không viết câu mới dưới `transfer.`. Hàm ánh xạ mã, lý do sang câu và nút nhận qua props, cùng dạng kết quả với `backupError()` của `features/settings/backup-text.ts`, để phiếu nối dây đưa hàm đó vào (RG-06 cấm import chéo). `conflict.state` kèm `exists` khi xuất thì hiện câu hỏi thay tệp, không hiện dòng bảng lỗi. Thẻ dùng `BackgroundJob` có sẵn, không có phần trăm.
+- **Mục trùng:** Giữ trong kho (mặc định), Nhận từ gói, Tạo bản sao; xung đột định danh chỉ có Bỏ mục này (mặc định), Tạo bản sao. «Áp cho tất cả» chưa chọn gì cho tới khi bấm, và chỉ đổi những dòng có lựa chọn đó: Giữ trong kho, Nhận từ gói bỏ qua dòng xung đột; Tạo bản sao áp cả bốn dòng. Mẫu vẽ đủ ba lựa chọn ở mọi loại (chủ dự án chốt 23/12 14:01).
+- **Xuất Markdown:** Chương, Quyển, Truyện; ô «Gồm cả Chương đang ở Lưu trữ»; thư mục đích. Tệp đã có thì hỏi trước khi thay, dùng lại bốn khóa `studio.export.keep_old`, `replace_confirm`, `replace_description`, `replace_title` của P-B51. Kết quả xuất mẫu có một tệp bị rút gọn tên. `?error=io.unreadable.missing_asset` dùng số mẫu 3.
+- **Lỗi:** mỗi ca một câu và một nút theo bảng lỗi; mở bằng `?error=<mã>` hoặc `?error=<mã>.<lý do>`, ví dụ `io.unreadable.target_lost`. Câu lấy từ khóa `loi.*` có sẵn, không viết câu mới dưới `transfer.`. TL đã thêm hai câu còn thiếu vào `app/src/lib/i18n/vi.json` 23/12: `loi.io.unreadable.missing_asset` (tham số `count`) và `studio.export.truncated_names`. Hàm ánh xạ mã, lý do sang câu và nút nhận qua props, cùng dạng kết quả với `backupError()` của `features/settings/backup-text.ts`, để phiếu nối dây đưa hàm đó vào (RG-06 cấm import chéo, kể cả `middlePath()` cùng tệp: chép phần cắt giữa vào thư mục này). Hàm giả ở `sample.ts` theo đúng bảng lỗi B4: `io.legacy_encoding` và `io.unreadable` có nút «Chọn tệp khác…». `backupError()` nay trả «Đóng» ở hai mã đó khi không phải phục hồi; phiếu nối dây sửa trước khi đưa vào. `conflict.state` kèm `exists` khi xuất thì hiện câu hỏi thay tệp, không hiện dòng bảng lỗi. Thẻ dùng `BackgroundJob` có sẵn, không có phần trăm.
 - Chỗ bảng ghi «Cần chốt» thì bỏ phần đó, không thêm trường. «Mở thư mục» chưa có lệnh nên không hiện.
 - **Tình huống** (`?state=`): `loading` (đang kiểm gói), `read_only`, `many` (500 mục khác nhau). Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
 

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện (nhóm Ý tưởng)
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL) theo mô phỏng #626, chủ dự án đồng ý 10:05.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL) theo mô phỏng #626, chủ dự án đồng ý 10:05. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: Hoàn tác gỡ khi đã gắn lại cùng đích.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #626 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
@@ -49,7 +49,7 @@ Hai chỗ bản sao tự mâu thuẫn, làm theo phiếu và ghi vào «Chỗ l�
 - **Cột chi tiết** 360 px: nội dung sửa được, tag, danh sách nơi dùng với trạng thái riêng (Tham khảo, Dự định dùng, Đã dùng), «Gắn nơi dùng…», «Gỡ nơi dùng này». Gỡ nơi dùng không đụng ý gốc.
   - Nội dung là ô nhiều dòng, tag thêm và bỏ tại cột. Bản sao chưa vẽ hai khối này: dựng theo phiếu bằng thành phần có sẵn, ghi vào «Chỗ lệch bản sao».
   - Gắn nơi dùng luôn ra «Tham khảo», như lõi; chọn lại đích đang gắn thì không thêm hàng.
-  - **Hoàn tác gỡ trả nguyên nơi dùng cũ**, đúng trạng thái trước khi gỡ, qua hàm riêng `onrestoreuse` trong props. Không gắn lại từ đầu, vì gắn mới luôn là «Tham khảo». Lõi làm ở [P-M61](P-M61-khoi-phuc-noi-dung-da-go.md).
+  - **Hoàn tác gỡ trả nguyên nơi dùng cũ**, đúng trạng thái trước khi gỡ, qua hàm riêng `onrestoreuse` trong props. Không gắn lại từ đầu, vì gắn mới luôn là «Tham khảo». Tác giả đã gắn lại cùng đích rồi mới bấm Hoàn tác thì không ghi gì, báo câu `loi.conflict.state`, nơi dùng đang gắn giữ nguyên (P-M61 Bất biến 2); có ca cho việc này. Lõi làm ở [P-M61](P-M61-khoi-phuc-noi-dung-da-go.md).
   - Tên trong nội dung là chữ thường, chưa bấm được.
 - **Gợi ý tên Wiki** là một dòng: Tạo hồ sơ…, Bỏ qua, Để sau; xem ý không ghi gì.
 - **Quản lý tag…** ở ⋯: thêm, đổi tên, bỏ tag. Bản sao chỉ có hộp chữ giữ chỗ; dựng bằng `Dialog`, ghi vào «Chỗ lệch bản sao».

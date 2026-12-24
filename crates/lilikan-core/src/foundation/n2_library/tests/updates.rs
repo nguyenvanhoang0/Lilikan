@@ -303,7 +303,12 @@ fn search_tracks_rename_from_branch() {
     }
 }
 
-fn inherited_branch(v: &Vault, story: StoryId, parent: ContextId, doc: DocId) -> ContextId {
+pub(super) fn inherited_branch(
+    v: &Vault,
+    story: StoryId,
+    parent: ContextId,
+    doc: DocId,
+) -> ContextId {
     // Như P-A08, nhánh thừa hưởng cả đầu phiên bản và bản làm việc.
     let branch = ContextId::new();
     v.write(DbFile::Workspace, |tx| {

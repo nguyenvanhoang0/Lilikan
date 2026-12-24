@@ -20,13 +20,13 @@ ket_qua = "RelationItem[]"
 nguon = ["rel_relations.relation_id", "rel_relations.type_id", "rel_relations.source_id", "rel_relations.target_id", "rel_relations.variant", "rel_relations.scope_note", "rel_relations.important", "rel_relations.created_utc_ms", "rel_types.builtin_code", "rel_types.family_no", "rel_types.name", "rel_types.inverse_name", "rel_types.directed", "rel_types.half_edge", "rel_types.important", "rel_spans.span_id", "objects.lifecycle"]
 
 [phuong_thuc.relation_get]
-mo_ta = "Quan hệ theo danh sách ID trong một nhánh, kể cả đang Lưu trữ (lifecycle); ID không có hoặc đã xóa trả trong 'missing'. Quan hệ có một đầu đang Lưu trữ vẫn trả, bên đọc tự quyết hiện hay ẩn"
+mo_ta = "Quan hệ theo danh sách ID trong một nhánh, kể cả đang Lưu trữ (lifecycle); ID không có hoặc đã xóa trả trong 'missing'; ID trùng trả một lần ở cả hai danh sách, theo thứ tự gặp đầu. Quan hệ có một đầu đang Lưu trữ vẫn trả, bên đọc tự quyết hiện hay ẩn"
 tham_so = { context_id = "Id", ids = "Id[] (1–500)" }
 ket_qua = "RelationGetResult"
 nguon = ["rel_relations.relation_id", "rel_relations.type_id", "rel_relations.source_id", "rel_relations.target_id", "rel_relations.variant", "rel_types.builtin_code", "rel_types.directed", "rel_spans.span_id", "objects.lifecycle"]
 
 [phuong_thuc.types_list]
-mo_ta = "Loại quan hệ đang dùng của một Truyện, xếp theo họ, tên rồi ID"
+mo_ta = "Loại quan hệ đang dùng của một Truyện, xếp theo họ, tên rồi ID; Truyện chưa gieo loại mẫu thì trả rỗng, lượt đọc không tự gieo"
 tham_so = { scope_id = "Id" }
 ket_qua = "RelationType[]"
 nguon = ["rel_types.type_id", "rel_types.builtin_code", "rel_types.family_no", "rel_types.name", "rel_types.inverse_name", "rel_types.directed", "rel_types.half_edge", "rel_types.max_count", "rel_types.max_side", "objects.lifecycle"]

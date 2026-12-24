@@ -64,7 +64,12 @@ fn write_chapter(vault: &Vault, story_id: StoryId, doc_id: DocId) {
     );
 }
 
-fn save_chapter_content(vault: &Vault, story_id: StoryId, doc_id: DocId, content: Value) {
+pub(in crate::foundation::n2_library::tests) fn save_chapter_content(
+    vault: &Vault,
+    story_id: StoryId,
+    doc_id: DocId,
+    content: Value,
+) {
     let context_id = lib_story_get(vault, LibStoryGetReq { story_id })
         .unwrap()
         .context_id;

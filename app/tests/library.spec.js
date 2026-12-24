@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 // Bất biến (phien-code.md §6), mỗi bất biến một ca:
 //   B03-1 vỏ luôn có thanh điều hướng, Thư viện mở được từ đó và quay lại được;
 //   B03-2 Kệ hiện Truyện, cỡ trang và sang trang đổi đúng số mục, quay lại giữ trang (P-B10: Kệ chỉ hiện
-//         trường lõi trả, nên chưa có Bản thảo độc lập, B05-Q6);
+//         trường lõi trả; bản thảo ở drafts.spec.js);
 //   B03-3 trang Truyện và Quyển hiện đủ số liệu, phân biệt chưa có số liệu với số 0, và có trạng thái rỗng,
 //         lỗi, cửa sổ hẹp.
 const workspace = JSON.parse(
@@ -64,10 +64,6 @@ test("B03-2 shelf lists stories and pages by the chosen size", async ({
   await expect(
     page.getByRole("heading", { name: `Truyện · ${STORY_COUNT}` }),
   ).toBeVisible();
-  // Lõi chưa trả Bản thảo độc lập trên Kệ: giao diện hẹp không bịa danh sách đó (B05-Q6).
-  await expect(
-    page.getByRole("heading", { name: /^Bản thảo độc lập/ }),
-  ).toHaveCount(0);
 
   const size = page.getByRole("combobox", { name: "Mỗi trang" });
   await size.click();
@@ -163,7 +159,9 @@ test("B03-3 unknown story shows the default notfound message", async ({
 test("B03-3 empty and error samples show their states", async ({ page }) => {
   await page.goto("/?sample=empty");
   await expect(
-    page.getByRole("heading", { name: "Chưa có gì trong Thư viện." }),
+    page.getByRole("heading", {
+      name: "Chưa có gì trong Thư viện. Viết câu đầu tiên đi.",
+    }),
   ).toBeVisible();
 
   await page.goto("/?sample=error");
