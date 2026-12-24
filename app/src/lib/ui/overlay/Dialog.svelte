@@ -59,12 +59,17 @@
     oncancel?.();
   }
 
-  // Sự kiện `close` đến từ mọi đường đóng; đồng bộ lại `open` và trả focus.
+  // Sự kiện `close` đến từ mọi đường đóng; đồng bộ lại `open` và trả focus khi chưa nơi nào khác nhận.
   function onClose(): void {
+    const node = dialog;
     // Sự kiện đến sau khi hộp đã đóng; hộp vừa mở lại thì `close` này thuộc lần trước.
-    if (dialog?.open) return;
+    if (!node || node.open) return;
     open = false;
-    if (opener?.isConnected) opener.focus();
+    const focused = node.ownerDocument.activeElement;
+    // `<dialog>` gốc đã tự trả focus trước đó; người dùng có thể đã chuyển sang phần tử khác trước lúc `close` tới.
+    const canRestore =
+      !focused || focused === node.ownerDocument.body || node.contains(focused);
+    if (canRestore && opener?.isConnected) opener.focus();
     opener = undefined;
   }
 

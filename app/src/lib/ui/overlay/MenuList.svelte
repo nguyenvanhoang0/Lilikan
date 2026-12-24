@@ -29,7 +29,10 @@
   // Có mục bật tắt thì mọi mục chừa cột dấu ✓ để chữ thẳng hàng.
   const checkable = $derived(items.some((item) => item.checked !== undefined));
 
-  const isDisabled = (index: number) => items[index]?.disabled === true;
+  // Mọi mục đều mờ thì vẫn cho focus đi qua để Esc, Tab đóng được; kích hoạt vẫn bị chặn ở `activate`.
+  const allDisabled = $derived(items.every((item) => item.disabled === true));
+  const skip = (index: number) =>
+    !allDisabled && items[index]?.disabled === true;
 
   function focusItem(index: number): void {
     active = index;
@@ -39,14 +42,14 @@
   }
 
   $effect(() => {
-    // Mở menu là focus vào mục đầu hoặc mục cuối làm được.
+    // Mở menu là focus vào mục đầu hoặc mục cuối không bị bỏ qua.
     const from = start === "first" ? -1 : items.length;
     focusItem(
       stepIndex(
         items.length,
         from,
         start === "first" ? "ArrowDown" : "ArrowUp",
-        isDisabled,
+        skip,
       ),
     );
   });
@@ -70,7 +73,7 @@
       onclose();
     } else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) {
       event.preventDefault();
-      focusItem(stepIndex(items.length, active, key, isDisabled));
+      focusItem(stepIndex(items.length, active, key, skip));
     } else if (key === "Enter" || key === " ") {
       event.preventDefault();
       const item = items[index];
@@ -82,7 +85,7 @@
           items.map((item) => item.label),
           active,
           event.key,
-          isDisabled,
+          skip,
         ),
       );
     }

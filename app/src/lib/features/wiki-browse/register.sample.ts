@@ -16,6 +16,7 @@ export default [
     place: "page",
     titleKey: "wiki_browse.profile.title",
     order: 20,
+    needsParams: true,
     component: WikiProfileSample,
   },
 ] satisfies readonly FeatureView[];
