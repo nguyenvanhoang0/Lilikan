@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** tìm trạng thái theo mốc TK-07 ([P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md)), màn Wiki × Timeline (9-7).
 - **Bản sửa của** Không có. Hàng 9-8 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. TL đã viết hợp đồng, schema, bản giả và truy vấn tham chiếu cùng phiếu này. Sửa 24/12 (TL) theo mô phỏng #716, chủ dự án đồng ý 08:26: đầu cuối là Chương thì tới hết Chương, hồ sơ đã gộp bỏ qua, chỗ đặt ca trên kho mẫu, Mục tiêu nêu đủ kết quả.
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #716 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #716 đã duyệt 24/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** [P-M58](P-M58-lich-su-thay-doi-du-kien.md) ([P-M47](P-M47-trang-thai-theo-moc.md) đã gộp); **Mở khóa** 9-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
