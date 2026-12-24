@@ -76,7 +76,7 @@ MHT-02, MHT-05, MHT-13. Ngoài miền: giới tính đổi theo mốc; bản app
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca
 - [ ] Migration, danh mục, hàm đọc
 - [ ] Gói, sao chép, Bàn giao
 

@@ -541,3 +541,29 @@ fn missing_catalog_and_source_duplicates() {
     assert_eq!(tags, ["STRASSE"]);
 }
 mod review;
+
+fn gender_copy(custom:bool){
+ use crate::modules::m02_wiki::{catalog::initialize_scope,definition::*};
+ let (d,v)=setup();
+ add_story(&v,B);
+ for scope in [LIB,B]{ initialize_scope(&v,scope,5).unwrap(); }
+ let dst=list_selectable_options(&v,B,"gender").unwrap()[1].id;
+ rename_option(&v,dst,"Con gái").unwrap();
+ let src=if custom{add_option(&v,LIB,"gender","Con gái",4).unwrap()}else{list_selectable_options(&v,LIB,"gender").unwrap()[1].id};
+ let c=d.workspace();
+ c.execute("INSERT INTO wiki_attributes(attribute_id,profile_id,section_code,attribute_code,value,position,updated_utc_ms) VALUES(?1,?2,'overview','gender',?3,0,5)",params![Uuid::new_v4().as_bytes(),H.as_bytes(),serde_json::json!(src).to_string()]).unwrap();
+ let id=copy(&v,H,B).unwrap().id;
+ let value:String=c.query_row("SELECT value FROM wiki_attributes WHERE profile_id=? AND attribute_code='gender'",[id.as_bytes()],|r|r.get(0)).unwrap();
+ assert_eq!(serde_json::from_str::<Uuid>(&value).unwrap()==dst,!custom);
+}
+
+#[test]
+fn gender_copy_renamed(){
+ // Nghiệm thu P-M60 ca 6.
+ gender_copy(false);
+}
+#[test]
+fn gender_copy_custom(){
+ // Nghiệm thu P-M60 ca 13.
+ gender_copy(true);
+}

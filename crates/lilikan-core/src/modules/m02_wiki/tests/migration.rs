@@ -261,3 +261,18 @@ fn rejects_unknown_wiki_migration_before_writing() {
     assert_eq!(schema(&conn), template);
     assert_eq!(wiki_sequence(&conn), future);
 }
+
+#[test]
+fn gender_upgrade(){
+ // Nghiệm thu P-M60 ca 8.
+ let d=TestDirectory::new();
+ drop(open_with_workspace_migrations_through(&d.0,"m02_wiki",2).unwrap());
+ let c=d.workspace();
+ c.execute_batch(SAMPLE).unwrap();
+ c.execute("INSERT INTO wiki_attribute_defs(scope_id,attribute_code,name,value_kind,created_utc_ms) VALUES(?1,'custom','Màu','option',1)",[STORY.as_bytes()]).unwrap();
+ let id=Uuid::new_v4();
+ c.execute("INSERT INTO wiki_attribute_options VALUES(?1,?2,'custom','Đỏ',7,1,0)",params![id.as_bytes(),STORY.as_bytes()]).unwrap();
+ drop(c);
+ let _v=d.open();
+ assert!(d.workspace().prepare("SELECT 1 FROM wiki_attribute_options WHERE option_id=?1 AND scope_id=?2 AND attribute_code='custom' AND name='Đỏ' AND sort=7 AND hidden=1 AND builtin=0 AND builtin_code IS NULL").unwrap().exists(params![id.as_bytes(),STORY.as_bytes()]).unwrap());
+}
