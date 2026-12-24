@@ -55,7 +55,7 @@ fn model(code: &str) -> Calendar {
     });
     out.unwrap()
 }
-fn pos(y: i64, m: i64, d: i64) -> Position {
+fn pos(y: i128, m: i128, d: i128) -> Position {
     [
         ("nam".into(), y),
         ("thang".into(), m),
@@ -66,10 +66,10 @@ fn pos(y: i64, m: i64, d: i64) -> Position {
     ]
     .into()
 }
-fn day(d: i64, h: i64) -> Position {
+fn day(d: i128, h: i128) -> Position {
     [("ngay".into(), d), ("gio".into(), h)].into()
 }
-fn world(c: &Calendar, y: i64, m: i64) -> f64 {
+fn world(c: &Calendar, y: i128, m: i128) -> f64 {
     let mut p = pos(y, m, 1);
     p.remove("giay");
     to_world_min(c, &p).unwrap()
@@ -206,9 +206,9 @@ fn lunar() {
 fn hours() {
     check(&model("ngay"), day(3, 6), 3240.)
 }
-fn sample(seed: &mut u64) -> i64 {
+fn sample(seed: &mut u64) -> i128 {
     *seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1);
-    (*seed >> 1) as i64
+    i128::from(*seed >> 1)
 }
 // Nghiệm thu P-M46: 9
 #[test]
@@ -271,7 +271,7 @@ fn day_edges() {
 #[test]
 fn random_hours() {
     let c = model("ngay");
-    for h in [-166666666_i64, 166666666] {
+    for h in [-166666666_i128, 166666666] {
         check(
             &c,
             day(h.div_euclid(24) + 1, h.rem_euclid(24)),
@@ -444,7 +444,8 @@ t.execute_batch("CREATE TEMP TRIGGER fail_calendar BEFORE INSERT ON cal_calendar
 let result=create_calendar(t,s,"greg","A",0.,3);
 assert_eq!(count(t,"objects WHERE kind='cal_calendar'"),1);result
 }).unwrap_err();
-        assert_ne!(err.code, "input.invalid");
+        assert_eq!(err.code, "db.integrity");
+        assert_eq!(err.detail.as_deref(), Some("after object"));
         vault
             .write(DbFile::Workspace, |t| {
                 for q in [
@@ -610,4 +611,57 @@ fn invalid_numbers() {
             "input.invalid"
         );
     }
+}
+
+// P-M46 vòng 1 A: so tại ranh giới phút thế giới, kể cả khi một bước f64 lớn hơn 1 ms.
+#[test]
+fn review_fractional_anchor() {
+    run(true, |t, s| {
+        let id = create_calendar(t, s, "amduong", "A", 60.2, 3).unwrap();
+        let c = load_calendar(t, id).unwrap();
+        for (x, y, m, d, h, minute) in [
+            (549_755_813_887_i64, 1_045_265, 12, 21, 18, 7),
+            (-549_755_813_887, -1_045_264, 2, 11, 5, 53),
+        ] {
+            let mut p = pos(y, m, d);
+            p.remove("giay");
+            p.insert("gio".into(), h);
+            let w = 60.2 + x as f64;
+            for delta in [0, -1, 1] {
+                p.insert("phut".into(), minute + delta);
+                check(&c, p.clone(), w + delta as f64);
+            }
+            for (at, expected) in [(w.next_down(), minute - 1), (w.next_up(), minute)] {
+                p.insert("phut".into(), expected);
+                assert_eq!(from_world_min(&c, at).unwrap(), p);
+            }
+        }
+        for boundary in [60.2, -59.8] {
+            for (ms, expected) in [(2., boundary - 1.), (0.6, boundary)] {
+                let p = from_world_min(&c, boundary - ms / 60_000.).unwrap();
+                assert_eq!(to_world_min(&c, &p).unwrap(), expected);
+            }
+        }
+    })
+}
+
+// P-M46 vòng 1 B: mỗi ngày chứa 10^12 đầu năm, chỉ đầu cuối cùng có độ dài dương.
+#[test]
+fn review_wide_year() {
+    run(true, |t, s| {
+        let id = add(t, s, "amduong");
+        for key in ["thang", "nam"] {
+            edit_basic(t, id, BasicEdit::SetEvenN(key, 0.000001), 4).unwrap();
+        }
+        let c = load_calendar(t, id).unwrap();
+        for day in [10_000_000_i128, -10_000_000, 9_223_371, -9_223_373] {
+            for delta in [0, -1, 1] {
+                let w = day * 1440 + delta;
+                let p = from_world_min(&c, w as f64).unwrap();
+                let year = (w.div_euclid(1440) + 1) * 1_000_000_000_000;
+                assert_eq!(p["nam"], year);
+                assert_eq!(to_world_min(&c, &p).unwrap(), w as f64);
+            }
+        }
+    })
 }

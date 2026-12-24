@@ -18,7 +18,8 @@ use std::collections::BTreeMap;
 use uuid::Uuid;
 type Result<T> = std::result::Result<T, AppError>;
 /// Giá trị của từng bậc trên chuỗi chính và giờ nhập được.
-pub type Position = BTreeMap<String, i64>;
+/// Giới hạn áp dụng cho x. Bậc cha có thể vượt i64 khi các bậc dưới rất ngắn.
+pub type Position = BTreeMap<String, i128>;
 /// Một thay đổi Cơ bản. Chỉ số ô dồn tính từ 0.
 pub enum BasicEdit<'a> {
     Rename(&'a str),
