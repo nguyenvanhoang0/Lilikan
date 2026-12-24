@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, Thư viện (thẻ Truyện, bìa nhỏ của Quyển); A21 §4 «Kho ảnh và dùng ảnh làm bìa» (bản thiết kế còn ghi bấm bìa mở thẳng hộp đổi; phiếu này là chuẩn cho tới khi canvas cập nhật).
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25: bấm ảnh bìa để xem ảnh đầy đủ và có nút đổi ảnh, lấy trong thư viện ảnh hoặc trong máy. A21 vẽ bấm bìa là mở thẳng hộp đổi; phiếu này theo lời chốt mới, giữ hộp F26 cho bước đổi. Sửa 22/12 (TL) theo mô phỏng #590, chốt trên PR đó 20:25: hình dạng lệnh ảnh ở adapter, gửi lại không mở lại hộp chọn, khung xem riêng, câu lỗi quá trần, focus sau Lưu và Bỏ. Sửa 23/12 (TL) theo báo cáo định kì 16:30, chủ dự án đồng ý 22:07: tải ảnh theo lượt. Sửa 24/12 (TL) theo mô phỏng #705, chủ dự án đồng ý 08:26: bỏ xuất TS của kiểu nhập ảnh ở lõi, lưới sau khi nhập ảnh và khi lượt tải lỗi, chỉ đọc ảnh trong tầm nhìn, dòng mục lục sau #672.
 
-- **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #705 đã duyệt 24/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #705 đã duyệt 24/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A50](P-A50-kho-anh-nhap-liet-ke-doc.md) đã gộp 23/12 #555; [P-A49](P-A49-doi-ten-va-dat-bia-truyen-quyen-chuong.md) đã gộp 22/12 #554; [P-B57](P-B57-doi-ten-tai-cho.md) đã gộp 23/12 #600, đã đăng ký `lib_story_update`, `lib_volume_update`); **Mở khóa** —
 
 ## Mục lục đọc
@@ -79,7 +79,7 @@ MHT-03, MHT-06, MHT-07.
 - [x] Bỏ ảnh bìa: về bìa mặc định, ảnh vẫn ở thư viện ảnh.
 - [x] Chỉ dùng bàn phím đi hết luồng; đóng lớp nào focus về đúng nút đã mở lớp đó.
 - [x] Thư viện 48 thẻ có bìa: chỉ đọc ảnh trong tầm nhìn; rời trang không giữ URL đối tượng.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #763, duyệt vòng 2: mã và hình Đạt, CI xanh ở `3b4c3d2`, gộp `b26cffc` 24/12)
 - [ ] **Người kiểm:** xem trên Windows.
 
 ## Không làm
@@ -122,3 +122,5 @@ Kéo thả, dán ảnh, chỉnh điểm giữ khi cắt (chưa có cột lưu); 
 - **Tiêu hao:** 2 phiên; không đo được % hạn mức.
 
 **Câu hỏi cho chủ dự án:** Phiếu yêu cầu giới hạn số lượt đọc ảnh cùng lúc nhưng danh mục tham số chưa có số này. Đang đọc lần lượt từng ảnh, là mức hẹp nhất. Có cần thêm tham số để đọc nhiều ảnh cùng lúc không?
+
+**TL trả lời (24/12):** giữ đọc lần lượt, chưa thêm tham số. Khi đo trên Windows thấy lưới 24 ảnh chậm thì mới mở phiếu.

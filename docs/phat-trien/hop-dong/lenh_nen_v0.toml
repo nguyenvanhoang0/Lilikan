@@ -89,7 +89,10 @@ wiki_alias_edit = { loai = "mutation", buoc = 7, mo_ta = "Sửa bí danh qua edi
 wiki_alias_remove = { loai = "mutation", buoc = 7, mo_ta = "Gỡ bí danh qua remove_alias (dùng: B42, TL 20/12)" }
 tl_view_get = { loai = "query", buoc = 7, mo_ta = "Bảng Timeline của một Truyện hoặc một Timeline độc lập qua read_timeline (TimelineKey): cảnh dự kiến, Chương, Arc; chưa lọc theo Quyển (dùng: B43, TL 20/12, sửa 21/12)" }
 tl_timeline_list = { loai = "query", buoc = 7, mo_ta = "Các Timeline của một nhánh qua list_timelines (dùng: B43, TL 20/12)" }
+tl_timeline_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo Timeline độc lập hoặc Timeline của Truyện qua create_timeline (dùng: B48, TL 24/12)" }
+tl_chapter_scenes_get = { loai = "query", buoc = 7, mo_ta = "Cảnh của Chương theo thứ tự đoạn và cảnh dự kiến của Quyển qua read_chapter_scenes; Timeline tắt vẫn đọc được, kèm enabled = false (dùng: B48, lõi P-M72, TL 24/12)" }
 tl_scene_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo cảnh dự kiến qua create_scene; chưa có Timeline thì create_story_scene; op_id là ID cảnh (dùng: B43, TL 20/12)" }
+tl_scene_create_from_text = { loai = "mutation", buoc = 7, mo_ta = "Tạo cảnh kèm phần và neo từ vùng đang chọn của Chương qua create_scene_from_text, chưa có Timeline thì tạo luôn; op_id là ID cảnh; revision_id cũ trả conflict.stale (dùng: B48, lõi P-M72, TL 24/12)" }
 tl_scene_update = { loai = "mutation", buoc = 7, mo_ta = "Sửa tiêu đề, tóm tắt, loại của cảnh qua update_scene (SceneFields); trạng thái và làn để phiếu lệnh sau (dùng: B43, TL 20/12, sửa 21/12)" }
 tl_scene_move = { loai = "mutation", buoc = 7, mo_ta = "Dời cảnh giữa Chưa phân bổ, Quyển và thứ tự dự kiến qua move_scene (dùng: B43, TL 20/12)" }
 tl_scene_archive = { loai = "mutation", buoc = 7, mo_ta = "Lưu trữ cảnh qua archive_scene (dùng: B43, TL 20/12)" }

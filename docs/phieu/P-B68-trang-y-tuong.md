@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện (nhóm Ý tưởng)
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL) theo mô phỏng #626, chủ dự án đồng ý 10:05. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: Hoàn tác gỡ khi đã gắn lại cùng đích. Sửa 24/12 (TL) theo mô phỏng #734, chủ dự án đồng ý 14:18: đích gắn được, tag theo phạm vi và hỏi lại khi bỏ, ý Lưu trữ là lựa chọn riêng, ca Hoàn tác khi đã gắn lại, số dòng HTML.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #734 đã duyệt 24/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #734 đã duyệt 24/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
@@ -91,7 +91,7 @@ Hai chỗ bản sao tự mâu thuẫn, làm theo phiếu và ghi vào «Chỗ l�
 - [x] Ca đo hình học: cột chi tiết 360 px; ở 1.100 px vùng danh sách (cha của hàng công cụ và các hàng) còn ít nhất 480 px. Cách tính: 1.100 − 153 (thanh điều hướng) − 2 × 32 (lề của khung) − 360 = 523; không thêm lề ngang trong. Không cuộn ngang trang và cột chi tiết ở 1.100 px. Mọi nút đứng riêng cao ít nhất 24 px, kể cả tên nơi dùng trong thẻ; liên kết nằm giữa câu được miễn.
 - [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
 - [x] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #774, duyệt vòng 2: mã và hình Đạt, CI xanh ở `94cf839`, gộp `a13f2a5` 24/12)
 - [ ] **Người kiểm:** xem hình trên Windows.
 
 ## Không làm
@@ -134,3 +134,4 @@ Ghi ý nhanh, Duyệt nhanh, bảng Ý tưởng cạnh bản văn ([P-B69](P-B69
 **Câu hỏi cho TL**
 
 1. Câu mới chưa có trong bản sao, xin xem chữ: `ideas.attach.hint`, `ideas.attach.exists`, `ideas.detail.archived`, `ideas.detail.use_archived`, `ideas.detail.use_missing`, `ideas.tags.*`, `ideas.tag_name.*`.
+   **TL trả lời (24/12):** đã đọc đủ các câu, giữ nguyên.
