@@ -123,13 +123,14 @@ Migration `m05_cal/0002` chạy trên kho có hoặc không có hàng `m05_cal`;
 Lệnh Tauri và giao diện Lịch (8B-7, 8B-8); gắn giờ cho cảnh và cuối suy ra (8B-2); sự kiện, mốc gốc của Truyện (8B-3); bỏ lịch đang dùng (8B-4); `lich.v1` thật và nhãn hiển thị (8B-5); codec gói (8B-6); Nâng cao (sáu bước, `tl.calx`, `tl.warp`); trình kiểm tra lịch.
 
 ## Bàn giao
-- **Đã đọc** 12/12 mục bước + 10/10 mục phiếu, Rust 1/1, tiếp tục 5/5 (trùng bước đầu). Đọc thêm A16 dòng 1498 lấy hằng K của TPL, đăng ký JSON và schema để kiểm dữ liệu lưu, chữ ký N1/N2/N6 và bộ thử M9 để dựng kho, điều kiện sự kiện N1 để kiểm payload, mẫu PR để bàn giao.
+- **Đã đọc 6/6 mục bước + 10/10 mục phiếu** (sửa góp ý). Bắt đầu 12/12, Rust 1/1, tiếp tục 5/5. Đọc thêm n1_vault/storage/mod.rs dòng 847–872 để đối chiếu lỗi trigger. Đọc thêm A16 dòng 1498 lấy hằng K của TPL, đăng ký JSON và schema để kiểm dữ liệu lưu, chữ ký N1/N2/N6 và bộ thử M9 để dựng kho, điều kiện sự kiện N1 để kiểm payload, mẫu PR để bàn giao.
 - **Đã xong** Bốn mẫu Cơ bản, ghi và sửa trong giao dịch, dòng chính, migration 0002 và quy đổi hai chiều. Không ghi lại mốc đã lưu. Sổ chủ sinh lại không thay đổi.
-- **Kiểm** 18/18 ô trong 26 ca M5. Ba điều kiện xác nhận kế hoạch đã kiểm.
+- **Kiểm** 18/18 ô trong 28 ca M5. Ba điều kiện xác nhận kế hoạch đã kiểm.
   1. Kiểm tháng −1, đầu bậc trùng, trước nửa đêm 2 ms và 0,6 ms. Sinh độc lập 10.000 vị trí mỗi mẫu và 10.000 vị trí kèm giờ, hai dấu và biên. Tách lỗi độ chính xác và vượt miền.
   2. Đọc lại dữ liệu sau sửa, thử ba cách chọn ô dồn, cha ngắn, đổi cha, sự kiện, lượt không đổi và giữ hàng giờ cảnh.
   3. Chạy từ 0001, so hàng cũ sau nâng cấp, ép lỗi sau khi tạo đối tượng và kiểm hoàn tác.
-  - Cargo fmt, clippy và test đạt (2.120 đạt, 4 bỏ qua), kiểm SQLite, hợp đồng, mọi tools/check_*.py và ba lệnh pnpm đạt. Kiểm nhanh vướng liên kết GTK, đã khắc phục trong môi trường tạm trước khi chạy đủ.
-- **Còn mở** Duyệt mã. CI xem trực tiếp trên PR #730. Các phần sau 8B ngoài phiếu.
-- **Tiêu hao** 2 phiên. Không có số đo % hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
-- **Câu hỏi cho chủ dự án** Không còn. Khi trùng đầu bậc, chọn chỉ số lớn nhất và từ chối vị trí thuộc đoạn rỗng theo xác nhận.
+  - Vòng 1, `cargo test -p lilikan-core --lib m05_cal::tests::review_` đỏ 2/2 trước sửa. A trả phút 6 thay vì 7. B trả `out_of_range` cho năm 10000001000000000000. Sau sửa, `cargo test -p lilikan-core --lib m05_cal` xanh 28/28. Kiểm ranh giới theo phút thế giới, giữ vị trí nội bộ bằng i128, thử hai dấu và các điểm kề. Ca rollback kiểm đúng `db.integrity` với chi tiết `after object`.
+  - Cargo fmt, clippy, test (2.122 đạt, 4 bỏ qua), kiểm SQLite, hợp đồng, mọi tools/check_*.py và ba lệnh pnpm đạt.
+- **Còn mở** Duyệt vòng 2. CI xem trên PR #730. Biểu diễn qua IPC và hợp đồng đọc thuộc phiếu sau.
+- **Tiêu hao** 3 phiên. Không có số đo % hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không còn. Đầu bậc trùng chọn chỉ số lớn nhất và từ chối vị trí thuộc đoạn rỗng.
