@@ -51,7 +51,6 @@ Chọn cả Chương hoặc từng cảnh. Mệnh đề có lượt ở bất k�
 Tắt nhóm không dùng thì nhóm biến khỏi khung này và bộ lọc trong nhóm bỏ theo. Nhớ theo Truyện.
 Xóa lọc
 Xong
-Không có lựa chọn khớp
 Xếp
 Không có lựa chọn khớp
 Nhóm
@@ -72,6 +71,8 @@ Mở
 Không có mệnh đề khớp bộ lọc ở thẻ này.
 Xóa lọc
 Trong app, danh sách này là trang Mệnh đề (＋ tab › Mệnh đề) và ô Mệnh đề ở cột công cụ Soạn thảo (danh sách mệnh đề đang hoạt động, nút + Thêm mệnh đề mở mục 4); bấm “Mở” vào bảng mệnh đề (ở A0 là tab Mệnh đề toàn không gian). Bộ lọc, cách xếp, nhóm và ẩn/hiện khung lọc nhớ theo Truyện.
+Từ cảnh báo tới đúng hàng. Mệnh đề có hai lượt ghi khác nhau hiện dải «Có đáp án xung đột · Xem lượt 20.4». Bấm dải thì bảng mệnh đề mở ngay trong tab đang dùng và tô đúng hàng của lượt đó. Quay lại trả về đúng nút đã bấm, hàng, mốc, vị trí cuộn và bộ lọc.
+Lịch sử theo người. Chọn một người ở bảng mệnh đề thì hiện các lượt đổi điều người đó biết, ví dụ «20.4 · Tin Dũng làm vỡ vì nghe anh thợ nói». Đủ mọi lượt xem ở khung Lượt của mệnh đề này.
 ### 3 · Điểm kết thúc của mệnh đề
 Điều kiện gợi ý · Độc giả
 Không có lựa chọn khớp

@@ -3,7 +3,7 @@
 Lilikan · Wiki và Mệnh đề trong Soạn thảo
 Soạn thảo, Thư viện · Wiki và Mệnh đề ở chỗ đang viết
 ## Hồ sơ và mệnh đề đến từ chính bản văn: neo đã xác nhận mới tính, cái còn mơ hồ thì hỏi, và mỗi thay đổi được duyệt riêng.
-Bảng gộp T14 (ghép Wiki: neo, gợi ý, duyệt) và T15 (Mệnh đề trong Soạn thảo) thành bốn bản thử. Ví dụ: Chương 12 «Cầu Bến Gió» với «Ông Sáu» đã xác nhận, «Bà Tư» là ứng viên, «Alex» khớp hai hồ sơ; hồ sơ «Con đò của ông Sáu»; tab Mệnh đề dùng ví dụ chậu cây của A8. Màn soạn hồ sơ rút từ 62 xuống 10 điều khiển, Duyệt Wiki từ 68 xuống 6.
+Bảng gộp T14 (ghép Wiki: neo, gợi ý, duyệt) và T15 (Mệnh đề trong Soạn thảo) thành hai bản thử; Mệnh đề thử ở A8, Rà cặp là bước cuối của Duyệt Wiki. Ví dụ: Chương 12 «Cầu Bến Gió» với «Ông Sáu» đã xác nhận, «Bà Tư» là ứng viên, «Alex» khớp hai hồ sơ; hồ sơ «Con đò của ông Sáu»; tab Mệnh đề dùng ví dụ chậu cây của A8. Màn soạn hồ sơ rút từ 62 xuống 10 điều khiển, Duyệt Wiki từ 68 xuống 6.
 Chủ đề
 Đặt lại
 ### 1 · Neo trong bản văn và Duyệt Wiki
@@ -30,6 +30,7 @@ Bước
 Chương này chưa có thay đổi để duyệt.
 Lượt mới mở khi bạn lưu Chương với nhãn Xong.
 Đang đọc hồ sơ và đối chiếu bản Chương đã lưu…
+Không còn cặp cần rà ở Chương này.
 Ghi vào Wiki
 Kho đang mở chỉ đọc. Bạn vẫn có thể xem hồ sơ và căn cứ.
 Hoàn tác
@@ -47,24 +48,12 @@ Chọn hồ sơ
 Bấm tên gạch liền («Ông Sáu») để mở hồ sơ, tên gạch chấm («Bà Tư») để tạo hoặc gắn hồ sơ, «Alex» để chọn giữa hai hồ sơ trùng tên. Cột phải là Duyệt Wiki: chọn Bước, mỗi thay đổi một thẻ, lệnh nằm trong ⋯, rồi Ghi vào Wiki.
 ### 2 · Quan hệ chưa xác định và rà cặp đồng hiện
 Theo 09 M3 §2, 17 §6.9, A7 §3, A18. «Chưa xác định» là trạng thái tri thức của một cặp, không phải loại quan hệ; chỉ lưu cho cặp được chọn và mặc định ẩn.
-Thư viện · Wiki · Ông Sáu
-#### Rà cặp đồng hiện
-Tình huống
-(logo)Thư viện · Wiki · Ông Sáu · Quan hệ — Lilikan
-(logo)
-Thư viện › Mùa gió chướng › Wiki › Ông Sáu
-## Quan hệ của Ông Sáu
-Quan hệ đang tắt ở Truyện này.
-Bước rà cặp ẩn đi; dấu đã duyệt vẫn giữ trong kho.
-Chỉ cặp mới hoặc có căn cứ đổi; hai hồ sơ phải cùng có mặt đã xác nhận trong một cảnh. Rà 19 cặp thay vì 66.
-Xem căn cứ
-Không còn cặp cần rà ở Chương này.
-Mọi thay đổi đã lưuQuan hệ · Ông Sáu
-Hoàn tác
-Xem trong Lưu trữ
-Quan hệ › căn cứ
-Đóng
-⋯ trên cặp: Thêm quan hệ… mở form quan hệ với hai hồ sơ điền sẵn; Đánh dấu chưa xác định lưu dấu đã duyệt (cặp ẩn đi khi tắt «Hiện cặp chưa xác định»); Bỏ qua chỉ bỏ ứng viên lần này. Tình huống «Có căn cứ mới» đưa cặp đã đánh dấu trở lại hàng rà.
+Rà cặp đồng hiện là bước cuối của Duyệt Wiki, thử ở mục 1 › Bước «Rà cặp đồng hiện» (24/12).
+Cặp nào vào hàng ràChỉ cặp mới hoặc có căn cứ đổi; hai hồ sơ cùng có mặt đã xác nhận trong một cảnh. Rà 19 cặp thay vì 66.
+Chưa xác địnhLà trạng thái đã duyệt của cặp, không phải loại quan hệ. Cặp ẩn đi; bật «Hiện cặp chưa xác định» để thấy lại.
+Có căn cứ mớiCặp đã đánh dấu quay lại hàng rà, kèm nhãn «Có căn cứ mới · Cảnh 3».
+Bỏ quaChỉ bỏ ứng viên lần này, không lưu dấu.
+Thêm quan hệ… mở form quan hệ với hai hồ sơ điền sẵn. Trang Quan hệ của hồ sơ xem ở A18.
 ### 3 · Soạn hồ sơ: mật độ, mục, trường và tên trùng
 Theo A15 §2–3, A9 §3–5, A1.2 #44, F4 17/12. Hồ sơ «Con đò của ông Sáu» sau khi rút mật độ; màn Hồ sơ mới cho ca trùng tên.
 Thư viện · Wiki
@@ -117,47 +106,11 @@ Tách
 Thanh dính giữ tên, mốc và Gõ nhanh; Bố cục, Mỗi thẻ, Sắp xếp gom vào Tùy chọn. Trích dẫn chỉ một dòng, bấm mới mở. ⋯ của mục có Tách, Trích dẫn, Bỏ mục; ⋯ của trường có Ẩn trường thay Xóa. Màn «Hồ sơ mới» báo ngay khi tên trùng.
 ### 4 · Tab Mệnh đề và cảnh báo xung đột
 Theo A8 §1, §3–5, A3 F24, F6. Ví dụ «Ai làm vỡ chậu cây?» của A8: Dũng biết đáp án, ông lão tin sai ở lượt 20.4. Đã ghép vào A0 ngày 21/12; bảng giữ làm chuẩn tra.
-Soạn thảo · Mùa gió chướng
-#### Tab Mệnh đề
-Tình huống
-(logo)Soạn thảo · Mùa gió chướng · Mệnh đề — Lilikan
-(logo)
-Cầu Bến GióMệnh đề
-＋
-Soạn thảo › Mùa gió chướng
-## Mệnh đề
-Thêm mệnh đề
-Mở bảng đầy đủ
-Hiện
-mà
-×
-Không có mệnh đề khớp câu lọc.
-Có đáp án xung đột · Xem lượt 20.4
-
-✓ Biết đáp án · ½ Biết một phần · ✗ Tin sai · ? Chưa rõ. Rê hoặc chọn hàng để đọc chú thích.
-Mùa gió chướng › Mệnh đề › Bảng mệnh đề (A8)
-## Bảng mệnh đề
-Quay lại
-Đang xem hàng từ cảnh báo: Ai làm vỡ chậu cây? · Cảnh 20.4 · Dũng / Anh thợ. Bộ lọc danh sách vẫn được giữ.
-Mệnh đềLượtNgười nóiNgười nhậnĐáp án nêu
-Sửa lượt…
-A8 mở như một trang trong tab đang dùng. Quay lại trả về đúng nút nguồn, hàng, mốc, vị trí cuộn và bộ lọc.
-Hoàn tác
-Mùa gió chướng › Mệnh đề · A8 §1
-##### Thêm mệnh đề
-Câu hỏi mệnh đề
-Gắn với
-Không có mục khớp.
-Hủy
-Thêm
-Người nói
-Không có mục khớp.
-Người nhận
-Không có mục khớp.
-Danh sách đặt người có mặt ở cảnh lên đầu, rồi đến toàn Truyện (A12). Xóa đáp án ở menu ⋯ của lượt, có Hoàn tác (A3 F24).
-Hủy
-Lưu lượt
-Câu lọc «Hiện … mà …» ngay trên danh sách. Ma trận người × lượt giữ ký hiệu ngắn; chọn hàng để đọc chú thích và lịch sử. Dải «Có đáp án xung đột» mở bảng đầy đủ đúng hàng; Quay lại trả về chỗ cũ. Thêm mệnh đề và Sửa lượt… dùng bộ chọn có ô lọc.
+Mệnh đề xem và thử ở A8. Mục này không còn bản thử riêng (24/12).
+Danh sách và câu lọcA8 mục 2. Trong tab, bộ lọc rút thành một câu «Hiện … mà …» ngay trên danh sách.
+Bảng người × lượtA8 mục 1. Ký hiệu ngắn ✓ ½ ✗ ?; chọn hàng để đọc chú thích và lịch sử.
+Thêm mệnh đề, sửa lượtA8 mục 1 và mục 4; người có mặt ở cảnh lên đầu danh sách (A12).
+Từ cảnh báo tới đúng hàngDải «Có đáp án xung đột · Xem lượt 20.4» mở bảng đầy đủ, tô đúng hàng; Quay lại trả về nút nguồn, hàng, mốc, vị trí cuộn và bộ lọc. Ghi ở A8 mục 2.
 ### 5 · Bảng và đặc tả
 Lối vào Wiki và Mệnh đề; ngân sách mật độ; sáu chỗ sửa theo neo ở bảng nguồn; 18 mục lưu trong 8 nhóm khi đọc; tình huống chung; đặc tả màn.
 #### Lối vào Wiki và Mệnh đề
@@ -206,7 +159,8 @@ Lối vào Wiki và Mệnh đề; ngân sách mật độ; sáu chỗ sửa theo
 | Hành trình và dấu vết | Hành trình và dấu vết |
 | Nguồn và ghi chú | Nguồn và ghi chú |
 
-#### Tình huống chung
+#### Tình huống của màn này
+Cách hiện chung ở A1.1 mục 6; bảng dưới chỉ ghi phần riêng.
 
 | Tình huống | Hiện thế nào | Mã |
 |---|---|---|
@@ -228,7 +182,7 @@ Cột Duyệt Wiki rộng 340 px; bộ chọn hồ sơ là cửa sổ A11 rộng
 Dữ liệu
 18 mục lưu theo nhãn, đọc theo 8 nhóm; dấu «đã duyệt, chưa xác định» của cặp; mệnh đề, lượt, đáp án theo A8.
 Trạng thái
-Bảng «Tình huống chung» trên; mỗi bản thử có ô Tình huống.
+A1.1 mục 6 và bảng «Tình huống của màn này» trên; mỗi bản thử có ô Tình huống.
 Phím
 Ctrl+K giữ nghĩa Liên kết; ↑↓ chọn người trong ma trận, Enter vào lịch sử, Esc trả về hàng. Không thêm phím mới.
 Focus
@@ -292,7 +246,7 @@ Theo thiet-ke-man §5.
 | Dải xung đột | Bấm | Bảng đầy đủ, hàng đích được tô | Quay lại về dải |
 
 ### 9 · Ca kiểm và phần còn chờ chốt
-Chạy được trên các bản thử ở mục 1–4.
+Chạy được trên các bản thử ở mục 1 và 3; ca Mệnh đề thử ở A8.
 
 | Ca kiểm | Cách thử | Đúng khi |
 |---|---|---|
@@ -300,11 +254,11 @@ Chạy được trên các bản thử ở mục 1–4.
 | Không phải ai | Mục 1 · bộ chọn › Không phải ai trong số này | Chữ giữ nguyên gạch chấm |
 | Ghi vào Wiki | Mục 1 · Nhận hai thẻ › Ghi vào Wiki › Hoàn tác | Lượt trở lại với lựa chọn cũ |
 | Quan hệ tắt | Mục 1 và 2 · Tình huống «Quan hệ tắt» | Bước Rà cặp và trang rà cặp ẩn |
-| Chưa xác định bị ẩn | Mục 2 · Đánh dấu chưa xác định với «Hiện cặp chưa xác định» tắt | Cặp rời danh sách; bật lên thì thấy lại |
-| Căn cứ mới | Mục 2 · Tình huống «Có căn cứ mới» | Cặp Lan trở lại hàng rà với nhãn «Có căn cứ mới · Cảnh 3» |
+| Chưa xác định bị ẩn | Mục 1 · Bước Rà cặp đồng hiện › Đánh dấu chưa xác định với «Hiện cặp chưa xác định» tắt | Cặp rời danh sách; bật lên thì thấy lại |
+| Căn cứ mới | Mục 1 · Tình huống «Có căn cứ mới» | Cặp Lan trở lại hàng rà với nhãn «Có căn cứ mới · Cảnh 3» |
 | Tách mục | Mục 3 · ⋯ mục › Tách… › Tách | Mục thành dòng trích dẫn; Hoàn tác trả nội dung |
 | Tên trùng khi tạo | Mục 3 · Màn «Hồ sơ mới», tên «Ông Sáu» | Dải cảnh báo với ba lựa chọn; đổi tên thì dải biến mất |
-| Cảnh báo xung đột | Mục 4 · bấm dải «Có đáp án xung đột» › Quay lại | Bảng đầy đủ tô lượt 20.4; quay lại cột 20.4 được tô |
+| Cảnh báo xung đột | A8 mục 2 · bấm dải «Có đáp án xung đột» › Quay lại | Bảng đầy đủ tô lượt 20.4; quay lại cột 20.4 được tô |
 | Chỉ đọc | Tình huống «Kho chỉ đọc» ở mục 1 và 4 | ⋯ thẻ, Thêm mệnh đề, Sửa lượt mờ đi |
 
 #### Còn chờ chốt

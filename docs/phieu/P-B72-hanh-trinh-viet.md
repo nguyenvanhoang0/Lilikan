@@ -9,17 +9,17 @@
 
 ## Mục lục đọc
 
-**7 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B72`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B72`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | Hợp đồng | 35–74 | 631 |
-| 2 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 204–250 | 204–250 | 314 |
-| 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 260–275 | 260–275 | 83 |
-| 4 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 335–353 | 335–353 | 317 |
-| 5 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | Tình huống chung | 367–396 | 438 |
+| 2 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 210–256 | 210–256 | 314 |
+| 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 266–279 | 266–279 | 40 |
+| 4 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 321–339 | 321–339 | 317 |
+| 5 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | Tình huống của màn này | 353–379 | 393 |
 | 6 | `docs/phieu/P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md` | Hợp đồng | 32–41 | 258 |
-| 7 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 423–457 | 423–457 | 637 |
+| 7 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 406–440 | 406–440 | 644 |
 
 ## Mục tiêu
 
@@ -31,7 +31,7 @@ Tác giả mở Hành trình viết của «Mùa gió chướng», xem các phi�
 
 ## Thiết kế
 
-`docs/thiet-ke/bang/A26-Theo-doi-quanh-Truyen.dc.html` (mục 2, màn Hành trình viết, và mục 4). Mở tệp HTML, tìm theo tên mục để lấy cây khối, kích thước và token; mục lục đọc ở trên chỉ là phần chữ. Dữ liệu và hành vi của bản thử ở dòng 837–917 (tính lại 24/12). Khuôn hàng mục lớn: `features/progress/ProgressPage.svelte` (chép cách dùng `Tabs`, không import chéo).
+`docs/thiet-ke/bang/A26-Theo-doi-quanh-Truyen.dc.html` (mục 2, màn Hành trình viết, và mục 4). Mở tệp HTML, tìm theo tên mục để lấy cây khối, kích thước và token; mục lục đọc ở trên chỉ là phần chữ. Dữ liệu và hành vi của bản thử ở dòng 869–969 (tính lại 24/12 tối). Khuôn hàng mục lớn: `features/progress/ProgressPage.svelte` (chép cách dùng `Tabs`, không import chéo).
 
 ## Hợp đồng
 
@@ -53,7 +53,7 @@ Tác giả mở Hành trình viết của «Mùa gió chướng», xem các phi�
 - **Cột mốc:** form ngay dưới tiêu đề; ⋯ có Đổi tên…, Ghim hoặc Bỏ ghim, Ẩn cột mốc, đều có Hoàn tác. Ẩn giữ nguyên ghim. Cuối danh sách có dòng «Đã ẩn N cột mốc», bấm để mở, mỗi hàng có «Hiện lại» (bản sao không có, ghi Chỗ lệch). Cột ngày lấy ngày đạt, chưa có thì ngày tạo.
 - **Mục tiêu viết…:** hộp `GoalDialog` «Số tiếng mỗi ngày» cho cả Truyện, mở ở màn mẫu thứ hai `journey-goal` (`page`) với `?goals=0|1|2`; màn Hành trình viết không thêm nút. Ô nhận `800` hoặc `1.000` (nhóm nghìn bằng dấu chấm), lớn hơn 0; dạng khác báo «Nhập số tiếng lớn hơn 0.» tại ô. **Mục tiêu ngày** là mục tiêu đo **tiếng**, theo **ngày**, của **đúng Truyện này**, chưa Lưu trữ, kể cả đang tạm dừng; mục tiêu theo phút, tuần, cả kho không đếm. Đang có lần hẹn thì ô điền số đã hẹn, dưới ô ghi «Hôm nay vẫn 800. Đã hẹn 1.000 từ 24/11.»; lưu thì thay lần hẹn. Chưa có mục tiêu ngày thì tạo và ghim; có một thì **Đổi chỉ tiêu**, áp từ kỳ kế tiếp; «Bỏ mục tiêu» là Lưu trữ, có Hoàn tác; có từ hai trở lên thì hộp chỉ có nút «Mở Hành trình viết › Mục tiêu», gọi hàm truyền vào. Không có lựa chọn «Chương này» dù bản sao còn vẽ (quyết định 22/12, P-T21; ghi Chỗ lệch).
 - **Tình huống** (`?state=`): `first`, `loading`, `read_only`, `busy`, `locked`, `off`, `many` (500 phiên, dồn cả vào kỳ 17–23/11 để ca đo có nghĩa, ghi rõ trong `sample.ts`), `no_match` (Bản thảo độc lập, kỳ 10–16/11). Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
-- **Câu của từng tình huống.** `read_only`, `busy`, `locked`: câu của `ViewStateNotice`, không vẽ khối trống riêng của bản sao (ghi Chỗ lệch). `loading`: `LoadingState`. `first`, `off`, `no_match`: câu của bản sao ở dòng 579, 587, 588.
+- **Câu của từng tình huống.** `read_only`, `busy`, `locked`: câu của `ViewStateNotice`, không vẽ khối trống riêng của bản sao (ghi Chỗ lệch). `loading`: `LoadingState`. `first`, `off`, `no_match`: câu của bản sao ở dòng 601, 609, 610.
 
 ## Điểm nối
 

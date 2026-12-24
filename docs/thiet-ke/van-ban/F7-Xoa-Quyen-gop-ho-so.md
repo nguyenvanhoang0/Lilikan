@@ -86,7 +86,7 @@ Quyển 3 · Bến Cầu Gió6 Chương · Ch.13–18 · trước là Ch.21–26
 Hoàn tác
 Khôi phục ở Thư viện › Lưu trữ: Quyển về đúng chỗ giữa Quyển 1 và Quyển 3. Nếu hai Quyển bên cạnh đã đổi, hỏi chỗ đặt.
 ### 3 · Gộp hai hồ sơ trùng
-Mở từ đề xuất “Có thể trùng” (Duyệt Wiki sau Chương, Kiểm tra, Cần xử lý) hoặc menu ⋯ của hồ sơ › Gộp với hồ sơ khác…
+Mở từ đề xuất “Có thể trùng” (Duyệt Wiki sau Chương, Kiểm tra, Cần xử lý) hoặc menu ⋯ của hồ sơ › Gộp với hồ sơ khác… (A20 mục 2). Không gộp được hai hồ sơ khác loại, ví dụ Nhân vật với Nơi chốn. Hồ sơ thuộc Truyện khác phải chuyển sang Dùng chung trước khi gộp.
 Cặp mẫu
 Không có lựa chọn khớp
 Độ khớp thấp. Hai hồ sơ cùng có mặt ở 3 cảnh (Ch.4, Ch.7, Ch.15) và có quan hệ “anh em” với nhau: nhiều khả năng là hai người. Vẫn gộp được, nhưng cần xác nhận lần hai.
