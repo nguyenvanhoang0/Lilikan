@@ -50,17 +50,23 @@
 
 <style>
   .table {
+    /* Cao bằng đầu bảng dính: Tab ngược không đưa ô đang chọn xuống dưới nó. */
+    --head-height: calc(
+      var(--line-height-label) + 2 * var(--space-2) + var(--border-width)
+    );
+
     overflow: auto;
+    scroll-padding-block-start: var(--head-height);
     max-block-size: 50vh;
     margin-block: var(--space-2) var(--space-3);
   }
 
-  /* Cột chọn 288 px để ba lựa chọn nằm một hàng (bản sao 230 px, xuống dòng). */
+  /* Cột chọn 330 px theo canvas: đủ một hàng cho ba lựa chọn khi phông rộng hơn. */
   .row {
     display: grid;
     grid-template-columns:
-      minmax(0, 1.3fr) minmax(0, 1.6fr)
-      calc(var(--space-8) * 4);
+      minmax(0, 1.2fr) minmax(0, 1.2fr)
+      330px;
     gap: var(--space-3);
     align-items: center;
     padding: var(--space-2) var(--space-1);
@@ -102,6 +108,10 @@
 
   /* Cửa sổ hẹp: mỗi mục thành ba dòng, bỏ hàng đầu bảng vì không còn cột. */
   @media (width < 840px) {
+    .table {
+      scroll-padding-block-start: 0;
+    }
+
     .row:not(.head) {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-1);

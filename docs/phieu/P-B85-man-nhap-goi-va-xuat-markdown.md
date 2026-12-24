@@ -83,15 +83,14 @@ Nhập .docx, .md, .txt; phục hồi toàn Thư viện (P-B26); màn 4c nối l
 
 - **Đã đọc:** 8/8, cộng HTML và CSS của B4 mục 4–8 (kích thước, token), B4 mục 9 (văn bản: «Bỏ mục này» là không gửi quyết định), mô phỏng #682. Mở mã `lib/shell/`, `Dialog`, `Dropdown`, `SegmentedControl` để lấy chữ ký và cách trả focus.
 - **Đã xong:** `#/p/import-package` và `#/p/export-markdown` trên dữ liệu mẫu, theo canvas `1798042426-8033`. Ngoài các tình huống của Hợp đồng, có `?case=same`, `new_only`, `partial` cho màn nhập; `?state=first` ở màn xuất là chưa chọn thư mục. Ảnh ở `app/screenshots/P-B85/`.
-- **Kiểm:** `app/tests/transfer.spec.js` 39 ca, 36 ca đỏ khi chưa đăng ký màn (ba ca còn lại thử luật trong `transfer.ts`). Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
+- **Kiểm:** `app/tests/transfer.spec.js` 42 ca; 39 ca đầu có 36 ca đỏ khi chưa đăng ký màn (ba ca còn lại thử luật trong `transfer.ts`). Sửa vòng 1 thêm ba ca, chạy trên `17fca36`: phông rộng (DejaVu Sans) đỏ, nhóm lựa chọn cao 66 px; Tab ngược đỏ, đầu bảng che 28 px; Tab xuôi là hồi quy, xanh trên mã cũ. Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
 - **Còn mở:** phiếu nối dây (dự kiến) thay `sample.ts`, giữ props của `ImportPackage.svelte`, `ExportMarkdown.svelte`. `VaultImportMatch` chưa có tên mục, hai mốc sửa; kết quả xem trước chưa có số mục mới và ngày tạo gói.
-- **Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.
+- **Tiêu hao:** 2 phiên; không đo được % hạn mức và ngữ cảnh.
 
 **Chỗ lệch bản sao**
 
 | Khối | Bản sao | Mã | Vì sao |
 |---|---|---|---|
-| Cột «Cách xử lý» | 230 px, ba lựa chọn xuống hai hàng | 288 px, một hàng | Hàng thấp hơn, dễ quét khi có 500 mục |
 | Bảng mục trùng | Không giới hạn chiều cao | Cao tối đa nửa cửa sổ, đầu bảng và hàng nút dính | Nghiệm thu |
 | Cỡ chữ | Tiêu đề 17 px, số đếm 22 px | 15 px, 18,5 px | Token |
 | Nút phụ | Không viền | `Button` thường, có viền | `Button` chưa có kiểu không viền |

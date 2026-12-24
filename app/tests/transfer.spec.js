@@ -603,6 +603,64 @@ test.describe("geometry", () => {
     await measure(main);
   });
 
+  test("three choices stay on one row in a wider interface font", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1100, height: 900 });
+    await openResolve(page);
+    // Verdana trên Windows cùng bề rộng chữ với DejaVu Sans của máy CI Linux.
+    await page.evaluate(() =>
+      document.documentElement.style.setProperty(
+        "--font-ui",
+        '"DejaVu Sans", Verdana, sans-serif',
+      ),
+    );
+    const group = page.getByRole("radiogroup", {
+      name: `Cách xử lý ${CHAPTER_12}`,
+    });
+    const cell = await box(group.locator("xpath=ancestor::*[@role='cell'][1]"));
+    const choices = await box(group);
+    expect(choices.height).toBeLessThan(40);
+    expect(cell.width).toBe(330);
+    expect(choices.x + choices.width).toBeLessThanOrEqual(cell.x + cell.width);
+    const overflow = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
+  });
+
+  for (const [key, direction] of [
+    ["Shift+Tab", "backwards"],
+    ["Tab", "forwards"],
+  ])
+    test(`tabbing ${direction} keeps the focused choice below the header`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1100, height: 900 });
+      await openResolve(page, "?state=many");
+      const rows = table(page).getByRole("row");
+      await rows.nth(60).getByRole("radio", { checked: true }).focus();
+      const hidden = [];
+      for (let step = 0; step < 20; step += 1) {
+        await page.keyboard.press(key);
+        const covered = await table(page).evaluate((node) => {
+          const focus = document.activeElement.getBoundingClientRect();
+          const header = node.querySelector("[role=row]");
+          const frame = node.getBoundingClientRect();
+          return {
+            inside: node.contains(document.activeElement),
+            above: header.getBoundingClientRect().bottom - focus.top,
+            below: focus.bottom - frame.bottom,
+          };
+        });
+        expect(covered.inside).toBe(true);
+        if (covered.above > 0.5 || covered.below > 0.5) hidden.push(covered);
+      }
+      expect(hidden).toEqual([]);
+    });
+
   test("a long folder is cut in the middle and stays on one line", async ({
     page,
   }) => {
