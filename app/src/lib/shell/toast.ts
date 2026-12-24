@@ -5,6 +5,8 @@ export interface ToastRequest {
   readonly message: string;
   readonly onundo?: () => void;
   readonly onview?: () => void;
+  // Nhãn đã dịch của nút xem; không có thì là «Xem trong Lưu trữ».
+  readonly viewLabel?: string;
 }
 
 let current: ToastRequest | null = null;

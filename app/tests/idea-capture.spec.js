@@ -564,15 +564,20 @@ test.describe("triage", () => {
 
   test("read-only, busy, first and off", async ({ page }) => {
     await open(page, "idea-triage", "state=read_only");
-    for (const name of ["Giữ", "Để sau", "Lưu trữ", "Hoàn tác"])
+    await expect(frame(page)).toContainText("Kho đang mở chỉ đọc.");
+    await expect(card(page)).toBeFocused();
+    const first = await cardTitle(page).innerText();
+    for (const key of ["g", "s", "a", "ArrowRight", "Control+z"])
+      await page.keyboard.press(key);
+    // Bấm cả khi nút mờ: không lệnh nào được chạy.
+    for (const name of ["Giữ", "Để sau", "Bỏ qua", "Lưu trữ", "Hoàn tác"]) {
       await expect(button(page, name)).toBeDisabled();
-    for (const key of ["g", "s", "a"]) await page.keyboard.press(key);
+      await button(page, name).click({ force: true });
+    }
     await expect(meta(page)).toContainText("1 / 12");
+    await expect(cardTitle(page)).toHaveText(first);
+    await expect(button(page, "Hoàn tác")).toBeDisabled();
     await expect(button(page, "Mở ý đầy đủ")).toBeEnabled();
-    await page.keyboard.press("ArrowRight");
-    await expect(meta(page)).toContainText("2 / 12");
-    await page.keyboard.press("Control+z");
-    await expect(meta(page)).toContainText("1 / 12");
 
     await open(page, "idea-triage", "state=busy");
     await page.keyboard.press("g");
@@ -627,7 +632,13 @@ test.describe("idea panel", () => {
     await expect(quickField(page)).toHaveValue("");
     await expect(quickField(page)).toBeFocused();
     await expect(toast(page)).toContainText(`Đã ghi ý vào ${STORY}.`);
-    await pick(page, scopeFilter(page), "Trong Truyện này");
+    await expect(idea(page, "#đèn @Hạnh giữ lửa")).toHaveCount(0);
+    await toast(page).getByRole("button", { name: "Xem ý vừa ghi" }).click();
+    await expect(toast(page)).toHaveCount(0);
+    await expect(scopeFilter(page)).toContainText("Trong Truyện này");
+    await expect(
+      idea(page, "#đèn @Hạnh giữ lửa").getByRole("button"),
+    ).toBeFocused();
     await expect(page.locator("[data-idea]").first()).toContainText(
       "#đèn @Hạnh giữ lửa",
     );
@@ -730,6 +741,28 @@ test.describe("idea panel", () => {
     await expectBigTargets(tool);
     await expectNoSidewaysScroll(page);
   });
+
+  // Phông dự phòng của máy khác rộng hơn: giãn chữ thay cho việc cần đúng một phông có sẵn.
+  for (const spacing of ["1px", "3px"])
+    test(`a wider interface font still fits 240 px: ${spacing}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1100, height: 900 });
+      await open(page, "idea-panel");
+      const tool = page.locator('[data-feature-frame="tool"]');
+      await tool.evaluate((element, letterSpacing) => {
+        element.style.inlineSize = "240px";
+        element.querySelector("[data-scope] button").style.letterSpacing =
+          letterSpacing;
+      }, spacing);
+      for (const name of ["Trong Truyện này", "Gắn với bản thảo này"]) {
+        await pick(page, scopeFilter(page), name);
+        const extra = await tool.evaluate(
+          (element) => element.scrollWidth - element.clientWidth,
+        );
+        expect(extra).toBeLessThanOrEqual(0);
+      }
+    });
 
   test("sits on the tool rail and keeps its draft in the large window", async ({
     page,

@@ -37,7 +37,6 @@
   const scopeLabel = $derived(
     SAMPLE_SCOPES.find((scope) => scope.id === scopeId)?.label ?? "",
   );
-  const lastStep = $derived(run?.steps.at(-1));
 
   function start(lifecycle: Lifecycle): void {
     store.startRun(scopeId, lifecycle);
@@ -108,8 +107,7 @@
       total={run.queue.length}
       {scopeLabel}
       {readOnly}
-      canUndo={lastStep !== undefined &&
-        (!readOnly || lastStep.action === "skip")}
+      canUndo={!readOnly && run.steps.length > 0}
       ongrade={(action: ReviewAction) => store.grade(scopeId, action)}
       onundo={(force: boolean) => store.undo(scopeId, force)}
       onfull={() => {}}

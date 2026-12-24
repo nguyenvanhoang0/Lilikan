@@ -54,7 +54,7 @@
 - **Tình huống** (`?state=`): `first`, `read_only`, `busy`, `off`.
   - `off`: «Ý tưởng đang tắt ở phạm vi này. Ý đã ghi vẫn nằm trong kho. Bật lại ở Bộ công cụ.», không vẽ ô ghi và thẻ.
   - `first`: Duyệt nhanh dùng «Chưa có ý tưởng nào.»; bảng dùng «Chưa có ý gắn với Chương này.» kèm «Xem ý của cả Truyện».
-  - `read_only`: G, S, A và Ctrl+Shift+I cũng không ghi; Bỏ qua vẫn dùng được.
+  - `read_only`: G, S, A, → và Ctrl+Shift+I đều mờ, có lý do; thẻ vẫn xem được; Ctrl+Z không chạy. Bỏ qua cũng là một lượt ghi ở lõi (sửa theo Quyết định TL 24/12 08:46).
   - `busy`: ô ghi ý giữ chữ đang gõ, không đóng.
   - Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
 
@@ -98,11 +98,12 @@ Trang Ý tưởng đầy đủ ([P-B68](P-B68-trang-y-tuong.md)); đăng ký ph�
 - **Đã đọc:** 8/8, cộng HTML, CSS và script của A26 (canvas `1797939879-0320`), `Floating`, `placement`, `Dialog`, `Dropdown`, `ToolRail`, báo cáo mô phỏng #627.
 - **Đã xong:** `#/p/idea-quick` (`?doc=draft` là bản thảo độc lập), `#/p/idea-triage` (`?scope=`, `?lifecycle=`, `?use=` giả bộ lọc của trang Ý tưởng; `?case=undo_conflict`), `#/p/idea-panel` và cùng bảng đó trên ray của `#/p/tool-rail`. Ảnh ở `app/screenshots/P-B69/`.
 - **Sửa vòng 1:** nút «Vẫn hoàn tác», «Bỏ bước này» (`?case=undo_conflict`: ý vừa Lưu trữ thành ý đã mất); trong cửa sổ lớn, kết quả ghi ý và gắn ý hiện ngay trong bảng kèm nút, vì thông báo chung bị hộp che; chữ gợi ý dùng `--color-text-muted`; bốn chỗ hình A26. Trả lời từng mục ở bình luận PR.
-- **Kiểm:** `app/tests/idea-capture.spec.js` 43 ca, `triage.test.js` 9 ca. Ngoài phạm vi: `app/tests/tool-rail.spec.js` (P-B64) giả định ray chỉ có Ghi chú; ca Tab nay nhắm nút cuối ray, nhóm «other registered tools» bỏ màn mẫu của phiếu khác trong bản chép app, và `open` chờ phông tải xong. Ca «caret line» đỏ trên CI Windows khớp với việc phông tới sau lúc đo làm chữ xuống dòng lại: giả phông chậm 400 ms thì ca cũ đỏ 3/10 (lệch 32 px), ca mới xanh 10/10. Ngưỡng 2 px giữ nguyên. Chờ CI và Người kiểm.
+- **Kiểm:** `app/tests/idea-capture.spec.js` 45 ca, `triage.test.js` 9 ca. Ngoài phạm vi: `app/tests/tool-rail.spec.js` (P-B64) giả định ray chỉ có Ghi chú; ca Tab nay nhắm nút cuối ray, nhóm «other registered tools» bỏ màn mẫu của phiếu khác trong bản chép app, và `open` chờ phông tải xong. Ca «caret line» đỏ trên CI Windows khớp với việc phông tới sau lúc đo làm chữ xuống dòng lại: giả phông chậm 400 ms thì ca cũ đỏ 3/10 (lệch 32 px), ca mới xanh 10/10. Ngưỡng 2 px giữ nguyên. Chờ CI và Người kiểm.
+- **Sửa vòng 2** (duyệt 24/12 09:03, Quyết định TL 24/12 08:46): ô Phạm vi co theo cột 240 px khi phông rộng hơn; kho chỉ đọc thì Bỏ qua cũng mờ; `Toast` nhận `viewLabel`, thông báo ghi ý ở cột có nút «Xem ý vừa ghi». Đỏ trên mã cũ: «a wider interface font still fits 240 px» (hai ca, tràn 10 và 33 px), «read-only, busy, first and off», «capturing in the panel…», «the view button takes its own label…» (`feature-views.spec.js`). Ngoài phạm vi: `app/src/lib/shell/toast.ts`, `Toast.svelte`, `app/tests/feature-views.spec.js`, theo Quyết định TL. Đã lấy `main` mới.
 - **Khi nối vào Soạn thảo thật:** editor đang hiểu Ctrl+Shift+I là In nghiêng khi có chữ bôi. Phải nhận phím ở lượt đi xuống (capture) và chặn tiếp, như `IdeaQuickSample.svelte`; ca «restore a selected range» giữ điều này.
 - **Còn mở:** nối lệnh thật (P-B46, dự kiến): thay `sample.ts`, giữ props của `IdeaPanel`, `IdeaTriage`, `QuickIdea`. «Mở ý đầy đủ» chưa mở gì, chờ trang của P-B68; «Mở trong Thư viện» mới về Thư viện.
 - **Câu mới cần TL xem:** `idea_capture.panel.view` («Xem ý vừa ghi»).
-- **Tiêu hao:** 2 phiên; không đo được % hạn mức và ngữ cảnh.
+- **Tiêu hao:** 3 phiên; không đo được % hạn mức và ngữ cảnh.
 
 **Chỗ lệch bản sao**
 
@@ -122,4 +123,4 @@ Trang Ý tưởng đầy đủ ([P-B68](P-B68-trang-y-tuong.md)); đăng ký ph�
 
 **Câu hỏi cho TL**
 
-1. Ở cột (không phải cửa sổ lớn), thông báo «Đã ghi ý vào …» **chưa có nút xem**: `Toast` luôn ghi nút `onview` là «Xem trong Lưu trữ», sai nghĩa, và `shell/` ngoài phạm vi phiếu. Người duyệt đề xuất TL mở việc nhỏ cho `Toast` nhận nhãn riêng, gộp việc thông báo bị hộp che. Làm theo hướng đó hay cho P-B69 sửa `shell/`? `IdeaPanel` đã có sẵn hàm xem, chỉ còn truyền vào thông báo.
+Không còn. Câu về nhãn nút xem của `Toast` đã có Quyết định TL 24/12 08:46 (chọn b) và đã làm.

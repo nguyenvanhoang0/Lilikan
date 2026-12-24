@@ -76,11 +76,10 @@
     })),
   );
 
-  // Hộp thoại đang mở che thông báo chung và chặn bấm vào nó. Ở cột chưa có nút xem: nhãn của `Toast` cố định là «Xem
-  // trong Lưu trữ».
+  // Hộp thoại đang mở che thông báo chung và chặn bấm vào nó.
   function report(request: ToastRequest): void {
     if (root?.closest("dialog")) notice = request;
-    else showToast({ ...request, onview: undefined });
+    else showToast(request);
   }
 
   function answer(action: () => void): void {
@@ -94,6 +93,7 @@
     const scope = targets.find((item) => item.id === place.story_id)?.label;
     report({
       message: t("idea_capture.panel.saved", { scope: scope ?? "" }),
+      viewLabel: t("idea_capture.panel.view"),
       onview: () => {
         filter = "story";
         void focusIdea(ideaId);
@@ -257,6 +257,8 @@
   /* A26 `.vcol .dd-btn`: rộng hết cột, mũi tên ở mép phải. */
   .scope {
     display: grid;
+    /* Cho cột co dưới bề rộng chữ, để nút cắt bằng «…» thay vì tràn khung. */
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .scope :global(.chevron) {

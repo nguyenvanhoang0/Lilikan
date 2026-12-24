@@ -58,7 +58,7 @@
   }
 
   function grade(action: ReviewAction): void {
-    if (readOnly && action !== "skip") return;
+    if (readOnly) return;
     refusal = undefined;
     ongrade(action);
     void keepFocus();
@@ -180,6 +180,7 @@
         label={t("idea_capture.triage.skip")}
         shortcut="→"
         ariaShortcut="ArrowRight"
+        disabled={readOnly}
         onclick={() => grade("skip")}
       />
       <TriageAction
