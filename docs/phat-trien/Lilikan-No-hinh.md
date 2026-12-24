@@ -35,17 +35,17 @@ Lô duyệt đầu tiên là [P-T22](../phieu/P-T22-duyet-no-hinh-lo-1.md) (22/1
 
 ## Chỗ lệch cần sửa
 
-Kết quả duyệt lô ([P-T22](../phieu/P-T22-duyet-no-hinh-lo-1.md)): app khác canvas mà phiếu gốc chưa chốt lý do. TL gom thành phiếu sửa hình. Số đo ở chủ đề Sáng, trừ khi ghi khác. Chỗ đã chốt ở phiếu gốc (thang chữ 15/14 px, bo và đệm theo token, nền và màu của Button chung, bỏ giờ lưu) không ghi lại ở đây.
+Kết quả duyệt lô ([P-T22](../phieu/P-T22-duyet-no-hinh-lo-1.md)): app khác canvas mà phiếu gốc chưa chốt lý do. TL gom thành phiếu sửa hình. Số đo ở chủ đề Sáng, trừ khi ghi khác. Chỗ đã chốt ở phiếu gốc (thang chữ 15/14 px, bo và đệm theo token, nền và màu của Button chung, bỏ giờ lưu) không ghi lại ở đây. Cột «Kết quả» ghi phiếu đã nhận dòng đó; để trống là chưa có phiếu.
 
-| # | Phiếu | Màn và trạng thái | Canvas | App | Mức |
-|---|---|---|---|---|---|
-| 1 | P-B21 | 2a Màn mở lại · chấm trên dấu L 56 px | `#E0AE8A`, 7 px | `#A4572F`, 8 px | Nhẹ |
-| 2 | P-B21 | 2b · nút «Xem chi tiết» | Viền 1 px `rgba(32,48,42,.16)`, chữ đậm 600 | Không viền, chữ 400 | Rõ |
-| 3 | P-B21 | 2c «Mở lại một lần nữa», 3a «Mở lại giao diện» | Viền 1 px như dòng 2, chữ 13 px đậm 600, đệm ngang 14 px | Không viền, chữ 12,5 px đậm 400, đệm ngang 8 px | Rõ |
-| 4 | P-B21 | 2d · màu cảnh báo của dải và dấu «i» | Nền dải / dấu: Sáng `#FBF1DC` / `#8F5409`; Giấy ấm, Ngà, Đồng cỏ `#F8EDD3` / `#8F5409` (A0); Tối `#3A3020` / `#E8C27A` | Sáng `#F6EEEA` / `#A4572F`; Giấy ấm `#F6EADB` / `#A4572F`; Ngà `#F4EBDD` / `#8F5409`; Đồng cỏ `#F1E9DD` / `#8F5409`; Tối `#363C32` / `#E0AE8A` | Rõ |
-| 5 | P-B21 | 2c, 3a · dấu L trên dải 32 px | Viền 1 px `rgba(255,255,255,.2)`, chữ L đậm 500, chấm `#E0AE8A` 3 px | Không viền, chữ L 400, chấm `#A4572F` 4 px (Tối `#E0AE8A`) | Nhẹ |
-| 6 | P-B21 | 2b, 2c, 2d, 3a · chữ thân | Chữ phụ đậm `#3A4A42` (Tối `#CBD6CE`) | `--color-text` `#20302A` (Tối `#E7EFE8`) | Nhẹ |
-| 7 | P-B21 | 2c · liên kết «Mở thư mục nhật ký» | Đậm 600 | 400 | Nhẹ |
-| 8 | P-B22 | 4a · chữ L trong dấu 40 px | `#F3EFE3`, đậm 500 | Màu chữ thanh điều hướng, mờ 82 %, 400 | Nhẹ |
-| 9 | P-B22, P-B36 | 4a, 4b, 4c · chữ thân | Như dòng 6 | Như dòng 6 | Nhẹ |
-| 10 | P-B22 | 4a «Mở lại», 4b «Mở thư mục kho» | Đậm 600 | 400 | Nhẹ |
+| # | Phiếu | Màn và trạng thái | Canvas | App | Mức | Kết quả |
+|---|---|---|---|---|---|---|
+| 1 | P-B21 | 2a Màn mở lại · chấm trên dấu L 56 px | `#E0AE8A`, 7 px | `#A4572F`, 8 px | Nhẹ | P-B92 |
+| 2 | P-B21 | 2b · nút «Xem chi tiết» | Viền 1 px `rgba(32,48,42,.16)`, chữ đậm 600 | Không viền, chữ 400 | Rõ | |
+| 3 | P-B21 | 2c «Mở lại một lần nữa», 3a «Mở lại giao diện» | Viền 1 px như dòng 2, chữ 13 px đậm 600, đệm ngang 14 px | Không viền, chữ 12,5 px đậm 400, đệm ngang 8 px | Rõ | |
+| 4 | P-B21 | 2d · màu cảnh báo của dải và dấu «i» | Nền dải / dấu: Sáng `#FBF1DC` / `#8F5409`; Giấy ấm, Ngà, Đồng cỏ `#F8EDD3` / `#8F5409` (A0); Tối `#3A3020` / `#E8C27A` | Sáng `#F6EEEA` / `#A4572F`; Giấy ấm `#F6EADB` / `#A4572F`; Ngà `#F4EBDD` / `#8F5409`; Đồng cỏ `#F1E9DD` / `#8F5409`; Tối `#363C32` / `#E0AE8A` | Rõ | |
+| 5 | P-B21 | 2c, 3a · dấu L trên dải 32 px | Viền 1 px `rgba(255,255,255,.2)`, chữ L đậm 500, chấm `#E0AE8A` 3 px | Không viền, chữ L 400, chấm `#A4572F` 4 px (Tối `#E0AE8A`) | Nhẹ | P-B92 |
+| 6 | P-B21 | 2b, 2c, 2d, 3a · chữ thân | Chữ phụ đậm `#3A4A42` (Tối `#CBD6CE`) | `--color-text` `#20302A` (Tối `#E7EFE8`) | Nhẹ | |
+| 7 | P-B21 | 2c · liên kết «Mở thư mục nhật ký» | Đậm 600 | 400 | Nhẹ | |
+| 8 | P-B22 | 4a · chữ L trong dấu 40 px | `#F3EFE3`, đậm 500 | Màu chữ thanh điều hướng, mờ 82 %, 400 | Nhẹ | |
+| 9 | P-B22, P-B36 | 4a, 4b, 4c · chữ thân | Như dòng 6 | Như dòng 6 | Nhẹ | |
+| 10 | P-B22 | 4a «Mở lại», 4b «Mở thư mục kho» | Đậm 600 | 400 | Nhẹ | |
