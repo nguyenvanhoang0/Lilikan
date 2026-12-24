@@ -11,7 +11,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tauri::State;
 
-use crate::state::{AppState, utc_now_ms};
+use crate::{
+    backup::manual::DESTINATION,
+    state::{AppState, utc_now_ms},
+};
 
 #[derive(Deserialize)]
 #[serde(tag = "kind", content = "id", rename_all = "snake_case")]
@@ -54,6 +57,7 @@ pub(crate) fn cfg_local_set(
     req: CfgLocalSetReq,
 ) -> Result<CfgLocalSetRes, AppError> {
     let session = state.session()?;
+    let is_destination = req.key == DESTINATION;
     let result = configuration::cfg_local_set(
         &session.vault,
         configuration::CfgLocalSetReq {
@@ -64,6 +68,9 @@ pub(crate) fn cfg_local_set(
         },
         utc_now_ms()?,
     )?;
+    if is_destination && let Some(destination) = result.value.as_str() {
+        session.automatic.destination_saved(destination);
+    }
     Ok(CfgLocalSetRes {
         value: result.value,
     })

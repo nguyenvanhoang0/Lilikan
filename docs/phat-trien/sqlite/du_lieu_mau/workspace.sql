@@ -104,9 +104,9 @@ INSERT INTO objects (object_id, kind, owner_part, owner_scope_id, created_utc_ms
  (X'00000000000000000000000000000028', 'cal_calendar', 'm05_cal', X'00000000000000000000000000000010', 1, 1),
  (X'00000000000000000000000000000029', 'cal_event', 'm05_cal', X'00000000000000000000000000000010', 1, 1);
 INSERT INTO cal_calendars (calendar_id, scope_id, name, template_code, world_min_per_unit, anchor, display, created_utc_ms) VALUES
- (X'00000000000000000000000000000028', X'00000000000000000000000000000010', 'Lịch bến', 'gregorian', 1440, '{"t":0}', '{"day":"{ngay}/{thang}"}', 1);
-INSERT INTO cal_levels VALUES (X'00000000000000000000000000000028', 'ngay', 'Ngày', 'one', '{"loai":"deu"}', NULL, 1, NULL, 1),
-                              (X'00000000000000000000000000000028', 'thang', 'Tháng', 'table', '{"tu":"ngay","bang":[30,29]}', 'ngay', 1, NULL, 2);
+ (X'00000000000000000000000000000028', X'00000000000000000000000000000010', 'Lịch bến', 'greg', 1440, '{"t":0}', '{"day":"{ngay}/{thang}"}', 1);
+INSERT INTO cal_levels VALUES (X'00000000000000000000000000000028', 'ngay', 'Ngày', 'one', '{"unit":"flow"}', NULL, 1, NULL, 1),
+                              (X'00000000000000000000000000000028', 'thang', 'Tháng', 'table', '{"from":"ngay","lengths":[30,29]}', 'ngay', 1, NULL, 2);
 INSERT INTO cal_world_lines (context_id, line_id, line_kind, name) VALUES (X'00000000000000000000000000000011', X'000000000000000000000000000000FC', 'main', 'Dòng chính');
 INSERT INTO cal_scene_times (context_id, scene_id, line_id, start_mark, start_world_min, updated_utc_ms) VALUES
  (X'00000000000000000000000000000011', X'00000000000000000000000000000026', X'000000000000000000000000000000FC', '["w", 4320]', 4320, 2);

@@ -93,7 +93,7 @@ fn load_profile(
         ],
     )?;
     for kind in &details.types {
-        if *kind != profile.profile_type {
+        if Some(kind) != profile.profile_type.as_ref() {
             tx.execute(
                 "INSERT INTO wiki_profile_types VALUES (?1,?2)",
                 params![id, kind],
@@ -308,7 +308,7 @@ fn verify_profile(
         || expected.title != actual.title
         || expected.created_utc_ms != actual.created_utc_ms
         || expected.updated_utc_ms != actual.updated_utc_ms
-        || !details.types.contains(&expected.profile_type)
+        || !details.matches_primary_type(expected.profile_type.as_deref())
     {
         return Ok(false);
     }

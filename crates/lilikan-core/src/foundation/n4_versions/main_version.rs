@@ -6,7 +6,7 @@ use ts_rs::TS;
 use uuid::Uuid;
 
 use super::{
-    Revision, find_revision,
+    Revision, find_revision, history_contexts,
     storage::{Head, publish_doc_event, read_head, read_tip, uuid_at},
 };
 use crate::{
@@ -116,6 +116,7 @@ pub(in crate::foundation) fn read_main_tip(
 }
 
 fn latest_content_version(conn: &Connection, head: &Head) -> Result<Option<Uuid>, AppError> {
+    let [_, earlier] = history_contexts(conn, head.context_id, head.doc_id)?;
     // Lần ghi sau có thể trùng giờ hoặc lùi đồng hồ. Đầu Doc giữ mốc UTC của lần ghi cuối.
     // Với các mốc cùng giờ, thứ tự chèn phân biệt hai lần ghi trong Kho.
     Ok(conn
@@ -123,10 +124,10 @@ fn latest_content_version(conn: &Connection, head: &Head) -> Result<Option<Uuid>
             &format!(
                 "SELECT r.version_id
              FROM doc_revisions r
-             JOIN doc_version_tips t ON t.context_id = r.context_id
+             JOIN doc_version_tips t ON t.context_id = ?1
                 AND t.doc_id = r.doc_id AND t.version_id = r.version_id
              JOIN objects o ON o.object_id = r.version_id
-             WHERE r.context_id = ?1 AND r.doc_id = ?2 AND r.is_content_write = 1
+             WHERE r.context_id IN (?1, ?4) AND r.doc_id = ?2 AND r.is_content_write = 1
                AND o.lifecycle = 'active' AND o.presence = 'present'
              ORDER BY (r.saved_utc_ms IS ?3) DESC, r.saved_utc_ms DESC, r.{} DESC LIMIT 1",
                 super::revision_write_order(conn)?
@@ -134,7 +135,8 @@ fn latest_content_version(conn: &Connection, head: &Head) -> Result<Option<Uuid>
             params![
                 head.context_id.to_bytes(),
                 head.doc_id.to_bytes(),
-                head.last_content_write_utc_ms
+                head.last_content_write_utc_ms,
+                earlier.to_bytes()
             ],
             |row| uuid_at(row, 0),
         )

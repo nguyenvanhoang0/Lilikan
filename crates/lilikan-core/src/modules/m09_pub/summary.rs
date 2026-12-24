@@ -78,6 +78,40 @@ const LATEST_PUBLICATIONS: &str = "
         WHERE event_order IN (SELECT min(event_order) FROM ordered_publications GROUP BY chapter_id)
     )";
 
+const CURRENT_READY: &str = "current_ready AS (
+    SELECT progress_id, chapter_id, doc_id, revision_id,
+           row_number() OVER (PARTITION BY chapter_id
+               ORDER BY confirmed_utc_ms DESC, progress_id DESC) AS rank
+    FROM work_progress
+    WHERE context_id = ?1 AND language_tag = ?2
+      AND stage_code = 'ready' AND revoked_utc_ms IS NULL
+ )";
+
+// Mỗi Doc có lịch sử riêng. Chuyển UUID sang hex để SQL khôi phục đúng BLOB qua unhex.
+fn ready_history(
+    conn: &rusqlite::Connection,
+    context_id: ContextId,
+    language_tag: &str,
+) -> Result<String, AppError> {
+    let mut stmt = conn.prepare(&format!(
+        "WITH {CURRENT_READY} SELECT DISTINCT doc_id FROM current_ready WHERE rank = 1 AND doc_id IS NOT NULL"
+    ))?;
+    let docs = stmt.query_map(params![context_id.to_bytes(), language_tag], |row| {
+        row.get(0).map(DocId::from_bytes)
+    })?;
+    let mut pairs = Vec::new();
+    for doc in docs {
+        let doc = doc?;
+        let [current, earlier] =
+            crate::foundation::n4_versions::history_contexts(conn, context_id, doc)?;
+        pairs.push([doc.0.simple().to_string(), current.0.simple().to_string()]);
+        if earlier != current {
+            pairs.push([doc.0.simple().to_string(), earlier.0.simple().to_string()]);
+        }
+    }
+    Ok(serde_json::json!(pairs).to_string())
+}
+
 /// Đọc lịch sử đúng mốc ở đích, kể cả khi tính năng tắt hoặc Chương lưu trữ.
 /// Đích khác Truyện hay Chương ngoài nhánh trả `notfound.object`.
 pub fn list_publications(
@@ -179,17 +213,15 @@ pub fn summarize_progress(
 
         // Chọn mốc hiện hành như N2, rồi mới lọc đích. Lọc đích trước có thể hồi sinh mốc cũ.
         // Dùng thứ tự ghi trong Workspace như N4 (A08-Q1). Dọn mốc kỹ thuật
-        // có thể cắt chuỗi cha. Gói v2 hiện chưa mang lần đăng của M9 qua dựng lại.
+        // có thể cắt chuỗi cha. Lần đăng từ gói có thể chưa qua kiểm của write_revisions.
         let write_order = crate::foundation::n4_versions::revision_write_order(conn)?;
+        let history = ready_history(conn, context_id, language_tag)?;
         let mut ready = conn.prepare(
             &format!("WITH RECURSIVE {ORDERED_PUBLICATIONS}, {LATEST_PUBLICATIONS},
-             active_chapters AS ({ACTIVE_CHAPTERS}), current_ready AS (
-                SELECT progress_id, chapter_id, doc_id, revision_id,
-                       row_number() OVER (PARTITION BY chapter_id
-                           ORDER BY confirmed_utc_ms DESC, progress_id DESC) AS rank
-                FROM work_progress
-                WHERE context_id = ?1 AND language_tag = ?2
-                  AND stage_code = 'ready' AND revoked_utc_ms IS NULL
+             active_chapters AS ({ACTIVE_CHAPTERS}), {CURRENT_READY},
+             history(doc_id, context_id) AS MATERIALIZED (
+                SELECT unhex(json_extract(value, '$[0]')), unhex(json_extract(value, '$[1]'))
+                FROM json_each(?5)
              )
              SELECT r.chapter_id, p.publication_id IS NULL,
                     COALESCE(p.record_kind IN ('publish', 'republish') AND p.unbound = 0 AND EXISTS (
@@ -197,7 +229,9 @@ pub fn summarize_progress(
                         JOIN doc_revisions bound USING (revision_id)
                         JOIN doc_versions bound_version ON bound_version.version_id = bound.version_id
                         WHERE entry.publication_id = p.publication_id AND entry.doc_id = r.doc_id
-                          AND bound.context_id = candidate.context_id
+                          AND bound.doc_id = r.doc_id AND candidate.doc_id = r.doc_id
+                          AND EXISTS (SELECT 1 FROM history h WHERE h.doc_id = r.doc_id AND h.context_id = bound.context_id)
+                          AND EXISTS (SELECT 1 FROM history h WHERE h.doc_id = r.doc_id AND h.context_id = candidate.context_id)
                           AND (candidate_version.version_no > bound_version.version_no
                                OR (candidate.version_id = bound.version_id AND candidate.{write_order} > bound.{write_order}))
                     ) AND NOT EXISTS (
@@ -218,7 +252,9 @@ pub fn summarize_progress(
         )?;
         let mut backlog = Vec::new();
         let mut pending_updates = Vec::new();
-        let mut rows = ready.query(scope)?;
+        let mut rows = ready.query(params![
+            context_id.to_bytes(), language_tag, target_id.as_bytes(), rusqlite::types::Null, history
+        ])?;
         while let Some(row) = rows.next()? {
             let chapter = ChapterId::from_bytes(row.get(0)?);
             if row.get::<_, bool>(1)? {

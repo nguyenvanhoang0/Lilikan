@@ -78,7 +78,9 @@ tim_p95 = { gia_tri = 200, don_vi = "ms", trang_thai = "chot", nguon = "12", mo_
 mau_p95 = { gia_tri = 100, don_vi = "lượt", trang_thai = "chot", nguon = "17 §8", mo_ta = "Số lượt hợp lệ mỗi nhóm khi báo p95" }
 
 [thu_vien]
-# Tên và ảnh của Thư viện (TL 22/12; dùng: P-A49, P-A50)
+# Tên và ảnh của Thư viện (TL 22/12; dùng: P-A49, P-A50, P-B59)
 ten_toi_da = { gia_tri = 200, don_vi = "ký tự", trang_thai = "thu", nguon = "TL 22/12 (P-A49)", mo_ta = "Độ dài tối đa của tên Truyện, Quyển, Chương, Bản thảo, đếm theo Unicode scalar; vượt thì input.invalid" }
 anh_byte_toi_da = { gia_tri = 20, don_vi = "MiB", trang_thai = "thu", nguon = "TL 22/12 (P-A50; D-12 yêu cầu có giới hạn)", mo_ta = "Dung lượng tối đa một tệp ảnh khi nhập; kiểm trước khi chép" }
 anh_canh_toi_da = { gia_tri = 12000, don_vi = "px", trang_thai = "thu", nguon = "TL 22/12 (P-A50)", mo_ta = "Cạnh dài tối đa của ảnh khi nhập; kiểm từ phần đầu tệp, trước khi giải mã điểm ảnh" }
+anh_moi_luot = { gia_tri = 24, don_vi = "ảnh", trang_thai = "thu", nguon = "chủ dự án 23/12 (P-A50, PR #555)", mo_ta = "Số ảnh lib_image_list trả mỗi lượt khi vắng limit; màn đổi ảnh tải thêm khi cuộn" }
+ban_thao_moi_lan = { gia_tri = 10, don_vi = "dòng", trang_thai = "thu", nguon = "TL 22/12 (P-B59, mô phỏng #591)", mo_ta = "Số bản thảo mỗi lượt tải ở danh sách Bản thảo của Thư viện, Truyện, Quyển; bấm Hiện thêm thì tải thêm bấy nhiêu" }

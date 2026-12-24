@@ -5,7 +5,10 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use ts_rs::TS;
 use uuid::Uuid;
 
-use super::storage::{optional_uuid_at, read_head, uuid_at};
+use super::{
+    history_contexts,
+    storage::{optional_uuid_at, read_head, uuid_at},
+};
 use crate::{
     common::{
         UtcMs,
@@ -126,7 +129,7 @@ pub fn ver_list(vault: &Vault, req: VerListReq) -> Result<VerListRes, AppError> 
                 &format!("SELECT r.revision_id, r.version_id, r.parent_revision_id, r.save_kind,
                         r.is_content_write, r.saved_utc_ms
                  FROM visible_versions v JOIN doc_revisions r ON r.version_id = v.version_id
-                 WHERE r.context_id = ?1 ORDER BY v.version_no, r.{}", super::revision_write_order(conn)?),
+                 WHERE r.context_id IN history ORDER BY v.version_no, r.{}", super::revision_write_order(conn)?),
                 |row| {
                     Ok(RevisionInfo {
                         revision_id: uuid_at(row, 0)?,
@@ -145,7 +148,7 @@ pub fn ver_list(vault: &Vault, req: VerListReq) -> Result<VerListRes, AppError> 
                         p.created_utc_ms
                  FROM visible_versions v JOIN doc_revisions r ON r.version_id = v.version_id
                  JOIN doc_checkpoints p ON p.doc_id = r.doc_id AND p.revision_id = r.revision_id
-                 WHERE r.context_id = ?1
+                 WHERE r.context_id IN history
                  ORDER BY v.version_no, p.created_utc_ms, p.checkpoint_id",
                 |row| {
                     Ok(CheckpointInfo {
@@ -168,8 +171,9 @@ fn query_history<T>(
     query: &str,
     from_row: impl FnMut(&Row<'_>) -> rusqlite::Result<T>,
 ) -> Result<Vec<T>, AppError> {
+    let [_, earlier] = history_contexts(conn, req.context_id, req.doc_id)?;
     let mut stmt = conn.prepare(&format!(
-        "WITH visible_versions AS (
+        "WITH history(context_id) AS (VALUES (?1), (?3)), visible_versions AS (
              SELECT v.version_id, v.version_no, v.label, v.source_revision_id,
                     t.revision_id, v.created_utc_ms
              FROM doc_version_tips t JOIN doc_versions v ON v.version_id = t.version_id
@@ -180,7 +184,11 @@ fn query_history<T>(
     ))?;
     Ok(stmt
         .query_map(
-            params![req.context_id.to_bytes(), req.doc_id.to_bytes()],
+            params![
+                req.context_id.to_bytes(),
+                req.doc_id.to_bytes(),
+                earlier.to_bytes()
+            ],
             from_row,
         )?
         .collect::<Result<_, _>>()?)

@@ -15,9 +15,11 @@ pub mod anchor;
 pub(crate) mod body;
 mod empty_drafts;
 pub(super) mod rebuild_rows;
+mod relocation;
 mod rename;
 mod resume;
 pub(super) use empty_drafts::is_empty_doc;
+pub(super) use relocation::{has_rescue_buffer, move_doc_rows};
 pub use rename::*;
 pub use resume::{
     EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, EdResumeSetRes, RecentDoc, ResumePoint,
@@ -32,8 +34,9 @@ use super::{
         object_registry::create_object,
         storage::{DbFile, Vault},
     },
-    n2_library::{draft_volume, place_draft_in_volume, require_draft_volume},
+    n2_library::{draft_volume, place_draft, require_draft_volume},
     n4_versions::{self, ContentBlob},
+    n6_framework::configuration::{ScopeTarget, read_scope_setting},
 };
 use crate::common::{
     UtcMs,
@@ -100,7 +103,7 @@ impl SaveKind {
 
 /// Yêu cầu tạo Doc trắng trong một ngữ cảnh, giữ nguyên `op_id` khi gửi lại.
 /// Có `volume_id` thì đặt Bản thảo trực tiếp trong Quyển.
-/// Nơi gọi chọn thẻ ngôn ngữ BCP 47 trong `language_tag`.
+/// Thẻ BCP 47 trong `language_tag` để trống thì Doc mới lấy ngôn ngữ của chỗ chứa.
 #[derive(Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct EdDocCreateReq {
@@ -278,11 +281,12 @@ impl Editor {
             Ok(conn.query_row(
                 "SELECT (SELECT scope_id FROM scopes WHERE scope_kind = 'library'),
                         (SELECT story_id FROM stories WHERE story_id = ?1),
+                        coalesce((SELECT volume_id FROM doc_placements WHERE context_id = ?2 AND doc_id = ?3),
                         (SELECT placement.volume_id
                          FROM chapter_docs AS chapter_doc JOIN chapter_placements AS placement
                            ON placement.context_id = chapter_doc.context_id
                           AND placement.chapter_id = chapter_doc.chapter_id
-                         WHERE chapter_doc.context_id = ?2 AND chapter_doc.doc_id = ?3)",
+                         WHERE chapter_doc.context_id = ?2 AND chapter_doc.doc_id = ?3))",
                 params![
                     scope_id.as_bytes(),
                     target.context_id.to_bytes(),
@@ -620,7 +624,7 @@ fn create_doc_in_transaction(
     let context = req.context_id;
     let created = create_new_doc(tx, req, scope_id, doc_id)?;
     if let Some((story, volume)) = volume {
-        place_draft_in_volume(tx, context, doc_id, story, volume)?;
+        place_draft(tx, context, doc_id, story, Some(volume))?;
     }
     Ok(created)
 }
@@ -649,12 +653,51 @@ fn creation_recorded(
     }
 }
 
+/// Đọc ngôn ngữ của chỗ chứa trong giao dịch tạo Doc. Kho cũ thiếu Thư viện
+/// hoặc thiết lập rỗng dùng mặc định danh mục. Giá trị sai kiểu trả `db.integrity`.
+pub(super) fn default_doc_language(
+    tx: &Transaction<'_>,
+    context: ContextId,
+    volume: Option<VolumeId>,
+) -> Result<String, AppError> {
+    let (scope, library) = tx.query_row(
+        "SELECT scope_id, (SELECT scope_id FROM scopes WHERE scope_kind = 'library')
+         FROM contexts WHERE context_id = ?1",
+        [context.to_bytes()],
+        |row| {
+            Ok((
+                row.get::<_, [u8; 16]>(0)?,
+                row.get::<_, Option<[u8; 16]>>(1)?,
+            ))
+        },
+    )?;
+    let target = library.map(|id| match volume {
+        Some(volume) => ScopeTarget::Volume(volume),
+        None if scope == id => ScopeTarget::Library(LibraryId::from_bytes(id)),
+        None => ScopeTarget::Story(StoryId::from_bytes(scope)),
+    });
+    let mut value = read_scope_setting(tx, target, "lang.default")?;
+    if value.as_str() == Some("") {
+        value = read_scope_setting(tx, None, "lang.default")?;
+    }
+    value
+        .as_str()
+        .filter(|tag| !tag.is_empty())
+        .map(str::to_owned)
+        .ok_or_else(|| AppError::new("db.integrity").with_detail("Invalid lang.default"))
+}
+
 fn create_new_doc(
     tx: &Transaction<'_>,
     req: EdDocCreateReq,
     scope_id: Uuid,
     doc_id: DocId,
 ) -> Result<EdDocCreateRes, AppError> {
+    let language_tag = if req.language_tag.is_empty() {
+        default_doc_language(tx, req.context_id, req.volume_id)?
+    } else {
+        req.language_tag
+    };
     let now = utc_now()?;
     create_object(tx, doc_id.0, "doc", Some(scope_id), now)?;
     tx.execute(
@@ -664,7 +707,7 @@ fn create_new_doc(
             doc_id.to_bytes(),
             req.title,
             req.doc_kind.as_str(),
-            req.language_tag,
+            language_tag,
             now
         ],
     )?;

@@ -16,7 +16,7 @@
 | 1 | `docs/phieu/P-D06-du-lieu-mau-dot-3.md` | Hợp đồng | 28–38 | 272 |
 | 2 | `app/src/lib/samples/workspace.json` | dòng 1–60 | 1–60 | 145 |
 | 3 | `app/src/lib/samples/workspace-round-three.test.js` | dòng 1–60 | 1–60 | 206 |
-| 4 | `docs/phieu/P-M46-lich-hu-cau-co-ban.md` | Bất biến | 34–47 | 852 |
+| 4 | `docs/phieu/P-M46-lich-hu-cau-co-ban.md` | Bất biến | 34–47 | 938 |
 | 5 | `docs/phieu/P-M47-trang-thai-theo-moc.md` | Bảng ca | 44–64 | 411 |
 | 6 | `docs/thiet-ke/van-ban/A5-Wiki-x-Timeline.md` | 7 · Ca nghiệm thu dùng dữ liệu mẫu | 138–150 | 371 |
 

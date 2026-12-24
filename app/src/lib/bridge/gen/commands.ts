@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 e9d8d3f3de84eba5b253b83a20b3579ed41ee749e92bebf70859bf1e86af277c
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 6ed73a0f2887300c757147f6a3b351ecf155aa0448ac01dbe614ea0d01fc1950
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 8980b2346628146f69838fb7622c77771cf5cb84bcdc7ea7088712fa626ad27b
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 4ad2e414a0091742cbea7e483395cc8cfb86bbe12b35581e97548724aa90315f
 
 import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "../../types/gen/AppError";
@@ -28,6 +28,26 @@ import type { EdResumeGetReq } from "../../types/gen/EdResumeGetReq";
 import type { EdResumeGetRes } from "../../types/gen/EdResumeGetRes";
 import type { EdResumeSetReq } from "../../types/gen/EdResumeSetReq";
 import type { EdResumeSetRes } from "../../types/gen/EdResumeSetRes";
+import type { IdeaArchiveReq } from "../../types/gen/IdeaArchiveReq";
+import type { IdeaArchiveRes } from "../../types/gen/IdeaArchiveRes";
+import type { IdeaCreateReq } from "../../types/gen/IdeaCreateReq";
+import type { IdeaCreateRes } from "../../types/gen/IdeaCreateRes";
+import type { IdeaGetReq } from "../../types/gen/IdeaGetReq";
+import type { IdeaGetRes } from "../../types/gen/IdeaGetRes";
+import type { IdeaLifecycleSetReq } from "../../types/gen/IdeaLifecycleSetReq";
+import type { IdeaLifecycleSetRes } from "../../types/gen/IdeaLifecycleSetRes";
+import type { IdeaListReq } from "../../types/gen/IdeaListReq";
+import type { IdeaListRes } from "../../types/gen/IdeaListRes";
+import type { IdeaRestoreReq } from "../../types/gen/IdeaRestoreReq";
+import type { IdeaRestoreRes } from "../../types/gen/IdeaRestoreRes";
+import type { IdeaTagCreateReq } from "../../types/gen/IdeaTagCreateReq";
+import type { IdeaTagCreateRes } from "../../types/gen/IdeaTagCreateRes";
+import type { IdeaTagLinkReq } from "../../types/gen/IdeaTagLinkReq";
+import type { IdeaTagLinkRes } from "../../types/gen/IdeaTagLinkRes";
+import type { IdeaTagListReq } from "../../types/gen/IdeaTagListReq";
+import type { IdeaTagListRes } from "../../types/gen/IdeaTagListRes";
+import type { IdeaUpdateReq } from "../../types/gen/IdeaUpdateReq";
+import type { IdeaUpdateRes } from "../../types/gen/IdeaUpdateRes";
 import type { JourMilestoneCreateReq } from "../../types/gen/JourMilestoneCreateReq";
 import type { JourMilestoneCreateRes } from "../../types/gen/JourMilestoneCreateRes";
 import type { JourMilestoneHiddenSetReq } from "../../types/gen/JourMilestoneHiddenSetReq";
@@ -66,6 +86,23 @@ import type { LibChapterUpdateReq } from "../../types/gen/LibChapterUpdateReq";
 import type { LibChapterUpdateRes } from "../../types/gen/LibChapterUpdateRes";
 import type { LibDocPlaceGetReq } from "../../types/gen/LibDocPlaceGetReq";
 import type { LibDocPlaceGetRes } from "../../types/gen/LibDocPlaceGetRes";
+import type { LibDraftListReq } from "../../types/gen/LibDraftListReq";
+import type { LibDraftListRes } from "../../types/gen/LibDraftListRes";
+import type { LibDraftMoveReq } from "../../types/gen/LibDraftMoveReq";
+import type { LibDraftMoveRes } from "../../types/gen/LibDraftMoveRes";
+import type { LibDraftToChapterReq } from "../../types/gen/LibDraftToChapterReq";
+import type { LibDraftToChapterRes } from "../../types/gen/LibDraftToChapterRes";
+import type { LibImageImportReq } from "../../types/gen/LibImageImportReq";
+import type { LibImageImportRes } from "../../types/gen/LibImageImportRes";
+import type { LibImageListReq } from "../../types/gen/LibImageListReq";
+import type { LibImageListRes } from "../../types/gen/LibImageListRes";
+import type { LibImageReadReq } from "../../types/gen/LibImageReadReq";
+import type { LibProgressConfirmReq } from "../../types/gen/LibProgressConfirmReq";
+import type { LibProgressConfirmRes } from "../../types/gen/LibProgressConfirmRes";
+import type { LibProgressGetReq } from "../../types/gen/LibProgressGetReq";
+import type { LibProgressGetRes } from "../../types/gen/LibProgressGetRes";
+import type { LibProgressRevokeReq } from "../../types/gen/LibProgressRevokeReq";
+import type { LibProgressRevokeRes } from "../../types/gen/LibProgressRevokeRes";
 import type { LibShelfListReq } from "../../types/gen/LibShelfListReq";
 import type { LibShelfListRes } from "../../types/gen/LibShelfListRes";
 import type { LibStoryCreateReq } from "../../types/gen/LibStoryCreateReq";
@@ -90,6 +127,8 @@ import type { TrSourceListReq } from "../../types/gen/TrSourceListReq";
 import type { TrSourceListRes } from "../../types/gen/TrSourceListRes";
 import type { TrSourceSetReq } from "../../types/gen/TrSourceSetReq";
 import type { TrSourceSetRes } from "../../types/gen/TrSourceSetRes";
+import type { VaultBackupAutoReq } from "../../types/gen/VaultBackupAutoReq";
+import type { VaultBackupAutoRes } from "../../types/gen/VaultBackupAutoRes";
 import type { VaultBackupListReq } from "../../types/gen/VaultBackupListReq";
 import type { VaultBackupListRes } from "../../types/gen/VaultBackupListRes";
 import type { VaultBackupNowReq } from "../../types/gen/VaultBackupNowReq";
@@ -159,37 +198,6 @@ type CfgScopeGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgScopeGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddReq = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaLifecycleSetReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaLifecycleSetRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaListReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaListRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaTagCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaTagCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaTagLinkReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaTagLinkRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaTagListReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaTagListRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibDraftListReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibDraftListRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibDraftMoveReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibDraftMoveRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibDraftToChapterReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibDraftToChapterRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibImageImportReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibImageImportRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibImageListReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibImageListRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibImageReadReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageReadRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewListReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewListRes = unknown; // Chờ ts-rs sinh kiểu.
@@ -241,8 +249,6 @@ type TlViewGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlViewGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultBackupAutoReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultBackupAutoRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -487,6 +493,18 @@ export function libImageList(req: LibImageListReq): Promise<LibImageListRes> {
 
 export function libImageRead(req: LibImageReadReq): Promise<LibImageReadRes> {
   return invoke<LibImageReadRes>("lib_image_read", { req }).catch(throwAppError);
+}
+
+export function libProgressConfirm(req: LibProgressConfirmReq): Promise<LibProgressConfirmRes> {
+  return invoke<LibProgressConfirmRes>("lib_progress_confirm", { req }).catch(throwAppError);
+}
+
+export function libProgressGet(req: LibProgressGetReq): Promise<LibProgressGetRes> {
+  return invoke<LibProgressGetRes>("lib_progress_get", { req }).catch(throwAppError);
+}
+
+export function libProgressRevoke(req: LibProgressRevokeReq): Promise<LibProgressRevokeRes> {
+  return invoke<LibProgressRevokeRes>("lib_progress_revoke", { req }).catch(throwAppError);
 }
 
 export function libReviewList(req: LibReviewListReq): Promise<LibReviewListRes> {

@@ -227,7 +227,7 @@ pub(super) const STORY_SELECT: &str =
     "SELECT s.story_id, s.title, s.description, s.cover_asset_id, s.created_utc_ms, s.updated_utc_ms
      FROM stories s";
 
-fn default_shelf_page_size() -> Result<i64, AppError> {
+pub(super) fn default_shelf_page_size() -> Result<i64, AppError> {
     const CATALOG: &str = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../docs/phat-trien/sqlite/danh_muc_ma.toml"

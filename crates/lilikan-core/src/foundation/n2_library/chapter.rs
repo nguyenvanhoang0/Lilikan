@@ -9,10 +9,7 @@ use ts_rs::TS;
 
 use super::{
     empty_items::empty_last_chapter,
-    storage::{
-        creation_recorded, has_library_scope, require_active, require_volume, sort_key_between,
-        story_context,
-    },
+    storage::{creation_recorded, require_active, require_volume, sort_key_between, story_context},
     structure::{Change, move_recorded, publish_creation, publish_move, record_changes},
     volume_lifecycle::invalidate_volume_undo_placement,
 };
@@ -27,8 +24,7 @@ use crate::{
             object_registry::create_object,
             storage::{DbFile, Vault},
         },
-        n3_editor::{DocKind, EdDocCreateReq, create_doc},
-        n6_framework::configuration::{CfgScopeGetReq, ScopeTarget, cfg_scope_get},
+        n3_editor::{DocKind, EdDocCreateReq, create_doc, default_doc_language},
     },
 };
 
@@ -154,26 +150,55 @@ pub fn lib_chapter_create(
                 reused: true,
             });
         }
-        create_new_chapter(vault, tx, req, context_id, now)
+        create_new_chapter(tx, req, context_id, now)
     })
 }
 
 fn create_new_chapter(
-    vault: &Vault,
     tx: &Transaction<'_>,
     req: LibChapterCreateReq,
     context_id: ContextId,
     now: UtcMs,
 ) -> Result<LibChapterCreateRes, AppError> {
     let chapter_id = ChapterId(req.op_id.0);
-    let language_tag = chapter_doc_language(vault, tx, req.story_id, req.volume_id)?;
+    let language_tag = default_doc_language(tx, context_id, req.volume_id)?;
     let previous_key = previous_key(tx, context_id, None, None)?;
     let sort_key = sort_key_between(previous_key.as_deref(), None)?;
+    insert_chapter(tx, req, context_id, "", &sort_key, now)?;
+    let doc = create_doc(
+        tx,
+        EdDocCreateReq {
+            // N2 và N3 đều dùng mã lượt làm ID đối tượng. Sổ đối tượng dùng chung.
+            op_id: OpId::new(),
+            context_id,
+            volume_id: None,
+            title: String::new(),
+            doc_kind: DocKind::Prose,
+            language_tag,
+        },
+    )?;
+    link_main_doc(tx, context_id, chapter_id, doc.doc_id)?;
+    Ok(LibChapterCreateRes {
+        chapter_id,
+        doc_id: doc.doc_id,
+        reused: false,
+    })
+}
+
+pub(super) fn insert_chapter(
+    tx: &Transaction<'_>,
+    req: LibChapterCreateReq,
+    context_id: ContextId,
+    title: &str,
+    sort_key: &str,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let chapter_id = ChapterId(req.op_id.0);
     create_object(tx, chapter_id.0, "chapter", Some(req.story_id.0), now)?;
     tx.execute(
         "INSERT INTO chapters (chapter_id, story_id, title, created_utc_ms)
-             VALUES (?1, ?2, '', ?3)",
-        params![chapter_id.to_bytes(), req.story_id.to_bytes(), now],
+             VALUES (?1, ?2, ?3, ?4)",
+        params![chapter_id.to_bytes(), req.story_id.to_bytes(), title, now],
     )?;
     tx.execute(
         "INSERT INTO chapter_placements (context_id, chapter_id, story_id, volume_id, sort_key)
@@ -187,32 +212,25 @@ fn create_new_chapter(
         ],
     )?;
     publish_creation(tx, req.op_id, req.story_id, context_id, "chapter", now)?;
-    let doc = create_doc(
-        tx,
-        EdDocCreateReq {
-            // N2 và N3 đều dùng mã lượt làm ID đối tượng. Sổ đối tượng dùng chung.
-            op_id: OpId::new(),
-            context_id,
-            volume_id: None,
-            title: String::new(),
-            doc_kind: DocKind::Prose,
-            language_tag,
-        },
-    )?;
+    Ok(())
+}
+
+pub(super) fn link_main_doc(
+    tx: &Transaction<'_>,
+    context_id: ContextId,
+    chapter_id: ChapterId,
+    doc_id: DocId,
+) -> Result<(), AppError> {
     tx.execute(
         "INSERT INTO chapter_docs (context_id, chapter_id, doc_id, role_code)
              VALUES (?1, ?2, ?3, 'main')",
         params![
             context_id.to_bytes(),
             chapter_id.to_bytes(),
-            doc.doc_id.to_bytes()
+            doc_id.to_bytes()
         ],
     )?;
-    Ok(LibChapterCreateRes {
-        chapter_id,
-        doc_id: doc.doc_id,
-        reused: false,
-    })
+    Ok(())
 }
 
 // Dữ liệu của các bộ thử khác có thể cần nhiều Chương trắng trong cùng chỗ chứa.
@@ -227,29 +245,8 @@ pub(in crate::foundation) fn create_chapter_fixture(
         if let Some(volume) = req.volume_id {
             require_volume(tx, req.story_id, volume)?;
         }
-        create_new_chapter(vault, tx, req, context, now)
+        create_new_chapter(tx, req, context, now)
     })
-}
-
-fn chapter_doc_language(
-    vault: &Vault,
-    conn: &Connection,
-    story_id: StoryId,
-    volume_id: Option<VolumeId>,
-) -> Result<String, AppError> {
-    if !has_library_scope(conn)? {
-        // Kho cũ chưa có phạm vi Thư viện dùng mặc định lang.default trong danh mục.
-        return Ok("vi".to_owned());
-    }
-    // Hàng ghi workspace giữ cấu hình đã commit ổn định trong lúc N6 đọc.
-    let target = volume_id.map_or(ScopeTarget::Story(story_id), ScopeTarget::Volume);
-    let configuration = cfg_scope_get(vault, CfgScopeGetReq { target })?;
-    configuration
-        .settings
-        .get("lang.default")
-        .and_then(|setting| setting.value.as_str())
-        .map(str::to_owned)
-        .ok_or_else(|| AppError::new("db.integrity").with_detail("Invalid lang.default"))
 }
 
 /// Đọc số kể và số Chương trên toàn Truyện trước khi lọc Quyển.
@@ -286,6 +283,16 @@ pub fn lib_chapter_move(
     vault: &Vault,
     req: LibChapterMoveReq,
     now: UtcMs,
+) -> Result<LibChapterMoveRes, AppError> {
+    lib_chapter_move_with_hooks(vault, req, now, &[])
+}
+
+/// Dời Chương và báo khi thứ tự đổi. Lỗi điểm nối hủy cả lượt như lỗi ghi.
+pub fn lib_chapter_move_with_hooks(
+    vault: &Vault,
+    req: LibChapterMoveReq,
+    now: UtcMs,
+    hooks: &[&dyn super::NarrativeChangeHook],
 ) -> Result<LibChapterMoveRes, AppError> {
     let res = LibChapterMoveRes {
         chapter_id: req.chapter_id,
@@ -353,6 +360,20 @@ pub fn lib_chapter_move(
             }
         }
         record_changes(tx, req.op_id, context_id, "move", &changes, now)?;
+        if before
+            .iter()
+            .map(|c| c.chapter_id)
+            .ne(after.iter().map(|c| c.chapter_id))
+        {
+            super::NarrativeChange {
+                story_id: req.story_id,
+                context_id,
+                op_id: req.op_id,
+                now,
+                kind: super::NarrativeKind::Moved(req.chapter_id),
+            }
+            .notify(tx, hooks)?;
+        }
         Ok(res)
     })
 }

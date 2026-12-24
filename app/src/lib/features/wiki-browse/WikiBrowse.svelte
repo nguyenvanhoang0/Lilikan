@@ -1,0 +1,366 @@
+<!-- Danh sách hồ sơ Wiki của mọi Truyện và Dùng chung (phiếu P-B65; khuôn hàng `sh-row` của B1). -->
+<script lang="ts">
+  import { onMount } from "svelte";
+  import { t } from "../../i18n/translate";
+  import type { ViewState } from "../../shell/view-state";
+  import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
+  import Button from "../../ui/basic/Button.svelte";
+  import EmptyState from "../../ui/basic/EmptyState.svelte";
+  import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import Pagination from "../../ui/basic/Pagination.svelte";
+  import TextField from "../../ui/basic/TextField.svelte";
+  import Dropdown from "../../ui/overlay/Dropdown.svelte";
+  import {
+    DEFAULT_PAGE_SIZE,
+    filterRows,
+    typeOptions,
+    type WikiFilter,
+  } from "./browse";
+  import { browseState } from "./browse-state";
+  import { otherNameText, sourceText, typeNames } from "./labels";
+  import type { WikiProfileRow, WikiTypeEntry } from "./sample";
+
+  interface Props {
+    rows: readonly WikiProfileRow[];
+    types: readonly WikiTypeEntry[];
+    situation: ViewState;
+    profileHref: (id: string) => string;
+    oncreate: () => void;
+    onretry: () => void;
+  }
+
+  let { rows, types, situation, profileHref, oncreate, onretry }: Props =
+    $props();
+
+  const DATE = new Intl.DateTimeFormat("vi", {
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+  });
+
+  let view = $state({ ...browseState.view });
+  let list = $state<HTMLUListElement>();
+  // Chữ đang ghép (Telex, VNI) chưa phải chữ tìm: danh sách chỉ lọc theo chữ đã chốt.
+  let composing = false;
+  let query = $state(browseState.view.query);
+
+  const matches = $derived(
+    situation === "no_match"
+      ? []
+      : filterRows(rows, {
+          query,
+          type: view.type,
+          source: view.source,
+        }),
+  );
+  const pages = $derived(
+    Math.max(1, Math.ceil(matches.length / DEFAULT_PAGE_SIZE)),
+  );
+  const page = $derived(Math.min(view.page, pages));
+  const start = $derived((page - 1) * DEFAULT_PAGE_SIZE);
+  const visible = $derived(matches.slice(start, start + DEFAULT_PAGE_SIZE));
+
+  const typeChoices = $derived([
+    { value: "", label: t("wiki_browse.filter.type_all") },
+    ...typeOptions(types).map(({ type_code, name }) => ({
+      value: type_code,
+      label: name,
+    })),
+  ]);
+  const sourceChoices = [
+    { value: "", label: t("wiki_browse.filter.source_all") },
+    { value: "story", label: t("wiki_browse.filter.source_story") },
+    { value: "shared", label: t("wiki_browse.filter.source_shared") },
+  ];
+
+  function search(text: string) {
+    view.query = text;
+    if (composing || text === query) return;
+    query = text;
+    view.page = 1;
+  }
+
+  function finishComposing() {
+    composing = false;
+    search(view.query);
+  }
+
+  function filterBy(change: Partial<WikiFilter>) {
+    Object.assign(view, change, { page: 1 });
+  }
+
+  $effect(() => {
+    browseState.view = $state.snapshot(view);
+  });
+
+  // Quay lại từ hồ sơ: trả focus về hàng vừa mở, đặt hàng đúng khoảng cách với đỉnh khung nhìn như lúc rời.
+  onMount(() => {
+    const { opened } = browseState;
+    browseState.opened = null;
+    const link = opened
+      ? list?.querySelector<HTMLElement>(
+          `[data-profile-id="${CSS.escape(opened.id)}"]`,
+        )
+      : null;
+    const frame = link?.ownerDocument.defaultView;
+    if (!opened || !link || !frame) return;
+    link.focus({ preventScroll: true });
+    frame.scrollBy({
+      top: link.getBoundingClientRect().top - opened.viewportTop,
+    });
+    const { top, bottom } = link.getBoundingClientRect();
+    if (top < 0 || bottom > frame.innerHeight)
+      link.scrollIntoView({ block: "nearest" });
+  });
+</script>
+
+{#snippet create()}
+  <Button
+    label={t("wiki_browse.list.create")}
+    disabled={situation === "read_only"}
+    onclick={oncreate}
+  />
+{/snippet}
+
+<div class="browse">
+  <ViewStateNotice state={situation} {onretry} />
+  {#if situation === "loading"}
+    <LoadingState label={t("wiki_browse.loading")} />
+  {:else if situation === "off"}
+    <EmptyState
+      title={t("wiki_browse.off.title")}
+      description={t("wiki_browse.off.description")}
+    />
+  {:else if rows.length === 0}
+    <EmptyState
+      title={t("wiki_browse.first.title")}
+      description={t("wiki_browse.first.description")}
+      actions={create}
+    />
+  {:else}
+    <div class="head">
+      <span class="count" role="status">
+        {t("wiki_browse.list.count", { count: matches.length })}
+      </span>
+      {@render create()}
+    </div>
+    <div class="filters">
+      <div
+        class="search"
+        oncompositionstart={() => (composing = true)}
+        oncompositionend={finishComposing}
+      >
+        <TextField
+          label={t("wiki_browse.list.search")}
+          value={view.query}
+          oninput={search}
+        />
+      </div>
+      <Dropdown
+        label={t("wiki_browse.filter.type")}
+        options={typeChoices}
+        value={view.type}
+        onchange={(type: string) => filterBy({ type })}
+      />
+      <Dropdown
+        label={t("wiki_browse.filter.source")}
+        options={sourceChoices}
+        value={view.source}
+        onchange={(value: string) =>
+          filterBy({ source: value as WikiFilter["source"] })}
+      />
+    </div>
+    {#if visible.length === 0}
+      <EmptyState title={t("wiki_browse.no_match")} actions={create} />
+    {:else}
+      <ul
+        class="rows"
+        aria-label={t("wiki_browse.list.label")}
+        bind:this={list}
+      >
+        {#each visible as { row, matched } (row.id)}
+          <li>
+            <a
+              class="row"
+              href={profileHref(row.id)}
+              data-profile-id={row.id}
+              onclick={(event) =>
+                (browseState.opened = {
+                  id: row.id,
+                  viewportTop: event.currentTarget.getBoundingClientRect().top,
+                })}
+            >
+              <span class="mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3ZM5 17a3 3 0 0 1 3-3h11"
+                  />
+                </svg>
+              </span>
+              <span class="text">
+                <span class="name" data-profile-name>{row.title}</span>
+                {#if matched.length > 0}
+                  <span class="matched">
+                    {t("wiki_browse.list.matched", {
+                      names: matched.map(otherNameText).join(", "),
+                    })}
+                  </span>
+                {/if}
+                <span class="summary">{row.summary}</span>
+              </span>
+              <span class="type">{typeNames(types, row.types)}</span>
+              <span class="source">{sourceText(row.source)}</span>
+              <span class="updated">
+                {t("wiki_browse.list.updated", {
+                  date: DATE.format(row.updated_utc_ms),
+                })}
+              </span>
+            </a>
+          </li>
+        {/each}
+      </ul>
+      {#if pages > 1}
+        <Pagination
+          label={t("wiki_browse.list.pagination")}
+          summary={t("wiki_browse.list.page_summary", {
+            first: start + 1,
+            last: start + visible.length,
+            count: matches.length,
+          })}
+          {page}
+          {pages}
+          onchange={(next: number) => (view.page = next)}
+        />
+      {/if}
+    {/if}
+  {/if}
+</div>
+
+<style>
+  .browse {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    font-family: var(--font-ui);
+    color: var(--color-text);
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .count {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3);
+  }
+
+  .search {
+    flex: 1;
+    min-inline-size: calc(var(--space-8) * 3);
+  }
+
+  .rows {
+    margin: 0;
+    padding: 0;
+    border-block-start: var(--border-width) solid var(--color-line);
+    list-style: none;
+  }
+
+  .rows li {
+    border-block-end: var(--border-width) solid var(--color-line);
+  }
+
+  /* Bốn cột của `sh-row` ở B1, thêm cột nguồn. */
+  .row {
+    display: grid;
+    grid-template-columns:
+      auto minmax(0, 1fr) calc(var(--space-8) * 2) calc(var(--space-8) * 2)
+      calc(var(--space-7) * 2);
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: calc(var(--space-6) + var(--space-3));
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-control);
+    color: inherit;
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+    text-decoration: none;
+  }
+
+  .row:hover {
+    background: var(--color-selected);
+  }
+
+  .row:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+
+  .mark {
+    display: grid;
+    place-items: center;
+    inline-size: var(--space-6);
+    block-size: var(--space-6);
+    border-radius: var(--radius-control);
+    background: var(--color-selected);
+    color: var(--color-text-muted);
+  }
+
+  .mark svg {
+    inline-size: var(--space-4);
+    block-size: var(--space-4);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .name {
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-body);
+  }
+
+  .name,
+  .matched,
+  .type,
+  .source {
+    overflow-wrap: anywhere;
+  }
+
+  .summary {
+    overflow: hidden;
+    color: var(--color-text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .source,
+  .updated {
+    color: var(--color-text-muted);
+  }
+
+  .updated {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+</style>

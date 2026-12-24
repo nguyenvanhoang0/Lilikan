@@ -30,7 +30,7 @@ Quyết định 19/12 của chủ dự án. Người làm khai báo nhận phi�
 **Sửa phiếu song song với người làm** (chủ dự án đồng ý 21/12 10:20, sau khi #514, #520 sửa P-M22, P-M26, P-M27, P-B44 lúc đã có PR #515, #516, #517, #519 mở):
 
 1. **Kiểm bằng công cụ, hai lần.** TL chạy `python3 tools/phieu_pr_mo.py --tl` ngay trước commit và **ngay trước lệnh gộp** PR TL, không dựa vào lần kiểm đầu đợt. Mã thoát 2: bỏ tệp phiếu đó khỏi PR TL (`git checkout origin/main -- <tệp>`) và đăng Quyết định TL lên PR của người làm. Mã thoát 3 (không gọi được GitHub): kiểm tay bằng `gh api repos/<owner>/<repo>/pulls?state=open`, không coi là đạt.
-2. **PR TL nhỏ, gộp nhanh.** Phần sửa tệp phiếu đi một PR chỉ có tài liệu, gộp ngay khi kiểm đạt (duyet-pr.md §8, Gộp PR TL). Phần `danh_muc_ma.toml`, `lenh_nen_v0.toml`, `loi.toml`, tệp sinh đi PR riêng chờ CI. Mỗi PR chỉ gom phiếu của một nhóm việc.
+2. **PR TL nhỏ, gộp nhanh.** Phần sửa tệp phiếu đi một PR chỉ có tài liệu, gộp ngay khi kiểm đạt (duyet-pr.md §8, Gộp PR TL). Phần `danh_muc_ma.toml`, `lenh_nen_v0.toml`, `loi.toml`, tệp sinh đi PR riêng, gộp theo điều kiện «PR danh mục của TL» ở duyet-pr.md §8 (mọi job khác xanh, Windows chỉ được đỏ ở nhóm ca chập chờn đã biết, không chạy lại). Mỗi PR chỉ gom phiếu của một nhóm việc.
 3. **Vẫn trùng** (PR người làm mở trước khi PR TL gộp): bản phiếu người làm đã nhận là bản làm việc của vòng đó. Khi lấy `main` vào nhánh mà tệp phiếu xung đột, giữ dòng trạng thái, Tiến độ, Bàn giao và Quyết định TL đã ghi của nhánh, phần còn lại lấy theo `main`. TL đăng Quyết định TL xếp **từng điểm mới** vào «làm ngay ở vòng này» hoặc «để phiếu sau» (ghi phiếu nhận). Mặc định «để phiếu sau», trừ lỗi Chặn; PR chưa nộp mã duyệt vòng 1 thì TL có thể xếp «làm ngay» khi kế hoạch đã duyệt vẫn đúng.
 4. **Báo cáo định kì và mô phỏng.** Mục trỏ vào phiếu đang có PR mở đi thẳng thành Quyết định TL trên PR đó, không vào PR sửa phiếu trên `main`. Khi tổng hợp, TL ghi phiếu nào đang có PR và kiểm lại ngay trước khi sửa (mục 1).
 
@@ -118,7 +118,7 @@ Mỗi phiếu ghi **Hạng** ở dòng đầu. Hạng quyết định người l
 
 **Bốn đặc điểm trở lên ở cột phải, hoặc chạm từ ba phần: tách phiếu trước khi giao.** Không tách được thì ghi lý do trong phiếu. Ví dụ đợt 2: một phiếu "sao lưu" gom chụp bộ tệp, khôi phục và dựng lại chỉ mục (M, Khó, ba phần, N1) phải tách theo nhóm bất biến, không để thành một P-B05 thứ hai.
 
-`--gate bat-dau` dừng khi phiếu thiếu Hạng, hoặc có dấu Cơ chế mà Hạng không phải Cơ chế hay Đầu nhóm.
+`--gate bat-dau` dừng khi phiếu thiếu Hạng, hoặc có dấu Cơ chế mà Hạng không phải Cơ chế hay Đầu nhóm. `check_phieu_doc.py` (CI) chạy cổng này trên **mọi phiếu `san_sang`** và báo lỗi khi cổng dừng (TL 23/12, sau khi bốn phiếu ghi `san_sang` mà không ai nhận được).
 
 ## Phiếu Cơ chế
 
@@ -137,7 +137,7 @@ Quyết định 08/12, sau tổng kết đợt đầu: 12 lần Dừng vá và 1
   - **Mẫu chưa kết luận không tính đạt.** Ghi cách thay mẫu có giới hạn số lần và việc báo "thiếu bằng chứng" khi hết lượt; không để một mẫu khác bù độ phủ cho mẫu này.
   - **Mục tiêu tách khỏi phép đo.** Chế độ thường chạy ít mẫu để CI không thêm nhiễu; chế độ đo nhiều mẫu chỉ thu phân bố và Người kiểm. Phân bố đo trước khi hiệu chỉnh phép đo (ví dụ trễ pipe) không dùng làm căn cứ chốt cận.
   Khi một quyết định TL cho ca "đo" điều kiện, quyết định đó nêu bằng chứng độc lập dùng để đo.
-- **Phiên đầu chỉ nộp kế hoạch** ([phien-code.md](phien-code.md) §2): bất biến đã hiểu, danh sách ca đỏ ứng với bảng ca, chỗ nghi ngờ. Chủ dự án hoặc người duyệt xác nhận rồi mới viết mã.
+- **Phiên đầu chỉ nộp kế hoạch** ([phien-code.md](phien-code.md) §2): bất biến đã hiểu, danh sách ca đỏ ứng với bảng ca, chỗ nghi ngờ. Chủ dự án hoặc người duyệt xác nhận rồi mới viết mã. Người làm tự động II không nộp kế hoạch ([lam-tu-dong.md](lam-tu-dong.md) mục 4).
 - **Tách theo nhóm bất biến** (sổ kho, kết phiên, quy mốc…), mỗi nhóm một phiếu; không gom nhiều nhóm thành một phiếu có hàng chục phiếu phụ thuộc như P-B05.
 - **Bộ thử dùng hạ tầng chung**: đồng hồ và điểm ngắt điều khiển được ([P-A14](../phieu/P-A14-dong-ho-va-diem-ngat-cho-bo-thu-rust.md) cho lõi Rust, [P-B19](../phieu/P-B19-dong-ho-va-giu-lenh-cho-bo-thu-giao-dien.md) cho giao diện); không tự dựng lại trong từng phiếu.
 
