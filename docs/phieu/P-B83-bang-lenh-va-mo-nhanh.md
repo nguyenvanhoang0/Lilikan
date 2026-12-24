@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** vỏ app, Soạn thảo
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): danh mục gồm cả lệnh A24, kho chỉ đọc thì mờ thay vì ẩn. Sửa 23/12 (TL) theo mô phỏng #662, chủ dự án đồng ý 14:01: năm bố cục của L3, khớp theo menu nguồn, cách xếp số Chương, 14 Chương mẫu, câu từng tình huống.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #662 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #662 đã duyệt 23/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
@@ -75,7 +75,7 @@ Ctrl+P, dòng đầu là «Viết tiếp · Chương 12», Enter là về chỗ 
 - [x] Ca đo hình học: khung 620 px; ở cửa sổ 840 px mỗi bên cách mép vùng giữa ít nhất 16 px; mỗi dòng ≥ 40 px (bản sao 38 px, ghi Chỗ lệch); không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
 - [x] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #718, duyệt vòng 2 Đạt, CI xanh, gộp `7f2e7e3` 24/12)
 - [ ] **Người kiểm:** xem hình trên Windows.
 
 ## Không làm

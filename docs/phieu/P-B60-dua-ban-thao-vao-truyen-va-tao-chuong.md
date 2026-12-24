@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**10 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B60`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B60`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -21,7 +21,7 @@
 | 6 | `crates/lilikan-core/src/foundation/n2_library/draft_move.rs` | dòng 30–82 | 30–82 | 253 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 157–288 | 157–288 | 472 |
 | 8 | `app/src/lib/ui/overlay/Dropdown.svelte` | dòng 1–60 | 1–60 | 265 |
-| 9 | `app/src/lib/shell/toast.ts` | dòng 1–30 | 1–30 | 137 |
+| 9 | `app/src/lib/shell/toast.ts` | dòng 1–45 | 1–45 | 240 |
 | 10 | `docs/thiet-ke/bang/A21-Cau-truc-Truyen.dc.html` | dòng 560–602 | 560–602 | 838 |
 
 ## Mục tiêu

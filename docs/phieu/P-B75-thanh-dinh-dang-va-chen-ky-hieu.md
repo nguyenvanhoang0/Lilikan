@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `StudioPage.svelte`, `app/src/lib/editor/`; [P-B74](P-B74-tim-va-thay-trong-chuong.md) (cùng đầu trang, đã gộp 22/12 #572).
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 22/12 (TL) theo mô phỏng #574, chủ dự án đồng ý 20:03: menu «Kiểu đoạn», «Chèn» theo A0, cách thử ⋯, focus, Telex, vùng viết bị khóa giữa phiên, nút «Tìm».
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #574 đã duyệt 22/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #574 đã duyệt 22/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — (trình soạn P-B04, P-B25 đã gộp); **Mở khóa** phiếu mở rộng lược đồ định dạng (issue #383)
 
 ## Mục lục đọc
@@ -73,7 +73,7 @@ Tác giả chưa nhớ phím tắt vẫn định dạng được: bôi «tiếng
 - [x] Đo hình học: nút ≥ 40 px, thanh một hàng ở 760, 1.100 và 1.440 px; thanh không che dòng đầu của Chương.
 - [x] Nội dung lưu vẫn đạt `content-schema.json`.
 - [x] Ảnh chụp Sáng và Tối (mã chủ đề `sys`, `dark`); năm chủ đề kiểm bằng màu tính ra, không cần ảnh; Bàn giao có mục «Chỗ lệch bản sao».
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #609, duyệt vòng 2 Đạt, CI xanh trừ job Tauri Windows đỏ `b17`, rồi `b33` khi chạy lại, theo quy tắc tạm `duyet-pr.md` §1, gộp `b206927` 24/12)
 - [ ] **Người kiểm:** gõ Telex rồi bấm Đậm giữa chừng trên Windows.
 
 ## Không làm
