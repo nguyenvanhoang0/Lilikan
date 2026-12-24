@@ -5,6 +5,8 @@ export interface ToastRequest {
   readonly message: string;
   readonly onundo?: () => void;
   readonly onview?: () => void;
+  // Nhãn đã dịch của nút xem; không có thì là «Xem trong Lưu trữ».
+  readonly viewLabel?: string;
   // Chạy đúng một lần khi thông báo tự ẩn, bị đóng hoặc bị thông báo khác thay, luôn sau `onundo` và `onview`
   // (phiếu P-B73).
   readonly onclose?: () => void;

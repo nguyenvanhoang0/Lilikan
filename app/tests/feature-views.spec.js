@@ -560,6 +560,26 @@ test("a new toast replaces the old one and restarts the timer", async ({
   await expect(toast).toHaveCount(0);
 });
 
+test("the view button takes its own label and falls back to the archive one", async ({
+  page,
+}) => {
+  await page.goto("/#/p/demo-tool");
+  await expect(page.locator("[data-feature-frame]")).toBeVisible();
+  const toast = page.locator("[data-toast]");
+  for (const [viewLabel, shown] of [
+    ["Xem ý vừa ghi", "Xem ý vừa ghi"],
+    [undefined, "Xem trong Lưu trữ"],
+  ]) {
+    await page.evaluate(async (label) => {
+      const { showToast } = await import("/src/lib/shell/toast.ts");
+      showToast({ message: "Đã lưu", viewLabel: label, onview() {} });
+    }, viewLabel);
+    await expect(toast.getByRole("button")).toHaveText([shown]);
+    await toast.getByRole("button").click();
+    await expect(toast).toHaveCount(0);
+  }
+});
+
 test("a toast reports its end once, after the work of its buttons", async ({
   page,
 }) => {

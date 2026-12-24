@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { createServer } from "vite";
 import { copyAppWithProbe } from "./support/app-copy.js";
@@ -11,6 +11,8 @@ const editor = (page) => page.getByRole("textbox", { name: "Vùng viết mẫu" 
 const rail = (page) => page.getByRole("navigation", { name: "Công cụ viết" });
 const toolButton = (page) =>
   rail(page).getByRole("button", { name: "Ghi chú", exact: true });
+const lastToolButton = (page) =>
+  rail(page).locator("[data-tool-button]").last();
 const arrangeButton = (page) =>
   rail(page).getByRole("button", { name: "Sắp xếp và ẩn" });
 const arrange = (page) => page.getByRole("dialog", { name: "Sắp xếp và ẩn" });
@@ -33,6 +35,8 @@ const box = async (locator) => {
 const open = async (page, query = "") => {
   await page.goto(`${PAGE}${query}`);
   await expect(editor(page)).toBeVisible();
+  // Phông tới sau lúc đo thì chữ xuống dòng lại và dòng có con trỏ dời chỗ, dù bề rộng cột không đổi.
+  await page.evaluate(() => document.fonts.ready);
 };
 
 // Đặt con trỏ vào giữa một đoạn bằng chuột, đọc lại từ vùng chọn của trang.
@@ -329,7 +333,7 @@ for (const nav of ["left", "right"]) {
     await expect(arrange(page)).toBeVisible();
     await page.keyboard.press("Shift+Tab");
     await expect(arrange(page)).toBeHidden();
-    await expect(toolButton(page)).toBeFocused();
+    await expect(lastToolButton(page)).toBeFocused();
   });
 }
 
@@ -629,6 +633,11 @@ test.describe("other registered tools", () => {
   // Hai màn `tool` của một thư mục khác; không sửa tệp nào của ray.
   test.beforeAll(async () => {
     copy = await copyAppWithProbe();
+    // Chỉ giữ ray và Ghi chú: bảng mẫu của phiếu khác cũng lên ray, danh sách nút dưới đây sẽ đổi theo từng phiếu.
+    const features = `${copy.root}/src/lib/features`;
+    for (const name of await readdir(features))
+      if (name !== "tool-rail")
+        await rm(`${features}/${name}/register.sample.ts`, { force: true });
     const folder = `${copy.root}/src/lib/features/more-tools`;
     await mkdir(folder, { recursive: true });
     await writeFile(
