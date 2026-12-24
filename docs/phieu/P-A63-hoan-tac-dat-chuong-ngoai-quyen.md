@@ -66,13 +66,13 @@ MHT-02, MHT-05, MHT-06. Ngoài miền: hoàn tác lượt khôi phục ghi trư�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Ghi vị trí cũ, hàm hoàn tác
+- [x] Ca đỏ theo Bảng ca
+- [x] Ghi vị trí cũ, hàm hoàn tác
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Chín ca của Bảng ca đạt. Để thấy ca 1 đỏ trên mã cũ: hoàn tác bằng `archive_chapter`, Chương về ngoài Quyển.
+- [x] Chín ca của Bảng ca đạt. Để thấy ca 1 đỏ trên mã cũ: hoàn tác bằng `archive_chapter`, Chương về ngoài Quyển.
 - [ ] Các ca của P-A60 vẫn đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
