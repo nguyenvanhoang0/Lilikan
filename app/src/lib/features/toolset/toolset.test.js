@@ -11,7 +11,8 @@ const TOML = readFileSync(
     import.meta.url,
   ),
   "utf8",
-);
+  // Git trên Windows trả tệp với xuống dòng CRLF.
+).replaceAll("\r\n", "\n");
 
 let server;
 let sample;

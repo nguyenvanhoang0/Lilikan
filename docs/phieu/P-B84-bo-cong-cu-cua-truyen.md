@@ -97,7 +97,7 @@ Tinh chỉnh từng tính năng trong một mô-đun («Tinh chỉnh…» chỉ 
 - **Đã đọc** 10/10 và #758. Mở thêm các thành phần `ui/` đang dùng, để Hủy trả đúng giá trị và focus.
 - **Đã xong:** `toolset.ts` (tính công cụ), `preview.ts` (dòng xem trước), `ToolsetPage`, `ToolRow`, `PreviewDialog` chỉ nhận props. Phiếu nối lệnh thay `ToolsetSample.svelte` và `sample.ts`.
 - **Kiểm:** 13 ca Node (gồm 368 tổ hợp, và so bảng chép với `danh_muc_ma.toml`), 17 ca Playwright. Màn mới nên thay ca đỏ bằng 13 đột biến, ca tương ứng đều đỏ. Ảnh ở `app/screenshots/P-B84/`.
-- **Cho phiếu nối lệnh:** mục tự chỉnh giữ danh sách tính năng lúc bấm, không chỉ mức; `module_preferences` chỉ có mức, nên cần thêm `feature_overrides`.
+- **Cho phiếu nối lệnh:** mục tự chỉnh giữ danh sách tính năng lúc bấm, không chỉ mức; `module_preferences` chỉ có mức, nên ghi cả `feature_overrides`.
 
 **Đã chọn** (phiếu chưa nói)
 
