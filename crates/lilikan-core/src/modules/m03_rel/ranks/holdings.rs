@@ -1,0 +1,179 @@
+//! M3 · Ghi lần giữ sau khi kiểm phạm vi, loại hồ sơ và mốc.
+use super::*;
+
+fn constraint(error: rusqlite::Error) -> AppError {
+    if matches!(&error,rusqlite::Error::SqliteFailure(e,_) if e.extended_code==rusqlite::ffi::SQLITE_CONSTRAINT_UNIQUE)
+    {
+        conflict()
+    } else {
+        error.into()
+    }
+}
+struct Start {
+    mode: &'static str,
+    chapter: Option<[u8; 16]>,
+    scene: Option<[u8; 16]>,
+}
+impl Ranks<'_, '_> {
+    fn active(&self, scope: Uuid, object: Uuid, kind: &str, field: &str) -> Result<(), AppError> {
+        let sql =
+            "SELECT lifecycle FROM objects WHERE owner_scope_id=? AND object_id=? AND kind=? AND
+            presence='present'";
+        let state = self
+            .tx
+            .query_row(
+                sql,
+                params![scope.as_bytes(), object.as_bytes(), kind],
+                |r| r.get::<_, String>(0),
+            )
+            .optional()?;
+        match state.as_deref() {
+            Some("active") => Ok(()),
+            Some("archived") => Err(AppError::new("notfound.archived").with_detail(field)),
+            _ => Err(missing().with_detail(field)),
+        }
+    }
+    fn start(&self, scope: Uuid, context: Uuid, from: Bound) -> Result<Start, AppError> {
+        let mut start = Start {
+            mode: "unknown",
+            chapter: None,
+            scene: None,
+        };
+        match from {
+            Bound::Chapter(c) => {
+                self.active(scope, c, "chapter", "from")?;
+                if !self
+                    .tx
+                    .prepare(
+                        "SELECT 1 FROM chapter_placements WHERE context_id=? AND chapter_id=?",
+                    )?
+                    .exists(params![context.as_bytes(), c.as_bytes()])?
+                {
+                    return Err(missing().with_detail("from"));
+                }
+                start.mode = "chapter";
+                start.chapter = Some(*c.as_bytes());
+            }
+            Bound::Scene(s) => {
+                self.active(scope, s, "tl_scene", "from")?;
+                start.mode = "scene";
+                start.scene = Some(*s.as_bytes());
+            }
+            Bound::Unknown => {}
+            _ => return Err(invalid_fields([("from", "mode_not_supported")])),
+        }
+        Ok(start)
+    }
+    fn holder(&self, scope: Uuid, holder: Uuid, kind: &str) -> Result<Uuid, AppError> {
+        self.active(scope, holder, "wiki_profile", "holder_id")?;
+        let current = self.wiki.resolve(self.tx, ResolveRequest { id: holder })?;
+        self.active(scope, current, "wiki_profile", "holder_id")?;
+        let card = self
+            .wiki
+            .profile_get(self.tx, ProfileGetRequest { ids: vec![current] })?
+            .profiles
+            .into_iter()
+            .find(|p| p.id == current && p.lifecycle == Lifecycle::Active)
+            .ok_or_else(missing)?;
+        if !card.types.iter().any(|t| t == kind) {
+            return Err(invalid_fields([("holder_id", "profile_type_mismatch")]));
+        }
+        Ok(current)
+    }
+    fn target(&self, h: Uuid) -> Result<Option<(Uuid, Uuid, Uuid)>, AppError> {
+        Ok(self
+            .tx
+            .query_row(
+                "SELECT context_id,system_id,holder_id FROM rel_rank_holdings WHERE holding_id=?",
+                [h.as_bytes()],
+                |r| Ok((id(r, 0)?, id(r, 1)?, id(r, 2)?)),
+            )
+            .optional()?)
+    }
+    /// Ghi bậc hoặc rời hệ. Gửi lại cùng ý định trả ID cũ, trùng mốc trả conflict.state.
+    pub fn hold_rank(
+        &self,
+        op_id: OpId,
+        context: Uuid,
+        s: Uuid,
+        holder: Uuid,
+        rank: Option<&str>,
+        from: Bound,
+    ) -> Result<Uuid, AppError> {
+        let (scope, kind) = self.system(s, true)?;
+        if self.scope(context)? != scope {
+            return Err(missing());
+        }
+        let h = op_id.0;
+        let old = self.target(h)?;
+        let holder = self.holder(scope, holder, &kind)?;
+        if let Some(target) = old {
+            if target != (context, s, holder) {
+                return Err(conflict());
+            }
+            let (stored, bound) = self.tx.query_row(
+                "SELECT rank_id,from_mode,from_chapter_id,from_scene_id,from_world_min FROM
+            rel_rank_holdings WHERE holding_id=?",
+                [h.as_bytes()],
+                |r| Ok((r.get::<_, Option<String>>(0)?, read::bound(r, 1)?)),
+            )?;
+            return if stored.as_deref() == rank && bound == from {
+                Ok(h)
+            } else {
+                Err(conflict())
+            };
+        }
+        if let Some(rank) = rank {
+            self.sort(s, rank)?;
+        }
+        let start = self.start(scope, context, from)?;
+        let sql = "INSERT INTO
+            rel_rank_holdings(holding_id,context_id,system_id,rank_id,holder_id,holder_kind,from_mode,from_chapter_id,from_scene_id)
+            VALUES(?,?,?,?,?,'wiki_profile',?,?,?)";
+        self.tx
+            .execute(
+                sql,
+                params![
+                    h.as_bytes(),
+                    context.as_bytes(),
+                    s.as_bytes(),
+                    rank,
+                    holder.as_bytes(),
+                    start.mode,
+                    start.chapter,
+                    start.scene
+                ],
+            )
+            .map_err(constraint)?;
+        Ok(h)
+    }
+    /// Chỉ thay bậc và mốc. Trùng với lần giữ khác trả conflict.state.
+    pub fn edit_holding(&self, h: Uuid, rank: Option<&str>, from: Bound) -> Result<(), AppError> {
+        let (context, s, holder) = self.target(h)?.ok_or_else(missing)?;
+        let (scope, kind) = self.system(s, true)?;
+        self.holder(scope, holder, &kind)?;
+        if let Some(rank) = rank {
+            self.sort(s, rank)?;
+        }
+        let start = self.start(scope, context, from)?;
+        self.tx
+            .execute(
+                "UPDATE rel_rank_holdings SET
+            rank_id=?,from_mode=?,from_chapter_id=?,from_scene_id=?,from_world_min=NULL WHERE
+            holding_id=?",
+                params![rank, start.mode, start.chapter, start.scene, h.as_bytes()],
+            )
+            .map_err(constraint)?;
+        Ok(())
+    }
+    /// Xóa một lần giữ. Hệ lưu trữ trả notfound.archived.
+    pub fn delete_holding(&self, h: Uuid) -> Result<(), AppError> {
+        let (_, s, _) = self.target(h)?.ok_or_else(missing)?;
+        self.system(s, true)?;
+        self.tx.execute(
+            "DELETE FROM rel_rank_holdings WHERE holding_id=?",
+            [h.as_bytes()],
+        )?;
+        Ok(())
+    }
+}

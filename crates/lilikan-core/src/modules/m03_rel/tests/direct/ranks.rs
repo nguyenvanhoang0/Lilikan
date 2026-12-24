@@ -9,7 +9,10 @@ impl TimelineProvider<Transaction<'_>> for Line {
         tx: &Transaction,
         q: NarrativeUnitsRequest,
     ) -> Result<Vec<NarrativeUnit>, AppError> {
-        let mut stmt=tx.prepare("SELECT chapter_id FROM chapter_placements JOIN objects ON object_id=chapter_id WHERE context_id=? AND lifecycle='active' ORDER BY sort_key")?;
+        let mut stmt = tx.prepare(
+            "SELECT chapter_id FROM chapter_placements JOIN objects ON object_id=chapter_id WHERE
+            context_id=? AND lifecycle='active' ORDER BY sort_key",
+        )?;
         let mut units = vec![];
         for row in stmt.query_map([q.context_id.to_bytes()], |r| r.get(0))? {
             let c = ChapterId::from_bytes(row?);
@@ -41,23 +44,62 @@ impl TimelineProvider<Transaction<'_>> for Line {
     }
 }
 fn flag(tx: &Transaction, f: &Fixture, key: &str, on: bool) {
-    tx.execute("INSERT OR REPLACE INTO feature_overrides(target_id,target_kind,feature_key,enabled,updated_utc_ms) VALUES(?,'story',?,?,1)",params![f.scope.as_bytes(),key,on]).unwrap();
+    tx.execute(
+        "INSERT OR REPLACE INTO
+            feature_overrides(target_id,target_kind,feature_key,enabled,updated_utc_ms)
+            VALUES(?,'story',?,?,1)",
+        params![f.scope.as_bytes(), key, on],
+    )
+    .unwrap();
 }
 // Nghiệm thu P-M54 ca 2, 3, 11, 17: kiểm trực tiếp các ràng buộc.
 #[test]
 fn holding_constraints() {
     let f = Fixture::new();
-    f.vault.write(DbFile::Workspace,|tx|{
-let s=Uuid::new_v4();
-create_object(tx,s,"rel_rank_system",Some(f.scope),1)?;
-tx.execute("INSERT INTO rel_rank_systems(system_id,scope_id,name,applies_to,created_utc_ms) VALUES(?,?,'S','character',1)",params![s.as_bytes(),f.scope.as_bytes()])?;
-tx.execute("INSERT INTO rel_ranks(system_id,rank_id,name,sort) VALUES(?,'a','A',1)",[s.as_bytes()])?;
-let insert=|sys:Uuid,r:Option<&str>,mode:&str,c:Option<Uuid>|tx.execute("INSERT INTO rel_rank_holdings VALUES(randomblob(16),?,?,?,NULL,?,'wiki_profile',?,?,NULL,NULL)",params![f.context.as_bytes(),sys.as_bytes(),r,f.wiki.0[0].as_bytes(),mode,c.map(|v|*v.as_bytes())]);
-let chapter=Some(f.chapters[4]);
-assert!(insert(s,Some("a"),"chapter",chapter).is_ok());
-assert!(insert(s,Some("a"),"unknown",None).is_ok());
-let checks=[insert(s,Some("a"),"chapter",chapter).is_err(),insert(s,Some("a"),"unknown",None).is_err(),insert(s,None,"chapter",Some(f.chapters[8])).is_ok(),matches!(insert(Uuid::new_v4(),None,"unknown",None),Err(rusqlite::Error::SqliteFailure(e,_)) if e.extended_code==rusqlite::ffi::SQLITE_CONSTRAINT_FOREIGNKEY),insert(s,Some("a"),"unknown",chapter).is_err()];
-assert_eq!(checks,[true;5]);Ok(())}).unwrap();
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            let s = Uuid::new_v4();
+            create_object(tx, s, "rel_rank_system", Some(f.scope), 1)?;
+            let sql =
+                "INSERT INTO rel_rank_systems(system_id,scope_id,name,applies_to,created_utc_ms)
+            VALUES(?,?,'S','character',1)";
+            tx.execute(sql, params![s.as_bytes(), f.scope.as_bytes()])?;
+            tx.execute(
+                "INSERT INTO rel_ranks(system_id,rank_id,name,sort) VALUES(?,'a','A',1)",
+                [s.as_bytes()],
+            )?;
+            let sql = "INSERT INTO rel_rank_holdings
+            VALUES(randomblob(16),?,?,?,NULL,?,'wiki_profile',?,?,NULL,NULL)";
+            let insert = |sys: Uuid, r: Option<&str>, mode: &str, c: Option<Uuid>| {
+                let owner = f.wiki.0[0].as_bytes();
+                let chapter = c.map(|v| *v.as_bytes());
+                tx.execute(
+                    sql,
+                    params![
+                        f.context.as_bytes(),
+                        sys.as_bytes(),
+                        r,
+                        owner,
+                        mode,
+                        chapter
+                    ],
+                )
+            };
+            let chapter = Some(f.chapters[4]);
+            assert!(insert(s, Some("a"), "chapter", chapter).is_ok());
+            assert!(insert(s, Some("a"), "unknown", None).is_ok());
+            assert!(insert(s, Some("a"), "chapter", chapter).is_err());
+            assert!(insert(s, Some("a"), "unknown", None).is_err());
+            insert(s, None, "chapter", Some(f.chapters[8]))?;
+            let error = insert(Uuid::new_v4(), None, "unknown", None).unwrap_err();
+            let expected = rusqlite::ffi::SQLITE_CONSTRAINT_FOREIGNKEY;
+            assert!(
+                matches!(error,rusqlite::Error::SqliteFailure(e,_) if e.extended_code==expected)
+            );
+            assert!(insert(s, Some("a"), "unknown", chapter).is_err());
+            Ok(())
+        })
+        .unwrap();
 }
 fn levels(ids: &[&str]) -> Vec<RankInput> {
     ids.iter()
@@ -215,6 +257,10 @@ fn exercise(case: u8) {
                     let retry = |rank| a.hold_rank(OpId(first), f.context, s, h, rank, c(2));
                     assert_eq!(retry(Some("a"))?, first);
                     conflict(retry(None).unwrap_err());
+                    conflict(
+                        a.hold_rank(OpId(first), f.context, s, f.wiki.0[4], Some("a"), c(2))
+                            .unwrap_err(),
+                    );
                     assert_eq!(a.rank_history(f.context, h)?.len(), 1);
                 }
                 15 => {
