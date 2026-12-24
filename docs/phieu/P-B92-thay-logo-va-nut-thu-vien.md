@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** thanh điều hướng, dải tiêu đề, màn mở lại, cửa sổ Sự cố, tệp icon của app; [P-T22](P-T22-duyet-no-hinh-lo-1.md): làm xong phiếu này thì hết dòng 1 và 5 của bảng «Chỗ lệch cần sửa» lô 1 (PR #633), và lô 2 mới duyệt được P-B40.
 - **Bản sửa của** Không có. Sửa phần hình đã gộp ở P-B03, P-B21, P-B23, [P-B40](P-B40-mau-thanh-theo-chu-de.md) theo quyết định A1.2 #113, #114 (chủ dự án chốt 23/12, canvas `1798042426-8033`, PR #708). Chủ dự án đồng ý mở phiếu 23/12 23:29. Sửa 24/12 (TL) theo mô phỏng #711, chủ dự án đồng ý 08:26: thứ tự cỡ trong `icon.ico`, bốn ca cũ phải sửa, chỗ kiểm dải tiêu đề, nguồn SVG theo cỡ.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #711 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #711 đã duyệt 24/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-B90](P-B90-chu-de-sang.md) (cùng sửa `tokens.css` và `rail-theme.spec.js`); **Mở khóa** —
 
 ## Mục lục đọc
