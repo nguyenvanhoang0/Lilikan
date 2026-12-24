@@ -146,7 +146,7 @@ fn applied_sequence(conn: &Connection) -> i64 {
 }
 
 fn assert_upgraded(conn: &Connection) {
-    assert_eq!(applied_sequence(conn), 3, "m03_rel/0003 was not committed");
+    assert_eq!(applied_sequence(conn), 4, "m03_rel/0004 was not committed");
     let version = rusqlite::version_number();
     assert!(
         version >= 3_035_000,
@@ -337,7 +337,8 @@ fn upgraded_workspace_refuses_m3_0001_opener_without_writing() {
             [
                 [Value::Integer(1)],
                 [Value::Integer(2)],
-                [Value::Integer(3)]
+                [Value::Integer(3)],
+                [Value::Integer(4)]
             ]
         );
         assert_eq!(related_data(&conn), migrated(before_upgrade));
@@ -479,7 +480,7 @@ fn preserves_calendar_rows_and_constraints() {
             .unwrap();
         *mode = Value::Text("world".into());
     }
-    drop(directory.open());
+    drop(open_with_workspace_migrations_through(directory.path(), "m03_rel", 3).unwrap());
     assert_eq!(snapshot(), expected);
     let conn = directory.snapshot();
     assert_eq!(
@@ -488,4 +489,69 @@ fn preserves_calendar_rows_and_constraints() {
     );
     assert_eq!(applied_sequence(&conn), 3);
     assert!(rows(&conn, "PRAGMA foreign_key_check").is_empty());
+}
+
+// Nghiệm thu P-M54 ca 11: giữ hàng world, khóa và chỉ mục khi mở từ 0003.
+#[test]
+fn upgrades_rank_holdings() {
+    let directory = TestWorkspace::new();
+    legacy_workspace(&directory, 1, true);
+    let vault = open_with_workspace_migrations_through(directory.path(), "m03_rel", 3).unwrap();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            let scope =
+                Uuid::from_bytes(tx.query_row("SELECT scope_id FROM rel_types", [], |r| r.get(0))?);
+            let system = Uuid::new_v4();
+            create_object(tx, system, "rel_rank_system", Some(scope), 1)?;
+            tx.execute(
+                "INSERT INTO rel_rank_systems(system_id,scope_id,name,applies_to,created_utc_ms)
+             VALUES(?,?,'S','character',1)",
+                params![system.as_bytes(), scope.as_bytes()],
+            )?;
+            tx.execute(
+                "INSERT INTO rel_ranks(system_id,rank_id,name,sort) VALUES(?,'a','A',1)",
+                [system.as_bytes()],
+            )?;
+            tx.execute(
+                "INSERT INTO rel_rank_holdings
+             SELECT randomblob(16),context_id,?,'a',NULL,holder_id,holder_kind,
+                    'world',NULL,NULL,12.25 FROM rel_goals",
+                [system.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    drop(vault);
+    let snapshot = || {
+        let db = directory.snapshot();
+        [
+            rows(&db, "SELECT * FROM rel_rank_holdings"),
+            rows(
+                &db,
+                "SELECT name,sql FROM sqlite_schema WHERE type='index' AND tbl_name='rel_rank_holdings'",
+            ),
+            rows(
+                &db,
+                "SELECT \"table\",\"from\",\"to\",on_update,on_delete FROM pragma_foreign_key_list('rel_rank_holdings')",
+            ),
+        ]
+    };
+    let before = snapshot();
+    assert_eq!(before[0].len(), 1);
+    let vault = directory.open();
+    let after = snapshot();
+    assert_eq!(before[0], after[0]);
+    for i in 1..=2 {
+        assert!(before[i].iter().all(|row| after[i].contains(row)));
+    }
+    vault
+        .write(DbFile::Workspace, |tx| {
+            assert_eq!(
+                tx.execute("UPDATE rel_rank_holdings SET rank_id=NULL", [])?,
+                1
+            );
+            assert!(rows(tx, "PRAGMA foreign_key_check").is_empty());
+            Ok(())
+        })
+        .unwrap();
 }
