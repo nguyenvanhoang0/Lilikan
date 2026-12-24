@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn Lưu trữ khi nối lệnh thật ([P-B80](P-B80-luu-tru-xoa-khoi-phuc.md)).
 - **Bản sửa của** Không có. Mô phỏng #740 của P-B80 (24/12) thấy khi đọc mã, TL đã đối chiếu; chủ dự án đồng ý mở phiếu 24/12 14:18.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp); **Mở khóa** phiếu nối màn Lưu trữ (dự kiến)
 
 ## Mục lục đọc
@@ -66,14 +66,14 @@ MHT-02, MHT-05, MHT-06. Ngoài miền: hoàn tác lượt khôi phục ghi trư�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Ghi vị trí cũ, hàm hoàn tác
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Ghi vị trí cũ, hàm hoàn tác
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Chín ca của Bảng ca đạt. Để thấy ca 1 đỏ trên mã cũ: hoàn tác bằng `archive_chapter`, Chương về ngoài Quyển.
-- [ ] Các ca của P-A60 vẫn đạt, không sửa kỳ vọng.
+- [x] Chín ca của Bảng ca đạt. Để thấy ca 1 đỏ trên mã cũ: hoàn tác bằng `archive_chapter`, Chương về ngoài Quyển.
+- [x] Các ca của P-A60 vẫn đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -81,3 +81,10 @@ MHT-02, MHT-05, MHT-06. Ngoài miền: hoàn tác lượt khôi phục ghi trư�
 Lệnh Tauri và giao diện Lưu trữ; hoàn tác khôi phục Quyển (đã có cách làm là lưu trữ lại cả Quyển).
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 7/7 mục phiếu**, Rust 1/1. Đọc thêm thân P-A63 và mô phỏng #757 để đối chiếu ca kề, mẫu PR để bàn giao, các dòng danh mục và DDL N1/N2 cùng schema cau_truc để kiểm mã, khóa và JSON. Tra narrative.rs, tests/narrative.rs, tests.rs để dùng lại luồng ghi và bộ thử, volume.rs để xác định lúc mất Quyển, structure.rs để kiểm biên nhận, archive.rs và core_events.rs để phân biệt các lượt khi sự kiện đã dọn.
+- **Đã xong** · Khôi phục ghi vị trí, trạng thái Quyển và số lượt Lưu trữ trong before, giữ nguyên after. Hoàn tác kiểm đúng lượt, vị trí, vòng đời và nhánh, nối Quyển còn tồn tại, Lưu trữ riêng và báo trong một giao dịch. Gửi lại đối chiếu cả lượt đích.
+- **Kiểm** · Mã cũ đỏ ca 1, 2, 4–8 và hai ca đổi Quyển giữ khóa, lượt cũ trùng giờ. Ca 3, 9 và mất Quyển hồi quy xanh. Sau sửa 12/12 và P-A60 đạt. Kiểm nhanh hết 900 giây ở cargo test. Chạy đầy đủ riêng đạt 2.106 ca, 4 bỏ qua. fmt, Clippy, SQLite, hợp đồng, mọi check_*.py, app check/lint/format:check đạt. Dùng môi trường Lilikan có sẵn vì setup thiếu sudo.
+- **Còn mở** · Theo dõi CI tại PR #760, đặc biệt Tauri Windows B17/B33.
+- **Tiêu hao** · 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** · Khi bỏ nhóm xóa Quyển mà khóa giữ nguyên và Chương đang ngoài Quyển, áp bất biến 3 cho cả hai giá trị cờ có đúng không? Khi dời đi rồi trở về đúng khóa và Quyển, hiện cho hoàn tác nếu chưa qua lượt Lưu trữ khác, theo phép so trạng thái của bất biến 2.
