@@ -102,8 +102,8 @@ Ghi ý nhanh, Duyệt nhanh, bảng Ý tưởng cạnh bản văn ([P-B69](P-B69
 
 - **Đã đọc:** 11/11, cộng HTML, CSS và script của A26 (canvas `1798042426-8033`), hàm `name_key` ở `tags.rs`, báo cáo mô phỏng #734 (thân PR), và ba màn mẫu làm khuôn (`idea-capture`, `wiki-browse`, `shell/demo`).
 - **Đã xong:** `#/p/ideas` với chín tình huống ở `?state=`. Ảnh ở `app/screenshots/P-B68/`; nợ hình ở `docs/phat-trien/no-hinh/P-B68.md`.
-- **Kiểm:** `app/tests/ideas.spec.js` 21 ca. Màn là mới nên cả tệp đỏ trên mã cũ; ba quy tắc dễ sai được thử thêm bằng cách phá mã: bỏ chặn khi đã gắn lại, Hoàn tác về «Tham khảo», gắn trùng thêm hàng. Mỗi lần đúng một ca đỏ.
-- **Bộ kiểm trên máy đám mây:** ba ca `rebuild_faults` của lõi đỏ vì phiên chạy bằng root nên không bị từ chối ghi; tám ca `scrollbar.spec.js` không mở được Chromium đúng bản. PR không chạm Rust hay thanh cuộn; CI giao diện xanh ở Linux và Windows.
+- **Kiểm:** `app/tests/ideas.spec.js` 25 ca. Màn là mới nên cả tệp đỏ trên mã cũ; ba quy tắc dễ sai được thử thêm bằng cách phá mã: bỏ chặn khi đã gắn lại, Hoàn tác về «Tham khảo», gắn trùng thêm hàng. Mỗi lần đúng một ca đỏ. Bốn ca «keyboard undo…» thêm ở vòng 1: ba ca (gỡ nơi dùng, «Bỏ qua», «Để sau») đỏ trên `e5c6004`, ca gắn nơi dùng là hồi quy, xanh trên mã cũ.
+- **Bộ kiểm trên máy đám mây:** ba ca `rebuild_faults` của lõi đỏ vì phiên chạy bằng root nên không bị từ chối ghi, chạy bằng tài khoản thường thì xanh. Playwright đủ 972 ca xanh ở vòng 1 (Chromium 1243, không phải bản 1255 của gói). PR không chạm Rust.
 - **Điểm nối cho phiếu sau:** `IdeasPage.svelte` nhận mọi dữ liệu và lệnh qua props (`actions.ts`), chỉ thay `sample.ts` và `IdeasSample.svelte`. `ontriage`, `oncapture` để trống nên chưa có nút «Duyệt nhanh», «Ghi ý». `onbody` gọi ở mỗi lần gõ, trừ lúc bộ gõ đang ghép; bên nối lệnh tự gộp nhịp lưu. Màn không import `idea-capture`, vì màn không được import màn khác, nên hai bên có kiểu `Idea` riêng.
 - **Bản mẫu:** «Mở nơi dùng» chỉ hiện thông báo; «Tạo hồ sơ…» mở `#/p/wiki-new` nhưng chưa điền tên.
 - **Còn mở:** Người kiểm xem hình trên Windows; nối lệnh thật (P-B46, dự kiến).
@@ -126,6 +126,9 @@ Ghi ý nhanh, Duyệt nhanh, bảng Ý tưởng cạnh bản văn ([P-B69](P-B69
 | ⋯ của nơi dùng khi chỉ đọc | Mờ cả nút | Mở được, chỉ «Gỡ» mờ | Vẫn phải mở được nơi dùng |
 | Ô tìm, bộ lọc | Nhãn ẩn, 36 px, không có tên bộ lọc | Nhãn hiện, 32 px, «Nhãn: giá trị» | `TextField`, `Dropdown` chung |
 | Phân trang | «Trang 1 / 5» | Nút số trang | `Pagination` chung |
+| Ô tìm | Có biểu tượng kính lúp | Không có | `TextField` chung không có chỗ cho biểu tượng |
+| «×», hai nút «⋯», «Bỏ qua», «Để sau» | `.btn.ghost`, không viền, không nền | Có viền và nền | `Button`, `MenuButton` chung không có dạng này |
+| Nền cột chi tiết | `--bg2` | `--color-bg`, như nền trang | Chưa có token tương ứng `--bg2` |
 | Trang và thanh trạng thái quanh màn | Có | Không vẽ | Thuộc vỏ, ngoài phiếu |
 
 **Câu hỏi cho TL**

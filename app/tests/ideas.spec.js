@@ -336,8 +336,63 @@ test("suggests a Wiki name without writing when the idea is read", async ({
   await expect(hint).toHaveCount(0);
   await button(toast(page), "Hoàn tác").click();
   await expect(hint).toBeVisible();
-  await button(detail(page), "Tạo hồ sơ ‘Bà Năm’…").click();
+  const create = button(detail(page), "Tạo hồ sơ ‘Bà Năm’…");
+  const plus = await create.locator("svg").boundingBox();
+  expect([plus.width, plus.height]).toEqual([16, 16]);
+  await create.click();
   await expect(page).toHaveURL(/#\/p\/wiki-new/);
+});
+
+// Hoàn tác bằng bàn phím: nút trong thông báo mất cùng thông báo, focus phải ở lại cột chi tiết.
+async function undoByKeyboard(page) {
+  await expect(toast(page)).toBeVisible();
+  await button(toast(page), "Hoàn tác").focus();
+  await page.keyboard.press("Enter");
+  await expect(toast(page)).toHaveCount(0);
+}
+
+test("keyboard undo of a detach returns focus to the uses heading", async ({
+  page,
+}) => {
+  await open(page);
+  await openIdea(page, LAMP);
+  await button(use(page, SCENE), `Lệnh cho nơi dùng ${SCENE}`).focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("menuitem", { name: "Gỡ nơi dùng này" }).focus();
+  await page.keyboard.press("Enter");
+  await undoByKeyboard(page);
+  await expect(use(page, SCENE)).toHaveCount(1);
+  await expect(
+    detail(page).getByRole("heading", { name: /^Nơi dùng/ }),
+  ).toBeFocused();
+});
+
+for (const name of ["Bỏ qua", "Để sau"])
+  test(`keyboard undo of «${name}» returns focus to the title`, async ({
+    page,
+  }) => {
+    await open(page);
+    await openIdea(page, LAST_FERRY);
+    await button(detail(page), name).focus();
+    await page.keyboard.press("Enter");
+    await undoByKeyboard(page);
+    await expect(
+      detail(page).getByText("«Bà Năm» chưa có hồ sơ."),
+    ).toBeVisible();
+    await expect(
+      detail(page).getByRole("heading", { name: LAST_FERRY }),
+    ).toBeFocused();
+  });
+
+test("keyboard undo of an attach returns focus to the attach button", async ({
+  page,
+}) => {
+  await open(page);
+  await openIdea(page, LAMP);
+  await attach(page, CHAPTER);
+  await undoByKeyboard(page);
+  await expect(use(page, CHAPTER)).toHaveCount(0);
+  await expect(button(detail(page), "Gắn nơi dùng…")).toBeFocused();
 });
 
 test("shows archived ideas only under their own choice, read only", async ({

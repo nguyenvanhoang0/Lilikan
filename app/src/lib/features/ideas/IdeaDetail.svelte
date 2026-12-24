@@ -78,7 +78,8 @@
   // Cột đứng sau cả danh sách trong thứ tự Tab nên phải nhận focus khi mở.
   onMount(() => heading?.focus());
 
-  // Nút vừa bấm mất theo hàng của nó: đưa focus về tiêu đề nhóm.
+  // Nút vừa bấm mất theo hàng của nó: đưa focus về tiêu đề nhóm. `Toast` nhớ phần tử đang có focus lúc hiện để
+  // trả focus sau Hoàn tác, nên chờ hàm này xong rồi mới gọi `showToast`.
   async function focusAfter(target: HTMLElement | undefined): Promise<void> {
     await tick();
     target?.focus();
@@ -121,9 +122,9 @@
     });
   }
 
-  function detach(use: IdeaUse): void {
+  async function detach(use: IdeaUse): Promise<void> {
     ondetach(idea.id, use.use_id);
-    void focusAfter(usesHeading);
+    await focusAfter(usesHeading);
     showToast({
       message: t("ideas.detail.detached", { target: use.target_label }),
       onundo: () => {
@@ -133,19 +134,19 @@
     });
   }
 
-  function ignoreName(name: string): void {
+  async function ignoreName(name: string): Promise<void> {
     const ideaId = idea.id;
     onignorename(ideaId);
-    void focusAfter(heading);
+    await focusAfter(heading);
     showToast({
       message: t("ideas.suggest.ignored", { name }),
       onundo: () => onrestorename(ideaId),
     });
   }
 
-  function postponeName(name: string): void {
+  async function postponeName(name: string): Promise<void> {
     postponed = true;
-    void focusAfter(heading);
+    await focusAfter(heading);
     showToast({
       message: t("ideas.suggest.postponed", { name }),
       onundo: () => (postponed = false),
@@ -184,6 +185,7 @@
     <div class="suggest">
       <span>{t("ideas.suggest.text", { name: suggested })}</span>
       <Button
+        icon={plus}
         label={t("ideas.suggest.create", { name: suggested })}
         disabled={!writable}
         onclick={() => oncreateprofile(suggested)}
@@ -316,6 +318,10 @@
 </aside>
 
 {#snippet cross()}×{/snippet}
+
+{#snippet plus()}
+  <svg class="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+{/snippet}
 
 <AttachDialog
   bind:open={attaching}
@@ -519,14 +525,22 @@
     cursor: pointer;
   }
 
-  .dots {
+  .dots,
+  .plus {
     display: block;
     inline-size: var(--space-4);
     block-size: var(--space-4);
     fill: none;
     stroke: currentColor;
-    stroke-width: 2.4;
     stroke-linecap: round;
+  }
+
+  .dots {
+    stroke-width: 2.4;
+  }
+
+  .plus {
+    stroke-width: 1.7;
   }
 
   .foot {
