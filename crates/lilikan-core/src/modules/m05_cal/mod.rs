@@ -1,4 +1,255 @@
 //! M5 · Lịch và thời gian thế giới.
 //!
 //! Chủ của các bảng ghi ở `docs/phat-trien/sqlite/so_chu_so_huu.toml`. Đặc tả: `docs/quy-trinh/chi-duong.md`.
-//! Chưa có mã: phiếu việc đầu tiên của phần này ở `docs/phieu/`.
+use crate::common::{UtcMs, error::AppError};
+use crate::common::{error::FieldError, id::StoryId};
+use crate::foundation::{
+    n1_vault::{
+        core_events::{NewCoreEvent, append_core_event},
+        object_registry::create_object,
+    },
+    n6_framework::configuration::{ScopeTarget, read_scope_features},
+};
+use rusqlite::OptionalExtension;
+use rusqlite::{Connection, Transaction, params};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use std::collections::BTreeMap;
+use uuid::Uuid;
+type Result<T> = std::result::Result<T, AppError>;
+/// Giá trị của từng bậc trên chuỗi chính và giờ nhập được.
+pub type Position = BTreeMap<String, i64>;
+/// Một thay đổi Cơ bản. Chỉ số ô dồn tính từ 0.
+pub enum BasicEdit<'a> {
+    Rename(&'a str),
+    RenameLevel(&'a str, &'a str),
+    SetEvenN(&'a str, f64),
+    SetTable(&'a str, Vec<Value>, Option<usize>),
+    SetLeap(&'a str, Leap),
+    SetAnchor(f64),
+}
+/// Ba lựa chọn nhuận của chế độ Cơ bản.
+pub enum Leap {
+    None,
+    Four,
+    Gregorian,
+}
+#[derive(Deserialize, Serialize, PartialEq)]
+#[serde(untagged)]
+enum Spec {
+    One {
+        unit: String,
+    },
+    Even {
+        from: String,
+        n: f64,
+        leap: Vec<[i64; 3]>,
+        phase: i64,
+    },
+    Table {
+        from: String,
+        within: String,
+        lengths: Vec<Value>,
+        remainder: Option<usize>,
+    },
+    Sub {
+        divide: i64,
+        input: bool,
+    },
+}
+#[derive(Deserialize, PartialEq)]
+struct Level {
+    name: String,
+    parent: Option<String>,
+    count: i64,
+    astro: Option<f64>,
+    sort: i64,
+    spec: Spec,
+}
+#[derive(Deserialize, PartialEq)]
+struct Naming {
+    id: String,
+    name: String,
+    level: String,
+    list1: Value,
+    list2: Option<Value>,
+    scope: String,
+    leap_after: Option<i64>,
+}
+#[derive(Deserialize, PartialEq)]
+struct Template {
+    rate: f64,
+    levels: BTreeMap<String, Level>,
+    names: Vec<Naming>,
+    display: Value,
+}
+/// Ảnh chụp lịch đã đọc để quy đổi nhiều lần mà không truy vấn lại kho.
+pub struct Calendar {
+    scope: Uuid,
+    code: String,
+    name: String,
+    anchor: f64,
+    data: Template,
+}
+fn invalid(field: &str, reason: &str) -> AppError {
+    let mut e = AppError::new("input.invalid");
+    e.fields = Some(vec![FieldError {
+        field: field.into(),
+        reason_key: reason.into(),
+    }]);
+    e
+}
+fn range() -> AppError {
+    invalid("position", "out_of_range")
+}
+fn decode<T: serde::de::DeserializeOwned>(s: String) -> Result<T> {
+    serde_json::from_str(&s).map_err(|e| AppError::new("internal.bug").with_detail(e.to_string()))
+}
+fn template(code: &str) -> Result<Template> {
+    decode::<BTreeMap<String, Template>>(include_str!("templates.json").into())?
+        .remove(code)
+        .ok_or_else(|| invalid("template_code", "unknown_template"))
+}
+fn require(t: &Connection, s: Uuid) -> Result<()> {
+    let kind: String = t
+        .query_row(
+            "SELECT scope_kind FROM scopes WHERE scope_id=?1",
+            [s.as_bytes()],
+            |r| r.get(0),
+        )
+        .optional()?
+        .ok_or_else(|| AppError::new("notfound.object"))?;
+    if kind != "story" {
+        return Err(invalid("scope_id", "scope_not_story"));
+    }
+    if !read_scope_features(t, ScopeTarget::Story(StoryId(s)))?
+        .get("tl.cal")
+        .is_some_and(|f| f.value)
+    {
+        return Err(AppError::new("module.off").with_detail("tl.cal"));
+    }
+    Ok(())
+}
+fn event(t: &Transaction, s: Uuid, id: Uuid, now: UtcMs) -> Result<()> {
+    append_core_event(
+        t,
+        &NewCoreEvent {
+            event_kind: "cal.calendar_changed",
+            scope_id: Some(s),
+            context_id: None,
+            object_id: Some(id),
+            object_kind: Some("cal_calendar"),
+            payload: Some(&json!({"calendar_id":id})),
+        },
+        now,
+    )?;
+    Ok(())
+}
+fn spec_json(spec: &Spec) -> Result<String> {
+    serde_json::to_string(spec)
+        .map_err(|e| AppError::new("internal.bug").with_detail(e.to_string()))
+}
+fn insert_parts(t: &Transaction, id: Uuid, data: &Template) -> Result<()> {
+    // Khóa ngoại tự tham chiếu đòi hỏi ghi bậc cha trước.
+    let mut levels: Vec<_> = data.levels.iter().collect();
+    levels.sort_by_key(|(_, l)| std::cmp::Reverse(l.sort));
+    for (key, l) in levels {
+        let kind = match l.spec {
+            Spec::One { .. } => "one",
+            Spec::Even { .. } => "even",
+            Spec::Table { .. } => "table",
+            Spec::Sub { .. } => "sub",
+        };
+        t.execute("INSERT INTO cal_levels(calendar_id,level_id,name,level_kind,spec,parent_level_id,count_from,astro_length,sort) VALUES(?,?,?,?,?,?,?,?,?)",params![id.as_bytes(),key,l.name,kind,spec_json(&l.spec)?,l.parent,l.count,l.astro,l.sort])?;
+    }
+    for g in &data.names {
+        t.execute("INSERT INTO cal_namings(calendar_id,naming_id,name,level_id,naming_kind,list1,list2,count_scope,leap_after) VALUES(?,?,?,?,?,?,?,?,?)",params![id.as_bytes(),g.id,g.name,g.level,if g.list2.is_some(){"combo"}else{"list"},g.list1.to_string(),g.list2.as_ref().map(Value::to_string),g.scope,g.leap_after])?;
+    }
+    Ok(())
+}
+/// Tạo trọn lịch và dòng chính trong giao dịch của bên gọi. Trả lỗi phạm vi, tính năng hoặc mẫu sai.
+pub fn create_calendar(
+    t: &Transaction,
+    s: Uuid,
+    code: &str,
+    name: &str,
+    anchor: f64,
+    now: UtcMs,
+) -> Result<Uuid> {
+    require(t, s)?;
+    let data = template(code)?;
+    validate(&data, anchor)?;
+    let context: [u8; 16] = t.query_row(
+        "SELECT context_id FROM contexts WHERE scope_id=? AND context_kind='main'",
+        [s.as_bytes()],
+        |r| r.get(0),
+    )?;
+    let id = Uuid::new_v4();
+    create_object(t, id, "cal_calendar", Some(s), now)?;
+    t.execute("INSERT INTO cal_calendars(calendar_id,scope_id,name,template_code,world_min_per_unit,anchor,display,created_utc_ms) VALUES(?,?,?,?,?,?,?,?)",params![id.as_bytes(),s.as_bytes(),name,code,data.rate,json!({"t":anchor}).to_string(),data.display.to_string(),now])?;
+    insert_parts(t, id, &data)?;
+    t.execute(
+        "INSERT INTO cal_regions(calendar_id,region_no,region_label,start_mark) VALUES(?,0,'*',?)",
+        params![id.as_bytes(), json!(["w", anchor]).to_string()],
+    )?;
+    t.execute("INSERT INTO cal_world_lines(context_id,line_id,line_kind) SELECT ?1,?2,'main' WHERE NOT EXISTS(SELECT 1 FROM cal_world_lines WHERE context_id=?1 AND line_kind='main')",params![context,Uuid::new_v4().as_bytes()])?;
+    event(t, s, id, now)?;
+    Ok(id)
+}
+/// Đọc lịch Cơ bản, báo notfound.object khi thiếu lịch và module.off khi tắt.
+pub fn load_calendar(t: &Connection, id: Uuid) -> Result<Calendar> {
+    let (s,code,name,anchor,rate,display)=t.query_row("SELECT scope_id,template_code,name,json_extract(anchor,'$.t'),world_min_per_unit,display FROM cal_calendars WHERE calendar_id=?",[id.as_bytes()],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?,r.get(5)?))).optional()?.ok_or_else(||AppError::new("notfound.object"))?;
+    let scope = Uuid::from_bytes(s);
+    require(t, scope)?;
+    let mut levels = BTreeMap::new();
+    let mut q=t.prepare("SELECT level_id,name,parent_level_id,count_from,astro_length,sort,spec FROM cal_levels WHERE calendar_id=?")?;
+    let mut it = q.query([id.as_bytes()])?;
+    while let Some(r) = it.next()? {
+        levels.insert(
+            r.get(0)?,
+            Level {
+                name: r.get(1)?,
+                parent: r.get(2)?,
+                count: r.get(3)?,
+                astro: r.get(4)?,
+                sort: r.get(5)?,
+                spec: decode(r.get(6)?)?,
+            },
+        );
+    }
+    let mut names = vec![];
+    let mut q=t.prepare("SELECT naming_id,coalesce(name,''),level_id,list1,list2,count_scope,leap_after FROM cal_namings WHERE calendar_id=? ORDER BY naming_id")?;
+    let mut it = q.query([id.as_bytes()])?;
+    while let Some(r) = it.next()? {
+        names.push(Naming {
+            id: r.get(0)?,
+            name: r.get(1)?,
+            level: r.get(2)?,
+            list1: decode(r.get(3)?)?,
+            list2: r.get::<_, Option<String>>(4)?.map(decode).transpose()?,
+            scope: r.get(5)?,
+            leap_after: r.get(6)?,
+        });
+    }
+    let data = Template {
+        levels,
+        rate,
+        names,
+        display: decode(display)?,
+    };
+    validate(&data, anchor)?;
+    Ok(Calendar {
+        scope,
+        code,
+        name,
+        anchor,
+        data,
+    })
+}
+mod conversion;
+pub use conversion::{from_world_min, to_world_min};
+mod edit;
+use edit::validate;
+pub use edit::{edit_basic, rebuild_from_template};
+#[cfg(test)]
+mod tests;

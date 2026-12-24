@@ -107,15 +107,15 @@ Migration `m05_cal/0002` chạy trên kho có hoặc không có hàng `m05_cal`;
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch: nói lại Bất biến 2–5 bằng ví dụ số của mình, danh sách ca đỏ ứng với Bảng ca)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Migration `0002`, mô hình và bốn mẫu
-- [ ] Quy đổi hai chiều, sửa Cơ bản, dòng chính
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch: nói lại Bất biến 2–5 bằng ví dụ số của mình, danh sách ca đỏ ứng với Bảng ca)
+- [x] Ca đỏ theo Bảng ca
+- [x] Migration `0002`, mô hình và bốn mẫu
+- [x] Quy đổi hai chiều, sửa Cơ bản, dòng chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười tám ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [x] Mười tám ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
