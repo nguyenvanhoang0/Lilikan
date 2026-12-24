@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Gom hai câu hỏi ở Bàn giao của [P-B73](P-B73-trang-tien-do-va-ghi-lan-dang.md) và câu 1, 3 của P-B83. Chủ dự án đồng ý 24/12 13:50. TL đã chạy lại hai lỗi đầu trên `main` `24d3af7` và thử hướng sửa ở Hợp đồng.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — (#679 cũng sửa `Dialog.svelte`, bên gộp sau lấy `main`); **Mở khóa** —
+- **Cần có trước** — (#679 đã gộp 24/12, `Dialog` có thêm cỡ `wide`); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `app/src/lib/ui/overlay/MenuList.svelte` | dòng 24–90 | 24–90 | 241 |
 | 2 | `app/src/lib/ui/overlay/keyboard.ts` | dòng 24–59 | 24–59 | 244 |
-| 3 | `app/src/lib/ui/overlay/Dialog.svelte` | dòng 36–73 | 36–73 | 144 |
+| 3 | `app/src/lib/ui/overlay/Dialog.svelte` | dòng 37–74 | 37–74 | 144 |
 | 4 | `app/tests/overlay.spec.js` | dòng 166–232 | 166–232 | 263 |
 | 5 | `app/tests/overlay.spec.js` | dòng 376–403 | 376–403 | 135 |
 | 6 | `app/src/lib/shell/registry.ts` | dòng 16–28 | 16–28 | 74 |
