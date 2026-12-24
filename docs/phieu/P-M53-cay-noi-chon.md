@@ -75,7 +75,7 @@ MHT-02, MHT-05. Tới 2.000 nơi. Ngoài miền: cai quản lan xuống, đườ
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca
 - [ ] Ba hàm đọc, Bàn giao
 
 ## Nghiệm thu
