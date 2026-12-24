@@ -418,10 +418,7 @@ test("B58-6 untyped blobs of the four formats decode", async ({ page }) => {
     "motion.gif",
   ]) {
     const bytes = await readFile(
-      new URL(
-        `../../crates/lilikan-core/src/foundation/n2_library/tests/images/${file}`,
-        import.meta.url,
-      ),
+      new URL(`./fixtures/p-b58/${file}`, import.meta.url),
     );
     const width = await page.evaluate(async (data) => {
       const url = URL.createObjectURL(new Blob([new Uint8Array(data)]));

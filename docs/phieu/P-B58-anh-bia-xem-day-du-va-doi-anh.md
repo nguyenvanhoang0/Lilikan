@@ -36,7 +36,7 @@ Trang Truyện đã có bìa: bấm bìa thì ảnh mở lớn, thấy trọn �
 
 ## Phạm vi sửa
 
-`src-tauri/src/` (ba lệnh `lib_image_*`, hộp chọn tệp ảnh của hệ điều hành, đăng ký lệnh), `crates/lilikan-core/src/foundation/n2_library/images.rs` **chỉ để** bỏ phần xuất TS của `LibImageImportReq`, `LibImageImportRes` (adapter khai kiểu IPC cùng tên, không có đường dẫn; tiền lệ `VaultOpenReq` ở `n1_vault/opening.rs`; ngoài làn B, ghi lý do trong PR), `app/src/lib/features/library/`, `app/src/lib/ui/` (khung xem ảnh kèm catalog), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, kiểu sinh lại, `app/tests/`. Phiếu làm cả màn lẫn nối lệnh vì chỉ thêm vào màn đã chạy lệnh thật (ngoại lệ có tên của quy tắc «phiếu UI/UX chỉ làm phần hình», TL 22/12). Khung tạm: tài khoản nào cũng nhận, dựng từ bản sao thiết kế, phần hình vào nợ hình.
+`src-tauri/src/` (ba lệnh `lib_image_*`, hộp chọn tệp ảnh của hệ điều hành, đăng ký lệnh), `crates/lilikan-core/src/foundation/n2_library/images.rs` **chỉ để** bỏ phần xuất TS của `LibImageImportReq`, `LibImageImportRes` (adapter khai kiểu IPC cùng tên, không có đường dẫn; tiền lệ `VaultOpenReq` ở `n1_vault/opening.rs`; ngoài làn B, ghi lý do trong PR), `app/src/lib/features/library/`, `app/src/lib/ui/` (khung xem ảnh kèm catalog), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, kiểu sinh lại, `app/tests/`, `docs/phat-trien/no-hinh/P-B58.md` (Quyết định TL 24/12 trên #763, thay cho dòng ở sổ nợ hình cũ). Phiếu làm cả màn lẫn nối lệnh vì chỉ thêm vào màn đã chạy lệnh thật (ngoại lệ có tên của quy tắc «phiếu UI/UX chỉ làm phần hình», TL 22/12). Khung tạm: tài khoản nào cũng nhận, dựng từ bản sao thiết kế, phần hình vào nợ hình.
 
 ## Hợp đồng
 
@@ -98,7 +98,8 @@ Kéo thả, dán ảnh, chỉnh điểm giữ khi cắt (chưa có cột lưu); 
   - Bản mẫu: `?images=<số>`, `?image-picker=cancel`.
 - **Ngoài làn B:** `images.rs` của lõi, đúng phần phiếu cho phép (bỏ xuất TS hai kiểu).
 - **Bộ nhớ, lưới 24 ảnh 6000 × 6000** (tổng RSS tiến trình vẽ và GPU, Chromium trên Linux, một lần đo): 477 MiB trước khi mở, 936 MiB khi mở, cao nhất 1.028 MiB sau khi cuộn hết. Mỗi lúc chỉ giữ 8 ảnh. 3 giây sau khi đóng hộp vẫn 1.028 MiB dù mọi URL đã thu hồi; chưa đo lâu hơn và chưa đo trên WebView2. Ảnh mẫu là BMP hai màu nên chưa gồm chi phí giải mã PNG, JPG thật.
-- **Còn mở:** phần hình ở nợ hình; hộp chọn tệp thật của Windows chưa chạy thử.
+- **Sửa sau xin duyệt (24/12):** nợ hình chuyển sang tệp riêng theo Quyết định TL; ảnh mẫu của `cover.spec.js` chép vào `app/tests/fixtures/p-b58/` vì bộ thử của app không được đọc `crates/` (CI đỏ ở `test_app_does_not_read_rust_sources`). Mã sản phẩm không đổi.
+- **Còn mở:** phần hình ở [nợ hình](../phat-trien/no-hinh/P-B58.md); hộp chọn tệp thật của Windows chưa chạy thử.
 - **Tiêu hao:** 2 phiên; không đo được % hạn mức.
 
 **Câu hỏi cho chủ dự án:** Phiếu yêu cầu giới hạn số lượt đọc ảnh cùng lúc nhưng danh mục tham số chưa có số này. Đang đọc lần lượt từng ảnh, là mức hẹp nhất. Có cần thêm tham số để đọc nhiều ảnh cùng lúc không?
