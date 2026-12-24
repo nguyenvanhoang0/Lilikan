@@ -9,18 +9,18 @@
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M58`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M58`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 80–141 | 80–141 | 210 |
-| 2 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 142–216 | 142–216 | 193 |
-| 3 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 218–258 | 218–258 | 152 |
-| 4 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 1–43 | 1–43 | 143 |
+| 1 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 82–154 | 82–154 | 244 |
+| 2 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 155–243 | 155–243 | 230 |
+| 3 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 245–286 | 245–286 | 156 |
+| 4 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 1–55 | 1–55 | 175 |
 | 5 | `docs/phieu/P-M47-trang-thai-theo-moc.md` | Bất biến | 28–43 | 864 |
 | 6 | `docs/phat-trien/hop-dong/doc/moc.v1.toml` | dòng 19–38 | 19–38 | 350 |
 | 7 | `docs/phat-trien/hop-dong/kiem_hop_dong.py` | dòng 349–374 | 349–374 | 193 |
-| 8 | `crates/lilikan-core/src/modules/m07_facts/tests/states.rs` | dòng 112–269 | 112–269 | 417 |
+| 8 | `crates/lilikan-core/src/modules/m07_facts/tests/states.rs` | dòng 129–286 | 129–286 | 419 |
 
 ## Mục tiêu
 
@@ -64,12 +64,12 @@ MHT-01, MHT-02, MHT-05. Hồ sơ tới 500 bản ghi, Truyện 3.000 đơn vị 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca
 - [ ] Hàm đọc, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười hai ca của Bảng ca đạt.
+- [x] Mười hai ca của Bảng ca đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
