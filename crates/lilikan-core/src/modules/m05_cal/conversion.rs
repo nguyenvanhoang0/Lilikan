@@ -4,6 +4,10 @@ use edit::{SCALE, units};
 const LIMIT: i128 = 1_000_000_000_000;
 const EPS: f64 = 1. / 60_000.;
 impl Calendar {
+    fn boundary(&self, x: f64) -> f64 {
+        self.anchor + x * self.data.rate
+    }
+
     fn level(&self, id: &str) -> Result<&Level> {
         self.data.levels.get(id).ok_or_else(range)
     }
@@ -40,7 +44,7 @@ impl Calendar {
         let y = i128::from(l.count);
         for &[m, r, c] in leap {
             let count = |v: i128| (v - 1 - i128::from(r)).div_euclid(i128::from(m)) + 1;
-            a += i128::from(c) * (count(y + k) - count(y));
+            a += i128::from(c) * (count(y.checked_add(k).ok_or_else(range)?) - count(y));
         }
         Ok(a)
     }
@@ -107,7 +111,7 @@ impl Calendar {
                         local -= size;
                         slot += 1;
                     }
-                    p.insert(next.into(), slot + self.level(next)?.count);
+                    p.insert(next.into(), slot + i128::from(self.level(next)?.count));
                     x = parent;
                     i += 1;
                 } else {
@@ -116,10 +120,7 @@ impl Calendar {
                     x = k;
                 }
             }
-            p.insert(
-                key.into(),
-                i64::try_from(local + i128::from(self.level(key)?.count)).map_err(|_| range())?,
-            );
+            p.insert(key.into(), local + i128::from(self.level(key)?.count));
             i += 1;
         }
         Ok(p)
@@ -131,11 +132,17 @@ pub fn to_world_min(c: &Calendar, p: &Position) -> Result<f64> {
     let mut x = 0_i128;
     while let Some(key) = chain.pop() {
         let level = c.level(key)?;
-        let v = i128::from(*p.get(key).unwrap_or(&level.count)) - i128::from(level.count);
+        let base = i128::from(level.count);
+        let v = p
+            .get(key)
+            .copied()
+            .unwrap_or(base)
+            .checked_sub(base)
+            .ok_or_else(range)?;
         x = x.checked_add(v).ok_or_else(range)?;
         if let Some(&next) = chain.last() {
             if matches!(c.level(next)?.spec, Spec::Table { .. }) {
-                let base = c.level(next)?.count;
+                let base = i128::from(c.level(next)?.count);
                 let slot = usize::try_from(
                     p.get(next)
                         .copied()
@@ -166,8 +173,10 @@ pub fn to_world_min(c: &Calendar, p: &Position) -> Result<f64> {
             input: true,
         } = c.level(key)?.spec
         {
-            let h = v.checked_sub(c.level(key)?.count).ok_or_else(range)?;
-            if !(0..divide).contains(&h) || x == LIMIT && h != 0 {
+            let h = v
+                .checked_sub(i128::from(c.level(key)?.count))
+                .ok_or_else(range)?;
+            if !(0..i128::from(divide)).contains(&h) || x == LIMIT && h != 0 {
                 return Err(range());
             }
             fraction = h as f64 / divide as f64;
@@ -175,22 +184,31 @@ pub fn to_world_min(c: &Calendar, p: &Position) -> Result<f64> {
             return Err(range());
         }
     }
-    Ok(c.anchor + x as f64 * c.data.rate + fraction * c.data.rate)
+    Ok(c.boundary(x as f64) + fraction * c.data.rate)
 }
 /// Quy ngược với ngưỡng một mili giây. Phút ngoài miền trả input.invalid.
 pub fn from_world_min(c: &Calendar, w: f64) -> Result<Position> {
     let rate = c.data.rate;
-    if !w.is_finite() || w < c.anchor - LIMIT as f64 * rate || w > c.anchor + LIMIT as f64 * rate {
+    if !w.is_finite() || w < c.boundary(-(LIMIT as f64)) || w > c.boundary(LIMIT as f64) {
         return Err(range());
     }
     let elapsed = w - c.anchor;
-    let x = ((elapsed + EPS) / rate).floor();
+    // Trừ neo có thể mất hơn 1 ms ở xa gốc. Kiểm lại hai đầu của
+    // khoảng ước lượng theo đúng phép tính chiều xuôi, không nới ngưỡng.
+    let estimate = (elapsed / rate).floor();
+    let x = if c.boundary(estimate + 1.) - w <= EPS {
+        estimate + 1.
+    } else if c.boundary(estimate) - w > EPS {
+        estimate - 1.
+    } else {
+        estimate
+    };
     let mut p = c.split(x as i128)?;
     for (id, l) in &c.data.levels {
         if let Spec::Sub { divide, .. } = l.spec {
             let r = elapsed - x * rate;
             let h = ((r + EPS) * divide as f64 / rate).floor() as i64;
-            p.insert(id.clone(), l.count + h.clamp(0, divide - 1));
+            p.insert(id.clone(), i128::from(l.count + h.clamp(0, divide - 1)));
         }
     }
     Ok(p)
