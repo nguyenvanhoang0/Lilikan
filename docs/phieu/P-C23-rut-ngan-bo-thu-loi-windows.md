@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** thời gian job Lõi Rust ở mọi PR có mã Rust; [P-C22](P-C22-tach-job-tauri-windows-va-dem-goi-linux.md) (tách phần `src-tauri`, phiếu này lo phần `lilikan-core`).
 - **Bản sửa của** Không có. Chủ dự án đồng ý 23/12 11:04, sau khi hàng chờ CI lên hơn 100 job. Sửa 23/12 (TL) theo mô phỏng #655, chủ dự án đồng ý 14:01: ba tệp thay vì bốn, chỗ móc khuôn, cách đo trên Windows, dòng Ngoài miền.
 
-- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #655 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #655 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
