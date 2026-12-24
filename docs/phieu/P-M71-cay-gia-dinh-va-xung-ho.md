@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-24 21:38 (UTC+07:00)
 - **Ảnh hưởng đến** `m03_rel`; tab Quan hệ và sơ đồ Phả hệ (8A-8).
-- **Bản sửa của** Không có. Phần còn lại của hàng 8A-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Trường Giới tính đã có ([P-M60](P-M60-gioi-tinh-cua-nhan-vat.md)), còn phải đưa vào `wiki.v1`.
+- **Bản sửa của** Không có. Phần còn lại của hàng 8A-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Trường Giới tính đã có ([P-M60](P-M60-gioi-tinh-cua-nhan-vat.md)); schema `wiki.v1` có trường `gender` từ 24/12, phiếu này làm phần bên cung cấp.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** `wiki.v1` có Giới tính của hồ sơ (TL, PR hợp đồng); [P-M42](P-M42-quan-he-truc-tiep.md) đã gộp #535, [P-M60](P-M60-gioi-tinh-cua-nhan-vat.md) đã gộp #728; **Mở khóa** 8A-7, 8A-8 (Kế hoạch đợt 4)
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — (`gender` đã có trong schema `wiki.v1`, 24/12); [P-M42](P-M42-quan-he-truc-tiep.md) đã gộp #535, [P-M60](P-M60-gioi-tinh-cua-nhan-vat.md) đã gộp #728; **Mở khóa** 8A-7, 8A-8 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
 
@@ -82,13 +82,14 @@ Tác giả chỉ ghi: ông Lạc là cha của Hải và Sơn; Hải là cha c�
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m03_rel/` (tệp mới, ví dụ `direct/family.rs`) và bộ thử của nó. Không migration, không lệnh Tauri, không đổi `rel.v1`.
+`crates/lilikan-core/src/modules/m03_rel/` (tệp mới, ví dụ `direct/family.rs`) và bộ thử của nó. Thêm `gender` vào thẻ hồ sơ: `contracts/wiki.rs`, `m02_wiki/wiki_reader.rs`, `gia/wiki.v1.json`, và chỗ dựng `ProfileCard` trong bộ thử của M3, M6, M7, M10 (chỉ thêm trường). Không migration, không lệnh Tauri, không đổi `rel.v1`.
 
 ## Hợp đồng
 
 - `kinship(tx, wiki, ctx, ego, seniority) -> Vec<Kin>`; `Kin { profile_id, role, terms, adopted, half, former, via }`. `role` là enum theo hàng của bảng; `terms` là danh sách enum từ, tên tiếng Anh theo nghĩa (ví dụ `PaternalUncleYounger` cho «chú»), không trả chữ tiếng Việt: chữ do giao diện lấy qua `t()`. `via` là chuỗi ID quan hệ đã dùng, từ người đang xem tới người đó. Xếp theo bảng rồi ID.
 - `seniority` là hàm bên gọi truyền vào, nhận hai hồ sơ, trả lớn hơn, nhỏ hơn hoặc chưa biết. Lõi chưa có năm sinh nên bên gọi hiện truyền «chưa biết»; khi có Lịch thì chỉ thay hàm này.
 - `family_tree(tx, wiki, ctx, ego) -> FamilyTree { nodes: [(profile_id, generation)], edges: [relation_id] }`.
+- `ProfileCard` thêm `gender: Option<Gender>` theo schema `wiki.v1`; `Gender { Male, Female, Other }` khai ở `contracts/wiki.rs`, nghĩa như `profile_gender` của P-M60 (đi theo chuyển hướng, không ra một mã duy nhất thì trống). `profile_get` đọc cả lô bằng một câu, không gọi `profile_gender` cho từng hồ sơ.
 - Giới tính đọc qua `wiki.v1`, không import M2. Nạp cả họ một lần, không truy vấn theo từng người.
 - Đọc không chặn khi `wiki.rel` tắt, như các hàm đọc khác của P-M42.
 
@@ -107,6 +108,7 @@ Tác giả chỉ ghi: ông Lạc là cha của Hải và Sơn; Hải là cha c�
 
 - [ ] Mười sáu ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Mỗi từ trong bảng vai có ít nhất một ca ra đúng từ đó một mình.
+- [ ] `profile_get` trả đúng `gender` cho bốn hồ sơ: Nữ, đã đổi tên lựa chọn, lựa chọn tự thêm (trống), đã gộp (theo hồ sơ đích); kết quả đạt `wiki.v1.schema.json`.
 - [ ] Các ca của P-M42, P-M53 vẫn đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
