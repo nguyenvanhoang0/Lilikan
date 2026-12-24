@@ -1577,3 +1577,25 @@ fn a54_restores_indirect_library_archive() {
         2
     );
 }
+
+// Nghiệm thu P-M57: 11. Ca 10 hồi quy, xanh trên mã cũ ở restores_redirect_and_merge.
+#[test]
+fn empty_merge_parts_survive_restore() {
+    let (source, story, _) = source_with_ref(false, false, false);
+    for scope in [
+        ScopeTarget::Library(LibraryId(source.library())),
+        ScopeTarget::Story(StoryId(story)),
+    ] {
+        super::tests::set_wiki_level(&source.vault, scope, ModuleLevel::Basic);
+    }
+    super::lifecycle::merge_profiles(&source.vault, OpId::new(), Y, H, 11).unwrap();
+    let target = Fixture::restore(&source.capture(story, &WikiCodec), &WikiCodec).unwrap();
+    for fixture in [source, target] {
+        assert_eq!(
+            fixture.count(
+                "SELECT count(*) FROM wiki_merges WHERE json_extract(moved_links,'$.parts')='{}'"
+            ),
+            1
+        );
+    }
+}

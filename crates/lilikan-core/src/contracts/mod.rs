@@ -22,3 +22,5 @@ fn as_safe_integer(number: &serde_json::Number) -> Option<i64> {
         .contains(&value)
         .then_some(value)
 }
+/// Điểm nối ghi trong giao dịch gộp Wiki.
+pub mod profile_merge;
