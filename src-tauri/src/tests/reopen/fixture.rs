@@ -137,6 +137,9 @@ fn b17_desktop_child() {
             let flags = directory.clone();
             let a = role == "a";
             let mode_for_page = serde_json::to_string(&mode).unwrap();
+            let measure_initial_ipc = a
+                && measure_startup()
+                && matches!(mode.as_str(), "replacement-presenter" | "replacement-reordered");
             let webview_data = flags.join(format!("{role}-webview"));
             let webview_requested = flags.join(format!("{role}-webview-requested"));
             let webview_built = flags.join(format!("{role}-webview-built"));
@@ -278,7 +281,9 @@ fn b17_desktop_child() {
             let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
                 .title("Lilikan B17")
                 .data_directory(webview_data)
-                .initialization_script(format!("globalThis.testMode = {mode_for_page};"))
+                .initialization_script(format!(
+                    "globalThis.testMode = {mode_for_page}; globalThis.measureInitialIpc = {measure_initial_ipc};"
+                ))
                 .on_page_load(move |_, payload| {
                     if payload.event() == PageLoadEvent::Finished && !page_load.is_file() {
                         clock::publish(&page_load);

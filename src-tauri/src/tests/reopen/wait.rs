@@ -415,6 +415,18 @@ pub(in crate::tests) fn trace_startup(
     let us = |mark: Option<Duration>| mark.map(|at| at.as_micros());
     let startup = &reading.startup;
     let late = failure.and_then(|failure| failure.late_signal);
+    let at_cutoff = failure
+        .filter(|failure| failure.timed_out())
+        .and_then(|failure| failure.readings.iter().find(|at| at.role == reading.role))
+        .map(|at| {
+            serde_json::json!({
+                "adapter_ready_us": us(at.startup.adapter_ready),
+                "page_load_finished_us": us(at.startup.page_load_finished),
+                "ipc_ready_us": us(at.startup.ipc_ready),
+                "ready_signal_us": us(at.ready_signal),
+                "prepared_us": us(at.prepared),
+            })
+        });
     let job_started = reading.job.and_then(|job| job.started);
     let trial = reading.job.and_then(|job| job.trial);
     let webview_error = startup.webview_failed.and_then(|_| {
@@ -431,6 +443,7 @@ pub(in crate::tests) fn trace_startup(
         "wait_limit_us": limit.as_micros(),
         "role": reading.role,
         "classification": failure.map_or("on_time", |failure| failure.category),
+        "at_cutoff": at_cutoff,
         "job_enrolled_us": us(startup.job_enrolled),
         "job_started_us": us(job_started),
         "job_compiled_us": us(reading.job.and_then(|job| job.compiled)),

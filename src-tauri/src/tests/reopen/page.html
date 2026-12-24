@@ -55,7 +55,7 @@
       await mark("ack");
     }
   });
-  if (traceStartup) await mark("ipc-ready");
+  if (traceStartup || (page === 1 && globalThis.measureInitialIpc)) await mark("ipc-ready");
   if (holdsReady) {
     globalThis.releaseActivationReady = async () => {
       await emit("lilikan://window-activation-ready", generation);

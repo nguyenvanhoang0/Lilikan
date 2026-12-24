@@ -78,9 +78,9 @@ MHT-04, MHT-05; tải runner GitHub Windows ngoài miền sản phẩm nhưng tr
 ## Bàn giao
 
 - **Đã đọc 5/5 mục Tiếp tục**, 12/12 mục Bắt đầu, 3/3 mục phiếu và 1/1 mục `ma-rust`. Đọc thêm `kiem.yml` để xử lý xung đột, mục Máy kiểm của `duyet-pr.md` trên `main` để xác định điều kiện CI, và mục Nguyên nhân của P-B89 để phân loại ca còn đỏ.
-- **Đã xong.** Tích hợp `main` tại `d8189412`. Bước làm ấm chạy trước `cargo test --no-fail-fast`. Các ca và mốc đo hiện có vẫn chạy. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7975608241)
-- **Kiểm.** Chuỗi đã có trước khi tích hợp `main` đạt 29/30. Ca đỏ B34 có đủ mốc để khoanh chặng đã cài cửa sổ thay nhưng chưa có tín hiệu tải trang. Kết quả này là đối chứng cho lượt nghiệm thu mới. [Đối chiếu B34](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7904441659)
-- **Còn mở.** Chờ một chuỗi 30 job Windows sau tích hợp `main` và CI thường. Ghi kết quả trên PR #380.
-- **Tiêu hao.** 9 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc đỉnh ngữ cảnh.
+- **Đã xong.** Đồng bộ `main` tại `8a582496`, giữ cổng `pham-vi`, nhãn `giữ-ci` và làm ấm Tauri. Bổ sung mốc IPC đầu và ảnh chụp tại hạn cho A ban đầu, rồi đo riêng đường giữ bộ ghi B33/B35/B52. Mốc mở kho B17 vẫn tách riêng. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7982861664)
+- **Kiểm.** Chuỗi 30 gần nhất đạt 21/30, CI thường đạt 5/5. Ca B34 đã cài cửa sổ thay nhưng thiếu mốc tải trang thuộc P-B89. Kết quả đối chiếu từ các lượt chẩn đoán hẹp ghi trên PR #380. [Số đo chuỗi trước](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7977844607)
+- **Còn mở.** Giữ PR nháp và tạm dừng chuỗi 30. Nghiệm thu cần ít nhất 29/30 và mọi lượt đỏ thuộc P-B89. Với đường giữ bộ ghi, mẫu thiếu bằng chứng vào điểm chờ vẫn chưa phân loại.
+- **Tiêu hao.** 10 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc đỉnh ngữ cảnh.
 
-**Câu hỏi cho chủ dự án.** Báo TL nếu chuỗi thấp hơn 29/30 hoặc đỏ ở ngoài phạm vi P-B89.
+**Câu hỏi cho chủ dự án.** Chốt bước tiếp theo sau khi xem hai kết quả chẩn đoán trên PR #380.

@@ -43,6 +43,7 @@ const ARM_OBSERVED: &str = "b16.arm-observed";
 const MODE: &str = "LILIKAN_TEST_B16_MODE";
 const RETURN_AT_US: &str = "LILIKAN_TEST_B35_RETURN_AT_US";
 const HOLD_CONFIRMED: &str = "LILIKAN_TEST_B52_HOLD_CONFIRMED";
+const WRITER_TRACE: &str = "LILIKAN_B52_WRITER_TRACE";
 const HIDE_CALLED: &str = "b16.hide-called";
 const QUEUE_PAUSED: &str = "b16.queue-paused";
 const CLOSE_TIMINGS: &str = "b16.close-timings ";
@@ -166,7 +167,9 @@ impl RecorderControl {
         assert!(!self.queue_starts_full() || self.queue_released_at.get().is_some());
         let pending_at = Instant::now();
         self.commit_pending_at.set(pending_at).unwrap();
-        if std::env::var_os(HOLD_CONFIRMED).is_some() {
+        if std::env::var_os(HOLD_CONFIRMED).is_some()
+            || (self.mode == RELEASE_SLOT.0 && std::env::var_os(WRITER_TRACE).is_some())
+        {
             self.write_exit_checkpoint("b52_writer_hold_entered", pending_at);
         }
         if matches!(
@@ -445,6 +448,7 @@ fn observe_close<R: tauri::Runtime>(
             if control.mode == "saturated" {
                 let app = app.clone();
                 let directory = control.directory.clone();
+                let control = Arc::clone(&control);
                 thread::spawn(move || {
                     // Ca 13: cả báo nhận và kết quả đến khi luồng đóng đang chờ chỗ.
                     let cutoff = now + probe_budget;
@@ -462,7 +466,8 @@ fn observe_close<R: tauri::Runtime>(
                                 .min(cutoff.saturating_duration_since(Instant::now())),
                         );
                     };
-                    let probe_ms = now.elapsed().as_millis();
+                    let witnessed_at = Instant::now();
+                    let probe_ms = (witnessed_at - now).as_millis();
                     if entered {
                         app.emit("lilikan://close-acknowledged", 1_u32).unwrap();
                         app.emit("lilikan://close-finished", json!({"id":1,"discard":false}))
@@ -473,6 +478,10 @@ fn observe_close<R: tauri::Runtime>(
                         format!("entered={entered} after_hide_ms={probe_ms} polls={polls}"),
                     )
                     .unwrap();
+                    if entered && witnessed_at < cutoff && std::env::var_os(WRITER_TRACE).is_some()
+                    {
+                        control.write_exit_checkpoint("b52_recorder_wait_witnessed", witnessed_at);
+                    }
                 });
             }
         })
@@ -1886,6 +1895,14 @@ fn try_exercise_exit_with_return(
     let last_stage = Arc::new(Mutex::new("armed".to_owned()));
     let stage_signal = Arc::clone(&last_stage);
     let trace_hold = probe.hold_after_confirmation.is_some();
+    let trace_writer =
+        matches!(mode, "saturated" | "release-slot") && std::env::var_os(WRITER_TRACE).is_some();
+    let trace_label = format!(
+        "test={:?} {label} child={}",
+        thread::current().name().unwrap_or(""),
+        child.0.id()
+    );
+    let observer_label = trace_label.clone();
     let observer = thread::spawn(move || {
         let mut arm_observed_at = None;
         let mut trace = None;
@@ -1901,6 +1918,7 @@ fn try_exercise_exit_with_return(
                 trace = Some(serde_json::from_str::<Value>(timing).unwrap());
                 *stage_signal.lock().unwrap() = "recorder_returned".into();
             } else if let Some(checkpoint) = line.strip_prefix(EXIT_CHECKPOINT) {
+                let observed_us = spawned_at.elapsed().as_micros();
                 let (name, micros) = checkpoint.split_once(' ').unwrap();
                 let elapsed: u64 = micros.parse().unwrap();
                 assert!(
@@ -1910,6 +1928,13 @@ fn try_exercise_exit_with_return(
                 );
                 if trace_hold {
                     writeln!(io::stderr().lock(), "B52_RELEASE_SLOT phase={name} after_hide_us={micros} observed_since_spawn_us={}", spawned_at.elapsed().as_micros()).unwrap();
+                }
+                if trace_writer {
+                    writeln!(
+                        io::stderr().lock(),
+                        "B52_WRITER phase={name} {observer_label} after_hide_us={micros} observed_since_spawn_us={observed_us}"
+                    )
+                    .unwrap();
                 }
                 if !name.starts_with("b52_") {
                     *stage_signal.lock().unwrap() = name.to_owned();
@@ -1966,6 +1991,14 @@ fn try_exercise_exit_with_return(
         let written_us = fs::read_to_string(path).ok().and_then(|value| value.parse::<u128>().ok());
         let observed = written_us.is_some();
         writeln!(io::stderr().lock(), "B52_RELEASE_SLOT phase=hold_ack_observation hold_ack_observed={observed} marker_after_hide_us={written_us:?} observed_since_spawn_us={}", spawned_at.elapsed().as_micros()).unwrap();
+        if trace_writer {
+            writeln!(
+                io::stderr().lock(),
+                "B52_WRITER phase=hold_ack_observation {trace_label} observed={observed} after_hide_us={written_us:?} observed_since_spawn_us={}",
+                spawned_at.elapsed().as_micros()
+            )
+            .unwrap();
+        }
         observed
     });
     if let Some(waited_ms) = waited_ms {
@@ -1983,6 +2016,14 @@ fn try_exercise_exit_with_return(
         );
     }
     let exit_observed_at = Instant::now();
+    if trace_writer {
+        writeln!(
+            io::stderr().lock(),
+            "B52_WRITER phase=child_exit_observed {trace_label} observed_since_spawn_us={}",
+            (exit_observed_at - spawned_at).as_micros()
+        )
+        .unwrap();
+    }
     let status = child.0.wait().unwrap();
     if !status.success() {
         let stage = last_stage.lock().unwrap();
