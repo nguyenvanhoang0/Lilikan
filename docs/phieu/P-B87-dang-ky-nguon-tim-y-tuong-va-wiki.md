@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/backup.rs` | dòng 30–145 | 30–145 | 352 |
+| 1 | `src-tauri/src/backup.rs` | dòng 30–147 | 30–147 | 359 |
 | 2 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 28–70 | 28–70 | 166 |
 | 3 | `crates/lilikan-core/src/foundation/n5_search/projectors.rs` | dòng 74–110 | 74–110 | 123 |
 | 4 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 192–300 | 192–300 | 394 |
@@ -21,7 +21,7 @@
 | 6 | `app/src/lib/bridge/tauri-search.ts` | dòng 16–40 | 16–40 | 66 |
 | 7 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 72–86 | 72–86 | 70 |
 | 8 | `src-tauri/src/search/wire.rs` | dòng 51–71 | 51–71 | 60 |
-| 9 | `app/src/lib/features/search/SearchPage.svelte` | dòng 326–333 | 326–333 | 13 |
+| 9 | `app/src/lib/features/search/SearchPage.svelte` | dòng 329–336 | 329–336 | 13 |
 | 10 | `app/src/lib/bridge/tauri-search.ts` | dòng 140–150 | 140–150 | 36 |
 | 11 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/receipts.rs` | dòng 168–176 | 168–176 | 36 |
 

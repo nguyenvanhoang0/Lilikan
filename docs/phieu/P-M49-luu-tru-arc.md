@@ -19,7 +19,7 @@
 | 4 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 285–352 | 285–352 | 203 |
 | 5 | `crates/lilikan-core/src/modules/m04_tl/view.rs` | dòng 112–198 | 112–198 | 356 |
 | 6 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 217–260 | 217–260 | 255 |
-| 7 | `crates/lilikan-core/src/modules/m04_tl/mod.rs` | dòng 39–112 | 39–112 | 188 |
+| 7 | `crates/lilikan-core/src/modules/m04_tl/mod.rs` | dòng 40–113 | 40–113 | 188 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/object_registry.rs` | dòng 20–48 | 20–48 | 94 |
 | 9 | `crates/lilikan-core/src/modules/m04_tl/exchange/wire.rs` | dòng 64–110 | 64–110 | 82 |
 | 10 | `crates/lilikan-core/src/modules/m04_tl/exchange/wire.rs` | dòng 255–290 | 255–290 | 100 |

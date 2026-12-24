@@ -11,8 +11,8 @@
 | Phiếu | Nội dung | Trạng thái |
 |---|---|---|
 | [P-M40](../phieu/P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md) | 8C-1 · M6: tạo mệnh đề, đáp án có phiên bản, người tham gia, danh sách, Lưu trữ (MD-01, MD-03) | đã gộp 21/12 #530 |
-| [P-M41](../phieu/P-M41-menh-de-luot.md) | 8C-2 · M6: lượt, loại lượt, người trong lượt, ngụ ý; migration `m06_prop/0002` (Q1) | sẵn sàng (22/12, TL) |
-| [P-M64](../phieu/P-M64-loc-menh-de-theo-chuong-dang-chua-canh.md) | 8C-9 · M6: lọc và hiện mệnh đề theo Chương đang chứa cảnh bắt đầu (thêm 24/12, tách từ #605) | chờ P-M41 |
+| [P-M41](../phieu/P-M41-menh-de-luot.md) | 8C-2 · M6: lượt, loại lượt, người trong lượt, ngụ ý; migration `m06_prop/0002` (Q1) | đã gộp 24/12 #605 |
+| [P-M64](../phieu/P-M64-loc-menh-de-theo-chuong-dang-chua-canh.md) | 8C-9 · M6: lọc và hiện mệnh đề theo Chương đang chứa cảnh bắt đầu (thêm 24/12, tách từ #605) | sẵn sàng (24/12) |
 | [P-M42](../phieu/P-M42-quan-he-truc-tiep.md) | 8A-1 · M3: quan hệ trực tiếp, nửa cạnh (mỗi thái độ một loại), khoảng tồn tại, tối đa theo `max_side`, gieo loại mẫu; migration `m03_rel/0003` thêm `max_side`, đổi `calendar` thành `world` (Q2) | đã gộp 22/12 #535 |
 | [P-M43](../phieu/P-M43-ddl-du-kien-theo-moc-bo-sung.md) | 9-1 · M7: migration `m07_moc/0002` (cột biên thiếu, CHECK chế độ ↔ cột, `line_id`) (Q3, Q4) | đã gộp 21/12 #498 |
 | [P-M46](../phieu/P-M46-lich-hu-cau-co-ban.md) | 8B-1 · M5: lịch từ bốn mẫu A16, chỉnh con số Cơ bản, quy đổi vị trí ↔ phút thế giới bằng số nguyên chính xác, dòng `main`; migration `m05_cal/0002`; phiếu đầu nhóm N5 phần Lịch | sẵn sàng (23/12) |
@@ -28,7 +28,7 @@
 | [P-M63](../phieu/P-M63-giu-ban-ghi-da-go.md) | 9-9 · M7: bản ghi đã gỡ vẫn ở Lịch sử, lấy lại được (thêm 24/12) | chờ P-M58 |
 | [P-M60](../phieu/P-M60-gioi-tinh-cua-nhan-vat.md) | Trường Giới tính để trống được, đầu vào của xưng hô (8A-3) | sẵn sàng |
 | [P-A60](../phieu/P-A60-luu-tru-chuong-va-bao-mo-dun.md) | N2: Lưu trữ, khôi phục Chương và Quyển, báo mô-đun; đầu vào của 9-3 (phần dời mốc) và 8C-4 | đã gộp 23/12 #684 |
-| [P-D07](../phieu/P-D07-du-lieu-mau-dot-4.md) | 4-D · dữ liệu mẫu đợt 4 (Quan hệ, Lịch, Mệnh đề, Dữ kiện) | chờ P-M41, P-M46 |
+| [P-D07](../phieu/P-D07-du-lieu-mau-dot-4.md) | 4-D · dữ liệu mẫu đợt 4 (Quan hệ, Lịch, Mệnh đề, Dữ kiện) | chờ P-M46 |
 | [P-D08](../phieu/P-D08-du-lieu-mau-the-gioi-dot-4.md) | 4-D · dữ liệu mẫu nơi chốn, cấp bậc, kỹ năng, giới tính (thêm 24/12) | chờ P-D07, P-M53, P-M54, P-M55, P-M60 |
 
 Các phiếu còn lại chưa viết vì cần phiếu trước gộp hoặc TL cần đọc thêm thiết kế (8B-1). Mã phiếu cấp khi viết; mục dưới dùng nhãn tạm.

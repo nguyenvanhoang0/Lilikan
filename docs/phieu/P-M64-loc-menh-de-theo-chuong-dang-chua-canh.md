@@ -4,20 +4,22 @@
 - **Ảnh hưởng đến** `list_propositions`, `get_proposition` của `m06_prop` ([P-M40](P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md), [P-M41](P-M41-menh-de-luot.md)); lệnh Tauri Mệnh đề (8C-7).
 - **Bản sửa của** Không có. Tách từ câu hỏi của người duyệt ở PR #605 vòng 3; chủ dự án đồng ý 24/12 20:45: P-M41 giữ cách lọc theo Chương đã lưu, phần này làm riêng.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M41](P-M41-menh-de-luot.md) (thứ tự kể dùng chung và `start_of`); **Mở khóa** —
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** [P-M41](P-M41-menh-de-luot.md) (thứ tự kể dùng chung và `start_of`; đã gộp 24/12 #605); **Mở khóa** —
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M64`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**5 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M64`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 1–103 | 1–103 | 298 |
+| 1 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 1–107 | 1–107 | 324 |
 | 2 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 14–72 | 14–72 | 282 |
 | 3 | `docs/phieu/P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md` | dòng 28–35 | 28–35 | 574 |
+| 4 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 5–62 | 5–62 | 201 |
+| 5 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 171–228 | 171–228 | 213 |
 
-TL tính lại Mục lục và thêm `turn_read.rs` khi P-M41 gộp, trước lúc mở phiếu.
+P-M41 đã gộp 24/12 (#605); hai hàng cuối là thứ tự kể và `start_of` của phiếu đó.
 
 ## Mục tiêu
 
