@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T22`. Đọc đủ 3/3 mục trước khi làm, ghi "Đã đọc 3/3" vào Bàn giao. Không đọc mã, không đọc diff của các PR cũ.
+**3 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T22`. Đọc đủ 3/3 mục trước khi làm, ghi "Đã đọc 3/3" vào Bàn giao. Không đọc mã, không đọc diff của các PR cũ.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phat-trien/Lilikan-No-hinh.md` | toàn tệp | 1–51 | 1.640 |
+| 1 | `docs/phat-trien/Lilikan-No-hinh.md` | toàn tệp | 1–58 | 2.063 |
 | 2 | `docs/quy-trinh/phien-code.md` | dòng 34–40 | 34–40 | 426 |
 | 3 | `docs/thiet-ke/README.md` | 22/12 · Gộp bảng T thành A20–A26; A0 thêm Liền khung, tab Tìm kiếm và Cài đặt; quyết định #92–#108 | 66–77 | 583 |
 
@@ -82,7 +82,7 @@ Không đổi quy tắc duyệt. Lỗi hình không mở lại PR đã gộp và
 ## Tiến độ
 
 - [x] Lô 1 · A19 (23/12)
-- [ ] Lô 2 · Thư viện, thanh và màu
+- [ ] Lô 2 · Thư viện, thanh và màu (P-B20, P-B38 xong 24/12; P-B40 chờ P-B92)
 - [ ] Lô 3 · Tìm kiếm, Cài đặt
 - [ ] Lô 4 · Vùng viết, thành phần chung
 - [ ] Gửi chủ dự án tám bước xem trên Windows; Bàn giao
@@ -102,13 +102,19 @@ Sửa hình trong mã; vẽ hay sửa canvas; viết phiếu sửa (TL); duyệt
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 3/3 mục phiếu. Đọc thêm: các mục chốt và Bàn giao của P-B23, P-B21, P-B22, P-B36 và bình luận #166 (phiếu yêu cầu, bước 4); bảng A19; quyết định A1.2 #94; phần đầu bộ thử của bốn phiếu để biết cách mở từng trạng thái; `tokens.css` và khóa `incident.*` tìm theo tên để tra màu, chữ.
-- **Đã xong** Lô 1 của bốn lô, canvas gốc `1797993055-4eac` (bảy bảng cần dùng trong bản sao trùng sha256). P-B23 Đạt, chờ xem Windows; P-B21 lệch 7, P-B22 lệch 3, P-B36 lệch 1 (chung với P-B22). Mười dòng «Chỗ lệch cần sửa» ở [sổ nợ hình](../phat-trien/Lilikan-No-hinh.md). Ảnh cặp: https://claude.ai/artifact/DSPvocoQCbsvLmaHcm4L6X (riêng tư).
-- **Kiểm** Đo và chụp 56 màn trên Chromium: 1.440 px ở năm chủ đề, 520 px và 360 px ở Sáng; không màn nào tràn ngang. Chữ trên nút chính và dấu báo đạt từ 4,6 : 1 ở cả năm chủ đề. Chưa kiểm Tương phản cao và WebView2. Kết quả các lệnh kiểm: xem PR.
-- **Còn mở** Lô 2, 3, 4; tám bước xem trên Windows; phiếu giữ `dang_lam`. Phiên dừng ở mốc ngữ cảnh.
-- **Phiếu sửa hình đề xuất** (một phiếu, gom theo tệp; dòng 1 và 5 đã giao [P-B92](P-B92-thay-logo-va-nut-thu-vien.md)): `IncidentWindow.svelte` (dòng 3, 6, 7); `IncidentBanner.svelte` (2, 4, 6); màn Chưa mở kho (8, 9, 10, và khung chữ giải thích 4b tối đa `65ch`, kiểm ở 1.440 và 360 px); `tokens.css` thêm token cảnh báo và chữ phụ (4, 6, 9).
-- **Canvas đổi sau** Nút khung 46 × 36 px, trỏ tô cả ô, không bo (#94, 21/12); app 44 × 36 px, tô ô 32 × 26 px bo 8 px. Giao việc nối tiếp P-B23, kiểm cả nút Đóng chạm góc khi phóng to và vùng ghép của Windows.
-- **Điểm đối chiếu A0/A19 và catalog** Vòng focus (canvas `#1D5FD0`, Tối `#8DB8FF`; app dùng màu nhấn) và nền nút chính ở Sáng (canvas `#233D32`; app `#325F4B`). Giữ token app; muốn đổi thì kiểm riêng ở năm chủ đề và Tương phản cao.
-- **Tiêu hao** Không đọc được % hạn mức; 1 phiên; ngữ cảnh cao nhất ước trên 150k.
+- **Đã đọc** 12/12 mục bước + 3/3 mục phiếu. Đọc thêm: phần chốt và Bàn giao của bảy phiếu gốc ở Lô 1, 2 và P-B92 (bước 4); bảng A19, A0; kiểu của trang Truyện, Kệ, `scrollbars.css`, `tokens.css` để tra số đo.
+- **Đã xong** Lô 1 (canvas `1797993055-4eac`): P-B21 lệch 7, P-B22 lệch 3, P-B36 lệch 1. Lô 2 (canvas `1798042426-8033`, A0 và A19 trùng sha256 bản sao): P-B20 lệch 6, P-B38 Đạt, chờ xem Windows. P-B23 đổi từ Đạt thành lệch 1: Lô 1 chụp bằng Chromium ẩn thanh cuộn nên sót. Mười bảy dòng ở [sổ nợ hình](../phat-trien/Lilikan-No-hinh.md). Ảnh cặp: [Lô 1](https://claude.ai/artifact/DSPvocoQCbsvLmaHcm4L6X), [Lô 2](https://claude.ai/artifact/D7jrzPecQiUPYvfuvm7gQW) (riêng tư).
+- **Kiểm** Lô 2 ở 1.440, 760 và 360 px. Ngón cuộn trùng canvas từng mã màu ở năm chủ đề, cả khi rê và kéo; Tương phản mô phỏng trong Chromium vẫn có thanh 8 px. Bìa giữ 2:3 với tên rất dài. A0 dựng cục bộ từ bản sao bằng bộ dựng tự viết, không phải khung xem của canvas. Chưa kiểm WebView2.
+- **Còn mở** P-B40 chờ P-B92 (TL 23/12); Lô 3, 4; tám bước xem trên Windows. Phiếu giữ `dang_lam`.
+- **Phiếu sửa hình đề xuất**, gom theo tệp; dòng 1 và 5 đã giao [P-B92](P-B92-thay-logo-va-nut-thu-vien.md):
+  - Sự cố: `IncidentWindow.svelte` (3, 6, 7), `IncidentBanner.svelte` (2, 4, 6), màn Chưa mở kho (8, 9, 10 và chữ giải thích 4b tối đa `65ch`, kiểm 1.440 và 360 px), `tokens.css` (4, 6, 9).
+  - Thư viện: `StoryPage.svelte` (11, 12, 13, 14, 16), `LibraryPage.svelte` (15).
+  - Khung, nối tiếp P-B23: `App.svelte` (17), nút khung 46 × 36 px và vùng ghép Windows.
+- **Canvas đổi sau** Nút khung 46 × 36 px (#94). Kệ trống và nút Tạo nháp: P-B59.
+- **Điểm đối chiếu A0/A19 và catalog** Vòng focus (canvas `#1D5FD0`, Tối `#8DB8FF`; app dùng màu nhấn) và nền nút chính ở Sáng (canvas `#233D32`; app `#325F4B`). Giữ token app; đổi thì kiểm riêng ở năm chủ đề và Tương phản cao.
+- **Tiêu hao** Không đọc được % hạn mức; 2 phiên; ngữ cảnh cao nhất ước trên 150k.
 
-**Câu hỏi cho chủ dự án** Không còn. Bốn câu của Lô 1 đã có [trả lời](https://github.com/nguyenvanhoang0/Lilikan/pull/633) và ghi vào các mục trên.
+**Câu hỏi cho chủ dự án**
+
+1. Tiêu đề trang: A0 vẽ 34 px, phông Source Serif; bảng Chữ của He-thiet-ke ghi 40/46 và app theo bảng đó. Bảng nào đúng? Tôi giữ app, không ghi lệch.
+2. Thẻ Kệ kiểu canvas (tên trên bìa, số Chương, tiến độ) chưa có phiếu nhận: B10-Q3 chờ lệnh, P-B58 chỉ thêm ảnh. Có mở phiếu không?
