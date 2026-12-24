@@ -58,8 +58,8 @@ MHT-02, MHT-05, MHT-06. Kho tới 200 Truyện. Ngoài miền: phạm vi thiếu
 
 - [x] Ca ở Mục tiêu, đi qua lệnh thật của adapter: tạo Truyện rồi đọc từ điển trường; mở kho có ba Truyện thiếu, một mục đã đổi tên và một **trường** đã ẩn (mục không có cờ ẩn), một Truyện đang Lưu trữ.
 - [x] Mở lại kho đã đủ: không có lượt ghi Workspace nào của bước này. Ca phải bắt được cả lượt ghi rỗng: `commit_seq` không tăng ở lượt rỗng, nên cho một luồng khác giữ hàng ghi rồi thấy bước này vẫn xong.
-- [ ] Khi P-M60 đã gộp: Truyện có trường `gender` tự tạo, và Truyện có trường `gender` mặc định đã đổi sang kiểu chữ; mở kho hai lần, lần nào cũng không có lượt ghi.
-  - Chưa kiểm được: P-M60 (#728) chưa gộp nên chưa có trường `gender` hay cột `builtin_code`. Hai ca tương ứng đã kiểm trên trường `role`. Bên gộp sau làm ô này, xem «Còn mở».
+- [x] Khi P-M60 đã gộp: Truyện có trường `gender` tự tạo, và Truyện có trường `gender` mặc định đã đổi sang kiểu chữ; mở kho hai lần, lần nào cũng không có lượt ghi.
+  - Đạt 24/12 khi lấy `main` có P-M60: `author_gender_fields_are_not_missing_options`, `missing_gender_options_are_filled_once`.
 - [x] Nhập gói có Truyện tạo trước phiếu này: nhập xong thì đủ, không phải mở lại kho.
 - [x] Bước bù lỗi giữa chừng (chèn lỗi trong bộ thử): kho vẫn mở, Truyện vẫn tạo; lần mở sau bù đủ.
 - [x] Kho chỉ đọc: mở được, không ghi, không lỗi.
@@ -81,7 +81,8 @@ Gieo loại quan hệ mẫu (`seed_types`, M3 tự gieo khi ghi); lệnh đọc,
 - **Lượt ghi khi mở lại kho:** `vault_open` của lõi vốn đã mở một lượt ghi (`initialize_info`). Vì vậy ca «không có lượt ghi» giữ hàng ghi quanh riêng bước bù, không quanh cả lệnh mở kho.
 - **Đo 200 Truyện** (Linux, bản debug, 5 lượt): riêng bước bù mất 31–43 ms khi thiếu cả 201 phạm vi, 8–13 ms khi đã đủ. Cả lệnh mở kho: lần đầu 2,1–2,4 giây, lần hai 1,9–2,2 giây. Chưa đo trên Windows.
 - **Kiểm (Linux):** `fmt`, `clippy`, `kiem_tra.py`, `kiem_hop_dong.py`, mọi `tools/check_*.py`, `pnpm run check`, `lint`, `format:check` đạt; kiểu TS không đổi. `cargo test`: adapter 270/270; lõi 1803 đạt, 3 ca `p_c13_round_*` đỏ khi chạy bằng root, nhóm đó đạt 8/8 bằng người dùng thường. Không chạy Playwright vì không sửa `app/`. Còn chờ CI.
-- **Còn mở:** P-M60 (#728) cũng sửa `catalog.rs`. Bên gộp sau lấy `main`, chuyển phần ghi lựa chọn Giới tính vào `insert_defaults`, và thêm vào `missing_scopes` điều kiện thiếu lựa chọn: trường `builtin = 1`, kiểu `option`, thiếu một `builtin_code`. Riêng trường mới thì không phải sửa `missing_scopes`.
+- **Lấy `main` có P-M60 (24/12):** phần ghi lựa chọn Giới tính chuyển vào `insert_defaults`; `missing_scopes` thêm điều kiện thiếu lựa chọn (trường `builtin = 1`, kiểu `option`, thiếu một `builtin_code`), đúng như phiếu đã định. Thêm hai ca ở lõi. Bộ thử `m02_wiki` 216/216; bộ thử adapter chờ CI.
+- **Còn mở:** không có.
 - **Tiêu hao:** 1 phiên; không đo được % hạn mức.
 
 **Câu hỏi cho chủ dự án:** Không có.

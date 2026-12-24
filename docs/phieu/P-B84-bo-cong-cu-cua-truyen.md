@@ -2,19 +2,19 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** màn mẫu `#/p/toolset`; trang Truyện, trang Quyển nối ở phiếu nối dây
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): thêm phạm vi Mặc định cho Truyện mới, sửa ca ở Mục tiêu theo `[kit_base]`. Sửa 23/12 (TL) theo mô phỏng [#668](https://github.com/nguyenvanhoang0/Lilikan/pull/668), chủ dự án đồng ý 19:04: mỗi thay đổi xem trước và áp riêng theo A22, trạng thái đầu của bộ mẫu, quy tắc hàng mô-đun với tính năng, số hồ sơ theo danh sách Wiki. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: mục lục thêm bảng phụ thuộc.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): thêm phạm vi Mặc định cho Truyện mới, sửa ca ở Mục tiêu theo `[kit_base]`. Sửa 23/12 (TL) theo mô phỏng [#668](https://github.com/nguyenvanhoang0/Lilikan/pull/668), chủ dự án đồng ý 19:04: mỗi thay đổi xem trước và áp riêng theo A22, trạng thái đầu của bộ mẫu, quy tắc hàng mô-đun với tính năng, số hồ sơ theo danh sách Wiki. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: mục lục thêm bảng phụ thuộc. Sửa 24/12 (TL) theo mô phỏng #758, chủ dự án đồng ý 24/12 22:13: nghĩa của «tự chỉnh» và thứ tự tính, «Cơ bản» của mô-đun chỉ có tính năng Nâng cao, xem trước khi không hàng nào đổi, Quyển đổi riêng.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #668 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #758 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
 
-**10 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B84`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 3.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B84`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | Hợp đồng | 35–74 | 631 |
-| 2 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 9–48 | 9–48 | 322 |
+| 2 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 26–48 | 26–48 | 173 |
 | 3 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | 7 · Bảng tương tác | 370–388 | 396 |
 | 4 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | Tình huống chung | 294–324 | 449 |
 | 5 | `docs/thiet-ke/van-ban/A10-Bo-cong-cu.md` | dòng 10–33 | 10–33 | 203 |
@@ -30,7 +30,7 @@ Tác giả mở Bộ công cụ của «Mùa gió chướng», đang ở cách v
 
 ## Phạm vi sửa
 
-`app/src/lib/features/toolset/` (mới), `app/tests/toolset.spec.js` (mới), một dòng ở `docs/phat-trien/Lilikan-No-hinh.md`. Không chạm `App.svelte`, `router.ts`, `vi.json` chung, các trang đang chạy lệnh thật, `src-tauri/`, `crates/`. Chỉ làm phần hình trên dữ liệu mẫu, không hiện trong app thật. Khung tạm: tài khoản nào cũng nhận, dựng từ bản sao thiết kế, phần hình vào nợ hình.
+`app/src/lib/features/toolset/` (mới), `app/tests/toolset.spec.js` (mới), `docs/phat-trien/no-hinh/P-B84.md` (mới). Không chạm `App.svelte`, `router.ts`, `vi.json` chung, các trang đang chạy lệnh thật, `src-tauri/`, `crates/`. Chỉ làm phần hình trên dữ liệu mẫu, không hiện trong app thật. Khung tạm: tài khoản nào cũng nhận, dựng từ bản sao thiết kế, phần hình vào nợ hình.
 
 ## Thiết kế
 
@@ -41,13 +41,13 @@ Tác giả mở Bộ công cụ của «Mùa gió chướng», đang ở cách v
 - **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `toolset` (`story`). Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `toolset.`.
 - **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
 - **Một danh sách** mười mô-đun: biểu tượng, tên, một dòng mô tả, nút đoạn Cơ bản, Nâng cao, công tắc. Phần nền luôn bật, không hiện.
-- **Hàng và tính năng:** hàng bật khi có ít nhất một tính năng của mô-đun bật; mức là Nâng cao khi có ít nhất một tính năng `adv` bật. Bật từ tắt thì bật mọi tính năng `basic`; lên Nâng cao bật mọi tính năng `adv`, về Cơ bản tắt chúng. Mô-đun không có tính năng `adv` (Mệnh đề, Hành trình viết) thì nút Nâng cao mờ, kèm chú giải.
-- **Mọi thay đổi qua xem trước**, theo A22: mỗi lần bấm công tắc, nút mức, cách viết hay gói mở **ngay** một hộp xem trước cho đúng thay đổi đó, kể cả phần kéo theo; Áp thay đổi áp riêng lượt đó, Hủy hoặc Esc không đổi gì, focus về điều khiển. Không gom nhiều lần bấm. Bốn loại dòng Bật, Tắt, Đổi, Giữ; bật thiếu mô-đun gốc thì liệt kê mô-đun bật kèm. Áp xong có Hoàn tác trọn lượt đó.
+- **Hàng và tính năng:** hàng bật khi có ít nhất một tính năng của mô-đun bật; mức là Nâng cao khi có ít nhất một tính năng `adv` bật. Bật từ tắt thì bật mọi tính năng `basic`; lên Nâng cao bật mọi tính năng `adv`; về Cơ bản tắt mọi `adv`, và bật mọi `basic` nếu chưa có cái nào bật (gói Trinh thám chỉ bật `wiki.relx`, không có `wiki.rel`, nên thiếu vế này thì «Cơ bản» làm tắt Quan hệ). Mô-đun không có tính năng `adv` (Mệnh đề, Hành trình viết) thì nút Nâng cao mờ, kèm chú giải.
+- **Mọi thay đổi qua xem trước**, theo A22: mỗi lần bấm công tắc, nút mức, cách viết hay gói mở **ngay** một hộp xem trước cho đúng thay đổi đó, kể cả phần kéo theo; Áp thay đổi áp riêng lượt đó, Hủy hoặc Esc không đổi gì, focus về điều khiển. Không gom nhiều lần bấm. Bốn loại dòng Bật, Tắt, Đổi, Giữ; bật thiếu mô-đun gốc thì liệt kê mô-đun bật kèm. Tính năng thêm trong hàng đang bật mà mức không đổi thì ghi dòng Đổi, nêu tên tính năng; không hàng nào đổi thì một câu «Không có công cụ nào đổi.», vẫn Áp được để ghi nhận gói. Tính năng của phần nền (`ed.multi`) bỏ qua. Áp xong có Hoàn tác trọn lượt đó.
 - **Công tắc không tự đổi:** `Switch` lật `checked` ngay khi bấm. Dùng `bind:checked={() => giá trị đang áp, (v) => mở xem trước}` để Hủy thì công tắc đứng yên. `SegmentedControl` không có `disabled`: bọc `fieldset disabled`. Không sửa `ui/basic/`.
 - **Số hồ sơ ở dòng Giữ** đếm từ `SAMPLE_WORKSPACE` theo đúng quy tắc của danh sách Wiki ([P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md)): hồ sơ đang dùng của Truyện và hồ sơ Dùng chung Truyện tham chiếu, bỏ hồ sơ đã gộp, nay là 5. Bản sao ghi 24, ghi Chỗ lệch.
-- **Phạm vi:** Truyện hoặc một Quyển; mục đổi riêng ghi «Khác Truyện».
+- **Phạm vi:** Truyện hoặc một Quyển; mục đổi riêng ghi «Khác Truyện». Đổi ở Truyện giữ nguyên mục đổi riêng của Quyển; phụ thuộc kiểm trên kết quả của **từng** phạm vi, thiếu gốc thì tắt theo ở Quyển đó; xem trước ở Truyện có dòng Giữ «Quyển 2 vẫn dùng Timeline Nâng cao».
 - **Phạm vi thứ ba, Mặc định cho Truyện mới** (`?scope=new-story`): cùng danh sách, mở từ Cài đặt › Soạn thảo (nút mở thuộc [P-B78](P-B78-cai-dat-soan-thao-va-mac-dinh-truyen-moi.md)). Đầu trang ghi «Chỉ áp cho Truyện tạo sau này»; không có dòng Giữ dữ liệu, vì chưa có Truyện.
-- **Cách viết và gói** là hai lựa chọn đầu trang: cách viết là dropdown bốn mục của `[kit_base]`, gói là bộ chọn nhiều có ô lọc; gói chỉ thêm công cụ. Mục tác giả tự chỉnh có dấu chấm, giữ nguyên khi đổi cách viết.
+- **Cách viết và gói** là hai lựa chọn đầu trang: cách viết là dropdown bốn mục của `[kit_base]`, gói là bộ chọn nhiều có ô lọc; gói chỉ thêm công cụ. Mục tác giả tự chỉnh có dấu chấm, giữ nguyên khi đổi cách viết. **Tự chỉnh** chỉ là mục tác giả bấm; mục bật hay tắt kéo theo thì không. Thứ tự tính: cách viết, rồi gói, rồi mục tự chỉnh, cuối cùng mô-đun nào thiếu gốc thì tắt; xem trước ghi «cần Wiki, bạn đã tắt». «Đặt lại» ở Wiki thì các mô-đun theo nó cũng về theo cách viết.
 - Quan hệ phụ thuộc lấy từ `[mo_dun_can]` của `danh_muc_ma.toml`, chép vào `sample.ts` kèm chú thích dòng nguồn; không đặt mã mới. `?focus=<mô-đun>` mở đúng dòng.
 - Cấu hình đổi khi đang xem trước: dải báo và «Tải lại», nút Áp mờ (`?case=stale`).
 - **Tình huống** (`?state=`): `read_only`, `locked`, `loading`. Hai tình huống đầu dùng câu của `ViewStateNotice` (câu riêng của bản sao ghi Chỗ lệch); `loading` dùng `LoadingState` với câu chung «Đang tải…». Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
@@ -73,8 +73,13 @@ Tác giả mở Bộ công cụ của «Mùa gió chướng», đang ở cách v
 - [ ] Ca ở Mục tiêu.
 - [ ] Bật Quan hệ khi Wiki tắt: xem trước có hai dòng Bật.
 - [ ] Đổi cách viết: mục tự chỉnh giữ nguyên, có nút Đặt lại riêng.
+- [ ] Tự tắt Wiki rồi chọn Lập kế hoạch: Quan hệ, Dữ kiện theo mốc vẫn tắt, có lý do; Đặt lại Wiki thì cả ba bật.
+- [ ] Viết tự do, gói Trinh thám, đưa Quan hệ về Cơ bản: hàng vẫn bật, mức Cơ bản.
+- [ ] Thêm gói Truyện ngắn: câu «Không có công cụ nào đổi.», Áp được.
+- [ ] Quyển 2 bật riêng Quan hệ, tắt Wiki ở Truyện: Quan hệ ở Quyển 2 tắt theo, xem trước nêu dòng đó.
+- [ ] Bộ thử Node chạy mọi cách viết với không quá hai gói: không tổ hợp nào bật mô-đun mà thiếu gốc.
 - [ ] Mặc định cho Truyện mới: đổi rồi áp, các Truyện mẫu đang có không đổi.
-- [ ] Một thay đổi kéo theo ba: Quan hệ, Mệnh đề, Dữ kiện theo mốc đang bật mà tắt Wiki thì xem trước có bốn dòng Tắt; áp rồi Hoàn tác: cả bốn trở lại.
+- [ ] Một thay đổi kéo theo ba: Quan hệ, Mệnh đề, Dữ kiện theo mốc đang bật (dựng bằng Viết tự do cộng gói Trinh thám) mà tắt Wiki thì xem trước có bốn dòng Tắt; áp rồi Hoàn tác: cả bốn trở lại.
 - [ ] Hủy xem trước: công tắc, nút mức và dropdown giữ giá trị đang áp.
 - [ ] Mỗi tình huống hiện đúng câu ghi ở mục Tình huống của Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
 - [ ] Ca đo hình học: trang rộng tối đa 1.000 px (màn tự đặt trần, khung của vỏ rộng hơn); mười mô-đun thấy đủ ở 1440 × 900; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.

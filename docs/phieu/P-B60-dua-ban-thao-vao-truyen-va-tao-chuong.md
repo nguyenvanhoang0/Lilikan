@@ -17,7 +17,7 @@
 | 2 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | Tạo Chương từ «Cảnh đoàn tụ (nháp)» | 130–139 | 99 |
 | 3 | `docs/thiet-ke/van-ban/Trang-thai.md` | 5 · Đưa bản thảo vào Truyện: Dời, Sao chép hoặc Liên kết trích dẫn | 41–52 | 121 |
 | 4 | `app/src/lib/ui/overlay/Picker.svelte` | dòng 1–120 | 1–120 | 357 |
-| 5 | `src-tauri/src/editor.rs` | dòng 73–135 | 73–135 | 263 |
+| 5 | `src-tauri/src/editor.rs` | dòng 73–136 | 73–136 | 264 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/draft_move.rs` | dòng 30–82 | 30–82 | 253 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 157–288 | 157–288 | 472 |
 | 8 | `app/src/lib/ui/overlay/Dropdown.svelte` | dòng 1–60 | 1–60 | 265 |

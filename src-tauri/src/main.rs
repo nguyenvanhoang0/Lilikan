@@ -6,6 +6,7 @@ mod configuration;
 mod diagnostics;
 mod editor;
 mod idea;
+mod image;
 mod import_export;
 mod jobs;
 mod journal;
@@ -15,6 +16,7 @@ mod search;
 mod state;
 #[cfg(test)]
 mod tests;
+mod timeline;
 mod translation;
 mod vault;
 mod wiki;
@@ -83,6 +85,9 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         import_export::vault_export,
         import_export::vault_import_preview,
         import_export::vault_import,
+        image::lib_image_import,
+        image::lib_image_list,
+        image::lib_image_read,
         library::lib_shelf_list,
         library::lib_story_create,
         idea::idea_create,
@@ -106,6 +111,17 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         wiki::wiki_alias_add,
         wiki::wiki_alias_edit,
         wiki::wiki_alias_remove,
+        timeline::tl_view_get,
+        timeline::tl_timeline_list,
+        timeline::tl_scene_create,
+        timeline::tl_scene_update,
+        timeline::tl_scene_move,
+        timeline::tl_scene_archive,
+        timeline::tl_scene_restore,
+        timeline::tl_arc_create,
+        timeline::tl_arc_update,
+        timeline::tl_arc_member_add,
+        timeline::tl_arc_member_remove,
         journey::jour_session_list,
         journey::jour_note_list,
         journey::jour_note_add,
@@ -180,10 +196,13 @@ fn setup_desktop<R: tauri::Runtime>(
     directory: PathBuf,
     pick_folder: FolderPicker,
     pick_zip: FolderPicker,
+    pick_image: FolderPicker,
     started: Instant,
 ) -> Result<(), AppError> {
     // Đọc kết cục lần trước trước khi luồng ghi tạo dòng cho lần chạy mới.
-    let state = AppState::new(directory, pick_folder, None).with_zip_picker(pick_zip);
+    let state = AppState::new(directory, pick_folder, None)
+        .with_zip_picker(pick_zip)
+        .with_image_picker(pick_image);
     if let Ok(mut recorder) = state.lock_recorder() {
         // Còn lại: B05-Q3, chưa có khóa bật tắt chẩn đoán; không mở được bộ ghi vẫn viết được.
         *recorder = diagnostics_queue_capacity().ok().and_then(|capacity| {
@@ -228,7 +247,19 @@ fn main() -> Result<(), AppError> {
                     .blocking_pick_file()
                     .and_then(|file| file.into_path().ok())
             });
-            setup_desktop(app, directory, pick_folder, pick_zip, started)?;
+            let handle = app.handle().clone();
+            let pick_image = Box::new(move || {
+                handle
+                    .dialog()
+                    .file()
+                    .add_filter(
+                        "PNG, JPG, WebP, GIF",
+                        &["png", "jpg", "jpeg", "webp", "gif"],
+                    )
+                    .blocking_pick_file()
+                    .and_then(|file| file.into_path().ok())
+            });
+            setup_desktop(app, directory, pick_folder, pick_zip, pick_image, started)?;
             Ok(())
         })
         .build(tauri::generate_context!())

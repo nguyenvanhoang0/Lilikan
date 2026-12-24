@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/Lilikan-Phan-tich-tim-kiem-voi-wiki-timeline-lich-2026-12-14.md` | 5. Thứ tự đề xuất | 125–132 | 141 |
-| 2 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 473–480 | 473–480 | 242 |
+| 2 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 475–482 | 475–482 | 242 |
 | 3 | `docs/phat-trien/Lilikan-Phan-tich-tim-kiem-voi-wiki-timeline-lich-2026-12-14.md` | 2.4. Mệnh đề (M6) và Dữ kiện theo mốc (M7) | 58–64 | 186 |
 
 ## Mục tiêu

@@ -255,6 +255,7 @@ impl ChapterPackage {
         let pane = "import-test";
         let head = editor
             .ed_doc_open(EdDocOpenReq {
+                continue_writing: false,
                 target: self.doc,
                 pane_id: pane.into(),
                 is_main_pane: false,

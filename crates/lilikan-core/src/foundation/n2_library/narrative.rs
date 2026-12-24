@@ -148,6 +148,24 @@ pub fn archive_chapter(
         hooks,
     )
 }
+/// Hoàn tác đúng lượt khôi phục Chương. Lượt sai hoặc vị trí đã đổi trả
+/// conflict.state. Lỗi điểm nối quay lui cả liên kết Quyển và lượt Lưu trữ.
+pub fn undo_restore_chapter(
+    vault: &Vault,
+    req: LifecycleReq<ChapterId>,
+    undo_of: OpId,
+    now: UtcMs,
+    hooks: &[&dyn NarrativeChangeHook],
+) -> Result<(), AppError> {
+    apply(
+        vault,
+        req.map_id(req.id.0),
+        Action::UndoRestore(undo_of),
+        now,
+        hooks,
+    )
+}
+
 /// Khôi phục Chương riêng. Trả conflict.state khi phải khôi phục từ Quyển hoặc chưa cho phép đặt ngoài.
 pub fn restore_chapter(
     vault: &Vault,
@@ -193,13 +211,14 @@ impl<T> LifecycleReq<T> {
 #[derive(Clone, Copy)]
 enum Action {
     ArchiveChapter,
+    UndoRestore(OpId),
     RestoreChapter(bool),
     RestoreVolume,
 }
 impl Action {
     fn kind(self) -> &'static str {
         match self {
-            Self::ArchiveChapter => "chapter_archive",
+            Self::ArchiveChapter | Self::UndoRestore(_) => "chapter_archive",
             Self::RestoreChapter(_) => "chapter_restore",
             Self::RestoreVolume => "volume_restore",
         }
@@ -218,8 +237,14 @@ impl Action {
             None
         }
     }
+    fn undo_target(self) -> Option<OpId> {
+        match self {
+            Self::UndoRestore(id) => Some(id),
+            _ => None,
+        }
+    }
     fn restoring(self) -> bool {
-        !matches!(self, Self::ArchiveChapter)
+        matches!(self, Self::RestoreChapter(_) | Self::RestoreVolume)
     }
 }
 fn conflict() -> AppError {
@@ -239,6 +264,7 @@ fn replay(
             "SELECT s.op_kind=?2 AND s.context_id=?3 AND i.object_id=?4
              AND json_extract(i.after,'$.outside_volume') IS ?5
              AND a.root_object_id=?4 AND a.op_kind=?6 AND a.done_utc_ms IS NOT NULL
+             AND (?6='restore' OR s.undo_of_op_id IS ?7)
              AND (?6='archive' OR original.op_kind='archive')
              FROM structure_ops s LEFT JOIN structure_op_items i ON i.op_id=s.op_id AND i.item_no=0
              LEFT JOIN archive_ops a ON a.op_id=s.op_id
@@ -254,7 +280,8 @@ fn replay(
                     "restore"
                 } else {
                     "archive"
-                }
+                },
+                action.undo_target().map(|id| id.to_bytes())
             ],
             |r| r.get::<_, Option<bool>>(0),
         )
@@ -304,10 +331,11 @@ fn apply(
             reason: None,
             now,
         };
+        let mut before = json!({"lifecycle":root.lifecycle});
         if action.restoring() {
             restore(tx, &op, |tx, _| {
                 if let Action::RestoreChapter(outside) = action {
-                    restore_position(tx, ctx, req.id, outside)?;
+                    restore_position(tx, ctx, req.id, outside, &mut before)?;
                 }
                 Ok(())
             })?;
@@ -326,6 +354,12 @@ fn apply(
             if !placed {
                 return Err(AppError::new("notfound.object"));
             }
+            if let Action::UndoRestore(target) = action {
+                if root.lifecycle != "active" {
+                    return Err(conflict());
+                }
+                undo_position(tx, ctx, req.id, target)?;
+            }
             archive(tx, &op, &[])?;
         }
         let mut after = json!({"lifecycle":if action.restoring(){"active"}else{"archived"}});
@@ -335,12 +369,17 @@ fn apply(
         let change = Change {
             object_id: req.id,
             kind: action.object(),
-            before: Some(json!({"lifecycle":root.lifecycle})),
+            before: Some(before),
             after: Some(after),
             neighbors: None,
         };
         record_changes(tx, req.op_id, ctx, action.kind(), &[change], now)?;
-        if let Some(original) = root.archive_op_id {
+        if let Some(target) = action.undo_target() {
+            tx.execute(
+                "UPDATE structure_ops SET undo_of_op_id=?2 WHERE op_id=?1",
+                params![req.op_id.to_bytes(), target.to_bytes()],
+            )?;
+        } else if let Some(original) = root.archive_op_id {
             tx.execute(
                 "UPDATE structure_ops SET undo_of_op_id=(
                 SELECT op_id FROM structure_ops WHERE op_id=?2 AND op_kind=?3
@@ -365,18 +404,30 @@ fn restore_position(
     ctx: ContextId,
     id: Uuid,
     outside: bool,
+    before: &mut serde_json::Value,
 ) -> Result<(), AppError> {
     let keys = params![ctx.to_bytes(), id.as_bytes()];
-    let archived = tx
+    let (archived, volume, key) = tx
         .query_row(
-            "SELECT o.lifecycle IS 'archived' FROM chapter_placements p
+            "SELECT o.lifecycle IS 'archived', p.volume_id, p.sort_key FROM chapter_placements p
          LEFT JOIN objects o ON o.object_id=p.volume_id
          WHERE p.context_id=?1 AND p.chapter_id=?2",
             keys,
-            |r| r.get::<_, bool>(0),
+            |r| {
+                Ok((
+                    r.get::<_, bool>(0)?,
+                    r.get::<_, Option<[u8; 16]>>(1)?,
+                    r.get::<_, String>(2)?,
+                ))
+            },
         )
         .optional()?
         .ok_or_else(conflict)?;
+    before["volume_id"] = json!(volume.map(VolumeId::from_bytes));
+    before["sort_key"] = json!(key);
+    // Cờ cho phép đặt ngoài bị bỏ qua khi Quyển đang dùng.
+    before["volume_archived"] = json!(archived);
+    before["archive_count"] = json!(archive_count(tx, id)?);
     if archived {
         if !outside {
             return Err(conflict());
@@ -385,6 +436,71 @@ fn restore_position(
             "UPDATE chapter_placements SET volume_id=NULL WHERE context_id=?1 AND chapter_id=?2",
             keys,
         )?;
+    }
+    Ok(())
+}
+
+// Mỗi lượt Lưu trữ, kể cả đi cùng Quyển, thêm đúng một mục cho Chương.
+// Hai lượt có thể trùng giờ và trùng vị trí. Sự kiện nền có thể đã bị dọn.
+fn archive_count(tx: &Transaction<'_>, id: Uuid) -> Result<i64, AppError> {
+    Ok(tx.query_row(
+        "SELECT count(*) FROM archive_op_items i JOIN archive_ops a USING(op_id)
+        WHERE i.object_id=?1 AND a.op_kind='archive'",
+        [id.as_bytes()],
+        |r| r.get(0),
+    )?)
+}
+
+fn undo_position(
+    tx: &Transaction<'_>,
+    ctx: ContextId,
+    id: Uuid,
+    target: OpId,
+) -> Result<(), AppError> {
+    let raw: String = tx
+        .query_row(
+            "SELECT i.before FROM structure_ops s JOIN structure_op_items i USING(op_id)
+         WHERE s.op_id=?1 AND s.context_id=?2 AND s.op_kind='chapter_restore'
+           AND i.item_no=0 AND i.object_id=?3 AND i.before IS NOT NULL
+           AND json_type(i.before,'$.volume_id') IS NOT NULL",
+            params![target.to_bytes(), ctx.to_bytes(), id.as_bytes()],
+            |r| r.get(0),
+        )
+        .optional()?
+        .ok_or_else(conflict)?;
+    #[derive(serde::Deserialize)]
+    struct Position {
+        volume_id: Option<VolumeId>,
+        sort_key: String,
+        volume_archived: bool,
+        archive_count: i64,
+    }
+    let old: Position = serde_json::from_str(&raw).map_err(|_| conflict())?;
+    if old.archive_count != archive_count(tx, id)? {
+        return Err(conflict());
+    }
+    // Bỏ nhóm xóa dòng Quyển và gỡ liên kết, nhưng giữ nguyên khóa.
+    let volume = tx
+        .query_row(
+            "SELECT volume_id FROM volumes WHERE volume_id=?1",
+            [old.volume_id.map(|v| v.to_bytes())],
+            |r| r.get::<_, [u8; 16]>(0),
+        )
+        .optional()?;
+    let expected = volume.filter(|_| !old.volume_archived);
+    let matched = tx.execute(
+        "UPDATE chapter_placements SET volume_id=?3
+        WHERE context_id=?1 AND chapter_id=?2 AND sort_key=?4 AND volume_id IS ?5",
+        params![
+            ctx.to_bytes(),
+            id.as_bytes(),
+            volume,
+            old.sort_key,
+            expected
+        ],
+    )?;
+    if matched != 1 {
+        return Err(conflict());
     }
     Ok(())
 }

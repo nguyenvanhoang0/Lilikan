@@ -14,23 +14,35 @@ fn decode(row: &rusqlite::Row<'_>, col: usize) -> rusqlite::Result<Bound> {
 
 impl Facts<'_, '_> {
     pub(super) fn load(&self, profile: Uuid) -> Result<Vec<Fact>, AppError> {
-        let mut q = self.tx.prepare(
+        Fact::load(self.tx, self.context_id, profile, Some(self.attribute_code))
+    }
+}
+
+impl Fact {
+    pub(super) fn load(
+        tx: &Transaction,
+        context_id: ContextId,
+        profile: Uuid,
+        attribute_code: Option<&str>,
+    ) -> Result<Vec<Self>, AppError> {
+        let mut q = tx.prepare(
             "SELECT fact_id, value, start_mode, start_chapter_id, start_scene_id,
-                    end_mode, end_chapter_id, end_scene_id
+                    end_mode, end_chapter_id, end_scene_id, attribute_code
              FROM moc_fact_states
-             WHERE context_id=? AND profile_id=? AND attribute_code=? AND line_id IS NULL
+             WHERE context_id=? AND profile_id=? AND (?3 IS NULL OR attribute_code=?3) AND line_id IS NULL
                AND start_mode IN ('chapter','scene','unknown')
                AND end_mode IN ('chapter','scene','unknown','ongoing')
              ORDER BY fact_id",
         )?;
         let mut rows = q.query(params![
-            self.context_id.to_bytes(),
+            context_id.to_bytes(),
             profile.as_bytes(),
-            self.attribute_code
+            attribute_code
         ])?;
         let mut facts = vec![];
         while let Some(r) = rows.next()? {
             facts.push(Fact {
+                attribute_code: r.get(8)?,
                 id: Uuid::from_bytes(r.get(0)?),
                 value: serde_json::from_str(&r.get::<_, String>(1)?)
                     .map_err(|_| AppError::new("internal.bug"))?,

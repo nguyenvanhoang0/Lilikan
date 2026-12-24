@@ -268,6 +268,7 @@ fn p_c12_rejected_surrogate_save_keeps_revision_searchable() {
 
     let reopened = editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target: doc,
             pane_id: PANE.into(),
             is_main_pane: false,

@@ -282,6 +282,7 @@ fn keeps_empty_story_volume_and_draft_across_reopen() {
     assert!(
         Editor::new(vault.clone())
             .ed_doc_open(EdDocOpenReq {
+                continue_writing: false,
                 target: DocTarget { context_id, doc_id },
                 pane_id: "main-pane".to_owned(),
                 is_main_pane: true,

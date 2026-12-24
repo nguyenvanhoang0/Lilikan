@@ -24,7 +24,7 @@ impl Copy<'_> {
             ))
         })? {
             let (old, code, mut value) = row?;
-            self.tx.execute(
+            let inserted = self.tx.execute(
                 "INSERT INTO wiki_attribute_defs(scope_id, attribute_code, name, value_kind, ref_kind,
                  unit, function_key, time_varying, hidden, builtin, sort, created_utc_ms)
                  SELECT ?2, attribute_code, name, value_kind, ref_kind, unit, function_key, time_varying,
@@ -43,7 +43,7 @@ impl Copy<'_> {
                 let mapping = match options.entry(code) {
                     std::collections::btree_map::Entry::Occupied(e) => e.into_mut(),
                     std::collections::btree_map::Entry::Vacant(e) => {
-                        let ids = self.options(e.key())?;
+                        let ids = self.options(e.key(), dst.builtin, inserted != 0)?;
                         e.insert(ids)
                     }
                 };
@@ -69,35 +69,54 @@ impl Copy<'_> {
         Ok(())
     }
 
-    fn options(&self, code: &str) -> Result<BTreeMap<Uuid, Uuid>, AppError> {
+    fn options(
+        &self,
+        code: &str,
+        builtin: bool,
+        new_field: bool,
+    ) -> Result<BTreeMap<Uuid, Uuid>, AppError> {
         let mut map = BTreeMap::new();
         let mut query = self.tx.prepare(
-            "SELECT option_id, name FROM wiki_attribute_options WHERE scope_id = ?1
+            "SELECT option_id, name, builtin_code FROM wiki_attribute_options WHERE scope_id = ?1
              AND attribute_code = ?2 ORDER BY sort, option_id",
         )?;
         for row in query.query_map(params![self.owner.as_bytes(), code], |r| {
-            Ok((r.get::<_, [u8; 16]>(0)?, r.get::<_, String>(1)?))
+            Ok((
+                r.get::<_, [u8; 16]>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, Option<String>>(2)?,
+            ))
         })? {
-            let (old, name) = row?;
-            let found = self
+            let (old, name, source_key) = row?;
+            // Khi chép trong kho, tên tự đặt không được nhận mã của lựa chọn đích.
+            let key = source_key.as_deref().filter(|_| builtin);
+            // Trường mặc định vừa tạo chưa có lựa chọn đích nào để khớp.
+            // Mỗi hàng nguồn cần ID riêng dù trùng tên với hàng vừa chép.
+            let found = if new_field && builtin {
+                None
+            } else {
+                self
                 .tx
                 .query_row(
                     "SELECT option_id FROM wiki_attribute_options WHERE scope_id = ?1 AND attribute_code = ?2
-                     AND name = ?3 ORDER BY sort, option_id LIMIT 1",
-                    params![self.story.as_bytes(), code, name],
+                     AND (builtin_code=?4 OR (builtin_code IS NULL AND name=?3))
+                     ORDER BY builtin_code IS NULL, sort, option_id LIMIT 1",
+                    params![self.story.as_bytes(), code, name,key],
                     |r| r.get::<_, [u8; 16]>(0),
                 )
-                .optional()?;
+                .optional()?
+            };
             let target = if let Some(id) = found {
                 Uuid::from_bytes(id)
             } else {
                 let id = Uuid::new_v4();
                 self.tx.execute(
                     "INSERT INTO wiki_attribute_options(option_id, scope_id, attribute_code, name, sort,
-                     hidden, builtin)
-                     SELECT ?2, ?3, attribute_code, name, sort, hidden, builtin FROM wiki_attribute_options
+                     hidden, builtin,builtin_code)
+                     SELECT ?2, ?3, attribute_code, name, sort, hidden,
+                     CASE WHEN builtin_code IS NOT NULL AND ?4 IS NULL THEN 0 ELSE builtin END,?4 FROM wiki_attribute_options
                      WHERE option_id = ?1",
-                    params![old, id.as_bytes(), self.story.as_bytes()],
+                    params![old, id.as_bytes(), self.story.as_bytes(),key],
                 )?;
                 id
             };

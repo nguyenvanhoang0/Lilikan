@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** `[kind]` của `danh_muc_ma.toml`, codec `m04_tl` của [P-M35](P-M35-codec-goi-timeline.md), màn [P-B70](P-B70-tab-timeline-va-cot-arc.md), lệnh `tl_arc_*` ở [P-B43](P-B43-lenh-tauri-timeline.md).
 - **Bản sửa của** Không có. Thiết kế nói xóa là đưa vào Lưu trữ, lõi chưa có cách bỏ Arc. Chủ dự án đồng ý mở phiếu 23/12 09:08. Sửa 23/12 (TL) theo báo cáo định kì 09:30, chủ dự án đồng ý 14:01: cảnh nào thuộc Quyển. Sửa 24/12 (TL) theo mô phỏng #713, chủ dự án đồng ý 08:26: và báo cáo định kì 06:30: Arc thành đối tượng của Lưu trữ chung thay cho cột riêng, nên cỡ M; kiểu trả về và thành viên đang Lưu trữ khi đọc theo Quyển.
 
-- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #713 đã duyệt 24/12 · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #713 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-M35](P-M35-codec-goi-timeline.md) (codec phải coi Arc là đối tượng; [P-M20](P-M20-timeline-canh-du-kien-arc.md) đã gộp); **Mở khóa** P-B48 (dự kiến)
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M49`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**10 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M49`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,10 +19,12 @@
 | 4 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 285–352 | 285–352 | 203 |
 | 5 | `crates/lilikan-core/src/modules/m04_tl/view.rs` | dòng 112–198 | 112–198 | 356 |
 | 6 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 217–260 | 217–260 | 255 |
-| 7 | `crates/lilikan-core/src/modules/m04_tl/mod.rs` | dòng 37–110 | 37–110 | 188 |
+| 7 | `crates/lilikan-core/src/modules/m04_tl/mod.rs` | dòng 40–113 | 40–113 | 188 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/object_registry.rs` | dòng 20–48 | 20–48 | 94 |
+| 9 | `crates/lilikan-core/src/modules/m04_tl/exchange/wire.rs` | dòng 64–110 | 64–110 | 82 |
+| 10 | `crates/lilikan-core/src/modules/m04_tl/exchange/wire.rs` | dòng 255–290 | 255–290 | 100 |
 
-TL thêm dòng của codec `m04_tl` khi P-M35 gộp.
+P-M35 đã gộp 24/12 (#528); hai hàng cuối là chỗ codec mô tả Arc và thành viên.
 
 ## Mục tiêu
 

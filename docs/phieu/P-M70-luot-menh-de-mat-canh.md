@@ -1,0 +1,109 @@
+# P-M70 · Lượt mệnh đề mất cảnh: nổi lên, ẩn được, tự về khi khôi phục
+
+- **Tạo lúc** 2026-12-24 21:38 (UTC+07:00)
+- **Ảnh hưởng đến** `prop_turns`, `prop_propositions`; việc Cần xử lý `turn_orphaned`; [P-M64](P-M64-loc-menh-de-theo-chuong-dang-chua-canh.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md); màn Mệnh đề (8C-8).
+- **Bản sửa của** Không có. Hàng 8C-4 (MD-04) của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31.
+
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Schema, Cơ chế (N8, N10) · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-M66](P-M66-timeline-bao-canh-doi-cho.md) (điểm báo của cảnh), danh mục `[m06.prop] orphan_code` (TL, PR danh mục); [P-M41](P-M41-menh-de-luot.md) đã gộp #605, [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp #684; **Mở khóa** 8C-6 (Kế hoạch đợt 4)
+
+## Mục lục đọc
+
+**8 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M70`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phat-trien/sqlite/workspace/m06_prop/0002_luot_va_nguoi.sql` | dòng 33–88 | 33–88 | 345 |
+| 2 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 115–214 | 115–214 | 347 |
+| 3 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 459–509 | 459–509 | 223 |
+| 4 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 5–62 | 5–62 | 201 |
+| 5 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 155–228 | 155–228 | 270 |
+| 6 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 34–66 | 34–66 | 127 |
+| 7 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 1–48 | 1–48 | 199 |
+| 8 | `docs/phieu/P-M41-menh-de-luot.md` | dòng 47–49 | 47–49 | 339 |
+
+TL thêm `contracts/scene_change.rs` khi P-M66 gộp.
+
+
+## Mục tiêu
+
+Mệnh đề «Ai làm vỡ chậu cây?» bắt đầu ở cảnh 20.1, có lượt ở 20.3 và 22.2. Tác giả Lưu trữ cảnh 20.3: lượt đó nổi lên ở trang Mệnh đề là «mất cảnh», và Cần xử lý có một việc. Tác giả gắn lượt sang cảnh 20.5 thì việc đóng; hoặc ẩn lượt; hoặc khôi phục cảnh thì lượt về như cũ, không phải sửa gì.
+
+Dời cảnh 20.3 sang Chương 21 rồi tắt Timeline: lượt hiện ở Chương 21.
+
+## Bất biến
+
+1. **Trạng thái tính từ hiện trạng.** Với mỗi lượt bị động tới, xét theo thứ tự:
+   - Chương đã lưu của lượt đang ở Lưu trữ → `chapter_archived`.
+   - Lượt có cảnh mà cảnh không còn trong mạch (Lưu trữ, `cut`) → `scene_deleted`. Cảnh chưa có vị trí vẫn là còn trong mạch.
+   - Lượt đứng trước điểm bắt đầu của mệnh đề theo thứ tự kể của P-M41 → `scene_moved`.
+   - Còn lại → `none`.
+   Vì tính từ hiện trạng nên khôi phục, dời về, hoàn tác đều tự trả `none`.
+2. **Lượt bị động tới** là lượt gắn cảnh hay Chương trong lượt báo, và mọi lượt của mệnh đề có điểm bắt đầu trong lượt báo. Điểm bắt đầu không còn vị trí thì không xét `scene_moved`.
+3. **Chương đã lưu đi theo cảnh.** Cảnh đổi Chương thì cập nhật `prop_turns.chapter_id` và `prop_propositions.start_chapter_id` của hàng gắn cảnh đó. Cảnh về chưa có vị trí thì giữ Chương cũ.
+4. **Không đụng cờ của tác giả.** `hidden` giữ nguyên trong mọi trường hợp. Ẩn lượt mất cảnh dùng cột riêng `orphan_hidden`; về `none` thì cột này về 0.
+5. **Ẩn ngay** khi thiết lập `prop.hide_orphans_on_delete` bật và lượt vừa thành `chapter_archived` hoặc `scene_deleted`. `scene_moved` không tự ẩn. Bên gọi truyền lựa chọn của hộp xóa thì lựa chọn đó thắng thiết lập.
+6. **Việc Cần xử lý.** Lượt khác `none` và không ẩn: một việc `turn_orphaned`. Về `none`, bị ẩn, hoặc được gắn chỗ khác: việc đóng (`done`). Tác giả đã bỏ qua việc (`dismissed`) thì chỉ mở lại khi mã đổi.
+7. **Lượt mất cảnh không tính.** `list_turns` vẫn trả kèm mã để giao diện làm nổi. Bảng câu trả lời của P-M67 bỏ qua mọi lượt khác `none`, dù có ẩn hay không.
+8. **Gắn chỗ khác** là sửa lượt như P-M41, với mọi phép kiểm cũ; ghi xong tính lại theo Bất biến 1.
+9. **Công tắc.** `wiki.prop` tắt vẫn cập nhật, để bật lại không sai; không mở việc mới. Timeline tắt: chỉ xét `chapter_archived`, không đổi mã khác.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu, gồm khôi phục cảnh; mở lại kho giữa các bước | như Mục tiêu |
+| 2 | Dời cảnh 20.3 sang Chương 21, tắt Timeline, bật lại | Chương 21 khi tắt, đúng cảnh khi bật |
+| 3 | Lưu trữ Chương 20 (có lượt gắn cảnh và lượt gắn Chương), rồi khôi phục | cả hai `chapter_archived`, rồi `none` |
+| 4 | Lưu trữ cảnh 20.3, rồi Lưu trữ Chương 20, rồi chỉ khôi phục Chương | `scene_deleted`, `chapter_archived`, `scene_deleted` |
+| 5 | Dời cảnh bắt đầu 20.1 sang Chương 25 | lượt 20.3, 22.2 thành `scene_moved`; `start_chapter_id` là Chương 25; dời về thì `none` |
+| 6 | Dời Chương 22 lên trước Chương 20 | lượt 22.2 `scene_moved` |
+| 7 | Thiết lập ẩn ngay bật, Lưu trữ cảnh; khôi phục | `orphan_hidden` 1, không có việc; rồi 0 |
+| 8 | Lượt đang tắt (`hidden`), Lưu trữ rồi khôi phục cảnh | `hidden` vẫn 1 |
+| 9 | Hộp xóa chọn không ẩn khi thiết lập bật | nổi lên, có việc |
+| 10 | Lượt mất cảnh, gắn sang cảnh đang có lượt khác của mệnh đề | lỗi như P-M41, việc vẫn mở |
+| 11 | Tác giả ẩn, rồi hiện lại lượt mất cảnh | việc đóng, rồi mở |
+| 12 | Tác giả bỏ qua việc, dời Chương khác | việc vẫn ở trạng thái bỏ qua |
+| 13 | Mệnh đề Lưu trữ hoặc đã đóng có lượt mất cảnh | mã cập nhật; mệnh đề Lưu trữ không mở việc |
+| 14 | Cảnh chưa có vị trí | `none` |
+| 15 | `wiki.prop` tắt khi Lưu trữ cảnh, rồi bật | mã đúng, không có việc |
+| 16 | N2 trả lỗi khi mở việc (bộ thử giả) | cảnh không vào Lưu trữ |
+| 17 | Migration trên kho có lượt, người trong lượt, điểm kết thúc | mọi hàng nguyên, `orphan_hidden` 0, khóa ngoại và chỉ mục đủ |
+
+## Phạm vi sửa
+
+`docs/phat-trien/sqlite/workspace/m06_prop/` (một migration mới, số kế tiếp), `crates/lilikan-core/src/modules/m06_prop/` và bộ thử; `crates/lilikan-core/src/foundation/n2_library/review.rs`: hàm mở, đóng việc `turn_orphaned` (ngoài làn D, vì N2 là chủ ghi `review_queue`, phiếu cho phép, ghi lý do trong PR). Không lệnh Tauri.
+
+## Hợp đồng
+
+- **Migration:** dựng lại `prop_turns` và các bảng trỏ tới nó (`prop_turn_people`, `prop_endpoints`) theo cách của `0002`: bỏ `CHECK` liệt kê ở `orphan_code` (tập còn tăng, app kiểm theo danh mục), thêm `orphan_hidden INTEGER NOT NULL DEFAULT 0 CHECK (orphan_hidden IN (0, 1))`. Người làm nộp DDL trong kế hoạch.
+- Một kiểu, ví dụ `PropositionPlaces { hide: Option<bool> }`, hiện thực cả `NarrativeChangeHook` của N2 và `SceneChangeHook` của P-M66. `hide` trống thì đọc thiết lập.
+- `set_orphan_hidden(vault, ctx, turn, hidden)`: chỉ nhận lượt khác `none`, lượt `none` trả `input.invalid`.
+- `Turn` thêm `orphan` và `orphan_hidden`.
+- Việc: `dedupe_key = 'turn:<turn_id>'`; lượt không phải đối tượng N1 nên `target` là mệnh đề (`prop_proposition`), `payload = {"turn_id", "orphan_code"}`.
+- P-M67 gộp trước thì phiếu này thêm phép bỏ qua ở Bất biến 7 vào bảng của nó; gộp sau thì P-M67 làm.
+- P-M64 vẫn đúng: Chương hiện hành và Chương đã lưu nay trùng nhau khi điểm báo đã nối.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05, MHT-06; Truyện 3.000 Chương, 2.000 lượt.
+- **Ngoài miền:** xóa vĩnh viễn Chương, cảnh; cảnh đổi thứ tự trong cùng Chương do sửa chữ (P-M66 không báo).
+
+## Tiến độ
+
+- [ ] Kế hoạch kèm DDL (phiên đầu chỉ nộp kế hoạch)
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Migration, điểm nối, việc Cần xử lý
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mười bảy ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (trừ ca 14).
+- [ ] Các ca của P-M40, P-M41 vẫn đạt; chỉ đổi chỗ dựng `Turn` ở bộ thử.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Tự chuyển lượt gắn Chương sang cảnh khi Chương được chia cảnh: app không biết cảnh nào có sự việc, nên lượt giữ gắn Chương và tác giả đổi bằng tay; lệnh Tauri (8C-7); giao diện và ô chọn ở hộp xóa (8C-8).
+
+## Bàn giao

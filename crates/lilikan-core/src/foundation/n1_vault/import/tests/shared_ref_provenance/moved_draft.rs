@@ -81,6 +81,7 @@ impl Draft {
         let open = self
             .editor
             .ed_doc_open(EdDocOpenReq {
+                continue_writing: false,
                 target,
                 pane_id: "draft".into(),
                 workspace_key: None,

@@ -11,6 +11,9 @@ use crate::{
 };
 
 mod arc;
+pub mod commands;
+mod exchange;
+pub use exchange::TimelineCodec;
 pub mod parts;
 mod reader;
 pub use reader::TimelineReadProvider;

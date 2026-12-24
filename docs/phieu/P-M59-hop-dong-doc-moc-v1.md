@@ -4,25 +4,26 @@
 - **Ảnh hưởng đến** tìm trạng thái theo mốc TK-07 ([P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md)), màn Wiki × Timeline (9-7).
 - **Bản sửa của** Không có. Hàng 9-8 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. TL đã viết hợp đồng, schema, bản giả và truy vấn tham chiếu cùng phiếu này. Sửa 24/12 (TL) theo mô phỏng #716, chủ dự án đồng ý 08:26: đầu cuối là Chương thì tới hết Chương, hồ sơ đã gộp bỏ qua, chỗ đặt ca trên kho mẫu, Mục tiêu nêu đủ kết quả.
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #716 đã duyệt 24/12 · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #716 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-M58](P-M58-lich-su-thay-doi-du-kien.md) ([P-M47](P-M47-trang-thai-theo-moc.md) đã gộp); **Mở khóa** 9-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
 
-**10 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M59`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**11 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M59`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/hop-dong/doc/moc.v1.toml` | toàn tệp | 1–39 | 533 |
 | 2 | `docs/phat-trien/hop-dong/kiem_hop_dong.py` | dòng 295–410 | 295–410 | 807 |
-| 3 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 22–66 | 22–66 | 145 |
-| 4 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 218–258 | 218–258 | 152 |
-| 5 | `crates/lilikan-core/src/contracts/fixture.rs` | dòng 1–60 | 1–60 | 183 |
-| 6 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 85–141 | 85–141 | 202 |
-| 7 | `crates/lilikan-core/src/contracts/fixture.rs` | dòng 105–225 | 105–225 | 266 |
+| 3 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 26–70 | 26–70 | 145 |
+| 4 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 248–288 | 248–288 | 152 |
+| 5 | `crates/lilikan-core/src/contracts/fixture.rs` | dòng 1–60 | 1–60 | 181 |
+| 6 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 89–137 | 89–137 | 157 |
+| 7 | `crates/lilikan-core/src/contracts/fixture.rs` | dòng 79–226 | 79–226 | 324 |
 | 8 | `crates/lilikan-core/src/modules/m02_wiki/tests.rs` | dòng 58–103 | 58–103 | 111 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 310–320 | 310–320 | 21 |
 | 10 | `crates/lilikan-core/tests/import_package.rs` | dòng 1–40 | 1–40 | 70 |
+| 11 | `crates/lilikan-core/src/modules/m07_facts/history.rs` | dòng 1–98 | 1–98 | 305 |
 
 ## Mục tiêu
 

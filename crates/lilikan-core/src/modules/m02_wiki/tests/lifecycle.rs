@@ -173,7 +173,12 @@ fn merge_moves_exactly_the_logged_positions_and_emits_one_event() {
             |row| row.get(0),
         )
         .unwrap();
-    assert_eq!(serde_json::from_str::<Value>(&log).unwrap(), moved_log());
+    // Nghiệm thu P-M57: nhật ký mới có phần rỗng, giữ mẫu P-M12 cũ để thử đọc ngược.
+    let mut expected = moved_log();
+    expected["parts"] = json!({});
+    expected["order"] = json!([]);
+    expected["needs_review"] = json!([]);
+    assert_eq!(serde_json::from_str::<Value>(&log).unwrap(), expected);
     assert_eq!(merge_profiles(&vault, op_id, X, Y, 6).unwrap(), merge_id);
     assert_eq!(merge_count(&conn), (1, 1, 1));
     let (source, payload): ([u8; 16], String) = conn

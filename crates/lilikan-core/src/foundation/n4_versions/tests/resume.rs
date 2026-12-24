@@ -94,9 +94,10 @@ fn choosing_main_retargets_doc_and_only_the_matching_space() {
     assert_eq!(read("new", ResumeScope::Doc(target)).revision_id, tip_v1);
     let branch_point = read("branch", ResumeScope::Space);
     assert_eq!(branch_point.target, branch);
-    assert_eq!(branch_point.revision_id, tip_v1);
+    assert_eq!(branch_point.revision_id, tip_v2);
     let branch_open = editor
         .ed_doc_open(crate::foundation::n3_editor::EdDocOpenReq {
+            continue_writing: false,
             target: branch_point.target,
             pane_id: PANE.into(),
             is_main_pane: true,
@@ -104,7 +105,17 @@ fn choosing_main_retargets_doc_and_only_the_matching_space() {
         })
         .unwrap();
     assert_eq!(branch_open.revision_id, tip_v1);
-    assert_eq!(branch_open.resume, Some(branch_point));
+    assert_eq!(branch_open.resume.unwrap().revision_id, tip_v1);
+    let continued = editor
+        .ed_doc_open(crate::foundation::n3_editor::EdDocOpenReq {
+            continue_writing: true,
+            target: branch,
+            pane_id: PANE.into(),
+            is_main_pane: true,
+            workspace_key: Some("branch".into()),
+        })
+        .unwrap();
+    assert_eq!(continued.resume, Some(branch_point));
     let saved_branch_revision = vault
         .read(DbFile::Workspace, |conn| {
             Ok(conn.query_row(
@@ -121,7 +132,12 @@ fn choosing_main_retargets_doc_and_only_the_matching_space() {
     assert_eq!(count_event(&vault, "doc.main_changed", req.op_id.0), 1);
 }
 
-fn inherited_branch(vault: &Vault, target: DocTarget, main: Uuid, working: Uuid) -> DocTarget {
+pub(super) fn inherited_branch(
+    vault: &Vault,
+    target: DocTarget,
+    main: Uuid,
+    working: Uuid,
+) -> DocTarget {
     let branch = ContextId(Uuid::new_v4());
     vault.write(DbFile::Workspace, |tx| {
         let parent = target.context_id.to_bytes();
@@ -174,7 +190,7 @@ fn review_a08_b1_resume_opens_and_saves_on_the_selected_tip() {
         let target = doc(&editor, context(&vault));
         let v1 = write_text(&editor, target, "Hải đăng");
         let old_version = opened(&editor, target).version_id;
-        ver_create(&vault, create_req(&editor, target), 2).unwrap();
+        let initial_copy = ver_create(&vault, create_req(&editor, target), 2).unwrap();
         let v2 = write_text(&editor, target, "Mưa ngâu");
         let current = opened(&editor, target);
         let paragraph_id = current.content["content"][0]["attrs"]["id"]
@@ -216,6 +232,7 @@ fn review_a08_b1_resume_opens_and_saves_on_the_selected_tip() {
 
         let open = editor
             .ed_doc_open(EdDocOpenReq {
+                continue_writing: false,
                 target: point.target,
                 pane_id: PANE.into(),
                 is_main_pane: true,
@@ -240,7 +257,10 @@ fn review_a08_b1_resume_opens_and_saves_on_the_selected_tip() {
                 content: content.clone(),
             })
         };
-        assert_eq!(save(v2).unwrap_err().code, "conflict.stale");
+        assert_eq!(
+            save(initial_copy.revision_id).unwrap_err().code,
+            "conflict.stale"
+        );
         let saved = save(point.revision_id).unwrap();
         let after = opened(&editor, target);
         assert_eq!(after.revision_id, saved.revision_id);
@@ -278,6 +298,7 @@ fn review_a08_b5_resume_without_a_local_point_opens_and_saves_the_main_tip() {
 
     let open = editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target,
             pane_id: PANE.into(),
             is_main_pane: true,
@@ -322,9 +343,9 @@ enum SavedPoint {
     Missing,
 }
 
-// Hồi quy A08-B7 và bảng nghiệm thu vòng 4: đích ghi độc lập với mốc lưu neo.
+// Hồi quy A08-B7 và bảng nghiệm thu vòng 4: P-A61 chọn tip của bản đã lưu nếu còn dùng được.
 #[test]
-fn review_a08_b7_resume_uses_the_main_tip_for_every_saved_point_state() {
+fn review_a08_b7_resume_uses_saved_version_or_main_without_point() {
     for choose_main in [true, false] {
         for saved in [
             SavedPoint::OlderMain,
@@ -419,18 +440,19 @@ fn check_resume_destination(choose_main: bool, saved: SavedPoint) {
     let before = history(&vault, target);
     assert_eq!(before.main_version_id, main);
     assert_eq!(before.main_auto, !choose_main);
+    let other = matches!(saved, SavedPoint::OtherVersion);
     let expected = ResumePoint {
         target,
-        version_id: main,
-        revision_id: main_tip,
+        version_id: if other { copy.version_id } else { main },
+        revision_id: if other { copy_tip } else { main_tip },
         caret: (!matches!(saved, SavedPoint::Missing)).then_some(caret),
-        scroll_ratio: if matches!(saved, SavedPoint::OnTip) && !choose_main {
+        scroll_ratio: if other || matches!(saved, SavedPoint::OnTip) && !choose_main {
             Some(0.5)
         } else {
             None
         },
     };
-    let relocated = matches!(saved, SavedPoint::OlderMain | SavedPoint::OtherVersion);
+    let relocated = matches!(saved, SavedPoint::OlderMain);
     for scope in scopes {
         let result = editor
             .ed_resume_get(EdResumeGetReq {
@@ -448,6 +470,7 @@ fn check_resume_destination(choose_main: bool, saved: SavedPoint) {
     }
     let open = editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: true,
             target,
             pane_id: PANE.into(),
             is_main_pane: true,
@@ -460,7 +483,11 @@ fn check_resume_destination(choose_main: bool, saved: SavedPoint) {
     assert_eq!(open.resume_relocated, relocated);
     assert_eq!(
         open.content["content"][0]["content"][0]["text"],
-        "Hải đăng sáng"
+        if other && choose_main {
+            "Mưa ngâu"
+        } else {
+            "Hải đăng sáng"
+        }
     );
     assert_eq!(
         history(&vault, target).working_revision_id,
@@ -482,12 +509,13 @@ fn check_resume_destination(choose_main: bool, saved: SavedPoint) {
         .unwrap();
     let after = opened(&editor, target);
     assert_eq!(after.revision_id, saved.revision_id);
-    assert_eq!(after.version_id, main);
+    assert_eq!(after.version_id, open.version_id);
     assert_eq!(after.content, content);
     assert!(
         history(&vault, target)
             .versions
             .iter()
-            .any(|v| v.version_id == copy.version_id && v.tip_revision_id == copy_tip)
+            .any(|v| v.version_id == copy.version_id
+                && v.tip_revision_id == if other { saved.revision_id } else { copy_tip })
     );
 }

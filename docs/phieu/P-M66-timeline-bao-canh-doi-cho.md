@@ -1,0 +1,93 @@
+# P-M66 · Timeline báo mô-đun khi cảnh đổi chỗ, Lưu trữ hoặc khôi phục
+
+- **Tạo lúc** 2026-12-24 21:38 (UTC+07:00)
+- **Ảnh hưởng đến** lượt mệnh đề ([P-M70](P-M70-luot-menh-de-mat-canh.md)), dữ kiện theo mốc ([P-M69](P-M69-doi-moc-anh-huong-du-kien.md)); phiếu nối lệnh Timeline.
+- **Bản sửa của** Không có. TL thấy thiếu khi rà [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md) 24/12: Chương đã có điểm báo ([P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md)), cảnh thì chưa; chủ dự án đồng ý 24/12 21:31.
+
+- **Làn** D · **Bước** Đợt 4 (4-S) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N10) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp #684, [P-B43](P-B43-lenh-tauri-timeline.md) đã gộp #765); **Mở khóa** [P-M69](P-M69-doi-moc-anh-huong-du-kien.md), [P-M70](P-M70-luot-menh-de-mat-canh.md)
+
+## Mục lục đọc
+
+**7 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M66`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 34–140 | 34–140 | 301 |
+| 2 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 242–350 | 242–350 | 443 |
+| 3 | `crates/lilikan-core/src/modules/m04_tl/parts.rs` | dòng 196–336 | 196–336 | 429 |
+| 4 | `crates/lilikan-core/src/modules/m04_tl/parts/issues.rs` | dòng 62–112 | 62–112 | 168 |
+| 5 | `crates/lilikan-core/src/modules/m04_tl/parts/splitting.rs` | dòng 6–53 | 6–53 | 176 |
+| 6 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 163–293 | 163–293 | 588 |
+| 7 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 48–72 | 48–72 | 122 |
+
+
+## Mục tiêu
+
+Cảnh 20.3 đang neo vào Chương 20. Tác giả gỡ neo rồi gắn cảnh vào Chương 21, hoặc Lưu trữ cảnh đó. Mô-đun đã đăng ký được gọi ngay trong cùng giao dịch, biết cảnh nào vừa bị động tới và mạch kể trước, sau ra sao. Mô-đun báo lỗi thì cả thao tác quay lui.
+
+## Bất biến
+
+1. **Báo trong giao dịch, sau khi ghi.** Điểm nối đọc kho thấy trạng thái mới. Lỗi của bất kỳ điểm nối nào quay lui cả lượt, trả nguyên lỗi đó.
+2. **Chỉ báo khi mạch kể đổi thật.** So dãy cặp (`chapter_id`, `scene_id`) theo thứ tự, bỏ qua `index`, trước và sau thao tác. Giống nhau thì không gọi. Ví dụ dời cảnh về đúng chỗ cũ, sửa mô tả phần, gắn thêm phần thứ hai mà cảnh không đổi chỗ.
+3. **Mỗi thao tác một lần gọi** cho mỗi điểm nối, theo thứ tự truyền vào, kể cả khi thao tác chạm hai cảnh (tách phần thành cảnh mới).
+4. **Nói rõ cảnh nào.** `scenes` là các cảnh mà thao tác trực tiếp đụng tới, không gồm cảnh bị đẩy chỗ theo.
+5. **Không đụng mạch kể thì không tốn gì.** Danh sách điểm nối rỗng thì không đọc mạch kể, mọi hàm chạy như hiện nay.
+6. **Công tắc.** Điểm báo không tự xét `tl.lin`; thao tác nào chạy được thì báo. Việc bỏ qua là của bên nhận.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Gỡ neo của phần đầu cảnh 20.3 rồi gắn vào Chương 21 | hai lời gọi: cảnh rời Chương 20 về chưa có vị trí, rồi vào Chương 21; `before`, `after` đúng từng lượt |
+| 2 | Lưu trữ cảnh, khôi phục cảnh | mỗi lượt một lời gọi; cảnh mất khỏi `after`, rồi có lại đúng chỗ |
+| 3 | Dời cảnh chưa có bản văn trong nhóm; dời về đúng chỗ cũ | một lời gọi; không lời gọi |
+| 4 | Gắn cảnh đầu tiên vào Chương chưa chia cảnh | `before` có đơn vị Chương, `after` có đơn vị cảnh |
+| 5 | Đổi thứ tự phần làm phần khác thành phần đầu ở Chương khác | một lời gọi, cảnh đổi Chương |
+| 6 | Tách phần thành cảnh mới | một lời gọi, `scenes` có cả hai cảnh |
+| 7 | Xóa phần duy nhất có neo | cảnh về chưa có vị trí |
+| 8 | Đánh dấu cảnh `cut` | nếu lõi đã có ca dùng đổi `planning_code` thì như Lưu trữ; chưa có thì ghi vào Bàn giao, không thêm ca dùng |
+| 9 | Sửa tên, tóm tắt, loại cảnh; thêm phần không neo | không lời gọi |
+| 10 | Hai điểm nối, điểm thứ hai trả lỗi | không hàng, sự kiện nào được ghi; lỗi trả về là lỗi của điểm nối |
+| 11 | Gửi lại cùng `op_id` Lưu trữ cảnh | không lời gọi thứ hai |
+| 12 | Gọi hàm cũ, không điểm nối | kết quả như trước; đếm thấy không đọc mạch kể |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/contracts/` (tệp mới `scene_change.rs`, ngoại lệ làn TL, phiếu cho phép), `crates/lilikan-core/src/modules/m04_tl/` và bộ thử của nó. Không migration, không lệnh Tauri.
+
+## Hợp đồng
+
+- `contracts/scene_change.rs`:
+  `SceneChange<'a> { context_id: ContextId, scenes: &'a [Uuid], before: &'a [NarrativeUnit], after: &'a [NarrativeUnit], now: UtcMs }`;
+  `trait SceneChangeHook { fn apply(&self, tx: &Transaction<'_>, change: &SceneChange<'_>) -> Result<(), AppError>; }`.
+  Thêm hàm đọc `relocated()` trả các cảnh trong `scenes` có Chương khác nhau giữa `before` và `after`, kèm Chương cũ và mới (trống là chưa có vị trí hoặc không có trong mạch).
+- M4 có **một** hàm bọc dùng chung: chụp mạch kể, chạy thân, chụp lại, so, gọi điểm nối. Mạch kể đọc bằng `narrative` có sẵn trong `reader.rs`, không đi qua phép kiểm `tl.lin`.
+- Thêm biến thể `_with_hooks` cho `move_scene`, `archive_scene`, `restore_scene`; hàm cũ giữ chữ ký và gọi với danh sách rỗng. Các hàm phần cảnh nhận `&Transaction` (`append`, `attach`, `reorder`, `remove`, `split`, `relink`, `unlink`) không thêm tham số: bên gọi bọc chúng bằng hàm chung ở trên.
+- Kiểu mới không derive `TS`.
+- `archive_scene`, `restore_scene` chưa phân biệt lượt gửi lại; so mạch kể trước, sau là đủ cho ca 11.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05, MHT-06; Truyện 3.000 Chương.
+- **Ngoài miền:** lượt lưu chữ của Doc. Lượt lưu không đổi Chương của cảnh, chỉ có thể đổi thứ tự hai cảnh trong cùng Chương; đọc mạch kể hai lần ở mỗi lượt lưu quá tốn.
+
+## Tiến độ
+
+- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [ ] Ca đỏ theo Bảng ca, bằng điểm nối giả ghi lại lời gọi
+- [ ] Hợp đồng, hàm bọc, ba biến thể
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mười hai ca của Bảng ca đạt; ca 1–7, 10 đỏ trước khi sửa.
+- [ ] Bộ thử có sẵn của `m04_tl` đạt, không sửa kỳ vọng.
+- [ ] `tools/check_boundaries.py` đạt.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Ghi sự kiện `tl.order_changed` (chưa phần nào đọc); nối điểm báo vào lệnh Tauri (8C-7, 9-7); điểm nhận ở M6, M7.
+
+## Bàn giao

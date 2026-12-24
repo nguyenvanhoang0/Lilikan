@@ -217,3 +217,62 @@ fn filled_catalog_accepts_an_author_section_choice() {
     initialize_missing_scopes(&vault, 2).unwrap();
     add_catalog_section(&vault, HANH, "abilities", 1).unwrap();
 }
+
+#[test]
+fn missing_gender_options_are_filled_once() {
+    // Trường Giới tính mặc định thiếu một lựa chọn có mã thì được bù; lựa chọn đã ẩn thì không.
+    let (directory, vault) = seeded_vault();
+    let conn = directory.workspace();
+    let codes = || -> Vec<String> {
+        conn.prepare(
+            "SELECT builtin_code FROM wiki_attribute_options
+             WHERE scope_id = ?1 AND builtin_code IS NOT NULL ORDER BY sort",
+        )
+        .unwrap()
+        .query_map([STORY.as_bytes()], |row| row.get(0))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap()
+    };
+    assert_eq!(codes(), ["male", "female", "other"]);
+    conn.execute(
+        "DELETE FROM wiki_attribute_options WHERE scope_id = ?1 AND builtin_code = 'female'",
+        [STORY.as_bytes()],
+    )
+    .unwrap();
+    conn.execute(
+        "UPDATE wiki_attribute_options SET hidden = 1 WHERE scope_id = ?1 AND builtin_code = 'male'",
+        [STORY.as_bytes()],
+    )
+    .unwrap();
+    assert_eq!(initialize_missing_scopes(&vault, 3).unwrap(), 1);
+    assert_eq!(codes(), ["male", "female", "other"]);
+    assert_eq!(fill_while_writer_is_held(&vault), Some(0));
+}
+
+#[test]
+fn author_gender_fields_are_not_missing_options() {
+    // Trường gender tự tạo, và trường gender mặc định đã đổi sang kiểu chữ: không ghi lại khi mở.
+    let (_directory, vault) = sample_vault();
+    create_definition(
+        &vault,
+        STORY,
+        &NewDefinition {
+            code: "gender",
+            name: "Giới của tôi",
+            kind: ValueKind::Text,
+            unit: None,
+            time_varying: false,
+            sort: 4,
+        },
+        &[],
+        1,
+    )
+    .unwrap();
+    initialize_missing_scopes(&vault, 2).unwrap();
+    change_definition_kind(&vault, LIBRARY, "gender", ValueKind::Text).unwrap();
+    for _ in 0..2 {
+        assert_eq!(fill_while_writer_is_held(&vault), Some(0));
+    }
+    assert!(!get_definition(&vault, STORY, "gender").unwrap().builtin);
+}
