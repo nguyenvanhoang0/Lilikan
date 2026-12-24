@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện (nhóm Ý tưởng)
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL) theo mô phỏng #626, chủ dự án đồng ý 10:05. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: Hoàn tác gỡ khi đã gắn lại cùng đích. Sửa 24/12 (TL) theo mô phỏng #734, chủ dự án đồng ý 14:18: đích gắn được, tag theo phạm vi và hỏi lại khi bỏ, ý Lưu trữ là lựa chọn riêng, ca Hoàn tác khi đã gắn lại, số dòng HTML.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #734 đã duyệt 24/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #734 đã duyệt 24/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
@@ -103,6 +103,7 @@ Ghi ý nhanh, Duyệt nhanh, bảng Ý tưởng cạnh bản văn ([P-B69](P-B69
 - **Đã đọc:** 11/11, cộng HTML, CSS và script của A26 (canvas `1798042426-8033`), hàm `name_key` ở `tags.rs`, báo cáo mô phỏng #734 (thân PR), và ba màn mẫu làm khuôn (`idea-capture`, `wiki-browse`, `shell/demo`).
 - **Đã xong:** `#/p/ideas` với chín tình huống ở `?state=`. Ảnh ở `app/screenshots/P-B68/`; nợ hình ở `docs/phat-trien/no-hinh/P-B68.md`.
 - **Kiểm:** `app/tests/ideas.spec.js` 21 ca. Màn là mới nên cả tệp đỏ trên mã cũ; ba quy tắc dễ sai được thử thêm bằng cách phá mã: bỏ chặn khi đã gắn lại, Hoàn tác về «Tham khảo», gắn trùng thêm hàng. Mỗi lần đúng một ca đỏ.
+- **Bộ kiểm trên máy đám mây:** ba ca `rebuild_faults` của lõi đỏ vì phiên chạy bằng root nên không bị từ chối ghi; tám ca `scrollbar.spec.js` không mở được Chromium đúng bản. PR không chạm Rust hay thanh cuộn; CI giao diện xanh ở Linux và Windows.
 - **Điểm nối cho phiếu sau:** `IdeasPage.svelte` nhận mọi dữ liệu và lệnh qua props (`actions.ts`), chỉ thay `sample.ts` và `IdeasSample.svelte`. `ontriage`, `oncapture` để trống nên chưa có nút «Duyệt nhanh», «Ghi ý». `onbody` gọi ở mỗi lần gõ, trừ lúc bộ gõ đang ghép; bên nối lệnh tự gộp nhịp lưu. Màn không import `idea-capture`, vì màn không được import màn khác, nên hai bên có kiểu `Idea` riêng.
 - **Bản mẫu:** «Mở nơi dùng» chỉ hiện thông báo; «Tạo hồ sơ…» mở `#/p/wiki-new` nhưng chưa điền tên.
 - **Còn mở:** Người kiểm xem hình trên Windows; nối lệnh thật (P-B46, dự kiến).
