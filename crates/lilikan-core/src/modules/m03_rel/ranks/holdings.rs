@@ -100,16 +100,28 @@ impl Ranks<'_, '_> {
         rank: Option<&str>,
         from: Bound,
     ) -> Result<Uuid, AppError> {
+        let h = op_id.0;
+        let old = self.target(h)?;
+        if let Some((old_context, old_system, _)) = old
+            && (old_context, old_system) != (context, s)
+        {
+            return Err(conflict());
+        }
         let (scope, kind) = self.system(s, true)?;
         if self.scope(context)? != scope {
             return Err(missing());
         }
-        let h = op_id.0;
-        let old = self.target(h)?;
-        let holder = self.holder(scope, holder, &kind)?;
-        if let Some(target) = old {
-            if target != (context, s, holder) {
-                return Err(conflict());
+        // MHT-06: so ý định đã lưu trước khi kiểm loại của một lượt ghi mới.
+        if let Some((_, _, stored_holder)) = old {
+            if holder != stored_holder {
+                self.active(scope, holder, "wiki_profile", "holder_id")
+                    .map_err(|e| match e.code.as_str() {
+                        "notfound.object" | "notfound.archived" => conflict(),
+                        _ => e,
+                    })?;
+                if self.wiki.resolve(self.tx, ResolveRequest { id: holder })? != stored_holder {
+                    return Err(conflict());
+                }
             }
             let (stored, bound) = self.tx.query_row(
                 "SELECT rank_id,from_mode,from_chapter_id,from_scene_id,from_world_min FROM
@@ -123,6 +135,7 @@ impl Ranks<'_, '_> {
                 Err(conflict())
             };
         }
+        let holder = self.holder(scope, holder, &kind)?;
         if let Some(rank) = rank {
             self.sort(s, rank)?;
         }

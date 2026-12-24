@@ -118,18 +118,44 @@ impl<'a, 'db> Ranks<'a, 'db> {
         }
         Ok((scope, kind))
     }
-    /// Tạo đối tượng và hệ cùng lúc. Thiếu tên hoặc loại trả input.invalid.
+    /// Dùng op_id làm mã hệ để gửi lại không sinh hệ thứ hai.
+    /// Đổi ý định với cùng mã trả conflict.state, thiếu tên hoặc loại trả input.invalid.
     pub fn create_rank_system(
         &self,
+        op_id: OpId,
         scope: Uuid,
         name: &str,
         applies_to: &str,
         now: UtcMs,
     ) -> Result<Uuid, AppError> {
         self.enabled(scope, true)?;
+        let s = op_id.0;
+        if self
+            .tx
+            .prepare("SELECT 1 FROM objects WHERE object_id=?")?
+            .exists([s.as_bytes()])?
+        {
+            let (owner, kind) = self.system(s, true).map_err(|e| {
+                if e.code == "notfound.object" {
+                    conflict()
+                } else {
+                    e
+                }
+            })?;
+            return if owner == scope
+                && kind == applies_to
+                && self
+                    .tx
+                    .prepare("SELECT 1 FROM rel_rank_systems WHERE system_id=? AND name=?")?
+                    .exists(params![s.as_bytes(), name])?
+            {
+                Ok(s)
+            } else {
+                Err(conflict())
+            };
+        }
         required(name, "name")?;
         required(applies_to, "applies_to")?;
-        let s = Uuid::new_v4();
         create_object(self.tx, s, "rel_rank_system", Some(scope), now)?;
         self.tx.execute(
             "INSERT INTO rel_rank_systems(system_id,scope_id,name,applies_to,created_utc_ms)
