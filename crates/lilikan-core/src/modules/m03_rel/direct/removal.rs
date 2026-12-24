@@ -113,8 +113,7 @@ pub struct TypeMember {
 
 impl TypeMember {
     fn detail(&self) -> String {
-        let r = &self.relation;
-        format!("relation {}: {} -> {}", r.id, r.source, r.target)
+        self.relation.id.to_string()
     }
 }
 
@@ -125,7 +124,7 @@ fn members(c: &Connection, id: Uuid) -> Result<Vec<TypeMember>, AppError> {
          context_id,relation_id,source_id,target_id,variant,scope_note,r.important,lifecycle='archived'
          FROM rel_relations r JOIN objects ON object_id=relation_id WHERE
          type_id=?1 AND presence='present' ORDER BY
-         context_id,r.created_utc_ms,relation_id",
+         r.created_utc_ms,relation_id,context_id",
     )?;
     let mut rows = q
         .query_map([id.as_bytes()], |row| {
@@ -164,4 +163,87 @@ fn members(c: &Connection, id: Uuid) -> Result<Vec<TypeMember>, AppError> {
         }
     }
     Ok(rows)
+}
+
+// So tập cặp biên như P-M57. Hai dấu của phút 0 cùng một mốc.
+#[derive(PartialEq, Eq, PartialOrd, Ord, Hash)]
+enum Endpoint {
+    Chapter(Uuid),
+    Scene(Uuid),
+    World(u64),
+    Unknown,
+    Ongoing,
+}
+
+impl From<&Bound> for Endpoint {
+    fn from(bound: &Bound) -> Self {
+        match bound {
+            Bound::Chapter(id) => Self::Chapter(*id),
+            Bound::Scene(id) => Self::Scene(*id),
+            Bound::World(t) => Self::World(if *t == 0.0 { 0 } else { t.to_bits() }),
+            Bound::Unknown => Self::Unknown,
+            Bound::Ongoing => Self::Ongoing,
+        }
+    }
+}
+
+#[derive(Hash, PartialEq, Eq)]
+struct Pair {
+    context: Uuid,
+    source: Uuid,
+    target: Uuid,
+    spans: std::collections::BTreeSet<(Endpoint, Endpoint)>,
+}
+
+impl Pair {
+    fn new(r: &Relation, rules: &graph::Rules) -> Self {
+        let (mut source, mut target) = (r.source, r.target);
+        if !rules.directed && source > target {
+            std::mem::swap(&mut source, &mut target)
+        }
+        let spans = r
+            .spans
+            .iter()
+            .filter(|_| rules.directed && !rules.half)
+            .map(|s| ((&s.start).into(), (&s.end).into()))
+            .collect();
+        Self {
+            context: r.context,
+            source,
+            target,
+            spans,
+        }
+    }
+}
+
+fn duplicate(id: Uuid) -> AppError {
+    invalid_fields([("type_id", "duplicate_pair")]).with_detail(id.to_string())
+}
+
+// Sau khi N1 đổi trạng thái, chỉ xét trùng liên quan tới cạnh vừa trở lại.
+pub(super) fn check_restored(
+    tx: &Transaction,
+    scope: Uuid,
+    restored: &[Relation],
+) -> Result<(), AppError> {
+    let ids: HashSet<_> = restored.iter().map(|r| (r.context, r.id)).collect();
+    let mut checked = HashSet::new();
+    for r in restored {
+        if !checked.insert(r.type_id) {
+            continue;
+        }
+        let rules = graph::rules(tx, scope, r.type_id)?;
+        let all = members(tx, r.type_id)?;
+        let mut pairs: HashSet<_> = all
+            .iter()
+            .filter(|m| !m.archived && !ids.contains(&(m.relation.context, m.relation.id)))
+            .map(|m| Pair::new(&m.relation, &rules))
+            .collect();
+        for edge in restored.iter().filter(|e| e.type_id == r.type_id) {
+            if !pairs.insert(Pair::new(edge, &rules)) {
+                return Err(duplicate(edge.id));
+            }
+        }
+    }
+    Ok(())
 }

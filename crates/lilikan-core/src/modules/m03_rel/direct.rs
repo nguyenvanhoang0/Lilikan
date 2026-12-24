@@ -288,8 +288,12 @@ pub fn restore_removed(
             Ok(())
         })?;
         // Trước khi N1 đổi trạng thái, đồ thị chưa thấy các cạnh khác trong lượt.
-        for item in members {
-            let r = load(tx, context, item)?;
+        let restored = members
+            .into_iter()
+            .map(|item| load(tx, context, item))
+            .collect::<Result<Vec<_>, _>>()?;
+        removal::check_restored(tx, scope, &restored)?;
+        for r in restored {
             check_object(tx, scope, r.source, "wiki_profile", "source_id")?;
             check_object(tx, scope, r.target, "wiki_profile", "target_id")?;
             validate_change(tx, &r, scope, world, SpanSource::Stored)?;

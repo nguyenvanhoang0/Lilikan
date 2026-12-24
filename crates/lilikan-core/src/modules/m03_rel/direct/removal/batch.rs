@@ -84,6 +84,13 @@ pub(super) fn validate(
             group.push(m)
         }
     }
+    let positions: HashMap<_, _> = rows
+        .iter()
+        .enumerate()
+        .map(|(i, m)| ((m.relation.context, m.relation.id), i))
+        .collect();
+    let mut failure = None;
+    let mut earliest = rows.len();
     for (context, (count, group)) in groups {
         let mut q = tx.prepare(
             "SELECT chapter_id FROM chapter_placements
@@ -110,10 +117,15 @@ pub(super) fn validate(
                     }
                 }
             }
-            return Err(first.with_detail(group[high - 1].detail()));
+            let member = group[high - 1];
+            let index = positions[&(context, member.relation.id)];
+            if index < earliest {
+                earliest = index;
+                failure = Some(first.with_detail(member.detail()));
+            }
         }
     }
-    Ok(())
+    failure.map_or(Ok(()), Err)
 }
 
 fn sweep(

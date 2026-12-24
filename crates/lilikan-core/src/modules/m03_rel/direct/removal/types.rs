@@ -71,33 +71,15 @@ pub fn remove_type(
                 .collect();
             return archive::archive(tx, &req, &ids.into_iter().collect::<Vec<_>>());
         };
-        let target = graph::rules(tx, scope, to).map_err(|e| match rows.first() {
-            Some(m) => e.with_detail(m.detail()),
-            None => e,
-        })?;
+        let target = graph::rules(tx, scope, to).map_err(|e| first_error(e, &rows))?;
         if id == to || source.half != target.half {
-            return Err(invalid("type_id"));
-        }
-        let choices: HashSet<_> = reversed.iter().chain(&kept).copied().collect();
-        let required: HashSet<_> = rows
-            .iter()
-            .filter(|_| !source.directed && target.directed)
-            .map(|m| m.relation.id)
-            .collect();
-        if choices != required || choices.len() != reversed.len() + kept.len() {
-            return Err(invalid("relation_ids"));
-        }
-        let reverse: HashSet<_> = reversed.into_iter().collect();
-        for m in &mut rows {
-            let r = &mut m.relation;
-            if reverse.contains(&r.id) {
-                std::mem::swap(&mut r.source, &mut r.target)
-            }
+            return Err(first_error(invalid("type_id"), &rows));
         }
         let existing = members(tx, to)?;
-        check_pairs(&existing, &rows, target.directed)?;
-        check_profiles(tx, wiki, &rows, &target)?;
-        batch::validate(tx, &target, &existing, &rows)?;
+        let reverse = check_rows(
+            tx, wiki, &mut rows, &existing, &target,
+            !source.directed && target.directed, (reversed, kept),
+        )?;
         archive::archive(tx, &req, &[])?;
         let mut log = tx.prepare(
             "INSERT INTO
@@ -133,36 +115,77 @@ pub fn remove_type(
     })
 }
 
-fn check_pairs(
-    existing: &[TypeMember],
-    rows: &[TypeMember],
-    directed: bool,
-) -> Result<(), AppError> {
-    let key = |m: &TypeMember| {
-        let r = &m.relation;
-        if !directed && r.source > r.target {
-            (r.context, r.target, r.source)
-        } else {
-            (r.context, r.source, r.target)
-        }
-    };
-    let mut pairs: HashSet<_> = existing.iter().map(key).collect();
-    for m in rows {
-        if !pairs.insert(key(m)) {
-            return Err(invalid_fields([("type_id", "duplicate_pair")]).with_detail(m.detail()));
-        }
+fn first_error(error: AppError, rows: &[TypeMember]) -> AppError {
+    match rows.first() {
+        Some(m) => error.with_detail(m.detail()),
+        None => error,
     }
-    Ok(())
 }
 
-fn check_profiles(
+// Duyệt theo giờ tạo rồi ID. Nếu gặp lỗi chiều hay trùng cặp, vẫn phải kiểm
+// hồ sơ và đồ thị của các cạnh phía trước để trả đúng lỗi đầu tiên.
+fn check_rows(
+    tx: &Transaction,
+    wiki: &impl for<'a> WikiProvider<Transaction<'a>>,
+    rows: &mut [TypeMember],
+    existing: &[TypeMember],
+    target: &graph::Rules,
+    choose: bool,
+    (reversed, kept): (Vec<Uuid>, Vec<Uuid>),
+) -> Result<HashSet<Uuid>, AppError> {
+    let ids: HashSet<_> = rows.iter().map(|m| m.relation.id).collect();
+    let mut choices = HashMap::new();
+    let mut errors = HashMap::new();
+    for (field, list, reverse) in [("reversed", reversed, true), ("kept", kept, false)] {
+        for id in list {
+            if !ids.contains(&id) {
+                return Err(invalid(field).with_detail(id.to_string()));
+            }
+            if !choose || choices.insert(id, reverse).is_some() {
+                errors.entry(id).or_insert(field);
+            }
+        }
+    }
+    let mut pairs: HashSet<_> = existing
+        .iter()
+        .filter(|m| !m.archived)
+        .map(|m| Pair::new(&m.relation, target))
+        .collect();
+    let mut reverse = HashSet::new();
+    for i in 0..rows.len() {
+        let m = &mut rows[i];
+        let r = &mut m.relation;
+        let id = r.id;
+        if choose && !choices.contains_key(&id) {
+            errors.insert(id, "kept");
+        }
+        if choices.get(&id) == Some(&true) {
+            reverse.insert(id);
+            std::mem::swap(&mut r.source, &mut r.target);
+        }
+        let error = if let Some(field) = errors.get(&id) {
+            invalid(field).with_detail(id.to_string())
+        } else if !m.archived && !pairs.insert(Pair::new(r, target)) {
+            duplicate(id)
+        } else {
+            continue;
+        };
+        validate_conversion(tx, wiki, &rows[..i], target, existing)?;
+        return Err(error);
+    }
+    validate_conversion(tx, wiki, rows, target, existing)?;
+    Ok(reverse)
+}
+
+fn validate_conversion(
     tx: &Transaction,
     wiki: &impl for<'a> WikiProvider<Transaction<'a>>,
     rows: &[TypeMember],
     rules: &graph::Rules,
+    existing: &[TypeMember],
 ) -> Result<(), AppError> {
     if rules.from.is_empty() && rules.to.is_empty() {
-        return Ok(());
+        return batch::validate(tx, rules, existing, rows);
     }
     let mut resolved = HashMap::new();
     for m in rows {
@@ -196,22 +219,24 @@ fn check_profiles(
             types.insert(card.id, card.types);
         }
     }
-    for m in rows {
+    for (i, m) in rows.iter().enumerate() {
         for (id, allowed, field) in [
             (m.relation.source, &rules.from, "source_id"),
             (m.relation.target, &rules.to, "target_id"),
         ] {
             let Some(labels) = types.get(&resolved[&id]) else {
+                batch::validate(tx, rules, existing, &rows[..i])?;
                 return Err(invalid(field).with_detail(m.detail()));
             };
             if !allowed.is_empty() && !allowed.iter().any(|t| labels.contains(t)) {
+                batch::validate(tx, rules, existing, &rows[..i])?;
                 return Err(
                     invalid_fields([(field, "profile_type_mismatch")]).with_detail(m.detail())
                 );
             }
         }
     }
-    Ok(())
+    batch::validate(tx, rules, existing, rows)
 }
 
 /// Khôi phục loại và trả số quan hệ bỏ qua. Đồ thị sai trả input.invalid, tắt trả module.off.
@@ -235,12 +260,8 @@ pub fn restore_type(v: &Vault, op_id: OpId, id: Uuid, now: UtcMs) -> Result<i64,
                 "UPDATE rel_relations AS r SET type_id=h.from_type_id,variant=h.old_variant,
                  source_id=CASE WHEN h.reversed THEN r.target_id ELSE r.source_id END,
                  target_id=CASE WHEN h.reversed THEN r.source_id ELSE r.target_id END
-                 FROM rel_type_changes h JOIN objects o ON o.object_id=h.relation_id
-                 WHERE h.op_id=?1 AND r.context_id=h.context_id AND
-                 r.relation_id=h.relation_id AND r.type_id=h.to_type_id AND
-                 o.lifecycle='active' AND o.presence='present' AND NOT EXISTS(SELECT 1
-                 FROM rel_type_changes later WHERE later.context_id=h.context_id AND
-                 later.relation_id=h.relation_id AND later.rowid>h.rowid)",
+                 FROM rel_type_changes h WHERE h.op_id=?1 AND r.context_id=h.context_id
+                 AND r.relation_id=h.relation_id AND r.type_id=h.to_type_id",
                 [prior.as_bytes()],
             )?;
             let rules = graph::rules(tx, scope, id)?;
