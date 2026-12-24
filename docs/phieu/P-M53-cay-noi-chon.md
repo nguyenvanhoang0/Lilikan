@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** cách xem Nơi chốn của sơ đồ (8A-8), `rel.v1` không đổi.
 - **Bản sửa của** Không có. Phần nơi chốn của hàng 8A-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. Cây gia đình và xưng hô để phiếu sau [P-M60](P-M60-gioi-tinh-cua-nhan-vat.md). Sửa 23/12 (TL) theo báo cáo định kì 10:30, chủ dự án đồng ý 14:01: biên ở Chương đã Lưu trữ. Sửa 23/12 (TL) theo mô phỏng #691, chủ dự án đồng ý 22:07: luật chọn nơi chứa và cắt vòng khi xem cả Truyện, biên đã loại trừ, kiểu trả về, hai chỗ không dùng lại.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #691 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #691 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M42](P-M42-quan-he-truc-tiep.md) đã gộp); **Mở khóa** 8A-7, 8A-8 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
