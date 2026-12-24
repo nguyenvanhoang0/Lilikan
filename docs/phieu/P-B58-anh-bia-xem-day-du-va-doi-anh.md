@@ -87,3 +87,18 @@ MHT-03, MHT-06, MHT-07.
 Kéo thả, dán ảnh, chỉnh điểm giữ khi cắt (chưa có cột lưu); trang Thư viện › Ảnh; xóa ảnh; ảnh từ gói tài nguyên.
 
 ## Bàn giao
+
+- **Trạng thái:** dừng giữa chừng 24/12, **chưa có mã**. Phiên đầu vượt mốc 150k token (đo được 243k) ngay ở phần đọc, vì mở cả tệp thay vì chỉ các mục của mục lục.
+- **Đã đọc:** 16/16. Đọc thêm: `sample-commands.ts`, `state.rs`, `main.rs`, `src-tauri/src/tests.rs`, `App.svelte` (tìm điểm nối; phiên sau không cần mở lại cả tệp).
+- **Kiểm:** `cargo test -p lilikan --no-run` biên dịch được; `library.spec.js` 31/31 trên mã gốc. `setup_env.sh` dừng ở bước tải Chromium (máy đám mây chặn `cdn.playwright.dev`): tạo `app/dist` bằng tay và chạy Playwright bằng cấu hình tạm ngoài git có `launchOptions.executablePath: "/opt/pw-browsers/chromium"`.
+- **Điểm nối cho phiên sau (đề xuất, chưa thử):**
+  - Lõi: bỏ `TS` ở `LibImageImportReq/Res` (`images.rs:34-49`). `LibImageReadRes` không có kiểu TS nên wrapper trả `unknown`; `library-adapter.ts` tự kiểm `ArrayBuffer`.
+  - Adapter: `with_image_picker` cạnh `with_zip_picker` (`state.rs`), nối ở `main.rs` `setup_desktop`. Nhớ theo `op_id` đặt trong `Session` để đổi kho là quên; lấy phiên **trước** khi mở hộp; mỗi `op_id` một khóa để hai lượt chung một hộp. Phạm vi lấy từ `Session::library_id()`. Lệnh chạy `(async)`.
+  - Gửi lại cùng `op_id` dùng lại tệp cũ, nên «Chọn tệp khác…» phải dùng `op_id` mới.
+  - Bản mẫu: `libStoryUpdate`, `libVolumeUpdate` đang bỏ qua `cover`; cần thêm ba lệnh ảnh. Truyện mẫu đầu có `cover_asset_id` mà không có ảnh: trả `io.unreadable`, bìa giữ lớp `.cover.placeholder` (`library.spec.js` B03-3 đang kiểm).
+  - `loi.input.too_large`, `loi.io.unreadable` có câu khác phiếu: truyền `message` cho `ErrorState`, không sửa câu chung.
+  - `Dialog` nhớ phần tử đã mở, nên hộp đổi mở từ khung xem tự trả focus về «Đổi ảnh…». Ô bìa phải là cùng một nút trước và sau khi bỏ ảnh để giữ focus.
+- **Còn mở:** toàn bộ Tiến độ và Nghiệm thu. Thứ tự: ca đỏ và lệnh Rust, bản mẫu và adapter TS, khung xem, hộp đổi, hiện bìa bốn chỗ.
+- **Tiêu hao:** 1 phiên, ngữ cảnh cao nhất khoảng 260k (ước tính), không đo được % hạn mức.
+
+**Câu hỏi cho chủ dự án:** Không có.
