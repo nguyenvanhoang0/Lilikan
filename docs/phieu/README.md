@@ -259,6 +259,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M60](P-M60-gioi-tinh-cua-nhan-vat.md) | Trường Giới tính có sẵn, để trống được, cho hồ sơ Wiki | D | Đợt 4 (8A) | S | Thường | Schema | P-M02 |
 | [P-M61](P-M61-khoi-phuc-noi-dung-da-go.md) | Ý tưởng: khôi phục nơi dùng đã gỡ | D | Đợt 3 (3f) | S | Thường | — | P-M17 |
 | [P-M62](P-M62-thu-hoi-moc-khong-dich.md) | Thu hồi được nhãn đăng không đích sau khi bật lại Đăng kỳ | D | Đợt 3 (7F) | S | Thường | — | P-B88 |
+| [P-M63](P-M63-giu-ban-ghi-da-go.md) | Bản ghi theo mốc đã gỡ vẫn ở Lịch sử và lấy lại được | D | Đợt 4 (9) | S | Thường | Schema | P-M58, P-M47 |
 | [P-T01](P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md) | PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2 | TL | Đợt 2 | M | TL | — | — |
 | [P-T02](P-T02-bat-bien-ca-n1-va-n4.md) | Bất biến, bảng ca và dòng MHT cho N1 (nhiều bản sao dữ liệu) và N4 (hệ tệp Windows) | TL | Đợt 2 | M | TL | — | — |
 | [P-T03](P-T03-bat-bien-ca-n3-unicode-viet.md) | Bất biến, bảng ca và dòng MHT cho N3 (văn bản Unicode và tiếng Việt) | TL | Đợt 2 | M | TL | — | — |
