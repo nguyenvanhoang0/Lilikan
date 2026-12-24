@@ -3,6 +3,7 @@
 //! Chủ của các bảng ghi ở `docs/phat-trien/sqlite/so_chu_so_huu.toml`. Đặc tả: `docs/quy-trinh/chi-duong.md`.
 
 mod history;
+mod merge;
 mod storage;
 use crate::{
     common::{
@@ -16,6 +17,7 @@ use crate::{
     foundation::n6_framework::configuration::{ScopeTarget, read_scope_features},
 };
 pub use history::{HistoryItem, history};
+pub use merge::FactsMerge;
 use rusqlite::{OptionalExtension, Transaction, params};
 
 use serde_json::Value;
