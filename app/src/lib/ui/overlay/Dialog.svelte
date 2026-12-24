@@ -7,7 +7,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { t } from "../../i18n/translate";
-  import { ModalFocus, trapFocus } from "./modal";
+  import { ModalFocus, holdEscape, trapFocus } from "./modal";
 
   // Cỡ theo A11 §1: hộp xác nhận 420 px, cửa sổ vừa 480 px, xem trước tác động 640 px. Xem trước chỗ dùng
   // 560 px theo A20 (`.dlg2.wide`, phiếu P-B67). Cửa sổ hai khung 760 px theo A20 (`.dlg2.xl`, phiếu P-B81):
@@ -19,6 +19,8 @@
     // Tiêu đề, đã qua t().
     title: string;
     size?: DialogSize;
+    // Đang ghi: Esc và nút × không đóng hộp, để lỗi về sau còn chỗ hiện (phiếu P-B58).
+    busy?: boolean;
     // Gọi khi người dùng đóng bằng Esc hoặc nút ×; nơi dùng coi như Hủy.
     oncancel?: () => void;
     children: Snippet;
@@ -29,6 +31,7 @@
     open = $bindable(),
     title,
     size = "confirm",
+    busy = false,
     oncancel,
     children,
     footer,
@@ -43,6 +46,7 @@
   });
 
   function cancel(): void {
+    if (busy) return;
     open = false;
     oncancel?.();
   }
@@ -65,6 +69,10 @@
   }
 </script>
 
+<svelte:window
+  onkeydown={(event: KeyboardEvent) => holdEscape(event, open && busy)}
+/>
+
 <dialog
   bind:this={dialog}
   class={size}
@@ -81,6 +89,7 @@
       class="close"
       aria-label={t("ui.overlay.dialog.close")}
       title={t("ui.overlay.dialog.close")}
+      aria-disabled={busy || undefined}
       onclick={cancel}
     >
       <span aria-hidden="true"></span>

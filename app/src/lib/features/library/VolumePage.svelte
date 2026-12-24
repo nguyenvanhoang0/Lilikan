@@ -51,6 +51,8 @@
 
   interface Loaded {
     story: StoryDetails;
+    // Số thứ tự của Quyển trong Truyện, tính từ 1.
+    number: number;
     title: string;
     cover: string | null;
     chapters: Chapter[];
@@ -67,10 +69,14 @@
       library.getStory(story_id),
       library.listChapters(story_id, { kind: "volume", volume_id }),
     ]);
-    const volume = story.volumes.find((item) => item.volume_id === volume_id);
+    const index = story.volumes.findIndex(
+      (item) => item.volume_id === volume_id,
+    );
+    const volume = story.volumes[index];
     const home = { context_id: story.context_id, volume_id };
     return {
       story,
+      number: index + 1,
       title: volume?.title ?? "",
       cover: volume?.cover_asset_id ?? null,
       chapters,
@@ -153,6 +159,11 @@
       <CoverField
         {library}
         storyId={loaded.story.story.story_id}
+        target={{
+          name: t("library.story.volume_label", { number: loaded.number }),
+          parent: loaded.story.story.title || t("library.story.untitled"),
+          detail: loaded.title || t("library.story.volume_untitled"),
+        }}
         assetId={loaded.cover}
         onchange={(opId: OpId, cover: CoverChange) =>
           changeCover(shown, opId, cover)}

@@ -9,6 +9,7 @@
   import Button from "../../ui/basic/Button.svelte";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import ImageViewer from "../../ui/overlay/ImageViewer.svelte";
+  import type { CoverTarget } from "./cover-target";
   import CoverDialog from "./CoverDialog.svelte";
   import type { LibraryAdapter } from "./library-adapter";
   import StoredImage from "./StoredImage.svelte";
@@ -16,6 +17,7 @@
   interface Props {
     library: LibraryAdapter;
     storyId: StoryId;
+    target: CoverTarget;
     assetId: string | null;
     // Ghi bìa mới rồi cập nhật `assetId`; lỗi thì bìa cũ giữ nguyên.
     onchange: (opId: OpId, cover: CoverChange) => Promise<void>;
@@ -23,7 +25,8 @@
     readOnly: boolean;
   }
 
-  let { library, storyId, assetId, onchange, readOnly }: Props = $props();
+  let { library, storyId, target, assetId, onchange, readOnly }: Props =
+    $props();
 
   let viewing = $state(false);
   let changing = $state(false);
@@ -81,7 +84,11 @@
   </button>
 {/if}
 
-<ImageViewer bind:open={viewing} label={t("library.cover.viewer")}>
+<ImageViewer
+  bind:open={viewing}
+  label={t("library.cover.viewer")}
+  busy={clearing}
+>
   <StoredImage {assetId} {read} fit="contain" alt={t("library.cover.image")}>
     <span class="missing"></span>
   </StoredImage>
@@ -108,6 +115,8 @@
   bind:open={changing}
   {library}
   {storyId}
+  {target}
+  {assetId}
   onsave={(opId: OpId, asset_id: string) =>
     onchange(opId, { set: { asset_id } })}
 />

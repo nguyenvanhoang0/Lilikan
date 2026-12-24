@@ -262,6 +262,10 @@
       <CoverField
         {library}
         storyId={story.story.story_id}
+        target={{
+          name: story.story.title || t("library.story.untitled"),
+          parent: t("library.page.title"),
+        }}
         assetId={story.story.cover_asset_id}
         onchange={(opId: OpId, cover: CoverChange) =>
           changeCover(shown, opId, cover)}

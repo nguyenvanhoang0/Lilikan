@@ -23,6 +23,12 @@ export class ModalFocus {
   }
 }
 
+// Đang chạy thì Esc không đóng hộp. Phải chặn từ phím: Esc lần hai liền nhau, Chromium đóng `<dialog>` dù sự kiện
+// `cancel` bị chặn. Nghe ở cửa sổ vì focus có thể đã rơi khỏi hộp khi nút vừa bấm biến mất.
+export function holdEscape(event: KeyboardEvent, busy: boolean): void {
+  if (busy && event.key === "Escape") event.preventDefault();
+}
+
 // Tab và Shift+Tab quay vòng trong hộp. Esc do sự kiện `cancel` của `<dialog>` lo.
 export function trapFocus(event: KeyboardEvent, node: HTMLDialogElement): void {
   if (isComposing(event)) {

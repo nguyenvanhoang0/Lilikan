@@ -177,6 +177,109 @@ test("B58-1 a failed save or clear keeps the old cover", async ({ page }) => {
   expect(updates.at(-1)).toEqual(updates.at(-2));
 });
 
+for (const [name, start, action] of [
+  ["save", "Đổi ảnh…", "Lưu"],
+  ["clear", null, "Bỏ ảnh bìa"],
+]) {
+  test(`B58-1 a ${name} in flight keeps its layer open so a late failure shows`, async ({
+    page,
+  }) => {
+    await open(page, STORY_URL);
+    await setCover(page, 3);
+    await viewCover(page).click();
+    const layers = start === null ? 1 : 2;
+    if (start !== null) {
+      await button(page, start).click();
+      await thumbs(page).first().click();
+    }
+    const next = (await calls(page, "libStoryUpdate")).length + 1;
+    await ipc(page).fail("libStoryUpdate", next, "db.busy", { hold: true });
+    await button(page, action).click();
+    await expect.poll(() => ipc(page).held()).toHaveLength(1);
+    // Lần Esc thứ hai Chromium đóng `<dialog>` mà không hỏi, nên phải chặn từ phím.
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    if (start === null) await page.mouse.click(5, 5);
+    else await dialog(page).getByTitle("Đóng").click({ force: true });
+    await expect(page.locator("dialog[open]")).toHaveCount(layers);
+    await ipc(page).release("libStoryUpdate", next);
+    await expect(
+      page.locator("dialog[open]").last().locator("[data-presentation]"),
+    ).toBeVisible();
+    // Có kết quả rồi thì Esc đóng lại được.
+    await page.keyboard.press("Escape");
+    await expect(page.locator("dialog[open]")).toHaveCount(layers - 1);
+  });
+}
+
+test("B58-1 the zoom icon shows on hover and on focus", async ({ page }) => {
+  await open(page, STORY_URL);
+  await setCover(page, 3);
+  const zoom = viewCover(page).locator(".zoom");
+  await page.getByRole("heading", { level: 1 }).focus();
+  await page.evaluate(() => document.activeElement.blur());
+  await page.mouse.move(0, 0);
+  await expect(zoom).toHaveCSS("opacity", "0");
+  await viewCover(page).hover();
+  await expect(zoom).toHaveCSS("opacity", "1");
+  await page.mouse.move(0, 0);
+  await expect(zoom).toHaveCSS("opacity", "0");
+  await page.keyboard.press("Tab");
+  while (!(await viewCover(page).evaluate((n) => n === document.activeElement)))
+    await page.keyboard.press("Tab");
+  await expect(zoom).toHaveCSS("opacity", "1");
+});
+
+for (const [name, url, title, crumb] of [
+  ["story", STORY_URL, STORY.title, `Thư viện › ${STORY.title}`],
+  ["volume", VOLUME_URL, "Quyển 1", /.+ › Quyển 1$/],
+]) {
+  test(`B58-1 ${name} dialog names its target, preview first`, async ({
+    page,
+  }) => {
+    await open(page, url);
+    await addCover(page).click();
+    const box = page.getByRole("dialog", {
+      name: `Ảnh bìa · ${title}`,
+      exact: true,
+    });
+    await expect(box).toBeVisible();
+    await expect(box.locator(".crumb")).toHaveText(crumb);
+    // Chưa có bìa và chưa chọn ảnh: bìa mặc định mang tên (A21 `.cvp`).
+    await expect(box.locator("figure b")).toHaveText(title);
+    const preview = await box.locator("figure").boundingBox();
+    const source = await box.getByRole("radiogroup").boundingBox();
+    expect(preview.x + preview.width).toBeLessThan(source.x);
+    await thumbs(page).first().click();
+    await expect(box.locator("figure b")).toHaveCount(0);
+  });
+}
+
+test("B58-1 the chosen image stands out in forced colors", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await open(page, STORY_URL);
+  await addCover(page).click();
+  await thumbs(page).first().click();
+  const border = (index) =>
+    thumbs(page)
+      .nth(index)
+      .evaluate((node) => getComputedStyle(node).borderTopColor);
+  expect(await border(0)).not.toBe(await border(1));
+});
+
+test("B58-1 the dialog previews the current cover until a new one is chosen", async ({
+  page,
+}) => {
+  await open(page, STORY_URL);
+  await setCover(page, 3);
+  await viewCover(page).click();
+  await button(page, "Đổi ảnh…").click();
+  await expect(
+    page.getByRole("img", { name: "Xem trước ảnh bìa" }),
+  ).toBeVisible();
+  await expect(button(page, "Lưu")).toBeDisabled();
+});
+
 for (const [shape, number, ratio] of [
   ["landscape", 1, 4],
   ["portrait", 2, 0.25],

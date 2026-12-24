@@ -90,7 +90,7 @@ Kéo thả, dán ảnh, chỉnh điểm giữ khi cắt (chưa có cột lưu); 
 
 - **Trạng thái:** đủ phạm vi, chờ duyệt. Còn trống ô CI và ô Người kiểm.
 - **Đã đọc:** 16/16. Đọc thêm: `state.rs`, `main.rs`, `sample-commands.ts` (chỗ nối lệnh), `images.rs` (hàm nhập và gửi lại).
-- **Kiểm:** `tests/image.rs` 5 ca, `cover.spec.js` 21 ca. Bốn ca Rust gọi qua IPC đỏ khi lệnh chưa đăng ký. Ca giao diện viết sau mã, rồi chạy lại trên `main`: 20 ca đỏ, phần lớn dừng ngay ở bước đầu vì chưa có ô bìa; ca bốn định dạng ảnh là hồi quy, xanh trên mã cũ.
+- **Kiểm:** `tests/image.rs` 5 ca, `cover.spec.js` 28 ca (21 ca lúc xin duyệt, 7 ca thêm ở vòng 1). Bốn ca Rust gọi qua IPC đỏ khi lệnh chưa đăng ký. Ca giao diện viết sau mã, rồi chạy lại trên `main`: 20 ca đỏ, phần lớn dừng ngay ở bước đầu vì chưa có ô bìa; ca bốn định dạng ảnh là hồi quy, xanh trên mã cũ.
 - **Điểm nối:**
   - Adapter: `with_image_picker`, `pick_image` (`state.rs`); lựa chọn nhớ theo `op_id` trong `Session`, còn kết quả do lõi nhớ.
   - `StoredImage` đọc và thu hồi ảnh (có `lazy`); `serialReader` xếp hàng đọc; `ImagePages` tải lưới theo lượt; `CoverField` là ô bìa dùng ở hai trang.
@@ -99,6 +99,25 @@ Kéo thả, dán ảnh, chỉnh điểm giữ khi cắt (chưa có cột lưu); 
 - **Ngoài làn B:** `images.rs` của lõi, đúng phần phiếu cho phép (bỏ xuất TS hai kiểu).
 - **Bộ nhớ, lưới 24 ảnh 6000 × 6000** (tổng RSS tiến trình vẽ và GPU, Chromium trên Linux, một lần đo): 477 MiB trước khi mở, 936 MiB khi mở, cao nhất 1.028 MiB sau khi cuộn hết. Mỗi lúc chỉ giữ 8 ảnh. 3 giây sau khi đóng hộp vẫn 1.028 MiB dù mọi URL đã thu hồi; chưa đo lâu hơn và chưa đo trên WebView2. Ảnh mẫu là BMP hai màu nên chưa gồm chi phí giải mã PNG, JPG thật.
 - **Sửa sau xin duyệt (24/12):** nợ hình chuyển sang tệp riêng theo Quyết định TL; ảnh mẫu của `cover.spec.js` chép vào `app/tests/fixtures/p-b58/` vì bộ thử của app không được đọc `crates/` (CI đỏ ở `test_app_does_not_read_rust_sources`). Mã sản phẩm không đổi.
+- **Sửa vòng 1 (24/12):**
+  - B1: mục trên; `test_ci_scope.py` 9/9.
+  - Lưu hoặc Bỏ bìa đang chạy thì hộp và khung xem không đóng bằng Esc, ×, «Đóng» hay bấm ra ngoài, nên lỗi về sau vẫn hiện. `Dialog` và `ImageViewer` có thêm `busy`; mặc định tắt, 27 chỗ dùng khác không đổi. Bất biến: lớp đang ghi còn mở tới khi có kết quả. Hai ca «in flight» đỏ trên mã cũ, xanh sau khi sửa. Chặn cả từ phím vì Esc lần hai Chromium đóng `<dialog>` dù `cancel` đã bị chặn.
+  - Hộp đổi theo A21: tên «Ảnh bìa · Quyển 2», đường dẫn, xem trước bên trái, bìa mặc định mang tên; đã có bìa thì xem trước bìa đang dùng. Ba ca đỏ trên mã cũ.
+  - Thêm ca biểu tượng phóng to khi rê và khi focus (hồi quy, xanh trên mã cũ), và ô ảnh đang chọn ở Tương phản cao.
+  - Ảnh chụp ở `app/screenshots/P-B58/`.
+- **Chỗ lệch bản sao** (A21 «Ảnh bìa · Quyển 2», A3 F26, B3, canvas `1798042426-8033`):
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Bấm bìa đã có ảnh | Mở thẳng hộp đổi | Mở khung xem | Lời chốt 22/12 của chủ dự án |
+| Khung xem, biểu tượng phóng to | Không có hình | Nền tối, tạm vẽ, màu nền chưa có token | Hợp đồng; bản sao chưa vẽ |
+| Nguồn ảnh | Hai nút «Chọn tệp…», «Chọn từ Kho ảnh…»; kéo, dán | Nút đoạn «Thư viện ảnh», «Từ máy», lưới và ô lọc nằm trong hộp | Hợp đồng; kéo và dán ở Không làm |
+| Cỡ hộp | Hộp hẹp, xem trước 96 × 128 px | 640 px, xem trước 128 px rộng, tỉ lệ 2:3 | Có lưới ảnh; Hợp đồng ghi 2:3 |
+| Đường dẫn | Trên tiêu đề | Dưới tiêu đề | Khung của `Dialog` chung |
+| Bìa mặc định | Nền chuyển màu, chữ có chân | Nền phẳng như bìa mặc định ở trang | Giữ một kiểu bìa mặc định trong app |
+| Dưới ảnh xem trước | Không có dòng tên | Tên ảnh hoặc «Chưa chọn ảnh» | Biết ảnh nào sắp lưu |
+| Bìa Quyển kiểu Lưới | Chữ đè lên bìa | Có ảnh thì bỏ chữ | Hợp đồng |
+
 - **Còn mở:** phần hình ở [nợ hình](../phat-trien/no-hinh/P-B58.md); hộp chọn tệp thật của Windows chưa chạy thử.
 - **Tiêu hao:** 2 phiên; không đo được % hạn mức.
 

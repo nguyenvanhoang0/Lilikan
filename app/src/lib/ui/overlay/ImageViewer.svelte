@@ -6,7 +6,7 @@
   import type { Snippet } from "svelte";
   import { t } from "../../i18n/translate";
   import Button from "../basic/Button.svelte";
-  import { ModalFocus, trapFocus } from "./modal";
+  import { ModalFocus, holdEscape, trapFocus } from "./modal";
 
   interface Props {
     open: boolean;
@@ -16,9 +16,17 @@
     children: Snippet;
     // Nút đứng trước «Đóng», và lỗi của các nút đó.
     actions?: Snippet;
+    // Đang ghi: Esc, «Đóng» và bấm ra ngoài không đóng khung, để lỗi về sau còn chỗ hiện.
+    busy?: boolean;
   }
 
-  let { open = $bindable(), label, children, actions }: Props = $props();
+  let {
+    open = $bindable(),
+    label,
+    children,
+    actions,
+    busy = false,
+  }: Props = $props();
 
   let dialog = $state<HTMLDialogElement>();
   let stage = $state<HTMLElement>();
@@ -29,6 +37,7 @@
   });
 
   function close(): void {
+    if (busy) return;
     open = false;
   }
 
@@ -54,6 +63,10 @@
   }
 </script>
 
+<svelte:window
+  onkeydown={(event: KeyboardEvent) => holdEscape(event, open && busy)}
+/>
+
 <dialog
   bind:this={dialog}
   aria-label={label}
@@ -68,7 +81,11 @@
   </div>
   <div class="bar">
     {@render actions?.()}
-    <Button label={t("ui.overlay.image_viewer.close")} onclick={close} />
+    <Button
+      label={t("ui.overlay.image_viewer.close")}
+      disabled={busy}
+      onclick={close}
+    />
   </div>
 </dialog>
 

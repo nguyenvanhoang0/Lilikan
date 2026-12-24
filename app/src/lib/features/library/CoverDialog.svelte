@@ -14,6 +14,7 @@
   import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
   import TextField from "../../ui/basic/TextField.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
+  import type { CoverTarget } from "./cover-target";
   import { ImagePages, NO_IMAGE_PAGES } from "./image-pages";
   import type { LibraryAdapter } from "./library-adapter";
   import { serialReader, type ReadImage } from "./serial-reader";
@@ -24,11 +25,21 @@
     library: LibraryAdapter;
     // Truyện của trang; trang Quyển dùng Truyện cha.
     storyId: StoryId;
+    target: CoverTarget;
+    // Bìa đang dùng, xem trước khi chưa chọn ảnh mới.
+    assetId: string | null;
     // Xong thì hộp tự đóng; lỗi thì hộp ở lại.
     onsave: (opId: OpId, assetId: string) => Promise<void>;
   }
 
-  let { open = $bindable(), library, storyId, onsave }: Props = $props();
+  let {
+    open = $bindable(),
+    library,
+    storyId,
+    target,
+    assetId,
+    onsave,
+  }: Props = $props();
 
   type Source = "library" | "device";
 
@@ -156,9 +167,35 @@
 
 <svelte:window onresize={fill} />
 
-<Dialog bind:open title={t("library.cover.dialog_title")} size="impact">
+<Dialog
+  bind:open
+  title={t("library.cover.dialog_title", { name: target.name })}
+  size="impact"
+  busy={saving}
+>
   {#if open}
+    <p class="crumb">
+      {t("library.cover.crumb", { parent: target.parent, name: target.name })}
+    </p>
     <div class="layout">
+      <figure>
+        <span class="frame">
+          <StoredImage
+            assetId={selected?.asset_id ?? assetId}
+            mime={selected?.mime}
+            alt={t("library.cover.preview")}
+            read={readPreview}
+          >
+            <span class="default">
+              <b>{target.name}</b>
+              {#if target.detail}<small>{target.detail}</small>{/if}
+            </span>
+          </StoredImage>
+        </span>
+        <figcaption>
+          {selected?.display_name ?? t("library.cover.preview_none")}
+        </figcaption>
+      </figure>
       <div class="source">
         <SegmentedControl
           label={t("library.cover.source")}
@@ -240,19 +277,6 @@
           </div>
         {/if}
       </div>
-      <figure>
-        <span class="frame">
-          <StoredImage
-            assetId={selected?.asset_id ?? null}
-            mime={selected?.mime}
-            alt={t("library.cover.preview")}
-            read={readPreview}
-          />
-        </span>
-        <figcaption>
-          {selected?.display_name ?? t("library.cover.preview_none")}
-        </figcaption>
-      </figure>
     </div>
     <p class="note">{t("library.cover.save_note")}</p>
     {#if saveError !== null}
@@ -326,6 +350,13 @@
     border-color: var(--color-accent);
   }
 
+  /* Tương phản cao đổi viền trong suốt thành viền thật, nên ô đang chọn cần màu riêng. */
+  @media (forced-colors: active) {
+    .thumb[aria-pressed="true"] {
+      border-color: Highlight;
+    }
+  }
+
   .thumb:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
   }
@@ -367,6 +398,23 @@
   p {
     margin: 0;
     color: var(--color-text-muted);
+  }
+
+  .crumb {
+    margin-block-end: var(--space-3);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
+    overflow-wrap: anywhere;
+  }
+
+  .default {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    box-sizing: border-box;
+    block-size: 100%;
+    padding: var(--space-2);
+    overflow-wrap: anywhere;
   }
 
   .note {
