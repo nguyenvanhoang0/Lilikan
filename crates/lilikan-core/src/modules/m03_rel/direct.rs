@@ -264,25 +264,11 @@ pub fn set_archived(
     archived: bool,
     now: UtcMs,
 ) -> Result<(), AppError> {
-    let req = archive::ArchiveOperation {
-        op_id,
-        root_object_id: id,
-        reason: None,
-        now,
-    };
-    v.write(DbFile::Workspace, |tx| {
-        let (scope, world) = scope_for(tx, context)?;
-        let r = load(tx, context, id)?;
-        if archived {
-            return archive::archive(tx, &req, &[]);
-        }
-        archive::restore(tx, &req, |tx, _| {
-            check_object(tx, scope, r.source, "wiki_profile", "source_id")?;
-            check_object(tx, scope, r.target, "wiki_profile", "target_id")?;
-            validate_change(tx, &r, scope, world, SpanSource::Stored)
-        })
-    })
+    if archived { remove_relation(v,context,op_id,id,&[],now) }
+    else { restore_removed(v,context,op_id,id,now) }
 }
 
 mod places;
 pub use places::*;
+mod removal;
+pub use removal::*;
