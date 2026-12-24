@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) (tab Timeline)
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): Arc là danh sách thành viên, xóa Arc là đưa vào Lưu trữ. Sửa 23/12 (TL) theo mô phỏng #628, chủ dự án đồng ý 10:05.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): Arc là danh sách thành viên, xóa Arc là đưa vào Lưu trữ. Sửa 23/12 (TL) theo mô phỏng #628, chủ dự án đồng ý 10:05. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: cách xếp Arc.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #628 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
@@ -45,7 +45,7 @@ Mở tab Timeline của «Mùa gió chướng», tác giả thấy các Chương
 - **Danh sách** theo thứ tự kể của lõi: các Chương giữ thứ tự toàn Truyện, Chương ngoài Quyển đứng đúng chỗ của nó; các Chương liền nhau cùng Quyển chung một tiêu đề Quyển. Cảnh dự kiến của một Quyển nằm sau Chương cuối của Quyển đó. Tiếp theo là Quyển chưa có Chương, cuối cùng là nhóm «Chưa phân bổ». Cảnh dự kiến không nằm trong Chương nào. Tên Chương là chữ, không phải nút. Cảnh dự kiến viền đứt, có chữ «Dự kiến». Bản đồ Chương thu sẵn, bấm mới mở; vùng dạng canvas kéo được hai chiều.
 - **Cảnh dự kiến:** thêm, «Sửa cảnh…», «Xóa cảnh…» (vào Lưu trữ, có Hoàn tác) từ ⋯, chuột phải và Shift+F10.
   - Nút «Cảnh dự kiến» và «Sửa cảnh…» mở cùng một hộp chỉ có **Tên** (bắt buộc) và **Tóm tắt**. Cảnh mới vào cuối nhóm Chưa phân bổ. Bản sao chỉ có hộp chữ giữ chỗ và tự đưa cảnh vào Chương 12: ghi lệch.
-- **Cột Arc** 300 px: phạm vi Cả Truyện hoặc một Quyển, tìm, tạo, sửa, xóa. Tạo Arc: tên, Từ Chương, Đến Chương; Đến trước Từ thì báo tại ô «Chương cuối phải ở sau hoặc trùng Chương đầu.», giữ nguyên hai lựa chọn; bản sao tự đổi mà không báo, ghi lệch.
+- **Cột Arc** 300 px: phạm vi Cả Truyện hoặc một Quyển, tìm, tạo, sửa, xóa. Arc xếp theo vị trí kể của thành viên đầu tiên, rồi theo tên; Arc chưa có thành viên ở cuối. Giao diện tự xếp, vì lõi trả theo ID. Tạo Arc: tên, Từ Chương, Đến Chương; Đến trước Từ thì báo tại ô «Chương cuối phải ở sau hoặc trùng Chương đầu.», giữ nguyên hai lựa chọn; bản sao tự đổi mà không báo, ghi lệch.
 - **Tô theo Arc:** tô Chương là thành viên và cảnh được thêm thẳng vào Arc. Cảnh dự kiến không tự được tô theo Chương.
 - **Arc là danh sách thành viên** (Chương hoặc cảnh), như lõi. «Từ, Đến» chỉ là cách thêm nhanh một dãy: lúc lưu, mọi Chương trong dãy thành thành viên. Chương chèn vào giữa sau đó **không** tự vào Arc. Ví dụ: Arc gồm Chương 12–14, thêm Chương mới sau Chương 12 thì Arc vẫn ba Chương.
 - **Xóa Arc… là đưa vào Lưu trữ**, có Hoàn tác. Phiếu này dùng dữ liệu mẫu; lõi làm ở [P-M49](P-M49-luu-tru-arc.md).
@@ -73,7 +73,7 @@ Mở tab Timeline của «Mùa gió chướng», tác giả thấy các Chương
 - [ ] Ca ở Mục tiêu.
 - [ ] Chương của hai Quyển xen kẽ: thứ tự Chương đúng thứ tự kể, cảnh dự kiến mỗi Quyển chỉ hiện một lần.
 - [ ] Arc đi qua hai Quyển hiện đủ khi xem Cả Truyện, và phần thuộc Quyển khi lọc theo Quyển.
-- [ ] Xóa Arc: Chương và cảnh giữ nguyên; Hoàn tác trả Arc với đủ thành viên cũ, đúng chỗ cũ trong danh sách.
+- [ ] Xóa Arc: Chương và cảnh giữ nguyên; Hoàn tác trả Arc với đủ thành viên cũ, đúng chỗ theo cách xếp trên.
 - [ ] Chèn Chương vào giữa dãy của Arc: Arc không thêm thành viên.
 - [ ] Truyện chưa có Chương vẫn thêm được cảnh dự kiến.
 - [ ] Đến Chương 11, Từ Chương 12: báo tại ô, không lưu, hai ô giữ nguyên.
@@ -86,6 +86,6 @@ Mở tab Timeline của «Mùa gió chướng», tác giả thấy các Chương
 
 ## Không làm
 
-Tạo cảnh từ vùng chọn, cột Timeline ([P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md)); lịch và giờ; Wiki × Timeline; Arc chồng nhiều tầng trên bản đồ; hộp Chi tiết Cảnh đầy đủ (A3 F15); dời cảnh giữa các nhóm. Nối lệnh thật (P-B48, dự kiến).
+Tạo cảnh từ vùng chọn, cột Timeline ([P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md)); lịch và giờ; Wiki × Timeline; Arc chồng nhiều tầng trên bản đồ; hộp Chi tiết Cảnh đầy đủ (A3 F15); dời cảnh giữa các nhóm. Nối lệnh thật (P-B48, dự kiến, phiếu nối lệnh Timeline).
 
 ## Bàn giao

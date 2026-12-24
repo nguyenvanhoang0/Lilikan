@@ -1,7 +1,7 @@
 # P-M30 · Đối chiếu bản dịch: thuật ngữ đã duyệt, tên Wiki theo ngôn ngữ và gói ngữ cảnh duyệt tay
 
 - **Tạo lúc** 2026-12-18 11:20 (UTC+07:00)
-- **Ảnh hưởng đến** `modules/m10_tr/`, lệnh Đối chiếu bản dịch (P-B45), giao diện (P-B50).
+- **Ảnh hưởng đến** `modules/m10_tr/`, lệnh Đối chiếu bản dịch (P-B45), phiếu nối lệnh (P-B50, dự kiến; màn ở P-B86).
 - **Bản sửa của** Không có. Dự kiến đợt 3 (7F bước 3), viết 18/12 sau khi P-M19 gộp. Sửa 18/12 (TL) theo lượt kiểm 13:30 và 14:30 đã đối chiếu với main `d273c9e`. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#450](https://github.com/nguyenvanhoang0/Lilikan/pull/450), chủ dự án đồng ý 11:58 (mục Chốt 20/12). Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26. Sửa 21/12 theo báo cáo định kì 02:30: cha của `tr_term`, `tr_context_package` khi nhập lại, thêm P-A46 vào Cần có trước. Sửa 21/12 theo mô phỏng #509: chọn tên dịch theo thứ tự `name_text`, vì `wiki_names` không có `position`. Sửa 21/12 theo mô phỏng #509 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo lựa chọn F1 (chủ dự án 13:54): tách mục của gói ngữ cảnh theo loại nguồn.
 
 - **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Thường · **Trạng thái** xong · **Nhận** linhLan22

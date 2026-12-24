@@ -1,7 +1,7 @@
 # P-B43 · Lệnh Tauri của Timeline (phần cảnh dự kiến và Arc)
 
 - **Tạo lúc** 2026-12-20 21:05 (UTC+07:00)
-- **Ảnh hưởng đến** giao diện Timeline (P-B48, dự kiến), `lenh_nen_v0.toml` (mười một lệnh `tl_*` thêm 20/12), [P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-M21](P-M21-timeline-phan-canh-co-neo.md).
+- **Ảnh hưởng đến** phiếu nối lệnh Timeline (P-B48, dự kiến; màn ở [P-B70](P-B70-tab-timeline-va-cot-arc.md), [P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md)), `lenh_nen_v0.toml` (mười một lệnh `tl_*` thêm 20/12), [P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-M21](P-M21-timeline-phan-canh-co-neo.md).
 - **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12) theo lệnh chủ dự án 20/12 20:56. Theo quy tắc «codec gói trước lệnh ghi» (`phieu-viec.md`) phiếu chờ [P-M35](P-M35-codec-goi-timeline.md). Phần cảnh, neo, Cần gắn lại và tách cảnh để phiếu lệnh sau (cần chọn vùng từ editor). Sửa 21/12 theo báo cáo định kì 04:30: `tl_arc_update` không có mốc mở, đóng. Sửa 21/12 theo mô phỏng #505: `tl_scene_update` chỉ sửa tiêu đề, tóm tắt, loại; `tl_view_get` chưa lọc theo Quyển. Sửa 21/12 theo mô phỏng #505 (nhóm 2): kiểu Req/Res riêng, `pub mod commands;`, sinh lại TS. Sửa 21/12 theo mô phỏng #505 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo báo cáo định kì 09:30: `tl_scene_update` đặt được loại cảnh; Không làm chỉ còn danh mục loại cảnh. Sửa 21/12 theo lựa chọn C1 (chủ dự án 13:54): chờ P-M45, Timeline tắt trả `module.off`. Sửa 22/12 (TL) theo mục 🔴 của PR #532 đã đối chiếu với main `63741d6`. Sửa 22/12 (TL) theo mô phỏng #586, chủ dự án đồng ý 20:03: dòng lệnh 90–100, Res của hai lệnh đọc, `tl_scene_update` thay cả ba trường, khuôn lệnh theo P-B42.
 
 - **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #586 đã duyệt 22/12 · **Trạng thái** cho · **Nhận** —
@@ -20,8 +20,8 @@
 | 5 | `crates/lilikan-core/src/modules/m04_tl/view.rs` | dòng 25–56 | 25–56 | 166 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 440–509 | 440–509 | 187 |
 | 7 | `src-tauri/src/wiki.rs` | dòng 1–40 | 1–40 | 98 |
-| 8 | `src-tauri/src/backup.rs` | dòng 35–55 | 35–55 | 77 |
-| 9 | `src-tauri/src/tests/wiki.rs` | dòng 143–223 | 143–223 | 211 |
+| 8 | `src-tauri/src/backup.rs` | dòng 35–55 | 35–55 | 81 |
+| 9 | `src-tauri/src/tests/wiki.rs` | dòng 143–223 | 143–223 | 229 |
 
 ## Mục tiêu
 
@@ -79,6 +79,6 @@ MHT-02, MHT-06 (gửi lại).
 
 ## Không làm
 
-Phần cảnh, neo, Cần gắn lại, tách cảnh, danh mục loại cảnh (tạo, sửa loại tự đặt), đổi tên Timeline: phiếu lệnh sau; mốc mở và đóng của Arc (09 «mốc mở/khép nếu có»): cần ca dùng mới, phiếu lệnh sau; đổi trạng thái và làn của cảnh, lọc bảng Timeline theo Quyển (`update_scene`, `read_timeline` chưa có): phiếu lệnh sau; giao diện (P-B48).
+Phần cảnh, neo, Cần gắn lại, tách cảnh, danh mục loại cảnh (tạo, sửa loại tự đặt), đổi tên Timeline: phiếu lệnh sau; mốc mở và đóng của Arc (09 «mốc mở/khép nếu có»): cần ca dùng mới, phiếu lệnh sau; đổi trạng thái và làn của cảnh, lọc bảng Timeline theo Quyển (`update_scene`, `read_timeline` chưa có): phiếu lệnh sau; nối giao diện (P-B48).
 
 ## Bàn giao
