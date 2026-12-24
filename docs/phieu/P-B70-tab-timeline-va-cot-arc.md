@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) (tab Timeline)
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): Arc là danh sách thành viên, xóa Arc là đưa vào Lưu trữ. Sửa 23/12 (TL) theo mô phỏng #628, chủ dự án đồng ý 10:05. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: cách xếp Arc. Sửa 24/12 (TL) theo mô phỏng #735, chủ dự án đồng ý 14:18: «Sửa Arc» theo danh sách thành viên, một Arc được tô, vị trí của cảnh khi xếp Arc, bấm bản đồ, số dòng HTML. Sửa 24/12 (TL) theo mô phỏng #775, chủ dự án đồng ý 24/12 22:13: mở Timeline độc lập bằng `?timeline=`, Arc nào còn khi lọc Quyển, ô nào bắt buộc khi tạo Arc, giữ loại cảnh khi sửa.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #775 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #775 đã duyệt 24/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
