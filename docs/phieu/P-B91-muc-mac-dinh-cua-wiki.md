@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M60](P-M60-gioi-tinh-cua-nhan-vat.md) (trường Giới tính), phiếu nối lệnh của màn Wiki (P-B47, dự kiến), [P-B66](P-B66-wiki-tao-va-soan-ho-so.md).
 - **Bản sửa của** Không có. Việc còn mở ở Bàn giao của [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md) («Phiếu nối gọi `initialize_scope` khi mở kho và khi tạo Truyện»), câu 1 của mô phỏng P-M60 (#697); chủ dự án đồng ý mở phiếu 23/12 22:07. Sửa 24/12 (TL) theo mô phỏng #706, chủ dự án đồng ý 08:26: định nghĩa «thiếu», bù cả Truyện đang Lưu trữ, bỏ nhật ký chẩn đoán, một giao dịch, ca bắt lượt ghi rỗng.
 
-- **Làn** B · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #706 đã duyệt 24/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #706 đã duyệt 24/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md), [P-B42](P-B42-lenh-tauri-wiki.md) đã gộp); **Mở khóa** P-B47 (dự kiến)
 
 ## Mục lục đọc
@@ -64,7 +64,7 @@ MHT-02, MHT-05, MHT-06. Kho tới 200 Truyện. Ngoài miền: phạm vi thiếu
 - [x] Bước bù lỗi giữa chừng (chèn lỗi trong bộ thử): kho vẫn mở, Truyện vẫn tạo; lần mở sau bù đủ.
 - [x] Kho chỉ đọc: mở được, không ghi, không lỗi.
 - [x] 200 Truyện thiếu: đo thời gian lần mở đầu và lần mở thứ hai, ghi vào Bàn giao.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #762, duyệt vòng 1 Đạt trước khi lấy `main` có P-M60; CI xanh ở `60d1d35` sau một lần chạy lại ca `b33`, gộp `071c959` 25/12)
 
 ## Không làm
 
@@ -81,7 +81,7 @@ Gieo loại quan hệ mẫu (`seed_types`, M3 tự gieo khi ghi); lệnh đọc,
 - **Lượt ghi khi mở lại kho:** `vault_open` của lõi vốn đã mở một lượt ghi (`initialize_info`). Vì vậy ca «không có lượt ghi» giữ hàng ghi quanh riêng bước bù, không quanh cả lệnh mở kho.
 - **Đo 200 Truyện** (Linux, bản debug, 5 lượt): riêng bước bù mất 31–43 ms khi thiếu cả 201 phạm vi, 8–13 ms khi đã đủ. Cả lệnh mở kho: lần đầu 2,1–2,4 giây, lần hai 1,9–2,2 giây. Chưa đo trên Windows.
 - **Kiểm (Linux):** `fmt`, `clippy`, `kiem_tra.py`, `kiem_hop_dong.py`, mọi `tools/check_*.py`, `pnpm run check`, `lint`, `format:check` đạt; kiểu TS không đổi. `cargo test`: adapter 270/270; lõi 1803 đạt, 3 ca `p_c13_round_*` đỏ khi chạy bằng root, nhóm đó đạt 8/8 bằng người dùng thường. Không chạy Playwright vì không sửa `app/`. Còn chờ CI.
-- **Lấy `main` có P-M60 (24/12):** phần ghi lựa chọn Giới tính chuyển vào `insert_defaults`; `missing_scopes` thêm điều kiện thiếu lựa chọn (trường `builtin = 1`, kiểu `option`, thiếu một `builtin_code`), đúng như phiếu đã định. Thêm hai ca ở lõi. Bộ thử `m02_wiki` 216/216; bộ thử adapter chờ CI.
+- **Lấy `main` có P-M60 (24/12):** phần ghi lựa chọn Giới tính chuyển vào `insert_defaults`; `missing_scopes` thêm điều kiện thiếu lựa chọn (trường `builtin = 1`, kiểu `option`, thiếu một `builtin_code`), đúng như phiếu đã định. Thêm hai ca ở lõi. Bộ thử `m02_wiki` 216/216; bộ thử adapter đạt ở CI; bước dựng kho cũ của nó phải xóa lựa chọn trước khi xóa trường, vì khóa ngoại của P-M60.
 - **Còn mở:** không có.
 - **Tiêu hao:** 1 phiên; không đo được % hạn mức.
 
