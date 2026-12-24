@@ -82,7 +82,7 @@ MHT-02, MHT-05, MHT-06. Mỗi hồ sơ tới 500 quan hệ, 500 dữ kiện. Ngo
 ## Tiến độ
 
 - [x] Ca đỏ theo Bảng ca
-- [ ] Trait và M2
+- [x] Trait và M2
 - [ ] Điểm nối M3, M7; Bàn giao
 
 ## Nghiệm thu
