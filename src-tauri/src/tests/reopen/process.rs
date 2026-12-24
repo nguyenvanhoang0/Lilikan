@@ -3,6 +3,7 @@
 use std::{
     cell::{Cell, RefCell},
     fs,
+    io::{self, Write},
     path::{Path, PathBuf},
     process::{Child, Command, ExitStatus, Stdio},
     rc::{Rc, Weak},
@@ -234,6 +235,34 @@ impl Case {
             .map(|child| child.borrow_mut().snapshot())
             .collect()
     }
+}
+
+/// Công bố lỗi trang một lần bằng tệp tạm cùng thư mục để cha không đọc được tệp rỗng hay dở dang.
+pub(super) fn publish_page_error_with(
+    path: &Path,
+    write: impl FnOnce(&mut fs::File) -> io::Result<()>,
+) -> io::Result<()> {
+    let parent = path.parent().ok_or_else(|| {
+        io::Error::new(io::ErrorKind::InvalidInput, "page error path has no parent")
+    })?;
+    let mut temp = tempfile::Builder::new()
+        .prefix(".page-err-")
+        .suffix(".tmp")
+        .tempfile_in(parent)?;
+    write(temp.as_file_mut())?;
+    temp.as_file_mut().flush()?;
+    match temp.persist_noclobber(path) {
+        Ok(_file) => Ok(()),
+        // Lỗi đầu đã được công bố; lượt đến sau bỏ qua là bình thường.
+        Err(error) if error.error.kind() == io::ErrorKind::AlreadyExists => Ok(()),
+        Err(error) => Err(error.error),
+    }
+}
+
+/// Giải mã payload chuỗi JSON như `checkpoint`, giữ nguyên khi không phải chuỗi JSON hợp lệ.
+pub(super) fn publish_page_error(path: &Path, payload: &str) -> io::Result<()> {
+    let message = serde_json::from_str::<String>(payload).unwrap_or_else(|_| payload.to_owned());
+    publish_page_error_with(path, |file| file.write_all(message.as_bytes()))
 }
 
 pub(super) fn page_error() -> Option<String> {

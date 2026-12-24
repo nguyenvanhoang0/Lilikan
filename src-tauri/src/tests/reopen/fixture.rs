@@ -20,7 +20,7 @@ use uuid::Uuid;
 use super::{
     clock,
     job::await_enrollment,
-    process::{TestDirectory, mark_failure_reported, page_error, readings},
+    process::{TestDirectory, mark_failure_reported, page_error, publish_page_error, readings},
     replacement_fixture,
     wait::{LATE_OBSERVATION, LIMIT, Signal, TICK, wait},
 };
@@ -108,7 +108,7 @@ fn b17_desktop_child() {
             fs::write(&stage, "building the WebView").unwrap();
             let error = flags.join(format!("{role}-error"));
             app.listen("b17-test://error", move |event| {
-                fs::write(&error, event.payload()).unwrap();
+                publish_page_error(&error, event.payload()).unwrap();
             });
             let markers = flags.clone();
             app.listen("b17-test://checkpoint", move |event| {

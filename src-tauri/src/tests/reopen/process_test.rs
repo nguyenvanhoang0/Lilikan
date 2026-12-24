@@ -2,8 +2,10 @@
 
 use std::{
     fs,
+    io::{self, Write},
     path::Path,
     process::{Command, Stdio},
+    sync::{Barrier, mpsc},
     thread,
     time::Duration,
 };
@@ -12,6 +14,7 @@ use super::{
     clock,
     fixture::{self, expect_secondary_exit, launch, started, test_directory, wait_for},
     job::Job,
+    process::{page_error, publish_page_error, publish_page_error_with},
 };
 
 pub(super) fn run_cleanup_child(data: &Path, mode: &str) -> bool {
@@ -43,7 +46,7 @@ pub(super) fn run_cleanup_child(data: &Path, mode: &str) -> bool {
             }
         }
         "page-error" => {
-            fs::write(data.join("a-error"), "original page error").unwrap();
+            publish_page_error(&data.join("a-error"), "original page error").unwrap();
             loop {
                 thread::park();
             }
@@ -247,4 +250,133 @@ fn b37_page_error_stops_startup_with_the_live_process_snapshot() {
     ] {
         assert!(message.contains(item), "{item}: {message}");
     }
+}
+
+// Nghiệm thu P-B93: tệp lỗi chỉ xuất hiện khi đã ghi xong và tệp tạm cùng thư mục không mang đuôi -error.
+#[test]
+fn b37_page_error_is_hidden_until_write_finishes() {
+    let (_desktop, data) = test_directory();
+    let directory = data.path().to_path_buf();
+    let target = directory.join("a-error");
+    let (paused_tx, paused_rx) = mpsc::channel();
+    let (release_tx, release_rx) = mpsc::channel();
+
+    let writer = thread::spawn(move || {
+        publish_page_error_with(&target, |file| {
+            file.write_all(b"original ")?;
+            file.flush()?;
+            paused_tx.send(()).unwrap();
+            release_rx.recv().unwrap();
+            file.write_all(b"page error")
+        })
+    });
+
+    paused_rx.recv().unwrap();
+    assert_eq!(page_error(), None);
+    let entries: Vec<String> = fs::read_dir(&directory)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    assert!(
+        entries.iter().all(|name| !name.ends_with("-error")),
+        "temp file must not match -error: {entries:?}"
+    );
+    assert_eq!(
+        entries
+            .iter()
+            .filter(|name| name.starts_with(".page-err-") && name.ends_with(".tmp"))
+            .count(),
+        1,
+        "temp file must be created in the target directory: {entries:?}"
+    );
+
+    release_tx.send(()).unwrap();
+    writer.join().unwrap().unwrap();
+    assert_eq!(page_error().as_deref(), Some("original page error"));
+    assert_no_page_error_temp_files(&directory);
+}
+
+// Nghiệm thu P-B93: lỗi đầu thắng khi ghi nối tiếp hoặc đồng thời; lỗi khác AlreadyExists phải báo.
+#[test]
+fn b37_page_error_keeps_first_error_across_serial_and_concurrent_writes() {
+    let dir = tempfile::tempdir().unwrap();
+    let serial = dir.path().join("a-error");
+    publish_page_error(&serial, "first error").unwrap();
+    publish_page_error(&serial, "second error").unwrap();
+    assert_eq!(fs::read_to_string(&serial).unwrap(), "first error");
+    assert_no_page_error_temp_files(dir.path());
+
+    let first = "first concurrent page error";
+    let second = "second concurrent page error";
+    for round in 0..200 {
+        let round_dir = dir.path().join(format!("round-{round}"));
+        fs::create_dir(&round_dir).unwrap();
+        let target = round_dir.join("a-error");
+        let barrier = Barrier::new(2);
+        thread::scope(|scope| {
+            let handles = [first, second].map(|message| {
+                let target = &target;
+                let barrier = &barrier;
+                scope.spawn(move || {
+                    publish_page_error_with(target, |file| {
+                        let written = file.write_all(message.as_bytes());
+                        barrier.wait();
+                        written
+                    })
+                })
+            });
+            for handle in handles {
+                handle.join().unwrap().unwrap();
+            }
+        });
+        let content = fs::read_to_string(&target).unwrap();
+        assert!(
+            content == first || content == second,
+            "round {round} wrote corrupted content: {content:?}"
+        );
+        assert_no_page_error_temp_files(&round_dir);
+    }
+
+    let missing_parent = dir.path().join("missing").join("a-error");
+    assert!(publish_page_error(&missing_parent, "boom").is_err());
+
+    let failing = dir.path().join("failing-error");
+    let result = publish_page_error_with(&failing, |file| {
+        file.write_all(b"partial")?;
+        Err(io::Error::other("write failed"))
+    });
+    assert!(result.is_err());
+    assert!(!failing.exists());
+    assert_no_page_error_temp_files(dir.path());
+}
+
+// Nghiệm thu P-B93: giải mã chuỗi JSON như checkpoint, giữ nguyên khi không phải chuỗi JSON.
+#[test]
+fn b37_page_error_decodes_json_string_payload() {
+    let dir = tempfile::tempdir().unwrap();
+    let json_target = dir.path().join("json-error");
+    publish_page_error(&json_target, r#""vault_open: \"io.unreadable\"""#).unwrap();
+    let decoded = fs::read_to_string(&json_target).unwrap();
+    assert_eq!(decoded, r#"vault_open: "io.unreadable""#);
+    assert!(!decoded.contains(r#"\""#));
+
+    let raw_target = dir.path().join("raw-error");
+    publish_page_error(&raw_target, "original page error").unwrap();
+    assert_eq!(
+        fs::read_to_string(&raw_target).unwrap(),
+        "original page error"
+    );
+
+    let number_target = dir.path().join("number-error");
+    publish_page_error(&number_target, "123").unwrap();
+    assert_eq!(fs::read_to_string(&number_target).unwrap(), "123");
+}
+
+fn assert_no_page_error_temp_files(directory: &Path) {
+    let leftovers: Vec<String> = fs::read_dir(directory)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+        .filter(|name| name.starts_with(".page-err-"))
+        .collect();
+    assert!(leftovers.is_empty(), "leftover temp files: {leftovers:?}");
 }

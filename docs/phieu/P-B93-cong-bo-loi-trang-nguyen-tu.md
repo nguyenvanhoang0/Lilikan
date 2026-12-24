@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** bộ thử `reopen` của adapter trên Windows; quy tắc tạm CI Windows ở [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 (nhóm b37).
 - **Bản sửa của** Không có. Tách từ [P-B89](P-B89-ca-thay-cua-so-va-duoi-thoat-tauri-windows.md) theo mô phỏng #707; việc gốc ở [issue #518](https://github.com/nguyenvanhoang0/Lilikan/issues/518). Chủ dự án đồng ý 24/12 08:26. Sửa 24/12 (TL) theo mô phỏng #743, chủ dự án đồng ý 14:18: `persist_noclobber` thay khuôn `clock::publish`, giải mã câu lỗi, cách xét CI. #380 gộp trước thì tính lại số dòng.
 
-- **Làn** B · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #743 đã duyệt 24/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #743 đã duyệt 24/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — (#380 cũng sửa `fixture.rs`, bên gộp sau lấy `main`); **Mở khóa** —
 
 ## Mục lục đọc
@@ -47,8 +47,8 @@ Trong miền: Windows 10, 11 và máy chạy CI. Ngoài miền: tiến trình b�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Hàm công bố, hai chỗ gọi, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Hàm công bố, hai chỗ gọi, Bàn giao
 
 ## Nghiệm thu
 
@@ -56,7 +56,7 @@ Trong miền: Windows 10, 11 và máy chạy CI. Ngoài miền: tiến trình b�
 - [ ] Hai lỗi liền nhau: tệp giữ lỗi đầu. Hai luồng cùng công bố, lặp nhiều lượt: luôn đúng một câu, đủ chữ.
 - [ ] Payload `"vault_open: \"io.unreadable\""` ra câu không còn `\"`.
 - [ ] Lỗi gốc vẫn đi cùng ảnh chụp tiến trình A còn sống ở `spawned` (`b37_page_error_stops_startup_with_the_live_process_snapshot`).
-- [ ] Không còn `fs::write` nào ghi thẳng vào tên `*-error` trong `src-tauri/src/tests/reopen/`.
+- [x] Không còn `fs::write` nào ghi thẳng vào tên `*-error` trong `src-tauri/src/tests/reopen/`.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt; CI xanh. Job Tauri (windows-latest): `b37_page_error_*` và các ca mới phải xanh. Phiếu này sửa `tests/reopen/` nhưng **vẫn được** dùng quy tắc tạm ở [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 cho `b17_*`, `b33_*`, `b34_*`, `b35_*` và các ca `b37_*` khác (đỏ do hết giờ khởi động là việc của P-B52), chủ dự án đồng ý 24/12.
 
 ## Không làm
@@ -64,3 +64,11 @@ Trong miền: Windows 10, 11 và máy chạy CI. Ngoài miền: tiến trình b�
 Hai chặng của b34, b33 (P-B89); chỗ chờ cửa sổ A ban đầu (P-B52); gỡ quy tắc tạm.
 
 ## Bàn giao
+
+- **Đã đọc:** 12/12 `bat-dau`, 5/5 `tiep-tuc`, 8/8 mục lục P-B93. Đọc thêm: `src-tauri/src/tests.rs:40-65` (`#[cfg(windows)] mod reopen`), `src-tauri/Cargo.toml`, `clippy.toml`, `docs/mo-phong/P-B93.md` (PR #743), `tempfile-3.27.0/src/file/imp/windows.rs` (kiểm `FILE_ATTRIBUTE_TEMPORARY` và `MoveFileExW` không cờ ghi đè).
+- **Đã xong:** Thêm `publish_page_error_with` và `publish_page_error` ở `src-tauri/src/tests/reopen/process.rs`: ghi vào tệp tạm `.page-err-*.tmp` cùng thư mục (`tempfile_in`), `flush()`, `NamedTempFile::persist_noclobber(path)` (bỏ qua `AlreadyExists`, trả lỗi khác), giải mã chuỗi JSON như `checkpoint` (không phải chuỗi JSON thì giữ nguyên). Đổi cả hai chỗ ghi (`fixture.rs:111`, `process_test.rs:49`) sang `publish_page_error`. Thêm 3 ca trong `process_test.rs`: `b37_page_error_is_hidden_until_write_finishes`, `b37_page_error_keeps_first_error_across_serial_and_concurrent_writes` (nối tiếp, 200 lượt 2 luồng qua `Barrier`, cha thiếu, lỗi ghi dọn tệp tạm), `b37_page_error_decodes_json_string_payload`.
+- **Ca đỏ trước (khung thử riêng trên Linux vì `mod reopen` chỉ biên dịch trên Windows):** bản ghi thẳng cũ (`File::create`) đỏ 3/3 (`Some("original ")`, `"second error"`, còn `\"`); bản `persist_noclobber` xanh 3/3.
+- **Kiểm:** `cargo fmt --check` đạt; `cargo clippy --offline --all-targets -- -D warnings` đạt; `cargo test --offline -p lilikan` 264 đạt, 0 lỗi, 2 bỏ qua (`error_catalog` 1 đạt, `lilikan-webview2` 0 lỗi); `lilikan-core` (không chạm) qua ~550 test đầu, 0 lỗi trước khi chạm giới hạn 10 phút lệnh nền. `sqlite/kiem_tra.py`: 2372/0; `hop-dong/kiem_hop_dong.py`: 513/0; `check_boundaries.py`: 358/0; `check_generated_ts.py` đạt; `tools/test_*.py`: 22/22. Chờ CI `Tauri (windows-latest)` chạy thật `b37_page_error_*` trên Windows (ô Nghiệm thu runtime để trống chờ CI).
+- **Còn mở:** Theo dõi job `Tauri (windows-latest)`; #380 cũng sửa `fixture.rs` (bên gộp sau lấy `main`).
+- **Tiêu hao:** không đo được hạn mức; 2 phiên (phiên 1 dừng vì môi trường cũ thiếu cache crate, phiên 2 tiếp tục và hoàn tất mã).
+**Câu hỏi cho chủ dự án:** Không có.
