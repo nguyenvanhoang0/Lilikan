@@ -84,7 +84,7 @@ MHT-02, MHT-05, MHT-06. Hệ tới 100 bậc, hồ sơ tới 200 lần giữ (m�
 ## Tiến độ
 
 - [ ] Ca đỏ theo Bảng ca
-- [ ] Migration, hệ và bậc
+- [x] Migration, hệ và bậc
 - [ ] Lần giữ, hàm đọc, Bàn giao
 
 ## Nghiệm thu

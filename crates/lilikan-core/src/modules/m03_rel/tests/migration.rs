@@ -337,7 +337,8 @@ fn upgraded_workspace_refuses_m3_0001_opener_without_writing() {
             [
                 [Value::Integer(1)],
                 [Value::Integer(2)],
-                [Value::Integer(3)]
+                [Value::Integer(3)],
+                [Value::Integer(4)]
             ]
         );
         assert_eq!(related_data(&conn), migrated(before_upgrade));
@@ -496,13 +497,30 @@ fn upgrades_rank_holdings() {
     let directory = TestWorkspace::new();
     legacy_workspace(&directory, 1, true);
     let vault = open_with_workspace_migrations_through(directory.path(), "m03_rel", 3).unwrap();
-    vault.write(DbFile::Workspace,|tx|{
-let scope=Uuid::from_bytes(tx.query_row("SELECT scope_id FROM rel_types",[],|r|r.get(0))?);
-let s=Uuid::new_v4();
-create_object(tx,s,"rel_rank_system",Some(scope),1)?;
-tx.execute("INSERT INTO rel_rank_systems(system_id,scope_id,name,applies_to,created_utc_ms) VALUES(?,?,'S','character',1)",params![s.as_bytes(),scope.as_bytes()])?;
-tx.execute("INSERT INTO rel_ranks(system_id,rank_id,name,sort) VALUES(?,'a','A',1)",[s.as_bytes()])?;
-tx.execute("INSERT INTO rel_rank_holdings SELECT randomblob(16),context_id,?,'a',NULL,holder_id,holder_kind,'world',NULL,NULL,12.25 FROM rel_goals",[s.as_bytes()])?;Ok(())}).unwrap();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            let scope =
+                Uuid::from_bytes(tx.query_row("SELECT scope_id FROM rel_types", [], |r| r.get(0))?);
+            let system = Uuid::new_v4();
+            create_object(tx, system, "rel_rank_system", Some(scope), 1)?;
+            tx.execute(
+                "INSERT INTO rel_rank_systems(system_id,scope_id,name,applies_to,created_utc_ms)
+             VALUES(?,?,'S','character',1)",
+                params![system.as_bytes(), scope.as_bytes()],
+            )?;
+            tx.execute(
+                "INSERT INTO rel_ranks(system_id,rank_id,name,sort) VALUES(?,'a','A',1)",
+                [system.as_bytes()],
+            )?;
+            tx.execute(
+                "INSERT INTO rel_rank_holdings
+             SELECT randomblob(16),context_id,?,'a',NULL,holder_id,holder_kind,
+                    'world',NULL,NULL,12.25 FROM rel_goals",
+                [system.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
     drop(vault);
     let snapshot = || {
         let db = directory.snapshot();
