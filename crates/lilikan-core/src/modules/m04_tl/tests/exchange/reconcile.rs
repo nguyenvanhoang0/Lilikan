@@ -221,9 +221,14 @@ fn reconcile_choice(mode: &str, explicit: bool) {
                 .unwrap()
             };
             let before = snapshot();
-            let err = round_one::apply(&dest, &p, Uuid::new_v4(), &decisions).unwrap_err();
-            assert_eq!(err.code, "conflict.state");
-            assert_eq!(before, snapshot());
+            if change == "trace" {
+                import(&dest, &p, &decisions);
+                assert_eq!(before, snapshot());
+            } else {
+                let err = round_one::apply(&dest, &p, Uuid::new_v4(), &decisions).unwrap_err();
+                assert_eq!(err.code, "conflict.state");
+                assert_eq!(before, snapshot());
+            }
             return;
         }
         import(&dest, &p, &decisions);

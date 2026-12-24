@@ -716,6 +716,27 @@ impl<'a> Reconciliation<'a> {
             .then_some(doc)
     }
 
+    /// Các Doc giữ đầu bản máy theo ID đích, khớp điều kiện `apply::observe_head`.
+    /// Khi `hypothetical` đúng (xem trước), coi mọi Doc đủ điều kiện như đã chọn Giữ.
+    pub(super) fn kept_docs(&self, hypothetical: bool) -> BTreeSet<Uuid> {
+        self.changed_heads
+            .iter()
+            .filter(|(doc, contexts)| {
+                !self.copies_object(**doc)
+                    && !self.blocked_docs.contains(doc)
+                    && (hypothetical || self.doc_decision(**doc) == Some(ImportDecision::KeepLocal))
+                    && contexts
+                        .iter()
+                        .any(|context| !self.reused_heads.contains_key(&(**doc, *context)))
+            })
+            .map(|(doc, _)| self.remap_object(*doc))
+            .collect()
+    }
+
+    pub(super) fn compare_context(&self) -> super::ImportCompareContext {
+        super::ImportCompareContext::new(self.kept_docs(false))
+    }
+
     pub(super) fn document(&self, record: &Value) -> Option<Uuid> {
         uuid(record, "doc_id")
             .or_else(|| {

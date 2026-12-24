@@ -241,17 +241,28 @@ pub fn vault_import_with_cancel(
                 .filter(|(key, item)| key.starts_with("object:") && item.changed())
                 .filter_map(|(_, item)| item.target)
                 .collect();
-            plan.compare_modules(tx, rows, codecs, |key, id| {
-                import.committed.contains_key(key) || import.created_objects.contains(&id)
-            })?;
+            plan.compare_modules(
+                tx,
+                rows,
+                codecs,
+                |key, id| {
+                    import.committed.contains_key(key) || import.created_objects.contains(&id)
+                },
+                None,
+            )?;
             if !request.allow_partial
                 && let Some(id) = plan.unresolved_module()
             {
                 return Err(parents::module_conflict(id));
             }
-            let groups = plan.compare_child_groups(tx, &mut import.probe, rows, codecs, |key| {
-                import.committed.get(key).map(|item| item.result.as_str())
-            })?;
+            let groups = plan.compare_child_groups(
+                tx,
+                &mut import.probe,
+                rows,
+                codecs,
+                |key| import.committed.get(key).map(|item| item.result.as_str()),
+                None,
+            )?;
             for (parent, same) in groups {
                 if !same {
                     return Err(parents::child_conflict(parent));
