@@ -138,8 +138,20 @@ impl Options {
         if let Some(&id) = self.mapped.get(&option.option_id) {
             return Ok(id);
         }
+        // Trường của tác giả chỉ nhận tên. Phục hồi giữ nguyên bản ghi nguồn.
+        let mut key = option.builtin_code.as_deref();
+        if self.importing && key.is_some() {
+            let builtin: bool = tx.query_row(
+                "SELECT builtin FROM wiki_attribute_defs WHERE scope_id=?1 AND attribute_code=?2",
+                params![scope, code],
+                |r| r.get(0),
+            )?;
+            if !builtin {
+                key = None;
+            }
+        }
         if self.importing
-            && let Some(id) = self.match_local(tx, scope, code, &option.name)?
+            && let Some(id) = self.match_local(tx, scope, code, &option.name, key)?
         {
             self.mapped.insert(option.option_id, id);
             return Ok(id);
@@ -153,9 +165,9 @@ impl Options {
             }
         }
         let inserted = tx.execute(
-            "INSERT INTO wiki_attribute_options (option_id,scope_id,attribute_code,name,sort,hidden,builtin)
-             VALUES (?1,?2,?3,?4,?5,?6,?7) ON CONFLICT(option_id) DO NOTHING",
-            params![id.as_bytes(),scope,code,option.name,option.sort,option.hidden,option.builtin],
+            "INSERT INTO wiki_attribute_options (option_id,scope_id,attribute_code,name,sort,hidden,builtin,builtin_code)
+             VALUES (?1,?2,?3,?4,?5,?6,?7,?8) ON CONFLICT(option_id) DO NOTHING",
+            params![id.as_bytes(),scope,code,option.name,option.sort,option.hidden,option.builtin && (option.builtin_code.is_none() || key.is_some()),key],
         )?;
         if inserted != 0 {
             self.inserted.insert(id);
@@ -170,11 +182,19 @@ impl Options {
         scope: &[u8; 16],
         code: &str,
         name: &str,
+        key: Option<&str>,
     ) -> Result<Option<Uuid>, AppError> {
+        if let Some(key)=key && let Some(id)=tx.query_row(
+            "SELECT option_id FROM wiki_attribute_options WHERE scope_id=?1 AND attribute_code=?2 AND builtin_code=?3",
+            params![scope,code,key], |r| r.get(0).map(Uuid::from_bytes)
+        ).optional()? {
+            return Ok(Some(id));
+        }
+        // Gói cũ không có mã vẫn khớp theo tên với mọi lựa chọn.
         let mut query = tx.prepare_cached(
-            "SELECT option_id FROM wiki_attribute_options WHERE scope_id=?1 AND attribute_code=?2 AND name=?3",
+            "SELECT option_id FROM wiki_attribute_options WHERE scope_id=?1 AND attribute_code=?2 AND name=?3 AND (?4 IS NULL OR builtin_code IS NULL)",
         )?;
-        let options = query.query_map(params![scope, code, name], |row| {
+        let options = query.query_map(params![scope, code, name, key], |row| {
             row.get::<_, [u8; 16]>(0).map(Uuid::from_bytes)
         })?;
         let mut matched = None;
@@ -278,7 +298,10 @@ pub(super) fn equivalent(source: &[Attribute], target: &[Attribute], preserve_id
                 && left.definition.value_kind == right.definition.value_kind
                 && match (&left.option, &right.option) {
                     (Some(left), Some(right)) if preserve_ids => left == right,
-                    (Some(left), Some(right)) => left.name == right.name,
+                    (Some(left), Some(right)) => match (&left.builtin_code, &right.builtin_code) {
+                        (Some(a), Some(b)) => a == b,
+                        _ => left.name == right.name,
+                    },
                     (None, None) => left.value == right.value,
                     _ => false,
                 }

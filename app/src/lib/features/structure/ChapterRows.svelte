@@ -1,0 +1,422 @@
+<!-- Các dòng Chương của một Quyển: nhãn, menu ⋯, chuột phải và kéo thả (phiếu P-B79; A21 `.chr2`).
+     Kéo bằng sự kiện con trỏ vì Tauri giữ kéo thả HTML5 của cửa sổ cho việc thả tệp. -->
+<script lang="ts">
+  import { t } from "../../i18n/translate";
+  import type { ChapterId } from "../../types/gen/ChapterId";
+  import ContextMenu from "../../ui/overlay/ContextMenu.svelte";
+  import MenuButton from "../../ui/overlay/MenuButton.svelte";
+  import type { MenuItem } from "../../ui/overlay/menu";
+  import { chapterLabel, wordsText } from "./labels";
+  import type { ChapterNumbers } from "./renumber";
+  import StageButton from "./StageButton.svelte";
+  import { currentStage, outdatedRevision, type Stage } from "./stages";
+  import type { ChapterKind, StructureChapter } from "./structure";
+
+  type Side = "before" | "after";
+
+  interface Props {
+    // Tên danh sách, đã qua t().
+    label: string;
+    chapters: readonly StructureChapter[];
+    numbers: ChapterNumbers;
+    kinds: readonly ChapterKind[];
+    pubEnabled: boolean;
+    readOnly: boolean;
+    onopen: (id: ChapterId, pane: "main" | "aside") => void;
+    onmove: (chapter: StructureChapter) => void;
+    // Đặt `chapter` trước hoặc sau `other`; nơi dùng mở xem trước.
+    onorder: (
+      chapter: StructureChapter,
+      side: Side,
+      other: StructureChapter,
+    ) => void;
+    onstage: (chapter: StructureChapter, stage: Stage) => void;
+  }
+
+  let {
+    label,
+    chapters,
+    numbers,
+    kinds,
+    pubEnabled,
+    readOnly,
+    onopen,
+    onmove,
+    onorder,
+    onstage,
+  }: Props = $props();
+
+  // Con trỏ phải đi quá khoảng này mới là kéo, để bấm thường không thành kéo.
+  const DRAG_START_PX = 4;
+
+  let list = $state<HTMLUListElement>();
+  let contextRow = $state.raw<StructureChapter>();
+  let drag = $state.raw<{
+    pointer: number;
+    index: number;
+    y: number;
+    started: boolean;
+  } | null>(null);
+  // Chèn trước dòng thứ `drop`; bằng số dòng là sau dòng cuối. `null` là không có chỗ thả.
+  let drop = $state<number | null>(null);
+
+  const nameOf = (chapter: StructureChapter) =>
+    chapterLabel(kinds, chapter, numbers.get(chapter.chapter_id) ?? null);
+  const fullName = (chapter: StructureChapter) =>
+    t("structure.chapter.full", {
+      label: nameOf(chapter),
+      title: chapter.title,
+    });
+
+  export function focusChapter(id: ChapterId): boolean {
+    const button = list?.querySelector<HTMLElement>(
+      `[data-chapter="${id}"] [data-more] button`,
+    );
+    button?.focus();
+    return button !== null && button !== undefined;
+  }
+
+  function commands(chapter: StructureChapter | undefined): MenuItem[] {
+    const index = chapter ? chapters.indexOf(chapter) : -1;
+    return [
+      { id: "open", label: t("structure.row.open") },
+      { id: "open_aside", label: t("structure.row.open_aside") },
+      {
+        id: "move",
+        label: t("structure.row.move"),
+        disabled: readOnly,
+        separatorBefore: true,
+      },
+      {
+        id: "up",
+        label: t("structure.row.up"),
+        disabled: readOnly || index <= 0,
+      },
+      {
+        id: "down",
+        label: t("structure.row.down"),
+        disabled: readOnly || index === chapters.length - 1,
+      },
+    ];
+  }
+
+  function run(command: string, chapter: StructureChapter): void {
+    const index = chapters.indexOf(chapter);
+    const previous = chapters[index - 1];
+    const next = chapters[index + 1];
+    if (command === "open") onopen(chapter.chapter_id, "main");
+    else if (command === "open_aside") onopen(chapter.chapter_id, "aside");
+    else if (command === "move") onmove(chapter);
+    else if (command === "up" && previous) onorder(chapter, "before", previous);
+    else if (command === "down" && next) onorder(chapter, "after", next);
+  }
+
+  function rowOf(target: EventTarget | null): StructureChapter | undefined {
+    const row =
+      target instanceof Element ? target.closest("[data-chapter]") : null;
+    const id = row?.getAttribute("data-chapter");
+    return chapters.find((item) => item.chapter_id === id);
+  }
+
+  // Chạy trước `ContextMenu`: biết menu thuộc dòng nào, và đưa focus vào ⋯ của dòng để đóng menu có chỗ về.
+  function beforeContextMenu(event: Event): void {
+    const target = event.target as Element;
+    if (event instanceof KeyboardEvent) {
+      const opens =
+        event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey);
+      if (!opens) return;
+    }
+    const row = rowOf(target);
+    // Đang ở trong menu đã mở thì không mở thêm menu nữa.
+    if (!row || target.closest("[role=menu]")) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    contextRow = row;
+    if (!target.closest("button")) focusChapter(row.chapter_id);
+  }
+
+  function rows(): HTMLElement[] {
+    return [...(list?.querySelectorAll<HTMLElement>("[data-chapter]") ?? [])];
+  }
+
+  function dropIndex(x: number, y: number, index: number): number | null {
+    const box = list?.getBoundingClientRect();
+    if (!box) return null;
+    if (x < box.left || x > box.right || y < box.top || y > box.bottom)
+      return null;
+    const at = rows().filter((row) => {
+      const { top, height } = row.getBoundingClientRect();
+      return top + height / 2 < y;
+    }).length;
+    // Ngay trước hoặc ngay sau chính nó là chỗ cũ.
+    return at === index || at === index + 1 ? null : at;
+  }
+
+  function onpointerdown(event: PointerEvent, index: number): void {
+    if (readOnly || event.button !== 0) return;
+    if ((event.target as Element).closest("button, [role=menu]")) return;
+    drag = {
+      pointer: event.pointerId,
+      index,
+      y: event.clientY,
+      started: false,
+    };
+  }
+
+  function onpointermove(event: PointerEvent): void {
+    if (drag?.pointer !== event.pointerId) return;
+    if (!drag.started) {
+      if (Math.abs(event.clientY - drag.y) < DRAG_START_PX) return;
+      list?.setPointerCapture(event.pointerId);
+      drag = { ...drag, started: true };
+    }
+    drop = dropIndex(event.clientX, event.clientY, drag.index);
+    // Kéo tới mép thì cuộn để thấy dòng kề chỗ thả.
+    if (drop === null) return;
+    const all = rows();
+    all[drop - 1]?.scrollIntoView({ block: "nearest" });
+    all[drop]?.scrollIntoView({ block: "nearest" });
+  }
+
+  function onpointerup(event: PointerEvent): void {
+    if (drag?.pointer !== event.pointerId) return;
+    const chapter = chapters[drag.index];
+    const at = drag.started ? drop : null;
+    stopDrag();
+    if (!chapter || at === null) return;
+    const above = chapters[at - 1];
+    const first = chapters[0];
+    // Hộp mở từ kéo thả: focus vào dòng trước để Hủy có chỗ về.
+    focusChapter(chapter.chapter_id);
+    if (above) onorder(chapter, "after", above);
+    else if (first) onorder(chapter, "before", first);
+  }
+
+  function stopDrag(): void {
+    drag = null;
+    drop = null;
+  }
+
+  function onkeydown(event: KeyboardEvent): void {
+    if (event.key !== "Escape" || !drag?.started) return;
+    event.preventDefault();
+    stopDrag();
+  }
+
+  function dropText(at: number): string {
+    const above = chapters[at - 1];
+    const first = chapters[0];
+    if (above) return t("structure.drop.after", { chapter: fullName(above) });
+    return first
+      ? t("structure.drop.before", { chapter: fullName(first) })
+      : "";
+  }
+</script>
+
+<svelte:window {onkeydown} {onpointerup} onpointercancel={stopDrag} />
+
+{#snippet insertion(at: number, end: boolean)}
+  <span class="insertion" class:end data-insertion>
+    <span>{dropText(at)}</span>
+  </span>
+{/snippet}
+
+<ul
+  bind:this={list}
+  aria-label={label}
+  class:dragging={drag?.started}
+  oncontextmenucapture={beforeContextMenu}
+  onkeydowncapture={beforeContextMenu}
+  {onpointermove}
+>
+  {#each chapters as chapter, index (chapter.chapter_id)}
+    {@const outdated = outdatedRevision(chapter)}
+    {@const number = numbers.get(chapter.chapter_id) ?? null}
+    <li
+      data-chapter={chapter.chapter_id}
+      class:held={drag?.started && drag.index === index}
+      class:fixed={readOnly}
+      onpointerdown={(event) => onpointerdown(event, index)}
+    >
+      {#if drop === index}{@render insertion(index, false)}{/if}
+      <span class="number">{number ?? "–"}</span>
+      <span class="name">
+        <b>{chapter.title}</b>
+        <small>
+          {chapter.note}
+          {#if outdated}
+            · {t("structure.row.outdated", {
+              stage: t(`structure.stage.${currentStage(chapter)}`),
+              marked: outdated.revision_no,
+              latest: chapter.revisions.at(-1)?.revision_no ?? 0,
+            })}
+          {/if}
+        </small>
+      </span>
+      <span data-stage>
+        <StageButton
+          {chapter}
+          name={nameOf(chapter)}
+          {pubEnabled}
+          {readOnly}
+          onselect={(stage: Stage) => onstage(chapter, stage)}
+        />
+      </span>
+      <span class="words">{wordsText(chapter.word_count)}</span>
+      <span data-more>
+        <MenuButton
+          items={commands(chapter)}
+          label={t("structure.row.menu", { chapter: fullName(chapter) })}
+          onselect={(id: string) => run(id, chapter)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 12h.01M12 12h.01M18 12h.01" />
+          </svg>
+        </MenuButton>
+      </span>
+      {#if index === chapters.length - 1 && drop === chapters.length}
+        {@render insertion(chapters.length, true)}
+      {/if}
+    </li>
+  {/each}
+</ul>
+
+<ContextMenu
+  target={list}
+  items={commands(contextRow)}
+  label={contextRow
+    ? t("structure.row.menu", { chapter: fullName(contextRow) })
+    : label}
+  onselect={(id: string) => {
+    if (contextRow) run(id, contextRow);
+  }}
+/>
+
+<style>
+  ul {
+    margin: 0;
+    padding: 0;
+    border-block-start: var(--border-width) solid var(--color-line);
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns:
+      var(--space-6) minmax(0, 1fr) auto var(--space-8)
+      auto;
+    align-items: center;
+    gap: var(--space-3);
+    /* A21 `.chr2`: dòng cao ít nhất 46 px. */
+    min-block-size: calc(var(--control-height) + var(--space-3));
+    padding: var(--space-1) var(--space-2);
+    border-block-end: var(--border-width) solid var(--color-line);
+    cursor: grab;
+    user-select: none;
+  }
+
+  li:hover,
+  li:focus-within {
+    background: color-mix(in srgb, var(--color-selected) 50%, transparent);
+  }
+
+  .fixed {
+    cursor: default;
+  }
+
+  .dragging,
+  .dragging li {
+    cursor: grabbing;
+  }
+
+  .held {
+    opacity: 0.5;
+  }
+
+  .number {
+    display: grid;
+    place-items: center;
+    block-size: calc(var(--space-5) + var(--space-1));
+    border-radius: var(--radius-control);
+    background: var(--color-selected);
+    font-size: var(--font-size-secondary);
+    font-weight: var(--font-weight-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .name b,
+  .name small {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  .name b {
+    font-weight: var(--font-weight-medium);
+  }
+
+  .name small,
+  .words {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
+  }
+
+  .words {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A21 `.chr2 .mb`: nút ⋯ 30 px, không viền. */
+  [data-more] :global(.trigger) {
+    min-width: 0;
+    width: calc(var(--control-height) - var(--space-1) / 2);
+    height: calc(var(--control-height) - var(--space-1) / 2);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-muted);
+  }
+
+  [data-more] :global(.trigger:hover),
+  [data-more] :global(.trigger[aria-expanded="true"]) {
+    background: var(--color-selected);
+    color: var(--color-text);
+  }
+
+  svg {
+    inline-size: var(--space-4);
+    block-size: var(--space-4);
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+
+  .insertion {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(-1 * var(--focus-ring-width));
+    z-index: 1;
+    border-block-start: var(--focus-ring-width) solid var(--color-accent);
+    pointer-events: none;
+  }
+
+  .insertion.end {
+    inset-block: auto calc(-1 * var(--focus-ring-width));
+  }
+
+  .insertion span {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: var(--space-7);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-control);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
+    transform: translateY(-50%);
+  }
+</style>

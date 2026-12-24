@@ -242,6 +242,7 @@
           pane_id: MAIN_PANE_ID,
           is_main_pane: true,
           workspace_key: WORKSPACE_KEY,
+          continue_writing: current.resume !== null,
           ...current.target,
         });
     void loading.then(

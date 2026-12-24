@@ -19,8 +19,8 @@
 | 4 | `crates/lilikan-core/src/modules/m03_rel/direct/graph.rs` | dòng 47–94 | 47–94 | 154 |
 | 5 | `docs/phieu/P-M54-thang-cap-bac.md` | dòng 32–64 | 32–64 | 795 |
 | 6 | `crates/lilikan-core/src/modules/m03_rel/tests/migration.rs` | dòng 403–491 | 403–491 | 245 |
-| 7 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 85–106 | 85–106 | 88 |
-| 8 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 64–104 | 64–104 | 120 |
+| 7 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 89–111 | 89–111 | 90 |
+| 8 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 70–110 | 70–110 | 120 |
 
 ## Mục tiêu
 

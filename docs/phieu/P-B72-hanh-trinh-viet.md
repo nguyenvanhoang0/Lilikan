@@ -27,11 +27,11 @@ Tác giả mở Hành trình viết của «Mùa gió chướng», xem các phi�
 
 ## Phạm vi sửa
 
-`app/src/lib/features/journey/` (mới), `app/tests/journey.spec.js` (mới), một dòng ở `docs/phat-trien/Lilikan-No-hinh.md`. Không chạm `App.svelte`, `router.ts`, `vi.json` chung, các trang đang chạy lệnh thật, `src-tauri/`, `crates/`. Chỉ làm phần hình trên dữ liệu mẫu, không hiện trong app thật. Khung tạm: tài khoản nào cũng nhận, dựng từ bản sao thiết kế, phần hình vào nợ hình.
+`app/src/lib/features/journey/` (mới), `app/tests/journey.spec.js` (mới), `docs/phat-trien/no-hinh/P-B72.md` (mới). Không chạm `App.svelte`, `router.ts`, `vi.json` chung, các trang đang chạy lệnh thật, `src-tauri/`, `crates/`. Chỉ làm phần hình trên dữ liệu mẫu, không hiện trong app thật. Khung tạm: tài khoản nào cũng nhận, dựng từ bản sao thiết kế, phần hình vào nợ hình.
 
 ## Thiết kế
 
-`docs/thiet-ke/bang/A26-Theo-doi-quanh-Truyen.dc.html` (mục 2, màn Hành trình viết, và mục 4). Mở tệp HTML, tìm theo tên mục để lấy cây khối, kích thước và token; mục lục đọc ở trên chỉ là phần chữ. Dữ liệu và hành vi của bản thử ở dòng 845–923.
+`docs/thiet-ke/bang/A26-Theo-doi-quanh-Truyen.dc.html` (mục 2, màn Hành trình viết, và mục 4). Mở tệp HTML, tìm theo tên mục để lấy cây khối, kích thước và token; mục lục đọc ở trên chỉ là phần chữ. Dữ liệu và hành vi của bản thử ở dòng 839–917 (tính lại 24/12).
 
 ## Hợp đồng
 
@@ -44,7 +44,7 @@ Tác giả mở Hành trình viết của «Mùa gió chướng», xem các phi�
 - **Cột mốc:** form ngay dưới tiêu đề; ⋯ có Đổi tên…, Ghim hoặc Bỏ ghim, Ẩn cột mốc, đều có Hoàn tác.
 - **Mục tiêu viết…:** hộp `GoalDialog` «Số tiếng mỗi ngày» cho cả Truyện, mở ở màn mẫu thứ hai `journey-goal` (`page`) với `?goals=0|1|2`; màn Hành trình viết không thêm nút. Ô nhận `800` hoặc `1.000` (nhóm nghìn bằng dấu chấm), lớn hơn 0; dạng khác báo «Nhập số tiếng lớn hơn 0.» tại ô. Chưa có mục tiêu ngày thì tạo và ghim; có một thì **Đổi chỉ tiêu**, áp từ kỳ kế tiếp; «Bỏ mục tiêu» là Lưu trữ, có Hoàn tác; có từ hai trở lên thì hộp chỉ có nút «Mở Hành trình viết › Mục tiêu», gọi hàm truyền vào. Không có lựa chọn «Chương này» dù bản sao còn vẽ (quyết định 22/12, P-T21; ghi Chỗ lệch).
 - **Tình huống** (`?state=`): `first`, `loading`, `read_only`, `busy`, `locked`, `off`, `many` (500 phiên), `no_match` (Bản thảo độc lập, kỳ 10–16/11). Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
-- **Câu của từng tình huống.** `read_only`, `busy`, `locked`: câu của `ViewStateNotice`, không vẽ khối trống riêng của bản sao (ghi Chỗ lệch). `loading`: `LoadingState`. `first`, `off`, `no_match`: câu của bản sao ở dòng 585, 593, 594.
+- **Câu của từng tình huống.** `read_only`, `busy`, `locked`: câu của `ViewStateNotice`, không vẽ khối trống riêng của bản sao (ghi Chỗ lệch). `loading`: `LoadingState`. `first`, `off`, `no_match`: câu của bản sao ở dòng 579, 587, 588.
 
 ## Điểm nối
 
@@ -52,7 +52,7 @@ Tác giả mở Hành trình viết của «Mùa gió chướng», xem các phi�
 
 ## Miền hỗ trợ
 
-- Trong miền: cửa sổ 1440 × 900 và 1.100 px; năm chủ đề; chuột và bàn phím; Telex, VNI (đang ghép chữ thì Enter, Esc, mũi tên thuộc bộ gõ).
+- Trong miền: cửa sổ 1440 × 900 và 1.100 px; sáu chủ đề (có `sang`, P-B90); chuột và bàn phím; Telex, VNI (đang ghép chữ thì Enter, Esc, mũi tên thuộc bộ gõ).
 - Ngoài miền: lệnh thật và lỗi thật của lõi; giữ trạng thái giữa hai lần mở; cảm ứng.
 
 ## Tiến độ

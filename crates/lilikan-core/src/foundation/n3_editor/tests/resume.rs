@@ -56,6 +56,7 @@ fn put(editor: &Editor, scope: ResumeScope, point: ResumePoint, op_id: OpId) {
 fn open_with_resume(editor: &Editor, target: DocTarget) -> super::EdDocOpenRes {
     editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target,
             pane_id: OTHER_PANE.into(),
             is_main_pane: false,
@@ -323,6 +324,7 @@ fn recent_orders_main_opens_and_ignores_reference_or_failed_opens() {
 
     editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target: side,
             pane_id: OTHER_PANE.into(),
             is_main_pane: false,
@@ -335,6 +337,7 @@ fn recent_orders_main_opens_and_ignores_reference_or_failed_opens() {
     };
     let error = editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target: unknown,
             pane_id: super::PANE.into(),
             is_main_pane: true,
@@ -467,6 +470,7 @@ fn review_recent_follows_open_order_at_equal_utc_and_moves_reopened_docs() {
 fn open_main(editor: &Editor, target: DocTarget) {
     editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target,
             pane_id: "main".into(),
             is_main_pane: true,

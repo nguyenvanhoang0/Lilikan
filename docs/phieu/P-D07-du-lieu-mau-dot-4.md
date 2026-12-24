@@ -19,7 +19,7 @@
 | 4 | `docs/phieu/P-M46-lich-hu-cau-co-ban.md` | Bất biến | 35–48 | 1.098 |
 | 5 | `docs/phieu/P-M47-trang-thai-theo-moc.md` | Bảng ca | 44–64 | 411 |
 | 6 | `docs/thiet-ke/van-ban/A5-Wiki-x-Timeline.md` | 7 · Ca nghiệm thu dùng dữ liệu mẫu | 138–150 | 371 |
-| 7 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 84–97 | 84–97 | 62 |
+| 7 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 88–101 | 88–101 | 62 |
 | 8 | `app/src/lib/samples/workspace-round-three.test.js` | dòng 163–178 | 163–178 | 49 |
 | 9 | `crates/lilikan-core/src/modules/m03_rel/catalog.rs` | dòng 6–132 | 6–132 | 481 |
 | 10 | `docs/phieu/P-M41-menh-de-luot.md` | dòng 33–44 | 33–44 | 245 |

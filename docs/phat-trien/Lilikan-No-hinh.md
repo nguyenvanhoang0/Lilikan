@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [phien-code.md](../quy-trinh/phien-code.md) §1 (chế độ khung tạm); [duyet-pr.md](../quy-trinh/duyet-pr.md) §5; [Kế hoạch chia lại 11–14/12](Lilikan-Ke-hoach-chia-lai-11-12.md).
 - **Bản sửa của** Không có.
 
-Mỗi PR gộp theo chế độ khung tạm thêm một dòng. Tài khoản Claude duyệt theo lô khi còn hạn mức, đối chiếu với canvas hiện hành, rồi ghi kết quả vào cột cuối. Lỗi tìm ra thành phiếu sửa hình riêng. Từ 16/12, ô **Người kiểm** chỉ xem hình của phiếu khung tạm không chặn `xong`: dòng ở đây thay cho ô ([phien-code.md](../quy-trinh/phien-code.md) §1).
+**Sổ này đóng từ 24/12, không thêm dòng mới.** PR gộp theo chế độ khung tạm ghi một tệp riêng ở [no-hinh/](no-hinh/README.md); các dòng tới P-B90 vẫn theo dõi ở đây. Tài khoản Claude duyệt theo lô khi còn hạn mức, đối chiếu với canvas hiện hành, rồi ghi kết quả vào cột cuối. Lỗi tìm ra thành phiếu sửa hình riêng. Từ 16/12, ô **Người kiểm** chỉ xem hình của phiếu khung tạm không chặn `xong`: dòng ở đây thay cho ô ([phien-code.md](../quy-trinh/phien-code.md) §1).
 
 Lô duyệt đầu tiên là [P-T22](../phieu/P-T22-duyet-no-hinh-lo-1.md) (22/12), gồm mười bốn dòng dưới đây tới P-B51. Dòng thêm sau thuộc lô kế tiếp.
 
@@ -34,6 +34,8 @@ Lô duyệt đầu tiên là [P-T22](../phieu/P-T22-duyet-no-hinh-lo-1.md) (22/1
 | P-B61 | #608 | A0, B4 `1797939879-0320` | Dòng nhắc «Chưa có bản sao lưu.» ở Thư viện (1.280 và 420 px; bản sao không có hình), hai câu mở đầu của Cài đặt › Dữ liệu, câu ngắn ở màn mất thư mục kho. Đối chiếu trên Windows/WebView2 | chưa duyệt |
 | P-B67 | #653 | A20 `1797934975-45c6` | Hồ sơ đang dùng và ba hộp Đổi tên, Gộp, Lưu trữ 560 px; dải Hoàn tác bị từ chối, dải đã lưu trữ, nhóm chỗ dùng mở ra, ở năm chủ đề và Tương phản cao, 1.440 và 1.100 px. Đối chiếu trên Windows/WebView2 | chưa duyệt |
 | P-B64 | #607 | A0, A24 `1797939879-0320` | Ray 64 px, cột và tay kéo, đầu bảng, lớp «Sắp xếp và ẩn», bảng Ghi chú, cửa sổ lớn 640 px ở Sáng/Tối, 840 px, cột bên trái; cỡ chữ tên bảng và nhãn ray theo token. Đối chiếu năm chủ đề và Tương phản cao trên Windows/WebView2 | chưa duyệt |
+| P-B79 | #717 | A21 `1798042426-8033` | Trang Quyển (dòng Chương, nút nhãn, menu, đường chèn khi kéo), trang Truyện (khối Chương ngoài Quyển) và ba hộp Dời, Gom, Thứ tự kể 560 px, ở năm chủ đề và Tương phản cao, 1.440 và 1.100 px. Đối chiếu trên Windows/WebView2 | chưa duyệt |
+| P-B81 | #679 | A20, A26 `1797939879-0320` | Trang Cần xử lý (bảng, phần hướng dẫn mở dưới hàng, dải tắt công cụ, trống), cửa sổ gắn lại 760 px hai khung, màn đưa việc về, ở Sáng/Tối, 1.440 và 1.100 px. Đối chiếu năm chủ đề và Tương phản cao trên Windows/WebView2 | chưa duyệt |
 | P-B71 | #674 | A25 `1797939879-0320` | Thanh nổi cạnh vùng chọn, cột Timeline 240–420 px và đoạn được tô, hai hộp «Cảnh mới từ vùng chọn», «Timeline mới» 480 px (bản sao 520 px), danh sách Timeline, ở năm chủ đề và Tương phản cao, 1.440 và 1.100 px. Đối chiếu trên Windows/WebView2 | chưa duyệt |
 | P-B69 | #673 | A26 `1797939879-0320` | Duyệt nhanh (thẻ, hàng nút, màn hết lượt, khung chọn phạm vi và lượt dở), ô ghi ý ở con trỏ, bảng Ý tưởng 240–420 px, hộp «Gắn nơi dùng», ở năm chủ đề và Tương phản cao, 1.440 và 1.100 px. Đối chiếu trên Windows/WebView2 | chưa duyệt |
 | P-B83 | #718 | A24, A11 `1798042426-8033` | Khung Bảng lệnh và Mở nhanh 620 px: ô tìm, nhóm, dòng đang chọn, lệnh mờ khi kho chỉ đọc, «Còn n kết quả»; năm chủ đề và Tương phản cao, 1.440, 1.100 và 840 px. Đối chiếu trên Windows/WebView2 | chưa duyệt |
