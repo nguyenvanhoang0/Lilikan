@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `list_propositions`, `get_proposition` của `m06_prop` ([P-M40](P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md), [P-M41](P-M41-menh-de-luot.md)); lệnh Tauri Mệnh đề (8C-7).
 - **Bản sửa của** Không có. Tách từ câu hỏi của người duyệt ở PR #605 vòng 3; chủ dự án đồng ý 24/12 20:45: P-M41 giữ cách lọc theo Chương đã lưu, phần này làm riêng. Sửa 24/12 (TL) theo mô phỏng #787, chủ dự án đồng ý 24/12 22:13: đường ghi giữ Chương đã lưu, chỉ gọi cổng Timeline khi có cảnh, ca 11 và 12.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #787 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #787 đã duyệt 24/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** [P-M41](P-M41-menh-de-luot.md) (thứ tự kể dùng chung và `start_of`; đã gộp 24/12 #605); **Mở khóa** —
 
 ## Mục lục đọc
