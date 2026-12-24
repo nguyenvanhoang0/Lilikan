@@ -11,11 +11,11 @@ Lô duyệt đầu tiên là [P-T22](../phieu/P-T22-duyet-no-hinh-lo-1.md) (22/1
 | Phiếu | PR | Phiên bản canvas của bản sao | Chỗ chưa đối chiếu | Kết quả duyệt lô |
 |---|---|---|---|---|
 | P-B20 | #116 | A0 `1796777652-0773` | Lưới thẻ Kệ; bìa Quyển tên dài; hàng nút Chương kiểu Cột (lệch canvas, không chặn); kiểu Lưới | chưa duyệt |
-| P-B23 | #128 | A19 `1796799738-66d6` | Khung cửa sổ ở màn chưa vào vỏ và trong vỏ; đỏ đất và nét 80% (`--frame-close` còn ghi cứng ở `TitleBar.svelte`; đưa vào token cùng [P-B40](../phieu/P-B40-mau-thanh-theo-chu-de.md)) | chưa duyệt |
+| P-B23 | #128 | A19 `1796799738-66d6` | Khung cửa sổ ở màn chưa vào vỏ và trong vỏ; đỏ đất và nét 80% (`--frame-close` còn ghi cứng ở `TitleBar.svelte`; đưa vào token cùng [P-B40](../phieu/P-B40-mau-thanh-theo-chu-de.md)) | Đạt, chờ xem Windows (23/12, canvas `1797993055-4eac`). Nút 46 × 36 px và nền trỏ cả ô là canvas đổi sau (#94, 21/12), không tính nợ |
 | P-B31 | #140 | Không dùng canvas (phông theo He-thiet-ke mục Chữ) | Dấu chồng ấ ầ ắ ằ ế ề ố ồ NFC và NFD trong vùng viết trên WebView2 thật, chưa có ảnh (ca 6, chờ người kiểm); chưa đối chiếu với canvas | chưa duyệt |
-| P-B21 | #166 | A19 `1796799738-66d6` | Năm màn A19 (2a–2d, 3a) Sáng/Tối; màu và khoảng cách trên WebView2; dải 2b, 2d bỏ lề âm; cửa sổ cao 240 px | chưa duyệt |
-| P-B22 | #167 | A19 `1796799738-66d6` | Màn Chưa mở kho 4a, 4b, 4c; liên kết mở thư mục cha, nút chính đổi theo bản làm việc; cỡ chữ 15/14 px (bản sao 16/13 px) | chưa duyệt |
-| P-B36 | #191 | A19 `1796984890-b3ff` | 4c hai nhánh: nút Mở kho khác…, vùng lỗi lấp đầy cửa sổ, token giữ theo P-B22 | chưa duyệt |
+| P-B21 | #166 | A19 `1796799738-66d6` | Năm màn A19 (2a–2d, 3a) Sáng/Tối; màu và khoảng cách trên WebView2; dải 2b, 2d bỏ lề âm; cửa sổ cao 240 px | Lệch 7 chỗ (23/12, canvas `1797993055-4eac`): dòng 1–7 bảng dưới; chờ xem Windows |
+| P-B22 | #167 | A19 `1796799738-66d6` | Màn Chưa mở kho 4a, 4b, 4c; liên kết mở thư mục cha, nút chính đổi theo bản làm việc; cỡ chữ 15/14 px (bản sao 16/13 px) | Lệch 3 chỗ (23/12, canvas `1797993055-4eac`): dòng 8–10 bảng dưới; chờ xem Windows |
+| P-B36 | #191 | A19 `1796984890-b3ff` | 4c hai nhánh: nút Mở kho khác…, vùng lỗi lấp đầy cửa sổ, token giữ theo P-B22 | Lệch 1 chỗ (23/12, canvas `1797993055-4eac`): dòng 9 bảng dưới, chung với P-B22; chờ xem Windows |
 | P-B38 | #267 | A0 `1797323672-45cb` | Màu ngón ở năm chủ đề, trạng thái rê/kéo và thanh 8 px khi bật Tương phản trên WebView2 Windows 10/11 | chưa duyệt |
 | P-B39 | #268 | A8 N12 `1797323672-45cb` | Catalog Picker chọn một/nhiều, rỗng và cửa sổ hẹp; đối chiếu màu, chữ và khoảng cách trên Windows/WebView2 | chưa duyệt |
 | P-B40 | #355 | A0/A19 `1797472615-e7f8`, bảng màu `1797408574-7b73` | Màu thanh, dải tiêu đề, logo và Tương phản cao của năm chủ đề trên Windows/WebView2; chữ thanh Ngà áp màu TL đã chỉnh | chưa duyệt |
@@ -32,3 +32,20 @@ Lô duyệt đầu tiên là [P-T22](../phieu/P-T22-duyet-no-hinh-lo-1.md) (22/1
 | P-B61 | #608 | A0, B4 `1797939879-0320` | Dòng nhắc «Chưa có bản sao lưu.» ở Thư viện (1.280 và 420 px; bản sao không có hình), hai câu mở đầu của Cài đặt › Dữ liệu, câu ngắn ở màn mất thư mục kho. Đối chiếu trên Windows/WebView2 | chưa duyệt |
 | P-B67 | #653 | A20 `1797934975-45c6` | Hồ sơ đang dùng và ba hộp Đổi tên, Gộp, Lưu trữ 560 px; dải Hoàn tác bị từ chối, dải đã lưu trữ, nhóm chỗ dùng mở ra, ở năm chủ đề và Tương phản cao, 1.440 và 1.100 px. Đối chiếu trên Windows/WebView2 | chưa duyệt |
 | P-B64 | #607 | A0, A24 `1797939879-0320` | Ray 64 px, cột và tay kéo, đầu bảng, lớp «Sắp xếp và ẩn», bảng Ghi chú, cửa sổ lớn 640 px ở Sáng/Tối, 840 px, cột bên trái; cỡ chữ tên bảng và nhãn ray theo token. Đối chiếu năm chủ đề và Tương phản cao trên Windows/WebView2 | chưa duyệt |
+
+## Chỗ lệch cần sửa
+
+Kết quả duyệt lô ([P-T22](../phieu/P-T22-duyet-no-hinh-lo-1.md)): app khác canvas mà phiếu gốc chưa chốt lý do. TL gom thành phiếu sửa hình. Số đo ở chủ đề Sáng, trừ khi ghi khác. Chỗ đã chốt ở phiếu gốc (thang chữ 15/14 px, bo và đệm theo token, nền và màu của Button chung, bỏ giờ lưu) không ghi lại ở đây. Cột «Kết quả» ghi phiếu đã nhận dòng đó; để trống là chưa có phiếu.
+
+| # | Phiếu | Màn và trạng thái | Canvas | App | Mức | Kết quả |
+|---|---|---|---|---|---|---|
+| 1 | P-B21 | 2a Màn mở lại · chấm trên dấu L 56 px | `#E0AE8A`, 7 px | `#A4572F`, 8 px | Nhẹ | P-B92 |
+| 2 | P-B21 | 2b · nút «Xem chi tiết» | Viền 1 px `rgba(32,48,42,.16)`, chữ đậm 600 | Không viền, chữ 400 | Rõ | |
+| 3 | P-B21 | 2c «Mở lại một lần nữa», 3a «Mở lại giao diện» | Viền 1 px như dòng 2, chữ 13 px đậm 600, đệm ngang 14 px | Không viền, chữ 12,5 px đậm 400, đệm ngang 8 px | Rõ | |
+| 4 | P-B21 | 2d · màu cảnh báo của dải và dấu «i» | Nền dải / dấu: Sáng `#FBF1DC` / `#8F5409`; Giấy ấm, Ngà, Đồng cỏ `#F8EDD3` / `#8F5409` (A0); Tối `#3A3020` / `#E8C27A` | Sáng `#F6EEEA` / `#A4572F`; Giấy ấm `#F6EADB` / `#A4572F`; Ngà `#F4EBDD` / `#8F5409`; Đồng cỏ `#F1E9DD` / `#8F5409`; Tối `#363C32` / `#E0AE8A` | Rõ | |
+| 5 | P-B21 | 2c, 3a · dấu L trên dải 32 px | Viền 1 px `rgba(255,255,255,.2)`, chữ L đậm 500, chấm `#E0AE8A` 3 px | Không viền, chữ L 400, chấm `#A4572F` 4 px (Tối `#E0AE8A`) | Nhẹ | P-B92 |
+| 6 | P-B21 | 2b, 2c, 2d, 3a · chữ thân | Chữ phụ đậm `#3A4A42` (Tối `#CBD6CE`) | `--color-text` `#20302A` (Tối `#E7EFE8`) | Nhẹ | |
+| 7 | P-B21 | 2c · liên kết «Mở thư mục nhật ký» | Đậm 600 | 400 | Nhẹ | |
+| 8 | P-B22 | 4a · chữ L trong dấu 40 px | `#F3EFE3`, đậm 500 | Màu chữ thanh điều hướng, mờ 82 %, 400 | Nhẹ | |
+| 9 | P-B22, P-B36 | 4a, 4b, 4c · chữ thân | Như dòng 6 | Như dòng 6 | Nhẹ | |
+| 10 | P-B22 | 4a «Mở lại», 4b «Mở thư mục kho» | Đậm 600 | 400 | Nhẹ | |
