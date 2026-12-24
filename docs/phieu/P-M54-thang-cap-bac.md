@@ -103,13 +103,14 @@ Cây kỹ năng (P-M55); codec gói (8A-6); giao diện.
 
 ## Bàn giao
 
-- Đã đọc 12/12 mục bước + 11/11 mục phiếu, Rust 1/1. Đọc thêm báo cáo #748 và trạng thái #731 để kiểm đường gộp, chữ ký N1/N5 và bộ thử M3 để dùng lại cổng, sổ migration trong tests/migration.rs để sửa kỳ vọng phiên bản, SO_HUU và bốn danh mục để kiểm phạm vi và mã, duyet-pr §2–6, khung Bàn giao và mẫu PR để tự duyệt.
-- Đã xong ở 5c68b0d2. Migration 0004 giữ hàng cũ, cho phép rời hệ và chặn trùng mốc. M3 ghi, sửa, xóa lần giữ, quản lý hệ qua N1, so trong hệ và tra theo thứ tự kể hiện hành. Tại Chương 7 ra Trúc Cơ, Chương 10 còn ID lần rời hệ, Chương 1 chưa có ID.
-- Kiểm đạt fmt, Clippy toàn bộ đích, cargo test (2.117 đạt, 4 bỏ qua, 65/65 M3), kiem_tra.py, kiem_hop_dong.py, mọi tools/check_*.py và ba lệnh pnpm. Sổ chủ sở hữu sinh lại không đổi.
-- Tự kiểm L2. Đã rà quyết định trên phiếu và PR. Cả 19 tình huống xanh. Có đỏ thực thi trên 0003 cho ràng buộc và nâng kho, trên bản triển khai đầu cho gửi lại. Các ca gọi API mới trên main chỉ đỏ biên dịch do thiếu kiểu, chưa chứng minh từng ca đỏ thực thi. Để trống ô tương ứng. Sửa ở khóa SQLite, đối chiếu ý định và cách tính vị trí dùng chung. Chưa thấy hành vi đã chốt nào còn thiếu trong phạm vi.
-- Còn mở P-M57 chưa gộp, chưa chuyển hàng và hoàn tác khi gộp. P-M55 làm cây kỹ năng.
-- Tiêu hao 1 phiên. Không có số đo hạn mức 5 giờ trước → sau và ngữ cảnh đỉnh.
+- Đã đọc 6/6 mục bước + 11/11 mục phiếu. Đọc thêm quyết định TL #8024774827, báo cáo vòng 1, trạng thái #731 và #753 để kiểm ca gộp và số migration. Đối chiếu mã và bộ thử M3 với B1.
+- Đã xong đến 027e5aa3. Mốc unknown ở đầu. Chỉ ưu tiên cảnh khi trùng vị trí đã biết. Mốc mất vị trí đứng cuối theo riêng holding_id. Mã bậc mới là UUID do bên gọi cấp, mã chữ cũ vẫn đọc và giữ được. Trùng ID hoặc tên trống báo input.invalid ở ranks. Ca 19–23 kiểm cả hai thứ tự ID, chuyển hướng, mốc không có vị trí, gắn cảnh vào Chương 5 và gửi lại.
+- Kiểm đỏ thực thi tại 2f949354 bằng `cargo test -p lilikan-core --lib direct::ranks`. 26 xanh, 4 đỏ. mixed_unplaced trả 200… trước 100… khi Chương 5 đang Lưu trữ và Timeline tắt. duplicate_id và blank_name trả sai trường, malformed_id nhận mã không phải UUID. Sau sửa 30/30 xanh.
+- Bằng chứng trước vòng 1. Trên 0003, holding_constraints đỏ ở trùng Chương, trùng unknown, rời hệ, khóa ngoại và cột biên (ca 2, 3, 11, 17), upgrades_rank_holdings đỏ vì rank_id NOT NULL. Trên bản triển khai đầu, retry trả input.invalid thay vì conflict.state khi đổi hồ sơ (ca 14), retry_create sinh hai ID. Các ca chỉ lỗi biên dịch vì thiếu API chưa tính đỏ thực thi. Giữ trống ô tương ứng.
+- Đạt fmt, Clippy mọi đích, cargo test (2.125 đạt, 4 bỏ qua), kiem_tra.py, kiem_hop_dong.py, mọi tools/check_*.py và ba lệnh pnpm. Tự kiểm L2 đã rà quyết định, sửa ở khóa sắp xếp và kiểm đầu vào chung, chưa thấy thiếu hành vi đã chốt.
+- Còn mở ca 24 nếu #731 gộp trước. Nếu #753 gộp trước, đổi số migration theo thứ tự trên main. Không đổi hạng phiếu trong lượt sửa.
+- Tiêu hao 2 phiên. Không có số đo hạn mức 5 giờ và ngữ cảnh đỉnh.
 
 **Câu hỏi cho chủ dự án**
 
-Có giữ các lựa chọn sau không? Dùng op_id làm system_id, bên gọi cấp rank_id. Cho ghi cảnh còn hoạt động chưa có vị trí, tra tại mốc không có vị trí trả notfound.object. Danh sách theo bậc bỏ hồ sơ đã chuyển hướng.
+Không có câu hỏi mới. Các lựa chọn trước đã được chốt ngày 24/12.
