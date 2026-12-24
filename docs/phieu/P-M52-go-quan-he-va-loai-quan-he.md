@@ -78,7 +78,7 @@ MHT-02, MHT-05, MHT-06. Một loại tới 2.000 cặp: đọc dữ liệu của
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca
 - [ ] Gỡ và khôi phục nhóm
 - [ ] Xóa, chuyển, khôi phục loại; Bàn giao
 
