@@ -183,16 +183,22 @@ fn directions(archived: bool, both: bool) {
     if archived {
         assert_eq!(preview_type_removal(&f.vault, a.type_id).unwrap().len(), 2)
     }
-    f.reject("input.invalid", || {
-        f.drop_type(
-            a.type_id,
-            mode(if both { vec![a.id, b.id] } else { vec![] }),
-        )
-    });
+    assert_issue(
+        f.reject("input.invalid", || {
+            f.drop_type(
+                a.type_id,
+                mode(if both { vec![a.id, b.id] } else { vec![] }),
+            )
+        }),
+        "kept",
+        "invalid",
+    );
     f.drop_type(a.type_id, mode(vec![b.id])).unwrap();
     assert_eq!(f.read_edge(&a).source, a.target);
     assert_eq!(f.read_edge(&b).source, b.source);
-    assert_eq!(f.restore(&a).unwrap(), i64::from(archived));
+    assert_eq!(f.restore(&a).unwrap(), 0);
+    assert_eq!(f.read_edge(&b), b);
+    assert_eq!(f.active(b.id), !archived);
     assert_eq!(f.read_edge(&a), a)
 }
 #[test]
@@ -385,13 +391,18 @@ fn archived_and_reverse_duplicates() {
     f.group(b.id, &[]);
     let c = f.put("kết nghĩa", 1, 2);
     f.put("liên minh", 2, 1);
-    for (r, name) in [(&a, "yêu"), (&c, "liên minh")] {
-        assert_issue(
-            f.reject("input.invalid", || f.convert(r, name)),
-            "type_id",
-            "duplicate_pair",
-        )
-    }
+    assert_issue(
+        f.reject("input.invalid", || f.convert(&c, "liên minh")),
+        "type_id",
+        "duplicate_pair",
+    );
+    f.convert(&a, "yêu").unwrap();
+    assert_issue(
+        f.reject("input.invalid", || f.undo(&b)),
+        "type_id",
+        "duplicate_pair",
+    );
+    assert!(!f.active(b.id));
 }
 
 /// Nghiệm thu P-M52: lô đủ 2.000 cặp, có giới hạn và kiểm vòng ở đích.
@@ -477,4 +488,156 @@ fn restores_variant_and_checks_cycles() {
     replace_spans(&f.vault, f.context, b.id, &b.spans).unwrap();
     assert_eq!(f.restore(&a).unwrap(), 0);
     assert_eq!(f.read_edge(&a), a);
+}
+
+// Nghiệm thu P-M52: 20, cặp ngược trong lô trùng khi bỏ hướng.
+#[test]
+fn opposite_in_batch() {
+    let f = setup();
+    let a = f.put("bảo hộ", 0, 1);
+    let b = f.put("bảo hộ", 1, 0);
+    let e = f.reject("input.invalid", || f.convert(&a, "kết nghĩa"));
+    assert_eq!(e.detail, Some(a.id.max(b.id).to_string()));
+    assert_issue(e, "type_id", "duplicate_pair");
+}
+
+// Nghiệm thu P-M52: 21, gỡ một cặp để việc chuyển không bị kẹt.
+#[test]
+fn remove_conflicting_source() {
+    let f = setup();
+    let a = f.five();
+    f.put("yêu", 0, 2);
+    f.reject("input.invalid", || f.convert(&a[0], "yêu"));
+    f.remove(&a[4], &[]).unwrap();
+    f.convert(&a[0], "yêu").unwrap();
+    assert_eq!(f.read_edge(&a[4]).type_id, f.ty("yêu"));
+    assert_issue(
+        f.reject("input.invalid", || f.undo(&a[4])),
+        "type_id",
+        "duplicate_pair",
+    );
+}
+
+// Nghiệm thu P-M52: 22, hoàn tác cả lô sau khi sửa khoảng.
+#[test]
+fn mentor_cycle_after_edit() {
+    let f = setup();
+    let a = f.put("sư phụ của", 0, 1);
+    let b = f.put("sư phụ của", 1, 2);
+    let c = f.edge("sư phụ của", 2, 0, vec![f.span(5, 7)]);
+    f.add(&c).unwrap();
+    f.convert(&a, "bảo hộ").unwrap();
+    replace_spans(&f.vault, f.context, c.id, &[f.span(1, 7)]).unwrap();
+    let e = f.reject("input.invalid", || f.restore(&a));
+    assert_eq!(e.detail, Some(a.id.max(b.id).max(c.id).to_string()));
+    assert_issue(e, "target_id", "cycle");
+    replace_spans(&f.vault, f.context, c.id, &c.spans).unwrap();
+    assert_eq!(f.restore(&a).unwrap(), 0);
+    for r in [a, b, c] {
+        assert_eq!(f.read_edge(&r), r)
+    }
+}
+
+// Nghiệm thu P-M52: 23, chỉ rõ danh sách có lỗi.
+#[test]
+fn foreign_or_unneeded_direction() {
+    let f = setup();
+    let a = f.put("kết nghĩa", 0, 1);
+    let b = f.put("bảo hộ", 1, 2);
+    for (r, name, id) in [
+        (&a, "bảo hộ", b.id),
+        (&a, "liên minh", a.id),
+        (&b, "kết nghĩa", b.id),
+    ] {
+        for (reversed, kept, field) in [(vec![id], vec![], "reversed"), (vec![], vec![id], "kept")]
+        {
+            assert_issue(
+                f.reject("input.invalid", || {
+                    f.drop_type(
+                        r.type_id,
+                        Convert {
+                            to: f.ty(name),
+                            reversed,
+                            kept,
+                        },
+                    )
+                }),
+                field,
+                "invalid",
+            );
+        }
+    }
+}
+
+// Nghiệm thu P-M52: 24, tập biên bỏ qua thứ tự, ID, ghi chú và phần tử lặp.
+#[test]
+fn directed_span_sets() {
+    let f = setup();
+    let a = f.put("bảo hộ", 0, 1);
+    let b = f.edge("sư phụ của", 0, 1, vec![f.span(8, 10)]);
+    f.add(&b).unwrap();
+    f.convert(&a, "sư phụ của").unwrap();
+    assert_eq!(f.read_edge(&b), b);
+    f.restore(&a).unwrap();
+    let mut note = f.span(8, 10);
+    note.note = Some("Test".into());
+    replace_spans(
+        &f.vault,
+        f.context,
+        a.id,
+        &[note, f.span(8, 10), f.span(1, 3)],
+    )
+    .unwrap();
+    replace_spans(&f.vault, f.context, b.id, &[f.span(1, 3), f.span(8, 10)]).unwrap();
+    assert_issue(
+        f.reject("input.invalid", || f.convert(&a, "sư phụ của")),
+        "type_id",
+        "duplicate_pair",
+    );
+}
+
+// Nghiệm thu P-M52: khôi phục lồng nhau, giữ vòng đời của cạnh gỡ riêng.
+#[test]
+fn nested_type_restore() {
+    let f = setup();
+    let a = f.put("thích", 0, 1);
+    let b = f.put("thích", 1, 2);
+    f.remove(&b, &[]).unwrap();
+    f.convert(&a, "yêu").unwrap();
+    let love = f.read_edge(&a);
+    f.convert(&love, "sợ").unwrap();
+    assert_eq!(f.restore(&love).unwrap(), 0);
+    assert_eq!(f.read_edge(&b).type_id, love.type_id);
+    assert_eq!(f.restore(&a).unwrap(), 0);
+    assert_eq!(f.read_edge(&a), a);
+    assert_eq!(f.read_edge(&b), b);
+    assert!(!f.active(b.id));
+}
+
+// Nghiệm thu P-M52: lỗi tối đa trước lỗi trùng theo giờ tạo.
+#[test]
+fn earlier_limit_before_duplicate() {
+    let f = setup();
+    f.put("sư phụ của", 0, 1);
+    f.put("sư phụ của", 2, 3);
+    let a = f.put("bảo hộ", 2, 1);
+    let b = f.edge("bảo hộ", 2, 3, vec![f.span(1, 3)]);
+    create_relation(&f.vault, &f.wiki, &b, 4).unwrap();
+    let e = f.reject("input.invalid", || f.convert(&a, "sư phụ của"));
+    assert_eq!(e.detail, Some(a.id.to_string()));
+    assert_issue(e, "type_id", "max_count_exceeded");
+}
+
+// Nghiệm thu P-M52: khôi phục cạnh có hướng trùng trước khi kiểm đồ thị.
+#[test]
+fn duplicate_on_restore() {
+    let f = setup();
+    let a = f.put("sư phụ của", 0, 1);
+    f.remove(&a, &[]).unwrap();
+    f.put("sư phụ của", 0, 1);
+    assert_issue(
+        f.reject("input.invalid", || f.undo(&a)),
+        "type_id",
+        "duplicate_pair",
+    );
 }
