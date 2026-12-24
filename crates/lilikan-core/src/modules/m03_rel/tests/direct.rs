@@ -509,3 +509,4 @@ mod family;
 mod places;
 mod reader;
 mod removal;
+mod ranks;
