@@ -156,11 +156,22 @@ pub fn lib_volume_delete_with_hooks(
     now: UtcMs,
     hooks: &[&dyn VolumeLifecycleHook],
 ) -> Result<LibVolumeDeleteRes, AppError> {
+    lib_volume_delete_with_narrative_hooks(vault, req, now, hooks, &[])
+}
+
+/// Xử lý vị trí trước khi báo mạch kể. Lỗi của một trong hai nhóm hủy cả lượt.
+pub fn lib_volume_delete_with_narrative_hooks(
+    vault: &Vault,
+    req: LibVolumeDeleteReq,
+    now: UtcMs,
+    hooks: &[&dyn VolumeLifecycleHook],
+    narrative: &[&dyn super::NarrativeChangeHook],
+) -> Result<LibVolumeDeleteRes, AppError> {
     vault.write(DbFile::Workspace, |tx| {
         let archived = if let Some(archived) = previous_delete(tx, &req)? {
             archived
         } else {
-            delete_volume(tx, &req, now, hooks)?
+            delete_volume(tx, &req, now, hooks, narrative)?
         };
         Ok(LibVolumeDeleteRes {
             volume_id: req.volume_id,
@@ -173,28 +184,41 @@ fn previous_delete(
     tx: &Transaction<'_>,
     req: &LibVolumeDeleteReq,
 ) -> Result<Option<bool>, AppError> {
+    // Quyển rỗng luôn bị xóa. Giữ ý định ban đầu để phân biệt gửi lại
+    // với đổi lệnh, kể cả khi cả hai đường đều dẫn tới purge.
+    let requested = matches!(req.mode, Some(VolumeDeleteMode::Archive));
     let previous = tx
         .query_row(
             "SELECT a.op_kind, a.root_object_id = ?2 AND o.owner_scope_id = ?3
-             FROM archive_ops a JOIN objects o ON o.object_id = a.root_object_id
-             WHERE a.op_id = ?1 AND a.done_utc_ms IS NOT NULL",
+                AND ((a.op_kind = 'archive' AND s.op_kind = 'volume_archive' AND ?4)
+                  OR (a.op_kind = 'purge' AND s.op_kind = 'group_move'
+                      AND coalesce(json_extract(i.after, '$.archive_requested'), 0) = ?4))
+         FROM archive_ops a JOIN objects o ON o.object_id = a.root_object_id
+         LEFT JOIN structure_ops s ON s.op_id = a.op_id
+         LEFT JOIN structure_op_items i ON i.op_id = s.op_id AND i.item_no = 0
+         WHERE a.op_id = ?1 AND a.done_utc_ms IS NOT NULL",
             params![
                 req.op_id.to_bytes(),
                 req.volume_id.to_bytes(),
-                req.story_id.to_bytes()
+                req.story_id.to_bytes(),
+                requested
             ],
-            |row| Ok((row.get::<_, String>(0)?, row.get::<_, bool>(1)?)),
+            |row| Ok((row.get::<_, String>(0)?, row.get::<_, Option<bool>>(1)?)),
         )
         .optional()?;
-    match previous
-        .as_ref()
-        .map(|(kind, matches)| (kind.as_str(), *matches))
-    {
-        None => Ok(None),
-        Some(("archive", true)) => Ok(Some(true)),
-        Some(("purge", true)) => Ok(Some(false)),
-        _ => Err(AppError::new("conflict.state").with_detail("op_id already used")),
+    if let Some((kind, Some(true))) = &previous {
+        return Ok(Some(kind == "archive"));
     }
+    if previous.is_some()
+        || tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM structure_ops WHERE op_id = ?1 OR operation_id = ?1)",
+            [req.op_id.to_bytes()],
+            |r| r.get::<_, bool>(0),
+        )?
+    {
+        return Err(AppError::new("conflict.state").with_detail("op_id already used"));
+    }
+    Ok(None)
 }
 
 fn delete_volume(
@@ -202,6 +226,7 @@ fn delete_volume(
     req: &LibVolumeDeleteReq,
     now: UtcMs,
     hooks: &[&dyn VolumeLifecycleHook],
+    narrative: &[&dyn super::NarrativeChangeHook],
 ) -> Result<bool, AppError> {
     let context_id = story_context(tx, req.story_id, None)?;
     let archive_requested = matches!(req.mode, Some(VolumeDeleteMode::Archive));
@@ -256,6 +281,18 @@ fn delete_volume(
             VolumeLifecycleAction::Delete
         },
     };
+    let sequence = if archive_requested && !narrative.is_empty() {
+        Some(super::narrative::Sequence::capture(
+            tx,
+            req.story_id,
+            context_id,
+            req.op_id,
+            now,
+            narrative,
+        )?)
+    } else {
+        None
+    };
     let moved = move_placements(tx, &lifecycle, hooks)?;
 
     // Cảnh dự kiến cũng làm Quyển có nội dung, dù Quyển chưa có Chương.
@@ -271,6 +308,9 @@ fn delete_volume(
         }];
         changes.extend(moved);
         record_changes(tx, req.op_id, context_id, "volume_archive", &changes, now)?;
+        if let Some(sequence) = sequence {
+            sequence.finish(tx, false, narrative)?;
+        }
         return Ok(true);
     }
 
@@ -292,7 +332,7 @@ fn delete_volume(
         object_id: req.volume_id.0,
         kind: "volume",
         before: Some(before),
-        after: Some(json!({ "lifecycle": "purged_stub" })),
+        after: Some(json!({ "lifecycle": "purged_stub", "archive_requested": archive_requested })),
         neighbors: None,
     };
     if !placements.is_empty() || !moved.is_empty() {

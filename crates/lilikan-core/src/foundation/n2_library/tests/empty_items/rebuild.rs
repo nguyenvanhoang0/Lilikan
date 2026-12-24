@@ -38,7 +38,7 @@ impl RestoreRegistry for TestPublication {
     }
 }
 
-pub(super) fn restore_from_files<T>(
+pub(in crate::foundation::n2_library::tests) fn restore_from_files<T>(
     test: &TestVault,
     prepare: impl FnOnce(&Vault) -> T,
 ) -> (Vault, T) {

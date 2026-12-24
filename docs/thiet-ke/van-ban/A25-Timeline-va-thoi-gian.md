@@ -11,8 +11,8 @@ Theo 09 M4–M5, A16, A17, A3 F09, F24, F8 §4. Đổi Tình huống để thử
 Soạn thảo · Mùa gió chướng
 #### Tab Timeline, Bộ lịch và Arc
 Tình huống
-LSoạn thảo · Mùa gió chướng · Timeline — Lilikan
-L
+(logo)Soạn thảo · Mùa gió chướng · Timeline — Lilikan
+(logo)
 Cầu Bến GióTimeline
 ＋
 Timeline đang tắt ở Truyện này.
@@ -87,8 +87,8 @@ Theo 09 M4 §1, 17 §6.1, A3 F08, F15, A16 §3, 16 P07.
 Soạn thảo · Mùa gió chướng › Quyển 2
 #### Cảnh ở nơi đang viết
 Tình huống
-LSoạn thảo · Mùa gió chướng · Cầu Bến Gió — Lilikan
-L
+(logo)Soạn thảo · Mùa gió chướng · Cầu Bến Gió — Lilikan
+(logo)
 Mùa gió chướng › Quyển 2 › Chương 12
 Chiều xuống, nước bắt đầu ròng. Con đò của ông Sáu nằm nghiêng bên chân cầu.
 Hạnh bước lên cầu, từng nhịp ván kêu dưới chân. Gió chướng thổi ngược, cô phải nghiêng người mà đi.
@@ -123,7 +123,7 @@ Bấm đoạn thứ hai để chọn nó; thanh nổi có Tạo cảnh từ vùn
 Theo 09 M4 §4, M5 §3, A3 F07, A16 §2, §7.
 Thư viện
 Màn
-L
+(logo)
 Thư viện
 ## Timeline
 Timeline
@@ -152,8 +152,8 @@ Hủy
 Theo 09 M7 §2–3, A5 §4–6, F4 tab Wiki × Timeline. Bốn hồ sơ qua Chương 7–17.
 Soạn thảo · Mùa gió chướng
 #### Wiki × Timeline và bản ghi tại mốc
-LSoạn thảo · Mùa gió chướng · Wiki × Timeline — Lilikan
-L
+(logo)Soạn thảo · Mùa gió chướng · Wiki × Timeline — Lilikan
+(logo)
 Soạn thảo › Mùa gió chướng › Wiki × Timeline
 ## Wiki × Timeline
 Lớp Trạng thái
@@ -177,8 +177,8 @@ Bấm tên hồ sơ để giữ Chương đang xem, bấm số Chương để gi
 Theo 09 M4 §3, M5 §4, A13 §5, A17, TL-09. Mức Nâng cao, kiểu xem Ngang.
 Soạn thảo · Timeline · Ngang
 #### Nhánh, lượt lặp, tầng thực tại và du hành
-LSoạn thảo · Mùa gió chướng · Timeline — Lilikan
-L
+(logo)Soạn thảo · Mùa gió chướng · Timeline — Lilikan
+(logo)
 Hiện mạch
 Khoảng cách
 Năm 159Năm 160Năm 161…Năm 220Năm 221

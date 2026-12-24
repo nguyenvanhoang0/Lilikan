@@ -9,8 +9,9 @@
   import { t } from "../../i18n/translate";
   import { isComposing, tabbables } from "./keyboard";
 
-  // Cỡ theo A11 §1: hộp xác nhận 420 px, cửa sổ vừa 480 px, xem trước tác động 640 px.
-  type DialogSize = "confirm" | "medium" | "impact";
+  // Cỡ theo A11 §1: hộp xác nhận 420 px, cửa sổ vừa 480 px, xem trước tác động 640 px. Xem trước chỗ dùng
+  // 560 px theo A20 (`.dlg2.wide`, phiếu P-B67).
+  type DialogSize = "confirm" | "medium" | "preview" | "impact";
 
   interface Props {
     open: boolean;
@@ -153,6 +154,10 @@
 
   dialog.medium {
     --dialog-width: 480px;
+  }
+
+  dialog.preview {
+    --dialog-width: 560px;
   }
 
   dialog.impact {

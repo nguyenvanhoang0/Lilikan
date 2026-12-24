@@ -1,0 +1,384 @@
+// Mô hình tab và khung soạn thảo (phiếu P-B63; L3 mục 4–7). Hàm thuần, không phụ thuộc Svelte:
+// mỗi thao tác nhận không gian cũ và trả không gian mới, để phiếu nối Doc thật dùng lại nguyên.
+// Hai điều luôn đúng sau mọi thao tác: tối đa một khung Chính trong cả không gian; quyền sửa là một
+// trường duy nhất (`editFrameId`) nên không thể có hai khung cùng sửa được.
+import {
+  LAYOUT_IDS,
+  type FrameGap,
+  type LayoutId,
+  type LayoutRatios,
+} from "./layout";
+
+export type FrameRole = "main" | "side" | "doc";
+
+// Khung `main`, `side` chứa bản thảo; `doc` là tài liệu, không nhận quyền sửa và không đổi vai trò (L3 mục 4).
+export interface Frame {
+  readonly id: string;
+  readonly docId: string;
+  // Tên tài liệu, dùng làm tên tab khi tác giả chưa đặt.
+  readonly title: string;
+  // Nhãn đủ ở đầu khung, ví dụ «Chương 12 · Cầu Bến Gió».
+  readonly label: string;
+  readonly role: FrameRole;
+}
+
+export type NewFrame = Omit<Frame, "id" | "role"> & {
+  readonly role: "side" | "doc";
+};
+
+export interface ChildChoice {
+  readonly frameId: string;
+  // Số ô lúc tác giả chọn.
+  readonly cellCount: number;
+}
+
+export interface StudioTab {
+  readonly id: string;
+  // Tên tác giả đặt; null thì theo tên tài liệu.
+  readonly customName: string | null;
+  // Màn chiếm cả tab (Timeline, Tìm kiếm…); null là tab chứa khung.
+  readonly viewId: string | null;
+  readonly layout: LayoutId;
+  readonly frames: readonly Frame[];
+  // Chỉ có tỷ lệ của bố cục đã kéo; thiếu nghĩa là tỷ lệ đầu.
+  readonly ratios: Readonly<Partial<Record<LayoutId, LayoutRatios>>>;
+  // Tab con tác giả chọn ở ô cuối.
+  readonly child: ChildChoice | null;
+}
+
+export interface Workspace {
+  readonly tabs: readonly StudioTab[];
+  readonly activeId: string;
+  readonly editFrameId: string | null;
+  readonly frameGap: FrameGap;
+  // Số cấp ID kế tiếp cho tab và khung.
+  readonly seq: number;
+}
+
+export interface FramePlace {
+  readonly tab: StudioTab;
+  readonly frame: Frame;
+}
+
+// L3 mục 4: mỗi tab tối đa ba khung.
+export const MAX_FRAMES = 3;
+
+function emptyTab(id: string): StudioTab {
+  return {
+    id,
+    customName: null,
+    viewId: null,
+    layout: "col2",
+    frames: [],
+    ratios: {},
+    child: null,
+  };
+}
+
+export function createWorkspace(): Workspace {
+  return {
+    tabs: [emptyTab("t1")],
+    activeId: "t1",
+    editFrameId: null,
+    frameGap: "gap",
+    seq: 2,
+  };
+}
+
+export function activeTab(space: Workspace): StudioTab {
+  // Không gian luôn còn ít nhất một tab và `activeId` luôn trỏ tới tab đang có.
+  return space.tabs.find((tab) => tab.id === space.activeId) ?? space.tabs[0];
+}
+
+export function findFrame(
+  space: Workspace,
+  frameId: string,
+): FramePlace | null {
+  for (const tab of space.tabs) {
+    const frame = tab.frames.find((item) => item.id === frameId);
+    if (frame) return { tab, frame };
+  }
+  return null;
+}
+
+export function findMain(space: Workspace): FramePlace | null {
+  for (const tab of space.tabs) {
+    const frame = tab.frames.find((item) => item.role === "main");
+    if (frame) return { tab, frame };
+  }
+  return null;
+}
+
+function patchTab(
+  space: Workspace,
+  tabId: string,
+  patch: Partial<StudioTab>,
+): Workspace {
+  return {
+    ...space,
+    tabs: space.tabs.map((tab) =>
+      tab.id === tabId ? { ...tab, ...patch } : tab,
+    ),
+  };
+}
+
+// Tên tab khi tác giả chưa đặt: bản chính, không có thì khung đầu. Tab trống trả null để nơi dùng điền chữ.
+export function documentName(tab: StudioTab): string | null {
+  const source =
+    tab.frames.find((frame) => frame.role === "main") ?? tab.frames[0];
+  return source?.title ?? null;
+}
+
+// ---------- tab ----------
+
+export function openTab(space: Workspace): Workspace {
+  const id = `t${space.seq}`;
+  return {
+    ...space,
+    tabs: [...space.tabs, emptyTab(id)],
+    activeId: id,
+    seq: space.seq + 1,
+  };
+}
+
+// Mỗi màn một tab: đang mở thì chuyển tới.
+export function openView(space: Workspace, viewId: string): Workspace {
+  const opened = space.tabs.find((tab) => tab.viewId === viewId);
+  if (opened) return { ...space, activeId: opened.id };
+  const next = openTab(space);
+  return patchTab(next, next.activeId, { viewId, layout: "one" });
+}
+
+export function activateTab(space: Workspace, tabId: string): Workspace {
+  return space.tabs.some((tab) => tab.id === tabId)
+    ? { ...space, activeId: tabId }
+    : space;
+}
+
+// Ctrl+Tab đi vòng.
+export function stepTab(space: Workspace, step: 1 | -1): Workspace {
+  const count = space.tabs.length;
+  const index = space.tabs.findIndex((tab) => tab.id === space.activeId);
+  const next = space.tabs[(index + step + count) % count];
+  return next ? { ...space, activeId: next.id } : space;
+}
+
+// Quyền sửa sau khi vài khung vừa đóng: đóng bản chính thì không khung nào giữ (hợp đồng P-B63);
+// đóng khung khác đang giữ quyền thì quyền về bản chính (A0, thao tác Đóng khung).
+function settleEdit(before: Workspace, after: Workspace): Workspace {
+  const main = findMain(after);
+  if (findMain(before) && !main) return { ...after, editFrameId: null };
+  if (after.editFrameId && !findFrame(after, after.editFrameId)) {
+    return { ...after, editFrameId: main?.frame.id ?? null };
+  }
+  return after;
+}
+
+// Nơi dùng hỏi trước khi tab giữ bản chính (`tabHoldsMain`). Đóng tab cuối thì còn một tab trống.
+export function closeTab(space: Workspace, tabId: string): Workspace {
+  const index = space.tabs.findIndex((tab) => tab.id === tabId);
+  if (index < 0) return space;
+  const rest = space.tabs.filter((tab) => tab.id !== tabId);
+  let next: Workspace;
+  if (rest.length === 0) {
+    next = openTab({ ...space, tabs: [] });
+  } else {
+    const neighbour = rest[Math.min(index, rest.length - 1)];
+    next = {
+      ...space,
+      tabs: rest,
+      activeId: space.activeId === tabId ? neighbour.id : space.activeId,
+    };
+  }
+  return settleEdit(space, next);
+}
+
+export function tabHoldsMain(tab: StudioTab): boolean {
+  return tab.frames.some((frame) => frame.role === "main");
+}
+
+// Tên rỗng hoặc chỉ có dấu cách nghĩa là dùng lại tên tài liệu.
+export function renameTab(
+  space: Workspace,
+  tabId: string,
+  name: string,
+): Workspace {
+  return patchTab(space, tabId, { customName: name.trim() || null });
+}
+
+// ---------- bố cục ----------
+
+export function setLayout(
+  space: Workspace,
+  tabId: string,
+  layout: LayoutId,
+): Workspace {
+  const tab = space.tabs.find((item) => item.id === tabId);
+  return tab && tab.viewId === null
+    ? patchTab(space, tabId, { layout })
+    : space;
+}
+
+export function nextLayout(space: Workspace, tabId: string): Workspace {
+  const tab = space.tabs.find((item) => item.id === tabId);
+  if (!tab) return space;
+  const index = LAYOUT_IDS.indexOf(tab.layout);
+  const next = LAYOUT_IDS[(index + 1) % LAYOUT_IDS.length];
+  return setLayout(space, tabId, next);
+}
+
+// `ratios` null đưa bố cục về tỷ lệ đầu.
+export function setRatios(
+  space: Workspace,
+  tabId: string,
+  layout: LayoutId,
+  ratios: LayoutRatios | null,
+): Workspace {
+  const tab = space.tabs.find((item) => item.id === tabId);
+  if (!tab) return space;
+  const next = { ...tab.ratios };
+  if (ratios) next[layout] = ratios;
+  else delete next[layout];
+  return patchTab(space, tabId, { ratios: next });
+}
+
+export function setFrameGap(space: Workspace, frameGap: FrameGap): Workspace {
+  return { ...space, frameGap };
+}
+
+// ---------- khung ----------
+
+// Đặt một tài liệu vào ô trống kế tiếp. Khung mới chỉ đọc; tab đủ ba khung hoặc tab toàn màn thì giữ nguyên.
+export function openFrame(
+  space: Workspace,
+  tabId: string,
+  frame: NewFrame,
+): Workspace {
+  const tab = space.tabs.find((item) => item.id === tabId);
+  if (!tab || tab.viewId !== null || tab.frames.length >= MAX_FRAMES) {
+    return space;
+  }
+  const id = `f${space.seq}`;
+  return {
+    ...patchTab(space, tabId, {
+      frames: [...tab.frames, { ...frame, id }],
+    }),
+    seq: space.seq + 1,
+  };
+}
+
+export function closeFrame(space: Workspace, frameId: string): Workspace {
+  const place = findFrame(space, frameId);
+  if (!place) return space;
+  return settleEdit(
+    space,
+    patchTab(space, place.tab.id, {
+      frames: place.tab.frames.filter((frame) => frame.id !== frameId),
+    }),
+  );
+}
+
+// Đổi chỗ với khung đang thấy đứng trước, khung đầu đổi với khung thấy cuối (A0). Vai trò và quyền sửa không đổi.
+export function swapFrame(
+  space: Workspace,
+  frameId: string,
+  cellCount: number,
+): Workspace {
+  const place = findFrame(space, frameId);
+  if (!place) return space;
+  const { tab, frame } = place;
+  const child = shownChild(space, tab, cellCount);
+  const visible = [
+    ...tab.frames.slice(0, cellCount - 1),
+    ...(child ? [child] : []),
+  ];
+  const from = visible.indexOf(frame);
+  if (from < 0 || visible.length < 2) return space;
+  const other = visible[(from - 1 + visible.length) % visible.length];
+  const swapped = (item: Frame) => {
+    if (item === frame) return other;
+    return item === other ? frame : item;
+  };
+  const next = patchTab(space, tab.id, { frames: tab.frames.map(swapped) });
+  // Hai khung vừa đổi đều còn thấy: khung sang ô cuối thay chỗ tab con đang hiện.
+  return child ? selectChild(next, swapped(child).id, cellCount) : next;
+}
+
+export function selectChild(
+  space: Workspace,
+  frameId: string,
+  cellCount: number,
+): Workspace {
+  const place = findFrame(space, frameId);
+  return place
+    ? patchTab(space, place.tab.id, { child: { frameId, cellCount } })
+    : space;
+}
+
+// Tab con đã chọn, trừ khi nó che khung vừa nhận quyền sửa ở cùng ô cuối.
+function childBeside(tab: StudioTab, frameId: string): ChildChoice | null {
+  if (!tab.child || tab.child.frameId === frameId) return tab.child;
+  const index = tab.frames.findIndex((frame) => frame.id === frameId);
+  return index < tab.child.cellCount - 1 ? tab.child : null;
+}
+
+// Bản chính đang ở tab khác tab của `frameId`: nơi dùng phải hỏi trước khi gọi `setMain` (L3 mục 5).
+export function mainInOtherTab(
+  space: Workspace,
+  frameId: string,
+): FramePlace | null {
+  const main = findMain(space);
+  const place = findFrame(space, frameId);
+  return main && place && main.tab.id !== place.tab.id ? main : null;
+}
+
+// Bản chính cũ thành Phụ trong cùng một bước, nên không lúc nào có hai khung Chính.
+export function setMain(space: Workspace, frameId: string): Workspace {
+  if (findFrame(space, frameId)?.frame.role !== "side") return space;
+  return {
+    ...space,
+    editFrameId: frameId,
+    tabs: space.tabs.map((tab) => ({
+      ...tab,
+      child: childBeside(tab, frameId),
+      frames: tab.frames.map((frame) => {
+        if (frame.id === frameId) return { ...frame, role: "main" as const };
+        return frame.role === "main"
+          ? { ...frame, role: "side" as const }
+          : frame;
+      }),
+    })),
+  };
+}
+
+export function takeEdit(space: Workspace, frameId: string): Workspace {
+  const place = findFrame(space, frameId);
+  if (!place || place.frame.role === "doc") return space;
+  return {
+    ...patchTab(space, place.tab.id, {
+      child: childBeside(place.tab, frameId),
+    }),
+    editFrameId: frameId,
+  };
+}
+
+// ---------- khung nào ở ô nào ----------
+
+// Mỗi khung nằm ở ô theo thứ tự; khung thừa cùng nằm ở ô cuối thành tab con, không bị đóng.
+export function frameCell(index: number, cellCount: number): number {
+  return Math.min(index, cellCount - 1);
+}
+
+// Tab con đang hiện ở ô cuối: khung tác giả chọn, rồi khung giữ quyền sửa, rồi khung đầu của ô. Khung chọn ở số
+// ô khác không được che khung giữ quyền sửa khi cửa sổ hẹp lại.
+export function shownChild(
+  space: Workspace,
+  tab: StudioTab,
+  cellCount: number,
+): Frame | null {
+  const last = tab.frames.slice(cellCount - 1);
+  const chosen = last.find((frame) => frame.id === tab.child?.frameId);
+  const editing = last.find((frame) => frame.id === space.editFrameId);
+  if (chosen && (!editing || tab.child?.cellCount === cellCount)) return chosen;
+  return editing ?? last[0] ?? null;
+}

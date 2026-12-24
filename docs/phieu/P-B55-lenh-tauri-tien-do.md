@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** giao diện Tiến độ (P-B49, dự kiến), `lenh_nen_v0.toml` (mười lệnh `pub_*` thêm 20/12), [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md), [P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md), [P-M39](P-M39-tien-do-trung-gio-dang.md).
 - **Bản sửa của** Không có. Tách từ dự kiến P-B44 (17/12, «Hành trình viết và Tiến độ») khi viết 20/12 theo lệnh chủ dự án 20:56: Tiến độ chờ codec M9 theo quy tắc «codec gói trước lệnh ghi» (`phieu-viec.md`), Hành trình viết thì không. Sửa 21/12 theo báo cáo định kì 06:30: Req của `pub_record_list`, nhiều đích để phiếu Nâng cao. Sửa 21/12 theo mô phỏng #508 (nhóm 2): ngoại lệ `progress_id` ở `n2_library/progress.rs`, kiểu Req/Res riêng. Sửa 21/12 theo mô phỏng #508 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo báo cáo định kì 09:30: tra `progress_id = op_id` trước `confirm_progress`. Sửa 22/12 (TL): dòng lệnh 115–124 (lệch một dòng từ 21/12). Sửa 22/12 (TL) theo mô phỏng #589, chốt trên PR đó 20:25: trường so khi gửi lại, Req trải phẳng, ca 60/48/32 gieo hai mốc đầu qua lõi.
 
-- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #589 đã duyệt 22/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M36](P-M36-codec-goi-tien-do-dang-ky.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (registry codec chung của adapter) ([P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md), [P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md), [P-M39](P-M39-tien-do-trung-gio-dang.md) đã gộp); **Mở khóa** P-B49 (dự kiến, cùng P-B44)
+- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #589 đã duyệt 22/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M36](P-M36-codec-goi-tien-do-dang-ky.md) đã gộp 23/12 #546; [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md), registry codec chung của adapter; [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md), [P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md), [P-M39](P-M39-tien-do-trung-gio-dang.md) đã gộp); **Mở khóa** P-B49 (dự kiến, cùng P-B44)
 
 ## Mục lục đọc
 
@@ -15,12 +15,12 @@
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 115–124 | 115–124 | 266 |
 | 2 | `crates/lilikan-core/src/modules/m09_pub/targets.rs` | dòng 15–100 | 15–100 | 339 |
-| 3 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 20–225 | 20–225 | 703 |
+| 3 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 21–227 | 21–227 | 705 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 100–145 | 100–145 | 151 |
-| 5 | `src-tauri/src/library.rs` | dòng 1–60 | 1–60 | 145 |
-| 6 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 12–53 | 12–53 | 184 |
+| 5 | `src-tauri/src/library.rs` | dòng 1–60 | 1–60 | 151 |
+| 6 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 15–58 | 15–58 | 191 |
 | 7 | `crates/lilikan-core/src/modules/m09_pub/summary.rs` | dòng 16–33 | 16–33 | 85 |
-| 8 | `src-tauri/src/backup.rs` | dòng 35–54 | 35–54 | 77 |
+| 8 | `src-tauri/src/backup.rs` | dòng 36–57 | 36–57 | 84 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 68–102 | 68–102 | 141 |
 
 ## Mục tiêu
@@ -31,11 +31,11 @@ Từ giao diện (hoặc bộ thử adapter), tác giả tạo đích «Wattpad�
 
 - Ca dùng sẵn có: `create_target`, `rename_target`, `default_target`, `set_default_target` (`targets.rs`); `confirm_readiness`, `revoke_readiness`, `record_publication`, `bind_publication` (`records.rs`); `list_publications`, `summarize_progress` (`summary.rs`).
 - Khuôn lệnh: hàm lệnh nhận Req, trả Res ở lõi (`n2_library::lib_story_create`), adapter một dòng.
-- Codec `m09_pub` của P-M36 → registry chung của adapter do P-B24 dựng.
+- `PubPackageCodec` (`lilikan_core::modules::m09_pub`, P-M36) → thêm một dòng `register(…, &PubPackageCodec)` vào `package_codecs()` ở `src-tauri/src/backup.rs`.
 
 ## Phạm vi sửa
 
-`src-tauri/src/` (tệp lệnh mới cho M9, đăng ký lệnh và codec), kiểu TS sinh lại; `crates/lilikan-core/src/modules/m09_pub/` thêm `commands.rs` (hàm lệnh, kiểu kèm `TS`) và sửa nhỏ `create_target`, `confirm_readiness`, `record_publication` để chống trùng theo `op_id` (ngoại lệ làn D, ghi lý do trong PR). Ngoại lệ làn A (sửa 21/12, mô phỏng #508): trong `crates/lilikan-core/src/foundation/n2_library/progress.rs` chỉ thêm trường `progress_id: Option<Uuid>` vào `ConfirmProgress` (trống thì sinh ID mới như hiện tại); sửa các chỗ dựng `ConfirmProgress` trong `n2_library/progress/tests.rs` và `m09_pub/tests.rs`, để `pub_readiness_confirm` dùng `op_id` làm `progress_id`; N2 vẫn là chủ ghi `work_progress`. Phiếu chạm hai phần: ghi lý do trong PR. Kiểu Req/Res khai riêng trong `commands.rs` (kèm `Serialize`, `Deserialize`, `TS`), không thêm derive lên kiểu của ca dùng hay của `crate::contracts`; thêm `pub mod commands;` vào `mod.rs` của mô-đun; chạy `python3 tools/gen_ts.py` để sinh lại `app/src/lib/bridge/gen/commands.ts` (sửa 21/12, mô phỏng #508). Không SQL, không nghiệp vụ ở adapter.
+`src-tauri/src/` (tệp lệnh mới cho M9, đăng ký lệnh và codec), kiểu TS sinh lại; `crates/lilikan-core/src/modules/m09_pub/` thêm `commands.rs` (hàm lệnh, kiểu kèm `TS`) và sửa nhỏ `create_target`, `confirm_readiness`, `record_publication` để chống trùng theo `op_id` (ngoại lệ làn D, ghi lý do trong PR). `ConfirmProgress.progress_id` đã có từ P-B88 (#629): `confirm_readiness` truyền `Some(op_id)`, không sửa `n2_library/`; N2 vẫn là chủ ghi `work_progress`. Kiểu Req/Res khai riêng trong `commands.rs` (kèm `Serialize`, `Deserialize`, `TS`), không thêm derive lên kiểu của ca dùng hay của `crate::contracts`; thêm `pub mod commands;` vào `mod.rs` của mô-đun; chạy `python3 tools/gen_ts.py` để sinh lại `app/src/lib/bridge/gen/commands.ts` (sửa 21/12, mô phỏng #508). Không SQL, không nghiệp vụ ở adapter.
 
 ## Hợp đồng
 
@@ -75,6 +75,6 @@ MHT-02, MHT-06 (gửi lại).
 
 ## Không làm
 
-Edition, lịch đăng (chưa có ca dùng ghi); gỡ và đăng lại; nhiều đích (TD-03, Nâng cao): giao diện Cơ bản chỉ tạo đích khi Truyện chưa có và đổi tên đích đó, danh sách đích và đổi đích mặc định giữa nhiều đích là phiếu lệnh Nâng cao (`pub_target_default_set` giữ cho đích đầu tiên); lệnh xác nhận Xong nháp, Đã biên tập của N2 ([P-B88](P-B88-lenh-xac-nhan-moc-tien-do.md), không chờ P-M36; nếu P-B88 gộp trước thì dùng lại trường `progress_id` đã có); giao diện (P-B49).
+Edition, lịch đăng (chưa có ca dùng ghi); gỡ và đăng lại; nhiều đích (TD-03, Nâng cao): giao diện Cơ bản chỉ tạo đích khi Truyện chưa có và đổi tên đích đó, danh sách đích và đổi đích mặc định giữa nhiều đích là phiếu lệnh Nâng cao (`pub_target_default_set` giữ cho đích đầu tiên); lệnh xác nhận Xong nháp, Đã biên tập của N2 ([P-B88](P-B88-lenh-xac-nhan-moc-tien-do.md), không chờ P-M36, đã gộp #629); giao diện (P-B49).
 
 ## Bàn giao

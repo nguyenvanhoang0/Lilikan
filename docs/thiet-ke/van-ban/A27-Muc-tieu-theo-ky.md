@@ -11,8 +11,8 @@ Theo 09 M8 §3 HTV-05, «Mục tiêu»; P-M29 Hợp đồng và các chốt 19/1
 Soạn thảo · tab Hành trình viết · Mục tiêu
 #### Mục tiêu theo kỳ
 Tình huống
-LHành trình viết · Mùa gió chướng — Lilikan
-L
+(logo)Hành trình viết · Mùa gió chướng — Lilikan
+(logo)
 Cầu Bến Gió
 Hành trình viết
 ＋

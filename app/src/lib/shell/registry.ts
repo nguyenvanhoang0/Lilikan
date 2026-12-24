@@ -21,6 +21,10 @@ export interface FeatureView {
   titleKey: string;
   order: number;
   component: Component<FeatureViewProps>;
+  // Nút trên ray công cụ (phiếu P-B64): nét vẽ của biểu tượng trong khung 24 × 24 và khóa nhãn ngắn. Thiếu thì
+  // ray dùng biểu tượng chung và `titleKey`.
+  iconPath?: string;
+  shortKey?: string;
 }
 
 type Register = readonly FeatureView[];

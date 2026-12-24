@@ -1,0 +1,187 @@
+{
+  "hop_dong": "moc",
+  "phien_ban": 1,
+  "nguon": "sqlite/du_lieu_mau/workspace.sql",
+  "ca": [
+    {
+      "phuong_thuc": "state_at",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000011",
+        "profile_id": "00000000-0000-0000-0000-000000000021",
+        "attribute_code": "dang_o",
+        "chapter_id": "00000000-0000-0000-0000-000000000013",
+        "scene_id": null,
+        "phase": "during"
+      },
+      "ket_qua": {
+        "status": "value",
+        "value": "Bến Gió",
+        "reason": null,
+        "fact_ids": [
+          "00000000-0000-0000-0000-0000000000e5"
+        ]
+      }
+    },
+    {
+      "phuong_thuc": "state_at",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000011",
+        "profile_id": "00000000-0000-0000-0000-000000000021",
+        "attribute_code": "dang_o",
+        "chapter_id": null,
+        "scene_id": "00000000-0000-0000-0000-000000000026",
+        "phase": "after"
+      },
+      "ket_qua": {
+        "status": "value",
+        "value": "Bến Gió",
+        "reason": null,
+        "fact_ids": [
+          "00000000-0000-0000-0000-0000000000e5"
+        ]
+      }
+    },
+    {
+      "phuong_thuc": "state_at",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000011",
+        "profile_id": "00000000-0000-0000-0000-000000000021",
+        "attribute_code": "dang_o",
+        "chapter_id": "00000000-0000-0000-0000-000000000013",
+        "scene_id": null,
+        "phase": "before"
+      },
+      "ket_qua": {
+        "status": "empty",
+        "value": null,
+        "reason": null,
+        "fact_ids": []
+      }
+    },
+    {
+      "phuong_thuc": "fact_history",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000011",
+        "profile_id": "00000000-0000-0000-0000-000000000021",
+        "attribute_code": null
+      },
+      "ket_qua": [
+        {
+          "fact_id": "00000000-0000-0000-0000-0000000000e5",
+          "attribute_code": "dang_o",
+          "value": "Bến Gió",
+          "start": {
+            "mode": "chapter",
+            "chapter_id": "00000000-0000-0000-0000-000000000013",
+            "scene_id": null
+          },
+          "end": {
+            "mode": "ongoing",
+            "chapter_id": null,
+            "scene_id": null
+          },
+          "start_index": 1,
+          "end_index": null,
+          "conflicting": false
+        }
+      ]
+    },
+    {
+      "phuong_thuc": "fact_history",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000011",
+        "profile_id": "00000000-0000-0000-0000-000000000022",
+        "attribute_code": "dang_o"
+      },
+      "ket_qua": []
+    },
+    {
+      "phuong_thuc": "states_query",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000011",
+        "attribute_code": "dang_o",
+        "value": "Bến Gió",
+        "from_chapter_id": "00000000-0000-0000-0000-000000000013",
+        "from_scene_id": null,
+        "to_chapter_id": null,
+        "to_scene_id": "00000000-0000-0000-0000-000000000026",
+        "mode": "sometime"
+      },
+      "ket_qua": {
+        "hits": [
+          {
+            "profile_id": "00000000-0000-0000-0000-000000000021",
+            "value": "Bến Gió",
+            "from_index": 1,
+            "to_index": 1,
+            "fact_ids": [
+              "00000000-0000-0000-0000-0000000000e5"
+            ]
+          }
+        ],
+        "unresolved": []
+      }
+    },
+    {
+      "phuong_thuc": "states_query",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000011",
+        "attribute_code": "dang_o",
+        "value": null,
+        "from_chapter_id": "00000000-0000-0000-0000-000000000013",
+        "from_scene_id": null,
+        "to_chapter_id": null,
+        "to_scene_id": "00000000-0000-0000-0000-000000000026",
+        "mode": "throughout"
+      },
+      "ket_qua": {
+        "hits": [
+          {
+            "profile_id": "00000000-0000-0000-0000-000000000021",
+            "value": "Bến Gió",
+            "from_index": 1,
+            "to_index": 1,
+            "fact_ids": [
+              "00000000-0000-0000-0000-0000000000e5"
+            ]
+          }
+        ],
+        "unresolved": []
+      }
+    },
+    {
+      "phuong_thuc": "states_query",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000011",
+        "attribute_code": "dang_o",
+        "value": "Chợ Đêm",
+        "from_chapter_id": "00000000-0000-0000-0000-000000000013",
+        "from_scene_id": null,
+        "to_chapter_id": null,
+        "to_scene_id": "00000000-0000-0000-0000-000000000026",
+        "mode": "sometime"
+      },
+      "ket_qua": {
+        "hits": [],
+        "unresolved": []
+      }
+    },
+    {
+      "phuong_thuc": "states_query",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000011",
+        "attribute_code": "dang_o",
+        "value": null,
+        "from_chapter_id": "00000000-0000-0000-0000-000000000013",
+        "from_scene_id": null,
+        "to_chapter_id": null,
+        "to_scene_id": "00000000-0000-0000-0000-000000000026",
+        "mode": "changed"
+      },
+      "ket_qua": {
+        "hits": [],
+        "unresolved": []
+      }
+    }
+  ]
+}

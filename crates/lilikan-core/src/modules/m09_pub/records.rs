@@ -15,6 +15,7 @@ use crate::{
     foundation::{
         n1_vault::storage::{DbFile, Vault},
         n2_library::{ConfirmProgress, confirm_progress, revoke_progress},
+        n4_versions::find_visible_revision,
         n6_framework::configuration::ScopeTarget,
     },
 };
@@ -213,6 +214,7 @@ fn confirm_stage(
     confirm_progress(
         tx,
         &ConfirmProgress {
+            progress_id: None,
             context_id: scope.context_id,
             chapter_id: scope.chapter_id,
             language_tag: scope.language_tag,
@@ -234,9 +236,8 @@ fn write_revisions(
     let mut first_main = None;
     let mut validate = tx.prepare(
         "SELECT cd.role_code = 'main' FROM chapter_docs cd JOIN docs d USING (doc_id)
-         JOIN doc_revisions r USING (context_id, doc_id)
          WHERE cd.context_id = ?1 AND cd.chapter_id = ?2 AND d.language_tag = ?3
-           AND d.doc_id = ?4 AND r.revision_id = ?5",
+           AND d.doc_id = ?4",
     )?;
     let mut insert = tx.prepare(
         "INSERT INTO pub_record_revisions (publication_id, position, doc_id, revision_id)
@@ -249,20 +250,23 @@ fn write_revisions(
                     scope.context_id.to_bytes(),
                     scope.chapter_id.to_bytes(),
                     scope.language_tag,
-                    revision.doc_id.to_bytes(),
-                    revision.revision_id.as_bytes()
+                    revision.doc_id.to_bytes()
                 ],
                 |row| row.get(0),
             )
             .optional()?;
-        let Some(is_main) = is_main.filter(|_| seen_docs.insert(revision.doc_id)) else {
+        if is_main.is_none()
+            || !seen_docs.insert(revision.doc_id)
+            || find_visible_revision(tx, scope.context_id, revision.doc_id, revision.revision_id)?
+                .is_none()
+        {
             return Err(invalid(
                 "revisions",
                 "invalid",
                 "Expected one revision per document of the chapter and language",
             ));
-        };
-        if is_main && first_main.is_none() {
+        }
+        if is_main == Some(true) && first_main.is_none() {
             first_main = Some(*revision);
         }
         // Khóa ngoại của danh sách ghim cả các mốc ngoài mốc đại diện của N2.

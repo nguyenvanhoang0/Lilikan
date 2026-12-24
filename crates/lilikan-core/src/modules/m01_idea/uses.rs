@@ -162,6 +162,51 @@ pub fn detach_idea_use(vault: &Vault, op_id: OpId, id: Uuid, now: UtcMs) -> Resu
     })
 }
 
+/// Khôi phục đúng lượt đã gỡ, giữ trạng thái và các mốc kể cả khi mất đích.
+/// ID lạ trả `notfound.object`, tính năng tắt trả `module.off`, ý Lưu trữ
+/// hoặc đã có lượt thay thế trả `conflict.state`. Gửi lại không phát sự kiện.
+pub fn restore_idea_use(vault: &Vault, op_id: OpId, id: Uuid, now: UtcMs) -> Result<(), AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        let (idea_id, scope_id, detached) = writable_use(tx, id)?;
+        if !detached {
+            return Ok(());
+        }
+        let replaced: bool = tx.query_row(
+            "SELECT EXISTS (SELECT 1 FROM idea_uses
+             WHERE idea_id = ?1 AND detached_utc_ms IS NULL
+               AND target_id = (SELECT target_id FROM idea_uses WHERE use_id = ?2))",
+            params![idea_id.as_bytes(), id.as_bytes()],
+            |row| row.get(0),
+        )?;
+        if replaced {
+            return Err(AppError::new("conflict.state").with_detail("Idea use already replaced"));
+        }
+
+        // Ngữ cảnh của lượt vẫn còn khi đích mất. Truyện đã xóa có thể còn
+        // hàng phạm vi và ID giữ chỗ, nhưng không được nhận lại Dùng chung.
+        let story = tx
+            .query_row(
+                "SELECT c.scope_id FROM idea_uses u
+             JOIN contexts c ON c.context_id = u.context_id
+             JOIN scopes s ON s.scope_id = c.scope_id AND s.scope_kind = 'story'
+             JOIN objects o ON o.object_id = s.scope_id AND o.kind = 'story'
+             JOIN scopes owner ON owner.scope_id = ?2 AND owner.scope_kind = 'library'
+             WHERE u.use_id = ?1 AND o.presence = 'present' AND o.lifecycle <> 'purged_stub'",
+                params![id.as_bytes(), scope_id.as_bytes()],
+                |row| row.get(0).map(Uuid::from_bytes),
+            )
+            .optional()?;
+        if let Some(story_id) = story {
+            add_shared_ref(tx, story_id, idea_id, "idea", now)?;
+        }
+        tx.execute(
+            "UPDATE idea_uses SET detached_utc_ms = NULL WHERE use_id = ?1",
+            [id.as_bytes()],
+        )?;
+        record_idea_changed(tx, idea_id, scope_id, op_id, now)
+    })
+}
+
 /// Đọc các lượt của một ý, kể cả lịch sử và đích không còn khả dụng.
 /// Ý không tồn tại trả `notfound.object`.
 pub fn list_idea_uses(vault: &Vault, idea_id: Uuid) -> Result<Vec<IdeaUse>, AppError> {
@@ -200,23 +245,26 @@ pub fn list_idea_uses(vault: &Vault, idea_id: Uuid) -> Result<Vec<IdeaUse>, AppE
 /// Tính trạng thái dùng từ các lượt còn gắn, kể cả đích đã Lưu trữ hoặc mất.
 /// Ý không tồn tại trả `notfound.object`.
 pub fn summarize_idea_uses(vault: &Vault, idea_id: Uuid) -> Result<IdeaUseSummary, AppError> {
-    vault.read(DbFile::Workspace, |conn| {
-        idea_target(conn, idea_id)?;
-        Ok(conn.query_row(
-            "SELECT count(DISTINCT CASE WHEN use_code = 'reference' THEN target_id END),
+    vault.read(DbFile::Workspace, |conn| summarize_on(conn, idea_id))
+}
+
+/// Đếm trên cùng ảnh chụp với nội dung và thẻ của ý.
+pub(super) fn summarize_on(conn: &Connection, idea_id: Uuid) -> Result<IdeaUseSummary, AppError> {
+    idea_target(conn, idea_id)?;
+    Ok(conn.query_row(
+        "SELECT count(DISTINCT CASE WHEN use_code = 'reference' THEN target_id END),
                     count(DISTINCT CASE WHEN use_code = 'planned' THEN target_id END),
                     count(DISTINCT CASE WHEN use_code = 'used' THEN target_id END)
              FROM idea_uses WHERE idea_id = ?1 AND detached_utc_ms IS NULL",
-            [idea_id.as_bytes()],
-            |row| {
-                Ok(IdeaUseSummary {
-                    reference: row.get(0)?,
-                    planned: row.get(1)?,
-                    used: row.get(2)?,
-                })
-            },
-        )?)
-    })
+        [idea_id.as_bytes()],
+        |row| {
+            Ok(IdeaUseSummary {
+                reference: row.get(0)?,
+                planned: row.get(1)?,
+                used: row.get(2)?,
+            })
+        },
+    )?)
 }
 
 fn target_scope(conn: &Connection, id: Uuid) -> Result<(String, Uuid), AppError> {
