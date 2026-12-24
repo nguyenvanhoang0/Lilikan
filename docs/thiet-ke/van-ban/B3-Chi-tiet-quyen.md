@@ -1,7 +1,7 @@
 <!-- Sinh từ bang/B3-Chi-tiet-quyen.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Chi tiết Quyển (tách từ A0)
-L
+(logo)
 Gió trở mùaQuyển 2 · 10 Chương
 ←Mùa gió chướng
 Quyển 2 của Mùa gió chướng

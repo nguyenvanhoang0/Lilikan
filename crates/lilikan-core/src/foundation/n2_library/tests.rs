@@ -10,16 +10,20 @@ use crate::{
     foundation::n1_vault::storage::{DbFile, Vault},
 };
 
-struct TestVault(Option<Vault>, PathBuf);
+pub(super) struct TestVault(Option<Vault>, pub(super) PathBuf);
 
 impl TestVault {
-    fn new() -> Self {
+    pub(super) fn asset_path(&self, hash: &str) -> PathBuf {
+        self.1.join("assets").join(&hash[..2]).join(hash)
+    }
+
+    pub(super) fn new() -> Self {
         let path = env::temp_dir().join(format!("lilikan-n2-{}", Uuid::new_v4()));
         fs::create_dir(&path).unwrap();
         Self(Some(Vault::open(&path).unwrap()), path)
     }
 
-    fn vault(&self) -> &Vault {
+    pub(super) fn vault(&self) -> &Vault {
         self.0.as_ref().unwrap()
     }
 
@@ -38,7 +42,7 @@ impl Drop for TestVault {
     }
 }
 
-fn story(vault: &Vault) -> StoryId {
+pub(super) fn story(vault: &Vault) -> StoryId {
     create_story_fixture(vault, LibStoryCreateReq { op_id: OpId::new() }, 1)
         .unwrap()
         .story_id
@@ -694,5 +698,8 @@ fn review_creates_emit_one_event_per_operation() {
         ]
     );
 }
+mod draft_language;
 mod drafts;
+mod images;
+mod narrative;
 mod updates;

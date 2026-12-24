@@ -3,7 +3,7 @@
 Lilikan · A1.0 Mục lục
 A1.0 · Mục lục
 ## Các trang thiết kế của Lilikan
-Canvas có 6 trang với 65 bảng thiết kế (cập nhật 22/12). Mỗi trang dưới đây liệt kê các đầu mục (nhóm tiêu đề trên canvas) và bảng nằm trong nhóm đó. Bảng đã ghép hoàn toàn vào A0 nằm ở trang Đã ghép và bảng nguồn, kèm chỗ đã ghép; khi tra một phần của A0, bắt đầu từ đó. Bảng mới ghép một phần (A4, A9, A10…) vẫn ở trang của nó; phần còn chờ ghi ở A1.2 mục 4 và việc cụ thể ở F5. Khi chạy thử (Play), bấm vào một dòng để chuyển tới bảng tương ứng.
+Canvas có 6 trang với 66 bảng thiết kế (cập nhật 23/12). Mỗi trang dưới đây liệt kê các đầu mục (nhóm tiêu đề trên canvas) và bảng nằm trong nhóm đó. Bảng đã ghép hoàn toàn vào A0 nằm ở trang Đã ghép và bảng nguồn, kèm chỗ đã ghép; khi tra một phần của A0, bắt đầu từ đó. Bảng mới ghép một phần (A4, A9, A10…) vẫn ở trang của nó; phần còn chờ ghi ở A1.2 mục 4 và việc cụ thể ở F5. Khi chạy thử (Play), bấm vào một dòng để chuyển tới bảng tương ứng.
 ### Trang tổng
 25 bảng
 Trang mở đầu của canvas
@@ -39,14 +39,14 @@ B1Thư viện (kiểu Kệ)Trang tĩnh tách từ A0, dữ liệu mẫu; khuôn 
 #### Bảng nguồn chưa ghép · bản 02/12, chỉ để tham khảo
 M03Ý tưởngDanh sách, ghi ý nhanh, ý tưởng cạnh bản văn · bản 02/12, chưa ghép (F5 N10)M03bDuyệt nhanh Ý tưởngĐưa ý thành hồ sơ Wiki hoặc bổ sung hồ sơ · bản 02/12, chưa ghép (F5 N10)M06Tìm kiếm toàn kho (bản cũ)Phạm vi, kết quả theo nguồn · bản 02/12, B5 đã thayM07Ngôn ngữ và đối chiếu bản dịchNguồn cho M10 · bản 02/12, chưa ghép (F5 N15)M08Hành trình viếtPhiên viết, mục tiêu, sản lượng · nguồn cho M8 · bản 02/12, chưa ghép (F5 N15)
 ### Tổng quan
-9 bảng
+10 bảng
 Nền tảng, thành phần dùng chung và bản lưu
 #### Lilikan · Mở là viết ngay
 ·Kế thừa từ AltairGiữ, đổi, bỏ so với Altair
 #### Mục lục
 A1.0Mục lụcTrang này: các trang thiết kế và đầu mục trong từng trang
 #### Dùng chung · nền tảng và thành phần
-A1.1Nền tảng chungToken màu 5 chủ đề, navbar, thanh trạng thái, 6 loại điều khiển, khối và thẻ thu gọn đượcA12Mẫu bộ chọn, bộ lọc11 mẫu chọn một: nút đoạn, thẻ, thanh nấc, ma trận, ô màu, bậc thangA11Các dạng cửa sổMenu, popover có ô lọc, cửa sổ vừa và lớn, bảng lệnh, xác nhậnA3Form nhập liệuBa tầng (phải điền, đoán sẵn, tùy chọn), bộ icon dùng chung, 23 formA4Bộ icon gắn mục106 icon, 9 nhóm cho Timeline, Wiki, Ý tưởng
+A1.1Nền tảng chungToken màu 5 chủ đề, navbar, thanh trạng thái, 6 loại điều khiển, khối và thẻ thu gọn đượcA12Mẫu bộ chọn, bộ lọc11 mẫu chọn một: nút đoạn, thẻ, thanh nấc, ma trận, ô màu, bậc thangA11Các dạng cửa sổMenu, popover có ô lọc, cửa sổ vừa và lớn, bảng lệnh, xác nhậnA3Form nhập liệuBa tầng (phải điền, đoán sẵn, tùy chọn), bộ icon dùng chung, 23 formA4Bộ icon gắn mục106 icon, 9 nhóm cho Timeline, Wiki, Ý tưởngA29Logo LilikanBản chính thức «Lili gáy sách», bản nhỏ, màu; 12 mẫu đã xem
 #### Hệ thiết kế và ca khó
 ·Hệ thiết kếToken, chữ, thành phần·Trạng thái và ca khóLỗi lưu, chỉ đọc, kho trống, khung phụ
 ### Đối chiếu lưu ý repo

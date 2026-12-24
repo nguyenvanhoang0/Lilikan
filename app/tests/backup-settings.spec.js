@@ -328,11 +328,15 @@ test("offers a library backup from empty restore and saves local settings", asyn
   );
 });
 
-test("shows non-color state markers and readable text across the five themes", async ({
+test("shows non-color state markers and readable text across the six themes", async ({
   page,
 }) => {
   const ipc = await settings(page);
-  for (const theme of ["sys", "giay_am", "nga", "dong_co", "dark"]) {
+  for (const theme of ["sys", "sang", "nga", "dong_co", "giay_am", "dark"]) {
+    // `sang` không theo Windows: thử khi máy tối, vì ở máy sáng nó luôn trùng `sys` (P-B90).
+    await page.emulateMedia({
+      colorScheme: theme === "sang" ? "dark" : "light",
+    });
     await page.evaluate((name) => {
       document.documentElement.dataset.chuDe = name;
     }, theme);
@@ -527,6 +531,16 @@ test.describe("review round 1", () => {
     page,
   }) => {
     await page.addInitScript(installSampleHook);
+    // Câu «sao lưu tạm dừng» chỉ đúng khi kho đã có nơi lưu (P-B61).
+    await page.addInitScript(() =>
+      sessionStorage.setItem(
+        "lilikan.backup-sample",
+        JSON.stringify({
+          "backup.destination": "D:\\Sao lưu\\Lilikan",
+          "journal.in_backup": true,
+        }),
+      ),
+    );
     await page.goto("/?backup-missing=workspace");
     const ipc = sampleIpc(page.evaluate.bind(page));
     await button(page, "Để sau, vẫn viết").click();

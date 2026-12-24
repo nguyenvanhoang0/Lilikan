@@ -60,7 +60,9 @@ async function openNewChapter(page, search = "") {
     "Truyện chưa đặt tên",
   );
   await page.getByRole("button", { name: "Chương mới" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Đang viết");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Chương chưa đặt tên",
+  );
   await expect(editor(page)).toBeFocused();
 }
 
@@ -127,7 +129,7 @@ test("B51-2 copies plain text matching Ctrl+C and round-trips empty paragraphs o
   expect(plain).not.toMatch(/[#*_]/);
 
   // Mở Chương trống mới và dán thuần nội dung vừa chép.
-  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
   await page.getByRole("link", { name: "Truyện chưa đặt tên" }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
@@ -218,7 +220,7 @@ test("B51-5 hides export menu item for non-main docs while allowing copy", async
   const studioHash = new URL(page.url()).hash;
   const docId = decodeURIComponent(studioHash.split("/")[3]);
   // Rời Studio trước để pagehide không ghi đè lại sessionStorage khi tải lại trang.
-  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
 
   await page.evaluate(
@@ -262,7 +264,7 @@ test("B51-6 passes include_archived true when open chapter is archived", async (
   await openNewChapter(page);
   const studioHash = new URL(page.url()).hash;
   const docId = decodeURIComponent(studioHash.split("/")[3]);
-  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
 
   await page.evaluate(
@@ -492,7 +494,7 @@ test("B51-11 shows verbatim receipt.file_name (sanitized/truncated), wraps long 
   await openNewChapter(page);
   const studioHash = new URL(page.url()).hash;
   const docId = decodeURIComponent(studioHash.split("/")[3]);
-  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
 
   await page.evaluate(
@@ -557,7 +559,7 @@ test("B51-12 sends include_archived true for archived main doc inside active cha
   await openNewChapter(page);
   const studioHash = new URL(page.url()).hash;
   const docId = decodeURIComponent(studioHash.split("/")[3]);
-  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
 
   await page.evaluate(

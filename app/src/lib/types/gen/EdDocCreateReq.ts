@@ -7,6 +7,6 @@ import type { VolumeId } from "./VolumeId";
 /**
  * Yêu cầu tạo Doc trắng trong một ngữ cảnh, giữ nguyên `op_id` khi gửi lại.
  * Có `volume_id` thì đặt Bản thảo trực tiếp trong Quyển.
- * Nơi gọi chọn thẻ ngôn ngữ BCP 47 trong `language_tag`.
+ * Thẻ BCP 47 trong `language_tag` để trống thì Doc mới lấy ngôn ngữ của chỗ chứa.
  */
 export type EdDocCreateReq = { op_id: OpId, context_id: ContextId, volume_id?: VolumeId, title: string, doc_kind: DocKind, language_tag: string, };

@@ -38,6 +38,9 @@ pub(super) fn declared_parent(
     source: &BTreeMap<Uuid, &str>,
 ) -> Result<Option<Parent>, AppError> {
     let Some((field, kind)) = codec.import_parent(row) else {
+        if codec.parent_copy_block_reason(row).is_some() {
+            return Err(unreadable("Copy restriction without an import parent"));
+        }
         return Ok(None);
     };
     let id = require_uuid(row, field)?;

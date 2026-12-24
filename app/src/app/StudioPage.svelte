@@ -2,7 +2,8 @@
      qua `WritingSession`. Đổi Chương, rời trang và đóng cửa sổ đi qua cổng kết phiên của `WritingSession`
      (17 §5.2); Studio khóa, mở lại vùng viết theo cổng và hiện hộp xác nhận đóng khi lưu vẫn lỗi. Tải lại trang
      không chờ được: chỉ gửi lượt chốt. Mở từ điểm của không gian lúc khởi động thì đối chiếu kết quả SD-02 và báo
-     mốc `resume_editable`. -->
+     mốc `resume_editable`. Đầu trang là tên Chương hoặc Bản thảo, đổi tại chỗ (P-B57); bản thảo chưa đặt tên thì
+     hiện mờ chữ đầu của bài. Nút quay lại về đúng nơi đã mở Doc (P-B59). -->
 <script lang="ts">
   import {
     getText,
@@ -21,10 +22,12 @@
   import type { EditMark } from "../lib/editor/activity-marks";
   import DocEditor from "../lib/editor/DocEditor.svelte";
   import FindBar from "../lib/editor/FindBar.svelte";
+  import FormatBar from "../lib/editor/FormatBar.svelte";
   import type {
     DocContent,
     DocEditor as DocEditorApi,
   } from "../lib/editor/create-editor";
+  import { draftStandIn, firstLine } from "../lib/features/library/draft-text";
   import LoadError from "../lib/features/library/LoadError.svelte";
   import {
     asAppError,
@@ -36,12 +39,15 @@
   import type { ChapterId } from "../lib/types/gen/ChapterId";
   import type { DocTarget } from "../lib/types/gen/DocTarget";
   import type { EdDocOpenRes } from "../lib/types/gen/EdDocOpenRes";
+  import type { LibDocPlaceGetRes } from "../lib/types/gen/LibDocPlaceGetRes";
+  import type { OpId } from "../lib/types/gen/OpId";
   import { PARAMS } from "../lib/types/gen/params";
   import type { StoryId } from "../lib/types/gen/StoryId";
   import type { VaultChapterMarkdownGetRes } from "../lib/types/gen/VaultChapterMarkdownGetRes";
   import type { VaultJobStatusRes } from "../lib/types/gen/VaultJobStatusRes";
   import BackgroundJob from "../lib/ui/basic/BackgroundJob.svelte";
   import Button from "../lib/ui/basic/Button.svelte";
+  import EditableTitle from "../lib/ui/basic/EditableTitle.svelte";
   import ErrorState from "../lib/ui/basic/ErrorState.svelte";
   import LoadingState from "../lib/ui/basic/LoadingState.svelte";
   import Dialog from "../lib/ui/overlay/Dialog.svelte";
@@ -78,8 +84,14 @@
     // Điểm của không gian khi Studio mở từ Viết tiếp lúc khởi động, cùng đích với `target`.
     resume: StartupResume | null;
     searchOpening: SearchOpenTarget | null;
+    // Trình soạn đã nhận được chữ (phiếu P-B61).
+    oneditable?: () => void;
     onopenmain: () => Promise<TargetResult["status"] | undefined>;
+    // Kho chỉ đọc: không đổi tên được. Khác `can_edit`, vốn còn sai khi khung khác giữ quyền.
+    readOnly: boolean;
     libraryHref: string;
+    // Trang Truyện hoặc Quyển đã mở Doc; `null` là Thư viện.
+    docOpener: { href: string; label: string } | null;
     notice: IncidentNotice | null;
     onacknowledge: () => void;
   }
@@ -108,13 +120,17 @@
     target,
     resume,
     searchOpening,
+    oneditable,
     onopenmain,
+    readOnly,
     libraryHref,
+    docOpener,
     notice,
     onacknowledge,
   }: Props = $props();
 
   let editor = $state<{ docEditor(): DocEditorApi | null }>();
+  let tools = $state<HTMLDivElement>();
   let findBar = $state<{ show(withReplace: boolean): Promise<void> }>();
   let opened = $state<EdDocOpenRes | null>(null);
   let error = $state<unknown>(null);
@@ -128,6 +144,12 @@
   let confirmClose = $state(false);
   // Đoạn mô tả trong hộp xác nhận đóng; dùng để tìm lại hộp khi đưa focus về (P-B13).
   let closeDescription = $state<HTMLParagraphElement>();
+  // Doc là Chương hay Bản thảo, và tên hiện hành: nguồn chung cho đầu trang, ô tìm và tên lúc xuất.
+  let place = $state.raw<LibDocPlaceGetRes | null>(null);
+  let placeError = $state.raw<AppError | null>(null);
+  // Chữ đầu của bài đang soạn, đứng thay tên bản thảo còn trống.
+  let openingLine = $state("");
+  let renaming = $state(false);
   // Trạng thái sao chép và xuất Chương từ menu ⋯ (P-B51).
   let chapterMeta = $state.raw<VaultChapterMarkdownGetRes | null>(null);
   let metaError = $state.raw<AppError | null>(null);
@@ -151,6 +173,13 @@
   // Ngôn ngữ Doc chưa có trong `EdDocOpenRes`; tạm dùng ngôn ngữ giao diện (câu hỏi ở Bàn giao P-B10).
   const lang = pageLanguage();
 
+  const docTitle = $derived(place?.title ?? chapterMeta?.title ?? "");
+  const back = $derived(
+    docOpener ?? {
+      href: libraryHref,
+      label: t("studio.page.back"),
+    },
+  );
   const canExport = $derived(
     chapterMeta?.story_id !== undefined &&
       chapterMeta?.chapter_id !== undefined,
@@ -213,6 +242,7 @@
           pane_id: MAIN_PANE_ID,
           is_main_pane: true,
           workspace_key: WORKSPACE_KEY,
+          continue_writing: current.resume !== null,
           ...current.target,
         });
     void loading.then(
@@ -226,6 +256,8 @@
           return;
         }
         opened = res;
+        openingLine = firstLine(res.content);
+        void loadPlace();
         void loadChapterMeta(res.revision_id);
       },
       (received: unknown) => {
@@ -312,6 +344,49 @@
     return appError.fields
       .filter((entry) => entry.reason_key === "exists")
       .map((entry) => entry.field);
+  }
+
+  async function loadPlace() {
+    placeError = null;
+    try {
+      const res = await commands.libDocPlaceGet({
+        context_id: target.context_id,
+        doc_id: target.doc_id,
+      });
+      if (alive) place = res;
+    } catch (reason) {
+      if (alive) placeError = asAppError(reason);
+    }
+  }
+
+  // Ô tên bị gỡ khi rời trang vẫn chốt, lúc đó `target` đã là Doc kế: đổi tên theo Doc của trang này.
+  const ownTarget = untrack(() => target);
+
+  // Tên Chương ở Chương, tên Bản thảo ở Doc. Không mở lại Doc: vùng viết và quyền sửa giữ nguyên.
+  async function renameDoc(
+    current: LibDocPlaceGetRes,
+    op_id: OpId,
+    title: string,
+  ) {
+    const renamed =
+      current.kind === "chapter"
+        ? await commands.libChapterUpdate({
+            op_id,
+            story_id: current.story_id,
+            chapter_id: current.chapter_id,
+            title,
+          })
+        : await commands.edDocRename({
+            op_id,
+            ...ownTarget,
+            title,
+          });
+    place = { ...current, title: renamed.title };
+  }
+
+  function readNamesAgain() {
+    if (placeError !== null) void loadPlace();
+    if (metaError !== null) void loadChapterMeta();
   }
 
   async function loadChapterMeta(revisionId?: string) {
@@ -465,6 +540,7 @@
       resume.measure.settle(resumeResult(resume, placement), res.can_edit);
       if (res.can_edit) markReady(commands, "resume_editable");
     }
+    if (res.can_edit) oneditable?.();
   }
 
   // Ctrl+F, Ctrl+H của Chương thay cho tìm trong trang của WebView2, dù focus đang ở đâu trong màn (P-B74).
@@ -483,9 +559,18 @@
       void findBar.show(key === "h");
   }
 
+  // Phần mép trên cửa sổ bị dải khung và cụm thanh dính che, để vùng viết cuộn con trỏ ra dưới phần đó.
+  function coveredTop(): number {
+    const view = tools?.ownerDocument.defaultView;
+    if (!tools || !view) return 0;
+    const top = Number.parseFloat(view.getComputedStyle(tools).top) || 0;
+    return top + tools.offsetHeight;
+  }
+
   function changed(content: DocContent, marks: EditMark[]) {
     if (session === null) return;
     session.change(content, marks);
+    openingLine = firstLine(content);
     unsaved = true;
     copyNotice = null;
     resume?.measure.useful();
@@ -603,7 +688,7 @@
       intent: {
         storyId: meta.story_id,
         chapterId: meta.chapter_id,
-        title: meta.title,
+        title: docTitle,
         includeArchived: meta.include_archived ?? false,
         directory,
       },
@@ -640,7 +725,7 @@
       {
         storyId: meta.story_id,
         chapterId: meta.chapter_id,
-        title: meta.title,
+        title: docTitle,
         includeArchived: meta.include_archived ?? false,
         directory,
       },
@@ -763,10 +848,31 @@
 
 <article class="studio" aria-labelledby="studio-title">
   <header class="bar">
-    <a class="back" href={libraryHref} bind:this={backLink}>
-      {t("studio.page.back")}
-    </a>
-    <h1 id="studio-title">{t("studio.page.title")}</h1>
+    <a class="back" href={back.href} bind:this={backLink}>{back.label}</a>
+    {#if place === null}
+      <h1 id="studio-title">{t("studio.page.title")}</h1>
+    {:else}
+      {@const current = place}
+      <div
+        class="doc-title"
+        class:stand-in={current.kind === "draft" &&
+          current.title === "" &&
+          !renaming}
+      >
+        <EditableTitle
+          id="studio-title"
+          size="heading"
+          bind:editing={renaming}
+          value={current.title}
+          untitled={current.kind === "chapter"
+            ? t("library.chapter.untitled")
+            : draftStandIn(openingLine)}
+          {readOnly}
+          onsave={(opId: OpId, title: string) =>
+            renameDoc(current, opId, title)}
+        />
+      </div>
+    {/if}
     {#if opened !== null && opened.can_edit}
       <span class="status" role="status">
         {unsaved ? t("studio.save.unsaved") : t("studio.save.saved")}
@@ -837,20 +943,29 @@
     {#if saveError !== null}
       <ErrorState error={saveError} />
     {/if}
-    {#if metaError !== null}
-      <ErrorState error={metaError} onretry={() => void loadChapterMeta()} />
+    {#if placeError !== null || metaError !== null}
+      <ErrorState error={placeError ?? metaError} onretry={readNamesAgain} />
     {/if}
-    <FindBar
-      bind:this={findBar}
-      docEditor={() => editor?.docEditor() ?? null}
-      target={chapterMeta?.title || t("studio.find.target")}
-    />
+    <div class="tools" class:pinned={opened.can_edit} bind:this={tools}>
+      {#if opened.can_edit}
+        <FormatBar
+          docEditor={() => editor?.docEditor() ?? null}
+          onsearch={() => void findBar?.show(false)}
+        />
+      {/if}
+      <FindBar
+        bind:this={findBar}
+        docEditor={() => editor?.docEditor() ?? null}
+        target={docTitle || t("studio.find.target")}
+      />
+    </div>
     <DocEditor
       bind:this={editor}
       content={opened.content as DocContent}
       label={t("studio.editor.label")}
       {lang}
       onChange={changed}
+      topInset={coveredTop}
     />
   {/if}
 </article>
@@ -961,6 +1076,15 @@
     gap: var(--space-4);
   }
 
+  /* Chỉ mang màu cho tên; ô sửa vẫn là mục trực tiếp của hàng đầu trang. */
+  .doc-title {
+    display: contents;
+  }
+
+  .stand-in {
+    color: var(--color-text-muted);
+  }
+
   .bar-actions {
     margin-inline-start: auto;
   }
@@ -986,6 +1110,19 @@
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
     color: var(--color-text-muted);
+  }
+
+  /* Doc chỉ đọc không có thanh định dạng: thanh tìm tự dính như trước. */
+  .tools {
+    display: contents;
+  }
+
+  /* Thanh định dạng và thanh tìm dính chung ngay dưới dải khung cửa sổ, theo thứ tự của A0. */
+  .tools.pinned {
+    display: block;
+    position: sticky;
+    z-index: 1;
+    inset-block-start: var(--frame-height, 0);
   }
 
   .copy-error {

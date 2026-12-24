@@ -7,6 +7,7 @@ mod empty_history;
 mod list;
 mod main_version;
 pub(super) mod rebuild_rows;
+mod relocation;
 mod restore;
 mod retention;
 mod storage;
@@ -41,11 +42,15 @@ use crate::common::{
 };
 
 pub(super) use content::{ContentBlob, read_content};
-pub(super) use main_version::read_main_tip;
+pub(super) use main_version::{
+    inherited_resume_key, read_expected_tip, read_main_tip, read_version_tip,
+};
+pub(super) use relocation::move_head;
+pub(crate) use relocation::{find_visible_revision, history_contexts};
 pub(super) use storage::has_doc_head;
 
 /// Mốc bất biến kèm đích đọc hoặc ghi trong ngữ cảnh hiện tại.
-pub(super) struct Revision {
+pub(crate) struct Revision {
     pub(super) context_id: ContextId,
     pub(super) doc_id: DocId,
     pub(super) version_id: Uuid,
@@ -166,12 +171,14 @@ pub(super) fn record_session_end(
     op_id: OpId,
     now: UtcMs,
 ) -> Result<(), AppError> {
+    // Lượt chốt không đổi nội dung có thể gắn vào mốc ghi trước khi Doc được dời.
+    let [_, earlier] = history_contexts(tx, context_id, doc_id)?;
     tx.execute(
         "INSERT INTO doc_checkpoints
              (checkpoint_id, doc_id, revision_id, checkpoint_kind, created_utc_ms)
          SELECT ?1, r.doc_id, r.revision_id, 'session_end', ?5
          FROM doc_revisions r
-         WHERE r.context_id = ?2 AND r.doc_id = ?3 AND r.revision_id = ?4
+         WHERE r.context_id IN (?2, ?6) AND r.doc_id = ?3 AND r.revision_id = ?4
            AND r.is_content_write = 1
            AND NOT EXISTS (
                SELECT 1 FROM doc_checkpoints c
@@ -184,6 +191,7 @@ pub(super) fn record_session_end(
             doc_id.to_bytes(),
             revision_id.as_bytes(),
             now,
+            earlier.to_bytes(),
         ],
     )?;
     Ok(())
@@ -305,8 +313,7 @@ pub fn revision_content(
     doc_id: DocId,
     revision_id: Uuid,
 ) -> Result<Value, AppError> {
-    let revision = find_revision(conn, revision_id)?
-        .filter(|r| r.context_id == context_id && r.doc_id == doc_id)
+    let revision = find_visible_revision(conn, context_id, doc_id, revision_id)?
         .ok_or_else(|| AppError::new("notfound.object"))?;
     content::read_content(conn, &revision.content_key)
 }

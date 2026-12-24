@@ -295,7 +295,12 @@ fn uses_earliest_unrevoked_confirmation_inside_each_period() {
     let journey = Journey::new(&vault, LIBRARY);
     let goal = seed_goal(&vault, "chapters", "week", GoalScope::All);
     seed_confirmation(&vault, "vi", START - 9 * 24 * 60 * MINUTE_MS, None);
-    seed_confirmation(&vault, "vi", START - 24 * 60 * MINUTE_MS, Some(START));
+    seed_confirmation(
+        &vault,
+        "vi",
+        START - 24 * 60 * MINUTE_MS,
+        Some(START - MINUTE_MS),
+    );
     seed_confirmation(&vault, "vi", START, None);
     seed_confirmation(&vault, "vi", START + 20 * MINUTE_MS, None);
 
@@ -917,4 +922,114 @@ fn migrates_goal_write_day_without_changing_a_waiting_target() {
         .unwrap();
     assert_eq!(recorded, DAY);
     assert_eq!(daily(&journey, goal, NEXT_DAY).segment_target, 800.0);
+}
+
+const WEEK_MS: i64 = 7 * 24 * 60 * MINUTE_MS;
+const SECOND_WEEK: &str = "2026-12-23";
+
+fn confirm_draft(vault: &Vault, now: i64) -> Uuid {
+    use crate::common::id::{ChapterId, ContextId, DocId};
+    use crate::foundation::n2_library::{ConfirmProgress, confirm_progress};
+
+    vault
+        .write(DbFile::Workspace, |tx| {
+            confirm_progress(
+                tx,
+                &ConfirmProgress {
+                    progress_id: None,
+                    context_id: ContextId(Uuid::from_u128(0x11)),
+                    chapter_id: ChapterId(Uuid::from_u128(0x13)),
+                    language_tag: "vi",
+                    stage_code: "draft_done",
+                    doc_id: Some(DocId(Uuid::from_u128(0x14))),
+                    revision_id: Some(Uuid::from_u128(0x16)),
+                    now,
+                },
+            )
+        })
+        .unwrap()
+}
+
+fn revoke_draft(vault: &Vault, id: Uuid, now: i64) {
+    vault
+        .write(DbFile::Workspace, |tx| {
+            crate::foundation::n2_library::revoke_progress(tx, id, now)
+        })
+        .unwrap()
+}
+
+fn chapter_weeks<const N: usize>(vault: &Vault, days: [&str; N]) -> [f64; N] {
+    let journey = Journey::new(vault, LIBRARY);
+    let goal = seed_goal(vault, "chapters", "week", STORY_SCOPE);
+    days.map(|day| {
+        progress(&journey, goal, day)
+            .days
+            .iter()
+            .map(|d| d.value.unwrap())
+            .sum()
+    })
+}
+
+// Nghiệm thu P-M50 ca 1: xác nhận lại giữ nguyên tuần đầu.
+#[test]
+fn m50_reconfirmation_keeps_first_week() {
+    let (_dir, vault) = open_vault();
+    confirm_draft(&vault, START);
+    confirm_draft(&vault, START + WEEK_MS);
+    assert_eq!(chapter_weeks(&vault, [DAY, SECOND_WEEK]), [1., 0.]);
+}
+
+// Nghiệm thu P-M50 ca 2: lần đầu và ba lượt xác nhận lại qua ba tuần.
+#[test]
+fn m50_follows_the_entire_chain() {
+    let (_dir, vault) = open_vault();
+    for offset in [0, MINUTE_MS, WEEK_MS, 2 * WEEK_MS] {
+        confirm_draft(&vault, START + offset);
+    }
+    assert_eq!(
+        chapter_weeks(&vault, [DAY, SECOND_WEEK, "2026-12-30"]),
+        [1., 0., 0.]
+    );
+}
+
+// Nghiệm thu P-M50 ca 3: hồi quy, xanh trên mã cũ.
+#[test]
+fn m50_revocation_breaks_the_chain() {
+    let (_dir, vault) = open_vault();
+    let id = confirm_draft(&vault, START);
+    revoke_draft(&vault, id, START + WEEK_MS - 24 * 60 * MINUTE_MS);
+    confirm_draft(&vault, START + WEEK_MS);
+    assert_eq!(chapter_weeks(&vault, [DAY, SECOND_WEEK]), [0., 1.]);
+}
+
+// Nghiệm thu P-M50 ca 4: hồi quy, xanh trên mã cũ.
+#[test]
+fn m50_revoking_the_tail_removes_both_weeks() {
+    let (_dir, vault) = open_vault();
+    confirm_draft(&vault, START);
+    let id = confirm_draft(&vault, START + WEEK_MS);
+    revoke_draft(&vault, id, START + WEEK_MS + MINUTE_MS);
+    assert_eq!(chapter_weeks(&vault, [DAY, SECOND_WEEK]), [0., 0.]);
+}
+
+// Nghiệm thu P-M50 ca 5: hồi quy, xanh trên mã cũ.
+#[test]
+fn m50_languages_can_count_in_separate_weeks() {
+    let (_dir, vault) = open_vault();
+    confirm_draft(&vault, START);
+    seed_confirmation(&vault, "en", START + WEEK_MS, None);
+    assert_eq!(chapter_weeks(&vault, [DAY, SECOND_WEEK]), [1., 1.]);
+}
+
+// Nghiệm thu P-M50 ca 6: hồi quy, xanh trên mã cũ.
+#[test]
+fn m50_same_day_counts_once() {
+    let (_dir, vault) = open_vault();
+    confirm_draft(&vault, START);
+    confirm_draft(&vault, START + MINUTE_MS);
+    let goal = seed_goal(&vault, "chapters", "day", STORY_SCOPE);
+    assert_eq!(
+        daily(&Journey::new(&vault, LIBRARY), goal, DAY).value,
+        Some(1.)
+    );
 }

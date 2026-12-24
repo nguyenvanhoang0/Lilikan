@@ -2,10 +2,14 @@
 //! để mã quyền không đi qua IPC.
 
 use lilikan_core::{
-    common::{error::AppError, id::OpId},
-    foundation::n3_editor::{
-        self, DocTarget, EdDocOpenReq, EdDocOpenRes, EdResumeGetReq, EdResumeGetRes,
-        EdResumeSetReq, EdResumeSetRes, SaveKind,
+    common::{clock::SystemClock, error::AppError, id::OpId},
+    foundation::{
+        n1_vault::backup::Backup,
+        n3_editor::{
+            self, DocTarget, EdDocCreateReq, EdDocCreateRes, EdDocOpenReq, EdDocOpenRes,
+            EdDocRenameReq, EdDocRenameRes, EdResumeGetReq, EdResumeGetRes, EdResumeSetReq,
+            EdResumeSetRes, SaveKind,
+        },
     },
     modules::m04_tl::TimelineAnchorSave,
 };
@@ -57,6 +61,15 @@ pub(crate) struct EdDocSaveRes {
     revision_id: Uuid,
 }
 
+/// Tạo Bản thảo, hoặc mở lại bản còn trống ở cùng chỗ chứa. Chưa nhận quyền sửa: khung nhận quyền khi mở Doc.
+#[tauri::command]
+pub(crate) fn ed_doc_create(
+    state: State<'_, AppState>,
+    req: EdDocCreateReq,
+) -> Result<EdDocCreateRes, AppError> {
+    state.session()?.editor.ed_doc_create(req)
+}
+
 /// Mở Doc. Khung chính nhận quyền sửa trước khi đọc (trả quyền của đích cũ nếu có), nên
 /// `can_edit` của kết quả phản ánh quyền vừa nhận. Kho chỉ đọc thì mở không quyền.
 #[tauri::command]
@@ -64,6 +77,7 @@ pub(crate) fn ed_doc_open(
     state: State<'_, AppState>,
     req: EdDocOpenReq,
 ) -> Result<EdDocOpenRes, AppError> {
+    req.validate_workspace()?;
     let session = state.session()?;
     if req.is_main_pane && !session.vault.is_read_only() {
         acquire(&session, req.target, &req.pane_id)?;
@@ -135,7 +149,8 @@ pub(crate) fn ed_doc_save(
         .map(|grant| grant.token)
         .ok_or_else(|| AppError::new("conflict.edit_rights"))?;
     let op_id = req.op_id;
-    let res = session.editor.ed_doc_save_with_hooks(
+    let session_end = matches!(req.save_kind, EditorSaveKind::SessionEnd);
+    let saved = session.editor.ed_doc_save_with_hooks(
         n3_editor::EdDocSaveReq {
             op_id,
             target: req.target,
@@ -146,7 +161,19 @@ pub(crate) fn ed_doc_save(
             content: req.content,
         },
         &[&TimelineAnchorSave],
-    )?;
+    );
+    let written = session_end
+        || saved
+            .as_ref()
+            .is_ok_and(|res| res.revision_id != req.expected_rev);
+    let clock = SystemClock::default();
+    // Vòng tự lưu có thể đã ghi hết trước khi rời trang, khi đó không có lượt `session_end` nào. Vì vậy
+    // nhớ mọi lượt đã ghi bền; giao diện chỉ báo rời Studio sau khi lượt chốt thành công (P-B61).
+    let res = Backup::new(&session.vault, &clock).after_save(saved, || {
+        if written {
+            session.automatic.note_saved(req.target);
+        }
+    })?;
     // Chỉ lần lưu tạo revision mới là hoạt động có ích; lưu trả lại `expected_rev` (nội dung tương
     // đương) hay gửi lại cùng `op_id` (MHT-06, nhật ký tự lọc) không phải thao tác mới. Quãng và
     // dòng đếm đến từ dấu thao tác (`cfg_activity_mark`, P-B14), không suy từ lần lưu.
@@ -159,6 +186,15 @@ pub(crate) fn ed_doc_save(
     Ok(EdDocSaveRes {
         revision_id: res.revision_id,
     })
+}
+
+/// Đổi tên Bản thảo. Không tạo revision và không chạm quyền sửa đang giữ, nên khung đang mở vẫn lưu tiếp được.
+#[tauri::command]
+pub(crate) fn ed_doc_rename(
+    state: State<'_, AppState>,
+    req: EdDocRenameReq,
+) -> Result<EdDocRenameRes, AppError> {
+    state.session()?.editor.ed_doc_rename(req)
 }
 
 #[tauri::command]

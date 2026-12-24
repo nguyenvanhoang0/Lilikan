@@ -69,6 +69,7 @@ impl Fixture {
         let opened = self
             .editor
             .ed_doc_open(EdDocOpenReq {
+                continue_writing: false,
                 target,
                 pane_id: pane_id.clone(),
                 is_main_pane: true,
@@ -91,6 +92,7 @@ impl Fixture {
 
     fn edited(&self, revision_id: Uuid, now: UtcMs) -> ConfirmProgress<'static> {
         ConfirmProgress {
+            progress_id: None,
             context_id: self.context_id,
             chapter_id: self.chapter_id,
             language_tag: "vi",

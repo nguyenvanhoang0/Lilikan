@@ -1,0 +1,91 @@
+# P-B89 · Tauri Windows: hết đỏ chập chờn ở lúc thay cửa sổ (b34) và đuôi thoát (b33)
+
+- **Tạo lúc** 2026-12-23 08:53 (UTC+07:00)
+- **Ảnh hưởng đến** quy tắc tạm CI Windows ở [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 (gỡ khi phiếu này xong).
+- **Bản sửa của** Không có. Tách phần còn lại của [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) (#380) để phần làm ấm và nới hạn chờ của bộ thử vào `main` trước (chủ dự án đồng ý 23/12 08:51). Sửa 24/12 (TL) theo mô phỏng #707, chủ dự án đồng ý 08:26: thành phiếu Cơ chế có Bảng ca, thu nghiệm thu về hai chặng của phiếu, tách b37 sang P-B93, chỗ gắn mốc WebView2, điều kiện job lặp.
+
+- **Làn** B · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #707 đã duyệt 24/12 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) (fixture ghi giai đoạn, bước làm ấm, job lặp 30 lượt); **Mở khóa** —
+
+## Mục lục đọc
+
+**5 mục · khoảng 600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B89`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phieu/P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md` | Bất biến | 24–30 | 118 |
+| 2 | `src-tauri/src/tests/reopen/replacement.rs` | dòng 40–71 | 40–71 | 77 |
+| 3 | `src-tauri/src/tests/reopen/replacement_fixture.rs` | dòng 29–43 | 29–43 | 58 |
+| 4 | `src-tauri/src/window_recovery/windows.rs` | dòng 185–232 | 185–232 | 100 |
+| 5 | `docs/quy-trinh/phieu-viec.md` | dòng 135–139 | 135–139 | 258 |
+
+TL điền lại mục lục khi P-B52 gộp.
+
+## Mục tiêu
+
+30 lượt liền của bộ thử Tauri trên Windows không đỏ ở hai chặng của phiếu: từ lúc cài cửa sổ thay tới lúc trang thay sẵn sàng (b34), và đuôi thoát sau `before_exit` (b33). Lượt đỏ ở chặng khác phải có nhật ký giai đoạn và được phân loại, không tính cho phiếu này. Mục tiêu 30/30 cả nhóm b17, b33, b34, b35, b37 thuộc việc gỡ quy tắc tạm.
+
+## Nguyên nhân
+
+Số đo trên nhánh #380, hai chuỗi 30 job cùng ảnh Windows: 21/12 (`045db28`) xanh 29; 23/12 (`5da380ef`) xanh 21, trong chín job đỏ chỉ job 13 (ca 5b) thuộc phiếu này, tám job kia kẹt lúc chờ cửa sổ A ban đầu hoặc thiếu mốc vào chỗ giữ bộ ghi (P-B52 đang chẩn đoán).
+
+- **b34:** chuỗi 21/12, job 25 đỏ ở 5e và 5f; chuỗi 23/12, job 13 đỏ ở 5b, cùng chặng. Cửa sổ thay đã cài xong như các lượt xanh (579 và 669 ms) nhưng trong 15.000 ms không có mốc trang tải xong của Tauri, cũng không có tín hiệu của trang. Chưa phân biệt được: điều hướng chưa bắt đầu, điều hướng treo, hay WebView2 xong mà Tauri không báo.
+- **b33:** một lượt ở vòng trước còn sống tới trần 5.000 ms sau `before_exit`. Chưa tái hiện, chưa rõ nguyên nhân.
+
+## Bất biến
+
+1. **Theo Bất biến 1–4 của P-B52:** không nới hạn sản phẩm, không bỏ ca, bằng chứng trước rồi mới sửa, lỗi của Lilikan thì dừng và báo TL.
+2. **Mốc của cửa sổ nào tính cho cửa sổ đó.** Mỗi mốc mang số thế hệ; tín hiệu của trang A cũ đến muộn không tính cho trang thay.
+3. **Thiếu bằng chứng thì «chưa kết luận»**, không tính đạt và không lấy mẫu khác bù. Thay mẫu tối đa ba lần, hết lượt thì báo «thiếu bằng chứng».
+4. **Hạn chờ 15 giây của bộ thử không đổi** khi chưa có phân bố đo: lượt xanh chậm nhất là 1.201,5 ms.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Cửa sổ thay không bắt đầu điều hướng, listener chứng minh được đã gắn trước | báo «chưa bắt đầu» |
+| 2 | Điều hướng bắt đầu mà không kết thúc | báo «treo», kèm mốc cuối |
+| 3 | WebView2 báo kết thúc mà Tauri không báo | báo «thiếu `Finished`» |
+| 4 | Điều hướng kết thúc với trạng thái lỗi | báo kèm mã trạng thái, không coi là tải xong |
+| 5 | Mốc của trang A cũ đến sau khi cài cửa sổ thay | không tính cho cửa sổ thay |
+| 6 | Vắng mốc bắt đầu, không chứng minh được listener có trước | «chưa kết luận» |
+| 7 | b33 thoát chậm, thiếu mốc của bộ ghi | «chưa kết luận», không tính đạt |
+
+## Phạm vi sửa
+
+`src-tauri/src/tests/`; `.github/workflows/kiem.yml` chỉ cho job lặp có điều kiện đã có. Cửa sổ thay dựng trong mã sản phẩm (`window_recovery/windows.rs`), bộ thử chỉ được gọi sau khi `build()` xong: đo thì chèn listener ngay sau `build()` ở **nhánh tạm**, ghi cả thời điểm gắn, không gộp.
+
+## Hợp đồng
+
+- **Bước 1, chẩn đoán b34:** cho mọi ca gọi `install` (5a, 5b, 5c, 5e, 5f, 5g) ghi trên cùng đồng hồ các mốc gắn listener, WebView2 bắt đầu và kết thúc điều hướng kèm trạng thái, `Finished` của Tauri, IPC của trang, lúc cha thấy marker. Chọn cách sửa theo mốc đầu tiên bị thiếu.
+- **Bước 2, sửa** kèm một ca hồi quy tập trung cho đúng mốc đó.
+- **Job lặp:** bỏ điều kiện tên nhánh `lam/P-B52-`, chỉ chạy với PR nháp có `[đo Windows]` ở tiêu đề; đi theo job Tauri (windows-latest) đã tách ở P-C22.
+- **b37** (marker `a-error`) tách sang [P-B93](P-B93-cong-bo-loi-trang-nguyen-tu.md), không chờ phiếu này.
+- **b33:** chỉ sửa khi tái hiện được; không tái hiện trong 30 lượt thì ghi số đo và báo TL.
+
+## Miền hỗ trợ
+
+MHT-04, MHT-05; tải của máy chạy CI Windows nằm trong miền của bộ thử, ngoài miền của sản phẩm.
+
+**Ngoài miền:** lỗi của chính WebView2 mà app không can thiệp được (ghi số đo, báo TL); hai chặng P-B52 đang chẩn đoán (chờ cửa sổ A ban đầu, đường vào chỗ giữ bộ ghi).
+
+## Tiến độ
+
+- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [ ] Chẩn đoán b34
+- [ ] Sửa b34
+- [ ] 30 lượt, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Bảy ca của Bảng ca đạt.
+- [ ] Bảng mốc của ca đỏ ở cửa sổ thay ở ít nhất một lượt đỏ và một lượt xanh, nêu mốc bị thiếu.
+- [ ] Ca hồi quy cho mốc đó đỏ trước khi sửa, xanh sau khi sửa.
+- [ ] 30 lượt liền không đỏ ở hai chặng của phiếu; mỗi lượt đỏ ở chặng khác có nhật ký giai đoạn và tên chặng.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Đổi hạn sản phẩm; tách job CI ([P-C22](P-C22-tach-job-tauri-windows-va-dem-goi-linux.md)); gỡ quy tắc tạm (TL làm khi đóng phiếu).
+
+## Bàn giao

@@ -241,12 +241,220 @@ def cal_events_in_range(db, context_id, line_id, from_world_min, to_world_min):
     return out
 
 
+REL_BIEN = '{0}_mode, {0}_chapter_id, {0}_scene_id, {0}_world_min'
+
+
+def _rel_khoang(db, ctx, rid):
+    def bien(m, c, s, w):
+        return {'mode': m, 'chapter_id': U(c), 'scene_id': U(s), 'world_min': w}
+    return [{'id': U(r[0]), 'start': bien(*r[1:5]), 'end': bien(*r[5:9]), 'note': r[9]} for r in db.execute(
+        f"SELECT span_id, {REL_BIEN.format('start')}, {REL_BIEN.format('end')}, note FROM rel_spans "
+        'WHERE context_id = ? AND relation_id = ? ORDER BY rowid', (ctx, rid))]
+
+
+def rel_relations_of(db, context_id, profile_id):
+    ctx, pid = B(context_id), B(wiki_resolve(db, profile_id))
+    out = []
+    for r in db.execute(
+            'SELECT r.relation_id, r.type_id, t.builtin_code, t.family_no, t.name, t.inverse_name, t.directed, t.half_edge, '
+            'coalesce(r.important, t.important), r.source_id, r.target_id, r.variant, r.scope_note FROM rel_relations r '
+            'JOIN rel_types t ON t.type_id = r.type_id JOIN objects o ON o.object_id = r.relation_id '
+            'JOIN objects a ON a.object_id = r.source_id JOIN objects b ON b.object_id = r.target_id '
+            "WHERE r.context_id = ? AND ? IN (r.source_id, r.target_id) AND o.lifecycle = 'active' AND a.lifecycle = 'active' "
+            "AND b.lifecycle = 'active' ORDER BY r.created_utc_ms, r.relation_id", (ctx, pid)).fetchall():
+        vao = r[10] == pid
+        out.append({'relation_id': U(r[0]), 'type_id': U(r[1]), 'type_code': r[2], 'family_no': r[3],
+                    'label': (r[5] or r[4]) if vao else r[4], 'direction': 'both' if not r[6] else 'in' if vao else 'out',
+                    'other_id': U(r[9] if vao else r[10]), 'half_edge': bool(r[7]), 'important': bool(r[8]),
+                    'variant': r[11], 'note': r[12], 'spans': _rel_khoang(db, ctx, r[0])})
+    return out
+
+
+def rel_relation_get(db, context_id, ids):
+    ctx, out, missing = B(context_id), [], []
+    for i in dict.fromkeys(ids):  # ID trùng trả một lần, giữ thứ tự gặp đầu
+        r = db.execute('SELECT r.type_id, t.builtin_code, r.source_id, r.target_id, t.directed, r.variant, o.lifecycle '
+                       'FROM rel_relations r JOIN rel_types t ON t.type_id = r.type_id JOIN objects o ON o.object_id = r.relation_id '
+                       "WHERE r.context_id = ? AND r.relation_id = ? AND o.lifecycle <> 'purged_stub'", (ctx, B(i))).fetchone()
+        if r:
+            out.append({'id': i, 'type_id': U(r[0]), 'type_code': r[1], 'source_id': U(r[2]), 'target_id': U(r[3]),
+                        'directed': bool(r[4]), 'variant': r[5], 'lifecycle': r[6], 'spans': _rel_khoang(db, ctx, B(i))})
+        else:
+            missing.append(i)
+    return {'relations': out, 'missing': missing}
+
+
+def rel_types_list(db, scope_id):
+    return [{'id': U(r[0]), 'code': r[1], 'family_no': r[2], 'name': r[3], 'inverse_name': r[4], 'directed': bool(r[5]),
+             'half_edge': bool(r[6]), 'max_count': r[7], 'max_side': r[8]} for r in db.execute(
+        'SELECT t.type_id, t.builtin_code, t.family_no, t.name, t.inverse_name, t.directed, t.half_edge, t.max_count, t.max_side '
+        "FROM rel_types t JOIN objects o ON o.object_id = t.type_id WHERE t.scope_id = ? AND o.lifecycle = 'active' "
+        "AND o.presence = 'present' ORDER BY t.family_no, t.name, t.type_id", (B(scope_id),))]
+
+
+# Dữ kiện theo mốc: quy tắc phủ của P-M47 (Bất biến 1–5)
+def _moc_chi_so(units, mode, ch, sc):
+    for u in units:
+        if (mode == 'chapter' and u['chapter_id'] == ch) or (mode == 'scene' and u['chapter_id'] and u['scene_id'] == sc):
+            return u['index']
+    return None
+
+
+def _moc_chi_so_cuoi(units, mode, ch, sc):
+    """Đầu cuối của khoảng: Chương lấy đơn vị cuối của nó (P-M59, 24/12)."""
+    if mode == 'chapter':
+        return max((u['index'] for u in units if u['chapter_id'] == ch), default=None)
+    return _moc_chi_so(units, mode, ch, sc)
+
+
+def _moc_bang(x, y):
+    """So giá trị JSON có phân biệt kiểu như serde_json: 1, 1.0 và true khác nhau (P-M47)."""
+    return json.dumps(x, sort_keys=True) == json.dumps(y, sort_keys=True)
+
+
+def _moc_ban_ghi(db, units, context_id, profile_id=None, attribute_code=None):
+    out = []
+    for f, p, a, v, sm, sc, ss, em, ec, es in db.execute(
+            'SELECT fact_id, profile_id, attribute_code, value, start_mode, start_chapter_id, start_scene_id, end_mode, end_chapter_id, '
+            'end_scene_id FROM moc_fact_states WHERE context_id = ? AND (? IS NULL OR profile_id = ?) AND (? IS NULL OR attribute_code = ?) '
+            "AND line_id IS NULL AND start_mode IN ('chapter', 'scene', 'unknown') AND end_mode IN ('chapter', 'scene', 'unknown', 'ongoing') "
+            'ORDER BY fact_id', (B(context_id), B(profile_id), B(profile_id), attribute_code, attribute_code)):
+        out.append({'fact_id': U(f), 'profile_id': U(p), 'attribute_code': a, 'value': json.loads(v),
+                    'start': {'mode': sm, 'chapter_id': U(sc), 'scene_id': U(ss)}, 'end': {'mode': em, 'chapter_id': U(ec), 'scene_id': U(es)},
+                    'start_index': _moc_chi_so(units, sm, U(sc), U(ss)), 'end_index': _moc_chi_so(units, em, U(ec), U(es))})
+    return out
+
+
+def _moc_tai(units, facts, i):
+    ids, gia_tri, ly_do, xung_dot = [], [], None, False
+    for f in facts:
+        s, e, sm, em = f['start_index'], f['end_index'], f['start']['mode'], f['end']['mode']
+        if (em not in ('unknown', 'ongoing') and units and i > units[-1]['index']) or (s and s > i) or (e and i >= e):
+            continue
+        ids.append(f['fact_id'])
+        if (s is None and sm != 'unknown') or (e is None and em not in ('unknown', 'ongoing')):
+            ly_do = ly_do or 'boundary_missing'
+        elif s is None or (em == 'unknown' and s != i):
+            ly_do = ly_do or 'uncertain_boundary'
+        elif f['value'] is None:
+            ly_do = ly_do or 'author_undecided'
+        else:
+            xung_dot = xung_dot or any(not _moc_bang(v, f['value']) for v in gia_tri)
+            gia_tri.append(f['value'])
+    status = 'conflict' if xung_dot else 'undetermined' if ly_do else 'value' if gia_tri else 'empty'
+    return {'status': status, 'value': gia_tri[0] if status == 'value' else None,
+            'reason': ly_do if status == 'undetermined' else None, 'fact_ids': ids}
+
+
+def _moc_phu_chac(units, f, i):
+    s, e, em = f['start_index'], f['end_index'], f['end']['mode']
+    if s is None or s > i or i > units[-1]['index'] or (e and i >= e) or f['value'] is None:
+        return False
+    return e is not None or em == 'ongoing' or (em == 'unknown' and s == i)
+
+
+def moc_state_at(db, context_id, profile_id, attribute_code, chapter_id, scene_id, phase):
+    units = tl_narrative_units(db, context_id, None, None)
+    i = _moc_chi_so(units, 'scene' if scene_id else 'chapter', chapter_id, scene_id) + {'before': -1, 'during': 0, 'after': 1}[phase]
+    return _moc_tai(units, _moc_ban_ghi(db, units, context_id, wiki_resolve(db, profile_id), attribute_code), i)
+
+
+def moc_fact_history(db, context_id, profile_id, attribute_code):
+    units = tl_narrative_units(db, context_id, None, None)
+    ds = _moc_ban_ghi(db, units, context_id, wiki_resolve(db, profile_id), attribute_code)
+    ds.sort(key=lambda f: (f['attribute_code'], 0 if f['start']['mode'] == 'unknown' else 1 if f['start_index'] else 2, f['start_index'] or 0, f['fact_id']))
+    xung_dot = set()
+    for u in units:
+        for ma in {f['attribute_code'] for f in ds}:
+            chac = [f for f in ds if f['attribute_code'] == ma and _moc_phu_chac(units, f, u['index'])]
+            if any(not _moc_bang(f['value'], chac[0]['value']) for f in chac):
+                xung_dot.update(f['fact_id'] for f in chac)
+    return [{k: v for k, v in f.items() if k != 'profile_id'} | {'conflicting': f['fact_id'] in xung_dot} for f in ds]
+
+
+def moc_states_query(db, context_id, attribute_code, value, from_chapter_id, from_scene_id, to_chapter_id, to_scene_id, mode):
+    units = tl_narrative_units(db, context_id, None, None)
+    a = _moc_chi_so(units, 'scene' if from_scene_id else 'chapter', from_chapter_id, from_scene_id)
+    b = _moc_chi_so_cuoi(units, 'scene' if to_scene_id else 'chapter', to_chapter_id, to_scene_id)
+    theo_ho_so = {}
+    for f in _moc_ban_ghi(db, units, context_id, None, attribute_code):
+        if db.execute("SELECT 1 FROM objects WHERE object_id = ?1 AND lifecycle = 'active' AND NOT EXISTS "
+                      '(SELECT 1 FROM wiki_redirects WHERE from_profile_id = ?1)', (B(f['profile_id']),)).fetchone():
+            theo_ho_so.setdefault(f['profile_id'], []).append(f)
+    hits, unresolved = [], []
+    for pid, facts in sorted(theo_ho_so.items()):
+        tt = {i: _moc_tai(units, facts, i) for i in range(a, b + 1)}
+        if any(t['status'] in ('undetermined', 'conflict') for t in tt.values()):
+            unresolved.append(pid)
+        def hop(t):
+            return t['status'] == 'value' and (value is None or _moc_bang(t['value'], value))
+        def them(x, y):
+            hits.append({'profile_id': pid, 'value': tt[y]['value'], 'from_index': x, 'to_index': y,
+                         'fact_ids': sorted({f for k in range(x, y + 1) for f in tt[k]['fact_ids']})})
+        if mode == 'changed':
+            for i in range(a + 1, b + 1):
+                truoc = tt[i - 1]
+                if hop(tt[i]) and truoc['status'] in ('value', 'empty') and (truoc['status'] == 'empty' or not _moc_bang(truoc['value'], tt[i]['value'])):
+                    them(i, i)
+            continue
+        i = a
+        while i <= b:
+            j = i
+            while hop(tt[i]) and j < b and tt[j + 1]['status'] == 'value' and _moc_bang(tt[j + 1]['value'], tt[i]['value']):
+                j += 1
+            if hop(tt[i]) and (mode == 'sometime' or (i, j) == (a, b)):
+                them(i, j)
+            i = j + 1
+    hits.sort(key=lambda h: (h['from_index'], h['profile_id']))
+    return {'hits': hits, 'unresolved': unresolved}
+
+
 THAM_CHIEU = {
+    ('rel', 'relations_of'): rel_relations_of, ('rel', 'relation_get'): rel_relation_get, ('rel', 'types_list'): rel_types_list,
+    ('moc', 'state_at'): moc_state_at, ('moc', 'fact_history'): moc_fact_history, ('moc', 'states_query'): moc_states_query,
     ('wiki', 'profile_get'): wiki_profile_get, ('wiki', 'find_by_name'): wiki_find_by_name,
     ('wiki', 'profiles_list'): wiki_profiles_list, ('wiki', 'resolve'): wiki_resolve,
     ('timeline', 'narrative_units'): tl_narrative_units, ('timeline', 'scene_get'): tl_scene_get, ('timeline', 'presence'): tl_presence,
     ('lich', 'lines'): cal_lines, ('lich', 'scene_times'): cal_scene_times, ('lich', 'events_in_range'): cal_events_in_range,
 }
+
+
+def kiem_moc(kq, db):
+    """Ca của states_query mà dữ liệu mẫu (một đơn vị kể) không thử được; kết quả theo bảng Nghiệm thu của P-M59."""
+    ngu_canh, cha, me, ong = (f'00000000-0000-0000-0000-0000000000{x}' for x in ('11', '21', '22', '23'))
+    ch = {n: f'00000000-0000-0000-0000-0000000001{n:02d}' for n in range(1, 6)}
+    canh = {n: f'00000000-0000-0000-0000-0000000002{n:02d}' for n in (21, 22)}
+    units = [{'index': i, 'chapter_id': c, 'scene_id': s} for i, (c, s) in enumerate(
+        [(ch[1], None), (ch[2], canh[21]), (ch[2], canh[22]), (ch[3], None), (ch[4], None), (ch[5], None)], 1)]
+
+    def ban_ghi(n, pid, value, start, end, em='chapter'):
+        return {'fact_id': f'f{n}', 'profile_id': pid, 'attribute_code': 'nghe', 'value': value, 'start_index': start, 'end_index': end,
+                'start': {'mode': 'chapter' if start else 'unknown'}, 'end': {'mode': em}}
+    ds = [ban_ghi(1, cha, 'chài lưới', 1, 3, 'scene'), ban_ghi(2, cha, 'buôn ghe', 3, None, 'ongoing'),
+          ban_ghi(3, me, 'chài lưới', 4, None, 'ongoing'), ban_ghi(4, ong, 'chài lưới', None, 4)]
+    goc = globals()['tl_narrative_units'], globals()['_moc_ban_ghi']
+    globals()['tl_narrative_units'] = lambda *_: units
+    globals()['_moc_ban_ghi'] = lambda *_: ds
+
+    def hoi(value, dau, cuoi, mode='sometime'):
+        r = moc_states_query(db, ngu_canh, 'nghe', value, ch[dau], None, ch[cuoi], None, mode)
+        return [(h['profile_id'][-2:], h['value'], h['from_index'], h['to_index']) for h in r['hits']], [p[-2:] for p in r['unresolved']]
+    try:
+        db.execute('SAVEPOINT moc')
+        db.execute('DELETE FROM wiki_redirects WHERE from_profile_id IN (?, ?, ?)', (B(cha), B(me), B(ong)))
+        kq.kiem(hoi('chài lưới', 1, 5) == ([('21', 'chài lưới', 1, 2), ('22', 'chài lưới', 4, 6)], ['23']), 'HD-MOC sometime theo giá trị', str(hoi('chài lưới', 1, 5)))
+        kq.kiem(hoi('buôn ghe', 1, 2)[0] == [('21', 'buôn ghe', 3, 3)], 'HD-MOC Chương cuối của khoảng tính tới cảnh cuối')
+        kq.kiem(hoi(None, 1, 5, 'changed') == ([('21', 'buôn ghe', 3, 3), ('22', 'chài lưới', 4, 4)], ['23']), 'HD-MOC changed')
+        kq.kiem(hoi(None, 3, 5, 'throughout') == ([('21', 'buôn ghe', 4, 6), ('22', 'chài lưới', 4, 6)], []), 'HD-MOC throughout')
+        db.execute('PRAGMA defer_foreign_keys = ON')  # Không dựng lượt gộp thật: hàng này bị quay lui ở finally.
+        db.execute('INSERT INTO wiki_redirects VALUES (?, ?, randomblob(16))', (B(ong), B(cha)))
+        kq.kiem(hoi('chài lưới', 1, 5)[1] == [], 'HD-MOC hồ sơ đã gộp không trả')
+        ds[:] = [ban_ghi(5, me, 1, 1, 2), ban_ghi(6, me, True, 2, 3, 'scene'), ban_ghi(7, me, 1.0, 3, None, 'ongoing')]
+        kq.kiem([h[2:] for h in hoi(None, 1, 5)[0]] == [(1, 1), (2, 2), (3, 6)], 'HD-MOC so giá trị có phân biệt kiểu')
+    finally:
+        db.execute('ROLLBACK TO moc')
+        db.execute('RELEASE moc')
+        globals()['tl_narrative_units'], globals()['_moc_ban_ghi'] = goc
 
 
 def main():
@@ -278,7 +486,7 @@ def main():
         hd = d['hop_dong']
         ten_hd = f"{hd['ma']}.v{hd['phien_ban']}"
         kq.kiem(hd['chu'] in phan, f'HD-DOC {ten_hd} chủ')
-        tien_to = {'wiki': 'wiki.', 'timeline': 'tl.', 'lich': 'cal.'}[hd['ma']]
+        tien_to = {'wiki': 'wiki.', 'timeline': 'tl.', 'lich': 'cal.', 'rel': 'rel.', 'moc': 'moc.'}[hd['ma']]
         for sk in hd['su_kien']:
             kq.kiem(sk in dm['event_kind'] and sk.startswith(tien_to), f'HD-DOC {ten_hd} sự kiện {sk}')
         sch = json.load(open(os.path.join(GOC, 'json', f'{ten_hd}.schema.json'), encoding='utf-8'))
@@ -325,6 +533,8 @@ def main():
                 kq.kiem(that == ca['ket_qua'], f'HD-THAM {ten_hd}.{pt} ca {i} khớp dữ liệu mẫu',
                         json.dumps(that, ensure_ascii=False)[:300])
         kq.kiem(da_co == set(d['phuong_thuc']), f'HD-GIA {ten_hd} mọi phương thức có ít nhất một ca')
+
+    kiem_moc(kq, db)
 
     print(f'Đạt {kq.dat} · Lỗi {len(kq.loi)}')
     for l in kq.loi:

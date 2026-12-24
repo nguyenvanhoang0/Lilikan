@@ -25,6 +25,8 @@ use crate::{
     foundation::n2_library::shared_refs::{list_shared_refs, list_using_scopes},
 };
 
+mod moved_draft;
+
 struct TestRegistry(PathBuf);
 
 impl RestoreRegistry for TestRegistry {
@@ -188,7 +190,7 @@ fn seed_library_doc(vault: &Vault, now: i64) -> (Uuid, Uuid) {
         .unwrap()
 }
 
-fn seed_library_asset(vault: &Vault, root: &Path, now: i64) -> Uuid {
+pub(super) fn seed_library_asset(vault: &Vault, root: &Path, now: i64) -> Uuid {
     let bytes = b"fake-png-bytes-for-p-a37";
     let sha256 = format!("{:x}", Sha256::digest(bytes));
     let asset_dir = root.join("vault/assets").join(&sha256[..2]);

@@ -45,6 +45,7 @@ rel_relation = { bang = "rel_relations", chu = "m03_rel" }
 rel_rank_system = { bang = "rel_rank_systems", chu = "m03_rel" }
 rel_skill_tree = { bang = "rel_skill_trees", chu = "m03_rel" }
 tl_scene = { bang = "tl_scenes", chu = "m04_tl" }
+tl_arc = { bang = "tl_arcs", chu = "m04_tl" }  # TL 24/12, P-M49
 cal_calendar = { bang = "cal_calendars", chu = "m05_cal" }
 cal_event = { bang = "cal_events", chu = "m05_cal" }
 prop_proposition = { bang = "prop_propositions", chu = "m06_prop" }
@@ -92,7 +93,7 @@ pub_target = { bang = "pub_targets", chu = "m09_pub" }
 "wiki.rel" = { chu = "m03_rel", muc = "basic", ten = "Quan hệ trực tiếp, gia phả" }
 "wiki.relx" = { chu = "m03_rel", muc = "adv", ten = "Quan hệ nâng cao" }
 "wiki.place" = { chu = "m03_rel", muc = "adv", ten = "Nơi chốn: cai quản, đường đi" }
-"wiki.stat" = { chu = "m03_rel", muc = "adv", ten = "Hệ cấp bậc, cây kỹ năng, chỉ số" }
+"wiki.stat" = { chu = "m03_rel", muc = "basic", ten = "Hệ cấp bậc, cây kỹ năng, chỉ số" }
 "tl.lin" = { chu = "m04_tl", muc = "basic", ten = "Cảnh theo Chương, Arc" }
 "tl.multi" = { chu = "m04_tl", muc = "adv", ten = "Làn góc nhìn, đa tuyến" }
 "tl.series" = { chu = "m04_tl", muc = "adv", ten = "Xuyên Quyển, phân bổ" }
@@ -228,7 +229,7 @@ fan = { nhom = "genre", ten = "Huyền huyễn, Fantasy, Khoa học viễn tư�
 tien = { nhom = "genre", ten = "Tiên hiệp, Tu chân, Võ hiệp", tinh_nang = ["wiki.prof", "wiki.time", "wiki.stat", "wiki.rel", "wiki.relx", "tl.lin", "tl.world", "tl.warp", "search.state"], kiem_tra = "record" }
 mys = { nhom = "genre", ten = "Trinh thám, Bí ẩn, Kinh dị", tinh_nang = ["wiki.prof", "wiki.prop", "wiki.time", "moc.know", "wiki.relx", "tl.lin", "tl.world", "tl.clue", "search.scene"], kiem_tra = "warn" }
 rom = { nhom = "genre", ten = "Ngôn tình, Tình cảm", tinh_nang = ["wiki.prof", "wiki.time", "wiki.rel", "moc.know", "tl.lin"], kiem_tra = "record" }
-rpg = { nhom = "genre", ten = "LitRPG, Hệ thống, Game", tinh_nang = ["wiki.prof", "wiki.time", "wiki.stat", "tl.lin", "search.state"], kiem_tra = "warn" }
+rpg = { nhom = "genre", ten = "LitRPG, Hệ thống, Game", tinh_nang = ["wiki.prof", "wiki.time", "wiki.stat", "wiki.rel", "wiki.relx", "tl.lin", "search.state"], kiem_tra = "warn" }
 his = { nhom = "genre", ten = "Lịch sử, Dã sử", tinh_nang = ["wiki.prof", "wiki.cite", "wiki.rel", "tl.lin", "tl.world", "tl.cal", "tl.calx"], kiem_tra = "record" }
 fanf = { nhom = "genre", ten = "Đồng nhân, Fanfiction", tinh_nang = ["wiki.prof", "wiki.canon", "tl.lin", "tl.world"], kiem_tra = "record" }
 life = { nhom = "genre", ten = "Đời thường, Hiện đại, Học đường", tinh_nang = ["wiki.prof", "jour.goal"], kiem_tra = "off" }
@@ -253,7 +254,7 @@ trans = { nhom = "pub", ten = "Dịch, Song ngữ", tinh_nang = ["lang.pair", "l
 [setting.local]
 # local_settings.setting_key (theo máy, không vào gói)
 "ui.lang" = { chu = "n6", kieu = "enum", mac_dinh = "sys", chon = ["sys", "vi", "en"], ten = "Ngôn ngữ giao diện" }
-"ui.theme" = { chu = "n6", kieu = "enum", mac_dinh = "sys", chon = ["sys", "nga", "dong_co", "giay_am", "dark"], ten = "Chủ đề" }
+"ui.theme" = { chu = "n6", kieu = "enum", mac_dinh = "sys", chon = ["sys", "sang", "nga", "dong_co", "giay_am", "dark"], ten = "Chủ đề" }
 "ui.layout_style" = { chu = "n6", kieu = "enum", mac_dinh = "paper", chon = ["paper", "floating", "flat"], ten = "Kiểu trình bày vùng viết" }
 "ui.paper_lined" = { chu = "n6", kieu = "bool", mac_dinh = false, ten = "Giấy kẻ dòng" }
 "ui.paper_margin" = { chu = "n6", kieu = "bool", mac_dinh = false, ten = "Đường lề sổ" }
@@ -329,6 +330,8 @@ resolution_code = ["relinked", "unlinked"]
 [m02.attribute]
 # wiki_attribute_defs.value_kind (P-M02, chốt 12/12). DDL không có CHECK IN cho tập sẽ còn tăng; app kiểm theo mục này.
 value_kind = ["text", "number", "date", "option", "ref"]
+# wiki_attribute_options.builtin_code của trường có sẵn gender (P-M60, TL 23/12). Lựa chọn tác giả tự thêm không có mã.
+gender_code = ["male", "female", "other"]
 
 [m03.relation]
 # rel_types.family_no (đặc tả 30/11 §4.2; họ 17 «Khác» chốt 12/12, P-M03). DDL chỉ kiểm family_no >= 1; app kiểm theo mục này.

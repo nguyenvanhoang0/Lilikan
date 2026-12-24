@@ -7,8 +7,8 @@ Khung trên là trang Tìm kiếm chạy thử. Thử Mức Nâng cao, «＋ Th�
 Chủ đề
 Chỉ mục
 Tình huống đích
-LTìm kiếm — Lilikan
-L
+(logo)Tìm kiếm — Lilikan
+(logo)
 ## Tìm kiếm
 Trở lại vùng viết · Chương 12
 Ông Sáutên và 2 bí danh: chú Sáu, ông lái đò

@@ -1,6 +1,11 @@
 // Bộ extension Tiptap của editor tối thiểu (phiếu P-B04).
 // Chỉ các nút và dấu mà content-schema.json khai: đoạn, tiêu đề, dấu phân cảnh, xuống dòng chủ ý, đậm, nghiêng.
-import { Extension, Node, type Extensions } from "@tiptap/core";
+import {
+  Extension,
+  Node,
+  type CommandProps,
+  type Extensions,
+} from "@tiptap/core";
 import Bold from "@tiptap/extension-bold";
 import Document from "@tiptap/extension-document";
 import Heading from "@tiptap/extension-heading";
@@ -80,6 +85,48 @@ export const HardBreak = Node.create({
         },
       }),
     ];
+  },
+});
+
+// Đổi kiểu mọi khối chữ trong vùng chọn và giữ ID từng khối (17 §5.3). Lệnh có sẵn của Tiptap bỏ thuộc tính khi vùng
+// chọn qua nhiều khối, nên các đoạn nhận ID mới.
+const setBlockStyle =
+  (name: string, attrs: Record<string, unknown> = {}) =>
+  ({ tr, state, dispatch }: CommandProps): boolean => {
+    let found = false;
+    for (const { $from, $to } of state.selection.ranges) {
+      state.doc.nodesBetween($from.pos, $to.pos, (node) => {
+        found ||= node.isTextblock;
+        return !node.isTextblock;
+      });
+      if (dispatch)
+        tr.setBlockType(
+          $from.pos,
+          $to.pos,
+          state.schema.nodes[name],
+          (node) => ({ ...attrs, id: node.attrs.id as unknown }),
+        );
+    }
+    return found;
+  };
+
+const StyledParagraph = Paragraph.extend({
+  addCommands() {
+    return { setParagraph: () => setBlockStyle(this.name) };
+  },
+});
+
+const StyledHeading = Heading.extend({
+  addCommands() {
+    return {
+      setHeading: (attributes) => setBlockStyle(this.name, { ...attributes }),
+      toggleHeading:
+        (attributes) =>
+        ({ editor, commands }) =>
+          editor.isActive(this.name, attributes)
+            ? commands.setParagraph()
+            : commands.setHeading(attributes),
+    };
   },
 });
 
@@ -246,6 +293,34 @@ export const SceneBreak = HorizontalRule.extend<SceneBreakOptions>({
       backspace: () => DEFAULT_SCENE_BREAK_BACKSPACE,
     };
   },
+  // Đang bôi chữ thì dấu nằm sau khối chứa cuối vùng chọn, chữ đã bôi giữ nguyên (P-B75, quyết định 23/12).
+  // Con trỏ không bôi chữ hoặc đang chọn một dấu thì theo lệnh có sẵn của Tiptap.
+  addCommands() {
+    const insertAtCaret = this.parent?.().setHorizontalRule;
+    return {
+      setHorizontalRule: () => (props: CommandProps) => {
+        const { tr, state, dispatch } = props;
+        const { selection } = tr;
+        if (selection.empty || selection instanceof NodeSelection)
+          return insertAtCaret?.()(props) ?? false;
+        if (!dispatch) return true;
+        const { $to } = selection;
+        const at = $to.depth === 0 ? $to.pos : $to.after(1);
+        tr.insert(at, this.type.create());
+        const next = at + 1;
+        const following = tr.doc.nodeAt(next);
+        // Dấu ở cuối Doc: thêm đoạn rỗng để có chỗ gõ tiếp.
+        if (following === null)
+          tr.insert(next, state.schema.nodes.paragraph.create());
+        tr.setSelection(
+          following === null || following.isTextblock
+            ? TextSelection.create(tr.doc, next + 1)
+            : NodeSelection.create(tr.doc, next),
+        ).scrollIntoView();
+        return true;
+      },
+    };
+  },
   addKeyboardShortcuts() {
     const handle = (dir: -1 | 1) => () => {
       const { state, view } = this.editor;
@@ -301,9 +376,9 @@ export function createExtensions(
 ): Extensions {
   return [
     Document,
-    Paragraph,
+    StyledParagraph,
     Text,
-    Heading.configure({ levels: [...HEADING_LEVELS] }),
+    StyledHeading.configure({ levels: [...HEADING_LEVELS] }),
     Bold,
     Italic,
     HardBreak,

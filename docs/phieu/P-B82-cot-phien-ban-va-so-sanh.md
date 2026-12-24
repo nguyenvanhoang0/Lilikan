@@ -2,46 +2,52 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo; [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md) (bảng Phiên bản)
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): tạo phiên bản chuyển chỗ viết sang bản mới, như lõi. Sửa 23/12 (TL) theo mô phỏng #661, chủ dự án đồng ý 14:01: bộ thử của P-B64 được sửa id, bề rộng cột, đặt bản chính dời chỗ viết, đơn vị «chỗ» khi so sánh, sửa hai dòng mục lục. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: Hoàn tác «Đặt làm bản chính» theo lõi. Sửa 24/12 (TL) theo mô phỏng #742, chủ dự án đồng ý 14:18: chiều so sánh và tham số tuyến, ghim bản chính tự động, nghĩa của Hoàn tác về tự động, bỏ phần sửa `tool-rail.spec.js`, số dòng HTML.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #742 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B82`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**10 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B82`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | Hợp đồng | 35–74 | 631 |
 | 2 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 28–65 | 28–65 | 286 |
-| 3 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | Tình huống chung | 185–215 | 385 |
-| 4 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | 9 · Bảng tương tác | 259–274 | 295 |
-| 5 | `docs/thiet-ke/van-ban/A3-Form-thiet-ke-lai.md` | dòng 367–386 | 367–386 | 112 |
-| 6 | `docs/thiet-ke/van-ban/A13-Phien-ban-va-luong-mo.md` | 7 · Sáu thao tác và điều xảy ra sau đó | 108–112 | 51 |
+| 3 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | 9 · Bảng tương tác | 259–274 | 295 |
+| 4 | `docs/thiet-ke/van-ban/A3-Form-thiet-ke-lai.md` | dòng 357–370 | 357–370 | 72 |
+| 5 | `docs/thiet-ke/van-ban/A13-Phien-ban-va-luong-mo.md` | dòng 113–125 | 113–125 | 142 |
+| 6 | `docs/phieu/P-B64-cot-cong-cu-va-bang-ghi-chu.md` | dòng 35–45 | 35–45 | 403 |
+| 7 | `app/src/lib/features/tool-rail/rail.ts` | dòng 1–8 | 1–8 | 54 |
+| 8 | `crates/lilikan-core/src/foundation/n4_versions/main_version.rs` | dòng 44–130 | 44–130 | 375 |
+| 9 | `app/src/lib/features/tool-rail/context.ts` | dòng 1–13 | 1–13 | 141 |
+| 10 | `crates/lilikan-core/src/foundation/n4_versions/main_version.rs` | dòng 165–216 | 165–216 | 204 |
 
 ## Mục tiêu
 
-Trước khi viết lại cảnh cầu, tác giả bấm «Tạo phiên bản…», đặt tên «Bản trước khi sửa cầu». Viết xong thì So sánh: đi từng chỗ khác bằng ← →. Ưng bản mới, bấm «Đặt làm bản chính…», thấy 3 ghi chú và 1 cảnh sẽ dò lại chỗ gắn, rồi đồng ý.
+Tác giả đã tự chọn v1 làm bản chính. Trước khi viết lại cảnh cầu, bấm «Tạo phiên bản…», đặt tên «Viết lại cảnh cầu»: chỗ viết chuyển sang bản mới, v1 giữ nguyên. Viết xong thì So sánh: đi từng chỗ khác bằng ← →. Ưng bản mới, bấm «Đặt làm bản chính…», thấy 3 ghi chú và 1 cảnh sẽ dò lại chỗ gắn, rồi đồng ý.
 
 ## Phạm vi sửa
 
-`app/src/lib/features/versions/` (mới), `app/tests/versions.spec.js` (mới), một dòng ở `docs/phat-trien/Lilikan-No-hinh.md`. Không chạm `App.svelte`, `router.ts`, `vi.json` chung, các trang đang chạy lệnh thật, `src-tauri/`, `crates/`. Chỉ làm phần hình trên dữ liệu mẫu, không hiện trong app thật. Khung tạm: tài khoản nào cũng nhận, dựng từ bản sao thiết kế, phần hình vào nợ hình.
+`app/src/lib/features/versions/` (mới), `app/tests/versions.spec.js` (mới), `docs/phat-trien/no-hinh/P-B82.md` (mới). **Không** sửa `app/tests/tool-rail.spec.js`: từ #673 bộ thử đó đã bỏ màn mẫu của thư mục khác. Không chạm `App.svelte`, `router.ts`, `vi.json` chung, các trang đang chạy lệnh thật, `src-tauri/`, `crates/`. Chỉ làm phần hình trên dữ liệu mẫu, không hiện trong app thật. Khung tạm: tài khoản nào cũng nhận, dựng từ bản sao thiết kế, phần hình vào nợ hình.
 
 ## Thiết kế
 
-`docs/thiet-ke/bang/A24-Lenh-cua-so-phien-ban.dc.html` (mục 2 và mục 6). Mở tệp HTML, tìm theo tên mục để lấy cây khối, kích thước và token; mục lục đọc ở trên chỉ là phần chữ.
+`docs/thiet-ke/bang/A24-Lenh-cua-so-phien-ban.dc.html` (mục 2 và mục 6). Mở tệp HTML, tìm theo tên mục để lấy cây khối, kích thước và token; mục lục đọc ở trên chỉ là phần chữ. Số đo và hàng «Đổi» của hộp xem trước chỉ có ở tệp HTML, dòng 270–295 và 407–425 (tính lại 24/12).
 
 ## Hợp đồng
 
 - **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `versions` (`tool`, `order` 60); `version-compare` (`page`). Thứ tự trên ray theo bảng `order` ở [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md). Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `versions.`.
-- **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
-- **Cột 320 px** (vẫn dùng được ở 240 px): danh sách phiên bản, dấu «Bản chính» và «Đang viết», nút theo hàng: Mở ở khung Phụ, So sánh, Đặt làm bản chính….
-- **Tạo phiên bản…:** tên (điền sẵn), ghi chú không bắt buộc.
-- **So sánh:** hai bản cạnh nhau; đoạn thêm, bớt, sửa, dời theo bốn nhóm của lõi, có chữ và dấu, không chỉ có màu; «Chỗ trước», «Chỗ kế tiếp» mờ ở hai đầu.
-- **Đặt làm bản chính…** xem trước hai nhóm Giữ và Dò lại; có Hoàn tác.
+- **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ ở **mức mô-đun** (cửa sổ lớn chạy hai bản của bảng cùng lúc, xem `tool-rail/context.ts`), tải lại trang thì về như đầu.
+- **Cột** lấp đầy cha, không tự đặt bề rộng: ray của P-B64 cho 240–420 px, `#/p/versions` là 320 px (bản sao 330 px, ghi Chỗ lệch). Danh sách phiên bản xếp số theo giá trị (v5.9 trước v5.10), dấu «Bản chính» và «Đang viết», nút theo hàng: Mở ở khung Phụ, So sánh, Đặt làm bản chính…. «Mở ở khung Phụ» mở `#/p/version-compare?version=<id>` một khung «Chỉ đọc»; mở ở khung Phụ thật để phiếu nối lệnh, vì màn `studio` chưa nhận phiên bản từ ngoài.
+- **Tạo phiên bản…:** chỉ có tên, không bắt buộc: để trống thì gửi `label = null`, hàng hiện số bản và giờ tạo; nút Lưu luôn bật. Lõi chưa có ô ghi chú (`VerCreateReq`). Tạo xong thì dấu «Đang viết» sang bản mới.
+- **Bản chính tự động** (`main_auto`): dấu ghi «Bản chính (tự động)» và theo bản viết gần nhất. Tác giả tự chọn thì ghi «Bản chính». Bản đang là chính **tự động** vẫn có nút «Đặt làm bản chính…» để ghim (lõi cho ghim; bản sao ẩn, ghi Chỗ lệch); đã tự chọn thì ẩn. Lối về tự động ngoài Hoàn tác để phiếu nối lệnh.
+- **So sánh:** bản của hàng với bản đang viết, `version_no` **nhỏ hơn ở bên trái**, tuyến `#/p/version-compare?before=<id>&after=<id>` (lõi đảo Thêm với Bớt khi đổi chỗ hai bản). Hàng đang viết thì nút So sánh mờ. Hai bản cạnh nhau; đoạn thêm, bớt, sửa, dời theo bốn nhóm của lõi, có chữ và dấu, không chỉ có màu; «Chỗ trước», «Chỗ kế tiếp» mờ ở hai đầu. **Một chỗ là một đoạn**: gộp theo `paragraph_id`, xếp theo vị trí ở bản sau (đoạn bớt theo bản trước); đoạn vừa dời vừa sửa mang hai nhãn. Tới một chỗ thì khung trái cuộn tới `before_position`, khung phải tới `after_position`.
+- **Đặt làm bản chính…** xem trước ba hàng Đổi («Thư viện, tìm kiếm mặc định và số chữ đọc theo …»), Giữ, Dò lại; số là dữ liệu mẫu, lõi chưa có lệnh xem trước. Đặt xong thì dấu «Đang viết» cũng sang bản đó, như lõi (`ver_set_main`). Hoàn tác gọi lại đúng việc đó với bản chính cũ (hoặc `null` khi trước đó là tự động): chỗ đang viết sang tip của bản chính cũ, như mọi lần đặt bản chính. Lõi không có lệnh dời riêng chỗ đang viết. `null` nghĩa là chọn bản có lần ghi nội dung cuối: đã có chữ mới ở bản vừa đặt thì bản chính ở lại đó, dấu thành «(tự động)». Câu: «Đã đặt v2 làm bản chính.»; sau Hoàn tác: «Bản chính và chỗ đang viết đã về v1.» (hoặc «Bản chính theo bản viết gần nhất: v2.» khi bản chính ở lại).
 - «Đổi tên», «Lưu trữ» phiên bản chưa có lệnh ở lõi nên không hiện.
-- **Tình huống** (`?state=`): `first` (chưa có mốc), `loading`, `read_only`, `busy`, `many` (60 mốc). Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
+- **Tình huống** (`?state=`): `first` (chưa có mốc), `loading`, `read_only`, `busy`, `many` (60 phiên bản). Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
+- **Câu của từng tình huống.** `read_only`, `busy`: câu của `ViewStateNotice` (câu riêng của A24 ghi Chỗ lệch). `loading`: `LoadingState`. `first`: «Chưa có mốc để so sánh. Lưu một phiên bản để giữ lại bản đang viết.» Mốc không còn: «Không còn mốc này.» tại hàng.
 
 ## Điểm nối
 
@@ -49,7 +55,7 @@ Trước khi viết lại cảnh cầu, tác giả bấm «Tạo phiên bản…
 
 ## Miền hỗ trợ
 
-- Trong miền: cửa sổ 1440 × 900 và 1.100 px; năm chủ đề; chuột và bàn phím; Telex, VNI (đang ghép chữ thì Enter, Esc, mũi tên thuộc bộ gõ).
+- Trong miền: cửa sổ 1440 × 900 và 1.100 px; sáu chủ đề (có `sang`, P-B90); chuột và bàn phím; Telex, VNI (đang ghép chữ thì Enter, Esc, mũi tên thuộc bộ gõ).
 - Ngoài miền: lệnh thật và lỗi thật của lõi; giữ trạng thái giữa hai lần mở; cảm ứng.
 
 ## Tiến độ
@@ -61,12 +67,15 @@ Trước khi viết lại cảnh cầu, tác giả bấm «Tạo phiên bản…
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu; Hoàn tác trả đúng bản chính cũ.
+- [ ] Ca ở Mục tiêu; Hoàn tác thì bản chính về v1 và dấu «Đang viết» **cũng về v1**. Trước đó là tự động và chưa có chữ mới thì về v1 «(tự động)»; đã có chữ mới ở v2 thì v2 «(tự động)».
+- [ ] Tạo phiên bản khi bản chính đang tự động: dấu «(tự động)» chưa sang bản mới cho tới khi có chữ mới được lưu ở đó (kiểm hàm thuần ghi chữ của `sample.ts` bằng bộ thử Node; màn không có vùng gõ). Quay lại từ trang so sánh vẫn còn bản vừa tạo.
+- [ ] So sánh từ hàng v1 khi đang viết v2, và từ hàng v3: bản số nhỏ luôn ở bên trái, Thêm và Bớt đúng chiều.
 - [ ] So hai bản giống hệt: nêu «Hai bản giống nhau», không có nút chuyển chỗ.
 - [ ] Đoạn dời chỗ mà không sửa chữ thì ghi là dời, không ghi là bớt rồi thêm.
+- [ ] Đoạn vừa dời vừa sửa: một chỗ, hai nhãn.
 - [ ] Mốc không còn: báo tại hàng, các hàng khác vẫn dùng được.
-- [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
-- [ ] Ca đo hình học: cột đứng vừa ở 240 px không cắt nút; hai khung so sánh rộng bằng nhau, cuộn cùng đoạn; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
+- [ ] Mỗi tình huống hiện đúng câu ghi ở mục Tình huống của Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [ ] Ca đo hình học: cột đứng vừa ở 240 px không cắt nút, đo ở `#/p/tool-rail` với cột kéo về mức nhỏ nhất; hai khung so sánh rộng bằng nhau, cuộn cùng đoạn; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
 - [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.

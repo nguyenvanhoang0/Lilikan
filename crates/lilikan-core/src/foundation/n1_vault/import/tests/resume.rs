@@ -162,7 +162,7 @@ fn package(source: &Fixture) -> (PathBuf, Links) {
     (capture(source, links.story, &writers), links)
 }
 
-fn capture(source: &Fixture, story: Uuid, writers: &CodecRegistry<'_>) -> PathBuf {
+pub(super) fn capture(source: &Fixture, story: Uuid, writers: &CodecRegistry<'_>) -> PathBuf {
     capture_package(
         source.vault(),
         &CaptureRequest {
@@ -785,3 +785,6 @@ fn preview_reports_each_module_in_both_formats() {
 
 #[path = "parent_children.rs"]
 mod parent_children;
+
+#[path = "copy_rules.rs"]
+mod copy_rules;

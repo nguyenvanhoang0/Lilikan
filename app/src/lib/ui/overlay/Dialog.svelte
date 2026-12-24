@@ -9,8 +9,10 @@
   import { t } from "../../i18n/translate";
   import { isComposing, tabbables } from "./keyboard";
 
-  // Cỡ theo A11 §1: hộp xác nhận 420 px, cửa sổ vừa 480 px, xem trước tác động 640 px.
-  type DialogSize = "confirm" | "medium" | "impact";
+  // Cỡ theo A11 §1: hộp xác nhận 420 px, cửa sổ vừa 480 px, xem trước tác động 640 px. Xem trước chỗ dùng
+  // 560 px theo A20 (`.dlg2.wide`, phiếu P-B67). Cửa sổ hai khung 760 px theo A20 (`.dlg2.xl`, phiếu P-B81):
+  // thân hộp không cuộn, mỗi khung bên trong tự cuộn.
+  type DialogSize = "confirm" | "medium" | "preview" | "impact" | "wide";
 
   interface Props {
     open: boolean;
@@ -59,6 +61,8 @@
 
   // Sự kiện `close` đến từ mọi đường đóng; đồng bộ lại `open` và trả focus.
   function onClose(): void {
+    // Sự kiện đến sau khi hộp đã đóng; hộp vừa mở lại thì `close` này thuộc lần trước.
+    if (dialog?.open) return;
     open = false;
     if (opener?.isConnected) opener.focus();
     opener = undefined;
@@ -155,8 +159,16 @@
     --dialog-width: 480px;
   }
 
+  dialog.preview {
+    --dialog-width: 560px;
+  }
+
   dialog.impact {
     --dialog-width: 640px;
+  }
+
+  dialog.wide {
+    --dialog-width: 760px;
   }
 
   dialog:focus-visible {
@@ -232,6 +244,12 @@
     min-height: 0;
     overflow: auto;
     padding: var(--space-2) var(--space-5) var(--space-4);
+  }
+
+  .wide .body {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
   }
 
   footer {

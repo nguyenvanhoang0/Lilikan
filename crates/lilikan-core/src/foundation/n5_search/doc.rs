@@ -34,6 +34,7 @@ impl SearchProjector for DocProjector {
             "doc.saved",
             "doc.main_changed",
             "object.restored",
+            "structure.moved",
         ]
     }
 
@@ -42,6 +43,9 @@ impl SearchProjector for DocProjector {
         source: &Connection,
         event: &CoreEvent,
     ) -> Result<Vec<SearchTarget>, AppError> {
+        if event.event_kind == "structure.moved" {
+            return moved_targets(event);
+        }
         if !matches!(event.event_kind.as_str(), "object.restored" | "doc.renamed") {
             let (context, source_id) = event.context_id.zip(event.object_id).ok_or_else(|| {
                 AppError::new("internal.bug")
@@ -151,6 +155,35 @@ impl SearchProjector for DocProjector {
             segments,
         }))
     }
+}
+
+// Quyển và Chương dời thì Doc giữ nguyên ngữ cảnh. Bản thảo dời thì chiếu lại cả nơi cũ, vì
+// nơi đó không còn đầu Doc và bản chiếu rỗng sẽ xóa dòng chỉ mục.
+fn moved_targets(event: &CoreEvent) -> Result<Vec<SearchTarget>, AppError> {
+    if event.object_kind.as_deref() != Some("doc") {
+        return Ok(Vec::new());
+    }
+    let source_id = event.object_id.ok_or_else(|| {
+        AppError::new("internal.bug").with_detail("structure.moved has no Doc ID")
+    })?;
+    ["from_context_id", "to_context_id"]
+        .into_iter()
+        .map(|field| {
+            let context = event
+                .payload
+                .as_ref()
+                .and_then(|payload| payload[field].as_str())
+                .and_then(|id| Uuid::parse_str(id).ok())
+                .ok_or_else(|| {
+                    AppError::new("internal.bug")
+                        .with_detail(format!("structure.moved has no {field}"))
+                })?;
+            Ok(SearchTarget {
+                context_id: ContextId(context),
+                source_id,
+            })
+        })
+        .collect()
 }
 
 fn visit_segments(node: &Value, path: &str, segments: &mut Vec<SearchSegment>) {

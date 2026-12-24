@@ -275,7 +275,7 @@ for (const [view, number] of [
       .getByRole("button", { name: `+ Chương cuối Quyển ${number}` })
       .click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "Đang viết",
+      "Chương chưa đặt tên",
     );
     await expect(
       page.getByRole("textbox", { name: "Vùng viết" }),
@@ -310,6 +310,8 @@ test("B20-3 keyboard reaches the view choice and covers have readable names", as
   ).toHaveAttribute("href", new RegExp(`${ids[1]}$`));
 
   await page.getByRole("button", { name: "Chương mới" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "+ Bản thảo" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("radio", { name: "Cột" })).toBeFocused();
   await page.keyboard.press("ArrowRight");

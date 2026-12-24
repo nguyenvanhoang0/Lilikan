@@ -33,13 +33,14 @@ pub enum ResumeScope {
 impl ResumeScope {
     fn key(self, workspace_key: &str) -> (&'static str, String) {
         match self {
-            Self::Doc(target) => (
-                "doc",
-                format!("{}:{}", target.context_id.0, target.doc_id.0),
-            ),
+            Self::Doc(target) => ("doc", doc_key(target)),
             Self::Space => ("space", workspace_key.to_owned()),
         }
     }
+}
+
+pub(super) fn doc_key(target: DocTarget) -> String {
+    format!("{}:{}", target.context_id.0, target.doc_id.0)
 }
 
 /// Bản đã ghi bền và vị trí riêng của tác giả trong bản đó.
@@ -102,6 +103,19 @@ pub struct RecentDoc {
     pub open_count: i64,
 }
 
+/// Đích dự phòng khi điểm không còn nguyên vẹn.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum ResumeFallback {
+    /// Đầu đoạn gần nhất còn lại theo thứ tự cũ.
+    NearestParagraph,
+    /// Không xác định được đoạn thay thế.
+    DocumentStart,
+    /// Bản của điểm không còn dùng được.
+    MainVersion,
+}
+
 /// Điểm Viết tiếp, lý do khi đích mất và các Doc còn mở được.
 /// `resume_relocated` cho biết vị trí đã được dò lại trên mốc làm việc.
 #[derive(Debug, PartialEq, Serialize, Deserialize, TS)]
@@ -109,14 +123,16 @@ pub struct RecentDoc {
 pub struct EdResumeGetRes {
     /// Điểm còn hợp lệ hoặc đích mặc định khi chưa có điểm.
     pub point: Option<ResumePoint>,
-    /// Lý do `notfound.*` nếu Doc hoặc nhánh đã lưu không còn dùng được; vẫn có khi `point` là Doc
-    /// dự phòng từ khung chính.
+    /// Lỗi của Doc, nhánh hoặc phiên bản đã mất. Lý do mất Doc/nhánh được
+    /// ưu tiên khi khung chính cũng phải dùng phiên bản dự phòng.
     pub reason: Option<AppError>,
     /// Danh sách theo lần mở thành công ở khung chính, mới trước.
     pub recent: Vec<RecentDoc>,
     pub resume_relocated: bool,
     /// Nguồn của `point`; rỗng khi không có điểm. Giao diện dùng để phân loại lượt dự phòng SD-02.
     pub point_source: Option<ResumeSource>,
+    pub fallback: Option<ResumeFallback>,
+    pub lost_version_id: Option<Uuid>,
 }
 
 /// Nơi lấy đích của điểm Viết tiếp (09 "Mở tài liệu và Viết tiếp", P-B12).
@@ -185,31 +201,38 @@ impl Editor {
         self.vault.read(DbFile::Workspace, |conn| {
             let recent = read_recent(conn)?;
             let (outcome, reason) = match req.scope {
-                ResumeScope::Doc(target) => match doc_resume(conn, &req.workspace_key, target) {
-                    Ok((point, relocated)) => {
-                        (Some((point, relocated, ResumeSource::SavedPoint)), None)
+                ResumeScope::Doc(target) => {
+                    match destination(conn, &req.workspace_key, target, true) {
+                        Ok(result) => (Some((result, ResumeSource::SavedPoint)), None),
+                        Err(error) if is_lost_target(&error) => (None, Some(error)),
+                        Err(error) => return Err(error),
                     }
-                    Err(error) if is_lost_target(&error) => (None, Some(error)),
-                    Err(error) => return Err(error),
-                },
+                }
                 ResumeScope::Space => space_resume(conn, &req.workspace_key)?,
             };
-            let (point, resume_relocated, point_source) = match outcome {
-                Some((point, relocated, source)) => (Some(point), relocated, Some(source)),
-                None => (None, false, None),
-            };
-            Ok(EdResumeGetRes {
-                point,
+            let mut result = EdResumeGetRes {
+                point: None,
                 reason,
                 recent,
-                resume_relocated,
-                point_source,
-            })
+                resume_relocated: false,
+                point_source: None,
+                fallback: None,
+                lost_version_id: None,
+            };
+            if let Some((dest, source)) = outcome {
+                result.point = Some(dest.point);
+                result.point_source = Some(source);
+                result.resume_relocated = dest.relocated;
+                result.reason = result.reason.or(dest.reason);
+                result.fallback = dest.fallback;
+                result.lost_version_id = dest.lost_version_id;
+            }
+            Ok(result)
         })
     }
 }
 
-fn validate_workspace_key(key: &str) -> Result<(), AppError> {
+pub(super) fn validate_workspace_key(key: &str) -> Result<(), AppError> {
     if key.is_empty() {
         return Err(invalid("workspace_key"));
     }
@@ -274,7 +297,11 @@ pub(in crate::foundation) fn retarget_resume_points(
             ResumeScope::Space
         };
         let saved = saved_resume(tx, &workspace_key, scope, Some(target))?;
-        let (point, _) = resolve_resume(tx, revision, saved, Some(&content))?;
+        let saved = match saved {
+            Some(p) if can_resume_at(tx, &p)? => Some(p),
+            _ => None,
+        };
+        let (point, _) = resolve_resume(revision, saved.as_ref(), &content);
         update.execute(params![
             workspace_key,
             kind,
@@ -288,26 +315,140 @@ pub(in crate::foundation) fn retarget_resume_points(
     Ok(())
 }
 
-/// Đọc neo theo Doc hoặc neo không gian cùng Doc và nhánh sau khi đã chọn đích.
-pub(super) fn saved_doc_position(
+/// Kết quả của một lần chọn đích và dò neo trong cùng snapshot.
+pub(super) struct Destination {
+    pub point: ResumePoint,
+    pub relocated: bool,
+    pub fallback: Option<ResumeFallback>,
+    pub lost_version_id: Option<Uuid>,
+    reason: Option<AppError>,
+    pub content: Value,
+}
+
+/// Chỉ giải mã neo của điểm được chọn. Đóng Doc sau khi đọc có thể đã dời
+/// điểm Doc, trong khi điểm không gian vẫn trỏ lần viết cuối (P-A61).
+pub(super) fn destination(
     conn: &Connection,
-    workspace_key: &str,
+    key: &str,
     target: DocTarget,
-) -> Result<Option<ResumePoint>, AppError> {
-    match saved_resume(conn, workspace_key, ResumeScope::Doc(target), Some(target))? {
-        point @ Some(_) => Ok(point),
-        None => saved_resume(conn, workspace_key, ResumeScope::Space, Some(target)),
+    writing: bool,
+) -> Result<Destination, AppError> {
+    require_target(conn, target)?;
+    let (first, second) = if writing {
+        (ResumeScope::Space, ResumeScope::Doc(target))
+    } else {
+        (ResumeScope::Doc(target), ResumeScope::Space)
+    };
+    let mut saved = match saved_resume(conn, key, first, Some(target))? {
+        None => saved_resume(conn, key, second, Some(target))?,
+        point => point,
+    };
+    let main = || n4_versions::read_main_tip(conn, target.context_id, target.doc_id);
+    let mut reason = None;
+    let mut lost_version_id = None;
+    let revision = if let Some(p) = saved.as_ref() {
+        match n4_versions::read_version_tip(conn, target.context_id, target.doc_id, p.version_id) {
+            Ok(tip) if writing => tip,
+            Ok(_) => main()?,
+            Err(error) if is_lost_target(&error) => {
+                lost_version_id = Some(p.version_id);
+                reason = Some(error);
+                saved = None;
+                main()?
+            }
+            Err(error) => return Err(error),
+        }
+    } else {
+        main()?
+    };
+    let content = n4_versions::read_content(conn, &revision.content_key)?;
+    let (mut point, relocated) = resolve_resume(&revision, saved.as_ref(), &content);
+    let fallback = if reason.is_some() {
+        Some(ResumeFallback::MainVersion)
+    } else if relocated
+        && point.caret.is_none()
+        && let Some(old) = saved.as_ref()
+        && let Some(id) = old.caret.as_ref().and_then(|c| c["paragraph_id"].as_str())
+    {
+        point.caret = nearest(conn, old, id, &content)?;
+        Some(if point.caret.is_some() {
+            ResumeFallback::NearestParagraph
+        } else {
+            ResumeFallback::DocumentStart
+        })
+    } else {
+        None
+    };
+    Ok(Destination {
+        point,
+        relocated,
+        fallback,
+        lost_version_id,
+        reason,
+        content,
+    })
+}
+
+fn paragraph_ids<'a>(node: &'a Value, ids: &mut Vec<&'a str>) {
+    if let Some(id) = paragraph_id(node) {
+        ids.push(id);
+        return;
+    }
+    if let Some(children) = node["content"].as_array() {
+        for child in children {
+            paragraph_ids(child, ids);
+        }
     }
 }
 
-fn doc_resume(
+fn paragraph_id(node: &Value) -> Option<&str> {
+    match node["type"].as_str() {
+        Some("paragraph" | "heading") => node["attrs"]["id"].as_str(),
+        _ => None,
+    }
+}
+
+/// Thứ tự thuộc revision cũ. Lập tập ID trên tip một lần để tránh dò bậc hai.
+fn nearest(
     conn: &Connection,
-    workspace_key: &str,
-    target: DocTarget,
-) -> Result<(ResumePoint, bool), AppError> {
-    let revision = n4_versions::read_main_tip(conn, target.context_id, target.doc_id)?;
-    let saved = saved_doc_position(conn, workspace_key, target)?;
-    resolve_resume(conn, &revision, saved, None)
+    old: &ResumePoint,
+    id: &str,
+    content: &Value,
+) -> Result<Option<Value>, AppError> {
+    let DocTarget { context_id, doc_id } = old.target;
+    let key = match n4_versions::find_visible_revision(conn, context_id, doc_id, old.revision_id)? {
+        Some(revision) if revision.version_id == old.version_id => revision.content_key,
+        Some(_) => return Ok(None),
+        None => {
+            let Some(key) = n4_versions::inherited_resume_key(
+                conn,
+                context_id,
+                doc_id,
+                old.version_id,
+                old.revision_id,
+            )?
+            else {
+                return Ok(None);
+            };
+            key
+        }
+    };
+    let previous = n4_versions::read_content(conn, &key)?;
+    let mut order = Vec::new();
+    paragraph_ids(&previous, &mut order);
+    let Some(index) = order.iter().position(|&item| item == id) else {
+        return Ok(None);
+    };
+    let mut current = Vec::new();
+    paragraph_ids(content, &mut current);
+    let present: std::collections::HashSet<_> = current.into_iter().collect();
+    Ok(order[..index]
+        .iter()
+        .rev()
+        .chain(&order[index + 1..])
+        .copied()
+        .find(|item| present.contains(item))
+        .map(|item| json!({"paragraph_id":item,"offset":0})))
 }
 
 /// Đích đã lưu không còn dùng được (09 "Điểm hợp lệ"): Doc hoặc nhánh đã Lưu trữ hay không còn.
@@ -315,12 +456,12 @@ fn is_lost_target(error: &AppError) -> bool {
     matches!(error.code.as_str(), "notfound.archived" | "notfound.object")
 }
 
-type SpaceResume = (Option<(ResumePoint, bool, ResumeSource)>, Option<AppError>);
+type SpaceResume = (Option<(Destination, ResumeSource)>, Option<AppError>);
 
 /// Điểm cấp không gian, kèm lý do khi điểm đã lưu mất hiệu lực. Thiếu đích hợp lệ (chưa có điểm,
 /// hoặc điểm mất hiệu lực) thì dùng Doc ở khung chính (09, A09-Q2; duyệt #86 C4).
 fn space_resume(conn: &Connection, workspace_key: &str) -> Result<SpaceResume, AppError> {
-    // Phạm vi không gian dùng Doc và nhánh đã lưu để chọn bản chính trước khi đọc neo.
+    // Phạm vi không gian dùng Doc và nhánh đã lưu để chọn điểm trước khi đọc neo.
     let (kind, key) = ResumeScope::Space.key(workspace_key);
     let target = conn
         .query_row(
@@ -338,24 +479,16 @@ fn space_resume(conn: &Connection, workspace_key: &str) -> Result<SpaceResume, A
         .optional()?;
     let mut reason = None;
     if let Some(target) = target {
-        let saved = n4_versions::read_main_tip(conn, target.context_id, target.doc_id).and_then(
-            |revision| {
-                let saved = saved_resume(conn, workspace_key, ResumeScope::Space, Some(target))?;
-                resolve_resume(conn, &revision, saved, None)
-            },
-        );
-        match saved {
-            Ok((point, relocated)) => {
-                return Ok((Some((point, relocated, ResumeSource::SavedPoint)), None));
-            }
+        match destination(conn, workspace_key, target, true) {
+            Ok(result) => return Ok((Some((result, ResumeSource::SavedPoint)), None)),
             Err(error) if is_lost_target(&error) => reason = Some(error),
             Err(error) => return Err(error),
         }
     }
     let fallback = main_pane_target(conn, workspace_key)?
         .map(|target| {
-            doc_resume(conn, workspace_key, target)
-                .map(|(point, relocated)| (point, relocated, ResumeSource::MainPane))
+            destination(conn, workspace_key, target, true)
+                .map(|dest| (dest, ResumeSource::MainPane))
         })
         .transpose()?;
     Ok((fallback, reason))
@@ -387,12 +520,11 @@ fn main_pane_target(conn: &Connection, workspace_key: &str) -> Result<Option<Doc
 }
 
 /// Dò vị trí cũ trên mốc nội dung đã chọn.
-pub(super) fn resolve_resume(
-    conn: &Connection,
+fn resolve_resume(
     revision: &Revision,
-    saved: Option<ResumePoint>,
-    opened_content: Option<&Value>,
-) -> Result<(ResumePoint, bool), AppError> {
+    saved: Option<&ResumePoint>,
+    content: &Value,
+) -> (ResumePoint, bool) {
     let mut current = ResumePoint {
         target: DocTarget {
             context_id: revision.context_id,
@@ -404,22 +536,15 @@ pub(super) fn resolve_resume(
         scroll_ratio: None,
     };
     let Some(saved) = saved else {
-        return Ok((current, false));
+        return (current, false);
     };
     if saved.revision_id == current.revision_id && saved.version_id == current.version_id {
-        return Ok((saved, false));
+        return (saved.clone(), false);
     }
     if let Some(caret) = saved.caret.as_ref() {
-        current.caret = match opened_content {
-            Some(content) => relocate_caret(content, caret),
-            None => relocate_caret(
-                &n4_versions::read_content(conn, &revision.content_key)?,
-                caret,
-            ),
-        };
+        current.caret = relocate_caret(content, caret);
     }
-    // Tỷ lệ cuộn thuộc bản cũ. Khi không tìm thấy đoạn, vị trí rỗng là đầu Doc.
-    Ok((current, true))
+    (current, true)
 }
 
 fn relocate_caret(content: &Value, caret: &Value) -> Option<Value> {
@@ -452,9 +577,7 @@ fn relocate_caret(content: &Value, caret: &Value) -> Option<Value> {
 }
 
 fn find_paragraph<'a>(node: &'a Value, id: &str) -> Option<&'a Value> {
-    if matches!(node["type"].as_str(), Some("paragraph" | "heading"))
-        && node["attrs"]["id"].as_str() == Some(id)
-    {
+    if paragraph_id(node) == Some(id) {
         return Some(node);
     }
     node["content"]
@@ -494,7 +617,6 @@ fn saved_resume(
     if expected.is_some_and(|expected| target != expected) {
         return Ok(None);
     }
-    require_target(conn, target)?;
     let point = ResumePoint {
         target,
         version_id: Uuid::from_bytes(version),
@@ -506,7 +628,7 @@ fn saved_resume(
             .map_err(|error| AppError::new("db.integrity").with_detail(error.to_string()))?,
         scroll_ratio,
     };
-    Ok(can_resume_at(conn, &point)?.then_some(point))
+    Ok(Some(point))
 }
 
 fn require_target(conn: &Connection, target: DocTarget) -> Result<(), AppError> {
@@ -516,6 +638,8 @@ fn require_target(conn: &Connection, target: DocTarget) -> Result<(), AppError> 
 }
 
 fn can_resume_at(conn: &Connection, point: &ResumePoint) -> Result<bool, AppError> {
+    let [_, earlier] =
+        n4_versions::history_contexts(conn, point.target.context_id, point.target.doc_id)?;
     Ok(conn.query_row(
         "SELECT EXISTS (
             SELECT 1 FROM doc_revisions AS revision
@@ -524,7 +648,7 @@ fn can_resume_at(conn: &Connection, point: &ResumePoint) -> Result<bool, AppErro
             JOIN objects AS version ON version.object_id = tip.version_id
             WHERE tip.context_id = ?1 AND revision.doc_id = ?2 AND revision.version_id = ?3
               AND revision.revision_id = ?4
-              AND (revision.context_id = tip.context_id OR revision.revision_id = tip.revision_id)
+              AND (revision.context_id IN (tip.context_id, ?5) OR revision.revision_id = tip.revision_id)
               AND version.lifecycle = 'active' AND version.presence = 'present'
          )",
         params![
@@ -532,6 +656,7 @@ fn can_resume_at(conn: &Connection, point: &ResumePoint) -> Result<bool, AppErro
             point.target.doc_id.to_bytes(),
             point.version_id.as_bytes(),
             point.revision_id.as_bytes(),
+            earlier.to_bytes(),
         ],
         |row| row.get(0),
     )?)

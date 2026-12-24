@@ -1,9 +1,13 @@
 <!-- P01 · Thư viện, bố cục Kệ (phiếu P-B03, 16 §3): Truyện phân trang theo cỡ chọn. Đọc qua giao diện hẹp
-     `LibraryAdapter` (P-B10, B05-Q6): chỉ trường lõi trả, nên chưa có Bản thảo độc lập, bìa và số chữ trên Kệ.
+     `LibraryAdapter` (P-B10, B05-Q6): chỉ trường lõi trả, nên chưa có bìa và số chữ trên Kệ. Bản thảo độc lập ở
+     tab đầu của dải dưới Kệ (P-B59); chưa có Truyện lẫn bản thảo thì hiện màn kho trống.
      Nút Truyện mới tạo Truyện trống rồi mở trang Truyện; mở Truyện bằng liên kết tuyến. -->
 <script lang="ts">
   import { tick } from "svelte";
   import { newOpId } from "../../bridge/commands";
+  import type { ContextId } from "../../types/gen/ContextId";
+  import type { DocTarget } from "../../types/gen/DocTarget";
+  import type { LibDraftListRes } from "../../types/gen/LibDraftListRes";
   import type { OpId } from "../../types/gen/OpId";
   import type { StoryId } from "../../types/gen/StoryId";
   import type { ShelfReturn } from "./page-size";
@@ -13,6 +17,8 @@
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import LoadError from "./LoadError.svelte";
+  import DraftList from "./DraftList.svelte";
+  import NewDraftButton from "./NewDraftButton.svelte";
   import LibraryGroups from "../../shell/LibraryGroups.svelte";
   import type { FeatureView } from "../../shell/registry";
   import Button from "../../ui/basic/Button.svelte";
@@ -29,10 +35,19 @@
     returnTo: ShelfReturn | null;
     storyHref: (storyId: StoryId) => string;
     openStory: (storyId: StoryId) => void;
+    docHref: (target: DocTarget) => string;
+    // Tạo bản thảo độc lập rồi mở Studio; lỗi do vỏ hiện (phiếu P-B59).
+    newDraft: () => void;
+    creatingDraft: boolean;
+    readOnly: boolean;
     // Các nhóm khác của Thư viện, hiện thành dải tab dưới Kệ (phiếu P-B62); rỗng thì không có dải.
     groups: readonly FeatureView[];
     // Kệ đã dựng xong lần đầu và thao tác được (mốc `library_ready` của HP-01).
     onready?: () => void;
+    // Có nội dung mà chưa chọn nơi lưu: hiện dòng nhắc (phiếu P-B61).
+    needsBackup?: boolean;
+    onchoosebackup?: () => void;
+    onhidebackup?: () => void;
   }
 
   let {
@@ -42,13 +57,24 @@
     returnTo = $bindable(),
     storyHref,
     openStory,
+    docHref,
+    newDraft,
+    creatingDraft,
+    readOnly,
     groups,
     onready,
+    needsBackup = false,
+    onchoosebackup,
+    onhidebackup,
   }: Props = $props();
 
   let cards = $state<HTMLElement>();
 
   let shelf = $state<ShelfPage | null>(null);
+  // Lượt đầu của danh sách bản thảo; chỉ đọc một lần, sang trang của Kệ không đọc lại. Lỗi đọc bản thảo không
+  // che Kệ.
+  let drafts = $state.raw<LibDraftListRes | null>(null);
+  let draftsError = $state.raw<unknown>(null);
   // `op_id` của lượt tạo Truyện chưa có kết quả, gửi lại khi bấm lại (MHT-06); xong thì bỏ.
   let storyOp: OpId | null = null;
   let creating = $state(false);
@@ -61,6 +87,13 @@
   const pageCount = $derived(
     shelf ? Math.max(1, Math.ceil(shelf.total_stories / shelf.page_size)) : 1,
   );
+  const draftLocked = $derived(readOnly || shelf?.library_context_id === null);
+  // Đọc bản thảo lỗi thì chưa biết kho có trống không, nên không nói là trống.
+  const empty = $derived(
+    shelf?.total_stories === 0 &&
+      draftsError === null &&
+      (drafts?.total ?? 0) === 0,
+  );
   const sizeOptions = PAGE_SIZE_CHOICES.map((size) => ({
     value: String(size),
     label: t("library.shelf.page_size_option", { count: size }),
@@ -72,8 +105,12 @@
     let current = true;
     error = null;
     library.listShelf(query).then(
-      (result) => {
+      async (result) => {
+        // Chờ cả bản thảo rồi mới dựng: màn kho trống cần biết có bản thảo không, và trả vị trí cuộn cần đủ
+        // chiều cao trang.
+        const loaded = await readDrafts(result.library_context_id);
         if (!current) return;
+        ({ drafts, error: draftsError } = loaded);
         shelf = result;
         onready?.();
         void restore();
@@ -89,6 +126,18 @@
       current = false;
     };
   });
+
+  async function readDrafts(
+    context_id: ContextId | null,
+  ): Promise<{ drafts: LibDraftListRes | null; error: unknown }> {
+    if (drafts !== null || context_id === null) return { drafts, error: null };
+    try {
+      const home = { context_id, volume_id: null };
+      return { drafts: await library.listDrafts(home, 0), error: null };
+    } catch (received) {
+      return { drafts: null, error: received };
+    }
+  }
 
   // Chạy sau khi danh sách đúng trang đã dựng: trả focus về thẻ vừa mở, đặt thẻ về đúng khoảng cách
   // với đỉnh khung nhìn như lúc rời. Bố cục đổi làm chỗ đó nằm ngoài khung thì cuộn vừa đủ để thẻ hiện.
@@ -139,35 +188,70 @@
     {t("library.page.title")}
   </h1>
   {#if error === null && shelf !== null}
-    <div class="actions">
-      <Button
-        label={t("library.shelf.new_story")}
-        variant="primary"
-        busy={creating}
-        onclick={() => void createStory()}
-      />
-    </div>
+    {#if !empty}
+      <div class="actions">
+        <NewDraftButton
+          label={t("library.draft.new")}
+          busy={creatingDraft}
+          locked={draftLocked}
+          shortcut
+          onclick={newDraft}
+        />
+        {@render newStory("primary")}
+      </div>
+    {/if}
     {#if createError !== null}
       <ErrorState error={createError} />
     {/if}
+  {/if}
+
+  {#if needsBackup}
+    <div class="backup-notice" data-backup-notice>
+      <p>{t("library.backup.none")}</p>
+      <Button label={t("library.backup.choose")} onclick={onchoosebackup} />
+      <Button
+        label={t("library.backup.hide")}
+        onclick={() => {
+          onhidebackup?.();
+          title?.focus();
+        }}
+      />
+    </div>
   {/if}
 
   {#if error !== null}
     <LoadError {error} onretry={() => (attempt += 1)} focusFallback={title} />
   {:else if shelf === null}
     <LoadingState />
-  {:else if shelf.total_stories === 0}
-    <EmptyState
-      title={t("library.empty.title")}
-      description={t("library.empty.description")}
-    />
+  {:else if empty}
+    <div class="empty">
+      <EmptyState
+        title={t("library.empty.title")}
+        description={t("library.empty.description")}
+      >
+        {#snippet actions()}
+          <NewDraftButton
+            label={t("library.draft.new_first")}
+            variant="primary"
+            busy={creatingDraft}
+            locked={draftLocked}
+            onclick={newDraft}
+          />
+          {@render newStory("secondary")}
+        {/snippet}
+      </EmptyState>
+    </div>
   {:else}
     <section class="group" aria-labelledby="library-stories">
       <h2 id="library-stories">
         {t("library.shelf.stories", { count: shelf.total_stories })}
       </h2>
       {#if shelf.stories.length === 0}
-        <p class="muted">{t("library.shelf.stories_empty")}</p>
+        <p class="muted">
+          {shelf.total_stories === 0
+            ? t("library.shelf.no_stories")
+            : t("library.shelf.stories_empty")}
+        </p>
       {:else}
         <ul class="cards" bind:this={cards}>
           {#each shelf.stories as story (story.story_id)}
@@ -194,34 +278,70 @@
       {/if}
     </section>
 
-    <nav class="pager" aria-label={t("library.shelf.pagination")}>
-      <Dropdown
-        label={t("library.shelf.page_size")}
-        options={sizeOptions}
-        value={String(shelf.page_size)}
-        onchange={changePageSize}
-      />
-      <span class="pages">
-        <Button
-          label={t("library.shelf.previous")}
-          disabled={page <= 1}
-          onclick={() => (page -= 1)}
+    {#if shelf.total_stories > 0}
+      <nav class="pager" aria-label={t("library.shelf.pagination")}>
+        <Dropdown
+          label={t("library.shelf.page_size")}
+          options={sizeOptions}
+          value={String(shelf.page_size)}
+          onchange={changePageSize}
         />
-        <span aria-live="polite">
-          {t("library.shelf.page_of", { page, count: pageCount })}
+        <span class="pages">
+          <Button
+            label={t("library.shelf.previous")}
+            disabled={page <= 1}
+            onclick={() => (page -= 1)}
+          />
+          <span aria-live="polite">
+            {t("library.shelf.page_of", { page, count: pageCount })}
+          </span>
+          <Button
+            label={t("library.shelf.next")}
+            disabled={page >= pageCount}
+            onclick={() => (page += 1)}
+          />
         </span>
-        <Button
-          label={t("library.shelf.next")}
-          disabled={page >= pageCount}
-          onclick={() => (page += 1)}
-        />
-      </span>
-    </nav>
+      </nav>
+    {/if}
   {/if}
   {#if error === null && shelf !== null}
-    <LibraryGroups views={groups} />
+    {#if draftsError !== null}
+      <ErrorState error={draftsError} onretry={() => (attempt += 1)} />
+    {/if}
+    <LibraryGroups
+      views={groups}
+      drafts={drafts !== null && !empty
+        ? {
+            label: t("library.draft.count", { count: drafts.total }),
+            panel: draftPanel,
+          }
+        : undefined}
+    />
   {/if}
 </section>
+
+{#snippet newStory(variant: "primary" | "secondary")}
+  <Button
+    label={t("library.shelf.new_story")}
+    {variant}
+    busy={creating}
+    onclick={() => void createStory()}
+  />
+{/snippet}
+
+{#snippet draftPanel()}
+  {@const context_id = shelf?.library_context_id}
+  {#if drafts !== null && context_id}
+    <p class="muted about">{t("library.draft.about")}</p>
+    <DraftList
+      {library}
+      home={{ context_id, volume_id: null }}
+      first={drafts}
+      {docHref}
+      note={t("library.draft.outside_story")}
+    />
+  {/if}
+{/snippet}
 
 <style>
   .library {
@@ -244,11 +364,58 @@
     line-height: var(--line-height-heading);
   }
 
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  /* Màn kho trống theo Trang-thai §1: thẻ có viền, tiêu đề hai dòng chữ có chân 32 px. */
+  .empty {
+    display: grid;
+    align-content: center;
+    box-sizing: border-box;
+    min-block-size: calc(var(--space-8) * 4 + var(--space-3));
+    padding: 0 calc(var(--space-5) + var(--space-1));
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-panel);
+    background: var(--color-bg);
+  }
+
+  .empty :global(h2) {
+    font-family: var(--font-writing);
+    font-size: var(--space-6);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.2;
+    white-space: pre-line;
+  }
+
+  .about {
+    margin-block-end: var(--space-3);
+  }
+
   .muted {
     margin: 0;
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
     color: var(--color-text-muted);
+  }
+
+  .backup-notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-panel);
+    background: var(--color-paper);
+  }
+
+  .backup-notice p {
+    flex: 1;
+    margin: 0;
   }
 
   /* Lưới thẻ Kệ theo canvas A0 09/12 (`.sh-cards`): cột tối thiểu 156 px, khoảng cách 18 px; bộ token

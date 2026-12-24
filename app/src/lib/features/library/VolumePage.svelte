@@ -1,14 +1,23 @@
 <!-- P03 · Chi tiết Quyển (phiếu P-B03, 16 §3): tên Quyển, Truyện cha và danh sách Chương của Quyển.
+     Đổi tên Quyển và Chương tại chỗ (P-B57). Bản thảo đặt trong Quyển sau danh sách Chương (P-B59).
      Quyển không có trong Truyện thì adapter trả `notfound.object`, hiện bằng trạng thái lỗi. -->
 <script lang="ts">
   import { t } from "../../i18n/translate";
   import type { Chapter } from "../../types/gen/Chapter";
   import type { DocId } from "../../types/gen/DocId";
   import type { DocTarget } from "../../types/gen/DocTarget";
+  import type { OpId } from "../../types/gen/OpId";
   import type { StoryId } from "../../types/gen/StoryId";
   import type { VolumeId } from "../../types/gen/VolumeId";
+  import EditableTitle from "../../ui/basic/EditableTitle.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
-  import type { LibraryAdapter, StoryDetails } from "./library-adapter";
+  import type {
+    DraftHome,
+    LibraryAdapter,
+    StoryDetails,
+  } from "./library-adapter";
+  import DraftSection from "./DraftSection.svelte";
+  import NewDraftButton from "./NewDraftButton.svelte";
   import LoadError from "./LoadError.svelte";
   import ChapterList from "./ChapterList.svelte";
   import { chapterCountText } from "./counts";
@@ -19,14 +28,29 @@
     volumeId: VolumeId;
     storyHref: string;
     docHref: (target: DocTarget) => string;
+    // Tạo bản thảo trong Quyển rồi mở Studio; lỗi do vỏ hiện (phiếu P-B59).
+    newDraft: (home: DraftHome) => void;
+    creatingDraft: boolean;
+    // Kho chỉ đọc: không đổi tên, không tạo bản thảo được.
+    readOnly: boolean;
   }
 
-  let { library, storyId, volumeId, storyHref, docHref }: Props = $props();
+  let {
+    library,
+    storyId,
+    volumeId,
+    storyHref,
+    docHref,
+    newDraft,
+    creatingDraft,
+    readOnly,
+  }: Props = $props();
 
   interface Loaded {
     story: StoryDetails;
     title: string;
     chapters: Chapter[];
+    home: DraftHome;
   }
 
   let loaded = $state<Loaded | null>(null);
@@ -40,7 +64,8 @@
       library.listChapters(story_id, { kind: "volume", volume_id }),
     ]);
     const volume = story.volumes.find((item) => item.volume_id === volume_id);
-    return { story, title: volume?.title ?? "", chapters };
+    const home = { context_id: story.context_id, volume_id };
+    return { story, title: volume?.title ?? "", chapters, home };
   }
 
   $effect(() => {
@@ -61,6 +86,26 @@
       current = false;
     };
   });
+
+  async function renameVolume(shown: Loaded, opId: OpId, title: string) {
+    const renamed = await library.renameVolume(
+      opId,
+      shown.story.story.story_id,
+      volumeId,
+      title,
+    );
+    shown.title = renamed.title;
+  }
+
+  async function renameChapter(opId: OpId, chapter: Chapter, title: string) {
+    const renamed = await library.renameChapter(
+      opId,
+      storyId,
+      chapter.chapter_id,
+      title,
+    );
+    chapter.title = renamed.title;
+  }
 </script>
 
 <article class="volume">
@@ -77,6 +122,7 @@
   {:else if loaded === null}
     <LoadingState />
   {:else}
+    {@const shown = loaded}
     {@const contextId = loaded.story.context_id}
     <a class="back" href={storyHref}>
       {t("library.volume.back_to", {
@@ -84,8 +130,20 @@
       })}
     </a>
     <header>
-      <h1>{loaded.title}</h1>
+      <EditableTitle
+        size="page"
+        value={loaded.title}
+        untitled={t("library.story.volume_untitled")}
+        {readOnly}
+        onsave={(opId: OpId, title: string) => renameVolume(shown, opId, title)}
+      />
       <p class="muted">{chapterCountText(loaded.chapters.length)}</p>
+      <NewDraftButton
+        label={t("library.draft.new_here")}
+        busy={creatingDraft}
+        locked={readOnly}
+        onclick={() => newDraft(shown.home)}
+      />
     </header>
     <section aria-labelledby="volume-chapters">
       <h2 id="volume-chapters">{t("library.volume.chapters")}</h2>
@@ -94,8 +152,11 @@
         empty={t("library.volume.chapters_empty")}
         docHref={(docId: DocId) =>
           docHref({ context_id: contextId, doc_id: docId })}
+        {readOnly}
+        onrename={renameChapter}
       />
     </section>
+    <DraftSection {library} home={loaded.home} {docHref} />
   {/if}
 </article>
 
@@ -106,6 +167,13 @@
     gap: var(--space-5);
     font-family: var(--font-ui);
     color: var(--color-text);
+  }
+
+  header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
   }
 
   h1 {

@@ -4,9 +4,11 @@ use lilikan_core::{
     common::error::AppError,
     foundation::n2_library::{
         self, LibChapterCreateReq, LibChapterCreateRes, LibChapterListReq, LibChapterListRes,
-        LibChapterMoveReq, LibChapterMoveRes, LibShelfListReq, LibShelfListRes, LibStoryCreateReq,
-        LibStoryCreateRes, LibStoryGetReq, LibStoryGetRes, LibVolumeCreateReq, LibVolumeCreateRes,
-        LibVolumeDeleteReq, LibVolumeDeleteRes,
+        LibChapterMoveReq, LibChapterMoveRes, LibChapterUpdateReq, LibChapterUpdateRes,
+        LibDocPlaceGetReq, LibDocPlaceGetRes, LibDraftListReq, LibDraftListRes, LibShelfListReq,
+        LibShelfListRes, LibStoryCreateReq, LibStoryCreateRes, LibStoryGetReq, LibStoryGetRes,
+        LibStoryUpdateReq, LibStoryUpdateRes, LibVolumeCreateReq, LibVolumeCreateRes,
+        LibVolumeDeleteReq, LibVolumeDeleteRes, LibVolumeUpdateReq, LibVolumeUpdateRes,
     },
     modules::{m01_idea::IdeaVolumeLifecycle, m04_tl::TimelineVolumeLifecycle},
 };
@@ -81,6 +83,46 @@ pub(crate) fn lib_chapter_move(
     req: LibChapterMoveReq,
 ) -> Result<LibChapterMoveRes, AppError> {
     n2_library::lib_chapter_move(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn lib_story_update(
+    state: State<'_, AppState>,
+    req: LibStoryUpdateReq,
+) -> Result<LibStoryUpdateRes, AppError> {
+    n2_library::lib_story_update(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn lib_volume_update(
+    state: State<'_, AppState>,
+    req: LibVolumeUpdateReq,
+) -> Result<LibVolumeUpdateRes, AppError> {
+    n2_library::lib_volume_update(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn lib_chapter_update(
+    state: State<'_, AppState>,
+    req: LibChapterUpdateReq,
+) -> Result<LibChapterUpdateRes, AppError> {
+    n2_library::lib_chapter_update(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn lib_doc_place_get(
+    state: State<'_, AppState>,
+    req: LibDocPlaceGetReq,
+) -> Result<LibDocPlaceGetRes, AppError> {
+    n2_library::lib_doc_place_get(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn lib_draft_list(
+    state: State<'_, AppState>,
+    req: LibDraftListReq,
+) -> Result<LibDraftListRes, AppError> {
+    n2_library::lib_draft_list(&state.session()?.vault, req)
 }
 
 #[cfg(test)]
@@ -283,4 +325,41 @@ mod tests {
         }
         app.state::<AppState>().close_vault();
     }
+}
+
+use lilikan_core::{
+    foundation::n2_library::{
+        LibProgressConfirmReq, LibProgressConfirmRes, LibProgressGetReq, LibProgressGetRes,
+        LibProgressRevokeReq, LibProgressRevokeRes,
+    },
+    modules::m09_pub,
+};
+
+#[tauri::command]
+pub(crate) fn lib_progress_get(
+    state: State<'_, AppState>,
+    req: LibProgressGetReq,
+) -> Result<LibProgressGetRes, AppError> {
+    n2_library::lib_progress_get(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn lib_progress_confirm(
+    state: State<'_, AppState>,
+    req: LibProgressConfirmReq,
+) -> Result<LibProgressConfirmRes, AppError> {
+    let session = state.session()?;
+    let now = utc_now_ms()?;
+    match req.stage_code.as_str() {
+        "ready" | "published" => m09_pub::confirm_untargeted(&session.vault, req, now),
+        _ => n2_library::lib_progress_confirm(&session.vault, req, now),
+    }
+}
+
+#[tauri::command]
+pub(crate) fn lib_progress_revoke(
+    state: State<'_, AppState>,
+    req: LibProgressRevokeReq,
+) -> Result<LibProgressRevokeRes, AppError> {
+    m09_pub::lib_progress_revoke(&state.session()?.vault, req, utc_now_ms()?)
 }

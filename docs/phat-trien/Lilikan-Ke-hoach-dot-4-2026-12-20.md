@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-20 22:15 (UTC+07:00)
 - **Ảnh hưởng đến** [15 §4](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) hàng 8A, 8B, 8C, 9 (chia thành phiếu); [docs/phieu](../phieu/README.md) (P-M40 viết cùng tài liệu này, các phiếu còn lại viết khi hết chặn); [Trạng thái điều phối](Lilikan-Trang-thai-dieu-phoi.md) (đợt 4 gồm 8A–8C và 9); DDL `m03_rel`, `m05_cal`, `m06_prop`, `m07_moc` (các điểm chờ chủ dự án chọn ở §2).
-- **Bản sửa của** Không có. Viết 20/12 theo lệnh chủ dự án 21:49 («xem kế hoạch đợt 4 và chuẩn bị phiếu; viết được phiếu nào thì viết, còn không thì chỉ chia phiếu tạm»). Sửa 21/12 theo báo cáo định kì 03:30–07:30 (chủ dự án đồng ý 07:48): thêm 8A-9, 9-8; ghi rõ 8A-4, 8B-1, 8B-2, 8C-4, 8C-5, 9-3. Sửa 21/12 theo báo cáo định kì 08:30: chỉ mục duy nhất của 8A-4, `rel_skill_learned`, loại mẫu ở 8A-2, dời cảnh bắt đầu ở 8C-4. Sửa 21/12 theo lệnh chủ dự án 16:37: viết P-M46 (8B-1), P-M47 (9-2), P-D07 (4-D).
+- **Bản sửa của** Không có. Viết 20/12 theo lệnh chủ dự án 21:49 («xem kế hoạch đợt 4 và chuẩn bị phiếu; viết được phiếu nào thì viết, còn không thì chỉ chia phiếu tạm»). Sửa 21/12 theo báo cáo định kì 03:30–07:30 (chủ dự án đồng ý 07:48): thêm 8A-9, 9-8; ghi rõ 8A-4, 8B-1, 8B-2, 8C-4, 8C-5, 9-3. Sửa 21/12 theo báo cáo định kì 08:30: chỉ mục duy nhất của 8A-4, `rel_skill_learned`, loại mẫu ở 8A-2, dời cảnh bắt đầu ở 8C-4. Sửa 21/12 theo lệnh chủ dự án 16:37: viết P-M46 (8B-1), P-M47 (9-2), P-D07 (4-D). Sửa 23/12 (TL, chủ dự án đồng ý 09:24): viết P-M52 đến P-M60 và P-A60; phần còn lại của 8A-3 (cây gia đình, xưng hô) chờ P-M60, phần báo dời mốc của 9-3 và 8C-4 chờ P-A60.
 
 Đợt 4 làm lõi bốn mô-đun: **M3 Quan hệ và thế giới** (8A), **M5 Lịch và thời gian thế giới** (8B), **M6 Mệnh đề** (8C) và **M7 Dữ kiện theo mốc** (9). Theo 15 §4: 8A, 8C bắt đầu khi hợp đồng đọc Wiki đã chốt (P-M19 đã gộp); 8B khi hợp đồng đọc Timeline đã chốt ([P-M22](../phieu/P-M22-hop-dong-doc-timeline-v1-that.md), sẵn sàng); 9 cần cả hai và mốc thế giới của 8B nếu có. Mỗi mô-đun theo cùng chuỗi đã dùng ở đợt 3: lõi → codec gói → lệnh Tauri → giao diện (thiết kế đã có: P-T15 Mệnh đề, P-T17 Timeline và thời gian, A16, A17, A18, A5).
 
@@ -10,13 +10,25 @@
 
 | Phiếu | Nội dung | Trạng thái |
 |---|---|---|
-| [P-M40](../phieu/P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md) | 8C-1 · M6: tạo mệnh đề, đáp án có phiên bản, người tham gia, danh sách, Lưu trữ (MD-01, MD-03) | sẵn sàng |
+| [P-M40](../phieu/P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md) | 8C-1 · M6: tạo mệnh đề, đáp án có phiên bản, người tham gia, danh sách, Lưu trữ (MD-01, MD-03) | đã gộp 21/12 #530 |
 | [P-M41](../phieu/P-M41-menh-de-luot.md) | 8C-2 · M6: lượt, loại lượt, người trong lượt, ngụ ý; migration `m06_prop/0002` (Q1) | sẵn sàng (22/12, TL) |
 | [P-M42](../phieu/P-M42-quan-he-truc-tiep.md) | 8A-1 · M3: quan hệ trực tiếp, nửa cạnh (mỗi thái độ một loại), khoảng tồn tại, tối đa theo `max_side`, gieo loại mẫu; migration `m03_rel/0003` thêm `max_side`, đổi `calendar` thành `world` (Q2) | đã gộp 22/12 #535 |
-| [P-M43](../phieu/P-M43-ddl-du-kien-theo-moc-bo-sung.md) | 9-1 · M7: migration `m07_moc/0002` (cột biên thiếu, CHECK chế độ ↔ cột, `line_id`) (Q3, Q4) | sẵn sàng |
-| [P-M46](../phieu/P-M46-lich-hu-cau-co-ban.md) | 8B-1 · M5: lịch từ bốn mẫu A16, chỉnh con số Cơ bản, quy đổi vị trí ↔ phút thế giới bằng số nguyên chính xác, dòng `main`; migration `m05_cal/0002`; phiếu đầu nhóm N5 phần Lịch | chờ chốt dòng MHT của N5 và `[m05.cal] template_code` |
+| [P-M43](../phieu/P-M43-ddl-du-kien-theo-moc-bo-sung.md) | 9-1 · M7: migration `m07_moc/0002` (cột biên thiếu, CHECK chế độ ↔ cột, `line_id`) (Q3, Q4) | đã gộp 21/12 #498 |
+| [P-M46](../phieu/P-M46-lich-hu-cau-co-ban.md) | 8B-1 · M5: lịch từ bốn mẫu A16, chỉnh con số Cơ bản, quy đổi vị trí ↔ phút thế giới bằng số nguyên chính xác, dòng `main`; migration `m05_cal/0002`; phiếu đầu nhóm N5 phần Lịch | sẵn sàng (23/12) |
 | [P-M47](../phieu/P-M47-trang-thai-theo-moc.md) | 9-2 · M7: ghi và tra trạng thái theo Chương, cảnh (Có giá trị, Chưa xác định, Cần đối chiếu, ô trống); biên theo neo để phiếu sau | đã gộp 22/12 #552 |
-| [P-D07](../phieu/P-D07-du-lieu-mau-dot-4.md) | 4-D · dữ liệu mẫu đợt 4 (Quan hệ, Lịch, Mệnh đề, Dữ kiện) | chờ P-M41, P-M42, P-M43, P-M46 |
+| [P-M52](../phieu/P-M52-go-quan-he-va-loai-quan-he.md) | 8A-2 · M3: gỡ quan hệ, xóa hoặc chuyển loại, xem trước, khôi phục | sẵn sàng |
+| [P-M53](../phieu/P-M53-cay-noi-chon.md) | 8A-3, phần nơi chốn · M3: cây nằm trong, ai ở đâu | sẵn sàng |
+| [P-M54](../phieu/P-M54-thang-cap-bac.md) | 8A-4, phần thang bậc · M3: hệ, bậc lớn, bậc theo mốc | sẵn sàng |
+| [P-M55](../phieu/P-M55-cay-ky-nang.md) | 8A-4, phần cây kỹ năng · M3: cây, điều kiện học, đã học và đã mất theo mốc | chờ P-M54 |
+| [P-M56](../phieu/P-M56-hop-dong-doc-rel-v1.md) | 8A-5 · hợp đồng `rel.v1` (TL đã viết) và bên cung cấp thật | sẵn sàng |
+| [P-M57](../phieu/P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md) | 8A-9 mở rộng · M2, M3, M7: gộp hồ sơ chuyển quan hệ và dữ kiện, hoàn tác | sẵn sàng |
+| [P-M58](../phieu/P-M58-lich-su-thay-doi-du-kien.md) | 9-3, phần lịch sử · M7: chuỗi bản ghi theo thứ tự kể | sẵn sàng |
+| [P-M59](../phieu/P-M59-hop-dong-doc-moc-v1.md) | 9-8 · hợp đồng `moc.v1` (TL đã viết) và bên cung cấp thật | chờ P-M58 |
+| [P-M63](../phieu/P-M63-giu-ban-ghi-da-go.md) | 9-9 · M7: bản ghi đã gỡ vẫn ở Lịch sử, lấy lại được (thêm 24/12) | chờ P-M58 |
+| [P-M60](../phieu/P-M60-gioi-tinh-cua-nhan-vat.md) | Trường Giới tính để trống được, đầu vào của xưng hô (8A-3) | sẵn sàng |
+| [P-A60](../phieu/P-A60-luu-tru-chuong-va-bao-mo-dun.md) | N2: Lưu trữ, khôi phục Chương và Quyển, báo mô-đun; đầu vào của 9-3 (phần dời mốc) và 8C-4 | đã gộp 23/12 #684 |
+| [P-D07](../phieu/P-D07-du-lieu-mau-dot-4.md) | 4-D · dữ liệu mẫu đợt 4 (Quan hệ, Lịch, Mệnh đề, Dữ kiện) | chờ P-M41, P-M46 |
+| [P-D08](../phieu/P-D08-du-lieu-mau-the-gioi-dot-4.md) | 4-D · dữ liệu mẫu nơi chốn, cấp bậc, kỹ năng, giới tính (thêm 24/12) | chờ P-D07, P-M53, P-M54, P-M55, P-M60 |
 
 Các phiếu còn lại chưa viết vì cần phiếu trước gộp hoặc TL cần đọc thêm thiết kế (8B-1). Mã phiếu cấp khi viết; mục dưới dùng nhãn tạm.
 
@@ -61,8 +73,8 @@ Các phiếu còn lại chưa viết vì cần phiếu trước gộp hoặc TL 
 | 8A-5 | Hợp đồng đọc Quan hệ cho M7 và tab Quan hệ của hồ sơ (chưa có hợp đồng; TL viết `rel.v1` khi viết phiếu) | S | 8A-1 |
 | 8A-6 | Codec gói `m03_rel` | M | 8A-1, P-A46 |
 | 8A-7 | Lệnh Tauri Quan hệ | M | 8A-6, P-B24 |
-| 8A-8 | Giao diện tab Quan hệ, sơ đồ (A18) | M | dữ liệu mẫu đợt 4 |
-| 8A-9 | Gộp hồ sơ (WIKI-15) gọi M3 chuyển quan hệ trong cùng giao dịch, ghi vào `wiki_merges.moved_links` để hoàn tác; quan hệ thành tự trỏ hoặc trùng thì Lưu trữ và liệt kê trong hộp gộp; vượt tối đa thì vào Cần đối chiếu. Ca: gộp Lão Lục vào Hạnh khi có «Lão Lục sư phụ của Hạnh»: quan hệ được Lưu trữ, hoàn tác gộp thì trả lại (09 M3 §3, 15 §4 hàng 8A) | S | 8A-1 |
+| 8A-8 | Giao diện tab Quan hệ, sơ đồ (A18) | M | dữ liệu mẫu đợt 4 (P-D07, P-D08) |
+| 8A-9 | Gộp hồ sơ (WIKI-15) gọi M3 chuyển quan hệ trong cùng giao dịch, ghi vào `wiki_merges.moved_links` để hoàn tác; quan hệ thành tự trỏ hoặc trùng thì Lưu trữ và liệt kê trong hộp gộp; vượt tối đa thì vào Cần đối chiếu (P-M57 chỉ trả `needs_review`; đưa vào Cần đối chiếu chờ điểm nối chung của N2, chưa có phiếu). Ca: gộp Lão Lục vào Hạnh khi có «Lão Lục sư phụ của Hạnh»: quan hệ được Lưu trữ, hoàn tác gộp thì trả lại (09 M3 §3, 15 §4 hàng 8A) | S | 8A-1 |
 
 ### 8B · M5 Lịch và thời gian thế giới (bước 1: một dòng thế giới)
 
@@ -89,8 +101,9 @@ Bước 2 của M5 (nhiều lịch, sự kiện lặp, thời gian đặc biệt
 | 9-4 | Mốc thế giới theo sự kiện (mode `world`, `event`) | M | 9-2, 8B-3 |
 | 9-5 | Quan hệ có hiệu lực theo mốc (Sở hữu, Đang giữ) | M | 9-2, 8A-5 |
 | 9-6 | Codec gói `m07_moc` | M | 9-2, P-A46 |
-| 9-7 | Lệnh Tauri và giao diện Wiki × Timeline (A5) | M | 9-6, P-B24 |
+| 9-7 | Lệnh Tauri và giao diện Wiki × Timeline (A5) | M | 9-6, 9-9, P-B24 |
 | 9-8 | Hợp đồng đọc `moc.v1` cho Tìm kiếm (TK-07, P-T07) và A5, khuôn P-M19 | S | 9-2 |
+| 9-9 | Gỡ bản ghi theo mốc là đánh dấu, giữ ở Lịch sử và lấy lại được (A1.2 #107, thêm 24/12) | S | 9-3 |
 
 Bước 2 của M7 (bản chất, vỏ bọc, ai biết, ai tin sai, mức tiết lộ, mốc thử và mốc chốt: TM-01, TM-02, TL-08) để đợt sau.
 

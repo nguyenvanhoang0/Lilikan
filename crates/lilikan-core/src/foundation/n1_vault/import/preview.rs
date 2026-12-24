@@ -79,7 +79,13 @@ pub(super) fn compare(
             }
         }
         let child_groups = child_groups.finish();
-        if !modules.is_empty() {
+        let mut copy_restrictions = Vec::new();
+        if !modules.is_empty()
+            || package
+                .records
+                .iter()
+                .any(|row| row["kind"] == "archive_op_item" && row["item_role"] == "child")
+        {
             package.records.retain(|record| !record.is_null());
             let source = ImportRows {
                 core: &package.records,
@@ -96,6 +102,7 @@ pub(super) fn compare(
                 restore,
                 &|id, _| id,
             )?;
+            copy_restrictions = plan.copy_restrictions(db, source)?;
             plan.compare_modules(db, source, restore, |_, _| false)?;
             let groups = plan.compare_child_groups(db, &mut probe, source, restore, |_| None)?;
             for item in &mut matches {
@@ -117,6 +124,7 @@ pub(super) fn compare(
             }
         }
         Ok(ImportPreview {
+            copy_restrictions,
             conflicts,
             scope: package.manifest.scope,
             snapshot_commit_seq: package.manifest.snapshot_commit_seq,
