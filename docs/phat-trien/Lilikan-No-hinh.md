@@ -10,15 +10,15 @@ Lô duyệt đầu tiên là [P-T22](../phieu/P-T22-duyet-no-hinh-lo-1.md) (22/1
 
 | Phiếu | PR | Phiên bản canvas của bản sao | Chỗ chưa đối chiếu | Kết quả duyệt lô |
 |---|---|---|---|---|
-| P-B20 | #116 | A0 `1796777652-0773` | Lưới thẻ Kệ; bìa Quyển tên dài; hàng nút Chương kiểu Cột (lệch canvas, không chặn); kiểu Lưới | chưa duyệt |
-| P-B23 | #128 | A19 `1796799738-66d6` | Khung cửa sổ ở màn chưa vào vỏ và trong vỏ; đỏ đất và nét 80% (`--frame-close` còn ghi cứng ở `TitleBar.svelte`; đưa vào token cùng [P-B40](../phieu/P-B40-mau-thanh-theo-chu-de.md)) | Đạt, chờ xem Windows (23/12, canvas `1797993055-4eac`). Nút 46 × 36 px và nền trỏ cả ô là canvas đổi sau (#94, 21/12), không tính nợ |
+| P-B20 | #116 | A0 `1796777652-0773` | Lưới thẻ Kệ; bìa Quyển tên dài; hàng nút Chương kiểu Cột (lệch canvas, không chặn); kiểu Lưới | Lệch 6 chỗ (24/12, canvas `1798042426-8033`): dòng 11–16 |
+| P-B23 | #128 | A19 `1796799738-66d6` | Khung cửa sổ ở màn chưa vào vỏ và trong vỏ; đỏ đất và nét 80% (`--frame-close` còn ghi cứng ở `TitleBar.svelte`; đưa vào token cùng [P-B40](../phieu/P-B40-mau-thanh-theo-chu-de.md)) | Lệch 1 chỗ (24/12, canvas `1798042426-8033`): dòng 17; phần còn lại đạt, chờ xem Windows. Nút 46 × 36 px và nền trỏ cả ô là canvas đổi sau (#94, 21/12), không tính nợ |
 | P-B31 | #140 | Không dùng canvas (phông theo He-thiet-ke mục Chữ) | Dấu chồng ấ ầ ắ ằ ế ề ố ồ NFC và NFD trong vùng viết trên WebView2 thật, chưa có ảnh (ca 6, chờ người kiểm); chưa đối chiếu với canvas | chưa duyệt |
 | P-B21 | #166 | A19 `1796799738-66d6` | Năm màn A19 (2a–2d, 3a) Sáng/Tối; màu và khoảng cách trên WebView2; dải 2b, 2d bỏ lề âm; cửa sổ cao 240 px | Lệch 7 chỗ (23/12, canvas `1797993055-4eac`): dòng 1–7 bảng dưới; chờ xem Windows |
 | P-B22 | #167 | A19 `1796799738-66d6` | Màn Chưa mở kho 4a, 4b, 4c; liên kết mở thư mục cha, nút chính đổi theo bản làm việc; cỡ chữ 15/14 px (bản sao 16/13 px) | Lệch 3 chỗ (23/12, canvas `1797993055-4eac`): dòng 8–10 bảng dưới; chờ xem Windows |
 | P-B36 | #191 | A19 `1796984890-b3ff` | 4c hai nhánh: nút Mở kho khác…, vùng lỗi lấp đầy cửa sổ, token giữ theo P-B22 | Lệch 1 chỗ (23/12, canvas `1797993055-4eac`): dòng 9 bảng dưới, chung với P-B22; chờ xem Windows |
-| P-B38 | #267 | A0 `1797323672-45cb` | Màu ngón ở năm chủ đề, trạng thái rê/kéo và thanh 8 px khi bật Tương phản trên WebView2 Windows 10/11 | chưa duyệt |
+| P-B38 | #267 | A0 `1797323672-45cb` | Màu ngón ở năm chủ đề, trạng thái rê/kéo và thanh 8 px khi bật Tương phản trên WebView2 Windows 10/11 | Đạt, chờ xem Windows (24/12, canvas `1798042426-8033`) |
 | P-B39 | #268 | A8 N12 `1797323672-45cb` | Catalog Picker chọn một/nhiều, rỗng và cửa sổ hẹp; đối chiếu màu, chữ và khoảng cách trên Windows/WebView2 | chưa duyệt |
-| P-B40 | #355 | A0/A19 `1797472615-e7f8`, bảng màu `1797408574-7b73` | Màu thanh, dải tiêu đề, logo và Tương phản cao của năm chủ đề trên Windows/WebView2; chữ thanh Ngà áp màu TL đã chỉnh | chưa duyệt |
+| P-B40 | #355 | A0/A19 `1797472615-e7f8`, bảng màu `1797408574-7b73` | Màu thanh, dải tiêu đề, logo và Tương phản cao của năm chủ đề trên Windows/WebView2; chữ thanh Ngà áp màu TL đã chỉnh | chưa duyệt; chờ P-B92 gộp (TL 23/12) |
 | P-B25 | #376 | T1 `1797521026-cef4` | Vùng viết và dấu phân cảnh sau dán trên WebView2. Bản sao dùng lề dọc 14 px cho dấu phân cảnh, editor hiện dùng `--space-6`. | chưa duyệt |
 | P-B27 | #381 | B5 `1797521026-cef4` (B5 đồng bộ `1797408574-7b73`) | Cơ bản, Nâng cao và dải mật độ, rỗng, lỗi đích, cửa sổ 360 px. Đối chiếu màu, khoảng cách và bố cục trên Windows/WebView2 theo B5 | chưa duyệt |
 | P-B26 | #378 | B4 `1797323672-45cb` | Cài đặt › Dữ liệu, thẻ sao lưu và việc nền, các bước phục hồi Toàn Thư viện, 4c khi có bản làm việc. Kiểm hình và hộp chọn đường dẫn tiếng Việt trên Windows/WebView2 | chưa duyệt |
@@ -35,7 +35,7 @@ Lô duyệt đầu tiên là [P-T22](../phieu/P-T22-duyet-no-hinh-lo-1.md) (22/1
 
 ## Chỗ lệch cần sửa
 
-Kết quả duyệt lô ([P-T22](../phieu/P-T22-duyet-no-hinh-lo-1.md)): app khác canvas mà phiếu gốc chưa chốt lý do. TL gom thành phiếu sửa hình. Số đo ở chủ đề Sáng, trừ khi ghi khác. Chỗ đã chốt ở phiếu gốc (thang chữ 15/14 px, bo và đệm theo token, nền và màu của Button chung, bỏ giờ lưu) không ghi lại ở đây. Cột «Kết quả» ghi phiếu đã nhận dòng đó; để trống là chưa có phiếu.
+Kết quả duyệt lô ([P-T22](../phieu/P-T22-duyet-no-hinh-lo-1.md)): app khác canvas mà phiếu gốc chưa chốt lý do. TL gom thành phiếu sửa hình. Số đo ở chủ đề Sáng, trừ khi ghi khác. Chỗ đã chốt ở phiếu gốc (thang chữ 15/14 px, bo và đệm theo token, nền và màu của Button chung, bỏ giờ lưu) không ghi lại ở đây; ở P-B20 là bìa mặc định, chữ và thanh tiến độ trên thẻ Kệ, bo góc và cỡ chữ trên bìa. Cột «Kết quả» ghi phiếu đã nhận dòng đó; để trống là chưa có phiếu.
 
 | # | Phiếu | Màn và trạng thái | Canvas | App | Mức | Kết quả |
 |---|---|---|---|---|---|---|
@@ -49,3 +49,10 @@ Kết quả duyệt lô ([P-T22](../phieu/P-T22-duyet-no-hinh-lo-1.md)): app kh�
 | 8 | P-B22 | 4a · chữ L trong dấu 40 px | `#F3EFE3`, đậm 500 | Màu chữ thanh điều hướng, mờ 82 %, 400 | Nhẹ | |
 | 9 | P-B22, P-B36 | 4a, 4b, 4c · chữ thân | Như dòng 6 | Như dòng 6 | Nhẹ | |
 | 10 | P-B22 | 4a «Mở lại», 4b «Mở thư mục kho» | Đậm 600 | 400 | Nhẹ | |
+| 11 | P-B20 | Trang Truyện, kiểu Cột · hàng «Mở trang Quyển ›» và «+ Chương cuối Quyển N» | Ngay dưới tên Quyển, trên danh sách Chương; hai nút cùng 12,5 px đậm 600, không gạch chân, cách nhau 18 px | Dưới Chương cuối, sát đường kẻ (cách 0 px); liên kết 16 px chữ 400 gạch chân, ghi tên Quyển («Mở trang Mùa nước nổi ›»), nút 12 px đậm 600, cách nhau 16 px | Rõ |  |
+| 12 | P-B20 | Kiểu Cột và Lưới · cỡ chữ | Cột: tên Quyển 15 px đậm 600, số Chương 12 px. Lưới: tên dưới bìa 13,5 px đậm 600 | Cả ba 16 px (tên ở Cột đậm 500) vì trang không đặt cỡ chữ thân, trong khi `--font-size-body` là 14 px. Ở 1.440 px, Lưới cắt «Quyển 1 · Mùa nước nổi» thành «Quyển 1 · Mùa nước …» | Rõ |  |
+| 13 | P-B20 | Kiểu Cột · đầu Quyển khi mở, gập, rê | Mũi tên ▾ khi mở, ▸ khi gập; rê thì nền `#E9EEE9` | Không có mũi tên; rê chỉ hiện bút sửa tên, nền không đổi; nhìn không biết là gập được | Rõ |  |
+| 14 | P-B20 | Kiểu Cột và Lưới · bìa Quyển, thường và rê | Bóng `rgba(15,25,20,.18)`: Cột `0 3px 8px`, Lưới `0 8px 20px`; rê sáng thêm 6 %, bóng `0 6px 14px rgba(15,25,20,.26)` | Không bóng, rê không đổi | Nhẹ |  |
+| 15 | P-B20 | Kệ · thẻ Truyện khi rê | Viền `#77857D`, bóng `0 8px 20px rgba(15,25,20,.10)` | Viền màu nhấn `#325F4B`, không bóng | Nhẹ |  |
+| 16 | P-B20 | Bộ chọn Cột / Lưới · viền | Màu viền điều khiển `#77857D` | Màu đường kẻ `rgba(32,48,42,.16)` | Nhẹ |  |
+| 17 | P-B23 | Mọi trang dài hơn cửa sổ · thanh cuộn dọc | Thanh cuộn bắt đầu dưới dải khung; nút Đóng chạm góc trên phải | Cả cửa sổ cuộn: rãnh 8 px chạy cạnh dải khung, lộ dải nền sáng và đẩy nút Đóng vào 8 px (mép phải ở 1.432 trên 1.440 px) | Rõ |  |
