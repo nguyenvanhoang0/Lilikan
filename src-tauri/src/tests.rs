@@ -50,6 +50,7 @@ mod package_jobs;
 mod search;
 mod timeline;
 mod wiki;
+mod wiki_defaults;
 pub(crate) use package_jobs::finish;
 
 #[cfg(windows)]

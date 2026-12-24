@@ -18,7 +18,11 @@ use serde_json::json;
 use tauri::State;
 use uuid::Uuid;
 
-use crate::{jobs::JobSubmission, state::AppState, vault::package_scope::VaultPackageScope};
+use crate::{
+    jobs::JobSubmission,
+    state::AppState,
+    vault::{fill_wiki_defaults, package_scope::VaultPackageScope},
+};
 
 #[derive(Deserialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
@@ -309,6 +313,8 @@ pub(crate) fn vault_import(
                 import::stage_import_package_with_cancel(&vault, &source, job_id, &codecs, cancel)?;
             let result =
                 import::vault_import_with_cancel(&vault, staged, &codecs, &request, cancel)?;
+            // Bù trước khi việc báo xong, để Truyện nhập từ bản cũ đủ mặc định ngay.
+            fill_wiki_defaults(&vault);
             let mut status = result.status;
             if let Some(diagnostic) = result.diagnostic {
                 let receipt = status.receipt.get_or_insert_with(|| json!({}));

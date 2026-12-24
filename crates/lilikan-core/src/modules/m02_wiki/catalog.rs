@@ -2,7 +2,7 @@
 
 use std::{collections::BTreeMap, sync::OnceLock};
 
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, Transaction, params};
 use serde::Deserialize;
 use uuid::Uuid;
 
@@ -127,26 +127,105 @@ pub fn initialize_scope(vault: &Vault, scope_id: Uuid, now: UtcMs) -> Result<(),
     let defaults = defaults()?;
     vault.write(DbFile::Workspace, |tx| {
         require_scope(tx, scope_id)?;
-        for (_, definition) in DEFAULT_DEFINITIONS {
-            insert_definition(tx, scope_id, definition, true, now)?;
-        }
-        // P-B91 chỉ bù lựa chọn cho trường mặc định còn đúng kiểu.
-        for (sort,(name,code)) in (0_i64..).zip(["Nam","Nữ","Khác"].into_iter().zip(&defaults.gender_codes)){
-            tx.execute("INSERT INTO wiki_attribute_options(option_id,scope_id,attribute_code,name,sort,builtin,builtin_code)
-              SELECT ?1,scope_id,attribute_code,?3,?4,1,?5 FROM wiki_attribute_defs
-              WHERE scope_id=?2 AND attribute_code='gender' AND builtin=1 AND value_kind='option'
-              ON CONFLICT(scope_id,attribute_code,builtin_code) WHERE builtin_code IS NOT NULL DO NOTHING",
-              params![Uuid::new_v4().as_bytes(),scope_id.as_bytes(),name,sort,code])?;
-        }
-        let mut stmt = tx.prepare(
-            "INSERT INTO wiki_section_catalog (scope_id, section_code, name, applies_to, feature_key, builtin, sort)
-             VALUES (?1, ?2, ?3, ?4, ?5, 1, ?6) ON CONFLICT (scope_id, section_code) DO NOTHING",
-        )?;
-        for (sort, section) in (0_i64..).zip(&defaults.sections) {
-            stmt.execute(params![scope_id.as_bytes(), section.code, section.name, section.applies_to_json, section.feature, sort])?;
-        }
-        Ok(())
+        insert_defaults(tx, scope_id, defaults, now)
     })
+}
+
+/// Bù mặc định cho mọi phạm vi Thư viện và Truyện còn thiếu, kể cả Truyện đang Lưu trữ, trong một
+/// giao dịch. Trả số phạm vi đã bù. Kho đã đủ thì chỉ đọc, không mở lượt ghi; kho chỉ đọc trả 0
+/// trước khi đọc, vì kho cũ mở chỉ đọc có thể chưa có bảng định nghĩa trường.
+pub fn initialize_missing_scopes(vault: &Vault, now: UtcMs) -> Result<usize, AppError> {
+    if vault.is_read_only() {
+        return Ok(0);
+    }
+    let defaults = defaults()?;
+    let scopes = vault.read(DbFile::Workspace, |conn| missing_scopes(conn, defaults))?;
+    if scopes.is_empty() {
+        return Ok(0);
+    }
+    vault.write(DbFile::Workspace, |tx| {
+        for scope_id in &scopes {
+            insert_defaults(tx, *scope_id, defaults, now)?;
+        }
+        Ok(scopes.len())
+    })
+}
+
+/// Phạm vi thiếu ít nhất một mã mặc định. Chỉ so mã, nên trường tác giả tạo trùng mã và trường
+/// có sẵn đã đổi tên, đổi kiểu hoặc ẩn không tính là thiếu. Lựa chọn Giới tính chỉ xét khi trường
+/// còn là mặc định và còn kiểu lựa chọn. Bỏ qua Truyện đã xóa vĩnh viễn.
+fn missing_scopes(conn: &Connection, defaults: &Defaults) -> Result<Vec<Uuid>, AppError> {
+    let definition_codes: Vec<_> = DEFAULT_DEFINITIONS
+        .iter()
+        .map(|(_, definition)| definition.code)
+        .collect();
+    let section_codes: Vec<_> = defaults
+        .sections
+        .iter()
+        .map(|section| section.code.as_str())
+        .collect();
+    let mut stmt = conn.prepare(
+        "SELECT s.scope_id FROM scopes AS s JOIN objects AS o ON o.object_id = s.scope_id
+         WHERE o.lifecycle <> 'purged_stub'
+           AND (EXISTS (SELECT 1 FROM json_each(?1) AS code WHERE NOT EXISTS (
+                  SELECT 1 FROM wiki_attribute_defs AS d
+                  WHERE d.scope_id = s.scope_id AND d.attribute_code = code.value))
+             OR EXISTS (SELECT 1 FROM json_each(?2) AS code WHERE NOT EXISTS (
+                  SELECT 1 FROM wiki_section_catalog AS c
+                  WHERE c.scope_id = s.scope_id AND c.section_code = code.value))
+             OR EXISTS (SELECT 1 FROM wiki_attribute_defs AS d JOIN json_each(?3) AS code
+                  WHERE d.scope_id = s.scope_id AND d.attribute_code = 'gender'
+                    AND d.builtin = 1 AND d.value_kind = 'option' AND NOT EXISTS (
+                      SELECT 1 FROM wiki_attribute_options AS op
+                      WHERE op.scope_id = d.scope_id AND op.attribute_code = d.attribute_code
+                        AND op.builtin_code = code.value)))",
+    )?;
+    let rows = stmt.query_map(
+        params![
+            serde_json::json!(definition_codes).to_string(),
+            serde_json::json!(section_codes).to_string(),
+            serde_json::json!(defaults.gender_codes).to_string()
+        ],
+        |row| row.get(0).map(Uuid::from_bytes),
+    )?;
+    Ok(rows.collect::<Result<_, _>>()?)
+}
+
+fn insert_defaults(
+    tx: &Transaction<'_>,
+    scope_id: Uuid,
+    defaults: &Defaults,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    for (_, definition) in DEFAULT_DEFINITIONS {
+        insert_definition(tx, scope_id, definition, true, now)?;
+    }
+    // Chỉ bù lựa chọn cho trường mặc định còn đúng kiểu.
+    let names = ["Nam", "Nữ", "Khác"];
+    for (sort, (name, code)) in (0_i64..).zip(names.into_iter().zip(&defaults.gender_codes)) {
+        tx.execute(
+            "INSERT INTO wiki_attribute_options (option_id, scope_id, attribute_code, name, sort, builtin, builtin_code)
+             SELECT ?1, scope_id, attribute_code, ?3, ?4, 1, ?5 FROM wiki_attribute_defs
+             WHERE scope_id = ?2 AND attribute_code = 'gender' AND builtin = 1 AND value_kind = 'option'
+             ON CONFLICT (scope_id, attribute_code, builtin_code) WHERE builtin_code IS NOT NULL DO NOTHING",
+            params![Uuid::new_v4().as_bytes(), scope_id.as_bytes(), name, sort, code],
+        )?;
+    }
+    let mut stmt = tx.prepare_cached(
+        "INSERT INTO wiki_section_catalog (scope_id, section_code, name, applies_to, feature_key, builtin, sort)
+         VALUES (?1, ?2, ?3, ?4, ?5, 1, ?6) ON CONFLICT (scope_id, section_code) DO NOTHING",
+    )?;
+    for (sort, section) in (0_i64..).zip(&defaults.sections) {
+        stmt.execute(params![
+            scope_id.as_bytes(),
+            section.code,
+            section.name,
+            section.applies_to_json,
+            section.feature,
+            sort
+        ])?;
+    }
+    Ok(())
 }
 
 pub(super) fn is_builtin_type(code: &str) -> Result<bool, AppError> {
