@@ -198,19 +198,81 @@ test.describe("scene from text", () => {
       await expect(bar(page)).toBeHidden();
     });
 
-  test("dragging shows the bar only after the button is released", async ({
-    page,
-  }) => {
-    await open(page, PAGE);
-    const box = await editor(page).locator("p").nth(1).boundingBox();
-    await page.mouse.move(box.x + 5, box.y + 12);
-    await page.mouse.down();
-    await page.mouse.move(box.x + 200, box.y + 12, { steps: 5 });
-    await expect.poll(() => selectedText(page)).not.toBe("");
-    await expect(bar(page)).toBeHidden();
-    await page.mouse.up();
-    await expect(bar(page)).toBeVisible();
-  });
+  // Nhánh đo tạm: lặp ca gốc 40 lần, ca đỏ thì in vệt sự kiện.
+  for (let round = 1; round <= 40; round++)
+    test(`dragging shows the bar only after the button is released ${round}`, async ({
+      page,
+    }) => {
+      await page.addInitScript(() => {
+        globalThis.barTrace = [];
+        for (const name of [
+          "pointerdown",
+          "pointerup",
+          "pointercancel",
+          "pointermove",
+          "lostpointercapture",
+          "mousedown",
+          "mouseup",
+          "mousemove",
+          "click",
+          "dragstart",
+          "dragend",
+          "selectionchange",
+          "focusin",
+          "focusout",
+          "blur",
+          "focus",
+          "resize",
+          "scroll",
+          "keydown",
+          "contextmenu",
+        ])
+          globalThis.addEventListener(
+            name,
+            (event) => {
+              const target = event.target;
+              globalThis.barTrace.push([
+                Math.round(performance.now() * 10) / 10,
+                name,
+                [
+                  target?.nodeName ?? "window",
+                  target?.className?.toString?.().slice(0, 30) ?? "",
+                  event.buttons ?? "",
+                  event.clientX ?? "",
+                  event.clientY ?? "",
+                ],
+              ]);
+            },
+            true,
+          );
+      });
+      await open(page, PAGE);
+      const box = await editor(page).locator("p").nth(1).boundingBox();
+      await page.mouse.move(box.x + 5, box.y + 12);
+      await page.mouse.down();
+      await page.mouse.move(box.x + 200, box.y + 12, { steps: 5 });
+      await expect.poll(() => selectedText(page)).not.toBe("");
+      const during = await selectedText(page);
+      await expect(bar(page)).toBeHidden();
+      await page.mouse.up();
+      let shown = true;
+      try {
+        await expect(bar(page)).toBeVisible();
+      } catch {
+        shown = false;
+      }
+      if (!shown || round === 1) {
+        const after = await selectedText(page);
+        const now = await editor(page).locator("p").nth(1).boundingBox();
+        const lines = await page.evaluate(() =>
+          globalThis.barTrace.map((x) => JSON.stringify(x)),
+        );
+        console.log(
+          `TRACE ${shown ? "OK" : "FAIL"} ${round}\n${JSON.stringify({ box, now, during, after })}\n${lines.join("\n")}\nTRACE END`,
+        );
+      }
+      expect(shown).toBe(true);
+    });
 
   for (const how of ["Escape", "Hủy"]) {
     test(`closing with ${how} keeps the selection and returns focus`, async ({

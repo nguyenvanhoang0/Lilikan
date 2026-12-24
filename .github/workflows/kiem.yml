@@ -1,10 +1,7 @@
 name: Kiểm
 
+# Nhánh đo tạm, không gộp: tắt bộ kiểm đầy đủ ở PR này.
 on:
-  pull_request:
-  push:
-    branches: [main]
-  # Chạy đủ mọi job bằng tay, ví dụ trước khi phát hành.
   workflow_dispatch:
 
 # PR có commit mới thì hủy lượt cũ, trừ PR gắn nhãn `giữ-ci` (phiếu cần đo nhiều lượt).

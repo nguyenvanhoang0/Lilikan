@@ -111,6 +111,19 @@
 
   const editor = () => host?.docEditor()?.editor;
 
+  // Chỉ để đo trên nhánh tạm: ghi mọi lần đổi trạng thái của thanh nổi.
+  function trace(what: string, extra: unknown = ""): void {
+    const view = globalThis as unknown as { barTrace?: unknown[] };
+    (view.barTrace ??= []).push([
+      Math.round(performance.now() * 10) / 10,
+      what,
+      extra,
+    ]);
+  }
+  $effect(() => {
+    trace("state", [barOpen, selection !== null, dragging, dismissed]);
+  });
+
   $effect(() => {
     const current = editor();
     if (!current) return;
@@ -118,11 +131,15 @@
     const read = () => {
       selection = readSelection(current);
       dismissed = false;
+      const { from, to } = current.state.selection;
+      trace("read", [from, to, selection !== null]);
     };
     current.on("selectionUpdate", read);
+    trace("listen");
     return () => {
       current.off("selectionUpdate", read);
       selection = null;
+      trace("unlisten");
     };
   });
 
@@ -217,6 +234,7 @@
     dragging = !(
       target instanceof Element && target.closest("[data-selection-bar]")
     );
+    trace("down-handler", dragging);
   }
 
   function onkeydown(event: KeyboardEvent): void {
@@ -269,6 +287,7 @@
           to={selection?.to ?? 0}
           ondismiss={() => {
             if (!dialogOpen) dismissed = true;
+            trace("ondismiss");
           }}
         >
           <span class="chip">{t("scene_forms.bar.selected")}</span>
