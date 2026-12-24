@@ -235,16 +235,24 @@ impl<'a, 'db> Ranks<'a, 'db> {
     /// Thay danh sách theo thứ tự đầu vào. Không bỏ bậc còn người từng giữ (conflict.state).
     pub fn set_ranks(&self, s: Uuid, input: &[RankInput]) -> Result<(), AppError> {
         self.system(s, true)?;
+        let existing = self.levels(s)?;
         let mut keep = HashSet::new();
+        let mut uuids = HashSet::new();
         for r in input {
-            required(&r.rank_id, "rank_id")?;
-            required(&r.name, "name")?;
+            required(&r.name, "ranks")?;
             if !keep.insert(&r.rank_id) {
-                return Err(invalid("rank_id"));
+                return Err(invalid("ranks"));
+            }
+            // Giữ nguyên mã chữ đã lưu, chỉ cấp bậc mới bằng UUID của bên gọi.
+            if let Ok(uuid) = Uuid::try_parse(&r.rank_id) {
+                if !uuids.insert(uuid) {
+                    return Err(invalid("ranks"));
+                }
+            } else if !existing.iter().any(|old| old.rank_id == r.rank_id) {
+                return Err(invalid("ranks"));
             }
         }
-        let removed: Vec<_> = self
-            .levels(s)?
+        let removed: Vec<_> = existing
             .into_iter()
             .filter(|r| !keep.contains(&r.rank_id))
             .collect();
