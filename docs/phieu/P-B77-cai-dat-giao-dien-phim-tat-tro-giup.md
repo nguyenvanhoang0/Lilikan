@@ -34,7 +34,7 @@ Mở `#/p/settings-general` (phím Ctrl+, thuộc phiếu nối dây); gõ «tha
 
 ## Phạm vi sửa
 
-`app/src/lib/features/settings-general/` (mới), `app/tests/settings-general.spec.js` (mới), một dòng ở `docs/phat-trien/Lilikan-No-hinh.md`. `app/src/lib/features/search/SearchPage.svelte` và `app/src/lib/features/settings/SettingsPage.svelte`: chỉ thêm prop `embedded`. `app/src/app/main.ts`: đúng một chỗ, khi cửa sổ qua mốc 1.024 px thì giữ chủ đề đang đặt trên `:root` thay vì áp lại `DEFAULT_THEME`. Không chạm `App.svelte`, `router.ts`, `vi.json` chung, phần khác của các trang đang chạy lệnh thật, `src-tauri/`, `crates/`. Còn lại chỉ làm phần hình trên dữ liệu mẫu, không hiện trong app thật. Khung tạm: tài khoản nào cũng nhận, dựng từ bản sao thiết kế, phần hình vào nợ hình.
+`app/src/lib/features/settings-general/` (mới), `app/tests/settings-general.spec.js` (mới), `docs/phat-trien/no-hinh/P-B77.md` (mới). `app/src/lib/features/search/SearchPage.svelte` và `app/src/lib/features/settings/SettingsPage.svelte`: chỉ thêm prop `embedded`. `app/src/app/main.ts`: đúng một chỗ, khi cửa sổ qua mốc 1.024 px thì giữ chủ đề đang đặt trên `:root` thay vì áp lại `DEFAULT_THEME`. Không chạm `App.svelte`, `router.ts`, `vi.json` chung, phần khác của các trang đang chạy lệnh thật, `src-tauri/`, `crates/`. Còn lại chỉ làm phần hình trên dữ liệu mẫu, không hiện trong app thật. Khung tạm: tài khoản nào cũng nhận, dựng từ bản sao thiết kế, phần hình vào nợ hình.
 
 ## Thiết kế
 
