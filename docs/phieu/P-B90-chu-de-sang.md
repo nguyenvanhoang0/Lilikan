@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `ui.theme` trong `danh_muc_ma.toml`, `tokens.css`, trang danh mục thành phần, màn [P-B77](P-B77-cai-dat-giao-dien-phim-tat-tro-giup.md).
 - **Bản sửa của** Không có. L3 §8 có Sáng là một chủ đề riêng, mã chỉ có `sys`. Chủ dự án đồng ý mở phiếu 23/12 09:08. Sửa 23/12 (TL) theo mô phỏng #688, chủ dự án đồng ý 22:07: ca thử chạy khi máy tối, một khóa chữ, tệp sinh, các ca đếm cứng số chủ đề.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #688 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #688 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ; **Mở khóa** [P-B77](P-B77-cai-dat-giao-dien-phim-tat-tro-giup.md), [P-B92](P-B92-thay-logo-va-nut-thu-vien.md)
 
 ## Mục lục đọc
