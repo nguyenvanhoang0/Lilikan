@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi màn dùng `MenuButton`, `ContextMenu`, `Dialog` chung; Bảng lệnh ([P-B83](P-B83-bang-lenh-va-mo-nhanh.md)); sổ đăng ký màn ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md)).
 - **Bản sửa của** Không có. Gom hai câu hỏi ở Bàn giao của [P-B73](P-B73-trang-tien-do-va-ghi-lan-dang.md) và câu 1, 3 của P-B83. Chủ dự án đồng ý 24/12 13:50. TL đã chạy lại hai lỗi đầu trên `main` `24d3af7` và thử hướng sửa ở Hợp đồng.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — (#679 đã gộp 24/12, `Dialog` có thêm cỡ `wide`); **Mở khóa** —
 
 ## Mục lục đọc
