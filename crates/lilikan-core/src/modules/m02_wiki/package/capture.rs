@@ -279,7 +279,7 @@ fn read_attributes(db: &Connection, id: Uuid) -> Result<Vec<super::records::Attr
                 'unit',d.unit,'function_key',d.function_key,'time_varying',d.time_varying,
                 'hidden',d.hidden,'builtin',d.builtin,'sort',d.sort,'created_utc_ms',d.created_utc_ms),
             'option',CASE WHEN op.option_id IS NOT NULL THEN json_object('option_id',hex(op.option_id),
-                'name',op.name,'sort',op.sort,'hidden',op.hidden,'builtin',op.builtin) END,
+                'name',op.name,'sort',op.sort,'hidden',op.hidden,'builtin',op.builtin,'builtin_code',op.builtin_code) END,
             'refs',(SELECT json_group_array(json_object('position',r.position,'target_id',hex(r.target_id),
                 'target_kind',r.target_kind,'target_scope_id',nullif(hex(target.owner_scope_id),''),
                 'state',CASE
