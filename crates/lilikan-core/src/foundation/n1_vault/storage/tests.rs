@@ -126,8 +126,12 @@ fn test_row_count(vault: &Vault) -> i64 {
 // Nghiệm thu P-A01: giao dịch rollback khi trả lỗi hoặc panic.
 #[test]
 fn commits_only_when_write_succeeds() {
+    super::MEASURE.with(|time| time.set(std::time::Duration::ZERO));
     let directory = TempDir::new();
+    let start = std::time::Instant::now();
     let vault = Vault::open(&directory.0).unwrap();
+    let opened = start.elapsed();
+    let migrations = super::MEASURE.with(|time| time.get());
     create_test_write_table(&vault);
 
     let error = AppError::new("input.invalid");
@@ -149,6 +153,15 @@ fn commits_only_when_write_succeeds() {
 
     vault.write(DbFile::Workspace, insert_test_row).unwrap();
     assert_eq!(test_row_count(&vault), 1);
+    drop(vault);
+    drop(directory);
+    let rest = start.elapsed() - opened;
+    use std::io::Write as _;
+    writeln!(
+        std::io::stderr(),
+        "C23 open={opened:?} migrations={migrations:?} rest={rest:?}"
+    )
+    .unwrap();
 }
 
 // Nghiệm thu P-A01: kết nối đọc chặn ghi và báo lỗi gọi sai API.

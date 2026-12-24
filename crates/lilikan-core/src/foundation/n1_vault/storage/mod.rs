@@ -745,7 +745,11 @@ fn open_database(path: &Path, file: DbFile) -> Result<Connection, AppError> {
         return Err(AppError::new("db.integrity")
             .with_detail(format!("{}: journal_mode={mode}", file.name())));
     }
+    #[cfg(test)]
+    let started = std::time::Instant::now();
     migration::apply(&mut conn, file)?;
+    #[cfg(test)]
+    MEASURE.with(|time| time.set(time.get() + started.elapsed()));
     Ok(conn)
 }
 
@@ -869,4 +873,9 @@ impl From<rusqlite::Error> for AppError {
         };
         Self::new(code).with_detail(error.to_string())
     }
+}
+
+#[cfg(test)]
+thread_local! {
+    static MEASURE: std::cell::Cell<std::time::Duration> = const { std::cell::Cell::new(std::time::Duration::ZERO) };
 }
