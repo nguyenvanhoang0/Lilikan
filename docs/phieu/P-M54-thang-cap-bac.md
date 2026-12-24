@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mục Thang bậc của Wiki, cách xem Cấp bậc (8A-8), codec `m03_rel` (8A-6), [P-M55](P-M55-cay-ky-nang.md).
 - **Bản sửa của** Không có. Phần thang bậc của hàng 8A-4, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. Sửa 23/12 (TL) theo báo cáo định kì 10:30, 13:30, chủ dự án đồng ý 14:01: mốc không còn vị trí, điểm nối gộp hồ sơ. Sửa 23/12 (TL) theo mô phỏng #693, chủ dự án đồng ý 22:07: khóa ngoại riêng cho hệ, chữ ký hàm đọc, hệ đang Lưu trữ, gửi lại, cảnh chưa có bản văn, tệp thử đúng. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: ghi vào mốc đang Lưu trữ, tra tại cảnh khi Timeline tắt; hai hàng cùng vị trí (mô phỏng #715).
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #693 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #693 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** linhLan22
 - **Cần có trước** — ([P-M42](P-M42-quan-he-truc-tiep.md), [P-M22](P-M22-hop-dong-doc-timeline-v1-that.md) đã gộp); **Mở khóa** P-M55, 8A-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
