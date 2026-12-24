@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phiếu luật R01–R25 và điểm kết thúc (8C-3), lượt mất cảnh (8C-4), codec `m06_prop` (8C-6), [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), `danh_muc_ma.toml` mục `[m06.prop]` (thêm 20/12), 09 M6 (MD-02 phần dữ liệu), hợp đồng D-03.
 - **Bản sửa của** Không có. Phiếu 8C-2 của Kế hoạch đợt 4, viết 20/12 sau khi chủ dự án chốt Q1 (22:03): `prop_turns` thiếu loại lượt, người nói, người nghe mà A8 cần; phiếu này thêm migration `m06_prop/0002` và chốt phần dữ liệu của D-03. Sửa 21/12 theo báo cáo định kì 23:30, 05:30, 07:30: lấy lại `chapter_id` mỗi lần ghi, `hidden` chỉ do tác giả đổi, Độc giả trong lượt, đáp án gắn hồ sơ. Sửa 21/12 theo mô phỏng (nhóm 3): kiểm phạm vi hồ sơ qua `objects` trước `wiki.v1.profile_get`. Sửa 21/12 theo mô phỏng #501 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo báo cáo định kì 08:30: chặn hai hàng Độc giả cùng vai. Sửa 21/12 theo lựa chọn A1 (chủ dự án 13:54): «Chứng kiến» bắt buộc có người nhận, lõi không tự điền. Sửa 22/12 (TL) theo mục 🔴 của PR #532 đã đối chiếu với main `63741d6`. Sửa 22/12 (TL) theo mô phỏng #579, chủ dự án đồng ý 20:03: một bảng trường theo loại lượt, đáp án của Chứng kiến và Bằng chứng, thứ tự, sửa và tắt lượt, Timeline tắt, cột ngụ ý, dữ liệu mẫu; mở phiếu.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Mô phỏng** #579 đã duyệt 22/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Mô phỏng** #579 đã duyệt 22/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M40](P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md) đã gộp #530, cùng thư mục, bảng mệnh đề và đáp án; [P-M22](P-M22-hop-dong-doc-timeline-v1-that.md) đã gộp 21/12 #517); **Mở khóa** 8C-3, 8C-4, 8C-6 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -115,8 +115,8 @@ Mệnh đề «Ai làm vỡ chậu cây?» (Truyện A, bắt đầu ở cảnh 
 
 ## Nghiệm thu
 
-- [ ] Hai mươi tám ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
-- [ ] Các lệnh kiểm ở mục Lệnh của `AGENTS.md` đạt và CI xanh.
+- [x] Hai mươi tám ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa. (bảng 28 ca kèm kết quả đỏ trước khi sửa ở thân PR #605)
+- [x] Các lệnh kiểm ở mục Lệnh của `AGENTS.md` đạt và CI xanh. (PR #605; duyệt vòng 3 chỉ còn Chặn vì CI Windows, CI xanh đủ 8 job ở `cdb1d85` sau khi lấy `main`; chủ dự án cho gộp 24/12 21:21, gộp `d9915b0`)
 
 ## Không làm
 

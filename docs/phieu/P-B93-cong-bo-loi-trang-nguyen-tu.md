@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** bộ thử `reopen` của adapter trên Windows; quy tắc tạm CI Windows ở [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 (nhóm b37).
 - **Bản sửa của** Không có. Tách từ [P-B89](P-B89-ca-thay-cua-so-va-duoi-thoat-tauri-windows.md) theo mô phỏng #707; việc gốc ở [issue #518](https://github.com/nguyenvanhoang0/Lilikan/issues/518). Chủ dự án đồng ý 24/12 08:26. Sửa 24/12 (TL) theo mô phỏng #743, chủ dự án đồng ý 14:18: `persist_noclobber` thay khuôn `clock::publish`, giải mã câu lỗi, cách xét CI. #380 gộp trước thì tính lại số dòng.
 
-- **Làn** B · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #743 đã duyệt 24/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #743 đã duyệt 24/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — (#380 cũng sửa `fixture.rs`, bên gộp sau lấy `main`); **Mở khóa** —
 
 ## Mục lục đọc
@@ -52,12 +52,12 @@ Trong miền: Windows 10, 11 và máy chạy CI. Ngoài miền: tiến trình b�
 
 ## Nghiệm thu
 
-- [ ] Người ghi bị giữ giữa hai phần nội dung: tiến trình cha chưa thấy `a-error`; thả ra thì đọc đủ cả hai phần. Chạy trong một tiến trình được: một luồng ghi, luồng của ca đọc bằng đúng `page_error()`. Cách làm đỏ: tách hàm trước, giữ cách ghi cũ, thấy ca này và ca sau đỏ, rồi mới đổi cách ghi.
+- [x] Người ghi bị giữ giữa hai phần nội dung: tiến trình cha chưa thấy `a-error`; thả ra thì đọc đủ cả hai phần. Chạy trong một tiến trình được: một luồng ghi, luồng của ca đọc bằng đúng `page_error()`. Cách làm đỏ: tách hàm trước, giữ cách ghi cũ, thấy ca này và ca sau đỏ, rồi mới đổi cách ghi. (job Tauri Windows của #772 xanh, người duyệt vòng 1 xác nhận)
 - [x] Hai lỗi liền nhau: tệp giữ lỗi đầu. Hai luồng cùng công bố, lặp nhiều lượt: luôn đúng một câu, đủ chữ.
 - [x] Payload `"vault_open: \"io.unreadable\""` ra câu không còn `\"`.
-- [ ] Lỗi gốc vẫn đi cùng ảnh chụp tiến trình A còn sống ở `spawned` (`b37_page_error_stops_startup_with_the_live_process_snapshot`).
+- [x] Lỗi gốc vẫn đi cùng ảnh chụp tiến trình A còn sống ở `spawned` (`b37_page_error_stops_startup_with_the_live_process_snapshot`). (job Tauri Windows của #772 xanh, người duyệt vòng 1 xác nhận)
 - [x] Không còn `fs::write` nào ghi thẳng vào tên `*-error` trong `src-tauri/src/tests/reopen/`.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt; CI xanh. Job Tauri (windows-latest): `b37_page_error_*` và các ca mới phải xanh. Phiếu này sửa `tests/reopen/` nhưng **vẫn được** dùng quy tắc tạm ở [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 cho `b17_*`, `b33_*`, `b34_*`, `b35_*` và các ca `b37_*` khác (đỏ do hết giờ khởi động là việc của P-B52), chủ dự án đồng ý 24/12.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt; CI xanh. Job Tauri (windows-latest): `b37_page_error_*` và các ca mới phải xanh. Phiếu này sửa `tests/reopen/` nhưng **vẫn được** dùng quy tắc tạm ở [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 cho `b17_*`, `b33_*`, `b34_*`, `b35_*` và các ca `b37_*` khác (đỏ do hết giờ khởi động là việc của P-B52), chủ dự án đồng ý 24/12. (PR #772, duyệt vòng 1 Đạt, CI xanh, gộp `fa87fa4` 24/12)
 
 ## Không làm
 

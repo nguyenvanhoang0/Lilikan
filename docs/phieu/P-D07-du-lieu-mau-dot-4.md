@@ -24,7 +24,7 @@
 | 9 | `crates/lilikan-core/src/modules/m03_rel/catalog.rs` | dòng 6–132 | 6–132 | 481 |
 | 10 | `docs/phieu/P-M41-menh-de-luot.md` | dòng 33–44 | 33–44 | 245 |
 | 11 | `docs/thiet-ke/bang/A16-Lich-hu-cau.dc.html` | dòng 1935–1939 | 1935–1939 | 178 |
-| 12 | `docs/phat-trien/sqlite/du_lieu_mau/workspace.sql` | dòng 90–136 | 90–136 | 433 |
+| 12 | `docs/phat-trien/sqlite/du_lieu_mau/workspace.sql` | dòng 90–136 | 90–136 | 441 |
 
 ## Mục tiêu
 
