@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) (tab Hành trình viết)
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): hàng mục lớn thay ô Xem, hộp mục tiêu theo A27. Sửa 23/12 (TL) theo mô phỏng #641, chủ dự án đồng ý 14:01: ngày mẫu 23/11, lọc theo Quyển, màn mẫu của hộp mục tiêu, câu từng tình huống.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): hàng mục lớn thay ô Xem, hộp mục tiêu theo A27. Sửa 23/12 (TL) theo mô phỏng #641, chủ dự án đồng ý 14:01: ngày mẫu 23/11, lọc theo Quyển, màn mẫu của hộp mục tiêu, câu từng tình huống. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: P-B49 là phiếu nối lệnh.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #641 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
@@ -38,7 +38,7 @@ Tác giả mở Hành trình viết của «Mùa gió chướng», xem các phi�
 - **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `journey` (`tab`). Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `journey.`.
 - **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
 - **Ngày mẫu** cố định: hôm nay là 23/11/2026. `sample.ts` dựng phiên, số tiếng và khoảng tắt ghi theo bản sao (kỳ 17–23/11: 1.652 tiếng), chỉ mượn ID Truyện, Quyển, Doc của `SAMPLE_WORKSPACE`; phiên tháng 12 của bộ mẫu không dùng. Phiên qua nửa đêm đặt ở kỳ 10–16/11 (14/11 23:48 tới 15/11 00:13) để không đổi số của bản sao.
-- **Bốn mục** Phiên, Cột mốc, Tiến độ, Sản lượng là **hàng mục lớn** ngay dưới tiêu đề (A1.2 #111, ngoại lệ có chốt cho nhóm 4 mục); Phiên là mặc định. **Phạm vi** là dropdown bốn mục như bản sao, gồm «Quyển 2 · Gió chướng»: lõi chưa lọc theo Quyển (`JourSessionFilter`), nên giao diện lấy phiên của Truyện rồi lọc theo Doc, Chương, Quyển bằng hàm thuần, ghi vào Bàn giao cho P-B49; **Kỳ** là nút đoạn hai lựa chọn.
+- **Bốn mục** Phiên, Cột mốc, Tiến độ, Sản lượng là **hàng mục lớn** ngay dưới tiêu đề (A1.2 #111, ngoại lệ có chốt cho nhóm 4 mục); Phiên là mặc định. **Phạm vi** là dropdown bốn mục như bản sao, gồm «Quyển 2 · Gió chướng»: lõi chưa lọc theo Quyển (`JourSessionFilter`), nên giao diện lấy phiên của Truyện rồi lọc theo Doc, Chương, Quyển bằng hàm thuần, ghi vào Bàn giao cho P-B49 (dự kiến, phiếu nối lệnh Hành trình viết); **Kỳ** là nút đoạn hai lựa chọn.
 - **Ba nghĩa tách nhau:** «0» là đã đo mà không viết thêm; «Chưa đo» là lúc tắt ghi; «Chưa có dữ liệu» là nguồn chưa đủ. Không cộng, không vẽ ba thứ như nhau.
 - **Phiên:** nạp thêm khi cuộn, mỗi lần 24 phiên (bằng mặc định của `lib.page_size`, ghi nguồn trong mã; P-B49 chốt tham số riêng); phiên còn mốc thì có nút mở bản đã ghi (gọi hàm truyền vào), mất mốc thì ghi «Không còn mốc để mở lại» và cho về Chương.
 - **Cột mốc:** form ngay dưới tiêu đề; ⋯ có Đổi tên…, Ghim hoặc Bỏ ghim, Ẩn cột mốc, đều có Hoàn tác.

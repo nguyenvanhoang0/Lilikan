@@ -39,6 +39,9 @@ mod incident;
 // Đổi tên Truyện, Quyển, Chương và Bản thảo (P-B57).
 mod rename;
 
+// Tạo và liệt kê Bản thảo (P-B59).
+mod drafts;
+
 mod idea;
 mod package_jobs;
 mod search;

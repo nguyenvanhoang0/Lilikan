@@ -5,6 +5,7 @@ import {
   cfgActivityMark,
   cfgDiagMark,
   cfgIncidentGet,
+  edDocCreate,
   edDocOpen,
   edDocRename,
   edDocSave,
@@ -14,6 +15,7 @@ import {
   libChapterList,
   libChapterUpdate,
   libDocPlaceGet,
+  libDraftList,
   libShelfList,
   libStoryCreate,
   libStoryGet,
@@ -52,6 +54,8 @@ export interface WritingCommands {
   readonly libVolumeUpdate: typeof libVolumeUpdate;
   readonly libChapterUpdate: typeof libChapterUpdate;
   readonly libDocPlaceGet: typeof libDocPlaceGet;
+  readonly libDraftList: typeof libDraftList;
+  readonly edDocCreate: typeof edDocCreate;
   readonly edDocOpen: typeof edDocOpen;
   readonly edDocSave: typeof edDocSave;
   readonly edDocRename: typeof edDocRename;
@@ -80,6 +84,8 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libVolumeUpdate,
   libChapterUpdate,
   libDocPlaceGet,
+  libDraftList,
+  edDocCreate,
   edDocOpen,
   edDocSave,
   edDocRename,

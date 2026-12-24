@@ -60,6 +60,8 @@
 
   // Sự kiện `close` đến từ mọi đường đóng; đồng bộ lại `open` và trả focus.
   function onClose(): void {
+    // Sự kiện đến sau khi hộp đã đóng; hộp vừa mở lại thì `close` này thuộc lần trước.
+    if (dialog?.open) return;
     open = false;
     if (opener?.isConnected) opener.focus();
     opener = undefined;
