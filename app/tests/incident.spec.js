@@ -58,7 +58,7 @@ async function createChapter(page) {
   await page.getByRole("button", { name: "Chương mới" }).click();
   await expect(editor(page)).toBeFocused();
   await page.keyboard.type("Bản thảo đã lưu");
-  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Thư viện", exact: true }),
   ).toBeVisible();

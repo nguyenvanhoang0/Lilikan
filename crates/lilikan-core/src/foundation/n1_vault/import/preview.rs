@@ -80,7 +80,12 @@ pub(super) fn compare(
         }
         let child_groups = child_groups.finish();
         let mut copy_restrictions = Vec::new();
-        if !modules.is_empty() {
+        if !modules.is_empty()
+            || package
+                .records
+                .iter()
+                .any(|row| row["kind"] == "archive_op_item" && row["item_role"] == "child")
+        {
             package.records.retain(|record| !record.is_null());
             let source = ImportRows {
                 core: &package.records,
