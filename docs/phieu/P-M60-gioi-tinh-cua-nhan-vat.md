@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** cây gia đình và xưng hô tự tính (phần còn lại của 8A-3), giao diện Wiki (P-B47, dự kiến).
 - **Bản sửa của** Không có. Xưng hô ở A18 cần giới tính để phân biệt chú với cô, mà Wiki chưa có chỗ ghi; chủ dự án đồng ý 23/12 09:24. Sửa 23/12 (TL) theo mô phỏng #697, chủ dự án đồng ý 22:07: so sau khi nhập theo mã, trường `gender` của tác giả, hai giá trị, bộ thử phải sửa. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: bỏ hàng mục lục trùng, chỉ sang định nghĩa «thiếu» của P-B91.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** S · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #697 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** linhLan22
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** S · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #697 đã duyệt 23/12 · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** — ([P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md) đã gộp); **Mở khóa** phiếu cây gia đình và xưng hô (chưa viết)
 
 ## Mục lục đọc
@@ -83,7 +83,7 @@ MHT-02, MHT-05, MHT-13. Ngoài miền: giới tính đổi theo mốc; bản app
 ## Nghiệm thu
 
 - [x] Mười ba ca của Bảng ca đạt.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #728, duyệt vòng 2 Đạt, CI xanh, gộp `df5cf56` 24/12)
 
 ## Không làm
 
