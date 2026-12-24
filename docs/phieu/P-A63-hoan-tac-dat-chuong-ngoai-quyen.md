@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn Lưu trữ khi nối lệnh thật ([P-B80](P-B80-luu-tru-xoa-khoi-phuc.md)).
 - **Bản sửa của** Không có. Mô phỏng #740 của P-B80 (24/12) thấy khi đọc mã, TL đã đối chiếu; chủ dự án đồng ý mở phiếu 24/12 14:18.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Thường · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp); **Mở khóa** phiếu nối màn Lưu trữ (dự kiến)
 
 ## Mục lục đọc
@@ -74,7 +74,7 @@ MHT-02, MHT-05, MHT-06. Ngoài miền: hoàn tác lượt khôi phục ghi trư�
 
 - [x] Chín ca của Bảng ca đạt. Để thấy ca 1 đỏ trên mã cũ: hoàn tác bằng `archive_chapter`, Chương về ngoài Quyển.
 - [x] Các ca của P-A60 vẫn đạt, không sửa kỳ vọng.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #760, duyệt vòng 1 Đạt, CI xanh, gộp `3f066ea` 24/12)
 
 ## Không làm
 

@@ -17,7 +17,7 @@
 | 2 | `docs/phieu/P-M53-cay-noi-chon.md` | dòng 31–37 | 31–37 | 331 |
 | 3 | `docs/phieu/P-M54-thang-cap-bac.md` | dòng 32–40 | 32–40 | 387 |
 | 4 | `docs/phieu/P-M55-cay-ky-nang.md` | dòng 29–39 | 29–39 | 370 |
-| 5 | `docs/phieu/P-M60-gioi-tinh-cua-nhan-vat.md` | dòng 32–40 | 32–40 | 300 |
+| 5 | `docs/phieu/P-M60-gioi-tinh-cua-nhan-vat.md` | dòng 32–39 | 32–39 | 283 |
 | 6 | `docs/phat-trien/sqlite/workspace/m03_rel/0001_khoi_tao.sql` | dòng 105–198 | 105–198 | 509 |
 | 7 | `app/src/lib/samples/workspace-round-three.test.js` | dòng 32–198 | 32–198 | 473 |
 
