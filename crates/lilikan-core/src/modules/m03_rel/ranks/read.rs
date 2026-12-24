@@ -63,17 +63,12 @@ impl Positions {
 impl Holding {
     // Unknown có hiệu lực trước đơn vị 1. Mốc mất vị trí xếp cuối và không có hiệu lực.
     fn order(&self) -> (u8, u64, bool, Uuid) {
-        let (group, pos) = match (&self.from, self.position) {
-            (Bound::Unknown, _) => (0, 0),
-            (_, Some(p)) => (1, p),
-            _ => (2, 0),
-        };
-        (
-            group,
-            pos,
-            matches!(self.from, Bound::Scene(_)),
-            self.holding_id,
-        )
+        // Chỉ phân biệt cảnh và Chương khi cùng có vị trí kể.
+        match (&self.from, self.position) {
+            (Bound::Unknown, _) => (0, 0, false, self.holding_id),
+            (bound, Some(pos)) => (1, pos, matches!(bound, Bound::Scene(_)), self.holding_id),
+            (_, None) => (2, 0, false, self.holding_id),
+        }
     }
 }
 fn apply(value: &mut RankAt, row: Holding, limit: u64) {
