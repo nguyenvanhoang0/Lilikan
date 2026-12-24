@@ -123,6 +123,28 @@ import type { SearchStatusReq } from "../../types/gen/SearchStatusReq";
 import type { SearchStatusRes } from "../../types/gen/SearchStatusRes";
 import type { SearchTargetResolveReq } from "../../types/gen/SearchTargetResolveReq";
 import type { SearchTargetResolveRes } from "../../types/gen/SearchTargetResolveRes";
+import type { TlArcCreateReq } from "../../types/gen/TlArcCreateReq";
+import type { TlArcCreateRes } from "../../types/gen/TlArcCreateRes";
+import type { TlArcMemberAddReq } from "../../types/gen/TlArcMemberAddReq";
+import type { TlArcMemberAddRes } from "../../types/gen/TlArcMemberAddRes";
+import type { TlArcMemberRemoveReq } from "../../types/gen/TlArcMemberRemoveReq";
+import type { TlArcMemberRemoveRes } from "../../types/gen/TlArcMemberRemoveRes";
+import type { TlArcUpdateReq } from "../../types/gen/TlArcUpdateReq";
+import type { TlArcUpdateRes } from "../../types/gen/TlArcUpdateRes";
+import type { TlSceneArchiveReq } from "../../types/gen/TlSceneArchiveReq";
+import type { TlSceneArchiveRes } from "../../types/gen/TlSceneArchiveRes";
+import type { TlSceneCreateReq } from "../../types/gen/TlSceneCreateReq";
+import type { TlSceneCreateRes } from "../../types/gen/TlSceneCreateRes";
+import type { TlSceneMoveReq } from "../../types/gen/TlSceneMoveReq";
+import type { TlSceneMoveRes } from "../../types/gen/TlSceneMoveRes";
+import type { TlSceneRestoreReq } from "../../types/gen/TlSceneRestoreReq";
+import type { TlSceneRestoreRes } from "../../types/gen/TlSceneRestoreRes";
+import type { TlSceneUpdateReq } from "../../types/gen/TlSceneUpdateReq";
+import type { TlSceneUpdateRes } from "../../types/gen/TlSceneUpdateRes";
+import type { TlTimelineListReq } from "../../types/gen/TlTimelineListReq";
+import type { TlTimelineListRes } from "../../types/gen/TlTimelineListRes";
+import type { TlViewGetReq } from "../../types/gen/TlViewGetReq";
+import type { TlViewGetRes } from "../../types/gen/TlViewGetRes";
 import type { TrSourceListReq } from "../../types/gen/TrSourceListReq";
 import type { TrSourceListRes } from "../../types/gen/TrSourceListRes";
 import type { TrSourceSetReq } from "../../types/gen/TrSourceSetReq";
@@ -225,28 +247,6 @@ type PubTargetRenameReq = unknown; // Chờ ts-rs sinh kiểu.
 type PubTargetRenameRes = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlArcCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlArcCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlArcMemberAddReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlArcMemberAddRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlArcMemberRemoveReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlArcMemberRemoveRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlArcUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlArcUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlSceneArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlSceneArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlSceneCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlSceneCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlSceneMoveReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlSceneMoveRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlSceneRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlSceneRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlSceneUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlSceneUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlTimelineListReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlTimelineListRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlViewGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlViewGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.

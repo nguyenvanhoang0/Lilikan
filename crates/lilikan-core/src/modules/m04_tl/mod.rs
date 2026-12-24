@@ -11,6 +11,7 @@ use crate::{
 };
 
 mod arc;
+pub mod commands;
 mod exchange;
 pub use exchange::TimelineCodec;
 pub mod parts;
