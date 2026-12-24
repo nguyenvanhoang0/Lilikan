@@ -254,6 +254,38 @@ test("a pane without the paragraph does not jump to the top", async ({
   expect(nearest.y).toBeLessThan(frame.y + frame.height);
 });
 
+test("each step scrolls again, also when two places share a paragraph", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 600 });
+  await page.goto(PAGE);
+  // Hai đoạn thêm liền nhau ở cuối bản sau: ở khung trái, cả hai chỗ cùng trỏ về đoạn khớp cuối cùng.
+  await page.evaluate(async () => {
+    const { WRITTEN_CONTENT } =
+      await import("/src/lib/features/versions/sample.ts");
+    for (const id of ["end-1", "end-2"])
+      WRITTEN_CONTENT.content.push({
+        type: "paragraph",
+        attrs: { id },
+        content: [{ type: "text", text: id }],
+      });
+  });
+  await createVersion(page);
+  await go(page, "#/p/versions?case=written");
+  await button(row(column(page), "v1"), "So sánh").click();
+  for (let step = 1; step < 7; step += 1) await next(page).click();
+  await expect(position(page)).toHaveText("7 / 8");
+  const scroll = () => pane(page, 0).evaluate((element) => element.scrollTop);
+  await expect.poll(scroll).toBeGreaterThan(0);
+  const first = await scroll();
+  await pane(page, 0).evaluate((element) => {
+    element.scrollTop = 0;
+  });
+  await next(page).click();
+  await expect(position(page)).toHaveText("8 / 8");
+  await expect.poll(scroll).toBe(first);
+});
+
 test("the step buttons hand focus over at both ends", async ({ page }) => {
   await openWritten(page);
   await next(page).focus();
@@ -356,6 +388,35 @@ for (const [state, sentence] of [
     await expect(button(row(list, "v1"), "Đặt làm bản chính…")).toBeDisabled();
     await button(row(list, "v1"), "So sánh").click();
     await expect(page.getByText("Hai bản giống nhau")).toBeVisible();
+  });
+}
+
+for (const state of ["read_only", "busy"]) {
+  test(`a dialog left open does not write once ${state}`, async ({ page }) => {
+    await page.goto(PAGE);
+    const list = column(page);
+    await createVersion(page);
+    await button(list, "Tạo phiên bản…").click();
+    const create = dialog(page, "Lưu phiên bản");
+    const field = create.getByRole("textbox", { name: "Tên phiên bản" });
+    await field.fill("Viết lại");
+    await go(page, `#/p/versions?state=${state}`);
+    await expect(button(create, "Lưu phiên bản")).toBeDisabled();
+    await field.press("Enter");
+    // Hộp còn mở và giữ tên đã gõ: kho ghi lại được thì lưu tiếp.
+    await expect(field).toHaveValue("Viết lại");
+    await expect(list.locator("[data-version]")).toHaveCount(2);
+    await go(page, "#/p/versions");
+    await field.press("Enter");
+    await expect(row(list, "v3")).toContainText("Viết lại");
+
+    await button(row(list, "v2"), "Đặt làm bản chính…").click();
+    const set = dialog(page, "Đặt v2 làm bản chính");
+    await go(page, `#/p/versions?state=${state}`);
+    await expect(button(set, "Đặt làm bản chính")).toBeDisabled();
+    await page.keyboard.press("Escape");
+    await expect(set).toHaveCount(0);
+    await expect(row(list, "v1")).toContainText("Bản chính");
   });
 }
 
@@ -476,6 +537,37 @@ test("a version created in the large window is in the column too", async ({
   await expect(big).toContainText("Từ cửa sổ lớn");
   await button(big, "Đóng về bảng").click();
   await expect(panel).toContainText("Từ cửa sổ lớn");
+});
+
+test("the close buttons are flat and read-only text is off the paper", async ({
+  page,
+}) => {
+  await openWritten(page);
+  const style = (locator, name) =>
+    locator.evaluate(
+      (element, property) => getComputedStyle(element)[property],
+      name,
+    );
+  const clear = "rgba(0, 0, 0, 0)";
+  const closing = button(page, "Đóng so sánh");
+  expect(await style(closing, "borderTopColor")).toBe(clear);
+  expect(await style(closing, "backgroundColor")).toBe(clear);
+  await closing.hover();
+  expect(await style(closing, "backgroundColor")).not.toBe(clear);
+  expect(await style(next(page), "borderTopColor")).not.toBe(clear);
+  const paper = await style(
+    page.getByRole("region", { name: "So sánh", exact: true }),
+    "backgroundColor",
+  );
+  for (const index of [0, 1])
+    expect(await style(pane(page, index), "backgroundColor")).not.toBe(paper);
+
+  await closing.click();
+  await button(row(column(page), "v1"), "Mở ở khung Phụ").click();
+  const single = button(page, "Đóng khung Phụ");
+  await page.mouse.move(0, 0);
+  expect(await style(single, "borderTopColor")).toBe(clear);
+  expect(await style(single, "backgroundColor")).toBe(clear);
 });
 
 test("no target is under 24px on both screens", async ({ page }) => {

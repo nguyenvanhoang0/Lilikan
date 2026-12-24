@@ -96,6 +96,15 @@
 
 <svelte:window bind:innerWidth={windowWidth} />
 
+{#snippet closeButton()}
+  <span class="close">
+    <Button
+      label={t(comparing ? "versions.compare.close" : "versions.side.close")}
+      onclick={onclose}
+    />
+  </span>
+{/snippet}
+
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions (← → là phím tắt của cả trang, nút vẫn có riêng.) -->
 <section
   class="compare"
@@ -113,10 +122,7 @@
   {:else if !complete}
     <div class="bar">
       <p role="status">{t("versions.compare.missing")}</p>
-      <Button
-        label={t(comparing ? "versions.compare.close" : "versions.side.close")}
-        onclick={onclose}
-      />
+      {@render closeButton()}
     </div>
   {:else if before && !after}
     <div class="split">
@@ -127,7 +133,7 @@
         content={before.content}
       >
         {#snippet actions()}
-          <Button label={t("versions.side.close")} onclick={onclose} />
+          {@render closeButton()}
         {/snippet}
       </VersionPane>
     </div>
@@ -164,22 +170,22 @@
         </span>
       {/if}
       <span class="spring"></span>
-      <Button label={t("versions.compare.close")} onclick={onclose} />
+      {@render closeButton()}
     </div>
     <div class="split two">
       <VersionPane
         heading={versionName(before.version)}
         content={before.content}
         marks={beforeMarks}
-        current={place?.before}
-        scrollTo={place?.scrollBefore}
+        {place}
+        side="before"
       />
       <VersionPane
         heading={versionName(after.version)}
         content={after.content}
         marks={afterMarks}
-        current={place?.after}
-        scrollTo={place?.scrollAfter}
+        {place}
+        side="after"
       />
     </div>
   {/if}
@@ -220,6 +226,19 @@
 
   .bar p {
     margin: 0;
+  }
+
+  /* A24 `.btn.ghost`: nút đóng là nút chìm, `Button` dùng chung chưa có biến thể này. */
+  .close :global(button) {
+    border-color: transparent;
+  }
+
+  .close :global(button:not(:hover)) {
+    background: transparent;
+  }
+
+  .close :global(button:hover) {
+    background: var(--color-selected);
   }
 
   output {

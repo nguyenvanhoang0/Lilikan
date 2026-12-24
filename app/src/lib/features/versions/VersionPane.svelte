@@ -3,17 +3,22 @@
   import type { Snippet } from "svelte";
   import { t } from "../../i18n/translate";
   import type { JsonValue } from "../../types/gen/serde_json/JsonValue";
-  import { blocksOf, runsOf, typeOf, type PlaceKind } from "./compare";
+  import {
+    blocksOf,
+    runsOf,
+    typeOf,
+    type Place,
+    type PlaceKind,
+  } from "./compare";
 
   interface Props {
     heading: string;
     content: JsonValue;
     // Kiểu khác của từng đoạn, theo vị trí.
     marks?: ReadonlyMap<number, readonly PlaceKind[]>;
-    // Đoạn của chỗ đang xem trong khung này.
-    current?: number | null;
-    // Đoạn cần cuộn tới; `null` thì đứng yên.
-    scrollTo?: number | null;
+    // Chỗ đang xem, và khung này là bản nào của chỗ đó.
+    place?: Place;
+    side?: "before" | "after";
     actions?: Snippet;
   }
 
@@ -21,8 +26,8 @@
     heading,
     content,
     marks = new Map(),
-    current = null,
-    scrollTo = null,
+    place,
+    side = "before",
     actions,
   }: Props = $props();
 
@@ -36,10 +41,14 @@
     format: "¶",
   };
   const blocks = $derived(blocksOf(content));
+  const current = $derived(place?.[side] ?? null);
   let area = $state<HTMLElement>();
 
+  // Theo `place` chứ không theo vị trí: hai chỗ liền nhau trỏ về cùng một đoạn thì mỗi chỗ vẫn cuộn lại.
   $effect(() => {
-    if (scrollTo === null || !area) return;
+    if (!place || !area) return;
+    const scrollTo = side === "before" ? place.scrollBefore : place.scrollAfter;
+    if (scrollTo === null) return;
     const block = area.querySelector(`[data-position="${scrollTo}"]`);
     if (!block) return;
     // Đặt đoạn cách mép trên một phần tư khung, để còn thấy đoạn đứng trước.
@@ -147,6 +156,8 @@
     min-block-size: 0;
     overflow: auto;
     padding: var(--space-5);
+    /* A24 `.paper.ro` dùng `--bg2` để tách khỏi trang viết; chưa có token riêng nên lấy nền trang. */
+    background: var(--color-bg);
     font-family: var(--font-writing);
     font-size: var(--font-size-writing);
     line-height: var(--line-height-writing);

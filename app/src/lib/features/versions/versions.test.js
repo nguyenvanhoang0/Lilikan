@@ -181,6 +181,24 @@ test("a pane without the paragraph goes to the nearest one before it, or stays",
   );
 });
 
+test("an unchanged paragraph that crossed one without an id keeps its own pair", () => {
+  // Lõi khớp đoạn không có ID theo vị trí, nên «n» đứng yên còn «a» đi qua nó mà không bị coi là dời.
+  const before = doc(p("a", "1"), p(null, "n"), p("c", "3"));
+  const after = doc(p("x", "0"), p(null, "n"), p("a", "1"), p("y", "5"));
+  assert.deepEqual(
+    placesOf(before, after).map((place) => [
+      place.kinds[0],
+      place.scrollBefore,
+      place.scrollAfter,
+    ]),
+    [
+      ["added", null, 0],
+      ["removed", 2, 1],
+      ["added", 0, 3],
+    ],
+  );
+});
+
 test("a scene break is drawn but does not count as a position", () => {
   const content = doc(p("a", "1"), { type: "horizontalRule" }, p("b", "2"));
   assert.deepEqual(

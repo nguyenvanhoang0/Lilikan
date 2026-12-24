@@ -183,6 +183,7 @@
 {#if working}
   <CreateVersionDialog
     bind:open={creating}
+    {readOnly}
     {docTitle}
     source={working}
     {oncreate}
@@ -192,6 +193,7 @@
   {@const { version_id } = target}
   <SetMainDialog
     bind:open={settingMain}
+    {readOnly}
     {docTitle}
     version={target}
     {impact}

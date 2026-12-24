@@ -96,7 +96,7 @@ Bản đồ phiên bản; nhánh, điểm gộp; khung Phụ thật ([P-B63](P-B
 
 - **Đã đọc** 11/11 và #780. Đọc thêm `compare.rs` 50–230 (phần đọc đoạn và dãy tăng dài nhất) và `create.rs` 50–124 để bản mẫu cho cùng kết quả với lõi; `NotesPanel.svelte`, `ToolRail.svelte`, `modal.ts`, `Toast.svelte`, `App.svelte` 455–600 để theo cách dựng cột, trả focus và quay lại.
 - **Đã xong:** `version-book.ts` (tạo, ghi chữ, đặt bản chính), `compare.ts` (so theo đoạn, gom chỗ), `VersionsPanel`, hai hộp, `VersionCompare`; `*Sample.svelte` nối với `sample.ts`. Thành phần chỉ nhận props, nên phiếu nối lệnh thay hai tệp `*Sample` và bỏ `compareContents`, `version-book.ts` phần ghi.
-- **Kiểm:** 13 ca Node, 25 ca Playwright. Màn mới nên trên mã cũ không có gì để chạy; thay vào đó đã thử 9 đột biến (gộp theo ID, đếm việc cấp ID, bản đang viết không dời, tự động nhảy sai, khung về đầu trang, hàng luôn bên trái, Hoàn tác còn khi chỉ đọc, lỗi lan sang hàng khác, Enter khi ghép Telex), ca tương ứng đều đỏ. Ảnh ở `app/screenshots/P-B82/`.
+- **Kiểm:** 14 ca Node, 29 ca Playwright (sau vòng 1). Màn mới nên trên mã cũ không có gì để chạy; thay vào đó đã thử 9 đột biến (gộp theo ID, đếm việc cấp ID, bản đang viết không dời, tự động nhảy sai, khung về đầu trang, hàng luôn bên trái, Hoàn tác còn khi chỉ đọc, lỗi lan sang hàng khác, Enter khi ghép Telex), ca tương ứng đều đỏ. Ảnh ở `app/screenshots/P-B82/`.
 - **Bộ đầy đủ ở máy này:** `cargo test` đạt, riêng ba ca `rebuild_faults` chỉ đọc đỏ khi chạy bằng root và đạt bằng tài khoản thường. Playwright còn đỏ một ca `editor.spec.js:379`, đỏ cả khi bỏ thư mục `versions`, xanh trên CI.
 - **Ngoài Phạm vi sửa:** `app/tests/feature-views.spec.js` lấy nguyên đoạn sửa của #796 (tải trước máy chủ thử). Ca này đỏ trên Windows CI vì lần tải đầu quá 5 giây; có hay không có thư mục `versions` đều đạt khi máy rảnh.
 - **Cho phiếu nối lệnh:** nên sửa `ver_compare` để bỏ qua việc cấp ID; hiện giao diện tự lọc. Lõi không trả đoạn không đổi, nên giao diện ghép chúng theo thứ tự để biết chỗ cuộn. Lối về tự động ngoài Hoàn tác chưa có.
@@ -115,11 +115,14 @@ Bản đồ phiên bản; nhánh, điểm gộp; khung Phụ thật ([P-B63](P-B
 | Chữ «neo» trong hộp Đặt | «neo ghi chú», «neo lịch sử» | «chỗ gắn» | Theo chữ ở Mục tiêu |
 | So sánh | mở ngay trong vùng viết, bản đang viết bên trái | trang riêng, bản số nhỏ bên trái, hai khung có đầu ghi tên bản | Hợp đồng |
 | Khung Phụ | cạnh vùng viết | trang một khung | Hợp đồng, khung thật ở phiếu nối lệnh |
+| Nền chữ chỉ đọc | `--bg2` | `--color-bg`, như nền trang | Chưa có token cho `--bg2` (như P-B68); vẫn khác trang viết |
+| Dòng nguồn ở hộp Lưu phiên bản | «bản đang thao tác» | «bản đang viết» | Cùng chữ với dấu «Đang viết» và câu «Chưa có mốc để so sánh…» của Hợp đồng |
 | Đoạn khác | chỉ nền màu | nền màu, dấu và chữ | Hợp đồng |
 | Kho chỉ đọc | câu riêng | câu của `ViewStateNotice` | Hợp đồng |
 | Chip nhánh, điểm gộp, Bản đồ phiên bản | có | không | Mục Không làm |
 
 **Câu hỏi cho TL:** không có.
 
-- **Bước kế:** duyệt vòng 1; Người kiểm xem hình trên Windows.
-- **Tiêu hao:** 1 phiên; không đọc được % hạn mức.
+- **Sửa vòng 1:** (1) mỗi lần sang chỗ khác đều cuộn lại, kể cả khi hai chỗ cùng trỏ một đoạn; (2) hai hộp không gửi được khi kho chuyển sang chỉ đọc hay bận lúc hộp đang mở, hộp ở lại để không mất tên đã gõ; (3) nút «Đóng so sánh», «Đóng khung Phụ» không viền, không nền; (4) nền chữ chỉ đọc khác trang viết; (5) theo gợi ý, đoạn không đổi được ghép theo ID, không có ID thì theo vị trí, như lõi. Một ca Node và bốn ca Playwright mới đều đỏ trên mã vòng 1 (`node --test src/lib/features/versions/versions.test.js`; `playwright test versions.spec.js -g "each step scrolls|left open|flat"`), nay đạt. Chụp lại ba ảnh so sánh, thêm hai ảnh khung Phụ.
+- **Bước kế:** duyệt vòng 2; Người kiểm xem hình trên Windows.
+- **Tiêu hao:** 2 phiên; không đọc được % hạn mức.

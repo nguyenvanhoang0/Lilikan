@@ -8,6 +8,8 @@
 
   interface Props {
     open: boolean;
+    // Kho không ghi được, kể cả khi đổi lúc hộp đang mở: hộp ở lại, chỉ không gửi được.
+    readOnly: boolean;
     docTitle: string;
     version: DocVersionInfo;
     impact: { readonly notes: number; readonly scenes: number };
@@ -16,6 +18,7 @@
 
   let {
     open = $bindable(),
+    readOnly,
     docTitle,
     version,
     impact,
@@ -33,7 +36,7 @@
   ]);
 
   function submit(): void {
-    if (!open) return;
+    if (!open || readOnly) return;
     open = false;
     onsubmit();
   }
@@ -54,6 +57,7 @@
     <Button
       variant="primary"
       label={t("versions.main.submit")}
+      disabled={readOnly}
       onclick={submit}
     />
   {/snippet}

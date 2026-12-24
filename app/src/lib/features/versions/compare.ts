@@ -190,11 +190,12 @@ function changeKind({ before, after }: ParagraphChange): PlaceKind | null {
   return textOf(before) === textOf(after) ? "format" : "changed";
 }
 
-// Các cặp vị trí của đoạn có ở cả hai bản. Lõi không trả đoạn không đổi; chúng giữ nguyên thứ tự nên ghép lần lượt.
+// Các cặp vị trí của đoạn có ở cả hai bản. Lõi không trả đoạn không đổi; ghép lại chúng theo đúng cách lõi khớp:
+// có ID thì theo ID, không có thì cùng vị trí.
 function matchedPairs(
   res: VerCompareRes,
-  beforeCount: number,
-  afterCount: number,
+  before: readonly JsonValue[],
+  after: readonly JsonValue[],
 ): (readonly [number, number])[] {
   const pairs: (readonly [number, number])[] = [];
   const seenBefore = new Set<number>();
@@ -211,12 +212,16 @@ function matchedPairs(
     if (from !== null) seenBefore.add(from);
     if (to !== null) seenAfter.add(to);
   }
-  const rest = (count: number, seen: ReadonlySet<number>) =>
-    Array.from({ length: count }, (_, i) => i).filter((i) => !seen.has(i));
-  const restAfter = rest(afterCount, seenAfter);
-  rest(beforeCount, seenBefore).forEach((from, index) => {
-    const to = restAfter[index];
-    if (to !== undefined) pairs.push([from, to]);
+  const unchangedById = new Map<string, number>();
+  before.forEach((node, index) => {
+    const id = paragraphId(node);
+    if (id !== null && !seenBefore.has(index)) unchangedById.set(id, index);
+  });
+  after.forEach((node, to) => {
+    if (seenAfter.has(to)) return;
+    const id = paragraphId(node);
+    const from = id === null ? to : unchangedById.get(id);
+    if (from !== undefined) pairs.push([from, to]);
   });
   return pairs;
 }
@@ -247,8 +252,8 @@ export function buildPlaces(
 
   const pairs = matchedPairs(
     res,
-    paragraphsOf(beforeContent).length,
-    paragraphsOf(afterContent).length,
+    paragraphsOf(beforeContent),
+    paragraphsOf(afterContent),
   );
   // Đoạn có ở cả hai bản đứng gần nhất phía trước, tính ở khung có đoạn này.
   const nearest = (position: number, own: 0 | 1, other: 0 | 1) =>

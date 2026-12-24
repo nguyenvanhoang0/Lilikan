@@ -10,13 +10,21 @@
 
   interface Props {
     open: boolean;
+    // Kho không ghi được, kể cả khi đổi lúc hộp đang mở: hộp ở lại, chỉ không gửi được.
+    readOnly: boolean;
     docTitle: string;
     // Bản đang viết, được chép sang bản mới.
     source: DocVersionInfo;
     oncreate: (label: string | null) => void;
   }
 
-  let { open = $bindable(), docTitle, source, oncreate }: Props = $props();
+  let {
+    open = $bindable(),
+    readOnly,
+    docTitle,
+    source,
+    oncreate,
+  }: Props = $props();
 
   let name = $state("");
   let form = $state<HTMLElement>();
@@ -32,7 +40,7 @@
   });
 
   function submit(): void {
-    if (!open) return;
+    if (!open || readOnly) return;
     open = false;
     oncreate(name.trim() || null);
   }
@@ -59,6 +67,7 @@
     <Button
       variant="primary"
       label={t("versions.create.submit")}
+      disabled={readOnly}
       onclick={submit}
     />
   {/snippet}
