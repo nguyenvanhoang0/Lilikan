@@ -28,6 +28,9 @@ Bản để mọi tài khoản AI đọc được thiết kế mà không cần 
 - **A10** (23/12, chủ dự án chốt 09:47): «Hệ cấp bậc, cây kỹ năng, chỉ số» (`wiki.stat`) chuyển từ Nâng cao xuống Cơ bản; bậc con và luật nối hai hệ thuộc «Quan hệ nâng cao». Phiếu dựng màn ([P-B84](../phieu/P-B84-bo-cong-cu-cua-truyen.md)) lấy mức ở `danh_muc_ma.toml`, không theo bản sao. Gói LitRPG bật thêm «Quan hệ nâng cao» (chủ dự án chốt 14:01), để có bậc con.
 - **A18 §Cấp bậc** (23/12, theo A10): hàng «So sánh, luật nối hai hệ» tách thành «So trong cùng hệ: Có, Có» và «Luật nối hai hệ: —, Có»; dòng 77 bỏ «so sánh trong cùng hệ» khỏi phần Nâng cao.
 
+- **F7** (24/12, theo A1.2 #118): bỏ «Kiểm tra» khỏi hai câu nêu nơi đề xuất «Có thể trùng» (§3 dòng dẫn, hàng Ngưỡng). Repo đã sửa, canvas chờ P-T21, nên bản chép F7 tạm khác canvas ở hai chỗ này.
+- **Chủ dự án chốt 24/12 23:42:** ngưỡng của Kiểm tra (#115) dùng đúng số thiết kế, bật sẵn, chỉ hiện trong mục Kiểm tra; khung phụ xếp chồng (#116) cao ít nhất 240 px mỗi khung; Quyển còn bản thảo thì bản thảo về Truyện như F7, lõi sửa ở [P-A66](../phieu/P-A66-xoa-quyen-con-ban-thao.md). Chữ «Cần chốt» ở A1.2 #115, #116 bỏ khi sửa canvas.
+
 ## Thay đổi canvas đã đồng bộ
 
 ### 24/12 · Kiểm tra trong lúc viết, bớt thiết kế lặp, bốn chỗ hai cách làm
@@ -42,7 +45,7 @@ Canvas phiên bản `1798123671-83e7`. Chép lại A0, A1.1, A1.2, A5, A7, A8, A
 - **Bốn chỗ hai cách làm** (A1.2 #118): Xóa Quyển chỉ bỏ nhóm (A20 §1 theo F7 §1); Mục tiêu viết một hộp cho hai mức (A26 §2, A27); «Mục tiêu chương» đổi tên «Độ dài chương dự kiến» (A0, P10, P10b; khóa `goal` giữ nguyên); mâu thuẫn dữ liệu và hồ sơ trùng vào Cần xử lý; tên dịch duyệt ở A28, «Cho vào gói» theo người nhận ở A26 §2.
 - Đặc tả sửa theo: 09 M6 (nơi hiện cảnh báo mệnh đề), 16 (lối vào Gộp hồ sơ).
 - Số dòng dời ở các phiếu chưa xong có trỏ vào các bảng trên (P-B72, P-B80, P-B82, P-B86, P-D07, P-M67) và ở tra cứu §A, §C1, §D. P-B76 đang có PR mở (#777) nên không sửa: trong bản mới, A24 §5 ở dòng 121–143 (`van-ban`), `S_w` ở 592–625, `sItem` của A0 ở 4464–4492.
-- **Lệch còn mở:** Quyển còn bản thảo thì lõi và [P-B80](../phieu/P-B80-luu-tru-xoa-khoi-phuc.md) chặn, còn F7 và A20 đưa bản thảo về Truyện: chờ chủ dự án chốt.
+- **Lệch đã chốt 23:42:** Quyển còn bản thảo thì bản thảo về Truyện như F7 và A20; [P-B80](../phieu/P-B80-luu-tru-xoa-khoi-phuc.md) đã sửa, lõi ở [P-A66](../phieu/P-A66-xoa-quyen-con-ban-thao.md).
 
 ### 23/12 · Logo chính thức; phân loại vùng cần thu nhỏ
 
