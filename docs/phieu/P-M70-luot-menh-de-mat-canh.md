@@ -1,6 +1,6 @@
 # P-M70 · Lượt mệnh đề mất cảnh: nổi lên, ẩn được, tự về khi khôi phục
 
-- **Tạo lúc** 2026-12-24 22:00 (UTC+07:00)
+- **Tạo lúc** 2026-12-24 21:38 (UTC+07:00)
 - **Ảnh hưởng đến** `prop_turns`, `prop_propositions`; việc Cần xử lý `turn_orphaned`; [P-M64](P-M64-loc-menh-de-theo-chuong-dang-chua-canh.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md); màn Mệnh đề (8C-8).
 - **Bản sửa của** Không có. Hàng 8C-4 (MD-04) của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31.
 
