@@ -1,7 +1,8 @@
 <script lang="ts" generics="Value extends string">
   interface Props {
     label: string;
-    options: readonly { value: Value; label: string }[];
+    // Lựa chọn `disabled` vẫn hiện nhưng mờ; nơi gọi ghi lý do cạnh nhóm.
+    options: readonly { value: Value; label: string; disabled?: boolean }[];
     value: Value;
     onchange: (value: Value) => void;
   }
@@ -11,12 +12,13 @@
 
 <div class="segments" role="radiogroup" aria-label={label}>
   {#each options as option (option.value)}
-    <label>
+    <label class:unavailable={option.disabled}>
       <input
         type="radio"
         {name}
         value={option.value}
         checked={value === option.value}
+        disabled={option.disabled}
         onchange={() => onchange(option.value)}
       />
       <span>{option.label}</span>
@@ -52,6 +54,12 @@
     border-radius: var(--radius-control);
     color: var(--color-text);
     font-size: var(--font-size-secondary);
+  }
+  .unavailable {
+    cursor: default;
+  }
+  .unavailable span {
+    color: var(--color-text-muted);
   }
   input:checked + span {
     color: var(--color-on-accent);
