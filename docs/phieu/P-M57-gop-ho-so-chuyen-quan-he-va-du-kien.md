@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** WIKI-15, màn gộp hồ sơ ([P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md)) khi nối lệnh thật (P-B47, dự kiến), 8C-5.
 - **Bản sửa của** Không có. Hàng 8A-9 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), mở rộng sang M7; chủ dự án đồng ý 23/12 09:24. TL thấy khi kiểm 23/12: M7 tra theo ID hiện hành, nên sau khi gộp, dữ kiện cũ của hồ sơ bị gộp không còn đọc ra. Sửa 23/12 (TL, chủ dự án đồng ý 14:01): Hạng Cơ chế, nhóm ca biên, dòng Ngoài miền để qua cổng nhận việc; luật trùng mốc của cấp bậc và kỹ năng. Sửa 23/12 (TL) theo mô phỏng [#667](https://github.com/nguyenvanhoang0/Lilikan/pull/667), chủ dự án đồng ý 19:04: kiểu trả về của điểm nối, `op_id` cho từng quan hệ, nghĩa của trùng khoảng và dữ kiện trùng, cách nhận biết hàng đã sửa, sáu ca mới.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10, N0) · **Mô phỏng** #667 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10, N0) · **Mô phỏng** #667 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M42](P-M42-quan-he-truc-tiep.md), [P-M47](P-M47-trang-thai-theo-moc.md), [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md) đã gộp); **Mở khóa** 8C-5 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -83,17 +83,28 @@ MHT-02, MHT-05, MHT-06. Mỗi hồ sơ tới 500 quan hệ, 500 dữ kiện. Ngo
 
 - [x] Ca đỏ theo Bảng ca
 - [x] Trait và M2
-- [ ] Điểm nối M3, M7; Bàn giao
+- [x] Điểm nối M3, M7; Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười tám ca của Bảng ca đạt; ca 1–8, 13, 14, 16–18 đỏ trước khi sửa.
-- [ ] Ca cũ `wiki_merge_works_with_m7_off` vẫn đạt, vì gọi hàm cũ không có điểm nối.
-- [ ] `tools/check_boundaries.py` đạt.
+- [x] Mười tám ca của Bảng ca đạt; ca 1–8, 13, 14, 16–18 đỏ trước khi sửa.
+- [x] Ca cũ `wiki_merge_works_with_m7_off` vẫn đạt, vì gọi hàm cũ không có điểm nối.
+- [x] `tools/check_boundaries.py` đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Đã kiểm cục bộ. Xem CI của commit cuối trên PR #731, không tạo commit riêng để ghi CI.
 
 ## Không làm
 
 Dời bù quan hệ, dữ kiện của lượt gộp có từ trước phiếu này (dữ liệu bản phát triển); `moc_knowledge`, `moc_claims`, `rel_goals`, `rel_adjacency` (chưa có mã ghi). Mệnh đề (8C-5), cảnh có mặt, ý tưởng; chọn trường mâu thuẫn của Wiki; điểm độ khớp; việc trong Cần xử lý (chờ điểm nối chung của N2).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục tiếp tục (đã có trong bước bắt đầu), 12/12 mục phiếu, 1/1 Rust. Đọc thêm mẫu PR, SO_HUU, danh mục, DDL M2/M3/M7, trạng thái P-M54/P-M55 để kiểm phạm vi và cột ảnh. Tra chữ ký và bộ thử N2, M2–M4, M7, đoạn tạo Chương và cạnh, đọc khoảng và thứ tự kể để dựng kho thật, tránh dùng lại Chương trống. Tra setup_env, quick_check, check_boundaries và check_phieu_doc để xử lý môi trường và cập nhật riêng mục lục phiếu.
+- **Đã xong** cả ba điều kiện ở [xác nhận kế hoạch](https://github.com/nguyenvanhoang0/Lilikan/pull/731#issuecomment-8018583819).
+  1. M3 chuyển đầu mọi nhánh. A–B thành B–B rồi Lưu trữ qua N1. So tập biên, tách trùng khỏi vi phạm cần đối chiếu, giữ lượt Lưu trữ cũ.
+  2. M2 ghi thứ tự và ảnh từng phần. Đã thử lỗi sau hai lần ghi, hoàn tác M7 trước M3, từ chối khi hàng đổi hoặc thiếu, gửi lại, phục hồi và nhật ký cũ.
+  3. M7 cắt cả hai phía theo mốc sau gần nhất, so trùng sau nối, giữ nguyên hàng nguồn trùng. Ca Chương và cảnh đầu dùng thứ tự thật với cảnh do bộ thử đặt vào cùng đơn vị. Phân biệt tắt Timeline và tắt tra cứu.
+- **Kiểm** 18/18 ô, 22 ca tích hợp và ca phục hồi. Tắt khử trùng hoặc bỏ qua lỗi điểm nối trong bản sao thử làm đỏ đúng ca 17 và 9. Đã chạy lại 21 ca vòng đời Wiki sau khi cập nhật kỳ vọng JSON P-M12 và chạy tiếp các bộ còn lại. Rust, SQLite, hợp đồng, tools/check_*.py và ba lệnh pnpm đạt.
+- **Còn mở** Đối chiếu CI trên PR #731. P-M54/P-M55 chưa gộp, phần cấp bậc và kỹ năng do hai phiếu đó nối sau.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo. 2 phiên.
+- **Câu hỏi cho chủ dự án** Không còn câu hỏi.
