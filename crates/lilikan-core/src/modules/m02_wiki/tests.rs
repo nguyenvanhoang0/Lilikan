@@ -14,6 +14,7 @@ use crate::{
     },
 };
 
+mod catalog;
 mod definition;
 mod lifecycle;
 mod migration;

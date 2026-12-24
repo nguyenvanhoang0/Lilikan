@@ -14,7 +14,10 @@ use lilikan_core::{
 };
 use tauri::State;
 
-use crate::state::{AppState, utc_now_ms};
+use crate::{
+    state::{AppState, utc_now_ms},
+    vault::fill_wiki_defaults,
+};
 
 #[tauri::command]
 pub(crate) fn lib_shelf_list(
@@ -29,7 +32,11 @@ pub(crate) fn lib_story_create(
     state: State<'_, AppState>,
     req: LibStoryCreateReq,
 ) -> Result<LibStoryCreateRes, AppError> {
-    n2_library::lib_story_create(&state.session()?.vault, req, utc_now_ms()?)
+    let session = state.session()?;
+    let res = n2_library::lib_story_create(&session.vault, req, utc_now_ms()?)?;
+    // Bù cả kho, vì phạm vi Thư viện cũng có thể còn thiếu.
+    fill_wiki_defaults(&session.vault);
+    Ok(res)
 }
 
 #[tauri::command]
