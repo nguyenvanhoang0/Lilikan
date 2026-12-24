@@ -262,6 +262,14 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M61](P-M61-khoi-phuc-noi-dung-da-go.md) | Ý tưởng: khôi phục nơi dùng đã gỡ | D | Đợt 3 (3f) | S | Thường | — | P-M17 |
 | [P-M62](P-M62-thu-hoi-moc-khong-dich.md) | Thu hồi được nhãn đăng không đích sau khi bật lại Đăng kỳ | D | Đợt 3 (7F) | S | Thường | — | P-B88 |
 | [P-M63](P-M63-giu-ban-ghi-da-go.md) | Bản ghi theo mốc đã gỡ vẫn ở Lịch sử và lấy lại được | D | Đợt 4 (9) | S | Thường | Schema | P-M58, P-M47 |
+| [P-M64](P-M64-loc-menh-de-theo-chuong-dang-chua-canh.md) | Lọc mệnh đề theo Chương đang chứa cảnh bắt đầu | D | Đợt 4 (8C) | S | Thường | — | P-M41 |
+| [P-M65](P-M65-gop-ho-so-chuyen-menh-de.md) | Gộp hồ sơ chuyển cả người và đáp án trong Mệnh đề | D | Đợt 4 (8C) | S | Thường | — | P-M41, P-M57 |
+| [P-M66](P-M66-timeline-bao-canh-doi-cho.md) | Timeline báo mô-đun khi cảnh đổi chỗ, Lưu trữ hoặc khôi phục | D | Đợt 4 (4-S) | S | Cơ chế | Cơ chế (N0, N10) | P-A60, P-B43 |
+| [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md) | Bảng câu trả lời theo người: ai biết gì, ai nói dối | D | Đợt 4 (8C) | M | Cơ chế | Cơ chế (N0, N11) | P-M41 |
+| [P-M68](P-M68-quan-he-tai-moc.md) | Quan hệ có hiệu lực tại mốc: ai sở hữu, ai đang giữ | D | Đợt 4 (9) | M | Thường | — | P-M47, P-M56 |
+| [P-M69](P-M69-doi-moc-anh-huong-du-kien.md) | Dời Chương, cảnh thì báo dữ kiện theo mốc bị ảnh hưởng | D | Đợt 4 (9) | M | Thường | — | P-M66, P-M63, P-A60 |
+| [P-M70](P-M70-luot-menh-de-mat-canh.md) | Lượt mệnh đề mất cảnh: nổi lên, ẩn được, tự về khi khôi phục | D | Đợt 4 (8C) | M | Cơ chế | Schema, Cơ chế (N8, N10) | P-M66, P-M41, P-A60 |
+| [P-M71](P-M71-cay-gia-dinh-va-xung-ho.md) | Cây gia đình và xưng hô tự tính | D | Đợt 4 (8A) | M | Thường | — | P-M42, P-M60 |
 | [P-T01](P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md) | PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2 | TL | Đợt 2 | M | TL | — | — |
 | [P-T02](P-T02-bat-bien-ca-n1-va-n4.md) | Bất biến, bảng ca và dòng MHT cho N1 (nhiều bản sao dữ liệu) và N4 (hệ tệp Windows) | TL | Đợt 2 | M | TL | — | — |
 | [P-T03](P-T03-bat-bien-ca-n3-unicode-viet.md) | Bất biến, bảng ca và dòng MHT cho N3 (văn bản Unicode và tiếng Việt) | TL | Đợt 2 | M | TL | — | — |

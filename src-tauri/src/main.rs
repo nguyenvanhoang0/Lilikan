@@ -15,6 +15,7 @@ mod search;
 mod state;
 #[cfg(test)]
 mod tests;
+mod timeline;
 mod translation;
 mod vault;
 mod wiki;
@@ -106,6 +107,17 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         wiki::wiki_alias_add,
         wiki::wiki_alias_edit,
         wiki::wiki_alias_remove,
+        timeline::tl_view_get,
+        timeline::tl_timeline_list,
+        timeline::tl_scene_create,
+        timeline::tl_scene_update,
+        timeline::tl_scene_move,
+        timeline::tl_scene_archive,
+        timeline::tl_scene_restore,
+        timeline::tl_arc_create,
+        timeline::tl_arc_update,
+        timeline::tl_arc_member_add,
+        timeline::tl_arc_member_remove,
         journey::jour_session_list,
         journey::jour_note_list,
         journey::jour_note_add,
