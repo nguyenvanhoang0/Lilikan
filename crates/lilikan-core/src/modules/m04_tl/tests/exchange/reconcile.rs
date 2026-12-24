@@ -106,6 +106,7 @@ fn reconcile_choice(mode: &str, explicit: bool) {
             pane_id: pane.into(),
             is_main_pane: false,
             workspace_key: None,
+            continue_writing: false,
         })
         .unwrap();
     let token = e.acquire_edit_rights(t, pane).unwrap();

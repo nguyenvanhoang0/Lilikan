@@ -172,6 +172,7 @@ impl Case {
 fn open(editor: &Editor, target: DocTarget) -> EdDocOpenRes {
     editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target,
             pane_id: "draft".into(),
             workspace_key: Some(WORKSPACE.into()),

@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-24 08:20 (UTC+07:00)
 - **Ảnh hưởng đến** nhập gói ([P-A55](P-A55-so-khop-truoc-nhap-va-id-nguon-khi-sao-chep.md), [P-A56](P-A56-kiem-neo-nguon-va-giu-ban-kho-cho-codec.md)), codec Timeline ([P-M35](P-M35-codec-goi-timeline.md)), màn nhập gói khi nối lệnh thật ([P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md)).
-- **Bản sửa của** Không có. TL thấy khi đọc mã và dựng thử cho PR #528 (24/12); chủ dự án đồng ý mở phiếu 24/12 08:11. Sửa 24/12 (TL) theo mô phỏng #727, chủ dự án đồng ý 14:18: công thức tính tập Doc, nghĩa của «lần gắn dùng được», bốn ca mới, giữ `reconciled_mention`. Khi P-M35 gộp thì thêm `matching.rs`, `load.rs`, `parts/anchor_save.rs` của `m04_tl` vào Mục lục đọc.
+- **Bản sửa của** Không có. TL thấy khi đọc mã và dựng thử cho PR #528 (24/12); chủ dự án đồng ý mở phiếu 24/12 08:11. Sửa 24/12 (TL) theo mô phỏng #727, chủ dự án đồng ý 14:18: công thức tính tập Doc, nghĩa của «lần gắn dùng được», bốn ca mới, giữ `reconciled_mention`. P-M35 gộp 24/12: thêm bốn hàng của `m04_tl` vào Mục lục đọc.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #727 đã duyệt 24/12 · **Trạng thái** cho · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #727 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-M35](P-M35-codec-goi-timeline.md) (codec Timeline phải có trên `main`); **Mở khóa** —
 
 ## Mục lục đọc
 
-**10 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A62`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**14 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A62`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -23,8 +23,12 @@
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 213–228 | 213–228 | 88 |
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 216–283 | 216–283 | 305 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 615–662 | 615–662 | 156 |
+| 11 | `crates/lilikan-core/src/modules/m04_tl/exchange/matching.rs` | dòng 5–182 | 5–182 | 635 |
+| 12 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 118–155 | 118–155 | 168 |
+| 13 | `crates/lilikan-core/src/modules/m04_tl/exchange/mod.rs` | dòng 46–125 | 46–125 | 234 |
+| 14 | `crates/lilikan-core/src/modules/m04_tl/parts/anchor_save.rs` | dòng 41–80 | 41–80 | 140 |
 
-Ngoài bảng: `crates/lilikan-core/src/modules/m04_tl/exchange/matching.rs` (P-M35, chưa có trên `main`; TL thêm số dòng khi mở phiếu).
+P-M35 đã gộp 24/12 (#528), các hàng 11–14 thuộc phiếu đó.
 
 ## Mục tiêu
 

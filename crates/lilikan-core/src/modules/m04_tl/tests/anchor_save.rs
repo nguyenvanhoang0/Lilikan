@@ -54,6 +54,7 @@ impl SaveFixture {
         let token = editor.acquire_edit_rights(target, PANE).unwrap();
         let blank = editor
             .ed_doc_open(EdDocOpenReq {
+                continue_writing: false,
                 target,
                 pane_id: PANE.into(),
                 is_main_pane: true,
@@ -780,6 +781,7 @@ fn assert_rolled_back(f: &SaveFixture, revision: Uuid) {
     let opened = f
         .editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target: f.target,
             pane_id: PANE.into(),
             is_main_pane: true,

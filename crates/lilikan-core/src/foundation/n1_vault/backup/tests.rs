@@ -376,6 +376,7 @@ fn independent_doc(vault: &Vault) -> (Editor, DocTarget) {
 
 fn open_doc(target: DocTarget) -> EdDocOpenReq {
     EdDocOpenReq {
+        continue_writing: false,
         target,
         pane_id: "primary".into(),
         is_main_pane: true,
@@ -438,6 +439,7 @@ fn c09_workspace_full_preserves_mark_and_pending_text() {
     assert_eq!(
         editor
             .ed_doc_open(EdDocOpenReq {
+                continue_writing: false,
                 is_main_pane: false,
                 ..open_doc(target)
             })

@@ -8,6 +8,8 @@ pub mod calendar;
 pub(crate) mod doc_references;
 /// Bên cung cấp mẫu đọc các ca JSON của hợp đồng.
 pub mod fixture;
+/// Điểm nối ghi trong giao dịch gộp Wiki.
+pub mod profile_merge;
 /// Hợp đồng đọc Quan hệ.
 pub mod rel;
 /// Hợp đồng đọc Timeline.

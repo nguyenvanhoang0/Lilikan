@@ -8,14 +8,16 @@ use crate::contracts::wiki::v1::{Lifecycle, ProfileGetRequest, ResolveRequest};
 use rusqlite::OptionalExtension;
 mod data;
 mod graph;
+mod merge;
 mod reader;
 pub use data::{get_relation, list_relations};
 use data::{load, read_span, store, uuid};
 use graph::SpanSource;
+pub use merge::RelationMerge;
 pub use reader::RelationReader;
 
 /// Biên tồn tại. Chương và cảnh cuối được tính trọn.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum Bound {
     Chapter(Uuid),
     Scene(Uuid),
@@ -25,7 +27,7 @@ pub enum Bound {
 }
 
 /// Một khoảng tồn tại của quan hệ.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Span {
     pub id: Uuid,
     pub start: Bound,
@@ -34,7 +36,7 @@ pub struct Span {
 }
 
 /// Dữ liệu nền. Khi tạo, id là op_id của lượt ghi.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Relation {
     pub id: Uuid,
     pub context: Uuid,
@@ -281,3 +283,6 @@ pub fn set_archived(
         })
     })
 }
+
+mod places;
+pub use places::*;
