@@ -60,7 +60,8 @@ MHT-02, MHT-05.
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [x] Ca đỏ theo Bảng ca
-- [x] Worker và đường đóng phiên
+- [ ] Worker và đường đóng phiên (còn điểm đánh thức chung và bốn ca theo [quyết định 23/12](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-7997945922), làm sau đo)
+- [x] Đo đối chứng trên nhánh riêng theo [quyết định 22/12](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-7935780233)
 - [ ] 30 lượt Windows, Bàn giao
 
 ## Nghiệm thu
@@ -74,9 +75,9 @@ Nối lệnh Tìm kiếm (P-B29); nút thử lại trên giao diện; sửa lõi
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục tiếp tục, 3/3 mục phiếu, 1/1 mục Rust. Đọc thêm mẫu PR, SO_HUU.toml, [tim] và loi.toml để tra phạm vi, tham số và lỗi. Đối chiếu worker 4e2537a, đường mở, ghi, đóng của adapter, N5 và bộ thử P-C11 để đặt điểm ngắt. Tra giao dịch, VaultLease và Writer của N1 để định vị chỗ nhả khóa, ca b16, b17, b33 và cấu hình CI để kiểm khóa, hạn đóng và khả năng chạy lặp.
-- **Đã xong** Worker theo phiên nhận tín hiệu mở kho và commit. Chẩn đoán chỉ ghi mã lỗi qua stderr, có hook đọc trong bộ thử. Đóng kênh, hủy rồi chờ nhả kho kể cả khi qua hạn mềm. Theo [điều kiện duyệt](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-7887937005), mở hẹp N5 cho ca 7, kiểm cờ sau khi ghi trước commit Index. API công khai và thứ tự xác nhận con trỏ giữ nguyên. Ca 5 chặn một commit thật, kiểm 41 → 43 trên cùng worker.
-- **Kiểm** Linux đạt fmt, clippy, cargo test, kiem_tra.py, kiem_hop_dong.py, mọi tools/check_*.py và pnpm check, lint, format:check. [Đối chứng và tự kiểm](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-7888152657). Máy thiếu sudo, dùng thư viện cục bộ trong /tmp.
-- **Còn mở** Ca 7 vượt hạn 900 ms khi chạy trên Windows. Đã thêm mốc đo để phân biệt chờ nhật ký, join worker, thả phiên và lấy lại khóa. Ca 6 cần 30 cặp lượt Windows trên main và nhánh, đếm lần đầu riêng b17 và b33. Ca 1 tìm có dấu và không dấu trên Chương thật (chờ người kiểm).
-- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
-- **Câu hỏi cho chủ dự án** Bất biến cần chốt sau các lượt đo chậm là ngân sách nhả handle cuối của P-A41 trên Windows khi lô giữ hơn 500 ms. Nếu phần chậm nằm sau join, TL có tách phiếu đo tại N1 không? CI hiện không có chế độ lặp. Có cho phép workflow tạm ngoài phạm vi để đo ca 6 hay TL cấp lượt chạy?
+- **Đã đọc** 12/12 mục bắt đầu, 5/5 tiếp tục, 3/3 phiếu, 1/1 Rust và các quyết định trên #484 đến 23/12. Đọc thêm mẫu PR, SO_HUU.toml, [tim], loi.toml, workflow Kiểm để chạy cùng cấu hình Tauri. Đối chiếu worker 4e2537a, đường đóng phiên, N5, P-C11, b16/b17/b33, VaultLease, Writer và ProcessLock để đặt mốc đo. Xem ca Ý tưởng vì bộ thử đỏ sau gộp main.
+- **Đã xong** Gộp main 8a582496, giữ hủy sao lưu tự động. Phiên hủy ngay, chờ nhả kho và báo chậm theo [tim]. Ngoại lệ N5 kiểm hủy giữa các sự kiện và trước commit, không đổi API. Ca 5 giữ 41 qua hai lần đọc rồi cùng worker bắt kịp 43. Mã đo N1 và workflow chỉ ở nhánh `do/P-B54-nha-khoa`, không gộp.
+- **Kiểm** Lõi Rust và năm ca adapter tìm kiếm đạt cục bộ trên Linux. CI Linux ca 5 thấy con trỏ 42 thay vì 41. Fmt, Clippy, kiểm SQLite, hợp đồng, tools và pnpm đạt. Cargo test đỏ ở P-B41 vì fixture đăng ký lại bộ chiếu. Đo Windows riêng [A](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51477979605) và [B](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51479091417) có 39/40 mẫu đo được, không mẫu nào vượt 900 ms. A5 giữ lô lỗi locking protocol trước khi đóng.
+- **Còn mở** Ca 7 vẫn đỏ trong bộ đầy đủ, b33 cũng đỏ. Dừng sau báo cáo theo TL 22/12. Sau đo mới chuyển đánh thức về một điểm chung theo TL 23/12, thêm bốn ca, xử lý P-B41 và đo 30 cặp b17/b33. Ca 1 tìm có dấu và không dấu trên Chương thật (chờ người kiểm).
+- **Tiêu hao** 3 phiên, không có số đo hạn mức 5 giờ hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Đo riêng chưa tái hiện đoạn chậm sau join. TL có cho đo từng Writer trong bộ Tauri đầy đủ trước khi quyết định tách N1 không?
