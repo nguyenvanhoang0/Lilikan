@@ -15,7 +15,7 @@ Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn 
   | PR đổi | Job nặng được chạy |
   |---|---|
   | Tài liệu, phiếu, báo cáo định kì | không có |
-  | Chỉ `app/` | Giao diện, Linux và Windows |
+  | Chỉ `app/` | Giao diện, Linux và Windows (Windows gồm hai job, `1/2` và `2/2`) |
   | Chỉ `crates/`, `src-tauri/`, `Cargo.*` | Lõi Rust, Linux và Windows; Tauri, Windows |
   | `docs/phat-trien/sqlite/`, `docs/phat-trien/hop-dong/`, `tools/`, `.github/`, kiểu TS sinh, tệp của app mà mã Rust đọc, hoặc cả app và Rust | cả hai |
 
