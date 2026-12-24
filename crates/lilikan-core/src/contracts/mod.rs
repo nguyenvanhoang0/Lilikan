@@ -1,4 +1,4 @@
-//! Hợp đồng đọc có phiên bản giữa các mô-đun (wiki.v1, timeline.v1, lich.v1).
+//! Hợp đồng đọc có phiên bản giữa các mô-đun (wiki.v1, timeline.v1, lich.v1, rel.v1).
 //!
 //! Định nghĩa của TL ở `docs/phat-trien/hop-dong/`. Bên đọc chỉ dùng các kiểu của hợp đồng,
 //! không đọc bảng của bên cung cấp.
@@ -8,6 +8,8 @@ pub mod calendar;
 pub(crate) mod doc_references;
 /// Bên cung cấp mẫu đọc các ca JSON của hợp đồng.
 pub mod fixture;
+/// Hợp đồng đọc Quan hệ.
+pub mod rel;
 /// Hợp đồng đọc Timeline.
 pub mod timeline;
 /// Hợp đồng đọc Wiki.
@@ -21,4 +23,37 @@ fn as_safe_integer(number: &serde_json::Number) -> Option<i64> {
     (-MAX_SAFE_INTEGER..=MAX_SAFE_INTEGER)
         .contains(&value)
         .then_some(value)
+}
+
+use crate::common::error::{AppError, FieldError};
+use std::ops::RangeInclusive;
+
+// Đối chiếu với từng TOML trong bộ thử hợp đồng.
+const ID_BATCH_SIZE: RangeInclusive<usize> = 1..=500;
+
+fn invalid_field(field: &str, reason_key: &str, detail: String) -> AppError {
+    let mut error = AppError::new("input.invalid").with_detail(detail);
+    error.fields = Some(vec![FieldError {
+        field: field.into(),
+        reason_key: reason_key.into(),
+    }]);
+    error
+}
+
+/// Kiểm cận lô trước khi bỏ ID trùng, dùng chung cho bản thật và bản giả.
+pub(crate) fn validate_id_batch(field: &str, count: usize) -> Result<(), AppError> {
+    if ID_BATCH_SIZE.contains(&count) {
+        return Ok(());
+    }
+
+    let reason = if count == 0 { "required" } else { "too_long" };
+    Err(invalid_field(
+        field,
+        reason,
+        format!(
+            "{field} must contain {} to {} IDs",
+            ID_BATCH_SIZE.start(),
+            ID_BATCH_SIZE.end()
+        ),
+    ))
 }

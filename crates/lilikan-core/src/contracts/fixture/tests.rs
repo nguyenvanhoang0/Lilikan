@@ -4,6 +4,7 @@ use serde::Serialize;
 use serde_json::json;
 
 use super::*;
+use crate::contracts::ID_BATCH_SIZE;
 use calendar::CalendarProvider;
 use timeline::TimelineProvider;
 use wiki::WikiProvider;
@@ -135,9 +136,14 @@ fn read_limits_match_the_contract_definitions() {
         "../../../../../docs/phat-trien/hop-dong/doc/lich.v1.toml"
     ))
     .unwrap();
+    let rel: toml::Value = toml::from_str(include_str!(
+        "../../../../../docs/phat-trien/hop-dong/doc/rel.v1.toml"
+    ))
+    .unwrap();
     let batch_type = format!("Id[] ({}–{})", ID_BATCH_SIZE.start(), ID_BATCH_SIZE.end());
     for (contract, method, field) in [
         (&wiki, "profile_get", "ids"),
+        (&rel, "relation_get", "ids"),
         (&timeline, "scene_get", "ids"),
         (&calendar, "scene_times", "scene_ids"),
     ] {
