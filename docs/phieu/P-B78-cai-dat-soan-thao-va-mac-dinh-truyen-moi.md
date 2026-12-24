@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Cài đặt, trang Truyện
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): khối Bộ công cụ mặc định giao P-B84. Sửa 23/12 (TL) theo mô phỏng #650, chủ dự án đồng ý 14:01: đo ở khe Cài đặt thật, hai màn chung dữ liệu, thêm Ẩn và Hiện lại, gộp mục đang dùng qua xem trước. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: câu ở đầu khối Mặc định cho Truyện mới. Sửa 24/12 (TL) theo mô phỏng #739, chủ dự án đồng ý 14:18: xem trước khi áp bộ của Thư viện cho Truyện có Bản riêng, ẩn mục đang dùng cũng xem trước, trùng với mục đang ẩn, câu danh sách trống, số dòng HTML. TL giữ đổi màu cho Nhãn loại theo chốt 17/12.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #739 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #739 đã duyệt 24/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
