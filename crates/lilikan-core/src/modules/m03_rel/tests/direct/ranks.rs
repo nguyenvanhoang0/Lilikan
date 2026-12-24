@@ -125,7 +125,7 @@ fn exercise(case: u8) {
                 create_object(tx, id, "tl_scene", Some(f.scope), 1)?;
             }
             let a = Ranks::new(tx, &f.wiki, &line);
-            let s = a.create_rank_system(f.scope, "Cultivation", "character", 1)?;
+            let s = a.create_rank_system(OpId::new(), f.scope, "Cultivation", "character", 1)?;
             a.set_ranks(s, &levels(&["a", "b", "c"]))?;
             let add = |holder, r: Option<&str>, from| {
                 a.hold_rank(OpId::new(), f.context, s, holder, r, from)
@@ -201,7 +201,8 @@ fn exercise(case: u8) {
                     assert_eq!(e.fields.unwrap()[0].reason_key, "profile_type_mismatch");
                 }
                 9 => {
-                    let other = a.create_rank_system(f.scope, "Medicine", "place", 1)?;
+                    let other =
+                        a.create_rank_system(OpId::new(), f.scope, "Medicine", "place", 1)?;
                     a.set_ranks(other, &levels(&["d"]))?;
                     assert_eq!(
                         a.compare_ranks(
@@ -299,6 +300,29 @@ fn exercise(case: u8) {
                     add(h, Some("c"), scene(1))?;
                     add(h, Some("b"), c(3))?;
                     check(c(3), "c", false);
+                }
+                21 => {
+                    assert_eq!(
+                        a.create_rank_system(OpId(s), f.scope, "Cultivation", "character", 2)?,
+                        s
+                    );
+                }
+                22 => {
+                    assert_eq!(at(Bound::Unknown).unwrap_err().code, "input.invalid");
+                    let scene = Uuid::new_v4();
+                    create_object(tx, scene, "tl_scene", Some(f.scope), 1)?;
+                    add(h, Some("b"), Bound::Scene(scene))?;
+                    check(c(7), "a", true);
+                    assert_eq!(at(Bound::Scene(scene)).unwrap_err().code, "notfound.object");
+                }
+                23 => {
+                    flag(tx, &f, "wiki.rel", false);
+                    add(h, None, c(3))?;
+                    flag(tx, &f, "wiki.prof", false);
+                    assert_eq!(
+                        a.delete_holding(first).unwrap_err().detail.as_deref(),
+                        Some("wiki.prof")
+                    );
                 }
                 _ => {
                     a.edit_holding(first, Some("b"), c(4))?;
@@ -415,4 +439,19 @@ fn ties() {
 #[test]
 fn edit_delete() {
     exercise(20)
+}
+// Nghiệm thu P-M54 bổ sung MHT-06, tạo hệ.
+#[test]
+fn retry_create() {
+    exercise(21)
+}
+// Nghiệm thu P-M54 bất biến 1, cảnh chưa có bản văn.
+#[test]
+fn unplaced_scene() {
+    exercise(22)
+}
+// Nghiệm thu P-M54 công tắc ghi độc lập wiki.rel.
+#[test]
+fn feature_gates() {
+    exercise(23)
 }
