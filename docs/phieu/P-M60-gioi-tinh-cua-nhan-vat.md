@@ -77,12 +77,12 @@ MHT-02, MHT-05, MHT-13. Ngoài miền: giới tính đổi theo mốc; bản app
 ## Tiến độ
 
 - [x] Ca đỏ theo Bảng ca
-- [ ] Migration, danh mục, hàm đọc
+- [x] Migration, danh mục, hàm đọc
 - [ ] Gói, sao chép, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười ba ca của Bảng ca đạt.
+- [x] Mười ba ca của Bảng ca đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

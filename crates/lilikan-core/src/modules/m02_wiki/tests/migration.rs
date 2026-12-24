@@ -97,7 +97,7 @@ fn upgrades_0001_without_rewriting_existing_wiki_data() {
     let vault = directory.open();
     vault
         .read(DbFile::Workspace, |conn| {
-            assert_eq!(wiki_sequence(conn), 2);
+            assert_eq!(wiki_sequence(conn), 3);
             assert_eq!(attributes(conn), before);
             assert_eq!(before.len(), 1);
             assert_eq!(before[0].0, 0xf4_u128.to_be_bytes());
@@ -147,8 +147,16 @@ fn upgrades_0001_without_rewriting_existing_wiki_data() {
     assert_eq!(after.name, "Vai chính");
     assert!(after.hidden);
     assert_eq!(after.created_utc_ms, 2);
-    assert!(list_definitions(&vault, STORY, false).unwrap().is_empty());
-    assert_eq!(list_definitions(&vault, STORY, true).unwrap(), [after]);
+    let gender = get_definition(&vault, STORY, "gender").unwrap();
+    assert_eq!(gender.suggested_section(), Some("overview"));
+    assert_eq!(
+        list_definitions(&vault, STORY, false).unwrap(),
+        std::slice::from_ref(&gender)
+    );
+    assert_eq!(
+        list_definitions(&vault, STORY, true).unwrap(),
+        [after, gender]
+    );
     assert_eq!(attributes(&directory.workspace()), before);
     assert_eq!(
         get_attribute(&vault, value_id).unwrap().value,
@@ -166,7 +174,7 @@ fn fresh_schema_matches_upgraded_schema() {
         directory
             .open()
             .read(DbFile::Workspace, |conn| {
-                assert_eq!(wiki_sequence(conn), 2);
+                assert_eq!(wiki_sequence(conn), 3);
                 Ok(schema(conn))
             })
             .unwrap()
@@ -205,7 +213,7 @@ fn upgraded_workspace_refuses_m2_0001_opener_without_writing() {
             .query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |row| row.get(0))
             .unwrap();
         assert_eq!(busy, 0);
-        assert_eq!(wiki_sequence(&conn), 2);
+        assert_eq!(wiki_sequence(&conn), 3);
         assert_eq!(attributes(&conn), legacy_attributes);
         snapshot(&conn)
     };
@@ -263,16 +271,27 @@ fn rejects_unknown_wiki_migration_before_writing() {
 }
 
 #[test]
-fn gender_upgrade(){
- // Nghiệm thu P-M60 ca 8.
- let d=TestDirectory::new();
- drop(open_with_workspace_migrations_through(&d.0,"m02_wiki",2).unwrap());
- let c=d.workspace();
- c.execute_batch(SAMPLE).unwrap();
- c.execute("INSERT INTO wiki_attribute_defs(scope_id,attribute_code,name,value_kind,created_utc_ms) VALUES(?1,'custom','Màu','option',1)",[STORY.as_bytes()]).unwrap();
- let id=Uuid::new_v4();
- c.execute("INSERT INTO wiki_attribute_options VALUES(?1,?2,'custom','Đỏ',7,1,0)",params![id.as_bytes(),STORY.as_bytes()]).unwrap();
- drop(c);
- let _v=d.open();
- assert!(d.workspace().prepare("SELECT 1 FROM wiki_attribute_options WHERE option_id=?1 AND scope_id=?2 AND attribute_code='custom' AND name='Đỏ' AND sort=7 AND hidden=1 AND builtin=0 AND builtin_code IS NULL").unwrap().exists(params![id.as_bytes(),STORY.as_bytes()]).unwrap());
+fn gender_upgrade() {
+    // Nghiệm thu P-M60 ca 8.
+    let d = TestDirectory::new();
+    drop(open_with_workspace_migrations_through(&d.0, "m02_wiki", 2).unwrap());
+    let c = d.workspace();
+    c.execute_batch(SAMPLE).unwrap();
+    // Bỏ khả năng N4 để kho mẫu nâng cấp được ở chế độ ghi.
+    c.execute(
+        "DELETE FROM vault_capabilities WHERE capability_key = 'n4.route_merge'",
+        [],
+    )
+    .unwrap();
+    c.execute("INSERT INTO wiki_attribute_defs(scope_id,attribute_code,name,value_kind,created_utc_ms) VALUES(?1,'custom','Màu','option',1)",[STORY.as_bytes()]).unwrap();
+    let id = Uuid::new_v4();
+    c.execute(
+        "INSERT INTO wiki_attribute_options VALUES(?1,?2,'custom','Đỏ',7,1,0)",
+        params![id.as_bytes(), STORY.as_bytes()],
+    )
+    .unwrap();
+    drop(c);
+    let _v = d.open();
+    assert_eq!(wiki_sequence(&d.workspace()), 3);
+    assert!(d.workspace().prepare("SELECT 1 FROM wiki_attribute_options WHERE option_id=?1 AND scope_id=?2 AND attribute_code='custom' AND name='Đỏ' AND sort=7 AND hidden=1 AND builtin=0 AND builtin_code IS NULL").unwrap().exists(params![id.as_bytes(),STORY.as_bytes()]).unwrap());
 }

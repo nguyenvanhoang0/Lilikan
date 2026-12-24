@@ -254,7 +254,7 @@ fn rich() -> (TestDirectory, Vault) {
         define(&c, LIB, code, "option", None);
         let option = Uuid::new_v4();
         c.execute(
-            "INSERT INTO wiki_attribute_options VALUES(?1,?2,?3,'O',1,0,0)",
+            "INSERT INTO wiki_attribute_options(option_id,scope_id,attribute_code,name,sort,hidden,builtin) VALUES(?1,?2,?3,'O',1,0,0)",
             params![option.as_bytes(), LIB.as_bytes(), code],
         )
         .unwrap();
@@ -273,7 +273,7 @@ fn rich() -> (TestDirectory, Vault) {
     define(&c, B, "color", "option", None);
     for (id, sort) in [(30, 1), (20, 1), (19, 2)] {
         c.execute(
-            "INSERT INTO wiki_attribute_options VALUES(?1,?2,'color','O',?3,0,0)",
+            "INSERT INTO wiki_attribute_options(option_id,scope_id,attribute_code,name,sort,hidden,builtin) VALUES(?1,?2,'color','O',?3,0,0)",
             params![Uuid::from_u128(id + 1000).as_bytes(), B.as_bytes(), sort],
         )
         .unwrap();
@@ -542,28 +542,45 @@ fn missing_catalog_and_source_duplicates() {
 }
 mod review;
 
-fn gender_copy(custom:bool){
- use crate::modules::m02_wiki::{catalog::initialize_scope,definition::*};
- let (d,v)=setup();
- add_story(&v,B);
- for scope in [LIB,B]{ initialize_scope(&v,scope,5).unwrap(); }
- let dst=list_selectable_options(&v,B,"gender").unwrap()[1].id;
- rename_option(&v,dst,"Con gái").unwrap();
- let src=if custom{add_option(&v,LIB,"gender","Con gái",4).unwrap()}else{list_selectable_options(&v,LIB,"gender").unwrap()[1].id};
- let c=d.workspace();
- c.execute("INSERT INTO wiki_attributes(attribute_id,profile_id,section_code,attribute_code,value,position,updated_utc_ms) VALUES(?1,?2,'overview','gender',?3,0,5)",params![Uuid::new_v4().as_bytes(),H.as_bytes(),serde_json::json!(src).to_string()]).unwrap();
- let id=copy(&v,H,B).unwrap().id;
- let value:String=c.query_row("SELECT value FROM wiki_attributes WHERE profile_id=? AND attribute_code='gender'",[id.as_bytes()],|r|r.get(0)).unwrap();
- assert_eq!(serde_json::from_str::<Uuid>(&value).unwrap()==dst,!custom);
+fn gender_copy(custom: bool) {
+    use crate::modules::m02_wiki::{catalog::initialize_scope, definition::*};
+    let (d, v) = setup();
+    add_story(&v, B);
+    for scope in [LIB, B] {
+        initialize_scope(&v, scope, 5).unwrap();
+    }
+    let dst = list_selectable_options(&v, B, "gender").unwrap()[1].id;
+    rename_option(&v, dst, "Con gái").unwrap();
+    let src = if custom {
+        add_option(&v, LIB, "gender", "Con gái", 4).unwrap()
+    } else {
+        list_selectable_options(&v, LIB, "gender").unwrap()[1].id
+    };
+    let c = d.workspace();
+    c.execute("INSERT INTO wiki_attributes(attribute_id,profile_id,section_code,attribute_code,value,position,updated_utc_ms) VALUES(?1,?2,'overview','gender',?3,0,5)",params![Uuid::new_v4().as_bytes(),H.as_bytes(),serde_json::json!(src).to_string()]).unwrap();
+    let id = copy(&v, H, B).unwrap().id;
+    let value: String = c
+        .query_row(
+            "SELECT value FROM wiki_attributes WHERE profile_id=? AND attribute_code='gender'",
+            [id.as_bytes()],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(
+        serde_json::from_str::<Uuid>(&value).unwrap() == dst,
+        !custom
+    );
+    use crate::modules::m02_wiki::{Gender, profile_gender};
+    assert_eq!(profile_gender(&c, id), (!custom).then_some(Gender::Female));
 }
 
 #[test]
-fn gender_copy_renamed(){
- // Nghiệm thu P-M60 ca 6.
- gender_copy(false);
+fn gender_copy_renamed() {
+    // Nghiệm thu P-M60 ca 6.
+    gender_copy(false);
 }
 #[test]
-fn gender_copy_custom(){
- // Nghiệm thu P-M60 ca 13.
- gender_copy(true);
+fn gender_copy_custom() {
+    // Nghiệm thu P-M60 ca 13.
+    gender_copy(true);
 }
