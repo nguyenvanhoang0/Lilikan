@@ -335,6 +335,9 @@ fn local_values_follow_catalog_and_invalid_input_never_writes() {
     assert_eq!(read("lib.page_size").unwrap().value, 48);
     assert_eq!(read("lang.default").unwrap_err().code, "input.invalid");
     write("journal.enabled", json!(false)).unwrap();
+    // Chủ đề Sáng là mã riêng, không phải `sys` lúc Windows sáng (P-B90).
+    write("ui.theme", json!("sang")).unwrap();
+    assert_eq!(read("ui.theme").unwrap().value, "sang");
     write("ui.theme", json!("dark")).unwrap();
     write("lib.page_size", json!(24)).unwrap();
     assert_eq!(read("journal.enabled").unwrap().value, false);

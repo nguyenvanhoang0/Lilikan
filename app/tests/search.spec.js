@@ -237,11 +237,15 @@ test("uses actual key presses to move between results, excerpts and controls", a
   ).toBeFocused();
 });
 
-test("keeps labels and highlighted text readable in all five themes", async ({
+test("keeps labels and highlighted text readable in all six themes", async ({
   page,
 }) => {
   await search(page);
-  for (const theme of ["sys", "giay_am", "nga", "dong_co", "dark"]) {
+  for (const theme of ["sys", "sang", "nga", "dong_co", "giay_am", "dark"]) {
+    // `sang` không theo Windows: thử khi máy tối, vì ở máy sáng nó luôn trùng `sys` (P-B90).
+    await page.emulateMedia({
+      colorScheme: theme === "sang" ? "dark" : "light",
+    });
     await page.locator("html").evaluate((node, value) => {
       node.dataset.chuDe = value;
     }, theme);
