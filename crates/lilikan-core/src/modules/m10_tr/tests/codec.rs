@@ -340,6 +340,7 @@ fn seed_second_story(f: &Fixture) -> (StoryId, ContextId, DocId, Uuid, DocId, Uu
     let vi_b_rev = f
         .editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target: DocTarget {
                 context_id: ctx_b,
                 doc_id: vi_b,
@@ -427,6 +428,7 @@ fn seed_library_pair(f: &Fixture) -> (ContextId, DocId, Uuid, DocId, Uuid) {
     let opened = f
         .editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target,
             pane_id: "lib".into(),
             is_main_pane: false,
@@ -661,6 +663,7 @@ fn p_m38_03_library_item_pulls_source_doc_and_excludes_unrelated_story_rows() {
     let story_rev = f
         .editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target: DocTarget {
                 context_id: f.context_id,
                 doc_id: story_doc,
@@ -674,6 +677,7 @@ fn p_m38_03_library_item_pulls_source_doc_and_excludes_unrelated_story_rows() {
     let en_lib_rev = f
         .editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target: DocTarget {
                 context_id: lib_ctx,
                 doc_id: en_doc,
@@ -1372,6 +1376,7 @@ fn p_m38_unsupported_tables_block_only_rows_in_package_scope() {
     let en_b_rev = f
         .editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target: DocTarget {
                 context_id: ctx_b,
                 doc_id: en_b,
@@ -1434,6 +1439,7 @@ fn p_m38_unsupported_tables_block_only_rows_in_package_scope() {
     let en_a_rev = f
         .editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target: DocTarget {
                 context_id: f.context_id,
                 doc_id: f.en_doc,
@@ -1523,6 +1529,7 @@ fn p_m38_08_missing_codec_ignores_story_binding_outside_library_item_scope() {
     let story_rev = f
         .editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target: DocTarget {
                 context_id: f.context_id,
                 doc_id: story_doc,
@@ -1536,6 +1543,7 @@ fn p_m38_08_missing_codec_ignores_story_binding_outside_library_item_scope() {
     let en_lib_rev = f
         .editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target: DocTarget {
                 context_id: lib_ctx,
                 doc_id: en_doc,

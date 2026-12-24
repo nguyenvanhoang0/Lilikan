@@ -253,6 +253,8 @@ pub(super) struct Definition {
 
 #[derive(Debug, Deserialize, PartialEq, Serialize)]
 pub(super) struct FieldOption {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub builtin_code: Option<String>,
     pub option_id: Uuid,
     pub name: String,
     pub sort: i64,

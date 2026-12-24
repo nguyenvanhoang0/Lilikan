@@ -69,6 +69,7 @@ impl Fixture {
         let opened = self
             .editor
             .ed_doc_open(EdDocOpenReq {
+                continue_writing: false,
                 target,
                 pane_id: pane_id.clone(),
                 is_main_pane: true,

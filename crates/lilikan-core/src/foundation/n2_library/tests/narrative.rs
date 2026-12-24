@@ -677,3 +677,217 @@ fn empty_volume_replay() {
         lib_volume_delete(v, LibVolumeDeleteReq { mode: None, ..g }, 11).map(|_| ())
     });
 }
+
+fn restored(v: &Vault, outside: bool) -> (LifecycleReq<ChapterId>, VolumeId, ChapterId, String) {
+    let (s, b, c, d) = setup(v);
+    let key = chapters(v, s, None)[0].sort_key.clone();
+    archive_chapter(v, request(s, c), 10, &[]).unwrap();
+    if outside {
+        lib_volume_delete(v, group(s, b), 11).unwrap();
+    }
+    let r = request(s, c);
+    restore_chapter(v, r, outside, 12, &[]).unwrap();
+    (r, b, d, key)
+}
+fn archived_at(v: &Vault, c: ChapterId, b: Option<VolumeId>, key: String) {
+    let row:(Option<[u8;16]>,String,String)=v.read(DbFile::Workspace,|db|Ok(db.query_row(
+ "SELECT volume_id,sort_key,lifecycle FROM chapter_placements JOIN objects ON chapter_id=object_id WHERE chapter_id=?1",[c.to_bytes()],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?)))?)).unwrap();
+    assert_eq!(row, (b.map(|id| id.to_bytes()), key, "archived".into()));
+}
+
+// Nghiệm thu P-A63 ca 1.
+#[test]
+fn undo_reopens() {
+    let mut t = TestVault::new();
+    let v = t.vault();
+    let (s, b, c, _) = setup(v);
+    let key = chapters(v, s, None)[0].sort_key.clone();
+    archive_chapter(v, request(s, c), 10, &[]).unwrap();
+    lib_volume_delete(t.reopen(), group(s, b), 11).unwrap();
+    let r = request(s, c);
+    restore_chapter(t.reopen(), r, true, 12, &[]).unwrap();
+    let u = request(s, c);
+    undo_restore_chapter(t.reopen(), u, r.op_id, 13, &[]).unwrap();
+    let v = t.reopen();
+    archived_at(v, c, Some(b), key.clone());
+    history(v, u.op_id, "chapter_archive", Some(r.op_id));
+    restore_volume(v, request(s, b), 14, &[]).unwrap();
+    restore_chapter(t.reopen(), request(s, c), false, 15, &[]).unwrap();
+    let first = chapters(t.reopen(), s, Some(b)).remove(0);
+    assert_eq!((first.chapter_id, first.sort_key), (c, key));
+}
+// Nghiệm thu P-A63 ca 2.
+#[test]
+fn undo_requires_permission_again() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let (r, _, _, _) = restored(v, true);
+    undo_restore_chapter(v, request(r.story_id, r.id), r.op_id, 13, &[]).unwrap();
+    rejected(v, || {
+        restore_chapter(v, request(r.story_id, r.id), false, 14, &[])
+    });
+}
+// Nghiệm thu P-A63 ca 3, hồi quy, xanh trên mã cũ.
+#[test]
+fn undo_active_volume() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let (r, b, _, key) = restored(v, false);
+    undo_restore_chapter(v, request(r.story_id, r.id), r.op_id, 13, &[]).unwrap();
+    archived_at(v, r.id, Some(b), key);
+}
+// Nghiệm thu P-A63 ca 4.
+#[test]
+fn undo_after_volume_restore() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let (r, b, _, key) = restored(v, true);
+    restore_volume(v, request(r.story_id, b), 13, &[]).unwrap();
+    undo_restore_chapter(v, request(r.story_id, r.id), r.op_id, 14, &[]).unwrap();
+    archived_at(v, r.id, Some(b), key);
+}
+// Nghiệm thu P-A63 ca 5.
+#[test]
+fn undo_after_move() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let s = story(v);
+    let d = chapter(v, s, None);
+    let b = volume(v, s);
+    let c = chapter(v, s, Some(b));
+    archive_chapter(v, request(s, c), 10, &[]).unwrap();
+    lib_volume_delete(v, group(s, b), 11).unwrap();
+    let r = request(s, c);
+    restore_chapter(v, r, true, 12, &[]).unwrap();
+    let mut m = movement(s, c, None);
+    m.before_chapter_id = Some(d);
+    lib_chapter_move(v, m, 13).unwrap();
+    assert_eq!(chapters(v, s, None)[0].chapter_id, c);
+    rejected(v, || {
+        undo_restore_chapter(v, request(s, c), r.op_id, 14, &[])
+    });
+}
+// Nghiệm thu P-A63 ca 6.
+#[test]
+fn undo_retry() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let (r, _, _, _) = restored(v, true);
+    let u = request(r.story_id, r.id);
+    undo_restore_chapter(v, u, r.op_id, 13, &[]).unwrap();
+    let before = snapshot(v);
+    undo_restore_chapter(v, u, r.op_id, 14, &[&Fail]).unwrap();
+    assert_eq!(before, snapshot(v));
+    rejected(v, || {
+        undo_restore_chapter(v, request(r.story_id, r.id), r.op_id, 15, &[])
+    });
+    rejected(v, || undo_restore_chapter(v, u, OpId::new(), 16, &[]));
+    rejected(v, || archive_chapter(v, u, 17, &[]));
+}
+// Nghiệm thu P-A63 ca 7.
+#[test]
+fn undo_wrong_target() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let (r, _, d, _) = restored(v, false);
+    let s = r.story_id;
+    let a = request(s, d);
+    archive_chapter(v, a, 13, &[]).unwrap();
+    let other = request(s, d);
+    restore_chapter(v, other, false, 14, &[]).unwrap();
+    for id in [OpId::new(), other.op_id, a.op_id] {
+        rejected(v, || undo_restore_chapter(v, request(s, r.id), id, 15, &[]));
+    }
+}
+// Nghiệm thu P-A63 ca 8.
+#[test]
+fn undo_hook() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let (r, b, _, key) = restored(v, true);
+    let u = request(r.story_id, r.id);
+    let log = Log::default();
+    rejected(v, || {
+        undo_restore_chapter(v, u, r.op_id, 13, &[&log, &Fail])
+    });
+    assert_eq!(log.0.take(), [NarrativeKind::Archived(vec![r.id])]);
+    undo_restore_chapter(v, u, r.op_id, 14, &[&log]).unwrap();
+    assert_eq!(log.0.take(), [NarrativeKind::Archived(vec![r.id])]);
+    archived_at(v, r.id, Some(b), key);
+}
+// Nghiệm thu P-A63 ca 9, hồi quy, xanh trên mã cũ.
+#[test]
+fn undo_in_reverse() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let (s, b, c, d) = setup(v);
+    archive_chapter(v, request(s, c), 10, &[]).unwrap();
+    lib_volume_delete(v, group(s, b), 11).unwrap();
+    restore_volume(v, request(s, b), 12, &[]).unwrap();
+    let r = request(s, c);
+    restore_chapter(v, r, false, 13, &[]).unwrap();
+    undo_restore_chapter(v, request(s, c), r.op_id, 14, &[]).unwrap();
+    lib_volume_delete(v, group(s, b), 15).unwrap();
+    restore_volume(v, request(s, b), 16, &[]).unwrap();
+    assert_eq!(
+        chapters(v, s, None)
+            .iter()
+            .map(|x| x.chapter_id)
+            .collect::<Vec<_>>(),
+        [d]
+    );
+    restore_chapter(v, request(s, c), false, 17, &[]).unwrap();
+}
+// Nghiệm thu P-A63 bất biến 2, hai lượt cùng mốc giờ.
+#[test]
+fn undo_stale_restore() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let (r, _, _, _) = restored(v, true);
+    let s = r.story_id;
+    archive_chapter(v, request(s, r.id), 12, &[]).unwrap();
+    restore_chapter(v, request(s, r.id), false, 12, &[]).unwrap();
+    rejected(v, || {
+        undo_restore_chapter(v, request(s, r.id), r.op_id, 13, &[])
+    });
+}
+// Nghiệm thu P-A63 bất biến 3, hồi quy, xanh trên mã cũ.
+#[test]
+fn undo_missing_volume() {
+    for outside in [false, true] {
+        let t = TestVault::new();
+        let v = t.vault();
+        let (r, b, _, key) = restored(v, outside);
+        let s = r.story_id;
+        if outside {
+            restore_volume(v, request(s, b), 13, &[]).unwrap();
+        }
+        lib_volume_delete(
+            v,
+            LibVolumeDeleteReq {
+                mode: None,
+                ..group(s, b)
+            },
+            14,
+        )
+        .unwrap();
+        undo_restore_chapter(v, request(s, r.id), r.op_id, 15, &[]).unwrap();
+        archived_at(v, r.id, None, key);
+    }
+}
+// Nghiệm thu P-A63 bất biến 2, cờ đặt ngoài bị bỏ qua khi Quyển đang dùng.
+#[test]
+fn undo_changed_volume() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let (s, b, _, c) = setup(v);
+    archive_chapter(v, request(s, c), 10, &[]).unwrap();
+    let r = request(s, c);
+    restore_chapter(v, r, true, 11, &[]).unwrap();
+    let old = chapters(v, s, Some(b))[1].sort_key.clone();
+    lib_chapter_move(v, movement(s, c, None), 12).unwrap();
+    assert_eq!(chapters(v, s, None)[1].sort_key, old);
+    rejected(v, || {
+        undo_restore_chapter(v, request(s, c), r.op_id, 13, &[])
+    });
+}
