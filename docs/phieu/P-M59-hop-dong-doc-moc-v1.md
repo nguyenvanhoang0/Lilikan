@@ -49,13 +49,13 @@ MHT-01, MHT-02, MHT-05. 500 hồ sơ, 5.000 bản ghi của một thuộc tính,
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Trait, bản giả, bên cung cấp; Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Trait, bản giả, bên cung cấp; Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của `gia/moc.v1.json` trên kho dựng từ dữ liệu mẫu, kết quả trùng và đạt schema.
-- [ ] Dãy của P-M47 (sáu đơn vị). Cha: chài lưới `[Ch.1, cảnh 2.2)`, buôn ghe từ cảnh 2.2. Mẹ: chài lưới từ Ch.3. Ông: đầu `unknown` tới Ch.3. Kết quả:
+- [x] Mọi ca của `gia/moc.v1.json` trên kho dựng từ dữ liệu mẫu, kết quả trùng và đạt schema.
+- [x] Dãy của P-M47 (sáu đơn vị). Cha: chài lưới `[Ch.1, cảnh 2.2)`, buôn ghe từ cảnh 2.2. Mẹ: chài lưới từ Ch.3. Ông: đầu `unknown` tới Ch.3. Kết quả:
 
 | Hỏi, từ Ch.1 tới Ch.5 | hits | unresolved |
 |---|---|---|
@@ -64,12 +64,12 @@ MHT-01, MHT-02, MHT-05. 500 hồ sơ, 5.000 bản ghi của một thuộc tính,
 | `changed`, mọi giá trị | Cha buôn ghe 3, Mẹ chài lưới 4 | Ông |
 | `throughout`, từ Ch.3 | Cha buôn ghe 4–6, Mẹ chài lưới 4–6 | — |
 
-- [ ] `sometime`, buôn ghe, Chương 1 tới Chương 2: Cha 3–3 (cảnh 2.2 là cảnh cuối của Chương 2).
-- [ ] Gộp một hồ sơ, để lại một bản ghi ở hồ sơ cũ: `states_query` không trả hồ sơ cũ, ở cả `hits` lẫn `unresolved`.
-- [ ] Tắt `wiki.time`, rồi tắt `tl.lin`: cả ba hàm trả `contract.provider_off`.
-- [ ] Đơn vị Cần đối chiếu không thành hit, hồ sơ nằm ở `unresolved`.
-- [ ] Hồ sơ Lưu trữ không có trong `states_query`, vẫn đọc được bằng `fact_history`.
-- [ ] Đo ở cỡ của Miền hỗ trợ, ghi thời gian vào Bàn giao.
+- [x] `sometime`, buôn ghe, Chương 1 tới Chương 2: Cha 3–3 (cảnh 2.2 là cảnh cuối của Chương 2).
+- [x] Gộp một hồ sơ, để lại một bản ghi ở hồ sơ cũ: `states_query` không trả hồ sơ cũ, ở cả `hits` lẫn `unresolved`.
+- [x] Tắt `wiki.time`, rồi tắt `tl.lin`: cả ba hàm trả `contract.provider_off`.
+- [x] Đơn vị Cần đối chiếu không thành hit, hồ sơ nằm ở `unresolved`.
+- [x] Hồ sơ Lưu trữ không có trong `states_query`, vẫn đọc được bằng `fact_history`.
+- [x] Đo ở cỡ của Miền hỗ trợ, ghi thời gian vào Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -77,3 +77,13 @@ MHT-01, MHT-02, MHT-05. 500 hồ sơ, 5.000 bản ghi của một thuộc tính,
 Nối vào trang Tìm kiếm; thời gian thế giới, nhiều dòng; quan hệ theo mốc (9-5); ai biết, tiết lộ.
 
 ## Bàn giao
+
+- **Đã đọc** 11/11 mục phiếu, 12/12 mục bước, Rust 1/1. Đọc thêm: `m07_facts/storage.rs` và bộ thử M7 (dùng chung cách nạp và kho thử), `contracts/rel.rs`, `m03_rel/direct/reader.rs` (khuôn bên cung cấp), `m04_tl/reader.rs` (kho mẫu bị từ chối).
+- **Đã xong** — trait `FactsProvider` ở `contracts/facts.rs`, bản giả, và `FactsReader` ở `m07_facts/reader.rs`. Tìm theo khoảng và tra tại mốc chọn kết quả bằng cùng một hàm (`StateAt::pick`). Tìm theo khoảng chỉ tính lại ở các đơn vị mà cách phủ có thể đổi, không đi từng đơn vị.
+- **Đổi trong M7** — `Phase` nay là kiểu của hợp đồng, M7 xuất lại dưới tên cũ. `Fact::load` nhận hồ sơ trống để đọc cả thuộc tính. `ID_BATCH_SIZE` của `contracts` mở cho cả crate.
+- **Bộ thử** — 13 ca mới của bên cung cấp đỏ trên khung rỗng rồi xanh, 2 ca bản giả. `agrees_with_state_at_on_every_unit` so 360 lượt tìm trên dữ liệu ngẫu nhiên cố định với `state_at` tại từng đơn vị. Kho mẫu có nội dung giữ chỗ `{}` mà Timeline thật không đọc, nên `tests/facts_contract.rs` thay bằng nội dung do Editor lưu.
+- **Đo** (debug, Linux, Timeline và Wiki giả) — 5.000 bản ghi, 3.000 đơn vị kể: 500 hồ sơ khoảng 55 ms, dồn vào một hồ sơ khoảng 390–520 ms. Chưa đo với Timeline và Wiki thật ở cỡ này.
+- **Kiểm** — fmt, clippy, bộ kiểm SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt; `cargo test` đầy đủ đang chạy.
+- **Còn mở** — Không có. Phiếu kế: 9-7.
+- **Tiêu hao** — 1 phiên; không đo được % hạn mức.
+- **Câu hỏi cho TL** — Không có.

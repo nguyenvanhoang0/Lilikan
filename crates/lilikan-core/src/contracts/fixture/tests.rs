@@ -6,6 +6,7 @@ use serde_json::json;
 use super::*;
 use crate::contracts::ID_BATCH_SIZE;
 use calendar::CalendarProvider;
+use facts::FactsProvider;
 use timeline::TimelineProvider;
 use wiki::WikiProvider;
 
@@ -110,6 +111,39 @@ fn calendar_results_match_every_schema_checked_fixture() {
             "format" => case.check_result(provider.format(&(), case.request())),
             method => panic!("Unknown Calendar fixture method: {method}"),
         }
+    }
+}
+
+#[test]
+fn facts_results_match_every_schema_checked_fixture() {
+    // Nghiệm thu P-M59: kiểu Dữ kiện theo mốc giữ nguyên từng ca của bản giả.
+    let fixtures = FixtureProvider::new().unwrap();
+    let provider: &dyn FactsProvider<()> = &fixtures;
+    for case in &fixtures.facts.cases {
+        match case.method.as_str() {
+            "state_at" => case.check_result(provider.state_at(&(), case.request())),
+            "fact_history" => case.check_result(provider.fact_history(&(), case.request())),
+            "states_query" => case.check_result(provider.states_query(&(), case.request())),
+            method => panic!("Unknown Facts fixture method: {method}"),
+        }
+    }
+}
+
+#[test]
+fn facts_indices_reject_values_outside_mht_01() {
+    // Nghiệm thu P-M59: chỉ số kể là số nguyên từ 1; biên không có vị trí là null.
+    let hit = |index: &str| {
+        read_fixture_result::<facts::StateHit>(&format!(
+            r#"{{"profile_id":"{}","value":1,"from_index":{index},"to_index":1,"fact_ids":[]}}"#,
+            Uuid::nil()
+        ))
+    };
+    assert_eq!(
+        hit("9007199254740991").unwrap().from_index,
+        9007199254740991
+    );
+    for index in ["0", "-1", "1.0", "1e3", "9007199254740992", "null"] {
+        assert_eq!(hit(index).unwrap_err().code, "internal.bug", "{index}");
     }
 }
 

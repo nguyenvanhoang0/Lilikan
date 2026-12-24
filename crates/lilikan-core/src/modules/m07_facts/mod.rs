@@ -4,7 +4,9 @@
 
 mod history;
 mod merge;
+mod reader;
 mod storage;
+pub use crate::contracts::facts::v1::Phase;
 use crate::{
     common::{
         error::{AppError, FieldError},
@@ -18,6 +20,7 @@ use crate::{
 };
 pub use history::{HistoryItem, history};
 pub use merge::FactsMerge;
+pub use reader::FactsReader;
 use rusqlite::{OptionalExtension, Transaction, params};
 
 use serde_json::Value;
@@ -33,14 +36,6 @@ pub enum Bound {
     Anchor,
     World,
     Event,
-}
-
-/// Pha tương đối với đơn vị kể được chọn.
-#[derive(Clone, Copy, Debug)]
-pub enum Phase {
-    Before,
-    During,
-    After,
 }
 
 /// Kết quả tra một thuộc tính đơn trị.
@@ -107,6 +102,7 @@ impl View {
     }
 }
 struct Fact {
+    profile: Uuid,
     attribute_code: String,
     id: Uuid,
     start: Bound,
@@ -168,6 +164,61 @@ impl Facts<'_, '_> {
     }
 }
 
+// Truyện của nhánh, sau khi kiểm công tắc và mã thuộc tính. Dùng chung cho mọi đường đọc và ghi.
+fn readable_story(
+    tx: &Transaction,
+    context_id: ContextId,
+    attribute_code: Option<&str>,
+) -> Result<[u8; 16], AppError> {
+    let story = tx
+        .query_row(
+            "SELECT scope_id FROM contexts WHERE context_id=?",
+            [context_id.to_bytes()],
+            |r| r.get::<_, [u8; 16]>(0),
+        )
+        .optional()?
+        .ok_or_else(missing)?;
+    let features = read_scope_features(tx, ScopeTarget::Story(StoryId::from_bytes(story)))?;
+    if !features.get("wiki.time").is_some_and(|f| f.value) {
+        return Err(AppError::new("module.off").with_detail("wiki.time"));
+    }
+    if let Some(code) = attribute_code {
+        let code = code.as_bytes();
+        if code.len() > 64
+            || !code.first().is_some_and(u8::is_ascii_lowercase)
+            || !code
+                .iter()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'_' | b'.'))
+        {
+            return Err(invalid("attribute_code", "invalid"));
+        }
+    }
+    Ok(story)
+}
+
+fn narrative_units<'db>(
+    tx: &Transaction<'db>,
+    timeline: &dyn TimelineProvider<Transaction<'db>>,
+    context_id: ContextId,
+) -> Result<Vec<NarrativeUnit>, AppError> {
+    timeline
+        .narrative_units(
+            tx,
+            NarrativeUnitsRequest {
+                context_id,
+                from_chapter_id: None,
+                to_chapter_id: None,
+            },
+        )
+        .map_err(|e| {
+            if e.code == "contract.provider_off" {
+                AppError::new("module.off").with_detail("tl.lin")
+            } else {
+                e
+            }
+        })
+}
+
 impl View {
     fn read<'db>(
         tx: &Transaction<'db>,
@@ -178,29 +229,7 @@ impl View {
         attribute_code: Option<&str>,
         writing: bool,
     ) -> Result<Self, AppError> {
-        let story = tx
-            .query_row(
-                "SELECT scope_id FROM contexts WHERE context_id=?",
-                [context_id.to_bytes()],
-                |r| r.get::<_, [u8; 16]>(0),
-            )
-            .optional()?
-            .ok_or_else(missing)?;
-        let features = read_scope_features(tx, ScopeTarget::Story(StoryId::from_bytes(story)))?;
-        if !features.get("wiki.time").is_some_and(|f| f.value) {
-            return Err(AppError::new("module.off").with_detail("wiki.time"));
-        }
-        if let Some(code) = attribute_code {
-            let code = code.as_bytes();
-            if code.len() > 64
-                || !code.first().is_some_and(u8::is_ascii_lowercase)
-                || !code.iter().all(|b| {
-                    b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'_' | b'.')
-                })
-            {
-                return Err(invalid("attribute_code", "invalid"));
-            }
-        }
+        let story = readable_story(tx, context_id, attribute_code)?;
         let check = |id: Uuid, active: bool| -> Result<(), AppError> {
             tx.query_row(
                 "SELECT 1 FROM objects
@@ -224,23 +253,44 @@ impl View {
         {
             return Err(missing());
         }
-        let units = timeline
-            .narrative_units(
-                tx,
-                NarrativeUnitsRequest {
-                    context_id,
-                    from_chapter_id: None,
-                    to_chapter_id: None,
-                },
-            )
-            .map_err(|e| {
-                if e.code == "contract.provider_off" {
-                    AppError::new("module.off").with_detail("tl.lin")
-                } else {
-                    e
-                }
-            })?;
+        let units = narrative_units(tx, timeline, context_id)?;
         Ok(View { profile, units })
+    }
+}
+
+impl StateAt {
+    // Tra tại mốc và tìm theo khoảng cùng chọn kết quả ở đây. Bản ghi vào theo thứ tự ID.
+    fn pick<'f>(facts: impl Iterator<Item = (&'f Fact, Coverage)>) -> Self {
+        let mut fact_ids = Vec::new();
+        let mut value = None;
+        let mut conflict = false;
+        let mut reason = None;
+        for (fact, coverage) in facts {
+            match coverage {
+                Coverage::Outside => continue,
+                Coverage::Possible(r) => {
+                    reason.get_or_insert(r);
+                }
+                Coverage::Certain if fact.value.is_null() => {
+                    reason.get_or_insert("author_undecided");
+                }
+                Coverage::Certain => {
+                    if value.is_some_and(|prev| prev != &fact.value) {
+                        conflict = true
+                    }
+                    value = Some(&fact.value)
+                }
+            }
+            fact_ids.push(fact.id)
+        }
+        let status = if conflict {
+            Status::Conflict
+        } else if let Some(r) = reason {
+            Status::Undetermined(r)
+        } else {
+            value.map_or(Status::Empty, |v| Status::Value(v.clone()))
+        };
+        Self { status, fact_ids }
     }
 }
 
@@ -254,36 +304,10 @@ impl Facts<'_, '_> {
             Phase::During => pos,
             Phase::After => pos + 1,
         };
-        let mut fact_ids = Vec::new();
-        let mut value = None;
-        let mut conflict = false;
-        let mut reason = None;
-        for fact in self.load(v.profile)? {
-            match fact.coverage(&v, i) {
-                Coverage::Outside => continue,
-                Coverage::Possible(r) => {
-                    reason.get_or_insert(r);
-                }
-                Coverage::Certain if fact.value.is_null() => {
-                    reason.get_or_insert("author_undecided");
-                }
-                Coverage::Certain => {
-                    if value.as_ref().is_some_and(|prev| prev != &fact.value) {
-                        conflict = true
-                    }
-                    value = Some(fact.value)
-                }
-            }
-            fact_ids.push(fact.id)
-        }
-        let status = if conflict {
-            Status::Conflict
-        } else if let Some(r) = reason {
-            Status::Undetermined(r)
-        } else {
-            value.map_or(Status::Empty, Status::Value)
-        };
-        Ok(StateAt { status, fact_ids })
+        let facts = self.load(v.profile)?;
+        Ok(StateAt::pick(
+            facts.iter().map(|fact| (fact, fact.coverage(&v, i))),
+        ))
     }
 }
 

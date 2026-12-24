@@ -73,7 +73,7 @@ pub fn history<'db>(
         attribute_code,
         false,
     )?;
-    let mut items: Vec<_> = Fact::load(tx, context_id, view.profile, attribute_code)?
+    let mut items: Vec<_> = Fact::load(tx, context_id, Some(view.profile), attribute_code)?
         .into_iter()
         .map(|f| HistoryItem {
             fact_id: f.id,
