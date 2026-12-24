@@ -289,6 +289,9 @@
   .dot {
     inline-size: var(--space-3);
     block-size: var(--space-3);
+    box-sizing: border-box;
+    /* Màu mượn có thể trùng nền ở chủ đề Tối; viền giữ cho chấm luôn thấy được. */
+    border: var(--border-width) solid var(--color-text-muted);
     border-radius: var(--radius-pill);
     background: var(--item-color);
   }

@@ -336,6 +336,9 @@
   .swatches label {
     inline-size: calc(var(--space-5) + var(--space-1) / 2);
     block-size: calc(var(--space-5) + var(--space-1) / 2);
+    box-sizing: border-box;
+    /* Màu mượn có thể trùng nền ở chủ đề Tối; viền giữ cho chấm luôn thấy được. */
+    border: var(--border-width) solid var(--color-text-muted);
     border-radius: var(--radius-pill);
     background: var(--item-color);
     cursor: pointer;
