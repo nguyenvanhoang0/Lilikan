@@ -505,3 +505,4 @@ fn rejects_duplicate_half_edge() {
 }
 mod boundaries;
 mod places;
+mod reader;

@@ -52,7 +52,7 @@
 
 ## Miền hỗ trợ
 
-- Trong miền: cửa sổ 1440 × 900 và 1.100 px; năm chủ đề; chuột và bàn phím; Telex, VNI (đang ghép chữ thì Enter, Esc, mũi tên thuộc bộ gõ).
+- Trong miền: cửa sổ 1440 × 900 và 1.100 px; sáu chủ đề (có `sang`, P-B90); chuột và bàn phím; Telex, VNI (đang ghép chữ thì Enter, Esc, mũi tên thuộc bộ gõ).
 - Ngoài miền: lệnh thật và lỗi thật của lõi; giữ trạng thái giữa hai lần mở; cảm ứng.
 
 ## Tiến độ
@@ -78,6 +78,6 @@
 
 ## Không làm
 
-«Chuyển quyền sửa», «Xem thay đổi nguồn từ v1.4» của M07, «Chọn cảnh tương ứng…», các hàng về xuất và tình huống Kho khóa của A26 (ghi Chỗ lệch bản sao); thuật ngữ và gói ngữ cảnh; ánh xạ cảnh; dịch tự động; ngôn ngữ viết phải sang trái. Nối lệnh thật (P-B50, dự kiến).
+«Chuyển quyền sửa», «Xem thay đổi nguồn từ v1.4» của M07, «Chọn cảnh tương ứng…», các hàng về xuất và tình huống Kho khóa của A26 (ghi Chỗ lệch bản sao); thuật ngữ và gói ngữ cảnh; ánh xạ cảnh; dịch tự động; ngôn ngữ viết phải sang trái. Nối lệnh thật (P-B50, dự kiến: nối lệnh Đối chiếu bản dịch và màn Chuẩn bị chương sau P-T21).
 
 ## Bàn giao

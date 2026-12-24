@@ -407,6 +407,7 @@ test("fits the menu inside a narrow window without overlapping the trigger or ro
 const appearances = [
   { theme: "sys", colorScheme: "light" },
   { theme: "sys", colorScheme: "dark" },
+  { theme: "sang", colorScheme: "dark" },
   { theme: "giay_am", colorScheme: "light" },
   { theme: "nga", colorScheme: "light" },
   { theme: "dong_co", colorScheme: "light" },
@@ -422,7 +423,7 @@ for (const { theme, colorScheme, forcedColors } of appearances) {
       colorScheme,
       forcedColors: forcedColors ?? "none",
     });
-    // Sau P-B38 chủ đề là combobox năm mục; đặt thẳng thuộc tính chủ đề như ca tương phản của catalog.
+    // Sau P-B38 chủ đề là combobox nhiều mục; đặt thẳng thuộc tính chủ đề như ca tương phản của catalog.
     await page.evaluate((chuDe) => {
       document.documentElement.dataset.chuDe = chuDe;
     }, theme);

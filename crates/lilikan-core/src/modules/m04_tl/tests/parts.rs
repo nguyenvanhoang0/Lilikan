@@ -20,7 +20,7 @@ fn at(offset: i64) -> Boundary {
     }
 }
 
-fn region(revision_id: Uuid, a: i64, b: i64) -> AnchorRange {
+pub(super) fn region(revision_id: Uuid, a: i64, b: i64) -> AnchorRange {
     AnchorRange {
         revision_id,
         start: at(a),

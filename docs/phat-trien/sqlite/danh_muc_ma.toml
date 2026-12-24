@@ -45,6 +45,7 @@ rel_relation = { bang = "rel_relations", chu = "m03_rel" }
 rel_rank_system = { bang = "rel_rank_systems", chu = "m03_rel" }
 rel_skill_tree = { bang = "rel_skill_trees", chu = "m03_rel" }
 tl_scene = { bang = "tl_scenes", chu = "m04_tl" }
+tl_arc = { bang = "tl_arcs", chu = "m04_tl" }  # TL 24/12, P-M49
 cal_calendar = { bang = "cal_calendars", chu = "m05_cal" }
 cal_event = { bang = "cal_events", chu = "m05_cal" }
 prop_proposition = { bang = "prop_propositions", chu = "m06_prop" }
@@ -253,7 +254,7 @@ trans = { nhom = "pub", ten = "Dịch, Song ngữ", tinh_nang = ["lang.pair", "l
 [setting.local]
 # local_settings.setting_key (theo máy, không vào gói)
 "ui.lang" = { chu = "n6", kieu = "enum", mac_dinh = "sys", chon = ["sys", "vi", "en"], ten = "Ngôn ngữ giao diện" }
-"ui.theme" = { chu = "n6", kieu = "enum", mac_dinh = "sys", chon = ["sys", "nga", "dong_co", "giay_am", "dark"], ten = "Chủ đề" }
+"ui.theme" = { chu = "n6", kieu = "enum", mac_dinh = "sys", chon = ["sys", "sang", "nga", "dong_co", "giay_am", "dark"], ten = "Chủ đề" }
 "ui.layout_style" = { chu = "n6", kieu = "enum", mac_dinh = "paper", chon = ["paper", "floating", "flat"], ten = "Kiểu trình bày vùng viết" }
 "ui.paper_lined" = { chu = "n6", kieu = "bool", mac_dinh = false, ten = "Giấy kẻ dòng" }
 "ui.paper_margin" = { chu = "n6", kieu = "bool", mac_dinh = false, ten = "Đường lề sổ" }

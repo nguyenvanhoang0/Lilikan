@@ -79,8 +79,9 @@
 /*
  * Bảng màu thanh theo A0 và quyết định P-B40 về chữ Ngà.
  * --color-text-muted là chữ phụ; ca tương phản đọc màu tính ra trên trang.
+ * `sang` dùng chung khối với `sys` khi Windows sáng; khối `prefers-color-scheme: dark` chỉ áp cho `sys` (P-B90).
  */
-:root[data-chu-de="sys"][data-kieu] {
+:root:is([data-chu-de="sys"], [data-chu-de="sang"])[data-kieu] {
   color-scheme: light;
   --color-bg: #f3f5f2;
   --color-paper: #ffffff;

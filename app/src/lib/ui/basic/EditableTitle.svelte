@@ -8,6 +8,7 @@
   import type { OpId } from "../../types/gen/OpId";
   import { isComposing } from "../overlay/keyboard";
   import ErrorState from "./ErrorState.svelte";
+  import { trackTitleEdit } from "./title-edits";
 
   interface Props {
     // Tên đang lưu; trống thì hiện `untitled` (đã dịch).
@@ -52,6 +53,8 @@
   let input = $state<HTMLInputElement>();
   // Lượt lưu chưa thành công: cùng chữ thì gửi lại cùng `op_id`, chữ khác là yêu cầu mới.
   let pending: { title: string; opId: OpId } | null = null;
+  // Lượt chốt đang chạy: gọi thêm thì chờ chung, không gửi hai lần.
+  let committing: Promise<boolean> | null = null;
 
   const shown = $derived(value || untitled);
   const label = $derived(t("ui.basic.editable_title.rename", { title: shown }));
@@ -86,13 +89,25 @@
     name?.focus();
   }
 
-  async function commit() {
-    if (!editing || saving) return;
+  $effect(() => {
+    if (editing) return trackTitleEdit(commit);
+  });
+
+  // `true` khi ô đã đóng: lưu xong hoặc tên không đổi.
+  function commit(): Promise<boolean> {
+    if (!editing) return Promise.resolve(true);
+    committing ??= save().finally(() => {
+      committing = null;
+    });
+    return committing;
+  }
+
+  async function save(): Promise<boolean> {
     const title = singleLine(text);
     // Lõi bỏ khoảng trắng hai đầu nên chỉ khác ở đó là không đổi.
     if (title.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, "") === value) {
       await close();
-      return;
+      return true;
     }
     if (pending?.title !== title) pending = { title, opId: newOpId() };
     saving = true;
@@ -101,11 +116,12 @@
       await onsave(pending.opId, title);
     } catch (received) {
       error = received;
-      return;
+      return false;
     } finally {
       saving = false;
     }
     await close();
+    return true;
   }
 
   function retry() {

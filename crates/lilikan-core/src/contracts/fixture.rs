@@ -1,13 +1,13 @@
 //! Bên cung cấp mẫu dùng đúng các ca JSON của Hợp đồng giao tiếp §6.
 
-use std::ops::RangeInclusive;
+use super::{invalid_field, validate_id_batch};
 
 use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::Value;
 use uuid::Uuid;
 
-use super::{calendar::v1 as calendar, timeline::v1 as timeline, wiki::v1 as wiki};
-use crate::common::error::{AppError, FieldError};
+use super::{calendar::v1 as calendar, rel::v1 as rel, timeline::v1 as timeline, wiki::v1 as wiki};
+use crate::common::error::AppError;
 
 const WIKI_FIXTURES: &str = include_str!("../../../../docs/phat-trien/hop-dong/gia/wiki.v1.json");
 const TIMELINE_FIXTURES: &str =
@@ -16,7 +16,6 @@ const CALENDAR_FIXTURES: &str =
     include_str!("../../../../docs/phat-trien/hop-dong/gia/lich.v1.json");
 
 // Các cận lô và giới hạn trang được bộ thử đối chiếu với TOML của từng hợp đồng.
-const ID_BATCH_SIZE: RangeInclusive<usize> = 1..=500;
 const DEFAULT_FIND_BY_NAME_LIMIT: u32 = 20;
 const DEFAULT_PROFILES_LIST_LIMIT: u32 = 50;
 const MAX_PROFILES_LIST_LIMIT: u32 = 500;
@@ -73,36 +72,11 @@ fn decode<T: DeserializeOwned>(value: &Value) -> Result<T, FixtureJsonError> {
     Ok(T::deserialize(value)?)
 }
 
-fn invalid_field(field: &str, reason_key: &str, detail: String) -> AppError {
-    let mut error = AppError::new("input.invalid").with_detail(detail);
-    error.fields = Some(vec![FieldError {
-        field: field.into(),
-        reason_key: reason_key.into(),
-    }]);
-    error
-}
-
-fn validate_id_batch(field: &str, count: usize) -> Result<(), AppError> {
-    if ID_BATCH_SIZE.contains(&count) {
-        return Ok(());
-    }
-
-    let reason = if count == 0 { "required" } else { "too_long" };
-    Err(invalid_field(
-        field,
-        reason,
-        format!(
-            "{field} must contain {} to {} IDs",
-            ID_BATCH_SIZE.start(),
-            ID_BATCH_SIZE.end()
-        ),
-    ))
-}
-
-/// Bản giả cho Wiki, Timeline và Lịch, phục vụ các bộ tham số có ca trong `gia/`.
+/// Bản giả cho Wiki, Timeline, Quan hệ và Lịch, phục vụ các bộ tham số có ca trong `gia/`.
 /// Cận lô và trang sai trả `input.invalid`. Ca thiếu hoặc dữ liệu ca lỗi trả `internal.bug`.
 pub struct FixtureProvider {
     wiki: Cases,
+    rel: Cases,
     timeline: Cases,
     calendar: Cases,
 }
@@ -111,6 +85,9 @@ impl FixtureProvider {
     /// Đọc các ca JSON đóng gói sẵn, không cần tệp lúc chạy; lỗi cú pháp trả `internal.bug`.
     pub fn new() -> Result<Self, AppError> {
         Ok(Self {
+            rel: Cases::read(include_str!(
+                "../../../../docs/phat-trien/hop-dong/gia/rel.v1.json"
+            ))?,
             wiki: Cases::read(WIKI_FIXTURES)?,
             timeline: Cases::read(TIMELINE_FIXTURES)?,
             calendar: Cases::read(CALENDAR_FIXTURES)?,
@@ -118,6 +95,30 @@ impl FixtureProvider {
     }
 }
 
+impl<Tx: ?Sized> rel::RelationProvider<Tx> for FixtureProvider {
+    fn relations_of(
+        &self,
+        _: &Tx,
+        req: rel::RelationsOfRequest,
+    ) -> Result<Vec<rel::RelationItem>, AppError> {
+        self.rel.find("relations_of", &req)
+    }
+    fn relation_get(
+        &self,
+        _: &Tx,
+        req: rel::RelationGetRequest,
+    ) -> Result<rel::RelationGetResult, AppError> {
+        validate_id_batch("ids", req.ids.len())?;
+        self.rel.find("relation_get", &req)
+    }
+    fn types_list(
+        &self,
+        _: &Tx,
+        req: rel::TypesListRequest,
+    ) -> Result<Vec<rel::RelationType>, AppError> {
+        self.rel.find("types_list", &req)
+    }
+}
 impl<Tx: ?Sized> wiki::WikiProvider<Tx> for FixtureProvider {
     fn profile_get(
         &self,
