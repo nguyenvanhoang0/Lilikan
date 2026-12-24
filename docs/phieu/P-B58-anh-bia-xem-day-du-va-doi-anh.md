@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, Thư viện (thẻ Truyện, bìa nhỏ của Quyển); A21 §4 «Kho ảnh và dùng ảnh làm bìa» (bản thiết kế còn ghi bấm bìa mở thẳng hộp đổi; phiếu này là chuẩn cho tới khi canvas cập nhật).
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25: bấm ảnh bìa để xem ảnh đầy đủ và có nút đổi ảnh, lấy trong thư viện ảnh hoặc trong máy. A21 vẽ bấm bìa là mở thẳng hộp đổi; phiếu này theo lời chốt mới, giữ hộp F26 cho bước đổi. Sửa 22/12 (TL) theo mô phỏng #590, chốt trên PR đó 20:25: hình dạng lệnh ảnh ở adapter, gửi lại không mở lại hộp chọn, khung xem riêng, câu lỗi quá trần, focus sau Lưu và Bỏ. Sửa 23/12 (TL) theo báo cáo định kì 16:30, chủ dự án đồng ý 22:07: tải ảnh theo lượt. Sửa 24/12 (TL) theo mô phỏng #705, chủ dự án đồng ý 08:26: bỏ xuất TS của kiểu nhập ảnh ở lõi, lưới sau khi nhập ảnh và khi lượt tải lỗi, chỉ đọc ảnh trong tầm nhìn, dòng mục lục sau #672.
 
-- **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #705 đã duyệt 24/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #705 đã duyệt 24/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A50](P-A50-kho-anh-nhap-liet-ke-doc.md) đã gộp 23/12 #555; [P-A49](P-A49-doi-ten-va-dat-bia-truyen-quyen-chuong.md) đã gộp 22/12 #554; [P-B57](P-B57-doi-ten-tai-cho.md) đã gộp 23/12 #600, đã đăng ký `lib_story_update`, `lib_volume_update`); **Mở khóa** —
 
 ## Mục lục đọc
@@ -57,28 +57,28 @@ MHT-03, MHT-06, MHT-07.
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Lệnh ảnh ở adapter và hộp chọn tệp (cần P-A50)
-- [ ] Khung xem và hộp đổi
-- [ ] Hiện bìa ở bốn chỗ
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Lệnh ảnh ở adapter và hộp chọn tệp (cần P-A50)
+- [x] Khung xem và hộp đổi
+- [x] Hiện bìa ở bốn chỗ
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu cho Truyện và Quyển, cả hai nguồn ảnh; đóng mở app vẫn còn bìa.
-- [ ] Ảnh ngang 4000 × 1000 và ảnh dọc 1000 × 4000: khung xem thấy trọn ảnh ở cửa sổ 1000 × 600 và 360 × 600 (đo hộp bao ảnh nằm trong khung nhìn, đúng tỉ lệ, không thanh cuộn).
-- [ ] Bấm thẻ Truyện ở Thư viện và bìa nhỏ của Quyển vẫn mở trang, không mở khung xem.
-- [ ] 30 ảnh trong thư viện ảnh: lưới hiện 24, cuộn xuống cuối thì đủ 30, không có ảnh trùng; đổi chữ lọc thì tải lại từ đầu.
-- [ ] 30 ảnh, đã tải 24, nhập thêm một ảnh từ máy rồi cuộn: đủ 31, không trùng, ảnh mới đứng đầu.
-- [ ] Hai tín hiệu cuộn liền nhau chỉ gửi một lượt tải. Lượt hai lỗi: 24 ảnh còn nguyên, bấm «Thử lại» thì đủ. Kết quả lọc cũ về sau kết quả mới: lưới giữ kết quả mới.
-- [ ] Lưới có 24 ảnh lớn: đo bộ nhớ lúc mở và sau khi cuộn hết, ghi vào Bàn giao.
-- [ ] Hủy ở từng bước: không gọi lệnh đổi bìa.
-- [ ] Tệp chữ đổi đuôi, tệp quá 20 MiB, ảnh quá cạnh: đúng câu lỗi, bìa cũ giữ nguyên.
-- [ ] Lỗi IPC ở lượt nhập đầu, gửi lại cùng `op_id`: hộp chọn chỉ mở một lần, kho có một mục; gửi lại lượt đã hủy vẫn trả `cancelled`.
-- [ ] Đọc ảnh lỗi (`io.unreadable`): bìa mặc định, trang vẫn dùng được. PNG, JPG, WebP, GIF qua `Blob` không kiểu đều hiện trong Chromium.
-- [ ] Bỏ ảnh bìa: về bìa mặc định, ảnh vẫn ở thư viện ảnh.
-- [ ] Chỉ dùng bàn phím đi hết luồng; đóng lớp nào focus về đúng nút đã mở lớp đó.
-- [ ] Thư viện 48 thẻ có bìa: chỉ đọc ảnh trong tầm nhìn; rời trang không giữ URL đối tượng.
+- [x] Ca ở Mục tiêu cho Truyện và Quyển, cả hai nguồn ảnh; đóng mở app vẫn còn bìa.
+- [x] Ảnh ngang 4000 × 1000 và ảnh dọc 1000 × 4000: khung xem thấy trọn ảnh ở cửa sổ 1000 × 600 và 360 × 600 (đo hộp bao ảnh nằm trong khung nhìn, đúng tỉ lệ, không thanh cuộn).
+- [x] Bấm thẻ Truyện ở Thư viện và bìa nhỏ của Quyển vẫn mở trang, không mở khung xem.
+- [x] 30 ảnh trong thư viện ảnh: lưới hiện 24, cuộn xuống cuối thì đủ 30, không có ảnh trùng; đổi chữ lọc thì tải lại từ đầu.
+- [x] 30 ảnh, đã tải 24, nhập thêm một ảnh từ máy rồi cuộn: đủ 31, không trùng, ảnh mới đứng đầu.
+- [x] Hai tín hiệu cuộn liền nhau chỉ gửi một lượt tải. Lượt hai lỗi: 24 ảnh còn nguyên, bấm «Thử lại» thì đủ. Kết quả lọc cũ về sau kết quả mới: lưới giữ kết quả mới.
+- [x] Lưới có 24 ảnh lớn: đo bộ nhớ lúc mở và sau khi cuộn hết, ghi vào Bàn giao.
+- [x] Hủy ở từng bước: không gọi lệnh đổi bìa.
+- [x] Tệp chữ đổi đuôi, tệp quá 20 MiB, ảnh quá cạnh: đúng câu lỗi, bìa cũ giữ nguyên.
+- [x] Lỗi IPC ở lượt nhập đầu, gửi lại cùng `op_id`: hộp chọn chỉ mở một lần, kho có một mục; gửi lại lượt đã hủy vẫn trả `cancelled`.
+- [x] Đọc ảnh lỗi (`io.unreadable`): bìa mặc định, trang vẫn dùng được. PNG, JPG, WebP, GIF qua `Blob` không kiểu đều hiện trong Chromium.
+- [x] Bỏ ảnh bìa: về bìa mặc định, ảnh vẫn ở thư viện ảnh.
+- [x] Chỉ dùng bàn phím đi hết luồng; đóng lớp nào focus về đúng nút đã mở lớp đó.
+- [x] Thư viện 48 thẻ có bìa: chỉ đọc ảnh trong tầm nhìn; rời trang không giữ URL đối tượng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xem trên Windows.
 
@@ -88,17 +88,17 @@ Kéo thả, dán ảnh, chỉnh điểm giữ khi cắt (chưa có cột lưu); 
 
 ## Bàn giao
 
-- **Trạng thái:** dừng giữa chừng 24/12, **chưa có mã**. Phiên đầu vượt mốc 150k token (đo được 243k) ngay ở phần đọc, vì mở cả tệp thay vì chỉ các mục của mục lục.
-- **Đã đọc:** 16/16. Đọc thêm: `sample-commands.ts`, `state.rs`, `main.rs`, `src-tauri/src/tests.rs`, `App.svelte` (tìm điểm nối; phiên sau không cần mở lại cả tệp).
-- **Kiểm:** `cargo test -p lilikan --no-run` biên dịch được; `library.spec.js` 31/31 trên mã gốc. `setup_env.sh` dừng ở bước tải Chromium (máy đám mây chặn `cdn.playwright.dev`): tạo `app/dist` bằng tay và chạy Playwright bằng cấu hình tạm ngoài git có `launchOptions.executablePath: "/opt/pw-browsers/chromium"`.
-- **Điểm nối cho phiên sau (đề xuất, chưa thử):**
-  - Lõi: bỏ `TS` ở `LibImageImportReq/Res` (`images.rs:34-49`). `LibImageReadRes` không có kiểu TS nên wrapper trả `unknown`; `library-adapter.ts` tự kiểm `ArrayBuffer`.
-  - Adapter: `with_image_picker` cạnh `with_zip_picker` (`state.rs`), nối ở `main.rs` `setup_desktop`. Nhớ theo `op_id` đặt trong `Session` để đổi kho là quên; lấy phiên **trước** khi mở hộp; mỗi `op_id` một khóa để hai lượt chung một hộp. Phạm vi lấy từ `Session::library_id()`. Lệnh chạy `(async)`.
-  - Gửi lại cùng `op_id` dùng lại tệp cũ, nên «Chọn tệp khác…» phải dùng `op_id` mới.
-  - Bản mẫu: `libStoryUpdate`, `libVolumeUpdate` đang bỏ qua `cover`; cần thêm ba lệnh ảnh. Truyện mẫu đầu có `cover_asset_id` mà không có ảnh: trả `io.unreadable`, bìa giữ lớp `.cover.placeholder` (`library.spec.js` B03-3 đang kiểm).
-  - `loi.input.too_large`, `loi.io.unreadable` có câu khác phiếu: truyền `message` cho `ErrorState`, không sửa câu chung.
-  - `Dialog` nhớ phần tử đã mở, nên hộp đổi mở từ khung xem tự trả focus về «Đổi ảnh…». Ô bìa phải là cùng một nút trước và sau khi bỏ ảnh để giữ focus.
-- **Còn mở:** toàn bộ Tiến độ và Nghiệm thu. Thứ tự: ca đỏ và lệnh Rust, bản mẫu và adapter TS, khung xem, hộp đổi, hiện bìa bốn chỗ.
-- **Tiêu hao:** 1 phiên, ngữ cảnh cao nhất khoảng 260k (ước tính), không đo được % hạn mức.
+- **Trạng thái:** đủ phạm vi, chờ duyệt. Còn trống ô CI và ô Người kiểm.
+- **Đã đọc:** 16/16. Đọc thêm: `state.rs`, `main.rs`, `sample-commands.ts` (chỗ nối lệnh), `images.rs` (hàm nhập và gửi lại).
+- **Kiểm:** `tests/image.rs` 5 ca, `cover.spec.js` 21 ca. Bốn ca Rust gọi qua IPC đỏ khi lệnh chưa đăng ký. Ca giao diện viết sau mã, rồi chạy lại trên `main`: 20 ca đỏ, phần lớn dừng ngay ở bước đầu vì chưa có ô bìa; ca bốn định dạng ảnh là hồi quy, xanh trên mã cũ.
+- **Điểm nối:**
+  - Adapter: `with_image_picker`, `pick_image` (`state.rs`); lựa chọn nhớ theo `op_id` trong `Session`, còn kết quả do lõi nhớ.
+  - `StoredImage` đọc và thu hồi ảnh (có `lazy`); `serialReader` xếp hàng đọc; `ImagePages` tải lưới theo lượt; `CoverField` là ô bìa dùng ở hai trang.
+  - `ui/overlay/modal.ts` giữ focus chung cho `Dialog` và `ImageViewer`, tách từ `Dialog`, không đổi hành vi.
+  - Bản mẫu: `?images=<số>`, `?image-picker=cancel`.
+- **Ngoài làn B:** `images.rs` của lõi, đúng phần phiếu cho phép (bỏ xuất TS hai kiểu).
+- **Bộ nhớ, lưới 24 ảnh 6000 × 6000** (tổng RSS tiến trình vẽ và GPU, Chromium trên Linux, một lần đo): 477 MiB trước khi mở, 936 MiB khi mở, cao nhất 1.028 MiB sau khi cuộn hết. Mỗi lúc chỉ giữ 8 ảnh. 3 giây sau khi đóng hộp vẫn 1.028 MiB dù mọi URL đã thu hồi; chưa đo lâu hơn và chưa đo trên WebView2. Ảnh mẫu là BMP hai màu nên chưa gồm chi phí giải mã PNG, JPG thật.
+- **Còn mở:** phần hình ở nợ hình; hộp chọn tệp thật của Windows chưa chạy thử.
+- **Tiêu hao:** 2 phiên; không đo được % hạn mức.
 
-**Câu hỏi cho chủ dự án:** Không có.
+**Câu hỏi cho chủ dự án:** Phiếu yêu cầu giới hạn số lượt đọc ảnh cùng lúc nhưng danh mục tham số chưa có số này. Đang đọc lần lượt từng ảnh, là mức hẹp nhất. Có cần thêm tham số để đọc nhiều ảnh cùng lúc không?

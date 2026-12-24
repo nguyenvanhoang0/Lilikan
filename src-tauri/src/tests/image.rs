@@ -86,6 +86,20 @@ fn imports_lists_reads_and_sets_a_cover() {
     );
     let story = app.call("lib_story_get", json!({ "story_id": opened.story }));
     assert_eq!(&story["story"]["cover_asset_id"], asset);
+
+    // Đóng mở app vẫn còn bìa và đọc được ảnh.
+    let Opened { app, story, .. } = opened;
+    drop(app);
+    let opened = Opened {
+        app: Harness::with_picker(&root.path().join("data"), None),
+        story,
+        picks: Arc::default(),
+    };
+    let app = &opened.app;
+    app.open_vault();
+    let story = app.call("lib_story_get", json!({ "story_id": opened.story }));
+    assert_eq!(&story["story"]["cover_asset_id"], asset);
+    assert!(read(app, asset).is_ok());
     app.call(
         "lib_story_update",
         json!({ "op_id": op(), "story_id": opened.story, "cover": "clear" }),
