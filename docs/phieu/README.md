@@ -89,6 +89,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A59](P-A59-ngon-ngu-va-quyen-cua-ban-thao.md) | Bản thảo mới lấy ngôn ngữ của chỗ chứa, phiên viết theo thiết lập của Quyển (lõi) | A | Đợt 3 (3e) | S | Thường | — | P-A30, P-A51 |
 | [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) | Lưu trữ, khôi phục Chương và Quyển, báo mô-đun khi mạch kể đổi | A | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N2) | P-A03 |
 | [P-A61](P-A61-viet-tiep-mo-ban-dang-viet.md) | Viết tiếp mở lại đúng bản và đoạn đang viết | A | Đợt 3 (3e) | M | Cơ chế | Cơ chế (N6, N10) | P-A08, P-A09 |
+| [P-A62](P-A62-so-truoc-nhap-biet-doc-giu-ban-may.md) | Nhập gói: lúc so trước khi ghi biết Doc nào giữ bản máy | A | Đợt 3 (3e) | S | Cơ chế | Cơ chế (N1) | P-M35 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
