@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Cài đặt; trang Tìm kiếm (kiểu nhúng trong tab); [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md).
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): chủ đề Sáng là lựa chọn riêng, mã `sang` ([P-B90](P-B90-chu-de-sang.md)). Sửa 22/12 theo mô phỏng [#566](https://github.com/nguyenvanhoang0/Lilikan/pull/566) của P-B63, chủ dự án đồng ý 16:25. Sửa 23/12 (TL) theo mô phỏng #699, chủ dự án đồng ý 22:07: nguồn A0 cho phím và thanh trạng thái, loại phím bị từ chối, kiểu nhúng, giữ chủ đề khi đổi cỡ cửa sổ. Sáu thiết lập chưa có mã trong `danh_muc_ma.toml`: TL đặt ở phiếu nối dây. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: thêm Làm lại vào bảng phím.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #699 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #699 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** [P-B90](P-B90-chu-de-sang.md) ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
