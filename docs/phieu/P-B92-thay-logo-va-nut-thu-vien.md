@@ -20,7 +20,7 @@
 | 5 | `app/src/app/Navbar.svelte` | dòng 183–275 | 183–275 | 205 |
 | 6 | `app/src/app/TitleBar.svelte` | dòng 55–67 | 55–67 | 22 |
 | 7 | `app/src/app/TitleBar.svelte` | dòng 150–177 | 150–177 | 58 |
-| 8 | `app/src/app/IncidentOpening.svelte` | dòng 1–46 | 1–46 | 90 |
+| 8 | `app/src/app/IncidentOpening.svelte` | dòng 1–34 | 1–34 | 68 |
 | 9 | `app/src/app/IncidentWindow.svelte` | dòng 54–57 | 54–57 | 7 |
 | 10 | `app/src/app/IncidentWindow.svelte` | dòng 128–157 | 128–157 | 49 |
 | 11 | `app/tests/rail-theme.spec.js` | dòng 114–149 | 114–149 | 97 |
@@ -38,7 +38,7 @@ Mở app ở Thư viện: đầu thanh điều hướng là logo «Lili gáy sá
 
 ## Phạm vi sửa
 
-`app/src/app/` (`Navbar.svelte`, `TitleBar.svelte`, `IncidentOpening.svelte`, `IncidentWindow.svelte`, thành phần mới `LogoMark.svelte`), `app/src/lib/ui/token/tokens.css`, khóa `shell.nav.logo` ở `app/src/lib/i18n/vi.json` (bỏ), `src-tauri/icons/`, `app/tests/`, một dòng ở `docs/phat-trien/Lilikan-No-hinh.md`. Không sửa mã Rust và `tauri.conf.json`.
+`app/src/app/` (`Navbar.svelte`, `TitleBar.svelte`, `IncidentOpening.svelte`, `IncidentWindow.svelte`, thành phần mới `LogoMark.svelte`), `app/src/lib/ui/token/tokens.css`, khóa `shell.nav.logo` ở `app/src/lib/i18n/vi.json` (bỏ), `src-tauri/icons/`, `app/tests/`, `docs/phat-trien/no-hinh/P-B92.md`. Không sửa mã Rust và `tauri.conf.json`.
 
 ## Hợp đồng
 
@@ -105,7 +105,7 @@ Mở app ở Thư viện: đầu thanh điều hướng là logo «Lili gáy sá
 - [x] Bốn ca cũ trong `rail-theme.spec.js` được sửa theo logo mới: dòng 120 và 230 tìm logo bằng `getByRole("img")`; dòng 169 đọc `stroke` của mọi icon trên thanh (nút Thư viện nay đo `fill` của gáy); dòng 463 tìm chữ «L» ở dải tiêu đề. Không xóa phần kiểm màu của thanh, dải tiêu đề và toast.
 - [x] Tìm `>L<` trong `app/src/app/` không còn dòng nào. `icon.ico` đọc ra đúng bảy cỡ, đúng thứ tự, 32 đứng đầu; dán kết quả vào PR kèm ảnh phóng to cỡ 16 và 24.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
-- [ ] **Người kiểm:** trên Windows, xem icon ở thanh tác vụ, Alt+Tab và tệp `.exe` trong Explorer; xem thanh điều hướng ở sáu chủ đề. Phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md).
+- [ ] **Người kiểm:** trên Windows, xem icon ở thanh tác vụ, Alt+Tab và tệp `.exe` trong Explorer; xem thanh điều hướng ở sáu chủ đề. Phần hình ghi vào [nợ hình](../phat-trien/no-hinh/P-B92.md).
 
 ## Không làm
 
@@ -113,11 +113,11 @@ Chữ «Lilikan» ghép cạnh logo; logo ở màn trống của Thư viện; n�
 
 ## Bàn giao
 
-- **Đã đọc:** 12/12 mục bước `bat-dau`, 16/16 mục Mục lục đọc P-B92. Ngoài mục lục: `Navbar.svelte`, `TitleBar.svelte`, `IncidentWindow.svelte`, `tokens.css`, `vi.json` dòng 10–25, `Navbar.catalog.svelte`, `rail-theme.spec.js`, `incident.spec.js` dòng 1–30 và 250–330, `App.svelte` dòng 785–835, `docs/thiet-ke/README.md` (lấy phiên bản canvas `1798042426-8033`), `docs/phat-trien/Lilikan-No-hinh.md`, bình luận duyệt PR mô phỏng #711.
-- **Chế độ khung tạm:** dựng theo bản sao canvas `1798042426-8033` (A29, A1.1, A1.2); đã thêm dòng P-B92 cho PR #768 vào `docs/phat-trien/Lilikan-No-hinh.md`. Không có chỗ lệch so với hợp đồng của phiếu.
-- **Đã đổi:** thêm `app/src/app/LogoMark.svelte`; sửa `Navbar.svelte`, `TitleBar.svelte`, `IncidentOpening.svelte`, `IncidentWindow.svelte`, `tokens.css` (thêm `--color-rail-logo-dot`, `--color-logo-tile`; bỏ `--rail-logo-size/radius/font-size`), bỏ `shell.nav.logo` ở `vi.json`; sinh 7 tệp SVG nguồn + `icon.ico` (7 cỡ thứ tự `32, 16, 24, 48, 64, 128, 256`) + `icon.png` (256) trong `src-tauri/icons/`; cập nhật `rail-theme.spec.js`, `incident.spec.js`; thêm ảnh ở `app/screenshots/P-B92/`. Không sửa Rust, `tauri.conf.json`, `tools/`, CI.
-- **Cách sinh icon:** script Python sinh `logo-{16,24,32,48,64,128,256}.svg` (16/24 dùng bản nhỏ đặt ở `(0,0)` và `(4,4)`; ≥ 32 dùng bản đủ rộng 74% ở giữa; bo góc 4/5/7/11/14/28/56) → Playwright Chromium (`deviceScaleFactor: 1`, `omitBackground: true`) kết xuất thẳng từng SVG ra PNG → Python `struct` đóng gói PNG-in-ICO đúng thứ tự `[32, 16, 24, 48, 64, 128, 256]` vào `icon.ico` và chép cỡ 256 sang `icon.png`.
-- **Ca đỏ trước khi sửa:** `rail-theme.spec.js` và `incident.spec.js` fail đúng 12 ca trên mã cũ (4 ca `incident.spec.js`, 8 ca `rail-theme.spec.js` trước khi lệnh chạy tràn).
-- **Kiểm cục bộ:** `svelte-check` 0 lỗi/cảnh báo; `eslint` đạt; `prettier --check` đạt; Playwright `rail-theme.spec.js` + `incident.spec.js` (36/37 ở lượt đầy đủ; ca Tab sửa điểm bắt đầu ở dải tiêu đề rồi chạy lại `-g B92` 2/2 đạt), `library.spec.js` 31/31 đạt; `kiem_tra.py` 2372/0, `kiem_hop_dong.py` 513/0, `check_boundaries.py` 358/0, `check_generated_ts.py` đạt; `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` đạt; `src-tauri` 264 đạt / 0 lỗi / 2 bỏ qua (`error_catalog` 1/1). `>L<` trong `app/src/app/`: 0 dòng.
-- **Còn mở / chờ:** chờ CI xanh và Người kiểm trên Windows (icon thanh tác vụ, Alt+Tab, `.exe`, thanh ở sáu chủ đề; đã ghi nợ hình). Không có câu hỏi cho TL.
-- **Tiêu hao:** không đo được % hạn mức 5 giờ · 1 phiên tự động.
+- **Đã đọc:** 12/12 `bat-dau`, 16/16 Mục lục P-B92. Ngoài mục lục: `Navbar.svelte`, `TitleBar.svelte`, `IncidentWindow.svelte`, `tokens.css`, `vi.json` 10–25, `Navbar.catalog.svelte`, `rail-theme.spec.js`, `incident.spec.js`, `App.svelte` 785–835, `docs/thiet-ke/README.md` (`1798042426-8033`), `Lilikan-No-hinh.md`, duyệt mô phỏng #711.
+- **Chế độ khung tạm:** theo bản sao `1798042426-8033` (A29, A1.1, A1.2); chuyển nợ hình sang `docs/phat-trien/no-hinh/P-B92.md`, hoàn tác dòng ở `Lilikan-No-hinh.md` (Quyết định TL 24/12). Không lệch hợp đồng.
+- **Đã đổi:** thêm `LogoMark.svelte`, `docs/phat-trien/no-hinh/P-B92.md`, `app/screenshots/P-B92/`; sửa `Navbar.svelte`, `TitleBar.svelte`, `IncidentOpening.svelte`, `IncidentWindow.svelte`, `tokens.css`, `vi.json` (bỏ `shell.nav.logo`), `rail-theme.spec.js`, `incident.spec.js`; sinh 7 SVG + `icon.ico` (`32, 16, 24, 48, 64, 128, 256`) + `icon.png` (256); sửa dòng 8 Mục lục (`1–34`, 68 chữ). Không sửa Rust, `tauri.conf.json`, `tools/`, CI.
+- **Cách sinh icon:** Python sinh `logo-{16..256}.svg` (16/24 bản nhỏ ở `(0,0)`/`(4,4)`; ≥ 32 bản đủ 74% giữa; bo 4/5/7/11/14/28/56) → Playwright Chromium (`deviceScaleFactor: 1`, `omitBackground: true`) → Python `struct` đóng PNG-in-ICO `[32, 16, 24, 48, 64, 128, 256]`, chép 256 sang `icon.png`.
+- **Ca đỏ trước khi sửa:** 12 ca fail trên mã cũ (4 `incident.spec.js`, 8 `rail-theme.spec.js`).
+- **Kiểm cục bộ:** `svelte-check`, `eslint`, `prettier --check` đạt; Playwright `rail-theme` + `incident` (36/37; ca Tab sửa điểm bắt đầu rồi chạy lại `-g B92` 2/2 đạt), `library` 31/31; `kiem_tra.py` 2372/0, `kiem_hop_dong.py` 513/0, `kiem_bo_tep.py`, `kiem_tim_mau.py` 52/52, `check_boundaries.py` 358/0, `check_phieu_doc.py` 256/0, `check_generated_ts.py` đạt; `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` đạt; `src-tauri` 264/0/2 (`error_catalog` 1/1); `>L<` trong `app/src/app/`: 0.
+- **Còn mở / chờ:** CI xanh (`Tauri (windows-latest)` chưa đọc log do VM chặn `results-receiver.actions.githubusercontent.com`) và Người kiểm Windows (icon thanh tác vụ, Alt+Tab, `.exe`, thanh sáu chủ đề; nợ hình ở `no-hinh/P-B92.md`). Không có câu hỏi cho TL.
+- **Tiêu hao:** không đo được % hạn mức 5 giờ · 1 phiên tự động (lượt sửa theo Quyết định TL 24/12).
