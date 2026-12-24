@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện (nhóm Lưu trữ), trang Quyển
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): Xóa Quyển theo lõi, khôi phục chỗ khác là dữ liệu mẫu. Sửa 23/12 (TL) theo mô phỏng #657, chủ dự án đồng ý 14:01: cỡ hộp dùng chung, Quyển còn bản thảo chặn cả hai cách, dòng kết quả sau Xóa vĩnh viễn, câu từng tình huống.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): Xóa Quyển theo lõi, khôi phục chỗ khác là dữ liệu mẫu. Sửa 23/12 (TL) theo mô phỏng #657, chủ dự án đồng ý 14:01: cỡ hộp dùng chung, Quyển còn bản thảo chặn cả hai cách, dòng kết quả sau Xóa vĩnh viễn, câu từng tình huống. Sửa 24/12 (TL) theo báo cáo định kì 08:30, chủ dự án đồng ý 09:23: đặt ngoài Quyển theo lõi P-A60, phân biệt Chương Lưu trữ riêng với Chương đi cùng Quyển.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #657 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
@@ -42,7 +42,10 @@ Xóa Chương 13 không kéo theo gì: đi ngay, thông báo có Hoàn tác. Xó
 - **Xóa và Lưu trữ đều đưa vào Lưu trữ.** «Xóa vĩnh viễn…» chỉ có ở trang Lưu trữ; Truyện thì phải gõ tên. Xóa vĩnh viễn một hồ sơ Wiki còn chỗ dùng thuộc phiếu này: xong thì hiện dòng kết quả (`role="status"`) ở đầu trang Lưu trữ với nút «Xem 30 việc trong Cần xử lý», gọi hàm truyền vào, không có Hoàn tác (màn ở [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md)).
 - **Màn `archive-actions`** là trang Quyển mẫu có ⋯, chuột phải, Shift+F10 và Delete trên hàng đang focus; Delete không chạy trong ô nhập hay khi đang ghép Telex.
 - **Quyển** theo lõi (`lib_volume_delete`): có nội dung thì chọn «Đưa Chương lên Truyện» hoặc «Lưu trữ cả Quyển»; Quyển rỗng thì xóa hẳn, có Hoàn tác, thông báo **không** có «Xem trong Lưu trữ». Quyển rỗng là không Chương, không bản thảo, không cảnh dự kiến. Quyển còn bản thảo chưa thành Chương thì **chặn cả hai cách** như lõi: nêu lý do và nút mở danh sách bản thảo (bản sao có ba nơi giữ nội dung, ghi Chỗ lệch). Sau «Lưu trữ cả Quyển», trang Quyển hiện «Quyển đang ở Lưu trữ». «Lưu trữ cả Quyển» chỉ hiện ở nhánh chính.
-- «Đặt ngoài Quyển» khi khôi phục là dữ liệu mẫu: lõi mới khôi phục về chỗ cũ. Nêu ở Bàn giao.
+- **Khôi phục Chương khi Quyển của nó đang ở Lưu trữ** theo lõi ([P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) Bất biến 3), có hai trường hợp:
+  - Chương vào Lưu trữ **riêng**, trước Quyển («Bến đợi» ở Mục tiêu): hộp hỏi «Khôi phục Quyển trước» hay «Đặt ngoài Quyển» (`outside_volume = true`).
+  - Chương vào Lưu trữ **cùng** Quyển: hàng ghi «Đi cùng Quyển 4», nút «Khôi phục» đổi thành «Khôi phục Quyển 4», không có «Đặt ngoài Quyển», vì lõi luôn từ chối khôi phục riêng. Bản sao A20 chưa tách hai trường hợp, ghi Chỗ lệch.
+  - `sample.ts` có đủ cả hai: Quyển 4 đang ở Lưu trữ, «Bến đợi» Lưu trữ riêng, một Chương khác đi cùng Quyển.
 - Mọi hộp rộng 560 px, cỡ `preview` của [P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md) (bản sao để Xóa vĩnh viễn 520 px, ghi Chỗ lệch).
 - **Trang Lưu trữ:** tìm, lọc theo loại và Truyện, 24 mục một trang, không có bộ chọn số mục (ghi Chỗ lệch); cột biểu tượng, Tên, Loại, Vị trí cũ, Ngày lưu trữ, Thao tác. Khôi phục xong giữ trang, lọc và focus sang hàng kế.
 - `MenuItem` không có chỗ ghi lý do mờ: ở `read_only` lý do nằm ở dải đầu trang, ghi Chỗ lệch.
@@ -69,6 +72,7 @@ Xóa Chương 13 không kéo theo gì: đi ngay, thông báo có Hoàn tác. Xó
 ## Nghiệm thu
 
 - [ ] Ca ở Mục tiêu; mỗi lượt có Hoàn tác trả đúng vị trí cũ.
+- [ ] «Bến đợi» đặt ngoài Quyển: Chương về ngoài Quyển, Quyển 4 vẫn ở Lưu trữ. Chương đi cùng Quyển 4: không có nút khôi phục riêng, bấm «Khôi phục Quyển 4» thì cả Quyển và Chương đó về, «Bến đợi» vẫn ở Lưu trữ.
 - [ ] Từ thông báo «Xem trong Lưu trữ»: bỏ lọc, hàng vừa thêm được tô và trong tầm nhìn.
 - [ ] Xóa Quyển rỗng; Quyển có hai Chương theo từng lựa chọn; Quyển còn một bản thảo: cả hai cách đều bị chặn, có lý do.
 - [ ] Xóa vĩnh viễn Truyện: gõ sai tên thì nút khóa; gõ đúng không dấu thì mở khóa.

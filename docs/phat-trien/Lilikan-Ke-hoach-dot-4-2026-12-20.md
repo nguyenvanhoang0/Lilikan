@@ -24,6 +24,7 @@
 | [P-M57](../phieu/P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md) | 8A-9 mở rộng · M2, M3, M7: gộp hồ sơ chuyển quan hệ và dữ kiện, hoàn tác | sẵn sàng |
 | [P-M58](../phieu/P-M58-lich-su-thay-doi-du-kien.md) | 9-3, phần lịch sử · M7: chuỗi bản ghi theo thứ tự kể | sẵn sàng |
 | [P-M59](../phieu/P-M59-hop-dong-doc-moc-v1.md) | 9-8 · hợp đồng `moc.v1` (TL đã viết) và bên cung cấp thật | chờ P-M58 |
+| [P-M63](../phieu/P-M63-giu-ban-ghi-da-go.md) | 9-9 · M7: bản ghi đã gỡ vẫn ở Lịch sử, lấy lại được (thêm 24/12) | chờ P-M58 |
 | [P-M60](../phieu/P-M60-gioi-tinh-cua-nhan-vat.md) | Trường Giới tính để trống được, đầu vào của xưng hô (8A-3) | sẵn sàng |
 | [P-A60](../phieu/P-A60-luu-tru-chuong-va-bao-mo-dun.md) | N2: Lưu trữ, khôi phục Chương và Quyển, báo mô-đun; đầu vào của 9-3 (phần dời mốc) và 8C-4 | đã gộp 23/12 #684 |
 | [P-D07](../phieu/P-D07-du-lieu-mau-dot-4.md) | 4-D · dữ liệu mẫu đợt 4 (Quan hệ, Lịch, Mệnh đề, Dữ kiện) | chờ P-M41, P-M46 |
@@ -100,8 +101,9 @@ Bước 2 của M5 (nhiều lịch, sự kiện lặp, thời gian đặc biệt
 | 9-4 | Mốc thế giới theo sự kiện (mode `world`, `event`) | M | 9-2, 8B-3 |
 | 9-5 | Quan hệ có hiệu lực theo mốc (Sở hữu, Đang giữ) | M | 9-2, 8A-5 |
 | 9-6 | Codec gói `m07_moc` | M | 9-2, P-A46 |
-| 9-7 | Lệnh Tauri và giao diện Wiki × Timeline (A5) | M | 9-6, P-B24 |
+| 9-7 | Lệnh Tauri và giao diện Wiki × Timeline (A5) | M | 9-6, 9-9, P-B24 |
 | 9-8 | Hợp đồng đọc `moc.v1` cho Tìm kiếm (TK-07, P-T07) và A5, khuôn P-M19 | S | 9-2 |
+| 9-9 | Gỡ bản ghi theo mốc là đánh dấu, giữ ở Lịch sử và lấy lại được (A1.2 #107, thêm 24/12) | S | 9-3 |
 
 Bước 2 của M7 (bản chất, vỏ bọc, ai biết, ai tin sai, mức tiết lộ, mốc thử và mốc chốt: TM-01, TM-02, TL-08) để đợt sau.
 
