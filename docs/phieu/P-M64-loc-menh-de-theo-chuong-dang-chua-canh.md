@@ -1,0 +1,83 @@
+# P-M64 · Lọc mệnh đề theo Chương đang chứa cảnh bắt đầu
+
+- **Tạo lúc** 2026-12-24 21:05 (UTC+07:00)
+- **Ảnh hưởng đến** `list_propositions`, `get_proposition` của `m06_prop` ([P-M40](P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md), [P-M41](P-M41-menh-de-luot.md)); lệnh Tauri Mệnh đề (8C-7).
+- **Bản sửa của** Không có. Tách từ câu hỏi của người duyệt ở PR #605 vòng 3; chủ dự án đồng ý 24/12 20:45: P-M41 giữ cách lọc theo Chương đã lưu, phần này làm riêng.
+
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-M41](P-M41-menh-de-luot.md) (thứ tự kể dùng chung và `start_of`); **Mở khóa** —
+
+## Mục lục đọc
+
+**3 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M64`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 1–103 | 1–103 | 298 |
+| 2 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 14–72 | 14–72 | 282 |
+| 3 | `docs/phieu/P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md` | dòng 28–35 | 28–35 | 574 |
+
+TL tính lại Mục lục và thêm `turn_read.rs` khi P-M41 gộp, trước lúc mở phiếu.
+
+## Mục tiêu
+
+Mệnh đề «Ai làm vỡ chậu cây?» bắt đầu ở cảnh 3.2, lúc tạo cảnh nằm ở Chương 3. Sau đó tác giả dời cảnh sang Chương 5. Lọc danh sách theo Chương 5 phải ra mệnh đề này, lọc theo Chương 3 thì không. Hiện nay ngược lại, vì phép lọc chỉ so Chương đã lưu lúc tạo.
+
+Mệnh đề chỉ lưu cảnh, không lưu Chương (như mệnh đề 2A của dữ liệu mẫu) hiện không ra ở bộ lọc Chương nào. Theo phiếu này, nó ra ở Chương đang chứa cảnh.
+
+## Bất biến
+
+1. **Chương hiện hành của điểm bắt đầu.** Có cảnh bắt đầu, và cảnh có vị trí trong một Chương theo `timeline.v1.narrative_units`, thì là Chương đó. Mọi trường hợp khác là Chương đã lưu, có thể trống.
+2. **Lọc và hiện nói như nhau.** `Proposition.chapter` trả về và phép lọc cùng dùng Chương hiện hành, tính ở **một** hàm. Đọc một mệnh đề và đọc danh sách cho cùng giá trị.
+3. **Chỉ đọc.** Không ghi lại `start_chapter_id`; tắt Timeline thì hiện lại Chương đã lưu, bật lại thì theo cảnh.
+4. **Một ảnh chụp.** Thứ tự kể và mệnh đề đọc trong cùng giao dịch; mỗi lần đọc danh sách chỉ gọi `narrative_units` **một** lần, không gọi theo từng mệnh đề.
+5. **Lỗi thật không bị giấu.** Chỉ `contract.provider_off` được coi là Timeline tắt; lỗi khác trả nguyên cho bên gọi.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Bắt đầu ở cảnh 3.2, Chương 3 đã lưu, cảnh chưa dời | lọc Chương 3 ra; `chapter` là Chương 3 |
+| 2 | Như ca 1, dời cảnh sang Chương 5 | lọc Chương 5 ra, lọc Chương 3 không ra; `chapter` là Chương 5 |
+| 3 | Hàng chỉ có cảnh (dữ liệu mẫu 2A) | lọc Chương đang chứa cảnh ra; `chapter` có giá trị |
+| 4 | Ca 2 rồi tắt Timeline, bật lại | khi tắt ra ở Chương 3, bật lại ra ở Chương 5; không hàng nào bị ghi |
+| 5 | Ca 3 khi Timeline tắt | `chapter` trống, không ra ở bộ lọc Chương nào, vẫn ra khi không lọc |
+| 6 | Cảnh chưa có vị trí; cảnh `cut` hoặc ở Lưu trữ (không có trong thứ tự kể) | theo Chương đã lưu |
+| 7 | Mệnh đề bắt đầu ở Chương, không có cảnh | như trước |
+| 8 | Lọc Chương 5 kèm đang mở và người tham gia | đúng tập giao; vẫn xếp theo thời điểm tạo rồi ID |
+| 9 | Cổng Timeline trả lỗi khác `contract.provider_off` | trả đúng lỗi đó, không trả danh sách thiếu |
+| 10 | Ba mươi mệnh đề, đếm số lần bản giả nhận `narrative_units` | 1 |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m06_prop/` và bộ thử của nó. Không migration, không lệnh Tauri, không đổi hợp đồng đọc.
+
+## Hợp đồng
+
+- `list_propositions`, `get_proposition` nhận thêm cổng `TimelineProvider` và `&Transaction`, theo đúng khuôn `list_turns` của P-M41. Hai hàm chưa có bên gọi ngoài mô-đun, nên không giữ bản cũ.
+- Dùng lại thứ tự kể của P-M41, không viết câu đọc cảnh mới và không import M4.
+- Lọc theo Chương sau khi có Chương hiện hành; các điều kiện khác giữ ở SQL.
+- `start_of` vẫn trả hai cột đã lưu cho phép kiểm điểm bắt đầu của lượt; quy tắc của lượt không đổi.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05.
+- **Ngoài miền:** tự sửa Chương đã lưu khi cảnh dời, lượt mất cảnh (8C-4); lọc lượt theo Chương.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Hàm Chương hiện hành, hai hàm đọc
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mười ca của Bảng ca đạt. Ca 2, 3, 9, 10 đỏ trước khi sửa (ca 9, 10 đỏ vì hàm chưa nhận cổng); các ca còn lại là hồi quy.
+- [ ] Các ca của P-M40, P-M41 vẫn đạt; chỉ đổi cách gọi hai hàm, không đổi kỳ vọng trừ ca đọc hàng chỉ có cảnh.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Giao diện danh sách mệnh đề (8C-8); lệnh Tauri (8C-7); luật và điểm kết thúc (8C-3).
+
+## Bàn giao
