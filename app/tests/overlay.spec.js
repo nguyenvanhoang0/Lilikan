@@ -201,6 +201,36 @@ test("dialog traps focus, closes on Escape and returns focus", async ({
   );
 });
 
+// Sự kiện `close` gốc đến sau khi hộp đã đóng: mở lại trước lúc đó thì hộp mới vẫn mở (TL 24/12).
+test("a late close event keeps a dialog that was reopened", async ({
+  page,
+}) => {
+  await page.goto("/#/catalog");
+  const opener = page.getByRole("button", { name: "Xóa 3 cảnh…" });
+  await opener.click();
+  const dialog = page.getByRole("dialog", { name: "Xóa 3 cảnh?" });
+  await expect(dialog).toBeVisible();
+
+  const closedTwice = await opener.evaluate(async (button) => {
+    const node = button.ownerDocument.querySelector("dialog[open]");
+    const late = new Promise((done) =>
+      node.addEventListener("close", () => setTimeout(done), { once: true }),
+    );
+    node.querySelector("button.close").click();
+    // Chỉ nhường microtask, nên `close` chưa kịp chạy khi hộp mở lại.
+    while (node.open) await Promise.resolve();
+    button.click();
+    await late;
+    return !node.open;
+  });
+  expect(closedTwice).toBe(false);
+  await expect(dialog).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
 // Dropdown trong dialog: Esc đầu đóng dropdown, Esc sau mới đóng dialog.
 test("Escape inside a dropdown in a dialog closes only the dropdown", async ({
   page,

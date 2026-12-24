@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**10 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M59`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M59`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phat-trien/hop-dong/doc/moc.v1.toml` | toàn tệp | 1–38 | 487 |
-| 2 | `docs/phat-trien/hop-dong/kiem_hop_dong.py` | dòng 295–397 | 295–397 | 733 |
+| 1 | `docs/phat-trien/hop-dong/doc/moc.v1.toml` | toàn tệp | 1–39 | 533 |
+| 2 | `docs/phat-trien/hop-dong/kiem_hop_dong.py` | dòng 295–410 | 295–410 | 807 |
 | 3 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 22–66 | 22–66 | 145 |
 | 4 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 218–258 | 218–258 | 152 |
 | 5 | `crates/lilikan-core/src/contracts/fixture.rs` | dòng 1–60 | 1–60 | 183 |
