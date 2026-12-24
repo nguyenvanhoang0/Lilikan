@@ -1,6 +1,6 @@
 # P-M68 · Quan hệ có hiệu lực tại mốc: ai sở hữu, ai đang giữ
 
-- **Tạo lúc** 2026-12-24 22:00 (UTC+07:00)
+- **Tạo lúc** 2026-12-24 21:38 (UTC+07:00)
 - **Ảnh hưởng đến** `m07_moc`; lớp Quan hệ của màn Wiki × Timeline (A5), hồ sơ tại Chương N (9-7).
 - **Bản sửa của** Không có. Hàng 9-5 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Phân vai hai bảng theo Q2 (20/12): `rel_spans` là khoảng tồn tại, `moc_relation_states` là giá trị đổi theo mốc trong khoảng đó.
 

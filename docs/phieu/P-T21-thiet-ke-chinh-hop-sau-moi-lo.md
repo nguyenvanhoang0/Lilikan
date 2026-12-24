@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–204 | 9–204 | 3.991 |
+| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–204 | 9–204 | 3.970 |
 
 ## Mục tiêu
 
@@ -50,9 +50,9 @@ Khép lượt chỉnh hợp thiết kế: vẽ hai màn mà lõi đã có nhưng
 3. **Đã làm 22/12** (canvas `1797929531-adb1`). Ghép A22 vào A0 (F5 N3) bằng các lần sửa nhỏ theo neo chữ (`edit_version`), không mở hay gửi lại cả A0.
 4. Thêm vào B4 các thiết lập mới của #96, #98, #99.
 5. Đo mật độ (F4) cho A20–A26 và hai màn mới; F1, F2 thêm hàng cho hai màn mới; F3, F6 thêm các ô ghi ở `vb/P-doi-chieu-F-1812.md`, trừ ô đã có.
-6. A8 (dòng 14 và 74 bản chép) và F27 còn ghi ô Mệnh đề ở cột công cụ: đổi theo quyết định 18/12 (＋ tab › Mệnh đề; cảnh báo ở cột Kiểm tra).
+6. A8 (dòng 14 và 74 bản chép) và F27 còn ghi ô Mệnh đề ở cột công cụ: đổi theo quyết định 18/12 (＋ tab › Mệnh đề; cảnh báo ở tab Mệnh đề và Cần xử lý, đổi 24/12 theo A1.2 #118).
 7. Xem canvas bằng mắt một lượt cho A0 và A20–A26 (#560 chưa làm); sửa thẻ HTML lệch cân ở A1.2.
-8. Bỏ lựa chọn «Chương này» của Mục tiêu viết ở A26, A0 (thanh trạng thái, nếu có) và A1.2 #104 theo quyết định 22/12 ở trên.
+8. **Đã làm 24/12** (canvas `1798123671-83e7`, A1.2 #118). Bỏ lựa chọn «Chương này» của Mục tiêu viết ở A26, A0 (thanh trạng thái, nếu có) và A1.2 #104 theo quyết định 22/12 ở trên.
 
 Làm mục 1, 2 trước vì chỉ hai mục này chặn phiếu khác. Hai mục có thể đi hai PR riêng; phiếu đóng khi đủ tám mục.
 
@@ -103,8 +103,9 @@ Màn mới ngoài hai màn ở Việc còn lại. Phạm vi mục tiêu theo Ch�
 - **Đã đọc** `thiet-ke-man.md` 9–204; P-M29, P-M30 mục Mục tiêu và Hợp đồng; 09 M8 (1081–1213), M10 §4; DDL `m08_journey/0001`, `m10_tr/0001` (`tr_terms`); `lenh_nen_v0.toml` (không có lệnh mục tiêu, thuật ngữ); `vb/A26` mục 2 và §4.
 - **Đã xong** #560 (22/12, bản `1797928071-7cbb`). Mục 1, 2 (#571, bản `1797934975-45c6`): A27 Mục tiêu theo kỳ, A28 Thuật ngữ bản dịch theo khuôn bảng A, mỗi bảng có bản thử, Đặc tả màn chín phần, bảng dữ liệu, Nguyên tắc, Lối vào và Luồng ghép vào A0, Bảng tương tác, số đo, ca kiểm. Mục 3 (bản `1797929531-adb1`): ghép A22 vào A0, nhưng **gửi lại cả tệp A0** thay vì sửa theo neo (§8.3); canvas khớp bản giữ trước khi gửi nên không ghi đè sửa đổi nào. A1.2 #109, #110; A1.0 thêm A27, A28; F5 lượt 15. Theo yêu cầu 22/12 tối (bản `1797939879-0320`): mục con Cài đặt (A0, sửa theo neo), Tiến độ và Hành trình viết (A26, A27) thành hàng tab lớn, A1.1 §4 nối ngoại lệ 08/12, A1.2 #111; A1.2 #112 kiểm kê 17 vùng cần thu nhỏ, chưa áp.
 - **Lượt 23/12** (bản `1798042426-8033`, theo yêu cầu trực tiếp của chủ dự án, ngoài mục Việc còn lại): A29 Logo Lilikan, logo chính thức thay chữ L ở A0 (sửa theo neo) và 18 bảng; A1.2 #112 phân loại, #113 logo, #114 logo là nút vào Thư viện.
+- **Lượt 24/12** (bản `1798123671-83e7`, theo yêu cầu trực tiếp của chủ dự án, cùng mục 8): Kiểm tra trong lúc viết ở A0 (A1.2 #115), quy tắc hai khung phụ (#116, chưa áp A0), bớt 6 bản thử lặp ở A20–A28 (#117), bốn chỗ hai cách làm (#118).
 - **Thành phần mới** (§D, #576): thẻ mục tiêu theo kỳ và ô ngày; bảng thuật ngữ theo cặp ngôn ngữ.
 - **Phím mới** Không có.
 - **Số đo** Mục tiêu 24 điều khiển · ~1.150 ký tự; Thuật ngữ 22 · ~760; các hộp ≤ 9 điều khiển; đều Thoáng (ước trên bản thử).
 - **Cần chốt** Tên lệnh của mục tiêu và thuật ngữ; kỳ đầu khi tạo giữa tuần, tháng; `done`; bỏ lịch hẹn; sửa thuật ngữ đã duyệt; đưa Từ chối về Đề xuất; trùng tên gốc; nguồn cặp ngôn ngữ (mục 7 của A27, A28).
-- **Còn mở** Mục 4–8; #112 chờ chốt phạm vi; F9, A10 có hàng nhóm chưa đổi sang tab; F1, F2, F4, F5 cho A27, A28; ghép A27, A28 vào A0; chưa xem canvas bằng mắt.
+- **Còn mở** Mục 4–7; hộp hỏi của #116 ở A0; Cần xử lý ở A0 chưa lọc theo Chương; ngưỡng của #115; Quyển còn bản thảo (lõi chặn, F7 đưa về Truyện); #112 chờ chốt phạm vi; F9, A10 có hàng nhóm chưa đổi sang tab; F1, F2, F4, F5 cho A27, A28; ghép A27, A28 vào A0; chưa xem canvas bằng mắt.

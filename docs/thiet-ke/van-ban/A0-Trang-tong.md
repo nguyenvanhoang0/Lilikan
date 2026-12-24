@@ -227,6 +227,11 @@ Viết bản này
 ⇥
 ⇆
 ×
+Sắp xếp và ẩn
+↑
+↓
+Báo lại
+Đổi ngưỡng…
 Trang hồ sơ ↗
 ×
 Không có lựa chọn khớp
@@ -239,10 +244,13 @@ Timeline Quyển ở khung phụ
 Tạo phiên bản…
 Đặt làm bản chính
 Trang viết chỉ hiện bản đang thao tác; đổi bản ở đây hoặc ở nhãn đầu trang.
-Không có lựa chọn khớp
 Sắp xếp và ẩn
 ↑
 ↓
+Báo lại
+Đổi ngưỡng…
+Kiểm tra đang mở ở khung phụ của tab này.
+Đưa về cột
 Ghi chú mới
 Thêm
 Gắn vào vùng chọn “tiếng tre gõ vào nhau” · đoạn 1

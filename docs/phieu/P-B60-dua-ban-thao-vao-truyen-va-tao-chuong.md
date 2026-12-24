@@ -78,16 +78,17 @@ Sao chép, Liên kết trích dẫn, kéo thả, gộp nhiều bản thảo, ho�
 
 ## Bàn giao
 
-- **Trạng thái:** đã sửa góp ý vòng 1, chờ duyệt vòng 2. PR #767.
+- **Trạng thái:** vòng 2 Đạt cả mã lẫn hình (24/12, commit `a6385ee`); đã lấy `main` có #797 theo yêu cầu của lượt duyệt, chờ xác nhận bản gộp. PR #767.
 - **Đã đọc:** 14/14. Đọc thêm: `App.svelte`, `StudioPage.svelte`, `LibraryPage.svelte`, `StoryPage.svelte`, `VolumePage.svelte`, `MoveSteps.svelte`, `MoveDialog.svelte`, `read_chapters` (`n2_library/chapter.rs`, cách lõi đánh số).
 - **Chỗ chính:** `DraftSteps.svelte` (khung hai bước), `DraftMoveDialog.svelte`, `DraftChapterDialog.svelte`, `draft-moves.ts` (số Chương, `op_id`, câu lỗi). `App.svelte` giữ hộp, cổng kết phiên và bản đồ «Doc → ngữ cảnh mới» (`settle`, áp khi nhận tuyến). Rust: `with_released_rights` (`editor.rs`), `AutomaticBackup::note_moved`.
 - **Kiểm:** bộ kiểm đầy đủ đạt trên Linux: `fmt`, `clippy`, `cargo test` cả lõi, các `kiem_*.py` và `check_*.py`, `check`, `lint`, `build`, Node, Playwright 997 ca (8 ca `scrollbar.spec.js` chạy riêng từ bản tạm chỉ đường dẫn Chromium). Ba ca `rebuild_faults` của lõi về chỉ mục chỉ đọc hỏng khi chạy bằng root, đạt khi chạy bằng người dùng thường; lõi không đổi. `app/tests/draft-move.spec.js` 27 ca. Đỏ khi gỡ phần sửa: B60-2 (không dựng lại danh sách), B60-3 (không đổi đích cũ); Rust ca 1, ca 4.
 - **Cách hiểu đã chọn:** «Tạo Chương luôn» chỉ hỏi khi bấm «Tạo Chương…» trên bản thảo độc lập trong Studio. Dời từ Studio thì bài đã mở sẵn ở chỗ mới, nên thông báo không có nút «Mở». Kho có đúng một Truyện thì chọn sẵn.
 - **Chỗ lệch bản sao:** không có «Cách đưa» (V0 chỉ Dời), «Dời sang Quyển khác…», Hoàn tác; hộp dời thêm bước xem trước; Tạo Chương tách ô Quyển và ô Vị trí, vì Vị trí liệt kê từng Chương; giữ nguyên «(nháp)»; bỏ câu «Tên tab đổi theo Chương» vì chưa có tab; tiêu đề đứng trên dòng bước và đường dẫn (A21: bước, đường dẫn, tiêu đề), vì đầu hộp là của `Dialog` dùng chung.
 - **Sửa vòng 1:** mất kết quả lệnh rồi bấm Hủy thì danh sách bản thảo ở Thư viện đọc lại; hộp Tạo Chương có cùng lỗi nên trang Truyện, trang Quyển cũng đọc lại. Theo A21: bước 1 của Tạo Chương ghi «1 · Nơi nhận»; dòng «Vị trí» nêu Quyển và Chương đứng trước; ô «Truyện» rộng bằng ô «Nơi nhận». Nợ hình chuyển sang `docs/phat-trien/no-hinh/P-B60.md` theo Quyết định TL 24/12. Ca B60-10, B60-11 và năm ca B60-9 đỏ trên mã vòng 1. Ảnh chụp ở `app/screenshots/P-B60/`.
+- **Lấy `main` sau vòng 2:** xung đột ở `commands.ts`, `library-adapter.ts`, `src-tauri/src/library.rs` đều là hai bên cùng thêm dòng cạnh nhau (lệnh ảnh bìa, `fill_wiki_defaults`); giữ cả hai, không đổi hành vi của phiếu.
 - **Hạn chế:** phạm vi đã xếp hàng sao lưu trước khi dời có thể lỗi một lần. Số xem trước chỉ đếm Chương loại mặc định; loại khác cùng đánh số vào mạch chính chưa có chỗ tạo ở V0. Dời từ Studio đã ghi xong mà mất kết quả, rồi bấm Hủy thay vì «Thử lại»: Studio báo không tìm thấy, mở lại bài từ Truyện. Cũng ca đó ở Thư viện: danh sách đúng, nhưng nút Viết và lịch sử lùi còn trỏ chỗ cũ tới khi mở bài từ Truyện.
 - **Môi trường:** `setup_env.sh` dừng ở bước tải Chromium; chạy Playwright bằng cấu hình tạm ngoài git trỏ `/opt/pw-browsers/chromium`.
-- **Còn mở:** Người kiểm trên Windows; phần hình ở nợ hình. #763 (P-B58) cùng sửa Thư viện, trang Truyện, trang Quyển, adapter và bản mẫu: bên gộp sau lấy `main`.
+- **Còn mở:** Người kiểm trên Windows; phần hình ở nợ hình.
 - **Tiêu hao:** 2 phiên, phiên này khoảng 260k ngữ cảnh (ước tính, vượt mốc 150k), không đo được % hạn mức.
 
 **Câu hỏi cho chủ dự án:** Không có.

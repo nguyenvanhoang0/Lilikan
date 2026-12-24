@@ -1,11 +1,11 @@
 # P-M70 · Lượt mệnh đề mất cảnh: nổi lên, ẩn được, tự về khi khôi phục
 
-- **Tạo lúc** 2026-12-24 22:00 (UTC+07:00)
+- **Tạo lúc** 2026-12-24 21:38 (UTC+07:00)
 - **Ảnh hưởng đến** `prop_turns`, `prop_propositions`; việc Cần xử lý `turn_orphaned`; [P-M64](P-M64-loc-menh-de-theo-chuong-dang-chua-canh.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md); màn Mệnh đề (8C-8).
 - **Bản sửa của** Không có. Hàng 8C-4 (MD-04) của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31.
 
 - **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Schema, Cơ chế (N8, N10) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M66](P-M66-timeline-bao-canh-doi-cho.md) (điểm báo của cảnh), danh mục `[m06.prop] orphan_code` (TL, PR danh mục); [P-M41](P-M41-menh-de-luot.md) đã gộp #605, [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp #684; **Mở khóa** 8C-6 (Kế hoạch đợt 4)
+- **Cần có trước** [P-M66](P-M66-timeline-bao-canh-doi-cho.md) (điểm báo của cảnh); danh mục `[m06.prop] orphan_code` đã có (24/12); [P-M41](P-M41-menh-de-luot.md) đã gộp #605, [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp #684; **Mở khóa** 8C-6 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
 

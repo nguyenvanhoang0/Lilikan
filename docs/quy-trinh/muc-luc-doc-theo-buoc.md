@@ -78,8 +78,8 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/mo-phong-phieu.md` | 1. Quy tắc | 9–17 | 381 |
-| 2 | `docs/quy-trinh/mo-phong-phieu.md` | 2. Prompt giao việc | 18–37 | 365 |
+| 1 | `docs/quy-trinh/mo-phong-phieu.md` | 1. Quy tắc | 9–17 | 405 |
+| 2 | `docs/quy-trinh/mo-phong-phieu.md` | 2. Prompt giao việc | 18–37 | 375 |
 | 3 | `docs/quy-trinh/mo-phong-phieu.md` | 3. Khuôn báo cáo | 38–76 | 346 |
 
 Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust` hoặc `ma-ts`, mục lục của phiếu) và ghi số mục, số chữ đã đọc vào báo cáo.

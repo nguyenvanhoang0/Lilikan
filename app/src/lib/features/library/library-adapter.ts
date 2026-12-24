@@ -6,10 +6,13 @@ import { isAppError } from "../../bridge/gen/commands";
 import type { Chapter } from "../../types/gen/Chapter";
 import type { ChapterId } from "../../types/gen/ChapterId";
 import type { ContextId } from "../../types/gen/ContextId";
+import type { CoverChange } from "../../types/gen/CoverChange";
 import type { DocTarget } from "../../types/gen/DocTarget";
 import type { LibChapterCreateRes } from "../../types/gen/LibChapterCreateRes";
 import type { LibDocPlaceGetRes } from "../../types/gen/LibDocPlaceGetRes";
 import type { LibDraftListRes } from "../../types/gen/LibDraftListRes";
+import type { LibImageImportRes } from "../../types/gen/LibImageImportRes";
+import type { LibImageListRes } from "../../types/gen/LibImageListRes";
 import type { LibStoryGetRes } from "../../types/gen/LibStoryGetRes";
 import type { OpId } from "../../types/gen/OpId";
 import { PARAMS } from "../../types/gen/params";
@@ -109,6 +112,28 @@ export interface LibraryAdapter {
     chapterId: ChapterId,
     title: string,
   ): Promise<Chapter>;
+  // Đổi hoặc bỏ bìa (P-B58). Bỏ bìa không xóa ảnh khỏi thư viện ảnh.
+  changeStoryCover(
+    opId: OpId,
+    storyId: StoryId,
+    cover: CoverChange,
+  ): Promise<Story>;
+  changeVolumeCover(
+    opId: OpId,
+    storyId: StoryId,
+    volumeId: VolumeId,
+    cover: CoverChange,
+  ): Promise<Volume>;
+  // Một lượt `[thu_vien] anh_moi_luot` ảnh từ `offset`: ảnh riêng của Truyện và ảnh Thư viện, mới nhất trước.
+  listImages(
+    storyId: StoryId,
+    offset: number,
+    nameFilter: string,
+  ): Promise<LibImageListRes>;
+  // Mở hộp chọn tệp. Gửi lại cùng `op_id` dùng lại tệp đã chọn, không mở hộp lần nữa.
+  importImage(opId: OpId): Promise<LibImageImportRes>;
+  // Chỉ có ID thì `mime` trống: trình duyệt tự nhận loại ảnh từ byte.
+  readImage(assetId: string, mime?: string): Promise<Blob>;
 }
 
 export function libraryAdapter(
@@ -126,6 +151,9 @@ export function libraryAdapter(
     | "libDraftMove"
     | "libDraftToChapter"
     | "libDocPlaceGet"
+    | "libImageImport"
+    | "libImageList"
+    | "libImageRead"
     | "edDocCreate"
   >,
 ): LibraryAdapter {
@@ -236,5 +264,19 @@ export function libraryAdapter(
       commands.libVolumeUpdate({ op_id, story_id, volume_id, title }),
     renameChapter: (op_id, story_id, chapter_id, title) =>
       commands.libChapterUpdate({ op_id, story_id, chapter_id, title }),
+    changeStoryCover: (op_id, story_id, cover) =>
+      commands.libStoryUpdate({ op_id, story_id, cover }),
+    changeVolumeCover: (op_id, story_id, volume_id, cover) =>
+      commands.libVolumeUpdate({ op_id, story_id, volume_id, cover }),
+    // `limit` trống: lõi tự dùng `anh_moi_luot`.
+    listImages: (story_id, offset, name_filter) =>
+      commands.libImageList({ story_id, offset, limit: null, name_filter }),
+    importImage: (op_id) => commands.libImageImport({ op_id }),
+    async readImage(asset_id, mime) {
+      const bytes = await commands.libImageRead({ asset_id });
+      if (!(bytes instanceof ArrayBuffer))
+        throw new TypeError("Image response is not binary");
+      return new Blob([bytes], { type: mime ?? "" });
+    },
   };
 }

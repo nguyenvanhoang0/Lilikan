@@ -54,7 +54,7 @@ pub fn suggest_sections(
         let mut suggestions = Vec::new();
         for row in rows {
             let (section, feature) = row?;
-            if feature.as_deref().is_none_or(&enabled) {
+            if feature.as_deref().is_none_or(enabled) {
                 suggestions.push(section);
             }
         }

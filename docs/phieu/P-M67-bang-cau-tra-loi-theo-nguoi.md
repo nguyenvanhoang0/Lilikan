@@ -1,6 +1,6 @@
 # P-M67 · Bảng câu trả lời theo người: ai biết gì, ai nói dối
 
-- **Tạo lúc** 2026-12-24 22:00 (UTC+07:00)
+- **Tạo lúc** 2026-12-24 21:38 (UTC+07:00)
 - **Ảnh hưởng đến** `m06_prop`; màn Mệnh đề (8C-8), mục Ai biết gì của hồ sơ.
 - **Bản sửa của** Không có. Nửa đầu của hàng 8C-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Điểm kết thúc, «Nền» và kiểm tra mâu thuẫn tách sang phiếu sau (8C-3b).
 
@@ -18,8 +18,8 @@
 | 3 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 197–228 | 197–228 | 142 |
 | 4 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 33–64 | 33–64 | 138 |
 | 5 | `docs/phieu/P-M41-menh-de-luot.md` | dòng 31–48 | 31–48 | 754 |
-| 6 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1669–1692 | 1669–1692 | 576 |
-| 7 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1703–1728 | 1703–1728 | 719 |
+| 6 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1673–1696 | 1673–1696 | 576 |
+| 7 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1707–1732 | 1707–1732 | 719 |
 
 Hai hàng cuối là bản chạy thử của A8. Chỗ nào phiếu này khác bản chạy thử thì theo phiếu.
 

@@ -21,6 +21,8 @@
   import type { DraftRef } from "./draft-moves";
   import DraftList from "./DraftList.svelte";
   import NewDraftButton from "./NewDraftButton.svelte";
+  import { serialReader } from "./serial-reader";
+  import StoredImage from "./StoredImage.svelte";
   import LibraryGroups from "../../shell/LibraryGroups.svelte";
   import type { FeatureView } from "../../shell/registry";
   import Button from "../../ui/basic/Button.svelte";
@@ -72,6 +74,8 @@
     onchoosebackup,
     onhidebackup,
   }: Props = $props();
+
+  const readCover = serialReader((assetId) => library.readImage(assetId));
 
   let cards = $state<HTMLElement>();
 
@@ -300,7 +304,13 @@
                       event.currentTarget.getBoundingClientRect().top,
                   })}
               >
-                <span class="cover placeholder" aria-hidden="true"></span>
+                <span class="cover placeholder" aria-hidden="true">
+                  <StoredImage
+                    assetId={story.cover_asset_id}
+                    read={readCover}
+                    lazy
+                  />
+                </span>
                 <span class="card-title">
                   {story.title || t("library.story.untitled")}
                 </span>
@@ -503,9 +513,9 @@
   }
 
   .cover {
+    position: relative;
     inline-size: 100%;
     aspect-ratio: 2 / 3;
-    object-fit: cover;
     border-radius: var(--radius-control);
   }
 
