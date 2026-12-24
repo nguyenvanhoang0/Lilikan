@@ -17,6 +17,11 @@
   import { chapterLabel, labelCommand } from "./labels";
   import type { PaletteItem, PaletteMode } from "./palette";
   import { sampleSource } from "./sample";
+  import {
+    restoreSelection,
+    saveSelection,
+    type SavedSelection,
+  } from "./selection";
 
   let { params }: FeatureViewProps = $props();
 
@@ -28,7 +33,7 @@
   const NO_MATCH_QUERY = "đèn kéo quân";
   const OFF_FEATURES = ["tl.lin"];
   // Màn `page` cần tham số trong tuyến nên không mở trống được. Sổ đăng ký chưa ghi điều này.
-  const NEEDS_PARAMS = ["wiki-profile"];
+  const NEEDS_PARAMS = ["wiki-profile", "wiki-usage"];
 
   const situation = $derived(viewState(params));
 
@@ -49,24 +54,20 @@
   let mode = $state<PaletteMode | null>(null);
   let paper = $state<HTMLElement>();
   // Vùng chọn gần nhất trong trang giấy, để chạy lệnh từ nút ở đầu trang vẫn về đúng chỗ đang viết.
-  let lastRange: Range | undefined;
+  let lastSelection: SavedSelection | undefined;
 
   function onselectionchange(): void {
-    const selection = paper?.ownerDocument.getSelection();
-    if (!paper || !selection?.rangeCount) return;
-    const range = selection.getRangeAt(0);
-    if (paper.contains(range.commonAncestorContainer))
-      lastRange = range.cloneRange();
+    const current = saveSelection(paper?.ownerDocument.getSelection());
+    if (current && paper?.contains(current.range.commonAncestorContainer))
+      lastSelection = current;
   }
 
   function focusPaper(): void {
-    if (!paper) return;
-    const range = lastRange;
+    // Mở từ trang giấy thì khung đã trả đúng vùng chọn; `selectionchange` tới trễ nên bản lưu ở đây có thể cũ hơn.
+    if (!paper || paper.ownerDocument.activeElement === paper) return;
+    const saved = lastSelection;
     paper.focus({ preventScroll: true });
-    if (!range) return;
-    const selection = paper.ownerDocument.getSelection();
-    selection?.removeAllRanges();
-    selection?.addRange(range);
+    if (saved) restoreSelection(paper.ownerDocument.getSelection(), saved);
   }
 
   function onkeydown(event: KeyboardEvent): void {

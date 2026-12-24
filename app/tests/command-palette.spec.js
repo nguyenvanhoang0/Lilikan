@@ -34,16 +34,22 @@ async function openCommands(page, state) {
   await expect(input(page)).toBeFocused();
 }
 
-// Bôi «lá thư» ở đoạn đầu của trang giấy.
-async function selectWords(page) {
+// Bôi «lá thư» ở đoạn đầu của trang giấy; `backward` là bôi từ cuối chữ về đầu chữ.
+async function selectWords(page, { backward = false } = {}) {
   await paper(page).focus();
-  await page.evaluate(() => {
+  await page.evaluate((reversed) => {
     const text = document.querySelector('[role="textbox"] p').firstChild;
     const start = text.data.indexOf("lá thư");
+    const end = start + "lá thư".length;
     document
       .getSelection()
-      .setBaseAndExtent(text, start, text, start + "lá thư".length);
-  });
+      .setBaseAndExtent(
+        text,
+        reversed ? end : start,
+        text,
+        reversed ? start : end,
+      );
+  }, backward);
 }
 
 const selectionText = (page) =>
@@ -102,6 +108,9 @@ test("the command palette finds layouts, inserts and profiles", async ({
   );
   await input(page).fill(">mo wiki");
   await expect(rows(page).first()).toContainText("Các màn");
+  // Màn cần tham số không mở trống được nên không có lệnh.
+  await input(page).fill(">ho so dang dung");
+  await expect(rows(page)).toHaveCount(0);
   await input(page).fill(">bang lenh va mo nhanh");
   await expect(rows(page)).toHaveCount(0);
 });
@@ -165,6 +174,46 @@ test("Escape restores the selection, or the button that opened the frame", async
   await expect(paper(page)).toBeFocused();
   expect(await selectionText(page)).toBe("lá thư");
 });
+
+// Mở từ trang giấy rồi Esc, chạy một lệnh, và mở từ nút: ba đường về đều phải giữ chiều bôi.
+for (const backward of [false, true]) {
+  test(`a ${backward ? "backward" : "forward"} selection keeps its direction`, async ({
+    page,
+  }) => {
+    await open(page);
+    const expectDirection = async () => {
+      await expect(paper(page)).toBeFocused();
+      await expect.poll(() => selectionText(page)).toBe("lá thư");
+      // Shift+← kéo đầu đang di chuyển: bôi ngược thì dài thêm, bôi xuôi thì ngắn lại.
+      await page.keyboard.press("Shift+ArrowLeft");
+      await expect
+        .poll(() => selectionText(page))
+        .toBe(backward ? " lá thư" : "lá th");
+      await page.keyboard.press("Shift+ArrowRight");
+      await expect.poll(() => selectionText(page)).toBe("lá thư");
+    };
+
+    await selectWords(page, { backward });
+    await page.keyboard.press("Control+p");
+    await expect(input(page)).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expectDirection();
+
+    await page.keyboard.press("Control+Shift+P");
+    await expect(input(page)).toBeFocused();
+    await page.keyboard.type(">dam");
+    await page.keyboard.press("Enter");
+    await expect(toast(page)).toHaveText("Chạy «Đậm»");
+    await expectDirection();
+
+    await page.getByRole("button", { name: /^Bảng lệnh/ }).click();
+    await expect(input(page)).toBeFocused();
+    await page.keyboard.type(">nghieng");
+    await page.keyboard.press("Enter");
+    await expect(toast(page)).toHaveText("Chạy «Nghiêng»");
+    await expectDirection();
+  });
+}
 
 test("a click runs a row, and only a full click outside closes", async ({
   page,

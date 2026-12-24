@@ -86,7 +86,8 @@ Lệnh thật của từng màn; gán phím ([P-B77](P-B77-cai-dat-giao-dien-phi
 
 - **Đã đọc:** 9/9, cộng phần HTML, CSS và bản thử của A24 mục 1 (dòng 105–270, 441, 475–503), A11 `.wn-cmd`, `[feature]` của danh mục mã, mô phỏng #662. Mở mã `lib/shell/` và `Dialog` để lấy chữ ký và cách trả focus.
 - **Đã xong:** `#/p/command-palette` trên dữ liệu mẫu, theo canvas `1798042426-8033`: Ctrl+P, Ctrl+Shift+P, ba tiền tố, sáu tình huống. Ảnh ở `app/screenshots/P-B83/`.
-- **Kiểm:** `app/tests/command-palette.spec.js` 23 ca, 22 ca đỏ khi chưa đăng ký màn (ca «phím không chạy ở `#/library`» là hồi quy). `palette.test.js` 9 ca. Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
+- **Kiểm:** `app/tests/command-palette.spec.js` 25 ca (23 ca lúc nộp vòng 1, 2 ca thêm ở lượt sửa). Ở vòng 1, 22 ca đỏ khi chưa đăng ký màn (ca «phím không chạy ở `#/library`» là hồi quy). `palette.test.js` 9 ca. Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
+- **Sửa vòng 1** (lượt duyệt 24/12 06:44): bôi ngược rồi mở và đóng khung thì chiều bôi giữ nguyên (`selection.ts`); nền mờ 18 % như canvas; hai chỗ lệch hình còn lại ghi lý do ở bảng dưới; bỏ lệnh «Mở Hồ sơ đang dùng» vì màn cần tham số `id`. Trên mã `593d5a0`, ca «a backward selection keeps its direction» và ca danh mục lệnh đỏ; ca bôi xuôi là hồi quy.
 - **Còn mở:** nối lệnh thật (phiếu nối dây, dự kiến): thay `sample.ts`, gắn hai phím vào Soạn thảo, giữ props của `CommandPalette.svelte`.
 - **Câu mới cần TL xem:** «Kho chỉ đọc» (lý do ở lệnh mờ), «Các màn» (menu nguồn của lệnh «Mở <tên màn>»).
 - **Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.
@@ -102,10 +103,12 @@ Lệnh thật của từng màn; gán phím ([P-B77](P-B77-cai-dat-giao-dien-phi
 | Mở nhanh khi trống | Chỉ có Viết tiếp | Thêm nhóm «Gần đây» | Hợp đồng |
 | Lệnh «Chèn bảng» | Bản thử «Chèn bảng», bảng danh mục «Bảng» | «Bảng», menu nguồn «Chèn» | Theo bảng danh mục |
 | Biểu tượng lệnh ở «Gần đây» | Bút và lớp | Biểu tượng lệnh chung | Một lệnh một biểu tượng |
+| Viền khung | `--ctl`, đậm hơn đường kẻ | `--color-line` | Chưa có token cho `--ctl`; các khung nổi khác cũng dùng `--color-line` |
+| Phím tắt ở cuối dòng | Chữ đơn cách 10,5 px, viền `--ctl` | Chữ giao diện 12 px, viền `--color-line` | Chưa có token chữ đơn cách; 12 px là token gần nhất |
 | Tab, thanh trạng thái | Có quanh trang viết | Không vẽ | Thuộc P-B63, P-B76 |
 
 **Câu hỏi cho TL**
 
-1. Sổ đăng ký chưa ghi màn nào cần tham số. Hiện `CommandPaletteSample.svelte` tự loại `wiki-profile`. Có thêm trường này vào `FeatureView` không?
+1. Sổ đăng ký chưa ghi màn nào cần tham số. Hiện `CommandPaletteSample.svelte` tự loại `wiki-profile` và `wiki-usage`. Có thêm trường này vào `FeatureView` không?
 2. «Liên kết», «Đậm», «Nghiêng» không có tên trong danh sách `writes` của phiếu; đã xếp là lệnh ghi vì đổi bản văn. «Đổi tên tab» cũng vậy, vì phiếu ghi «đổi tên». «Ngôn ngữ» để là lệnh đọc. Đúng ý không?
 3. «Wiki × Timeline» cần hai tính năng nhưng mỗi lệnh chỉ có một `feature`. Đã gắn `tl.lin`: tắt riêng Wiki thì lệnh vẫn hiện. Giữ vậy không?

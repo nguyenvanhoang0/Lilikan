@@ -17,6 +17,7 @@
     type PaletteRow,
     type PaletteSource,
   } from "./palette";
+  import { restoreSelection, saveSelection } from "./selection";
 
   interface Props {
     mode: PaletteMode;
@@ -124,18 +125,17 @@
     const page = dialog?.ownerDocument;
     const opener = page?.activeElement;
     const selection = page?.getSelection();
-    const current = selection?.rangeCount ? selection.getRangeAt(0) : undefined;
+    const current = saveSelection(selection);
     // Ô nhập tự nhớ vùng chọn; trang giấy thì vùng chọn mất khi ô tìm nhận focus.
-    const range =
-      opener !== page?.body && opener?.contains(current?.startContainer ?? null)
-        ? current?.cloneRange()
+    const saved =
+      opener !== page?.body &&
+      opener?.contains(current?.range.startContainer ?? null)
+        ? current
         : undefined;
     restore = () => {
       if (!(opener instanceof HTMLElement) || !opener.isConnected) return;
       opener.focus({ preventScroll: true });
-      if (!range) return;
-      selection?.removeAllRanges();
-      selection?.addRange(range);
+      if (saved) restoreSelection(selection, saved);
     };
     dialog?.showModal();
     input?.focus();
@@ -364,8 +364,9 @@
     flex-direction: column;
   }
 
+  /* A24 `.ov.top`: nhạt hơn nền của hộp thoại (0.32) để còn thấy chỗ đang viết. */
   dialog::backdrop {
-    background: rgb(var(--shadow-rgb) / 0.32);
+    background: rgb(var(--shadow-rgb) / 0.18);
   }
 
   .search {
