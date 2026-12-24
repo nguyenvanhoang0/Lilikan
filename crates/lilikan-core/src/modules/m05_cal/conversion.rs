@@ -5,7 +5,25 @@ const LIMIT: i128 = 1_000_000_000_000;
 const EPS: f64 = 1. / 60_000.;
 impl Calendar {
     fn boundary(&self, x: f64) -> f64 {
-        self.anchor + x * self.data.rate
+        if self.code == "greg" {
+            // Một giây bằng đúng 1/60 phút. Cộng neo trong đơn vị giây
+            // trước khi làm tròn để giữ phần dư khi hai số lớn trái dấu.
+            self.anchor.mul_add(60., x) / 60.
+        } else {
+            self.anchor + x * self.data.rate
+        }
+    }
+
+    fn reached(&self, x: f64, w: f64) -> bool {
+        if self.code == "greg" {
+            // Trong MHT-14 phần nguyên tính theo giây vẫn chính xác trong f64.
+            // Khử phần nguyên trước để không làm tròn ranh giới lớn ở gần w.
+            let whole = (self.anchor.trunc() - w.trunc()) * 60. + x;
+            let gap = (self.anchor.fract() - w.fract()).mul_add(60., whole);
+            gap <= EPS * 60.
+        } else {
+            self.boundary(x) - w <= EPS
+        }
     }
 
     fn level(&self, id: &str) -> Result<&Level> {
@@ -196,9 +214,9 @@ pub fn from_world_min(c: &Calendar, w: f64) -> Result<Position> {
     // Trừ neo có thể mất hơn 1 ms ở xa gốc. Kiểm lại hai đầu của
     // khoảng ước lượng theo đúng phép tính chiều xuôi, không nới ngưỡng.
     let estimate = (elapsed / rate).floor();
-    let x = if c.boundary(estimate + 1.) - w <= EPS {
+    let x = if c.reached(estimate + 1., w) {
         estimate + 1.
-    } else if c.boundary(estimate) - w > EPS {
+    } else if !c.reached(estimate, w) {
         estimate - 1.
     } else {
         estimate
