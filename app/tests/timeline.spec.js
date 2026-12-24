@@ -347,6 +347,128 @@ test.describe("arcs", () => {
       "Không có Arc nào khớp.",
     );
   });
+
+  test("a saved arc stays in view while a search is typed", async ({
+    page,
+  }) => {
+    await openArcs(page);
+    const search = column(page).getByRole("searchbox", { name: "Tìm Arc" });
+    await search.fill("nuoc");
+    await arcCommand(page, "Con nước ròng", "Sửa Arc…");
+    await field(page, "Tên Arc").fill("Nước ròng");
+    await button(dialog(page), "Lưu Arc").click();
+    // Tên mới còn khớp thì giữ chữ đang tìm.
+    await expect(names(arcs(page))).toHaveText(["Mùa nước nổi", "Nước ròng"]);
+    await expect(search).toHaveValue("nuoc");
+    await expect(button(column(page), "Lệnh cho Arc Nước ròng")).toBeFocused();
+
+    await arcCommand(page, "Nước ròng", "Sửa Arc…");
+    await field(page, "Tên Arc").fill("Bờ xa");
+    await button(dialog(page), "Lưu Arc").click();
+    await expect(search).toHaveValue("");
+    await expect(arcs(page)).toHaveCount(6);
+    await expect(arc(page, "Bờ xa")).toBeInViewport();
+    await expect(button(column(page), "Lệnh cho Arc Bờ xa")).toBeFocused();
+
+    await search.fill("nuoc");
+    await createArc(page, "Ngày gió đổi");
+    await expect(search).toHaveValue("");
+    await expect(arc(page, "Ngày gió đổi").locator(":focus")).toHaveCount(1);
+  });
+
+  test("renaming away from both the search and the volume keeps the arc", async ({
+    page,
+  }) => {
+    await openArcs(page);
+    await choose(page, column(page), "Phạm vi xem", "Quyển 2");
+    const search = column(page).getByRole("searchbox", { name: "Tìm Arc" });
+    await search.fill("nuoc");
+    await arcCommand(page, "Con nước ròng", "Sửa Arc…");
+    await field(page, "Tên Arc").fill("Bờ xa");
+    while (
+      (await dialog(page).getByRole("button", { name: /^Gỡ / }).count()) > 0
+    )
+      await dialog(page).getByRole("button", { name: /^Gỡ / }).first().click();
+    await button(dialog(page), "Lưu Arc").click();
+    await expect(arcs(page)).toHaveCount(6);
+    await expect(arc(page, "Bờ xa")).toBeInViewport();
+    await expect(button(column(page), "Lệnh cho Arc Bờ xa")).toBeFocused();
+  });
+});
+
+test.describe("canvas details", () => {
+  const color = (locator, property) =>
+    locator.evaluate(
+      (element, name) =>
+        globalThis.getComputedStyle(element).getPropertyValue(name),
+      property,
+    );
+
+  test("deleting asks with Cancel focused and a red confirm button", async ({
+    page,
+  }) => {
+    await openArcs(page);
+    const asks = [
+      [sceneMenu(page, "Chờ nước xuống"), "Xóa cảnh…", "Xóa cảnh"],
+      [sceneMenu(page, "Gặp ông lái đò"), "Xóa cảnh…", "Xóa cảnh"],
+      [button(page, "Lệnh cho Arc Con nước ròng"), "Xóa Arc…", "Xóa Arc"],
+    ];
+    for (const [opener, command, confirm] of asks) {
+      await opener.click();
+      await expect(page.getByRole("separator")).toHaveCount(1);
+      const item = page.getByRole("menuitem", { name: command });
+      const red = await color(item, "color");
+      await item.click();
+      await expect(button(dialog(page), "Hủy")).toBeFocused();
+      const go = button(dialog(page), confirm);
+      expect(await color(go, "background-color")).toBe(red);
+      await page.keyboard.press("Enter");
+      await expect(dialog(page)).toBeHidden();
+      await expect(opener).toBeFocused();
+    }
+    await expect(scenes(page)).toHaveCount(8);
+    await expect(arcs(page)).toHaveCount(6);
+  });
+
+  test("more buttons carry no border, also when read only", async ({
+    page,
+  }) => {
+    for (const query of ["", "state=read_only"]) {
+      await openArcs(page, query);
+      for (const opener of [
+        timelineMenu(page),
+        sceneMenu(page, "Chờ nước xuống"),
+        button(page, "Lệnh cho Arc Con nước ròng"),
+        button(column(page), "Đóng Arc"),
+      ]) {
+        expect(await color(opener, "border-top-width")).toBe("0px");
+      }
+    }
+  });
+
+  test("the range fields share one full width", async ({ page }) => {
+    await openArcs(page);
+    await button(column(page), "Arc").click();
+    const box = (name) =>
+      dialog(page).getByRole("combobox", { name, exact: true }).boundingBox();
+    const name = await field(page, "Tên Arc").boundingBox();
+    const before = [await box("Từ Chương"), await box("Đến Chương")];
+    await choose(page, dialog(page), "Từ Chương", /^Chương 12 /);
+    const after = [await box("Từ Chương"), await box("Đến Chương")];
+    for (const { x, width } of [...before, ...after]) {
+      expect(width).toBe(before[0].width);
+      expect(x + width).toBeCloseTo(name.x + name.width, 0);
+    }
+  });
+
+  test("the title is 28 px and the open chapter says so", async ({ page }) => {
+    await open(page);
+    const title = main(page).getByRole("heading", { level: 1 });
+    expect(await color(title, "font-size")).toBe("28px");
+    await expect(chapters(page).filter({ hasText: "đang viết" })).toHaveText(
+      /^Chương 12 /,
+    );
+  });
 });
 
 test.describe("standalone timelines", () => {

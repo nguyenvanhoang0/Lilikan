@@ -1,30 +1,32 @@
 <!-- Một cảnh dự kiến trong danh sách (phiếu P-B70; A25 `.tsc`, viền đứt theo A0). Menu mở bằng ⋯, chuột phải, Shift+F10. -->
 <script lang="ts">
-  import type { Snippet } from "svelte";
   import { t } from "../../i18n/translate";
   import type { TlPlannedScene } from "../../types/gen/TlPlannedScene";
-  import Button from "../../ui/basic/Button.svelte";
   import ContextMenu from "../../ui/overlay/ContextMenu.svelte";
-  import MenuButton from "../../ui/overlay/MenuButton.svelte";
+  import MoreButton from "./MoreButton.svelte";
 
   interface Props {
     scene: TlPlannedScene;
     writable: boolean;
     // Chữ cho biết cảnh thuộc Arc đang tô; rỗng khi không thuộc.
     mark: string;
-    dots: Snippet;
     onedit: () => void;
     onarchive: () => void;
   }
 
-  let { scene, writable, mark, dots, onedit, onarchive }: Props = $props();
+  let { scene, writable, mark, onedit, onarchive }: Props = $props();
 
   let row = $state<HTMLElement>();
 
   const label = $derived(t("timeline.scene.menu", { name: scene.title }));
   const items = $derived([
     { id: "edit", label: t("timeline.scene.edit") },
-    { id: "archive", label: t("timeline.scene.archive"), danger: true },
+    {
+      id: "archive",
+      label: t("timeline.scene.archive"),
+      danger: true,
+      separatorBefore: true,
+    },
   ]);
 
   function select(id: string): void {
@@ -46,11 +48,7 @@
   </span>
   {#if mark}<span class="mark" data-arc-mark>{mark}</span>{/if}
   <span class="tag">{t("timeline.scene.planned")}</span>
-  {#if writable}
-    <MenuButton {label} {items} onselect={select} children={dots} />
-  {:else}
-    <Button {label} icon={dots} iconOnly disabled />
-  {/if}
+  <MoreButton {label} {items} disabled={!writable} onselect={select} />
 </li>
 <!-- Không ghi được thì cả menu mờ như bản sao, nên chuột phải và Shift+F10 cũng không mở. -->
 <ContextMenu

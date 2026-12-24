@@ -80,5 +80,6 @@
   "timeline.toast.scene_archived": "Đã đưa cảnh «{name}» vào Lưu trữ.",
   "timeline.toast.scene_saved": "Đã lưu cảnh «{name}».",
   "timeline.toast.undone": "Đã hoàn tác.",
-  "timeline.unallocated": "Chưa phân bổ"
+  "timeline.unallocated": "Chưa phân bổ",
+  "timeline.writing": "đang viết"
 }

@@ -1,5 +1,6 @@
 // Chữ có tham số của tab Timeline (phiếu P-B70).
 import { t } from "../../i18n/translate";
+import { foldVi } from "../../text/fold-vi";
 import {
   arcMembers,
   numberSpan,
@@ -11,6 +12,11 @@ export function chapterLabel({ chapter_no, title }: BoardChapter): string {
   return chapter_no === null
     ? title
     : t("timeline.chapter", { chapter: chapter_no, title });
+}
+
+// Tìm Arc theo tên, không phân biệt hoa thường và dấu.
+export function matchesQuery(title: string, query: string): boolean {
+  return foldVi(title).includes(foldVi(query.trim()));
 }
 
 // Dòng phụ của một Arc: dãy hoặc số Chương, số cảnh, rồi Quyển. `volumeId` thu về phần thuộc Quyển đang lọc.

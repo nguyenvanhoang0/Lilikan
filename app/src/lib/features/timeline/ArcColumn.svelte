@@ -1,12 +1,11 @@
 <!-- Cột Arc (phiếu P-B70; A25 `.vcol`): phạm vi, tìm, danh sách, tạo mới. Bấm một Arc để tô danh sách theo Arc đó. -->
 <script lang="ts">
   import { t } from "../../i18n/translate";
-  import { foldVi } from "../../text/fold-vi";
   import type { TlArc } from "../../types/gen/TlArc";
   import Button from "../../ui/basic/Button.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
-  import MenuButton from "../../ui/overlay/MenuButton.svelte";
-  import { arcSummary } from "./labels";
+  import { arcSummary, matchesQuery } from "./labels";
+  import MoreButton from "./MoreButton.svelte";
   import type { Board } from "./timeline";
 
   interface Props {
@@ -16,6 +15,8 @@
     // ID Quyển đang lọc; null là cả Truyện.
     scope: string | null;
     selected: string | null;
+    // Chữ ở ô tìm; nơi dùng xóa khi Arc vừa lưu không khớp.
+    query: string;
     writable: boolean;
     onscope: (volumeId: string | null) => void;
     onselect: (arcId: string) => void;
@@ -30,6 +31,7 @@
     arcs,
     scope,
     selected,
+    query = $bindable(),
     writable,
     onscope,
     onselect,
@@ -39,12 +41,9 @@
     onclose,
   }: Props = $props();
 
-  let query = $state("");
-
   const inStory = $derived(board.timeline.kind === "story");
-  const needle = $derived(foldVi(query.trim()));
   const visible = $derived(
-    arcs.filter(({ title }) => foldVi(title).includes(needle)),
+    arcs.filter(({ title }) => matchesQuery(title, query)),
   );
   const current = $derived(arcs.find(({ arc_id }) => arc_id === selected));
   const volumes = $derived([
@@ -56,7 +55,12 @@
   ]);
   const menu = $derived([
     { id: "edit", label: t("timeline.arc.edit") },
-    { id: "archive", label: t("timeline.arc.archive"), danger: true },
+    {
+      id: "archive",
+      label: t("timeline.arc.archive"),
+      danger: true,
+      separatorBefore: true,
+    },
   ]);
 </script>
 
@@ -109,22 +113,13 @@
           <b>{arc.title}</b>
           <small>{arcSummary(board, arc.arc_id, scope)}</small>
         </button>
-        {#if writable}
-          <MenuButton
-            label={t("timeline.arc.menu", { name: arc.title })}
-            items={menu}
-            onselect={(id: string) =>
-              id === "edit" ? onedit(arc) : onarchive(arc)}
-            children={dots}
-          />
-        {:else}
-          <Button
-            label={t("timeline.arc.menu", { name: arc.title })}
-            icon={dots}
-            iconOnly
-            disabled
-          />
-        {/if}
+        <MoreButton
+          label={t("timeline.arc.menu", { name: arc.title })}
+          items={menu}
+          disabled={!writable}
+          onselect={(id: string) =>
+            id === "edit" ? onedit(arc) : onarchive(arc)}
+        />
       </li>
     {/each}
   </ul>
@@ -140,21 +135,11 @@
         label={t("timeline.arc.add")}
         variant="primary"
         disabled={!writable}
-        onclick={() => {
-          // Arc mới có thể không khớp chữ đang tìm.
-          query = "";
-          oncreate();
-        }}
+        onclick={oncreate}
       />
     </span>
   </div>
 </aside>
-
-{#snippet dots()}
-  <svg class="dots" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M5 12h.01M12 12h.01M19 12h.01" />
-  </svg>
-{/snippet}
 
 {#snippet plus()}
   <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
@@ -194,6 +179,16 @@
   .foot > span:first-child {
     flex: 1;
     min-inline-size: 0;
+  }
+
+  /* `.btn.ghost`: nút đóng không viền. */
+  [data-arc-close] :global(button) {
+    border: 0;
+    background: transparent;
+  }
+
+  [data-arc-close] :global(button:hover) {
+    background: var(--color-selected);
   }
 
   h2 {
@@ -297,9 +292,5 @@
     stroke: currentColor;
     stroke-width: 1.8;
     stroke-linecap: round;
-  }
-
-  .dots {
-    stroke-width: 3;
   }
 </style>

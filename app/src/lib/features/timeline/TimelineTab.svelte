@@ -9,12 +9,12 @@
   import Button from "../../ui/basic/Button.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
-  import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import ArcColumn from "./ArcColumn.svelte";
   import ArcDialog from "./ArcDialog.svelte";
   import ArchiveDialog from "./ArchiveDialog.svelte";
   import ChapterMap from "./ChapterMap.svelte";
-  import { chapterLabel } from "./labels";
+  import { chapterLabel, matchesQuery } from "./labels";
+  import MoreButton from "./MoreButton.svelte";
   import SceneDialog from "./SceneDialog.svelte";
   import SceneRow from "./SceneRow.svelte";
   import {
@@ -67,6 +67,7 @@
   let arcOpen = $state(false);
   let volumeId = $state<string | null>(null);
   let selectedArc = $state<string | null>(null);
+  let arcQuery = $state("");
   // Mỗi lần mở là một hộp mới với chữ đọc lại từ đầu. Hộp vẫn nằm lại sau khi đóng, vì nó trả focus ở sự kiện `close`.
   let dialogKey = $state(0);
   // Hộp cảnh, hộp Arc: null là tạo mới.
@@ -140,6 +141,7 @@
   }
 
   async function openArcs(): Promise<void> {
+    arcQuery = "";
     arcOpen = true;
     await tick();
     root
@@ -194,8 +196,9 @@
     if (same) return;
     const id = onsavearc(change);
     selectedArc = id;
-    // Arc không có thành viên ở Quyển đang lọc sẽ khuất ngay sau khi lưu.
+    // Arc vừa lưu luôn còn trong cột: bỏ phạm vi Quyển hay chữ đang tìm nếu chúng làm nó khuất.
     if (!scopedArcs.some(({ arc_id }) => arc_id === id)) volumeId = null;
+    if (!matchesQuery(change.title, arcQuery)) arcQuery = "";
     if (!editedArc) {
       void focusAfterClose(() => find("data-arc", id)?.querySelector("button"));
     }
@@ -259,13 +262,11 @@
         </div>
         <span data-add-scene>{@render addScene("secondary")}</span>
         <span data-timeline-menu>
-          <MenuButton
+          <MoreButton
             label={t("timeline.menu.label")}
             items={menuItems}
             onselect={selectMenu}
-          >
-            {@render dots()}
-          </MenuButton>
+          />
         </span>
       </header>
       <ViewStateNotice state={situation} />
@@ -307,6 +308,7 @@
       arcs={scopedArcs}
       {scope}
       selected={currentArc?.arc_id ?? null}
+      bind:query={arcQuery}
       {writable}
       onscope={(id: string | null) => (volumeId = id)}
       onselect={(id: string) =>
@@ -321,12 +323,6 @@
 
 {#snippet plus()}
   <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
-{/snippet}
-
-{#snippet dots()}
-  <svg class="dots" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M5 12h.01M12 12h.01M19 12h.01" />
-  </svg>
 {/snippet}
 
 {#snippet addScene(variant: "primary" | "secondary")}
@@ -358,6 +354,9 @@
           {#if group.kind === "outside"}
             <small>{t("timeline.outside")}</small>
           {/if}
+          {#if chapter.chapter_id === currentChapterId}
+            <small>{t("timeline.writing")}</small>
+          {/if}
           {#if marked.has(chapter.chapter_id)}
             <span class="mark" data-arc-mark>{arcMark}</span>
           {/if}
@@ -368,7 +367,6 @@
           {scene}
           {writable}
           mark={marked.has(scene.scene_id) ? arcMark : ""}
-          {dots}
           onedit={() => openScene(scene)}
           onarchive={() => askArchive({ kind: "scene", scene })}
         />
@@ -456,11 +454,12 @@
     line-height: var(--line-height-label);
   }
 
+  /* `.tlh .h1`: 28 px, gấp đôi cỡ chữ thường. */
   h1 {
     font-family: var(--font-writing);
-    font-size: var(--font-size-page-title);
+    font-size: calc(var(--font-size-body) * 2);
     font-weight: var(--font-weight-medium);
-    line-height: var(--line-height-page-title);
+    line-height: 1.2;
   }
 
   h2 {
@@ -519,10 +518,6 @@
     stroke: currentColor;
     stroke-width: 1.8;
     stroke-linecap: round;
-  }
-
-  .dots {
-    stroke-width: 3;
   }
 
   /* `.skel`: ba hàng chờ 44 px. */

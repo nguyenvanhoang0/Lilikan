@@ -143,18 +143,24 @@
   {#if board.chapters.length > 0}
     <div class="range" data-arc-range>
       {#if arc}<h3>{t("timeline.arc.add_range")}</h3>{/if}
-      <Dropdown
-        label={t("timeline.arc.from")}
-        {options}
-        value={from}
-        onchange={setFrom}
-      />
-      <Dropdown
-        label={t("timeline.arc.to")}
-        {options}
-        value={to}
-        onchange={setTo}
-      />
+      <div class="field">
+        <span>{t("timeline.arc.from")}</span>
+        <Dropdown
+          label={t("timeline.arc.from")}
+          {options}
+          value={from}
+          onchange={setFrom}
+        />
+      </div>
+      <div class="field">
+        <span>{t("timeline.arc.to")}</span>
+        <Dropdown
+          label={t("timeline.arc.to")}
+          {options}
+          value={to}
+          onchange={setTo}
+        />
+      </div>
       {#if range === null}
         <p class="error" role="alert">{t("timeline.arc.reversed")}</p>
       {/if}
@@ -240,13 +246,27 @@
   .range {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
     gap: var(--space-2);
     margin-block-start: var(--space-3);
   }
 
   .range h3 {
     margin: 0;
+  }
+
+  /* `.frow`: cột nhãn 110 px, ô chọn lấp phần còn lại. */
+  .field {
+    --label-width: calc(var(--space-8) + var(--space-6) + var(--space-1) * 1.5);
+    display: grid;
+    grid-template-columns: var(--label-width) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .field > span {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
   }
 
   p {

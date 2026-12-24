@@ -100,14 +100,15 @@ Tạo cảnh từ vùng chọn, cột Timeline ([P-B71](P-B71-canh-o-noi-viet-va
 
 ## Bàn giao
 
-- **Trạng thái:** chờ duyệt vòng 1, PR #796. Đã đọc 11/11. Đọc thêm: báo cáo mô phỏng #775; A25 dòng 270–442 (cây khối, kích thước); `scene-forms/` (khuôn, ID các Timeline của P-B71); kiểu `Tl*` đã sinh ở #765; `MenuList.svelte`, `modal.ts` (ca đỏ về focus trỏ vào). Bản sao thiết kế: canvas `1798042426-8033`.
+- **Trạng thái:** đã sửa góp ý vòng 1, chờ duyệt vòng 2, PR #796. Đã đọc 11/11. Đọc thêm: báo cáo mô phỏng #775; A25 dòng 270–442 (cây khối, kích thước); `scene-forms/` (khuôn, ID các Timeline của P-B71); kiểu `Tl*` đã sinh ở #765; `MenuList.svelte`, `modal.ts` (ca đỏ về focus trỏ vào). Bản sao thiết kế: canvas `1798042426-8033`.
 - **Đã làm:** `#/p/timeline`. Tham số `?timeline=<id>`, `?state=`, `?case=interleaved` (hai Quyển xen kẽ). Quy tắc ở hàm thuần `timeline.ts`; `book.ts`, `sample.ts` là sổ mẫu.
 - **Kiểm:** `timeline.test.js` 12 ca, `timeline.spec.js` 23 ca. Màn mới nên trên mã cũ mọi ca đều đỏ vì chưa có màn. Ca thử bắt được hai lỗi thật khi làm: đóng hộp bằng Esc làm mất focus; kéo bản đồ xong thì Enter không tới Chương. Chèn Chương vào giữa dãy chỉ kiểm ở hàm thuần, vì màn không có lối chèn. Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
+- **Sửa vòng 1:** Arc vừa lưu luôn còn trong cột: chữ đang tìm bị xóa khi tên mới không khớp, giống cách phạm vi Quyển đã làm; focus về ⋯ của Arc đó. Một quy tắc ở `saveArc` cho cả tạo và sửa, nên bấm «Arc» rồi Hủy không còn làm mất chữ đang tìm. Sáu chỗ lệch hình: năm chỗ sửa theo bản sao (hộp hỏi lại đỏ và focus «Hủy»; đường kẻ trên «Xóa …»; nút ⋯ và nút đóng cột không viền; cột nhãn và hai ô rộng bằng nhau ở hộp Arc; tiêu đề 28 px, chữ «đang viết»), icon trong menu ghi lệch ở bảng dưới. Sáu ca mới ở `timeline.spec.js` đều đỏ trên mã vòng 1 (`playwright test timeline.spec.js -g "saved arc stays|renaming away|canvas details"`: 6 failed), nay đạt; tệp có 29 ca.
 - **Ngoài Phạm vi sửa:** đăng ký màn này làm đổi hai màn đã gộp, đúng như mã của chúng ghi chờ P-B70. `StudioSample.svelte`: tab giữ chỗ chỉ hiện khi chưa có màn này, nếu không «Tab mới» có hai mục Timeline. Chưa xóa hẳn tab giữ chỗ (cùng `SampleTimeline.svelte`) vì làm lệch dòng 22–49 mà Mục lục đọc của P-B86 trỏ tới; TL xóa cùng lúc cập nhật mục lục đó. `scene-forms.spec.js`: hai ca đổi từ «tô dòng» sang «mở đúng Timeline». `feature-views.spec.js`: tải trước máy chủ dò, vì lần tải đầu quá 5 giây trên CI Windows.
 - **Cho phiếu nối lệnh:** bỏ `book.ts`, `sample.ts`. `TlViewGetRes` chưa trả số Chương. `onsavearc` gửi tên, màu, phần thêm và phần gỡ trong một lần, còn lõi có lệnh riêng cho từng thành viên: Arc mới ba Chương là bốn lệnh, nên phải báo khi dở giữa chừng. Arc của Timeline độc lập có thể có thành viên ở Timeline khác; màn chỉ gửi phần thêm, gỡ nên không đụng tới chúng.
 - **Hạn chế của mẫu:** Timeline vừa tạo ở danh sách P-B71 mở ra «Không tìm thấy Timeline này.», vì hai màn giữ hai bộ mẫu riêng.
 - **Còn lại:** trong tab của Soạn thảo, cột Arc cao hơn khung khoảng 90 px, vì cột tính chiều cao theo cửa sổ; cuộn trang thì tới được cuối cột.
-- **Phiên bản thiết kế:** `main` đã lên bản `1798123671-83e7` sau khi dựng; chưa đối chiếu lại.
+- **Phiên bản thiết kế:** `main` đã lên bản `1798123671-83e7` sau khi dựng; người duyệt vòng 1 đã đối chiếu, A25 mục 1 không đổi.
 - **Câu mới cần TL xem:** «Ngoài Quyển», «Thuộc Arc …», «Chưa có thành viên ở Timeline này», «Chọn một Arc để xem các cảnh thuộc chặng.», các thông báo `timeline.toast.*`.
 - **Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.
 
@@ -126,6 +127,8 @@ Tạo cảnh từ vùng chọn, cột Timeline ([P-B71](P-B71-canh-o-noi-viet-va
 | Hộp thoại | 520 px, đường dẫn trên tiêu đề | 480 px, 420 px (hộp hỏi lại), không có đường dẫn | `Dialog` dùng chung |
 | Câu chỉ đọc | «…Bạn vẫn có thể xem cảnh và mốc.» | Câu của `ViewStateNotice` | Hợp đồng |
 | Ô tìm Arc | Có kính lúp | Không có | Chưa có thành phần chung |
+| Menu của Timeline, cảnh, Arc | Có icon ở một số mục | Chỉ có chữ | Menu dùng chung chưa có chỗ cho icon |
+| Ô chọn Chương ở hộp Arc | Trong ô chỉ có giá trị | Trong ô lặp lại nhãn | `Dropdown` dùng chung, như hộp dời Chương |
 | Bản đồ Chương | Tự xuống dòng | Tối đa 40 ô một hàng, cuộn và kéo hai chiều | Hợp đồng |
 | Trạng thái rỗng | Khung viền đứt | Không khung | `EmptyState` dùng chung |
 | «Arc này đang ở Lưu trữ.» | Có | Không có | Màn chỉ liệt kê Arc đang dùng |
@@ -133,4 +136,5 @@ Tạo cảnh từ vùng chọn, cột Timeline ([P-B71](P-B71-canh-o-noi-viet-va
 **Câu hỏi cho TL**
 
 1. Đóng cột Arc thì danh sách có còn tô theo Arc đang chọn không? Đang làm: thôi tô, mở lại cột thì tô tiếp, vì chỉ trong cột mới bỏ chọn được.
-2. Đang lọc một Quyển thì danh sách tô cả Arc hay chỉ phần thuộc Quyển đó? Đang làm: chỉ phần thuộc Quyển, khớp với dòng phụ trong cột.
+   Người duyệt vòng 1 đề xuất giữ như vậy; chờ chủ dự án chốt.
+2. (Đã trả lời ở vòng 1) Đang lọc một Quyển thì chỉ tô phần thuộc Quyển đó, theo Nghiệm thu.
