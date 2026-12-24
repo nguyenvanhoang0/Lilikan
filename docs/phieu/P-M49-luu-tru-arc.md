@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `[kind]` của `danh_muc_ma.toml`, codec `m04_tl` của [P-M35](P-M35-codec-goi-timeline.md), màn [P-B70](P-B70-tab-timeline-va-cot-arc.md), lệnh `tl_arc_*` ở [P-B43](P-B43-lenh-tauri-timeline.md).
 - **Bản sửa của** Không có. Thiết kế nói xóa là đưa vào Lưu trữ, lõi chưa có cách bỏ Arc. Chủ dự án đồng ý mở phiếu 23/12 09:08. Sửa 23/12 (TL) theo báo cáo định kì 09:30, chủ dự án đồng ý 14:01: cảnh nào thuộc Quyển. Sửa 24/12 (TL) theo mô phỏng #713, chủ dự án đồng ý 08:26: và báo cáo định kì 06:30: Arc thành đối tượng của Lưu trữ chung thay cho cột riêng, nên cỡ M; kiểu trả về và thành viên đang Lưu trữ khi đọc theo Quyển.
 
-- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #713 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #713 đã duyệt 24/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** [P-M35](P-M35-codec-goi-timeline.md) (codec phải coi Arc là đối tượng; [P-M20](P-M20-timeline-canh-du-kien-arc.md) đã gộp); **Mở khóa** P-B48 (dự kiến)
 
 ## Mục lục đọc
