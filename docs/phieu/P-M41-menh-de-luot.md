@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phiếu luật R01–R25 và điểm kết thúc (8C-3), lượt mất cảnh (8C-4), codec `m06_prop` (8C-6), [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), `danh_muc_ma.toml` mục `[m06.prop]` (thêm 20/12), 09 M6 (MD-02 phần dữ liệu), hợp đồng D-03.
 - **Bản sửa của** Không có. Phiếu 8C-2 của Kế hoạch đợt 4, viết 20/12 sau khi chủ dự án chốt Q1 (22:03): `prop_turns` thiếu loại lượt, người nói, người nghe mà A8 cần; phiếu này thêm migration `m06_prop/0002` và chốt phần dữ liệu của D-03. Sửa 21/12 theo báo cáo định kì 23:30, 05:30, 07:30: lấy lại `chapter_id` mỗi lần ghi, `hidden` chỉ do tác giả đổi, Độc giả trong lượt, đáp án gắn hồ sơ. Sửa 21/12 theo mô phỏng (nhóm 3): kiểm phạm vi hồ sơ qua `objects` trước `wiki.v1.profile_get`. Sửa 21/12 theo mô phỏng #501 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo báo cáo định kì 08:30: chặn hai hàng Độc giả cùng vai. Sửa 21/12 theo lựa chọn A1 (chủ dự án 13:54): «Chứng kiến» bắt buộc có người nhận, lõi không tự điền. Sửa 22/12 (TL) theo mục 🔴 của PR #532 đã đối chiếu với main `63741d6`. Sửa 22/12 (TL) theo mô phỏng #579, chủ dự án đồng ý 20:03: một bảng trường theo loại lượt, đáp án của Chứng kiến và Bằng chứng, thứ tự, sửa và tắt lượt, Timeline tắt, cột ngụ ý, dữ liệu mẫu; mở phiếu.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Mô phỏng** #579 đã duyệt 22/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Mô phỏng** #579 đã duyệt 22/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M40](P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md) đã gộp #530, cùng thư mục, bảng mệnh đề và đáp án; [P-M22](P-M22-hop-dong-doc-timeline-v1-that.md) đã gộp 21/12 #517); **Mở khóa** 8C-3, 8C-4, 8C-6 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -98,7 +98,7 @@ Mệnh đề «Ai làm vỡ chậu cây?» (Truyện A, bắt đầu ở cảnh 
 - **Trường theo loại lượt:** theo bảng ở Bất biến 2 (sửa 22/12).
 - **Sửa lượt** nhận đủ các trường như lúc tạo, kể cả `chapter_id`, kiểm lại như lúc tạo và giữ `turn_id`. **Tắt bật** là hàm riêng, chỉ đổi `hidden`. Gửi lại cả hai cho cùng kết quả.
 - **Đáp án nói ra:** dùng lại `leans_answer_id`, `leans_version` cho đáp án mà lượt nói ra (khớp dữ liệu mẫu), migration thêm cờ `answer_negated` cho «Không phải X». Ghi nghĩa mới của hai cột này vào Bàn giao để TL cập nhật D-03.
-- **Timeline tắt:** chỉ nhận lượt gắn Chương; gửi `scene_id` khi `tl.lin` tắt trả `module.off` kèm `detail = "tl.lin"`.
+- **Timeline tắt:** chỉ nhận lượt gắn Chương; gửi `scene_id` khi `tl.lin` tắt trả `module.off` kèm `detail = "tl.lin"`. Khi sửa lượt mà đổi Chương lúc Timeline tắt, bên gọi phải để trống `scene_id`; gửi lại y hệt khi đó cho cùng kết quả (MHT-06), còn vẫn gửi cảnh đã bỏ thì trả `module.off` (Quyết định TL 23/12 19:47).
 - **`op_id` và thứ tự:** `turn_id` là `op_id` (gửi lại cùng nội dung trả cùng ID, khác nội dung trả `conflict.state`); `sort` trống thì tự gán bằng `sort` lớn nhất của cả mệnh đề cộng 1; một người được giữ cả `from` và `to`.
 
 ## Miền hỗ trợ
@@ -108,10 +108,10 @@ Mệnh đề «Ai làm vỡ chậu cây?» (Truyện A, bắt đầu ở cảnh 
 
 ## Tiến độ
 
-- [ ] Kế hoạch kèm DDL đề xuất (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Migration, ghi và đọc lượt
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] DDL đề xuất ở thân PR (tự động II không nộp kế hoạch, [lam-tu-dong.md](../quy-trinh/lam-tu-dong.md) mục 4)
+- [x] Ca đỏ theo Bảng ca
+- [x] Migration, ghi và đọc lượt
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -123,3 +123,22 @@ Mệnh đề «Ai làm vỡ chậu cây?» (Truyện A, bắt đầu ở cảnh 
 Luật và điểm kết thúc (8C-3); lượt mất cảnh, `orphan_code`, cập nhật `chapter_id` khi cảnh dời Chương (8C-4); gộp hồ sơ (8C-5); codec, lệnh Tauri, giao diện.
 
 ## Bàn giao
+
+- **Đã đọc** 8/8 mục phiếu, 12/12 mục bước đầu, 1/1 Rust, mô phỏng #579. Đọc thêm `m06_prop/{mod,read,validation}.rs` (phiếu sửa chính mã này), `m04_tl/reader.rs` phần `narrative` (để bản giả giống M4), bộ chạy migration N1.
+- **Đã xong** Tạo, sửa, tắt bật và đọc lượt; đáp án lấy từ hồ sơ; migration `m06_prop/0002`. Hàm công khai: `create_turn`, `update_turn`, `set_turn_hidden`, `list_turns`, `add_profile_answer`.
+- **DDL** SQLite không thêm được khóa ngoại ghép bằng `ADD COLUMN`, nên `0002` dựng lại `prop_answers`, `prop_turns`, `prop_endpoints`, giữ nguyên cột và hàng cũ. `prop_turn_people` khóa bằng hai chỉ mục duy nhất, vì bảng STRICT không cho cột trống trong khóa chính.
+- **Cho D-03** `leans_answer_id`, `leans_version` nay là đáp án mà lượt nói ra; `answer_negated` là «Không phải X»; ba cột `implied_*` là ngụ ý; `implication` cũ bỏ không dùng.
+- **Kiểm** M6 đạt 61/61; bảng ca và bộ kiểm đầy đủ ở thân PR, ca đỏ của từng lượt sửa ở bình luận PR #605.
+- **Sửa vòng 1** (23/12):
+  - Mỗi mệnh đề có một lượt ở mỗi cảnh, và một lượt gắn cả Chương ở mỗi Chương (MD-02); lượt đang tắt vẫn giữ chỗ.
+  - Sửa lượt mà bỏ `sort` thì giữ số cũ; «lớn nhất cộng 1» chỉ dùng khi tạo.
+- **Sửa vòng 2** (23/12, kèm Quyết định TL 19:47):
+  - `get_proposition`, `list_propositions` đọc được mệnh đề chỉ lưu cảnh bắt đầu, dùng chung `start_of` với lượt. `Proposition.chapter` nay là `Option<ChapterId>`.
+  - Gửi lại bỏ `sort` so với số suy từ `sort` hiện tại của các lượt tạo trước. Lượt trước đã đổi `sort` thì trả `conflict.state`, không ghi gì (ngoài MHT-06).
+- **CI Windows** hai vòng chỉ đỏ `b17_*`, thuộc quy tắc tạm ở duyet-pr.md §1.
+- **Còn mở** Chưa thử chung với `TimelineReadProvider` thật, vì mô-đun không import nhau. `list_turns` nhận `&Transaction`, mà `Vault::read` chỉ đưa `&Connection`: phiếu lệnh Tauri cần N1 mở đường đọc có giao dịch.
+- **Tiêu hao** 4 phiên; không có số đo hạn mức.
+
+**Câu hỏi cho TL:**
+
+1. Quyết định 19:47 mục 2 nói `start_of` suy Chương từ cảnh, nhưng hàm này chỉ đọc hai cột đã lưu. Mệnh đề chỉ có cảnh bắt đầu trả `chapter` trống, và lọc theo Chương không thấy nó. Muốn hiện Chương của cảnh thì hai hàm phải nhận cổng Timeline. Có cần không?

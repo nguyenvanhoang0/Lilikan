@@ -1,11 +1,13 @@
 //! Đọc mệnh đề trong cùng ảnh chụp của kho.
+use super::turn_read::start_of;
 use super::*;
 
 pub(super) fn read_one(c: &Connection, ctx: ContextId, id: Uuid) -> Result<Proposition, AppError> {
+    let (chapter, scene) = start_of(c, ctx, id)?;
     let args = params![ctx.to_bytes(), id.as_bytes()];
     let mut p = c
         .query_row(
-            "SELECT question, start_chapter_id, start_scene_id, status
+            "SELECT question, status
              FROM prop_propositions
              WHERE context_id=?1
              AND proposition_id=?2",
@@ -14,9 +16,9 @@ pub(super) fn read_one(c: &Connection, ctx: ContextId, id: Uuid) -> Result<Propo
                 Ok(Proposition {
                     id,
                     question: r.get(0)?,
-                    chapter: ChapterId(uuid(r, 1)?),
-                    scene: r.get::<_, Option<[u8; 16]>>(2)?.map(Uuid::from_bytes),
-                    closed: r.get::<_, String>(3)? == "closed",
+                    chapter,
+                    scene,
+                    closed: r.get::<_, String>(1)? == "closed",
                     answers: vec![],
                     participants: vec![],
                 })
@@ -26,7 +28,7 @@ pub(super) fn read_one(c: &Connection, ctx: ContextId, id: Uuid) -> Result<Propo
         .ok_or_else(|| AppError::new("notfound.object"))?;
     p.answers = c
         .prepare_cached(
-            "SELECT answer_id, answer_text, answer_version, is_final
+            "SELECT answer_id, answer_text, answer_version, is_final, answer_profile_id
              FROM prop_answers a
              WHERE context_id=?1
              AND proposition_id=?2
@@ -44,6 +46,7 @@ pub(super) fn read_one(c: &Connection, ctx: ContextId, id: Uuid) -> Result<Propo
                 text: r.get(1)?,
                 version: r.get(2)?,
                 is_final: r.get(3)?,
+                profile: r.get::<_, Option<[u8; 16]>>(4)?.map(Uuid::from_bytes),
             })
         })?
         .collect::<Result<_, _>>()?;
@@ -66,6 +69,7 @@ pub fn get_proposition(v: &Vault, ctx: ContextId, id: Uuid) -> Result<Propositio
 }
 
 /// Đọc các mệnh đề đang hoạt động theo thời gian tạo rồi ID, kể cả khi tắt tính năng.
+/// Lọc theo Chương so với Chương đã lưu, nên bỏ qua mệnh đề chỉ lưu cảnh bắt đầu.
 pub fn list_propositions(
     v: &Vault,
     ctx: ContextId,
