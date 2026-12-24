@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M57`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 3.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M57`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 22–282 | 22–282 | 915 |
+| 1 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 24–373 | 24–373 | 1.173 |
 | 2 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | 4. Gộp hồ sơ trùng (F7) | 82–96 | 326 |
-| 3 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 224–279 | 224–279 | 195 |
+| 3 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 226–281 | 226–281 | 195 |
 | 4 | `crates/lilikan-core/src/modules/m03_rel/direct/graph.rs` | dòng 119–197 | 119–197 | 306 |
 | 5 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 15–43 | 15–43 | 91 |
 | 6 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 168–212 | 168–212 | 166 |
@@ -23,7 +23,7 @@
 | 8 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 66–77 | 66–77 | 33 |
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/archive.rs` | dòng 13–120 | 13–120 | 461 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/archive.rs` | dòng 272–297 | 272–297 | 73 |
-| 11 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 85–216 | 85–216 | 395 |
+| 11 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 87–218 | 87–218 | 395 |
 | 12 | `crates/lilikan-core/src/modules/m03_rel/catalog.rs` | dòng 85–124 | 85–124 | 130 |
 
 ## Mục tiêu

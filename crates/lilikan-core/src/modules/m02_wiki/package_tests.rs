@@ -1588,9 +1588,9 @@ fn empty_merge_parts_survive_restore() {
     ] {
         super::tests::set_wiki_level(&source.vault, scope, ModuleLevel::Basic);
     }
-    super::lifecycle::merge_profiles(&source.vault, OpId::new(), Y, H, 11).unwrap();
+    let merge = super::lifecycle::merge_profiles(&source.vault, OpId::new(), Y, H, 11).unwrap();
     let target = Fixture::restore(&source.capture(story, &WikiCodec), &WikiCodec).unwrap();
-    for fixture in [source, target] {
+    for fixture in [&source, &target] {
         assert_eq!(
             fixture.count(
                 "SELECT count(*) FROM wiki_merges WHERE json_extract(moved_links,'$.parts')='{}'"
@@ -1598,4 +1598,31 @@ fn empty_merge_parts_survive_restore() {
             1
         );
     }
+
+    // Wiki mang nguyên phần nhật ký mà bộ phục hồi chưa có điểm nối để đọc.
+    source.write(|tx| {
+        tx.execute(
+            "UPDATE wiki_merges SET moved_links=json_set(moved_links,
+                '$.parts.m07_moc',json_array(1),'$.order',json_array('m07_moc'))",
+            [],
+        )?;
+        Ok(())
+    });
+    let restored = Fixture::restore(&source.capture(story, &WikiCodec), &WikiCodec).unwrap();
+    for scope in [
+        ScopeTarget::Library(LibraryId(restored.library())),
+        ScopeTarget::Story(StoryId(story)),
+    ] {
+        super::tests::set_wiki_level(&restored.vault, scope, ModuleLevel::Basic);
+    }
+    assert_eq!(
+        super::lifecycle::undo_merge(&restored.vault, merge, 12)
+            .unwrap_err()
+            .code,
+        "conflict.state"
+    );
+    assert_eq!(
+        super::lifecycle::resolve_profile(&restored.vault, Y).unwrap(),
+        H
+    );
 }
