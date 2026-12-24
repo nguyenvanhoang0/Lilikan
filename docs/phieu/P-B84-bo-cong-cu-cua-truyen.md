@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** màn mẫu `#/p/toolset`; trang Truyện, trang Quyển nối ở phiếu nối dây
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): thêm phạm vi Mặc định cho Truyện mới, sửa ca ở Mục tiêu theo `[kit_base]`. Sửa 23/12 (TL) theo mô phỏng [#668](https://github.com/nguyenvanhoang0/Lilikan/pull/668), chủ dự án đồng ý 19:04: mỗi thay đổi xem trước và áp riêng theo A22, trạng thái đầu của bộ mẫu, quy tắc hàng mô-đun với tính năng, số hồ sơ theo danh sách Wiki.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): thêm phạm vi Mặc định cho Truyện mới, sửa ca ở Mục tiêu theo `[kit_base]`. Sửa 23/12 (TL) theo mô phỏng [#668](https://github.com/nguyenvanhoang0/Lilikan/pull/668), chủ dự án đồng ý 19:04: mỗi thay đổi xem trước và áp riêng theo A22, trạng thái đầu của bộ mẫu, quy tắc hàng mô-đun với tính năng, số hồ sơ theo danh sách Wiki. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: mục lục thêm bảng phụ thuộc.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #668 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
 
-**9 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B84`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**10 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B84`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,9 +19,10 @@
 | 4 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | Tình huống chung | 294–324 | 449 |
 | 5 | `docs/thiet-ke/van-ban/A10-Bo-cong-cu.md` | dòng 10–33 | 10–33 | 203 |
 | 6 | `docs/thiet-ke/van-ban/A10-Bo-cong-cu.md` | 3 · Nguyên tắc | 40–51 | 456 |
-| 7 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 78–113 | 78–113 | 592 |
-| 8 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 213–239 | 213–239 | 448 |
+| 7 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 79–114 | 79–114 | 592 |
+| 8 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 214–240 | 214–240 | 448 |
 | 9 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 389–400 | 389–400 | 229 |
+| 10 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 24–30 | 24–30 | 24 |
 
 ## Mục tiêu
 
@@ -47,7 +48,7 @@ Tác giả mở Bộ công cụ của «Mùa gió chướng», đang ở cách v
 - **Phạm vi:** Truyện hoặc một Quyển; mục đổi riêng ghi «Khác Truyện».
 - **Phạm vi thứ ba, Mặc định cho Truyện mới** (`?scope=new-story`): cùng danh sách, mở từ Cài đặt › Soạn thảo (nút mở thuộc [P-B78](P-B78-cai-dat-soan-thao-va-mac-dinh-truyen-moi.md)). Đầu trang ghi «Chỉ áp cho Truyện tạo sau này»; không có dòng Giữ dữ liệu, vì chưa có Truyện.
 - **Cách viết và gói** là hai lựa chọn đầu trang: cách viết là dropdown bốn mục của `[kit_base]`, gói là bộ chọn nhiều có ô lọc; gói chỉ thêm công cụ. Mục tác giả tự chỉnh có dấu chấm, giữ nguyên khi đổi cách viết.
-- Quan hệ phụ thuộc lấy từ danh mục `danh_muc_ma.toml`, chép vào `sample.ts` kèm chú thích dòng nguồn; không đặt mã mới. `?focus=<mô-đun>` mở đúng dòng.
+- Quan hệ phụ thuộc lấy từ `[mo_dun_can]` của `danh_muc_ma.toml`, chép vào `sample.ts` kèm chú thích dòng nguồn; không đặt mã mới. `?focus=<mô-đun>` mở đúng dòng.
 - Cấu hình đổi khi đang xem trước: dải báo và «Tải lại», nút Áp mờ (`?case=stale`).
 - **Tình huống** (`?state=`): `read_only`, `locked`, `loading`. Hai tình huống đầu dùng câu của `ViewStateNotice` (câu riêng của bản sao ghi Chỗ lệch); `loading` dùng `LoadingState` với câu chung «Đang tải…». Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
 

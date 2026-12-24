@@ -9,12 +9,14 @@
     // Câu đã dịch.
     message: string;
     onundo?: () => void;
-    // Có thì hiện nút «Xem trong Lưu trữ».
+    // Có thì hiện nút xem.
     onview?: () => void;
+    // Nhãn đã dịch của nút xem; không có thì là «Xem trong Lưu trữ».
+    viewLabel?: string;
     ondismiss: () => void;
   }
 
-  let { message, onundo, onview, ondismiss }: Props = $props();
+  let { message, onundo, onview, viewLabel, ondismiss }: Props = $props();
 
   let root: HTMLDivElement;
   // Nút đã gọi ra thông báo, để trả focus khi nút đang bấm trong thông báo biến mất.
@@ -60,7 +62,7 @@
   {/if}
   {#if onview}
     <button type="button" onclick={() => close(onview)}>
-      {t("shell.toast.view_archive")}
+      {viewLabel ?? t("shell.toast.view_archive")}
     </button>
   {/if}
 </div>

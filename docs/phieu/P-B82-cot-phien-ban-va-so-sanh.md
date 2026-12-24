@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo; [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md) (bảng Phiên bản)
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): tạo phiên bản chuyển chỗ viết sang bản mới, như lõi. Sửa 23/12 (TL) theo mô phỏng #661, chủ dự án đồng ý 14:01: bộ thử của P-B64 được sửa id, bề rộng cột, đặt bản chính dời chỗ viết, đơn vị «chỗ» khi so sánh, sửa hai dòng mục lục.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): tạo phiên bản chuyển chỗ viết sang bản mới, như lõi. Sửa 23/12 (TL) theo mô phỏng #661, chủ dự án đồng ý 14:01: bộ thử của P-B64 được sửa id, bề rộng cột, đặt bản chính dời chỗ viết, đơn vị «chỗ» khi so sánh, sửa hai dòng mục lục. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: Hoàn tác «Đặt làm bản chính» theo lõi.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #661 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
@@ -43,7 +43,7 @@ Tác giả đã tự chọn v1 làm bản chính. Trước khi viết lại cả
 - **Tạo phiên bản…:** chỉ có tên, không bắt buộc: để trống thì gửi `label = null`, hàng hiện số bản và giờ tạo; nút Lưu luôn bật. Lõi chưa có ô ghi chú (`VerCreateReq`). Tạo xong thì dấu «Đang viết» sang bản mới.
 - **Bản chính tự động** (`main_auto`): dấu ghi «Bản chính (tự động)» và theo bản viết gần nhất. Tác giả tự chọn thì ghi «Bản chính».
 - **So sánh:** hai bản cạnh nhau; đoạn thêm, bớt, sửa, dời theo bốn nhóm của lõi, có chữ và dấu, không chỉ có màu; «Chỗ trước», «Chỗ kế tiếp» mờ ở hai đầu. **Một chỗ là một đoạn**: gộp theo `paragraph_id`, xếp theo vị trí ở bản sau (đoạn bớt theo bản trước); đoạn vừa dời vừa sửa mang hai nhãn. Tới một chỗ thì khung trái cuộn tới `before_position`, khung phải tới `after_position`.
-- **Đặt làm bản chính…** xem trước ba hàng Đổi («Thư viện, tìm kiếm mặc định và số chữ đọc theo …»), Giữ, Dò lại; số là dữ liệu mẫu, lõi chưa có lệnh xem trước. Đặt xong thì dấu «Đang viết» cũng sang bản đó, như lõi (`ver_set_main`). Hoàn tác trả cả hai: bản đã chọn trước đó, hoặc chế độ tự động, và chỗ đang viết.
+- **Đặt làm bản chính…** xem trước ba hàng Đổi («Thư viện, tìm kiếm mặc định và số chữ đọc theo …»), Giữ, Dò lại; số là dữ liệu mẫu, lõi chưa có lệnh xem trước. Đặt xong thì dấu «Đang viết» cũng sang bản đó, như lõi (`ver_set_main`). Hoàn tác gọi lại đúng việc đó với bản chính cũ (hoặc `null` khi trước đó là tự động): chỗ đang viết sang tip của bản chính cũ, như mọi lần đặt bản chính. Lõi không có lệnh dời riêng chỗ đang viết.
 - «Đổi tên», «Lưu trữ» phiên bản chưa có lệnh ở lõi nên không hiện.
 - **Tình huống** (`?state=`): `first` (chưa có mốc), `loading`, `read_only`, `busy`, `many` (60 phiên bản). Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
 - **Câu của từng tình huống.** `read_only`, `busy`: câu của `ViewStateNotice` (câu riêng của A24 ghi Chỗ lệch). `loading`: `LoadingState`. `first`: «Chưa có mốc để so sánh. Lưu một phiên bản để giữ lại bản đang viết.» Mốc không còn: «Không còn mốc này.» tại hàng.
@@ -66,7 +66,7 @@ Tác giả đã tự chọn v1 làm bản chính. Trước khi viết lại cả
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu; Hoàn tác trả đúng bản chính cũ, và về «(tự động)» nếu trước đó là tự động.
+- [ ] Ca ở Mục tiêu; Hoàn tác thì bản chính về v1 và dấu «Đang viết» **cũng về v1**. Trước đó là tự động thì về «(tự động)».
 - [ ] Tạo phiên bản khi bản chính đang tự động: dấu «(tự động)» chưa sang bản mới cho tới khi có chữ mới được lưu ở đó. Quay lại từ trang so sánh vẫn còn bản vừa tạo.
 - [ ] So hai bản giống hệt: nêu «Hai bản giống nhau», không có nút chuyển chỗ.
 - [ ] Đoạn dời chỗ mà không sửa chữ thì ghi là dời, không ghi là bớt rồi thêm.

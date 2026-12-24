@@ -23,6 +23,7 @@ import {
   type SceneBreakBackspace,
 } from "./extensions";
 import { createFinder, type Finder } from "./find-replace";
+import { createFormatter, type Formatter } from "./format";
 import { INVALID_TEXT } from "./text-guard";
 
 // Cây nội dung theo content-schema.json (khung: noi_dung.schema.json).
@@ -42,12 +43,16 @@ export interface EditorOptions {
   // Chỉ gọi khi IME đã chốt chữ, không gửi chuỗi đang tổ hợp (17 §5.2). `marks` là dấu thao tác của các giao
   // dịch đã chốt từ lần báo trước, theo thứ tự (P-B14); thay đổi chỉ định dạng có `marks` rỗng.
   readonly onChange?: (content: DocContent, marks: EditMark[]) => void;
+  // Chiều cao (px) phần mép trên cửa sổ bị thanh dính che, đọc lúc cuộn: con trỏ được cuộn ra dưới phần đó.
+  readonly topInset?: () => number;
 }
 
 export interface DocEditor {
   readonly editor: Editor;
   // Tìm và thay trong Doc này (P-B74).
   readonly find: Finder;
+  // Lệnh và trạng thái của thanh định dạng (P-B75).
+  readonly format: Formatter;
   getContent(): DocContent;
   // Nạp lại nội dung thay toàn bộ Doc; không đi vào lịch sử hoàn tác. Giữ `attrs.id` có sẵn.
   setContent(content: DocContent): void;
@@ -65,6 +70,9 @@ export interface DocEditor {
   setSceneBreakBackspace(value: SceneBreakBackspace): void;
   destroy(): void;
 }
+
+// Lề khi cuộn con trỏ vào tầm mắt, bằng mặc định của ProseMirror.
+const SCROLL_MARGIN = 5;
 
 // Dán thuần (Ctrl+Shift+V) và dán chỉ có chữ thuần: mỗi dòng là một đoạn, dòng rỗng là đoạn rỗng.
 // Ngược với bộ chép chữ thuần của editor (blockSeparator "\n"), nên đoạn trống được giữ (ED-03).
@@ -147,6 +155,16 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     options.onChange?.(editor.getJSON(), tracker?.take() ?? []);
   };
 
+  // ProseMirror đọc từng cạnh mỗi lần cuộn con trỏ vào tầm mắt.
+  const edges = (base: number) => ({
+    get top() {
+      return base + (options.topInset?.() ?? 0);
+    },
+    right: base,
+    bottom: base,
+    left: base,
+  });
+
   const editor: Editor = new Editor({
     element: options.element,
     extensions: createExtensions(() => sceneBreakBackspace),
@@ -159,6 +177,8 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     },
     editorProps: {
       attributes,
+      scrollThreshold: edges(0),
+      scrollMargin: edges(SCROLL_MARGIN),
       clipboardTextParser: (text, _context, _plain, view) =>
         parsePlainText(text, view.state.schema),
       transformPastedText: (text) => checkClipboardSource(text, false),
@@ -254,7 +274,10 @@ export function createDocEditor(options: EditorOptions): DocEditor {
         },
         // Giao dịch cuối của IME có thể đến khi cờ composing chưa tắt: báo lại sau sự kiện kết thúc.
         compositionend: () => {
-          setTimeout(report, 0);
+          setTimeout(() => {
+            report();
+            format.settle();
+          }, 0);
           return false;
         },
       },
@@ -271,6 +294,9 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     onUpdate: report,
   });
   tracker = new MarkTracker(editor.state.doc);
+  const format = createFormatter(editor, () => {
+    intent = "typing";
+  });
 
   // Nội dung nạp lúc dựng không qua giao dịch: cấp ID cho khối thiếu ngay, không báo cập nhật.
   const initialIds = assignBlockIds([], null, editor.state);
@@ -289,6 +315,7 @@ export function createDocEditor(options: EditorOptions): DocEditor {
   return {
     editor,
     find: createFinder(editor),
+    format,
     getContent: () => editor.getJSON(),
     setContent: (content) => {
       reloading = true;

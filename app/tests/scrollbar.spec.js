@@ -250,7 +250,7 @@ test("normalizes an unknown mode to thin and changes without reloading", async (
   expect(await page.evaluate(() => window.scrollbarTestDocument)).toBe(true);
 });
 
-test("shows a scrollable catalog sample in all five themes without widening a narrow window", async ({
+test("shows a scrollable catalog sample in all six themes without widening a narrow window", async ({
   page,
 }) => {
   await probe(page).evaluate((element) => element.remove());
@@ -264,16 +264,21 @@ test("shows a scrollable catalog sample in all five themes without widening a na
   ).toBeChecked();
   await expect(themes).toHaveAttribute("aria-expanded", "false");
   const options = page.getByRole("listbox", { name: "Chủ đề" });
-  const names = ["Theo hệ thống", "Ngà", "Đồng cỏ", "Giấy ấm", "Tối"];
-  const colors = new Set();
+  const names = ["Theo hệ thống", "Sáng", "Ngà", "Đồng cỏ", "Giấy ấm", "Tối"];
+  const colors = new Map();
   for (const name of names) {
     await themes.click();
-    await expect(options.getByRole("option")).toHaveCount(5);
+    await expect(options.getByRole("option")).toHaveText(names);
     await options.getByRole("option", { name, exact: true }).click();
+    // `sang` không theo Windows: thử khi máy tối, vì ở máy sáng nó luôn trùng `sys` (P-B90).
+    await page.emulateMedia({
+      colorScheme: name === "Sáng" ? "dark" : "light",
+    });
     expect(await gutter(sample)).toEqual([8, 8]);
-    colors.add(await pseudo(sample, "thumb", "background-color"));
+    colors.set(name, await pseudo(sample, "thumb", "background-color"));
   }
-  expect(colors.size).toBe(names.length);
+  expect(colors.get("Sáng")).toBe(colors.get("Theo hệ thống"));
+  expect(new Set(colors.values()).size).toBe(names.length - 1);
   await modes.getByRole("radio", { name: "Hiện khi rê", exact: true }).check();
   await expect(root(page)).toHaveAttribute("data-sb", "hover");
   await modes.getByRole("radio", { name: "Ẩn", exact: true }).check();

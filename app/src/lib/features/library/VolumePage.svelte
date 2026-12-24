@@ -1,5 +1,5 @@
 <!-- P03 · Chi tiết Quyển (phiếu P-B03, 16 §3): tên Quyển, Truyện cha và danh sách Chương của Quyển.
-     Đổi tên Quyển và Chương tại chỗ (P-B57).
+     Đổi tên Quyển và Chương tại chỗ (P-B57). Bản thảo đặt trong Quyển sau danh sách Chương (P-B59).
      Quyển không có trong Truyện thì adapter trả `notfound.object`, hiện bằng trạng thái lỗi. -->
 <script lang="ts">
   import { t } from "../../i18n/translate";
@@ -11,7 +11,13 @@
   import type { VolumeId } from "../../types/gen/VolumeId";
   import EditableTitle from "../../ui/basic/EditableTitle.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
-  import type { LibraryAdapter, StoryDetails } from "./library-adapter";
+  import type {
+    DraftHome,
+    LibraryAdapter,
+    StoryDetails,
+  } from "./library-adapter";
+  import DraftSection from "./DraftSection.svelte";
+  import NewDraftButton from "./NewDraftButton.svelte";
   import LoadError from "./LoadError.svelte";
   import ChapterList from "./ChapterList.svelte";
   import { chapterCountText } from "./counts";
@@ -22,17 +28,29 @@
     volumeId: VolumeId;
     storyHref: string;
     docHref: (target: DocTarget) => string;
-    // Kho chỉ đọc: không đổi tên được.
+    // Tạo bản thảo trong Quyển rồi mở Studio; lỗi do vỏ hiện (phiếu P-B59).
+    newDraft: (home: DraftHome) => void;
+    creatingDraft: boolean;
+    // Kho chỉ đọc: không đổi tên, không tạo bản thảo được.
     readOnly: boolean;
   }
 
-  let { library, storyId, volumeId, storyHref, docHref, readOnly }: Props =
-    $props();
+  let {
+    library,
+    storyId,
+    volumeId,
+    storyHref,
+    docHref,
+    newDraft,
+    creatingDraft,
+    readOnly,
+  }: Props = $props();
 
   interface Loaded {
     story: StoryDetails;
     title: string;
     chapters: Chapter[];
+    home: DraftHome;
   }
 
   let loaded = $state<Loaded | null>(null);
@@ -46,7 +64,8 @@
       library.listChapters(story_id, { kind: "volume", volume_id }),
     ]);
     const volume = story.volumes.find((item) => item.volume_id === volume_id);
-    return { story, title: volume?.title ?? "", chapters };
+    const home = { context_id: story.context_id, volume_id };
+    return { story, title: volume?.title ?? "", chapters, home };
   }
 
   $effect(() => {
@@ -119,6 +138,12 @@
         onsave={(opId: OpId, title: string) => renameVolume(shown, opId, title)}
       />
       <p class="muted">{chapterCountText(loaded.chapters.length)}</p>
+      <NewDraftButton
+        label={t("library.draft.new_here")}
+        busy={creatingDraft}
+        locked={readOnly}
+        onclick={() => newDraft(shown.home)}
+      />
     </header>
     <section aria-labelledby="volume-chapters">
       <h2 id="volume-chapters">{t("library.volume.chapters")}</h2>
@@ -131,6 +156,7 @@
         onrename={renameChapter}
       />
     </section>
+    <DraftSection {library} home={loaded.home} {docHref} />
   {/if}
 </article>
 
@@ -141,6 +167,13 @@
     gap: var(--space-5);
     font-family: var(--font-ui);
     color: var(--color-text);
+  }
+
+  header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
   }
 
   h1 {
