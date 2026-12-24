@@ -117,6 +117,26 @@ import type { LibVolumeDeleteReq } from "../../types/gen/LibVolumeDeleteReq";
 import type { LibVolumeDeleteRes } from "../../types/gen/LibVolumeDeleteRes";
 import type { LibVolumeUpdateReq } from "../../types/gen/LibVolumeUpdateReq";
 import type { LibVolumeUpdateRes } from "../../types/gen/LibVolumeUpdateRes";
+import type { PubProgressGetReq } from "../../types/gen/PubProgressGetReq";
+import type { PubProgressGetRes } from "../../types/gen/PubProgressGetRes";
+import type { PubReadinessConfirmReq } from "../../types/gen/PubReadinessConfirmReq";
+import type { PubReadinessConfirmRes } from "../../types/gen/PubReadinessConfirmRes";
+import type { PubReadinessRevokeReq } from "../../types/gen/PubReadinessRevokeReq";
+import type { PubReadinessRevokeRes } from "../../types/gen/PubReadinessRevokeRes";
+import type { PubRecordAddReq } from "../../types/gen/PubRecordAddReq";
+import type { PubRecordAddRes } from "../../types/gen/PubRecordAddRes";
+import type { PubRecordBindReq } from "../../types/gen/PubRecordBindReq";
+import type { PubRecordBindRes } from "../../types/gen/PubRecordBindRes";
+import type { PubRecordListReq } from "../../types/gen/PubRecordListReq";
+import type { PubRecordListRes } from "../../types/gen/PubRecordListRes";
+import type { PubTargetCreateReq } from "../../types/gen/PubTargetCreateReq";
+import type { PubTargetCreateRes } from "../../types/gen/PubTargetCreateRes";
+import type { PubTargetDefaultGetReq } from "../../types/gen/PubTargetDefaultGetReq";
+import type { PubTargetDefaultGetRes } from "../../types/gen/PubTargetDefaultGetRes";
+import type { PubTargetDefaultSetReq } from "../../types/gen/PubTargetDefaultSetReq";
+import type { PubTargetDefaultSetRes } from "../../types/gen/PubTargetDefaultSetRes";
+import type { PubTargetRenameReq } from "../../types/gen/PubTargetRenameReq";
+import type { PubTargetRenameRes } from "../../types/gen/PubTargetRenameRes";
 import type { SearchQueryReq } from "../../types/gen/SearchQueryReq";
 import type { SearchQueryRes } from "../../types/gen/SearchQueryRes";
 import type { SearchStatusReq } from "../../types/gen/SearchStatusReq";
@@ -203,26 +223,6 @@ type LibReviewListReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewListRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewResolveReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewResolveRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubProgressGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubProgressGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubReadinessConfirmReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubReadinessConfirmRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubReadinessRevokeReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubReadinessRevokeRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubRecordAddReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubRecordAddRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubRecordBindReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubRecordBindRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubRecordListReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubRecordListRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubTargetCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubTargetCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubTargetDefaultGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubTargetDefaultGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubTargetDefaultSetReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubTargetDefaultSetRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubTargetRenameReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubTargetRenameRes = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildRes = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcCreateReq = unknown; // Chờ ts-rs sinh kiểu.
