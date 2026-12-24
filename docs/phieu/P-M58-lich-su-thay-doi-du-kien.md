@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `moc.v1` ([P-M59](P-M59-hop-dong-doc-moc-v1.md)), mục Tình trạng của hồ sơ, màn Wiki × Timeline.
 - **Bản sửa của** Không có. Phần lịch sử của hàng 9-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. Phần báo khi dời mốc chờ [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md). Sửa 23/12 (TL) theo báo cáo định kì 10:30, chủ dự án đồng ý 14:01: `conflicting` theo đúng `state_at`. Sửa 23/12 (TL) theo mô phỏng #696, chủ dự án đồng ý 22:07: khoảng bị đảo khi dời Chương, đầu và cuối `unknown`, hồ sơ đã gộp, kiểu trả về, cỡ đo.
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #696 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #696 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M47](P-M47-trang-thai-theo-moc.md) đã gộp); **Mở khóa** P-M59
 
 ## Mục lục đọc
@@ -65,15 +65,22 @@ MHT-01, MHT-02, MHT-05. Hồ sơ tới 500 bản ghi, Truyện 3.000 đơn vị 
 ## Tiến độ
 
 - [x] Ca đỏ theo Bảng ca
-- [ ] Hàm đọc, Bàn giao
+- [x] Hàm đọc, Bàn giao
 
 ## Nghiệm thu
 
 - [x] Mười hai ca của Bảng ca đạt.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
 Việc `moc_shift_impact` khi dời hoặc Lưu trữ mốc (phiếu sau P-A60); biên theo neo, thế giới, sự kiện; căn cứ trong bản văn; giao diện.
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 8/8 mục phiếu**, Rust 1/1. Ngoài mục lục đã đối chiếu làn trong SO_HUU, mã và lỗi trong danh mục, kiểu M7 và bộ thử states.rs, cases.rs để dùng lại kho, dời Chương và tắt tính năng. Tra ràng buộc archive_op_id của N1 và mẫu shared_stamp/tests.rs của Wiki để dựng hồ sơ Lưu trữ. Xem cách tính cột Dòng, Chữ trong check_phieu_doc.py để cập nhật riêng mục lục này. Đã kiểm quyết định #696, #729 và mẫu PR.
+- **Đã xong** — history đọc một hoặc mọi thuộc tính, xếp lại theo thứ tự kể và giữ biên mất hoặc đảo. Dùng chung View::read, Fact::load và coverage_at với tra tại mốc. Hai khoảng chắc chắn giao nhau thì cả hai phủ đầu muộn hơn. Chỉ so các cặp cùng thuộc tính, khác giá trị và không null ở đầu đó.
+- **Kiểm** — 12/12 ca đạt. Đối chứng bằng view và load cũ qua hàm thử tạm vì chưa có history. Ca 1–5, 11 đỏ, ca 6–10, 12 hồi quy xanh. Đo debug Linux 80,218 ms cho 500 bản ghi cùng đầu, 3.000 đơn vị kể, gồm đọc SQLite và Timeline giả. fmt, Clippy, cargo test (2.107 đạt, 4 bỏ qua), SQLite, hợp đồng, mọi tools/check_*.py và ba lệnh pnpm đạt. quick_check hết 900 giây ở cargo test, lệnh riêng đã hoàn tất. Dùng môi trường có sẵn vì setup_env thiếu sudo.
+- **Còn mở** — P-M57 chuyển dữ kiện gắn ID cũ. P-M63 xử lý bản ghi đã gỡ theo TL trên #729.
+- **Tiêu hao** — 1 phiên thực hiện sau lần dừng ở cổng. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo.
+- **Câu hỏi cho chủ dự án** — Không có.
