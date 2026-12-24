@@ -534,3 +534,137 @@ fn damaged_history_is_not_purged() {
         "db.integrity"
     );
 }
+
+// P-A61 R1: chỉ mốc kế thừa trên đường từ tip của nhánh mới cho thứ tự cũ.
+mod inherited {
+    use super::*;
+    use crate::foundation::n3_editor::ResumeFallback;
+
+    enum History {
+        Parent,
+        Purged,
+        Sibling,
+    }
+
+    fn probe(history: History, only_last: bool) {
+        let case = Fixture::new(false);
+        let vault = case.dir.open();
+        let fork = || {
+            super::super::resume::inherited_branch(
+                &vault,
+                case.target,
+                case.main.version_id,
+                case.point.revision_id,
+            )
+        };
+        let target = fork();
+        let editor = Editor::new(case.dir.open());
+        let point = ResumePoint {
+            target,
+            ..case.point.clone()
+        };
+        remember(&editor, ResumeScope::Space, &point).unwrap();
+        assert_eq!(open(&editor, target, true).resume.as_ref(), Some(&point));
+
+        let mut body = case.body.clone();
+        let start = if only_last { 0 } else { 3 };
+        body["content"].as_array_mut().unwrap().drain(start..4);
+        let tip = save_content(&editor, target, body, SaveKind::Auto);
+        let (caret, fallback) = match history {
+            History::Parent => {
+                let index = if only_last { 4 } else { 2 };
+                (
+                    Some(
+                        json!({"paragraph_id":case.body["content"][index]["attrs"]["id"],"offset":0}),
+                    ),
+                    ResumeFallback::NearestParagraph,
+                )
+            }
+            History::Purged => {
+                write_text(
+                    &Editor::new(case.dir.open()),
+                    case.target,
+                    "parent advanced",
+                );
+                vault
+                    .write(DbFile::Workspace, |tx| {
+                        assert_eq!(
+                            tx.execute(
+                                "DELETE FROM doc_revisions WHERE revision_id=?1",
+                                [point.revision_id.as_bytes()]
+                            )?,
+                            1
+                        );
+                        Ok(())
+                    })
+                    .unwrap();
+                (None, ResumeFallback::DocumentStart)
+            }
+            History::Sibling => {
+                let sibling = fork();
+                let foreign = write_text(&Editor::new(case.dir.open()), sibling, "sibling");
+                let invalid = ResumePoint {
+                    revision_id: foreign,
+                    ..point.clone()
+                };
+                assert!(remember(&editor, ResumeScope::Space, &invalid).is_err());
+                // Mô phỏng dòng cục bộ lệch nguồn. Đoạn 3 vẫn còn trong mốc ngoại lai.
+                vault
+                    .write(DbFile::Workspace, |tx| {
+                        let changed = tx.execute(
+                            "UPDATE local_resume_points SET revision_id = ?1
+                         WHERE workspace_key = ?2 AND resume_kind = 'space'",
+                            params![foreign.as_bytes(), KEY],
+                        )?;
+                        assert_eq!(changed, 1);
+                        Ok(())
+                    })
+                    .unwrap();
+                (None, ResumeFallback::DocumentStart)
+            }
+        };
+        let got = get(&editor, target, true);
+        let opened = open(&editor, target, true);
+        let expected = ResumePoint {
+            revision_id: tip,
+            caret,
+            ..point.clone()
+        };
+        assert_eq!(opened.revision_id, tip);
+        assert_eq!(opened.version_id, point.version_id);
+        assert_eq!(opened.resume, got.point);
+        assert_eq!(opened.fallback, got.fallback);
+        assert!(opened.resume_relocated && got.resume_relocated);
+        assert_eq!(got.fallback, Some(fallback));
+        assert_eq!(got.point, Some(expected));
+        assert!(
+            vault
+                .read(DbFile::Workspace, |conn| find_visible_revision(
+                    conn,
+                    target.context_id,
+                    target.doc_id,
+                    point.revision_id
+                ))
+                .unwrap()
+                .is_none()
+        );
+        assert!(remember(&editor, ResumeScope::Space, &point).is_err());
+    }
+
+    #[test]
+    fn inherited_neighbor_probe() {
+        probe(History::Parent, false)
+    }
+    #[test]
+    fn inherited_only_next() {
+        probe(History::Parent, true)
+    }
+    #[test]
+    fn inherited_purged() {
+        probe(History::Purged, false)
+    }
+    #[test]
+    fn inherited_sibling() {
+        probe(History::Sibling, false)
+    }
+}

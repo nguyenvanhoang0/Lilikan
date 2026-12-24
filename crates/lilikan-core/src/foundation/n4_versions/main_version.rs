@@ -126,6 +126,40 @@ pub(in crate::foundation) fn read_version_tip(
     read_tip_revision(conn, context_id, tip)
 }
 
+/// Chỉ dùng để dò thứ tự đoạn cho Viết tiếp. Sau lần ghi đầu ở nhánh con,
+/// mốc kế thừa không còn là tip và có thể nằm ngoài lịch sử đọc thông thường.
+/// Đi ngược từ đúng tip, dừng khi thiếu mắt xích hoặc đổi Doc hay phiên bản.
+pub(in crate::foundation) fn inherited_resume_key(
+    conn: &Connection,
+    context_id: ContextId,
+    doc_id: DocId,
+    version_id: Uuid,
+    revision_id: Uuid,
+) -> Result<Option<String>, AppError> {
+    Ok(conn
+        .query_row(
+            "WITH RECURSIVE lineage(id) AS (
+             SELECT revision_id FROM doc_version_tips
+             WHERE context_id = ?1 AND doc_id = ?2 AND version_id = ?3
+             UNION
+             SELECT r.parent_revision_id FROM lineage l
+             JOIN doc_revisions r ON r.revision_id = l.id
+             WHERE r.doc_id = ?2 AND r.version_id = ?3 AND r.parent_revision_id IS NOT NULL
+         )
+         SELECT r.content_key FROM lineage l
+         JOIN doc_revisions r ON r.revision_id = l.id
+         WHERE r.doc_id = ?2 AND r.version_id = ?3 AND r.revision_id = ?4",
+            params![
+                context_id.to_bytes(),
+                doc_id.to_bytes(),
+                version_id.as_bytes(),
+                revision_id.as_bytes()
+            ],
+            |row| row.get(0),
+        )
+        .optional()?)
+}
+
 /// Chỉ chấp nhận tip đang hiện diện trên đích ghi. Revision của nhánh cha
 /// chỉ hợp lệ nếu nhánh này vẫn giữ chính revision đó làm tip.
 pub(in crate::foundation) fn read_expected_tip(

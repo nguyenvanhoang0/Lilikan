@@ -11,19 +11,19 @@
 
 ## Mục lục đọc
 
-**11 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A61`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A61`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 260–282 | 260–282 | 707 |
 | 2 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 236–293 | 236–293 | 178 |
 | 3 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 470–523 | 470–523 | 191 |
-| 4 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 318–487 | 318–487 | 620 |
-| 5 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 513–579 | 513–579 | 221 |
+| 4 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 318–496 | 318–496 | 651 |
+| 5 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 522–588 | 522–588 | 221 |
 | 6 | `crates/lilikan-core/src/foundation/n4_versions/tests/resume.rs` | dòng 346–361 | 346–361 | 52 |
 | 7 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 251–316 | 251–316 | 227 |
-| 8 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 580–654 | 580–654 | 228 |
-| 9 | `crates/lilikan-core/src/foundation/n4_versions/mod.rs` | dòng 198–246 | 198–246 | 128 |
+| 8 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 589–663 | 589–663 | 228 |
+| 9 | `crates/lilikan-core/src/foundation/n4_versions/mod.rs` | dòng 200–248 | 200–248 | 128 |
 | 10 | `crates/lilikan-core/src/foundation/n4_versions/storage.rs` | dòng 85–116 | 85–116 | 88 |
 | 11 | `src-tauri/src/editor.rs` | dòng 66–89 | 66–89 | 93 |
 
@@ -34,7 +34,7 @@ Chương 1 có bản chính v1 do tác giả chọn tay. Tối qua tác giả vi
 ## Bất biến
 
 1. **Mở đâu ghi được đó.** Nội dung, phiên bản, revision và chỗ đứng trả về thuộc cùng một tip còn dùng; lần lưu kế với đúng revision đó phải đạt.
-2. **Hai lối mở tách nhau.** Mở thông thường luôn vào bản chính. Chỉ Viết tiếp đọc phiên bản của điểm đã lưu. «Mở thông thường» là lời gọi có `workspace_key`, `continue_writing = false`; app chỉ gọi lối này. Lời gọi không có `workspace_key` (nay chỉ bộ thử dùng) vẫn đọc đầu làm việc như cũ, không đổi.
+2. **Hai lối mở tách nhau.** Khi có `workspace_key`, khởi động từ điểm Viết tiếp gửi `continue_writing = true` để mở tip phiên bản của điểm còn dùng. Mở thông thường từ mục lục hoặc tìm kiếm gửi `false` để mở bản chính. Thiếu khóa, lối mặc định vẫn đọc đầu làm việc, còn Viết tiếp trả `input.invalid` tại `workspace_key`.
 3. **Phiên bản của điểm còn dùng thì mở tip của phiên bản đó**, kể cả khi điểm trỏ revision cũ hơn hay đã bị dọn.
 4. **Mất đoạn thì về đoạn gần nhất còn lại:** đoạn đứng trước gần nhất theo revision của điểm, không có thì đoạn đứng sau. Revision đó đã bị dọn thì về đầu Doc.
 5. **Rơi về bản chính thì có lý do.** Phiên bản ở Lưu trữ hoặc đã mất: vào bản chính, đầu Doc, kết quả nêu lý do và ID phiên bản cũ. Chưa có điểm: bản chính, không lý do.
@@ -94,22 +94,20 @@ Thẻ Viết tiếp và ba dải ở giao diện (P-B76 và phiếu nối dây);
 
 ## Bàn giao
 
-**Đã đọc** 12/12 mục bước + 11/11 mục phiếu, tiếp tục 5/5, Rust 1/1, TS 1/1. Ngoài mục lục đã tra xác nhận #689, mô phỏng #677, mẫu PR, SO_HUU và danh mục để chốt phạm vi. Đọc thêm các đoạn liên quan trong N3 (hợp đồng, lọc điểm, body), N4 (đọc tip, lịch sử, lưu và bộ thử), DDL điểm, revision, đối tượng, các chỗ dựng kiểu và Studio để kiểm nhánh kế thừa, lỗi dữ liệu và nguồn mở. Xem ca nhật ký trong `src-tauri/src/tests/activity.rs` để phân tích lần kiểm nhanh.
+**Đã đọc** 12/12 mục bước + 11/11 mục phiếu, tiếp tục 5/5, sửa góp ý 6/6, Rust 1/1, TS 1/1. Ngoài mục lục đã tra quyết định #689, mô phỏng #677, mẫu PR, SO_HUU, danh mục và DDL để chốt phạm vi. Đọc thêm hợp đồng và bộ thử N3, N4, chỗ dựng kiểu, Studio và ca nhật ký để kiểm hành vi. Đối chiếu N4 `relocation.rs` dòng 12–51 với R1 để tách quyền đọc lịch sử khỏi dò neo.
 
-**Đã xong** năm điều kiện #689.
+**Đã xong** năm điều kiện kế hoạch và góp ý vòng 1.
 
-1. Lấy điểm và mở Viết tiếp ưu tiên điểm không gian cùng Doc, nhánh. Dự phòng khung chính giữ lý do cũ lẫn ID phiên bản mất của Doc mới.
-2. Studio chỉ gửi true khi có điểm khởi động. Tauri kiểm khóa trước khi nhận quyền.
-3. Đọc qua lịch sử nhìn thấy. Dọn revision giữ bản, blob hỏng báo lỗi. Ghi điểm và đổi bản chính giữ quy tắc cũ.
-4. Lưu kiểm đúng tip hoạt động tại Doc và nhánh. Đã thử gửi lại, chốt phiên, nhánh khác, revision cũ và bản Lưu trữ. Ghi thân mô-đun vẫn kiểm đầu làm việc.
-5. Cả hai lối mở dò đoạn trước rồi sau. Mất bản về đầu bản chính. Đã cập nhật 09.
+1. Lấy điểm và mở Viết tiếp ưu tiên điểm không gian cùng Doc, nhánh. Khung chính giữ lý do mất Doc cũ và ID bản mất của Doc mới.
+2. Bất biến 2 khớp Studio và 09. Khởi động từ điểm gửi true, mục lục và tìm kiếm gửi false. Tauri kiểm khóa trước khi nhận quyền.
+3. Khi cần thứ tự đoạn của mốc kế thừa ngoài lịch sử thông thường, chỉ dò ngược từ tip đúng Doc, nhánh và phiên bản theo liên kết cha. Giữ nguyên quyền đọc, ghi điểm và đổi bản chính.
+4. Lưu kiểm tip hoạt động. Đã thử gửi lại, chốt phiên, nhánh khác, revision cũ và bản Lưu trữ. Ghi thân mô-đun vẫn kiểm đầu làm việc.
+5. Dò đoạn trước rồi sau. Mất bản về đầu bản chính. Blob hỏng báo lỗi.
 
-**Kiểm** 12/12 ca bảng, 30 ca Rust tập trung, 39 ca phiên viết. Ca 1, 3–6, 9, 12 đỏ trên mã cũ. Ca 2, 7, 8, 10, 11 hồi quy. Đã kiểm lại quyết định, nguyên nhân đỏ, cách chọn đích chung và hành vi đã chốt.
+**Kiểm** 12/12 ca bảng. Ca 1, 3–6, 9, 12 đỏ trước sửa. R1 chạy `cargo test -p lilikan-core --lib continue_writing::inherited` trên 16b719b8, hai ca trả document_start thay vì nearest_paragraph, hai đối chứng xanh. Sau sửa 4/4 xanh, 34/34 ca tập trung đạt gồm P-A52 và lưu mốc cũ. fmt, Clippy, SQLite và hợp đồng đạt.
 
-Rust fmt, Clippy, toàn bộ cargo test (1.967 đạt, 4 bỏ qua), SQLite, hợp đồng, mọi tools/check_*.py và app check, lint, format:check, node đều đạt. Ca đóng tab qua 3/3 lần với Chromium 156 cục bộ.
+**Còn mở** Duyệt vòng 2. Theo dõi CI trên PR. Thẻ và dải thông báo thuộc phiếu sau.
 
-**Còn mở** Duyệt mã. Theo dõi CI trên PR, không tạo commit riêng để tick CI. Thẻ và dải thông báo thuộc phiếu sau.
+**Tiêu hao** 3 phiên. Không có số đo % hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 
-**Tiêu hao** 2 phiên. Công cụ không hiển thị % hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh chính xác.
-
-**Câu hỏi cho chủ dự án** Không còn. TL đã xác nhận thay quy tắc 07/12 và nối Studio lúc khởi động.
+**Câu hỏi cho chủ dự án** Không còn sau quyết định TL về R1.

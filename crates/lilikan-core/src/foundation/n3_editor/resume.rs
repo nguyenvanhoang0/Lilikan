@@ -415,16 +415,25 @@ fn nearest(
     id: &str,
     content: &Value,
 ) -> Result<Option<Value>, AppError> {
-    let Some(revision) = n4_versions::find_visible_revision(
-        conn,
-        old.target.context_id,
-        old.target.doc_id,
-        old.revision_id,
-    )?
-    .filter(|r| r.version_id == old.version_id) else {
-        return Ok(None);
+    let DocTarget { context_id, doc_id } = old.target;
+    let key = match n4_versions::find_visible_revision(conn, context_id, doc_id, old.revision_id)? {
+        Some(revision) if revision.version_id == old.version_id => revision.content_key,
+        Some(_) => return Ok(None),
+        None => {
+            let Some(key) = n4_versions::inherited_resume_key(
+                conn,
+                context_id,
+                doc_id,
+                old.version_id,
+                old.revision_id,
+            )?
+            else {
+                return Ok(None);
+            };
+            key
+        }
     };
-    let previous = n4_versions::read_content(conn, &revision.content_key)?;
+    let previous = n4_versions::read_content(conn, &key)?;
     let mut order = Vec::new();
     paragraph_ids(&previous, &mut order);
     let Some(index) = order.iter().position(|&item| item == id) else {
