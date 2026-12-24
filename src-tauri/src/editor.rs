@@ -77,6 +77,7 @@ pub(crate) fn ed_doc_open(
     state: State<'_, AppState>,
     req: EdDocOpenReq,
 ) -> Result<EdDocOpenRes, AppError> {
+    req.validate_workspace()?;
     let session = state.session()?;
     if req.is_main_pane && !session.vault.is_read_only() {
         acquire(&session, req.target, &req.pane_id)?;

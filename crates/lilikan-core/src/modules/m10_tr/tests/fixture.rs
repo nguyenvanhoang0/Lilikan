@@ -151,6 +151,7 @@ impl Fixture {
     pub(super) fn open(&self, doc_id: DocId) -> crate::foundation::n3_editor::EdDocOpenRes {
         self.editor
             .ed_doc_open(EdDocOpenReq {
+                continue_writing: false,
                 target: self.target(doc_id),
                 pane_id: "translation-test".into(),
                 is_main_pane: false,

@@ -18,9 +18,12 @@
     lang: string;
     sceneBreakBackspace?: SceneBreakBackspace;
     onChange?: (content: DocContent, marks: EditMark[]) => void;
+    // Phần mép trên cửa sổ bị thanh dính che (create-editor.ts).
+    topInset?: () => number;
   }
 
-  let { content, label, lang, sceneBreakBackspace, onChange }: Props = $props();
+  let { content, label, lang, sceneBreakBackspace, onChange, topInset }: Props =
+    $props();
 
   let host: HTMLDivElement;
   let instance = $state<DocEditor | null>(null);
@@ -39,6 +42,7 @@
       lang,
       sceneBreakBackspace,
       onChange: (next, marks) => onChange?.(next, marks),
+      topInset: () => topInset?.() ?? 0,
     });
     return () => {
       instance?.destroy();
@@ -98,8 +102,12 @@
   .doc-editor :global(.find-hit) {
     border-radius: var(--border-width);
     background: var(--color-find);
-    /* Chừa chỗ cho thanh tìm dính ở mép trên khi cuộn tới; FindBar đặt chiều cao thật, vì thanh có thể xuống hàng. */
-    scroll-margin-block: calc(var(--find-bar-height, 0px) + var(--space-4))
+    /* Chừa chỗ cho dải khung, thanh định dạng và thanh tìm dính ở mép trên khi cuộn tới; mỗi thanh tự đặt chiều cao
+       thật của mình. */
+    scroll-margin-block: calc(
+        var(--frame-height, 0px) + var(--format-bar-height, 0px) +
+          var(--find-bar-height, 0px) + var(--space-4)
+      )
       var(--space-4);
   }
 

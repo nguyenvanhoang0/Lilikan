@@ -22,6 +22,7 @@
   import type { EditMark } from "../lib/editor/activity-marks";
   import DocEditor from "../lib/editor/DocEditor.svelte";
   import FindBar from "../lib/editor/FindBar.svelte";
+  import FormatBar from "../lib/editor/FormatBar.svelte";
   import type {
     DocContent,
     DocEditor as DocEditorApi,
@@ -129,6 +130,7 @@
   }: Props = $props();
 
   let editor = $state<{ docEditor(): DocEditorApi | null }>();
+  let tools = $state<HTMLDivElement>();
   let findBar = $state<{ show(withReplace: boolean): Promise<void> }>();
   let opened = $state<EdDocOpenRes | null>(null);
   let error = $state<unknown>(null);
@@ -240,6 +242,7 @@
           pane_id: MAIN_PANE_ID,
           is_main_pane: true,
           workspace_key: WORKSPACE_KEY,
+          continue_writing: current.resume !== null,
           ...current.target,
         });
     void loading.then(
@@ -554,6 +557,14 @@
     event.preventDefault();
     if (globalThis.document.querySelector("dialog[open]") === null)
       void findBar.show(key === "h");
+  }
+
+  // Phần mép trên cửa sổ bị dải khung và cụm thanh dính che, để vùng viết cuộn con trỏ ra dưới phần đó.
+  function coveredTop(): number {
+    const view = tools?.ownerDocument.defaultView;
+    if (!tools || !view) return 0;
+    const top = Number.parseFloat(view.getComputedStyle(tools).top) || 0;
+    return top + tools.offsetHeight;
   }
 
   function changed(content: DocContent, marks: EditMark[]) {
@@ -935,17 +946,26 @@
     {#if placeError !== null || metaError !== null}
       <ErrorState error={placeError ?? metaError} onretry={readNamesAgain} />
     {/if}
-    <FindBar
-      bind:this={findBar}
-      docEditor={() => editor?.docEditor() ?? null}
-      target={docTitle || t("studio.find.target")}
-    />
+    <div class="tools" class:pinned={opened.can_edit} bind:this={tools}>
+      {#if opened.can_edit}
+        <FormatBar
+          docEditor={() => editor?.docEditor() ?? null}
+          onsearch={() => void findBar?.show(false)}
+        />
+      {/if}
+      <FindBar
+        bind:this={findBar}
+        docEditor={() => editor?.docEditor() ?? null}
+        target={docTitle || t("studio.find.target")}
+      />
+    </div>
     <DocEditor
       bind:this={editor}
       content={opened.content as DocContent}
       label={t("studio.editor.label")}
       {lang}
       onChange={changed}
+      topInset={coveredTop}
     />
   {/if}
 </article>
@@ -1090,6 +1110,19 @@
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
     color: var(--color-text-muted);
+  }
+
+  /* Doc chỉ đọc không có thanh định dạng: thanh tìm tự dính như trước. */
+  .tools {
+    display: contents;
+  }
+
+  /* Thanh định dạng và thanh tìm dính chung ngay dưới dải khung cửa sổ, theo thứ tự của A0. */
+  .tools.pinned {
+    display: block;
+    position: sticky;
+    z-index: 1;
+    inset-block-start: var(--frame-height, 0);
   }
 
   .copy-error {

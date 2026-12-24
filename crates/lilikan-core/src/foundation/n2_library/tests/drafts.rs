@@ -88,6 +88,7 @@ fn save(v: &Vault, r: LibDraftToChapterReq) -> ResumePoint {
     let edit_token = e.acquire_edit_rights(target, "draft").unwrap();
     let open = e
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target,
             pane_id: "draft".into(),
             workspace_key: None,

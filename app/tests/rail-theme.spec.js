@@ -51,6 +51,12 @@ const PALETTE = {
   },
 };
 
+// `sang` dùng đúng bảng màu của `sys` khi Windows sáng (P-B90).
+PALETTE.sang = PALETTE.sys;
+
+// `sang` không theo Windows: thử khi máy tối, vì ở máy sáng nó luôn trùng `sys` (P-B90).
+const systemScheme = (theme) => (theme === "sang" ? "dark" : "light");
+
 const rail = (page) =>
   page.getByRole("navigation", { name: "Điều hướng chính" });
 const titleBar = (page) =>
@@ -114,7 +120,7 @@ for (const [theme, colors] of Object.entries(PALETTE)) {
   test(`B40 applies the ${theme} palette to the live shell`, async ({
     page,
   }) => {
-    await page.emulateMedia({ colorScheme: "light" });
+    await page.emulateMedia({ colorScheme: systemScheme(theme) });
     await page.goto("/");
     const nav = rail(page);
     await expect(current(nav)).toHaveAttribute("aria-current", "page");
@@ -181,6 +187,8 @@ test("B40 keeps rail text and glyphs legible at rest and on hover", async ({
   await expect(normal).toBeEnabled();
 
   for (const [theme, palette] of Object.entries(PALETTE)) {
+    await page.emulateMedia({ colorScheme: systemScheme(theme) });
+    await catalog.emulateMedia({ colorScheme: systemScheme(theme) });
     await setTheme(page, theme);
     await setTheme(catalog, theme);
     const resting = await railItemPaint(normal);
@@ -272,40 +280,125 @@ test("B40 follows the live system scheme and updates the catalog without a reloa
   expect(await catalog.evaluate(() => window.sameDocument)).toBe(true);
 });
 
-test("B40 uses system surfaces, ink and selection in forced colors", async ({
+// Mọi biến CSS khai ở :root, cộng `color-scheme`, đọc giá trị đã tính. Bỏ biến riêng của thành phần:
+// bản dev nạp kiểu của thành phần dần dần, nên danh sách tên có thể dài thêm giữa hai lần đọc.
+async function themeValues(page) {
+  return page.evaluate(() => {
+    const names = new Set();
+    const collect = (rules) => {
+      for (const rule of rules) {
+        if (rule.selectorText?.startsWith(":root")) {
+          for (const name of rule.style) {
+            if (name.startsWith("--")) names.add(name);
+          }
+        }
+        if (rule.styleSheet) collect(rule.styleSheet.cssRules);
+        if (rule.cssRules) collect(rule.cssRules);
+      }
+    };
+    for (const sheet of document.styleSheets) collect(sheet.cssRules);
+    const style = getComputedStyle(document.documentElement);
+    return Object.fromEntries(
+      ["color-scheme", ...names]
+        .sort()
+        .map((name) => [name, style.getPropertyValue(name).trim()]),
+    );
+  });
+}
+
+// Mục tiêu P-B90: chọn Sáng khi Windows tối, đổi Windows lúc trang đang mở, rồi về Theo hệ thống.
+test("B90 keeps the light theme while the system scheme changes", async ({
   page,
-  context,
 }) => {
-  await page.emulateMedia({ forcedColors: "active", colorScheme: "light" });
-  await page.goto("/");
-  const nav = rail(page);
-  await expect(current(nav)).toHaveAttribute("aria-current", "page");
-  await setTheme(page, "giay_am");
-  const [canvas, ink] = await paint(page, "Canvas", "ButtonText");
-  const [highlight, onHighlight] = await paint(
-    page,
-    "Highlight",
-    "HighlightText",
-  );
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/#/catalog");
+  const samples = page
+    .locator('[data-catalog-entry="Navbar"]')
+    .getByRole("navigation");
+  const expectRail = (theme) =>
+    expect(samples.first()).toHaveCSS("background-color", PALETTE[theme].rail);
+  const choose = async (name) => {
+    await page.getByRole("combobox", { name: "Chủ đề" }).click();
+    await page.getByRole("option", { name, exact: true }).click();
+  };
+  const root = page.locator("html");
+  await expectRail("dark");
 
-  await expect.soft(nav).toHaveCSS("background-color", canvas);
-  await expect.soft(nav).toHaveCSS("color", ink);
-  await expect.soft(titleBar(page)).toHaveCSS("background-color", canvas);
-  await expect.soft(titleBar(page)).toHaveCSS("color", ink);
-  await expect.soft(current(nav)).toHaveCSS("background-color", highlight);
-  await expect(current(nav)).toHaveCSS("color", onHighlight);
+  await choose("Sáng");
+  await expect(root).toHaveAttribute("data-chu-de", "sang");
+  for (const colorScheme of ["dark", "light", "dark"]) {
+    await page.emulateMedia({ colorScheme });
+    await expectRail("sang");
+    await expect(root).toHaveCSS("color-scheme", "light");
+  }
 
-  const catalog = await context.newPage();
-  await catalog.emulateMedia({ forcedColors: "active", colorScheme: "light" });
-  await catalog.goto("/#/catalog");
-  const ordinary = current(
-    catalog.locator('[data-catalog-entry="Navbar"] nav[data-position="right"]'),
-  );
-  await expect(ordinary).toBeVisible();
-  await setTheme(catalog, "giay_am");
-  await ordinary.hover();
-  await expect(ordinary).toHaveCSS("color", ink);
+  await choose("Theo hệ thống");
+  await expectRail("dark");
+  await expect(root).toHaveCSS("color-scheme", "dark");
 });
+
+test("B90 gives the light theme every value of sys on a light system", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/#/catalog");
+  await expect(page.getByRole("combobox", { name: "Chủ đề" })).toBeVisible();
+  const light = await themeValues(page);
+  expect(light["color-scheme"]).toBe("light");
+  expect(light["--color-bg"]).toBe("#f3f5f2");
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  // `sys` vẫn theo Windows và trùng `dark`: khối sáng dùng chung không được thắng khối tối.
+  const systemDark = await themeValues(page);
+  expect(systemDark).not.toEqual(light);
+  await setTheme(page, "dark");
+  expect(await themeValues(page)).toEqual(systemDark);
+
+  await setTheme(page, "sang");
+  expect(await themeValues(page)).toEqual(light);
+});
+
+for (const theme of ["giay_am", "sang"]) {
+  test(`B40 uses system surfaces, ink and selection in forced colors (${theme})`, async ({
+    page,
+    context,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active", colorScheme: "light" });
+    await page.goto("/");
+    const nav = rail(page);
+    await expect(current(nav)).toHaveAttribute("aria-current", "page");
+    await setTheme(page, theme);
+    const [canvas, ink] = await paint(page, "Canvas", "ButtonText");
+    const [highlight, onHighlight] = await paint(
+      page,
+      "Highlight",
+      "HighlightText",
+    );
+
+    await expect.soft(nav).toHaveCSS("background-color", canvas);
+    await expect.soft(nav).toHaveCSS("color", ink);
+    await expect.soft(titleBar(page)).toHaveCSS("background-color", canvas);
+    await expect.soft(titleBar(page)).toHaveCSS("color", ink);
+    await expect.soft(current(nav)).toHaveCSS("background-color", highlight);
+    await expect(current(nav)).toHaveCSS("color", onHighlight);
+
+    const catalog = await context.newPage();
+    await catalog.emulateMedia({
+      forcedColors: "active",
+      colorScheme: "light",
+    });
+    await catalog.goto("/#/catalog");
+    const ordinary = current(
+      catalog.locator(
+        '[data-catalog-entry="Navbar"] nav[data-position="right"]',
+      ),
+    );
+    await expect(ordinary).toBeVisible();
+    await setTheme(catalog, theme);
+    await ordinary.hover();
+    await expect(ordinary).toHaveCSS("color", ink);
+  });
+}
 
 const EDGES = {
   left: [-1, 0, "right", "x"],
@@ -319,6 +412,7 @@ const RAIL_LINE_COLORS = {
   nga: "rgba(50, 74, 57, 0.09)",
   dong_co: "rgba(36, 49, 43, 0.09)",
   sys: "rgba(0, 0, 0, 0)",
+  sang: "rgba(0, 0, 0, 0)",
   dark: "rgba(0, 0, 0, 0)",
 };
 
@@ -356,6 +450,7 @@ for (const [position, [x, y, edge, axis]] of Object.entries(EDGES)) {
     }
 
     for (const [theme, color] of Object.entries(RAIL_LINE_COLORS)) {
+      await page.emulateMedia({ colorScheme: systemScheme(theme) });
       await setTheme(page, theme);
       await expect(nav).toHaveCSS(
         "box-shadow",

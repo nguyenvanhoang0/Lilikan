@@ -19,8 +19,8 @@
 | 4 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | Tình huống chung | 294–324 | 449 |
 | 5 | `docs/thiet-ke/van-ban/A10-Bo-cong-cu.md` | dòng 10–33 | 10–33 | 203 |
 | 6 | `docs/thiet-ke/van-ban/A10-Bo-cong-cu.md` | 3 · Nguyên tắc | 40–51 | 456 |
-| 7 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 78–113 | 78–113 | 592 |
-| 8 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 213–239 | 213–239 | 448 |
+| 7 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 79–114 | 79–114 | 592 |
+| 8 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 214–240 | 214–240 | 448 |
 | 9 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 389–400 | 389–400 | 229 |
 | 10 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 24–30 | 24–30 | 24 |
 
@@ -58,7 +58,7 @@ Tác giả mở Bộ công cụ của «Mùa gió chướng», đang ở cách v
 
 ## Miền hỗ trợ
 
-- Trong miền: cửa sổ 1440 × 900 và 1.100 px; năm chủ đề; chuột và bàn phím; Telex, VNI (đang ghép chữ thì Enter, Esc, mũi tên thuộc bộ gõ).
+- Trong miền: cửa sổ 1440 × 900 và 1.100 px; sáu chủ đề (có `sang`, P-B90); chuột và bàn phím; Telex, VNI (đang ghép chữ thì Enter, Esc, mũi tên thuộc bộ gõ).
 - Ngoài miền: lệnh thật và lỗi thật của lõi; giữ trạng thái giữa hai lần mở; cảm ứng.
 
 ## Tiến độ

@@ -16,7 +16,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 
-const THEMES = ["sys", "giay_am", "dark"];
+const THEMES = ["sys", "sang", "giay_am", "dark"];
 const LAYOUT_STYLES = ["paper", "floating", "flat"];
 
 // Đọc màu đã tính của một biến token và trả tỷ lệ tương phản WCAG giữa hai biến.
@@ -45,11 +45,13 @@ async function contrast(page, foreground, background) {
   );
 }
 
-// Nghiệm thu P-B02: chữ chính và chữ phụ ≥ 4,5:1 trên nền tương ứng ở cả 3 chủ đề.
+// Nghiệm thu P-B02: chữ chính và chữ phụ ≥ 4,5:1 trên nền tương ứng ở cả 4 chủ đề.
 for (const scheme of ["light", "dark"]) {
   for (const theme of THEMES) {
     // `giay_am` và `dark` không theo hệ thống; chỉ `sys` cần thử cả hai chế độ Windows.
-    if (scheme === "dark" && theme !== "sys") continue;
+    // `sang` thử khi máy tối: ở máy sáng nó luôn trùng `sys` (P-B90).
+    if (theme === "sang" && scheme === "light") continue;
+    if (scheme === "dark" && theme !== "sys" && theme !== "sang") continue;
     test(`keeps text contrast at 4.5:1 in ${theme} (${scheme} system)`, async ({
       page,
     }) => {

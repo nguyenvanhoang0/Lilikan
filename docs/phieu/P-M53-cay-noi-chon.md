@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** cách xem Nơi chốn của sơ đồ (8A-8), `rel.v1` không đổi.
 - **Bản sửa của** Không có. Phần nơi chốn của hàng 8A-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. Cây gia đình và xưng hô để phiếu sau [P-M60](P-M60-gioi-tinh-cua-nhan-vat.md). Sửa 23/12 (TL) theo báo cáo định kì 10:30, chủ dự án đồng ý 14:01: biên ở Chương đã Lưu trữ. Sửa 23/12 (TL) theo mô phỏng #691, chủ dự án đồng ý 22:07: luật chọn nơi chứa và cắt vòng khi xem cả Truyện, biên đã loại trừ, kiểu trả về, hai chỗ không dùng lại.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #691 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #691 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M42](P-M42-quan-he-truc-tiep.md) đã gộp); **Mở khóa** 8A-7, 8A-8 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -75,16 +75,23 @@ MHT-02, MHT-05. Tới 2.000 nơi. Ngoài miền: cai quản lan xuống, đườ
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Ba hàm đọc, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Ba hàm đọc, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười sáu ca của Bảng ca đạt.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Mười sáu ca của Bảng ca đạt.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
 Bản đồ; ghi quan hệ (đã có `create_relation`); giao diện.
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 10/10 mục phiếu**, 1/1 mục Rust. Đọc thêm mục ma-ts khi xác định phạm vi, không sửa ứng dụng. Tra SO_HUU và danh mục để kiểm làn, mã lỗi và giới hạn. Tra chữ ký Wiki, kiểu ID, direct.rs và bộ thử M3 để nối cổng, dựng kho. Đối chiếu khóa ngoại archive_op_id và mẫu shared_stamp/tests.rs để dựng Lưu trữ. Kiểm quyết định #691 và mẫu PR.
+- **Đã xong** cả ba hàm chỉ đọc trong giao dịch của bên gọi. Cây chọn nơi chứa theo khoảng, giữ cạnh phụ và cạnh cắt vòng, trả giáp hai chiều. Đường đi bỏ chính nơi được hỏi. Danh sách người và tổ chức ghi nơi trực tiếp, tính cả nhánh con. Giữ nguyên rel.v1 và ca ghi.
+- **Kiểm** 16 ca bảng và 2 ca bổ sung (nhiều khoảng, vòng hỗn hợp) đều đỏ với chữ ký tạm trả rỗng vì mã gốc chưa có API, rồi đạt với bản triển khai. 600 nơi đọc đúng hai trang. Đạt fmt, Clippy, cargo test, kiểm SQLite, hợp đồng, mọi check_*.py và ba lệnh pnpm. quick_check quá 900 giây ở cargo test, chạy riêng bộ đầy đủ đạt. Dùng môi trường có sẵn vì setup thiếu sudo.
+- **Còn mở** Duyệt PR #724. Không đổi DDL hoặc giao diện.
+- **Tiêu hao** Hạn mức 5 giờ không hiển thị trước → sau. 1 phiên. Không có số đo ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Khi xem cả Truyện, occupants trả từng quan hệ phù hợp, còn place_path chỉ chọn một nơi. Giữ cách này chứ? Nếu hồ sơ vừa là nơi vừa là nhân vật hoặc tổ chức, place_path ưu tiên vai trò nơi chốn. Có cần đổi ưu tiên không?

@@ -54,6 +54,7 @@ fn lists_main_doc_of_each_chapter_and_opens_it() {
     for (_, doc_id) in listed {
         let opened = editor
             .ed_doc_open(EdDocOpenReq {
+                continue_writing: false,
                 target: DocTarget {
                     context_id,
                     doc_id: doc_id.unwrap(),
