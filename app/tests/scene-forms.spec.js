@@ -348,10 +348,9 @@ test.describe("situations", () => {
     await expect(page.getByText(READ_ONLY)).toHaveCount(1);
     await expect(button(frame(page), "+ Timeline")).toBeDisabled();
     await row(page, "Lịch sử vùng sông nước").click();
-    await expect(row(page, "Lịch sử vùng sông nước")).toHaveAttribute(
-      "aria-current",
-      "true",
-    );
+    await expect(
+      page.getByRole("heading", { name: "Lịch sử vùng sông nước", level: 1 }),
+    ).toBeVisible();
   });
 
   test("off hides every Timeline command", async ({ page }) => {
@@ -418,9 +417,13 @@ test.describe("timelines", () => {
     );
     await button(dialog(page), "Mở Timeline").click();
     await expect(dialog(page)).toBeHidden();
-    const opened = page.locator(`[data-timeline="${timeline}"]`);
-    await expect(opened).toHaveAttribute("aria-current", "true");
-    await expect(opened).toBeFocused();
+    // Màn Timeline của P-B70 mở đúng Timeline của Truyện đã chọn.
+    await expect(page).toHaveURL(
+      RegExp(`#/p/timeline\\?timeline=${timeline}$`),
+    );
+    await expect(page.locator("[data-timeline-place]")).toHaveText(
+      "Soạn thảo › Mùa gió chướng",
+    );
   });
 
   test("creating for a free story blocks a second one", async ({ page }) => {

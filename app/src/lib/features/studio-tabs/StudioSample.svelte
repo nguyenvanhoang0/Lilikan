@@ -2,7 +2,6 @@
 <script lang="ts">
   import { featureViews, type FeatureViewProps } from "../../shell/registry";
   import { viewState } from "../../shell/view-state";
-  import SampleTimeline from "./SampleTimeline.svelte";
   import { SAMPLE_DOCS, sampleWorkspace } from "./sample";
   import type { StudioView } from "./sources";
   import StudioTabs from "./StudioTabs.svelte";
@@ -10,13 +9,7 @@
   // Bản mẫu chỉ có tình huống bình thường; mã đang chọn ghi ra thuộc tính để công cụ xem đọc được.
   let { params }: FeatureViewProps = $props();
 
-  // Còn lại: P-B70 đăng ký màn Timeline thật thì bỏ chỗ trống này.
-  const placeholder: StudioView = {
-    id: "studio-sample-timeline",
-    titleKey: "studio_tabs.page.timeline",
-    component: SampleTimeline,
-  };
-  const views: readonly StudioView[] = [placeholder, ...featureViews("tab")];
+  const views: readonly StudioView[] = featureViews("tab");
 
   let host = $state<HTMLElement>();
   let windowWidth = $state(0);

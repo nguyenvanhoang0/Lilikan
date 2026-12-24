@@ -47,7 +47,6 @@
   "studio_tabs.menu.open": "Tab mới",
   "studio_tabs.page.search": "Tìm kiếm",
   "studio_tabs.page.settings": "Cài đặt",
-  "studio_tabs.page.timeline": "Timeline",
   "studio_tabs.set_main.body": "Bản chính đang là “{doc}” ở tab “{tab}”.",
   "studio_tabs.set_main.confirm": "Lưu và chuyển",
   "studio_tabs.set_main.effect": "Lilikan lưu bản đó, đổi nó thành bản phụ ở tab cũ, rồi đặt “{next}” làm bản chính và giao quyền sửa. Viết tiếp sẽ mở bản này.",
