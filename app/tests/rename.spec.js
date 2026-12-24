@@ -691,13 +691,16 @@ test("B57-2 the Studio field stays usable when the name is empty", async ({
   expect((await box(field(page))).width).toBeGreaterThanOrEqual(240);
   // Cửa sổ hẹp: ô co lại, không tràn ngang.
   await page.setViewportSize({ width: 360, height: 640 });
+  // Thanh định dạng dồn nút ở khung hình kế tiếp, nên chờ bố cục ổn định rồi mới kết luận.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      ),
+    )
+    .toBeLessThanOrEqual(0);
   const input = await box(field(page));
   expect(input.x + input.width).toBeLessThanOrEqual(360);
-  expect(
-    await page.evaluate(
-      () =>
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
-    ),
-  ).toBeLessThanOrEqual(0);
 });
