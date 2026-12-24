@@ -151,7 +151,7 @@ Mọi mẫu nộp (bảng canvas hay HTML tĩnh) trình bày như một bảng m
    - dòng nhỏ `.tk-kick`: chỗ trong app · phạm vi (ví dụ «Công cụ và kiểm tra · bộ công cụ theo Truyện»);
    - `<h1>`: **một câu nêu ý chính** của thiết kế, không phải tên màn (ví dụ «Không ai dùng hết mọi công cụ. Chọn bộ hợp với Truyện, chỉnh phần còn lại.»);
    - đoạn dẫn `.tk-lead` 2–4 câu: bối cảnh, con số, quyết định chính;
-   - hàng điều khiển của trang: **Chủ đề** (dropdown năm chủ đề, đổi biến token của cả trang) và nút **Đặt lại** ví dụ.
+   - hàng điều khiển của trang: **Chủ đề** (dropdown mọi chủ đề của `THEMES`, đổi biến token của cả trang) và nút **Đặt lại** ví dụ.
 3. **Các mục đánh số** `<section><h2>N · Tên</h2>`. Mỗi mục mở bằng câu dẫn `.tk-sub`: nguồn (`Theo 09 §…, 17 §…, A1.2 #…`) và cách đọc mục; rồi bản thử chạy được trong `.tk-box.tk-app` (có dòng vị trí `crumb` và tiêu đề màn); chú thích `.tk-note` dưới hộp (ký hiệu, rê chuột để làm gì).
 4. **Thứ tự mục**: màn chính → biến thể và trạng thái (§6) → bảng, đặc tả → **Nguyên tắc** (mỗi nguyên tắc một thẻ: tên in đậm + 1–2 câu) → **Lối vào và số thao tác** (bảng `Lối vào | Đường đi, cách hiện | Thao tác`) → **Bảng tương tác** (§5) → **Ca kiểm** khi có. Mục Đặc tả màn chín phần (§8.2) nằm trong các mục này, không chỉ ở tệp `.md` riêng; tệp `dac-ta/` chỉ dùng cho mục phức tạp như §8.1.
 5. **Ví dụ xuyên suốt**: dữ liệu mẫu chung của canvas (Truyện «Mùa gió chướng», Chương 12 «Cầu Bến Gió») hoặc ví dụ của bảng nguồn nhóm; ghi ở câu dẫn mục 1. Chữ trên bản thử viết như sẽ hiện thật, không mã phiếu, không chữ kỹ thuật.
@@ -188,8 +188,9 @@ Không đổi lệnh, mã lỗi hay schema. Dữ liệu chưa có ghi dòng **C�
 
 ### 11.3. Miền hỗ trợ
 
-- Trong miền: Windows 10 và 11, khung 1440 × 900 và 1100 px, năm chủ đề và Tương phản cao, chuột và bàn phím, bộ gõ Telex, VNI.
+- Trong miền: Windows 10 và 11, khung 1440 × 900 và 1100 px, mọi chủ đề trong `THEMES` lúc làm và Tương phản cao, chuột và bàn phím, bộ gõ Telex, VNI.
 - **Ngoài miền:** cảm ứng, trình đọc màn hình ngoài thuộc tính ARIA ghi trong đặc tả, hệ điều hành khác, ngôn ngữ giao diện ngoài tiếng Việt.
+- «Năm chủ đề» trong phiếu viết trước 24/12 đọc là mọi chủ đề của `THEMES` lúc làm. Có `sang` ([P-B90](../phieu/P-B90-chu-de-sang.md)) thì kiểm `sang` với `colorScheme: "dark"`: ở máy sáng nó luôn trùng `sys`.
 
 ### 11.4. Nghiệm thu chung
 

@@ -118,7 +118,7 @@ pub_target_default_get = { loai = "query", buoc = 7, mo_ta = "Đích mặc đị
 pub_target_default_set = { loai = "mutation", buoc = 7, mo_ta = "Đặt đích mặc định qua set_default_target (dùng: B55, TL 20/12)" }
 pub_readiness_confirm = { loai = "mutation", buoc = 7, mo_ta = "Xác nhận Chương sẵn sàng đăng ở một revision qua confirm_readiness; op_id là ID mức sẵn sàng (dùng: B55, TL 20/12)" }
 pub_readiness_revoke = { loai = "mutation", buoc = 7, mo_ta = "Thu hồi xác nhận sẵn sàng qua revoke_readiness (dùng: B55, TL 20/12)" }
-pub_record_add = { loai = "mutation", buoc = 7, mo_ta = "Ghi lần đăng qua record_publication, có hoặc chưa gắn revision; op_id là ID lần đăng (dùng: B55, TL 20/12)" }
+pub_record_add = { loai = "mutation", buoc = 7, mo_ta = "Ghi lần đăng qua record_publication, có hoặc chưa gắn revision; ngày đăng và liên kết (trống được) do tác giả nhập, ngày tương lai là input.invalid; op_id là ID lần đăng (dùng: B55, TL 20/12, sửa 24/12)" }
 pub_record_bind = { loai = "mutation", buoc = 7, mo_ta = "Gắn revision cho lần đăng chưa gắn bản qua bind_publication (dùng: B55, TL 20/12)" }
 pub_record_list = { loai = "query", buoc = 7, mo_ta = "Lần đăng của một Chương ở một đích qua list_publications (dùng: B55, TL 20/12, sửa 21/12)" }
 pub_progress_get = { loai = "query", buoc = 7, mo_ta = "Tiến độ theo nhánh, ngôn ngữ, đích qua summarize_progress: kho Chương chờ đăng (dùng: B55, TL 20/12)" }

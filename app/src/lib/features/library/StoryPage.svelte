@@ -2,7 +2,7 @@
      Quyển và các Quyển mở sẵn kèm Chương của từng Quyển. Đọc qua `LibraryAdapter`; nút Chương mới tạo Chương
      ở cuối Truyện rồi mở Doc của nó (phiếu P-B10). Lõi chưa giải bìa thành ảnh nên bìa là bìa mặc định.
      Mục Quyển có hai kiểu xem Cột / Lưới theo canvas A0 09/12 (phiếu P-B20). Đổi tên tại chỗ Truyện, Quyển (kiểu
-     Cột) và Chương (P-B57). -->
+     Cột) và Chương (P-B57). Bản thảo đặt thẳng trong Truyện ở cuối trang (P-B59). -->
 <script lang="ts" module>
   export type VolumeView = "column" | "grid";
 
@@ -26,7 +26,13 @@
   import EditableTitle from "../../ui/basic/EditableTitle.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
-  import type { LibraryAdapter, StoryDetails } from "./library-adapter";
+  import type {
+    DraftHome,
+    LibraryAdapter,
+    StoryDetails,
+  } from "./library-adapter";
+  import DraftSection from "./DraftSection.svelte";
+  import NewDraftButton from "./NewDraftButton.svelte";
   import LoadError from "./LoadError.svelte";
   import ChapterList from "./ChapterList.svelte";
   import { chapterCountText, volumeCountText, wordCountText } from "./counts";
@@ -38,7 +44,10 @@
     volumeHref: (volumeId: VolumeId) => string;
     docHref: (target: DocTarget) => string;
     openDoc: (target: DocTarget) => void;
-    // Kho chỉ đọc: không đổi tên được.
+    // Tạo bản thảo trong Truyện rồi mở Studio; lỗi do vỏ hiện (phiếu P-B59).
+    newDraft: (home: DraftHome) => void;
+    creatingDraft: boolean;
+    // Kho chỉ đọc: không đổi tên, không tạo bản thảo được.
     readOnly: boolean;
   }
 
@@ -49,6 +58,8 @@
     volumeHref,
     docHref,
     openDoc,
+    newDraft,
+    creatingDraft,
     readOnly,
   }: Props = $props();
 
@@ -56,6 +67,7 @@
     story: StoryDetails;
     outside: Chapter[];
     volumes: { volume: Volume; chapters: Chapter[] }[];
+    home: DraftHome;
   }
 
   let loaded = $state<Loaded | null>(null);
@@ -85,6 +97,7 @@
       library.getStory(id),
       library.listChapters(id, { kind: "outside_volume" }),
     ]);
+    const home = { context_id: story.context_id, volume_id: null };
     const volumes = await Promise.all(
       story.volumes.map(async (volume) => ({
         volume,
@@ -94,7 +107,7 @@
         }),
       })),
     );
-    return { story, outside, volumes };
+    return { story, outside, volumes, home };
   }
 
   $effect(() => {
@@ -264,6 +277,12 @@
             variant="primary"
             busy={creating === null}
             onclick={() => void createChapter(story, null)}
+          />
+          <NewDraftButton
+            label={t("library.draft.new_here")}
+            busy={creatingDraft}
+            locked={readOnly}
+            onclick={() => newDraft(shown.home)}
           />
         </div>
         {#if createError !== null && createError.volumeId === null}
@@ -435,6 +454,8 @@
         {/each}
       {/if}
     </section>
+
+    <DraftSection {library} home={loaded.home} {docHref} />
   {/if}
 </article>
 
@@ -491,6 +512,13 @@
     display: flex;
     flex: 1 1 calc(var(--space-8) * 4);
     flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-3);
   }
 

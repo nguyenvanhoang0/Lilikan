@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện, Soạn thảo
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): điểm Viết tiếp dời theo lần lưu. Sửa 23/12 (TL) theo mô phỏng #649, chủ dự án đồng ý 14:01: dựng theo thiết kế, phần lõi tách sang P-A61; mười hai mục của thanh; câu từng dải; Hoàn tác trả điểm cũ.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): điểm Viết tiếp dời theo lần lưu. Sửa 23/12 (TL) theo mô phỏng #649, chủ dự án đồng ý 14:01: dựng theo thiết kế, phần lõi tách sang P-A61; mười hai mục của thanh; câu từng dải; Hoàn tác trả điểm cũ. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: thêm hai ca dự phòng lõi có trả, lỗi sao lưu luôn hiện, mục của vùng viết.
 
 - **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #649 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B76`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B76`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@
 | 5 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | 2 · Kích thước | 21–30 | 130 |
 | 6 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 106–106 | 106–106 | 100 |
 | 7 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 115–115 | 115–115 | 62 |
-| 8 | `app/src/lib/ui/overlay/menu.ts` | dòng 3–18 | 3–18 | 121 |
+| 8 | `app/src/lib/ui/overlay/menu.ts` | dòng 3–18 | 3–18 | 136 |
 
 ## Mục tiêu
 
@@ -40,10 +40,10 @@
 - **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
 - **Dữ liệu thêm trong `sample.ts`:** Doc của «Cầu Bến Gió» có thêm một phiên bản «đang viết» khác bản chính và đủ sáu đoạn. Số Chương theo bộ mẫu (Chương 1), khác A24, ghi Chỗ lệch.
 - **Thẻ Viết tiếp:** tên Truyện, Chương, bản, đoạn, lần sửa; một nút chính.
-- **Dải dự phòng** ở nơi mở tới: mất vị trí thì về đoạn gần nhất còn lại; bản ở Lưu trữ thì mở bản chính, có «Xem trong Lưu trữ»; máy mới chưa có điểm thì mở bản chính. Mỗi ca một câu, mở bằng `?case=lost_position`, `?case=archived`, `?case=new_device`. Câu: «Đoạn đang viết lần trước không còn. Mở ở đoạn 3, chỗ gần nhất còn đúng.»; «Bản v2 đang ở Lưu trữ nên mở bản chính v1 từ đầu Chương.»; «Máy này chưa có điểm Viết tiếp nên mở bản chính v1. Điểm Viết tiếp lưu theo máy, không theo gói.»
+- **Dải dự phòng** ở nơi mở tới: mất vị trí thì về đoạn gần nhất còn lại; bản ở Lưu trữ thì mở bản chính, có «Xem trong Lưu trữ»; máy mới chưa có điểm thì mở bản chính. Mỗi ca một câu, mở bằng `?case=lost_position`, `?case=archived`, `?case=new_device`, `?case=document_start` (vẫn bản cũ, không tìm lại được đoạn), `?case=lost_version` (phiên bản đã mất, không có «Xem trong Lưu trữ»). Props `reason` nhận đúng các giá trị `fallback` và `reason` của P-A61. Câu: «Đoạn đang viết lần trước không còn. Mở ở đoạn 3, chỗ gần nhất còn đúng.»; «Bản v2 đang ở Lưu trữ nên mở bản chính v1 từ đầu Chương.»; «Máy này chưa có điểm Viết tiếp nên mở bản chính v1. Điểm Viết tiếp lưu theo máy, không theo gói.»; «Không tìm lại được đoạn đang viết lần trước nên mở v2 từ đầu Chương.»; «Bản v2 không còn nên mở bản chính v1 từ đầu Chương.»
 - **Dựng theo thiết kế, không theo lõi hiện nay.** Lõi luôn mở bản chính, mất đoạn thì về đầu Doc, bản ở Lưu trữ không có lý do. Props vì vậy có thêm phiên bản của điểm, lý do và đoạn thay thế ngoài `EdResumeGetRes`; phần lõi ở [P-A61](P-A61-viet-tiep-mo-ban-dang-viet.md). Phiếu này không chờ P-A61.
 - **Điểm chỉ dời khi chữ đầu tiên được lưu** (A1.2 #105): mở, đọc, hay gõ rồi hoàn tác trước khi lưu không đổi thẻ. Khi điểm dời sang bản khác thì hiện thông báo «Điểm Viết tiếp trên máy này dời sang v2 · đoạn 3.» kèm Hoàn tác: trả **điểm** cũ, chữ đã lưu giữ nguyên. Nhịp đợi lưu đọc từ `params.ts` (`luu.tu_luu_lang`).
-- **Thanh trạng thái:** trạng thái lưu luôn hiện, không tắt được, có «Thử lại» khi lỗi; mười hai mục khác theo A0. **Bật sẵn:** Số tiếng, Vị trí đoạn, Phiên bản, Ngôn ngữ (chỉ hiện khi Truyện có từ hai ngôn ngữ), Cần xử lý (khi còn việc), Quyền sửa (khi có từ hai khung), Bản chính (khi có từ hai tab). **Tắt sẵn:** Số ký tự, Mục tiêu, Số Ý tưởng, Thời gian phiên, Lần sao lưu. Menu trên thanh (`MenuButton` có mục ✓) bật tắt từng mục; bản sao chỉ bật tắt ở Cài đặt, ghi Chỗ lệch. Cỡ Gọn 26 px, Vừa 34 px, tính cả viền; chữ Gọn dùng `--font-size-label`. «Ẩn» là một cờ của màn mẫu; ẩn mà lưu lỗi thì thanh tự hiện lại.
+- **Thanh trạng thái:** trạng thái lưu luôn hiện, không tắt được, có «Thử lại» khi lỗi; mười hai mục khác theo A0. **Bật sẵn:** Số tiếng, Vị trí đoạn, Phiên bản, Ngôn ngữ (chỉ hiện khi Truyện có từ hai ngôn ngữ), Cần xử lý (khi còn việc), Quyền sửa (khi có từ hai khung), Bản chính (khi có từ hai tab). **Tắt sẵn:** Số ký tự, Mục tiêu, Số Ý tưởng, Thời gian phiên, Lần sao lưu. Menu trên thanh (`MenuButton` có mục ✓) bật tắt từng mục; bản sao chỉ bật tắt ở Cài đặt, ghi Chỗ lệch. Cỡ Gọn 26 px, Vừa 34 px, tính cả viền; chữ Gọn dùng `--font-size-label`. «Ẩn» là một cờ của màn mẫu; ẩn mà lưu lỗi thì thanh tự hiện lại. **Lỗi sao lưu luôn hiện**, kể cả khi mục Lần sao lưu tắt hoặc thanh đang ẩn (`?backup=error`). Số tiếng, Số ký tự, Vị trí đoạn, Phiên bản, Mục tiêu chỉ hiện khi đang viết.
 - Mỗi mục là một thành phần nhận giá trị qua props; bấm mục gọi hàm truyền vào.
 - **Tình huống** (`?state=`): `first` (chưa có gì để viết tiếp), `loading`, `read_only`; lưu lỗi mở bằng `?save=error`. Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
 - **Câu của từng tình huống.** `read_only`: câu của `ViewStateNotice`. `loading`: `LoadingState`. `first`: «Chưa có trên máy này», nút «Mùa gió chướng · mở bản chính». Lưu lỗi: «Chưa lưu được. Phần bạn đang viết vẫn được giữ lại trên màn hình.» kèm «Thử lại» ở mục trạng thái lưu, không dùng dải.
@@ -66,6 +66,7 @@
 
 ## Nghiệm thu
 
+- [ ] Tắt hết các mục rồi mở `?backup=error`: vẫn thấy lỗi sao lưu. Năm ca `?case=` hiện đúng câu.
 - [ ] Ca ở Mục tiêu, đủ ba dải dự phòng.
 - [ ] Mở bản khác để đọc rồi về Thư viện: thẻ không đổi; gõ một chữ, đợi lưu xong rồi về: thẻ đổi.
 - [ ] Gõ ở bản khác, lưu xong rồi Hoàn tác từ thông báo: thẻ về điểm cũ, chữ còn.

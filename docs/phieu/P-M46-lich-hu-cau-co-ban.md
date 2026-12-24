@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-21 16:45 (UTC+07:00)
 - **Ảnh hưởng đến** các phiếu sau của 8B (8B-2 gắn giờ cho cảnh, 8B-3 sự kiện, 8B-5 `lich.v1` thật, 8B-6 codec `m05_cal`), 9-4 (mốc thế giới của M7), [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md) §1, §3 hàng 8B-1; DDL `m05_cal` (migration `0002`); [mien-ho-tro.md](../quy-trinh/mien-ho-tro.md) (dòng MHT của nhóm N5 phần Lịch, mục Cần chốt).
-- **Bản sửa của** Không có. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): cách làm tròn khi quy ngược tính theo thời gian, không theo «1»; bậc `sub`; chỉ ngữ cảnh chính có dòng `main`. Phiếu 8B-1 của Kế hoạch đợt 4, viết 21/12 theo lệnh chủ dự án 16:37 («thực hiện viết các phiếu theo bạn đề xuất»). Phiếu đầu của nhóm ca biên N5 phần Lịch ([Nhóm ca biên](../phat-trien/Lilikan-Nhom-ca-bien-2026-12-08.md)). Sửa 23/12 (TL) theo mô phỏng #681, chủ dự án đồng ý 22:07: khóa JSON của bậc theo schema, ô dồn cộng thêm, đầu vào của ca 10, tên bộ tên gọi, giới hạn số.
+- **Bản sửa của** Không có. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): cách làm tròn khi quy ngược tính theo thời gian, không theo «1»; bậc `sub`; chỉ ngữ cảnh chính có dòng `main`. Phiếu 8B-1 của Kế hoạch đợt 4, viết 21/12 theo lệnh chủ dự án 16:37 («thực hiện viết các phiếu theo bạn đề xuất»). Phiếu đầu của nhóm ca biên N5 phần Lịch ([Nhóm ca biên](../phat-trien/Lilikan-Nhom-ca-bien-2026-12-08.md)). Sửa 23/12 (TL) theo mô phỏng #681, chủ dự án đồng ý 22:07: khóa JSON của bậc theo schema, ô dồn cộng thêm, đầu vào của ca 10, tên bộ tên gọi, giới hạn số. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: kiểm lại bảng khi đổi độ dài bậc cha; ô dồn không nhỏ hơn 1.
 
 - **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N5) · **Mô phỏng** #681 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — (không phiếu); **Mở khóa** 8B-2, 8B-3 (Kế hoạch đợt 4), mẫu Lịch của [P-D07](P-D07-du-lieu-mau-dot-4.md)
@@ -22,7 +22,7 @@
 | 5 | `docs/phat-trien/sqlite/workspace/m05_cal/0001_khoi_tao.sql` | dòng 111–143 | 111–143 | 196 |
 | 6 | `docs/thiet-ke/bang/A16-Lich-hu-cau.dc.html` | dòng 1506–1559 | 1506–1559 | 1.185 |
 | 7 | `docs/thiet-ke/bang/A16-Lich-hu-cau.dc.html` | dòng 1929–1945 | 1929–1945 | 584 |
-| 8 | `docs/phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md` | 8B · M5 Lịch và thời gian thế giới (bước 1: một dòng thế giới) | 77–91 | 361 |
+| 8 | `docs/phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md` | 8B · M5 Lịch và thời gian thế giới (bước 1: một dòng thế giới) | 78–92 | 361 |
 | 9 | `crates/lilikan-core/src/modules/m09_pub/mod.rs` | dòng 17–34 | 17–34 | 43 |
 | 10 | `docs/phat-trien/sqlite/json/lich.schema.json` | dòng 6–162 | 6–162 | 289 |
 
@@ -38,7 +38,7 @@ Thuật ngữ: **«1»** là bậc `one` của lịch (đơn vị gốc). **Vị
 
 1. **Phút thế giới là nguồn, lịch chỉ quy đổi.** `w = anchor.t + x × world_min_per_unit` và ngược lại. Sửa con số, đổi tên, dựng lại từ mẫu hay đổi neo của lịch **không ghi** vào `cal_scene_times`, `cal_world_points`, `moc_*`, `rel_spans` hay bất kỳ cột `*_world_min` nào; chỉ phát một sự kiện `cal.calendar_changed` (đã có ở `danh_muc_ma.toml`) mỗi lượt sửa có đổi dữ liệu. Ví dụ: hàng `cal_scene_times` dựng sẵn có `start_world_min = 1.663.200`, `start_mark = ["at", <lịch>, {nam:4, thang:3, ngay:1}]`; đổi tháng 2 thành 30 ngày (tháng 12 còn 29 và nhận ô dồn, ca 10) → hàng giữ nguyên cả hai cột, quy đổi lại `1.663.200` giờ ra «ngày 30 tháng 2 năm 4».
 2. **Bậc gom đều (`even`) tính bằng số nguyên chính xác.** `n` có tối đa 6 chữ số thập phân, đọc thành `n_u = round(n × 10^6)`. Đầu đơn vị thứ k (k nguyên, có thể âm) tính theo đơn vị của bậc `from`: `S(k) = ⌊k × n_u / 10^6⌋ + Σ c × (đếm(Y0 + k) − đếm(Y0)) + phase`, với mỗi quy tắc nhuận `[m, l, c]`, `đếm(Y) = ⌊(Y − 1 − l) / m⌋ + 1` (số y < Y có y ≡ l mod m), `Y0 = count_from`. Chia làm tròn xuống cả khi âm. Không dùng phép so có sai số. Ví dụ Âm dương: tháng `n = 29,530589` ngày → tháng 2 bắt đầu ngày 29, tháng 3 bắt đầu ngày ⌊59,061178⌋ = 59 (tháng 2 dài 30 ngày); năm `n = 12,368267` tháng → năm 2 bắt đầu tháng 12, năm 3 tháng 24, năm 4 tháng 37 (năm 3 có 13 tháng). Gregory: năm 1→năm 101 là 36.524 ngày, 400 năm là 146.097 ngày, năm 0 có 366 ngày.
-3. **Bậc bảng (`table`)** chia mỗi đơn vị của bậc `within` thành các đoạn theo `lengths` (đơn vị của `from`); phần còn lại `R = độ dài đơn vị cha − Σ mọi đoạn số` (gồm cả ô `remainder`) **cộng thêm** vào ô `"*"`, không có `"*"` thì cộng thêm vào ô `remainder`, không có cả hai thì vào đoạn cuối, như `parInfo` của A16. Ví dụ Gregory: tháng 2 là ô dồn, ghi 28 → năm 4 dư 1, tháng 2 có 29 ngày; năm 100 có 28. Ô dồn là ô co giãn: muốn một tháng dài cố định thì phải chuyển ô dồn sang tháng khác. Ghi bảng có Σ mọi đoạn số lớn hơn phần nguyên độ dài trung bình của bậc cha (`n + Σ c/m`, Gregory 365,2425 → 365) bị từ chối `input.invalid`, `fields[]` `levels.<id>.lengths`, `reason_key = "exceeds_parent"`.
+3. **Bậc bảng (`table`)** chia mỗi đơn vị của bậc `within` thành các đoạn theo `lengths` (đơn vị của `from`); phần còn lại `R = độ dài đơn vị cha − Σ mọi đoạn số` (gồm cả ô `remainder`) **cộng thêm** vào ô `"*"`, không có `"*"` thì cộng thêm vào ô `remainder`, không có cả hai thì vào đoạn cuối, như `parInfo` của A16. Ví dụ Gregory: tháng 2 là ô dồn, ghi 28 → năm 4 dư 1, tháng 2 có 29 ngày; năm 100 có 28. Ô dồn là ô co giãn: muốn một tháng dài cố định thì phải chuyển ô dồn sang tháng khác. Ghi bảng có Σ mọi đoạn số lớn hơn phần nguyên độ dài trung bình của bậc cha (`n + Σ c/m`, Gregory 365,2425 → 365) bị từ chối `input.invalid`, `fields[]` `levels.<id>.lengths`, `reason_key = "exceeds_parent"`. `set_even_n`, `set_leap` và `rebuild_from_template` **cũng kiểm lại** mọi bậc `table` có `within` là bậc vừa đổi: vượt thì từ chối như trên với `<id>` là bậc bảng, lịch không đổi. Qua phép kiểm mà một năm vẫn có `R < 0` (do `n` lẻ hoặc nhuận âm) thì ô dồn không nhỏ hơn 1 đơn vị.
 4. **Bậc nhỏ hơn 1 (`sub`)** chia «1» thành `divide` phần; nhập được khi `input = true`: `x += (v − count_from) / divide`. Ví dụ mẫu Chỉ đếm ngày (1 = ngày, `world_min_per_unit = 1440`, giờ chia 24): «ngày 3, 6 giờ» → x = 2,25 → w = 3.240.
 5. **Quy đổi ngược có ngưỡng.** Ngưỡng tính theo **thời gian**, không theo «1»: `ε = 1/60.000` phút thế giới (một phần nghìn giây). `n₁ = ⌊(w − anchor.t + ε) / world_min_per_unit⌋` là số «1» nguyên. Phần dư `r = (w − anchor.t) − n₁ × world_min_per_unit`; bậc `sub` lấy `⌊(r + ε) × divide / world_min_per_unit⌋`, kẹp trong `0…divide − 1`. Nhờ vậy lỗi dấu phẩy động của `1/60` không làm lùi một giây, mà «1» dài một ngày cũng không nhảy sớm: Chỉ đếm ngày `w = 4.319` → «ngày 3, 23 giờ», `w = 4.320` → «ngày 4, 0 giờ». Vị trí từng bậc là đơn vị lớn nhất có `S(k) ≤ n₁`. Khứ hồi: mọi vị trí nguyên trong miền quy sang `w` rồi quy lại đúng vị trí đó; vị trí có bậc `sub` thì đúng khi `|w| ≤ 10^10` phút (khoảng ±19.000 năm). Ví dụ Gregory: `w = 1.663.200 − 1/120` (nửa giây trước) → «23:59:59 ngày 29 tháng 2 năm 4»; `w = 1.663.200 − 1/100.000` → «00:00:00 ngày 1 tháng 3 năm 4».
 6. **Miền số.** `|x| ≤ 10^12` «1» (Gregory 1 = giây: khoảng ±31.000 năm; Âm dương 1 = phút: khoảng ±1,9 triệu năm). Vị trí hoặc `w` ngoài miền bị từ chối `input.invalid`, `reason_key = "out_of_range"`; `n ≤ 10^6`, `n > 0`, `1 ≤ divide ≤ 10^6`, `|anchor.t| ≤ 10^10` phút, độ dài đoạn bảng nguyên dương ≤ 10^9, bảng có ít nhất một đoạn và nhiều nhất một `"*"`, `remainder` là chỉ số có trong bảng; ngoài các mức này cũng là `out_of_range`; `n` hơn 6 chữ số thập phân bị từ chối `reason_key = "precision"` (`n` nhận `f64`; coi là đủ chính xác khi `|n × 10^6 − n_u| ≤ 10^-3`).
@@ -67,6 +67,7 @@ Thuật ngữ: **«1»** là bậc `one` của lịch (đơn vị gốc). **Vị
 | 15 | Kho có hàng `m05_cal` trước migration `0002` | hàng giữ nguyên; `cal_namings.leap_after`, `name` trống |
 | 16 | Chỉ đếm ngày: `w = 4.319`; `4.320 − 1/100.000`; `4.320`; `−1` | «ngày 3, 23 giờ»; «ngày 4, 0 giờ» hai ca sau; «ngày 0, 23 giờ» |
 | 17 | Khứ hồi 10.000 vị trí ngẫu nhiên có giờ của Chỉ đếm ngày, trị tuyệt đối của `w` tới 10^10 | đều khớp |
+| 18 | Gregory, `set_even_n` năm thành 300 | `input.invalid`, `levels.thang.lengths`, `exceeds_parent`; lịch không đổi |
 
 ## Phạm vi sửa
 
@@ -102,7 +103,7 @@ Migration `m05_cal/0002` chạy trên kho có hoặc không có hàng `m05_cal`;
 
 - Trong miền: MHT-02, MHT-05; bốn mẫu và mọi chỉnh sửa Cơ bản ở Hợp đồng; vị trí và phút thế giới trong miền số ở Bất biến 6; Truyện có vài lịch.
 - **MHT-14** (chốt 23/12): «Lịch hư cấu là mô hình số học theo sáu khối của đặc tả 30/11 §2.1. Quy đổi chính xác khi `n` có tối đa 6 chữ số thập phân và vị trí trong ±10^12 «1»; ngoài khoảng bị từ chối, không cần đúng. Mẫu Âm dương là lịch trung bình (tháng 29,530589 ngày), **không** khớp âm lịch Việt Nam thật theo thiên văn; khớp ngày âm thật ngoài miền. Phút thế giới đã ghi không bao giờ tính lại khi sửa lịch.»
-- Ngoài miền: âm lịch thật theo thiên văn; năm có độ dài thực ngắn hơn Σ đoạn cố định của bảng do quy tắc nhuận âm (trình kiểm tra của 8B sau báo); bậc theo sự kiện, «1» là dấu đếm, tốc độ theo khúc, mượn lịch, bộ đếm, trạng thái chủ lịch, nhiều khu vực (Nâng cao, `tl.calx`, `tl.warp`); nhãn hiển thị (8B-5).
+- Ngoài miền: âm lịch thật theo thiên văn; năm có độ dài thực ngắn hơn Σ đoạn cố định của bảng do `n` có phần lẻ hoặc quy tắc nhuận âm: quy đổi vẫn dừng và ô dồn ít nhất 1 đơn vị, khứ hồi ở năm đó không bảo đảm (trình kiểm tra của 8B sau báo); bậc theo sự kiện, «1» là dấu đếm, tốc độ theo khúc, mượn lịch, bộ đếm, trạng thái chủ lịch, nhiều khu vực (Nâng cao, `tl.calx`, `tl.warp`); nhãn hiển thị (8B-5).
 
 ## Tiến độ
 
@@ -114,7 +115,7 @@ Migration `m05_cal/0002` chạy trên kho có hoặc không có hàng `m05_cal`;
 
 ## Nghiệm thu
 
-- [ ] Mười bảy ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [ ] Mười tám ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
