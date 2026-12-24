@@ -37,7 +37,7 @@ Hồ sơ Nhân vật có sẵn trường «Giới tính» với ba lựa chọn 
 4. **Không đụng trường tác giả đã tạo.** Phạm vi đã có trường mã `gender` do tác giả tạo thì giữ nguyên trường đó, không thêm lựa chọn, đọc ra chưa biết.
 5. **Gói và sao chép giữ mã.** Nhập gói, sao chép hồ sơ sang phạm vi khác khớp lựa chọn theo mã trước, theo tên sau. Gói cũ không có mã thì khớp theo tên như hiện nay. Bước so sau khi nhập (`equivalent` ở `package/load/fields.rs`) nay so theo tên, nên phải so theo mã khi hai bên cùng có mã; không sửa thì nhập vào Truyện đã đổi tên «Nữ» hỏng cả lượt. Khi **sao chép trong cùng kho**, lựa chọn không mã chỉ khớp tên với lựa chọn không mã; khi **nhập gói** thì khớp tên với mọi lựa chọn.
 6. **Lựa chọn có mã đi vào trường `gender` của tác giả** (nhập gói, sao chép): khớp theo tên, thiếu thì thêm lựa chọn **không** mang mã, nên đọc ra chưa biết. Phục hồi vào kho mới giữ nguyên văn.
-7. **Hồ sơ có hai giá trị `gender`** mang mã khác nhau: chưa biết, không chọn thay.
+7. **Hồ sơ có hai giá trị `gender`** mang mã khác nhau thì đọc ra chưa biết. [Quyết định vòng 1](https://github.com/nguyenvanhoang0/Lilikan/pull/728#issuecomment-8024107957) yêu cầu giữ cả hai giá trị khi một lựa chọn có mã và một lựa chọn tự thêm. Chỉ trả về giới tính khi mọi giá trị đều mang cùng một mã có sẵn.
 
 ## Bảng ca
 
@@ -48,13 +48,13 @@ Hồ sơ Nhân vật có sẵn trường «Giới tính» với ba lựa chọn 
 | 3 | Chọn lựa chọn tự thêm «Rồng cái» | giá trị lưu đúng, đọc ra chưa biết |
 | 4 | Truyện có trường chữ mã `gender` từ trước | trường cũ nguyên, đọc ra chưa biết |
 | 5 | Sao lưu rồi phục hồi vào kho mới, lựa chọn đã đổi tên | vẫn `female` |
-| 6 | Sao chép hồ sơ sang Truyện có «Nữ» tên khác | trỏ đúng lựa chọn mã `female` của Truyện đích |
-| 7 | Nhập gói tạo trước phiếu này | như hiện nay, trừ gói có trường `gender` khác kiểu: `conflict.state` theo quy tắc chung của P-M34 |
+| 6 | Sao chép sang Truyện đã đổi tên «Nữ» hoặc chưa có trường. Với đích mới, thử «Nữ» tự thêm đứng trước và sau mặc định, lần lượt chọn từng hàng | Đích đã đổi tên khớp đúng mã `female`. Đích mới có hai ID riêng, giữ đúng ID đã chọn và kết quả đọc khi khởi tạo lại |
+| 7 | Nhập gói cũ thiếu mã lựa chọn, đích trống hoặc đã có «Nữ» | thêm nếu thiếu, dùng lại đúng ID theo tên nếu có, trừ gói có trường `gender` khác kiểu: `conflict.state` theo quy tắc chung của P-M34 |
 | 8 | Migration trên kho có lựa chọn tự đặt | hàng cũ nguyên, mã trống |
 | 9 | **Nhập gói** (không phải phục hồi) vào Truyện đã đổi tên «Nữ» thành «Con gái»; nhập lại lần nữa | cả hai lượt đạt, trỏ lựa chọn `female`, không thêm lựa chọn |
 | 10 | Truyện đích có trường `gender` tự tạo, kiểu `option`; nhập hồ sơ `female` | trường giữ nguyên, thêm lựa chọn không mã, đọc ra chưa biết |
 | 11 | Trường có sẵn đã đổi sang kiểu chữ, gọi lại `initialize_scope` | trường giữ nguyên, không lỗi |
-| 12 | Hồ sơ có hai giá trị `male`, `female` | chưa biết |
+| 12 | Hồ sơ chọn `male` và `female`, hoặc `female` và «Rồng cái» tự thêm | giữ cả hai giá trị, đọc ra chưa biết. Hai giá trị cùng mã `female` đọc ra `Female` |
 | 13 | Sao chép trong cùng kho: nguồn có «Con gái» tự thêm, đích đổi «Nữ» thành «Con gái» | không khớp vào `female`; đọc ra chưa biết |
 
 ## Phạm vi sửa
@@ -91,9 +91,9 @@ MHT-02, MHT-05, MHT-13. Ngoài miền: giới tính đổi theo mốc; bản app
 
 ## Bàn giao
 
-- **Đã đọc 12/12 mục bước + 11/11 mục phiếu**, Rust 1/1. Đọc thêm Hợp đồng P-B91 để xác định trường thiếu, SO_HUU và các dòng danh mục để đối chiếu làn và mã, bình luận #697 để kiểm quyết định, mẫu PR để bàn giao. Xem thêm catalog.rs, definition.rs, lifecycle.rs để dùng lại bộ đọc danh mục, kiểm đổi kiểu và chuyển hướng, copy/fields.rs và package/load/fields.rs để xác định trường đích, các đoạn tạo kho và hồ sơ trong bộ thử M2 để chạy đúng đường thật.
-- **Đã xong** 13 ca. Migration 0003 giữ lựa chọn cũ không mã. Khởi tạo bù mặc định, đọc theo mã qua chuyển hướng gộp. Gói v1 và sao chép giữ mã, tôn trọng trường tự tạo.
-- **Kiểm** 11 ca đỏ trên mã cũ, 4 và 7 là hồi quy xanh. Sau khi có mặc định, tái hiện riêng lỗi phục hồi, nhập và sao chép trước khi sửa các đường này. Đủ lệnh Rust, Python và pnpm đạt cục bộ (2.107 ca Rust đạt, 4 bỏ qua). Dùng môi trường có sẵn vì setup thiếu sudo. Tự kiểm đã đọc các quyết định trên phiếu và PR, sửa tại nơi lưu, khớp và so mã, chưa thấy thiếu hành vi đã chốt trong phạm vi.
-- **Còn mở** xem CI trên PR #728. P-B91 nối khởi tạo khi mở kho, tạo Truyện và nhập gói. Chưa đưa vào wiki.v1, giao diện hay xưng hô.
-- **Tiêu hao** hạn mức 5 giờ không hiển thị trước → sau, 1 phiên, không có số đo chính xác ngữ cảnh đỉnh.
-- **Câu hỏi cho chủ dự án** Nếu cùng hồ sơ vừa có mã mặc định vừa có lựa chọn tự thêm, có giữ cách đọc là chưa biết như hiện tại không?
+- **Đã đọc 12/12 mục bước + 11/11 mục phiếu**, Rust 1/1, sửa góp ý 6/6 (5 mục đã đọc ở bước đầu). Đọc thêm Hợp đồng P-B91 để xác định trường thiếu, SO_HUU và các dòng danh mục để đối chiếu làn và mã, bình luận #697 để kiểm quyết định, mẫu PR để bàn giao. Xem thêm catalog.rs, definition.rs, lifecycle.rs để dùng lại bộ đọc danh mục, kiểm đổi kiểu và chuyển hướng, copy/fields.rs và package/load/fields.rs để xác định trường đích, các đoạn tạo kho và hồ sơ trong bộ thử M2 để chạy đúng đường thật.
+- **Đã xong** 13 ca và các ca kề bên. Migration 0003 giữ lựa chọn cũ không mã. Gói v1 giữ mã và gói cũ khớp theo tên. Khi sao chép sang Truyện thiếu trường mặc định, mỗi lựa chọn nhận ID riêng dù trùng tên. Khởi tạo lại giữ liên kết. Hồ sơ có mã lẫn lựa chọn tự thêm giữ cả hai giá trị, đọc ra chưa biết.
+- **Kiểm** `cargo test -p lilikan-core --lib gender_` trên 12457c0f kèm ca mới đỏ 2/19. B1 trả None khi «Nữ» tự thêm đứng trước, ca chọn hàng tự thêm thiếu hàng có mã. Sau sửa đạt 19/19, gồm hai thứ tự, ID trước và sau khởi tạo lại. Toàn bộ lệnh Rust, Python và pnpm đạt cục bộ (2.113 ca Rust đạt, 4 bỏ qua). Tự kiểm đã đọc báo cáo và mọi quyết định trên PR và phiếu, tái hiện qua sao chép thật, sửa tại bước ánh xạ ID. Chưa thấy hành vi đã chốt nào còn thiếu trong phạm vi.
+- **Còn mở** CI và duyệt lại trên PR #728. P-B91 nối khởi tạo vào Truyện thật. Giao diện, wiki.v1 và xưng hô thuộc phiếu sau.
+- **Tiêu hao** hạn mức 5 giờ không hiển thị trước → sau, 2 phiên, không có số đo ngữ cảnh đỉnh.
+- **Câu hỏi cho chủ dự án** Không còn.
