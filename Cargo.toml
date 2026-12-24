@@ -53,5 +53,5 @@ todo = "deny"
 dbg_macro = "deny"
 print_stdout = "deny"
 
-[profile.dev.package.libsqlite3-sys]
+[profile.dev.package."*"]
 opt-level = 2
