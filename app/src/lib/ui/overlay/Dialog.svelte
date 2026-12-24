@@ -7,7 +7,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { t } from "../../i18n/translate";
-  import { isComposing, tabbables } from "./keyboard";
+  import { ModalFocus, trapFocus } from "./modal";
 
   // Cỡ theo A11 §1: hộp xác nhận 420 px, cửa sổ vừa 480 px, xem trước tác động 640 px. Xem trước chỗ dùng
   // 560 px theo A20 (`.dlg2.wide`, phiếu P-B67). Cửa sổ hai khung 760 px theo A20 (`.dlg2.xl`, phiếu P-B81):
@@ -36,22 +36,10 @@
 
   const id = $props.id();
   let dialog = $state<HTMLDialogElement>();
-  // Phần tử có focus trước khi mở; trả focus về đây khi đóng.
-  let opener: HTMLElement | undefined;
+  const focus = new ModalFocus();
 
   $effect(() => {
-    const node = dialog;
-    if (!node) return;
-    if (open && !node.open) {
-      const focused = node.ownerDocument.activeElement;
-      opener = focused instanceof HTMLElement ? focused : undefined;
-      node.showModal();
-      const first = tabbables(node)[0];
-      if (first) first.focus();
-      else node.focus();
-    } else if (!open && node.open) {
-      node.close();
-    }
+    if (dialog) focus.sync(dialog, open);
   });
 
   function cancel(): void {
@@ -64,8 +52,7 @@
     // Sự kiện đến sau khi hộp đã đóng; hộp vừa mở lại thì `close` này thuộc lần trước.
     if (dialog?.open) return;
     open = false;
-    if (opener?.isConnected) opener.focus();
-    opener = undefined;
+    focus.restore();
   }
 
   function onCancel(event: Event): void {
@@ -74,30 +61,7 @@
   }
 
   function onKeydown(event: KeyboardEvent): void {
-    if (isComposing(event)) {
-      // Esc lúc đang gõ tổ hợp chỉ hủy tổ hợp: chặn yêu cầu đóng mặc định của `<dialog>` (hồi quy B07-2).
-      if (event.key === "Escape") event.preventDefault();
-      return;
-    }
-    if (event.key !== "Tab" || !dialog) return;
-    const items = tabbables(dialog);
-    const first = items[0];
-    const last = items[items.length - 1];
-    if (!first || !last) {
-      event.preventDefault();
-      return;
-    }
-    const current = dialog.ownerDocument.activeElement;
-    if (event.shiftKey && (current === first || !dialog.contains(current))) {
-      event.preventDefault();
-      last.focus();
-    } else if (
-      !event.shiftKey &&
-      (current === last || !dialog.contains(current))
-    ) {
-      event.preventDefault();
-      first.focus();
-    }
+    if (dialog) trapFocus(event, dialog);
   }
 </script>
 

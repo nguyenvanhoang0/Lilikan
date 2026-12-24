@@ -5,6 +5,17 @@
 // Khi chạy dev, `?sample=empty` dựng kho rỗng và `?sample=error&code=<mã loi.toml>` làm mọi lệnh đọc Thư viện
 // trả lỗi (mã ngoài danh mục giữ lỗi mẫu `db.busy`), để kiểm và chụp các trạng thái rỗng, lỗi (P-B03).
 // `?vault=read-only` mở kho chỉ đọc: `vault_status.read_only` đúng và Doc mở không quyền sửa (P-B57).
+import type { CoverChange } from "../types/gen/CoverChange";
+import type { LibImageImportRes } from "../types/gen/LibImageImportRes";
+import type { LibraryImage } from "../types/gen/LibraryImage";
+import {
+  drawImage,
+  imageSampleOptions,
+  importedImage,
+  listImages,
+  seedImages,
+  type ImageSampleOptions,
+} from "./sample-images";
 import type { BackupSample } from "./backup-commands";
 import {
   backupSampleOptions,
@@ -74,6 +85,8 @@ interface SampleDoc {
 interface SampleState {
   stories: SampleStory[];
   chapters: SampleChapter[];
+  // Trống ở bản mẫu đã lưu trước P-B58.
+  images?: LibraryImage[];
   docs: Record<string, SampleDoc>;
   // Điểm Viết tiếp theo Doc (khóa `context_id/doc_id`) và điểm của không gian `main`.
   doc_points: Record<string, ResumePoint>;
@@ -87,6 +100,7 @@ interface SampleState {
 export interface SampleOptions {
   readonly empty: boolean;
   readonly backup?: BackupSampleOptions;
+  readonly images?: ImageSampleOptions;
   readonly failLibraryWith: ErrorCode | null;
   readonly exportConflict?: boolean;
   readonly readOnly?: boolean;
@@ -256,6 +270,7 @@ export function sampleOptionsFor(search: string): SampleOptions {
   return {
     empty: params.get("sample") === "empty",
     backup: backupSampleOptions(params),
+    images: imageSampleOptions(params),
     exportConflict: params.get("export-conflict") === "1",
     readOnly: params.get("vault") === "read-only",
     failLibraryWith:
@@ -427,6 +442,20 @@ export function sampleCommands(
     stored === null
       ? seedState(options.empty)
       : (JSON.parse(stored) as SampleState);
+
+  const images = (state.images ??= seedImages(options.images?.count ?? 0));
+
+  // Bìa phải là ảnh có trong kho, như ràng buộc ở lõi.
+  function changeCover(
+    target: { cover_asset_id: string | null },
+    cover: CoverChange | undefined,
+  ): void {
+    if (cover === undefined) return;
+    const assetId = cover === "clear" ? null : cover.set.asset_id;
+    if (assetId !== null && !images.some((item) => item.asset_id === assetId))
+      failField("cover");
+    target.cover_asset_id = assetId;
+  }
 
   function persist(): void {
     storage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -803,6 +832,7 @@ export function sampleCommands(
       attempt(() => {
         const { story } = findStory(req.story_id);
         if (req.title !== undefined) story.title = checkedTitle(req.title);
+        changeCover(story, req.cover);
         persist();
         return story;
       }),
@@ -813,9 +843,25 @@ export function sampleCommands(
         );
         if (!volume) fail("notfound.object");
         if (req.title !== undefined) volume.title = checkedTitle(req.title);
+        changeCover(volume, req.cover);
         persist();
         return volume;
       }),
+    libImageImport: (req) =>
+      once<LibImageImportRes>(req.op_id, () => {
+        if (options.images?.cancelPicker === true)
+          return { status: "cancelled" };
+        const image = importedImage(images, req.op_id, req.display_name);
+        images.unshift(image);
+        return { status: "imported", image, reused: false };
+      }),
+    libImageList: (req) => attempt(() => listImages(images, req)),
+    libImageRead: (req) => {
+      const image = images.find((item) => item.asset_id === req.asset_id);
+      return image === undefined
+        ? rejectWith(appError("io.unreadable"))
+        : drawImage(image);
+    },
     libChapterUpdate: (req) =>
       attempt(() => {
         const chapter = state.chapters.find(

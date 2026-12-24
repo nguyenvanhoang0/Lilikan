@@ -1,9 +1,11 @@
 <!-- P03 · Chi tiết Quyển (phiếu P-B03, 16 §3): tên Quyển, Truyện cha và danh sách Chương của Quyển.
      Đổi tên Quyển và Chương tại chỗ (P-B57). Bản thảo đặt trong Quyển sau danh sách Chương (P-B59).
+     Bìa Quyển đầu trang xem và đổi được như bìa Truyện (P-B58).
      Quyển không có trong Truyện thì adapter trả `notfound.object`, hiện bằng trạng thái lỗi. -->
 <script lang="ts">
   import { t } from "../../i18n/translate";
   import type { Chapter } from "../../types/gen/Chapter";
+  import type { CoverChange } from "../../types/gen/CoverChange";
   import type { DocId } from "../../types/gen/DocId";
   import type { DocTarget } from "../../types/gen/DocTarget";
   import type { OpId } from "../../types/gen/OpId";
@@ -18,6 +20,7 @@
   } from "./library-adapter";
   import DraftSection from "./DraftSection.svelte";
   import NewDraftButton from "./NewDraftButton.svelte";
+  import CoverField from "./CoverField.svelte";
   import LoadError from "./LoadError.svelte";
   import ChapterList from "./ChapterList.svelte";
   import { chapterCountText } from "./counts";
@@ -49,6 +52,7 @@
   interface Loaded {
     story: StoryDetails;
     title: string;
+    cover: string | null;
     chapters: Chapter[];
     home: DraftHome;
   }
@@ -65,7 +69,13 @@
     ]);
     const volume = story.volumes.find((item) => item.volume_id === volume_id);
     const home = { context_id: story.context_id, volume_id };
-    return { story, title: volume?.title ?? "", chapters, home };
+    return {
+      story,
+      title: volume?.title ?? "",
+      cover: volume?.cover_asset_id ?? null,
+      chapters,
+      home,
+    };
   }
 
   $effect(() => {
@@ -95,6 +105,16 @@
       title,
     );
     shown.title = renamed.title;
+  }
+
+  async function changeCover(shown: Loaded, opId: OpId, cover: CoverChange) {
+    const changed = await library.changeVolumeCover(
+      opId,
+      shown.story.story.story_id,
+      volumeId,
+      cover,
+    );
+    shown.cover = changed.cover_asset_id;
   }
 
   async function renameChapter(opId: OpId, chapter: Chapter, title: string) {
@@ -130,20 +150,31 @@
       })}
     </a>
     <header>
-      <EditableTitle
-        size="page"
-        value={loaded.title}
-        untitled={t("library.story.volume_untitled")}
+      <CoverField
+        {library}
+        storyId={loaded.story.story.story_id}
+        assetId={loaded.cover}
+        onchange={(opId: OpId, cover: CoverChange) =>
+          changeCover(shown, opId, cover)}
         {readOnly}
-        onsave={(opId: OpId, title: string) => renameVolume(shown, opId, title)}
       />
-      <p class="muted">{chapterCountText(loaded.chapters.length)}</p>
-      <NewDraftButton
-        label={t("library.draft.new_here")}
-        busy={creatingDraft}
-        locked={readOnly}
-        onclick={() => newDraft(shown.home)}
-      />
+      <div class="facts">
+        <EditableTitle
+          size="page"
+          value={loaded.title}
+          untitled={t("library.story.volume_untitled")}
+          {readOnly}
+          onsave={(opId: OpId, title: string) =>
+            renameVolume(shown, opId, title)}
+        />
+        <p class="muted">{chapterCountText(loaded.chapters.length)}</p>
+        <NewDraftButton
+          label={t("library.draft.new_here")}
+          busy={creatingDraft}
+          locked={readOnly}
+          onclick={() => newDraft(shown.home)}
+        />
+      </div>
     </header>
     <section aria-labelledby="volume-chapters">
       <h2 id="volume-chapters">{t("library.volume.chapters")}</h2>
@@ -169,11 +200,21 @@
     color: var(--color-text);
   }
 
+  /* Bìa trái, thông tin phải (canvas `.sh-hero`), xuống dòng khi hẹp. */
   header {
     display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-5);
+  }
+
+  .facts {
+    display: flex;
+    flex: 1 1 calc(var(--space-8) * 4);
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-3);
+    min-inline-size: 0;
   }
 
   h1 {
