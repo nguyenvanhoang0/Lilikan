@@ -96,10 +96,20 @@
       available,
       width(more),
     );
-    // Đang mở ⋯ mà chỗ chứa rộng ra thì giữ nút lại, để Esc còn nơi trả focus.
-    if (next >= items.length && more.contains(more.ownerDocument.activeElement))
-      return;
+    const fits = next >= items.length;
+    // Đang mở ⋯ thì giữ nút tới khi menu đóng; `onfocusout` gọi lại hàm này lúc đó.
+    if (fits && more.querySelector('[aria-expanded="true"]')) return;
+    const first = shown;
+    const focused = more.contains(more.ownerDocument.activeElement);
     shown = next;
+    // Nút ⋯ đang giữ focus mà không cần nữa: chuyển sang mục đầu tiên vừa trở lại.
+    if (fits && focused)
+      void tick().then(() => {
+        const buttons = bar?.querySelectorAll<HTMLElement>(
+          "[data-status-item] button",
+        );
+        buttons?.[Math.min(first, next - 1)]?.focus();
+      });
   }
 
   $effect(() => {

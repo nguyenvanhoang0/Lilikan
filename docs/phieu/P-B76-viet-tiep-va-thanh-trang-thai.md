@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện, Soạn thảo
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): điểm Viết tiếp dời theo lần lưu. Sửa 23/12 (TL) theo mô phỏng #649, chủ dự án đồng ý 14:01: dựng theo thiết kế, phần lõi tách sang P-A61; mười hai mục của thanh; câu từng dải; Hoàn tác trả điểm cũ. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: thêm hai ca dự phòng lõi có trả, lỗi sao lưu luôn hiện, mục của vùng viết. Sửa 24/12 (TL) theo mô phỏng #738, chủ dự án đồng ý 14:18: bảng ghép kết quả của lõi với ca của dải, ca Chương đã vào Lưu trữ, câu và chỗ đứng của lỗi sao lưu, số dòng HTML.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #738 đã duyệt 24/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #738 đã duyệt 24/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
@@ -100,9 +100,9 @@
 
 ## Bàn giao
 
-- **Trạng thái:** mã đã đủ, đang chạy bộ kiểm, PR #777. Đã đọc 8/8. Đọc thêm: báo cáo mô phỏng #738; A24 `S_w` và lớp `.vt-*`, A0 `.sb`, `.si` (kích thước); props của `DocEditor`, `MenuButton`, `Floating`; `ToolRailSample.svelte`, `progress/sample.ts` (khuôn). Bản sao thiết kế: canvas `1798042426-8033`.
+- **Trạng thái:** chờ duyệt vòng 1, PR #777. Đã đọc 8/8. Đọc thêm: báo cáo mô phỏng #738; A24 `S_w` và lớp `.vt-*`, A0 `.sb`, `.si` (kích thước); props của `DocEditor`, `MenuButton`, `Floating`; `ToolRailSample.svelte`, `progress/sample.ts` (khuôn). Bản sao thiết kế: canvas `1798042426-8033`.
 - **Đã làm:** `#/p/resume` (thẻ, Mục lục, nơi mở tới có vùng viết thật và sáu dải) và `#/p/status-bar`. Quy tắc nằm ở hàm thuần, không đọc bộ mẫu: `resumeNotice`, `noticeMessage`, `movePoint` (`resume.ts`); `visibleItems`, `itemText`, `fitCount` (`status.ts`). Tham số xem ở đầu `ResumeSample.svelte` và `StatusBarSample.svelte`.
-- **Kiểm:** `resume.test.js` 7 ca, `resume.spec.js` 23 ca. Màn mới nên trên mã cũ mọi ca đều đỏ vì chưa có màn. Ca đo ở 480 px đã bắt được một lỗi thật khi làm (trạng thái lưu bị ép, đè lên mục kế). Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
+- **Kiểm:** `resume.test.js` 7 ca, `resume.spec.js` 23 ca. Màn mới nên trên mã cũ mọi ca đều đỏ vì chưa có màn. Ca đo đã bắt được hai lỗi thật khi làm: ở 480 px trạng thái lưu bị ép, đè lên mục kế; nới chỗ chứa khi ⋯ còn focus thì các mục không trở lại (CI Windows đỏ ở `083bc31`, đã sửa). Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
 - **Cho phiếu nối lệnh:** thay `sample.ts`; dải nhận `EdResumeGetRes` qua `resumeNotice`. Nhãn của bản đã mất tra từ `lost_version_id`.
 - **Câu mới cần TL xem:** «Mở từ Mục lục luôn mở bản chính…» và «Điểm Viết tiếp trở lại như trước.» lấy từ A24; «Mục trên thanh trạng thái», «Mục chưa đủ chỗ» (tên hai nút menu) và các chú giải `resume.status.tip.*` là mới.
 - **Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.

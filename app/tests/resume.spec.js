@@ -365,11 +365,11 @@ for (const [size, height] of [
   test(`the ${size} bar is ${height} px and folds from the end`, async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.setViewportSize({ width: 2200, height: 900 });
     await status(page, `?size=${size}&items=all`);
     const more = button(page, "Mục chưa đủ chỗ");
     const counts = [];
-    for (const width of [1400, 1000, 800, 640, 480]) {
+    for (const width of [1900, 1000, 800, 640, 480]) {
       await narrow(page, width);
       await expect.poll(() => barProblems(page)).toEqual([]);
       const box = await bar(page).boundingBox();
@@ -382,6 +382,8 @@ for (const [size, height] of [
       await expect(more).toHaveCount(visible.length < all.length ? 1 : 0);
       counts.push(visible.length);
     }
+    // Rộng nhất thì đủ cả mười hai mục, ở mọi phông.
+    expect(counts[0]).toBe(12);
     expect(counts.at(-1)).toBeLessThan(counts[0]);
     expect(counts).toEqual([...counts].sort((a, b) => b - a));
     // Mục cuối là Lần sao lưu, vào ⋯ trước tiên và vẫn dùng được từ đó.
@@ -389,7 +391,7 @@ for (const [size, height] of [
     await page.getByRole("menuitem", { name: "Sao lưu hôm nay 11:44" }).click();
     await expect(toast(page)).toContainText("Mở Cài đặt › Dữ liệu");
     // Nới lại thì mục trở về đúng như trước.
-    await narrow(page, 1400);
+    await narrow(page, 1900);
     await expect.poll(async () => (await items(page)).length).toBe(counts[0]);
   });
 
@@ -413,7 +415,7 @@ test("both errors stay outside the overflow at 480 px", async ({ page }) => {
   await expect(button(page, BACKUP_ERROR)).toBeVisible();
 });
 
-test("widening the bar with the overflow menu open keeps a way back", async ({
+test("widening the bar with the overflow menu open keeps the focus", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -423,10 +425,11 @@ test("widening the bar with the overflow menu open keeps a way back", async ({
   await more.click();
   await expect(page.getByRole("menu")).toBeVisible();
   await narrow(page, 1400);
+  await expect(more).toHaveCount(1);
   await page.keyboard.press("Escape");
-  await expect(more).toBeFocused();
-  await page.keyboard.press("Tab");
+  // Mọi mục đã đủ chỗ nên nút ⋯ biến mất; focus sang mục đầu tiên vừa trở lại, không rơi về trang.
   await expect(more).toHaveCount(0);
+  await expect(page.locator("[data-status-item] button:focus")).toHaveCount(1);
 });
 
 test("no horizontal page scroll at 1100 px in any view", async ({ page }) => {
