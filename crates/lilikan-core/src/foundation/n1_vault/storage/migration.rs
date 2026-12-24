@@ -259,3 +259,17 @@ fn apply_migrations(
     }
     tx.commit().map_err(AppError::from)
 }
+
+#[cfg(test)]
+pub(super) fn template_inputs() -> Vec<(&'static Path, &'static str)> {
+    super::template::FILES
+        .into_iter()
+        .flat_map(|file| embedded_migrations(file).unwrap())
+        .map(|item| (item.path, item.sql))
+        .collect()
+}
+
+#[cfg(test)]
+pub(super) fn limited() -> bool {
+    WORKSPACE_MIGRATION_LIMIT.get().is_some()
+}

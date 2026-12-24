@@ -83,7 +83,7 @@ Ngoài miền: nhiều `cargo test` cùng lúc trên một máy cần nhanh (ch�
 ## Tiến độ
 
 - [x] Số đo tách riêng, kế hoạch (đo trước và sau trên cùng bố cục job, P-C22 #630)
-- [ ] Tối ưu phụ thuộc ở bản dựng thử
+- [x] Tối ưu phụ thuộc ở bản dựng thử
 - [ ] Khuôn kho, Bảng ca
 - [ ] Số đo sau sửa, Bàn giao
 
