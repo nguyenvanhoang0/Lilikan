@@ -136,12 +136,22 @@ impl Case<'_, '_> {
             .unwrap()
     }
     fn archive(&self, id: Uuid, on: bool) {
+        let op = Uuid::new_v4();
+        if on {
+            self.tx
+                .execute(
+                    "INSERT INTO archive_ops (op_id,op_kind,root_object_id,requested_utc_ms)
+                VALUES (?1,'archive',?2,1)",
+                    params![op.as_bytes(), id.as_bytes()],
+                )
+                .unwrap();
+        }
         self.tx
             .execute(
                 "UPDATE objects SET lifecycle=?1, archive_op_id=?2 WHERE object_id=?3",
                 params![
                     if on { "archived" } else { "active" },
-                    on.then(|| Uuid::new_v4().into_bytes()),
+                    on.then_some(op.into_bytes()),
                     id.as_bytes()
                 ],
             )
@@ -155,11 +165,44 @@ impl Case<'_, '_> {
             .query_row("SELECT count(*)+1 FROM rel_relations", [], |r| r.get(0))
             .unwrap();
         create_object(self.tx, id, "rel_relation", Some(self.f.scope), time).unwrap();
-        assert_eq!(self.tx.execute("INSERT INTO rel_relations(context_id,relation_id,type_id,source_id,source_kind,target_id,target_kind,created_utc_ms)
- SELECT ?1,?2,type_id,?3,'wiki_profile',?4,'wiki_profile',?5 FROM rel_types WHERE builtin_code=?6",params![self.f.context.as_bytes(),id.as_bytes(),self.id(a).as_bytes(),self.id(b).as_bytes(),time,code]).unwrap(),1);
+        let count = self
+            .tx
+            .execute(
+                "INSERT INTO rel_relations(context_id,relation_id,type_id,source_id,source_kind,
+             target_id,target_kind,created_utc_ms)
+             SELECT ?1,?2,type_id,?3,'wiki_profile',?4,'wiki_profile',?5
+             FROM rel_types WHERE builtin_code=?6",
+                params![
+                    self.f.context.as_bytes(),
+                    id.as_bytes(),
+                    self.id(a).as_bytes(),
+                    self.id(b).as_bytes(),
+                    time,
+                    code
+                ],
+            )
+            .unwrap();
+        assert_eq!(count, 1);
         if start != 0 {
-            self.tx.execute("INSERT INTO rel_spans(span_id,context_id,relation_id,start_mode,start_chapter_id,end_mode,end_chapter_id) VALUES(?,?,?,?,?,?,?)",params![Uuid::new_v4().as_bytes(),self.f.context.as_bytes(),id.as_bytes(),if start<0{"unknown"}else{"chapter"},self.at(start.max(0) as usize).map(|c|c.0.into_bytes()),if end==0{"ongoing"}else{"chapter"},self.at(end).map(|c|c.0.into_bytes())]).unwrap();
+            self.span(id, start, end);
         }
+    }
+    fn span(&self, id: Uuid, start: i32, end: usize) {
+        self.tx
+            .execute(
+                "INSERT INTO rel_spans(span_id,context_id,relation_id,start_mode,start_chapter_id,
+             end_mode,end_chapter_id) VALUES(?,?,?,?,?,?,?)",
+                params![
+                    Uuid::new_v4().as_bytes(),
+                    self.f.context.as_bytes(),
+                    id.as_bytes(),
+                    if start < 0 { "unknown" } else { "chapter" },
+                    self.at(start.max(0) as usize).map(|c| c.0.into_bytes()),
+                    if end == 0 { "ongoing" } else { "chapter" },
+                    self.at(end).map(|c| c.0.into_bytes())
+                ],
+            )
+            .unwrap();
     }
     fn story(&self) {
         self.link("inside", 2, 3, 0, 0);
@@ -362,5 +405,40 @@ fn disabled() {
             place_tree(c.tx, &c.w, c.f.context, None).unwrap_err().code,
             "contract.provider_off"
         )
+    })
+}
+
+// Nghiệm thu P-M53: 11, nhiều khoảng của cùng một quan hệ.
+#[test]
+fn latest_span() {
+    run(3, |c| {
+        c.link("inside", 2, 3, 1, 3);
+        let id =
+            c.tx.query_row("SELECT relation_id FROM rel_relations", [], |r| {
+                r.get(0).map(Uuid::from_bytes)
+            })
+            .unwrap();
+        c.span(id, 9, 0);
+        c.link("inside", 2, 4, 4, 8);
+        let n = c.node(0);
+        assert_eq!(n.relation_id, Some(id));
+        assert_eq!(n.other_parents.len(), 1);
+        assert_eq!(c.path(2, 7), [c.id(4)]);
+    })
+}
+
+// Nghiệm thu P-M53: 6, 14, ưu tiên cạnh chắc và cắt đúng cạnh không chắc.
+#[test]
+fn mixed_cycle() {
+    run(3, |c| {
+        c.link("inside", 2, 4, -1, 0);
+        c.link("inside", 2, 3, 1, 0);
+        c.link("inside", 3, 2, -1, 0);
+        c.link("stay", 0, 2, -1, 0);
+        c.link("stay", 0, 4, -1, 0);
+        assert_eq!(c.path(0, 2), [c.id(2), c.id(3)]);
+        let n = c.node(2);
+        assert!(n.certain);
+        assert_eq!(n.other_parents[0].profile_id, c.id(4));
     })
 }
