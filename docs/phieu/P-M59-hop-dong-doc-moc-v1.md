@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** tìm trạng thái theo mốc TK-07 ([P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md)), màn Wiki × Timeline (9-7).
 - **Bản sửa của** Không có. Hàng 9-8 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. TL đã viết hợp đồng, schema, bản giả và truy vấn tham chiếu cùng phiếu này. Sửa 24/12 (TL) theo mô phỏng #716, chủ dự án đồng ý 08:26: đầu cuối là Chương thì tới hết Chương, hồ sơ đã gộp bỏ qua, chỗ đặt ca trên kho mẫu, Mục tiêu nêu đủ kết quả.
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #716 đã duyệt 24/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #716 đã duyệt 24/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** [P-M58](P-M58-lich-su-thay-doi-du-kien.md) ([P-M47](P-M47-trang-thai-theo-moc.md) đã gộp); **Mở khóa** 9-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -83,7 +83,7 @@ Nối vào trang Tìm kiếm; thời gian thế giới, nhiều dòng; quan hệ
 - **Đổi trong M7** — `Phase` nay là kiểu của hợp đồng, M7 xuất lại dưới tên cũ. `Fact::load` nhận hồ sơ trống để đọc cả thuộc tính. `ID_BATCH_SIZE` của `contracts` mở cho cả crate.
 - **Bộ thử** — 13 ca mới của bên cung cấp đỏ trên khung rỗng rồi xanh, 2 ca bản giả. `agrees_with_state_at_on_every_unit` so 360 lượt tìm trên dữ liệu ngẫu nhiên cố định với `state_at` tại từng đơn vị. Kho mẫu có nội dung giữ chỗ `{}` mà Timeline thật không đọc, nên `tests/facts_contract.rs` thay bằng nội dung do Editor lưu.
 - **Đo** (debug, Linux, Timeline và Wiki giả) — 5.000 bản ghi, 3.000 đơn vị kể: 500 hồ sơ khoảng 55 ms, dồn vào một hồ sơ khoảng 390–520 ms. Chưa đo với Timeline và Wiki thật ở cỡ này.
-- **Kiểm** — fmt, clippy, bộ kiểm SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt; `cargo test` đầy đủ đang chạy.
+- **Kiểm** — fmt, clippy, bộ kiểm SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt. `cargo test`: Tauri và bộ thử tích hợp đạt hết; lõi 2.008 đạt, 3 ca `n5_search::rebuild_faults` về tệp chỉ đọc đỏ vì máy chạy bằng root, chạy lại bằng người dùng thường thì đạt.
 - **Còn mở** — Không có. Phiếu kế: 9-7.
 - **Tiêu hao** — 1 phiên; không đo được % hạn mức.
 - **Câu hỏi cho TL** — Không có.
