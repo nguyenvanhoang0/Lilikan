@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện (lối Tiến độ)
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): Hoàn tác là hoãn ghi vài giây. Sửa 23/12 (TL) theo mô phỏng #648, chủ dự án đồng ý 14:01: thứ tự và số lần gọi `onclose`, phạm vi của Đã đăng, Bổ sung bản, dữ liệu mẫu; nhận việc xác nhận Sẵn sàng đăng. Sửa 23/12 (Quyết định TL 19:47 và 22:18 ở #676): bộ lọc Nhãn chỉ ở Theo Chương; mốc Sẵn sàng đăng theo lõi; thêm «Thu hồi nhãn không đích».
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #648 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232 (tự động II)
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #648 đã duyệt 23/12 · **Trạng thái** xong · **Nhận** Hope23232 (tự động II)
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
@@ -86,7 +86,7 @@ Tác giả mở Tiến độ của «Mùa gió chướng», thấy Chương nào
 - [x] Ca đo hình học: 24 hàng một trang; hộp Ghi lần đăng rộng 560 px, không cuộn ở 900 px chiều cao, kể cả khi đang báo lỗi ngày; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
 - [x] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #676, duyệt vòng 2 Đạt, CI xanh, gộp `1fe2ca2` 24/12)
 - [ ] **Người kiểm:** xem hình trên Windows.
 
 ## Không làm
