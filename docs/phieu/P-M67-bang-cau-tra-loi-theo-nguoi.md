@@ -1,6 +1,6 @@
 # P-M67 · Bảng câu trả lời theo người: ai biết gì, ai nói dối
 
-- **Tạo lúc** 2026-12-24 22:00 (UTC+07:00)
+- **Tạo lúc** 2026-12-24 21:38 (UTC+07:00)
 - **Ảnh hưởng đến** `m06_prop`; màn Mệnh đề (8C-8), mục Ai biết gì của hồ sơ.
 - **Bản sửa của** Không có. Nửa đầu của hàng 8C-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Điểm kết thúc, «Nền» và kiểm tra mâu thuẫn tách sang phiếu sau (8C-3b).
 

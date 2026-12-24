@@ -1,6 +1,6 @@
 # P-M65 · Gộp hồ sơ chuyển cả người và đáp án trong Mệnh đề
 
-- **Tạo lúc** 2026-12-24 22:00 (UTC+07:00)
+- **Tạo lúc** 2026-12-24 21:38 (UTC+07:00)
 - **Ảnh hưởng đến** `m06_prop`; lệnh gộp hồ sơ khi nối (truyền thêm một điểm nối).
 - **Bản sửa của** Không có. Hàng 8C-5 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Khung điểm nối đã có từ [P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md), phiếu này thêm phần của M6.
 

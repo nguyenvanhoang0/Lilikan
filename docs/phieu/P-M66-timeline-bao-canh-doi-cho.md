@@ -1,6 +1,6 @@
 # P-M66 · Timeline báo mô-đun khi cảnh đổi chỗ, Lưu trữ hoặc khôi phục
 
-- **Tạo lúc** 2026-12-24 22:00 (UTC+07:00)
+- **Tạo lúc** 2026-12-24 21:38 (UTC+07:00)
 - **Ảnh hưởng đến** lượt mệnh đề ([P-M70](P-M70-luot-menh-de-mat-canh.md)), dữ kiện theo mốc ([P-M69](P-M69-doi-moc-anh-huong-du-kien.md)); phiếu nối lệnh Timeline.
 - **Bản sửa của** Không có. TL thấy thiếu khi rà [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md) 24/12: Chương đã có điểm báo ([P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md)), cảnh thì chưa; chủ dự án đồng ý 24/12 21:31.
 
