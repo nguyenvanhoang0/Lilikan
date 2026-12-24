@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [phien-code.md](../quy-trinh/phien-code.md) §1 (chế độ khung tạm); [duyet-pr.md](../quy-trinh/duyet-pr.md) §5; [Kế hoạch chia lại 11–14/12](Lilikan-Ke-hoach-chia-lai-11-12.md).
 - **Bản sửa của** Không có.
 
-Mỗi PR gộp theo chế độ khung tạm thêm một dòng. Tài khoản Claude duyệt theo lô khi còn hạn mức, đối chiếu với canvas hiện hành, rồi ghi kết quả vào cột cuối. Lỗi tìm ra thành phiếu sửa hình riêng. Từ 16/12, ô **Người kiểm** chỉ xem hình của phiếu khung tạm không chặn `xong`: dòng ở đây thay cho ô ([phien-code.md](../quy-trinh/phien-code.md) §1).
+**Sổ này đóng từ 24/12, không thêm dòng mới.** PR gộp theo chế độ khung tạm ghi một tệp riêng ở [no-hinh/](no-hinh/README.md); các dòng tới P-B90 vẫn theo dõi ở đây. Tài khoản Claude duyệt theo lô khi còn hạn mức, đối chiếu với canvas hiện hành, rồi ghi kết quả vào cột cuối. Lỗi tìm ra thành phiếu sửa hình riêng. Từ 16/12, ô **Người kiểm** chỉ xem hình của phiếu khung tạm không chặn `xong`: dòng ở đây thay cho ô ([phien-code.md](../quy-trinh/phien-code.md) §1).
 
 Lô duyệt đầu tiên là [P-T22](../phieu/P-T22-duyet-no-hinh-lo-1.md) (22/12), gồm mười bốn dòng dưới đây tới P-B51. Dòng thêm sau thuộc lô kế tiếp.
 

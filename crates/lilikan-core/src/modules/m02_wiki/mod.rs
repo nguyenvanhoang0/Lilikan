@@ -31,6 +31,7 @@ mod wiki_reader;
 #[cfg(test)]
 mod tests;
 
+pub use catalog::{Gender, profile_gender};
 pub use package::{LegacyWikiCodec, WikiPackageCodec};
 pub use restore::{WikiProfileRecord, load_wiki_profile};
 pub use shared_stamp::shared_wiki_stamp;
