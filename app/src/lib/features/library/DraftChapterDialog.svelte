@@ -31,8 +31,8 @@
     library: LibraryAdapter;
     draft: DraftRef;
     gate: DraftGate;
-    // `null` là đã Hủy.
-    onclosed: (promoted: DraftPromoted | null) => void;
+    // `null` là đã Hủy; `uncertain` là lệnh đã gửi mà không có kết quả, có thể đã tạo xong nên trang cần đọc lại.
+    onclosed: (promoted: DraftPromoted | null, uncertain: boolean) => void;
   }
 
   interface Snapshot {
@@ -58,6 +58,7 @@
   let latest: Snapshot | null = null;
   let turn: WriteTurn | null = null;
   let promoted: DraftPromoted | null = null;
+  let uncertain = false;
 
   const name = $derived(draftName(seen?.title ?? draft.title));
   const volumes = $derived(seen?.story.volumes ?? []);
@@ -101,10 +102,31 @@
         label: t("library.promote.after", { chapter: chapterName(item) }),
       })),
   ]);
-  const placeLabel = $derived(
-    placeOptions.find((item) => item.value === (afterId ?? ""))?.label ??
-      endLabel,
-  );
+  // Câu của A21 ở bước xem trước: nêu Quyển và Chương đứng ngay trước.
+  const placeLabel = $derived.by(() => {
+    const here = (seen?.chapters ?? []).filter(
+      (item) => item.volume_id === volumeId,
+    );
+    const volume =
+      volumeId === null
+        ? t("library.story.outside_volume")
+        : volumeShort(volumes, volumeId);
+    const chosen = here.find((item) => item.chapter_id === afterId);
+    if (chosen)
+      return t("library.promote.place_after", {
+        volume,
+        chapter: chapterName(chosen),
+      });
+    const last = here.at(-1);
+    if (volumeId === null || !last) return endLabel;
+    return t("library.promote.place_end", {
+      volume,
+      chapter:
+        last.chapter_no === null
+          ? chapterName(last)
+          : t("library.chapter.number", { number: last.chapter_no }),
+    });
+  });
 
   async function read(): Promise<Snapshot | null> {
     const place = await library.findDoc(draft.target);
@@ -175,12 +197,14 @@
         return "stale";
       }
       current.sent = true;
+      uncertain = true;
       const chapter_id = await library.draftToChapter(
         current.opId,
         draft.target,
         place,
       );
       written = true;
+      uncertain = false;
       promoted = {
         chapter_id,
         title: fresh?.title ?? shown.title,
@@ -207,7 +231,7 @@
 <DraftSteps
   title={t("library.promote.title", { draft: name })}
   {crumb}
-  firstStep={t("library.promote.step_place")}
+  firstStep={t("library.move.step_home")}
   primary={t("library.promote.submit")}
   {loading}
   {loadError}
@@ -216,7 +240,7 @@
   choice={`${volumeId} ${afterId}`}
   onrefresh={refresh}
   onsubmit={write}
-  onclosed={() => props.onclosed(promoted)}
+  onclosed={() => props.onclosed(promoted, uncertain)}
 >
   {#snippet first()}
     {#if gone}

@@ -31,8 +31,13 @@
     gate: DraftGate;
     // Gọi ngay khi lệnh ghi xong, kể cả khi hộp đã bị gỡ.
     onwritten: (moved: DraftMoved) => void;
-    // `moved` trống là đã Hủy; `storyCreated` là đã tạo Truyện trong hộp, Kệ cần đọc lại.
-    onclosed: (moved: DraftMoved | null, storyCreated: boolean) => void;
+    // `moved` trống là đã Hủy; `storyCreated` là đã tạo Truyện trong hộp, Kệ cần đọc lại; `uncertain` là lệnh đã
+    // gửi mà không có kết quả, bản thảo có thể đã dời nên danh sách cần đọc lại.
+    onclosed: (
+      moved: DraftMoved | null,
+      storyCreated: boolean,
+      uncertain: boolean,
+    ) => void;
   }
 
   const props: Props = $props();
@@ -54,6 +59,7 @@
   let turn: WriteTurn | null = null;
   let storyOp: OpId | null = null;
   let storyCreated = false;
+  let uncertain = false;
   let moved: DraftMoved | null = null;
 
   const name = $derived(draftName(title));
@@ -171,8 +177,10 @@
         return "stale";
       }
       current.sent = true;
+      uncertain = true;
       const target = await library.moveDraft(current.opId, draft.target, to);
       written = true;
+      uncertain = false;
       moved = {
         target,
         title: place?.title ?? title,
@@ -203,7 +211,7 @@
   choice={`${storyId} ${volumeId}`}
   onrefresh={refresh}
   onsubmit={write}
-  onclosed={() => props.onclosed(moved, storyCreated)}
+  onclosed={() => props.onclosed(moved, storyCreated, uncertain)}
 >
   {#snippet first()}
     {#if gone}

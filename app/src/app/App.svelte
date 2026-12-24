@@ -483,10 +483,11 @@
     { draft, thenChapter, onchanged }: DraftDialog & { kind: "move" },
     moved: DraftMoved | null,
     storyCreated: boolean,
+    uncertain: boolean,
   ) {
     draftDialog = null;
     if (moved === null) {
-      if (storyCreated) onchanged?.(false);
+      if (uncertain || storyCreated) onchanged?.(uncertain);
       focusEditor();
       return;
     }
@@ -518,9 +519,11 @@
   function draftPromoteClosed(
     { draft, oncreated }: DraftDialog & { kind: "chapter" },
     promoted: DraftPromoted | null,
+    uncertain: boolean,
   ) {
     draftDialog = null;
     if (promoted === null) {
+      if (uncertain) oncreated();
       focusEditor();
       return;
     }
@@ -1040,8 +1043,11 @@
     draft={request.draft}
     gate={moveGate(request.draft)}
     onwritten={draftWritten}
-    onclosed={(moved: DraftMoved | null, storyCreated: boolean) =>
-      draftMoveClosed(request, moved, storyCreated)}
+    onclosed={(
+      moved: DraftMoved | null,
+      storyCreated: boolean,
+      uncertain: boolean,
+    ) => draftMoveClosed(request, moved, storyCreated, uncertain)}
   />
 {:else if draftDialog?.kind === "chapter"}
   {@const request = draftDialog}
@@ -1049,8 +1055,8 @@
     {library}
     draft={request.draft}
     gate={chapterGate}
-    onclosed={(promoted: DraftPromoted | null) =>
-      draftPromoteClosed(request, promoted)}
+    onclosed={(promoted: DraftPromoted | null, uncertain: boolean) =>
+      draftPromoteClosed(request, promoted, uncertain)}
   />
 {:else if draftDialog?.kind === "ask"}
   {@const request = draftDialog}

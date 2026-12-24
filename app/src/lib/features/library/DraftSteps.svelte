@@ -288,6 +288,21 @@
     font-size: var(--font-size-secondary);
   }
 
+  /* Hai ô chọn của A21 cùng bề rộng; `Picker` tự giới hạn bề rộng nút của nó. */
+  .content :global(.field .picker) {
+    --picker-trigger-max-width: 100%;
+    display: flex;
+  }
+
+  .content :global(.field .trigger) {
+    flex: 1;
+  }
+
+  .content :global(.field .trigger .value) {
+    flex: 1;
+    text-align: start;
+  }
+
   /* Khối «trước → sau» của A21 `.diff`. */
   .content :global(.diff) {
     display: flex;

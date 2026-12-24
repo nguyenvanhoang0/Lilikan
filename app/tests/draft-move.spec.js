@@ -11,7 +11,9 @@ import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 //   B60-6 dữ liệu đổi giữa hai bước;
 //   B60-7 gửi lại cùng `op_id`;
 //   B60-8 chỉ dùng bàn phím; cửa sổ hẹp; kho chỉ đọc;
-//   B60-9 số Chương ở bước xem trước khớp số sau khi tạo.
+//   B60-9 số Chương ở bước xem trước khớp số sau khi tạo;
+//   B60-10 mất kết quả rồi Hủy thì danh sách vẫn đọc lại;
+//   B60-11 chữ và bề rộng ô chọn theo A21 mục 3.
 const workspace = JSON.parse(
   await readFile(
     new URL("../src/lib/samples/workspace.json", import.meta.url),
@@ -455,6 +457,75 @@ test("B60-7 another choice after a failure is a new request", async ({
   expect(second.volume_id).toBeNull();
 });
 
+test("B60-10 cancelling after a lost move re-reads the Library list", async ({
+  page,
+}) => {
+  await page.goto("/#/library");
+  await ipc(page).fail("libDraftMove", 1, "db.busy", { after: true });
+  await move(page).click();
+  await toPreview(page);
+  await inDialog(page, "Dời vào Quyển 1").click();
+  await expect(dialog(page)).toContainText(messages["loi.db.busy"]);
+  await inDialog(page, "Hủy").click();
+  await expect(rows(page)).toHaveCount(0);
+  await expect(page.locator("#library-title")).toBeFocused();
+});
+
+test("B60-10 cancelling after a move that failed keeps the row and focus", async ({
+  page,
+}) => {
+  await page.goto("/#/library");
+  await ipc(page).fail("libDraftMove", 1, "db.busy");
+  await move(page).click();
+  await toPreview(page);
+  await inDialog(page, "Dời vào Quyển 1").click();
+  await expect(dialog(page)).toContainText(messages["loi.db.busy"]);
+  await inDialog(page, "Hủy").click();
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(rows(page)).toHaveCount(1);
+  await expect(rows(page).getByRole("link")).toBeFocused();
+});
+
+test("B60-10 cancelling after a lost Create Chapter re-reads the Volume", async ({
+  page,
+}) => {
+  await reseed(
+    page,
+    VOLUME_URL,
+    "state.docs[arg.doc].context_id = arg.context; state.docs[arg.doc].draft = { volume_id: arg.volume };",
+    { doc: DRAFT.doc_id, context: STORY.context_id, volume: VOLUME.volume_id },
+  );
+  await ipc(page).fail("libDraftToChapter", 1, "db.busy", { after: true });
+  await page.getByRole("button", { name: "Tạo Chương từ bản thảo…" }).click();
+  await inDialog(page, "Tiếp").click();
+  await inDialog(page, "Tạo Chương").click();
+  await expect(dialog(page)).toContainText(messages["loi.db.busy"]);
+  await inDialog(page, "Hủy").click();
+  await expect(section(page).getByRole("listitem")).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: /Ghi chép về Bến Gió/ }),
+  ).toBeVisible();
+});
+
+test("B60-11 the Story box is as wide as the destination box", async ({
+  page,
+}) => {
+  await page.goto("/#/library");
+  await move(page).click();
+  await chooseStory(page);
+  for (const width of [1440, 480]) {
+    await page.setViewportSize({ width, height: 800 });
+    const story = await dialog(page)
+      .getByRole("button", { name: /^Truyện:/ })
+      .boundingBox();
+    const home = await dialog(page)
+      .getByRole("combobox", { name: /Nơi nhận/ })
+      .boundingBox();
+    expect(story.x).toBeCloseTo(home.x, 0);
+    expect(story.width).toBeCloseTo(home.width, 0);
+  }
+});
+
 test("B60-8 both flows work with the keyboard alone", async ({ page }) => {
   await page.goto("/#/library");
   await move(page).focus();
@@ -546,16 +617,19 @@ const LAYOUT = `
     draft: { volume_id: arg.home }, updated_utc_ms: Date.now(),
     blank_history: false,
   };`;
+// `shown`: dòng «Vị trí» ở bước xem trước, theo câu của A21.
 const PLACES = [
   {
     name: "end of a middle Volume",
     volume: "Quyển 1",
+    shown: "Cuối Quyển 1, sau Chương 2",
     number: 3,
     shift: "4 Chương khác đổi số (3–6 → 4–7).",
   },
   {
     name: "end of the last Volume",
     volume: "Quyển 2",
+    shown: "Cuối Quyển 2, sau Chương 6",
     number: 7,
     shift: "Không Chương nào khác đổi số.",
   },
@@ -563,18 +637,21 @@ const PLACES = [
     name: "after a chosen Chapter",
     volume: "Quyển 2",
     after: "Sau Chương 5",
+    shown: "Quyển 2, sau Chương 5 · Tên 5",
     number: 6,
     shift: "1 Chương khác đổi số (6 → 7).",
   },
   {
     name: "outside, before Volume 2",
     volume: "Chương ngoài Quyển",
+    shown: "Sau các Chương ngoài Quyển",
     number: 4,
     shift: "3 Chương khác đổi số (4–6 → 5–7).",
   },
   {
     name: "an empty Volume",
     volume: "Quyển 3",
+    shown: "Cuối Quyển 3",
     number: 7,
     shift: "Không Chương nào khác đổi số.",
   },
@@ -592,7 +669,13 @@ for (const place of PLACES)
     await chooseOption(page, /^Quyển/, new RegExp(`^${place.volume}`));
     if (place.after)
       await chooseOption(page, /^Vị trí/, new RegExp(`^${place.after}`));
+    await expect(
+      dialog(page).getByRole("listitem").filter({ hasText: "1 · Nơi nhận" }),
+    ).toHaveAttribute("aria-current", "step");
     await inDialog(page, "Tiếp").click();
+    await expect(
+      dialog(page).getByText(`Vị trí ${place.shown}`, { exact: true }),
+    ).toBeVisible();
     await expect(dialog(page)).toContainText(
       `Cảnh đoàn tụ (nháp) → Chương ${place.number}`,
     );
