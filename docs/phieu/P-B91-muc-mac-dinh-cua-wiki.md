@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M60](P-M60-gioi-tinh-cua-nhan-vat.md) (trường Giới tính), phiếu nối lệnh của màn Wiki (P-B47, dự kiến), [P-B66](P-B66-wiki-tao-va-soan-ho-so.md).
 - **Bản sửa của** Không có. Việc còn mở ở Bàn giao của [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md) («Phiếu nối gọi `initialize_scope` khi mở kho và khi tạo Truyện»), câu 1 của mô phỏng P-M60 (#697); chủ dự án đồng ý mở phiếu 23/12 22:07. Sửa 24/12 (TL) theo mô phỏng #706, chủ dự án đồng ý 08:26: định nghĩa «thiếu», bù cả Truyện đang Lưu trữ, bỏ nhật ký chẩn đoán, một giao dịch, ca bắt lượt ghi rỗng.
 
-- **Làn** B · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #706 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #706 đã duyệt 24/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md), [P-B42](P-B42-lenh-tauri-wiki.md) đã gộp); **Mở khóa** P-B47 (dự kiến)
 
 ## Mục lục đọc
