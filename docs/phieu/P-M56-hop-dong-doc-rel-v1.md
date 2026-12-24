@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** M7 quan hệ theo mốc (9-5), tìm theo quan hệ ([P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md)), tab Quan hệ của hồ sơ.
 - **Bản sửa của** Không có. Hàng 8A-5 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. TL đã viết hợp đồng, schema, bản giả và truy vấn tham chiếu cùng phiếu này. Sửa 23/12 (TL) theo mô phỏng #695, chủ dự án đồng ý 22:07: ID trùng, hồ sơ đã gộp, Truyện chưa gieo loại, hồ sơ không có.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #695 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #695 đã duyệt 23/12 · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M42](P-M42-quan-he-truc-tiep.md) đã gộp); **Mở khóa** 9-5 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -61,7 +61,7 @@ MHT-01, MHT-02, MHT-05. Hồ sơ tới 500 quan hệ.
 - [x] Đủ năm chế độ biên của khoảng, gồm phút thế giới có phần lẻ.
 - [x] Quan hệ không đặt `important`: theo loại; đặt `0` khi loại là `1`: `false`.
 - [x] Tắt `wiki.rel`, rồi tắt `wiki.prof`: `contract.provider_off` ở cả ba phương thức.
-- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #722, duyệt vòng 1 Đạt, CI xanh, gộp `042842b` 24/12)
 
 ## Không làm
 

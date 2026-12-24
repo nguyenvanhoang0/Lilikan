@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**9 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B82`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**10 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B82`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,8 +20,9 @@
 | 5 | `docs/thiet-ke/van-ban/A13-Phien-ban-va-luong-mo.md` | dòng 113–125 | 113–125 | 142 |
 | 6 | `docs/phieu/P-B64-cot-cong-cu-va-bang-ghi-chu.md` | dòng 35–45 | 35–45 | 403 |
 | 7 | `app/src/lib/features/tool-rail/rail.ts` | dòng 1–8 | 1–8 | 54 |
-| 8 | `crates/lilikan-core/src/foundation/n4_versions/main_version.rs` | dòng 44–144 | 44–144 | 422 |
+| 8 | `crates/lilikan-core/src/foundation/n4_versions/main_version.rs` | dòng 44–130 | 44–130 | 375 |
 | 9 | `app/src/lib/features/tool-rail/context.ts` | dòng 1–13 | 1–13 | 141 |
+| 10 | `crates/lilikan-core/src/foundation/n4_versions/main_version.rs` | dòng 165–216 | 165–216 | 204 |
 
 ## Mục tiêu
 

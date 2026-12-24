@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** WIKI-15, màn gộp hồ sơ ([P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md)) khi nối lệnh thật (P-B47, dự kiến), 8C-5.
 - **Bản sửa của** Không có. Hàng 8A-9 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), mở rộng sang M7; chủ dự án đồng ý 23/12 09:24. TL thấy khi kiểm 23/12: M7 tra theo ID hiện hành, nên sau khi gộp, dữ kiện cũ của hồ sơ bị gộp không còn đọc ra. Sửa 23/12 (TL, chủ dự án đồng ý 14:01): Hạng Cơ chế, nhóm ca biên, dòng Ngoài miền để qua cổng nhận việc; luật trùng mốc của cấp bậc và kỹ năng. Sửa 23/12 (TL) theo mô phỏng [#667](https://github.com/nguyenvanhoang0/Lilikan/pull/667), chủ dự án đồng ý 19:04: kiểu trả về của điểm nối, `op_id` cho từng quan hệ, nghĩa của trùng khoảng và dữ kiện trùng, cách nhận biết hàng đã sửa, sáu ca mới.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10, N0) · **Mô phỏng** #667 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10, N0) · **Mô phỏng** #667 đã duyệt 23/12 · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M42](P-M42-quan-he-truc-tiep.md), [P-M47](P-M47-trang-thai-theo-moc.md), [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md) đã gộp); **Mở khóa** 8C-5 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -90,7 +90,7 @@ MHT-02, MHT-05, MHT-06. Mỗi hồ sơ tới 500 quan hệ, 500 dữ kiện. Ngo
 - [x] Mười tám ca của Bảng ca đạt; ca 1–8, 13, 14, 16–18 đỏ trước khi sửa.
 - [x] Ca cũ `wiki_merge_works_with_m7_off` vẫn đạt, vì gọi hàm cũ không có điểm nối.
 - [x] `tools/check_boundaries.py` đạt.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #731, duyệt vòng 1 Đạt, CI xanh trừ job Tauri Windows chỉ đỏ `b17` sau một lần chạy lại, theo quy tắc tạm `duyet-pr.md` §1, gộp `478483a` 24/12)
   Đã kiểm cục bộ. Xem CI của commit cuối trên PR #731, không tạo commit riêng để ghi CI.
 
 ## Không làm
