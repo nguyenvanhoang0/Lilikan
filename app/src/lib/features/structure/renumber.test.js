@@ -1,0 +1,198 @@
+// Bộ thử hàm thuần đánh số và dời Chương (phiếu P-B79; đối chiếu `read_chapters`, `lib_chapter_move`).
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  lastPlace,
+  moveChapters,
+  numberChapters,
+  numberRanges,
+  planMove,
+} from "./renumber.ts";
+
+const KINDS = [
+  { kind_id: "main", numbering: "main_seq", counts_in_order: true },
+  { kind_id: "part", numbering: "main_seq", counts_in_order: true },
+  { kind_id: "side", numbering: "own_seq", counts_in_order: false },
+  { kind_id: "insert", numbering: "none", counts_in_order: true },
+];
+
+// "a1" là Chương a của Quyển 1, "b" là ngoài Quyển, "s1:side" thêm loại.
+function chapters(text) {
+  return text.split(" ").map((word) => {
+    const [name, kind_id = "main"] = word.split(":");
+    const volume_id = /\d$/.test(name) ? name.at(-1) : null;
+    return { chapter_id: name.replace(/\d$/, ""), volume_id, kind_id };
+  });
+}
+
+const show = (list) =>
+  list.map((item) => `${item.chapter_id}${item.volume_id ?? ""}`).join(" ");
+const numbers = (list) => [...numberChapters(list, KINDS).values()];
+const structure = (text) => ({
+  rev: 3,
+  chapters: chapters(text),
+  kinds: KINDS,
+});
+const pairs = (changes) =>
+  changes.map(({ chapter, from, to }) => `${chapter.chapter_id}:${from}>${to}`);
+
+test("numbers the main sequence through the whole story, inside volumes or not", () => {
+  assert.deepEqual(numbers(chapters("a1 b1 c2 d e2 f")), [1, 2, 3, 4, 5, 6]);
+});
+
+test("kinds of the main sequence share it; own sequences and unnumbered kinds do not", () => {
+  assert.deepEqual(
+    numbers(chapters("a1 s1:side p1:part i1:insert b2 t:side c")),
+    [1, 1, 2, null, 3, 2, 4],
+  );
+});
+
+for (const [name, place, shown, changed] of [
+  [
+    "first",
+    { before: "a" },
+    "e1 a1 b1 c2 d2 f2",
+    ["a:1>2", "b:2>3", "c:3>4", "d:4>5"],
+  ],
+  [
+    "in the middle",
+    { after: "a" },
+    "a1 e1 b1 c2 d2 f2",
+    ["b:2>3", "c:3>4", "d:4>5"],
+  ],
+  ["last", { after: "b" }, "a1 b1 e1 c2 d2 f2", ["c:3>4", "d:4>5"]],
+]) {
+  test(`moves a chapter ${name} in another volume`, () => {
+    const source = structure("a1 b1 c2 d2 e2 f2");
+    assert.equal(show(moveChapters(source.chapters, ["e"], "1", place)), shown);
+    assert.deepEqual(
+      pairs(planMove(source, ["e"], "1", place).shifted),
+      changed,
+    );
+  });
+}
+
+test("moves within one volume, both ways", () => {
+  const source = structure("a1 b1 c1 d1");
+  assert.deepEqual(
+    pairs(planMove(source, ["a"], "1", { after: "c" }).shifted),
+    ["b:2>1", "c:3>2"],
+  );
+  assert.deepEqual(
+    pairs(planMove(source, ["d"], "1", { before: "b" }).shifted),
+    ["b:2>3", "c:3>4"],
+  );
+});
+
+test("an empty or a new volume keeps the narrative place and every number", () => {
+  const source = structure("a1 b1 c1");
+  for (const volume of ["2", "new"]) {
+    const place = lastPlace(source.chapters, ["b"], volume);
+    assert.equal(place, "keep");
+    const plan = planMove(source, ["b"], volume, place);
+    assert.deepEqual(plan.shifted, []);
+    assert.deepEqual(pairs(plan.moved), ["b:2>2"]);
+    assert.equal(plan.unchanged, false);
+    assert.deepEqual(plan.request.moves, [
+      { chapter_id: "b", before_chapter_id: "c" },
+    ]);
+  }
+});
+
+test("leaving every volume goes to the end of the story and keeps counting", () => {
+  const source = structure("a1 b1 c1 d");
+  const plan = planMove(
+    source,
+    ["b"],
+    null,
+    lastPlace(source.chapters, ["b"], null),
+  );
+  assert.deepEqual(pairs(plan.moved), ["b:2>4"]);
+  assert.deepEqual(pairs(plan.shifted), ["c:3>2", "d:4>3"]);
+  assert.deepEqual(plan.request.moves, [
+    { chapter_id: "b", before_chapter_id: null },
+  ]);
+});
+
+test("a chapter outside the volumes can be placed inside one", () => {
+  const source = structure("a1 b1 c2 d");
+  const plan = planMove(source, ["d"], "1", { after: "a" });
+  assert.deepEqual(pairs(plan.moved), ["d:4>2"]);
+  assert.deepEqual(pairs(plan.shifted), ["b:2>3", "c:3>4"]);
+});
+
+test("moving a side story only renumbers its own sequence", () => {
+  const source = structure("a1 s1:side b1 t1:side c1");
+  const plan = planMove(source, ["t"], "1", { before: "a" });
+  assert.deepEqual(pairs(plan.moved), ["t:2>1"]);
+  assert.deepEqual(pairs(plan.shifted), ["s:1>2"]);
+});
+
+test("moving an unnumbered chapter changes no number", () => {
+  const source = structure("a1 i1:insert b1");
+  const plan = planMove(source, ["i"], "1", { after: "b" });
+  assert.deepEqual(pairs(plan.moved), ["i:null>null"]);
+  assert.deepEqual(plan.shifted, []);
+  assert.equal(plan.unchanged, false);
+});
+
+test("gathering keeps the order and follows the last chapter of the volume", () => {
+  const source = structure("a1 b1 c2 d2 s:side e f");
+  const ids = ["f", "e"];
+  const into1 = planMove(
+    source,
+    ids,
+    "1",
+    lastPlace(source.chapters, ids, "1"),
+  );
+  assert.deepEqual(pairs(into1.moved), ["e:5>3", "f:6>4"]);
+  assert.deepEqual(pairs(into1.shifted), ["c:3>5", "d:4>6"]);
+  const into2 = planMove(
+    source,
+    ids,
+    "2",
+    lastPlace(source.chapters, ids, "2"),
+  );
+  assert.deepEqual(into2.shifted, []);
+});
+
+test("the same place is not a change", () => {
+  const source = structure("a1 b1 c1");
+  assert.equal(planMove(source, ["b"], "1", { after: "a" }).unchanged, true);
+  assert.equal(planMove(source, ["c"], "1", { after: "a" }).unchanged, false);
+});
+
+test("the requested steps, run one by one like the core, give the preview", () => {
+  const source = structure("a1 b1 c2 d2 s:side e f");
+  for (const [ids, volume, place] of [
+    [["e", "s", "f"], "1", { after: "a" }],
+    [["a", "d"], "2", { after: "c" }],
+    [["b", "e"], "2", "keep"],
+    [["a", "c"], null, "end"],
+  ]) {
+    const { request } = planMove(source, ids, volume, place);
+    assert.equal(request.expected_rev, 3);
+    const done = request.moves.reduce(
+      (list, { chapter_id, before_chapter_id }) =>
+        moveChapters(
+          list,
+          [chapter_id],
+          volume,
+          before_chapter_id === null ? "end" : { before: before_chapter_id },
+        ),
+      source.chapters,
+    );
+    assert.equal(
+      show(done),
+      show(moveChapters(source.chapters, ids, volume, place)),
+    );
+  }
+});
+
+test("groups numbers into ranges", () => {
+  assert.deepEqual(numberRanges([9, 5, 4, 6]), [
+    [4, 6],
+    [9, 9],
+  ]);
+  assert.deepEqual(numberRanges([]), []);
+});

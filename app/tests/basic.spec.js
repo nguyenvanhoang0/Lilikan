@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
 // Thành phần cơ bản của phiếu P-B06, đo trên trang catalog.
-const THEMES = ["sys", "giay_am", "dark"];
+const THEMES = ["sys", "sang", "giay_am", "dark"];
 
 // Cách hiện của từng mã lỗi, đọc thẳng từ loi.toml (nguồn của mã sinh).
 const loiToml = await readFile(
@@ -261,10 +261,12 @@ async function devtools(page) {
   return client;
 }
 
-// Nghiệm thu P-B06: vòng focus thấy rõ ở cả 3 chủ đề (viền ≥ 2 px, tương phản ≥ 3 : 1 với nền).
+// Nghiệm thu P-B06: vòng focus thấy rõ ở cả 4 chủ đề (viền ≥ 2 px, tương phản ≥ 3 : 1 với nền).
 for (const scheme of ["light", "dark"]) {
   for (const theme of THEMES) {
-    if (scheme === "dark" && theme !== "sys") continue;
+    // `sang` thử khi máy tối: ở máy sáng nó luôn trùng `sys` (P-B90).
+    if (theme === "sang" && scheme === "light") continue;
+    if (scheme === "dark" && theme !== "sys" && theme !== "sang") continue;
     test(`shows a visible focus ring in ${theme} (${scheme} system)`, async ({
       page,
     }) => {

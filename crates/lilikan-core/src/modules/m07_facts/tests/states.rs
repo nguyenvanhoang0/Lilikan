@@ -8,6 +8,7 @@ use crate::{
 };
 use Bound::*;
 mod cases;
+mod history_cases;
 use rusqlite::params;
 
 struct Fixture {
@@ -18,6 +19,8 @@ struct Fixture {
     old: Uuid,
     off: bool,
     deleted: bool,
+    archived: bool,
+    extra: usize,
 }
 
 impl WikiProvider<Transaction<'_>> for Fixture {
@@ -37,7 +40,11 @@ impl WikiProvider<Transaction<'_>> for Fixture {
                 summary: None,
                 types: vec![],
                 names: vec![],
-                lifecycle: Lifecycle::Active,
+                lifecycle: if self.archived {
+                    Lifecycle::Archived
+                } else {
+                    Lifecycle::Active
+                },
                 redirected_from: None,
             }],
             missing: vec![],
@@ -108,6 +115,14 @@ impl TimelineProvider<Transaction<'_>> for Fixture {
             } else {
                 add(None)
             }
+        }
+        for _ in 0..self.extra {
+            units.push(NarrativeUnit {
+                index: (units.len() as u64 + 1).try_into().unwrap(),
+                chapter_id: Some(ChapterId::from_bytes(*Uuid::new_v4().as_bytes())),
+                scene_id: None,
+                kind: NarrativeUnitKind::Chapter,
+            });
         }
         Ok(units)
     }
@@ -201,6 +216,8 @@ fn with_story(test: impl FnOnce(&super::Vault, crate::common::id::StoryId, &mut 
             old: object("wiki_profile"),
             off: false,
             deleted: false,
+            archived: false,
+            extra: 0,
         };
         Ok(f)
     });

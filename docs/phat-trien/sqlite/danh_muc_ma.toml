@@ -254,7 +254,7 @@ trans = { nhom = "pub", ten = "Dịch, Song ngữ", tinh_nang = ["lang.pair", "l
 [setting.local]
 # local_settings.setting_key (theo máy, không vào gói)
 "ui.lang" = { chu = "n6", kieu = "enum", mac_dinh = "sys", chon = ["sys", "vi", "en"], ten = "Ngôn ngữ giao diện" }
-"ui.theme" = { chu = "n6", kieu = "enum", mac_dinh = "sys", chon = ["sys", "nga", "dong_co", "giay_am", "dark"], ten = "Chủ đề" }
+"ui.theme" = { chu = "n6", kieu = "enum", mac_dinh = "sys", chon = ["sys", "sang", "nga", "dong_co", "giay_am", "dark"], ten = "Chủ đề" }
 "ui.layout_style" = { chu = "n6", kieu = "enum", mac_dinh = "paper", chon = ["paper", "floating", "flat"], ten = "Kiểu trình bày vùng viết" }
 "ui.paper_lined" = { chu = "n6", kieu = "bool", mac_dinh = false, ten = "Giấy kẻ dòng" }
 "ui.paper_margin" = { chu = "n6", kieu = "bool", mac_dinh = false, ten = "Đường lề sổ" }
