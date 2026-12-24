@@ -504,3 +504,4 @@ fn rejects_duplicate_half_edge() {
     f.reject("input.invalid", || create_relation_type(&f.vault, ty, 1));
 }
 mod boundaries;
+mod ranks;
