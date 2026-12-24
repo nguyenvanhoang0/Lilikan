@@ -109,6 +109,6 @@ Lệnh thật của từng màn; gán phím ([P-B77](P-B77-cai-dat-giao-dien-phi
 
 **Câu hỏi cho TL**
 
-1. Sổ đăng ký chưa ghi màn nào cần tham số. Hiện `CommandPaletteSample.svelte` tự loại `wiki-profile` và `wiki-usage`. Có thêm trường này vào `FeatureView` không?
-2. «Liên kết», «Đậm», «Nghiêng» không có tên trong danh sách `writes` của phiếu; đã xếp là lệnh ghi vì đổi bản văn. «Đổi tên tab» cũng vậy, vì phiếu ghi «đổi tên». «Ngôn ngữ» để là lệnh đọc. Đúng ý không?
-3. «Wiki × Timeline» cần hai tính năng nhưng mỗi lệnh chỉ có một `feature`. Đã gắn `tl.lin`: tắt riêng Wiki thì lệnh vẫn hiện. Giữ vậy không?
+1. Sổ đăng ký chưa ghi màn nào cần tham số. Hiện `CommandPaletteSample.svelte` tự loại `wiki-profile` và `wiki-usage`. Có thêm trường này vào `FeatureView` không? **TL trả lời 24/12 (chủ dự án đồng ý 13:50):** có, trường `needsParams`, làm ở [P-B94](P-B94-menu-hop-thoai-va-lenh-can-hai-tinh-nang.md).
+2. «Liên kết», «Đậm», «Nghiêng» không có tên trong danh sách `writes` của phiếu; đã xếp là lệnh ghi vì đổi bản văn. «Đổi tên tab» cũng vậy, vì phiếu ghi «đổi tên». «Ngôn ngữ» để là lệnh đọc. Đúng ý không? **TL trả lời 24/12 (chủ dự án đồng ý 13:50):** đúng, giữ cách xếp này.
+3. «Wiki × Timeline» cần hai tính năng nhưng mỗi lệnh chỉ có một `feature`. Đã gắn `tl.lin`: tắt riêng Wiki thì lệnh vẫn hiện. Giữ vậy không? **TL trả lời 24/12 (chủ dự án đồng ý 13:50):** không, tắt một trong hai thì ẩn; làm ở [P-B94](P-B94-menu-hop-thoai-va-lenh-can-hai-tinh-nang.md).

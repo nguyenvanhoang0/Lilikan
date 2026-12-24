@@ -129,5 +129,5 @@ Lịch đăng, quản lý đích, edition; tự đăng lên trang ngoài; đổi
 
 Bốn câu của vòng đầu đã được trả lời 23/12 19:47, ghi ở Hợp đồng. Còn hai câu:
 
-1. Kho chỉ đọc: mọi mục trong ⋯ đều mờ nên không mục nào nhận focus, và phím Esc không đóng được menu. Lỗi ở `MenuList`, `MenuButton` chung (P-B07), ngoài phạm vi phiếu. Tách phiếu sửa ở thành phần chung chứ?
-2. `Dialog` chung (P-B07) trả focus về nơi mở kể cả khi focus đã sang chỗ khác sau lúc hộp ẩn. Tay người khó gặp, nhưng làm bộ thử đỏ chập chờn. Có đưa vào cùng phiếu sửa ở câu 1 không?
+1. Kho chỉ đọc: mọi mục trong ⋯ đều mờ nên không mục nào nhận focus, và phím Esc không đóng được menu. Lỗi ở `MenuList`, `MenuButton` chung (P-B07), ngoài phạm vi phiếu. Tách phiếu sửa ở thành phần chung chứ? **TL trả lời 24/12 (chủ dự án đồng ý 13:50):** có, [P-B94](P-B94-menu-hop-thoai-va-lenh-can-hai-tinh-nang.md).
+2. `Dialog` chung (P-B07) trả focus về nơi mở kể cả khi focus đã sang chỗ khác sau lúc hộp ẩn. Tay người khó gặp, nhưng làm bộ thử đỏ chập chờn. Có đưa vào cùng phiếu sửa ở câu 1 không? **TL trả lời 24/12 (chủ dự án đồng ý 13:50):** có, [P-B94](P-B94-menu-hop-thoai-va-lenh-can-hai-tinh-nang.md).
