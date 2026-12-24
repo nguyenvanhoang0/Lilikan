@@ -389,7 +389,11 @@ test("the rail has its own background and a rule above the fixed button", async 
 }) => {
   await open(page);
   await toolButton(page).click();
-  for (const theme of ["sys", "giay_am", "nga", "dong_co", "dark"]) {
+  for (const theme of ["sys", "sang", "nga", "dong_co", "giay_am", "dark"]) {
+    // `sang` không theo Windows: thử khi máy tối, vì ở máy sáng nó luôn trùng `sys` (P-B90).
+    await page.emulateMedia({
+      colorScheme: theme === "sang" ? "dark" : "light",
+    });
     await page.evaluate(
       (value) => (document.documentElement.dataset.chuDe = value),
       theme,
