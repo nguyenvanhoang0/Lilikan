@@ -136,6 +136,8 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         library::lib_chapter_update,
         library::lib_doc_place_get,
         library::lib_draft_list,
+        library::lib_draft_move,
+        library::lib_draft_to_chapter,
         editor::ed_doc_create,
         editor::ed_doc_open,
         editor::ed_doc_save,

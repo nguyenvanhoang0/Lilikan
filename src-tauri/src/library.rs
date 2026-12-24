@@ -2,19 +2,27 @@
 
 use lilikan_core::{
     common::error::AppError,
-    foundation::n2_library::{
-        self, LibChapterCreateReq, LibChapterCreateRes, LibChapterListReq, LibChapterListRes,
-        LibChapterMoveReq, LibChapterMoveRes, LibChapterUpdateReq, LibChapterUpdateRes,
-        LibDocPlaceGetReq, LibDocPlaceGetRes, LibDraftListReq, LibDraftListRes, LibShelfListReq,
-        LibShelfListRes, LibStoryCreateReq, LibStoryCreateRes, LibStoryGetReq, LibStoryGetRes,
-        LibStoryUpdateReq, LibStoryUpdateRes, LibVolumeCreateReq, LibVolumeCreateRes,
-        LibVolumeDeleteReq, LibVolumeDeleteRes, LibVolumeUpdateReq, LibVolumeUpdateRes,
+    foundation::{
+        n2_library::{
+            self, LibChapterCreateReq, LibChapterCreateRes, LibChapterListReq, LibChapterListRes,
+            LibChapterMoveReq, LibChapterMoveRes, LibChapterUpdateReq, LibChapterUpdateRes,
+            LibDocPlaceGetReq, LibDocPlaceGetRes, LibDraftListReq, LibDraftListRes,
+            LibDraftMoveReq, LibDraftMoveRes, LibDraftToChapterReq, LibDraftToChapterRes,
+            LibShelfListReq, LibShelfListRes, LibStoryCreateReq, LibStoryCreateRes, LibStoryGetReq,
+            LibStoryGetRes, LibStoryUpdateReq, LibStoryUpdateRes, LibVolumeCreateReq,
+            LibVolumeCreateRes, LibVolumeDeleteReq, LibVolumeDeleteRes, LibVolumeUpdateReq,
+            LibVolumeUpdateRes,
+        },
+        n3_editor::DocTarget,
     },
     modules::{m01_idea::IdeaVolumeLifecycle, m04_tl::TimelineVolumeLifecycle},
 };
 use tauri::State;
 
-use crate::state::{AppState, utc_now_ms};
+use crate::{
+    editor::with_released_rights,
+    state::{AppState, utc_now_ms},
+};
 
 #[tauri::command]
 pub(crate) fn lib_shelf_list(
@@ -123,6 +131,42 @@ pub(crate) fn lib_draft_list(
     req: LibDraftListReq,
 ) -> Result<LibDraftListRes, AppError> {
     n2_library::lib_draft_list(&state.session()?.vault, req)
+}
+
+/// Dời Bản thảo độc lập vào Truyện. Viết xong rồi dời ngay thì khung chính còn giữ quyền của chính Doc đó, nên
+/// trả quyền trước khi dời; chữ đã lưu ở chỗ cũ được sao lưu cùng Truyện nhận (P-B60).
+#[tauri::command]
+pub(crate) fn lib_draft_move(
+    state: State<'_, AppState>,
+    req: LibDraftMoveReq,
+) -> Result<LibDraftMoveRes, AppError> {
+    let session = state.session()?;
+    let now = utc_now_ms()?;
+    let source = DocTarget {
+        context_id: req.from_context_id,
+        doc_id: req.doc_id,
+    };
+    let res = with_released_rights(&session, source, || {
+        n2_library::lib_draft_move(&session.editor, req, now)
+    })?;
+    let context_id = res.context_id;
+    session.automatic.note_moved(
+        source,
+        DocTarget {
+            context_id,
+            ..source
+        },
+    );
+    Ok(res)
+}
+
+/// Tạo Chương từ bản thảo. Doc giữ nguyên ngữ cảnh nên quyền sửa đang giữ vẫn dùng được.
+#[tauri::command]
+pub(crate) fn lib_draft_to_chapter(
+    state: State<'_, AppState>,
+    req: LibDraftToChapterReq,
+) -> Result<LibDraftToChapterRes, AppError> {
+    n2_library::lib_draft_to_chapter(&state.session()?.vault, req, utc_now_ms()?)
 }
 
 #[cfg(test)]
