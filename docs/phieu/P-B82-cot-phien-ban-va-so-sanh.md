@@ -64,27 +64,27 @@ Tác giả đã tự chọn v1 làm bản chính. Trước khi viết lại cả
 
 ## Tiến độ
 
-- [ ] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
-- [ ] Màn và dữ liệu mẫu
-- [ ] Các tình huống, bàn phím, focus
-- [ ] Ảnh chụp, nợ hình, Bàn giao
+- [x] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
+- [x] Màn và dữ liệu mẫu
+- [x] Các tình huống, bàn phím, focus
+- [x] Ảnh chụp, nợ hình, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu, bước viết bằng `?case=written`; Hoàn tác thì bản chính về v1 và dấu «Đang viết» **cũng về v1**. Trước đó là tự động và chưa có chữ mới thì về v1 «(tự động)»; đã có chữ mới ở v2 thì v2 «(tự động)».
-- [ ] Tạo phiên bản khi bản chính đang tự động: dấu «(tự động)» chưa sang bản mới cho tới khi có chữ mới được lưu ở đó (kiểm hàm thuần ghi chữ của `sample.ts` bằng bộ thử Node; màn không có vùng gõ). Quay lại từ trang so sánh vẫn còn bản vừa tạo.
-- [ ] So sánh từ hàng v1 khi đang viết v2, và từ hàng v3: bản số nhỏ luôn ở bên trái, Thêm và Bớt đúng chiều.
-- [ ] So hai bản giống hệt: nêu «Hai bản giống nhau», không có nút chuyển chỗ.
-- [ ] Đoạn dời chỗ mà không sửa chữ thì ghi là dời, không ghi là bớt rồi thêm.
-- [ ] Đoạn vừa dời vừa sửa: một chỗ, hai nhãn.
-- [ ] Hai đoạn không có ID đều sửa: hai chỗ. Đoạn chỉ đổi chữ đậm: «Đổi định dạng»; đoạn chỉ được cấp ID: không tính.
-- [ ] Chỗ đầu là đoạn thêm, chỗ cuối là đoạn bớt: khung không có đoạn đó không nhảy về đầu trang.
-- [ ] Đóng trang so sánh: focus về nút So sánh của hàng. Bản có nhãn «v1» không hiện «v1 · v1».
-- [ ] Mốc không còn (`?case=missing`): báo tại hàng, các hàng khác vẫn dùng được.
-- [ ] Mỗi tình huống hiện đúng câu ghi ở mục Tình huống của Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
-- [ ] Ca đo hình học: cột đứng vừa ở 240 px không cắt nút, đo ở `#/p/tool-rail` với cột kéo về mức nhỏ nhất; hai khung so sánh rộng bằng nhau, cuộn cùng đoạn; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
-- [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
-- [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
+- [x] Ca ở Mục tiêu, bước viết bằng `?case=written`; Hoàn tác thì bản chính về v1 và dấu «Đang viết» **cũng về v1**. Trước đó là tự động và chưa có chữ mới thì về v1 «(tự động)»; đã có chữ mới ở v2 thì v2 «(tự động)».
+- [x] Tạo phiên bản khi bản chính đang tự động: dấu «(tự động)» chưa sang bản mới cho tới khi có chữ mới được lưu ở đó (kiểm hàm thuần ghi chữ của `sample.ts` bằng bộ thử Node; màn không có vùng gõ). Quay lại từ trang so sánh vẫn còn bản vừa tạo.
+- [x] So sánh từ hàng v1 khi đang viết v2, và từ hàng v3: bản số nhỏ luôn ở bên trái, Thêm và Bớt đúng chiều.
+- [x] So hai bản giống hệt: nêu «Hai bản giống nhau», không có nút chuyển chỗ.
+- [x] Đoạn dời chỗ mà không sửa chữ thì ghi là dời, không ghi là bớt rồi thêm.
+- [x] Đoạn vừa dời vừa sửa: một chỗ, hai nhãn.
+- [x] Hai đoạn không có ID đều sửa: hai chỗ. Đoạn chỉ đổi chữ đậm: «Đổi định dạng»; đoạn chỉ được cấp ID: không tính.
+- [x] Chỗ đầu là đoạn thêm, chỗ cuối là đoạn bớt: khung không có đoạn đó không nhảy về đầu trang.
+- [x] Đóng trang so sánh: focus về nút So sánh của hàng. Bản có nhãn «v1» không hiện «v1 · v1».
+- [x] Mốc không còn (`?case=missing`): báo tại hàng, các hàng khác vẫn dùng được.
+- [x] Mỗi tình huống hiện đúng câu ghi ở mục Tình huống của Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [x] Ca đo hình học: cột đứng vừa ở 240 px không cắt nút, đo ở `#/p/tool-rail` với cột kéo về mức nhỏ nhất; hai khung so sánh rộng bằng nhau, cuộn cùng đoạn; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
+- [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
+- [x] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xem hình trên Windows.
 
@@ -93,3 +93,31 @@ Tác giả đã tự chọn v1 làm bản chính. Trước khi viết lại cả
 Bản đồ phiên bản; nhánh, điểm gộp; khung Phụ thật ([P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md)). Nối lệnh thật (phiếu nối dây sau P-B56, dự kiến).
 
 ## Bàn giao
+
+- **Đã đọc** 11/11 và #780. Đọc thêm `compare.rs` 50–230 (phần đọc đoạn và dãy tăng dài nhất) và `create.rs` 50–124 để bản mẫu cho cùng kết quả với lõi; `NotesPanel.svelte`, `ToolRail.svelte`, `modal.ts`, `Toast.svelte`, `App.svelte` 455–600 để theo cách dựng cột, trả focus và quay lại.
+- **Đã xong:** `version-book.ts` (tạo, ghi chữ, đặt bản chính), `compare.ts` (so theo đoạn, gom chỗ), `VersionsPanel`, hai hộp, `VersionCompare`; `*Sample.svelte` nối với `sample.ts`. Thành phần chỉ nhận props, nên phiếu nối lệnh thay hai tệp `*Sample` và bỏ `compareContents`, `version-book.ts` phần ghi.
+- **Kiểm:** 13 ca Node, 25 ca Playwright. Màn mới nên trên mã cũ không có gì để chạy; thay vào đó đã thử 9 đột biến (gộp theo ID, đếm việc cấp ID, bản đang viết không dời, tự động nhảy sai, khung về đầu trang, hàng luôn bên trái, Hoàn tác còn khi chỉ đọc, lỗi lan sang hàng khác, Enter khi ghép Telex), ca tương ứng đều đỏ. Ảnh ở `app/screenshots/P-B82/`.
+- **Cho phiếu nối lệnh:** nên sửa `ver_compare` để bỏ qua việc cấp ID; hiện giao diện tự lọc. Lõi không trả đoạn không đổi, nên giao diện ghép chúng theo thứ tự để biết chỗ cuộn. Lối về tự động ngoài Hoàn tác chưa có.
+- **Đã chọn:** câu «Chưa có mốc để so sánh» hiện khi chỉ có một phiên bản, kể cả ở Bình thường. Chỗ khác xếp đúng số vị trí, nên một đoạn bớt có thể đứng trước đoạn thêm nằm phía trên nó. Từ ray công cụ sang trang so sánh rồi quay lại thì cột đóng (trạng thái ray của P-B64), focus chỉ về hàng ở `#/p/versions`.
+
+**Chỗ lệch bản sao** (A24 mục 2, canvas `1798123671-83e7`)
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Cột | 330 px, có tiêu đề «Phiên bản» | theo ray, màn riêng 320 px; không lặp tiêu đề | Hợp đồng; ray đã có đầu bảng |
+| Dấu «Bản chính», «Đang viết» | chữ nối vào tên | thẻ nhỏ dưới tên | Hợp đồng gọi là dấu; tên dài không đẩy mất dấu |
+| Nút của hàng | cao 28 px | 32 px | `Button` dùng chung |
+| Bản chính tự động | ẩn nút đặt | còn nút để ghim | Hợp đồng |
+| Hộp Lưu phiên bản | có Ghi chú, tên trống thì mờ nút | chỉ có tên, nút luôn bật | Hợp đồng, lõi chưa có ghi chú |
+| Dòng dẫn trong hai hộp | «Cầu Bến Gió › A3 F12» | tên Doc, đứng dưới tiêu đề | Mã bảng không dành cho tác giả; đầu hộp là của `Dialog` |
+| Chữ «neo» trong hộp Đặt | «neo ghi chú», «neo lịch sử» | «chỗ gắn» | Theo chữ ở Mục tiêu |
+| So sánh | mở ngay trong vùng viết, bản đang viết bên trái | trang riêng, bản số nhỏ bên trái, hai khung có đầu ghi tên bản | Hợp đồng |
+| Khung Phụ | cạnh vùng viết | trang một khung | Hợp đồng, khung thật ở phiếu nối lệnh |
+| Đoạn khác | chỉ nền màu | nền màu, dấu và chữ | Hợp đồng |
+| Kho chỉ đọc | câu riêng | câu của `ViewStateNotice` | Hợp đồng |
+| Chip nhánh, điểm gộp, Bản đồ phiên bản | có | không | Mục Không làm |
+
+**Câu hỏi cho TL:** không có.
+
+- **Bước kế:** chạy hết `cargo test` và toàn bộ Playwright, rồi xin duyệt vòng 1; Người kiểm xem hình trên Windows.
+- **Tiêu hao:** 1 phiên; không đọc được % hạn mức.
