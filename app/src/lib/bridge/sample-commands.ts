@@ -856,12 +856,13 @@ export function sampleCommands(
         return { status: "imported", image, reused: false };
       }),
     libImageList: (req) => attempt(() => listImages(images, req)),
-    libImageRead: (req) => {
-      const image = images.find((item) => item.asset_id === req.asset_id);
-      return image === undefined
-        ? rejectWith(appError("io.unreadable"))
-        : drawImage(image);
-    },
+    libImageRead: (req) =>
+      attempt(() =>
+        drawImage(
+          images.find((item) => item.asset_id === req.asset_id) ??
+            fail("io.unreadable"),
+        ),
+      ),
     libChapterUpdate: (req) =>
       attempt(() => {
         const chapter = state.chapters.find(

@@ -21,6 +21,7 @@
   let { open = $bindable(), label, children, actions }: Props = $props();
 
   let dialog = $state<HTMLDialogElement>();
+  let stage = $state<HTMLElement>();
   const focus = new ModalFocus();
 
   $effect(() => {
@@ -47,8 +48,9 @@
     if (dialog) trapFocus(event, dialog);
   }
 
+  // Bấm nền chỉ là đường tắt của chuột; bàn phím dùng Esc hoặc «Đóng».
   function closeOutside(event: MouseEvent): void {
-    if (!(event.target instanceof HTMLImageElement)) close();
+    if (event.target === dialog || event.target === stage) close();
   }
 </script>
 
@@ -59,10 +61,9 @@
   oncancel={onCancel}
   onclose={onClose}
   onkeydown={onKeydown}
+  onclick={closeOutside}
 >
-  <!-- Bấm nền chỉ là đường tắt của chuột; bàn phím dùng Esc hoặc «Đóng». -->
-  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div class="stage" onclick={closeOutside}>
+  <div class="stage" bind:this={stage}>
     {#if open}{@render children()}{/if}
   </div>
   <div class="bar">

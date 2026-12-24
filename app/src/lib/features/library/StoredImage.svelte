@@ -63,7 +63,7 @@
 </script>
 
 {#if !decoded}{@render children?.()}{/if}
-<span class={["stored-image", fit]} bind:this={host}>
+<span class="stored-image" class:filled={fit === "cover"} bind:this={host}>
   {#if url !== null}
     <img
       src={url}
@@ -99,7 +99,7 @@
     display: none;
   }
 
-  .cover img {
+  .filled img {
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;

@@ -33,7 +33,7 @@ function sampleImage(index: number, assetId: string): LibraryImage {
     display_name: `${shape.display_name} ${String(index + 1)}`,
     width: shape.width,
     height: shape.height,
-    mime: "image/png",
+    mime: "image/bmp",
     byte_size: shape.width * shape.height,
     created_utc_ms: index,
   };
@@ -73,16 +73,28 @@ export function listImages(
   return { images: found.slice(offset, offset + limit), total: found.length };
 }
 
-export async function drawImage(image: LibraryImage): Promise<ArrayBuffer> {
+// BMP hai màu, dựng đồng bộ: `convertToBlob` của Chromium không đầu có lúc không trả kết quả.
+export function drawImage(image: LibraryImage): ArrayBuffer {
   const width = image.width ?? 1;
   const height = image.height ?? 1;
-  const canvas = new OffscreenCanvas(width, height);
-  const context = canvas.getContext("2d");
-  if (context !== null) {
-    context.fillStyle = `hsl(${String((image.created_utc_ms * 47) % 360)} 45% 45%)`;
-    context.fillRect(0, 0, width, height);
-    context.fillStyle = "white";
-    context.fillRect(width / 4, height / 4, width / 2, height / 2);
+  const HEADER = 62;
+  const stride = Math.ceil(width / 32) * 4;
+  const bytes = new Uint8Array(HEADER + stride * height);
+  const view = new DataView(bytes.buffer);
+  bytes.set([0x42, 0x4d]);
+  view.setUint32(2, bytes.length, true);
+  view.setUint32(10, HEADER, true);
+  view.setUint32(14, 40, true);
+  view.setInt32(18, width, true);
+  view.setInt32(22, height, true);
+  view.setUint16(26, 1, true);
+  view.setUint16(28, 1, true);
+  // Bảng màu: nền đổi theo ảnh, khung giữa màu trắng.
+  const shade = (step: number) => 60 + ((image.created_utc_ms * step) % 120);
+  bytes.set([shade(37), shade(53), shade(71), 0, 255, 255, 255, 0], 54);
+  for (let row = Math.floor(height / 4); row < (height * 3) / 4; row += 1) {
+    const start = HEADER + row * stride;
+    bytes.fill(255, start + (width >> 5), start + ((width * 3) >> 5));
   }
-  return (await canvas.convertToBlob({ type: image.mime })).arrayBuffer();
+  return bytes.buffer;
 }
