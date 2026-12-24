@@ -23,32 +23,10 @@ Danh mục đi kèm app theo phiên bản. Chức năng mới thêm ở bản c�
 Số đếm lấy từ bộ đếm trên máy của chính người dùng; tắt “Ghi số lần dùng chức năng” thì trang chỉ còn danh mục
 ### 2 · Gửi thống kê sử dụng về trang quản lý
 Để biết chức năng nào được dùng nhiều, dùng ít. Chỉ khi người dùng đồng ý; xem được đúng dữ liệu sẽ gửi.
-#### Giúp Lilikan biết chức năng nào hữu ích?
-Lilikan có thể gửi số lần dùng từng chức năng cho nhóm phát triển, mỗi tuần một lần. Chỉ có mã chức năng và con số, không có chữ bạn viết hay tên bất cứ thứ gì.
-##### Gửi
-Mã cài đặt ngẫu nhiên (đổi được bất cứ lúc nào) · phiên bản app · hệ điều hành · ngôn ngữ giao diện
-Theo ngày: mã chức năng, lối mở, số lần mở, số lần dùng thành công
-Mức bộ công cụ đang dùng (Cơ bản, Nâng cao) và cỡ kho theo khoảng (dưới 10 Truyện, 10–50…)
-##### Không bao giờ gửi
-Nội dung, tên Truyện, Chương, hồ sơ, tên tệp, đường dẫn
-Chữ tìm kiếm, phím gõ, đoạn dán
-Nhật ký viết cá nhân: phiên, thời lượng, mục tiêu
-Đổi ý ở Cài đặt › Dữ liệu › Thống kê sử dụng. Tắt là ngừng gửi và xóa phần chưa gửi.
-Xem dữ liệu mẫu
-Không gửi
-Đồng ý gửi
-Cài đặt › Dữ liệu › Thống kê sử dụng
-Ghi số lần dùng chức năngTrên máy này. Dùng cho Thư viện chức năng.
-Xem
-Đổi mã
-Xóa thống kê trên máySố lần dùng về 0; danh mục chức năng giữ nguyên.
-Xóa…
-Lô tuần 23–29/11 · xem trước, đúng như sẽ gửi
-Đóng
-
-| Ngày | Mã chức năng | Lối mở | Mở | Dùng thành công |
-|---|---|---|---|---|
-
+##### Màn đặt ở A22 mục 2
+Hộp hỏi đồng ý, bảng dữ liệu sẽ gửi, đổi mã cài đặt và xóa thống kê: Cài đặt › Dữ liệu › Thống kê sử dụng, vẽ và thử ở A22 mục 2
+Bảng dữ liệu sẽ gửi hiện đúng từng dòng của lô tuần: ngày, mã chức năng, lối mở, số lần mở, số lần dùng thành công; kèm đầu lô gồm mã cài đặt, phiên bản app, hệ điều hành, ngôn ngữ, mức bộ công cụ và cỡ kho theo khoảng
+Phần dưới đây giữ quy tắc gửi
 ##### Quy tắc gửi
 Hỏi một lần, ở Thư viện sau phiên viết thứ 3, không hỏi lúc cài và không chen vào lúc đang viết. “Không gửi” và “Đồng ý gửi” ngang nhau; đóng hộp là chưa quyết, hỏi lại sau 30 ngày đúng một lần
 Chưa đồng ý thì không gửi gì. Số đếm vẫn ghi trên máy cho Thư viện chức năng nếu “Ghi số lần dùng” bật
