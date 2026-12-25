@@ -2,7 +2,7 @@
 
 use super::*;
 
-fn kit(base: &str, packs: &[&str]) -> Kit {
+pub(super) fn kit(base: &str, packs: &[&str]) -> Kit {
     Kit {
         base: base.into(),
         packs: packs.iter().map(|pack| (*pack).to_owned()).collect(),
@@ -148,7 +148,7 @@ fn invalid_scope_and_kit_codes_leave_history_empty() {
     assert_eq!(history, 0);
 }
 
-fn apply(vault: &Vault, target: ScopeTarget, kit: Kit) -> OpId {
+pub(super) fn apply(vault: &Vault, target: ScopeTarget, kit: Kit) -> OpId {
     let op_id = OpId::new();
     cfg_kit_apply(
         vault,

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `n6_framework/configuration`; mọi Truyện tạo sau phiếu này; [P-E01](P-E01-danh-sach-timeline-that.md), các phiếu nối Timeline và Wiki.
 - **Bản sửa của** Không có. Chủ dự án chốt 17/12 (A1.2 #88): mức mặc định khi tạo Truyện là **Kết hợp**. Lõi chưa làm: kho mới tắt mọi mô-đun, và app chưa có chỗ bật (mô phỏng #830 chạy thử). Chủ dự án đồng ý 25/12 10:18. Sửa 25/12 (TL) theo mô phỏng #856, chủ dự án đồng ý 15:37: chỗ đặt mặc định để Truyện cũ không đổi, mức kiểm tra theo bộ, số kỳ vọng mới.
 
-- **Làn** C · **Bước** Đợt 3 (bước 2) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6) · **Mô phỏng** #856 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** C · **Bước** Đợt 3 (bước 2) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6) · **Mô phỏng** #856 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-C02](P-C02-cau-hinh-theo-pham-vi.md) đã gộp); **Mở khóa** ô Người kiểm của [P-E01](P-E01-danh-sach-timeline-that.md)
 
 ## Mục lục đọc
@@ -71,15 +71,15 @@ Tác giả tạo kho mới, tạo Truyện «Mùa gió chướng»: Ý tưởng,
 
 ## Tiến độ
 
-- [ ] Kế hoạch: bất biến → ca đỏ, danh sách ca cũ phải sửa phần dựng
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Mặc định từ danh mục
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: bất biến → ca đỏ, danh sách ca cũ phải sửa phần dựng
+- [x] Ca đỏ theo Bảng ca
+- [x] Mặc định từ danh mục
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Chín ca của Bảng ca đạt; ca 1–5, 7, 9 đỏ trước khi sửa, ca 6 là hồi quy.
-- [ ] Ca cũ phải sửa phần dựng được liệt kê ở PR, mỗi ca một dòng lý do.
+- [x] Chín ca của Bảng ca đạt; ca 1–5, 7, 9 đỏ trước khi sửa, ca 6 là hồi quy.
+- [x] Ca cũ phải sửa phần dựng được liệt kê ở PR, mỗi ca một dòng lý do.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** trên app Windows, tạo kho mới và một Truyện, tạo được một cảnh hay một Timeline khi màn đã nối.
 
@@ -88,3 +88,14 @@ Tác giả tạo kho mới, tạo Truyện «Mùa gió chướng»: Ý tưởng,
 Màn Bộ công cụ ([P-E04](P-E04-noi-bo-cong-cu.md)); đổi từng công cụ ([P-C25](P-C25-doi-cong-cu-xem-truoc-hoan-tac.md)).
 
 ## Bàn giao
+
+- **Đã đọc:** 10/10. Đọc thêm phần còn lại của `configuration/` (sửa chính nó), `n2_library/story.rs` và `empty_items.rs` (đường tạo Truyện), ca `restores_two_stories…`.
+- **Đã xong:** kho mới đọc Thư viện như đang áp Kết hợp, nguồn `Catalog`, không ghi dòng nào. Truyện mới chụp 8 thiết lập, 13 quy tắc, 4 tính năng. Mặc định đặt ở `Selections::apply_library`, chỉ chạy khi hỏi trực tiếp Thư viện; Truyện cũ chưa có bản chụp vẫn qua `apply_scope`. Mã bộ đọc từ `[kit_new_story]`.
+- **Kiểm:** xem PR #866. Ca 1–5, 7, 8, 9 đỏ trên mã cũ; ca 6 là hồi quy, xanh trên mã cũ. Bốn ca `review_c02_*` xanh, không sửa.
+- **Ca cũ đã sửa:** `library_without_defaults_enables_only_core_features` đổi kỳ vọng và tên thành `library_without_defaults_reads_catalog_kit`; `inherits_per_key_and_preserves_received_story_defaults` thêm bộ `none` ở phần dựng; `restores_two_stories_and_their_shared_draft` 42 thành 50.
+- **Còn mở:** ô Người kiểm trên Windows.
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức.
+
+**Câu hỏi cho chủ dự án:**
+
+1. Kho có sẵn một Truyện còn trống tạo trước phiếu này: «Tạo Truyện» mở lại Truyện trống đó (P-A29), nên nó giữ bản chụp cũ và mọi mô-đun vẫn tắt. Tương tự khi tác giả đổi bộ ở Thư viện lúc còn Truyện trống. Đã giữ nguyên theo Bất biến 4. Có cần chụp lại mặc định khi mở lại Truyện trống không?
