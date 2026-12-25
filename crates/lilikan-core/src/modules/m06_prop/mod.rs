@@ -74,6 +74,9 @@ mod read;
 use read::read_one;
 pub use read::{get_proposition, list_propositions};
 
+mod merge;
+pub use merge::PropositionMerge;
+
 mod turn_types;
 use turn_types::ReactionRule;
 pub use turn_types::{
