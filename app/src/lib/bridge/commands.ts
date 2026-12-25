@@ -5,6 +5,7 @@ import {
   cfgActivityMark,
   cfgDiagMark,
   cfgIncidentGet,
+  cfgScopeGet,
   edDocCreate,
   edDocOpen,
   edDocRename,
@@ -74,6 +75,7 @@ export interface WritingCommands {
   readonly cfgDiagMark: typeof cfgDiagMark;
   readonly cfgIncidentGet: typeof cfgIncidentGet;
   readonly cfgActivityMark: typeof cfgActivityMark;
+  readonly cfgScopeGet: typeof cfgScopeGet;
 }
 
 export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
@@ -109,4 +111,5 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   cfgDiagMark,
   cfgIncidentGet,
   cfgActivityMark,
+  cfgScopeGet,
 };

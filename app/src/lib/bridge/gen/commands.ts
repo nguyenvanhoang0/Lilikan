@@ -16,6 +16,8 @@ import type { CfgLocalGetReq } from "../../types/gen/CfgLocalGetReq";
 import type { CfgLocalGetRes } from "../../types/gen/CfgLocalGetRes";
 import type { CfgLocalSetReq } from "../../types/gen/CfgLocalSetReq";
 import type { CfgLocalSetRes } from "../../types/gen/CfgLocalSetRes";
+import type { CfgScopeGetReq } from "../../types/gen/CfgScopeGetReq";
+import type { CfgScopeGetRes } from "../../types/gen/CfgScopeGetRes";
 import type { EdDocCreateReq } from "../../types/gen/EdDocCreateReq";
 import type { EdDocCreateRes } from "../../types/gen/EdDocCreateRes";
 import type { EdDocOpenReq } from "../../types/gen/EdDocOpenReq";
@@ -236,8 +238,6 @@ type CfgKitApplyReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgKitApplyRes = unknown; // Chờ ts-rs sinh kiểu.
 type CfgModuleSetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgModuleSetRes = unknown; // Chờ ts-rs sinh kiểu.
-type CfgScopeGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type CfgScopeGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddReq = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddRes = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaTagRemoveReq = unknown; // Chờ ts-rs sinh kiểu.

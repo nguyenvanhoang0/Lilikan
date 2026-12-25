@@ -107,3 +107,12 @@ pub(crate) fn cfg_local_get(
         value: result.value,
     })
 }
+
+/// Đọc giá trị hiệu lực của một phạm vi qua N6. Đích dùng cùng dạng dây với `cfg_local_*`; lỗi đi nguyên mã.
+#[tauri::command(async)]
+pub(crate) fn cfg_scope_get(
+    state: State<'_, AppState>,
+    req: configuration::CfgScopeGetReq,
+) -> Result<configuration::CfgScopeGetRes, AppError> {
+    configuration::cfg_scope_get(&state.session()?.vault, req)
+}

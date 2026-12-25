@@ -5,6 +5,7 @@
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
   import { provideCommands } from "../lib/bridge/app-commands";
+  import { createScopeFeatures } from "../lib/bridge/scope-features";
   import type { BackupSample } from "../lib/bridge/backup-commands";
   import { isTauri } from "../lib/bridge/runtime";
   import { tauriBackup } from "../lib/bridge/tauri-backup";
@@ -214,6 +215,15 @@
   let vaultTargets = $state<VaultLastGetRes | null>(null);
   let workspaceOpened = $state(false);
   let vaultFolder = $state<string | null>(null);
+  // `vault_status.read_only` của lượt mở kho: khai báo trước `provideCommands` để màn đăng ký đọc được ngay (P-C26).
+  // Trang Truyện, trang Quyển và Studio không cho đổi tên (P-B57), mọi màn không cho tạo bản thảo (P-B59).
+  let vaultReadOnly = $state(false);
+  const scopeFeatures = untrack(() =>
+    createScopeFeatures({
+      cfgScopeGet: (req) => commands.cfgScopeGet(req),
+      vaultFolder: () => vaultFolder,
+    }),
+  );
   // Lệnh cho các màn ở `register.ts` (phiếu P-B97).
   untrack(() =>
     provideCommands({
@@ -221,11 +231,10 @@
       pickFolder: pickExportFolder ?? pickVaultFolder,
       backupError: (error) => backupError(error),
       vaultFolder: () => vaultFolder,
+      readOnly: () => vaultReadOnly,
+      features: scopeFeatures,
     }),
   );
-  // `vault_status.read_only` của lượt mở kho: trang Truyện, trang Quyển và Studio không cho đổi tên (P-B57),
-  // mọi màn không cho tạo bản thảo (P-B59).
-  let vaultReadOnly = $state(false);
   let folderAvailable = $state(true);
   // Trong Tauri dùng cầu thật cho màn Cài đặt › Dữ liệu; giữ VaultGate trên cầu mẫu vì biên nhận relink/rebuild chưa trả vault_folder.
   const settingsBackup = untrack(
@@ -873,8 +882,9 @@
       folderAvailable =
         opened.vault_status.folder_exists &&
         opened.vault_status.folder_state !== "missing";
-      // Phiên kho mới: bỏ lượt báo và dòng nhắc của kho trước.
+      // Phiên kho mới: bỏ lượt báo, dòng nhắc và tính năng đã nhớ của kho trước (kể cả cùng đường dẫn).
       backupReport += 1;
+      scopeFeatures.invalidate();
       if (vaultFolder !== opened.vault_status.vault_folder) {
         awayFromStudio = false;
         movedDocs.clear();

@@ -78,6 +78,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         backup::vault_backup_restore,
         configuration::cfg_local_get,
         configuration::cfg_local_set,
+        configuration::cfg_scope_get,
         backup::vault_folder_relink,
         backup::vault_rebuild_folder,
         jobs::vault_job_status,
