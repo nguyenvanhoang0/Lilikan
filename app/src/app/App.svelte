@@ -4,9 +4,11 @@
      trang (tải lại một tuyến) thì giữ trang đó. Vỏ giữ lượt tạo bản thảo của mọi màn và phím Ctrl+N (P-B59). -->
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
+  import { provideCommands } from "../lib/bridge/app-commands";
   import type { BackupSample } from "../lib/bridge/backup-commands";
   import { isTauri } from "../lib/bridge/runtime";
   import { tauriBackup } from "../lib/bridge/tauri-backup";
+  import { backupError } from "../lib/features/settings/backup-text";
   import SettingsPage from "../lib/features/settings/SettingsPage.svelte";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import type {
@@ -200,6 +202,15 @@
   let vaultTargets = $state<VaultLastGetRes | null>(null);
   let workspaceOpened = $state(false);
   let vaultFolder = $state<string | null>(null);
+  // Lệnh cho các màn ở `register.ts` (phiếu P-B97).
+  untrack(() =>
+    provideCommands({
+      ...commands,
+      pickFolder: pickExportFolder ?? pickVaultFolder,
+      backupError: (error) => backupError(error),
+      vaultFolder: () => vaultFolder,
+    }),
+  );
   // `vault_status.read_only` của lượt mở kho: trang Truyện, trang Quyển và Studio không cho đổi tên (P-B57),
   // mọi màn không cho tạo bản thảo (P-B59).
   let vaultReadOnly = $state(false);
@@ -855,6 +866,12 @@
         onreturn={() => navigate(settingsReturn)}
         onopen={(folder: string) =>
           void start({ op_id: newOpId(), vault_folder: folder }, "library")}
+        onexport={() =>
+          navigate({
+            page: "feature",
+            id: "export-markdown",
+            params: new URLSearchParams(),
+          })}
       />
     </main>
   </div>
