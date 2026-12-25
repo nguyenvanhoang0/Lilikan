@@ -1,0 +1,177 @@
+<!-- Mục Sản lượng (phiếu P-B72; A26 `.kp`, `.bars`): số tổng chỉ gồm phần đã đo; 0, «Chưa đo» và thiếu dữ liệu là ba
+     nghĩa khác nhau. -->
+<script lang="ts">
+  import { t } from "../../i18n/translate";
+  import Button from "../../ui/basic/Button.svelte";
+  import type { JourneyLink, Output } from "./journey";
+  import { formatNumber, rangeLabel } from "./labels";
+  import Stats from "./Stats.svelte";
+
+  interface Props {
+    lead: string;
+    output: Output;
+    today: string;
+    onopen: (link: JourneyLink) => void;
+  }
+
+  let { lead, output, today, onopen }: Props = $props();
+
+  const id = $props.id();
+  let expanded = $state(false);
+  const most = $derived(
+    Math.max(1, ...output.days.map((item) => item.words ?? 0)),
+  );
+  const gaps = $derived(
+    output.days
+      .filter((item) => item.words === null)
+      .map((item) => rangeLabel(item.range, today))
+      .join(", "),
+  );
+</script>
+
+<p>{lead}</p>
+<Stats
+  items={[
+    { value: output.words, label: t("journey.output.words") },
+    { value: output.minutes, label: t("journey.output.minutes") },
+    { value: output.active_sessions, label: t("journey.output.sessions") },
+  ]}
+/>
+<ul aria-label={t("journey.output.days")}>
+  {#each output.days as item (item.range.from_day)}
+    <li class:gap={item.words === null}>
+      <span>{rangeLabel(item.range, today)}</span>
+      <span
+        class="bar"
+        aria-hidden="true"
+        style:inline-size={`${((item.words ?? most) / most) * 100}%`}
+      ></span>
+      <b>
+        {item.words === null
+          ? t("journey.unmeasured")
+          : t("journey.words", { count: formatNumber(item.words) })}
+      </b>
+    </li>
+  {/each}
+</ul>
+<p>
+  {#if gaps}{t("journey.output.gap", { days: gaps })}{/if}
+  {t("journey.output.measured_only")}
+</p>
+<button
+  type="button"
+  class="toggle"
+  aria-expanded={expanded}
+  aria-controls={`${id}-help`}
+  onclick={() => (expanded = !expanded)}
+>
+  <span class="chevron" aria-hidden="true"></span>
+  {t("journey.output.help")}
+</button>
+<p id={`${id}-help`} hidden={!expanded}>
+  {t("journey.output.help_text", { count: output.active_sessions })}
+</p>
+<div class="commands">
+  <Button
+    label={t("journey.output.log_options")}
+    onclick={() => onopen({ kind: "log_options" })}
+  />
+</div>
+
+<style>
+  p {
+    margin: var(--space-2) 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+  }
+
+  /* A26 `.bars`: rộng nhất 560 px; `.br2`: ngày 70 px, số 90 px. */
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    max-inline-size: calc(var(--space-8) * 8 - var(--space-4));
+    margin: var(--space-4) 0 var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: var(--space-8) minmax(0, 1fr) calc(
+        var(--space-8) + var(--space-4)
+      );
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+  }
+
+  .bar {
+    box-sizing: border-box;
+    block-size: var(--space-3);
+    border-radius: var(--space-1);
+    background: var(--color-accent);
+  }
+
+  .gap .bar {
+    border: var(--border-width) dashed var(--color-text-muted);
+    background: repeating-linear-gradient(
+      45deg,
+      var(--color-line) 0 var(--space-1),
+      transparent var(--space-1) var(--space-2)
+    );
+  }
+
+  b {
+    font-weight: var(--font-weight-medium);
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gap b {
+    color: var(--color-text-muted);
+  }
+
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--control-height);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text);
+    font: inherit;
+    font-weight: var(--font-weight-strong);
+    cursor: pointer;
+  }
+
+  .toggle:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-width);
+  }
+
+  .chevron {
+    inline-size: var(--space-2);
+    block-size: var(--space-2);
+    border-block-end: 1.5px solid currentColor;
+    border-inline-end: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+  }
+
+  .toggle[aria-expanded="true"] .chevron {
+    transform: rotate(45deg);
+  }
+
+  .commands {
+    margin-block-start: var(--space-3);
+  }
+
+  @media (forced-colors: active) {
+    .bar {
+      background: CanvasText;
+    }
+  }
+</style>

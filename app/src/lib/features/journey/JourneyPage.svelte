@@ -1,0 +1,364 @@
+<!-- Tab Hành trình viết (phiếu P-B72; A26 mục 2): Phiên, Cột mốc, Tiến độ, Sản lượng. Màn chỉ nhận dữ liệu và hàm xử lý
+     qua props. -->
+<script lang="ts">
+  import { untrack } from "svelte";
+  import { t } from "../../i18n/translate";
+  import type { ViewState } from "../../shell/view-state";
+  import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
+  import Button from "../../ui/basic/Button.svelte";
+  import EmptyState from "../../ui/basic/EmptyState.svelte";
+  import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
+  import Tabs from "../../ui/basic/Tabs.svelte";
+  import Dropdown from "../../ui/overlay/Dropdown.svelte";
+  import { isComposing } from "../../ui/overlay/keyboard";
+  import {
+    DEFAULT_FILTER,
+    gapsIn,
+    outputIn,
+    periodRange,
+    scopeVolume,
+    sessionsIn,
+    stageTotals,
+    volumeScope,
+    type JourneyData,
+    type JourneyFilter,
+    type JourneyLink,
+    type JourneyPeriodKey,
+    type JourneyTab,
+    type MilestoneAction,
+  } from "./journey";
+  import { rangeLabel, rangeSentence, scopeName } from "./labels";
+  import MilestoneList from "./MilestoneList.svelte";
+  import OutputView from "./OutputView.svelte";
+  import SessionList from "./SessionList.svelte";
+  import Stats from "./Stats.svelte";
+
+  interface Props {
+    data: JourneyData;
+    situation: ViewState;
+    initialFilter?: JourneyFilter;
+    now: () => number;
+    onaction: (action: MilestoneAction) => void;
+    // Mở bản đã ghi, tài liệu, trang Tiến độ, Cài đặt.
+    onopen: (link: JourneyLink) => void;
+    onretry: () => void;
+    // Quay lại vùng viết.
+    onback: () => void;
+  }
+
+  let {
+    data,
+    situation,
+    initialFilter = DEFAULT_FILTER,
+    now,
+    onaction,
+    onopen,
+    onretry,
+    onback,
+  }: Props = $props();
+
+  const TABS: readonly JourneyTab[] = [
+    "sessions",
+    "milestones",
+    "progress",
+    "output",
+  ];
+  const PERIODS: readonly JourneyPeriodKey[] = ["current", "previous"];
+
+  let root: HTMLDivElement;
+  let tab = $state<JourneyTab>("sessions");
+  let filter = $state(untrack(() => initialFilter));
+
+  const scopes = $derived([
+    ...["all", "story"].map((value) => ({
+      value,
+      label: scopeName(data, value),
+    })),
+    ...data.volumes.map((volume) => ({
+      value: volumeScope(volume.volume_id),
+      label: volume.title,
+    })),
+    { value: "standalone", label: scopeName(data, "standalone") },
+  ]);
+  const periods = $derived(
+    PERIODS.map((value) => ({
+      value,
+      label: rangeLabel(periodRange(data.today, value), data.today),
+    })),
+  );
+  // Cột mốc và Tiến độ không theo kỳ.
+  const hasPeriod = $derived(tab === "sessions" || tab === "output");
+  const readable = $derived(
+    !["first", "loading", "busy", "locked"].includes(situation),
+  );
+  const sessions = $derived(sessionsIn(data, filter));
+  const gaps = $derived(gapsIn(data, filter));
+  const output = $derived(outputIn(data, filter));
+  const stages = $derived(stageTotals(data, filter.scope));
+  const currentDoc = $derived(
+    data.docs.find((doc) => doc.doc_id === data.current_doc_id),
+  );
+  const progressLead = $derived(
+    t("journey.progress.lead", {
+      story: data.story_title,
+      scope:
+        scopeVolume(filter.scope) !== null
+          ? scopeName(data, filter.scope)
+          : t("journey.progress.whole_story"),
+    }),
+  );
+
+  const resetFilter = () => (filter = DEFAULT_FILTER);
+
+  // Esc ở gốc trang quay lại vùng viết. Hộp, menu và form tự nhận Esc của mình; phím giữ lì không đóng tiếp trang sau
+  // khi vừa đóng hộp.
+  function onWindowKeydown(event: KeyboardEvent): void {
+    if (event.key !== "Escape" || event.defaultPrevented || event.repeat)
+      return;
+    if (isComposing(event)) return;
+    const target = event.target;
+    const doc = root.ownerDocument;
+    if (doc.querySelector("dialog[open]")) return;
+    if (
+      target === doc.body ||
+      (target instanceof Element && root.contains(target))
+    )
+      onback();
+  }
+</script>
+
+<svelte:window onkeydown={onWindowKeydown} />
+
+{#snippet noMatch()}
+  <EmptyState title={t("journey.no_match.title")}>
+    {#snippet actions()}
+      <Button label={t("journey.no_match.action")} onclick={resetFilter} />
+    {/snippet}
+  </EmptyState>
+{/snippet}
+
+{#snippet content()}
+  {#if tab === "sessions"}
+    {#if sessions.length === 0 && gaps.length === 0}
+      {@render noMatch()}
+    {:else}
+      <!-- Đổi bộ lọc thì nạp lại từ 24 phiên đầu. -->
+      {#key filter}
+        <SessionList
+          {data}
+          lead={rangeSentence(
+            periodRange(data.today, filter.period),
+            data.today,
+          )}
+          {sessions}
+          {gaps}
+          {onopen}
+        />
+      {/key}
+    {/if}
+  {:else if tab === "milestones"}
+    <MilestoneList
+      {data}
+      scope={filter.scope}
+      readonly={situation === "read_only"}
+      {now}
+      {onaction}
+      onscope={(scope: string) => (filter = { ...filter, scope })}
+      onreset={resetFilter}
+    />
+  {:else if tab === "progress"}
+    {#if stages}
+      <p>{progressLead}</p>
+      <Stats
+        items={stages.map((item) => ({
+          value: item.count,
+          label: t(`journey.stage.${item.stage}`),
+        }))}
+      />
+      <div class="commands">
+        {#if currentDoc}
+          <Button
+            label={currentDoc.chapter_no === null
+              ? currentDoc.title
+              : t("journey.progress.open_chapter", {
+                  number: currentDoc.chapter_no,
+                })}
+            onclick={() => onopen({ kind: "doc", doc_id: currentDoc.doc_id })}
+          />
+        {/if}
+        <Button
+          label={t("journey.progress.open")}
+          onclick={() => onopen({ kind: "progress" })}
+        />
+      </div>
+    {:else}
+      <EmptyState title={t("journey.progress.empty")}>
+        {#snippet actions()}
+          <Button label={t("journey.no_match.action")} onclick={resetFilter} />
+        {/snippet}
+      </EmptyState>
+    {/if}
+  {:else if output.days.length === 0 && sessions.length === 0}
+    {@render noMatch()}
+  {:else}
+    <OutputView
+      lead={t("journey.output.lead", { scope: scopeName(data, filter.scope) })}
+      {output}
+      today={data.today}
+      {onopen}
+    />
+  {/if}
+{/snippet}
+
+<div class="page" bind:this={root}>
+  <header>
+    <div>
+      <p class="crumb">{t("journey.crumb", { story: data.story_title })}</p>
+      <h1>{t("journey.title")}</h1>
+    </div>
+    <Button label={t("journey.back")} onclick={onback}>
+      {#snippet icon()}
+        <svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+      {/snippet}
+    </Button>
+  </header>
+  <Tabs
+    label={t("journey.views")}
+    tabs={TABS.map((id) => ({ id, label: t(`journey.tab.${id}`) }))}
+    selected={tab}
+    onselect={(id: string) => (tab = id as JourneyTab)}
+  >
+    {#snippet panel()}
+      {#if situation === "off"}
+        <EmptyState
+          title={t("journey.off.title")}
+          description={t("journey.off.text")}
+        >
+          {#snippet actions()}
+            <Button
+              label={t("journey.off.action")}
+              onclick={() => onopen({ kind: "tools" })}
+            />
+          {/snippet}
+        </EmptyState>
+      {:else}
+        <div class="tools">
+          <Dropdown
+            label={t("journey.filter.scope")}
+            options={scopes}
+            value={filter.scope}
+            onchange={(scope: string) => (filter = { ...filter, scope })}
+          />
+          {#if hasPeriod}
+            <div class="period">
+              <span aria-hidden="true">{t("journey.filter.period")}</span>
+              <SegmentedControl
+                label={t("journey.filter.period")}
+                options={periods}
+                value={filter.period}
+                onchange={(period: JourneyPeriodKey) =>
+                  (filter = { ...filter, period })}
+              />
+            </div>
+          {/if}
+        </div>
+        <ViewStateNotice state={situation} {onretry} onreopen={onretry} />
+        {#if situation === "loading"}
+          <div aria-busy="true"><LoadingState /></div>
+        {:else if situation === "first"}
+          <EmptyState
+            title={t("journey.first.title")}
+            description={t("journey.first.text")}
+          >
+            {#snippet actions()}
+              <Button label={t("journey.back")} onclick={onback} />
+            {/snippet}
+          </EmptyState>
+        {:else if readable}
+          {@render content()}
+        {/if}
+      {/if}
+    {/snippet}
+  </Tabs>
+</div>
+
+<style>
+  /* A26 `.jm`: lề 20 px trên, 32 px hai bên, 30 px dưới. */
+  .page {
+    padding: var(--space-5) var(--space-6) var(--space-6);
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-block-end: var(--space-3);
+  }
+
+  p {
+    margin: var(--space-2) 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+  }
+
+  .crumb {
+    margin: 0;
+  }
+
+  /* Tiêu đề 28 px của bản sao, xấp xỉ gấp đôi cỡ tiêu đề mục. */
+  h1 {
+    margin: 0;
+    font-family: var(--font-writing);
+    font-size: calc(var(--font-size-heading) * 2);
+    font-weight: var(--font-weight-regular);
+    line-height: 1.2;
+  }
+
+  svg {
+    display: block;
+    inline-size: var(--space-4);
+    block-size: var(--space-4);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .tools,
+  .period,
+  .commands {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .tools {
+    gap: var(--space-3);
+    margin-block-end: var(--space-3);
+  }
+
+  .period {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+  }
+
+  .commands {
+    margin-block: var(--space-3);
+  }
+
+  .page :global(.notice) {
+    margin-block-end: var(--space-3);
+  }
+
+  @media (width < 840px) {
+    .page {
+      padding: var(--space-4);
+    }
+  }
+</style>
