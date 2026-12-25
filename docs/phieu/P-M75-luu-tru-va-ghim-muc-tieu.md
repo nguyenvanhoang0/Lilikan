@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `m08_journey`; hộp Mục tiêu viết của [P-B72](P-B72-hanh-trinh-viet.md); phiếu nối Hành trình viết (P-B49, dự kiến).
 - **Bản sửa của** Không có. Mô phỏng #776 của [P-B72](P-B72-hanh-trinh-viet.md) thấy lõi chưa có Lưu trữ mục tiêu và ghim mục tiêu, dù bảng đã có chỗ; chủ dự án đồng ý 24/12 22:13. Sửa 25/12 (TL) theo mô phỏng #803, chủ dự án đồng ý 08:26: dừng ngay từ ngày bỏ mục tiêu, thêm cột ngày Lưu trữ, thứ tự kiểm ở các ca biên.
 
-- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #803 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #803 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md), [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md) đã gộp); **Mở khóa** P-B49 (dự kiến)
 
 ## Mục lục đọc
@@ -81,15 +81,15 @@ Hiện lõi tạo, đổi, tạm dừng được mục tiêu, nhưng không bỏ
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Lưu trữ, lấy lại, đọc tiến độ
-- [ ] Ghim, danh sách, tạo có `goal_id`
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Lưu trữ, lấy lại, đọc tiến độ
+- [x] Ghim, danh sách, tạo có `goal_id`
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười bảy ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
-- [ ] Bộ thử của P-M23, P-M29, P-B44 đạt; chỉ thêm hai trường ở chỗ tạo mục tiêu.
+- [x] Mười bảy ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [x] Bộ thử của P-M23, P-M29, P-B44 đạt; chỉ thêm hai trường ở chỗ tạo mục tiêu.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -97,3 +97,14 @@ Hiện lõi tạo, đổi, tạm dừng được mục tiêu, nhưng không bỏ
 Lệnh Tauri và giao diện (P-B49); mục Mục tiêu theo kỳ (A27); chuỗi ngày viết.
 
 ## Bàn giao
+
+- **Đã đọc** 6/6. Đọc thêm phần còn lại của `goals.rs`, `goal_progress.rs`, `milestones.rs` (phiếu sửa chính các tệp này), `jour_pin_sort` ở `commands.rs` (kiểm ghim mục tiêu không lọt vào danh sách cột mốc) và mô phỏng #803.
+- **Đã xong** Bỏ mục tiêu ngày 20/12 thì từ 20/12 không còn chỉ tiêu, các ngày trước đọc như cũ; lấy lại cùng ngày thì mọi hàng như chưa bỏ; lấy lại 24/12 thì 20–23/12 thành tạm dừng. Có ghim, đọc danh sách, tạo kèm `goal_id` và ghim. Lần hẹn đã chạy trước ngày Lưu trữ mà chưa lượt ghi nào chốt vẫn được giữ là lịch sử (ca kề Bất biến 1).
+- **Chỗ cần biết khi nối P-B49** `list_pinned_goals(today)` nhận ngày đọc vì mỗi ghim trả cả `GoalItem` có `target`. `list_goals` và `list_pinned_goals` không ghi: tới ngày hẹn thì trả chỉ tiêu mới và `waiting` trống. Gửi lại lượt tạo không ghim lại.
+- **Kiểm** Kết quả ở thân PR.
+- **Còn mở** Tên lệnh `jour_goal_*` và giao diện: P-B49.
+- **Tiêu hao** 1 phiên. Phiên không cung cấp số đo hạn mức hay đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án**
+
+- Mục tiêu tạo với ngày bắt đầu ở tương lai (tạo hôm nay, bắt đầu 25/12) thì trước ngày đó chưa bỏ được: trả `conflict.state` như đồng hồ lùi, giống Tạm dừng hiện nay. Có cần cho bỏ trước ngày bắt đầu không? Đã giữ cách hẹp theo Bất biến 7.
