@@ -42,6 +42,7 @@ import type { StoryId } from "../types/gen/StoryId";
 import type { Volume } from "../types/gen/Volume";
 import type { VolumeId } from "../types/gen/VolumeId";
 import { firstLine } from "../features/library/draft-text";
+import { DEFAULT_SHELF_PAGE_SIZE } from "../features/library/library-adapter";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import type { VaultLastTarget } from "../types/gen/VaultLastTarget";
 import type { WritingCommands } from "./commands";
@@ -406,7 +407,7 @@ function sampleText(content: JsonValue): string {
     .join("\n\n");
 }
 
-function sampleExportFileName(title: string): string {
+function sampleExportFileName(title: string, position: number): string {
   const cleaned = Array.from(title)
     .filter((ch) => {
       const code = ch.charCodeAt(0);
@@ -416,8 +417,10 @@ function sampleExportFileName(title: string): string {
     .trimStart()
     .replace(/[.\s]+$/u, "");
   const stem = (cleaned || "Chương").slice(0, 60).replace(/[.\s]+$/u, "");
-  return `001-${stem || "Chương"}.md`;
+  return `${String(position).padStart(3, "0")}-${stem || "Chương"}.md`;
 }
+
+const SAMPLE_EXPORT_BATCH = 10;
 
 interface SampleExportJob {
   phase: "queued" | "running" | "done" | "failed" | "cancelled";
@@ -427,7 +430,7 @@ interface SampleExportJob {
   polls: number;
   conflict: boolean;
   singleChapter: boolean;
-  fileName: string;
+  fileNames: string[];
 }
 
 export function sampleCommands(
@@ -669,7 +672,7 @@ export function sampleCommands(
           );
         }
         const offset = req.offset ?? 0;
-        const end = req.limit === null ? undefined : offset + req.limit;
+        const end = offset + (req.limit ?? DEFAULT_SHELF_PAGE_SIZE);
         return {
           stories: stories.slice(offset, end),
           total_stories: stories.length,
@@ -1061,15 +1064,23 @@ export function sampleCommands(
         req.directory === null ? await pickExportFolder() : req.directory;
       if (directory === null) return { status: "cancelled" as const };
       if (directory === "") return rejectWith(appError("input.invalid"));
+      // Lõi ghi sổ việc nền vào kho nên kho chỉ đọc không xuất được.
+      if (options.readOnly) return rejectWith(appError("vault.read_only"));
       return once(req.op_id, () => {
         findStory(req.story_id);
         const scope = req.scope;
         const singleChapter = typeof scope === "object" && "Chapter" in scope;
-        const chapterTitle = singleChapter
-          ? (state.chapters.find((item) => item.chapter_id === scope.Chapter)
-              ?.title ?? "Chương")
-          : "Chương";
-        const fileName = sampleExportFileName(chapterTitle);
+        const fileNames = state.chapters
+          .filter((chapter) => {
+            if (chapter.story_id !== req.story_id) return false;
+            if (scope === "Story") return true;
+            return "Chapter" in scope
+              ? chapter.chapter_id === scope.Chapter
+              : chapter.volume_id === scope.Volume;
+          })
+          .filter(({ archived }) => archived !== true || req.include_archived)
+          .sort((left, right) => left.sort_key.localeCompare(right.sort_key))
+          .map(({ title }, index) => sampleExportFileName(title, index + 1));
         exportJobs.set(req.op_id, {
           phase: "queued",
           item_count: 0,
@@ -1078,7 +1089,7 @@ export function sampleCommands(
           polls: 0,
           conflict: Boolean(options.exportConflict && !req.replace_existing),
           singleChapter,
-          fileName,
+          fileNames,
         });
         return { status: "accepted" as const, job_id: req.op_id };
       });
@@ -1095,16 +1106,23 @@ export function sampleCommands(
               code: ERROR_CODE["conflict.state"],
               retry: ERROR_RETRY["conflict.state"],
               detail: "Export paths are occupied",
-              fields: [{ field: job.fileName, reason_key: "exists" }],
+              fields: job.fileNames.map((field) => ({
+                field,
+                reason_key: "exists",
+              })),
             };
-          } else if (job.polls === 1) {
-            job.phase = "running";
           } else {
-            job.phase = "done";
-            job.item_count = 1;
-            job.receipt = job.singleChapter
-              ? { file_name: job.fileName }
-              : null;
+            // Lượt hỏi đầu thấy việc vừa chạy, mỗi lượt sau thêm một lô.
+            job.item_count = Math.min(
+              (job.polls - 1) * SAMPLE_EXPORT_BATCH,
+              job.fileNames.length,
+            );
+            const done =
+              job.polls > 1 && job.item_count === job.fileNames.length;
+            job.phase = done ? "done" : "running";
+            const [file_name] = job.fileNames;
+            if (done && job.singleChapter && file_name !== undefined)
+              job.receipt = { file_name };
           }
         }
         return {

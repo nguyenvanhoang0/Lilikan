@@ -765,6 +765,10 @@
   "settings.restore.revision": "Mốc",
   "settings.restore.safety": "Kho đang mở không bị ghi đè. Lilikan kiểm đủ gói rồi mới thêm kho mới.",
   "settings.restore.title": "Phục hồi toàn Thư viện",
+  "settings.transfer.export": "Xuất Markdown",
+  "settings.transfer.export_description": "Mỗi Chương một tệp .md; chọn Chương, Quyển hoặc cả Truyện.",
+  "settings.transfer.export_entry": "Xuất Markdown…",
+  "settings.transfer.title": "Nhập và xuất",
   "settings.vault.description": "Nơi giữ Truyện, bản thảo và hồ sơ Wiki. Chuyển kho luôn qua hộp xem trước.",
   "settings.vault.folder": "Thư mục kho",
   "settings.vault.title": "Kho"
