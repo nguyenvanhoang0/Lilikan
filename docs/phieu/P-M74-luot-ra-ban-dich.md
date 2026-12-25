@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `m10_tr`; phiếu nối Đối chiếu bản dịch (P-B50, dự kiến); màn [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md).
 - **Bản sửa của** Không có. Mô phỏng #781 của [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md) (câu 2) thấy lõi có bảng `tr_reviews` mà chưa có ca dùng ghi; chủ dự án đồng ý 24/12 22:13. Sửa 25/12 (TL) theo mô phỏng #802, chủ dự án đồng ý 08:26: cột thứ tự ghi của lượt rà, đủ năm khóa trong gói, thứ tự kiểm khi gửi lại, một ca cũ của P-M38 được đổi.
 
-- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** S · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #802 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** S · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #802 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Hope23232 (tự động II)
 - **Cần có trước** — ([P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md), [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md), [P-B45](P-B45-lenh-tauri-doi-chieu-ban-dich.md) đã gộp); **Mở khóa** P-B50 (dự kiến)
 
 ## Mục lục đọc
