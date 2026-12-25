@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi lối mở khung phụ: hồ sơ Wiki, bản dịch ([P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md)), Kiểm tra ([P-B98](P-B98-kiem-tra-trong-luc-viet.md)); [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md).
 - **Bản sửa của** Không có. A1.2 #116 (thiết kế 24/12, PR #804). Chủ dự án chốt 24/12 23:42: mỗi khung xếp chồng cao ít nhất 240 px. Sửa 25/12 (TL) theo mô phỏng #814, chủ dự án đồng ý 08:26: ví dụ theo kích thước vùng khung, hai câu khác nhau khi thiếu ngang và thiếu cao, hỏi cả khi mở khung phụ đầu tiên.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #814 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #814 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) đã gộp); **Mở khóa** phiếu nối các lối mở khung phụ (dự kiến)
 
 ## Mục lục đọc
@@ -72,23 +72,23 @@ A1.2 #116; A0 chưa vẽ hộp này. Dùng `Dialog` chung, ba nút, nút chính 
 
 ## Tiến độ
 
-- [ ] Hàm đủ chỗ và bộ thử Node
-- [ ] Một cửa vào, hộp hỏi
-- [ ] Chiều cao, kéo khe, Bàn giao
+- [x] Hàm đủ chỗ và bộ thử Node
+- [x] Một cửa vào, hộp hỏi
+- [x] Chiều cao, kéo khe, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu, ở cả hai kiểu khung; đúng câu theo từng lý do.
-- [ ] Đang chọn Một khung với hai khung, mở bản thứ ba ở cửa sổ rộng: thành Một lớn hai chồng. Đang ở tab Timeline, mở khung phụ: tới tab có bản chính.
-- [ ] Hàm đủ chỗ: đúng ngưỡng bề ngang và chiều cao thì đủ, thiếu 1 px thì không, ở Có khe và Liền khung.
-- [ ] Cửa sổ rộng nhưng thấp: bỏ qua Một lớn hai chồng, chọn Ba cột khi đủ ngang; không thì hỏi.
-- [ ] «Mở ở tab mới»: khung viết giữ chữ đang gõ, Ctrl+Z, vị trí cuộn; quyền sửa không đổi.
-- [ ] «Thay»: khung phụ cũ đóng, khung chính và khung đang sửa còn nguyên. Khung phụ duy nhất đang giữ quyền sửa: nút mờ.
-- [ ] «Thôi» và Esc: không đổi tab, khung, bố cục; focus về chỗ gọi.
-- [ ] Mở lại bản đang mở ở tab khác: tới tab đó, không hộp nào.
-- [ ] Đang ba khung xếp chồng, hạ chiều cao: về Hai cột có tab con, không mất khung; nâng lại thì như cũ.
-- [ ] Kéo khe hàng bằng chuột và phím: dừng ở 240 px.
-- [ ] Ca của P-B63 đạt; chỉ được đổi kỳ vọng `stacked_rows_keep_one_fifth_of_divisible_height`, `row_grip_stops_at_one_fifth_for_mouse_and_keys` và lời gọi `effectiveLayout` (thêm chiều cao).
+- [x] Ca ở Mục tiêu, ở cả hai kiểu khung; đúng câu theo từng lý do.
+- [x] Đang chọn Một khung với hai khung, mở bản thứ ba ở cửa sổ rộng: thành Một lớn hai chồng. Đang ở tab Timeline, mở khung phụ: tới tab có bản chính.
+- [x] Hàm đủ chỗ: đúng ngưỡng bề ngang và chiều cao thì đủ, thiếu 1 px thì không, ở Có khe và Liền khung.
+- [x] Cửa sổ rộng nhưng thấp: bỏ qua Một lớn hai chồng, chọn Ba cột khi đủ ngang; không thì hỏi.
+- [x] «Mở ở tab mới»: khung viết giữ chữ đang gõ, Ctrl+Z, vị trí cuộn; quyền sửa không đổi.
+- [x] «Thay»: khung phụ cũ đóng, khung chính và khung đang sửa còn nguyên. Khung phụ duy nhất đang giữ quyền sửa: nút mờ.
+- [x] «Thôi» và Esc: không đổi tab, khung, bố cục; focus về chỗ gọi.
+- [x] Mở lại bản đang mở ở tab khác: tới tab đó, không hộp nào.
+- [x] Đang ba khung xếp chồng, hạ chiều cao: về Hai cột có tab con, không mất khung; nâng lại thì như cũ.
+- [x] Kéo khe hàng bằng chuột và phím: dừng ở 240 px.
+- [x] Ca của P-B63 đạt; chỉ được đổi kỳ vọng `stacked_rows_keep_one_fifth_of_divisible_height`, `row_grip_stops_at_one_fifth_for_mouse_and_keys` và lời gọi `effectiveLayout` (thêm chiều cao).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xem hình trên Windows.
 
@@ -97,3 +97,16 @@ A1.2 #116; A0 chưa vẽ hộp này. Dùng `Dialog` chung, ba nút, nút chính 
 Nối hồ sơ Wiki, bản dịch, Kiểm tra vào `requestFrame` (phiếu nối); Doc thật ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) dùng lại hàm này, bên gộp sau lấy `main`).
 
 ## Bàn giao
+
+- **Đã đọc:** 10/10. Đọc thêm `StudioTabs.svelte`, `tabs.ts`, `layout.ts`, `FrameArea.svelte` (phiếu sửa đúng các tệp này) và `ui/overlay/modal.ts` (thứ tự trả tiêu điểm khi hộp đóng).
+- **Đã xong:** `requestFrame(doc)` ở `StudioTabs` là cửa vào chung, ô trống cũng gọi hàm này. Quyết định mở, đổi bố cục hay hỏi nằm ở hàm thuần `planFrame`; đủ chỗ ở `layoutFits`. Bố cục xếp chồng về Hai cột khi vùng khung quá thấp; khe hàng dừng ở 240 px.
+- **Cho phiếu nối:** `doc` phải có trong `documents`. Gọi từ nút thì để mặc định, «Thôi» trả tiêu điểm về nút đó; chưa có nút gọi thật nên mới thử qua địa chỉ.
+- **Kiểm:** 12 ca Node và 22 ca Playwright đỏ trên mã cũ, nay xanh. Hai ca 20 % của P-B63 đổi kỳ vọng nên đổi tên theo mức 240 px. Kết quả bộ đầy đủ: thân PR #841. Ảnh: `app/screenshots/P-B99/`.
+- **Chỗ lệch bản sao:** A0 chưa vẽ hộp này. Khung tạm theo A1.2 `1798123671-83e7`; phần hình ở [nợ hình](../phat-trien/no-hinh/P-B99.md).
+- **Còn mở:** Người kiểm xem hình trên Windows. P-B95 (#834) cũng sửa `tabs.ts`, bên gộp sau lấy `main`.
+- **Tiêu hao:** 1 phiên; không đọc được % hạn mức.
+
+**Câu hỏi cho chủ dự án:**
+
+1. Tab có một khung mà bố cục đang chọn còn ô trống (ví dụ Ba cột): phiếu ghi đổi sang Hai cột. Tôi giữ bố cục đang chọn, vì đổi thì bấm ô trống ở Ba cột sẽ mất một cột và hỏng ca của P-B63. Có đúng ý không?
+2. Bản mẫu có thêm Chương 10 để thử ca tab đủ ba khung, nên ô trống ở màn mẫu có thể hiện thêm «Mở Chương 10». Chấp nhận được không?
