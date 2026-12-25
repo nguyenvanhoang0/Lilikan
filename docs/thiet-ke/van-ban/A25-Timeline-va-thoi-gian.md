@@ -3,7 +3,7 @@
 Lilikan · Timeline và thời gian
 Soạn thảo, Thư viện · Timeline, lịch, Arc và thời gian thế giới
 ## Thời gian của truyện đặt ở nơi đang viết: cảnh sinh từ đoạn văn, giờ điền khi biết, phần ít dùng thu lại.
-Bảng làm lại T17 theo khuôn bảng A với năm bản thử. Tab Timeline của «Mùa gió chướng» có Bộ lịch và cột Arc; cảnh tạo từ vùng chọn ở Chương 12 rồi điền giờ từ Cần xử lý; Timeline độc lập ở Thư viện và đổi lịch từ trang Truyện; Wiki × Timeline bấm theo hàng, cột; trục nhiều mạch ở mức Nâng cao. Năm khung đo lại theo F4 đều giảm mạnh điều khiển và chữ, không còn đích nhỏ.
+Bảng làm lại T17 theo khuôn bảng A với bốn bản thử; Wiki × Timeline thử ở A5. Tab Timeline của «Mùa gió chướng» có Bộ lịch và cột Arc; cảnh tạo từ vùng chọn ở Chương 12 rồi điền giờ từ Cần xử lý; Timeline độc lập ở Thư viện và đổi lịch từ trang Truyện; Wiki × Timeline bấm theo hàng, cột; trục nhiều mạch ở mức Nâng cao. Năm khung đo lại theo F4 đều giảm mạnh điều khiển và chữ, không còn đích nhỏ.
 Chủ đề
 Đặt lại
 ### 1 · Tab Timeline, Bộ lịch và Arc
@@ -111,11 +111,7 @@ Cảnh mới chưa có giờ; nằm ngoài trục và vào Cần xử lý cho t�
 Hủy
 Tạo cảnh
 Cần xử lý › Cảnh thiếu giờ
-Độ chính xác
-Bậc
-Phần
-Sau cảnh
-Cuối để trống lấy đầu cảnh sau theo thứ tự kể nếu cảnh sau đã gắn; nếu không, cảnh còn ở Cần xử lý.
+Hộp Gắn thời gian ở mục 1, mở sẵn đúng cảnh này. Bản thử lưu giờ mẫu «Nước ròng · Chiều»; bản đủ mọi trường ở A16 mục 3.
 Hủy
 Lưu
 Bấm đoạn thứ hai để chọn nó; thanh nổi có Tạo cảnh từ vùng chọn…. Cảnh mới vào cột Timeline với dấu Thiếu giờ; Điền giờ… mở hộp Gắn thời gian ở đúng cảnh. «Chưa có Chương» thử cảnh dự kiến khi Truyện chưa có văn bản.
@@ -150,29 +146,11 @@ Hủy
 «+ Timeline» mở hộp có Phạm vi: Thuộc Truyện (cần chọn Truyện) hoặc Độc lập (không lấy Chương, cảnh hay lịch của Truyện nào). Ở trang Truyện, chọn lịch khác mở bước Quy đổi và neo; Hủy giữ lịch cũ, áp có Hoàn tác.
 ### 4 · Wiki × Timeline và bản ghi tại mốc
 Theo 09 M7 §2–3, A5 §4–6, F4 tab Wiki × Timeline. Bốn hồ sơ qua Chương 7–17.
-Soạn thảo · Mùa gió chướng
-#### Wiki × Timeline và bản ghi tại mốc
-(logo)Soạn thảo · Mùa gió chướng · Wiki × Timeline — Lilikan
-(logo)
-Soạn thảo › Mùa gió chướng › Wiki × Timeline
-## Wiki × Timeline
-Lớp Trạng thái
-
-Hồ sơ
-
-● Có mặt · ○ Được nhắc. Chấm chỉ là dấu, không phải nút: bấm tên hồ sơ hoặc số Chương.
-Xem tại mốc
-Sửa bản ghi…
-Gỡ bản ghi
-Mọi thay đổi đã lưuWiki × Timeline · 4 hồ sơ · Chương 7–17
-Hoàn tác
-Xem trong Lưu trữ
-Giá trị
-Hiệu lựctừ Chương 12
-Căn cứChương 12 · đoạn 3
-Hủy
-Lưu bản ghi
-Bấm tên hồ sơ để giữ Chương đang xem, bấm số Chương để giữ hồ sơ; dòng dưới đọc lại giao điểm. Xem tại mốc mở bản ghi của ô đó; ⋯ có Sửa bản ghi… và Gỡ bản ghi. Gỡ đọc lại khoảng hiệu lực và nêu giá trị còn hiệu lực, có Hoàn tác.
+Wiki × Timeline xem và thử ở A5. Mục này không còn bản thử riêng (24/12).
+Bấm theo hàng và cộtBấm tên hồ sơ hoặc số Chương; dấu ● Có mặt, ○ Được nhắc không phải nút.
+Sửa bản ghi…Ở khung Tại mốc của A5, trên từng thuộc tính. Mở form điền sẵn giá trị đang có.
+Gỡ bản ghiGiá trị trước đó có hiệu lực trở lại; có Hoàn tác. Bản ghi không vào Lưu trữ.
+Không còn giá trịÔ hiện «Chưa có bản ghi», không tự điền giá trị khác.
 ### 5 · Nhánh, lượt lặp, tầng thực tại và du hành
 Theo 09 M4 §3, M5 §4, A13 §5, A17, TL-09. Mức Nâng cao, kiểu xem Ngang.
 Soạn thảo · Timeline · Ngang
@@ -212,7 +190,8 @@ Lối vào lịch và thời gian; ngân sách mật độ đo theo F4 ở 1440 
 | Trục TL-09 | Chưa có | 12 · 505 | 0 |
 
 Đo ở 1440 × 900 theo F4. Đo lại trên A0 sau khi ghép vì F4 cũ tính cả vỏ ứng dụng.
-#### Tình huống chung
+#### Tình huống của màn này
+Cách hiện chung ở A1.1 mục 6; bảng dưới chỉ ghi phần riêng.
 
 | Tình huống | Hiện thế nào | Mã |
 |---|---|---|
@@ -235,7 +214,7 @@ Bộ lịch mở như trang trong tab Timeline; cột Arc bên phải 300 px; h�
 Dữ liệu
 Cảnh, biên cảnh, Arc và thành viên, lịch và khu vực, bản ghi theo mốc; mốc thế giới không đổi khi đổi lịch.
 Trạng thái
-Bảng «Tình huống chung» trên; mỗi bản thử có ô Tình huống.
+A1.1 mục 6 và bảng «Tình huống của màn này» trên; mỗi bản thử có ô Tình huống.
 Phím
 Không thêm phím mới. Trục cuộn hai chiều bằng thanh cuộn và bàn phím; Shift+F10 mở menu cảnh.
 Focus
@@ -297,7 +276,7 @@ Theo thiet-ke-man §5.
 | Mốc trên trục | Bấm | Khung ba ngữ cảnh; du hành có Đến điểm còn lại | Tab đi qua mốc theo thời gian |
 
 ### 10 · Ca kiểm và phần còn chờ chốt
-Chạy được trên các bản thử ở mục 1–5.
+Chạy được trên các bản thử ở mục 1–3 và 5; ca bản ghi tại mốc thử ở A5.
 
 | Ca kiểm | Cách thử | Đúng khi |
 |---|---|---|
@@ -305,7 +284,7 @@ Chạy được trên các bản thử ở mục 1–5.
 | Bỏ lịch còn mượn | Mục 1 · Lịch… › Lịch triều đình › Bỏ lịch này… | Bị chặn, có Tách lịch… |
 | Mức Cơ bản | Mục 1 · Tình huống «Mức Cơ bản» | Xem không có Ngang, Làn |
 | Cảnh từ vùng chọn | Mục 2 · bấm đoạn 2 › Tạo cảnh từ vùng chọn… › Tạo cảnh | Cảnh mới ở cột với dấu Thiếu giờ; Cần xử lý tăng 1 |
-| Điền giờ | Mục 2 · Điền giờ… › Theo lịch › Lưu | Hết dấu Thiếu giờ; Cần xử lý giảm 1 |
+| Điền giờ | Mục 2 · Điền giờ… › Lưu | Hết dấu Thiếu giờ; Cần xử lý giảm 1 |
 | Timeline độc lập | Mục 3 · + Timeline › Độc lập › tên › Tạo | Hàng mới ghi «Độc lập», không có Truyện |
 | Đổi lịch rồi hủy | Mục 3 · Trang Truyện › Lịch triều đình › Hủy | Lịch nước vẫn được chọn |
 | Gỡ bản ghi | Mục 4 · Hạnh, Chương 12 › Xem tại mốc › ⋯ › Gỡ bản ghi | Nêu giá trị còn hiệu lực «Nhà ven sông»; Hoàn tác trả lại |
