@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện và trang Quyển của app thật; phiếu nối Gom vào Quyển và nhãn Chương (dự kiến).
 - **Bản sửa của** Không có. Phiếu nối của [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md). App thật hiện không tạo được Quyển, không dời được Chương, trang Quyển không thêm được Chương. Chủ dự án đồng ý 25/12 09:36. Sửa 25/12 (TL) theo mô phỏng #846, chủ dự án đồng ý 15:37: thêm ba tệp vào Phạm vi sửa, định nghĩa Quyển trống, không xóa Quyển khi hết hạn chờ.
 
-- **Làn** B · **Bước** Đợt 3 (bước 4) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #846 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (bước 4) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #846 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md) đã gộp #717, bốn lệnh ở Hợp đồng đã có); **Mở khóa** nối Gom vào Quyển và nhãn Chương (dự kiến; chờ thêm [P-A65](P-A65-doi-nhieu-chuong-va-hoan-tac-nhan.md), [P-A69](P-A69-doc-nhan-moi-chuong-mot-luot.md))
 
 ## Mục lục đọc
