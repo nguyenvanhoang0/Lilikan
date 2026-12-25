@@ -13,11 +13,11 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 607–655 | 607–655 | 122 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 943–957 | 943–957 | 40 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 664–700 | 664–700 | 130 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/records.rs` | dòng 88–160 | 88–160 | 192 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/records.rs` | dòng 160–285 | 160–285 | 401 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 607–655 | 607–655 | 180 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 943–957 | 943–957 | 79 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 664–700 | 664–700 | 134 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/records.rs` | dòng 88–160 | 88–160 | 188 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/records.rs` | dòng 160–285 | 160–285 | 361 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 505–530 | 505–530 | 233 |
 | 7 | `docs/phat-trien/sqlite/workspace/nen/0007_n6_cau_hinh.sql` | dòng 1–86 | 1–86 | 502 |
 | 8 | `crates/lilikan-core/tests/import_package/reconciliation.rs` | dòng 92–185 | 92–185 | 253 |
