@@ -4,7 +4,7 @@ use rusqlite::{Connection, params};
 use uuid::Uuid;
 
 use super::{
-    arc::Arc,
+    arc::{ACTIVE_ARC, Arc},
     context_scope,
     scene::PlannedScene,
     timeline::{
@@ -81,10 +81,11 @@ fn read_member_arcs(
     conn: &Connection,
     context: ContextId,
 ) -> Result<HashMap<Uuid, Vec<Uuid>>, AppError> {
-    let mut stmt = conn.prepare(
-        "SELECT coalesce(scene_id, chapter_id), arc_id FROM tl_arc_members
-         WHERE context_id = ?1 ORDER BY arc_id",
-    )?;
+    let mut stmt = conn.prepare(&format!(
+        "SELECT coalesce(m.scene_id, m.chapter_id), m.arc_id
+         FROM tl_arc_members m LEFT JOIN objects o ON o.object_id = m.arc_id
+         WHERE m.context_id = ?1 AND {ACTIVE_ARC} ORDER BY m.arc_id",
+    ))?;
     let mut rows = stmt.query([context.to_bytes()])?;
     let mut targets = HashMap::<Uuid, Vec<Uuid>>::new();
     while let Some(row) = rows.next()? {
@@ -97,9 +98,11 @@ fn read_member_arcs(
 }
 
 fn read_arcs(conn: &Connection, context: ContextId) -> Result<Vec<Arc>, AppError> {
-    let mut stmt = conn.prepare(
-        "SELECT arc_id, title, color FROM tl_arcs WHERE context_id = ?1 ORDER BY arc_id",
-    )?;
+    let mut stmt = conn.prepare(&format!(
+        "SELECT a.arc_id, a.title, a.color
+         FROM tl_arcs a LEFT JOIN objects o ON o.object_id = a.arc_id
+         WHERE a.context_id = ?1 AND {ACTIVE_ARC} ORDER BY a.arc_id",
+    ))?;
     Ok(stmt
         .query_map([context.to_bytes()], |row| {
             Ok(Arc {

@@ -17,6 +17,7 @@ mod load;
 mod matching;
 mod verify;
 mod wire;
+use super::{SCENE_KIND, arc::ARC_KIND};
 use wire::*;
 type Result<T> = std::result::Result<T, AppError>;
 const NAME: &str = "m04_tl";
@@ -86,7 +87,9 @@ impl RestoreCodec for TimelineCodec {
         matching::compare(db, record)
     }
     fn import_parent(&self, v: &Value) -> Option<(&'static str, &'static str)> {
-        (v["kind"] != "tl_scene").then_some((
+        // N1 không cho đối tượng trong sổ nhận quyết định của cha. Arc có chủ tự đứng
+        // như cảnh, Arc của gói trước P-M49 vẫn đi theo phạm vi.
+        (v["kind"] != "tl_scene" && !owned_arc(v)).then_some((
             "scope_id",
             if v["scope_kind"] == "library" {
                 "library"

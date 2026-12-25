@@ -40,7 +40,15 @@ impl VolumeScenes {
             )
             .unwrap()
         });
-        let arc = create_arc(&fixture.vault, fixture.context, OpId::new(), "Arc", None).unwrap();
+        let arc = create_arc(
+            &fixture.vault,
+            fixture.context,
+            OpId::new(),
+            "Arc",
+            None,
+            NOW,
+        )
+        .unwrap();
         for scene in scenes {
             add_arc_member(
                 &fixture.vault,

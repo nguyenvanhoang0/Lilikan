@@ -21,7 +21,10 @@ mod scene;
 mod timeline;
 mod view;
 
-pub use arc::{Arc, ArcTarget, add_arc_member, create_arc, remove_arc_member, update_arc};
+pub use arc::{
+    Arc, ArcTarget, VolumeArc, add_arc_member, archive_arc, create_arc, list_volume_arcs,
+    remove_arc_member, restore_arc, update_arc,
+};
 pub use parts::TimelineAnchorSave;
 pub use scene::{
     PlannedScene, SceneFields, ScenePosition, archive_scene, create_scene, create_story_scene,
