@@ -31,11 +31,11 @@
 | [P-D07](../phieu/P-D07-du-lieu-mau-dot-4.md) | 4-D · dữ liệu mẫu đợt 4 (Quan hệ, Lịch, Mệnh đề, Dữ kiện) | chờ P-M46 |
 | [P-D08](../phieu/P-D08-du-lieu-mau-the-gioi-dot-4.md) | 4-D · dữ liệu mẫu nơi chốn, cấp bậc, kỹ năng, giới tính (thêm 24/12) | chờ P-D07, P-M54, P-M55 |
 | [P-M65](../phieu/P-M65-gop-ho-so-chuyen-menh-de.md) | 8C-5 · M6: gộp hồ sơ chuyển người tham gia, người trong lượt, đáp án | sẵn sàng (24/12) |
-| [P-M66](../phieu/P-M66-timeline-bao-canh-doi-cho.md) | 4-S · M4: báo mô-đun khi cảnh dời, Lưu trữ, khôi phục (thêm 24/12, còn thiếu trong kế hoạch) | sẵn sàng (24/12) |
+| [P-M66](../phieu/P-M66-timeline-bao-canh-doi-cho.md) | 4-S · M4: báo mô-đun khi cảnh dời, Lưu trữ, khôi phục (thêm 24/12, còn thiếu trong kế hoạch) | xong (#836, 25/12) |
 | [P-M67](../phieu/P-M67-bang-cau-tra-loi-theo-nguoi.md) | 8C-3, nửa đầu · M6: bảng câu trả lời theo người, xếp loại lời nói (R1–R3, R5–R7, R10, R12, R13, R15, R16, R20) | sẵn sàng (24/12) |
 | [P-M68](../phieu/P-M68-quan-he-tai-moc.md) | 9-5 · M7: quan hệ có hiệu lực tại mốc, giá trị của quan hệ theo mốc | sẵn sàng (24/12) |
-| [P-M69](../phieu/P-M69-doi-moc-anh-huong-du-kien.md) | 9-3, phần còn lại · M7: báo dữ kiện bị ảnh hưởng khi dời Chương, cảnh | chờ P-M63, P-M66 |
-| [P-M70](../phieu/P-M70-luot-menh-de-mat-canh.md) | 8C-4 · M6: lượt mất cảnh; migration `m06_prop` kế tiếp | chờ P-M66 |
+| [P-M69](../phieu/P-M69-doi-moc-anh-huong-du-kien.md) | 9-3, phần còn lại · M7: báo dữ kiện bị ảnh hưởng khi dời Chương, cảnh | chờ P-M63 |
+| [P-M70](../phieu/P-M70-luot-menh-de-mat-canh.md) | 8C-4 · M6: lượt mất cảnh; migration `m06_prop` kế tiếp | sẵn sàng (25/12) |
 | [P-M71](../phieu/P-M71-cay-gia-dinh-va-xung-ho.md) | 8A-3, phần còn lại · M3: cây gia đình và xưng hô tự tính | sẵn sàng |
 
 Các phiếu còn lại chưa viết vì cần phiếu trước gộp hoặc TL cần đọc thêm thiết kế (8B-1). Mã phiếu cấp khi viết; mục dưới dùng nhãn tạm.

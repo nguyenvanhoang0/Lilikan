@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện, trang Truyện, trang Quyển, Studio.
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 09:25 theo mục 🔴 BS-02, UX-12 của PR #532 (rà soát app 21/12 20:44, #521). Sửa 23/12 (TL) theo mô phỏng #698, chủ dự án đồng ý 22:07: adapter trả quyền sửa trước khi dời, vị trí Chương theo lõi, ca qua lệnh thật. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: Chương mới ở Quyển còn trống; dòng của `editor.rs` sau #672. Sửa 24/12 (TL) theo mô phỏng #733, chủ dự án đồng ý 14:18: xóa bản giữ quyền và đổi đích sao lưu sau khi dời, giữ nguyên tên bản thảo, đọc lại danh sách, nơi quay lại, đổi đích cũ khi nhận tuyến.
 
-- **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #733 đã duyệt 24/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3e) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #733 đã duyệt 24/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B59](P-B59-tao-nhap-va-danh-sach-ban-thao.md) đã gộp 24/12 #672; [P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) đã gộp 23/12 #604); **Mở khóa** —
 
 ## Mục lục đọc
@@ -69,7 +69,7 @@ MHT-03, MHT-06.
 - [x] Dời khi còn chữ chưa lưu: chữ có mặt ở nơi mới; lưu lỗi thì không dời.
 - [x] Quyển đích bị xóa sau bước 1: có «Xem trước lại», không ghi.
 - [x] Chỉ dùng bàn phím đi hết hai luồng.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #767, duyệt vòng 2 Đạt ở `a6385ee`; bản lấy `main` `d345a3a` chỉ giữ cả hai bên, TL đối chiếu 25/12; CI xanh, gộp `50791c5` 25/12)
 - [ ] **Người kiểm:** xem trên Windows.
 
 ## Không làm
@@ -78,7 +78,7 @@ Sao chép, Liên kết trích dẫn, kéo thả, gộp nhiều bản thảo, ho�
 
 ## Bàn giao
 
-- **Trạng thái:** vòng 2 Đạt cả mã lẫn hình (24/12, commit `a6385ee`); đã lấy `main` có #797 theo yêu cầu của lượt duyệt, chờ xác nhận bản gộp. PR #767.
+- **Trạng thái:** vòng 2 Đạt cả mã lẫn hình (24/12, commit `a6385ee`); đã lấy `main` có #797 theo yêu cầu của lượt duyệt, đã gộp 25/12. PR #767.
 - **Đã đọc:** 14/14. Đọc thêm: `App.svelte`, `StudioPage.svelte`, `LibraryPage.svelte`, `StoryPage.svelte`, `VolumePage.svelte`, `MoveSteps.svelte`, `MoveDialog.svelte`, `read_chapters` (`n2_library/chapter.rs`, cách lõi đánh số).
 - **Chỗ chính:** `DraftSteps.svelte` (khung hai bước), `DraftMoveDialog.svelte`, `DraftChapterDialog.svelte`, `draft-moves.ts` (số Chương, `op_id`, câu lỗi). `App.svelte` giữ hộp, cổng kết phiên và bản đồ «Doc → ngữ cảnh mới» (`settle`, áp khi nhận tuyến). Rust: `with_released_rights` (`editor.rs`), `AutomaticBackup::note_moved`.
 - **Kiểm:** bộ kiểm đầy đủ đạt trên Linux: `fmt`, `clippy`, `cargo test` cả lõi, các `kiem_*.py` và `check_*.py`, `check`, `lint`, `build`, Node, Playwright 997 ca (8 ca `scrollbar.spec.js` chạy riêng từ bản tạm chỉ đường dẫn Chromium). Ba ca `rebuild_faults` của lõi về chỉ mục chỉ đọc hỏng khi chạy bằng root, đạt khi chạy bằng người dùng thường; lõi không đổi. `app/tests/draft-move.spec.js` 27 ca. Đỏ khi gỡ phần sửa: B60-2 (không dựng lại danh sách), B60-3 (không đổi đích cũ); Rust ca 1, ca 4.

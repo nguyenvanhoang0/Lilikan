@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu; nhập gói thật ([P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) rồi phiếu nối, dự kiến).
 - **Bản sửa của** Không có. Nửa sau của phiếu nối [P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md); nửa nhập gói chờ lõi trả đủ dữ liệu. Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #794, chủ dự án đồng ý 08:26: chọn thư mục qua `pickVaultFolder()`, gửi lại giữ `op_id`, đổi kho thì xóa trạng thái cũ, đủ tệp trong Phạm vi.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #794 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #794 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md) đã gộp, `vault_export` đã có); **Mở khóa** phiếu nối nhập gói (dự kiến)
 
 ## Mục lục đọc
@@ -69,7 +69,7 @@ Hiện chỉ xuất được từng Chương từ menu ⋯ của Soạn thảo.
 - [x] Hết hạn chờ rồi Thử lại: cùng `op_id`; đồng ý thay tệp: `op_id` mới. Đổi kho khi đang xuất rồi quay lại màn: không thấy thẻ của kho cũ.
 - [x] Xuất một Chương từ menu ⋯ vẫn đúng như trước.
 - [x] Kho chưa có Truyện: câu trống, nút Xuất mờ. Kho chỉ đọc: xuất vẫn được nếu lõi cho, không thì hiện lỗi của lõi; người làm kiểm và ghi Bàn giao.
-- [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh. (PR #833, duyệt vòng 1 Đạt, CI xanh ở `ebb26a5`, gộp `6dbcbd0` 25/12)
 - [ ] **Người kiểm:** xuất một Quyển thật trên Windows, mở vài tệp.
 
 ## Không làm

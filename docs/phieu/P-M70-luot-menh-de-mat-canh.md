@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** `prop_turns`, `prop_propositions`; việc Cần xử lý `turn_orphaned`; [P-M64](P-M64-loc-menh-de-theo-chuong-dang-chua-canh.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md); màn Mệnh đề (8C-8).
 - **Bản sửa của** Không có. Hàng 8C-4 (MD-04) của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Sửa 25/12 (TL) theo mô phỏng #806, chủ dự án đồng ý 08:26: cảnh chưa có vị trí không bị coi là đứng trước, hàm tính lại cả mệnh đề, cổng Timeline và giờ trong Hợp đồng, đọc thiết lập ở N6.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Schema, Cơ chế (N8, N10) · **Mô phỏng** #806 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M66](P-M66-timeline-bao-canh-doi-cho.md) (điểm báo của cảnh); danh mục `[m06.prop] orphan_code` đã có (24/12); [P-M41](P-M41-menh-de-luot.md) đã gộp #605, [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp #684; **Mở khóa** 8C-6 (Kế hoạch đợt 4)
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Schema, Cơ chế (N8, N10) · **Mô phỏng** #806 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** [P-M66](P-M66-timeline-bao-canh-doi-cho.md) (điểm báo của cảnh) đã gộp #836; danh mục `[m06.prop] orphan_code` đã có (24/12); [P-M41](P-M41-menh-de-luot.md) đã gộp #605, [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp #684; **Mở khóa** 8C-6 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
 
@@ -16,13 +16,13 @@
 | 1 | `docs/phat-trien/sqlite/workspace/m06_prop/0002_luot_va_nguoi.sql` | dòng 33–88 | 33–88 | 345 |
 | 2 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 115–214 | 115–214 | 347 |
 | 3 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 459–509 | 459–509 | 223 |
-| 4 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 5–62 | 5–62 | 201 |
-| 5 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 155–228 | 155–228 | 270 |
-| 6 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 34–66 | 34–66 | 127 |
+| 4 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 5–62 | 5–62 | 214 |
+| 5 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 155–228 | 155–228 | 251 |
+| 6 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 34–66 | 34–66 | 135 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 1–147 | 1–147 | 523 |
 | 8 | `docs/phieu/P-M41-menh-de-luot.md` | dòng 47–49 | 47–49 | 339 |
 | 9 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 216–240 | 216–240 | 125 |
-| 10 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 174–262 | 174–262 | 442 |
+| 10 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 174–262 | 174–262 | 435 |
 | 11 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 414–433 | 414–433 | 90 |
 | 12 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 234–272 | 234–272 | 154 |
 

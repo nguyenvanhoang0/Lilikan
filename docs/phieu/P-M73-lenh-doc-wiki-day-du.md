@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `wiki_profile_list`, `wiki_profile_get`; phiếu nối màn Wiki (P-B47, dự kiến); màn [P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md), [P-B66](P-B66-wiki-tao-va-soan-ho-so.md).
 - **Bản sửa của** Không có. Danh sách kiểu còn thiếu ở Bàn giao của [P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md). Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #801, chủ dự án đồng ý 08:26: bảy loại mặc định khi kho mới chưa có hàng, hình dạng JSON của giá trị, tên khác, bỏ đọc từng dòng, hai tệp mẫu bị vỡ kiểu.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #801 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #801 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B42](P-B42-lenh-tauri-wiki.md), [P-M48](P-M48-codec-wiki-ho-so-khong-nhan.md) đã gộp); **Mở khóa** P-B47 (dự kiến)
 
 ## Mục lục đọc
@@ -95,7 +95,7 @@ Hiện hai lệnh chỉ trả tên, loại, bí danh, nên màn Wiki chưa nối
 
 - [x] Mười lăm ca của Bảng ca đạt; ca 1, 3, 5–13, 15 đỏ trước khi sửa.
 - [x] Bộ thử của P-B42 đạt, chỉ thêm trường ở chỗ so cả Res.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #835, duyệt vòng 1 Đạt, CI xanh ở `e80b9f0`, gộp `7a9dde7` 25/12)
 
 ## Không làm
 
