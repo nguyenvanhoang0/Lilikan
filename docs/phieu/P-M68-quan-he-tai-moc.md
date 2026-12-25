@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `m07_moc`; lớp Quan hệ của màn Wiki × Timeline (A5), hồ sơ tại Chương N (9-7).
 - **Bản sửa của** Không có. Hàng 9-5 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Phân vai hai bảng theo Q2 (20/12): `rel_spans` là khoảng tồn tại, `moc_relation_states` là giá trị đổi theo mốc trong khoảng đó. Sửa 25/12 (TL) theo mô phỏng #799, chủ dự án đồng ý 08:26: mã lý do của biên thời gian thế giới, đếm cả hai đầu ở loại không hướng, kết quả từng Chương của ca 5, chỗ đặt bộ thử.
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #799 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #799 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-M47](P-M47-trang-thai-theo-moc.md) đã gộp #552, [P-M56](P-M56-hop-dong-doc-rel-v1.md) đã gộp #722); **Mở khóa** 9-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
