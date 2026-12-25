@@ -317,7 +317,7 @@ def _moc_ban_ghi(db, units, context_id, profile_id=None, attribute_code=None):
     for f, p, a, v, sm, sc, ss, em, ec, es in db.execute(
             'SELECT fact_id, profile_id, attribute_code, value, start_mode, start_chapter_id, start_scene_id, end_mode, end_chapter_id, '
             'end_scene_id FROM moc_fact_states WHERE context_id = ? AND (? IS NULL OR profile_id = ?) AND (? IS NULL OR attribute_code = ?) '
-            "AND line_id IS NULL AND start_mode IN ('chapter', 'scene', 'unknown') AND end_mode IN ('chapter', 'scene', 'unknown', 'ongoing') "
+            "AND line_id IS NULL AND removed_utc_ms IS NULL AND start_mode IN ('chapter', 'scene', 'unknown') AND end_mode IN ('chapter', 'scene', 'unknown', 'ongoing') "
             'ORDER BY fact_id', (B(context_id), B(profile_id), B(profile_id), attribute_code, attribute_code)):
         out.append({'fact_id': U(f), 'profile_id': U(p), 'attribute_code': a, 'value': json.loads(v),
                     'start': {'mode': sm, 'chapter_id': U(sc), 'scene_id': U(ss)}, 'end': {'mode': em, 'chapter_id': U(ec), 'scene_id': U(es)},
@@ -441,6 +441,12 @@ def kiem_moc(kq, db):
         return [(h['profile_id'][-2:], h['value'], h['from_index'], h['to_index']) for h in r['hits']], [p[-2:] for p in r['unresolved']]
     try:
         db.execute('SAVEPOINT moc')
+        # Hàm đọc thật, vì các ca dưới thay nó bằng dữ liệu dựng sẵn (P-M63).
+        live = goc[1](db, units, ngu_canh)
+        db.execute('INSERT INTO moc_fact_states (fact_id, context_id, profile_id, profile_kind, attribute_code, value, start_mode, end_mode, '
+                   "basis_code, created_utc_ms, removed_utc_ms) SELECT randomblob(16), context_id, profile_id, profile_kind, attribute_code, value, "
+                   "'unknown', 'ongoing', basis_code, created_utc_ms, created_utc_ms FROM moc_fact_states WHERE context_id = ?", (B(ngu_canh),))
+        kq.kiem(live and goc[1](db, units, ngu_canh) == live, 'HD-MOC bản ghi đã gỡ không trả')
         db.execute('DELETE FROM wiki_redirects WHERE from_profile_id IN (?, ?, ?)', (B(cha), B(me), B(ong)))
         kq.kiem(hoi('chài lưới', 1, 5) == ([('21', 'chài lưới', 1, 2), ('22', 'chài lưới', 4, 6)], ['23']), 'HD-MOC sometime theo giá trị', str(hoi('chài lưới', 1, 5)))
         kq.kiem(hoi('buôn ghe', 1, 2)[0] == [('21', 'buôn ghe', 3, 3)], 'HD-MOC Chương cuối của khoảng tính tới cảnh cuối')

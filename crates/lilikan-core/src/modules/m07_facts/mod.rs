@@ -9,6 +9,7 @@ mod storage;
 pub use crate::contracts::facts::v1::Phase;
 use crate::{
     common::{
+        UtcMs,
         error::{AppError, FieldError},
         id::{ChapterId, ContextId, StoryId},
     },
@@ -108,6 +109,7 @@ struct Fact {
     start: Bound,
     end: Bound,
     value: Value,
+    removed_utc_ms: Option<UtcMs>,
 }
 enum Coverage {
     Outside,
