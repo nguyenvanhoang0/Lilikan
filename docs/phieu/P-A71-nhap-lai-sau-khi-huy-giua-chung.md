@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Mô phỏng #840 (câu 1) chạy thử thấy lỗi, tách khỏi [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md); chủ dự án đồng ý 25/12 15:37. Sửa 25/12 (TL) theo mô phỏng #877, chủ dự án đồng ý 21:22: căn cứ nhận mục dở, con dở vẫn nạp khi chọn Giữ, xem trước bỏ mục dở khỏi `matches`.
 
 - **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #877 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A62](P-A62-so-truoc-nhap-biet-doc-giu-ban-may.md) (#766), [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) (cùng `reconcile.rs`, `children.rs`); **Mở khóa** phiếu nối nhập gói (dự kiến)
+- **Cần có trước** [P-A62](P-A62-so-truoc-nhap-biet-doc-giu-ban-may.md) (#766) (cùng `reconcile.rs`, `children.rs`; [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) đã gộp #881); **Mở khóa** phiếu nối nhập gói (dự kiến)
 
 ## Mục lục đọc
 

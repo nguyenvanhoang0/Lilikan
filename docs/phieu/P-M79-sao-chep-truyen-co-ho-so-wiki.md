@@ -24,9 +24,9 @@
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 150–195 | 150–195 | 116 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 108–136 | 108–136 | 146 |
 | 11 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 28–48 | 28–48 | 38 |
-| 12 | `crates/lilikan-core/src/modules/m02_wiki/package_tests.rs` | dòng 262–335 | 262–335 | 228 |
+| 12 | `crates/lilikan-core/src/modules/m02_wiki/package_tests.rs` | dòng 262–335 | 262–335 | 218 |
 | 13 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 295–342 | 295–342 | 148 |
-| 14 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 492–538 | 492–538 | 172 |
+| 14 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 502–548 | 502–548 | 172 |
 | 15 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 195–290 | 195–290 | 264 |
 | 16 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 274–331 | 274–331 | 177 |
 | 17 | `crates/lilikan-core/src/modules/m02_wiki/package/load/fields.rs` | dòng 215–318 | 215–318 | 325 |
@@ -72,6 +72,7 @@ Codec Wiki không khai `owner_scope_id` ở `reference_targets`, nên N1 đổi 
 | 9 | Sao lưu cả Truyện gốc lẫn bản sao rồi phục hồi | cả hai đạt |
 | 10 | Hồ sơ có việc Cần xử lý vì đích đã xóa hoặc ngoài gói | bản sao có việc riêng, việc của bản gốc giữ nguyên |
 | 11 | Hồ sơ có nội dung (Doc) và bìa | theo cách N1 chép Doc và ảnh; trỏ bản của bản sao |
+| 12 | Hồ sơ đang ở Lưu trữ trong gói ([P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) đã gộp #881) | bản sao ở Lưu trữ, có lượt Lưu trữ riêng, khôi phục được; bản gốc không đổi |
 
 ## Phạm vi sửa
 
@@ -91,7 +92,7 @@ Codec Wiki không khai `owner_scope_id` ở `reference_targets`, nên N1 đổi 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05, MHT-06; 5.000 hồ sơ, 200 trường mỗi hồ sơ.
-- Ngoài miền: sửa các kho đã lỡ có hồ sơ chép nhầm (app chưa có màn nhập gói); hồ sơ ở Lưu trữ khi Sao chép (chờ [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md), bên gộp sau thêm ca); «Lấy bản gói» cho hồ sơ.
+- Ngoài miền: sửa các kho đã lỡ có hồ sơ chép nhầm (app chưa có màn nhập gói); «Lấy bản gói» cho hồ sơ.
 
 ## Tiến độ
 
@@ -102,7 +103,7 @@ Codec Wiki không khai `owner_scope_id` ở `reference_targets`, nên N1 đổi 
 
 ## Nghiệm thu
 
-- [ ] Mười một ca của Bảng ca đạt; ca 1–9 đỏ trước khi sửa.
+- [ ] Mười hai ca của Bảng ca đạt; ca 1–9, 12 đỏ trước khi sửa.
 - [ ] Bộ thử gói của Wiki và `n1_vault` đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
