@@ -32,6 +32,7 @@
 | [P-D08](../phieu/P-D08-du-lieu-mau-the-gioi-dot-4.md) | 4-D · dữ liệu mẫu nơi chốn, cấp bậc, kỹ năng, giới tính (thêm 24/12) | chờ P-D07, P-M54, P-M55 |
 | [P-M65](../phieu/P-M65-gop-ho-so-chuyen-menh-de.md) | 8C-5 · M6: gộp hồ sơ chuyển người tham gia, người trong lượt, đáp án | sẵn sàng (24/12) |
 | [P-M66](../phieu/P-M66-timeline-bao-canh-doi-cho.md) | 4-S · M4: báo mô-đun khi cảnh dời, Lưu trữ, khôi phục (thêm 24/12, còn thiếu trong kế hoạch) | xong (#836, 25/12) |
+| [P-M78](../phieu/P-M78-bao-canh-chi-doc-chuong-bi-dong-toi.md) | 4-S · M4: lời báo cảnh chỉ đọc Chương bị động tới (thêm 25/12); cần trước 8C-7, 9-7 | sẵn sàng (25/12) |
 | [P-M67](../phieu/P-M67-bang-cau-tra-loi-theo-nguoi.md) | 8C-3, nửa đầu · M6: bảng câu trả lời theo người, xếp loại lời nói (R1–R3, R5–R7, R10, R12, R13, R15, R16, R20) | sẵn sàng (24/12) |
 | [P-M68](../phieu/P-M68-quan-he-tai-moc.md) | 9-5 · M7: quan hệ có hiệu lực tại mốc, giá trị của quan hệ theo mốc | sẵn sàng (24/12) |
 | [P-M69](../phieu/P-M69-doi-moc-anh-huong-du-kien.md) | 9-3, phần còn lại · M7: báo dữ kiện bị ảnh hưởng khi dời Chương, cảnh | chờ P-M63 |

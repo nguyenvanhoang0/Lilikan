@@ -47,7 +47,7 @@ Trong app thật, tác giả viết Chương 12, mở cột Timeline ở ray cô
 - **Cột** theo Chương của khung đang có focus gần nhất; bản thảo độc lập và Truyện chưa có Chương theo câu của P-B71; bản thảo nằm **trong** Truyện hiện «Bản thảo này chưa thuộc Chương nào nên chưa có cảnh.», không có «+ Cảnh dự kiến». ‹ › đổi Chương trong cột, không mở Doc; bấm cảnh của Chương chưa mở thì mở Chương đó rồi tô.
 - **Số đoạn** tính từ ID đoạn ở `first_paragraph`, `last_paragraph` trên editor đang mở; Chương chưa mở thì tính trên nội dung đọc bằng `ed_doc_open` chỉ đọc. Vị trí mất: dòng «Cần gắn lại», không bấm được.
 - **Cảnh dự kiến** trong cột là của cả Quyển, xếp cuối dưới một dòng nhỏ «Dự kiến của <Quyển>» («Chưa phân bổ» khi ngoài Quyển). «+ Cảnh dự kiến» gọi `tl_scene_create` vào nhóm đó.
-- **Tạo từ vùng chọn:** chốt bộ gõ → tính vùng (ID đoạn và offset của **cả hai** biên) → `session.flush()` → gửi với `revision_id` vừa lưu. Lượt lưu này mang `manual` như `flush()` hiện nay. Lưu lỗi thì hộp ở lại, không gọi lệnh. `conflict.stale` thì lưu và gửi lại một lần với cùng `op_id`. Offset đổi từ UTF-16 sang Unicode scalar bằng hàm dùng chung, có ca emoji. Loại cảnh theo luật của P-B71. Khung chỉ đọc thì thanh nổi không hiện lệnh này.
+- **Tạo từ vùng chọn:** chốt bộ gõ → tính vùng (ID đoạn và offset của **cả hai** biên; biên cuối ở đầu một đoạn thì lùi về cuối đoạn có chữ ngay trước, để sửa hay xóa đoạn kế không làm cảnh mất chỗ) → `session.flush()` → gửi với `revision_id` vừa lưu. Lượt lưu này mang `manual` như `flush()` hiện nay. Lưu lỗi thì hộp ở lại, không gọi lệnh. `conflict.stale` thì lưu và gửi lại một lần với cùng `op_id`. Offset đổi từ UTF-16 sang Unicode scalar bằng hàm dùng chung, có ca emoji. Loại cảnh theo luật của P-B71. Khung chỉ đọc thì thanh nổi không hiện lệnh này.
 - **Hoàn tác** ở thông báo gọi `tl_scene_archive`. Đọc lại cột sau mỗi lượt ghi và sau mỗi lượt lưu có đổi đoạn, không quá một lượt đọc đang chờ.
 - Tên Timeline chính lấy tên Truyện qua `t()`.
 - Timeline tắt (`enabled = false`): cột vẫn hiện cảnh đã có, lệnh ghi mờ, kèm câu `loi.module.off`.
@@ -72,6 +72,7 @@ Trong app thật, tác giả viết Chương 12, mở cột Timeline ở ray cô
 - [ ] Cảnh mất neo hiện «Cần gắn lại», không hiện «Chưa có văn bản»; loại cảnh tác giả tự đặt hiện đúng tên.
 - [ ] Đoạn có emoji, chữ có dấu tổ hợp: tô đúng vùng sau khi mở lại Chương.
 - [ ] Chèn đoạn phía trên rồi lưu: số đoạn trong cột đổi theo.
+- [ ] Bôi trọn đoạn 2 và 3, biên cuối ở đầu đoạn 4; tạo cảnh, xóa đoạn 4 rồi lưu: cảnh vẫn ở đoạn 2 đến 3. Thử cả khi đoạn 3 trống: cảnh ở đoạn 2.
 - [ ] Đổi khung focus sang Chương 11 khi cột đang đọc Chương 12: không hiện nhầm cảnh.
 - [ ] Mỗi lệnh mới có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
 - [ ] Timeline tắt; kho chỉ đọc; bản thảo độc lập; Truyện chưa có Chương.

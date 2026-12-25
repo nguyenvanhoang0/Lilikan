@@ -75,7 +75,7 @@ Nơi ở của Hạnh: «Nhà ven sông» từ Chương 5 đến Chương 12, r�
 
 - Một kiểu, ví dụ `FactsShift`, hiện thực cả `NarrativeChangeHook` của N2 và `SceneChangeHook` của P-M66. Nhận cổng `TimelineProvider` như `FactsMerge`.
 - Việc: `source_part = 'm07_moc'`, `item_kind = 'moc_shift_impact'`, `dedupe_key = 'shift:<fact_id>'`, `target_kind = 'wiki_profile'`, `payload = {"fact_id", "attribute_code", "reason"}`. Các mã đã có trong danh mục; ba lý do ở `payload` là của M7, không thêm danh mục.
-- Thứ tự kể đọc **một** lần mỗi lượt báo. Tìm bản ghi bị động tới bằng SQL theo cột biên, không nạp mọi dữ kiện của Truyện.
+- Thứ tự kể đọc **một** lần mỗi lượt báo, qua cổng Timeline; không lấy từ `SceneChange`, vì từ [P-M78](P-M78-bao-canh-chi-doc-chuong-bi-dong-toi.md) lời báo chỉ mang Chương bị động tới. Tìm bản ghi bị động tới bằng SQL theo cột biên, không nạp mọi dữ kiện của Truyện.
 - **Cảnh của Chương bị Lưu trữ:** lời báo của N2 chỉ mang ID Chương, và Chương đã Lưu trữ không còn trong mạch kể. Cổng Timeline thêm `scenes_of_chapters(tx, context_id, &[ChapterId]) -> Vec<Uuid>`: cảnh có phần bản văn đầu tiên ở các Chương đó, kể cả khi Chương hay cảnh ở Lưu trữ.
 - Timeline tắt (`tl.lin`): không xếp được thứ tự, chỉ xét `boundary_missing` của biên **Chương** (theo bảng Chương của N2); không mở, không đóng việc của biên cảnh, không coi mạch kể là rỗng.
 - `scope_id` của việc lấy từ `contexts` khi lời báo là `SceneChange`.
