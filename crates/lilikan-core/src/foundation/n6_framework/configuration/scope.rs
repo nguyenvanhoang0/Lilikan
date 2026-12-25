@@ -321,12 +321,44 @@ pub(super) fn selections_at(
             selections.apply_scope(conn, catalog, target, preview)?;
         }
     } else {
-        selections.apply_scope(conn, catalog, target, preview)?;
+        selections.apply_library(conn, catalog, target, preview)?;
     }
     Ok(selections)
 }
 
 impl Selections {
+    /// Đọc trực tiếp Thư viện. Chưa có bộ nào thì đặt bộ mặc định của danh mục bên dưới.
+    /// Truyện cũ chưa có bản chụp đọc Thư viện qua `apply_scope` nên không nhận lớp này.
+    fn apply_library(
+        &mut self,
+        conn: &Connection,
+        catalog: &Catalog,
+        target: ScopeTarget,
+        preview: Option<&Kit>,
+    ) -> Result<(), AppError> {
+        let stored = current_kit(conn, target)?.map(|(_, kit)| kit);
+        let kit = preview.or(stored.as_ref());
+        if kit.is_none() {
+            let (features, policy) = Kit::for_new_story(catalog).layer(catalog)?;
+            let mut layer = ScopeLayer::default();
+            layer.suggested.features = features;
+            self.set_rule_levels(policy, ScopeSource::Catalog, false);
+            self.resolve(catalog, layer, ScopeSource::Catalog);
+        }
+        // Luôn có một bộ cung cấp lớp gợi ý, nên các dòng chưa ghim không còn hiệu lực.
+        self.apply_layer(conn, catalog, target, kit, false)
+    }
+
+    fn resolve(&mut self, catalog: &Catalog, layer: ScopeLayer, source: ScopeSource) {
+        self.availability = resolve_scope(
+            catalog,
+            &mut self.module_choices,
+            &mut self.features,
+            layer,
+            source,
+        );
+    }
+
     fn apply_scope(
         &mut self,
         conn: &Connection,
@@ -334,8 +366,6 @@ impl Selections {
         target: ScopeTarget,
         preview: Option<&Kit>,
     ) -> Result<(), AppError> {
-        let id = target.id();
-        let source = ScopeSource::Scope(target);
         let stored;
         let kit = if let Some(kit) = preview {
             Some(kit)
@@ -343,6 +373,20 @@ impl Selections {
             stored = current_kit(conn, target)?.map(|(_, kit)| kit);
             stored.as_ref()
         };
+        // Bộ đang áp cung cấp lớp gợi ý. Khi thiếu bộ đó, dùng các dòng mặc định đã có.
+        self.apply_layer(conn, catalog, target, kit, kit.is_none())
+    }
+
+    fn apply_layer(
+        &mut self,
+        conn: &Connection,
+        catalog: &Catalog,
+        target: ScopeTarget,
+        kit: Option<&Kit>,
+        read_unpinned: bool,
+    ) -> Result<(), AppError> {
+        let id = target.id();
+        let source = ScopeSource::Scope(target);
         let mut layer = ScopeLayer::default();
         if let Some(kit) = kit {
             let (features, policy) = kit.layer(catalog)?;
@@ -354,8 +398,7 @@ impl Selections {
             );
         }
         let args = params![id.as_bytes(), target.kind()];
-        let choices = params![id.as_bytes(), target.kind(), kit.is_none()];
-        // Bộ đang áp cung cấp lớp gợi ý. Khi thiếu bộ đó, dùng các dòng mặc định đã có.
+        let choices = params![id.as_bytes(), target.kind(), read_unpinned];
         let mut stmt = conn.prepare(
             "SELECT module_code, json_quote(level), pinned FROM module_preferences
              WHERE target_id = ?1 AND target_kind = ?2 AND (pinned = 1 OR ?3)",
@@ -392,13 +435,7 @@ impl Selections {
                 values.insert(key, row.get(1)?);
             }
         }
-        self.availability = resolve_scope(
-            catalog,
-            &mut self.module_choices,
-            &mut self.features,
-            layer,
-            source,
-        );
+        self.resolve(catalog, layer, source);
         let mut stmt = conn.prepare(
             "SELECT setting_key, value FROM scope_settings WHERE target_id = ?1 AND target_kind = ?2",
         )?;

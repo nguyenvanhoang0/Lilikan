@@ -218,6 +218,10 @@ mix = { ten = "Kết hợp", tinh_nang = ["idea.quick", "wiki.prof", "wiki.rel",
 plan = { ten = "Lập kế hoạch", tinh_nang = ["idea.quick", "idea.review", "wiki.prof", "wiki.time", "wiki.rel", "wiki.relx", "tl.lin", "tl.world", "tl.multi", "tl.cal"], kiem_tra = "record" }
 none = { ten = "Tự chọn từ đầu", tinh_nang = [], kiem_tra = "off" }
 
+[kit_new_story]
+# Bộ mà Thư viện dùng khi tác giả chưa áp bộ nào; Truyện mới nhận theo (A1.2 #88). Mã thuộc [kit_base]
+base = "mix"
+
 [kit_pack_group]
 genre = "Thể loại"
 form = "Cấu trúc, quy mô"
