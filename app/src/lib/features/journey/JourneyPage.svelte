@@ -119,7 +119,11 @@
     if (isComposing(event)) return;
     const target = event.target;
     const doc = root.ownerDocument;
-    if (doc.querySelector("dialog[open]")) return;
+    // Menu mà mọi mục đều mờ không nhận focus nên không tự nhận Esc; đang mở lớp nào thì cũng không rời trang.
+    if (
+      doc.querySelector('dialog[open], [aria-haspopup][aria-expanded="true"]')
+    )
+      return;
     if (
       target === doc.body ||
       (target instanceof Element && root.contains(target))

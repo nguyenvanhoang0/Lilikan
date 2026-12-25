@@ -289,6 +289,10 @@ test.describe("situations", () => {
     await expect(items).toHaveCount(3);
     for (const item of await items.all())
       await expect(item).toHaveAttribute("aria-disabled", "true");
+    // Menu toàn mục mờ không nhận focus; Esc lúc đó không được rời trang.
+    await page.keyboard.press("Escape");
+    await expect(frame(page)).toBeVisible();
+    await expect(tab(page, "Cột mốc")).toBeVisible();
     await page.goto("/#/p/journey-goal?goals=1&state=read_only");
     await button(page, "Mục tiêu viết…").click();
     await expect(button(dialog(page), "Lưu")).toBeDisabled();
@@ -351,13 +355,15 @@ test("500 sessions load on scroll without losing the focused row", async ({
   await expect(page.locator("[data-probe=kept]")).toBeFocused();
   await expect(row(page, "Chưa có dữ liệu").first()).toBeVisible();
   // Cột số căn phải thẳng nhau ở mọi hàng.
-  const edges = await rows(page).evaluateAll((nodes) => [
-    ...new Set(
-      nodes.map((node) =>
-        Math.round(node.lastElementChild.getBoundingClientRect().right),
-      ),
-    ),
-  ]);
+  const edges = await rows(page).evaluateAll((nodes) => {
+    // Đo mép chữ, không đo mép ô.
+    const right = (node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return Math.round(range.getBoundingClientRect().right);
+    };
+    return [...new Set(nodes.map((node) => right(node.lastElementChild)))];
+  });
   expect(edges).toHaveLength(1);
 });
 

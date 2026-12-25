@@ -44,7 +44,7 @@
       <span
         class="bar"
         aria-hidden="true"
-        style:inline-size={`${((item.words ?? most) / most) * 100}%`}
+        style:inline-size={`${Math.max(1, ((item.words ?? most) / most) * 100)}%`}
       ></span>
       <b>
         {item.words === null
