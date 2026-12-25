@@ -95,6 +95,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A65](P-A65-doi-nhieu-chuong-va-hoan-tac-nhan.md) | Dời nhiều Chương trong một lượt, hoàn tác được; hoàn tác nhãn Chương | A | Đợt 3 (3g) | M | Cơ chế | Cơ chế (N0, N2) | P-A60, P-B79 |
 | [P-A66](P-A66-xoa-quyen-con-ban-thao.md) | Xóa và Lưu trữ Quyển còn bản thảo: bản thảo đi theo, hoàn tác được | A | Đợt 3 (3g) | S | Cơ chế | Cơ chế (N0, N2) | P-A60, P-A63 |
 | [P-A67](P-A67-nhap-goi-cau-hinh-theo-lua-chon.md) | Nhập gói: cấu hình của Truyện khác nhau thì theo lựa chọn Giữ hay Lấy | A | Đợt 3 (3g) | S | Cơ chế | Cơ chế (N1) | — |
+| [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) | Nhập được gói có Arc, cảnh, hồ sơ hay ý tưởng đang ở Lưu trữ | A | Đợt 3 (3g) | S | Cơ chế | Cơ chế (N1) | P-A54, P-A58, P-M49 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
