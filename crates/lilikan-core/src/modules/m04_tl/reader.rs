@@ -8,7 +8,7 @@ use crate::{
     contracts::timeline::v1::*,
     foundation::n3_editor::{DocTarget, anchor},
 };
-use rusqlite::{Transaction, params};
+use rusqlite::{Connection, Transaction, params};
 use std::collections::{HashMap, HashSet, hash_map::Entry};
 use uuid::Uuid;
 
@@ -171,7 +171,10 @@ enum Position {
 }
 type OrderedScene = (Position, String, Uuid);
 
-fn narrative(tx: &Transaction, q: NarrativeUnitsRequest) -> Result<Vec<NarrativeUnit>, AppError> {
+pub(super) fn narrative(
+    tx: &Connection,
+    q: NarrativeUnitsRequest,
+) -> Result<Vec<NarrativeUnit>, AppError> {
     // Giữ cả vị trí bị ẩn để kiểm cận theo tư cách thành viên nhánh.
     let mut stmt = tx.prepare(
         "SELECT p.chapter_id,
