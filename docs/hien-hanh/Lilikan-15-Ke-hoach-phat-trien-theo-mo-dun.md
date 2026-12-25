@@ -138,7 +138,7 @@ Mỗi bước có thể chia thành nhiều phiên nhỏ. Chia theo kết quả 
 | Cảnh ở nơi viết, danh sách Timeline | P-B48, P-E01 | P-M72 |
 | Tab Timeline và Arc | chưa viết | lệnh Arc (TL); `TimelineChapter` thêm số Chương |
 | Cột Phiên bản | chưa viết | P-B56 (năm lệnh); `ver_compare` bỏ qua việc cấp ID đoạn, trả cả vị trí đoạn không đổi |
-| Bộ công cụ (bật tắt mô-đun) | P-E04 | P-C24 (mặc định Kết hợp), P-C25 |
+| Bộ công cụ (bật tắt mô-đun) | P-E04 | P-C25 (P-C24 đã gộp) |
 | Ý tưởng | P-B46 (ghi, sửa, thẻ) | P-E06 (nơi dùng, đổi tên và bỏ thẻ); Ghi ý nhanh, Duyệt nhanh |
 | Wiki | P-B47 (đọc), P-E05 (tạo, đổi tên, Lưu trữ) | P-M77 cho bí danh đã gộp; P-M81 cho trang soạn; gộp hồ sơ: P-M65 đã gộp, phiếu nối chưa viết; khi trang Tìm kiếm hiện hồ sơ thì trả lại câu nhắc tìm theo tên |
 | Hành trình viết | P-B49 (Phiên, Cột mốc) | P-E07 (Mục tiêu viết); Sản lượng: lõi trả số tiếng theo ngày |
