@@ -386,7 +386,7 @@ impl<'a> ImportRun<'a> {
             {
                 // Dòng đã giữ được khóa ngoại. Chỉ đổi sang present cùng giao dịch ghi chi tiết.
                 self.module_ledger.insert(id, record);
-            } else if plan.refers_to_module(record) {
+            } else if plan.waits_for_module(record) {
                 self.deferred.push(record);
             } else if let Some(wrote) =
                 self.apply_record(tx, &mut rows, &plan, record, assets, now)?

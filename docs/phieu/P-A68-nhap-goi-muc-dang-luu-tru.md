@@ -84,9 +84,9 @@ TL thử tạm: cho `archive_op`, `archive_op_item` đi cùng lô đầu (hai d�
 
 ## Tiến độ
 
-- [ ] Kế hoạch: bất biến → ca đỏ
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Sửa thứ tự ghi
+- [x] Kế hoạch: bất biến → ca đỏ (tự động II không nộp kế hoạch; bảng ca đỏ ở thân PR)
+- [x] Ca đỏ theo Bảng ca
+- [x] Sửa thứ tự ghi
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu

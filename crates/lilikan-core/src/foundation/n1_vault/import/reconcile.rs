@@ -403,6 +403,16 @@ impl<'a> Reconciliation<'a> {
         self.module_ids.contains(&(OBJECTS, id))
     }
 
+    /// Bản ghi nền phải chờ thân mô-đun vào kho mới ghi được.
+    /// Lượt Lưu trữ và các mục của lượt đi cùng lô đầu: chúng chỉ trỏ dòng `objects`, đã có ở
+    /// lô đó, còn `objects.archive_op_id` trỏ ngược lại lượt nên tách lô là treo tham chiếu.
+    pub(super) fn waits_for_module(&self, record: &Value) -> bool {
+        !matches!(
+            record["kind"].as_str(),
+            Some("archive_op" | "archive_op_item")
+        ) && self.refers_to_module(record)
+    }
+
     pub(super) fn refers_to_module(&self, record: &Value) -> bool {
         record["kind"] != OBJECTS
             && record.as_object().is_some_and(|fields| {
