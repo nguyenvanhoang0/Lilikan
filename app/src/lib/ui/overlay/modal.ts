@@ -16,9 +16,13 @@ export class ModalFocus {
     }
   }
 
-  // Gọi trong sự kiện `close`, sau khi hộp đã đóng.
-  restore(): void {
-    if (this.#opener?.isConnected) this.#opener.focus();
+  // Gọi trong sự kiện `close`, sau khi hộp đã đóng. `<dialog>` gốc đã tự trả focus trước đó; người dùng có thể đã
+  // chuyển sang phần tử khác trước lúc `close` tới, khi đó không kéo focus về (phiếu P-B94).
+  restore(node: HTMLDialogElement): void {
+    const focused = node.ownerDocument.activeElement;
+    const canRestore =
+      !focused || focused === node.ownerDocument.body || node.contains(focused);
+    if (canRestore && this.#opener?.isConnected) this.#opener.focus();
     this.#opener = undefined;
   }
 }
