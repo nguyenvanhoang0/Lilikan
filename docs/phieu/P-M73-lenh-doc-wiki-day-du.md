@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `wiki_profile_list`, `wiki_profile_get`; phiếu nối màn Wiki (P-B47, dự kiến); màn [P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md), [P-B66](P-B66-wiki-tao-va-soan-ho-so.md).
 - **Bản sửa của** Không có. Danh sách kiểu còn thiếu ở Bàn giao của [P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md). Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #801, chủ dự án đồng ý 08:26: bảy loại mặc định khi kho mới chưa có hàng, hình dạng JSON của giá trị, tên khác, bỏ đọc từng dòng, hai tệp mẫu bị vỡ kiểu.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #801 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #801 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B42](P-B42-lenh-tauri-wiki.md), [P-M48](P-M48-codec-wiki-ho-so-khong-nhan.md) đã gộp); **Mở khóa** P-B47 (dự kiến)
 
 ## Mục lục đọc
