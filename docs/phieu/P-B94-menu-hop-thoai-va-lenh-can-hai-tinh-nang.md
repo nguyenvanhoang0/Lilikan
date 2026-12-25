@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi màn dùng `MenuButton`, `ContextMenu`, `Dialog` chung; Bảng lệnh ([P-B83](P-B83-bang-lenh-va-mo-nhanh.md)); sổ đăng ký màn ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md)).
 - **Bản sửa của** Không có. Gom hai câu hỏi ở Bàn giao của [P-B73](P-B73-trang-tien-do-va-ghi-lan-dang.md) và câu 1, 3 của P-B83. Chủ dự án đồng ý 24/12 13:50. TL đã chạy lại hai lỗi đầu trên `main` `24d3af7` và thử hướng sửa ở Hợp đồng.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — (#679 đã gộp 24/12, `Dialog` có thêm cỡ `wide`); **Mở khóa** —
 
 ## Mục lục đọc
@@ -65,7 +65,7 @@ Trong miền: chuột và bàn phím; menu nút và menu ngữ cảnh; hộp tho
 - [x] Hồi quy: đóng bằng Esc, ×, nút trong chân thì focus về nơi mở; hộp mở từ một hộp khác thì về đúng nút ở hộp ngoài.
 - [x] Tắt `wiki.prof`: «Wiki × Timeline» không hiện, «Timeline» vẫn hiện. Tắt `tl.lin`: cả hai không hiện. Ca đầu đỏ trên mã cũ.
 - [x] Bảng lệnh không có «Mở» của `wiki-profile`, `wiki-usage`; không còn danh sách mã màn viết cứng trong `CommandPaletteSample.svelte`.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. Hình chỉ khác ở viền focus trên mục mờ, không cần ghi nợ hình.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #792, duyệt vòng 1 Đạt; CI xanh, gộp `d220eec` 25/12) Hình chỉ khác ở viền focus trên mục mờ, không cần ghi nợ hình.
   Đã đạt cục bộ phần giao diện, Python và `cargo fmt --check`; chưa chạy `clippy`/`cargo test` (không sửa Rust), chờ CI trên PR #792.
 
 ## Không làm
@@ -89,3 +89,4 @@ Lớp «Sắp xếp và ẩn», `Dropdown`, `Picker`; đổi chữ hay màu củ
 - **Tiêu hao:** không đọc được % hạn mức Antigravity, 1 phiên.
 
 **Câu hỏi cho chủ dự án:** Không có.
+- **TL ghi khi đóng:** điều kiện trả focus nay ở `ModalFocus.restore` (`modal.ts`), dùng chung cho Dialog và khung xem ảnh. Để phiếu dọn dẹp: chú thích `needsParams` ở `registry.ts`, một ca `close` đến trễ cho khung xem ảnh.

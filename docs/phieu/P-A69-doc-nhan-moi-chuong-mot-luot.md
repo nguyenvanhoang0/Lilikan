@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `n2_library`; nút nhãn trên dòng Chương, trang Tiến độ, hộp Dời và Gom (phiếu nối, dự kiến).
 - **Bản sửa của** Không có. Thấy khi viết [P-E02](P-E02-tao-quyen-va-doi-chuong-that.md): `lib_progress_get` chỉ đọc một Chương, và chưa lệnh nào trả cách đánh số của loại Chương, nên màn của [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md) chưa có nguồn. Hoàn tác nhãn thuộc [P-A65](P-A65-doi-nhieu-chuong-va-hoan-tac-nhan.md). Chủ dự án đồng ý 25/12 09:36. Sửa 25/12 (TL) theo mô phỏng #845, chủ dự án đồng ý 15:37: bỏ kế thừa nhánh cha khỏi ca 8, định nghĩa bản lưu mới nhất, ghi rõ trường nào trống được.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #845 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #845 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B88](P-B88-lenh-xac-nhan-moc-tien-do.md) đã gộp #629); **Mở khóa** nối nhãn Chương (dự kiến, sau [P-E02](P-E02-tao-quyen-va-doi-chuong-that.md), [P-A65](P-A65-doi-nhieu-chuong-va-hoan-tac-nhan.md))
 
 ## Mục lục đọc
@@ -81,8 +81,8 @@
 
 ## Nghiệm thu
 
-- [ ] Mười hai ca của Bảng ca đạt; một ca so toàn bộ kết quả với đọc lẻ trên kho mẫu.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Mười hai ca của Bảng ca đạt; một ca so toàn bộ kết quả với đọc lẻ trên kho mẫu.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #865, duyệt vòng 1 Đạt; CI xanh, gộp `b2344e8` 25/12)
 
 ## Không làm
 
