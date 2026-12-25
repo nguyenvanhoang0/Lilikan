@@ -1,6 +1,6 @@
 # P-E01 · Danh sách Timeline ở Thư viện và tạo Timeline trên kho thật
 
-- **Tạo lúc** 2026-12-25 08:50 (UTC+07:00)
+- **Tạo lúc** 2026-12-25 08:30 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện (nhóm Timeline); [P-B48](P-B48-noi-timeline-canh.md) (cùng thư mục giao diện); phiếu nối tab Timeline và Arc (dự kiến).
 - **Bản sửa của** Không có. Tách từ [P-B48](P-B48-noi-timeline-canh.md) theo mô phỏng #815, chủ dự án đồng ý 25/12 08:26: phần Thư viện không phải chờ khung Soạn thảo mới, và cần một lệnh đọc gộp để 500 Truyện không thành khoảng 1.000 lượt gọi.
 

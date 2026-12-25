@@ -1,6 +1,6 @@
 # P-A67 · Nhập gói: cấu hình của Truyện khác nhau thì theo lựa chọn Giữ hay Lấy
 
-- **Tạo lúc** 2026-12-25 08:50 (UTC+07:00)
+- **Tạo lúc** 2026-12-25 08:30 (UTC+07:00)
 - **Ảnh hưởng đến** `n1_vault/import`; [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) (xem trước), phiếu nối nhập gói (dự kiến).
 - **Bản sửa của** Không có. Mô phỏng #808 của P-A64 chạy thử trên mã 25/12: hai kho cùng Truyện khác một tính năng, nhập với Giữ hay Lấy đều vẫn `conflict.state`. Chủ dự án đồng ý mở phiếu 25/12 08:26.
 
