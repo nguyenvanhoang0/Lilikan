@@ -1,6 +1,7 @@
 # Hợp đồng đọc Dữ kiện theo mốc v1 · bên cung cấp m07_moc (P-M59, TL 23/12)
 # Bên đọc: n5 (TK-07), màn Wiki × Timeline (A5), hồ sơ tại Chương N
 # Khoảng nửa mở [đầu, cuối) theo đơn vị kể của timeline.v1; quy tắc phủ và bốn kết quả theo P-M47. Chỉ dòng chính.
+# Bản ghi tác giả đã gỡ (removed_utc_ms có giá trị) không trả ở phương thức nào; màn Lịch sử đọc chúng qua lệnh riêng (P-M63).
 # Một đơn vị kể cho bằng cặp (chapter_id, scene_id), đúng một ID có giá trị.
 
 [hop_dong]

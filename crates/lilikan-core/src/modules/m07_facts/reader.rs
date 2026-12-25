@@ -47,6 +47,7 @@ where
             request.context_id,
             request.profile_id,
             request.attribute_code.as_deref(),
+            false,
         )
         .map_err(provider_off)?
         .into_iter()
@@ -80,7 +81,7 @@ where
         }
 
         let mut by_profile = BTreeMap::<_, Vec<_>>::new();
-        for fact in Fact::load(tx, request.context_id, None, attribute_code)? {
+        for fact in Fact::load(tx, request.context_id, None, attribute_code, false)? {
             by_profile
                 .entry(fact.profile)
                 .or_default()

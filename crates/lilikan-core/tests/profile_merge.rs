@@ -1,4 +1,4 @@
-//! Nghiệm thu P-M57 qua API công khai của ba mô-đun.
+//! Nghiệm thu P-M57 và các ca gộp hồ sơ, kho thật của P-M63 qua API công khai của ba mô-đun.
 #![cfg(test)]
 
 use lilikan_core::{
@@ -774,4 +774,191 @@ fn exact_boundaries_without_timeline() {
     f.row(b, 1, None);
     f.undo(id).unwrap();
     f.row(a, 0, None);
+}
+
+impl Case {
+    fn remove(&self, p: usize, id: Uuid) {
+        self.facts(p, |f| f.remove_fact(id, 7).unwrap())
+    }
+    fn restore(&self, p: usize, id: Uuid) {
+        self.facts(p, |f| f.restore_fact(id, 8).unwrap())
+    }
+    fn removed(&self, id: Uuid, at: Option<i64>) {
+        let found = self
+            .v
+            .read(DbFile::Workspace, |c| {
+                Ok(c.query_row(
+                    "SELECT removed_utc_ms FROM moc_fact_states WHERE fact_id=?",
+                    [id.as_bytes()],
+                    |r| r.get::<_, Option<i64>>(0),
+                )?)
+            })
+            .unwrap();
+        assert_eq!(found, at);
+    }
+}
+
+// Nghiệm thu P-M63: 11. Bản ghi đã gỡ của nguồn đi theo, không cắt và không nhận mốc cắt.
+#[test]
+fn removed_source_fact_follows_the_merge() {
+    let f = Case::new();
+    let gone = f.fact(0, 5, A);
+    f.remove(0, gone);
+    let kept = f.fact(1, 3, B);
+    f.fact(1, 8, A);
+    let id = f.go();
+    let f = f.reopen();
+    f.row(gone, 1, None);
+    f.removed(gone, Some(7));
+    f.row(kept, 1, Some(8));
+    assert_eq!(f.at(1, 6), Status::Value(json!("buôn ghe")));
+    f.undo(id).unwrap();
+    f.row(gone, 0, None);
+    f.removed(gone, Some(7));
+    f.merge(0, 1, OpId::new());
+    f.restore(1, gone);
+    assert_eq!(f.at(1, 6), Status::Conflict);
+}
+
+// Nghiệm thu P-M63: 11. Bản ghi đã gỡ của đích không cắt hàng của nguồn và không làm bỏ qua hàng trùng.
+#[test]
+fn removed_destination_fact_never_hides_a_live_one() {
+    let f = Case::new();
+    let same = f.fact(1, 3, A);
+    f.remove(1, same);
+    let later = f.fact(1, 8, B);
+    f.remove(1, later);
+    let live = f.fact(0, 3, A);
+    let id = f.go();
+    f.row(live, 1, None);
+    f.removed(live, None);
+    f.row(same, 1, None);
+    f.removed(same, Some(7));
+    assert_eq!(f.at(1, 9), Status::Value(json!("chèo đò")));
+    f.undo(id).unwrap();
+    f.row(live, 0, None);
+    f.row(same, 1, None);
+}
+
+// Nghiệm thu P-M63: 11. Hai bên cùng bản ghi đã gỡ giống hệt: cả hai còn ở đích.
+#[test]
+fn identical_removed_facts_both_stay() {
+    let f = Case::new();
+    let [a, b] = [0, 1].map(|p| {
+        let id = f.fact(p, 3, A);
+        f.remove(p, id);
+        id
+    });
+    f.go();
+    for id in [a, b] {
+        f.row(id, 1, None);
+        f.removed(id, Some(7));
+    }
+}
+
+// Nghiệm thu P-M63: 11. Nguồn chỉ còn bản ghi đã gỡ thì lượt gộp không hỏi thứ tự kể.
+#[test]
+fn removed_only_source_skips_the_narrative() {
+    struct Unread;
+    impl TimelineProvider<Transaction<'_>> for Unread {
+        fn narrative_units(
+            &self,
+            _: &Transaction,
+            _: NarrativeUnitsRequest,
+        ) -> Result<Vec<NarrativeUnit>, AppError> {
+            unreachable!()
+        }
+        fn scene_get(
+            &self,
+            _: &Transaction,
+            _: SceneGetRequest,
+        ) -> Result<SceneGetResult, AppError> {
+            unreachable!()
+        }
+        fn presence(&self, _: &Transaction, _: PresenceRequest) -> Result<Vec<Presence>, AppError> {
+            unreachable!()
+        }
+    }
+    let f = Case::new();
+    let gone = f.fact(0, 3, A);
+    f.remove(0, gone);
+    f.fact(1, 5, B);
+    merge_profiles_with_hooks(
+        &f.v,
+        OpId::new(),
+        f.p[0],
+        f.p[1],
+        5,
+        &[&facts::FactsMerge(&Unread)],
+    )
+    .unwrap();
+    f.row(gone, 1, None);
+}
+
+// Nghiệm thu P-M63: 12. Gỡ hay lấy lại sau gộp là hàng đã đổi; trả lại đúng ảnh thì hoàn tác được.
+#[test]
+fn removal_after_merge_blocks_undo() {
+    let f = Case::new();
+    let gone = f.fact(0, 3, A);
+    f.remove(0, gone);
+    let live = f.fact(0, 5, B);
+    let id = f.go();
+    f.restore(1, gone);
+    assert_eq!(f.undo(id).unwrap_err().code, "conflict.state");
+    f.row(gone, 1, None);
+    f.remove(1, gone);
+    f.remove(1, live);
+    assert_eq!(f.undo(id).unwrap_err().code, "conflict.state");
+    f.restore(1, live);
+    f.undo(id).unwrap();
+    f.row(gone, 0, None);
+    f.removed(gone, Some(7));
+    f.row(live, 0, None);
+}
+
+// Nghiệm thu P-M63: 12. Nhật ký ghi trước phiếu này chưa có trường giờ gỡ.
+#[test]
+fn older_merge_log_still_undoes() {
+    let f = Case::new();
+    let a = f.fact(0, 3, A);
+    f.fact(1, 8, B);
+    let id = f.go();
+    let mut log = f.log(id);
+    for change in log["parts"]["m07_moc"].as_array_mut().unwrap() {
+        change["after"].as_object_mut().unwrap().remove("removed");
+    }
+    f.v.write(DbFile::Workspace, |tx| {
+        tx.execute(
+            "UPDATE wiki_merges SET moved_links=? WHERE merge_id=?",
+            params![log.to_string(), id.as_bytes()],
+        )?;
+        Ok(())
+    })
+    .unwrap();
+    f.row(a, 1, Some(8));
+    f.undo(id).unwrap();
+    f.row(a, 0, None);
+}
+
+// Nghiệm thu P-M63: 9. Chương của biên ở Lưu trữ không cản lấy lại; tra ra Chưa xác định.
+#[test]
+fn restores_while_the_boundary_chapter_is_archived() {
+    let f = Case::new();
+    let a = f.fact(0, 5, A);
+    f.remove(0, a);
+    archive_chapter(
+        &f.v,
+        LifecycleReq {
+            op_id: OpId::new(),
+            story_id: f.s,
+            context_id: Some(f.c),
+            id: f.ch[5],
+        },
+        7,
+        &[],
+    )
+    .unwrap();
+    f.restore(0, a);
+    f.row(a, 0, None);
+    assert_eq!(f.at(0, 8), Status::Undetermined("boundary_missing"));
 }
