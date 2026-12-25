@@ -5,6 +5,7 @@
 mod history;
 mod merge;
 mod reader;
+mod relations;
 mod storage;
 pub use crate::contracts::facts::v1::Phase;
 use crate::{
@@ -21,6 +22,9 @@ use crate::{
 pub use history::{HistoryItem, history};
 pub use merge::FactsMerge;
 pub use reader::FactsReader;
+pub use relations::{
+    RelationAt, RelationStatus, record_relation_from, record_relation_span, relations_at,
+};
 use rusqlite::{OptionalExtension, Transaction, params};
 
 use serde_json::Value;
