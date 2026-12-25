@@ -196,7 +196,7 @@ Thay bước `bat-dau` cho phiếu có dấu «UI/UX (thiết kế trên canvas)
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/phieu-viec.md` | Trạng thái | 14–17 | 122 |
+| 1 | `docs/quy-trinh/phieu-viec.md` | Trạng thái | 15–18 | 122 |
 | 2 | `AGENTS.md` | Nhánh, commit, PR | 55–59 | 43 |
 
 ## viet-phieu · Viết phiếu mới (chủ dự án hoặc điều phối)
@@ -205,11 +205,11 @@ Thay bước `bat-dau` cho phiếu có dấu «UI/UX (thiết kế trên canvas)
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/phieu-viec.md` | Mẫu | 37–97 | 631 |
-| 2 | `docs/quy-trinh/phieu-viec.md` | Mục lục đọc | 169–182 | 250 |
-| 3 | `docs/quy-trinh/phieu-viec.md` | Quy tắc | 183–191 | 248 |
-| 4 | `docs/quy-trinh/phieu-viec.md` | Phiếu Cơ chế | 123–143 | 671 |
-| 5 | `docs/quy-trinh/phieu-viec.md` | Phiếu UI/UX | 148–158 | 330 |
-| 6 | `docs/quy-trinh/phieu-viec.md` | Quyết định của TL | 159–168 | 210 |
-| 7 | `docs/quy-trinh/phieu-viec.md` | Hạng phiếu | 98–122 | 412 |
+| 1 | `docs/quy-trinh/phieu-viec.md` | Mẫu | 38–98 | 631 |
+| 2 | `docs/quy-trinh/phieu-viec.md` | Mục lục đọc | 170–183 | 250 |
+| 3 | `docs/quy-trinh/phieu-viec.md` | Quy tắc | 184–192 | 248 |
+| 4 | `docs/quy-trinh/phieu-viec.md` | Phiếu Cơ chế | 124–144 | 671 |
+| 5 | `docs/quy-trinh/phieu-viec.md` | Phiếu UI/UX | 149–159 | 330 |
+| 6 | `docs/quy-trinh/phieu-viec.md` | Quyết định của TL | 160–169 | 210 |
+| 7 | `docs/quy-trinh/phieu-viec.md` | Hạng phiếu | 99–123 | 412 |
 | 8 | `docs/phat-trien/Lilikan-Nhom-ca-bien-2026-12-08.md` | Các nhóm | 11–31 | 715 |

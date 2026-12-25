@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn mẫu `#/p/toolset`; trang Truyện, trang Quyển nối ở phiếu nối dây
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): thêm phạm vi Mặc định cho Truyện mới, sửa ca ở Mục tiêu theo `[kit_base]`. Sửa 23/12 (TL) theo mô phỏng [#668](https://github.com/nguyenvanhoang0/Lilikan/pull/668), chủ dự án đồng ý 19:04: mỗi thay đổi xem trước và áp riêng theo A22, trạng thái đầu của bộ mẫu, quy tắc hàng mô-đun với tính năng, số hồ sơ theo danh sách Wiki. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: mục lục thêm bảng phụ thuộc. Sửa 24/12 (TL) theo mô phỏng #758, chủ dự án đồng ý 24/12 22:13: nghĩa của «tự chỉnh» và thứ tự tính, «Cơ bản» của mô-đun chỉ có tính năng Nâng cao, xem trước khi không hàng nào đổi, Quyển đổi riêng.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #758 đã duyệt 24/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #758 đã duyệt 24/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
@@ -85,7 +85,7 @@ Tác giả mở Bộ công cụ của «Mùa gió chướng», đang ở cách v
 - [x] Ca đo hình học: trang rộng tối đa 1.000 px (màn tự đặt trần, khung của vỏ rộng hơn); mười mô-đun thấy đủ ở 1440 × 900; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex ở ô lọc của bộ chọn gói không chọn gói, không đóng.
 - [x] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #822, duyệt vòng 2 Đạt, CI xanh ở `7b60a9c`, gộp `c6ded9d` 25/12) (PR #822, duyệt vòng 2 Đạt, CI xanh ở `7b60a9c`, gộp `c6ded9d` 25/12)
 - [ ] **Người kiểm:** xem hình trên Windows.
 
 ## Không làm
