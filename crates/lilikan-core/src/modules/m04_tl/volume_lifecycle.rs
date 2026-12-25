@@ -5,7 +5,7 @@ use uuid::Uuid;
 
 use super::{SCENE_KIND, context_scope, scene::require_volume};
 use crate::{
-    common::error::AppError,
+    common::{error::AppError, id::VolumeId},
     foundation::{
         n2_library::{
             PreviousVolumePlacement, VolumeLifecycleAction, VolumeLifecycleHook,
@@ -46,6 +46,14 @@ impl VolumeLifecycleHook for TimelineVolumeLifecycle {
                 object_kind: SCENE_KIND,
             })
             .collect())
+    }
+
+    fn holds_items(&self, tx: &Transaction<'_>, volume_id: VolumeId) -> Result<bool, AppError> {
+        Ok(tx.query_row(
+            "SELECT EXISTS (SELECT 1 FROM tl_scenes WHERE volume_id = ?1)",
+            [volume_id.to_bytes()],
+            |row| row.get(0),
+        )?)
     }
 }
 
