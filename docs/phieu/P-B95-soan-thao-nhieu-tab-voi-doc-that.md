@@ -4,30 +4,30 @@
 - **Ảnh hưởng đến** Soạn thảo; [P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-B48](P-B48-noi-timeline-canh.md); mọi màn `place: "tab"` khi nối lệnh; [P-B76](P-B76-viet-tiep-va-thanh-trang-thai.md).
 - **Bản sửa của** Không có. Phiếu nối của [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md). Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #790, chủ dự án đồng ý 08:26: cho sửa Rust để trả quyền sửa khi mở bài lỗi, nhớ ngữ cảnh của từng khung, đóng khung Phụ đang sửa, bấm lại khung cũ khi đang chờ.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N0, N6) · **Mô phỏng** #790 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N0, N6) · **Mô phỏng** #790 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) đã gộp #570); **Mở khóa** [P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-B48](P-B48-noi-timeline-canh.md)
 
 ## Mục lục đọc
 
-**16 mục · khoảng 5.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B95`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
+**16 mục · khoảng 5.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B95`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/app/StudioPage.svelte` | dòng 234–310 | 234–310 | 242 |
 | 2 | `app/src/app/StudioPage.svelte` | dòng 453–556 | 453–556 | 415 |
 | 3 | `app/src/lib/workspace/writing-session.ts` | dòng 1–60 | 1–60 | 647 |
-| 4 | `app/src/lib/workspace/writing-session.ts` | dòng 180–300 | 180–300 | 613 |
+| 4 | `app/src/lib/workspace/writing-session.ts` | dòng 180–300 | 180–300 | 637 |
 | 5 | `app/src/app/App.svelte` | dòng 500–585 | 500–585 | 386 |
 | 6 | `app/src/app/App.svelte` | dòng 965–981 | 965–981 | 24 |
-| 7 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 14–70 | 14–70 | 258 |
-| 8 | `app/src/lib/features/studio-tabs/sources.ts` | dòng 1–15 | 1–15 | 110 |
-| 9 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 1–60 | 1–60 | 228 |
-| 10 | `src-tauri/src/editor.rs` | dòng 72–137 | 72–137 | 264 |
+| 7 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 14–70 | 14–70 | 305 |
+| 8 | `app/src/lib/features/studio-tabs/sources.ts` | dòng 1–9 | 1–9 | 98 |
+| 9 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 1–60 | 1–60 | 236 |
+| 10 | `src-tauri/src/editor.rs` | dòng 72–137 | 72–137 | 288 |
 | 11 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | dòng 45–80 | 45–80 | 750 |
-| 12 | `app/src/lib/workspace/writing-session.ts` | dòng 60–180 | 60–180 | 850 |
-| 13 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 166–198 | 166–198 | 183 |
-| 14 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 28–80 | 28–80 | 192 |
-| 15 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 170–194 | 170–194 | 94 |
+| 12 | `app/src/lib/workspace/writing-session.ts` | dòng 60–180 | 60–180 | 816 |
+| 13 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 173–205 | 173–205 | 183 |
+| 14 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 28–80 | 28–80 | 198 |
+| 15 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 202–237 | 202–237 | 124 |
 | 16 | `app/src/app/App.svelte` | dòng 315–333 | 315–333 | 56 |
 
 
@@ -116,3 +116,31 @@ Hiện Soạn thảo thật chỉ mở một Doc, còn tab và khung chỉ chạ
 Cột công cụ ([P-B48](P-B48-noi-timeline-canh.md)); thanh trạng thái và thẻ Viết tiếp thật; Tìm kiếm, Cài đặt trong tab; Bảng lệnh ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md)).
 
 ## Bàn giao
+
+**Trạng thái:** đang làm, PR nháp #834. Phiên 2 dừng ở mốc ngữ cảnh (`phien-code.md` §3). **App chưa đổi gì trên màn:** phần dưới đã có bộ thử nhưng chưa nối vào `StudioPage`.
+
+**Đã có**
+
+- `src-tauri/src/editor.rs`: đọc nội dung lỗi sau khi nhận quyền thì quyền về đích cũ, không có đích cũ thì bỏ quyền (Bất biến 3, ca 3). Hai ca ở `tests/edit_rights.rs` đỏ trên mã cũ.
+- `studio-tabs/tabs.ts`: `Frame.contextId`; `createDocWorkspace`, `placeDoc` (ca 7, 8, 9, 14), `nameFrame`.
+- `workspace/edit-handover.ts`: hàng chuyển quyền sửa cho Bất biến 1–3 và 6, có bộ thử Node với phiên thật và khung giả (thứ tự lệnh của ca 1–4, 8, 10, 18–20). `writing-session.ts` thêm `hasActiveSession()`.
+- `StudioTabs` (phiên 2) không giữ không gian nữa: nhận `space`, `onspace` (đổi ngay), `request` và `close` (chờ được, khớp `EditHandover.request`, `.close`), thân khung qua snippet `body(frame, editing)`. Có `bareSingle` (ẩn đầu khung khi còn một khung Chính), `readOnly` (mờ hai nút, ca 13), `pages` (trang ứng dụng, chỉ bản mẫu truyền). `StudioSample` tự giữ không gian; `SampleDocBody` là thân mẫu. `bareSingle`, `readOnly` chưa có bộ thử vì chưa nơi nào bật.
+
+**Bước kế**
+
+1. Tách phần của một Doc trong `StudioPage` thành thành phần khung cài `EditPane`; hành vi một khung giữ nguyên, kiểm bằng bộ thử cũ.
+2. `App.svelte` giữ `Workspace`, nối `EditHandover`; rồi viết ca đỏ và làm từng ca trên màn. Thiết kế ở thân PR.
+
+**Còn lại:** mọi ca của Bảng ca trên màn thật, gồm toàn bộ ca 5, 6, 11–13, 15–17, 21.
+
+**Đọc ngoài mục lục:** các tệp ở Phạm vi sửa, đọc trọn vì phải tách; `DocEditor`, `FindBar`, `FormatBar` (thanh dính), `draft-text`, `sample-commands` (điểm nối).
+
+**Chỗ cần biết khi nối**
+
+- Ca P-B75 ở `editor.spec.js` đòi thanh định dạng dính ở 36 px khi trang cuộn. Khung tự cuộn sẽ làm ca này đỏ.
+- Quay lại Soạn thảo khi bản chính đã đóng thì `placeDoc` mở lại Doc của địa chỉ cũ.
+- Chỉ đọc đủ mã để bắt đầu đã gần chạm mốc 150k token: bước 1 và 2 nên là hai phiên.
+
+**Câu hỏi cho TL:** xem thân PR.
+
+**Tiêu hao:** 2 phiên; không đọc được số % hạn mức và ngữ cảnh, mỗi phiên ước khoảng 150k token.

@@ -260,3 +260,100 @@ test("swap_uses_visible_frames_only", () => {
   // Một ô thì không có khung thấy nào khác để đổi.
   assert.equal(m.swapFrame(space, frameOf(space, "a").id, 1), space);
 });
+
+// Doc mở từ ngoài Soạn thảo (P-B95, Bảng ca 7–9, 14).
+const real = (docId, contextId = "c") => ({ ...draft(docId), contextId });
+const mainOf = (space) => m.findMain(space)?.frame;
+
+test("the first doc opens in one tab, one frame, main and editable", () => {
+  const space = m.createDocWorkspace(real("a"));
+  assert.equal(space.tabs.length, 1);
+  assert.equal(space.tabs[0].layout, "one");
+  assert.equal(space.tabs[0].frames.length, 1);
+  assert.deepEqual(
+    [mainOf(space).docId, mainOf(space).contextId, space.editFrameId],
+    ["a", "c", mainOf(space).id],
+  );
+});
+
+test("placing an open side doc goes to its frame and makes it main", () => {
+  let space = m.createDocWorkspace(real("a"));
+  space = m.openTab(space);
+  space = m.openFrame(space, space.activeId, real("b"));
+  const sideTab = space.activeId;
+  space = m.activateTab(space, space.tabs[0].id);
+  space = m.placeDoc(space, real("b"));
+  assert.equal(space.activeId, sideTab);
+  assert.equal(mainOf(space).docId, "b");
+  assert.equal(space.editFrameId, mainOf(space).id);
+  assert.equal(space.tabs[0].frames[0].role, "side");
+});
+
+test("placing the main doc again leaves edit rights where they are", () => {
+  let space = m.createDocWorkspace(real("a"));
+  space = m.openFrame(space, space.activeId, real("b"));
+  const side = space.tabs[0].frames[1].id;
+  space = m.takeEdit(space, side);
+  space = m.placeDoc(space, real("a"));
+  assert.equal(space.editFrameId, side);
+  // Một khung chỉ có một ô: khung được mở phải là khung đang thấy.
+  assert.equal(m.shownChild(space, space.tabs[0], 1).docId, "a");
+});
+
+test("placing a new doc replaces the main doc and keeps everything else", () => {
+  let space = m.createDocWorkspace(real("a"));
+  space = m.setLayout(space, space.activeId, "col3");
+  space = m.openFrame(space, space.activeId, real("b"));
+  const before = space.tabs[0];
+  space = m.takeEdit(space, before.frames[1].id);
+  space = m.openTab(space);
+  space = m.placeDoc(space, real("d"));
+  assert.equal(space.activeId, before.id);
+  assert.equal(space.tabs.length, 2);
+  assert.equal(space.tabs[0].layout, "col3");
+  assert.equal(space.tabs[0].frames[0].id, before.frames[0].id);
+  assert.equal(space.tabs[0].frames[0].docId, "d");
+  assert.equal(space.tabs[0].frames[1], before.frames[1]);
+  assert.equal(space.editFrameId, before.frames[0].id);
+});
+
+test("without a main doc, a new doc takes an empty cell, then a new tab", () => {
+  let space = m.createDocWorkspace(real("a"));
+  space = m.setLayout(space, space.activeId, "col2");
+  space = m.openFrame(space, space.activeId, real("b"));
+  space = m.closeFrame(space, mainOf(space).id);
+  space = m.placeDoc(space, real("d"));
+  assert.equal(space.tabs.length, 1);
+  assert.deepEqual(
+    space.tabs[0].frames.map(({ docId, role }) => [docId, role]),
+    [
+      ["b", "side"],
+      ["d", "main"],
+    ],
+  );
+  space = m.setMain(space, space.tabs[0].frames[0].id);
+  space = m.closeFrame(space, mainOf(space).id);
+  space = m.setLayout(space, space.activeId, "one");
+  space = m.placeDoc(space, real("e"));
+  assert.equal(space.tabs.length, 2);
+  assert.equal(space.activeId, space.tabs[1].id);
+  assert.equal(mainOf(space).docId, "e");
+});
+
+test("the same doc in another context is another doc", () => {
+  let space = m.createDocWorkspace(real("a", "c1"));
+  space = m.placeDoc(space, real("a", "c2"));
+  assert.equal(mainOf(space).contextId, "c2");
+});
+
+test("naming a frame changes only its names", () => {
+  const space = m.createDocWorkspace(real("a"));
+  const { id } = mainOf(space);
+  const named = m.nameFrame(space, id, { title: "T", label: "Chương 1 · T" });
+  assert.equal(m.documentName(named.tabs[0]), "T");
+  assert.equal(named.editFrameId, id);
+  assert.equal(
+    m.nameFrame(named, id, { title: "T", label: "Chương 1 · T" }),
+    named,
+  );
+});

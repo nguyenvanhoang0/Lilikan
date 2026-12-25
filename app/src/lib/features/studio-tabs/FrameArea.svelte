@@ -4,7 +4,7 @@
   cây DOM: bộ soạn thảo giữ lịch sử hoàn tác và vị trí cuộn. Khung đang ẩn vẫn sống, chỉ không nhìn thấy.
 -->
 <script lang="ts">
-  import type { DocContent } from "../../editor/create-editor";
+  import type { Snippet } from "svelte";
   import { t } from "../../i18n/translate";
   import { nextIndex } from "../../ui/basic/roving";
   import DocFrame from "./DocFrame.svelte";
@@ -16,11 +16,11 @@
     type LayoutId,
     type LayoutRatios,
   } from "./layout";
-  import type { StudioDoc } from "./sources";
   import {
     frameCell,
     shownChild,
     type Frame,
+    type NewFrame,
     type StudioTab,
     type Workspace,
   } from "./tabs";
@@ -28,21 +28,27 @@
   interface Props {
     space: Workspace;
     tab: StudioTab;
-    documents: readonly StudioDoc[];
+    documents: readonly NewFrame[];
+    body: Snippet<[Frame, boolean]>;
+    // Còn đúng một khung và là bản chính thì không cần đầu khung (P-B95).
+    bareSingle: boolean;
+    readOnly: boolean;
     onratios: (layout: LayoutId, ratios: LayoutRatios | null) => void;
     onchild: (frameId: string, cellCount: number) => void;
-    onopen: (doc: StudioDoc) => void;
+    onopen: (doc: NewFrame) => void;
     onmain: (frameId: string) => void;
     onedit: (frameId: string) => void;
     onswap: (frameId: string, cellCount: number) => void;
     onclose: (frameId: string) => void;
-    oncontent: (docId: string, content: DocContent) => void;
   }
 
   let {
     space,
     tab,
     documents,
+    body,
+    bareSingle,
+    readOnly,
     onratios,
     onchild,
     onopen,
@@ -50,7 +56,6 @@
     onedit,
     onswap,
     onclose,
-    oncontent,
   }: Props = $props();
 
   // Số nút mở trong ô trống (A0).
@@ -67,6 +72,9 @@
   const flat = $derived(space.frameGap === "line" || cellCount === 1);
   const child = $derived(shownChild(space, tab, cellCount));
   const children = $derived(tab.frames.slice(cellCount - 1));
+  const single = $derived(
+    space.tabs.reduce((count, item) => count + item.frames.length, 0) === 1,
+  );
   const lastCell = $derived(placement.cells[cellCount - 1]);
 
   // Một Doc chỉ ở một khung (N6, ngoài miền phiếu này), nên bản đang mở không hiện ở ô trống.
@@ -185,15 +193,16 @@
       >
         <DocFrame
           {frame}
-          doc={documents.find((doc) => doc.docId === frame.docId)}
           editing={space.editFrameId === frame.id}
+          {body}
+          bare={bareSingle && single && frame.role === "main"}
+          {readOnly}
           canSwap={cellCount > 1 && tab.frames.length > 1}
           {flat}
           onmain={() => onmain(frame.id)}
           onedit={() => onedit(frame.id)}
           onswap={() => onswap(frame.id, cellCount)}
           onclose={() => onclose(frame.id)}
-          onchange={(content: DocContent) => oncontent(frame.docId, content)}
         />
       </div>
     {/if}

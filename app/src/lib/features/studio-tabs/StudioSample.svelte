@@ -3,9 +3,12 @@
   import { featureViews, type FeatureViewProps } from "../../shell/registry";
   import { viewState } from "../../shell/view-state";
   import SampleTimeline from "./SampleTimeline.svelte";
+  import type { DocContent } from "../../editor/create-editor";
   import { SAMPLE_DOCS, sampleWorkspace } from "./sample";
-  import type { StudioView } from "./sources";
+  import SampleDocBody from "./SampleDocBody.svelte";
+  import type { StudioPageEntry, StudioView } from "./sources";
   import StudioTabs from "./StudioTabs.svelte";
+  import type { Frame, SpaceChange, Workspace } from "./tabs";
 
   // Bản mẫu chỉ có tình huống bình thường; mã đang chọn ghi ra thuộc tính để công cụ xem đọc được.
   let { params }: FeatureViewProps = $props();
@@ -17,6 +20,34 @@
   };
   const real: readonly StudioView[] = featureViews("tab");
   const views = real.some(({ id }) => id === "timeline") ? real : [placeholder];
+
+  // Nội dung thật: P-B77.
+  const pages: readonly StudioPageEntry[] = [
+    { id: "app:search", titleKey: "studio_tabs.page.search" },
+    { id: "app:settings", titleKey: "studio_tabs.page.settings" },
+  ];
+
+  let space = $state.raw<Workspace>(sampleWorkspace());
+  // Bản đang có của từng Doc mẫu: đóng khung rồi mở lại không mất chữ vừa gõ.
+  let docs = $state.raw(SAMPLE_DOCS);
+  const documents = $derived(
+    docs.map(({ docId, title, label, role }) => ({
+      docId,
+      title,
+      label,
+      role,
+    })),
+  );
+
+  // Bản mẫu không có gì để lưu nên mọi thao tác thành ngay.
+  function apply(change: SpaceChange): Promise<boolean> {
+    space = change(space);
+    return Promise.resolve(true);
+  }
+
+  function keep(docId: string, content: DocContent): void {
+    docs = docs.map((doc) => (doc.docId === docId ? { ...doc, content } : doc));
+  }
 
   let host = $state<HTMLElement>();
   let windowWidth = $state(0);
@@ -39,7 +70,27 @@
   bind:this={host}
   style:--top={`${top}px`}
 >
-  <StudioTabs initial={sampleWorkspace()} documents={SAMPLE_DOCS} {views} />
+  <StudioTabs
+    {space}
+    onspace={(next: Workspace) => (space = next)}
+    request={apply}
+    close={apply}
+    {documents}
+    {views}
+    {pages}
+  >
+    {#snippet body(frame: Frame, editing: boolean)}
+      {@const doc = docs.find(({ docId }) => docId === frame.docId)}
+      {#if doc}
+        <SampleDocBody
+          {doc}
+          label={frame.label}
+          {editing}
+          onchange={(content: DocContent) => keep(doc.docId, content)}
+        />
+      {/if}
+    {/snippet}
+  </StudioTabs>
 </div>
 
 <style>
