@@ -126,6 +126,20 @@ struct Setup {
 
 impl Setup {
     fn new(with_scene_mention: bool, with_open_issue: bool, chapter_mention_only: bool) -> Self {
+        Self::new_with_scope(
+            false,
+            with_scene_mention,
+            with_open_issue,
+            chapter_mention_only,
+        )
+    }
+
+    fn new_with_scope(
+        is_library: bool,
+        with_scene_mention: bool,
+        with_open_issue: bool,
+        chapter_mention_only: bool,
+    ) -> Self {
         let c = Case::new();
         let chapter = c.f.chapter(None).0;
         let editor = make_editor(&c.f.vault);
@@ -161,7 +175,7 @@ impl Setup {
             let b = anchor::create(
                 tx,
                 target,
-                "scene_outline",
+                "outline",
                 "m04_tl",
                 &para_range(rev, "p0", 0, 7),
                 NOW,
@@ -227,8 +241,56 @@ impl Setup {
             };
             Ok((a, b, mention))
         });
-        let package = c.package();
-        let dest = c.restore(&package).unwrap();
+        let package = if is_library {
+            let mut codecs = CodecRegistry::default();
+            codecs.register(&TimelineCodec).unwrap();
+            capture_package(
+                &c.f.vault,
+                &CaptureRequest {
+                    destination: &c.dir.0,
+                    job_id: Uuid::new_v4(),
+                    scope: PackageScope::Library,
+                    history: HistoryPolicy::Full,
+                    policy_version: 1,
+                    config_version: 1,
+                },
+                &codecs,
+                || false,
+            )
+            .unwrap()
+            .directory
+        } else {
+            c.package()
+        };
+        let dest = if is_library {
+            let vault_id: Uuid =
+                c.f.vault
+                    .read(DbFile::Workspace, |db| {
+                        Ok(Uuid::from_bytes(db.query_row(
+                            "SELECT vault_id FROM vault_info WHERE singleton = 1",
+                            [],
+                            |r| r.get(0),
+                        )?))
+                    })
+                    .unwrap();
+            let folder = c.dir.0.join(Uuid::new_v4().to_string());
+            fs::create_dir(&folder).unwrap();
+            let dest = Destination(folder.join("workspace"), vault_id);
+            vault_backup_restore(
+                &RestoreVaultRequest {
+                    job_id: Uuid::new_v4(),
+                    package_directory: &package,
+                    vault_folder: &folder,
+                    staging_root: &c.dir.0.join(Uuid::new_v4().to_string()),
+                },
+                &readers(),
+                &dest,
+            )
+            .unwrap();
+            Vault::open(&dest.0).unwrap()
+        } else {
+            c.restore(&package).unwrap()
+        };
         let dest_editor = make_editor(&dest);
         Self {
             c,
@@ -322,42 +384,46 @@ fn assert_conflict_unchanged(s: &Setup, explicit: bool) {
     assert_eq!(snapshot(&s.dest), before, "explicit={explicit}");
 }
 
-// Ca 1: chèn chữ trước vùng neo, neo sang lần gắn 2.
+// Ca 1: chèn chữ trước vùng neo, neo sang lần gắn 2 (cả gói Truyện và gói Thư viện).
 #[test]
 fn case_01_insert_before_anchor() {
-    for explicit in [false, true] {
-        let s = Setup::new(false, false, false);
-        s.save(&[("p0", "Mở đầu."), ("p1", INSERTED)]);
-        assert_eq!(
-            count(
-                &s.dest,
-                "SELECT prose_binding_no FROM tl_scene_parts LIMIT 1"
-            ),
-            2
-        );
-        assert_keep_unchanged(&s, explicit);
+    for is_library in [false, true] {
+        for explicit in [false, true] {
+            let s = Setup::new_with_scope(is_library, false, false, false);
+            s.save(&[("p0", "Mở đầu."), ("p1", INSERTED)]);
+            assert_eq!(
+                count(
+                    &s.dest,
+                    "SELECT prose_binding_no FROM tl_scene_parts LIMIT 1"
+                ),
+                2
+            );
+            assert_keep_unchanged(&s, explicit);
+        }
     }
 }
 
-// Ca 2: sửa giữa vùng neo (lost) và lặp câu (ambiguous), kèm kiểm việc dư khác vai không được bỏ qua.
+// Ca 2: sửa giữa vùng neo (lost) và lặp câu (ambiguous), kèm gói Thư viện và kiểm việc dư khác vai không được bỏ qua.
 #[test]
 fn case_02_edit_middle_and_ambiguous() {
-    for (explicit, text, code) in [
-        (false, LOST_EDIT, "lost"),
-        (true, LOST_EDIT, "lost"),
-        (false, AMBIGUOUS_EDIT, "ambiguous"),
-        (true, AMBIGUOUS_EDIT, "ambiguous"),
-    ] {
-        let s = Setup::new(false, false, false);
-        s.save(&[("p0", "Mở đầu."), ("p1", text)]);
-        let actual: String = s
-            .dest
-            .read(DbFile::Workspace, |db| {
-                Ok(db.query_row("SELECT issue_code FROM tl_anchor_issues", [], |r| r.get(0))?)
-            })
-            .unwrap();
-        assert_eq!(actual, code, "explicit={explicit}");
-        assert_keep_unchanged(&s, explicit);
+    for is_library in [false, true] {
+        for (explicit, text, code) in [
+            (false, LOST_EDIT, "lost"),
+            (true, LOST_EDIT, "lost"),
+            (false, AMBIGUOUS_EDIT, "ambiguous"),
+            (true, AMBIGUOUS_EDIT, "ambiguous"),
+        ] {
+            let s = Setup::new_with_scope(is_library, false, false, false);
+            s.save(&[("p0", "Mở đầu."), ("p1", text)]);
+            let actual: String = s
+                .dest
+                .read(DbFile::Workspace, |db| {
+                    Ok(db.query_row("SELECT issue_code FROM tl_anchor_issues", [], |r| r.get(0))?)
+                })
+                .unwrap();
+            assert_eq!(actual, code, "is_library={is_library} explicit={explicit}");
+            assert_keep_unchanged(&s, explicit);
+        }
     }
     // Phần có hai vai ở hai Doc, chỉ giữ một Doc: việc dư của vai ở Doc không giữ vẫn xung đột.
     let c = Case::new();
@@ -691,13 +757,27 @@ fn case_12_interrupt_after_core_batch_and_resume() {
         decisions: s.decisions(true).into_iter().collect(),
         allow_partial: false,
     };
-    let point = "import.after_item_result";
+    let point = "import.after_batch_commit";
     let hit = NonZeroUsize::new(1).unwrap();
     let (res, _) = with_breakpoints(&[(point, hit)], || {
         vault_import_with_cancel(&s.dest, staged, &r, &req, &AtomicBool::new(false))
     })
     .unwrap();
     assert!(is_breakpoint(&res.unwrap_err(), point));
+    let durable_count: i64 = s
+        .dest
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT count(*) FROM op_item_results WHERE job_id=?1",
+                [job.as_bytes()],
+                |r| r.get(0),
+            )?)
+        })
+        .unwrap();
+    assert!(
+        durable_count > 0,
+        "expected durable core batch receipts before resume, got {durable_count}"
+    );
     let staged_resume = stage_import_package(&s.dest, &s.package, job, &r).unwrap();
     let first = vault_import(&s.dest, staged_resume, &r, &req).unwrap();
     assert_eq!(snapshot(&s.dest), before);

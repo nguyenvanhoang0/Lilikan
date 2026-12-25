@@ -210,6 +210,9 @@ struct ProbeState {
     module_answers: Vec<BTreeMap<Uuid, bool>>,
     child_answers: Vec<BTreeMap<Uuid, bool>>,
     load_answers: Vec<BTreeMap<Uuid, bool>>,
+    module_sets: Vec<BTreeSet<Uuid>>,
+    child_sets: Vec<BTreeSet<Uuid>>,
+    load_sets: Vec<BTreeSet<Uuid>>,
     module_returns: Option<ImportComparison>,
 }
 
@@ -289,14 +292,17 @@ impl RestoreCodec for ProbeCodec {
             .iter()
             .map(|&doc| (doc, context.keeps_local_doc(doc)))
             .collect();
+        let set = context.kept_docs.clone();
         if row["kind"] == "tl_scene" {
             state.module_answers.push(observed);
+            state.module_sets.push(set);
             if let Some(cmp) = state.module_returns {
                 return Ok(cmp);
             }
             return Ok(ImportComparison::Different);
         }
         state.child_answers.push(observed);
+        state.child_sets.push(set);
         if row["same"] == true {
             return Ok(ImportComparison::Same);
         }
@@ -340,6 +346,7 @@ impl RestoreCodec for ProbeCodec {
             .map(|&doc| (doc, context.keeps_local_doc(doc)))
             .collect();
         state.load_answers.push(observed);
+        state.load_sets.push((*context.kept_docs).clone());
         Ok(())
     }
     fn load_import_with_replacements(
@@ -534,6 +541,9 @@ fn compare_context_matches_load_context_in_one_fixture() {
         st.module_answers.clear();
         st.child_answers.clear();
         st.load_answers.clear();
+        st.module_sets.clear();
+        st.child_sets.clear();
+        st.load_sets.clear();
     }
 
     let expected: BTreeMap<Uuid, bool> = [
@@ -544,6 +554,9 @@ fn compare_context_matches_load_context_in_one_fixture() {
     ]
     .into_iter()
     .collect();
+    let expected_set: BTreeSet<Uuid> = [doc_kept.doc_id.0, doc_moved.doc_id.0]
+        .into_iter()
+        .collect();
 
     let req = ImportRequest {
         decisions: [
@@ -559,29 +572,54 @@ fn compare_context_matches_load_context_in_one_fixture() {
         allow_partial: false,
     };
 
-    // Ngắt sau biên nhận đầu tiên của lô lõi, rồi chạy lại cùng job_id (TL mục 5).
+    // Ngắt sau lô lõi bền, kiểm biên nhận bền trước khi chạy lại cùng job_id (TL mục 5).
     let job = Uuid::new_v4();
     let staged = stage_import_package(&target, &pkg, job, &readers).unwrap();
-    let point = "import.after_item_result";
+    let point = "import.after_batch_commit";
     let hit = NonZeroUsize::new(1).unwrap();
     let (res, _) = with_breakpoints(&[(point, hit)], || {
         vault_import_with_cancel(&target, staged, &readers, &req, &AtomicBool::new(false))
     })
     .unwrap();
     assert!(is_breakpoint(&res.unwrap_err(), point));
+    let durable_count: i64 = target
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT count(*) FROM op_item_results WHERE job_id = ?1",
+                [job.as_bytes()],
+                |r| r.get(0),
+            )?)
+        })
+        .unwrap();
+    assert!(
+        durable_count > 0,
+        "expected durable core batch receipts before resume, got {durable_count}"
+    );
 
     let resumed = stage_import_package(&target, &pkg, job, &readers).unwrap();
     vault_import(&target, resumed, &readers, &req).unwrap();
 
-    let (first_mod, first_child, first_load) = {
+    let (first_mod, first_child, first_load, first_mod_set, first_child_set, first_load_set) = {
         let st = probe.0.lock().unwrap();
         assert_eq!(st.module_answers, vec![expected.clone(), expected.clone()]);
         assert_eq!(st.child_answers, vec![expected.clone(), expected.clone()]);
         assert_eq!(st.load_answers, vec![expected.clone()]);
+        assert_eq!(
+            st.module_sets,
+            vec![expected_set.clone(), expected_set.clone()]
+        );
+        assert_eq!(
+            st.child_sets,
+            vec![expected_set.clone(), expected_set.clone()]
+        );
+        assert_eq!(st.load_sets, vec![expected_set.clone()]);
         (
             st.module_answers[1].clone(),
             st.child_answers[1].clone(),
             st.load_answers[0].clone(),
+            st.module_sets[1].clone(),
+            st.child_sets[1].clone(),
+            st.load_sets[0].clone(),
         )
     };
 
@@ -610,6 +648,9 @@ fn compare_context_matches_load_context_in_one_fixture() {
         st.module_answers.clear();
         st.child_answers.clear();
         st.load_answers.clear();
+        st.module_sets.clear();
+        st.child_sets.clear();
+        st.load_sets.clear();
     }
     let staged2 = stage_import_package(&target2, &pkg, Uuid::new_v4(), &readers).unwrap();
     vault_import(&target2, staged2, &readers, &req).unwrap();
@@ -617,6 +658,9 @@ fn compare_context_matches_load_context_in_one_fixture() {
     assert_eq!(st.module_answers, vec![first_mod]);
     assert_eq!(st.child_answers, vec![first_child]);
     assert_eq!(st.load_answers, vec![first_load]);
+    assert_eq!(st.module_sets, vec![first_mod_set]);
+    assert_eq!(st.child_sets, vec![first_child_set]);
+    assert_eq!(st.load_sets, vec![first_load_set]);
 }
 
 // Nghiệm thu P-A62 điều kiện duyệt 3 + TL mục 3: xem trước nhóm con có 2 con khác ở 2 Doc khác nhau
