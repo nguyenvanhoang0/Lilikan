@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Số phiếu đã giữ chỗ từ kế hoạch đợt 3; phạm vi là phần của [P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md), tách phần Arc. Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #815, chủ dự án đồng ý 08:26: tách danh sách Timeline sang P-E01; kiểu có trạng thái «mất», Chương và editor đến cột qua ngữ cảnh, giữ bản mẫu với ID khác, thêm tệp vào Phạm vi.
 
 - **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #815 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) (khung Soạn thảo), [P-M72](P-M72-canh-cua-chuong-va-canh-tu-vung-chon.md) (lõi); [P-B43](P-B43-lenh-tauri-timeline.md), [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md), [P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md) đã gộp; **Mở khóa** phiếu nối tab Timeline và Arc (dự kiến)
+- **Cần có trước** [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) (khung Soạn thảo), [P-M72](P-M72-canh-cua-chuong-va-canh-tu-vung-chon.md) (lõi) đã gộp #842; [P-B43](P-B43-lenh-tauri-timeline.md), [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md), [P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md) đã gộp; **Mở khóa** phiếu nối tab Timeline và Arc (dự kiến)
 
 ## Mục lục đọc
 

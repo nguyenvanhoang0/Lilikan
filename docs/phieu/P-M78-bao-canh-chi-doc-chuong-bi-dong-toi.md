@@ -21,7 +21,7 @@
 | 6 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 350–369 | 350–369 | 78 |
 | 7 | `docs/phieu/P-M66-timeline-bao-canh-doi-cho.md` | dòng 30–38 | 30–38 | 185 |
 
-[P-M72](P-M72-canh-cua-chuong-va-canh-tu-vung-chon.md) (#842) chờ gộp, cùng tệp `reader.rs` và bộ thử `scene_change.rs`; bên gộp sau lấy `main`.
+[P-M72](P-M72-canh-cua-chuong-va-canh-tu-vung-chon.md) đã gộp #842: `create_scene_from_text_with_hooks` cũng đi qua hàm bọc này, giữ ca của nó.
 
 
 ## Mục tiêu
