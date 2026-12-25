@@ -260,3 +260,147 @@ test("swap_uses_visible_frames_only", () => {
   // Một ô thì không có khung thấy nào khác để đổi.
   assert.equal(m.swapFrame(space, frameOf(space, "a").id, 1), space);
 });
+
+// ---------- mở khung phụ (phiếu P-B99) ----------
+
+const WIDE = { width: 1287, height: 771 };
+const LOW = { width: 1127, height: 471 };
+const NARROW = { width: 871, height: 639 };
+const inLayout = (space, layout) => m.setLayout(space, "t1", layout);
+const alone = () => {
+  const space = writing();
+  return inLayout(m.closeFrame(space, frameOf(space, "b").id), "one");
+};
+const full = () => m.openFrame(writing(), "t1", draft("c"));
+
+test("frame_plan_picks_first_layout_that_fits", () => {
+  const opens = (layout) => ({ kind: "open", tabId: "t1", layout });
+  for (const [name, space, size, expected] of [
+    ["first side frame", alone(), WIDE, opens("col2")],
+    ["low area still fits two columns", alone(), LOW, opens("col2")],
+    ["col2 to main2", writing(), WIDE, opens("main2")],
+    ["one with two frames", inLayout(writing(), "one"), WIDE, opens("main2")],
+    ["keeps three columns", inLayout(writing(), "col3"), WIDE, opens("col3")],
+    ["keeps two on top", inLayout(writing(), "top2"), WIDE, opens("top2")],
+    [
+      "col3 too narrow",
+      inLayout(writing(), "col3"),
+      { width: 1263, height: 528 },
+      opens("main2"),
+    ],
+    ["low but wide", writing(), { width: 1264, height: 527 }, opens("col3")],
+    ["exact minimum", writing(), { width: 928, height: 528 }, opens("main2")],
+    ["empty tab", m.createWorkspace(), NARROW, opens("col2")],
+  ]) {
+    assert.deepEqual(m.planFrame(space, "x", size), expected, name);
+  }
+  // Bố cục đang chọn đã có ô trống thì không đổi: tác giả đang xếp Ba cột.
+  assert.deepEqual(
+    m.planFrame(inLayout(alone(), "col3"), "x", WIDE),
+    opens("col3"),
+  );
+});
+
+test("frame_plan_asks_with_reason_when_nothing_fits", () => {
+  const asks = (reason) => ({ kind: "ask", tabId: "t1", reason });
+  for (const [name, space, size, expected] of [
+    ["first side frame", alone(), NARROW, asks("narrow")],
+    ["one px short", alone(), { width: 927, height: 900 }, asks("narrow")],
+    ["second side frame narrow", writing(), NARROW, asks("narrow")],
+    ["second side frame low", writing(), LOW, asks("one_side")],
+    [
+      "one px short both ways",
+      writing(),
+      { width: 1263, height: 527 },
+      asks("one_side"),
+    ],
+    ["three frames", full(), WIDE, asks("full")],
+    ["three frames narrow", full(), NARROW, asks("full")],
+  ]) {
+    assert.deepEqual(m.planFrame(space, "x", size), expected, name);
+  }
+  const line = m.setFrameGap(writing(), "line");
+  assert.equal(
+    m.planFrame(line, "x", { width: 881, height: 481 }).kind,
+    "open",
+  );
+  assert.equal(m.planFrame(line, "x", { width: 881, height: 480 }).kind, "ask");
+});
+
+test("open_document_is_revealed_even_when_hidden", () => {
+  // `b` là tab con bị che ở tab khác tab đang mở.
+  const space = m.openTab(inLayout(writing(), "one"));
+  const frameId = frameOf(space, "b").id;
+  assert.deepEqual(m.planFrame(space, "b", NARROW), {
+    kind: "reveal",
+    frameId,
+  });
+  const next = assertInvariants(m.revealFrame(space, frameId, NARROW));
+  assert.equal(next.activeId, "t1");
+  assert.equal(m.shownChild(next, next.tabs[0], 1).docId, "b");
+  assert.equal(next.editFrameId, space.editFrameId);
+  // Khung đang thấy thì chỉ chuyển tab, không ghi lựa chọn tab con.
+  const main = frameOf(space, "a").id;
+  assert.equal(m.revealFrame(space, main, NARROW).tabs[0].child, null);
+});
+
+test("full_page_tab_sends_frame_to_tab_with_main", () => {
+  const view = m.openView(writing(), "timeline");
+  assert.deepEqual(m.planFrame(view, "x", WIDE), {
+    kind: "open",
+    tabId: "t1",
+    layout: "main2",
+  });
+  assert.deepEqual(m.planFrame(view, "x", LOW), {
+    kind: "ask",
+    tabId: "t1",
+    reason: "one_side",
+  });
+  // Không còn bản chính: mở ở tab mới, không hỏi.
+  const noMain = m.closeFrame(view, frameOf(view, "a").id);
+  assert.deepEqual(m.planFrame(noMain, "x", NARROW), { kind: "new_tab" });
+});
+
+test("new_tab_holds_one_read_only_frame", () => {
+  const space = writing();
+  const next = assertInvariants(m.openFrameInNewTab(space, draft("x")));
+  assert.equal(next.tabs.length, 2);
+  const tab = m.activeTab(next);
+  assert.deepEqual(names(tab), ["x"]);
+  assert.equal(tab.layout, "one");
+  assert.equal(next.editFrameId, space.editFrameId);
+  assert.deepEqual(next.tabs[0], space.tabs[0]);
+});
+
+test("replace_takes_latest_side_frame_by_id_not_position", () => {
+  // Đổi chỗ để khung mở sau cùng (`c`) đứng đầu.
+  const base = full();
+  const space = m.swapFrame(base, frameOf(base, "a").id, 3);
+  assert.deepEqual(names(space.tabs[0]), ["c", "b", "a"]);
+  const target = m.replaceableFrame(space, "t1");
+  assert.equal(target.docId, "c");
+  const next = assertInvariants(m.replaceFrame(space, target.id, draft("x")));
+  assert.deepEqual(names(next.tabs[0]), ["x", "b", "a"]);
+  assert.equal(next.editFrameId, space.editFrameId);
+  // Thay lần nữa: khung vừa mở là khung gần nhất.
+  assert.equal(m.replaceableFrame(next, "t1").docId, "x");
+  // Khung gần nhất đang giữ quyền sửa thì lấy khung phụ còn lại.
+  const editing = m.takeEdit(space, target.id);
+  assert.equal(m.replaceableFrame(editing, "t1").docId, "b");
+});
+
+test("replace_compares_ids_as_numbers", () => {
+  let space = writing();
+  const early = frameOf(space, "b").id;
+  while (space.seq < 10) space = m.closeTab(m.openTab(space), `t${space.seq}`);
+  space = m.openFrame(m.activateTab(space, "t1"), "t1", draft("c"));
+  assert.ok(frameOf(space, "c").id < early, "chuỗi f10 đứng trước f3");
+  assert.equal(m.replaceableFrame(space, "t1").docId, "c");
+});
+
+test("replace_never_takes_main_or_edited_frame", () => {
+  assert.equal(m.replaceableFrame(alone(), "t1"), null);
+  const space = writing();
+  const editing = m.takeEdit(space, frameOf(space, "b").id);
+  assert.equal(m.replaceableFrame(editing, "t1"), null);
+});

@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Phần còn lại của hàng 9-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); phần lịch sử đã xong ở [P-M58](P-M58-lich-su-thay-doi-du-kien.md). Chủ dự án đồng ý 24/12 21:31. Sửa 25/12 (TL) theo mô phỏng #820, chủ dự án đồng ý 08:26: cách biết cảnh nào thuộc Chương vừa Lưu trữ, việc đã bỏ qua mà hết lý do, cách xử lý khi Timeline tắt, việc nào đi theo khi gộp hồ sơ.
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #820 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M66](P-M66-timeline-bao-canh-doi-cho.md) (điểm báo của cảnh), [P-M63](P-M63-giu-ban-ghi-da-go.md) (bản ghi đã gỡ, cùng tệp); [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp #684; **Mở khóa** 9-7 (Kế hoạch đợt 4)
+- **Cần có trước** [P-M66](P-M66-timeline-bao-canh-doi-cho.md) (điểm báo của cảnh) đã gộp #836, [P-M63](P-M63-giu-ban-ghi-da-go.md) (bản ghi đã gỡ, cùng tệp); [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp #684; **Mở khóa** 9-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
 
@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 79–153 | 79–153 | 250 |
 | 3 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 135–256 | 135–256 | 387 |
 | 4 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 163–246 | 163–246 | 259 |
-| 5 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 34–66 | 34–66 | 127 |
+| 5 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 34–66 | 34–66 | 135 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 1–48 | 1–48 | 199 |
 | 7 | `docs/phieu/P-M47-trang-thai-theo-moc.md` | dòng 30–36 | 30–36 | 479 |
 | 8 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 153–258 | 153–258 | 290 |
@@ -75,7 +75,7 @@ Nơi ở của Hạnh: «Nhà ven sông» từ Chương 5 đến Chương 12, r�
 
 - Một kiểu, ví dụ `FactsShift`, hiện thực cả `NarrativeChangeHook` của N2 và `SceneChangeHook` của P-M66. Nhận cổng `TimelineProvider` như `FactsMerge`.
 - Việc: `source_part = 'm07_moc'`, `item_kind = 'moc_shift_impact'`, `dedupe_key = 'shift:<fact_id>'`, `target_kind = 'wiki_profile'`, `payload = {"fact_id", "attribute_code", "reason"}`. Các mã đã có trong danh mục; ba lý do ở `payload` là của M7, không thêm danh mục.
-- Thứ tự kể đọc **một** lần mỗi lượt báo. Tìm bản ghi bị động tới bằng SQL theo cột biên, không nạp mọi dữ kiện của Truyện.
+- Thứ tự kể đọc **một** lần mỗi lượt báo, qua cổng Timeline; không lấy từ `SceneChange`, vì từ [P-M78](P-M78-bao-canh-chi-doc-chuong-bi-dong-toi.md) lời báo chỉ mang Chương bị động tới. Tìm bản ghi bị động tới bằng SQL theo cột biên, không nạp mọi dữ kiện của Truyện.
 - **Cảnh của Chương bị Lưu trữ:** lời báo của N2 chỉ mang ID Chương, và Chương đã Lưu trữ không còn trong mạch kể. Cổng Timeline thêm `scenes_of_chapters(tx, context_id, &[ChapterId]) -> Vec<Uuid>`: cảnh có phần bản văn đầu tiên ở các Chương đó, kể cả khi Chương hay cảnh ở Lưu trữ.
 - Timeline tắt (`tl.lin`): không xếp được thứ tự, chỉ xét `boundary_missing` của biên **Chương** (theo bảng Chương của N2); không mở, không đóng việc của biên cảnh, không coi mạch kể là rỗng.
 - `scope_id` của việc lấy từ `contexts` khi lời báo là `SceneChange`.

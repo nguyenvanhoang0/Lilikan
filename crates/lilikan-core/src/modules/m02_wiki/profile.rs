@@ -105,16 +105,19 @@ pub fn create_profile(vault: &Vault, req: &NewProfile<'_>, now: UtcMs) -> Result
 /// Đọc hồ sơ hiện hành, kể cả khi Wiki tắt hoặc hồ sơ đã Lưu trữ.
 /// Hồ sơ thiếu hoặc đã xóa vĩnh viễn trả `notfound.object`.
 pub fn get_profile(vault: &Vault, id: Uuid) -> Result<Profile, AppError> {
-    vault.read(DbFile::Workspace, |conn| {
-        let head = read_head(conn, id)?;
-        Ok(Profile {
-            id: head.id,
-            scope_id: head.scope,
-            title: head.title,
-            archived: head.archived,
-            aliases: names::read_aliases(conn, head.id)?,
-            type_codes: read_types(conn, head.id)?,
-        })
+    vault.read(DbFile::Workspace, |conn| read_profile(conn, id))
+}
+
+/// Như `get_profile`, trên ảnh chụp do bên gọi giữ.
+pub(super) fn read_profile(conn: &Connection, id: Uuid) -> Result<Profile, AppError> {
+    let head = read_head(conn, id)?;
+    Ok(Profile {
+        id: head.id,
+        scope_id: head.scope,
+        title: head.title,
+        archived: head.archived,
+        aliases: names::read_aliases(conn, head.id)?,
+        type_codes: read_types(conn, head.id)?,
     })
 }
 

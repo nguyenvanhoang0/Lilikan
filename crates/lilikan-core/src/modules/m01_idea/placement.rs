@@ -149,4 +149,12 @@ impl VolumeLifecycleHook for IdeaVolumeLifecycle {
             })
             .collect())
     }
+
+    fn holds_items(&self, tx: &Transaction<'_>, volume_id: VolumeId) -> Result<bool, AppError> {
+        Ok(tx.query_row(
+            "SELECT EXISTS (SELECT 1 FROM idea_placements WHERE volume_id = ?1)",
+            [volume_id.to_bytes()],
+            |row| row.get(0),
+        )?)
+    }
 }

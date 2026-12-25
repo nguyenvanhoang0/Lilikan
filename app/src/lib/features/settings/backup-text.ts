@@ -184,6 +184,16 @@ export function backupError(error: AppError, restoring = false) {
       action: "choose",
       label: t("settings.backup.change_destination"),
     } as const;
+  // Lượt phục hồi có đường riêng ở dưới (phiếu P-B97 chỉ đổi lượt không phục hồi).
+  if (
+    !restoring &&
+    (error.code === "io.unreadable" || error.code === "io.legacy_encoding")
+  )
+    return {
+      message,
+      action: "choose",
+      label: t("settings.restore.choose_other"),
+    } as const;
   if (restoring && error.code === "io.unreadable")
     return {
       message,

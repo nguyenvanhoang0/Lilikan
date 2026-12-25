@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `wiki_profile_list`, `wiki_profile_get`; phiếu nối màn Wiki (P-B47, dự kiến); màn [P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md), [P-B66](P-B66-wiki-tao-va-soan-ho-so.md).
 - **Bản sửa của** Không có. Danh sách kiểu còn thiếu ở Bàn giao của [P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md). Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #801, chủ dự án đồng ý 08:26: bảy loại mặc định khi kho mới chưa có hàng, hình dạng JSON của giá trị, tên khác, bỏ đọc từng dòng, hai tệp mẫu bị vỡ kiểu.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #801 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #801 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B42](P-B42-lenh-tauri-wiki.md), [P-M48](P-M48-codec-wiki-ho-so-khong-nhan.md) đã gộp); **Mở khóa** P-B47 (dự kiến)
 
 ## Mục lục đọc
@@ -86,19 +86,37 @@ Hiện hai lệnh chỉ trả tên, loại, bí danh, nên màn Wiki chưa nối
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Danh sách và danh mục loại
-- [ ] Trang hồ sơ: mục, trường, chuyển hướng
-- [ ] Bộ thử adapter, bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Danh sách và danh mục loại
+- [x] Trang hồ sơ: mục, trường, chuyển hướng
+- [x] Bộ thử adapter, bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười lăm ca của Bảng ca đạt; ca 1, 3, 5–13, 15 đỏ trước khi sửa.
-- [ ] Bộ thử của P-B42 đạt, chỉ thêm trường ở chỗ so cả Res.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Mười lăm ca của Bảng ca đạt; ca 1, 3, 5–13, 15 đỏ trước khi sửa.
+- [x] Bộ thử của P-B42 đạt, chỉ thêm trường ở chỗ so cả Res.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #835, duyệt vòng 1 Đạt, CI xanh ở `e80b9f0`, gộp `7a9dde7` 25/12)
 
 ## Không làm
 
 Lệnh ghi mục và trường, gộp, xem trước chỗ dùng (phiếu lệnh Wiki sau); nối màn (P-B47).
 
 ## Bàn giao
+
+- **Đã đọc** 13/13. Đọc thêm vì phiếu sửa hoặc gọi vào: phần còn lại của `m02_wiki/{commands,section,value,definition,catalog,profile}.rs`, `profile/names.rs`; `src-tauri/src/tests/wiki.rs`; mô phỏng #801.
+- **Đã xong** `wiki_profile_list` và `wiki_profile_get` trả đủ phần ở mục Hợp đồng, mỗi lệnh một ảnh chụp. Phép đọc mới ở `m02_wiki/read_model.rs`; `list_profiles` đọc loại theo lô. Một trường hỏng (sai JSON, mất lựa chọn, mất định nghĩa, kiểu lạ, tham chiếu thành vòng) chỉ đánh dấu trường đó.
+- **Kiểm** 16 bộ thử lõi ở `tests/read_model.rs` (15 đỏ trên hành vi cũ, ca 14 là hồi quy) và 1 bộ thử IPC. `fmt`, `clippy`, `kiem_tra.py`, `kiem_hop_dong.py`, mọi `tools/check_*.py`, kiểm và build app đạt; 72 ca Playwright của Wiki và Bảng lệnh đạt. `cargo test`: 3 ca `p_c13_round_*` đỏ vì máy phiên chạy bằng root, chạy dưới `nobody` thì đạt; còn lại đạt. Chờ CI.
+- **Chọn hẹp khi phiếu không ghi rõ**
+  - Khóa của ba kiểu đơn: `{ kind: "text", text }`, `{ kind: "number", number }`, `{ kind: "date", date }`. Chữ rỗng và tham chiếu không có đích tính là trống (`value = null`).
+  - `types` của danh sách vắng hẳn từ trang hai, như `next`. Loại tự đặt xếp sau bảy loại mặc định, theo mã. `other_names` xếp theo chuỗi.
+  - Trường mất định nghĩa hoặc kiểu lạ: `kind = null`, `unreadable = true`.
+- **Ngoài làn** `wiki-browse/sample.ts`: `WikiOtherName` lấy từ kiểu sinh thay bản khai tay, vì mảng `readonly` của bản cũ không khớp kiểu sinh.
+- **Còn mở** Nối màn: P-B47.
+- **Tiêu hao** 1 phiên; không đo được % hạn mức trong phiên chạy theo lịch.
+
+**Câu hỏi cho TL:**
+
+1. Bí danh của hồ sơ **đã gộp vào** có vào `other_names` không? Phiếu chỉ nêu tên chính của hồ sơ đó, nên hiện không trả. Ví dụ «Sáu lái đò» có bí danh «Tư Đò»: gộp vào Ông Sáu thì tìm «Tư Đò» vẫn ra Ông Sáu, nhưng danh sách không hiện tên này. Đã tra: Hợp đồng của phiếu, #801, `find_by_name`; dữ liệu mẫu của P-B65 thì có hiện.
+2. `types` của `wiki_profile_get` là cả danh mục của phạm vi sở hữu, hay chỉ các loại hồ sơ đang mang? Đã chọn cả danh mục, cùng hình dạng với danh sách. Đã tra: Hợp đồng của phiếu, #801.
+
+**Trả lời (chủ dự án 25/12 14:56).** Bí danh của hồ sơ đã gộp có vào `other_names`, làm ở [P-M77](P-M77-bi-danh-cua-ho-so-da-gop.md). `types` trả cả danh mục: giữ. Tên loại tự đặt của Thư viện trong danh sách theo Truyện: thêm khi viết phiếu tạo loại, tới lúc đó giao diện hiện mã.

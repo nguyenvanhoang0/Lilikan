@@ -144,3 +144,93 @@ fn the_recorder_accepts_a_library_draft() {
     );
     assert_eq!(count(&conn, "SELECT COUNT(*) FROM act_unmeasured"), 0);
 }
+
+fn move_to(target: &Value, story: &Value) -> Value {
+    json!({ "op_id": op(), "doc_id": target["doc_id"], "from_context_id": target["context_id"],
+            "story_id": story, "volume_id": null })
+}
+
+fn save(app: &Harness, target: &Value, revision: &Value, text: &str) -> Result<Value, Value> {
+    app.invoke(
+        "ed_doc_save",
+        json!({ "op_id": op(), "context_id": target["context_id"], "doc_id": target["doc_id"],
+                "pane_id": PANE_ID, "expected_rev": revision, "save_kind": "auto",
+                "content": text_content(text) }),
+    )
+}
+
+#[test]
+// Nghiệm thu P-B60 ca 1: viết xong dời ngay, khung chính vẫn giữ quyền của Doc; mở ở chỗ mới thì viết tiếp được.
+fn a_draft_just_written_is_moved_and_written_in_its_story() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = start(root.path());
+    let story = app.create_story(1);
+    let library = library_context(&app);
+    let doc = create(&app, &library, None)["doc_id"].clone();
+    let target = json!({ "context_id": library, "doc_id": doc });
+    let (_, revision) = write(&app, &target, "Chiều nay nước lên…");
+
+    let req = move_to(&target, &story.id);
+    let moved = app.call("lib_draft_move", req.clone());
+    assert_eq!(moved["context_id"], story.docs[0]["context_id"]);
+    assert_eq!(list(&app, &library, &Value::Null)["total"], json!(0));
+
+    let there = json!({ "context_id": moved["context_id"], "doc_id": doc });
+    let opened = app.open_main(&there);
+    assert_eq!(opened["can_edit"], json!(true));
+    assert_eq!(opened["revision_id"], revision);
+    // MHT-06: gửi lại khi Doc đã mở ở chỗ mới trả cùng kết quả và không lấy mất quyền.
+    assert_eq!(app.call("lib_draft_move", req), moved);
+    save(&app, &there, &revision, "Viết tiếp trong Truyện.").unwrap();
+
+    let chapter = app.call(
+        "lib_draft_to_chapter",
+        json!({ "op_id": op(), "context_id": there["context_id"], "doc_id": doc,
+                "volume_id": null, "after_chapter_id": null }),
+    );
+    let place = app.call(
+        "lib_doc_place_get",
+        json!({ "context_id": there["context_id"], "doc_id": doc }),
+    );
+    assert_eq!(place["chapter_id"], chapter["chapter_id"]);
+}
+
+#[test]
+// Nghiệm thu P-B60 ca 2: dời một bản thảo không đụng quyền của Doc khác đang mở.
+fn moving_a_draft_keeps_the_rights_of_another_open_doc() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = start(root.path());
+    let story = app.create_story(1);
+    let library = library_context(&app);
+    let doc = create(&app, &library, None)["doc_id"].clone();
+    let target = json!({ "context_id": library, "doc_id": doc });
+    write(&app, &target, "Chiều nay nước lên…");
+    let open = app.open_main(&story.docs[0]);
+
+    app.call("lib_draft_move", move_to(&target, &story.id));
+    save(
+        &app,
+        &story.docs[0],
+        &open["revision_id"],
+        "Chương vẫn viết được.",
+    )
+    .unwrap();
+}
+
+#[test]
+// Nghiệm thu P-B60 ca 3: dời lỗi thì nhận lại quyền ở chỗ cũ, chữ sau đó vẫn lưu được.
+fn a_failed_move_keeps_the_draft_writable_where_it_was() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = start(root.path());
+    let library = library_context(&app);
+    let doc = create(&app, &library, None)["doc_id"].clone();
+    let target = json!({ "context_id": library, "doc_id": doc });
+    let (_, revision) = write(&app, &target, "Chiều nay nước lên…");
+
+    let error = app
+        .invoke("lib_draft_move", move_to(&target, &json!(op())))
+        .unwrap_err();
+    assert_eq!(error["code"], json!("notfound.object"));
+    save(&app, &target, &revision, "Vẫn ở Thư viện.").unwrap();
+    assert_eq!(list(&app, &library, &Value::Null)["total"], json!(1));
+}

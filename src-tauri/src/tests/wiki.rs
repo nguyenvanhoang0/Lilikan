@@ -105,6 +105,41 @@ fn profile_lifecycle() {
     assert_eq!(remaining["aliases"][0]["text"], "Hạnh");
 }
 
+// Nghiệm thu P-M73: hai lệnh đọc trả phần mới qua IPC, danh mục loại chỉ ở trang đầu.
+#[test]
+fn reads_carry_list_and_page_data() {
+    let (_root, a, s) = setup(ModuleLevel::Basic);
+    let id = create(&a, s, "Hạnh");
+    create(&a, s, "Sáu");
+    a.call(
+        "wiki_alias_add",
+        json!({"op_id":op(),"profile_id":id,"text":"Bé Hạnh"}),
+    );
+    let first = a.call("wiki_profile_list", json!({"scope_id":s,"limit":1}));
+    let item = &first["items"][0];
+    assert_eq!(item["id"], id);
+    assert_eq!(item["summary"], Value::Null);
+    assert_eq!(item["shared"], false);
+    assert_eq!(
+        item["other_names"],
+        json!([{"text":"Bé Hạnh","merged":false}])
+    );
+    assert_eq!(first["types"].as_array().unwrap().len(), 7);
+    let second = a.call(
+        "wiki_profile_list",
+        json!({"scope_id":s,"limit":1,"after":first["next"]}),
+    );
+    assert_eq!(second["items"][0]["title"], "Sáu");
+    assert!(second.get("types").is_none());
+
+    let profile = get(&a, &id);
+    assert_eq!(profile["updated_utc_ms"], item["updated_utc_ms"]);
+    assert_eq!(profile["types"], first["types"]);
+    assert_eq!(profile["sections"], json!([]));
+    assert_eq!(profile["redirected_from"], Value::Null);
+    assert_eq!(profile["suggestions"][0]["code"], "overview");
+}
+
 // Nghiệm thu P-B42: danh sách qua ba trang.
 #[test]
 fn pages_cover_every_id_once() {

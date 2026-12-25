@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** `prop_turns`, `prop_propositions`; việc Cần xử lý `turn_orphaned`; [P-M64](P-M64-loc-menh-de-theo-chuong-dang-chua-canh.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md); màn Mệnh đề (8C-8).
 - **Bản sửa của** Không có. Hàng 8C-4 (MD-04) của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Sửa 25/12 (TL) theo mô phỏng #806, chủ dự án đồng ý 08:26: cảnh chưa có vị trí không bị coi là đứng trước, hàm tính lại cả mệnh đề, cổng Timeline và giờ trong Hợp đồng, đọc thiết lập ở N6.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Schema, Cơ chế (N8, N10) · **Mô phỏng** #806 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M66](P-M66-timeline-bao-canh-doi-cho.md) (điểm báo của cảnh); danh mục `[m06.prop] orphan_code` đã có (24/12); [P-M41](P-M41-menh-de-luot.md) đã gộp #605, [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp #684; **Mở khóa** 8C-6 (Kế hoạch đợt 4)
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Schema, Cơ chế (N8, N10) · **Mô phỏng** #806 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** [P-M66](P-M66-timeline-bao-canh-doi-cho.md) (điểm báo của cảnh) đã gộp #836; danh mục `[m06.prop] orphan_code` đã có (24/12); [P-M41](P-M41-menh-de-luot.md) đã gộp #605, [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp #684; **Mở khóa** 8C-6 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
 
@@ -16,13 +16,13 @@
 | 1 | `docs/phat-trien/sqlite/workspace/m06_prop/0002_luot_va_nguoi.sql` | dòng 33–88 | 33–88 | 345 |
 | 2 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 115–214 | 115–214 | 347 |
 | 3 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 459–509 | 459–509 | 223 |
-| 4 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 5–62 | 5–62 | 201 |
-| 5 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 155–228 | 155–228 | 270 |
-| 6 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 34–66 | 34–66 | 127 |
+| 4 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 5–62 | 5–62 | 214 |
+| 5 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 155–228 | 155–228 | 251 |
+| 6 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 34–66 | 34–66 | 135 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 1–147 | 1–147 | 523 |
 | 8 | `docs/phieu/P-M41-menh-de-luot.md` | dòng 47–49 | 47–49 | 339 |
 | 9 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 216–240 | 216–240 | 125 |
-| 10 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 174–262 | 174–262 | 442 |
+| 10 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 174–262 | 174–262 | 435 |
 | 11 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 414–433 | 414–433 | 90 |
 | 12 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 234–272 | 234–272 | 154 |
 
@@ -87,7 +87,7 @@ Dời cảnh 20.3 sang Chương 21 rồi tắt Timeline: lượt hiện ở Chư
 ## Hợp đồng
 
 - **Migration:** dựng lại `prop_turns` và các bảng trỏ tới nó (`prop_turn_people`, `prop_endpoints`) theo cách của `0002`: bỏ `CHECK` liệt kê ở `orphan_code` (tập còn tăng, app kiểm theo danh mục), thêm `orphan_hidden INTEGER NOT NULL DEFAULT 0 CHECK (orphan_hidden IN (0, 1))`. Chép hàng theo `ORDER BY rowid`, vì số thứ tự tự gán của lượt suy từ `rowid`; tạo chỉ mục sau khi bỏ bảng cũ. Người làm nộp DDL trong kế hoạch.
-- Một kiểu, ví dụ `PropositionPlaces<'a, T> { timeline: &'a T, hide: Option<bool> }`, hiện thực cả `NarrativeChangeHook` của N2 và `SceneChangeHook` của P-M66. `hide` trống thì đọc thiết lập.
+- Một kiểu, ví dụ `PropositionPlaces<'a, T> { timeline: &'a T, hide: Option<bool> }`, hiện thực cả `NarrativeChangeHook` của N2 và `SceneChangeHook` của P-M66. `hide` trống thì đọc thiết lập. Cần thứ tự cả mạch thì đọc cổng Timeline, không lấy từ `SceneChange`: từ [P-M78](P-M78-bao-canh-chi-doc-chuong-bi-dong-toi.md) lời báo chỉ mang Chương bị động tới.
 - `update_turn` và `set_turn_hidden` thêm `now` để ghi giờ của việc.
 - `set_orphan_hidden(vault, ctx, turn, hidden, now)`: chỉ nhận lượt khác `none`, lượt `none` trả `input.invalid`.
 - `Turn` thêm `orphan` và `orphan_hidden`.
