@@ -107,5 +107,6 @@ Màn mới ngoài hai màn ở Việc còn lại. Phạm vi mục tiêu theo Ch�
 - **Thành phần mới** (§D, #576): thẻ mục tiêu theo kỳ và ô ngày; bảng thuật ngữ theo cặp ngôn ngữ.
 - **Phím mới** Không có.
 - **Số đo** Mục tiêu 24 điều khiển · ~1.150 ký tự; Thuật ngữ 22 · ~760; các hộp ≤ 9 điều khiển; đều Thoáng (ước trên bản thử).
-- **Cần chốt** Tên lệnh của mục tiêu và thuật ngữ; kỳ đầu khi tạo giữa tuần, tháng; `done`; bỏ lịch hẹn; sửa thuật ngữ đã duyệt; đưa Từ chối về Đề xuất; trùng tên gốc; nguồn cặp ngôn ngữ (mục 7 của A27, A28).
+- **Đã chốt 25/12** (chủ dự án đồng ý 09:36): tạo mục tiêu giữa tuần hay tháng thì kỳ đầu tính theo tỷ lệ số ngày còn lại, như lõi P-M29. Lượt sửa canvas tới bỏ dòng «Cần chốt» này ở A27 mục 7.
+- **Cần chốt** Tên lệnh của mục tiêu và thuật ngữ; `done`; bỏ lịch hẹn; sửa thuật ngữ đã duyệt; đưa Từ chối về Đề xuất; trùng tên gốc; nguồn cặp ngôn ngữ (mục 7 của A27, A28).
 - **Còn mở** Mục 4–7; hộp hỏi của #116 ở A0; Cần xử lý ở A0 chưa lọc theo Chương; ngưỡng của #115; Quyển còn bản thảo (lõi chặn, F7 đưa về Truyện); #112 chờ chốt phạm vi; F9, A10 có hàng nhóm chưa đổi sang tab; F1, F2, F4, F5 cho A27, A28; ghép A27, A28 vào A0; chưa xem canvas bằng mắt.
