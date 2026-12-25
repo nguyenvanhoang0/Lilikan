@@ -1,0 +1,265 @@
+//! Nghiệm thu P-A67 ca 10: ngắt giữa hai lô khi có dòng cấu hình và ngoại lệ trỏ đối tượng mô-đun.
+
+use std::num::NonZeroUsize;
+
+use rusqlite::{Connection, Transaction, params};
+
+use super::*;
+use crate::{
+    common::{
+        breakpoint::{is_breakpoint, with_breakpoints},
+        id::OpId,
+    },
+    foundation::{
+        n1_vault::{
+            import::{ImportDecision, ImportRequest, stage_import_package, vault_import},
+            jobs::JobPhase,
+            object_registry::create_object,
+            package::{
+                ModuleRecords, PackageCodec, PackageSelection, RestoreCodec, RestoreCodecRegistry,
+            },
+        },
+        n2_library::{LibStoryCreateReq, lib_story_create},
+    },
+};
+
+struct ObjCodec {
+    story: Uuid,
+    obj: Uuid,
+}
+
+impl PackageCodec for ObjCodec {
+    fn name(&self) -> &str {
+        "test_cfg_obj"
+    }
+
+    fn capture(&self, _: &Connection, _: &PackageSelection) -> Result<ModuleRecords, AppError> {
+        Ok(ModuleRecords {
+            records: vec![json!({
+                "kind": "idea",
+                "codec_version": 1,
+                "id": self.obj,
+                "owner_scope_id": self.story,
+            })],
+            ..Default::default()
+        })
+    }
+}
+
+impl RestoreCodec for ObjCodec {
+    fn name(&self) -> &str {
+        PackageCodec::name(self)
+    }
+
+    fn validate(&self, _: &Value) -> Result<(), AppError> {
+        Ok(())
+    }
+
+    fn check_conflicts(
+        &self,
+        _: &Connection,
+        _: &[Value],
+    ) -> Result<Vec<ImportConflict>, AppError> {
+        Ok(vec![])
+    }
+
+    fn load(&self, tx: &Transaction<'_>, records: &[Value]) -> Result<(), AppError> {
+        for record in records {
+            let id: Uuid = serde_json::from_value(record["id"].clone()).unwrap();
+            let story: Uuid = serde_json::from_value(record["owner_scope_id"].clone()).unwrap();
+            if crate::foundation::n1_vault::object_registry::read_object(tx, id)?.is_none() {
+                create_object(tx, id, "idea", Some(story), 5)?;
+            }
+        }
+        Ok(())
+    }
+
+    fn verify(&self, _: &Connection, _: &[Value]) -> Result<(), AppError> {
+        Ok(())
+    }
+}
+
+fn items(fixture: &Fixture, job: Uuid) -> Vec<(String, String)> {
+    fixture
+        .vault()
+        .read(DbFile::Workspace, |db| {
+            let mut stmt = db.prepare(
+                "SELECT item_key, result FROM op_item_results WHERE job_id = ?1 ORDER BY item_key",
+            )?;
+            let rows = stmt
+                .query_map([job.as_bytes()], |row| Ok((row.get(0)?, row.get(1)?)))?
+                .collect::<rusqlite::Result<Vec<_>>>()?;
+            Ok(rows)
+        })
+        .unwrap()
+}
+
+fn init_vault_info(vault: &Vault) {
+    vault
+        .write(DbFile::Workspace, |tx| {
+            let version: i64 = tx.pragma_query_value(None, "user_version", |row| row.get(0))?;
+            tx.execute(
+                "INSERT INTO vault_info (singleton, vault_id, format_version, created_utc_ms, created_app_version)
+                 VALUES (1, ?1, ?2, 1, ?3)",
+                params![Uuid::new_v4().as_bytes(), version, env!("CARGO_PKG_VERSION")],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+}
+
+// Nghiệm thu P-A67 ca 10: ngắt sau lô lõi (đã ghi feature_override) trước lô mô-đun
+// và lô hoãn chứa policy_exception trỏ đối tượng mô-đun; chạy tiếp cùng kết quả,
+// mỗi dòng đúng một biên nhận.
+#[test]
+fn c10_interrupted_between_batches_keeps_one_receipt_per_config_row() {
+    let source = Fixture::new();
+    init_vault_info(source.vault());
+    let story = lib_story_create(source.vault(), LibStoryCreateReq { op_id: OpId::new() }, 1)
+        .unwrap()
+        .story_id
+        .0;
+    let obj = Uuid::new_v4();
+    let exc = Uuid::new_v4();
+    let context: Uuid = source
+        .vault()
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT context_id FROM contexts WHERE scope_id = ?1 LIMIT 1",
+                [story.as_bytes()],
+                |row| row.get(0).map(Uuid::from_bytes),
+            )?)
+        })
+        .unwrap();
+    source
+        .vault()
+        .write(DbFile::Workspace, |tx| {
+            create_object(tx, obj, "idea", Some(story), 5)?;
+            tx.execute(
+                "INSERT INTO feature_overrides (target_id, target_kind, feature_key, enabled, pinned, updated_utc_ms)
+                 VALUES (?1, 'story', 'm07.props', 0, 0, 10)",
+                [story.as_bytes()],
+            )?;
+            tx.execute(
+                "INSERT INTO policy_exceptions
+                 (exception_id, rule_code, rule_version, context_id, object_id, object_kind,
+                  evidence_stamp, reason, created_utc_ms, revoked_utc_ms)
+                 VALUES (?1, 'ed.repeat_words', 1, ?2, ?3, 'idea', 'stamp-pkg', 'pkg', 10, NULL)",
+                params![exc.as_bytes(), context.as_bytes(), obj.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+
+    let codec = ObjCodec { story, obj };
+    let mut cap_codecs = CodecRegistry::default();
+    cap_codecs.register(&codec).unwrap();
+    let package = resume::capture(&source, story, &cap_codecs);
+
+    let mut restore_codecs = RestoreCodecRegistry::default();
+    restore_codecs.register(&codec).unwrap();
+
+    let make_target = || {
+        let dir = std::env::temp_dir().join(format!("lilikan-p-a67-{}", Uuid::new_v4()));
+        fs::create_dir(&dir).unwrap();
+        let ws = dir.join("workspace");
+        let vault = Vault::open(&ws).unwrap();
+        init_vault_info(&vault);
+        let init_staged =
+            stage_import_package(&vault, &package, Uuid::new_v4(), &restore_codecs).unwrap();
+        vault_import(
+            &vault,
+            init_staged,
+            &restore_codecs,
+            &ImportRequest::default(),
+        )
+        .unwrap();
+        vault
+            .write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "UPDATE feature_overrides SET enabled = 1, updated_utc_ms = 20 WHERE target_id = ?1",
+                    [story.as_bytes()],
+                )?;
+                tx.execute(
+                    "UPDATE policy_exceptions SET revoked_utc_ms = 9 WHERE exception_id = ?1",
+                    [exc.as_bytes()],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+        drop(vault);
+        let vault = Vault::open(&ws).unwrap();
+        (dir, vault)
+    };
+
+    let req = ImportRequest {
+        decisions: [(story, ImportDecision::TakeIncoming)].into(),
+        allow_partial: false,
+    };
+
+    let (clean_dir, clean_vault) = make_target();
+    let clean_job = Uuid::new_v4();
+    let clean_staged =
+        stage_import_package(&clean_vault, &package, clean_job, &restore_codecs).unwrap();
+    let clean_res = vault_import(&clean_vault, clean_staged, &restore_codecs, &req).unwrap();
+    assert_eq!(clean_res.status.phase, JobPhase::Done);
+    let clean_receipt = clean_res.status.receipt.unwrap();
+
+    let (dir, vault) = make_target();
+    let job = Uuid::new_v4();
+    let staged = stage_import_package(&vault, &package, job, &restore_codecs).unwrap();
+    let point = "import.after_batch_commit";
+    let (err, hits) = with_breakpoints(&[(point, NonZeroUsize::new(1).unwrap())], || {
+        vault_import(&vault, staged, &restore_codecs, &req)
+    })
+    .unwrap();
+    assert!(is_breakpoint(&err.unwrap_err(), point));
+    assert_eq!(hits[point], 1);
+
+    let ws = dir.join("workspace");
+    drop(vault);
+    let vault = Vault::open(&ws).unwrap();
+    let staged = stage_import_package(&vault, &package, job, &restore_codecs).unwrap();
+    let resumed = vault_import(&vault, staged, &restore_codecs, &req).unwrap();
+    assert_eq!(resumed.status.phase, JobPhase::Done);
+    assert_eq!(resumed.status.receipt.unwrap(), clean_receipt);
+    assert_eq!(clean_receipt["unresolved_items"], json!([]));
+
+    let fixture_like = Fixture {
+        root: dir.clone(),
+        vault: Some(vault),
+    };
+    let clean_like = Fixture {
+        root: clean_dir.clone(),
+        vault: Some(clean_vault),
+    };
+    let resumed_items = items(&fixture_like, job);
+    assert_eq!(resumed_items, items(&clean_like, clean_job));
+    assert_eq!(
+        resumed_items
+            .iter()
+            .filter(|(k, _)| k.starts_with("feature_override:"))
+            .count(),
+        1
+    );
+    assert_eq!(
+        resumed_items
+            .iter()
+            .filter(|(k, _)| k.starts_with("policy_exception:"))
+            .count(),
+        1
+    );
+    assert!(
+        resumed_items
+            .iter()
+            .filter(
+                |(k, _)| k.starts_with("feature_override:") || k.starts_with("policy_exception:")
+            )
+            .all(|(_, r)| r == "take_incoming"),
+        "{resumed_items:?}"
+    );
+    drop(fixture_like);
+    drop(clean_like);
+    let _ = fs::remove_dir_all(dir);
+    let _ = fs::remove_dir_all(clean_dir);
+}
