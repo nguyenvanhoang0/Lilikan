@@ -48,7 +48,7 @@ Trong app thật, tác giả mở Thư viện › Timeline: thấy Timeline củ
 - **Gửi lại vì hết hạn chờ** dùng cùng `op_id` (MHT-06). Tạo xong thì đọc lại danh sách; đóng hộp rồi mở lại là `op_id` mới.
 - **Lỗi** khi tạo: hộp ở lại, giữ tên đã gõ. Truyện tắt Timeline riêng thì lõi trả `module.off`, hiện `loi.module.off` trong hộp.
 - **Timeline tắt ở Thư viện:** danh sách vẫn hiện, nút tạo mờ, kèm câu `loi.module.off`. Kho chỉ đọc: xem được, nút tạo mờ.
-- **«Mở Timeline»** chỉ tô dòng như bản mẫu, tới khi có tab Timeline thật. Chưa có lệnh xóa Timeline, nên thông báo tạo **không** có Hoàn tác (ghi Chỗ lệch).
+- **«Mở Timeline»** trong app thật chỉ tô dòng (`onopentimeline` trả `false`), tới khi có tab Timeline thật. Bản mẫu nay mở màn của [P-B70](P-B70-tab-timeline-va-cot-arc.md): không nối app thật sang màn mẫu đó. Chưa có lệnh xóa Timeline, nên thông báo tạo **không** có Hoàn tác (ghi Chỗ lệch).
 - **Bản mẫu còn xem được** với ID `timelines-sample`; ca của P-B71 và P-B70 chỉ đổi đường dẫn.
 - Màn lấy lệnh qua ngữ cảnh `appCommands()` của [P-B97](P-B97-xuat-markdown-that.md) nếu phiếu đó đã gộp; chưa có thì phiếu này tạo đúng như Hợp đồng ở đó, bên gộp sau lấy `main`.
 

@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-24 21:53 (UTC+07:00)
 - **Ảnh hưởng đến** `n1_vault/import`, `vault_import_preview`; màn nhập gói của [P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md).
-- **Bản sửa của** Không có. Tách từ phiếu nối nhập gói: màn cần tên mục, số mục mới và trùng hệt, mốc sửa, lý do không chép riêng được, lệnh chưa trả. Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #808, chủ dự án đồng ý 08:26: viết lại theo đúng cách nhập hiện có: phần nền ghi xong rồi mới liệt kê mục chưa xử lý, chỉ mục mô-đun làm dừng; lấy bản gói tính theo từng mục; cho sửa codec để có tên.
+- **Bản sửa của** Không có. Tách từ phiếu nối nhập gói: màn cần tên mục, số mục mới và trùng hệt, mốc sửa, lý do không chép riêng được, lệnh chưa trả. Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #808, chủ dự án đồng ý 08:26: viết lại theo đúng cách nhập hiện có: phần nền ghi xong rồi mới liệt kê mục chưa xử lý, chỉ mục mô-đun làm dừng; lấy bản gói tính theo từng mục; cho sửa codec để có tên. Sửa 25/12 (TL), chủ dự án đồng ý 09:36: thêm ca gói có mục ở Lưu trữ.
 
 - **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #808 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A67](P-A67-nhap-goi-cau-hinh-theo-lua-chon.md) (cấu hình khác nhau phải chọn được), [P-A62](P-A62-so-truoc-nhap-biet-doc-giu-ban-may.md) (cùng phép so và cùng kiểu xem trước, #766 đang làm); **Mở khóa** phiếu nối nhập gói (dự kiến)
+- **Cần có trước** [P-A67](P-A67-nhap-goi-cau-hinh-theo-lua-chon.md) (cấu hình khác nhau phải chọn được), [P-A62](P-A62-so-truoc-nhap-biet-doc-giu-ban-may.md) (cùng phép so và cùng kiểu xem trước, #766 đang làm), [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) (gói có mục ở Lưu trữ phải nhập được); **Mở khóa** phiếu nối nhập gói (dự kiến)
 
 ## Mục lục đọc
 
@@ -58,6 +58,7 @@ Gói «Mua-gio-chuong» có 138 mục: 14 mục kho chưa có, 120 mục giống
 | 11 | Chương không tên; bản thảo không tên | tên trống, giao diện tự ghi nhãn |
 | 12 | Sau P-A62: Chương khác, cảnh chỉ khác số lần gắn | cảnh vẫn nêu kèm `settled_by_keeping` như P-A62 |
 | 13 | Đổi một tính năng của Truyện ở máy | một mục ở Truyện; chọn Giữ thì hết ([P-A67](P-A67-nhap-goi-cau-hinh-theo-lua-chon.md)) |
+| 14 | Gói có Arc và cảnh đang ở Lưu trữ: kho chưa có; kho đang dùng cảnh đó | tính là mới, không hỏi; một mục cần chọn, chọn Giữ thì hết ([P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md)) |
 
 ## Phạm vi sửa
 
@@ -85,7 +86,7 @@ Gói «Mua-gio-chuong» có 138 mục: 14 mục kho chưa có, 120 mục giống
 
 ## Nghiệm thu
 
-- [ ] Mười ba ca của Bảng ca đạt.
+- [ ] Mười bốn ca của Bảng ca đạt.
 - [ ] Ca đối chiếu ở Bất biến 1 chạy trên mọi gói mẫu của bộ thử nhập.
 - [ ] Bộ thử nhập, phục hồi hiện có đạt, không nới kỳ vọng.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
