@@ -2,7 +2,11 @@
 //!
 //! Chủ của các bảng ghi ở `docs/phat-trien/sqlite/so_chu_so_huu.toml`. Đặc tả: `docs/quy-trinh/chi-duong.md`.
 
+mod history;
+mod merge;
+mod reader;
 mod storage;
+pub use crate::contracts::facts::v1::Phase;
 use crate::{
     common::{
         error::{AppError, FieldError},
@@ -14,6 +18,9 @@ use crate::{
     },
     foundation::n6_framework::configuration::{ScopeTarget, read_scope_features},
 };
+pub use history::{HistoryItem, history};
+pub use merge::FactsMerge;
+pub use reader::FactsReader;
 use rusqlite::{OptionalExtension, Transaction, params};
 
 use serde_json::Value;
@@ -29,14 +36,6 @@ pub enum Bound {
     Anchor,
     World,
     Event,
-}
-
-/// Pha tương đối với đơn vị kể được chọn.
-#[derive(Clone, Copy, Debug)]
-pub enum Phase {
-    Before,
-    During,
-    After,
 }
 
 /// Kết quả tra một thuộc tính đơn trị.
@@ -103,6 +102,8 @@ impl View {
     }
 }
 struct Fact {
+    profile: Uuid,
+    attribute_code: String,
     id: Uuid,
     start: Bound,
     end: Bound,
@@ -122,40 +123,67 @@ impl Fact {
         {
             return Coverage::Outside;
         }
-        let start = v.index(self.start);
-        let end = v.index(self.end);
-        if start.is_some_and(|s| s > i) || end.is_some_and(|e| i >= e) {
-            return Coverage::Outside;
-        }
-        if (start.is_none() && self.start != Bound::Unknown)
-            || (end.is_none() && !matches!(self.end, Bound::Unknown | Bound::Ongoing))
-        {
-            return Coverage::Possible("boundary_missing");
-        }
-        if start.is_none() || (self.end == Bound::Unknown && start != Some(i)) {
-            return Coverage::Possible("uncertain_boundary");
-        }
-        Coverage::Certain
+        coverage_at(
+            (self.start, v.index(self.start)),
+            (self.end, v.index(self.end)),
+            i,
+        )
     }
 }
 
+// Hai đường đọc dùng chung quy tắc phủ sau khi quy biên về vị trí.
+fn coverage_at(
+    (start_mode, start): (Bound, Option<u64>),
+    (end_mode, end): (Bound, Option<u64>),
+    i: u64,
+) -> Coverage {
+    if start.is_some_and(|s| s > i) || end.is_some_and(|e| i >= e) {
+        return Coverage::Outside;
+    }
+    if (start.is_none() && start_mode != Bound::Unknown)
+        || (end.is_none() && !matches!(end_mode, Bound::Unknown | Bound::Ongoing))
+    {
+        return Coverage::Possible("boundary_missing");
+    }
+    if start.is_none() || (end_mode == Bound::Unknown && start != Some(i)) {
+        return Coverage::Possible("uncertain_boundary");
+    }
+    Coverage::Certain
+}
 impl Facts<'_, '_> {
     fn view(&self, writing: bool) -> Result<View, AppError> {
-        let story = self
-            .tx
-            .query_row(
-                "SELECT scope_id FROM contexts WHERE context_id=?",
-                [self.context_id.to_bytes()],
-                |r| r.get::<_, [u8; 16]>(0),
-            )
-            .optional()?
-            .ok_or_else(missing)?;
-        let features =
-            read_scope_features(self.tx, ScopeTarget::Story(StoryId::from_bytes(story)))?;
-        if !features.get("wiki.time").is_some_and(|f| f.value) {
-            return Err(AppError::new("module.off").with_detail("wiki.time"));
-        }
-        let code = self.attribute_code.as_bytes();
+        View::read(
+            self.tx,
+            self.timeline,
+            self.wiki,
+            self.context_id,
+            self.profile_id,
+            Some(self.attribute_code),
+            writing,
+        )
+    }
+}
+
+// Truyện của nhánh, sau khi kiểm công tắc và mã thuộc tính. Dùng chung cho mọi đường đọc và ghi.
+fn readable_story(
+    tx: &Transaction,
+    context_id: ContextId,
+    attribute_code: Option<&str>,
+) -> Result<[u8; 16], AppError> {
+    let story = tx
+        .query_row(
+            "SELECT scope_id FROM contexts WHERE context_id=?",
+            [context_id.to_bytes()],
+            |r| r.get::<_, [u8; 16]>(0),
+        )
+        .optional()?
+        .ok_or_else(missing)?;
+    let features = read_scope_features(tx, ScopeTarget::Story(StoryId::from_bytes(story)))?;
+    if !features.get("wiki.time").is_some_and(|f| f.value) {
+        return Err(AppError::new("module.off").with_detail("wiki.time"));
+    }
+    if let Some(code) = attribute_code {
+        let code = code.as_bytes();
         if code.len() > 64
             || !code.first().is_some_and(u8::is_ascii_lowercase)
             || !code
@@ -164,30 +192,60 @@ impl Facts<'_, '_> {
         {
             return Err(invalid("attribute_code", "invalid"));
         }
+    }
+    Ok(story)
+}
+
+fn narrative_units<'db>(
+    tx: &Transaction<'db>,
+    timeline: &dyn TimelineProvider<Transaction<'db>>,
+    context_id: ContextId,
+) -> Result<Vec<NarrativeUnit>, AppError> {
+    timeline
+        .narrative_units(
+            tx,
+            NarrativeUnitsRequest {
+                context_id,
+                from_chapter_id: None,
+                to_chapter_id: None,
+            },
+        )
+        .map_err(|e| {
+            if e.code == "contract.provider_off" {
+                AppError::new("module.off").with_detail("tl.lin")
+            } else {
+                e
+            }
+        })
+}
+
+impl View {
+    fn read<'db>(
+        tx: &Transaction<'db>,
+        timeline: &dyn TimelineProvider<Transaction<'db>>,
+        wiki: &dyn WikiProvider<Transaction<'db>>,
+        context_id: ContextId,
+        profile_id: Uuid,
+        attribute_code: Option<&str>,
+        writing: bool,
+    ) -> Result<Self, AppError> {
+        let story = readable_story(tx, context_id, attribute_code)?;
         let check = |id: Uuid, active: bool| -> Result<(), AppError> {
-            self.tx
-                .query_row(
-                    "SELECT 1 FROM objects
+            tx.query_row(
+                "SELECT 1 FROM objects
                  WHERE object_id=? AND kind='wiki_profile' AND owner_scope_id=?
                    AND presence='present' AND lifecycle!='purged_stub'
                    AND (NOT ? OR lifecycle='active')",
-                    params![id.as_bytes(), story, active],
-                    |_| Ok(()),
-                )
-                .optional()?
-                .ok_or_else(missing)
+                params![id.as_bytes(), story, active],
+                |_| Ok(()),
+            )
+            .optional()?
+            .ok_or_else(missing)
         };
-        check(self.profile_id, false)?;
-        let profile = self.wiki.resolve(
-            self.tx,
-            ResolveRequest {
-                id: self.profile_id,
-            },
-        )?;
+        check(profile_id, false)?;
+        let profile = wiki.resolve(tx, ResolveRequest { id: profile_id })?;
         check(profile, writing)?;
-        let found = self
-            .wiki
-            .profile_get(self.tx, ProfileGetRequest { ids: vec![profile] })?;
+        let found = wiki.profile_get(tx, ProfileGetRequest { ids: vec![profile] })?;
         if !found
             .profiles
             .iter()
@@ -195,41 +253,20 @@ impl Facts<'_, '_> {
         {
             return Err(missing());
         }
-        let units = self
-            .timeline
-            .narrative_units(
-                self.tx,
-                NarrativeUnitsRequest {
-                    context_id: self.context_id,
-                    from_chapter_id: None,
-                    to_chapter_id: None,
-                },
-            )
-            .map_err(|e| {
-                if e.code == "contract.provider_off" {
-                    AppError::new("module.off").with_detail("tl.lin")
-                } else {
-                    e
-                }
-            })?;
+        let units = narrative_units(tx, timeline, context_id)?;
         Ok(View { profile, units })
     }
+}
 
-    /// Tra theo thứ tự hiện tại. Lỗi phạm vi và tính năng theo P-M47, mốc thiếu trả notfound.object.
-    pub fn state_at(&self, unit: Bound, phase: Phase) -> Result<StateAt, AppError> {
-        let v = self.view(false)?;
-        let pos = v.required(unit, "unit_ref")?;
-        let i = match phase {
-            Phase::Before => pos - 1,
-            Phase::During => pos,
-            Phase::After => pos + 1,
-        };
+impl StateAt {
+    // Tra tại mốc và tìm theo khoảng cùng chọn kết quả ở đây. Bản ghi vào theo thứ tự ID.
+    fn pick<'f>(facts: impl Iterator<Item = (&'f Fact, Coverage)>) -> Self {
         let mut fact_ids = Vec::new();
         let mut value = None;
         let mut conflict = false;
         let mut reason = None;
-        for fact in self.load(v.profile)? {
-            match fact.coverage(&v, i) {
+        for (fact, coverage) in facts {
+            match coverage {
                 Coverage::Outside => continue,
                 Coverage::Possible(r) => {
                     reason.get_or_insert(r);
@@ -238,10 +275,10 @@ impl Facts<'_, '_> {
                     reason.get_or_insert("author_undecided");
                 }
                 Coverage::Certain => {
-                    if value.as_ref().is_some_and(|prev| prev != &fact.value) {
+                    if value.is_some_and(|prev| prev != &fact.value) {
                         conflict = true
                     }
-                    value = Some(fact.value)
+                    value = Some(&fact.value)
                 }
             }
             fact_ids.push(fact.id)
@@ -251,9 +288,26 @@ impl Facts<'_, '_> {
         } else if let Some(r) = reason {
             Status::Undetermined(r)
         } else {
-            value.map_or(Status::Empty, Status::Value)
+            value.map_or(Status::Empty, |v| Status::Value(v.clone()))
         };
-        Ok(StateAt { status, fact_ids })
+        Self { status, fact_ids }
+    }
+}
+
+impl Facts<'_, '_> {
+    /// Tra theo thứ tự hiện tại. Lỗi phạm vi và tính năng theo P-M47, mốc thiếu trả notfound.object.
+    pub fn state_at(&self, unit: Bound, phase: Phase) -> Result<StateAt, AppError> {
+        let v = self.view(false)?;
+        let pos = v.required(unit, "unit_ref")?;
+        let i = match phase {
+            Phase::Before => pos - 1,
+            Phase::During => pos,
+            Phase::After => pos + 1,
+        };
+        let facts = self.load(v.profile)?;
+        Ok(StateAt::pick(
+            facts.iter().map(|fact| (fact, fact.coverage(&v, i))),
+        ))
     }
 }
 

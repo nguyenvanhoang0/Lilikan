@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 115–124 | 115–124 | 284 |
+| 1 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 118–127 | 118–127 | 284 |
 | 2 | `crates/lilikan-core/src/modules/m09_pub/targets.rs` | dòng 15–100 | 15–100 | 339 |
 | 3 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 21–227 | 21–227 | 705 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 100–145 | 100–145 | 151 |
@@ -42,7 +42,7 @@ Từ giao diện (hoặc bộ thử adapter), tác giả tạo đích «Wattpad�
 
 ## Hợp đồng
 
-- Mười lệnh ở `lenh_nen_v0.toml` dòng 115–124; tên kiểu PascalCase. Mutation có `op_id`; Res không có dữ liệu là `{}`.
+- Mười lệnh ở `lenh_nen_v0.toml` dòng 118–127; tên kiểu PascalCase. Mutation có `op_id`; Res không có dữ liệu là `{}`.
 - **Chống trùng (MHT-06):** cả ba lệnh tra `op_id` **trước mọi phần kiểm và mọi ghi**; cùng nội dung thì trả ID cũ và không ghi, khác nội dung thì `conflict.state`. `pub_target_create`, `pub_record_add` dùng `op_id` làm ID mới (khuôn `create_profile`). `pub_readiness_confirm` dùng lại `confirm_once` của P-B88 (`n2_library/progress_commands.rs`, `pub(crate)`), đặt `require_writable` vào phần kiểm của nó, và so thêm đích ở `pub_readiness`: hàng `ready` khác đích, hoặc không có đích, là khác nội dung. Hàng đã bị một lần xác nhận sau thu hồi vẫn tính là đã có.
 - **Trạng thái đã đổi giữa hai lần gửi:** so với hàng đang lưu. Đích đã đổi tên, hoặc lần đăng gửi trống mà nay đã gắn bản, thì gửi lại trả `conflict.state`; không lưu bản sao của yêu cầu cũ.
 - **«Cùng nội dung» so dữ liệu của yêu cầu, không so trạng thái hiện hành:** `pub_target_create` so Truyện và tên; `pub_readiness_confirm` so ngữ cảnh, Chương, ngôn ngữ, đích và revision; `pub_record_add` so bốn trường phạm vi đó, ngày đăng, liên kết và danh sách (Doc, revision) theo thứ tự, danh sách trống nghĩa là chưa gắn bản. Ví dụ: xác nhận r5 rồi gửi lại cùng `op_id` với r6 → `conflict.state`.
@@ -92,6 +92,7 @@ Edition, lịch đăng (chưa có ca dùng ghi); lưu múi giờ lúc ghi (A1.2 
   - `create_target`, `confirm_readiness`, `record_publication` nhận `op_id` làm ID và tra trước mọi phần kiểm. Gửi lại đúng nội dung vẫn trả ID cũ khi Đăng kỳ đã tắt hoặc đích thôi mặc định.
   - Lần đăng giữ ngày và liên kết tác giả nhập; mốc Đã đăng của N2 lấy giờ ghi.
 - **Kiểm** Bộ thử lõi ở `m09_pub/tests/b55.rs` (6 ca), adapter ở `src-tauri/src/tests/publishing.rs` (5 ca). Trả mã về hành vi cũ (ID ngẫu nhiên, ngày là giờ ghi) thì 6/6 ca lõi đỏ; bỏ riêng dòng đăng ký codec thì ca sao lưu đỏ với `missing_codec`. Kết quả bộ đầy đủ ở thân PR.
+- **Lấy `main` 25/12** Xung đột ở `backup.rs`: giữ cả `TimelineCodec` và `PubPackageCodec`. Số dòng mười lệnh ở phiếu sửa thành 118–127 theo Quyết định TL 25/12.
 - **Còn mở** P-B49 nối giao diện.
 - **Tiêu hao** Một phiên theo lịch; không đo được hạn mức và ngữ cảnh.
 

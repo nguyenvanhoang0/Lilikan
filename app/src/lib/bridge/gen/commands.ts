@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 df1247edf6dfe3457ee3155e56757fdd6f5a3bafea5b8837da22363f2ca74e9e
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 d6c6fe11775072e4996e54a14ca58283b22026d6f8b297987e2a78d029814fd1
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 b82d61d64c801fbdaf80506d1570319b55d906455074400e846a5652bc479b46
 
 import { invoke } from "@tauri-apps/api/core";
@@ -143,6 +143,28 @@ import type { SearchStatusReq } from "../../types/gen/SearchStatusReq";
 import type { SearchStatusRes } from "../../types/gen/SearchStatusRes";
 import type { SearchTargetResolveReq } from "../../types/gen/SearchTargetResolveReq";
 import type { SearchTargetResolveRes } from "../../types/gen/SearchTargetResolveRes";
+import type { TlArcCreateReq } from "../../types/gen/TlArcCreateReq";
+import type { TlArcCreateRes } from "../../types/gen/TlArcCreateRes";
+import type { TlArcMemberAddReq } from "../../types/gen/TlArcMemberAddReq";
+import type { TlArcMemberAddRes } from "../../types/gen/TlArcMemberAddRes";
+import type { TlArcMemberRemoveReq } from "../../types/gen/TlArcMemberRemoveReq";
+import type { TlArcMemberRemoveRes } from "../../types/gen/TlArcMemberRemoveRes";
+import type { TlArcUpdateReq } from "../../types/gen/TlArcUpdateReq";
+import type { TlArcUpdateRes } from "../../types/gen/TlArcUpdateRes";
+import type { TlSceneArchiveReq } from "../../types/gen/TlSceneArchiveReq";
+import type { TlSceneArchiveRes } from "../../types/gen/TlSceneArchiveRes";
+import type { TlSceneCreateReq } from "../../types/gen/TlSceneCreateReq";
+import type { TlSceneCreateRes } from "../../types/gen/TlSceneCreateRes";
+import type { TlSceneMoveReq } from "../../types/gen/TlSceneMoveReq";
+import type { TlSceneMoveRes } from "../../types/gen/TlSceneMoveRes";
+import type { TlSceneRestoreReq } from "../../types/gen/TlSceneRestoreReq";
+import type { TlSceneRestoreRes } from "../../types/gen/TlSceneRestoreRes";
+import type { TlSceneUpdateReq } from "../../types/gen/TlSceneUpdateReq";
+import type { TlSceneUpdateRes } from "../../types/gen/TlSceneUpdateRes";
+import type { TlTimelineListReq } from "../../types/gen/TlTimelineListReq";
+import type { TlTimelineListRes } from "../../types/gen/TlTimelineListRes";
+import type { TlViewGetReq } from "../../types/gen/TlViewGetReq";
+import type { TlViewGetRes } from "../../types/gen/TlViewGetRes";
 import type { TrSourceListReq } from "../../types/gen/TrSourceListReq";
 import type { TrSourceListRes } from "../../types/gen/TrSourceListRes";
 import type { TrSourceSetReq } from "../../types/gen/TrSourceSetReq";
@@ -225,28 +247,12 @@ type LibReviewResolveReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewResolveRes = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlArcCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlArcCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlArcMemberAddReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlArcMemberAddRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlArcMemberRemoveReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlArcMemberRemoveRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlArcUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlArcUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlSceneArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlSceneArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlSceneCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlSceneCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlSceneMoveReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlSceneMoveRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlSceneRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlSceneRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlSceneUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlSceneUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlTimelineListReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlTimelineListRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlViewGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlViewGetRes = unknown; // Chờ ts-rs sinh kiểu.
+type TlChapterScenesGetReq = unknown; // Chờ ts-rs sinh kiểu.
+type TlChapterScenesGetRes = unknown; // Chờ ts-rs sinh kiểu.
+type TlSceneCreateFromTextReq = unknown; // Chờ ts-rs sinh kiểu.
+type TlSceneCreateFromTextRes = unknown; // Chờ ts-rs sinh kiểu.
+type TlTimelineCreateReq = unknown; // Chờ ts-rs sinh kiểu.
+type TlTimelineCreateRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -615,12 +621,20 @@ export function tlArcUpdate(req: TlArcUpdateReq): Promise<TlArcUpdateRes> {
   return invoke<TlArcUpdateRes>("tl_arc_update", { req }).catch(throwAppError);
 }
 
+export function tlChapterScenesGet(req: TlChapterScenesGetReq): Promise<TlChapterScenesGetRes> {
+  return invoke<TlChapterScenesGetRes>("tl_chapter_scenes_get", { req }).catch(throwAppError);
+}
+
 export function tlSceneArchive(req: TlSceneArchiveReq): Promise<TlSceneArchiveRes> {
   return invoke<TlSceneArchiveRes>("tl_scene_archive", { req }).catch(throwAppError);
 }
 
 export function tlSceneCreate(req: TlSceneCreateReq): Promise<TlSceneCreateRes> {
   return invoke<TlSceneCreateRes>("tl_scene_create", { req }).catch(throwAppError);
+}
+
+export function tlSceneCreateFromText(req: TlSceneCreateFromTextReq): Promise<TlSceneCreateFromTextRes> {
+  return invoke<TlSceneCreateFromTextRes>("tl_scene_create_from_text", { req }).catch(throwAppError);
 }
 
 export function tlSceneMove(req: TlSceneMoveReq): Promise<TlSceneMoveRes> {
@@ -633,6 +647,10 @@ export function tlSceneRestore(req: TlSceneRestoreReq): Promise<TlSceneRestoreRe
 
 export function tlSceneUpdate(req: TlSceneUpdateReq): Promise<TlSceneUpdateRes> {
   return invoke<TlSceneUpdateRes>("tl_scene_update", { req }).catch(throwAppError);
+}
+
+export function tlTimelineCreate(req: TlTimelineCreateReq): Promise<TlTimelineCreateRes> {
+  return invoke<TlTimelineCreateRes>("tl_timeline_create", { req }).catch(throwAppError);
 }
 
 export function tlTimelineList(req: TlTimelineListReq): Promise<TlTimelineListRes> {

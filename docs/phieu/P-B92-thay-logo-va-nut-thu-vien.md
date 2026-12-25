@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** thanh điều hướng, dải tiêu đề, màn mở lại, cửa sổ Sự cố, tệp icon của app; [P-T22](P-T22-duyet-no-hinh-lo-1.md): làm xong phiếu này thì hết dòng 1 và 5 của bảng «Chỗ lệch cần sửa» lô 1 (PR #633), và lô 2 mới duyệt được P-B40.
 - **Bản sửa của** Không có. Sửa phần hình đã gộp ở P-B03, P-B21, P-B23, [P-B40](P-B40-mau-thanh-theo-chu-de.md) theo quyết định A1.2 #113, #114 (chủ dự án chốt 23/12, canvas `1798042426-8033`, PR #708). Chủ dự án đồng ý mở phiếu 23/12 23:29. Sửa 24/12 (TL) theo mô phỏng #711, chủ dự án đồng ý 08:26: thứ tự cỡ trong `icon.ico`, bốn ca cũ phải sửa, chỗ kiểm dải tiêu đề, nguồn SVG theo cỡ.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #711 đã duyệt 24/12 · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #711 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-B90](P-B90-chu-de-sang.md) (cùng sửa `tokens.css` và `rail-theme.spec.js`); **Mở khóa** —
 
 ## Mục lục đọc
@@ -23,14 +23,14 @@
 | 8 | `app/src/app/IncidentOpening.svelte` | dòng 1–46 | 1–46 | 90 |
 | 9 | `app/src/app/IncidentWindow.svelte` | dòng 54–57 | 54–57 | 7 |
 | 10 | `app/src/app/IncidentWindow.svelte` | dòng 128–157 | 128–157 | 49 |
-| 11 | `app/tests/rail-theme.spec.js` | dòng 108–143 | 108–143 | 97 |
-| 12 | `app/tests/rail-theme.spec.js` | dòng 222–237 | 222–237 | 78 |
+| 11 | `app/tests/rail-theme.spec.js` | dòng 114–149 | 114–149 | 97 |
+| 12 | `app/tests/rail-theme.spec.js` | dòng 230–245 | 230–245 | 78 |
 | 13 | `app/tests/incident.spec.js` | dòng 97–154 | 97–154 | 234 |
-| 14 | `app/tests/rail-theme.spec.js` | dòng 143–200 | 143–200 | 179 |
-| 15 | `app/tests/rail-theme.spec.js` | dòng 368–404 | 368–404 | 116 |
+| 14 | `app/tests/rail-theme.spec.js` | dòng 149–208 | 149–208 | 189 |
+| 15 | `app/tests/rail-theme.spec.js` | dòng 463–499 | 463–499 | 116 |
 | 16 | `app/src/app/App.svelte` | dòng 660–705 | 660–705 | 143 |
 
-Ngoài bảng: tìm `--color-logo-` trong `app/src/lib/ui/token/tokens.css` để thấy mọi khối chủ đề (số dòng sẽ dời sau P-B90). Không cần mở HTML của A0, A19, A29: hai bản vẽ đã chép ở Hợp đồng.
+Ngoài bảng: tìm `--color-logo-` trong `app/src/lib/ui/token/tokens.css` để thấy mọi khối chủ đề (P-B90 đã gộp 24/12, `sang` dùng chung khối với `sys`). Không cần mở HTML của A0, A19, A29: hai bản vẽ đã chép ở Hợp đồng.
 
 ## Mục tiêu
 
@@ -102,7 +102,7 @@ Mở app ở Thư viện: đầu thanh điều hướng là logo «Lili gáy sá
 - [ ] Ca: `forced-colors: active` → chấm cùng màu gáy, cả khi nút đang được chọn.
 - [ ] Ca: ở `/#/vault-status` (chưa vào vỏ), dải tiêu đề có logo 16 × 16 px trong ô 22 px, kể cả khi thanh đặt ở trái; trong vỏ, thanh ở trái thì dải tiêu đề không có logo. App chưa cho đổi vị trí thanh, nên bốn vị trí của `Navbar` đo ở Catalog.
 - [ ] Ca: màn mở lại ở cả sáu chủ đề, gáy sách trên nền ô đạt từ 4,5 : 1, đo màu `fill` của gáy, không đo `color` của ô. Đây là ca hồi quy (chữ L nay đã đạt). Ca hiện có trong `incident.spec.js` chỉ chạy Sáng và Tối nên không bắt được lỗi ở ba chủ đề thanh sáng.
-- [ ] Bốn ca cũ trong `rail-theme.spec.js` được sửa theo logo mới: dòng 114 và 222 tìm logo bằng `getByRole("img")`; dòng 163 đọc `stroke` của mọi icon trên thanh (nút Thư viện nay đo `fill` của gáy); dòng 368 tìm chữ «L» ở dải tiêu đề. Không xóa phần kiểm màu của thanh, dải tiêu đề và toast.
+- [ ] Bốn ca cũ trong `rail-theme.spec.js` được sửa theo logo mới: dòng 120 và 230 tìm logo bằng `getByRole("img")`; dòng 169 đọc `stroke` của mọi icon trên thanh (nút Thư viện nay đo `fill` của gáy); dòng 463 tìm chữ «L» ở dải tiêu đề. Không xóa phần kiểm màu của thanh, dải tiêu đề và toast.
 - [ ] Tìm `>L<` trong `app/src/app/` không còn dòng nào. `icon.ico` đọc ra đúng bảy cỡ, đúng thứ tự, 32 đứng đầu; dán kết quả vào PR kèm ảnh phóng to cỡ 16 và 24.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** trên Windows, xem icon ở thanh tác vụ, Alt+Tab và tệp `.exe` trong Explorer; xem thanh điều hướng ở sáu chủ đề. Phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md).

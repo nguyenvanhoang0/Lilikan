@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** phiếu nối lệnh Timeline (P-B48, dự kiến; màn ở [P-B70](P-B70-tab-timeline-va-cot-arc.md), [P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md)), `lenh_nen_v0.toml` (mười một lệnh `tl_*` thêm 20/12), [P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-M21](P-M21-timeline-phan-canh-co-neo.md).
 - **Bản sửa của** Không có. Viết từ dự kiến đợt 3 (17/12) theo lệnh chủ dự án 20/12 20:56. Theo quy tắc «codec gói trước lệnh ghi» (`phieu-viec.md`) phiếu chờ [P-M35](P-M35-codec-goi-timeline.md). Phần cảnh, neo, Cần gắn lại và tách cảnh để phiếu lệnh sau (cần chọn vùng từ editor). Sửa 21/12 theo báo cáo định kì 04:30: `tl_arc_update` không có mốc mở, đóng. Sửa 21/12 theo mô phỏng #505: `tl_scene_update` chỉ sửa tiêu đề, tóm tắt, loại; `tl_view_get` chưa lọc theo Quyển. Sửa 21/12 theo mô phỏng #505 (nhóm 2): kiểu Req/Res riêng, `pub mod commands;`, sinh lại TS. Sửa 21/12 theo mô phỏng #505 (nhóm 4): mục Chốt 21/12 ở Hợp đồng. Sửa 21/12 theo báo cáo định kì 09:30: `tl_scene_update` đặt được loại cảnh; Không làm chỉ còn danh mục loại cảnh. Sửa 21/12 theo lựa chọn C1 (chủ dự án 13:54): chờ P-M45, Timeline tắt trả `module.off`. Sửa 22/12 (TL) theo mục 🔴 của PR #532 đã đối chiếu với main `63741d6`. Sửa 22/12 (TL) theo mô phỏng #586, chủ dự án đồng ý 20:03: dòng lệnh 90–100, Res của hai lệnh đọc, `tl_scene_update` thay cả ba trường, khuôn lệnh theo P-B42.
 
-- **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #586 đã duyệt 22/12 · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #586 đã duyệt 22/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** [P-M45](P-M45-module-off-khi-tinh-nang-tat.md) (mã `module.off` khi tính năng tắt), [P-M35](P-M35-codec-goi-timeline.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (registry codec chung của adapter) ([P-M20](P-M20-timeline-canh-du-kien-arc.md), [P-M21](P-M21-timeline-phan-canh-co-neo.md) đã gộp); **Mở khóa** P-B48 (dự kiến)
 
 ## Mục lục đọc
 
-**9 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B43`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**10 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B43`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -22,6 +22,7 @@
 | 7 | `src-tauri/src/wiki.rs` | dòng 1–40 | 1–40 | 98 |
 | 8 | `src-tauri/src/backup.rs` | dòng 35–55 | 35–55 | 81 |
 | 9 | `src-tauri/src/tests/wiki.rs` | dòng 143–223 | 143–223 | 229 |
+| 10 | `crates/lilikan-core/src/modules/m04_tl/exchange/mod.rs` | dòng 46–95 | 46–95 | 159 |
 
 ## Mục tiêu
 
@@ -62,23 +63,34 @@ MHT-02, MHT-06 (gửi lại).
 
 ## Tiến độ
 
-- [ ] Hàm lệnh và kiểu ở `commands.rs`, kiểu TS sinh
-- [ ] Mười một lệnh ở adapter
-- [ ] Đăng ký codec `m04_tl` và ca sao lưu, phục hồi (phần duy nhất cần P-M35)
-- [ ] Bộ thử adapter, Bàn giao
+- [x] Hàm lệnh và kiểu ở `commands.rs`, kiểu TS sinh
+- [x] Mười một lệnh ở adapter
+- [x] Đăng ký codec `m04_tl` và ca sao lưu, phục hồi (phần duy nhất cần P-M35)
+- [x] Bộ thử adapter, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu chạy qua lệnh, kết quả khớp ca dùng lõi.
-- [ ] Mỗi lệnh có một ca thành công và một ca lỗi đi nguyên mã lõi. Hai lệnh đọc chạy cả khi Timeline tắt nên ca lỗi là `notfound.object`; `tl_arc_member_remove` dùng Arc không tồn tại, vì gỡ một cặp không có vẫn đạt.
-- [ ] `tl_scene_update` với `type_code` là `null`: loại bị xóa; gửi thiếu hẳn `summary`: lỗi, cảnh không đổi.
-- [ ] `tl_scene_create` gửi lại cùng `op_id`: một cảnh, một Timeline chính.
-- [ ] Lưu trữ cảnh rồi `tl_scene_restore` với `op_id` mới: cảnh hoạt động lại; gửi lại cùng `op_id`: không lỗi, không ghi thêm.
-- [ ] Sao lưu rồi phục hồi qua adapter giữ cảnh, Arc, thành viên Arc.
-- [ ] Các lệnh kiểm ở mục Lệnh của `AGENTS.md` đạt và CI xanh.
+- [x] Ca ở Mục tiêu chạy qua lệnh, kết quả khớp ca dùng lõi.
+- [x] Mỗi lệnh có một ca thành công và một ca lỗi đi nguyên mã lõi. Hai lệnh đọc chạy cả khi Timeline tắt nên ca lỗi là `notfound.object`; `tl_arc_member_remove` dùng Arc không tồn tại, vì gỡ một cặp không có vẫn đạt.
+- [x] `tl_scene_update` với `type_code` là `null`: loại bị xóa; gửi thiếu hẳn `summary`: lỗi, cảnh không đổi.
+- [x] `tl_scene_create` gửi lại cùng `op_id`: một cảnh, một Timeline chính.
+- [x] Lưu trữ cảnh rồi `tl_scene_restore` với `op_id` mới: cảnh hoạt động lại; gửi lại cùng `op_id`: không lỗi, không ghi thêm.
+- [x] Sao lưu rồi phục hồi qua adapter giữ cảnh, Arc, thành viên Arc.
+- [x] Các lệnh kiểm ở mục Lệnh của `AGENTS.md` đạt và CI xanh. (PR #765, duyệt vòng 1 Đạt, CI xanh, gộp `bfe134b` 24/12)
 
 ## Không làm
 
 Phần cảnh, neo, Cần gắn lại, tách cảnh, danh mục loại cảnh (tạo, sửa loại tự đặt), đổi tên Timeline: phiếu lệnh sau; mốc mở và đóng của Arc (09 «mốc mở/khép nếu có»): cần ca dùng mới, phiếu lệnh sau; đổi trạng thái và làn của cảnh, lọc bảng Timeline theo Quyển (`update_scene`, `read_timeline` chưa có): phiếu lệnh sau; nối giao diện (P-B48).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước `bat-dau`, 1/1 `ma-rust`, 10/10 mục phiếu, báo cáo mô phỏng #586. Đọc thêm: phần đầu `m04_tl/mod.rs`, `timeline.rs` và `read_timeline` (chữ ký, kiểu cần chiếu); `src-tauri/src/translation.rs` (cách xử lý lỗi giải mã đã có).
+- **Đã xong** mười một lệnh `tl_*` ở `m04_tl/commands.rs`, adapter một dòng ở `src-tauri/src/timeline.rs`, codec `m04_tl` ở registry chung, kiểu TS sinh lại. Không đổi ca dùng, hợp đồng hay DDL.
+- **Kiểm** 18 ca IPC ở `src-tauri/src/tests/timeline.rs`: đỏ cả 18 khi chưa có lệnh. Nối lệnh nhưng chưa đăng ký codec thì ca sao lưu vẫn đỏ (`missing_codec`), đăng ký xong thì xanh. Kết quả bộ kiểm đầy đủ ghi ở PR.
+- **Chọn hẹp nhất khi phiếu không nói rõ**
+  - `color` của `tl_arc_update`, và `volume_id`, `before_scene_id` của `position`, phải có mặt (`null` được), như `summary` và `type_code`. Thiếu trường thì báo lỗi, không xóa màu hay dời cảnh về Chưa phân bổ ngoài ý muốn.
+  - Khi tạo, `summary`, `type_code` và `color` bỏ trống được.
+  - Thiếu hẳn một trường bắt buộc: Tauri trả lỗi giải mã dạng chuỗi, không phải `AppError`, như các lệnh khác viết theo khuôn P-B42. Cảnh không đổi.
+- **Còn mở** nối giao diện (P-B48); các việc ở mục Không làm.
+- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ hay ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Không có.

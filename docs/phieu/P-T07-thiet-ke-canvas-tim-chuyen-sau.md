@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Tách từ phân tích tìm kiếm 14/12 sau quyết định của chủ dự án.
 
 - **Làn** TL · **Bước** Đợt 4 · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
-- **Cần có trước** [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) (hai mức Cơ bản, Nâng cao); hợp đồng đọc thật `wiki.v1` ([P-M19](P-M19-hop-dong-doc-wiki-v1-that.md), đã gộp), `timeline.v1` ([P-M22](P-M22-hop-dong-doc-timeline-v1-that.md), đã gộp 21/12 #517), `rel.v1` chạy trên dữ liệu thật ([P-M56](P-M56-hop-dong-doc-rel-v1.md)), `moc.v1` ([P-M59](P-M59-hop-dong-doc-moc-v1.md)) và `lich.v1` (8B-5, chưa viết phiếu) của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md) (dời sang đợt 4 theo chủ dự án 18/12; sửa 21/12 theo báo cáo định kì 06:30); **Mở khóa** phiếu dựng mức Chuyên sâu
+- **Cần có trước** [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) (hai mức Cơ bản, Nâng cao); hợp đồng đọc thật `wiki.v1` ([P-M19](P-M19-hop-dong-doc-wiki-v1-that.md), đã gộp), `timeline.v1` ([P-M22](P-M22-hop-dong-doc-timeline-v1-that.md), đã gộp 21/12 #517), `rel.v1` chạy trên dữ liệu thật ([P-M56](P-M56-hop-dong-doc-rel-v1.md)), `moc.v1` ([P-M59](P-M59-hop-dong-doc-moc-v1.md)) và `lich.v1` (8B-5, chưa viết phiếu) của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md) (dời sang đợt 4 theo chủ dự án 18/12; sửa 21/12 theo báo cáo định kì 06:30); hợp đồng đọc của Ý tưởng và của Mệnh đề (chưa có, TL viết trước khi phiếu sẵn sàng); **Mở khóa** phiếu dựng mức Chuyên sâu
 
 ## Mục lục đọc
 
@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/Lilikan-Phan-tich-tim-kiem-voi-wiki-timeline-lich-2026-12-14.md` | 5. Thứ tự đề xuất | 125–132 | 141 |
-| 2 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 473–480 | 473–480 | 242 |
+| 2 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 475–482 | 475–482 | 242 |
 | 3 | `docs/phat-trien/Lilikan-Phan-tich-tim-kiem-voi-wiki-timeline-lich-2026-12-14.md` | 2.4. Mệnh đề (M6) và Dữ kiện theo mốc (M7) | 58–64 | 186 |
 
 ## Mục tiêu

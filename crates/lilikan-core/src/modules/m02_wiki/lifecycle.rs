@@ -1,8 +1,10 @@
 //! Gộp đích `ref` của Wiki và hoàn tác theo các vị trí đã ghi bền.
 
+use crate::contracts::profile_merge::{ProfileMerge, ProfileMergeHook};
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
-use serde_json::json;
+use serde_json::{Value, json};
+use std::collections::BTreeMap;
 use uuid::Uuid;
 
 use super::{PROFILE_KIND, invalid, profile::emit_profile_changed, require_wiki_enabled};
@@ -26,6 +28,12 @@ pub(super) const AFTER_MOVING_REFS: &str = "m02_wiki.after_moving_refs";
 
 #[derive(Serialize, Deserialize)]
 pub(super) struct MovedLinks {
+    #[serde(default)]
+    parts: BTreeMap<String, Value>,
+    #[serde(default)]
+    order: Vec<String>,
+    #[serde(default)]
+    needs_review: Vec<Uuid>,
     wiki_attribute_refs: Vec<(Uuid, i64)>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     replaced_attribute: Option<Uuid>,
@@ -47,6 +55,29 @@ pub fn merge_profiles(
     destination: Uuid,
     now: UtcMs,
 ) -> Result<Uuid, AppError> {
+    Ok(merge_profiles_with_hooks(vault, op_id, source, destination, now, &[])?.merge_id)
+}
+
+/// Kết quả giữ nguyên khi gửi lại cùng lượt.
+#[derive(Debug, PartialEq, Eq)]
+pub struct MergeOutcome {
+    pub merge_id: Uuid,
+    pub needs_review: Vec<Uuid>,
+}
+
+fn decode(raw: &str) -> Result<MovedLinks, AppError> {
+    serde_json::from_str(raw).map_err(|e| AppError::new("db.integrity").with_detail(e.to_string()))
+}
+
+/// Gộp trong một giao dịch. Lỗi điểm nối hủy cả thay đổi tham chiếu và Lưu trữ.
+pub fn merge_profiles_with_hooks(
+    vault: &Vault,
+    op_id: OpId,
+    source: Uuid,
+    destination: Uuid,
+    now: UtcMs,
+    hooks: &[&dyn ProfileMergeHook],
+) -> Result<MergeOutcome, AppError> {
     if source == destination {
         return Err(invalid("destination"));
     }
@@ -57,7 +88,10 @@ pub fn merge_profiles(
                 && previous.destination == destination
                 && previous.undone_at.is_none()
             {
-                return Ok(merge_id);
+                return Ok(MergeOutcome {
+                    merge_id,
+                    needs_review: decode(&previous.moved_links)?.needs_review,
+                });
             }
             return Err(state_conflict("Merge operation already used"));
         }
@@ -80,7 +114,30 @@ pub fn merge_profiles(
         positions.sort_unstable();
         breakpoint!(AFTER_MOVING_REFS);
 
+        let op = ProfileMerge {
+            op_id,
+            scope_id,
+            source,
+            destination,
+            now,
+        };
+        let mut parts = BTreeMap::new();
+        let mut order = Vec::new();
+        let mut needs_review = Vec::new();
+        for hook in hooks {
+            let part = hook.merge(tx, &op)?;
+            needs_review.extend(part.needs_review);
+            if !part.log.is_null() {
+                if parts.insert(hook.part().to_owned(), part.log).is_some() {
+                    return Err(state_conflict("Duplicate merge part"));
+                }
+                order.push(hook.part().to_owned());
+            }
+        }
         let moved_links = serde_json::to_string(&MovedLinks {
+            parts,
+            order,
+            needs_review: needs_review.clone(),
             wiki_attribute_refs: positions,
             replaced_attribute: None,
         })
@@ -118,7 +175,10 @@ pub fn merge_profiles(
             },
             now,
         )?;
-        Ok(merge_id)
+        Ok(MergeOutcome {
+            merge_id,
+            needs_review,
+        })
     })
 }
 
@@ -143,6 +203,16 @@ pub(super) fn record_ref_replacement(
 /// Hoàn tác các vị trí đã ghi và bỏ chuyển hướng cùng giao dịch.
 /// Trả `conflict.state` nếu vị trí đã đổi hoặc hồ sơ không còn dùng được để hoàn tác.
 pub fn undo_merge(vault: &Vault, merge_id: Uuid, now: UtcMs) -> Result<(), AppError> {
+    undo_merge_with_hooks(vault, merge_id, now, &[])
+}
+
+/// Trả conflict.state khi thiếu điểm nối hoặc có hàng đã đổi sau khi gộp.
+pub fn undo_merge_with_hooks(
+    vault: &Vault,
+    merge_id: Uuid,
+    now: UtcMs,
+    hooks: &[&dyn ProfileMergeHook],
+) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
         let log = read_merge(tx, merge_id)?
             .ok_or_else(|| AppError::new("notfound.object").with_detail("Wiki merge not found"))?;
@@ -152,8 +222,29 @@ pub fn undo_merge(vault: &Vault, merge_id: Uuid, now: UtcMs) -> Result<(), AppEr
         let scope_id = active_scope(tx, log.source)?;
         require_mergeable(tx, log.destination)?;
         require_wiki_enabled(tx, scope_id)?;
-        let moved: MovedLinks = serde_json::from_str(&log.moved_links)
-            .map_err(|error| AppError::new("db.integrity").with_detail(error.to_string()))?;
+        let mut moved = decode(&log.moved_links)?;
+        let op = ProfileMerge {
+            op_id: OpId(merge_id),
+            scope_id,
+            source: log.source,
+            destination: log.destination,
+            now,
+        };
+        // Thứ tự truyền điểm nối có thể khác sau khi mở lại kho.
+        for key in moved.order.iter().rev() {
+            let part = moved
+                .parts
+                .remove(key)
+                .ok_or_else(|| state_conflict("Missing merge log"))?;
+            let hook = hooks
+                .iter()
+                .find(|h| h.part() == key)
+                .ok_or_else(|| state_conflict("Missing merge hook"))?;
+            hook.undo(tx, &op, &part)?;
+        }
+        if !moved.parts.is_empty() {
+            return Err(state_conflict("Incomplete merge order"));
+        }
         if moved.replaced_attribute.is_some() {
             return Err(state_conflict(
                 "Moved Wiki reference was replaced after merge",

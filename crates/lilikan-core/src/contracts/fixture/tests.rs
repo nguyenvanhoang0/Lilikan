@@ -4,7 +4,9 @@ use serde::Serialize;
 use serde_json::json;
 
 use super::*;
+use crate::contracts::ID_BATCH_SIZE;
 use calendar::CalendarProvider;
+use facts::FactsProvider;
 use timeline::TimelineProvider;
 use wiki::WikiProvider;
 
@@ -113,6 +115,39 @@ fn calendar_results_match_every_schema_checked_fixture() {
 }
 
 #[test]
+fn facts_results_match_every_schema_checked_fixture() {
+    // Nghiệm thu P-M59: kiểu Dữ kiện theo mốc giữ nguyên từng ca của bản giả.
+    let fixtures = FixtureProvider::new().unwrap();
+    let provider: &dyn FactsProvider<()> = &fixtures;
+    for case in &fixtures.facts.cases {
+        match case.method.as_str() {
+            "state_at" => case.check_result(provider.state_at(&(), case.request())),
+            "fact_history" => case.check_result(provider.fact_history(&(), case.request())),
+            "states_query" => case.check_result(provider.states_query(&(), case.request())),
+            method => panic!("Unknown Facts fixture method: {method}"),
+        }
+    }
+}
+
+#[test]
+fn facts_indices_reject_values_outside_mht_01() {
+    // Nghiệm thu P-M59: chỉ số kể là số nguyên từ 1; biên không có vị trí là null.
+    let hit = |index: &str| {
+        read_fixture_result::<facts::StateHit>(&format!(
+            r#"{{"profile_id":"{}","value":1,"from_index":{index},"to_index":1,"fact_ids":[]}}"#,
+            Uuid::nil()
+        ))
+    };
+    assert_eq!(
+        hit("9007199254740991").unwrap().from_index,
+        9007199254740991
+    );
+    for index in ["0", "-1", "1.0", "1e3", "9007199254740992", "null"] {
+        assert_eq!(hit(index).unwrap_err().code, "internal.bug", "{index}");
+    }
+}
+
+#[test]
 fn rejects_parameters_without_a_fixture() {
     // Nghiệm thu P-D02: cùng tên phương thức nhưng khác tham số không khớp ca.
     let fixtures = FixtureProvider::new().unwrap();
@@ -135,9 +170,14 @@ fn read_limits_match_the_contract_definitions() {
         "../../../../../docs/phat-trien/hop-dong/doc/lich.v1.toml"
     ))
     .unwrap();
+    let rel: toml::Value = toml::from_str(include_str!(
+        "../../../../../docs/phat-trien/hop-dong/doc/rel.v1.toml"
+    ))
+    .unwrap();
     let batch_type = format!("Id[] ({}–{})", ID_BATCH_SIZE.start(), ID_BATCH_SIZE.end());
     for (contract, method, field) in [
         (&wiki, "profile_get", "ids"),
+        (&rel, "relation_get", "ids"),
         (&timeline, "scene_get", "ids"),
         (&calendar, "scene_times", "scene_ids"),
     ] {

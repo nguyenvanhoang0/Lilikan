@@ -38,6 +38,7 @@ pub(crate) fn package_codecs()
 -> Result<(CodecRegistry<'static>, RestoreCodecRegistry<'static>), AppError> {
     use lilikan_core::modules::m01_idea::IdeaPackageCodec;
     use lilikan_core::modules::m02_wiki::{LegacyWikiCodec, WikiPackageCodec};
+    use lilikan_core::modules::m04_tl::TimelineCodec;
     use lilikan_core::modules::m09_pub::PubPackageCodec;
     use lilikan_core::modules::m10_tr::TrPackageCodec;
     let mut capture = CodecRegistry::default();
@@ -53,6 +54,7 @@ pub(crate) fn package_codecs()
     register(&mut capture, &mut restore, &IdeaPackageCodec)?;
     register(&mut capture, &mut restore, &WikiPackageCodec)?;
     register(&mut capture, &mut restore, &LegacyWikiCodec)?;
+    register(&mut capture, &mut restore, &TimelineCodec)?;
     register(&mut capture, &mut restore, &PubPackageCodec)?;
     register(&mut capture, &mut restore, &TrPackageCodec)?;
     Ok((capture, restore))

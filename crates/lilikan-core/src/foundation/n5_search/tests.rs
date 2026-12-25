@@ -303,6 +303,7 @@ fn review_c04_b3_indexes_committed_title_before_first_content_save() {
         let target = workspace.create_doc(&editor, "Bình minh");
         let open = editor
             .ed_doc_open(EdDocOpenReq {
+                continue_writing: false,
                 target,
                 pane_id: PANE.into(),
                 is_main_pane: false,
@@ -377,6 +378,7 @@ fn save_content_as(
     let edit_token = editor.acquire_edit_rights(target, PANE).unwrap();
     let expected_rev = editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target,
             pane_id: PANE.into(),
             is_main_pane: false,

@@ -160,6 +160,15 @@ Lưu
 Tải ảnh lên… hoặc bấm vùng thả để thử ba tệp: một tệp vào kho, hai tệp lỗi báo ngay dưới tên; «Chọn tệp khác…» chỉ thay tệp lỗi. Chọn một ảnh rồi Dùng làm bìa… để đặt cho Truyện hoặc Quyển. Ở «Tải chậm», lượt tải chạy nền và có Hủy.
 ### 5 · Bảng và đặc tả
 Lệnh dữ liệu mở đúng hộp đã có ở B4, F7, F8; tình huống chung; đặc tả màn chín phần cho cả bảng.
+#### Một hộp hai bước, ba cách mở
+
+| Việc | Bước 1 | Bước 2 · dùng chung | Nút chính |
+|---|---|---|---|
+| Dời Chương (mục 1) | Quyển, Vị trí | Số Chương trước → sau, phần giữ nguyên, phần cần xem | Dời Chương |
+| Gom vào Quyển (mục 2) | Chọn Chương; Quyển có sẵn hoặc Quyển mới | Như trên | Gom vào Quyển |
+| Tạo Chương từ bản thảo (mục 3) | Quyển, Vị trí | Như trên, thêm dòng «Tên tab đổi theo Chương» | Tạo Chương |
+
+Làm một thành phần; ba việc chỉ khác nội dung bước 1 và tên nút. Vị trí đổi giữa chừng thì cả ba cùng hiện «Vị trí kể đã đổi» và Xem trước lại.
 #### Lệnh dữ liệu mở đúng hộp
 
 | Việc | Lối vào | Hộp | Thao tác |
@@ -171,7 +180,8 @@ Lệnh dữ liệu mở đúng hộp đã có ở B4, F7, F8; tình huống chun
 | Chuyển kho | Cài đặt › Dữ liệu › Chuyển kho…; Bảng lệnh | B4 · Kho, ca đã mất thư mục theo F7 §4 | 3 / 3 |
 | Xuất Markdown | ⋯ tài liệu, ⋯ Quyển, ⋯ Truyện › Xuất Markdown…; Cài đặt › Dữ liệu | B4 màn 6, phạm vi điền theo nơi mở (mục 2) | 3 / 2 / 3 |
 
-#### Tình huống chung
+#### Tình huống của màn này
+Cách hiện chung ở A1.1 mục 6; bảng dưới chỉ ghi phần riêng.
 
 | Tình huống | Hiện thế nào | Mã |
 |---|---|---|
@@ -180,7 +190,6 @@ Lệnh dữ liệu mở đúng hộp đã có ở B4, F7, F8; tình huống chun
 | Kho chỉ đọc | Dải cảnh báo; nhãn, Dời, Lên, Xuống, Gom, Tạo Chương mờ đi. | vault.read_only |
 | Nhiều dữ liệu | 500 Chương, 24 Quyển: danh sách Quyển và Vị trí có ô lọc; nhóm số đổi cuộn trong hộp. | — |
 | Quyển trống | «Truyện này chưa có Quyển. Có thể đặt Chương ngoài Quyển.» | — |
-| Không khớp lọc | «Không có lựa chọn khớp» trong danh sách Quyển hoặc Vị trí. | — |
 | Tệp ảnh lỗi | Báo dưới đúng tên tệp; các ảnh đã thêm vẫn ở kho. | — |
 
 Mục tiêu
@@ -192,7 +201,7 @@ Không màn mới; các hộp rộng 520–560 px, hai bước có dòng bước
 Dữ liệu
 Thứ tự kể theo Truyện và nhánh; số đã đăng giữ riêng; danh sách ảnh theo thư mục.
 Trạng thái
-Bảng «Tình huống chung» trên; mỗi bản thử có ô Tình huống.
+A1.1 mục 6 và bảng «Tình huống của màn này» trên; mỗi bản thử có ô Tình huống.
 Phím
 Không thêm phím mới. Nhãn: Tab, Enter mở, ↑↓ chọn, Enter áp, Esc về nhãn. Khi Telex/VNI đang ghép chữ, Enter, Esc và mũi tên thuộc bộ gõ.
 Focus

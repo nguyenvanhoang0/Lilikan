@@ -11,6 +11,7 @@ mod clock;
 mod fixture;
 mod job;
 mod measure;
+mod page_error;
 mod process;
 mod process_test;
 mod replacement;

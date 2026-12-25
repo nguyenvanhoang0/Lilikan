@@ -1,0 +1,55 @@
+// Đóng mở, bẫy focus và trả focus của `<dialog>` modal, dùng chung cho Dialog (P-B07) và ImageViewer (P-B58).
+import { isComposing, tabbables } from "./keyboard";
+
+export class ModalFocus {
+  // Phần tử có focus trước khi mở; trả focus về đây khi đóng.
+  #opener: HTMLElement | undefined;
+
+  sync(node: HTMLDialogElement, open: boolean): void {
+    if (open && !node.open) {
+      const focused = node.ownerDocument.activeElement;
+      this.#opener = focused instanceof HTMLElement ? focused : undefined;
+      node.showModal();
+      (tabbables(node)[0] ?? node).focus();
+    } else if (!open && node.open) {
+      node.close();
+    }
+  }
+
+  // Gọi trong sự kiện `close`, sau khi hộp đã đóng.
+  restore(): void {
+    if (this.#opener?.isConnected) this.#opener.focus();
+    this.#opener = undefined;
+  }
+}
+
+// Đang chạy thì Esc không đóng hộp. Phải chặn từ phím: Esc lần hai liền nhau, Chromium đóng `<dialog>` dù sự kiện
+// `cancel` bị chặn. Nghe ở cửa sổ vì focus có thể đã rơi khỏi hộp khi nút vừa bấm biến mất.
+export function holdEscape(event: KeyboardEvent, busy: boolean): void {
+  if (busy && event.key === "Escape") event.preventDefault();
+}
+
+// Tab và Shift+Tab quay vòng trong hộp. Esc do sự kiện `cancel` của `<dialog>` lo.
+export function trapFocus(event: KeyboardEvent, node: HTMLDialogElement): void {
+  if (isComposing(event)) {
+    // Esc lúc đang gõ tổ hợp chỉ hủy tổ hợp: chặn yêu cầu đóng mặc định của `<dialog>` (hồi quy B07-2).
+    if (event.key === "Escape") event.preventDefault();
+    return;
+  }
+  if (event.key !== "Tab") return;
+  const items = tabbables(node);
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (!first || !last) {
+    event.preventDefault();
+    return;
+  }
+  const current = node.ownerDocument.activeElement;
+  if (event.shiftKey && (current === first || !node.contains(current))) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (current === last || !node.contains(current))) {
+    event.preventDefault();
+    first.focus();
+  }
+}

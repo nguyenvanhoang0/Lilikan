@@ -158,6 +158,8 @@ fn resolve_target(
                 content,
                 resume: None,
                 resume_relocated: false,
+                fallback: None,
+                lost_version_id: None,
             })
         } else {
             None

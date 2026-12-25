@@ -34,7 +34,7 @@ fn subject(context_id: ContextId, subject_id: Uuid) -> PresenceRequest {
 }
 
 impl Fixture {
-    fn run<T>(&self, action: impl FnOnce(&Transaction) -> T) -> T {
+    pub(super) fn run<T>(&self, action: impl FnOnce(&Transaction) -> T) -> T {
         self.vault
             .write(DbFile::Workspace, |tx| Ok(action(tx)))
             .unwrap()
@@ -42,7 +42,7 @@ impl Fixture {
     fn units(&self) -> Vec<NarrativeUnit> {
         self.run(|tx| reader().narrative_units(tx, request(self.context)).unwrap())
     }
-    fn prose(&self, chapter: ChapterId) -> DocTarget {
+    pub(super) fn prose(&self, chapter: ChapterId) -> DocTarget {
         let doc_id = self.run(|tx| {
             DocId::from_bytes(
                 tx.query_row(
@@ -58,12 +58,13 @@ impl Fixture {
             context_id: self.context,
         }
     }
-    fn save_text(&self, target: DocTarget, ids: &[&str]) -> Uuid {
+    pub(super) fn save_text(&self, target: DocTarget, ids: &[&str]) -> Uuid {
         let e = Editor::new(self.vault.clone());
         let pane_id = "pane".to_string();
         let edit_token = e.acquire_edit_rights(target, &pane_id).unwrap();
         let expected_rev = e
             .ed_doc_open(EdDocOpenReq {
+                continue_writing: false,
                 target,
                 pane_id: pane_id.clone(),
                 is_main_pane: true,
@@ -94,7 +95,7 @@ impl Fixture {
         e.release_edit_rights(edit_token).unwrap();
         rev
     }
-    fn link(
+    pub(super) fn link(
         &self,
         scene: Uuid,
         target: DocTarget,
@@ -562,6 +563,7 @@ fn save_paragraphs(f: &Fixture, target: DocTarget, items: &[(&str, &str)]) -> Uu
     let edit_token = e.acquire_edit_rights(target, &pane_id).unwrap();
     let expected_rev = e
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target,
             pane_id: pane_id.clone(),
             is_main_pane: true,

@@ -393,6 +393,7 @@ fn edit(target: &Fixture, doc: DocTarget, text: &str) {
     let pane_id = "import-test";
     let open = editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target: doc,
             pane_id: pane_id.into(),
             is_main_pane: false,

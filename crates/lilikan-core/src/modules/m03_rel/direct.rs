@@ -8,12 +8,16 @@ use crate::contracts::wiki::v1::{Lifecycle, ProfileGetRequest, ResolveRequest};
 use rusqlite::OptionalExtension;
 mod data;
 mod graph;
+mod merge;
+mod reader;
 pub use data::{get_relation, list_relations};
 use data::{load, read_span, store, uuid};
 use graph::SpanSource;
+pub use merge::RelationMerge;
+pub use reader::RelationReader;
 
 /// Biên tồn tại. Chương và cảnh cuối được tính trọn.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum Bound {
     Chapter(Uuid),
     Scene(Uuid),
@@ -23,7 +27,7 @@ pub enum Bound {
 }
 
 /// Một khoảng tồn tại của quan hệ.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Span {
     pub id: Uuid,
     pub start: Bound,
@@ -32,7 +36,7 @@ pub struct Span {
 }
 
 /// Dữ liệu nền. Khi tạo, id là op_id của lượt ghi.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Relation {
     pub id: Uuid,
     pub context: Uuid,
@@ -49,15 +53,17 @@ fn invalid(field: &str) -> AppError {
     invalid_fields([(field, "invalid")])
 }
 
-fn scope_for(tx: &Transaction, context: Uuid) -> Result<(Uuid, bool), AppError> {
-    let scope = tx
+fn story_scope(tx: &Transaction, context: Uuid) -> Result<Option<Uuid>, AppError> {
+    Ok(tx
         .query_row(
             "SELECT scope_id FROM contexts JOIN stories ON story_id=scope_id WHERE context_id=?1",
             [context.as_bytes()],
             |row| uuid(row, 0),
         )
-        .optional()?
-        .ok_or_else(|| invalid("context_id"))?;
+        .optional()?)
+}
+fn scope_for(tx: &Transaction, context: Uuid) -> Result<(Uuid, bool), AppError> {
+    let scope = story_scope(tx, context)?.ok_or_else(|| invalid("context_id"))?;
     Ok((scope, require_features(tx, scope)?))
 }
 
@@ -277,3 +283,6 @@ pub fn set_archived(
         })
     })
 }
+
+mod places;
+pub use places::*;

@@ -254,7 +254,7 @@ trans = { nhom = "pub", ten = "Dịch, Song ngữ", tinh_nang = ["lang.pair", "l
 [setting.local]
 # local_settings.setting_key (theo máy, không vào gói)
 "ui.lang" = { chu = "n6", kieu = "enum", mac_dinh = "sys", chon = ["sys", "vi", "en"], ten = "Ngôn ngữ giao diện" }
-"ui.theme" = { chu = "n6", kieu = "enum", mac_dinh = "sys", chon = ["sys", "nga", "dong_co", "giay_am", "dark"], ten = "Chủ đề" }
+"ui.theme" = { chu = "n6", kieu = "enum", mac_dinh = "sys", chon = ["sys", "sang", "nga", "dong_co", "giay_am", "dark"], ten = "Chủ đề" }
 "ui.layout_style" = { chu = "n6", kieu = "enum", mac_dinh = "paper", chon = ["paper", "floating", "flat"], ten = "Kiểu trình bày vùng viết" }
 "ui.paper_lined" = { chu = "n6", kieu = "bool", mac_dinh = false, ten = "Giấy kẻ dòng" }
 "ui.paper_margin" = { chu = "n6", kieu = "bool", mac_dinh = false, ten = "Đường lề sổ" }
@@ -348,6 +348,8 @@ reaction = ["believe", "doubt", "disbelieve"]
 closed_reason = ["author", "endpoint"]
 # Vai của người tham gia mệnh đề (prop_participants.role_code; TL 21/12). Vai witness của người tham gia khác loại lượt witness ở turn_kind.
 participant_role = ["asker", "knower", "subject", "witness"]
+# Lượt mất chỗ đứng (prop_turns.orphan_code; P-M70, TL 24/12): none; scene_deleted là cảnh không còn trong mạch (Lưu trữ hoặc cut); scene_moved là lượt đứng trước điểm bắt đầu của mệnh đề; chapter_archived là Chương đã lưu đang ở Lưu trữ. Migration P-M70 bỏ CHECK IN cũ chỉ có ba mã đầu.
+orphan_code = ["none", "scene_deleted", "scene_moved", "chapter_archived"]
 
 [m01.idea]
 # Vòng đời ý tưởng (09 M1 §3; chốt TL 17/12, P-M17). Lưu trữ đi qua objects (N1), không phải mã vòng đời. Chưa có «Hoàn tất» ở v0 nên tập còn có thể tăng: DDL không CHECK IN, app kiểm theo mục này.
