@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-25 10:39 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện; mọi màn có mô-đun bật tắt được.
-- **Bản sửa của** Không có. Phiếu nối của [P-B84](P-B84-bo-cong-cu-cua-truyen.md). Mô phỏng #830 thấy app không có chỗ nào bật mô-đun. Chủ dự án đồng ý 25/12 10:18.
+- **Bản sửa của** Không có. Phiếu nối của [P-B84](P-B84-bo-cong-cu-cua-truyen.md). Mô phỏng #830 thấy app không có chỗ nào bật mô-đun. Chủ dự án đồng ý 25/12 10:18. Sửa 25/12 (TL) theo mô phỏng #858, chủ dự án đồng ý 15:37: cách viết của Truyện mới, đường lấy lệnh, trạng thái chờ của bản xem trước.
 
-- **Làn** B · **Bước** Đợt 3 (bước 4) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (bước 4) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #858 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-C25](P-C25-doi-cong-cu-xem-truoc-hoan-tac.md) ([P-B84](P-B84-bo-cong-cu-cua-truyen.md) đã gộp #822); **Mở khóa** —
 
 ## Mục lục đọc
 
-**9 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E04`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**12 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E04`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -22,29 +22,36 @@
 | 7 | `app/src/lib/shell/registry.ts` | dòng 1–50 | 1–50 | 236 |
 | 8 | `src-tauri/src/configuration.rs` | dòng 20–75 | 20–75 | 148 |
 | 9 | `docs/phieu/P-B84-bo-cong-cu-cua-truyen.md` | dòng 94–133 | 94–133 | 658 |
+| 10 | `app/src/lib/bridge/app-commands.ts` | dòng 1–32 | 1–32 | 189 |
+| 11 | `app/src/lib/features/transfer/ExportMarkdownView.svelte` | dòng 1–60 | 1–60 | 248 |
+| 12 | `tools/gen_ts.py` | dòng 27–44 | 27–44 | 68 |
 
 
 TL tính lại Mục lục khi P-C25 gộp.
 
 ## Mục tiêu
 
-Trong app thật, ở trang «Mùa gió chướng», tác giả bấm «Bộ công cụ»: thấy cách viết Kết hợp và bốn công cụ đang bật. Bấm bật Mệnh đề, xem trước, Áp: công cụ bật, thông báo có Hoàn tác. Đổi sang Lập kế hoạch thì Lịch hư cấu bật thêm. Mở lại app mọi thứ còn nguyên.
+Trong app thật, ở trang «Mùa gió chướng», tác giả bấm «Bộ công cụ»: thấy cách viết «Theo mặc định lúc tạo Truyện» và bốn công cụ đang bật. Bấm bật Mệnh đề, xem trước, Áp: công cụ bật, thông báo có Hoàn tác. Đổi sang Lập kế hoạch thì Lịch hư cấu và Dữ kiện theo mốc bật thêm, vài công cụ lên Nâng cao. Đổi sang Viết tự do thì chỉ còn Ý tưởng và những gì tác giả tự chỉnh. Mở lại app mọi thứ còn nguyên.
 
 ## Phạm vi sửa
 
-`app/src/lib/features/toolset/` (`register.ts` mới, thành phần nối, `ToolsetPage.svelte`, `toolset.ts`, `preview.ts`, bộ thử Node), `app/src/lib/features/library/StoryPage.svelte` (một nút, địa chỉ qua prop), `app/src/app/App.svelte`, `app/src/lib/bridge/`, cầu mẫu, `app/tests/`; `src-tauri/src/configuration.rs`, `main.rs` và bộ thử adapter; `docs/phat-trien/hop-dong/lenh_nen_v0.toml`: **chỉ** thêm dòng `cfg_tools_change` (phiếu cho phép).
+`app/src/lib/features/toolset/` (`register.ts` mới, thành phần nối, `ToolsetPage.svelte`, `toolset.ts`, `preview.ts`, bộ thử Node), `app/src/lib/features/library/StoryPage.svelte` (một nút, địa chỉ qua prop), `app/src/app/App.svelte`, `app/src/lib/bridge/`, cầu mẫu, `app/tests/`; `src-tauri/src/configuration.rs`, `main.rs` và bộ thử adapter; `docs/phat-trien/hop-dong/lenh_nen_v0.toml`: **chỉ** thêm dòng `cfg_tools_change`; `tools/gen_ts.py` (phiếu cho phép).
+
+**Thiết kế:** `docs/thiet-ke/bang/` A22 mục 1, A10. Khung tạm: phần hình đã có ở P-B84.
 
 [P-E02](P-E02-tao-quyen-va-doi-chuong-that.md) cũng sửa `StoryPage.svelte`, `App.svelte`; PR gộp sau lấy `main`.
 
 ## Hợp đồng
 
 - **Hai lệnh:** `cfg_scope_get` (đã có trong danh mục, chưa đăng ký) và `cfg_tools_change` (mới, loại `mutation`, bước 2, mô tả «Xem trước, áp hoặc hoàn tác một thay đổi công cụ ở Truyện, Quyển hay mặc định cho Truyện mới (dùng: E04, TL 25/12)») gọi `change_tools`. Đích mặc định cho Truyện mới gửi không kèm ID.
-- **Mọi kết quả lấy từ lõi.** Bỏ phép tính trạng thái ở `toolset.ts`; `preview.ts` chỉ dựng dòng chữ từ `before`, `after`, `volumes`. Hai ca Quyển ở quyết định TL của P-B84 theo lõi, đổi ca thử tương ứng.
+- **Màn lấy lệnh** qua `appCommands()` của [P-B97](P-B97-xuat-markdown-that.md); không sửa `lib/shell/`.
+- **Mọi kết quả lấy từ lõi.** Bỏ phép tính trạng thái ở `toolset.ts`; `preview.ts` chỉ dựng dòng chữ từ `before`, `after`, `volumes`. Hai ca Quyển ở quyết định TL của P-B84 theo lõi, đổi ca thử tương ứng; mô-đun gốc bật kèm có dấu «tự chỉnh» và nút Đặt lại, đổi ca `turning_on_a_module_brings_its_roots_at_basic_without_marking_them`. Phép tính cũ dời sang một tệp **chỉ dùng cho cầu mẫu và bản mẫu**, sửa theo lõi; khoảng 20 dòng ca chung được bộ thử Rust và Node cùng đọc để hai bên không lệch.
 - **Mở màn:** nút «Bộ công cụ» ở đầu trang Truyện, mở `#/p/toolset?story=<ID>`. Phạm vi là Truyện này, từng Quyển, và «Mặc định cho Truyện mới» (chưa có nhóm Soạn thảo trong Cài đặt thật nên đặt tạm ở đây, ghi Chỗ lệch).
-- **Danh mục mô-đun, cách viết, gói** lấy từ bản sinh tự `danh_muc_ma.toml`: `tools/gen_ts.py` thêm phần đó vào `codes.ts` (phiếu cho phép), thay bảng chép tay ở `sample.ts`. Tên cho tác giả qua `t()`.
-- **Truyện chưa áp bộ nào:** ô cách viết ghi «Theo mặc định lúc tạo Truyện»; chọn một cách viết thì áp từ đó.
+- **Danh mục mô-đun, cách viết, gói** lấy từ bản sinh tự `danh_muc_ma.toml`: `tools/gen_ts.py` thêm phần đó vào `codes.ts` (phiếu cho phép), thay bảng chép tay ở `sample.ts`. Tên cho tác giả qua `t()`, kèm một ca Node: mọi mã trong bản sinh đều có tên.
+- **Truyện chưa áp bộ nào:** ô cách viết ghi «Theo mặc định lúc tạo Truyện»; chọn một cách viết thì áp từ đó. Ô gói mờ tới khi đã có cách viết, kèm một câu giải thích. «Mặc định cho Truyện mới» chưa áp bộ nào thì hiện Kết hợp, lấy từ `[kit_new_story]`.
+- **Hộp xem trước** mở ngay, có trạng thái đang tải và lỗi; kết quả về trễ của lượt cũ bị bỏ.
 - **Dòng «Giữ»:** khi tắt Wiki, không nêu số hồ sơ, chỉ nói dữ liệu được giữ; không gọi thêm lệnh để đếm.
-- **Áp** gửi `stamp` của bản xem trước; `conflict.stale` thì hiện dải «Tải lại» như `?case=stale`. Hết hạn chờ thì gửi lại cùng `op_id`. **Hoàn tác** gọi lõi; `conflict.state` thì báo «Công cụ đã đổi tiếp, không hoàn tác được».
+- **Áp** gửi `stamp` của bản xem trước; `conflict.stale` thì hiện dải «Tải lại» như `?case=stale`. Mất kết quả thì hộp giữ nguyên, bấm Áp lại gửi cùng `op_id`; đổi thao tác thì `op_id` mới. **Hoàn tác** gọi lõi với phạm vi và `op_id` đã nhớ ở thông báo, cả khi tác giả đã đổi Phạm vi; `conflict.state` thì báo «Công cụ đã đổi tiếp, không hoàn tác được».
 - **Sau khi áp,** màn đang mở và các màn khác đọc lại khi được mở; không cần tải lại app.
 - **Kho chỉ đọc:** xem được, mọi nút ghi mờ.
 - **Bản mẫu** còn xem được ở `#/p/toolset-sample` với các tình huống của P-B84; ca của P-B84 đổi đường dẫn.
@@ -64,6 +71,7 @@ Trong app thật, ở trang «Mùa gió chướng», tác giả bấm «Bộ cô
 ## Nghiệm thu
 
 - [ ] Ca ở Mục tiêu, kiểm thân yêu cầu gửi đi; tải lại trang giữa các bước.
+- [ ] Truyện tạo với Kết hợp, đổi sang Viết tự do: chỉ còn Ý tưởng; Hoàn tác thì bốn công cụ về.
 - [ ] Tắt Wiki: xem trước nêu Quan hệ tắt theo; Hủy thì công tắc đứng yên, không có lượt ghi.
 - [ ] Đổi ở Quyển, «Theo Truyện»; đổi mặc định cho Truyện mới rồi tạo Truyện: Truyện mới theo, Truyện cũ không.
 - [ ] Cấu hình đổi ở nơi khác khi hộp đang mở; hết hạn chờ rồi gửi lại; hoàn tác khi đã đổi tiếp.

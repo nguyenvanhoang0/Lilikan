@@ -137,10 +137,14 @@ Mỗi bước có thể chia thành nhiều phiên nhỏ. Chia theo kết quả 
 | Cài đặt giao diện | P-E03 | khóa cho sáu thiết lập còn lại và phím (TL) |
 | Cảnh ở nơi viết, danh sách Timeline | P-B48, P-E01 | P-M72 |
 | Tab Timeline và Arc | chưa viết | lệnh Arc (TL); `TimelineChapter` thêm số Chương |
-| Cột Phiên bản | chưa viết | `ver_compare` bỏ qua việc cấp ID đoạn, trả cả vị trí đoạn không đổi |
+| Cột Phiên bản | chưa viết | P-B56 (năm lệnh); `ver_compare` bỏ qua việc cấp ID đoạn, trả cả vị trí đoạn không đổi |
 | Bộ công cụ (bật tắt mô-đun) | P-E04 | P-C24 (mặc định Kết hợp), P-C25 |
-| Ý tưởng, Wiki, Cần xử lý, Tiến độ, Hành trình viết | chưa viết | xem Bàn giao của phiếu màn; Tiến độ chờ P-B55; Wiki chờ P-M77 |
-| Nhập gói | chưa viết | P-A62, P-A64, P-A67, P-A68, P-M76 |
+| Ý tưởng | P-B46 (ghi, sửa, thẻ) | nơi dùng, đổi tên thẻ: tên lệnh (TL) |
+| Wiki | P-B47 (đọc) | P-M77 cho bí danh đã gộp; ghi mục, trường, gộp: tên lệnh (TL) |
+| Hành trình viết | P-B49 (Phiên, Cột mốc) | Mục tiêu viết: tên lệnh (TL); Sản lượng: lõi trả số tiếng theo ngày |
+| Cần xử lý | chưa viết | P-A72 |
+| Tiến độ | chưa viết | P-B55 |
+| Nhập gói | chưa viết | P-A62, P-A64, P-A67, P-A68, P-A71, P-M76, P-M79 |
 
 **Mốc giao sản phẩm** — Chưa chia. Bước 0–6 dựng phần nền; bước 7–9 dựng mô-đun theo đồ thị phụ thuộc ở 09; mỗi mô-đun nghiệm thu ở ba bộ thử: chạy một mình, phụ thuộc tắt, kết hợp. Bản nào gồm mô-đun nào sẽ chia sau.
 
