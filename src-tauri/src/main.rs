@@ -12,6 +12,7 @@ mod jobs;
 mod journal;
 mod journey;
 mod library;
+mod publishing;
 mod search;
 mod state;
 #[cfg(test)]
@@ -136,6 +137,16 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         journey::jour_pin_add,
         journey::jour_pin_remove,
         journey::jour_pin_sort,
+        publishing::pub_target_create,
+        publishing::pub_target_rename,
+        publishing::pub_target_default_get,
+        publishing::pub_target_default_set,
+        publishing::pub_readiness_confirm,
+        publishing::pub_readiness_revoke,
+        publishing::pub_record_add,
+        publishing::pub_record_bind,
+        publishing::pub_record_list,
+        publishing::pub_progress_get,
         translation::tr_source_set,
         translation::tr_source_list,
         library::lib_story_get,

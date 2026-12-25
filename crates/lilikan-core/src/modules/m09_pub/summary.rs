@@ -18,6 +18,7 @@ use crate::{
 pub struct Publication {
     pub publication_id: Uuid,
     pub published_utc_ms: UtcMs,
+    pub published_link: Option<String>,
     pub revisions: Option<Vec<PublishedRevision>>,
 }
 
@@ -47,7 +48,7 @@ const ACTIVE_CHAPTERS: &str = "
 // UNION bỏ cặp đã gặp để chuỗi vòng của gói sửa tay cũng dừng.
 const ORDERED_PUBLICATIONS: &str = "
     scoped_publications AS (
-        SELECT publication_id, chapter_id, published_utc_ms, record_kind, unbound, replaces_publication_id
+        SELECT publication_id, chapter_id, published_utc_ms, published_link, record_kind, unbound, replaces_publication_id
         FROM pub_records
         WHERE context_id = ?1 AND language_tag = ?2 AND target_id = ?3 AND edition_id IS NULL
           AND (?4 IS NULL OR chapter_id = ?4)
@@ -66,7 +67,7 @@ const ORDERED_PUBLICATIONS: &str = "
         FROM publication_predecessors WHERE publication_id <> predecessor_id
         GROUP BY publication_id
     ), ordered_publications AS (
-        SELECT p.publication_id, p.chapter_id, p.published_utc_ms, p.record_kind, p.unbound,
+        SELECT p.publication_id, p.chapter_id, p.published_utc_ms, p.published_link, p.record_kind, p.unbound,
                row_number() OVER (ORDER BY p.published_utc_ms DESC,
                    coalesce(d.depth, 0) DESC, p.publication_id DESC) AS event_order
         FROM scoped_publications p LEFT JOIN publication_depths d USING (publication_id)
@@ -123,7 +124,7 @@ pub fn list_publications(
         chapter_volume(conn, scope)?;
         let mut query = conn.prepare(&format!(
             "WITH RECURSIVE {ORDERED_PUBLICATIONS}
-             SELECT p.publication_id, p.published_utc_ms, p.unbound, r.doc_id, r.revision_id
+             SELECT p.publication_id, p.published_utc_ms, p.unbound, r.doc_id, r.revision_id, p.published_link
              FROM ordered_publications p LEFT JOIN pub_record_revisions r USING (publication_id)
              WHERE p.record_kind IN ('publish', 'republish')
              ORDER BY p.event_order, r.position"
@@ -145,6 +146,7 @@ pub fn list_publications(
                 history.push(Publication {
                     publication_id,
                     published_utc_ms: row.get(1)?,
+                    published_link: row.get(5)?,
                     revisions: (!unbound).then(Vec::new),
                 });
             }
