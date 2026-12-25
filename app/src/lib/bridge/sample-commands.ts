@@ -35,12 +35,15 @@ import type { FieldError } from "../types/gen/FieldError";
 import type { LibChapterCreateRes } from "../types/gen/LibChapterCreateRes";
 import type { LibDocPlaceGetRes } from "../types/gen/LibDocPlaceGetRes";
 import type { LibDraftMoveRes } from "../types/gen/LibDraftMoveRes";
+import type { LibChapterMoveRes } from "../types/gen/LibChapterMoveRes";
 import type { LibDraftToChapterRes } from "../types/gen/LibDraftToChapterRes";
 import type { LibStoryCreateRes } from "../types/gen/LibStoryCreateRes";
 import type { ResumePoint } from "../types/gen/ResumePoint";
 import type { JsonValue } from "../types/gen/serde_json/JsonValue";
 import type { Story } from "../types/gen/Story";
 import type { StoryId } from "../types/gen/StoryId";
+import type { LibVolumeCreateRes } from "../types/gen/LibVolumeCreateRes";
+import type { LibVolumeDeleteRes } from "../types/gen/LibVolumeDeleteRes";
 import type { Volume } from "../types/gen/Volume";
 import type { VolumeId } from "../types/gen/VolumeId";
 import { firstLine } from "../features/library/draft-text";
@@ -504,6 +507,26 @@ export function sampleCommands(
     return found;
   }
 
+  function chaptersOf(storyId: StoryId): SampleChapter[] {
+    return state.chapters
+      .filter((item) => item.story_id === storyId)
+      .sort((a, b) => a.sort_key.localeCompare(b.sort_key));
+  }
+
+  // Ghi thứ tự kể mới của cả Truyện và đánh số lại.
+  function placeChapters(storyId: StoryId, inStory: SampleChapter[]): void {
+    let number = 0;
+    inStory.forEach((item, index) => {
+      item.position_no = index + 1;
+      item.sort_key = sortKey(index + 1);
+      if (item.chapter_no !== null) item.chapter_no = ++number;
+    });
+    state.chapters = [
+      ...state.chapters.filter((item) => item.story_id !== storyId),
+      ...inStory,
+    ];
+  }
+
   function findDoc(target: DocTarget): SampleDoc {
     const doc = state.docs[target.doc_id];
     if (!doc || doc.context_id !== target.context_id) {
@@ -856,6 +879,85 @@ export function sampleCommands(
         persist();
         return volume;
       }),
+    libVolumeCreate: (req) =>
+      attempt(() => {
+        if (options.readOnly === true) fail("vault.read_only");
+        return findStory(req.story_id);
+      }).then(({ context_id }) =>
+        once<LibVolumeCreateRes>(
+          req.op_id,
+          () => {
+            const volume_id = req.op_id as unknown as VolumeId;
+            findStory(req.story_id).volumes.push({
+              volume_id,
+              title: "",
+              cover_asset_id: null,
+            });
+            return { volume_id, reused: false };
+          },
+          () => {
+            const blank = findStory(req.story_id).volumes.find(
+              (volume) =>
+                volume.title === "" &&
+                volume.cover_asset_id === null &&
+                !state.chapters.some(
+                  (item) => item.volume_id === volume.volume_id,
+                ) &&
+                draftsIn(context_id, volume.volume_id).length === 0,
+            );
+            if (blank) return { volume_id: blank.volume_id, reused: true };
+          },
+        ),
+      ),
+    // Chỉ có cách mặc định của lõi: Chương trong Quyển lên cấp Truyện, còn bản thảo thì từ chối.
+    libVolumeDelete: (req) =>
+      attempt(() => {
+        if (options.readOnly === true) fail("vault.read_only");
+      }).then(() =>
+        once<LibVolumeDeleteRes>(req.op_id, () => {
+          const found = findStory(req.story_id);
+          const { volume_id } = req;
+          if (!found.volumes.some((item) => item.volume_id === volume_id))
+            fail("notfound.object");
+          if (draftsIn(found.context_id, volume_id).length > 0)
+            fail("conflict.state");
+          found.volumes = found.volumes.filter(
+            (item) => item.volume_id !== volume_id,
+          );
+          for (const chapter of state.chapters)
+            if (chapter.volume_id === volume_id) chapter.volume_id = null;
+          return { volume_id, archived: false };
+        }),
+      ),
+    libChapterMove: (req) =>
+      attempt(() => {
+        if (options.readOnly === true) fail("vault.read_only");
+      }).then(() =>
+        once<LibChapterMoveRes>(req.op_id, () => {
+          const { volumes } = findStory(req.story_id);
+          if (
+            req.volume_id !== null &&
+            !volumes.some((item) => item.volume_id === req.volume_id)
+          )
+            fail("notfound.object");
+          if (req.before_chapter_id === req.chapter_id) fail("input.invalid");
+          const inStory = chaptersOf(req.story_id);
+          const chapter = inStory.find(
+            (item) => item.chapter_id === req.chapter_id,
+          );
+          if (!chapter) fail("notfound.object");
+          const rest = inStory.filter((item) => item !== chapter);
+          const next = rest.findIndex(
+            (item) => item.chapter_id === req.before_chapter_id,
+          );
+          if (req.before_chapter_id !== null && next < 0)
+            fail("notfound.object");
+          rest.splice(next < 0 ? rest.length : next, 0, chapter);
+          chapter.volume_id = req.volume_id;
+          placeChapters(req.story_id, rest);
+          return { chapter_id: chapter.chapter_id };
+        }),
+      ),
     libImageImport: (req) =>
       once<LibImageImportRes>(req.op_id, () => {
         if (options.images?.cancelPicker === true)
@@ -945,9 +1047,7 @@ export function sampleCommands(
           requireDraftHome(req.context_id, req.volume_id);
           const doc = findDoc(req);
           const storyId = place.story_id;
-          const inStory = state.chapters
-            .filter((item) => item.story_id === storyId)
-            .sort((a, b) => a.sort_key.localeCompare(b.sort_key));
+          const inStory = chaptersOf(storyId);
           const same = inStory.filter(
             (item) => item.volume_id === req.volume_id,
           );
@@ -969,16 +1069,7 @@ export function sampleCommands(
             sort_key: "",
             doc_id: req.doc_id,
           });
-          let number = 0;
-          inStory.forEach((item, index) => {
-            item.position_no = index + 1;
-            item.sort_key = sortKey(index + 1);
-            if (item.chapter_no !== null) item.chapter_no = ++number;
-          });
-          state.chapters = [
-            ...state.chapters.filter((item) => item.story_id !== storyId),
-            ...inStory,
-          ];
+          placeChapters(storyId, inStory);
           delete doc.draft;
           doc.title = "";
           return { chapter_id: chapterId };

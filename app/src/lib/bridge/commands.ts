@@ -13,6 +13,7 @@ import {
   edResumeSet,
   libChapterCreate,
   libChapterList,
+  libChapterMove,
   libChapterUpdate,
   libDocPlaceGet,
   libDraftList,
@@ -25,6 +26,8 @@ import {
   libStoryCreate,
   libStoryGet,
   libStoryUpdate,
+  libVolumeCreate,
+  libVolumeDelete,
   libVolumeUpdate,
   vaultBackupAuto,
   vaultChapterMarkdownGet,
@@ -54,8 +57,11 @@ export interface WritingCommands {
   readonly libStoryGet: typeof libStoryGet;
   readonly libStoryCreate: typeof libStoryCreate;
   readonly libChapterList: typeof libChapterList;
+  readonly libChapterMove: typeof libChapterMove;
   readonly libChapterCreate: typeof libChapterCreate;
   readonly libStoryUpdate: typeof libStoryUpdate;
+  readonly libVolumeCreate: typeof libVolumeCreate;
+  readonly libVolumeDelete: typeof libVolumeDelete;
   readonly libVolumeUpdate: typeof libVolumeUpdate;
   readonly libChapterUpdate: typeof libChapterUpdate;
   readonly libDocPlaceGet: typeof libDocPlaceGet;
@@ -89,8 +95,11 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libStoryGet,
   libStoryCreate,
   libChapterList,
+  libChapterMove,
   libChapterCreate,
   libStoryUpdate,
+  libVolumeCreate,
+  libVolumeDelete,
   libVolumeUpdate,
   libChapterUpdate,
   libDocPlaceGet,
