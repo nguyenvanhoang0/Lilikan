@@ -11,7 +11,7 @@ use crate::{
     contracts::timeline::v1::*,
     foundation::n3_editor::{DocTarget, anchor},
 };
-use rusqlite::{Transaction, params};
+use rusqlite::{Connection, Transaction, params};
 use std::collections::{HashMap, HashSet, hash_map::Entry};
 use uuid::Uuid;
 
@@ -175,7 +175,7 @@ enum Position {
 type OrderedScene = (Position, String, Uuid);
 
 pub(super) fn narrative(
-    tx: &Transaction,
+    tx: &Connection,
     q: NarrativeUnitsRequest,
 ) -> Result<Vec<NarrativeUnit>, AppError> {
     breakpoint!("m4.narrative.read");

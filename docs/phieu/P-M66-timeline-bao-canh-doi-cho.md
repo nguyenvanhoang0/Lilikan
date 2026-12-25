@@ -103,3 +103,5 @@ Ghi sự kiện `tl.order_changed` (chưa phần nào đọc); nối điểm bá
 - **Còn mở** Chưa lệnh nào truyền điểm nối (8C-7, 9-7). Điểm nhận ở P-M69, P-M70.
 - **Tiêu hao** 1 phiên. Không có số đo hạn mức hay ngữ cảnh.
 - **Câu hỏi cho chủ dự án** Không có.
+
+**Trả lời (chủ dự án 25/12 14:56).** Câu của lượt duyệt #836: chỉ đọc chữ của Chương bị động tới, làm ở [P-M78](P-M78-bao-canh-chi-doc-chuong-bi-dong-toi.md). Từ phiếu đó, `before`, `after` không còn là mạch kể đầy đủ.

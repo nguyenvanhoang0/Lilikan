@@ -118,3 +118,5 @@ Lệnh ghi mục và trường, gộp, xem trước chỗ dùng (phiếu lệnh 
 
 1. Bí danh của hồ sơ **đã gộp vào** có vào `other_names` không? Phiếu chỉ nêu tên chính của hồ sơ đó, nên hiện không trả. Ví dụ «Sáu lái đò» có bí danh «Tư Đò»: gộp vào Ông Sáu thì tìm «Tư Đò» vẫn ra Ông Sáu, nhưng danh sách không hiện tên này. Đã tra: Hợp đồng của phiếu, #801, `find_by_name`; dữ liệu mẫu của P-B65 thì có hiện.
 2. `types` của `wiki_profile_get` là cả danh mục của phạm vi sở hữu, hay chỉ các loại hồ sơ đang mang? Đã chọn cả danh mục, cùng hình dạng với danh sách. Đã tra: Hợp đồng của phiếu, #801.
+
+**Trả lời (chủ dự án 25/12 14:56).** Bí danh của hồ sơ đã gộp có vào `other_names`, làm ở [P-M77](P-M77-bi-danh-cua-ho-so-da-gop.md). `types` trả cả danh mục: giữ. Tên loại tự đặt của Thư viện trong danh sách theo Truyện: thêm khi viết phiếu tạo loại, tới lúc đó giao diện hiện mã.

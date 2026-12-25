@@ -615,3 +615,54 @@ fn relocated_follows_scenes_and_skips_duplicates() {
         [moved(b, None, Some(c2)), moved(a, Some(c1), Some(c2))]
     );
 }
+
+/// P-M72 gộp sau P-M66: tạo cảnh từ vùng chọn cũng báo, đúng một lần cho mỗi lượt.
+#[test]
+fn scene_from_selection_reports_once_and_rolls_back_with_the_hook() {
+    struct Refuse;
+    impl SceneChangeHook for Refuse {
+        fn apply(&self, _: &Transaction<'_>, _: &SceneChange<'_>) -> Result<(), AppError> {
+            Err(AppError::new("conflict.state"))
+        }
+    }
+    let case = Case::new();
+    let (target, revision_id) = case.doc20;
+    let create = |op: OpId, hooks: &[&dyn SceneChangeHook]| {
+        let boundary = |offset| Boundary {
+            paragraph_id: "p".into(),
+            offset,
+        };
+        let range = AnchorRange {
+            revision_id,
+            start: boundary(0),
+            end: boundary(1),
+        };
+        create_scene_from_text_with_hooks(
+            &case.f.vault,
+            case.f.context,
+            op,
+            "Tuyến kể",
+            fields("Trên cầu"),
+            target,
+            range,
+            NOW,
+            hooks,
+        )
+    };
+    let before = case.units();
+
+    let refused = create(OpId::new(), &[&Refuse]).unwrap_err();
+    assert_eq!(refused.code, "conflict.state");
+    assert_eq!(case.units(), before);
+
+    let op = OpId::new();
+    let scene = create(op, &[&case.log]).unwrap();
+    let call = case.log.one();
+    assert_eq!(call.scenes, [scene]);
+    assert_eq!(call.before, before);
+    assert_eq!(call.after, case.units());
+    assert!(call.after.contains(&(Some(case.c20), Some(scene))));
+
+    assert_eq!(create(op, &[&case.log]).unwrap(), scene);
+    assert!(case.log.take().is_empty());
+}

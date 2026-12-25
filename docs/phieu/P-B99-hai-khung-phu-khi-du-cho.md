@@ -110,3 +110,5 @@ Nối hồ sơ Wiki, bản dịch, Kiểm tra vào `requestFrame` (phiếu nối
 
 1. Tab có một khung mà bố cục đang chọn còn ô trống (ví dụ Ba cột): phiếu ghi đổi sang Hai cột. Tôi giữ bố cục đang chọn, vì đổi thì bấm ô trống ở Ba cột sẽ mất một cột và hỏng ca của P-B63. Có đúng ý không?
 2. Bản mẫu có thêm Chương 10 để thử ca tab đủ ba khung, nên ô trống ở màn mẫu có thể hiện thêm «Mở Chương 10». Chấp nhận được không?
+
+**Trả lời (chủ dự án 25/12 14:56).** Câu 1: giữ bố cục đang chọn khi còn ô trống. Câu 2: chấp nhận Chương 10 trong dữ liệu mẫu.
