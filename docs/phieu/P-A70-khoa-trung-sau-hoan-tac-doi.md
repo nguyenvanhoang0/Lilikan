@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `n2_library`; phiếu nối màn gom Chương (dự kiến).
 - **Bản sửa của** Không có. Câu 2 của lượt duyệt #855 ([P-A65](P-A65-doi-nhieu-chuong-va-hoan-tac-nhan.md)), người duyệt đã tái hiện. Chủ dự án đồng ý 25/12 14:56. Phiếu này sửa Bất biến 4 của [P-A65](P-A65-doi-nhieu-chuong-va-hoan-tac-nhan.md) đúng ở ca khóa cũ đã có Chương khác giữ.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A65](P-A65-doi-nhieu-chuong-va-hoan-tac-nhan.md) đã gộp #855); **Mở khóa** phiếu nối màn gom Chương (dự kiến)
 
 ## Mục lục đọc
