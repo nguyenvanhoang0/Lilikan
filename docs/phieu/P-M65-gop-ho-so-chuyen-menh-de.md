@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `m06_prop`; lệnh gộp hồ sơ khi nối (truyền thêm một điểm nối).
 - **Bản sửa của** Không có. Hàng 8C-5 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Khung điểm nối đã có từ [P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md), phiếu này thêm phần của M6. Sửa 25/12 (TL) theo mô phỏng #798, chủ dự án đồng ý 08:26: đáp án hoàn tác theo cả mọi phiên bản, chuyển cả phần ghim, hàng của đích giữ lại vì trùng cũng phải còn nguyên, chỗ đặt bộ thử.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #798 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #798 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M41](P-M41-menh-de-luot.md) đã gộp #605, [P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md) đã gộp #731); **Mở khóa** 8C-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -78,14 +78,14 @@ Hiện nay M6 không được gọi, nên cả ba chỗ còn trỏ hồ sơ đã
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Điểm nối M6
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Điểm nối M6
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười lăm ca của Bảng ca đạt; ca 1–9, 12–15 đỏ trước khi sửa.
-- [ ] Bộ thử gộp hồ sơ của M2, M3, M7 vẫn đạt, không sửa kỳ vọng.
+- [x] Mười lăm ca của Bảng ca đạt; ca 1–9, 12–15 đỏ trước khi sửa.
+- [x] Bộ thử gộp hồ sơ của M2, M3, M7 vẫn đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -93,3 +93,15 @@ Hiện nay M6 không được gọi, nên cả ba chỗ còn trỏ hồ sơ đã
 Lệnh Tauri; đưa `needs_review` vào Cần xử lý (chờ điểm nối chung của N2); dời bù các lượt gộp có từ trước phiếu này.
 
 ## Bàn giao
+
+- **Đã đọc:** 8/8. Đọc thêm: phần còn lại của `m07_facts/merge.rs`, `m02_wiki/lifecycle.rs` (cách M2 gọi hoàn tác), kiểu và ca tạo lượt của `m06_prop`, `tests/profile_merge.rs` (mẫu bộ thử của P-M57), hai migration M6 (đủ cột để chép hàng).
+- **Đã xong:** `PropositionMerge` ở `m06_prop/merge.rs` chuyển người tham gia, người trong lượt, đáp án (mọi phiên bản) và ghim sang hồ sơ đích, không lọc nhánh, vòng đời hay công tắc. Hàng trùng của đích ở lại. Hoàn tác so lại từng hàng trong nhật ký, lệch thì `conflict.state` và không đổi gì. Chưa lệnh nào gọi điểm nối này: phiếu nối lệnh gộp truyền nó sau M3, M7.
+- **Hai điều kiểm chặt hơn câu chữ của Bất biến 5:**
+  - Hàng của đích còn y nguyên nhưng loại lượt mới không nhận phản ứng sắp chèn lại thì cũng `conflict.state`. Ví dụ «Tuyên truyền» có đích để trống phản ứng và nguồn Tin, gộp, đổi lượt thành «Giả vờ».
+  - Một phiên bản của đáp án đã trỏ hồ sơ khác thì không trả riêng các phiên bản còn lại.
+- **Đổi thứ tự ghim** (`sort`) không cản hoàn tác, vì Bất biến 5 chỉ kể xóa, phản ứng, vai và hồ sơ.
+- **Kiểm:** 16 bộ thử mới đạt; trên điểm nối rỗng 14 đỏ, 2 xanh (ca 10, 11, hồi quy). `fmt`, `clippy`, kiểm DDL 2392/0, hợp đồng 520/0, `tools/check_*.py`, `pnpm run check`, `lint`, `format:check` đạt. Bộ thử Rust đủ, chạy thành ba phần: chỉ 3 ca `rebuild_faults::p_c13_round_*` đỏ vì máy chạy bằng root, nhóm `p_c13` chạy bằng người dùng thường 21/21. Bộ thử gộp của M2, M3, M7 không sửa. Không chạy Playwright: không đổi giao diện. Ô CI để trống, xem trên PR.
+- **Còn mở:** 8C-7 và phiếu nối lệnh gộp.
+- **Tiêu hao:** 1 phiên làm mã (phiên trước chỉ nhận phiếu); không đo được % hạn mức.
+
+**Câu hỏi cho TL:** gộp C vào B, rồi D vào B, cả ba cùng vai trong một mệnh đề có C và D (B chưa có). Hoàn tác C trước thì hàng của B về C; sau đó hoàn tác D luôn bị `conflict.state`, vì hàng của B mà D dựa vào đã không còn. Hoàn tác theo thứ tự ngược (D rồi C) thì đúng. Đã chọn làm đúng câu chữ Bất biến 5; có cần cho hoàn tác lệch thứ tự không?

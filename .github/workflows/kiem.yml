@@ -76,6 +76,9 @@ jobs:
     needs: pham-vi
     # Xếp loại lỗi thì vẫn chạy.
     if: ${{ !cancelled() && needs.pham-vi.outputs.rust != 'false' }}
+    env:
+      # Cố định để bản Rust mới không làm main đỏ; đổi số ở cả hai job bằng PR riêng.
+      RUSTUP_TOOLCHAIN: "1.101.0"
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -83,8 +86,9 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: "1.101.0"
           components: rustfmt, clippy
       - uses: actions/setup-python@v5
         with:
@@ -148,10 +152,15 @@ jobs:
     needs: pham-vi
     # Xếp loại lỗi thì vẫn chạy.
     if: ${{ !cancelled() && needs.pham-vi.outputs.rust != 'false' }}
+    env:
+      # Cố định để bản Rust mới không làm main đỏ; đổi số ở cả hai job bằng PR riêng.
+      RUSTUP_TOOLCHAIN: "1.101.0"
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.101.0"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"

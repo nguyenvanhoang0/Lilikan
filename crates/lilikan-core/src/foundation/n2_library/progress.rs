@@ -1,6 +1,6 @@
 //! N2 giữ các xác nhận tiến độ theo Chương, ngôn ngữ và revision trong work_progress.
 
-use rusqlite::{Connection, OptionalExtension, Transaction, params};
+use rusqlite::{Connection, OptionalExtension, Params, Transaction, params};
 use uuid::Uuid;
 
 use crate::{
@@ -131,31 +131,63 @@ pub fn current_progress(
     language_tag: &str,
 ) -> Result<Vec<ProgressRow>, AppError> {
     require_chapter(conn, context_id, chapter_id)?;
-    let mut statement = conn.prepare(
-        "SELECT progress_id, stage_code, doc_id, revision_id, confirmed_utc_ms
+    let rows = read_current(
+        conn,
+        "AND chapter_id = ?2 AND language_tag = ?3",
+        params![context_id.to_bytes(), chapter_id.to_bytes(), language_tag],
+    )?;
+    Ok(rows.into_iter().map(|row| row.progress).collect())
+}
+
+/// Mốc hiện hành kèm Chương và ngôn ngữ nó thuộc về.
+pub(super) struct CurrentStage {
+    pub(super) chapter_id: ChapterId,
+    pub(super) language_tag: String,
+    pub(super) progress: ProgressRow,
+}
+
+/// Đọc mốc hiện hành của mọi Chương trong ngữ cảnh, mọi ngôn ngữ, bằng một câu lệnh.
+pub(super) fn context_progress(
+    conn: &Connection,
+    context_id: ContextId,
+) -> Result<Vec<CurrentStage>, AppError> {
+    read_current(conn, "", [context_id.to_bytes()])
+}
+
+/// Một quy tắc chọn mốc hiện hành cho đọc lẻ và đọc cả ngữ cảnh. Tham số ?1 là ngữ cảnh.
+fn read_current(
+    conn: &Connection,
+    filter: &str,
+    params: impl Params,
+) -> Result<Vec<CurrentStage>, AppError> {
+    let mut statement = conn.prepare(&format!(
+        "SELECT progress_id, stage_code, doc_id, revision_id, confirmed_utc_ms,
+                chapter_id, language_tag
          FROM (
              SELECT progress_id, stage_code, doc_id, revision_id, confirmed_utc_ms,
+                    chapter_id, language_tag,
                     ROW_NUMBER() OVER (
-                        PARTITION BY stage_code ORDER BY confirmed_utc_ms DESC, progress_id DESC
+                        PARTITION BY chapter_id, language_tag, stage_code
+                        ORDER BY confirmed_utc_ms DESC, progress_id DESC
                     ) AS stage_rank
              FROM work_progress
-             WHERE context_id = ?1 AND chapter_id = ?2 AND language_tag = ?3
-               AND revoked_utc_ms IS NULL
+             WHERE context_id = ?1 AND revoked_utc_ms IS NULL {filter}
          )
-         WHERE stage_rank = 1 ORDER BY stage_code",
-    )?;
-    let rows = statement.query_map(
-        params![context_id.to_bytes(), chapter_id.to_bytes(), language_tag],
-        |row| {
-            Ok(ProgressRow {
+         WHERE stage_rank = 1 ORDER BY stage_code"
+    ))?;
+    let rows = statement.query_map(params, |row| {
+        Ok(CurrentStage {
+            progress: ProgressRow {
                 progress_id: Uuid::from_bytes(row.get(0)?),
                 stage_code: row.get(1)?,
                 doc_id: row.get::<_, Option<[u8; 16]>>(2)?.map(DocId::from_bytes),
                 revision_id: row.get::<_, Option<[u8; 16]>>(3)?.map(Uuid::from_bytes),
                 confirmed_utc_ms: row.get(4)?,
-            })
-        },
-    )?;
+            },
+            chapter_id: ChapterId::from_bytes(row.get(5)?),
+            language_tag: row.get(6)?,
+        })
+    })?;
     Ok(rows.collect::<Result<_, _>>()?)
 }
 

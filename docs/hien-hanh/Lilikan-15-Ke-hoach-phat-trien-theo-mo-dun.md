@@ -132,18 +132,18 @@ Mỗi bước có thể chia thành nhiều phiên nhỏ. Chia theo kết quả 
 |---|---|---|
 | Tab và khung, Bảng lệnh, xuất Markdown, Kiểm tra | P-B95, P-B96, P-B97, P-B98 | — |
 | Tạo Quyển, dời Chương | P-E02 | — |
-| Gom Chương, nhãn Chương | chưa viết | P-A69, P-A70 |
-| Xóa, Lưu trữ, khôi phục | chưa viết | P-B80 (màn), P-A66 |
+| Gom Chương, nhãn Chương | chưa viết | P-A70 |
+| Xóa, Lưu trữ, khôi phục | chưa viết | P-A66 (màn P-B80 đã gộp) |
 | Cài đặt giao diện | P-E03 | khóa cho sáu thiết lập còn lại và phím (TL) |
 | Cảnh ở nơi viết, danh sách Timeline | P-B48, P-E01 | P-M72 |
 | Tab Timeline và Arc | chưa viết | lệnh Arc (TL); `TimelineChapter` thêm số Chương |
 | Cột Phiên bản | chưa viết | P-B56 (năm lệnh); `ver_compare` bỏ qua việc cấp ID đoạn, trả cả vị trí đoạn không đổi |
 | Bộ công cụ (bật tắt mô-đun) | P-E04 | P-C24 (mặc định Kết hợp), P-C25 |
-| Ý tưởng | P-B46 (ghi, sửa, thẻ) | nơi dùng, đổi tên thẻ: tên lệnh (TL) |
-| Wiki | P-B47 (đọc) | P-M77 cho bí danh đã gộp; ghi mục, trường, gộp: tên lệnh (TL) |
-| Hành trình viết | P-B49 (Phiên, Cột mốc) | Mục tiêu viết: tên lệnh (TL); Sản lượng: lõi trả số tiếng theo ngày |
+| Ý tưởng | P-B46 (ghi, sửa, thẻ) | P-E06 (nơi dùng, đổi tên và bỏ thẻ); Ghi ý nhanh, Duyệt nhanh |
+| Wiki | P-B47 (đọc), P-E05 (tạo, đổi tên, Lưu trữ) | P-M77 cho bí danh đã gộp; P-M81 cho trang soạn; gộp hồ sơ chờ P-M65; khi trang Tìm kiếm hiện hồ sơ thì trả lại câu nhắc tìm theo tên |
+| Hành trình viết | P-B49 (Phiên, Cột mốc) | P-E07 (Mục tiêu viết); Sản lượng: lõi trả số tiếng theo ngày |
 | Cần xử lý | chưa viết | P-A72 |
-| Tiến độ | chưa viết | P-B55 |
+| Tiến độ | chưa viết | P-M80 |
 | Nhập gói | chưa viết | P-A62, P-A64, P-A67, P-A68, P-A71, P-M76, P-M79 |
 
 **Mốc giao sản phẩm** — Chưa chia. Bước 0–6 dựng phần nền; bước 7–9 dựng mô-đun theo đồ thị phụ thuộc ở 09; mỗi mô-đun nghiệm thu ở ba bộ thử: chạy một mình, phụ thuộc tắt, kết hợp. Bản nào gồm mô-đun nào sẽ chia sau.

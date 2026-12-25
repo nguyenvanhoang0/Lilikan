@@ -10,6 +10,7 @@ use Bound::*;
 mod cases;
 mod history_cases;
 mod query_cases;
+mod removal_cases;
 use rusqlite::params;
 
 struct Fixture {
@@ -164,6 +165,16 @@ fn check(test: impl FnOnce(&Transaction, &mut Fixture)) {
 }
 
 fn with_story(test: impl FnOnce(&super::Vault, crate::common::id::StoryId, &mut Fixture)) {
+    let (_dir, vault, story, mut f) = story_fixture();
+    test(&vault, story, &mut f)
+}
+
+fn story_fixture() -> (
+    TestWorkspace,
+    super::Vault,
+    crate::common::id::StoryId,
+    Fixture,
+) {
     let dir = TestWorkspace::new();
     let vault = dir.open();
     let story = lib_story_create(&vault, LibStoryCreateReq { op_id: OpId::new() }, 1)
@@ -209,7 +220,7 @@ fn with_story(test: impl FnOnce(&super::Vault, crate::common::id::StoryId, &mut 
         });
         id
     });
-    let mut f = run_write(&vault, |tx| {
+    let f = run_write(&vault, |tx| {
         let object = |kind| {
             let id = Uuid::new_v4();
             create_object(tx, id, kind, Some(story.0), 1).unwrap();
@@ -228,7 +239,7 @@ fn with_story(test: impl FnOnce(&super::Vault, crate::common::id::StoryId, &mut 
         };
         Ok(f)
     });
-    test(&vault, story, &mut f)
+    (dir, vault, story, f)
 }
 const A: &str = r#""chài lưới""#;
 const B: &str = r#""buôn ghe""#;
@@ -249,6 +260,13 @@ fn rows(tx: &Transaction) -> Vec<Vec<rusqlite::types::Value>> {
     .unwrap()
     .collect::<Result<_, _>>()
     .unwrap()
+}
+
+// Hàng đang dùng. Cột giờ gỡ đứng cuối bảng.
+fn live_rows(tx: &Transaction) -> Vec<Vec<rusqlite::types::Value>> {
+    let mut rows = rows(tx);
+    rows.retain(|row| row.last() == Some(&rusqlite::types::Value::Null));
+    rows
 }
 
 impl Facts<'_, '_> {
