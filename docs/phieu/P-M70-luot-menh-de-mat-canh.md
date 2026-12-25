@@ -2,18 +2,18 @@
 
 - **Tạo lúc** 2026-12-24 21:38 (UTC+07:00)
 - **Ảnh hưởng đến** `prop_turns`, `prop_propositions`; việc Cần xử lý `turn_orphaned`; [P-M64](P-M64-loc-menh-de-theo-chuong-dang-chua-canh.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md); màn Mệnh đề (8C-8).
-- **Bản sửa của** Không có. Hàng 8C-4 (MD-04) của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Sửa 25/12 (TL) theo mô phỏng #806, chủ dự án đồng ý 08:26: cảnh chưa có vị trí không bị coi là đứng trước, hàm tính lại cả mệnh đề, cổng Timeline và giờ trong Hợp đồng, đọc thiết lập ở N6.
+- **Bản sửa của** Không có. Hàng 8C-4 (MD-04) của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Sửa 25/12 (TL) theo mô phỏng #806, chủ dự án đồng ý 08:26: cảnh chưa có vị trí không bị coi là đứng trước, hàm tính lại cả mệnh đề, cổng Timeline và giờ trong Hợp đồng, đọc thiết lập ở N6. Sửa 25/12 (TL) theo mô phỏng #869, chủ dự án đồng ý 21:22: thêm hợp đồng báo cảnh vào Mục lục, nghĩa của «qua `none`», Timeline tắt, điểm bắt đầu theo Chương.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Schema, Cơ chế (N8, N10) · **Mô phỏng** #806 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Schema, Cơ chế (N8, N10) · **Mô phỏng** #869 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-M66](P-M66-timeline-bao-canh-doi-cho.md) (điểm báo của cảnh) đã gộp #836; danh mục `[m06.prop] orphan_code` đã có (24/12); [P-M41](P-M41-menh-de-luot.md) đã gộp #605, [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp #684; **Mở khóa** 8C-6 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
 
-**12 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M70`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**15 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M70`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phat-trien/sqlite/workspace/m06_prop/0002_luot_va_nguoi.sql` | dòng 33–88 | 33–88 | 345 |
+| 1 | `docs/phat-trien/sqlite/workspace/m06_prop/0002_luot_va_nguoi.sql` | dòng 33–109 | 33–109 | 490 |
 | 2 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 115–214 | 115–214 | 347 |
 | 3 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 459–509 | 459–509 | 223 |
 | 4 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 5–62 | 5–62 | 214 |
@@ -23,10 +23,12 @@
 | 8 | `docs/phieu/P-M41-menh-de-luot.md` | dòng 47–49 | 47–49 | 339 |
 | 9 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 216–240 | 216–240 | 125 |
 | 10 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 174–262 | 174–262 | 435 |
-| 11 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 414–433 | 414–433 | 90 |
+| 11 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 414–433 | 414–433 | 83 |
 | 12 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 234–272 | 234–272 | 154 |
+| 13 | `crates/lilikan-core/src/contracts/scene_change.rs` | dòng 1–64 | 1–64 | 294 |
+| 14 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 62–75 | 62–75 | 64 |
+| 15 | `docs/phat-trien/sqlite/workspace/nen/0005_n2_vi_tri_anh_can_xu_ly.sql` | dòng 117–134 | 117–134 | 85 |
 
-TL thêm `contracts/scene_change.rs` khi P-M66 gộp.
 
 
 ## Mục tiêu
@@ -43,14 +45,14 @@ Dời cảnh 20.3 sang Chương 21 rồi tắt Timeline: lượt hiện ở Chư
    - Lượt đứng trước điểm bắt đầu của mệnh đề theo thứ tự kể của P-M41 → `scene_moved`. Lượt gắn cảnh **chưa có vị trí** thì không xét: chưa biết chỗ thì chưa thể nói đứng trước.
    - Còn lại → `none`.
    Vì tính từ hiện trạng nên khôi phục, dời về, hoàn tác đều tự trả `none`.
-2. **Lượt bị động tới** là lượt gắn cảnh hay Chương trong lượt báo, và mọi lượt của mệnh đề có điểm bắt đầu trong lượt báo. Điểm bắt đầu không còn vị trí (cảnh bắt đầu Lưu trữ, `cut` hoặc chưa có vị trí) thì không xét `scene_moved`; kiểm riêng điều này, không dựa vào `position`, vì hàm đó lùi về Chương đã lưu.
+2. **Lượt bị động tới** là lượt gắn cảnh hay Chương trong lượt báo, và mọi lượt của mệnh đề có điểm bắt đầu trong lượt báo. Điểm bắt đầu không còn vị trí (cảnh bắt đầu Lưu trữ, `cut` hoặc chưa có vị trí; hoặc chỉ có Chương mà Chương không còn «đang kể») thì không xét `scene_moved`; kiểm riêng điều này, không dựa vào `position`, vì hàm đó lùi về Chương đã lưu.
 3. **Chương đã lưu đi theo cảnh.** Cảnh đổi Chương thì cập nhật `prop_turns.chapter_id` và `prop_propositions.start_chapter_id` của hàng gắn cảnh đó. Cảnh về chưa có vị trí thì giữ Chương cũ.
 4. **Không đụng cờ của tác giả.** `hidden` giữ nguyên trong mọi trường hợp. Ẩn lượt mất cảnh dùng cột riêng `orphan_hidden`; về `none` thì cột này về 0.
 5. **Ẩn ngay** khi thiết lập `prop.hide_orphans_on_delete` bật và lượt vừa thành `chapter_archived` hoặc `scene_deleted`. `scene_moved` không tự ẩn. Bên gọi truyền lựa chọn của hộp xóa thì lựa chọn đó thắng thiết lập.
-6. **Việc Cần xử lý.** Lượt khác `none` và không mang cờ nào trong `hidden`, `orphan_hidden`: một việc `turn_orphaned`; bật lại lượt đang mất cảnh thì mở việc. Về `none`, bị ẩn, hoặc được gắn chỗ khác: việc đóng (`done`). Tác giả đã bỏ qua việc (`dismissed`) thì chỉ mở lại khi mã đổi, kể cả đổi qua `none` rồi trở lại.
+6. **Việc Cần xử lý.** Lượt khác `none` và không mang cờ nào trong `hidden`, `orphan_hidden`: một việc `turn_orphaned`; bật lại lượt đang mất cảnh thì mở việc. Về `none`, bị ẩn, hoặc được gắn chỗ khác: việc đóng (`done`). Tác giả đã bỏ qua việc (`dismissed`) thì chỉ mở lại khi mã đổi, kể cả đổi qua `none` rồi trở lại: về `none` là việc đã đóng, nên lần sau mất chỗ thì mở việc như mới.
 7. **Lượt mất cảnh không tính.** `list_turns` vẫn trả kèm mã để giao diện làm nổi. Bảng câu trả lời của P-M67 bỏ qua mọi lượt khác `none`, dù có ẩn hay không.
 8. **Gắn chỗ khác** là sửa lượt như P-M41, với mọi phép kiểm cũ; ghi xong tính lại theo Bất biến 1.
-9. **Công tắc.** `wiki.prop` tắt vẫn cập nhật, để bật lại không sai; không mở việc mới. Timeline tắt: chỉ xét `chapter_archived` (khôi phục Chương thì về `none`), không đổi mã khác.
+9. **Công tắc.** `wiki.prop` tắt vẫn cập nhật, để bật lại không sai; không mở việc mới. Timeline tắt: chỉ xét `chapter_archived` (khôi phục Chương thì về `none`), không đổi mã khác; bỏ qua mọi `SceneChange` (P-M66 vẫn báo khi Timeline tắt), nên hàm tính lại ở Bất biến 10 phải cập nhật cả Chương đã lưu theo Bất biến 3.
 10. **Tính lại khi không có lời báo.** Một hàm tính lại mọi lượt của một mệnh đề, hoặc của cả ngữ cảnh. Khôi phục mệnh đề khỏi Lưu trữ gọi hàm này; phiếu nối 8C-7 gọi khi bật lại Timeline. Lưu trữ mệnh đề thì đóng mọi việc đang mở của nó.
 11. **Không liên quan thì không tốn gì.** Không lượt, không điểm bắt đầu nào bị động tới thì không đọc mạch kể; có thì đọc **một** lần cho cả lượt báo. Doc hỏng ở Truyện không dùng Mệnh đề không được cản việc Lưu trữ Chương.
 
@@ -70,7 +72,7 @@ Dời cảnh 20.3 sang Chương 21 rồi tắt Timeline: lượt hiện ở Chư
 | 10 | Lượt mất cảnh, gắn sang cảnh đang có lượt khác của mệnh đề | lỗi như P-M41, việc vẫn mở |
 | 11 | Tác giả ẩn, rồi hiện lại lượt mất cảnh | việc đóng, rồi mở |
 | 12 | Tác giả bỏ qua việc `scene_moved` của lượt 22.2, dời Chương 22 lên cao hơn nữa | việc vẫn ở trạng thái bỏ qua |
-| 13 | Mệnh đề Lưu trữ hoặc đã đóng có lượt mất cảnh | mã cập nhật; mệnh đề Lưu trữ không mở việc |
+| 13 | Mệnh đề Lưu trữ hoặc đã đóng có lượt mất cảnh | mã và `orphan_hidden` cập nhật như thường; mệnh đề Lưu trữ không mở việc |
 | 14 | Bắt đầu ở 20.1, gỡ neo cảnh 20.3 cùng Chương | `none`, dù thứ tự của P-M41 xếp cảnh chưa có vị trí ở đầu Chương |
 | 15 | `wiki.prop` tắt khi Lưu trữ cảnh, rồi bật | mã đúng, không có việc |
 | 16 | N2 trả lỗi khi mở việc (bộ thử giả) | cảnh không vào Lưu trữ |
@@ -82,7 +84,7 @@ Dời cảnh 20.3 sang Chương 21 rồi tắt Timeline: lượt hiện ở Chư
 
 ## Phạm vi sửa
 
-`docs/phat-trien/sqlite/workspace/m06_prop/` (một migration mới, số kế tiếp), `crates/lilikan-core/src/modules/m06_prop/` và bộ thử; `crates/lilikan-core/src/foundation/n2_library/review.rs`: hàm mở, đóng việc `turn_orphaned` (ngoài làn D, vì N2 là chủ ghi `review_queue`, phiếu cho phép, ghi lý do trong PR); `foundation/n6_framework/configuration/`: chỉ mở `read_scope_setting` thành `pub(crate)`, cùng cách với `read_scope_features`. Không lệnh Tauri.
+`docs/phat-trien/sqlite/workspace/m06_prop/` (một migration mới, số kế tiếp), `crates/lilikan-core/src/modules/m06_prop/` và bộ thử; `crates/lilikan-core/src/foundation/n2_library/review.rs`: hàm mở, đóng việc `turn_orphaned` (ngoài làn D, vì N2 là chủ ghi `review_queue`, phiếu cho phép, ghi lý do trong PR); `foundation/n6_framework/configuration/`: chỉ mở `read_scope_setting` thành `pub(crate)` ở cả `scope.rs` lẫn `mod.rs`, cùng cách với `read_scope_features`. Không lệnh Tauri.
 
 ## Hợp đồng
 

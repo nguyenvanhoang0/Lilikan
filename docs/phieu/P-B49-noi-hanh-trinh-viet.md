@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-25 15:50 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, màn Hành trình viết; phiếu nối Mục tiêu viết, Sản lượng (dự kiến).
-- **Bản sửa của** Không có. Phiếu nối của [P-B72](P-B72-hanh-trinh-viet.md). Mười bốn lệnh `jour_*` đã có từ [P-B44](P-B44-lenh-tauri-hanh-trinh-viet.md), chưa màn nào gọi; chủ dự án đồng ý 25/12 15:37.
+- **Bản sửa của** Không có. Phiếu nối của [P-B72](P-B72-hanh-trinh-viet.md). Mười bốn lệnh `jour_*` đã có từ [P-B44](P-B44-lenh-tauri-hanh-trinh-viet.md), chưa màn nào gọi; chủ dự án đồng ý 25/12 15:37. Sửa 25/12 (TL) theo mô phỏng #886, chủ dự án đồng ý 21:22: bấm hàng phiên, cách tìm Doc của Truyện khác, giờ kết thúc, nhiều ghi chú, chỗ để chữ.
 
-- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-B72](P-B72-hanh-trinh-viet.md) #831, [P-B44](P-B44-lenh-tauri-hanh-trinh-viet.md), [P-B97](P-B97-xuat-markdown-that.md) #833 đã gộp); **Mở khóa** phiếu nối Mục tiêu viết (dự kiến)
+- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #886 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md); ([P-B72](P-B72-hanh-trinh-viet.md) #831, [P-B44](P-B44-lenh-tauri-hanh-trinh-viet.md), [P-B97](P-B97-xuat-markdown-that.md) #833 đã gộp); **Mở khóa** phiếu nối Mục tiêu viết (dự kiến)
 
 ## Mục lục đọc
 
-**12 mục · khoảng 6.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B49`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**17 mục · khoảng 7.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B49`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -25,6 +25,11 @@
 | 10 | `app/src/lib/features/library/StoryPage.svelte` | dòng 63–190 | 63–190 | 527 |
 | 11 | `app/src/lib/bridge/app-commands.ts` | dòng 1–32 | 1–32 | 189 |
 | 12 | `docs/phieu/P-B72-hanh-trinh-viet.md` | dòng 38–62 | 38–62 | 926 |
+| 13 | `crates/lilikan-core/src/modules/m08_journey/mod.rs` | dòng 45–62 | 45–62 | 58 |
+| 14 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 200–285 | 200–285 | 187 |
+| 15 | `app/src/lib/features/journey/journey.ts` | dòng 200–320 | 200–320 | 500 |
+| 16 | `app/src/lib/features/journey/MilestoneList.svelte` | dòng 150–320 | 150–320 | 397 |
+| 17 | `app/src/lib/features/library/StoryPage.svelte` | dòng 265–290 | 265–290 | 55 |
 
 
 ## Mục tiêu
@@ -33,7 +38,7 @@ Trong app thật, ở trang «Mùa gió chướng», tác giả bấm «Hành tr
 
 ## Phạm vi sửa
 
-`app/src/lib/features/journey/` (`register.ts` mới, thành phần nối, `JourneyPage.svelte`), `app/src/lib/features/library/StoryPage.svelte` (một nút, địa chỉ qua prop), `app/src/app/App.svelte`, `app/src/lib/bridge/`, cầu mẫu, `app/src/lib/i18n/vi.json`, `app/tests/`. Không đổi Rust, không lệnh mới.
+`app/src/lib/features/journey/` (`register.ts` mới, thành phần nối, `JourneyPage.svelte`, `SessionList.svelte`, `MilestoneList.svelte`, `labels.ts`, `journey.ts`, `vi.json`), `app/src/lib/features/library/StoryPage.svelte` (một nút, địa chỉ qua prop), `app/src/app/App.svelte`, `app/src/lib/bridge/`, cầu mẫu, `app/src/lib/i18n/vi.json` (chỉ khóa của nút ở trang Truyện), `app/tests/`. Không đổi Rust, không lệnh mới.
 
 [P-E02](P-E02-tao-quyen-va-doi-chuong-that.md), [P-E04](P-E04-noi-bo-cong-cu.md) cũng sửa `StoryPage.svelte`, `App.svelte`; bên gộp sau lấy `main`.
 
@@ -42,14 +47,14 @@ Trong app thật, ở trang «Mùa gió chướng», tác giả bấm «Hành tr
 - **Mở màn:** nút «Hành trình viết» ở đầu trang Truyện, mở `#/p/journey?story=<ID>`. Quay lại về trang Truyện. Thiếu hoặc sai `story` thì câu không tìm thấy và nút về Thư viện.
 - **Chỉ hiện hai mục Phiên và Cột mốc.** Tiến độ (chờ [P-B55](P-B55-lenh-tauri-tien-do.md)) và Sản lượng (lõi chưa trả số tiếng theo ngày) không hiện trong app thật, kèm mọi con số lấy từ hai phần đó. Bản mẫu giữ đủ bốn mục.
 - **Phiên:** một lượt `jour_session_list` cho khoảng ngày đang chọn với bộ lọc `All`, rồi lọc trên màn: Truyện này, từng Quyển, Bản thảo độc lập, Tất cả. Ngày là ngày địa phương lúc mở màn; qua nửa đêm khi màn đang mở thì tính lại khi quay lại cửa sổ.
-- **Tên tài liệu và Quyển** của Truyện này lấy từ `lib_chapter_list`, `lib_draft_list`; tài liệu của Truyện khác lấy bằng `lib_doc_place_get`, chỉ cho phiên đang hiện, nhớ lại theo Doc. Không đọc được thì «Tài liệu không còn trong kho». `available = false` thì hiện câu của P-B72, không có nút mở.
-- **Số đo:** phút lấy từ `active_ms`; trống thì «Chưa đo», không ghi 0. Khi `end_estimated` thì giờ kết thúc có dấu ước chừng. Không hiện số tiếng của phiên. Các khoảng tắt ghi hoạt động chưa có lệnh đọc: không vẽ.
-- **Ghi chú phiên:** đọc `jour_note_list` chỉ cho phiên đang hiện có `note_count > 0`. Chỉ xem, như P-B72.
-- **Cột mốc:** `jour_milestone_list` (Cá nhân và Truyện), `jour_pin_list`. Tạo, đổi tên, ẩn, hiện lại, ghim, bỏ ghim theo P-B72; `op_id` mới cho mỗi thao tác, gửi lại vì hết hạn chờ dùng cùng `op_id`. Ẩn, ghim có Hoàn tác. **Tạo không có Hoàn tác** vì lõi chưa có lệnh gỡ: thông báo mời Ẩn (ghi Chỗ lệch).
+- **Tên tài liệu và Quyển** của Truyện này lấy từ `lib_chapter_list`, `lib_draft_list`; tài liệu của Truyện khác lấy bằng `lib_doc_place_get`, chỉ cho phiên đang hiện, nhớ lại theo Doc. Lệnh này đòi `context_id` mà phiên chỉ có `scope_id`: lấy từ `lib_story_get` (nhớ theo Truyện), bản thảo độc lập lấy `library_context_id` ở `lib_shelf_list`. `lib_draft_list` đọc từng Quyển và phần ngoài Quyển. Không đọc được thì «Tài liệu không còn trong kho». Tên tài liệu là **chữ thường, không bấm được**: lõi chỉ trả phiên bản, app chưa có chỗ mở mốc cũ, mở bản hiện tại thì dễ hiểu nhầm (ghi Chỗ lệch). `available = false` thì hiện câu của P-B72.
+- **Số đo:** phút lấy từ `active_ms`; trống thì «Chưa đo», không ghi 0. Giờ phiên ghi `dd/MM · HH:mm–HH:mm`, qua nửa đêm thì kèm ngày kết thúc; `end_estimated` thì giờ kết thúc có dấu `~`. `sessionTime` hiện chỉ in giờ bắt đầu, sửa ở phiếu này. Không hiện số tiếng của phiên. Các khoảng tắt ghi hoạt động chưa có lệnh đọc: không vẽ.
+- **Ghi chú phiên:** đọc `jour_note_list` chỉ cho phiên đang hiện có `note_count > 0`. Chỉ xem, như P-B72; nhiều ghi chú thì mỗi ghi chú một dòng.
+- **Cột mốc:** `jour_milestone_list` (Cá nhân và Truyện), `jour_pin_list`. Tạo, đổi tên, ẩn, hiện lại, ghim, bỏ ghim theo P-B72; `op_id` mới cho mỗi thao tác, gửi lại vì hết hạn chờ dùng cùng `op_id`. Ẩn, ghim có Hoàn tác. **Tạo không có Hoàn tác** vì lõi chưa có lệnh gỡ: thông báo mời Ẩn (ghi Chỗ lệch). Chờ lõi trả lời rồi mới báo. Bản mẫu P-B72 giữ Hoàn tác khi tạo; khác biệt đi qua prop.
 - **Câu «Chưa có phiên được ghi.»** chỉ ở mục Phiên; Cột mốc của Truyện chưa có phiên vẫn có nút «Tạo cột mốc…» (chủ dự án chốt 25/12). Chọn một Quyển vẫn hiện cột mốc của cả Truyện.
 - **Hộp Mục tiêu viết** chưa nối: nút mở hộp không hiện.
-- **Hành trình viết tắt:** xem được lịch sử đã có, lệnh ghi mờ kèm `loi.module.off`; không nói lịch sử đã mất. Nhật ký không mở được (nhật ký hỏng không chặn luồng viết): câu lỗi riêng và Thử lại, trang Truyện không ảnh hưởng.
-- Màn lấy lệnh qua `appCommands()`; bản mẫu thành `journey-sample`, `journey-goal-sample`, ca của P-B72 chỉ đổi đường dẫn, riêng ca «chưa có phiên» đổi theo Hợp đồng.
+- **Hành trình viết tắt:** xem được lịch sử đã có, lệnh ghi mờ kèm `loi.module.off` (khóa `jour.goal` ở phạm vi Thư viện, đọc bằng `cfg_scope_get` của [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md); tình huống `off` của bản mẫu đang giấu lịch sử, sửa); không nói lịch sử đã mất. Nhật ký không mở được (nhật ký hỏng không chặn luồng viết): câu lỗi riêng và Thử lại, trang Truyện không ảnh hưởng.
+- Màn lấy lệnh qua `appCommands()`; đăng ký `journey` với `place: "page"`; bản mẫu thành `journey-sample`, `journey-goal-sample`, ca của P-B72 chỉ đổi đường dẫn, riêng ca «chưa có phiên» đổi theo Hợp đồng.
 
 ## Miền hỗ trợ
 
@@ -67,7 +72,7 @@ Trong app thật, ở trang «Mùa gió chướng», tác giả bấm «Hành tr
 
 - [ ] Ca ở Mục tiêu, kiểm thân yêu cầu gửi đi; tải lại trang giữa các bước.
 - [ ] Phiên qua nửa đêm; `active_ms` trống; Doc đã xóa; Doc của Truyện khác khi chọn Tất cả.
-- [ ] 500 phiên: một lượt `jour_session_list`; số lượt `lib_doc_place_get` không vượt số Doc khác nhau đang hiện.
+- [ ] 500 phiên: một lượt `jour_session_list`; số lượt `lib_doc_place_get` không vượt số Doc khác nhau đang hiện, số lượt `lib_story_get` không vượt số Truyện khác đang hiện.
 - [ ] Hết hạn chờ khi tạo cột mốc rồi gửi lại: một cột mốc.
 - [ ] Ẩn cột mốc đang ghim rồi Hoàn tác: còn ghim, đúng thứ tự.
 - [ ] Hành trình viết tắt; nhật ký không mở được; kho chỉ đọc; Truyện chưa có phiên.

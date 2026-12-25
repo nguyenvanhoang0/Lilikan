@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-25 17:50 (UTC+07:00)
 - **Ảnh hưởng đến** adapter Wiki; phiếu nối trang soạn hồ sơ (dự kiến).
-- **Bản sửa của** Không có. Phần lõi và lệnh của việc ghi hồ sơ, tách khỏi [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) để mỗi phiếu cỡ M. Mười tên lệnh đã có trong danh mục (#871), chưa lệnh nào nối; chủ dự án đồng ý 25/12 17:46.
+- **Bản sửa của** Không có. Phần lõi và lệnh của việc ghi hồ sơ, tách khỏi [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) để mỗi phiếu cỡ M. Mười tên lệnh đã có trong danh mục (#871), chưa lệnh nào nối; chủ dự án đồng ý 25/12 17:46. Sửa 25/12 (TL) theo mô phỏng #888, chủ dự án đồng ý 21:22: tách sáu lệnh theo hồ sơ và bốn lệnh theo phạm vi, công thức ID, so tên bằng `fold_accents`.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #888 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B42](P-B42-lenh-tauri-wiki.md), [P-M73](P-M73-lenh-doc-wiki-day-du.md) đã gộp); **Mở khóa** phiếu nối trang soạn hồ sơ (dự kiến)
 
 ## Mục lục đọc
 
-**10 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M81`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**15 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M81`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -23,6 +23,11 @@
 | 8 | `src-tauri/src/wiki.rs` | dòng 1–56 | 1–56 | 133 |
 | 9 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 97–108 | 97–108 | 410 |
 | 10 | `docs/phieu/P-B42-lenh-tauri-wiki.md` | dòng 28–60 | 28–60 | 485 |
+| 11 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 195–223 | 195–223 | 94 |
+| 12 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 276–308 | 276–308 | 73 |
+| 13 | `crates/lilikan-core/src/modules/m02_wiki/profile/names.rs` | dòng 164–169 | 164–169 | 15 |
+| 14 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 186–200 | 186–200 | 71 |
+| 15 | `docs/phat-trien/sqlite/workspace/m02_wiki/0002_dinh_nghia_truong.sql` | dòng 4–44 | 4–44 | 207 |
 
 
 ## Mục tiêu
@@ -36,16 +41,17 @@ Qua lệnh thật: thêm mục «Tính cách và động cơ» vào hồ sơ H�
 ## Hợp đồng
 
 - **Mười lệnh:** `wiki_section_add`, `wiki_section_create`, `wiki_section_move`, `wiki_section_rename`, `wiki_section_hidden_set`, `wiki_attribute_set`, `wiki_definition_list`, `wiki_definition_create`, `wiki_option_list`, `wiki_option_add`. Kiểu Req, Res riêng trong lớp lệnh, theo khuôn P-B42. `wiki_profile_merge`, `wiki_merge_undo` **không** thuộc phiếu này.
+- **Hai nhóm.** Sáu lệnh `wiki_section_*`, `wiki_attribute_set` nhận `profile_id`, dùng `editable_head` và `finish_edit` như các lệnh hồ sơ. Bốn lệnh `wiki_definition_*`, `wiki_option_*` nhận `scope_id`: hai lệnh ghi chỉ kiểm Wiki có bật; không đổi `updated_utc_ms`, không phát `wiki.profile_changed`, không xét hồ sơ ở Lưu trữ hay đã gộp.
 - **Chống trùng theo `op_id`** cho bốn lệnh tạo, không thêm cột:
   - `wiki_section_create`: mã mục con là `u_` cộng 12 ký tự hex suy ra cố định từ `op_id` (thay `Uuid::new_v4`). Đã có mục con đó với cùng cha và tên thì trả mã cũ; khác thì `conflict.state`.
   - `wiki_option_add`: ID tùy chọn là `op_id`. Đã có với cùng trường và tên thì trả ID cũ; khác thì `conflict.state`.
-  - `wiki_definition_create`: mã trường là `u_` cộng 12 ký tự hex từ `op_id`, bên gọi chỉ gửi tên, kiểu, đơn vị và các tùy chọn. ID tùy chọn đầu tiên suy ra từ `op_id` và vị trí. Gửi lại đúng nội dung thì trả mã cũ.
+  - `wiki_definition_create`: mã trường là `u_` cộng 12 ký tự hex từ `op_id`, bên gọi chỉ gửi tên, kiểu, đơn vị và các tùy chọn. ID tùy chọn là UUID v5 của `op_id` và vị trí. Mặc định `time_varying = false`, xếp cuối. Gửi lại đúng nội dung thì trả mã cũ.
   - `wiki_section_add`: lặp lại giữ mục hiện có, như lõi.
-- **Tên trống** (sau khi bỏ khoảng trắng) của mục con, trường, tùy chọn: `input.invalid`. Tên trùng (so `name_key` như bí danh) trong cùng cha, cùng phạm vi, cùng trường: `conflict.state`, `detail` là mã hoặc ID đang có, không ghi.
+- **Tên trống** (sau khi bỏ khoảng trắng) của mục con, trường, tùy chọn: `input.invalid`. Tên trùng (bỏ khoảng trắng hai đầu rồi so bằng `n5_search::fold_accents` như bí danh; tính cả dòng đang ẩn, và trùng nhau trong chính danh sách tùy chọn gửi lên) trong cùng cha, cùng phạm vi, cùng trường: `conflict.state`, `detail` là mã hoặc ID đang có, không ghi.
 - **Vị trí:** `position` trống thì xếp cuối trong cùng cha hoặc cùng mục, lõi tự tính trong giao dịch. `wiki_section_move` nhận `parent_code` và `position` trống được; dời chỗ trong cùng cha cũng được. Các mục sau được đánh lại số liền nhau trong cùng giao dịch.
-- **`wiki_attribute_set`:** `value` trống là **xóa hàng** của trường ở hồ sơ, kèm đích tham chiếu của nó; ID không có thì thành công, không ghi. Có `value` thì như `set_attribute`, gồm `input.invalid` khi sai kiểu hoặc tùy chọn đang ẩn. Mục của trường chưa có trên trang thì trả `input.invalid` (`section_code`), không tự thêm.
-- **Sự kiện và lần sửa:** mỗi lượt đổi dữ liệu cập nhật `updated_utc_ms` của hồ sơ và phát `wiki.profile_changed` một lần, đúng cách các lệnh hồ sơ đang làm; lượt không đổi gì thì không. Hàm nào hiện chưa làm thì sửa trong phiếu này.
-- **Hồ sơ ở Lưu trữ:** mọi lệnh ghi trả `notfound.archived`. Hồ sơ đã gộp: ghi vào hồ sơ giữ lại, như `rename_profile`. Wiki tắt: `module.off`; hai lệnh `_list` vẫn đọc.
+- **`wiki_attribute_set`:** `Req` có cả `op_id` lẫn `attribute_id` (bên gọi giữ `attribute_id` qua các lần sửa, xóa). `attribute_id` đang thuộc hồ sơ khác thì `conflict.state`. `value` trống là **xóa hàng** của trường ở hồ sơ, kèm đích tham chiếu của nó, qua `record_ref_replacement` khi có; ID không có thì thành công, không ghi. Có `value` thì như `set_attribute`, gồm `input.invalid` khi sai kiểu hoặc tùy chọn đang ẩn. Mục của trường chưa có trên trang thì trả `input.invalid` (`section_code`), không tự thêm.
+- **Sự kiện và lần sửa** (sáu lệnh theo hồ sơ): mỗi lượt đổi dữ liệu cập nhật `updated_utc_ms` của hồ sơ và phát `wiki.profile_changed` một lần, đúng cách các lệnh hồ sơ đang làm; lượt không đổi gì thì không. Hàm nào hiện chưa làm thì sửa trong phiếu này.
+- **Hồ sơ ở Lưu trữ:** lệnh ghi theo hồ sơ trả `notfound.archived`. Hồ sơ đã gộp: ghi vào hồ sơ giữ lại, như `rename_profile`. Wiki tắt: `module.off`; hai lệnh `_list` vẫn đọc.
 - **Hồ sơ Dùng chung:** trường và tùy chọn thuộc phạm vi của hồ sơ (Thư viện), không thuộc Truyện đang mở.
 - `wiki_definition_list` trả cả trường đang ẩn kèm cờ, và mục gợi ý của trường có sẵn (`suggested_section`).
 
