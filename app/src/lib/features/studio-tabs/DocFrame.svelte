@@ -1,23 +1,22 @@
 <!--
-  Một khung soạn thảo: đầu khung (vai trò, tên, quyền sửa, thao tác) và thân bản thảo
+  Một khung soạn thảo: đầu khung (vai trò, tên, quyền sửa, thao tác) và thân do nơi dùng đưa vào
   (phiếu P-B63; A0 `.frame`, A24 mục 3 cho ⋯ khung Phụ). Khung không giữ quyền sửa thì chỉ đọc.
 -->
 <script lang="ts">
-  import type {
-    DocContent,
-    DocEditor as DocEditorApi,
-  } from "../../editor/create-editor";
-  import DocEditor from "../../editor/DocEditor.svelte";
+  import type { Snippet } from "svelte";
   import { t } from "../../i18n/translate";
   import type { MenuItem } from "../../ui/overlay/menu";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
-  import type { StudioDoc } from "./sources";
   import type { Frame } from "./tabs";
 
   interface Props {
     frame: Frame;
-    doc: StudioDoc | undefined;
     editing: boolean;
+    body: Snippet<[Frame, boolean]>;
+    // Ẩn đầu khung: chỉ có một khung thì đầu trang đã nói đủ (P-B95).
+    bare: boolean;
+    // Kho chỉ đọc: không khung nào nhận được quyền sửa.
+    readOnly: boolean;
     canSwap: boolean;
     // Liền khung và Một khung: quyền sửa báo bằng chấm ở đầu khung thay viền.
     flat: boolean;
@@ -25,35 +24,30 @@
     onedit: () => void;
     onswap: () => void;
     onclose: () => void;
-    onchange: (content: DocContent) => void;
   }
 
   let {
     frame,
-    doc,
     editing,
+    body,
+    bare,
+    readOnly,
     canSwap,
     flat,
     onmain,
     onedit,
     onswap,
     onclose,
-    onchange,
   }: Props = $props();
 
-  let host = $state<{ docEditor(): DocEditorApi | null }>();
   const role = $derived(t(`studio_tabs.frame.role_${frame.role}`));
-
-  // Đổi trên editor đang mở, không dựng lại, nên lịch sử hoàn tác còn nguyên.
-  $effect(() => {
-    host?.docEditor()?.editor.setEditable(editing, false);
-  });
 
   const menu = $derived<readonly MenuItem[]>([
     {
       id: "main",
       label: t("studio_tabs.frame.make_main"),
       shortcut: t("studio_tabs.key.make_main"),
+      disabled: readOnly,
     },
     { id: "swap", label: t("studio_tabs.frame.swap"), disabled: !canSwap },
     // Còn lại: tách cửa sổ riêng nằm ngoài P-B63.
@@ -80,7 +74,7 @@
     { role, doc: frame.label },
   )}
 >
-  <header>
+  <header hidden={bare}>
     {#if editing && flat}<span class="dot" aria-hidden="true"></span>{/if}
     <span class="role">{role}</span>
     <span class="name" title={frame.label}>{frame.label}</span>
@@ -93,6 +87,7 @@
           type="button"
           class="link"
           title={t("studio_tabs.frame.make_main_hint")}
+          disabled={readOnly}
           onclick={onmain}
         >
           {t("studio_tabs.frame.make_main")}
@@ -103,6 +98,7 @@
           type="button"
           class="link"
           title={t("studio_tabs.frame.take_edit_hint")}
+          disabled={readOnly}
           onclick={onedit}
         >
           {t("studio_tabs.frame.take_edit")}
@@ -152,19 +148,7 @@
     tabindex={editing ? -1 : 0}
     data-frame-body
   >
-    {#if doc}
-      <div class="paper">
-        <p class="kicker">{doc.kicker}</p>
-        <h2>{frame.title}</h2>
-        <DocEditor
-          bind:this={host}
-          content={doc.content}
-          label={frame.label}
-          lang={doc.lang}
-          onChange={onchange}
-        />
-      </div>
-    {/if}
+    {@render body(frame, editing)}
   </div>
 </section>
 
@@ -205,6 +189,10 @@
     padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
     box-sizing: border-box;
     border-bottom: var(--border-width) solid var(--color-line);
+  }
+
+  header[hidden] {
+    display: none;
   }
 
   .dot {
@@ -311,27 +299,5 @@
   .body:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: calc(-1 * var(--focus-ring-width));
-  }
-
-  .paper {
-    max-width: var(--paper-max-width);
-    margin: 0 auto;
-  }
-
-  .kicker {
-    margin: 0 0 var(--space-1);
-    color: var(--color-text-muted);
-    font-size: var(--kicker-size);
-    letter-spacing: var(--kicker-tracking);
-    text-transform: uppercase;
-  }
-
-  h2 {
-    margin: 0 0 var(--space-4);
-    font-family: var(--font-writing);
-    font-size: var(--paper-title-size);
-    font-weight: var(--paper-title-weight);
-    letter-spacing: var(--paper-title-tracking);
-    line-height: 1.2;
   }
 </style>

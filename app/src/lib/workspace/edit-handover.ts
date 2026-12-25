@@ -8,6 +8,7 @@
 import {
   findFrame,
   takeEdit,
+  type SpaceChange,
   type Workspace,
 } from "../features/studio-tabs/tabs";
 import type { EdDocOpenRes } from "../types/gen/EdDocOpenRes";
@@ -16,8 +17,6 @@ import {
   hasActiveSession,
   isWindowClosing,
 } from "./writing-session";
-
-export type SpaceChange = (space: Workspace) => Workspace;
 
 // Phần của một khung mà việc chuyển quyền cần.
 export interface EditPane {

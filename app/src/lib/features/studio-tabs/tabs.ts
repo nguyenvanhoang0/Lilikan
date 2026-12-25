@@ -59,6 +59,9 @@ export interface Workspace {
   readonly seq: number;
 }
 
+// Một thao tác trên không gian, tính lại được khi không gian đổi trong lúc chờ.
+export type SpaceChange = (space: Workspace) => Workspace;
+
 export interface FramePlace {
   readonly tab: StudioTab;
   readonly frame: Frame;

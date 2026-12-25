@@ -1,8 +1,14 @@
 // Bản mẫu của Soạn thảo nhiều tab (phiếu P-B63); không dùng trong app thật.
 import type { DocContent } from "../../editor/create-editor";
-import type { StudioDoc } from "./sources";
 import { createWorkspace, openFrame, setLayout, setMain } from "./tabs";
-import type { Workspace } from "./tabs";
+import type { NewFrame, Workspace } from "./tabs";
+
+export interface SampleDoc extends NewFrame {
+  // Dòng nhỏ trên tên tài liệu, ví dụ «Mùa gió chướng › Quyển 2».
+  readonly kicker: string;
+  readonly lang: string;
+  readonly content: DocContent;
+}
 
 function paragraphs(prefix: string, lines: readonly string[]): DocContent {
   return {
@@ -15,7 +21,7 @@ function paragraphs(prefix: string, lines: readonly string[]): DocContent {
   };
 }
 
-export const CHAPTER_12: StudioDoc = {
+export const CHAPTER_12: SampleDoc = {
   docId: "sample-chapter-12",
   title: "Cầu Bến Gió",
   label: "Chương 12 · Cầu Bến Gió",
@@ -29,7 +35,7 @@ export const CHAPTER_12: StudioDoc = {
   ]),
 };
 
-export const CHAPTER_11: StudioDoc = {
+export const CHAPTER_11: SampleDoc = {
   docId: "sample-chapter-11",
   title: "Bên kia mùa nước lớn",
   label: "Chương 11 · Bên kia mùa nước lớn",
@@ -44,7 +50,7 @@ export const CHAPTER_11: StudioDoc = {
 };
 
 // Khung thứ ba để xem đủ Ba cột và tab con; cũng là mẫu của vai trò Tài liệu.
-export const NOTES: StudioDoc = {
+export const NOTES: SampleDoc = {
   docId: "sample-notes",
   title: "Ghi chép về Bến Gió",
   label: "Ghi chép về Bến Gió",
@@ -57,7 +63,7 @@ export const NOTES: StudioDoc = {
   ]),
 };
 
-export const SAMPLE_DOCS: readonly StudioDoc[] = [
+export const SAMPLE_DOCS: readonly SampleDoc[] = [
   CHAPTER_12,
   CHAPTER_11,
   NOTES,
