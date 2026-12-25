@@ -239,7 +239,13 @@ pub fn vault_import_with_cancel(
             import.created_objects = import
                 .committed
                 .iter()
-                .filter(|(key, item)| key.starts_with("object:") && item.changed())
+                // Chủ mới có thể chỉ có biên nhận story:/volume: (không có object: trong gói).
+                .filter(|(key, item)| {
+                    (key.starts_with("object:")
+                        || key.starts_with("story:")
+                        || key.starts_with("volume:"))
+                        && item.changed()
+                })
                 .filter_map(|(_, item)| item.target)
                 .collect();
             plan.compare_modules(tx, rows, codecs, |key, id| {

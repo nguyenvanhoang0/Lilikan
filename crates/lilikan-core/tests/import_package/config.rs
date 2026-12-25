@@ -1080,7 +1080,21 @@ fn c12_kit_apply_branches_and_older_package() {
     assert_eq!(receipt["unresolved_items"], json!([]));
     assert_eq!(active_kit_ids(&old_taken, story.0), vec![a]);
 
-    // (c) Máy chưa áp gì sau lượt chung (A ở máy, A->B2 trong gói): Giữ không nạp B2.
+    // (c) Máy chưa áp gì sau lượt chung (A ở máy, A->B2 trong gói): chưa chọn, Giữ, Lấy.
+    let behind_undecided = Fixture::from_package(&older_pkg).unwrap();
+    let receipt = receipt_of(
+        &behind_undecided,
+        behind_undecided
+            .import(&branch_pkg, &codecs, &[], false)
+            .unwrap(),
+    );
+    assert!(!receipt["unresolved_items"].as_array().unwrap().is_empty());
+    assert_eq!(active_kit_ids(&behind_undecided, story.0), vec![a]);
+    assert_eq!(
+        behind_undecided.number("SELECT count(*) FROM kit_applies"),
+        1
+    );
+
     let behind_kept = Fixture::from_package(&older_pkg).unwrap();
     let receipt = receipt_of(
         &behind_kept,
@@ -1091,6 +1105,89 @@ fn c12_kit_apply_branches_and_older_package() {
     assert_eq!(receipt["unresolved_items"], json!([]));
     assert_eq!(active_kit_ids(&behind_kept, story.0), vec![a]);
     assert_eq!(behind_kept.number("SELECT count(*) FROM kit_applies"), 1);
+
+    let behind_taken = Fixture::from_package(&older_pkg).unwrap();
+    let receipt = receipt_of(
+        &behind_taken,
+        behind_taken
+            .import(&branch_pkg, &codecs, &[(story.0, "take_incoming")], false)
+            .unwrap(),
+    );
+    assert_eq!(receipt["unresolved_items"], json!([]));
+    assert_eq!(active_kit_ids(&behind_taken, story.0), vec![b2]);
+    assert_eq!(behind_taken.number("SELECT count(*) FROM kit_applies"), 2);
+
+    // (d) Bộ công cụ trên Quyển (hai nhánh V_A->V_B1 ở máy và V_A->V_B2 trong gói): chưa chọn, Giữ, Lấy.
+    let vol_base = Fixture::new();
+    let vol_story = vol_base.story();
+    let vol = add_volume(&vol_base, vol_story);
+    let va = Uuid::new_v4();
+    let vb1 = Uuid::new_v4();
+    let vb2 = Uuid::new_v4();
+    exec(
+        &vol_base,
+        "INSERT INTO kit_applies (apply_id, target_id, target_kind, kit, prev_apply_id, applied_utc_ms, undone_utc_ms)
+         VALUES (?1, ?2, 'volume', '{\"style\":\"base\"}', NULL, 10, NULL)",
+        params![va.as_bytes(), vol.as_bytes()],
+    );
+    let vol_older_pkg = vol_base.package(vol_story, &codecs);
+    exec(
+        &vol_base,
+        "INSERT INTO kit_applies (apply_id, target_id, target_kind, kit, prev_apply_id, applied_utc_ms, undone_utc_ms)
+         VALUES (?1, ?2, 'volume', '{\"style\":\"pkg\"}', ?3, 20, NULL)",
+        params![vb2.as_bytes(), vol.as_bytes(), va.as_bytes()],
+    );
+    let vol_branch_pkg = vol_base.package(vol_story, &codecs);
+    let add_vb1 = |f: &Fixture| {
+        exec(
+            f,
+            "INSERT INTO kit_applies (apply_id, target_id, target_kind, kit, prev_apply_id, applied_utc_ms, undone_utc_ms)
+             VALUES (?1, ?2, 'volume', '{\"style\":\"local\"}', ?3, 25, NULL)",
+            params![vb1.as_bytes(), vol.as_bytes(), va.as_bytes()],
+        );
+    };
+
+    let vol_undecided = Fixture::from_package(&vol_older_pkg).unwrap();
+    add_vb1(&vol_undecided);
+    let receipt = receipt_of(
+        &vol_undecided,
+        vol_undecided
+            .import(&vol_branch_pkg, &codecs, &[], false)
+            .unwrap(),
+    );
+    assert!(!receipt["unresolved_items"].as_array().unwrap().is_empty());
+    assert_eq!(active_kit_ids(&vol_undecided, vol), vec![vb1]);
+
+    let vol_kept = Fixture::from_package(&vol_older_pkg).unwrap();
+    add_vb1(&vol_kept);
+    let receipt = receipt_of(
+        &vol_kept,
+        vol_kept
+            .import(&vol_branch_pkg, &codecs, &[(vol, "keep_local")], false)
+            .unwrap(),
+    );
+    assert_eq!(receipt["unresolved_items"], json!([]));
+    assert_eq!(active_kit_ids(&vol_kept, vol), vec![vb1]);
+    assert_eq!(vol_kept.number("SELECT count(*) FROM kit_applies"), 2);
+
+    let vol_taken = Fixture::from_package(&vol_older_pkg).unwrap();
+    add_vb1(&vol_taken);
+    let receipt = receipt_of(
+        &vol_taken,
+        vol_taken
+            .import(&vol_branch_pkg, &codecs, &[(vol, "take_incoming")], false)
+            .unwrap(),
+    );
+    assert_eq!(receipt["unresolved_items"], json!([]));
+    assert_eq!(active_kit_ids(&vol_taken, vol), vec![vb2]);
+    let vb1_undone: Option<i64> = vol_taken.read(|db| {
+        db.query_row(
+            "SELECT undone_utc_ms FROM kit_applies WHERE apply_id = ?1",
+            [vb1.as_bytes()],
+            |r| r.get(0),
+        )
+    });
+    assert!(vb1_undone.is_some());
 }
 
 // Nghiệm thu P-A67 ca 13 (TL #2): máy theo cấp trên (không có dòng), gói có dòng.
