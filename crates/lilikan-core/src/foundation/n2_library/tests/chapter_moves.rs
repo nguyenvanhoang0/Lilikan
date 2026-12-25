@@ -170,13 +170,10 @@ fn gathers_into_a_new_volume_and_back_across_reopen() {
     history(v, op, "group_move", Some(req.op_id));
 }
 
+type Step = (usize, Option<usize>, String, [Option<i64>; 2]);
+
 /// Mạch kể so được giữa hai Truyện: số thứ tự lúc tạo của Chương, của Quyển, khóa và số Chương.
-fn shape(
-    v: &Vault,
-    s: StoryId,
-    ids: &[ChapterId],
-    books: &[VolumeId],
-) -> Vec<(usize, Option<usize>, String, [Option<i64>; 2])> {
+fn shape(v: &Vault, s: StoryId, ids: &[ChapterId], books: &[VolumeId]) -> Vec<Step> {
     let context = context(v, s);
     v.read(DbFile::Workspace, |db| chapter::read_chapters(db, context))
         .unwrap()

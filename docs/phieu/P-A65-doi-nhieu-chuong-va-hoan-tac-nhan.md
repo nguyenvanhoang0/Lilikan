@@ -4,27 +4,27 @@
 - **Ảnh hưởng đến** `n2_library`; màn dời, gom Chương và nhãn của [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md); mô-đun nhận `NarrativeChange` ([P-M69](P-M69-doi-moc-anh-huong-du-kien.md), [P-M70](P-M70-luot-menh-de-mat-canh.md)).
 - **Bản sửa của** Không có. Hai việc lõi còn thiếu ở Bàn giao của [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md), câu 2 TL đã chốt 24/12 14:18. Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #789, chủ dự án đồng ý 08:26: tách dấu của lượt dời khỏi lượt xóa Quyển, kiểm cả cảnh dự kiến và ý tưởng khi bỏ Quyển mới, thứ tự ghi khi trùng mili-giây, chốt kiểu trả về.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N2) · **Mô phỏng** #789 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N2) · **Mô phỏng** #789 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp #684, [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md) đã gộp #717); **Mở khóa** phiếu nối màn dời, gom Chương (dự kiến)
 
 ## Mục lục đọc
 
-**13 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A65`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A65`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 279–400 | 279–400 | 411 |
+| 1 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 279–400 | 279–400 | 458 |
 | 2 | `crates/lilikan-core/src/foundation/n2_library/structure.rs` | dòng 24–100 | 24–100 | 223 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 84–140 | 84–140 | 186 |
-| 4 | `crates/lilikan-core/src/foundation/n2_library/volume_undo.rs` | dòng 36–137 | 36–137 | 349 |
-| 5 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 34–66 | 34–66 | 127 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 84–140 | 84–140 | 180 |
+| 4 | `crates/lilikan-core/src/foundation/n2_library/volume_undo.rs` | dòng 36–137 | 36–137 | 353 |
+| 5 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 34–66 | 34–66 | 135 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 38–85 | 38–85 | 194 |
-| 7 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 180–212 | 180–212 | 85 |
+| 7 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 180–212 | 180–212 | 132 |
 | 8 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 104–125 | 104–125 | 133 |
-| 9 | `crates/lilikan-core/src/foundation/n2_library/volume_lifecycle.rs` | dòng 1–99 | 1–99 | 411 |
-| 10 | `crates/lilikan-core/src/foundation/n2_library/empty_items.rs` | dòng 52–73 | 52–73 | 99 |
+| 9 | `crates/lilikan-core/src/foundation/n2_library/volume_lifecycle.rs` | dòng 1–99 | 1–99 | 447 |
+| 10 | `crates/lilikan-core/src/foundation/n2_library/empty_items.rs` | dòng 52–73 | 52–73 | 131 |
 | 11 | `docs/phat-trien/sqlite/workspace/nen/0005_n2_vi_tri_anh_can_xu_ly.sql` | dòng 39–53 | 39–53 | 83 |
-| 12 | `crates/lilikan-core/src/modules/m04_tl/volume_lifecycle.rs` | dòng 18–60 | 18–60 | 156 |
+| 12 | `crates/lilikan-core/src/modules/m04_tl/volume_lifecycle.rs` | dòng 18–60 | 18–60 | 141 |
 | 13 | `crates/lilikan-core/src/modules/m01_idea/placement.rs` | dòng 88–125 | 88–125 | 169 |
 
 
@@ -100,10 +100,10 @@ Hiện mỗi Chương là một lệnh dời riêng, đứt giữa chừng thì 
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Dời nhóm và hoàn tác
-- [ ] Hoàn tác nhãn, bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: không nộp riêng, theo lam-tu-dong.md mục 4 điểm 2
+- [x] Ca đỏ theo Bảng ca
+- [x] Dời nhóm và hoàn tác
+- [x] Hoàn tác nhãn, bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -118,3 +118,17 @@ Hiện mỗi Chương là một lệnh dời riêng, đứt giữa chừng thì 
 Lệnh Tauri và giao diện; gỡ dần `lib_chapter_move`; đổi cách đánh số.
 
 ## Bàn giao
+
+- **Đã đọc:** 13/13. Đọc thêm `n1_vault/archive.rs` (bỏ Quyển trống), `n2_library/storage.rs` (khóa thứ tự, kiểm Quyển), `progress_commands.rs`, vì phải gọi hoặc giữ khớp các hàm đó.
+- **Đã xong:** `move_chapters`, `undo_move_chapters`, `narrative_stamp` ở `n2_library/chapter_moves.rs`; `undo_progress` ở `progress.rs`; `holds_items` ở điểm nối Quyển, M1 và M4 hiện thực. `lib_chapter_move` dùng chung phần đặt Chương và ghi lịch sử với lượt nhóm, nên kết quả hai đường bằng nhau.
+- **Cách ghi:** các Chương được dời đứng đầu lượt và là hàng duy nhất có `neighbors`; hàng đầu có thêm `request`, mã băm nội dung lượt (không gồm dấu) để nhận ra gửi lại. Quyển mới mang ID bằng `op_id`, như `lib_volume_create`. `gather` chỉ khi tạo Quyển thật; dùng lại Quyển trống ghi `group_move`.
+- **Sửa kề bên:** `lib_volume_delete` gửi với mã của lượt hoàn tác dời nay trả `conflict.state`; không có điều kiện này thì nó báo đã xóa xong (Bất biến 11).
+- **Đo:** dời 500 trong 3.000 Chương 0,84 giây, hoàn tác 0,41 giây (bản debug, Linux; ca `moves_500_of_3000_chapters`, chạy bằng `--ignored --nocapture`).
+- **Kiểm:** kết quả ở thân PR.
+- **Còn mở:** phiếu nối màn (ba lệnh `lib_chapters_move`, `lib_chapters_move_undo`, `lib_progress_undo`). Bên gọi phải truyền điểm nối Quyển của M1 và M4 vào `undo_move_chapters`. PR #825 cũng sửa `volume.rs`, `volume_undo.rs`: PR gộp sau lấy `main`.
+- **Tiêu hao:** một phiên; phiên tự động không đọc được % hạn mức.
+
+**Câu hỏi cho chủ dự án:**
+
+1. Quyển cũ của Chương đã bị xóa hay Lưu trữ sau lượt dời thì hoàn tác làm gì? Phiếu chưa nói. Đã chọn `conflict.state`, không đổi gì; người dùng hoàn tác việc xóa Quyển trước rồi hoàn tác dời.
+2. Sau lượt dời, một Chương khác chen vào đúng khe cũ có thể nhận đúng khóa cũ của Chương đã dời. Hoàn tác vẫn trả đúng khóa cũ như Bất biến 4, nên hai Chương trùng khóa và thứ tự giữa chúng theo ID. Có cần tách khóa của hai Chương trong ca này không?
