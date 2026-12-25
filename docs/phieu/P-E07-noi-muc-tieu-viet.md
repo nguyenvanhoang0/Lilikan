@@ -1,0 +1,83 @@
+# P-E07 · Mục tiêu viết mỗi ngày trên kho thật
+
+- **Tạo lúc** 2026-12-25 17:50 (UTC+07:00)
+- **Ảnh hưởng đến** màn Hành trình viết; thanh trạng thái khi nối (dự kiến).
+- **Bản sửa của** Không có. Hộp đã vẽ ở [P-B72](P-B72-hanh-trinh-viet.md), lõi có từ [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md), [P-M75](P-M75-luu-tru-va-ghim-muc-tieu.md); mười một tên lệnh đã có ở #871; chủ dự án đồng ý 25/12 17:46.
+
+- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-B49](P-B49-noi-hanh-trinh-viet.md); **Mở khóa** phiếu Mục tiêu theo kỳ mức Nâng cao (dự kiến)
+
+## Mục lục đọc
+
+**11 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E07`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/modules/m08_journey/goals.rs` | dòng 18–166 | 18–166 | 600 |
+| 2 | `crates/lilikan-core/src/modules/m08_journey/goals.rs` | dòng 166–300 | 166–300 | 607 |
+| 3 | `crates/lilikan-core/src/modules/m08_journey/goal_list.rs` | dòng 1–140 | 1–140 | 669 |
+| 4 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 20–75 | 20–75 | 305 |
+| 5 | `crates/lilikan-core/src/modules/m08_journey/commands.rs` | dòng 1–60 | 1–60 | 168 |
+| 6 | `crates/lilikan-core/src/modules/m08_journey/commands.rs` | dòng 476–520 | 476–520 | 174 |
+| 7 | `app/src/lib/features/journey/GoalDialog.svelte` | dòng 1–185 | 1–185 | 519 |
+| 8 | `app/src/lib/features/journey/goals.ts` | dòng 1–56 | 1–56 | 286 |
+| 9 | `src-tauri/src/journey.rs` | dòng 1–144 | 1–144 | 341 |
+| 10 | `docs/phieu/P-B72-hanh-trinh-viet.md` | dòng 44–52 | 44–52 | 179 |
+| 11 | `docs/phieu/P-B49-noi-hanh-trinh-viet.md` | dòng 33–55 | 33–55 | 468 |
+
+
+## Mục tiêu
+
+Trong Hành trình viết của «Mùa gió chướng», tác giả bấm «Mục tiêu viết…», gõ 800, Lưu. Đầu mục Phiên hiện «Hôm nay 320 trên 800 tiếng». Mở lại hộp, đổi thành 1.000: hôm nay vẫn 800, đã hẹn 1.000 từ ngày mai. Hôm sau số mới có hiệu lực. «Bỏ mục tiêu» rồi Hoàn tác thì mục tiêu và số đo như cũ.
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m08_journey/commands.rs` (tách tệp khi cần) và bộ thử; `src-tauri/src/journey.rs`, `main.rs` và bộ thử adapter; `app/src/lib/features/journey/`, `app/src/lib/bridge/`, cầu mẫu, `app/tests/`; kiểu TS sinh lại. Không migration, không thêm tên lệnh.
+
+## Hợp đồng
+
+- **Mười một lệnh `jour_goal_*`** gọi thẳng ca dùng lõi cùng nghĩa; kiểu Req, Res riêng theo khuôn P-B44. Kiểu của lõi (`GoalMeasure`, `GoalScope`, `GoalPeriod`, `GoalState`, `GoalDayStatus`) truyền bằng `snake_case`, đủ mọi giá trị, dù màn chỉ dùng tiếng theo ngày.
+- **`jour_goal_create`:** `op_id` là ID mục tiêu, nên gửi lại trả cùng ID như lõi. **`jour_goal_pin_sort`** nhận toàn bộ danh sách ghim, ghi trong một giao dịch, như `jour_pin_sort`: thiếu hoặc thừa ID thì `conflict.stale`, không ghi.
+- **Ngày và múi giờ** do bên gọi gửi: `today`, `day` dạng `YYYY-MM-DD` theo giờ địa phương, `tz_offset_min` cho `jour_goal_progress_get`. Không đọc đồng hồ ở lõi.
+- **Mục tiêu ngày** của màn: đo tiếng, theo ngày, đúng Truyện này, chưa bỏ (như P-B72). Tìm bằng `jour_goal_list` theo Truyện.
+- **Hộp** dùng nguyên `GoalDialog`; mở từ nút «Mục tiêu viết…» ở đầu màn Hành trình viết, chỗ P-B49 đã ẩn. Hộp chỉ đọc mục tiêu khi mở; lưu thất bại thì hộp mở lại với chữ đã gõ và câu lỗi. Có từ hai mục tiêu ngày trở lên (dữ liệu từ nơi khác): hộp chỉ báo, **không** có nút «Mở Hành trình viết › Mục tiêu» vì chưa có màn đó.
+- **Đổi chỉ tiêu** gửi `effective_day` trống (kỳ kế tiếp). Đặt lại đúng số hôm nay thì bỏ lần hẹn: gửi chỉ tiêu cũ cho kỳ kế tiếp, màn không hiện lần hẹn trùng số.
+- **Hoàn tác:** tạo → bỏ mục tiêu; đổi chỉ tiêu → đặt lại số trước đó (có lần hẹn cũ thì đặt lại lần hẹn cũ); bỏ → lấy lại. Qua nửa đêm mà Hoàn tác thì vẫn chạy theo ngày mới, đúng cách lõi xử lý.
+- **Dòng hôm nay** ở mục Phiên, lấy từ `jour_goal_progress_get`:
+  - `measured`: «Hôm nay {a} trên {b} tiếng»; đạt thì «Đã đạt mục tiêu hôm nay: {a} trên {b} tiếng». Không tô đỏ, không nhắc giờ, không có câu chê khi chưa đạt.
+  - `recording_off`, `partially_unmeasured`, `unmeasured`: «Hôm nay chưa đo đủ», không hiện số.
+  - `paused`: «Mục tiêu đang tạm dừng».
+  - Không có mục tiêu ngày: không có dòng.
+- **Đọc lại** khi mở màn, khi quay lại cửa sổ và sau mỗi lượt ghi; ngày đổi khi màn đang mở thì theo ngày mới.
+- **Hành trình viết tắt:** dòng hôm nay vẫn đọc, nút mờ kèm `loi.module.off`. Kho chỉ đọc: nút mờ. Nhật ký không mở được: như P-B49, không chặn phần khác.
+
+## Miền hỗ trợ
+
+- Trong miền: 100 mục tiêu trong kho; cửa sổ từ 840 px; Telex, VNI; MHT-04, MHT-05, MHT-06.
+- Ngoài miền: đo theo phút, phiên, Chương; tuần, tháng; mục tiêu cả kho; danh sách mục tiêu; thanh trạng thái.
+
+## Tiến độ
+
+- [ ] Hàm lệnh, adapter và bộ thử
+- [ ] Ca đỏ của giao diện trên cầu mẫu
+- [ ] Hộp, dòng hôm nay, Hoàn tác
+- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Ca ở Mục tiêu qua IPC với đồng hồ của bộ thử, và trên màn; mở lại kho giữa các bước.
+- [ ] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
+- [ ] Hẹn 1.000 rồi đặt lại 800: không còn lần hẹn. Hẹn 1.000 rồi hẹn 1.200: chỉ còn 1.200.
+- [ ] Hoàn tác từng loại thao tác, kể cả khi đã sang ngày mới.
+- [ ] Mỗi tình trạng đo một ca; tắt theo dõi giữa ngày thì không hiện số.
+- [ ] Hết hạn chờ khi tạo rồi gửi lại: một mục tiêu, một hàng ghim.
+- [ ] `1.00`, `0`, chữ: báo tại ô, không gửi lệnh.
+- [ ] Hai mục tiêu ngày; mục tiêu của Truyện khác không lẫn vào.
+- [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
+- [ ] **Người kiểm:** đặt mục tiêu, viết vài phút, thấy số hôm nay tăng trên Windows.
+
+## Không làm
+
+Mức Nâng cao (Đo theo, Mỗi, Phạm vi); danh sách mục tiêu; số ở thanh trạng thái ([P-B76](P-B76-viet-tiep-va-thanh-trang-thai.md) khi nối).
+
+## Bàn giao
