@@ -132,7 +132,7 @@ Mỗi bước có thể chia thành nhiều phiên nhỏ. Chia theo kết quả 
 |---|---|---|
 | Tab và khung, Bảng lệnh, xuất Markdown, Kiểm tra | P-B95, P-B96, P-B97, P-B98 | — |
 | Tạo Quyển, dời Chương | P-E02 | — |
-| Gom Chương, nhãn Chương | chưa viết | P-A69, P-A70 |
+| Gom Chương, nhãn Chương | chưa viết | P-A70 |
 | Xóa, Lưu trữ, khôi phục | chưa viết | P-A66 (màn P-B80 đã gộp) |
 | Cài đặt giao diện | P-E03 | khóa cho sáu thiết lập còn lại và phím (TL) |
 | Cảnh ở nơi viết, danh sách Timeline | P-B48, P-E01 | P-M72 |
