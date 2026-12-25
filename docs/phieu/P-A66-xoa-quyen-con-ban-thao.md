@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `lib_volume_delete`, hoàn tác xóa Quyển, khôi phục Quyển; [P-B80](P-B80-luu-tru-xoa-khoi-phuc.md); phiếu nối màn Lưu trữ (dự kiến).
 - **Bản sửa của** Không có. Đặc tả 09 mục «Xóa, lưu trữ Quyển và đánh số» (02/12) và A1.2 #118 (24/12) nói mọi nội dung về cấp Truyện, còn lõi trả `conflict.state` khi Quyển có bản thảo. Chủ dự án đồng ý theo thiết kế 24/12 23:42.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N2) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N2) · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md), [P-A63](P-A63-hoan-tac-dat-chuong-ngoai-quyen.md) đã gộp); **Mở khóa** phiếu nối màn Lưu trữ (dự kiến)
 
 ## Mục lục đọc
@@ -89,7 +89,8 @@ Hiện cả hai cách đều bị từ chối chỉ vì có một bản thảo.
 
 - [x] Mười sáu ca của Bảng ca đạt; mọi ca trừ 15 đỏ trước khi sửa.
 - [x] Bộ thử của P-A32, P-A60, P-A63 đạt, chỉ đổi ca `preserves_existing_delete_protection_for_a_volume_with_drafts` (P-A30) nêu ở Phạm vi sửa.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (Kiểm cục bộ đạt; chờ CI trên PR.)
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (Kiểm cục bộ đạt.)
+  - Để trống theo quy tắc tạm cho nhóm ca Tauri Windows (`docs/quy-trinh/duyet-pr.md` §1): lượt đầu và lượt chạy lại chỉ đỏ `b33_native_close_latency`, các job khác xanh. PR #825, duyệt vòng 2 Đạt, gộp `c8ca7b7` 25/12 theo lệnh «đưa các phiếu đạt về main» của chủ dự án.
 
 ## Không làm
 

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `moc_fact_states` (migration mới của `m07_moc`), lệnh Sửa, Gỡ bản ghi của A25 (9-7), codec gói `m07_moc` (9-6), [P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md).
 - **Bản sửa của** Không có. A1.2 #107 (chốt 22/12): bản ghi theo mốc đã gỡ giữ ở Lịch sử thay đổi của hồ sơ, lấy lại từ đó. Lõi đang xóa hẳn hàng. Báo cáo định kì 24/12 08:30 mục 3; chủ dự án đồng ý 24/12 09:23 giữ #107 và mở phiếu. Sửa 24/12 (TL) theo mô phỏng #750, chủ dự án đồng ý 14:18: ghi tiếp khi có hai bản ghi cùng đầu, ô trống sau khi gỡ, ca cho bộ kiểm hợp đồng, nhật ký gộp cũ. P-M57, P-M58 gộp 24/12: tính lại Mục lục, thêm `history.rs`, `merge.rs`. Sửa 25/12 (TL) theo mô phỏng #823, chủ dự án đồng ý 08:26: ba chỗ sửa bộ thử cũ, `restore_fact` nhận thêm giờ, gộp hồ sơ khi một bên có bản ghi đã gỡ. Sửa 25/12 (TL), chủ dự án đồng ý 09:36: thêm mục đọc `reader.rs` và ca đi qua `moc.v1` thật. Sửa 25/12 (TL) theo mô phỏng #851, chủ dự án đồng ý 15:37: ca 13 có đối chứng trước khi gỡ và hỏi cả ba cách, `now` của `restore_fact` chưa dùng.
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #851 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #851 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** [P-M58](P-M58-lich-su-thay-doi-du-kien.md) (hàm `history`; [P-M47](P-M47-trang-thai-theo-moc.md) đã gộp); **Mở khóa** 9-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -85,7 +85,7 @@ MHT-02, MHT-05, MHT-06. Ngoài miền: giá trị bị ghi đè khi `record_from
 
 - [x] Các ca của Bảng ca đạt (ca 13 đặt ở `tests/states/query_cases.rs`, qua `FactsReader` thật), đỏ trước khi sửa; ca 11 chạy được vì P-M57 đã gộp.
 - [x] Các ca của P-M47, P-M58 vẫn đạt. Được sửa kỳ vọng đúng một ca: `preserve_uncertain_ends` so cả bảng sau khi gỡ nên sẽ đỏ, nay so các bản ghi đang dùng. Ngoài ra chỉ đổi cách gọi: `delete_fact` thành `remove_fact`, thêm tham số cuối ở các chỗ gọi `history`, và hàm mở kho tới `0002` cho ca migration cũ.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (Lệnh kiểm đã đạt, CI đang chạy.)
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #882, duyệt Đạt; CI xanh, gộp `873b17c` 25/12)
 
 ## Không làm
 
