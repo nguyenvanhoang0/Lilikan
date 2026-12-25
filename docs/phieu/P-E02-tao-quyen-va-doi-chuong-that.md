@@ -9,24 +9,24 @@
 
 ## Mục lục đọc
 
-**16 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E02`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
+**16 mục · khoảng 5.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E02`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/structure/VolumeStructure.svelte` | dòng 39–150 | 39–150 | 361 |
-| 2 | `app/src/lib/features/structure/ChapterRows.svelte` | dòng 17–200 | 17–200 | 720 |
-| 3 | `app/src/lib/features/structure/MoveDialog.svelte` | dòng 25–145 | 25–145 | 438 |
+| 1 | `app/src/lib/features/structure/VolumeStructure.svelte` | dòng 39–150 | 39–150 | 200 |
+| 2 | `app/src/lib/features/structure/ChapterRows.svelte` | dòng 17–200 | 17–200 | 707 |
+| 3 | `app/src/lib/features/structure/MoveDialog.svelte` | dòng 25–145 | 25–145 | 507 |
 | 4 | `app/src/lib/features/structure/renumber.ts` | dòng 30–157 | 30–157 | 575 |
-| 5 | `app/src/lib/features/structure/structure.ts` | dòng 1–77 | 1–77 | 376 |
-| 6 | `app/src/lib/features/library/VolumePage.svelte` | dòng 27–115 | 27–115 | 345 |
-| 7 | `app/src/lib/features/library/StoryPage.svelte` | dòng 63–190 | 63–190 | 527 |
-| 8 | `app/src/lib/features/library/ChapterList.svelte` | dòng 1–52 | 1–52 | 190 |
-| 9 | `app/src/lib/features/library/library-adapter.ts` | dòng 62–135 | 62–135 | 361 |
-| 10 | `app/src/app/App.svelte` | dòng 930–965 | 930–965 | 111 |
+| 5 | `app/src/lib/features/structure/structure.ts` | dòng 1–77 | 1–77 | 426 |
+| 6 | `app/src/lib/features/library/VolumePage.svelte` | dòng 27–115 | 27–115 | 384 |
+| 7 | `app/src/lib/features/library/StoryPage.svelte` | dòng 63–190 | 63–190 | 587 |
+| 8 | `app/src/lib/features/library/ChapterList.svelte` | dòng 1–52 | 1–52 | 187 |
+| 9 | `app/src/lib/features/library/library-adapter.ts` | dòng 62–135 | 62–135 | 367 |
+| 10 | `app/src/app/App.svelte` | dòng 930–965 | 930–965 | 124 |
 | 11 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 296–345 | 296–345 | 158 |
 | 12 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 84–142 | 84–142 | 190 |
-| 13 | `app/src/lib/features/structure/MoveSteps.svelte` | dòng 73–145 | 73–145 | 229 |
-| 14 | `app/src/lib/features/structure/volume-options.ts` | dòng 1–42 | 1–42 | 148 |
+| 13 | `app/src/lib/features/structure/MoveSteps.svelte` | dòng 73–145 | 73–145 | 226 |
+| 14 | `app/src/lib/features/structure/volume-options.ts` | dòng 1–42 | 1–42 | 161 |
 | 15 | `crates/lilikan-core/src/foundation/n2_library/empty_items.rs` | dòng 52–67 | 52–67 | 99 |
 | 16 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 224–280 | 224–280 | 184 |
 
@@ -63,21 +63,21 @@ Trong app thật, «Mùa gió chướng» có ba Chương ngoài Quyển. Tác g
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu trên cầu mẫu
-- [ ] Tạo Quyển, Chương mới ở trang Quyển
-- [ ] Danh sách nhúng, dời, thứ tự kể, Hoàn tác
-- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu trên cầu mẫu
+- [x] Tạo Quyển, Chương mới ở trang Quyển
+- [x] Danh sách nhúng, dời, thứ tự kể, Hoàn tác
+- [x] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu, kiểm cả thân yêu cầu gửi đi, tải lại trang giữa các bước.
-- [ ] Dời Chương ở đầu, giữa, cuối; sang Quyển khác, ra ngoài Quyển, vào Quyển trống: số trên màn khớp `chapter_no` đọc lại; Hoàn tác trả đúng thứ tự ban đầu của cả Truyện.
-- [ ] Hộp đang mở, nơi khác dời một Chương: không ghi, hiện «Xem trước lại».
-- [ ] Dời rồi dời tiếp Chương đó, bấm Hoàn tác của lượt đầu: không ghi, có câu báo.
-- [ ] «+ Quyển mới…» mà lệnh dời lỗi: không còn Quyển trống thừa. Hết hạn chờ khi lõi **đã** dời xong: Chương vẫn trong Quyển mới, bấm lại không tạo Quyển thứ hai.
-- [ ] Bấm «Quyển mới» hai lần liền: một Quyển.
-- [ ] Đổi tên bằng bút và F2, mở Chương bằng liên kết vẫn như trước; bôi chữ trong ô tên không thành kéo.
-- [ ] 3.000 Chương: mở hộp Dời dưới 200 ms trên máy phát triển, ghi số đo ở Bàn giao.
+- [x] Ca ở Mục tiêu, kiểm cả thân yêu cầu gửi đi, tải lại trang giữa các bước.
+- [x] Dời Chương ở đầu, giữa, cuối; sang Quyển khác, ra ngoài Quyển, vào Quyển trống: số trên màn khớp `chapter_no` đọc lại; Hoàn tác trả đúng thứ tự ban đầu của cả Truyện.
+- [x] Hộp đang mở, nơi khác dời một Chương: không ghi, hiện «Xem trước lại».
+- [x] Dời rồi dời tiếp Chương đó, bấm Hoàn tác của lượt đầu: không ghi, có câu báo.
+- [x] «+ Quyển mới…» mà lệnh dời lỗi: không còn Quyển trống thừa. Hết hạn chờ khi lõi **đã** dời xong: Chương vẫn trong Quyển mới, bấm lại không tạo Quyển thứ hai.
+- [x] Bấm «Quyển mới» hai lần liền: một Quyển.
+- [x] Đổi tên bằng bút và F2, mở Chương bằng liên kết vẫn như trước; bôi chữ trong ô tên không thành kéo.
+- [x] 3.000 Chương: mở hộp Dời dưới 200 ms trên máy phát triển, ghi số đo ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** tạo Quyển, dời và kéo Chương trên Windows.
 
@@ -86,3 +86,29 @@ Trong app thật, «Mùa gió chướng» có ba Chương ngoài Quyển. Tác g
 Gom nhiều Chương, nhãn Chương (chờ [P-A65](P-A65-doi-nhieu-chuong-va-hoan-tac-nhan.md), [P-A69](P-A69-doc-nhan-moi-chuong-mot-luot.md)); xóa, lưu trữ Quyển và Chương ([P-B80](P-B80-luu-tru-xoa-khoi-phuc.md)); dời sang Truyện khác; mở ở khung Phụ ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md)).
 
 ## Bàn giao
+
+- **Trạng thái:** PR #870. Đã đọc 16/16. Đọc thêm: phần còn lại của các tệp trong Phạm vi, `EditableTitle`, `Dialog`, `ContextMenu`, `read_chapters`, `story.rs:150-170` (mã loại mặc định).
+- **Đã làm:** tạo Quyển, dời Chương, Lên, Xuống, kéo thả và «Chương mới» ở trang Quyển chạy trên kho thật. `App.svelte` đưa `LiveChapters` (structure) vào hai trang qua snippet `chapterList`. Trang mẫu và trang thật dùng chung `ChapterPanel`. Logic ghi ở `live-moves.ts`.
+- **Kiểm:** `live-structure.spec.js` 32 ca; ca của P-B79 không sửa. Sửa hai ca cũ theo bố cục mới: `rename.spec.js` B57-2 (bút đứng trước ⋯), `story-volumes.spec.js` B20-3 (thêm một chặng Tab).
+- **Số đo mở hộp Dời, 3.000 Chương** (máy Linux đám mây, bản dev, 5 lượt): 100 Quyển × 30 Chương 25–38 ms. **Dồn cả 3.000 dòng vào một danh sách thì 231–269 ms, quá 200 ms** (trình duyệt tính lại kiểu của mọi dòng). Chưa làm cách chỉ vẽ dòng đang thấy.
+- **Cách hẹp nhất đã chọn:**
+  - Chỉ cho dời khi mọi Chương cùng một loại và số của lõi là dãy liền 1, 2, 3…; không so mã loại.
+  - Dòng «Cần xem» cũng ẩn, vì cùng lý do với dòng «Giữ».
+  - Rời trang khi hộp đang đóng vẫn có Hoàn tác; Hoàn tác xong thì trang đang hiện đọc lại.
+- **Ngoài phạm vi:** `eslint.config.js` thêm `*.svelte.ts` để lint đọc được tệp có rune.
+- **Lỗi có sẵn, chưa sửa:** `draft-moves.ts:101` so `kind_id` với `KIND.chapter` (`chapter`), còn lõi ghi `main`. Đọc mã thì ở app thật số Chương báo trước khi tạo Chương từ bản thảo có thể sai; chưa chạy thử.
+- **Còn mở:** Người kiểm trên Windows. Phiếu nối Gom và nhãn truyền `onstage` cho `ChapterPanel`.
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức.
+
+**Chỗ lệch bản sao**
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Dòng Chương | Nhãn, số chữ, ngày sửa | Không có | Hợp đồng; lõi chưa trả |
+| Ô «Truyện» của hộp Dời | «Truyện · nhánh» | Chỉ tên Truyện | Chưa đọc tên nhánh |
+| Câu gợi ý trên danh sách | Có «Bấm nhãn…» | Bỏ phần đó | Không có nhãn |
+
+**Câu hỏi cho TL**
+
+1. Có cần mở hộp dưới 200 ms khi cả 3.000 Chương nằm trong một Quyển hoặc ngoài Quyển không?
+2. Hủy hộp sau khi hết hạn chờ thì Quyển trống vừa tạo ở lại Truyện (phiếu dặn không xóa). Giữ vậy không?
