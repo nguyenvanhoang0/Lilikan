@@ -9,6 +9,7 @@ use crate::{
 use Bound::*;
 mod cases;
 mod history_cases;
+mod query_cases;
 use rusqlite::params;
 
 struct Fixture {
@@ -32,21 +33,25 @@ impl WikiProvider<Transaction<'_>> for Fixture {
         _: &Transaction,
         r: ProfileGetRequest,
     ) -> Result<ProfileGetResult, AppError> {
-        assert_eq!(r.ids, [self.profile]);
+        assert!((1..=500).contains(&r.ids.len()));
         Ok(ProfileGetResult {
-            profiles: vec![ProfileCard {
-                id: self.profile,
-                title: "Cha Hạnh".into(),
-                summary: None,
-                types: vec![],
-                names: vec![],
-                lifecycle: if self.archived {
-                    Lifecycle::Archived
-                } else {
-                    Lifecycle::Active
-                },
-                redirected_from: None,
-            }],
+            profiles: r
+                .ids
+                .into_iter()
+                .map(|id| ProfileCard {
+                    id: if id == self.old { self.profile } else { id },
+                    title: "Cha Hạnh".into(),
+                    summary: None,
+                    types: vec![],
+                    names: vec![],
+                    lifecycle: if self.archived && id == self.profile {
+                        Lifecycle::Archived
+                    } else {
+                        Lifecycle::Active
+                    },
+                    redirected_from: (id == self.old).then_some(id),
+                })
+                .collect(),
             missing: vec![],
         })
     }
@@ -117,9 +122,11 @@ impl TimelineProvider<Transaction<'_>> for Fixture {
             }
         }
         for _ in 0..self.extra {
+            let n = units.len() as u64 + 1;
             units.push(NarrativeUnit {
-                index: (units.len() as u64 + 1).try_into().unwrap(),
-                chapter_id: Some(ChapterId::from_bytes(*Uuid::new_v4().as_bytes())),
+                index: n.try_into().unwrap(),
+                // ID suy từ vị trí để mọi lượt đọc thấy cùng một dãy.
+                chapter_id: Some(ChapterId(Uuid::from_u128(n.into()))),
                 scene_id: None,
                 kind: NarrativeUnitKind::Chapter,
             });
