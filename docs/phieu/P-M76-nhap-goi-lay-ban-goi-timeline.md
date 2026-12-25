@@ -1,0 +1,120 @@
+# P-M76 · Nhập gói: «Lấy bản gói» và «Giữ» chạy được với Timeline
+
+- **Tạo lúc** 2026-12-25 09:55 (UTC+07:00)
+- **Ảnh hưởng đến** `m04_tl/exchange`; xem trước gói ([P-A64](P-A64-xem-truoc-goi-du-du-lieu.md)) và phiếu nối nhập gói (dự kiến).
+- **Bản sửa của** Không có. Lỗi có sẵn, TL thấy khi thử [P-A67](P-A67-nhap-goi-cau-hinh-theo-lua-chon.md), tái hiện 25/12 trên `204c877` bằng ca tạm. Chủ dự án đồng ý mở phiếu 25/12 09:50.
+
+- **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-A62](P-A62-so-truoc-nhap-biet-doc-giu-ban-may.md) (#766 đang sửa cùng `load.rs`, `matching.rs`, `mod.rs` của codec này); [P-M35](P-M35-codec-goi-timeline.md), [P-M49](P-M49-luu-tru-arc.md) đã gộp; **Mở khóa** phiếu nối nhập gói (dự kiến)
+
+## Mục lục đọc
+
+**12 mục · khoảng 3.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M76`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/modules/m04_tl/exchange/mod.rs` | dòng 52–128 | 52–128 | 257 |
+| 2 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 18–46 | 18–46 | 90 |
+| 3 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 212–455 | 212–455 | 631 |
+| 4 | `crates/lilikan-core/src/modules/m04_tl/exchange/matching.rs` | dòng 1–60 | 1–60 | 229 |
+| 5 | `crates/lilikan-core/src/modules/m04_tl/exchange/verify.rs` | dòng 1–143 | 1–143 | 464 |
+| 6 | `crates/lilikan-core/src/modules/m04_tl/exchange/wire.rs` | dòng 56–125 | 56–125 | 155 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 50–291 | 50–291 | 705 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/children.rs` | dòng 85–146 | 85–146 | 186 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 168–220 | 168–220 | 247 |
+| 10 | `crates/lilikan-core/src/modules/m09_pub/codec/load.rs` | dòng 95–185 | 95–185 | 264 |
+| 11 | `crates/lilikan-core/src/modules/m04_tl/timeline.rs` | dòng 80–130 | 80–130 | 168 |
+| 12 | `crates/lilikan-core/src/modules/m04_tl/tests/exchange/round_one.rs` | dòng 1–90 | 1–90 | 244 |
+
+
+TL tính lại Mục lục khi P-A62 gộp.
+
+## Mục tiêu
+
+Hai máy cùng có «Mùa gió chướng». Ở máy, tác giả đổi tên cảnh «Đêm trước khi đi» và tên Arc «Lá thư gấp tư». Nhập gói từ máy kia, chọn **Lấy bản gói** cho cảnh, Arc và Truyện: cả ba theo gói, nhập chạy hết. Chọn **Giữ** thì máy không đổi, cũng chạy hết.
+
+## Nguyên nhân
+
+Đã tái hiện trên kho thật của bộ thử:
+
+| Tình huống | Hiện nay |
+|---|---|
+| Gói giống hệt máy, chọn Lấy cho Truyện | `db.integrity`: `UNIQUE constraint failed: tl_timelines…` |
+| Chỉ khác tên Timeline, chọn Lấy cho Truyện | như trên |
+| Khác tên cảnh, hoặc khác Arc, chọn Lấy cho cảnh hay Arc | `conflict.state`: «Codec cannot replace existing records» |
+| Hai máy tự tạo Timeline riêng cho cùng Truyện, gói có cảnh mới, chọn **Giữ** cho Truyện | `io.unreadable`: «Invalid reference from tl_scenes to tl_timelines» |
+| Gói có cảnh mới đứng ở làn mới, chọn **Giữ** cho Truyện | `io.unreadable`: «Invalid reference from tl_scenes to tl_lanes» |
+
+- Chọn Lấy cho Truyện thì N1 gửi lại cả nhóm bản ghi con (Timeline, loại cảnh, làn, thành viên Arc, nhắc tới theo Chương) và báo qua `takes_incoming`. Codec không xem dấu này, cứ `INSERT`.
+- Cảnh và Arc có lựa chọn riêng, đi qua `load_import_with_replacements`; codec chưa cài.
+- Chọn Giữ thì N1 không gửi Timeline và làn của gói xuống codec, còn cảnh mới vẫn được gửi và trỏ tới chúng.
+
+## Bất biến
+
+1. **Lấy cho Truyện:** Timeline, loại cảnh, làn có trong gói nhận nội dung của gói. Thành viên của mỗi Arc **có trong gói** và nhắc tới của mỗi Chương **có trong gói** đúng bằng gói, trừ hàng trỏ tới cảnh hay Chương chỉ có ở máy: hàng đó ở lại.
+2. **Lấy không xóa thứ chỉ có ở máy:** cảnh, Arc, làn, loại cảnh, Timeline độc lập.
+3. **Lấy cho cảnh:** hàng cảnh và toàn bộ Phần, Có mặt, việc mất neo của nó đúng bằng gói, qua cùng phép hòa giải neo như khi thêm mới. **Lấy cho Arc:** tên, màu, hai mốc; thành viên theo lựa chọn của Truyện.
+4. **Giữ thì hàng ở máy không đổi**, cảnh và Arc mới trong gói vẫn vào.
+5. **Mỗi Truyện một Timeline.** Máy đã có Timeline của Truyện mà gói mang ID khác thì mọi cảnh từ gói về Timeline ở máy, ID ở máy giữ nguyên. Lấy thì chỉ lấy tên.
+6. **Chỗ đứng không có ở máy thì để trống.** Cảnh nhận từ gói trỏ tới làn hay loại cảnh mà máy không có (vì Truyện chọn Giữ) thì vào không có làn, không có loại. Truyện chưa có Timeline ở máy thì cảnh vào cũng tạo Timeline như gói.
+7. **Nhập lại đúng gói đó thì không hỏi nữa** ở những chỗ vừa hòa giải theo Bất biến 5, 6.
+8. **Trạng thái Lưu trữ ở máy không đổi** vì chọn Lấy (cùng luật với [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md)).
+9. **Gói sai vẫn bị từ chối.** Gói tự nó thiếu làn hay Timeline mà cảnh trỏ tới vẫn là `io.unreadable` như nay.
+10. **Dừng giữa chừng rồi chạy tiếp** cho cùng kết quả; mọi thay thế ở trong giao dịch của lô.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu, Lấy cả ba; Giữ cả ba; mở lại kho | như Mục tiêu; `unresolved_items` trống |
+| 2 | Gói giống hệt máy, Lấy cho Truyện | chạy hết, dữ liệu Timeline không đổi |
+| 3 | Lấy cho cảnh, Giữ cho Truyện; và ngược lại | mỗi mục theo lựa chọn của nó |
+| 4 | Cảnh ở máy có hai Phần, gói có một Phần khác ID và một Có mặt; Lấy | đúng một Phần, một Có mặt của gói; không còn hàng con cũ |
+| 5 | Lấy cho cảnh nhưng Giữ cho Chương chứa neo | Phần theo gói, neo hòa giải theo Doc ở máy, việc mất neo như khi thêm mới |
+| 6 | Cảnh, Arc, làn chỉ có ở máy; một Arc của gói có thêm thành viên là cảnh chỉ có ở máy; Lấy cho Truyện | tất cả ở lại, kể cả thành viên đó |
+| 7 | Máy đã bỏ một thành viên, gói còn; máy thêm một thành viên là cảnh có trong gói; Lấy | thành viên đúng bằng gói |
+| 8 | Hai máy tự tạo Timeline riêng, gói có cảnh mới: Giữ; Lấy | một Timeline với ID ở máy, cảnh mới nằm trong đó; tên theo bên được chọn |
+| 9 | Máy chưa có Timeline cho Truyện, gói có: không chọn, Giữ, Lấy | cả ba vào đủ cảnh |
+| 10 | Cảnh mới ở làn mới, loại cảnh tự đặt mới; Giữ cho Truyện | cảnh vào, không làn, không loại; Lấy thì đủ cả hai |
+| 11 | Nhập lại cùng gói sau ca 8 (Giữ), sau ca 10 (Giữ) | không mục nào cần chọn |
+| 12 | Arc ở Lưu trữ ở máy, đang dùng trong gói, khác tên; Lấy | tên theo gói, vẫn ở Lưu trữ |
+| 13 | Cảnh đã xóa vĩnh viễn ở máy, còn trong gói và là thành viên Arc; Lấy cho Truyện | cảnh không sống lại, thành viên đó bỏ qua, nhập chạy hết |
+| 14 | Không chọn gì ở ca 1 | như nay |
+| 15 | Sửa tay gói: cảnh trỏ làn không có trong gói | `io.unreadable`, kho không đổi |
+| 16 | Ngắt sau một lô có thay thế, chạy tiếp | như chạy một mạch |
+| 17 | Sao chép Truyện, Sao chép riêng một cảnh | như trước phiếu |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m04_tl/exchange/` và bộ thử `m04_tl/tests/exchange*`. Không sửa `n1_vault/`: nếu thấy phải sửa thì dừng, nêu ở kế hoạch. Không migration, không đổi định dạng gói, không lệnh Tauri.
+
+## Hợp đồng
+
+- Cài `load_import_with_replacements` cho cảnh và Arc; `load_import` xét `takes_incoming(<phạm vi>)` cho nhóm con. Theo khuôn M9 (`m09_pub/codec/load.rs`).
+- Hàng cảnh, Arc, Timeline, làn sửa **tại chỗ**, không xóa rồi chèn, vì bảng khác trỏ tới. Hàng con của cảnh thì thay cả nhóm.
+- Đổi ID Timeline của Truyện (Bất biến 5) làm ở **một** hàm, dùng chung cho nạp, so (`matching.rs`) và hậu kiểm (`verify.rs`).
+- Việc Cần xử lý mở cho neo của Phần đã bị thay thì đóng qua hàm của N2, không xóa hàng.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05, MHT-06; gói Truyện và gói Toàn Thư viện; Truyện 3.000 cảnh.
+- **Ngoài miền:** thêm làn, loại cảnh của gói khi Truyện chọn Giữ; trộn từng trường của một cảnh; «Lấy bản gói» cho hồ sơ Wiki, ý tưởng (codec chưa hỗ trợ, trả `conflict.state`).
+
+## Tiến độ
+
+- [ ] Kế hoạch: bất biến → ca đỏ
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Lấy cho Truyện, cảnh, Arc; hòa giải Timeline và làn
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mười bảy ca của Bảng ca đạt; ca 1–4, 6–8, 10, 12 đỏ trước khi sửa.
+- [ ] Bộ thử gói của M4 (P-M35, P-M49, P-A62) đạt, không sửa kỳ vọng.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Màn nhập gói; tên và đếm mục ([P-A64](P-A64-xem-truoc-goi-du-du-lieu.md)); cấu hình của Truyện ([P-A67](P-A67-nhap-goi-cau-hinh-theo-lua-chon.md)).
+
+## Bàn giao

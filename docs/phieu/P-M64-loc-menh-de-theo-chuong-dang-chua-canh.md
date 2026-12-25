@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `list_propositions`, `get_proposition` của `m06_prop` ([P-M40](P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md), [P-M41](P-M41-menh-de-luot.md)); lệnh Tauri Mệnh đề (8C-7).
 - **Bản sửa của** Không có. Tách từ câu hỏi của người duyệt ở PR #605 vòng 3; chủ dự án đồng ý 24/12 20:45: P-M41 giữ cách lọc theo Chương đã lưu, phần này làm riêng. Sửa 24/12 (TL) theo mô phỏng #787, chủ dự án đồng ý 24/12 22:13: đường ghi giữ Chương đã lưu, chỉ gọi cổng Timeline khi có cảnh, ca 11 và 12.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #787 đã duyệt 24/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #787 đã duyệt 24/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** [P-M41](P-M41-menh-de-luot.md) (thứ tự kể dùng chung và `start_of`; đã gộp 24/12 #605); **Mở khóa** —
 
 ## Mục lục đọc
@@ -85,7 +85,7 @@ Mệnh đề chỉ lưu cảnh, không lưu Chương (như mệnh đề 2A của
 
 - [x] Mười hai ca của Bảng ca đạt. Ca 2, 3, 4, 9, 10 đỏ trước khi sửa (ca 9, 10 đỏ vì hàm chưa nhận cổng); các ca còn lại là hồi quy.
 - [x] Các ca của P-M40, P-M41 vẫn đạt; chỉ đổi cách gọi hai hàm, không đổi kỳ vọng trừ ca đọc hàng chỉ có cảnh. Được sửa bản giả ở `m06_prop/tests.rs` để `narrative_units` trả `contract.provider_off` khi Timeline tắt.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #817, duyệt vòng 1 Đạt, CI xanh ở `bec6e6a`, gộp `204c877` 25/12)
 
 ## Không làm
 

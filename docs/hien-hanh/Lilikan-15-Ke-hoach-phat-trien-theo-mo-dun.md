@@ -139,7 +139,7 @@ Mỗi bước có thể chia thành nhiều phiên nhỏ. Chia theo kết quả 
 | Tab Timeline và Arc | chưa viết | lệnh Arc (TL); `TimelineChapter` thêm số Chương |
 | Cột Phiên bản | chưa viết | `ver_compare` bỏ qua việc cấp ID đoạn, trả cả vị trí đoạn không đổi |
 | Ý tưởng, Wiki, Cần xử lý, Bộ công cụ, Tiến độ, Hành trình viết | chưa viết | xem Bàn giao của phiếu màn; Tiến độ chờ P-B55 |
-| Nhập gói | chưa viết | P-A62, P-A64, P-A67, P-A68 |
+| Nhập gói | chưa viết | P-A62, P-A64, P-A67, P-A68, P-M76 |
 
 **Mốc giao sản phẩm** — Chưa chia. Bước 0–6 dựng phần nền; bước 7–9 dựng mô-đun theo đồ thị phụ thuộc ở 09; mỗi mô-đun nghiệm thu ở ba bộ thử: chạy một mình, phụ thuộc tắt, kết hợp. Bản nào gồm mô-đun nào sẽ chia sau.
 
