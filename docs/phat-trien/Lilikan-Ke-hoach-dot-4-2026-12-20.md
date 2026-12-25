@@ -12,7 +12,7 @@
 |---|---|---|
 | [P-M40](../phieu/P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md) | 8C-1 · M6: tạo mệnh đề, đáp án có phiên bản, người tham gia, danh sách, Lưu trữ (MD-01, MD-03) | đã gộp 21/12 #530 |
 | [P-M41](../phieu/P-M41-menh-de-luot.md) | 8C-2 · M6: lượt, loại lượt, người trong lượt, ngụ ý; migration `m06_prop/0002` (Q1) | đã gộp 24/12 #605 |
-| [P-M64](../phieu/P-M64-loc-menh-de-theo-chuong-dang-chua-canh.md) | 8C-9 · M6: lọc và hiện mệnh đề theo Chương đang chứa cảnh bắt đầu (thêm 24/12, tách từ #605) | sẵn sàng (24/12) |
+| [P-M64](../phieu/P-M64-loc-menh-de-theo-chuong-dang-chua-canh.md) | 8C-9 · M6: lọc và hiện mệnh đề theo Chương đang chứa cảnh bắt đầu (thêm 24/12, tách từ #605) | xong (25/12, #817) |
 | [P-M42](../phieu/P-M42-quan-he-truc-tiep.md) | 8A-1 · M3: quan hệ trực tiếp, nửa cạnh (mỗi thái độ một loại), khoảng tồn tại, tối đa theo `max_side`, gieo loại mẫu; migration `m03_rel/0003` thêm `max_side`, đổi `calendar` thành `world` (Q2) | đã gộp 22/12 #535 |
 | [P-M43](../phieu/P-M43-ddl-du-kien-theo-moc-bo-sung.md) | 9-1 · M7: migration `m07_moc/0002` (cột biên thiếu, CHECK chế độ ↔ cột, `line_id`) (Q3, Q4) | đã gộp 21/12 #498 |
 | [P-M46](../phieu/P-M46-lich-hu-cau-co-ban.md) | 8B-1 · M5: lịch từ bốn mẫu A16, chỉnh con số Cơ bản, quy đổi vị trí ↔ phút thế giới bằng số nguyên chính xác, dòng `main`; migration `m05_cal/0002`; phiếu đầu nhóm N5 phần Lịch | đang duyệt, đã qua 3/4 vòng (#730) |
@@ -90,8 +90,8 @@ Các phiếu còn lại chưa viết vì cần phiếu trước gộp hoặc TL 
 | Nhãn | Nội dung | Cỡ | Chặn |
 |---|---|---|---|
 | 8B-1 | Lịch hư cấu cơ bản (TL-10): lấy lịch quen rồi chỉnh con số (A16 chế độ Cơ bản), mốc lưu trên thời gian thế giới `start_world_min`, `end_world_min` là **nguồn** của mốc tuyệt đối; `['at', …]` chỉ giữ cách tác giả đã nhập để hiện lại; sửa hay đổi lịch không tính lại phút thế giới (09 M5 §3). Tạo dòng `line_kind = 'main'` khi Truyện bắt đầu dùng Lịch, thêm `UNIQUE (context_id) WHERE line_kind = 'main'`; `line_id` trống ở M7 và `cal_scene_times` nghĩa là dòng chính. | M | — (viết được sau khi TL đọc đủ A16 và đặc tả 30/11 §2–3) |
-| 8B-2 | Gắn đầu, cuối cho cảnh; cuối trống lấy đầu cảnh kế theo thứ tự kể; cảnh thiếu giờ vào Cần xử lý (`scene_missing_time`) Cuối suy ra **không ghi** vào `end_world_min` mà tính lúc đọc theo `narrative_units` (P-M22); `end_world_min` chỉ có giá trị khi tác giả gắn cuối. Ca: cảnh 3.1 để trống cuối, dời cảnh 3.2 ra sau 3.3: cuối của 3.1 lấy đầu 3.3. | M | 8B-1, P-M22 |
-| 8B-3 | Sự kiện, mốc bắt đầu, lịch sử trước truyện, thứ tự tương đối trước/sau/đồng thời; một sự kiện kể qua nhiều cảnh | M | 8B-1 |
+| 8B-2 | Gắn đầu, cuối cho cảnh; cuối trống lấy đầu cảnh kế theo thứ tự kể; cảnh thiếu giờ vào Cần xử lý (`scene_missing_time`) Cuối suy ra **không ghi** vào `end_world_min` mà tính lúc đọc theo `narrative_units` (P-M22); `end_world_min` chỉ có giá trị khi tác giả gắn cuối. Ca: cảnh 3.1 để trống cuối, dời cảnh 3.2 ra sau 3.3: cuối của 3.1 lấy đầu 3.3. Cảnh kế chưa gắn hoặc sớm hơn (hồi tưởng) thì cuối để trống. Ngưỡng nhảy thời gian đọc từ mốc gốc của Truyện; chưa có thì không áp ngưỡng. | M | 8B-1, P-M22 |
+| 8B-3 | Sự kiện, mốc bắt đầu, lịch sử trước truyện, thứ tự tương đối trước/sau/đồng thời; một sự kiện kể qua nhiều cảnh. Mốc gốc của Truyện (`cal_story_origins`) kèm ngưỡng nhảy thời gian mà 8B-2 đọc: ca hai cảnh cách xa hơn ngưỡng thì cuối của cảnh trước để trống | M | 8B-1 |
 | 8B-4 | Bỏ lịch đang dùng (TG-01): kiểm ảnh hưởng, ẩn liên kết giữ giá trị gốc, `calendar_link_hidden`, khôi phục | S | 8B-2 |
 | 8B-5 | Hợp đồng đọc `lich.v1` chạy trên dữ liệu thật thay bản giả (khuôn P-M19, P-M22) | S | 8B-2, 8B-3 |
 | 8B-6 | Codec gói `m05_cal` | M | 8B-3, P-A46 |

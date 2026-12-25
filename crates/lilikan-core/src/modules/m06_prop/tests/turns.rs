@@ -3,7 +3,10 @@ use super::super::*;
 use super::{TempDir, feature};
 use crate::foundation::n1_vault::storage::open_with_workspace_migrations_through;
 use crate::foundation::n2_library::*;
-use std::{cell::RefCell, collections::HashMap};
+use std::{
+    cell::{Cell, RefCell},
+    collections::HashMap,
+};
 use timeline::*;
 use wiki::*;
 
@@ -22,6 +25,9 @@ struct Story {
     placed: RefCell<Vec<(Uuid, Option<ChapterId>)>>,
     cut: RefCell<Vec<Uuid>>,
     timeline_off: RefCell<bool>,
+    /// Mã lỗi thật mà `narrative_units` trả, khác với Timeline tắt.
+    units_error: Cell<Option<&'static str>>,
+    units_calls: Cell<usize>,
     titles: RefCell<HashMap<Uuid, String>>,
     merged: RefCell<HashMap<Uuid, Uuid>>,
 }
@@ -112,7 +118,11 @@ impl TimelineProvider<Transaction<'_>> for Story {
         _: &Transaction,
         r: NarrativeUnitsRequest,
     ) -> Result<Vec<NarrativeUnit>, AppError> {
+        self.units_calls.set(self.units_calls.get() + 1);
         self.require_timeline()?;
+        if let Some(code) = self.units_error.get() {
+            return Err(AppError::new(code));
+        }
         assert_eq!(r.context_id, self.context);
         assert!(r.from_chapter_id.is_none() && r.to_chapter_id.is_none());
         let cut = self.cut.borrow();
@@ -234,6 +244,8 @@ impl Story {
             ]),
             cut: RefCell::default(),
             timeline_off: RefCell::new(false),
+            units_error: Cell::default(),
+            units_calls: Cell::default(),
             titles: RefCell::default(),
             merged: RefCell::default(),
             vault,
@@ -280,8 +292,18 @@ impl Story {
     fn pot(&self) -> Uuid {
         self.proposition("Ai làm vỡ chậu cây?", Some(self.s20_1), &["Dũng", "Mèo"])
     }
+    fn get(&self, proposition: Uuid) -> Result<Proposition, AppError> {
+        self.vault.write(DbFile::Workspace, |tx| {
+            get_proposition(tx, self, self.context, proposition)
+        })
+    }
+    fn list(&self, filter: Filter) -> Result<Vec<Proposition>, AppError> {
+        self.vault.write(DbFile::Workspace, |tx| {
+            list_propositions(tx, self, self.context, filter)
+        })
+    }
     fn answer(&self, proposition: Uuid, text: &str) -> Uuid {
-        get_proposition(&self.vault, self.context, proposition)
+        self.get(proposition)
             .unwrap()
             .answers
             .iter()
@@ -979,6 +1001,8 @@ fn migration_keeps_existing_turns() {
         placed,
         cut: RefCell::default(),
         timeline_off: RefCell::new(false),
+        units_error: Cell::default(),
+        units_calls: Cell::default(),
         titles: RefCell::default(),
         merged: RefCell::default(),
     };
@@ -1076,7 +1100,7 @@ fn profile_answer_keeps_its_link_and_text() {
     let id = add(op, dung).unwrap();
     f.titles.borrow_mut().insert(dung, "Lê Dũng".into());
     let read = || {
-        let p = get_proposition(&f.vault, f.context, pot).unwrap();
+        let p = f.get(pot).unwrap();
         let a = p.answers.into_iter().find(|a| a.id == id).unwrap();
         (a.text, a.version, a.profile)
     };
@@ -1670,6 +1694,8 @@ fn sample() -> (Story, ChapterId, Uuid, Uuid) {
         placed: RefCell::new(vec![(scene, Some(chapter))]),
         cut: RefCell::default(),
         timeline_off: RefCell::new(false),
+        units_error: Cell::default(),
+        units_calls: Cell::default(),
         titles: RefCell::new(HashMap::from([(id(0x21), "Hạnh".into())])),
         merged: RefCell::default(),
     };
@@ -1721,12 +1747,11 @@ fn sample_proposition_without_a_start_chapter_works() {
 #[test]
 fn proposition_without_a_start_chapter_reads() {
     let (f, chapter, scene, question) = sample();
-    let list = |filter| list_propositions(&f.vault, f.context, filter);
-    let p = get_proposition(&f.vault, f.context, question).unwrap();
-    // Cùng cách đọc với lượt: Chương không lưu thì để trống, không báo lỗi.
-    assert_eq!((p.chapter, p.scene), (None, Some(scene)));
+    let p = f.get(question).unwrap();
+    // P-M64: Chương không lưu thì lấy Chương đang chứa cảnh.
+    assert_eq!((p.chapter, p.scene), (Some(chapter), Some(scene)));
     assert_eq!(p.answers[0].text, "Ông Sáu");
-    assert_eq!(list(Filter::default()).unwrap(), [p]);
+    assert_eq!(f.list(Filter::default()).unwrap(), [p]);
 
     // Các ca dùng đọc lại mệnh đề trước khi ghi cũng không vướng Chương trống.
     let op = OpId::new();
@@ -1743,11 +1768,13 @@ fn proposition_without_a_start_chapter_reads() {
             now: 5,
         };
         set_archived(&f.vault, f.context, &op, archived).unwrap();
-        assert_eq!(list(Filter::default()).unwrap().len(), shown);
+        assert_eq!(f.list(Filter::default()).unwrap().len(), shown);
     }
     let by_chapter = Filter {
         chapter: Some(chapter),
         ..Filter::default()
     };
-    assert!(list(by_chapter).unwrap().is_empty());
+    assert_eq!(f.list(by_chapter).unwrap().len(), 1);
 }
+
+mod start_chapter;

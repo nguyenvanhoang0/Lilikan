@@ -46,7 +46,8 @@ pub struct Answer {
 pub struct Proposition {
     pub id: Uuid,
     pub question: String,
-    /// Chương bắt đầu đã lưu. Trống khi mệnh đề chỉ lưu cảnh bắt đầu.
+    /// Chương hiện hành của điểm bắt đầu: Chương đang chứa cảnh bắt đầu, không có thì là
+    /// Chương đã lưu. Trống khi mệnh đề chỉ lưu cảnh và cảnh không ở Chương nào.
     pub chapter: Option<ChapterId>,
     pub scene: Option<Uuid>,
     pub closed: bool,
@@ -59,6 +60,7 @@ pub struct Proposition {
 pub struct Filter {
     pub closed: Option<bool>,
     pub subject: Option<Uuid>,
+    /// So với Chương hiện hành, cùng giá trị với `Proposition::chapter`.
     pub chapter: Option<ChapterId>,
 }
 mod validation;
