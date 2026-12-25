@@ -122,7 +122,12 @@ Tinh chỉnh từng tính năng trong một mô-đun («Tinh chỉnh…» chỉ 
 | Hộp xem trước | 520 px, đường dẫn trên tiêu đề | 560 px, đường dẫn dưới tiêu đề | `Dialog` dùng chung |
 | Kho chỉ đọc | câu riêng | câu của `ViewStateNotice` | Hợp đồng |
 
-**Câu hỏi cho TL:** không có.
+**Quyết định TL (chủ dự án đồng ý 25/12 08:47):** câu của người duyệt vòng 2, màn mẫu và lõi (P-C02) tính Quyển khác nhau ở hai ca. **Theo lõi**, không mở phiếu sửa lõi:
+
+1. Truyện bật Quan hệ nên Wiki bật kéo theo; Quyển tắt Quan hệ thì Wiki ở Quyển cũng **tắt**.
+2. Truyện bật Quan hệ rồi tắt Wiki; Quyển bật Wiki thì Quan hệ ở Quyển **bật**, mức Cơ bản.
+
+Phiếu nối lệnh lấy kết quả từ lõi, bỏ phép tính trong `toolset.ts` và đổi các ca thử theo hai ca trên. Dòng «Truyện tắt Wiki, Quyển bật riêng Wiki» ở «Đã chọn» và phần tương ứng ở Vòng 1 hết hiệu lực. Màn mẫu giữ nguyên tới lúc đó.
 
 - **Bước kế:** duyệt vòng 2; Người kiểm xem hình trên Windows.
 - **Tiêu hao:** 2 phiên; không đọc được % hạn mức.
