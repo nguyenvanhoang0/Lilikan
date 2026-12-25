@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo; [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md) (bảng Phiên bản)
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): tạo phiên bản chuyển chỗ viết sang bản mới, như lõi. Sửa 23/12 (TL) theo mô phỏng #661, chủ dự án đồng ý 14:01: bộ thử của P-B64 được sửa id, bề rộng cột, đặt bản chính dời chỗ viết, đơn vị «chỗ» khi so sánh, sửa hai dòng mục lục. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: Hoàn tác «Đặt làm bản chính» theo lõi. Sửa 24/12 (TL) theo mô phỏng #742, chủ dự án đồng ý 14:18: chiều so sánh và tham số tuyến, ghim bản chính tự động, nghĩa của Hoàn tác về tự động, bỏ phần sửa `tool-rail.spec.js`, số dòng HTML. Sửa 24/12 (TL) theo mô phỏng #780, chủ dự án đồng ý 24/12 22:13: `?case=written` cho ca Mục tiêu, gộp chỗ khác theo cặp vị trí, đoạn chỉ đổi định dạng, bản mới trên đầu.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #780 đã duyệt 24/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #780 đã duyệt 24/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
@@ -85,7 +85,7 @@ Tác giả đã tự chọn v1 làm bản chính. Trước khi viết lại cả
 - [x] Ca đo hình học: cột đứng vừa ở 240 px không cắt nút, đo ở `#/p/tool-rail` với cột kéo về mức nhỏ nhất; hai khung so sánh rộng bằng nhau, cuộn cùng đoạn; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
 - [x] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
-- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #816, duyệt vòng 2 Đạt, CI xanh ở `a78cbc9`, gộp `b7d1ed5` 25/12)
 - [ ] **Người kiểm:** xem hình trên Windows.
 
 ## Không làm
