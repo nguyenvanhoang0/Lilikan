@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `n1_vault/import`; [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) (xem trước), phiếu nối nhập gói (dự kiến).
 - **Bản sửa của** Không có. Mô phỏng #808 của P-A64 chạy thử trên mã 25/12: hai kho cùng Truyện khác một tính năng, nhập với Giữ hay Lấy đều vẫn `conflict.state`. Chủ dự án đồng ý mở phiếu 25/12 08:26.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md)
 
 ## Mục lục đọc
