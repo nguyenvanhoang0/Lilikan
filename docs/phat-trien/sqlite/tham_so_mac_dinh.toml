@@ -84,3 +84,15 @@ anh_byte_toi_da = { gia_tri = 20, don_vi = "MiB", trang_thai = "thu", nguon = "T
 anh_canh_toi_da = { gia_tri = 12000, don_vi = "px", trang_thai = "thu", nguon = "TL 22/12 (P-A50)", mo_ta = "Cạnh dài tối đa của ảnh khi nhập; kiểm từ phần đầu tệp, trước khi giải mã điểm ảnh" }
 anh_moi_luot = { gia_tri = 24, don_vi = "ảnh", trang_thai = "thu", nguon = "chủ dự án 23/12 (P-A50, PR #555)", mo_ta = "Số ảnh lib_image_list trả mỗi lượt khi vắng limit; màn đổi ảnh tải thêm khi cuộn" }
 ban_thao_moi_lan = { gia_tri = 10, don_vi = "dòng", trang_thai = "thu", nguon = "TL 22/12 (P-B59, mô phỏng #591)", mo_ta = "Số bản thảo mỗi lượt tải ở danh sách Bản thảo của Thư viện, Truyện, Quyển; bấm Hiện thêm thì tải thêm bấy nhiêu" }
+
+[kiem_tra]
+# Ngưỡng của khung Kiểm tra trong lúc viết (P-B98; chủ dự án chốt theo thiết kế 24/12). Đúng bằng ngưỡng câu, đoạn thì chưa báo.
+vi_lap_so_lan = { gia_tri = 3, don_vi = "lần", trang_thai = "chot", nguon = "A1.2 #115, chủ dự án 24/12", mo_ta = "Số lần lặp một từ thì báo, tiếng Việt" }
+vi_lap_khoang = { gia_tri = 100, don_vi = "tiếng", trang_thai = "chot", nguon = "A1.2 #115, chủ dự án 24/12", mo_ta = "Khoảng tính lặp, tiếng Việt" }
+vi_cau_qua = { gia_tri = 40, don_vi = "tiếng", trang_thai = "chot", nguon = "A1.2 #115, chủ dự án 24/12", mo_ta = "Câu dài hơn số này thì báo, tiếng Việt" }
+vi_doan_qua = { gia_tri = 200, don_vi = "tiếng", trang_thai = "chot", nguon = "A1.2 #115, chủ dự án 24/12", mo_ta = "Đoạn dài hơn số này thì báo, tiếng Việt" }
+en_lap_so_lan = { gia_tri = 3, don_vi = "lần", trang_thai = "chot", nguon = "A1.2 #115, chủ dự án 24/12", mo_ta = "Số lần lặp một từ thì báo, tiếng Anh" }
+en_lap_khoang = { gia_tri = 80, don_vi = "từ", trang_thai = "chot", nguon = "A1.2 #115, chủ dự án 24/12", mo_ta = "Khoảng tính lặp, tiếng Anh" }
+en_cau_qua = { gia_tri = 30, don_vi = "từ", trang_thai = "chot", nguon = "A1.2 #115, chủ dự án 24/12", mo_ta = "Câu dài hơn số này thì báo, tiếng Anh" }
+en_doan_qua = { gia_tri = 150, don_vi = "từ", trang_thai = "chot", nguon = "A1.2 #115, chủ dự án 24/12", mo_ta = "Đoạn dài hơn số này thì báo, tiếng Anh" }
+cau_lien_mo_dau = { gia_tri = 3, don_vi = "câu", trang_thai = "thu", nguon = "TL 24/12 (P-B98)", mo_ta = "Bấy nhiêu câu liền trong một đoạn cùng tiếng mở đầu thì báo" }

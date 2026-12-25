@@ -77,6 +77,6 @@ Trong app thật, tác giả mở Thư viện › Ý tưởng, bấm «Ghi ý»,
 
 ## Không làm
 
-Nơi dùng, đổi tên và bỏ thẻ (chờ TL thêm lệnh); Ghi ý nhanh trong Soạn thảo, Duyệt nhanh ([P-B69](P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md)).
+Nơi dùng, đổi tên và bỏ thẻ (tên lệnh đã có, phiếu nối sau); Ghi ý nhanh trong Soạn thảo, Duyệt nhanh ([P-B69](P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md)).
 
 ## Bàn giao
