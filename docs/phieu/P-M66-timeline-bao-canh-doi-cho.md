@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** lượt mệnh đề ([P-M70](P-M70-luot-menh-de-mat-canh.md)), dữ kiện theo mốc ([P-M69](P-M69-doi-moc-anh-huong-du-kien.md)); phiếu nối lệnh Timeline.
 - **Bản sửa của** Không có. TL thấy thiếu khi rà [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md) 24/12: Chương đã có điểm báo ([P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md)), cảnh thì chưa; chủ dự án đồng ý 24/12 21:31. Sửa 25/12 (TL) theo mô phỏng #791, chủ dự án đồng ý 08:26: giờ của lượt dời cảnh, kiểu trả về của `relocated()`, cách lấy cảnh mới sau khi tách phần.
 
-- **Làn** D · **Bước** Đợt 4 (4-S) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N10) · **Mô phỏng** #791 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (4-S) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N10) · **Mô phỏng** #791 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp #684, [P-B43](P-B43-lenh-tauri-timeline.md) đã gộp #765); **Mở khóa** [P-M69](P-M69-doi-moc-anh-huong-du-kien.md), [P-M70](P-M70-luot-menh-de-mat-canh.md)
 
 ## Mục lục đọc
