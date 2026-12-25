@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `n1_vault/import`; nhập gói và Sao chép Truyện của mọi mô-đun có dòng `objects`; phiếu nối nhập gói (dự kiến).
 - **Bản sửa của** Không có. Câu hỏi 1 ở Bàn giao của [P-M49](P-M49-luu-tru-arc.md) (#818). TL tái hiện 25/12 trên `a3909f7` bằng ca tạm: Arc, cảnh, hồ sơ Wiki đều hỏng. Chủ dự án đồng ý mở phiếu 25/12 08:47. Sửa 25/12 (TL) theo mô phỏng #840, chủ dự án đồng ý 15:37: ca 9 và phần hồ sơ Wiki khi Sao chép tách sang [P-A71](P-A71-nhap-lai-sau-khi-huy-giua-chung.md), [P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md); siết ca 8, 10.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #840 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #840 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-A54](P-A54-chup-du-so-va-nhom-luu-tru-cua-codec.md), [P-A58](P-A58-sao-chep-truyen-mang-du-ban-ghi-con.md), [P-M49](P-M49-luu-tru-arc.md) đã gộp); **Mở khóa** phiếu nối nhập gói (dự kiến)
 
 ## Mục lục đọc
