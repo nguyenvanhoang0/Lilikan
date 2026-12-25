@@ -482,3 +482,46 @@ fn supported_size_across_profiles() {
 fn supported_size_in_one_profile() {
     supported_size(1)
 }
+
+// Nghiệm thu P-M63: 13. Đối chứng trước khi gỡ, vì `changed` và `throughout` trống cả khi không tra gì.
+#[test]
+fn removed_facts_never_reach_the_contract() {
+    check(|tx, f| {
+        let x = f.facts(tx);
+        let river = x.record_from(A, f.c(1), 1).unwrap();
+        let market = x.record_from(B, f.c(4), 1).unwrap();
+        let ask = |mode| f.query(tx, None, f.c(1), f.c(4), mode);
+        let history = || {
+            f.reader()
+                .fact_history(
+                    tx,
+                    FactHistoryRequest {
+                        context_id: f.context,
+                        profile_id: f.profile,
+                        attribute_code: None,
+                    },
+                )
+                .unwrap()
+                .into_iter()
+                .map(|item| item.fact_id)
+                .collect::<Vec<_>>()
+        };
+        let stay = hit(f.profile, A, 1, 4, &[river]);
+        let arrival = hit(f.profile, B, 5, 5, &[market]);
+        assert_eq!(ask(Sometime), result(&[stay.clone(), arrival.clone()], &[]));
+        assert_eq!(ask(Changed), result(&[arrival], &[]));
+        assert_eq!(ask(Throughout), result(&[], &[]));
+        assert_eq!(history(), [river, market]);
+
+        x.remove_fact(market, 2).unwrap();
+        assert_eq!(ask(Sometime), result(&[stay], &[]));
+        assert_eq!(ask(Changed), result(&[], &[]));
+        assert_eq!(ask(Throughout), result(&[], &[]));
+        assert_eq!(history(), [river]);
+        let at = f
+            .reader()
+            .state_at(tx, f.state_request(Some(f.chapters[3]), None))
+            .unwrap();
+        assert!(at.fact_ids.is_empty());
+    })
+}

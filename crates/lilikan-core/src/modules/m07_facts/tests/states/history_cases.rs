@@ -2,7 +2,7 @@
 use super::*;
 
 fn read(tx: &Transaction, f: &Fixture) -> Vec<HistoryItem> {
-    history(tx, f, f, f.context, f.profile, None).unwrap()
+    history(tx, f, f, f.context, f.profile, None, false).unwrap()
 }
 // Ép thứ tự ID ngược với thứ tự biên cần kiểm.
 fn replace_id(tx: &Transaction, old: Uuid, new: Uuid) -> Uuid {
@@ -69,7 +69,7 @@ fn groups_and_filters() {
         assert_eq!(ids(&all), [c, d, a, b]);
         assert!(all.iter().all(|i| !i.conflicting));
         assert_eq!(
-            history(tx, f, f, f.context, f.profile, Some("nghe")).unwrap(),
+            history(tx, f, f, f.context, f.profile, Some("nghe"), false).unwrap(),
             all[2..]
         );
     })
@@ -133,7 +133,7 @@ fn resolves_before_loading() {
         x.profile_id = f.old;
         x.seed(B, f.c(1), Ongoing);
         assert_eq!(
-            ids(&history(tx, f, f, f.context, f.old, None).unwrap()),
+            ids(&history(tx, f, f, f.context, f.old, None, false).unwrap()),
             [a]
         );
     })
@@ -162,7 +162,7 @@ fn empty_vs_missing() {
     check(|tx, f| {
         assert!(read(tx, f).is_empty());
         assert_eq!(
-            history(tx, f, f, f.context, Uuid::new_v4(), None)
+            history(tx, f, f, f.context, Uuid::new_v4(), None, false)
                 .unwrap_err()
                 .code,
             "notfound.object"
@@ -175,7 +175,7 @@ fn empty_vs_missing() {
 fn disabled() {
     check(|tx, f| {
         f.off = true;
-        let e = history(tx, f, f, f.context, f.profile, None).unwrap_err();
+        let e = history(tx, f, f, f.context, f.profile, None, false).unwrap_err();
         assert_eq!(e, AppError::new("module.off").with_detail("tl.lin"));
         f.off = false;
         tx.execute(
@@ -184,7 +184,7 @@ fn disabled() {
         )
         .unwrap();
         assert_eq!(
-            history(tx, f, f, f.context, f.profile, None).unwrap_err(),
+            history(tx, f, f, f.context, f.profile, None, false).unwrap_err(),
             AppError::new("module.off").with_detail("wiki.time")
         );
     })
@@ -229,7 +229,7 @@ fn invalid_attribute() {
     check(|tx, f| {
         for code in ["", "A"] {
             assert_eq!(
-                history(tx, f, f, f.context, f.profile, Some(code))
+                history(tx, f, f, f.context, f.profile, Some(code), false)
                     .unwrap_err()
                     .code,
                 "input.invalid"

@@ -1,6 +1,5 @@
 //! Đọc và ghi riêng dòng chính của M7 trong giao dịch của bên gọi.
 use super::*;
-use crate::common::UtcMs;
 
 fn decode(row: &rusqlite::Row<'_>, col: usize) -> rusqlite::Result<Bound> {
     match row.get::<_, String>(col)?.as_str() {
@@ -19,17 +18,20 @@ impl Facts<'_, '_> {
             self.context_id,
             Some(profile),
             Some(self.attribute_code),
+            false,
         )
     }
 }
 
 impl Fact {
     /// Bản ghi dòng chính của một hồ sơ, hoặc của mọi hồ sơ khi `profile` trống, theo ID.
+    /// Nơi duy nhất lọc bản ghi đã gỡ, để mọi phép tính của M7 cùng không thấy chúng.
     pub(super) fn load(
         tx: &Transaction,
         context_id: ContextId,
         profile: Option<Uuid>,
         attribute_code: Option<&str>,
+        include_removed: bool,
     ) -> Result<Vec<Self>, AppError> {
         // Tách hai dạng lọc để lượt đọc một hồ sơ vẫn dùng chỉ mục theo hồ sơ.
         let by_profile = if profile.is_some() {
@@ -39,9 +41,11 @@ impl Fact {
         };
         let mut q = tx.prepare(&format!(
             "SELECT fact_id, value, start_mode, start_chapter_id, start_scene_id,
-                    end_mode, end_chapter_id, end_scene_id, attribute_code, profile_id
+                    end_mode, end_chapter_id, end_scene_id, attribute_code, profile_id,
+                    removed_utc_ms
              FROM moc_fact_states
              WHERE context_id=?1 AND {by_profile} AND (?3 IS NULL OR attribute_code=?3) AND line_id IS NULL
+               AND (?4 OR removed_utc_ms IS NULL)
                AND start_mode IN ('chapter','scene','unknown')
                AND end_mode IN ('chapter','scene','unknown','ongoing')
              ORDER BY fact_id"
@@ -49,7 +53,8 @@ impl Fact {
         let mut rows = q.query(params![
             context_id.to_bytes(),
             profile.as_ref().map(Uuid::as_bytes),
-            attribute_code
+            attribute_code,
+            include_removed
         ])?;
         let mut facts = vec![];
         while let Some(r) = rows.next()? {
@@ -61,6 +66,7 @@ impl Fact {
                     .map_err(|_| AppError::new("internal.bug"))?,
                 start: decode(r, 2)?,
                 end: decode(r, 5)?,
+                removed_utc_ms: r.get(10)?,
             })
         }
         Ok(facts)
@@ -241,16 +247,37 @@ impl Facts<'_, '_> {
         )
     }
 
-    /// Xóa đúng hàng trong phạm vi, không kéo dài hàng trước. Sai đích trả notfound.object.
-    pub fn delete_fact(&self, id: Uuid) -> Result<(), AppError> {
+    /// Đánh dấu gỡ, không xóa hàng và không kéo dài hàng trước. Gỡ lại giữ giờ của lần đầu.
+    /// Sai đích trả notfound.object.
+    pub fn remove_fact(&self, id: Uuid, now: UtcMs) -> Result<(), AppError> {
+        self.set_removed(id, Some(now))
+    }
+
+    /// Trả đúng hàng đã gỡ, không sửa hàng khác kể cả khi hai giá trị phủ cùng chỗ.
+    /// Lấy lại hàng đang dùng không ghi gì. Sai đích trả notfound.object.
+    // Giờ lấy lại chưa lưu ở đâu. Còn lại: P-M69 dùng để đóng việc cần xử lý.
+    pub fn restore_fact(&self, id: Uuid, _now: UtcMs) -> Result<(), AppError> {
+        self.set_removed(id, None)
+    }
+
+    fn set_removed(&self, id: Uuid, removed: Option<UtcMs>) -> Result<(), AppError> {
         let v = self.view(true)?;
-        if !self.load(v.profile)?.iter().any(|f| f.id == id) {
-            return Err(missing());
+        let fact = Fact::load(
+            self.tx,
+            self.context_id,
+            Some(v.profile),
+            Some(self.attribute_code),
+            true,
+        )?
+        .into_iter()
+        .find(|f| f.id == id)
+        .ok_or_else(missing)?;
+        if fact.removed_utc_ms.is_some() != removed.is_some() {
+            self.tx.execute(
+                "UPDATE moc_fact_states SET removed_utc_ms=? WHERE fact_id=?",
+                params![removed, id.as_bytes()],
+            )?;
         }
-        self.tx.execute(
-            "DELETE FROM moc_fact_states WHERE fact_id=?",
-            [id.as_bytes()],
-        )?;
         Ok(())
     }
 }

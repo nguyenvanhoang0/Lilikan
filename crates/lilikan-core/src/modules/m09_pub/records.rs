@@ -5,16 +5,18 @@ use std::collections::HashSet;
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use uuid::Uuid;
 
-use super::{invalid, require_enabled, target_in_context};
+use super::{invalid, replayed, require_enabled, target_in_context};
 use crate::{
     common::{
         UtcMs,
         error::AppError,
-        id::{ChapterId, ContextId, DocId, VolumeId},
+        id::{ChapterId, ContextId, DocId, OpId, VolumeId},
     },
     foundation::{
         n1_vault::storage::{DbFile, Vault},
-        n2_library::{ConfirmProgress, confirm_progress, revoke_progress},
+        n2_library::{
+            ConfirmProgress, LibProgressConfirmReq, confirm_once, confirm_progress, revoke_progress,
+        },
         n4_versions::find_visible_revision,
         n6_framework::configuration::ScopeTarget,
     },
@@ -36,18 +38,52 @@ pub struct PublishedRevision {
     pub revision_id: Uuid,
 }
 
+/// Lần đăng do tác giả ghi. Danh sách mốc rỗng là chưa gắn bản.
+#[derive(Clone, Copy)]
+pub struct NewPublication<'a> {
+    pub scope: PublicationScope<'a>,
+    pub revisions: &'a [PublishedRevision],
+    pub published_utc_ms: UtcMs,
+    pub published_link: Option<&'a str>,
+}
+
 /// Xác nhận Sẵn sàng đăng ở đích mặc định. N2 thay mốc hiện hành và M9 gắn đích cùng giao dịch.
+/// ID mốc là `op_id`. Gửi lại cùng nội dung trả ID cũ kể cả khi mốc đã bị thay hoặc thu hồi;
+/// khác nội dung, khác đích hoặc mốc không đích trả `conflict.state` (MHT-06).
 /// Tính năng tắt trả `module.off`, đích không mặc định trả `conflict.state`;
 /// Chương thiếu hoặc mốc không hợp lệ trả `notfound.object` hoặc `input.invalid`.
 pub fn confirm_readiness(
     vault: &Vault,
+    op_id: OpId,
     scope: PublicationScope<'_>,
     revision: PublishedRevision,
     now: UtcMs,
 ) -> Result<Uuid, AppError> {
+    let request = LibProgressConfirmReq {
+        op_id,
+        context_id: scope.context_id,
+        chapter_id: scope.chapter_id,
+        language_tag: scope.language_tag.to_owned(),
+        stage_code: "ready".to_owned(),
+        doc_id: Some(revision.doc_id),
+        revision_id: Some(revision.revision_id),
+    };
     vault.write(DbFile::Workspace, |tx| {
-        require_writable(tx, scope, true)?;
-        let progress_id = confirm_stage(tx, scope, revision, "ready", now)?;
+        // `confirm_once` chỉ gọi phần kiểm khi `op_id` chưa có mốc nào.
+        let mut is_new = false;
+        let progress_id = confirm_once(tx, &request, now, || {
+            is_new = true;
+            require_writable(tx, scope, true)
+        })?
+        .progress_id;
+        if !is_new {
+            let same_target = tx.query_row(
+                "SELECT EXISTS (SELECT 1 FROM pub_readiness WHERE progress_id = ?1 AND target_id = ?2)",
+                params![progress_id.as_bytes(), scope.target_id.as_bytes()],
+                |row| row.get(0),
+            )?;
+            return replayed(progress_id, same_target);
+        }
         tx.execute(
             "INSERT INTO pub_readiness (progress_id, target_id) VALUES (?1, ?2)",
             params![progress_id.as_bytes(), scope.target_id.as_bytes()],
@@ -84,28 +120,57 @@ pub fn revoke_readiness(vault: &Vault, progress_id: Uuid, now: UtcMs) -> Result<
     })
 }
 
-/// Ghi lần đăng thủ công ở đích mặc định. Danh sách rỗng là lần đăng chưa gắn bản.
+/// Ghi lần đăng thủ công ở đích mặc định với ID là `op_id`. Danh sách rỗng là lần đăng chưa gắn bản.
+/// Gửi lại cùng nội dung trả ID cũ; khác với hàng đang lưu, kể cả đã gắn bản, trả `conflict.state` (MHT-06).
+/// Ngày đăng sau `now` trả `input.invalid`. Mốc Đã đăng của N2 lấy `now`, không lấy ngày đăng.
 /// Tính năng tắt trả `module.off`, đích không mặc định trả `conflict.state`;
 /// Chương thiếu hoặc mốc không hợp lệ trả `notfound.object` hoặc `input.invalid`.
 pub fn record_publication(
     vault: &Vault,
-    scope: PublicationScope<'_>,
-    revisions: &[PublishedRevision],
+    op_id: OpId,
+    publication: &NewPublication<'_>,
     now: UtcMs,
 ) -> Result<Uuid, AppError> {
+    let NewPublication {
+        scope,
+        revisions,
+        published_utc_ms,
+        published_link,
+    } = *publication;
+    let publication_id = op_id.0;
     vault.write(DbFile::Workspace, |tx| {
+        if let Some(same) = matches_recorded(tx, publication_id, publication)? {
+            return replayed(publication_id, same);
+        }
         require_writable(tx, scope, true)?;
         if scope.language_tag.trim().is_empty() {
-            return Err(invalid("language_tag", "required", "A publication language is required"));
+            return Err(invalid(
+                "language_tag",
+                "required",
+                "A publication language is required",
+            ));
         }
-        let publication_id = Uuid::new_v4();
+        if published_utc_ms > now {
+            return Err(invalid(
+                "published_utc_ms",
+                "invalid",
+                "A publication date cannot be in the future",
+            ));
+        }
         tx.execute(
             "INSERT INTO pub_records
-               (publication_id, context_id, chapter_id, target_id, language_tag, published_utc_ms, unbound)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+               (publication_id, context_id, chapter_id, target_id, language_tag, published_utc_ms,
+                published_link, unbound)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
             params![
-                publication_id.as_bytes(), scope.context_id.to_bytes(), scope.chapter_id.to_bytes(),
-                scope.target_id.as_bytes(), scope.language_tag, now, revisions.is_empty(),
+                publication_id.as_bytes(),
+                scope.context_id.to_bytes(),
+                scope.chapter_id.to_bytes(),
+                scope.target_id.as_bytes(),
+                scope.language_tag,
+                published_utc_ms,
+                published_link,
+                revisions.is_empty(),
             ],
         )?;
         if let Some(first) = revisions.first() {
@@ -114,6 +179,49 @@ pub fn record_publication(
         }
         Ok(publication_id)
     })
+}
+
+// `None` là chưa có hàng. Bảng không có dòng `objects`, nên tra thẳng theo ID lần đăng.
+fn matches_recorded(
+    conn: &Connection,
+    publication_id: Uuid,
+    publication: &NewPublication<'_>,
+) -> Result<Option<bool>, AppError> {
+    let scope = publication.scope;
+    let same_fields: Option<bool> = conn
+        .query_row(
+            "SELECT context_id = ?2 AND chapter_id = ?3 AND language_tag = ?4 AND target_id = ?5
+                AND published_utc_ms = ?6 AND published_link IS ?7
+                AND record_kind = 'publish' AND edition_id IS NULL
+             FROM pub_records WHERE publication_id = ?1",
+            params![
+                publication_id.as_bytes(),
+                scope.context_id.to_bytes(),
+                scope.chapter_id.to_bytes(),
+                scope.language_tag,
+                scope.target_id.as_bytes(),
+                publication.published_utc_ms,
+                publication.published_link,
+            ],
+            |row| row.get(0),
+        )
+        .optional()?;
+    if same_fields != Some(true) {
+        return Ok(same_fields);
+    }
+    let recorded = conn
+        .prepare(
+            "SELECT doc_id, revision_id FROM pub_record_revisions
+             WHERE publication_id = ?1 ORDER BY position",
+        )?
+        .query_map([publication_id.as_bytes()], |row| {
+            Ok(PublishedRevision {
+                doc_id: DocId::from_bytes(row.get(0)?),
+                revision_id: Uuid::from_bytes(row.get(1)?),
+            })
+        })?
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(Some(recorded == publication.revisions))
 }
 
 /// Bổ sung ít nhất một revision vào lần đăng chưa gắn bản, giữ ID và ngày đăng.
@@ -204,28 +312,6 @@ pub(super) fn chapter_volume(
     .ok_or_else(|| AppError::new("notfound.object"))
 }
 
-fn confirm_stage(
-    tx: &Transaction<'_>,
-    scope: PublicationScope<'_>,
-    revision: PublishedRevision,
-    stage_code: &str,
-    now: UtcMs,
-) -> Result<Uuid, AppError> {
-    confirm_progress(
-        tx,
-        &ConfirmProgress {
-            progress_id: None,
-            context_id: scope.context_id,
-            chapter_id: scope.chapter_id,
-            language_tag: scope.language_tag,
-            stage_code,
-            doc_id: Some(revision.doc_id),
-            revision_id: Some(revision.revision_id),
-            now,
-        },
-    )
-}
-
 fn write_revisions(
     tx: &Transaction<'_>,
     scope: PublicationScope<'_>,
@@ -302,7 +388,19 @@ fn confirm_latest_bound(
         |row| row.get(0),
     )?;
     if is_latest_bound {
-        confirm_stage(tx, scope, revision, "published", now)?;
+        confirm_progress(
+            tx,
+            &ConfirmProgress {
+                progress_id: None,
+                context_id: scope.context_id,
+                chapter_id: scope.chapter_id,
+                language_tag: scope.language_tag,
+                stage_code: "published",
+                doc_id: Some(revision.doc_id),
+                revision_id: Some(revision.revision_id),
+                now,
+            },
+        )?;
     }
     Ok(())
 }
