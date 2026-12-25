@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi lối mở khung phụ: hồ sơ Wiki, bản dịch ([P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md)), Kiểm tra ([P-B98](P-B98-kiem-tra-trong-luc-viet.md)); [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md).
 - **Bản sửa của** Không có. A1.2 #116 (thiết kế 24/12, PR #804). Chủ dự án chốt 24/12 23:42: mỗi khung xếp chồng cao ít nhất 240 px. Sửa 25/12 (TL) theo mô phỏng #814, chủ dự án đồng ý 08:26: ví dụ theo kích thước vùng khung, hai câu khác nhau khi thiếu ngang và thiếu cao, hỏi cả khi mở khung phụ đầu tiên.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #814 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #814 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) đã gộp); **Mở khóa** phiếu nối các lối mở khung phụ (dự kiến)
 
 ## Mục lục đọc
