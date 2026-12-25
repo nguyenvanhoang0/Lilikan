@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** thanh điều hướng, dải tiêu đề, màn mở lại, cửa sổ Sự cố, tệp icon của app; [P-T22](P-T22-duyet-no-hinh-lo-1.md): làm xong phiếu này thì hết dòng 1 và 5 của bảng «Chỗ lệch cần sửa» lô 1 (PR #633), và lô 2 mới duyệt được P-B40.
 - **Bản sửa của** Không có. Sửa phần hình đã gộp ở P-B03, P-B21, P-B23, [P-B40](P-B40-mau-thanh-theo-chu-de.md) theo quyết định A1.2 #113, #114 (chủ dự án chốt 23/12, canvas `1798042426-8033`, PR #708). Chủ dự án đồng ý mở phiếu 23/12 23:29. Sửa 24/12 (TL) theo mô phỏng #711, chủ dự án đồng ý 08:26: thứ tự cỡ trong `icon.ico`, bốn ca cũ phải sửa, chỗ kiểm dải tiêu đề, nguồn SVG theo cỡ.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #711 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #711 đã duyệt 24/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-B90](P-B90-chu-de-sang.md) (cùng sửa `tokens.css` và `rail-theme.spec.js`); **Mở khóa** —
 
 ## Mục lục đọc
@@ -20,7 +20,7 @@
 | 5 | `app/src/app/Navbar.svelte` | dòng 183–275 | 183–275 | 205 |
 | 6 | `app/src/app/TitleBar.svelte` | dòng 55–67 | 55–67 | 22 |
 | 7 | `app/src/app/TitleBar.svelte` | dòng 150–177 | 150–177 | 58 |
-| 8 | `app/src/app/IncidentOpening.svelte` | dòng 1–46 | 1–46 | 90 |
+| 8 | `app/src/app/IncidentOpening.svelte` | dòng 1–34 | 1–34 | 68 |
 | 9 | `app/src/app/IncidentWindow.svelte` | dòng 54–57 | 54–57 | 7 |
 | 10 | `app/src/app/IncidentWindow.svelte` | dòng 128–157 | 128–157 | 49 |
 | 11 | `app/tests/rail-theme.spec.js` | dòng 114–149 | 114–149 | 97 |
@@ -38,7 +38,7 @@ Mở app ở Thư viện: đầu thanh điều hướng là logo «Lili gáy sá
 
 ## Phạm vi sửa
 
-`app/src/app/` (`Navbar.svelte`, `TitleBar.svelte`, `IncidentOpening.svelte`, `IncidentWindow.svelte`, thành phần mới `LogoMark.svelte`), `app/src/lib/ui/token/tokens.css`, khóa `shell.nav.logo` ở `app/src/lib/i18n/vi.json` (bỏ), `src-tauri/icons/`, `app/tests/`, một dòng ở `docs/phat-trien/Lilikan-No-hinh.md`. Không sửa mã Rust và `tauri.conf.json`.
+`app/src/app/` (`Navbar.svelte`, `TitleBar.svelte`, `IncidentOpening.svelte`, `IncidentWindow.svelte`, thành phần mới `LogoMark.svelte`), `app/src/lib/ui/token/tokens.css`, khóa `shell.nav.logo` ở `app/src/lib/i18n/vi.json` (bỏ), `src-tauri/icons/`, `app/tests/`, `docs/phat-trien/no-hinh/P-B92.md`. Không sửa mã Rust và `tauri.conf.json`.
 
 ## Hợp đồng
 
@@ -89,26 +89,35 @@ Mở app ở Thư viện: đầu thanh điều hướng là logo «Lili gáy sá
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] `LogoMark`, nút Thư viện, ba chỗ còn lại, token
-- [ ] Tệp icon
-- [ ] Ảnh chụp, nợ hình, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] `LogoMark`, nút Thư viện, ba chỗ còn lại, token
+- [x] Tệp icon
+- [x] Ảnh chụp, nợ hình, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca: ở trang Tìm kiếm, bấm logo thì về Thư viện. Thanh có đúng một mục tên «Thư viện», không còn phần tử tên «Lilikan»; Tab từ đầu thanh vào thẳng nút Thư viện.
-- [ ] Ca: logo rộng và cao 28 px; nút Thư viện cao bằng nút Tìm kiếm; mép trái hai nhãn lệch nhau không quá 0,5 px. Ở cửa sổ 760 px nút là 40 × 40 px, logo ở giữa.
-- [ ] Ca: ở từng chủ đề, gáy sách cùng màu chữ của nút; chấm `#C4764C` khi ở trang khác, `#E0AE8A` khi đang ở Thư viện.
-- [ ] Ca: `forced-colors: active` → chấm cùng màu gáy, cả khi nút đang được chọn.
-- [ ] Ca: ở `/#/vault-status` (chưa vào vỏ), dải tiêu đề có logo 16 × 16 px trong ô 22 px, kể cả khi thanh đặt ở trái; trong vỏ, thanh ở trái thì dải tiêu đề không có logo. App chưa cho đổi vị trí thanh, nên bốn vị trí của `Navbar` đo ở Catalog.
-- [ ] Ca: màn mở lại ở cả sáu chủ đề, gáy sách trên nền ô đạt từ 4,5 : 1, đo màu `fill` của gáy, không đo `color` của ô. Đây là ca hồi quy (chữ L nay đã đạt). Ca hiện có trong `incident.spec.js` chỉ chạy Sáng và Tối nên không bắt được lỗi ở ba chủ đề thanh sáng.
-- [ ] Bốn ca cũ trong `rail-theme.spec.js` được sửa theo logo mới: dòng 120 và 230 tìm logo bằng `getByRole("img")`; dòng 169 đọc `stroke` của mọi icon trên thanh (nút Thư viện nay đo `fill` của gáy); dòng 463 tìm chữ «L» ở dải tiêu đề. Không xóa phần kiểm màu của thanh, dải tiêu đề và toast.
-- [ ] Tìm `>L<` trong `app/src/app/` không còn dòng nào. `icon.ico` đọc ra đúng bảy cỡ, đúng thứ tự, 32 đứng đầu; dán kết quả vào PR kèm ảnh phóng to cỡ 16 và 24.
+- [x] Ca: ở trang Tìm kiếm, bấm logo thì về Thư viện. Thanh có đúng một mục tên «Thư viện», không còn phần tử tên «Lilikan»; Tab từ đầu thanh vào thẳng nút Thư viện.
+- [x] Ca: logo rộng và cao 28 px; nút Thư viện cao bằng nút Tìm kiếm; mép trái hai nhãn lệch nhau không quá 0,5 px. Ở cửa sổ 760 px nút là 40 × 40 px, logo ở giữa.
+- [x] Ca: ở từng chủ đề, gáy sách cùng màu chữ của nút; chấm `#C4764C` khi ở trang khác, `#E0AE8A` khi đang ở Thư viện.
+- [x] Ca: `forced-colors: active` → chấm cùng màu gáy, cả khi nút đang được chọn.
+- [x] Ca: ở `/#/vault-status` (chưa vào vỏ), dải tiêu đề có logo 16 × 16 px trong ô 22 px, kể cả khi thanh đặt ở trái; trong vỏ, thanh ở trái thì dải tiêu đề không có logo. App chưa cho đổi vị trí thanh, nên bốn vị trí của `Navbar` đo ở Catalog.
+- [x] Ca: màn mở lại ở cả sáu chủ đề, gáy sách trên nền ô đạt từ 4,5 : 1, đo màu `fill` của gáy, không đo `color` của ô. Đây là ca hồi quy (chữ L nay đã đạt). Ca hiện có trong `incident.spec.js` chỉ chạy Sáng và Tối nên không bắt được lỗi ở ba chủ đề thanh sáng.
+- [x] Bốn ca cũ trong `rail-theme.spec.js` được sửa theo logo mới: dòng 120 và 230 tìm logo bằng `getByRole("img")`; dòng 169 đọc `stroke` của mọi icon trên thanh (nút Thư viện nay đo `fill` của gáy); dòng 463 tìm chữ «L» ở dải tiêu đề. Không xóa phần kiểm màu của thanh, dải tiêu đề và toast.
+- [x] Tìm `>L<` trong `app/src/app/` không còn dòng nào. `icon.ico` đọc ra đúng bảy cỡ, đúng thứ tự, 32 đứng đầu; dán kết quả vào PR kèm ảnh phóng to cỡ 16 và 24.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
-- [ ] **Người kiểm:** trên Windows, xem icon ở thanh tác vụ, Alt+Tab và tệp `.exe` trong Explorer; xem thanh điều hướng ở sáu chủ đề. Phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md).
+- [ ] **Người kiểm:** trên Windows, xem icon ở thanh tác vụ, Alt+Tab và tệp `.exe` trong Explorer; xem thanh điều hướng ở sáu chủ đề. Phần hình ghi vào [nợ hình](../phat-trien/no-hinh/P-B92.md).
 
 ## Không làm
 
 Chữ «Lilikan» ghép cạnh logo; logo ở màn trống của Thư viện; nút cửa sổ 46 × 36 px và các chỗ lệch khác mà P-T22 đã ghi; tra trùng nhãn hiệu (NP-02); đổi cỡ Gọn, Vừa, Lớn của thanh.
 
 ## Bàn giao
+
+- **Đã đọc:** 12/12 `bat-dau`, 16/16 Mục lục P-B92. Ngoài mục lục: `Navbar.svelte`, `TitleBar.svelte`, `IncidentWindow.svelte`, `tokens.css`, `vi.json` 10–25, `Navbar.catalog.svelte`, `rail-theme.spec.js`, `incident.spec.js`, `App.svelte` 785–835, `docs/thiet-ke/README.md` (`1798042426-8033`), `Lilikan-No-hinh.md`, duyệt mô phỏng #711.
+- **Chế độ khung tạm:** theo bản sao `1798042426-8033` (A29, A1.1, A1.2); chuyển nợ hình sang `docs/phat-trien/no-hinh/P-B92.md`, hoàn tác dòng ở `Lilikan-No-hinh.md` (Quyết định TL 24/12). Không lệch hợp đồng.
+- **Đã đổi:** thêm `LogoMark.svelte`, `docs/phat-trien/no-hinh/P-B92.md`, `app/screenshots/P-B92/`; sửa `Navbar.svelte`, `TitleBar.svelte`, `IncidentOpening.svelte`, `IncidentWindow.svelte`, `tokens.css`, `vi.json` (bỏ `shell.nav.logo`), `rail-theme.spec.js`, `incident.spec.js`; sinh 7 SVG + `icon.ico` (`32, 16, 24, 48, 64, 128, 256`) + `icon.png` (256); sửa dòng 8 Mục lục (`1–34`, 68 chữ). Không sửa Rust, `tauri.conf.json`, `tools/`, CI.
+- **Cách sinh icon:** Python sinh `logo-{16..256}.svg` (16/24 bản nhỏ ở `(0,0)`/`(4,4)`; ≥ 32 bản đủ 74% giữa; bo 4/5/7/11/14/28/56) → Playwright Chromium (`deviceScaleFactor: 1`, `omitBackground: true`) → Python `struct` đóng PNG-in-ICO `[32, 16, 24, 48, 64, 128, 256]`, chép 256 sang `icon.png`.
+- **Ca đỏ trước khi sửa:** 12 ca fail trên mã cũ (4 `incident.spec.js`, 8 `rail-theme.spec.js`).
+- **Kiểm cục bộ:** `svelte-check`, `eslint`, `prettier --check` đạt; Playwright `rail-theme` + `incident` (36/37; ca Tab sửa điểm bắt đầu rồi chạy lại `-g B92` 2/2 đạt), `library` 31/31; `kiem_tra.py` 2372/0, `kiem_hop_dong.py` 513/0, `kiem_bo_tep.py`, `kiem_tim_mau.py` 52/52, `check_boundaries.py` 358/0, `check_phieu_doc.py` 256/0, `check_generated_ts.py` đạt; `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` đạt; `src-tauri` 264/0/2 (`error_catalog` 1/1); `>L<` trong `app/src/app/`: 0.
+- **Còn mở / chờ:** CI xanh (`Tauri (windows-latest)` chưa đọc log do VM chặn `results-receiver.actions.githubusercontent.com`) và Người kiểm Windows (icon thanh tác vụ, Alt+Tab, `.exe`, thanh sáu chủ đề; nợ hình ở `no-hinh/P-B92.md`). Không có câu hỏi cho TL.
+- **Tiêu hao:** không đo được % hạn mức 5 giờ · 1 phiên tự động (lượt sửa theo Quyết định TL 24/12).
