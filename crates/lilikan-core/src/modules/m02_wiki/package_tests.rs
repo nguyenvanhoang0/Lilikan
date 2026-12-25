@@ -47,6 +47,7 @@ use super::{
     shared_wiki_stamp,
 };
 
+mod archived;
 mod unlabeled;
 
 const H: Uuid = Uuid::from_u128(21);

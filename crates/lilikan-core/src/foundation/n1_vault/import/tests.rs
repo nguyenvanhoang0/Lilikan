@@ -460,6 +460,7 @@ fn c07_distinguishes_legacy_samples_from_invalid_utf8_and_unicode() {
 mod legacy_cases;
 mod zip_cases;
 
+mod dangling_reference;
 mod receipt_batches;
 
 mod outside_package;

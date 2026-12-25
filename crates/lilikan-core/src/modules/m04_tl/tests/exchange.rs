@@ -598,6 +598,7 @@ fn absent_chapter() {
     );
     assert_eq!(count(&v, "SELECT count(*) FROM tl_mentions"), 1);
 }
+mod archived;
 mod arcs;
 mod reconcile;
 mod subjects;
