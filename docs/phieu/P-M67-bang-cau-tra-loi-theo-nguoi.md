@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-24 21:38 (UTC+07:00)
 - **Ảnh hưởng đến** `m06_prop`; màn Mệnh đề (8C-8), mục Ai biết gì của hồ sơ.
-- **Bản sửa của** Không có. Nửa đầu của hàng 8C-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Điểm kết thúc, «Nền» và kiểm tra mâu thuẫn tách sang phiếu sau (8C-3b).
+- **Bản sửa của** Không có. Nửa đầu của hàng 8C-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Điểm kết thúc, «Nền» và kiểm tra mâu thuẫn tách sang phiếu sau (8C-3b). Sửa 25/12 (TL) theo mô phỏng #793, chủ dự án đồng ý 08:26: «năm lời nói», tính ngụ ý theo hai bước, các biên của Bất biến 4, 7, 10.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N11) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N11) · **Mô phỏng** #793 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M41](P-M41-menh-de-luot.md) đã gộp #605); **Mở khóa** 8C-3b, 8C-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
 
-**7 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M67`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**9 mục · khoảng 3.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M67`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,6 +20,8 @@
 | 5 | `docs/phieu/P-M41-menh-de-luot.md` | dòng 31–48 | 31–48 | 754 |
 | 6 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1673–1696 | 1673–1696 | 576 |
 | 7 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1707–1732 | 1707–1732 | 719 |
+| 8 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 1–64 | 1–64 | 161 |
+| 9 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 63–153 | 63–153 | 268 |
 
 Hai hàng cuối là bản chạy thử của A8. Chỗ nào phiếu này khác bản chạy thử thì theo phiếu.
 
@@ -44,7 +46,7 @@ Mệnh đề «Ai làm vỡ chậu cây?», đáp án cuối là Anh thợ. Các
 1. **Chỉ đọc, luôn tính lại.** Không lưu kết quả, không migration. Đổi đáp án cuối, bật tắt hay sửa lượt thì lần đọc sau khác theo.
 2. **Sự thật** là các đáp án có `is_final` ở phiên bản hiện hành. Không có: sự thật chưa xác định, mọi phép đúng sai trả «chưa rõ». Có nhiều: giữ đáp án nào trong số đó cũng đúng; «Không phải X» đúng khi X không thuộc số đó. So bằng `answer_id`, không so phiên bản hay chữ.
 3. **Mỗi người giữ hai tầng** (R7): tin thật và thể hiện. Tin thật gồm điều giữ, mức và căn cứ. Điều giữ: chưa rõ, một đáp án, «Không phải X», hoặc sự thật (từ Chứng kiến, Bằng chứng, để đổi sự thật thì đổi theo). Mức: biết, tin, nghi, tin cứng. Căn cứ: tận mắt, nghe, nghe lời dối, tự nói.
-4. **Ai có hàng.** Người tham gia và Độc giả có hàng từ đầu, bắt đầu ở «chưa rõ». Người khác có hàng từ lượt đầu tiên họ là người nói hoặc người nhận; trước đó là «không biết có câu hỏi» (R10). Vai của người tham gia không dùng để suy.
+4. **Ai có hàng.** Người tham gia và Độc giả có hàng từ đầu, bắt đầu ở «chưa rõ». Người khác có hàng từ lượt đầu tiên họ là người nói hoặc người nhận; trước đó là «không biết có câu hỏi» (R10). Ngoại lệ: người **nhận** của `pretend` không được thêm hàng. Một hồ sơ có nhiều vai vẫn một hàng. Chưa rõ thì mức và căn cứ để trống. Vai của người tham gia không dùng để suy.
 5. **Thứ tự** đúng như `list_turns`. Lượt đang tắt bỏ qua. Lượt mất cảnh bỏ qua khi [P-M70](P-M70-luot-menh-de-mat-canh.md) có `orphan_code` khác `none`.
 6. **Tác động của từng loại lượt** theo bảng dưới. «Tin cứng thì giữ» là hàng có mức tin cứng không đổi (R13).
 
@@ -57,8 +59,8 @@ Mệnh đề «Ai làm vỡ chậu cây?», đáp án cuối là Anh thợ. Các
    | `propaganda` | như `say` | không ghi phản ứng: nhân vật giữ đáp án, tin cứng; Độc giả tin. Có ghi phản ứng: như `say` |
    | `pretend` | chỉ đổi thể hiện | không đổi, và không thêm hàng |
 
-7. **Phản ứng.** Tin cứng thì giữ. Tin: điều đang giữ đã nhất quán với lời nói thì không đổi, ngược lại giữ lời nói, mức tin. Nghi: giữ lời nói, mức nghi. Không tin: giữ nguyên; chưa có hàng thì thành chưa rõ. Tin thật đổi thì thể hiện đổi theo, tới lượt Giả vờ kế tiếp.
-8. **Nhất quán** (R3): cùng đáp án; hoặc lời là «Không phải X» và người đó giữ một đáp án khác X. Vế sau chỉ áp khi mệnh đề có không quá một đáp án cuối.
+7. **Phản ứng.** Tin cứng thì giữ. Tin: điều đang giữ đã nhất quán với lời nói thì không đổi, ngược lại giữ lời nói, mức tin. Nghi: giữ lời nói, mức nghi. Không tin: giữ nguyên; chưa có hàng thì thành chưa rõ. Điều giữ đổi thì thể hiện đổi theo, tới lượt Giả vờ kế tiếp; `witness`, `evidence`, `unmask` luôn đặt lại thể hiện, kể cả khi điều giữ không đổi.
+8. **Nhất quán** (R3): cùng đáp án; hoặc lời là «Không phải X» và người đó giữ một đáp án khác X. Vế sau chỉ áp khi mệnh đề có không quá một đáp án cuối. Luật này một chiều: đang giữ «Không phải X» mà nói Y thì **không** tính là nhất quán; ghi vào chú thích mã.
 9. **Xếp loại lời nói** (R6, R12), so với tin thật của người nói ngay trước lượt:
 
    | Đang giữ | Lời đúng | Lời sai | Sự thật chưa xác định |
@@ -70,14 +72,15 @@ Mệnh đề «Ai làm vỡ chậu cây?», đáp án cuối là Anh thợ. Các
    Người nói đang giữ sự thật (từ Chứng kiến, Bằng chứng) thì lời đúng là nhất quán, lời sai là trái. Khi đó mà sự thật chưa xác định thì lời **chưa xếp được**, người nói không đổi.
 
    Có người nói thuộc nói dối, nói dối vô tình đúng hoặc nói bừa mà đúng thì căn cứ của người tin, nghi ở lượt đó là «nghe lời dối».
-10. **Ngụ ý** (R16). Lượt của mệnh đề Q ngụ ý đáp án của P tác động lên bảng của P như một lượt Nói riêng, với cùng người nhận và phản ứng; loại không ghi phản ứng thì coi là Tin. Người nói không đổi ở P. Căn cứ là «nghe lời dối» khi đáp án ngụ ý sai. Cùng một chỗ kể thì lượt của chính P đi trước. Q đang Lưu trữ thì bỏ qua. Khi đọc bảng của Q, mỗi người nói ở lượt có ngụ ý thêm một nhãn: ngụ ý sai mà người nói đang giữ điều đúng ở P thì «đánh lừa bằng sự thật» nếu lời chính không sai; ngụ ý sai khác thì «ngụ ý sai, không chủ ý».
+10. **Ngụ ý** (R16). Lượt của mệnh đề Q ngụ ý đáp án của P tác động lên bảng của P như một lượt Nói riêng, với cùng người nhận và phản ứng; loại không ghi phản ứng thì coi là Tin. Người nói không đổi ở P. Căn cứ là «nghe lời dối» khi đáp án ngụ ý sai. Cùng một chỗ kể thì lượt của chính P đi trước. Q đang Lưu trữ thì bỏ qua. Khi đọc bảng của Q, mỗi người nói ở lượt có ngụ ý thêm một nhãn: ngụ ý sai mà người nói đang giữ điều đúng ở P thì «đánh lừa bằng sự thật» nếu lời chính không sai; ngụ ý sai khác thì «ngụ ý sai, không chủ ý». «Lời chính không sai» gồm cả khi sự thật của Q chưa xác định; giữ đúng «Không phải X» cũng là giữ điều đúng ở P; P đang Lưu trữ thì không thêm nhãn; `propaganda` ngụ ý chỉ thành tin, không thành tin cứng.
+    **Tính hai bước để không lặp:** bước một tính tin thật của P từ lượt gốc của P và lượt gốc của các mệnh đề ngụ ý P, không cần nhãn lời nói nào; bước hai mới dán nhãn cho lời nói của Q theo kết quả bước một.
 11. **Nhãn của ô**, xét theo thứ tự: không có hàng → không biết có câu hỏi; chưa rõ → chưa rõ; mức nghi → nghi (đúng, sai hoặc chưa xác định); sự thật chưa xác định → tin, chưa xác định; đúng và căn cứ «nghe lời dối» → đúng mà căn cứ sai (R15); đúng và là «Không phải X» → biết một phần (R20); đúng → biết; sai và tin cứng → tin sai, tin cứng; còn lại → tin sai.
 
 ## Bảng ca
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Ca ở Mục tiêu | đúng từng ô sau mỗi lượt, đúng nhãn sáu lời nói |
+| 1 | Ca ở Mục tiêu | đúng từng ô sau mỗi lượt, đúng nhãn năm lời nói (Anh thợ, Lan, Minh, Dũng, rồi Minh ở 22.1) |
 | 2 | Ca 1, đổi đáp án cuối sang Minh | 20.3: năm người Biết; 22.1 nói thật; Ông lão vẫn Tin sai; Mẹ Biết một phần |
 | 3 | Ca 1, bỏ mọi đáp án cuối | người chứng kiến: tin, chưa xác định; lời Anh thợ ở 20.4 chưa xếp được, Ông lão vẫn tin Dũng, chưa xác định |
 | 4 | Ca 1, thêm lượt Bằng chứng cho Ông lão ở 22.2 sau lượt Giả vờ | Ông lão Biết, thể hiện cũng theo sự thật |
@@ -105,10 +108,10 @@ Mệnh đề «Ai làm vỡ chậu cây?», đáp án cuối là Anh thợ. Các
 ## Hợp đồng
 
 - Hàm công khai `answer_table(tx, timeline, ctx, proposition) -> Result<AnswerTable, AppError>`, nhận tham số như `list_turns`.
-- `AnswerTable { people: Vec<TurnSubject>, steps: Vec<Step> }`; `people` xếp người tham gia theo ID, rồi người vào sau theo lượt đầu tiên, Độc giả cuối. `Step { turn_id, statements: Vec<Statement>, cells: Vec<Cell> }`, mỗi lượt đang bật của chính mệnh đề một bước, `cells` cùng thứ tự với `people`. Ảnh hưởng của lượt ngụ ý từ mệnh đề khác hiện ở bước kế tiếp; đứng sau lượt cuối thì thêm một bước có `turn_id` trống.
-- `Cell { verdict, held, level, basis, shown }`; `Statement { speaker, kind, implied }`. Loại lời nói, nhãn ô, mức, căn cứ là enum Rust, tên tiếng Anh; không trả chữ hiện cho tác giả, không thêm mã vào danh mục.
+- `AnswerTable { people: Vec<TurnSubject>, steps: Vec<Step> }`; `people` xếp người tham gia theo ID, rồi người vào sau theo lượt đầu tiên (cùng một lượt thì người nói trước người nhận, rồi theo ID), Độc giả cuối. `Step { turn_id, statements: Vec<Statement>, cells: Vec<Cell> }`, mỗi lượt đang bật của chính mệnh đề một bước, `cells` cùng thứ tự với `people`. Ảnh hưởng của lượt ngụ ý từ mệnh đề khác hiện ở bước kế tiếp; đứng sau lượt cuối thì gộp vào **một** bước có `turn_id` trống.
+- `Cell { verdict, held, level: Option, basis: Option, shown }`; `Statement { speaker, kind, implied }`. Loại lời nói, nhãn ô, mức, căn cứ là enum Rust, tên tiếng Anh; không trả chữ hiện cho tác giả, không thêm mã vào danh mục.
 - Phần luật là hàm thuần nhận danh sách lượt đã đọc, không chạm SQLite, để bộ thử gọi thẳng.
-- Đọc lượt của mệnh đề khác có ngụ ý trỏ tới mệnh đề này bằng **một** câu truy vấn, theo chỉ mục `ix_prop_turns_context_implied`.
+- Đọc lượt của mệnh đề khác có ngụ ý trỏ tới mệnh đề này bằng **một** câu truy vấn, theo chỉ mục `ix_prop_turns_context_implied`; bỏ mệnh đề Lưu trữ hoặc vắng mặt, lượt đang tắt, và lượt có `orphan_code` khác `none` (cột đã có, nay luôn là `none`).
 
 ## Miền hỗ trợ
 

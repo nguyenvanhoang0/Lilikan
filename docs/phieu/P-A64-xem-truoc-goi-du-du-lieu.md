@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-24 21:53 (UTC+07:00)
 - **Ảnh hưởng đến** `n1_vault/import`, `vault_import_preview`; màn nhập gói của [P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md).
-- **Bản sửa của** Không có. Tách từ phiếu nối nhập gói: màn cần tên mục, số mục mới và trùng hệt, mốc sửa, lý do không chép riêng được, lệnh chưa trả. Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật.
+- **Bản sửa của** Không có. Tách từ phiếu nối nhập gói: màn cần tên mục, số mục mới và trùng hệt, mốc sửa, lý do không chép riêng được, lệnh chưa trả. Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #808, chủ dự án đồng ý 08:26: viết lại theo đúng cách nhập hiện có: phần nền ghi xong rồi mới liệt kê mục chưa xử lý, chỉ mục mô-đun làm dừng; lấy bản gói tính theo từng mục; cho sửa codec để có tên.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A62](P-A62-so-truoc-nhap-biet-doc-giu-ban-may.md) (cùng phép so và cùng kiểu xem trước, #766 đang làm); **Mở khóa** phiếu nối nhập gói (dự kiến)
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #808 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-A67](P-A67-nhap-goi-cau-hinh-theo-lua-chon.md) (cấu hình khác nhau phải chọn được), [P-A62](P-A62-so-truoc-nhap-biet-doc-giu-ban-may.md) (cùng phép so và cùng kiểu xem trước, #766 đang làm); **Mở khóa** phiếu nối nhập gói (dự kiến)
 
 ## Mục lục đọc
 
-**7 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A64`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**11 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A64`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,52 +17,59 @@
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 30–137 | 30–137 | 326 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 209–273 | 209–273 | 200 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 58–82 | 58–82 | 103 |
-| 5 | `src-tauri/src/import_export.rs` | dòng 152–240 | 152–240 | 202 |
+| 5 | `src-tauri/src/import_export.rs` | dòng 156–244 | 156–244 | 202 |
 | 6 | `app/src/lib/features/transfer/transfer.ts` | dòng 1–48 | 1–48 | 262 |
 | 7 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 160–202 | 160–202 | 394 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 205–260 | 205–260 | 171 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 446–700 | 446–700 | 872 |
+| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 618–655 | 618–655 | 86 |
+| 11 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 119–229 | 119–229 | 604 |
 
 TL tính lại Mục lục khi P-A62 gộp.
 
 
 ## Mục tiêu
 
-Gói «Mua-gio-chuong» có 138 mục: 14 mục kho chưa có, 120 mục giống hệt, 3 mục khác nhau, 1 Chương cùng ID phiên bản mà khác nội dung. `vault_import_preview` trả đúng bốn số đó, và với bốn mục cần chọn thì trả tên («Chương 12 · Cầu Bến Gió», «Ông Sáu»), lần sửa ở kho và trong gói, Truyện nào đang dùng, có chép riêng được không và vì sao. Nhập ngay sau đó chỉ hỏi đúng bốn mục này.
+Gói «Mua-gio-chuong» có 138 mục: 14 mục kho chưa có, 120 mục giống hệt, 3 mục khác nhau, 1 Chương cùng ID phiên bản mà khác nội dung. `vault_import_preview` trả đúng bốn số đó, và với bốn mục cần chọn thì trả tên («Chương 12 · Cầu Bến Gió», «Ông Sáu»), lần sửa ở kho và trong gói, Truyện nào đang dùng, có chép riêng được không và vì sao. Chọn Giữ cho ba mục khác nhau rồi nhập thì chỉ còn mục trùng ID phiên bản được liệt kê là chưa xử lý; bản ở máy của mục đó giữ nguyên.
 
 ## Bất biến
 
-1. **Xem trước và nhập nói như nhau.** Mục được báo cần chọn đúng bằng mục mà `vault_import` từ chối ghi khi chưa có quyết định; mục không báo thì nhập không hỏi.
-2. **Mỗi mục đếm một lần.** Đơn vị đếm là mục tác giả nhận ra: Truyện, Quyển, Chương, bản thảo, hồ sơ, ý tưởng, cảnh và đối tượng mô-đun có tên khác. Revision, vị trí, neo, con đi theo cha tính vào mục chứa nó. Mới + giống hệt + khác + xung đột định danh = tổng số mục.
+1. **Xem trước và nhập nói như nhau.** Hôm nay nhập có hai cách phản ứng với mục khác nhau: mục **phần nền** (Truyện, Chương, bản thảo…) thì vẫn ghi phần còn lại, xong mới liệt kê ở `unresolved_items`; mục **mô-đun** thì dừng trước khi ghi và chỉ báo một ID đầu tiên. Tập mục cần chọn của xem trước bằng đúng hợp của hai loại đó: chọn Giữ cho mọi mục trong tập thì nhập chạy hết và `unresolved_items` không còn mục nào **trừ** xung đột định danh; bỏ bất kỳ mục nào ra thì nhập dừng ở nó hoặc liệt kê nó. Xung đột định danh (cùng ID phiên bản, khác nội dung) thì chọn cách nào nhập cũng giữ bản máy và liệt kê lại: xem trước đánh `identity_conflict`, để màn báo mà không hỏi.
+2. **Mỗi mục đếm một lần.** Đơn vị đếm là mục tác giả nhận ra: Truyện, Quyển, Chương, bản thảo, hồ sơ, ý tưởng, cảnh. Arc, làn, loại cảnh, cấu hình và mọi dòng không có lựa chọn riêng tính vào Truyện (hoặc Quyển) chứa nó. Mục đã xóa vĩnh viễn ở máy không vào số nào và không vào tổng; dòng giữ chỗ ở máy tính là mới. Revision, vị trí, neo, con đi theo cha tính vào mục chứa nó. Mới + giống hệt + khác + xung đột định danh = tổng số mục.
 3. **Một Chương khác nhau là một câu hỏi.** Doc chính và bản ghi con của Chương gộp vào Chương; lựa chọn gửi theo ID mà `vault_import` nhận cho Chương đó.
 4. **Không đoán.** Không đọc được tên hay mốc sửa thì trả trống, không lấy giờ xuất gói làm giờ sửa.
-5. **Chỉ đọc.** Kho và gói không đổi, kể cả khi kho chỉ đọc.
+5. **Lấy được bản gói hay không là chuyện của từng mục.** Chương khác chữ thì lấy được; Chương khác tên, vị trí, hoặc Doc đã dời chỗ thì không, vì phép nhập chỉ lấy chữ. Mục mô-đun thì theo codec.
+6. **Chỉ đọc.** Kho và gói không đổi, kể cả khi kho chỉ đọc.
 
 ## Bảng ca
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Ca ở Mục tiêu | đúng bốn số, bốn mục; nhập không quyết định dừng ở đúng bốn ID |
+| 1 | Ca ở Mục tiêu | đúng bốn số, bốn mục; chọn Giữ lần lượt thì mỗi lượt nhập còn đúng các mục chưa chọn, chọn đủ thì chỉ còn mục trùng ID phiên bản |
 | 2 | Xuất gói rồi nhập lại ngay | mới 0, khác 0 |
 | 3 | Kho trống | tất cả là mới |
-| 4 | Sửa chữ một Chương ở máy | một mục khác, có hai mốc sửa, không mục nào cho Doc hay revision |
+| 4 | Sửa chữ một Chương ở máy, có và không có mốc phiên (`doc_checkpoint`); chỉ sửa tên Chương | một mục khác, có hai mốc sửa, không mục nào cho Doc, revision hay mốc phiên; `take_incoming_allowed` đúng rồi sai |
 | 5 | Sửa tên hồ sơ Dùng chung có hai Truyện dùng | một mục, kèm tên hai Truyện |
-| 6 | Sửa một bản ghi con (Phần của cảnh) | một mục ở cảnh, không ở Truyện |
+| 6 | Sửa một bản ghi con (Phần của cảnh) | một mục ở cảnh, không ở Truyện; sửa tên Arc thì một mục ở Truyện |
 | 7 | Chương vào Lưu trữ cùng Quyển | mục có `copy_blocked` kèm loại, ID, tên của Quyển |
-| 8 | Mục đã xóa vĩnh viễn ở máy | theo quy tắc hiện nay của phép nhập, không đếm là mới |
+| 8 | Mục đã xóa vĩnh viễn ở máy | nhập giữ như hiện nay; không vào bốn số |
 | 9 | Gói có phần app chưa hiểu | phần đó nêu ở `unsupported_codecs`, không vào bốn số |
 | 10 | Mục có trường xung đột trong `conflicts` | nằm trong mục chứa nó |
 | 11 | Chương không tên; bản thảo không tên | tên trống, giao diện tự ghi nhãn |
 | 12 | Sau P-A62: Chương khác, cảnh chỉ khác số lần gắn | cảnh vẫn nêu kèm `settled_by_keeping` như P-A62 |
+| 13 | Đổi một tính năng của Truyện ở máy | một mục ở Truyện; chọn Giữ thì hết ([P-A67](P-A67-nhap-goi-cau-hinh-theo-lua-chon.md)) |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/import/` và bộ thử; `src-tauri/src/import_export.rs` (chiếu sang Res) và bộ thử; kiểu TS sinh lại. Không đổi phép nhập, không thêm lệnh, không đổi mã lỗi.
+`crates/lilikan-core/src/foundation/n1_vault/import/` và bộ thử, được rút hàm phân loại ra khỏi `apply_record` với điều kiện kết quả nhập không đổi; `n1_vault/package/codecs.rs` (một phương thức mới); codec của M1, M2, M4: **chỉ** cài phương thức đó (ngoài làn A, phiếu cho phép); `src-tauri/src/import_export.rs` (chiếu sang Res) và bộ thử; kiểu TS sinh lại. Không đổi phép nhập, không thêm lệnh, không đổi mã lỗi.
 
 ## Hợp đồng
 
-- `VaultImportPreviewRes::Ready` thêm: `story_title` (trống khi gói Toàn Thư viện), `package_utc_ms`, `new_count`, `same_count`, `items`. Trường cũ giữ nguyên nghĩa.
-- `items` là các mục cần chọn, xếp theo thứ tự kể rồi theo loại, tên: `{ id, kind, title, chapter_no, using_stories: [{ id, title }], identity_conflict, local_utc_ms, incoming_utc_ms, copy_blocked }`. `chapter_no` lấy ở kho. `copy_blocked` là `null` hoặc `{ parent_kind, parent_id, parent_title, reason_key }` từ `copy_restrictions`.
-- `take_incoming_allowed`: `false` khi loại đó hiện trả `conflict.state` cho «Lấy bản gói», để màn không hiện nút hỏng. Người làm liệt kê loại nào ở Bàn giao.
-- Tên và mốc sửa của mục mô-đun đi qua một phương thức mới có mặc định của codec, để N1 không đọc bảng của mô-đun. Codec chưa cài thì trả trống.
+- `VaultImportPreviewRes::Ready` thêm: `story_title` (trống khi gói Toàn Thư viện hoặc gói một mục Thư viện), `package_utc_ms`, `new_count`, `same_count`, `items`. Trường cũ giữ nguyên nghĩa.
+- `items` là các mục cần chọn, xếp theo thứ tự kể rồi theo loại, tên: `{ id, kind, title, chapter_no, using_stories: [{ id, title }], identity_conflict, local_utc_ms, incoming_utc_ms, copy_blocked, take_incoming_allowed, settled_by_keeping }`. `chapter_no` lấy ở kho. `copy_blocked` là `null` hoặc `{ parent_kind, parent_id, parent_title, reason_key }` từ `copy_restrictions`; nhiều hạn chế thì lấy cái đầu theo thứ tự hàm đó trả.
+- **Mốc sửa:** Chương và bản thảo lấy giờ lưu của bản đang viết. Chỉ khác tên hay vị trí thì trống, vì `chapters` không có giờ sửa.
+- `take_incoming_allowed` tính cho **từng mục** từ các dòng khác nhau của nó: `true` chỉ khi chọn «Lấy bản gói» thì không còn dòng nào chưa xử lý, để màn không hiện nút hỏng. Người làm liệt kê loại nào luôn `false` ở Bàn giao.
+- Tên và mốc sửa của mục mô-đun đi qua một phương thức mới có mặc định của codec, để N1 không đọc bảng của mô-đun. Phiếu này cài cho M1, M2, M4 (ca 1, 5, 6 cần tên hồ sơ, tên cảnh); M10 để trống.
 
 ## Miền hỗ trợ
 
@@ -78,7 +85,7 @@ Gói «Mua-gio-chuong» có 138 mục: 14 mục kho chưa có, 120 mục giống
 
 ## Nghiệm thu
 
-- [ ] Mười hai ca của Bảng ca đạt.
+- [ ] Mười ba ca của Bảng ca đạt.
 - [ ] Ca đối chiếu ở Bất biến 1 chạy trên mọi gói mẫu của bộ thử nhập.
 - [ ] Bộ thử nhập, phục hồi hiện có đạt, không nới kỳ vọng.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.

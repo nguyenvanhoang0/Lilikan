@@ -2,19 +2,19 @@
 
 - **Tạo lúc** 2026-12-24 09:50 (UTC+07:00)
 - **Ảnh hưởng đến** `moc_fact_states` (migration mới của `m07_moc`), lệnh Sửa, Gỡ bản ghi của A25 (9-7), codec gói `m07_moc` (9-6), [P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md).
-- **Bản sửa của** Không có. A1.2 #107 (chốt 22/12): bản ghi theo mốc đã gỡ giữ ở Lịch sử thay đổi của hồ sơ, lấy lại từ đó. Lõi đang xóa hẳn hàng. Báo cáo định kì 24/12 08:30 mục 3; chủ dự án đồng ý 24/12 09:23 giữ #107 và mở phiếu. Sửa 24/12 (TL) theo mô phỏng #750, chủ dự án đồng ý 14:18: ghi tiếp khi có hai bản ghi cùng đầu, ô trống sau khi gỡ, ca cho bộ kiểm hợp đồng, nhật ký gộp cũ. P-M57, P-M58 gộp 24/12: tính lại Mục lục, thêm `history.rs`, `merge.rs`.
+- **Bản sửa của** Không có. A1.2 #107 (chốt 22/12): bản ghi theo mốc đã gỡ giữ ở Lịch sử thay đổi của hồ sơ, lấy lại từ đó. Lõi đang xóa hẳn hàng. Báo cáo định kì 24/12 08:30 mục 3; chủ dự án đồng ý 24/12 09:23 giữ #107 và mở phiếu. Sửa 24/12 (TL) theo mô phỏng #750, chủ dự án đồng ý 14:18: ghi tiếp khi có hai bản ghi cùng đầu, ô trống sau khi gỡ, ca cho bộ kiểm hợp đồng, nhật ký gộp cũ. P-M57, P-M58 gộp 24/12: tính lại Mục lục, thêm `history.rs`, `merge.rs`. Sửa 25/12 (TL) theo mô phỏng #823, chủ dự án đồng ý 08:26: ba chỗ sửa bộ thử cũ, `restore_fact` nhận thêm giờ, gộp hồ sơ khi một bên có bản ghi đã gỡ.
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #750 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #823 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-M58](P-M58-lich-su-thay-doi-du-kien.md) (hàm `history`; [P-M47](P-M47-trang-thai-theo-moc.md) đã gộp); **Mở khóa** 9-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
 
-**9 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M63`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**11 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M63`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 14–57 | 14–57 | 126 |
-| 2 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 175–243 | 175–243 | 238 |
+| 1 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 14–68 | 14–68 | 179 |
+| 2 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 172–256 | 172–256 | 289 |
 | 3 | `crates/lilikan-core/src/modules/m07_facts/tests/states/cases.rs` | dòng 300–325 | 300–325 | 77 |
 | 4 | `crates/lilikan-core/src/modules/m07_facts/tests/states/cases.rs` | dòng 430–450 | 430–450 | 75 |
 | 5 | `docs/phieu/P-M58-lich-su-thay-doi-du-kien.md` | dòng 29–34 | 29–34 | 148 |
@@ -22,6 +22,8 @@
 | 7 | `docs/phat-trien/hop-dong/kiem_hop_dong.py` | dòng 303–325 | 303–325 | 181 |
 | 8 | `crates/lilikan-core/src/modules/m07_facts/history.rs` | dòng 1–98 | 1–98 | 305 |
 | 9 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 56–246 | 56–246 | 567 |
+| 10 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 1–55 | 1–55 | 177 |
+| 11 | `crates/lilikan-core/src/modules/m07_facts/tests.rs` | dòng 35–46 | 35–46 | 25 |
 
 ## Mục tiêu
 
@@ -50,18 +52,19 @@ Nơi ở của Hạnh: «Nhà ven sông» từ Chương 1, «Chợ Đêm» từ 
 | 8 | `wiki.time` tắt | gỡ, lấy lại trả `module.off`; đọc lịch sử theo P-M58 |
 | 9 | Lấy lại khi Chương của biên đang ở Lưu trữ | thành công; tra ra Chưa xác định (`boundary_missing`) như bản ghi thường |
 | 10 | Migration trên kho có sẵn bản ghi | mọi hàng nguyên, đang dùng |
-| 11 | Hồ sơ đã gộp | bản ghi đã gỡ đi theo hồ sơ, vẫn ở trạng thái đã gỡ, lấy lại được ở hồ sơ đích |
+| 11 | Hồ sơ đã gộp; bản ghi đã gỡ ở hồ sơ nguồn, rồi ở hồ sơ đích | đi theo hồ sơ, vẫn ở trạng thái đã gỡ, lấy lại được ở hồ sơ đích; không cắt và không làm bỏ qua hàng đang dùng nào của bên kia |
+| 12 | Lấy lại bản ghi ở hồ sơ đích rồi hoàn tác gộp; hoàn tác nhật ký gộp ghi trước phiếu này | `conflict.state`; hoàn tác được |
 
 ## Phạm vi sửa
 
-`docs/phat-trien/sqlite/workspace/m07_moc/` (một migration mới, số kế tiếp), `crates/lilikan-core/src/modules/m07_facts/` và bộ thử (`tests/migration.rs` ghi cứng số thứ tự: giữ ca cũ bằng cách chỉ mở tới số cũ). `docs/phat-trien/hop-dong/kiem_hop_dong.py`: **chỉ** thêm điều kiện bỏ bản ghi đã gỡ vào `_moc_ban_ghi` và một ca trong `kiem_moc` (chèn một bản ghi đã gỡ, gọi `_moc_ban_ghi` thật, rồi quay lui; thiếu ca này thì bỏ điều kiện đi bộ kiểm vẫn xanh), và một câu tương ứng ở `doc/moc.v1.toml` (ngoài làn D, phiếu cho phép, ghi lý do trong PR). Không lệnh Tauri.
+`docs/phat-trien/sqlite/workspace/m07_moc/` (một migration mới, số kế tiếp), `crates/lilikan-core/src/modules/m07_facts/` và bộ thử (`tests/migration.rs` ghi cứng số thứ tự: giữ ca cũ bằng cách chỉ mở tới số cũ), `crates/lilikan-core/tests/profile_merge.rs` (nơi đặt các ca gộp hồ sơ hiện có). `docs/phat-trien/hop-dong/kiem_hop_dong.py`: **chỉ** thêm điều kiện bỏ bản ghi đã gỡ vào `_moc_ban_ghi` và một ca trong `kiem_moc` (chèn một bản ghi đã gỡ, gọi `_moc_ban_ghi` thật, rồi quay lui; thiếu ca này thì bỏ điều kiện đi bộ kiểm vẫn xanh), và một câu tương ứng ở `doc/moc.v1.toml` (ngoài làn D, phiếu cho phép, ghi lý do trong PR). Không lệnh Tauri.
 
 ## Hợp đồng
 
 - Cột `moc_fact_states.removed_utc_ms INTEGER`, trống là đang dùng. Thêm bằng `ALTER TABLE … ADD COLUMN`, không dựng lại bảng.
-- `remove_fact(id, now)` thay `delete_fact`; `restore_fact(id)`; cả hai tìm được bản ghi đã gỡ. Không còn chỗ nào trong `m07_facts` xóa hàng khỏi `moc_fact_states`. Nút Hoàn tác của A25 gọi `restore_fact`.
-- `history(…, include_removed: bool)`; `HistoryItem` thêm `removed_utc_ms: Option<UtcMs>`. Điều kiện «đang dùng» đặt ở **một** chỗ đọc chung, không chép ở từng câu SQL.
-- **Gộp hồ sơ** ([P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md) đã gộp 24/12, phiếu này sửa điểm nối M7 ở `merge.rs`): bản ghi đã gỡ chuyển sang đích cùng hồ sơ, không nối chuỗi, không so trùng; ảnh chụp để hoàn tác gồm cả cột mốc gỡ. Trường mới trong nhật ký có giá trị mặc định: nhật ký ghi trước phiếu này vẫn hoàn tác được, có ca cho việc đó.
+- `remove_fact(id, now)` thay `delete_fact`; `restore_fact(id, now)` ([P-M69](P-M69-doi-moc-anh-huong-du-kien.md) cần giờ để đóng việc); cả hai tìm được bản ghi đã gỡ. Không còn chỗ nào trong `m07_facts` xóa hàng khỏi `moc_fact_states`. Nút Hoàn tác của A25 gọi `restore_fact`.
+- `history(…, include_removed: bool)`; `HistoryItem` thêm `removed_utc_ms: Option<UtcMs>`. Điều kiện «đang dùng» đặt ở **một** chỗ đọc chung (`Fact::load`), không chép ở từng câu SQL; `merge.rs` đọc cả bảng rồi tách bằng Rust.
+- **Gộp hồ sơ** ([P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md) đã gộp 24/12, phiếu này sửa điểm nối M7 ở `merge.rs`): bản ghi đã gỡ chuyển sang đích cùng hồ sơ, không nối chuỗi, không so trùng; ảnh chụp để hoàn tác gồm cả cột mốc gỡ. Nhóm không còn hàng đang dùng thì không đọc mạch kể. Trường mới trong nhật ký có giá trị mặc định: nhật ký ghi trước phiếu này vẫn hoàn tác được, có ca cho việc đó. Gỡ hoặc lấy lại một bản ghi sau khi gộp rồi hoàn tác gộp: `conflict.state`, như mọi hàng đã đổi sau gộp.
 - `moc.v1` không đổi hình dạng: `state_at`, `fact_history`, `states_query` chỉ trả bản ghi đang dùng. Màn Lịch sử đọc bản ghi đã gỡ qua lệnh riêng ở 9-7.
 
 ## Miền hỗ trợ
@@ -77,7 +80,7 @@ MHT-02, MHT-05, MHT-06. Ngoài miền: giá trị bị ghi đè khi `record_from
 ## Nghiệm thu
 
 - [ ] Các ca của Bảng ca đạt, đỏ trước khi sửa; ca 11 chạy được vì P-M57 đã gộp.
-- [ ] Các ca của P-M47, P-M58 vẫn đạt. Được sửa đúng một ca: `preserve_uncertain_ends` so cả bảng sau khi gỡ nên sẽ đỏ, nay so các bản ghi đang dùng.
+- [ ] Các ca của P-M47, P-M58 vẫn đạt. Được sửa kỳ vọng đúng một ca: `preserve_uncertain_ends` so cả bảng sau khi gỡ nên sẽ đỏ, nay so các bản ghi đang dùng. Ngoài ra chỉ đổi cách gọi: `delete_fact` thành `remove_fact`, thêm tham số cuối ở các chỗ gọi `history`, và hàm mở kho tới `0002` cho ca migration cũ.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
