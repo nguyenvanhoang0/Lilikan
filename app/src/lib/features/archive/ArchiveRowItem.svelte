@@ -183,7 +183,7 @@
   }
 
   /* Hiện khi rê hoặc Tab vào hàng. Dùng độ mờ để Tab vẫn tới được nút. */
-  .purge {
+  button.purge {
     opacity: 0;
   }
 

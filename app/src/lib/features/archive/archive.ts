@@ -52,6 +52,8 @@ export interface ArchiveVolume {
   // Mốc của Truyện gọi theo Quyển này, ví dụ «Đầu Quyển 3».
   readonly anchors: number;
   readonly planned_scenes: number;
+  // Lần sửa cuối, đã là chữ của dữ liệu; không có thì đầu trang không ghi.
+  readonly edited?: string;
 }
 
 export interface ArchiveChapter {
@@ -133,6 +135,8 @@ export interface ArchiveRow {
   readonly id: string;
   readonly kind: ItemKind;
   readonly name: string;
+  // Tên trần, không kèm số Chương hay số Quyển: trong câu phải có ngoặc «».
+  readonly bare: boolean;
   readonly story_id: string | null;
   readonly story_title: string | null;
   readonly day: string;
@@ -399,6 +403,7 @@ export function archiveRows(state: ArchiveState): ArchiveRow[] {
   function row(id: string, batch: Batch): ArchiveRow | null {
     const base = {
       id,
+      bare: true,
       day: batch.day,
       volume: null,
       place: null,
@@ -440,6 +445,7 @@ export function archiveRows(state: ArchiveState): ArchiveRow[] {
         ...story(volume.story_id),
         kind: "volume",
         name: volume.title,
+        bare: false,
         number: volume.number,
         after:
           state.volumes
@@ -464,6 +470,7 @@ export function archiveRows(state: ArchiveState): ArchiveRow[] {
       ...story(item.story_id),
       kind: chapter ? "chapter" : "doc",
       name: chapter ? chapter.label : item.title,
+      bare: !chapter || chapter.label === chapter.title,
       number: chapter?.number ?? null,
       volume: home ? { number: home.number, title: home.title } : null,
       carrier:

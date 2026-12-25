@@ -49,10 +49,19 @@
   let busy = $state(false);
   let root: HTMLDivElement;
   let cancelSlot = $state<HTMLSpanElement>();
+  // Việc chạy sau khi hộp đóng: báo kết quả, hoặc lệnh phụ.
   let after: (() => void) | undefined;
+  let mounted = true;
 
   function focusCancel(): void {
     void tick().then(() => cancelSlot?.querySelector("button")?.focus());
+  }
+
+  // Lấy ra trước khi chạy, để mỗi việc chỉ chạy một lần dù hộp đóng xong hay bị gỡ trước.
+  function takeAfter(): (() => void) | undefined {
+    const next = after;
+    after = undefined;
+    return next;
   }
 
   async function submit(): Promise<void> {
@@ -63,7 +72,9 @@
     busy = outcome.kind === "busy";
     if (outcome.kind !== "done") return;
     after = () => ondone(outcome);
-    open = false;
+    // Rời màn trong lúc đang ghi: không còn sự kiện `close` nào để chờ.
+    if (mounted) open = false;
+    else takeAfter()?.();
   }
 
   function refresh(): void {
@@ -78,13 +89,18 @@
     // và chỗ focus kế tiếp không bị ghi đè.
     const onClose = () => {
       globalThis.setTimeout(() => {
-        const next = after;
+        const next = takeAfter();
         onclosed();
         next?.();
       });
     };
     root.addEventListener("close", onClose, true);
-    return () => root.removeEventListener("close", onClose, true);
+    // Lệnh đã ghi xong mà màn bị gỡ trước khi hộp kịp đóng thì vẫn phải báo, nếu không sẽ mất Hoàn tác.
+    return () => {
+      mounted = false;
+      root.removeEventListener("close", onClose, true);
+      takeAfter()?.();
+    };
   });
 </script>
 

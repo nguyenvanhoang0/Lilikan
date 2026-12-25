@@ -158,7 +158,7 @@
 
   function chapterDone(
     chapter: ArchiveChapter,
-    before: readonly ArchiveChapter[],
+    seen: VolumeView,
     verb: Verb,
     outcome: Done,
   ): void {
@@ -175,11 +175,13 @@
         ),
         undone: t("archive.toast.chapter_undone", {
           number: chapter.number,
-          volume: short,
+          volume: volumeShort(seen.volume.number),
         }),
       },
       {
-        focus: nextFocus(before, view?.chapters ?? [], chapter.id),
+        focus: mounted
+          ? nextFocus(seen.chapters, view?.chapters ?? [], chapter.id)
+          : null,
         view: chapter.id,
         back: chapter.id,
       },
@@ -188,9 +190,9 @@
 
   // Chương có mục đi kèm thì xem trước; không có gì đi kèm thì đi ngay, có Hoàn tác.
   async function removeChapter(id: string, verb: Verb): Promise<void> {
-    const before = view?.chapters ?? [];
-    const chapter = before.find((item) => item.id === id);
-    if (!chapter || readOnly || running) return;
+    const seen = view;
+    const chapter = seen?.chapters.find((item) => item.id === id);
+    if (!seen || !chapter || readOnly || running) return;
     if (chapter.attached.length > 0) {
       box = { kind: "chapter", chapter, verb };
       return;
@@ -199,7 +201,7 @@
     const outcome = await onrun({ kind: "archive", id });
     running = false;
     if (outcome.kind === "busy") failed = { chapterId: id, verb };
-    else chapterDone(chapter, before, verb, outcome);
+    else chapterDone(chapter, seen, verb, outcome);
   }
 
   function ungroupDone(seen: VolumeView, outcome: Done): void {
@@ -244,7 +246,10 @@
         message: t("archive.toast.archived", {
           name: withAttached(volumeName(seen.volume), members.length),
         }),
-        undone: t("archive.toast.volume_undone", { volume: short, story }),
+        undone: t("archive.toast.volume_undone", {
+          volume: volumeShort(seen.volume.number),
+          story: seen.story_title,
+        }),
       },
       { focus: null, view: seen.volume.id, back: null },
     );
@@ -360,6 +365,9 @@
                 drafts: view.drafts.length,
               })
             : t("archive.volume.summary", { chapters: view.chapters.length })}
+          {#if view.volume.edited}
+            · {t("archive.volume.edited", { day: view.volume.edited })}
+          {/if}
         </p>
       </div>
       <div class="actions">
@@ -446,10 +454,8 @@
       onopened={onpreview}
       onsubmit={() => {
         const seen = { chapter, verb };
-        return submit(
-          { kind: "archive", id: chapter.id },
-          ({ chapters }, outcome) =>
-            chapterDone(seen.chapter, chapters, seen.verb, outcome),
+        return submit({ kind: "archive", id: chapter.id }, (volume, outcome) =>
+          chapterDone(seen.chapter, volume, seen.verb, outcome),
         );
       }}
       onclosed={() => (box = null)}

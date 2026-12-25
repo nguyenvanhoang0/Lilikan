@@ -71,11 +71,8 @@ export function withAttached(name: string, count: number): string {
 
 export function restoredText(row: ArchiveRow, outsideVolume: boolean): string {
   const story = row.story_title ?? "";
-  const plain = row.kind === "volume" || row.kind === "chapter";
   const name = withAttached(
-    plain && row.name !== ""
-      ? rowName(row)
-      : t("archive.quoted", { name: rowName(row) }),
+    row.bare ? t("archive.quoted", { name: rowName(row) }) : rowName(row),
     countAll(row.attached),
   );
   if (row.kind === "volume")

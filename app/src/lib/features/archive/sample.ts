@@ -63,7 +63,7 @@ const volume = (
 });
 
 const VOLUMES: readonly ArchiveVolume[] = [
-  volume(2, "Gió chướng"),
+  volume(2, "Gió chướng", { edited: "hôm nay" }),
   volume(3, "Ra cửa sông", { anchors: 1 }),
   volume(4, "Nước rong"),
   volume(5, "Con nước lớn"),

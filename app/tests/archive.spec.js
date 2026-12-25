@@ -203,6 +203,14 @@ test.describe("chapters", () => {
 });
 
 test.describe("volumes", () => {
+  test("the heading says when volume 2 was last edited", async ({ page }) => {
+    await openVolume(page);
+    await expect(frame(page)).toContainText("4 Chương · sửa lần cuối hôm nay");
+    await openVolume(page, 3);
+    await expect(frame(page)).toContainText("4 Chương · 1 bản thảo");
+    await expect(frame(page)).not.toContainText("sửa lần cuối");
+  });
+
   test("an empty volume goes at once, without a link to the archive", async ({
     page,
   }) => {
@@ -325,6 +333,125 @@ test.describe("volumes", () => {
   });
 });
 
+// Bấm nút chính của hộp rồi rời màn, `delay` là `null` thì ngay trong cùng một lượt xử lý.
+async function submitAndLeave(page, name, hash, delay) {
+  const button = await inDialog(page, name).elementHandle();
+  await page.evaluate(
+    ([target, next, wait]) => {
+      const leave = () => (location.hash = next);
+      target.click();
+      if (wait === null) leave();
+      else setTimeout(leave, wait);
+    },
+    [button, hash, delay],
+  );
+}
+
+test.describe("leaving while the box is closing", () => {
+  const PLACES = ["Con nước ngược", "Qua vàm"];
+
+  for (const [when, delay] of [
+    ["in the same task", null],
+    ["in the next task", 0],
+    ["just after", 20],
+  ])
+    test(`removing a volume still offers undo: ${when}`, async ({ page }) => {
+      await openVolume(page, 8);
+      await volumeCommand(page, 8, "Xóa Quyển");
+      await submitAndLeave(page, KEEP_CONTENT, "#/p/archive", delay);
+      await expect(toast(page)).toHaveCount(1);
+      await expect(toast(page)).toContainText("Đã xóa Quyển 8.");
+      for (const name of PLACES)
+        await expect(row(page, name).locator("[data-place]")).toHaveText(
+          "Ngoài Quyển",
+        );
+      await undo(page);
+      await expect(toast(page)).toContainText("Đã hoàn tác. Quyển 8 trở lại.");
+      for (const name of PLACES)
+        await expect(row(page, name).locator("[data-place]")).toHaveText(
+          "Mùa gió chướng › Quyển 8 · Ngược dòng",
+        );
+    });
+
+  test("archiving keeps naming its own volume on another volume's page", async ({
+    page,
+  }) => {
+    const other = `#/p/archive-actions?volume=${volumeId(8)}`;
+    await openVolume(page, 3);
+    await volumeCommand(page, 3, "Lưu trữ cả Quyển…");
+    await submitAndLeave(page, "Lưu trữ 6 mục", other, null);
+    await expect(toast(page)).toContainText(
+      "Đã lưu trữ Quyển 3 · Ra cửa sông và 5 mục đi kèm.",
+    );
+    await undo(page);
+    await expect(toast(page)).toContainText(
+      "Đã hoàn tác. Quyển 3 trở lại Mùa gió chướng.",
+    );
+
+    await openVolume(page);
+    await chapterCommand(page, CHAPTER_12, /^Lưu trữ/);
+    await submitAndLeave(page, "Lưu trữ 10 mục", other, null);
+    await undo(page);
+    await expect(toast(page)).toContainText(
+      "Đã hoàn tác. Chương 12 trở lại Quyển 2.",
+    );
+  });
+
+  test("the notice still leads to the archived row", async ({ page }) => {
+    await openVolume(page);
+    await chapterCommand(page, CHAPTER_12, /^Lưu trữ/);
+    await submitAndLeave(
+      page,
+      "Lưu trữ 10 mục",
+      `#/p/archive-actions?volume=${volumeId(8)}`,
+      null,
+    );
+    await toast(page)
+      .getByRole("button", { name: "Xem trong Lưu trữ" })
+      .click();
+    await expect(row(page, CHAPTER_12)).toHaveAttribute(
+      "data-highlighted",
+      "true",
+    );
+  });
+
+  test("restoring from the choice box still offers undo", async ({ page }) => {
+    await openArchive(page);
+    await askWharf(page);
+    await submitAndLeave(page, "Khôi phục", "#/p/archive-actions", null);
+    await expect(toast(page)).toContainText(`${VOLUME_4} và «Bến đợi»`);
+    await undo(page);
+    await expect(toast(page)).toContainText("«Bến đợi» trở lại Lưu trữ.");
+    await go(page, "#/p/archive");
+    await total(page, "50 mục");
+  });
+
+  test("purging still closes the old undo notice of that chapter", async ({
+    page,
+  }) => {
+    await openVolume(page);
+    await chapterCommand(page, CHAPTER_13, "Lưu trữ");
+    await go(page, "#/p/archive");
+    await purge(page, CHAPTER_13).focus();
+    await page.keyboard.press("Enter");
+    await submitAndLeave(page, "Xóa vĩnh viễn", "#/p/archive-actions", null);
+    await expect(toast(page)).toContainText("Đã xóa vĩnh viễn");
+    await expect(
+      toast(page).getByRole("button", { name: "Hoàn tác" }),
+    ).toHaveCount(0);
+  });
+
+  test("cancelling and leaving reports nothing", async ({ page }) => {
+    await openVolume(page, 8);
+    await volumeCommand(page, 8, "Xóa Quyển");
+    await submitAndLeave(page, "Hủy", "#/p/archive", null);
+    await expect(row(page, PLACES[0]).locator("[data-place]")).toHaveText(
+      "Mùa gió chướng › Quyển 8 · Ngược dòng",
+    );
+    await expect(toast(page)).toHaveCount(0);
+  });
+});
+
 test.describe("restoring from an archived volume", () => {
   test("outside the volume: volume 4 stays; undo asks again next time", async ({
     page,
@@ -334,7 +461,7 @@ test.describe("restoring from an archived volume", () => {
     await dialog(page).getByText("Đặt ngoài Quyển").click();
     await inDialog(page, "Khôi phục").click();
     await expect(toast(page)).toContainText(
-      "Đã khôi phục Bến đợi về Mùa gió chướng › Chương ngoài Quyển.",
+      "Đã khôi phục «Bến đợi» về Mùa gió chướng › Chương ngoài Quyển.",
     );
     await expect(row(page, "Bến đợi")).toHaveCount(0);
     await expect(row(page, VOLUME_4)).toHaveCount(1);
@@ -624,6 +751,12 @@ test.describe("situations", () => {
     await expect(rows(page)).toHaveCount(24);
     for (const button of await rows(page).getByRole("button").all())
       await expect(button).toBeDisabled();
+    // Nút xóa vĩnh viễn vẫn chỉ hiện khi rê vào hàng.
+    const name = "Người giữ đèn";
+    await page.mouse.move(0, 0);
+    await expect(purge(page, name)).toHaveCSS("opacity", "0");
+    await row(page, name).hover();
+    await expect(purge(page, name)).toHaveCSS("opacity", "0.45");
     await goToPage(page, 2);
     await expect(rows(page)).toHaveCount(24);
 
@@ -699,8 +832,22 @@ test.describe("situations", () => {
     await expect(row(page, "Bến đợi")).toHaveCount(1);
     await frame(page).getByRole("button", { name: "Thử lại" }).click();
     await expect(toast(page)).toContainText(
-      "Đã khôi phục Bến đợi về Quyển 4, vị trí 34.",
+      "Đã khôi phục «Bến đợi» về Quyển 4, vị trí 34.",
     );
+  });
+
+  test("busy: undoing the half restore clears its retry", async ({ page }) => {
+    await openArchive(page, "?state=busy");
+    await askWharf(page);
+    await inDialog(page, "Khôi phục").click();
+    await inDialog(page, "Thử lại").click();
+    await expect(toast(page)).toContainText("còn ở Lưu trữ");
+    const again = frame(page).getByRole("button", { name: "Thử lại" });
+    await expect(again).toBeVisible();
+    await undo(page);
+    await expect(row(page, VOLUME_4)).toHaveCount(1);
+    await expect(again).toHaveCount(0);
+    await askWharf(page);
   });
 
   test("busy on the volume page: the row stays and retry finishes it", async ({

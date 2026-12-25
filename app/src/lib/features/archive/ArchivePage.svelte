@@ -171,7 +171,7 @@
       message,
       onundo: () => void undoWith(undos, row.id, undone),
     });
-    void focusRow(nextFocus(before, matches, clicked));
+    if (mounted) void focusRow(nextFocus(before, matches, clicked));
   }
 
   // Khôi phục thẳng, không cần hỏi. Hàng đi cùng Quyển thì khôi phục Quyển của nó.
@@ -261,15 +261,20 @@
         );
         return;
       }
+      // Quyển trở lại Lưu trữ thì lượt của Chương không còn gì để thử lại.
+      const undoVolume = async () => {
+        await first.undo?.();
+        if (failed === own) failed = null;
+      };
       announceRestored(
         volume,
         before,
-        [first.undo],
+        [undoVolume],
         t("archive.toast.restored_half", values),
         t("archive.toast.restore_undone", { name: rowName(volume) }),
       );
       failed = own;
-      void focusRow(row.id);
+      if (mounted) void focusRow(row.id);
     };
     return first;
   }
@@ -296,14 +301,15 @@
       showToast({
         message: t("archive.toast.purged", { name: rowName(row) }),
       });
-    void focusRow(nextFocus(before, matches, row.id));
+    if (mounted) void focusRow(nextFocus(before, matches, row.id));
   }
 
-  // Dải kho bận làm lại đúng việc đã hỏng.
+  // Dải kho bận làm lại đúng việc đã hỏng. Đi qua `onrestore` vì từ lúc hỏng, Quyển cũ có thể đã vào Lưu trữ và phải
+  // hỏi lại.
   function retry(): void {
     const row = rows.find((item) => item.id === failed?.id);
     failed = null;
-    if (row) void restore(row);
+    if (row) onrestore(row);
   }
 </script>
 

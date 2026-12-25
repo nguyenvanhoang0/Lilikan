@@ -110,7 +110,7 @@ Xóa Chương 13 không kéo theo gì: đi ngay, thông báo có Hoàn tác. Xó
 
 - **Đã đọc** 11/11. Đọc thêm: cây khối và kiểu dáng của A20 mục 1 trong tệp HTML (Thiết kế dẫn tới); `UsageDialog` (P-B67), `ChapterRows` của `structure` (P-B79) để theo cùng cách đóng hộp và mở menu.
 - **Đã xong** Hai màn mẫu `archive` và `archive-actions` ở `app/src/lib/features/archive/`. Luật nằm ở `archive.ts` (hàm thuần), màn nhận dữ liệu và `onrun(command)` qua props. Tham số xem thử: `?volume=`, `?case=stale`, `?branch=other` (không phải nhánh chính), `?focus=`.
-- **Kiểm** `archive.spec.js` 39 ca, `archive.test.js` 9 ca. Kết quả bộ đầy đủ ở bình luận PR. Chờ Người kiểm xem hình trên Windows.
+- **Kiểm** `archive.spec.js` 49 ca, `archive.test.js` 9 ca. Kết quả bộ đầy đủ ở bình luận PR. Chờ Người kiểm xem hình trên Windows.
 - **Cho phiếu nối lệnh**
   - Cần lệnh đọc số mục đi kèm của một Chương (bản thảo cấu thành, ghi chú, phiên bản): «9 mục» của Chương 12.
   - Lõi chưa có hàm xóa vĩnh viễn Quyển.
@@ -118,7 +118,8 @@ Xóa Chương 13 không kéo theo gì: đi ngay, thông báo có Hoàn tác. Xó
   - Bản thảo đi theo Quyển chờ P-A66.
   - Màn nhận toàn bộ hàng rồi tự lọc, phân trang; nối lệnh có thể đổi sang đọc theo trang.
 - **Hạn chế** Khôi phục mục thuộc một Timeline hay Truyện cũng đang ở Lưu trữ thì mẫu cho về thẳng, chưa hỏi.
-- **Tiêu hao** 1 phiên; % hạn mức và ngữ cảnh không đo được trong phiên.
+- **Sửa sau duyệt vòng 1** Bất biến: lệnh trong hộp đã ghi xong thì kết quả được báo đúng một lần, dù hộp đóng xong hay màn bị gỡ trước; lệnh chưa ghi thì không báo gì. Trên mã cũ, 10 ca mới hoặc sửa đỏ (rời màn ngay trong lượt bấm, dải Thử lại còn sau Hoàn tác, nút xóa hiện sẵn ở kho chỉ đọc, chữ theo canvas), nay đạt.
+- **Tiêu hao** 2 phiên; % hạn mức và ngữ cảnh không đo được trong phiên.
 
 **Chỗ lệch bản sao**
 
@@ -136,9 +137,11 @@ Xóa Chương 13 không kéo theo gì: đi ngay, thông báo có Hoàn tác. Xó
 | Ô tìm | Chữ gợi ý, kính lúp | Nhãn phía trên | `TextField` dùng chung |
 | Đang tải, bận, khóa | Năm hàng chờ; câu riêng | `LoadingState`, `ViewStateNotice` | Phiếu |
 | Lần đầu | Ô lọc mờ | Không có bộ lọc | Bảng tình huống A20 |
+| Trang Quyển 3 | «Viết tiếp · Chương 28» | «Viết tiếp · Chương 29» | Cùng bản sao ghi Chương 28 «Xong nháp», Chương 29 «Đang viết»; Quyển 2 cũng trỏ Chương đang viết |
+| Cột cuối của hàng tiêu đề | «Thao tác» cho trình đọc màn hình | Không có | Bảng là danh sách, hàng tiêu đề ẩn với trình đọc; mỗi nút đã đọc kèm tên mục |
 | Công cụ tắt | Không có câu | Một câu «Các mục vẫn còn trong kho» | Bảng tình huống A20 |
 
 **Câu hỏi cho TL**
 
-1. Bản thảo lưu trữ riêng mà Quyển của nó cũng ở Lưu trữ: phiếu chỉ nói về Chương. Đã chọn hỏi cùng hộp, lựa chọn sau là «Đặt vào Bản thảo của Truyện» (theo bảng «Khôi phục về đâu»). Đúng không?
+1. Bản thảo lưu trữ riêng mà Quyển của nó cũng ở Lưu trữ: phiếu chỉ nói về Chương. Đã chọn hỏi cùng hộp, lựa chọn sau là «Đặt vào Bản thảo của Truyện». Người duyệt vòng 1 xác nhận đúng theo bảng «Khôi phục về đâu».
 2. Danh mục `KIND` chưa có mã cho Timeline và thẻ Wiki. Màn mẫu dùng tạm `tl_timeline`, `wiki_tag`; phiếu nối lệnh cần mã chính thức.
