@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `lib_volume_delete`, hoàn tác xóa Quyển, khôi phục Quyển; [P-B80](P-B80-luu-tru-xoa-khoi-phuc.md); phiếu nối màn Lưu trữ (dự kiến).
 - **Bản sửa của** Không có. Đặc tả 09 mục «Xóa, lưu trữ Quyển và đánh số» (02/12) và A1.2 #118 (24/12) nói mọi nội dung về cấp Truyện, còn lõi trả `conflict.state` khi Quyển có bản thảo. Chủ dự án đồng ý theo thiết kế 24/12 23:42.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N2) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N2) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md), [P-A63](P-A63-hoan-tac-dat-chuong-ngoai-quyen.md) đã gộp); **Mở khóa** phiếu nối màn Lưu trữ (dự kiến)
 
 ## Mục lục đọc
