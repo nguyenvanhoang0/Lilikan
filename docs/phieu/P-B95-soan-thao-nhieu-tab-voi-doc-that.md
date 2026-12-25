@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo; [P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-B48](P-B48-noi-timeline-canh.md); mọi màn `place: "tab"` khi nối lệnh; [P-B76](P-B76-viet-tiep-va-thanh-trang-thai.md).
 - **Bản sửa của** Không có. Phiếu nối của [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md). Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #790, chủ dự án đồng ý 08:26: cho sửa Rust để trả quyền sửa khi mở bài lỗi, nhớ ngữ cảnh của từng khung, đóng khung Phụ đang sửa, bấm lại khung cũ khi đang chờ.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N0, N6) · **Mô phỏng** #790 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N0, N6) · **Mô phỏng** #790 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) đã gộp #570); **Mở khóa** [P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-B48](P-B48-noi-timeline-canh.md)
 
 ## Mục lục đọc
