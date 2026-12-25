@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện (nhóm Lưu trữ), trang Quyển
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): Xóa Quyển theo lõi, khôi phục chỗ khác là dữ liệu mẫu. Sửa 23/12 (TL) theo mô phỏng #657, chủ dự án đồng ý 14:01: cỡ hộp dùng chung, Quyển còn bản thảo chặn cả hai cách, dòng kết quả sau Xóa vĩnh viễn, câu từng tình huống. Sửa 24/12 (TL) theo báo cáo định kì 08:30, chủ dự án đồng ý 09:23: đặt ngoài Quyển theo lõi P-A60, phân biệt Chương Lưu trữ riêng với Chương đi cùng Quyển. Sửa 24/12 (TL) theo mô phỏng #740, chủ dự án đồng ý 14:18: «Khôi phục Quyển trước» đưa cả Chương về, Hoàn tác sau «Đặt ngoài Quyển», hàng đi cùng, nghĩa của số mục đi kèm. Sửa 24/12 (TL) theo mô phỏng #779, chủ dự án đồng ý 24/12 22:13: Quyển còn Chương ở Lưu trữ không phải Quyển rỗng, xóa vĩnh viễn Quyển khi còn Chương lưu trữ riêng, nghĩa của `busy`, thứ tự hàng. Sửa 24/12 (TL) theo thiết kế #804, chủ dự án đồng ý 23:42: một hộp Xóa Quyển, bản thảo đi theo Quyển, không chặn nữa. Sửa 25/12 (TL) theo mô phỏng #811, chủ dự án đồng ý 08:26: bốn mục cùng về với Quyển 4, bản thảo đi cùng cũng chỉ khôi phục từ Quyển, Hủy ở hộp Lưu trữ thì đóng hẳn.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #811 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #811 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
