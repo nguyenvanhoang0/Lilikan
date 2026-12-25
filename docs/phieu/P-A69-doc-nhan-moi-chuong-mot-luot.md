@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `n2_library`; nút nhãn trên dòng Chương, trang Tiến độ, hộp Dời và Gom (phiếu nối, dự kiến).
 - **Bản sửa của** Không có. Thấy khi viết [P-E02](P-E02-tao-quyen-va-doi-chuong-that.md): `lib_progress_get` chỉ đọc một Chương, và chưa lệnh nào trả cách đánh số của loại Chương, nên màn của [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md) chưa có nguồn. Hoàn tác nhãn thuộc [P-A65](P-A65-doi-nhieu-chuong-va-hoan-tac-nhan.md). Chủ dự án đồng ý 25/12 09:36. Sửa 25/12 (TL) theo mô phỏng #845, chủ dự án đồng ý 15:37: bỏ kế thừa nhánh cha khỏi ca 8, định nghĩa bản lưu mới nhất, ghi rõ trường nào trống được.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #845 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #845 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B88](P-B88-lenh-xac-nhan-moc-tien-do.md) đã gộp #629); **Mở khóa** nối nhãn Chương (dự kiến, sau [P-E02](P-E02-tao-quyen-va-doi-chuong-that.md), [P-A65](P-A65-doi-nhieu-chuong-va-hoan-tac-nhan.md))
 
 ## Mục lục đọc
@@ -75,9 +75,9 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Hàm đọc
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Hàm đọc
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -89,3 +89,13 @@
 Hoàn tác nhãn, dời nhiều Chương ([P-A65](P-A65-doi-nhieu-chuong-va-hoan-tac-nhan.md)); lệnh Tauri và giao diện; đích đăng.
 
 ## Bàn giao
+
+- Đã đọc: 11/11. Đọc thêm: `restore.rs`, `mod.rs` và `retention/storage.rs` của N4 (lần khôi phục không đổi nội dung nối vào đâu, mốc nào bị dọn).
+- Đã xong: `story_chapter_stages` ở `n2_library/chapter_stages.rs`; hàm đọc theo tập `latest_main_writes` ở `n4_versions/latest.rs`. `current_progress` và lượt đọc cả nhánh dùng chung một câu chọn mốc hiện hành; thứ tự hiển thị dùng chung hàm với `lib_progress_get`.
+- Bản mới nhất khi đầu bản chính không ghi nội dung: lấy lần ghi nội dung trước đó theo thứ tự ghi, ưu tiên lần có cùng nội dung với đầu. Nhờ vậy lần ghi của nhánh khác trên cùng phiên bản không chen vào (có ca thử).
+- Kiểm: 12 bộ thử mới đạt, bộ kiểm đầy đủ ở thân PR. 11 bộ thử đỏ trên khung hàm trả rỗng; ca Truyện hay nhánh sai là hồi quy của `story_context`.
+- Ca 9: 3.000 Chương, 60.000 hàng xác nhận, đọc khoảng 130 ms (bản dựng debug, Linux, ba lượt 131–138 ms). Chạy lại: `cargo test -p lilikan-core --lib reads_3000_chapters -- --ignored --nocapture`.
+- Còn mở: phiếu nối thêm lệnh Tauri và `TS`.
+- Tiêu hao: không đo được % hạn mức; 1 phiên.
+
+**Câu hỏi cho chủ dự án:** Không có.
