@@ -76,10 +76,10 @@ Xóa Chương 13 không kéo theo gì: đi ngay, thông báo có Hoàn tác. Xó
 
 ## Tiến độ
 
-- [ ] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
-- [ ] Màn và dữ liệu mẫu
-- [ ] Các tình huống, bàn phím, focus
-- [ ] Ảnh chụp, nợ hình, Bàn giao
+- [x] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
+- [x] Màn và dữ liệu mẫu
+- [x] Các tình huống, bàn phím, focus
+- [x] Ảnh chụp, nợ hình, Bàn giao
 
 ## Nghiệm thu
 
@@ -107,3 +107,38 @@ Xóa Chương 13 không kéo theo gì: đi ngay, thông báo có Hoàn tác. Xó
 Đổi tên, gộp, lưu trữ hồ sơ Wiki đang dùng ([P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md)); Lịch sử cấu trúc; mở lại sau tắt đột ngột; xóa vai trò, Arc, bản ghi theo mốc. Nối lệnh thật (phiếu nối dây, dự kiến; lệnh Xóa vĩnh viễn còn chờ chốt).
 
 ## Bàn giao
+
+- **Đã đọc** 11/11. Đọc thêm: cây khối và kiểu dáng của A20 mục 1 trong tệp HTML (Thiết kế dẫn tới); `UsageDialog` (P-B67), `ChapterRows` của `structure` (P-B79) để theo cùng cách đóng hộp và mở menu.
+- **Đã xong** Hai màn mẫu `archive` và `archive-actions` ở `app/src/lib/features/archive/`. Luật nằm ở `archive.ts` (hàm thuần), màn nhận dữ liệu và `onrun(command)` qua props. Tham số xem thử: `?volume=`, `?case=stale`, `?branch=other` (không phải nhánh chính), `?focus=`.
+- **Kiểm** `archive.spec.js` 38 ca, `archive.test.js` 9 ca. Kết quả bộ đầy đủ ở bình luận PR. Chờ Người kiểm xem hình trên Windows.
+- **Cho phiếu nối lệnh**
+  - Cần lệnh đọc số mục đi kèm của một Chương (bản thảo cấu thành, ghi chú, phiên bản): «9 mục» của Chương 12.
+  - Lõi chưa có hàm xóa vĩnh viễn Quyển.
+  - «Khôi phục Quyển 4 trước» gọi hai lượt; lượt sau lỗi thì màn đã báo Quyển về, Chương còn ở Lưu trữ.
+  - Bản thảo đi theo Quyển chờ P-A66.
+  - Màn nhận toàn bộ hàng rồi tự lọc, phân trang; nối lệnh có thể đổi sang đọc theo trang.
+- **Hạn chế** Khôi phục mục thuộc một Timeline hay Truyện cũng đang ở Lưu trữ thì mẫu cho về thẳng, chưa hỏi.
+- **Tiêu hao** 1 phiên; % hạn mức và ngữ cảnh không đo được trong phiên.
+
+**Chỗ lệch bản sao**
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Đầu trang Lưu trữ | «Thư viện», hàng nhóm, nút về | Không vẽ | Vỏ Thư viện vẽ (P-B62) |
+| Mục mỗi trang, ‹ 1/3 › | Có bộ chọn 12, 24, 48 | Không bộ chọn; `Pagination` dùng chung | Phiếu; thành phần có sẵn |
+| Hàng đi cùng Quyển | Như mọi hàng | «Đi cùng Quyển 4», «Khôi phục Quyển 4», không Xóa vĩnh viễn | Phiếu, P-A60 |
+| Quyển 4 | Hai Chương đi cùng | Một Chương, một bản thảo | Phiếu |
+| Hộp hỏi nơi khôi phục | «Đặt vào Chương ngoài Quyển» | «Đặt ngoài Quyển» | Phiếu |
+| Hộp Xóa vĩnh viễn | 520 px | 560 px | Phiếu |
+| Đầu hộp | Đường dẫn trên tiêu đề, không nút × | Tiêu đề trước, có × | `Dialog` dùng chung |
+| Menu | Có biểu tượng; lý do khi mờ | Không biểu tượng; lý do ở dải đầu trang | `MenuItem` không có chỗ |
+| Trang Quyển 2, 3 | Hai bộ nút khác nhau | Cùng một bộ, có cả ⋯ và Lưu trữ | Một màn cho mọi Quyển |
+| Ô tìm | Chữ gợi ý, kính lúp | Nhãn phía trên | `TextField` dùng chung |
+| Đang tải, bận, khóa | Năm hàng chờ; câu riêng | `LoadingState`, `ViewStateNotice` | Phiếu |
+| Lần đầu | Ô lọc mờ | Không có bộ lọc | Bảng tình huống A20 |
+| Công cụ tắt | Không có câu | Một câu «Các mục vẫn còn trong kho» | Bảng tình huống A20 |
+
+**Câu hỏi cho TL**
+
+1. Bản thảo lưu trữ riêng mà Quyển của nó cũng ở Lưu trữ: phiếu chỉ nói về Chương. Đã chọn hỏi cùng hộp, lựa chọn sau là «Đặt vào Bản thảo của Truyện» (theo bảng «Khôi phục về đâu»). Đúng không?
+2. Danh mục `KIND` chưa có mã cho Timeline và thẻ Wiki. Màn mẫu dùng tạm `tl_timeline`, `wiki_tag`; phiếu nối lệnh cần mã chính thức.
