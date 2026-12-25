@@ -403,6 +403,9 @@ impl<'a> ImportRun<'a> {
                 count += 1;
             }
         }
+        let (kit_wrote, kit_count) = self.apply_empty_incoming_kits(tx, &plan, now)?;
+        changed |= kit_wrote;
+        count += kit_count;
         self.scope_id = target_scope(tx, source.package.manifest.scope, &plan)?;
         self.changed |= changed;
         if changed {
@@ -696,6 +699,9 @@ impl<'a> ImportRun<'a> {
             }
         } else if plan.targets_local_library(original) && comparison.state != Match::New {
             "keep_local"
+        } else if plan.is_library_config(original) && comparison.state == Match::New {
+            // Gói không bao giờ thêm dòng cấu hình mới vào Thư viện ở máy (Quyết định TL 25/12 #848).
+            "keep_local"
         } else if comparison.state == Match::New
             && kind == "content_asset"
             && !content_exists(tx, text(&record, "content_key")?)?
@@ -761,6 +767,53 @@ impl<'a> ImportRun<'a> {
         self.parent_effects.observe(plan, original, &key, result);
         receipt_item(tx, self.staged.job_id, &key, result, target, Some(kind))?;
         Ok(Some(changed))
+    }
+
+    fn apply_empty_incoming_kits(
+        &mut self,
+        tx: &Transaction<'_>,
+        plan: &Reconciliation<'_>,
+        now: UtcMs,
+    ) -> Result<(bool, usize), AppError> {
+        let mut changed = false;
+        let mut count = 0;
+        for &(target_id, target_kind) in plan.empty_incoming_kit_targets() {
+            if self.created_objects.contains(&target_id) {
+                continue;
+            }
+            let key = format!(
+                "kit_apply:{}",
+                json!({ "target_id": target_id, "target_kind": target_kind })
+            );
+            if self.committed.contains_key(&key) {
+                continue;
+            }
+            let result = match plan.config_owner_decision(target_kind, target_id) {
+                Some(ImportDecision::Copy) => continue,
+                Some(ImportDecision::TakeIncoming) => {
+                    if records::undo_kit_applies(tx, target_id, target_kind, &BTreeSet::new(), now)?
+                        > 0
+                    {
+                        changed = true;
+                        "take_incoming"
+                    } else {
+                        "reuse"
+                    }
+                }
+                Some(ImportDecision::KeepLocal) => "keep_local",
+                None => UNRESOLVED,
+            };
+            receipt_item(
+                tx,
+                self.staged.job_id,
+                &key,
+                result,
+                Some(target_id),
+                Some("kit_apply"),
+            )?;
+            count += 1;
+        }
+        Ok((changed, count))
     }
 
     fn undo_divergent_kits(

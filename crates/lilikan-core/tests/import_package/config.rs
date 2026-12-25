@@ -1319,3 +1319,301 @@ fn c14_reimport_into_source_vault_reuses_all_config_rows() {
         assert_eq!(result_for(&source, prefix), "reuse", "{prefix}");
     }
 }
+
+// Nghiệm thu P-A67 ca 7 (Quyết định TL 25/12 mục 1a): gói có dòng cấu hình Thư viện mà máy chưa có thì bỏ qua.
+#[test]
+fn c07b_full_library_new_config_rows_are_skipped() {
+    let source = Fixture::new();
+    let _story = source.story();
+    let codecs = CodecRegistry::default();
+    let source_vault_id: [u8; 16] =
+        source.read(|db| db.query_row("SELECT vault_id FROM vault_info", [], |r| r.get(0)));
+    let lib = library_scope(&source);
+    let lib_ctx = library_context(&source);
+    let lib_exc = Uuid::new_v4();
+    let lib_kit = Uuid::new_v4();
+    exec(
+        &source,
+        "INSERT INTO scope_settings (target_id, target_kind, setting_key, value, updated_utc_ms)
+         VALUES (?1, 'library', 'ui.theme', '\"dark\"', 10)",
+        [lib.as_bytes()],
+    );
+    exec(
+        &source,
+        "INSERT INTO module_preferences (target_id, target_kind, module_code, level, pinned, updated_utc_ms)
+         VALUES (?1, 'library', 'm02_wiki', 'off', 0, 10)",
+        [lib.as_bytes()],
+    );
+    exec(
+        &source,
+        "INSERT INTO feature_overrides (target_id, target_kind, feature_key, enabled, pinned, updated_utc_ms)
+         VALUES (?1, 'library', 'm07.props', 0, 0, 10)",
+        [lib.as_bytes()],
+    );
+    exec(
+        &source,
+        "INSERT INTO policy_rules (target_id, target_kind, rule_code, rule_version, level, updated_utc_ms)
+         VALUES (?1, 'library', 'ed.repeat_words', 1, 'off', 10)",
+        [lib.as_bytes()],
+    );
+    exec(
+        &source,
+        "INSERT INTO policy_exceptions
+         (exception_id, rule_code, rule_version, context_id, object_id, object_kind,
+          evidence_stamp, reason, created_utc_ms, revoked_utc_ms)
+         VALUES (?1, 'ed.repeat_words', 1, ?2, ?3, 'library', 'stamp-pkg', 'pkg', 10, NULL)",
+        params![lib_exc.as_bytes(), lib_ctx.as_bytes(), lib.as_bytes()],
+    );
+    exec(
+        &source,
+        "INSERT INTO kit_applies
+         (apply_id, target_id, target_kind, kit, prev_apply_id, applied_utc_ms, undone_utc_ms)
+         VALUES (?1, ?2, 'library', '{\"style\":\"pkg\"}', NULL, 10, NULL)",
+        params![lib_kit.as_bytes(), lib.as_bytes()],
+    );
+    let package = source.capture_scope(PackageScope::Library, &codecs);
+
+    let assert_library_unchanged = |fixture: &Fixture, target_lib: Uuid| {
+        for table in [
+            "scope_settings",
+            "module_preferences",
+            "feature_overrides",
+            "policy_rules",
+            "kit_applies",
+        ] {
+            let count: i64 = fixture.read(|db| {
+                db.query_row(
+                    &format!("SELECT count(*) FROM {table} WHERE target_id = ?1"),
+                    [target_lib.as_bytes()],
+                    |r| r.get(0),
+                )
+            });
+            assert_eq!(count, 0, "{table} must stay unchanged");
+        }
+        assert_eq!(
+            fixture.number("SELECT count(*) FROM policy_exceptions"),
+            0,
+            "policy_exceptions must stay unchanged"
+        );
+    };
+
+    // (a) Cùng vault_id và cùng library_scope_id, máy chưa có các dòng cấu hình Thư viện.
+    for table in [
+        "scope_settings",
+        "module_preferences",
+        "feature_overrides",
+        "policy_rules",
+        "policy_exceptions",
+        "kit_applies",
+    ] {
+        exec(&source, &format!("DELETE FROM {table}"), []);
+    }
+    for decisions in [
+        vec![(lib, "take_incoming")],
+        vec![(lib, "keep_local")],
+        vec![],
+    ] {
+        let receipt = receipt_of(
+            &source,
+            source.import(&package, &codecs, &decisions, false).unwrap(),
+        );
+        assert_eq!(receipt["unresolved_items"], json!([]));
+        assert_library_unchanged(&source, lib);
+    }
+
+    // (b) Cùng vault_id nhưng khác library_scope_id (đi qua library_aliases).
+    for decisions in [
+        vec![(lib, "take_incoming")],
+        vec![(lib, "keep_local")],
+        vec![],
+    ] {
+        let target = Fixture::new();
+        let _ = target.story();
+        exec(
+            &target,
+            "UPDATE vault_info SET vault_id = ?1",
+            [source_vault_id],
+        );
+        let target_lib = library_scope(&target);
+        assert_ne!(target_lib, lib);
+        let receipt = receipt_of(
+            &target,
+            target.import(&package, &codecs, &decisions, false).unwrap(),
+        );
+        assert_eq!(receipt["unresolved_items"], json!([]));
+        assert_library_unchanged(&target, target_lib);
+    }
+}
+
+// Nghiệm thu P-A67 ca 12 (Quyết định TL 25/12 mục 2a): gói chưa áp bộ công cụ nào, máy đã áp một bộ.
+#[test]
+fn c12b_no_kit_in_package_and_active_kit_in_vault() {
+    let base = Fixture::new();
+    let story = base.story();
+    let vol = add_volume(&base, story);
+    let codecs = CodecRegistry::default();
+    let empty_pkg = base.package(story, &codecs);
+
+    let add_active = |f: &Fixture, target: Uuid, target_kind: &str| -> Uuid {
+        let id = Uuid::new_v4();
+        exec(
+            f,
+            "INSERT INTO kit_applies (apply_id, target_id, target_kind, kit, prev_apply_id, applied_utc_ms, undone_utc_ms)
+             VALUES (?1, ?2, ?3, '{\"style\":\"local\"}', NULL, 20, NULL)",
+            params![id.as_bytes(), target.as_bytes(), target_kind],
+        );
+        id
+    };
+
+    // (a) Truyện: gói không có dòng kit_apply nào, máy có một bộ đang áp.
+    let undecided = Fixture::from_package(&empty_pkg).unwrap();
+    let k1 = add_active(&undecided, story.0, "story");
+    let receipt = receipt_of(
+        &undecided,
+        undecided.import(&empty_pkg, &codecs, &[], false).unwrap(),
+    );
+    let unresolved = receipt["unresolved_items"].as_array().unwrap();
+    assert_eq!(unresolved.len(), 1, "{unresolved:?}");
+    assert_eq!(unresolved[0]["outcome"]["code"], "conflict.state");
+    assert!(
+        unresolved[0]["item_key"]
+            .as_str()
+            .unwrap()
+            .starts_with("kit_apply:")
+    );
+    assert_eq!(active_kit_ids(&undecided, story.0), vec![k1]);
+
+    let kept = Fixture::from_package(&empty_pkg).unwrap();
+    let k1 = add_active(&kept, story.0, "story");
+    let receipt = receipt_of(
+        &kept,
+        kept.import(&empty_pkg, &codecs, &[(story.0, "keep_local")], false)
+            .unwrap(),
+    );
+    assert_eq!(receipt["unresolved_items"], json!([]));
+    assert_eq!(active_kit_ids(&kept, story.0), vec![k1]);
+
+    let taken = Fixture::from_package(&empty_pkg).unwrap();
+    let k1 = add_active(&taken, story.0, "story");
+    let receipt = receipt_of(
+        &taken,
+        taken
+            .import(&empty_pkg, &codecs, &[(story.0, "take_incoming")], false)
+            .unwrap(),
+    );
+    assert_eq!(receipt["unresolved_items"], json!([]));
+    assert!(active_kit_ids(&taken, story.0).is_empty());
+    let undone: Option<i64> = taken.read(|db| {
+        db.query_row(
+            "SELECT undone_utc_ms FROM kit_applies WHERE apply_id = ?1",
+            [k1.as_bytes()],
+            |r| r.get(0),
+        )
+    });
+    assert!(undone.is_some());
+
+    let copied = Fixture::from_package(&empty_pkg).unwrap();
+    let k1 = add_active(&copied, story.0, "story");
+    let receipt = receipt_of(
+        &copied,
+        copied
+            .import(&empty_pkg, &codecs, &[(story.0, "copy")], false)
+            .unwrap(),
+    );
+    assert_eq!(receipt["unresolved_items"], json!([]));
+    assert_eq!(active_kit_ids(&copied, story.0), vec![k1]);
+
+    // (b) Quyển: gói không có dòng kit_apply nào, máy có bộ đang áp trên Quyển.
+    let vol_undecided = Fixture::from_package(&empty_pkg).unwrap();
+    let vk1 = add_active(&vol_undecided, vol, "volume");
+    let receipt = receipt_of(
+        &vol_undecided,
+        vol_undecided
+            .import(&empty_pkg, &codecs, &[], false)
+            .unwrap(),
+    );
+    let unresolved = receipt["unresolved_items"].as_array().unwrap();
+    assert_eq!(unresolved.len(), 1, "{unresolved:?}");
+    assert_eq!(unresolved[0]["outcome"]["code"], "conflict.state");
+    assert_eq!(active_kit_ids(&vol_undecided, vol), vec![vk1]);
+
+    let vol_kept = Fixture::from_package(&empty_pkg).unwrap();
+    let vk1 = add_active(&vol_kept, vol, "volume");
+    let receipt = receipt_of(
+        &vol_kept,
+        vol_kept
+            .import(
+                &empty_pkg,
+                &codecs,
+                &[(story.0, "take_incoming"), (vol, "keep_local")],
+                false,
+            )
+            .unwrap(),
+    );
+    assert_eq!(receipt["unresolved_items"], json!([]));
+    assert_eq!(active_kit_ids(&vol_kept, vol), vec![vk1]);
+
+    let vol_taken = Fixture::from_package(&empty_pkg).unwrap();
+    let vk1 = add_active(&vol_taken, vol, "volume");
+    let receipt = receipt_of(
+        &vol_taken,
+        vol_taken
+            .import(&empty_pkg, &codecs, &[(story.0, "take_incoming")], false)
+            .unwrap(),
+    );
+    assert_eq!(receipt["unresolved_items"], json!([]));
+    assert!(active_kit_ids(&vol_taken, vol).is_empty());
+    let vol_undone: Option<i64> = vol_taken.read(|db| {
+        db.query_row(
+            "SELECT undone_utc_ms FROM kit_applies WHERE apply_id = ?1",
+            [vk1.as_bytes()],
+            |r| r.get(0),
+        )
+    });
+    assert!(vol_undone.is_some());
+
+    // (c) Ca kề bên: gói có một dòng kit_apply đã hoàn tác (không bộ nào đang áp), máy đã áp thêm bộ mới.
+    let undone_base = Fixture::new();
+    let u_story = undone_base.story();
+    let k0 = Uuid::new_v4();
+    exec(
+        &undone_base,
+        "INSERT INTO kit_applies (apply_id, target_id, target_kind, kit, prev_apply_id, applied_utc_ms, undone_utc_ms)
+         VALUES (?1, ?2, 'story', '{\"style\":\"base\"}', NULL, 10, 15)",
+        params![k0.as_bytes(), u_story.0.as_bytes()],
+    );
+    let undone_pkg = undone_base.package(u_story, &codecs);
+
+    let u_undecided = Fixture::from_package(&undone_pkg).unwrap();
+    let u_k1 = add_active(&u_undecided, u_story.0, "story");
+    let receipt = receipt_of(
+        &u_undecided,
+        u_undecided
+            .import(&undone_pkg, &codecs, &[], false)
+            .unwrap(),
+    );
+    assert!(!receipt["unresolved_items"].as_array().unwrap().is_empty());
+    assert_eq!(active_kit_ids(&u_undecided, u_story.0), vec![u_k1]);
+
+    let u_kept = Fixture::from_package(&undone_pkg).unwrap();
+    let u_k1 = add_active(&u_kept, u_story.0, "story");
+    let receipt = receipt_of(
+        &u_kept,
+        u_kept
+            .import(&undone_pkg, &codecs, &[(u_story.0, "keep_local")], false)
+            .unwrap(),
+    );
+    assert_eq!(receipt["unresolved_items"], json!([]));
+    assert_eq!(active_kit_ids(&u_kept, u_story.0), vec![u_k1]);
+
+    let u_taken = Fixture::from_package(&undone_pkg).unwrap();
+    let _u_k1 = add_active(&u_taken, u_story.0, "story");
+    let receipt = receipt_of(
+        &u_taken,
+        u_taken
+            .import(&undone_pkg, &codecs, &[(u_story.0, "take_incoming")], false)
+            .unwrap(),
+    );
+    assert_eq!(receipt["unresolved_items"], json!([]));
+    assert!(active_kit_ids(&u_taken, u_story.0).is_empty());
+}

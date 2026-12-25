@@ -61,9 +61,11 @@ pub(super) struct Reconciliation<'a> {
     chapters: BTreeMap<Uuid, Uuid>,
     volume_stories: BTreeMap<Uuid, Uuid>,
     context_stories: BTreeMap<Uuid, Uuid>,
+    library_contexts: BTreeSet<Uuid>,
     existing_config_owners: BTreeSet<Uuid>,
     purged_config_owners: BTreeSet<Uuid>,
     kit_divergences: BTreeMap<Uuid, KitDivergence>,
+    empty_incoming_kit_targets: Vec<(Uuid, &'static str)>,
     blocked_docs: BTreeSet<Uuid>,
     changed_heads: BTreeMap<Uuid, BTreeSet<Uuid>>,
     reused_heads: BTreeMap<(Uuid, Uuid), ReusedHead>,
@@ -115,6 +117,21 @@ impl<'a> Reconciliation<'a> {
             .filter(|record| record["kind"] == "story")
             .filter_map(|record| uuid(record, "id"))
             .collect::<BTreeSet<_>>();
+        let mut library_contexts = records
+            .iter()
+            .filter(|record| record["kind"] == "context" && record["context_kind"] == "library")
+            .filter_map(|record| uuid(record, "id"))
+            .collect::<BTreeSet<_>>();
+        if let Some(local_ctx) = db
+            .query_row(
+                "SELECT context_id FROM contexts WHERE context_kind = 'library'",
+                [],
+                |row| row.get::<_, [u8; 16]>(0),
+            )
+            .optional()?
+        {
+            library_contexts.insert(Uuid::from_bytes(local_ctx));
+        }
         let context_stories = records
             .iter()
             .filter(|record| record["kind"] == "context" && record["context_kind"] != "library")
@@ -199,9 +216,11 @@ impl<'a> Reconciliation<'a> {
             chapters,
             volume_stories,
             context_stories,
+            library_contexts,
             existing_config_owners: BTreeSet::new(),
             purged_config_owners: BTreeSet::new(),
             kit_divergences: BTreeMap::new(),
+            empty_incoming_kit_targets: Vec::new(),
             blocked_docs: BTreeSet::new(),
             changed_heads: BTreeMap::new(),
             reused_heads: BTreeMap::new(),
@@ -249,6 +268,7 @@ impl<'a> Reconciliation<'a> {
                 Some(ImportLocalState::Placeholder) | None => {}
             }
         }
+        let incoming_kit_targets: BTreeSet<Uuid> = incoming_kits.keys().copied().collect();
         for (target_id, (target_kind, rows)) in incoming_kits {
             if !plan.existing_config_owners.contains(&target_id) {
                 continue;
@@ -295,6 +315,31 @@ impl<'a> Reconciliation<'a> {
                         has_row_change,
                     },
                 );
+            }
+        }
+        // Gói chưa có dòng kit_apply nào cho Truyện/Quyển nhưng máy đang áp bộ công cụ (Quyết định TL 25/12 #848).
+        let kit_candidates = story_scopes
+            .iter()
+            .map(|id| (*id, "story"))
+            .chain(plan.volume_stories.keys().map(|id| (*id, "volume")));
+        for (target_id, target_kind) in kit_candidates {
+            if incoming_kit_targets.contains(&target_id) {
+                continue;
+            }
+            if read_object(db, target_id)?.and_then(|local| local.import_state())
+                != Some(ImportLocalState::Present)
+            {
+                continue;
+            }
+            let has_active_local_kit: bool = db.query_row(
+                "SELECT EXISTS(SELECT 1 FROM kit_applies
+                 WHERE target_id = ?1 AND target_kind = ?2 AND undone_utc_ms IS NULL)",
+                params![target_id.as_bytes(), target_kind],
+                |row| row.get(0),
+            )?;
+            if has_active_local_kit {
+                plan.empty_incoming_kit_targets
+                    .push((target_id, target_kind));
             }
         }
         for record in source.modules.values().flatten() {
@@ -771,6 +816,10 @@ impl<'a> Reconciliation<'a> {
 
     fn config_decision(&self, original: &Value) -> Option<ImportDecision> {
         let (kind, owner) = self.config_owner(original)?;
+        self.config_owner_decision(kind, owner)
+    }
+
+    pub(super) fn config_owner_decision(&self, kind: &str, owner: Uuid) -> Option<ImportDecision> {
         if self.purged_config_owners.contains(&owner) {
             return None;
         }
@@ -783,6 +832,23 @@ impl<'a> Reconciliation<'a> {
             }),
             _ => None,
         }
+    }
+
+    pub(super) fn is_library_config(&self, original: &Value) -> bool {
+        match original["kind"].as_str() {
+            Some(
+                "scope_setting" | "module_preference" | "feature_override" | "policy_rule"
+                | "kit_apply",
+            ) => original["target_kind"] == "library",
+            Some("policy_exception") => {
+                uuid(original, "context_id").is_some_and(|ctx| self.library_contexts.contains(&ctx))
+            }
+            _ => false,
+        }
+    }
+
+    pub(super) fn empty_incoming_kit_targets(&self) -> &[(Uuid, &'static str)] {
+        &self.empty_incoming_kit_targets
     }
 
     pub(super) fn is_purged_config_owner(&self, original: &Value) -> bool {
