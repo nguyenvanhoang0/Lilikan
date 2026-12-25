@@ -127,6 +127,23 @@ test.describe("chapters", () => {
     await expect(rows(page).first()).toContainText(CHAPTER_12);
   });
 
+  test("the row menu shows on hover, on focus and while its menu is open", async ({
+    page,
+  }) => {
+    await openVolume(page);
+    const more = chapters(page).nth(2).locator("[data-more]");
+    await expect(more).toHaveCSS("opacity", "0");
+    await chapters(page).nth(2).hover();
+    await expect(more).toHaveCSS("opacity", "1");
+    await page.mouse.move(0, 0);
+    await expect(more).toHaveCSS("opacity", "0");
+    await chapterMore(page, CHAPTER_13).focus();
+    await expect(more).toHaveCSS("opacity", "1");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("menu")).toBeVisible();
+    await expect(more).toHaveCSS("opacity", "1");
+  });
+
   test("right click, Shift+F10 and Delete act on their own row", async ({
     page,
   }) => {

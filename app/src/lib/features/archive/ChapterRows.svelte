@@ -260,6 +260,11 @@
     color: var(--color-text);
   }
 
+  /* Hiện khi rê hoặc Tab vào dòng, và khi menu của dòng đang mở. Dùng độ mờ để Tab vẫn tới được nút. */
+  li:not(:hover, :focus-within, :has([aria-expanded="true"])) [data-more] {
+    opacity: 0;
+  }
+
   svg {
     inline-size: var(--space-4);
     block-size: var(--space-4);
