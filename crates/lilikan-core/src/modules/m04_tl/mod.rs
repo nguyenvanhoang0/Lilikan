@@ -11,6 +11,7 @@ use crate::{
 };
 
 mod arc;
+mod chapter_scenes;
 pub mod commands;
 mod exchange;
 pub use exchange::TimelineCodec;
@@ -25,6 +26,10 @@ mod view;
 pub use arc::{
     Arc, ArcTarget, VolumeArc, add_arc_member, archive_arc, create_arc, list_volume_arcs,
     remove_arc_member, restore_arc, update_arc,
+};
+pub use chapter_scenes::{
+    ChapterScene, ChapterScenePart, ChapterScenes, PartPlace, create_scene_from_text,
+    create_scene_from_text_with_hooks, read_chapter_scenes,
 };
 pub use parts::TimelineAnchorSave;
 pub use scene::{
@@ -110,12 +115,14 @@ fn write_scope(conn: &Connection, context_id: ContextId) -> Result<ScopeTarget, 
     Ok(target)
 }
 
-fn require_linear_feature(conn: &Connection, target: ScopeTarget) -> Result<(), AppError> {
-    let features = read_scope_features(conn, target)?;
-    if features
+fn linear_enabled(conn: &Connection, target: ScopeTarget) -> Result<bool, AppError> {
+    Ok(read_scope_features(conn, target)?
         .get(LINEAR_FEATURE)
-        .is_some_and(|feature| feature.value)
-    {
+        .is_some_and(|feature| feature.value))
+}
+
+fn require_linear_feature(conn: &Connection, target: ScopeTarget) -> Result<(), AppError> {
+    if linear_enabled(conn, target)? {
         Ok(())
     } else {
         Err(AppError::new("module.off").with_detail(LINEAR_FEATURE))

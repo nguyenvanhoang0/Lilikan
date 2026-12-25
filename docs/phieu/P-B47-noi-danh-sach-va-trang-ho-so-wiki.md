@@ -1,0 +1,80 @@
+# P-B47 · Danh sách và trang hồ sơ Wiki trên kho thật (phần đọc)
+
+- **Tạo lúc** 2026-12-25 15:50 (UTC+07:00)
+- **Ảnh hưởng đến** tab Wiki của Thư viện, trang hồ sơ; phiếu nối tạo, sửa, gộp hồ sơ (dự kiến).
+- **Bản sửa của** Không có. Phiếu nối của [P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md). Lõi đọc đã đủ dữ liệu từ [P-M73](P-M73-lenh-doc-wiki-day-du.md); chủ dự án đồng ý 25/12 15:37.
+
+- **Làn** B · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md) #624, [P-M73](P-M73-lenh-doc-wiki-day-du.md) #835, [P-B91](P-B91-muc-mac-dinh-cua-wiki.md) #762, [P-B97](P-B97-xuat-markdown-that.md) #833 đã gộp); **Mở khóa** phiếu nối ghi hồ sơ (dự kiến)
+
+## Mục lục đọc
+
+**11 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B47`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 168–300 | 168–300 | 389 |
+| 2 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 339–404 | 339–404 | 302 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/read_model.rs` | dòng 22–130 | 22–130 | 483 |
+| 4 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 1–115 | 1–115 | 415 |
+| 5 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 1–125 | 1–125 | 434 |
+| 6 | `app/src/lib/features/wiki-browse/browse.ts` | dòng 1–89 | 1–89 | 344 |
+| 7 | `app/src/lib/features/wiki-browse/labels.ts` | dòng 1–24 | 1–24 | 113 |
+| 8 | `app/src/lib/features/transfer/register.ts` | dòng 1–13 | 1–13 | 40 |
+| 9 | `app/src/lib/bridge/app-commands.ts` | dòng 1–32 | 1–32 | 189 |
+| 10 | `src-tauri/src/wiki.rs` | dòng 23–38 | 23–38 | 34 |
+| 11 | `docs/phieu/P-B65-wiki-danh-sach-va-trang-ho-so.md` | dòng 38–53 | 38–53 | 606 |
+
+
+## Mục tiêu
+
+Trong app thật, tác giả mở Thư viện › Wiki: thấy hồ sơ của mọi Truyện và hồ sơ Dùng chung, mỗi hàng có tên Truyện. Gõ «hat» ra Hạnh, vì «Hạt» là bí danh. Bấm vào thì mở trang hồ sơ với tóm tắt, tên khác, các mục và trường đã điền; Quay lại về đúng hàng đó. Mở hồ sơ đã gộp thì thấy «Đã gộp vào Ông Sáu».
+
+## Phạm vi sửa
+
+`app/src/lib/features/wiki-browse/` (`register.ts` mới, thành phần nối), `app/src/lib/bridge/`, cầu mẫu, `app/tests/`; `crates/lilikan-core/src/modules/m02_wiki/` (`commands.rs`, `wiki_reader.rs`, `read_model.rs`: phạm vi trống và hai trường ở Hợp đồng) và bộ thử, `src-tauri/src/tests/wiki.rs`, kiểu TS sinh lại. Không migration, không lệnh mới.
+
+[P-M77](P-M77-bi-danh-cua-ho-so-da-gop.md) cũng sửa `read_model.rs`; bên gộp sau lấy `main`.
+
+## Hợp đồng
+
+- **Lõi:** `WikiProfileListReq.scope_id` thành trống được: trống là mọi Truyện đang dùng và Thư viện. Hồ sơ Dùng chung chỉ một hàng dù nhiều Truyện dùng; bỏ hồ sơ của Truyện ở Lưu trữ. `WikiProfileListItem` thêm `scope_id`, `story_title` (trống khi là hồ sơ Dùng chung). `types` ở trang đầu gộp danh mục của mọi phạm vi theo mã; cùng mã khác tên thì lấy tên ở Thư viện, không có thì lấy theo ID phạm vi nhỏ nhất. `wiki.v1` không đổi. Hỏi có `scope_id` cho kết quả như nay.
+- **Đọc danh sách:** gọi lần lượt từng trang 500 tới hết rồi mới lọc trên màn, như P-B65 đang lọc. Trong lúc đọc hiện «Đang đọc hồ sơ…»; rời màn thì bỏ kết quả về trễ. Quay lại từ hồ sơ thì hiện ngay bản đang nhớ rồi đọc lại phía sau, để không mất chỗ cuộn. Đổi kho thì bỏ bản đang nhớ.
+- **Trang hồ sơ** gọi `wiki_profile_get`. Nhóm hiển thị dựng từ `sections` và `suggestions` của lệnh, theo tám nhóm của P-B65; mục tự đặt đứng trong nhóm của mục cha, không có cha thì vào nhóm cuối «Mục khác». Mục, trường đang ẩn không hiện. Mục có con và mục `on_page = false` mà có giá trị vẫn hiện.
+- **Giá trị trường:** chữ, số kèm đơn vị, ngày, lựa chọn (tên; đã ẩn vẫn hiện tên), tham chiếu (liên kết tới hồ sơ; ở Lưu trữ có dấu; đã xóa vĩnh viễn thì «Hồ sơ đã xóa»). `unreadable` thì hiện «Không đọc được giá trị này», các trường khác vẫn hiện.
+- **Tên khác** có dấu «đã gộp» theo `merged`. Trích dẫn chưa có trong lệnh: không vẽ khối đó (ghi Chỗ lệch).
+- **Lệnh ghi chưa nối:** không hiện «+ Tạo hồ sơ», «+ Thêm» và menu ⋯ khi màn không truyền hàm; không để nút chết. Bản mẫu giữ đủ. Kho chưa có hồ sơ: câu trống không mời tạo.
+- **Wiki tắt:** `wiki_profile_list`, `wiki_profile_get` không chặn khi Wiki tắt (chỉ `wiki.v1` chặn), nên màn hiện hồ sơ đã có như thường. Trạng thái «Wiki đang tắt» của bản mẫu không dùng trong app thật ở phiếu này (ghi Chỗ lệch).
+- Màn lấy lệnh qua `appCommands()` của [P-B97](P-B97-xuat-markdown-that.md). Đăng ký `wiki` (`library`) và `wiki-profile` (`page`); bản mẫu đổi ID thành `wiki-sample`, `wiki-profile-sample`, ca của P-B65 chỉ đổi đường dẫn.
+- **ID lạ, hồ sơ ở Lưu trữ:** ID lạ như P-B65; hồ sơ ở Lưu trữ vẫn mở được, có dòng «Đang ở Lưu trữ».
+- **Lỗi đọc:** `ErrorState` kèm Thử lại; lỗi ở trang thứ hai của danh sách không xóa phần đã đọc.
+
+## Miền hỗ trợ
+
+- Trong miền: 5.000 hồ sơ, 500 Truyện; cửa sổ từ 840 px; Telex, VNI; MHT-02, MHT-05.
+- Ngoài miền: thanh mốc, quan hệ, giá trị theo mốc; nhớ chỗ giữa hai lần mở app; danh sách riêng trong trang Truyện.
+
+## Tiến độ
+
+- [ ] Phạm vi trống ở lõi và bộ thử
+- [ ] Ca đỏ của giao diện trên cầu mẫu
+- [ ] Danh sách, trang hồ sơ
+- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Ca ở Mục tiêu; tải lại trang ở giữa.
+- [ ] Hồ sơ Dùng chung có hai Truyện dùng: một hàng. Truyện ở Lưu trữ: hồ sơ của nó không có trong danh sách.
+- [ ] 5.000 hồ sơ: đủ hàng, số lượt gọi bằng số trang 500; ghi thời gian tới khi lọc được ở Bàn giao.
+- [ ] Mỗi kiểu giá trị một ca; một trường hỏng không che trường khác; tham chiếu tới hồ sơ đã gộp mở hồ sơ giữ lại.
+- [ ] Đang đọc thì đổi kho, đang đọc thì rời màn: không hiện dữ liệu cũ.
+- [ ] Trang thứ hai lỗi rồi Thử lại; kho chỉ đọc; kho chưa có hồ sơ; Wiki tắt.
+- [ ] Trong app thật không có nút nào bấm mà không làm gì.
+- [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
+- [ ] **Người kiểm:** xem trên app Windows với kho có sẵn hồ sơ (nhập từ bản sao lưu), vì app chưa có chỗ tạo hồ sơ.
+
+## Không làm
+
+Tạo, sửa, đổi tên, gộp, lưu trữ hồ sơ; tìm hồ sơ ở trang Tìm kiếm ([P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md)).
+
+## Bàn giao

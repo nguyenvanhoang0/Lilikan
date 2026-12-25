@@ -132,3 +132,5 @@ Lệnh Tauri và giao diện; gỡ dần `lib_chapter_move`; đổi cách đánh
 
 1. Quyển cũ của Chương đã bị xóa hay Lưu trữ sau lượt dời thì hoàn tác làm gì? Phiếu chưa nói. Đã chọn `conflict.state`, không đổi gì; người dùng hoàn tác việc xóa Quyển trước rồi hoàn tác dời.
 2. Sau lượt dời, một Chương khác chen vào đúng khe cũ có thể nhận đúng khóa cũ của Chương đã dời. Hoàn tác vẫn trả đúng khóa cũ như Bất biến 4, nên hai Chương trùng khóa và thứ tự giữa chúng theo ID. Có cần tách khóa của hai Chương trong ca này không?
+
+**Trả lời (chủ dự án 25/12 14:56).** Câu 1: giữ `conflict.state`; tác giả hoàn tác việc xóa hay Lưu trữ Quyển trước. Câu 2: cấp khóa mới khi khóa cũ đã có Chương khác giữ, làm ở [P-A70](P-A70-khoa-trung-sau-hoan-tac-doi.md).

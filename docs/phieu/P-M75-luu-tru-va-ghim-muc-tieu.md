@@ -108,3 +108,5 @@ Lệnh Tauri và giao diện (P-B49); mục Mục tiêu theo kỳ (A27); chuỗi
 **Câu hỏi cho chủ dự án**
 
 - Mục tiêu tạo với ngày bắt đầu ở tương lai (tạo hôm nay, bắt đầu 25/12) thì trước ngày đó chưa bỏ được: trả `conflict.state` như đồng hồ lùi, giống Tạm dừng hiện nay. Có cần cho bỏ trước ngày bắt đầu không? Đã giữ cách hẹp theo Bất biến 7.
+
+**Trả lời (chủ dự án 25/12 14:56).** Giữ như đang làm. Chưa có màn chọn ngày bắt đầu thì không cho bỏ mục tiêu trước ngày đó; xét lại khi có màn.

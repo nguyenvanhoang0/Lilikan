@@ -128,3 +128,5 @@ Mục Mục tiêu theo kỳ (A27, mức Nâng cao, phiếu riêng); xuất nhậ
 
 1. Chọn một Quyển ở mục Cột mốc: hiện cột mốc của cả Truyện (đang làm) hay để trống?
 2. `first` hiện câu «Chưa có phiên được ghi.» ở cả bốn mục như bản sao, nên Truyện mới chưa tạo được cột mốc cho tới khi có phiên. Giữ vậy không?
+
+**Trả lời (chủ dự án 25/12 14:56).** Câu 1: chọn Quyển vẫn hiện cột mốc của cả Truyện. Câu 2: Truyện chưa có phiên vẫn tạo được cột mốc. Câu «Chưa có phiên được ghi.» chỉ hiện ở Phiên và Sản lượng; P-B49 sửa.

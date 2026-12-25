@@ -87,7 +87,7 @@ Dời cảnh 20.3 sang Chương 21 rồi tắt Timeline: lượt hiện ở Chư
 ## Hợp đồng
 
 - **Migration:** dựng lại `prop_turns` và các bảng trỏ tới nó (`prop_turn_people`, `prop_endpoints`) theo cách của `0002`: bỏ `CHECK` liệt kê ở `orphan_code` (tập còn tăng, app kiểm theo danh mục), thêm `orphan_hidden INTEGER NOT NULL DEFAULT 0 CHECK (orphan_hidden IN (0, 1))`. Chép hàng theo `ORDER BY rowid`, vì số thứ tự tự gán của lượt suy từ `rowid`; tạo chỉ mục sau khi bỏ bảng cũ. Người làm nộp DDL trong kế hoạch.
-- Một kiểu, ví dụ `PropositionPlaces<'a, T> { timeline: &'a T, hide: Option<bool> }`, hiện thực cả `NarrativeChangeHook` của N2 và `SceneChangeHook` của P-M66. `hide` trống thì đọc thiết lập.
+- Một kiểu, ví dụ `PropositionPlaces<'a, T> { timeline: &'a T, hide: Option<bool> }`, hiện thực cả `NarrativeChangeHook` của N2 và `SceneChangeHook` của P-M66. `hide` trống thì đọc thiết lập. Cần thứ tự cả mạch thì đọc cổng Timeline, không lấy từ `SceneChange`: từ [P-M78](P-M78-bao-canh-chi-doc-chuong-bi-dong-toi.md) lời báo chỉ mang Chương bị động tới.
 - `update_turn` và `set_turn_hidden` thêm `now` để ghi giờ của việc.
 - `set_orphan_hidden(vault, ctx, turn, hidden, now)`: chỉ nhận lượt khác `none`, lượt `none` trả `input.invalid`.
 - `Turn` thêm `orphan` và `orphan_hidden`.
