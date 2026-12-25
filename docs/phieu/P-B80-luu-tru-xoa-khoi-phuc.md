@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện (nhóm Lưu trữ), trang Quyển
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): Xóa Quyển theo lõi, khôi phục chỗ khác là dữ liệu mẫu. Sửa 23/12 (TL) theo mô phỏng #657, chủ dự án đồng ý 14:01: cỡ hộp dùng chung, Quyển còn bản thảo chặn cả hai cách, dòng kết quả sau Xóa vĩnh viễn, câu từng tình huống. Sửa 24/12 (TL) theo báo cáo định kì 08:30, chủ dự án đồng ý 09:23: đặt ngoài Quyển theo lõi P-A60, phân biệt Chương Lưu trữ riêng với Chương đi cùng Quyển. Sửa 24/12 (TL) theo mô phỏng #740, chủ dự án đồng ý 14:18: «Khôi phục Quyển trước» đưa cả Chương về, Hoàn tác sau «Đặt ngoài Quyển», hàng đi cùng, nghĩa của số mục đi kèm. Sửa 24/12 (TL) theo mô phỏng #779, chủ dự án đồng ý 24/12 22:13: Quyển còn Chương ở Lưu trữ không phải Quyển rỗng, xóa vĩnh viễn Quyển khi còn Chương lưu trữ riêng, nghĩa của `busy`, thứ tự hàng. Sửa 24/12 (TL) theo thiết kế #804, chủ dự án đồng ý 23:42: một hộp Xóa Quyển, bản thảo đi theo Quyển, không chặn nữa. Sửa 25/12 (TL) theo mô phỏng #811, chủ dự án đồng ý 08:26: bốn mục cùng về với Quyển 4, bản thảo đi cùng cũng chỉ khôi phục từ Quyển, Hủy ở hộp Lưu trữ thì đóng hẳn.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #811 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #811 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
@@ -83,23 +83,23 @@ Xóa Chương 13 không kéo theo gì: đi ngay, thông báo có Hoàn tác. Xó
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu; mỗi lượt có Hoàn tác trả đúng vị trí cũ.
-- [ ] «Bến đợi» đặt ngoài Quyển: Chương về ngoài Quyển, Quyển 4 vẫn ở Lưu trữ. Chương đi cùng Quyển 4: không có nút khôi phục riêng, bấm «Khôi phục Quyển 4» thì cả Quyển và Chương đó về, «Bến đợi» vẫn ở Lưu trữ.
-- [ ] «Bến đợi» đặt ngoài Quyển rồi Hoàn tác: Chương trở lại Lưu trữ, vị trí cũ vẫn ghi Quyển 4, khôi phục lại vẫn hỏi như lần đầu. «Khôi phục cả Quyển 4 trước»: Quyển, Chương đi cùng, «Bến đợi» và bản thảo đi cùng đều về; Hoàn tác thì cả bốn trở lại Lưu trữ.
-- [ ] Khôi phục Quyển làm trống trang cuối: về trang trước, focus ở hàng còn lại.
-- [ ] Từ thông báo «Xem trong Lưu trữ»: bỏ lọc, hàng vừa thêm được tô và trong tầm nhìn.
-- [ ] Xóa Quyển rỗng; Quyển 3 (bốn Chương, một bản thảo) theo từng hộp, Hoàn tác trả đủ năm mục; «Lưu trữ cả Quyển…» trong hộp Xóa mở đúng hộp Lưu trữ, Hủy ở đó đóng hẳn và không xóa gì.
-- [ ] Quyển chỉ còn hai Chương ở Lưu trữ: hộp có câu nêu trên; xóa Quyển thì Vị trí cũ của hai Chương thành «Ngoài Quyển», Hoàn tác thì thuộc lại Quyển.
-- [ ] Xóa vĩnh viễn Quyển 4 rồi khôi phục «Bến đợi»: về ngoài Quyển, không hỏi.
-- [ ] Lưu trữ Chương 13, sang Lưu trữ xóa vĩnh viễn nó khi thông báo cũ còn hiện: thông báo đóng, không Hoàn tác được nữa.
-- [ ] Quyển ở hàng 24 của trang 1: Chương đi cùng ở đầu trang 2, vẫn ghi «Đi cùng Quyển 4».
-- [ ] Xóa vĩnh viễn Truyện: gõ sai tên thì nút khóa; gõ đúng không dấu thì mở khóa (`foldVi` ở `app/src/lib/text/fold-vi.ts`).
-- [ ] Khôi phục mục cuối của trang cuối: về trang trước, không hiện trang trống.
-- [ ] Mỗi tình huống hiện đúng câu ghi ở mục Tình huống của Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
-- [ ] Ca đo hình học: hộp rộng 560 px; nút Hủy và nút chính «Xóa 201 mục» luôn thấy khi có 200 mục đi kèm, ở cửa sổ 1.100 × 900; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
-- [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
-- [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Ca ở Mục tiêu; mỗi lượt có Hoàn tác trả đúng vị trí cũ.
+- [x] «Bến đợi» đặt ngoài Quyển: Chương về ngoài Quyển, Quyển 4 vẫn ở Lưu trữ. Chương đi cùng Quyển 4: không có nút khôi phục riêng, bấm «Khôi phục Quyển 4» thì cả Quyển và Chương đó về, «Bến đợi» vẫn ở Lưu trữ.
+- [x] «Bến đợi» đặt ngoài Quyển rồi Hoàn tác: Chương trở lại Lưu trữ, vị trí cũ vẫn ghi Quyển 4, khôi phục lại vẫn hỏi như lần đầu. «Khôi phục cả Quyển 4 trước»: Quyển, Chương đi cùng, «Bến đợi» và bản thảo đi cùng đều về; Hoàn tác thì cả bốn trở lại Lưu trữ.
+- [x] Khôi phục Quyển làm trống trang cuối: về trang trước, focus ở hàng còn lại.
+- [x] Từ thông báo «Xem trong Lưu trữ»: bỏ lọc, hàng vừa thêm được tô và trong tầm nhìn.
+- [x] Xóa Quyển rỗng; Quyển 3 (bốn Chương, một bản thảo) theo từng hộp, Hoàn tác trả đủ năm mục; «Lưu trữ cả Quyển…» trong hộp Xóa mở đúng hộp Lưu trữ, Hủy ở đó đóng hẳn và không xóa gì.
+- [x] Quyển chỉ còn hai Chương ở Lưu trữ: hộp có câu nêu trên; xóa Quyển thì Vị trí cũ của hai Chương thành «Ngoài Quyển», Hoàn tác thì thuộc lại Quyển.
+- [x] Xóa vĩnh viễn Quyển 4 rồi khôi phục «Bến đợi»: về ngoài Quyển, không hỏi.
+- [x] Lưu trữ Chương 13, sang Lưu trữ xóa vĩnh viễn nó khi thông báo cũ còn hiện: thông báo đóng, không Hoàn tác được nữa.
+- [x] Quyển ở hàng 24 của trang 1: Chương đi cùng ở đầu trang 2, vẫn ghi «Đi cùng Quyển 4».
+- [x] Xóa vĩnh viễn Truyện: gõ sai tên thì nút khóa; gõ đúng không dấu thì mở khóa (`foldVi` ở `app/src/lib/text/fold-vi.ts`).
+- [x] Khôi phục mục cuối của trang cuối: về trang trước, không hiện trang trống.
+- [x] Mỗi tình huống hiện đúng câu ghi ở mục Tình huống của Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [x] Ca đo hình học: hộp rộng 560 px; nút Hủy và nút chính «Xóa 201 mục» luôn thấy khi có 200 mục đi kèm, ở cửa sổ 1.100 × 900; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
+- [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
+- [x] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xem hình trên Windows.
 
 ## Không làm
@@ -110,7 +110,7 @@ Xóa Chương 13 không kéo theo gì: đi ngay, thông báo có Hoàn tác. Xó
 
 - **Đã đọc** 11/11. Đọc thêm: cây khối và kiểu dáng của A20 mục 1 trong tệp HTML (Thiết kế dẫn tới); `UsageDialog` (P-B67), `ChapterRows` của `structure` (P-B79) để theo cùng cách đóng hộp và mở menu.
 - **Đã xong** Hai màn mẫu `archive` và `archive-actions` ở `app/src/lib/features/archive/`. Luật nằm ở `archive.ts` (hàm thuần), màn nhận dữ liệu và `onrun(command)` qua props. Tham số xem thử: `?volume=`, `?case=stale`, `?branch=other` (không phải nhánh chính), `?focus=`.
-- **Kiểm** `archive.spec.js` 38 ca, `archive.test.js` 9 ca. Kết quả bộ đầy đủ ở bình luận PR. Chờ Người kiểm xem hình trên Windows.
+- **Kiểm** `archive.spec.js` 39 ca, `archive.test.js` 9 ca. Kết quả bộ đầy đủ ở bình luận PR. Chờ Người kiểm xem hình trên Windows.
 - **Cho phiếu nối lệnh**
   - Cần lệnh đọc số mục đi kèm của một Chương (bản thảo cấu thành, ghi chú, phiên bản): «9 mục» của Chương 12.
   - Lõi chưa có hàm xóa vĩnh viễn Quyển.
