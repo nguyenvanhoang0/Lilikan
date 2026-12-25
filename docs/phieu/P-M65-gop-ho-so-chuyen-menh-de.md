@@ -78,8 +78,8 @@ Hiện nay M6 không được gọi, nên cả ba chỗ còn trỏ hồ sơ đã
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Điểm nối M6
+- [x] Ca đỏ theo Bảng ca
+- [x] Điểm nối M6
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
