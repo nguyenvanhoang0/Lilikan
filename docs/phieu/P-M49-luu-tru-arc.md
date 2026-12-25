@@ -102,6 +102,6 @@ Lệnh Tauri (TL thêm tên lệnh khi viết P-B48); xóa vĩnh viễn (N1 có 
 
 **Câu hỏi cho TL:**
 
-1. **Nhập gói có Arc đang Lưu trữ thì bị từ chối** (`io.unreadable`, «Invalid reference from objects to archive_ops»), không ghi gì vào kho. Lỗi có sẵn ở N1, gói có cảnh đang Lưu trữ cũng vậy: dòng `objects` được ghi ở lô đầu, còn `archive_ops` bị hoãn tới sau lô mô-đun. Sao lưu rồi phục hồi (ca 8) không bị. Phiếu cấm sửa `n1_vault/` nên để lại; đề nghị một phiếu N1.
+1. **Nhập gói có Arc đang Lưu trữ thì bị từ chối** (`io.unreadable`, «Invalid reference from objects to archive_ops»), không ghi gì vào kho. Lỗi có sẵn ở N1, gói có cảnh đang Lưu trữ cũng vậy: dòng `objects` được ghi ở lô đầu, còn `archive_ops` bị hoãn tới sau lô mô-đun. Sao lưu rồi phục hồi (ca 8) không bị. Phiếu cấm sửa `n1_vault/` nên để lại; đề nghị một phiếu N1. **TL 25/12:** đã viết [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md).
 2. **Cảnh đã viết trong Chương đang Lưu trữ**: phiếu chưa nói có quay về Quyển dự kiến không. Đã chọn: không thuộc Quyển nào, cùng quy tắc với thứ tự kể ở `reader.rs`.
 3. **Khi nhập, chỉ Sao chép riêng một Arc**: bản sao không có thành viên, vì thành viên đi theo quyết định của Truyện. Sao chép cả Truyện thì đủ thành viên. Giữ như vậy?

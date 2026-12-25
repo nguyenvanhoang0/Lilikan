@@ -136,5 +136,5 @@ Tạo cảnh từ vùng chọn, cột Timeline ([P-B71](P-B71-canh-o-noi-viet-va
 **Câu hỏi cho TL**
 
 1. Đóng cột Arc thì danh sách có còn tô theo Arc đang chọn không? Đang làm: thôi tô, mở lại cột thì tô tiếp, vì chỉ trong cột mới bỏ chọn được.
-   Người duyệt vòng 1 đề xuất giữ như vậy; chờ chủ dự án chốt.
+   **Chủ dự án chốt 25/12 08:47:** giữ như vậy, đóng cột thì thôi tô, mở lại thì tô tiếp.
 2. (Đã trả lời ở vòng 1) Đang lọc một Quyển thì chỉ tô phần thuộc Quyển đó, theo Nghiệm thu.
