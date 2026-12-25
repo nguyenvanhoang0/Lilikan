@@ -228,20 +228,31 @@ fn insert_defaults(
     Ok(())
 }
 
-pub(super) fn is_builtin_type(code: &str) -> Result<bool, AppError> {
+/// Mã và tên các loại có sẵn, theo thứ tự trong `[wiki_type]`.
+pub(super) fn builtin_types() -> Result<&'static [(String, String)], AppError> {
     #[derive(Deserialize)]
-    struct Types {
-        wiki_type: BTreeMap<String, String>,
+    struct Source {
+        wiki_type: BTreeMap<String, toml::Spanned<String>>,
     }
-    static TYPES: OnceLock<Result<Types, AppError>> = OnceLock::new();
-    let types = TYPES
+    static TYPES: OnceLock<Result<Vec<(String, String)>, AppError>> = OnceLock::new();
+    TYPES
         .get_or_init(|| {
-            toml::from_str(CATALOG)
-                .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))
+            let source: Source = toml::from_str(CATALOG)
+                .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
+            let mut types: Vec<_> = source.wiki_type.into_iter().collect();
+            types.sort_by_key(|(_, name)| name.span().start);
+            Ok(types
+                .into_iter()
+                .map(|(code, name)| (code, name.into_inner()))
+                .collect())
         })
         .as_ref()
-        .map_err(Clone::clone)?;
-    Ok(types.wiki_type.contains_key(code))
+        .map(Vec::as_slice)
+        .map_err(Clone::clone)
+}
+
+pub(super) fn is_builtin_type(code: &str) -> Result<bool, AppError> {
+    Ok(builtin_types()?.iter().any(|(builtin, _)| builtin == code))
 }
 
 /// Giới tính theo mã mặc định trong danh mục M2.

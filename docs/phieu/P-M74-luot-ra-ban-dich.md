@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `m10_tr`; phiếu nối Đối chiếu bản dịch (P-B50, dự kiến); màn [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md).
 - **Bản sửa của** Không có. Mô phỏng #781 của [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md) (câu 2) thấy lõi có bảng `tr_reviews` mà chưa có ca dùng ghi; chủ dự án đồng ý 24/12 22:13. Sửa 25/12 (TL) theo mô phỏng #802, chủ dự án đồng ý 08:26: cột thứ tự ghi của lượt rà, đủ năm khóa trong gói, thứ tự kiểm khi gửi lại, một ca cũ của P-M38 được đổi.
 
-- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** S · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #802 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** S · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #802 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232 (tự động II)
 - **Cần có trước** — ([P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md), [P-M38](P-M38-codec-goi-doi-chieu-ban-dich.md), [P-B45](P-B45-lenh-tauri-doi-chieu-ban-dich.md) đã gộp); **Mở khóa** P-B50 (dự kiến)
 
 ## Mục lục đọc
@@ -86,14 +86,14 @@ Hiện muốn hết «Cần rà» chỉ có cách đổi nguồn sang r7, làm m
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Ghi, hoàn tác, trạng thái
-- [ ] Codec, bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Ghi, hoàn tác, trạng thái
+- [x] Codec, bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười bảy ca của Bảng ca đạt; ca 1, 3–8, 10–13, 15, 17 đỏ trước khi sửa. Ca 14 khóa hành vi sẵn có của phép dọn, có thể xanh ngay.
-- [ ] Bộ thử của P-M25, P-M38, P-B45 đạt; chỉ thêm trường ở chỗ so cả kiểu. Ngoại lệ duy nhất: ca của P-M38 ở `m10_tr/tests/codec.rs` (khoảng dòng 1409–1510) đang đòi `tr_reviews` là `unsupported_table`, phải đổi vì bảng nay đã có codec.
+- [x] Mười bảy ca của Bảng ca đạt; ca 1, 3–8, 10–13, 15, 17 đỏ trước khi sửa. Ca 14 khóa hành vi sẵn có của phép dọn, có thể xanh ngay.
+- [x] Bộ thử của P-M25, P-M38, P-B45 đạt; chỉ thêm trường ở chỗ so cả kiểu. Ngoại lệ duy nhất: ca của P-M38 ở `m10_tr/tests/codec.rs` (khoảng dòng 1409–1510) đang đòi `tr_reviews` là `unsupported_table`, phải đổi vì bảng nay đã có codec.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -101,3 +101,15 @@ Hiện muốn hết «Cần rà» chỉ có cách đổi nguồn sang r7, làm m
 Lệnh Tauri và giao diện (P-B50); ánh xạ cảnh; đổi cách tính «Cần rà» khi có phiên bản mới.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước bắt đầu, 1/1 mục `ma-rust`, 11/11 mục phiếu, báo cáo mô phỏng #802. Ngoài mục lục: `n1_vault/import` (`reconcile.rs`, `apply.rs`, `apply/children.rs`, `apply/modules.rs`) và `package/snapshot/document_records.rs`, vì hợp đồng codec không nói mốc nào của Doc được nạp khi Lấy bản gói; bộ thử và bộ dựng dữ liệu của M10.
+- **Đã xong** `record_review`, `undo_review` ở `m10_tr/review.rs`; `ActiveSource.review` (kiểu mới `SourceReview`); bản ghi `tr_review` ở `m10_tr/codec/review.rs`; migration `m10_tr/0002`. Không lệnh Tauri.
+- **Chọn hẹp**
+  - Hoàn tác khi nguồn đã đổi: `conflict.state`, để lịch sử của liên kết cũ giữ nguyên. Doc dịch ở Lưu trữ: `notfound.archived`.
+  - Nguồn ngoài: `input.invalid` ghi trường `source_revision_id`.
+  - Nhập với Lấy bản gói cho Doc dịch: lượt rà của các liên kết có trong gói theo đúng gói, lượt chỉ có ở máy bị bỏ, như gói ngữ cảnh của P-M30.
+  - Hàng có `review_scope` làm lượt xuất gói báo `io.unreadable`, để rà một phần không biến thành rà cả Doc. Phiếu này không ghi cột đó.
+- **Kiểm** Hai hàm rỗng: mọi ca mới đỏ, trừ ca gói cũ (hồi quy); codec cũ: các ca của gói đỏ vì `unsupported_table`. Ca gói hỏng viết lại một lần sau khi có mã; ca `review_scope` thêm sau, chưa chạy đỏ. Mã thật: `cargo test` lõi 2.058 đạt, 3 ca `p_c13_round_*` đỏ vì máy phiên chạy bằng root, chạy lại dưới `nobody` thì đạt; bộ thử tích hợp và 295 ca `src-tauri` đạt. fmt, Clippy, kiểm SQLite, hợp đồng, `tools/check_*.py` đạt.
+- **Còn mở** CI trên PR. P-B50 thêm lệnh `tr_review_add`, `tr_review_undo` và nối màn.
+- **Tiêu hao** 1 phiên. Không có số đo hạn mức hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Kho đã có Truyện, nhập gói từ máy khác và chọn Lấy bản gói cho Doc đã sửa ở cả hai máy: N1 chỉ ghi nội dung của gói thành một mốc mới, không nạp mốc gốc. Lượt rà trỏ mốc gốc đó không có chỗ gắn, nên hiện bị **bỏ qua, gói vẫn nhập**; các lượt khác giữ đủ, và app chưa báo có lượt bị bỏ. Giữ cách này, hay từ chối cả gói như liên kết nguồn đang làm khi thiếu mốc? Nghiêng về giữ: bỏ lượt rà chỉ làm bản dịch hiện lại «Cần rà», còn từ chối thì tác giả không lấy được bản dịch. Ca khóa hành vi: `import_leaves_out_reviews_of_revisions_the_vault_did_not_take`.

@@ -400,30 +400,35 @@ test("closing_frames_moves_or_drops_edit_right_without_asking", async ({
   await expect(cell(page, 0)).toContainText(CHAPTER_11);
 });
 
-// Quyết định TL ở #570, câu 1: mỗi hàng giữ 20 % phần chia được, như nhau khi kéo và khi bấm phím.
-test("row_grip_stops_at_one_fifth_for_mouse_and_keys", async ({ page }) => {
+// P-B99: mỗi hàng xếp chồng cao ít nhất 240 px, như nhau khi kéo và khi bấm phím.
+test("row_grip_stops_at_240_px_for_mouse_and_keys", async ({ page }) => {
   await pickLayout(page, "Một lớn, hai chồng");
   const rows = grip(page, "Đổi chiều cao khung");
-  const shares = async () => {
+  const heights = async () => {
     const [, upper, lower] = await boxes(page);
-    return upper.height / (upper.height + lower.height);
+    return [Math.round(upper.height), Math.round(lower.height)];
   };
+  const [first, second] = await heights();
+  const rest = first + second - 240;
+  expect(rest).toBeGreaterThan(300);
   const box = await rows.boundingBox();
   const x = box.x + box.width / 2;
   await page.mouse.move(x, box.y + box.height / 2);
   await page.mouse.down();
   await page.mouse.move(x, 5, { steps: 4 });
   await page.mouse.up();
-  await expect.poll(shares).toBeCloseTo(0.2, 2);
+  await expect.poll(heights).toEqual([240, rest]);
   await rows.focus();
   for (let step = 0; step < 20; step += 1) await rows.press("ArrowDown");
-  await expect.poll(shares).toBeCloseTo(0.8, 2);
+  await expect.poll(heights).toEqual([rest, 240]);
   await rows.press("Home");
-  await expect.poll(shares).toBeCloseTo(0.5, 2);
+  await expect.poll(heights).toEqual([first, second]);
   await rows.press("ArrowUp");
-  await expect.poll(shares).toBeCloseTo(0.45, 2);
+  await expect
+    .poll(async () => (await heights())[0] / (first + second))
+    .toBeCloseTo(0.45, 2);
   await rows.dblclick();
-  await expect.poll(shares).toBeCloseTo(0.5, 2);
+  await expect.poll(heights).toEqual([first, second]);
 });
 
 // Quyết định TL ở #570, câu 4: bỏ qua tab con đang ẩn và tab không mở.
@@ -678,4 +683,280 @@ test("no_layout_overflows_frames_or_headers", async ({ page }) => {
       expect(wide).toHaveLength(0);
     }
   }
+});
+
+// ---------- mở khung phụ khi đủ chỗ (phiếu P-B99) ----------
+
+const NOTES = "Ghi chép về Bến Gió";
+const CHAPTER_10 = "Chương 10 · Con nước rằm";
+const ASK_TITLE = "Không đủ chỗ để mở thêm khung";
+const TOO_NARROW = "Vùng viết hiện tại không đủ rộng cho khung phụ.";
+const ONE_SIDE = "Vùng viết hiện tại chỉ đủ một khung phụ cạnh khung viết.";
+const FULL_TAB = "Tab này đã có đủ ba khung.";
+const layoutOf = (page) =>
+  page.locator("[data-panel]:not([inert]) [data-layout]");
+const frame = (page, label) => page.getByRole("region", { name: label });
+const askButton = (page, name) =>
+  dialog(page).getByRole("button", { name, exact: true });
+
+// Mọi lối mở khung phụ dùng chung `requestFrame`; màn mẫu gọi hàm này qua `?open=` trên địa chỉ.
+async function openByAddress(page, docId) {
+  await page.evaluate((id) => {
+    window.location.hash = `#/p/studio?open=${id}`;
+  }, docId);
+}
+
+async function useLineGap(page) {
+  await page.getByRole("button", { name: /^Bố cục của tab/ }).click();
+  await page.getByRole("menuitemcheckbox", { name: "Liền khung" }).click();
+}
+
+async function expectAsk(page, reason) {
+  await expect(dialog(page)).toBeVisible();
+  await expect(
+    dialog(page).getByRole("heading", { name: ASK_TITLE }),
+  ).toBeVisible();
+  await expect(dialog(page)).toContainText(reason);
+}
+
+async function expectMinimums(page) {
+  const found = await boxes(page);
+  expect(Math.max(...found.map((box) => box.width))).toBeGreaterThanOrEqual(
+    560,
+  );
+  for (const box of found) {
+    expect(box.width).toBeGreaterThanOrEqual(320);
+    expect(box.height).toBeGreaterThanOrEqual(240);
+  }
+}
+
+for (const gap of ["gap", "line"]) {
+  test(`goal_wide_window_shows_three_frames_${gap}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    if (gap === "line") await useLineGap(page);
+    await openByAddress(page, "sample-chapter-11");
+    await expect(layoutOf(page)).toHaveAttribute("data-layout", "col2");
+    await expect(editor(page, CHAPTER_11)).toBeVisible();
+    await openByAddress(page, "sample-notes");
+    await expect(layoutOf(page)).toHaveAttribute("data-layout", "main2");
+    await expect(cells(page)).toHaveCount(3);
+    await expect(dialog(page)).toBeHidden();
+    await expect(frame(page, NOTES).locator("[data-frame-body]")).toBeFocused();
+    await expectMinimums(page);
+    await expectOneMain(page, CHAPTER_12);
+  });
+
+  test(`goal_low_window_asks_for_second_side_${gap}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 600 });
+    if (gap === "line") await useLineGap(page);
+    await openByAddress(page, "sample-chapter-11");
+    await expect(cells(page)).toHaveCount(2);
+    await openByAddress(page, "sample-notes");
+    await expectAsk(page, ONE_SIDE);
+    await expect(cells(page)).toHaveCount(2);
+    await expect(layoutOf(page)).toHaveAttribute("data-layout", "col2");
+  });
+
+  test(`goal_small_window_asks_for_first_side_${gap}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    if (gap === "line") await useLineGap(page);
+    await openByAddress(page, "sample-chapter-11");
+    await expectAsk(page, TOO_NARROW);
+    const replace = askButton(page, "Thay khung phụ đang mở");
+    await expect(replace).toBeDisabled();
+    await expect(dialog(page)).toContainText("Chưa có khung phụ nào để thay.");
+    await expect(layoutOf(page)).toHaveAttribute("data-layout", "one");
+  });
+}
+
+test("low_wide_window_uses_three_columns", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 600 });
+  await openByAddress(page, "sample-chapter-11");
+  await expect(cells(page)).toHaveCount(2);
+  await openByAddress(page, "sample-notes");
+  await expect(layoutOf(page)).toHaveAttribute("data-layout", "col3");
+  await expect(cells(page)).toHaveCount(3);
+});
+
+test("one_frame_layout_with_two_frames_becomes_main2", async ({ page }) => {
+  await openByAddress(page, "sample-chapter-11");
+  await pickLayout(page, "Một khung");
+  await expect(cells(page)).toHaveCount(1);
+  await openByAddress(page, "sample-notes");
+  await expect(layoutOf(page)).toHaveAttribute("data-layout", "main2");
+  await expect(cells(page)).toHaveCount(3);
+});
+
+test("full_page_tab_opens_side_frame_beside_main", async ({ page }) => {
+  await page.getByRole("button", { name: "Tab mới" }).click();
+  await page.getByRole("menuitem", { name: "Timeline" }).click();
+  await expect(activeTab(page)).toHaveText("Timeline");
+  await openByAddress(page, "sample-chapter-11");
+  await expect(activeTab(page)).toContainText(CHAPTER_12_TITLE);
+  await expect(cells(page)).toHaveCount(2);
+  await expect(tabs(page)).toHaveCount(2);
+});
+
+test("full_page_tab_stays_until_ask_is_answered", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.getByRole("button", { name: "Tab mới" }).click();
+  await page.getByRole("menuitem", { name: "Timeline" }).click();
+  await openByAddress(page, "sample-chapter-11");
+  await expectAsk(page, TOO_NARROW);
+  await askButton(page, "Thôi").click();
+  await expect(activeTab(page)).toHaveText("Timeline");
+  await expect(tabs(page)).toHaveCount(2);
+});
+
+test("new_tab_choice_keeps_writing_frame_untouched", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 300 });
+  const text = editor(page, CHAPTER_12);
+  await text.click();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type(" Nước lên.");
+  const body = cell(page, 0).locator("[data-frame-body]");
+  await scrollBody(body, 60);
+  await openByAddress(page, "sample-notes");
+  await expectAsk(page, TOO_NARROW);
+  await askButton(page, "Mở ở tab mới").click();
+  await expect(tabs(page)).toHaveCount(2);
+  await expect(activeTab(page)).toContainText(NOTES);
+  await expect(cells(page)).toHaveCount(1);
+  await expect(frame(page, NOTES).locator("[data-frame-body]")).toBeFocused();
+  await expectOneMain(page, CHAPTER_12);
+  await tabs(page).first().click();
+  await expect(text).toContainText("Nước lên.");
+  expect(await body.evaluate((node) => node.scrollTop)).toBe(60);
+  await text.focus();
+  await page.keyboard.press("Control+z");
+  await expect(text).not.toContainText("Nước lên.");
+});
+
+test("replace_choice_swaps_latest_side_frame_only", async ({ page }) => {
+  await openByAddress(page, "sample-chapter-11");
+  await openByAddress(page, "sample-notes");
+  await expect(cells(page)).toHaveCount(3);
+  await openByAddress(page, "sample-chapter-10");
+  await expectAsk(page, FULL_TAB);
+  await askButton(page, "Thay khung phụ đang mở").click();
+  await expect(dialog(page)).toBeHidden();
+  await expect(cell(page, 0)).toContainText(CHAPTER_12);
+  await expect(cell(page, 1)).toContainText(CHAPTER_11);
+  await expect(cell(page, 2)).toContainText(CHAPTER_10);
+  await expect(frame(page, NOTES)).toHaveCount(0);
+  await expect(
+    frame(page, CHAPTER_10).locator("[data-frame-body]"),
+  ).toBeFocused();
+  await expectOneMain(page, CHAPTER_12);
+});
+
+test("replace_shows_new_frame_when_side_is_hidden_child", async ({ page }) => {
+  await openByAddress(page, "sample-chapter-11");
+  await expect(cells(page)).toHaveCount(2);
+  await setAreaWidth(page, 900);
+  await openByAddress(page, "sample-notes");
+  await expectAsk(page, TOO_NARROW);
+  await askButton(page, "Thay khung phụ đang mở").click();
+  await expect(cell(page, 0)).toContainText("Tài liệu");
+  await expect(
+    page
+      .getByRole("tablist", { name: "Tab con của khung cuối" })
+      .getByRole("tab"),
+  ).toHaveText([/Chương 12/, /Ghi chép/]);
+  await expectOneMain(page, CHAPTER_12);
+});
+
+test("replace_is_off_while_only_side_frame_is_edited", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await openByAddress(page, "sample-chapter-11");
+  await cell(page, 1).getByRole("button", { name: "Sửa ở đây" }).click();
+  await openByAddress(page, "sample-notes");
+  await expectAsk(page, ONE_SIDE);
+  await expect(askButton(page, "Thay khung phụ đang mở")).toBeDisabled();
+  await expect(dialog(page)).toContainText("Khung phụ này đang được sửa.");
+  // Gọi bằng địa chỉ: tiêu điểm về khung đang sửa.
+  await askButton(page, "Thôi").click();
+  await expect(editor(page, CHAPTER_11)).toBeFocused();
+});
+
+for (const [name, leave] of [
+  ["button", (page) => askButton(page, "Thôi").click()],
+  ["escape", (page) => page.keyboard.press("Escape")],
+  ["close", (page) => dialog(page).getByRole("button").first().click()],
+]) {
+  test(`leaving_ask_by_${name}_changes_nothing`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await openByAddress(page, "sample-chapter-11");
+    await expect(cells(page)).toHaveCount(2);
+    const before = await boxes(page);
+    await openByAddress(page, "sample-notes");
+    await expectAsk(page, ONE_SIDE);
+    await leave(page);
+    await expect(dialog(page)).toBeHidden();
+    await expect(tabs(page)).toHaveCount(1);
+    expect(await boxes(page)).toEqual(before);
+    await expect(editor(page, CHAPTER_12)).toBeFocused();
+  });
+}
+
+test("ask_stays_open_when_window_grows", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await openByAddress(page, "sample-chapter-11");
+  await expectAsk(page, TOO_NARROW);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expectAsk(page, TOO_NARROW);
+  await askButton(page, "Mở ở tab mới").click();
+  await expect(tabs(page)).toHaveCount(2);
+  await expect(cells(page)).toHaveCount(1);
+});
+
+test("document_open_in_other_tab_is_shown_without_asking", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await openByAddress(page, "sample-notes");
+  await askButton(page, "Mở ở tab mới").click();
+  await tabs(page).first().click();
+  await openByAddress(page, "sample-chapter-12");
+  await openByAddress(page, "sample-notes");
+  await expect(activeTab(page)).toContainText(NOTES);
+  await expect(dialog(page)).toBeHidden();
+  await expect(tabs(page)).toHaveCount(2);
+});
+
+test("stacked_frames_fold_when_window_gets_low_and_return", async ({
+  page,
+}) => {
+  await openByAddress(page, "sample-chapter-11");
+  await openByAddress(page, "sample-notes");
+  await expect(layoutOf(page)).toHaveAttribute("data-layout", "main2");
+  const children = page
+    .getByRole("tablist", { name: "Tab con của khung cuối" })
+    .getByRole("tab");
+  await page.setViewportSize({ width: 1400, height: 600 });
+  await expect(layoutOf(page)).toHaveAttribute("data-layout", "col2");
+  await expect(children).toHaveText([/Chương 11/, /Ghi chép/]);
+  await expect(dialog(page)).toBeHidden();
+  await page.setViewportSize({ width: 1400, height: 800 });
+  await expect(layoutOf(page)).toHaveAttribute("data-layout", "main2");
+  await expect(cells(page)).toHaveCount(3);
+});
+
+test("open_address_works_on_load_and_ignores_unknown_id", async ({ page }) => {
+  // Tải lại hẳn màn, không chỉ đổi phần sau dấu #.
+  await page.goto("about:blank");
+  await page.goto(`${STUDIO}?open=sample-notes`);
+  await expect(layoutOf(page)).toHaveAttribute("data-layout", "col2");
+  await expect(cell(page, 1)).toContainText("Tài liệu");
+  await openByAddress(page, "nope");
+  await openByAddress(page, "sample-chapter-11");
+  await expect(cells(page)).toHaveCount(3);
+  await expect(dialog(page)).toBeHidden();
+  // Cùng giá trị thì chỉ chạy một lần: đóng khung rồi đổi tham số khác không mở lại.
+  await frame(page, CHAPTER_11)
+    .getByRole("button", { name: /^Đóng khung/ })
+    .click();
+  await page.evaluate(() => {
+    window.location.hash = "#/p/studio?open=sample-chapter-11&x=1";
+  });
+  await page.setViewportSize({ width: 1500, height: 820 });
+  await expect(frame(page, CHAPTER_11)).toHaveCount(0);
 });

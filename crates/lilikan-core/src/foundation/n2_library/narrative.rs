@@ -31,10 +31,10 @@ pub struct LifecycleReq<T> {
     pub id: T,
 }
 
-/// Chỉ chứa Chương đổi trạng thái, theo thứ tự kể.
+/// Chỉ chứa Chương đổi trạng thái, theo thứ tự kể. `Moved` theo thứ tự kể sau khi dời.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum NarrativeKind {
-    Moved(ChapterId),
+    Moved(Vec<ChapterId>),
     Archived(Vec<ChapterId>),
     Restored(Vec<ChapterId>),
 }

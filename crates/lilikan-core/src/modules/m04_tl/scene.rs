@@ -3,6 +3,7 @@ use uuid::Uuid;
 
 use super::{
     SCENE_KIND, context_scope, invalid, not_found, require_linear_feature, require_present,
+    scene_change::with_scene_hooks,
     timeline::{Timeline, TimelineKey, TimelineKind, ensure_timeline, read_timeline_row, scope_id},
 };
 use crate::{
@@ -11,6 +12,7 @@ use crate::{
         error::AppError,
         id::{ContextId, OpId, VolumeId},
     },
+    contracts::scene_change::SceneChangeHook,
     foundation::{
         n1_vault::{
             archive::{self, ArchiveOperation},
@@ -249,41 +251,87 @@ pub fn move_scene(
     scene_id: Uuid,
     position: ScenePosition,
 ) -> Result<(), AppError> {
+    move_scene_with_hooks(vault, context_id, scene_id, position, 0, &[])
+}
+
+/// Như `move_scene`, báo `hooks` trong cùng giao dịch khi mạch kể đổi.
+/// Lỗi của điểm nối quay lui lượt dời và trả nguyên cho bên gọi.
+pub fn move_scene_with_hooks(
+    vault: &Vault,
+    context_id: ContextId,
+    scene_id: Uuid,
+    position: ScenePosition,
+    now: UtcMs,
+    hooks: &[&dyn SceneChangeHook],
+) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
-        let scope = context_scope(tx, context_id)?;
-        let scene = require_scene(tx, context_id, scene_id)?;
-        require_present(&scene.lifecycle, &scene.presence)?;
-        require_placement_write(tx, scope, scene.volume_id)?;
-        if position.volume_id != scene.volume_id {
-            require_placement_write(tx, scope, position.volume_id)?;
-        }
-        if position.before_scene_id == Some(scene_id) {
-            return if position.volume_id == scene.volume_id { Ok(()) } else { Err(invalid("before_scene_id")) };
-        }
-        // Cảnh cũ của Truyện có thể chưa mang timeline_id. Chúng dùng chung nhóm
-        // với dòng story duy nhất, còn các dòng standalone của Thư viện tách riêng.
-        let is_story = matches!(scope, ScopeTarget::Story(_));
-        let timeline_id = if is_story && scene.timeline_id.is_none() {
-            tx.query_row(
-                "SELECT timeline_id FROM tl_timelines WHERE context_id = ?1 AND timeline_kind = 'story'
-                 ORDER BY timeline_id LIMIT 1",
-                [context_id.to_bytes()],
-                |row| row.get::<_, [u8; 16]>(0).map(Uuid::from_bytes),
-            ).optional()?
-        } else {
-            scene.timeline_id
-        };
-        let sort_key = plan_key(tx, context_id, timeline_id, is_story, Some(scene_id), position)?;
-        let changed = tx.execute(
-            "UPDATE tl_scenes SET volume_id = ?3, plan_sort_key = ?4
-             WHERE context_id = ?1 AND scene_id = ?2 AND (volume_id IS NOT ?3 OR plan_sort_key != ?4)",
-            params![context_id.to_bytes(), scene_id.as_bytes(), position.volume_id.map(|id| id.to_bytes()), sort_key],
-        )?;
-        if changed != 0 && scene.volume_id.is_none() {
-            invalidate_volume_undo_placement(tx, context_id, scene_id)?;
-        }
-        Ok(())
+        with_scene_hooks(
+            tx,
+            context_id,
+            now,
+            hooks,
+            |tx| place_scene(tx, context_id, scene_id, position),
+            |_, ()| Ok(vec![scene_id]),
+        )
     })
+}
+
+fn place_scene(
+    tx: &Transaction<'_>,
+    context_id: ContextId,
+    scene_id: Uuid,
+    position: ScenePosition,
+) -> Result<(), AppError> {
+    let scope = context_scope(tx, context_id)?;
+    let scene = require_scene(tx, context_id, scene_id)?;
+    require_present(&scene.lifecycle, &scene.presence)?;
+    require_placement_write(tx, scope, scene.volume_id)?;
+    if position.volume_id != scene.volume_id {
+        require_placement_write(tx, scope, position.volume_id)?;
+    }
+    if position.before_scene_id == Some(scene_id) {
+        return if position.volume_id == scene.volume_id {
+            Ok(())
+        } else {
+            Err(invalid("before_scene_id"))
+        };
+    }
+    // Cảnh cũ của Truyện có thể chưa mang timeline_id. Chúng dùng chung nhóm
+    // với dòng story duy nhất, còn các dòng standalone của Thư viện tách riêng.
+    let is_story = matches!(scope, ScopeTarget::Story(_));
+    let timeline_id = if is_story && scene.timeline_id.is_none() {
+        tx.query_row(
+            "SELECT timeline_id FROM tl_timelines WHERE context_id = ?1 AND timeline_kind = 'story'
+             ORDER BY timeline_id LIMIT 1",
+            [context_id.to_bytes()],
+            |row| row.get::<_, [u8; 16]>(0).map(Uuid::from_bytes),
+        )
+        .optional()?
+    } else {
+        scene.timeline_id
+    };
+    let sort_key = plan_key(
+        tx,
+        context_id,
+        timeline_id,
+        is_story,
+        Some(scene_id),
+        position,
+    )?;
+    let changed = tx.execute(
+        "UPDATE tl_scenes SET volume_id = ?3, plan_sort_key = ?4
+         WHERE context_id = ?1 AND scene_id = ?2 AND (volume_id IS NOT ?3 OR plan_sort_key != ?4)",
+        params![
+            context_id.to_bytes(),
+            scene_id.as_bytes(),
+            position.volume_id.map(|id| id.to_bytes()),
+            sort_key
+        ],
+    )?;
+    if changed != 0 && scene.volume_id.is_none() {
+        invalidate_volume_undo_placement(tx, context_id, scene_id)?;
+    }
+    Ok(())
 }
 
 /// Lưu trữ cảnh qua N1, giữ vị trí và thành viên Arc để khôi phục.
@@ -296,19 +344,42 @@ pub fn archive_scene(
     op_id: OpId,
     now: UtcMs,
 ) -> Result<(), AppError> {
+    archive_scene_with_hooks(vault, context_id, scene_id, op_id, now, &[])
+}
+
+/// Như `archive_scene`, báo `hooks` trong cùng giao dịch khi mạch kể đổi.
+/// Gửi lại cùng `op_id` không báo thêm. Lỗi của điểm nối quay lui lượt lưu trữ
+/// và trả nguyên cho bên gọi.
+pub fn archive_scene_with_hooks(
+    vault: &Vault,
+    context_id: ContextId,
+    scene_id: Uuid,
+    op_id: OpId,
+    now: UtcMs,
+    hooks: &[&dyn SceneChangeHook],
+) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
-        let scope = context_scope(tx, context_id)?;
-        let scene = require_scene(tx, context_id, scene_id)?;
-        require_placement_write(tx, scope, scene.volume_id)?;
-        archive::archive(
+        with_scene_hooks(
             tx,
-            &ArchiveOperation {
-                op_id,
-                root_object_id: scene_id,
-                reason: None,
-                now,
+            context_id,
+            now,
+            hooks,
+            |tx| {
+                let scope = context_scope(tx, context_id)?;
+                let scene = require_scene(tx, context_id, scene_id)?;
+                require_placement_write(tx, scope, scene.volume_id)?;
+                archive::archive(
+                    tx,
+                    &ArchiveOperation {
+                        op_id,
+                        root_object_id: scene_id,
+                        reason: None,
+                        now,
+                    },
+                    &[],
+                )
             },
-            &[],
+            |_, ()| Ok(vec![scene_id]),
         )
     })
 }
@@ -323,26 +394,49 @@ pub fn restore_scene(
     op_id: OpId,
     now: UtcMs,
 ) -> Result<(), AppError> {
+    restore_scene_with_hooks(vault, context_id, scene_id, op_id, now, &[])
+}
+
+/// Như `restore_scene`, báo `hooks` trong cùng giao dịch khi mạch kể đổi.
+/// Gửi lại cùng `op_id` không báo thêm. Lỗi của điểm nối quay lui lượt khôi phục
+/// và trả nguyên cho bên gọi.
+pub fn restore_scene_with_hooks(
+    vault: &Vault,
+    context_id: ContextId,
+    scene_id: Uuid,
+    op_id: OpId,
+    now: UtcMs,
+    hooks: &[&dyn SceneChangeHook],
+) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
-        let scope = context_scope(tx, context_id)?;
-        let scene = require_scene(tx, context_id, scene_id)?;
-        require_placement_write(tx, scope, scene.volume_id)?;
-        archive::restore(
+        with_scene_hooks(
             tx,
-            &ArchiveOperation {
-                op_id,
-                root_object_id: scene_id,
-                reason: None,
-                now,
+            context_id,
+            now,
+            hooks,
+            |tx| {
+                let scope = context_scope(tx, context_id)?;
+                let scene = require_scene(tx, context_id, scene_id)?;
+                require_placement_write(tx, scope, scene.volume_id)?;
+                archive::restore(
+                    tx,
+                    &ArchiveOperation {
+                        op_id,
+                        root_object_id: scene_id,
+                        reason: None,
+                        now,
+                    },
+                    |_, items| {
+                        if items.len() == 1 && items[0].object_id == scene_id {
+                            Ok(())
+                        } else {
+                            Err(AppError::new("conflict.state")
+                                .with_detail("Expected a scene-only archive operation"))
+                        }
+                    },
+                )
             },
-            |_, items| {
-                if items.len() == 1 && items[0].object_id == scene_id {
-                    Ok(())
-                } else {
-                    Err(AppError::new("conflict.state")
-                        .with_detail("Expected a scene-only archive operation"))
-                }
-            },
+            |_, ()| Ok(vec![scene_id]),
         )
     })
 }

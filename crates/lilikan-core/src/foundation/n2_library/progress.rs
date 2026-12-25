@@ -85,6 +85,43 @@ pub fn revoke_progress(
     }))
 }
 
+/// Hoàn tác một lần xác nhận trong giao dịch của bên gọi: thu hồi nó và trả hiệu lực cho đúng
+/// hàng nó đã thay, giữ ID, bản và giờ cũ. Không có hàng bị thay thì chỉ thu hồi.
+/// ID không có trả `notfound.object`; lần xác nhận đã thu hồi hoặc đã bị thay trả `conflict.state`.
+pub fn undo_progress(tx: &Transaction<'_>, progress_id: Uuid, now: UtcMs) -> Result<(), AppError> {
+    let in_effect: bool = tx
+        .query_row(
+            "SELECT revoked_utc_ms IS NULL FROM work_progress WHERE progress_id = ?1",
+            [progress_id.as_bytes()],
+            |row| row.get(0),
+        )
+        .optional()?
+        .ok_or_else(|| AppError::new("notfound.object"))?;
+    if !in_effect {
+        return Err(AppError::new("conflict.state"));
+    }
+    // Hàng bị thay mang giờ thu hồi bằng giờ xác nhận mới. Trùng mili-giây thì lấy hàng ghi
+    // ngay trước, theo rowid.
+    let replaced: Option<Uuid> = tx
+        .query_row(
+            "SELECT old.progress_id FROM work_progress new JOIN work_progress old
+               ON old.context_id = new.context_id AND old.chapter_id = new.chapter_id
+              AND old.language_tag = new.language_tag AND old.stage_code = new.stage_code
+              AND old.revoked_utc_ms = new.confirmed_utc_ms AND old.rowid < new.rowid
+             WHERE new.progress_id = ?1 ORDER BY old.rowid DESC LIMIT 1",
+            [progress_id.as_bytes()],
+            |row| row.get(0).map(Uuid::from_bytes),
+        )
+        .optional()?;
+    // Một câu lệnh cho cả hai hàng: bên gọi có thể xử lý lỗi và vẫn commit việc khác.
+    tx.execute(
+        "UPDATE work_progress SET revoked_utc_ms = CASE WHEN progress_id = ?1 THEN ?3 END
+         WHERE progress_id IN (?1, ?2)",
+        params![progress_id.as_bytes(), replaced.map(Uuid::into_bytes), now],
+    )?;
+    Ok(())
+}
+
 /// Đọc tối đa một mốc chưa thu hồi cho mỗi trạng thái, sắp theo mã trạng thái.
 /// Chương ngoài ngữ cảnh trả `notfound.object`. Revision lấy từ lần xác nhận.
 pub fn current_progress(

@@ -72,7 +72,7 @@ Hiện nay chọn cách nào thì dòng tính năng đó vẫn nằm ở `unreso
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; gói một Truyện và gói Toàn Thư viện.
-- **Ngoài miền:** bật tắt kéo theo giữa các tính năng sau khi lấy bản gói (phép đọc cấu hình tự tính như nay); chọn riêng từng dòng cấu hình; trộn hai bộ cấu hình; «Lấy bản gói» cho Truyện có dữ liệu mô-đun mà codec chưa hỗ trợ lấy: thử 25/12, Truyện có Timeline thì lượt nhập đã dừng với `db.integrity` trước phiếu này. Các ca chọn Lấy dùng Truyện không có dữ liệu mô-đun.
+- **Ngoài miền:** bật tắt kéo theo giữa các tính năng sau khi lấy bản gói (phép đọc cấu hình tự tính như nay); chọn riêng từng dòng cấu hình; trộn hai bộ cấu hình; «Lấy bản gói» cho Truyện có dữ liệu mô-đun mà codec chưa hỗ trợ lấy: thử 25/12, Truyện có Timeline thì lượt nhập đã dừng với `db.integrity` trước phiếu này ([P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md)). Các ca chọn Lấy dùng Truyện không có dữ liệu mô-đun.
 
 ## Tiến độ
 

@@ -12,6 +12,7 @@ use super::{
     scene::{
         PlannedScene, SceneFields, ScenePosition, find_scene, insert_scene, require_placement_write,
     },
+    scene_change::with_scene_hooks,
     timeline::{SceneType, Timeline, ensure_timeline, find_story_timeline, read_scene_types},
     view::{read_member_arcs, read_planned},
 };
@@ -21,7 +22,7 @@ use crate::{
         error::AppError,
         id::{ChapterId, ContextId, DocId, OpId, VolumeId},
     },
-    contracts::timeline::v1::NarrativeUnitsRequest,
+    contracts::{scene_change::SceneChangeHook, timeline::v1::NarrativeUnitsRequest},
     foundation::{
         n1_vault::storage::{DbFile, Vault},
         n3_editor::{
@@ -121,6 +122,37 @@ pub fn create_scene_from_text(
     range: AnchorRange,
     now: UtcMs,
 ) -> Result<Uuid, AppError> {
+    create_scene_from_text_with_hooks(
+        vault,
+        context,
+        op_id,
+        timeline_name,
+        fields,
+        target,
+        range,
+        now,
+        &[],
+    )
+}
+
+/// Như `create_scene_from_text`, báo `hooks` trong cùng giao dịch khi mạch kể đổi.
+/// Gửi lại cùng `op_id` không báo thêm. Lỗi của điểm nối quay lui cả lượt tạo
+/// và trả nguyên cho bên gọi.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "create_scene_from_text plus hooks, same shape as archive_scene_with_hooks"
+)]
+pub fn create_scene_from_text_with_hooks(
+    vault: &Vault,
+    context: ContextId,
+    op_id: OpId,
+    timeline_name: &str,
+    fields: SceneFields<'_>,
+    target: DocTarget,
+    range: AnchorRange,
+    now: UtcMs,
+    hooks: &[&dyn SceneChangeHook],
+) -> Result<Uuid, AppError> {
     vault.write(DbFile::Workspace, |tx| {
         let scope = story_scope(tx, context)?;
         if target.context_id != context {
@@ -138,16 +170,25 @@ pub fn create_scene_from_text(
         require_placement_write(tx, scope, volume_id)?;
         require_working_revision(tx, target, range.revision_id)?;
 
-        let timeline = ensure_timeline(tx, context, scope, Uuid::new_v4(), timeline_name)?;
-        let position = ScenePosition {
-            volume_id,
-            before_scene_id: None,
-        };
-        let scene = insert_scene(tx, timeline, scope, op_id, fields, position, now)?;
-        let source = Some((parts::Role::Prose, target, range));
-        parts::append(tx, context, scene, None, source, now)?;
-        require_text(tx, context, scene)?;
-        Ok(scene)
+        with_scene_hooks(
+            tx,
+            context,
+            now,
+            hooks,
+            |tx| {
+                let timeline = ensure_timeline(tx, context, scope, Uuid::new_v4(), timeline_name)?;
+                let position = ScenePosition {
+                    volume_id,
+                    before_scene_id: None,
+                };
+                let scene = insert_scene(tx, timeline, scope, op_id, fields, position, now)?;
+                let source = Some((parts::Role::Prose, target, range));
+                parts::append(tx, context, scene, None, source, now)?;
+                require_text(tx, context, scene)?;
+                Ok(scene)
+            },
+            |_, &scene| Ok(vec![scene]),
+        )
     })
 }
 

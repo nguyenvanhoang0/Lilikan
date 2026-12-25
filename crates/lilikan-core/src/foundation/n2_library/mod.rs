@@ -1,6 +1,8 @@
 //! N2 · Tạo tức thì và sắp xếp Truyện, Quyển, Chương trong kho.
 
 mod chapter;
+mod chapter_moves;
+pub use chapter_moves::*;
 mod narrative;
 pub use narrative::*;
 mod draft_move;

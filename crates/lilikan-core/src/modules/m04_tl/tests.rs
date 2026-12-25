@@ -6,6 +6,7 @@ mod arc_archive;
 mod chapter_scenes;
 mod parts;
 mod reader;
+mod scene_change;
 mod volume_lifecycle;
 
 use super::*;
