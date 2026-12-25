@@ -4,7 +4,10 @@ use super::{
     not_found, read_scope_features,
 };
 use crate::{
-    common::id::{ChapterId, DocId},
+    common::{
+        breakpoint::breakpoint,
+        id::{ChapterId, DocId},
+    },
     contracts::timeline::v1::*,
     foundation::n3_editor::{DocTarget, anchor},
 };
@@ -171,7 +174,11 @@ enum Position {
 }
 type OrderedScene = (Position, String, Uuid);
 
-fn narrative(tx: &Transaction, q: NarrativeUnitsRequest) -> Result<Vec<NarrativeUnit>, AppError> {
+pub(super) fn narrative(
+    tx: &Transaction,
+    q: NarrativeUnitsRequest,
+) -> Result<Vec<NarrativeUnit>, AppError> {
+    breakpoint!("m4.narrative.read");
     // Giữ cả vị trí bị ẩn để kiểm cận theo tư cách thành viên nhánh.
     let mut stmt = tx.prepare(
         "SELECT p.chapter_id,

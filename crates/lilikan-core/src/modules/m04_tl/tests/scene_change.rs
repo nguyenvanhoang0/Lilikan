@@ -1,0 +1,617 @@
+//! Nghiệm thu P-M66 bằng điểm nối giả ghi lại từng lời gọi.
+use super::super::{
+    parts::{self, PartKey, Role},
+    reader::narrative,
+};
+use super::*;
+use crate::{
+    common::breakpoint::with_breakpoints,
+    contracts::{
+        scene_change::{RelocatedScene, SceneChange, SceneChangeHook},
+        timeline::v1::{NarrativeUnit, NarrativeUnitKind, NarrativeUnitsRequest},
+    },
+    foundation::n3_editor::{
+        DocTarget,
+        anchor::{AnchorRange, Boundary},
+    },
+};
+use rusqlite::Transaction;
+use std::cell::RefCell;
+
+type Pair = (Option<ChapterId>, Option<Uuid>);
+
+fn pairs(units: &[NarrativeUnit]) -> Vec<Pair> {
+    units.iter().map(|u| (u.chapter_id, u.scene_id)).collect()
+}
+
+fn read(tx: &Transaction, context_id: ContextId) -> Vec<NarrativeUnit> {
+    let request = NarrativeUnitsRequest {
+        context_id,
+        from_chapter_id: None,
+        to_chapter_id: None,
+    };
+    narrative(tx, request).unwrap()
+}
+
+#[derive(Debug, PartialEq)]
+struct Call {
+    scenes: Vec<Uuid>,
+    before: Vec<Pair>,
+    after: Vec<Pair>,
+    relocated: Vec<RelocatedScene>,
+    now: UtcMs,
+}
+
+/// Mỗi lời gọi còn kiểm rằng kho lúc báo đã ở trạng thái sau ghi.
+#[derive(Default)]
+struct Log(RefCell<Vec<Call>>);
+
+impl Log {
+    fn take(&self) -> Vec<Call> {
+        self.0.take()
+    }
+    fn one(&self) -> Call {
+        let mut calls = self.take();
+        assert_eq!(calls.len(), 1);
+        calls.remove(0)
+    }
+}
+
+impl SceneChangeHook for Log {
+    fn apply(&self, tx: &Transaction<'_>, change: &SceneChange<'_>) -> Result<(), AppError> {
+        assert_eq!(read(tx, change.context_id), change.after);
+        self.0.borrow_mut().push(Call {
+            scenes: change.scenes.to_vec(),
+            before: pairs(change.before),
+            after: pairs(change.after),
+            relocated: change.relocated(),
+            now: change.now,
+        });
+        Ok(())
+    }
+}
+
+fn moved(scene_id: Uuid, from: Option<ChapterId>, to: Option<ChapterId>) -> RelocatedScene {
+    RelocatedScene { scene_id, from, to }
+}
+
+struct Case {
+    f: Fixture,
+    log: Log,
+    c20: ChapterId,
+    c21: ChapterId,
+    doc20: (DocTarget, Uuid),
+    doc21: (DocTarget, Uuid),
+}
+
+impl Case {
+    fn new() -> Self {
+        let f = Fixture::new();
+        let [c20, c21] = [f.chapter(None), f.chapter(None)];
+        let [doc20, doc21] = [c20, c21].map(|chapter| {
+            let target = f.prose(chapter);
+            (target, f.save_text(target, &["p", "q"]))
+        });
+        Self {
+            f,
+            log: Log::default(),
+            c20,
+            c21,
+            doc20,
+            doc21,
+        }
+    }
+
+    fn part(&self, scene: Uuid, doc: (DocTarget, Uuid), paragraph: &str, role: Role) -> PartKey {
+        self.f.link(scene, doc.0, doc.1, paragraph, 0, role);
+        self.f.run(|tx| {
+            parts::list(tx, self.f.context, scene)
+                .unwrap()
+                .pop()
+                .unwrap()
+                .key
+        })
+    }
+
+    /// Bọc một thao tác trên phần cảnh như bên gọi thật.
+    fn wrap<T>(
+        &self,
+        hooks: &[&dyn SceneChangeHook],
+        scenes: &[Uuid],
+        body: impl FnOnce(&Transaction) -> Result<T, AppError>,
+    ) -> Result<T, AppError> {
+        self.f.vault.write(DbFile::Workspace, |tx| {
+            with_scene_hooks(tx, self.f.context, NOW, hooks, body, |_, _| {
+                Ok(scenes.to_vec())
+            })
+        })
+    }
+
+    fn units(&self) -> Vec<Pair> {
+        self.f.run(|tx| pairs(&read(tx, self.f.context)))
+    }
+
+    fn move_before(&self, scene: Uuid, before: Option<Uuid>, now: UtcMs) {
+        let position = ScenePosition {
+            volume_id: None,
+            before_scene_id: before,
+        };
+        let hooks: &[&dyn SceneChangeHook] = &[&self.log];
+        move_scene_with_hooks(&self.f.vault, self.f.context, scene, position, now, hooks).unwrap();
+    }
+
+    fn count(&self, table: &str) -> i64 {
+        self.f.run(|tx| {
+            tx.query_row(&format!("SELECT count(*) FROM {table}"), [], |r| r.get(0))
+                .unwrap()
+        })
+    }
+}
+
+fn range(revision_id: Uuid, start: i64, end: i64) -> AnchorRange {
+    let at = |offset| Boundary {
+        paragraph_id: "p".into(),
+        offset,
+    };
+    AnchorRange {
+        revision_id,
+        start: at(start),
+        end: at(end),
+    }
+}
+
+// Nghiệm thu P-M66 ca 1: gỡ neo rồi gắn sang Chương 21 là hai lời gọi.
+#[test]
+fn unlink_then_attach_reports_each_step() {
+    let c = Case::new();
+    let scene = c.f.scene(c.f.timeline(), "20.3");
+    let part = c.part(scene, c.doc20, "p", Role::Prose);
+    let at20 = vec![(Some(c.c20), Some(scene)), (Some(c.c21), None)];
+    let nowhere = vec![
+        (Some(c.c20), None),
+        (Some(c.c21), None),
+        (None, Some(scene)),
+    ];
+    let at21 = vec![(Some(c.c20), None), (Some(c.c21), Some(scene))];
+
+    c.wrap(&[&c.log], &[scene], |tx| {
+        parts::unlink(tx, part, Role::Prose, NOW)
+    })
+    .unwrap();
+    c.wrap(&[&c.log], &[scene], |tx| {
+        let (target, revision) = c.doc21;
+        parts::attach(tx, part, Role::Prose, target, &range(revision, 0, 2), NOW)
+    })
+    .unwrap();
+
+    assert_eq!(
+        c.log.take(),
+        [
+            Call {
+                scenes: vec![scene],
+                before: at20,
+                after: nowhere.clone(),
+                relocated: vec![moved(scene, Some(c.c20), None)],
+                now: NOW,
+            },
+            Call {
+                scenes: vec![scene],
+                before: nowhere,
+                after: at21,
+                relocated: vec![moved(scene, None, Some(c.c21))],
+                now: NOW,
+            },
+        ]
+    );
+}
+
+// Nghiệm thu P-M66 ca 2 và 11: mỗi lượt một lời gọi, gửi lại không gọi thêm.
+#[test]
+fn archive_and_restore_report_once_even_when_resent() {
+    let c = Case::new();
+    let key = c.f.timeline();
+    let [first, scene] = ["20.1", "20.2"].map(|title| c.f.scene(key, title));
+    c.part(first, c.doc20, "p", Role::Prose);
+    c.part(scene, c.doc20, "q", Role::Prose);
+    let whole = c.units();
+    let without = vec![(Some(c.c20), Some(first)), (Some(c.c21), None)];
+    let (vault, context) = (&c.f.vault, c.f.context);
+    let hooks: &[&dyn SceneChangeHook] = &[&c.log];
+
+    let op = OpId::new();
+    archive_scene_with_hooks(vault, context, scene, op, 11, hooks).unwrap();
+    assert_eq!(
+        c.log.one(),
+        Call {
+            scenes: vec![scene],
+            before: whole.clone(),
+            after: without.clone(),
+            relocated: vec![moved(scene, Some(c.c20), None)],
+            now: 11,
+        }
+    );
+    archive_scene_with_hooks(vault, context, scene, op, 12, hooks).unwrap();
+    assert_eq!(c.log.take(), []);
+
+    let op = OpId::new();
+    restore_scene_with_hooks(vault, context, scene, op, 13, hooks).unwrap();
+    assert_eq!(
+        c.log.one(),
+        Call {
+            scenes: vec![scene],
+            before: without,
+            after: whole,
+            relocated: vec![moved(scene, None, Some(c.c20))],
+            now: 13,
+        }
+    );
+    restore_scene_with_hooks(vault, context, scene, op, 14, hooks).unwrap();
+    assert_eq!(c.log.take(), []);
+}
+
+// Nghiệm thu P-M66 ca 3: dời cảnh chưa có bản văn, rồi dời về đúng chỗ đang đứng.
+#[test]
+fn move_reports_only_a_new_order() {
+    let c = Case::new();
+    let key = c.f.timeline();
+    let [a, b, last] = ["A", "B", "C"].map(|title| c.f.scene(key, title));
+    c.move_before(b, Some(a), 21);
+    let call = c.log.one();
+    assert_eq!((call.now, &call.scenes), (21, &vec![b]));
+    assert_eq!(
+        call.before[2..],
+        [(None, Some(a)), (None, Some(b)), (None, Some(last))]
+    );
+    assert_eq!(
+        call.after[2..],
+        [(None, Some(b)), (None, Some(a)), (None, Some(last))]
+    );
+    // Trống ở cả hai phía: đổi thứ tự nhưng không đổi Chương.
+    assert_eq!(call.relocated, []);
+
+    c.move_before(b, Some(a), 22);
+    c.move_before(b, Some(b), 22);
+    c.move_before(last, None, 22);
+    assert_eq!(c.log.take(), []);
+}
+
+// Nghiệm thu P-M66 ca 4: đơn vị Chương được thay bằng đơn vị cảnh.
+#[test]
+fn first_scene_replaces_the_chapter_unit() {
+    let c = Case::new();
+    let scene = c.f.scene(c.f.timeline(), "20.1");
+    c.wrap(&[&c.log], &[scene], |tx| {
+        let (target, revision) = c.doc20;
+        let source = Some((Role::Prose, target, range(revision, 0, 2)));
+        parts::append(tx, c.f.context, scene, None, source, NOW)
+    })
+    .unwrap();
+    let call = c.log.one();
+    assert_eq!(
+        call.before,
+        [
+            (Some(c.c20), None),
+            (Some(c.c21), None),
+            (None, Some(scene))
+        ]
+    );
+    assert_eq!(
+        call.after,
+        [(Some(c.c20), Some(scene)), (Some(c.c21), None)]
+    );
+    assert_eq!(call.relocated, [moved(scene, None, Some(c.c20))]);
+}
+
+// Nghiệm thu P-M66 ca 5: phần khác lên đầu thì cảnh theo Chương của phần đó.
+#[test]
+fn reordering_parts_can_move_the_scene() {
+    let c = Case::new();
+    let scene = c.f.scene(c.f.timeline(), "20.3");
+    c.part(scene, c.doc20, "p", Role::Prose);
+    let second = c.part(scene, c.doc21, "p", Role::Prose);
+    c.wrap(&[&c.log], &[scene], |tx| parts::reorder(tx, second, 1))
+        .unwrap();
+    let call = c.log.one();
+    assert_eq!(
+        call.before,
+        [(Some(c.c20), Some(scene)), (Some(c.c21), None)]
+    );
+    assert_eq!(
+        call.after,
+        [(Some(c.c20), None), (Some(c.c21), Some(scene))]
+    );
+    assert_eq!(call.relocated, [moved(scene, Some(c.c20), Some(c.c21))]);
+}
+
+// Nghiệm thu P-M66 ca 6: danh sách cảnh lấy từ kết quả của thân, trong cùng giao dịch.
+#[test]
+fn split_reports_both_scenes_once() {
+    let c = Case::new();
+    let scene = c.f.scene(c.f.timeline(), "20.3");
+    let (target, revision) = c.doc20;
+    let part = c.f.run(|tx| {
+        let source = Some((Role::Prose, target, range(revision, 0, 4)));
+        parts::append(tx, c.f.context, scene, None, source, NOW).unwrap()
+    });
+    let split = |new| {
+        c.f.vault
+            .write(DbFile::Workspace, |tx| {
+                with_scene_hooks(
+                    tx,
+                    c.f.context,
+                    NOW,
+                    &[&c.log],
+                    |tx| {
+                        let point = range(revision, 2, 4).start;
+                        parts::split(tx, part, Role::Prose, point, new, NOW)
+                    },
+                    |tx, second| {
+                        let new_scene = tx.query_row(
+                            "SELECT scene_id FROM tl_scene_parts WHERE scene_part_id = ?1",
+                            [second.part_id.as_bytes()],
+                            |r| r.get(0).map(Uuid::from_bytes),
+                        )?;
+                        Ok(vec![scene, new_scene])
+                    },
+                )
+            })
+            .unwrap()
+    };
+    let op = OpId::new();
+    split(Some(parts::NewScene {
+        op_id: op,
+        title: "20.4",
+        position: ScenePosition {
+            volume_id: None,
+            before_scene_id: None,
+        },
+    }));
+    let call = c.log.one();
+    let created = call.scenes[1];
+    assert_eq!(call.scenes, [scene, created]);
+    assert_ne!(created, scene);
+    assert_eq!(
+        call.before,
+        [(Some(c.c20), Some(scene)), (Some(c.c21), None)]
+    );
+    assert_eq!(
+        call.after,
+        [
+            (Some(c.c20), Some(scene)),
+            (Some(c.c20), Some(created)),
+            (Some(c.c21), None)
+        ]
+    );
+    assert_eq!(call.relocated, [moved(created, None, Some(c.c20))]);
+}
+
+// Nghiệm thu P-M66 ca 7: mất phần duy nhất có neo thì cảnh về chưa có vị trí.
+#[test]
+fn removing_the_only_anchored_part_unplaces_the_scene() {
+    let c = Case::new();
+    let scene = c.f.scene(c.f.timeline(), "20.3");
+    let part = c.part(scene, c.doc20, "p", Role::Prose);
+    c.wrap(&[&c.log], &[scene], |tx| parts::remove(tx, part))
+        .unwrap();
+    let call = c.log.one();
+    assert_eq!(
+        call.after,
+        [
+            (Some(c.c20), None),
+            (Some(c.c21), None),
+            (None, Some(scene))
+        ]
+    );
+    assert_eq!(call.relocated, [moved(scene, Some(c.c20), None)]);
+}
+
+// Nghiệm thu P-M66 ca 9 (hồi quy, xanh trên mã cũ): mạch kể giữ nguyên thì không gọi.
+#[test]
+fn edits_outside_the_narrative_are_silent() {
+    let c = Case::new();
+    let scene = c.f.scene(c.f.timeline(), "20.3");
+    c.part(scene, c.doc20, "p", Role::Prose);
+    let before = c.units();
+    // Sửa cảnh không đi qua hàm bọc: chứng minh nó không đổi mạch kể.
+    let fields = SceneFields {
+        title: "Tên khác",
+        summary: Some("Tóm tắt"),
+        type_code: Some("action"),
+    };
+    update_scene(&c.f.vault, c.f.context, scene, fields).unwrap();
+    assert_eq!(c.units(), before);
+
+    let empty = c
+        .wrap(&[&c.log], &[scene], |tx| {
+            parts::append(tx, c.f.context, scene, Some("ghi chú"), None, NOW)
+        })
+        .unwrap();
+    let (target, revision) = c.doc21;
+    for role in [Role::Outline, Role::Prose] {
+        // Neo bản văn ở phần thứ hai không đổi chỗ của cảnh.
+        c.wrap(&[&c.log], &[scene], |tx| {
+            parts::attach(tx, empty, role, target, &range(revision, 0, 2), NOW)
+        })
+        .unwrap();
+    }
+    c.wrap(&[&c.log], &[scene], |tx| {
+        parts::relink(tx, empty, Role::Prose, &range(revision, 1, 3), NOW)
+    })
+    .unwrap();
+    assert_eq!(c.log.take(), []);
+    assert_eq!(c.units(), before);
+}
+
+/// Ghi một hàng rồi báo thành công hoặc lỗi theo `fail`.
+struct Writer<'a> {
+    title: &'a str,
+    fail: bool,
+}
+
+impl SceneChangeHook for Writer<'_> {
+    fn apply(&self, tx: &Transaction<'_>, change: &SceneChange<'_>) -> Result<(), AppError> {
+        // Điểm nối sau thấy phần điểm nối trước đã ghi.
+        tx.execute(
+            "UPDATE tl_scenes SET title = title || ?2 WHERE scene_id = ?1",
+            rusqlite::params![change.scenes[0].as_bytes(), self.title],
+        )?;
+        if self.fail {
+            return Err(AppError::new("conflict.state").with_detail("second hook"));
+        }
+        Ok(())
+    }
+}
+
+fn title(c: &Case, scene: Uuid) -> String {
+    c.f.run(|tx| {
+        tx.query_row(
+            "SELECT title FROM tl_scenes WHERE scene_id = ?1",
+            [scene.as_bytes()],
+            |r| r.get(0),
+        )
+        .unwrap()
+    })
+}
+
+// Nghiệm thu P-M66 ca 10: lỗi của điểm nối thứ hai hủy cả thao tác và phần đã ghi.
+#[test]
+fn second_hook_error_rolls_everything_back() {
+    let c = Case::new();
+    let scene = c.f.scene(c.f.timeline(), "20.3");
+    let part = c.part(scene, c.doc20, "p", Role::Prose);
+    let before = c.units();
+    let counts = || ["core_events", "archive_ops", "archive_op_items"].map(|t| c.count(t));
+    let rows = counts();
+    let first = Writer {
+        title: "+1",
+        fail: false,
+    };
+    let second = Writer {
+        title: "+2",
+        fail: true,
+    };
+    let hooks: &[&dyn SceneChangeHook] = &[&first, &second];
+    let unchanged = |error: AppError| {
+        assert_eq!(error.code, "conflict.state");
+        assert_eq!(error.detail.as_deref(), Some("second hook"));
+        assert_eq!(c.units(), before);
+        assert_eq!(counts(), rows);
+        assert_eq!(title(&c, scene), "20.3");
+    };
+
+    let (vault, context) = (&c.f.vault, c.f.context);
+    let op = OpId::new();
+    unchanged(archive_scene_with_hooks(vault, context, scene, op, NOW, hooks).unwrap_err());
+    // Bên gọi giữ giao dịch sau lỗi cũng không được để lại nửa thao tác.
+    unchanged(c.f.run(|tx| {
+        with_scene_hooks(
+            tx,
+            context,
+            NOW,
+            hooks,
+            |tx| parts::remove(tx, part),
+            |_, ()| Ok(vec![scene]),
+        )
+        .unwrap_err()
+    }));
+
+    // Cùng op_id còn dùng được, hai điểm nối chạy đúng thứ tự truyền vào.
+    let second = Writer {
+        title: "+2",
+        fail: false,
+    };
+    archive_scene_with_hooks(vault, context, scene, op, NOW, &[&first, &second]).unwrap();
+    assert_eq!(title(&c, scene), "20.3+1+2");
+}
+
+// Nghiệm thu P-M66 ca 12 (hồi quy, xanh trên mã cũ): không điểm nối thì không đọc mạch kể.
+#[test]
+fn no_hooks_never_read_the_narrative() {
+    let c = Case::new();
+    let key = c.f.timeline();
+    let [a, b] = ["A", "B"].map(|title| c.f.scene(key, title));
+    let part = c.part(a, c.doc20, "p", Role::Prose);
+    let (vault, context) = (&c.f.vault, c.f.context);
+    let position = ScenePosition {
+        volume_id: None,
+        before_scene_id: Some(a),
+    };
+    let count = |operation: &dyn Fn()| {
+        let (_, visits) = with_breakpoints(&[], operation).unwrap();
+        visits.get("m4.narrative.read").copied().unwrap_or_default()
+    };
+    let reads = count(&|| {
+        move_scene(vault, context, b, position).unwrap();
+        archive_scene(vault, context, b, OpId::new(), NOW).unwrap();
+        restore_scene(vault, context, b, OpId::new(), NOW).unwrap();
+        c.wrap(&[], &[a], |tx| parts::unlink(tx, part, Role::Prose, NOW))
+            .unwrap();
+    });
+    assert_eq!(reads, 0);
+    assert_eq!(c.units()[2..], [(None, Some(b)), (None, Some(a))]);
+    // Đối chứng: có điểm nối thì cùng phép đếm thấy đúng hai lần đọc.
+    let hook = Writer {
+        title: "+",
+        fail: false,
+    };
+    let reads = count(&|| {
+        archive_scene_with_hooks(vault, context, b, OpId::new(), NOW, &[&hook, &hook]).unwrap();
+    });
+    assert_eq!(reads, 2);
+}
+
+// P-M66 bất biến 6: Truyện tắt tl.lin mà Quyển bật thì thao tác chạy được và vẫn báo.
+#[test]
+fn reports_when_the_story_switch_is_off() {
+    let c = Case::new();
+    let (_, volume, scene) = c.f.volume_scene();
+    set_feature(&c.f.vault, ScopeTarget::Story(c.f.story), false);
+    set_feature(&c.f.vault, ScopeTarget::Volume(volume), true);
+    let hooks: &[&dyn SceneChangeHook] = &[&c.log];
+    archive_scene_with_hooks(&c.f.vault, c.f.context, scene, OpId::new(), NOW, hooks).unwrap();
+    let call = c.log.one();
+    assert_eq!(call.scenes, [scene]);
+    assert!(!call.after.contains(&(None, Some(scene))));
+}
+
+// P-M66 Hợp đồng: thứ tự theo `scenes`, bỏ ID lặp và cảnh không đổi Chương.
+#[test]
+fn relocated_follows_scenes_and_skips_duplicates() {
+    let [c1, c2] = [ChapterId::new(), ChapterId::new()];
+    let [a, b, still, gone, pushed] = std::array::from_fn(|_| Uuid::new_v4());
+    let units = |list: &[Pair]| -> Vec<NarrativeUnit> {
+        list.iter()
+            .zip(1..)
+            .map(|(&(chapter_id, scene_id), index)| NarrativeUnit {
+                index: std::num::NonZeroU64::new(index).unwrap(),
+                kind: NarrativeUnitKind::Scene,
+                chapter_id,
+                scene_id,
+            })
+            .collect()
+    };
+    let before = units(&[
+        (Some(c1), Some(a)),
+        (Some(c1), Some(still)),
+        (Some(c1), Some(pushed)),
+        (None, Some(b)),
+        (None, Some(gone)),
+    ]);
+    let after = units(&[
+        (Some(c1), Some(still)),
+        (Some(c2), Some(a)),
+        (Some(c2), Some(b)),
+        (Some(c2), Some(pushed)),
+    ]);
+    let change = SceneChange {
+        context_id: ContextId::new(),
+        scenes: &[b, still, a, gone, b],
+        before: &before,
+        after: &after,
+        now: NOW,
+    };
+    assert_eq!(
+        change.relocated(),
+        [moved(b, None, Some(c2)), moved(a, Some(c1), Some(c2))]
+    );
+}

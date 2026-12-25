@@ -18,6 +18,7 @@ pub mod parts;
 mod reader;
 pub use reader::TimelineReadProvider;
 mod scene;
+mod scene_change;
 mod timeline;
 mod view;
 
@@ -27,9 +28,11 @@ pub use arc::{
 };
 pub use parts::TimelineAnchorSave;
 pub use scene::{
-    PlannedScene, SceneFields, ScenePosition, archive_scene, create_scene, create_story_scene,
-    move_scene, restore_scene, update_scene,
+    PlannedScene, SceneFields, ScenePosition, archive_scene, archive_scene_with_hooks,
+    create_scene, create_story_scene, move_scene, move_scene_with_hooks, restore_scene,
+    restore_scene_with_hooks, update_scene,
 };
+pub use scene_change::with_scene_hooks;
 pub use timeline::{
     SceneType, Timeline, TimelineKey, TimelineKind, create_timeline, list_timelines,
     rename_timeline, update_scene_type,
