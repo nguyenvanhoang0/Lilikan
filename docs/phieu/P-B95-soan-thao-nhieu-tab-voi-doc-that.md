@@ -9,23 +9,23 @@
 
 ## Mục lục đọc
 
-**16 mục · khoảng 5.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B95`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
+**16 mục · khoảng 5.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B95`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/app/StudioPage.svelte` | dòng 234–310 | 234–310 | 242 |
 | 2 | `app/src/app/StudioPage.svelte` | dòng 453–556 | 453–556 | 415 |
 | 3 | `app/src/lib/workspace/writing-session.ts` | dòng 1–60 | 1–60 | 647 |
-| 4 | `app/src/lib/workspace/writing-session.ts` | dòng 180–300 | 180–300 | 613 |
+| 4 | `app/src/lib/workspace/writing-session.ts` | dòng 180–300 | 180–300 | 637 |
 | 5 | `app/src/app/App.svelte` | dòng 500–585 | 500–585 | 386 |
 | 6 | `app/src/app/App.svelte` | dòng 965–981 | 965–981 | 24 |
-| 7 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 14–70 | 14–70 | 258 |
+| 7 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 14–70 | 14–70 | 290 |
 | 8 | `app/src/lib/features/studio-tabs/sources.ts` | dòng 1–15 | 1–15 | 110 |
 | 9 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 1–60 | 1–60 | 228 |
-| 10 | `src-tauri/src/editor.rs` | dòng 72–137 | 72–137 | 264 |
+| 10 | `src-tauri/src/editor.rs` | dòng 72–137 | 72–137 | 288 |
 | 11 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | dòng 45–80 | 45–80 | 750 |
-| 12 | `app/src/lib/workspace/writing-session.ts` | dòng 60–180 | 60–180 | 850 |
-| 13 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 166–198 | 166–198 | 183 |
+| 12 | `app/src/lib/workspace/writing-session.ts` | dòng 60–180 | 60–180 | 816 |
+| 13 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 166–198 | 166–198 | 191 |
 | 14 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 28–80 | 28–80 | 192 |
 | 15 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 170–194 | 170–194 | 94 |
 | 16 | `app/src/app/App.svelte` | dòng 315–333 | 315–333 | 56 |
@@ -116,3 +116,25 @@ Hiện Soạn thảo thật chỉ mở một Doc, còn tab và khung chỉ chạ
 Cột công cụ ([P-B48](P-B48-noi-timeline-canh.md)); thanh trạng thái và thẻ Viết tiếp thật; Tìm kiếm, Cài đặt trong tab; Bảng lệnh ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md)).
 
 ## Bàn giao
+
+**Trạng thái:** đang làm, PR nháp #834. Phiên 1 dừng ở mốc ngữ cảnh (`phien-code.md` §3). Đã đọc 16/16. **App chưa đổi gì trên màn:** phần dưới đã có bộ thử nhưng chưa nối vào `StudioPage`.
+
+**Đã có**
+
+- `src-tauri/src/editor.rs`: đọc nội dung lỗi sau khi nhận quyền thì quyền về đích cũ, không có đích cũ thì bỏ quyền (Bất biến 3, ca 3). Hai ca ở `tests/edit_rights.rs` đỏ trên mã cũ. Đích không tồn tại đã đúng từ trước.
+- `studio-tabs/tabs.ts`: `Frame.contextId` tùy chọn; `createDocWorkspace`, `placeDoc` (ca 7, 8, 9, 14), `nameFrame`. `ChildChoice.cellCount` nhận thêm `null`, nghĩa là chọn cho mọi số ô.
+- `workspace/edit-handover.ts`: hàng chuyển quyền sửa cho Bất biến 1–3 và 6. Mười tám ca Node chạy với `WritingSession` thật và khung giả, gồm phần thứ tự lệnh của ca 1–4, 8, 10, 18–20.
+- `writing-session.ts`: thêm `hasActiveSession()`.
+
+**Còn lại:** mọi ca của Bảng ca trên màn thật, gồm toàn bộ ca 5, 6, 11–13, 15–17, 21. Thiết kế nối ở thân PR #834.
+
+**Đọc ngoài mục lục:** cả `StudioPage.svelte`, `App.svelte`, `StudioTabs.svelte`, `FrameArea.svelte`, `DocFrame.svelte`, `tabs.ts` (phải tách và nối); `TabStrip.svelte`, `FindBar.svelte`, `FormatBar.svelte`, `sample-commands.ts`, `n3_editor/mod.rs` (điểm nối và ca đỏ).
+
+**Chỗ cần biết khi nối**
+
+- Bộ thử P-B75 ở `editor.spec.js` đòi thanh định dạng dính ở 36 px khi trang cuộn. Khung cao cố định, tự cuộn, sẽ làm ca này đỏ.
+- Quay lại Soạn thảo khi bản chính đã đóng thì `placeDoc` mở lại Doc của địa chỉ cũ.
+
+**Câu hỏi cho TL:** xem thân PR.
+
+**Tiêu hao:** 1 phiên; không đọc được số % hạn mức và ngữ cảnh, ước đã vượt 150k token.
