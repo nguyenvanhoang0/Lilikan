@@ -8,14 +8,14 @@ export default [
     id: "journey",
     place: "tab",
     titleKey: "journey.title",
-    order: 40,
+    order: 320,
     component: JourneySample,
   },
   {
     id: "journey-goal",
     place: "page",
     titleKey: "journey.sample.goal_title",
-    order: 41,
+    order: 321,
     component: GoalSample,
   },
 ] satisfies readonly FeatureView[];
