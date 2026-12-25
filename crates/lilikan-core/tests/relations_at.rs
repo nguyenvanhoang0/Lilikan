@@ -3,7 +3,13 @@
 
 use lilikan_core::{
     common::{error::AppError, id::*},
-    contracts::{rel::v1::Direction, timeline::v1::*},
+    contracts::{
+        rel::v1::{
+            Direction, RelationGetRequest, RelationGetResult, RelationItem, RelationProvider,
+            RelationType, RelationsOfRequest, TypesListRequest,
+        },
+        timeline::v1::*,
+    },
     foundation::{
         n1_vault::{
             object_registry::create_object,
@@ -85,6 +91,8 @@ struct Case {
     c: ContextId,
     p: [Uuid; 6],
     ch: [ChapterId; 14],
+    /// Giờ tạo tăng dần để thứ tự quan hệ không rơi về ID ngẫu nhiên.
+    clock: std::cell::Cell<i64>,
 }
 
 impl Case {
@@ -137,6 +145,7 @@ impl Case {
             c,
             p: [Uuid::nil(); 6],
             ch,
+            clock: 3.into(),
         };
         for key in ["wiki.prof", "wiki.rel", "tl.lin", "wiki.time", "tl.world"] {
             f.feature(key, true);
@@ -203,6 +212,7 @@ impl Case {
     }
 
     fn edge(&self, name: &str, a: usize, b: usize, spans: &[(Edge, Edge)]) -> Uuid {
+        self.clock.set(self.clock.get() + 1);
         create_relation(
             &self.v,
             &WikiReadProvider,
@@ -217,7 +227,7 @@ impl Case {
                 important: None,
                 spans: spans.iter().map(span).collect(),
             },
-            3,
+            self.clock.get(),
         )
         .unwrap()
     }
@@ -292,13 +302,7 @@ impl Case {
             record_relation_from(tx, &self.order, &rel, self.c, id, unit, value, 4)
         })
     }
-    fn between(
-        &self,
-        id: Uuid,
-        start: Point,
-        end: Point,
-        value: &str,
-    ) -> Result<Uuid, AppError> {
+    fn between(&self, id: Uuid, start: Point, end: Point, value: &str) -> Result<Uuid, AppError> {
         self.v.write(DbFile::Workspace, |tx| {
             let rel = RelationReader(&WikiReadProvider);
             record_relation_span(tx, &self.order, &rel, self.c, id, start, end, value, 4)
@@ -371,7 +375,12 @@ impl Case {
         self.held(self.u(13), SAU, Some(BOAT));
         self.held(self.u(14), HANH, None);
         let owner = self
-            .at(self.p[THU], self.u(12), During, Some(self.type_id("sở hữu")))
+            .at(
+                self.p[THU],
+                self.u(12),
+                During,
+                Some(self.type_id("sở hữu")),
+            )
             .unwrap();
         assert_eq!(others(&owner), [self.p[CHA]]);
         assert_eq!(owner[0].type_code.as_deref(), Some("own"));
@@ -397,7 +406,10 @@ fn others(found: &[RelationAt]) -> Vec<Uuid> {
 fn fails<T: std::fmt::Debug>(result: Result<T, AppError>, code: &str, detail: &str) {
     let e = result.unwrap_err();
     let field = e.fields.as_ref().map(|f| f[0].field.as_str());
-    assert_eq!((&*e.code, e.detail.as_deref().or(field)), (code, Some(detail)))
+    assert_eq!(
+        (&*e.code, e.detail.as_deref().or(field)),
+        (code, Some(detail))
+    )
 }
 
 // Nghiệm thu P-M68: 1
@@ -727,4 +739,92 @@ fn bad_values_and_bounds_write_nothing() {
     let uncertain = Status::Undetermined("uncertain_boundary");
     assert_eq!(f.holders(f.u(2))[0].value, uncertain);
     assert_eq!(f.rows().len(), 1);
+}
+
+// Kề bên Bất biến 5: đếm ở đầu nguồn, và đúng bằng giới hạn thì chưa quá.
+#[test]
+fn source_limit_is_counted_at_the_source() {
+    let f = Case::new();
+    let kind = CreateRelationType {
+        scope_id: f.s.0,
+        family_no: Some(8),
+        name: "đi theo".into(),
+        from_types: vec![],
+        to_types: vec![],
+        half_edge: false,
+        directed: true,
+        inverse_name: None,
+        max_count: Some(2),
+        max_side: Some("source".into()),
+        variants: None,
+        important: false,
+        must_coexist: false,
+        acyclic: false,
+        transitive: false,
+        min_age_gap: None,
+    };
+    create_relation_type(&f.v, kind, 3).unwrap();
+    // Khoảng theo cảnh không bị M3 chặn lúc ghi.
+    let scenes = |a, b| [(f.es(12, a), f.es(12, b))];
+    f.edge("đi theo", CHA, HANH, &scenes(1, 2));
+    f.edge("đi theo", CHA, SAU, &scenes(1, 2));
+    f.edge("đi theo", CHA, BA, &scenes(2, 2));
+    f.edge("đi theo", SAU, HANH, &scenes(1, 2));
+    f.edge("đi theo", BA, HANH, &scenes(1, 2));
+    let flags = |p, scene| -> Vec<bool> {
+        let found = f.all(p, f.us(12, scene));
+        found.iter().map(|r| r.conflicting).collect()
+    };
+    assert_eq!(flags(CHA, 1), [false, false]);
+    assert_eq!(flags(CHA, 2), [true, true, true]);
+    // Hạnh là đích của ba quan hệ, nhưng chỉ Cha Hạnh vượt giới hạn ở đầu nguồn.
+    assert_eq!(flags(HANH, 1), [false, false, false]);
+    assert_eq!(flags(HANH, 2), [true, false, false]);
+}
+
+/// Đếm số lượt hỏi `relations_of` theo hồ sơ.
+struct Counted(std::cell::RefCell<Vec<Uuid>>);
+impl RelationProvider<Transaction<'_>> for Counted {
+    fn relations_of(
+        &self,
+        tx: &Transaction,
+        q: RelationsOfRequest,
+    ) -> Result<Vec<RelationItem>, AppError> {
+        self.0.borrow_mut().push(q.profile_id);
+        RelationReader(&WikiReadProvider).relations_of(tx, q)
+    }
+    fn relation_get(
+        &self,
+        tx: &Transaction,
+        q: RelationGetRequest,
+    ) -> Result<RelationGetResult, AppError> {
+        RelationReader(&WikiReadProvider).relation_get(tx, q)
+    }
+    fn types_list(
+        &self,
+        tx: &Transaction,
+        q: TypesListRequest,
+    ) -> Result<Vec<RelationType>, AppError> {
+        RelationReader(&WikiReadProvider).types_list(tx, q)
+    }
+}
+
+// Nghiệm thu P-M68, Hợp đồng: mỗi hồ sơ ở đầu bị giới hạn chỉ hỏi một lần.
+#[test]
+fn each_limited_profile_is_read_once() {
+    let f = Case::new();
+    f.letter();
+    let rel = Counted(Default::default());
+    let read = |p: usize| {
+        rel.0.borrow_mut().clear();
+        f.v.write(DbFile::Workspace, |tx| {
+            let (order, profile) = (&f.order, f.p[p]);
+            relations_at(tx, order, &rel, f.c, profile, f.u(3), During, None)
+        })
+        .unwrap();
+        rel.0.borrow().clone()
+    };
+    // Cha Hạnh vừa sở hữu vừa giữ lá thư.
+    assert_eq!(read(CHA), [f.p[CHA], f.p[THU]]);
+    assert_eq!(read(THU), [f.p[THU]]);
 }

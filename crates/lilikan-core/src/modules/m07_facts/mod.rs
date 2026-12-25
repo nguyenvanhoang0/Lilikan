@@ -104,9 +104,22 @@ impl View {
             _ => Err(invalid(field, "mode_not_supported")),
         }
     }
+    fn phase_index(&self, unit: Bound, phase: Phase) -> Result<u64, AppError> {
+        let pos = self.required(unit, "unit_ref")?;
+        Ok(match phase {
+            Phase::Before => pos - 1,
+            Phase::During => pos,
+            Phase::After => pos + 1,
+        })
+    }
+    fn last_unit(&self) -> Option<u64> {
+        self.units.last().map(|u| u.index.get())
+    }
 }
+/// Một giá trị theo mốc. Với giá trị của quan hệ, `subject` là ID quan hệ và
+/// `attribute_code` trống.
 struct Fact {
-    profile: Uuid,
+    subject: Uuid,
     attribute_code: String,
     id: Uuid,
     start: Bound,
@@ -121,18 +134,29 @@ enum Coverage {
 
 impl Fact {
     fn coverage(&self, v: &View, i: u64) -> Coverage {
-        // Sau đơn vị cuối, cả biên hữu hạn đã mất cũng không thể phủ mốc tra.
-        if !matches!(self.end, Bound::Unknown | Bound::Ongoing)
-            && v.units.last().is_some_and(|last| i > last.index.get())
-        {
-            return Coverage::Outside;
-        }
-        coverage_at(
+        coverage_within(
+            v.last_unit(),
             (self.start, v.index(self.start)),
             (self.end, v.index(self.end)),
             i,
         )
     }
+}
+
+// Dùng khi mốc tra có thể nằm sau đơn vị cuối: ở đó cả biên theo mạch kể đã mất cũng
+// không thể phủ. Thời gian thế giới không theo mạch kể nên vẫn chưa xác định.
+fn coverage_within(
+    last_unit: Option<u64>,
+    start: (Bound, Option<u64>),
+    end: (Bound, Option<u64>),
+    i: u64,
+) -> Coverage {
+    if matches!(end.0, Bound::Chapter(_) | Bound::Scene(_))
+        && last_unit.is_some_and(|last| i > last)
+    {
+        return Coverage::Outside;
+    }
+    coverage_at(start, end, i)
 }
 
 // Hai đường đọc dùng chung quy tắc phủ sau khi quy biên về vị trí.
@@ -144,10 +168,15 @@ fn coverage_at(
     if start.is_some_and(|s| s > i) || end.is_some_and(|e| i >= e) {
         return Coverage::Outside;
     }
-    if (start.is_none() && start_mode != Bound::Unknown)
-        || (end.is_none() && !matches!(end_mode, Bound::Unknown | Bound::Ongoing))
-    {
+    let lost = |mode, index: Option<u64>| {
+        index.is_none() && !matches!(mode, Bound::Unknown | Bound::Ongoing | Bound::World)
+    };
+    if lost(start_mode, start) || lost(end_mode, end) {
         return Coverage::Possible("boundary_missing");
+    }
+    // Chỉ khoảng tồn tại của quan hệ có biên này, chờ Lịch. Dữ kiện không đọc chế độ `world`.
+    if start_mode == Bound::World || end_mode == Bound::World {
+        return Coverage::Possible("world_time");
     }
     if start.is_none() || (end_mode == Bound::Unknown && start != Some(i)) {
         return Coverage::Possible("uncertain_boundary");
@@ -302,12 +331,7 @@ impl Facts<'_, '_> {
     /// Tra theo thứ tự hiện tại. Lỗi phạm vi và tính năng theo P-M47, mốc thiếu trả notfound.object.
     pub fn state_at(&self, unit: Bound, phase: Phase) -> Result<StateAt, AppError> {
         let v = self.view(false)?;
-        let pos = v.required(unit, "unit_ref")?;
-        let i = match phase {
-            Phase::Before => pos - 1,
-            Phase::During => pos,
-            Phase::After => pos + 1,
-        };
+        let i = v.phase_index(unit, phase)?;
         let facts = self.load(v.profile)?;
         Ok(StateAt::pick(
             facts.iter().map(|fact| (fact, fact.coverage(&v, i))),

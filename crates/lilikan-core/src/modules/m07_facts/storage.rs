@@ -37,24 +37,34 @@ impl Fact {
         } else {
             "?2 IS NULL"
         };
-        let mut q = tx.prepare(&format!(
-            "SELECT fact_id, value, start_mode, start_chapter_id, start_scene_id,
-                    end_mode, end_chapter_id, end_scene_id, attribute_code, profile_id
-             FROM moc_fact_states
-             WHERE context_id=?1 AND {by_profile} AND (?3 IS NULL OR attribute_code=?3) AND line_id IS NULL
-               AND start_mode IN ('chapter','scene','unknown')
-               AND end_mode IN ('chapter','scene','unknown','ongoing')
-             ORDER BY fact_id"
-        ))?;
-        let mut rows = q.query(params![
-            context_id.to_bytes(),
-            profile.as_ref().map(Uuid::as_bytes),
-            attribute_code
-        ])?;
+        Self::read(
+            tx,
+            &format!(
+                "SELECT fact_id, value, {BOUNDS}, attribute_code, profile_id
+                 FROM moc_fact_states
+                 WHERE context_id=?1 AND {by_profile} AND (?3 IS NULL OR attribute_code=?3)
+                   AND {READABLE}
+                 ORDER BY fact_id"
+            ),
+            params![
+                context_id.to_bytes(),
+                profile.as_ref().map(Uuid::as_bytes),
+                attribute_code
+            ],
+        )
+    }
+
+    fn read(
+        tx: &Transaction,
+        sql: &str,
+        params: impl rusqlite::Params,
+    ) -> Result<Vec<Self>, AppError> {
+        let mut q = tx.prepare_cached(sql)?;
+        let mut rows = q.query(params)?;
         let mut facts = vec![];
         while let Some(r) = rows.next()? {
             facts.push(Fact {
-                profile: Uuid::from_bytes(r.get(9)?),
+                subject: Uuid::from_bytes(r.get(9)?),
                 attribute_code: r.get(8)?,
                 id: Uuid::from_bytes(r.get(0)?),
                 value: serde_json::from_str(&r.get::<_, String>(1)?)
@@ -64,6 +74,55 @@ impl Fact {
             })
         }
         Ok(facts)
+    }
+}
+
+const BOUNDS: &str = "start_mode, start_chapter_id, start_scene_id,
+    end_mode, end_chapter_id, end_scene_id";
+// Dòng chính với các chế độ biên mà M7 xếp được.
+const READABLE: &str = "line_id IS NULL AND start_mode IN ('chapter','scene','unknown')
+    AND end_mode IN ('chapter','scene','unknown','ongoing')";
+
+/// Chuỗi giá trị theo mốc. Dữ kiện và giá trị của quan hệ cùng luật ghi, khác bảng.
+#[derive(Clone, Copy)]
+pub(super) enum Series<'a> {
+    Fact {
+        profile: Uuid,
+        attribute_code: &'a str,
+    },
+    Relation(Uuid),
+}
+
+impl Series<'_> {
+    pub(super) fn load(
+        self,
+        tx: &Transaction,
+        context_id: ContextId,
+    ) -> Result<Vec<Fact>, AppError> {
+        match self {
+            Self::Fact {
+                profile,
+                attribute_code,
+            } => Fact::load(tx, context_id, Some(profile), Some(attribute_code)),
+            Self::Relation(id) => Fact::read(
+                tx,
+                &format!(
+                    "SELECT state_id, value, {BOUNDS}, '', relation_id
+                     FROM moc_relation_states
+                     WHERE context_id=?1 AND relation_id=?2 AND {READABLE}
+                     ORDER BY state_id"
+                ),
+                params![context_id.to_bytes(), id.as_bytes()],
+            ),
+        }
+    }
+
+    // Bảng và cột khóa, cho các câu sửa chung.
+    fn table(self) -> (&'static str, &'static str) {
+        match self {
+            Self::Fact { .. } => ("moc_fact_states", "fact_id"),
+            Self::Relation(_) => ("moc_relation_states", "state_id"),
+        }
     }
 }
 
@@ -132,51 +191,76 @@ fn validate(value: &str) -> Result<(), AppError> {
     }
 }
 
-impl Facts<'_, '_> {
-    fn insert(
-        &self,
-        profile: Uuid,
-        value: &str,
-        start: Bound,
-        end: Bound,
-        now: UtcMs,
-    ) -> Result<Uuid, AppError> {
+/// Một chuỗi đang ghi trong giao dịch, sau khi bên gọi đã kiểm phạm vi.
+pub(super) struct Chain<'a, 'db> {
+    pub(super) tx: &'a Transaction<'db>,
+    pub(super) context_id: ContextId,
+    pub(super) view: &'a View,
+    pub(super) series: Series<'a>,
+}
+
+impl Chain<'_, '_> {
+    fn insert(&self, value: &str, start: Bound, end: Bound, now: UtcMs) -> Result<Uuid, AppError> {
         let id = Uuid::new_v4();
         let s = start.columns()?;
         let e = end.columns()?;
-        self.tx.execute(
-            "INSERT INTO moc_fact_states
-                (fact_id, context_id, profile_id, profile_kind, attribute_code, value,
-                 start_mode, start_chapter_id, start_scene_id,
-                 end_mode, end_chapter_id, end_scene_id, basis_code, created_utc_ms)
-             VALUES (?, ?, ?, 'wiki_profile', ?, ?, ?, ?, ?, ?, ?, ?, 'author', ?)",
-            params![
-                id.as_bytes(),
-                self.context_id.to_bytes(),
-                profile.as_bytes(),
-                self.attribute_code,
-                value,
-                s.mode,
-                s.chapter,
-                s.scene,
-                e.mode,
-                e.chapter,
-                e.scene,
-                now
-            ],
-        )?;
+        match self.series {
+            Series::Fact {
+                profile,
+                attribute_code,
+            } => self.tx.execute(
+                "INSERT INTO moc_fact_states
+                    (fact_id, context_id, profile_id, profile_kind, attribute_code, value,
+                     start_mode, start_chapter_id, start_scene_id,
+                     end_mode, end_chapter_id, end_scene_id, basis_code, created_utc_ms)
+                 VALUES (?, ?, ?, 'wiki_profile', ?, ?, ?, ?, ?, ?, ?, ?, 'author', ?)",
+                params![
+                    id.as_bytes(),
+                    self.context_id.to_bytes(),
+                    profile.as_bytes(),
+                    attribute_code,
+                    value,
+                    s.mode,
+                    s.chapter,
+                    s.scene,
+                    e.mode,
+                    e.chapter,
+                    e.scene,
+                    now
+                ],
+            )?,
+            // Bảng này chưa có cột giờ tạo nên `now` chưa dùng.
+            Series::Relation(relation) => self.tx.execute(
+                "INSERT INTO moc_relation_states
+                    (state_id, context_id, relation_id, value,
+                     start_mode, start_chapter_id, start_scene_id,
+                     end_mode, end_chapter_id, end_scene_id)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                params![
+                    id.as_bytes(),
+                    self.context_id.to_bytes(),
+                    relation.as_bytes(),
+                    value,
+                    s.mode,
+                    s.chapter,
+                    s.scene,
+                    e.mode,
+                    e.chapter,
+                    e.scene
+                ],
+            )?,
+        };
         Ok(id)
     }
 
-    /// Ghi khoảng độc lập. Biên sai thứ tự hoặc ngoài miền trả input.invalid.
-    pub fn record_span(
+    pub(super) fn record_span(
         &self,
         value: &str,
         start: Bound,
         end: Bound,
         now: UtcMs,
     ) -> Result<Uuid, AppError> {
-        let v = self.view(true)?;
+        let v = self.view;
         validate(value)?;
         let a = match start {
             Bound::Unknown => None,
@@ -189,19 +273,22 @@ impl Facts<'_, '_> {
         if matches!((a,b),(Some(i),Some(j)) if i>=j) {
             return Err(invalid("end", "end_not_after_start"));
         }
-        self.insert(v.profile, value, start, end, now)
+        self.insert(value, start, end, now)
     }
 
-    /// Cắt các khoảng chắc chắn phủ mốc. Nhiều đầu trùng trả input.invalid để giữ căn cứ.
-    /// Bên gọi phải hủy giao dịch khi có lỗi.
-    pub fn record_from(&self, value: &str, start: Bound, now: UtcMs) -> Result<Uuid, AppError> {
-        let v = self.view(true)?;
+    pub(super) fn record_from(
+        &self,
+        value: &str,
+        start: Bound,
+        now: UtcMs,
+    ) -> Result<Uuid, AppError> {
+        let v = self.view;
         validate(value)?;
         let i = v.required(start, "start")?;
         let mut same = None;
         let mut next = None;
         let mut cut = vec![];
-        for fact in self.load(v.profile)? {
+        for fact in self.series.load(self.tx, self.context_id)? {
             let Some(j) = v.index(fact.start) else {
                 continue;
             };
@@ -213,32 +300,62 @@ impl Facts<'_, '_> {
                 if next.is_none_or(|(k, _)| j < k) {
                     next = Some((j, fact.start))
                 }
-            } else if matches!(fact.coverage(&v, i), Coverage::Certain) {
+            } else if matches!(fact.coverage(v, i), Coverage::Certain) {
                 cut.push(fact.id)
             }
         }
+        let (table, key) = self.series.table();
         let e = start.columns()?;
         for id in cut {
             self.tx.execute(
-                "UPDATE moc_fact_states SET end_mode=?, end_chapter_id=?, end_scene_id=?
-                 WHERE fact_id=?",
+                &format!(
+                    "UPDATE {table} SET end_mode=?, end_chapter_id=?, end_scene_id=? WHERE {key}=?"
+                ),
                 params![e.mode, e.chapter, e.scene, id.as_bytes()],
             )?;
         }
         if let Some(id) = same {
             self.tx.execute(
-                "UPDATE moc_fact_states SET value=? WHERE fact_id=?",
+                &format!("UPDATE {table} SET value=? WHERE {key}=?"),
                 params![value, id.as_bytes()],
             )?;
             return Ok(id);
         }
-        self.insert(
-            v.profile,
-            value,
-            start,
-            next.map_or(Bound::Ongoing, |(_, b)| b),
-            now,
-        )
+        let end = next.map_or(Bound::Ongoing, |(_, b)| b);
+        self.insert(value, start, end, now)
+    }
+}
+
+impl Facts<'_, '_> {
+    fn chain<'a>(&'a self, view: &'a View) -> Chain<'a, 'a> {
+        Chain {
+            tx: self.tx,
+            context_id: self.context_id,
+            view,
+            series: Series::Fact {
+                profile: view.profile,
+                attribute_code: self.attribute_code,
+            },
+        }
+    }
+
+    /// Ghi khoảng độc lập. Biên sai thứ tự hoặc ngoài miền trả input.invalid.
+    pub fn record_span(
+        &self,
+        value: &str,
+        start: Bound,
+        end: Bound,
+        now: UtcMs,
+    ) -> Result<Uuid, AppError> {
+        let v = self.view(true)?;
+        self.chain(&v).record_span(value, start, end, now)
+    }
+
+    /// Cắt các khoảng chắc chắn phủ mốc. Nhiều đầu trùng trả input.invalid để giữ căn cứ.
+    /// Bên gọi phải hủy giao dịch khi có lỗi.
+    pub fn record_from(&self, value: &str, start: Bound, now: UtcMs) -> Result<Uuid, AppError> {
+        let v = self.view(true)?;
+        self.chain(&v).record_from(value, start, now)
     }
 
     /// Xóa đúng hàng trong phạm vi, không kéo dài hàng trước. Sai đích trả notfound.object.

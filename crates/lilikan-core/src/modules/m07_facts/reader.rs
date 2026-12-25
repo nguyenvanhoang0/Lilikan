@@ -82,7 +82,7 @@ where
         let mut by_profile = BTreeMap::<_, Vec<_>>::new();
         for fact in Fact::load(tx, request.context_id, None, attribute_code)? {
             by_profile
-                .entry(fact.profile)
+                .entry(fact.subject)
                 .or_default()
                 .push(Placed::new(fact, &positions));
         }
@@ -183,13 +183,13 @@ fn unit(chapter: Option<ChapterId>, scene: Option<Uuid>, field: &str) -> Result<
 }
 
 /// Bảng tra vị trí dựng một lần cho cả lượt, cùng quy tắc với `View::index`.
-struct Positions {
+pub(super) struct Positions {
     chapters: HashMap<ChapterId, (u64, u64)>,
     scenes: HashMap<Uuid, u64>,
 }
 
 impl Positions {
-    fn new(units: &[NarrativeUnit]) -> Self {
+    pub(super) fn new(units: &[NarrativeUnit]) -> Self {
         let mut table = Self {
             chapters: HashMap::new(),
             scenes: HashMap::new(),
@@ -208,7 +208,7 @@ impl Positions {
         table
     }
 
-    fn first(&self, bound: Bound) -> Option<u64> {
+    pub(super) fn first(&self, bound: Bound) -> Option<u64> {
         match bound {
             Bound::Chapter(id) => self.chapters.get(&id).map(|(first, _)| *first),
             Bound::Scene(id) => self.scenes.get(&id).copied(),
@@ -217,7 +217,7 @@ impl Positions {
     }
 
     // Chương ở cuối khoảng tính tới hết Chương; cảnh là chính nó.
-    fn last(&self, bound: Bound) -> Option<u64> {
+    pub(super) fn last(&self, bound: Bound) -> Option<u64> {
         match bound {
             Bound::Chapter(id) => self.chapters.get(&id).map(|(_, last)| *last),
             _ => self.first(bound),
@@ -240,7 +240,7 @@ impl Placed {
         }
     }
 
-    // Khoảng hỏi luôn nằm trong dãy nên không cần nhánh «sau đơn vị cuối» của `Fact::coverage`.
+    // Khoảng hỏi luôn nằm trong dãy nên không cần nhánh «sau đơn vị cuối» của `coverage_within`.
     fn coverage(&self, i: u64) -> Coverage {
         coverage_at((self.fact.start, self.start), (self.fact.end, self.end), i)
     }
