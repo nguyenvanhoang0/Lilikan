@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `n1_vault/import`; nhập gói và Sao chép Truyện của mọi mô-đun có dòng `objects`; phiếu nối nhập gói (dự kiến).
 - **Bản sửa của** Không có. Câu hỏi 1 ở Bàn giao của [P-M49](P-M49-luu-tru-arc.md) (#818). TL tái hiện 25/12 trên `a3909f7` bằng ca tạm: Arc, cảnh, hồ sơ Wiki đều hỏng. Chủ dự án đồng ý mở phiếu 25/12 08:47. Sửa 25/12 (TL) theo mô phỏng #840, chủ dự án đồng ý 15:37: ca 9 và phần hồ sơ Wiki khi Sao chép tách sang [P-A71](P-A71-nhap-lai-sau-khi-huy-giua-chung.md), [P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md); siết ca 8, 10.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #840 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #840 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A54](P-A54-chup-du-so-va-nhom-luu-tru-cua-codec.md), [P-A58](P-A58-sao-chep-truyen-mang-du-ban-ghi-con.md), [P-M49](P-M49-luu-tru-arc.md) đã gộp); **Mở khóa** phiếu nối nhập gói (dự kiến)
 
 ## Mục lục đọc
@@ -87,12 +87,12 @@ TL thử tạm: cho `archive_op`, `archive_op_item` đi cùng lô đầu (hai d�
 - [x] Kế hoạch: bất biến → ca đỏ (tự động II không nộp kế hoạch; bảng ca đỏ ở thân PR)
 - [x] Ca đỏ theo Bảng ca
 - [x] Sửa thứ tự ghi
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười ba ca của Bảng ca đạt; ca 1–5, 7–9, 11 đỏ trước khi sửa; ca 6, 10, 12, 13 là hồi quy.
-- [ ] Bộ thử nhập, phục hồi, gói hiện có đạt, không sửa kỳ vọng.
+- [x] Mười ba ca của Bảng ca đạt; ca 1–5, 7–9, 11 đỏ trước khi sửa; ca 6, 10, 12, 13 là hồi quy.
+- [x] Bộ thử nhập, phục hồi, gói hiện có đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -100,3 +100,12 @@ TL thử tạm: cho `archive_op`, `archive_op_item` đi cùng lô đầu (hai d�
 Màn nhập gói; Sao chép riêng một Arc kèm thành viên; đổi câu lỗi `io.unreadable`.
 
 ## Bàn giao
+
+- **Đã đọc:** 12/12 mục bước `bat-dau`, 1/1 mục `ma-rust`, 13/13 mục của phiếu, báo cáo mô phỏng #840. Đọc thêm: `apply.rs` 100–250 và 440–720 (xem `apply_record` ghi lượt ở lô đầu có khác không), `archive.rs` và bộ thử gói của M1, M2, M4 (để viết ca).
+- **Đã xong:** gói có Arc, cảnh, hồ sơ, ý tưởng hay Quyển ở Lưu trữ nhập được, mở lại kho vẫn ở Lưu trữ và khôi phục được. `archive_op`, `archive_op_item` không còn bị dời sau lô mô-đun: điều kiện ở `Reconciliation::waits_for_module`. `check_references` giữ nguyên. Hai dòng này chỉ trỏ `objects`, đã có đủ ở lô đầu, kể cả khi đó là dòng giữ chỗ.
+- **Bộ thử:** 16 bộ thử mới cho 13 ca và thêm một ca gói Toàn Thư viện. 12 bộ đỏ trên mã cũ, 4 bộ hồi quy (ca 6, 10, 12, 13). Bảng ở thân PR #881. Ca 13 thử tham chiếu treo ở cả lô đầu lẫn lô mô-đun.
+- **Kiểm:** `fmt`, `clippy`, hai bộ kiểm tài liệu và mọi `tools/check_*.py` đạt. `cargo test`: 2.555 ca đạt, 3 ca `rebuild_faults` về chỉ mục chỉ đọc hỏng vì máy chạy bằng root; chạy lại bằng người dùng thường thì đạt. Windows chờ CI.
+- **Còn mở:** #766 (P-A62) và #848 (P-A67) cũng chạm `reconcile.rs`, `apply.rs`; PR gộp sau lấy `main`. Hủy rồi nhập bằng lượt mới ở P-A71, Sao chép Truyện có hồ sơ Wiki ở P-M79.
+- **Tiêu hao:** một phiên; không đo được % hạn mức và ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án:** Không có.
