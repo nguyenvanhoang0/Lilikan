@@ -143,7 +143,7 @@ Mỗi bước có thể chia thành nhiều phiên nhỏ. Chia theo kết quả 
 | Wiki | P-B47 (đọc) | P-M77 cho bí danh đã gộp; ghi mục, trường, gộp: tên lệnh (TL) |
 | Hành trình viết | P-B49 (Phiên, Cột mốc) | Mục tiêu viết: tên lệnh (TL); Sản lượng: lõi trả số tiếng theo ngày |
 | Cần xử lý | chưa viết | P-A72 |
-| Tiến độ | chưa viết | P-B55 |
+| Tiến độ | chưa viết | lõi (P-B55 đã gộp): phân định hai lần đăng cùng ngày |
 | Nhập gói | chưa viết | P-A62, P-A64, P-A67, P-A68, P-A71, P-M76, P-M79 |
 
 **Mốc giao sản phẩm** — Chưa chia. Bước 0–6 dựng phần nền; bước 7–9 dựng mô-đun theo đồ thị phụ thuộc ở 09; mỗi mô-đun nghiệm thu ở ba bộ thử: chạy một mình, phụ thuộc tắt, kết hợp. Bản nào gồm mô-đun nào sẽ chia sau.
