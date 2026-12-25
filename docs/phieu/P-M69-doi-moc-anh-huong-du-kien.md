@@ -4,27 +4,26 @@
 - **Ảnh hưởng đến** `m07_moc`, việc Cần xử lý `moc_shift_impact`; khung Tại mốc của A5 (9-7).
 - **Bản sửa của** Không có. Phần còn lại của hàng 9-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); phần lịch sử đã xong ở [P-M58](P-M58-lich-su-thay-doi-du-kien.md). Chủ dự án đồng ý 24/12 21:31. Sửa 25/12 (TL) theo mô phỏng #820, chủ dự án đồng ý 08:26: cách biết cảnh nào thuộc Chương vừa Lưu trữ, việc đã bỏ qua mà hết lý do, cách xử lý khi Timeline tắt, việc nào đi theo khi gộp hồ sơ.
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #820 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M66](P-M66-timeline-bao-canh-doi-cho.md) (điểm báo của cảnh) đã gộp #836, [P-M63](P-M63-giu-ban-ghi-da-go.md) (bản ghi đã gỡ, cùng tệp); [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp #684; **Mở khóa** 9-7 (Kế hoạch đợt 4)
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #820 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M66](P-M66-timeline-bao-canh-doi-cho.md) (điểm báo của cảnh) đã gộp #836, [P-M63](P-M63-giu-ban-ghi-da-go.md) (bản ghi đã gỡ, cùng tệp) đã gộp #882; [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp #684); **Mở khóa** 9-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
 
-**10 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M69`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**11 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M69`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m07_facts/history.rs` | dòng 1–98 | 1–98 | 305 |
-| 2 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 79–153 | 79–153 | 250 |
-| 3 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 135–256 | 135–256 | 387 |
-| 4 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 163–246 | 163–246 | 259 |
+| 1 | `crates/lilikan-core/src/modules/m07_facts/history.rs` | dòng 1–110 | 1–110 | 343 |
+| 2 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 84–187 | 84–187 | 394 |
+| 3 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 134–399 | 134–399 | 840 |
+| 4 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 167–262 | 167–262 | 312 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 34–66 | 34–66 | 135 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 1–48 | 1–48 | 199 |
 | 7 | `docs/phieu/P-M47-trang-thai-theo-moc.md` | dòng 30–36 | 30–36 | 479 |
-| 8 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 153–258 | 153–258 | 290 |
+| 8 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 188–294 | 188–294 | 291 |
 | 9 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 140–165 | 140–165 | 169 |
 | 10 | `docs/phat-trien/sqlite/workspace/nen/0005_n2_vi_tri_anh_can_xu_ly.sql` | dòng 117–154 | 117–154 | 227 |
-
-TL tính lại Mục lục và thêm `contracts/scene_change.rs` khi P-M63, P-M66 gộp.
+| 11 | `crates/lilikan-core/src/contracts/scene_change.rs` | dòng 1–64 | 1–64 | 294 |
 
 
 ## Mục tiêu
@@ -100,6 +99,6 @@ Nơi ở của Hạnh: «Nhà ven sông» từ Chương 5 đến Chương 12, r�
 
 ## Không làm
 
-`moc_relation_states` (thêm sau khi [P-M68](P-M68-quan-he-tai-moc.md) gộp); việc `moc_unresolved`; nối vào lệnh Tauri và giao diện (9-7).
+`moc_relation_states` (phiếu sau; [P-M68](P-M68-quan-he-tai-moc.md) đã gộp #861, đường ghi dùng chung `Chain` với dữ kiện nên chỉ gắn việc ở `Facts`); việc `moc_unresolved`; nối vào lệnh Tauri và giao diện (9-7).
 
 ## Bàn giao

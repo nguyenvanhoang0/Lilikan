@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `n6_framework/configuration`; mọi Truyện tạo sau phiếu này; [P-E01](P-E01-danh-sach-timeline-that.md), các phiếu nối Timeline và Wiki.
 - **Bản sửa của** Không có. Chủ dự án chốt 17/12 (A1.2 #88): mức mặc định khi tạo Truyện là **Kết hợp**. Lõi chưa làm: kho mới tắt mọi mô-đun, và app chưa có chỗ bật (mô phỏng #830 chạy thử). Chủ dự án đồng ý 25/12 10:18. Sửa 25/12 (TL) theo mô phỏng #856, chủ dự án đồng ý 15:37: chỗ đặt mặc định để Truyện cũ không đổi, mức kiểm tra theo bộ, số kỳ vọng mới.
 
-- **Làn** C · **Bước** Đợt 3 (bước 2) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6) · **Mô phỏng** #856 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** C · **Bước** Đợt 3 (bước 2) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6) · **Mô phỏng** #856 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-C02](P-C02-cau-hinh-theo-pham-vi.md) đã gộp); **Mở khóa** ô Người kiểm của [P-E01](P-E01-danh-sach-timeline-that.md)
 
 ## Mục lục đọc
@@ -80,7 +80,7 @@ Tác giả tạo kho mới, tạo Truyện «Mùa gió chướng»: Ý tưởng,
 
 - [x] Chín ca của Bảng ca đạt; ca 1–5, 7, 9 đỏ trước khi sửa, ca 6 là hồi quy.
 - [x] Ca cũ phải sửa phần dựng được liệt kê ở PR, mỗi ca một dòng lý do.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #866, duyệt Đạt; CI xanh sau khi chạy lại một lần nhóm b17, gộp `793dd04` 25/12)
 - [ ] **Người kiểm:** trên app Windows, tạo kho mới và một Truyện, tạo được một cảnh hay một Timeline khi màn đã nối.
 
 ## Không làm

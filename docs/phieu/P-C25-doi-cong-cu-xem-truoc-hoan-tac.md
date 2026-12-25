@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** `n6_framework/configuration`; màn Bộ công cụ.
 - **Bản sửa của** Không có. Bàn giao của [P-B84](P-B84-bo-cong-cu-cua-truyen.md) ghi «hoàn tác một lượt đổi mức còn chờ chốt», và quyết định TL 25/12 08:47: kết quả lấy từ lõi, bỏ phép tính ở giao diện. Lõi mới xem trước và hoàn tác được **bộ**, chưa có cho từng công cụ; lệnh đọc chưa trả bộ đang áp. Chủ dự án đồng ý 25/12 10:18. Sửa 25/12 (TL) theo mô phỏng #857, chủ dự án đồng ý 15:37: cách viết áp ở Truyện thay hẳn phần nhận lúc tạo, giữ mục tự chỉnh; mô-đun gốc không bị rỗng; hàm đọc riêng.
 
-- **Làn** C · **Bước** Đợt 3 (bước 2) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6) · **Mô phỏng** #857 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-C24](P-C24-truyen-moi-mac-dinh-ket-hop.md) (cùng tệp, cùng phép đọc); **Mở khóa** [P-E04](P-E04-noi-bo-cong-cu.md)
+- **Làn** C · **Bước** Đợt 3 (bước 2) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6) · **Mô phỏng** #857 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-C24](P-C24-truyen-moi-mac-dinh-ket-hop.md) đã gộp #866); **Mở khóa** [P-E04](P-E04-noi-bo-cong-cu.md)
 
 ## Mục lục đọc
 
-**14 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C25`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**15 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C25`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,16 +17,17 @@
 | 2 | `crates/lilikan-core/src/foundation/n6_framework/configuration/module.rs` | dòng 252–412 | 252–412 | 430 |
 | 3 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 55–75 | 55–75 | 111 |
 | 4 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 219–232 | 219–232 | 54 |
-| 5 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 330–400 | 330–400 | 252 |
-| 6 | `crates/lilikan-core/src/foundation/n6_framework/configuration/kit.rs` | dòng 20–175 | 20–175 | 613 |
+| 5 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 329–440 | 329–440 | 426 |
+| 6 | `crates/lilikan-core/src/foundation/n6_framework/configuration/kit.rs` | dòng 20–185 | 20–185 | 652 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/core_events.rs` | dòng 235–275 | 235–275 | 128 |
 | 8 | `docs/phieu/P-B84-bo-cong-cu-cua-truyen.md` | dòng 44–58 | 44–58 | 659 |
 | 9 | `docs/phieu/P-B84-bo-cong-cu-cua-truyen.md` | dòng 122–133 | 122–133 | 188 |
 | 10 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 301–327 | 301–327 | 84 |
 | 11 | `crates/lilikan-core/src/foundation/n6_framework/configuration/received.rs` | dòng 63–102 | 63–102 | 144 |
-| 12 | `crates/lilikan-core/src/foundation/n6_framework/configuration/kit.rs` | dòng 207–246 | 207–246 | 97 |
+| 12 | `crates/lilikan-core/src/foundation/n6_framework/configuration/kit.rs` | dòng 217–256 | 217–256 | 97 |
 | 13 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tests/kits.rs` | dòng 468–501 | 468–501 | 76 |
 | 14 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 136–149 | 136–149 | 677 |
+| 15 | `crates/lilikan-core/src/foundation/n6_framework/configuration/catalog.rs` | dòng 102–128 | 102–128 | 72 |
 
 
 ## Mục tiêu
