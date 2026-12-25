@@ -44,13 +44,13 @@ Trong app thật, tác giả mở Thư viện › Wiki: thấy hồ sơ của m�
 
 ## Hợp đồng
 
-- **Lõi:** `WikiProfileListReq.scope_id` thành trống được: trống là mọi Truyện đang dùng và Thư viện. Hồ sơ Dùng chung chỉ một hàng dù nhiều Truyện dùng; bỏ hồ sơ của Truyện ở Lưu trữ. `WikiProfileListItem` thêm `scope_id`, `story_title` (trống khi là hồ sơ Dùng chung). `types` ở trang đầu gộp danh mục của mọi phạm vi theo mã; cùng mã khác tên thì lấy tên ở Thư viện (tên dựng sẵn cũng tính là tên ở Thư viện), không có thì lấy theo ID phạm vi nhỏ nhất; `hidden` chỉ đúng khi **mọi** phạm vi có loại đó đều ẩn. `WikiProfileGetRes` thêm `other_names`, dùng lại `read_other_names`, gồm tên đến từ hồ sơ đã gộp; `aliases` giữ nguyên. `wiki.v1` không đổi. Hỏi có `scope_id` cho kết quả như nay.
+- **Lõi:** `WikiProfileListReq.scope_id` thành trống được: trống là mọi Truyện đang dùng và Thư viện. Hồ sơ Dùng chung chỉ một hàng dù nhiều Truyện dùng; bỏ hồ sơ của Truyện ở Lưu trữ. `WikiProfileListItem` thêm `scope_id`, `story_title` (trống khi là hồ sơ Dùng chung). `types` ở trang đầu gộp danh mục của mọi phạm vi theo mã; cùng mã khác tên thì lấy tên ở Thư viện (tên dựng sẵn cũng tính là tên ở Thư viện), không có thì lấy theo ID phạm vi nhỏ nhất; `hidden` chỉ đúng khi **mọi** phạm vi có loại đó đều ẩn. `WikiProfileGetRes` thêm `other_names`, dùng lại `read_other_names`, gồm tên đến từ hồ sơ đã gộp; `aliases` giữ nguyên. `wiki.v1` không đổi. Hỏi có `scope_id` cho kết quả như nay, trừ khi Wiki tắt.
 - **Đọc danh sách:** gọi lần lượt từng trang 500 tới hết rồi mới lọc trên màn, như P-B65 đang lọc. Trong lúc đọc hiện «Đang đọc hồ sơ…»; rời màn thì bỏ kết quả về trễ. Quay lại từ hồ sơ thì hiện ngay bản đang nhớ rồi đọc lại phía sau, để không mất chỗ cuộn. Đổi kho thì bỏ bản đang nhớ.
 - **Trang hồ sơ** gọi `wiki_profile_get`. Nhóm hiển thị dựng từ `sections` và `suggestions` của lệnh, theo tám nhóm của P-B65; mục tự đặt đứng trong nhóm của mục cha, không có cha thì vào nhóm cuối «Mục khác». Lõi không trả mục cha cho mục `on_page = false`, nên mục tự đặt loại này cũng vào «Mục khác». Mục, trường đang ẩn không hiện. Mục có con và mục `on_page = false` mà có giá trị vẫn hiện, kể cả khi mục cha đang ẩn.
 - **Giá trị trường:** chữ, số kèm đơn vị, ngày, lựa chọn (tên; đã ẩn vẫn hiện tên), tham chiếu (liên kết tới hồ sơ; ở Lưu trữ có dấu; đã xóa vĩnh viễn hay không có tên thì «Hồ sơ đã xóa», không liên kết). Mở qua địa chỉ của hồ sơ đã gộp mà tên cũ trống thì câu báo không nêu tên cũ. `unreadable` thì hiện «Không đọc được giá trị này», các trường khác vẫn hiện.
 - **Tên khác** lấy từ `other_names`, có dấu «đã gộp» theo `merged`. Trích dẫn chưa có trong lệnh: không vẽ khối đó (ghi Chỗ lệch).
 - **Lệnh ghi chưa nối:** không hiện «+ Tạo hồ sơ», «+ Thêm» và menu ⋯ khi màn không truyền hàm; không để nút chết. Bản mẫu giữ đủ. Kho chưa có hồ sơ: câu trống không mời tạo.
-- **Wiki tắt:** `wiki_profile_list`, `wiki_profile_get` không chặn khi Wiki tắt (chỉ `wiki.v1` chặn), nên màn hiện hồ sơ đã có như thường. Trạng thái «Wiki đang tắt» của bản mẫu không dùng trong app thật ở phiếu này (ghi Chỗ lệch).
+- **Wiki tắt:** màn hiện hồ sơ đã có như thường. `wiki_profile_get` đã đọc được; `wiki_profile_list` **đang trả `contract.provider_off`** vì đi qua `WikiReadProvider`, nên phiếu này đổi sang `list_profiles`, hàm đọc nội bộ sẵn có. `wiki.v1`, `wiki_profile_find` vẫn chặn. Được sửa kỳ vọng đúng hai chỗ: ca danh sách ở `m02_wiki/tests/read_model.rs` (dòng 683) và dòng `wiki_profile_list` ở `src-tauri/src/tests/wiki.rs` (dòng 210). Trạng thái «Wiki đang tắt» của bản mẫu không dùng trong app thật ở phiếu này (ghi Chỗ lệch).
 - Màn lấy lệnh qua `appCommands()` của [P-B97](P-B97-xuat-markdown-that.md). Đăng ký `wiki` (`library`) và `wiki-profile` (`page`); bản mẫu đổi ID thành `wiki-sample`, `wiki-profile-sample`, ca của P-B65 chỉ đổi đường dẫn.
 - **ID lạ, hồ sơ ở Lưu trữ:** ID lạ như P-B65; hồ sơ ở Lưu trữ vẫn mở được, có dòng «Đang ở Lưu trữ».
 - **Lỗi đọc:** `ErrorState` kèm Thử lại; lỗi ở trang thứ hai của danh sách không xóa phần đã đọc.
@@ -74,7 +74,7 @@ Trong app thật, tác giả mở Thư viện › Wiki: thấy hồ sơ của m�
 - [ ] 5.000 hồ sơ: đủ hàng, số lượt gọi bằng số trang 500; ghi thời gian tới khi lọc được ở Bàn giao.
 - [ ] Mỗi kiểu giá trị một ca; một trường hỏng không che trường khác; tham chiếu tới hồ sơ đã gộp mở hồ sơ giữ lại.
 - [ ] Đang đọc thì đổi kho, đang đọc thì rời màn: không hiện dữ liệu cũ.
-- [ ] Trang thứ hai lỗi rồi Thử lại; kho chỉ đọc; kho chưa có hồ sơ; Wiki tắt.
+- [ ] Trang thứ hai lỗi rồi Thử lại; kho chỉ đọc; kho chưa có hồ sơ; Wiki tắt ở Truyện và ở Thư viện, hỏi có và không có `scope_id`.
 - [ ] Trong app thật không có nút nào bấm mà không làm gì.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** xem trên app Windows với kho có sẵn hồ sơ (nhập từ bản sao lưu), vì app chưa có chỗ tạo hồ sơ.
