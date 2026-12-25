@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `m08_journey`; hộp Mục tiêu viết của [P-B72](P-B72-hanh-trinh-viet.md); phiếu nối Hành trình viết (P-B49, dự kiến).
 - **Bản sửa của** Không có. Mô phỏng #776 của [P-B72](P-B72-hanh-trinh-viet.md) thấy lõi chưa có Lưu trữ mục tiêu và ghim mục tiêu, dù bảng đã có chỗ; chủ dự án đồng ý 24/12 22:13. Sửa 25/12 (TL) theo mô phỏng #803, chủ dự án đồng ý 08:26: dừng ngay từ ngày bỏ mục tiêu, thêm cột ngày Lưu trữ, thứ tự kiểm ở các ca biên.
 
-- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #803 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #803 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md), [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md) đã gộp); **Mở khóa** P-B49 (dự kiến)
 
 ## Mục lục đọc
