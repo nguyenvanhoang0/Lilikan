@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `m04_tl`; cột Timeline ở Soạn thảo ([P-B48](P-B48-noi-timeline-canh.md)); [P-M66](P-M66-timeline-bao-canh-doi-cho.md) (cùng tệp).
 - **Bản sửa của** Không có. Lệnh Timeline hiện chỉ đọc cảnh dự kiến theo Quyển; cột Timeline của [P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md) cần cảnh theo Chương kèm đoạn. Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #800, chủ dự án đồng ý 08:26: gửi lại được nhận ra trước khi so bản, vị trí là ID đoạn, biên cuối ở đầu đoạn kế, khi chỉ mất đoạn cuối.
 
-- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #800 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #800 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Hope23232 (tự động II)
 - **Cần có trước** — ([P-M21](P-M21-timeline-phan-canh-co-neo.md), [P-B43](P-B43-lenh-tauri-timeline.md) đã gộp); **Mở khóa** [P-B48](P-B48-noi-timeline-canh.md)
 
 ## Mục lục đọc
