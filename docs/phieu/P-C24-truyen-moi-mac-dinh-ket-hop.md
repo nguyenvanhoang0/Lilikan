@@ -92,7 +92,7 @@ Màn Bộ công cụ ([P-E04](P-E04-noi-bo-cong-cu.md)); đổi từng công c�
 - **Đã đọc:** 10/10. Đọc thêm phần còn lại của `configuration/` (sửa chính nó), `n2_library/story.rs` và `empty_items.rs` (đường tạo Truyện), ca `restores_two_stories…`.
 - **Đã xong:** kho mới đọc Thư viện như đang áp Kết hợp, nguồn `Catalog`, không ghi dòng nào. Truyện mới chụp 8 thiết lập, 13 quy tắc, 4 tính năng. Mặc định đặt ở `Selections::apply_library`, chỉ chạy khi hỏi trực tiếp Thư viện; Truyện cũ chưa có bản chụp vẫn qua `apply_scope`. Mã bộ đọc từ `[kit_new_story]`.
 - **Kiểm:** xem PR #866. Ca 1–5, 7, 8, 9 đỏ trên mã cũ; ca 6 là hồi quy, xanh trên mã cũ. Bốn ca `review_c02_*` xanh, không sửa.
-- **Ca cũ đã sửa:** `library_without_defaults_enables_only_core_features` đổi kỳ vọng và tên thành `library_without_defaults_reads_catalog_kit`; `inherits_per_key_and_preserves_received_story_defaults` thêm bộ `none` ở phần dựng; `restores_two_stories_and_their_shared_draft` 42 thành 50.
+- **Ca cũ đã sửa:** `library_without_defaults_enables_only_core_features` đổi kỳ vọng và tên thành `library_without_defaults_reads_catalog_kit`; `inherits_per_key_and_preserves_received_story_defaults` thêm bộ `none` ở phần dựng; `restores_two_stories_and_their_shared_draft` 42 thành 50; `c07_loads_wiki_while_disabled` (`tests/import_package/wiki.rs`, ngoài danh sách TL thử) ghim dòng tắt Wiki ở phần dựng.
 - **Còn mở:** ô Người kiểm trên Windows.
 - **Tiêu hao:** 1 phiên; không đo được % hạn mức.
 
