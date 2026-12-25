@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 79dcc832c13617dcf82aa46f67991fd880fee512aa1e07278f4a29bec1a90a99
+// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 6ae363c032fbaf66b176aaf7bfe606c2158680e802d04083dad755a8aff8e6ef
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 b82d61d64c801fbdaf80506d1570319b55d906455074400e846a5652bc479b46
 
 export const KIND = {
@@ -102,7 +102,10 @@ export const EVENT_KIND = {
 export const SETTING_KEY = {
   "local": {
     "backup.destination": "backup.destination",
+    "ed.font": "ed.font",
+    "ed.font_size": "ed.font_size",
     "ed.frame_actions": "ed.frame_actions",
+    "ed.highlight_roles": "ed.highlight_roles",
     "ed.quick_open_target": "ed.quick_open_target",
     "ed.restore_tabs": "ed.restore_tabs",
     "ed.scene_break_backspace": "ed.scene_break_backspace",
@@ -111,13 +114,18 @@ export const SETTING_KEY = {
     "journal.span_retention": "journal.span_retention",
     "journey.streak": "journey.streak",
     "lib.page_size": "lib.page_size",
+    "lib.view": "lib.view",
+    "ui.frame_gap": "ui.frame_gap",
     "ui.lang": "ui.lang",
     "ui.layout_style": "ui.layout_style",
+    "ui.nav_position": "ui.nav_position",
     "ui.navbar_size": "ui.navbar_size",
+    "ui.page_target": "ui.page_target",
     "ui.paper_chapter_pos": "ui.paper_chapter_pos",
     "ui.paper_lined": "ui.paper_lined",
     "ui.paper_margin": "ui.paper_margin",
     "ui.scrollbar": "ui.scrollbar",
+    "ui.status_items": "ui.status_items",
     "ui.theme": "ui.theme"
   },
   "scope": {

@@ -77,6 +77,6 @@ Trong app thật, ở trang «Mùa gió chướng», tác giả bấm «Hành tr
 
 ## Không làm
 
-Mục tiêu viết ([P-M75](P-M75-luu-tru-va-ghim-muc-tieu.md), chờ TL thêm lệnh); Sản lượng, Tiến độ; ghi chú phiên từ màn này; tùy chọn nhật ký.
+Mục tiêu viết ([P-M75](P-M75-luu-tru-va-ghim-muc-tieu.md), tên lệnh đã có, phiếu nối sau); Sản lượng, Tiến độ; ghi chú phiên từ màn này; tùy chọn nhật ký.
 
 ## Bàn giao

@@ -559,7 +559,7 @@
   "search.doc_kind.chapter": "Chương",
   "search.doc_kind.draft": "Nháp",
   "search.empty.blank": "Nhập chữ cần tìm",
-  "search.empty.blank_detail": "Gõ có dấu để khớp đúng dấu. Gõ không dấu để tìm mọi dấu. Hồ sơ Wiki khớp tên hoặc bí danh hiện đầu danh sách.",
+  "search.empty.blank_detail": "Gõ có dấu để khớp đúng dấu. Gõ không dấu để tìm mọi dấu.",
   "search.empty.loading": "Đang đọc chỉ mục",
   "search.empty.loading_detail": "Kết quả sẽ hiện khi đọc xong.",
   "search.empty.missing": "Chưa có chỉ mục tìm kiếm",
@@ -621,7 +621,7 @@
   "search.query.aliases": "tên và {count} bí danh",
   "search.query.clear": "Xóa truy vấn",
   "search.query.label": "Truy vấn",
-  "search.query.placeholder": "Tìm trong bản thảo hoặc theo tên hồ sơ Wiki",
+  "search.query.placeholder": "Tìm trong bản thảo",
   "search.results.chapters": "Chương có kết quả",
   "search.results.counts": "Bản thảo · {segments} đoạn trong {chapters_matched} Chương (trên {chapters_in_scope})",
   "search.results.counts_drafts": "Bản thảo · {segments} đoạn trong {drafts_matched} nháp",
@@ -818,7 +818,7 @@
   "settings.transfer.export_description": "Mỗi Chương một tệp .md; chọn Chương, Quyển hoặc cả Truyện.",
   "settings.transfer.export_entry": "Xuất Markdown…",
   "settings.transfer.title": "Nhập và xuất",
-  "settings.vault.description": "Nơi giữ Truyện, bản thảo và hồ sơ Wiki. Chuyển kho luôn qua hộp xem trước.",
+  "settings.vault.description": "Nơi giữ Truyện, bản thảo và hồ sơ Wiki.",
   "settings.vault.folder": "Thư mục kho",
   "settings.vault.title": "Kho"
 }

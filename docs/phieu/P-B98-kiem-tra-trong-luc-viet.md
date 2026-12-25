@@ -41,7 +41,7 @@
 - **Đăng ký** ở `register.sample.ts`: `writing-checks` (`tool`, `order` 40, nhãn ngắn «Kiểm tra») trên Chương 12 mẫu; `writing-checks-page` (`page`) là vùng viết mẫu cạnh cột, theo khuôn `scene-from-text`. Khóa chữ `writing_checks.`.
 - **Bộ tính** là tệp TS thuần (`checks.ts`), nhận các đoạn `{ id, text }`, ngôn ngữ, ngưỡng và danh sách bỏ qua; không đụng DOM, có bộ thử Node riêng. Thành phần nhận dữ liệu và hàm qua props.
 - **Bốn mục**, theo thứ tự: Lượng chữ, câu, đoạn · Từ lặp gần nhau · Độ dài câu và đoạn · Từ khóa Wiki. «Thành phần văn bản» chỉ có khi chọn bộ định dạng vai trò, app chưa có nên **không vẽ**. Ghi chú, Mệnh đề không nằm ở đây.
-- **Ngưỡng**, để ở một bảng trong `checks.ts`; TL đưa vào `tham_so_mac_dinh.toml` ở PR danh mục riêng:
+- **Ngưỡng** đọc từ `PARAMS.kiem_tra` (tệp sinh từ `tham_so_mac_dinh.toml`), không chép số vào `checks.ts`:
 
   | Ngôn ngữ | Lặp | Trong khoảng | Câu quá | Đoạn quá |
   |---|---|---|---|---|

@@ -139,9 +139,9 @@ Mỗi bước có thể chia thành nhiều phiên nhỏ. Chia theo kết quả 
 | Tab Timeline và Arc | chưa viết | lệnh Arc (TL); `TimelineChapter` thêm số Chương |
 | Cột Phiên bản | chưa viết | P-B56 (năm lệnh); `ver_compare` bỏ qua việc cấp ID đoạn, trả cả vị trí đoạn không đổi |
 | Bộ công cụ (bật tắt mô-đun) | P-E04 | P-C24 (mặc định Kết hợp), P-C25 |
-| Ý tưởng | P-B46 (ghi, sửa, thẻ) | nơi dùng, đổi tên thẻ: tên lệnh (TL) |
-| Wiki | P-B47 (đọc) | P-M77 cho bí danh đã gộp; ghi mục, trường, gộp: tên lệnh (TL) |
-| Hành trình viết | P-B49 (Phiên, Cột mốc) | Mục tiêu viết: tên lệnh (TL); Sản lượng: lõi trả số tiếng theo ngày |
+| Ý tưởng | P-B46 (ghi, sửa, thẻ) | viết phiếu nơi dùng, đổi tên thẻ (tên lệnh đã có) |
+| Wiki | P-B47 (đọc) | P-M77 cho bí danh đã gộp; viết phiếu ghi hồ sơ (tên lệnh đã có); khi trang Tìm kiếm hiện hồ sơ thì trả lại câu nhắc tìm theo tên |
+| Hành trình viết | P-B49 (Phiên, Cột mốc) | viết phiếu Mục tiêu viết (tên lệnh đã có); Sản lượng: lõi trả số tiếng theo ngày |
 | Cần xử lý | chưa viết | P-A72 |
 | Tiến độ | chưa viết | P-B55 |
 | Nhập gói | chưa viết | P-A62, P-A64, P-A67, P-A68, P-A71, P-M76, P-M79 |
