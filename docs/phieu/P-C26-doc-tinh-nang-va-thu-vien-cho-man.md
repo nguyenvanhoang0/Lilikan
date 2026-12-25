@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `cfg_scope_get`, `lib_shelf_list`, `appCommands()`; các màn nối [P-B46](P-B46-noi-trang-y-tuong.md), [P-B49](P-B49-noi-hanh-trinh-viet.md), [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md), [P-E06](P-E06-noi-dung-va-the-y-tuong.md), [P-E07](P-E07-noi-muc-tieu-viet.md), [P-E04](P-E04-noi-bo-cong-cu.md).
 - **Bản sửa của** Không có. Bốn mô phỏng #885, #886, #890, #893 cùng gặp: màn phải làm mờ nút khi tính năng tắt hay kho chỉ đọc, và phải tạo mục ở Dùng chung, nhưng chưa có đường nào đọc các giá trị này; chủ dự án đồng ý 25/12 21:22.
 
-- **Làn** C · **Bước** Đợt 3 (bước 4) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (bước 4) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-C02](P-C02-cau-hinh-theo-pham-vi.md), [P-B97](P-B97-xuat-markdown-that.md) đã gộp); **Mở khóa** [P-B46](P-B46-noi-trang-y-tuong.md), [P-B49](P-B49-noi-hanh-trinh-viet.md), [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md), [P-E04](P-E04-noi-bo-cong-cu.md)
 
 ## Mục lục đọc
