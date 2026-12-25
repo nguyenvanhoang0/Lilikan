@@ -30,6 +30,7 @@
   } as const;
 
   let stop = () => {};
+  let last: ExportRequest | null = null;
 
   // Đổi địa chỉ là mở lại màn từ đầu.
   const key = $derived(params.toString());
@@ -49,8 +50,21 @@
     return null;
   });
 
+  // Lượt đã gửi; tình huống `?error=` chưa có lượt nào thì lấy lựa chọn ban đầu.
+  function sent(): ExportRequest {
+    return (
+      last ?? {
+        ...INITIAL,
+        include_archived: false,
+        replace_existing: false,
+        directory: directory ?? "",
+      }
+    );
+  }
+
   function start(request: ExportRequest): void {
     stop();
+    last = request;
     const title = t("studio.export.job_title", { title: exportName(request) });
     if (filesExist(request)) {
       job = sampleErrorJob("conflict.state.exists", title);
@@ -87,6 +101,8 @@
     {result}
     mapError={sampleError}
     onexport={start}
+    onrestart={() => start(sent())}
+    onreplace={() => start({ ...sent(), replace_existing: true })}
     onpickdirectory={() => (directory = PICKED_DIRECTORY)}
     oncancel={cancel}
     ondismiss={() => (job = null)}

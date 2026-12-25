@@ -20,6 +20,7 @@ pub mod definition;
 pub mod lifecycle;
 mod package;
 pub mod profile;
+mod read_model;
 mod restore;
 pub mod scope;
 pub mod search;
@@ -33,6 +34,10 @@ mod tests;
 
 pub use catalog::{Gender, profile_gender};
 pub use package::{LegacyWikiCodec, WikiPackageCodec};
+pub use read_model::{
+    WikiFieldValue, WikiOtherName, WikiProfileField, WikiProfileSection, WikiRedirectedFrom,
+    WikiRefTarget, WikiSectionSuggestion, WikiTypeEntry,
+};
 pub use restore::{WikiProfileRecord, load_wiki_profile};
 pub use shared_stamp::shared_wiki_stamp;
 pub use wiki_reader::{WikiReadProvider, list_profiles};

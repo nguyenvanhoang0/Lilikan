@@ -99,7 +99,7 @@ fn read_deletion(
         .query_row(
             "SELECT op.context_id, item.object_id, item.before
              FROM structure_ops op JOIN structure_op_items item USING (op_id)
-             WHERE op.op_id = ?1 AND op.op_kind = 'group_move'
+             WHERE op.op_id = ?1 AND op.op_kind = 'group_move' AND op.undo_of_op_id IS NULL
                AND item.item_no = 0 AND item.object_kind = 'volume'
                AND json_extract(item.after, '$.lifecycle') = 'purged_stub'",
             [deletion_op_id.to_bytes()],

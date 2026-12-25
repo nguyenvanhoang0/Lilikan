@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn mẫu `#/p/toolset`; trang Truyện, trang Quyển nối ở phiếu nối dây
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): thêm phạm vi Mặc định cho Truyện mới, sửa ca ở Mục tiêu theo `[kit_base]`. Sửa 23/12 (TL) theo mô phỏng [#668](https://github.com/nguyenvanhoang0/Lilikan/pull/668), chủ dự án đồng ý 19:04: mỗi thay đổi xem trước và áp riêng theo A22, trạng thái đầu của bộ mẫu, quy tắc hàng mô-đun với tính năng, số hồ sơ theo danh sách Wiki. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: mục lục thêm bảng phụ thuộc. Sửa 24/12 (TL) theo mô phỏng #758, chủ dự án đồng ý 24/12 22:13: nghĩa của «tự chỉnh» và thứ tự tính, «Cơ bản» của mô-đun chỉ có tính năng Nâng cao, xem trước khi không hàng nào đổi, Quyển đổi riêng.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #758 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #758 đã duyệt 24/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
@@ -63,29 +63,29 @@ Tác giả mở Bộ công cụ của «Mùa gió chướng», đang ở cách v
 
 ## Tiến độ
 
-- [ ] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
-- [ ] Màn và dữ liệu mẫu
-- [ ] Các tình huống, bàn phím, focus
-- [ ] Ảnh chụp, nợ hình, Bàn giao
+- [x] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
+- [x] Màn và dữ liệu mẫu
+- [x] Các tình huống, bàn phím, focus
+- [x] Ảnh chụp, nợ hình, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu.
-- [ ] Bật Quan hệ khi Wiki tắt: xem trước có hai dòng Bật.
-- [ ] Đổi cách viết: mục tự chỉnh giữ nguyên, có nút Đặt lại riêng.
-- [ ] Tự tắt Wiki rồi chọn Lập kế hoạch: Quan hệ, Dữ kiện theo mốc vẫn tắt, có lý do; Đặt lại Wiki thì cả ba bật.
-- [ ] Viết tự do, gói Trinh thám, đưa Quan hệ về Cơ bản: hàng vẫn bật, mức Cơ bản.
-- [ ] Thêm gói Truyện ngắn: câu «Không có công cụ nào đổi.», Áp được.
-- [ ] Quyển 2 bật riêng Quan hệ, tắt Wiki ở Truyện: Quan hệ ở Quyển 2 tắt theo, xem trước nêu dòng đó.
-- [ ] Bộ thử Node chạy mọi cách viết với không quá hai gói: không tổ hợp nào bật mô-đun mà thiếu gốc.
-- [ ] Mặc định cho Truyện mới: đổi rồi áp, các Truyện mẫu đang có không đổi.
-- [ ] Một thay đổi kéo theo ba: Quan hệ, Mệnh đề, Dữ kiện theo mốc đang bật (dựng bằng Viết tự do cộng gói Trinh thám) mà tắt Wiki thì xem trước có bốn dòng Tắt; áp rồi Hoàn tác: cả bốn trở lại.
-- [ ] Hủy xem trước: công tắc, nút mức và dropdown giữ giá trị đang áp.
-- [ ] Mỗi tình huống hiện đúng câu ghi ở mục Tình huống của Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
-- [ ] Ca đo hình học: trang rộng tối đa 1.000 px (màn tự đặt trần, khung của vỏ rộng hơn); mười mô-đun thấy đủ ở 1440 × 900; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
-- [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex ở ô lọc của bộ chọn gói không chọn gói, không đóng.
-- [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Ca ở Mục tiêu.
+- [x] Bật Quan hệ khi Wiki tắt: xem trước có hai dòng Bật.
+- [x] Đổi cách viết: mục tự chỉnh giữ nguyên, có nút Đặt lại riêng.
+- [x] Tự tắt Wiki rồi chọn Lập kế hoạch: Quan hệ, Dữ kiện theo mốc vẫn tắt, có lý do; Đặt lại Wiki thì cả ba bật.
+- [x] Viết tự do, gói Trinh thám, đưa Quan hệ về Cơ bản: hàng vẫn bật, mức Cơ bản.
+- [x] Thêm gói Truyện ngắn: câu «Không có công cụ nào đổi.», Áp được.
+- [x] Quyển 2 bật riêng Quan hệ, tắt Wiki ở Truyện: Quan hệ ở Quyển 2 tắt theo, xem trước nêu dòng đó.
+- [x] Bộ thử Node chạy mọi cách viết với không quá hai gói: không tổ hợp nào bật mô-đun mà thiếu gốc.
+- [x] Mặc định cho Truyện mới: đổi rồi áp, các Truyện mẫu đang có không đổi.
+- [x] Một thay đổi kéo theo ba: Quan hệ, Mệnh đề, Dữ kiện theo mốc đang bật (dựng bằng Viết tự do cộng gói Trinh thám) mà tắt Wiki thì xem trước có bốn dòng Tắt; áp rồi Hoàn tác: cả bốn trở lại.
+- [x] Hủy xem trước: công tắc, nút mức và dropdown giữ giá trị đang áp.
+- [x] Mỗi tình huống hiện đúng câu ghi ở mục Tình huống của Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [x] Ca đo hình học: trang rộng tối đa 1.000 px (màn tự đặt trần, khung của vỏ rộng hơn); mười mô-đun thấy đủ ở 1440 × 900; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
+- [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex ở ô lọc của bộ chọn gói không chọn gói, không đóng.
+- [x] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #822, duyệt vòng 2 Đạt, CI xanh ở `7b60a9c`, gộp `c6ded9d` 25/12) (PR #822, duyệt vòng 2 Đạt, CI xanh ở `7b60a9c`, gộp `c6ded9d` 25/12)
 - [ ] **Người kiểm:** xem hình trên Windows.
 
 ## Không làm
@@ -93,3 +93,41 @@ Tác giả mở Bộ công cụ của «Mùa gió chướng», đang ở cách v
 Tinh chỉnh từng tính năng trong một mô-đun («Tinh chỉnh…» chỉ cuộn tới danh sách); Bộ của tôi; mức kiểm tra; gợi ý trong lúc viết. Nối lệnh thật (phiếu nối dây, dự kiến; hoàn tác một lượt đổi mức còn chờ chốt).
 
 ## Bàn giao
+
+- **Đã đọc** 10/10 và #758. Mở thêm các thành phần `ui/` đang dùng, để Hủy trả đúng giá trị và focus.
+- **Đã xong:** `toolset.ts` (tính công cụ), `preview.ts` (dòng xem trước), `ToolsetPage`, `ToolRow`, `PreviewDialog` chỉ nhận props. Phiếu nối lệnh thay `ToolsetSample.svelte` và `sample.ts`.
+- **Kiểm:** 17 ca Node (gồm 368 tổ hợp, và so bảng chép với `danh_muc_ma.toml`), 20 ca Playwright. Màn mới nên thay ca đỏ bằng 13 đột biến, ca tương ứng đều đỏ. Ảnh ở `app/screenshots/P-B84/`.
+- **Vòng 1 (25/12):** Quyển tính từ kết quả của Truyện rồi mới xét mục đổi riêng, nên mô-đun gốc Truyện bật kéo theo vẫn còn khi Quyển tắt mục theo nó. Dòng Tắt của mô-đun chỉ bật kéo theo ghi «vì không còn công cụ nào cần». Năm chỗ lệch hình: thứ tự mô-đun, ô biểu tượng, nút về, câu ở Quyển, dải nhắc gắn cảnh đều sửa theo A22.
+- **Cho phiếu nối lệnh:** đưa tên nơi đã mở vào `backTo`, và `fromScene` khi mở từ «Xem cách bật gắn cảnh…»; bản mẫu suy cả hai từ `?focus=m04_tl` và phạm vi. mục tự chỉnh giữ danh sách tính năng lúc bấm, không chỉ mức; `module_preferences` chỉ có mức, nên ghi cả `feature_overrides`.
+
+**Đã chọn** (phiếu chưa nói)
+
+- Bật mô-đun mà tác giả từng tắt mô-đun gốc của nó: bỏ dấu tắt đó, mô-đun gốc về theo bộ, không có thì Cơ bản.
+- Ở phạm vi Quyển, cách viết và gói chỉ xem, vì Quyển chỉ giữ mục đổi riêng.
+- Mục tự chỉnh thắng cả gói thêm sau.
+- Mặc định cho Truyện mới bắt đầu bằng Kết hợp, theo A10.
+- Truyện tắt Wiki, Quyển bật riêng Wiki: chỉ Wiki bật ở Quyển đó; Quan hệ vẫn tắt như Truyện cho tới khi Quyển bật.
+
+**Chỗ lệch bản sao** (A22 mục 1 `1798042426-8033`, A10)
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Tên trang | «Công cụ và kiểm tra» | «Bộ công cụ» | Tên phiếu; mức kiểm tra không làm |
+| Cách viết, gói | nút mở hộp, công tắc từng gói | hai ô chọn cạnh Phạm vi | Hợp đồng |
+| «Tinh chỉnh…», «Xem tất cả chức năng» | có | không | Danh sách ở ngay dưới; F9 chưa có |
+| Số hồ sơ Wiki | 24 | 5 | Hợp đồng, theo dữ liệu mẫu |
+| Dòng Tắt, Bật | gộp một dòng | mỗi mô-đun một dòng | Nghiệm thu |
+| Nâng cao của Mệnh đề, Hành trình viết | không có nút mức | nút mờ và «Chỉ có mức Cơ bản.» | Hợp đồng |
+| Chữ «Bật», «Tắt» cạnh công tắc | có | không | `Switch` dùng chung |
+| Hộp xem trước | 520 px, đường dẫn trên tiêu đề | 560 px, đường dẫn dưới tiêu đề | `Dialog` dùng chung |
+| Kho chỉ đọc | câu riêng | câu của `ViewStateNotice` | Hợp đồng |
+
+**Quyết định TL (chủ dự án đồng ý 25/12 08:47):** câu của người duyệt vòng 2, màn mẫu và lõi (P-C02) tính Quyển khác nhau ở hai ca. **Theo lõi**, không mở phiếu sửa lõi:
+
+1. Truyện bật Quan hệ nên Wiki bật kéo theo; Quyển tắt Quan hệ thì Wiki ở Quyển cũng **tắt**.
+2. Truyện bật Quan hệ rồi tắt Wiki; Quyển bật Wiki thì Quan hệ ở Quyển **bật**, mức Cơ bản.
+
+Phiếu nối lệnh lấy kết quả từ lõi, bỏ phép tính trong `toolset.ts` và đổi các ca thử theo hai ca trên. Dòng «Truyện tắt Wiki, Quyển bật riêng Wiki» ở «Đã chọn» và phần tương ứng ở Vòng 1 hết hiệu lực. Màn mẫu giữ nguyên tới lúc đó.
+
+- **Bước kế:** duyệt vòng 2; Người kiểm xem hình trên Windows.
+- **Tiêu hao:** 2 phiên; không đọc được % hạn mức.

@@ -40,6 +40,8 @@
     returnLabel: string;
     onreturn: () => void;
     onopen: (folder: string) => void;
+    // Mở màn xuất Markdown (phiếu P-B97); không có thì ẩn khối «Nhập và xuất».
+    onexport?: () => void;
     // Nằm trong tab của Soạn thảo: tên ở thanh tab, không có lối rời trang (A1.2 #99, phiếu P-B77).
     embedded?: boolean;
   }
@@ -67,6 +69,7 @@
     returnLabel,
     onreturn,
     onopen,
+    onexport,
     embedded = false,
   }: Props = $props();
   const backup = $derived(sample?.commands);
@@ -703,6 +706,22 @@
                   t("settings.restore.confirm"),
                   t("settings.restore.description"),
                   recover,
+                )}
+              </section>
+            {/if}
+            {#if onexport}
+              <section class="block" aria-label={t("settings.transfer.title")}>
+                <h3>{t("settings.transfer.title")}</h3>
+                {#snippet exportEntry()}
+                  <Button
+                    label={t("settings.transfer.export_entry")}
+                    onclick={onexport}
+                  />
+                {/snippet}
+                {@render settingRow(
+                  t("settings.transfer.export"),
+                  t("settings.transfer.export_description"),
+                  exportEntry,
                 )}
               </section>
             {/if}

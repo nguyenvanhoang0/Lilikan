@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-24 21:53 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo; [P-B77](P-B77-cai-dat-giao-dien-phim-tat-tro-giup.md) (gán phím); màn Wiki khi nối lệnh (tiền tố `@`, `#`).
-- **Bản sửa của** Không có. Phiếu nối của [P-B83](P-B83-bang-lenh-va-mo-nhanh.md). Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật.
+- **Bản sửa của** Không có. Phiếu nối của [P-B83](P-B83-bang-lenh-va-mo-nhanh.md). Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #819, chủ dự án đồng ý 08:26: danh sách lệnh khớp thanh định dạng và menu của Soạn thảo, bản thảo trong từng Quyển, Viết tiếp khi điểm là bản thảo, chặn In kể cả khi có hộp mở.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #819 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) (tab, khung, mở Doc); [P-B83](P-B83-bang-lenh-va-mo-nhanh.md) đã gộp #718; **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B96`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**10 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B96`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,6 +18,11 @@
 | 3 | `app/src/lib/features/command-palette/palette.ts` | dòng 1–75 | 1–75 | 249 |
 | 4 | `app/src/lib/features/command-palette/CommandPaletteSample.svelte` | dòng 25–130 | 25–130 | 386 |
 | 5 | `docs/phieu/P-B83-bang-lenh-va-mo-nhanh.md` | dòng 38–54 | 38–54 | 601 |
+| 6 | `app/src/lib/features/command-palette/CommandPalette.svelte` | dòng 285–330 | 285–330 | 82 |
+| 7 | `app/src/lib/features/command-palette/labels.ts` | dòng 1–60 | 1–60 | 184 |
+| 8 | `app/src/lib/editor/format-items.ts` | dòng 5–167 | 5–167 | 447 |
+| 9 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 69–105 | 69–105 | 171 |
+| 10 | `app/src/lib/shell/registry.ts` | dòng 16–35 | 16–35 | 89 |
 
 TL thêm mục đọc của khung Soạn thảo khi P-B95 gộp.
 
@@ -28,20 +33,22 @@ TL thêm mục đọc của khung Soạn thảo khi P-B95 gộp.
 
 ## Phạm vi sửa
 
-`app/src/lib/features/command-palette/` (nguồn thật, bảng nối mã lệnh với việc làm), `app/src/app/` (chỗ gắn khung và hai phím ở Soạn thảo), `app/tests/`. Không đổi Rust, không thêm lệnh Tauri.
+`app/src/lib/features/command-palette/` (nguồn thật, bảng nối mã lệnh với việc làm), `app/src/app/` (chỗ gắn khung và hai phím ở Soạn thảo), `app/src/lib/shell/registry.ts` (một trường), `app/src/lib/editor/FindBar.svelte` (Tìm và thay chỉ mở khi khung sửa được), `app/tests/`. Không đổi Rust, không thêm lệnh Tauri.
 
 ## Hợp đồng
 
 - **Chỉ hiện lệnh chạy được.** Một bảng nối `code` của `commands.ts` với hàm; mã chưa có hàm thì không vào danh sách của app thật. Bản mẫu ở `#/p/command-palette` giữ đủ danh mục.
-- **Lệnh có ở phiếu này:** Hoàn tác, Làm lại, Cắt và mọi lệnh định dạng, kiểu đoạn, chèn ký hiệu mà `FormatBar` đang có; Tìm và thay; năm bố cục và Bố cục kế tiếp; Tab mới, Đóng tab, Đổi tên tab; Đặt làm chính, Đổi chỗ; Mở nhanh, Đổi tên, Sao chép toàn chương, Xuất Markdown; mỗi màn ở `register.ts` không cần tham số một lệnh «Mở <tên màn>».
-- **Cùng đích, cùng điều kiện với nút.** Lệnh gọi đúng hàm mà nút hay phím đang gọi, kể cả hộp hỏi và cổng kết phiên. Lệnh ghi mờ khi khung có focus không giữ quyền sửa hoặc kho chỉ đọc.
-- **Mở nhanh** lấy Chương và bản thảo của Truyện chứa bản chính (`lib_chapter_list`, `lib_draft_list` mọi trang); bản chính là bản thảo cấp Thư viện thì lấy bản thảo của Thư viện. Đọc lại mỗi lần mở khung, không giữ bản cũ. Đang đọc thì hiện `loading`, gõ trước vẫn giữ chữ.
-- **«Viết tiếp»** từ `ed_resume_get` cấp không gian; không có điểm thì không có dòng này. Dòng ghi «Viết tiếp · <nhãn Doc>», bỏ số bản và số đoạn vì lệnh chưa trả.
+- **Lệnh có ở phiếu này:** Hoàn tác, Làm lại và mọi lệnh định dạng, kiểu đoạn, chèn mà `FormatBar` đang có, **trừ Cắt** (thanh định dạng không có, để sau); Tìm và thay; năm bố cục và Bố cục kế tiếp; Tab mới, Đóng tab, Đổi tên tab; Đặt làm chính, Đổi chỗ; Mở nhanh, Đổi tên, hai lệnh sao chép (Markdown, chữ thuần), Xuất Markdown; mỗi màn ở `register.ts` không cần tham số một lệnh «Mở <tên màn>».
+- **Sửa `commands.ts` cho khớp nút thật:** thêm `insert.scene_break`; `insert.symbol` tách thành một lệnh cho mỗi ký hiệu của `format-items.ts` (`insert.symbol.<id>`), để gõ «dau sao» là chạy; `document.copy_all` thay bằng `document.copy_markdown`, `document.copy_plain`. Bản mẫu và ca của P-B83 đổi theo.
+- **Màn cần tham số:** `FeatureView` thêm trường tùy chọn `needsParams`; màn có cờ này không có lệnh «Mở …».
+- **Cùng đích, cùng điều kiện với nút.** Lệnh gọi đúng hàm mà nút hay phím đang gọi, kể cả hộp hỏi và cổng kết phiên. Lệnh ghi mờ khi khung có focus không giữ quyền sửa hoặc kho chỉ đọc; lý do ghi đúng từng trường hợp («Khung chỉ xem», «Kho chỉ đọc»). Tìm và thay là lệnh ghi. Khung Chính là bản thảo thì **không hiện** Xuất Markdown.
+- **Mở nhanh** lấy Chương và bản thảo của Truyện chứa bản chính (`lib_chapter_list`; `lib_draft_list` mọi trang, gọi cho phần ngoài Quyển **và** từng Quyển của `lib_story_get`, vì lệnh chỉ trả đúng một chỗ chứa). Chương chưa có Doc thì bỏ; Chương không số, bài không tên ghi nhãn như Thư viện; bản chính là bản thảo cấp Thư viện thì lấy bản thảo của Thư viện. Đọc lại mỗi lần mở khung, không giữ bản cũ. Đang đọc thì hiện `loading`, gõ trước vẫn giữ chữ.
+- **«Viết tiếp»** từ `ed_resume_get` cấp không gian; lấy cả điểm lưu lẫn điểm lùi về khung Chính; không có điểm thì không có dòng này. Điểm có thể là bản thảo hoặc thuộc Truyện khác: thiếu nhãn thì hỏi `lib_doc_place_get`. Dòng ghi «Viết tiếp · <nhãn Doc>», bỏ số bản và số đoạn vì lệnh chưa trả.
 - **Gần đây:** Doc và lệnh đã mở trong lần mở app này, mới nhất trước, tối đa 8.
 - **Mở Doc** theo Hợp đồng của P-B95: Doc đang mở thì tới khung đó, chưa mở thì vào khung Chính.
-- **Tiền tố `@`, `#`** chưa có màn đích: không ghi ở dòng gợi ý; gõ thì hiện câu không có kết quả.
-- **Hai phím** chỉ chạy trong Soạn thảo, chặn In của WebView2, không chạy khi hộp khác đang mở hay đang ghép chữ.
-- Lỗi đọc danh sách: hiện `ErrorState` trong khung kèm Thử lại; lệnh vẫn dùng được.
+- **Tiền tố `@`, `#`** chưa có màn đích: không ghi ở dòng gợi ý (prop tùy chọn, bản mẫu vẫn ghi); gõ thì hiện câu không có kết quả.
+- **Hai phím** chỉ chạy trong Soạn thảo, không mở khung khi hộp khác đang mở hay đang ghép chữ. Ctrl+P trong Soạn thảo **luôn** bị chặn hành vi mặc định, kể cả lúc không mở khung, để WebView2 không bật hộp In.
+- Lỗi đọc danh sách: hiện `ErrorState` trong khung kèm Thử lại; lệnh vẫn dùng được. Một nguồn lỗi thì các nguồn đã đọc được vẫn hiện.
 
 ## Miền hỗ trợ
 

@@ -105,5 +105,9 @@ Giao diện (P-B80 và phiếu nối); Gom Chương; đổi cách xếp danh sá
   - `tests/volume_drafts_lifecycle.rs`: thêm 19 ca (ca 1–16, ca kề bên `lib_draft_move` và `purged_stub`). `tests/empty_items/volume_drafts.rs`: cập nhật kỳ vọng ca P-A30.
 - **Ca đỏ trước khi sửa:** `cargo test -p lilikan-core --lib foundation::n2_library::tests::volume_drafts_lifecycle` → 1 đạt (ca 15 hồi quy), 18 đỏ (ca 1–14, ca 16 và 2 ca kề bên đều đỏ do `Volume has direct Doc placements` hoặc `moved_again: None`; sau khi sửa cột SQL bộ thử `contexts`/`chapter_docs`/`structure_ops`/`archive_ops`, chạy lại 4 ca xác nhận cùng lý do đỏ thật).
 - **Câu hỏi còn mở:** Không có (đã chép đủ Quyết định TL 25/12).
-- **Lưu ý tích hợp:** P-A65 cũng chạm `volume_undo.rs`, `volume_lifecycle.rs`; chưa có commit P-A65 trên `main`, bên gộp sau lấy `main`.
-- **Tiêu hao:** Không đo được hạn mức/% trong môi trường Antigravity · phiên 2 (tiếp nối PR #825 sau khi TL xác nhận kế hoạch).
+- **Lưu ý tích hợp:** Đã gộp `origin/main` (`feb8eb3`, gồm P-A65) không xung đột; sửa fixture `fake_op` thêm `item_no = 0` (`object_kind = 'volume'`).
+- **Sửa vòng 1 (PR #825):**
+  - Chặn A: gộp `origin/main` (`feb8eb3`); thêm `item_no = 0` loại `volume` cho `fake_op` trong `adjacent_draft_move_invalidates_from_context_and_purged_stub_is_skipped` (trước sửa: đỏ `left: None, right: Some(true)` tại `volume_drafts_lifecycle.rs:1366`).
+  - Nên sửa 1: khẳng định `moved_again == Some(true)` trên dòng `doc` của lượt xóa Quyển ngay sau `lib_draft_to_chapter` trong ca 6 (đã kiểm chứng đỏ khi bỏ tạm lời gọi `invalidate_volume_undo_placement` ở `drafts.rs:230`).
+  - Gợi ý 1: cập nhật chú thích `VolumeDeleteMode`, `LibVolumeDeleteReq`, `lib_volume_delete` trong `volume.rs` cho bao gồm cả bản thảo.
+- **Tiêu hao:** Không đo được hạn mức/% trong môi trường Antigravity · phiên 3 (sửa theo duyệt vòng 1 PR #825).

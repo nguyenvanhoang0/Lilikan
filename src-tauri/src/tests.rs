@@ -28,6 +28,7 @@ mod recovery;
 mod b88;
 mod journal;
 mod journey;
+mod publishing;
 mod translation;
 
 // Dấu thao tác editor cho nhật ký (P-B14).

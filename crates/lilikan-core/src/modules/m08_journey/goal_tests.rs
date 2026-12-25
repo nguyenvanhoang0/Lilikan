@@ -10,25 +10,32 @@ use super::{
 };
 use crate::common::id::{StoryId, VolumeId};
 
-const VOLUME: VolumeId = VolumeId(Uuid::from_u128(0x12));
-const OTHER_STORY: StoryId = StoryId(Uuid::from_u128(0x100));
-const STORY_SCOPE: GoalScope = GoalScope::Story(STORY);
+pub(super) const VOLUME: VolumeId = VolumeId(Uuid::from_u128(0x12));
+pub(super) const OTHER_STORY: StoryId = StoryId(Uuid::from_u128(0x100));
+pub(super) const STORY_SCOPE: GoalScope = GoalScope::Story(STORY);
 const MONTH_START: &str = "2026-12-01";
 
-fn create(journey: &Journey<'_>, measure: GoalMeasure, period: GoalPeriod, target: f64) -> Uuid {
+pub(super) fn create(
+    journey: &Journey<'_>,
+    measure: GoalMeasure,
+    period: GoalPeriod,
+    target: f64,
+) -> Uuid {
     journey
         .create_goal(CreateGoal {
+            goal_id: Uuid::new_v4(),
             measure,
             scope: STORY_SCOPE,
             period,
             start_day: MONTH_START,
             target,
             created_utc_ms: START,
+            pin: false,
         })
         .unwrap()
 }
 
-fn seed_goal(vault: &Vault, measure: &str, period: &str, scope: GoalScope) -> Uuid {
+pub(super) fn seed_goal(vault: &Vault, measure: &str, period: &str, scope: GoalScope) -> Uuid {
     let id = Uuid::new_v4();
     let (kind, scope_id) = match scope {
         GoalScope::All => ("all", None),
@@ -54,11 +61,11 @@ fn seed_goal(vault: &Vault, measure: &str, period: &str, scope: GoalScope) -> Uu
     id
 }
 
-fn progress(journey: &Journey<'_>, goal: Uuid, day: &str) -> GoalProgress {
+pub(super) fn progress(journey: &Journey<'_>, goal: Uuid, day: &str) -> GoalProgress {
     journey.read_goal_progress(goal, day, 420).unwrap()
 }
 
-fn daily(journey: &Journey<'_>, goal: Uuid, day: &str) -> GoalDayProgress {
+pub(super) fn daily(journey: &Journey<'_>, goal: Uuid, day: &str) -> GoalDayProgress {
     let mut report = progress(journey, goal, day);
     assert_eq!(report.days.len(), 1, "expected a goal segment on {day}");
     report.days.remove(0)
@@ -96,7 +103,7 @@ fn seed_confirmation(vault: &Vault, lang: &str, confirmed: i64, revoked: Option<
         .unwrap();
 }
 
-fn seed_other_story(vault: &Vault) {
+pub(super) fn seed_other_story(vault: &Vault) {
     vault
         .write(DbFile::Workspace, |tx| {
             let id = OTHER_STORY.to_bytes();
@@ -498,12 +505,14 @@ fn rejects_unsupported_goal_scope_and_period() {
     let (_dir, vault) = open_vault();
     let journey = Journey::new(&vault, LIBRARY);
     let request = CreateGoal {
+        goal_id: Uuid::new_v4(),
         measure: GoalMeasure::Words,
         scope: GoalScope::Volume(VOLUME),
         period: GoalPeriod::Day,
         start_day: DAY,
         target: 500.0,
         created_utc_ms: START,
+        pin: false,
     };
     let volume = journey.create_goal(request);
     let custom = journey.create_goal(CreateGoal {
@@ -723,12 +732,14 @@ fn changes_a_monthly_target_after_leap_day() {
     let journey = Journey::new(&vault, LIBRARY);
     let goal = journey
         .create_goal(CreateGoal {
+            goal_id: Uuid::new_v4(),
             measure: GoalMeasure::Words,
             scope: STORY_SCOPE,
             period: GoalPeriod::Month,
             start_day: "2028-02-01",
             target: 500.0,
             created_utc_ms: START,
+            pin: false,
         })
         .unwrap();
     journey

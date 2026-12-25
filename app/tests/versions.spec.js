@@ -495,10 +495,9 @@ test("the column fits at 240px without cutting a button", async ({ page }) => {
   await button(panel, "Tạo phiên bản…").click();
   await page.getByRole("textbox", { name: "Tên phiên bản" }).press("Enter");
   const grip = page.getByRole("separator");
-  await grip.focus();
-  for (let step = 0; step < 6; step += 1)
-    await page.keyboard.press("ArrowRight");
-  expect((await box(panel)).width).toBe(240);
+  // Hộp trả focus trong sự kiện `close`, có thể tới sau `grip.focus()`: mỗi phím nhắm lại vào tay kéo. Bốn phím là đủ.
+  for (let step = 0; step < 6; step += 1) await grip.press("ArrowRight");
+  await expect.poll(async () => (await box(panel)).width).toBe(240);
   const problems = await panel.evaluate((element) => {
     const edge = element.getBoundingClientRect();
     return [...element.querySelectorAll("[data-tool-body] button")]

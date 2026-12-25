@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-24 21:38 (UTC+07:00)
 - **Ảnh hưởng đến** `m06_prop`; lệnh gộp hồ sơ khi nối (truyền thêm một điểm nối).
-- **Bản sửa của** Không có. Hàng 8C-5 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Khung điểm nối đã có từ [P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md), phiếu này thêm phần của M6.
+- **Bản sửa của** Không có. Hàng 8C-5 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Khung điểm nối đã có từ [P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md), phiếu này thêm phần của M6. Sửa 25/12 (TL) theo mô phỏng #798, chủ dự án đồng ý 08:26: đáp án hoàn tác theo cả mọi phiên bản, chuyển cả phần ghim, hàng của đích giữ lại vì trùng cũng phải còn nguyên, chỗ đặt bộ thử.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #798 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M41](P-M41-menh-de-luot.md) đã gộp #605, [P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md) đã gộp #731); **Mở khóa** 8C-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M65`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**8 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M65`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,6 +19,8 @@
 | 4 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 282–397 | 282–397 | 310 |
 | 5 | `docs/phat-trien/sqlite/workspace/m06_prop/0002_luot_va_nguoi.sql` | dòng 84–100 | 84–100 | 117 |
 | 6 | `docs/phieu/P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md` | dòng 34–42 | 34–42 | 538 |
+| 7 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 285–365 | 285–365 | 249 |
+| 8 | `docs/phat-trien/sqlite/workspace/m06_prop/0001_khoi_tao.sql` | dòng 86–109 | 86–109 | 145 |
 
 
 ## Mục tiêu
@@ -31,9 +33,11 @@ Hiện nay M6 không được gọi, nên cả ba chỗ còn trỏ hồ sơ đã
 
 1. **Chuyển hết, không lọc.** Mọi nhánh, mọi mệnh đề kể cả đang Lưu trữ hay đã đóng, mọi lượt kể cả đang tắt. Không phụ thuộc công tắc `wiki.prop`, `tl.lin`.
 2. **Không đổi chữ.** `answer_text` và câu hỏi giữ nguyên; mọi phiên bản của đáp án cùng đổi hồ sơ nguồn.
-3. **Trùng chỗ thì hàng của đích ở lại.** Hai hồ sơ cùng vai trong một mệnh đề, hoặc cùng vai trong một lượt: xóa hàng của hồ sơ bị gộp và chép đủ hàng đó vào nhật ký. Nếu hai hàng của một lượt có phản ứng khác nhau thì ID mệnh đề vào `needs_review`. Một người vừa là `from` vừa là `to` của cùng lượt là hợp lệ, giữ cả hai.
+3. **Trùng chỗ thì hàng của đích ở lại.** Hai hồ sơ cùng vai trong một mệnh đề, hoặc cùng vai trong một lượt: xóa hàng của hồ sơ bị gộp và chép đủ hàng đó vào nhật ký. Nếu hai hàng của một lượt có phản ứng khác nhau (một bên trống cũng là khác) thì ID mệnh đề vào `needs_review`. Một người vừa là `from` vừa là `to` của cùng lượt là hợp lệ, giữ cả hai.
 4. **Hai đáp án cùng một hồ sơ.** Mệnh đề có đáp án của cả hai hồ sơ thì giữ cả hai đáp án, ID mệnh đề vào `needs_review`. Không tự ghép, không đổi `is_final`.
 5. **Hoàn tác đúng hàng.** Chỉ so và trả các hàng có trong nhật ký; hàng tác giả thêm sau khi gộp ở lại đích. Một hàng trong nhật ký đã bị xóa, đổi phản ứng, đổi vai hay đổi hồ sơ: `conflict.state`, không đổi gì. Hàng đã xóa vì trùng được chèn lại y như cũ.
+   - **Đáp án** ghi nhật ký theo `answer_id`: hoàn tác trả **mọi** phiên bản đang có, kể cả phiên bản tác giả sửa chữ sau khi gộp. Đổi chữ hay `is_final` không cản hoàn tác.
+   - Hàng của **đích** được giữ lại vì trùng cũng vào nhật ký; hàng đó đã đổi hoặc bị xóa thì `conflict.state`, để không chèn lại phản ứng vào loại lượt nay cấm phản ứng.
 6. **`needs_review` không lặp ID** và xếp theo ID.
 
 ## Bảng ca
@@ -52,15 +56,18 @@ Hiện nay M6 không được gọi, nên cả ba chỗ còn trỏ hồ sơ đã
 | 10 | Sau gộp, thêm Lão Lục vào một mệnh đề khác rồi hoàn tác | hàng mới ở lại Lão Lục |
 | 11 | Hồ sơ bị gộp không có trong mệnh đề nào | không ghi khóa `parts.m06_prop`, hoàn tác vẫn chạy |
 | 12 | Gộp C vào B rồi B vào A; hoàn tác B, rồi C | mỗi bước đúng trạng thái trước nó |
+| 13 | Gộp, sửa chữ đáp án (sinh phiên bản 2), hoàn tác | cả hai phiên bản về Ông lái đò, chữ mới còn |
+| 14 | Lượt «Nói» có một Tin một Nghi, gộp, đổi lượt thành «Giả vờ», hoàn tác | `conflict.state`, không đổi gì |
+| 15 | Cả hai hồ sơ đều được ghim ở một mệnh đề; chỉ hồ sơ nguồn được ghim | giữ ghim của đích; ghim chuyển sang đích. Không vào `needs_review`; hoàn tác trả đủ |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m06_prop/` (tệp mới `merge.rs`, khai báo ở `mod.rs`) và bộ thử của nó. Không migration, không lệnh Tauri, không đổi trait.
+`crates/lilikan-core/src/modules/m06_prop/` (tệp mới `merge.rs`, khai báo ở `mod.rs`) và bộ thử của nó; `crates/lilikan-core/tests/profile_merge_propositions.rs` (mới): bộ thử gọi M2 thật đặt ở đây, vì trong `m06_prop` không được dùng M2 (RG-01). Không migration, không lệnh Tauri, không đổi trait.
 
 ## Hợp đồng
 
 - `pub struct PropositionMerge;` hiện thực `ProfileMergeHook`, `part()` trả `m06_prop`. Không cần cổng Wiki: M2 đã kiểm hai hồ sơ.
-- Bảng chuyển: `prop_participants`, `prop_turn_people`, `prop_answers.answer_profile_id`. Bảng khác của M6 không giữ ID hồ sơ.
+- Bảng chuyển: `prop_participants`, `prop_turn_people`, `prop_answers.answer_profile_id`, `prop_pins.profile_id`.
 - Bên gọi xếp điểm nối này sau M3 và M7. Phiếu nối lệnh gộp truyền cả ba.
 - Bộ thử gọi qua `merge_profiles_with_hooks`, `undo_merge_with_hooks` của M2 thật, như bộ thử của P-M57.
 
@@ -77,7 +84,7 @@ Hiện nay M6 không được gọi, nên cả ba chỗ còn trỏ hồ sơ đã
 
 ## Nghiệm thu
 
-- [ ] Mười hai ca của Bảng ca đạt; ca 1–7, 9, 12 đỏ trước khi sửa.
+- [ ] Mười lăm ca của Bảng ca đạt; ca 1–9, 12–15 đỏ trước khi sửa.
 - [ ] Bộ thử gộp hồ sơ của M2, M3, M7 vẫn đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

@@ -719,6 +719,18 @@ fn case_06_delete_convert_draft_to_chapter_then_undo() {
         11,
     )
     .unwrap();
+    let moved_again: Option<bool> = vault
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT json_extract(after, '$.moved_again')
+                 FROM structure_op_items
+                 WHERE op_id = ?1 AND object_id = ?2 AND object_kind = 'doc'",
+                params![del.op_id.to_bytes(), doc_id.to_bytes()],
+                |row| row.get(0),
+            )?)
+        })
+        .unwrap();
+    assert_eq!(moved_again, Some(true));
 
     undo_volume_delete(vault, OpId::new(), del.op_id, 12, &[]).unwrap();
     let all = chapters(vault, story_id, None);
@@ -1328,6 +1340,23 @@ fn adjacent_draft_move_invalidates_from_context_and_purged_stub_is_skipped() {
                 "INSERT INTO structure_ops (op_id, operation_id, context_id, op_kind, recorded_utc_ms)
                  VALUES (?1, ?1, ?2, 'group_move', 5)",
                 params![fake_op.to_bytes(), lib_ctx.to_bytes()],
+            )?;
+            tx.execute(
+                "INSERT INTO structure_op_items (op_id, item_no, object_id, object_kind, before, after)
+                 VALUES (?1, 0, ?1, 'volume', ?2, ?3)",
+                params![
+                    fake_op.to_bytes(),
+                    json!({
+                        "story_id": story_id,
+                        "lifecycle": "active",
+                        "title": "Dummy",
+                        "sort_key": "a",
+                        "cover_asset_id": null,
+                        "created_utc_ms": 5,
+                    })
+                    .to_string(),
+                    json!({ "lifecycle": "purged_stub", "archive_requested": false }).to_string(),
+                ],
             )?;
             tx.execute(
                 "INSERT INTO structure_op_items (op_id, item_no, object_id, object_kind, before, after)

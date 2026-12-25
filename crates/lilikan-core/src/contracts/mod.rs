@@ -14,6 +14,8 @@ pub mod fixture;
 pub mod profile_merge;
 /// Hợp đồng đọc Quan hệ.
 pub mod rel;
+/// Điểm nối nhận báo khi cảnh đổi chỗ trong mạch kể.
+pub mod scene_change;
 /// Hợp đồng đọc Timeline.
 pub mod timeline;
 /// Hợp đồng đọc Wiki.

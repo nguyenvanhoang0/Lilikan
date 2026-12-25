@@ -407,6 +407,8 @@ fn fractional_keys_leave_room_on_both_sides() {
     }
 }
 
+mod chapter_moves;
+mod chapter_stages;
 mod creation;
 mod doc_id;
 mod empty_items;

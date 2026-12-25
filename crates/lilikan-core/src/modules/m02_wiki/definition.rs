@@ -4,6 +4,8 @@ use rusqlite::{
     Connection, OptionalExtension, Row, Transaction, params,
     types::{FromSql, FromSqlError, FromSqlResult, ValueRef},
 };
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 use uuid::Uuid;
 
 use super::{PROFILE_KIND, invalid, require_scope, require_wiki_enabled};
@@ -13,7 +15,9 @@ use crate::{
 };
 
 /// Kiểu giá trị trường theo `[m02.attribute]` trong danh mục.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export, rename = "WikiValueKind")]
 pub enum ValueKind {
     Text,
     Number,
