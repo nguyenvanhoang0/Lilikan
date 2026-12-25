@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `n2_library`; màn dời, gom Chương và nhãn của [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md); mô-đun nhận `NarrativeChange` ([P-M69](P-M69-doi-moc-anh-huong-du-kien.md), [P-M70](P-M70-luot-menh-de-mat-canh.md)).
 - **Bản sửa của** Không có. Hai việc lõi còn thiếu ở Bàn giao của [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md), câu 2 TL đã chốt 24/12 14:18. Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #789, chủ dự án đồng ý 08:26: tách dấu của lượt dời khỏi lượt xóa Quyển, kiểm cả cảnh dự kiến và ý tưởng khi bỏ Quyển mới, thứ tự ghi khi trùng mili-giây, chốt kiểu trả về.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N2) · **Mô phỏng** #789 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N2) · **Mô phỏng** #789 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp #684, [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md) đã gộp #717); **Mở khóa** phiếu nối màn dời, gom Chương (dự kiến)
 
 ## Mục lục đọc
