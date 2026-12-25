@@ -134,6 +134,11 @@ pub(super) fn targets(v: &Value) -> &'static [(&'static str, &'static str)] {
             ("mentions[].scene_subject_id", "tl_scene"),
         ],
         Some("tl_scene_type") => &[],
+        Some("tl_arc") if owned_arc(v) => &[
+            ("owner_scope_id", "scope"),
+            ("scope_id", "scope"),
+            ("context_id", "context"),
+        ],
         Some("tl_arc_member") => &[
             ("context_id", "context"),
             ("arc_id", "tl_arc"),
@@ -300,6 +305,14 @@ pub(super) fn validate(v: &Value) -> Result<()> {
         id(v, "context_id")?;
     }
     check(v, s)?;
+    if owned_arc(v) {
+        if id(v, "owner_scope_id")? != id(v, "scope_id")? {
+            return Err(bad("owner_scope_id"));
+        }
+        if !v["created_utc_ms"].is_null() {
+            number(v, "created_utc_ms")?;
+        }
+    }
     if s.kind == "tl_scene" {
         if id(v, "owner_scope_id")? != id(v, "scope_id")? {
             return Err(bad("owner_scope_id"));
@@ -328,6 +341,11 @@ pub(super) fn validate(v: &Value) -> Result<()> {
         }
     }
     Ok(())
+}
+
+/// Bản ghi Arc có chủ, tức gói do bản từ P-M49 ghi. Gói cũ thiếu trường này.
+pub(super) fn owned_arc(v: &Value) -> bool {
+    v["kind"] == ARC_KIND && !v["owner_scope_id"].is_null()
 }
 
 pub(super) fn chapter(v: &Value) -> Result<Option<Uuid>> {

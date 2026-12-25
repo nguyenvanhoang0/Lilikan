@@ -6,11 +6,13 @@ mod configuration;
 mod diagnostics;
 mod editor;
 mod idea;
+mod image;
 mod import_export;
 mod jobs;
 mod journal;
 mod journey;
 mod library;
+mod publishing;
 mod search;
 mod state;
 #[cfg(test)]
@@ -84,6 +86,9 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         import_export::vault_export,
         import_export::vault_import_preview,
         import_export::vault_import,
+        image::lib_image_import,
+        image::lib_image_list,
+        image::lib_image_read,
         library::lib_shelf_list,
         library::lib_story_create,
         idea::idea_create,
@@ -132,6 +137,16 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         journey::jour_pin_add,
         journey::jour_pin_remove,
         journey::jour_pin_sort,
+        publishing::pub_target_create,
+        publishing::pub_target_rename,
+        publishing::pub_target_default_get,
+        publishing::pub_target_default_set,
+        publishing::pub_readiness_confirm,
+        publishing::pub_readiness_revoke,
+        publishing::pub_record_add,
+        publishing::pub_record_bind,
+        publishing::pub_record_list,
+        publishing::pub_progress_get,
         translation::tr_source_set,
         translation::tr_source_list,
         library::lib_story_get,
@@ -148,6 +163,8 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         library::lib_chapter_update,
         library::lib_doc_place_get,
         library::lib_draft_list,
+        library::lib_draft_move,
+        library::lib_draft_to_chapter,
         editor::ed_doc_create,
         editor::ed_doc_open,
         editor::ed_doc_save,
@@ -192,10 +209,13 @@ fn setup_desktop<R: tauri::Runtime>(
     directory: PathBuf,
     pick_folder: FolderPicker,
     pick_zip: FolderPicker,
+    pick_image: FolderPicker,
     started: Instant,
 ) -> Result<(), AppError> {
     // Đọc kết cục lần trước trước khi luồng ghi tạo dòng cho lần chạy mới.
-    let state = AppState::new(directory, pick_folder, None).with_zip_picker(pick_zip);
+    let state = AppState::new(directory, pick_folder, None)
+        .with_zip_picker(pick_zip)
+        .with_image_picker(pick_image);
     if let Ok(mut recorder) = state.lock_recorder() {
         // Còn lại: B05-Q3, chưa có khóa bật tắt chẩn đoán; không mở được bộ ghi vẫn viết được.
         *recorder = diagnostics_queue_capacity().ok().and_then(|capacity| {
@@ -240,7 +260,19 @@ fn main() -> Result<(), AppError> {
                     .blocking_pick_file()
                     .and_then(|file| file.into_path().ok())
             });
-            setup_desktop(app, directory, pick_folder, pick_zip, started)?;
+            let handle = app.handle().clone();
+            let pick_image = Box::new(move || {
+                handle
+                    .dialog()
+                    .file()
+                    .add_filter(
+                        "PNG, JPG, WebP, GIF",
+                        &["png", "jpg", "jpeg", "webp", "gif"],
+                    )
+                    .blocking_pick_file()
+                    .and_then(|file| file.into_path().ok())
+            });
+            setup_desktop(app, directory, pick_folder, pick_zip, pick_image, started)?;
             Ok(())
         })
         .build(tauri::generate_context!())

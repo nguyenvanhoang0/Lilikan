@@ -1,0 +1,253 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  archiveArc,
+  archiveScene,
+  readBoard,
+  saveArc,
+  updateScene,
+} from "./book.ts";
+import {
+  arcMembers,
+  arcsInScope,
+  boardGroups,
+  chapterRange,
+  memberChange,
+  numberSpan,
+  sortedArcs,
+} from "./timeline.ts";
+
+const chapter = (no, volume_id, chapter_no = no) => ({
+  context_id: "story",
+  chapter_id: `c${no}`,
+  volume_id,
+  title: `Tên ${no}`,
+  chapter_no,
+});
+const scene = (scene_id, volume_id, type_code = "rest") => ({
+  scene_id,
+  timeline_id: "tl",
+  volume_id,
+  title: scene_id,
+  summary: null,
+  type_code,
+});
+const range = (from, to) =>
+  Array.from({ length: to - from + 1 }, (_, index) => from + index);
+
+function book(members = {}, extra = {}) {
+  return {
+    timelines: [
+      { context_id: "story", timeline_id: "tl", kind: "story", name: "T" },
+    ],
+    volumes: [
+      { context_id: "story", volume_id: "v1", title: "Quyển 1" },
+      { context_id: "story", volume_id: "v2", title: "Quyển 2" },
+    ],
+    chapters: range(1, 14).map((no) => chapter(no, no <= 6 ? "v1" : "v2")),
+    scenes: [scene("s2", "v2"), scene("s1", "v1"), scene("free", null)],
+    arcs: Object.keys(members).map((arc_id) => ({
+      arc_id,
+      context_id: "story",
+      title: arc_id,
+      color: "red",
+    })),
+    members: Object.entries(members).flatMap(([arc_id, targets]) =>
+      targets.map((target_id) => ({ arc_id, target_id })),
+    ),
+    ...extra,
+  };
+}
+const board = (state) => readBoard(state, "tl");
+const ids = (arcs) => arcs.map(({ arc_id }) => arc_id);
+const memberIds = (state, arc, volume) => {
+  const { chapters, scenes } = arcMembers(board(state), arc, volume);
+  return [
+    ...chapters.map(({ chapter_id }) => chapter_id),
+    ...scenes.map(({ scene_id }) => scene_id),
+  ];
+};
+const layout = (view) =>
+  boardGroups(view).map(({ kind, volume_id, chapters, scenes }) =>
+    [
+      volume_id ?? kind,
+      ...chapters.map(({ chapter_id }) => chapter_id),
+      ...scenes.map(({ scene_id }) => scene_id),
+    ].join(" "),
+  );
+
+test("interleaved volumes keep the narrative order and show planned scenes once", () => {
+  const state = book(
+    {},
+    {
+      volumes: [
+        ...book().volumes,
+        { context_id: "story", volume_id: "v3", title: "Quyển 3" },
+      ],
+      chapters: [
+        chapter(1, "v1"),
+        chapter(2, "v2"),
+        chapter(3, null, null),
+        chapter(4, "v1"),
+        chapter(5, "v2"),
+        chapter(6, "v2"),
+      ],
+      scenes: [...book().scenes, scene("s3", "v3")],
+    },
+  );
+  assert.deepEqual(layout(board(state)), [
+    "v1 c1",
+    "v2 c2",
+    "outside c3",
+    "v1 c4 s1",
+    "v2 c5 c6 s2",
+    "v3 s3",
+    "unallocated free",
+  ]);
+});
+
+const SIX = {
+  empty: [],
+  free: ["free"],
+  scene: ["s2"],
+  thirteen: ["c13"],
+  three: ["c3", "c4"],
+  twelve: ["c14", "c12"],
+};
+
+test("arcs follow their first member, scenes where they are shown, empty ones last", () => {
+  const view = board(book(SIX));
+  assert.deepEqual(ids(sortedArcs(view)), [
+    "three",
+    "twelve",
+    "thirteen",
+    "scene",
+    "free",
+    "empty",
+  ]);
+  assert.deepEqual(ids(arcsInScope(view, "v2")), [
+    "twelve",
+    "thirteen",
+    "scene",
+  ]);
+});
+
+test("arcs with the same first member follow Vietnamese letter order", () => {
+  const view = board(
+    book({ Đò: ["c1"], Dốc: ["c1"], Ếch: ["c1"], Em: ["c1"] }),
+  );
+  assert.deepEqual(ids(sortedArcs(view)), ["Dốc", "Đò", "Em", "Ếch"]);
+});
+
+test("an arc whose members are all archived is sorted with the empty ones", () => {
+  const state = archiveScene(book({ a: ["s1"], b: ["free"] }), "s1");
+  assert.deepEqual(ids(sortedArcs(board(state))), ["b", "a"]);
+});
+
+test("a volume scope shows only the part of a crossing arc in that volume", () => {
+  const state = book({ cross: ["c5", "c6", "c7", "s2"] });
+  assert.deepEqual(memberIds(state, "cross"), ["c5", "c6", "c7", "s2"]);
+  assert.deepEqual(memberIds(state, "cross", "v1"), ["c5", "c6"]);
+  assert.deepEqual(memberIds(state, "cross", "v2"), ["c7", "s2"]);
+});
+
+test("ranges compare narrative places, not chapter numbers", () => {
+  const state = book(
+    {},
+    {
+      chapters: [
+        chapter(1, "v1", 9),
+        chapter(2, "v1", null),
+        chapter(3, "v1", 4),
+      ],
+    },
+  );
+  const between = (from, to) =>
+    chapterRange(board(state), from, to)?.map(({ chapter_id }) => chapter_id) ??
+    null;
+  assert.deepEqual(between("c1", "c3"), ["c1", "c2", "c3"]);
+  assert.equal(between("c3", "c2"), null);
+  assert.deepEqual(between("", ""), []);
+  assert.deepEqual(between("c2", ""), ["c2"]);
+  assert.deepEqual(between("", "c3"), ["c3"]);
+});
+
+function save(state, arc_id, title, removed = [], from = "", to = "") {
+  const view = board(state);
+  return saveArc(state, "story", arc_id, {
+    arc_id,
+    title,
+    color: "red",
+    ...memberChange(
+      arcMembers(view, arc_id),
+      new Set(removed),
+      chapterRange(view, from, to),
+    ),
+  });
+}
+
+test("renaming keeps members, including an archived scene the list does not show", () => {
+  const before = book({ gap: ["c12", "c14"], scenes: ["s1", "s2", "free"] });
+  assert.deepEqual(memberIds(save(before, "gap", "Mới"), "gap"), [
+    "c12",
+    "c14",
+  ]);
+  const renamed = save(archiveScene(before, "s2"), "scenes", "Mới");
+  assert.equal(renamed.members.length, before.members.length);
+  assert.equal(board(renamed).arcs[1].title, "Mới");
+  assert.equal(board(renamed).arcs[1].color, "red");
+});
+
+test("removing one member leaves the others; a range that covers it keeps it", () => {
+  const state = book({ a: ["c12", "c14", "s2"] });
+  assert.deepEqual(memberIds(save(state, "a", "a", ["c12"]), "a"), [
+    "c14",
+    "s2",
+  ]);
+  assert.deepEqual(memberIds(save(state, "a", "a", ["s2"]), "a"), [
+    "c12",
+    "c14",
+  ]);
+  const both = save(state, "a", "a", ["c12", "s2"], "c12", "c13");
+  assert.deepEqual(memberIds(both, "a"), ["c12", "c13", "c14"]);
+  assert.equal(both.members.length, 3);
+});
+
+test("a chapter inserted inside the span does not join the arc", () => {
+  const state = save(book({ a: [] }), "a", "a", [], "c12", "c14");
+  const inserted = {
+    ...state,
+    chapters: state.chapters.toSpliced(12, 0, chapter(99, "v2", null)),
+  };
+  assert.deepEqual(memberIds(inserted, "a"), ["c12", "c13", "c14"]);
+});
+
+test("archiving an arc keeps chapters, scenes and its members", () => {
+  const before = book({ a: ["c1", "s1"] });
+  const after = archiveArc(before, "a");
+  assert.deepEqual(board(after).arcs, []);
+  assert.deepEqual(layout(board(after)), layout(board(before)));
+  assert.deepEqual(after.members, before.members);
+});
+
+test("a scene update writes all three fields", () => {
+  const fields = { title: "Mới", summary: "Tóm", type_code: "rest" };
+  const [updated] = board(updateScene(book(), "s2", fields)).volumes[1]
+    .planned_scenes;
+  assert.deepEqual(updated, { scene_id: "s2", arc_ids: [], ...fields });
+});
+
+test("a number span needs neighbours that all have numbers", () => {
+  const view = board(book());
+  const span = (...numbers) =>
+    numberSpan(
+      view,
+      numbers.map((no) => view.chapters[no - 1]),
+    );
+  assert.deepEqual(span(12, 13, 14), { first: 12, last: 14 });
+  assert.deepEqual(span(3), { first: 3, last: 3 });
+  assert.equal(span(12, 14), null);
+  assert.equal(span(), null);
+  const unnumbered = board(book({}, { chapters: [chapter(1, "v1", null)] }));
+  assert.equal(numberSpan(unnumbered, unnumbered.chapters), null);
+});

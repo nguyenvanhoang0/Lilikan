@@ -5,6 +5,17 @@
 // Khi chạy dev, `?sample=empty` dựng kho rỗng và `?sample=error&code=<mã loi.toml>` làm mọi lệnh đọc Thư viện
 // trả lỗi (mã ngoài danh mục giữ lỗi mẫu `db.busy`), để kiểm và chụp các trạng thái rỗng, lỗi (P-B03).
 // `?vault=read-only` mở kho chỉ đọc: `vault_status.read_only` đúng và Doc mở không quyền sửa (P-B57).
+import type { CoverChange } from "../types/gen/CoverChange";
+import type { LibImageImportRes } from "../types/gen/LibImageImportRes";
+import type { LibraryImage } from "../types/gen/LibraryImage";
+import {
+  drawImage,
+  imageSampleOptions,
+  importedImage,
+  listImages,
+  seedImages,
+  type ImageSampleOptions,
+} from "./sample-images";
 import type { BackupSample } from "./backup-commands";
 import {
   backupSampleOptions,
@@ -23,6 +34,8 @@ import type { EdDocCreateRes } from "../types/gen/EdDocCreateRes";
 import type { FieldError } from "../types/gen/FieldError";
 import type { LibChapterCreateRes } from "../types/gen/LibChapterCreateRes";
 import type { LibDocPlaceGetRes } from "../types/gen/LibDocPlaceGetRes";
+import type { LibDraftMoveRes } from "../types/gen/LibDraftMoveRes";
+import type { LibDraftToChapterRes } from "../types/gen/LibDraftToChapterRes";
 import type { LibStoryCreateRes } from "../types/gen/LibStoryCreateRes";
 import type { ResumePoint } from "../types/gen/ResumePoint";
 import type { JsonValue } from "../types/gen/serde_json/JsonValue";
@@ -31,6 +44,7 @@ import type { StoryId } from "../types/gen/StoryId";
 import type { Volume } from "../types/gen/Volume";
 import type { VolumeId } from "../types/gen/VolumeId";
 import { firstLine } from "../features/library/draft-text";
+import { DEFAULT_SHELF_PAGE_SIZE } from "../features/library/library-adapter";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import type { VaultLastTarget } from "../types/gen/VaultLastTarget";
 import type { WritingCommands } from "./commands";
@@ -74,6 +88,8 @@ interface SampleDoc {
 interface SampleState {
   stories: SampleStory[];
   chapters: SampleChapter[];
+  // Trống ở bản mẫu đã lưu trước P-B58.
+  images?: LibraryImage[];
   docs: Record<string, SampleDoc>;
   // Điểm Viết tiếp theo Doc (khóa `context_id/doc_id`) và điểm của không gian `main`.
   doc_points: Record<string, ResumePoint>;
@@ -87,6 +103,7 @@ interface SampleState {
 export interface SampleOptions {
   readonly empty: boolean;
   readonly backup?: BackupSampleOptions;
+  readonly images?: ImageSampleOptions;
   readonly failLibraryWith: ErrorCode | null;
   readonly exportConflict?: boolean;
   readonly readOnly?: boolean;
@@ -256,6 +273,7 @@ export function sampleOptionsFor(search: string): SampleOptions {
   return {
     empty: params.get("sample") === "empty",
     backup: backupSampleOptions(params),
+    images: imageSampleOptions(params),
     exportConflict: params.get("export-conflict") === "1",
     readOnly: params.get("vault") === "read-only",
     failLibraryWith:
@@ -282,6 +300,8 @@ interface SampleFault {
   readonly fields?: FieldError[];
   readonly detail?: string;
   readonly receipt?: JsonValue | null;
+  // Trường của kết quả bị đổi, để giả dữ liệu do nơi khác vừa sửa.
+  readonly patch?: Record<string, unknown>;
 }
 
 interface SampleCallKey {
@@ -344,6 +364,8 @@ async function viaHook(
   try {
     if (fault?.code === undefined) {
       const result = await run(req);
+      if (fault?.patch !== undefined)
+        return { ...(result as object), ...fault.patch };
       if (
         fault?.receipt !== undefined &&
         result !== null &&
@@ -391,7 +413,7 @@ function sampleText(content: JsonValue): string {
     .join("\n\n");
 }
 
-function sampleExportFileName(title: string): string {
+function sampleExportFileName(title: string, position: number): string {
   const cleaned = Array.from(title)
     .filter((ch) => {
       const code = ch.charCodeAt(0);
@@ -401,8 +423,10 @@ function sampleExportFileName(title: string): string {
     .trimStart()
     .replace(/[.\s]+$/u, "");
   const stem = (cleaned || "Chương").slice(0, 60).replace(/[.\s]+$/u, "");
-  return `001-${stem || "Chương"}.md`;
+  return `${String(position).padStart(3, "0")}-${stem || "Chương"}.md`;
 }
+
+const SAMPLE_EXPORT_BATCH = 10;
 
 interface SampleExportJob {
   phase: "queued" | "running" | "done" | "failed" | "cancelled";
@@ -412,7 +436,7 @@ interface SampleExportJob {
   polls: number;
   conflict: boolean;
   singleChapter: boolean;
-  fileName: string;
+  fileNames: string[];
 }
 
 export function sampleCommands(
@@ -427,6 +451,20 @@ export function sampleCommands(
     stored === null
       ? seedState(options.empty)
       : (JSON.parse(stored) as SampleState);
+
+  const images = (state.images ??= seedImages(options.images?.count ?? 0));
+
+  // Bìa phải là ảnh có trong kho, như ràng buộc ở lõi.
+  function changeCover(
+    target: { cover_asset_id: string | null },
+    cover: CoverChange | undefined,
+  ): void {
+    if (cover === undefined) return;
+    const assetId = cover === "clear" ? null : cover.set.asset_id;
+    if (assetId !== null && !images.some((item) => item.asset_id === assetId))
+      failField("cover");
+    target.cover_asset_id = assetId;
+  }
 
   function persist(): void {
     storage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -640,7 +678,7 @@ export function sampleCommands(
           );
         }
         const offset = req.offset ?? 0;
-        const end = req.limit === null ? undefined : offset + req.limit;
+        const end = offset + (req.limit ?? DEFAULT_SHELF_PAGE_SIZE);
         return {
           stories: stories.slice(offset, end),
           total_stories: stories.length,
@@ -803,6 +841,7 @@ export function sampleCommands(
       attempt(() => {
         const { story } = findStory(req.story_id);
         if (req.title !== undefined) story.title = checkedTitle(req.title);
+        changeCover(story, req.cover);
         persist();
         return story;
       }),
@@ -813,9 +852,26 @@ export function sampleCommands(
         );
         if (!volume) fail("notfound.object");
         if (req.title !== undefined) volume.title = checkedTitle(req.title);
+        changeCover(volume, req.cover);
         persist();
         return volume;
       }),
+    libImageImport: (req) =>
+      once<LibImageImportRes>(req.op_id, () => {
+        if (options.images?.cancelPicker === true)
+          return { status: "cancelled" };
+        const image = importedImage(images, req.op_id, req.display_name);
+        images.unshift(image);
+        return { status: "imported", image, reused: false };
+      }),
+    libImageList: (req) => attempt(() => listImages(images, req)),
+    libImageRead: (req) =>
+      attempt(() =>
+        drawImage(
+          images.find((item) => item.asset_id === req.asset_id) ??
+            fail("io.unreadable"),
+        ),
+      ),
     libChapterUpdate: (req) =>
       attempt(() => {
         const chapter = state.chapters.find(
@@ -849,6 +905,85 @@ export function sampleCommands(
         const end = req.limit === null ? undefined : offset + req.limit;
         return { drafts: drafts.slice(offset, end), total: drafts.length };
       }),
+    // Dời khỏi Thư viện: Doc giữ ID, chữ và điểm Viết tiếp, chỉ đổi ngữ cảnh và chỗ chứa.
+    libDraftMove: (req) =>
+      attempt(() => {
+        if (options.readOnly === true) fail("vault.read_only");
+      }).then(() =>
+        once<LibDraftMoveRes>(req.op_id, () => {
+          const from = { context_id: req.from_context_id, doc_id: req.doc_id };
+          if (from.context_id !== SAMPLE_WORKSPACE.library_context_id)
+            failField("from_context_id");
+          const doc = findDoc(from);
+          const { context_id } = findStory(req.story_id);
+          requireDraftHome(context_id, req.volume_id);
+          const to = { context_id, doc_id: req.doc_id };
+          doc.context_id = context_id;
+          doc.draft = { volume_id: req.volume_id };
+          const point = state.doc_points[targetKey(from)];
+          if (point) {
+            delete state.doc_points[targetKey(from)];
+            state.doc_points[targetKey(to)] = { ...point, target: to };
+          }
+          if (
+            state.space_point &&
+            targetKey(state.space_point.target) === targetKey(from)
+          )
+            state.space_point = { ...state.space_point, target: to };
+          return { context_id };
+        }),
+      ),
+    // Vị trí như `placement_key` của lõi: sau Chương mốc, không có thì sau Chương cuối cùng chỗ, rồi cuối Truyện.
+    libDraftToChapter: (req) =>
+      attempt(() => {
+        if (options.readOnly === true) fail("vault.read_only");
+      }).then(() =>
+        once<LibDraftToChapterRes>(req.op_id, () => {
+          const place = docPlace(req);
+          if (place.kind !== "draft") fail("conflict.state");
+          if (place.story_id === null) failField("context_id");
+          requireDraftHome(req.context_id, req.volume_id);
+          const doc = findDoc(req);
+          const storyId = place.story_id;
+          const inStory = state.chapters
+            .filter((item) => item.story_id === storyId)
+            .sort((a, b) => a.sort_key.localeCompare(b.sort_key));
+          const same = inStory.filter(
+            (item) => item.volume_id === req.volume_id,
+          );
+          const previous =
+            req.after_chapter_id === null
+              ? (same.at(-1) ?? inStory.at(-1))
+              : same.find((item) => item.chapter_id === req.after_chapter_id);
+          if (req.after_chapter_id !== null && !previous)
+            failField("after_chapter_id");
+          const chapterId = req.op_id as unknown as ChapterId;
+          inStory.splice(previous ? inStory.indexOf(previous) + 1 : 0, 0, {
+            chapter_id: chapterId,
+            story_id: storyId,
+            volume_id: req.volume_id,
+            title: place.title,
+            kind_id: KIND.chapter,
+            position_no: 0,
+            chapter_no: 0,
+            sort_key: "",
+            doc_id: req.doc_id,
+          });
+          let number = 0;
+          inStory.forEach((item, index) => {
+            item.position_no = index + 1;
+            item.sort_key = sortKey(index + 1);
+            if (item.chapter_no !== null) item.chapter_no = ++number;
+          });
+          state.chapters = [
+            ...state.chapters.filter((item) => item.story_id !== storyId),
+            ...inStory,
+          ];
+          delete doc.draft;
+          doc.title = "";
+          return { chapter_id: chapterId };
+        }),
+      ),
     edDocCreate: (req) =>
       attempt(() => {
         if (options.readOnly === true) fail("vault.read_only");
@@ -1014,15 +1149,23 @@ export function sampleCommands(
         req.directory === null ? await pickExportFolder() : req.directory;
       if (directory === null) return { status: "cancelled" as const };
       if (directory === "") return rejectWith(appError("input.invalid"));
+      // Lõi ghi sổ việc nền vào kho nên kho chỉ đọc không xuất được.
+      if (options.readOnly) return rejectWith(appError("vault.read_only"));
       return once(req.op_id, () => {
         findStory(req.story_id);
         const scope = req.scope;
         const singleChapter = typeof scope === "object" && "Chapter" in scope;
-        const chapterTitle = singleChapter
-          ? (state.chapters.find((item) => item.chapter_id === scope.Chapter)
-              ?.title ?? "Chương")
-          : "Chương";
-        const fileName = sampleExportFileName(chapterTitle);
+        const fileNames = state.chapters
+          .filter((chapter) => {
+            if (chapter.story_id !== req.story_id) return false;
+            if (scope === "Story") return true;
+            return "Chapter" in scope
+              ? chapter.chapter_id === scope.Chapter
+              : chapter.volume_id === scope.Volume;
+          })
+          .filter(({ archived }) => archived !== true || req.include_archived)
+          .sort((left, right) => left.sort_key.localeCompare(right.sort_key))
+          .map(({ title }, index) => sampleExportFileName(title, index + 1));
         exportJobs.set(req.op_id, {
           phase: "queued",
           item_count: 0,
@@ -1031,7 +1174,7 @@ export function sampleCommands(
           polls: 0,
           conflict: Boolean(options.exportConflict && !req.replace_existing),
           singleChapter,
-          fileName,
+          fileNames,
         });
         return { status: "accepted" as const, job_id: req.op_id };
       });
@@ -1048,16 +1191,23 @@ export function sampleCommands(
               code: ERROR_CODE["conflict.state"],
               retry: ERROR_RETRY["conflict.state"],
               detail: "Export paths are occupied",
-              fields: [{ field: job.fileName, reason_key: "exists" }],
+              fields: job.fileNames.map((field) => ({
+                field,
+                reason_key: "exists",
+              })),
             };
-          } else if (job.polls === 1) {
-            job.phase = "running";
           } else {
-            job.phase = "done";
-            job.item_count = 1;
-            job.receipt = job.singleChapter
-              ? { file_name: job.fileName }
-              : null;
+            // Lượt hỏi đầu thấy việc vừa chạy, mỗi lượt sau thêm một lô.
+            job.item_count = Math.min(
+              (job.polls - 1) * SAMPLE_EXPORT_BATCH,
+              job.fileNames.length,
+            );
+            const done =
+              job.polls > 1 && job.item_count === job.fileNames.length;
+            job.phase = done ? "done" : "running";
+            const [file_name] = job.fileNames;
+            if (done && job.singleChapter && file_name !== undefined)
+              job.receipt = { file_name };
           }
         }
         return {

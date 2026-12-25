@@ -37,29 +37,43 @@ pub fn suggest_sections(
     profile_id: Uuid,
 ) -> Result<Vec<SectionSuggestion>, AppError> {
     vault.read(DbFile::Workspace, |conn| {
-        let scope_id = profile_scope(conn, profile_id)?;
-        let features = available_wiki_features(conn, scope_id)?;
-        let enabled = |feature: &str| features.get(feature).is_some_and(|status| status.value);
-        let mut stmt = conn.prepare(
-            "SELECT section_code, name, feature_key FROM wiki_section_catalog AS s
-             WHERE scope_id = ?1 AND EXISTS (
-                SELECT 1 FROM json_each(s.applies_to) AS t WHERE t.value = '*' OR EXISTS (
-                    SELECT 1 FROM wiki_profile_types AS p WHERE p.profile_id = ?2 AND p.type_code = t.value
-                )
-             ) ORDER BY sort, section_code",
-        )?;
-        let rows = stmt.query_map(params![scope_id.as_bytes(), profile_id.as_bytes()], |row| {
-            Ok((SectionSuggestion { code: row.get(0)?, name: row.get(1)? }, row.get::<_, Option<String>>(2)?))
-        })?;
-        let mut suggestions = Vec::new();
-        for row in rows {
-            let (section, feature) = row?;
-            if feature.as_deref().is_none_or(&enabled) {
-                suggestions.push(section);
-            }
-        }
-        Ok(suggestions)
+        read_suggestions(conn, profile_scope(conn, profile_id)?, profile_id)
     })
+}
+
+/// Như `suggest_sections`, trên ảnh chụp do bên gọi giữ.
+pub(super) fn read_suggestions(
+    conn: &Connection,
+    scope_id: Uuid,
+    profile_id: Uuid,
+) -> Result<Vec<SectionSuggestion>, AppError> {
+    let features = available_wiki_features(conn, scope_id)?;
+    let enabled = |feature: &str| features.get(feature).is_some_and(|status| status.value);
+    let mut stmt = conn.prepare(
+        "SELECT section_code, name, feature_key FROM wiki_section_catalog AS s
+         WHERE scope_id = ?1 AND EXISTS (
+            SELECT 1 FROM json_each(s.applies_to) AS t WHERE t.value = '*' OR EXISTS (
+                SELECT 1 FROM wiki_profile_types AS p WHERE p.profile_id = ?2 AND p.type_code = t.value
+            )
+         ) ORDER BY sort, section_code",
+    )?;
+    let rows = stmt.query_map(params![scope_id.as_bytes(), profile_id.as_bytes()], |row| {
+        Ok((
+            SectionSuggestion {
+                code: row.get(0)?,
+                name: row.get(1)?,
+            },
+            row.get::<_, Option<String>>(2)?,
+        ))
+    })?;
+    let mut suggestions = Vec::new();
+    for row in rows {
+        let (section, feature) = row?;
+        if feature.as_deref().is_none_or(enabled) {
+            suggestions.push(section);
+        }
+    }
+    Ok(suggestions)
 }
 
 /// Thêm mục gốc có trong danh mục của phạm vi. Mã không có trả `input.invalid`;
@@ -197,16 +211,39 @@ pub fn list_sections(
     include_hidden: bool,
 ) -> Result<Vec<ProfileSection>, AppError> {
     vault.read(DbFile::Workspace, |conn| {
-        let scope_id = profile_scope(conn, profile_id)?;
-        let mut stmt = conn.prepare(
-            "SELECT s.section_code, coalesce(s.name, c.name), s.parent_section_code, s.position, s.collapsed, s.hidden
-             FROM wiki_sections AS s LEFT JOIN wiki_section_catalog AS c ON c.scope_id = ?3 AND c.section_code = s.section_code
-             WHERE s.profile_id = ?1 AND (?2 OR s.hidden = 0) ORDER BY s.position, s.section_code",
-        )?;
-        let rows = stmt.query_map(params![profile_id.as_bytes(), include_hidden, scope_id.as_bytes()], |row| Ok(ProfileSection {
-            code: row.get(0)?, name: row.get(1)?, parent_code: row.get(2)?, position: row.get(3)?,
-            collapsed: row.get(4)?, hidden: row.get(5)?,
-        }))?;
-        Ok(rows.collect::<Result<_, _>>()?)
+        read_sections(
+            conn,
+            profile_scope(conn, profile_id)?,
+            profile_id,
+            include_hidden,
+        )
     })
+}
+
+/// Như `list_sections`, trên ảnh chụp do bên gọi giữ.
+pub(super) fn read_sections(
+    conn: &Connection,
+    scope_id: Uuid,
+    profile_id: Uuid,
+    include_hidden: bool,
+) -> Result<Vec<ProfileSection>, AppError> {
+    let mut stmt = conn.prepare(
+        "SELECT s.section_code, coalesce(s.name, c.name), s.parent_section_code, s.position, s.collapsed, s.hidden
+         FROM wiki_sections AS s LEFT JOIN wiki_section_catalog AS c ON c.scope_id = ?3 AND c.section_code = s.section_code
+         WHERE s.profile_id = ?1 AND (?2 OR s.hidden = 0) ORDER BY s.position, s.section_code",
+    )?;
+    let rows = stmt.query_map(
+        params![profile_id.as_bytes(), include_hidden, scope_id.as_bytes()],
+        |row| {
+            Ok(ProfileSection {
+                code: row.get(0)?,
+                name: row.get(1)?,
+                parent_code: row.get(2)?,
+                position: row.get(3)?,
+                collapsed: row.get(4)?,
+                hidden: row.get(5)?,
+            })
+        },
+    )?;
+    Ok(rows.collect::<Result<_, _>>()?)
 }

@@ -16,6 +16,11 @@ import {
   libChapterUpdate,
   libDocPlaceGet,
   libDraftList,
+  libDraftMove,
+  libDraftToChapter,
+  libImageImport,
+  libImageList,
+  libImageRead,
   libShelfList,
   libStoryCreate,
   libStoryGet,
@@ -55,6 +60,11 @@ export interface WritingCommands {
   readonly libChapterUpdate: typeof libChapterUpdate;
   readonly libDocPlaceGet: typeof libDocPlaceGet;
   readonly libDraftList: typeof libDraftList;
+  readonly libDraftMove: typeof libDraftMove;
+  readonly libDraftToChapter: typeof libDraftToChapter;
+  readonly libImageImport: typeof libImageImport;
+  readonly libImageList: typeof libImageList;
+  readonly libImageRead: typeof libImageRead;
   readonly edDocCreate: typeof edDocCreate;
   readonly edDocOpen: typeof edDocOpen;
   readonly edDocSave: typeof edDocSave;
@@ -85,6 +95,11 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libChapterUpdate,
   libDocPlaceGet,
   libDraftList,
+  libDraftMove,
+  libDraftToChapter,
+  libImageImport,
+  libImageList,
+  libImageRead,
   edDocCreate,
   edDocOpen,
   edDocSave,

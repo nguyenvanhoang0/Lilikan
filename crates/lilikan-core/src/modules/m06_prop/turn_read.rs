@@ -45,6 +45,23 @@ impl NarrativeOrder {
         Ok(Self { chapters, scenes })
     }
 
+    /// Chương và chỉ số đơn vị kể của cảnh. Trống khi Timeline tắt, cảnh không có trong thứ tự
+    /// kể hoặc chưa nằm trong Chương nào.
+    fn placed(&self, scene: Option<Uuid>) -> Option<(ChapterId, u64)> {
+        let &(chapter, index) = self.scenes.as_ref()?.get(&scene?)?;
+        Some((chapter?, index))
+    }
+
+    /// Chương hiện hành của điểm bắt đầu (P-M64 Bất biến 1): Chương đang chứa cảnh,
+    /// không có thì là Chương đã lưu.
+    pub(super) fn current_chapter(
+        &self,
+        stored: Option<ChapterId>,
+        scene: Option<Uuid>,
+    ) -> Option<ChapterId> {
+        self.placed(scene).map(|(chapter, _)| chapter).or(stored)
+    }
+
     /// Cảnh có vị trí đứng theo Chương hiện hành của nó. Lượt gắn Chương, cảnh chưa có vị trí
     /// và mọi lượt khi Timeline tắt đứng trước cảnh đầu của Chương đã lưu.
     pub(super) fn position(
@@ -52,10 +69,7 @@ impl NarrativeOrder {
         chapter: Option<ChapterId>,
         scene: Option<Uuid>,
     ) -> Option<(usize, u64)> {
-        let placed = scene
-            .and_then(|id| self.scenes.as_ref()?.get(&id))
-            .and_then(|&(chapter, index)| Some((chapter?, index)));
-        let (chapter, index) = placed.or_else(|| Some((chapter?, 0)))?;
+        let (chapter, index) = self.placed(scene).or_else(|| Some((chapter?, 0)))?;
         self.chapters.get(&chapter).map(|&rank| (rank, index))
     }
 }

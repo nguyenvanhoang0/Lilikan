@@ -47,26 +47,28 @@ fn insert(tx: &Transaction, s: &Shape, v: &Value, keys: &[(&str, Uuid)], keep: b
     tx.execute(&query, params_from_iter(values))?;
     Ok(())
 }
-fn ledger(tx: &Transaction, v: &Value, scope: Uuid, scene: Uuid) -> Result<()> {
+fn ledger(tx: &Transaction, v: &Value, scope: Uuid, object: Uuid, kind: &str) -> Result<()> {
     let existing = tx
         .query_row(
-            "SELECT kind='tl_scene' AND owner_scope_id IS ?2 FROM objects WHERE object_id=?1",
-            params![scene.as_bytes(), scope.as_bytes()],
+            "SELECT kind=?3 AND owner_scope_id IS ?2 FROM objects WHERE object_id=?1",
+            params![object.as_bytes(), scope.as_bytes(), kind],
             |r| r.get::<_, bool>(0),
         )
         .optional()?;
     match existing {
         Some(true) => Ok(()),
         Some(false) => {
-            Err(AppError::new("db.integrity").with_detail("Timeline scene ledger mismatch"))
+            Err(AppError::new("db.integrity").with_detail("Timeline object ledger mismatch"))
         }
-        None => create_object(
-            tx,
-            scene,
-            "tl_scene",
-            Some(scope),
-            number(v, "created_utc_ms")?,
-        ),
+        None => {
+            // Chỉ Arc được thiếu giờ tạo: gói trước P-M49 hoặc Arc chưa đăng ký ở kho nguồn.
+            let created = if kind == ARC_KIND && v["created_utc_ms"].is_null() {
+                SystemClock::default().utc_now_ms()?
+            } else {
+                number(v, "created_utc_ms")?
+            };
+            create_object(tx, object, kind, Some(scope), created)
+        }
     }
 }
 fn subject(tx: &Transaction, v: &mut Value, scope: Uuid, key: Uuid) -> Result<()> {
@@ -340,6 +342,13 @@ impl Group<'_> {
         }
         Ok(())
     }
+    fn stored_arc(&self, arc: Uuid) -> Result<bool> {
+        Ok(self.tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM tl_arcs WHERE context_id=?1 AND arc_id=?2)",
+            params![self.context.as_bytes(), arc.as_bytes()],
+            |r| r.get(0),
+        )?)
+    }
     fn load(&self, s: &Shape, record: &Value) -> Result<()> {
         let mut row = record.clone();
         let key = id(record, "id")?;
@@ -358,7 +367,7 @@ impl Group<'_> {
         }
         match s.kind {
             "tl_scene" => {
-                ledger(self.tx, &row, self.scope, key)?;
+                ledger(self.tx, &row, self.scope, key, SCENE_KIND)?;
                 if let Some(source) = self.import.and_then(|ctx| ctx.copy_source_id(key)) {
                     if source == key {
                         return Err(bad("id"));
@@ -376,6 +385,17 @@ impl Group<'_> {
                     )?
                 {
                     row["volume_id"] = Value::Null;
+                }
+            }
+            ARC_KIND => {
+                ledger(self.tx, &row, self.scope, key, ARC_KIND)?;
+                // Kho có thể giữ Arc chưa đăng ký mà N1 không thấy khi so với gói.
+                if self.stored_arc(key)? {
+                    return match matching::compare(self.tx, &row)? {
+                        ImportComparison::Same => Ok(()),
+                        _ => Err(AppError::new("conflict.state")
+                            .with_detail(format!("Unregistered arc differs: {key}"))),
+                    };
                 }
             }
             "tl_lane" | "tl_chapter_mention" => {

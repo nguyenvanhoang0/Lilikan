@@ -988,7 +988,7 @@ Lịch và mốc thế giới là dữ liệu riêng, trỏ tới cảnh bằng 
 
 ## M6. Mệnh đề
 
-Mệnh đề là câu hỏi người đọc mang theo qua nhiều cảnh, cùng các lượt trả lời và đáp án cuối. Cần [Wiki](#mo-dun-04) vì người tham gia là hồ sơ. Không cần Timeline: Chương chưa chia cảnh thì cả Chương là một lượt; khi [Timeline](#mo-dun-05) bật, mỗi cảnh là một lượt. Lớp ai biết, ai tin sai theo từng mốc và mốc tiết lộ thuộc [Dữ kiện theo mốc](#mo-dun-theo-moc). Lối vào: ＋ tab › Mệnh đề; cảnh báo hiện ở cột Kiểm tra của Soạn thảo. Cột công cụ giữ ô Wiki, không có ô Mệnh đề (chủ dự án chốt 18/12 theo T4, T15; thay quyết định 26/11). Không cần AI (A8).
+Mệnh đề là câu hỏi người đọc mang theo qua nhiều cảnh, cùng các lượt trả lời và đáp án cuối. Cần [Wiki](#mo-dun-04) vì người tham gia là hồ sơ. Không cần Timeline: Chương chưa chia cảnh thì cả Chương là một lượt; khi [Timeline](#mo-dun-05) bật, mỗi cảnh là một lượt. Lớp ai biết, ai tin sai theo từng mốc và mốc tiết lộ thuộc [Dữ kiện theo mốc](#mo-dun-theo-moc). Lối vào: ＋ tab › Mệnh đề; cảnh báo hiện ở tab Mệnh đề và đưa được vào Cần xử lý; cột Kiểm tra chỉ xem câu chữ và có dòng dẫn sang Cần xử lý (chủ dự án chốt 24/12, A1.2 #115, #118). Cột công cụ giữ ô Wiki, không có ô Mệnh đề (chủ dự án chốt 18/12 theo T4, T15; thay quyết định 26/11). Không cần AI (A8).
 
 ### 1. Chức năng
 

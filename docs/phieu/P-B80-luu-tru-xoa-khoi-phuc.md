@@ -2,27 +2,28 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện (nhóm Lưu trữ), trang Quyển
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): Xóa Quyển theo lõi, khôi phục chỗ khác là dữ liệu mẫu. Sửa 23/12 (TL) theo mô phỏng #657, chủ dự án đồng ý 14:01: cỡ hộp dùng chung, Quyển còn bản thảo chặn cả hai cách, dòng kết quả sau Xóa vĩnh viễn, câu từng tình huống. Sửa 24/12 (TL) theo báo cáo định kì 08:30, chủ dự án đồng ý 09:23: đặt ngoài Quyển theo lõi P-A60, phân biệt Chương Lưu trữ riêng với Chương đi cùng Quyển. Sửa 24/12 (TL) theo mô phỏng #740, chủ dự án đồng ý 14:18: «Khôi phục Quyển trước» đưa cả Chương về, Hoàn tác sau «Đặt ngoài Quyển», hàng đi cùng, nghĩa của số mục đi kèm.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): Xóa Quyển theo lõi, khôi phục chỗ khác là dữ liệu mẫu. Sửa 23/12 (TL) theo mô phỏng #657, chủ dự án đồng ý 14:01: cỡ hộp dùng chung, Quyển còn bản thảo chặn cả hai cách, dòng kết quả sau Xóa vĩnh viễn, câu từng tình huống. Sửa 24/12 (TL) theo báo cáo định kì 08:30, chủ dự án đồng ý 09:23: đặt ngoài Quyển theo lõi P-A60, phân biệt Chương Lưu trữ riêng với Chương đi cùng Quyển. Sửa 24/12 (TL) theo mô phỏng #740, chủ dự án đồng ý 14:18: «Khôi phục Quyển trước» đưa cả Chương về, Hoàn tác sau «Đặt ngoài Quyển», hàng đi cùng, nghĩa của số mục đi kèm. Sửa 24/12 (TL) theo mô phỏng #779, chủ dự án đồng ý 24/12 22:13: Quyển còn Chương ở Lưu trữ không phải Quyển rỗng, xóa vĩnh viễn Quyển khi còn Chương lưu trữ riêng, nghĩa của `busy`, thứ tự hàng. Sửa 24/12 (TL) theo thiết kế #804, chủ dự án đồng ý 23:42: một hộp Xóa Quyển, bản thảo đi theo Quyển, không chặn nữa. Sửa 25/12 (TL) theo mô phỏng #811, chủ dự án đồng ý 08:26: bốn mục cùng về với Quyển 4, bản thảo đi cùng cũng chỉ khôi phục từ Quyển, Hủy ở hộp Lưu trữ thì đóng hẳn.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #740 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #811 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
 
-**10 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B80`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**11 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B80`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | Hợp đồng | 35–74 | 631 |
-| 2 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 9–84 | 9–84 | 546 |
-| 3 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | Khôi phục về đâu | 269–285 | 468 |
-| 4 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | Tình huống chung | 286–317 | 419 |
-| 5 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | 8 · Nguyên tắc | 318–327 | 226 |
-| 6 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | 10 · Bảng tương tác | 358–373 | 371 |
-| 7 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 110–119 | 110–119 | 45 |
-| 8 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 251–268 | 251–268 | 518 |
-| 9 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 374–394 | 374–394 | 522 |
+| 2 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 9–86 | 9–86 | 583 |
+| 3 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | Khôi phục về đâu | 245–261 | 468 |
+| 4 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | Tình huống của màn này | 262–292 | 406 |
+| 5 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | 8 · Nguyên tắc | 293–302 | 226 |
+| 6 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | 10 · Bảng tương tác | 333–348 | 371 |
+| 7 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 112–120 | 112–120 | 39 |
+| 8 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 227–234 | 227–234 | 137 |
+| 9 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 349–369 | 349–369 | 534 |
 | 10 | `docs/phieu/P-A60-luu-tru-chuong-va-bao-mo-dun.md` | dòng 37–46 | 37–46 | 288 |
+| 11 | `docs/phieu/P-A63-hoan-tac-dat-chuong-ngoai-quyen.md` | Bất biến | 30–37 | 169 |
 
 ## Mục tiêu
 
@@ -34,26 +35,35 @@ Xóa Chương 13 không kéo theo gì: đi ngay, thông báo có Hoàn tác. Xó
 
 ## Thiết kế
 
-`docs/thiet-ke/bang/A20-Luu-tru-xoa-khoi-phuc.dc.html` (mục 1, 7, 8, 11 và phần Lưu trữ của mục 2; dòng 634–646 `BASE`, 693 `QD`, 695 `RS`, 743 `resGo`). Mở tệp HTML, tìm theo tên mục để lấy cây khối, kích thước và token; mục lục đọc ở trên chỉ là phần chữ.
+`docs/thiet-ke/bang/A20-Luu-tru-xoa-khoi-phuc.dc.html` (mục 1, 7, 8, 11 và phần Lưu trữ của mục 2; dòng 621–633 `BASE`, 680 `QDG`, 681 `RS`, 724 `resGo`; cây khối bốn hộp ở dòng 476–479). Mở tệp HTML, tìm theo tên mục để lấy cây khối, kích thước và token; mục lục đọc ở trên chỉ là phần chữ.
 
 ## Hợp đồng
 
 - **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `archive` (`library`); `archive-actions` (`story`). Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `archive.`.
 - **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
 - **Xóa và Lưu trữ đều đưa vào Lưu trữ.** «Xóa vĩnh viễn…» chỉ có ở trang Lưu trữ; Truyện thì phải gõ tên. Xóa vĩnh viễn một hồ sơ Wiki còn chỗ dùng thuộc phiếu này: xong thì hiện dòng kết quả (`role="status"`) ở đầu trang Lưu trữ với nút «Xem 30 việc trong Cần xử lý», gọi hàm truyền vào, không có Hoàn tác (màn ở [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md)).
-- **Màn `archive-actions`** là trang Quyển mẫu có ⋯, chuột phải, Shift+F10 và Delete trên hàng đang focus; Delete không chạy trong ô nhập hay khi đang ghép Telex.
-- **Quyển** theo lõi (`lib_volume_delete`): có nội dung thì chọn «Đưa Chương lên Truyện» hoặc «Lưu trữ cả Quyển»; Quyển rỗng thì xóa hẳn, có Hoàn tác, thông báo **không** có «Xem trong Lưu trữ». Quyển rỗng là không Chương, không bản thảo, không cảnh dự kiến. Quyển còn bản thảo chưa thành Chương thì **chặn cả hai cách** như lõi: nêu lý do và nút mở danh sách bản thảo (bản sao có ba nơi giữ nội dung, ghi Chỗ lệch). Hộp «Lưu trữ cả Quyển» nêu thêm: hồ sơ, ý tưởng và cảnh dự kiến của Quyển chuyển lên Truyện, và Hoàn tác **không** trả chúng về Quyển ([P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) Bất biến 4). Sau «Lưu trữ cả Quyển», trang Quyển hiện «Quyển đang ở Lưu trữ». «Lưu trữ cả Quyển» chỉ hiện ở nhánh chính.
+- **Màn `archive-actions`** là trang Quyển mẫu, `?volume=<id>` chọn Quyển. `sample.ts` có ít nhất: Quyển 2 (Chương 11–14), Quyển hai Chương, Quyển còn một bản thảo, Quyển rỗng, Quyển chỉ còn Chương đang ở Lưu trữ. Quyển 3 của bản sao (bốn Chương, một bản thảo) dùng cho cả hai hộp. Màn có ⋯, chuột phải, Shift+F10 và Delete trên hàng đang focus; Delete không chạy trong ô nhập hay khi đang ghép Telex.
+- **Xóa Quyển** theo A20 mục 1 (A1.2 #118, chủ dự án chốt 24/12 23:42): **một** hộp, không phải chọn cách. Câu «Chỉ bỏ nhóm Quyển. Nội dung bên trong về cấp Truyện, giữ dữ liệu, liên kết và vị trí kể.», rồi các nhóm: Chương (ở đúng chỗ cũ, thành Chương ngoài Quyển), Bản thảo (về Bản thảo của Truyện), Mốc gọi theo Quyển. Dòng «Mất theo Quyển: tên, mô tả, ảnh bìa, thẻ riêng của Quyển; Hoàn tác trả lại đủ.» Ba nút: «Lưu trữ cả Quyển…» (đóng hộp này, mở hộp Lưu trữ; Hủy ở hộp Lưu trữ thì **đóng hẳn**, focus về nút đã mở hộp Xóa, không quay lại), «Hủy», «Xóa Quyển, giữ nội dung».
+  - Quyển còn Chương ở Lưu trữ thì thêm câu «2 Chương của Quyển đang ở Lưu trữ. Xóa Quyển thì khi khôi phục, chúng về ngoài Quyển.» Bản thảo ở Lưu trữ thì câu tương tự: «1 bản thảo của Quyển đang ở Lưu trữ. Xóa Quyển thì khi khôi phục, bản thảo về Bản thảo của Truyện.»
+  - **Quyển rỗng** (không Chương, không bản thảo, **kể cả ở Lưu trữ**; không cảnh dự kiến) xóa ngay, không hộp, có Hoàn tác, thông báo **không** có «Xem trong Lưu trữ».
+  - **Hộp «Lưu trữ cả Quyển»** nêu Chương và bản thảo đi cùng lượt; hồ sơ, ý tưởng và cảnh dự kiến của Quyển chuyển lên Truyện, và Hoàn tác **không** trả chúng về Quyển ([P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) Bất biến 4). Xong thì trang Quyển hiện «Quyển đang ở Lưu trữ». Chỉ có ở nhánh chính.
+  - Bản thảo đi theo Quyển: lõi làm ở [P-A66](P-A66-xoa-quyen-con-ban-thao.md), phiếu nối lệnh chờ phiếu đó.
 - **Khôi phục Chương khi Quyển của nó đang ở Lưu trữ** theo lõi ([P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) Bất biến 3), có hai trường hợp:
-  - Chương vào Lưu trữ **riêng**, trước Quyển («Bến đợi» ở Mục tiêu): hộp hỏi «Khôi phục cả Quyển 4 trước» hay «Đặt ngoài Quyển» (`outside_volume = true`). Chọn cách đầu thì **cả Quyển và «Bến đợi»** cùng về, như bản sao: màn gọi hai lượt (Quyển, rồi Chương), thông báo nêu cả hai, Hoàn tác đảo cả hai; lượt sau lỗi thì báo Quyển đã về, Chương còn ở Lưu trữ. Hoàn tác «Đặt ngoài Quyển» đưa Chương về Lưu trữ và **vẫn thuộc Quyển 4**; lõi làm ở [P-A63](P-A63-hoan-tac-dat-chuong-ngoai-quyen.md).
-  - Chương vào Lưu trữ **cùng** Quyển: hàng ghi «Đi cùng Quyển 4», nút «Khôi phục» đổi thành «Khôi phục Quyển 4», không có «Đặt ngoài Quyển», vì lõi luôn từ chối khôi phục riêng. Bản sao A20 chưa tách hai trường hợp, ghi Chỗ lệch.
-  - `sample.ts` có đủ cả hai: Quyển 4 đang ở Lưu trữ, «Bến đợi» Lưu trữ riêng, một Chương khác đi cùng Quyển; Quyển 4 **không** có bản thảo (bản sao ghi 1, nhưng Quyển còn bản thảo thì không lưu trữ được).
+  - Chương vào Lưu trữ **riêng**, trước Quyển («Bến đợi» ở Mục tiêu): hộp hỏi «Khôi phục cả Quyển 4 trước» hay «Đặt ngoài Quyển» (`outside_volume = true`). Chọn cách đầu thì **cả Quyển và «Bến đợi»** cùng về, như bản sao: màn gọi hai lượt (Quyển, rồi Chương), thông báo nêu cả hai, Hoàn tác đảo cả hai; lượt sau lỗi thì báo Quyển đã về, Chương còn ở Lưu trữ. Hoàn tác «Đặt ngoài Quyển» đưa Chương về Lưu trữ và **vẫn thuộc Quyển 4**; lõi đã có ở [P-A63](P-A63-hoan-tac-dat-chuong-ngoai-quyen.md) (`undo_restore_chapter`, cần mã lượt khôi phục).
+  - Chương vào Lưu trữ **cùng** Quyển: hàng ghi «Đi cùng Quyển 4», nút «Khôi phục» đổi thành «Khôi phục Quyển 4», không có «Đặt ngoài Quyển», vì lõi luôn từ chối khôi phục riêng. **Bản thảo** đi cùng Quyển cũng vậy. Bản sao A20 chưa tách hai trường hợp, ghi Chỗ lệch.
+  - Quyển đã **xóa vĩnh viễn** hoặc đã bị bỏ nhóm: hàng ghi Vị trí cũ là «Ngoài Quyển», khôi phục thì về thẳng ngoài Quyển, không hỏi. Hộp xóa vĩnh viễn Quyển nêu «1 Chương lưu trữ riêng của Quyển này được giữ lại, khi khôi phục sẽ về ngoài Quyển.» Lõi chưa có hàm xóa vĩnh viễn Quyển, ghi vào Bàn giao cho phiếu nối.
+  - `sample.ts` có đủ cả hai: Quyển 4 đang ở Lưu trữ, «Bến đợi» Lưu trữ riêng, một Chương khác đi cùng Quyển; Quyển 4 có thêm một bản thảo đi cùng. Bản sao để hai Chương đi cùng, phiếu này một (ghi Chỗ lệch).
 - Mọi hộp rộng 560 px, cỡ `preview` của [P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md) (bản sao để Xóa vĩnh viễn 520 px, ghi Chỗ lệch).
-- **Trang Lưu trữ:** tìm, lọc theo loại và Truyện, 24 mục một trang, không có bộ chọn số mục (ghi Chỗ lệch); cột biểu tượng, Tên, Loại, Vị trí cũ, Ngày lưu trữ, Thao tác. Khôi phục xong giữ trang, lọc và focus sang hàng kế **còn lại** (khôi phục Quyển làm mất nhiều hàng một lúc). Chỉ Chương đi cùng Quyển có hàng riêng; mục đi cùng Truyện chỉ là số ở hàng của Truyện. Hàng đi cùng **không** có «Xóa vĩnh viễn…», chỉ xóa được từ gốc.
+- **Thứ tự hàng:** lượt mới nhất đứng đầu; trong một lượt, gốc trước, Chương đi cùng ngay sau theo thứ tự kể, rồi bản thảo. Phân trang đếm từng hàng, lượt được vắt sang trang sau. Tổng «N mục» đếm mọi hàng. «Đi cùng Quyển 4» suy từ lượt lưu trữ, không ghi bằng cờ.
+- **`busy`** ở màn này là một lượt ghi chưa xong, theo A20: bảng vẫn hiện, hàng ở nguyên, dải có «Thử lại» làm lại đúng việc đó. (Cần xử lý và Tiến độ hiểu `busy` là chưa đọc được.)
+- **«Xem trong Lưu trữ»** mở `#/p/archive?focus=<id>`: bỏ lọc, tới đúng trang, tô hàng.
+- **Xóa vĩnh viễn** đóng thông báo Hoàn tác đang hiện của mục đó (`dismissToast`).
+- **Trang Lưu trữ:** tìm, lọc theo loại và Truyện, 24 mục một trang, không có bộ chọn số mục (ghi Chỗ lệch); cột biểu tượng, Tên, Loại, Vị trí cũ, Ngày lưu trữ, Thao tác. Khôi phục xong giữ trang, lọc và focus sang hàng kế **còn lại** (khôi phục Quyển làm mất nhiều hàng một lúc). Chương và bản thảo đi cùng Quyển có hàng riêng; mục đi cùng Truyện chỉ là số ở hàng của Truyện. Hàng đi cùng **không** có «Xóa vĩnh viễn…», chỉ xóa được từ gốc.
 - **«9 mục đi kèm» của Chương 12** là thứ đi theo Chương (bản thảo cấu thành, ghi chú, phiên bản), không phải mục của Lưu trữ: lưu trữ Chương chỉ thêm **một** hàng ở trang Lưu trữ. Phiếu nối lệnh cần một lệnh đọc số này, nêu ở Bàn giao.
 - `MenuItem` không có chỗ ghi lý do mờ: ở `read_only` lý do nằm ở dải đầu trang, ghi Chỗ lệch.
 - Hộp xóa mở vào nút Hủy (`Dialog` mặc định focus nút ×, màn tự chuyển); Enter không kích nút xóa. Tác động đổi giữa chừng thì phải «Xem trước lại» (`?case=stale`, gõ trên địa chỉ).
 - **Tình huống** (`?state=`): `first`, `loading`, `read_only`, `busy`, `locked`, `off` (Wiki, Timeline tắt thì bỏ loại đó khỏi lọc), `many` (300 mục, và một Chương có 200 mục đi kèm chia theo nhóm), `no_match`. Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
-- **Câu của từng tình huống.** `read_only`, `busy`, `locked`: câu của `ViewStateNotice`; `locked` thì ẩn bảng và truyền `onreopen`. `loading`: `LoadingState`. `first`, `off`, `many`, `no_match`: câu của bảng Tình huống chung A20.
+- **Câu của từng tình huống.** `read_only`, `busy`, `locked`: câu của `ViewStateNotice`; `locked` thì ẩn bảng và truyền `onreopen`. `loading`: `LoadingState`. `first`, `off`, `many`, `no_match`: câu ở mục «Tình huống của màn này» của A20.
 
 ## Điểm nối
 
@@ -75,11 +85,15 @@ Xóa Chương 13 không kéo theo gì: đi ngay, thông báo có Hoàn tác. Xó
 
 - [ ] Ca ở Mục tiêu; mỗi lượt có Hoàn tác trả đúng vị trí cũ.
 - [ ] «Bến đợi» đặt ngoài Quyển: Chương về ngoài Quyển, Quyển 4 vẫn ở Lưu trữ. Chương đi cùng Quyển 4: không có nút khôi phục riêng, bấm «Khôi phục Quyển 4» thì cả Quyển và Chương đó về, «Bến đợi» vẫn ở Lưu trữ.
-- [ ] «Bến đợi» đặt ngoài Quyển rồi Hoàn tác: Chương trở lại Lưu trữ, vị trí cũ vẫn ghi Quyển 4, khôi phục lại vẫn hỏi như lần đầu. «Khôi phục cả Quyển 4 trước»: Quyển, Chương đi cùng và «Bến đợi» đều về; Hoàn tác thì cả ba trở lại Lưu trữ.
+- [ ] «Bến đợi» đặt ngoài Quyển rồi Hoàn tác: Chương trở lại Lưu trữ, vị trí cũ vẫn ghi Quyển 4, khôi phục lại vẫn hỏi như lần đầu. «Khôi phục cả Quyển 4 trước»: Quyển, Chương đi cùng, «Bến đợi» và bản thảo đi cùng đều về; Hoàn tác thì cả bốn trở lại Lưu trữ.
 - [ ] Khôi phục Quyển làm trống trang cuối: về trang trước, focus ở hàng còn lại.
 - [ ] Từ thông báo «Xem trong Lưu trữ»: bỏ lọc, hàng vừa thêm được tô và trong tầm nhìn.
-- [ ] Xóa Quyển rỗng; Quyển có hai Chương theo từng lựa chọn; Quyển còn một bản thảo: cả hai cách đều bị chặn, có lý do.
-- [ ] Xóa vĩnh viễn Truyện: gõ sai tên thì nút khóa; gõ đúng không dấu thì mở khóa.
+- [ ] Xóa Quyển rỗng; Quyển 3 (bốn Chương, một bản thảo) theo từng hộp, Hoàn tác trả đủ năm mục; «Lưu trữ cả Quyển…» trong hộp Xóa mở đúng hộp Lưu trữ, Hủy ở đó đóng hẳn và không xóa gì.
+- [ ] Quyển chỉ còn hai Chương ở Lưu trữ: hộp có câu nêu trên; xóa Quyển thì Vị trí cũ của hai Chương thành «Ngoài Quyển», Hoàn tác thì thuộc lại Quyển.
+- [ ] Xóa vĩnh viễn Quyển 4 rồi khôi phục «Bến đợi»: về ngoài Quyển, không hỏi.
+- [ ] Lưu trữ Chương 13, sang Lưu trữ xóa vĩnh viễn nó khi thông báo cũ còn hiện: thông báo đóng, không Hoàn tác được nữa.
+- [ ] Quyển ở hàng 24 của trang 1: Chương đi cùng ở đầu trang 2, vẫn ghi «Đi cùng Quyển 4».
+- [ ] Xóa vĩnh viễn Truyện: gõ sai tên thì nút khóa; gõ đúng không dấu thì mở khóa (`foldVi` ở `app/src/lib/text/fold-vi.ts`).
 - [ ] Khôi phục mục cuối của trang cuối: về trang trước, không hiện trang trống.
 - [ ] Mỗi tình huống hiện đúng câu ghi ở mục Tình huống của Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
 - [ ] Ca đo hình học: hộp rộng 560 px; nút Hủy và nút chính «Xóa 201 mục» luôn thấy khi có 200 mục đi kèm, ở cửa sổ 1.100 × 900; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.

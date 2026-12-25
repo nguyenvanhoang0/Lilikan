@@ -1,6 +1,6 @@
 //! Tạo, đọc và dời Chương theo thứ tự kể của Truyện trong một nhánh.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
@@ -317,60 +317,20 @@ pub fn lib_chapter_move_with_hooks(
             .map(|id| find_chapter(tx, &before, id))
             .transpose()?
             .map(|chapter| chapter.sort_key.as_str());
-        // Giữ cả khóa của mục đang lưu trữ để lần khôi phục vẫn có vị trí cũ.
-        let previous = previous_key(tx, context_id, Some(req.chapter_id), next)?;
-        let sort_key = sort_key_between(previous.as_deref(), next)?;
-        tx.execute(
-            "UPDATE chapter_placements SET volume_id = ?3, sort_key = ?4
-             WHERE context_id = ?1 AND chapter_id = ?2",
-            params![
-                context_id.to_bytes(),
-                req.chapter_id.to_bytes(),
-                req.volume_id.map(|id| id.to_bytes()),
-                sort_key
-            ],
-        )?;
+        move_before(tx, context_id, moved_before, req.volume_id, next)?;
         let after = read_chapters(tx, context_id)?;
-        let moved_after = find_chapter(tx, &after, req.chapter_id)?;
-        if moved_before.volume_id.is_none()
-            && (moved_after.volume_id.is_some() || moved_before.sort_key != moved_after.sort_key)
-        {
-            invalidate_volume_undo_placement(tx, context_id, req.chapter_id.0)?;
-        }
-        let mut target = chapter_change(context_id, moved_before, moved_after);
-        target.neighbors = Some(json!({
-            "before": chapter_neighbors(&before, req.chapter_id),
-            "after": chapter_neighbors(&after, req.chapter_id),
-        }));
-        publish_move(tx, req.op_id, req.story_id, Some(context_id), &target, now)?;
-
-        let after_by_id: HashMap<_, _> = after
-            .iter()
-            .map(|chapter| (chapter.chapter_id, chapter))
-            .collect();
-        let mut changes = vec![target];
-        for old in before
-            .iter()
-            .filter(|chapter| chapter.chapter_id != req.chapter_id)
-        {
-            if let Some(new) = after_by_id.get(&old.chapter_id)
-                && (old.chapter_no != new.chapter_no || old.position_no != new.position_no)
-            {
-                changes.push(chapter_change(context_id, old, new));
-            }
+        let changes = move_changes(context_id, &before, &after, &[req.chapter_id])?;
+        for target in changes.iter().take(1) {
+            publish_move(tx, req.op_id, req.story_id, Some(context_id), target, now)?;
         }
         record_changes(tx, req.op_id, context_id, "move", &changes, now)?;
-        if before
-            .iter()
-            .map(|c| c.chapter_id)
-            .ne(after.iter().map(|c| c.chapter_id))
-        {
+        if !same_order(&before, &after) {
             super::NarrativeChange {
                 story_id: req.story_id,
                 context_id,
                 op_id: req.op_id,
                 now,
-                kind: super::NarrativeKind::Moved(req.chapter_id),
+                kind: super::NarrativeKind::Moved(vec![req.chapter_id]),
             }
             .notify(tx, hooks)?;
         }
@@ -378,7 +338,98 @@ pub fn lib_chapter_move_with_hooks(
     })
 }
 
-fn find_chapter<'a>(
+/// Đặt Chương ngay trước khóa `next`, hoặc cuối mạch khi rỗng. Trả khóa mới.
+pub(super) fn move_before(
+    tx: &Transaction<'_>,
+    context_id: ContextId,
+    chapter: &Chapter,
+    volume_id: Option<VolumeId>,
+    next: Option<&str>,
+) -> Result<String, AppError> {
+    // Giữ cả khóa của mục đang lưu trữ để lần khôi phục vẫn có vị trí cũ.
+    let previous = previous_key(tx, context_id, Some(chapter.chapter_id), next)?;
+    let sort_key = sort_key_between(previous.as_deref(), next)?;
+    place_chapter(tx, context_id, chapter, volume_id, &sort_key)?;
+    Ok(sort_key)
+}
+
+/// Ghi vị trí của Chương đang ở `chapter`, để hoàn tác xóa Quyển không kéo Chương đã dời tiếp.
+pub(super) fn place_chapter(
+    tx: &Transaction<'_>,
+    context_id: ContextId,
+    chapter: &Chapter,
+    volume_id: Option<VolumeId>,
+    sort_key: &str,
+) -> Result<(), AppError> {
+    tx.execute(
+        "UPDATE chapter_placements SET volume_id = ?3, sort_key = ?4
+         WHERE context_id = ?1 AND chapter_id = ?2",
+        params![
+            context_id.to_bytes(),
+            chapter.chapter_id.to_bytes(),
+            volume_id.map(|id| id.to_bytes()),
+            sort_key
+        ],
+    )?;
+    if chapter.volume_id.is_none() && (volume_id.is_some() || chapter.sort_key != sort_key) {
+        invalidate_volume_undo_placement(tx, context_id, chapter.chapter_id.0)?;
+    }
+    Ok(())
+}
+
+/// Lịch sử của lượt dời: các Chương `moved` đứng đầu, kèm hàng xóm trước và sau, rồi các
+/// Chương khác bị đổi số.
+pub(super) fn move_changes(
+    context_id: ContextId,
+    before: &[Chapter],
+    after: &[Chapter],
+    moved: &[ChapterId],
+) -> Result<Vec<Change>, AppError> {
+    let index = |chapters: &[Chapter]| -> HashMap<ChapterId, usize> {
+        chapters
+            .iter()
+            .enumerate()
+            .map(|(index, chapter)| (chapter.chapter_id, index))
+            .collect()
+    };
+    let (old_index, new_index) = (index(before), index(after));
+    let find = |id: &ChapterId| {
+        let old = *old_index.get(id)?;
+        let new = *new_index.get(id)?;
+        Some((old, before.get(old)?, new, after.get(new)?))
+    };
+    let mut changes = Vec::new();
+    for id in moved {
+        let (old, from, new, to) = find(id).ok_or_else(|| {
+            AppError::new("internal.bug").with_detail("Moved chapter left the narrative")
+        })?;
+        let mut change = chapter_change(context_id, from, to);
+        change.neighbors = Some(json!({
+            "before": chapter_neighbors(before, old),
+            "after": chapter_neighbors(after, new),
+        }));
+        changes.push(change);
+    }
+    let moved: HashSet<_> = moved.iter().collect();
+    for id in before.iter().map(|chapter| &chapter.chapter_id) {
+        if !moved.contains(id)
+            && let Some((_, from, _, to)) = find(id)
+            && (from.chapter_no != to.chapter_no || from.position_no != to.position_no)
+        {
+            changes.push(chapter_change(context_id, from, to));
+        }
+    }
+    Ok(changes)
+}
+
+pub(super) fn same_order(before: &[Chapter], after: &[Chapter]) -> bool {
+    before
+        .iter()
+        .map(|chapter| chapter.chapter_id)
+        .eq(after.iter().map(|chapter| chapter.chapter_id))
+}
+
+pub(super) fn find_chapter<'a>(
     conn: &Connection,
     chapters: &'a [Chapter],
     id: ChapterId,
@@ -410,14 +461,9 @@ fn chapter_snapshot(context_id: ContextId, chapter: &Chapter) -> Value {
     })
 }
 
-fn chapter_neighbors(chapters: &[Chapter], chapter_id: ChapterId) -> Value {
-    let index = chapters
-        .iter()
-        .position(|chapter| chapter.chapter_id == chapter_id);
-    let previous = index
-        .and_then(|index| index.checked_sub(1))
-        .and_then(|index| chapters.get(index));
-    let next = index.and_then(|index| chapters.get(index + 1));
+fn chapter_neighbors(chapters: &[Chapter], index: usize) -> Value {
+    let previous = index.checked_sub(1).and_then(|index| chapters.get(index));
+    let next = chapters.get(index + 1);
     json!({
         "previous_chapter_id": previous.map(|chapter| chapter.chapter_id),
         "next_chapter_id": next.map(|chapter| chapter.chapter_id),

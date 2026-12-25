@@ -1050,6 +1050,8 @@ fn journey_sort_rolls_back_second_failure() {
     assert!(result.is_err());
     assert_eq!(j.list_pinned_milestones().unwrap(), before);
 }
+#[path = "goal_archive_tests.rs"]
+mod goal_archive_tests;
 #[path = "goal_tests.rs"]
 mod goal_tests;
 

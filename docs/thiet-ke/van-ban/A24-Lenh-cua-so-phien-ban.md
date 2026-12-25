@@ -112,24 +112,12 @@ Chương 11 · đoạn 2 · Nét chữ nghiêng của cha.
 Bấm nhãn tab để đổi tên tại chỗ (thật: bấm đúp, chuột phải hoặc ⋯ › Đổi tên; Enter chốt, Esc hủy; xóa hết chữ thì dùng lại tên tài liệu). ⋯ khung Phụ: Đặt làm chính, Đổi chỗ, Tách cửa sổ, rồi Ghép về tab. ⋯ bảng Ghi chú: Mở cửa sổ lớn. Thêm và ⋯ tài liệu chỉ giữ lệnh hay dùng, dòng cuối là «Tất cả lệnh…».
 ### 4 · Bản đồ phiên bản
 Theo A13 §2, §5, F4 §3. Ba làn: VI v3 (bản biên tập), VI v5 (viết lại cảnh cầu, 12 mốc), EN v3 (bản dịch).
-Soạn thảo · Cầu Bến Gió
-#### Bản đồ phiên bản
-Tình huống
-(logo)Soạn thảo · Cầu Bến Gió · Bản đồ phiên bản — Lilikan
-(logo)
-Soạn thảo › Cầu Bến Gió
-## Bản đồ phiên bản
-+10 mốc
-Điểm gộp · Ch.11B → Ch.15
-Không có mốc khớp.
-Mở ở khung Phụ
-So sánh với bản đang thao tác
-Không còn mốc này. Chọn mốc khác trong Bản đồ phiên bản.
-Bấm một mốc để xem tên, giờ và lệnh. Tab đi qua mốc theo thời gian; ← → chuyển mốc cùng làn.
-Mọi thay đổi đã lưuBản chính: VI v3.2
-Hoàn tác
-Xem trong Lưu trữ
-Chấm hiện 12 px, vùng nhận bấm 32 × 32 px. Nét liền là phiên bản, nét đứt là bản dịch. «+10 mốc» gom các mốc dày, mở danh sách có ô lọc. Điểm gộp nhánh nằm trên bản đồ; cảnh báo ở cột Phiên bản dẫn tới đúng chỗ này.
+Bản đồ phiên bản xem và thử ở A13 mục 2. Mục này không còn bản thử riêng (24/12).
+Vùng bấm của mốcChấm hiện nhỏ, vùng nhận bấm từ 32 × 32 px. Đã đưa vào A13.
+Mốc dàyCác mốc giữa gom thành một nút «+n»; bấm mở danh sách ở cột chi tiết, có ô lọc. Đã đưa vào A13.
+Mốc đã mất«Không còn mốc này. Chọn mốc khác trong Bản đồ phiên bản.» Không mở mốc, giữ nguyên bản đồ.
+Điểm gộp nhánhCảnh báo ở cột Phiên bản (mục 2) mở điểm gộp ở A13 mục 5.
+Lệnh trên mốc: Mở ở khung Phụ, So sánh với bản đang thao tác, Ghim. Tab đi qua mốc theo thời gian; ← → chuyển mốc cùng làn.
 ### 5 · Viết tiếp theo điểm cục bộ
 Theo A13 §1, §6, 09 §01.3, 16 §2. Điểm Viết tiếp lưu nhánh, Doc, phiên bản và vị trí theo máy; còn hợp lệ thì dùng, không thì rơi về đích Mở thông thường của đúng nhánh.
 Thư viện › Soạn thảo · Mùa gió chướng
@@ -182,7 +170,8 @@ Danh mục lệnh: lệnh rời menu vẫn có ở đây với đích và điề
 | Tài liệu › Wiki · Xem tất cả | Toàn truyện › Hồ sơ Wiki | Đọc hồ sơ trong khung Tài liệu |
 | Bảng lệnh · @ | @ tên › Enter | Mở hồ sơ ở khung Tài liệu |
 
-#### Tình huống chung
+#### Tình huống của màn này
+Cách hiện chung ở A1.1 mục 6; bảng dưới chỉ ghi phần riêng.
 
 | Tình huống | Hiện thế nào | Mã |
 |---|---|---|
@@ -204,7 +193,7 @@ Bảng lệnh rộng 620 px ở trên vùng viết; khung Phụ chia đôi vùng
 Dữ liệu
 Danh mục lệnh theo ngữ cảnh và quyền; mốc phiên bản, nhánh, điểm gộp theo A13.
 Trạng thái
-Bảng «Tình huống chung» trên; mỗi bản thử có ô Tình huống.
+A1.1 mục 6 và bảng «Tình huống của màn này» trên; mỗi bản thử có ô Tình huống.
 Phím
 Ctrl+Shift+P, Ctrl+P, F2, Ctrl+Shift+M, F11, Ctrl+\; mới: ← → cho dải so sánh và mốc cùng làn. Khi Telex/VNI đang ghép chữ, Enter, Esc và mũi tên thuộc bộ gõ.
 Focus
@@ -273,7 +262,7 @@ Theo thiet-ke-man §5.
 | Dải lối dự phòng | Xem trong Lưu trữ (khi bản ở Lưu trữ) | Mở Lưu trữ, tô hàng | Quay lại về dải |
 
 ### 10 · Ca kiểm và phần còn chờ chốt
-Chạy được trên các bản thử ở mục 1–5.
+Chạy được trên các bản thử ở mục 1–3 và 5; ca bản đồ thử ở A13 mục 2.
 
 | Ca kiểm | Cách thử | Đúng khi |
 |---|---|---|
@@ -285,8 +274,8 @@ Chạy được trên các bản thử ở mục 1–5.
 | Chỉ đọc | Mục 2 · Tình huống «Kho chỉ đọc» | Tạo phiên bản, Đặt làm bản chính mờ |
 | Tách và ghép khung Phụ | Mục 3 · ⋯ khung Phụ › Tách cửa sổ › Ghép về tab | Khung Phụ trở lại đúng chỗ cũ |
 | Đổi tên tab về rỗng | Mục 3 · bấm nhãn, xóa hết, chốt | Tab dùng lại tên tài liệu «Cầu Bến Gió» |
-| +10 mốc | Mục 4 · bấm «+10 mốc», lọc «5.7» | Còn một mốc; chọn thì thanh dưới đổi theo |
-| Mốc đã mất | Mục 4 · Tình huống «Mốc đã mất», bấm VI v3.2 | Báo lỗi, không mở mốc |
+| +10 mốc | A13 mục 2 · bấm «+n» ở VI v5, lọc «5.7» | Còn một mốc; chọn thì thanh dưới đổi theo |
+| Mốc đã mất | Mở một mốc đã bị xóa từ liên kết cũ | Báo lỗi, không mở mốc |
 | Viết tiếp khác bản chính | Mục 5 · Viết tiếp | Mở VI v5 · đoạn 14, chip «bản đang viết» |
 | Mục lục mở bản chính | Mục 5 · Mục lục › Chương 12 › Mở | Mở VI v3.2; điểm Viết tiếp giữ VI v5 tới khi gõ |
 | Gõ dời điểm | Mục 5 · Mở từ Mục lục › Gõ thử › Về Thư viện | Viết tiếp nay là VI v3.2 · đoạn 1; Hoàn tác trả lại |

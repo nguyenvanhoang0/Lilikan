@@ -73,7 +73,7 @@ pub(crate) fn tl_arc_create(
     state: State<'_, AppState>,
     req: TlArcCreateReq,
 ) -> Result<TlArcCreateRes, AppError> {
-    commands::tl_arc_create(&state.session()?.vault, req)
+    commands::tl_arc_create(&state.session()?.vault, req, utc_now_ms()?)
 }
 
 #[tauri::command]

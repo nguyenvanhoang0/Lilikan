@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 df1247edf6dfe3457ee3155e56757fdd6f5a3bafea5b8837da22363f2ca74e9e
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 d6c6fe11775072e4996e54a14ca58283b22026d6f8b297987e2a78d029814fd1
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 b82d61d64c801fbdaf80506d1570319b55d906455074400e846a5652bc479b46
 
 import { invoke } from "@tauri-apps/api/core";
@@ -117,6 +117,26 @@ import type { LibVolumeDeleteReq } from "../../types/gen/LibVolumeDeleteReq";
 import type { LibVolumeDeleteRes } from "../../types/gen/LibVolumeDeleteRes";
 import type { LibVolumeUpdateReq } from "../../types/gen/LibVolumeUpdateReq";
 import type { LibVolumeUpdateRes } from "../../types/gen/LibVolumeUpdateRes";
+import type { PubProgressGetReq } from "../../types/gen/PubProgressGetReq";
+import type { PubProgressGetRes } from "../../types/gen/PubProgressGetRes";
+import type { PubReadinessConfirmReq } from "../../types/gen/PubReadinessConfirmReq";
+import type { PubReadinessConfirmRes } from "../../types/gen/PubReadinessConfirmRes";
+import type { PubReadinessRevokeReq } from "../../types/gen/PubReadinessRevokeReq";
+import type { PubReadinessRevokeRes } from "../../types/gen/PubReadinessRevokeRes";
+import type { PubRecordAddReq } from "../../types/gen/PubRecordAddReq";
+import type { PubRecordAddRes } from "../../types/gen/PubRecordAddRes";
+import type { PubRecordBindReq } from "../../types/gen/PubRecordBindReq";
+import type { PubRecordBindRes } from "../../types/gen/PubRecordBindRes";
+import type { PubRecordListReq } from "../../types/gen/PubRecordListReq";
+import type { PubRecordListRes } from "../../types/gen/PubRecordListRes";
+import type { PubTargetCreateReq } from "../../types/gen/PubTargetCreateReq";
+import type { PubTargetCreateRes } from "../../types/gen/PubTargetCreateRes";
+import type { PubTargetDefaultGetReq } from "../../types/gen/PubTargetDefaultGetReq";
+import type { PubTargetDefaultGetRes } from "../../types/gen/PubTargetDefaultGetRes";
+import type { PubTargetDefaultSetReq } from "../../types/gen/PubTargetDefaultSetReq";
+import type { PubTargetDefaultSetRes } from "../../types/gen/PubTargetDefaultSetRes";
+import type { PubTargetRenameReq } from "../../types/gen/PubTargetRenameReq";
+import type { PubTargetRenameRes } from "../../types/gen/PubTargetRenameRes";
 import type { SearchQueryReq } from "../../types/gen/SearchQueryReq";
 import type { SearchQueryRes } from "../../types/gen/SearchQueryRes";
 import type { SearchStatusReq } from "../../types/gen/SearchStatusReq";
@@ -225,28 +245,14 @@ type LibReviewListReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewListRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewResolveReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewResolveRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubProgressGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubProgressGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubReadinessConfirmReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubReadinessConfirmRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubReadinessRevokeReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubReadinessRevokeRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubRecordAddReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubRecordAddRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubRecordBindReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubRecordBindRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubRecordListReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubRecordListRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubTargetCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubTargetCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubTargetDefaultGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubTargetDefaultGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubTargetDefaultSetReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubTargetDefaultSetRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubTargetRenameReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubTargetRenameRes = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildRes = unknown; // Chờ ts-rs sinh kiểu.
+type TlChapterScenesGetReq = unknown; // Chờ ts-rs sinh kiểu.
+type TlChapterScenesGetRes = unknown; // Chờ ts-rs sinh kiểu.
+type TlSceneCreateFromTextReq = unknown; // Chờ ts-rs sinh kiểu.
+type TlSceneCreateFromTextRes = unknown; // Chờ ts-rs sinh kiểu.
+type TlTimelineCreateReq = unknown; // Chờ ts-rs sinh kiểu.
+type TlTimelineCreateRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -615,12 +621,20 @@ export function tlArcUpdate(req: TlArcUpdateReq): Promise<TlArcUpdateRes> {
   return invoke<TlArcUpdateRes>("tl_arc_update", { req }).catch(throwAppError);
 }
 
+export function tlChapterScenesGet(req: TlChapterScenesGetReq): Promise<TlChapterScenesGetRes> {
+  return invoke<TlChapterScenesGetRes>("tl_chapter_scenes_get", { req }).catch(throwAppError);
+}
+
 export function tlSceneArchive(req: TlSceneArchiveReq): Promise<TlSceneArchiveRes> {
   return invoke<TlSceneArchiveRes>("tl_scene_archive", { req }).catch(throwAppError);
 }
 
 export function tlSceneCreate(req: TlSceneCreateReq): Promise<TlSceneCreateRes> {
   return invoke<TlSceneCreateRes>("tl_scene_create", { req }).catch(throwAppError);
+}
+
+export function tlSceneCreateFromText(req: TlSceneCreateFromTextReq): Promise<TlSceneCreateFromTextRes> {
+  return invoke<TlSceneCreateFromTextRes>("tl_scene_create_from_text", { req }).catch(throwAppError);
 }
 
 export function tlSceneMove(req: TlSceneMoveReq): Promise<TlSceneMoveRes> {
@@ -633,6 +647,10 @@ export function tlSceneRestore(req: TlSceneRestoreReq): Promise<TlSceneRestoreRe
 
 export function tlSceneUpdate(req: TlSceneUpdateReq): Promise<TlSceneUpdateRes> {
   return invoke<TlSceneUpdateRes>("tl_scene_update", { req }).catch(throwAppError);
+}
+
+export function tlTimelineCreate(req: TlTimelineCreateReq): Promise<TlTimelineCreateRes> {
+  return invoke<TlTimelineCreateRes>("tl_timeline_create", { req }).catch(throwAppError);
 }
 
 export function tlTimelineList(req: TlTimelineListReq): Promise<TlTimelineListRes> {
