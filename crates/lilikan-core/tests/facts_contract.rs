@@ -1,0 +1,336 @@
+//! Nghiệm thu P-M59 qua API công khai: `moc.v1` trên kho mẫu với Timeline và Wiki thật.
+#![cfg(test)]
+
+use lilikan_core::{
+    common::{error::AppError, id::*},
+    contracts::facts::v1::*,
+    foundation::{
+        n1_vault::{
+            archive::ArchiveOperation,
+            storage::{DbFile, Vault},
+        },
+        n2_library::*,
+        n3_editor::{DocTarget, EdDocOpenReq, EdDocSaveReq, Editor, SaveKind},
+        n6_framework::configuration::*,
+    },
+    modules::{
+        m02_wiki::{
+            WikiReadProvider, lifecycle::merge_profiles_with_hooks, profile::archive_profile,
+        },
+        m04_tl::TimelineReadProvider,
+        m07_facts::{self as facts, Facts, FactsMerge, FactsReader},
+    },
+};
+use rusqlite::{Connection, Transaction, params};
+use serde::{Serialize, de::DeserializeOwned};
+use serde_json::{Value, json};
+use uuid::Uuid;
+
+const SAMPLE: &str = include_str!("../../../docs/phat-trien/sqlite/du_lieu_mau/workspace.sql");
+const CASES: &str = include_str!("../../../docs/phat-trien/hop-dong/gia/moc.v1.json");
+const SCHEMA: &str = include_str!("../../../docs/phat-trien/hop-dong/json/moc.v1.schema.json");
+const STORY: Uuid = Uuid::from_u128(0x10);
+const CONTEXT: ContextId = ContextId(Uuid::from_u128(0x11));
+const CHAPTER: ChapterId = ChapterId(Uuid::from_u128(0x13));
+const HANH: Uuid = Uuid::from_u128(0x21);
+const OTHER: Uuid = Uuid::from_u128(0x22);
+
+const READER: FactsReader<'static, TimelineReadProvider, WikiReadProvider> = FactsReader {
+    timeline: &TimelineReadProvider,
+    wiki: &WikiReadProvider,
+};
+
+struct Dir(std::path::PathBuf);
+impl Dir {
+    fn open() -> (Vault, Self) {
+        let dir = Self(std::env::temp_dir().join(format!("lilikan-facts-{}", Uuid::new_v4())));
+        (Vault::open(&dir.0).unwrap(), dir)
+    }
+    fn workspace(&self) -> Connection {
+        Connection::open(self.0.join("workspace.sqlite3")).unwrap()
+    }
+}
+impl Drop for Dir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn feature(vault: &Vault, key: &str, on: bool) {
+    cfg_module_set(
+        vault,
+        CfgModuleSetReq {
+            op_id: OpId::new(),
+            target: ScopeTarget::Story(StoryId(STORY)),
+            change: ModuleChange::Feature {
+                feature_key: key.into(),
+                enabled: on.into(),
+            },
+        },
+        5,
+    )
+    .unwrap();
+}
+
+// Kho mẫu chỉ có nội dung giữ chỗ `{}`, Timeline thật không đọc được thứ tự đoạn từ đó.
+// Lưu ba đoạn p1–p3 bằng Editor ở một kho khác rồi chép nguyên hàng nội dung sang.
+fn real_content(sample: &Connection) -> String {
+    let (vault, dir) = Dir::open();
+    let story_id = lib_story_create(&vault, LibStoryCreateReq { op_id: OpId::new() }, 1)
+        .unwrap()
+        .story_id;
+    let request = LibChapterCreateReq {
+        op_id: OpId::new(),
+        story_id,
+        context_id: None,
+        volume_id: None,
+    };
+    let target = DocTarget {
+        doc_id: lib_chapter_create(&vault, request, 1).unwrap().doc_id,
+        context_id: lib_story_get(&vault, LibStoryGetReq { story_id })
+            .unwrap()
+            .context_id,
+    };
+    let editor = Editor::new(vault);
+    let pane_id = "facts".to_string();
+    let head = editor
+        .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
+            target,
+            pane_id: pane_id.clone(),
+            is_main_pane: false,
+            workspace_key: None,
+        })
+        .unwrap();
+    let paragraphs = ["p1", "p2", "p3"].map(|id| {
+        json!({"type": "paragraph", "attrs": {"id": id},
+               "content": [{"type": "text", "text": "Nước lên quá bến."}]})
+    });
+    let saved = editor
+        .ed_doc_save(EdDocSaveReq {
+            op_id: OpId::new(),
+            target,
+            edit_token: editor.acquire_edit_rights(target, &pane_id).unwrap(),
+            pane_id,
+            expected_rev: head.revision_id,
+            save_kind: SaveKind::Manual,
+            content: json!({"type": "doc", "content": paragraphs}),
+        })
+        .unwrap()
+        .revision_id;
+    dir.workspace()
+        .query_row(
+            "SELECT b.* FROM content_blobs b JOIN doc_revisions r USING (content_key)
+             WHERE r.revision_id=?",
+            [saved.as_bytes()],
+            |row| {
+                let row = (0..7)
+                    .map(|i| row.get::<_, rusqlite::types::Value>(i))
+                    .collect::<Result<Vec<_>, _>>()?;
+                sample.execute(
+                    "INSERT INTO content_blobs VALUES (?,?,?,?,?,?,?)",
+                    rusqlite::params_from_iter(&row),
+                )?;
+                match &row[0] {
+                    rusqlite::types::Value::Text(key) => Ok(key.clone()),
+                    other => panic!("content key: {other:?}"),
+                }
+            },
+        )
+        .unwrap()
+}
+
+fn sample() -> (Vault, Dir) {
+    let (vault, dir) = Dir::open();
+    let conn = dir.workspace();
+    conn.pragma_update(None, "foreign_keys", true).unwrap();
+    let key = real_content(&conn);
+    let placeholder = "'k1', 'session_end'";
+    assert!(SAMPLE.contains(placeholder));
+    conn.execute_batch(&SAMPLE.replace(placeholder, &format!("'{key}', 'session_end'")))
+        .unwrap();
+    // Bỏ khả năng N4 trong kho mẫu để kho ghi được (cùng cách với bộ thử Wiki).
+    conn.execute(
+        "DELETE FROM vault_capabilities WHERE capability_key = 'n4.route_merge'",
+        [],
+    )
+    .unwrap();
+    drop(conn);
+    for key in ["wiki.prof", "tl.lin", "wiki.time"] {
+        feature(&vault, key, true);
+    }
+    (vault, dir)
+}
+
+fn read<T>(vault: &Vault, run: impl FnOnce(&Transaction) -> T) -> T {
+    vault.write(DbFile::Workspace, |tx| Ok(run(tx))).unwrap()
+}
+
+fn call<Q: DeserializeOwned, R: Serialize>(
+    parameters: &Value,
+    method: impl FnOnce(Q) -> Result<R, AppError>,
+) -> Value {
+    let request = serde_json::from_value(parameters.clone()).unwrap();
+    serde_json::to_value(method(request).unwrap()).unwrap()
+}
+
+fn check_schema(method: &str, actual: &Value) {
+    let mut root: Value = serde_json::from_str(SCHEMA).unwrap();
+    let item = |name: &str| json!({"$ref": format!("#/$defs/{name}")});
+    let shape = match method {
+        "state_at" => item("StateAt"),
+        "fact_history" => json!({"type": "array", "items": item("FactItem")}),
+        _ => item("StatesQueryResult"),
+    };
+    root.as_object_mut()
+        .unwrap()
+        .extend(shape.as_object().unwrap().clone());
+    jsonschema::validator_for(&root)
+        .unwrap()
+        .validate(actual)
+        .unwrap_or_else(|e| panic!("{method}: {e}"));
+}
+
+fn everything(mode: QueryMode) -> StatesQueryRequest {
+    StatesQueryRequest {
+        context_id: CONTEXT,
+        attribute_code: "dang_o".into(),
+        value: None,
+        from_chapter_id: Some(CHAPTER),
+        from_scene_id: None,
+        to_chapter_id: Some(CHAPTER),
+        to_scene_id: None,
+        mode,
+    }
+}
+
+fn history_of(profile_id: Uuid) -> FactHistoryRequest {
+    FactHistoryRequest {
+        context_id: CONTEXT,
+        profile_id,
+        attribute_code: None,
+    }
+}
+
+// Nghiệm thu P-M59: mọi ca của bản giả trên kho mẫu, kết quả trùng và đạt schema.
+#[test]
+fn sample_vault_matches_every_published_case() {
+    let (vault, _dir) = sample();
+    let cases: Value = serde_json::from_str(CASES).unwrap();
+    let cases = cases["ca"].as_array().unwrap();
+    assert!(!cases.is_empty());
+    read(&vault, |tx| {
+        for case in cases {
+            let (method, parameters) = (case["phuong_thuc"].as_str().unwrap(), &case["tham_so"]);
+            let actual = match method {
+                "state_at" => call(parameters, |q| READER.state_at(tx, q)),
+                "fact_history" => call(parameters, |q| READER.fact_history(tx, q)),
+                "states_query" => call(parameters, |q| READER.states_query(tx, q)),
+                _ => panic!("unknown method: {method}"),
+            };
+            check_schema(method, &actual);
+            assert_eq!(actual, case["ket_qua"], "{method} {parameters}");
+        }
+    });
+}
+
+// Nghiệm thu P-M59: gộp thật để lại dữ kiện trùng hệt ở hồ sơ cũ (P-M57), không thành kết quả thứ hai.
+#[test]
+fn a_merged_profile_never_shows_up_again() {
+    let (vault, _dir) = sample();
+    read(&vault, |tx| {
+        Facts {
+            tx,
+            timeline: &TimelineReadProvider,
+            wiki: &WikiReadProvider,
+            context_id: CONTEXT,
+            profile_id: OTHER,
+            attribute_code: "dang_o",
+        }
+        .record_from("\"Bến Gió\"", facts::Bound::Chapter(CHAPTER), 6)
+        .unwrap()
+    });
+    let found = |vault: &Vault| {
+        read(vault, |tx| {
+            READER.states_query(tx, everything(QueryMode::Sometime))
+        })
+        .unwrap()
+    };
+    assert_eq!(found(&vault).hits.len(), 2);
+    merge_profiles_with_hooks(
+        &vault,
+        OpId::new(),
+        OTHER,
+        HANH,
+        7,
+        &[&FactsMerge(&TimelineReadProvider)],
+    )
+    .unwrap();
+    let left: i64 = read(&vault, |tx| {
+        tx.query_row(
+            "SELECT count(*) FROM moc_fact_states WHERE profile_id=?",
+            params![OTHER.as_bytes()],
+            |r| r.get(0),
+        )
+        .unwrap()
+    });
+    assert_eq!(left, 1, "merge must leave the duplicate on the old profile");
+    let after = found(&vault);
+    assert!(after.unresolved.is_empty());
+    assert_eq!(after.hits.len(), 1);
+    assert_eq!(after.hits[0].profile_id, HANH);
+}
+
+// Nghiệm thu P-M59: hồ sơ Lưu trữ thật không có trong states_query, vẫn đọc được lịch sử.
+#[test]
+fn an_archived_profile_keeps_only_its_history() {
+    let (vault, _dir) = sample();
+    archive_profile(
+        &vault,
+        &ArchiveOperation {
+            op_id: OpId::new(),
+            root_object_id: HANH,
+            reason: None,
+            now: 7,
+        },
+    )
+    .unwrap();
+    read(&vault, |tx| {
+        let found = READER
+            .states_query(tx, everything(QueryMode::Sometime))
+            .unwrap();
+        assert_eq!((found.hits.len(), found.unresolved.len()), (0, 0));
+        assert_eq!(READER.fact_history(tx, history_of(HANH)).unwrap().len(), 1);
+    });
+}
+
+// Nghiệm thu P-M59: tắt từng tính năng ở Truyện thì cả ba hàm trả contract.provider_off.
+#[test]
+fn turning_either_feature_off_turns_the_contract_off() {
+    for key in ["wiki.time", "tl.lin"] {
+        let (vault, _dir) = sample();
+        feature(&vault, key, false);
+        read(&vault, |tx| {
+            let state = READER.state_at(
+                tx,
+                StateAtRequest {
+                    context_id: CONTEXT,
+                    profile_id: HANH,
+                    attribute_code: "dang_o".into(),
+                    chapter_id: Some(CHAPTER),
+                    scene_id: None,
+                    phase: Phase::During,
+                },
+            );
+            for error in [
+                state.err(),
+                READER.fact_history(tx, history_of(HANH)).err(),
+                READER
+                    .states_query(tx, everything(QueryMode::Changed))
+                    .err(),
+            ] {
+                assert_eq!(error.unwrap().code, "contract.provider_off", "{key}");
+            }
+        });
+    }
+}

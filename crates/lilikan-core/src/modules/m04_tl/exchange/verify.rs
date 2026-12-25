@@ -101,6 +101,16 @@ pub(super) fn verify(db: &Connection, rows: &[Value]) -> Result<()> {
         })? {
             return Err(bad(shape.kind));
         }
+        if shape.kind == ARC_KIND
+            && !db.query_row(
+                "SELECT EXISTS(SELECT 1 FROM objects WHERE object_id=?1 AND kind=?2
+                 AND owner_scope_id=?3)",
+                params![key.as_bytes(), ARC_KIND, id(v, "scope_id")?.as_bytes()],
+                |r| r.get::<_, bool>(0),
+            )?
+        {
+            return Err(bad("owner_scope_id"));
+        }
         if shape.kind == "tl_scene" {
             let scope = id(v, "owner_scope_id")?;
             if !db.query_row(

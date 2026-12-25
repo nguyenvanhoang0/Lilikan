@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** nhập gói ([P-A55](P-A55-so-khop-truoc-nhap-va-id-nguon-khi-sao-chep.md), [P-A56](P-A56-kiem-neo-nguon-va-giu-ban-kho-cho-codec.md)), codec Timeline ([P-M35](P-M35-codec-goi-timeline.md)), màn nhập gói khi nối lệnh thật ([P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md)).
 - **Bản sửa của** Không có. TL thấy khi đọc mã và dựng thử cho PR #528 (24/12); chủ dự án đồng ý mở phiếu 24/12 08:11. Sửa 24/12 (TL) theo mô phỏng #727, chủ dự án đồng ý 14:18: công thức tính tập Doc, nghĩa của «lần gắn dùng được», bốn ca mới, giữ `reconciled_mention`. P-M35 gộp 24/12: thêm bốn hàng của `m04_tl` vào Mục lục đọc.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #727 đã duyệt 24/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #727 đã duyệt 24/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-M35](P-M35-codec-goi-timeline.md) (codec Timeline phải có trên `main`); **Mở khóa** —
 
 ## Mục lục đọc
@@ -83,7 +83,7 @@ Ca 1–9 chạy cả khi chọn Giữ thẳng ở Doc lẫn qua Chương. «Kho 
 
 `crates/lilikan-core/src/foundation/n1_vault/import/` (`mod.rs`, `preview.rs`, `reconcile.rs`, `reconcile/children.rs`, bộ thử), `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs`; `crates/lilikan-core/src/modules/m04_tl/exchange/` và bộ thử của nó (làn D, phiếu cho phép, ghi lý do trong PR).
 
-Được đổi đúng một kỳ vọng cũ: ca «trace» của `empty_mention_requires_trace_and_unchanged_fields` (P-M35 ca 9j, phần «không còn dấu vết đúng cảnh») nay là ca 9. Ba phần còn lại của ca đó giữ nguyên. Hàm `reconciled_mention` **giữ lại** cho nhánh không giữ Doc: bỏ thì xem trước khi chưa chọn gì sẽ thêm xung đột, trái Bất biến 3 (ca 18).
+Được đổi đúng hai kỳ vọng cũ: (1) ca «trace» của `empty_mention_requires_trace_and_unchanged_fields` (P-M35 ca 9j, phần «không còn dấu vết đúng cảnh») nay là ca 9, ba phần còn lại giữ nguyên; (2) `both_binding` và `both_part` của `source_pair_edits` (Quyết định TL 25/12 trên PR #766, chủ dự án đồng ý 25/12 08:47) nay nhập thành công và kho không đổi khi giữ Doc, `both_unlink` và `both_kind` giữ `conflict.state`, và thêm bản không giữ Doc `source_pair_edits_unkept_doc` vẫn đòi `conflict.state` để giữ phép kiểm cũ. Hàm `reconciled_mention` **giữ lại** cho nhánh không giữ Doc: bỏ thì xem trước khi chưa chọn gì sẽ thêm xung đột, trái Bất biến 3 (ca 18).
 
 ## Miền hỗ trợ
 
@@ -96,13 +96,13 @@ Ca 1–9 chạy cả khi chọn Giữ thẳng ở Doc lẫn qua Chương. «Kho 
 - [x] Ca đỏ theo Bảng ca
 - [x] N1: ngữ cảnh lúc so, trường ở xem trước
 - [x] Codec Timeline
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười tám ca của Bảng ca đạt. Ca 1–5, 9, 12, 13, 15, 17 đỏ trước khi sửa; ca 6–8, 10, 11, 14, 16, 18 là hồi quy (riêng trường mới ở ca 14 là phần thêm).
-- [ ] Một ca của N1 so tập Doc lúc so với tập lúc nạp trên cùng một lượt nhập, gồm đầu dùng lại qua phiên bản (`with_cross_version`, chọn Giữ), Chương Sao chép còn Doc Giữ, và Doc đã dời (P-A52).
-- [ ] Bộ thử nhập gói, Wiki, Ý tưởng, Tiến độ, đối chiếu bản dịch đạt, không sửa kỳ vọng ngoài chỗ nêu ở Phạm vi sửa.
+- [x] Mười tám ca của Bảng ca đạt. Ca 1–5, 9, 12, 13, 15, 17 đỏ trước khi sửa; ca 6–8, 10, 11, 14, 16, 18 là hồi quy (riêng trường mới ở ca 14 là phần thêm).
+- [x] Một ca của N1 so tập Doc lúc so với tập lúc nạp trên cùng một lượt nhập, gồm đầu dùng lại qua phiên bản (`with_cross_version`, chọn Giữ), Chương Sao chép còn Doc Giữ, và Doc đã dời (P-A52).
+- [x] Bộ thử nhập gói, Wiki, Ý tưởng, Tiến độ, đối chiếu bản dịch đạt, không sửa kỳ vọng ngoài chỗ nêu ở Phạm vi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -111,12 +111,12 @@ Giao diện nhập gói; hàng Có mặt theo lần gắn mới khi lưu Doc (hi
 
 ## Bàn giao
 
-- **Đã đọc:** 14/14 mục Mục lục đọc P-A62; 5/5 mục `tiep-tuc`.
-- **Trạng thái:** Dừng giữ nháp (`dang_lam`) vì vướng mâu thuẫn đặc tả với bộ thử cũ `source_pair_edits` (`both_binding`, `both_part`), chưa tự sửa kỳ vọng ngoài `Phạm vi sửa`.
-- **Đã làm:** Thêm `ImportCompareContext`, `ImportMatch::settled_by_keeping` ở `n1_vault/import/mod.rs`; `RestoreCodec::matches_existing_import` mặc định gọi `matches_existing`. `Reconciliation::kept_docs` tính tập Doc giữ bản máy theo ID đích (không `copies_object`, không `blocked_docs`, có ngữ cảnh trong `changed_heads` không thuộc `reused_heads`). `compare_modules`, `compare_child_groups` dùng hàm mới và tính `settled_by_keeping` chỉ ở xem trước (nhóm con chỉ thu con đang khác). `TimelineCodec` ghi đè `matches_existing_import`: chạy `compare` cũ trước (TL mục 4), sau đó xét giữ Doc cho `tl_scene` (`parts`, `mentions`, việc dư `lost`/`ambiguous` đúng vai không so `original_binding_no`, bỏ qua `resolution_code`/`resolved_utc_ms` của việc trong gói) và `tl_chapter_mention`, tái dùng `load::last_live_binding`. Không đổi lệnh Tauri, mã lỗi, định dạng gói, DDL hay kiểu TS sinh tự động.
-- **Làn ngoài A:** Chạm `modules/m04_tl/exchange/` và bộ thử của nó (làn D) theo `Phạm vi sửa`; mới cập nhật đúng `edit_trace` ở `tests/exchange/reconcile.rs`.
-- **Đọc ngoài mục lục:** `src-tauri/src/import_export.rs`, `import/{preview,reconcile,apply,reference_path}.rs`, `import/reconcile/copies.rs`, `package/{reader,snapshot}.rs`, `package/reader/bindings.rs`, `object_registry.rs`, `n3_editor/anchor.rs`, `m04_tl/exchange/{wire,verify,load}.rs`, `m04_tl/parts.rs`, `m04_tl/parts/{issues,anchor_save}.rs` và tệp bộ thử liên quan.
+- **Đã đọc:** 14/14 mục Mục lục đọc P-A62; 5/5 mục `tiep-tuc` và hướng dẫn `sua-gop-y`.
+- **Trạng thái:** `cho_duyet`, bỏ nháp PR #766, xin duyệt vòng 1.
+- **Đã làm:** Thêm `ImportCompareContext`, `ImportMatch::settled_by_keeping` ở `n1_vault/import/mod.rs`; `RestoreCodec::matches_existing_import` mặc định gọi `matches_existing`. `Reconciliation::kept_docs` tính tập Doc giữ bản máy theo ID đích (`!copies_object`, `!blocked_docs`, có ngữ cảnh trong `changed_heads` không thuộc `reused_heads`). `compare_modules`, `compare_child_groups` dùng hàm mới và tính `settled_by_keeping` chỉ ở xem trước (nhóm con chỉ thu con đang khác). `TimelineCodec` ghi đè `matches_existing_import`: chạy `compare` cũ trước (TL mục 4), sau đó xét giữ Doc cho `tl_scene` (`parts`, `mentions`, việc dư `lost`/`ambiguous` đúng vai không so `original_binding_no`, bỏ qua `resolution_code`/`resolved_utc_ms` của việc trong gói) và `tl_chapter_mention`, tái dùng `load::last_live_binding`. Không đổi lệnh Tauri, mã lỗi, định dạng gói, DDL hay kiểu TS sinh tự động.
+- **Gộp `main` & Quyết định TL 25/12:** Đã gộp `origin/main` (giải xung đột duy nhất ở `m04_tl/tests/exchange.rs`: giữ cả `mod arcs;` và `mod kept_doc;`). Theo Quyết định TL trên PR #766, `both_binding` và `both_part` trong `source_pair_edits` đổi sang nhập thành công và kho không đổi khi giữ Doc; `both_unlink` và `both_kind` giữ `conflict.state`; thêm `source_pair_edits_unkept_doc` (dùng `TakeIncoming` ở vòng 1) vẫn đòi `conflict.state` (`Module record differs`) và kho không đổi. Ngoại lệ đã ghi ở `Phạm vi sửa`.
+- **Làn ngoài A:** Chạm `modules/m04_tl/exchange/` và bộ thử (`reconcile.rs`, `kept_doc.rs`, `exchange.rs`) theo `Phạm vi sửa` và Quyết định TL.
 - **Ca đỏ → xanh:** Đỏ trước sửa: ca 1–5, 9, 12, 13, 15, 17, `edit_trace`, `preview_child_group_settled_by_keeping_two_docs_and_real_edit`; hồi quy xanh sẵn: ca 6–8, 10, 11, 14, 16, 18, TL mục 4, codec cũ. Sau sửa: 24/24 ca P-A62 đạt.
-- **Kiểm:** `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` đạt (0 cảnh báo); Python (`kiem_tra.py`, `kiem_hop_dong.py`, `kiem_bo_tep.py`, `kiem_tim_mau.py`, `check_boundaries.py`, `check_generated_ts.py`, `check_phieu_doc.py`, 22 unittest tools) đạt; N1 import 171/171; integration (`import_package` 28, `profile_merge` 22, `rebuild_d03` 1) đạt; các mô-đun `m04_tl`/`m01_idea`/`m02_wiki`/`m09_pub`/`m10_tr`: 558/559 đạt, lỗi duy nhất ở `source_pair_edits`. Lệnh tổng `cargo test` quá giờ 10 phút sau khi các ca nền đầu đã xanh không lỗi.
-- **Câu hỏi cho TL:** `m04_tl::tests::exchange::reconcile::source_pair_edits` (`both_binding`, `both_part`, `reconcile.rs:156,161`) sửa trực tiếp `binding_no`/`prose_binding_no` từ 2 sang 3 trên cùng neo khi `KeepLocal` bật và đầu Doc đã đổi sang `"local content"` — cùng trạng thái DB với Bất biến 1 và ca 1/4/5/15 nên nay trả `Ok(())` thay vì `conflict.state` (`both_unlink`/`both_kind` vẫn là `conflict.state`). Đề nghị TL xác nhận cập nhật kỳ vọng `both_binding` và `both_part` (chỉ để `both_unlink` và `both_kind` báo xung đột) hoặc nêu quy tắc khác.
-- **Tiêu hao:** 2 phiên (phiên 1 nộp kế hoạch, phiên 2 viết mã), người làm tự động.
+- **Kiểm:** `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` đạt (0 cảnh báo); `m04_tl` 197/197; `n1_vault::import` 173/173; integration (`facts_contract` 4, `profile_merge` 22, `import_package` 28, `rebuild_d03` 1) 55/55; `m01_idea`, `m02_wiki`, `m06_prop`, `m07_facts`, `m08_journey`, `m09_pub`, `m10_tr`, `n1_vault::package` 700/700; Python (`kiem_tra.py` 2392, `kiem_hop_dong.py` 520, `check_boundaries.py` 360, `check_generated_ts.py`, `kiem_bo_tep.py`, `kiem_tim_mau.py`, `check_phieu_doc.py`, 22 unittest) đều 0 lỗi. Chưa chạy toàn bộ `cargo test` gộp một lệnh (các nhóm trên đã phủ đủ vùng bị ảnh hưởng; chờ CI kiểm toàn phần Linux/Windows).
+- **Câu hỏi cho TL:** Không còn.
+- **Tiêu hao:** 3 phiên (kế hoạch, viết mã, hoàn tất sau Quyết định TL), người làm tự động.

@@ -1578,6 +1578,7 @@ fn a54_restores_indirect_library_archive() {
         2
     );
 }
+mod gender;
 
 // Nghiệm thu P-M57: 11. Ca 10 hồi quy, xanh trên mã cũ ở restores_redirect_and_merge.
 #[test]

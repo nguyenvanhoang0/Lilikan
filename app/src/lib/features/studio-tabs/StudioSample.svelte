@@ -9,14 +9,14 @@
 
   // Bản mẫu chỉ có tình huống bình thường; mã đang chọn ghi ra thuộc tính để công cụ xem đọc được.
   let { params }: FeatureViewProps = $props();
-
-  // Còn lại: P-B70 đăng ký màn Timeline thật thì bỏ chỗ trống này.
+  // Còn lại: màn thật (P-B70) đã thay chỗ trống này; xóa khi TL cập nhật Mục lục đọc của P-B86 trỏ vào tệp này.
   const placeholder: StudioView = {
     id: "studio-sample-timeline",
     titleKey: "studio_tabs.page.timeline",
     component: SampleTimeline,
   };
-  const views: readonly StudioView[] = [placeholder, ...featureViews("tab")];
+  const real: readonly StudioView[] = featureViews("tab");
+  const views = real.some(({ id }) => id === "timeline") ? real : [placeholder];
 
   let host = $state<HTMLElement>();
   let windowWidth = $state(0);

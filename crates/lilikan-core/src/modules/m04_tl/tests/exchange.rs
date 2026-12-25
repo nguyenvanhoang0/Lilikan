@@ -54,7 +54,7 @@ impl Case {
             .unwrap();
         let key = f.timeline();
         let scene = f.scene(key, "first");
-        let arc = create_arc(&f.vault, f.context, OpId::new(), "arc", None).unwrap();
+        let arc = create_arc(&f.vault, f.context, OpId::new(), "arc", None, NOW).unwrap();
         add_arc_member(
             &f.vault,
             f.context,
@@ -258,7 +258,7 @@ fn disabled() {
 #[test]
 fn two_arcs() {
     let c = Case::new();
-    let id = create_arc(&c.f.vault, c.f.context, OpId::new(), "other", None).unwrap();
+    let id = create_arc(&c.f.vault, c.f.context, OpId::new(), "other", None, NOW).unwrap();
     add_arc_member(
         &c.f.vault,
         c.f.context,
@@ -501,7 +501,8 @@ fn local_arc() {
         Ok(())
     })
     .unwrap();
-    import(&dest, &p, &[(c.f.story.0, ImportDecision::KeepLocal)]);
+    let keep = [c.f.story.0, c.arc].map(|id| (id, ImportDecision::KeepLocal));
+    import(&dest, &p, &keep);
     assert_eq!(
         count(&dest, "SELECT count(*) FROM tl_arcs WHERE title='local'"),
         1
@@ -597,6 +598,7 @@ fn absent_chapter() {
     );
     assert_eq!(count(&v, "SELECT count(*) FROM tl_mentions"), 1);
 }
+mod arcs;
 mod kept_doc;
 mod reconcile;
 mod subjects;

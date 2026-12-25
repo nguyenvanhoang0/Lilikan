@@ -29,7 +29,7 @@ fn edited_title(arc: bool) {
     let p = c.package();
     let v = c.restore(&p).unwrap();
     let (table, owner) = if arc {
-        ("tl_arcs", c.f.story.0)
+        ("tl_arcs", c.arc)
     } else {
         ("tl_scenes", c.scene)
     };

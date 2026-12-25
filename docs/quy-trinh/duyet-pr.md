@@ -1,7 +1,7 @@
 # Lilikan · Danh sách kiểm khi duyệt PR
 
 - **Tạo lúc** 2026-12-03 16:45 (UTC+07:00)
-- **Ảnh hưởng đến** [.github/pull_request_template.md](../../.github/pull_request_template.md) (người mở PR điền theo cùng các mục). Cập nhật 04/12: duyệt hết danh sách một lần, phân mức góp ý, luật các vòng (mục 7). Cập nhật 05/12: bốn điều kiện của lỗi Chặn (điều kiện 4 tính theo đầu vào có thể xuất hiện thật), câu hỏi cho chủ dự án, ngân sách bản sửa (mục 7); loại phiếu, gộp sớm, đóng băng quy ước (mục 8); tra tài liệu trước khi hỏi, câu trả lời đòi thêm cơ chế (mục 7). Xem lại sau đợt 2 theo số vòng ghi ở phiếu; không giảm so với đợt đầu thì gỡ phần thêm. Cập nhật 23/12 (chủ dự án đồng ý 08:39): ca chập chờn trên Windows chỉ chạy lại **1 lần**, thêm nhóm `b37_*`, PR danh mục của TL không chạy lại (mục 1, mục 8); áp cho cả PR đang mở vì chỉ bớt thời gian chờ, không nới điều kiện về mã. Cập nhật 23/12 (chủ dự án đồng ý 11:04): CI chỉ chạy job nặng theo loại thay đổi, **job bị bỏ qua tính là đạt** (mục 1).
+- **Ảnh hưởng đến** [.github/pull_request_template.md](../../.github/pull_request_template.md) (người mở PR điền theo cùng các mục). Cập nhật 04/12: duyệt hết danh sách một lần, phân mức góp ý, luật các vòng (mục 7). Cập nhật 05/12: bốn điều kiện của lỗi Chặn (điều kiện 4 tính theo đầu vào có thể xuất hiện thật), câu hỏi cho chủ dự án, ngân sách bản sửa (mục 7); loại phiếu, gộp sớm, đóng băng quy ước (mục 8); tra tài liệu trước khi hỏi, câu trả lời đòi thêm cơ chế (mục 7). Xem lại sau đợt 2 theo số vòng ghi ở phiếu; không giảm so với đợt đầu thì gỡ phần thêm. Cập nhật 23/12 (chủ dự án đồng ý 08:39): ca chập chờn trên Windows chỉ chạy lại **1 lần**, thêm nhóm `b37_*`, PR danh mục của TL không chạy lại (mục 1, mục 8); áp cho cả PR đang mở vì chỉ bớt thời gian chờ, không nới điều kiện về mã. Cập nhật 23/12 (chủ dự án đồng ý 11:04): CI chỉ chạy job nặng theo loại thay đổi, **job bị bỏ qua tính là đạt** (mục 1). Cập nhật 24/12 (chủ dự án đồng ý 16:37): gộp nhiều PR đã Đạt bằng một lượt CI, không chờ lại CI khi xung đột chỉ ở tài liệu (mục 8, "Gộp nhanh PR đã Đạt"); áp cho cả PR đang mở vì chỉ bớt thời gian chờ.
 - **Bản sửa của** Không có.
 
 Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn duyệt lần cuối) đi **hết** danh sách theo thứ tự và báo mọi lỗi trong một lần; không dừng ở mục đầu tiên không đạt. Mục 1 đỏ (CI) là lỗi chặn, nhưng vẫn duyệt các mục còn lại để người làm sửa một lượt. Cách phân mức và số vòng ở mục 7.
@@ -9,13 +9,13 @@ Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn 
 ## 1. Máy kiểm
 
 - [ ] **Khai báo đang duyệt trước khi đọc** (quyết định 19/12 của chủ dự án). Cổng bước 0 (`duyet-ke-hoach`, `duyet-1`, `duyet-2`) đạt thì bình luận một dòng lên PR «Đang duyệt kế hoạch · <tài khoản>» hoặc «Đang duyệt vòng N · <tài khoản>» rồi mới đọc. Đã có dòng khai báo của tài khoản khác cho cùng vòng mà chưa có báo cáo thì dừng, báo chủ dự án, không duyệt trùng.
-- [ ] CI xanh cả Linux và Windows. Không gộp khi đỏ, kể cả lỗi "không liên quan". Ngoại lệ: PR TL, PR bổ sung tài liệu hoặc quy trình gộp không chờ CI; PR danh mục của TL theo điều kiện riêng (mục 8, "Gộp PR TL, tài liệu và quy trình").
+- [ ] CI xanh cả Linux và Windows. Không gộp khi đỏ, kể cả lỗi "không liên quan". Ngoại lệ: PR TL, PR bổ sung tài liệu hoặc quy trình gộp không chờ CI; PR danh mục của TL theo điều kiện riêng (mục 8, "Gộp PR TL, tài liệu và quy trình"); gộp theo đợt và xung đột chỉ ở tài liệu (mục 8, "Gộp nhanh PR đã Đạt").
 - [ ] **CI theo loại thay đổi (23/12).** Job «Phạm vi thay đổi» xếp loại trước, rồi chỉ mở job nặng cần chạy. **Job bị bỏ qua (skipped) tính là đạt.** «CI 5/5» ở phiếu và quy trình cũ nay đọc là: mọi job được chạy đều xanh.
 
   | PR đổi | Job nặng được chạy |
   |---|---|
   | Tài liệu, phiếu, báo cáo định kì | không có |
-  | Chỉ `app/` | Giao diện, Linux và Windows |
+  | Chỉ `app/` | Giao diện, Linux và Windows (Windows gồm hai job, `1/2` và `2/2`) |
   | Chỉ `crates/`, `src-tauri/`, `Cargo.*` | Lõi Rust, Linux và Windows; Tauri, Windows |
   | `docs/phat-trien/sqlite/`, `docs/phat-trien/hop-dong/`, `tools/`, `.github/`, kiểu TS sinh, tệp của app mà mã Rust đọc, hoặc cả app và Rust | cả hai |
 
@@ -212,7 +212,30 @@ Quyết định 11/12 của chủ dự án: PR TL, và PR chỉ bổ sung tài l
 - **Điều kiện vẫn giữ.** Chủ dự án nói rõ cho gộp (quy tắc của TL). Trước khi gộp, chạy cục bộ `python3 tools/check_phieu_doc.py --fix`, mọi `tools/check_*.py`, `docs/phat-trien/sqlite/kiem_tra.py` và `docs/phat-trien/hop-dong/kiem_hop_dong.py`, đạt cả; liên kết nội bộ mới thêm mở được.
 - **CI đỏ hoặc chưa xong khi gộp.** Không chặn. Ghi một dòng trong bình luận quyết định hay lời báo kết quả: gộp lúc CI chưa xong hay đỏ ở job nào. Nếu job đỏ là job Hợp đồng dữ liệu và giao tiếp, báo ngay cho chủ dự án (có thể là lỗi tài liệu thật).
 - **PR danh mục của TL** (chủ dự án đồng ý 23/12 08:39). PR do TL mở, chỉ đổi tệp TOML danh mục, tham số, lệnh, mã lỗi (`danh_muc_ma.toml`, `tham_so_mac_dinh.toml`, `lenh_nen_v0.toml`, `loi.toml`), tệp TS do `tools/gen_ts.py` sinh từ chúng và tài liệu đi kèm. Gộp khi mọi job khác xanh và job Tauri (windows-latest) xanh hoặc chỉ đỏ ở nhóm ca của quy tắc tạm (mục 1); **không chạy lại**. Ca khác đỏ hoặc job khác đỏ thì không gộp. Ghi tên ca đỏ vào bình luận PR. PR có thêm migration, schema JSON, mã hoặc `tools/` thì theo mục 1.
-- **Không áp cho PR phiếu mã.** PR của người làm (kể cả PR đóng phiếu có mã) giữ nguyên mục 1.
+- **Không áp cho PR phiếu mã.** PR của người làm (kể cả PR đóng phiếu có mã) theo mục 1 và "Gộp nhanh PR đã Đạt" dưới đây.
+
+### Gộp nhanh PR đã Đạt
+
+Chủ dự án đồng ý 24/12 16:37. Hai cách dưới đây chỉ bớt lượt CI lặp lại. PR vẫn cần kết luận **Đạt** ở commit cuối của người làm và chủ dự án nói rõ cho gộp. Trước khi gộp, đọc cả bình luận lẫn mục **Review** của PR, vì có người duyệt đăng kết luận ở Review.
+
+**Gộp theo đợt.** Dùng khi có từ hai PR mã đã Đạt trở lên; PR lệch `main` hay chưa có CI ở commit mới nhất vẫn vào đợt được.
+
+1. TL tạo nhánh `lam/TL-ghep-dot-<ngày>-<giờ>` từ `main` mới nhất, gộp từng PR vào bằng merge commit (không squash, không rebase, để GitHub tự ghi các PR là đã gộp).
+2. TL chỉ gỡ xung đột mà hai bên cùng thêm dòng và giữ được cả hai. Xung đột phải chọn hay viết lại mã thì đưa PR đó ra khỏi đợt, trả về người làm. Hai PR thêm migration trùng số cũng tách ra.
+3. Chạy cục bộ biên dịch bộ thử và các lệnh kiểm nhanh, rồi mở một PR ghép, thân PR liệt kê số PR và commit của từng PR. CI chạy một lần ở PR này, thay cho CI của từng PR.
+4. CI xanh (hoặc theo hai quy tắc tạm ở mục 1): gộp PR ghép bằng merge commit. Trước khi gộp, đối chiếu đầu nhánh của từng PR còn đúng commit đã ghép. `main` có thêm mã từ lúc ghép thì lấy `main` vào và chờ lượt CI mới; chỉ thêm tài liệu thì gộp luôn.
+5. CI đỏ ngoài hai quy tắc tạm: tìm PR gây đỏ, dựng lại đợt không có PR đó, báo người làm kèm nhật ký.
+
+Quy tắc tạm của nhóm ca Tauri Windows xét theo từng PR: PR nào trong đợt sửa các tệp nêu ở quy tắc đó thì cả đợt không được dùng quy tắc.
+
+**Xung đột chỉ ở tài liệu.** Một PR đã Đạt và CI đã xanh, sau đó phải lấy `main` vào chỉ vì xung đột tài liệu, được gộp không chờ lượt CI mới khi đủ các điều kiện:
+
+- Mọi tệp xung đột nằm trong `docs/`, trừ `docs/phat-trien/sqlite/` và `docs/phat-trien/hop-dong/`. Commit lấy `main` không sửa tay tệp nào khác.
+- PR và phần `main` mới thêm không chạm `src-tauri/` (máy của TL không chạy đủ bộ thử này), `.github/`.
+- Bản đã lấy `main` chạy đạt trên máy TL: mọi `tools/check_*.py`, `kiem_tra.py`, `kiem_hop_dong.py`; PR có `app/` thì thêm `pnpm run check`, `lint`, `format:check`, `build`, `node --test` và trọn bộ Playwright; PR có mã Rust thì thêm `cargo clippy` và `cargo test -p lilikan-core`. Máy TL chạy Linux, nên phần Windows dựa vào lượt CI xanh trước đó.
+- TL ghi vào bình luận PR: commit có CI xanh, commit gộp, lệnh đã chạy và số ca đạt.
+
+Thiếu một điều kiện thì chờ CI như mục 1. CI trên `main` đỏ ngay sau lượt gộp kiểu này thì TL xử lý trước mọi lượt gộp khác.
 
 ### Đóng băng quy ước và quy trình theo đợt
 
