@@ -5,11 +5,11 @@
 - **Bản sửa của** Không có. Phiếu nối của [P-B84](P-B84-bo-cong-cu-cua-truyen.md). Mô phỏng #830 thấy app không có chỗ nào bật mô-đun. Chủ dự án đồng ý 25/12 10:18. Sửa 25/12 (TL) theo mô phỏng #858, chủ dự án đồng ý 15:37: cách viết của Truyện mới, đường lấy lệnh, trạng thái chờ của bản xem trước.
 
 - **Làn** B · **Bước** Đợt 3 (bước 4) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #858 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-C25](P-C25-doi-cong-cu-xem-truoc-hoan-tac.md) ([P-B84](P-B84-bo-cong-cu-cua-truyen.md) đã gộp #822); **Mở khóa** —
+- **Cần có trước** [P-C25](P-C25-doi-cong-cu-xem-truoc-hoan-tac.md), [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) ([P-B84](P-B84-bo-cong-cu-cua-truyen.md) đã gộp #822); **Mở khóa** —
 
 ## Mục lục đọc
 
-**12 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E04`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E04`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@
 | 4 | `app/src/lib/features/toolset/preview.ts` | dòng 1–110 | 1–110 | 441 |
 | 5 | `app/src/lib/features/toolset/labels.ts` | dòng 1–156 | 1–156 | 530 |
 | 6 | `app/src/lib/features/toolset/sample.ts` | dòng 1–85 | 1–85 | 399 |
-| 7 | `app/src/lib/shell/registry.ts` | dòng 1–50 | 1–50 | 236 |
+| 7 | `app/src/lib/shell/registry.ts` | dòng 1–50 | 1–50 | 257 |
 | 8 | `src-tauri/src/configuration.rs` | dòng 20–75 | 20–75 | 148 |
 | 9 | `docs/phieu/P-B84-bo-cong-cu-cua-truyen.md` | dòng 94–133 | 94–133 | 658 |
 | 10 | `app/src/lib/bridge/app-commands.ts` | dòng 1–32 | 1–32 | 189 |
@@ -43,7 +43,7 @@ Trong app thật, ở trang «Mùa gió chướng», tác giả bấm «Bộ cô
 
 ## Hợp đồng
 
-- **Hai lệnh:** `cfg_scope_get` (đã có trong danh mục, chưa đăng ký) và `cfg_tools_change` (mới, loại `mutation`, bước 2, mô tả «Xem trước, áp hoặc hoàn tác một thay đổi công cụ ở Truyện, Quyển hay mặc định cho Truyện mới (dùng: E04, TL 25/12)») gọi `change_tools`. Đích mặc định cho Truyện mới gửi không kèm ID.
+- **Hai lệnh:** `cfg_scope_get` (đăng ký ở [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md)) và `cfg_tools_change` (mới, loại `mutation`, bước 2, mô tả «Xem trước, áp hoặc hoàn tác một thay đổi công cụ ở Truyện, Quyển hay mặc định cho Truyện mới (dùng: E04, TL 25/12)») gọi `change_tools`. Đích mặc định cho Truyện mới gửi không kèm ID.
 - **Màn lấy lệnh** qua `appCommands()` của [P-B97](P-B97-xuat-markdown-that.md); không sửa `lib/shell/`.
 - **Mọi kết quả lấy từ lõi.** Bỏ phép tính trạng thái ở `toolset.ts`; `preview.ts` chỉ dựng dòng chữ từ `before`, `after`, `volumes`. Hai ca Quyển ở quyết định TL của P-B84 theo lõi, đổi ca thử tương ứng; mô-đun gốc bật kèm có dấu «tự chỉnh» và nút Đặt lại, đổi ca `turning_on_a_module_brings_its_roots_at_basic_without_marking_them`. Phép tính cũ dời sang một tệp **chỉ dùng cho cầu mẫu và bản mẫu**, sửa theo lõi; khoảng 20 dòng ca chung được bộ thử Rust và Node cùng đọc để hai bên không lệch.
 - **Mở màn:** nút «Bộ công cụ» ở đầu trang Truyện, mở `#/p/toolset?story=<ID>`. Phạm vi là Truyện này, từng Quyển, và «Mặc định cho Truyện mới» (chưa có nhóm Soạn thảo trong Cài đặt thật nên đặt tạm ở đây, ghi Chỗ lệch).

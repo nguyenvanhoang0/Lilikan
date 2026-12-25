@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-24 21:53 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo; [P-E01](P-E01-danh-sach-timeline-that.md) (danh sách ở Thư viện); phiếu nối tab Timeline và Arc (dự kiến, sau [P-B70](P-B70-tab-timeline-va-cot-arc.md), [P-M49](P-M49-luu-tru-arc.md)).
-- **Bản sửa của** Không có. Số phiếu đã giữ chỗ từ kế hoạch đợt 3; phạm vi là phần của [P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md), tách phần Arc. Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #815, chủ dự án đồng ý 08:26: tách danh sách Timeline sang P-E01; kiểu có trạng thái «mất», Chương và editor đến cột qua ngữ cảnh, giữ bản mẫu với ID khác, thêm tệp vào Phạm vi.
+- **Bản sửa của** Không có. Số phiếu đã giữ chỗ từ kế hoạch đợt 3; phạm vi là phần của [P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md), tách phần Arc. Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #815, chủ dự án đồng ý 08:26: tách danh sách Timeline sang P-E01; kiểu có trạng thái «mất», Chương và editor đến cột qua ngữ cảnh, giữ bản mẫu với ID khác, thêm tệp vào Phạm vi. Sửa 25/12 (TL) theo mô phỏng #889, chủ dự án đồng ý 21:22: thêm mục đọc của P-M72, nguồn tên Quyển, cảnh nhiều phần, lùi biên qua đoạn trống.
 
-- **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #815 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #889 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) (khung Soạn thảo), [P-M72](P-M72-canh-cua-chuong-va-canh-tu-vung-chon.md) (lõi) đã gộp #842; [P-B43](P-B43-lenh-tauri-timeline.md), [P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md), [P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md) đã gộp; **Mở khóa** phiếu nối tab Timeline và Arc (dự kiến)
 
 ## Mục lục đọc
 
-**12 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B48`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**15 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B48`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -23,10 +23,13 @@
 | 8 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 285–375 | 285–375 | 300 |
 | 9 | `app/src/lib/features/scene-forms/scenes.ts` | dòng 16–45 | 16–45 | 124 |
 | 10 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 72–170 | 72–170 | 204 |
-| 11 | `app/src/lib/shell/registry.ts` | dòng 9–29 | 9–29 | 98 |
+| 11 | `app/src/lib/shell/registry.ts` | dòng 9–29 | 9–29 | 119 |
 | 12 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 21–36 | 21–36 | 66 |
+| 13 | `crates/lilikan-core/src/modules/m04_tl/chapter_scenes.rs` | dòng 37–215 | 37–215 | 753 |
+| 14 | `crates/lilikan-core/src/modules/m04_tl/chapter_scenes.rs` | dòng 434–444 | 434–444 | 55 |
+| 15 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 312–348 | 312–348 | 115 |
 
-TL thêm mục đọc của P-B95, P-M72 khi hai phiếu gộp.
+TL thêm mục đọc của P-B95 khi phiếu đó gộp.
 
 
 ## Mục tiêu
@@ -35,22 +38,22 @@ Trong app thật, tác giả viết Chương 12, mở cột Timeline ở ray cô
 
 ## Phạm vi sửa
 
-`app/src/lib/features/scene-forms/` (`register.ts` cho `scene-panel`; nguồn thật), `features/tool-rail/` (nhận danh sách qua props), khung Soạn thảo của P-B95 (gắn `ToolRail` và thanh nổi), `app/src/lib/text/` (hàm đổi offset), `app/src/lib/bridge/`, `app/tests/`; `crates/lilikan-core/src/modules/m04_tl/commands.rs`, `src-tauri/src/timeline.rs`, `src-tauri/src/main.rs`, bộ thử adapter (hai lệnh mới, chỉ chuyển Req sang ca dùng) và kiểu TS sinh lại. P-E01 cũng tạo `register.ts` ở thư mục này: bên gộp sau lấy `main`. Không đổi ca dùng.
+`app/src/lib/features/scene-forms/` (`register.ts` cho `scene-panel`; nguồn thật), `features/tool-rail/` (nhận danh sách qua props), khung Soạn thảo của P-B95 (gắn `ToolRail` và thanh nổi), `app/src/lib/text/` (hàm đổi offset), `app/src/lib/bridge/`, `app/tests/`; `crates/lilikan-core/src/modules/m04_tl/commands.rs` (được tách tệp con, tệp đã 630 dòng), `src-tauri/src/timeline.rs`, `src-tauri/src/main.rs`, bộ thử adapter (hai lệnh mới, chỉ chuyển Req sang ca dùng) và kiểu TS sinh lại. P-E01 cũng tạo `register.ts` ở thư mục này: bên gộp sau lấy `main`. Không đổi ca dùng.
 
 ## Hợp đồng
 
 - **Hai lệnh mới** (đã có trong danh mục từ 24/12): `tl_chapter_scenes_get`, `tl_scene_create_from_text`, gọi lõi của P-M72. Lệnh khác dùng của P-B43.
 - **Chương và editor đến cột** qua một ngữ cảnh Svelte do Soạn thảo cung cấp ở `app/src/lib/workspace/`: Chương của khung có focus gần nhất, editor đọc, hàm lưu. Không thêm trường vào `FeatureViewProps`. Màn không có ngữ cảnh thì ném lỗi rõ tên hàm.
-- **Kiểu cảnh** của P-B71 dùng `passage: null` cho cảnh dự kiến, nên thêm trạng thái thứ ba «mất» cho cảnh có phần bản văn mà neo mất. Tên loại cảnh lấy từ `scene_types` của lệnh.
+- **Kiểu cảnh** của P-B71 dùng `passage: null` cho cảnh dự kiến, nên thêm trạng thái thứ ba «mất» cho cảnh có phần bản văn mà neo mất. Tên loại cảnh lấy từ `scene_types` của lệnh. Cảnh có nhiều phần trong cùng Chương: mỗi phần một dòng vị trí, phần nào mất neo thì dòng đó báo «Cần gắn lại».
 - **Bản mẫu còn giữ** với ID `scene-panel-sample`; ca của P-B71 chỉ đổi đường dẫn. Ca ở `tool-rail.spec.js` đang dựng danh sách màn giả đổi theo props mới.
 - **Ray công cụ thật** chỉ có công cụ ở `register.ts` (`realFeatureViews("tool")`), nay là cột Timeline; không có công cụ nào thì không vẽ ray. Bảng Ghi chú mẫu không vào app thật. `ToolRail` nhận danh sách qua props.
 - **Cột** theo Chương của khung đang có focus gần nhất; bản thảo độc lập và Truyện chưa có Chương theo câu của P-B71; bản thảo nằm **trong** Truyện hiện «Bản thảo này chưa thuộc Chương nào nên chưa có cảnh.», không có «+ Cảnh dự kiến». ‹ › đổi Chương trong cột, không mở Doc; bấm cảnh của Chương chưa mở thì mở Chương đó rồi tô.
 - **Số đoạn** tính từ ID đoạn ở `first_paragraph`, `last_paragraph` trên editor đang mở; Chương chưa mở thì tính trên nội dung đọc bằng `ed_doc_open` chỉ đọc. Vị trí mất: dòng «Cần gắn lại», không bấm được.
-- **Cảnh dự kiến** trong cột là của cả Quyển, xếp cuối dưới một dòng nhỏ «Dự kiến của <Quyển>» («Chưa phân bổ» khi ngoài Quyển). «+ Cảnh dự kiến» gọi `tl_scene_create` vào nhóm đó.
-- **Tạo từ vùng chọn:** chốt bộ gõ → tính vùng (ID đoạn và offset của **cả hai** biên; biên cuối ở đầu một đoạn thì lùi về cuối đoạn có chữ ngay trước, để sửa hay xóa đoạn kế không làm cảnh mất chỗ) → `session.flush()` → gửi với `revision_id` vừa lưu. Lượt lưu này mang `manual` như `flush()` hiện nay. Lưu lỗi thì hộp ở lại, không gọi lệnh. `conflict.stale` thì lưu và gửi lại một lần với cùng `op_id`. Offset đổi từ UTF-16 sang Unicode scalar bằng hàm dùng chung, có ca emoji. Loại cảnh theo luật của P-B71. Khung chỉ đọc thì thanh nổi không hiện lệnh này.
+- **Cảnh dự kiến** trong cột là của cả Quyển, xếp cuối dưới một dòng nhỏ «Dự kiến của <Quyển>» («Chưa phân bổ» khi ngoài Quyển). Tên Quyển lấy từ dữ liệu Truyện mà Soạn thảo đang giữ, vì lệnh không trả. «+ Cảnh dự kiến» gọi `tl_scene_create` vào nhóm đó.
+- **Tạo từ vùng chọn:** chốt bộ gõ → tính vùng (ID đoạn và offset của **cả hai** biên; cả hai biên bám đoạn **có chữ** đầu tiên và cuối cùng trong vùng, như `readSelection`; biên cuối ở đầu một đoạn, hoặc chỉ chạm khoảng trắng của đoạn đó, thì lùi về cuối đoạn có chữ ngay trước, qua cả các đoạn trống, để sửa hay xóa đoạn kế không làm cảnh mất chỗ) → `session.flush()` → gửi với `revision_id` vừa lưu. Lượt lưu này mang `manual` như `flush()` hiện nay. Lưu lỗi thì hộp ở lại, không gọi lệnh. `conflict.stale` thì lưu và gửi lại một lần với cùng `op_id`. Offset đổi từ UTF-16 sang Unicode scalar bằng hàm dùng chung, có ca emoji. Loại cảnh theo luật của P-B71. Khung chỉ đọc thì thanh nổi không hiện lệnh này.
 - **Hoàn tác** ở thông báo gọi `tl_scene_archive`. Đọc lại cột sau mỗi lượt ghi và sau mỗi lượt lưu có đổi đoạn, không quá một lượt đọc đang chờ.
 - Tên Timeline chính lấy tên Truyện qua `t()`.
-- Timeline tắt (`enabled = false`): cột vẫn hiện cảnh đã có, lệnh ghi mờ, kèm câu `loi.module.off`.
+- Timeline tắt (`enabled = false`): cột vẫn hiện cảnh đã có (`ScenePanel` hiện giấu danh sách ở tình huống `off`, sửa), lệnh ghi mờ, kèm câu `loi.module.off`.
 
 ## Miền hỗ trợ
 
