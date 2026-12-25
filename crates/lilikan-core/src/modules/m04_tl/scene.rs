@@ -51,7 +51,7 @@ pub struct ScenePosition {
     pub before_scene_id: Option<Uuid>,
 }
 
-struct SceneRow {
+pub(super) struct SceneRow {
     timeline_id: Option<Uuid>,
     volume_id: Option<VolumeId>,
     lifecycle: String,
@@ -125,7 +125,7 @@ fn create_scene_in(
     })
 }
 
-fn insert_scene(
+pub(super) fn insert_scene(
     tx: &Transaction<'_>,
     timeline: Timeline,
     scope: ScopeTarget,
@@ -441,7 +441,7 @@ pub fn restore_scene_with_hooks(
     })
 }
 
-fn find_scene(
+pub(super) fn find_scene(
     conn: &Connection,
     context_id: ContextId,
     scene_id: Uuid,
@@ -469,7 +469,7 @@ fn require_scene(
     find_scene(conn, context_id, scene_id)?.ok_or_else(not_found)
 }
 
-fn require_placement_write(
+pub(super) fn require_placement_write(
     conn: &Connection,
     scope: ScopeTarget,
     volume_id: Option<VolumeId>,

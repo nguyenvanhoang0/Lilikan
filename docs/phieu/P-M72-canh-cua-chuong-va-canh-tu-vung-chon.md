@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `m04_tl`; cột Timeline ở Soạn thảo ([P-B48](P-B48-noi-timeline-canh.md)); [P-M66](P-M66-timeline-bao-canh-doi-cho.md) (cùng tệp).
 - **Bản sửa của** Không có. Lệnh Timeline hiện chỉ đọc cảnh dự kiến theo Quyển; cột Timeline của [P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md) cần cảnh theo Chương kèm đoạn. Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #800, chủ dự án đồng ý 08:26: gửi lại được nhận ra trước khi so bản, vị trí là ID đoạn, biên cuối ở đầu đoạn kế, khi chỉ mất đoạn cuối.
 
-- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #800 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #800 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232 (tự động II)
 - **Cần có trước** — ([P-M21](P-M21-timeline-phan-canh-co-neo.md), [P-B43](P-B43-lenh-tauri-timeline.md) đã gộp); **Mở khóa** [P-B48](P-B48-noi-timeline-canh.md)
 
 ## Mục lục đọc
@@ -77,15 +77,16 @@ Chương 12 có năm đoạn. Cảnh «Gặp ông lái đò» neo ở đoạn 1,
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Đọc theo Chương
-- [ ] Tạo từ vùng chọn
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Đọc theo Chương
+- [x] Tạo từ vùng chọn
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười bốn ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
-- [ ] Các ca của P-M20, P-M21, P-M22 vẫn đạt, không sửa kỳ vọng.
+- [x] Mười bốn ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+  Ca 5 xanh ngay trên bản rỗng (chỉ trả danh sách trống), tính là ca hồi quy.
+- [x] Các ca của P-M20, P-M21, P-M22 vẫn đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -93,3 +94,11 @@ Chương 12 có năm đoạn. Cảnh «Gặp ông lái đò» neo ở đoạn 1,
 Gắn cảnh dự kiến có sẵn vào đoạn; sửa, tách phần từ giao diện; lệnh và giao diện ([P-B48](P-B48-noi-timeline-canh.md)).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước bắt đầu, 10/10 mục phiếu, báo cáo mô phỏng #800. Ngoài mục lục: `timeline.rs`, `anchor_save.rs`, `find_visible_revision` của N4, DDL của `doc_heads`, `chapter_docs`, `chapter_placements` (viết câu đọc), bộ thử `reader.rs`, `parts.rs` của M4 (dựng dữ liệu), diff của #836.
+- **Đã xong** `read_chapter_scenes` và `create_scene_from_text` ở tệp mới `m04_tl/chapter_scenes.rs`. Thứ tự cảnh lấy thẳng từ `narrative` của `timeline.v1`. Lượt gửi lại được nhận ra ngay sau khi kiểm ngữ cảnh, trước Doc, Chương, công tắc và bản. Không đổi DDL, lệnh, kiểu TS hay hợp đồng `timeline.v1`.
+- **Chọn hẹp** Hai biên đổi chỗ sau khi dời đoạn: vị trí «mất» (`swapped_boundaries_are_not_a_range`). Chương trong Quyển đã Lưu trữ: `notfound.archived`, vì mạch kể cũng bỏ Chương đó.
+- **Kiểm** Bản rỗng (đọc trả trống, ghi gọi `create_story_scene`): 13/14 bộ thử mới đỏ. Mã thật: 14/14 đạt, `m04_tl` 191/191. `cargo test`: 2.051 ca của lõi đạt, 3 ca `p_c13_round_*` đỏ vì máy phiên chạy bằng root, chạy lại dưới `nobody` thì đạt; bộ thử tích hợp và `src-tauri` đạt. fmt, Clippy, kiểm SQLite, hợp đồng, `tools/check_*.py` đạt.
+- **Còn mở** CI trên PR. #836 (P-M66) cùng chạm `mod.rs`, `scene.rs`: bên gộp sau lấy `main` và thêm lời báo `SceneChange` cho `create_scene_from_text`, có ca kiểm. P-B48 nối lệnh.
+- **Tiêu hao** 1 phiên. Không có số đo hạn mức hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không có.
