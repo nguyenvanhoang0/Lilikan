@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi lối mở khung phụ: hồ sơ Wiki, bản dịch ([P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md)), Kiểm tra ([P-B98](P-B98-kiem-tra-trong-luc-viet.md)); [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md).
 - **Bản sửa của** Không có. A1.2 #116 (thiết kế 24/12, PR #804). Chủ dự án chốt 24/12 23:42: mỗi khung xếp chồng cao ít nhất 240 px. Sửa 25/12 (TL) theo mô phỏng #814, chủ dự án đồng ý 08:26: ví dụ theo kích thước vùng khung, hai câu khác nhau khi thiếu ngang và thiếu cao, hỏi cả khi mở khung phụ đầu tiên.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #814 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #814 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) đã gộp); **Mở khóa** phiếu nối các lối mở khung phụ (dự kiến)
 
 ## Mục lục đọc
@@ -89,7 +89,7 @@ A1.2 #116; A0 chưa vẽ hộp này. Dùng `Dialog` chung, ba nút, nút chính 
 - [x] Đang ba khung xếp chồng, hạ chiều cao: về Hai cột có tab con, không mất khung; nâng lại thì như cũ.
 - [x] Kéo khe hàng bằng chuột và phím: dừng ở 240 px.
 - [x] Ca của P-B63 đạt; chỉ được đổi kỳ vọng `stacked_rows_keep_one_fifth_of_divisible_height`, `row_grip_stops_at_one_fifth_for_mouse_and_keys` và lời gọi `effectiveLayout` (thêm chiều cao).
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #841, duyệt vòng 1 Đạt, CI xanh ở `69f2553`, gộp `a9b53bb` 25/12)
 - [ ] **Người kiểm:** xem hình trên Windows.
 
 ## Không làm

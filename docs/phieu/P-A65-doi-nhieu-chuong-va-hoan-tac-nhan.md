@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `n2_library`; màn dời, gom Chương và nhãn của [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md); mô-đun nhận `NarrativeChange` ([P-M69](P-M69-doi-moc-anh-huong-du-kien.md), [P-M70](P-M70-luot-menh-de-mat-canh.md)).
 - **Bản sửa của** Không có. Hai việc lõi còn thiếu ở Bàn giao của [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md), câu 2 TL đã chốt 24/12 14:18. Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #789, chủ dự án đồng ý 08:26: tách dấu của lượt dời khỏi lượt xóa Quyển, kiểm cả cảnh dự kiến và ý tưởng khi bỏ Quyển mới, thứ tự ghi khi trùng mili-giây, chốt kiểu trả về.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N2) · **Mô phỏng** #789 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N2) · **Mô phỏng** #789 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp #684, [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md) đã gộp #717); **Mở khóa** phiếu nối màn dời, gom Chương (dự kiến)
 
 ## Mục lục đọc
@@ -107,11 +107,11 @@ Hiện mỗi Chương là một lệnh dời riêng, đứt giữa chừng thì 
 
 ## Nghiệm thu
 
-- [ ] Hai mươi ba ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (trừ ca 13).
-- [ ] Ca ngẫu nhiên: 200 lượt dời nhóm bằng chuỗi lệnh lẻ, rồi hoàn tác ngược về trạng thái đầu.
-- [ ] 500 Chương trong Truyện 3.000 Chương: người làm đo và ghi thời gian ở Bàn giao.
-- [ ] Bộ thử cũ của `n2_library` đạt; chỉ đổi kỳ vọng `Moved`.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Hai mươi ba ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (trừ ca 13). (đủ bộ thử ở thân PR #855, người duyệt đối chiếu từng dòng)
+- [x] Ca ngẫu nhiên: 200 lượt dời nhóm bằng chuỗi lệnh lẻ, rồi hoàn tác ngược về trạng thái đầu. (`random_groups_equal_single_moves_and_undo_to_the_start`)
+- [x] 500 Chương trong Truyện 3.000 Chương: người làm đo và ghi thời gian ở Bàn giao. (0,84 giây dời, 0,41 giây hoàn tác, bản debug)
+- [x] Bộ thử cũ của `n2_library` đạt; chỉ đổi kỳ vọng `Moved`. (người duyệt chạy lại, đạt)
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #855, duyệt vòng 1 Đạt, CI xanh ở `737dde6`, gộp `99c02bf` 25/12)
 
 ## Không làm
 

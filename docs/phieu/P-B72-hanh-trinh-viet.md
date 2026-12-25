@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) (tab Hành trình viết)
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): hàng mục lớn thay ô Xem, hộp mục tiêu theo A27. Sửa 23/12 (TL) theo mô phỏng #641, chủ dự án đồng ý 14:01: ngày mẫu 23/11, lọc theo Quyển, màn mẫu của hộp mục tiêu, câu từng tình huống. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: P-B49 là phiếu nối lệnh. Sửa 24/12 (TL) theo mô phỏng #776, chủ dự án đồng ý 24/12 22:13: chỗ đặt 500 phiên, mục nào theo Phạm vi và Kỳ, lối hiện lại cột mốc đã ẩn, cách đếm mục tiêu và lần hẹn. Sửa 25/12 (TL) theo mô phỏng #810, chủ dự án đồng ý 08:26: ghi rõ các chỗ cố ý khác bản sao ở hộp Mục tiêu viết, số tiếng của phiên qua nửa đêm.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #810 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #810 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
@@ -86,7 +86,7 @@ Tác giả mở Hành trình viết của «Mùa gió chướng», xem các phi�
 - [x] Ca đo hình học: 500 phiên cuộn không mất hàng đang focus; số căn phải thẳng cột; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp, cả ở form cột mốc trong trang.
 - [x] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #831, duyệt vòng 1 Đạt, CI xanh ở `b316fed`, gộp `f3ae3b0` 25/12)
 - [ ] **Người kiểm:** xem hình trên Windows.
 
 ## Không làm
@@ -95,7 +95,7 @@ Mục Mục tiêu theo kỳ (A27, mức Nâng cao, phiếu riêng); xuất nhậ
 
 ## Bàn giao
 
-- **Trạng thái:** chờ duyệt vòng 1, PR #831. Đã đọc 7/7. Đọc thêm: phần Hành trình viết của A26 (HTML), màn `progress` (khuôn), props của `Tabs`, `Dialog`, `Dropdown`, `MenuButton`, `TextField`, `Toast`.
+- **Trạng thái:** đã gộp 25/12, PR #831. Đã đọc 7/7. Đọc thêm: phần Hành trình viết của A26 (HTML), màn `progress` (khuôn), props của `Tabs`, `Dialog`, `Dropdown`, `MenuButton`, `TextField`, `Toast`.
 - **Đã làm:** `#/p/journey` và `#/p/journey-goal` trên dữ liệu mẫu. Quy tắc lọc, sản lượng, cột mốc, mục tiêu là hàm thuần (`journey.ts`, `goals.ts`); màn chỉ nhận dữ liệu và hàm qua props.
 - **Kiểm:** `journey.spec.js` 26 ca, `journey.test.js` 11 ca. Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
 - **Cách hẹp nhất đã chọn:** chọn Quyển 2 thì mục Cột mốc vẫn hiện cột mốc của cả Truyện, vì lõi không gắn cột mốc với Quyển. Tạo cột mốc ngoài Phạm vi đang chọn thì Phạm vi đổi sang nơi thấy được nó. Lưu lại đúng chỉ tiêu hôm nay khi đang có lần hẹn thì bỏ lần hẹn.

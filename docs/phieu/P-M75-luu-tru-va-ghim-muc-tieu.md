@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `m08_journey`; hộp Mục tiêu viết của [P-B72](P-B72-hanh-trinh-viet.md); phiếu nối Hành trình viết (P-B49, dự kiến).
 - **Bản sửa của** Không có. Mô phỏng #776 của [P-B72](P-B72-hanh-trinh-viet.md) thấy lõi chưa có Lưu trữ mục tiêu và ghim mục tiêu, dù bảng đã có chỗ; chủ dự án đồng ý 24/12 22:13. Sửa 25/12 (TL) theo mô phỏng #803, chủ dự án đồng ý 08:26: dừng ngay từ ngày bỏ mục tiêu, thêm cột ngày Lưu trữ, thứ tự kiểm ở các ca biên.
 
-- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #803 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #803 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md), [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md) đã gộp); **Mở khóa** P-B49 (dự kiến)
 
 ## Mục lục đọc
@@ -90,7 +90,7 @@ Hiện lõi tạo, đổi, tạm dừng được mục tiêu, nhưng không bỏ
 
 - [x] Mười bảy ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [x] Bộ thử của P-M23, P-M29, P-B44 đạt; chỉ thêm hai trường ở chỗ tạo mục tiêu.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #843, duyệt vòng 1 về mã 0 Chặn; Tauri Windows chạy lại một lần thì xanh; CI xanh ở `3a6da4d`, gộp `0ea2f48` 25/12)
 
 ## Không làm
 

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** lượt mệnh đề ([P-M70](P-M70-luot-menh-de-mat-canh.md)), dữ kiện theo mốc ([P-M69](P-M69-doi-moc-anh-huong-du-kien.md)); phiếu nối lệnh Timeline.
 - **Bản sửa của** Không có. TL thấy thiếu khi rà [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md) 24/12: Chương đã có điểm báo ([P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md)), cảnh thì chưa; chủ dự án đồng ý 24/12 21:31. Sửa 25/12 (TL) theo mô phỏng #791, chủ dự án đồng ý 08:26: giờ của lượt dời cảnh, kiểu trả về của `relocated()`, cách lấy cảnh mới sau khi tách phần.
 
-- **Làn** D · **Bước** Đợt 4 (4-S) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N10) · **Mô phỏng** #791 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (4-S) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N10) · **Mô phỏng** #791 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp #684, [P-B43](P-B43-lenh-tauri-timeline.md) đã gộp #765); **Mở khóa** [P-M69](P-M69-doi-moc-anh-huong-du-kien.md), [P-M70](P-M70-luot-menh-de-mat-canh.md)
 
 ## Mục lục đọc
@@ -85,7 +85,7 @@ Cảnh 20.3 đang neo vào Chương 20. Tác giả gỡ neo rồi gắn cảnh v
 - [x] Mười hai ca của Bảng ca đạt; ca 1–7, 10 đỏ trước khi sửa.
 - [x] Bộ thử có sẵn của `m04_tl` đạt, không sửa kỳ vọng.
 - [x] `tools/check_boundaries.py` đạt.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #836, duyệt vòng 1 Đạt, CI xanh ở `5ae55cb`, gộp `ef7cc9f` 25/12)
 
 ## Không làm
 
