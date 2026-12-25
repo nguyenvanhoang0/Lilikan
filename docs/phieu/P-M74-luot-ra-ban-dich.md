@@ -113,3 +113,5 @@ Lệnh Tauri và giao diện (P-B50); ánh xạ cảnh; đổi cách tính «C�
 - **Còn mở** CI trên PR. P-B50 thêm lệnh `tr_review_add`, `tr_review_undo` và nối màn.
 - **Tiêu hao** 1 phiên. Không có số đo hạn mức hoặc đỉnh ngữ cảnh.
 - **Câu hỏi cho chủ dự án** Kho đã có Truyện, nhập gói từ máy khác và chọn Lấy bản gói cho Doc đã sửa ở cả hai máy: N1 chỉ ghi nội dung của gói thành một mốc mới, không nạp mốc gốc. Lượt rà trỏ mốc gốc đó không có chỗ gắn, nên hiện bị **bỏ qua, gói vẫn nhập**; các lượt khác giữ đủ, và app chưa báo có lượt bị bỏ. Giữ cách này, hay từ chối cả gói như liên kết nguồn đang làm khi thiếu mốc? Nghiêng về giữ: bỏ lượt rà chỉ làm bản dịch hiện lại «Cần rà», còn từ chối thì tác giả không lấy được bản dịch. Ca khóa hành vi: `import_leaves_out_reviews_of_revisions_the_vault_did_not_take`.
+
+**Trả lời (chủ dự án 25/12 14:56).** Nhập gói mà chọn Lấy bản gói thì lượt rà mới của gói không sang, tác giả rà lại; chấp nhận ở bản này. P-B50 nêu số lượt rà bị bỏ nếu lõi trả được. Phiếu nối lượt rà sang mốc mới viết sau.
