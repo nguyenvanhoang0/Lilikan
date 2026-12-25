@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `m06_prop`; lệnh gộp hồ sơ khi nối (truyền thêm một điểm nối).
 - **Bản sửa của** Không có. Hàng 8C-5 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Khung điểm nối đã có từ [P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md), phiếu này thêm phần của M6. Sửa 25/12 (TL) theo mô phỏng #798, chủ dự án đồng ý 08:26: đáp án hoàn tác theo cả mọi phiên bản, chuyển cả phần ghim, hàng của đích giữ lại vì trùng cũng phải còn nguyên, chỗ đặt bộ thử.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #798 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #798 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-M41](P-M41-menh-de-luot.md) đã gộp #605, [P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md) đã gộp #731); **Mở khóa** 8C-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
