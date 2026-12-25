@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use super::{
     narrative::{Fail, Log, history, replay, snapshot},
@@ -684,4 +684,482 @@ fn moves_500_of_3000_chapters() {
     undo(v, &req).unwrap();
     eprintln!("move {moved:?}, undo {:?}", clock.elapsed());
     assert_eq!(chapters(v, s, None), before);
+}
+
+fn raw_placements(v: &Vault, context_id: ContextId) -> Vec<(ChapterId, Option<VolumeId>, String)> {
+    v.read(DbFile::Workspace, |db| {
+        let mut stmt = db.prepare(
+            "SELECT chapter_id, volume_id, sort_key
+             FROM chapter_placements
+             WHERE context_id = ?1
+             ORDER BY sort_key, chapter_id",
+        )?;
+        let rows = stmt.query_map([context_id.to_bytes()], |row| {
+            Ok((
+                ChapterId::from_bytes(row.get(0)?),
+                row.get::<_, Option<[u8; 16]>>(1)?.map(VolumeId::from_bytes),
+                row.get::<_, String>(2)?,
+            ))
+        })?;
+        Ok(rows.collect::<Result<Vec<_>, _>>()?)
+    })
+    .unwrap()
+}
+
+fn assert_unique_keys(rows: &[(ChapterId, Option<VolumeId>, String)]) {
+    let unique: HashSet<_> = rows.iter().map(|(_, _, key)| key.as_str()).collect();
+    assert_eq!(unique.len(), rows.len(), "duplicate sort_key in {rows:?}");
+}
+
+fn op_after_keys(v: &Vault, op_id: OpId) -> HashMap<ChapterId, (Option<VolumeId>, String)> {
+    v.read(DbFile::Workspace, |db| {
+        let mut stmt = db.prepare(
+            "SELECT object_id, after
+             FROM structure_op_items
+             WHERE op_id = ?1 AND object_kind = 'chapter' AND neighbors IS NOT NULL",
+        )?;
+        let rows = stmt.query_map([op_id.to_bytes()], |row| {
+            Ok((ChapterId::from_bytes(row.get(0)?), row.get::<_, String>(1)?))
+        })?;
+        let mut out = HashMap::new();
+        for row in rows {
+            let (id, after) = row?;
+            let value: serde_json::Value = serde_json::from_str(&after).unwrap();
+            let volume_id = value["volume_id"]
+                .as_str()
+                .map(|raw| VolumeId(Uuid::parse_str(raw).unwrap()));
+            let sort_key = value["sort_key"].as_str().unwrap().to_owned();
+            out.insert(id, (volume_id, sort_key));
+        }
+        Ok(out)
+    })
+    .unwrap()
+}
+
+fn chapter_keys(v: &Vault, s: StoryId) -> Vec<(ChapterId, String)> {
+    chapters(v, s, None)
+        .into_iter()
+        .map(|chapter| (chapter.chapter_id, chapter.sort_key))
+        .collect()
+}
+
+fn set_archived(v: &Vault, s: StoryId, id: ChapterId, restore: bool) {
+    let req = LifecycleReq {
+        op_id: OpId::new(),
+        story_id: s,
+        context_id: None,
+        id,
+    };
+    if restore {
+        restore_chapter(v, req, false, 12, &[]).unwrap();
+    } else {
+        archive_chapter(v, req, 11, &[]).unwrap();
+    }
+}
+
+/// Dựng 4 Chương ngoài Quyển với khóa đầu `O`, `f`, `r`, `x` và dời Chương 3, 4 lên đầu.
+fn move_last_pair_to_front(v: &Vault) -> (StoryId, [ChapterId; 4], MoveChapters) {
+    let s = story(v);
+    let ids = [(); 4].map(|()| titled(v, s, None));
+    assert_eq!(
+        chapter_keys(v, s)
+            .into_iter()
+            .map(|(_, key)| key)
+            .collect::<Vec<_>>(),
+        ["O", "f", "r", "x"]
+    );
+    let req = request(
+        v,
+        s,
+        MoveVolume::None,
+        &[(ids[2], Some(ids[0])), (ids[3], Some(ids[0]))],
+    );
+    shift(v, &req).unwrap();
+    (s, ids, req)
+}
+
+// Nghiệm thu P-A70 ca 1.
+#[test]
+fn undo_replaces_both_taken_keys_across_reopen() {
+    let mut t = TestVault::new();
+    let (s, ids, req) = move_last_pair_to_front(t.vault());
+    let c5 = titled(t.vault(), s, None);
+    let c6 = titled(t.vault(), s, None);
+    let op = OpId::new();
+    undo_move_chapters(t.vault(), op, req.op_id, 20, &[], &[]).unwrap();
+
+    let v = t.reopen();
+    let ctx = context(v, s);
+    let rows = raw_placements(v, ctx);
+    assert_unique_keys(&rows);
+    assert_eq!(
+        chapter_keys(v, s),
+        [
+            (ids[0], "O".into()),
+            (ids[1], "f".into()),
+            (ids[2], "l".into()),
+            (c5, "r".into()),
+            (ids[3], "u".into()),
+            (c6, "x".into()),
+        ]
+    );
+    let after = op_after_keys(v, op);
+    assert_eq!(after.get(&ids[2]), Some(&(None, "l".into())));
+    assert_eq!(after.get(&ids[3]), Some(&(None, "u".into())));
+}
+
+// Nghiệm thu P-A70 ca 2.
+#[test]
+fn move_after_undo_with_replaced_keys_lands_between_chapters() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let (s, ids, req) = move_last_pair_to_front(v);
+    let c5 = titled(v, s, None);
+    let c6 = titled(v, s, None);
+    undo(v, &req).unwrap();
+
+    single(v, s, ids[0], None, Some(c5));
+    assert_eq!(
+        chapters(v, s, None)
+            .into_iter()
+            .map(|chapter| chapter.chapter_id)
+            .collect::<Vec<_>>(),
+        [ids[1], ids[2], ids[0], c5, ids[3], c6]
+    );
+    assert_unique_keys(&raw_placements(v, context(v, s)));
+}
+
+// Nghiệm thu P-A70 ca 3.
+#[test]
+fn undo_keeps_free_old_key_and_replaces_taken_one() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let (s, ids, req) = move_last_pair_to_front(v);
+    let c5 = titled(v, s, None);
+    undo(v, &req).unwrap();
+
+    assert_unique_keys(&raw_placements(v, context(v, s)));
+    assert_eq!(
+        chapter_keys(v, s),
+        [
+            (ids[0], "O".into()),
+            (ids[1], "f".into()),
+            (ids[2], "l".into()),
+            (c5, "r".into()),
+            (ids[3], "x".into()),
+        ]
+    );
+}
+
+// Nghiệm thu P-A70 ca 4.
+#[test]
+fn undo_respects_archived_holder_until_restored() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let (s, ids, req) = move_last_pair_to_front(v);
+    let c5 = titled(v, s, None);
+    set_archived(v, s, c5, false);
+    undo(v, &req).unwrap();
+
+    assert_unique_keys(&raw_placements(v, context(v, s)));
+    set_archived(v, s, c5, true);
+    assert_unique_keys(&raw_placements(v, context(v, s)));
+    assert_eq!(
+        chapter_keys(v, s),
+        [
+            (ids[0], "O".into()),
+            (ids[1], "f".into()),
+            (ids[2], "l".into()),
+            (c5, "r".into()),
+            (ids[3], "x".into()),
+        ]
+    );
+}
+
+// Ca kề bên P-A70 (Quyết định TL mục 1a): hàng detached = 1 và purged_stub vẫn giữ chỗ.
+#[test]
+fn undo_treats_detached_and_purged_rows_as_occupied() {
+    for mode in ["detached", "purged_stub"] {
+        let t = TestVault::new();
+        let v = t.vault();
+        let (s, ids, req) = move_last_pair_to_front(v);
+        let c5 = titled(v, s, None);
+        v.write(DbFile::Workspace, |tx| {
+            match mode {
+                "detached" => tx.execute(
+                    "UPDATE chapters SET detached = 1 WHERE chapter_id = ?1",
+                    [c5.to_bytes()],
+                )?,
+                _ => tx.execute(
+                    "UPDATE objects SET lifecycle = 'purged_stub' WHERE object_id = ?1",
+                    [c5.to_bytes()],
+                )?,
+            };
+            Ok(())
+        })
+        .unwrap();
+
+        undo(v, &req).unwrap();
+        let rows = raw_placements(v, context(v, s));
+        assert_unique_keys(&rows);
+        let by_id: HashMap<_, _> = rows.into_iter().map(|(id, _, key)| (id, key)).collect();
+        assert_eq!(by_id.get(&ids[2]).map(String::as_str), Some("l"), "{mode}");
+        assert_eq!(by_id.get(&c5).map(String::as_str), Some("r"), "{mode}");
+        assert_eq!(by_id.get(&ids[3]).map(String::as_str), Some("x"), "{mode}");
+    }
+}
+
+// Nghiệm thu P-A70 ca 5 (hồi quy, xanh trên mã cũ).
+#[test]
+fn undo_treats_key_held_by_same_group_as_free() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let s = story(v);
+    let ids = [(); 4].map(|()| titled(v, s, None));
+    let req = request(
+        v,
+        s,
+        MoveVolume::None,
+        &[(ids[2], Some(ids[0])), (ids[3], None)],
+    );
+    shift(v, &req).unwrap();
+    let moved_four = chapters(v, s, None)
+        .into_iter()
+        .find(|chapter| chapter.chapter_id == ids[3])
+        .unwrap();
+    assert_eq!(moved_four.sort_key, "r");
+
+    undo(v, &req).unwrap();
+    assert_unique_keys(&raw_placements(v, context(v, s)));
+    assert_eq!(
+        chapter_keys(v, s),
+        [
+            (ids[0], "O".into()),
+            (ids[1], "f".into()),
+            (ids[2], "r".into()),
+            (ids[3], "x".into()),
+        ]
+    );
+}
+
+// Nghiệm thu P-A70 ca 6 (hồi quy gửi lại cùng op_id; đỏ trên mã cũ nếu kiểm không trùng khóa).
+#[test]
+fn undo_with_new_key_replay_is_idempotent() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let (s, _, req) = move_last_pair_to_front(v);
+    let _c5 = titled(v, s, None);
+    let op = OpId::new();
+    undo_move_chapters(v, op, req.op_id, 20, &[], &[]).unwrap();
+
+    let ctx = context(v, s);
+    let expected_rows = raw_placements(v, ctx);
+    assert_unique_keys(&expected_rows);
+    let expected_ops = operations(v);
+    replay(v, || undo_move_chapters(v, op, req.op_id, 20, &[], &[]));
+    assert_eq!(raw_placements(v, ctx), expected_rows);
+    assert_eq!(operations(v), expected_ops);
+}
+
+// Nghiệm thu P-A70 ca 7.
+#[test]
+fn undo_replaces_taken_key_inside_former_volume() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let s = story(v);
+    let b = volume(v, s);
+    rename(v, "volumes", "volume_id", b.0);
+    let ids = [(); 3].map(|()| titled(v, s, Some(b)));
+    let req = request(v, s, MoveVolume::None, &[(ids[2], Some(ids[0]))]);
+    shift(v, &req).unwrap();
+    let c4 = titled(v, s, None);
+    let op = OpId::new();
+    undo_move_chapters(v, op, req.op_id, 20, &[], &[]).unwrap();
+
+    assert_unique_keys(&raw_placements(v, context(v, s)));
+    let returned = chapters(v, s, None)
+        .into_iter()
+        .find(|chapter| chapter.chapter_id == ids[2])
+        .unwrap();
+    assert_eq!(returned.volume_id, Some(b));
+    assert_eq!(returned.sort_key, "l");
+    let holder = chapters(v, s, None)
+        .into_iter()
+        .find(|chapter| chapter.chapter_id == c4)
+        .unwrap();
+    assert_eq!(holder.sort_key, "r");
+    let after = op_after_keys(v, op);
+    assert_eq!(after.get(&ids[2]), Some(&(Some(b), "l".into())));
+}
+
+// Nghiệm thu P-A70 ca 8 (Quyết định TL mục 2).
+#[test]
+fn second_move_undo_with_new_key_conflicts_first_undo() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let s = story(v);
+    let ids = [(); 3].map(|()| titled(v, s, None));
+    let first = request(v, s, MoveVolume::None, &[(ids[0], None)]);
+    shift(v, &first).unwrap();
+    let second = request(v, s, MoveVolume::None, &[(ids[0], Some(ids[1]))]);
+    shift(v, &second).unwrap();
+    let c4 = titled(v, s, None);
+    let holder = chapters(v, s, None)
+        .into_iter()
+        .find(|chapter| chapter.chapter_id == c4)
+        .unwrap();
+    assert_eq!(holder.sort_key, "x");
+
+    undo(v, &second).unwrap();
+    assert_unique_keys(&raw_placements(v, context(v, s)));
+    refused(v, "conflict.state", || undo(v, &first));
+}
+
+// Nghiệm thu P-A70 ca 9.
+#[test]
+fn random_undo_after_add_or_archive_never_duplicates_keys() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let (s, _, books) = shelf(v, 20);
+    let ctx = context(v, s);
+    let mut state = 70_u64;
+    let mut pick = |limit: usize| {
+        state = state
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        usize::try_from((state >> 33) % u64::try_from(limit).unwrap()).unwrap()
+    };
+    let mut occupied_hits = 0usize;
+    let mut archived_hits = 0usize;
+
+    for round in 0..200 {
+        let active = chapters(v, s, None);
+        let active_ids: Vec<_> = active.iter().map(|chapter| chapter.chapter_id).collect();
+        let old_keys: HashMap<_, _> = active
+            .iter()
+            .map(|chapter| (chapter.chapter_id, chapter.sort_key.clone()))
+            .collect();
+        let mut group = Vec::new();
+        let mut used = HashSet::new();
+        let mut moves = Vec::new();
+        // Đưa Chương cuối vào nửa số vòng để lượt thêm mới thường trùng khóa cũ.
+        if round % 2 == 0 {
+            let tail = *active_ids.last().unwrap();
+            let anchor = active_ids[pick(active_ids.len() - 1)];
+            used.insert(tail);
+            group.push(tail);
+            moves.push((tail, Some(anchor)));
+        }
+        for _ in 0..pick(4) {
+            let chapter = active_ids[pick(active_ids.len())];
+            if !used.insert(chapter) {
+                continue;
+            }
+            let anchor = if round % 2 == 0 {
+                Some(active_ids[pick(active_ids.len())])
+            } else {
+                Some(pick(active_ids.len() + 1))
+                    .filter(|index| *index < active_ids.len())
+                    .map(|index| active_ids[index])
+            };
+            if anchor == Some(chapter) {
+                continue;
+            }
+            group.push(chapter);
+            moves.push((chapter, anchor));
+        }
+        if moves.is_empty() {
+            continue;
+        }
+        let target = books
+            .get(pick(books.len() + 1))
+            .map_or(MoveVolume::None, |book| MoveVolume::Existing(*book));
+        let req = request(v, s, target, &moves);
+        shift(v, &req).unwrap();
+
+        let action = round % 3;
+        let mut archived_holder = None;
+        let mut restore_after = None;
+        if action == 0 {
+            titled(v, s, None);
+        } else if action == 1 {
+            let added = titled(v, s, None);
+            set_archived(v, s, added, false);
+            archived_holder = Some(added);
+            restore_after = Some(added);
+        } else if let Some(candidate) = active_ids.iter().copied().find(|id| !used.contains(id)) {
+            set_archived(v, s, candidate, false);
+            archived_holder = Some(candidate);
+        }
+
+        let before_undo = raw_placements(v, ctx);
+        let non_group: HashMap<_, _> = before_undo
+            .iter()
+            .filter(|(id, _, _)| !used.contains(id))
+            .map(|(id, _, key)| (*id, key.clone()))
+            .collect();
+        let non_group_keys: HashSet<_> = non_group.values().map(String::as_str).collect();
+        let hit = group
+            .iter()
+            .any(|id| non_group_keys.contains(old_keys[id].as_str()));
+        if hit {
+            occupied_hits += 1;
+            if let Some(holder) = archived_holder
+                && let Some(holder_key) = non_group.get(&holder)
+                && group.iter().any(|id| old_keys[id] == *holder_key)
+            {
+                archived_hits += 1;
+            }
+        }
+
+        undo(v, &req).unwrap();
+        let after_undo = raw_placements(v, ctx);
+        assert_unique_keys(&after_undo);
+        let after_by_id: HashMap<_, _> = after_undo
+            .into_iter()
+            .map(|(id, _, key)| (id, key))
+            .collect();
+        for (id, expected_key) in &non_group {
+            assert_eq!(after_by_id.get(id), Some(expected_key), "round {round}");
+        }
+        if let Some(added) = restore_after {
+            set_archived(v, s, added, true);
+            assert_unique_keys(&raw_placements(v, ctx));
+        }
+    }
+    assert!(occupied_hits > 30, "occupied_hits={occupied_hits}");
+    assert!(archived_hits > 15, "archived_hits={archived_hits}");
+}
+
+// Đo thời gian P-A70 (Quyết định TL mục 3): 500 trên 3.000 Chương đều bị giữ khóa cũ.
+#[test]
+#[ignore = "3000 chapters, 500 occupied keys, timing only"]
+fn undo_500_of_3000_occupied_chapters() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let s = story(v);
+    let ids: Vec<_> = (0..3000).map(|_| titled(v, s, None)).collect();
+    let old_keys: HashSet<_> = chapters(v, s, None)[2500..]
+        .iter()
+        .map(|chapter| chapter.sort_key.clone())
+        .collect();
+    let moves: Vec<_> = ids[2500..].iter().map(|id| (*id, Some(ids[0]))).collect();
+    let req = request(v, s, MoveVolume::None, &moves);
+    shift(v, &req).unwrap();
+    let added: Vec<_> = (0..500).map(|_| titled(v, s, None)).collect();
+    let added_set: HashSet<_> = added.iter().copied().collect();
+    let occupied = chapters(v, s, None)
+        .into_iter()
+        .filter(|chapter| added_set.contains(&chapter.chapter_id))
+        .filter(|chapter| old_keys.contains(&chapter.sort_key))
+        .count();
+    assert_eq!(occupied, 500);
+
+    let clock = std::time::Instant::now();
+    undo(v, &req).unwrap();
+    let elapsed = clock.elapsed();
+    let rows = raw_placements(v, context(v, s));
+    assert_eq!(rows.len(), 3500);
+    assert_unique_keys(&rows);
+    eprintln!("undo_500_of_3000_occupied_chapters: {elapsed:?}");
 }
