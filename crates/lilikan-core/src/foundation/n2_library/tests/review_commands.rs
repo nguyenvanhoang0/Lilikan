@@ -20,15 +20,27 @@ impl Queue {
         let scope = story(db.vault());
         let scene = Uuid::new_v4();
         let anchor = Uuid::new_v4();
-        let (ctx,id)=db.vault().write(DbFile::Workspace,|tx|{
- let ctx=storage::story_context(tx,scope,None)?;
- tx.execute("UPDATE stories SET title='A'",[])?;
- tx.execute("INSERT INTO objects(object_id,kind,owner_part,owner_scope_id,created_utc_ms,updated_utc_ms) VALUES(?1,'tl_scene','m04_tl',?2,1,1)",params![scene.as_bytes(),scope.to_bytes()])?;
- tx.execute("INSERT INTO tl_scenes(context_id,scene_id,title,created_utc_ms) VALUES(?1,?2,'S',1)",params![ctx.to_bytes(),scene.as_bytes()])?;
- review::enqueue_anchor_relink(tx,scope.0,ctx,anchor,scene,1)?;
- let id=tx.query_row("SELECT item_id FROM review_queue",[],|r|r.get(0))?;
- Ok((ctx,Uuid::from_bytes(id)))
- }).unwrap();
+        let (ctx, id) = db
+            .vault()
+            .write(DbFile::Workspace, |tx| {
+                let ctx = storage::story_context(tx, scope, None)?;
+                tx.execute("UPDATE stories SET title='A'", [])?;
+                tx.execute(
+                    "INSERT INTO objects(object_id,kind,owner_part,owner_scope_id,
+                                     created_utc_ms,updated_utc_ms)
+                 VALUES(?1,'tl_scene','m04_tl',?2,1,1)",
+                    params![scene.as_bytes(), scope.to_bytes()],
+                )?;
+                tx.execute(
+                    "INSERT INTO tl_scenes(context_id,scene_id,title,created_utc_ms)
+                 VALUES(?1,?2,'S',1)",
+                    params![ctx.to_bytes(), scene.as_bytes()],
+                )?;
+                review::enqueue_anchor_relink(tx, scope.0, ctx, anchor, scene, 1)?;
+                let id = tx.query_row("SELECT item_id FROM review_queue", [], |r| r.get(0))?;
+                Ok((ctx, Uuid::from_bytes(id)))
+            })
+            .unwrap();
         Self {
             db,
             scope,
@@ -87,36 +99,43 @@ impl ReviewTargetNames for TestNames {
         conn: &rusqlite::Connection,
         targets: &[ReviewTarget],
     ) -> Result<ReviewTitles, AppError> {
-        let mut names = ReviewTitles::new();
-        for &(ctx, id) in targets {
-            let name = if self.0 == "tl_scene" {
-                conn.query_row(
-                    "SELECT title FROM tl_scenes WHERE context_id=?1 AND scene_id=?2",
-                    params![ctx.unwrap().to_bytes(), id.as_bytes()],
-                    |r| r.get(0),
-                )?
-            } else {
-                conn.query_row(
-                    "SELECT title FROM wiki_profiles WHERE profile_id=?1",
-                    [id.as_bytes()],
-                    |r| r.get(0),
-                )?
-            };
-            names.insert((ctx, id), name);
-        }
-        Ok(names)
+        let sql = match self.0 {
+            "tl_scene" => {
+                "SELECT ctx,id,title FROM targets JOIN tl_scenes ON context_id=ctx AND scene_id=id"
+            }
+            "wiki_profile" => {
+                "SELECT ctx,id,title FROM targets JOIN wiki_profiles ON profile_id=id"
+            }
+            _ => return Err(AppError::new("io.unreadable")),
+        };
+        review_titles(conn, targets, sql)
     }
 }
+fn add_wiki(vault: &Vault, scope: Uuid) {
+    vault.write(DbFile::Workspace, |tx| {
+        let owner=Uuid::new_v4();
+        tx.execute(
+            "INSERT INTO objects(object_id,kind,owner_part,owner_scope_id,created_utc_ms,updated_utc_ms)
+             VALUES(?1,'wiki_profile','m02_wiki',?2,1,1)",
+            params![owner.as_bytes(),scope.as_bytes()],
+        )?;
+        tx.execute(
+            "INSERT INTO wiki_profiles(profile_id,title,created_utc_ms,updated_utc_ms)
+             VALUES(?1,'P',1,1)",[owner.as_bytes()],
+        )?;
+        let item = review::WikiRefReview{
+            scope_id:scope,owner_id:owner,attribute_id:Uuid::new_v4(),
+            purged_profile_id:Uuid::new_v4(),referenced_profiles:&[]
+        };
+        review::enqueue_wiki_ref_review(tx,&item,2)
+    }).unwrap();
+}
+
 #[test]
 // Nghiệm thu P-A72 ca 1.
 fn reopen_persists_both_sources() {
     let mut q = Queue::new();
-    q.db.vault().write(DbFile::Workspace,|tx|{
- let owner=Uuid::new_v4();
- tx.execute("INSERT INTO objects(object_id,kind,owner_part,owner_scope_id,created_utc_ms,updated_utc_ms) VALUES(?1,'wiki_profile','m02_wiki',?2,1,1)",params![owner.as_bytes(),q.scope.to_bytes()])?;
- tx.execute("INSERT INTO wiki_profiles(profile_id,title,created_utc_ms,updated_utc_ms) VALUES(?1,'P',1,1)",[owner.as_bytes()])?;
- review::enqueue_wiki_ref_review(tx,&review::WikiRefReview{scope_id:q.scope.0,owner_id:owner,attribute_id:Uuid::new_v4(),purged_profile_id:Uuid::new_v4(),referenced_profiles:&[]},2)
- }).unwrap();
+    add_wiki(q.db.vault(), q.scope.0);
     q.db.reopen();
     let page = q.list(json!({}));
     let items = page["items"].as_array().unwrap();
@@ -213,6 +232,7 @@ fn source_wins_race() {
         "conflict.stale"
     );
 }
+
 #[test]
 // Nghiệm thu P-A72 ca 5.
 fn retry_keeps_first_time() {
@@ -224,6 +244,7 @@ fn retry_keeps_first_time() {
         7
     );
 }
+
 #[test]
 // Nghiệm thu P-A72 ca 6.
 fn reopen_and_undo() {
@@ -256,14 +277,27 @@ fn restored_story_visible() {
     q.sql("UPDATE objects SET lifecycle='active',archive_op_id=NULL WHERE kind='story'");
     assert_eq!(q.list(json!({}))["items"][0]["item_id"], json!(q.id));
 }
+
 #[test]
 // Nghiệm thu P-A72 ca 8.
 fn library_has_no_story() {
     let q = Queue::new();
-    q.sql("UPDATE review_queue SET scope_id=(SELECT scope_id FROM scopes WHERE scope_kind='library'),context_id=NULL");
+    let scope: [u8; 16] =
+        q.db.vault()
+            .read(DbFile::Workspace, |db| {
+                Ok(db.query_row(
+                    "SELECT scope_id FROM scopes WHERE scope_kind='library'",
+                    [],
+                    |r| r.get(0),
+                )?)
+            })
+            .unwrap();
+    add_wiki(q.db.vault(), Uuid::from_bytes(scope));
     let p = q.list(json!({}));
     assert_eq!(p["items"][0]["story_title"], "");
+    assert_eq!(p["items"][0]["target_title"], "P");
 }
+
 #[test]
 // Nghiệm thu P-A72 ca 9.
 fn unknown_kind_survives_purge() {
@@ -276,6 +310,7 @@ fn unknown_kind_survives_purge() {
     assert_eq!(p["items"][0]["target_presence"], "missing");
     assert_eq!(p["items"][0]["target_title"], "");
 }
+
 #[test]
 // Nghiệm thu P-A72 ca 10.
 fn disabled_modules_keep_queue() {
@@ -298,6 +333,7 @@ fn disabled_modules_keep_queue() {
     assert_eq!(q.list(json!({}))["items"][0]["item_id"], json!(q.id));
     assert_eq!(q.change("open", "done", 5).unwrap()["state"], "done");
 }
+
 #[test]
 // Nghiệm thu P-A72 ca 11, hồi quy xanh trên mã cũ.
 fn source_reopens_same_row() {
@@ -316,6 +352,7 @@ fn source_reopens_same_row() {
         })
         .unwrap();
 }
+
 #[test]
 // Nghiệm thu P-A72 ca 12.
 fn read_only_queue() {
@@ -328,18 +365,66 @@ fn read_only_queue() {
         "vault.read_only"
     );
 }
+
 #[test]
 // Nghiệm thu P-A72 ca 13.
 fn scene_names_follow_context() {
     let q = Queue::new();
-    q.db.vault().write(DbFile::Workspace,|tx|{
- let branch=ContextId::new();
- tx.execute("INSERT INTO objects(object_id,kind,owner_part,owner_scope_id,created_utc_ms,updated_utc_ms) VALUES(?1,'context','n4',?2,1,1)",params![branch.to_bytes(),q.scope.to_bytes()])?;
- tx.execute("INSERT INTO contexts(context_id,scope_id,parent_context_id,context_kind,created_utc_ms) VALUES(?1,?2,?3,'branch',2)",params![branch.to_bytes(),q.scope.to_bytes(),q.ctx.to_bytes()])?;
- tx.execute("INSERT INTO tl_scenes(context_id,scene_id,title,created_utc_ms) VALUES(?1,?2,'B',2)",params![branch.to_bytes(),q.scene.as_bytes()])?;
- review::enqueue_anchor_relink(tx,q.scope.0,branch,Uuid::new_v4(),q.scene,2)
- }).unwrap();
+    q.db.vault().write(DbFile::Workspace, |tx| {
+        let branch = ContextId::new();
+        tx.execute(
+            "INSERT INTO objects(object_id,kind,owner_part,owner_scope_id,created_utc_ms,updated_utc_ms)
+             VALUES(?1,'context','n4',?2,1,1)",
+            params![branch.to_bytes(),q.scope.to_bytes()],
+        )?;
+        tx.execute(
+            "INSERT INTO contexts(context_id,scope_id,parent_context_id,context_kind,created_utc_ms)
+             VALUES(?1,?2,?3,'branch',2)",
+            params![branch.to_bytes(),q.scope.to_bytes(),q.ctx.to_bytes()],
+        )?;
+        tx.execute(
+            "INSERT INTO tl_scenes(context_id,scene_id,title,created_utc_ms)
+             VALUES(?1,?2,'B',2)",
+            params![branch.to_bytes(),q.scene.as_bytes()],
+        )?;
+        review::enqueue_anchor_relink(tx, q.scope.0, branch, Uuid::new_v4(), q.scene, 2)
+    }).unwrap();
     let p = q.list(json!({}));
     assert_eq!(p["items"][0]["target_title"], "B");
     assert_eq!(p["items"][1]["target_title"], "S");
+}
+
+#[test]
+// Nghiệm thu P-A72: nguồn cảnh lỗi không làm mất việc hay tên Wiki.
+fn failed_provider_is_local_to_its_kind() {
+    struct Broken;
+    impl ReviewTargetNames for Broken {
+        fn kind(&self) -> &str {
+            "tl_scene"
+        }
+        fn titles(
+            &self,
+            _: &rusqlite::Connection,
+            targets: &[ReviewTarget],
+        ) -> Result<ReviewTitles, AppError> {
+            assert_eq!(targets.len(), 199);
+            Err(AppError::new("io.unreadable"))
+        }
+    }
+    let q = Queue::new();
+    add_wiki(q.db.vault(), q.scope.0);
+    q.sql("WITH RECURSIVE n(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM n WHERE x<4998)
+           INSERT INTO review_queue(item_id,scope_id,context_id,source_part,item_kind,dedupe_key,target_id,target_kind,created_utc_ms)
+           SELECT randomblob(16),scope_id,context_id,source_part,item_kind,x,target_id,target_kind,1
+           FROM review_queue,n WHERE item_kind='anchor_relink'");
+    let page = lib_review_list(
+        q.db.vault(),
+        serde_json::from_value(json!({"limit":200,"state":"open"})).unwrap(),
+        &[&Broken, &TestNames("wiki_profile")],
+    )
+    .unwrap();
+    assert_eq!(page.counts.iter().map(|c| c.count).sum::<i64>(), 5000);
+    assert_eq!(page.items.len(), 200);
+    assert_eq!(page.items[0].target_title, "P");
+    assert!(page.items[1..].iter().all(|i| i.target_title.is_empty()));
 }

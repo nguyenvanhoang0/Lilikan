@@ -206,3 +206,23 @@ fn validate_code(
     }
     Ok(())
 }
+
+/// Đọc theo lô tên đích Cần xử lý trong giao dịch của N2.
+pub struct IdeaReviewNames;
+
+impl crate::foundation::n2_library::ReviewTargetNames for IdeaReviewNames {
+    fn kind(&self) -> &str {
+        "idea"
+    }
+    fn titles(
+        &self,
+        conn: &rusqlite::Connection,
+        targets: &[crate::foundation::n2_library::ReviewTarget],
+    ) -> Result<crate::foundation::n2_library::ReviewTitles, crate::common::error::AppError> {
+        crate::foundation::n2_library::review_titles(
+            conn,
+            targets,
+            "SELECT ctx,id,title FROM targets JOIN ideas ON idea_id=id",
+        )
+    }
+}

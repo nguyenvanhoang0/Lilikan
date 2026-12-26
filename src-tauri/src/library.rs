@@ -174,6 +174,33 @@ pub(crate) fn lib_draft_to_chapter(
     n2_library::lib_draft_to_chapter(&state.session()?.vault, req, utc_now_ms()?)
 }
 
+use lilikan_core::{
+    foundation::n2_library::{
+        LibReviewListReq, LibReviewListRes, LibReviewResolveReq, LibReviewResolveRes,
+        ReviewTargetNames,
+    },
+    modules::{m01_idea::IdeaReviewNames, m02_wiki::WikiReviewNames, m04_tl::TimelineReviewNames},
+};
+
+const REVIEW_NAMES: &[&dyn ReviewTargetNames] =
+    &[&IdeaReviewNames, &WikiReviewNames, &TimelineReviewNames];
+
+#[tauri::command]
+pub(crate) fn lib_review_list(
+    state: State<'_, AppState>,
+    req: LibReviewListReq,
+) -> Result<LibReviewListRes, AppError> {
+    n2_library::lib_review_list(&state.session()?.vault, req, REVIEW_NAMES)
+}
+
+#[tauri::command]
+pub(crate) fn lib_review_resolve(
+    state: State<'_, AppState>,
+    req: LibReviewResolveReq,
+) -> Result<LibReviewResolveRes, AppError> {
+    n2_library::lib_review_resolve(&state.session()?.vault, req, utc_now_ms()?, REVIEW_NAMES)
+}
+
 #[cfg(test)]
 mod tests {
     use lilikan_core::{

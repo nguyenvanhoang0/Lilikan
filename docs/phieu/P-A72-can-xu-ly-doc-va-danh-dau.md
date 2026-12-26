@@ -75,14 +75,14 @@ Tác giả xóa một đoạn có neo cảnh và xóa vĩnh viễn một hồ s�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Đọc, đánh dấu, điểm nối tên
+- [x] Ca đỏ theo Bảng ca
+- [x] Đọc, đánh dấu, điểm nối tên
 - [ ] Hai lệnh ở adapter, bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười ba ca của Bảng ca đạt.
-- [ ] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
+- [x] Mười ba ca của Bảng ca đạt.
+- [x] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
