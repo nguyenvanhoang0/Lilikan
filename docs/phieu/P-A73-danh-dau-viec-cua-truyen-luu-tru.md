@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `lib_review_resolve`; phiếu nối màn Cần xử lý (dự kiến).
 - **Bản sửa của** Không có. Câu 1 của lượt duyệt #915 ([P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md)): Truyện vào Lưu trữ sau khi danh sách đã tải, rồi tác giả đánh dấu việc của nó, thì lõi báo không tìm thấy dù việc vẫn còn. Chủ dự án chọn 26/12 11:01: báo đang ở Lưu trữ, để tác giả biết là khôi phục được. TL đã chạy thử hướng sửa ở Hợp đồng: đạt, 21 ca cũ không đổi.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** — ([P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md) đã gộp #915); **Mở khóa** [P-E10](P-E10-noi-man-can-xu-ly.md)
 
 ## Mục lục đọc
@@ -54,13 +54,13 @@ Tác giả mở Cần xử lý, thấy một việc của «Mùa gió chướng�
 
 - [x] Ca đỏ theo Bảng ca
 - [x] Sửa `lib_review_resolve`, chú thích của hàm
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Sáu ca của Bảng ca đạt; ca 1, 2 đỏ trước khi sửa.
-- [ ] Bộ thử của [P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md) đạt, không sửa kỳ vọng.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Sáu ca của Bảng ca đạt; ca 1, 2 đỏ trước khi sửa.
+- [x] Bộ thử của [P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md) đạt, không sửa kỳ vọng.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -68,4 +68,10 @@ Nối màn Cần xử lý; ẩn tên đích của loại việc app chưa biết
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc 12/12 mục bước + 5/5 mục phiếu**, 1/1 mục Rust. Đọc thêm SO_HUU.toml (làn), danh mục và hợp đồng (đối chiếu tên), src-tauri/src/tests.rs (ca IPC), chữ ký TestVault (mở lại kho), duyet-pr.md §2–6 và mẫu PR (tự duyệt).
+- **Đã xong** · Trong giao dịch đánh dấu, kiểm phạm vi trước khi so trạng thái, kể cả khi đã trúng đích. Truyện ở Lưu trữ trả `notfound.archived`, việc giữ nguyên qua lần mở kho sau. Khôi phục rồi đánh dấu được. Thiếu việc hoặc phạm vi đã xóa trả `notfound.object`. Giữ nguyên danh sách, tên và cách xử lý đích.
+- **Kiểm** · Ca 1, 2 và IPC đỏ trên mã cũ với `notfound.object`, xanh sau sửa. Ca 3–6 hồi quy xanh cả hai lượt. Đạt 25 ca review_commands và IPC. Đạt fmt, Clippy, cargo test --no-fail-fast (2.844 đạt, 7 bỏ qua), SQLite, hợp đồng, mọi tools/check_*.py, check, lint, format:check của app. Chạy trực tiếp vì quick_check giới hạn 900 giây. Dùng môi trường có sẵn vì setup_env.sh thiếu sudo.
+- **Tự kiểm** · Đã rà quyết định trên phiếu và PR. Ca đỏ đi qua thao tác lưu trữ trước khi gửi lệnh. Sửa tại truy vấn phạm vi, không phụ thuộc loại việc. Không thấy hành vi đã chốt nào còn thiếu trong phạm vi.
+- **Còn mở** · P-E10 nối màn Cần xử lý.
+- **Tiêu hao** · Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo. Một phiên.
+- **Câu hỏi cho chủ dự án** · Không có.
