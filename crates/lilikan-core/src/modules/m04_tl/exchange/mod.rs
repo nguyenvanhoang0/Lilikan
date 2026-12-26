@@ -13,6 +13,7 @@ use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde_json::{Value, json};
 use uuid::Uuid;
 mod capture;
+mod incoming;
 mod load;
 mod matching;
 mod verify;
@@ -129,6 +130,15 @@ impl RestoreCodec for TimelineCodec {
         context: &ImportLoadContext,
     ) -> Result<()> {
         load::apply(tx, rows, Some(context))
+    }
+    fn load_import_with_replacements(
+        &self,
+        tx: &Transaction,
+        rows: &[Value],
+        replace: &std::collections::BTreeSet<Uuid>,
+        context: &ImportLoadContext,
+    ) -> Result<()> {
+        load::batch(tx, rows, Some(context), replace)
     }
     fn verify(&self, db: &Connection, rows: &[Value]) -> Result<()> {
         verify::verify(db, rows)
