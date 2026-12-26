@@ -99,10 +99,11 @@
 - **Đã đọc** 12/12. Đọc thêm: cây khối của A26 mục 2 và M07 trong tệp HTML (Thiết kế dẫn tới); `DocFrame`, `FrameArea` (P-B63) để giữ khung ẩn trong cây; `modal.ts` để biết cách hộp trả focus.
 - **Đã xong** Màn mẫu `#/p/translation` ở `app/src/lib/features/translation/`. Luật nguồn là hàm thuần ở `sample.ts`, chữ ở `model.ts`; `TranslationView` nhận dữ liệu và hàm xử lý qua props.
 - **Bộ mẫu** EN v2 gắn mốc cũ của VI v1 (ca ở Mục tiêu), EN v1 gắn đầu của VI v1 (chỉ có gợi ý), FR v1 mất nguồn. Số phiên bản EN lấy đúng `SAMPLE_WORKSPACE`, nên bản cần rà là EN v2, không phải EN v1 như M07.
-- **Kiểm** `translation.spec.js` 19 ca, `sample.test.js` 6 ca. Màn mới nên không có mã cũ để chạy ca đỏ. Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
+- **Sửa sau vòng 1** Thu hẹp cửa sổ thì khung vừa giữ focus còn thấy, kể cả khi bấm chuột vào; khung thành tab con có `role="tabpanel"` và tên lấy từ tab; «Thử lại» ở tình huống bận chỉ có tác dụng cho lần đó. 3 ca trình duyệt đỏ trên mã `aa22c6b0`, nay xanh. Câu xác nhận khi nguồn đã ở mốc hiện tại chưa sửa, chờ TL (câu 1 dưới đây).
+- **Kiểm** `translation.spec.js` 21 ca, `sample.test.js` 6 ca. Màn mới nên không có mã cũ để chạy ca đỏ. Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
 - **Số đo** Thanh điều hướng rộng theo phông của máy (153 px trên Linux, hẹp hơn trên Windows), nên ca đo đặt thẳng vùng khung 1.287, 947 và 927 px thay vì cửa sổ 1.440, 1.100, 1.080 px. Trên Windows, cửa sổ 1.080 px vẫn đủ chỗ cho hai khung.
 - **Cho phiếu nối lệnh** Kiểu sinh `ActiveSource` đã có `review` (lượt rà hai bên); màn mẫu để `null` theo phiếu và tự giữ cờ `reviewed`. Mỗi lần gõ, mẫu coi là một mốc mới.
-- **Tiêu hao** 1 phiên; % hạn mức và ngữ cảnh không đo được trong phiên.
+- **Tiêu hao** 2 phiên; % hạn mức và ngữ cảnh không đo được trong phiên.
 
 **Chỗ lệch bản sao**
 
@@ -113,6 +114,9 @@
 | Hộp chọn | 520 px, đường dẫn trên tiêu đề, không × | 480 px, không đường dẫn, có × | `Dialog` dùng chung |
 | Hộp chọn khi đã có bản dịch | Chỉ danh sách | Thêm «Tạo bản dịch…» và hàng bản thảo chưa liên kết | Mục tiêu cần đánh dấu bản thảo khi đã có bản Anh |
 | Nút «Đánh dấu đã rà» | Dưới hai khung (M07) | Đầu khung Phụ, cạnh trạng thái | Như A26; thấy được cả khi thành tab con |
+| Kiểu nút «Đánh dấu đã rà» | Nút chính, nền màu nhấn, có dấu tích (M07) | Nút phụ, không biểu tượng | Khung tạm, để nợ hình |
+| Bản dịch trong hộp chọn | Mỗi bản một ô có viền, dòng phụ dưới tên (A26 mục 2) | Danh sách kẻ dòng, dòng phụ bên phải, tên thụt vào | Khung tạm, để nợ hình |
+| Nút × của khung Phụ | Không viền, không nền (A26 mục 2) | Có viền | Khung tạm, để nợ hình |
 | Mốc | «v1.4», «v2.3» | Tên phiên bản kèm giờ lưu | Phiếu |
 | «Lượt rà ghi mốc của cả hai bên.» | Có | Không | Phiếu, P-M74 |
 | Nút Cảnh tương ứng, Chuẩn bị chương; «Chọn cảnh tương ứng…» | Có | Chỉ câu chưa có cảnh | Phiếu |
@@ -123,5 +127,5 @@
 
 **Câu hỏi cho TL**
 
-1. Phiếu chưa cho chữ của ba câu: «Khớp với VI v1», câu chặn cùng ngôn ngữ, và hai câu ở hộp xác nhận. Tôi tự viết; TL duyệt chữ.
+1. Phiếu chưa cho chữ của ba câu: «Khớp với VI v1», câu chặn cùng ngôn ngữ, và hai câu ở hộp xác nhận. Tôi tự viết; TL duyệt chữ. Cần thêm một câu khi nguồn đã ở mốc hiện tại (ví dụ bản dịch vừa tạo): nay hộp ghi đổi từ một mốc sang chính mốc đó.
 2. Bản dịch vừa tạo mở ra trống mà chỉ đọc, nên chưa viết được ở đây. Có cần một câu chỉ chỗ viết không?

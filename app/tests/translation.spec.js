@@ -438,6 +438,45 @@ test("folding and unfolding keeps text, undo history and scroll", async ({
   await expect(writing(page)).not.toContainText("Chữ mới gõ.");
 });
 
+test("folding keeps the frame that was clicked last, and its keys", async ({
+  page,
+}) => {
+  await openView(page);
+  await openTranslation(page, /^EN v2/);
+  await setAreaWidth(page, 1287);
+  // Bấm chuột, không qua F6: khung gốc đang giữ focus phải còn thấy khi hai khung thành tab con.
+  await typeInOriginal(page, "AAA ");
+  await setAreaWidth(page, 927);
+  const tab = (name) => page.getByRole("tab", { name });
+  await expect(tab(VI)).toHaveAttribute("aria-selected", "true");
+  await expect(writing(page)).toBeFocused();
+  await page.keyboard.type("BBB ");
+  await expect(writing(page)).toContainText("AAA BBB ");
+
+  // Chiều ngược lại: khung Phụ nhận focus thì khung Phụ còn thấy.
+  await setAreaWidth(page, 1287);
+  await side(page).getByRole("heading").click();
+  await expect(body(side(page))).toBeFocused();
+  await setAreaWidth(page, 927);
+  await expect(tab(/^EN v2/)).toHaveAttribute("aria-selected", "true");
+  await expect(body(side(page))).toBeFocused();
+});
+
+test("folded frames are tab panels named by their tabs", async ({ page }) => {
+  await openView(page);
+  await openTranslation(page, /^EN v2/);
+  await setAreaWidth(page, 1287);
+  await expect(page.getByRole("tabpanel")).toHaveCount(0);
+  await setAreaWidth(page, 927);
+  const panel = (name) => page.getByRole("tabpanel", { name });
+  await expect(panel(/^EN v2/)).toHaveAttribute("data-frame", "side");
+  await page.getByRole("tab", { name: VI }).click();
+  await expect(panel(VI)).toHaveAttribute("data-frame", "main");
+  await expect(page.getByRole("tabpanel")).toHaveCount(1);
+  await setAreaWidth(page, 1287);
+  await expect(page.getByRole("tabpanel")).toHaveCount(0);
+});
+
 test("read only: writing commands fade, viewing still works", async ({
   page,
 }) => {
@@ -471,6 +510,12 @@ test("loading, busy and off show their own sentence", async ({ page }) => {
   await page.goto(`${VIEW}?state=busy`);
   await page.getByRole("button", { name: "Thử lại" }).click();
   await expect(writing(page)).toBeVisible();
+
+  // Thử lại chỉ có tác dụng cho lần này: sang tình huống khác rồi quay về thì lại báo bận.
+  await page.goto(`${VIEW}?state=read_only`);
+  await expect(writing(page)).toBeVisible();
+  await page.goto(`${VIEW}?state=busy`);
+  await expect(page.getByRole("button", { name: "Thử lại" })).toBeVisible();
 });
 
 test("Enter in a dialog list does not open until the button is pressed", async ({

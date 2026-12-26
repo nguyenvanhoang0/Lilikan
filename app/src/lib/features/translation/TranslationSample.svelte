@@ -3,7 +3,7 @@
   import { t } from "../../i18n/translate";
   import type { FeatureViewProps } from "../../shell/registry";
   import { showToast } from "../../shell/toast";
-  import { viewState, type ViewState } from "../../shell/view-state";
+  import { viewState } from "../../shell/view-state";
   import { currentPoint, shortVersionName, versionName } from "./model";
   import {
     createTranslation,
@@ -21,8 +21,8 @@
   let { params }: FeatureViewProps = $props();
 
   const situation = $derived(viewState(params));
-  // Tình huống vừa «Thử lại» xong.
-  let retried = $state<ViewState | null>(null);
+  // «Thử lại» đưa về bình thường, cho tới khi đổi tình huống.
+  let current = $derived(situation);
 
   // Đổi tình huống thì về dữ liệu đầu, như tải lại trang.
   let sample = $derived(sampleState(situation !== "first"));
@@ -78,14 +78,14 @@
       {comparison}
       originalContent={ORIGINAL_CONTENT}
       languages={SAMPLE_LANGUAGES}
-      situation={retried === situation ? "normal" : situation}
+      situation={current}
       onedit={() => (sample = editOriginal(sample, Date.now()))}
       onmark={mark}
       oncreate={(tag: string, revisionId: string) =>
         add(createTranslation(sample, tag, revisionId))}
       onlink={(docId: string, revisionId: string) =>
         add(linkDraft(sample, docId, revisionId))}
-      onretry={() => (retried = situation)}
+      onretry={() => (current = "normal")}
     />
   {/key}
 </div>

@@ -59,7 +59,8 @@
 
   let width = $state(0);
   let openedId = $state<string | null>(null);
-  // Khung đang thấy khi hai khung thành tab con.
+  // Khung đang thấy khi hai khung thành tab con. Luôn theo khung vừa nhận focus, kể cả lúc còn đứng cạnh nhau, để
+  // thu hẹp cửa sổ không giấu khung đang gõ.
   let shown = $state<Side>("main");
   let choosing = $state(false);
   let confirming = $state(false);
@@ -189,6 +190,7 @@
           <button
             type="button"
             role="tab"
+            id={`${id}-${side}-tab`}
             aria-selected={shown === side}
             aria-controls={`${id}-${side}`}
             tabindex={shown === side ? 0 : -1}
@@ -206,7 +208,10 @@
         class:hidden={mainHidden}
         id={`${id}-main`}
         data-frame="main"
+        role={stacked ? "tabpanel" : undefined}
+        aria-labelledby={stacked ? `${id}-main-tab` : undefined}
         inert={mainHidden}
+        onfocusin={() => (shown = "main")}
         bind:this={mainCell}
         style:--left={`${FRAME_PAD}px`}
         style:--width={`${mainWidth}px`}
@@ -243,7 +248,10 @@
           class:hidden={sideHidden}
           id={`${id}-side`}
           data-frame="side"
+          role={stacked ? "tabpanel" : undefined}
+          aria-labelledby={stacked ? `${id}-side-tab` : undefined}
           inert={sideHidden}
+          onfocusin={() => (shown = "side")}
           style:--left={`${sideLeft}px`}
           style:--width={`${sideWidth}px`}
           style:--pad={`${FRAME_PAD}px`}
