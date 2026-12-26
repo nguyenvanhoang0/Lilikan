@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `m07_moc`, việc Cần xử lý `moc_shift_impact`; khung Tại mốc của A5 (9-7).
 - **Bản sửa của** Không có. Phần còn lại của hàng 9-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); phần lịch sử đã xong ở [P-M58](P-M58-lich-su-thay-doi-du-kien.md). Chủ dự án đồng ý 24/12 21:31. Sửa 25/12 (TL) theo mô phỏng #820, chủ dự án đồng ý 08:26: cách biết cảnh nào thuộc Chương vừa Lưu trữ, việc đã bỏ qua mà hết lý do, cách xử lý khi Timeline tắt, việc nào đi theo khi gộp hồ sơ. Sửa 25/12 (TL) theo mô phỏng #895, chủ dự án đồng ý 21:22: lọc dữ kiện bị động tới trước khi đọc mạch kể, lô 500 Chương, nhật ký gộp giữ dạng mảng, Timeline tắt.
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #895 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #895 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** — ([P-M66](P-M66-timeline-bao-canh-doi-cho.md) (điểm báo của cảnh) đã gộp #836, [P-M63](P-M63-giu-ban-ghi-da-go.md) (bản ghi đã gỡ, cùng tệp) đã gộp #882; [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp #684); **Mở khóa** 9-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -95,12 +95,12 @@ Nơi ở của Hạnh: «Nhà ven sông» từ Chương 5 đến Chương 12, r�
 - [x] Ca đỏ theo Bảng ca
 - [x] Hàm việc ở N2, điểm nối M7
 - [x] Tính lại khi ghi và khi gộp hồ sơ
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười tám ca của Bảng ca đạt; ca 1, 3–5, 7–9, 12, 14–17 đỏ trước khi sửa.
-- [ ] Các ca của P-M47, P-M57, P-M58, P-M63 vẫn đạt, không sửa kỳ vọng.
+- [x] Mười tám ca của Bảng ca đạt; ca 1, 3–5, 7–9, 12, 14–17 đỏ trước khi sửa.
+- [x] Các ca của P-M47, P-M57, P-M58, P-M63 vẫn đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -108,3 +108,10 @@ Nơi ở của Hạnh: «Nhà ven sông» từ Chương 5 đến Chương 12, r�
 `moc_relation_states` (phiếu sau; [P-M68](P-M68-quan-he-tai-moc.md) đã gộp #861, đường ghi dùng chung `Chain` với dữ kiện nên chỉ gắn việc ở `Facts`); việc `moc_unresolved`; nối vào lệnh Tauri và giao diện (9-7).
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 15/15 mục phiếu**, 1/1 Rust. Ngoài mục lục đã xem quyết định và phạm vi P-M69, mô phỏng #895, SO_HUU, danh mục và mẫu PR để đối chiếu. Xem thêm bộ thử profile_merge, m04_tl và DDL neo, Doc, cảnh để dựng kho thử, chữ ký N2 và thân archive_scene_with_hooks để kiểm điểm báo, đầu storage.rs để dùng đúng lọc dòng chính.
+- **Đã xong** M7 lọc biên trước khi đọc thứ tự kể, dùng chung phép đối chiếu lịch sử. N2 giữ một việc mỗi bản ghi. Ghi, gỡ và lấy lại chỉ xét việc còn mở hoặc đã bỏ qua. Gộp ghi ID việc vào từng phần tử nhật ký để hoàn tác. M4 tìm cảnh theo phần bản văn đầu, chia lô 500 Chương.
+- **Kiểm** 12 ca đỏ trên mã cũ, 6 ca hồi quy xanh. Đạt 18/18 và 3 ca bổ sung. Ca 18 dùng kho nhỏ, làm hỏng byte Doc xa và đếm lượt M7 đọc mạch kể. Cargo fmt, clippy, test (2.740 đạt, 7 bỏ qua), SQLite, hợp đồng, mọi tools/check_*.py và check, lint, format:check của app đạt. Tự kiểm đã đọc các quyết định, kiểm ca đỏ tại điểm báo, sửa gốc theo biên và giao dịch, chưa thấy thiếu hành vi đã chốt trong phạm vi.
+- **Còn mở** Theo dõi CI tại [PR #924](https://github.com/nguyenvanhoang0/Lilikan/pull/924). Nối lệnh và giao diện thuộc 9-7.
+- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Có giữ cách dùng mặc định contract.provider_off cho cổng giả thiếu phép đọc cảnh không? Có thêm bản giả tests/relations_at.rs ngoài sáu bản ghi trong phiếu. Chỉ Order trong profile_merge cần mô phỏng cảnh, các bản còn lại dùng mặc định, không sửa ngoài phạm vi.
