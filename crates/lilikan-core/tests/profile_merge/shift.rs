@@ -327,12 +327,18 @@ fn unrelated_scene_18() {
     let f = Case::new();
     f.fact(0, 1, A);
     f.bind_scene();
-    f.sql(
-        "INSERT INTO content_blobs(content_key,schema_version,sha256,codec,raw_bytes,stored_bytes,payload)
-        SELECT 'broken',schema_version,sha256,codec,raw_bytes,1,x'FF' FROM content_blobs LIMIT 1;
-        UPDATE doc_revisions SET content_key='broken' WHERE doc_id IN
-        (SELECT doc_id FROM chapter_docs JOIN chapters USING(chapter_id) WHERE chapters.title='Chương 9')",
-    );
+    // Làm hỏng byte nội dung của Doc ở xa, giữ nguyên revision bất biến của N4.
+    f.v.write(DbFile::Workspace, |tx| {
+        let changed = tx.execute(
+            "UPDATE content_blobs SET payload=x'FF' WHERE content_key IN
+             (SELECT content_key FROM doc_revisions JOIN chapter_docs USING(doc_id)
+              WHERE chapter_id=?)",
+            [f.ch[9].to_bytes()],
+        )?;
+        assert_eq!(changed, 1);
+        Ok(())
+    })
+    .unwrap();
     f.timeline.2.set(0);
     lilikan_core::modules::m04_tl::archive_scene_with_hooks(
         &f.v,
