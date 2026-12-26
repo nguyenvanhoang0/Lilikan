@@ -204,6 +204,8 @@ function initial(situation: ViewState): Structure {
     story_title: STORY?.title ?? "",
     branch_title: "nhánh chính",
     kinds: KINDS,
+    marks_read: true,
+    empty_volume_id: null,
   };
   if (situation === "first")
     return { ...base, volumes: [], chapters: OUTSIDE_CHAPTERS };
@@ -300,7 +302,9 @@ export class StructureStore {
           })),
           volumes,
         );
-        return Promise.resolve();
+        return Promise.resolve(
+          request.volume === "new" ? "volume_removed" : "done",
+        );
       },
     });
   }

@@ -4,26 +4,26 @@
 - **Ảnh hưởng đến** hộp Tạo chương từ bản thảo ([P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md)), hộp Dời Chương của [P-E02](P-E02-tao-quyen-va-doi-chuong-that.md).
 - **Bản sửa của** Không có. Lượt duyệt #870: `draft-moves.ts` đếm Chương có loại `chapter`, còn lõi ghi loại `main`; và câu 2 về Quyển trống ở lại sau khi Hủy. TL đã đối chiếu: loại dựng sẵn của lõi là `main`, cầu mẫu ghi `chapter` nên mọi ca Playwright vẫn xanh. chủ dự án đồng ý 25/12 21:22. Sửa 26/12 (TL) theo mô phỏng #910, chủ dự án đồng ý 08:30: chỗ đặt hằng, thông báo khi đóng hộp, cách kiểm Quyển còn trống.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #910 đã duyệt 26/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E02](P-E02-tao-quyen-va-doi-chuong-that.md) (#870, cùng `live-moves.ts`); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #910 đã duyệt 26/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E02](P-E02-tao-quyen-va-doi-chuong-that.md) đã gộp #870); **Mở khóa** —
 
 ## Mục lục đọc
 
-**9 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E08`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**11 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E08`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/library/draft-moves.ts` | dòng 72–112 | 72–112 | 227 |
-| 2 | `app/src/lib/bridge/sample-commands.ts` | dòng 226–241 | 226–241 | 39 |
-| 3 | `app/src/lib/bridge/sample-commands.ts` | dòng 787–834 | 787–834 | 156 |
-| 4 | `app/src/lib/bridge/sample-commands.ts` | dòng 957–974 | 957–974 | 60 |
+| 2 | `app/src/lib/bridge/sample-commands.ts` | dòng 229–244 | 229–244 | 39 |
+| 3 | `app/src/lib/bridge/sample-commands.ts` | dòng 810–857 | 810–857 | 156 |
+| 4 | `app/src/lib/bridge/sample-commands.ts` | dòng 1057–1074 | 1057–1074 | 58 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 157–165 | 157–165 | 28 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 491–518 | 491–518 | 200 |
 | 7 | `app/src/lib/shell/toast.ts` | dòng 1–35 | 1–35 | 219 |
 | 8 | `app/tests/draft-move.spec.js` | dòng 600–645 | 600–645 | 225 |
 | 9 | `app/tests/export-markdown.spec.js` | dòng 55–75 | 55–75 | 54 |
-
-TL thêm mục đọc `features/structure/live-moves.ts`, `LiveChapters.svelte` khi P-E02 gộp.
+| 10 | `app/src/lib/features/structure/live-moves.ts` | dòng 1–203 | 1–203 | 882 |
+| 11 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 140–241 | 140–241 | 319 |
 
 ## Mục tiêu
 

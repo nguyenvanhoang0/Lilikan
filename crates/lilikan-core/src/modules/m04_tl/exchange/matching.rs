@@ -75,6 +75,9 @@ pub(super) fn compare_import(
     v: &Value,
     context: &ImportCompareContext,
 ) -> Result<ImportComparison> {
+    let mut mapped = v.clone();
+    incoming::normalize(db, &mut mapped)?;
+    let v = &mapped;
     // Theo mục 4 của TL: chạy phép so cũ trước để chọn Giữ không bao giờ sinh xung đột mới.
     if compare(db, v)? == Same {
         return Ok(Same);
@@ -203,6 +206,7 @@ fn same_children(
                         item,
                         id(item, "scene_part_id")?,
                         role,
+                        true,
                     ) {
                         Err(e) if e.code == "io.unreadable" => return Ok(false),
                         Err(e) => return Err(e),
