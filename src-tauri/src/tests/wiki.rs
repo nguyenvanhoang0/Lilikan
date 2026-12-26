@@ -328,11 +328,10 @@ fn m81_lists_when_off() {
             "notfound.object"
         );
         assert!(
-            a.call(cmd, json!({"scope_id":s,"attribute_code":"gender"}))["items"]
+            !a.call(cmd, json!({"scope_id":s,"attribute_code":"gender"}))["items"]
                 .as_array()
                 .unwrap()
-                .len()
-                > 0
+                .is_empty()
         );
     }
 }
