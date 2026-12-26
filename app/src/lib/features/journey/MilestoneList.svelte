@@ -3,7 +3,7 @@
 <script lang="ts">
   import { tick } from "svelte";
   import { t } from "../../i18n/translate";
-  import { showToast } from "../../shell/toast";
+  import { showToast, type ToastRequest } from "../../shell/toast";
   import type { StoryId } from "../../types/gen/StoryId";
   import Button from "../../ui/basic/Button.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
@@ -22,7 +22,7 @@
   import RenameDialog from "./RenameDialog.svelte";
 
   interface Props {
-    live?: boolean;
+    showUndo?: (request: ToastRequest) => void;
     data: JourneyData;
     scope: string;
     readonly: boolean;
@@ -35,7 +35,7 @@
   }
 
   let {
-    live = false,
+    showUndo,
     data,
     scope,
     readonly,
@@ -98,13 +98,13 @@
   ): Promise<void> {
     if (readonly || (await onaction(action)) === false) return;
     await keepFocus(milestone_id);
-    if (live && action.kind === "create") {
+    if (showUndo && action.kind === "create") {
       showToast({
         message: t("journey.created", { name: action.milestone.name }),
       });
       return;
     }
-    showToast({
+    (showUndo ?? showToast)({
       message,
       onundo: () => {
         void Promise.resolve(onaction(undo)).then(() =>

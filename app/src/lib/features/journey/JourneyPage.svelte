@@ -3,6 +3,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { t } from "../../i18n/translate";
+  import type { ToastRequest } from "../../shell/toast";
   import type { ViewState } from "../../shell/view-state";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
@@ -40,6 +41,7 @@
       change: (period: JourneyPeriodKey) => void;
       loading: boolean;
       busy: boolean;
+      showUndo: (request: ToastRequest) => void;
     };
     data: JourneyData;
     situation: ViewState;
@@ -188,7 +190,7 @@
     <MilestoneList
       {data}
       scope={filter.scope}
-      live={!!live}
+      showUndo={live?.showUndo}
       readonly={situation === "read_only" ||
         situation === "off" ||
         !!live?.busy}

@@ -1,5 +1,10 @@
 <script lang="ts">
   import { SvelteSet } from "svelte/reactivity";
+  import {
+    showToast,
+    dismissToast,
+    type ToastRequest,
+  } from "../../shell/toast";
   import { onMount } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
@@ -74,10 +79,16 @@
       failed = true;
     }
   }
+  // Thông báo sống ở vỏ ứng dụng, còn quyền Hoàn tác chỉ sống cùng trang này.
+  let undoToast: ToastRequest | undefined;
+  function showUndo(request: ToastRequest) {
+    if (alive) undoToast = showToast(request);
+  }
   onMount(() => {
     void load();
     return () => {
       alive = false;
+      if (undoToast) dismissToast(undoToast);
       version++;
     };
   });
@@ -176,7 +187,15 @@
           return false;
         }
         message = isAppError(e) ? t("loi." + e.code) : t("loi.internal.bug");
-        if (!committed && isAppError(e) && !e.retry) return false;
+        // Cầu IPC cũng trả internal.bug khi mất phản hồi sau commit. Giữ op_id
+        // và nội dung cho tới khi biết kết quả, khác với lỗi xác thực dứt khoát.
+        if (
+          !committed &&
+          isAppError(e) &&
+          !e.retry &&
+          e.code !== "internal.bug"
+        )
+          return false;
         await new Promise<void>((resolve) => {
           retry = resolve;
         });
@@ -205,7 +224,7 @@
   <JourneyPage
     {data}
     situation={off ? "off" : app.readOnly() ? "read_only" : "normal"}
-    live={{ visible, change, loading, busy: writing || !!retry }}
+    live={{ showUndo, visible, change, loading, busy: writing || !!retry }}
     now={Date.now}
     onaction={write}
     onretry={() => void load()}
