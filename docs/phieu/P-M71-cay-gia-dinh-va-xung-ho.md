@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** `m03_rel`; tab Quan hệ và sơ đồ Phả hệ (8A-8).
 - **Bản sửa của** Không có. Phần còn lại của hàng 8A-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Trường Giới tính đã có ([P-M60](P-M60-gioi-tinh-cua-nhan-vat.md)); schema `wiki.v1` có trường `gender` từ 24/12, phiếu này làm phần bên cung cấp. Sửa 25/12 (TL) theo mô phỏng #805, chủ dự án đồng ý 08:26: nhiều đường quan hệ cho một người, vai khi chưa biết người ở giữa là cha hay mẹ, cờ `half` chỉ khi biết đủ cha mẹ, hôn nhân không có khoảng.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #805 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #805 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** — (`gender` đã có trong schema `wiki.v1`, 24/12); [P-M42](P-M42-quan-he-truc-tiep.md) đã gộp #535, [P-M60](P-M60-gioi-tinh-cua-nhan-vat.md) đã gộp #728; **Mở khóa** 8A-7, 8A-8 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M71`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M71`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,10 +17,10 @@
 | 2 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 19–60 | 19–60 | 136 |
 | 3 | `crates/lilikan-core/src/modules/m03_rel/direct/data.rs` | dòng 66–118 | 66–118 | 203 |
 | 4 | `crates/lilikan-core/src/modules/m03_rel/direct/places.rs` | dòng 60–235 | 60–235 | 624 |
-| 5 | `crates/lilikan-core/src/modules/m02_wiki/catalog.rs` | dòng 247–276 | 247–276 | 128 |
+| 5 | `crates/lilikan-core/src/modules/m02_wiki/catalog.rs` | dòng 247–276 | 247–276 | 116 |
 | 6 | `docs/thiet-ke/bang/A18-Quan-he-Wiki.dc.html` | dòng 1630–1661 | 1630–1661 | 591 |
 | 7 | `crates/lilikan-core/src/modules/m03_rel/catalog.rs` | dòng 88–130 | 88–130 | 126 |
-| 8 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 76–105 | 76–105 | 77 |
+| 8 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 76–106 | 76–106 | 80 |
 
 Hàng cuối là bản chạy thử của A18. Chỗ nào phiếu này khác bản chạy thử thì theo phiếu.
 
@@ -104,18 +104,25 @@ Tác giả chỉ ghi: ông Lạc là cha của Hải và Sơn; Hải là cha c�
 
 - [x] Ca đỏ theo Bảng ca
 - [x] Nạp họ, tính vai, chọn từ
-- [ ] Cây và đời, bộ kiểm đầy đủ, Bàn giao
+- [x] Cây và đời, bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [x] Mười sáu ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [x] Mỗi giá trị enum từ có ít nhất một ca ra đúng từ đó một mình.
 - [x] `profile_get` trả đúng `gender` cho bốn hồ sơ: Nữ, đã đổi tên lựa chọn, lựa chọn tự thêm (trống), đã gộp (theo hồ sơ đích); kết quả đạt `wiki.v1.schema.json`.
-- [ ] Các ca của P-M42, P-M53 vẫn đạt.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các ca của P-M42, P-M53 vẫn đạt.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
 Giao diện và khóa dịch (8A-8); lệnh Tauri (8A-7); kiểm chênh tuổi cha con (cần Lịch); thêm năm sinh vào hồ sơ.
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 8/8 mục phiếu**, thêm 1/1 Rust. Đọc thêm Bất biến đến Nghiệm thu để xác định đầu ra, SO_HUU và danh mục để kiểm làn và mã, mẫu PR để bàn giao. Tra chữ ký và bộ thử M2/M3 để dựng kho, các chỗ dựng ProfileCard để thêm trường. Xem cuối profile_gender để khớp điều kiện mã duy nhất, DDL rel_relations và archive_ops để dựng ca vòng và lưu trữ, schema và kiem_hop_dong.py phần profile_get để xử lý trường tùy chọn.
+- **Đã xong** M3 đọc cạnh đang dùng, theo chuyển hướng, tính vai, từ, cờ và đường cùng vai. Cây duyệt rộng theo ID cạnh. M2 đọc giới tính bằng một truy vấn mỗi lô. Không ghi kết quả suy ra.
+- **Kiểm** 16 ca, từng từ đứng riêng, bốn thẻ qua schema, hồi quy P-M42/P-M53 đạt. Nền chưa có hai hàm mới nên so với list_relations qua bộ chuyển tạm, chi tiết ở bình luận PR. quick_check quá 900 giây ở cargo test. Chạy riêng đủ 2.736 đạt, 7 bỏ qua. fmt, Clippy, SQLite, hợp đồng, ba check_*.py và ba lệnh pnpm đạt. Dùng môi trường có sẵn do setup_env.sh thiếu sudo.
+- **Còn mở** Lệnh và giao diện thuộc 8A-7, 8A-8.
+- **Tiêu hao** 1 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo.
+- **Câu hỏi cho chủ dự án** Giữ mẫu wiki.v1 như cũ và bỏ trường gender khi None theo schema và bộ kiểm tham chiếu có phù hợp không? Cây giữ cạnh hôn nhân cũ, phần suy vai dừng tại người phối ngẫu cũ. Nếu đường ngắn bằng nhau cho đời khác nhau, lấy đường gặp trước theo ID cạnh. Hai lựa chọn này có phù hợp không?
