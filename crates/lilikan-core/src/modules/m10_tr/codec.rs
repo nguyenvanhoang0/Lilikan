@@ -16,7 +16,7 @@ use crate::{
         id::{ContextId, DocId},
     },
     foundation::n1_vault::{
-        import::ImportLoadContext,
+        import::{ImportCompareContext, ImportComparison, ImportLoadContext},
         package::{ModuleRecords, PackageCodec, PackageSelection, RestoreCodec},
     },
     foundation::n4_versions::find_visible_revision,
@@ -192,6 +192,48 @@ impl RestoreCodec for TrPackageCodec {
             "tr_context_package" => Some(("doc_id", "doc")),
             _ => None,
         }
+    }
+
+    fn import_child_present(
+        &self,
+        db: &Connection,
+        record: &Value,
+    ) -> Result<Option<bool>, AppError> {
+        let sql = match record["kind"].as_str() {
+            Some(TR_SOURCE_KIND) => {
+                "SELECT EXISTS(SELECT 1 FROM tr_sources WHERE source_binding_id=?1)"
+            }
+            Some(review::KIND) => "SELECT EXISTS(SELECT 1 FROM tr_reviews WHERE review_id=?1)",
+            Some("tr_term") => "SELECT EXISTS(SELECT 1 FROM tr_terms WHERE term_id=?1)",
+            Some("tr_context_package") => {
+                "SELECT EXISTS(SELECT 1 FROM tr_context_packages WHERE package_id=?1)"
+            }
+            _ => return Ok(None),
+        };
+        let id = Uuid::deserialize(&record["id"])
+            .map_err(|_| unreadable("Invalid translation record ID"))?;
+        Ok(Some(
+            db.prepare_cached(sql)?
+                .query_row([id.as_bytes()], |r| r.get(0))?,
+        ))
+    }
+
+    fn matches_existing_import(
+        &self,
+        db: &Connection,
+        record: &Value,
+        _: &ImportCompareContext,
+    ) -> Result<ImportComparison, AppError> {
+        // Nhóm có cả con đã sửa và con vắng vẫn cần một quyết định cho cha.
+        // Đọc nội dung thuật ngữ và gói ngữ cảnh chỉ khi có hàng tại đích.
+        if matches!(
+            record["kind"].as_str(),
+            Some("tr_term" | "tr_context_package")
+        ) && self.import_child_present(db, record)? == Some(false)
+        {
+            return Ok(ImportComparison::Different);
+        }
+        self.matches_existing(db, record)
     }
 
     fn import_working_version(&self, record: &Value) -> Option<(&'static str, &'static str)> {

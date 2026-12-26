@@ -363,6 +363,13 @@ impl RestoreCodec for Extra {
         )?;
         Ok(())
     }
+    fn import_child_present(&self, db: &Connection, _: &Value) -> Result<Option<bool>> {
+        Ok(Some(db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM test_children WHERE id=?1)",
+            [self.0.as_bytes()],
+            |r| r.get(0),
+        )?))
+    }
     fn verify(&self, db: &Connection, _: &[Value]) -> Result<()> {
         if db.query_row(
             "SELECT EXISTS(SELECT 1 FROM test_children WHERE id=?1 AND story=?2)",

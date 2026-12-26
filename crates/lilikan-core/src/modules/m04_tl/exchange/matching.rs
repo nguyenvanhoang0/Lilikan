@@ -30,6 +30,10 @@ fn load_row(db: &Connection, v: &Value) -> Result<Option<(&'static Shape, Value)
     Ok(Some((shape, capture::row(row)?)))
 }
 
+pub(super) fn present(db: &Connection, record: &Value) -> Result<bool> {
+    Ok(load_row(db, record)?.is_some())
+}
+
 fn keeps_doc(context: &ImportCompareContext, item: &Value, doc_field: &str) -> Result<bool> {
     Ok(!item[doc_field].is_null() && context.keeps_local_doc(id(item, doc_field)?))
 }

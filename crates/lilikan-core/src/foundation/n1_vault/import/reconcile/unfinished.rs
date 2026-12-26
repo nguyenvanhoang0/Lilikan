@@ -65,18 +65,11 @@ impl<'a> Reconciliation<'a> {
                         continue;
                     }
                     let pending = groups.entry(parent).or_insert(true);
-                    if !absent {
-                        *pending = false;
-                    }
-                    if *pending {
-                        // Tác giả có thể tạo con giữa hai lượt. Hậu kiểm nhận ra
-                        // dữ liệu đã có ngay cả khi chưa có biên nhận nhập.
-                        match codec.verify(db, std::slice::from_ref(record)) {
-                            Ok(()) => *pending = false,
-                            Err(e) if e.code == "io.unreadable" => {}
-                            Err(e) => return Err(e),
-                        }
-                    }
+                    // Không có biên nhận vẫn có thể có bản do tác giả tạo sau khi ngắt.
+                    // Chỉ bỏ qua bước so khi codec xác nhận từng con đều vắng.
+                    *pending = *pending
+                        && absent
+                        && codec.import_child_present(db, record)? == Some(false);
                 } else if absent
                     && created.contains(&id)
                     && self.existing_modules.contains(&(OBJECTS, id))
