@@ -1,0 +1,445 @@
+{
+  "greg": {
+    "rate": 0.016666666666666666,
+    "levels": {
+      "giay": {
+        "name": "giây",
+        "parent": "phut",
+        "count": 0,
+        "astro": null,
+        "sort": 0,
+        "spec": {
+          "unit": "flow"
+        }
+      },
+      "phut": {
+        "name": "phút",
+        "parent": "gio",
+        "count": 0,
+        "astro": null,
+        "sort": 1,
+        "spec": {
+          "from": "giay",
+          "n": 60,
+          "leap": [],
+          "phase": 0
+        }
+      },
+      "gio": {
+        "name": "giờ",
+        "parent": "ngay",
+        "count": 0,
+        "astro": null,
+        "sort": 2,
+        "spec": {
+          "from": "phut",
+          "n": 60,
+          "leap": [],
+          "phase": 0
+        }
+      },
+      "ngay": {
+        "name": "ngày",
+        "parent": "thang",
+        "count": 1,
+        "astro": null,
+        "sort": 3,
+        "spec": {
+          "from": "gio",
+          "n": 24,
+          "leap": [],
+          "phase": 0
+        }
+      },
+      "thang": {
+        "name": "tháng",
+        "parent": "nam",
+        "count": 1,
+        "astro": null,
+        "sort": 4,
+        "spec": {
+          "from": "ngay",
+          "within": "nam",
+          "lengths": [
+            31,
+            28,
+            31,
+            30,
+            31,
+            30,
+            31,
+            31,
+            30,
+            31,
+            30,
+            31
+          ],
+          "remainder": 1
+        }
+      },
+      "nam": {
+        "name": "năm",
+        "parent": null,
+        "count": 1,
+        "astro": 365.2422,
+        "sort": 5,
+        "spec": {
+          "from": "ngay",
+          "n": 365,
+          "leap": [
+            [
+              4,
+              0,
+              1
+            ],
+            [
+              100,
+              0,
+              -1
+            ],
+            [
+              400,
+              0,
+              1
+            ]
+          ],
+          "phase": 0
+        }
+      },
+      "tuan": {
+        "name": "tuần",
+        "parent": null,
+        "count": 1,
+        "astro": null,
+        "sort": 6,
+        "spec": {
+          "from": "ngay",
+          "n": 7,
+          "leap": [],
+          "phase": 0
+        }
+      }
+    },
+    "names": [
+      {
+        "id": "thu",
+        "name": "thứ",
+        "level": "ngay",
+        "list1": [
+          "Thứ Hai",
+          "Thứ Ba",
+          "Thứ Tư",
+          "Thứ Năm",
+          "Thứ Sáu",
+          "Thứ Bảy",
+          "Chủ nhật"
+        ],
+        "list2": null,
+        "scope": "global",
+        "leap_after": null
+      },
+      {
+        "id": "thangten",
+        "name": "tên tháng",
+        "level": "thang",
+        "list1": [
+          "tháng 1",
+          "tháng 2",
+          "tháng 3",
+          "tháng 4",
+          "tháng 5",
+          "tháng 6",
+          "tháng 7",
+          "tháng 8",
+          "tháng 9",
+          "tháng 10",
+          "tháng 11",
+          "tháng 12"
+        ],
+        "list2": null,
+        "scope": "parent",
+        "leap_after": null
+      }
+    ],
+    "display": {
+      "day": "{thu}, {ngay:2}/{thang:2}/{nam:4} · {gio:2}:{phut:2}",
+      "ngan": "{ngay:2}/{thang:2}/{nam:4} {gio:2}:{phut:2}",
+      "ngay": "{ngay:2}/{thang:2}/{nam:4}",
+      "gio": "{gio}h{phut:2}",
+      "moc": "{ngay:2}/{thang:2}/{nam:4}"
+    }
+  },
+  "amduong": {
+    "rate": 1,
+    "levels": {
+      "phut": {
+        "name": "phút",
+        "parent": "gio",
+        "count": 0,
+        "astro": null,
+        "sort": 0,
+        "spec": {
+          "unit": "flow"
+        }
+      },
+      "gio": {
+        "name": "giờ",
+        "parent": "ngay",
+        "count": 0,
+        "astro": null,
+        "sort": 1,
+        "spec": {
+          "from": "phut",
+          "n": 60,
+          "leap": [],
+          "phase": 0
+        }
+      },
+      "ngay": {
+        "name": "ngày",
+        "parent": "thang",
+        "count": 1,
+        "astro": null,
+        "sort": 2,
+        "spec": {
+          "from": "gio",
+          "n": 24,
+          "leap": [],
+          "phase": 0
+        }
+      },
+      "thang": {
+        "name": "tháng",
+        "parent": "nam",
+        "count": 1,
+        "astro": null,
+        "sort": 3,
+        "spec": {
+          "from": "ngay",
+          "n": 29.530589,
+          "leap": [],
+          "phase": 0
+        }
+      },
+      "nam": {
+        "name": "năm",
+        "parent": null,
+        "count": 1,
+        "astro": 12.368267,
+        "sort": 4,
+        "spec": {
+          "from": "thang",
+          "n": 12.368267,
+          "leap": [],
+          "phase": 0
+        }
+      }
+    },
+    "names": [
+      {
+        "id": "thangten",
+        "name": "tên tháng",
+        "level": "thang",
+        "list1": [
+          "tháng Giêng",
+          "tháng Hai",
+          "tháng Ba",
+          "tháng Tư",
+          "tháng Năm",
+          "tháng Sáu",
+          "tháng Bảy",
+          "tháng Tám",
+          "tháng Chín",
+          "tháng Mười",
+          "tháng Một",
+          "tháng Chạp"
+        ],
+        "list2": null,
+        "scope": "parent",
+        "leap_after": 3
+      },
+      {
+        "id": "canchi",
+        "name": "can chi ngày",
+        "level": "ngay",
+        "list1": [
+          "Giáp",
+          "Ất",
+          "Bính",
+          "Đinh",
+          "Mậu",
+          "Kỷ",
+          "Canh",
+          "Tân",
+          "Nhâm",
+          "Quý"
+        ],
+        "list2": [
+          "Tý",
+          "Sửu",
+          "Dần",
+          "Mão",
+          "Thìn",
+          "Tỵ",
+          "Ngọ",
+          "Mùi",
+          "Thân",
+          "Dậu",
+          "Tuất",
+          "Hợi"
+        ],
+        "scope": "global",
+        "leap_after": null
+      },
+      {
+        "id": "cannam",
+        "name": "can chi năm",
+        "level": "nam",
+        "list1": [
+          "Giáp",
+          "Ất",
+          "Bính",
+          "Đinh",
+          "Mậu",
+          "Kỷ",
+          "Canh",
+          "Tân",
+          "Nhâm",
+          "Quý"
+        ],
+        "list2": [
+          "Tý",
+          "Sửu",
+          "Dần",
+          "Mão",
+          "Thìn",
+          "Tỵ",
+          "Ngọ",
+          "Mùi",
+          "Thân",
+          "Dậu",
+          "Tuất",
+          "Hợi"
+        ],
+        "scope": "global",
+        "leap_after": null
+      }
+    ],
+    "display": {
+      "day": "ngày {ngay} {thangten} năm {cannam} · {canchi} · {gio:2}:{phut:2}",
+      "ngan": "{ngay} {thangten} {cannam} {gio:2}:{phut:2}",
+      "ngay": "{ngay}/{thang} {cannam}",
+      "gio": "{gio}h{phut:2}",
+      "moc": "{ngay}/{thang} {cannam}"
+    }
+  },
+  "ngay": {
+    "rate": 1440,
+    "levels": {
+      "ngay": {
+        "name": "ngày",
+        "parent": null,
+        "count": 1,
+        "astro": null,
+        "sort": 0,
+        "spec": {
+          "unit": "flow"
+        }
+      },
+      "gio": {
+        "name": "giờ",
+        "parent": null,
+        "count": 0,
+        "astro": null,
+        "sort": 1,
+        "spec": {
+          "divide": 24,
+          "input": true
+        }
+      }
+    },
+    "names": [],
+    "display": {
+      "day": "ngày {ngay} · {gio} giờ",
+      "ngan": "ngày {ngay} {gio}h",
+      "ngay": "ngày {ngay}",
+      "gio": "{gio}h",
+      "moc": "{ngay}"
+    }
+  },
+  "chuky": {
+    "rate": 1440,
+    "levels": {
+      "ngay": {
+        "name": "ngày",
+        "parent": null,
+        "count": 1,
+        "astro": null,
+        "sort": 0,
+        "spec": {
+          "unit": "flow"
+        }
+      },
+      "tuan": {
+        "name": "tuần",
+        "parent": null,
+        "count": 1,
+        "astro": null,
+        "sort": 1,
+        "spec": {
+          "from": "ngay",
+          "n": 7,
+          "leap": [],
+          "phase": 0
+        }
+      },
+      "mua": {
+        "name": "mùa",
+        "parent": null,
+        "count": 1,
+        "astro": null,
+        "sort": 2,
+        "spec": {
+          "from": "ngay",
+          "n": 91.31,
+          "leap": [],
+          "phase": 0
+        }
+      },
+      "gio": {
+        "name": "giờ",
+        "parent": null,
+        "count": 0,
+        "astro": null,
+        "sort": 3,
+        "spec": {
+          "divide": 24,
+          "input": true
+        }
+      }
+    },
+    "names": [
+      {
+        "id": "muaten",
+        "name": "tên mùa",
+        "level": "mua",
+        "list1": [
+          "Mùa Khô",
+          "Mùa Gió",
+          "Mùa Mưa",
+          "Mùa Lặng"
+        ],
+        "list2": null,
+        "scope": "global",
+        "leap_after": null
+      }
+    ],
+    "display": {
+      "day": "ngày {ngay.g} · {muaten} · tuần {tuan}",
+      "ngan": "ngày {ngay.g} {gio}h",
+      "ngay": "ngày {ngay.g}",
+      "gio": "{gio}h",
+      "moc": "{muaten}"
+    }
+  }
+}

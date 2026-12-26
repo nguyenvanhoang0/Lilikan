@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** các phiếu sau của 8B (8B-2 gắn giờ cho cảnh, 8B-3 sự kiện, 8B-5 `lich.v1` thật, 8B-6 codec `m05_cal`), 9-4 (mốc thế giới của M7), [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md) §1, §3 hàng 8B-1; DDL `m05_cal` (migration `0002`); [mien-ho-tro.md](../quy-trinh/mien-ho-tro.md) (dòng MHT của nhóm N5 phần Lịch, mục Cần chốt).
 - **Bản sửa của** Không có. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): cách làm tròn khi quy ngược tính theo thời gian, không theo «1»; bậc `sub`; chỉ ngữ cảnh chính có dòng `main`. Phiếu 8B-1 của Kế hoạch đợt 4, viết 21/12 theo lệnh chủ dự án 16:37 («thực hiện viết các phiếu theo bạn đề xuất»). Phiếu đầu của nhóm ca biên N5 phần Lịch ([Nhóm ca biên](../phat-trien/Lilikan-Nhom-ca-bien-2026-12-08.md)). Sửa 23/12 (TL) theo mô phỏng #681, chủ dự án đồng ý 22:07: khóa JSON của bậc theo schema, ô dồn cộng thêm, đầu vào của ca 10, tên bộ tên gọi, giới hạn số. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: kiểm lại bảng khi đổi độ dài bậc cha; ô dồn không nhỏ hơn 1.
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N5) · **Mô phỏng** #681 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N5) · **Mô phỏng** #681 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — (không phiếu); **Mở khóa** 8B-2, 8B-3 (Kế hoạch đợt 4), mẫu Lịch của [P-D07](P-D07-du-lieu-mau-dot-4.md)
 
 **Đã chốt 23/12** (chủ dự án đồng ý 09:08): dòng [MHT-14](../quy-trinh/mien-ho-tro.md#mht-14) (miền số, âm lịch thật ngoài miền). (Mục `[m05.cal] template_code` đã thêm ở PR TL #534, gộp `bc80de5` 21/12.)
@@ -107,15 +107,15 @@ Migration `m05_cal/0002` chạy trên kho có hoặc không có hàng `m05_cal`;
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch: nói lại Bất biến 2–5 bằng ví dụ số của mình, danh sách ca đỏ ứng với Bảng ca)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Migration `0002`, mô hình và bốn mẫu
-- [ ] Quy đổi hai chiều, sửa Cơ bản, dòng chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch: nói lại Bất biến 2–5 bằng ví dụ số của mình, danh sách ca đỏ ứng với Bảng ca)
+- [x] Ca đỏ theo Bảng ca
+- [x] Migration `0002`, mô hình và bốn mẫu
+- [x] Quy đổi hai chiều, sửa Cơ bản, dòng chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười tám ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [x] Mười tám ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -123,3 +123,15 @@ Migration `m05_cal/0002` chạy trên kho có hoặc không có hàng `m05_cal`;
 Lệnh Tauri và giao diện Lịch (8B-7, 8B-8); gắn giờ cho cảnh và cuối suy ra (8B-2); sự kiện, mốc gốc của Truyện (8B-3); bỏ lịch đang dùng (8B-4); `lich.v1` thật và nhãn hiển thị (8B-5); codec gói (8B-6); Nâng cao (sáu bước, `tl.calx`, `tl.warp`); trình kiểm tra lịch.
 
 ## Bàn giao
+- **Đã đọc 6/6 mục bước + 10/10 mục phiếu** (sửa góp ý). Bắt đầu 12/12, Rust 1/1, tiếp tục 5/5. Đọc thêm n1_vault/storage/mod.rs dòng 847–872 để đối chiếu lỗi trigger. Đọc thêm A16 dòng 1498 lấy hằng K của TPL, đăng ký JSON và schema để kiểm dữ liệu lưu, chữ ký N1/N2/N6 và bộ thử M9 để dựng kho, điều kiện sự kiện N1 để kiểm payload, mẫu PR để bàn giao.
+- **Đã xong** Bốn mẫu Cơ bản, ghi và sửa trong giao dịch, dòng chính, migration 0002 và quy đổi hai chiều. Không ghi lại mốc đã lưu. Sổ chủ sinh lại không thay đổi.
+- **Kiểm** 18/18 ô trong 30 ca M5. Ba điều kiện xác nhận kế hoạch đã kiểm.
+  1. Kiểm tháng −1, đầu bậc trùng, trước nửa đêm 2 ms và 0,6 ms. Sinh độc lập 10.000 vị trí mỗi mẫu và 10.000 vị trí kèm giờ, hai dấu và biên. Tách lỗi độ chính xác và vượt miền.
+  2. Đọc lại dữ liệu sau sửa, thử ba cách chọn ô dồn, cha ngắn, đổi cha, sự kiện, lượt không đổi và giữ hàng giờ cảnh.
+  3. Chạy từ 0001, so hàng cũ sau nâng cấp, ép lỗi sau khi tạo đối tượng và kiểm hoàn tác.
+  - Quy đổi giữ chỉ số i128, khứ hồi với neo lẻ và kiểm đúng lỗi trigger khi hoàn tác.
+  - `cargo test -p lilikan-core --lib review_gregorian_` đỏ 2/2 trước sửa, cả hai trả giây 4 thay vì 5. Sau sửa `cargo test -p lilikan-core --lib m05_cal` xanh 30/30. Gregory tính bằng giây, khử phần nguyên trước khi so ngưỡng 1 ms. Hai lịch đọc lại với mốc sớm 1,10 / 0,98 / 0,60 ms cho giây 4 / 5 / 5. Đã kiểm hai dấu neo, phút lớn và điểm kề.
+  - Cargo fmt, clippy, test (2.244 đạt, 4 bỏ qua), SQLite, hợp đồng, mọi tools/check_*.py và ba lệnh pnpm đạt.
+- **Còn mở** Duyệt vòng 3. CI xem trên PR #730. IPC và hợp đồng đọc thuộc phiếu sau.
+- **Tiêu hao** 4 phiên. Không có số đo % hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không còn.
