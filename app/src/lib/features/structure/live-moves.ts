@@ -162,11 +162,13 @@ export function moveSession(port: MovePort) {
   }
 
   async function close(failed: boolean): Promise<VolumeId | null> {
-    if (!created?.owned) {
+    // n2_library/volume.rs: Quyển tạo mới có ID bằng op_id. Khi mất phản hồi,
+    // chỉ dùng mã này để tra kho, không gửi lại lệnh tạo lúc đóng.
+    const candidate: string | null = created?.owned ? created.id : createOp;
+    if (candidate === null) {
       if (failed) await port.refresh();
       return null;
     }
-    const { id } = created;
     // Hết hạn chờ không chứng minh lượt dời chưa ghi. Chỉ báo theo kho, không thử xóa lúc đóng.
     const latest = await port.read().catch(() => null);
     if (!latest) {
@@ -174,7 +176,10 @@ export function moveSession(port: MovePort) {
       return null;
     }
     port.show(latest);
-    return latest.story.volumes.some((item) => item.volume_id === id) &&
+    const id = latest.story.volumes.find(
+      (item) => item.volume_id === candidate,
+    )?.volume_id;
+    return id !== undefined &&
       !latest.chapters.some((item) => item.volume_id === id)
       ? id
       : null;

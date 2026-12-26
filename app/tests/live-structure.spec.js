@@ -546,10 +546,24 @@ test.describe("«+ Quyển mới…» in the move box", () => {
 
   // Hồi quy xanh trên mã cũ: Hủy trước khi tạo, đọc lỗi và lượt dời đã ghi.
   const message = "Quyển vừa tạo vẫn còn trong Truyện, chưa có Chương nào.";
-  for (const mode of ["before", "after", "unreadable"])
+  for (const mode of ["before", "after", "unreadable", "reused"])
     test(`E08 B1 cancel a create timeout: ${mode}`, async ({ page }) => {
-      await seed(page, MIXED);
+      const reused = mode === "reused";
+      await seed(
+        page,
+        reused ? { ...MIXED, volumes: ["Một", "Hai", ""] } : MIXED,
+      );
       await open(page, volumeUrl(1));
+      // Hộp thấy bản thảo trong Quyển 3, nhưng khi tạo thì lõi thấy trống và dùng lại.
+      if (reused)
+        await page.evaluate(
+          (fault) => globalThis.lilikanSample.faults.push(fault),
+          {
+            command: "libDraftList",
+            match: { volume_id: volumeId(3) },
+            patch: { total: 1 },
+          },
+        );
       await toNew(page);
       await ipc(page).fail("libVolumeCreate", 1, "op.timeout", {
         after: mode !== "before",
@@ -577,7 +591,7 @@ test.describe("«+ Quyển mới…» in the move box", () => {
       expect(await calls(page, "libVolumeDelete")).toHaveLength(0);
       expect(await calls(page, "libChapterMove")).toHaveLength(0);
       const state = await stored(page);
-      expect(state.volumes).toHaveLength(mode === "before" ? 3 : 4);
+      expect(state.volumes).toHaveLength(mode === "before" || reused ? 3 : 4);
       if (mode !== "after") {
         await expect(toast(page).filter({ hasText: message })).toHaveCount(0);
         return;
