@@ -23,9 +23,9 @@
 | 8 | `app/src/lib/features/wiki-usage/ArchiveDialog.svelte` | dòng 1–63 | 1–63 | 169 |
 | 9 | `app/src/lib/features/wiki-usage/UsageDialog.svelte` | dòng 1–110 | 1–110 | 395 |
 | 10 | `docs/phieu/P-B66-wiki-tao-va-soan-ho-so.md` | dòng 42–60 | 42–60 | 702 |
-| 11 | `docs/phieu/P-B47-noi-danh-sach-va-trang-ho-so-wiki.md` | dòng 33–55 | 33–55 | 694 |
+| 11 | `docs/phieu/P-B47-noi-danh-sach-va-trang-ho-so-wiki.md` | dòng 33–55 | 33–55 | 623 |
 | 12 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 134–300 | 134–300 | 564 |
-| 13 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 108–261 | 108–261 | 587 |
+| 13 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 109–262 | 109–262 | 587 |
 
 
 ## Mục tiêu

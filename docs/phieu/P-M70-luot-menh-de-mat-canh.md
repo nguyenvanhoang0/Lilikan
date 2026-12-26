@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `prop_turns`, `prop_propositions`; việc Cần xử lý `turn_orphaned`; [P-M64](P-M64-loc-menh-de-theo-chuong-dang-chua-canh.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md); màn Mệnh đề (8C-8).
 - **Bản sửa của** Không có. Hàng 8C-4 (MD-04) của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Sửa 25/12 (TL) theo mô phỏng #806, chủ dự án đồng ý 08:26: cảnh chưa có vị trí không bị coi là đứng trước, hàm tính lại cả mệnh đề, cổng Timeline và giờ trong Hợp đồng, đọc thiết lập ở N6. Sửa 25/12 (TL) theo mô phỏng #869, chủ dự án đồng ý 21:22: thêm hợp đồng báo cảnh vào Mục lục, nghĩa của «qua `none`», Timeline tắt, điểm bắt đầu theo Chương.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Schema, Cơ chế (N8, N10) · **Mô phỏng** #869 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** linhLan22
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Schema, Cơ chế (N8, N10) · **Mô phỏng** #869 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** [P-M66](P-M66-timeline-bao-canh-doi-cho.md) (điểm báo của cảnh) đã gộp #836; danh mục `[m06.prop] orphan_code` đã có (24/12); [P-M41](P-M41-menh-de-luot.md) đã gộp #605, [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp #684; **Mở khóa** 8C-6 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -113,7 +113,8 @@ Dời cảnh 20.3 sang Chương 21 rồi tắt Timeline: lượt hiện ở Chư
 
 - [x] Hai mươi mốt ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (trừ ca 14).
 - [x] Các ca của P-M40, P-M41 vẫn đạt; chỉ đổi chỗ dựng `Turn` và thêm `now` ở lời gọi `update_turn`, `set_turn_hidden`.
-- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  - 26/12: duyệt vòng 2 Đạt, 7/8 job xanh; Tauri (windows-latest) đỏ `b17_an_external_vault_holder_still_produces_vault_locked`, chạy lại một lần thì đỏ `b37_reports_missing_b_task_after_c_runs_first`. Theo quy tắc tạm ở [duyet-pr.md](../quy-trinh/duyet-pr.md), không tính là lỗi Chặn. Chủ dự án cho gộp 21:47, PR #922, gộp `669df30`.
 
 ## Không làm
 

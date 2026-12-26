@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** adapter Wiki; phiếu nối trang soạn hồ sơ (dự kiến).
 - **Bản sửa của** Không có. Phần lõi và lệnh của việc ghi hồ sơ, tách khỏi [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) để mỗi phiếu cỡ M. Mười tên lệnh đã có trong danh mục (#871), chưa lệnh nào nối; chủ dự án đồng ý 25/12 17:46. Sửa 25/12 (TL) theo mô phỏng #888, chủ dự án đồng ý 21:22: tách sáu lệnh theo hồ sơ và bốn lệnh theo phạm vi, công thức ID, so tên bằng `fold_accents`.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #888 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #888 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** — ([P-B42](P-B42-lenh-tauri-wiki.md), [P-M73](P-M73-lenh-doc-wiki-day-du.md) đã gộp); **Mở khóa** phiếu nối trang soạn hồ sơ (dự kiến)
 
 ## Mục lục đọc
@@ -76,7 +76,7 @@ Qua lệnh thật: thêm mục «Tính cách và động cơ» vào hồ sơ H�
 - [x] Tên trống, tên trùng; hồ sơ ở Lưu trữ, đã gộp, Dùng chung; Wiki tắt.
 - [x] Theo P-M34, sao lưu rồi phục hồi giữ mục con, định nghĩa, giá trị và tùy chọn «Phụ» đang dùng. Tùy chọn «Chính» chưa chọn và định nghĩa chưa dùng thuộc phiếu từ điển riêng.
 - [x] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #919, duyệt vòng 2 Đạt, gộp `f70fda5` 26/12)
 
 ## Không làm
 
