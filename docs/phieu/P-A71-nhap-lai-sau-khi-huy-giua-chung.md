@@ -87,7 +87,7 @@ Mô phỏng hủy đúng sau lô đầu rồi nhập bằng việc mới:
 
 ## Tiến độ
 
-- [ ] Kế hoạch: bất biến → ca đỏ, căn cứ nhận mục dở
+- [x] Kế hoạch: bất biến → ca đỏ, căn cứ nhận mục dở
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Nhận mục dở ở so và ở nạp
 - [ ] Bộ kiểm đầy đủ, Bàn giao
@@ -103,3 +103,10 @@ Mô phỏng hủy đúng sau lô đầu rồi nhập bằng việc mới:
 Nút «Nhập tiếp» trong app; dọn vùng tạm (P-A26).
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 13/13 mục phiếu**, thêm 1/1 mục Rust trên main. Đọc thêm mẫu PR để điền mô tả. Đã mở AGENTS.md và phiếu trên work trước khi đọc được yêu cầu đính kèm, sau đó đối chiếu thay đổi của phiếu trên main để tránh dùng bản cũ.
+- **Đã xong** — [Kế hoạch 10 ca](https://github.com/nguyenvanhoang0/Lilikan/pull/914#issuecomment-8081216377).
+- **Kiểm** — Cổng bắt đầu đạt. Kiểm tay danh sách tệp PR mở vì gh thiếu `--slurp`. Chưa chạy ca đỏ hay bộ kiểm mã trong phiên kế hoạch.
+- **Còn mở** — Chờ “Xác nhận kế hoạch” trước khi viết thử và sửa mã.
+- **Tiêu hao** — 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** — Khi thiếu biên nhận con và chưa chứng minh được nhóm bị ngắt, có giữ cách so hiện tại để bảo vệ con tác giả tự tạo như kế hoạch không?
