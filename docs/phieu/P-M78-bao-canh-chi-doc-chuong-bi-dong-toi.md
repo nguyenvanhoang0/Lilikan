@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `m04_tl`, `contracts/scene_change.rs`; bên nhận [P-M69](P-M69-doi-moc-anh-huong-du-kien.md), [P-M70](P-M70-luot-menh-de-mat-canh.md); các phiếu nối 8C-7, 9-7.
 - **Bản sửa của** Không có. Câu của lượt duyệt #836 ([P-M66](P-M66-timeline-bao-canh-doi-cho.md)): bản dựng phát hành, 600 Chương, Lưu trữ một cảnh từ 0,8 ms lên 225 ms khi có một điểm nối, suy ra khoảng 1,1 giây ở 3.000 Chương; một Doc hỏng ở Chương khác cản cả thao tác. Chủ dự án đồng ý 25/12 14:56. Phiếu này thay phần «mạch kể đầy đủ» ở Hợp đồng của [P-M66](P-M66-timeline-bao-canh-doi-cho.md). Sửa 25/12 (TL) theo mô phỏng #872, chủ dự án đồng ý 21:22: ca 6 vẫn đọc một Doc, sửa cả kỳ vọng ca của P-M72, chỗ đặt điểm đếm, đo bằng ca tạm.
 
-- **Làn** D · **Bước** Đợt 4 (4-S) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N10) · **Mô phỏng** #872 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (4-S) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N10) · **Mô phỏng** #872 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** linhLan22
 - **Cần có trước** — ([P-M66](P-M66-timeline-bao-canh-doi-cho.md) đã gộp #836); **Mở khóa** 8C-7, 9-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
