@@ -104,11 +104,12 @@ Nút «Nhập tiếp» trong app; dọn vùng tạm (P-A26).
 
 ## Bàn giao
 
-- **Đã đọc 13/13 mục phiếu**, 12/12 mục bắt đầu, 5/5 mục tiếp tục và 1/1 mục Rust. Đọc thêm mẫu PR, phần ghi lô và biên nhận ở `apply.rs`, `jobs.rs`, hợp đồng codec và hậu kiểm M1/M2/M4/M9/M10 để phân biệt dữ liệu có sẵn. Tra bộ thử nhập, DDL Chương và Timeline để dựng ca ngắt, `activity.rs` để xem lỗi kiểm nhanh. Phiên đầu đã mở AGENTS.md và phiếu trước cổng, sau đó đối chiếu lại trên main.
-- **Đã xong** — Dùng chung lịch sử nhập khi xem trước, so và nạp. Chỉ xét đích do việc chưa xong tạo. Tra thân theo ID, loại đích và tiền tố codec qua mọi việc. Tách từng nhóm con theo codec và cha, giữ đường Sao chép và bảo vệ mục đã xóa.
-- **Điều kiện 1** — Ca 3 và 8 kiểm biên nhận từng lô, có thân Arc, cảnh, Timeline và thiếu nhóm sau ở lần ngắt thứ hai. Đã đến cả hai biên, mở lại đối chiếu liên kết, nội dung và Lưu trữ với nhập liền.
-- **Điều kiện 2** — Ca 4–6 kiểm con đã sửa thiếu biên nhận, kể cả Timeline tạo sau khi hủy. Xem trước và nhập báo khác, giữ bản máy. Ca 5 nạp con và chỉ còn Chương trong `unresolved_items`.
-- **Kiểm** — Mã cũ đỏ 10/14 phép thử, gồm ca 5 khi kiểm thêm con dở. Mã mới đạt 14/14. Đạt fmt, Clippy, cargo test --no-fail-fast, SQLite, hợp đồng, mọi check_*.py và ba kiểm pnpm. Ca Tauri đổi Doc lỗi khi kiểm nhanh, đạt khi chạy riêng và chạy lại toàn bộ.
-- **Còn mở** — Không có mục triển khai. Không xử lý nhập đồng thời hay dọn phần dở.
-- **Tiêu hao** — 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Đã đọc 6/6 mục bước + 13/13 mục phiếu**. Các bước trước đã đọc 12/12 mục bắt đầu, 5/5 tiếp tục và 1/1 Rust. Đọc thêm `reconcile/unfinished.rs`, `package/codecs.rs`, phần tra khóa của M4, M9, M10 và bộ thử gói để phân biệt hiện diện với khớp nội dung. Các phiên trước tra lô, việc, biên nhận, DDL Chương và Timeline, mẫu PR và ca Tauri đổi Doc.
+- **Đã xong** — Xem trước và nhập dùng chung nguồn gốc từ biên nhận. Chỉ nạp tự động nhóm con của cha do lượt dở tạo khi thiếu biên nhận thân và codec xác nhận từng con vắng. Bản có sẵn hoặc chưa rõ vẫn qua bước so. Lỗi đọc trả nguyên.
+- **Điều kiện 1** — Ca 3, 8 kiểm biên nhận và nhóm thiếu ở từng lần ngắt, đạt hai biên khác nhau, mở lại đối chiếu liên kết và Lưu trữ với nhập liền.
+- **Điều kiện 2** — Ca 4–6 giữ con đã sửa thiếu biên nhận. Ca 5 nạp con dở, chỉ hỏi Chương.
+- **Chặn A** — `cargo test --locked -p lilikan-core --lib a71_` trước sửa đạt 16/18. Sau đúng một lần chạm `import.after_batch_commit`, `a71_missing_term` đỏ vì cả xem trước và nhập trả `db.integrity`, `a71_changed_term` đỏ vì thiếu xung đột. Sau sửa đạt 18/18, gồm ca 1, 4, 8, 10. Kho mở lại có đúng một thuật ngữ Kiếm Tâm → Heart Sword như nhập liền. Bản giống được giữ, bản khác cần lựa chọn, lỗi đọc thật vẫn báo.
+- **Kiểm** — Đạt fmt, Clippy, cargo test --no-fail-fast, SQLite, hợp đồng, mọi check_*.py và ba kiểm pnpm. 177/177 ca nhập N1 đạt.
+- **Còn mở** — Không có mục triển khai.
+- **Tiêu hao** — 3 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 - **Câu hỏi cho chủ dự án** — Không có.
