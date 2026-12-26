@@ -58,7 +58,7 @@ Hiện nay lõi chỉ trả tên chính của hồ sơ đã gộp, trong khi d�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca
 - [ ] Câu đọc và chú thích
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
