@@ -89,6 +89,7 @@
       }
     }
   }
+  // Chỉ đầu hàng được gửi. Khi A chưa rõ kết quả, giữ cả yêu cầu A và việc B phía sau.
   async function run(manual: boolean) {
     while (queue.length) {
       const work = queue[0];
@@ -212,10 +213,12 @@
 </script>
 
 {#if error}
-  <div role="alert">
-    {error}
-    {#if failed}{t("progress.failed", { name: failed })}{/if}
-    {#if waiting}{t("progress.waiting", { name: waiting })}{/if}
+  <div role="alert" class="warning">
+    <span>
+      {error}
+      {#if failed}{t("progress.failed", { name: failed })}{/if}
+      {#if waiting}{t("progress.waiting", { name: waiting })}{/if}
+    </span>
     {#if retryable || loadingError}<Button
         label={t("ui.basic.error_state.retry")}
         onclick={retry}
@@ -259,3 +262,15 @@
     />
   {/snippet}
 </Dialog>
+
+<style>
+  .warning {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-control);
+    overflow-wrap: anywhere;
+  }
+</style>

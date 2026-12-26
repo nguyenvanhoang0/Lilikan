@@ -20,11 +20,12 @@ async function target(page) {
   await button(page.getByRole("dialog"), "Thêm").click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 }
-async function record(page, link) {
+async function record(page, link, day) {
   await button(page, "Ghi lần đăng…").click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: /Chương/ }).click();
   await page.getByRole("option", { name: /Cầu Bến Gió/ }).click();
+  if (day) await dialog.getByLabel("Ngày đăng").fill(day);
   await dialog.getByLabel("Liên kết").fill(link);
   await button(dialog, "Ghi lần đăng").click();
   await expect(button(page, "Hoàn tác")).toBeVisible();
@@ -74,9 +75,31 @@ for (const second of [false, true])
     await hook.release("pubRecordAdd", 1);
     expect(await page.evaluate(() => globalThis.closingTest)).toBe(false);
     await expect(page.getByRole("alert")).toContainText("chưa gửi");
+    await expect(page.getByRole("alert")).toContainText(
+      "https://example.com/A",
+    );
+    await expect(page.getByRole("alert")).toContainText(
+      "https://example.com/B",
+    );
     const [a, retry] = await writes(page);
     expect(retry).toEqual(a);
     expect(await writes(page)).toHaveLength(2);
+    // Không rời màn khi việc đầu chưa rõ kết quả. Đổi kho phải dùng cùng cổng.
+    expect(
+      await page.evaluate(async () => {
+        const gate = await import("/src/lib/workspace/pending-progress.ts");
+        return gate.sendPendingProgress();
+      }),
+    ).toBe(false);
+    await page.evaluate(() => {
+      location.hash = "#/p/progress?story=" + crypto.randomUUID();
+    });
+    await expect
+      .poll(() => page.evaluate(() => location.hash))
+      .toBe(route.slice(1));
+    await expect(page.getByRole("alert")).toContainText(
+      "https://example.com/B",
+    );
     if (second) {
       expect(await close(page)).toBe(true);
       expect(await writes(page)).toHaveLength(2);
@@ -89,8 +112,28 @@ for (const second of [false, true])
     expect(b.op_id).not.toBe(a.op_id);
     expect(b.context_id).toBe(a.context_id);
     expect(b.published_link).toMatch(/B$/);
+    await expect
+      .poll(async () =>
+        (await hook.calls()).filter(
+          (c) => c.command === "pubRecordAdd" && c.done,
+        ),
+      )
+      .toHaveLength(4);
+    await page.getByRole("tab", { name: /Lần đăng/ }).click();
+    const first = page
+      .locator("[data-feature-frame]")
+      .getByRole("listitem")
+      .first();
+    await first.getByRole("button").first().click();
+    await expect(
+      page.getByText(/https:\/\/example.com\/B/).first(),
+    ).toBeVisible();
     await page.reload();
     await page.getByRole("tab", { name: /Lần đăng/ }).click();
+    await first.getByRole("button").first().click();
+    await expect(
+      page.getByText(/https:\/\/example.com\/B/).first(),
+    ).toBeVisible();
     await expect(
       page.locator("[data-feature-frame]").getByRole("listitem"),
     ).toHaveCount(2);
@@ -182,6 +225,108 @@ test("P-E09 · thêm lỗi giữ tên, thử lại, ghi xong đọc lại khi r�
   await page.goto(route);
   await page.reload();
   await expect(
-    page.getByText("Đã đăng", { exact: true }).first(),
+    page
+      .getByRole("listitem")
+      .filter({ hasText: "Cầu Bến Gió" })
+      .getByText("Đã đăng", { exact: true }),
   ).toBeVisible();
+});
+
+// Nghiệm thu P-E09: có hai Chương đã viết, Đăng kỳ bật và chưa có nơi đăng.
+test("P-E09 · ghi hôm qua, xác nhận Chương 2 rồi đóng ngay", async ({
+  page,
+}) => {
+  await page.goto(route);
+  await target(page);
+  await page.evaluate(() => {
+    const state = JSON.parse(sessionStorage.getItem("lilikan.sample"));
+    const first = state.chapters.find((c) => c.title === "Cầu Bến Gió");
+    const doc_id = crypto.randomUUID();
+    state.docs[doc_id] = {
+      ...state.docs[first.doc_id],
+      revision_id: crypto.randomUUID(),
+    };
+    state.chapters.push({
+      ...first,
+      doc_id,
+      chapter_id: crypto.randomUUID(),
+      chapter_no: 2,
+      title: "Chương tiếp",
+      sort_key: first.sort_key + "a",
+    });
+    sessionStorage.setItem("lilikan.sample", JSON.stringify(state));
+  });
+  await page.reload();
+  const yesterday = await page.evaluate(() => {
+    const date = new Date();
+    date.setDate(date.getDate() - 1);
+    date.setHours(12, 0, 0, 0);
+    return {
+      text: date.toLocaleDateString("vi-VN"),
+      ms: date.getTime(),
+      offset: -date.getTimezoneOffset() || 0,
+    };
+  });
+  await record(page, "https://example.com/yesterday", yesterday.text);
+  await page.evaluate(() => (location.hash = "#/library"));
+  await expect(page.locator("[data-feature-frame]")).toHaveCount(0);
+  const [req] = await writes(page);
+  expect(req).toMatchObject({
+    published_link: "https://example.com/yesterday",
+    published_utc_ms: yesterday.ms,
+    tz_offset_min: yesterday.offset,
+    language_tag: "vi",
+  });
+  await page.goto(route);
+  await page.reload();
+  await page
+    .getByRole("button", { name: /Thêm lệnh của .*Chương tiếp/ })
+    .click();
+  await page.getByRole("menuitem", { name: "Xác nhận sẵn sàng đăng…" }).click();
+  await button(page.getByRole("dialog"), "Xác nhận").click();
+  await expect(button(page, "Hoàn tác")).toBeVisible();
+  expect(await close(page)).toBe(true);
+  const confirm = (await ipc(page).calls()).find(
+    (c) => c.command === "pubReadinessConfirm",
+  ).req;
+  expect(confirm.context_id).toBe(req.context_id);
+  expect(confirm.target_id).toBe(req.target_id);
+  expect(confirm.chapter_id).not.toBe(req.chapter_id);
+  await page.reload();
+  await page.getByRole("tab", { name: "Kho sẵn sàng" }).click();
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "Chương tiếp" }),
+  ).toHaveCount(1);
+});
+test("P-E09 · đóng chờ đủ hai việc, một lần gửi lại sau khi đã ghi", async ({
+  page,
+}) => {
+  await page.goto(route);
+  await target(page);
+  const hook = ipc(page);
+  await hook.fail("pubRecordAdd", 1, "op.timeout", { hold: true, after: true });
+  await hook.hold("pubRecordAdd", 3);
+  await record(page, "https://example.com/A");
+  await record(page, "https://example.com/B");
+  await page.evaluate(async () => {
+    const m = await import("/src/lib/workspace/writing-session.ts");
+    globalThis.completion = m
+      .requestWindowClose()
+      .then((ok) => (globalThis.closedResult = ok));
+  });
+  await hook.release("pubRecordAdd", 1);
+  await expect
+    .poll(() => hook.held())
+    .toEqual([{ command: "pubRecordAdd", callNumber: 3 }]);
+  expect(await page.evaluate(() => globalThis.closedResult)).toBeUndefined();
+  const [a, replay, b] = await writes(page);
+  expect(replay).toEqual(a);
+  expect(b.op_id).not.toBe(a.op_id);
+  await hook.release("pubRecordAdd", 3);
+  expect(await page.evaluate(() => globalThis.completion)).toBe(true);
+  await page.reload();
+  await page.getByRole("tab", { name: "Lần đăng" }).click();
+  await expect(
+    page.locator("[data-feature-frame]").getByRole("listitem"),
+  ).toHaveCount(2);
 });

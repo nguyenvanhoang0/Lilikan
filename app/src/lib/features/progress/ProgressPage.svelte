@@ -63,6 +63,7 @@
     situation: ViewState;
     initialFilter?: ProgressFilter;
     // Gửi một việc ghi; xong khi `data` đã có việc đó.
+    // Chụp yêu cầu trước khoảng Hoàn tác. Màn mẫu chỉ cần onsend.
     capture?: (action: ProgressAction) => () => Promise<void>;
     onsend?: (action: ProgressAction) => Promise<void>;
     onretry: () => void;
@@ -665,14 +666,7 @@
         label={t("progress.to_story", { story: data.story_title })}
         onclick={onstory}
       />
-      {#if publishing && onadd && !data.targets.length}
-        <span>{t("progress.no_target")}</span>
-        <Button
-          label={t("progress.add_target")}
-          disabled={readOnly}
-          onclick={onadd}
-        />
-      {:else if publishing}
+      {#if publishing && (!onadd || data.targets.length)}
         <Button
           label={t("progress.record_command")}
           variant="primary"
@@ -682,6 +676,16 @@
       {/if}
     </div>
   </header>
+  {#if publishing && onadd && !data.targets.length}
+    <div class="off" role="status">
+      <span>{t("progress.no_target")}</span>
+      <Button
+        label={t("progress.add_target")}
+        disabled={readOnly}
+        onclick={onadd}
+      />
+    </div>
+  {/if}
   <Tabs
     label={t("progress.views")}
     tabs={TABS.map((id) => ({ id, label: t(`progress.tab.${id}`) }))}

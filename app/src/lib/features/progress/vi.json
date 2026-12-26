@@ -54,6 +54,7 @@
   "progress.empty.records": "Chưa có lần đăng nào.",
   "progress.empty.stock": "Chưa có Chương nào sẵn sàng đăng.",
   "progress.failed": "Chưa xác nhận được lần ghi của «{name}».",
+  "progress.job": "{name} · {link}",
   "progress.filter.any_stage": "Mọi nhãn",
   "progress.filter.any_target": "Tất cả",
   "progress.filter.any_volume": "Mọi Quyển",
