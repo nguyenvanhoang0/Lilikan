@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** nhập gói ([P-A55](P-A55-so-khop-truoc-nhap-va-id-nguon-khi-sao-chep.md), [P-A56](P-A56-kiem-neo-nguon-va-giu-ban-kho-cho-codec.md)), codec Timeline ([P-M35](P-M35-codec-goi-timeline.md)), màn nhập gói khi nối lệnh thật ([P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md)).
 - **Bản sửa của** Không có. TL thấy khi đọc mã và dựng thử cho PR #528 (24/12); chủ dự án đồng ý mở phiếu 24/12 08:11. Sửa 24/12 (TL) theo mô phỏng #727, chủ dự án đồng ý 14:18: công thức tính tập Doc, nghĩa của «lần gắn dùng được», bốn ca mới, giữ `reconciled_mention`. P-M35 gộp 24/12: thêm bốn hàng của `m04_tl` vào Mục lục đọc.
 
-- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #727 đã duyệt 24/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 3 (3e) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #727 đã duyệt 24/12 · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-M35](P-M35-codec-goi-timeline.md) (codec Timeline phải có trên `main`); **Mở khóa** —
 
 ## Mục lục đọc
@@ -103,7 +103,7 @@ Ca 1–9 chạy cả khi chọn Giữ thẳng ở Doc lẫn qua Chương. «Kho 
 - [x] Mười tám ca của Bảng ca đạt. Ca 1–5, 9, 12, 13, 15, 17 đỏ trước khi sửa; ca 6–8, 10, 11, 14, 16, 18 là hồi quy (riêng trường mới ở ca 14 là phần thêm).
 - [x] Một ca của N1 so tập Doc lúc so với tập lúc nạp trên cùng một lượt nhập, gồm đầu dùng lại qua phiên bản (`with_cross_version`, chọn Giữ), Chương Sao chép còn Doc Giữ, và Doc đã dời (P-A52).
 - [x] Bộ thử nhập gói, Wiki, Ý tưởng, Tiến độ, đối chiếu bản dịch đạt, không sửa kỳ vọng ngoài chỗ nêu ở Phạm vi sửa.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #766, duyệt vòng 2 Đạt; CI xanh, gộp `380abc4` 26/12)
 
 ## Không làm
 

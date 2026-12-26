@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** tab Ý tưởng của Thư viện; phiếu nối nơi dùng, Ghi ý nhanh và Duyệt nhanh (dự kiến).
 - **Bản sửa của** Không có. Phiếu nối của [P-B68](P-B68-trang-y-tuong.md). Mười lệnh `idea_*` đã có từ [P-B41](P-B41-lenh-tauri-y-tuong.md), chưa màn nào gọi; chủ dự án đồng ý 25/12 15:37. Sửa 25/12 (TL) theo mô phỏng #885, chủ dự án đồng ý 21:22: cờ tính năng và kho chỉ đọc lấy từ P-C26, tìm trên mọi phạm vi, tên thẻ gộp ở trang đầu, ý cũ không có Doc.
 
-- **Làn** B · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #885 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md); ([P-B68](P-B68-trang-y-tuong.md) #774, [P-B41](P-B41-lenh-tauri-y-tuong.md), [P-B97](P-B97-xuat-markdown-that.md) #833 đã gộp); **Mở khóa** phiếu nối nơi dùng của ý tưởng (dự kiến)
+- **Làn** B · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #885 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) #911, [P-B68](P-B68-trang-y-tuong.md) #774, [P-B41](P-B41-lenh-tauri-y-tuong.md), [P-B97](P-B97-xuat-markdown-that.md) #833 đã gộp); **Mở khóa** phiếu nối nơi dùng của ý tưởng (dự kiến)
 
 ## Mục lục đọc
 
-**16 mục · khoảng 6.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B46`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
+**16 mục · khoảng 7.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B46`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -21,7 +21,7 @@
 | 6 | `app/src/lib/features/ideas/actions.ts` | dòng 1–27 | 1–27 | 186 |
 | 7 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 1–150 | 1–150 | 496 |
 | 8 | `src-tauri/src/idea.rs` | dòng 1–92 | 1–92 | 218 |
-| 9 | `app/src/lib/bridge/app-commands.ts` | dòng 1–32 | 1–32 | 189 |
+| 9 | `app/src/lib/bridge/app-commands.ts` | dòng 1–37 | 1–37 | 234 |
 | 10 | `docs/phieu/P-B68-trang-y-tuong.md` | dòng 34–52 | 34–52 | 487 |
 | 11 | `crates/lilikan-core/src/modules/m01_idea/commands.rs` | dòng 15–84 | 15–84 | 229 |
 | 12 | `crates/lilikan-core/src/modules/m01_idea/commands.rs` | dòng 276–420 | 276–420 | 394 |

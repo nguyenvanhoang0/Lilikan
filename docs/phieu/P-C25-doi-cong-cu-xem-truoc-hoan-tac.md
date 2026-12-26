@@ -15,14 +15,14 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n6_framework/configuration/module.rs` | dòng 46–175 | 46–175 | 549 |
 | 2 | `crates/lilikan-core/src/foundation/n6_framework/configuration/module.rs` | dòng 252–412 | 252–412 | 430 |
-| 3 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 55–75 | 55–75 | 111 |
-| 4 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 219–232 | 219–232 | 54 |
-| 5 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 329–440 | 329–440 | 426 |
+| 3 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 59–80 | 59–80 | 113 |
+| 4 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 225–238 | 225–238 | 54 |
+| 5 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 335–446 | 335–446 | 426 |
 | 6 | `crates/lilikan-core/src/foundation/n6_framework/configuration/kit.rs` | dòng 20–185 | 20–185 | 652 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/core_events.rs` | dòng 235–275 | 235–275 | 128 |
 | 8 | `docs/phieu/P-B84-bo-cong-cu-cua-truyen.md` | dòng 44–58 | 44–58 | 659 |
 | 9 | `docs/phieu/P-B84-bo-cong-cu-cua-truyen.md` | dòng 122–133 | 122–133 | 188 |
-| 10 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 301–327 | 301–327 | 84 |
+| 10 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 307–333 | 307–333 | 84 |
 | 11 | `crates/lilikan-core/src/foundation/n6_framework/configuration/received.rs` | dòng 63–102 | 63–102 | 144 |
 | 12 | `crates/lilikan-core/src/foundation/n6_framework/configuration/kit.rs` | dòng 217–256 | 217–256 | 97 |
 | 13 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tests/kits.rs` | dòng 468–501 | 468–501 | 76 |

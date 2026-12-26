@@ -14,9 +14,9 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n6_framework/configuration/received.rs` | dòng 63–146 | 63–146 | 335 |
-| 2 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 272–284 | 272–284 | 50 |
+| 2 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 278–290 | 278–290 | 50 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/empty_items.rs` | dòng 1–56 | 1–56 | 243 |
-| 4 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 108–170 | 108–170 | 219 |
+| 4 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 109–171 | 109–171 | 219 |
 | 5 | `docs/phat-trien/sqlite/workspace/nen/0007_n6_cau_hinh.sql` | dòng 6–88 | 6–88 | 465 |
 | 6 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 549–562 | 549–562 | 1.035 |
 | 7 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tests/new_story.rs` | dòng 1–60 | 1–60 | 164 |
