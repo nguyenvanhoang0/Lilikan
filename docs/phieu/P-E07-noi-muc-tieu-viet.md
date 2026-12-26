@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** màn Hành trình viết; thanh trạng thái khi nối (dự kiến).
 - **Bản sửa của** Không có. Hộp đã vẽ ở [P-B72](P-B72-hanh-trinh-viet.md), lõi có từ [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md), [P-M75](P-M75-luu-tru-va-ghim-muc-tieu.md); mười một tên lệnh đã có ở #871; chủ dự án đồng ý 25/12 17:46. Sửa 25/12 (TL) theo mô phỏng #893, chủ dự án đồng ý 21:22: mã lỗi ghim khớp lõi, lần hẹn trùng số chỉ ẩn trên màn, dấu của độ lệch múi giờ.
 
-- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #893 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B49](P-B49-noi-hanh-trinh-viet.md); **Mở khóa** phiếu Mục tiêu theo kỳ mức Nâng cao (dự kiến)
+- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #893 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B49](P-B49-noi-hanh-trinh-viet.md) đã gộp #939); **Mở khóa** phiếu Mục tiêu theo kỳ mức Nâng cao (dự kiến)
 
 ## Mục lục đọc
 
-**13 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E07`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**15 mục · khoảng 6.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E07`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -26,6 +26,8 @@
 | 11 | `docs/phieu/P-B49-noi-hanh-trinh-viet.md` | dòng 33–55 | 33–55 | 577 |
 | 12 | `crates/lilikan-core/src/modules/m08_journey/goals.rs` | dòng 605–625 | 605–625 | 81 |
 | 13 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 265–312 | 265–312 | 243 |
+| 14 | `app/src/lib/features/journey/Journal.svelte` | dòng 1–233 | 1–233 | 819 |
+| 15 | `app/src/lib/features/journey/journal.ts` | dòng 1–131 | 1–131 | 448 |
 
 
 ## Mục tiêu

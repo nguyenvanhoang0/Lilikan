@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** trang Truyện, màn Hành trình viết; phiếu nối Mục tiêu viết, Sản lượng (dự kiến).
 - **Bản sửa của** Không có. Phiếu nối của [P-B72](P-B72-hanh-trinh-viet.md). Mười bốn lệnh `jour_*` đã có từ [P-B44](P-B44-lenh-tauri-hanh-trinh-viet.md), chưa màn nào gọi; chủ dự án đồng ý 25/12 15:37. Sửa 25/12 (TL) theo mô phỏng #886, chủ dự án đồng ý 21:22: bấm hàng phiên, cách tìm Doc của Truyện khác, giờ kết thúc, nhiều ghi chú, chỗ để chữ.
 
-- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #886 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Nam349256
-- **Cần có trước** — ([P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) #911, [P-B72](P-B72-hanh-trinh-viet.md) #831, [P-B44](P-B44-lenh-tauri-hanh-trinh-viet.md), [P-B97](P-B97-xuat-markdown-that.md) #833 đã gộp); **Mở khóa** phiếu nối Mục tiêu viết (dự kiến)
+- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #886 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** Nam349256
+- **Cần có trước** — ([P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) #911, [P-B72](P-B72-hanh-trinh-viet.md) #831, [P-B44](P-B44-lenh-tauri-hanh-trinh-viet.md), [P-B97](P-B97-xuat-markdown-that.md) #833 đã gộp); **Mở khóa** [P-E07](P-E07-noi-muc-tieu-viet.md)
 
 ## Mục lục đọc
 
@@ -78,6 +78,7 @@ Trong app thật, ở trang «Mùa gió chướng», tác giả bấm «Hành tr
 - [x] Hành trình viết tắt; nhật ký không mở được; kho chỉ đọc; Truyện chưa có phiên.
 - [x] Trong app thật không có nút, tab nào bấm mà không làm gì.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
+  - Hà duyệt vòng 2 Đạt trên `8d3b43fb`, CI 8/8; gộp #939 ngày 26/12 theo lệnh chủ dự án 22:41.
 - [ ] **Người kiểm:** viết vài phút trên Windows, rời Studio, mở Hành trình viết thấy phiên vừa rồi. (chờ người kiểm)
 
 ## Không làm
