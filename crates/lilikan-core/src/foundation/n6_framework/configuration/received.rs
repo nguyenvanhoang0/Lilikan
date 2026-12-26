@@ -1,5 +1,7 @@
 //! Bộ mặc định đã nhận của Truyện (17 §4.1).
 
+use std::collections::BTreeMap;
+
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 
 use super::{
@@ -116,34 +118,94 @@ pub fn receive_story_defaults(
     if already_received {
         return Ok(());
     }
-    let catalog = catalog()?;
-    let library_id = library_id(tx)?;
-    let defaults_version = defaults_version(tx, library_id)?;
-    let library = ScopeTarget::Library(library_id);
-    let path = scope_path(tx, library)?;
-    let selected = selections_at(tx, catalog, &path, library, None)?;
-    let mut stmt = tx.prepare(
-        "INSERT INTO story_received_defaults (story_id, setting_key, value, defaults_version, received_utc_ms)
-         VALUES (?1, ?2, ?3, ?4, ?5)",
-    )?;
-    let mut save =
-        |key: String, value: Result<String, serde_json::Error>| -> Result<(), AppError> {
-            let value = value
-                .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
-            stmt.execute(params![story.to_bytes(), key, value, defaults_version, now])?;
-            Ok(())
-        };
-    for (key, entry) in selected.settings {
-        save(key, Ok(entry.value.to_string()))?;
-    }
-    for (key, entry) in selected.module_choices {
-        save(key, serde_json::to_string(&entry.value.level()))?;
-    }
-    for (key, entry) in selected.features {
-        save(key, serde_json::to_string(&entry.value))?;
-    }
-    for (key, entry) in selected.rules {
-        save(key, serde_json::to_string(&entry.value))?;
+    StoryDefaults::current(tx)?.insert(tx, story, now)
+}
+
+/// N2 đã kiểm trống trong cùng giao dịch. Lỗi đọc hoặc ghi làm lùi cả lượt Thêm.
+pub(in crate::foundation) fn refresh_story_defaults(
+    tx: &Transaction<'_>,
+    story: StoryId,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let current = StoryDefaults::current(tx)?;
+    if !current.matches(tx, story)? {
+        tx.execute(
+            "DELETE FROM story_received_defaults WHERE story_id=?1",
+            [story.to_bytes()],
+        )?;
+        current.insert(tx, story, now)?;
     }
     Ok(())
+}
+
+struct StoryDefaults {
+    version: i64,
+    values: BTreeMap<String, String>,
+}
+
+impl StoryDefaults {
+    fn current(tx: &Transaction<'_>) -> Result<Self, AppError> {
+        let catalog = catalog()?;
+        let library_id = library_id(tx)?;
+        let defaults_version = defaults_version(tx, library_id)?;
+        let library = ScopeTarget::Library(library_id);
+        let path = scope_path(tx, library)?;
+        let selected = selections_at(tx, catalog, &path, library, None)?;
+        let mut values = BTreeMap::new();
+        let mut save = |key: String,
+                        value: Result<String, serde_json::Error>|
+         -> Result<(), AppError> {
+            let value = value
+                .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
+            values.insert(key, value);
+            Ok(())
+        };
+        for (key, entry) in selected.settings {
+            save(key, Ok(entry.value.to_string()))?;
+        }
+        for (key, entry) in selected.module_choices {
+            save(key, serde_json::to_string(&entry.value.level()))?;
+        }
+        for (key, entry) in selected.features {
+            save(key, serde_json::to_string(&entry.value))?;
+        }
+        for (key, entry) in selected.rules {
+            save(key, serde_json::to_string(&entry.value))?;
+        }
+        Ok(Self {
+            version: defaults_version,
+            values,
+        })
+    }
+
+    // Số phiên bản chỉ có nghĩa trong kho nguồn. Gói nhập có thể trùng số nhưng khác khóa.
+    fn matches(&self, tx: &Transaction<'_>, story: StoryId) -> Result<bool, AppError> {
+        let mut stmt = tx.prepare(
+            "SELECT setting_key, value, defaults_version
+             FROM story_received_defaults WHERE story_id = ?1",
+        )?;
+        let mut rows = stmt.query([story.to_bytes()])?;
+        let mut count = 0;
+        while let Some(row) = rows.next()? {
+            let key: String = row.get(0)?;
+            let value: String = row.get(1)?;
+            if row.get::<_, i64>(2)? != self.version || self.values.get(&key) != Some(&value) {
+                return Ok(false);
+            }
+            count += 1;
+        }
+        Ok(count == self.values.len())
+    }
+
+    fn insert(self, tx: &Transaction<'_>, story: StoryId, now: UtcMs) -> Result<(), AppError> {
+        let mut stmt = tx.prepare(
+            "INSERT INTO story_received_defaults
+                 (story_id, setting_key, value, defaults_version, received_utc_ms)
+             VALUES (?1, ?2, ?3, ?4, ?5)",
+        )?;
+        for (key, value) in self.values {
+            stmt.execute(params![story.to_bytes(), key, value, self.version, now])?;
+        }
+        Ok(())
+    }
 }

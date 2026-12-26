@@ -17,14 +17,14 @@ use crate::{
     common::{
         UtcMs,
         error::AppError,
-        id::{ContextId, OpId, StoryId},
+        id::{ContextId, LibraryId, OpId, StoryId},
     },
     foundation::{
         n1_vault::{
             object_registry::create_object,
             storage::{DbFile, Vault},
         },
-        n6_framework::configuration::receive_story_defaults,
+        n6_framework::configuration::{receive_story_defaults, refresh_story_defaults},
     },
 };
 
@@ -103,6 +103,7 @@ pub struct LibShelfListRes {
     pub stories: Vec<Story>,
     pub total_stories: i64,
     pub library_context_id: Option<ContextId>,
+    pub library_id: Option<LibraryId>,
 }
 
 /// Mở lại Truyện còn trống, hoặc tạo Truyện và chụp mặc định Thư viện trong một giao dịch.
@@ -121,6 +122,7 @@ pub fn lib_story_create(
             });
         }
         if let Some(story_id) = empty_story(tx)? {
+            refresh_story_defaults(tx, story_id, now)?;
             return Ok(LibStoryCreateRes {
                 story_id,
                 reused: true,
@@ -290,17 +292,26 @@ fn shelf_page(
         .take(usize::try_from(limit).unwrap_or(usize::MAX))
         .collect();
     // Kho cũ chưa có phạm vi Thư viện trả rỗng như các phép đọc theo scope.
-    let library_context_id = conn
+    let (library_context_id, library_id) = conn
         .query_row(
-            "SELECT context_id FROM contexts WHERE context_kind = 'library'",
+            "SELECT context_id, scope_id FROM contexts WHERE context_kind = 'library'",
             [],
-            |row| row.get(0).map(ContextId::from_bytes),
+            |row| {
+                Ok((
+                    ContextId::from_bytes(row.get(0)?),
+                    LibraryId::from_bytes(row.get(1)?),
+                ))
+            },
         )
-        .optional()?;
+        .optional()?
+        .map_or((None, None), |(context_id, library_id)| {
+            (Some(context_id), Some(library_id))
+        });
     Ok(LibShelfListRes {
         stories,
         total_stories,
         library_context_id,
+        library_id,
     })
 }
 

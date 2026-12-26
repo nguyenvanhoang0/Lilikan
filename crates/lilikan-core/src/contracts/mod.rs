@@ -1,4 +1,4 @@
-//! Hợp đồng đọc có phiên bản giữa các mô-đun (wiki.v1, timeline.v1, lich.v1, rel.v1).
+//! Hợp đồng đọc có phiên bản giữa các mô-đun (wiki.v1, timeline.v1, lich.v1, rel.v1, moc.v1).
 //!
 //! Định nghĩa của TL ở `docs/phat-trien/hop-dong/`. Bên đọc chỉ dùng các kiểu của hợp đồng,
 //! không đọc bảng của bên cung cấp.
@@ -6,12 +6,16 @@
 /// Hợp đồng đọc Lịch.
 pub mod calendar;
 pub(crate) mod doc_references;
+/// Hợp đồng đọc Dữ kiện theo mốc.
+pub mod facts;
 /// Bên cung cấp mẫu đọc các ca JSON của hợp đồng.
 pub mod fixture;
 /// Điểm nối ghi trong giao dịch gộp Wiki.
 pub mod profile_merge;
 /// Hợp đồng đọc Quan hệ.
 pub mod rel;
+/// Điểm nối nhận báo khi cảnh đổi chỗ trong mạch kể.
+pub mod scene_change;
 /// Hợp đồng đọc Timeline.
 pub mod timeline;
 /// Hợp đồng đọc Wiki.
@@ -31,7 +35,7 @@ use crate::common::error::{AppError, FieldError};
 use std::ops::RangeInclusive;
 
 // Đối chiếu với từng TOML trong bộ thử hợp đồng.
-const ID_BATCH_SIZE: RangeInclusive<usize> = 1..=500;
+pub(crate) const ID_BATCH_SIZE: RangeInclusive<usize> = 1..=500;
 
 fn invalid_field(field: &str, reason_key: &str, detail: String) -> AppError {
     let mut error = AppError::new("input.invalid").with_detail(detail);

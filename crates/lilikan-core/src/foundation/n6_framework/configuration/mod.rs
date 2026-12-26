@@ -9,6 +9,7 @@ mod received;
 mod scope;
 
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 use uuid::Uuid;
 
 use crate::common::id::{LibraryId, StoryId, VolumeId};
@@ -22,6 +23,7 @@ pub use module::{
     CfgModuleSetReq, CfgModuleSetRes, InheritedChoice, ModuleChange, Selection, cfg_module_set,
 };
 pub use received::receive_story_defaults;
+pub(in crate::foundation) use received::refresh_story_defaults;
 pub(in crate::foundation) use scope::has_story_overrides;
 pub(crate) use scope::read_scope_features;
 pub(in crate::foundation) use scope::read_scope_setting;
@@ -30,8 +32,9 @@ pub use scope::{
 };
 
 /// Đích thiết lập được xác định bằng ID của đối tượng trong kho.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, TS)]
 #[serde(tag = "kind", content = "id", rename_all = "snake_case")]
+#[ts(export)]
 pub enum ScopeTarget {
     Library(LibraryId),
     Story(StoryId),
@@ -57,8 +60,9 @@ impl ScopeTarget {
 }
 
 /// Mức của mô-đun tùy chọn theo DDL N6.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export)]
 pub enum ModuleLevel {
     Off,
     Basic,
@@ -76,8 +80,9 @@ impl ModuleLevel {
 }
 
 /// Mức can thiệp kiểm tra theo danh mục và DDL N6.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export)]
 pub enum RuleLevel {
     Off,
     Record,

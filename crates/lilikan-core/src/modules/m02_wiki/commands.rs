@@ -1,5 +1,12 @@
 //! Hợp đồng IPC hồ sơ Wiki. Giữ nguyên lỗi và quy tắc gửi lại của M2.
-use super::{WikiReadProvider, profile};
+use super::{
+    WikiReadProvider, profile,
+    read_model::{
+        WikiOtherName, WikiProfileSection, WikiRedirectedFrom, WikiSectionSuggestion,
+        WikiTypeEntry, read_other_names, read_overviews, read_page, read_redirect,
+        read_type_catalog, suggest,
+    },
+};
 use crate::{
     common::{UtcMs, error::AppError, id::OpId},
     contracts::wiki::v1::{self, WikiProvider},
@@ -8,6 +15,7 @@ use crate::{
         storage::{DbFile, Vault},
     },
 };
+use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use uuid::Uuid;
@@ -24,7 +32,7 @@ pub struct WikiAlias {
     pub language_tag: String,
 }
 
-/// Hồ sơ tóm tắt theo wiki.v1.
+/// Một dòng của danh sách hồ sơ.
 #[derive(Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct WikiProfileListItem {
@@ -34,6 +42,14 @@ pub struct WikiProfileListItem {
     pub title: String,
     /// Nhãn hồ sơ.
     pub types: Vec<String>,
+    /// Tóm tắt, trống khi chưa có.
+    pub summary: Option<String>,
+    /// Lần sửa mới nhất của hồ sơ và các trường của nó.
+    pub updated_utc_ms: UtcMs,
+    /// Hồ sơ do Thư viện sở hữu.
+    pub shared: bool,
+    /// Tên khác đã xác nhận và tên của các hồ sơ đã gộp vào, xếp theo chuỗi.
+    pub other_names: Vec<WikiOtherName>,
 }
 
 /// Vai trò tên theo wiki.v1.
@@ -136,29 +152,56 @@ pub struct WikiProfileGetRes {
     pub aliases: Vec<WikiAlias>,
     /// Các mã loại hồ sơ.
     pub type_codes: Vec<String>,
+    /// Tóm tắt, trống khi chưa có.
+    pub summary: Option<String>,
+    /// Lần sửa mới nhất của hồ sơ và các trường của nó.
+    pub updated_utc_ms: UtcMs,
+    /// Hồ sơ do Thư viện sở hữu.
+    pub shared: bool,
+    /// Hồ sơ được hỏi khi nó đã gộp vào hồ sơ này.
+    pub redirected_from: Option<WikiRedirectedFrom>,
+    /// Danh mục loại của phạm vi sở hữu hồ sơ.
+    pub types: Vec<WikiTypeEntry>,
+    /// Mọi mục trên trang, rồi các mục chỉ còn giá trị.
+    pub sections: Vec<WikiProfileSection>,
+    /// Mục gợi ý theo loại, gồm cả mục đã có trên trang. Trống khi Wiki tắt.
+    pub suggestions: Vec<WikiSectionSuggestion>,
 }
 
-/// Đọc hồ sơ. Chuyển nguyên lỗi từ ca dùng hồ sơ.
+/// Đọc hồ sơ trong một ảnh chụp, kể cả khi Wiki tắt. Chuyển nguyên lỗi từ ca dùng hồ sơ;
+/// một giá trị hỏng chỉ đánh dấu trường của nó.
 pub fn wiki_profile_get(
     vault: &Vault,
     req: WikiProfileGetReq,
 ) -> Result<WikiProfileGetRes, AppError> {
-    let p = profile::get_profile(vault, req.profile_id)?;
-    Ok(WikiProfileGetRes {
-        id: p.id,
-        scope_id: p.scope_id,
-        title: p.title,
-        archived: p.archived,
-        type_codes: p.type_codes,
-        aliases: p
-            .aliases
-            .into_iter()
-            .map(|a| WikiAlias {
-                id: a.id,
-                text: a.text,
-                language_tag: a.language_tag,
-            })
-            .collect(),
+    vault.read(DbFile::Workspace, |conn| {
+        let p = profile::read_profile(conn, req.profile_id)?;
+        let overview = read_overviews(conn, &[p.id])?
+            .remove(&p.id)
+            .unwrap_or_default();
+        Ok(WikiProfileGetRes {
+            id: p.id,
+            scope_id: p.scope_id,
+            title: p.title,
+            archived: p.archived,
+            type_codes: p.type_codes,
+            aliases: p
+                .aliases
+                .into_iter()
+                .map(|a| WikiAlias {
+                    id: a.id,
+                    text: a.text,
+                    language_tag: a.language_tag,
+                })
+                .collect(),
+            summary: overview.summary,
+            updated_utc_ms: overview.updated_utc_ms,
+            shared: overview.shared,
+            redirected_from: read_redirect(conn, req.profile_id, p.id)?,
+            types: read_type_catalog(conn, p.scope_id)?,
+            sections: read_page(conn, p.scope_id, p.id)?,
+            suggestions: suggest(conn, p.scope_id, p.id)?,
+        })
     })
 }
 
@@ -189,33 +232,57 @@ pub struct WikiProfileListRes {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub next: Option<String>,
+    /// Danh mục loại của phạm vi, chỉ có ở trang đầu.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub types: Option<Vec<WikiTypeEntry>>,
 }
 
-/// Liệt kê hồ sơ. Chuyển nguyên lỗi từ wiki.v1.
+/// Liệt kê hồ sơ trong một ảnh chụp. Chuyển nguyên lỗi từ wiki.v1.
 pub fn wiki_profile_list(
     vault: &Vault,
     req: WikiProfileListReq,
 ) -> Result<WikiProfileListRes, AppError> {
-    let page = vault.read(DbFile::Workspace, |conn| {
-        WikiReadProvider.profiles_list(
-            conn,
-            v1::ProfilesListRequest {
-                scope_id: req.scope_id,
-                types: req.types,
-                after: req.after,
-                limit: req.limit,
-            },
-        )
-    })?;
+    vault.read(DbFile::Workspace, |conn| read_profile_list(conn, req))
+}
+
+pub(super) fn read_profile_list(
+    conn: &Connection,
+    req: WikiProfileListReq,
+) -> Result<WikiProfileListRes, AppError> {
+    let types = match req.after {
+        None => Some(read_type_catalog(conn, req.scope_id)?),
+        Some(_) => None,
+    };
+    let page = WikiReadProvider.profiles_list(
+        conn,
+        v1::ProfilesListRequest {
+            scope_id: req.scope_id,
+            types: req.types,
+            after: req.after,
+            limit: req.limit,
+        },
+    )?;
+    let ids: Vec<_> = page.items.iter().map(|p| p.id).collect();
+    let mut overviews = read_overviews(conn, &ids)?;
+    let mut other_names = read_other_names(conn, &ids)?;
     Ok(WikiProfileListRes {
         next: page.next,
+        types,
         items: page
             .items
             .into_iter()
-            .map(|p| WikiProfileListItem {
-                id: p.id,
-                title: p.title,
-                types: p.types,
+            .map(|p| {
+                let overview = overviews.remove(&p.id).unwrap_or_default();
+                WikiProfileListItem {
+                    other_names: other_names.remove(&p.id).unwrap_or_default(),
+                    id: p.id,
+                    title: p.title,
+                    types: p.types,
+                    summary: overview.summary,
+                    updated_utc_ms: overview.updated_utc_ms,
+                    shared: overview.shared,
+                }
             })
             .collect(),
     })

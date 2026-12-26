@@ -1435,7 +1435,8 @@ fn p_m38_unsupported_tables_block_only_rows_in_package_scope() {
     )
     .unwrap();
 
-    // Thêm cả 6 bảng vào Truyện A (trỏ vào binding của Truyện A) thì chặn đủ và sắp thứ tự tên bảng.
+    // Thêm cả 6 bảng vào Truyện A (trỏ vào binding của Truyện A) thì chặn đủ bảng chưa có codec và
+    // sắp thứ tự tên bảng. `tr_reviews` đi theo gói từ P-M74.
     let en_a_rev = f
         .editor
         .ed_doc_open(EdDocOpenReq {
@@ -1498,7 +1499,7 @@ fn p_m38_unsupported_tables_block_only_rows_in_package_scope() {
     assert_eq!(
         error.fields,
         Some(
-            ["tr_alignment_groups", "tr_alignment_members", "tr_reviews",]
+            ["tr_alignment_groups", "tr_alignment_members"]
                 .into_iter()
                 .map(|table| FieldError {
                     field: table.into(),
@@ -1922,3 +1923,4 @@ fn p_m30_restore_and_reimport() {
         .unwrap();
 }
 mod moved;
+mod reviews;

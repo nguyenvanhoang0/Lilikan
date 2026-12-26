@@ -2,7 +2,6 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
   import { t } from "../../i18n/translate";
-  import { showToast } from "../../shell/toast";
   import type { ViewState } from "../../shell/view-state";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import type { VolumeId } from "../../types/gen/VolumeId";
@@ -22,6 +21,7 @@
     MoveRequest,
     Structure,
   } from "./structure";
+  import { offerUndo } from "./undo-toast";
 
   interface Props {
     structure: Structure;
@@ -88,25 +88,18 @@
 
   function gathered(
     outcome: MoveDone,
-    change: { count: number; volume: string; created: boolean },
+    { count, volume }: { count: number; volume: string },
   ): void {
     void focusBlock();
-    const undo = async () => {
-      await outcome.undo();
-      showToast({
-        message: change.created
-          ? t("structure.toast.gather_undone_new", { volume: change.volume })
+    offerUndo(
+      outcome,
+      t("structure.toast.gathered", { count, volume }),
+      (result) =>
+        result === "volume_removed"
+          ? t("structure.toast.gather_undone_new", { volume })
           : t("structure.toast.gather_undone"),
-      });
-      await focusBlock();
-    };
-    showToast({
-      message: t("structure.toast.gathered", {
-        count: change.count,
-        volume: change.volume,
-      }),
-      onundo: () => void undo(),
-    });
+      focusBlock,
+    );
   }
 </script>
 

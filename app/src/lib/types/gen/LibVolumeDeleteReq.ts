@@ -6,7 +6,7 @@ import type { VolumeDeleteMode } from "./VolumeDeleteMode";
 import type { VolumeId } from "./VolumeId";
 
 /**
- * Lệnh xóa Quyển. Cách mặc định đưa Chương lên Truyện.
+ * Lệnh xóa Quyển. Cách mặc định đưa Chương và bản thảo lên Truyện.
  * Ngữ cảnh rỗng chọn nhánh chính. Lưu trữ cả Quyển chỉ thực hiện từ nhánh chính.
  */
 export type LibVolumeDeleteReq = { op_id: OpId, story_id: StoryId, volume_id: VolumeId, context_id: ContextId | null, mode: VolumeDeleteMode | null, };

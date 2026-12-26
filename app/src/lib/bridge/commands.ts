@@ -5,6 +5,7 @@ import {
   cfgActivityMark,
   cfgDiagMark,
   cfgIncidentGet,
+  cfgScopeGet,
   edDocCreate,
   edDocOpen,
   edDocRename,
@@ -13,13 +14,21 @@ import {
   edResumeSet,
   libChapterCreate,
   libChapterList,
+  libChapterMove,
   libChapterUpdate,
   libDocPlaceGet,
   libDraftList,
+  libDraftMove,
+  libDraftToChapter,
+  libImageImport,
+  libImageList,
+  libImageRead,
   libShelfList,
   libStoryCreate,
   libStoryGet,
   libStoryUpdate,
+  libVolumeCreate,
+  libVolumeDelete,
   libVolumeUpdate,
   vaultBackupAuto,
   vaultChapterMarkdownGet,
@@ -49,12 +58,20 @@ export interface WritingCommands {
   readonly libStoryGet: typeof libStoryGet;
   readonly libStoryCreate: typeof libStoryCreate;
   readonly libChapterList: typeof libChapterList;
+  readonly libChapterMove: typeof libChapterMove;
   readonly libChapterCreate: typeof libChapterCreate;
   readonly libStoryUpdate: typeof libStoryUpdate;
+  readonly libVolumeCreate: typeof libVolumeCreate;
+  readonly libVolumeDelete: typeof libVolumeDelete;
   readonly libVolumeUpdate: typeof libVolumeUpdate;
   readonly libChapterUpdate: typeof libChapterUpdate;
   readonly libDocPlaceGet: typeof libDocPlaceGet;
   readonly libDraftList: typeof libDraftList;
+  readonly libDraftMove: typeof libDraftMove;
+  readonly libDraftToChapter: typeof libDraftToChapter;
+  readonly libImageImport: typeof libImageImport;
+  readonly libImageList: typeof libImageList;
+  readonly libImageRead: typeof libImageRead;
   readonly edDocCreate: typeof edDocCreate;
   readonly edDocOpen: typeof edDocOpen;
   readonly edDocSave: typeof edDocSave;
@@ -64,6 +81,7 @@ export interface WritingCommands {
   readonly cfgDiagMark: typeof cfgDiagMark;
   readonly cfgIncidentGet: typeof cfgIncidentGet;
   readonly cfgActivityMark: typeof cfgActivityMark;
+  readonly cfgScopeGet: typeof cfgScopeGet;
 }
 
 export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
@@ -79,12 +97,20 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libStoryGet,
   libStoryCreate,
   libChapterList,
+  libChapterMove,
   libChapterCreate,
   libStoryUpdate,
+  libVolumeCreate,
+  libVolumeDelete,
   libVolumeUpdate,
   libChapterUpdate,
   libDocPlaceGet,
   libDraftList,
+  libDraftMove,
+  libDraftToChapter,
+  libImageImport,
+  libImageList,
+  libImageRead,
   edDocCreate,
   edDocOpen,
   edDocSave,
@@ -94,4 +120,5 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   cfgDiagMark,
   cfgIncidentGet,
   cfgActivityMark,
+  cfgScopeGet,
 };

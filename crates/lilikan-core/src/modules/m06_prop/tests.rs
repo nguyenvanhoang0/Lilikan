@@ -93,6 +93,9 @@ impl TimelineProvider<Transaction<'_>> for Fixture {
         _: &Transaction,
         request: NarrativeUnitsRequest,
     ) -> Result<Vec<NarrativeUnit>, AppError> {
+        if self.timeline_off {
+            return Err(AppError::new("contract.provider_off"));
+        }
         assert_eq!(request.context_id, self.context);
         assert!(request.from_chapter_id.is_none() && request.to_chapter_id.is_none());
         if self.filtered.is_some() {
@@ -222,10 +225,18 @@ impl Fixture {
         .unwrap()
     }
     fn get(&self, id: Uuid) -> Proposition {
-        get_proposition(&self.vault, self.context, id).unwrap()
+        self.try_get(id).unwrap()
+    }
+    fn try_get(&self, id: Uuid) -> Result<Proposition, AppError> {
+        self.vault.write(DbFile::Workspace, |tx| {
+            get_proposition(tx, self, self.context, id)
+        })
     }
     fn list(&self, f: Filter) -> Vec<Uuid> {
-        list_propositions(&self.vault, self.context, f)
+        self.vault
+            .write(DbFile::Workspace, |tx| {
+                list_propositions(tx, self, self.context, f)
+            })
             .unwrap()
             .iter()
             .map(|p| p.id)
@@ -249,12 +260,7 @@ impl Fixture {
         assert_eq!(e.code, "input.invalid");
         assert_eq!(e.fields.unwrap()[0].field, field);
         assert!(self.vault.read_object(r.op_id.0).unwrap().is_none());
-        assert_eq!(
-            get_proposition(&self.vault, self.context, r.op_id.0)
-                .unwrap_err()
-                .code,
-            "notfound.object"
-        );
+        assert_eq!(self.try_get(r.op_id.0).unwrap_err().code, "notfound.object");
     }
 }
 fn conflict(e: AppError, id: Uuid) {
@@ -632,7 +638,7 @@ fn fallback_chapter_when_off_or_unplaced() {
             })
             .unwrap();
         let p = f.get(id);
-        assert_eq!((p.scene, p.chapter), (Some(f.scene), f.other));
+        assert_eq!((p.scene, p.chapter), (Some(f.scene), Some(f.other)));
     }
 }
 
@@ -726,3 +732,5 @@ fn creation_time_precedes_id() {
     let earlier = create(ids[1], "X", 2);
     assert_eq!(f.list(Filter::default()), [earlier, later]);
 }
+
+mod turns;

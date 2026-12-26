@@ -1,6 +1,9 @@
 //! M9 · Tiến độ và đăng kỳ. M9 giữ đích và lần đăng, N2 giữ mốc tiến độ.
 
+const OFFSET_MINUTES: std::ops::RangeInclusive<i32> = -840..=840;
+
 mod codec;
+pub mod commands;
 pub use codec::PubPackageCodec;
 mod progress;
 mod records;
@@ -9,8 +12,8 @@ mod summary;
 mod targets;
 
 pub use records::{
-    PublicationScope, PublishedRevision, bind_publication, confirm_readiness, record_publication,
-    revoke_readiness,
+    NewPublication, PublicationScope, PublishedRevision, bind_publication, confirm_readiness,
+    record_publication, revoke_readiness,
 };
 pub use summary::{ProgressSummary, Publication, list_publications, summarize_progress};
 pub use targets::{
@@ -50,6 +53,15 @@ fn target_in_context(
     )
     .optional()?
     .ok_or_else(|| AppError::new("notfound.object"))
+}
+
+// MHT-06: gửi lại trả ID cũ khi hàng đang lưu còn khớp yêu cầu, không thì là xung đột.
+fn replayed(id: Uuid, same: bool) -> Result<Uuid, AppError> {
+    if same {
+        Ok(id)
+    } else {
+        Err(AppError::new("conflict.state").with_detail("Operation ID already used"))
+    }
 }
 
 fn invalid(field: &str, reason_key: &str, detail: &str) -> AppError {

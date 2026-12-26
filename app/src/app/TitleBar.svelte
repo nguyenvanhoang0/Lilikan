@@ -1,10 +1,11 @@
-<!-- Dải khung riêng thay khung Windows (phiếu P-B23, A19 mục 1): dấu L, tiêu đề chỗ đang ở, vùng kéo, ba nút
+<!-- Dải khung riêng thay khung Windows (phiếu P-B23, A19 mục 1, P-B92): logo, tiêu đề chỗ đang ở, vùng kéo, ba nút
      Ẩn · Phóng to / Thu gọn · Đóng. Cao 36 px; vùng bấm mỗi nút 44 × 36 px, ô hiện 32 × 26 px bo 8 px, nét 12 px
      dày 1,5 px. Ba nút không nằm trong vòng Tab của trang (tabindex -1); bàn phím dùng Alt+F4, Win+mũi tên của
      Windows. Vùng kéo do Tauri xử lý qua `data-tauri-drag-region`: kéo, kéo lên mép trên, nhấp đúp phóng to. -->
 <script lang="ts">
   import { onMount } from "svelte";
   import { t } from "../lib/i18n/translate";
+  import LogoMark from "./LogoMark.svelte";
   import { watchSavingBeforeClose } from "./window-close";
   import type { WindowFrame } from "./window-frame";
 
@@ -12,7 +13,7 @@
     frame: WindowFrame;
     // Chỗ đang ở, từ ngoài vào trong; dài thì cắt ở giữa, giữ đoạn cuối (A19 mục 1, số 2).
     place: string[];
-    // Thanh điều hướng nằm ngay dưới ở bên trái: bỏ dấu L, tiêu đề thẳng mép vùng trang (dải là hàng đầu của
+    // Thanh điều hướng nằm ngay dưới ở bên trái: bỏ logo, tiêu đề thẳng mép vùng trang (dải là hàng đầu của
     // lưới vỏ, cột con theo cột của vỏ).
     railOnLeft: boolean;
   }
@@ -61,7 +62,7 @@
   {#if railOnLeft}
     <span class="rail-cell" data-tauri-drag-region></span>
   {:else}
-    <span class="mark" aria-hidden="true">L</span>
+    <span class="mark" aria-hidden="true"><LogoMark size={16} /></span>
   {/if}
   <div class="bar" data-tauri-drag-region>
     <span class="title" data-tauri-drag-region>
@@ -157,24 +158,10 @@
     inline-size: 22px;
     block-size: 22px;
     margin-inline: var(--space-3) 10px;
-    position: relative;
     border: var(--border-width) solid var(--color-logo-line);
     border-radius: 7px;
     background: var(--color-logo-bg);
     color: var(--color-logo-text);
-    font: var(--font-weight-medium) var(--font-size-heading) / 1
-      var(--font-writing);
-  }
-
-  .mark::after {
-    content: "";
-    position: absolute;
-    inset-inline-end: var(--space-1);
-    inset-block-end: var(--space-1);
-    inline-size: calc(var(--space-1) - var(--border-width));
-    aspect-ratio: 1;
-    border-radius: var(--radius-pill);
-    background: var(--color-logo-dot);
   }
 
   .bar {
@@ -184,7 +171,7 @@
     min-inline-size: 0;
   }
 
-  /* Khung không lưới (chưa vào vỏ): thanh chiếm phần còn lại sau dấu L, để vùng kéo giãn và ba nút nằm ở mép
+  /* Khung không lưới (chưa vào vỏ): thanh chiếm phần còn lại sau logo, để vùng kéo giãn và ba nút nằm ở mép
      phải (A19 mục 4, hình 4a–4c). Trong lưới vỏ, cột thứ hai đã cho thanh đủ bề rộng. */
   .frame:not(.aligned) .bar {
     flex: 1;

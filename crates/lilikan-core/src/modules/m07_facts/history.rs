@@ -12,6 +12,8 @@ pub struct HistoryItem {
     pub start_index: Option<u64>,
     pub end_index: Option<u64>,
     pub conflicting: bool,
+    /// Giờ gỡ. Trống là bản ghi đang dùng.
+    pub removed_utc_ms: Option<UtcMs>,
 }
 
 impl HistoryItem {
@@ -21,7 +23,8 @@ impl HistoryItem {
     }
 
     fn certain_at(&self, i: u64) -> bool {
-        !self.value.is_null()
+        self.removed_utc_ms.is_none()
+            && !self.value.is_null()
             && matches!(
                 coverage_at(
                     (self.start, self.start_index),
@@ -55,6 +58,7 @@ fn mark_conflicts(group: &mut [HistoryItem]) {
 }
 
 /// Đọc một hoặc mọi thuộc tính, không sửa dữ kiện khi đổi thứ tự kể.
+/// `include_removed` thêm bản ghi đã gỡ vào đúng chỗ, không tính chúng là đang đối chiếu.
 /// Trả module.off, notfound.object và input.invalid như tra tại mốc.
 pub fn history<'db>(
     tx: &Transaction<'db>,
@@ -63,6 +67,7 @@ pub fn history<'db>(
     context_id: ContextId,
     profile_id: Uuid,
     attribute_code: Option<&str>,
+    include_removed: bool,
 ) -> Result<Vec<HistoryItem>, AppError> {
     let view = View::read(
         tx,
@@ -73,7 +78,18 @@ pub fn history<'db>(
         attribute_code,
         false,
     )?;
-    let mut items: Vec<_> = Fact::load(tx, context_id, view.profile, attribute_code)?
+    let rows = Fact::load(
+        tx,
+        context_id,
+        Some(view.profile),
+        attribute_code,
+        include_removed,
+    )?;
+    Ok(ordered(&view, rows))
+}
+
+pub(super) fn ordered(view: &View, rows: Vec<Fact>) -> Vec<HistoryItem> {
+    let mut items: Vec<_> = rows
         .into_iter()
         .map(|f| HistoryItem {
             fact_id: f.id,
@@ -84,6 +100,7 @@ pub fn history<'db>(
             start_index: view.index(f.start),
             end_index: view.index(f.end),
             conflicting: false,
+            removed_utc_ms: f.removed_utc_ms,
         })
         .collect();
     items.sort_unstable_by(|a, b| {
@@ -94,5 +111,5 @@ pub fn history<'db>(
     for group in items.chunk_by_mut(|a, b| a.attribute_code == b.attribute_code) {
         mark_conflicts(group);
     }
-    Ok(items)
+    items
 }

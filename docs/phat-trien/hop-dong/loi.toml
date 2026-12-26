@@ -32,7 +32,7 @@ internal = "Lỗi trong lõi"
 "input.too_large" = { retry = false, hien = "inline", mo_ta = "Vượt giới hạn kích thước" }
 "notfound.object" = { retry = false, hien = "toast", mo_ta = "ID không có hoặc đã xóa vĩnh viễn (purged_stub)" }
 "notfound.archived" = { retry = false, hien = "toast", mo_ta = "Đối tượng đang ở Lưu trữ; đề nghị khôi phục" }
-"conflict.stale" = { retry = false, hien = "dialog", mo_ta = "expected_rev cũ hơn bản đang có: người dùng chọn giữ bản nào" }
+"conflict.stale" = { retry = false, hien = "dialog", mo_ta = "Bản hay trạng thái bên gọi đang thấy đã cũ: expected_rev của Doc (người dùng chọn giữ bản nào), expected_state của việc Cần xử lý (đọc lại danh sách; P-A72, TL 25/12)" }
 "conflict.edit_rights" = { retry = false, hien = "toast", mo_ta = "Khung khác đang giữ quyền sửa Doc" }
 "conflict.state" = { retry = false, hien = "toast", mo_ta = "Trạng thái không cho thao tác (ví dụ xóa Quyển đang có Chương mà không chọn cách xử lý); xung đột định danh khi nhập gói: detail.kind = identity, chỉ để chẩn đoán và bộ thử (P-A18)" }
 "module.off" = { retry = false, hien = "inline", mo_ta = "Mô-đun hoặc tính năng đang tắt ở phạm vi này; detail ghi feature_key" }

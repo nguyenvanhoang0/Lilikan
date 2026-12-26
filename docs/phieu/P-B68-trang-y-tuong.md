@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện (nhóm Ý tưởng)
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL) theo mô phỏng #626, chủ dự án đồng ý 10:05. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: Hoàn tác gỡ khi đã gắn lại cùng đích. Sửa 24/12 (TL) theo mô phỏng #734, chủ dự án đồng ý 14:18: đích gắn được, tag theo phạm vi và hỏi lại khi bỏ, ý Lưu trữ là lựa chọn riêng, ca Hoàn tác khi đã gắn lại, số dòng HTML.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #734 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #734 đã duyệt 24/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
@@ -31,7 +31,7 @@ Tác giả lọc vòng đời «Giữ», tag «Bến sông», mở ý «Ngọn �
 
 ## Phạm vi sửa
 
-`app/src/lib/features/ideas/` (mới), `app/tests/ideas.spec.js` (mới), một dòng ở `docs/phat-trien/Lilikan-No-hinh.md`. Không chạm `App.svelte`, `router.ts`, `vi.json` chung, các trang đang chạy lệnh thật, `src-tauri/`, `crates/`. Chỉ làm phần hình trên dữ liệu mẫu, không hiện trong app thật. Khung tạm: tài khoản nào cũng nhận, dựng từ bản sao thiết kế, phần hình vào nợ hình.
+`app/src/lib/features/ideas/` (mới), `app/tests/ideas.spec.js` (mới), `docs/phat-trien/no-hinh/P-B68.md` (mới). Không chạm `App.svelte`, `router.ts`, `vi.json` chung, các trang đang chạy lệnh thật, `src-tauri/`, `crates/`. Chỉ làm phần hình trên dữ liệu mẫu, không hiện trong app thật. Khung tạm: tài khoản nào cũng nhận, dựng từ bản sao thiết kế, phần hình vào nợ hình.
 
 ## Thiết kế
 
@@ -73,25 +73,25 @@ Hai chỗ bản sao tự mâu thuẫn, làm theo phiếu và ghi vào «Chỗ l�
 
 ## Tiến độ
 
-- [ ] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
-- [ ] Màn và dữ liệu mẫu
-- [ ] Các tình huống, bàn phím, focus
-- [ ] Ảnh chụp, nợ hình, Bàn giao
+- [x] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
+- [x] Màn và dữ liệu mẫu
+- [x] Các tình huống, bàn phím, focus
+- [x] Ảnh chụp, nợ hình, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu.
-- [ ] Dropdown Tag có một dòng «Bến sông»; lọc cùng «Giữ» ra bốn ý, có cả ý của Thư viện.
-- [ ] Một ý có ba nơi dùng, đổi trạng thái một nơi: hai nơi kia giữ nguyên.
-- [ ] Gỡ nơi dùng, gắn lại cùng đích, rồi gọi hàm Hoàn tác giữ lại: không ghi gì, có câu `loi.conflict.state`, nơi dùng giữ nguyên.
-- [ ] Bỏ tag đang có ba ý dùng: hộp hỏi nêu 3; Hủy thì không đổi gì.
-- [ ] Lọc ra 0 ý: có «Bỏ lọc», bấm thì về đủ danh sách.
-- [ ] Ở `?state=many`, đi tới trang 3, mở ý rồi đóng: vẫn ở trang 3, focus về hàng.
-- [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
-- [ ] Ca đo hình học: cột chi tiết 360 px; ở 1.100 px vùng danh sách (cha của hàng công cụ và các hàng) còn ít nhất 480 px. Cách tính: 1.100 − 153 (thanh điều hướng) − 2 × 32 (lề của khung) − 360 = 523; không thêm lề ngang trong. Không cuộn ngang trang và cột chi tiết ở 1.100 px. Mọi nút đứng riêng cao ít nhất 24 px, kể cả tên nơi dùng trong thẻ; liên kết nằm giữa câu được miễn.
-- [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
-- [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Ca ở Mục tiêu.
+- [x] Dropdown Tag có một dòng «Bến sông»; lọc cùng «Giữ» ra bốn ý, có cả ý của Thư viện.
+- [x] Một ý có ba nơi dùng, đổi trạng thái một nơi: hai nơi kia giữ nguyên.
+- [x] Gỡ nơi dùng, gắn lại cùng đích, rồi gọi hàm Hoàn tác giữ lại: không ghi gì, có câu `loi.conflict.state`, nơi dùng giữ nguyên.
+- [x] Bỏ tag đang có ba ý dùng: hộp hỏi nêu 3; Hủy thì không đổi gì.
+- [x] Lọc ra 0 ý: có «Bỏ lọc», bấm thì về đủ danh sách.
+- [x] Ở `?state=many`, đi tới trang 3, mở ý rồi đóng: vẫn ở trang 3, focus về hàng.
+- [x] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [x] Ca đo hình học: cột chi tiết 360 px; ở 1.100 px vùng danh sách (cha của hàng công cụ và các hàng) còn ít nhất 480 px. Cách tính: 1.100 − 153 (thanh điều hướng) − 2 × 32 (lề của khung) − 360 = 523; không thêm lề ngang trong. Không cuộn ngang trang và cột chi tiết ở 1.100 px. Mọi nút đứng riêng cao ít nhất 24 px, kể cả tên nơi dùng trong thẻ; liên kết nằm giữa câu được miễn.
+- [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
+- [x] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #774, duyệt vòng 2: mã và hình Đạt, CI xanh ở `94cf839`, gộp `a13f2a5` 24/12)
 - [ ] **Người kiểm:** xem hình trên Windows.
 
 ## Không làm
@@ -99,3 +99,39 @@ Hai chỗ bản sao tự mâu thuẫn, làm theo phiếu và ghi vào «Chỗ l�
 Ghi ý nhanh, Duyệt nhanh, bảng Ý tưởng cạnh bản văn ([P-B69](P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md)); đưa ý thành hồ sơ; «Sao chép để dùng riêng…». Nối lệnh thật (P-B46, dự kiến); lệnh cho nơi dùng, đổi tên và bỏ tag ở phiếu lệnh sau.
 
 ## Bàn giao
+
+- **Đã đọc:** 11/11, cộng HTML, CSS và script của A26 (canvas `1798042426-8033`), hàm `name_key` ở `tags.rs`, báo cáo mô phỏng #734 (thân PR), và ba màn mẫu làm khuôn (`idea-capture`, `wiki-browse`, `shell/demo`).
+- **Đã xong:** `#/p/ideas` với chín tình huống ở `?state=`. Ảnh ở `app/screenshots/P-B68/`; nợ hình ở `docs/phat-trien/no-hinh/P-B68.md`.
+- **Kiểm:** `app/tests/ideas.spec.js` 25 ca. Màn là mới nên cả tệp đỏ trên mã cũ; ba quy tắc dễ sai được thử thêm bằng cách phá mã: bỏ chặn khi đã gắn lại, Hoàn tác về «Tham khảo», gắn trùng thêm hàng. Mỗi lần đúng một ca đỏ. Bốn ca «keyboard undo…» thêm ở vòng 1: ba ca (gỡ nơi dùng, «Bỏ qua», «Để sau») đỏ trên `e5c6004`, ca gắn nơi dùng là hồi quy, xanh trên mã cũ.
+- **Bộ kiểm trên máy đám mây:** ba ca `rebuild_faults` của lõi đỏ vì phiên chạy bằng root nên không bị từ chối ghi, chạy bằng tài khoản thường thì xanh. Playwright đủ 972 ca xanh ở vòng 1 (Chromium 1243, không phải bản 1255 của gói). PR không chạm Rust.
+- **Điểm nối cho phiếu sau:** `IdeasPage.svelte` nhận mọi dữ liệu và lệnh qua props (`actions.ts`), chỉ thay `sample.ts` và `IdeasSample.svelte`. `ontriage`, `oncapture` để trống nên chưa có nút «Duyệt nhanh», «Ghi ý». `onbody` gọi ở mỗi lần gõ, trừ lúc bộ gõ đang ghép; bên nối lệnh tự gộp nhịp lưu. Màn không import `idea-capture`, vì màn không được import màn khác, nên hai bên có kiểu `Idea` riêng.
+- **Bản mẫu:** «Mở nơi dùng» chỉ hiện thông báo; «Tạo hồ sơ…» mở `#/p/wiki-new` nhưng chưa điền tên.
+- **Còn mở:** Người kiểm xem hình trên Windows; nối lệnh thật (P-B46, dự kiến).
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.
+
+**Chỗ lệch bản sao**
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Cột chi tiết | CSS 320 px, rơi xuống dưới danh sách | 360 px, xếp ngang, đứng yên khi cuộn trang | Thiết kế của phiếu; app cuộn cả trang |
+| Nội dung, tag trong cột | Đoạn chữ; không có tag | Ô nhiều dòng; tag có × và «Thêm tag…» | Hợp đồng |
+| Tên trong nội dung | Bấm được | Chữ thường | Hợp đồng |
+| Mọi vòng đời | Gồm Lưu trữ | Không gồm; ý Lưu trữ chỉ xem | Hợp đồng |
+| Danh sách Tag | Bốn tag cố định | Lấy từ dữ liệu | Hợp đồng |
+| Hộp gắn | Có Quyển; câu dẫn nói Truyện, Quyển | Chương, cảnh, bản thảo; sửa câu dẫn | Hợp đồng |
+| Đích Lưu trữ, đã mất | Không có | Dòng chữ tình trạng | Hợp đồng |
+| Quản lý tag, bỏ tag | Hộp chữ giữ chỗ | `Dialog` liệt kê theo phạm vi, hộp hỏi lại | Hợp đồng |
+| Ghi ý, Duyệt nhanh, Sao chép để dùng riêng…, Lưu bộ lọc này…, Chọn nhiều ý…, Ưu tiên | Có | Ẩn | Không vẽ nút chết |
+| Kho bận, kho khóa | Khối có câu phụ | Dải `ViewStateNotice` | Hợp đồng |
+| ⋯ của nơi dùng khi chỉ đọc | Mờ cả nút | Mở được, chỉ «Gỡ» mờ | Vẫn phải mở được nơi dùng |
+| Ô tìm, bộ lọc | Nhãn ẩn, 36 px, không có tên bộ lọc | Nhãn hiện, 32 px, «Nhãn: giá trị» | `TextField`, `Dropdown` chung |
+| Phân trang | «Trang 1 / 5» | Nút số trang | `Pagination` chung |
+| Ô tìm | Có biểu tượng kính lúp | Không có | `TextField` chung không có chỗ cho biểu tượng |
+| «×», hai nút «⋯», «Bỏ qua», «Để sau» | `.btn.ghost`, không viền, không nền | Có viền và nền | `Button`, `MenuButton` chung không có dạng này |
+| Nền cột chi tiết | `--bg2` | `--color-bg`, như nền trang | Chưa có token tương ứng `--bg2` |
+| Trang và thanh trạng thái quanh màn | Có | Không vẽ | Thuộc vỏ, ngoài phiếu |
+
+**Câu hỏi cho TL**
+
+1. Câu mới chưa có trong bản sao, xin xem chữ: `ideas.attach.hint`, `ideas.attach.exists`, `ideas.detail.archived`, `ideas.detail.use_archived`, `ideas.detail.use_missing`, `ideas.tags.*`, `ideas.tag_name.*`.
+   **TL trả lời (24/12):** đã đọc đủ các câu, giữ nguyên.

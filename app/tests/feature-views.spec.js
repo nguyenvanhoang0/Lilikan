@@ -20,7 +20,7 @@ test.describe("a new feature folder", () => {
   let server;
   let origin;
 
-  test.beforeAll(async () => {
+  test.beforeAll(async ({ browser }) => {
     copy = await copyAppWithProbe();
     server = await createServer({
       root: copy.root,
@@ -30,6 +30,12 @@ test.describe("a new feature folder", () => {
     });
     await server.listen();
     origin = `http://127.0.0.1:${server.httpServer.address().port}`;
+    // Máy chủ mới dịch mọi mô-đun ở lần tải đầu, máy CI chậm mất hơn hạn của một phép kiểm. Tải trước một lần ở đây
+    // để ca thử chỉ đo màn, không đo lúc khởi động.
+    const warmup = await browser.newPage();
+    await warmup.goto(`${origin}/#/p`);
+    await heading(warmup).waitFor();
+    await warmup.close();
   });
   test.afterAll(async () => {
     await server?.close();

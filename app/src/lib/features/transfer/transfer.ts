@@ -1,4 +1,5 @@
 // Kiểu và luật của màn nhập gói, xuất Markdown (phiếu P-B85). Không biết dữ liệu mẫu hay lệnh thật.
+import type { ErrorAdvice } from "../../bridge/app-commands";
 import type { AppError } from "../../types/gen/AppError";
 import type { VaultImportDecision } from "../../types/gen/VaultImportDecision";
 import type { VaultImportMatch } from "../../types/gen/VaultImportMatch";
@@ -43,11 +44,14 @@ export type ExportScope = "chapter" | "volume" | "story";
 export interface ExportEntry {
   readonly id: string;
   readonly label: string;
+  // Tên ngắn trên thẻ việc nền; trống thì dùng `label`.
+  readonly name?: string;
 }
 
+// Quyển và Chương là `null` khi chưa đọc xong.
 export interface ExportStory extends ExportEntry {
-  readonly volumes: readonly ExportEntry[];
-  readonly chapters: readonly ExportEntry[];
+  readonly volumes: readonly ExportEntry[] | null;
+  readonly chapters: readonly ExportEntry[] | null;
 }
 
 export interface ExportRequest {
@@ -62,6 +66,8 @@ export interface ExportRequest {
 
 export interface ExportResult {
   readonly directory: string;
+  readonly count: number;
+  // Trống khi lệnh không trả tên tệp: xuất Quyển hoặc cả Truyện.
   readonly files: readonly string[];
   readonly truncated: boolean;
 }
@@ -71,12 +77,7 @@ export type TransferJob = Pick<
   "phase" | "item_count" | "error"
 > & { readonly title: string };
 
-// Cùng dạng kết quả với `backupError()` của Cài đặt để phiếu nối dây đưa hàm đó vào.
-export interface TransferError {
-  readonly message: string;
-  readonly action: "close" | "choose" | "retry" | "review";
-  readonly label: string;
-}
+export type TransferError = ErrorAdvice;
 
 // Tay cầm của khung và thẻ việc nền để màn dời focus.
 export interface FocusHandle {
@@ -149,8 +150,14 @@ export function jobActive(job: TransferJob | null): boolean {
 
 // Tệp trùng tên ở thư mục đích: hỏi trước khi thay, không phải một dòng của bảng lỗi.
 export function asksToReplace(error: AppError | null | undefined): boolean {
-  return (
-    error?.code === "conflict.state" &&
-    error.fields?.some(({ reason_key }) => reason_key === "exists") === true
-  );
+  return existingFiles(error).length > 0;
+}
+
+export function existingFiles(
+  error: AppError | null | undefined,
+): readonly string[] {
+  if (error?.code !== "conflict.state") return [];
+  return (error.fields ?? [])
+    .filter(({ reason_key }) => reason_key === "exists")
+    .map(({ field }) => field);
 }

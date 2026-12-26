@@ -9,6 +9,8 @@ use crate::{
 use Bound::*;
 mod cases;
 mod history_cases;
+mod query_cases;
+mod removal_cases;
 use rusqlite::params;
 
 struct Fixture {
@@ -32,21 +34,25 @@ impl WikiProvider<Transaction<'_>> for Fixture {
         _: &Transaction,
         r: ProfileGetRequest,
     ) -> Result<ProfileGetResult, AppError> {
-        assert_eq!(r.ids, [self.profile]);
+        assert!((1..=500).contains(&r.ids.len()));
         Ok(ProfileGetResult {
-            profiles: vec![ProfileCard {
-                id: self.profile,
-                title: "Cha Hạnh".into(),
-                summary: None,
-                types: vec![],
-                names: vec![],
-                lifecycle: if self.archived {
-                    Lifecycle::Archived
-                } else {
-                    Lifecycle::Active
-                },
-                redirected_from: None,
-            }],
+            profiles: r
+                .ids
+                .into_iter()
+                .map(|id| ProfileCard {
+                    id: if id == self.old { self.profile } else { id },
+                    title: "Cha Hạnh".into(),
+                    summary: None,
+                    types: vec![],
+                    names: vec![],
+                    lifecycle: if self.archived && id == self.profile {
+                        Lifecycle::Archived
+                    } else {
+                        Lifecycle::Active
+                    },
+                    redirected_from: (id == self.old).then_some(id),
+                })
+                .collect(),
             missing: vec![],
         })
     }
@@ -117,9 +123,11 @@ impl TimelineProvider<Transaction<'_>> for Fixture {
             }
         }
         for _ in 0..self.extra {
+            let n = units.len() as u64 + 1;
             units.push(NarrativeUnit {
-                index: (units.len() as u64 + 1).try_into().unwrap(),
-                chapter_id: Some(ChapterId::from_bytes(*Uuid::new_v4().as_bytes())),
+                index: n.try_into().unwrap(),
+                // ID suy từ vị trí để mọi lượt đọc thấy cùng một dãy.
+                chapter_id: Some(ChapterId(Uuid::from_u128(n.into()))),
                 scene_id: None,
                 kind: NarrativeUnitKind::Chapter,
             });
@@ -157,6 +165,16 @@ fn check(test: impl FnOnce(&Transaction, &mut Fixture)) {
 }
 
 fn with_story(test: impl FnOnce(&super::Vault, crate::common::id::StoryId, &mut Fixture)) {
+    let (_dir, vault, story, mut f) = story_fixture();
+    test(&vault, story, &mut f)
+}
+
+fn story_fixture() -> (
+    TestWorkspace,
+    super::Vault,
+    crate::common::id::StoryId,
+    Fixture,
+) {
     let dir = TestWorkspace::new();
     let vault = dir.open();
     let story = lib_story_create(&vault, LibStoryCreateReq { op_id: OpId::new() }, 1)
@@ -202,7 +220,7 @@ fn with_story(test: impl FnOnce(&super::Vault, crate::common::id::StoryId, &mut 
         });
         id
     });
-    let mut f = run_write(&vault, |tx| {
+    let f = run_write(&vault, |tx| {
         let object = |kind| {
             let id = Uuid::new_v4();
             create_object(tx, id, kind, Some(story.0), 1).unwrap();
@@ -221,7 +239,7 @@ fn with_story(test: impl FnOnce(&super::Vault, crate::common::id::StoryId, &mut 
         };
         Ok(f)
     });
-    test(&vault, story, &mut f)
+    (dir, vault, story, f)
 }
 const A: &str = r#""chài lưới""#;
 const B: &str = r#""buôn ghe""#;
@@ -242,6 +260,13 @@ fn rows(tx: &Transaction) -> Vec<Vec<rusqlite::types::Value>> {
     .unwrap()
     .collect::<Result<_, _>>()
     .unwrap()
+}
+
+// Hàng đang dùng. Cột giờ gỡ đứng cuối bảng.
+fn live_rows(tx: &Transaction) -> Vec<Vec<rusqlite::types::Value>> {
+    let mut rows = rows(tx);
+    rows.retain(|row| row.last() == Some(&rusqlite::types::Value::Null));
+    rows
 }
 
 impl Facts<'_, '_> {

@@ -1,6 +1,7 @@
 //! Nối chuỗi từ ảnh hai phía trước khi ghi, tránh để hàng vừa chuyển tự cắt hàng cùng phía.
 use super::*;
 use crate::contracts::profile_merge::{MergePart, ProfileMerge, ProfileMergeHook};
+use crate::foundation::n2_library::review;
 use rusqlite::Row;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -55,11 +56,14 @@ struct State {
     evidence: Option<[u8; 16]>,
     created: i64,
     line: Option<[u8; 16]>,
+    // Nhật ký gộp ghi trước P-M63 chưa có trường này.
+    #[serde(default)]
+    removed: Option<UtcMs>,
 }
 const SELECT:&str="SELECT fact_id,context_id,profile_id,profile_kind,attribute_code,value,
 start_mode,start_chapter_id,start_scene_id,start_anchor_id,start_binding_no,start_world_min,start_event_id,start_event_edge,
 end_mode,end_chapter_id,end_scene_id,end_anchor_id,end_binding_no,end_world_min,end_event_id,end_event_edge,
-basis_code,evidence_id,created_utc_ms,line_id FROM moc_fact_states";
+basis_code,evidence_id,created_utc_ms,line_id,removed_utc_ms FROM moc_fact_states";
 impl State {
     fn read(r: &Row) -> rusqlite::Result<Self> {
         Ok(Self {
@@ -75,6 +79,7 @@ impl State {
             evidence: r.get(23)?,
             created: r.get(24)?,
             line: r.get(25)?,
+            removed: r.get(26)?,
         })
     }
     fn write(&self, tx: &Transaction) -> Result<(), AppError> {
@@ -97,6 +102,8 @@ struct Change {
     after: State,
     moved: bool,
     cut: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    review_id: Option<Uuid>,
 }
 
 fn chain(
@@ -155,6 +162,7 @@ fn chain(
             after,
             moved,
             cut: cuts[i],
+            review_id: None,
         });
     }
     Ok(())
@@ -186,6 +194,19 @@ impl ProfileMergeHook for FactsMerge<'_> {
             units: vec![],
         };
         for ((context, _, _), rows) in groups {
+            // Bản ghi đã gỡ chỉ theo hồ sơ: không cắt, không bị cắt và không làm hàng nào bị coi là trùng.
+            let (rows, removed): (Vec<_>, Vec<_>) =
+                rows.into_iter().partition(|r| r.removed.is_none());
+            for mut after in removed.into_iter().filter(|r| r.profile == op.source) {
+                after.profile = op.destination;
+                after.write(tx)?;
+                log.push(Change {
+                    after,
+                    moved: true,
+                    cut: false,
+                    review_id: None,
+                });
+            }
             if !rows.iter().any(|r| r.profile == op.source) {
                 continue;
             }
@@ -205,6 +226,12 @@ impl ProfileMergeHook for FactsMerge<'_> {
                 current = Some(context);
             }
             chain(tx, op, &view, rows, &mut log)?;
+        }
+        for change in &mut log {
+            if change.moved {
+                change.review_id =
+                    review::move_shift_review(tx, change.after.id, op.source, op.destination)?;
+            }
         }
         let log = if log.is_empty() {
             Value::Null
@@ -229,6 +256,9 @@ impl ProfileMergeHook for FactsMerge<'_> {
                 != Some(&row)
             {
                 return Err(conflict());
+            }
+            if let Some(item) = change.review_id {
+                review::restore_shift_review(tx, item, op.source)?;
             }
             if change.moved {
                 row.profile = op.source
