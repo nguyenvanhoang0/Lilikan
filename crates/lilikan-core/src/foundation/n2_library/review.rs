@@ -226,3 +226,84 @@ pub(in crate::foundation) fn resolve_shared_ref_missing(
     )?;
     Ok(())
 }
+
+/// Một việc M7 giữ ID suốt các lần mở lại. Chỉ lượt dời được tạo việc mới.
+pub(crate) struct ShiftReview<'a> {
+    pub scope: Uuid,
+    pub context: ContextId,
+    pub profile: Uuid,
+    pub attribute: &'a str,
+    pub fact: Uuid,
+}
+
+impl ShiftReview<'_> {
+    /// Đồng bộ trong giao dịch của bên gọi. Giữ bỏ qua nếu lý do chưa đổi.
+    pub(crate) fn sync(
+        &self,
+        tx: &Transaction,
+        reason: Option<&str>,
+        now: UtcMs,
+        shift: bool,
+    ) -> Result<(), AppError> {
+        let key = format!("shift:{}", self.fact);
+        let Some(reason) = reason else {
+            tx.execute(
+                "UPDATE review_queue SET state='done',resolved_utc_ms=?
+                 WHERE source_part='m07_moc' AND dedupe_key=? AND state IN ('open','dismissed')",
+                params![now, key],
+            )?;
+            return Ok(());
+        };
+        let payload = json!({"fact_id":self.fact,"attribute_code":self.attribute,"reason":reason})
+            .to_string();
+        let changed = tx.execute(
+            "UPDATE review_queue SET state='open',resolved_utc_ms=NULL,payload=?,target_id=?
+            WHERE source_part='m07_moc' AND dedupe_key=? AND (state IN ('open','dismissed') OR ?)
+            AND NOT (state='dismissed' AND json_extract(payload,'$.reason') IS ?)",
+            params![payload, self.profile.as_bytes(), key, shift, reason],
+        )?;
+        if shift && changed == 0 {
+            tx.execute(
+                "INSERT INTO review_queue(item_id,scope_id,context_id,source_part,
+                    item_kind,dedupe_key,target_id,target_kind,payload,created_utc_ms)
+                SELECT ?,?,?,'m07_moc','moc_shift_impact',?,?,'wiki_profile',?,?
+                WHERE NOT EXISTS(SELECT 1 FROM review_queue WHERE source_part='m07_moc' AND dedupe_key=?)",
+                params![
+                    Uuid::new_v4().as_bytes(),self.scope.as_bytes(),self.context.to_bytes(),
+                    key,self.profile.as_bytes(),payload,now,key
+                ],
+            )?;
+        }
+        Ok(())
+    }
+}
+
+/// Trả ID để hoàn tác đúng việc đã chuyển, kể cả khi tác giả đã đóng.
+pub(crate) fn move_shift_review(
+    tx: &Transaction,
+    fact: Uuid,
+    from: Uuid,
+    to: Uuid,
+) -> Result<Option<Uuid>, AppError> {
+    use rusqlite::OptionalExtension;
+    Ok(tx
+        .query_row(
+            "UPDATE review_queue SET target_id=?
+         WHERE source_part='m07_moc' AND dedupe_key=? AND target_id=?
+           AND state IN ('open','dismissed') RETURNING item_id",
+            params![to.as_bytes(), format!("shift:{fact}"), from.as_bytes()],
+            |r| r.get(0).map(Uuid::from_bytes),
+        )
+        .optional()?)
+}
+pub(crate) fn restore_shift_review(
+    tx: &Transaction,
+    item: Uuid,
+    profile: Uuid,
+) -> Result<(), AppError> {
+    tx.execute(
+        "UPDATE review_queue SET target_id=? WHERE item_id=? AND source_part='m07_moc'",
+        params![profile.as_bytes(), item.as_bytes()],
+    )?;
+    Ok(())
+}

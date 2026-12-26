@@ -92,9 +92,9 @@ Nơi ở của Hạnh: «Nhà ven sông» từ Chương 5 đến Chương 12, r�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Hàm việc ở N2, điểm nối M7
-- [ ] Tính lại khi ghi và khi gộp hồ sơ
+- [x] Ca đỏ theo Bảng ca
+- [x] Hàm việc ở N2, điểm nối M7
+- [x] Tính lại khi ghi và khi gộp hồ sơ
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
