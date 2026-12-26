@@ -78,26 +78,31 @@ pub fn history<'db>(
         attribute_code,
         false,
     )?;
-    let mut items: Vec<_> = Fact::load(
+    let rows = Fact::load(
         tx,
         context_id,
         Some(view.profile),
         attribute_code,
         include_removed,
-    )?
-    .into_iter()
-    .map(|f| HistoryItem {
-        fact_id: f.id,
-        attribute_code: f.attribute_code,
-        value: f.value,
-        start: f.start,
-        end: f.end,
-        start_index: view.index(f.start),
-        end_index: view.index(f.end),
-        conflicting: false,
-        removed_utc_ms: f.removed_utc_ms,
-    })
-    .collect();
+    )?;
+    Ok(ordered(&view, rows))
+}
+
+pub(super) fn ordered(view: &View, rows: Vec<Fact>) -> Vec<HistoryItem> {
+    let mut items: Vec<_> = rows
+        .into_iter()
+        .map(|f| HistoryItem {
+            fact_id: f.id,
+            attribute_code: f.attribute_code,
+            value: f.value,
+            start: f.start,
+            end: f.end,
+            start_index: view.index(f.start),
+            end_index: view.index(f.end),
+            conflicting: false,
+            removed_utc_ms: f.removed_utc_ms,
+        })
+        .collect();
     items.sort_unstable_by(|a, b| {
         a.attribute_code
             .cmp(&b.attribute_code)
@@ -106,5 +111,5 @@ pub fn history<'db>(
     for group in items.chunk_by_mut(|a, b| a.attribute_code == b.attribute_code) {
         mark_conflicts(group);
     }
-    Ok(items)
+    items
 }

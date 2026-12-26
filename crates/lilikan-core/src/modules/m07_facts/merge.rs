@@ -1,6 +1,7 @@
 //! Nối chuỗi từ ảnh hai phía trước khi ghi, tránh để hàng vừa chuyển tự cắt hàng cùng phía.
 use super::*;
 use crate::contracts::profile_merge::{MergePart, ProfileMerge, ProfileMergeHook};
+use crate::foundation::n2_library::review;
 use rusqlite::Row;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -101,6 +102,8 @@ struct Change {
     after: State,
     moved: bool,
     cut: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    review_id: Option<Uuid>,
 }
 
 fn chain(
@@ -159,6 +162,7 @@ fn chain(
             after,
             moved,
             cut: cuts[i],
+            review_id: None,
         });
     }
     Ok(())
@@ -200,6 +204,7 @@ impl ProfileMergeHook for FactsMerge<'_> {
                     after,
                     moved: true,
                     cut: false,
+                    review_id: None,
                 });
             }
             if !rows.iter().any(|r| r.profile == op.source) {
@@ -221,6 +226,12 @@ impl ProfileMergeHook for FactsMerge<'_> {
                 current = Some(context);
             }
             chain(tx, op, &view, rows, &mut log)?;
+        }
+        for change in &mut log {
+            if change.moved {
+                change.review_id =
+                    review::move_shift_review(tx, change.after.id, op.source, op.destination)?;
+            }
         }
         let log = if log.is_empty() {
             Value::Null
@@ -245,6 +256,9 @@ impl ProfileMergeHook for FactsMerge<'_> {
                 != Some(&row)
             {
                 return Err(conflict());
+            }
+            if let Some(item) = change.review_id {
+                review::restore_shift_review(tx, item, op.source)?;
             }
             if change.moved {
                 row.profile = op.source
