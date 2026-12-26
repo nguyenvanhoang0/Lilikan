@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** hộp Tạo chương từ bản thảo ([P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md)), hộp Dời Chương của [P-E02](P-E02-tao-quyen-va-doi-chuong-that.md).
 - **Bản sửa của** Không có. Lượt duyệt #870: `draft-moves.ts` đếm Chương có loại `chapter`, còn lõi ghi loại `main`; và câu 2 về Quyển trống ở lại sau khi Hủy. TL đã đối chiếu: loại dựng sẵn của lõi là `main`, cầu mẫu ghi `chapter` nên mọi ca Playwright vẫn xanh. chủ dự án đồng ý 25/12 21:22. Sửa 26/12 (TL) theo mô phỏng #910, chủ dự án đồng ý 08:30: chỗ đặt hằng, thông báo khi đóng hộp, cách kiểm Quyển còn trống.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #910 đã duyệt 26/12 · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #910 đã duyệt 26/12 · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** — ([P-E02](P-E02-tao-quyen-va-doi-chuong-that.md) đã gộp #870); **Mở khóa** —
 
 ## Mục lục đọc
@@ -54,7 +54,7 @@ Trong app thật, Truyện có mười hai Chương. Tác giả chọn «Tạo c
 
 - [x] Ca đỏ: cầu mẫu trả `main`
 - [x] Số Chương, Quyển còn lại
-- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+- [x] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
@@ -70,3 +70,11 @@ Trong app thật, Truyện có mười hai Chương. Tác giả chọn «Tạo c
 Vẽ danh sách rút gọn cho 3.000 Chương trong một chỗ chứa (chủ dự án chấp nhận 25/12).
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 11/11 mục phiếu**, ma-ts 1/1. Đọc thêm A21 §1, phiên bản trong README thiết kế, mẫu nợ hình và PR để đối chiếu quyết định. Tra SO_HUU, danh mục, tham số, lỗi và lệnh để kiểm phạm vi. Xem router.ts, story-reader.svelte.ts, library-adapter.ts và luồng đóng ChapterPanel, MoveDialog, MoveSteps để kiểm điều hướng, đọc lại và thứ tự đóng. Xem các đoạn thử và móc IPC để dựng ca.
+- **Đã xong** Cùng dùng MAIN_CHAPTER_KIND trong draft-moves.ts và sample-commands.ts (khởi tạo, tạo, dùng lại, chuyển bản thảo). Không còn so kind_id với KIND.chapter. Đóng hộp đọc lại Quyển do lượt này tạo, chỉ báo khi còn trống, mở đúng Quyển. Không xóa khi Hủy.
+- **Chỗ lệch bản sao** A21 mục 1 `1798123671-83e7` giữ cây hai bước, vị trí, kiểu chữ và token. Sau khi đóng thêm câu và nút Mở Quyển bằng Toast theo hợp đồng. Không có kích thước mới. [Ảnh](../../app/tests/screenshots/P-E08) · [Nợ hình](../phat-trien/no-hinh/P-E08.md).
+- **Kiểm** Đỏ thật khi dùng main và Hủy sau hết hạn hoặc dọn lỗi. Truyện trống, đọc lỗi, chưa tạo và đã dời là hồi quy xanh. Đạt 11/11 trọng tâm, quick_check 6/6, fmt, 5 lệnh Python, 3 lệnh pnpm, Node 371/371. Playwright Chromium 156 đạt 80/81 trong ba tệp liên quan.
+- **Còn mở** export-markdown.spec.js:416 mất focus cả trên main c4cb8212. CDN Chromium trả 403. Clippy và cargo test thiếu glib-2.0.pc, máy không có sudo. CI xem #935. Windows chờ người kiểm.
+- **Tiêu hao** 1 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo.
+- **Câu hỏi cho chủ dự án** Không có.
