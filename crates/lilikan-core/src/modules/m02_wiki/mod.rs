@@ -17,6 +17,7 @@ pub mod catalog;
 pub mod commands;
 pub mod copy;
 pub mod definition;
+mod edit;
 pub mod lifecycle;
 mod package;
 pub mod profile;

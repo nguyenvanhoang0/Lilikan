@@ -665,3 +665,19 @@ fn assert_purged_merge_destination(conn: &Connection, vault: &Vault) {
     );
     assert_eq!(resolve_profile(vault, X).unwrap(), Y);
 }
+
+// Nghiệm thu P-M81: gửi lại tham chiếu không cập nhật giờ, không phát thêm sự kiện.
+#[test]
+fn m81_same_ref_preserves_edit() {
+    let (dir, vault) = reference_fixture();
+    let conn = dir.workspace();
+    let count = || {
+        conn.query_row("SELECT count(*) FROM core_events WHERE event_kind='wiki.profile_changed' AND object_id=?",[HANH.as_bytes()],|r|r.get::<_,i64>(0)).unwrap()
+    };
+    let before = count();
+    write_ref(&vault, A, HANH, 0, &[X], 8).unwrap();
+    assert_eq!(get_attribute(&vault, A).unwrap().updated_utc_ms, 5);
+    assert_eq!(count(), before);
+    write_ref(&vault, A, HANH, 0, &[Y], 9).unwrap();
+    assert_eq!(count(), before + 1);
+}

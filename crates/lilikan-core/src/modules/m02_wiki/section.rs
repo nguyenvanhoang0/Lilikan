@@ -3,10 +3,7 @@
 use rusqlite::{Connection, params};
 use uuid::Uuid;
 
-use super::{
-    available_wiki_features, definition::require_changed, invalid, profile_scope,
-    require_wiki_enabled,
-};
+use super::{available_wiki_features, invalid, profile_scope};
 use crate::{
     common::error::AppError,
     foundation::n1_vault::storage::{DbFile, Vault},
@@ -76,6 +73,192 @@ pub(super) fn read_suggestions(
     Ok(suggestions)
 }
 
+use super::edit::{self, conflict, key};
+use crate::common::{
+    UtcMs,
+    clock::{Clock, SystemClock},
+    id::OpId,
+};
+
+pub(super) enum Change<'a> {
+    Add,
+    Create(&'a str, &'a str, bool),
+    Move(Option<&'a str>),
+    Rename(&'a str),
+    Hidden(bool),
+}
+fn place(
+    tx: &Connection,
+    id: Uuid,
+    parent: Option<&str>,
+    code: &str,
+    position: Option<i64>,
+    remove: bool,
+) -> Result<bool, AppError> {
+    let rows=tx.prepare("SELECT section_code,position FROM wiki_sections WHERE profile_id=? AND parent_section_code IS ? ORDER BY position,section_code")?
+.query_map(params![id.as_bytes(),parent],|r|Ok((r.get::<_,String>(0)?,r.get(1)?)))?.collect::<Result<Vec<_>,_>>()?;
+    edit::reorder(rows, &code.to_owned(), position, remove, |c, i| {
+        tx.execute(
+            "UPDATE wiki_sections SET position=? WHERE profile_id=? AND section_code=?",
+            params![i, id.as_bytes(), c],
+        )?;
+        Ok(())
+    })
+}
+
+// MHT-05/06: một kết nối ghi cho mỗi kho. Chỉ cần nhớ lượt thêm gần nhất
+// của từng hồ sơ trong phiên, kể cả khi mục đã có. DDL tạm cùng giao dịch
+// nên lỗi hoặc ngắt trước commit sẽ trả lại lượt cũ. CREATE AS không tăng
+// total_changes nên giữ nguyên commit_seq khi hồ sơ không đổi.
+fn bind_add(
+    tx: &Connection,
+    profile: Uuid,
+    op: OpId,
+    code: &str,
+    position: Option<i64>,
+) -> Result<(), AppError> {
+    // Phần động của tên bảng chỉ gồm chữ số hex của UUID do lõi xác định.
+    let table = format!("wiki_section_add_{}", profile.simple());
+    if tx
+        .prepare("SELECT 1 FROM sqlite_temp_master WHERE type='table' AND name=?")?
+        .exists([&table])?
+    {
+        let (same_op, same_request): (bool, bool) = tx.query_row(
+            &format!("SELECT op_id=?1, section_code=?2 AND position IS ?3 FROM temp.{table}"),
+            params![op.0.as_bytes(), code, position],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )?;
+        if same_op {
+            return if same_request {
+                Ok(())
+            } else {
+                Err(conflict(code))
+            };
+        }
+        tx.execute(&format!("DROP TABLE temp.{table}"), [])?;
+    }
+    tx.execute(
+        &format!(
+            "CREATE TEMP TABLE {table} AS SELECT ?1 AS op_id, ?2 AS section_code, ?3 AS position"
+        ),
+        params![op.0.as_bytes(), code, position],
+    )?;
+    Ok(())
+}
+
+pub(super) fn change(
+    vault: &Vault,
+    op: OpId,
+    profile: Uuid,
+    now: UtcMs,
+    code: &str,
+    position: Option<i64>,
+    action: Change<'_>,
+) -> Result<(), AppError> {
+    edit::edit(vault, op, profile, now, |tx, h| {
+        let id = h.id;
+        let rows = read_sections(tx, h.scope, id, true)?;
+        let old = rows.iter().find(|s| s.code == code);
+        let unique = |parent: &str, name: &str| -> Result<(), AppError> {
+            let wanted = key(name)?;
+            for s in &rows {
+                if s.code != code
+                    && s.parent_code.as_deref() == Some(parent)
+                    && key(s.name.as_deref().unwrap_or_default()).ok().as_ref() == Some(&wanted)
+                {
+                    return Err(conflict(&s.code));
+                }
+            }
+            Ok(())
+        };
+        let catalog = || {
+            tx.prepare("SELECT 1 FROM wiki_section_catalog WHERE scope_id=? AND section_code=?")?
+                .exists(params![h.scope.as_bytes(), code])
+        };
+        match action {
+            Change::Add => {
+                bind_add(tx, id, op, code, position)?;
+                if !catalog()? {
+                    return Err(invalid("section_code"));
+                }
+                if old.is_some() {
+                    return Ok(false);
+                }
+                tx.execute(
+                    "INSERT INTO wiki_sections(profile_id,section_code,position) VALUES(?,?,0)",
+                    params![id.as_bytes(), code],
+                )?;
+                place(tx, id, None, code, position, false)?;
+            }
+            Change::Create(parent, name, exact) => {
+                key(name)?;
+                if let Some(s) = old {
+                    return if s.parent_code.as_deref() == Some(parent)
+                        && s.name.as_deref() == Some(name)
+                    {
+                        Ok(false)
+                    } else {
+                        Err(conflict(code))
+                    };
+                }
+                require_parent(tx, id, parent)?;
+                if catalog()? {
+                    return Err(conflict(code));
+                }
+                unique(parent, name)?;
+                tx.execute("INSERT INTO wiki_sections(profile_id,section_code,name,parent_section_code,position) VALUES(?,?,?,?,0)",params![id.as_bytes(),code,name,parent])?;
+                if exact {
+                    tx.execute(
+                        "UPDATE wiki_sections SET position=? WHERE profile_id=? AND section_code=?",
+                        params![position, id.as_bytes(), code],
+                    )?;
+                } else {
+                    place(tx, id, Some(parent), code, position, false)?;
+                }
+            }
+            other => {
+                let s = old
+                    .filter(|s| s.parent_code.is_some())
+                    .ok_or_else(|| AppError::new("notfound.object"))?;
+                let parent = s
+                    .parent_code
+                    .as_deref()
+                    .ok_or_else(|| invalid("parent_section_code"))?;
+                match other {
+                    Change::Move(target) => {
+                        let target = target.unwrap_or(parent);
+                        require_parent(tx, id, target)?;
+                        let moved = target != parent;
+                        if moved {
+                            unique(target, s.name.as_deref().unwrap_or_default())?;
+                            place(tx, id, Some(parent), code, None, true)?;
+                            tx.execute("UPDATE wiki_sections SET parent_section_code=? WHERE profile_id=? AND section_code=?",params![target,id.as_bytes(),code])?;
+                        }
+                        return Ok(place(tx, id, Some(target), code, position, false)? || moved);
+                    }
+                    Change::Rename(name) => {
+                        unique(parent, name)?;
+                        if s.name.as_deref() == Some(name) {
+                            return Ok(false);
+                        }
+                        tx.execute(
+                            "UPDATE wiki_sections SET name=? WHERE profile_id=? AND section_code=?",
+                            params![name, id.as_bytes(), code],
+                        )?;
+                    }
+                    Change::Hidden(hidden) => {
+                        if s.hidden == hidden {
+                            return Ok(false);
+                        }
+                        tx.execute("UPDATE wiki_sections SET hidden=? WHERE profile_id=? AND section_code=?",params![hidden,id.as_bytes(),code])?;
+                    }
+                    _ => return Err(AppError::new("internal.bug")),
+                }
+            }
+        }
+        Ok(true)
+    })
+}
 /// Thêm mục gốc có trong danh mục của phạm vi. Mã không có trả `input.invalid`;
 /// hồ sơ thiếu trả `notfound.object`. Lặp lại giữ mục hiện có.
 /// Khi Wiki tắt trả `module.off`.
@@ -85,24 +268,16 @@ pub fn add_catalog_section(
     code: &str,
     position: i64,
 ) -> Result<(), AppError> {
-    vault.write(DbFile::Workspace, |tx| {
-        let scope_id = profile_scope(tx, profile_id)?;
-        require_wiki_enabled(tx, scope_id)?;
-        if !tx
-            .prepare(
-                "SELECT 1 FROM wiki_section_catalog WHERE scope_id = ?1 AND section_code = ?2",
-            )?
-            .exists(params![scope_id.as_bytes(), code])?
-        {
-            return Err(invalid("section_code"));
-        }
-        tx.execute(
-            "INSERT INTO wiki_sections (profile_id, section_code, position) VALUES (?1, ?2, ?3)
-             ON CONFLICT (profile_id, section_code) DO NOTHING",
-            params![profile_id.as_bytes(), code, position],
-        )?;
-        Ok(())
-    })
+    let op = OpId::new();
+    change(
+        vault,
+        op,
+        profile_id,
+        SystemClock::default().utc_now_ms()?,
+        code,
+        Some(position),
+        Change::Add,
+    )
 }
 
 /// Tạo mục con riêng dưới mục gốc của cùng hồ sơ. Cha sai trả `input.invalid`;
@@ -115,26 +290,19 @@ pub fn create_subsection(
     name: &str,
     position: i64,
 ) -> Result<String, AppError> {
-    vault.write(DbFile::Workspace, |tx| {
-        let scope_id = profile_scope(tx, profile_id)?;
-        require_wiki_enabled(tx, scope_id)?;
-        require_parent(tx, profile_id, parent_code)?;
-        let hex = Uuid::new_v4().simple().to_string();
-        let code = format!("u_{}", &hex[..12]);
-        if tx.prepare("SELECT 1 FROM wiki_section_catalog WHERE scope_id = ?1 AND section_code = ?2")?
-            .exists(params![scope_id.as_bytes(), code])? {
-            return Err(AppError::new("conflict.state").with_detail("Subsection code is reserved"));
-        }
-        let inserted = tx.execute(
-            "INSERT INTO wiki_sections (profile_id, section_code, name, parent_section_code, position)
-             VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT (profile_id, section_code) DO NOTHING",
-            params![profile_id.as_bytes(), code, name, parent_code, position],
-        )?;
-        if inserted == 0 {
-            return Err(AppError::new("conflict.state").with_detail("Subsection code is already in use"));
-        }
-        Ok(code)
-    })
+    let op = OpId::new();
+    let generated = edit::code(op.0);
+    let code = generated.as_str();
+    change(
+        vault,
+        op,
+        profile_id,
+        SystemClock::default().utc_now_ms()?,
+        code,
+        Some(position),
+        Change::Create(parent_code, name, true),
+    )?;
+    Ok(generated)
 }
 
 fn require_parent(conn: &Connection, profile_id: Uuid, code: &str) -> Result<(), AppError> {
@@ -156,15 +324,16 @@ pub fn move_subsection(
     code: &str,
     parent_code: &str,
 ) -> Result<(), AppError> {
-    vault.write(DbFile::Workspace, |tx| {
-        require_wiki_enabled(tx, profile_scope(tx, profile_id)?)?;
-        require_parent(tx, profile_id, parent_code)?;
-        require_changed(tx.execute(
-            "UPDATE wiki_sections SET parent_section_code = ?3
-             WHERE profile_id = ?1 AND section_code = ?2 AND parent_section_code IS NOT NULL",
-            params![profile_id.as_bytes(), code, parent_code],
-        )?)
-    })
+    let op = OpId::new();
+    change(
+        vault,
+        op,
+        profile_id,
+        SystemClock::default().utc_now_ms()?,
+        code,
+        None,
+        Change::Move(Some(parent_code)),
+    )
 }
 
 /// Đổi tên mục con trong đúng hồ sơ. Giữ nguyên mã; mục con thiếu trả `notfound.object`.
@@ -175,14 +344,16 @@ pub fn rename_subsection(
     code: &str,
     name: &str,
 ) -> Result<(), AppError> {
-    vault.write(DbFile::Workspace, |tx| {
-        require_wiki_enabled(tx, profile_scope(tx, profile_id)?)?;
-        require_changed(tx.execute(
-            "UPDATE wiki_sections SET name = ?3
-         WHERE profile_id = ?1 AND section_code = ?2 AND parent_section_code IS NOT NULL",
-            params![profile_id.as_bytes(), code, name],
-        )?)
-    })
+    let op = OpId::new();
+    change(
+        vault,
+        op,
+        profile_id,
+        SystemClock::default().utc_now_ms()?,
+        code,
+        None,
+        Change::Rename(name),
+    )
 }
 
 /// Ẩn hoặc hiện mục con, giữ nguyên giá trị và cờ thu gọn.
@@ -194,14 +365,16 @@ pub fn set_subsection_hidden(
     code: &str,
     hidden: bool,
 ) -> Result<(), AppError> {
-    vault.write(DbFile::Workspace, |tx| {
-        require_wiki_enabled(tx, profile_scope(tx, profile_id)?)?;
-        require_changed(tx.execute(
-            "UPDATE wiki_sections SET hidden = ?3
-         WHERE profile_id = ?1 AND section_code = ?2 AND parent_section_code IS NOT NULL",
-            params![profile_id.as_bytes(), code, hidden],
-        )?)
-    })
+    let op = OpId::new();
+    change(
+        vault,
+        op,
+        profile_id,
+        SystemClock::default().utc_now_ms()?,
+        code,
+        None,
+        Change::Hidden(hidden),
+    )
 }
 
 /// Đọc các mục theo thứ tự lưu, có thể lấy cả mục ẩn. Hồ sơ thiếu trả `notfound.object`.

@@ -122,24 +122,96 @@ pub fn create_definition(
     option_names: &[&str],
     now: UtcMs,
 ) -> Result<Vec<Uuid>, AppError> {
-    if definition.code.is_empty() {
-        return Err(invalid("attribute_code"));
-    }
-    if !option_names.is_empty() && definition.kind != ValueKind::Option {
-        return Err(invalid("options"));
-    }
     vault.write(DbFile::Workspace, |tx| {
         require_wiki_enabled(tx, scope_id)?;
-        if !insert_definition(tx, scope_id, definition, false, now)? {
-            return Err(AppError::new("conflict.state").with_detail("Field code is already in use"));
-        }
-        (0_i64..)
-            .zip(option_names)
-            .map(|(sort, name)| insert_option(tx, scope_id, definition.code, name, sort))
-            .collect()
+        create_in(tx, scope_id, definition, option_names, now, None)
     })
 }
+use super::edit::{conflict, key};
 
+pub(super) fn create_custom(
+    vault: &Vault,
+    scope: Uuid,
+    op: Uuid,
+    definition: &NewDefinition<'_>,
+    names: &[&str],
+    now: UtcMs,
+) -> Result<(), AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        require_wiki_enabled(tx, scope)?;
+        let sort = tx.query_row(
+            "SELECT coalesce(max(sort),-1)+1 FROM wiki_attribute_defs WHERE scope_id=?",
+            [scope.as_bytes()],
+            |r| r.get(0),
+        )?;
+        let d = NewDefinition {
+            sort,
+            ..definition.clone()
+        };
+        create_in(tx, scope, &d, names, now, Some(op))?;
+        Ok(())
+    })
+}
+fn create_in(
+    tx: &Transaction<'_>,
+    scope: Uuid,
+    d: &NewDefinition<'_>,
+    names: &[&str],
+    now: UtcMs,
+    op: Option<Uuid>,
+) -> Result<Vec<Uuid>, AppError> {
+    if d.code.is_empty() {
+        return Err(invalid("attribute_code"));
+    }
+    if !names.is_empty() && d.kind != ValueKind::Option {
+        return Err(invalid("options"));
+    }
+    let wanted = key(d.name)?;
+    let mut seen = std::collections::HashMap::new();
+    let mut ids = Vec::new();
+    for (i, name) in names.iter().enumerate() {
+        let id = op.map_or_else(Uuid::new_v4, |ns| {
+            Uuid::new_v5(&ns, i.to_string().as_bytes())
+        });
+        if let Some(first) = seen.insert(key(name)?, id) {
+            return Err(conflict(first));
+        }
+        ids.push(id);
+    }
+    let mut stmt = tx.prepare(&format!("{DEFINITION_COLUMNS} WHERE scope_id=?"))?;
+    for row in stmt.query_map([scope.as_bytes()], definition_row)? {
+        let row = row?;
+        if row.code == d.code {
+            if op.is_some()
+                && !row.builtin
+                && row.name == d.name
+                && row.kind == d.kind
+                && row.unit.as_deref() == d.unit
+                && row.time_varying == d.time_varying
+            {
+                let options=tx.prepare("SELECT option_id,name FROM wiki_attribute_options WHERE scope_id=? AND attribute_code=? ORDER BY sort,option_id")?.query_map(params![scope.as_bytes(),d.code],|r|Ok((Uuid::from_bytes(r.get(0)?),r.get::<_,String>(1)?)))?.collect::<Result<Vec<_>,_>>()?;
+                if options
+                    .iter()
+                    .map(|(id, n)| (id, n.as_str()))
+                    .eq(ids.iter().zip(names.iter().copied()))
+                {
+                    return Ok(ids);
+                }
+            }
+            return Err(conflict(d.code));
+        }
+        if key(&row.name).ok().as_ref() == Some(&wanted) {
+            return Err(conflict(row.code));
+        }
+    }
+    if !insert_definition(tx, scope, d, false, now)? {
+        return Err(conflict(d.code));
+    }
+    for (sort, (&id, name)) in (0_i64..).zip(ids.iter().zip(names)) {
+        insert_option(tx, scope, d.code, name, sort, id)?;
+    }
+    Ok(ids)
+}
 pub(super) fn insert_definition(
     tx: &Transaction<'_>,
     scope_id: Uuid,
@@ -290,13 +362,49 @@ pub fn add_option(
     name: &str,
     sort: i64,
 ) -> Result<Uuid, AppError> {
+    add_with_id(vault, scope_id, code, name, Some(sort), Uuid::new_v4())
+}
+pub(super) fn add_with_id(
+    vault: &Vault,
+    scope_id: Uuid,
+    code: &str,
+    name: &str,
+    sort: Option<i64>,
+    id: Uuid,
+) -> Result<Uuid, AppError> {
     vault.write(DbFile::Workspace, |tx| {
         require_wiki_enabled(tx, scope_id)?;
+        let wanted = key(name)?;
+        let same = tx
+            .query_row(
+                "SELECT scope_id = ?1 AND attribute_code = ?2 AND name = ?3
+             FROM wiki_attribute_options WHERE option_id = ?4",
+                params![scope_id.as_bytes(), code, name, id.as_bytes()],
+                |row| row.get::<_, bool>(0),
+            )
+            .optional()?;
+        if let Some(matches) = same {
+            return if matches { Ok(id) } else { Err(conflict(id)) };
+        }
+
         let definition = read_definition(tx, scope_id, code)?;
         if definition.kind != ValueKind::Option || definition.hidden {
             return Err(invalid("attribute_code"));
         }
-        insert_option(tx, scope_id, code, name, sort)
+
+        let mut stmt = tx.prepare(
+            "SELECT option_id, name, sort, hidden, builtin FROM wiki_attribute_options
+             WHERE scope_id = ?1 AND attribute_code = ?2 ORDER BY sort, option_id",
+        )?;
+        let mut next = 0;
+        for row in stmt.query_map(params![scope_id.as_bytes(), code], option_row)? {
+            let row = row?;
+            if key(&row.name).ok().as_ref() == Some(&wanted) {
+                return Err(conflict(row.id));
+            }
+            next = row.sort.saturating_add(1);
+        }
+        insert_option(tx, scope_id, code, name, sort.unwrap_or(next), id)
     })
 }
 
@@ -306,8 +414,8 @@ fn insert_option(
     code: &str,
     name: &str,
     sort: i64,
+    id: Uuid,
 ) -> Result<Uuid, AppError> {
-    let id = Uuid::new_v4();
     tx.execute(
         "INSERT INTO wiki_attribute_options (option_id, scope_id, attribute_code, name, sort)
          VALUES (?1, ?2, ?3, ?4, ?5)",

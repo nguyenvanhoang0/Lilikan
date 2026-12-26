@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** adapter Wiki; phiếu nối trang soạn hồ sơ (dự kiến).
 - **Bản sửa của** Không có. Phần lõi và lệnh của việc ghi hồ sơ, tách khỏi [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) để mỗi phiếu cỡ M. Mười tên lệnh đã có trong danh mục (#871), chưa lệnh nào nối; chủ dự án đồng ý 25/12 17:46. Sửa 25/12 (TL) theo mô phỏng #888, chủ dự án đồng ý 21:22: tách sáu lệnh theo hồ sơ và bốn lệnh theo phạm vi, công thức ID, so tên bằng `fold_accents`.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #888 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #888 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** — ([P-B42](P-B42-lenh-tauri-wiki.md), [P-M73](P-M73-lenh-doc-wiki-day-du.md) đã gộp); **Mở khóa** phiếu nối trang soạn hồ sơ (dự kiến)
 
 ## Mục lục đọc
@@ -62,20 +62,20 @@ Qua lệnh thật: thêm mục «Tính cách và động cơ» vào hồ sơ H�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Lõi: chống trùng, vị trí, xóa giá trị, sự kiện
-- [ ] Mười lệnh ở adapter
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Lõi: chống trùng, vị trí, xóa giá trị, sự kiện
+- [x] Mười lệnh ở adapter
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu qua IPC, mở lại kho giữa các bước.
-- [ ] Bốn lệnh tạo: gửi lại cùng `op_id` cho cùng kết quả, không hàng thứ hai, không sự kiện thứ hai; cùng `op_id` khác nội dung trả `conflict.state`.
-- [ ] Xóa giá trị kiểu tham chiếu rồi đặt lại: `count_ref_uses` về đúng số; lượt gộp hồ sơ ghi trước đó xử lý như khi thay giá trị.
-- [ ] Dời mục con lên đầu, xuống cuối, sang cha khác; thứ tự đọc lại đúng, không hai mục cùng vị trí trong một cha.
-- [ ] Tên trống, tên trùng; hồ sơ ở Lưu trữ, đã gộp, Dùng chung; Wiki tắt.
-- [ ] Sao lưu rồi phục hồi giữ mục con, trường tự đặt, tùy chọn.
-- [ ] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
+- [x] Ca ở Mục tiêu qua IPC, mở lại kho giữa các bước.
+- [x] Bốn lệnh tạo: gửi lại cùng `op_id` cho cùng kết quả, không hàng thứ hai, không sự kiện thứ hai; cùng `op_id` khác nội dung trả `conflict.state`.
+- [x] Xóa giá trị kiểu tham chiếu rồi đặt lại: `count_ref_uses` về đúng số; lượt gộp hồ sơ ghi trước đó xử lý như khi thay giá trị.
+- [x] Dời mục con lên đầu, xuống cuối, sang cha khác; thứ tự đọc lại đúng, không hai mục cùng vị trí trong một cha.
+- [x] Tên trống, tên trùng; hồ sơ ở Lưu trữ, đã gộp, Dùng chung; Wiki tắt.
+- [x] Theo P-M34, sao lưu rồi phục hồi giữ mục con, định nghĩa, giá trị và tùy chọn «Phụ» đang dùng. Tùy chọn «Chính» chưa chọn và định nghĩa chưa dùng thuộc phiếu từ điển riêng.
+- [x] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -83,3 +83,10 @@ Qua lệnh thật: thêm mục «Tính cách và động cơ» vào hồ sơ H�
 Màn soạn hồ sơ; gộp hồ sơ (chờ [P-M65](P-M65-gop-ho-so-chuyen-menh-de.md), vì adapter phải đăng ký đủ điểm nối của Quan hệ, Mệnh đề, Dữ kiện).
 
 ## Bàn giao
+
+- **Đã đọc 6/6 mục bước + 15/15 mục phiếu**. Đã đối chiếu báo cáo vòng 1, quyết định TL và góp ý theo dòng. Đọc thêm các đoạn trong storage/mod.rs, writer.rs và workspace_marks.rs để kiểm vòng đời kết nối, rollback và commit_seq. Tra core_events.rs, commands/fields.rs, adapter, trạng thái phiên và bộ thử Wiki để kiểm đường gọi IPC và số sự kiện.
+- **Đã xong** Mười lệnh Wiki và kiểu TS. Trong MHT-05/06, mỗi hồ sơ nhớ lượt thêm mục gần nhất trên kết nối ghi của kho, gồm op_id, mã mục và vị trí, kể cả khi mục đã có. Bảng tạm cùng giao dịch, không migration. Gửi lại đúng giữ nguyên trang, giờ sửa, số sự kiện và commit_seq. Đổi mã hoặc vị trí trả conflict.state. Lượt lỗi không thay thế lượt đã thành công. Sáu lệnh ghi theo hồ sơ trả module.off kèm wiki.prof khi tắt Wiki. Đã tách rõ các nhánh kiểm và SQL thêm tùy chọn.
+- **Kiểm** `cargo test -p lilikan --bin lilikan m81_r1_` đỏ 2/2 trước sửa vì cả hai thứ tự đều trả thành công khi đổi mã. Sau sửa xanh 2/2. IPC Wiki 32/32. Bộ đầy đủ đạt, cargo test 2.883 đạt, 7 bỏ qua. fmt, Clippy, hai bộ kiểm SQLite và hợp đồng, mọi tools/check_*.py và ba lệnh pnpm đạt.
+- **Còn mở** Theo TL và P-M34, phục hồi mục con, định nghĩa, giá trị và tùy chọn «Phụ» đã chọn. «Chính» chưa chọn và định nghĩa chưa dùng thuộc phiếu từ điển riêng. Dấu gửi lại chỉ tồn tại trong phiên theo MHT-06.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không còn câu hỏi về phạm vi sửa vòng 1.
