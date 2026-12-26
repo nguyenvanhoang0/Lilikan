@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `undo_merge` của M2; phiếu nối gộp hồ sơ (dự kiến).
 - **Bản sửa của** Không có. Câu hỏi của [P-M65](P-M65-gop-ho-so-chuyen-menh-de.md) (#860), người duyệt đã chạy lại. chủ dự án đồng ý 25/12 21:22: cho hoàn tác theo thứ tự ngược, đặt phép kiểm ở lõi để mọi chỗ gọi đều đúng. Sửa 26/12 (TL) theo mô phỏng #906, chủ dự án đồng ý 08:30: chốt cách biết lượt gộp nào sau, `detail` và thứ tự kiểm.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #906 đã duyệt 26/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #906 đã duyệt 26/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md), [P-M65](P-M65-gop-ho-so-chuyen-menh-de.md) đã gộp); **Mở khóa** phiếu nối gộp hồ sơ (dự kiến)
 
 ## Mục lục đọc
@@ -61,14 +61,14 @@ Hiện nay hoàn tác lượt đầu trước vẫn chạy: Hạnh mất vai «b
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phép kiểm thứ tự
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phép kiểm thứ tự
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Tám ca của Bảng ca đạt; ca 1, 3, 7, 8 đỏ trước khi sửa.
-- [ ] Bộ thử gộp hiện có đạt; ca nào đang hoàn tác lệch thứ tự thì liệt kê ở PR trước khi đổi.
+- [x] Tám ca của Bảng ca đạt; ca 1, 3, 7, 8 đỏ trước khi sửa.
+- [x] Bộ thử gộp hiện có đạt; ca nào đang hoàn tác lệch thứ tự thì liệt kê ở PR trước khi đổi.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -76,3 +76,10 @@ Hiện nay hoàn tác lượt đầu trước vẫn chạy: Hạnh mất vai «b
 Nối lệnh gộp, hộp thoại và câu chữ cho tác giả.
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 8/8 mục phiếu**, thêm 1/1 mục Rust. Ngoài mục lục, tra SO_HUU.toml, danh mục và mẫu PR để kiểm phạm vi, lỗi, lệnh và bàn giao. Đọc quyết định #906, #917 để đối chiếu thứ tự. Xem thêm lifecycle.rs (require_mergeable, read_merge), profile.rs (giờ sự kiện), DDL core_events và helper trong package_tests.rs, profile_merge*.rs để kiểm lỗi cũ, ảnh dữ liệu và đường phục hồi, nhập gói thật.
+- **Đã xong** — Mỗi đích có mốc gộp tăng dần kể cả sau hoàn tác. Gỡ sai thứ tự trả conflict.state kèm UUID lượt mới nhất còn hiệu lực trước khi gọi điểm nối. Nhật ký cũ trùng mốc phân thứ tự theo ID. Giữ giờ sự kiện, định dạng gói và hành vi gửi lại.
+- **Kiểm** — Ca 1, 3, 7, 8 và biên tràn đỏ trên mã cũ, xanh sau sửa. Ca 2, 4, 5, 6 hồi quy xanh từ đầu. Không đổi kỳ vọng ca cũ. Đạt fmt, Clippy, cargo test (2.727 đạt, 7 bỏ qua), hai bộ kiểm đặc tả, mọi tools/check_*.py và ba lệnh pnpm. Máy thiếu sudo, dùng Rust và thư viện Tauri trong thư mục tạm. Đã khắc phục lỗi liên kết GTK của quick_check bằng cách nối đúng thư viện hệ thống và chạy lại cargo test đầy đủ.
+- **Còn mở** — Theo dõi CI trên PR #925. Không suy đoán thứ tự thật của lượt cũ trùng mốc, không sửa lịch sử đã gỡ lệch.
+- **Tiêu hao** — 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** — Khi mốc lớn nhất đã bằng i64::MAX, không còn số lớn hơn. Có đồng ý từ chối gộp bằng conflict.state và giữ nguyên kho như bộ thử không?

@@ -269,30 +269,34 @@ impl Case {
     }
 
     fn snapshot(&self) -> Snapshot {
-        [
+        self.tables([
             "prop_propositions",
             "prop_participants",
             "prop_answers",
             "prop_turn_people",
             "prop_pins",
-        ]
-        .map(|table| {
-            let mut rows = self
-                .v
-                .read(DbFile::Workspace, |c| {
-                    let mut stmt = c.prepare(&format!("SELECT * FROM {table}"))?;
-                    let width = stmt.column_count();
-                    Ok(stmt
-                        .query_map([], |r| {
-                            (0..width).map(|i| r.get(i)).collect::<Result<Vec<_>, _>>()
-                        })?
-                        .collect::<Result<Vec<_>, _>>()?)
-                })
-                .unwrap();
-            rows.sort_by_key(|row| format!("{row:?}"));
-            (table, rows)
-        })
-        .into()
+        ])
+    }
+
+    fn tables<const N: usize>(&self, tables: [&'static str; N]) -> Snapshot {
+        tables
+            .map(|table| {
+                let mut rows = self
+                    .v
+                    .read(DbFile::Workspace, |c| {
+                        let mut stmt = c.prepare(&format!("SELECT * FROM {table}"))?;
+                        let width = stmt.column_count();
+                        Ok(stmt
+                            .query_map([], |r| {
+                                (0..width).map(|i| r.get(i)).collect::<Result<Vec<_>, _>>()
+                            })?
+                            .collect::<Result<Vec<_>, _>>()?)
+                    })
+                    .unwrap();
+                rows.sort_by_key(|row| format!("{row:?}"));
+                (table, rows)
+            })
+            .into()
     }
 
     fn merge(&self, from: usize, into: usize) -> MergeOutcome {
@@ -776,4 +780,119 @@ fn pins_follow_the_profile() {
     assert!(merged.needs_review.is_empty());
     f.undo(merged.merge_id).unwrap();
     assert_eq!(f.snapshot(), before);
+}
+
+impl Case {
+    fn merge_state(&self) -> Snapshot {
+        let mut state = self.snapshot();
+        state.extend(self.tables([
+            "wiki_merges",
+            "wiki_redirects",
+            "wiki_attribute_refs",
+            "core_events",
+        ]));
+        state
+    }
+
+    fn blocked_by(&self, first: Uuid, last: Uuid) {
+        let before = self.merge_state();
+        let error = self.undo(first).unwrap_err();
+        assert_eq!(error.code, "conflict.state");
+        assert_eq!(error.detail, Some(last.to_string()));
+        assert_eq!(self.merge_state(), before);
+    }
+}
+
+// Nghiệm thu P-M83: 1. Hàng vai trùng phải còn cho tới khi gỡ lượt sau.
+#[test]
+fn shared_role_requires_latest_merge_first() {
+    let f = Case::new();
+    f.proposition("Ai biết?", &[(FERRYMAN, "knower"), (LUC, "knower")]);
+    let before = f.snapshot();
+    let first = f.merge(FERRYMAN, HANH).merge_id;
+    let middle = f.snapshot();
+    let last = f.merge(LUC, HANH).merge_id;
+    f.blocked_by(first, last);
+    // Không truyền điểm nối để phân biệt với lỗi thiếu điểm nối.
+    assert_eq!(
+        undo_merge(&f.v, first, 6).unwrap_err().detail,
+        Some(last.to_string())
+    );
+    f.undo(last).unwrap();
+    assert_eq!(f.snapshot(), middle);
+    f.undo(first).unwrap();
+    assert_eq!(f.snapshot(), before);
+}
+
+// Nghiệm thu P-M83: 3. Kể cả lượt đã gỡ, giờ sự kiện vẫn theo đồng hồ.
+#[test]
+fn merge_clock_survives_ties_and_rollback() {
+    let f = Case::new();
+    let mut times = Vec::new();
+    for now in [5, 5, 3, 12] {
+        let id = merge_profiles(&f.v, OpId::new(), f.p[LUC], f.p[HANH], now).unwrap();
+        let pair: (i64, i64) =
+            f.v.read(DbFile::Workspace, |db| {
+                Ok(db.query_row(
+                    "SELECT merged_utc_ms,
+                        (SELECT committed_utc_ms FROM core_events ORDER BY seq DESC LIMIT 1)
+                 FROM wiki_merges WHERE merge_id=?1",
+                    [id.as_bytes()],
+                    |r| Ok((r.get(0)?, r.get(1)?)),
+                )?)
+            })
+            .unwrap();
+        times.push(pair);
+        f.undo(id).unwrap();
+    }
+    assert_eq!(times, [(5, 5), (6, 5), (7, 3), (12, 12)]);
+}
+
+// Nghiệm thu P-M83: 4, 6. Hồi quy, xanh trên mã cũ.
+#[test]
+fn undone_merge_neither_blocks_nor_writes_on_retry() {
+    let f = Case::new();
+    let first = f.merge(FERRYMAN, HANH).merge_id;
+    let second = f.merge(LUC, HANH).merge_id;
+    f.undo(second).unwrap();
+    f.undo(first).unwrap();
+    f.merge(LUC, HANH);
+    let before = f.merge_state();
+    undo_merge(&f.v, first, 10).unwrap();
+    assert_eq!(f.merge_state(), before);
+}
+
+// Nghiệm thu P-M83: 5. Hồi quy, xanh trên mã cũ.
+#[test]
+fn redirected_destination_still_blocks_undo() {
+    let f = Case::new();
+    let first = f.merge(FERRYMAN, LUC).merge_id;
+    f.merge(LUC, HANH);
+    f.refuses_undo(first);
+}
+
+// Nghiệm thu P-M83: 7. Không có hàng chuyển, cả khi hai mốc cũ bằng nhau.
+#[test]
+fn empty_merges_follow_clock_then_id() {
+    let f = Case::new();
+    let first =
+        merge_profiles(&f.v, OpId(Uuid::from_u128(2)), f.p[FERRYMAN], f.p[HANH], 5).unwrap();
+    let last = merge_profiles(&f.v, OpId(Uuid::from_u128(1)), f.p[LUC], f.p[HANH], 5).unwrap();
+    f.blocked_by(first, last);
+    f.sql("UPDATE wiki_merges SET merged_utc_ms=5", []);
+    f.blocked_by(last, first);
+    f.undo(first).unwrap();
+    f.undo(last).unwrap();
+}
+
+// Nghiệm thu P-M83: 3. Không thể ghi mốc lớn hơn thì giữ nguyên kho.
+#[test]
+fn exhausted_merge_clock_refuses_another_merge() {
+    let f = Case::new();
+    f.merge(FERRYMAN, HANH);
+    f.sql("UPDATE wiki_merges SET merged_utc_ms=?1", [i64::MAX]);
+    let before = f.merge_state();
+    let error = merge_profiles(&f.v, OpId::new(), f.p[LUC], f.p[HANH], 6).unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    assert_eq!(f.merge_state(), before);
 }
