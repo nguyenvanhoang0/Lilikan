@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**21 mục · khoảng 5.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B47`; không mở cả tệp. Đọc đủ 21/21 mục trước khi sửa, ghi "Đã đọc 21/21" vào Bàn giao.
+**21 mục · khoảng 5.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B47`; không mở cả tệp. Đọc đủ 21/21 mục trước khi sửa, ghi "Đã đọc 21/21" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 168–300 | 168–300 | 389 |
 | 2 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 339–404 | 339–404 | 302 |
-| 3 | `crates/lilikan-core/src/modules/m02_wiki/read_model.rs` | dòng 22–130 | 22–130 | 483 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/read_model.rs` | dòng 22–130 | 22–130 | 486 |
 | 4 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 1–115 | 1–115 | 415 |
 | 5 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 1–125 | 1–125 | 434 |
 | 6 | `app/src/lib/features/wiki-browse/browse.ts` | dòng 1–89 | 1–89 | 344 |
@@ -26,8 +26,8 @@
 | 11 | `docs/phieu/P-B65-wiki-danh-sach-va-trang-ho-so.md` | dòng 38–53 | 38–53 | 606 |
 | 12 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 24–53 | 24–53 | 124 |
 | 13 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 142–168 | 142–168 | 156 |
-| 14 | `crates/lilikan-core/src/modules/m02_wiki/read_model.rs` | dòng 155–269 | 155–269 | 463 |
-| 15 | `crates/lilikan-core/src/modules/m02_wiki/read_model.rs` | dòng 307–490 | 307–490 | 553 |
+| 14 | `crates/lilikan-core/src/modules/m02_wiki/read_model.rs` | dòng 155–273 | 155–273 | 494 |
+| 15 | `crates/lilikan-core/src/modules/m02_wiki/read_model.rs` | dòng 311–494 | 311–494 | 553 |
 | 16 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 117–237 | 117–237 | 239 |
 | 17 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 125–218 | 125–218 | 212 |
 | 18 | `crates/lilikan-core/src/modules/m02_wiki/tests/read_model.rs` | dòng 677–691 | 677–691 | 53 |
@@ -44,7 +44,7 @@ Trong app thật, tác giả mở Thư viện › Wiki: thấy hồ sơ của m�
 
 `app/src/lib/features/wiki-browse/` (`register.ts` mới, thành phần nối), `app/src/lib/bridge/`, cầu mẫu, `app/tests/`; `crates/lilikan-core/src/modules/m02_wiki/` (`commands.rs`, `wiki_reader.rs`, `read_model.rs`: phạm vi trống và các trường ở Hợp đồng) và bộ thử, `src-tauri/src/tests/wiki.rs`, `app/src/lib/features/command-palette/CommandPaletteSample.svelte` (dòng 38–41, bộ lọc màn: bỏ ID màn mẫu mới), kiểu TS sinh lại. Không migration, không lệnh mới.
 
-[P-M77](P-M77-bi-danh-cua-ho-so-da-gop.md) cũng sửa `read_model.rs`; bên gộp sau lấy `main`.
+[P-M77](P-M77-bi-danh-cua-ho-so-da-gop.md) đã gộp (#918): `read_other_names` nay trả cả bí danh của hồ sơ đã gộp.
 
 ## Hợp đồng
 
