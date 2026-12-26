@@ -197,9 +197,6 @@ impl Reviews<'_, '_> {
                 continue;
             }
             let bounds = [f.start, f.end];
-            if bounds.iter().any(|b| matches!(b, Bound::Scene(_))) {
-                continue;
-            }
             let mut reason = None;
             for b in bounds {
                 if let Bound::Chapter(c) = b
@@ -208,6 +205,10 @@ impl Reviews<'_, '_> {
                     reason = Some("boundary_missing");
                     break;
                 }
+            }
+            // Mất Chương đã đủ để báo. Chương còn thì phải chờ kiểm được cảnh mới đóng.
+            if reason.is_none() && bounds.iter().any(|b| matches!(b, Bound::Scene(_))) {
+                continue;
             }
             self.review(f.id).sync(self.tx, reason, self.now, true)?;
         }

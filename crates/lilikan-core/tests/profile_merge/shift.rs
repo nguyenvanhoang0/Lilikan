@@ -316,6 +316,9 @@ fn no_timeline_17() {
     f.archive(3, false);
     f.feature("tl.lin", false);
     f.slide(3, None).unwrap();
+    f.job(ids[0], "done", LOST, 0);
+    f.job(scene, "done", LOST, 1);
+    f.count_jobs(2);
     f.archive(7, true);
     for id in ids {
         f.job(id, "open", LOST, 0)
@@ -449,4 +452,85 @@ fn removing_other_span_closes_existing_conflict() {
     f.remove(0, b);
     f.job(a, "done", "conflict", 0);
     f.count_jobs(1)
+}
+
+// P-M69, ca 17: phải giữ đúng việc cũ trong lúc chưa kiểm được cảnh.
+fn only_job_id(f: &Case) -> Uuid {
+    f.count_jobs(1);
+    f.v.read(DbFile::Workspace, |db| {
+        Ok(db.query_row(
+            "SELECT item_id FROM review_queue WHERE source_part='m07_moc'",
+            [],
+            |row| row.get(0).map(Uuid::from_bytes),
+        )?)
+    })
+    .unwrap()
+}
+
+fn mixed_span(f: &Case, chapter: usize) -> Uuid {
+    let scene = Scene(f.timeline.1);
+    let bound = Chapter(f.ch[chapter]);
+    let (start, end) = if chapter < 3 {
+        (bound, scene)
+    } else {
+        (scene, bound)
+    };
+    f.facts(0, |x| x.record_span(A, start, end, 4).unwrap())
+}
+
+fn check_mixed_boundary(chapter: usize, enabled: bool) {
+    let f = Case::new();
+    let id = mixed_span(&f, chapter);
+    if !enabled {
+        f.feature("tl.lin", false);
+    }
+    f.archive(chapter, true);
+    f.job(id, "open", LOST, 0);
+    let item = only_job_id(&f);
+    f.archive(chapter, false);
+    f.job(id, if enabled { "done" } else { "open" }, LOST, 0);
+    assert_eq!(only_job_id(&f), item);
+}
+
+#[test]
+fn mixed_boundary_chapter_first() {
+    check_mixed_boundary(1, false);
+}
+
+#[test]
+fn mixed_boundary_chapter_last() {
+    check_mixed_boundary(7, false);
+}
+
+#[test]
+fn mixed_boundary_timeline_enabled() {
+    check_mixed_boundary(1, true);
+    check_mixed_boundary(7, true);
+}
+
+#[test]
+fn mixed_boundary_preserves_dismissal() {
+    let f = Case::new();
+    let id = mixed_span(&f, 1);
+    f.archive(1, true);
+    f.dismiss();
+    let item = only_job_id(&f);
+    f.feature("tl.lin", false);
+    f.archive(1, false);
+    f.job(id, "dismissed", LOST, 0);
+    f.archive(1, true);
+    f.job(id, "dismissed", LOST, 0);
+    assert_eq!(only_job_id(&f), item);
+}
+
+#[test]
+fn chapter_only_move_still_checks_order() {
+    let f = Case::new();
+    let id = f.facts(0, |x| {
+        x.record_span(A, Chapter(f.ch[1]), Chapter(f.ch[7]), 4)
+            .unwrap()
+    });
+    f.slide(1, None).unwrap();
+    f.job(id, "open", EMPTY, 0);
+    f.count_jobs(1);
 }

@@ -109,9 +109,10 @@ Nơi ở của Hạnh: «Nhà ven sông» từ Chương 5 đến Chương 12, r�
 
 ## Bàn giao
 
-- **Đã đọc 12/12 mục bước + 15/15 mục phiếu**, 1/1 Rust. Ngoài mục lục đã xem quyết định và phạm vi P-M69, mô phỏng #895, SO_HUU, danh mục và mẫu PR để đối chiếu. Xem thêm bộ thử profile_merge, m04_tl và DDL neo, Doc, cảnh để dựng kho thử, chữ ký N2 và thân archive_scene_with_hooks để kiểm điểm báo, đầu storage.rs để dùng đúng lọc dòng chính.
-- **Đã xong** M7 lọc biên trước khi đọc thứ tự kể, dùng chung phép đối chiếu lịch sử. N2 giữ một việc mỗi bản ghi. Ghi, gỡ và lấy lại chỉ xét việc còn mở hoặc đã bỏ qua. Gộp ghi ID việc vào từng phần tử nhật ký để hoàn tác. M4 tìm cảnh theo phần bản văn đầu, chia lô 500 Chương.
-- **Kiểm** 12 ca đỏ trên mã cũ, 6 ca hồi quy xanh. Đạt 18/18 và 3 ca bổ sung. Ca 18 dùng kho nhỏ, làm hỏng byte Doc xa và đếm lượt M7 đọc mạch kể. Cargo fmt, clippy, test (2.740 đạt, 7 bỏ qua), SQLite, hợp đồng, mọi tools/check_*.py và check, lint, format:check của app đạt. Tự kiểm đã đọc các quyết định, kiểm ca đỏ tại điểm báo, sửa gốc theo biên và giao dịch, chưa thấy thiếu hành vi đã chốt trong phạm vi.
-- **Còn mở** Theo dõi CI tại [PR #924](https://github.com/nguyenvanhoang0/Lilikan/pull/924). Nối lệnh và giao diện thuộc 9-7.
-- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
-- **Câu hỏi cho chủ dự án** Có giữ cách dùng mặc định contract.provider_off cho cổng giả thiếu phép đọc cảnh không? Có thêm bản giả tests/relations_at.rs ngoài sáu bản ghi trong phiếu. Chỉ Order trong profile_merge cần mô phỏng cảnh, các bản còn lại dùng mặc định, không sửa ngoài phạm vi.
+- **Đã đọc 6/6 mục bước + 15/15 mục phiếu** khi sửa góp ý, 12/12 bước bắt đầu và 1/1 Rust khi nhận. Ngoài mục lục đã đối chiếu quyết định và phạm vi P-M69, #895, SO_HUU, danh mục và mẫu PR. Đọc thêm bộ thử profile_merge, m04_tl, DDL neo, Doc, cảnh để dựng kho thử, chữ ký N2 và archive_scene_with_hooks để kiểm điểm báo, đầu storage.rs để lọc dòng chính. Xem chapters_only trong shift.rs và bản giả Order để kiểm lỗi biên hỗn hợp.
+- **Đã xong** M7 lọc biên trước khi đọc mạch kể, dùng chung phép đối chiếu lịch sử. N2 giữ một việc mỗi bản ghi. Ghi, gỡ, lấy lại chỉ xét việc mở hoặc đã bỏ qua. Gộp lưu ID việc để hoàn tác. M4 tìm cảnh theo phần bản văn đầu, chia lô 500 Chương.
+- Khi Timeline tắt, N2 xác nhận mất Chương ở đầu hoặc cuối thì báo boundary_missing. Nếu Chương còn mà chưa kiểm được cảnh, giữ nguyên việc. Bản giả Order khai báo scenes_of_chapters, trả danh sách rỗng khi không khớp. Giữ mặc định ngoài đường dời mốc theo quyết định TL.
+- **Kiểm** `cargo test -p lilikan-core --test profile_merge mixed_boundary` đỏ cả hai chiều trên 8bb4952a (Query returned no rows), sau sửa đạt 4/4. profile_merge đạt 55/55 gồm 18 ca phiếu, kiểm ngay sau dời ở ca 17 và empty_range khi chỉ dời Chương. Ca 18 dùng kho nhỏ và đếm lượt đọc của M7. Kiểm toàn bộ bằng cargo fmt, clippy, test, SQLite, hợp đồng, tools/check_*.py, pnpm check, lint, format:check. Kết quả tổng hợp ở [PR #924](https://github.com/nguyenvanhoang0/Lilikan/pull/924).
+- **Còn mở** Nối lệnh và giao diện thuộc 9-7.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Không còn.
