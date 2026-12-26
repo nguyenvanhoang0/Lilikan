@@ -409,10 +409,11 @@
   $effect(() => {
     void [report, book.dismissed, wiki];
     const page = root?.ownerDocument;
+    const wanted = restored;
+    restored = undefined;
     if (!held || page?.activeElement !== page?.body) return;
     const buttons = goButtons();
-    const key = restored ?? held.key;
-    restored = undefined;
+    const key = wanted ?? held.key;
     const target =
       buttons.find((item) => keyOf(item) === key) ??
       buttons[Math.min(Math.max(held.index, 0), buttons.length - 1)] ??
