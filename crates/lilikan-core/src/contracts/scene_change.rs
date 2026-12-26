@@ -16,9 +16,11 @@ pub struct SceneChange<'a> {
     pub context_id: ContextId,
     /// Cảnh thao tác trực tiếp đụng tới, không gồm cảnh bị đẩy chỗ theo.
     pub scenes: &'a [Uuid],
-    /// Mạch kể đầy đủ ngay trước thao tác.
+    /// Trước thao tác, chỉ gồm các Chương đổi hoặc chứa cảnh trực tiếp ở một trong
+    /// hai phía. Nhóm chưa có vị trí theo cùng quy tắc. Chương vắng cả hai phía
+    /// không đổi. Thứ tự và chỉ số theo toàn mạch, cần đủ mạch thì đọc Timeline.
     pub before: &'a [NarrativeUnit],
-    /// Mạch kể đầy đủ sau khi thao tác đã ghi.
+    /// Sau ghi, cùng phạm vi nhóm với `before`, giữ chỉ số toàn mạch sau thao tác.
     pub after: &'a [NarrativeUnit],
     pub now: UtcMs,
 }
