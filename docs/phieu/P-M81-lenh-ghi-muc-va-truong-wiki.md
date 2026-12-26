@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** adapter Wiki; phiếu nối trang soạn hồ sơ (dự kiến).
 - **Bản sửa của** Không có. Phần lõi và lệnh của việc ghi hồ sơ, tách khỏi [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) để mỗi phiếu cỡ M. Mười tên lệnh đã có trong danh mục (#871), chưa lệnh nào nối; chủ dự án đồng ý 25/12 17:46. Sửa 25/12 (TL) theo mô phỏng #888, chủ dự án đồng ý 21:22: tách sáu lệnh theo hồ sơ và bốn lệnh theo phạm vi, công thức ID, so tên bằng `fold_accents`.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #888 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #888 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** — ([P-B42](P-B42-lenh-tauri-wiki.md), [P-M73](P-M73-lenh-doc-wiki-day-du.md) đã gộp); **Mở khóa** phiếu nối trang soạn hồ sơ (dự kiến)
 
 ## Mục lục đọc
@@ -65,17 +65,17 @@ Qua lệnh thật: thêm mục «Tính cách và động cơ» vào hồ sơ H�
 - [x] Ca đỏ theo Nghiệm thu
 - [x] Lõi: chống trùng, vị trí, xóa giá trị, sự kiện
 - [x] Mười lệnh ở adapter
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu qua IPC, mở lại kho giữa các bước.
-- [ ] Bốn lệnh tạo: gửi lại cùng `op_id` cho cùng kết quả, không hàng thứ hai, không sự kiện thứ hai; cùng `op_id` khác nội dung trả `conflict.state`.
-- [ ] Xóa giá trị kiểu tham chiếu rồi đặt lại: `count_ref_uses` về đúng số; lượt gộp hồ sơ ghi trước đó xử lý như khi thay giá trị.
-- [ ] Dời mục con lên đầu, xuống cuối, sang cha khác; thứ tự đọc lại đúng, không hai mục cùng vị trí trong một cha.
-- [ ] Tên trống, tên trùng; hồ sơ ở Lưu trữ, đã gộp, Dùng chung; Wiki tắt.
-- [ ] Sao lưu rồi phục hồi giữ mục con, trường tự đặt, tùy chọn.
-- [ ] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
+- [x] Ca ở Mục tiêu qua IPC, mở lại kho giữa các bước.
+- [x] Bốn lệnh tạo: gửi lại cùng `op_id` cho cùng kết quả, không hàng thứ hai, không sự kiện thứ hai; cùng `op_id` khác nội dung trả `conflict.state`.
+- [x] Xóa giá trị kiểu tham chiếu rồi đặt lại: `count_ref_uses` về đúng số; lượt gộp hồ sơ ghi trước đó xử lý như khi thay giá trị.
+- [x] Dời mục con lên đầu, xuống cuối, sang cha khác; thứ tự đọc lại đúng, không hai mục cùng vị trí trong một cha.
+- [x] Tên trống, tên trùng; hồ sơ ở Lưu trữ, đã gộp, Dùng chung; Wiki tắt.
+- [x] Sao lưu rồi phục hồi giữ mục con, trường tự đặt, tùy chọn.
+- [x] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -83,3 +83,10 @@ Qua lệnh thật: thêm mục «Tính cách và động cơ» vào hồ sơ H�
 Màn soạn hồ sơ; gộp hồ sơ (chờ [P-M65](P-M65-gop-ho-so-chuyen-menh-de.md), vì adapter phải đăng ký đủ điểm nối của Quan hệ, Mệnh đề, Dữ kiện).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 15/15 mục phiếu, Rust 1/1, TS 1/1. Đọc thêm SO_HUU, danh mục, lỗi, mẫu PR để đối chiếu. Tra chữ ký và đoạn liên quan trong catalog, profile, section, value, definition, edit của M2 và bộ thử để nối lệnh, giữ tương thích. Tra core_events, ideas để nhận diện lượt gửi lại, package/capture, records, load và bộ thử Tauri để xác định dữ liệu đi theo gói.
+- **Đã xong** Mười lệnh và kiểu TS, ghi theo hồ sơ hoặc phạm vi. Cùng giao dịch kiểm tên, sắp thứ tự, xử lý tham chiếu, cập nhật hồ sơ và phát sự kiện khi thay đổi. Kiểm qua IPC, mở lại kho và phục hồi trường có giá trị.
+- **Kiểm** Có ca đỏ ở lõi và IPC. Bộ đầy đủ đạt cục bộ, cargo test 2.758 đạt, 7 bỏ qua. Sau khi bổ sung kiểm đổi mã mục lúc gửi lại, kiểm riêng 29/29 ca IPC Wiki, fmt và Clippy đạt. Các kiểm Python và ba lệnh pnpm đạt. setup_env thiếu sudo, dùng môi trường Lilikan sẵn có. quick_check hết giờ, đã kiểm riêng.
+- **Còn mở** Theo dõi CI trên PR #919. Không sửa bộ đóng gói.
+- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Gói hiện chỉ mang định nghĩa và tùy chọn gắn với giá trị. Đã tái hiện mất trường chưa dùng khi phục hồi. Có tách phiếu lưu toàn bộ từ điển không? Mục gốc nhận diện theo mã, phát hiện đổi sang mã chưa có bằng sự kiện còn lưu của lượt ghi. Nếu lượt đầu giữ mục đã có thì không có sự kiện để đối chiếu. Có cần phân biệt trường hợp này không? Mặc định vị trí từ 0, vượt cuối thì nối cuối. ID tùy chọn đầu dùng UUID v5 với tên là vị trí thập phân từ 0. «Vai trò» là trường lựa chọn tự tạo vì role có sẵn là chữ.
