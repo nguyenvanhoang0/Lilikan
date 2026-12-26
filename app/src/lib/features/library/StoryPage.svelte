@@ -1,8 +1,9 @@
 <!-- P02 · Chi tiết Truyện (phiếu P-B03, 16 §3): bìa, tên, thể loại, tổng Chương và chữ, Chương ngoài
      Quyển và các Quyển mở sẵn kèm Chương của từng Quyển. Đọc qua `LibraryAdapter`; nút Chương mới tạo Chương
-     ở cuối Truyện rồi mở Doc của nó (phiếu P-B10). Lõi chưa giải bìa thành ảnh nên bìa là bìa mặc định.
+     ở cuối Truyện rồi mở Doc của nó (phiếu P-B10). Bìa Truyện mở khung xem và hộp đổi, bìa Quyển
+     chỉ mở trang (P-B58).
      Mục Quyển có hai kiểu xem Cột / Lưới theo canvas A0 09/12 (phiếu P-B20). Đổi tên tại chỗ Truyện, Quyển (kiểu
-     Cột) và Chương (P-B57). -->
+     Cột) và Chương (P-B57). Bản thảo đặt thẳng trong Truyện ở cuối trang (P-B59). -->
 <script lang="ts" module>
   export type VolumeView = "column" | "grid";
 
@@ -16,6 +17,7 @@
   import { t } from "../../i18n/translate";
   import { newOpId } from "../../bridge/commands";
   import type { Chapter } from "../../types/gen/Chapter";
+  import type { CoverChange } from "../../types/gen/CoverChange";
   import type { DocId } from "../../types/gen/DocId";
   import type { DocTarget } from "../../types/gen/DocTarget";
   import type { OpId } from "../../types/gen/OpId";
@@ -26,7 +28,17 @@
   import EditableTitle from "../../ui/basic/EditableTitle.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
-  import type { LibraryAdapter, StoryDetails } from "./library-adapter";
+  import type {
+    DraftHome,
+    LibraryAdapter,
+    StoryDetails,
+  } from "./library-adapter";
+  import type { DraftRef } from "./draft-moves";
+  import DraftSection from "./DraftSection.svelte";
+  import NewDraftButton from "./NewDraftButton.svelte";
+  import CoverField from "./CoverField.svelte";
+  import StoredImage from "./StoredImage.svelte";
+  import { serialReader } from "./serial-reader";
   import LoadError from "./LoadError.svelte";
   import ChapterList from "./ChapterList.svelte";
   import { chapterCountText, volumeCountText, wordCountText } from "./counts";
@@ -38,7 +50,12 @@
     volumeHref: (volumeId: VolumeId) => string;
     docHref: (target: DocTarget) => string;
     openDoc: (target: DocTarget) => void;
-    // Kho chỉ đọc: không đổi tên được.
+    // Tạo bản thảo trong Truyện rồi mở Studio; lỗi do vỏ hiện (phiếu P-B59).
+    newDraft: (home: DraftHome) => void;
+    // Mở hộp «Tạo Chương từ bản thảo»; `oncreated` chạy sau khi hộp đóng mà đã tạo (phiếu P-B60).
+    draftToChapter: (draft: DraftRef, oncreated: () => void) => void;
+    creatingDraft: boolean;
+    // Kho chỉ đọc: không đổi tên, không tạo bản thảo được.
     readOnly: boolean;
   }
 
@@ -49,6 +66,9 @@
     volumeHref,
     docHref,
     openDoc,
+    newDraft,
+    draftToChapter,
+    creatingDraft,
     readOnly,
   }: Props = $props();
 
@@ -56,12 +76,15 @@
     story: StoryDetails;
     outside: Chapter[];
     volumes: { volume: Volume; chapters: Chapter[] }[];
+    home: DraftHome;
   }
 
   let loaded = $state<Loaded | null>(null);
   let error = $state<unknown>(null);
   let attempt = $state(0);
   let backLink = $state<HTMLAnchorElement>();
+  // Lượt đọc lại sau khi một bản thảo thành Chương, và chỗ của dòng đó để trả focus.
+  let draftsRead = $state.raw<{ focusAt: number | null }>({ focusAt: null });
   // `op_id` của lượt tạo Chương chưa có kết quả, kèm Quyển đích (`null` là cuối Truyện, ngoài Quyển).
   // Bấm lại cùng đích gửi lại cùng `op_id` (MHT-06); xong thì bỏ.
   let chapterOp: { volumeId: VolumeId | null; opId: OpId } | null = null;
@@ -80,11 +103,14 @@
     $state({});
   const summaries: Record<VolumeId, HTMLElement | undefined> = $state({});
 
+  const readVolumeCover = serialReader((assetId) => library.readImage(assetId));
+
   async function load(id: StoryId): Promise<Loaded> {
     const [story, outside] = await Promise.all([
       library.getStory(id),
       library.listChapters(id, { kind: "outside_volume" }),
     ]);
+    const home = { context_id: story.context_id, volume_id: null };
     const volumes = await Promise.all(
       story.volumes.map(async (volume) => ({
         volume,
@@ -94,7 +120,21 @@
         }),
       })),
     );
-    return { story, outside, volumes };
+    return { story, outside, volumes, home };
+  }
+
+  // Giữ trang đang hiện trong lúc đọc, để Quyển đang thu và chỗ cuộn không đổi.
+  async function readAgain(index: number) {
+    const id = storyId;
+    const current = () => id === storyId;
+    try {
+      const result = await load(id);
+      if (!current()) return;
+      loaded = result;
+      draftsRead = { focusAt: index };
+    } catch (received) {
+      if (current()) error = received;
+    }
   }
 
   $effect(() => {
@@ -146,6 +186,12 @@
     } finally {
       creating = undefined;
     }
+  }
+
+  async function changeCover(shown: Loaded, opId: OpId, cover: CoverChange) {
+    const { story } = shown.story;
+    const changed = await library.changeStoryCover(opId, story.story_id, cover);
+    story.cover_asset_id = changed.cover_asset_id;
   }
 
   async function renameStory(shown: Loaded, opId: OpId, title: string) {
@@ -233,7 +279,18 @@
     {@const shown = loaded}
     {@const story = loaded.story}
     <header class="head">
-      <span class="cover placeholder" aria-hidden="true"></span>
+      <CoverField
+        {library}
+        storyId={story.story.story_id}
+        target={{
+          name: story.story.title || t("library.story.untitled"),
+          parent: t("library.page.title"),
+        }}
+        assetId={story.story.cover_asset_id}
+        onchange={(opId: OpId, cover: CoverChange) =>
+          changeCover(shown, opId, cover)}
+        {readOnly}
+      />
       <div class="facts">
         <EditableTitle
           size="page"
@@ -264,6 +321,12 @@
             variant="primary"
             busy={creating === null}
             onclick={() => void createChapter(story, null)}
+          />
+          <NewDraftButton
+            label={t("library.draft.new_here")}
+            busy={creatingDraft}
+            locked={readOnly}
+            onclick={() => newDraft(shown.home)}
           />
         </div>
         {#if createError !== null && createError.volumeId === null}
@@ -319,11 +382,17 @@
                 href={volumeHref(volume.volume_id)}
                 aria-label={volumeCoverLabel(number, volume.title)}
               >
-                <small>
-                  {story.story.title || t("library.story.untitled")}
-                </small>
-                <b>{volumeLabel(number)}</b>
-                <em>{volume.title || t("library.story.volume_untitled")}</em>
+                <StoredImage
+                  assetId={volume.cover_asset_id}
+                  read={readVolumeCover}
+                  lazy
+                >
+                  <small>
+                    {story.story.title || t("library.story.untitled")}
+                  </small>
+                  <b>{volumeLabel(number)}</b>
+                  <em>{volume.title || t("library.story.volume_untitled")}</em>
+                </StoredImage>
               </a>
               <span class="volume-info">
                 <b>{volumeFullTitle(number, volume.title)}</b>
@@ -353,7 +422,13 @@
               href={volumeHref(volume.volume_id)}
               aria-label={volumeCoverLabel(number, volume.title)}
             >
-              {volumeLabel(number)}
+              <StoredImage
+                assetId={volume.cover_asset_id}
+                read={readVolumeCover}
+                lazy
+              >
+                {volumeLabel(number)}
+              </StoredImage>
             </a>
             <div class="volume-main">
               <!-- Bút và ô sửa ở ngoài `<summary>`, nên dấu cách hay cú bấm trong đó không gập Quyển. -->
@@ -435,6 +510,18 @@
         {/each}
       {/if}
     </section>
+
+    {#key draftsRead}
+      <DraftSection
+        {library}
+        home={loaded.home}
+        {docHref}
+        {readOnly}
+        focusAt={draftsRead.focusAt}
+        ontochapter={(draft: DraftRef, index: number) =>
+          draftToChapter(draft, () => void readAgain(index))}
+      />
+    {/key}
   {/if}
 </article>
 
@@ -476,13 +563,6 @@
     gap: var(--space-5);
   }
 
-  .cover {
-    inline-size: calc(var(--space-8) * 3);
-    aspect-ratio: 2 / 3;
-    object-fit: cover;
-    border-radius: var(--radius-control);
-  }
-
   .placeholder {
     background: var(--color-selected);
   }
@@ -491,6 +571,13 @@
     display: flex;
     flex: 1 1 calc(var(--space-8) * 4);
     flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-3);
   }
 
@@ -684,6 +771,7 @@
 
   /* Bìa nhỏ ở kiểu Cột: rộng 46 px, tỉ lệ 2:3 (canvas `.sh-bthumb`). */
   .volume-thumb {
+    position: relative;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -724,6 +812,7 @@
      (aspect-ratio chỉ là tỉ lệ ưu tiên khi nội dung tràn), chữ dài cắt theo dòng. Tên đầy đủ đọc qua
      `aria-label` của bìa (C2 duyệt vòng 1 #116). Bìa nhỏ nhất 150 × 225 px chứa đủ 2 + 1 + 4 dòng. */
   .volume-cover {
+    position: relative;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;

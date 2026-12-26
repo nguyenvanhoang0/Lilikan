@@ -1,12 +1,15 @@
 <!-- Vỏ app (phiếu P-B03): thanh điều hướng và vùng trang theo tuyến hash. Mọi lệnh đi qua `WritingCommands`:
      trong Tauri là lõi thật, trên trình duyệt là bản mẫu cùng kiểu (phiếu P-B10). Khởi động (B05-R3): mở kho
      rồi đọc điểm Viết tiếp của không gian; có điểm thì vào Studio, không thì vào Thư viện. Địa chỉ đã chỉ định
-     trang (tải lại một tuyến) thì giữ trang đó. -->
+     trang (tải lại một tuyến) thì giữ trang đó. Vỏ giữ lượt tạo bản thảo của mọi màn và phím Ctrl+N (P-B59). -->
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
+  import { provideCommands } from "../lib/bridge/app-commands";
+  import { createScopeFeatures } from "../lib/bridge/scope-features";
   import type { BackupSample } from "../lib/bridge/backup-commands";
   import { isTauri } from "../lib/bridge/runtime";
   import { tauriBackup } from "../lib/bridge/tauri-backup";
+  import { backupError } from "../lib/features/settings/backup-text";
   import SettingsPage from "../lib/features/settings/SettingsPage.svelte";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import type {
@@ -20,14 +23,27 @@
   import { t } from "../lib/i18n/translate";
   import {
     libraryAdapter,
+    type DraftHome,
     type LibraryAdapter,
   } from "../lib/features/library/library-adapter";
+  import DraftChapterDialog from "../lib/features/library/DraftChapterDialog.svelte";
+  import DraftMoveDialog from "../lib/features/library/DraftMoveDialog.svelte";
+  import {
+    draftName,
+    type DraftGate,
+    type DraftMoved,
+    type DraftPromoted,
+    type DraftRef,
+  } from "../lib/features/library/draft-moves";
   import LibraryPage from "../lib/features/library/LibraryPage.svelte";
   import type { ShelfReturn } from "../lib/features/library/page-size";
   import StoryPage from "../lib/features/library/StoryPage.svelte";
   import VolumePage from "../lib/features/library/VolumePage.svelte";
   import type { AppError } from "../lib/types/gen/AppError";
+  import type { ContextId } from "../lib/types/gen/ContextId";
+  import type { DocId } from "../lib/types/gen/DocId";
   import type { DocTarget } from "../lib/types/gen/DocTarget";
+  import type { OpId } from "../lib/types/gen/OpId";
   import type { StoryId } from "../lib/types/gen/StoryId";
   import type { VaultBackupTrigger } from "../lib/types/gen/VaultBackupTrigger";
   import type { VaultLastGetRes } from "../lib/types/gen/VaultLastGetRes";
@@ -36,6 +52,8 @@
   import Button from "../lib/ui/basic/Button.svelte";
   import ErrorState from "../lib/ui/basic/ErrorState.svelte";
   import LoadingState from "../lib/ui/basic/LoadingState.svelte";
+  import { finishTitleEdits } from "../lib/ui/basic/title-edits";
+  import Dialog from "../lib/ui/overlay/Dialog.svelte";
   import {
     isStartupLibrary,
     markReady,
@@ -77,7 +95,7 @@
     realFeatureViews,
   } from "../lib/shell/registry";
   import Toast from "../lib/shell/Toast.svelte";
-  import { currentToast, dismissToast } from "../lib/shell/toast";
+  import { currentToast, dismissToast, showToast } from "../lib/shell/toast";
 
   type VaultLanding = "startup" | "library";
 
@@ -197,8 +215,26 @@
   let vaultTargets = $state<VaultLastGetRes | null>(null);
   let workspaceOpened = $state(false);
   let vaultFolder = $state<string | null>(null);
-  // `vault_status.read_only` của lượt mở kho: trang Truyện, trang Quyển và Studio không cho đổi tên (P-B57).
+  // `vault_status.read_only` của lượt mở kho: khai báo trước `provideCommands` để màn đăng ký đọc được ngay (P-C26).
+  // Trang Truyện, trang Quyển và Studio không cho đổi tên (P-B57), mọi màn không cho tạo bản thảo (P-B59).
   let vaultReadOnly = $state(false);
+  const scopeFeatures = untrack(() =>
+    createScopeFeatures({
+      cfgScopeGet: (req) => commands.cfgScopeGet(req),
+      vaultFolder: () => vaultFolder,
+    }),
+  );
+  // Lệnh cho các màn ở `register.ts` (phiếu P-B97).
+  untrack(() =>
+    provideCommands({
+      ...commands,
+      pickFolder: pickExportFolder ?? pickVaultFolder,
+      backupError: (error) => backupError(error),
+      vaultFolder: () => vaultFolder,
+      readOnly: () => vaultReadOnly,
+      features: scopeFeatures,
+    }),
+  );
   let folderAvailable = $state(true);
   // Trong Tauri dùng cầu thật cho màn Cài đặt › Dữ liệu; giữ VaultGate trên cầu mẫu vì biên nhận relink/rebuild chưa trả vault_folder.
   const settingsBackup = untrack(
@@ -246,6 +282,16 @@
   const writeHref = $derived(
     inSearch && lastStudio ? routeHref(lastStudio) : undefined,
   );
+
+  // Nơi đã mở Doc đang viết, Chương hay bản thảo, cho nút quay lại của Studio (P-B59).
+  const docOpener = $derived.by(() => {
+    const from = trail[0];
+    if (from?.page === "story")
+      return { href: routeHref(from), label: t("studio.page.back_story") };
+    if (from?.page === "volume")
+      return { href: routeHref(from), label: t("studio.page.back_volume") };
+    return null;
+  });
 
   const settingsHref = routeHref({ page: "settings" });
   const inSettings = $derived(route.page === "settings");
@@ -317,6 +363,265 @@
     routeVersion += 1;
   }
 
+  // Lượt tạo bản thảo của trang đang xem; `home` trống là Thư viện. Chưa có kết quả thì bấm lại cùng chỗ gửi lại
+  // cùng `op_id` (MHT-06); rời trang là ý định mới.
+  let draftRequest: { home: DraftHome | null; opId: OpId } | null = null;
+  let creatingDraft = $state(false);
+  let draftError = $state.raw<unknown>(null);
+  let draftErrorSlot = $state<HTMLElement>();
+
+  function requestDraft(home: DraftHome | null): OpId {
+    if (
+      draftRequest?.home?.context_id !== home?.context_id ||
+      draftRequest?.home?.volume_id !== home?.volume_id
+    )
+      draftRequest = null;
+    draftRequest ??= { home, opId: newOpId() };
+    return draftRequest.opId;
+  }
+
+  // Tạo bản thảo rồi vào thẳng vùng viết. Tên đang sửa được lưu trước (Ctrl+N không làm ô tên mất focus), rồi tới
+  // cổng kết phiên nếu đang ở Studio (17 §5.2): lưu lỗi thì ở lại, không để lại bản trống thừa. Tác giả đã đi
+  // nơi khác trong lúc chờ thì không kéo họ về.
+  async function newDraft(home: DraftHome | null) {
+    if (creatingDraft || leavingTo !== null || isWindowClosing()) return;
+    if (vaultReadOnly) {
+      showToast({ message: t("library.draft.locked") });
+      return;
+    }
+    creatingDraft = true;
+    draftError = null;
+    const from = routeVersion;
+    const moved = () =>
+      routeVersion !== from || leavingTo !== null || isWindowClosing();
+    let gated = false;
+    try {
+      if (!(await finishTitleEdits()) || moved()) return;
+      if (route.page === "studio") {
+        if (!(await endActiveSession()) || moved()) return;
+        gated = true;
+      }
+      const target = await library.createDraft(requestDraft(home), home);
+      if (moved()) return;
+      if (target === null) {
+        showToast({ message: t("library.draft.locked") });
+        if (gated) reopenDoc();
+        return;
+      }
+      const next: Route = { page: "studio", target };
+      // Bản trống được mở lại có thể chính là Doc vừa kết phiên: địa chỉ không đổi nên không có hashchange.
+      if (routeHref(next) === routeHref(route)) show(next);
+      else navigate(next);
+    } catch (received) {
+      if (moved()) return;
+      draftError = received;
+      if (gated) reopenDoc();
+      await tick();
+      draftErrorSlot?.scrollIntoView({ block: "nearest" });
+    } finally {
+      creatingDraft = false;
+    }
+  }
+
+  // Phiên đã khép mà không có bản thảo để sang: dựng lại Studio để viết tiếp. Mốc cũ mở từ Tìm kiếm không có phiên
+  // nên giữ nguyên.
+  function reopenDoc() {
+    if (searchOpening?.snapshot) return;
+    searchOpening = null;
+    startupResume = null;
+    routeVersion += 1;
+  }
+
+  // Hộp đang mở cho một bản thảo (phiếu P-B60). Đổi tuyến thì hộp đóng theo.
+  type DraftDialog =
+    | {
+        kind: "move";
+        draft: DraftRef;
+        // Hỏi tiếp «Tạo Chương luôn» sau khi dời.
+        thenChapter: boolean;
+        // Trang danh sách đọc lại; trống khi mở từ Studio.
+        onchanged: ((moved: boolean) => void) | null;
+      }
+    | { kind: "ask"; draft: DraftRef; where: string }
+    | { kind: "chapter"; draft: DraftRef; oncreated: () => void };
+  let draftDialog = $state.raw<DraftDialog | null>(null);
+  let askOpen = $state(false);
+
+  // Ngữ cảnh mới của các Doc đã dời trong phiên. Lịch sử, đường quay lại và nút Viết còn giữ đích cũ; đổi khi
+  // nhận tuyến thay vì sửa từng mục.
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- Chỉ đọc trong lượt xử lý, không vẽ theo.
+  const movedDocs = new Map<DocId, ContextId>();
+
+  function settled(target: DocTarget): DocTarget {
+    const context_id = movedDocs.get(target.doc_id);
+    return context_id === undefined ? target : { ...target, context_id };
+  }
+
+  function settle<T extends Route>(place: T): T {
+    return place.page === "studio"
+      ? { ...place, target: settled(place.target) }
+      : place;
+  }
+
+  const editing = (draft: DraftRef) =>
+    route.page === "studio" && route.target.doc_id === draft.target.doc_id;
+
+  // Dời đổi ngữ cảnh nên phải khép phiên viết trước; không dời được thì mở lại Doc ở chỗ cũ.
+  function moveGate(draft: DraftRef): DraftGate {
+    let ended = false;
+    return {
+      async enter() {
+        if (!(await finishTitleEdits())) return false;
+        if (!editing(draft)) return true;
+        ended = await endActiveSession();
+        return ended;
+      },
+      leave() {
+        if (ended && editing(draft) && leavingTo === null) reopenDoc();
+        ended = false;
+      },
+    };
+  }
+
+  // Tạo Chương giữ nguyên ngữ cảnh và quyền sửa, chỉ cần tên đang sửa đã lưu vì lõi chép tên đó.
+  const chapterGate: DraftGate = {
+    enter: finishTitleEdits,
+    leave: () => undefined,
+  };
+
+  function draftWritten({ target }: DraftMoved) {
+    movedDocs.set(target.doc_id, target.context_id);
+    trail = trail.map(settle);
+    if (lastStudio) lastStudio = settle(lastStudio);
+    searchReturn = settle(searchReturn);
+    settingsReturn = settle(settingsReturn);
+    if (searchHint.target)
+      searchHint = { ...searchHint, target: settled(searchHint.target) };
+  }
+
+  function draftMoveClosed(
+    { draft, thenChapter, onchanged }: DraftDialog & { kind: "move" },
+    moved: DraftMoved | null,
+    storyCreated: boolean,
+    uncertain: boolean,
+  ) {
+    draftDialog = null;
+    if (moved === null) {
+      if (uncertain || storyCreated) onchanged?.(uncertain);
+      focusEditor();
+      return;
+    }
+    const { target, title, story_id, volume_id, where } = moved;
+    const message = t("library.move.done", { draft: draftName(title), where });
+    if (!editing(draft)) {
+      onchanged?.(true);
+      showToast({
+        message,
+        viewLabel: t("library.move.view"),
+        onview: () => openDoc(target),
+      });
+      return;
+    }
+    // Đang viết chính bản thảo đó: mở lại ở ngữ cảnh mới, nút quay lại về nơi vừa nhận.
+    const next: Route = { page: "studio", target };
+    replaceRoute(next, [
+      volume_id === null
+        ? { page: "story", storyId: story_id }
+        : { page: "volume", storyId: story_id, volumeId: volume_id },
+    ]);
+    show(next);
+    if (thenChapter) {
+      draftDialog = { kind: "ask", draft: { target, title }, where };
+      askOpen = true;
+    } else showToast({ message });
+  }
+
+  function draftPromoteClosed(
+    { draft, oncreated }: DraftDialog & { kind: "chapter" },
+    promoted: DraftPromoted | null,
+    uncertain: boolean,
+  ) {
+    draftDialog = null;
+    if (promoted === null) {
+      if (uncertain) oncreated();
+      focusEditor();
+      return;
+    }
+    const inPlace = editing(draft);
+    oncreated();
+    focusEditor();
+    showToast({
+      message: t("library.promote.done", {
+        draft: draftName(promoted.title),
+        number: promoted.number,
+      }),
+      ...(inPlace
+        ? {}
+        : {
+            viewLabel: t("library.move.view"),
+            onview: () => openDoc(draft.target),
+          }),
+    });
+  }
+
+  // Studio đọc lại tên và số liệu của Doc đang mở. Studio vừa dựng lại sau lượt dời nên không giữ hàm của nó.
+  function askAnswered(create: boolean) {
+    if (draftDialog?.kind !== "ask") return;
+    const { draft } = draftDialog;
+    askOpen = false;
+    draftDialog = create
+      ? { kind: "chapter", draft, oncreated: reopenAfterChapter }
+      : null;
+    if (!create) focusEditor();
+  }
+
+  function reopenAfterChapter() {
+    void endActiveSession().then((ended) => {
+      if (ended) reopenDoc();
+    });
+  }
+
+  // Nút đã mở hộp có thể mất khi Studio dựng lại: focus không còn ở đâu thì về vùng viết.
+  function focusEditor() {
+    void tick().then(() => {
+      const { document } = globalThis;
+      if (route.page === "studio" && document.activeElement === document.body)
+        document
+          .querySelector<HTMLElement>("main [contenteditable=true]")
+          ?.focus();
+    });
+  }
+
+  // Luôn chặn mặc định: WebView2 mở cửa sổ mới khi nhận Ctrl+N.
+  function draftKey(event: KeyboardEvent) {
+    if (
+      !event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.metaKey ||
+      event.key.toLowerCase() !== "n"
+    )
+      return;
+    event.preventDefault();
+    const { document } = globalThis;
+    if (
+      event.repeat ||
+      !inShell ||
+      document.querySelector("dialog[open]") !== null
+    )
+      return;
+    void (event.isComposing ? commitWord() : Promise.resolve()).then(() =>
+      newDraft(null),
+    );
+  }
+
+  // Chốt từ đang ghép (Telex, VNI) và chờ editor báo nội dung, để cổng kết phiên lưu cả từ đó (MHT-12).
+  async function commitWord() {
+    const focused = globalThis.document.activeElement;
+    if (focused instanceof HTMLElement) focused.blur();
+    await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+  }
+
   const startupScreens: StartupScreen[] = [];
 
   function observeStartupScreen(screen: StartupScreen) {
@@ -360,10 +665,23 @@
   // Đường quay lại của `next`. Mục lịch sử cũ đã ghi sẵn thì dùng lại. Nơi đã có trên đường thì cắt về đó thay vì
   // nối thêm, nên đi vòng qua nhiều màn, Tìm kiếm hay Cài đặt vẫn ra được nơi mở đầu tiên.
   function trailTo(next: Route): readonly Route[] {
-    if (next.page === "feature") {
+    if (next.page === "feature" || next.page === "studio") {
       const saved = savedTrail();
       if (saved !== null) return saved;
-    } else if (next.page !== "search" && next.page !== "settings") return [];
+    }
+    if (next.page === "studio") {
+      // Sang Doc khác từ Studio giữ nơi đã mở Doc trước; quay về từ Tìm kiếm, Cài đặt lấy lại đường cũ.
+      if (route.page === "studio") return trail;
+      const back = trail.findIndex((place) => samePlace(place, next));
+      if (back >= 0) return trail.slice(back + 1);
+      return inLibrary ? [route] : [];
+    }
+    if (
+      next.page !== "feature" &&
+      next.page !== "search" &&
+      next.page !== "settings"
+    )
+      return [];
     const here = [route, ...trail];
     const visited = here.findIndex((place) => samePlace(place, next));
     return visited < 0 ? here : here.slice(visited + 1);
@@ -374,13 +692,16 @@
     replaceRoute(route, trail);
   }
 
-  function show(next: Route) {
+  function show(received: Route) {
+    const next = settle(received);
+    draftDialog = null;
     // Tìm kiếm, Cài đặt đã có trên đường đi thì đây là lượt quay về: nơi trở lại là nơi mở trang đó lúc đầu,
     // không phải màn vừa rời.
     const returning = trail.some(({ page }) => page === next.page);
-    trail = trailTo(next);
+    trail = trailTo(next).map(settle);
     const opener = trail[0] ?? { page: "library" };
-    if (next.page === "feature") replaceRoute(next, trail);
+    if (next.page === "feature" || next.page === "studio")
+      replaceRoute(next, trail);
     if (next.page === "settings" && route.page !== "settings") {
       settingsReturn = opener;
       settingsReturnLabel =
@@ -432,6 +753,8 @@
     route = next;
     routeVersion += 1;
     startupResume = null;
+    draftRequest = null;
+    draftError = null;
   }
 
   // Rời Studio đi qua cổng kết phiên: lưu xong mới đổi tuyến; lưu lỗi thì ở lại Doc và trả địa chỉ cũ.
@@ -446,7 +769,7 @@
     }
     const next = parseRoute(hash);
     if (isWindowClosing()) {
-      replaceRoute(route);
+      replaceRoute(route, trail);
       return;
     }
     if (route.page !== "studio") {
@@ -461,7 +784,7 @@
       const target = leavingTo;
       leavingTo = null;
       if (ended && target !== null && !isWindowClosing()) show(target);
-      else replaceRoute(stay);
+      else replaceRoute(stay, trail);
     });
   }
 
@@ -559,10 +882,13 @@
       folderAvailable =
         opened.vault_status.folder_exists &&
         opened.vault_status.folder_state !== "missing";
-      // Phiên kho mới: bỏ lượt báo và dòng nhắc của kho trước.
+      // Phiên kho mới: bỏ lượt báo, dòng nhắc và tính năng đã nhớ của kho trước (kể cả cùng đường dẫn).
       backupReport += 1;
-      if (vaultFolder !== opened.vault_status.vault_folder)
+      scopeFeatures.invalidate();
+      if (vaultFolder !== opened.vault_status.vault_folder) {
         awayFromStudio = false;
+        movedDocs.clear();
+      }
       vaultFolder = opened.vault_status.vault_folder;
       openingReported = false;
       noDestination = false;
@@ -639,7 +965,7 @@
 
   onMount(() => {
     // Tải lại trang giữ đường quay lại đã ghi; mở thẳng bằng địa chỉ thì không có, quay lại về Thư viện.
-    if (route.page === "feature") {
+    if (route.page === "feature" || route.page === "studio") {
       trail = savedTrail() ?? [];
       replaceRoute(route, trail);
     }
@@ -655,7 +981,7 @@
   });
 </script>
 
-<svelte:window onhashchange={followHash} />
+<svelte:window onhashchange={followHash} onkeydown={draftKey} />
 
 {#if !inShell}
   <div class="window">
@@ -709,6 +1035,14 @@
       class:settings={inSettings}
       class:feature={inFeature}
     >
+      {#if draftError !== null}
+        <div class="draft-error" bind:this={draftErrorSlot}>
+          <ErrorState
+            error={draftError}
+            onretry={() => void newDraft(draftRequest?.home ?? null)}
+          />
+        </div>
+      {/if}
       {#if !inSettings}{@render page()}{/if}
       <SettingsPage
         active={inSettings}
@@ -718,9 +1052,64 @@
         onreturn={() => navigate(settingsReturn)}
         onopen={(folder: string) =>
           void start({ op_id: newOpId(), vault_folder: folder }, "library")}
+        onexport={() =>
+          navigate({
+            page: "feature",
+            id: "export-markdown",
+            params: new URLSearchParams(),
+          })}
       />
     </main>
   </div>
+{/if}
+
+{#if draftDialog?.kind === "move"}
+  {@const request = draftDialog}
+  <DraftMoveDialog
+    {library}
+    draft={request.draft}
+    gate={moveGate(request.draft)}
+    onwritten={draftWritten}
+    onclosed={(
+      moved: DraftMoved | null,
+      storyCreated: boolean,
+      uncertain: boolean,
+    ) => draftMoveClosed(request, moved, storyCreated, uncertain)}
+  />
+{:else if draftDialog?.kind === "chapter"}
+  {@const request = draftDialog}
+  <DraftChapterDialog
+    {library}
+    draft={request.draft}
+    gate={chapterGate}
+    onclosed={(promoted: DraftPromoted | null, uncertain: boolean) =>
+      draftPromoteClosed(request, promoted, uncertain)}
+  />
+{:else if draftDialog?.kind === "ask"}
+  {@const request = draftDialog}
+  <Dialog
+    bind:open={askOpen}
+    title={t("library.move.ask_title")}
+    oncancel={() => askAnswered(false)}
+  >
+    <p>
+      {t("library.move.done", {
+        draft: draftName(request.draft.title),
+        where: request.where,
+      })}
+    </p>
+    {#snippet footer()}
+      <Button
+        label={t("library.move.ask_later")}
+        onclick={() => askAnswered(false)}
+      />
+      <Button
+        variant="primary"
+        label={t("library.move.ask_now")}
+        onclick={() => askAnswered(true)}
+      />
+    {/snippet}
+  </Dialog>
 {/if}
 
 {#if toast}
@@ -783,6 +1172,12 @@
       bind:returnTo={shelfReturn}
       {storyHref}
       {openStory}
+      {docHref}
+      newDraft={() => void newDraft(null)}
+      moveDraft={(draft: DraftRef, onchanged: (moved: boolean) => void) =>
+        (draftDialog = { kind: "move", draft, thenChapter: false, onchanged })}
+      {creatingDraft}
+      readOnly={vaultReadOnly}
       groups={libraryGroups}
       onready={libraryReady}
       needsBackup={noDestination && !backupNoticeHidden}
@@ -798,6 +1193,10 @@
       volumeHref={volumeHrefIn(storyId)}
       {docHref}
       {openDoc}
+      newDraft={(home: DraftHome) => void newDraft(home)}
+      draftToChapter={(draft: DraftRef, oncreated: () => void) =>
+        (draftDialog = { kind: "chapter", draft, oncreated })}
+      {creatingDraft}
       readOnly={vaultReadOnly}
     />
   {:else if route.page === "volume"}
@@ -807,6 +1206,10 @@
       volumeId={route.volumeId}
       storyHref={storyHref(route.storyId)}
       {docHref}
+      newDraft={(home: DraftHome) => void newDraft(home)}
+      draftToChapter={(draft: DraftRef, oncreated: () => void) =>
+        (draftDialog = { kind: "chapter", draft, oncreated })}
+      {creatingDraft}
       readOnly={vaultReadOnly}
     />
   {:else if route.page === "search"}
@@ -829,6 +1232,22 @@
         onopenmain={openMainFromSnapshot}
         readOnly={vaultReadOnly}
         {libraryHref}
+        {docOpener}
+        moveDraft={(draft: DraftRef) =>
+          (draftDialog = {
+            kind: "move",
+            draft,
+            thenChapter: false,
+            onchanged: null,
+          })}
+        draftToChapter={(
+          draft: DraftRef,
+          independent: boolean,
+          oncreated: () => void,
+        ) =>
+          (draftDialog = independent
+            ? { kind: "move", draft, thenChapter: true, onchanged: null }
+            : { kind: "chapter", draft, oncreated })}
         {notice}
         onacknowledge={dismissNotice}
       />
@@ -927,6 +1346,10 @@
 
   .gate p {
     margin: 0;
+  }
+
+  .draft-error {
+    margin-block-end: var(--space-4);
   }
 
   .content.settings {

@@ -5,6 +5,8 @@ import {
   cfgActivityMark,
   cfgDiagMark,
   cfgIncidentGet,
+  cfgScopeGet,
+  edDocCreate,
   edDocOpen,
   edDocRename,
   edDocSave,
@@ -14,6 +16,12 @@ import {
   libChapterList,
   libChapterUpdate,
   libDocPlaceGet,
+  libDraftList,
+  libDraftMove,
+  libDraftToChapter,
+  libImageImport,
+  libImageList,
+  libImageRead,
   libShelfList,
   libStoryCreate,
   libStoryGet,
@@ -52,6 +60,13 @@ export interface WritingCommands {
   readonly libVolumeUpdate: typeof libVolumeUpdate;
   readonly libChapterUpdate: typeof libChapterUpdate;
   readonly libDocPlaceGet: typeof libDocPlaceGet;
+  readonly libDraftList: typeof libDraftList;
+  readonly libDraftMove: typeof libDraftMove;
+  readonly libDraftToChapter: typeof libDraftToChapter;
+  readonly libImageImport: typeof libImageImport;
+  readonly libImageList: typeof libImageList;
+  readonly libImageRead: typeof libImageRead;
+  readonly edDocCreate: typeof edDocCreate;
   readonly edDocOpen: typeof edDocOpen;
   readonly edDocSave: typeof edDocSave;
   readonly edDocRename: typeof edDocRename;
@@ -60,6 +75,7 @@ export interface WritingCommands {
   readonly cfgDiagMark: typeof cfgDiagMark;
   readonly cfgIncidentGet: typeof cfgIncidentGet;
   readonly cfgActivityMark: typeof cfgActivityMark;
+  readonly cfgScopeGet: typeof cfgScopeGet;
 }
 
 export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
@@ -80,6 +96,13 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libVolumeUpdate,
   libChapterUpdate,
   libDocPlaceGet,
+  libDraftList,
+  libDraftMove,
+  libDraftToChapter,
+  libImageImport,
+  libImageList,
+  libImageRead,
+  edDocCreate,
   edDocOpen,
   edDocSave,
   edDocRename,
@@ -88,4 +111,5 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   cfgDiagMark,
   cfgIncidentGet,
   cfgActivityMark,
+  cfgScopeGet,
 };

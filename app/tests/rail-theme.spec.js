@@ -51,6 +51,12 @@ const PALETTE = {
   },
 };
 
+// `sang` dùng đúng bảng màu của `sys` khi Windows sáng (P-B90).
+PALETTE.sang = PALETTE.sys;
+
+// `sang` không theo Windows: thử khi máy tối, vì ở máy sáng nó luôn trùng `sys` (P-B90).
+const systemScheme = (theme) => (theme === "sang" ? "dark" : "light");
+
 const rail = (page) =>
   page.getByRole("navigation", { name: "Điều hướng chính" });
 const titleBar = (page) =>
@@ -114,7 +120,7 @@ for (const [theme, colors] of Object.entries(PALETTE)) {
   test(`B40 applies the ${theme} palette to the live shell`, async ({
     page,
   }) => {
-    await page.emulateMedia({ colorScheme: "light" });
+    await page.emulateMedia({ colorScheme: systemScheme(theme) });
     await page.goto("/");
     const nav = rail(page);
     await expect(current(nav)).toHaveAttribute("aria-current", "page");
@@ -131,9 +137,11 @@ for (const [theme, colors] of Object.entries(PALETTE)) {
       .toHaveCSS("background-color", colors.selected);
     await expect.soft(current(nav)).toHaveCSS("color", "rgb(255, 255, 255)");
     await expect
-      .soft(nav.getByRole("img"))
-      .toHaveCSS("background-color", colors.logo);
-    await expect.soft(nav.getByRole("img")).toHaveCSS("color", colors.logoInk);
+      .soft(current(nav).locator("svg path.spines"))
+      .toHaveCSS("fill", "rgb(255, 255, 255)");
+    await expect
+      .soft(current(nav).locator("svg path.dots"))
+      .toHaveCSS("fill", "rgb(224, 174, 138)");
     expect(
       await paint(page, "var(--color-toast)", "var(--color-on-toast)"),
     ).toEqual([colors.toast, colors.toastInk]);
@@ -141,12 +149,18 @@ for (const [theme, colors] of Object.entries(PALETTE)) {
 }
 
 async function railItemPaint(item) {
-  return item.evaluate((node) => ({
-    rail: getComputedStyle(node.closest("nav")).backgroundColor,
-    fill: getComputedStyle(node).backgroundColor,
-    text: getComputedStyle(node.querySelector("[data-nav-label]")).color,
-    icon: getComputedStyle(node.querySelector("path")).stroke,
-  }));
+  return item.evaluate((node) => {
+    const glyph =
+      node.querySelector("path.spines") ?? node.querySelector("path");
+    const style = getComputedStyle(glyph);
+    return {
+      rail: getComputedStyle(node.closest("nav")).backgroundColor,
+      fill: getComputedStyle(node).backgroundColor,
+      text: getComputedStyle(node.querySelector("[data-nav-label]")).color,
+      // Logo mới tô nền đặc (fill) thay cho nét mảnh (stroke) của các icon khác.
+      icon: glyph.classList.contains("spines") ? style.fill : style.stroke,
+    };
+  });
 }
 
 function expectRailContrast({ rail, fill, text, icon }, state, iconMinimum) {
@@ -181,6 +195,8 @@ test("B40 keeps rail text and glyphs legible at rest and on hover", async ({
   await expect(normal).toBeEnabled();
 
   for (const [theme, palette] of Object.entries(PALETTE)) {
+    await page.emulateMedia({ colorScheme: systemScheme(theme) });
+    await catalog.emulateMedia({ colorScheme: systemScheme(theme) });
     await setTheme(page, theme);
     await setTheme(catalog, theme);
     const resting = await railItemPaint(normal);
@@ -222,16 +238,39 @@ test("B40 gives only the current item a rounded painted tile", async ({
 test("B40 sizes the rail logo and keeps it within the compact rail", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 760, height: 600 });
   await page.goto("/");
   const nav = rail(page);
-  const logo = nav.getByRole("img");
-  await expect(logo).toHaveCSS("border-radius", "11px");
-  const box = await logo.boundingBox();
+  const library = current(nav);
+  const search = regular(nav);
+  const logo = library.locator("svg");
+  await expect(logo).toHaveAttribute("viewBox", "0 0 64 64");
+  const logoBox = await logo.boundingBox();
+  const libraryBox = await library.boundingBox();
+  const searchBox = await search.boundingBox();
+  const libraryLabel = await library.locator("[data-nav-label]").boundingBox();
+  const searchLabel = await search.locator("[data-nav-label]").boundingBox();
+  expect([logoBox.width, logoBox.height]).toEqual([28, 28]);
+  expect(libraryBox.height).toBeCloseTo(searchBox.height, 1);
+  expect(Math.abs(libraryLabel.x - searchLabel.x)).toBeLessThanOrEqual(0.5);
+
+  await page.setViewportSize({ width: 760, height: 600 });
+  const compactLibrary = await library.boundingBox();
+  const compactLogo = await logo.boundingBox();
   const outer = await nav.boundingBox();
-  expect([box.width, box.height]).toEqual([38, 38]);
-  expect(box.x - outer.x).toBe((outer.width - box.width) / 2);
-  expect(box.y + box.height).toBeLessThan((await current(nav).boundingBox()).y);
+  expect([compactLibrary.width, compactLibrary.height]).toEqual([40, 40]);
+  expect([compactLogo.width, compactLogo.height]).toEqual([28, 28]);
+  expect(compactLogo.x - compactLibrary.x).toBeCloseTo(
+    (compactLibrary.width - compactLogo.width) / 2,
+    1,
+  );
+  expect(compactLogo.y - compactLibrary.y).toBeCloseTo(
+    (compactLibrary.height - compactLogo.height) / 2,
+    1,
+  );
+  expect(compactLogo.x).toBeGreaterThanOrEqual(outer.x);
+  expect(compactLogo.x + compactLogo.width).toBeLessThanOrEqual(
+    outer.x + outer.width,
+  );
 });
 
 test("B40 follows the live system scheme and updates the catalog without a reload", async ({
@@ -272,40 +311,148 @@ test("B40 follows the live system scheme and updates the catalog without a reloa
   expect(await catalog.evaluate(() => window.sameDocument)).toBe(true);
 });
 
-test("B40 uses system surfaces, ink and selection in forced colors", async ({
+// Mọi biến CSS khai ở :root, cộng `color-scheme`, đọc giá trị đã tính. Bỏ biến riêng của thành phần:
+// bản dev nạp kiểu của thành phần dần dần, nên danh sách tên có thể dài thêm giữa hai lần đọc.
+async function themeValues(page) {
+  return page.evaluate(() => {
+    const names = new Set();
+    const collect = (rules) => {
+      for (const rule of rules) {
+        if (rule.selectorText?.startsWith(":root")) {
+          for (const name of rule.style) {
+            if (name.startsWith("--")) names.add(name);
+          }
+        }
+        if (rule.styleSheet) collect(rule.styleSheet.cssRules);
+        if (rule.cssRules) collect(rule.cssRules);
+      }
+    };
+    for (const sheet of document.styleSheets) collect(sheet.cssRules);
+    const style = getComputedStyle(document.documentElement);
+    return Object.fromEntries(
+      ["color-scheme", ...names]
+        .sort()
+        .map((name) => [name, style.getPropertyValue(name).trim()]),
+    );
+  });
+}
+
+// Mục tiêu P-B90: chọn Sáng khi Windows tối, đổi Windows lúc trang đang mở, rồi về Theo hệ thống.
+test("B90 keeps the light theme while the system scheme changes", async ({
   page,
-  context,
 }) => {
-  await page.emulateMedia({ forcedColors: "active", colorScheme: "light" });
-  await page.goto("/");
-  const nav = rail(page);
-  await expect(current(nav)).toHaveAttribute("aria-current", "page");
-  await setTheme(page, "giay_am");
-  const [canvas, ink] = await paint(page, "Canvas", "ButtonText");
-  const [highlight, onHighlight] = await paint(
-    page,
-    "Highlight",
-    "HighlightText",
-  );
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/#/catalog");
+  const samples = page
+    .locator('[data-catalog-entry="Navbar"]')
+    .getByRole("navigation");
+  const expectRail = (theme) =>
+    expect(samples.first()).toHaveCSS("background-color", PALETTE[theme].rail);
+  const choose = async (name) => {
+    await page.getByRole("combobox", { name: "Chủ đề" }).click();
+    await page.getByRole("option", { name, exact: true }).click();
+  };
+  const root = page.locator("html");
+  await expectRail("dark");
 
-  await expect.soft(nav).toHaveCSS("background-color", canvas);
-  await expect.soft(nav).toHaveCSS("color", ink);
-  await expect.soft(titleBar(page)).toHaveCSS("background-color", canvas);
-  await expect.soft(titleBar(page)).toHaveCSS("color", ink);
-  await expect.soft(current(nav)).toHaveCSS("background-color", highlight);
-  await expect(current(nav)).toHaveCSS("color", onHighlight);
+  await choose("Sáng");
+  await expect(root).toHaveAttribute("data-chu-de", "sang");
+  for (const colorScheme of ["dark", "light", "dark"]) {
+    await page.emulateMedia({ colorScheme });
+    await expectRail("sang");
+    await expect(root).toHaveCSS("color-scheme", "light");
+  }
 
-  const catalog = await context.newPage();
-  await catalog.emulateMedia({ forcedColors: "active", colorScheme: "light" });
-  await catalog.goto("/#/catalog");
-  const ordinary = current(
-    catalog.locator('[data-catalog-entry="Navbar"] nav[data-position="right"]'),
-  );
-  await expect(ordinary).toBeVisible();
-  await setTheme(catalog, "giay_am");
-  await ordinary.hover();
-  await expect(ordinary).toHaveCSS("color", ink);
+  await choose("Theo hệ thống");
+  await expectRail("dark");
+  await expect(root).toHaveCSS("color-scheme", "dark");
 });
+
+test("B90 gives the light theme every value of sys on a light system", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/#/catalog");
+  await expect(page.getByRole("combobox", { name: "Chủ đề" })).toBeVisible();
+  const light = await themeValues(page);
+  expect(light["color-scheme"]).toBe("light");
+  expect(light["--color-bg"]).toBe("#f3f5f2");
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  // `sys` vẫn theo Windows và trùng `dark`: khối sáng dùng chung không được thắng khối tối.
+  const systemDark = await themeValues(page);
+  expect(systemDark).not.toEqual(light);
+  await setTheme(page, "dark");
+  expect(await themeValues(page)).toEqual(systemDark);
+
+  await setTheme(page, "sang");
+  expect(await themeValues(page)).toEqual(light);
+});
+
+for (const theme of ["giay_am", "sang"]) {
+  test(`B40 uses system surfaces, ink and selection in forced colors (${theme})`, async ({
+    page,
+    context,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active", colorScheme: "light" });
+    await page.goto("/");
+    const nav = rail(page);
+    await expect(current(nav)).toHaveAttribute("aria-current", "page");
+    await setTheme(page, theme);
+    const [canvas, ink] = await paint(page, "Canvas", "ButtonText");
+    const [highlight, onHighlight] = await paint(
+      page,
+      "Highlight",
+      "HighlightText",
+    );
+
+    await expect.soft(nav).toHaveCSS("background-color", canvas);
+    await expect.soft(nav).toHaveCSS("color", ink);
+    await expect.soft(titleBar(page)).toHaveCSS("background-color", canvas);
+    await expect.soft(titleBar(page)).toHaveCSS("color", ink);
+    await expect.soft(current(nav)).toHaveCSS("background-color", highlight);
+    await expect(current(nav)).toHaveCSS("color", onHighlight);
+    await expect
+      .soft(current(nav).locator("svg path.spines"))
+      .toHaveCSS("fill", onHighlight);
+    await expect
+      .soft(current(nav).locator("svg path.dots"))
+      .toHaveCSS("fill", onHighlight);
+
+    const catalog = await context.newPage();
+    await catalog.emulateMedia({
+      forcedColors: "active",
+      colorScheme: "light",
+    });
+    await catalog.goto("/#/catalog");
+    const ordinary = current(
+      catalog.locator(
+        '[data-catalog-entry="Navbar"] nav[data-position="right"]',
+      ),
+    );
+    await expect(ordinary).toBeVisible();
+    await setTheme(catalog, theme);
+    await ordinary.hover();
+    await expect(ordinary).toHaveCSS("color", ink);
+    await expect
+      .soft(ordinary.locator("svg path.spines"))
+      .toHaveCSS("fill", ink);
+    await expect.soft(ordinary.locator("svg path.dots")).toHaveCSS("fill", ink);
+
+    const status = await context.newPage();
+    await status.emulateMedia({
+      forcedColors: "active",
+      colorScheme: "light",
+    });
+    await status.goto("/#/vault-status");
+    const mark = titleBar(status).locator(".mark");
+    await expect(mark).toBeVisible();
+    await setTheme(status, theme);
+    await expect.soft(mark).toHaveCSS("background-color", canvas);
+    await expect.soft(mark.locator("svg path.spines")).toHaveCSS("fill", ink);
+    await expect.soft(mark.locator("svg path.dots")).toHaveCSS("fill", ink);
+  });
+}
 
 const EDGES = {
   left: [-1, 0, "right", "x"],
@@ -319,6 +466,7 @@ const RAIL_LINE_COLORS = {
   nga: "rgba(50, 74, 57, 0.09)",
   dong_co: "rgba(36, 49, 43, 0.09)",
   sys: "rgba(0, 0, 0, 0)",
+  sang: "rgba(0, 0, 0, 0)",
   dark: "rgba(0, 0, 0, 0)",
 };
 
@@ -356,6 +504,7 @@ for (const [position, [x, y, edge, axis]] of Object.entries(EDGES)) {
     }
 
     for (const [theme, color] of Object.entries(RAIL_LINE_COLORS)) {
+      await page.emulateMedia({ colorScheme: systemScheme(theme) });
       await setTheme(page, theme);
       await expect(nav).toHaveCSS(
         "box-shadow",
@@ -373,9 +522,22 @@ test("B40 paints the title bar mark and uses tokens for the close button", async
   const frame = titleBar(page);
   await expect(frame).toBeVisible();
   await setTheme(page, "giay_am");
-  const mark = frame.getByText("L", { exact: true });
+  const mark = frame.locator(".mark");
+  const svg = mark.locator("svg");
   await expect(mark).toHaveCSS("background-color", PALETTE.giay_am.logo);
-  await expect(mark).toHaveCSS("color", PALETTE.giay_am.logoInk);
+  await expect(svg).toHaveAttribute("viewBox", "0 0 16 16");
+  const markBox = await mark.boundingBox();
+  const svgBox = await svg.boundingBox();
+  expect([markBox.width, markBox.height]).toEqual([22, 22]);
+  expect([svgBox.width, svgBox.height]).toEqual([16, 16]);
+  await expect(svg.locator("path.spines")).toHaveCSS(
+    "fill",
+    PALETTE.giay_am.logoInk,
+  );
+  await expect(svg.locator("path.dots")).toHaveCSS(
+    "fill",
+    "rgb(224, 174, 138)",
+  );
   await expect(frame).toHaveCSS(
     "box-shadow",
     "rgba(44, 51, 42, 0.09) 0px -1px 0px 0px inset",
@@ -401,4 +563,91 @@ test("B40 paints the title bar mark and uses tokens for the close button", async
     await page.mouse.move(0, 100);
     await page.mouse.up();
   }
+});
+
+// Nghiệm thu P-B92: logo là nút Thư viện, không còn ô Lilikan riêng; Tab từ đầu thanh vào thẳng Thư viện.
+test("B92 uses the logo as the single Library button and paints dots per theme", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const nav = rail(page);
+  await regular(nav).click();
+  await expect(regular(nav)).toHaveAttribute("aria-current", "page");
+  await expect(current(nav)).toHaveCount(1);
+  await expect(nav.getByLabel("Lilikan")).toHaveCount(0);
+  await expect(nav.getByRole("img")).toHaveCount(0);
+
+  // Sau khi bấm Tìm kiếm, blur() vẫn giữ điểm bắt đầu Tab tại đó; bấm vùng tiêu đề ngay trước thanh.
+  await titleBar(page).locator(".title").click();
+  await page.keyboard.press("Tab");
+  await expect(current(nav)).toBeFocused();
+
+  for (const [theme, palette] of Object.entries(PALETTE)) {
+    await page.emulateMedia({ colorScheme: systemScheme(theme) });
+    await setTheme(page, theme);
+    await expect(current(nav).locator("svg path.spines"), theme).toHaveCSS(
+      "fill",
+      palette.ink,
+    );
+    await expect(current(nav).locator("svg path.dots"), theme).toHaveCSS(
+      "fill",
+      "rgb(196, 118, 76)",
+    );
+  }
+
+  await current(nav).locator("svg").click();
+  await expect(
+    page.getByRole("heading", { name: "Thư viện", exact: true }),
+  ).toBeVisible();
+  await expect(current(nav)).toHaveAttribute("aria-current", "page");
+  for (const theme of Object.keys(PALETTE)) {
+    await page.emulateMedia({ colorScheme: systemScheme(theme) });
+    await setTheme(page, theme);
+    await expect(current(nav).locator("svg path.spines"), theme).toHaveCSS(
+      "fill",
+      "rgb(255, 255, 255)",
+    );
+    await expect(current(nav).locator("svg path.dots"), theme).toHaveCSS(
+      "fill",
+      "rgb(224, 174, 138)",
+    );
+  }
+});
+
+// Nghiệm thu P-B92: đo đủ bốn vị trí của thanh trong Catalog và logo dải tiêu đề trong/ngoài vỏ.
+test("B92 renders the logo in all four rail positions and only outside the shell in the title bar", async ({
+  page,
+}) => {
+  await page.goto("/#/catalog");
+  const sample = page.locator('[data-catalog-entry="Navbar"]');
+  for (const [position, active] of [
+    ["left", true],
+    ["right", false],
+    ["top", true],
+    ["bottom", false],
+  ]) {
+    const nav = sample.locator(`nav[data-position="${position}"]`);
+    const library = current(nav);
+    const svg = library.locator("svg");
+    await expect(nav.getByLabel("Lilikan")).toHaveCount(0);
+    await expect(svg).toHaveAttribute("viewBox", "0 0 64 64");
+    const box = await svg.boundingBox();
+    expect([box.width, box.height], position).toEqual([28, 28]);
+    await expect(svg.locator("path.dots"), position).toHaveCSS(
+      "fill",
+      active ? "rgb(224, 174, 138)" : "rgb(196, 118, 76)",
+    );
+  }
+
+  await page.goto("/");
+  await expect(titleBar(page).locator(".mark")).toHaveCount(0);
+  await expect(titleBar(page).locator("svg.logo-mark")).toHaveCount(0);
+
+  await page.goto("/#/vault-status");
+  const mark = titleBar(page).locator(".mark");
+  await expect(mark).toBeVisible();
+  const markBox = await mark.boundingBox();
+  const svgBox = await mark.locator("svg").boundingBox();
+  expect([markBox.width, markBox.height]).toEqual([22, 22]);
+  expect([svgBox.width, svgBox.height]).toEqual([16, 16]);
 });

@@ -1,7 +1,14 @@
 // Chọn chủ đề và kiểu trình bày bằng thuộc tính trên :root (phiếu P-B02).
 // Giá trị là mã của danh_muc_ma.toml (`ui.theme`, `ui.layout_style`, `ui.scrollbar`).
 
-export const THEMES = ["sys", "giay_am", "nga", "dong_co", "dark"] as const;
+export const THEMES = [
+  "sys",
+  "sang",
+  "nga",
+  "dong_co",
+  "giay_am",
+  "dark",
+] as const;
 export type Theme = (typeof THEMES)[number];
 
 export const LAYOUT_STYLES = ["paper", "floating", "flat"] as const;

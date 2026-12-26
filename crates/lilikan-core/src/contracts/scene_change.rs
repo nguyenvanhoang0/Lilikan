@@ -1,0 +1,64 @@
+//! Timeline báo mô-đun khác khi cảnh đổi chỗ trong mạch kể, trong cùng giao dịch ghi.
+use crate::{
+    common::{
+        UtcMs,
+        error::AppError,
+        id::{ChapterId, ContextId},
+    },
+    contracts::timeline::v1::NarrativeUnit,
+};
+use rusqlite::Transaction;
+use std::collections::{HashMap, HashSet};
+use uuid::Uuid;
+
+/// Một thao tác đã làm mạch kể của ngữ cảnh khác đi.
+pub struct SceneChange<'a> {
+    pub context_id: ContextId,
+    /// Cảnh thao tác trực tiếp đụng tới, không gồm cảnh bị đẩy chỗ theo.
+    pub scenes: &'a [Uuid],
+    /// Mạch kể đầy đủ ngay trước thao tác.
+    pub before: &'a [NarrativeUnit],
+    /// Mạch kể đầy đủ sau khi thao tác đã ghi.
+    pub after: &'a [NarrativeUnit],
+    pub now: UtcMs,
+}
+
+/// Cảnh đổi Chương. Trống là chưa có vị trí hoặc không có trong mạch kể.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RelocatedScene {
+    pub scene_id: Uuid,
+    pub from: Option<ChapterId>,
+    pub to: Option<ChapterId>,
+}
+
+/// Mô-đun nhận trạng thái sau ghi. Lỗi làm quay lui toàn bộ thao tác.
+/// Timeline không xét công tắc `tl.lin` trước khi báo, bên nhận tự quyết định bỏ qua.
+pub trait SceneChangeHook {
+    /// Ghi phần thuộc mô-đun trong giao dịch của Timeline. Lỗi trả nguyên cho bên gọi.
+    fn apply(&self, tx: &Transaction<'_>, change: &SceneChange<'_>) -> Result<(), AppError>;
+}
+
+impl SceneChange<'_> {
+    /// Các cảnh trong `scenes` đổi Chương, theo thứ tự `scenes`, bỏ ID lặp.
+    /// Cảnh trống ở cả hai phía không có trong danh sách. Lưu trữ và gỡ neo đều
+    /// cho `to` trống: cần phân biệt thì đọc `before`, `after`.
+    pub fn relocated(&self) -> Vec<RelocatedScene> {
+        let [before, after] = [self.before, self.after].map(|units| {
+            units
+                .iter()
+                .filter_map(|unit| Some((unit.scene_id?, unit.chapter_id?)))
+                .collect::<HashMap<_, _>>()
+        });
+        let mut seen = HashSet::new();
+        self.scenes
+            .iter()
+            .filter(|&&scene_id| seen.insert(scene_id))
+            .map(|&scene_id| RelocatedScene {
+                scene_id,
+                from: before.get(&scene_id).copied(),
+                to: after.get(&scene_id).copied(),
+            })
+            .filter(|scene| scene.from != scene.to)
+            .collect()
+    }
+}

@@ -8,12 +8,16 @@ use crate::contracts::wiki::v1::{Lifecycle, ProfileGetRequest, ResolveRequest};
 use rusqlite::OptionalExtension;
 mod data;
 mod graph;
+mod merge;
+mod reader;
 pub use data::{get_relation, list_relations};
 use data::{load, read_span, store, uuid};
 use graph::SpanSource;
+pub use merge::RelationMerge;
+pub use reader::RelationReader;
 
 /// Biên tồn tại. Chương và cảnh cuối được tính trọn.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum Bound {
     Chapter(Uuid),
     Scene(Uuid),
@@ -23,7 +27,7 @@ pub enum Bound {
 }
 
 /// Một khoảng tồn tại của quan hệ.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Span {
     pub id: Uuid,
     pub start: Bound,
@@ -32,7 +36,7 @@ pub struct Span {
 }
 
 /// Dữ liệu nền. Khi tạo, id là op_id của lượt ghi.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Relation {
     pub id: Uuid,
     pub context: Uuid,
@@ -49,15 +53,17 @@ fn invalid(field: &str) -> AppError {
     invalid_fields([(field, "invalid")])
 }
 
-fn scope_for(tx: &Transaction, context: Uuid) -> Result<(Uuid, bool), AppError> {
-    let scope = tx
+fn story_scope(tx: &Transaction, context: Uuid) -> Result<Option<Uuid>, AppError> {
+    Ok(tx
         .query_row(
             "SELECT scope_id FROM contexts JOIN stories ON story_id=scope_id WHERE context_id=?1",
             [context.as_bytes()],
             |row| uuid(row, 0),
         )
-        .optional()?
-        .ok_or_else(|| invalid("context_id"))?;
+        .optional()?)
+}
+fn scope_for(tx: &Transaction, context: Uuid) -> Result<(Uuid, bool), AppError> {
+    let scope = story_scope(tx, context)?.ok_or_else(|| invalid("context_id"))?;
     Ok((scope, require_features(tx, scope)?))
 }
 
@@ -258,22 +264,54 @@ pub fn set_archived(
     archived: bool,
     now: UtcMs,
 ) -> Result<(), AppError> {
-    let req = archive::ArchiveOperation {
-        op_id,
-        root_object_id: id,
-        reason: None,
-        now,
-    };
+    if archived {
+        remove_relation(v, context, op_id, id, &[], now)
+    } else {
+        restore_removed(v, context, op_id, id, now)
+    }
+}
+
+/// Khôi phục cả lượt. Vi phạm trả input.invalid và quay lui cả sự kiện N1.
+pub fn restore_removed(
+    v: &Vault,
+    context: Uuid,
+    op_id: OpId,
+    id: Uuid,
+    now: UtcMs,
+) -> Result<(), AppError> {
     v.write(DbFile::Workspace, |tx| {
         let (scope, world) = scope_for(tx, context)?;
-        let r = load(tx, context, id)?;
-        if archived {
-            return archive::archive(tx, &req, &[]);
-        }
-        archive::restore(tx, &req, |tx, _| {
+        load(tx, context, id)?;
+        let mut members = Vec::new();
+        archive::restore(tx, &operation(op_id, id, now), |_, items| {
+            members.extend(items.iter().map(|o| o.object_id));
+            Ok(())
+        })?;
+        // Trước khi N1 đổi trạng thái, đồ thị chưa thấy các cạnh khác trong lượt.
+        let restored = members
+            .into_iter()
+            .map(|item| load(tx, context, item))
+            .collect::<Result<Vec<_>, _>>()?;
+        removal::check_restored(tx, scope, &restored)?;
+        for r in restored {
             check_object(tx, scope, r.source, "wiki_profile", "source_id")?;
             check_object(tx, scope, r.target, "wiki_profile", "target_id")?;
-            validate_change(tx, &r, scope, world, SpanSource::Stored)
-        })
+            validate_change(tx, &r, scope, world, SpanSource::Stored)?;
+        }
+        Ok(())
     })
 }
+
+fn operation(op_id: OpId, root_object_id: Uuid, now: UtcMs) -> archive::ArchiveOperation<'static> {
+    archive::ArchiveOperation {
+        op_id,
+        root_object_id,
+        now,
+        reason: None,
+    }
+}
+
+mod places;
+pub use places::*;
+mod removal;
+pub use removal::*;

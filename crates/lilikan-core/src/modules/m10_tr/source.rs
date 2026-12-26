@@ -159,7 +159,7 @@ fn validate_revision(
     Ok(())
 }
 
-fn invalid(field: &str) -> AppError {
+pub(super) fn invalid(field: &str) -> AppError {
     let mut error = AppError::new("input.invalid");
     error.fields = Some(vec![FieldError {
         field: field.into(),

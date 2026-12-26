@@ -76,6 +76,9 @@ jobs:
     needs: pham-vi
     # Xếp loại lỗi thì vẫn chạy.
     if: ${{ !cancelled() && needs.pham-vi.outputs.rust != 'false' }}
+    env:
+      # Cố định để bản Rust mới không làm main đỏ; đổi số ở cả hai job bằng PR riêng.
+      RUSTUP_TOOLCHAIN: "1.101.0"
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -83,8 +86,9 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: "1.101.0"
           components: rustfmt, clippy
       - uses: actions/setup-python@v5
         with:
@@ -148,10 +152,15 @@ jobs:
     needs: pham-vi
     # Xếp loại lỗi thì vẫn chạy.
     if: ${{ !cancelled() && needs.pham-vi.outputs.rust != 'false' }}
+    env:
+      # Cố định để bản Rust mới không làm main đỏ; đổi số ở cả hai job bằng PR riêng.
+      RUSTUP_TOOLCHAIN: "1.101.0"
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.101.0"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -176,14 +185,20 @@ jobs:
 
   # Soạn sẵn cho P-B01: tự chạy khi app/package.json đã có. app/package.json phải có script `check` (svelte-check), `lint` (ESLint), `format:check` (Prettier) và `build`.
   giao-dien:
-    name: Giao diện (${{ matrix.os }})
+    # Windows chia Playwright thành hai phần chạy song song. Các bước kiểm khác chỉ chạy ở phần 1.
+    name: Giao diện (${{ matrix.os }}${{ matrix.shard && format(', {0}', matrix.shard) }})
     needs: pham-vi
     if: ${{ !cancelled() && needs.pham-vi.outputs.giao_dien != 'false' }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        include:
+          - os: ubuntu-latest
+          - os: windows-latest
+            shard: 1/2
+          - os: windows-latest
+            shard: 2/2
     steps:
       - uses: actions/checkout@v4
       - name: Có app/package.json chưa
@@ -204,30 +219,30 @@ jobs:
       - if: steps.co.outputs.co == 'true'
         working-directory: app
         run: pnpm install --frozen-lockfile
-      - if: steps.co.outputs.co == 'true'
+      - if: steps.co.outputs.co == 'true' && matrix.shard != '2/2'
         working-directory: app
         run: pnpm run check
-      - if: steps.co.outputs.co == 'true'
+      - if: steps.co.outputs.co == 'true' && matrix.shard != '2/2'
         working-directory: app
         run: pnpm run lint
-      - if: steps.co.outputs.co == 'true'
+      - if: steps.co.outputs.co == 'true' && matrix.shard != '2/2'
         working-directory: app
         run: pnpm run format:check
-      - if: steps.co.outputs.co == 'true'
+      - if: steps.co.outputs.co == 'true' && matrix.shard != '2/2'
         working-directory: app
         run: pnpm run build
       - name: Bộ thử lệnh TypeScript sinh tự động
-        if: steps.co.outputs.co == 'true'
+        if: steps.co.outputs.co == 'true' && matrix.shard != '2/2'
         run: node --experimental-vm-modules --test tools/test_generated_commands.mjs
       - uses: actions/setup-python@v5
-        if: steps.co.outputs.co == 'true'
+        if: steps.co.outputs.co == 'true' && matrix.shard != '2/2'
         with:
           python-version: "3.13"
       - name: Cài thư viện kiểm schema cho bộ thử Node
-        if: steps.co.outputs.co == 'true'
+        if: steps.co.outputs.co == 'true' && matrix.shard != '2/2'
         run: python -m pip install jsonschema referencing
       - name: Bộ thử Node trong app
-        if: steps.co.outputs.co == 'true'
+        if: steps.co.outputs.co == 'true' && matrix.shard != '2/2'
         working-directory: app
         run: node --test
       - name: Cài Chromium cho Playwright (Linux)
@@ -241,4 +256,4 @@ jobs:
       - name: Bộ thử Playwright
         if: steps.co.outputs.co == 'true'
         working-directory: app
-        run: pnpm test --browser=chromium
+        run: pnpm test --browser=chromium ${{ matrix.shard && format('--shard={0}', matrix.shard) }}

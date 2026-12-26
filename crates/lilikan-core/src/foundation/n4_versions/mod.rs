@@ -4,6 +4,7 @@ mod compare;
 mod content;
 mod create;
 mod empty_history;
+mod latest;
 mod list;
 mod main_version;
 pub(super) mod rebuild_rows;
@@ -16,6 +17,7 @@ mod write_order;
 pub use compare::*;
 pub use create::*;
 pub(super) use empty_history::has_empty_history;
+pub(crate) use latest::latest_main_writes;
 pub use list::*;
 pub use main_version::*;
 pub use restore::*;
@@ -42,7 +44,9 @@ use crate::common::{
 };
 
 pub(super) use content::{ContentBlob, read_content};
-pub(super) use main_version::read_main_tip;
+pub(super) use main_version::{
+    inherited_resume_key, read_expected_tip, read_main_tip, read_version_tip,
+};
 pub(super) use relocation::move_head;
 pub(crate) use relocation::{find_visible_revision, history_contexts};
 pub(super) use storage::has_doc_head;

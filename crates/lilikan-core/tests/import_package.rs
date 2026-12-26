@@ -42,6 +42,9 @@ mod reconciliation;
 #[path = "import_package/wiki.rs"]
 mod wiki;
 
+#[path = "import_package/config.rs"]
+mod config;
+
 struct TestDirectory(PathBuf);
 
 impl Drop for TestDirectory {
@@ -255,6 +258,7 @@ impl ChapterPackage {
         let pane = "import-test";
         let head = editor
             .ed_doc_open(EdDocOpenReq {
+                continue_writing: false,
                 target: self.doc,
                 pane_id: pane.into(),
                 is_main_pane: false,

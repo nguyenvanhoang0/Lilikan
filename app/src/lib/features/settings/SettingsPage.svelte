@@ -40,6 +40,10 @@
     returnLabel: string;
     onreturn: () => void;
     onopen: (folder: string) => void;
+    // Mở màn xuất Markdown (phiếu P-B97); không có thì ẩn khối «Nhập và xuất».
+    onexport?: () => void;
+    // Nằm trong tab của Soạn thảo: tên ở thanh tab, không có lối rời trang (A1.2 #99, phiếu P-B77).
+    embedded?: boolean;
   }
 
   interface ScopeRow {
@@ -58,8 +62,16 @@
     status: BackupJobStatus;
   };
 
-  let { active, sample, vaultFolder, returnLabel, onreturn, onopen }: Props =
-    $props();
+  let {
+    active,
+    sample,
+    vaultFolder,
+    returnLabel,
+    onreturn,
+    onopen,
+    onexport,
+    embedded = false,
+  }: Props = $props();
   const backup = $derived(sample?.commands);
   const fullScope: BackupScope = { kind: "library" };
   const emptyListing: BackupListing = {
@@ -461,11 +473,24 @@
 
 {#if active}
   <div class="settings-body">
-    <div class="settings-page">
+    <div
+      class="settings-page"
+      role={embedded ? "region" : undefined}
+      aria-label={embedded ? t("shell.nav.settings") : undefined}
+    >
       <aside data-settings-sidebar aria-label={t("settings.page.groups")}>
-        <h1>{t("shell.nav.settings")}</h1>
+        {#if !embedded}
+          <h1>{t("shell.nav.settings")}</h1>
+        {/if}
         <nav aria-label={t("settings.page.groups")}>
-          <a class="group" href="#/settings/data" aria-current="page">
+          <a
+            class="group"
+            href="#/settings/data"
+            aria-current="page"
+            onclick={(event) => {
+              if (embedded) event.preventDefault();
+            }}
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 7h18v14H3zM3 3h18v4H3zM9 12h6" />
             </svg>
@@ -476,9 +501,11 @@
             </span>
           </a>
         </nav>
-        <div class="return">
-          <Button label={returnLabel} onclick={onreturn} />
-        </div>
+        {#if !embedded}
+          <div class="return">
+            <Button label={returnLabel} onclick={onreturn} />
+          </div>
+        {/if}
       </aside>
       <section class="settings-content" aria-labelledby="settings-data-title">
         <h2 id="settings-data-title" bind:this={heading} tabindex="-1">
@@ -679,6 +706,22 @@
                   t("settings.restore.confirm"),
                   t("settings.restore.description"),
                   recover,
+                )}
+              </section>
+            {/if}
+            {#if onexport}
+              <section class="block" aria-label={t("settings.transfer.title")}>
+                <h3>{t("settings.transfer.title")}</h3>
+                {#snippet exportEntry()}
+                  <Button
+                    label={t("settings.transfer.export_entry")}
+                    onclick={onexport}
+                  />
+                {/snippet}
+                {@render settingRow(
+                  t("settings.transfer.export"),
+                  t("settings.transfer.export_description"),
+                  exportEntry,
                 )}
               </section>
             {/if}

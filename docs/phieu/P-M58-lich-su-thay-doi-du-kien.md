@@ -4,23 +4,23 @@
 - **Ảnh hưởng đến** `moc.v1` ([P-M59](P-M59-hop-dong-doc-moc-v1.md)), mục Tình trạng của hồ sơ, màn Wiki × Timeline.
 - **Bản sửa của** Không có. Phần lịch sử của hàng 9-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. Phần báo khi dời mốc chờ [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md). Sửa 23/12 (TL) theo báo cáo định kì 10:30, chủ dự án đồng ý 14:01: `conflicting` theo đúng `state_at`. Sửa 23/12 (TL) theo mô phỏng #696, chủ dự án đồng ý 22:07: khoảng bị đảo khi dời Chương, đầu và cuối `unknown`, hồ sơ đã gộp, kiểu trả về, cỡ đo.
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #696 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #696 đã duyệt 23/12 · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M47](P-M47-trang-thai-theo-moc.md) đã gộp); **Mở khóa** P-M59
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M58`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M58`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 80–141 | 80–141 | 210 |
-| 2 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 142–216 | 142–216 | 193 |
-| 3 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 218–258 | 218–258 | 152 |
-| 4 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 1–43 | 1–43 | 143 |
+| 1 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 82–154 | 82–154 | 244 |
+| 2 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 155–243 | 155–243 | 230 |
+| 3 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 245–286 | 245–286 | 156 |
+| 4 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 1–55 | 1–55 | 175 |
 | 5 | `docs/phieu/P-M47-trang-thai-theo-moc.md` | Bất biến | 28–43 | 864 |
-| 6 | `docs/phat-trien/hop-dong/doc/moc.v1.toml` | dòng 19–38 | 19–38 | 312 |
-| 7 | `docs/phat-trien/hop-dong/kiem_hop_dong.py` | dòng 337–362 | 337–362 | 193 |
-| 8 | `crates/lilikan-core/src/modules/m07_facts/tests/states.rs` | dòng 112–269 | 112–269 | 417 |
+| 6 | `docs/phat-trien/hop-dong/doc/moc.v1.toml` | dòng 19–38 | 19–38 | 350 |
+| 7 | `docs/phat-trien/hop-dong/kiem_hop_dong.py` | dòng 349–374 | 349–374 | 193 |
+| 8 | `crates/lilikan-core/src/modules/m07_facts/tests/states.rs` | dòng 129–286 | 129–286 | 419 |
 
 ## Mục tiêu
 
@@ -64,16 +64,23 @@ MHT-01, MHT-02, MHT-05. Hồ sơ tới 500 bản ghi, Truyện 3.000 đơn vị 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Hàm đọc, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Hàm đọc, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười hai ca của Bảng ca đạt.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Mười hai ca của Bảng ca đạt.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #729, duyệt vòng 1 Đạt, CI xanh, gộp `fde64ee` 24/12)
 
 ## Không làm
 
 Việc `moc_shift_impact` khi dời hoặc Lưu trữ mốc (phiếu sau P-A60); biên theo neo, thế giới, sự kiện; căn cứ trong bản văn; giao diện.
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 8/8 mục phiếu**, Rust 1/1. Ngoài mục lục đã đối chiếu làn trong SO_HUU, mã và lỗi trong danh mục, kiểu M7 và bộ thử states.rs, cases.rs để dùng lại kho, dời Chương và tắt tính năng. Tra ràng buộc archive_op_id của N1 và mẫu shared_stamp/tests.rs của Wiki để dựng hồ sơ Lưu trữ. Xem cách tính cột Dòng, Chữ trong check_phieu_doc.py để cập nhật riêng mục lục này. Đã kiểm quyết định #696, #729 và mẫu PR.
+- **Đã xong** — history đọc một hoặc mọi thuộc tính, xếp lại theo thứ tự kể và giữ biên mất hoặc đảo. Dùng chung View::read, Fact::load và coverage_at với tra tại mốc. Hai khoảng chắc chắn giao nhau thì cả hai phủ đầu muộn hơn. Chỉ so các cặp cùng thuộc tính, khác giá trị và không null ở đầu đó.
+- **Kiểm** — 12/12 ca đạt. Đối chứng bằng view và load cũ qua hàm thử tạm vì chưa có history. Ca 1–5, 11 đỏ, ca 6–10, 12 hồi quy xanh. Đo debug Linux 80,218 ms cho 500 bản ghi cùng đầu, 3.000 đơn vị kể, gồm đọc SQLite và Timeline giả. fmt, Clippy, cargo test (2.107 đạt, 4 bỏ qua), SQLite, hợp đồng, mọi tools/check_*.py và ba lệnh pnpm đạt. quick_check hết 900 giây ở cargo test, lệnh riêng đã hoàn tất. Dùng môi trường có sẵn vì setup_env thiếu sudo.
+- **Còn mở** — P-M57 chuyển dữ kiện gắn ID cũ. P-M63 xử lý bản ghi đã gỡ theo TL trên #729.
+- **Tiêu hao** — 1 phiên thực hiện sau lần dừng ở cổng. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo.
+- **Câu hỏi cho chủ dự án** — Không có.

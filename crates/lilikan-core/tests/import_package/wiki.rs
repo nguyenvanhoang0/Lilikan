@@ -105,11 +105,12 @@ fn c06_imports_supported_subset_and_keeps_source() {
     assert_eq!(version, 1);
 }
 
+// Ghim như lệnh tắt của tác giả: Truyện mới bật sẵn Wiki (P-C24).
 fn disable_wiki(fixture: &Fixture, story: StoryId) {
     fixture.vault.write(DbFile::Workspace, |tx| {
         tx.execute(
-            "INSERT INTO module_preferences (target_id, target_kind, module_code, level, updated_utc_ms)
-             VALUES (?1, 'story', 'm02_wiki', 'off', 1)", [story.to_bytes()],
+            "INSERT INTO module_preferences (target_id, target_kind, module_code, level, pinned, updated_utc_ms)
+             VALUES (?1, 'story', 'm02_wiki', 'off', 1, 1)", [story.to_bytes()],
         )?;
         Ok(())
     }).unwrap();

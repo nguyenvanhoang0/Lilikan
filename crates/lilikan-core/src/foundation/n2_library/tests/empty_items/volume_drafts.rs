@@ -147,6 +147,7 @@ fn write(vault: &Vault, context_id: ContextId, doc_id: DocId) {
     let edit_token = editor.acquire_edit_rights(target, &pane_id).unwrap();
     let opened = editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target,
             pane_id: pane_id.clone(),
             is_main_pane: true,
@@ -518,14 +519,13 @@ fn does_not_reopen_a_volume_containing_a_draft() {
     );
 }
 
-// Nghiệm thu P-A30: ca 11 xóa Quyển có vị trí trực tiếp là hồi quy, xanh trên mã cũ.
+// Nghiệm thu P-A30 (cập nhật theo P-A66): xóa Quyển có bản thảo đưa bản thảo về cấp Truyện, giữ sort_key.
 #[test]
 fn preserves_existing_delete_protection_for_a_volume_with_drafts() {
     let (test, story_id, context_id, volume) = fixture();
     let vault = test.vault();
     let doc = legacy_draft(vault, context_id, volume, "a", 10);
-    let before = counts(vault);
-    let error = lib_volume_delete(
+    let result = lib_volume_delete(
         vault,
         LibVolumeDeleteReq {
             op_id: OpId::new(),
@@ -536,10 +536,29 @@ fn preserves_existing_delete_protection_for_a_volume_with_drafts() {
         },
         20,
     )
-    .unwrap_err();
-    assert_eq!(error.code, "conflict.state");
-    assert_eq!(placement(vault, context_id, doc).map(|p| p.1), Some(volume));
-    assert_eq!(counts(vault), before);
+    .unwrap();
+    assert!(!result.archived);
+    assert_eq!(
+        vault.read_object(volume.0).unwrap().unwrap().lifecycle,
+        "purged_stub"
+    );
+    let moved: (StoryId, Option<VolumeId>, String) = vault
+        .read(DbFile::Workspace, move |db| {
+            Ok(db.query_row(
+                "SELECT scope_id, volume_id, sort_key FROM doc_placements
+                 WHERE context_id = ?1 AND doc_id = ?2",
+                params![context_id.to_bytes(), doc.to_bytes()],
+                |row| {
+                    Ok((
+                        StoryId::from_bytes(row.get(0)?),
+                        row.get::<_, Option<[u8; 16]>>(1)?.map(VolumeId::from_bytes),
+                        row.get(2)?,
+                    ))
+                },
+            )?)
+        })
+        .unwrap();
+    assert_eq!(moved, (story_id, None, "a".into()));
 }
 
 // Nghiệm thu P-A30: ca 12, hai cửa sổ cùng được xếp vào hàng trước khi nhả lượt ghi giữ.

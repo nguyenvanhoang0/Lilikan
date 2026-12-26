@@ -201,6 +201,217 @@ test("dialog traps focus, closes on Escape and returns focus", async ({
   );
 });
 
+// Sự kiện `close` gốc đến sau khi hộp đã đóng: mở lại trước lúc đó thì hộp mới vẫn mở (TL 24/12).
+test("a late close event keeps a dialog that was reopened", async ({
+  page,
+}) => {
+  await page.goto("/#/catalog");
+  const opener = page.getByRole("button", { name: "Xóa 3 cảnh…" });
+  await opener.click();
+  const dialog = page.getByRole("dialog", { name: "Xóa 3 cảnh?" });
+  await expect(dialog).toBeVisible();
+
+  const closedTwice = await opener.evaluate(async (button) => {
+    const node = button.ownerDocument.querySelector("dialog[open]");
+    const late = new Promise((done) =>
+      node.addEventListener("close", () => setTimeout(done), { once: true }),
+    );
+    node.querySelector("button.close").click();
+    // Chỉ nhường microtask, nên `close` chưa kịp chạy khi hộp mở lại.
+    while (node.open) await Promise.resolve();
+    button.click();
+    await late;
+    return !node.open;
+  });
+  expect(closedTwice).toBe(false);
+  await expect(dialog).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
+// Helper dựng thành phần lớp phủ thật bằng đúng runtime Svelte của Vite để thử các tổ hợp không có sẵn ở catalog.
+async function loadOverlayRuntime(page) {
+  return page.evaluate(async () => {
+    const source = await (
+      await fetch("/src/lib/ui/overlay/MenuList.svelte")
+    ).text();
+    const runtime = (name) =>
+      source.match(
+        new RegExp(`from "(/node_modules/[^"]*/${name}\\.js[^"]*)"`),
+      )[1];
+    window.__overlayRuntime = {
+      svelte: await import(runtime("svelte")),
+      client: await import(runtime("svelte_internal_client")),
+    };
+  });
+}
+
+// Nghiệm thu P-B94: focus đã sang nút khác trước khi sự kiện `close` trễ tới thì ở lại nút đó.
+test("a late close event leaves focus where it moved after closing", async ({
+  page,
+}) => {
+  await page.goto("/#/catalog");
+  const opener = page.getByRole("button", { name: "Xóa 3 cảnh…" });
+  const other = page.getByRole("button", { name: "Đổi tên Chương…" });
+  await opener.click();
+  const dialog = page.getByRole("dialog", { name: "Xóa 3 cảnh?" });
+  await expect(dialog).toBeVisible();
+
+  const stayedOnOther = await page.evaluate(async () => {
+    const node = document.querySelector("dialog[open]");
+    const otherButton = [...document.querySelectorAll("button")].find(
+      (button) => button.textContent.trim() === "Đổi tên Chương…",
+    );
+    const late = new Promise((done) =>
+      node.addEventListener("close", () => setTimeout(done), { once: true }),
+    );
+    node.querySelector("button.close").click();
+    while (node.open) await Promise.resolve();
+    otherButton.focus();
+    await late;
+    return document.activeElement === otherButton;
+  });
+  expect(stayedOnOther).toBe(true);
+  await expect(other).toBeFocused();
+});
+
+// Nghiệm thu P-B94: nếu focus rơi về `body` trước khi `close` tới thì vẫn trả về nơi mở.
+test("a late close event restores focus when focus fell back to body", async ({
+  page,
+}) => {
+  await page.goto("/#/catalog");
+  const opener = page.getByRole("button", { name: "Xóa 3 cảnh…" });
+  await opener.click();
+  const dialog = page.getByRole("dialog", { name: "Xóa 3 cảnh?" });
+  await expect(dialog).toBeVisible();
+
+  const returnedToOpener = await opener.evaluate(async (button) => {
+    const node = document.querySelector("dialog[open]");
+    const late = new Promise((done) =>
+      node.addEventListener("close", () => setTimeout(done), { once: true }),
+    );
+    node.querySelector("button.close").click();
+    while (node.open) await Promise.resolve();
+    document.activeElement?.blur?.();
+    await late;
+    return document.activeElement === button;
+  });
+  expect(returnedToOpener).toBe(true);
+  await expect(opener).toBeFocused();
+});
+
+// Nghiệm thu P-B94: hộp thoại mở từ một hộp khác thì đóng (Esc, ×, chân hộp) trả focus về đúng nút ở hộp ngoài.
+test("a dialog opened from another dialog returns focus to the outer button", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await loadOverlayRuntime(page);
+  await page.evaluate(async () => {
+    const { mount, flushSync, createRawSnippet } =
+      window.__overlayRuntime.svelte;
+    const { proxy } = window.__overlayRuntime.client;
+    const { default: Dialog } =
+      await import("/src/lib/ui/overlay/Dialog.svelte");
+    const host = document.createElement("div");
+    document.body.append(host);
+
+    const outerProps = proxy({
+      open: false,
+      title: "Hộp ngoài",
+      children: createRawSnippet(() => ({
+        render: () =>
+          '<div><button type="button" id="inner-opener">Mở hộp trong</button><button type="button" id="outer-other">Nút khác</button></div>',
+        setup: (node) => {
+          const innerOpener = node.querySelector("#inner-opener");
+          innerOpener.addEventListener("click", () => {
+            innerProps.open = true;
+            flushSync();
+          });
+        },
+      })),
+    });
+    const innerProps = proxy({
+      open: false,
+      title: "Hộp trong",
+      children: createRawSnippet(() => ({
+        render: () => "<p>Nội dung hộp trong</p>",
+      })),
+      footer: createRawSnippet(() => ({
+        render: () => '<button type="button" id="inner-done">Xong</button>',
+        setup: (node) => {
+          node.addEventListener("click", () => {
+            innerProps.open = false;
+            flushSync();
+          });
+        },
+      })),
+    });
+
+    const opener = document.createElement("button");
+    opener.id = "outer-opener";
+    opener.type = "button";
+    opener.textContent = "Mở hộp ngoài";
+    opener.addEventListener("click", () => {
+      outerProps.open = true;
+      flushSync();
+    });
+    host.append(opener);
+    mount(Dialog, { target: host, props: outerProps });
+    mount(Dialog, { target: host, props: innerProps });
+  });
+
+  const outerOpener = page.locator("#outer-opener");
+  const outer = page.getByRole("dialog", { name: "Hộp ngoài" });
+  const innerOpener = page.locator("#inner-opener");
+  const outerOther = page.locator("#outer-other");
+  const inner = page.getByRole("dialog", { name: "Hộp trong" });
+
+  await outerOpener.click();
+  await expect(outer).toBeVisible();
+
+  // Esc
+  await innerOpener.click();
+  await expect(inner).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(inner).toBeHidden();
+  await expect(outer).toBeVisible();
+  await expect(innerOpener).toBeFocused();
+
+  // Nút ×
+  await innerOpener.click();
+  await inner.locator("button.close").click();
+  await expect(inner).toBeHidden();
+  await expect(outer).toBeVisible();
+  await expect(innerOpener).toBeFocused();
+
+  // Nút trong chân hộp
+  await innerOpener.click();
+  await page.locator("#inner-done").click();
+  await expect(inner).toBeHidden();
+  await expect(outer).toBeVisible();
+  await expect(innerOpener).toBeFocused();
+
+  // Đóng rồi chuyển ngay sang nút khác ở hộp ngoài trước khi `close` trễ tới
+  await innerOpener.click();
+  const stayedOnOther = await page.evaluate(async () => {
+    const dialogs = [...document.querySelectorAll("dialog[open]")];
+    const top = dialogs[dialogs.length - 1];
+    const other = document.querySelector("#outer-other");
+    const late = new Promise((done) =>
+      top.addEventListener("close", () => setTimeout(done), { once: true }),
+    );
+    top.querySelector("button.close").click();
+    while (top.open) await Promise.resolve();
+    other.focus();
+    await late;
+    return document.activeElement === other;
+  });
+  expect(stayedOnOther).toBe(true);
+  await expect(outerOther).toBeFocused();
+});
+
 // Dropdown trong dialog: Esc đầu đóng dropdown, Esc sau mới đóng dialog.
 test("Escape inside a dropdown in a dialog closes only the dropdown", async ({
   page,
@@ -370,6 +581,109 @@ for (const key of ["Enter", " "]) {
     await expect(menu).toBeVisible();
   });
 }
+
+// Nghiệm thu P-B94: menu nút mọi mục đều mờ vẫn focus được để đi bằng phím, không kích hoạt, và đóng bằng Esc/Tab.
+test("all-disabled menu button navigates, ignores activation and closes on Escape and Tab", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await loadOverlayRuntime(page);
+  await page.evaluate(async () => {
+    const { mount } = window.__overlayRuntime.svelte;
+    const { default: MenuButton } =
+      await import("/src/lib/ui/overlay/MenuButton.svelte");
+    const host = document.createElement("div");
+    document.body.append(host);
+    window.__selectedMenuItems = [];
+    mount(MenuButton, {
+      target: host,
+      props: {
+        label: "Lệnh chương mờ",
+        items: [
+          { id: "rename", label: "Đổi tên", disabled: true },
+          { id: "duplicate", label: "Nhân bản", disabled: true },
+          { id: "delete", label: "Xóa", disabled: true },
+        ],
+        onselect: (id) => window.__selectedMenuItems.push(id),
+      },
+    });
+  });
+
+  const button = page.getByRole("button", { name: "Lệnh chương mờ" });
+  const menu = page.getByRole("menu", { name: "Lệnh chương mờ" });
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole("menuitem", { name: "Đổi tên" })).toBeFocused();
+
+  await page.keyboard.press("ArrowDown");
+  await expect(menu.getByRole("menuitem", { name: "Nhân bản" })).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(menu.getByRole("menuitem", { name: "Xóa" })).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect(menu.getByRole("menuitem", { name: "Đổi tên" })).toBeFocused();
+  await page.keyboard.press("n");
+  await expect(menu.getByRole("menuitem", { name: "Nhân bản" })).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await page.keyboard.press(" ");
+  const box = await menu
+    .getByRole("menuitem", { name: "Nhân bản" })
+    .boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  expect(await page.evaluate(() => window.__selectedMenuItems)).toEqual([]);
+  await expect(menu).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(button).toBeFocused();
+
+  await page.keyboard.press("ArrowUp");
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole("menuitem", { name: "Xóa" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(menu).toBeHidden();
+});
+
+// Nghiệm thu P-B94: menu ngữ cảnh mọi mục đều mờ đóng được bằng Esc và trả focus về hàng.
+test("all-disabled context menu closes on Escape", async ({ page }) => {
+  await page.goto("/");
+  await loadOverlayRuntime(page);
+  await page.evaluate(async () => {
+    const { mount, flushSync } = window.__overlayRuntime.svelte;
+    const { proxy } = window.__overlayRuntime.client;
+    const { default: ContextMenu } =
+      await import("/src/lib/ui/overlay/ContextMenu.svelte");
+    const host = document.createElement("div");
+    const row = document.createElement("button");
+    row.id = "disabled-menu-row";
+    row.type = "button";
+    row.textContent = "Chương chỉ đọc";
+    host.append(row);
+    document.body.append(host);
+    const props = proxy({
+      target: host,
+      label: "Lệnh ngữ cảnh mờ",
+      items: [
+        { id: "confirm", label: "Xác nhận", disabled: true },
+        { id: "revoke", label: "Thu hồi", disabled: true },
+      ],
+      onselect: () => {},
+    });
+    mount(ContextMenu, { target: host, props });
+    flushSync();
+  });
+
+  const row = page.locator("#disabled-menu-row");
+  const menu = page.getByRole("menu", { name: "Lệnh ngữ cảnh mờ" });
+  await row.focus();
+  await page.keyboard.press("Shift+F10");
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole("menuitem", { name: "Xác nhận" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(row).toBeFocused();
+});
 
 // Hồi quy B07-2: bất biến "phím đang được bộ gõ xử lý (isComposing) không được lớp phủ xử lý".
 test("Enter that commits an IME composition does not choose an option", async ({

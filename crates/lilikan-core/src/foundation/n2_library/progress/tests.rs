@@ -69,6 +69,7 @@ impl Fixture {
         let opened = self
             .editor
             .ed_doc_open(EdDocOpenReq {
+                continue_writing: false,
                 target,
                 pane_id: pane_id.clone(),
                 is_main_pane: true,
@@ -499,4 +500,90 @@ fn failed_insert_after_revocation_keeps_the_previous_progress() {
         .unwrap();
     assert_eq!(f.history(), vec![(old, r2, None)]);
     assert_eq!(f.current("vi")[0].progress_id, old);
+}
+
+impl Fixture {
+    fn undo(&self, progress_id: Uuid, now: UtcMs) -> Result<(), AppError> {
+        self.vault
+            .write(DbFile::Workspace, |tx| undo_progress(tx, progress_id, now))
+    }
+
+    fn draft_done(&self, revision_id: Uuid, now: UtcMs) -> ConfirmProgress<'static> {
+        ConfirmProgress {
+            stage_code: "draft_done",
+            ..self.edited(revision_id, now)
+        }
+    }
+}
+
+// Nghiệm thu P-A65 ca 14, 17: trả lại đúng hàng đã bị thay, không đụng mốc loại khác.
+#[test]
+fn undo_brings_back_the_replaced_confirmation() {
+    let f = Fixture::new();
+    let r5 = f.save(f.doc_id, "Bản 5");
+    let first = f.confirm(&f.draft_done(r5, 10));
+    let edited = f.confirm(&f.edited(r5, 15));
+    let before = f.current("vi");
+    let r7 = f.save(f.doc_id, "Bản 7");
+    let second = f.confirm(&f.draft_done(r7, 20));
+    f.undo(second, 30).unwrap();
+    assert_eq!(f.current("vi"), before);
+    assert_eq!(
+        f.history(),
+        [
+            (first, r5, None),
+            (edited, r5, None),
+            (second, r7, Some(30))
+        ]
+    );
+}
+
+// Nghiệm thu P-A65 ca 15, 16, 23.
+#[test]
+fn undo_applies_only_to_a_confirmation_in_effect() {
+    let f = Fixture::new();
+    let revision = f.save(f.doc_id, "Bản đầu");
+    let only = f.confirm(&f.edited(revision, 10));
+    f.undo(only, 20).unwrap();
+    assert!(f.current("vi").is_empty());
+
+    let first = f.confirm(&f.edited(revision, 30));
+    let second = f.confirm(&f.edited(revision, 40));
+    let before = f.history();
+    assert_eq!(f.undo(first, 50).unwrap_err().code, "conflict.state");
+    assert_eq!(f.undo(only, 50).unwrap_err().code, "conflict.state");
+    assert_eq!(
+        f.undo(Uuid::new_v4(), 50).unwrap_err().code,
+        "notfound.object"
+    );
+    assert_eq!(f.history(), before);
+    f.undo(second, 50).unwrap();
+    assert_eq!(f.undo(second, 60).unwrap_err().code, "conflict.state");
+    assert_eq!(f.current("vi")[0].progress_id, first);
+}
+
+// Nghiệm thu P-A65: hàng đã thu hồi tay không sống lại khi hoàn tác lần xác nhận sau.
+#[test]
+fn undo_does_not_revive_a_revoked_confirmation() {
+    let f = Fixture::new();
+    let revision = f.save(f.doc_id, "Bản đầu");
+    let first = f.confirm(&f.edited(revision, 10));
+    f.vault
+        .write(DbFile::Workspace, |tx| revoke_progress(tx, first, 20))
+        .unwrap();
+    let second = f.confirm(&f.edited(revision, 30));
+    f.undo(second, 40).unwrap();
+    assert!(f.current("vi").is_empty());
+}
+
+// Nghiệm thu P-A65 ca 22: trùng mili-giây thì theo thứ tự ghi.
+#[test]
+fn undo_follows_write_order_within_one_millisecond() {
+    let f = Fixture::new();
+    let revision = f.save(f.doc_id, "Bản đầu");
+    let ids = [(); 3].map(|()| f.confirm(&f.edited(revision, 10)));
+    f.undo(ids[2], 20).unwrap();
+    assert_eq!(f.current("vi")[0].progress_id, ids[1]);
+    f.undo(ids[1], 21).unwrap();
+    assert_eq!(f.current("vi")[0].progress_id, ids[0]);
 }

@@ -164,6 +164,21 @@ fn switches_leave_schema_and_other_tables_unchanged() {
 fn inherits_per_key_and_preserves_received_story_defaults() {
     // Nghiệm thu P-C02: Quyển ghi đè một khóa, khóa khác vẫn theo Truyện.
     let (_directory, vault) = sample_vault();
+    // Ca này dựa vào Thư viện tắt mọi mô-đun (P-C24). Ghi thẳng bộ trống để không tăng bộ đếm.
+    vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO kit_applies (apply_id, target_id, target_kind, kit, applied_utc_ms)
+                 VALUES (?1, ?2, 'library', ?3, 8)",
+                rusqlite::params![
+                    OpId::new().to_bytes(),
+                    LIBRARY.id().as_bytes(),
+                    json!({ "base": "none", "packs": [], "man": {}, "pol": null }).to_string()
+                ],
+            )?;
+            Ok(())
+        })
+        .unwrap();
     write_module(&vault, LIBRARY, "m01_idea", ModuleLevel::Basic);
     vault
         .write(DbFile::Workspace, |tx| {
@@ -335,6 +350,9 @@ fn local_values_follow_catalog_and_invalid_input_never_writes() {
     assert_eq!(read("lib.page_size").unwrap().value, 48);
     assert_eq!(read("lang.default").unwrap_err().code, "input.invalid");
     write("journal.enabled", json!(false)).unwrap();
+    // Chủ đề Sáng là mã riêng, không phải `sys` lúc Windows sáng (P-B90).
+    write("ui.theme", json!("sang")).unwrap();
+    assert_eq!(read("ui.theme").unwrap().value, "sang");
     write("ui.theme", json!("dark")).unwrap();
     write("lib.page_size", json!(24)).unwrap();
     assert_eq!(read("journal.enabled").unwrap().value, false);
@@ -347,6 +365,7 @@ fn local_values_follow_catalog_and_invalid_input_never_writes() {
 }
 
 mod kits;
+mod new_story;
 
 fn read_journal(vault: &Vault, target: Option<ScopeTarget>) -> Effective<serde_json::Value> {
     cfg_local_get(
@@ -545,18 +564,21 @@ fn review_c02_4_journal_preferences_only_change_machine_tables() {
 }
 
 #[test]
-fn library_without_defaults_enables_only_core_features() {
+fn library_without_defaults_reads_catalog_kit() {
+    // P-C24 thay quy tắc cũ: Thư viện chưa áp bộ nào thì đọc bộ mặc định của danh mục.
     let (_directory, vault) = sample_vault();
     let scope = get_scope(&vault, LIBRARY);
-    assert!(
-        scope
-            .modules
-            .values()
-            .all(|module| module.value == ModuleLevel::Off)
-    );
     let catalog = catalog::catalog().unwrap();
+    let chosen = &catalog.kit_bases[&catalog.new_story_kit.base].features;
+    assert!(!chosen.is_empty());
     assert!(scope.features.iter().all(|(key, feature)| feature.value
-        == (catalog.features[key].tier == catalog::FeatureTier::Core)));
+        == (catalog.features[key].tier == catalog::FeatureTier::Core || chosen.contains(key))));
+    assert!(scope.modules.iter().all(|(code, module)| {
+        (module.value != ModuleLevel::Off)
+            == chosen
+                .iter()
+                .any(|key| catalog.features[key].owner == *code)
+    }));
 }
 
 #[test]

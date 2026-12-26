@@ -61,15 +61,13 @@
   --focus-ring-width: 2px;
   --selected-ring-width: 1.5px;
 
-  /* Logo thanh điều hướng theo A0; trạng thái nút Đóng theo A19. */
-  --rail-logo-size: 38px;
-  --rail-logo-radius: 11px;
-  --rail-logo-font-size: 26px;
+  /* Trạng thái nút Đóng theo A19; màu chấm logo trên thanh khi không ở Thư viện theo A29. */
   /* Chỗ khớp khi tìm trong tài liệu và chỗ đang xem (`--hi`, `--hiCur` của A0, P-B74). */
   --color-find: #f4e6b8;
   --color-find-current: #e2be5e;
   --color-on-find-current: #26382c;
   --color-logo-dot: #e0ae8a;
+  --color-rail-logo-dot: #c4764c;
   --frame-close: #b13a2b;
   --frame-close-pressed: #962f22;
   --color-on-frame-close: #fff;
@@ -79,8 +77,9 @@
 /*
  * Bảng màu thanh theo A0 và quyết định P-B40 về chữ Ngà.
  * --color-text-muted là chữ phụ; ca tương phản đọc màu tính ra trên trang.
+ * `sang` dùng chung khối với `sys` khi Windows sáng; khối `prefers-color-scheme: dark` chỉ áp cho `sys` (P-B90).
  */
-:root[data-chu-de="sys"][data-kieu] {
+:root:is([data-chu-de="sys"], [data-chu-de="sang"])[data-kieu] {
   color-scheme: light;
   --color-bg: #f3f5f2;
   --color-paper: #ffffff;
@@ -99,6 +98,7 @@
   --color-rail-active: rgb(210 231 201 / 0.22);
   --color-rail-active-text: #fff;
   --color-logo-bg: rgb(255 255 255 / 0.09);
+  --color-logo-tile: var(--color-rail);
   --color-logo-line: rgb(255 255 255 / 0.2);
   --color-logo-text: #f3efe3;
   --color-rail-line: transparent;
@@ -128,6 +128,7 @@
   --color-rail-active: #3c624f;
   --color-rail-active-text: #fff;
   --color-logo-bg: #3c624f;
+  --color-logo-tile: var(--color-logo-bg);
   --color-logo-line: transparent;
   --color-logo-text: #fff;
   --color-rail-line: rgb(44 51 42 / 0.09);
@@ -163,6 +164,7 @@
   --color-rail-active: #3e6b56;
   --color-rail-active-text: #fff;
   --color-logo-bg: #3e6b56;
+  --color-logo-tile: var(--color-logo-bg);
   --color-logo-line: transparent;
   --color-logo-text: #fff;
   --color-rail-line: rgb(50 74 57 / 0.09);
@@ -184,6 +186,7 @@
   --color-rail-active: #3e6b56;
   --color-rail-active-text: #fff;
   --color-logo-bg: #3e6b56;
+  --color-logo-tile: var(--color-logo-bg);
   --color-logo-line: transparent;
   --color-logo-text: #fff;
   --color-rail-line: rgb(36 49 43 / 0.09);
@@ -210,6 +213,7 @@
   --color-rail-active: rgb(231 239 232 / 0.2);
   --color-rail-active-text: #fff;
   --color-logo-bg: rgb(255 255 255 / 0.07);
+  --color-logo-tile: var(--color-rail);
   --color-logo-line: rgb(255 255 255 / 0.18);
   --color-logo-text: #f3efe3;
   --color-rail-line: transparent;
@@ -243,6 +247,7 @@
     --color-rail-active: rgb(231 239 232 / 0.2);
     --color-rail-active-text: #fff;
     --color-logo-bg: rgb(255 255 255 / 0.07);
+    --color-logo-tile: var(--color-rail);
     --color-logo-line: rgb(255 255 255 / 0.18);
     --color-logo-text: #f3efe3;
     --color-rail-line: transparent;
@@ -345,6 +350,7 @@
     --color-rail-active: Highlight;
     --color-rail-active-text: HighlightText;
     --color-logo-bg: Canvas;
+    --color-logo-tile: Canvas;
     --color-logo-line: ButtonText;
     --color-logo-text: ButtonText;
     --color-logo-dot: ButtonText;

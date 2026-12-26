@@ -13,6 +13,7 @@ use lilikan_core::{
         opening::{self, VaultStatusSnapshot},
         storage::Vault,
     },
+    modules::m02_wiki::catalog::initialize_missing_scopes,
 };
 use serde::{Deserialize, Serialize};
 use tauri::State;
@@ -255,10 +256,17 @@ fn open_entry(
     // Giữ phiên trước rồi mới ghi thứ tự mở (P-B11, bất biến 3): bị ngắt trước khi giữ phiên thì kho
     // mở gần nhất không đổi; bị ngắt sau khi ghi thì coi như kho đã mở.
     state
-        .keep_session(res.vault_id, vault)?
+        .keep_session(res.vault_id, vault.clone())?
         .request_search_update();
     Registry::lock(data)?.record(entry.clone())?;
+    fill_wiki_defaults(&vault);
     Ok(res.into())
+}
+
+/// Bù trường và mục mặc định của Wiki sau khi việc chính đã xong. Lỗi ở đây không làm hỏng việc
+/// chính: phạm vi còn thiếu được bù ở lần mở kho sau.
+pub(crate) fn fill_wiki_defaults(vault: &Vault) {
+    let _ = utc_now_ms().and_then(|now| initialize_missing_scopes(vault, now));
 }
 
 /// Mở bản làm việc đã gắn thư mục kho. Bản chưa gắn (sổ hỏng hoặc thư mục bị xóa) là lỗi của lõi.

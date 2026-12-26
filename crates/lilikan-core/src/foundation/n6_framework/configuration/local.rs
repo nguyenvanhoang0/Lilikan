@@ -3,6 +3,7 @@
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use ts_rs::TS;
 use uuid::Uuid;
 
 use super::{
@@ -18,8 +19,9 @@ use crate::{
 pub(super) const JOURNAL_ENABLED: &str = "journal.enabled";
 
 /// Cấp cung cấp giá trị cục bộ theo 17 §6.6.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export)]
 pub enum LocalSettingSource {
     /// Giá trị riêng của Quyển.
     Volume,

@@ -429,6 +429,7 @@ fn open_doc(workspace: &Workspace, target: DocTarget) -> (Uuid, serde_json::Valu
     let doc = workspace
         .editor()
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target,
             pane_id: PANE.into(),
             is_main_pane: false,
