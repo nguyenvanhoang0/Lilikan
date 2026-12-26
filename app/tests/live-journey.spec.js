@@ -87,19 +87,29 @@ test("story opens a week and preserves hidden pin across undo and reload", async
   await milestones(p);
   await expect(button(p, "Lệnh cho cột mốc Xong Quyển 1")).toBeVisible();
 });
-test("lost reply retries same operation", async ({ page: p }) => {
-  await p.goto("/" + url);
-  await milestones(p);
-  await ipc(p).fail("jourMilestoneCreate", 1, "op.timeout", { after: true });
-  await create(p);
-  await expect(button(p, "Thử lại")).toBeVisible();
-  await expect(p.locator("[data-toast]")).toHaveCount(0);
-  await button(p, "Thử lại").click();
-  await expect(button(p, "Lệnh cho cột mốc Xong Quyển 1")).toHaveCount(1);
-  const requests = await calls(p, "jourMilestoneCreate");
-  expect(requests).toEqual([requests[0], requests[0]]);
-  expect(requests[0]).toMatchObject({ name: "Xong Quyển 1", scope: { story } });
-});
+for (const code of ["op.timeout", "internal.bug"])
+  test("lost reply retries same operation " + code, async ({ page: p }) => {
+    await p.goto("/" + url);
+    await milestones(p);
+    await ipc(p).fail("jourMilestoneCreate", 1, code, { after: true });
+    await create(p);
+    await expect(button(p, "Thử lại")).toBeVisible();
+    await expect(p.locator("[data-toast]")).toHaveCount(0);
+    await expect(button(p, "Tạo cột mốc…")).toBeDisabled();
+    await button(p, "Thử lại").click();
+    await expect(button(p, "Lệnh cho cột mốc Xong Quyển 1")).toHaveCount(1);
+    const requests = await calls(p, "jourMilestoneCreate");
+    expect(
+      await p.evaluate(
+        () => JSON.parse(sessionStorage.getItem("lilikan.sample")).milestones,
+      ),
+    ).toHaveLength(1);
+    expect(requests).toEqual([requests[0], requests[0]]);
+    expect(requests[0]).toMatchObject({
+      name: "Xong Quyển 1",
+      scope: { story },
+    });
+  });
 async function patch(p, faults) {
   await p.addInitScript((items) => {
     globalThis.lilikanSample = { calls: [], held: [], faults: items };
@@ -110,15 +120,17 @@ test("500 sessions resolve only visible contexts and notes", async ({
 }) => {
   await p.setViewportSize({ width: 840, height: 720 });
   const other = w.stories[1].story_id;
+  const deleted = w.act_sessions[0].session_id;
   const sessions = Array.from({ length: 500 }, (_, i) => ({
     ...w.act_sessions[0],
     session_id: String(i),
     scope_id: i ? other : story,
-    doc_id: i ? w.act_sessions[0].doc_id : null,
+    doc_id: i === 24 ? deleted : i ? w.act_sessions[0].doc_id : null,
+    active_ms: i === 23 ? 60000 : i === 24 ? 120000 : null,
     started_utc_ms: +new Date(2026, 10, 30, 23, 48),
     local_day: "2026-11-30",
     ended_utc_ms: +new Date(2026, 11, 1, 0, 13),
-    active_ms: null,
+
     end_estimated: true,
     targets: [],
     note_count: i ? 0 : 2,
@@ -191,7 +203,15 @@ test("500 sessions resolve only visible contexts and notes", async ({
       500,
     );
   }).toPass({ intervals: [50] });
-  expect(await calls(p, "libDocPlaceGet")).toHaveLength(1);
+  const rows = p.getByRole("tabpanel").getByRole("listitem");
+  await expect(rows.nth(23)).toContainText("Tài liệu Truyện kia");
+  await expect(rows.nth(23)).toContainText("1 phút");
+  await expect(rows.nth(24)).toContainText("Tài liệu không còn trong kho");
+  await expect(rows.nth(24)).toContainText("2 phút");
+  expect(await calls(p, "libDocPlaceGet")).toEqual([
+    { context_id: w.stories[1].context_id, doc_id: w.act_sessions[0].doc_id },
+    { context_id: w.stories[1].context_id, doc_id: deleted },
+  ]);
   expect(await calls(p, "jourNoteList")).toEqual([{ session_id: "0" }]);
   expect(
     (await calls(p, "libStoryGet")).filter((r) => r.story_id === other),
@@ -271,4 +291,66 @@ test("returning after midnight updates the local period", async ({
     .toBe("2026-12-02");
   await button(p, "Quay lại Truyện").click();
   await expect(p).toHaveURL(new RegExp("#/story/" + story + "$"));
+});
+test("validation rejection lets the author submit a new operation", async ({
+  page: p,
+}) => {
+  await p.goto("/" + url);
+  await milestones(p);
+  await ipc(p).fail("jourMilestoneCreate", 1, "input.invalid");
+  await create(p);
+  await expect(p.getByRole("alert")).toBeVisible();
+  await expect(button(p, "Thử lại")).toHaveCount(0);
+  await create(p, "Xong Quyển 2");
+  await expect(button(p, "Lệnh cho cột mốc Xong Quyển 2")).toBeVisible();
+  const [a, b] = await calls(p, "jourMilestoneCreate");
+  expect(a.op_id).not.toBe(b.op_id);
+});
+test("leaving the journal expires only its undo", async ({ page: p }) => {
+  await p.goto("/" + url);
+  await milestones(p);
+  await create(p);
+  await command(p, "Ẩn cột mốc");
+  const undo = button(p, "Hoàn tác");
+  await expect(undo).toBeVisible();
+  await button(p, "Quay lại Truyện").click();
+  await expect(p.getByRole("link", { name: "Hành trình viết" })).toBeVisible();
+  const visible = await undo.isVisible();
+  if (visible) await undo.click();
+  expect(
+    (await calls(p, "jourMilestoneHiddenSet")).map((r) => r.hidden),
+  ).toEqual(visible ? [true, false] : [true]);
+  await p.getByRole("link", { name: "Hành trình viết" }).click();
+  await milestones(p);
+  if (visible)
+    await expect(button(p, "Lệnh cho cột mốc Xong Quyển 1")).toBeVisible();
+  else await expect(p.getByText("Đã ẩn 1 cột mốc")).toBeVisible();
+});
+test.describe("display zone", () => {
+  test.use({ timezoneId: "UTC" });
+  test("stored day filters while both ends use UTC", async ({ page: p }) => {
+    await p.clock.setFixedTime(new Date("2026-12-07T12:00:00Z"));
+    const sessions = ["00:05", "06:55"].map((time, i) => ({
+      ...w.act_sessions[0],
+      session_id: String(i),
+      local_day: "2026-12-01",
+      started_utc_ms: Date.parse("2026-12-01T" + time + ":00+07:00"),
+      ended_utc_ms: Date.parse(
+        "2026-12-01T" + (i ? "07:10" : "00:20") + ":00+07:00",
+      ),
+      end_estimated: !!i,
+      active_ms: null,
+      targets: [],
+      note_count: 0,
+    }));
+    await patch(p, [
+      { command: "jourSessionList", callNumber: 1, patch: { sessions } },
+    ]);
+    await p.goto("/" + url);
+    await expect(p.getByRole("tabpanel")).toContainText("30/11 · 17:05–17:20");
+    await expect(p.getByRole("tabpanel")).toContainText(
+      "30/11 · 23:55–01/12 · ~00:10",
+    );
+    expect((await calls(p, "jourSessionList"))[0].from_day).toBe("2026-12-01");
+  });
 });
