@@ -62,13 +62,13 @@ Hiện nay hoàn tác lượt đầu trước vẫn chạy: Hạnh mất vai «b
 ## Tiến độ
 
 - [x] Ca đỏ theo Bảng ca
-- [ ] Phép kiểm thứ tự
+- [x] Phép kiểm thứ tự
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Tám ca của Bảng ca đạt; ca 1, 3, 7, 8 đỏ trước khi sửa.
-- [ ] Bộ thử gộp hiện có đạt; ca nào đang hoàn tác lệch thứ tự thì liệt kê ở PR trước khi đổi.
+- [x] Tám ca của Bảng ca đạt; ca 1, 3, 7, 8 đỏ trước khi sửa.
+- [x] Bộ thử gộp hiện có đạt; ca nào đang hoàn tác lệch thứ tự thì liệt kê ở PR trước khi đổi.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
