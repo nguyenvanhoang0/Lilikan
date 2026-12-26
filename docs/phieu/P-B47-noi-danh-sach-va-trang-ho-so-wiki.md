@@ -89,3 +89,10 @@ Trong app thật, tác giả mở Thư viện › Wiki: thấy hồ sơ của m�
 Tạo, sửa, đổi tên, gộp, lưu trữ hồ sơ; tìm hồ sơ ở trang Tìm kiếm ([P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md)).
 
 ## Bàn giao
+
+- **Đã đọc** Một phần quy trình và phiếu, chưa hoàn tất mục lục. Tra thêm SO_HUU.toml theo phien-code.md §2 để kiểm tra làn.
+- **Đã xong** Nhận phiếu trên PR nháp #937.
+- **Kiểm** Cổng bắt đầu đạt. Đã kiểm tay tệp của các PR mở vì gh thiếu --slurp. Chưa dựng môi trường hay chạy bộ thử.
+- **Còn mở** Dừng trước bước đầu vì m02_wiki thuộc làn D. Chưa sửa mã.
+- **Tiêu hao** 1 phiên, không có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Người duyệt có đồng ý để P-B47 làn B sửa phần đọc và bộ thử m02_wiki của làn D theo Phạm vi sửa không?
