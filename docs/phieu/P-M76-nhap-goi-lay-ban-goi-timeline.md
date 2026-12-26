@@ -15,9 +15,9 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m04_tl/exchange/mod.rs` | dòng 52–136 | 52–136 | 268 |
 | 2 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 18–46 | 18–46 | 68 |
-| 3 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 212–455 | 212–455 | 652 |
+| 3 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 212–455 | 212–455 | 670 |
 | 4 | `crates/lilikan-core/src/modules/m04_tl/exchange/matching.rs` | dòng 1–140 | 1–140 | 471 |
-| 5 | `crates/lilikan-core/src/modules/m04_tl/exchange/verify.rs` | dòng 1–143 | 1–143 | 433 |
+| 5 | `crates/lilikan-core/src/modules/m04_tl/exchange/verify.rs` | dòng 1–143 | 1–143 | 439 |
 | 6 | `crates/lilikan-core/src/modules/m04_tl/exchange/wire.rs` | dòng 56–170 | 56–170 | 262 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 50–291 | 50–291 | 699 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/children.rs` | dòng 85–146 | 85–146 | 186 |
@@ -125,12 +125,12 @@ Màn nhập gói; tên và đếm mục ([P-A64](P-A64-xem-truoc-goi-du-du-lieu.
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 15/15 mục phiếu, 5/5 mục tiếp tục trùng quy trình đã đọc, 1/1 mục Rust. Đọc thêm quyết định #852 và #921, Bảng ca, Hợp đồng và mẫu PR để đối chiếu điều kiện. Tra SO_HUU, DDL M4/N2 và danh mục để kiểm chủ ghi, khóa và mã. Xem thêm N1 apply.rs, reconcile.rs để xác định nguồn Chương và điểm ngắt, M4 capture.rs, load.rs và bộ thử exchange để dựng kho, kiểm neo. Xem setup_env, quick_check và check_phieu_doc để xử lý môi trường, thời hạn và cột tham khảo.
-- **Đã xong** Cập nhật tại chỗ theo lựa chọn, thay nhóm con trong giao dịch, dùng chung ánh xạ Timeline khi nạp, so và hậu kiểm. N1 cho đọc bản ghi đã ánh xạ và Chương trong gói.
-  1. Ca 5 giữ một việc mở khi hai Phần chung neo còn một Phần cần gắn, N2 đóng và giữ hàng khi hết vướng.
-  2. Ca 11 xem trước rồi nhập lại đúng gói sau 8 và 10. Cùng tên thì không hỏi, thiếu làn và loại thì chỉ hỏi Truyện.
-  3. Ca 6, 7, 18 giữ liên kết và nhắc tới riêng máy, bỏ hàng thừa thuộc gói kể cả Arc trống. Ca 19 giữ đủ hai thành viên Arc mới.
-- **Kiểm** 16 ca đỏ trước sửa, 14, 15, 17 là hồi quy xanh. Ca 16 xác nhận ngắt sau commit thay cảnh và tiếp tục. Đạt 97 ca exchange, fmt, Clippy, cargo test (2.738 đạt, 7 bỏ qua), SQLite, hợp đồng, mọi check_*.py, pnpm check, lint, format:check. CI mã xanh.
-- **Còn mở** Chờ duyệt. Giữ nguyên ngoài miền đã ghi.
-- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hay ngữ cảnh cao nhất.
+- **Đã đọc** 6/6 mục bước + 15/15 mục phiếu. Đọc thêm quyết định và góp ý #921, đoạn cuối exchange/load.rs, exchange/incoming.rs và N2 review.rs để lần theo lô thay cảnh. Tra bộ thử exchange, parts/issues.rs, parts/anchor_save.rs, DDL neo, danh mục và review_commands.rs để phân biệt mất neo với dấu vết cũ. Xem Vault::open để kiểm khi mở lại.
+- **Đã xong** Lấy và Giữ theo từng đối tượng, dùng chung ánh xạ Timeline khi nạp, so và hậu kiểm. N1 cho đọc Chương và bản ghi đã ánh xạ.
+  1. Việc chung lưu căn cứ từng cảnh, Phần, vai trong payload khi mất cặp neo. N2 giữ ID, chuyển đích khi cảnh khác còn cần, đóng khi hết vướng và mở lại khi mất mới. Hậu kiểm lần mất mới đòi việc mở. Giữ nguyên ShiftReview trên main.
+  2. Ca 11 nhập lại đúng gói sau 8 và 10. Cùng tên không hỏi, thiếu làn và loại chỉ hỏi Truyện.
+  3. Ca 6, 7, 18 kiểm cả ID Chương riêng máy và liên kết khi Arc trống. Ca 19 nhận hai thành viên Arc mới.
+- **Kiểm** `cargo test -p lilikan-core --lib review_relink_` đỏ 3/3 trên mã cũ (A đóng sớm, B còn mở, C không mở lại), xanh 3/3 sau sửa. Kiểm ID, đích, trạng thái, số việc sau mở lại và cả hai thứ tự gỡ cảnh. Ca 16 ngắt sau commit thay cảnh rồi tiếp tục đạt. Đạt 100 ca exchange, fmt, Clippy, cargo test, SQLite, hợp đồng, mọi check_*.py và pnpm check, lint, format:check.
+- **Còn mở** Chờ duyệt lại. Việc cũ không có payload và không còn dấu vết nào khác thì không thể suy ra Phần đã mất cặp neo.
+- **Tiêu hao** 3 phiên. Không có số đo hạn mức 5 giờ trước → sau hay ngữ cảnh cao nhất.
 - **Câu hỏi cho chủ dự án** Không còn câu hỏi.
