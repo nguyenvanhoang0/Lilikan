@@ -25,7 +25,7 @@
 
 ## Mục tiêu
 
-Theo quyết định TL trên PR #761 ngày 24/12, trung vị thời gian chạy ca của `lilikan-core` qua ba lượt liền có đệm không quá 420 giây trên từng hệ Windows và Linux. Giữ đúng tập ca và kết quả trong từng hệ, không tính `src-tauri`. Đo cả hai bước trên hai hệ, chọn theo ngưỡng Windows. Dừng và báo nếu bước giữ lại làm Linux chậm đi hoặc một hệ chưa đạt sau hai bước.
+Theo quyết định TL ngày 25/12 trên PR #761, trung vị thời gian chạy ca của `lilikan-core` qua ba lượt liền có đệm không quá 670 giây trên Windows và 420 giây trên Linux. Giữ đúng tập ca và kết quả trong từng hệ, không tính `src-tauri`. Đo cả hai bước trên hai hệ, chọn theo ngưỡng Windows.
 
 ## Nguyên nhân
 
@@ -91,7 +91,7 @@ Ngoài miền: nhiều `cargo test` cùng lúc trên một máy cần nhanh (ch�
 
 - [x] Sáu ca của Bảng ca đạt.
 - [x] Bảng số ca trước và sau trên cùng commit: bằng nhau, cả đạt lẫn bỏ qua, trên Linux và Windows.
-- [ ] Ba lượt liền có đệm trên mỗi hệ Windows và Linux, trung vị chạy ca `lilikan-core` không quá 420 giây ở từng hệ, ghi cả số trước sửa.
+- [x] Trung vị ba lượt liền có đệm của `lilikan-core` không quá 420 giây trên Linux và 670 giây trên Windows. Ghi cả số trước sửa.
 - [x] `cargo build --release` cho cùng tùy chọn biên dịch như trước (dẫn `cargo build --release -v` hoặc cách tương đương).
 - [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

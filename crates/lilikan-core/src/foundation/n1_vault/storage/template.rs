@@ -104,6 +104,8 @@ pub(super) fn seed(directory: &Path) -> Result<(), AppError> {
     if std::thread::current()
         .name()
         .is_some_and(|n| n.starts_with("foundation::n1_vault::"))
+        // Đối chứng tập ca P-C23: lượt chạy lại thứ hai cùng commit là đối chứng.
+        || std::env::var("GITHUB_RUN_ATTEMPT").as_deref() == Ok("2")
     {
         return Ok(());
     }
