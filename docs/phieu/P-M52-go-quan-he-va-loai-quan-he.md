@@ -101,9 +101,9 @@ Việc Cần đối chiếu cho mệnh đề dùng quan hệ (chờ điểm nố
 
 ## Bàn giao
 
-- **Đã đọc 6/6 mục bước + 9/9 mục phiếu**. Ngoài mục lục đọc báo cáo vòng 1, quyết định TL 24/12, các đoạn M3 và bộ thử bị góp ý để sửa, ca 201 của scene-forms.spec.js và cấu hình Playwright để kiểm B1.
-- **Đã xong** Gỡ nhóm, chuyển và khôi phục loại trong giao dịch N1. Bất biến 6–7 và 24 ca theo quyết định TL. Chỉ kiểm trùng cặp đang dùng. Quan hệ thường có hướng so tập biên. Khôi phục loại theo loại hiện tại, giữ vòng đời, kiểm cả nhóm. Lỗi nêu UUID nguồn đầu tiên theo giờ tạo rồi ID.
-- **Kiểm** `cargo test -p lilikan-core --lib m03_rel::tests::direct::removal -- --nocapture` trước sửa có 12 đỏ, 18 xanh. Sau sửa trên nền b76b6c88, `cargo test -p lilikan-core --lib m03_rel -- --nocapture` đạt 72/72. Lô 2.000 cặp Linux debug chuyển 180 ms, khôi phục 69 ms. Rust fmt, clippy, cargo test --no-fail-fast (3 luồng, 2.124 đạt, 4 bỏ qua), SQLite, hợp đồng, mọi check_*.py và pnpm check, lint, format:check đạt. B1 giữ nguyên ca kéo chọn có sẵn, thanh ẩn khi kéo và hiện khi nhả. Windows đỏ trên c1a4ef60. Chromium hệ thống Linux đạt 3/3 với `pnpm exec playwright test tests/scene-forms.spec.js:201 --browser=chromium --repeat-each=3 --workers=1`.
-- **Còn mở** Sau rebase lên 478483a6, giữ các phần places, merge, reader và removal trong M3 và bộ thử tương ứng. Theo dõi CI trên PR. Nếu P-M54 hoặc P-M55 gộp trước, kiểm lại số migration M3.
-- **Tiêu hao** Hai phiên. Không có số đo hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
+- **Đã đọc 6/6 mục bước + 9/9 mục phiếu**. Ngoài mục lục đọc báo cáo vòng 2, quyết định chủ dự án và TL 24–25/12, Bất biến 6, ca 23, `check_rows` và bộ thử liên quan để xác định thứ tự báo lỗi.
+- **Đã xong** Gỡ nhóm, chuyển và khôi phục loại theo N1. B2 áp dụng quyết định TL 25/12. Ưu tiên lỗi quan hệ nguồn theo giờ tạo rồi UUID. Nếu chỉ có ID ngoài loại, báo đúng danh sách, ưu tiên `reversed` khi cả hai sai và không trả `detail`. Không ghi khi bị từ chối.
+- **Kiểm** Trước sửa, `cargo test --locked -p lilikan-core --lib m03_rel::tests::direct::removal::foreign` có 4 ca đỏ vì trả UUID ngoài loại. Sau sửa, `cargo test --locked -p lilikan-core --lib m03_rel` đạt 102/102. Ca 23 so trường, lý do, UUID hoặc không có `detail` và toàn bộ kho trước/sau. Hai nguồn cùng thiếu chiều được thử với giờ khác nhau và bằng nhau. fmt, clippy, SQLite, hợp đồng, mọi check_*.py và pnpm check, lint, format:check đạt. quick_check đạt 6/7, cargo test vượt 900 giây. Kết quả chạy riêng và CI theo PR #753.
+- **Còn mở** Hà duyệt lại B2 và hồi quy. Kiểm lại số migration nếu P-M54 hoặc P-M55 gộp trước.
+- **Tiêu hao** Ba phiên. Không có số đo hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
 - **Câu hỏi cho chủ dự án** Không còn.
