@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** adapter Studio; cột Phiên bản của [P-B82](P-B82-cot-phien-ban-va-so-sanh.md) khi nối (dự kiến).
 - **Bản sửa của** Không có. Năm lệnh `ver_*` có trong danh mục, lõi có từ [P-A05](P-A05-phien-ban-va-lich-su.md), chưa nối. Quyết định TL ở #524: khôi phục mốc phải dò neo Timeline. Chủ dự án đồng ý 25/12 15:37. Sửa 25/12 (TL) theo mô phỏng #868, chủ dự án đồng ý 21:22: phân biệt lượt khôi phục gửi lại, neo đã mất không tự gắn lại, ca sao lưu cho cả ba lệnh ghi.
 
-- **Làn** B · **Bước** Đợt 3 (7) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N4) · **Mô phỏng** #868 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (7) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N4) · **Mô phỏng** #868 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A05](P-A05-phien-ban-va-lich-su.md), [P-A08](P-A08-don-lich-su-va-so-sanh.md), [P-A61](P-A61-viet-tiep-mo-ban-dang-viet.md) đã gộp); **Mở khóa** phiếu nối cột Phiên bản (dự kiến)
 
 ## Mục lục đọc
