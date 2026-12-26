@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `m04_tl/exchange`; xem trước gói ([P-A64](P-A64-xem-truoc-goi-du-du-lieu.md)) và phiếu nối nhập gói (dự kiến).
 - **Bản sửa của** Không có. Lỗi có sẵn, TL thấy khi thử [P-A67](P-A67-nhap-goi-cau-hinh-theo-lua-chon.md), tái hiện 25/12 trên `204c877` bằng ca tạm. Chủ dự án đồng ý mở phiếu 25/12 09:50. Sửa 25/12 (TL) theo mô phỏng #852, chủ dự án đồng ý 15:37: cho N1 thêm một cửa đọc để codec biết gói có gì, chốt lại ca 9 và 11, Arc mới mang theo thành viên.
 
-- **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #852 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #852 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** — ([P-A62](P-A62-so-truoc-nhap-biet-doc-giu-ban-may.md) đã gộp #766, [P-M35](P-M35-codec-goi-timeline.md), [P-M49](P-M49-luu-tru-arc.md) đã gộp); **Mở khóa** phiếu nối nhập gói (dự kiến)
 
 ## Mục lục đọc
@@ -13,19 +13,19 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m04_tl/exchange/mod.rs` | dòng 52–136 | 52–136 | 274 |
-| 2 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 18–46 | 18–46 | 90 |
-| 3 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 212–455 | 212–455 | 631 |
-| 4 | `crates/lilikan-core/src/modules/m04_tl/exchange/matching.rs` | dòng 1–140 | 1–140 | 469 |
-| 5 | `crates/lilikan-core/src/modules/m04_tl/exchange/verify.rs` | dòng 1–143 | 1–143 | 464 |
+| 1 | `crates/lilikan-core/src/modules/m04_tl/exchange/mod.rs` | dòng 52–136 | 52–136 | 268 |
+| 2 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 18–46 | 18–46 | 68 |
+| 3 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 212–455 | 212–455 | 652 |
+| 4 | `crates/lilikan-core/src/modules/m04_tl/exchange/matching.rs` | dòng 1–140 | 1–140 | 471 |
+| 5 | `crates/lilikan-core/src/modules/m04_tl/exchange/verify.rs` | dòng 1–143 | 1–143 | 433 |
 | 6 | `crates/lilikan-core/src/modules/m04_tl/exchange/wire.rs` | dòng 56–170 | 56–170 | 262 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 50–291 | 50–291 | 705 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 50–291 | 50–291 | 699 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/children.rs` | dòng 85–146 | 85–146 | 186 |
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 168–220 | 168–220 | 247 |
 | 10 | `crates/lilikan-core/src/modules/m09_pub/codec/load.rs` | dòng 95–185 | 95–185 | 264 |
 | 11 | `crates/lilikan-core/src/modules/m04_tl/timeline.rs` | dòng 80–130 | 80–130 | 168 |
 | 12 | `crates/lilikan-core/src/modules/m04_tl/tests/exchange/round_one.rs` | dòng 1–90 | 1–90 | 244 |
-| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 113–136 | 113–136 | 125 |
+| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 113–136 | 113–136 | 128 |
 | 14 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 104–239 | 104–239 | 403 |
 | 15 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 1–48 | 1–48 | 199 |
 
@@ -111,16 +111,26 @@ Hai máy cùng có «Mùa gió chướng». Ở máy, tác giả đổi tên c�
 - [x] Kế hoạch: bất biến → ca đỏ
 - [x] Ca đỏ theo Bảng ca
 - [x] Lấy cho Truyện, cảnh, Arc; hòa giải Timeline và làn
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [x] Mười chín ca của Bảng ca đạt; ca 1–8, 9 (Giữ), 10–12, 18, 19 đỏ trước khi sửa.
-- [ ] Bộ thử gói của M4 (P-M35, P-M49, P-A62) đạt, không sửa kỳ vọng.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bộ thử gói của M4 (P-M35, P-M49, P-A62) đạt, không sửa kỳ vọng.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
 Màn nhập gói; tên và đếm mục ([P-A64](P-A64-xem-truoc-goi-du-du-lieu.md)); cấu hình của Truyện ([P-A67](P-A67-nhap-goi-cau-hinh-theo-lua-chon.md)).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 15/15 mục phiếu, 5/5 mục tiếp tục trùng quy trình đã đọc, 1/1 mục Rust. Đọc thêm quyết định #852 và #921, Bảng ca, Hợp đồng và mẫu PR để đối chiếu điều kiện. Tra SO_HUU, DDL M4/N2 và danh mục để kiểm chủ ghi, khóa và mã. Xem thêm N1 apply.rs, reconcile.rs để xác định nguồn Chương và điểm ngắt, M4 capture.rs, load.rs và bộ thử exchange để dựng kho, kiểm neo. Xem setup_env, quick_check và check_phieu_doc để xử lý môi trường, thời hạn và cột tham khảo.
+- **Đã xong** Cập nhật tại chỗ theo lựa chọn, thay nhóm con trong giao dịch, dùng chung ánh xạ Timeline khi nạp, so và hậu kiểm. N1 cho đọc bản ghi đã ánh xạ và Chương trong gói.
+  1. Ca 5 giữ một việc mở khi hai Phần chung neo còn một Phần cần gắn, N2 đóng và giữ hàng khi hết vướng.
+  2. Ca 11 xem trước rồi nhập lại đúng gói sau 8 và 10. Cùng tên thì không hỏi, thiếu làn và loại thì chỉ hỏi Truyện.
+  3. Ca 6, 7, 18 giữ liên kết và nhắc tới riêng máy, bỏ hàng thừa thuộc gói kể cả Arc trống. Ca 19 giữ đủ hai thành viên Arc mới.
+- **Kiểm** 16 ca đỏ trước sửa, 14, 15, 17 là hồi quy xanh. Ca 16 xác nhận ngắt sau commit thay cảnh và tiếp tục. Đạt 97 ca exchange, fmt, Clippy, cargo test (2.738 đạt, 7 bỏ qua), SQLite, hợp đồng, mọi check_*.py, pnpm check, lint, format:check. CI mã xanh.
+- **Còn mở** Chờ duyệt. Giữ nguyên ngoài miền đã ghi.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hay ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Không còn câu hỏi.
