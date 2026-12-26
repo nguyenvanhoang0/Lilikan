@@ -108,8 +108,8 @@ Hai máy cùng có «Mùa gió chướng». Ở máy, tác giả đổi tên c�
 
 ## Tiến độ
 
-- [ ] Kế hoạch: bất biến → ca đỏ
-- [ ] Ca đỏ theo Bảng ca
+- [x] Kế hoạch: bất biến → ca đỏ
+- [x] Ca đỏ theo Bảng ca
 - [ ] Lấy cho Truyện, cảnh, Arc; hòa giải Timeline và làn
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 

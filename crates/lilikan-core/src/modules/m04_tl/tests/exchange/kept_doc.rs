@@ -1017,3 +1017,46 @@ fn tl_rule_4_empty_anchor_with_review_stays_same_when_keeping_doc() {
     assert!(entry.conflict.is_none(), "{entry:?}");
     assert_keep_unchanged(&s, true);
 }
+
+// Nghiệm thu P-M76 ca 5. Hai Phần dùng chung neo, còn một rồi về không.
+#[test]
+fn incoming_shared_anchor() {
+    let s = Setup::new(false, false, false);
+    s.save(&[("p0", "Mở đầu."), ("p1", INSERTED)]);
+    s.dest.write(DbFile::Workspace,|tx|{
+ tx.execute("UPDATE anchor_revisions SET attachment_code='lost' WHERE anchor_id=?1",[s.anchor_a.as_bytes()])?;
+ tx.execute("INSERT INTO tl_scene_parts(context_id,scene_part_id,scene_id,part_order,prose_anchor_id,prose_binding_no)
+ SELECT context_id,randomblob(16),scene_id,2,prose_anchor_id,prose_binding_no FROM tl_scene_parts",[])?;
+ crate::foundation::n2_library::review::enqueue_anchor_relink(tx,s.c.f.story.0,s.c.f.context,s.anchor_a,s.scene,NOW)?;
+ Ok(())
+ }).unwrap();
+    let decisions = [
+        (s.chapter, ImportDecision::KeepLocal),
+        (s.scene, ImportDecision::TakeIncoming),
+    ];
+    import(&s.dest, &s.package, &decisions);
+    assert_eq!(
+        count(
+            &s.dest,
+            "SELECT count(*) FROM tl_scene_parts WHERE prose_anchor_id IS NULL AND description='d'"
+        ),
+        1
+    );
+    assert_eq!(
+        count(
+            &s.dest,
+            "SELECT count(*) FROM review_queue WHERE item_kind='anchor_relink' AND state='open'"
+        ),
+        1
+    );
+    s.c.write(|tx| Ok(tx.execute("DELETE FROM tl_scene_parts", [])?));
+    import(&s.dest, &s.c.package(), &decisions);
+    assert_eq!(count(&s.dest, "SELECT count(*) FROM tl_scene_parts"), 0);
+    assert_eq!(
+        count(
+            &s.dest,
+            "SELECT count(*) FROM review_queue WHERE item_kind='anchor_relink' AND state='done' AND resolved_utc_ms IS NOT NULL"
+        ),
+        1
+    );
+}
