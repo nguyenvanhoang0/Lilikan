@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**13 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E01`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E01`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,11 +20,11 @@
 | 5 | `app/src/lib/features/scene-forms/TimelinesSample.svelte` | dòng 1–40 | 1–40 | 141 |
 | 6 | `app/src/lib/features/scene-forms/NewTimelineDialog.svelte` | dòng 1–150 | 1–150 | 413 |
 | 7 | `app/src/lib/features/scene-forms/scenes.ts` | dòng 16–45 | 16–45 | 124 |
-| 8 | `app/src/lib/features/library/library-adapter.ts` | dòng 30–60 | 30–60 | 121 |
-| 9 | `app/src/lib/shell/registry.ts` | dòng 1–50 | 1–50 | 236 |
+| 8 | `app/src/lib/features/library/library-adapter.ts` | dòng 33–63 | 33–63 | 128 |
+| 9 | `app/src/lib/shell/registry.ts` | dòng 1–50 | 1–50 | 257 |
 | 10 | `docs/phieu/P-B71-canh-o-noi-viet-va-timeline-doc-lap.md` | dòng 40–51 | 40–51 | 590 |
-| 11 | `crates/lilikan-core/src/modules/m04_tl/mod.rs` | dòng 66–121 | 66–121 | 134 |
-| 12 | `crates/lilikan-core/src/modules/m04_tl/view.rs` | dòng 117–149 | 117–149 | 131 |
+| 11 | `crates/lilikan-core/src/modules/m04_tl/mod.rs` | dòng 66–121 | 66–121 | 147 |
+| 12 | `crates/lilikan-core/src/modules/m04_tl/view.rs` | dòng 117–149 | 117–149 | 132 |
 | 13 | `app/tests/scene-forms.spec.js` | dòng 366–395 | 366–395 | 99 |
 
 

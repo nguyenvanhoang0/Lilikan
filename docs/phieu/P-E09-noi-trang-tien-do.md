@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**15 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E09`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
+**15 mục · khoảng 5.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E09`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -26,8 +26,8 @@
 | 11 | `app/src/lib/bridge/app-commands.ts` | dòng 1–37 | 1–37 | 234 |
 | 12 | `app/src/lib/features/transfer/register.ts` | dòng 1–13 | 1–13 | 40 |
 | 13 | `app/src/lib/workspace/writing-session.ts` | dòng 95–163 | 95–163 | 390 |
-| 14 | `app/src/app/App.svelte` | dòng 1186–1215 | 1186–1215 | 79 |
-| 15 | `app/src/lib/features/library/StoryPage.svelte` | dòng 30–75 | 30–75 | 166 |
+| 14 | `app/src/app/App.svelte` | dòng 1195–1231 | 1195–1231 | 94 |
+| 15 | `app/src/lib/features/library/StoryPage.svelte` | dòng 33–123 | 33–123 | 366 |
 
 ## Mục tiêu
 

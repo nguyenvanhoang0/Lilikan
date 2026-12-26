@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**17 mục · khoảng 7.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B49`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
+**17 mục · khoảng 7.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B49`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -22,14 +22,14 @@
 | 7 | `app/src/lib/features/journey/MilestoneList.svelte` | dòng 1–150 | 1–150 | 563 |
 | 8 | `app/src/lib/features/journey/labels.ts` | dòng 1–93 | 1–93 | 350 |
 | 9 | `src-tauri/src/journey.rs` | dòng 1–144 | 1–144 | 341 |
-| 10 | `app/src/lib/features/library/StoryPage.svelte` | dòng 63–190 | 63–190 | 527 |
+| 10 | `app/src/lib/features/library/StoryPage.svelte` | dòng 76–237 | 76–237 | 631 |
 | 11 | `app/src/lib/bridge/app-commands.ts` | dòng 1–37 | 1–37 | 234 |
 | 12 | `docs/phieu/P-B72-hanh-trinh-viet.md` | dòng 38–62 | 38–62 | 926 |
 | 13 | `crates/lilikan-core/src/modules/m08_journey/mod.rs` | dòng 45–62 | 45–62 | 58 |
 | 14 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 200–285 | 200–285 | 187 |
 | 15 | `app/src/lib/features/journey/journey.ts` | dòng 200–320 | 200–320 | 500 |
 | 16 | `app/src/lib/features/journey/MilestoneList.svelte` | dòng 150–320 | 150–320 | 397 |
-| 17 | `app/src/lib/features/library/StoryPage.svelte` | dòng 265–290 | 265–290 | 55 |
+| 17 | `app/src/lib/features/library/StoryPage.svelte` | dòng 325–350 | 325–350 | 53 |
 
 
 ## Mục tiêu
