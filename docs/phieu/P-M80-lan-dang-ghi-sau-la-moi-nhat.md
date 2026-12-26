@@ -85,8 +85,8 @@ Hôm qua tác giả đăng Chương 3 bản v1, rồi thấy lỗi nên đăng l
 
 ## Tiến độ
 
-- [ ] Kế hoạch: bất biến → ca đỏ, DDL
-- [ ] Ca đỏ theo Bảng ca
+- [x] Kế hoạch: bất biến → ca đỏ, DDL
+- [x] Ca đỏ theo Bảng ca
 - [ ] Migration, ghi, thứ tự, codec
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 

@@ -147,6 +147,7 @@ impl Fixture {
                 "op_id":op(),
                 "revisions":revisions,
                 "published_utc_ms":utc_now_ms().unwrap() - DAY_MS,
+                "tz_offset_min":420,
                 "published_link":"https://example.com/1"
             }),
         )
@@ -210,9 +211,12 @@ fn publishing_flow_through_ipc() {
         );
     }
     let list = || f.app.call("pub_record_list", chapter.scope.clone())["publications"].clone();
+    let recorded = list()[0]["recorded_utc_ms"].as_i64().unwrap();
     let mut expected = json!({
         "publication_id":record["op_id"],
         "published_utc_ms":record["published_utc_ms"],
+        "tz_offset_min":420,
+        "recorded_utc_ms":recorded,
         "published_link":"https://example.com/1",
         "revisions":null
     });

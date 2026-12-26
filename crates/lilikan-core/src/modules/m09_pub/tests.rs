@@ -1229,4 +1229,5 @@ fn p_a38_reports_pending_update_for_same_version_after_restore() {
 mod b55;
 mod b88;
 mod codec;
+mod m80;
 mod moved;
