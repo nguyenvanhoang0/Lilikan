@@ -27,7 +27,8 @@ import type { CfgDiagMarkReq } from "../types/gen/CfgDiagMarkReq";
 import type { CfgScopeGetRes } from "../types/gen/CfgScopeGetRes";
 import type { Chapter } from "../types/gen/Chapter";
 import type { ChapterId } from "../types/gen/ChapterId";
-import { ERROR_CODE, ERROR_RETRY, KIND } from "../types/gen/codes";
+import { MAIN_CHAPTER_KIND } from "./chapter-kind";
+import { ERROR_CODE, ERROR_RETRY } from "../types/gen/codes";
 import type { ContextId } from "../types/gen/ContextId";
 import type { DocId } from "../types/gen/DocId";
 import type { DocTarget } from "../types/gen/DocTarget";
@@ -235,7 +236,7 @@ function seedState(empty: boolean): SampleState {
         story_id: chapter.story_id,
         volume_id: chapter.volume_id,
         title: chapter.title,
-        kind_id: KIND.chapter,
+        kind_id: MAIN_CHAPTER_KIND,
         position_no: chapter.position_no,
         chapter_no: chapter.chapter_no,
         sort_key: sortKey(chapter.position_no),
@@ -815,7 +816,7 @@ export function sampleCommands(
               story_id: req.story_id,
               volume_id: req.volume_id,
               title: "",
-              kind_id: KIND.chapter,
+              kind_id: MAIN_CHAPTER_KIND,
               position_no: position,
               chapter_no: position,
               sort_key: sortKey(position),
@@ -849,7 +850,7 @@ export function sampleCommands(
               last &&
               last.volume_id === req.volume_id &&
               last.title === "" &&
-              last.kind_id === KIND.chapter &&
+              last.kind_id === MAIN_CHAPTER_KIND &&
               last.doc_id !== null &&
               state.docs[last.doc_id]?.blank_history === true
             ) {
@@ -1065,7 +1066,7 @@ export function sampleCommands(
             story_id: storyId,
             volume_id: req.volume_id,
             title: place.title,
-            kind_id: KIND.chapter,
+            kind_id: MAIN_CHAPTER_KIND,
             position_no: 0,
             chapter_no: 0,
             sort_key: "",

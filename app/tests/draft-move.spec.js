@@ -603,11 +603,11 @@ const LAYOUT = `
   found.volumes = ["q1", "q2", "q3"].map((id) => ({
     volume_id: id, title: "", cover_asset_id: null,
   }));
-  const homes = ["q1", "q1", null, "q2", "q2", "q2"];
+  const homes = arg.empty ? [] : ["q1", "q1", null, "q2", "q2", "q2"];
   state.chapters = state.chapters.filter((item) => item.story_id !== story)
     .concat(homes.map((volume_id, index) => ({
       chapter_id: "c" + (index + 1), story_id: story, volume_id,
-      title: "Tên " + (index + 1), kind_id: "chapter",
+      title: "Tên " + (index + 1), kind_id: "main",
       position_no: index + 1, chapter_no: index + 1,
       sort_key: String(index + 1).padStart(8, "0"), doc_id: null,
     })));
@@ -619,6 +619,14 @@ const LAYOUT = `
   };`;
 // `shown`: dòng «Vị trí» ở bước xem trước, theo câu của A21.
 const PLACES = [
+  {
+    name: "an empty story",
+    empty: true,
+    volume: "Quyển 1",
+    shown: "Cuối Quyển 1",
+    number: 1,
+    shift: "Không Chương nào khác đổi số.",
+  },
   {
     name: "end of a middle Volume",
     volume: "Quyển 1",
@@ -661,6 +669,7 @@ for (const place of PLACES)
     page,
   }) => {
     await reseed(page, `#/story/${STORY.story_id}`, LAYOUT, {
+      empty: place.empty,
       story: STORY.story_id,
       content: PARAGRAPH,
       home: null,

@@ -52,7 +52,7 @@ Trong app thật, Truyện có mười hai Chương. Tác giả chọn «Tạo c
 
 ## Tiến độ
 
-- [ ] Ca đỏ: cầu mẫu trả `main`
+- [x] Ca đỏ: cầu mẫu trả `main`
 - [ ] Số Chương, Quyển còn lại
 - [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 

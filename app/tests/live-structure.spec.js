@@ -62,7 +62,7 @@ async function seed(page, { volumes = [], chapters = [], drafts = [] }) {
         volume_id: volume === 0 ? null : volumeId(volume),
         title: `Tên ${index + 1}`,
         // Mã loại mà bộ lệnh mẫu đặt cho Chương mới.
-        kind_id: "chapter",
+        kind_id: "main",
         position_no: index + 1,
         chapter_no: index + 1,
         sort_key: String(index + 1).padStart(8, "0"),
@@ -544,6 +544,42 @@ test.describe("«+ Quyển mới…» in the move box", () => {
     expect((await stored(page)).volumes).toHaveLength(4);
   });
 
+  const message = "Quyển vừa tạo vẫn còn trong Truyện, chưa có Chương nào.";
+  for (const reason of ["timeout", "cleanup", "read", "cancel"])
+    test(`E08 cancel after ${reason}`, async ({ page }) => {
+      await seed(page, MIXED);
+      await open(page, volumeUrl(1));
+      await toNew(page);
+      if (reason !== "cancel") {
+        await ipc(page).fail(
+          "libChapterMove",
+          1,
+          reason === "cleanup" ? "conflict.state" : "op.timeout",
+        );
+        if (reason === "cleanup")
+          await ipc(page).fail("libVolumeDelete", 1, "db.busy");
+        await submit(page);
+        await expect(inDialog(page, "Hủy")).toBeEnabled();
+      }
+      const count = (await calls(page, "libStoryGet")).length;
+      if (reason === "read")
+        await ipc(page).fail("libStoryGet", count + 1, "db.busy");
+      await inDialog(page, "Hủy").click();
+      await expect(dialog(page)).toHaveCount(0);
+      if (reason === "read")
+        await expect
+          .poll(async () => (await calls(page, "libStoryGet")).length)
+          .toBeGreaterThan(count);
+      if (reason === "read" || reason === "cancel") {
+        await expect(toast(page).filter({ hasText: message })).toHaveCount(0);
+        return;
+      }
+      await expect(toast(page)).toContainText(message);
+      const id = (await stored(page)).volumes.at(-1).volume_id;
+      await toast(page).getByRole("button", { name: "Mở Quyển" }).click();
+      await expect(page).toHaveURL(new RegExp("/volume/" + id + "$"));
+    });
+
   test("cancelling after a timeout shows what the core has", async ({
     page,
   }) => {
@@ -554,6 +590,7 @@ test.describe("«+ Quyển mới…» in the move box", () => {
     await submit(page);
     await inDialog(page, "Hủy").click();
     await expect(rows(page)).toHaveCount(2);
+    await expect(toast(page).filter({ hasText: message })).toHaveCount(0);
     await expect(row(page, "Tên 2")).toHaveCount(0);
   });
 
