@@ -16,7 +16,7 @@
     formatDay,
     nextRecordKind,
     parseDay,
-    versionNo,
+    localDay,
     type ProgressAction,
     type ProgressData,
   } from "./progress";
@@ -43,7 +43,8 @@
   const chapter = $derived(
     data.chapters.find((item) => item.chapter_id === chapterId),
   );
-  const newest = () => chapter?.revisions.at(-1)?.revision_id ?? "";
+  const newest = () =>
+    chapter?.revisions.findLast((r) => r.pickable !== false)?.revision_id ?? "";
   let revisionId = $state(
     untrack(() => (start.kind === "record" && start.revision_id) || newest()),
   );
@@ -70,23 +71,28 @@
       : undefined,
   );
   const revisions = $derived(
-    (chapter?.revisions ?? []).toReversed().map((item) => ({
-      value: item.revision_id,
-      label: t("progress.version", { number: item.version_no }),
-    })),
+    (chapter?.revisions ?? [])
+      .filter((r) => r.pickable !== false)
+      .toReversed()
+      .map((item) => ({
+        value: item.revision_id,
+        label: t("progress.version", { number: item.version_no }),
+      })),
   );
   const targets = $derived(
-    data.targets.map(({ target_id, name }) => ({
-      value: target_id,
-      label: name,
-    })),
+    data.targets
+      .filter((t) => !data.connected || start.kind !== "record" || t.is_default)
+      .map(({ target_id, name }) => ({
+        value: target_id,
+        label: name,
+      })),
   );
   const targetName = $derived(
     targets.find((item) => item.value === targetId)?.label ?? "",
   );
   const ready = $derived(
     chapter !== undefined &&
-      versionNo(chapter, revisionId) !== null &&
+      revisions.some((r) => r.value === revisionId) &&
       targetName !== "",
   );
 
@@ -119,8 +125,15 @@
         chapter_id: chapterId,
         target_id: targetId,
         language_tag: data.language_tag,
-        ...nextRecordKind(data, chapterId, targetId, result.utc_ms),
+        ...(data.connected
+          ? {
+              record_kind: "publish" as const,
+              replaces_publication_id: null,
+            }
+          : nextRecordKind(data, chapterId, targetId, result.utc_ms)),
         published_utc_ms: result.utc_ms,
+        local_day: localDay(result.utc_ms),
+        tz_offset_min: -new Date(result.utc_ms).getTimezoneOffset(),
         published_link: link.trim() || null,
         revision_id: revisionId,
       },

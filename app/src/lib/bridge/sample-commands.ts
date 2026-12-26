@@ -95,12 +95,18 @@ interface SampleDoc {
   blank_history?: boolean;
 }
 
+import type { PubStoryProgressGetRes } from "../types/gen/PubStoryProgressGetRes";
+type PublicationState = Pick<
+  PubStoryProgressGetRes,
+  "records" | "targets" | "readiness" | "untargeted"
+>;
 interface SampleState {
   timelines?: TlTimeline[];
   goals?: JourGoal[];
   goalPins?: string[];
   milestones?: JourMilestone[];
   pins?: string[];
+  publications?: Record<string, PublicationState>;
   stories: SampleStory[];
   chapters: SampleChapter[];
   // Trống ở bản mẫu đã lưu trước P-B58.
@@ -652,6 +658,14 @@ export function sampleCommands(
         options.backup?.picker === "cancel" ? null : "D:\\Xuất\\Chương",
       ),
     ) as Promise<string | null>;
+  const publications = (id: string): PublicationState =>
+    ((state.publications ??= {})[id] ??= {
+      records: [],
+      targets: [],
+      readiness: [],
+      untargeted: [],
+    });
+  const allPages = () => Object.values(state.publications ?? {});
   const milestones = (state.milestones ??= []);
   const pins = (state.pins ??= []);
   function milestone(id: string): JourMilestone {
@@ -951,6 +965,108 @@ export function sampleCommands(
       once(op_id, () => {
         const i = pins.indexOf(milestone_id);
         if (i >= 0) pins.splice(i, 1);
+        return {};
+      }),
+    pubStoryProgressGet: ({ context_id }) =>
+      libraryRead(() => {
+        const story = state.stories.find((s) => s.context_id === context_id);
+        if (!story) return fail("notfound.object");
+        const chapters = state.chapters
+          .filter((c) => !c.archived && c.story_id === story.story.story_id)
+          .sort((a, b) => a.sort_key.localeCompare(b.sort_key))
+          .map((c) => {
+            const doc = c.doc_id && state.docs[c.doc_id];
+            return {
+              ...toChapter(c),
+              stage: null,
+              revisions:
+                doc && !doc.blank_history
+                  ? [
+                      {
+                        revision_id: doc.revision_id,
+                        version_no: 1,
+                        pickable: true,
+                      },
+                    ]
+                  : [],
+            };
+          });
+        return {
+          enabled: true,
+          language_tag: "vi",
+          story_title: story.story.title,
+          volumes: story.volumes,
+          chapters,
+          ...structuredClone(publications(context_id)),
+        };
+      }),
+    pubTargetCreate: (req) =>
+      once(req.op_id, () => {
+        const page = publications(findStory(req.story_id).context_id);
+        page.targets.push({
+          target_id: req.op_id,
+          name: req.name,
+          is_default: !page.targets.length,
+        });
+        return { target_id: req.op_id };
+      }),
+    pubRecordAdd: (req) =>
+      once(req.op_id, () => {
+        const page = publications(req.context_id);
+        if (
+          !page.targets.some(
+            (t) => t.is_default && t.target_id === req.target_id,
+          )
+        )
+          return fail("conflict.state");
+        page.records.push({
+          ...req,
+          publication_id: req.op_id,
+          record_kind: "publish",
+          replaces_publication_id: null,
+          revision_id: req.revisions[0]?.revision_id ?? null,
+          local_day: Math.floor(
+            (req.published_utc_ms + req.tz_offset_min * 60000) / 86400000,
+          ),
+        });
+        page.readiness = page.readiness.filter(
+          (r) =>
+            r.chapter_id !== req.chapter_id || r.target_id !== req.target_id,
+        );
+        return { publication_id: req.op_id };
+      }),
+    pubRecordBind: (req) =>
+      once(req.op_id, () => {
+        const item = allPages()
+          .flatMap((p) => p.records)
+          .find((r) => r.publication_id === req.publication_id);
+        if (!item) return fail("notfound.object");
+        item.revision_id = req.revisions[0]?.revision_id ?? null;
+        return {};
+      }),
+    pubReadinessConfirm: (req) =>
+      once(req.op_id, () => {
+        const page = publications(req.context_id);
+        page.readiness = page.readiness.filter(
+          (r) => r.chapter_id !== req.chapter_id,
+        );
+        page.readiness.push({ ...req, progress_id: req.op_id });
+        return { progress_id: req.op_id };
+      }),
+    pubReadinessRevoke: (req) =>
+      once(req.op_id, () => {
+        for (const page of allPages())
+          page.readiness = page.readiness.filter(
+            (r) => r.progress_id !== req.progress_id,
+          );
+        return {};
+      }),
+    libProgressRevoke: (req) =>
+      once(req.op_id, () => {
+        for (const page of allPages())
+          page.untargeted = page.untargeted.filter(
+            (r) => r.progress_id !== req.progress_id,
+          );
         return {};
       }),
     vaultLastGet: () =>
@@ -1537,6 +1653,7 @@ export function sampleCommands(
         const enabled = new Set([
           "jour.goal",
           "lib.core",
+          "lib.pub",
           "ed.core",
           "ver.core",
           "search.all",
