@@ -71,10 +71,10 @@ Vẽ danh sách rút gọn cho 3.000 Chương trong một chỗ chứa (chủ d�
 
 ## Bàn giao
 
-- **Đã đọc 12/12 mục bước + 11/11 mục phiếu**, ma-ts 1/1. Đọc thêm A21 §1, phiên bản trong README thiết kế, mẫu nợ hình và PR để đối chiếu quyết định. Tra SO_HUU, danh mục, tham số, lỗi và lệnh để kiểm phạm vi. Xem router.ts, story-reader.svelte.ts, library-adapter.ts và luồng đóng ChapterPanel, MoveDialog, MoveSteps để kiểm điều hướng, đọc lại và thứ tự đóng. Xem các đoạn thử và móc IPC để dựng ca.
-- **Đã xong** Cùng dùng MAIN_CHAPTER_KIND trong draft-moves.ts và sample-commands.ts (khởi tạo, tạo, dùng lại, chuyển bản thảo). Không còn so kind_id với KIND.chapter. Đóng hộp đọc lại Quyển do lượt này tạo, chỉ báo khi còn trống, mở đúng Quyển. Không xóa khi Hủy.
-- **Chỗ lệch bản sao** A21 mục 1 `1798123671-83e7` giữ cây hai bước, vị trí, kiểu chữ và token. Sau khi đóng thêm câu và nút Mở Quyển bằng Toast theo hợp đồng. Không có kích thước mới. [Ảnh](../../app/tests/screenshots/P-E08) · [Nợ hình](../phat-trien/no-hinh/P-E08.md).
-- **Kiểm** Đỏ thật khi dùng main và Hủy sau hết hạn hoặc dọn lỗi. Truyện trống, đọc lỗi, chưa tạo và đã dời là hồi quy xanh. Đạt 11/11 trọng tâm, quick_check 6/6, fmt, 5 lệnh Python, 3 lệnh pnpm, Node 371/371. Playwright Chromium 156 đạt 80/81 trong ba tệp liên quan.
-- **Còn mở** export-markdown.spec.js:416 mất focus cả trên main c4cb8212. CDN Chromium trả 403. Clippy và cargo test thiếu glib-2.0.pc, máy không có sudo. CI xem #935. Windows chờ người kiểm.
-- **Tiêu hao** 1 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo.
+- **Đã đọc 6/6 mục bước + 11/11 mục phiếu** khi sửa góp ý. Lúc nhận đã đọc 12/12, 11/11 và ma-ts 1/1. Ngoài mục lục đã đối chiếu A21 §1, phiên bản và mẫu nợ hình, SO_HUU, danh mục, tham số, lỗi, lệnh. Tra volume.rs:91–106 để kiểm ID tạo, MoveSteps, ChapterPanel, undo-toast, Toast, shell/toast, router, story-reader, library-adapter và kiểu ID để kiểm thứ tự đóng, đọc kho, Hoàn tác và điều hướng. Xem móc IPC và bộ thử để tái hiện.
+- **Đã xong** draft-moves.ts và sample-commands.ts dùng MAIN_CHAPTER_KIND khi đếm, khởi tạo, tạo, dùng lại và đổi bản thảo. Không còn so kind_id với KIND.chapter. Khi mất phản hồi tạo Quyển, dùng op_id đối chiếu kho lúc đóng. Chỉ báo Quyển mới còn trống, không gửi lại hay xóa. Khi đổi đích thành công, cùng thông báo có Hoàn tác và Mở Quyển.
+- **Chỗ lệch bản sao** A21 mục 1 `1798123671-83e7` giữ hai bước và token. Thêm câu và nút Mở Quyển vào Toast theo hợp đồng. [Ảnh](../../app/tests/screenshots/P-E08) · [Nợ hình](../phat-trien/no-hinh/P-E08.md).
+- **Kiểm** Trong app, `node_modules/.bin/playwright test -c /tmp/pw.cjs live-structure.spec.js -g 'E08 B'` (Chromium hệ thống) đỏ B1 thiếu thông báo và hai ca B2 thiếu Hoàn tác. Sau sửa 6/6 xanh kể cả hết hạn trước ghi, đọc lỗi, Quyển dùng lại. Lượt live-structure đạt 41/41, sau đó nhóm 6 ca có thêm ca dùng lại. Đạt fmt, 5 bộ Python, 3 lệnh pnpm và Node 371/371.
+- **Còn mở** Clippy và cargo test thiếu glib-2.0.pc. Ca focus export-markdown.spec.js:416 cũng lỗi trên main c4cb8212. CI xem #935. Windows chờ người kiểm.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
 - **Câu hỏi cho chủ dự án** Không có.
