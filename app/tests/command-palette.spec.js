@@ -108,7 +108,10 @@ test("the command palette finds layouts, inserts and profiles", async ({
   );
   await input(page).fill(">mo wiki");
   await expect(rows(page).first()).toContainText("Các màn");
+  await expect(rows(page)).toContainText(["Mở Wiki"]);
   // Màn cần tham số không mở trống được nên không có lệnh.
+  await input(page).fill(">mo ho so wiki");
+  await expect(rows(page)).toHaveCount(0);
   await input(page).fill(">ho so dang dung");
   await expect(rows(page)).toHaveCount(0);
   await input(page).fill(">bang lenh va mo nhanh");

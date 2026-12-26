@@ -3,6 +3,7 @@
 import { getContext, setContext } from "svelte";
 import type { AppError } from "../types/gen/AppError";
 import type { WritingCommands } from "./commands";
+import type { ScopeFeatures } from "./scope-features";
 
 // Câu và một bước tiếp cho một lỗi, theo bảng lỗi B4.
 export interface ErrorAdvice {
@@ -17,6 +18,10 @@ export interface AppCommands extends WritingCommands {
   readonly backupError: (error: AppError) => ErrorAdvice;
   // Kho đang mở. Trạng thái sống lâu hơn một màn phải bỏ đi khi giá trị này đổi.
   readonly vaultFolder: () => string | null;
+  // Kho hiện tại mở ở chế độ chỉ đọc (`vault_status.read_only`).
+  readonly readOnly: () => boolean;
+  // Bộ đọc tính năng hiệu lực có nhớ theo phạm vi; bỏ khi đổi kho hoặc gặp `module.off`.
+  readonly features: ScopeFeatures;
 }
 
 const APP_COMMANDS = Symbol("app-commands");

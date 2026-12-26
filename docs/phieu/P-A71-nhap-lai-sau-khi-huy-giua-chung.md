@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-25 15:50 (UTC+07:00)
 - **Ảnh hưởng đến** `n1_vault/import`; phiếu nối nhập gói (dự kiến).
-- **Bản sửa của** Không có. Mô phỏng #840 (câu 1) chạy thử thấy lỗi, tách khỏi [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md); chủ dự án đồng ý 25/12 15:37.
+- **Bản sửa của** Không có. Mô phỏng #840 (câu 1) chạy thử thấy lỗi, tách khỏi [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md); chủ dự án đồng ý 25/12 15:37. Sửa 25/12 (TL) theo mô phỏng #877, chủ dự án đồng ý 21:22: căn cứ nhận mục dở, con dở vẫn nạp khi chọn Giữ, xem trước bỏ mục dở khỏi `matches`.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A62](P-A62-so-truoc-nhap-biet-doc-giu-ban-may.md) (#766), [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) (cùng `reconcile.rs`, `children.rs`); **Mở khóa** phiếu nối nhập gói (dự kiến)
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #877 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-A62](P-A62-so-truoc-nhap-biet-doc-giu-ban-may.md) (#766) (cùng `reconcile.rs`, `children.rs`; [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) đã gộp #881); **Mở khóa** phiếu nối nhập gói (dự kiến)
 
 ## Mục lục đọc
 
-**8 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A71`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**13 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A71`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -21,6 +21,11 @@
 | 6 | `docs/phat-trien/sqlite/workspace/nen/0001_n1_kho.sql` | dòng 150–197 | 150–197 | 222 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/import/tests/outside_package/replacement/matching.rs` | dòng 316–347 | 316–347 | 118 |
 | 8 | `docs/phieu/P-A26-nhap-goi-thu-lai-huy-don-va-moc.md` | dòng 25–45 | 25–45 | 436 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 130–169 | 130–169 | 133 |
+| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 129–245 | 129–245 | 313 |
+| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/children.rs` | dòng 84–124 | 84–124 | 140 |
+| 12 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 95–125 | 95–125 | 87 |
+| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 253–271 | 253–271 | 55 |
 
 
 ## Mục tiêu
@@ -56,13 +61,13 @@ Mô phỏng hủy đúng sau lô đầu rồi nhập bằng việc mới:
 | 1 | Hủy sau lô đầu; lượt mới không chọn gì; mở lại kho | bằng nhập một mạch, `unresolved_items` trống |
 | 2 | Ca 1 với gói có Arc, ý tưởng, hồ sơ ở Lưu trữ | như ca 1, đúng trạng thái |
 | 3 | Hủy sau một lô mô-đun, khi mô-đun khác chưa ghi | phần đã ghi giống hệt, phần còn lại vào |
-| 4 | Ca 1, lượt mới chọn Giữ cho Truyện; chọn Sao chép | mục dở vẫn được nạp; bản sao đủ, Truyện dở giữ nguyên |
-| 5 | Hủy, sửa tên một Chương đã vào kho, nhập lại | chỉ hỏi Chương đó |
+| 4 | Ca 1, lượt mới chọn Giữ cho Truyện; chọn Sao chép | mục dở, **cả bản ghi con dở** của Truyện, vẫn được nạp; bản sao đủ, Truyện dở giữ nguyên |
+| 5 | Hủy, sửa tên một Chương đã vào kho, nhập lại | chỉ hỏi Chương đó; bản ghi con dở vẫn nạp |
 | 6 | Kho có sẵn Truyện, tác giả đã sửa một cảnh; nhập, hủy sau lô đầu, nhập lại | cảnh đó vẫn được hỏi, không bị ghi đè |
 | 7 | Nhập trọn, xóa vĩnh viễn một cảnh, nhập lại | cảnh không sống lại, như nay |
 | 8 | Hủy hai lần ở hai lô khác nhau, rồi nhập | như ca 1 |
 | 9 | Hủy rồi nhập gói **khác** của cùng Truyện | mục dở nạp theo gói mới, mục đã đủ thì so như nay |
-| 10 | Xem trước sau khi hủy | mục dở là mới |
+| 10 | Xem trước sau khi hủy | mục dở không có trong `matches`, như mục chưa có ở máy |
 
 ## Phạm vi sửa
 
@@ -70,7 +75,9 @@ Mô phỏng hủy đúng sau lô đầu rồi nhập bằng việc mới:
 
 ## Hợp đồng
 
-- Căn cứ để biết mục dở do người làm chọn ở kế hoạch, kèm lý do vì sao không nhận nhầm. Hướng TL nghiêng: biên nhận của **mọi** lượt nhập trước trong kho (`op_item_results`): có biên nhận dòng sổ mà không lượt nào có biên nhận thân. Kiểm trước là biên nhận có bị dọn không; bị dọn thì cần hỏi codec «mục này có thân chưa» bằng một phương thức mới có mặc định, nêu ở kế hoạch.
+- Căn cứ để biết mục dở do người làm chọn ở kế hoạch, kèm lý do vì sao không nhận nhầm. Hướng TL nghiêng: biên nhận của **mọi** lượt nhập trước trong kho (`op_item_results`): có biên nhận dòng sổ mà không lượt nào có biên nhận thân. Mô phỏng đã tra: `crates/` không có chỗ nào xóa `op_item_results`, `op_jobs`.
+- **So biên nhận thân** theo `target_id`, `target_kind` và tiền tố `{codec}:` của `item_key`, không so cả chuỗi khóa, vì dạng khóa đổi giữa `{codec}:{id}` và `{codec}:{kind}:{id}` theo gói. Chỉ `take_incoming`, `copy`, `reuse` là đã có thân; `unresolved`, `keep_local` thì chưa.
+- **Con dở xét trước lựa chọn của cha.** `apply/children.rs` hiện trả `KeepLocal` hay `Unresolved` theo Truyện; với con chưa từng có thân thì nạp, dù Truyện chọn Giữ hay đang có Chương phải hỏi.
 - Không đổi `ImportRequest`, `ImportPreview`, mã lỗi.
 
 ## Miền hỗ trợ

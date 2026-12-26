@@ -1,4 +1,4 @@
-//! Nghiệm thu migration `m07_moc/0002_bo_sung_bien_va_dong.sql` qua đường mở kho N1.
+//! Nghiệm thu các migration `m07_moc` từ 0002 qua đường mở kho N1.
 
 use super::*;
 
@@ -607,7 +607,7 @@ fn p_m43_01_preserves_valid_rows_and_matches_fresh_schema() {
     assert_eq!(before.1.len(), 1);
     assert_eq!(before.2.len(), 1);
 
-    let upgraded_vault = legacy.open();
+    let upgraded_vault = legacy.open_m7_through(2);
     upgraded_vault
         .read(DbFile::Workspace, |conn| {
             assert_eq!(applied_sequence(conn), 2);
@@ -687,7 +687,7 @@ fn p_m43_01_preserves_valid_rows_and_matches_fresh_schema() {
     }
 
     let fresh = TestWorkspace::new();
-    let fresh_vault = fresh.open();
+    let fresh_vault = fresh.open_m7_through(2);
     drop(fresh_vault);
     assert_eq!(rows(&upgraded, SCHEMA), rows(&fresh.snapshot(), SCHEMA));
 }
@@ -1166,4 +1166,30 @@ fn p_m43_08_invalid_legacy_row_rolls_back_entire_migration() {
 
     // Kho vẫn mở lại được bằng bộ chạy giới hạn ở 0001.
     drop(legacy.open_m7_0001());
+}
+
+// Nghiệm thu P-M63: 10. Kho 0002 có sẵn bản ghi: mọi cột cũ nguyên, mọi hàng đang dùng.
+#[test]
+fn removed_column_keeps_existing_rows_live() {
+    let legacy = TestWorkspace::new();
+    let old_vault = legacy.open_m7_through(2);
+    let refs = run_write(&old_vault, seed_refs);
+    run_write(&old_vault, |tx| seed_valid_legacy_rows(tx, &refs));
+    drop(old_vault);
+    let tables = ["moc_fact_states", "moc_relation_states", "moc_knowledge"]
+        .map(|table| format!("SELECT * FROM {table} ORDER BY 1"));
+    let read = |conn: &Connection| tables.each_ref().map(|sql| rows(conn, sql));
+    let mut expected = read(&legacy.snapshot());
+    assert!(expected.iter().all(|table| table.len() == 1));
+    expected[0][0].push(Value::Null);
+
+    drop(legacy.open());
+    let upgraded = legacy.snapshot();
+    assert_eq!(applied_sequence(&upgraded), 3);
+    assert_eq!(read(&upgraded), expected);
+    assert!(rows(&upgraded, "PRAGMA foreign_key_check").is_empty());
+
+    let fresh = TestWorkspace::new();
+    drop(fresh.open());
+    assert_eq!(rows(&upgraded, SCHEMA), rows(&fresh.snapshot(), SCHEMA));
 }

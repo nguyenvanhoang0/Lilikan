@@ -460,6 +460,7 @@ fn c07_distinguishes_legacy_samples_from_invalid_utf8_and_unicode() {
 mod legacy_cases;
 mod zip_cases;
 
+mod dangling_reference;
 mod receipt_batches;
 
 mod outside_package;
@@ -519,4 +520,5 @@ fn p_a43_copy_plan_distinguishes_an_object_from_a_revision() {
         .unwrap();
 }
 mod config_resume;
+mod kept_doc_compare;
 mod story_copy;

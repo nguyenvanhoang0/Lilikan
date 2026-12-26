@@ -1,12 +1,38 @@
 //! So các nhóm con trước khi hòa giải, trên cùng ánh xạ được dùng để nạp.
 
+use serde_json::Value;
 use uuid::Uuid;
 
 use super::{
     AppError, BTreeMap, BTreeSet, CompareRows, Connection, ImportComparison, ImportLocalState,
-    ImportRows, Match, Parent, Reconciliation, RestoreCodecRegistry, parents, read_object,
-    require_uuid, text,
+    ImportRows, Match, Parent, Reconciliation, RestoreCodec, RestoreCodecRegistry, parents,
+    read_object, require_uuid, text,
 };
+
+fn collect_bound_kept_docs(
+    record: &Value,
+    codec: &dyn RestoreCodec,
+    hypothetical: &super::super::ImportCompareContext,
+    out: &mut BTreeSet<Uuid>,
+) {
+    let mut take = |item: &Value, doc_field: &str| {
+        if let Some(doc) = super::uuid(item, doc_field)
+            && hypothetical.keeps_local_doc(doc)
+        {
+            out.insert(doc);
+        }
+    };
+    for &(path, _anchor, _binding, doc_field) in codec.anchor_bindings(record) {
+        if path.is_empty() {
+            take(record, doc_field);
+        } else {
+            let Ok(()) = super::super::reference_path::visit(record, path, &mut |item| {
+                take(item, doc_field);
+                Ok::<_, std::convert::Infallible>(())
+            });
+        }
+    }
+}
 
 impl Reconciliation<'_> {
     /// Chỉ so đối tượng độc lập có thật ở đích. Khi tiếp tục, bỏ lô đã bền
@@ -17,7 +43,12 @@ impl Reconciliation<'_> {
         source: ImportRows<'_>,
         codecs: &RestoreCodecRegistry<'_>,
         skip: impl Fn(&str, Uuid) -> bool,
+        mut settled: Option<&mut BTreeMap<Uuid, Vec<Uuid>>>,
     ) -> Result<(), AppError> {
+        let context = self.compare_context();
+        let hypothetical = settled
+            .is_some()
+            .then(|| super::super::ImportCompareContext::new(self.kept_docs(true)));
         for (name, records) in source.modules {
             let Some(codec) = codecs.get(name) else {
                 continue;
@@ -34,7 +65,20 @@ impl Reconciliation<'_> {
                 {
                     continue;
                 }
-                let comparison = codec.matches_existing(db, &self.remap_module(record, codec))?;
+                let mapped = self.remap_module(record, codec);
+                let comparison = codec.matches_existing_import(db, &mapped, &context)?;
+                if comparison == ImportComparison::Different
+                    && let (Some(out), Some(hypothetical)) = (settled.as_deref_mut(), &hypothetical)
+                    && !hypothetical.is_empty()
+                    && codec.matches_existing_import(db, &mapped, hypothetical)?
+                        == ImportComparison::Same
+                {
+                    let mut docs = BTreeSet::new();
+                    collect_bound_kept_docs(&mapped, codec, hypothetical, &mut docs);
+                    if !docs.is_empty() {
+                        out.insert(id, docs.into_iter().collect());
+                    }
+                }
                 self.module_comparisons.insert(id, comparison);
             }
         }
@@ -63,6 +107,7 @@ impl Reconciliation<'_> {
         source: ImportRows<'_>,
         codecs: &RestoreCodecRegistry<'_>,
         result: impl Fn(&str) -> Option<&'r str>,
+        settled: Option<&mut BTreeMap<Parent, Vec<Uuid>>>,
     ) -> Result<BTreeMap<Parent, bool>, AppError> {
         let mut parents = BTreeSet::new();
         for (&id, &kind) in &self.parent_kinds {
@@ -127,6 +172,11 @@ impl Reconciliation<'_> {
             }
         }
 
+        let context = self.compare_context();
+        let hypothetical = settled
+            .is_some()
+            .then(|| super::super::ImportCompareContext::new(self.kept_docs(true)));
+        let mut different: BTreeMap<Parent, Vec<(&dyn RestoreCodec, Value)>> = BTreeMap::new();
         let mut groups = BTreeMap::new();
         for (name, records) in source.modules {
             let Some(codec) = codecs.get(name) else {
@@ -152,8 +202,32 @@ impl Reconciliation<'_> {
                     &mut mapped,
                     |doc, context, version| Ok(self.reused_working_version(doc, context, version)),
                 )?;
-                let same = codec.matches_existing(db, &mapped)? == ImportComparison::Same;
+                let same =
+                    codec.matches_existing_import(db, &mapped, &context)? == ImportComparison::Same;
                 *groups.entry(parent).or_insert(true) &= same;
+                if !same && settled.is_some() {
+                    different.entry(parent).or_default().push((codec, mapped));
+                }
+            }
+        }
+        if let (Some(out), Some(hypothetical)) = (settled, &hypothetical)
+            && !hypothetical.is_empty()
+        {
+            for (parent, records) in different {
+                let mut docs = BTreeSet::new();
+                let mut all_same = true;
+                for (codec, mapped) in records {
+                    if codec.matches_existing_import(db, &mapped, hypothetical)?
+                        != ImportComparison::Same
+                    {
+                        all_same = false;
+                        break;
+                    }
+                    collect_bound_kept_docs(&mapped, codec, hypothetical, &mut docs);
+                }
+                if all_same && !docs.is_empty() {
+                    out.insert(parent, docs.into_iter().collect());
+                }
             }
         }
         Ok(groups)

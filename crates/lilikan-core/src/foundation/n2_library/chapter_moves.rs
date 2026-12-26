@@ -151,7 +151,9 @@ pub fn move_chapters(
 }
 
 /// Đưa mọi Chương của lượt `move_op_id` về đúng Quyển và khóa cũ, rồi bỏ Quyển mà lượt đó đã
-/// tạo nếu nó còn trống. Truyền `volume_hooks` của các mô-đun có mục đặt trong Quyển.
+/// tạo nếu nó còn trống. Khóa cũ đang do Chương ngoài nhóm giữ (kể cả Lưu trữ, tách rời và
+/// `purged_stub`) thì đặt ngay trước khóa cũ đó để không trùng khóa. Truyền `volume_hooks` của các
+/// mô-đun có mục đặt trong Quyển.
 /// Gửi lại cùng `op_id` không ghi thêm. Trả `conflict.state` khi lượt không phải lượt dời, đã
 /// được hoàn tác, có Chương đã dời tiếp, Lưu trữ hay xóa, hoặc Quyển cũ không còn.
 pub fn undo_move_chapters(
@@ -171,6 +173,7 @@ pub fn undo_move_chapters(
         let before = read_chapters(tx, context_id)?;
         let current: HashMap<_, _> = before.iter().map(|c| (c.chapter_id, c)).collect();
         let mut checked = HashSet::new();
+        let mut planned = Vec::with_capacity(origin.chapters.len());
         for (id, from, to) in &origin.chapters {
             let chapter = current
                 .get(id)
@@ -181,7 +184,28 @@ pub fn undo_move_chapters(
             {
                 require_volume(tx, origin.story_id, volume).map_err(former_volume_gone)?;
             }
-            place_chapter(tx, context_id, chapter, from.volume_id, &from.sort_key)?;
+            planned.push((chapter, from));
+        }
+
+        let group: HashSet<_> = origin.chapters.iter().map(|(id, ..)| *id).collect();
+        let occupied = occupied_keys(tx, context_id, &group)?;
+        let mut deferred = Vec::new();
+        for (chapter, from) in planned {
+            if occupied.contains(&from.sort_key) {
+                deferred.push((chapter, from));
+            } else {
+                place_chapter(tx, context_id, chapter, from.volume_id, &from.sort_key)?;
+            }
+        }
+        // Đặt sau khi mọi khóa trống đã về chỗ, tránh chọn trúng khóa cũ của Chương lượt 1.
+        for (chapter, from) in deferred {
+            move_before(
+                tx,
+                context_id,
+                chapter,
+                from.volume_id,
+                Some(&from.sort_key),
+            )?;
         }
 
         let moved: Vec<_> = origin.chapters.iter().map(|(id, ..)| *id).collect();
@@ -434,6 +458,28 @@ fn undo_recorded(tx: &Transaction<'_>, op_id: OpId, move_op_id: OpId) -> Result<
         Some(false) => Err(conflict("op_id already used")),
         None => Ok(false),
     }
+}
+
+/// Mọi khóa trong `chapter_placements` của nhánh trừ nhóm `group` (gồm cả Lưu trữ, tách rời và
+/// `purged_stub`) để khớp cách chọn chỗ của `previous_key`.
+fn occupied_keys(
+    tx: &Transaction<'_>,
+    context_id: ContextId,
+    group: &HashSet<ChapterId>,
+) -> Result<HashSet<String>, AppError> {
+    let mut stmt =
+        tx.prepare("SELECT chapter_id, sort_key FROM chapter_placements WHERE context_id = ?1")?;
+    let rows = stmt.query_map([context_id.to_bytes()], |row| {
+        Ok((ChapterId::from_bytes(row.get(0)?), row.get::<_, String>(1)?))
+    })?;
+    let mut keys = HashSet::new();
+    for row in rows {
+        let (id, key) = row?;
+        if !group.contains(&id) {
+            keys.insert(key);
+        }
+    }
+    Ok(keys)
 }
 
 fn stamp_of(chapters: &[Chapter]) -> String {

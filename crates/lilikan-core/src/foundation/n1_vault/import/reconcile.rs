@@ -568,6 +568,16 @@ impl<'a> Reconciliation<'a> {
         self.module_ids.contains(&(OBJECTS, id))
     }
 
+    /// Bản ghi nền phải chờ thân mô-đun vào kho mới ghi được.
+    /// Lượt Lưu trữ và các mục của lượt đi cùng lô đầu: chúng chỉ trỏ dòng `objects`, đã có ở
+    /// lô đó, còn `objects.archive_op_id` trỏ ngược lại lượt nên tách lô là treo tham chiếu.
+    pub(super) fn waits_for_module(&self, record: &Value) -> bool {
+        !matches!(
+            record["kind"].as_str(),
+            Some("archive_op" | "archive_op_item")
+        ) && self.refers_to_module(record)
+    }
+
     pub(super) fn refers_to_module(&self, record: &Value) -> bool {
         record["kind"] != OBJECTS
             && record.as_object().is_some_and(|fields| {
@@ -955,6 +965,27 @@ impl<'a> Reconciliation<'a> {
         context
             .is_none_or(|context| contexts.contains(&context))
             .then_some(doc)
+    }
+
+    /// Các Doc giữ đầu bản máy theo ID đích, khớp điều kiện `apply::observe_head`.
+    /// Khi `hypothetical` đúng (xem trước), coi mọi Doc đủ điều kiện như đã chọn Giữ.
+    pub(super) fn kept_docs(&self, hypothetical: bool) -> BTreeSet<Uuid> {
+        self.changed_heads
+            .iter()
+            .filter(|(doc, contexts)| {
+                !self.copies_object(**doc)
+                    && !self.blocked_docs.contains(doc)
+                    && (hypothetical || self.doc_decision(**doc) == Some(ImportDecision::KeepLocal))
+                    && contexts
+                        .iter()
+                        .any(|context| !self.reused_heads.contains_key(&(**doc, *context)))
+            })
+            .map(|(doc, _)| self.remap_object(*doc))
+            .collect()
+    }
+
+    pub(super) fn compare_context(&self) -> super::ImportCompareContext {
+        super::ImportCompareContext::new(self.kept_docs(false))
     }
 
     pub(super) fn document(&self, record: &Value) -> Option<Uuid> {

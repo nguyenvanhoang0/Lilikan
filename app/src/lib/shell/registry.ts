@@ -25,6 +25,8 @@ export interface FeatureView {
   // ray dùng biểu tượng chung và `titleKey`.
   iconPath?: string;
   shortKey?: string;
+  // Mở không kèm tham số trong tuyến thì màn không có gì để hiện, nên Bảng lệnh bỏ qua.
+  needsParams?: boolean;
 }
 
 type Register = readonly FeatureView[];

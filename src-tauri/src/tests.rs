@@ -34,6 +34,9 @@ mod translation;
 // Dấu thao tác editor cho nhật ký (P-B14).
 mod activity;
 
+// Đọc cấu hình hiệu lực và library_id cho màn (P-C26).
+mod configuration;
+
 // Đóng và đọc kết cục sự cố cửa sổ (P-B16).
 mod incident;
 

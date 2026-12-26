@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-25 15:02 (UTC+07:00)
 - **Ảnh hưởng đến** `m02_wiki`; danh sách và trang hồ sơ của [P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md) khi nối (P-B47, dự kiến).
-- **Bản sửa của** Không có. Câu 1 của lượt duyệt #835 ([P-M73](P-M73-lenh-doc-wiki-day-du.md)). Chủ dự án đồng ý 25/12 14:56.
+- **Bản sửa của** Không có. Câu 1 của lượt duyệt #835 ([P-M73](P-M73-lenh-doc-wiki-day-du.md)). Chủ dự án đồng ý 25/12 14:56. Sửa 25/12 (TL) theo mô phỏng #876, chủ dự án đồng ý 21:22: ca 6 đặt thẳng trạng thái đã xóa vĩnh viễn để bắt đúng điều kiện mới.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #876 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M73](P-M73-lenh-doc-wiki-day-du.md) đã gộp #835); **Mở khóa** P-B47 (dự kiến)
 
 ## Mục lục đọc
 
-**5 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M77`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**6 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M77`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,6 +18,7 @@
 | 3 | `crates/lilikan-core/src/modules/m02_wiki/tests/read_model.rs` | dòng 243–315 | 243–315 | 253 |
 | 4 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle/purge.rs` | dòng 60–95 | 60–95 | 194 |
 | 5 | `app/src/lib/features/wiki-browse/sample.ts` | dòng 192–210 | 192–210 | 69 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/tests/read_model.rs` | dòng 693–716 | 693–716 | 108 |
 
 
 ## Mục tiêu
@@ -35,7 +36,7 @@ Hiện nay lõi chỉ trả tên chính của hồ sơ đã gộp, trong khi d�
 | 3 | Bí danh của hồ sơ đã gộp trùng từng ký tự với bí danh của Ông Sáu | một dòng, `merged = true` |
 | 4 | Bí danh của hồ sơ đã gộp trùng tên chính của Ông Sáu | không có trong danh sách |
 | 5 | Hồ sơ đã gộp có tên chờ duyệt và tên bị bỏ | hai tên này không có |
-| 6 | Hồ sơ đã gộp bị xóa vĩnh viễn | không còn tên nào của nó |
+| 6 | Hồ sơ đã gộp bị xóa vĩnh viễn: qua hàm xóa, và đặt thẳng `lifecycle = 'purged_stub'` mà còn dòng `wiki_names` | không còn tên nào của nó |
 | 7 | Hai hồ sơ đã gộp cùng có bí danh «Tư Đò» | một dòng |
 
 ## Phạm vi sửa
@@ -47,6 +48,8 @@ Hiện nay lõi chỉ trả tên chính của hồ sơ đã gộp, trong khi d�
 - `read_other_names`: thêm một nhánh vào `names`, lấy `wiki_names` đã xác nhận (`review_code = 'confirmed'`) của mọi hồ sơ trong `merged`, `merged = 1`, cùng điều kiện `lifecycle <> 'purged_stub'` với tên chính. TL đã thử trên `a97054c`: mọi ca cũ của `m02_wiki` vẫn đạt.
 - `merged` nay có nghĩa «tên đến từ một hồ sơ đã gộp vào», là tên chính hoặc bí danh. Sửa chú thích của trường. Quy tắc trùng giữ như P-M73: một dòng, `merged = true` thắng.
 - Vẫn một câu đọc cho cả lô hồ sơ.
+- Không lọc hồ sơ trung gian ở Lưu trữ trong chuỗi gộp, giữ như P-M73; `wiki_profile_find` lọc chặt hơn, là chủ ý, không sửa ở phiếu này.
+- [P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) cũng sửa `read_model.rs`; bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ
 

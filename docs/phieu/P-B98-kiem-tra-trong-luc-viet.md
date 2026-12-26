@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-24 23:50 (UTC+07:00)
 - **Ảnh hưởng đến** cột công cụ của Soạn thảo ([P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md)); [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md), [P-B77](P-B77-cai-dat-giao-dien-phim-tat-tro-giup.md) (đổi nhãn); phiếu nối vào Soạn thảo thật (dự kiến).
-- **Bản sửa của** Không có. A1.2 #115, #118 (thiết kế 24/12, PR #804). Chủ dự án chốt 24/12 23:42: dùng ngưỡng của thiết kế, bật sẵn, chỉ hiện trong mục Kiểm tra. Sửa 25/12 (TL) theo mô phỏng #813, chủ dự án đồng ý 08:26: «Chỗ này» nhớ mọi lần lặp của cụm, vị trí tính trên chuỗi gốc, focus ở lại cột khi bấm dòng, đủ tệp trong Phạm vi.
+- **Bản sửa của** Không có. A1.2 #115, #118 (thiết kế 24/12, PR #804). Chủ dự án chốt 24/12 23:42: dùng ngưỡng của thiết kế, bật sẵn, chỉ hiện trong mục Kiểm tra. Sửa 25/12 (TL) theo mô phỏng #813, chủ dự án đồng ý 08:26: «Chỗ này» nhớ mọi lần lặp của cụm, vị trí tính trên chuỗi gốc, focus ở lại cột khi bấm dòng, đủ tệp trong Phạm vi. Sửa 25/12 (TL) theo mô phỏng #887, chủ dự án đồng ý 21:22: bốn chuỗi mẫu đổi nhãn thay vì hai, số câu liền mở đầu đọc từ tham số.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #813 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #887 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md), [P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md), [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md) đã gộp); **Mở khóa** phiếu nối Kiểm tra vào Soạn thảo thật (dự kiến)
 
 ## Mục lục đọc
 
-**9 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B98`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**11 mục · khoảng 4.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B98`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -22,6 +22,8 @@
 | 7 | `app/src/lib/features/scene-forms/register.sample.ts` | dòng 1–30 | 1–30 | 92 |
 | 8 | `app/src/lib/features/tool-rail/ArrangeTools.svelte` | dòng 1–90 | 1–90 | 369 |
 | 9 | `app/src/lib/features/review-queue/sample.ts` | dòng 46–60 | 46–60 | 83 |
+| 10 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 88–98 | 88–98 | 308 |
+| 11 | `app/src/lib/features/review-queue/sample.ts` | dòng 122–137 | 122–137 | 112 |
 
 
 ## Mục tiêu
@@ -30,7 +32,7 @@
 
 ## Phạm vi sửa
 
-`app/src/lib/features/writing-checks/` (mới), `app/tests/writing-checks.spec.js` (mới), `docs/phat-trien/no-hinh/P-B98.md` (mới); `app/src/lib/editor/word-count.ts`: chỉ tách hàm trả vị trí, ca cũ đạt nguyên. **Đổi nhãn theo #118:** `settings-general/vi.json` khóa `…status_items.chapter_goal` thành «Độ dài chương dự kiến»; `review-queue/sample.ts` hai chỗ «Kiểm tra · Có thể trùng», «Kiểm tra › Có thể trùng» thành «Wiki · …», «Wiki › …», và lệnh Bỏ qua của việc mâu thuẫn dữ liệu, hồ sơ trùng ghi «Bỏ qua, đây là chủ ý» (đúng hai nguồn `kt`, `wt`); nhãn nguồn `kt` trong bộ lọc «Kiểm tra» thành «Wiki»; sửa ở `sample.ts`, `queue.ts`, `ReviewRow.svelte`, `vi.json` của `review-queue`, và hai tệp thử `review-queue.spec.js`, `settings-general.spec.js`. Màn `review-source` là mẫu, không đổi. P-B76 (#777) gộp trước thì đổi luôn hai khóa «Mục tiêu chương» của nó. Không chạm vỏ, `StudioPage.svelte`, `crates/`. Khung tạm: phần hình vào nợ hình.
+`app/src/lib/features/writing-checks/` (mới), `app/tests/writing-checks.spec.js` (mới), `docs/phat-trien/no-hinh/P-B98.md` (mới); `app/src/lib/editor/word-count.ts`: chỉ tách hàm trả vị trí, ca cũ đạt nguyên. **Đổi nhãn theo #118:** `settings-general/vi.json` khóa `…status_items.chapter_goal` thành «Độ dài chương dự kiến»; `review-queue/sample.ts` **bốn** chuỗi «Kiểm tra · Có thể trùng», «Kiểm tra › Có thể trùng» (ở `FINDINGS[0]` và `STALE_FINDING`) thành «Wiki · …», «Wiki › …», và lệnh Bỏ qua của việc mâu thuẫn dữ liệu, hồ sơ trùng ghi «Bỏ qua, đây là chủ ý» (đúng hai nguồn `kt`, `wt`); nhãn nguồn `kt` trong bộ lọc «Kiểm tra» thành «Wiki»; sửa ở `sample.ts`, `queue.ts`, `ReviewRow.svelte`, `vi.json` của `review-queue`, và hai tệp thử `review-queue.spec.js`, `settings-general.spec.js`. Màn `review-source` không sửa; dòng nguồn đầu của nó dùng chung `FINDINGS[0]` nên đổi nhãn theo, tiêu đề «Kiểm tra» giữ. P-B76 (#777) gộp trước thì đổi luôn hai khóa «Mục tiêu chương» của nó. Không chạm vỏ, `StudioPage.svelte`, `crates/`. Khung tạm: phần hình vào nợ hình.
 
 ## Thiết kế
 
@@ -41,7 +43,7 @@
 - **Đăng ký** ở `register.sample.ts`: `writing-checks` (`tool`, `order` 40, nhãn ngắn «Kiểm tra») trên Chương 12 mẫu; `writing-checks-page` (`page`) là vùng viết mẫu cạnh cột, theo khuôn `scene-from-text`. Khóa chữ `writing_checks.`.
 - **Bộ tính** là tệp TS thuần (`checks.ts`), nhận các đoạn `{ id, text }`, ngôn ngữ, ngưỡng và danh sách bỏ qua; không đụng DOM, có bộ thử Node riêng. Thành phần nhận dữ liệu và hàm qua props.
 - **Bốn mục**, theo thứ tự: Lượng chữ, câu, đoạn · Từ lặp gần nhau · Độ dài câu và đoạn · Từ khóa Wiki. «Thành phần văn bản» chỉ có khi chọn bộ định dạng vai trò, app chưa có nên **không vẽ**. Ghi chú, Mệnh đề không nằm ở đây.
-- **Ngưỡng**, để ở một bảng trong `checks.ts`; TL đưa vào `tham_so_mac_dinh.toml` ở PR danh mục riêng:
+- **Ngưỡng** đọc từ `PARAMS.kiem_tra` (tệp sinh từ `tham_so_mac_dinh.toml`), không chép số vào `checks.ts`:
 
   | Ngôn ngữ | Lặp | Trong khoảng | Câu quá | Đoạn quá |
   |---|---|---|---|---|
@@ -55,7 +57,8 @@
   - Từ lặp: tìm cụm nhiều lần nhất mà lần đầu và lần cuối cách nhau không quá khoảng; mỗi từ một dòng, là cụm nhiều lần nhất **chưa bị bỏ qua** (bằng nhau thì cụm đứng trước), xếp số lần giảm dần. Không tính hư từ (danh sách ngắn trong `checks.ts` cho hai ngôn ngữ, liệt kê ở Bàn giao), tên và bí danh Wiki, chuỗi chỉ có số. Hai tiếng giống hệt đứng liền («xa xa») là một lần.
   - Cụm từ: ba tiếng trở lên liền nhau trong một câu, gặp lại từ 2 lần trong cùng khoảng; lấy cụm dài nhất; bỏ cụm toàn hư từ. Dòng ghi «cụm từ».
   - Câu kết bằng `.`, `!`, `?`, `…` và dấu đóng ngoặc theo sau, rồi khoảng trắng hoặc hết đoạn. «TS.», «ThS.», «Dr.», «Mr.», «Mrs.», «v.v.» và dấu chấm giữa số không kết câu. Số câu ghi «≈». Theo luật này «“Đi đâu?” Cô hỏi.» là hai câu, «vải, mực, v.v. Cô đi tiếp.» là một câu; giữ vậy, đưa vào bộ thử. Tiêu đề trong Chương tính vào số tiếng, không tính câu, đoạn.
-  - Ba câu liền trong một đoạn cùng tiếng mở đầu: một dòng «3 câu liền mở đầu “Cô”». (Thiết kế chưa cho số; 3 là TL đặt.)
+  - Ba câu liền trong một đoạn cùng tiếng mở đầu: một dòng «3 câu liền mở đầu “Cô”». Số 3 đọc từ `PARAMS.kiem_tra.cau_lien_mo_dau`. Tiếng mở đầu lấy theo `wordSpans`, bỏ dấu ngoặc và gạch thoại.
+  - Các số chưa có trong tham số (cụm từ 3 tiếng, 2 lần; 400 ms; 5 và 6 dòng) đặt thành hằng có chú thích trong `writing-checks/`.
 - **Bỏ qua:** từ lặp hỏi phạm vi «Chỗ này», «Chương này», «Cả Truyện»; bản thảo độc lập ghi «Bản thảo này» và không có «Cả Truyện». Câu, đoạn bỏ qua tại chỗ. «Chỗ này» nhớ từ và ID đoạn của **mọi** lần lặp trong cụm; một cụm coi là đã bỏ khi mọi lần của nó nằm trong các đoạn đã nhớ. Thêm một lần lặp ở đoạn khác thì báo lại, bớt đi thì vẫn bỏ. Hai cụm của cùng từ nằm trọn trong cùng các đoạn thì bỏ một là bỏ cả hai (chấp nhận). Danh sách đã bỏ qua ở cuối, có «Báo lại».
 - **Từ khóa Wiki:** hồ sơ được nhắc kèm số lần, «Mở» gọi hàm truyền vào; tên chưa xác nhận có «Gắn» và «Bỏ qua». Wiki tắt thì ẩn mục; tên nhân vật khi đó **vẫn** không tính là từ lặp nếu dữ liệu đưa vào có danh sách tên.
 - **Cuối mục:** dòng ngưỡng đang dùng, và «N việc của Chương này ở Cần xử lý» khi N > 0, gọi hàm truyền vào. **Không** vẽ «Đổi ngưỡng…» và «Mở thành khung phụ» khi chưa có chỗ nhận (ghi Chỗ lệch).

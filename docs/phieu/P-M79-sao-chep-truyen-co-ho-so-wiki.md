@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-25 15:50 (UTC+07:00)
 - **Ảnh hưởng đến** codec `m02_wiki`; Sao chép Truyện khi nhập gói; phiếu nối nhập gói (dự kiến).
-- **Bản sửa của** Không có. Mô phỏng #840 nêu, TL tái hiện 25/12 trên `7e68f20`; chủ dự án đồng ý 25/12 15:37. Lỗi có sẵn, có cả khi hồ sơ đang dùng.
+- **Bản sửa của** Không có. Mô phỏng #840 nêu, TL tái hiện 25/12 trên `7e68f20`; chủ dự án đồng ý 25/12 15:37. Lỗi có sẵn, có cả khi hồ sơ đang dùng. Sửa 25/12 (TL) theo mô phỏng #873, chủ dự án đồng ý 21:22: cho sửa hai chỗ ở phần nhập của N1, ID con cho thẻ, lựa chọn, nhật ký gộp, dọn `moved_links`.
 
-- **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #873 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M34](P-M34-codec-goi-wiki.md), [P-M48](P-M48-codec-wiki-ho-so-khong-nhan.md), [P-A58](P-A58-sao-chep-truyen-mang-du-ban-ghi-con.md) đã gộp); **Mở khóa** phiếu nối nhập gói (dự kiến)
 
 ## Mục lục đọc
 
-**12 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M79`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**19 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M79`; không mở cả tệp. Đọc đủ 19/19 mục trước khi sửa, ghi "Đã đọc 19/19" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -24,7 +24,14 @@
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 150–195 | 150–195 | 116 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 108–136 | 108–136 | 146 |
 | 11 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 28–48 | 28–48 | 38 |
-| 12 | `crates/lilikan-core/src/modules/m02_wiki/package_tests.rs` | dòng 262–335 | 262–335 | 228 |
+| 12 | `crates/lilikan-core/src/modules/m02_wiki/package_tests.rs` | dòng 262–335 | 262–335 | 218 |
+| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 295–342 | 295–342 | 148 |
+| 14 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 502–548 | 502–548 | 172 |
+| 15 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 195–290 | 195–290 | 264 |
+| 16 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 274–331 | 274–331 | 177 |
+| 17 | `crates/lilikan-core/src/modules/m02_wiki/package/load/fields.rs` | dòng 215–318 | 215–318 | 325 |
+| 18 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 205–275 | 205–275 | 239 |
+| 19 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 105–150 | 105–150 | 109 |
 
 
 ## Mục tiêu
@@ -43,7 +50,7 @@ Codec Wiki không khai `owner_scope_id` ở `reference_targets`, nên N1 đổi 
 ## Bất biến
 
 1. **Bản sao đủ và tách hẳn.** Mỗi hồ sơ của Truyện có một bản ở Truyện mới, với mọi tên, loại, mục, trường, thẻ, tóm tắt. Không hàng nào của Truyện gốc thêm, bớt hay đổi.
-2. **ID con mới.** Tên, trường của bản sao có ID mới, suy ra cố định từ ID hồ sơ mới và ID cũ: chạy lại cùng `job_id` cho cùng ID.
+2. **ID con mới.** Tên, trường của bản sao có ID mới, suy ra cố định từ ID hồ sơ mới và ID cũ. Thẻ và lựa chọn suy từ ID phạm vi mới và ID cũ khi sang Truyện khác; cùng Truyện (ca 6) thì dùng lại thẻ, lựa chọn sẵn có. `merge_id` suy từ ID hồ sơ giữ lại mới và ID cũ. Cả ba là khóa chính của toàn kho. Chạy lại cùng `job_id` cho cùng ID.
 3. **Tham chiếu đi theo bản sao.** Trường trỏ hồ sơ cùng Truyện thì trỏ bản sao của hồ sơ đó. Trỏ hồ sơ Dùng chung hay hồ sơ ngoài gói thì giữ đích cũ.
 4. **Hồ sơ Dùng chung không bị chép**; bản sao vẫn dùng được nó như Truyện gốc.
 5. **Danh mục đi theo.** Loại, mục, định nghĩa trường, lựa chọn, thẻ của Truyện có ở Truyện mới. Giá trị kiểu lựa chọn trỏ lựa chọn của bản sao.
@@ -65,21 +72,27 @@ Codec Wiki không khai `owner_scope_id` ở `reference_targets`, nên N1 đổi 
 | 9 | Sao lưu cả Truyện gốc lẫn bản sao rồi phục hồi | cả hai đạt |
 | 10 | Hồ sơ có việc Cần xử lý vì đích đã xóa hoặc ngoài gói | bản sao có việc riêng, việc của bản gốc giữ nguyên |
 | 11 | Hồ sơ có nội dung (Doc) và bìa | theo cách N1 chép Doc và ảnh; trỏ bản của bản sao |
+| 12 | Hồ sơ đang ở Lưu trữ trong gói ([P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) đã gộp #881) | bản sao ở Lưu trữ, có lượt Lưu trữ riêng, khôi phục được; bản gốc không đổi |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m02_wiki/package/` và `package_tests*`. Không sửa `n1_vault/`: cần thì dừng, nêu ở kế hoạch. Không migration, không đổi định dạng gói, không lệnh Tauri.
+`crates/lilikan-core/src/modules/m02_wiki/package/` và `package_tests*`; `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` và trait codec ở `n1_vault`: **chỉ** hai chỗ ở Hợp đồng (ngoài làn D, phiếu cho phép). Cần sửa `n1_vault/` chỗ khác thì dừng, nêu ở kế hoạch. Không migration, không đổi định dạng gói, không lệnh Tauri.
 
 ## Hợp đồng
 
 - `reference_targets` thêm `owner_scope_id` cho hồ sơ và danh mục. Đích của trường tham chiếu, `from_profile_id`, `merge_id` khai ở `optional_reference_targets` nếu đích có thể không có trong gói.
-- Nhận ra bản sao và đổi ID con theo cách M4 đang làm: `ImportLoadContext::copy_source_id` và `remap_children` (`m04_tl/exchange/load.rs`). Hồ sơ được chép vì **Truyện** được chép cũng phải nhận ra: kiểm `copy_sources` có đủ nhóm này không trước khi dựa vào nó.
-- ID trong `moved_links` (trường đã chuyển, trường bị thay) đổi cùng quy tắc với ID trường.
+- Nhận ra bản sao và đổi ID con theo cách M4 đang làm: `ImportLoadContext::copy_source_id` và `remap_children` (`m04_tl/exchange/load.rs`). 
+- **N1, chỗ một:** `copy_sources` hiện chỉ ghi khi bản ghi có quyết định Sao chép riêng, nên hồ sơ được chép vì **Truyện** được chép không có mặt. Ghi cả nhóm này. Bộ thử gói của M4 và các mô-đun khác phải đạt, không sửa kỳ vọng; mô-đun nào đổi hành vi thì nêu ở kế hoạch.
+- **N1, chỗ hai:** `verify` chạy sau khi nạp mà không có `ImportLoadContext`, nên so nguyên ID con của gói. Thêm một phương thức kiểm cho đường nhập, nhận ngữ cảnh, mặc định gọi `verify`; Wiki tự hiện thực. Đường phục hồi giữ độ chặt như nay.
+- `wiki_merge` trong gói không có `owner_scope_id`, và phiếu không đổi định dạng: suy hồ sơ giữ lại từ `copy_sources`, dùng chung một bảng ID cũ → mới cho nhật ký và chuyển hướng.
+- ID trong `moved_links` (trường đã chuyển, trường bị thay) đổi cùng quy tắc với ID trường, qua bảng ánh xạ của **cả lô**, vì trường có thể thuộc hồ sơ khác. Ở bản sao, `parts`, `order`, `needs_review` để trống. `refs[].target_scope_id` cũng đổi theo phạm vi mới.
+- Hồ sơ giữ lại đã xóa vĩnh viễn (`purged_stub`): bản sao vẫn chuyển hướng tới chính bản đã xóa đó.
+- Phép so kiểu trường ở `conflicts.rs` giữ như nay, kể cả khi chọn Sao chép (ngoài phạm vi).
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05, MHT-06; 5.000 hồ sơ, 200 trường mỗi hồ sơ.
-- Ngoài miền: sửa các kho đã lỡ có hồ sơ chép nhầm (app chưa có màn nhập gói); hồ sơ ở Lưu trữ khi Sao chép (chờ [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md), bên gộp sau thêm ca); «Lấy bản gói» cho hồ sơ.
+- Ngoài miền: sửa các kho đã lỡ có hồ sơ chép nhầm (app chưa có màn nhập gói); «Lấy bản gói» cho hồ sơ.
 
 ## Tiến độ
 
@@ -90,7 +103,7 @@ Codec Wiki không khai `owner_scope_id` ở `reference_targets`, nên N1 đổi 
 
 ## Nghiệm thu
 
-- [ ] Mười một ca của Bảng ca đạt; ca 1–6, 8, 9 đỏ trước khi sửa.
+- [ ] Mười hai ca của Bảng ca đạt; ca 1–9, 12 đỏ trước khi sửa.
 - [ ] Bộ thử gói của Wiki và `n1_vault` đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

@@ -135,6 +135,29 @@ impl ImportLoadContext {
     }
 }
 
+/// Ngữ cảnh các Doc giữ đầu bản máy khi so trước khi ghi.
+/// Không dùng lại `ImportLoadContext` vì lúc so chưa biết nhóm nào lấy bản gói.
+#[derive(Default)]
+pub struct ImportCompareContext {
+    kept_docs: BTreeSet<Uuid>,
+}
+
+impl ImportCompareContext {
+    pub(super) fn new(kept_docs: BTreeSet<Uuid>) -> Self {
+        Self { kept_docs }
+    }
+
+    pub(super) fn is_empty(&self) -> bool {
+        self.kept_docs.is_empty()
+    }
+
+    /// Đúng khi Doc có đầu khác gói và đang giữ bản máy (thật hoặc giả định khi xem trước).
+    /// Tra theo ID đích codec nhận được.
+    pub fn keeps_local_doc(&self, doc: Uuid) -> bool {
+        self.kept_docs.contains(&doc)
+    }
+}
+
 /// ID đã có ở đích. Revision chỉ tái sử dụng được khi toàn bộ payload trùng.
 #[derive(Debug, PartialEq, Eq)]
 pub struct ImportMatch {
@@ -144,6 +167,8 @@ pub struct ImportMatch {
     pub conflict: Option<AppError>,
     pub using_stories: Vec<Uuid>,
     pub local_state: Option<ImportLocalState>,
+    /// Các Doc mà nếu giữ bản máy ở tất cả thì mục này hết xung đột (chỉ dùng gợi ý xem trước).
+    pub settled_by_keeping: Vec<Uuid>,
 }
 
 /// Kiểm và xem trước gói v2 dạng thư mục hoặc tệp ZIP; giữ nguyên byte của nguồn

@@ -38,6 +38,7 @@
 | [P-M69](../phieu/P-M69-doi-moc-anh-huong-du-kien.md) | 9-3, phần còn lại · M7: báo dữ kiện bị ảnh hưởng khi dời Chương, cảnh | chờ P-M63 |
 | [P-M70](../phieu/P-M70-luot-menh-de-mat-canh.md) | 8C-4 · M6: lượt mất cảnh; migration `m06_prop` kế tiếp | sẵn sàng (25/12) |
 | [P-M71](../phieu/P-M71-cay-gia-dinh-va-xung-ho.md) | 8A-3, phần còn lại · M3: cây gia đình và xưng hô tự tính | sẵn sàng |
+| [P-M82](../phieu/P-M82-gop-ho-so-chuyen-gia-tri-quan-he.md) | 9-5 · M2, M3, M7: gộp hồ sơ giữ giá trị theo mốc của quan hệ trùng (thêm 25/12); cần trước 9-7 | sẵn sàng (25/12) |
 
 Các phiếu còn lại chưa viết vì cần phiếu trước gộp hoặc TL cần đọc thêm thiết kế (8B-1). Mã phiếu cấp khi viết; mục dưới dùng nhãn tạm.
 

@@ -248,17 +248,28 @@ pub fn vault_import_with_cancel(
                 })
                 .filter_map(|(_, item)| item.target)
                 .collect();
-            plan.compare_modules(tx, rows, codecs, |key, id| {
-                import.committed.contains_key(key) || import.created_objects.contains(&id)
-            })?;
+            plan.compare_modules(
+                tx,
+                rows,
+                codecs,
+                |key, id| {
+                    import.committed.contains_key(key) || import.created_objects.contains(&id)
+                },
+                None,
+            )?;
             if !request.allow_partial
                 && let Some(id) = plan.unresolved_module()
             {
                 return Err(parents::module_conflict(id));
             }
-            let groups = plan.compare_child_groups(tx, &mut import.probe, rows, codecs, |key| {
-                import.committed.get(key).map(|item| item.result.as_str())
-            })?;
+            let groups = plan.compare_child_groups(
+                tx,
+                &mut import.probe,
+                rows,
+                codecs,
+                |key| import.committed.get(key).map(|item| item.result.as_str()),
+                None,
+            )?;
             for (parent, same) in groups {
                 if !same {
                     return Err(parents::child_conflict(parent));
@@ -394,7 +405,7 @@ impl<'a> ImportRun<'a> {
             {
                 // Dòng đã giữ được khóa ngoại. Chỉ đổi sang present cùng giao dịch ghi chi tiết.
                 self.module_ledger.insert(id, record);
-            } else if plan.refers_to_module(record) {
+            } else if plan.waits_for_module(record) {
                 self.deferred.push(record);
             } else if let Some(wrote) =
                 self.apply_record(tx, &mut rows, &plan, record, assets, now)?

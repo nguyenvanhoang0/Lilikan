@@ -2,7 +2,7 @@
 use crate::{
     common::error::AppError,
     foundation::n1_vault::{
-        import::{ImportComparison, ImportLoadContext},
+        import::{ImportCompareContext, ImportComparison, ImportLoadContext},
         package::{
             ExternalEndpoint, ExternalObject, ModuleRecords, PackageCodec, PackageSelection,
             RestoreCodec,
@@ -85,6 +85,14 @@ impl RestoreCodec for TimelineCodec {
     }
     fn matches_existing(&self, db: &Connection, record: &Value) -> Result<ImportComparison> {
         matching::compare(db, record)
+    }
+    fn matches_existing_import(
+        &self,
+        db: &Connection,
+        record: &Value,
+        context: &ImportCompareContext,
+    ) -> Result<ImportComparison> {
+        matching::compare_import(db, record, context)
     }
     fn import_parent(&self, v: &Value) -> Option<(&'static str, &'static str)> {
         // N1 không cho đối tượng trong sổ nhận quyết định của cha. Arc có chủ tự đứng

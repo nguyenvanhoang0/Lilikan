@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `m07_moc`; lớp Quan hệ của màn Wiki × Timeline (A5), hồ sơ tại Chương N (9-7).
 - **Bản sửa của** Không có. Hàng 9-5 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Phân vai hai bảng theo Q2 (20/12): `rel_spans` là khoảng tồn tại, `moc_relation_states` là giá trị đổi theo mốc trong khoảng đó. Sửa 25/12 (TL) theo mô phỏng #799, chủ dự án đồng ý 08:26: mã lý do của biên thời gian thế giới, đếm cả hai đầu ở loại không hướng, kết quả từng Chương của ca 5, chỗ đặt bộ thử.
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #799 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #799 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M47](P-M47-trang-thai-theo-moc.md) đã gộp #552, [P-M56](P-M56-hop-dong-doc-rel-v1.md) đã gộp #722); **Mở khóa** 9-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -87,19 +87,27 @@ Dùng lại thuật ngữ đơn vị, mốc tra và ba pha của P-M47.
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Đọc khoảng tồn tại, giá trị, cờ quá số lượng
-- [ ] Ghi giá trị, bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Đọc khoảng tồn tại, giá trị, cờ quá số lượng
+- [x] Ghi giá trị, bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười chín ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
-- [ ] Các ca của P-M47, P-M58 vẫn đạt, không sửa kỳ vọng.
-- [ ] `tools/check_boundaries.py` đạt.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Mười chín ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [x] Các ca của P-M47, P-M58 vẫn đạt, không sửa kỳ vọng.
+- [x] `tools/check_boundaries.py` đạt.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #861, duyệt Đạt; TL gỡ xung đột với P-M63, CI xanh, gộp `5c3f91e` 25/12)
 
 ## Không làm
 
 Gỡ giá trị đã ghi (để sau [P-M63](P-M63-giu-ban-ghi-da-go.md), cùng cách đánh dấu); lệnh chuyển người giữ trong một bước; codec (9-6); lệnh Tauri và giao diện (9-7).
 
 ## Bàn giao
+
+- **Đã đọc 8/8 mục phiếu**, bước tiep-tuc 5/5, ma-rust 1/1, báo cáo mô phỏng #799. Ngoài mục lục: `reader.rs`, `merge.rs`, `history.rs` của M7 (chung kiểu `Fact`, `View`); `direct/reader.rs`, `direct/graph.rs`, `direct.rs` của M3 (lỗi khi tắt, cách đếm); `states.rs`, `profile_merge.rs` (khuôn bộ thử).
+- **Đã xong** — `relations.rs` mới: `relations_at`, `record_relation_from`, `record_relation_span`. Luật ghi của dữ kiện tách thành `Chain` ở `storage.rs`, dữ kiện và giá trị của quan hệ cùng gọi, chỉ khác bảng. Luật phủ vẫn là `coverage_at`, thêm lý do `world_time`; `moc.v1` không đổi.
+- **Kiểm** — 19 ca đỏ trên hàm rỗng, nay đạt, cùng ba ca kề bên: giá trị và biên sai, giới hạn ở đầu nguồn, mỗi hồ sơ hỏi `rel.v1` một lần. Bộ thử dùng M2, M3, M4 thật ở `tests/relations_at.rs`; riêng cảnh của Chương 8, 12 do bộ thử chia. Ca cũ của M7 không sửa kỳ vọng. Kết quả bộ đầy đủ ở thân PR.
+- **Đo** — hồ sơ giữ 500 vật, phải hỏi thêm 500 hồ sơ: 0,59 giây bản debug Linux, 14 Chương.
+- **Còn mở** — `now` của hai hàm ghi chưa dùng vì `moc_relation_states` không có cột giờ tạo. `storage.rs` đổi số dòng, nên Mục lục đọc của [P-M63](P-M63-giu-ban-ghi-da-go.md) cần tính lại sau khi gộp; P-M63 lấy `main` rồi mới sửa tệp này.
+- **Tiêu hao** — hai phiên (phiên đầu chỉ nhận phiếu). Hạn mức và ngữ cảnh cao nhất không có số đo.
+- **Câu hỏi cho chủ dự án** — Loại quan hệ đang Lưu trữ không có trong `types_list`, nên quan hệ thuộc loại đó không có cờ quá số lượng. Đã giữ như vậy vì phiếu không cho đổi `rel.v1`. Có cần cờ cho trường hợp này không?
