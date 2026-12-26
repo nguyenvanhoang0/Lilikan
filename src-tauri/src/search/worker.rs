@@ -7,6 +7,7 @@ use lilikan_core::{
         n1_vault::storage::Vault,
         n5_search::{SearchIndex, SearchProjectors, run_search_index},
     },
+    modules::{m01_idea::IdeaSearchProjector, m02_wiki::search::WikiSearchProjector},
 };
 use std::{
     io::Write,
@@ -33,7 +34,19 @@ pub(crate) struct SearchWorker {
 }
 
 impl SearchWorker {
-    pub(crate) fn start() -> Result<Self, AppError> {
+    pub(crate) fn start(vault: &Vault) -> Result<Self, AppError> {
+        // N5 chốt sổ theo kho. Gắn đủ nguồn trước khi công bố phiên cho các lệnh IPC.
+        match SearchIndex::for_vault(vault) {
+            Err(error) if error.code == "conflict.state" => {
+                let mut sources = SearchProjectors::default();
+                sources.register(IdeaSearchProjector)?;
+                sources.register(WikiSearchProjector)?;
+                SearchIndex::bind(vault, sources).or_else(|_| SearchIndex::for_vault(vault))?;
+            }
+            other => {
+                other?;
+            }
+        }
         let limit = u32::try_from(default_parameter("tim", "lo_cap_nhat_chi_muc")?)
             .ok()
             .and_then(NonZeroU32::new)
@@ -160,14 +173,7 @@ impl Drop for SearchWorker {
 }
 
 fn catch_up(vault: &Vault, cancel: &AtomicBool, limit: NonZeroU32) -> Result<(), AppError> {
-    let index = match SearchIndex::for_vault(vault) {
-        Err(error) if error.code == "conflict.state" => {
-            // Bên dựng lại có thể đã chốt sổ bộ chiếu trong khi bộ nhận bắt đầu.
-            SearchIndex::bind(vault, SearchProjectors::default())
-                .or_else(|_| SearchIndex::for_vault(vault))?
-        }
-        other => other?,
-    };
+    let index = SearchIndex::for_vault(vault)?;
     // Nhường hàng ghi Workspace giữa các lượt xác nhận con trỏ.
     run_search_index(&index, limit, utc_now_ms()?, cancel)
 }

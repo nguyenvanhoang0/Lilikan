@@ -3,11 +3,10 @@ use super::{Harness, op, package_jobs::finish};
 use crate::state::utc_now_ms;
 use lilikan_core::{
     common::id::{OpId, StoryId},
-    foundation::n5_search::{SearchIndex, SearchProjectors, run_search_index},
+    foundation::n5_search::{SearchIndex, run_search_index},
     foundation::n6_framework::configuration::{
         CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
     },
-    modules::m01_idea::IdeaSearchProjector,
 };
 use serde_json::{Value, json};
 use uuid::Uuid;
@@ -127,15 +126,13 @@ fn update_uses_stored_title_and_latest_revision() {
     assert_eq!(get(&a, &id)["idea"]["body"], "Hai");
 }
 
-// Nghiệm thu P-B41: chỉ đăng ký nguồn tìm trong kho thử.
+// Nghiệm thu P-B41: dùng sổ bộ chiếu đã gắn lúc mở kho.
 #[test]
 fn finds_title_and_tag_then_archives_and_restores() {
     let (_root, a, s) = setup(ModuleLevel::Adv);
     let id = tagged(&a, s);
     create(&a, s, "Cây xanh");
-    let mut sources = SearchProjectors::default();
-    sources.register(IdeaSearchProjector).unwrap();
-    let index = SearchIndex::bind(&a.state().session().unwrap().vault, sources).unwrap();
+    let index = SearchIndex::for_vault(&a.state().session().unwrap().vault).unwrap();
     run_search_index(
         &index,
         std::num::NonZeroU32::new(50).unwrap(),

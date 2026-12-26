@@ -262,7 +262,7 @@ impl AppState {
         }
         let library_id = library_scope_id(&vault)?;
         let search = (!vault.is_read_only())
-            .then(SearchWorker::start)
+            .then(|| SearchWorker::start(&vault))
             .transpose()?;
         let previous = current.take();
         drop(current);
