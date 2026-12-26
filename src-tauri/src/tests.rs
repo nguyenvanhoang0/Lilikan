@@ -844,3 +844,35 @@ fn b22_desktop_rejects_explorer_requests_for_other_vaults() {
         .unwrap_err();
     assert_eq!(error["code"], json!("conflict.state"));
 }
+
+#[test]
+// Nghiệm thu P-A72: mỗi lệnh qua IPC thành công và giữ mã lỗi lõi.
+fn review_queue_ipc() {
+    use lilikan_core::foundation::n1_vault::storage::DbFile;
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = journal::start(root.path());
+    app.create_story(1);
+    let id = Uuid::new_v4();
+    app._app.state::<AppState>().session().unwrap().vault.write(DbFile::Workspace,|tx|{
+ tx.execute("INSERT INTO review_queue(item_id,scope_id,source_part,item_kind,dedupe_key,created_utc_ms) SELECT ?1,scope_id,'n3','note_open','note',1 FROM scopes WHERE scope_kind='story'",[id.as_bytes()])?;
+ Ok(())
+ }).unwrap();
+    let list = "lib_review_list";
+    let resolve = "lib_review_resolve";
+    assert_eq!(
+        app.call(list, json!({"state":"open","limit":24}))["items"][0]["item_id"],
+        json!(id)
+    );
+    assert_eq!(
+        app.invoke(list, json!({"state":"open","limit":0}))
+            .unwrap_err()["code"],
+        "input.invalid"
+    );
+    let req =
+        |state: &str| json!({"op_id":op(),"item_id":id,"expected_state":"open","state":state});
+    assert_eq!(app.call(resolve, req("done"))["item"]["state"], "done");
+    assert_eq!(
+        app.invoke(resolve, req("dismissed")).unwrap_err()["code"],
+        "conflict.stale"
+    );
+}
