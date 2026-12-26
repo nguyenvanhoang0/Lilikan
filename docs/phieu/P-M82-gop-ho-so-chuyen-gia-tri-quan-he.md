@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** điểm nối gộp hồ sơ, `m03_rel`, `m07_facts`; đọc quan hệ tại mốc của [P-M68](P-M68-quan-he-tai-moc.md); 9-7.
 - **Bản sửa của** Không có. Câu 1 của lượt duyệt #861, người duyệt đã chạy thử đúng ca. chủ dự án đồng ý 25/12 21:22. Bổ sung cho [P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md). Sửa 26/12 (TL) theo mô phỏng #903, chủ dự án đồng ý 08:30: M6 vào phạm vi, quan hệ được giữ, thế nào là khoảng chồng nhau, nhật ký khi bước một của M7 trống.
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #903 đã duyệt 26/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #903 đã duyệt 26/12 · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** — ([P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md) đã gộp #731, [P-M68](P-M68-quan-he-tai-moc.md) đã gộp #861); **Mở khóa** 9-7, phiếu nối gộp hồ sơ (dự kiến)
 
 ## Mục lục đọc
@@ -80,9 +80,9 @@ Hiện nay tra ra ô trống, không có lời báo nào; hàng giá trị còn 
 
 ## Tiến độ
 
-- [ ] Kế hoạch: bất biến → ca đỏ, hình dạng hợp đồng
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Hợp đồng, M3, M7
+- [x] Kế hoạch: bất biến → ca đỏ, hình dạng hợp đồng
+- [x] Ca đỏ theo Bảng ca
+- [x] Hợp đồng, M3, M7
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu

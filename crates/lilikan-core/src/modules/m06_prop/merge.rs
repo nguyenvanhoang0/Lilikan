@@ -461,6 +461,7 @@ impl ProfileMergeHook for PropositionMerge {
                 .map_err(|e| AppError::new("internal.bug").with_detail(e.to_string()))?
         };
         Ok(MergePart {
+            duplicates: vec![],
             log,
             needs_review: review.into_iter().collect(),
         })

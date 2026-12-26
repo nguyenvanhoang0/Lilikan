@@ -124,15 +124,31 @@ pub fn merge_profiles_with_hooks(
         let mut parts = BTreeMap::new();
         let mut order = Vec::new();
         let mut needs_review = Vec::new();
+        let mut duplicates = vec![];
         for hook in hooks {
             let part = hook.merge(tx, &op)?;
             needs_review.extend(part.needs_review);
+            duplicates.extend(part.duplicates);
             if !part.log.is_null() {
                 if parts.insert(hook.part().to_owned(), part.log).is_some() {
                     return Err(state_conflict("Duplicate merge part"));
                 }
                 order.push(hook.part().to_owned());
             }
+        }
+        if !duplicates.is_empty() {
+            for hook in hooks {
+                let mut fresh = Value::Null;
+                let log = parts.get_mut(hook.part()).unwrap_or(&mut fresh);
+                needs_review.extend(hook.merge_relations(tx, &op, &duplicates, log)?);
+                // Có thể chỉ chuyển giá trị quan hệ mà không chuyển dữ kiện hồ sơ.
+                if !fresh.is_null() {
+                    order.push(hook.part().to_owned());
+                    parts.insert(hook.part().to_owned(), fresh);
+                }
+            }
+            let mut seen = std::collections::BTreeSet::new();
+            needs_review.retain(|id| seen.insert(*id));
         }
         let moved_links = serde_json::to_string(&MovedLinks {
             parts,
