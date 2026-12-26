@@ -239,6 +239,12 @@ fn backup_keeps_aliases() {
     let query = json!({"scope_id":s,"attribute_code":def["attribute_code"]});
     let options = a.call("wiki_option_list", query.clone());
     assert_eq!(options["items"][0]["name"], "Phụ");
+    a.call(
+        "wiki_attribute_set",
+        json!({"op_id":op(),"attribute_id":op(),"profile_id":id,
+        "section_code":"personality","attribute_code":def["attribute_code"],
+        "value":{"kind":"option","id":options["items"][0]["id"]}}),
+    );
     let before = get(&a, &id);
     assert_eq!(before["aliases"][0]["text"], "Hạnh Nhi");
     assert_eq!(before["type_codes"], json!([]));

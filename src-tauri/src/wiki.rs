@@ -100,3 +100,83 @@ pub(crate) fn wiki_profile_restore(
 ) -> Result<WikiProfileRestoreRes, AppError> {
     commands::wiki_profile_restore(&state.session()?.vault, req, utc_now_ms()?)
 }
+
+#[tauri::command]
+pub(crate) fn wiki_section_add(
+    state: State<'_, AppState>,
+    req: commands::WikiSectionAddReq,
+) -> Result<commands::WikiSectionAddRes, AppError> {
+    commands::wiki_section_add(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_section_create(
+    state: State<'_, AppState>,
+    req: commands::WikiSectionCreateReq,
+) -> Result<commands::WikiSectionCreateRes, AppError> {
+    commands::wiki_section_create(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_section_move(
+    state: State<'_, AppState>,
+    req: commands::WikiSectionMoveReq,
+) -> Result<commands::WikiSectionMoveRes, AppError> {
+    commands::wiki_section_move(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_section_rename(
+    state: State<'_, AppState>,
+    req: commands::WikiSectionRenameReq,
+) -> Result<commands::WikiSectionRenameRes, AppError> {
+    commands::wiki_section_rename(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_section_hidden_set(
+    state: State<'_, AppState>,
+    req: commands::WikiSectionHiddenSetReq,
+) -> Result<commands::WikiSectionHiddenSetRes, AppError> {
+    commands::wiki_section_hidden_set(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_attribute_set(
+    state: State<'_, AppState>,
+    req: commands::WikiAttributeSetReq,
+) -> Result<commands::WikiAttributeSetRes, AppError> {
+    commands::wiki_attribute_set(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_definition_create(
+    state: State<'_, AppState>,
+    req: commands::WikiDefinitionCreateReq,
+) -> Result<commands::WikiDefinitionCreateRes, AppError> {
+    commands::wiki_definition_create(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_definition_list(
+    state: State<'_, AppState>,
+    req: commands::WikiDefinitionListReq,
+) -> Result<commands::WikiDefinitionListRes, AppError> {
+    commands::wiki_definition_list(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_option_add(
+    state: State<'_, AppState>,
+    req: commands::WikiOptionAddReq,
+) -> Result<commands::WikiOptionAddRes, AppError> {
+    commands::wiki_option_add(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_option_list(
+    state: State<'_, AppState>,
+    req: commands::WikiOptionListReq,
+) -> Result<commands::WikiOptionListRes, AppError> {
+    commands::wiki_option_list(&state.session()?.vault, req)
+}
