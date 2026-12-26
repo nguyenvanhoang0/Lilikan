@@ -5,30 +5,30 @@
 - **Bản sửa của** Không có. Tách từ phiếu nối nhập gói: màn cần tên mục, số mục mới và trùng hệt, mốc sửa, lý do không chép riêng được, lệnh chưa trả. Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #808, chủ dự án đồng ý 08:26: viết lại theo đúng cách nhập hiện có: phần nền ghi xong rồi mới liệt kê mục chưa xử lý, chỉ mục mô-đun làm dừng; lấy bản gói tính theo từng mục; cho sửa codec để có tên. Sửa 25/12 (TL), chủ dự án đồng ý 09:36: thêm ca gói có mục ở Lưu trữ. Sửa 25/12 (TL) theo mô phỏng #853, chủ dự án đồng ý 15:37: Arc là mục riêng, cách biết mục nào lấy được bản gói, chờ thêm P-M76.
 
 - **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #853 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A67](P-A67-nhap-goi-cau-hinh-theo-lua-chon.md) (cấu hình khác nhau phải chọn được), [P-A62](P-A62-so-truoc-nhap-biet-doc-giu-ban-may.md) (cùng phép so và cùng kiểu xem trước, #766 đang làm), [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) (gói có mục ở Lưu trữ phải nhập được), [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) (chọn Giữ khi gói có làn mới hiện làm nhập hỏng); **Mở khóa** phiếu nối nhập gói (dự kiến)
+- **Cần có trước** [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) (chọn Giữ khi gói có làn mới hiện làm nhập hỏng) ([P-A62](P-A62-so-truoc-nhap-biet-doc-giu-ban-may.md) #766, [P-A67](P-A67-nhap-goi-cau-hinh-theo-lua-chon.md) #848, [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) #881 đã gộp); **Mở khóa** phiếu nối nhập gói (dự kiến)
 
 ## Mục lục đọc
 
-**14 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A64`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A64`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 38–150 | 38–150 | 570 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 30–137 | 30–137 | 326 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 209–273 | 209–273 | 200 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 38–175 | 38–175 | 695 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 30–156 | 30–156 | 360 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 228–294 | 228–294 | 204 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 58–82 | 58–82 | 103 |
 | 5 | `src-tauri/src/import_export.rs` | dòng 156–244 | 156–244 | 202 |
 | 6 | `app/src/lib/features/transfer/transfer.ts` | dòng 1–48 | 1–48 | 276 |
 | 7 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 160–202 | 160–202 | 394 |
-| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 205–260 | 205–260 | 171 |
-| 9 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 446–700 | 446–700 | 872 |
-| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 618–655 | 618–655 | 86 |
-| 11 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 119–229 | 119–229 | 604 |
-| 12 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 10–60 | 10–60 | 175 |
-| 13 | `crates/lilikan-core/src/modules/m04_tl/exchange/mod.rs` | dòng 88–100 | 88–100 | 61 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 206–278 | 206–278 | 196 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 468–844 | 468–844 | 1.193 |
+| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 783–896 | 783–896 | 313 |
+| 11 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 119–240 | 119–240 | 656 |
+| 12 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 36–104 | 36–104 | 233 |
+| 13 | `crates/lilikan-core/src/modules/m04_tl/exchange/mod.rs` | dòng 88–108 | 88–108 | 78 |
 | 14 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/receipts.rs` | dòng 138–175 | 138–175 | 138 |
 
-TL tính lại Mục lục khi P-A62 gộp.
+TL tính lại Mục lục khi P-M76 gộp.
 
 
 ## Mục tiêu

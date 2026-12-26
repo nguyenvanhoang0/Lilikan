@@ -25,8 +25,8 @@
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 108–136 | 108–136 | 146 |
 | 11 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 28–48 | 28–48 | 38 |
 | 12 | `crates/lilikan-core/src/modules/m02_wiki/package_tests.rs` | dòng 262–335 | 262–335 | 218 |
-| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 295–342 | 295–342 | 148 |
-| 14 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 502–548 | 502–548 | 172 |
+| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 460–507 | 460–507 | 148 |
+| 14 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 667–713 | 667–713 | 172 |
 | 15 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 195–290 | 195–290 | 264 |
 | 16 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 274–331 | 274–331 | 177 |
 | 17 | `crates/lilikan-core/src/modules/m02_wiki/package/load/fields.rs` | dòng 215–318 | 215–318 | 325 |

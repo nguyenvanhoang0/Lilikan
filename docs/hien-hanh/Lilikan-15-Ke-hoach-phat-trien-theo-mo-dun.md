@@ -144,7 +144,7 @@ Mỗi bước có thể chia thành nhiều phiên nhỏ. Chia theo kết quả 
 | Hành trình viết | P-B49 (Phiên, Cột mốc) | P-E07 (Mục tiêu viết); Sản lượng: lõi trả số tiếng theo ngày |
 | Cần xử lý | chưa viết | P-A72 |
 | Tiến độ | chưa viết | P-M80 |
-| Nhập gói | chưa viết | P-A64, P-A67, P-A71, P-M76, P-M79 |
+| Nhập gói | chưa viết | P-A64, P-A71, P-M76, P-M79 |
 
 **Mốc giao sản phẩm** — Chưa chia. Bước 0–6 dựng phần nền; bước 7–9 dựng mô-đun theo đồ thị phụ thuộc ở 09; mỗi mô-đun nghiệm thu ở ba bộ thử: chạy một mình, phụ thuộc tắt, kết hợp. Bản nào gồm mô-đun nào sẽ chia sau.
 
