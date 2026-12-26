@@ -28,6 +28,7 @@ use super::super::package::{
 
 mod children;
 mod copies;
+mod unfinished;
 
 type CopyGraph<'a> = BTreeMap<RecordKey<'a>, Vec<RecordKey<'a>>>;
 
@@ -74,6 +75,8 @@ pub(super) struct Reconciliation<'a> {
     identity_conflicts: BTreeSet<Uuid>,
     module_ids: BTreeSet<RecordKey<'a>>,
     module_comparisons: BTreeMap<Uuid, ImportComparison>,
+    unfinished_objects: BTreeSet<Uuid>,
+    unfinished_children: BTreeSet<(&'a str, Parent)>,
     existing_modules: BTreeSet<RecordKey<'a>>,
     child_parents: BTreeMap<RecordKey<'a>, Parent>,
     parent_kinds: BTreeMap<Uuid, &'static str>,
@@ -228,6 +231,8 @@ impl<'a> Reconciliation<'a> {
             revision_docs: BTreeMap::new(),
             identity_conflicts: BTreeSet::new(),
             module_ids: BTreeSet::new(),
+            unfinished_objects: BTreeSet::new(),
+            unfinished_children: BTreeSet::new(),
             existing_modules: BTreeSet::new(),
             module_comparisons: BTreeMap::new(),
             child_parents,
@@ -417,6 +422,7 @@ impl<'a> Reconciliation<'a> {
         plan.keep_moved_documents(db, records)?;
         // Phạm vi sở hữu phải đóng trước khi đổi bất kỳ tham chiếu nào.
         plan.extend_copies(source_records, copy_id);
+        plan.find_unfinished(db, source, codecs)?;
         Ok(plan)
     }
 

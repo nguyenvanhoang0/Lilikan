@@ -89,7 +89,7 @@ Mô phỏng hủy đúng sau lô đầu rồi nhập bằng việc mới:
 
 - [x] Kế hoạch: bất biến → ca đỏ, căn cứ nhận mục dở
 - [x] Ca đỏ theo Bảng ca
-- [ ] Nhận mục dở ở so và ở nạp
+- [x] Nhận mục dở ở so và ở nạp
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu

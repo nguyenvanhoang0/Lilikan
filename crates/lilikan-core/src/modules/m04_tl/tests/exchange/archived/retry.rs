@@ -310,9 +310,11 @@ fn a71_other_package() {
 #[test]
 fn a71_preview() {
     let c = Case::new();
+    let op = shelve_arc(&c);
     let p = c.package();
     let t = Target::new();
     first(&t, &p);
+    assert_eq!(state(t.vault(), c.arc), archived(op));
     let view = preview(t.vault(), &p);
     assert!(
         !view
