@@ -33,11 +33,20 @@ Bản để mọi tài khoản AI đọc được thiết kế mà không cần 
 
 ## Thay đổi canvas đã đồng bộ
 
+### 25/12 · Hai ô chọn khi xóa, lưu trữ Quyển; chép A25
+
+Canvas phiên bản `1798169362-92ee`. Chép lại A1.2, A20, A25, F7; 65 trong 66 bảng khớp canvas từng byte (còn A22, xem mục 24/12). Sinh lại `van-ban/`.
+
+- **A20 §1** theo [đặc tả 02/12 §3](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#quyen-va-danh-so), A1.2 #118: hộp Xóa Quyển có ô «Nâng Timeline của Truyện lên Nâng cao để không ẩn gì»; hộp Lưu trữ cả Quyển có ô «Cho hồ sơ, ý tưởng, cảnh dự kiến đi theo Quyển». Cả hai bỏ trống sẵn, chỉ hiện khi Quyển có dữ liệu liên quan. Bản thảo đi theo lệnh đã chọn.
+- **F7 §1:** ô nâng mức bỏ dấu sẵn cho khớp A20.
+- **A25** chép bản đã bớt lặp (A1.2 #117), vì P-B70 (#796) đã gộp.
+- **Để phiếu sau:** hai ô này không thuộc vòng đang duyệt của [P-B80](../phieu/P-B80-luu-tru-xoa-khoi-phuc.md) (#832). Lõi hiện luôn chuyển hồ sơ, ý tưởng, cảnh dự kiến về Truyện (P-A60 Bất biến 4). Số dòng A20 trong P-B80 dời 3 dòng từ mục 2 trở đi.
+
 ### 24/12 · Kiểm tra trong lúc viết, bớt thiết kế lặp, bốn chỗ hai cách làm
 
 Canvas phiên bản `1798123671-83e7`. Chép lại A0, A1.1, A1.2, A5, A7, A8, A13, A20, A21, A23, A24, A26–A28, F5, F7, F9, P10, P10b, `canvas.json`; 64 trong 66 bảng khớp canvas từng byte. Sinh lại `van-ban/`.
 
-**A22 và A25 còn là bản `1798042426-8033`:** phiếu P-B70 (#796) và P-B78 (#778) đang có PR mở và trỏ vào dòng của hai bảng này, nên chép sau khi hai PR gộp. Khác biệt chưa chép: A22 bỏ bản thử sao lưu (sang B4), A25 §4 bỏ bản thử (sang A5), §2 rút gọn hộp; cả hai đổi tên mục «Tình huống chung».
+**A22 còn là bản `1798042426-8033`** (A25 đã chép 25/12): phiếu P-B78 (#778) đang có PR mở và trỏ vào dòng của bảng này, nên chép sau khi PR gộp. Khác biệt chưa chép: A22 bỏ bản thử sao lưu (sang B4), A25 §4 bỏ bản thử (sang A5), §2 rút gọn hộp; cả hai đổi tên mục «Tình huống chung».
 
 - **A0 · Kiểm tra** (A1.2 #115): năm mục (Lượng chữ, câu, đoạn; Thành phần văn bản khi có chọn bộ định dạng; Từ lặp gần nhau; Độ dài câu và đoạn; Từ khóa Wiki), Bỏ qua ở chỗ này / Chương này / cả Truyện, mở được thành khung phụ; ngưỡng theo ngôn ngữ ở Cài đặt › Soạn thảo. Ghi chú và Mệnh đề không còn ở Kiểm tra. Các số ngưỡng là đề xuất, chưa vào `tham_so_mac_dinh.toml`.
 - **A1.2 #116:** hai khung phụ chỉ mở khi đủ chỗ (chính ≥ 560 px, mỗi phụ ≥ 320 px); không đủ thì đề xuất mở ở tab mới. Chưa áp vào A0.
