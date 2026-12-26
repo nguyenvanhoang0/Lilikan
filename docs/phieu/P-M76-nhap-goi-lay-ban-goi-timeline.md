@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** `m04_tl/exchange`; xem trước gói ([P-A64](P-A64-xem-truoc-goi-du-du-lieu.md)) và phiếu nối nhập gói (dự kiến).
 - **Bản sửa của** Không có. Lỗi có sẵn, TL thấy khi thử [P-A67](P-A67-nhap-goi-cau-hinh-theo-lua-chon.md), tái hiện 25/12 trên `204c877` bằng ca tạm. Chủ dự án đồng ý mở phiếu 25/12 09:50. Sửa 25/12 (TL) theo mô phỏng #852, chủ dự án đồng ý 15:37: cho N1 thêm một cửa đọc để codec biết gói có gì, chốt lại ca 9 và 11, Arc mới mang theo thành viên.
 
-- **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #852 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Nam349256
-- **Cần có trước** — ([P-A62](P-A62-so-truoc-nhap-biet-doc-giu-ban-may.md) đã gộp #766, [P-M35](P-M35-codec-goi-timeline.md), [P-M49](P-M49-luu-tru-arc.md) đã gộp); **Mở khóa** phiếu nối nhập gói (dự kiến)
+- **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #852 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** Nam349256
+- **Cần có trước** — ([P-A62](P-A62-so-truoc-nhap-biet-doc-giu-ban-may.md) đã gộp #766, [P-M35](P-M35-codec-goi-timeline.md), [P-M49](P-M49-luu-tru-arc.md) đã gộp); **Mở khóa** [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md)
 
 ## Mục lục đọc
 
@@ -117,7 +117,7 @@ Hai máy cùng có «Mùa gió chướng». Ở máy, tác giả đổi tên c�
 
 - [x] Mười chín ca của Bảng ca đạt; ca 1–8, 9 (Giữ), 10–12, 18, 19 đỏ trước khi sửa.
 - [x] Bộ thử gói của M4 (P-M35, P-M49, P-A62) đạt, không sửa kỳ vọng.
-- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #921, duyệt vòng 2 Đạt, gộp `a501851` 26/12)
 
 ## Không làm
 
