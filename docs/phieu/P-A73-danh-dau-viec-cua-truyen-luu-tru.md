@@ -1,0 +1,71 @@
+# P-A73 · Đánh dấu việc của Truyện ở Lưu trữ thì báo đang ở Lưu trữ
+
+- **Tạo lúc** 2026-12-26 11:03 (UTC+07:00)
+- **Ảnh hưởng đến** `lib_review_resolve`; phiếu nối màn Cần xử lý (dự kiến).
+- **Bản sửa của** Không có. Câu 1 của lượt duyệt #915 ([P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md)): Truyện vào Lưu trữ sau khi danh sách đã tải, rồi tác giả đánh dấu việc của nó, thì lõi báo không tìm thấy dù việc vẫn còn. Chủ dự án chọn 26/12 11:01: báo đang ở Lưu trữ, để tác giả biết là khôi phục được. TL đã chạy thử hướng sửa ở Hợp đồng: đạt, 21 ca cũ không đổi.
+
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md) đã gộp #915); **Mở khóa** phiếu nối màn Cần xử lý (dự kiến)
+
+## Mục lục đọc
+
+**5 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A73`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/foundation/n2_library/review_commands.rs` | dòng 126–162 | 126–162 | 170 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/review_commands.rs` | dòng 264–299 | 264–299 | 154 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/tests/review_commands.rs` | dòng 1–133 | 1–133 | 329 |
+| 4 | `crates/lilikan-core/src/foundation/n2_library/tests/review_commands.rs` | dòng 265–335 | 265–335 | 186 |
+| 5 | `docs/phat-trien/hop-dong/loi.toml` | dòng 33–34 | 33–34 | 43 |
+
+
+## Mục tiêu
+
+Tác giả mở Cần xử lý, thấy một việc của «Mùa gió chướng», rồi đưa Truyện đó vào Lưu trữ ở màn khác. Quay lại bấm Bỏ qua: app nhận lỗi «đang ở Lưu trữ», không phải «không tìm thấy», và việc giữ nguyên. Khôi phục Truyện rồi bấm lại thì được.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu, mở lại kho giữa các bước | `notfound.archived`, hàng việc không đổi; khôi phục Truyện thì đánh dấu được |
+| 2 | Việc đã ở đúng trạng thái muốn đặt, Truyện ở Lưu trữ | `notfound.archived` |
+| 3 | `item_id` không có | `notfound.object` như nay |
+| 4 | Việc có **đích** ở Lưu trữ, Truyện đang dùng | đánh dấu được như nay |
+| 5 | Đọc danh sách khi Truyện ở Lưu trữ | không có việc của Truyện đó, như nay |
+| 6 | Tắt cả Wiki và Timeline; một việc của Wiki, một việc của Timeline | đọc được cả hai, đánh dấu từng việc được (hồi quy, bù ca 10 của [P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md)) |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/foundation/n2_library/review_commands.rs`, `crates/lilikan-core/src/foundation/n2_library/tests/review_commands.rs`; một ca ở bộ thử adapter của hai lệnh. Không migration, không đổi kiểu, không mã lỗi mới.
+
+## Hợp đồng
+
+- `lib_review_resolve`: việc có trong hàng đợi nhưng phạm vi của nó ở Lưu trữ thì trả `notfound.archived`; việc không có, hoặc phạm vi đã xóa vĩnh viễn, thì `notfound.object`. Kiểm trong cùng giao dịch, trước khi so trạng thái.
+- `lib_review_list` không đổi.
+- **Tên thiếu là chuỗi rỗng**, không phải `null` (chủ dự án chốt 26/12 11:01): `story_title`, `target_title` giữ kiểu như nay.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05, MHT-06.
+- Ngoài miền: tự khôi phục Truyện từ màn Cần xử lý.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Sửa `lib_review_resolve`, chú thích của hàm
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Sáu ca của Bảng ca đạt; ca 1, 2 đỏ trước khi sửa.
+- [ ] Bộ thử của [P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md) đạt, không sửa kỳ vọng.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Nối màn Cần xử lý; ẩn tên đích của loại việc app chưa biết (góp ý Nên sửa khác của #915, để đợt dọn dẹp).
+
+## Bàn giao
+
+Điền trước khi mở PR.
