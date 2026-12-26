@@ -20,7 +20,20 @@ pub(super) fn add(
     now: i64,
     r: Option<PublishedRevision>,
 ) -> Result<Uuid, AppError> {
-    let req = json!({"op_id":Uuid::from_u128(id),"context_id":s.context_id,"chapter_id":s.chapter_id,"language_tag":s.language_tag,"target_id":s.target_id,"published_utc_ms":time,"tz_offset_min":offset,"revisions":r.into_iter().map(|r|json!({"doc_id":r.doc_id,"revision_id":r.revision_id})).collect::<Vec<_>>()});
+    let revisions = r
+        .into_iter()
+        .map(|r| json!({"doc_id": r.doc_id, "revision_id": r.revision_id}))
+        .collect::<Vec<_>>();
+    let req = json!({
+        "op_id": Uuid::from_u128(id),
+        "context_id": s.context_id,
+        "chapter_id": s.chapter_id,
+        "language_tag": s.language_tag,
+        "target_id": s.target_id,
+        "published_utc_ms": time,
+        "tz_offset_min": offset,
+        "revisions": revisions
+    });
     pub_record_add(&f.vault, serde_json::from_value(req).unwrap(), now)
         .map(|res| res.publication_id)
 }
@@ -198,15 +211,31 @@ fn upgrade() {
     let new = f.append_publication(s, 1, Some(removed), "republish", 9, Some(r));
     let before = list_publications(&f.vault, s).unwrap();
     assert_eq!(f.publication_ids(s), [new, old]);
-    f.vault.write(DbFile::Workspace,|tx|{
- tx.execute_batch("ALTER TABLE pub_records DROP COLUMN tz_offset_min;
- ALTER TABLE pub_records DROP COLUMN recorded_utc_ms;")?;
- let sql=std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"),"/../../docs/phat-trien/sqlite/workspace/m09_pub/0002_recorded_time.sql")).unwrap();
- tx.execute_batch(&sql)?;
- assert_eq!(tx.query_row("SELECT count(*) FROM pub_records WHERE recorded_utc_ms IS NULL AND tz_offset_min IS NULL",[],|row|row.get::<_,i64>(0))?,3);
- assert!(tx.execute("UPDATE pub_records SET tz_offset_min=841",[]).is_err());
- Ok(())
- }).unwrap();
+    let sql = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/phat-trien/sqlite/workspace/m09_pub/0002_recorded_time.sql"
+    ));
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute_batch(
+                "ALTER TABLE pub_records DROP COLUMN tz_offset_min;
+             ALTER TABLE pub_records DROP COLUMN recorded_utc_ms;",
+            )?;
+            tx.execute_batch(sql)?;
+            let preserved: i64 = tx.query_row(
+                "SELECT count(*) FROM pub_records
+             WHERE recorded_utc_ms IS NULL AND tz_offset_min IS NULL",
+                [],
+                |row| row.get(0),
+            )?;
+            assert_eq!(preserved, 3);
+            assert!(
+                tx.execute("UPDATE pub_records SET tz_offset_min=841", [])
+                    .is_err()
+            );
+            Ok(())
+        })
+        .unwrap();
     assert_eq!(list_publications(&f.vault, s).unwrap(), before);
 }
 // Nghiệm thu P-M80, ca kề 5: -1 ms nằm ở ngày trước, không làm tròn về 0.
@@ -233,7 +262,16 @@ fn unpublication_counts() {
         5,
         None,
     );
-    f.vault.write(DbFile::Workspace,|tx|{tx.execute("UPDATE pub_records SET recorded_utc_ms=CASE language_tag WHEN 'vi' THEN 25 ELSE 99 END",[])?;Ok(())}).unwrap();
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE pub_records SET recorded_utc_ms =
+                CASE language_tag WHEN 'vi' THEN 25 ELSE 99 END",
+                [],
+            )?;
+            Ok(())
+        })
+        .unwrap();
     add(&f, s, 3, 5, 0, 10, None).unwrap();
     assert_eq!(rows(&f.vault, s)[0]["recorded_utc_ms"], 26);
 }

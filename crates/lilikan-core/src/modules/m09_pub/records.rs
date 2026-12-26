@@ -44,6 +44,8 @@ pub struct NewPublication<'a> {
     pub scope: PublicationScope<'a>,
     pub revisions: &'a [PublishedRevision],
     pub published_utc_ms: UtcMs,
+    /// Số phút cộng vào UTC để ra giờ địa phương của ngày đăng.
+    pub tz_offset_min: i32,
     pub published_link: Option<&'a str>,
 }
 
@@ -120,8 +122,34 @@ pub fn revoke_readiness(vault: &Vault, progress_id: Uuid, now: UtcMs) -> Result<
     })
 }
 
+// N2 dùng một mốc chung cho mọi đích. Tính cả lần gỡ trong giao dịch ghi,
+// không cấp lại số khi đồng hồ lùi hoặc đã chạm trần.
+fn next_recorded_time(
+    tx: &Transaction<'_>,
+    scope: PublicationScope<'_>,
+    now: UtcMs,
+) -> Result<UtcMs, AppError> {
+    let last: Option<i64> = tx.query_row(
+        "SELECT max(recorded_utc_ms) FROM pub_records
+         WHERE context_id = ?1 AND chapter_id = ?2 AND language_tag = ?3 AND edition_id IS NULL",
+        params![
+            scope.context_id.to_bytes(),
+            scope.chapter_id.to_bytes(),
+            scope.language_tag
+        ],
+        |row| row.get(0),
+    )?;
+    match last {
+        Some(t) if t >= now => t
+            .checked_add(1)
+            .ok_or_else(|| AppError::new("conflict.state")),
+        _ => Ok(now),
+    }
+}
+
 /// Ghi lần đăng thủ công ở đích mặc định với ID là `op_id`. Danh sách rỗng là lần đăng chưa gắn bản.
 /// Gửi lại cùng nội dung trả ID cũ; khác với hàng đang lưu, kể cả đã gắn bản, trả `conflict.state` (MHT-06).
+/// Độ lệch ngoài ±840 phút trả `input.invalid`, hết giờ ghi khả dụng trả `conflict.state`.
 /// Ngày đăng sau `now` trả `input.invalid`. Mốc Đã đăng của N2 lấy `now`, không lấy ngày đăng.
 /// Tính năng tắt trả `module.off`, đích không mặc định trả `conflict.state`;
 /// Chương thiếu hoặc mốc không hợp lệ trả `notfound.object` hoặc `input.invalid`.
@@ -135,6 +163,7 @@ pub fn record_publication(
         scope,
         revisions,
         published_utc_ms,
+        tz_offset_min,
         published_link,
     } = *publication;
     let publication_id = op_id.0;
@@ -150,6 +179,13 @@ pub fn record_publication(
                 "A publication language is required",
             ));
         }
+        if !super::OFFSET_MINUTES.contains(&tz_offset_min) {
+            return Err(invalid(
+                "tz_offset_min",
+                "invalid",
+                "Invalid publication offset",
+            ));
+        }
         if published_utc_ms > now {
             return Err(invalid(
                 "published_utc_ms",
@@ -157,11 +193,12 @@ pub fn record_publication(
                 "A publication date cannot be in the future",
             ));
         }
+        let recorded = next_recorded_time(tx, scope, now)?;
         tx.execute(
             "INSERT INTO pub_records
                (publication_id, context_id, chapter_id, target_id, language_tag, published_utc_ms,
-                published_link, unbound)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+                published_link, unbound, recorded_utc_ms, tz_offset_min)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
             params![
                 publication_id.as_bytes(),
                 scope.context_id.to_bytes(),
@@ -171,6 +208,8 @@ pub fn record_publication(
                 published_utc_ms,
                 published_link,
                 revisions.is_empty(),
+                recorded,
+                tz_offset_min,
             ],
         )?;
         if let Some(first) = revisions.first() {
@@ -191,7 +230,7 @@ fn matches_recorded(
     let same_fields: Option<bool> = conn
         .query_row(
             "SELECT context_id = ?2 AND chapter_id = ?3 AND language_tag = ?4 AND target_id = ?5
-                AND published_utc_ms = ?6 AND published_link IS ?7
+                AND published_utc_ms = ?6 AND published_link IS ?7 AND tz_offset_min IS ?8
                 AND record_kind = 'publish' AND edition_id IS NULL
              FROM pub_records WHERE publication_id = ?1",
             params![
@@ -202,6 +241,7 @@ fn matches_recorded(
                 scope.target_id.as_bytes(),
                 publication.published_utc_ms,
                 publication.published_link,
+                publication.tz_offset_min,
             ],
             |row| row.get(0),
         )
@@ -375,14 +415,18 @@ fn confirm_latest_bound(
 ) -> Result<(), AppError> {
     // N2 chỉ có một mốc Đã đăng hiện hành. Gắn bản cho lần cũ không được kéo mốc lùi.
     let is_latest_bound: bool = tx.query_row(
-        "SELECT publication_id = ?4 FROM pub_records
-         WHERE context_id = ?1 AND chapter_id = ?2 AND language_tag = ?3
-           AND record_kind IN ('publish', 'republish') AND edition_id IS NULL AND unbound = 0
-         ORDER BY published_utc_ms DESC, publication_id DESC LIMIT 1",
+        &format!(
+            "WITH RECURSIVE {}
+         SELECT publication_id = ?5 FROM ordered_publications
+         WHERE record_kind IN ('publish', 'republish') AND unbound = 0
+         ORDER BY event_order LIMIT 1",
+            super::summary::ORDERED_PUBLICATIONS
+        ),
         params![
             scope.context_id.to_bytes(),
-            scope.chapter_id.to_bytes(),
             scope.language_tag,
+            rusqlite::types::Null,
+            scope.chapter_id.to_bytes(),
             publication_id.as_bytes()
         ],
         |row| row.get(0),

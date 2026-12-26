@@ -7,4 +7,4 @@ import type { PubRevision } from "./PubRevision";
 /**
  * Ghi lần đăng; `op_id` là ID lần đăng, `revisions` rỗng là chưa gắn bản.
  */
-export type PubRecordAddReq = { op_id: OpId, context_id: ContextId, chapter_id: ChapterId, language_tag: string, target_id: string, revisions: Array<PubRevision>, published_utc_ms: number, published_link: string | null, };
+export type PubRecordAddReq = { tz_offset_min: number, op_id: OpId, context_id: ContextId, chapter_id: ChapterId, language_tag: string, target_id: string, revisions: Array<PubRevision>, published_utc_ms: number, published_link: string | null, };

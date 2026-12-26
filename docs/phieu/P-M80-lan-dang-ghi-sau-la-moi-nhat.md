@@ -87,7 +87,7 @@ Hôm qua tác giả đăng Chương 3 bản v1, rồi thấy lỗi nên đăng l
 
 - [x] Kế hoạch: bất biến → ca đỏ, DDL
 - [x] Ca đỏ theo Bảng ca
-- [ ] Migration, ghi, thứ tự, codec
+- [x] Migration, ghi, thứ tự, codec
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu

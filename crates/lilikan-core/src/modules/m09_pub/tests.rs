@@ -59,6 +59,7 @@ fn record_publication(
             scope,
             revisions,
             published_utc_ms: now,
+            tz_offset_min: 0,
             published_link: None,
         },
         now,
@@ -461,8 +462,8 @@ fn counts_the_latest_publication_kind_at_the_requested_target() {
         f.vault.write(DbFile::Workspace, |tx| {
             tx.execute(
                 "INSERT INTO pub_records (publication_id, context_id, chapter_id, target_id,
-                    language_tag, record_kind, replaces_publication_id, published_utc_ms, unbound)
-                 SELECT ?1, context_id, chapter_id, target_id, language_tag, ?2, publication_id, ?3, ?4
+                    language_tag, record_kind, replaces_publication_id, published_utc_ms, unbound, recorded_utc_ms, tz_offset_min)
+                 SELECT ?1, context_id, chapter_id, target_id, language_tag, ?2, publication_id, ?3, ?4, ?3, 0
                  FROM pub_records WHERE publication_id = ?5",
                 params![id.as_bytes(), kind, now, unbound, replaces.as_bytes()],
             )?;
@@ -628,6 +629,8 @@ fn reports_an_update_separately_and_keeps_the_published_revision() {
         vec![Publication {
             publication_id: publication,
             published_utc_ms: 20,
+            recorded_utc_ms: Some(20),
+            tz_offset_min: Some(0),
             published_link: None,
             revisions: Some(vec![v2]),
         }]
@@ -994,6 +997,8 @@ fn binds_exact_revisions_to_the_existing_publication_atomically() {
         vec![Publication {
             publication_id: publication,
             published_utc_ms: 20,
+            recorded_utc_ms: Some(20),
+            tz_offset_min: Some(0),
             published_link: None,
             revisions: Some(revisions.to_vec()),
         }]

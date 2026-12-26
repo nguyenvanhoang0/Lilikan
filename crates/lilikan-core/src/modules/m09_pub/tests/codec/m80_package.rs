@@ -27,11 +27,23 @@ fn transfer() {
     )
     .unwrap();
     for v in [&restored, &imported, &f.vault] {
-        let scope=v.read(DbFile::Workspace,|db|{
- Ok(db.query_row("SELECT context_id,chapter_id,target_id FROM pub_records JOIN pub_targets USING(target_id) WHERE name='T1'",[],|row|Ok(PublicationScope{
- context_id:ContextId::from_bytes(row.get(0)?),chapter_id:ChapterId::from_bytes(row.get(1)?),target_id:Uuid::from_bytes(row.get(2)?),language_tag:"vi"
- }))?)
- }).unwrap();
+        let scope = v
+            .read(DbFile::Workspace, |db| {
+                Ok(db.query_row(
+                    "SELECT context_id,chapter_id,target_id
+                 FROM pub_records JOIN pub_targets USING(target_id) WHERE name='T1'",
+                    [],
+                    |row| {
+                        Ok(PublicationScope {
+                            context_id: ContextId::from_bytes(row.get(0)?),
+                            chapter_id: ChapterId::from_bytes(row.get(1)?),
+                            target_id: Uuid::from_bytes(row.get(2)?),
+                            language_tag: "vi",
+                        })
+                    },
+                )?)
+            })
+            .unwrap();
         let history = list_publications(v, scope).unwrap();
         assert_eq!(
             history
