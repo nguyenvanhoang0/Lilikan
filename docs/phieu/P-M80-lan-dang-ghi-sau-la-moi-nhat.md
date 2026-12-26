@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** tổng hợp Tiến độ của [P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md), lệnh `pub_record_add`, codec `m09_pub`; phiếu nối màn Tiến độ (dự kiến).
 - **Bản sửa của** Không có. Câu hỏi của [P-B55](P-B55-lenh-tauri-tien-do.md) (#741): màn gửi 12 giờ trưa cho mọi ngày đã qua, nên hai lần đăng của cùng ngày trùng giờ và lõi chọn theo ID, tức là ngẫu nhiên. chủ dự án đồng ý 25/12 17:46: lấy lần ghi sau. Sửa 25/12 (TL) theo mô phỏng #884, chủ dự án đồng ý 21:22: thêm hàm chọn mốc «Đã đăng», phạm vi của lần ghi, kiểu và dấu của độ lệch, kiểm miền ở codec. Sửa 26/12 (TL) theo báo cáo định kì #409 lượt 26/12 07:30, chủ dự án đồng ý 08:30: lần ghi tính chung cho mọi đích.
 
-- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #884 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #884 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M36](P-M36-codec-goi-tien-do-dang-ky.md), [P-M39](P-M39-tien-do-trung-gio-dang.md), [P-B55](P-B55-lenh-tauri-tien-do.md) đã gộp); **Mở khóa** phiếu nối màn Tiến độ (dự kiến)
 
 ## Mục lục đọc
