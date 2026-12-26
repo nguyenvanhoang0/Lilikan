@@ -80,7 +80,7 @@ Hiện nay tra ra ô trống, không có lời báo nào; hàng giá trị còn 
 
 ## Tiến độ
 
-- [ ] Kế hoạch: bất biến → ca đỏ, hình dạng hợp đồng
+- [x] Kế hoạch: bất biến → ca đỏ, hình dạng hợp đồng
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Hợp đồng, M3, M7
 - [ ] Bộ kiểm đầy đủ, Bàn giao
