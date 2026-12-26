@@ -5,6 +5,7 @@
 // Khi chạy dev, `?sample=empty` dựng kho rỗng và `?sample=error&code=<mã loi.toml>` làm mọi lệnh đọc Thư viện
 // trả lỗi (mã ngoài danh mục giữ lỗi mẫu `db.busy`), để kiểm và chụp các trạng thái rỗng, lỗi (P-B03).
 // `?vault=read-only` mở kho chỉ đọc: `vault_status.read_only` đúng và Doc mở không quyền sửa (P-B57).
+import { sampleIdeas } from "./sample-ideas";
 import type { TlTimeline } from "../types/gen/TlTimeline";
 import { foldVi } from "../text/fold-vi";
 import type { CoverChange } from "../types/gen/CoverChange";
@@ -674,6 +675,12 @@ export function sampleCommands(
     ));
   }
   const commands: WritingCommands = {
+    ...sampleIdeas(
+      storage,
+      SAMPLE_WORKSPACE.library_id,
+      () => state.stories.map((s) => s.story),
+      fail,
+    ),
     tlTimelineAllList: () =>
       libraryRead(() => {
         const stories = state.stories.map(({ story, context_id }) => ({
