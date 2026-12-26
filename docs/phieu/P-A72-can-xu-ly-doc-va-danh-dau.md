@@ -98,3 +98,4 @@ Màn thật (phiếu nối sau); loại việc mới; đổi cách mở, đóng 
 - **Còn mở** Màn thật thuộc phiếu nối sau. CI xem PR #915.
 - **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
 - **Câu hỏi cho chủ dự án** Có giữ cách trả `notfound.object` khi đánh dấu việc không tồn tại hoặc thuộc Truyện đang Lưu trữ, và dùng chuỗi rỗng cho tên thiếu không?
+- **Đã chốt** (chủ dự án 26/12 11:01) Việc của Truyện đang ở Lưu trữ thì `lib_review_resolve` trả `notfound.archived`; việc không có thì giữ `notfound.object`. Sửa ở [P-A73](P-A73-danh-dau-viec-cua-truyen-luu-tru.md). Tên thiếu giữ chuỗi rỗng.

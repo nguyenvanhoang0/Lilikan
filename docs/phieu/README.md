@@ -100,6 +100,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A70](P-A70-khoa-trung-sau-hoan-tac-doi.md) | Hoàn tác dời Chương không để hai Chương trùng khóa thứ tự | A | Đợt 3 (3g) | S | Cơ chế | Cơ chế (N2) | P-A65 |
 | [P-A71](P-A71-nhap-lai-sau-khi-huy-giua-chung.md) | Hủy nhập gói giữa chừng rồi nhập lại bằng lượt mới | A | Đợt 3 (3g) | S | Cơ chế | Cơ chế (N1) | P-A62, P-A67, P-A68 |
 | [P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md) | Cần xử lý: đọc danh sách và đánh dấu xong, bỏ qua, mở lại | A | Đợt 3 (3g) | M | Thường | — | P-B81 |
+| [P-A73](P-A73-danh-dau-viec-cua-truyen-luu-tru.md) | Đánh dấu việc của Truyện ở Lưu trữ thì báo đang ở Lưu trữ | A | Đợt 3 (3g) | S | Thường | — | P-A72 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
