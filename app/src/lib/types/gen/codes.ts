@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 4571939c80520ed3f520c178187be2a52994097a5628924dcaac9a531e8c2b74
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 4ad2e414a0091742cbea7e483395cc8cfb86bbe12b35581e97548724aa90315f
+// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 5eb2721e222a7bfcf924f181f3732848d258605a48b776beb253d155c0ef1d3a
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 export const KIND = {
   "asset": "asset",
@@ -19,6 +19,7 @@ export const KIND = {
   "rel_skill_tree": "rel_skill_tree",
   "rel_type": "rel_type",
   "story": "story",
+  "tl_arc": "tl_arc",
   "tl_scene": "tl_scene",
   "volume": "volume",
   "wiki_profile": "wiki_profile"
@@ -101,7 +102,10 @@ export const EVENT_KIND = {
 export const SETTING_KEY = {
   "local": {
     "backup.destination": "backup.destination",
+    "ed.font": "ed.font",
+    "ed.font_size": "ed.font_size",
     "ed.frame_actions": "ed.frame_actions",
+    "ed.highlight_roles": "ed.highlight_roles",
     "ed.quick_open_target": "ed.quick_open_target",
     "ed.restore_tabs": "ed.restore_tabs",
     "ed.scene_break_backspace": "ed.scene_break_backspace",
@@ -110,13 +114,18 @@ export const SETTING_KEY = {
     "journal.span_retention": "journal.span_retention",
     "journey.streak": "journey.streak",
     "lib.page_size": "lib.page_size",
+    "lib.view": "lib.view",
+    "ui.frame_gap": "ui.frame_gap",
     "ui.lang": "ui.lang",
     "ui.layout_style": "ui.layout_style",
+    "ui.nav_position": "ui.nav_position",
     "ui.navbar_size": "ui.navbar_size",
+    "ui.page_target": "ui.page_target",
     "ui.paper_chapter_pos": "ui.paper_chapter_pos",
     "ui.paper_lined": "ui.paper_lined",
     "ui.paper_margin": "ui.paper_margin",
     "ui.scrollbar": "ui.scrollbar",
+    "ui.status_items": "ui.status_items",
     "ui.theme": "ui.theme"
   },
   "scope": {

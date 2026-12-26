@@ -47,6 +47,7 @@ use super::{
     shared_wiki_stamp,
 };
 
+mod archived;
 mod unlabeled;
 
 const H: Uuid = Uuid::from_u128(21);
@@ -936,6 +937,7 @@ fn shared_stamp_includes_alias_and_tag_content() {
     let pane = "m34-body";
     let head = editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target: doc,
             pane_id: pane.into(),
             is_main_pane: false,
@@ -1575,5 +1577,55 @@ fn a54_restores_indirect_library_archive() {
         target
             .count("SELECT count(*) FROM objects WHERE kind='wiki_profile' AND lifecycle='active'"),
         2
+    );
+}
+mod gender;
+
+// Nghiệm thu P-M57: 11. Ca 10 hồi quy, xanh trên mã cũ ở restores_redirect_and_merge.
+#[test]
+fn empty_merge_parts_survive_restore() {
+    let (source, story, _) = source_with_ref(false, false, false);
+    for scope in [
+        ScopeTarget::Library(LibraryId(source.library())),
+        ScopeTarget::Story(StoryId(story)),
+    ] {
+        super::tests::set_wiki_level(&source.vault, scope, ModuleLevel::Basic);
+    }
+    let merge = super::lifecycle::merge_profiles(&source.vault, OpId::new(), Y, H, 11).unwrap();
+    let target = Fixture::restore(&source.capture(story, &WikiCodec), &WikiCodec).unwrap();
+    for fixture in [&source, &target] {
+        assert_eq!(
+            fixture.count(
+                "SELECT count(*) FROM wiki_merges WHERE json_extract(moved_links,'$.parts')='{}'"
+            ),
+            1
+        );
+    }
+
+    // Wiki mang nguyên phần nhật ký mà bộ phục hồi chưa có điểm nối để đọc.
+    source.write(|tx| {
+        tx.execute(
+            "UPDATE wiki_merges SET moved_links=json_set(moved_links,
+                '$.parts.m07_moc',json_array(1),'$.order',json_array('m07_moc'))",
+            [],
+        )?;
+        Ok(())
+    });
+    let restored = Fixture::restore(&source.capture(story, &WikiCodec), &WikiCodec).unwrap();
+    for scope in [
+        ScopeTarget::Library(LibraryId(restored.library())),
+        ScopeTarget::Story(StoryId(story)),
+    ] {
+        super::tests::set_wiki_level(&restored.vault, scope, ModuleLevel::Basic);
+    }
+    assert_eq!(
+        super::lifecycle::undo_merge(&restored.vault, merge, 12)
+            .unwrap_err()
+            .code,
+        "conflict.state"
+    );
+    assert_eq!(
+        super::lifecycle::resolve_profile(&restored.vault, Y).unwrap(),
+        H
     );
 }

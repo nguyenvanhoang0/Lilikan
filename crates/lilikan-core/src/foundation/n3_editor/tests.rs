@@ -95,6 +95,7 @@ fn setup_editing() -> (TempDir, Editor, DocTarget, Uuid) {
 fn opened(editor: &Editor, target: DocTarget) -> EdDocOpenRes {
     editor
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target,
             pane_id: PANE.to_owned(),
             is_main_pane: true,

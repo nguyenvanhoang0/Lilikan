@@ -2,34 +2,37 @@
 
 - **Tạo lúc** 2026-12-22 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) (tab Đối chiếu)
-- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): khung theo P-B63, bỏ ngưỡng riêng. Sửa 23/12 (TL) theo mô phỏng #683, chủ dự án đồng ý 22:07: số của P-B63, cách so ngôn ngữ, các nút bỏ ở khung tạm, tình huống `off`.
+- **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): khung theo P-B63, bỏ ngưỡng riêng. Sửa 23/12 (TL) theo mô phỏng #683, chủ dự án đồng ý 22:07: số của P-B63, cách so ngôn ngữ, các nút bỏ ở khung tạm, tình huống `off`. Sửa 24/12 (TL) theo mô phỏng #781, chủ dự án đồng ý 24/12 22:13: «Cần rà» theo đúng lõi, «Đánh dấu đã rà» là đổi mốc nguồn, màn mở ra một khung, hộp «Tạo bản dịch…», số đo thật ở 1.100 px.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #683 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #781 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
 
-**9 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B86`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**12 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B86`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | Hợp đồng | 35–74 | 631 |
-| 2 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 188–203 | 188–203 | 77 |
-| 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 252–259 | 252–259 | 42 |
-| 4 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | Khung Phụ bản dịch | 355–366 | 139 |
+| 2 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 193–198 | 193–198 | 47 |
+| 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 258–265 | 258–265 | 42 |
+| 4 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | Khung Phụ bản dịch | 341–352 | 139 |
 | 5 | `docs/thiet-ke/van-ban/M07-Ngon-ngu-doi-chieu.md` | toàn tệp | 1–33 | 255 |
 | 6 | `docs/phieu/P-B45-lenh-tauri-doi-chieu-ban-dich.md` | Hợp đồng | 36–54 | 263 |
 | 7 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 48–70 | 48–70 | 160 |
 | 8 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 121–147 | 121–147 | 103 |
 | 9 | `crates/lilikan-core/src/modules/m10_tr/source.rs` | dòng 145–150 | 145–150 | 29 |
+| 10 | `crates/lilikan-core/src/modules/m10_tr/comparison.rs` | dòng 57–86 | 57–86 | 92 |
+| 11 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 80–119 | 80–119 | 228 |
+| 12 | `app/src/lib/features/studio-tabs/StudioSample.svelte` | dòng 22–49 | 22–49 | 92 |
 
 ## Mục tiêu
 
-Đang viết Chương 12 bản Việt, tác giả mở «Đối chiếu bản dịch…», chọn bản Anh: hai khung cạnh nhau, bản gốc sửa được, bản dịch chỉ đọc. Bản Anh dịch từ VI v1, nay đã có VI v2, nên đầu khung ghi «Cần rà · nguồn đã có v2»; đối chiếu xong thì bấm «Đánh dấu đã rà». Bản thảo English chưa liên kết thì bấm «Đánh dấu là bản dịch…».
+Đang viết Chương 12 bản Việt, tác giả bấm «Đối chiếu bản dịch…», chọn bản Anh: hai khung cạnh nhau, bản gốc sửa được, bản dịch chỉ đọc. Bản Anh dịch từ VI v1; sau đó v1 được sửa tiếp rồi mới tách ra v2, nên đầu khung ghi «Cần rà · nguồn đã có v2»; đối chiếu xong thì bấm «Đánh dấu đã rà», đầu khung ghi «Đã rà với VI v2». Bản thảo English chưa liên kết thì bấm «Đánh dấu là bản dịch…».
 
 ## Phạm vi sửa
 
-`app/src/lib/features/translation/` (mới), `app/tests/translation.spec.js` (mới), một dòng ở `docs/phat-trien/Lilikan-No-hinh.md`. Không chạm `App.svelte`, `router.ts`, `vi.json` chung, các trang đang chạy lệnh thật, `src-tauri/`, `crates/`. Chỉ làm phần hình trên dữ liệu mẫu, không hiện trong app thật. Khung tạm: tài khoản nào cũng nhận, dựng từ bản sao thiết kế, phần hình vào nợ hình.
+`app/src/lib/features/translation/` (mới), `app/tests/translation.spec.js` (mới), `docs/phat-trien/no-hinh/P-B86.md` (mới). Không chạm `App.svelte`, `router.ts`, `vi.json` chung, các trang đang chạy lệnh thật, `src-tauri/`, `crates/`. Chỉ làm phần hình trên dữ liệu mẫu, không hiện trong app thật. Khung tạm: tài khoản nào cũng nhận, dựng từ bản sao thiết kế, phần hình vào nợ hình.
 
 ## Thiết kế
 
@@ -39,10 +42,17 @@
 
 - **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `translation` (`tab`). Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `translation.`.
 - **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm ngay trong `sample.ts`, không sửa `workspace.json`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
-- **Hai khung:** bản gốc ở khung Chính, bản dịch ở khung Phụ, theo độ rộng và ngưỡng chuyển thành tab của [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) (chép số vào hằng của màn mẫu, kèm nguồn `features/studio-tabs/layout.ts`): tỷ lệ đầu `[3, 2]`, khung chính ≥ 560 px, khung phụ ≥ 320 px, kiểu Có khe (khe 16, lề 16) nên dưới 928 px thì thành tab con; mỗi khung có `lang` đúng ngôn ngữ, cuộn độc lập; đầu khung ghi ngôn ngữ và bản.
+- **Hai khung:** bản gốc ở khung Chính, bản dịch ở khung Phụ, theo độ rộng và ngưỡng chuyển thành tab của [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) (chép số vào hằng của màn mẫu, kèm nguồn `features/studio-tabs/layout.ts`): tỷ lệ đầu `[3, 2]`, khung chính không dưới 560 px (thiếu thì lấy từ khung phụ, như `layout.ts` 80–119), khung phụ ≥ 320 px, kiểu Có khe (khe 16, lề 16) nên **vùng khung** dưới 928 px thì thành tab con. Màn tự đặt chiều cao cố định như `StudioSample.svelte` để hai khung cuộn riêng; khung ẩn vẫn giữ trong cây; mỗi khung có `lang` đúng ngôn ngữ, cuộn độc lập; đầu khung ghi ngôn ngữ và bản.
+- **Mở màn:** chỉ có khung gốc, đầu khung có nút «Đối chiếu bản dịch…» mở hộp chọn (bản sao đặt lệnh ở menu Thêm công cụ, ghi Chỗ lệch). Chọn xong mới có khung Phụ; × đóng về một khung.
+- **«Tạo bản dịch…»** là hộp hai ô, ngôn ngữ và bản nguồn: tạo bản dịch trống trong bộ nhớ, đã liên kết, mở ở khung Phụ. Không dựng hộp A3 F10 (ghi Chỗ lệch).
 - **Chọn bản dịch:** danh sách bản đã liên kết; chưa có thì «Tạo bản dịch…» và «Đánh dấu là bản dịch…» (chọn bản thảo và mốc của bản gốc). Cùng ngôn ngữ thì không cho, so như lõi: phần trước dấu `-` của mã BCP 47, không phân biệt hoa thường (`vi` trùng `vi-VN`). Câu chặn ở `translation.*`, vì lõi chỉ trả `input.invalid` ở `source_doc_id`.
-- **Trạng thái nguồn** theo P-M25, kiểu `SourceStatus`: `current` (khớp), `needs_review` («Cần rà»), `source_missing` (thiếu bản nguồn). «Đánh dấu đã rà» gắn bản dịch với mốc hiện tại của bản gốc; mọi lần đổi nguồn đều hỏi xác nhận.
-- **Cảnh tương ứng** chưa có dữ liệu ánh xạ nên hiện câu «Chưa có cảnh tương ứng. Hai khung cuộn độc lập.», không có nút chọn.
+- **Trạng thái nguồn** theo P-M25, kiểu `SourceStatus`: `current` (khớp), `needs_review` («Cần rà»), `source_missing` (thiếu bản nguồn). So mốc đã gắn với đầu của **chính phiên bản chứa mốc đó**: chỉ khi v1 được sửa tiếp mới «Cần rà»; có thêm v2 mà v1 không đổi thì vẫn `current`.
+  - Có phiên bản mới hơn là **gợi ý riêng**, hiện được cả khi `current`: «Nguồn đã có v2». Kèm «Cần rà» thì ghi «Cần rà · nguồn đã có v2»; chỉ v1 bị sửa thì «Cần rà · nguồn đã sửa sau lần dịch».
+  - Gõ tiếp ở bản gốc sau khi rà thì về `needs_review` ngay, không chờ mở lại.
+- **«Đánh dấu đã rà»** ở phiếu này là đổi nguồn sang mốc hiện tại của bản gốc; mọi lần đổi nguồn đều hỏi xác nhận. Hoàn tác đặt lại nguồn cũ; nguồn cũ không còn thì thông báo không có Hoàn tác. Câu «Lượt rà ghi mốc của cả hai bên» của M07 chưa dựng, ghi Chỗ lệch: lõi làm ở [P-M74](P-M74-luot-ra-ban-dich.md).
+- **Mốc** hiện bằng tên phiên bản kèm giờ lưu; lõi không đánh số mốc («v1.4», «v2.3» của bản sao: ghi Chỗ lệch).
+- **Bộ mẫu thêm:** VI v1 có hai mốc, VI v2 viết tiếp, EN gắn mốc cũ của VI v1; một bản thảo English và một bản thảo tiếng Việt chưa liên kết; chữ đủ dài để cuộn.
+- **Cảnh tương ứng** chưa có dữ liệu ánh xạ nên hiện câu «Chưa có cảnh tương ứng. Hai khung cuộn độc lập.», không có nút chọn. Bản sao gộp phần này với Chuẩn bị chương thành một nút hai phần: bỏ cả nút, ghi Chỗ lệch.
 - **Chuẩn bị chương** (duyệt tên, gói ngữ cảnh) chưa dựng: chờ màn Thuật ngữ bản dịch của [P-T21](P-T21-thiet-ke-chinh-hop-sau-moi-lo.md).
 - **Tình huống** (`?state=`): `first` (chưa có bản dịch), `loading`, `read_only`, `busy`, `off`. `ViewStateNotice` không có `off`: dùng `EmptyState` với tiêu đề `loi.module.off` như màn Wiki. Dải báo dùng `ViewStateNotice`, thông báo có Hoàn tác dùng `Toast` của [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md).
 
@@ -52,7 +62,7 @@
 
 ## Miền hỗ trợ
 
-- Trong miền: cửa sổ 1440 × 900 và 1.100 px; năm chủ đề; chuột và bàn phím; Telex, VNI (đang ghép chữ thì Enter, Esc, mũi tên thuộc bộ gõ).
+- Trong miền: cửa sổ 1440 × 900 và 1.100 px; sáu chủ đề (có `sang`, P-B90); chuột và bàn phím; Telex, VNI (đang ghép chữ thì Enter, Esc, mũi tên thuộc bộ gõ).
 - Ngoài miền: lệnh thật và lỗi thật của lõi; giữ trạng thái giữa hai lần mở; cảm ứng.
 
 ## Tiến độ
@@ -65,12 +75,16 @@
 ## Nghiệm thu
 
 - [ ] Ca ở Mục tiêu.
-- [ ] Gõ ở khung gốc khi khung dịch đang focus: chữ không vào khung dịch, có đường chuyển focus bằng F6.
+- [ ] Ở `#/p/translation`: gõ ở khung gốc khi khung dịch đang focus: chữ không vào khung dịch, F6 chuyển focus tới vùng viết. (Trong `#/p/studio`, F6 do `studio-tabs` giữ.)
+- [ ] Đánh dấu đã rà, rồi gõ ở khung gốc: về «Cần rà».
+- [ ] Có VI v2 mà v1 không đổi: không «Cần rà», có gợi ý «Nguồn đã có v2».
+- [ ] Đánh dấu đã rà rồi Hoàn tác: nguồn về mốc cũ của VI v1, không chỉ đổi nhãn.
+- [ ] Thu hẹp dưới ngưỡng rồi mở rộng lại: chữ vừa gõ, Ctrl+Z và vị trí cuộn còn nguyên; cuộn khung gốc không làm khung dịch hay trang cuộn theo.
 - [ ] Đánh dấu nhầm bản thảo cùng ngôn ngữ với bản gốc: không cho, nêu lý do.
 - [ ] Đổi nguồn rồi Hủy ở hộp xác nhận: nguồn và trạng thái giữ nguyên.
 - [ ] Bản nguồn không còn: nêu thiếu bản nguồn, bản dịch vẫn đọc được.
 - [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu của bảng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
-- [ ] Ca đo hình học: tỷ lệ hai khung và ngưỡng thành tab con đúng số của P-B63; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
+- [ ] Ca đo hình học (thanh điều hướng mở rộng, ± 1 px): 743 và 496 px ở cửa sổ 1.440 px; 560 và 339 px ở 1.100 px; thành tab con ở 1.080 px; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
 - [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
@@ -78,6 +92,6 @@
 
 ## Không làm
 
-«Chuyển quyền sửa», «Xem thay đổi nguồn từ v1.4» của M07, «Chọn cảnh tương ứng…», các hàng về xuất và tình huống Kho khóa của A26 (ghi Chỗ lệch bản sao); thuật ngữ và gói ngữ cảnh; ánh xạ cảnh; dịch tự động; ngôn ngữ viết phải sang trái. Nối lệnh thật (P-B50, dự kiến).
+«Chuyển quyền sửa», «Xem thay đổi nguồn từ v1.4» của M07, «Chọn cảnh tương ứng…», các hàng về xuất và tình huống Kho khóa của A26 (ghi Chỗ lệch bản sao); thuật ngữ và gói ngữ cảnh; ánh xạ cảnh; dịch tự động; ngôn ngữ viết phải sang trái. Nguồn ngoài (`external`, không có trạng thái). Nối lệnh thật (P-B50, dự kiến, sau [P-M74](P-M74-luot-ra-ban-dich.md): nối lệnh Đối chiếu bản dịch và màn Chuẩn bị chương sau P-T21).
 
 ## Bàn giao

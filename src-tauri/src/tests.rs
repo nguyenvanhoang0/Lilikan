@@ -28,10 +28,14 @@ mod recovery;
 mod b88;
 mod journal;
 mod journey;
+mod publishing;
 mod translation;
 
 // Dấu thao tác editor cho nhật ký (P-B14).
 mod activity;
+
+// Đọc cấu hình hiệu lực và library_id cho màn (P-C26).
+mod configuration;
 
 // Đóng và đọc kết cục sự cố cửa sổ (P-B16).
 mod incident;
@@ -39,10 +43,18 @@ mod incident;
 // Đổi tên Truyện, Quyển, Chương và Bản thảo (P-B57).
 mod rename;
 
+// Tạo và liệt kê Bản thảo (P-B59).
+mod drafts;
+
 mod idea;
+
+// Ảnh bìa: nhập, liệt kê và đọc ảnh (P-B58).
+mod image;
 mod package_jobs;
 mod search;
+mod timeline;
 mod wiki;
+mod wiki_defaults;
 pub(crate) use package_jobs::finish;
 
 #[cfg(windows)]
@@ -77,6 +89,11 @@ impl Harness {
     }
 
     fn invoke(&self, cmd: &str, req: Value) -> Result<Value, Value> {
+        self.invoke_raw(cmd, req)
+            .map(|response| response.deserialize().unwrap())
+    }
+
+    fn invoke_raw(&self, cmd: &str, req: Value) -> Result<tauri::ipc::InvokeResponseBody, Value> {
         get_ipc_response(
             &self.webview,
             InvokeRequest {
@@ -95,7 +112,6 @@ impl Harness {
                 invoke_key: INVOKE_KEY.into(),
             },
         )
-        .map(|response| response.deserialize().unwrap())
     }
 
     pub(crate) fn call(&self, cmd: &str, req: Value) -> Value {

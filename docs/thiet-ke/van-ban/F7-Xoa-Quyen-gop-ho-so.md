@@ -86,7 +86,7 @@ Quyển 3 · Bến Cầu Gió6 Chương · Ch.13–18 · trước là Ch.21–26
 Hoàn tác
 Khôi phục ở Thư viện › Lưu trữ: Quyển về đúng chỗ giữa Quyển 1 và Quyển 3. Nếu hai Quyển bên cạnh đã đổi, hỏi chỗ đặt.
 ### 3 · Gộp hai hồ sơ trùng
-Mở từ đề xuất “Có thể trùng” (Duyệt Wiki sau Chương, Kiểm tra, Cần xử lý) hoặc menu ⋯ của hồ sơ › Gộp với hồ sơ khác…
+Mở từ đề xuất “Có thể trùng” (Duyệt Wiki sau Chương, Cần xử lý) hoặc menu ⋯ của hồ sơ › Gộp với hồ sơ khác… (A20 mục 2). Không gộp được hai hồ sơ khác loại, ví dụ Nhân vật với Nơi chốn. Hồ sơ thuộc Truyện khác phải chuyển sang Dùng chung trước khi gộp.
 Cặp mẫu
 Không có lựa chọn khớp
 Độ khớp thấp. Hai hồ sơ cùng có mặt ở 3 cảnh (Ch.4, Ch.7, Ch.15) và có quan hệ “anh em” với nhau: nhiều khả năng là hai người. Vẫn gộp được, nhưng cần xác nhận lần hai.
@@ -195,7 +195,7 @@ Lấy gói .lilikan của Truyện đó (gói sao lưu ở kho kia), rồi Cài 
 | Thư mục kho bị dời ngoài ứng dụng | Mở ứng dụng không thấy đích: (1) chỉ chỗ mới, kiểm mã kho, nối lại và lập lại chỉ mục; (2) dựng lại thư mục từ dữ liệu trong ứng dụng; hoặc để sau, vẫn viết được, sao lưu tạm dừng. |
 | Mở kho khác | Kho chia sẻ hoặc kho mẫu: xem trước rồi mở chỉ đọc (mặc định) hoặc thêm thành Thư viện mới trên máy. Thư viện tách biệt, không trộn ID; đưa Truyện sang kho mình bằng Xuất gói rồi Nhập. |
 | Độ khớp hai hồ sơ | Tên và bí danh 30 · loại, nhãn 10 · trường giống 25 · quan hệ chung 15 · không cùng có mặt 20. Cùng có mặt ở một cảnh hoặc có quan hệ với nhau kéo điểm xuống mạnh vì đó là dấu hiệu hai người khác nhau. |
-| Ngưỡng | Từ 70: đề xuất gộp (ở Duyệt Wiki sau Chương, Kiểm tra, Cần xử lý, lúc tạo hồ sơ). 40–69: chỉ hiện khi tác giả mở Gộp. Dưới 40: gộp được nhưng có cảnh báo nêu lý do. |
+| Ngưỡng | Từ 70: đề xuất gộp (ở Duyệt Wiki sau Chương, Cần xử lý, lúc tạo hồ sơ). 40–69: chỉ hiện khi tác giả mở Gộp. Dưới 40: gộp được nhưng có cảnh báo nêu lý do. |
 | Đích gộp | Mặc định hồ sơ có nhiều trường và liên kết hơn; đổi đích được. Đích giữ ID; ID hồ sơ bị gộp thành chuyển hướng về đích để lịch sử, gói, bản xuất cũ mở đúng. |
 | Trường | Giống nhau: giữ một. Một bên có: bổ sung. Mâu thuẫn: tác giả chọn A, B hoặc giữ cả hai. Giá trị theo mốc ở mốc khác nhau: nối thành chuỗi; cùng mốc khác giá trị là mâu thuẫn. Tên của hồ sơ bị gộp thành bí danh. |
 | Liên kết đang dùng | Liệt kê theo loại trước khi gộp. Tất cả trỏ sang đích; trùng thì gộp căn cứ; quan hệ giữa hai hồ sơ với nhau bị bỏ và ghi lại. Hoàn tác trả lại cả hai hồ sơ và từng liên kết. |

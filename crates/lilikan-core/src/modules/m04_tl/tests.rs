@@ -1,8 +1,12 @@
+mod exchange;
 use uuid::Uuid;
 
 mod anchor_save;
+mod arc_archive;
+mod chapter_scenes;
 mod parts;
 mod reader;
+mod scene_change;
 mod volume_lifecycle;
 
 use super::*;
@@ -396,8 +400,8 @@ fn overlays_arcs_without_reordering_chapters() {
         fixture.chapter(Some(second_volume)),
         fixture.chapter(None),
     ];
-    let arc_a = create_arc(&fixture.vault, fixture.context, OpId::new(), "A", None).unwrap();
-    let arc_b = create_arc(&fixture.vault, fixture.context, OpId::new(), "B", None).unwrap();
+    let arc_a = create_arc(&fixture.vault, fixture.context, OpId::new(), "A", None, NOW).unwrap();
+    let arc_b = create_arc(&fixture.vault, fixture.context, OpId::new(), "B", None, NOW).unwrap();
     for (arc, members) in [(arc_a, &chapters[..3]), (arc_b, &chapters[2..5])] {
         for &chapter in members {
             add_arc_member(
@@ -455,7 +459,7 @@ fn overlays_arcs_without_reordering_chapters() {
 fn duplicate_arc_membership_creates_only_one_row() {
     // Nghiệm thu P-M20: thêm Chương vào cùng Arc hai lần chỉ có một hàng.
     let fixture = Fixture::new();
-    let arc = create_arc(&fixture.vault, fixture.context, OpId::new(), "A", None).unwrap();
+    let arc = create_arc(&fixture.vault, fixture.context, OpId::new(), "A", None, NOW).unwrap();
     let target = ArcTarget::Chapter(fixture.chapter(None));
     let op = OpId::new();
     for id in [op, op, OpId::new()] {
@@ -550,7 +554,7 @@ fn disabling_feature_blocks_writes_but_keeps_data_readable() {
     let fixture = Fixture::new();
     let key = fixture.timeline();
     let scene = fixture.scene(key, "Giữ lại");
-    let arc = create_arc(&fixture.vault, fixture.context, OpId::new(), "A", None).unwrap();
+    let arc = create_arc(&fixture.vault, fixture.context, OpId::new(), "A", None, NOW).unwrap();
     let before = fixture.view(key);
     let scope = ScopeTarget::Story(fixture.story);
     set_feature(&fixture.vault, scope, false);
@@ -613,8 +617,8 @@ fn archive_and_restore_keep_scene_placement_and_direct_arc_links() {
         type_code: Some("action"),
     };
     update_scene(&fixture.vault, fixture.context, scene, fields).unwrap();
-    let a = create_arc(&fixture.vault, fixture.context, OpId::new(), "A", None).unwrap();
-    let b = create_arc(&fixture.vault, fixture.context, OpId::new(), "B", None).unwrap();
+    let a = create_arc(&fixture.vault, fixture.context, OpId::new(), "A", None, NOW).unwrap();
+    let b = create_arc(&fixture.vault, fixture.context, OpId::new(), "B", None, NOW).unwrap();
     update_arc(
         &fixture.vault,
         fixture.context,
@@ -701,8 +705,16 @@ fn standalone_timelines_share_library_arcs_and_overlay_only_their_scenes() {
     let first_scene = fixture.scene(first.key, "Cảnh A");
     let other_scene = fixture.scene(first.key, "Cảnh A ngoài Arc");
     let second_scene = fixture.scene(second.key, "Cảnh B");
-    let shared = create_arc(&fixture.vault, context, OpId::new(), "Arc dùng chung", None).unwrap();
-    let empty = create_arc(&fixture.vault, context, OpId::new(), "Arc rỗng", None).unwrap();
+    let shared = create_arc(
+        &fixture.vault,
+        context,
+        OpId::new(),
+        "Arc dùng chung",
+        None,
+        NOW,
+    )
+    .unwrap();
+    let empty = create_arc(&fixture.vault, context, OpId::new(), "Arc rỗng", None, NOW).unwrap();
     for scene in [first_scene, second_scene] {
         add_arc_member(
             &fixture.vault,
@@ -734,11 +746,11 @@ fn arc_rejects_chapters_and_scenes_from_another_context() {
     // Nghiệm thu P-M20: cả hai loại thành viên phải thuộc cùng ngữ cảnh Arc.
     let fixture = Fixture::new();
     let key = fixture.timeline();
-    let arc = create_arc(&fixture.vault, fixture.context, OpId::new(), "A", None).unwrap();
+    let arc = create_arc(&fixture.vault, fixture.context, OpId::new(), "A", None, NOW).unwrap();
     let scene = fixture.scene(key, "Cảnh");
     let chapter = fixture.chapter(None);
     let (_, other) = create_story(&fixture.vault);
-    let foreign = create_arc(&fixture.vault, other, OpId::new(), "B", None).unwrap();
+    let foreign = create_arc(&fixture.vault, other, OpId::new(), "B", None, NOW).unwrap();
     for target in [ArcTarget::Scene(scene), ArcTarget::Chapter(chapter)] {
         assert_eq!(
             add_arc_member(&fixture.vault, other, foreign, OpId::new(), target)

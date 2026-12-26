@@ -22,7 +22,8 @@ use uuid::Uuid;
 use super::{
     clock,
     job::await_enrollment,
-    process::{TestDirectory, mark_failure_reported, page_error, readings},
+    page_error,
+    process::{self, TestDirectory, mark_failure_reported, readings},
     replacement_fixture,
     wait::{
         Failure, LATE_OBSERVATION, LIMIT, RUNNER_LATE_OBSERVATION, Signal, TICK,
@@ -148,9 +149,10 @@ fn b17_desktop_child() {
             fs::create_dir(&webview_data).unwrap();
             let stage = flags.join(format!("{role}-stage"));
             fs::write(&stage, "building the WebView").unwrap();
-            let error = flags.join(format!("{role}-error"));
+            let errors = flags.clone();
+            let error_role = role.clone();
             app.listen("b17-test://error", move |event| {
-                fs::write(&error, event.payload()).unwrap();
+                page_error::publish(&errors, &error_role, &page_error::message(event.payload()));
             });
             let markers = flags.clone();
             app.listen("b17-test://checkpoint", move |event| {
@@ -298,6 +300,7 @@ fn b17_desktop_child() {
                 app,
                 directory,
                 Box::new(move || Some(vault.clone())),
+                Box::new(|| None),
                 Box::new(|| None),
                 started,
             )?;
@@ -504,7 +507,7 @@ fn await_condition(start: Duration, mut ready: impl FnMut() -> bool) -> Result<(
         thread::sleep,
         || {
             let signal = ready().into();
-            page_error().map_or(signal, Signal::PageError)
+            process::page_error().map_or(signal, Signal::PageError)
         },
         readings,
     )
@@ -630,7 +633,7 @@ fn await_startup_marker(
         &mut pause,
         || {
             let signal = written().map_or(Signal::Unwritten, Signal::Written);
-            page_error().map_or(signal, Signal::PageError)
+            process::page_error().map_or(signal, Signal::PageError)
         },
         readings,
     )

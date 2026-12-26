@@ -1,6 +1,7 @@
-//! Codec gói trao đổi cho liên kết nguồn bản dịch M10 (`m10_tr`, phiên bản 1).
+//! Codec gói trao đổi cho liên kết nguồn và lượt rà bản dịch M10 (`m10_tr`, phiên bản 1).
 
 mod context;
+mod review;
 use std::collections::BTreeSet;
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
@@ -53,7 +54,7 @@ struct TrSourceRecord {
     confirmed_utc_ms: i64,
 }
 
-/// Codec gói cho bảng `tr_sources` (phiên bản 1). Không phụ thuộc cờ `lang.pair`.
+/// Codec gói cho `tr_sources`, `tr_reviews` và gói ngữ cảnh (phiên bản 1). Không phụ thuộc cờ `lang.pair`.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct TrPackageCodec;
 
@@ -65,6 +66,8 @@ impl PackageCodec for TrPackageCodec {
     fn reference_targets(&self, record: &Value) -> &'static [(&'static str, &'static str)] {
         if record["kind"] == TR_SOURCE_KIND {
             REFERENCE_TARGETS
+        } else if record["kind"] == review::KIND {
+            review::REFERENCE_TARGETS
         } else if record["kind"] == "tr_term" {
             &[("scope_id", "story"), ("profile_id", "wiki_profile")]
         } else if record["kind"] == "tr_context_package" {
@@ -82,7 +85,7 @@ impl PackageCodec for TrPackageCodec {
     }
 
     fn validate(&self, record: &Value) -> Result<(), AppError> {
-        context::validate(record)
+        validate(record)
     }
 
     fn capture(
@@ -163,6 +166,7 @@ impl PackageCodec for TrPackageCodec {
 
         check_unsupported_tables(workspace, &selected_bindings)?;
 
+        review::capture(workspace, &selected_bindings, &mut records)?;
         context::capture(workspace, selection, &mut records)?;
         Ok(ModuleRecords {
             records,
@@ -183,7 +187,7 @@ impl RestoreCodec for TrPackageCodec {
 
     fn import_parent(&self, record: &Value) -> Option<(&'static str, &'static str)> {
         match record["kind"].as_str()? {
-            TR_SOURCE_KIND => Some(("translated_doc_id", "doc")),
+            TR_SOURCE_KIND | review::KIND => Some(("translated_doc_id", "doc")),
             "tr_term" => Some(("scope_id", "story")),
             "tr_context_package" => Some(("doc_id", "doc")),
             _ => None,
@@ -195,7 +199,7 @@ impl RestoreCodec for TrPackageCodec {
     }
 
     fn validate(&self, record: &Value) -> Result<(), AppError> {
-        context::validate(record)
+        validate(record)
     }
 
     fn load(&self, workspace: &Transaction<'_>, records: &[Value]) -> Result<(), AppError> {
@@ -220,6 +224,10 @@ impl RestoreCodec for TrPackageCodec {
              WHERE source_binding_id = ?1",
         )?;
         for value in records {
+            if value["kind"] == review::KIND {
+                review::verify(workspace, value)?;
+                continue;
+            }
             if value["kind"] != TR_SOURCE_KIND {
                 context::verify(workspace, value)?;
                 continue;
@@ -276,6 +284,14 @@ impl RestoreCodec for TrPackageCodec {
             }
         }
         Ok(())
+    }
+}
+
+fn validate(record: &Value) -> Result<(), AppError> {
+    if record["kind"] == review::KIND {
+        review::validate(record)
+    } else {
+        context::validate(record)
     }
 }
 
@@ -354,13 +370,6 @@ fn check_unsupported_tables(
             |id| selected_bindings.contains(&id),
         )? {
             unsupported.insert("tr_alignment_members");
-        }
-        if has_matching_uuid(
-            conn,
-            "SELECT DISTINCT source_binding_id FROM tr_reviews",
-            |id| selected_bindings.contains(&id),
-        )? {
-            unsupported.insert("tr_reviews");
         }
     }
 
@@ -444,6 +453,13 @@ fn load_records(
                 params![context_id.as_bytes(), doc_id.as_bytes()],
             )?;
         }
+        review::clear_replaced(
+            tx,
+            parsed
+                .iter()
+                .filter(|record| import_context.takes_incoming(record.translated_doc_id))
+                .map(|record| record.id),
+        )?;
     }
 
     // Nạp bản ghi inactive trước active để giữ thứ tự lịch sử an toàn dù gói bị đảo.
@@ -516,7 +532,7 @@ fn load_records(
         )
         .map_err(|error| unreadable(format!("Cannot insert translation binding: {error}")))?;
     }
-    Ok(())
+    review::load(tx, records, context)
 }
 
 fn verify_references(tx: &Transaction<'_>, record: &TrSourceRecord) -> Result<(), AppError> {

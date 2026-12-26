@@ -1,0 +1,430 @@
+<!-- Xuất Markdown (phiếu P-B85; B4 mục 6, 7): chọn phạm vi và thư mục, thẻ việc nền, rồi kết quả. Màn chỉ nhận dữ liệu
+     và hàm xử lý qua props: nguồn là `ExportMarkdownView` (kho thật, phiếu P-B97) hoặc `ExportMarkdownSample`. -->
+<script lang="ts">
+  import { tick, untrack } from "svelte";
+  import { t } from "../../i18n/translate";
+  import type { ViewState } from "../../shell/view-state";
+  import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
+  import Button from "../../ui/basic/Button.svelte";
+  import Checkbox from "../../ui/basic/Checkbox.svelte";
+  import ErrorState from "../../ui/basic/ErrorState.svelte";
+  import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
+  import Dialog from "../../ui/overlay/Dialog.svelte";
+  import Dropdown from "../../ui/overlay/Dropdown.svelte";
+  import JobCard from "./JobCard.svelte";
+  import { middlePath } from "./labels";
+  import Pane from "./Pane.svelte";
+  import {
+    asksToReplace,
+    existingFiles,
+    type ExportEntry,
+    type ExportRequest,
+    type ExportResult,
+    type ExportScope,
+    type ExportStory,
+    type FocusHandle,
+    type MapTransferError,
+    type TransferError,
+    type TransferJob,
+  } from "./transfer";
+
+  interface Props {
+    stories: readonly ExportStory[];
+    // Chỗ chọn sẵn khi mở màn; tác giả đổi sau đó.
+    initial: Pick<ExportRequest, "story_id" | "scope" | "entry_id"> & {
+      readonly include_archived?: boolean;
+    };
+    directory: string | null;
+    situation: ViewState;
+    job: TransferJob | null;
+    result: ExportResult | null;
+    mapError: MapTransferError;
+    // Lỗi đọc Quyển và Chương của Truyện đang chọn; `null` là không có lỗi.
+    entriesError?: unknown;
+    // Truyện đang chọn, gọi cả lúc mở màn: nguồn đọc Quyển và Chương của Truyện đó.
+    onstory?: (storyId: string) => void;
+    // Mỗi lần bấm Xuất là một lượt mới.
+    onexport: (request: ExportRequest) => void;
+    // Nút «Thử lại», «Chạy lại» của thẻ: chạy lại đúng lượt đã gửi.
+    onrestart: () => void;
+    // Tác giả đồng ý thay các tệp đã có.
+    onreplace: () => void;
+    onpickdirectory: () => void;
+    oncancel: () => void;
+    // Đóng thẻ việc nền; kết quả đã có thì vẫn giữ.
+    ondismiss: () => void;
+    onretry: () => void;
+    onback: () => void;
+  }
+
+  let {
+    stories,
+    initial,
+    directory,
+    situation,
+    job,
+    result,
+    mapError,
+    entriesError = null,
+    onstory,
+    onexport,
+    onrestart,
+    onreplace,
+    onpickdirectory,
+    oncancel,
+    ondismiss,
+    onretry,
+    onback,
+  }: Props = $props();
+
+  const SHOWN_FILES = 2;
+  // Số tên tệp đã có mà hộp hỏi liệt kê.
+  const SHOWN_CONFLICTS = 8;
+
+  let storyId = $state(untrack(() => initial.story_id));
+  let scope = $state<ExportScope>(untrack(() => initial.scope));
+  let picked = $state(untrack(() => initial.entry_id));
+  let includeArchived = $state(
+    untrack(() => initial.include_archived ?? false),
+  );
+  let pane = $state<FocusHandle>();
+  let card = $state<FocusHandle>();
+  let submitSlot = $state<HTMLElement>();
+
+  const blocked = $derived(situation === "read_only" || situation === "busy");
+  const story = $derived(stories.find(({ id }) => id === storyId));
+  const loaded = $derived(
+    story !== undefined && story.volumes !== null && story.chapters !== null,
+  );
+  const entries = $derived.by((): readonly ExportEntry[] => {
+    if (scope === "volume") return story?.volumes ?? [];
+    return scope === "chapter" ? (story?.chapters ?? []) : [];
+  });
+  // Đổi Truyện hay phạm vi thì mục cũ không còn trong danh sách: lấy mục đầu.
+  const entry = $derived(
+    entries.find(({ id }) => id === picked) ?? entries[0] ?? null,
+  );
+  const ready = $derived(
+    !blocked &&
+      loaded &&
+      directory !== null &&
+      (scope === "story" || entry !== null),
+  );
+  const asking = $derived(asksToReplace(job?.error));
+  const conflicts = $derived(existingFiles(job?.error));
+  // Đang hỏi thay tệp thì hộp đã chặn trang; nút «Xuất» phải còn nhận lại focus khi đóng hộp.
+  const locked = $derived(job !== null && !asking);
+  const options = (list: readonly ExportEntry[]) =>
+    list.map(({ id, label }) => ({ value: id, label }));
+
+  async function focusCard(): Promise<void> {
+    await tick();
+    card?.focus();
+  }
+
+  function submit(): void {
+    if (directory === null) return;
+    onexport({
+      story_id: storyId,
+      scope,
+      entry_id: scope === "story" ? null : (entry?.id ?? null),
+      include_archived: includeArchived,
+      replace_existing: false,
+      directory,
+    });
+    void focusCard();
+  }
+
+  function replace(): void {
+    onreplace();
+    void focusCard();
+  }
+
+  // Hộp hỏi mở sau khi việc đã chạy thì chỗ giữ focus trước đó là thẻ đã mất: đưa về nút «Xuất».
+  async function keepOld(): Promise<void> {
+    ondismiss();
+    await tick();
+    const page = submitSlot?.ownerDocument;
+    if (page?.activeElement === page?.body)
+      submitSlot?.querySelector("button")?.focus();
+  }
+
+  async function dismiss(): Promise<void> {
+    ondismiss();
+    await tick();
+    pane?.focus();
+  }
+
+  // Bảng lỗi chỉ có một nút cho mỗi mã; ở màn này nút chọn nào cũng là chọn thư mục đích.
+  function act(action: TransferError["action"]): void {
+    if (action === "retry") {
+      onrestart();
+      void focusCard();
+      return;
+    }
+    void dismiss();
+    if (action === "choose") onpickdirectory();
+  }
+
+  $effect(() => {
+    const id = storyId;
+    if (id !== "") untrack(() => onstory?.(id));
+  });
+</script>
+
+<div class="view">
+  <ViewStateNotice state={situation} {onretry} onreopen={onretry} />
+  {#if situation === "loading"}
+    <LoadingState />
+  {:else if situation !== "locked"}
+    {#if result}
+      <Pane
+        bind:this={pane}
+        title={t("transfer.export.done", { count: result.count })}
+      >
+        <p title={result.directory}>{middlePath(result.directory)}</p>
+        {#if result.files.length > 0}
+          <p>
+            {#each result.files.slice(0, SHOWN_FILES) as file, index (file)}
+              {#if index > 0}·{/if}
+              <code>{file}</code>
+            {/each}
+            {#if result.files.length > SHOWN_FILES}…{/if}
+          </p>
+        {/if}
+        {#if result.truncated}
+          <p class="note">{t("studio.export.truncated_names")}</p>
+        {/if}
+        {#snippet actions()}
+          <Button label={t("settings.common.close")} onclick={onback} />
+        {/snippet}
+      </Pane>
+    {:else}
+      <!-- Khi đã có việc, biểu mẫu giữ nguyên để đối chiếu nhưng không đổi được. -->
+      <fieldset disabled={locked}>
+        <Pane bind:this={pane} title={t("transfer.export.title")}>
+          <p>{t("transfer.export.lead")}</p>
+          <div class="field">
+            <span class="label">{t("transfer.export.story")}</span>
+            {#if stories.length > 0}
+              <div class="control dropdown">
+                <Dropdown
+                  label={t("transfer.export.story")}
+                  options={options(stories)}
+                  bind:value={storyId}
+                  disabled={locked}
+                />
+              </div>
+            {:else}
+              <span role="status">{t("transfer.export.empty.story")}</span>
+            {/if}
+          </div>
+          <div class="field">
+            <span class="label">{t("transfer.export.scope")}</span>
+            <SegmentedControl
+              label={t("transfer.export.scope_label")}
+              options={(["chapter", "volume", "story"] as const).map(
+                (value) => ({ value, label: t(`transfer.export.${value}`) }),
+              )}
+              value={scope}
+              onchange={(value: ExportScope) => (scope = value)}
+            />
+          </div>
+          {#if entriesError !== null}
+            <ErrorState
+              error={entriesError}
+              onretry={() => onstory?.(storyId)}
+            />
+          {:else if scope !== "story" && story}
+            <div class="field">
+              <span class="label">{t(`transfer.export.${scope}`)}</span>
+              {#if !loaded}
+                <LoadingState />
+              {:else if entry}
+                <div class="control dropdown">
+                  <Dropdown
+                    label={t(`transfer.export.${scope}`)}
+                    options={options(entries)}
+                    value={entry.id}
+                    onchange={(value: string) => (picked = value)}
+                    disabled={locked}
+                  />
+                </div>
+              {:else}
+                <span role="status">{t(`transfer.export.empty.${scope}`)}</span>
+              {/if}
+            </div>
+          {/if}
+          <div class="field">
+            <span class="label">{t("transfer.export.version")}</span>
+            <span>{t("transfer.export.version_text")}</span>
+          </div>
+          <div class="field">
+            <span class="label">{t("transfer.export.archived")}</span>
+            <Checkbox
+              label={t("transfer.export.include_archived")}
+              bind:checked={includeArchived}
+              disabled={locked}
+            />
+          </div>
+          <div class="field">
+            <span class="label">{t("transfer.export.destination")}</span>
+            <span class="path" title={directory} data-path>
+              {directory === null
+                ? t("transfer.export.no_destination")
+                : middlePath(directory)}
+            </span>
+            <Button
+              label={t("transfer.export.choose")}
+              onclick={onpickdirectory}
+            />
+          </div>
+          {#snippet actions()}
+            <Button label={t("settings.common.cancel")} onclick={onback} />
+            <span bind:this={submitSlot}>
+              <Button
+                variant="primary"
+                label={t("transfer.export.submit")}
+                disabled={!ready}
+                onclick={submit}
+              />
+            </span>
+          {/snippet}
+        </Pane>
+      </fieldset>
+    {/if}
+  {/if}
+</div>
+
+{#if job && !asking && situation !== "locked"}
+  <JobCard
+    bind:this={card}
+    {job}
+    doneStatus={t("studio.export.job_done", { count: job.item_count })}
+    {mapError}
+    {blocked}
+    onaction={act}
+    {oncancel}
+    onclose={() => void dismiss()}
+  />
+{/if}
+
+<Dialog
+  open={asking}
+  title={t("studio.export.replace_title")}
+  oncancel={() => void keepOld()}
+>
+  <p>{t("studio.export.replace_description")}</p>
+  <ul class="conflicts">
+    {#each conflicts.slice(0, SHOWN_CONFLICTS) as file (file)}
+      <li>{file}</li>
+    {/each}
+    {#if conflicts.length > SHOWN_CONFLICTS}
+      <li>
+        {t("transfer.export.more_files", {
+          count: conflicts.length - SHOWN_CONFLICTS,
+        })}
+      </li>
+    {/if}
+  </ul>
+  {#snippet footer()}
+    <Button
+      label={t("studio.export.keep_old")}
+      onclick={() => void keepOld()}
+    />
+    <Button
+      variant="primary"
+      label={t("studio.export.replace_confirm")}
+      onclick={replace}
+    />
+  {/snippet}
+</Dialog>
+
+<style>
+  .view {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  fieldset {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--control-height);
+    margin-block-start: var(--space-3);
+  }
+
+  /* Cột nhãn 130 px của B4 `.fld`. */
+  .label {
+    flex: 0 0 calc(var(--space-6) * 4);
+    color: var(--color-text-muted);
+  }
+
+  .control {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  /* Nhãn đã ở cột trái nên không lặp trong nút; nút vẫn mang nhãn làm tên truy cập. */
+  .dropdown :global(.trigger) {
+    inline-size: 100%;
+  }
+
+  .dropdown :global(.trigger > .label) {
+    display: none;
+  }
+
+  .dropdown :global(.trigger > .value) {
+    flex: 1;
+    text-align: start;
+  }
+
+  .path {
+    flex: 1;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    overflow: hidden;
+    padding: calc(var(--space-1) + var(--border-width)) var(--space-3);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-control);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  code {
+    padding: var(--border-width) var(--space-1);
+    border-radius: var(--space-1);
+    background: var(--color-bg);
+    font-size: var(--font-size-label);
+  }
+
+  fieldset:disabled :global([role="radiogroup"]) {
+    opacity: 0.6;
+  }
+
+  fieldset:disabled :global([role="radiogroup"] label) {
+    cursor: default;
+  }
+
+  .conflicts {
+    margin: var(--space-2) 0 0;
+    padding-inline-start: var(--space-5);
+    overflow-wrap: anywhere;
+  }
+
+  @media (width < 840px) {
+    .label {
+      flex-basis: 100%;
+    }
+  }
+</style>

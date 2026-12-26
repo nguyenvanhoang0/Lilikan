@@ -407,11 +407,14 @@ fn fractional_keys_leave_room_on_both_sides() {
     }
 }
 
+mod chapter_moves;
+mod chapter_stages;
 mod creation;
 mod doc_id;
 mod empty_items;
 mod shared_refs;
 mod volume;
+mod volume_drafts_lifecycle;
 
 fn seed_shelf(vault: &Vault) -> Vec<(StoryId, String)> {
     let sample: Value = serde_json::from_str(include_str!(concat!(
@@ -698,6 +701,41 @@ fn review_creates_emit_one_event_per_operation() {
         ]
     );
 }
+#[test]
+fn shelf_returns_library_id_matching_library_context_id() {
+    // Nghiệm thu P-C26: kho trống trả library_id và library_context_id rỗng; có phạm vi Thư viện thì khớp scopes.
+    let test = TestVault::new();
+    let vault = test.vault();
+    let empty = lib_shelf_list(vault, LibShelfListReq::default()).unwrap();
+    assert_eq!(empty.library_context_id, None);
+    assert_eq!(empty.library_id, None);
+
+    story(vault);
+    let expected: [u8; 16] = vault
+        .read(DbFile::Workspace, |conn| {
+            Ok(conn.query_row(
+                "SELECT scope_id FROM scopes WHERE scope_kind = 'library'",
+                [],
+                |row| row.get(0),
+            )?)
+        })
+        .unwrap();
+    let filled = lib_shelf_list(vault, LibShelfListReq::default()).unwrap();
+    assert!(filled.library_context_id.is_some());
+    assert_eq!(filled.library_id.map(|id| id.to_bytes()), Some(expected));
+
+    // Khi hàng contexts của Thư viện không còn, library_id cùng rỗng với library_context_id.
+    vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute("DELETE FROM contexts WHERE context_kind = 'library'", [])?;
+            Ok(())
+        })
+        .unwrap();
+    let missing_context = lib_shelf_list(vault, LibShelfListReq::default()).unwrap();
+    assert_eq!(missing_context.library_context_id, None);
+    assert_eq!(missing_context.library_id, None);
+}
+
 mod draft_language;
 mod drafts;
 mod images;

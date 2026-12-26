@@ -1,0 +1,67 @@
+# P-E08 · Số Chương báo trước đúng trên kho thật; báo khi Quyển trống còn lại
+
+- **Tạo lúc** 2026-12-25 21:27 (UTC+07:00)
+- **Ảnh hưởng đến** hộp Tạo chương từ bản thảo ([P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md)), hộp Dời Chương của [P-E02](P-E02-tao-quyen-va-doi-chuong-that.md).
+- **Bản sửa của** Không có. Lượt duyệt #870: `draft-moves.ts` đếm Chương có loại `chapter`, còn lõi ghi loại `main`; và câu 2 về Quyển trống ở lại sau khi Hủy. TL đã đối chiếu: loại dựng sẵn của lõi là `main`, cầu mẫu ghi `chapter` nên mọi ca Playwright vẫn xanh. chủ dự án đồng ý 25/12 21:22.
+
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-E02](P-E02-tao-quyen-va-doi-chuong-that.md) (#870, cùng `live-moves.ts`); **Mở khóa** —
+
+## Mục lục đọc
+
+**6 mục · khoảng 700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E08`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `app/src/lib/features/library/draft-moves.ts` | dòng 72–112 | 72–112 | 227 |
+| 2 | `app/src/lib/bridge/sample-commands.ts` | dòng 226–241 | 226–241 | 39 |
+| 3 | `app/src/lib/bridge/sample-commands.ts` | dòng 787–834 | 787–834 | 156 |
+| 4 | `app/src/lib/bridge/sample-commands.ts` | dòng 957–974 | 957–974 | 60 |
+| 5 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 156–164 | 156–164 | 28 |
+| 6 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 491–518 | 491–518 | 200 |
+TL thêm mục đọc `features/structure/live-moves.ts` khi P-E02 gộp.
+
+## Mục tiêu
+
+Trong app thật, Truyện có mười hai Chương. Tác giả chọn «Tạo chương từ bản thảo», đặt sau Chương 5: hộp báo đây sẽ là Chương 6 và bảy Chương sau tăng một số, đúng như kết quả sau khi tạo. Hiện nay app thật không nhận ra Chương nào nên luôn báo Chương 1.
+
+Ở hộp Dời Chương, tác giả chọn «+ Quyển mới…», máy bận nên hết hạn chờ, rồi bấm Hủy: app báo «Quyển vừa tạo vẫn còn trong Truyện, chưa có Chương nào.», kèm chỗ mở Quyển đó.
+
+## Phạm vi sửa
+
+`app/src/lib/features/library/draft-moves.ts`, `app/src/lib/features/structure/` (`live-moves.ts`, hộp Dời, `vi.json`), cầu mẫu `app/src/lib/bridge/sample-commands.ts`, `app/tests/` và bộ thử Node. Không đổi Rust, không lệnh mới.
+
+**Thiết kế:** `docs/thiet-ke/bang/` A21 mục 1. Khung tạm; chỉ thêm một câu báo bằng thông báo chung.
+
+## Hợp đồng
+
+- **Loại Chương thường** là loại dựng sẵn `main` của lõi. Dùng một hằng có tên ở một chỗ, không dùng `KIND.chapter` (đó là loại **đối tượng**). Rà mọi chỗ khác so `kind_id` với `KIND.chapter` trong `app/`, sửa cùng, liệt kê ở Bàn giao.
+- **Cầu mẫu** trả `main` như lõi, ở mọi chỗ tạo và đánh số Chương. Dữ liệu thử ghi cứng `kind_id: "chapter"` trong `app/tests/` đổi theo.
+- **Quyển còn lại:** hộp đóng khi Quyển do hộp này tạo vẫn còn và chưa có Chương thì hiện thông báo. **Không** tự xóa, vì lượt dời hết hạn chờ có thể đã ghi. Chương đã vào Quyển đó thì không báo.
+- Lỗi khác hết hạn chờ mà Quyển còn lại (`volume_left`) cũng dùng câu này.
+
+## Miền hỗ trợ
+
+- Trong miền: 3.000 Chương, 100 Quyển; MHT-06.
+- Ngoài miền: Chương loại tự đặt (đánh số riêng, chưa có chỗ tạo).
+
+## Tiến độ
+
+- [ ] Ca đỏ: cầu mẫu trả `main`
+- [ ] Số Chương, Quyển còn lại
+- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Đổi cầu mẫu sang `main` trước: ca đếm số của hộp Tạo chương đỏ, sửa xong thì xanh.
+- [ ] Đặt ở đầu, giữa, cuối, trong Quyển trống: số báo trước bằng số sau khi tạo.
+- [ ] Hết hạn chờ rồi Hủy: có câu báo; hết hạn chờ nhưng lõi đã dời xong: không báo.
+- [ ] Hủy khi chưa tạo Quyển nào: không báo.
+- [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
+- [ ] **Người kiểm:** trên Windows, tạo Chương từ bản thảo vào giữa một Truyện có sẵn nhiều Chương, số báo trước đúng.
+
+## Không làm
+
+Vẽ danh sách rút gọn cho 3.000 Chương trong một chỗ chứa (chủ dự án chấp nhận 25/12).
+
+## Bàn giao

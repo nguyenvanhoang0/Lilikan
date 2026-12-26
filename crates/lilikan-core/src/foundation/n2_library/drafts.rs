@@ -59,7 +59,7 @@ pub struct LibDraftToChapterRes {
 
 use super::{
     draft_placement::require_draft_volume, storage::require_active, story::default_shelf_page_size,
-    update::invalid_field,
+    update::invalid_field, volume_lifecycle::invalidate_volume_undo_placement,
 };
 use crate::foundation::n4_versions;
 use serde_json::Value;
@@ -227,6 +227,7 @@ pub fn lib_draft_to_chapter(
             "DELETE FROM doc_placements WHERE context_id=? AND doc_id=?",
             params![ctx, doc],
         )?;
+        invalidate_volume_undo_placement(tx, context, req.doc_id.0)?;
         link_main_doc(tx, context, chapter_id, req.doc_id)?;
         crate::foundation::n3_editor::clear_chapter_doc_title(tx, req.doc_id)?;
         let change = Change {

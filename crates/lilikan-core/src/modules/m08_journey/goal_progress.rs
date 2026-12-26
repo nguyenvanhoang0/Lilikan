@@ -190,21 +190,24 @@ fn goal_days(
 ) -> Result<Vec<ScheduledDay>, AppError> {
     // Nối đoạn đã áp dụng cuối đến đoạn chờ. Khi đang tạm dừng,
     // đoạn chờ chỉ có hiệu lực từ lúc tác giả tiếp tục.
+    // Lưu trữ không đụng bảng đoạn: xét tạm dừng theo đoạn cuối, rồi cắt từ chính ngày Lưu trữ.
     let mut stmt = journal.prepare(
         "WITH RECURSIVE days(day) AS (
              SELECT ?2 UNION ALL SELECT date(day, '+1 day') FROM days WHERE day < ?3
-         ), waiting AS (
-             SELECT period_no, start_day, target, paused
-             FROM journey_goal_periods JOIN journey_goals USING (goal_id)
-             WHERE goal_id = ?1 AND end_day < start_day AND state = 'active'
          ), applied AS (
              SELECT period_no, start_day, end_day, target, paused, state,
                     ROW_NUMBER() OVER (ORDER BY start_day DESC, period_no DESC) AS newest
              FROM journey_goal_periods JOIN journey_goals USING (goal_id)
              WHERE goal_id = ?1 AND (end_day IS NULL OR end_day >= start_day)
+         ), waiting AS (
+             SELECT period_no, start_day, target, paused
+             FROM journey_goal_periods JOIN journey_goals USING (goal_id)
+             WHERE goal_id = ?1 AND end_day < start_day
+               AND (state = 'active' OR (state = 'archived'
+                    AND EXISTS (SELECT 1 FROM applied WHERE newest = 1 AND paused = 0)))
          ), schedule AS (
              SELECT period_no, start_day, target, paused,
-                    CASE WHEN newest = 1 AND state IN ('active', 'paused')
+                    CASE WHEN newest = 1 AND state IN ('active', 'paused', 'archived')
                          THEN (SELECT date(start_day, '-1 day') FROM waiting)
                          ELSE end_day END AS end_day
              FROM applied
@@ -214,6 +217,8 @@ fn goal_days(
          SELECT day, unixepoch(day) * 1000, period_no, target, paused
          FROM days JOIN schedule
            ON start_day <= day AND (end_day IS NULL OR end_day >= day)
+         JOIN journey_goals ON goal_id = ?1
+         WHERE archived_day IS NULL OR day < archived_day
          ORDER BY day",
     )?;
     let rows = stmt.query_map(params![goal.as_bytes(), range.start, range.end], |row| {

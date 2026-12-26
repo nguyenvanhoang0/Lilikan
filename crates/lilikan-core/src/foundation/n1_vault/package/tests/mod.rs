@@ -327,6 +327,7 @@ mod review {
         let edit_token = editor.acquire_edit_rights(target, "review").unwrap();
         let initial = editor
             .ed_doc_open(EdDocOpenReq {
+                continue_writing: false,
                 target,
                 pane_id: "review".to_owned(),
                 is_main_pane: true,

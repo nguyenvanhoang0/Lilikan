@@ -1,13 +1,21 @@
 // Giao diện đọc hẹp của trang Thư viện (phiếu P-B10, quyết định B05-Q6): chỉ gồm trường lõi trả qua các lệnh
-// `lib_*`, không bịa trường lõi chưa có (bìa đã giải, số chữ trên Kệ, Bản thảo độc lập). Adapter thật và mẫu
+// `lib_*`, không bịa trường lõi chưa có (bìa đã giải, số chữ trên Kệ). Bản thảo thêm ở P-B59. Adapter thật và mẫu
 // dựng từ cùng `WritingCommands`, nên cùng kiểu và cùng cách đổi trang Kệ sang `offset`/`limit`.
 import type { WritingCommands } from "../../bridge/commands";
+import { isAppError } from "../../bridge/gen/commands";
 import type { Chapter } from "../../types/gen/Chapter";
 import type { ChapterId } from "../../types/gen/ChapterId";
 import type { ContextId } from "../../types/gen/ContextId";
+import type { CoverChange } from "../../types/gen/CoverChange";
+import type { DocTarget } from "../../types/gen/DocTarget";
 import type { LibChapterCreateRes } from "../../types/gen/LibChapterCreateRes";
+import type { LibDocPlaceGetRes } from "../../types/gen/LibDocPlaceGetRes";
+import type { LibDraftListRes } from "../../types/gen/LibDraftListRes";
+import type { LibImageImportRes } from "../../types/gen/LibImageImportRes";
+import type { LibImageListRes } from "../../types/gen/LibImageListRes";
 import type { LibStoryGetRes } from "../../types/gen/LibStoryGetRes";
 import type { OpId } from "../../types/gen/OpId";
+import { PARAMS } from "../../types/gen/params";
 import type { Story } from "../../types/gen/Story";
 import type { StoryId } from "../../types/gen/StoryId";
 import type { Volume } from "../../types/gen/Volume";
@@ -28,6 +36,14 @@ export interface ShelfPage {
   readonly total_stories: number;
   readonly page: number;
   readonly page_size: number;
+  // Trống ở kho chỉ đọc chưa có phạm vi Thư viện: không có nơi chứa bản thảo độc lập.
+  readonly library_context_id: ContextId | null;
+}
+
+// Chỗ chứa Bản thảo: Thư viện, Truyện (ngữ cảnh chính) hoặc một Quyển của Truyện.
+export interface DraftHome {
+  readonly context_id: ContextId;
+  readonly volume_id: VolumeId | null;
 }
 
 export type StoryDetails = LibStoryGetRes;
@@ -44,6 +60,17 @@ export interface NewChapter {
   readonly volume_id: VolumeId | null;
 }
 
+export interface DraftDestination {
+  readonly story_id: StoryId;
+  readonly volume_id: VolumeId | null;
+}
+
+export interface ChapterPlace {
+  readonly volume_id: VolumeId | null;
+  // `null` là cuối Quyển, hoặc sau Chương ngoài Quyển cuối cùng.
+  readonly after_chapter_id: ChapterId | null;
+}
+
 export interface LibraryAdapter {
   listShelf(query: ShelfQuery): Promise<ShelfPage>;
   getStory(storyId: StoryId): Promise<StoryDetails>;
@@ -51,6 +78,26 @@ export interface LibraryAdapter {
   // Mutation: gửi lại cùng `op_id` khi lượt trước chưa có kết quả (MHT-06) trả lại cùng Truyện, Chương.
   createStory(opId: OpId): Promise<StoryId>;
   createChapter(chapter: NewChapter): Promise<LibChapterCreateRes>;
+  // `null` là Thư viện. Trả `null` khi kho chưa có phạm vi Thư viện để chứa. Đã có bản thảo trống ở chỗ đó thì
+  // lõi trả lại bản đó, nên luôn mở bằng đích trả về chứ không bằng `op_id`.
+  createDraft(opId: OpId, home: DraftHome | null): Promise<DocTarget | null>;
+  // Một lượt `[thu_vien] ban_thao_moi_lan` dòng từ `offset`, bản sửa gần nhất trước.
+  listDrafts(home: DraftHome, offset: number): Promise<LibDraftListRes>;
+  // Mọi Truyện trên Kệ, cho hộp chọn nơi nhận.
+  listStories(): Promise<Story[]>;
+  // `null` khi Doc không còn ở ngữ cảnh đó.
+  findDoc(target: DocTarget): Promise<LibDocPlaceGetRes | null>;
+  // Dời Bản thảo độc lập vào Truyện; trả đích mới của cùng Doc.
+  moveDraft(
+    opId: OpId,
+    draft: DocTarget,
+    to: DraftDestination,
+  ): Promise<DocTarget>;
+  draftToChapter(
+    opId: OpId,
+    draft: DocTarget,
+    place: ChapterPlace,
+  ): Promise<ChapterId>;
   // Đổi tên trả bản ghi sau khi ghi: tên lõi giữ có thể khác chữ đã gõ (bỏ khoảng trắng hai đầu).
   renameStory(opId: OpId, storyId: StoryId, title: string): Promise<Story>;
   renameVolume(
@@ -65,6 +112,28 @@ export interface LibraryAdapter {
     chapterId: ChapterId,
     title: string,
   ): Promise<Chapter>;
+  // Đổi hoặc bỏ bìa (P-B58). Bỏ bìa không xóa ảnh khỏi thư viện ảnh.
+  changeStoryCover(
+    opId: OpId,
+    storyId: StoryId,
+    cover: CoverChange,
+  ): Promise<Story>;
+  changeVolumeCover(
+    opId: OpId,
+    storyId: StoryId,
+    volumeId: VolumeId,
+    cover: CoverChange,
+  ): Promise<Volume>;
+  // Một lượt `[thu_vien] anh_moi_luot` ảnh từ `offset`: ảnh riêng của Truyện và ảnh Thư viện, mới nhất trước.
+  listImages(
+    storyId: StoryId,
+    offset: number,
+    nameFilter: string,
+  ): Promise<LibImageListRes>;
+  // Mở hộp chọn tệp. Gửi lại cùng `op_id` dùng lại tệp đã chọn, không mở hộp lần nữa.
+  importImage(opId: OpId): Promise<LibImageImportRes>;
+  // Chỉ có ID thì `mime` trống: trình duyệt tự nhận loại ảnh từ byte.
+  readImage(assetId: string, mime?: string): Promise<Blob>;
 }
 
 export function libraryAdapter(
@@ -78,6 +147,14 @@ export function libraryAdapter(
     | "libStoryUpdate"
     | "libVolumeUpdate"
     | "libChapterUpdate"
+    | "libDraftList"
+    | "libDraftMove"
+    | "libDraftToChapter"
+    | "libDocPlaceGet"
+    | "libImageImport"
+    | "libImageList"
+    | "libImageRead"
+    | "edDocCreate"
   >,
 ): LibraryAdapter {
   return {
@@ -105,11 +182,101 @@ export function libraryAdapter(
       return (await commands.libStoryCreate({ op_id: opId })).story_id;
     },
     createChapter: (chapter) => commands.libChapterCreate(chapter),
+    async createDraft(op_id, home) {
+      let context_id = home?.context_id ?? null;
+      if (home === null) {
+        const shelf = await commands.libShelfList({
+          offset: 0,
+          limit: 1,
+          title_filter: null,
+          sort: null,
+        });
+        context_id = shelf.library_context_id;
+      }
+      if (context_id === null) return null;
+      const { doc_id } = await commands.edDocCreate({
+        op_id,
+        context_id,
+        ...(home?.volume_id ? { volume_id: home.volume_id } : {}),
+        title: "",
+        doc_kind: "prose",
+        // Trống: lõi lấy ngôn ngữ của chỗ chứa (P-A59).
+        language_tag: "",
+      });
+      return { context_id, doc_id };
+    },
+    listDrafts: ({ context_id, volume_id }, offset) =>
+      commands.libDraftList({
+        context_id,
+        volume_id,
+        offset,
+        limit: PARAMS.thu_vien.ban_thao_moi_lan,
+      }),
+    async listStories() {
+      const read = (offset: number, limit: number) =>
+        commands.libShelfList({
+          offset,
+          limit,
+          title_filter: null,
+          sort: null,
+        });
+      const first = await read(0, DEFAULT_SHELF_PAGE_SIZE);
+      const shown = first.stories.length;
+      const rest = first.total_stories - shown;
+      if (rest <= 0) return first.stories;
+      const known = new Set(first.stories.map((story) => story.story_id));
+      const { stories } = await read(shown, rest);
+      return [
+        ...first.stories,
+        ...stories.filter((story) => !known.has(story.story_id)),
+      ];
+    },
+    async findDoc({ context_id, doc_id }) {
+      try {
+        return await commands.libDocPlaceGet({ context_id, doc_id });
+      } catch (received) {
+        if (isAppError(received) && received.code.startsWith("notfound."))
+          return null;
+        throw received;
+      }
+    },
+    async moveDraft(op_id, { context_id, doc_id }, to) {
+      const moved = await commands.libDraftMove({
+        op_id,
+        doc_id,
+        from_context_id: context_id,
+        ...to,
+      });
+      return { context_id: moved.context_id, doc_id };
+    },
+    async draftToChapter(op_id, { context_id, doc_id }, place) {
+      const created = await commands.libDraftToChapter({
+        op_id,
+        context_id,
+        doc_id,
+        ...place,
+      });
+      return created.chapter_id;
+    },
     renameStory: (op_id, story_id, title) =>
       commands.libStoryUpdate({ op_id, story_id, title }),
     renameVolume: (op_id, story_id, volume_id, title) =>
       commands.libVolumeUpdate({ op_id, story_id, volume_id, title }),
     renameChapter: (op_id, story_id, chapter_id, title) =>
       commands.libChapterUpdate({ op_id, story_id, chapter_id, title }),
+    changeStoryCover: (op_id, story_id, cover) =>
+      commands.libStoryUpdate({ op_id, story_id, cover }),
+    changeVolumeCover: (op_id, story_id, volume_id, cover) =>
+      commands.libVolumeUpdate({ op_id, story_id, volume_id, cover }),
+    // `limit` trống: lõi tự dùng `anh_moi_luot`.
+    listImages: (story_id, offset, name_filter) =>
+      commands.libImageList({ story_id, offset, limit: null, name_filter }),
+    importImage: (op_id) => commands.libImageImport({ op_id }),
+    async readImage(asset_id, mime) {
+      const bytes = await commands.libImageRead({ asset_id });
+      if (!(bytes instanceof ArrayBuffer))
+        throw new TypeError("Image response is not binary");
+      return new Blob([bytes], { type: mime ?? "" });
+    },
   };
 }

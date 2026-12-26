@@ -6,8 +6,9 @@ use lilikan_core::{
     foundation::{
         n1_vault::backup::Backup,
         n3_editor::{
-            self, DocTarget, EdDocOpenReq, EdDocOpenRes, EdDocRenameReq, EdDocRenameRes,
-            EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, EdResumeSetRes, SaveKind,
+            self, DocTarget, EdDocCreateReq, EdDocCreateRes, EdDocOpenReq, EdDocOpenRes,
+            EdDocRenameReq, EdDocRenameRes, EdResumeGetReq, EdResumeGetRes, EdResumeSetReq,
+            EdResumeSetRes, SaveKind,
         },
     },
     modules::m04_tl::TimelineAnchorSave,
@@ -60,6 +61,15 @@ pub(crate) struct EdDocSaveRes {
     revision_id: Uuid,
 }
 
+/// Tạo Bản thảo, hoặc mở lại bản còn trống ở cùng chỗ chứa. Chưa nhận quyền sửa: khung nhận quyền khi mở Doc.
+#[tauri::command]
+pub(crate) fn ed_doc_create(
+    state: State<'_, AppState>,
+    req: EdDocCreateReq,
+) -> Result<EdDocCreateRes, AppError> {
+    state.session()?.editor.ed_doc_create(req)
+}
+
 /// Mở Doc. Khung chính nhận quyền sửa trước khi đọc (trả quyền của đích cũ nếu có), nên
 /// `can_edit` của kết quả phản ánh quyền vừa nhận. Kho chỉ đọc thì mở không quyền.
 #[tauri::command]
@@ -67,6 +77,7 @@ pub(crate) fn ed_doc_open(
     state: State<'_, AppState>,
     req: EdDocOpenReq,
 ) -> Result<EdDocOpenRes, AppError> {
+    req.validate_workspace()?;
     let session = state.session()?;
     if req.is_main_pane && !session.vault.is_read_only() {
         acquire(&session, req.target, &req.pane_id)?;
@@ -122,6 +133,34 @@ fn acquire(session: &Session, target: DocTarget, pane_id: &str) -> Result<(), Ap
         token,
     });
     Ok(())
+}
+
+/// Trả quyền sửa của khung chính nếu nó đang giữ đúng `target`, rồi chạy `change` làm `target` hết hiệu lực. Xong
+/// thì xóa bản giữ quyền, để lần mở Doc kế không trả bằng mã đã hết; lỗi thì nhận lại quyền ở chỗ cũ. Khóa được
+/// giữ suốt lượt nên không lần mở Doc nào chen vào giữa.
+pub(crate) fn with_released_rights<T>(
+    session: &Session,
+    target: DocTarget,
+    change: impl FnOnce() -> Result<T, AppError>,
+) -> Result<T, AppError> {
+    let mut grant = session.lock_grant()?;
+    let Some(held) = grant.take_if(|held| held.target == target) else {
+        return change();
+    };
+    if let Err(error) = session.editor.release_edit_rights(held.token) {
+        *grant = Some(held);
+        return Err(error);
+    }
+    let result = change();
+    if result.is_err() {
+        // Không nhận lại được thì khung mất quyền và lần lưu kế báo `conflict.edit_rights`; vẫn trả lỗi gốc.
+        *grant = session
+            .editor
+            .acquire_edit_rights(target, &held.pane_id)
+            .ok()
+            .map(|token| EditGrant { token, ..held });
+    }
+    result
 }
 
 /// Lưu bản làm việc. Khung chưa nhận quyền qua `ed_doc_open` nhận `conflict.edit_rights`.

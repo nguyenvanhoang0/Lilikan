@@ -12,6 +12,7 @@ use super::{
     clock,
     fixture::{self, expect_secondary_exit, launch, started, test_directory, wait_for},
     job::Job,
+    page_error,
 };
 
 pub(super) fn run_cleanup_child(data: &Path, mode: &str) -> bool {
@@ -43,7 +44,7 @@ pub(super) fn run_cleanup_child(data: &Path, mode: &str) -> bool {
             }
         }
         "page-error" => {
-            fs::write(data.join("a-error"), "original page error").unwrap();
+            page_error::publish(data, "a", "original page error");
             loop {
                 thread::park();
             }

@@ -20,7 +20,7 @@ fn at(offset: i64) -> Boundary {
     }
 }
 
-fn region(revision_id: Uuid, a: i64, b: i64) -> AnchorRange {
+pub(super) fn region(revision_id: Uuid, a: i64, b: i64) -> AnchorRange {
     AnchorRange {
         revision_id,
         start: at(a),
@@ -46,6 +46,7 @@ pub(super) fn doc(f: &Fixture, context_id: ContextId) -> (DocTarget, Uuid, Uuid)
     let edit_token = e.acquire_edit_rights(target, &pane_id).unwrap();
     let initial = e
         .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
             target,
             pane_id: pane_id.clone(),
             is_main_pane: true,
@@ -96,7 +97,7 @@ impl Case {
         let f = Fixture::new();
         let key = f.timeline();
         let scene = f.scene(key, "31");
-        let arc = create_arc(&f.vault, f.context, OpId::new(), "A", None).unwrap();
+        let arc = create_arc(&f.vault, f.context, OpId::new(), "A", None, NOW).unwrap();
         add_arc_member(
             &f.vault,
             f.context,

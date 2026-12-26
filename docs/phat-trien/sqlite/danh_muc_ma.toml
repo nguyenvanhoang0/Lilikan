@@ -45,6 +45,7 @@ rel_relation = { bang = "rel_relations", chu = "m03_rel" }
 rel_rank_system = { bang = "rel_rank_systems", chu = "m03_rel" }
 rel_skill_tree = { bang = "rel_skill_trees", chu = "m03_rel" }
 tl_scene = { bang = "tl_scenes", chu = "m04_tl" }
+tl_arc = { bang = "tl_arcs", chu = "m04_tl" }  # TL 24/12, P-M49
 cal_calendar = { bang = "cal_calendars", chu = "m05_cal" }
 cal_event = { bang = "cal_events", chu = "m05_cal" }
 prop_proposition = { bang = "prop_propositions", chu = "m06_prop" }
@@ -217,6 +218,10 @@ mix = { ten = "Kết hợp", tinh_nang = ["idea.quick", "wiki.prof", "wiki.rel",
 plan = { ten = "Lập kế hoạch", tinh_nang = ["idea.quick", "idea.review", "wiki.prof", "wiki.time", "wiki.rel", "wiki.relx", "tl.lin", "tl.world", "tl.multi", "tl.cal"], kiem_tra = "record" }
 none = { ten = "Tự chọn từ đầu", tinh_nang = [], kiem_tra = "off" }
 
+[kit_new_story]
+# Bộ mà Thư viện dùng khi tác giả chưa áp bộ nào; Truyện mới nhận theo (A1.2 #88). Mã thuộc [kit_base]
+base = "mix"
+
 [kit_pack_group]
 genre = "Thể loại"
 form = "Cấu trúc, quy mô"
@@ -253,7 +258,7 @@ trans = { nhom = "pub", ten = "Dịch, Song ngữ", tinh_nang = ["lang.pair", "l
 [setting.local]
 # local_settings.setting_key (theo máy, không vào gói)
 "ui.lang" = { chu = "n6", kieu = "enum", mac_dinh = "sys", chon = ["sys", "vi", "en"], ten = "Ngôn ngữ giao diện" }
-"ui.theme" = { chu = "n6", kieu = "enum", mac_dinh = "sys", chon = ["sys", "nga", "dong_co", "giay_am", "dark"], ten = "Chủ đề" }
+"ui.theme" = { chu = "n6", kieu = "enum", mac_dinh = "sys", chon = ["sys", "sang", "nga", "dong_co", "giay_am", "dark"], ten = "Chủ đề" }
 "ui.layout_style" = { chu = "n6", kieu = "enum", mac_dinh = "paper", chon = ["paper", "floating", "flat"], ten = "Kiểu trình bày vùng viết" }
 "ui.paper_lined" = { chu = "n6", kieu = "bool", mac_dinh = false, ten = "Giấy kẻ dòng" }
 "ui.paper_margin" = { chu = "n6", kieu = "bool", mac_dinh = false, ten = "Đường lề sổ" }
@@ -264,6 +269,14 @@ trans = { nhom = "pub", ten = "Dịch, Song ngữ", tinh_nang = ["lang.pair", "l
 "ed.frame_actions" = { chu = "n3", kieu = "enum", mac_dinh = "hover", chon = ["always", "hover"], ten = "Thao tác trên đầu khung" }
 "ed.restore_tabs" = { chu = "n3", kieu = "bool", mac_dinh = true, ten = "Khôi phục tab khi mở lại" }
 "ed.scene_break_backspace" = { chu = "n3", kieu = "enum", mac_dinh = "select", chon = ["select", "delete"], ten = "Backspace, Delete cạnh dấu phân cảnh: chọn trước rồi xóa, hoặc xóa ngay" }
+"ui.nav_position" = { chu = "n6", kieu = "enum", mac_dinh = "left", chon = ["left", "right", "top"], ten = "Vị trí thanh điều hướng" }
+"ui.page_target" = { chu = "n6", kieu = "enum", mac_dinh = "page", chon = ["page", "tab"], ten = "Mở Tìm kiếm và Cài đặt vào trang riêng hay tab" }
+"ui.frame_gap" = { chu = "n6", kieu = "enum", mac_dinh = "gap", chon = ["gap", "line"], ten = "Khoảng cách giữa các khung: hở hoặc chỉ một đường kẻ" }
+"ui.status_items" = { chu = "n6", kieu = "string", mac_dinh = "words,paragraph,version,language,review_queue,edit_right,main_version", ten = "Mục hiện trên thanh trạng thái: mã cách nhau bằng dấu phẩy, rỗng là ẩn hết, mã lạ bỏ qua khi đọc (P-B77)" }
+"ed.font" = { chu = "n3", kieu = "enum", mac_dinh = "serif", chon = ["serif", "segoe", "system"], ten = "Phông chữ vùng viết (P-B78)" }
+"ed.font_size" = { chu = "n3", kieu = "enum", mac_dinh = "medium", chon = ["small", "medium", "large"], ten = "Cỡ chữ vùng viết (P-B78)" }
+"ed.highlight_roles" = { chu = "n3", kieu = "bool", mac_dinh = false, ten = "Tô vai trò của đoạn khi viết (P-B78)" }
+"lib.view" = { chu = "n2", kieu = "enum", mac_dinh = "auto", chon = ["auto", "list", "grid"], ten = "Kiểu xem ở Thư viện" }
 "lib.page_size" = { chu = "n2", kieu = "int", mac_dinh = 24, ten = "Số mục mỗi trang ở Thư viện" }
 "journal.enabled" = { chu = "n6", kieu = "bool", mac_dinh = true, ten = "Ghi hoạt động viết trên máy" }
 "journal.span_retention" = { chu = "n6", kieu = "enum", mac_dinh = "12m", chon = ["3m", "12m", "all"], ten = "Giữ quãng viết chi tiết" }
@@ -347,6 +360,8 @@ reaction = ["believe", "doubt", "disbelieve"]
 closed_reason = ["author", "endpoint"]
 # Vai của người tham gia mệnh đề (prop_participants.role_code; TL 21/12). Vai witness của người tham gia khác loại lượt witness ở turn_kind.
 participant_role = ["asker", "knower", "subject", "witness"]
+# Lượt mất chỗ đứng (prop_turns.orphan_code; P-M70, TL 24/12): none; scene_deleted là cảnh không còn trong mạch (Lưu trữ hoặc cut); scene_moved là lượt đứng trước điểm bắt đầu của mệnh đề; chapter_archived là Chương đã lưu đang ở Lưu trữ. Migration P-M70 bỏ CHECK IN cũ chỉ có ba mã đầu.
+orphan_code = ["none", "scene_deleted", "scene_moved", "chapter_archived"]
 
 [m01.idea]
 # Vòng đời ý tưởng (09 M1 §3; chốt TL 17/12, P-M17). Lưu trữ đi qua objects (N1), không phải mã vòng đời. Chưa có «Hoàn tất» ở v0 nên tập còn có thể tăng: DDL không CHECK IN, app kiểm theo mục này.

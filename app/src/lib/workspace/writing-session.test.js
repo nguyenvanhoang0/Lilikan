@@ -32,6 +32,8 @@ const opened = {
   content: { type: "doc", content: [] },
   resume: null,
   resume_relocated: false,
+  fallback: null,
+  lost_version_id: null,
 };
 const busy = { code: "db.busy", retry: true, detail: null, fields: null };
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -666,6 +668,8 @@ test("startup without a space point reports missing_context once", async () => {
       reason: null,
       recent: [],
       resume_relocated: false,
+      fallback: null,
+      lost_version_id: null,
       point_source: null,
     });
   assert.equal(await session.findStartupResume(commands), null);
@@ -701,6 +705,8 @@ test("resume results follow the fallback, anchor and caret placement", async () 
       reason: null,
       recent: [],
       resume_relocated: false,
+      fallback: null,
+      lost_version_id: null,
       point_source: "saved_point",
     });
   const resume = await session.findStartupResume(commands);
@@ -744,6 +750,8 @@ test("a point taken from the main pane is a fallback resume", async () => {
       reason: null,
       recent: [],
       resume_relocated: false,
+      fallback: null,
+      lost_version_id: null,
       point_source: "main_pane",
     });
   const resume = await session.findStartupResume(commands);
@@ -1246,4 +1254,24 @@ test("P-B51 flush saves unsaved edits without ending the session and exposes rev
   writing.change(paragraphs(["p1", "sửa tiếp"]));
   assert.equal(await writing.end(), true);
   assert.equal(recorder.saves.length, 2);
+});
+
+// P-A61: chạy đúng lời gọi IPC của Studio với hai nguồn mở.
+test("Studio requests continue writing only for startup resume", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const source = await readFile(
+    new URL("../../app/StudioPage.svelte", import.meta.url),
+    "utf8",
+  );
+  const call = source.match(/current\.commands\.edDocOpen\(\{[^}]+\}\)/u);
+  assert.ok(call);
+  for (const resume of [{ caret: null }, null]) {
+    const request = runInNewContext(call[0], {
+      current: { resume, target: {}, commands: { edDocOpen: (req) => req } },
+      MAIN_PANE_ID: "main",
+      WORKSPACE_KEY: session.WORKSPACE_KEY,
+    });
+    assert.equal(request.continue_writing, resume !== null);
+  }
 });
