@@ -741,15 +741,26 @@ fn m77_merged_alias_survives_reopen_until_undo() {
     );
 }
 
+fn insert_name(conn: &Connection, profile: Uuid, name: &str, review: &str) {
+    conn.execute(
+        "INSERT INTO wiki_names (name_id, profile_id, language_tag, name_text, name_role, review_code)
+         VALUES (?1, ?2, 'vi', ?3, 'nickname', ?4)",
+        params![Uuid::new_v4().as_bytes(), profile.as_bytes(), name, review],
+    )
+    .unwrap();
+}
+
 #[test]
 fn m77_aliases_follow_the_entire_chain() {
     // Nghiệm thu P-M77 ca 2.
-    let (_directory, vault) = vault();
+    let (directory, vault) = vault();
     for (id, title) in [(ELDER, "A"), (FERRYMAN, "B"), (THIRD, "C")] {
         create(&vault, STORY, id, title);
     }
+    // add_alias bỏ qua tên chỉ khác hoa thường với tên chính.
+    let conn = directory.workspace();
     for (id, alias) in [(ELDER, "a"), (FERRYMAN, "b")] {
-        add_alias(&vault, OpId::new(), id, alias, 11).unwrap();
+        insert_name(&conn, id, alias, "confirmed");
     }
     merge_profiles(&vault, OpId::new(), ELDER, FERRYMAN, 12).unwrap();
     merge_profiles(&vault, OpId::new(), FERRYMAN, THIRD, 13).unwrap();
@@ -781,12 +792,7 @@ fn m77_target_title_and_unconfirmed_aliases_are_excluded() {
     merge_ferryman(&vault, "Ông Sáu");
     let conn = directory.workspace();
     for (name, review) in [("Chưa duyệt", "pending"), ("Bị bỏ", "rejected")] {
-        conn.execute(
-            "INSERT INTO wiki_names (name_id, profile_id, language_tag, name_text, name_role, review_code)
-             VALUES (?1, ?2, 'vi', ?3, 'nickname', ?4)",
-            params![Uuid::new_v4().as_bytes(), FERRYMAN.as_bytes(), name, review],
-        )
-        .unwrap();
+        insert_name(&conn, FERRYMAN, name, review);
     }
     assert_eq!(
         row(&vault, STORY, ELDER)["other_names"],
