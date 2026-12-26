@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) (tab Đối chiếu)
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): khung theo P-B63, bỏ ngưỡng riêng. Sửa 23/12 (TL) theo mô phỏng #683, chủ dự án đồng ý 22:07: số của P-B63, cách so ngôn ngữ, các nút bỏ ở khung tạm, tình huống `off`. Sửa 24/12 (TL) theo mô phỏng #781, chủ dự án đồng ý 24/12 22:13: «Cần rà» theo đúng lõi, «Đánh dấu đã rà» là đổi mốc nguồn, màn mở ra một khung, hộp «Tạo bản dịch…», số đo thật ở 1.100 px.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #781 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #781 đã duyệt 24/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
