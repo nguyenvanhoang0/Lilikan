@@ -327,6 +327,16 @@ pub(crate) fn sync_turn_review(
 ) -> Result<(), AppError> {
     let key = format!("turn:{}", item.turn);
     let close = !item.visible || item.code == "none";
+    // Khi M6 tắt, việc mở vẫn phải mang đúng lý do để lần bỏ qua sau đó
+    // chỉ có hiệu lực với mã hiện tại. Không tạo hay mở lại việc.
+    if !item.enabled && !close {
+        tx.prepare_cached(
+            "UPDATE review_queue SET payload=json_set(payload,'$.orphan_code',?2)
+             WHERE source_part='m06_prop' AND item_kind='turn_orphaned' AND dedupe_key=?1
+               AND state='open' AND json_extract(payload,'$.orphan_code') IS NOT ?2",
+        )?
+        .execute(params![&key, item.code])?;
+    }
     if close || !item.enabled {
         tx.prepare_cached(
             "UPDATE review_queue SET state='done', resolved_utc_ms=?2

@@ -582,3 +582,65 @@ fn orphan_visibility_is_separate() {
     f.lost(true);
     assert_eq!(f.task(a), "open");
 }
+
+// Nghiệm thu P-M70 R1: khi tắt M6, việc mở theo mã mới nhưng không đổi ID.
+#[test]
+fn review_disabled_tracks_reason_before_dismissal() {
+    let (f, _, a, _) = sample();
+    let task = || {
+        f.vault
+            .read(DbFile::Workspace, |c| {
+                Ok(c.query_row(
+                    "SELECT item_id, state, json_extract(payload,'$.orphan_code'),
+                        (SELECT count(*) FROM review_queue WHERE item_kind='turn_orphaned')
+                 FROM review_queue WHERE source_part='m06_prop' AND dedupe_key=?1
+                   AND json_extract(payload,'$.turn_id')=?2",
+                    params![format!("turn:{a}"), a.to_string()],
+                    |r| {
+                        Ok((
+                            uuid(r, 0)?,
+                            r.get::<_, String>(1)?,
+                            r.get::<_, String>(2)?,
+                            r.get::<_, i64>(3)?,
+                        ))
+                    },
+                )?)
+            })
+            .unwrap()
+    };
+    f.lost(true);
+    let id = task().0;
+    feature(&f.vault, f.story, "wiki.prop", false);
+    f.chapter_change(0, true);
+    let archived = task();
+    assert_eq!(f.code(a), "chapter_archived");
+    feature(&f.vault, f.story, "wiki.prop", true);
+    f.sql("UPDATE review_queue SET state='dismissed' WHERE item_kind='turn_orphaned'");
+    f.chapter_change(0, false);
+    assert_eq!(f.code(a), "scene_deleted");
+    assert_eq!(
+        [archived, task()],
+        [
+            (id, "open".into(), "chapter_archived".into(), 1),
+            (id, "open".into(), "scene_deleted".into(), 1),
+        ]
+    );
+}
+
+// Nghiệm thu P-M70 R1: cùng mã vẫn bỏ qua, lượt mất cảnh mới không sinh việc.
+#[test]
+fn review_disabled_preserves_dismissal_and_creates_nothing() {
+    let (f, _, a, b) = sample();
+    f.lost(true);
+    f.sql("UPDATE review_queue SET state='dismissed' WHERE item_kind='turn_orphaned'");
+    feature(&f.vault, f.story, "wiki.prop", false);
+    recalculate(&f);
+    assert_eq!(f.task(a), "dismissed");
+    f.notify_scene(f.s22_2, Some(true), None).unwrap();
+    assert_eq!(f.code(b), "scene_deleted");
+    assert_eq!(f.task(b), "");
+    f.chapter_change(0, true);
+    assert_eq!(f.task(a), "done");
+    f.chapter_change(0, false);
+    assert_eq!(f.task(a), "done");
+}
