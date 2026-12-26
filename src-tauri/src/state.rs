@@ -74,6 +74,11 @@ impl Session {
     }
 
     #[cfg(test)]
+    pub(crate) fn search_probe(&self) -> Arc<crate::search::worker::Probe> {
+        self.search.lock().unwrap().as_ref().unwrap().probe.clone()
+    }
+
+    #[cfg(test)]
     pub(crate) fn search_diagnostic(&self) -> Option<String> {
         self.search.lock().ok()?.as_ref()?.diagnostic()
     }

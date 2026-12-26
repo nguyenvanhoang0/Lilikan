@@ -139,7 +139,10 @@ pub struct Vault {
 
 type SearchState = OnceLock<Box<dyn Any + Send + Sync>>;
 
+type CommitObserver = dyn Fn(&Vault) + Send + Sync;
+
 struct VaultStorage {
+    observer: RwLock<Option<Weak<CommitObserver>>>,
     directory: PathBuf,
     clock: Arc<dyn Clock + Send + Sync>,
     active_jobs: Mutex<HashSet<Uuid>>,
@@ -256,6 +259,7 @@ impl Vault {
             writer::discard_index_staging(&directory)?;
         }
         let storage = Arc::new(VaultStorage {
+            observer: RwLock::default(),
             clock,
             writers,
             index: RwLock::new(IndexAccess::new(index_available)),
@@ -348,6 +352,17 @@ impl Vault {
         })
     }
 
+    /// Gắn nơi nhận tín hiệu sau commit đổi dữ liệu Workspace cho cả các bản sao.
+    /// Phiên giữ quyền sở hữu, thả Arc để ngừng nhận. Hàm chỉ được phát tín hiệu
+    /// không chờ, không gọi lại đường ghi.
+    pub fn observe_workspace_commits(&self, observer: &Arc<CommitObserver>) {
+        *self
+            .storage
+            .observer
+            .write()
+            .unwrap_or_else(|e| e.into_inner()) = Some(Arc::downgrade(observer));
+    }
+
     /// Ghi trong một giao dịch. Bỏ mọi thay đổi khi hàm trả lỗi hoặc panic.
     /// Trả `internal.bug` nếu chọn tệp theo máy.
     pub fn write<T>(
@@ -361,7 +376,8 @@ impl Vault {
                 .then(|| WorkspaceChanges::start(&tx))
                 .transpose()?;
             let result = write(&tx)?;
-            if changes.is_some_and(WorkspaceChanges::changed) {
+            let changed = changes.is_some_and(WorkspaceChanges::changed);
+            if changed {
                 let next = workspace_commit_seq(&tx)?.checked_add(1).ok_or_else(|| {
                     AppError::new("db.integrity").with_detail("Workspace commit sequence overflow")
                 })?;
@@ -375,6 +391,18 @@ impl Vault {
                 tests::before_workspace_commit(&tx)?;
             }
             tx.commit()?;
+            if changed {
+                let observer = self
+                    .storage
+                    .observer
+                    .try_read()
+                    .ok()
+                    .and_then(|slot| slot.as_ref()?.upgrade());
+                if let Some(notify) = observer {
+                    // Giao dịch đã bền vững, lỗi bên nhận không được đổi kết quả ghi.
+                    let _ = catch_unwind(AssertUnwindSafe(|| notify(self)));
+                }
+            }
             #[cfg(test)]
             if file == DbFile::Workspace {
                 tests::after_workspace_commit()?;

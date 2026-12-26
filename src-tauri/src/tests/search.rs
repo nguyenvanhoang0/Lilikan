@@ -42,7 +42,7 @@ fn b54_searches_and_resolves_a_chapter_after_save() {
     );
 
     let session = app.state().session().unwrap();
-    wait_ready(&session.vault);
+    drained(&session);
     let status = app.call("search_status", json!({}));
     assert_eq!(status["updating"], false);
     assert!(status["generation"].is_number());
@@ -115,14 +115,6 @@ fn search_status_reports_pending_work_without_draining_it() {
 
 const WAIT: Duration = Duration::from_secs(10);
 
-fn wait_ready(vault: &Vault) {
-    let start = Instant::now();
-    while search_status(vault).unwrap().updating {
-        assert!(start.elapsed() < WAIT, "worker did not catch up");
-        std::thread::yield_now();
-    }
-}
-
 fn save_chapter(app: &Harness, target: &Value, rev: &Value, text: &str) -> Value {
     app.call(
         "ed_doc_save",
@@ -156,11 +148,11 @@ fn b54_failed_write_waits_for_next_commit() {
     let mut rev = app.open_main(target)["revision_id"].clone();
     let session = app.state().session().unwrap();
     let vault = &session.vault;
-    wait_ready(vault);
+    drained(&session);
     let worker = session.search_cancellation();
     for n in cursor(vault)..41 {
         rev = save_chapter(&app, target, &rev, &format!("Chương {n}"));
-        wait_ready(vault);
+        drained(&session);
     }
     assert_eq!(cursor(vault), 41);
     let armed = Arc::new(AtomicBool::new(false));
@@ -188,7 +180,7 @@ fn b54_failed_write_waits_for_next_commit() {
         assert_eq!(cursor(vault), 41);
     }
     save_chapter(&app, target, &rev, "Mùa xuân");
-    wait_ready(vault);
+    drained(&session);
     assert_eq!(cursor(vault), 43);
     assert!(Arc::ptr_eq(&worker, &session.search_cancellation()));
     app.state().close_vault();
@@ -203,7 +195,7 @@ fn b54_close_during_index_write() {
     let target = &story.docs[0];
     let rev = app.open_main(target)["revision_id"].clone();
     let session = app.state().session().unwrap();
-    wait_ready(&session.vault);
+    drained(&session);
     let before = cursor(&session.vault);
     let (hit, held) = mpsc::channel();
     let (resume, release) = mpsc::channel();
@@ -312,4 +304,79 @@ fn b54_other_process_cannot_open_live_vault() {
         "{report}"
     );
     app.state().close_vault();
+}
+
+// Đợi mọi tín hiệu đã nhận kết thúc. Con trỏ bằng đầu sự kiện vẫn có thể còn một tín hiệu chờ.
+pub(super) fn drained(session: &crate::state::Session) -> usize {
+    let probe = session.search_probe();
+    let start = Instant::now();
+    loop {
+        let done = probe.completed.load(Ordering::Acquire);
+        if done == probe.sent.load(Ordering::Acquire) {
+            assert!(
+                !search_status(&session.vault).unwrap().updating,
+                "index still behind after all wakes"
+            );
+            return done;
+        }
+        assert!(start.elapsed() < WAIT, "worker did not become idle");
+        std::thread::yield_now();
+    }
+}
+
+// Nghiệm thu P-B54: chỉ commit có đổi dữ liệu mới báo, con trỏ của worker không tự đánh thức.
+#[test]
+fn b54_worker_rests_after_changed_commit() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = journal::start(root.path());
+    let session = app.state().session().unwrap();
+    let before = drained(&session);
+    lib_story_create(
+        &session.vault,
+        LibStoryCreateReq { op_id: OpId::new() },
+        utc_now_ms().unwrap(),
+    )
+    .unwrap();
+    assert_eq!(drained(&session), before + 1);
+    session.vault.write(DbFile::Workspace, |_| Ok(())).unwrap();
+    assert_eq!(drained(&session), before + 1);
+    app.state().close_vault();
+}
+
+// Nghiệm thu P-B54: bản sao Vault của việc nền ghi trước và sau khi đóng phiên.
+#[test]
+fn b54_background_commit_stops_notifying_at_close() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = journal::start(root.path());
+    let session = app.state().session().unwrap();
+    let before = drained(&session);
+    let probe = session.search_probe();
+    let vault = session.vault.clone();
+    let (ready, seen) = mpsc::channel();
+    let (release, resume) = mpsc::channel();
+    let background = std::thread::spawn(move || {
+        let create = || {
+            lib_story_create(
+                &vault,
+                LibStoryCreateReq { op_id: OpId::new() },
+                utc_now_ms().unwrap(),
+            )
+            .unwrap()
+        };
+        create();
+        ready.send(()).unwrap();
+        resume.recv_timeout(WAIT).unwrap();
+        create();
+        assert!(search_status(&vault).unwrap().updating);
+    });
+    seen.recv_timeout(WAIT).unwrap();
+    let accepted = probe.sent.load(Ordering::Acquire);
+    let attempts = probe.attempted.load(Ordering::Acquire);
+    drop(session);
+    app.state().close_vault();
+    release.send(()).unwrap();
+    background.join().unwrap();
+    assert_eq!(accepted, before + 1);
+    assert_eq!(probe.attempted.load(Ordering::Acquire), attempts);
+    assert_eq!(probe.sent.load(Ordering::Acquire), accepted);
 }

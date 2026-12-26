@@ -42,7 +42,6 @@ pub(crate) fn lib_story_create(
     let res = n2_library::lib_story_create(&session.vault, req, utc_now_ms()?)?;
     // Bù cả kho, vì phạm vi Thư viện cũng có thể còn thiếu.
     fill_wiki_defaults(&session.vault);
-    session.request_search_update();
     Ok(res)
 }
 
@@ -59,10 +58,7 @@ pub(crate) fn lib_volume_create(
     state: State<'_, AppState>,
     req: LibVolumeCreateReq,
 ) -> Result<LibVolumeCreateRes, AppError> {
-    let session = state.session()?;
-    let result = n2_library::lib_volume_create(&session.vault, req, utc_now_ms()?)?;
-    session.request_search_update();
-    Ok(result)
+    n2_library::lib_volume_create(&state.session()?.vault, req, utc_now_ms()?)
 }
 
 #[tauri::command]
@@ -70,15 +66,12 @@ pub(crate) fn lib_volume_delete(
     state: State<'_, AppState>,
     req: LibVolumeDeleteReq,
 ) -> Result<LibVolumeDeleteRes, AppError> {
-    let session = state.session()?;
-    let result = n2_library::lib_volume_delete_with_hooks(
-        &session.vault,
+    n2_library::lib_volume_delete_with_hooks(
+        &state.session()?.vault,
         req,
         utc_now_ms()?,
         &[&TimelineVolumeLifecycle, &IdeaVolumeLifecycle],
-    )?;
-    session.request_search_update();
-    Ok(result)
+    )
 }
 
 #[tauri::command]
@@ -86,10 +79,7 @@ pub(crate) fn lib_chapter_create(
     state: State<'_, AppState>,
     req: LibChapterCreateReq,
 ) -> Result<LibChapterCreateRes, AppError> {
-    let session = state.session()?;
-    let result = n2_library::lib_chapter_create(&session.vault, req, utc_now_ms()?)?;
-    session.request_search_update();
-    Ok(result)
+    n2_library::lib_chapter_create(&state.session()?.vault, req, utc_now_ms()?)
 }
 
 #[tauri::command]
@@ -105,10 +95,7 @@ pub(crate) fn lib_chapter_move(
     state: State<'_, AppState>,
     req: LibChapterMoveReq,
 ) -> Result<LibChapterMoveRes, AppError> {
-    let session = state.session()?;
-    let result = n2_library::lib_chapter_move(&session.vault, req, utc_now_ms()?)?;
-    session.request_search_update();
-    Ok(result)
+    n2_library::lib_chapter_move(&state.session()?.vault, req, utc_now_ms()?)
 }
 
 #[tauri::command]

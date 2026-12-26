@@ -15,14 +15,26 @@ use std::{
     sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
-        mpsc::{self, Receiver, SyncSender},
+        mpsc::{self, Receiver},
     },
     thread::{self, JoinHandle},
     time::{Duration, Instant},
 };
 
+#[cfg(test)]
+#[derive(Default)]
+pub(crate) struct Probe {
+    pub(crate) attempted: std::sync::atomic::AtomicUsize,
+    pub(crate) sent: std::sync::atomic::AtomicUsize,
+    pub(crate) completed: std::sync::atomic::AtomicUsize,
+}
+
+type Wake = Arc<dyn Fn(&Vault) + Send + Sync>;
+
 pub(crate) struct SearchWorker {
-    wake: Option<SyncSender<Vault>>,
+    #[cfg(test)]
+    pub(crate) probe: Arc<Probe>,
+    wake: Option<Wake>,
     task: Option<JoinHandle<()>>,
     cancel: Arc<AtomicBool>,
     finished: Receiver<Instant>,
@@ -65,6 +77,10 @@ impl SearchWorker {
         let diagnostic = Arc::new(std::sync::OnceLock::new());
         #[cfg(test)]
         let recorded = diagnostic.clone();
+        #[cfg(test)]
+        let probe = Arc::new(Probe::default());
+        #[cfg(test)]
+        let observed = probe.clone();
         let task = thread::Builder::new()
             .name("search-index".into())
             .spawn(move || {
@@ -83,13 +99,29 @@ impl SearchWorker {
                         #[cfg(test)]
                         let _ = recorded.set(line);
                     }
+                    #[cfg(test)]
+                    observed.completed.fetch_add(1, Ordering::Release);
                 }
                 drop(pending);
                 let _ = done.send(Instant::now());
             })
             .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
+        let closing = cancel.clone();
+        #[cfg(test)]
+        let counts = probe.clone();
+        let notify: Wake = Arc::new(move |vault| {
+            #[cfg(test)]
+            counts.attempted.fetch_add(1, Ordering::Release);
+            if !closing.load(Ordering::Acquire) && wake.try_send(vault.clone()).is_ok() {
+                #[cfg(test)]
+                counts.sent.fetch_add(1, Ordering::Release);
+            }
+        });
+        vault.observe_workspace_commits(&notify);
         Ok(Self {
-            wake: Some(wake),
+            #[cfg(test)]
+            probe,
+            wake: Some(notify),
             task: Some(task),
             cancel,
             finished,
@@ -103,7 +135,7 @@ impl SearchWorker {
 
     pub(crate) fn request(&self, vault: &Vault) {
         if let Some(wake) = &self.wake {
-            let _ = wake.try_send(vault.clone());
+            wake(vault);
         }
     }
 

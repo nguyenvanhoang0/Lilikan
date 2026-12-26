@@ -3,7 +3,6 @@ use super::{Harness, op, package_jobs::finish};
 use crate::state::utc_now_ms;
 use lilikan_core::{
     common::id::{OpId, StoryId},
-    foundation::n5_search::{SearchIndex, run_search_index},
     foundation::n6_framework::configuration::{
         CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
     },
@@ -130,16 +129,12 @@ fn update_uses_stored_title_and_latest_revision() {
 #[test]
 fn finds_title_and_tag_then_archives_and_restores() {
     let (_root, a, s) = setup(ModuleLevel::Adv);
+    // P-B54: tạo và gắn thẻ qua lệnh thật khi không còn tín hiệu mở kho.
+    super::search::drained(&a.state().session().unwrap());
     let id = tagged(&a, s);
+    super::search::drained(&a.state().session().unwrap());
     create(&a, s, "Cây xanh");
-    let index = SearchIndex::for_vault(&a.state().session().unwrap().vault).unwrap();
-    run_search_index(
-        &index,
-        std::num::NonZeroU32::new(50).unwrap(),
-        utc_now_ms().unwrap(),
-        &std::sync::atomic::AtomicBool::new(false),
-    )
-    .unwrap();
+    super::search::drained(&a.state().session().unwrap());
     for text in ["Hải", "Biển"] {
         let items = list(&a, s, false, text);
         assert_eq!(items.as_array().unwrap().len(), 1, "{items}");
