@@ -45,6 +45,21 @@ async function typeInOriginal(page, text) {
   await page.keyboard.type(text);
 }
 
+// Đặt cửa sổ sao cho vùng khung rộng đúng `width`. Thanh điều hướng rộng theo phông của máy, nên cùng một cửa sổ
+// cho vùng khung khác nhau giữa Windows và Linux.
+async function setAreaWidth(page, width) {
+  const area = page.locator(".area");
+  const viewport = page.viewportSize();
+  const now = (await area.boundingBox()).width;
+  await page.setViewportSize({
+    width: Math.round(viewport.width + width - now),
+    height: viewport.height,
+  });
+  await expect
+    .poll(() => area.evaluate((node) => node.clientWidth))
+    .toBe(width);
+}
+
 const pressComposing = (page, key) =>
   page.evaluate((value) => {
     document.activeElement.dispatchEvent(
@@ -304,9 +319,11 @@ test("frames keep the measured widths and fold into tabs", async ({ page }) => {
     (await widths()).every(
       (width, index) => Math.abs(width - expected[index]) <= 1,
     );
+  // Vùng khung của cửa sổ 1.440, 1.100 và ngay dưới ngưỡng 928 px, đo với thanh điều hướng 153 px.
+  await setAreaWidth(page, 1287);
   await expect.poll(near([743, 496])).toBe(true);
 
-  await page.setViewportSize({ width: 1100, height: 900 });
+  await setAreaWidth(page, 947);
   await expect.poll(near([560, 339])).toBe(true);
   const [left, right] = [
     await main(page).boundingBox(),
@@ -321,7 +338,7 @@ test("frames keep the measured widths and fold into tabs", async ({ page }) => {
   expect(await overflow()).toBeLessThanOrEqual(0);
   await expect(page.getByRole("tablist", { name: "Hai khung" })).toHaveCount(0);
 
-  await page.setViewportSize({ width: 1080, height: 900 });
+  await setAreaWidth(page, 927);
   const tabs = page.getByRole("tablist", { name: "Hai khung đối chiếu" });
   await expect(tabs.getByRole("tab")).toHaveCount(2);
   await expect(side(page)).toBeVisible();
@@ -385,6 +402,8 @@ test("folding and unfolding keeps text, undo history and scroll", async ({
   await openTranslation(page, /^EN v2/);
   await typeInOriginal(page, "Chữ mới gõ. ");
 
+  await setAreaWidth(page, 1287);
+
   const mainBody = body(main(page));
   const sideBody = body(side(page));
   const top = (frame) => frame.evaluate((node) => node.scrollTop);
@@ -407,9 +426,9 @@ test("folding and unfolding keeps text, undo history and scroll", async ({
 
   await mainBody.evaluate((node) => (node.scrollTop = 150));
   await sideBody.evaluate((node) => (node.scrollTop = 200));
-  await page.setViewportSize({ width: 1080, height: 500 });
+  await setAreaWidth(page, 927);
   await expect(page.getByRole("tab", { name: VI })).toBeVisible();
-  await page.setViewportSize({ width: 1440, height: 500 });
+  await setAreaWidth(page, 1287);
   await expect(page.getByRole("tab", { name: VI })).toHaveCount(0);
   await expect.poll(() => top(mainBody)).toBe(150);
   await expect.poll(() => top(sideBody)).toBe(200);

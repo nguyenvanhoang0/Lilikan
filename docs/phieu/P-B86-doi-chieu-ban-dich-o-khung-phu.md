@@ -100,6 +100,7 @@
 - **Đã xong** Màn mẫu `#/p/translation` ở `app/src/lib/features/translation/`. Luật nguồn là hàm thuần ở `sample.ts`, chữ ở `model.ts`; `TranslationView` nhận dữ liệu và hàm xử lý qua props.
 - **Bộ mẫu** EN v2 gắn mốc cũ của VI v1 (ca ở Mục tiêu), EN v1 gắn đầu của VI v1 (chỉ có gợi ý), FR v1 mất nguồn. Số phiên bản EN lấy đúng `SAMPLE_WORKSPACE`, nên bản cần rà là EN v2, không phải EN v1 như M07.
 - **Kiểm** `translation.spec.js` 19 ca, `sample.test.js` 6 ca. Màn mới nên không có mã cũ để chạy ca đỏ. Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
+- **Số đo** Thanh điều hướng rộng theo phông của máy (153 px trên Linux, hẹp hơn trên Windows), nên ca đo đặt thẳng vùng khung 1.287, 947 và 927 px thay vì cửa sổ 1.440, 1.100, 1.080 px. Trên Windows, cửa sổ 1.080 px vẫn đủ chỗ cho hai khung.
 - **Cho phiếu nối lệnh** Kiểu sinh `ActiveSource` đã có `review` (lượt rà hai bên); màn mẫu để `null` theo phiếu và tự giữ cờ `reviewed`. Mỗi lần gõ, mẫu coi là một mốc mới.
 - **Tiêu hao** 1 phiên; % hạn mức và ngữ cảnh không đo được trong phiên.
 
