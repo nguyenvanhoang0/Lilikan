@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `n1_vault/import`; phiếu nối nhập gói (dự kiến).
 - **Bản sửa của** Không có. Mô phỏng #840 (câu 1) chạy thử thấy lỗi, tách khỏi [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md); chủ dự án đồng ý 25/12 15:37. Sửa 25/12 (TL) theo mô phỏng #877, chủ dự án đồng ý 21:22: căn cứ nhận mục dở, con dở vẫn nạp khi chọn Giữ, xem trước bỏ mục dở khỏi `matches`.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #877 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #877 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** — ([P-A62](P-A62-so-truoc-nhap-biet-doc-giu-ban-may.md) #766, [P-A67](P-A67-nhap-goi-cau-hinh-theo-lua-chon.md) #848, [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) #881 đã gộp); **Mở khóa** phiếu nối nhập gói (dự kiến)
 
 ## Mục lục đọc
@@ -13,19 +13,19 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 344–361 | 344–361 | 52 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 549–567 | 549–567 | 53 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 349–366 | 349–366 | 52 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 555–573 | 555–573 | 53 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 37–180 | 37–180 | 461 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 252–291 | 252–291 | 105 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 256–295 | 256–295 | 105 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/receipts.rs` | dòng 138–175 | 138–175 | 138 |
 | 6 | `docs/phat-trien/sqlite/workspace/nen/0001_n1_kho.sql` | dòng 150–197 | 150–197 | 222 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/import/tests/outside_package/replacement/matching.rs` | dòng 316–347 | 316–347 | 118 |
 | 8 | `docs/phieu/P-A26-nhap-goi-thu-lai-huy-don-va-moc.md` | dòng 25–45 | 25–45 | 436 |
-| 9 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 180–243 | 180–243 | 202 |
-| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 129–245 | 129–245 | 313 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 180–245 | 180–245 | 205 |
+| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 129–249 | 129–249 | 322 |
 | 11 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/children.rs` | dòng 84–124 | 84–124 | 140 |
-| 12 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 95–144 | 95–144 | 121 |
-| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 273–292 | 273–292 | 57 |
+| 12 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 95–145 | 95–145 | 123 |
+| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 274–293 | 274–293 | 57 |
 
 
 ## Mục tiêu
@@ -90,13 +90,13 @@ Mô phỏng hủy đúng sau lô đầu rồi nhập bằng việc mới:
 - [x] Kế hoạch: bất biến → ca đỏ, căn cứ nhận mục dở
 - [x] Ca đỏ theo Bảng ca
 - [x] Nhận mục dở ở so và ở nạp
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười ca của Bảng ca đạt; ca 1–4, 8–10 đỏ trước khi sửa; ca 5–7 là hồi quy.
-- [ ] Bộ thử nhập hiện có đạt, không sửa kỳ vọng.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Mười ca của Bảng ca đạt; ca 1–4, 8–10 đỏ trước khi sửa; ca 5–7 là hồi quy.
+- [x] Bộ thử nhập hiện có đạt, không sửa kỳ vọng.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -104,9 +104,11 @@ Nút «Nhập tiếp» trong app; dọn vùng tạm (P-A26).
 
 ## Bàn giao
 
-- **Đã đọc 12/12 mục bước + 13/13 mục phiếu**, thêm 1/1 mục Rust trên main. Đọc thêm mẫu PR để điền mô tả. Đã mở AGENTS.md và phiếu trên work trước khi đọc được yêu cầu đính kèm, sau đó đối chiếu thay đổi của phiếu trên main để tránh dùng bản cũ.
-- **Đã xong** — [Kế hoạch 10 ca](https://github.com/nguyenvanhoang0/Lilikan/pull/914#issuecomment-8081216377).
-- **Kiểm** — Cổng bắt đầu đạt. Kiểm tay danh sách tệp PR mở vì gh thiếu `--slurp`. Chưa chạy ca đỏ hay bộ kiểm mã trong phiên kế hoạch.
-- **Còn mở** — Chờ “Xác nhận kế hoạch” trước khi viết thử và sửa mã.
-- **Tiêu hao** — 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
-- **Câu hỏi cho chủ dự án** — Khi thiếu biên nhận con và chưa chứng minh được nhóm bị ngắt, có giữ cách so hiện tại để bảo vệ con tác giả tự tạo như kế hoạch không?
+- **Đã đọc 13/13 mục phiếu**, 12/12 mục bắt đầu, 5/5 mục tiếp tục và 1/1 mục Rust. Đọc thêm mẫu PR, phần ghi lô và biên nhận ở `apply.rs`, `jobs.rs`, hợp đồng codec và hậu kiểm M1/M2/M4/M9/M10 để phân biệt dữ liệu có sẵn. Tra bộ thử nhập, DDL Chương và Timeline để dựng ca ngắt, `activity.rs` để xem lỗi kiểm nhanh. Phiên đầu đã mở AGENTS.md và phiếu trước cổng, sau đó đối chiếu lại trên main.
+- **Đã xong** — Dùng chung lịch sử nhập khi xem trước, so và nạp. Chỉ xét đích do việc chưa xong tạo. Tra thân theo ID, loại đích và tiền tố codec qua mọi việc. Tách từng nhóm con theo codec và cha, giữ đường Sao chép và bảo vệ mục đã xóa.
+- **Điều kiện 1** — Ca 3 và 8 kiểm biên nhận từng lô, có thân Arc, cảnh, Timeline và thiếu nhóm sau ở lần ngắt thứ hai. Đã đến cả hai biên, mở lại đối chiếu liên kết, nội dung và Lưu trữ với nhập liền.
+- **Điều kiện 2** — Ca 4–6 kiểm con đã sửa thiếu biên nhận, kể cả Timeline tạo sau khi hủy. Xem trước và nhập báo khác, giữ bản máy. Ca 5 nạp con và chỉ còn Chương trong `unresolved_items`.
+- **Kiểm** — Mã cũ đỏ 10/14 phép thử, gồm ca 5 khi kiểm thêm con dở. Mã mới đạt 14/14. Đạt fmt, Clippy, cargo test --no-fail-fast, SQLite, hợp đồng, mọi check_*.py và ba kiểm pnpm. Ca Tauri đổi Doc lỗi khi kiểm nhanh, đạt khi chạy riêng và chạy lại toàn bộ.
+- **Còn mở** — Không có mục triển khai. Không xử lý nhập đồng thời hay dọn phần dở.
+- **Tiêu hao** — 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** — Không có.
