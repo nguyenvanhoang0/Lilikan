@@ -319,6 +319,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M83](P-M83-hoan-tac-gop-moi-nhat-truoc.md) | Chỉ hoàn tác được lượt gộp mới nhất vào cùng một hồ sơ | D | Đợt 3 (7B) | S | Thường | — | P-M57, P-M65 |
 | [P-M84](P-M84-codec-goi-quan-he.md) | Quan hệ đi qua sao lưu, phục hồi và nhập gói: codec của M3 | D | Đợt 4 (8A) | M | Cơ chế | — | P-M42, P-M52, P-A46, P-A48, P-A54, P-A68 |
 | [P-M85](P-M85-codec-goi-du-kien-theo-moc.md) | Dữ kiện theo mốc đi qua sao lưu, phục hồi và nhập gói: codec của M7 | D | Đợt 4 (9) | M | Cơ chế | — | P-M84, P-M63, P-M68, P-A46, P-A48 |
+| [P-M86](P-M86-codec-goi-menh-de.md) | Mệnh đề đi qua sao lưu, phục hồi và nhập gói: codec của M6 | D | Đợt 4 (8C) | M | Cơ chế | — | P-M41, P-M65, P-M70, P-A46, P-A48, P-A54, P-A68 |
 | [P-T01](P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md) | PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2 | TL | Đợt 2 | M | TL | — | — |
 | [P-T02](P-T02-bat-bien-ca-n1-va-n4.md) | Bất biến, bảng ca và dòng MHT cho N1 (nhiều bản sao dữ liệu) và N4 (hệ tệp Windows) | TL | Đợt 2 | M | TL | — | — |
 | [P-T03](P-T03-bat-bien-ca-n3-unicode-viet.md) | Bất biến, bảng ca và dòng MHT cho N3 (văn bản Unicode và tiếng Việt) | TL | Đợt 2 | M | TL | — | — |
