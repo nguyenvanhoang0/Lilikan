@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện, đóng cửa sổ; Tiến độ của Truyện đang đăng.
 - **Bản sửa của** Không có. Phiếu nối của [P-B73](P-B73-trang-tien-do-va-ghi-lan-dang.md). Màn mẫu và mười lệnh `pub_*` đã có, app thật chưa có lối vào. Chủ dự án đồng ý viết 26/12 18:24.
 
-- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-B73](P-B73-trang-tien-do-va-ghi-lan-dang.md), [P-B55](P-B55-lenh-tauri-tien-do.md), [P-M62](P-M62-thu-hoi-moc-khong-dich.md), [P-M80](P-M80-lan-dang-ghi-sau-la-moi-nhat.md), [P-B97](P-B97-xuat-markdown-that.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
