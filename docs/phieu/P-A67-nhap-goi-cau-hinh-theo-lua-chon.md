@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `n1_vault/import`; [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) (xem trước), phiếu nối nhập gói (dự kiến).
 - **Bản sửa của** Không có. Mô phỏng #808 của P-A64 chạy thử trên mã 25/12: hai kho cùng Truyện khác một tính năng, nhập với Giữ hay Lấy đều vẫn `conflict.state`. Chủ dự án đồng ý mở phiếu 25/12 08:26.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md)
 
 ## Mục lục đọc
@@ -88,7 +88,7 @@ Hiện nay chọn cách nào thì dòng tính năng đó vẫn nằm ở `unreso
 
 - [x] Mười bốn ca của Bảng ca đạt; ca 1, 3, 4, 6, 9, 10, 11, 12, 13, 14 đỏ trước khi sửa.
 - [x] Bộ thử nhập, phục hồi hiện có đạt, không nới kỳ vọng.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh (đã đạt cục bộ vùng đổi, `fmt`, `clippy`, toàn bộ bộ kiểm Python; chờ CI toàn phần `cargo test` Linux/Windows trên PR).
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #848, duyệt vòng 3 Đạt; TL gỡ xung đột danh sách tệp thử với P-A62, CI xanh, gộp `2b3b4c4` 26/12)
 
 ## Không làm
 

@@ -4,28 +4,28 @@
 - **Ảnh hưởng đến** `n1_vault/import`; phiếu nối nhập gói (dự kiến).
 - **Bản sửa của** Không có. Mô phỏng #840 (câu 1) chạy thử thấy lỗi, tách khỏi [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md); chủ dự án đồng ý 25/12 15:37. Sửa 25/12 (TL) theo mô phỏng #877, chủ dự án đồng ý 21:22: căn cứ nhận mục dở, con dở vẫn nạp khi chọn Giữ, xem trước bỏ mục dở khỏi `matches`.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #877 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A67](P-A67-nhap-goi-cau-hinh-theo-lua-chon.md) (#848, cùng `reconcile.rs`, `apply.rs`; [P-A62](P-A62-so-truoc-nhap-biet-doc-giu-ban-may.md) đã gộp #766, [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) đã gộp #881); **Mở khóa** phiếu nối nhập gói (dự kiến)
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #877 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A62](P-A62-so-truoc-nhap-biet-doc-giu-ban-may.md) #766, [P-A67](P-A67-nhap-goi-cau-hinh-theo-lua-chon.md) #848, [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) #881 đã gộp); **Mở khóa** phiếu nối nhập gói (dự kiến)
 
 ## Mục lục đọc
 
-**13 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A71`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A71`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 170–196 | 170–196 | 68 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 384–402 | 384–402 | 53 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 11–130 | 11–130 | 377 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 344–361 | 344–361 | 52 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 549–567 | 549–567 | 53 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 37–180 | 37–180 | 461 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 252–291 | 252–291 | 105 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/receipts.rs` | dòng 138–175 | 138–175 | 138 |
 | 6 | `docs/phat-trien/sqlite/workspace/nen/0001_n1_kho.sql` | dòng 150–197 | 150–197 | 222 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/import/tests/outside_package/replacement/matching.rs` | dòng 316–347 | 316–347 | 118 |
 | 8 | `docs/phieu/P-A26-nhap-goi-thu-lai-huy-don-va-moc.md` | dòng 25–45 | 25–45 | 436 |
-| 9 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 130–169 | 130–169 | 123 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 180–243 | 180–243 | 202 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 129–245 | 129–245 | 313 |
 | 11 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/children.rs` | dòng 84–124 | 84–124 | 140 |
-| 12 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 95–125 | 95–125 | 74 |
-| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 253–271 | 253–271 | 40 |
+| 12 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 95–144 | 95–144 | 121 |
+| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 273–292 | 273–292 | 57 |
 
 
 ## Mục tiêu
