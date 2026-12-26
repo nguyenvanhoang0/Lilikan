@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-20 22:15 (UTC+07:00)
 - **Ảnh hưởng đến** [15 §4](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) hàng 8A, 8B, 8C, 9 (chia thành phiếu); [docs/phieu](../phieu/README.md) (P-M40 viết cùng tài liệu này, các phiếu còn lại viết khi hết chặn); [Trạng thái điều phối](Lilikan-Trang-thai-dieu-phoi.md) (đợt 4 gồm 8A–8C và 9); DDL `m03_rel`, `m05_cal`, `m06_prop`, `m07_moc` (các điểm chờ chủ dự án chọn ở §2).
-- **Bản sửa của** Không có. Viết 20/12 theo lệnh chủ dự án 21:49 («xem kế hoạch đợt 4 và chuẩn bị phiếu; viết được phiếu nào thì viết, còn không thì chỉ chia phiếu tạm»). Sửa 21/12 theo báo cáo định kì 03:30–07:30 (chủ dự án đồng ý 07:48): thêm 8A-9, 9-8; ghi rõ 8A-4, 8B-1, 8B-2, 8C-4, 8C-5, 9-3. Sửa 21/12 theo báo cáo định kì 08:30: chỉ mục duy nhất của 8A-4, `rel_skill_learned`, loại mẫu ở 8A-2, dời cảnh bắt đầu ở 8C-4. Sửa 21/12 theo lệnh chủ dự án 16:37: viết P-M46 (8B-1), P-M47 (9-2), P-D07 (4-D). Sửa 23/12 (TL, chủ dự án đồng ý 09:24): viết P-M52 đến P-M60 và P-A60; phần còn lại của 8A-3 (cây gia đình, xưng hô) chờ P-M60, phần báo dời mốc của 9-3 và 8C-4 chờ P-A60. Sửa 24/12 (TL, chủ dự án đồng ý 21:31): viết P-M65 đến P-M71, thêm hàng 4-S và 8C-3b, cập nhật trạng thái.
+- **Bản sửa của** Không có. Viết 20/12 theo lệnh chủ dự án 21:49 («xem kế hoạch đợt 4 và chuẩn bị phiếu; viết được phiếu nào thì viết, còn không thì chỉ chia phiếu tạm»). Sửa 21/12 theo báo cáo định kì 03:30–07:30 (chủ dự án đồng ý 07:48): thêm 8A-9, 9-8; ghi rõ 8A-4, 8B-1, 8B-2, 8C-4, 8C-5, 9-3. Sửa 21/12 theo báo cáo định kì 08:30: chỉ mục duy nhất của 8A-4, `rel_skill_learned`, loại mẫu ở 8A-2, dời cảnh bắt đầu ở 8C-4. Sửa 21/12 theo lệnh chủ dự án 16:37: viết P-M46 (8B-1), P-M47 (9-2), P-D07 (4-D). Sửa 23/12 (TL, chủ dự án đồng ý 09:24): viết P-M52 đến P-M60 và P-A60; phần còn lại của 8A-3 (cây gia đình, xưng hô) chờ P-M60, phần báo dời mốc của 9-3 và 8C-4 chờ P-A60. Sửa 24/12 (TL, chủ dự án đồng ý 21:31): viết P-M65 đến P-M71, thêm hàng 4-S và 8C-3b, cập nhật trạng thái. Sửa 26/12 (TL, chủ dự án đồng ý 18:24): viết P-M84 (8A-6), P-M85 (9-6); 9-6 xếp sau 8A-6 vì giá trị theo mốc trỏ tới quan hệ.
 
 Đợt 4 làm lõi bốn mô-đun: **M3 Quan hệ và thế giới** (8A), **M5 Lịch và thời gian thế giới** (8B), **M6 Mệnh đề** (8C) và **M7 Dữ kiện theo mốc** (9). Theo 15 §4: 8A, 8C bắt đầu khi hợp đồng đọc Wiki đã chốt (P-M19 đã gộp); 8B khi hợp đồng đọc Timeline đã chốt ([P-M22](../phieu/P-M22-hop-dong-doc-timeline-v1-that.md), sẵn sàng); 9 cần cả hai và mốc thế giới của 8B nếu có. Mỗi mô-đun theo cùng chuỗi đã dùng ở đợt 3: lõi → codec gói → lệnh Tauri → giao diện (thiết kế đã có: P-T15 Mệnh đề, P-T17 Timeline và thời gian, A16, A17, A18, A5).
 
@@ -39,6 +39,8 @@
 | [P-M70](../phieu/P-M70-luot-menh-de-mat-canh.md) | 8C-4 · M6: lượt mất cảnh; migration `m06_prop` kế tiếp | sẵn sàng (25/12) |
 | [P-M71](../phieu/P-M71-cay-gia-dinh-va-xung-ho.md) | 8A-3, phần còn lại · M3: cây gia đình và xưng hô tự tính | sẵn sàng |
 | [P-M82](../phieu/P-M82-gop-ho-so-chuyen-gia-tri-quan-he.md) | 9-5 · M2, M3, M7: gộp hồ sơ giữ giá trị theo mốc của quan hệ trùng (thêm 25/12); cần trước 9-7 | sẵn sàng (25/12) |
+| [P-M84](../phieu/P-M84-codec-goi-quan-he.md) | 8A-6 · codec gói `m03_rel`: loại, quan hệ, khoảng, nhật ký chuyển loại; thang bậc và kỹ năng thêm sau P-M54, P-M55 | sẵn sàng (26/12) |
+| [P-M85](../phieu/P-M85-codec-goi-du-kien-theo-moc.md) | 9-6 · codec gói `m07_moc`; phải gộp trước 9-7 | chờ P-M84 |
 
 Các phiếu còn lại chưa viết vì cần phiếu trước gộp hoặc TL cần đọc thêm thiết kế (8B-1). Mã phiếu cấp khi viết; mục dưới dùng nhãn tạm.
 
@@ -82,7 +84,7 @@ Các phiếu còn lại chưa viết vì cần phiếu trước gộp hoặc TL 
 | 8A-3 | Cây gia đình và xưng hô tự tính; cây nằm trong của nơi chốn (WIKI-11, WIKI-14 cơ bản) | M | 8A-1 |
 | 8A-4 | Thang cấp bậc lớn, cây kỹ năng tổng (WIKI-13 cơ bản), kiểm `rel.rank_cross_system` Bậc và kỹ năng đã học là chuỗi mốc riêng của M3, không theo Q2: bậc tại mốc là lần giữ có mốc bắt đầu muộn nhất không sau mốc đó, trong cùng hệ. Migration cho phép `rank_id` trống (rời hệ, mất bậc) và thêm chỉ mục duy nhất theo biểu thức `(context_id, system_id, holder_id, from_mode, ifnull(from_chapter_id, x''), ifnull(from_scene_id, x''), ifnull(from_world_min, -1))`, vì SQLite coi các giá trị trống là khác nhau nên `UNIQUE` thường không chặn được trùng. `rel_skill_learned` dựng lại với khóa `learn_id`, thêm cột `lost INTEGER NOT NULL DEFAULT 0` (1 là mất kỹ năng từ mốc đó) và cùng kiểu chỉ mục duy nhất. «Đã học» không là loại quan hệ (P-M42 không gieo); danh sách quan hệ của hồ sơ hiện «đã học» đọc từ `rel_skill_learned`. Ca: Hạnh lên Trúc Cơ ở Chương 5, bị phế ở Chương 9: tại Chương 10 không có bậc; ghi hai lần Hạnh lên Trúc Cơ ở Chương 5: lần sau bị chặn (sửa 21/12, báo cáo định kì 08:30). | M | 8A-1 |
 | 8A-5 | Hợp đồng đọc Quan hệ cho M7 và tab Quan hệ của hồ sơ (chưa có hợp đồng; TL viết `rel.v1` khi viết phiếu) | S | 8A-1 |
-| 8A-6 | Codec gói `m03_rel` | M | 8A-1, P-A46 |
+| 8A-6 | = P-M84 (viết 26/12) | M | 8A-1, P-A46 |
 | 8A-7 | Lệnh Tauri Quan hệ | M | 8A-6, P-B24 |
 | 8A-8 | Giao diện tab Quan hệ, sơ đồ (A18) | M | dữ liệu mẫu đợt 4 (P-D07, P-D08) |
 | 8A-9 | Gộp hồ sơ (WIKI-15) gọi M3 chuyển quan hệ trong cùng giao dịch, ghi vào `wiki_merges.moved_links` để hoàn tác; quan hệ thành tự trỏ hoặc trùng thì Lưu trữ và liệt kê trong hộp gộp; vượt tối đa thì vào Cần đối chiếu (P-M57 chỉ trả `needs_review`; đưa vào Cần đối chiếu chờ điểm nối chung của N2, chưa có phiếu). Ca: gộp Lão Lục vào Hạnh khi có «Lão Lục sư phụ của Hạnh»: quan hệ được Lưu trữ, hoàn tác gộp thì trả lại (09 M3 §3, 15 §4 hàng 8A) | S | 8A-1 |
@@ -111,7 +113,7 @@ Bước 2 của M5 (nhiều lịch, sự kiện lặp, thời gian đặc biệt
 | 9-3 | Lịch sử thay đổi và cảnh báo khi dời mốc (WIKI-08), `moc_shift_impact`; đích bị Lưu trữ vào Cần gắn lại «Lịch sử thay đổi» (WIKI-08) là chuỗi bản ghi `moc_fact_states` của cùng hồ sơ và thuộc tính, xếp theo mốc, không phải lịch sử các lần sửa. Việc rà gộp theo dữ kiện (`dedupe = "shift:<fact_id>"`). | M | 9-2 |
 | 9-4 | Mốc thế giới theo sự kiện (mode `world`, `event`) | M | 9-2, 8B-3 |
 | 9-5 | Quan hệ có hiệu lực theo mốc (Sở hữu, Đang giữ) | M | 9-2, 8A-5 |
-| 9-6 | Codec gói `m07_moc` | M | 9-2, P-A46 |
+| 9-6 | = P-M85 (viết 26/12) | M | 8A-6, 9-2, P-A46 |
 | 9-7 | Lệnh Tauri và giao diện Wiki × Timeline (A5) | M | 9-6, 9-9, P-B24 |
 | 9-8 | Hợp đồng đọc `moc.v1` cho Tìm kiếm (TK-07, P-T07) và A5, khuôn P-M19 | S | 9-2 |
 | 9-9 | Gỡ bản ghi theo mốc là đánh dấu, giữ ở Lịch sử và lấy lại được (A1.2 #107, thêm 24/12) | S | 9-3 |

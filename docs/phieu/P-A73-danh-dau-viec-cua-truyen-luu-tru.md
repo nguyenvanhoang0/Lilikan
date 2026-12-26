@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Câu 1 của lượt duyệt #915 ([P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md)): Truyện vào Lưu trữ sau khi danh sách đã tải, rồi tác giả đánh dấu việc của nó, thì lõi báo không tìm thấy dù việc vẫn còn. Chủ dự án chọn 26/12 11:01: báo đang ở Lưu trữ, để tác giả biết là khôi phục được. TL đã chạy thử hướng sửa ở Hợp đồng: đạt, 21 ca cũ không đổi.
 
 - **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md) đã gộp #915); **Mở khóa** phiếu nối màn Cần xử lý (dự kiến)
+- **Cần có trước** — ([P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md) đã gộp #915); **Mở khóa** [P-E10](P-E10-noi-man-can-xu-ly.md)
 
 ## Mục lục đọc
 
