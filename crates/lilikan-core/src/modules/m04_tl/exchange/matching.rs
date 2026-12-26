@@ -206,6 +206,7 @@ fn same_children(
                         item,
                         id(item, "scene_part_id")?,
                         role,
+                        true,
                     ) {
                         Err(e) if e.code == "io.unreadable" => return Ok(false),
                         Err(e) => return Err(e),

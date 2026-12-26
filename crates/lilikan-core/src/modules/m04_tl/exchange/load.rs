@@ -196,7 +196,7 @@ struct Group<'a> {
     scope: Uuid,
     context: Uuid,
     import: Option<&'a ImportLoadContext>,
-    needed: &'a mut BTreeSet<Uuid>,
+    needed: &'a mut incoming::Relinks,
     replace: bool,
 }
 impl Group<'_> {
@@ -237,9 +237,9 @@ impl Group<'_> {
         }
         Ok(Some((a, last)))
     }
-    fn relink(&mut self, scene: Uuid, a: Uuid) -> Result<()> {
-        self.needed.insert(a);
-        if !has_review(self.tx, a)? {
+    fn relink(&mut self, scene: Uuid, a: Uuid, part: Uuid, role: &str) -> Result<()> {
+        self.needed.record(a, self.context, scene, part, role);
+        if !has_review(self.tx, a, false)? {
             review::enqueue_anchor_relink(
                 self.tx,
                 self.scope,
@@ -289,17 +289,13 @@ impl Group<'_> {
             )?;
             for (role, change) in [(Role::Outline, outline), (Role::Prose, prose)] {
                 if let Some((a, last)) = change {
+                    let name = if role == Role::Prose {
+                        "prose"
+                    } else {
+                        "outline"
+                    };
                     if let Some(b) = last {
-                        if !self.known(
-                            p,
-                            if role == Role::Prose {
-                                "prose"
-                            } else {
-                                "outline"
-                            },
-                            a,
-                            b,
-                        )? {
+                        if !self.known(p, name, a, b)? {
                             parts::report(
                                 self.tx,
                                 PartKey {
@@ -312,7 +308,7 @@ impl Group<'_> {
                             )?;
                         }
                     } else {
-                        self.relink(scene, a)?;
+                        self.relink(scene, a, p, name)?;
                     }
                 }
             }
@@ -326,7 +322,12 @@ impl Group<'_> {
             }
             if !has_pair(self.tx, a, b, d, false)? {
                 self.local_doc(d)?;
-                self.relink(scene, a)?;
+                self.relink(
+                    scene,
+                    a,
+                    id(item, "scene_part_id")?,
+                    text(item, "anchor_role")?,
+                )?;
                 continue;
             }
             insert(
@@ -470,12 +471,11 @@ pub(super) fn batch(
         Some(ctx) => incoming::prepare(tx, rows, ctx)?,
         None => Vec::new(),
     };
-    let mut old = BTreeSet::new();
-    let mut needed = BTreeSet::new();
+    let mut needed = incoming::Relinks::default();
     for row in rows.iter().chain(&extra) {
         validate(row)?;
         if row["kind"] == "tl_scene" && replace.contains(&id(row, "id")?) {
-            incoming::clear_scene(tx, id(row, "context_id")?, id(row, "id")?, &mut old)?;
+            needed.clear_scene(tx, id(row, "context_id")?, id(row, "id")?)?;
         }
     }
     for shape in RECORDS {
@@ -521,19 +521,7 @@ pub(super) fn batch(
             }
         }
     }
-    // Chỉ đóng sau khi mọi Phần mới đã được hòa giải, kể cả khi nhiều cảnh dùng chung neo.
-    for a in old.difference(&needed) {
-        if !tx.query_row(
-            "SELECT EXISTS(SELECT 1 FROM tl_scene_parts WHERE prose_anchor_id=?1 OR
-             outline_anchor_id=?1 UNION ALL SELECT 1 FROM tl_anchor_issues WHERE
-             original_anchor_id=?1 AND resolved_utc_ms IS NULL)",
-            [a.as_bytes()],
-            |r| r.get::<_, bool>(0),
-        )? {
-            review::close_anchor_relink(tx, *a, SystemClock::default().utc_now_ms()?)?;
-        }
-    }
-    Ok(())
+    needed.finish(tx)
 }
 pub(super) fn placed(db: &Connection, ctx: Uuid, ch: Uuid) -> Result<bool> {
     Ok(db.query_row(

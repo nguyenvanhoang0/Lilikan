@@ -1146,29 +1146,41 @@ impl RelinkCase {
 // A. S rồi T mất cùng một neo. T nằm ngoài lô thay S.
 #[test]
 fn review_relink_survivor() {
-    let mut t = RelinkCase::new();
-    let s = t.s.scene;
-    let other = t.s.c.scene;
-    t.apply(&t.s.package.clone(), s);
-    let item = t.check(s, "open");
-    t.s.c.write(|tx|Ok(tx.execute(
- "INSERT INTO tl_scene_parts(context_id,scene_id,scene_part_id,part_order,description,prose_anchor_id,prose_binding_no)
- SELECT context_id,?1,randomblob(16),1,'other',prose_anchor_id,prose_binding_no FROM tl_scene_parts WHERE scene_id=?2",
- params![other.as_bytes(),s.as_bytes()])?));
-    t.apply(&t.s.c.package(), other);
-    assert_eq!(t.check(s, "open"), item);
-    assert_eq!(
-        count(
-            &t.s.dest,
-            "SELECT count(*) FROM tl_scene_parts WHERE prose_anchor_id IS NULL AND prose_binding_no IS NULL"
-        ),
-        2
-    );
-    assert_eq!(count(&t.s.dest, "SELECT count(*) FROM tl_anchor_issues"), 0);
-    t.remove(s);
-    assert_eq!(t.check(other, "open"), item);
-    t.remove(other);
-    assert_eq!(t.check(other, "done"), item);
+    for remove_target in [true, false] {
+        let mut t = RelinkCase::new();
+        let s = t.s.scene;
+        let other = t.s.c.scene;
+        t.apply(&t.s.package.clone(), s);
+        let item = t.check(s, "open");
+        t.s.c.write(|tx| {
+            Ok(tx.execute(
+                "INSERT INTO tl_scene_parts(context_id,scene_id,scene_part_id,part_order,
+             description,prose_anchor_id,prose_binding_no)
+             SELECT context_id,?1,randomblob(16),1,'other',prose_anchor_id,prose_binding_no
+             FROM tl_scene_parts WHERE scene_id=?2",
+                params![other.as_bytes(), s.as_bytes()],
+            )?)
+        });
+        t.apply(&t.s.c.package(), other);
+        assert_eq!(t.check(s, "open"), item);
+        assert_eq!(
+            count(
+                &t.s.dest,
+                "SELECT count(*) FROM tl_scene_parts WHERE prose_anchor_id IS NULL AND prose_binding_no IS NULL"
+            ),
+            2
+        );
+        assert_eq!(count(&t.s.dest, "SELECT count(*) FROM tl_anchor_issues"), 0);
+        let (first, last) = if remove_target {
+            (s, other)
+        } else {
+            (other, s)
+        };
+        t.remove(first);
+        assert_eq!(t.check(last, "open"), item);
+        t.remove(last);
+        assert_eq!(t.check(last, "done"), item);
+    }
 }
 
 // B. Một lần gắn hợp lệ không phải là việc còn vướng.
@@ -1224,4 +1236,24 @@ fn review_relink_reopen() {
     assert_eq!(t.check(scene, "open"), item);
     t.apply(&p, scene);
     assert_eq!(t.check(scene, "open"), item);
+
+    // Hậu kiểm đúng dữ liệu vừa nạp, chỉ khác trạng thái việc.
+    let row = read(&p)
+        .unwrap()
+        .records
+        .into_iter()
+        .find(|v| v["kind"] == "tl_scene" && v["id"] == json!(scene))
+        .unwrap();
+    t.s.dest
+        .write(DbFile::Workspace, |tx| {
+            let rows = [row];
+            TimelineCodec.verify(tx, &rows)?;
+            crate::foundation::n2_library::review::close_anchor_relink(tx, t.s.anchor_a, NOW)?;
+            assert_eq!(
+                TimelineCodec.verify(tx, &rows).unwrap_err().code,
+                "io.unreadable"
+            );
+            Ok(())
+        })
+        .unwrap();
 }

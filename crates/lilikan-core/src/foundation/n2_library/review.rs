@@ -316,9 +316,29 @@ pub(crate) fn close_anchor_relink(
     now: UtcMs,
 ) -> Result<(), AppError> {
     tx.execute(
-        "UPDATE review_queue SET state='done',resolved_utc_ms=?2 WHERE source_part='m04_tl'
+        "UPDATE review_queue SET state='done',resolved_utc_ms=?2,payload=NULL WHERE source_part='m04_tl'
          AND item_kind='anchor_relink' AND dedupe_key=?1 AND state='open'",
         params![format!("anchor:{anchor}"), now],
+    )?;
+    Ok(())
+}
+
+/// Giữ một việc mở cho neo, chỉ đổi đích và căn cứ sau khi M4 hòa giải
+/// toàn bộ Phần. Trả lỗi ghi để giao dịch nhập quay lui.
+pub(crate) fn retain_anchor_relink(
+    tx: &Transaction<'_>,
+    anchor: Uuid,
+    scene: Uuid,
+    parts: &serde_json::Value,
+) -> Result<(), AppError> {
+    tx.execute(
+        "UPDATE review_queue SET target_id=?2,payload=?3
+         WHERE source_part='m04_tl' AND item_kind='anchor_relink' AND dedupe_key=?1 AND state='open'",
+        params![
+            format!("anchor:{anchor}"),
+            scene.as_bytes(),
+            parts.to_string()
+        ],
     )?;
     Ok(())
 }

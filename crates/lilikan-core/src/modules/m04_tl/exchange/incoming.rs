@@ -200,35 +200,137 @@ fn reset_groups(
     Ok(())
 }
 
-pub(super) fn clear_scene(
-    tx: &Transaction,
-    c: Uuid,
-    s: Uuid,
-    old: &mut BTreeSet<Uuid>,
-) -> Result<()> {
-    let mut q = tx.prepare_cached(
-        "SELECT dedupe_key FROM review_queue WHERE source_part='m04_tl' AND
-         item_kind='anchor_relink' AND state='open' AND target_id=?1 AND context_id=?2",
-    )?;
-    for k in q.query_map(params![s.as_bytes(), c.as_bytes()], |r| {
-        r.get::<_, String>(0)
-    })? {
-        if let Some(a) = k?
-            .strip_prefix("anchor:")
-            .and_then(|x| Uuid::parse_str(x).ok())
-        {
-            old.insert(a);
+// Khi N1 giữ Doc và không còn lần gắn sống, cả hai cột của Phần đều
+// NULL. Giữ căn cứ từng vai trong payload của chính việc chung qua các lô.
+#[derive(serde::Serialize, serde::Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+struct Need {
+    context_id: Uuid,
+    scene_id: Uuid,
+    scene_part_id: Uuid,
+    anchor_role: String,
+}
+
+#[derive(Default)]
+pub(super) struct Relinks {
+    replaced: BTreeSet<Key>,
+    incoming: BTreeMap<Uuid, BTreeSet<Need>>,
+}
+
+impl Relinks {
+    pub(super) fn record(
+        &mut self,
+        anchor: Uuid,
+        context_id: Uuid,
+        scene_id: Uuid,
+        scene_part_id: Uuid,
+        role: &str,
+    ) {
+        self.incoming.entry(anchor).or_default().insert(Need {
+            context_id,
+            scene_id,
+            scene_part_id,
+            anchor_role: role.to_owned(),
+        });
+    }
+    pub(super) fn clear_scene(&mut self, tx: &Transaction, c: Uuid, s: Uuid) -> Result<()> {
+        self.replaced.insert((c, s));
+        for sql in [
+            "DELETE FROM tl_anchor_issues WHERE context_id=?1 AND scene_part_id IN (SELECT scene_part_id FROM tl_scene_parts WHERE context_id=?1 AND scene_id=?2)",
+            "DELETE FROM tl_mentions WHERE context_id=?1 AND scene_id=?2",
+            "DELETE FROM tl_scene_parts WHERE context_id=?1 AND scene_id=?2",
+        ] {
+            tx.prepare_cached(sql)?
+                .execute(params![c.as_bytes(), s.as_bytes()])?;
         }
+        Ok(())
     }
-    for sql in [
-        "DELETE FROM tl_anchor_issues WHERE context_id=?1 AND scene_part_id IN (SELECT scene_part_id FROM tl_scene_parts WHERE context_id=?1 AND scene_id=?2)",
-        "DELETE FROM tl_mentions WHERE context_id=?1 AND scene_id=?2",
-        "DELETE FROM tl_scene_parts WHERE context_id=?1 AND scene_id=?2",
-    ] {
-        tx.prepare_cached(sql)?
-            .execute(params![c.as_bytes(), s.as_bytes()])?;
+
+    // Chỉ xét sau khi thay xong toàn lô. Cảnh giữ nguyên có thể không xuất
+    // hiện trong gói và cũng không phải đích hiển thị của việc chung.
+    pub(super) fn finish(mut self, tx: &Transaction) -> Result<()> {
+        use crate::common::clock::{Clock, SystemClock};
+        use crate::foundation::n2_library::review;
+        if self.replaced.is_empty() && self.incoming.is_empty() {
+            return Ok(());
+        }
+        let mut q = tx.prepare_cached(
+            "SELECT dedupe_key,context_id,target_id,payload FROM review_queue
+             WHERE source_part='m04_tl' AND item_kind='anchor_relink' AND state='open'",
+        )?;
+        let tasks = q
+            .query_map([], |r| {
+                Ok((
+                    r.get::<_, String>(0)?,
+                    Uuid::from_bytes(r.get(1)?),
+                    Uuid::from_bytes(r.get(2)?),
+                    r.get::<_, Option<String>>(3)?,
+                ))
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        let mut surviving = tx.prepare_cached(
+            "SELECT EXISTS(SELECT 1 FROM tl_scene_parts
+             WHERE context_id=?1 AND scene_id=?2 AND scene_part_id=?3
+             AND CASE ?4 WHEN 'prose' THEN prose_anchor_id IS NULL
+                         WHEN 'outline' THEN outline_anchor_id IS NULL END)",
+        )?;
+        let mut issues = tx.prepare_cached(
+            "SELECT DISTINCT p.scene_id FROM tl_anchor_issues i JOIN tl_scene_parts p
+             USING(context_id,scene_part_id) WHERE i.context_id=?1 AND i.original_anchor_id=?2
+             AND i.resolved_utc_ms IS NULL",
+        )?;
+        for (key, context, target, payload) in tasks {
+            let Some(anchor) = key
+                .strip_prefix("anchor:")
+                .and_then(|x| Uuid::parse_str(x).ok())
+            else {
+                continue;
+            };
+            let prior: BTreeSet<Need> = serde_json::from_str(payload.as_deref().unwrap_or("[]"))
+                .map_err(|_| AppError::new("db.integrity"))?;
+            if !self.incoming.contains_key(&anchor)
+                && !self.replaced.contains(&(context, target))
+                && !prior
+                    .iter()
+                    .any(|p| self.replaced.contains(&(p.context_id, p.scene_id)))
+            {
+                continue;
+            }
+            let mut needs = self.incoming.remove(&anchor).unwrap_or_default();
+            for p in prior {
+                if !self.replaced.contains(&(p.context_id, p.scene_id))
+                    && surviving.query_row(
+                        params![
+                            p.context_id.as_bytes(),
+                            p.scene_id.as_bytes(),
+                            p.scene_part_id.as_bytes(),
+                            p.anchor_role
+                        ],
+                        |r| r.get::<_, bool>(0),
+                    )?
+                {
+                    needs.insert(p);
+                }
+            }
+            // Một lần gắn lành không phải việc. Chỉ cộng các báo mất chưa xử lý.
+            let mut scenes = issues
+                .query_map(params![context.as_bytes(), anchor.as_bytes()], |r| {
+                    r.get(0).map(Uuid::from_bytes)
+                })?
+                .collect::<rusqlite::Result<BTreeSet<_>>>()?;
+            scenes.extend(needs.iter().map(|p| p.scene_id));
+            if let Some(first) = scenes.first() {
+                let next = if scenes.contains(&target) {
+                    target
+                } else {
+                    *first
+                };
+                review::retain_anchor_relink(tx, anchor, next, &json!(needs))?;
+            } else {
+                review::close_anchor_relink(tx, anchor, SystemClock::default().utc_now_ms()?)?;
+            }
+        }
+        Ok(())
     }
-    Ok(())
 }
 
 pub(super) fn purged_member(db: &Connection, v: &Value) -> Result<bool> {
