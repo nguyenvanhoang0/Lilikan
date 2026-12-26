@@ -209,6 +209,6 @@
     now={Date.now}
     onaction={write}
     onretry={() => void load()}
-    onback={() => (window.location.hash = "#/story/" + story)}
+    onback={() => (globalThis.location.hash = "#/story/" + story)}
   />
 {:else}<LoadingState />{/if}

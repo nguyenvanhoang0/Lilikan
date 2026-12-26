@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện, màn Hành trình viết; phiếu nối Mục tiêu viết, Sản lượng (dự kiến).
 - **Bản sửa của** Không có. Phiếu nối của [P-B72](P-B72-hanh-trinh-viet.md). Mười bốn lệnh `jour_*` đã có từ [P-B44](P-B44-lenh-tauri-hanh-trinh-viet.md), chưa màn nào gọi; chủ dự án đồng ý 25/12 15:37. Sửa 25/12 (TL) theo mô phỏng #886, chủ dự án đồng ý 21:22: bấm hàng phiên, cách tìm Doc của Truyện khác, giờ kết thúc, nhiều ghi chú, chỗ để chữ.
 
-- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #886 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #886 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** — ([P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) #911, [P-B72](P-B72-hanh-trinh-viet.md) #831, [P-B44](P-B44-lenh-tauri-hanh-trinh-viet.md), [P-B97](P-B97-xuat-markdown-that.md) #833 đã gộp); **Mở khóa** phiếu nối Mục tiêu viết (dự kiến)
 
 ## Mục lục đọc
@@ -66,7 +66,7 @@ Trong app thật, ở trang «Mùa gió chướng», tác giả bấm «Hành tr
 - [x] Ca đỏ theo Nghiệm thu trên cầu mẫu
 - [x] Phiên: đọc, lọc, tên tài liệu
 - [x] Cột mốc: đọc, ghi, ghim
-- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+- [x] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
@@ -85,3 +85,11 @@ Trong app thật, ở trang «Mùa gió chướng», tác giả bấm «Hành tr
 Mục tiêu viết ([P-M75](P-M75-luu-tru-va-ghim-muc-tieu.md), tên lệnh đã có, phiếu nối sau); Sản lượng, Tiến độ; ghi chú phiên từ màn này; tùy chọn nhật ký.
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 17/17 mục phiếu**, ma-ts 1/1. Đọc thêm phần liên quan trong setup_env.sh, quick_check.py và kiem.yml để xác định lệnh kiểm, Mục tiêu đến Bàn giao để xác định phạm vi và ca, SO_HUU và danh mục để tra quyền sửa, lệnh, mã, A26 và README thiết kế để đối chiếu khung, mẫu PR và mẫu nợ hình. Xem thêm router.ts, registry.ts, scope-features.ts, sample-commands.ts, các kiểu sinh và móc sample-ipc.js để chọn tuyến, đọc cờ, giữ kết quả và điều khiển lỗi.
+- **Đã xong** [#939](https://github.com/nguyenvanhoang0/Lilikan/pull/939). Trang Truyện mở Phiên và Cột mốc qua appCommands. Đọc một lần mỗi kỳ, tra Doc khác và ghi chú theo hàng đã nạp. Ngày đổi khi cửa sổ nhận lại focus. Tắt tính năng vẫn xem được. Ghi xong đọc lại ghim, thử lại cùng op_id nếu chưa nhận kết quả.
+- **Chỗ lệch bản sao** A26 `1798123671-83e7`. Giữ đầu trang, bộ lọc, hàng ba cột và form P-B72 (464 thay 460 px theo token). Theo phiếu, chỉ hai mục, về Truyện, tên tài liệu không mở mốc, thêm giờ kết thúc và các dòng ghi chú. Không vẽ khoảng tắt, số tiếng hay Hoàn tác tạo. Có danh sách ẩn. [Ảnh](../../app/tests/fixtures/p-b49/) và [nợ hình](../phat-trien/no-hinh/P-B49.md).
+- **Kiểm** Ca đỏ trên cầu mẫu cũ thiếu tuyến thật và IPC. SQLite, hợp đồng, tools/check_*.py, pnpm check, lint, format:check, 371 ca Node và 35 ca Playwright của hai tệp journey đạt trên Linux.
+- **Còn mở** Máy thiếu sudo và cargo nên chưa chạy fmt, clippy, test Rust. Xem CI trên PR. Chờ người kiểm Windows.
+- **Tiêu hao** Một phiên. Không có số liệu hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Chưa có tham số lô riêng, tiếp tục dùng 24 như P-B72 theo lib.page_size được không?
