@@ -77,10 +77,10 @@ MHT-04, MHT-05; tải runner GitHub Windows ngoài miền sản phẩm nhưng tr
 
 ## Bàn giao
 
-- **Đã đọc 5/5 mục Tiếp tục**, 12/12 mục Bắt đầu, 3/3 mục phiếu và 1/1 mục `ma-rust`. Đọc thêm `kiem.yml` để xử lý xung đột, mục Máy kiểm của `duyet-pr.md` trên `main` để xác định điều kiện CI, và mục Nguyên nhân của P-B89 để phân loại ca còn đỏ.
-- **Đã xong.** Đồng bộ `main` tại `8a582496`, giữ cổng `pham-vi`, nhãn `giữ-ci` và làm ấm Tauri. Bổ sung mốc IPC đầu và ảnh chụp tại hạn cho A ban đầu, rồi đo riêng đường giữ bộ ghi B33/B35/B52. Mốc mở kho B17 vẫn tách riêng. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7982861664)
-- **Kiểm.** Chuỗi 30 gần nhất đạt 21/30, CI thường đạt 5/5. Ca B34 đã cài cửa sổ thay nhưng thiếu mốc tải trang thuộc P-B89. Kết quả đối chiếu từ các lượt chẩn đoán hẹp ghi trên PR #380. [Số đo chuỗi trước](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7977844607)
+- **Đã đọc 5/5 mục Tiếp tục**, 12/12 mục Bắt đầu, 3/3 mục phiếu và 1/1 mục `ma-rust`. Đọc thêm job Tauri trong `kiem.yml` để đặt dấu bật đo sau bước làm ấm.
+- **Đã xong.** Đồng bộ `main` tại `bc2d16af`. Bật các mốc đo bằng dấu tạm ở tiêu đề PR cho một lượt toàn bộ Tauri Windows sau làm ấm. Dùng mốc IPC cho A ban đầu của các ca B34/B37 và giữ vệt mở kho B17 riêng. Giữ cổng `pham-vi` và nhãn `giữ-ci`. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8027607351)
+- **Kiểm.** Chuỗi 30 gần nhất đạt 21/30. Đợt chẩn đoán hẹp đạt 3/3 và CI thường đạt 7/7. Nhật ký toàn bộ Tauri và đối chiếu ca đỏ ghi trên PR #380. [Chẩn đoán hẹp](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8015668744)
 - **Còn mở.** Giữ PR nháp và tạm dừng chuỗi 30. Nghiệm thu cần ít nhất 29/30 và mọi lượt đỏ thuộc P-B89. Với đường giữ bộ ghi, mẫu thiếu bằng chứng vào điểm chờ vẫn chưa phân loại.
-- **Tiêu hao.** 10 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc đỉnh ngữ cảnh.
+- **Tiêu hao.** 11 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc đỉnh ngữ cảnh.
 
-**Câu hỏi cho chủ dự án.** Chốt bước tiếp theo sau khi xem hai kết quả chẩn đoán trên PR #380.
+**Câu hỏi cho chủ dự án.** Xem đối chiếu từ lượt toàn bộ Tauri trên PR #380 trước khi xét chuỗi 30. Cửa sổ thay sau lúc cài thuộc P-B89.

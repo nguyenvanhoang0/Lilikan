@@ -138,9 +138,8 @@ fn b17_desktop_child() {
             let flags = directory.clone();
             let a = role == "a";
             let mode_for_page = serde_json::to_string(&mode).unwrap();
-            let measure_initial_ipc = a
-                && measure_startup()
-                && matches!(mode.as_str(), "replacement-presenter" | "replacement-reordered");
+            let replacement = replacement_fixture::is_case(&mode);
+            let measure_initial_ipc = a && replacement && measure_startup();
             let webview_data = flags.join(format!("{role}-webview"));
             let webview_requested = flags.join(format!("{role}-webview-requested"));
             let webview_built = flags.join(format!("{role}-webview-built"));
@@ -174,7 +173,6 @@ fn b17_desktop_child() {
                 }
             }
             let startup = mode.starts_with("startup-");
-            let replacement = replacement_fixture::is_case(&mode);
             let window_delay = match mode.as_str() {
                 "startup-window-in-time" => Some(2_000),
                 "startup-window-after-deadline" => Some(3_100),

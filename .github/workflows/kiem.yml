@@ -174,7 +174,19 @@ jobs:
       - name: Làm ấm Tauri trên Windows
         shell: pwsh
         run: ./src-tauri/src/tests/warmup.ps1
-      - run: cargo test --no-fail-fast -p lilikan
+      - name: Bộ thử Tauri Windows
+        env:
+          B52_FULL_DIAGNOSTIC: >-
+            ${{ github.event_name == 'pull_request' && github.event.pull_request.draft &&
+            startsWith(github.head_ref, 'lam/P-B52-') &&
+            contains(github.event.pull_request.title, '[đo bộ Tauri Windows]') }}
+        run: |
+          if ($env:B52_FULL_DIAGNOSTIC -eq 'true') {
+            $env:LILIKAN_MEASURE_TAURI = '1'
+            $env:LILIKAN_B52_WRITER_TRACE = '1'
+            Write-Host "B52_FULL commit=$env:GITHUB_SHA image=$env:ImageOS/$env:ImageVersion"
+          }
+          cargo test --no-fail-fast -p lilikan
       - name: Kiểu TypeScript sinh ra đã được commit
         if: ${{ !cancelled() }}
         shell: bash
