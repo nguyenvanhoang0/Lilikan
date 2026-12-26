@@ -32,6 +32,7 @@ const record = (extra) => ({
   language_tag: "vi",
   record_kind: "publish",
   replaces_publication_id: null,
+  local_day: 10,
   published_utc_ms: 10,
   published_link: null,
   revision_id: "r1",
@@ -83,13 +84,18 @@ test("the latest event at each target decides Published", () => {
   const removed = record({
     publication_id: "p2",
     record_kind: "unpublish",
+    local_day: 20,
     published_utc_ms: 20,
   });
   assert.equal(stage(data()), "edited");
   assert.equal(stage(data({ records: [record()] })), "published");
   // Lần gỡ mới hơn thắng dù được ghi trước.
   assert.equal(stage(data({ records: [removed, record()] })), "edited");
-  const again = record({ publication_id: "p3", published_utc_ms: 20 });
+  const again = record({
+    publication_id: "p3",
+    local_day: 20,
+    published_utc_ms: 20,
+  });
   // Cùng thời điểm thì lần ghi sau thắng.
   assert.equal(
     stage(data({ records: [record(), removed, again] })),
@@ -103,6 +109,7 @@ test("targets are judged apart and other languages do not count", () => {
   const gone = record({
     publication_id: "p3",
     record_kind: "unpublish",
+    local_day: 20,
     published_utc_ms: 20,
   });
   const both = data({ records: [record(), mail, gone] });
@@ -214,6 +221,7 @@ test("publishing after a removal is a republish linked to it", () => {
   const gone = record({
     publication_id: "p2",
     record_kind: "unpublish",
+    local_day: 20,
     published_utc_ms: 20,
     replaces_publication_id: "p1",
     revision_id: null,
@@ -264,4 +272,12 @@ test("dates are day first, real and never in the future", () => {
   assert.equal(parseDay("29/02/2028", now).kind, "future");
   for (const text of ["", "31/02/2026", "2026-12-21", "21/13/2026", "21/12/26"])
     assert.equal(parseDay(text, now).kind, "invalid", text);
+});
+
+// Nghiệm thu P-E09: lần ghi sau cùng ngày nhưng giờ đăng sớm hơn.
+test("same local day follows insertion order", async () => {
+  const { newestFirst } = await import("./progress.ts");
+  const late = { local_day: 1, published_utc_ms: 18 };
+  const early = { local_day: 1, published_utc_ms: 9 };
+  assert.deepEqual(newestFirst([late, early]), [early, late]);
 });
