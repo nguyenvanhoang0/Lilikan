@@ -24,7 +24,7 @@ use crate::{
             object_registry::create_object,
             storage::{DbFile, Vault},
         },
-        n6_framework::configuration::receive_story_defaults,
+        n6_framework::configuration::{receive_story_defaults, refresh_story_defaults},
     },
 };
 
@@ -122,6 +122,7 @@ pub fn lib_story_create(
             });
         }
         if let Some(story_id) = empty_story(tx)? {
+            refresh_story_defaults(tx, story_id, now)?;
             return Ok(LibStoryCreateRes {
                 story_id,
                 reused: true,

@@ -74,12 +74,12 @@ Tác giả bấm Tạo Truyện, chưa viết gì, rồi vào «Mặc định ch
 
 - [x] Kế hoạch: bất biến → ca đỏ, danh sách chỗ gọi `has_story_overrides`
 - [x] Ca đỏ theo Bảng ca
-- [ ] Phép kiểm trống, chụp lại, 17 §6.10
+- [x] Phép kiểm trống, chụp lại, 17 §6.10
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười ca của Bảng ca đạt; ca 1, 2, 3, 10 đỏ trước khi sửa.
+- [x] Mười ca của Bảng ca đạt; ca 1, 2, 3, 10 đỏ trước khi sửa.
 - [ ] Bộ thử của P-A29, P-C24 đạt; ca nào phải đổi kỳ vọng thì liệt kê ở PR kèm lý do.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

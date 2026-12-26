@@ -277,13 +277,18 @@ pub(in crate::foundation) fn read_scope_setting(
     })
 }
 
-/// Kiểm thiết lập riêng lưu ở Truyện, không tính bản chụp mặc định lúc tạo.
+/// Thêm và sao lưu tự động dùng chung điều kiện trống (17 §6.10).
+/// Lịch sử áp bộ vẫn tính sau hoàn tác, còn bản chụp mặc định không phải chỉnh riêng.
 pub(in crate::foundation) fn has_story_overrides(
     conn: &Connection,
     story_id: StoryId,
 ) -> Result<bool, AppError> {
     Ok(conn.query_row(
-        "SELECT EXISTS (SELECT 1 FROM scope_settings WHERE target_kind = 'story' AND target_id = ?1)",
+        "SELECT EXISTS (SELECT 1 FROM scope_settings WHERE target_kind = 'story' AND target_id = ?1)
+         OR EXISTS (SELECT 1 FROM module_preferences WHERE target_kind = 'story' AND target_id = ?1)
+         OR EXISTS (SELECT 1 FROM feature_overrides WHERE target_kind = 'story' AND target_id = ?1)
+         OR EXISTS (SELECT 1 FROM policy_rules WHERE target_kind = 'story' AND target_id = ?1)
+         OR EXISTS (SELECT 1 FROM kit_applies WHERE target_kind = 'story' AND target_id = ?1)",
         [story_id.to_bytes()],
         |row| row.get(0),
     )?)

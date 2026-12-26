@@ -16,14 +16,32 @@ fn edit(t: &NewVault, sql: &str) {
 }
 
 fn rows(t: &NewVault, id: StoryId) -> Vec<(String, String, i64, i64)> {
-    t.vault().read(DbFile::Workspace,|db|{
-        let mut q=db.prepare("SELECT setting_key,value,defaults_version,received_utc_ms FROM story_received_defaults WHERE story_id=?1 ORDER BY setting_key")?;
-        Ok(q.query_map([id.to_bytes()],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?)))?.collect::<Result<_,_>>()?)
-    }).unwrap()
+    t.vault()
+        .read(DbFile::Workspace, |db| {
+            let mut q = db.prepare(
+                "SELECT setting_key, value, defaults_version, received_utc_ms
+             FROM story_received_defaults WHERE story_id = ?1 ORDER BY setting_key",
+            )?;
+            Ok(q.query_map([id.to_bytes()], |r| {
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))
+            })?
+            .collect::<Result<_, _>>()?)
+        })
+        .unwrap()
 }
 
 fn metadata(t: &NewVault) -> (i64, i64) {
-    t.vault().read(DbFile::Workspace,|db|Ok(db.query_row("SELECT updated_utc_ms,(SELECT count(*) FROM core_events WHERE event_kind='structure.created') FROM stories",[],|r|Ok((r.get(0)?,r.get(1)?)))?)).unwrap()
+    t.vault()
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT updated_utc_ms,
+                    (SELECT count(*) FROM core_events WHERE event_kind = 'structure.created')
+             FROM stories",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )?)
+        })
+        .unwrap()
 }
 
 // Ca 1 và 6b. Kho đối chứng tạo mới cùng ID để so cả nguồn từng khóa.
