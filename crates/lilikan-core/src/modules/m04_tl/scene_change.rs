@@ -1,5 +1,5 @@
 //! M4 · báo điểm nối khi thao tác trên cảnh làm mạch kể khác đi.
-use super::{AppError, ContextId, parts::atomic, reader::narrative};
+use super::{AppError, ContextId, parts::atomic, reader::narrative_rows};
 use crate::{
     common::{UtcMs, id::ChapterId},
     contracts::{
@@ -30,7 +30,7 @@ pub fn with_scene_hooks<T>(
     }
     // Đọc thẳng mạch kể, không qua phép kiểm `tl.lin`: bên nhận tự xét công tắc.
     let read = || {
-        narrative(
+        narrative_rows(
             tx,
             NarrativeUnitsRequest {
                 context_id,
@@ -40,13 +40,32 @@ pub fn with_scene_hooks<T>(
         )
     };
     atomic(tx, || {
-        let before = read()?;
+        let old = read()?;
         let value = body(tx)?;
-        let after = read()?;
+        let new = read()?;
+        let mut groups = old.changed(&new);
+        if groups.is_empty() {
+            return Ok(value);
+        }
+        // Thân không sửa bản văn nên cả hai ảnh và phần bổ sung dùng chung thứ tự đoạn.
+        let mut orders = Default::default();
+        let mut project = |selected: &_| {
+            Ok::<_, AppError>((
+                old.units(tx, context_id, Some(selected), &mut orders)?,
+                new.units(tx, context_id, Some(selected), &mut orders)?,
+            ))
+        };
+        let (mut before, mut after) = project(&groups)?;
         if places(&before).eq(places(&after)) {
             return Ok(value);
         }
         let scenes = scenes(tx, &value)?;
+        let count = groups.len();
+        old.include_scenes(&scenes, &mut groups);
+        new.include_scenes(&scenes, &mut groups);
+        if groups.len() != count {
+            (before, after) = project(&groups)?;
+        }
         let change = SceneChange {
             context_id,
             scenes: &scenes,
