@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** thời gian job Lõi Rust ở mọi PR có mã Rust; [P-C22](P-C22-tach-job-tauri-windows-va-dem-goi-linux.md) (tách phần `src-tauri`, phiếu này lo phần `lilikan-core`).
 - **Bản sửa của** Không có. Chủ dự án đồng ý 23/12 11:04, sau khi hàng chờ CI lên hơn 100 job. Sửa 23/12 (TL) theo mô phỏng #655, chủ dự án đồng ý 14:01: ba tệp thay vì bốn, chỗ móc khuôn, cách đo trên Windows, dòng Ngoài miền.
 
-- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #655 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #655 đã duyệt 23/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -107,17 +107,19 @@ Bộ thử `src-tauri` (P-C22, P-B52); đổi công cụ chạy thử; chia job;
 
 Điều kiện 2–3 dùng OnceLock giữ byte ba tệp sau đóng, kiểm khóa SQL, so dữ liệu, lược đồ, sổ, PRAGMA, ID và 16 luồng. Cờ REAL theo luồng do TempDir bật, N1 và giới hạn migration đi đường thật.
 
-**Kiểm** 5 ca đỏ, ô 5 hồi quy xanh, sau sửa 6/6 đạt. Cùng commit [a3cd0041](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51572183105) khớp tên và kết quả. Đã gỡ công tắc đối chứng. [Ba lượt có đệm 44742f18](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51577983374) chỉ tính lõi.
+**Kiểm** 5 ca đỏ, ô 5 hồi quy xanh, sau sửa 6/6 đạt. Trước cập nhật main, [a3cd0041](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51572183105) khớp tên và kết quả. Đã gỡ công tắc đối chứng. [Ba lượt có đệm 44742f18](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51577983374) chỉ tính lõi.
 
 | Hệ | Đạt/bỏ qua tắt → bật | Giây tắt → bật | Ba lượt (s) | Trung vị |
 |---|---|---|---|---|
 | Windows | 1952/2 → 1952/2 | 899,76 → 513,61 | 669,93 / 861,10 / 540,83 | 669,93 |
 | Linux | 1986/2 → 1986/2 | 637,92 → 308,42 | 349,85 / 344,08 / 357,04 | 349,85 |
 
-11 lệnh kiểm đạt, CI lượt cuối xanh. Đồ thị cargo build --release --unit-graph trùng 6931a7ae sau chuẩn hóa đường dẫn.
+Đồ thị cargo build --release --unit-graph trùng 6931a7ae sau chuẩn hóa đường dẫn.
 
-**Còn mở** Windows vượt 249,93 s. Dừng theo Hợp đồng, giữ nháp. CI luôn khôi phục đệm nên chỉ đo được lần dựng đầu sau đổi profile.
+Sau khi nhập main 9368ef81, [đối chứng 0e87e6f7](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51964309265) khớp từng tên và kết quả bật/tắt khuôn. Windows 2.534 đạt, Linux 2.568 đạt, mỗi hệ bỏ qua 5. Đã gỡ điều kiện tạm và chạy đủ 11 lệnh kiểm cục bộ, đều đạt.
 
-**Tiêu hao** 2 phiên. Không có số liệu hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+**Còn mở** TL chấp nhận trung vị cũ ngày 25/12, Windows ≤ 670 s và Linux ≤ 420 s. Ba lượt Windows dao động từ 540,83 đến 861,10 s nên một lượt trên 670 s chưa đủ kết luận chậm lại. TL theo dõi CI sau gộp rồi quyết định có mở phiếu riêng.
 
-**Câu hỏi cho chủ dự án** Có mở phiếu riêng đo chi phí còn lại trên Windows trước khi chọn bước tiếp theo không?
+**Tiêu hao** 3 phiên. Không có số liệu hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án** Không còn.
