@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `prop_turns`, `prop_propositions`; việc Cần xử lý `turn_orphaned`; [P-M64](P-M64-loc-menh-de-theo-chuong-dang-chua-canh.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md); màn Mệnh đề (8C-8).
 - **Bản sửa của** Không có. Hàng 8C-4 (MD-04) của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Sửa 25/12 (TL) theo mô phỏng #806, chủ dự án đồng ý 08:26: cảnh chưa có vị trí không bị coi là đứng trước, hàm tính lại cả mệnh đề, cổng Timeline và giờ trong Hợp đồng, đọc thiết lập ở N6. Sửa 25/12 (TL) theo mô phỏng #869, chủ dự án đồng ý 21:22: thêm hợp đồng báo cảnh vào Mục lục, nghĩa của «qua `none`», Timeline tắt, điểm bắt đầu theo Chương.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Schema, Cơ chế (N8, N10) · **Mô phỏng** #869 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Schema, Cơ chế (N8, N10) · **Mô phỏng** #869 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** linhLan22
 - **Cần có trước** [P-M66](P-M66-timeline-bao-canh-doi-cho.md) (điểm báo của cảnh) đã gộp #836; danh mục `[m06.prop] orphan_code` đã có (24/12); [P-M41](P-M41-menh-de-luot.md) đã gộp #605, [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp #684; **Mở khóa** 8C-6 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
