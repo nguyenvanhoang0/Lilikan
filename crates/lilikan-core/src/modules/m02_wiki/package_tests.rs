@@ -1629,3 +1629,55 @@ fn empty_merge_parts_survive_restore() {
         H
     );
 }
+
+// Nghiệm thu P-M83: 8. Thứ tự nguồn trong gói ngược với thứ tự gộp.
+#[test]
+fn merge_order_survives_restore_and_import() {
+    use super::lifecycle::{merge_profiles, resolve_profile, undo_merge};
+    let (source, story, _) = source_with_ref(false, false, false);
+    let other = Uuid::from_u128(23);
+    source.write(|tx| profile(tx, story, other, "Bà Ba"));
+    let enable = |f: &Fixture| {
+        for scope in [
+            ScopeTarget::Library(LibraryId(f.library())),
+            ScopeTarget::Story(StoryId(story)),
+        ] {
+            super::tests::set_wiki_level(&f.vault, scope, ModuleLevel::Basic);
+        }
+    };
+    enable(&source);
+    let first = merge_profiles(&source.vault, OpId(Uuid::from_u128(52)), other, H, 11).unwrap();
+    let middle = Fixture::restore(&source.capture(story, &WikiCodec), &WikiCodec).unwrap();
+    enable(&middle);
+    let last = merge_profiles(&middle.vault, OpId(Uuid::from_u128(51)), Y, H, 10).unwrap();
+    let path = middle.capture(story, &WikiCodec);
+    let restored = Fixture::restore(&path, &WikiCodec).unwrap();
+    let imported = Fixture::new();
+    imported.import(&path, None).unwrap();
+    for f in [&imported, &restored] {
+        enable(f);
+        let error = undo_merge(&f.vault, first, 12).unwrap_err();
+        assert_eq!(error.code, "conflict.state");
+        assert_eq!(error.detail, Some(last.to_string()));
+        assert_eq!(
+            f.count("SELECT count(*) FROM wiki_merges WHERE undone_utc_ms IS NULL"),
+            2
+        );
+        for id in [other, Y] {
+            assert_eq!(resolve_profile(&f.vault, id).unwrap(), H);
+        }
+        undo_merge(&f.vault, last, 13).unwrap();
+        undo_merge(&f.vault, first, 14).unwrap();
+        for id in [other, Y] {
+            assert_eq!(resolve_profile(&f.vault, id).unwrap(), id);
+        }
+        let target = f.read(|db| {
+            db.query_row(
+                "SELECT target_id FROM wiki_attribute_refs WHERE attribute_id=?1",
+                [FIELD.as_bytes()],
+                |row| row.get::<_, [u8; 16]>(0).map(Uuid::from_bytes),
+            )
+        });
+        assert_eq!(target, Y);
+    }
+}

@@ -962,3 +962,18 @@ fn restores_while_the_boundary_chapter_is_archived() {
     f.row(a, 0, None);
     assert_eq!(f.at(0, 8), Status::Undetermined("boundary_missing"));
 }
+
+// Nghiệm thu P-M83: 2. Hồi quy, xanh trên mã cũ.
+#[test]
+fn independent_merge_destinations_allow_either_order() {
+    for reverse in [false, true] {
+        let f = Case::new();
+        let mut ids = [f.go(), f.merge(2, 3, OpId::new())];
+        if reverse {
+            ids.reverse();
+        }
+        for id in ids {
+            f.undo(id).unwrap();
+        }
+    }
+}

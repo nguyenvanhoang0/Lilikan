@@ -61,7 +61,7 @@ Hiện nay hoàn tác lượt đầu trước vẫn chạy: Hạnh mất vai «b
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca
 - [ ] Phép kiểm thứ tự
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
