@@ -1,0 +1,378 @@
+<!--
+  Thanh trạng thái (phiếu P-B76; A0 `.sb`, L3 §2, §3). Trạng thái lưu và lỗi sao lưu luôn hiện: không tắt được,
+  không vào ⋯, và làm thanh đang ẩn hiện lại. Mọi giá trị và việc khi bấm nhận qua props.
+-->
+<script lang="ts">
+  import { tick, untrack } from "svelte";
+  import { t } from "../../i18n/translate";
+  import MenuButton from "../../ui/overlay/MenuButton.svelte";
+  import {
+    fitCount,
+    itemText,
+    STATUS_ITEMS,
+    visibleItems,
+    type SaveState,
+    type StatusItemId,
+    type StatusSize,
+    type StatusValues,
+  } from "./status";
+  import StatusItem from "./StatusItem.svelte";
+
+  interface Props {
+    save: SaveState;
+    // Giờ của lần lưu gần nhất, đã định dạng.
+    savedAt?: string;
+    values: StatusValues;
+    enabled: ReadonlySet<StatusItemId>;
+    size?: StatusSize;
+    hidden?: boolean;
+    backupError?: boolean;
+    // Kho chỉ đọc thì không thử lưu lại được.
+    readOnly?: boolean;
+    ontoggle: (id: StatusItemId) => void;
+    onitem: (id: StatusItemId | "save") => void;
+    onretry: () => void;
+    // Mở Cài đặt › Dữ liệu.
+    onbackup: () => void;
+    // Thanh vừa biến mất khi đang giữ focus: nơi dùng đưa focus về vùng viết.
+    onleave: () => void;
+  }
+
+  let {
+    save,
+    savedAt,
+    values,
+    enabled,
+    size = "medium",
+    hidden = false,
+    backupError = false,
+    readOnly = false,
+    ontoggle,
+    onitem,
+    onretry,
+    onbackup,
+    onleave,
+  }: Props = $props();
+
+  let bar = $state<HTMLElement>();
+  let saveBlock = $state<HTMLElement>();
+  let message = $state<HTMLElement>();
+  let more = $state<HTMLElement>();
+  let fixed = $state<HTMLElement>();
+  let shown = $state<number>(STATUS_ITEMS.length);
+
+  const visible = $derived(!hidden || save === "error" || backupError);
+  const items = $derived(visibleItems(enabled, values, backupError));
+  const overflow = $derived(items.slice(shown));
+  const saveText = $derived(
+    save === "saved" && values.writing && savedAt !== undefined
+      ? t("resume.status.save.saved_at", { time: savedAt })
+      : t(`resume.status.save.${save}`),
+  );
+
+  const text = (id: StatusItemId): string => {
+    const { key, params } = itemText(id, values);
+    return t(key, params);
+  };
+
+  // Mục đã vào ⋯ vẫn nằm trong thanh (ẩn, không chiếm chỗ) nên đo được bề rộng thật của nó: nới chỗ chứa thì
+  // mục trở lại đúng ngưỡng, không nhảy qua lại.
+  function measure(): void {
+    const view = bar?.ownerDocument.defaultView;
+    if (!bar || !saveBlock || !more || !fixed || !view) return;
+    const style = view.getComputedStyle(bar);
+    const gap = Number.parseFloat(style.columnGap) || 0;
+    const width = (node: Element) => node.getBoundingClientRect().width;
+    // Câu lỗi lưu co được bằng dấu ba chấm; tính theo bề rộng đủ chữ để các mục khác nhường chỗ trước.
+    const clipped = message ? message.scrollWidth - message.clientWidth : 0;
+    const available =
+      bar.clientWidth -
+      Number.parseFloat(style.paddingInlineStart) -
+      Number.parseFloat(style.paddingInlineEnd) -
+      width(saveBlock) -
+      clipped -
+      width(fixed) -
+      gap;
+    const next = fitCount(
+      Array.from(bar.querySelectorAll("[data-status-item]"), width),
+      gap,
+      available,
+      width(more),
+    );
+    const fits = next >= items.length;
+    // Đang mở ⋯ thì giữ nút tới khi menu đóng; `onfocusout` gọi lại hàm này lúc đó.
+    if (fits && more.querySelector('[aria-expanded="true"]')) return;
+    const first = shown;
+    const focused = more.contains(more.ownerDocument.activeElement);
+    shown = next;
+    // Nút ⋯ đang giữ focus mà không cần nữa: chuyển sang mục đầu tiên vừa trở lại.
+    if (fits && focused)
+      void tick().then(() => {
+        const buttons = bar?.querySelectorAll<HTMLElement>(
+          "[data-status-item] button",
+        );
+        buttons?.[Math.min(first, next - 1)]?.focus();
+      });
+  }
+
+  $effect(() => {
+    // Danh sách mục đổi thì theo dõi lại; đổi chữ hay cỡ thì bề rộng từng phần đổi và bộ theo dõi tự báo.
+    void items.length;
+    const view = bar?.ownerDocument.defaultView;
+    if (!bar || !view) return;
+    const observer = new view.ResizeObserver(measure);
+    observer.observe(bar);
+    for (const child of bar.children) observer.observe(child);
+    if (message) observer.observe(message);
+    return () => observer.disconnect();
+  });
+
+  // Lưu được thì «Thử lại», hoặc cả thanh đang ẩn, biến mất cùng focus. Chạy trước khi DOM đổi để biết thanh có
+  // đang giữ focus không, kể cả khi lần lưu lại xong trễ.
+  $effect.pre(() => {
+    void save;
+    void visible;
+    const doc = untrack(() => bar)?.ownerDocument;
+    if (!doc || !untrack(() => bar)?.contains(doc.activeElement)) return;
+    void tick().then(() => {
+      if (doc.activeElement !== doc.body) return;
+      if (bar) saveBlock?.querySelector("button")?.focus();
+      else onleave();
+    });
+  });
+</script>
+
+{#if visible}
+  <div
+    class="bar {size}"
+    role="group"
+    aria-label={t("resume.status.label")}
+    bind:this={bar}
+    data-status-bar
+  >
+    <div
+      class="save"
+      class:failed={save === "error"}
+      bind:this={saveBlock}
+      data-status-save
+    >
+      {#if save === "error"}
+        <i aria-hidden="true"></i>
+        <span class="message" role="alert" title={saveText} bind:this={message}>
+          {saveText}
+        </span>
+        <button
+          type="button"
+          class="retry"
+          disabled={readOnly}
+          onclick={onretry}
+        >
+          {t("resume.status.save.retry")}
+        </button>
+      {:else}
+        <StatusItem
+          text={saveText}
+          tip={t("resume.status.tip.save")}
+          tone={save === "saved" ? "ok" : "warn"}
+          dot
+          onclick={() => onitem("save")}
+        />
+      {/if}
+    </div>
+    {#each items as id, index (id)}
+      <div
+        class="item"
+        class:out={index >= shown}
+        class:end={id === "backup"}
+        data-status-item={id}
+      >
+        <StatusItem
+          text={text(id)}
+          tip={t(`resume.status.tip.${id}`)}
+          tone={id === "review" ? "warn" : "plain"}
+          onclick={() => onitem(id)}
+        />
+      </div>
+    {/each}
+    <div
+      class="menu"
+      class:out={overflow.length === 0}
+      bind:this={more}
+      onfocusout={() => void tick().then(measure)}
+      data-status-more
+    >
+      <MenuButton
+        label={t("resume.status.more")}
+        items={overflow.map((id) => ({ id, label: text(id) }))}
+        onselect={(id: string) => onitem(id as StatusItemId)}
+      >
+        <span aria-hidden="true">⋯</span>
+      </MenuButton>
+    </div>
+    <div class="fixed" bind:this={fixed}>
+      {#if backupError}
+        <div data-status-backup-error>
+          <StatusItem
+            text={t("resume.status.backup_error")}
+            tip={t("resume.status.tip.backup")}
+            tone="error"
+            dot
+            onclick={onbackup}
+          />
+        </div>
+      {/if}
+      <div class="menu">
+        <MenuButton
+          label={t("resume.status.choose")}
+          items={STATUS_ITEMS.map((id) => ({
+            id,
+            label: t(`resume.status.name.${id}`),
+            checked: enabled.has(id),
+          }))}
+          onselect={(id: string) => ontoggle(id as StatusItemId)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4" />
+          </svg>
+        </MenuButton>
+      </div>
+    </div>
+  </div>
+{/if}
+
+<style>
+  .bar {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--border-width);
+    min-inline-size: 0;
+    padding: 0 var(--space-2);
+    border-block-start: var(--border-width) solid var(--color-line);
+    background: var(--color-chrome);
+    color: var(--color-text-muted);
+    font-family: var(--font-ui);
+  }
+
+  /* Vừa 34 px và Gọn 26 px, tính cả viền (L3 §2). */
+  .medium {
+    block-size: calc(var(--control-height) + 2 * var(--border-width));
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+  }
+
+  .compact {
+    block-size: calc(var(--space-5) + 2 * var(--border-width));
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
+  }
+
+  .save {
+    display: flex;
+    flex: none;
+    align-items: center;
+    color: var(--color-error);
+  }
+
+  /* Chỉ câu lỗi dài mới được co. */
+  .failed {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+  }
+
+  .save i {
+    flex: none;
+    inline-size: var(--space-2);
+    block-size: var(--space-2);
+    margin-inline: var(--space-1);
+    border-radius: var(--radius-pill);
+    background: currentColor;
+  }
+
+  .message {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .retry {
+    flex: none;
+    block-size: var(--space-5);
+    min-inline-size: var(--space-5);
+    padding: 0 var(--space-2);
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--font-weight-strong);
+    text-decoration: underline;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .retry:hover:enabled {
+    background: var(--color-error-bg);
+  }
+
+  .retry:disabled {
+    color: var(--color-text-muted);
+    text-decoration: none;
+    cursor: default;
+  }
+
+  .retry:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+
+  .item,
+  .menu,
+  .fixed {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+
+  .end,
+  .fixed {
+    margin-inline-start: auto;
+  }
+
+  .end:not(.out) ~ .fixed {
+    margin-inline-start: 0;
+  }
+
+  .out {
+    position: absolute;
+    inset-inline-start: 0;
+    visibility: hidden;
+  }
+
+  /* Nút menu vừa lòng thanh: cao 24 px, không viền. */
+  .menu > :global(button) {
+    block-size: var(--space-5);
+    min-inline-size: var(--space-5);
+    padding: 0 var(--space-1);
+    border: 0;
+    background: transparent;
+    color: inherit;
+  }
+
+  .menu > :global(button:hover) {
+    background: var(--color-selected);
+    color: var(--color-text);
+  }
+
+  svg {
+    inline-size: var(--space-4);
+    block-size: var(--space-4);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+  }
+</style>
