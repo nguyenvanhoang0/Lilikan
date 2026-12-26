@@ -9,19 +9,19 @@
 
 ## Mục lục đọc
 
-**9 mục · khoảng 3.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M67`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M67`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m06_prop/turn_types.rs` | dòng 1–186 | 1–186 | 680 |
-| 2 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 5–62 | 5–62 | 201 |
-| 3 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 197–228 | 197–228 | 142 |
-| 4 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 33–64 | 33–64 | 138 |
+| 1 | `crates/lilikan-core/src/modules/m06_prop/turn_types.rs` | dòng 1–188 | 1–188 | 686 |
+| 2 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 5–62 | 5–62 | 214 |
+| 3 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 207–238 | 207–238 | 124 |
+| 4 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 33–64 | 33–64 | 166 |
 | 5 | `docs/phieu/P-M41-menh-de-luot.md` | dòng 31–48 | 31–48 | 754 |
 | 6 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1673–1696 | 1673–1696 | 576 |
 | 7 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1707–1732 | 1707–1732 | 719 |
-| 8 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 1–64 | 1–64 | 161 |
-| 9 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 63–153 | 63–153 | 268 |
+| 8 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 1–64 | 1–64 | 194 |
+| 9 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 63–163 | 63–163 | 341 |
 
 Hai hàng cuối là bản chạy thử của A8. Chỗ nào phiếu này khác bản chạy thử thì theo phiếu.
 

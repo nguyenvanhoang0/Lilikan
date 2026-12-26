@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `m03_rel`; tab Quan hệ và sơ đồ Phả hệ (8A-8).
 - **Bản sửa của** Không có. Phần còn lại của hàng 8A-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Trường Giới tính đã có ([P-M60](P-M60-gioi-tinh-cua-nhan-vat.md)); schema `wiki.v1` có trường `gender` từ 24/12, phiếu này làm phần bên cung cấp. Sửa 25/12 (TL) theo mô phỏng #805, chủ dự án đồng ý 08:26: nhiều đường quan hệ cho một người, vai khi chưa biết người ở giữa là cha hay mẹ, cờ `half` chỉ khi biết đủ cha mẹ, hôn nhân không có khoảng.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #805 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** linhLan22
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #805 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** — (`gender` đã có trong schema `wiki.v1`, 24/12); [P-M42](P-M42-quan-he-truc-tiep.md) đã gộp #535, [P-M60](P-M60-gioi-tinh-cua-nhan-vat.md) đã gộp #728; **Mở khóa** 8A-7, 8A-8 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -112,7 +112,7 @@ Tác giả chỉ ghi: ông Lạc là cha của Hải và Sơn; Hải là cha c�
 - [x] Mỗi giá trị enum từ có ít nhất một ca ra đúng từ đó một mình.
 - [x] `profile_get` trả đúng `gender` cho bốn hồ sơ: Nữ, đã đổi tên lựa chọn, lựa chọn tự thêm (trống), đã gộp (theo hồ sơ đích); kết quả đạt `wiki.v1.schema.json`.
 - [x] Các ca của P-M42, P-M53 vẫn đạt.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #923, duyệt vòng 2 Đạt, gộp `e636960` 26/12)
 
 ## Không làm
 

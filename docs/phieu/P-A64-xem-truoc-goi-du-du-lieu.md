@@ -9,23 +9,23 @@
 
 ## Mục lục đọc
 
-**14 mục · khoảng 5.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A64`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 5.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A64`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 38–185 | 38–185 | 751 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 30–156 | 30–156 | 360 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 228–294 | 228–294 | 204 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 30–157 | 30–157 | 362 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 229–295 | 229–295 | 204 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 58–82 | 58–82 | 103 |
 | 5 | `src-tauri/src/import_export.rs` | dòng 156–244 | 156–244 | 202 |
 | 6 | `app/src/lib/features/transfer/transfer.ts` | dòng 1–48 | 1–48 | 276 |
 | 7 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 160–202 | 160–202 | 394 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 206–278 | 206–278 | 196 |
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 468–844 | 468–844 | 1.193 |
-| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 783–896 | 783–896 | 313 |
-| 11 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 119–240 | 119–240 | 656 |
+| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 789–902 | 789–902 | 313 |
+| 11 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 119–251 | 119–251 | 712 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 36–104 | 36–104 | 233 |
-| 13 | `crates/lilikan-core/src/modules/m04_tl/exchange/mod.rs` | dòng 89–109 | 89–109 | 78 |
+| 13 | `crates/lilikan-core/src/modules/m04_tl/exchange/mod.rs` | dòng 89–112 | 89–112 | 90 |
 | 14 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/receipts.rs` | dòng 138–175 | 138–175 | 138 |
 
 
