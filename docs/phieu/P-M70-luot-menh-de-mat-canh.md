@@ -121,11 +121,11 @@ Tự chuyển lượt gắn Chương sang cảnh khi Chương được chia cả
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 tiếp tục, 15/15 mục phiếu, 1/1 Rust. Ngoài mục lục đọc điều kiện `read_chapters` ở N2 để khớp vòng đời Quyển, Chương, lời gọi P-M65 để đổi chữ ký, SO_HUU và mẫu PR để kiểm phạm vi và bàn giao.
-- **Đã xong** Migration 0003 giữ thứ tự tạo, người và điểm kết thúc. Hai hook tính từ hiện trạng, đồng bộ Chương lưu của lượt và điểm bắt đầu. N2 giữ một việc mỗi lượt. Khôi phục mệnh đề truyền cổng Timeline vào `set_archived`. N6 chỉ mở quyền đọc thiết lập.
-- **Điều kiện 1 đạt** `direct_transition` giữ cờ tự ẩn khi chuyển thẳng từ `scene_deleted` sang `scene_moved`, không mở việc, xóa cờ khi về `none`. Lượt hiện vẫn hiện và có việc. Cờ tác giả giữ nguyên.
-- **Điều kiện 2 đạt** `reads_once` dùng `archive_chapter` với cổng đếm. Doc hỏng không cản Lưu trữ. Kho lành đọc 0 lần khi không liên quan và đúng 1 lần cho hai lượt cùng thành `chapter_archived`. Ngắt hook thì đối chứng đỏ (0 thay vì 1).
-- **Kiểm** 20 ca bảng đỏ trên mã cũ với hook rỗng, ca 14 xanh hồi quy. 94/94 ca M6 đạt, gồm 23 ca mất cảnh. Rust fmt, Clippy và test toàn workspace đạt (2.742 qua, 7 bỏ qua). SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt. Máy thiếu sudo nên dùng Rust và thư viện Tauri trong thư mục tạm.
-- **Còn mở** Nối khi bật Timeline ở 8C-7, giao diện ở 8C-8. P-M67 chưa gộp trên nhánh nền nên P-M67 phụ trách lọc lượt mất cảnh.
-- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
-- **Câu hỏi cho chủ dự án** Không còn câu hỏi sau xác nhận kế hoạch.
+- **Đã đọc** 6/6 mục bước sửa góp ý + 15/15 mục phiếu. Đã đọc báo cáo mới nhất, quyết định chủ dự án và thông báo TL. Ngoài mục lục xem phần đồng bộ việc N2 để sửa R1, đường ghi lượt M6 để dùng lại mạch kể, bộ thử liên quan để tái hiện.
+- **Đã xong** Migration 0003 giữ thứ tự tạo, người và điểm kết thúc. Hai hook tính lại từ hiện trạng, đồng bộ Chương của lượt và mốc. N2 giữ một việc mỗi lượt. Khi M6 tắt, việc mở theo mã hiện tại, giữ ID và không tạo việc mới. Bỏ qua cùng mã vẫn có hiệu lực. Sửa lượt dùng chung mạch kể với bước kiểm vị trí. Giữ nguyên phần ShiftReview của P-M69.
+- **Điều kiện 1 đạt** `direct_transition` giữ cờ tự ẩn từ `scene_deleted` sang `scene_moved`, không mở việc, xóa cờ ở `none`. Lượt hiện vẫn hiện và có việc. Giữ cờ tác giả.
+- **Điều kiện 2 đạt** `reads_once` kiểm Doc hỏng không cản Lưu trữ. Cùng hook N2 đọc 0 lần khi không liên quan, 1 lần cho hai lượt cùng mất Chương. Ngắt hook thì đối chứng đỏ.
+- **Kiểm** `cargo test -p lilikan-core --lib orphans::review_` trước sửa có 2 đỏ (R1 còn `dismissed` do lý do cũ, sửa lượt đọc 2 lần), 1 xanh hồi quy. Sau sửa 3/3 xanh. Toàn workspace trước khi ghép P-M69 đạt 2.806 ca, 7 bỏ qua. Sau rebase 97/97 ca M6 đạt. Rust fmt, Clippy, SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt.
+- **Còn mở** Nối công tắc ở 8C-7, giao diện ở 8C-8. P-M67 phụ trách lọc lượt mất cảnh.
+- **Tiêu hao** 3 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không còn.
