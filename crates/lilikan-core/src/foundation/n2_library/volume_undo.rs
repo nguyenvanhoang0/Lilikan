@@ -73,12 +73,14 @@ pub fn undo_volume_delete(
             neighbors: None,
         };
         let chapters = restore_chapters(tx, &operation, &placements)?;
+        let docs = restore_docs(tx, &operation, &placements)?;
         let other = move_placements(tx, &operation, hooks)?;
-        if !chapters.is_empty() || !other.is_empty() {
+        if !chapters.is_empty() || !docs.is_empty() || !other.is_empty() {
             publish_move(tx, op_id, snapshot.story_id, None, &volume, now)?;
         }
         let mut changes = vec![volume];
         changes.extend(chapters);
+        changes.extend(docs);
         changes.extend(other);
         record_changes(tx, op_id, context_id, "volume_restore", &changes, now)?;
         tx.execute(
@@ -97,7 +99,7 @@ fn read_deletion(
         .query_row(
             "SELECT op.context_id, item.object_id, item.before
              FROM structure_ops op JOIN structure_op_items item USING (op_id)
-             WHERE op.op_id = ?1 AND op.op_kind = 'group_move'
+             WHERE op.op_id = ?1 AND op.op_kind = 'group_move' AND op.undo_of_op_id IS NULL
                AND item.item_no = 0 AND item.object_kind = 'volume'
                AND json_extract(item.after, '$.lifecycle') = 'purged_stub'",
             [deletion_op_id.to_bytes()],
@@ -233,6 +235,44 @@ fn restore_chapters(
             changes.push(Change {
                 object_id: placement.object_id,
                 kind: "chapter",
+                before: Some(json!({ "context_id": operation.context_id, "volume_id": null, "sort_key": placement.sort_key })),
+                after: Some(json!({ "context_id": operation.context_id, "volume_id": operation.volume_id, "sort_key": placement.sort_key })),
+                neighbors: None,
+            });
+        }
+    }
+    Ok(changes)
+}
+
+fn restore_docs(
+    tx: &Transaction<'_>,
+    operation: &VolumeLifecycleOperation<'_>,
+    placements: &[PreviousVolumePlacement],
+) -> Result<Vec<Change>, AppError> {
+    let mut changes = Vec::new();
+    for placement in placements.iter().filter(|item| item.object_kind == "doc") {
+        let changed = tx.execute(
+            "UPDATE doc_placements SET volume_id = ?3
+             WHERE context_id = ?1 AND doc_id = ?2 AND volume_id IS NULL AND sort_key = ?4
+               AND NOT EXISTS (
+                   SELECT 1 FROM chapter_docs cd
+                   WHERE cd.context_id = ?1 AND cd.doc_id = ?2
+               )
+               AND EXISTS (
+                   SELECT 1 FROM objects o
+                   WHERE o.object_id = ?2 AND o.lifecycle != 'purged_stub'
+               )",
+            params![
+                operation.context_id.to_bytes(),
+                placement.object_id.as_bytes(),
+                operation.volume_id.to_bytes(),
+                placement.sort_key,
+            ],
+        )?;
+        if changed != 0 {
+            changes.push(Change {
+                object_id: placement.object_id,
+                kind: "doc",
                 before: Some(json!({ "context_id": operation.context_id, "volume_id": null, "sort_key": placement.sort_key })),
                 after: Some(json!({ "context_id": operation.context_id, "volume_id": operation.volume_id, "sort_key": placement.sort_key })),
                 neighbors: None,

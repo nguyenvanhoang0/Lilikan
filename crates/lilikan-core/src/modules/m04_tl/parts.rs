@@ -128,7 +128,7 @@ fn binding(
     Ok((id, b))
 }
 
-fn atomic<T>(
+pub(super) fn atomic<T>(
     tx: &Transaction,
     action: impl FnOnce() -> Result<T, AppError>,
 ) -> Result<T, AppError> {

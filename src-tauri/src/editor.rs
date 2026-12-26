@@ -135,6 +135,34 @@ fn acquire(session: &Session, target: DocTarget, pane_id: &str) -> Result<(), Ap
     Ok(())
 }
 
+/// Trả quyền sửa của khung chính nếu nó đang giữ đúng `target`, rồi chạy `change` làm `target` hết hiệu lực. Xong
+/// thì xóa bản giữ quyền, để lần mở Doc kế không trả bằng mã đã hết; lỗi thì nhận lại quyền ở chỗ cũ. Khóa được
+/// giữ suốt lượt nên không lần mở Doc nào chen vào giữa.
+pub(crate) fn with_released_rights<T>(
+    session: &Session,
+    target: DocTarget,
+    change: impl FnOnce() -> Result<T, AppError>,
+) -> Result<T, AppError> {
+    let mut grant = session.lock_grant()?;
+    let Some(held) = grant.take_if(|held| held.target == target) else {
+        return change();
+    };
+    if let Err(error) = session.editor.release_edit_rights(held.token) {
+        *grant = Some(held);
+        return Err(error);
+    }
+    let result = change();
+    if result.is_err() {
+        // Không nhận lại được thì khung mất quyền và lần lưu kế báo `conflict.edit_rights`; vẫn trả lỗi gốc.
+        *grant = session
+            .editor
+            .acquire_edit_rights(target, &held.pane_id)
+            .ok()
+            .map(|token| EditGrant { token, ..held });
+    }
+    result
+}
+
 /// Lưu bản làm việc. Khung chưa nhận quyền qua `ed_doc_open` nhận `conflict.edit_rights`.
 #[tauri::command]
 pub(crate) fn ed_doc_save(

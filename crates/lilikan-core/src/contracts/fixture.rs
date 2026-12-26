@@ -6,7 +6,10 @@ use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::Value;
 use uuid::Uuid;
 
-use super::{calendar::v1 as calendar, rel::v1 as rel, timeline::v1 as timeline, wiki::v1 as wiki};
+use super::{
+    calendar::v1 as calendar, facts::v1 as facts, rel::v1 as rel, timeline::v1 as timeline,
+    wiki::v1 as wiki,
+};
 use crate::common::error::AppError;
 
 const WIKI_FIXTURES: &str = include_str!("../../../../docs/phat-trien/hop-dong/gia/wiki.v1.json");
@@ -14,6 +17,7 @@ const TIMELINE_FIXTURES: &str =
     include_str!("../../../../docs/phat-trien/hop-dong/gia/timeline.v1.json");
 const CALENDAR_FIXTURES: &str =
     include_str!("../../../../docs/phat-trien/hop-dong/gia/lich.v1.json");
+const FACTS_FIXTURES: &str = include_str!("../../../../docs/phat-trien/hop-dong/gia/moc.v1.json");
 
 // Các cận lô và giới hạn trang được bộ thử đối chiếu với TOML của từng hợp đồng.
 const DEFAULT_FIND_BY_NAME_LIMIT: u32 = 20;
@@ -79,6 +83,7 @@ pub struct FixtureProvider {
     rel: Cases,
     timeline: Cases,
     calendar: Cases,
+    facts: Cases,
 }
 
 impl FixtureProvider {
@@ -91,6 +96,7 @@ impl FixtureProvider {
             wiki: Cases::read(WIKI_FIXTURES)?,
             timeline: Cases::read(TIMELINE_FIXTURES)?,
             calendar: Cases::read(CALENDAR_FIXTURES)?,
+            facts: Cases::read(FACTS_FIXTURES)?,
         })
     }
 }
@@ -226,6 +232,32 @@ impl<Tx: ?Sized> calendar::CalendarProvider<Tx> for FixtureProvider {
         request: calendar::FormatRequest,
     ) -> Result<calendar::Label, AppError> {
         self.calendar.find("format", &request)
+    }
+}
+
+impl<Tx: ?Sized> facts::FactsProvider<Tx> for FixtureProvider {
+    fn state_at(
+        &self,
+        _tx: &Tx,
+        request: facts::StateAtRequest,
+    ) -> Result<facts::StateAt, AppError> {
+        self.facts.find("state_at", &request)
+    }
+
+    fn fact_history(
+        &self,
+        _tx: &Tx,
+        request: facts::FactHistoryRequest,
+    ) -> Result<Vec<facts::FactItem>, AppError> {
+        self.facts.find("fact_history", &request)
+    }
+
+    fn states_query(
+        &self,
+        _tx: &Tx,
+        request: facts::StatesQueryRequest,
+    ) -> Result<facts::StatesQueryResult, AppError> {
+        self.facts.find("states_query", &request)
     }
 }
 

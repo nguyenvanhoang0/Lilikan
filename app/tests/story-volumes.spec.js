@@ -313,6 +313,8 @@ test("B20-3 keyboard reaches the view choice and covers have readable names", as
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "+ Bản thảo" })).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Quyển mới" })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(page.getByRole("radio", { name: "Cột" })).toBeFocused();
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("radio", { name: "Lưới" })).toBeChecked();

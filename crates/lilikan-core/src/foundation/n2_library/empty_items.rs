@@ -49,17 +49,26 @@ pub(super) fn empty_story(conn: &Connection) -> Result<Option<StoryId>, AppError
     Ok(None)
 }
 
+/// Quyển chưa đặt tên, bìa và chưa chứa gì của N2, ở mọi nhánh.
+const EMPTY_VOLUME: &str = "v.title = '' AND v.cover_asset_id IS NULL AND v.detached = 0
+     AND NOT EXISTS (SELECT 1 FROM chapter_placements p WHERE p.volume_id = v.volume_id)
+     AND NOT EXISTS (SELECT 1 FROM doc_placements p WHERE p.volume_id = v.volume_id)";
+
+pub(super) fn is_empty_volume(conn: &Connection, volume: VolumeId) -> Result<bool, AppError> {
+    let sql = format!(
+        "SELECT EXISTS (SELECT 1 FROM volumes v WHERE v.volume_id = ?1 AND {EMPTY_VOLUME})"
+    );
+    Ok(conn.query_row(&sql, [volume.to_bytes()], |row| row.get(0))?)
+}
+
 pub(super) fn empty_volume(
     conn: &Connection,
     story: StoryId,
 ) -> Result<Option<VolumeId>, AppError> {
-    let mut candidates = conn.prepare(
-        "SELECT v.volume_id FROM volumes v
-         WHERE v.story_id = ?1 AND v.title = '' AND v.cover_asset_id IS NULL AND v.detached = 0
-           AND NOT EXISTS (SELECT 1 FROM chapter_placements p WHERE p.volume_id = v.volume_id)
-           AND NOT EXISTS (SELECT 1 FROM doc_placements p WHERE p.volume_id = v.volume_id)
+    let mut candidates = conn.prepare(&format!(
+        "SELECT v.volume_id FROM volumes v WHERE v.story_id = ?1 AND {EMPTY_VOLUME}
          ORDER BY v.created_utc_ms DESC, v.sort_key DESC, v.volume_id DESC",
-    )?;
+    ))?;
     let rows = candidates.query_map([story.to_bytes()], |row| {
         row.get(0).map(VolumeId::from_bytes)
     })?;

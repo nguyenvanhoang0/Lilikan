@@ -78,7 +78,7 @@ pub(super) fn check_answer(text: &str) -> Result<(), AppError> {
     Ok(())
 }
 
-fn active(
+pub(super) fn active(
     c: &Connection,
     story: StoryId,
     id: Uuid,
@@ -115,10 +115,22 @@ pub(super) fn participant<'a>(
     role: &str,
 ) -> Result<Uuid, AppError> {
     check_role(role)?;
-    active(tx, story, id, "wiki_profile", "subject_id")?;
+    profile(tx, wiki, story, id, "subject_id").map(|card| card.id)
+}
+
+/// Thẻ của hồ sơ hiện hành trong phạm vi Truyện (P-M40 Bất biến 5).
+/// Sai phạm vi, đã Lưu trữ hoặc không có trả `input.invalid` theo `field`.
+pub(super) fn profile<'a>(
+    tx: &Transaction<'a>,
+    wiki: &impl wiki::WikiProvider<Transaction<'a>>,
+    story: StoryId,
+    id: Uuid,
+    field: &str,
+) -> Result<wiki::ProfileCard, AppError> {
+    active(tx, story, id, "wiki_profile", field)?;
     let resolved = wiki.resolve(tx, wiki::ResolveRequest { id })?;
     if resolved != id {
-        active(tx, story, resolved, "wiki_profile", "subject_id")?
+        active(tx, story, resolved, "wiki_profile", field)?
     }
     let cards = wiki.profile_get(
         tx,
@@ -126,14 +138,33 @@ pub(super) fn participant<'a>(
             ids: vec![resolved],
         },
     )?;
-    if !cards
+    cards
         .profiles
-        .iter()
-        .any(|p| p.id == resolved && p.lifecycle == wiki::Lifecycle::Active)
-    {
-        return Err(invalid("subject_id"));
+        .into_iter()
+        .find(|p| p.id == resolved && p.lifecycle == wiki::Lifecycle::Active)
+        .ok_or_else(|| invalid(field))
+}
+
+/// Chương đang hoạt động và chưa tách khỏi Truyện. Sai trả `input.invalid` theo `field`.
+pub(super) fn chapter_in_story(
+    c: &Connection,
+    story: StoryId,
+    chapter: ChapterId,
+    field: &str,
+) -> Result<(), AppError> {
+    active(c, story, chapter.0, "chapter", field)?;
+    if !c.query_row(
+        "SELECT EXISTS(SELECT 1
+             FROM chapters
+             WHERE chapter_id=?1
+             AND story_id=?2
+             AND detached=0)",
+        params![chapter.to_bytes(), story.to_bytes()],
+        |r| r.get::<_, bool>(0),
+    )? {
+        return Err(invalid(field));
     }
-    Ok(resolved)
+    Ok(())
 }
 
 pub(super) fn start<'a>(
@@ -145,18 +176,7 @@ pub(super) fn start<'a>(
     let chapter = r
         .start_chapter_id
         .ok_or_else(|| invalid("start_chapter_id"))?;
-    active(tx, story, chapter.0, "chapter", "start_chapter_id")?;
-    if !tx.query_row(
-        "SELECT EXISTS(SELECT 1
-             FROM chapters
-             WHERE chapter_id=?1
-             AND story_id=?2
-             AND detached=0)",
-        params![chapter.to_bytes(), story.to_bytes()],
-        |r| r.get::<_, bool>(0),
-    )? {
-        return Err(invalid("start_chapter_id"));
-    }
+    chapter_in_story(tx, story, chapter, "start_chapter_id")?;
     let Some(scene) = r.start_scene_id else {
         return Ok(chapter);
     };

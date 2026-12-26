@@ -42,7 +42,7 @@ async function open(page, id, query = "") {
 }
 
 const openImport = (page, query) => open(page, "import-package", query);
-const openExport = (page, query) => open(page, "export-markdown", query);
+const openExport = (page, query) => open(page, "export-markdown-sample", query);
 
 async function openResolve(page, query) {
   await openImport(page, query);
@@ -402,7 +402,7 @@ test.describe("export", () => {
       "Đóng",
     ).click();
     await expect(page).toHaveURL(/#\/library$/);
-    await page.evaluate(() => (location.hash = "#/p/export-markdown"));
+    await page.evaluate(() => (location.hash = "#/p/export-markdown-sample"));
     await expect(heading(page)).toHaveText("Xuất Markdown");
 
     await button(page, "Xuất").click();
@@ -526,7 +526,7 @@ const ERRORS = [
 test.describe("error table", () => {
   for (const [code, message, action] of ERRORS)
     test(`${code} shows its sentence and one next step`, async ({ page }) => {
-      for (const id of ["import-package", "export-markdown"]) {
+      for (const id of ["import-package", "export-markdown-sample"]) {
         await open(page, id, `?error=${code}`);
         await expect(card(page)).toContainText(message);
         const names = card(page).locator(".actions").getByRole("button");

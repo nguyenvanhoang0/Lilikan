@@ -122,7 +122,7 @@ INSERT INTO objects (object_id, kind, owner_part, owner_scope_id, created_utc_ms
  (X'0000000000000000000000000000002A', 'prop_proposition', 'm06_prop', X'00000000000000000000000000000010', 1, 1);
 INSERT INTO prop_propositions (context_id, proposition_id, question, start_scene_id, start_scene_kind, created_utc_ms) VALUES
  (X'00000000000000000000000000000011', X'0000000000000000000000000000002A', 'Ai đang giữ lá thư cha Hạnh để lại?', X'00000000000000000000000000000026', 'tl_scene', 2);
-INSERT INTO prop_answers VALUES (X'00000000000000000000000000000011', X'0000000000000000000000000000002A', X'000000000000000000000000000000E1', 1, 'Ông Sáu', NULL, 1, 2);
+INSERT INTO prop_answers (context_id, proposition_id, answer_id, answer_version, answer_text, group_key, is_final, created_utc_ms) VALUES (X'00000000000000000000000000000011', X'0000000000000000000000000000002A', X'000000000000000000000000000000E1', 1, 'Ông Sáu', NULL, 1, 2);
 INSERT INTO prop_turns (turn_id, context_id, proposition_id, chapter_id, scene_id, scene_kind, sort, leans_answer_id, leans_version) VALUES
  (X'000000000000000000000000000000E2', X'00000000000000000000000000000011', X'0000000000000000000000000000002A', X'00000000000000000000000000000013',
   X'00000000000000000000000000000026', 'tl_scene', 1, X'000000000000000000000000000000E1', 1);

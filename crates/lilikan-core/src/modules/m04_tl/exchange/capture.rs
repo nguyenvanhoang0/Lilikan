@@ -68,6 +68,17 @@ impl Snapshot<'_> {
         });
         Ok(())
     }
+    // Arc có trước P-M49 chưa có dòng sổ nên không có giờ tạo.
+    fn created(&self, object: Uuid) -> Result<Option<i64>> {
+        Ok(self
+            .db
+            .query_row(
+                "SELECT created_utc_ms FROM objects WHERE object_id=?1 AND kind=?2",
+                params![object.as_bytes(), ARC_KIND],
+                |r| r.get(0),
+            )
+            .optional()?)
+    }
     fn anchor(&mut self, v: &mut Value, key: &str, doc: &str) -> Result<()> {
         if !v[key].is_null() {
             let anchor = id(v, key)?;
@@ -165,6 +176,10 @@ impl Snapshot<'_> {
             v["codec_version"] = json!(1);
             if s.kind == "tl_scene" {
                 self.children(&mut v)?;
+            }
+            if s.kind == ARC_KIND {
+                v["owner_scope_id"] = json!(scope);
+                v["created_utc_ms"] = json!(self.created(key)?);
             }
             if !v["chapter_id"].is_null() && !self.selection.contains_object(id(&v, "chapter_id")?)
             {

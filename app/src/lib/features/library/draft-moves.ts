@@ -1,0 +1,124 @@
+// Phần chung của hai hộp «Đưa vào Truyện» và «Tạo Chương từ bản thảo» (phiếu P-B60).
+import { newOpId } from "../../bridge/commands";
+import { isAppError } from "../../bridge/gen/commands";
+import { t } from "../../i18n/translate";
+import type { Chapter } from "../../types/gen/Chapter";
+import type { ChapterId } from "../../types/gen/ChapterId";
+import { KIND } from "../../types/gen/codes";
+import type { DocTarget } from "../../types/gen/DocTarget";
+import type { OpId } from "../../types/gen/OpId";
+import type { StoryId } from "../../types/gen/StoryId";
+import type { Volume } from "../../types/gen/Volume";
+import type { VolumeId } from "../../types/gen/VolumeId";
+import type { ChapterPlace } from "./library-adapter";
+
+export interface DraftRef {
+  readonly target: DocTarget;
+  // Trống khi bản thảo chưa đặt tên.
+  readonly title: string;
+}
+
+// Vỏ khép phần đang viết trước khi ghi và mở lại khi không ghi được.
+export interface DraftGate {
+  // `false` là chữ hoặc tên đang sửa chưa lưu được, không được ghi tiếp.
+  enter(): Promise<boolean>;
+  leave(): void;
+}
+
+export interface DraftMoved {
+  readonly target: DocTarget;
+  readonly title: string;
+  readonly story_id: StoryId;
+  readonly volume_id: VolumeId | null;
+  // Tên nơi nhận, đã qua t().
+  readonly where: string;
+}
+
+export interface DraftPromoted {
+  readonly chapter_id: ChapterId;
+  readonly title: string;
+  readonly number: number;
+}
+
+// `stale`: dữ liệu đã khác lúc xem trước. `unsaved`: phần đang viết chưa lưu được.
+export type WriteOutcome = "done" | "stale" | "unsaved";
+
+export interface WriteTurn {
+  readonly choice: string;
+  readonly opId: OpId;
+  // Đã gửi lệnh ít nhất một lần, nên có thể đã ghi xong mà mất kết quả.
+  sent: boolean;
+}
+
+// Cùng lựa chọn thì gửi lại cùng `op_id`, đổi lựa chọn là yêu cầu mới (MHT-06).
+export function turnFor(
+  previous: WriteTurn | null,
+  choice: unknown,
+): WriteTurn {
+  const key = JSON.stringify(choice);
+  return previous?.choice === key
+    ? previous
+    : { choice: key, opId: newOpId(), sent: false };
+}
+
+export function draftName(title: string): string {
+  return title || t("library.move.untitled");
+}
+
+export function volumeShort(volumes: readonly Volume[], id: VolumeId): string {
+  const index = volumes.findIndex((item) => item.volume_id === id);
+  return t("library.story.volume_label", { number: index + 1 });
+}
+
+export function volumeFull(volumes: readonly Volume[], id: VolumeId): string {
+  const index = volumes.findIndex((item) => item.volume_id === id);
+  const title = volumes[index]?.title;
+  return title
+    ? t("library.story.volume_full", { number: index + 1, title })
+    : t("library.story.volume_full_untitled", { number: index + 1 });
+}
+
+export interface NumberPreview {
+  readonly number: number;
+  // Các Chương phía sau tăng một số; `null` là không Chương nào đổi.
+  readonly shifted: { count: number; first: number; last: number } | null;
+}
+
+// Số của Chương mới, theo `placement_key` của lõi: không có mốc thì sau Chương cuối cùng chỗ, chỗ còn trống thì sau
+// Chương cuối của cả Truyện. `chapters` là mọi Chương của Truyện theo thứ tự kể. Loại khác đếm riêng nên bỏ qua.
+export function previewNumber(
+  chapters: readonly Chapter[],
+  { volume_id, after_chapter_id }: ChapterPlace,
+): NumberPreview {
+  let index = chapters.findLastIndex((item) =>
+    after_chapter_id === null
+      ? item.volume_id === volume_id
+      : item.chapter_id === after_chapter_id,
+  );
+  if (index < 0) index = chapters.length - 1;
+  const numbers = (items: readonly Chapter[]) =>
+    items.flatMap(({ kind_id, chapter_no }) =>
+      kind_id === KIND.chapter && chapter_no !== null ? [chapter_no] : [],
+    );
+  const before = numbers(chapters.slice(0, index + 1));
+  const after = numbers(chapters.slice(index + 1));
+  const [first] = after;
+  return {
+    number: (before.at(-1) ?? 0) + 1,
+    shifted:
+      first === undefined
+        ? null
+        : { count: after.length, first, last: after.at(-1) ?? first },
+  };
+}
+
+// Lõi trả mã mô-đun còn giữ dữ liệu của bản thảo; đổi thành tên phần cho tác giả. Lỗi khác dùng câu theo mã.
+export function writeErrorText(error: unknown): string | undefined {
+  if (!isAppError(error)) return undefined;
+  const modules = (error.fields ?? [])
+    .filter((entry) => entry.reason_key === "in_use")
+    .map((entry) => t(`module.${entry.field}`));
+  return modules.length === 0
+    ? undefined
+    : t("library.move.in_use", { modules: modules.join(", ") });
+}

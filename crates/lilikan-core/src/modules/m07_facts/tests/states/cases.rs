@@ -314,7 +314,7 @@ fn insert_delete() {
         x.seed(A, f.c(4), Ongoing);
         let id = x.record_from(B, f.c(2), 1).unwrap();
         let before = [x.at(f.s(1)), x.at(f.c(4))];
-        x.delete_fact(id).unwrap();
+        x.remove_fact(id, 3).unwrap();
         assert_eq!(before, [val(B), val(A)]);
         assert_eq!(x.at(f.c(2)), Empty)
     })
@@ -439,8 +439,8 @@ fn preserve_uncertain_ends() {
         f.deleted = true;
         let x = f.facts(tx);
         assert_eq!(x.record_from(A, f.c(3), 2).unwrap(), id);
-        x.delete_fact(id).unwrap();
-        assert_eq!(rows(tx), before)
+        x.remove_fact(id, 3).unwrap();
+        assert_eq!(live_rows(tx), before)
     })
 }
 

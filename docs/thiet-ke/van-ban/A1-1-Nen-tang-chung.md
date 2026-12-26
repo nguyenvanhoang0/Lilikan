@@ -156,3 +156,18 @@ Mọi khối có tiêu đề và mọi hàng thẻ đều tắt mở được đ
 | A11 | Cột lọc, khung xem trước trong cửa sổ lớn | Cột lọc gập thành dải icon, xem trước ẩn được để danh sách rộng hơn | Chưa |
 | A6 | Gợi ý theo Chương | Mỗi Chương gập còn số gợi ý; gợi ý đã xử lý gom một dòng | Chưa |
 
+### 6 · Tình huống chung
+Cách hiện dùng cho mọi màn. Các bảng A20–A28 chỉ ghi thêm phần khác hoặc rõ hơn cho màn của mình.
+
+| Tình huống | Hiện thế nào | Mã |
+|---|---|---|
+| Trống lần đầu | Một câu nói chưa có gì, một câu giải thích, một nút làm tiếp. Không hiện bộ lọc. | — |
+| Đang tải | 3–5 hàng chờ; giữ tiêu đề cột và thanh công cụ; có aria-busy. | — |
+| Không khớp lọc | «Không có mục khớp bộ lọc.» và nút Bỏ lọc. Trong danh sách chọn: «Không có lựa chọn khớp». | — |
+| Nhiều dữ liệu | 24 mục mỗi trang (12, 24, 48). Danh sách chọn từ 8 mục có ô lọc. | — |
+| Kho chỉ đọc | Dải «Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.» Nút ghi, sửa, xóa mờ đi; vẫn mở menu và đọc. | vault.read_only |
+| Kho đang bận | «Kho đang bận. Thử lại sau giây lát.» và Thử lại tại chỗ. Chưa có gì bị đổi. | db.busy |
+| Kho bị khóa | Thay nội dung bằng «Kho đang bị một chương trình khác giữ.» và Mở lại kho. | vault.locked |
+| Công cụ đang tắt | Ẩn lệnh của công cụ, giữ dữ liệu trong kho; một dòng chỉ chỗ bật lại ở Công cụ và kiểm tra. | module.off |
+| Dữ liệu đổi khi hộp đang mở | Dải «… đã đổi» và Xem trước lại; nút chính mờ tới khi xem lại; không ghi dở. | conflict.stale |
+

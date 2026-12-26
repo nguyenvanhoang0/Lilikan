@@ -23,6 +23,9 @@ Sự kiện
 Giá trị có hiệu lựcChưa xác địnhCần đối chiếuMốc đang thửChưa kể tới (chống lộ)Chương hồi tưởng▸ tiếp diễn
 Chỉ số tại mốc
 Trạng thái tại mốc
+Sửa bản ghi…
+Gỡ bản ghi
+Hoàn tác
 ‹ Biến chuyển trước
 Biến chuyển sau ›
 Thuộc tính

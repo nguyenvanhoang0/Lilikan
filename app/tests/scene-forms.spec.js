@@ -54,6 +54,22 @@ const selectParagraph = (page, index) => select(page, [index, 0], [index, -1]);
 const selectedText = (page) =>
   page.evaluate(() => globalThis.getSelection().toString());
 
+// Khung của phần tử khi phông đã nạp và hai khung hình liền nhau không xê dịch. Đo sớm hơn thì
+// chuột bấm vào chỗ cũ của đoạn.
+async function settledBox(page, locator) {
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  let previous = "";
+  await expect
+    .poll(async () => {
+      const current = JSON.stringify(await locator.boundingBox());
+      const settled = current === previous;
+      previous = current;
+      return settled;
+    })
+    .toBe(true);
+  return JSON.parse(previous);
+}
+
 async function openCreate(page) {
   await button(bar(page), CREATE).click();
   await expect(dialog(page)).toBeVisible();
@@ -202,11 +218,14 @@ test.describe("scene from text", () => {
     page,
   }) => {
     await open(page, PAGE);
-    const box = await editor(page).locator("p").nth(1).boundingBox();
+    const passage = editor(page).locator("p").nth(1);
+    const box = await settledBox(page, passage);
     await page.mouse.move(box.x + 5, box.y + 12);
     await page.mouse.down();
     await page.mouse.move(box.x + 200, box.y + 12, { steps: 5 });
     await expect.poll(() => selectedText(page)).not.toBe("");
+    // Kéo trượt sang đoạn khác thì báo ở đây, không chờ tới bước thanh nổi.
+    expect(await passage.textContent()).toContain(await selectedText(page));
     await expect(bar(page)).toBeHidden();
     await page.mouse.up();
     await expect(bar(page)).toBeVisible();
@@ -348,10 +367,9 @@ test.describe("situations", () => {
     await expect(page.getByText(READ_ONLY)).toHaveCount(1);
     await expect(button(frame(page), "+ Timeline")).toBeDisabled();
     await row(page, "Lịch sử vùng sông nước").click();
-    await expect(row(page, "Lịch sử vùng sông nước")).toHaveAttribute(
-      "aria-current",
-      "true",
-    );
+    await expect(
+      page.getByRole("heading", { name: "Lịch sử vùng sông nước", level: 1 }),
+    ).toBeVisible();
   });
 
   test("off hides every Timeline command", async ({ page }) => {
@@ -418,9 +436,13 @@ test.describe("timelines", () => {
     );
     await button(dialog(page), "Mở Timeline").click();
     await expect(dialog(page)).toBeHidden();
-    const opened = page.locator(`[data-timeline="${timeline}"]`);
-    await expect(opened).toHaveAttribute("aria-current", "true");
-    await expect(opened).toBeFocused();
+    // Màn Timeline của P-B70 mở đúng Timeline của Truyện đã chọn.
+    await expect(page).toHaveURL(
+      RegExp(`#/p/timeline\\?timeline=${timeline}$`),
+    );
+    await expect(page.locator("[data-timeline-place]")).toHaveText(
+      "Soạn thảo › Mùa gió chướng",
+    );
   });
 
   test("creating for a free story blocks a second one", async ({ page }) => {

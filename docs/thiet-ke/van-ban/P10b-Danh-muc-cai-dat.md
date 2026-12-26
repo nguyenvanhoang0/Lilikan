@@ -40,7 +40,7 @@ Mục thuộc mô-đun chưa giao hiện nhãn mốc (“Bước 7A”, “Sau V
 | Soạn thảo | Kiểu ngoặc kép · tự đổi ngoặc · tự đổi “...” | “ ” · Bật · Bật | máy | V1 | Hồ sơ GD §8 |
 | Soạn thảo | Kiểm chính tả theo ngôn ngữ đoạn | VI, EN · bỏ qua tên Wiki | máy | V1 | Hồ sơ GD §8 · 04 |
 | Soạn thảo | Đơn vị đếm | Số tiếng | máy | V1 | Hồ sơ GD §8 |
-| Soạn thảo | Mục tiêu mặc định mỗi chương | 2.000 tiếng | máy | V1 | Mới · T3 Kiểm tra |
+| Soạn thảo | Độ dài chương dự kiến | 2.000 tiếng | máy | V1 | Mới · T3 Kiểm tra |
 | Phím tắt | Danh mục phím, gán, bỏ gán | Danh mục thử của hồ sơ GD | máy | V1 | Hồ sơ GD §5 · T2 §2 |
 | Dữ liệu | Bộ khởi đầu cho Truyện mới | Kết hợp | truyện mới | V1 | Hồ sơ sáng tác §7 · 17 |
 | Dữ liệu | Mức công cụ cho Truyện mới (6 mô-đun) | Theo bộ khởi đầu | truyện mới | Theo mốc từng mô-đun | Hồ sơ sáng tác §7.3 |
@@ -73,7 +73,7 @@ Chẩn đoán: gói lưu ra tệp để tác giả tự gửi; xem trước từ
 |---|---|
 | Hồ sơ giao diện §4 · P10 | Nhóm Dữ liệu có 4 mục con: Mặc định cho Truyện mới, Kho và sao lưu, Hoạt động trên máy, Chỉ mục; Trợ giúp gồm Chẩn đoán |
 | Hồ sơ giao diện §5 · Phím tắt | Quy tắc kiểm trùng khi gán (lệnh khác, AltGr, đổi bộ gõ, phím truy cập menu) |
-| Hồ sơ giao diện §8 | Thêm Chuyển động, Mục tiêu mặc định mỗi chương, Gửi số liệu ẩn danh (tắt mặc định) |
+| Hồ sơ giao diện §8 | Thêm Chuyển động, Độ dài chương dự kiến, Gửi số liệu ẩn danh (tắt mặc định) |
 | 16 · P10 | Nhãn phạm vi trên từng hàng; Đặt lại theo hàng và theo nhóm; Esc / nút quay lại nơi gọi |
 | 10 · Dữ liệu cần lưu | Danh mục khóa ở bảng trên với nơi lưu: dữ liệu máy hay bộ mặc định cho Truyện mới |
 

@@ -40,7 +40,7 @@ fn schema(conn: &Connection) -> Vec<(String, String, Option<String>)> {
         .unwrap()
 }
 
-type AttributeRow = (Vec<u8>, Vec<u8>, String, String, String, i64, i64);
+pub(super) type AttributeRow = (Vec<u8>, Vec<u8>, String, String, String, i64, i64);
 
 fn attributes(conn: &Connection) -> Vec<AttributeRow> {
     let mut query = conn
@@ -70,7 +70,7 @@ fn open_wiki_0001(directory: &TestDirectory) -> Result<Vault, crate::common::err
     open_with_workspace_migrations_through(&directory.0, "m02_wiki", 1)
 }
 
-fn prepare_0001(directory: &TestDirectory) -> Vec<AttributeRow> {
+pub(super) fn prepare_0001(directory: &TestDirectory) -> Vec<AttributeRow> {
     drop(open_wiki_0001(directory).unwrap());
     let conn = directory.workspace();
     assert_eq!(wiki_sequence(&conn), 1);

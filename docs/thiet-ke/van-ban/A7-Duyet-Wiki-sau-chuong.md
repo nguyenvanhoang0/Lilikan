@@ -15,7 +15,7 @@ Timeline tắt: duyệt theo Chương. Dữ kiện theo mốc tắt: cập nhậ
 Chủ đề
 Không có lựa chọn khớp
 ### 1 · Duyệt Wiki sau Chương 20
-Mở khi tác giả đánh dấu xong Chương, hoặc bấm “Duyệt Wiki” ở cột công cụ. Năm bước, đi lần lượt hoặc nhảy bất kỳ; không gì được ghi cho tới khi bấm “Ghi vào Wiki”. Bấm ô vai trò ở bước 1 để đổi Tham gia → Chỉ nhắc → Không có. Dòng nhỏ dưới mỗi bước ghi phần nào chạy bằng luật cố định, phần nào cần AI đọc hiểu; không có AI thì phần đó tác giả bấm tay (xem A8).
+Mở khi tác giả đánh dấu xong Chương, hoặc bấm “Duyệt Wiki” ở cột công cụ. Năm bước, đi lần lượt hoặc nhảy bất kỳ; không gì được ghi cho tới khi bấm “Ghi vào Wiki”. Bấm ô vai trò ở bước 1 để đổi Tham gia → Chỉ nhắc → Không có. Dòng nhỏ dưới mỗi bước ghi phần nào chạy bằng luật cố định, phần nào cần AI đọc hiểu; không có AI thì phần đó tác giả bấm tay (xem A8). Bảng này giữ luồng và quy tắc; cách bày ở cột công cụ (mỗi thay đổi một thẻ, thêm bước cuối Rà cặp đồng hiện) thử ở A23 mục 1.
 Duyệt WikiChương 20 · Chậu cây vỡ5 cảnh · 7 mục nhận ra
 Nhận theo đề xuất
 

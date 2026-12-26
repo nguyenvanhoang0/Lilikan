@@ -3,10 +3,14 @@
 // Hai điều luôn đúng sau mọi thao tác: tối đa một khung Chính trong cả không gian; quyền sửa là một
 // trường duy nhất (`editFrameId`) nên không thể có hai khung cùng sửa được.
 import {
+  CELL_COUNT,
   LAYOUT_IDS,
+  effectiveLayout,
+  layoutFits,
   type FrameGap,
   type LayoutId,
   type LayoutRatios,
+  type Size,
 } from "./layout";
 
 export type FrameRole = "main" | "side" | "doc";
@@ -96,6 +100,15 @@ export function findFrame(
 ): FramePlace | null {
   for (const tab of space.tabs) {
     const frame = tab.frames.find((item) => item.id === frameId);
+    if (frame) return { tab, frame };
+  }
+  return null;
+}
+
+// Một Doc chỉ ở một khung trong cả không gian (N6).
+export function findDoc(space: Workspace, docId: string): FramePlace | null {
+  for (const tab of space.tabs) {
+    const frame = tab.frames.find((item) => item.docId === docId);
     if (frame) return { tab, frame };
   }
   return null;
@@ -381,4 +394,123 @@ export function shownChild(
   const editing = last.find((frame) => frame.id === space.editFrameId);
   if (chosen && (!editing || tab.child?.cellCount === cellCount)) return chosen;
   return editing ?? last[0] ?? null;
+}
+
+// ---------- mở khung phụ khi đủ chỗ (phiếu P-B99, A1.2 #116) ----------
+
+// `narrow`: không đủ ngang cho Hai cột; `one_side`: chỉ thiếu chỗ cho khung phụ thứ hai; `full`: tab đủ ba khung.
+export type NoRoomReason = "narrow" | "one_side" | "full";
+
+export type FramePlan =
+  | { readonly kind: "reveal"; readonly frameId: string }
+  | {
+      readonly kind: "open";
+      readonly tabId: string;
+      readonly layout: LayoutId;
+    }
+  | { readonly kind: "new_tab" }
+  | {
+      readonly kind: "ask";
+      readonly tabId: string;
+      readonly reason: NoRoomReason;
+    };
+
+// Bố cục để tab có thêm một khung mà không khung nào bị ép nhỏ; null là không bố cục nào đủ chỗ.
+function layoutForNext(
+  tab: StudioTab,
+  size: Size,
+  frameGap: FrameGap,
+): LayoutId | null {
+  const count = tab.frames.length;
+  // Bố cục đang chọn còn ô trống ở vùng khung này thì giữ nguyên.
+  const shown = effectiveLayout(tab.layout, size, frameGap);
+  if (CELL_COUNT[shown] > count) return tab.layout;
+  const candidates: readonly LayoutId[] =
+    count === 1 ? ["col2"] : ["main2", "col3"];
+  return (
+    candidates.find((layout) => layoutFits(layout, size, frameGap)) ?? null
+  );
+}
+
+// Việc phải làm khi có yêu cầu mở một Doc thành khung phụ; `size` là vùng khung lúc yêu cầu.
+export function planFrame(
+  space: Workspace,
+  docId: string,
+  size: Size,
+): FramePlan {
+  const opened = findDoc(space, docId);
+  if (opened) return { kind: "reveal", frameId: opened.frame.id };
+  const active = activeTab(space);
+  // Tab là một màn không chứa khung: khung phụ mở cạnh bản chính.
+  const tab = active.viewId === null ? active : findMain(space)?.tab;
+  if (!tab) return { kind: "new_tab" };
+  if (tab.frames.length >= MAX_FRAMES) {
+    return { kind: "ask", tabId: tab.id, reason: "full" };
+  }
+  const layout = layoutForNext(tab, size, space.frameGap);
+  if (layout) return { kind: "open", tabId: tab.id, layout };
+  const reason = layoutFits("col2", size, space.frameGap)
+    ? "one_side"
+    : "narrow";
+  return { kind: "ask", tabId: tab.id, reason };
+}
+
+// Tới tab chứa khung; khung đang bị tab con khác che thì hiện nó ra.
+export function revealFrame(
+  space: Workspace,
+  frameId: string,
+  size: Size,
+): Workspace {
+  const place = findFrame(space, frameId);
+  if (!place) return space;
+  const { tab } = place;
+  const next = activateTab(space, tab.id);
+  const cellCount =
+    CELL_COUNT[effectiveLayout(tab.layout, size, space.frameGap)];
+  const index = tab.frames.findIndex((frame) => frame.id === frameId);
+  const hidden =
+    index >= cellCount - 1 && shownChild(space, tab, cellCount)?.id !== frameId;
+  return hidden ? selectChild(next, frameId, cellCount) : next;
+}
+
+export function openFrameInNewTab(
+  space: Workspace,
+  frame: NewFrame,
+): Workspace {
+  const next = openTab(space);
+  return openFrame(setLayout(next, next.activeId, "one"), next.activeId, frame);
+}
+
+// ID khung là `f<số>`; so theo số vì chuỗi «f10» đứng trước «f9».
+const frameOrder = (frame: Frame) => Number(frame.id.slice(1));
+
+// Khung phụ mở gần nhất thay được: không phải bản chính, không giữ quyền sửa.
+export function replaceableFrame(
+  space: Workspace,
+  tabId: string,
+): Frame | null {
+  const tab = space.tabs.find((item) => item.id === tabId);
+  const sides = (tab?.frames ?? []).filter(
+    ({ id, role }) => role !== "main" && id !== space.editFrameId,
+  );
+  return sides.sort((a, b) => frameOrder(b) - frameOrder(a))[0] ?? null;
+}
+
+// Khung mới vào đúng ô của khung cũ và chỉ đọc.
+export function replaceFrame(
+  space: Workspace,
+  frameId: string,
+  frame: NewFrame,
+): Workspace {
+  const place = findFrame(space, frameId);
+  if (!place) return space;
+  const id = `f${space.seq}`;
+  return {
+    ...patchTab(space, place.tab.id, {
+      frames: place.tab.frames.map((item) =>
+        item.id === frameId ? { ...frame, id } : item,
+      ),
+    }),
+    seq: space.seq + 1,
+  };
 }

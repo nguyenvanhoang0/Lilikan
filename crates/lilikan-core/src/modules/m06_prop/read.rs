@@ -1,11 +1,15 @@
 //! Đọc mệnh đề trong cùng ảnh chụp của kho.
+use super::turn_read::{NarrativeOrder, start_of};
 use super::*;
 
+/// Đọc hàng như đã lưu: `chapter` ở đây là Chương đã lưu. Đường ghi so nội dung gửi lại
+/// bằng giá trị này, nên không đổi theo Timeline (P-M64 Bất biến 6).
 pub(super) fn read_one(c: &Connection, ctx: ContextId, id: Uuid) -> Result<Proposition, AppError> {
+    let (chapter, scene) = start_of(c, ctx, id)?;
     let args = params![ctx.to_bytes(), id.as_bytes()];
     let mut p = c
         .query_row(
-            "SELECT question, start_chapter_id, start_scene_id, status
+            "SELECT question, status
              FROM prop_propositions
              WHERE context_id=?1
              AND proposition_id=?2",
@@ -14,9 +18,9 @@ pub(super) fn read_one(c: &Connection, ctx: ContextId, id: Uuid) -> Result<Propo
                 Ok(Proposition {
                     id,
                     question: r.get(0)?,
-                    chapter: ChapterId(uuid(r, 1)?),
-                    scene: r.get::<_, Option<[u8; 16]>>(2)?.map(Uuid::from_bytes),
-                    closed: r.get::<_, String>(3)? == "closed",
+                    chapter,
+                    scene,
+                    closed: r.get::<_, String>(1)? == "closed",
                     answers: vec![],
                     participants: vec![],
                 })
@@ -26,7 +30,7 @@ pub(super) fn read_one(c: &Connection, ctx: ContextId, id: Uuid) -> Result<Propo
         .ok_or_else(|| AppError::new("notfound.object"))?;
     p.answers = c
         .prepare_cached(
-            "SELECT answer_id, answer_text, answer_version, is_final
+            "SELECT answer_id, answer_text, answer_version, is_final, answer_profile_id
              FROM prop_answers a
              WHERE context_id=?1
              AND proposition_id=?2
@@ -44,6 +48,7 @@ pub(super) fn read_one(c: &Connection, ctx: ContextId, id: Uuid) -> Result<Propo
                 text: r.get(1)?,
                 version: r.get(2)?,
                 is_final: r.get(3)?,
+                profile: r.get::<_, Option<[u8; 16]>>(4)?.map(Uuid::from_bytes),
             })
         })?
         .collect::<Result<_, _>>()?;
@@ -60,44 +65,71 @@ pub(super) fn read_one(c: &Connection, ctx: ContextId, id: Uuid) -> Result<Propo
     Ok(p)
 }
 
+/// Đổi Chương đã lưu thành Chương hiện hành. Chỉ hỏi Timeline, nhiều nhất một lần, khi có
+/// mệnh đề mang cảnh: Truyện chỉ dùng Chương không chịu lỗi đọc của Timeline.
+fn apply_current_chapters<'a>(
+    tx: &Transaction<'a>,
+    timeline: &impl timeline::TimelineProvider<Transaction<'a>>,
+    ctx: ContextId,
+    propositions: &mut [Proposition],
+) -> Result<(), AppError> {
+    if propositions.iter().all(|p| p.scene.is_none()) {
+        return Ok(());
+    }
+    let order = NarrativeOrder::load(tx, timeline, ctx)?;
+    for p in propositions {
+        p.chapter = order.current_chapter(p.chapter, p.scene);
+    }
+    Ok(())
+}
+
 /// Đọc theo ID kể cả khi tắt tính năng. Sai ngữ cảnh trả `notfound.object`.
-pub fn get_proposition(v: &Vault, ctx: ContextId, id: Uuid) -> Result<Proposition, AppError> {
-    v.read(DbFile::Workspace, |c| read_one(c, ctx, id))
+/// Chạy trong giao dịch của bên gọi vì cổng Timeline cần cùng ảnh chụp; Timeline tắt thì
+/// trả Chương đã lưu, lỗi khác của cổng trả nguyên. Không ghi gì.
+pub fn get_proposition<'a>(
+    tx: &Transaction<'a>,
+    timeline: &impl timeline::TimelineProvider<Transaction<'a>>,
+    ctx: ContextId,
+    id: Uuid,
+) -> Result<Proposition, AppError> {
+    let mut p = read_one(tx, ctx, id)?;
+    apply_current_chapters(tx, timeline, ctx, std::slice::from_mut(&mut p))?;
+    Ok(p)
 }
 
 /// Đọc các mệnh đề đang hoạt động theo thời gian tạo rồi ID, kể cả khi tắt tính năng.
-pub fn list_propositions(
-    v: &Vault,
+/// Lọc theo Chương so với Chương hiện hành. Giao dịch và lỗi của cổng như [`get_proposition`].
+pub fn list_propositions<'a>(
+    tx: &Transaction<'a>,
+    timeline: &impl timeline::TimelineProvider<Transaction<'a>>,
     ctx: ContextId,
     f: Filter,
 ) -> Result<Vec<Proposition>, AppError> {
-    v.read(DbFile::Workspace, |c| {
-        let mut stmt = c.prepare(
-            "SELECT p.proposition_id
+    let mut stmt = tx.prepare(
+        "SELECT p.proposition_id
              FROM prop_propositions p
              JOIN objects o ON o.object_id=p.proposition_id
              WHERE p.context_id=?1
              AND o.lifecycle='active'
              AND o.presence='present'
              AND (?2 IS NULL OR (p.status='closed')=?2)
-             AND (?3 IS NULL OR p.start_chapter_id=?3)
-             AND (?4 IS NULL OR EXISTS(SELECT 1
+             AND (?3 IS NULL OR EXISTS(SELECT 1
              FROM prop_participants t
              WHERE t.context_id=p.context_id
              AND t.proposition_id=p.proposition_id
-             AND t.subject_id=?4))
+             AND t.subject_id=?3))
              ORDER BY p.created_utc_ms, p.proposition_id",
-        )?;
-        stmt.query_map(
-            params![
-                ctx.to_bytes(),
-                f.closed,
-                f.chapter.map(|x| x.to_bytes()),
-                f.subject.map(|x| x.into_bytes())
-            ],
+    )?;
+    let mut found = stmt
+        .query_map(
+            params![ctx.to_bytes(), f.closed, f.subject.map(|x| x.into_bytes())],
             |r| uuid(r, 0),
         )?
-        .map(|id| read_one(c, ctx, id?))
-        .collect()
-    })
+        .map(|id| read_one(tx, ctx, id?))
+        .collect::<Result<Vec<_>, AppError>>()?;
+    apply_current_chapters(tx, timeline, ctx, &mut found)?;
+    if f.chapter.is_some() {
+        found.retain(|p| p.chapter == f.chapter);
+    }
+    Ok(found)
 }

@@ -1,0 +1,227 @@
+// Quy tắc của tab Timeline (phiếu P-B70): thứ tự danh sách, cách xếp và lọc Arc, đổi dãy Chương thành thành viên.
+// Hàm thuần, không đọc bộ mẫu, để phiếu nối lệnh dùng lại.
+import type { ViewState } from "../../shell/view-state";
+import type { TlArc } from "../../types/gen/TlArc";
+import type { TlArcTarget } from "../../types/gen/TlArcTarget";
+import type { TlChapter } from "../../types/gen/TlChapter";
+import type { TlPlannedScene } from "../../types/gen/TlPlannedScene";
+import type { TlSceneUpdateReq } from "../../types/gen/TlSceneUpdateReq";
+import type { TlViewGetRes } from "../../types/gen/TlViewGetRes";
+
+// Lõi chưa trả số Chương; phiếu nối lệnh phải lấy thêm.
+export interface BoardChapter extends TlChapter {
+  readonly chapter_no: number | null;
+}
+
+export interface Board extends Omit<TlViewGetRes, "chapters"> {
+  chapters: BoardChapter[];
+}
+
+// Lõi ghi đè cả ba trường khi sửa cảnh, nên nơi lưu luôn nhận đủ ba.
+export type SceneFields = Pick<
+  TlSceneUpdateReq,
+  "title" | "summary" | "type_code"
+>;
+
+export type GroupKind = "volume" | "outside" | "unallocated";
+
+// Một nhóm liền nhau của danh sách; Quyển bị xen kẽ có nhiều nhóm.
+export interface BoardGroup {
+  readonly key: string;
+  readonly kind: GroupKind;
+  readonly volume_id: string | null;
+  readonly title: string;
+  readonly chapters: readonly BoardChapter[];
+  readonly scenes: readonly TlPlannedScene[];
+}
+
+export interface ArcMembers {
+  readonly chapters: readonly BoardChapter[];
+  readonly scenes: readonly TlPlannedScene[];
+}
+
+// Một lần lưu Arc: tên, màu và phần thêm, gỡ. Thành viên không nêu tên thì giữ nguyên, kể cả thành viên đang ở Lưu
+// trữ hay ở Timeline độc lập khác mà màn này không thấy.
+export interface ArcChange {
+  // Trống là tạo mới.
+  readonly arc_id: string | null;
+  readonly title: string;
+  readonly color: string | null;
+  readonly add: readonly TlArcTarget[];
+  readonly remove: readonly TlArcTarget[];
+}
+
+const collator = new Intl.Collator("vi");
+
+export function hasText(value: string): boolean {
+  return value.trim().length > 0;
+}
+
+export function canWrite(situation: ViewState): boolean {
+  return !["loading", "read_only", "busy", "locked", "off"].includes(situation);
+}
+
+// Chương giữ thứ tự kể của lõi. Cảnh dự kiến của một Quyển chỉ đi với nhóm cuối cùng của Quyển đó.
+export function boardGroups(board: Board): readonly BoardGroup[] {
+  const groups: BoardGroup[] = [];
+  const volumes = new Map<string, Board["volumes"][number]>(
+    board.volumes.map((volume) => [volume.volume_id, volume]),
+  );
+  const lastOf = new Map<string, number>();
+  board.chapters.forEach(({ volume_id }, index) => {
+    if (volume_id !== null) lastOf.set(volume_id, index);
+  });
+
+  let start = 0;
+  while (start < board.chapters.length) {
+    const volumeId = board.chapters[start].volume_id;
+    let end = start + 1;
+    while (board.chapters[end]?.volume_id === volumeId) end += 1;
+    const volume = volumeId === null ? undefined : volumes.get(volumeId);
+    const closes = volumeId !== null && lastOf.get(volumeId) === end - 1;
+    groups.push({
+      key: board.chapters[start].chapter_id,
+      kind: volumeId === null ? "outside" : "volume",
+      volume_id: volumeId,
+      title: volume?.title ?? "",
+      chapters: board.chapters.slice(start, end),
+      scenes: closes ? (volume?.planned_scenes ?? []) : [],
+    });
+    start = end;
+  }
+  for (const volume of board.volumes) {
+    if (lastOf.has(volume.volume_id)) continue;
+    groups.push({
+      key: volume.volume_id,
+      kind: "volume",
+      volume_id: volume.volume_id,
+      title: volume.title,
+      chapters: [],
+      scenes: volume.planned_scenes,
+    });
+  }
+  if (board.unallocated.length > 0) {
+    groups.push({
+      key: "unallocated",
+      kind: "unallocated",
+      volume_id: null,
+      title: "",
+      chapters: [],
+      scenes: board.unallocated,
+    });
+  }
+  return groups;
+}
+
+export function plannedCount(board: Board): number {
+  return board.volumes.reduce(
+    (count, volume) => count + volume.planned_scenes.length,
+    board.unallocated.length,
+  );
+}
+
+// Thành viên đang dùng của Arc, theo chỗ đang hiện trong danh sách. Có `volumeId` thì chỉ lấy phần thuộc Quyển đó.
+export function arcMembers(
+  board: Board,
+  arcId: string,
+  volumeId: string | null = null,
+): ArcMembers {
+  const groups = boardGroups(board).filter(
+    (group) => volumeId === null || group.volume_id === volumeId,
+  );
+  const member = ({ arc_ids }: { arc_ids: readonly string[] }) =>
+    arc_ids.includes(arcId);
+  return {
+    chapters: groups.flatMap(({ chapters }) => chapters.filter(member)),
+    scenes: groups.flatMap(({ scenes }) => scenes.filter(member)),
+  };
+}
+
+// Lõi trả Arc theo ID. Xếp theo chỗ hiện của thành viên đầu tiên trong cả Truyện, rồi theo tên; Arc không có thành
+// viên đang dùng ở cuối.
+export function sortedArcs(board: Board): readonly TlArc[] {
+  const first = new Map<string, number>();
+  let place = 0;
+  for (const { chapters, scenes } of boardGroups(board)) {
+    for (const { arc_ids } of [...chapters, ...scenes]) {
+      for (const id of arc_ids) if (!first.has(id)) first.set(id, place);
+      place += 1;
+    }
+  }
+  const placeOf = ({ arc_id }: TlArc) => first.get(arc_id) ?? place;
+  return board.arcs.toSorted(
+    (a, b) => placeOf(a) - placeOf(b) || collator.compare(a.title, b.title),
+  );
+}
+
+// Lọc sau khi đã xếp, nên đổi phạm vi không làm danh sách nhảy chỗ.
+export function arcsInScope(
+  board: Board,
+  volumeId: string | null,
+): readonly TlArc[] {
+  const arcs = sortedArcs(board);
+  if (volumeId === null) return arcs;
+  return arcs.filter(({ arc_id }) => {
+    const { chapters, scenes } = arcMembers(board, arc_id, volumeId);
+    return chapters.length + scenes.length > 0;
+  });
+}
+
+// Dãy Chương từ ô Từ tới ô Đến theo vị trí kể, vì có Chương không số. Bỏ trống một ô thì lấy theo ô kia; bỏ trống cả
+// hai là dãy rỗng. Trả null khi Đến đứng trước Từ.
+export function chapterRange(
+  board: Board,
+  from: string,
+  to: string,
+): readonly BoardChapter[] | null {
+  if (!from && !to) return [];
+  const indexOf = (id: string) =>
+    board.chapters.findIndex(({ chapter_id }) => chapter_id === id);
+  const start = indexOf(from || to);
+  const end = indexOf(to || from);
+  if (start < 0 || end < 0 || end < start) return null;
+  return board.chapters.slice(start, end + 1);
+}
+
+// Phần thêm và gỡ của một lần lưu. Chương vừa bị gỡ mà nằm trong dãy thêm thì ở lại.
+export function memberChange(
+  members: ArcMembers,
+  removed: ReadonlySet<string>,
+  range: readonly BoardChapter[],
+): Pick<ArcChange, "add" | "remove"> {
+  const current = new Set<string>(
+    members.chapters.map(({ chapter_id }) => chapter_id),
+  );
+  const wanted = new Set<string>(range.map(({ chapter_id }) => chapter_id));
+  return {
+    add: range
+      .filter(({ chapter_id }) => !current.has(chapter_id))
+      .map(({ chapter_id }) => ({ chapter: chapter_id })),
+    remove: [
+      ...members.chapters
+        .filter(
+          ({ chapter_id }) =>
+            removed.has(chapter_id) && !wanted.has(chapter_id),
+        )
+        .map(({ chapter_id }) => ({ chapter: chapter_id })),
+      ...members.scenes
+        .filter(({ scene_id }) => removed.has(scene_id))
+        .map(({ scene_id }) => ({ scene: scene_id })),
+    ],
+  };
+}
+
+// Dãy số liền mạch để ghi «Chương 12–14»; null khi rời rạc hoặc có Chương không số.
+export function numberSpan(
+  board: Board,
+  chapters: readonly BoardChapter[],
+): { readonly first: number; readonly last: number } | null {
+  const head = chapters.at(0);
+  const tail = chapters.at(-1);
+  if (!head || !tail) return null;
+  if (chapters.some(({ chapter_no }) => chapter_no === null)) return null;
+  const length =
+    board.chapters.indexOf(tail) - board.chapters.indexOf(head) + 1;
+  if (length !== chapters.length) return null;
+  return { first: head.chapter_no ?? 0, last: tail.chapter_no ?? 0 };
+}

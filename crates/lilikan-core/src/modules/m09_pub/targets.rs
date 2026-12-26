@@ -3,9 +3,13 @@
 use rusqlite::{Connection, OptionalExtension, params};
 use uuid::Uuid;
 
-use super::{invalid, require_enabled};
+use super::{invalid, replayed, require_enabled};
 use crate::{
-    common::{UtcMs, error::AppError, id::StoryId},
+    common::{
+        UtcMs,
+        error::AppError,
+        id::{OpId, StoryId},
+    },
     foundation::{
         n1_vault::{
             object_registry::create_object,
@@ -22,18 +26,32 @@ pub struct PublicationTarget {
     pub name: String,
 }
 
-/// Tạo đích. Đích đầu tiên tự làm mặc định; sổ đối tượng và đích ghi cùng giao dịch.
+/// Tạo đích với ID là `op_id`. Đích đầu tiên tự làm mặc định; sổ đối tượng và đích ghi cùng giao dịch.
+/// Gửi lại cùng Truyện và tên trả ID cũ, khác với đích đang lưu trả `conflict.state` (MHT-06).
 /// Truyện thiếu trả `notfound.object`, tên rỗng trả `input.invalid`, tính năng tắt trả `module.off`.
 pub fn create_target(
     vault: &Vault,
+    op_id: OpId,
     story_id: StoryId,
     name: &str,
     now: UtcMs,
 ) -> Result<Uuid, AppError> {
+    let target_id = op_id.0;
     vault.write(DbFile::Workspace, |tx| {
+        let same: Option<bool> = tx
+            .query_row(
+                "SELECT EXISTS (SELECT 1 FROM pub_targets
+                    WHERE target_id = ?1 AND story_id = ?2 AND name = ?3)
+                 FROM objects WHERE object_id = ?1",
+                params![target_id.as_bytes(), story_id.to_bytes(), name],
+                |row| row.get(0),
+            )
+            .optional()?;
+        if let Some(same) = same {
+            return replayed(target_id, same);
+        }
         require_enabled(tx, ScopeTarget::Story(story_id))?;
         require_name(name)?;
-        let target_id = Uuid::new_v4();
         create_object(tx, target_id, "pub_target", Some(story_id.0), now)?;
         tx.execute(
             "INSERT INTO pub_targets (target_id, story_id, name, is_default, created_utc_ms)

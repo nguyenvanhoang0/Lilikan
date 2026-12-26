@@ -599,8 +599,15 @@ fn check_duplicate_gender(sort: i64, custom: bool) {
     add_story(&v, B);
     initialize_scope(&v, LIB, 5).unwrap();
     let female = list_selectable_options(&v, LIB, "gender").unwrap()[1].id;
-    let extra = add_option(&v, LIB, "gender", "Nữ", sort).unwrap();
+    // Kho cũ có thể có tên trùng, P-M81 đã chặn tạo mới qua lệnh.
+    let extra = Uuid::new_v4();
     let c = d.workspace();
+    c.execute(
+        "INSERT INTO wiki_attribute_options(option_id,scope_id,attribute_code,name,sort)
+        VALUES (?,?,'gender','Nữ',?)",
+        params![extra.as_bytes(), LIB.as_bytes(), sort],
+    )
+    .unwrap();
     let id = copy_with_gender(&v, &c, if custom { extra } else { female });
     let selected = selected_gender(&c, id);
     let check = || {

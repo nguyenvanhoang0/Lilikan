@@ -173,6 +173,16 @@ fn merge_manual(mut kit: Kit, previous: Option<&Kit>) -> Kit {
 }
 
 impl Kit {
+    /// Bộ mặc định của Thư viện theo danh mục. Chỉ dùng khi đọc, không ghi vào lịch sử áp.
+    pub(super) fn for_new_story(catalog: &Catalog) -> Self {
+        Self {
+            base: catalog.new_story_kit.base.clone(),
+            packs: Vec::new(),
+            manual: BTreeMap::new(),
+            policy: None,
+        }
+    }
+
     fn same_selection(&self, other: &Self) -> bool {
         self.base == other.base
             && self.manual == other.manual

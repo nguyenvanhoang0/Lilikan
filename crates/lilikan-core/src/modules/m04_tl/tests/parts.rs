@@ -97,7 +97,7 @@ impl Case {
         let f = Fixture::new();
         let key = f.timeline();
         let scene = f.scene(key, "31");
-        let arc = create_arc(&f.vault, f.context, OpId::new(), "A", None).unwrap();
+        let arc = create_arc(&f.vault, f.context, OpId::new(), "A", None, NOW).unwrap();
         add_arc_member(
             &f.vault,
             f.context,

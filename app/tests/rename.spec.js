@@ -184,7 +184,12 @@ for (const [place, url, title] of [
     await page.mouse.move(0, 0);
     await expect.poll(() => opacity(button)).toBe("0");
 
-    await page.getByRole("link", { name: /^← / }).focus();
+    // Trang Truyện và Quyển có ô bìa đứng ngay trước tên (P-B58); Studio thì không.
+    const previous =
+      place === "Studio"
+        ? page.getByRole("link", { name: /^← / })
+        : page.locator("button.cover");
+    await previous.focus();
     await page.keyboard.press("Tab");
     await expect(nameButton(page)).toBeFocused();
     await expect.poll(() => opacity(button)).toBe("1");
@@ -228,11 +233,14 @@ for (const [place, url] of [
     await link.hover();
     await expect.poll(() => opacity(button)).toBe("1");
     expect(await box(row)).toEqual(before);
-    // Bút nằm ở cuối dòng.
+    // Bút nằm ở cuối dòng; trang Quyển còn nút ⋯ sau bút (P-E02).
     const right = await box(button);
-    expect(
-      Math.abs(right.x + right.width - (before.x + before.width)),
-    ).toBeLessThanOrEqual(1);
+    const more = row.locator("[data-more]");
+    const end =
+      place === "Volume" ? (await box(more)).x : before.x + before.width;
+    const gap = end - (right.x + right.width);
+    expect(gap).toBeGreaterThanOrEqual(place === "Volume" ? 0 : -1);
+    expect(gap).toBeLessThanOrEqual(place === "Volume" ? 16 : 1);
 
     await link.focus();
     await page.keyboard.press("F2");
@@ -325,7 +333,7 @@ test("B57-4 the keyboard path renames, and Escape or an unchanged name sends not
   page,
 }) => {
   await open(page, STORY_URL);
-  await page.getByRole("link", { name: "← Thư viện" }).focus();
+  await page.locator("button.cover").focus();
   await page.keyboard.press("Tab");
   await page.keyboard.press("F2");
   await expect(field(page)).toBeFocused();
@@ -564,7 +572,7 @@ test("B57-9 the pencil and focus ring are visible in every theme and in forced c
   page,
 }) => {
   await open(page, STORY_URL);
-  await page.getByRole("link", { name: "← Thư viện" }).focus();
+  await page.locator("button.cover").focus();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   const button = pencil(page, STORY.title);

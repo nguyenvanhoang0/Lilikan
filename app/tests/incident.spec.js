@@ -96,7 +96,10 @@ async function above(bannerLocator, next) {
 
 async function markContrast(mark) {
   return mark.evaluate((element) => {
+    const spines = element.querySelector("svg path.spines");
+    if (!spines) throw new Error("Missing logo spines path");
     const styles = getComputedStyle(element);
+    const spineStyles = getComputedStyle(spines);
     const canvas = document.createElement("canvas");
     const pixels = canvas.getContext("2d");
     function luminance(color) {
@@ -115,7 +118,7 @@ async function markContrast(mark) {
       return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
     }
     const background = luminance(styles.backgroundColor);
-    const foreground = luminance(styles.color);
+    const foreground = luminance(spineStyles.fill);
     return (
       (Math.max(background, foreground) + 0.05) /
       (Math.min(background, foreground) + 0.05)
@@ -323,3 +326,76 @@ for (const colorScheme of ["light", "dark"]) {
     });
   });
 }
+
+// Nghiệm thu P-B92: màn mở lại đạt tương phản ≥ 4,5 : 1 ở cả sáu chủ đề theo màu fill của gáy sách.
+test("renders the reopening logo with >= 4.5 contrast across all six themes", async ({
+  page,
+}) => {
+  await mockIncident(page);
+  await page.goto("/");
+  await createChapter(page);
+  await page.evaluate(() => history.replaceState(null, "", "/"));
+  await setIncident(page, 1, "clean", true);
+  const ipc = sampleIpc(page.evaluate.bind(page));
+  await expect
+    .poll(() => ipc.held())
+    .toEqual([{ command: "edResumeGet", callNumber: 1 }]);
+
+  const mark = page.locator(".opening .mark");
+  const svg = mark.locator("svg");
+  await expect(svg).toHaveAttribute("viewBox", "0 0 64 64");
+  const markBox = await mark.boundingBox();
+  const svgBox = await svg.boundingBox();
+  expect([markBox.width, markBox.height]).toEqual([56, 56]);
+  expect([svgBox.width, svgBox.height]).toEqual([40, 40]);
+
+  for (const theme of ["sys", "sang", "giay_am", "nga", "dong_co", "dark"]) {
+    await page.emulateMedia({
+      colorScheme: theme === "sang" ? "dark" : "light",
+      forcedColors: "none",
+    });
+    await page.locator("html").evaluate((root, value) => {
+      root.dataset.chuDe = value;
+    }, theme);
+    expect(await markContrast(mark), theme).toBeGreaterThanOrEqual(4.5);
+    await expect(svg.locator("path.dots"), theme).toHaveCSS(
+      "fill",
+      "rgb(224, 174, 138)",
+    );
+  }
+
+  await page.emulateMedia({ forcedColors: "active", colorScheme: "light" });
+  const forced = await svg.evaluate((node) => ({
+    spines: getComputedStyle(node.querySelector("path.spines")).fill,
+    dots: getComputedStyle(node.querySelector("path.dots")).fill,
+  }));
+  expect(forced.dots).toBe(forced.spines);
+
+  await ipc.release("edResumeGet", 1);
+  await expect(editor(page)).toContainText("Bản thảo đã lưu");
+});
+
+test("renders the 16px logo tile in the incident window", async ({ page }) => {
+  await page.setViewportSize({ width: 520, height: 240 });
+  await captureIncidentActions(page);
+  await page.goto("/?incident=crash&count=2");
+  const mark = page.locator(".incident-window .frame .mark");
+  const svg = mark.locator("svg");
+  await expect(svg).toHaveAttribute("viewBox", "0 0 16 16");
+  const markBox = await mark.boundingBox();
+  const svgBox = await svg.boundingBox();
+  expect([markBox.width, markBox.height]).toEqual([22, 22]);
+  expect([svgBox.width, svgBox.height]).toEqual([16, 16]);
+  await expect(mark).toHaveCSS("border-radius", "7px");
+  await expect(svg.locator("path.dots")).toHaveCSS(
+    "fill",
+    "rgb(224, 174, 138)",
+  );
+
+  await page.emulateMedia({ forcedColors: "active", colorScheme: "light" });
+  const forced = await svg.evaluate((node) => ({
+    spines: getComputedStyle(node.querySelector("path.spines")).fill,
+    dots: getComputedStyle(node.querySelector("path.dots")).fill,
+  }));
+  expect(forced.dots).toBe(forced.spines);
+});

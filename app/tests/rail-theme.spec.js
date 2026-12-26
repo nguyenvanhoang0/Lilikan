@@ -137,9 +137,11 @@ for (const [theme, colors] of Object.entries(PALETTE)) {
       .toHaveCSS("background-color", colors.selected);
     await expect.soft(current(nav)).toHaveCSS("color", "rgb(255, 255, 255)");
     await expect
-      .soft(nav.getByRole("img"))
-      .toHaveCSS("background-color", colors.logo);
-    await expect.soft(nav.getByRole("img")).toHaveCSS("color", colors.logoInk);
+      .soft(current(nav).locator("svg path.spines"))
+      .toHaveCSS("fill", "rgb(255, 255, 255)");
+    await expect
+      .soft(current(nav).locator("svg path.dots"))
+      .toHaveCSS("fill", "rgb(224, 174, 138)");
     expect(
       await paint(page, "var(--color-toast)", "var(--color-on-toast)"),
     ).toEqual([colors.toast, colors.toastInk]);
@@ -147,12 +149,18 @@ for (const [theme, colors] of Object.entries(PALETTE)) {
 }
 
 async function railItemPaint(item) {
-  return item.evaluate((node) => ({
-    rail: getComputedStyle(node.closest("nav")).backgroundColor,
-    fill: getComputedStyle(node).backgroundColor,
-    text: getComputedStyle(node.querySelector("[data-nav-label]")).color,
-    icon: getComputedStyle(node.querySelector("path")).stroke,
-  }));
+  return item.evaluate((node) => {
+    const glyph =
+      node.querySelector("path.spines") ?? node.querySelector("path");
+    const style = getComputedStyle(glyph);
+    return {
+      rail: getComputedStyle(node.closest("nav")).backgroundColor,
+      fill: getComputedStyle(node).backgroundColor,
+      text: getComputedStyle(node.querySelector("[data-nav-label]")).color,
+      // Logo mới tô nền đặc (fill) thay cho nét mảnh (stroke) của các icon khác.
+      icon: glyph.classList.contains("spines") ? style.fill : style.stroke,
+    };
+  });
 }
 
 function expectRailContrast({ rail, fill, text, icon }, state, iconMinimum) {
@@ -230,16 +238,39 @@ test("B40 gives only the current item a rounded painted tile", async ({
 test("B40 sizes the rail logo and keeps it within the compact rail", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 760, height: 600 });
   await page.goto("/");
   const nav = rail(page);
-  const logo = nav.getByRole("img");
-  await expect(logo).toHaveCSS("border-radius", "11px");
-  const box = await logo.boundingBox();
+  const library = current(nav);
+  const search = regular(nav);
+  const logo = library.locator("svg");
+  await expect(logo).toHaveAttribute("viewBox", "0 0 64 64");
+  const logoBox = await logo.boundingBox();
+  const libraryBox = await library.boundingBox();
+  const searchBox = await search.boundingBox();
+  const libraryLabel = await library.locator("[data-nav-label]").boundingBox();
+  const searchLabel = await search.locator("[data-nav-label]").boundingBox();
+  expect([logoBox.width, logoBox.height]).toEqual([28, 28]);
+  expect(libraryBox.height).toBeCloseTo(searchBox.height, 1);
+  expect(Math.abs(libraryLabel.x - searchLabel.x)).toBeLessThanOrEqual(0.5);
+
+  await page.setViewportSize({ width: 760, height: 600 });
+  const compactLibrary = await library.boundingBox();
+  const compactLogo = await logo.boundingBox();
   const outer = await nav.boundingBox();
-  expect([box.width, box.height]).toEqual([38, 38]);
-  expect(box.x - outer.x).toBe((outer.width - box.width) / 2);
-  expect(box.y + box.height).toBeLessThan((await current(nav).boundingBox()).y);
+  expect([compactLibrary.width, compactLibrary.height]).toEqual([40, 40]);
+  expect([compactLogo.width, compactLogo.height]).toEqual([28, 28]);
+  expect(compactLogo.x - compactLibrary.x).toBeCloseTo(
+    (compactLibrary.width - compactLogo.width) / 2,
+    1,
+  );
+  expect(compactLogo.y - compactLibrary.y).toBeCloseTo(
+    (compactLibrary.height - compactLogo.height) / 2,
+    1,
+  );
+  expect(compactLogo.x).toBeGreaterThanOrEqual(outer.x);
+  expect(compactLogo.x + compactLogo.width).toBeLessThanOrEqual(
+    outer.x + outer.width,
+  );
 });
 
 test("B40 follows the live system scheme and updates the catalog without a reload", async ({
@@ -381,6 +412,12 @@ for (const theme of ["giay_am", "sang"]) {
     await expect.soft(titleBar(page)).toHaveCSS("color", ink);
     await expect.soft(current(nav)).toHaveCSS("background-color", highlight);
     await expect(current(nav)).toHaveCSS("color", onHighlight);
+    await expect
+      .soft(current(nav).locator("svg path.spines"))
+      .toHaveCSS("fill", onHighlight);
+    await expect
+      .soft(current(nav).locator("svg path.dots"))
+      .toHaveCSS("fill", onHighlight);
 
     const catalog = await context.newPage();
     await catalog.emulateMedia({
@@ -397,6 +434,23 @@ for (const theme of ["giay_am", "sang"]) {
     await setTheme(catalog, theme);
     await ordinary.hover();
     await expect(ordinary).toHaveCSS("color", ink);
+    await expect
+      .soft(ordinary.locator("svg path.spines"))
+      .toHaveCSS("fill", ink);
+    await expect.soft(ordinary.locator("svg path.dots")).toHaveCSS("fill", ink);
+
+    const status = await context.newPage();
+    await status.emulateMedia({
+      forcedColors: "active",
+      colorScheme: "light",
+    });
+    await status.goto("/#/vault-status");
+    const mark = titleBar(status).locator(".mark");
+    await expect(mark).toBeVisible();
+    await setTheme(status, theme);
+    await expect.soft(mark).toHaveCSS("background-color", canvas);
+    await expect.soft(mark.locator("svg path.spines")).toHaveCSS("fill", ink);
+    await expect.soft(mark.locator("svg path.dots")).toHaveCSS("fill", ink);
   });
 }
 
@@ -468,9 +522,22 @@ test("B40 paints the title bar mark and uses tokens for the close button", async
   const frame = titleBar(page);
   await expect(frame).toBeVisible();
   await setTheme(page, "giay_am");
-  const mark = frame.getByText("L", { exact: true });
+  const mark = frame.locator(".mark");
+  const svg = mark.locator("svg");
   await expect(mark).toHaveCSS("background-color", PALETTE.giay_am.logo);
-  await expect(mark).toHaveCSS("color", PALETTE.giay_am.logoInk);
+  await expect(svg).toHaveAttribute("viewBox", "0 0 16 16");
+  const markBox = await mark.boundingBox();
+  const svgBox = await svg.boundingBox();
+  expect([markBox.width, markBox.height]).toEqual([22, 22]);
+  expect([svgBox.width, svgBox.height]).toEqual([16, 16]);
+  await expect(svg.locator("path.spines")).toHaveCSS(
+    "fill",
+    PALETTE.giay_am.logoInk,
+  );
+  await expect(svg.locator("path.dots")).toHaveCSS(
+    "fill",
+    "rgb(224, 174, 138)",
+  );
   await expect(frame).toHaveCSS(
     "box-shadow",
     "rgba(44, 51, 42, 0.09) 0px -1px 0px 0px inset",
@@ -496,4 +563,91 @@ test("B40 paints the title bar mark and uses tokens for the close button", async
     await page.mouse.move(0, 100);
     await page.mouse.up();
   }
+});
+
+// Nghiệm thu P-B92: logo là nút Thư viện, không còn ô Lilikan riêng; Tab từ đầu thanh vào thẳng Thư viện.
+test("B92 uses the logo as the single Library button and paints dots per theme", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const nav = rail(page);
+  await regular(nav).click();
+  await expect(regular(nav)).toHaveAttribute("aria-current", "page");
+  await expect(current(nav)).toHaveCount(1);
+  await expect(nav.getByLabel("Lilikan")).toHaveCount(0);
+  await expect(nav.getByRole("img")).toHaveCount(0);
+
+  // Sau khi bấm Tìm kiếm, blur() vẫn giữ điểm bắt đầu Tab tại đó; bấm vùng tiêu đề ngay trước thanh.
+  await titleBar(page).locator(".title").click();
+  await page.keyboard.press("Tab");
+  await expect(current(nav)).toBeFocused();
+
+  for (const [theme, palette] of Object.entries(PALETTE)) {
+    await page.emulateMedia({ colorScheme: systemScheme(theme) });
+    await setTheme(page, theme);
+    await expect(current(nav).locator("svg path.spines"), theme).toHaveCSS(
+      "fill",
+      palette.ink,
+    );
+    await expect(current(nav).locator("svg path.dots"), theme).toHaveCSS(
+      "fill",
+      "rgb(196, 118, 76)",
+    );
+  }
+
+  await current(nav).locator("svg").click();
+  await expect(
+    page.getByRole("heading", { name: "Thư viện", exact: true }),
+  ).toBeVisible();
+  await expect(current(nav)).toHaveAttribute("aria-current", "page");
+  for (const theme of Object.keys(PALETTE)) {
+    await page.emulateMedia({ colorScheme: systemScheme(theme) });
+    await setTheme(page, theme);
+    await expect(current(nav).locator("svg path.spines"), theme).toHaveCSS(
+      "fill",
+      "rgb(255, 255, 255)",
+    );
+    await expect(current(nav).locator("svg path.dots"), theme).toHaveCSS(
+      "fill",
+      "rgb(224, 174, 138)",
+    );
+  }
+});
+
+// Nghiệm thu P-B92: đo đủ bốn vị trí của thanh trong Catalog và logo dải tiêu đề trong/ngoài vỏ.
+test("B92 renders the logo in all four rail positions and only outside the shell in the title bar", async ({
+  page,
+}) => {
+  await page.goto("/#/catalog");
+  const sample = page.locator('[data-catalog-entry="Navbar"]');
+  for (const [position, active] of [
+    ["left", true],
+    ["right", false],
+    ["top", true],
+    ["bottom", false],
+  ]) {
+    const nav = sample.locator(`nav[data-position="${position}"]`);
+    const library = current(nav);
+    const svg = library.locator("svg");
+    await expect(nav.getByLabel("Lilikan")).toHaveCount(0);
+    await expect(svg).toHaveAttribute("viewBox", "0 0 64 64");
+    const box = await svg.boundingBox();
+    expect([box.width, box.height], position).toEqual([28, 28]);
+    await expect(svg.locator("path.dots"), position).toHaveCSS(
+      "fill",
+      active ? "rgb(224, 174, 138)" : "rgb(196, 118, 76)",
+    );
+  }
+
+  await page.goto("/");
+  await expect(titleBar(page).locator(".mark")).toHaveCount(0);
+  await expect(titleBar(page).locator("svg.logo-mark")).toHaveCount(0);
+
+  await page.goto("/#/vault-status");
+  const mark = titleBar(page).locator(".mark");
+  await expect(mark).toBeVisible();
+  const markBox = await mark.boundingBox();
+  const svgBox = await mark.locator("svg").boundingBox();
+  expect([markBox.width, markBox.height]).toEqual([22, 22]);
+  expect([svgBox.width, svgBox.height]).toEqual([16, 16]);
 });

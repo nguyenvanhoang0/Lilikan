@@ -45,6 +45,14 @@ const TYPE_NAMES: Readonly<Record<string, string>> = {
   term: "Thuật ngữ",
 };
 
+// Phần của dòng danh sách mà Bảng lệnh không hiện.
+const UNUSED_FIELDS = {
+  summary: null,
+  updated_utc_ms: 0,
+  shared: false,
+  other_names: [],
+};
+
 const TAGS: readonly { name: string; profiles: readonly string[] }[] = [
   { name: "Gia đình", profiles: ["Hạnh"] },
   { name: "Bến sông", profiles: ["Bến Gió", "Ông Sáu", "Gió chướng"] },
@@ -108,6 +116,7 @@ function profiles(many: boolean): ProfileItem[] {
         title,
         types,
         type_name: TYPE_NAMES[types[0] ?? ""] ?? "",
+        ...UNUSED_FIELDS,
       };
     });
   if (!many) return list;
@@ -118,6 +127,7 @@ function profiles(many: boolean): ProfileItem[] {
       title: `Người qua cầu ${number}`,
       types: ["character"],
       type_name: TYPE_NAMES.character,
+      ...UNUSED_FIELDS,
     });
   return list;
 }

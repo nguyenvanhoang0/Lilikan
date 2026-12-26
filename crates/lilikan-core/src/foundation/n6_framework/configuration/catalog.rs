@@ -24,6 +24,8 @@ pub(super) struct Catalog {
     pub(super) kit_bases: BTreeMap<String, KitLayer>,
     #[serde(rename = "kit_pack")]
     pub(super) kit_packs: BTreeMap<String, KitLayer>,
+    #[serde(rename = "kit_new_story")]
+    pub(super) new_story_kit: NewStoryKit,
 }
 
 impl Catalog {
@@ -102,6 +104,13 @@ pub(super) struct KitLayer {
     pub(super) features: Vec<String>,
     #[serde(rename = "kiem_tra")]
     pub(super) policy: RuleLevel,
+}
+
+/// Bộ mà Thư viện dùng khi tác giả chưa áp bộ nào, nên Truyện mới nhận theo.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct NewStoryKit {
+    pub(super) base: String,
 }
 
 pub(super) fn catalog() -> Result<&'static Catalog, AppError> {

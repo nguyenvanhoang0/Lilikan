@@ -247,7 +247,7 @@ fn archiving_volume_retains_sort_keys_and_skips_separately_archived_chapter() {
     assert_eq!(chapters(vault, story_id, None), expected);
 }
 
-fn load_workspace_sample(vault: &super::Vault) {
+pub(super) fn load_workspace_sample(vault: &super::Vault) {
     let sample = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../docs/phat-trien/sqlite/du_lieu_mau/workspace.sql"

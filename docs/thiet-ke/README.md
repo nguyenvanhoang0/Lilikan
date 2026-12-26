@@ -21,14 +21,31 @@ Bản để mọi tài khoản AI đọc được thiết kế mà không cần 
 
 ## Quyết định chờ ghép vào canvas
 
-- 18/12 (chủ dự án): bỏ ô Mệnh đề ở cột công cụ Soạn thảo; lối vào Mệnh đề là ＋ tab › Mệnh đề, cảnh báo ở cột Kiểm tra (theo T4, T15; 09 M6 đã sửa). **Đã ghép vào A0 ngày 22/12** (ray không còn ô Mệnh đề; A1.2 #95, A26, F5 ghi theo). Còn: A8 «Lối vào» và F27 (đủ đáp án, cảnh bắt đầu; Người nói, Người nhận chỉ ở «Sửa lượt») sửa ở P-T21.
+- 18/12 (chủ dự án): bỏ ô Mệnh đề ở cột công cụ Soạn thảo; lối vào Mệnh đề là ＋ tab › Mệnh đề, cảnh báo ở cột Kiểm tra (theo T4, T15; 09 M6 đã sửa). **Cảnh báo ở cột Kiểm tra đã đổi 24/12:** vào tab Mệnh đề và Cần xử lý, cột Kiểm tra chỉ xem câu chữ (A1.2 #115, #118). **Đã ghép vào A0 ngày 22/12** (ray không còn ô Mệnh đề; A1.2 #95, A26, F5 ghi theo). Còn: A8 «Lối vào» và F27 (đủ đáp án, cảnh bắt đầu; Người nói, Người nhận chỉ ở «Sửa lượt») sửa ở P-T21.
 
 ## Chờ đưa lên canvas
 
 - **A10** (23/12, chủ dự án chốt 09:47): «Hệ cấp bậc, cây kỹ năng, chỉ số» (`wiki.stat`) chuyển từ Nâng cao xuống Cơ bản; bậc con và luật nối hai hệ thuộc «Quan hệ nâng cao». Phiếu dựng màn ([P-B84](../phieu/P-B84-bo-cong-cu-cua-truyen.md)) lấy mức ở `danh_muc_ma.toml`, không theo bản sao. Gói LitRPG bật thêm «Quan hệ nâng cao» (chủ dự án chốt 14:01), để có bậc con.
 - **A18 §Cấp bậc** (23/12, theo A10): hàng «So sánh, luật nối hai hệ» tách thành «So trong cùng hệ: Có, Có» và «Luật nối hai hệ: —, Có»; dòng 77 bỏ «so sánh trong cùng hệ» khỏi phần Nâng cao.
 
+- **F7** (24/12, theo A1.2 #118): bỏ «Kiểm tra» khỏi hai câu nêu nơi đề xuất «Có thể trùng» (§3 dòng dẫn, hàng Ngưỡng). Repo đã sửa, canvas chờ P-T21, nên bản chép F7 tạm khác canvas ở hai chỗ này.
+- **Chủ dự án chốt 24/12 23:42:** ngưỡng của Kiểm tra (#115) dùng đúng số thiết kế, bật sẵn, chỉ hiện trong mục Kiểm tra; khung phụ xếp chồng (#116) cao ít nhất 240 px mỗi khung; Quyển còn bản thảo thì bản thảo về Truyện như F7, lõi sửa ở [P-A66](../phieu/P-A66-xoa-quyen-con-ban-thao.md). Chữ «Cần chốt» ở A1.2 #115, #116 bỏ khi sửa canvas.
+
 ## Thay đổi canvas đã đồng bộ
+
+### 24/12 · Kiểm tra trong lúc viết, bớt thiết kế lặp, bốn chỗ hai cách làm
+
+Canvas phiên bản `1798123671-83e7`. Chép lại A0, A1.1, A1.2, A5, A7, A8, A13, A20, A21, A23, A24, A26–A28, F5, F7, F9, P10, P10b, `canvas.json`; 64 trong 66 bảng khớp canvas từng byte. Sinh lại `van-ban/`.
+
+**A22 và A25 còn là bản `1798042426-8033`:** phiếu P-B70 (#796) và P-B78 (#778) đang có PR mở và trỏ vào dòng của hai bảng này, nên chép sau khi hai PR gộp. Khác biệt chưa chép: A22 bỏ bản thử sao lưu (sang B4), A25 §4 bỏ bản thử (sang A5), §2 rút gọn hộp; cả hai đổi tên mục «Tình huống chung».
+
+- **A0 · Kiểm tra** (A1.2 #115): năm mục (Lượng chữ, câu, đoạn; Thành phần văn bản khi có chọn bộ định dạng; Từ lặp gần nhau; Độ dài câu và đoạn; Từ khóa Wiki), Bỏ qua ở chỗ này / Chương này / cả Truyện, mở được thành khung phụ; ngưỡng theo ngôn ngữ ở Cài đặt › Soạn thảo. Ghi chú và Mệnh đề không còn ở Kiểm tra. Các số ngưỡng là đề xuất, chưa vào `tham_so_mac_dinh.toml`.
+- **A1.2 #116:** hai khung phụ chỉ mở khi đủ chỗ (chính ≥ 560 px, mỗi phụ ≥ 320 px); không đủ thì đề xuất mở ở tab mới. Chưa áp vào A0.
+- **Bớt 6 bản thử lặp** (A1.2 #117; 33 còn 27): tên bảng và số mục giữ nguyên, chỗ bỏ có lời chỉ sang nơi xem. A20 §3 → A26 §1; A23 §2 → A23 §1; A23 §4 → A8; A24 §4 → A13 §2; A25 §4 → A5; A26 §3 → A26 §1 và A5. Tình huống chung (trống, tải, lỗi, chỉ đọc, khóa) vẽ một nơi ở **A1.1 §6**; mục «Tình huống chung» của các bảng đã chép đổi tên «Tình huống của màn này», chỉ còn phần riêng.
+- **Bốn chỗ hai cách làm** (A1.2 #118): Xóa Quyển chỉ bỏ nhóm (A20 §1 theo F7 §1); Mục tiêu viết một hộp cho hai mức (A26 §2, A27); «Mục tiêu chương» đổi tên «Độ dài chương dự kiến» (A0, P10, P10b; khóa `goal` giữ nguyên); mâu thuẫn dữ liệu và hồ sơ trùng vào Cần xử lý; tên dịch duyệt ở A28, «Cho vào gói» theo người nhận ở A26 §2.
+- Đặc tả sửa theo: 09 M6 (nơi hiện cảnh báo mệnh đề), 16 (lối vào Gộp hồ sơ).
+- Số dòng dời ở các phiếu chưa xong có trỏ vào các bảng trên (P-B72, P-B80, P-B82, P-B86, P-D07, P-M67) và ở tra cứu §A, §C1, §D. P-B76 đang có PR mở (#777) nên không sửa: trong bản mới, A24 §5 ở dòng 121–143 (`van-ban`), `S_w` ở 592–625, `sItem` của A0 ở 4464–4492.
+- **Lệch đã chốt 23:42:** Quyển còn bản thảo thì bản thảo về Truyện như F7 và A20; [P-B80](../phieu/P-B80-luu-tru-xoa-khoi-phuc.md) đã sửa, lõi ở [P-A66](../phieu/P-A66-xoa-quyen-con-ban-thao.md).
 
 ### 23/12 · Logo chính thức; phân loại vùng cần thu nhỏ
 

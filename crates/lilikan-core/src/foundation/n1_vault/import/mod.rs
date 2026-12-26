@@ -113,12 +113,22 @@ pub enum ImportComparison {
 /// Cha hiện có đã được chọn lấy bản trong gói cho lô codec này.
 #[derive(Default)]
 pub struct ImportLoadContext {
+    module_records: Vec<serde_json::Value>,
+    package_chapters: BTreeSet<Uuid>,
     kept_docs: std::sync::Arc<BTreeSet<Uuid>>,
     take_incoming: BTreeSet<Uuid>,
     copy_sources: BTreeMap<Uuid, Uuid>,
 }
 
 impl ImportLoadContext {
+    /// Toàn bộ bản ghi của codec hiện tại sau ánh xạ, kể cả hàng được giữ ở máy.
+    pub fn module_records(&self) -> &[serde_json::Value] {
+        &self.module_records
+    }
+    /// Kiểm Chương có trong gói theo ID đích, độc lập với lựa chọn nhập.
+    pub fn contains_chapter(&self, id: Uuid) -> bool {
+        self.package_chapters.contains(&id)
+    }
     /// Đúng khi N1 giữ đầu khác gói theo lựa chọn Giữ của Doc hoặc Chương.
     /// Tra theo ID đích codec nhận được. Dùng lại đầu giống hệt trả sai.
     pub fn keeps_local_doc(&self, doc: Uuid) -> bool {
@@ -135,6 +145,29 @@ impl ImportLoadContext {
     }
 }
 
+/// Ngữ cảnh các Doc giữ đầu bản máy khi so trước khi ghi.
+/// Không dùng lại `ImportLoadContext` vì lúc so chưa biết nhóm nào lấy bản gói.
+#[derive(Default)]
+pub struct ImportCompareContext {
+    kept_docs: BTreeSet<Uuid>,
+}
+
+impl ImportCompareContext {
+    pub(super) fn new(kept_docs: BTreeSet<Uuid>) -> Self {
+        Self { kept_docs }
+    }
+
+    pub(super) fn is_empty(&self) -> bool {
+        self.kept_docs.is_empty()
+    }
+
+    /// Đúng khi Doc có đầu khác gói và đang giữ bản máy (thật hoặc giả định khi xem trước).
+    /// Tra theo ID đích codec nhận được.
+    pub fn keeps_local_doc(&self, doc: Uuid) -> bool {
+        self.kept_docs.contains(&doc)
+    }
+}
+
 /// ID đã có ở đích. Revision chỉ tái sử dụng được khi toàn bộ payload trùng.
 #[derive(Debug, PartialEq, Eq)]
 pub struct ImportMatch {
@@ -144,6 +177,8 @@ pub struct ImportMatch {
     pub conflict: Option<AppError>,
     pub using_stories: Vec<Uuid>,
     pub local_state: Option<ImportLocalState>,
+    /// Các Doc mà nếu giữ bản máy ở tất cả thì mục này hết xung đột (chỉ dùng gợi ý xem trước).
+    pub settled_by_keeping: Vec<Uuid>,
 }
 
 /// Kiểm và xem trước gói v2 dạng thư mục hoặc tệp ZIP; giữ nguyên byte của nguồn

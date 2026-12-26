@@ -1,0 +1,333 @@
+<!-- Khung trang Cài đặt (A22 mục 2): cột nhóm 272 px và ba nhóm Giao diện, Phím tắt, Trợ giúp. Soạn thảo và Dữ liệu
+     nhận nội dung qua props. -->
+<script lang="ts">
+  import { tick, untrack, type Snippet } from "svelte";
+  import { t } from "../../i18n/translate";
+  import type { ViewState } from "../../shell/view-state";
+  import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
+  import Button from "../../ui/basic/Button.svelte";
+  import AppearanceGroup from "./AppearanceGroup.svelte";
+  import HelpGroup from "./HelpGroup.svelte";
+  import SearchBox from "./SearchBox.svelte";
+  import {
+    findSettings,
+    GROUPS,
+    type AppearanceValues,
+    type Group,
+    type SettingEntry,
+    type SoftwareLicense,
+  } from "./settings";
+  import type { Bindings } from "./shortcuts";
+  import ShortcutsGroup from "./ShortcutsGroup.svelte";
+
+  interface Props {
+    state: ViewState;
+    initialQuery: string;
+    appearance: AppearanceValues;
+    bindings: Bindings;
+    licenses: readonly SoftwareLicense[];
+    onappearance: (values: AppearanceValues) => void;
+    onbindings: (bindings: Bindings) => void;
+    onback: () => void;
+    // Nội dung của hai nhóm do phiếu khác dựng (P-B78, P-B26); nhận cờ khóa lệnh ghi.
+    write?: Snippet<[boolean]>;
+    data?: Snippet<[boolean]>;
+  }
+
+  let {
+    state: situation,
+    initialQuery,
+    appearance,
+    bindings,
+    licenses,
+    onappearance,
+    onbindings,
+    onback,
+    write,
+    data,
+  }: Props = $props();
+
+  const ICONS: Record<Group, string> = {
+    look: "M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.6 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.4-9-7.4Z",
+    write: "m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4",
+    keys: "M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8",
+    data: "M12 4v12M7 11l5 5 5-5M4 20h16",
+    help: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01",
+  };
+
+  let group = $state<Group>("look");
+  let query = $state(untrack(() => initialQuery));
+  let content = $state<HTMLElement>();
+
+  // Kho khóa hoặc chỉ đọc: thiết lập mờ đi, Trợ giúp vẫn đọc.
+  const locked = $derived(situation === "read_only" || situation === "locked");
+  const searching = $derived(query.trim() !== "");
+  const results = $derived(searching ? findSettings(query, t) : []);
+  const slot = $derived(
+    group === "write" ? write : group === "data" ? data : undefined,
+  );
+
+  async function show(next: Group, id?: string) {
+    group = next;
+    query = "";
+    await tick();
+    const row = id && content?.querySelector(`[data-setting="${id}"]`);
+    // Điều khiển đang khóa không nhận focus; khi đó đứng ở tên thiết lập.
+    const target =
+      (row &&
+        (row.querySelector<HTMLElement>(
+          '[data-control] :is(button, input):enabled:not([tabindex="-1"], [aria-disabled="true"])',
+        ) ??
+          row.querySelector<HTMLElement>("[data-label]"))) ||
+      content?.querySelector<HTMLElement>("h2");
+    target?.scrollIntoView({ block: "nearest" });
+    target?.focus();
+  }
+
+  const open = (entry: SettingEntry) => void show(entry.group, entry.id);
+</script>
+
+<div class="settings" data-settings-general>
+  <aside aria-label={t("settings_general.groups")}>
+    <h1>{t("settings_general.title")}</h1>
+    <SearchBox
+      label={t("settings_general.search")}
+      placeholder={t("settings_general.search_placeholder")}
+      bind:value={query}
+    />
+    <nav aria-label={t("settings_general.groups")}>
+      {#each GROUPS as item (item)}
+        <button
+          type="button"
+          class="group"
+          aria-current={!searching && item === group ? "page" : undefined}
+          onclick={() => {
+            group = item;
+            query = "";
+          }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={ICONS[item]} />
+          </svg>
+          <span>
+            <strong>{t(`settings_general.group.${item}`)}</strong>
+            <small>{t(`settings_general.group.${item}.description`)}</small>
+          </span>
+        </button>
+      {/each}
+    </nav>
+    <div class="return">
+      <Button label={t("settings_general.back")} onclick={onback} />
+    </div>
+  </aside>
+
+  <section
+    class="content"
+    aria-labelledby="settings-general-heading"
+    bind:this={content}
+  >
+    {#if situation === "read_only" || situation === "busy" || situation === "locked"}
+      <div class="notice">
+        <ViewStateNotice state={situation} />
+        {#if locked}
+          <p>{t("settings_general.locked")}</p>
+        {/if}
+      </div>
+    {/if}
+
+    <h2 id="settings-general-heading" tabindex="-1">
+      {searching
+        ? t("settings_general.results", { query: query.trim() })
+        : t(`settings_general.group.${group}`)}
+    </h2>
+
+    {#if searching}
+      <p class="lead" role="status">
+        {results.length
+          ? t("settings_general.result_count", { count: results.length })
+          : t("settings_general.no_result")}
+      </p>
+      <div class="results">
+        {#each results as entry (entry.labelKey)}
+          <button type="button" onclick={() => open(entry)}>
+            <strong>{t(entry.labelKey)}</strong>
+            <small>{t(`settings_general.group.${entry.group}`)}</small>
+          </button>
+        {/each}
+      </div>
+    {:else if group === "write" || group === "data"}
+      {#if slot}
+        {@render slot(locked)}
+      {:else}
+        <p class="lead">{t("settings_general.empty_group")}</p>
+      {/if}
+    {:else}
+      <p class="lead">{t(`settings_general.${group}.lead`)}</p>
+      {#if group === "look"}
+        <AppearanceGroup
+          values={appearance}
+          disabled={locked}
+          onchange={onappearance}
+        />
+      {:else if group === "keys"}
+        <ShortcutsGroup {bindings} disabled={locked} onchange={onbindings} />
+      {:else}
+        <HelpGroup {licenses} onshortcuts={() => void show("keys", "filter")} />
+      {/if}
+    {/if}
+  </section>
+</div>
+
+<style>
+  .settings {
+    display: flex;
+    align-items: stretch;
+    min-block-size: calc(var(--space-8) * 9);
+  }
+
+  /* 272 px như trang Cài đặt đang chạy. */
+  aside {
+    box-sizing: border-box;
+    flex: 0 0 calc(3 * var(--space-8) + var(--space-7) + var(--space-2));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-5) var(--space-3) var(--space-3);
+    border-inline-end: var(--border-width) solid var(--color-line);
+    background: color-mix(in srgb, var(--color-bg) 95%, var(--color-text));
+  }
+
+  h1,
+  h2 {
+    margin: 0;
+    font-family: var(--font-writing);
+    font-weight: var(--font-weight-medium);
+    font-size: calc(
+      var(--font-size-page-title) - var(--space-2) - var(--space-1) / 2
+    );
+    line-height: 1.15;
+  }
+
+  h1 {
+    margin-inline: var(--space-2);
+  }
+
+  h2 {
+    outline: 0;
+    overflow-wrap: anywhere;
+  }
+
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--space-1) / 2);
+  }
+
+  .group {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--space-2) + var(--space-1) / 2);
+    box-sizing: border-box;
+    min-block-size: calc(var(--space-7) + var(--space-1) / 2);
+    padding: calc(var(--space-3) / 2) calc(var(--space-2) + var(--space-1) / 2);
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .group:hover,
+  .results button:hover {
+    background: var(--color-selected);
+  }
+
+  .group[aria-current="page"] {
+    box-shadow: inset calc(var(--space-3) / 4) 0 var(--color-accent);
+    background: var(--color-paper);
+  }
+
+  .group:focus-visible,
+  .results button:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+  }
+
+  svg {
+    flex: none;
+    inline-size: calc(var(--space-4) + var(--space-1));
+    block-size: calc(var(--space-4) + var(--space-1));
+    fill: none;
+    stroke: var(--color-text-muted);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  strong {
+    font-weight: var(--font-weight-strong);
+  }
+
+  small {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+  }
+
+  .return {
+    margin-block-start: auto;
+  }
+
+  .content {
+    flex: 1;
+    min-inline-size: 0;
+    padding: var(--space-5) 0 var(--space-8) var(--space-6);
+  }
+
+  .notice {
+    margin-block-end: var(--space-3);
+  }
+
+  .notice p,
+  .lead {
+    margin: var(--space-2) 0 0;
+    color: var(--color-text-muted);
+  }
+
+  .notice p {
+    font-size: var(--font-size-secondary);
+  }
+
+  .content :global(.block) {
+    max-inline-size: calc(13 * var(--space-8) + 2 * var(--space-6));
+    margin-block-start: var(--space-5);
+  }
+
+  .content :global(.block > h3) {
+    margin: 0 0 var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+  }
+
+  .results {
+    margin-block-start: var(--space-4);
+  }
+
+  .results button {
+    display: block;
+    inline-size: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-block-end: var(--border-width) solid var(--color-line);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+</style>

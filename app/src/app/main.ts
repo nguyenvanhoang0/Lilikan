@@ -6,6 +6,7 @@ import {
   applyAppearance,
   DEFAULT_LAYOUT_STYLE,
   DEFAULT_THEME,
+  THEMES,
 } from "../lib/ui/token/appearance";
 import { TAURI_COMMANDS } from "../lib/bridge/commands";
 import { isTauri, onWindowCloseRequested } from "../lib/bridge/runtime";
@@ -50,9 +51,12 @@ if (incidentWindow && (incident === "crash" || incident === "unresponsive")) {
   // Dưới 1.024 px vỏ tự dùng kiểu Phẳng; lựa chọn của tác giả (nay là mặc định của danh mục, P10 nối sau)
   // được giữ để áp lại khi cửa sổ rộng ra (quyết định P-B02 05/12, L3 §1). Catalog tự chọn kiểu nên không áp.
   const narrowLayout = matchMedia("(width < 1024px)");
+  // Chủ đề đang đặt trên `:root` được giữ nguyên: tác giả có thể đã đổi nó ở Cài đặt (phiếu P-B77).
   const applyShellAppearance = () =>
     applyAppearance(
-      DEFAULT_THEME,
+      THEMES.find(
+        (theme) => theme === document.documentElement.dataset.chuDe,
+      ) ?? DEFAULT_THEME,
       narrowLayout.matches ? "flat" : DEFAULT_LAYOUT_STYLE,
     );
   applyShellAppearance();

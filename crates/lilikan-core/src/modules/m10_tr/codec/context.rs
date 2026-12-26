@@ -329,7 +329,7 @@ pub(super) fn load(
 ) -> Result<(), AppError> {
     let incoming = records
         .iter()
-        .filter(|r| r["kind"] != TR_SOURCE_KIND)
+        .filter(|r| r["kind"] != TR_SOURCE_KIND && r["kind"] != super::review::KIND)
         .map(parse)
         .collect::<Result<Vec<_>, _>>()?;
     if let Some(ctx) = context {

@@ -76,6 +76,15 @@
       "archived"
      ]
     },
+    "gender": {
+     "enum": [
+      "male",
+      "female",
+      "other",
+      null
+     ],
+     "description": "Giới tính theo mã của trường mặc định, sau khi đi theo chuyển hướng; null khi chưa đặt hoặc không ra một mã duy nhất. Thêm 24/12, P-M71 làm bên cung cấp; trước đó trường không có mặt"
+    },
     "redirected_from": {
      "anyOf": [
       {

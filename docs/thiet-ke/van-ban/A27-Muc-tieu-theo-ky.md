@@ -25,7 +25,7 @@ Kho chỉ đọc. Bạn vẫn xem được mục tiêu và lịch sử chỉ ti�
 Ghi hoạt động đang tắt ở Mùa gió chướng từ 19/12. Mục tiêu theo tiếng, phút, phiên hiện «Tạm dừng do tắt theo dõi» ở những ngày này, không tính là chưa đạt; mục tiêu theo Chương vẫn đếm.
 Cài đặt › Ghi hoạt động
 Phiên viết
-Ở mức Cơ bản, hàng mục của Hành trình viết có Phiên, Cột mốc, Tiến độ, Sản lượng (A26 mục 2). Mục tiêu theo kỳ thuộc mức Nâng cao nên không có trong danh sách; mục tiêu đã đặt vẫn giữ trong kho.
+Ở mức Cơ bản, hàng mục của Hành trình viết có Phiên, Cột mốc, Tiến độ, Sản lượng (A26 mục 2). Mục tiêu số tiếng mỗi ngày đặt ở ⋯ tài liệu › Mục tiêu viết…; cùng một hộp, lên Nâng cao thì thêm Đo theo, Mỗi, Phạm vi và danh sách này. Mục tiêu đã đặt vẫn giữ trong kho.
 Chưa đọc được mục tiêu.
 Kho đang bận. Thử lại sau giây lát.
 Thử lại
@@ -43,7 +43,7 @@ Lịch sử chỉ tiêu
 Đưa lại
 Hoàn tác
 Hành trình viết › Mục tiêu
-##### Tạo mục tiêu
+##### Mục tiêu viết
 Đo theo
 Mỗi
 Phạm vi
@@ -149,7 +149,7 @@ Một lần bấm hoặc phím là một thao tác; tính từ vùng viết.
 |---|---|---|---|---|---|---|
 | Mục Mục tiêu | A27 mục 1 | Tab Hành trình viết › hàng mục | Tab Soạn thảo | 1 từ tab | Quay lại vùng viết | A26 mục 2 chưa có Mục tiêu trên hàng mục; thêm khi ghép |
 | Số hôm nay | A27 mục 1 (thanh trạng thái) | Thanh trạng thái › mục Mục tiêu (stGoal, đã có ở A0, mặc định tắt) | Thanh trạng thái | 1 | Về vùng viết | A0 hiện «Mục tiêu» tĩnh; nối với mục tiêu ngày đã ghim |
-| Mục tiêu viết (F25) | A26 mục 2 | ⋯ tài liệu › Mục tiêu viết… | Cửa sổ vừa | 2 | Về ⋯ | Bỏ «Chương này» theo quyết định 22/12 (P-T21 mục 8) |
+| Mục tiêu viết (F25) | A26 mục 2 | ⋯ tài liệu › Mục tiêu viết… | Cửa sổ vừa | 2 | Về ⋯ | Cùng hộp với Tạo mục tiêu…; Cơ bản chỉ hiện số tiếng mỗi ngày (A1.2 #118) |
 | Thẻ ghim ở Thư viện | 09 M8 §2 | Thư viện, Truyện, Quyển | Khối tóm tắt | 1 | Tab giữ phạm vi | Chưa vẽ thẻ ghim; dùng thẻ tóm tắt Hành trình viết của A26 |
 
 ### 6 · Bảng tương tác

@@ -46,6 +46,8 @@
     hint: SearchHint;
     onback: () => void;
     onopen: (target: SearchOpenTarget) => void;
+    // Nằm trong tab của Soạn thảo: tên ở thanh tab, không có lối rời trang (A1.2 #99, phiếu P-B77).
+    embedded?: boolean;
   }
 
   let {
@@ -54,6 +56,7 @@
     hint,
     onback,
     onopen,
+    embedded = false,
   }: Props = $props();
 
   // Tần suất chỉ dùng cho mô phỏng tiến độ; P-B29 nhận vòng đời nền thật.
@@ -498,6 +501,7 @@
   function searchKeys(event: KeyboardEvent) {
     if (event.isComposing || event.defaultPrevented) return;
     if (event.key === "Escape") {
+      if (embedded) return;
       event.preventDefault();
       onback();
       return;
@@ -539,9 +543,16 @@
 
 <svelte:window onkeydown={searchKeys} />
 
-<section class="search-page" data-search-page aria-labelledby="search-title">
+<section
+  class="search-page"
+  data-search-page
+  aria-label={embedded ? t("search.title") : undefined}
+  aria-labelledby={embedded ? undefined : "search-title"}
+>
   <header class="header" data-search-header>
-    <h1 id="search-title">{t("search.title")}</h1>
+    {#if !embedded}
+      <h1 id="search-title">{t("search.title")}</h1>
+    {/if}
     <SegmentedControl
       label={t("search.level.label")}
       value={preferences.level}
@@ -555,9 +566,11 @@
         resetPosition();
       }}
     />
-    <button type="button" class="link back" onclick={onback}>
-      ← {t("search.back")}
-    </button>
+    {#if !embedded}
+      <button type="button" class="link back" onclick={onback}>
+        ← {t("search.back")}
+      </button>
+    {/if}
   </header>
 
   <div class="query" role="search">
@@ -777,7 +790,9 @@
         <p>{t(`search.empty.${emptyState}_detail`)}</p>
         {#if emptyState === "rebuilding"}
           <progress aria-label={t("search.index.rebuilding")}></progress>
-          <Button label={t("search.back")} onclick={onback} />
+          {#if !embedded}
+            <Button label={t("search.back")} onclick={onback} />
+          {/if}
         {:else if emptyState === "missing" && commands?.searchIndexRebuild}
           <Button
             variant="primary"

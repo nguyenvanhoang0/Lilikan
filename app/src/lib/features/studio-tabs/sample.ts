@@ -57,10 +57,25 @@ export const NOTES: StudioDoc = {
   ]),
 };
 
+// Bản thứ tư để thử tab đã đủ ba khung (phiếu P-B99).
+export const CHAPTER_10: StudioDoc = {
+  docId: "sample-chapter-10",
+  title: "Con nước rằm",
+  label: "Chương 10 · Con nước rằm",
+  kicker: "Mùa gió chướng › Quyển 2",
+  role: "side",
+  lang: "vi",
+  content: paragraphs("c10-", [
+    "Nước lên từ nửa đêm, liếm qua bậc thềm thứ hai.",
+    "Ông Sáu buộc lại đò, không đợi khách.",
+  ]),
+};
+
 export const SAMPLE_DOCS: readonly StudioDoc[] = [
   CHAPTER_12,
   CHAPTER_11,
   NOTES,
+  CHAPTER_10,
 ];
 
 // Không gian mở đầu: tab viết Một khung, Chương 12 là bản chính đang sửa.

@@ -791,3 +791,57 @@ fn m61_skips_purged_story() {
         0
     );
 }
+
+// Nghiệm thu P-A65 ca 19: ý tưởng giữ Quyển mới lại khi hoàn tác dời.
+#[test]
+fn undoing_a_gather_keeps_a_volume_with_ideas() {
+    use crate::foundation::n2_library::{
+        MoveChapters, MoveVolume, move_chapters, narrative_stamp, undo_move_chapters,
+    };
+    let (_dir, vault, _, story) = fixture();
+    let context = vault
+        .read(DbFile::Workspace, |db| {
+            Ok(root_context(db, story.0)?.unwrap())
+        })
+        .unwrap();
+    let chapter = lib_chapter_create(
+        &vault,
+        LibChapterCreateReq {
+            op_id: OpId::new(),
+            story_id: story,
+            volume_id: None,
+            context_id: None,
+        },
+        NOW,
+    )
+    .unwrap()
+    .chapter_id;
+    let req = MoveChapters {
+        op_id: OpId::new(),
+        story_id: story,
+        context_id: context,
+        stamp: vault
+            .read(DbFile::Workspace, |db| narrative_stamp(db, context))
+            .unwrap(),
+        volume: MoveVolume::New,
+        moves: vec![(chapter, None)],
+    };
+    let volume = move_chapters(&vault, req.clone(), NOW, &[])
+        .unwrap()
+        .volume_id
+        .unwrap();
+    let idea = create(&vault, story.0, None, BODY);
+    place_idea_in_volume(&vault, OpId::new(), idea, context, volume, NOW).unwrap();
+    undo_move_chapters(&vault, OpId::new(), req.op_id, NOW, &[], IDEA_VOLUME_HOOKS).unwrap();
+    assert_eq!(idea_volume(&vault, idea, context).unwrap(), Some(volume));
+    let inside: i64 = vault
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT count(*) FROM chapter_placements WHERE volume_id = ?1",
+                [volume.to_bytes()],
+                |row| row.get(0),
+            )?)
+        })
+        .unwrap();
+    assert_eq!(inside, 0);
+}

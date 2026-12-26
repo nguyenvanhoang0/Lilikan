@@ -18,9 +18,15 @@
     docHref: (target: DocTarget) => string;
     // Dòng phụ dưới tên, đã dịch.
     note?: string;
+    // Lệnh ở cuối mỗi dòng (phiếu P-B60). `index` là chỗ của dòng, để trả focus sau khi dòng rời danh sách.
+    action?: {
+      label: string;
+      locked: boolean;
+      run: (draft: Draft, index: number) => void;
+    };
   }
 
-  let { library, home, first, docHref, note }: Props = $props();
+  let { library, home, first, docHref, note, action }: Props = $props();
 
   let more = $state.raw<readonly Draft[]>([]);
   // Vị trí lượt kế và tổng theo lượt tải sau cùng; `null` là mới có lượt đầu.
@@ -58,13 +64,21 @@
     await tick();
     list?.querySelectorAll<HTMLElement>("a")[shown]?.focus();
   }
+
+  // Focus vào dòng ở chỗ `index`, hoặc dòng cuối khi danh sách ngắn hơn. `false` là không còn dòng nào.
+  export function focusRow(index: number): boolean {
+    const links = list?.querySelectorAll<HTMLElement>("a") ?? [];
+    const link = links[Math.min(index, links.length - 1)];
+    link?.focus();
+    return link !== undefined;
+  }
 </script>
 
 {#if drafts.length === 0}
   <p class="empty">{t("library.draft.none")}</p>
 {:else}
   <ul bind:this={list}>
-    {#each drafts as draft (draft.doc_id)}
+    {#each drafts as draft, index (draft.doc_id)}
       <li>
         <a
           href={docHref({
@@ -82,6 +96,13 @@
             {editedText(draft.updated_utc_ms)}
           </time>
         </a>
+        {#if action}
+          <Button
+            label={action.label}
+            disabled={action.locked}
+            onclick={() => action.run(draft, index)}
+          />
+        {/if}
       </li>
     {/each}
   </ul>
@@ -112,11 +133,17 @@
   }
 
   li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
     border-block-end: var(--border-width) solid var(--color-line);
   }
 
   a {
     display: flex;
+    flex: 1 1 calc(var(--space-8) * 4);
+    min-inline-size: 0;
     align-items: center;
     gap: var(--space-3);
     padding: var(--space-2) var(--space-1);

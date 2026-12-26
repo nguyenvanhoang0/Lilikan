@@ -11,7 +11,7 @@
   import { isComposing } from "../../ui/overlay/keyboard";
   import type { MenuItem } from "../../ui/overlay/menu";
   import FrameArea from "./FrameArea.svelte";
-  import type { LayoutId, LayoutRatios } from "./layout";
+  import type { LayoutId, LayoutRatios, Size } from "./layout";
   import PagePlaceholder from "./PagePlaceholder.svelte";
   import type { StudioDoc, StudioView } from "./sources";
   import {
@@ -20,14 +20,20 @@
     closeFrame,
     closeTab,
     documentName,
+    findDoc,
     findFrame,
     findMain,
     mainInOtherTab,
     nextLayout,
     openFrame,
+    openFrameInNewTab,
     openTab,
     openView,
+    planFrame,
     renameTab,
+    replaceableFrame,
+    replaceFrame,
+    revealFrame,
     selectChild,
     setFrameGap,
     setLayout,
@@ -37,6 +43,8 @@
     swapFrame,
     tabHoldsMain,
     takeEdit,
+    type NewFrame,
+    type NoRoomReason,
     type StudioTab,
     type Workspace,
   } from "./tabs";
@@ -61,11 +69,18 @@
 
   type Prompt =
     | { readonly kind: "close_tab"; readonly tabId: string }
-    | { readonly kind: "set_main"; readonly frameId: string };
+    | { readonly kind: "set_main"; readonly frameId: string }
+    | {
+        readonly kind: "no_room";
+        readonly tabId: string;
+        readonly frame: NewFrame;
+        readonly reason: NoRoomReason;
+      };
 
   let space = $state.raw(untrack(() => initial));
   let prompt = $state.raw<Prompt | null>(null);
   let root = $state<HTMLElement>();
+  let panels = $state<HTMLElement>();
   // Tiêu điểm chờ hộp hỏi đóng hẳn, vì `Dialog` trả tiêu điểm về chỗ cũ ở bước cuối.
   let afterPrompt: (() => void) | null = null;
 
@@ -165,32 +180,53 @@
     if (focus) void tick().then(focus);
   }
 
+  function ask(next: Prompt, onleave: (() => void) | null = null): void {
+    prompt = next;
+    afterPrompt = onleave;
+  }
+
+  // Như `update`; đang có hộp hỏi thì đóng hộp trước, tiêu điểm chờ hộp đóng hẳn.
+  function settle(next: Workspace, focus: () => void): void {
+    if (!prompt) {
+      update(next, focus);
+      return;
+    }
+    prompt = null;
+    afterPrompt = focus;
+    update(next);
+  }
+
   // ---------- thao tác ----------
 
   function requestCloseTab(tabId: string): void {
     const tab = space.tabs.find((item) => item.id === tabId);
     if (!tab) return;
-    if (tabHoldsMain(tab)) prompt = { kind: "close_tab", tabId };
+    if (tabHoldsMain(tab)) ask({ kind: "close_tab", tabId });
     else update(closeTab(space, tabId), focusContent);
   }
 
   function requestMain(frameId: string): void {
     if (findFrame(space, frameId)?.frame.role !== "side") return;
-    if (mainInOtherTab(space, frameId)) prompt = { kind: "set_main", frameId };
+    if (mainInOtherTab(space, frameId)) ask({ kind: "set_main", frameId });
     else update(setMain(space, frameId), () => focusFrame(frameId));
   }
 
   function confirmPrompt(): void {
-    const asked = prompt;
-    prompt = null;
-    if (!asked) return;
-    if (asked.kind === "close_tab") {
-      update(closeTab(space, asked.tabId));
-      afterPrompt = focusContent;
+    if (!prompt) return;
+    if (prompt.kind === "close_tab") {
+      settle(closeTab(space, prompt.tabId), focusContent);
+    } else if (prompt.kind === "set_main") {
+      const { frameId } = prompt;
+      settle(setMain(space, frameId), () => focusFrame(frameId));
     } else {
-      update(setMain(space, asked.frameId));
-      afterPrompt = () => focusFrame(asked.frameId);
+      showDoc(openFrameInNewTab(space, prompt.frame), prompt.frame.docId);
     }
+  }
+
+  function replaceSide(): void {
+    if (prompt?.kind !== "no_room" || !replaceable) return;
+    const { frame } = prompt;
+    showDoc(replaceFrame(space, replaceable.id, frame), frame.docId);
   }
 
   // Đổi chỗ dời khung trong cây DOM theo thứ tự đọc; trình duyệt bỏ vị trí cuộn và tiêu điểm của phần tử bị
@@ -212,13 +248,41 @@
     update(id === NEW_TAB ? openTab(space) : openView(space, id), focusContent);
   }
 
-  function openDoc(tabId: string, doc: StudioDoc): void {
+  // Đọc thẳng từ DOM: `ResizeObserver` báo chậm hơn cửa sổ một nhịp.
+  const areaSize = (): Size => ({
+    width: panels?.clientWidth ?? 0,
+    height: panels?.clientHeight ?? 0,
+  });
+
+  function showDoc(next: Workspace, docId: string): void {
+    const opened = findDoc(next, docId)?.frame.id;
+    if (!opened) return;
+    settle(revealFrame(next, opened, areaSize()), () => focusFrame(opened));
+  }
+
+  // Cửa vào chung của mọi lối mở khung phụ (phiếu P-B99); `doc` phải có trong `documents`. Không đủ chỗ thì hỏi.
+  // Hủy hộp hỏi thì tiêu điểm về phần tử đã gọi; `address` không có phần tử gọi nên về khung đang sửa.
+  export function requestFrame(
+    doc: StudioDoc,
+    from: "control" | "address" = "control",
+  ): void {
     const { docId, title, label, role } = doc;
-    const next = openFrame(space, tabId, { docId, title, label, role });
-    const opened = next.tabs.find((tab) => tab.id === tabId)?.frames.at(-1);
-    update(next, () => {
-      if (opened) focusFrame(opened.id);
-    });
+    const frame: NewFrame = { docId, title, label, role };
+    const plan = planFrame(space, docId, areaSize());
+    if (plan.kind === "ask") {
+      const { tabId, reason } = plan;
+      ask(
+        { kind: "no_room", tabId, frame, reason },
+        from === "address" ? focusContent : null,
+      );
+    } else if (plan.kind === "open") {
+      const { tabId, layout } = plan;
+      showDoc(openFrame(setLayout(space, tabId, layout), tabId, frame), docId);
+    } else if (plan.kind === "new_tab") {
+      showDoc(openFrameInNewTab(space, frame), docId);
+    } else {
+      showDoc(space, docId);
+    }
   }
 
   function cycleLayout(): void {
@@ -290,7 +354,32 @@
     run();
   }
 
+  const replaceable = $derived(
+    prompt?.kind === "no_room" ? replaceableFrame(space, prompt.tabId) : null,
+  );
+
+  // Vì sao nút Thay mờ; null khi thay được.
+  const replaceBlocked = $derived.by(() => {
+    if (prompt?.kind !== "no_room" || replaceable) return null;
+    const { tabId } = prompt;
+    const tab = space.tabs.find(({ id }) => id === tabId);
+    return tab?.frames.some(({ role }) => role !== "main")
+      ? t("studio_tabs.no_room.side_editing")
+      : t("studio_tabs.no_room.no_side");
+  });
+
   const promptText = $derived.by(() => {
+    if (prompt?.kind === "no_room") {
+      return {
+        title: t("studio_tabs.no_room.title"),
+        confirm: t("studio_tabs.no_room.new_tab"),
+        cancel: t("studio_tabs.no_room.cancel"),
+        lines: [
+          t(`studio_tabs.no_room.${prompt.reason}`),
+          ...(replaceBlocked ? [replaceBlocked] : []),
+        ],
+      };
+    }
     const main = findMain(space);
     if (!prompt || !main) return null;
     const lines = {
@@ -317,6 +406,7 @@
     return {
       title: t(`studio_tabs.${prompt.kind}.title`),
       confirm: t(`studio_tabs.${prompt.kind}.confirm`),
+      cancel: t("studio_tabs.dialog.cancel"),
       lines: lines[prompt.kind](),
     };
   });
@@ -342,7 +432,7 @@
       update(setFrameGap(space, space.frameGap === "gap" ? "line" : "gap"))}
   />
 
-  <div class="panels">
+  <div class="panels" bind:this={panels}>
     {#each space.tabs as tab (tab.id)}
       {@const shown = tab.id === space.activeId}
       <div
@@ -363,7 +453,7 @@
               update(setRatios(space, tab.id, layout, ratios))}
             onchild={(frameId: string, cellCount: number) =>
               update(selectChild(space, frameId, cellCount))}
-            onopen={(doc: StudioDoc) => openDoc(tab.id, doc)}
+            onopen={(doc: StudioDoc) => requestFrame(doc)}
             onmain={requestMain}
             onedit={(frameId: string) =>
               update(takeEdit(space, frameId), () => focusFrame(frameId))}
@@ -400,22 +490,31 @@
     () => prompt !== null,
     (open) => {
       if (open) return;
-      prompt = null;
+      // Esc và × báo trước khi hộp đóng; sự kiện `close` báo lần nữa, lúc đó mới đặt tiêu điểm được.
+      if (prompt) {
+        prompt = null;
+        return;
+      }
       const focus = afterPrompt;
       afterPrompt = null;
       if (focus) void tick().then(focus);
     }
   }
   title={promptText?.title ?? ""}
+  size={prompt?.kind === "no_room" ? "medium" : "confirm"}
 >
   {#each promptText?.lines ?? [] as line (line)}
     <p>{line}</p>
   {/each}
   {#snippet footer()}
-    <Button
-      label={t("studio_tabs.dialog.cancel")}
-      onclick={() => (prompt = null)}
-    />
+    <Button label={promptText?.cancel ?? ""} onclick={() => (prompt = null)} />
+    {#if prompt?.kind === "no_room"}
+      <Button
+        label={t("studio_tabs.no_room.replace")}
+        disabled={!replaceable}
+        onclick={replaceSide}
+      />
+    {/if}
     <Button
       variant="primary"
       label={promptText?.confirm ?? ""}

@@ -69,6 +69,12 @@ pub fn lib_progress_get(
     let mut stages = vault.read(DbFile::Workspace, |conn| {
         current_progress(conn, req.context_id, req.chapter_id, &req.language_tag)
     })?;
+    sort_for_display(&mut stages);
+    Ok(LibProgressGetRes { stages })
+}
+
+/// Xếp mốc theo thứ tự làm việc, từ Dự kiến tới Đã đăng.
+pub(super) fn sort_for_display(stages: &mut [ProgressRow]) {
     let order = [
         "planned",
         "writing",
@@ -83,7 +89,6 @@ pub fn lib_progress_get(
             .position(|s| *s == row.stage_code)
             .unwrap_or(order.len())
     });
-    Ok(LibProgressGetRes { stages })
 }
 
 /// Xác nhận bốn mốc nền. Mốc đăng phải qua M9, trùng ID khác dữ liệu trả `conflict.state`.

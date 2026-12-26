@@ -34,15 +34,15 @@ fn subject(context_id: ContextId, subject_id: Uuid) -> PresenceRequest {
 }
 
 impl Fixture {
-    fn run<T>(&self, action: impl FnOnce(&Transaction) -> T) -> T {
+    pub(super) fn run<T>(&self, action: impl FnOnce(&Transaction) -> T) -> T {
         self.vault
             .write(DbFile::Workspace, |tx| Ok(action(tx)))
             .unwrap()
     }
-    fn units(&self) -> Vec<NarrativeUnit> {
+    pub(super) fn units(&self) -> Vec<NarrativeUnit> {
         self.run(|tx| reader().narrative_units(tx, request(self.context)).unwrap())
     }
-    fn prose(&self, chapter: ChapterId) -> DocTarget {
+    pub(super) fn prose(&self, chapter: ChapterId) -> DocTarget {
         let doc_id = self.run(|tx| {
             DocId::from_bytes(
                 tx.query_row(
@@ -58,7 +58,7 @@ impl Fixture {
             context_id: self.context,
         }
     }
-    fn save_text(&self, target: DocTarget, ids: &[&str]) -> Uuid {
+    pub(super) fn save_text(&self, target: DocTarget, ids: &[&str]) -> Uuid {
         let e = Editor::new(self.vault.clone());
         let pane_id = "pane".to_string();
         let edit_token = e.acquire_edit_rights(target, &pane_id).unwrap();
@@ -95,7 +95,7 @@ impl Fixture {
         e.release_edit_rights(edit_token).unwrap();
         rev
     }
-    fn link(
+    pub(super) fn link(
         &self,
         scene: Uuid,
         target: DocTarget,
@@ -271,7 +271,7 @@ fn doc_position_before_offset() {
     order(&f.units(), &[(Some(c), Some(b)), (Some(c), Some(a))]);
 }
 
-fn bad(e: AppError, field: &str) {
+pub(super) fn bad(e: AppError, field: &str) {
     assert_eq!(e.code, "input.invalid");
     assert_eq!(e.fields.unwrap()[0].field, field);
 }
@@ -362,7 +362,7 @@ fn mention(
     )
     .unwrap();
 }
-fn branch(tx: &Transaction, main: ContextId, scene: Uuid) -> ContextId {
+pub(super) fn branch(tx: &Transaction, main: ContextId, scene: Uuid) -> ContextId {
     let id = ContextId::new();
     tx.execute(
         "INSERT INTO objects(object_id,kind,owner_part,owner_scope_id,created_utc_ms,updated_utc_ms)
@@ -557,7 +557,7 @@ fn fixture_matches_real_data() {
     });
 }
 
-fn save_paragraphs(f: &Fixture, target: DocTarget, items: &[(&str, &str)]) -> Uuid {
+pub(super) fn save_paragraphs(f: &Fixture, target: DocTarget, items: &[(&str, &str)]) -> Uuid {
     let e = Editor::new(f.vault.clone());
     let pane_id = "pane".to_string();
     let edit_token = e.acquire_edit_rights(target, &pane_id).unwrap();

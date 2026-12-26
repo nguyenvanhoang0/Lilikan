@@ -1,9 +1,10 @@
-<!-- Thanh điều hướng của vỏ (phiếu P-B03, A1.1 §2): Logo · Thư viện · Tìm kiếm · Trở lại vùng viết ·
+<!-- Thanh điều hướng của vỏ (phiếu P-B03, A1.1 §2, P-B92): Thư viện (icon là logo) · Tìm kiếm · Trở lại vùng viết ·
      (khoảng trống) · Cài đặt. Đích đang ở mang aria-current="page". Vùng viết tắt khi chưa có tài liệu (A1.1 §2).
      Dưới 840 px thanh chuyển Gọn, chỉ biểu tượng, nút 40 px (L3 §1–2); tên truy cập giữ bằng aria-label,
      chú giải bằng title. -->
 <script lang="ts">
   import { t } from "../lib/i18n/translate";
+  import LogoMark from "./LogoMark.svelte";
 
   interface Props {
     // Đang ở Thư viện hoặc một trang con của Thư viện (Truyện, Quyển).
@@ -85,15 +86,14 @@
   aria-label={t("shell.nav.label")}
 >
   {#if !vaultClosed}
-    <span class="logo" role="img" aria-label={t("shell.nav.logo")}>L</span>
     <a
-      class="item"
+      class="item library-item"
       href={libraryHref}
       aria-current={inLibrary ? "page" : undefined}
       aria-label={t("shell.nav.library")}
       title={t("shell.nav.library")}
     >
-      {@render icon("M4 4h4v16H4ZM10 4h4v16h-4ZM16 5.5l3.4-.9 3.1 14.8-3.4.9Z")}
+      <span class="library-logo"><LogoMark size={28} /></span>
       <span data-nav-label>{t("shell.nav.library")}</span>
     </a>
     {@render navItem(
@@ -180,38 +180,23 @@
     --rail-line-y: var(--border-width);
   }
 
-  .logo {
-    position: relative;
+  .library-item {
+    --logo-dot: var(--color-rail-logo-dot);
+  }
+
+  .library-item[aria-current="page"] {
+    --logo-dot: var(--color-logo-dot);
+  }
+
+  /* Hộp giữ chỗ bằng icon các mục khác (1.25em) để nút không cao thêm và nhãn thẳng cột;
+     logo 28 px nằm giữa hộp và tràn đều sang các phía. */
+  .library-logo {
     flex: none;
-    display: grid;
-    place-items: center;
-    align-self: center;
-    box-sizing: border-box;
-    inline-size: var(--rail-logo-size);
-    block-size: var(--rail-logo-size);
-    margin-block-end: var(--space-3);
-    border: var(--border-width) solid var(--color-logo-line);
-    border-radius: var(--rail-logo-radius);
-    background: var(--color-logo-bg);
-    color: var(--color-logo-text);
-    font: var(--font-weight-medium) var(--rail-logo-font-size) / 1
-      var(--font-writing);
-  }
-
-  .logo::after {
-    content: "";
-    position: absolute;
-    inset-inline-end: var(--space-2);
-    inset-block-end: var(--space-2);
-    inline-size: calc(var(--space-1) + var(--border-width));
-    aspect-ratio: 1;
-    border-radius: var(--radius-pill);
-    background: var(--color-logo-dot);
-  }
-
-  .rail:is([data-position="top"], [data-position="bottom"]) .logo {
-    margin-block-end: 0;
-    margin-inline-end: var(--space-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.25em;
+    block-size: 1.25em;
   }
 
   .item {

@@ -1071,6 +1071,8 @@ button.sh-fold:hover{background:var(--line2)}
 .wt-anat .n3{grid-column:2/4}
 .wt-anat .n4{grid-column:2}
 .wt-anat .n5{grid-column:3}
+.wt-ra{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.wt-ra .btn{height:28px;padding:0 8px;font-size:12px}
 </style>
 </helmet>
 <div class="wt" style="{{rootVars}}"><div class="wt-pg">
@@ -1121,7 +1123,7 @@ button.sh-fold:hover{background:var(--line2)}
           <sc-if value="{{sHasStats}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:8px"><p class="wt-h4">Chỉ số tại mốc</p><dl class="wt-kv" style="margin:0"><sc-for list="{{sStats}}" as="ss" hint-placeholder-count="2"><div><dt>{{ss.k}}</dt><dd><b>{{ss.v}}</b><small>{{ss.src}}</small></dd></div></sc-for></dl></div></sc-if>
           <sc-if value="{{sHasAttrs}}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:8px">
             <p class="wt-h4">Trạng thái tại mốc</p>
-            <dl class="wt-kv" style="margin:0"><sc-for list="{{sAttrs}}" as="sa" hint-placeholder-count="2"><div><dt>{{sa.k}}</dt><dd><b>{{sa.v}}</b><span class="badge" data-k="{{sa.kind}}">{{sa.badge}}</span><small>{{sa.src}}</small></dd></div></sc-for></dl>
+            <dl class="wt-kv" style="margin:0"><sc-for list="{{sAttrs}}" as="sa" hint-placeholder-count="2"><div><dt>{{sa.k}}</dt><dd><b>{{sa.v}}</b><span class="badge" data-k="{{sa.kind}}">{{sa.badge}}</span><small>{{sa.src}}</small><sc-if value="{{sa.can}}" hint-placeholder-val="{{ false }}"><span class="wt-ra"><button class="btn ghost" aria-label="{{sa.edA}}" onClick="{{sa.ed}}">Sửa bản ghi…</button><button class="btn ghost" aria-label="{{sa.rmA}}" onClick="{{sa.rm}}">Gỡ bản ghi</button></span></sc-if><sc-if value="{{sa.isConf}}" hint-placeholder-val="{{ false }}"><span class="wt-ra"><button class="btn ghost" onClick="{{sa.todo}}">{{sa.todoT}}</button></span></sc-if></dd></div></sc-for></dl><sc-if value="{{rmOn}}" hint-placeholder-val="{{ false }}"><p class="meta" style="margin:0">Đã gỡ {{rmN}} bản ghi. <button class="btn ghost" onClick="{{rmUndo}}">Hoàn tác</button></p></sc-if>
             <div class="wt-nav2"><button class="btn" aria-disabled="{{trPrevDis}}" onClick="{{trPrev}}">‹ Biến chuyển trước</button><button class="btn" aria-disabled="{{trNextDis}}" onClick="{{trNext}}">Biến chuyển sau ›</button></div>
           </div></sc-if>
           <sc-if value="{{formOpen}}" hint-placeholder-val="{{ false }}"><div class="wt-form">
@@ -1210,7 +1212,8 @@ class Component extends DCLogic {
     // ---- bản ghi (cộng bản ghi người dùng ghi thêm, mốc chốt của cầu)
     const recs = DATA.REC.map(r => (r[0] === 'cau' && r[4] === 'Nguyên vẹn' ? [r[0], r[1], r[2], st.cauStart, r[4], r[5], r[6], r[7]] : (r[0] === 'cau' && r[4] === 'Gãy nhịp giữa' ? [r[0], r[1], st.cauStart, r[3], r[4], r[5], r[6], r[7]] : r)));
     (st.add || []).forEach(a => { for (let i = 0; i < recs.length; i++) { const r = recs[i]; if (r[0] === a.s && r[1] === a.k && r[2] < a.w && (r[3] === null || a.w < r[3])) { recs[i] = [r[0], r[1], r[2], a.w, r[4], r[5], r[6], r[7]]; recs.push([a.s, a.k, a.w, r[3], a.v, 'val', a.src, 1]); return; } if (r[0] === a.s && r[1] === a.k && r[2] === a.w) { recs[i] = [r[0], r[1], r[2], r[3], a.v, 'val', a.src, 1]; return; } } recs.push([a.s, a.k, a.w, null, a.v, 'val', a.src, 1]); });
-    const attrsOf = (s) => { const o = []; recs.forEach(r => { if (r[0] === s && o.indexOf(r[1]) < 0) o.push(r[1]); }); return o; };
+    (st.del || []).forEach(d => { const i = recs.findIndex(r => r[0] === d.s && r[1] === d.k && r[2] === d.a); if (i < 0) return; const g = recs[i]; recs.splice(i, 1); for (let j = 0; j < recs.length; j++) { const r = recs[j]; if (r[0] === d.s && r[1] === d.k && r[3] === g[2]) recs[j] = [r[0], r[1], r[2], g[3], r[4], r[5], r[6], r[7]]; } });
+    const attrsOf = (s) => { const o = []; recs.forEach(r => { if (r[0] === s && o.indexOf(r[1]) < 0) o.push(r[1]); }); (st.del || []).forEach(d => { if (d.s === s && o.indexOf(d.k) < 0) o.push(d.k); }); return o; };
     const valAt = (list, w) => { const c = list.filter(r => r.a <= w && (r.b === null || w < r.b)); if (!c.length) return null; if (c.length > 1) return { conf: true, items: c }; return c[0]; };
     const recList = (s, k) => recs.filter(r => r[0] === s && r[1] === k).map(r => ({ a: r[2], b: r[3], v: r[4], k: r[5], src: r[6], rv: r[7] }));
     const wl = (w) => W[w][0];
@@ -1373,7 +1376,10 @@ class Component extends DCLogic {
     const isT = viewerAt(p) === 'truth';
     const sAttrs = ats.map(k => { const r = view(S[0], k, p);
       if (!r) return { k, v: '—', kind: 'none', badge: 'Chưa có bản ghi', src: 'Thêm bằng “Ghi trạng thái từ mốc này”' };
-      return { k, v: r.m === 'conf' ? tText(r.tv) : r.t, kind: r.m, badge: (r.m === 'unk' && !isT && !(r.tv && !r.tv.conf && r.tv.v === r.t)) ? 'Chưa chắc' : MB[r.m], src: (isT || r.m === 'ok' || !r.tv || (!r.tv.conf && r.tv.v === r.t)) ? r.src : r.src + ' · Sự thật: ' + tText(r.tv) }; });
+      const at = isT && r.tv && !r.tv.conf, tdk = S[0] + '|' + k, inT = (st.todo || []).indexOf(tdk) >= 0;
+      return { k, can: !!at, edA: 'Sửa bản ghi ' + k, rmA: 'Gỡ bản ghi ' + k, ed: () => set({ form: { k, v: r.tv.v, src: 'ev', at: r.tv.a } }), rm: () => set({ del: (st.del || []).concat([{ s: S[0], k, a: r.tv.a }]), form: null, toast: 'Đã gỡ bản ghi ' + k + ' của ' + S[1] }),
+        isConf: isT && r.m === 'conf', todoT: inT ? 'Mở việc' : 'Vào Cần xử lý', todo: () => set(inT ? { toast: 'Mở hàng đã có ở Cần xử lý; không tạo việc trùng' } : { todo: (st.todo || []).concat([tdk]), toast: 'Đã thêm vào Cần xử lý' }),
+        v: r.m === 'conf' ? tText(r.tv) : r.t, kind: r.m, badge: (r.m === 'unk' && !isT && !(r.tv && !r.tv.conf && r.tv.v === r.t)) ? 'Chưa chắc' : MB[r.m], src: (isT || r.m === 'ok' || !r.tv || (!r.tv.conf && r.tv.v === r.t)) ? r.src : r.src + ' · Sự thật: ' + tText(r.tv) }; });
     const sigAt = (col) => ats.map(k => { const r = view(S[0], k, col); return r ? r.m + r.t : '-'; }).join('|');
     let prevC = -1, nextC = -1; for (let c = p - 1; c >= 0; c--) if (sigAt(c) !== sigAt(p)) { prevC = c; break; } for (let c = p + 1; c < NCOL; c++) if (sigAt(c) !== sigAt(p)) { nextC = c; break; }
     const sStats = DATA.STAT.filter(x => x[0] === S[0]).map(x => { const v = valAt(x[2].map(y => ({ a: y[0], b: y[1], v: y[2], k: y[3] })), pw); const pv = v && !v.conf ? valAt(x[2].map(y => ({ a: y[0], b: y[1], v: y[2] })), v.a - 1) : null;
@@ -1449,13 +1455,15 @@ class Component extends DCLogic {
       sHasAttrs: lens !== 'pres', sAttrs,
       trPrevDis: prevC < 0 ? 'true' : 'false', trNextDis: nextC < 0 ? 'true' : 'false',
       trPrev: () => (prevC >= 0 ? set({ p: prevC }) : null), trNext: () => (nextC >= 0 ? set({ p: nextC }) : null),
+      rmOn: (st.del || []).length > 0, rmN: String((st.del || []).length), rmUndo: () => set({ del: (st.del || []).slice(0, -1), toast: 'Đã trả lại bản ghi' }),
       formOpen: !!F && lens !== 'pres', formBtn: !F && lens === 'state' && (vpEff === 'truth' || ['hanh', 'sau', 'ba', 'cha'].indexOf(vpEff) >= 0),
-      formBtnT: vpEff === 'truth' ? '+ Ghi trạng thái từ mốc này' : '+ Ghi điều ' + VN[vpEff] + ' tin từ mốc này', fTitle: vpEff === 'truth' ? 'Ghi trạng thái từ mốc này' : 'Ghi điều ' + VN[vpEff] + ' tin từ mốc này',
+      formBtnT: vpEff === 'truth' ? '+ Ghi trạng thái từ mốc này' : '+ Ghi điều ' + VN[vpEff] + ' tin từ mốc này', fTitle: F && F.at !== undefined ? 'Sửa bản ghi' : vpEff === 'truth' ? 'Ghi trạng thái từ mốc này' : 'Ghi điều ' + VN[vpEff] + ' tin từ mốc này',
       openForm: () => set({ form: { k: ats[0], v: '', src: 'ev' } }), fAttrs, fSrcs, fVal: F ? F.v : '', onFVal: (e) => this.setState({ form: Object.assign({}, F, { v: e.target.value }) }),
       fRange: 'Từ ' + wl(pw) + ' đến biến chuyển kế tiếp của thuộc tính',
       fCancel: () => set({ form: null }),
       fSave: () => { if (!F || !(F.v || '').trim()) return set({ toast: 'Nhập giá trị trước' }); const src = { ev: 'Sự kiện tại ' + wl(pw), para: (told ? 'Ch.' + CH[p][0] : 'Đoạn đang mở') + ' · đoạn đang mở', au: 'Tác giả xác lập' }[F.src];
         if (vpEff !== 'truth') return set({ addBel: [[vpEff, S[0], F.k, pw, null, F.v.trim(), 'val', src]].concat(st.addBel || []), form: null, toast: 'Ghi “' + VN[vpEff] + ' tin ' + F.k + ': ' + F.v.trim() + '” từ ' + wl(pw) + ' · sự thật không đổi' });
+        if (F.at !== undefined) return set({ add: (st.add || []).concat([{ s: S[0], k: F.k, w: F.at, v: F.v.trim(), src }]), form: null, toast: 'Đã lưu bản ghi ' + F.k + ' · Ctrl+Z để hoàn tác' });
         set({ add: (st.add || []).concat([{ s: S[0], k: F.k, w: pw, v: F.v.trim(), src }]), form: null, toast: 'Ghi “' + F.k + ': ' + F.v.trim() + '” từ ' + wl(pw) + ' · Ctrl+Z để hoàn tác' }); },
       sHasRels: sRels.length > 0 && lens !== 'pres', sRels, sChs, sHasStats: sStats.length > 0 && lens !== 'pres', sStats,
       canOne: lens !== 'one' && lens !== 'pres', toOne: () => set({ lens: 'one', form: null }),

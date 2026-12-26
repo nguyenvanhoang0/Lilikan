@@ -120,11 +120,31 @@ Mỗi bước có thể chia thành nhiều phiên nhỏ. Chia theo kết quả 
 | **7E · M9 Tiến độ và đăng kỳ** | Lần đăng, đích, kho Chương chờ đăng theo đúng Chapter, revision, nhánh, ngôn ngữ | Lệnh của lõi dự án, read model tiến độ, đường vào theo Chương | Bước 4 và nhãn trạng thái Chương của phần nền | Ca 60/48/32 tính 16 Chương trong kho từ xác nhận sẵn sàng và đúng nhánh/ngôn ngữ/đích. Tắt M9 vẫn chọn được nhãn, không kèm đích |
 | **7F · M10 Đối chiếu bản dịch** | Doc nguồn/đích, bản chính, mốc ghim, hai bản mở tay, tên Wiki, lượt rà và gói thủ công. Ánh xạ cảnh khi đã có nền | Comparison, adapter khung và use case xuất | Kho Doc/phiên bản của phần nền. Mở cạnh nhau dùng khung phụ ở bước 10; trước đó mở hai bản bằng tab. Wiki, Dữ kiện theo mốc chỉ khi dùng tên, giới hạn tiết lộ | EN v2 dựa VI v1 vẫn mở đúng. Sửa trong cùng tên phiên bản làm phiếu rà nhận đúng chênh lệch. Gói giữ nội dung đã duyệt |
 | **8A · M3 Quan hệ và thế giới** | Quan hệ trực tiếp, gia phả, thang bậc, nơi chốn, năm sơ đồ, phần suy ra, gỡ quan hệ hai chiều | Relations, migration và dữ liệu mẫu | Hợp đồng đọc hồ sơ của 7B | Ca thử WIKI-11–14 theo đặc tả 30/11 §4. Tắt Wiki rồi bật lại giữ quan hệ. Gộp hai hồ sơ chuyển đúng quan hệ |
-| **8B · M5 Lịch và thời gian thế giới** | Lịch từ mẫu, giờ đầu và cuối cảnh, trục thế giới, sự kiện; nhiều lịch, sự kiện lặp, thời gian đặc biệt, du hành ở Nâng cao | Calendar/world time, migration và dữ liệu mẫu | Hợp đồng đọc cảnh của 7C | Đổi lịch của một khu vực giữa truyện, cảnh không dời. Ca 220 → 160 cho thứ tự lịch và thứ tự trải nghiệm riêng. Tắt Timeline rồi bật lại không lệch mốc |
+| **8B · M5 Lịch và thời gian thế giới** | Lịch từ mẫu, giờ đầu và cuối cảnh, trục thế giới, sự kiện; nhiều lịch, sự kiện lặp, thời gian đặc biệt, du hành ở Nâng cao | Calendar/world time, migration và dữ liệu mẫu | Hợp đồng đọc cảnh của 7C | Đợt 4 (bước 1): sửa con số của lịch, cảnh không dời; tắt Timeline rồi bật lại không lệch mốc. Bước 2, sau đợt 4: đổi lịch của một khu vực giữa truyện, cảnh không dời; ca 220 → 160 cho thứ tự lịch và thứ tự trải nghiệm riêng |
 | **8C · M6 Mệnh đề** | Mệnh đề, lượt theo cảnh hoặc Chương, đáp án, người tham gia, điểm kết thúc, làm nổi lượt mất cảnh | Propositions, migration và dữ liệu mẫu | Hợp đồng đọc hồ sơ của 7B. Cảnh của 7C nếu có | Tạo mệnh đề khi chưa có Timeline, lượt theo Chương; bật Timeline thì lượt về cảnh. Xóa cảnh làm nổi đúng lượt |
-| **9 · M7 Dữ kiện theo mốc** | Mốc đang thử/đã chốt (dòng thế giới đơn ở 8B), Wiki theo khoảng hiệu lực, nhận thức/tiết lộ và tra theo mốc | Timeline/Wiki, truy vấn ngữ cảnh, search projector và tích hợp gói | Hợp đồng đọc của 7B, 7C; mốc thế giới của 8B nếu có | Dời mốc nhiều lần rồi chốt một lần. Giữ đúng Sở hữu/Đang giữ. Giới hạn tiết lộ áp dụng trước đoạn trích, bí danh và số kết quả |
+| **9 · M7 Dữ kiện theo mốc** | Mốc đang thử/đã chốt (dòng thế giới đơn ở 8B), Wiki theo khoảng hiệu lực, nhận thức/tiết lộ và tra theo mốc | Timeline/Wiki, truy vấn ngữ cảnh, search projector và tích hợp gói | Hợp đồng đọc của 7B, 7C; mốc thế giới của 8B nếu có | Dời mốc nhiều lần rồi chốt một lần. Giữ đúng Sở hữu/Đang giữ. Bước 2, sau đợt 4: giới hạn tiết lộ áp dụng trước đoạn trích, bí danh và số kết quả |
 | **10 · Khung phụ và tính năng kết hợp** | Một khung phụ trước, sau đó khung thứ ba khi có nhu cầu. Đăng ký giao diện Wiki/Ý tưởng/Timeline. Duyệt Ý tưởng vào Wiki và xác nhận liên kết | Workspace, giao diện công khai của các bên, integrations và ca thử liên kết | Bước 4 và mô-đun tham gia ở 7 | Một quyền sửa qua nhiều cửa sổ, đúng đích undo/tìm–thay/lưu. Lưu lỗi giữ khung. Duyệt lại thao tác cũ giữ một kết quả nhất quán |
 | **11 · Mở rộng** | Nhánh/vòng lặp, định dạng bổ sung, nền tảng mới, Git/remote hoặc AI theo quyết định sản phẩm | Mô-đun/chặng tích hợp đã chọn | Luồng nguồn có hợp đồng và bộ thử | Giữ ca cũ, thêm migration và ca tương thích của phạm vi mới. AI ghi qua lệnh đã có, xem trước và xác nhận theo 09 |
+
+**Nối màn đợt 3 vào app thật (25/12)** — Các màn dựng ở đợt 3 chạy trên dữ liệu mẫu; mỗi nhóm cần một phiếu nối.
+
+| Nhóm màn | Phiếu nối | Lõi phải có trước |
+|---|---|---|
+| Tab và khung, Bảng lệnh, xuất Markdown, Kiểm tra | P-B95, P-B96, P-B97, P-B98 | — |
+| Tạo Quyển, dời Chương | P-E02, P-E08 (số Chương báo trước, Quyển còn lại) | — |
+| Gom Chương, nhãn Chương | chưa viết | — (P-A70 đã gộp) |
+| Xóa, Lưu trữ, khôi phục | chưa viết | chỉ còn viết phiếu nối (P-A66, màn P-B80 đã gộp) |
+| Cài đặt giao diện | P-E03 | khóa cho sáu thiết lập còn lại và phím (TL) |
+| Cảnh ở nơi viết, danh sách Timeline | P-B48, P-E01 | P-M72 |
+| Tab Timeline và Arc | chưa viết | lệnh Arc (TL); `TimelineChapter` thêm số Chương |
+| Cột Phiên bản | chưa viết | P-B56 (năm lệnh); `ver_compare` bỏ qua việc cấp ID đoạn, trả cả vị trí đoạn không đổi |
+| Bộ công cụ (bật tắt mô-đun) | P-E04 | P-C25 (P-C24, P-C26 đã gộp); P-C27 để Truyện trống nhận mặc định mới |
+| Ý tưởng | P-B46 (ghi, sửa, thẻ) | P-E06 (nơi dùng, đổi tên và bỏ thẻ); Ghi ý nhanh, Duyệt nhanh |
+| Wiki | P-B47 (đọc), P-E05 (tạo, đổi tên, Lưu trữ) | P-M77 cho bí danh đã gộp; P-M81 cho trang soạn; gộp hồ sơ: phiếu nối chưa viết, chờ P-M82, P-M83; khi trang Tìm kiếm hiện hồ sơ thì trả lại câu nhắc tìm theo tên |
+| Hành trình viết | P-B49 (Phiên, Cột mốc) | P-E07 (Mục tiêu viết); Sản lượng: lõi trả số tiếng theo ngày |
+| Cần xử lý | chưa viết | P-A72 |
+| Tiến độ | chưa viết | P-M80 |
+| Nhập gói | chưa viết | P-A64, P-A71, P-M76, P-M79 |
 
 **Mốc giao sản phẩm** — Chưa chia. Bước 0–6 dựng phần nền; bước 7–9 dựng mô-đun theo đồ thị phụ thuộc ở 09; mỗi mô-đun nghiệm thu ở ba bộ thử: chạy một mình, phụ thuộc tắt, kết hợp. Bản nào gồm mô-đun nào sẽ chia sau.
 
