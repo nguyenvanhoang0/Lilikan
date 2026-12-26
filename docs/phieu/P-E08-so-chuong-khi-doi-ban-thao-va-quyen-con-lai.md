@@ -14,10 +14,10 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/library/draft-moves.ts` | dòng 72–112 | 72–112 | 227 |
-| 2 | `app/src/lib/bridge/sample-commands.ts` | dòng 225–240 | 225–240 | 39 |
-| 3 | `app/src/lib/bridge/sample-commands.ts` | dòng 785–832 | 785–832 | 156 |
-| 4 | `app/src/lib/bridge/sample-commands.ts` | dòng 955–972 | 955–972 | 60 |
-| 5 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 155–163 | 155–163 | 28 |
+| 2 | `app/src/lib/bridge/sample-commands.ts` | dòng 226–241 | 226–241 | 39 |
+| 3 | `app/src/lib/bridge/sample-commands.ts` | dòng 787–834 | 787–834 | 156 |
+| 4 | `app/src/lib/bridge/sample-commands.ts` | dòng 957–974 | 957–974 | 60 |
+| 5 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 156–164 | 156–164 | 28 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 491–518 | 491–518 | 200 |
 TL thêm mục đọc `features/structure/live-moves.ts` khi P-E02 gộp.
 

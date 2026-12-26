@@ -4,19 +4,19 @@
 - **Ảnh hưởng đến** `m04_tl/exchange`; xem trước gói ([P-A64](P-A64-xem-truoc-goi-du-du-lieu.md)) và phiếu nối nhập gói (dự kiến).
 - **Bản sửa của** Không có. Lỗi có sẵn, TL thấy khi thử [P-A67](P-A67-nhap-goi-cau-hinh-theo-lua-chon.md), tái hiện 25/12 trên `204c877` bằng ca tạm. Chủ dự án đồng ý mở phiếu 25/12 09:50. Sửa 25/12 (TL) theo mô phỏng #852, chủ dự án đồng ý 15:37: cho N1 thêm một cửa đọc để codec biết gói có gì, chốt lại ca 9 và 11, Arc mới mang theo thành viên.
 
-- **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #852 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A62](P-A62-so-truoc-nhap-biet-doc-giu-ban-may.md) (#766 đang sửa cùng `load.rs`, `matching.rs`, `mod.rs` của codec này); [P-M35](P-M35-codec-goi-timeline.md), [P-M49](P-M49-luu-tru-arc.md) đã gộp; **Mở khóa** phiếu nối nhập gói (dự kiến)
+- **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #852 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A62](P-A62-so-truoc-nhap-biet-doc-giu-ban-may.md) đã gộp #766, [P-M35](P-M35-codec-goi-timeline.md), [P-M49](P-M49-luu-tru-arc.md) đã gộp); **Mở khóa** phiếu nối nhập gói (dự kiến)
 
 ## Mục lục đọc
 
-**15 mục · khoảng 4.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M76`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
+**15 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M76`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m04_tl/exchange/mod.rs` | dòng 52–128 | 52–128 | 257 |
+| 1 | `crates/lilikan-core/src/modules/m04_tl/exchange/mod.rs` | dòng 52–136 | 52–136 | 274 |
 | 2 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 18–46 | 18–46 | 90 |
 | 3 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 212–455 | 212–455 | 631 |
-| 4 | `crates/lilikan-core/src/modules/m04_tl/exchange/matching.rs` | dòng 1–60 | 1–60 | 229 |
+| 4 | `crates/lilikan-core/src/modules/m04_tl/exchange/matching.rs` | dòng 1–140 | 1–140 | 469 |
 | 5 | `crates/lilikan-core/src/modules/m04_tl/exchange/verify.rs` | dòng 1–143 | 1–143 | 464 |
 | 6 | `crates/lilikan-core/src/modules/m04_tl/exchange/wire.rs` | dòng 56–170 | 56–170 | 262 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 50–291 | 50–291 | 705 |
@@ -26,7 +26,7 @@
 | 11 | `crates/lilikan-core/src/modules/m04_tl/timeline.rs` | dòng 80–130 | 80–130 | 168 |
 | 12 | `crates/lilikan-core/src/modules/m04_tl/tests/exchange/round_one.rs` | dòng 1–90 | 1–90 | 244 |
 | 13 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 113–136 | 113–136 | 125 |
-| 14 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 60–165 | 60–165 | 310 |
+| 14 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 104–239 | 104–239 | 403 |
 | 15 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 1–48 | 1–48 | 199 |
 
 

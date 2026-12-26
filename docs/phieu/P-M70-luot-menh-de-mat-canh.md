@@ -24,7 +24,7 @@
 | 9 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 216–240 | 216–240 | 125 |
 | 10 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 174–262 | 174–262 | 435 |
 | 11 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 414–433 | 414–433 | 83 |
-| 12 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 234–272 | 234–272 | 154 |
+| 12 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 240–278 | 240–278 | 154 |
 | 13 | `crates/lilikan-core/src/contracts/scene_change.rs` | dòng 1–64 | 1–64 | 294 |
 | 14 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 62–75 | 62–75 | 64 |
 | 15 | `docs/phat-trien/sqlite/workspace/nen/0005_n2_vi_tri_anh_can_xu_ly.sql` | dòng 117–134 | 117–134 | 85 |

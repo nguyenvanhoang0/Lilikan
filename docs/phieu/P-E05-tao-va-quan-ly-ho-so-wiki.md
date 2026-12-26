@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Phiếu nối đầu tiên có ghi của Wiki: dùng chín lệnh đã có từ [P-B42](P-B42-lenh-tauri-wiki.md), nên không phải chờ lõi. Mục và trường ở [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md); chủ dự án đồng ý 25/12 17:46. Sửa 25/12 (TL) theo mô phỏng #890, chủ dự án đồng ý 21:22: nguồn mã Thư viện và cờ Wiki, tên từ hồ sơ đã gộp, ca hoàn tác đổi tên, không import chéo thư mục.
 
 - **Làn** B · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #890 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) (cùng thư mục, cùng trang hồ sơ), [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md); **Mở khóa** phiếu nối trang soạn hồ sơ (dự kiến)
+- **Cần có trước** [P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) (cùng thư mục, cùng trang hồ sơ) ([P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp #911); **Mở khóa** phiếu nối trang soạn hồ sơ (dự kiến)
 
 ## Mục lục đọc
 
@@ -23,7 +23,7 @@
 | 8 | `app/src/lib/features/wiki-usage/ArchiveDialog.svelte` | dòng 1–63 | 1–63 | 169 |
 | 9 | `app/src/lib/features/wiki-usage/UsageDialog.svelte` | dòng 1–110 | 1–110 | 395 |
 | 10 | `docs/phieu/P-B66-wiki-tao-va-soan-ho-so.md` | dòng 42–60 | 42–60 | 702 |
-| 11 | `docs/phieu/P-B47-noi-danh-sach-va-trang-ho-so-wiki.md` | dòng 33–55 | 33–55 | 652 |
+| 11 | `docs/phieu/P-B47-noi-danh-sach-va-trang-ho-so-wiki.md` | dòng 33–55 | 33–55 | 694 |
 | 12 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 134–300 | 134–300 | 564 |
 | 13 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 108–261 | 108–261 | 587 |
 

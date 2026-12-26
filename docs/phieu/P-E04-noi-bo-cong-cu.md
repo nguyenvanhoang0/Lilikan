@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Phiếu nối của [P-B84](P-B84-bo-cong-cu-cua-truyen.md). Mô phỏng #830 thấy app không có chỗ nào bật mô-đun. Chủ dự án đồng ý 25/12 10:18. Sửa 25/12 (TL) theo mô phỏng #858, chủ dự án đồng ý 15:37: cách viết của Truyện mới, đường lấy lệnh, trạng thái chờ của bản xem trước.
 
 - **Làn** B · **Bước** Đợt 3 (bước 4) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #858 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-C25](P-C25-doi-cong-cu-xem-truoc-hoan-tac.md), [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) ([P-B84](P-B84-bo-cong-cu-cua-truyen.md) đã gộp #822); **Mở khóa** —
+- **Cần có trước** [P-C25](P-C25-doi-cong-cu-xem-truoc-hoan-tac.md) ([P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp #911, [P-B84](P-B84-bo-cong-cu-cua-truyen.md) đã gộp #822); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -22,7 +22,7 @@
 | 7 | `app/src/lib/shell/registry.ts` | dòng 1–50 | 1–50 | 257 |
 | 8 | `src-tauri/src/configuration.rs` | dòng 20–75 | 20–75 | 148 |
 | 9 | `docs/phieu/P-B84-bo-cong-cu-cua-truyen.md` | dòng 94–133 | 94–133 | 658 |
-| 10 | `app/src/lib/bridge/app-commands.ts` | dòng 1–32 | 1–32 | 189 |
+| 10 | `app/src/lib/bridge/app-commands.ts` | dòng 1–37 | 1–37 | 234 |
 | 11 | `app/src/lib/features/transfer/ExportMarkdownView.svelte` | dòng 1–60 | 1–60 | 248 |
 | 12 | `tools/gen_ts.py` | dòng 27–44 | 27–44 | 68 |
 

@@ -20,14 +20,14 @@
 | 5 | `app/src/lib/features/settings-general/HelpGroup.svelte` | dòng 10–66 | 10–66 | 152 |
 | 6 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 36–71 | 36–71 | 118 |
 | 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 469–512 | 469–512 | 83 |
-| 8 | `app/src/app/App.svelte` | dòng 475–525 | 475–525 | 207 |
-| 9 | `app/src/app/App.svelte` | dòng 836–860 | 836–860 | 103 |
+| 8 | `app/src/app/App.svelte` | dòng 484–534 | 484–534 | 207 |
+| 9 | `app/src/app/App.svelte` | dòng 845–869 | 845–869 | 103 |
 | 10 | `app/src/app/router.ts` | dòng 16–57 | 16–57 | 300 |
 | 11 | `app/src/app/main.ts` | dòng 25–64 | 25–64 | 210 |
 | 12 | `app/src/lib/ui/token/appearance.ts` | dòng 1–38 | 1–38 | 147 |
 | 13 | `app/src/lib/bridge/tauri-backup.ts` | dòng 84–108 | 84–108 | 136 |
 | 14 | `src-tauri/src/configuration.rs` | dòng 53–108 | 53–108 | 155 |
-| 15 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 255–270 | 255–270 | 364 |
+| 15 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 255–270 | 255–270 | 316 |
 | 16 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 20–60 | 20–60 | 255 |
 
 
