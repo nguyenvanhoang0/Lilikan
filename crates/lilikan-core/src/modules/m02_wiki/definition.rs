@@ -372,24 +372,42 @@ pub(super) fn add_with_id(
     sort: Option<i64>,
     id: Uuid,
 ) -> Result<Uuid, AppError> {
-    vault.write(DbFile::Workspace,|tx|{
-require_wiki_enabled(tx,scope_id)?;
-let wanted=key(name)?;
-if let Some(same)=tx.query_row("SELECT scope_id=? AND attribute_code=? AND name=? FROM wiki_attribute_options WHERE option_id=?",params![scope_id.as_bytes(),code,name,id.as_bytes()],|r|r.get::<_,bool>(0)).optional()?{
-return if same{Ok(id)}else{Err(conflict(id))};
+    vault.write(DbFile::Workspace, |tx| {
+        require_wiki_enabled(tx, scope_id)?;
+        let wanted = key(name)?;
+        let same = tx
+            .query_row(
+                "SELECT scope_id = ?1 AND attribute_code = ?2 AND name = ?3
+             FROM wiki_attribute_options WHERE option_id = ?4",
+                params![scope_id.as_bytes(), code, name, id.as_bytes()],
+                |row| row.get::<_, bool>(0),
+            )
+            .optional()?;
+        if let Some(matches) = same {
+            return if matches { Ok(id) } else { Err(conflict(id)) };
+        }
+
+        let definition = read_definition(tx, scope_id, code)?;
+        if definition.kind != ValueKind::Option || definition.hidden {
+            return Err(invalid("attribute_code"));
+        }
+
+        let mut stmt = tx.prepare(
+            "SELECT option_id, name, sort, hidden, builtin FROM wiki_attribute_options
+             WHERE scope_id = ?1 AND attribute_code = ?2 ORDER BY sort, option_id",
+        )?;
+        let mut next = 0;
+        for row in stmt.query_map(params![scope_id.as_bytes(), code], option_row)? {
+            let row = row?;
+            if key(&row.name).ok().as_ref() == Some(&wanted) {
+                return Err(conflict(row.id));
+            }
+            next = row.sort.saturating_add(1);
+        }
+        insert_option(tx, scope_id, code, name, sort.unwrap_or(next), id)
+    })
 }
-let d=read_definition(tx,scope_id,code)?;
-if d.kind!=ValueKind::Option||d.hidden{return Err(invalid("attribute_code"));}
-let mut stmt=tx.prepare("SELECT option_id,name,sort,hidden,builtin FROM wiki_attribute_options WHERE scope_id=? AND attribute_code=? ORDER BY sort,option_id")?;
-let mut next=0;
-for row in stmt.query_map(params![scope_id.as_bytes(),code],option_row)?{
-let row=row?;
-if key(&row.name).ok().as_ref()==Some(&wanted){return Err(conflict(row.id));}
-next=row.sort.saturating_add(1);
-}
-insert_option(tx,scope_id,code,name,sort.unwrap_or(next),id)
-})
-}
+
 fn insert_option(
     tx: &Transaction<'_>,
     scope_id: Uuid,
