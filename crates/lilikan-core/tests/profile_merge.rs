@@ -983,9 +983,24 @@ mod shift;
 impl Case {
     fn state(&self, r: Uuid, a: usize, b: usize, value: &str) -> Uuid {
         let id = Uuid::new_v4();
-        self.v.write(DbFile::Workspace,|tx|{
- tx.execute("INSERT INTO moc_relation_states(state_id,context_id,relation_id,value,start_mode,start_chapter_id,end_mode,end_chapter_id) VALUES(?,?,?,?,'chapter',?,'chapter',?)",params![id.as_bytes(),self.c.to_bytes(),r.as_bytes(),value,self.ch[a].to_bytes(),self.ch[b].to_bytes()])?;
- Ok(())}).unwrap();
+        self.v
+            .write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "INSERT INTO moc_relation_states(state_id,context_id,relation_id,value,
+                 start_mode,start_chapter_id,end_mode,end_chapter_id)
+                 VALUES(?,?,?,?,'chapter',?,'chapter',?)",
+                    params![
+                        id.as_bytes(),
+                        self.c.to_bytes(),
+                        r.as_bytes(),
+                        value,
+                        self.ch[a].to_bytes(),
+                        self.ch[b].to_bytes()
+                    ],
+                )?;
+                Ok(())
+            })
+            .unwrap();
         id
     }
     fn owner(&self, id: Uuid) -> Uuid {
@@ -1104,7 +1119,14 @@ fn m82_unchanged() {
     let c = f.state(z, 9, 13, B);
     let r = f.edge("là một với", 0, 1, None);
     let d = f.state(r, 9, 13, B);
-    f.v.write(DbFile::Workspace,|tx|{tx.execute_batch("CREATE TEMP TRIGGER forbid_move BEFORE UPDATE ON moc_relation_states BEGIN SELECT RAISE(ABORT,'unexpected write'); END")?;Ok(())}).unwrap();
+    f.v.write(DbFile::Workspace, |tx| {
+        tx.execute_batch(
+            "CREATE TEMP TRIGGER forbid_move BEFORE UPDATE ON moc_relation_states
+             BEGIN SELECT RAISE(ABORT,'unexpected write'); END",
+        )?;
+        Ok(())
+    })
+    .unwrap();
     let id = f.go();
     f.check(z, 1, 3, "active");
     f.check(r, 1, 1, "archived");
