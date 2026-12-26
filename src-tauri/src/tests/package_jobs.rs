@@ -520,6 +520,9 @@ with zipfile.ZipFile(sys.argv[1], "x") as archive:
         )["status"],
         "opened"
     );
+    // P-B54: đợi worker nghỉ trước khi việc nhập gói giữ bản sao Vault.
+    let active = target.state().session().unwrap();
+    let before_import = super::search::drained(&active);
     let job_id = Uuid::new_v4();
     let preview = target.call(
         "vault_import_preview",
@@ -548,6 +551,7 @@ with zipfile.ZipFile(sys.argv[1], "x") as archive:
     let repeated = finish(&target, job_id);
     assert_eq!(repeated["phase"], "done", "{repeated}");
     assert_eq!(repeated["item_count"], status["item_count"]);
+    assert!(super::search::drained(&active) > before_import);
     let imported = target.call("lib_story_get", json!({"story_id": story_id}));
     assert_eq!(imported["story"]["story_id"], story["story_id"]);
     assert_eq!(imported["chapter_count"], 1);

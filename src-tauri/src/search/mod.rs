@@ -1,6 +1,7 @@
 //! Adapter IPC Tìm kiếm của kho đang mở (P-B29).
 
 mod wire;
+pub(crate) mod worker;
 
 use lilikan_core::{
     common::error::AppError,
