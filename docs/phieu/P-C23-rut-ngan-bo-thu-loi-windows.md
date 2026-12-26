@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** thời gian job Lõi Rust ở mọi PR có mã Rust; [P-C22](P-C22-tach-job-tauri-windows-va-dem-goi-linux.md) (tách phần `src-tauri`, phiếu này lo phần `lilikan-core`).
 - **Bản sửa của** Không có. Chủ dự án đồng ý 23/12 11:04, sau khi hàng chờ CI lên hơn 100 job. Sửa 23/12 (TL) theo mô phỏng #655, chủ dự án đồng ý 14:01: ba tệp thay vì bốn, chỗ móc khuôn, cách đo trên Windows, dòng Ngoài miền.
 
-- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #655 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #655 đã duyệt 23/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -25,7 +25,7 @@
 
 ## Mục tiêu
 
-Bước chạy ca của `lilikan-core` trên Windows còn không quá 7 phút (nay 11 đến 14 phút), với đúng số ca và đúng kết quả như trước.
+Theo quyết định TL ngày 25/12 trên PR #761, trung vị thời gian chạy ca của `lilikan-core` qua ba lượt liền có đệm không quá 670 giây trên Windows và 420 giây trên Linux. Giữ đúng tập ca và kết quả trong từng hệ, không tính `src-tauri`. Đo cả hai bước trên hai hệ, chọn theo ngưỡng Windows.
 
 ## Nguyên nhân
 
@@ -82,21 +82,42 @@ Ngoài miền: nhiều `cargo test` cùng lúc trên một máy cần nhanh (ch�
 
 ## Tiến độ
 
-- [ ] Số đo tách riêng, kế hoạch (đo trước và sau trên cùng bố cục job, P-C22 #630)
-- [ ] Tối ưu phụ thuộc ở bản dựng thử
-- [ ] Khuôn kho, Bảng ca
-- [ ] Số đo sau sửa, Bàn giao
+- [x] Số đo tách riêng, kế hoạch (đo trước và sau trên cùng bố cục job, P-C22 #630)
+- [x] Tối ưu phụ thuộc ở bản dựng thử
+- [x] Khuôn kho, Bảng ca
+- [x] Số đo sau sửa, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Sáu ca của Bảng ca đạt.
-- [ ] Bảng số ca trước và sau trên cùng commit: bằng nhau, cả đạt lẫn bỏ qua, trên Linux và Windows.
-- [ ] Ba lượt Windows liền có đệm: bước chạy ca của `lilikan-core` trung vị không quá 420 giây; ghi cả số trước sửa.
-- [ ] `cargo build --release` cho cùng tùy chọn biên dịch như trước (dẫn `cargo build --release -v` hoặc cách tương đương).
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Sáu ca của Bảng ca đạt.
+- [x] Bảng số ca trước và sau trên cùng commit: bằng nhau, cả đạt lẫn bỏ qua, trên Linux và Windows.
+- [x] Trung vị ba lượt liền có đệm của `lilikan-core` không quá 420 giây trên Linux và 670 giây trên Windows. Ghi cả số trước sửa.
+- [x] `cargo build --release` cho cùng tùy chọn biên dịch như trước (dẫn `cargo build --release -v` hoặc cách tương đương).
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
 Bộ thử `src-tauri` (P-C22, P-B52); đổi công cụ chạy thử; chia job; đổi PRAGMA; sửa ca chập chờn.
 
 ## Bàn giao
+
+**Đã đọc** 12/12 mục bước đầu, 5/5 bước tiếp tục, 9/9 phiếu, 1/1 Rust. Đọc thêm phần đo #655, SO_HUU (phạm vi), mẫu PR, bước cargo trong kiem.yml (cách tính), đoạn khóa, mở index và TempDir của storage (chỗ móc), ca mở và truy vấn Thư viện (đối chiếu ID).
+
+**Đã xong** Điều kiện 1 đo tạm 49848fb5, gỡ 67029c8d. Mở 1.160,95 ms gồm migration 840,33 ms, còn lại 355,02 ms. Windows từ 1.208,12 s xuống 1.083,79 s với SQLite và 868,14 s với mọi phụ thuộc, chọn mọi phụ thuộc. Linux tương ứng 743,12 / 546,67 / 521,55 s.
+
+Điều kiện 2–3 dùng OnceLock giữ byte ba tệp sau đóng, kiểm khóa SQL, so dữ liệu, lược đồ, sổ, PRAGMA, ID và 16 luồng. Cờ REAL theo luồng do TempDir bật, N1 và giới hạn migration đi đường thật.
+
+**Kiểm** 5 ca đỏ, ô 5 hồi quy xanh, sau sửa 6/6 đạt. Cùng commit [a3cd0041](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51572183105) khớp tên và kết quả. Đã gỡ công tắc đối chứng. [Ba lượt có đệm 44742f18](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51577983374) chỉ tính lõi.
+
+| Hệ | Đạt/bỏ qua tắt → bật | Giây tắt → bật | Ba lượt (s) | Trung vị |
+|---|---|---|---|---|
+| Windows | 1952/2 → 1952/2 | 899,76 → 513,61 | 669,93 / 861,10 / 540,83 | 669,93 |
+| Linux | 1986/2 → 1986/2 | 637,92 → 308,42 | 349,85 / 344,08 / 357,04 | 349,85 |
+
+11 lệnh kiểm đạt, CI lượt cuối xanh. Đồ thị cargo build --release --unit-graph trùng 6931a7ae sau chuẩn hóa đường dẫn.
+
+**Còn mở** Windows vượt 249,93 s. Dừng theo Hợp đồng, giữ nháp. CI luôn khôi phục đệm nên chỉ đo được lần dựng đầu sau đổi profile.
+
+**Tiêu hao** 2 phiên. Không có số liệu hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án** Có mở phiếu riêng đo chi phí còn lại trên Windows trước khi chọn bước tiếp theo không?
