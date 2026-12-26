@@ -95,6 +95,9 @@ impl RestoreCodec for TimelineCodec {
     ) -> Result<ImportComparison> {
         matching::compare_import(db, record, context)
     }
+    fn import_child_present(&self, db: &Connection, record: &Value) -> Result<Option<bool>> {
+        matching::present(db, record).map(Some)
+    }
     fn import_parent(&self, v: &Value) -> Option<(&'static str, &'static str)> {
         // N1 không cho đối tượng trong sổ nhận quyết định của cha. Arc có chủ tự đứng
         // như cảnh, Arc của gói trước P-M49 vẫn đi theo phạm vi.

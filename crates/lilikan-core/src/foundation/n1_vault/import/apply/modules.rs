@@ -128,15 +128,19 @@ impl ImportRun<'_> {
             }
             let mapped_id = require_uuid(&mapped, "id")?;
             let (result, loads) = if let Some(parent) = parent {
-                let action = match parent_actions.entry(parent) {
-                    std::collections::btree_map::Entry::Occupied(entry) => *entry.get(),
-                    std::collections::btree_map::Entry::Vacant(entry) => {
-                        *entry.insert(self.parent_effects.action(
-                            tx,
-                            plan,
-                            parent,
-                            self.reusable_child_groups.contains(&parent),
-                        )?)
+                let action = if plan.unfinished_group(name, parent) {
+                    Action::Add
+                } else {
+                    match parent_actions.entry(parent) {
+                        std::collections::btree_map::Entry::Occupied(entry) => *entry.get(),
+                        std::collections::btree_map::Entry::Vacant(entry) => {
+                            *entry.insert(self.parent_effects.action(
+                                tx,
+                                plan,
+                                parent,
+                                self.reusable_child_groups.contains(&parent),
+                            )?)
+                        }
                     }
                 };
                 if matches!(action, Action::Replace) {
