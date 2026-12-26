@@ -86,10 +86,10 @@ Mục tiêu viết ([P-M75](P-M75-luu-tru-va-ghim-muc-tieu.md), tên lệnh đã
 
 ## Bàn giao
 
-- **Đã đọc 12/12 mục bước + 17/17 mục phiếu**, ma-ts 1/1. Đọc thêm phần liên quan trong setup_env.sh, quick_check.py và kiem.yml để xác định lệnh kiểm, Mục tiêu đến Bàn giao để xác định phạm vi và ca, SO_HUU và danh mục để tra quyền sửa, lệnh, mã, A26 và README thiết kế để đối chiếu khung, mẫu PR và mẫu nợ hình. Xem thêm router.ts, registry.ts, scope-features.ts, sample-commands.ts, các kiểu sinh và móc sample-ipc.js để chọn tuyến, đọc cờ, giữ kết quả và điều khiển lỗi.
-- **Đã xong** [#939](https://github.com/nguyenvanhoang0/Lilikan/pull/939). Trang Truyện mở Phiên và Cột mốc qua appCommands. Đọc một lần mỗi kỳ, tra Doc khác và ghi chú theo hàng đã nạp. Ngày đổi khi cửa sổ nhận lại focus. Tắt tính năng vẫn xem được. Ghi xong đọc lại ghim, thử lại cùng op_id nếu chưa nhận kết quả.
+- **Đã đọc 6/6 mục bước + 17/17 mục phiếu** trên nhánh PR. Đọc thêm báo cáo và quyết định trên #939, phần ánh xạ lỗi trong bridge/gen/commands.ts và loi.toml để phân biệt lỗi IPC, shell/toast.ts để đóng đúng thông báo, sample.ts để kiểm vòng đời dữ liệu thử và Bàn giao cũ để cập nhật.
+- **Đã xong** Trang Truyện mở Phiên và Cột mốc trên kho thật. Giữ 24 phiên mỗi lô theo lib.page_size. Lọc theo ngày đã ghi, hiển thị hai đầu phiên cùng múi giờ. Giữ yêu cầu và op_id khi mất phản hồi, chặn ghi tiếp trong lúc chờ. Rời trang đóng đúng thông báo Hoàn tác của trang.
 - **Chỗ lệch bản sao** A26 `1798123671-83e7`. Giữ đầu trang, bộ lọc, hàng ba cột và form P-B72 (464 thay 460 px theo token). Theo phiếu, chỉ hai mục, về Truyện, tên tài liệu không mở mốc, thêm giờ kết thúc và các dòng ghi chú. Không vẽ khoảng tắt, số tiếng hay Hoàn tác tạo. Có danh sách ẩn. [Ảnh](../../app/tests/fixtures/p-b49/) và [nợ hình](../phat-trien/no-hinh/P-B49.md).
-- **Kiểm** Ca đỏ trên cầu mẫu cũ thiếu tuyến thật và IPC. SQLite, hợp đồng, tools/check_*.py, pnpm check, lint, format:check, 371 ca Node và 35 ca Playwright của hai tệp journey đạt trên Linux.
-- **Còn mở** Máy thiếu sudo và cargo nên chưa chạy fmt, clippy, test Rust. Xem CI trên PR. Chờ người kiểm Windows.
-- **Tiêu hao** Một phiên. Không có số liệu hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
-- **Câu hỏi cho chủ dự án** Chưa có tham số lô riêng, tiếp tục dùng 24 như P-B72 theo lib.page_size được không?
+- **Kiểm** Từ app, `playwright test live-journey --fully-parallel -g 'lost reply|validation rejection|leaving the journal|display zone|500 sessions'` (máy này thêm `-c /tmp/pw.cjs` để dùng Chromium hệ thống). Tại 6556a9b4 đỏ A thiếu Thử lại, B Hoàn tác không gửi lệnh, C sai ngày. Ba ca kề bên xanh, gồm Doc đã xóa giữa hàng 24–25. Sau sửa đạt 6/6. SQLite, hợp đồng, tools/check_*.py, pnpm check, lint, format:check, 371 ca Node và 39 ca Playwright đạt.
+- **Còn mở** Máy thiếu cargo nên ba lệnh Rust không chạy được. Xem CI trên PR. Chờ người kiểm Windows.
+- **Tiêu hao** Hai phiên. Không có số liệu hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không có.
