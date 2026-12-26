@@ -75,27 +75,27 @@
 
 ## Tiến độ
 
-- [ ] Bộ tính và bộ thử Node
-- [ ] Bốn mục, bỏ qua, tới chỗ
-- [ ] Đổi nhãn, tình huống, bàn phím
-- [ ] Ảnh chụp, nợ hình, Bàn giao
+- [x] Bộ tính và bộ thử Node
+- [x] Bốn mục, bỏ qua, tới chỗ
+- [x] Đổi nhãn, tình huống, bàn phím
+- [x] Ảnh chụp, nợ hình, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu.
-- [ ] Bộ tính: 3 lần cách đúng 100 tiếng thì báo, cách 101 thì không; câu 40 tiếng không báo, 41 thì báo; đoạn 200 không, 201 có.
-- [ ] «ma», «má», «mà» là ba từ; chữ NFD và NFC cho cùng kết quả; «xa xa xa» không bị báo là lặp 3.
-- [ ] Hư từ, «Ông Sáu» và bí danh không vào từ lặp; «TS. Hạnh đến.» là một câu; «3.5 km» không cắt câu.
-- [ ] Bỏ qua «Chỗ này» một cụm trải ba đoạn: không hiện lại từ lần lặp thứ hai; thêm một lần lặp ở đoạn mới thì báo lại.
-- [ ] Bản văn NFD: tô đúng chữ lặp.
-- [ ] Bỏ qua «Chỗ này»: cụm khác của cùng từ vẫn báo; «Chương này»: hết; Báo lại: trở lại đúng dòng.
-- [ ] Gõ thêm một lần lặp: dòng cập nhật, cột không nhảy về đầu, con trỏ ở vùng viết. Đang ghép Telex thì chưa tính.
-- [ ] Tới chỗ rồi Ctrl+Z: hoàn tác chữ vừa gõ trước đó, không có bước nào của việc tô.
-- [ ] 20.000 tiếng: một lượt tính không quá 100 ms (ghi số đo), gõ không bị khựng.
-- [ ] Bàn phím: Tab qua dòng và nút; hộp hỏi phạm vi đóng bằng Esc, focus về «Bỏ qua».
-- [ ] Ở 240 px và 420 px không cuộn ngang; đích bấm từ 24 px.
-- [ ] Không còn chữ «Mục tiêu chương», «Kiểm tra · Có thể trùng» trong `settings-general`, `review-queue`.
-- [ ] Ảnh chụp chủ đề Sáng và Tối; Bàn giao có «Chỗ lệch bản sao».
+- [x] Ca ở Mục tiêu.
+- [x] Bộ tính: 3 lần cách đúng 100 tiếng thì báo, cách 101 thì không; câu 40 tiếng không báo, 41 thì báo; đoạn 200 không, 201 có.
+- [x] «ma», «má», «mà» là ba từ; chữ NFD và NFC cho cùng kết quả; «xa xa xa» không bị báo là lặp 3.
+- [x] Hư từ, «Ông Sáu» và bí danh không vào từ lặp; «TS. Hạnh đến.» là một câu; «3.5 km» không cắt câu.
+- [x] Bỏ qua «Chỗ này» một cụm trải ba đoạn: không hiện lại từ lần lặp thứ hai; thêm một lần lặp ở đoạn mới thì báo lại.
+- [x] Bản văn NFD: tô đúng chữ lặp.
+- [x] Bỏ qua «Chỗ này»: cụm khác của cùng từ vẫn báo; «Chương này»: hết; Báo lại: trở lại đúng dòng.
+- [x] Gõ thêm một lần lặp: dòng cập nhật, cột không nhảy về đầu, con trỏ ở vùng viết. Đang ghép Telex thì chưa tính.
+- [x] Tới chỗ rồi Ctrl+Z: hoàn tác chữ vừa gõ trước đó, không có bước nào của việc tô.
+- [x] 20.000 tiếng: một lượt tính không quá 100 ms (ghi số đo), gõ không bị khựng.
+- [x] Bàn phím: Tab qua dòng và nút; hộp hỏi phạm vi đóng bằng Esc, focus về «Bỏ qua».
+- [x] Ở 240 px và 420 px không cuộn ngang; đích bấm từ 24 px.
+- [x] Không còn chữ «Mục tiêu chương», «Kiểm tra · Có thể trùng» trong `settings-general`, `review-queue`.
+- [x] Ảnh chụp chủ đề Sáng và Tối; Bàn giao có «Chỗ lệch bản sao».
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xem hình trên Windows.
 
@@ -104,3 +104,32 @@
 Chạy trên Doc thật; lõi và lệnh Tauri; phần chỉnh ngưỡng ở Cài đặt; mở thành khung phụ (cần [P-B99](P-B99-hai-khung-phu-khi-du-cho.md)).
 
 ## Bàn giao
+
+- **Đã đọc:** 11/11, cộng HTML của A0 (dòng 2162, `chkFoot`), báo cáo mô phỏng #887, `ToolRail`, `ReviewRow`, `DocEditor`, `create-editor.ts` (khi nào `onChange` báo lúc ghép chữ).
+- **Đã xong:** `#/p/writing-checks-page` (`?doc=draft`, `?doc=english`, `?width=240…640`), `#/p/writing-checks` và cùng bảng đó trên ray. Đổi nhãn #118 ở Cần xử lý và Cài đặt. #777 chưa gộp nên không có khóa «Mục tiêu chương» nào của nó để đổi. Ảnh ở `app/screenshots/P-B98/`.
+- **Kiểm:** `checks.test.js` 16 ca, `writing-checks.spec.js` 25 ca; 5 ca đổi nhãn đỏ trên mã cũ. 20.000 tiếng: trung vị 27 ms, lâu nhất 43 ms (máy đám mây). Kết quả bộ đầy đủ ở thân PR.
+- **Điểm nối cho phiếu sau:** thay `sample.ts` và `SampleChecks.svelte`; giữ `checks.ts`, `live-text.ts` (`watchText`, `showRanges`), props của `WritingChecks`. Số trên ray lấy từ `openCount`; `RailButton` chưa nhận số, màn mẫu tạm vẽ số cạnh tiêu đề.
+- **Cách hiểu chỗ phiếu chưa nói:** tiêu đề không báo lặp; số đoạn đếm cả đoạn trống (như bảng Ghi chú), còn ô «Đoạn» chỉ đếm đoạn có chữ; ký tự đếm theo NFC, kể cả khoảng trắng; câu đã bỏ qua nhớ theo đoạn và năm tiếng đầu; «xa. Xa» có dấu câu ở giữa là hai lần; cụm từ ngắn nằm trong cụm dài đã báo thì không báo riêng; tên Wiki so khớp không phân biệt hoa thường.
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.
+
+**Hư từ:** nằm ở `function-words.ts` (tách khỏi `checks.ts` cho dễ sửa).
+
+- Tiếng Việt: và là của có không một những các cho đã đang sẽ được bị với thì mà ở trong ngoài trên dưới ra vào lên xuống đi lại này kia đó ấy nọ như khi để từ đến tới về cũng vẫn còn chỉ rất quá lắm rồi nữa nếu vì nên hay hoặc nhưng cái con chiếc bà ông cô anh chị em cha mẹ cháu nó họ tôi mình cậu chú bác hắn ta chúng gì ai đâu sao nào bao nhiêu mấy thế vậy à ạ ơi nhé nhỉ chứ đừng hãy phải theo bằng qua sau trước giữa bên cùng tại do bởi tuy dù mỗi mọi từng lúc hơn nhất chưa chẳng đều vừa mới thôi nhau việc sự.
+- Tiếng Anh: mạo từ, giới từ, liên từ, đại từ, trợ động từ và dạng rút gọn của chúng.
+
+**Chỗ lệch bản sao**
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| «Thành phần văn bản», «Đổi ngưỡng…», «Mở thành khung phụ» | Có | Không vẽ | Hợp đồng |
+| Lượng chữ | «đọc khoảng N phút», «đang chọn N tiếng» | Không vẽ | Hợp đồng không nêu; tốc độ đọc 250 chưa có trong tham số |
+| Ô chọn khi sắp xếp | «Hiện» | «Hiện <tên mục>» | `Checkbox` chung lấy nhãn làm tên đọc |
+| Mục đã ẩn khi sắp xếp | Mờ 62 % | Giữ màu, bỏ dấu chọn và phần thân | Mờ đi thì chữ không đủ tương phản |
+| Chấm của hồ sơ | Màu theo thẻ | Màu nhấn | Dữ liệu mẫu chưa có màu thẻ |
+| Bấm dòng | Mở thanh tìm | Tô các chỗ lặp, focus ở lại dòng | Hợp đồng |
+| Gắn | Ctrl+Z để hoàn tác | «Hoàn tác» ở thông báo | Gắn không phải thay đổi của bài |
+
+**Câu hỏi cho TL**
+
+1. Kho chỉ đọc: phiếu chỉ nói «Gắn mờ», nên «Bỏ qua» vẫn bấm được (đang giữ trong bộ nhớ). Khi lưu điều bỏ qua vào kho thì có làm mờ không?
+2. «Chỗ này» với cụm dài hơn khoảng 100 tiếng: bỏ cụm đầu xong, cụm kế có thêm lần lặp ở đoạn chưa nhớ sẽ hiện ra. Làm đúng chữ của phiếu, tác giả có thể phải bỏ qua hai lần. Có chấp nhận không?
