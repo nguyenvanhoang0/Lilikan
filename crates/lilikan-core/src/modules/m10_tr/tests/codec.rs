@@ -1924,3 +1924,150 @@ fn p_m30_restore_and_reimport() {
 }
 mod moved;
 mod reviews;
+
+// P-A71, Chặn A. Cùng nguồn gốc nhập dở, chỉ bản ghi vắng mới được nạp tự động.
+fn interrupted_term(local: Option<&str>, broken: bool) {
+    use crate::common::breakpoint::{is_breakpoint, with_breakpoints};
+    let f = Fixture::new();
+    let term = Uuid::new_v4();
+    let scope = f.story_id.0;
+    let insert = |vault: &Vault, word: &str| {
+        vault
+            .write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "INSERT INTO tr_terms(term_id, scope_id, source_lang, target_lang,
+                    source_text, target_text, status)
+                 VALUES(?1, ?2, 'vi', 'en', 'Kiếm Tâm', ?3, 'pending')",
+                    params![term.as_bytes(), scope.as_bytes(), word],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+    };
+    let terms = |vault: &Vault| {
+        vault
+            .read(DbFile::Workspace, |db| {
+                let mut q = db.prepare(
+                    "SELECT term_id, scope_id, source_lang, target_lang, source_text,
+                        target_text, status FROM tr_terms",
+                )?;
+                let rows = q.query_map([], |r| {
+                    Ok((
+                        r.get::<_, [u8; 16]>(0)?,
+                        r.get::<_, [u8; 16]>(1)?,
+                        r.get::<_, String>(2)?,
+                        r.get::<_, String>(3)?,
+                        r.get::<_, String>(4)?,
+                        r.get::<_, String>(5)?,
+                        r.get::<_, String>(6)?,
+                    ))
+                })?;
+                Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+            })
+            .unwrap()
+    };
+    insert(&f.vault, "Heart Sword");
+    let out = TempDir::new();
+    let path = capture_with_m10(
+        &f.vault,
+        &out.0,
+        PackageScope::Story(scope),
+        HistoryPolicy::Full,
+    )
+    .unwrap();
+    let root = TempDir::new();
+    let target = root.0.join("target");
+    let v = Vault::open(&target).unwrap();
+    let request = ImportRequest::default();
+    let point = "import.after_batch_commit";
+    let (result, hits) = with_breakpoints(&[(point, std::num::NonZeroUsize::MIN)], || {
+        import_with_m10(&v, &path, &request)
+    })
+    .unwrap();
+    assert!(is_breakpoint(&result.unwrap_err(), point));
+    assert_eq!(hits[point], 1);
+    assert!(terms(&v).is_empty());
+    if let Some(word) = local {
+        insert(&v, word);
+    }
+    if broken {
+        v.write(DbFile::Workspace, |tx| {
+            tx.execute_batch("ALTER TABLE tr_terms RENAME TO unavailable_terms")?;
+            Ok(())
+        })
+        .unwrap();
+    }
+    let mut writers = CodecRegistry::default();
+    writers.register(&TrPackageCodec).unwrap();
+    let mut readers = RestoreCodecRegistry::default();
+    readers.register(&TrPackageCodec).unwrap();
+    let preview = vault_import_preview(&v, &path, &writers, &readers);
+    let staged = stage_import_package(&v, &path, Uuid::new_v4(), &readers).unwrap();
+    let result = vault_import(&v, staged, &readers, &request);
+    if broken {
+        let error = preview.unwrap_err();
+        assert!(
+            error
+                .detail
+                .as_deref()
+                .is_some_and(|s| s.contains("tr_terms")),
+            "{error:?}"
+        );
+        assert_eq!(result.unwrap_err().code, error.code);
+        return;
+    }
+    let conflict = local == Some("Local");
+    let preview = preview.unwrap_or_else(|e| panic!("preview {e:?}, import {result:?}"));
+    assert_eq!(
+        preview
+            .matches
+            .iter()
+            .any(|m| m.id == scope && m.conflict.is_some()),
+        conflict
+    );
+    if conflict {
+        assert_eq!(result.unwrap_err().code, "conflict.state");
+        assert_eq!(terms(&v)[0].5, "Local");
+        import_with_m10(
+            &v,
+            &path,
+            &ImportRequest {
+                decisions: [(scope, ImportDecision::KeepLocal)].into(),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+    } else {
+        assert_eq!(
+            result.unwrap().status.receipt.unwrap()["unresolved_items"],
+            json!([])
+        );
+    }
+    drop(v);
+    let rows = terms(&Vault::open(&target).unwrap());
+    assert_eq!(rows.len(), 1);
+    if conflict {
+        assert_eq!(rows[0].5, "Local");
+    } else {
+        let control = Vault::open(root.0.join("control")).unwrap();
+        import_with_m10(&control, &path, &request).unwrap();
+        assert_eq!(rows, terms(&control));
+        assert_eq!(rows, terms(&f.vault));
+    }
+}
+#[test]
+fn a71_missing_term() {
+    interrupted_term(None, false)
+}
+#[test]
+fn a71_changed_term() {
+    interrupted_term(Some("Local"), false)
+}
+#[test]
+fn a71_same_term() {
+    interrupted_term(Some("Heart Sword"), false)
+}
+#[test]
+fn a71_term_storage_error() {
+    interrupted_term(None, true)
+}
