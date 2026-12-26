@@ -11,7 +11,7 @@ export const formatNumber = (value: number): string => NUMBER.format(value);
 export const unitOf = (language: CheckLanguage | null): string =>
   t(language === "vi" ? "writing_checks.unit.vi" : "writing_checks.unit.word");
 
-// «8–9», «1 và 3», «1–2, 4 và 6».
+// «8–9», «1 và 3», «1–2, 4 và 6». Hai bên gạch có U+2060 để khoảng số không bị ngắt dòng.
 export function paragraphList(numbers: readonly number[]): string {
   const runs: [number, number][] = [];
   for (const no of [...numbers].sort((a, b) => a - b)) {

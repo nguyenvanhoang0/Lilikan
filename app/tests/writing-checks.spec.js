@@ -70,7 +70,7 @@ test("the goal case: numbers, repeats, going there, dismissing and reporting aga
   ]);
   await expect(section(page, "totals").locator("dd").last()).toHaveText("14");
   await expect(row(section(page, "repeat"), "“gió” × 5")).toContainText(
-    "trong 90 tiếng · đoạn 8–9",
+    "trong 90 tiếng · đoạn 8\u2060–\u20609",
   );
   await expect(row(section(page, "length"), "Câu 47 tiếng")).toContainText(
     "đoạn 9 · “Nếu đêm ấy nước không lên…”",
@@ -150,7 +150,7 @@ test("dismissing here survives edits but not a new use elsewhere", async ({
   await expect(row(section(page, "repeat"), "“lặng”")).toHaveCount(0);
   await newParagraph(page, 13, "Bến sông lặng thinh.");
   await expect(row(section(page, "repeat"), "“lặng” × 4")).toContainText(
-    "đoạn 11–14",
+    "đoạn 11\u2060–\u206014",
   );
 });
 
@@ -374,7 +374,9 @@ test("a standalone draft has no story scope, wiki or review work", async ({
 test("English text uses words and its own limits", async ({ page }) => {
   await open(page, "doc=english");
   await expect(section(page, "totals").locator("dt").first()).toHaveText("Từ");
-  await expect(row(checks(page), "“wind” × 3")).toContainText("từ · đoạn 1–2");
+  await expect(row(checks(page), "“wind” × 3")).toContainText(
+    "từ · đoạn 1\u2060–\u20602",
+  );
   await expect(row(checks(page), "Câu 35 từ")).toBeVisible();
   await expect(page.locator("[data-check-limits]")).toContainText(
     "3 lần trong 80 từ, câu quá 30, đoạn quá 150 (English)",

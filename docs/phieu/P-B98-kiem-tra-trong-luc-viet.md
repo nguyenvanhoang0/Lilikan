@@ -107,9 +107,9 @@ Chạy trên Doc thật; lõi và lệnh Tauri; phần chỉnh ngưỡng ở Cà
 
 - **Đã đọc:** 11/11, cộng HTML của A0 (dòng 2162, `chkFoot`), báo cáo mô phỏng #887, `ToolRail`, `ReviewRow`, `DocEditor`, `create-editor.ts` (khi nào `onChange` báo lúc ghép chữ).
 - **Đã xong:** `#/p/writing-checks-page` (`?doc=draft`, `?doc=english`, `?width=240…640`), `#/p/writing-checks` và cùng bảng đó trên ray. Đổi nhãn #118 ở Cần xử lý và Cài đặt. #777 chưa gộp nên không có khóa «Mục tiêu chương» nào của nó để đổi. Ảnh ở `app/screenshots/P-B98/`.
-- **Kiểm:** `checks.test.js` 16 ca, `writing-checks.spec.js` 25 ca; 5 ca đổi nhãn đỏ trên mã cũ. 20.000 tiếng: trung vị 27 ms, lâu nhất 43 ms (máy đám mây). Kết quả bộ đầy đủ ở thân PR.
+- **Kiểm:** `checks.test.js` 18 ca, `writing-checks.spec.js` 25 ca; 5 ca đổi nhãn đỏ trên mã cũ. 20.000 tiếng: trung vị 27 ms, lâu nhất 43 ms (máy đám mây). Kết quả bộ đầy đủ ở thân PR.
 - **Điểm nối cho phiếu sau:** thay `sample.ts` và `SampleChecks.svelte`; giữ `checks.ts`, `live-text.ts` (`watchText`, `showRanges`), props của `WritingChecks`. Số trên ray lấy từ `openCount`; `RailButton` chưa nhận số, màn mẫu tạm vẽ số cạnh tiêu đề.
-- **Cách hiểu chỗ phiếu chưa nói:** tiêu đề không báo lặp; số đoạn đếm cả đoạn trống (như bảng Ghi chú), còn ô «Đoạn» chỉ đếm đoạn có chữ; ký tự đếm theo NFC, kể cả khoảng trắng; câu đã bỏ qua nhớ theo đoạn và năm tiếng đầu; «xa. Xa» có dấu câu ở giữa là hai lần; cụm từ ngắn nằm trong cụm dài đã báo thì không báo riêng; tên Wiki so khớp không phân biệt hoa thường.
+- **Cách hiểu chỗ phiếu chưa nói:** tiêu đề không báo lặp; số đoạn đếm cả đoạn trống (như bảng Ghi chú), còn ô «Đoạn» chỉ đếm đoạn có chữ; ký tự đếm theo NFC, kể cả khoảng trắng; câu đã bỏ qua nhớ theo đoạn và năm tiếng đầu; «xa. Xa» có dấu câu ở giữa là hai lần; cụm từ ngắn nằm trong cụm dài đã báo thì không báo riêng, còn lần đứng riêng của cụm dài (ngoài khoảng) không che cụm ngắn; chữ nằm trọn trong một tên Wiki đã xác nhận thì không báo là tên chờ xác nhận; tên Wiki so khớp không phân biệt hoa thường.
 - **Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.
 
 **Hư từ:** nằm ở `function-words.ts` (tách khỏi `checks.ts` cho dễ sửa).
@@ -127,9 +127,15 @@ Chạy trên Doc thật; lõi và lệnh Tauri; phần chỉnh ngưỡng ở Cà
 | Mục đã ẩn khi sắp xếp | Mờ 62 % | Giữ màu, bỏ dấu chọn và phần thân | Mờ đi thì chữ không đủ tương phản |
 | Chấm của hồ sơ | Màu theo thẻ | Màu nhấn | Dữ liệu mẫu chưa có màu thẻ |
 | Bấm dòng | Mở thanh tìm | Tô các chỗ lặp, focus ở lại dòng | Hợp đồng |
+| Dòng phụ của hồ sơ (Từ khóa Wiki) | «Nhân vật · có mặt · đoạn 1–4» | «Nhân vật» | Hợp đồng chỉ nêu số lần; dữ liệu mẫu chưa có cách xuất hiện |
+| Các lệnh «Bỏ qua», «Gắn», «Mở», «Báo lại», «Xem thêm» (`.fa.lnk`) | Gạch chân, màu chữ phụ | Màu nhấn, không gạch chân | Để lại nợ hình |
+| Chú giải khi rê chuột lên dòng (`ckbr.tip`) | «Tới chỗ lặp và tô các chỗ trùng» | Không có | Để lại nợ hình |
 | Gắn | Ctrl+Z để hoàn tác | «Hoàn tác» ở thông báo | Gắn không phải thay đổi của bài |
 
 **Câu hỏi cho TL**
 
-1. Kho chỉ đọc: phiếu chỉ nói «Gắn mờ», nên «Bỏ qua» vẫn bấm được (đang giữ trong bộ nhớ). Khi lưu điều bỏ qua vào kho thì có làm mờ không?
-2. «Chỗ này» với cụm dài hơn khoảng 100 tiếng: bỏ cụm đầu xong, cụm kế có thêm lần lặp ở đoạn chưa nhớ sẽ hiện ra. Làm đúng chữ của phiếu, tác giả có thể phải bỏ qua hai lần. Có chấp nhận không?
+1. Kho chỉ đọc: phiếu chỉ nói «Gắn mờ», nên «Bỏ qua» vẫn bấm được (đang giữ trong bộ nhớ). Khi lưu điều bỏ qua vào kho thì có làm mờ không? (Người duyệt vòng 1 nghiêng về làm mờ; chờ chủ dự án chốt, không chặn gộp.)
+
+Câu 2 cũ (có thể phải bỏ qua hai lần khi từ lặp kéo dài quá 100 tiếng): người duyệt trả lời hợp đồng đã nêu, giữ như mã.
+
+**Sửa theo góp ý vòng 1** (27/12): cụm dài chỉ che cụm ngắn ở những lần lặp trong khoảng; tên đã xác nhận và tên chờ xác nhận tìm ở hai lượt; khoảng đoạn «11–13» không bị ngắt dòng; thêm ảnh `review-queue-light.png`, `settings-look-light.png`, chụp lại `dismiss-240-light.png`; ghi ba chỗ lệch hình. Hai ca «a longer phrase hides a shorter one…» và «a pending name and a confirmed one…» đỏ trên `0a2be64c` (`node --test src/lib/features/writing-checks/checks.test.js`), nay xanh.

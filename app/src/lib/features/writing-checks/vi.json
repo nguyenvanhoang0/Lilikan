@@ -37,7 +37,7 @@
   "writing_checks.page.english": "Bản tiếng Anh mẫu",
   "writing_checks.page.title": "Kiểm tra trong lúc viết",
   "writing_checks.paragraph.and": "{list} và {last}",
-  "writing_checks.paragraph.range": "{first}–{last}",
+  "writing_checks.paragraph.range": "{first}\u2060–\u2060{last}",
   "writing_checks.repeat.none": "Không có từ nào lặp từ {count} lần trong {window} {unit}.",
   "writing_checks.repeat.phrase": "cụm từ · trong {distance} {unit} · đoạn {paragraphs}",
   "writing_checks.repeat.title": "“{text}” × {count}",

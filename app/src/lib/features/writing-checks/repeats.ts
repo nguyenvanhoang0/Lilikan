@@ -144,7 +144,22 @@ function longestPhrases(
   );
 }
 
-// Cụm ngắn chỉ tính những lần nằm ngoài cụm dài hơn đã nhận.
+// Bỏ những lần đứng riêng, không có lần nào khác trong khoảng.
+const withinReach = (
+  tokens: readonly Token[],
+  positions: readonly number[],
+  window: number,
+): number[] => {
+  const near = (a: number | undefined, b: number | undefined) =>
+    a !== undefined &&
+    b !== undefined &&
+    tokens[b].index - tokens[a].index <= window;
+  return positions.filter(
+    (at, i) => near(positions[i - 1], at) || near(at, positions[i + 1]),
+  );
+};
+
+// Cụm ngắn chỉ tính những lần nằm ngoài cụm dài hơn đã nhận. Lần đứng riêng của cụm dài không che cụm ngắn.
 export function repeatedPhrases(
   tokens: readonly Token[],
   window: number,
@@ -153,20 +168,25 @@ export function repeatedPhrases(
   const covered = new Uint8Array(tokens.length);
   const found: Candidate[] = [];
   for (const { key, at, length } of longestPhrases(tokens, starts, window)) {
-    const occurrences: Occurrence[] = [];
-    const taken: number[] = [];
+    const positions: number[] = [];
     let free = 0;
     for (const start of starts.get(phraseKey(tokens, at, PHRASE_WORDS)) ?? []) {
       if (start < free || phraseKey(tokens, start, length) !== key) continue;
       if (!sameSentence(tokens[start], tokens[start + length - 1])) continue;
       if (covered[start] && covered[start + length - 1]) continue;
       free = start + length;
-      taken.push(start);
-      occurrences.push(occurrenceOf(tokens[start], tokens[free - 1]));
+      positions.push(start);
     }
-    if (occurrences.length < PHRASE_COUNT) continue;
-    for (const start of taken) covered.fill(1, start, start + length);
-    found.push({ key, phrase: true, occurrences });
+    const repeated = withinReach(tokens, positions, window);
+    if (repeated.length < PHRASE_COUNT) continue;
+    for (const start of repeated) covered.fill(1, start, start + length);
+    found.push({
+      key,
+      phrase: true,
+      occurrences: repeated.map((start) =>
+        occurrenceOf(tokens[start], tokens[start + length - 1]),
+      ),
+    });
   }
   return found;
 }

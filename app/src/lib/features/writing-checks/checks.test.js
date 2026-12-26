@@ -149,6 +149,34 @@ test("function words, digits, wiki names and aliases are not repeats", () => {
   );
 });
 
+test("a pending name and a confirmed one inside it are both found", () => {
+  const entry = { id: "sau", texts: ["Sáu", "Ông Sáu"], confirmed: true };
+  const found = (text, pending) => {
+    const names = [entry, { id: "c", texts: [pending], confirmed: false }];
+    const report = check([text], { names });
+    return {
+      names: Object.fromEntries(
+        report.names.map(({ id, ranges }) => [id, ranges.length]),
+      ),
+      words: report.repeats.map((finding) => finding.text),
+    };
+  };
+  const longer = found(
+    "Sáu lái đò tới. Sáu lái đò đi. Sáu lái đò về.",
+    "Sáu lái đò",
+  );
+  assert.deepEqual(longer.names, { sau: 3, c: 3 });
+  assert.ok(!longer.words.includes("sáu"));
+  // Chữ nằm trọn trong tên đã xác nhận không còn là tên chờ xác nhận.
+  assert.deepEqual(found("Ông Sáu tới.", "Sáu").names, { sau: 1 });
+  assert.deepEqual(found("Sáu tới.", "Sáu").names, { sau: 1 });
+  // Tên chờ xác nhận ghép từ hai tên đã xác nhận đứng liền thì vẫn báo.
+  assert.deepEqual(found("Ông Sáu Sáu tới.", "Sáu Sáu").names, {
+    sau: 2,
+    c: 1,
+  });
+});
+
 test("the longest phrase met twice in one window is reported once", () => {
   const report = check([
     `Cô đứng như người đang chờ ${filler(20)}.`,
@@ -169,6 +197,31 @@ test("the longest phrase met twice in one window is reported once", () => {
   assert.deepEqual(check(["Mây. Trời xanh. Mây. Trời xanh."]).repeats, []);
   assert.deepEqual(check(["rồi cũng sẽ đi, rồi cũng sẽ về"]).repeats, []);
   assert.deepEqual(check(["ha ha ha ha ha ha"]).repeats, []);
+});
+
+test("a longer phrase hides a shorter one only where it is itself repeated", () => {
+  const phrases = (texts) =>
+    check(texts).repeats.map(({ text, count, paragraphNos }) => [
+      text,
+      count,
+      paragraphNos,
+    ]);
+  const pair = `tay vịn lan can gỗ ${filler(5)}. ${filler(5)} tay vịn lan can gỗ`;
+  const mixed = `tay vịn lan can gỗ ${filler(5)}. ${filler(2)} tay vịn lan can sắt`;
+  const long = ["tay vịn lan can gỗ", 2];
+  const short = ["tay vịn lan can", 2];
+  assert.deepEqual(phrases([mixed]), [[...short, [1]]]);
+  // Lần đứng riêng của cụm dài nằm sau, rồi nằm trước cặp lặp.
+  assert.deepEqual(phrases([pair, filler(200), mixed]), [
+    [...long, [1]],
+    [...short, [3]],
+  ]);
+  assert.deepEqual(phrases([mixed, filler(200), pair]), [
+    [...short, [1]],
+    [...long, [3]],
+  ]);
+  // Cặp thứ hai của cụm dài ở chỗ khác vẫn không báo thêm cụm ngắn.
+  assert.deepEqual(phrases([pair, filler(200), pair]), [[...long, [1]]]);
 });
 
 test("sentences end where the contract says", () => {
