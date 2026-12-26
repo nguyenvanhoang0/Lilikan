@@ -220,10 +220,51 @@ test("a failed save shows itself on a hidden bar until it succeeds", async ({
   await expect(card(page)).toContainText(DRAFT_CARD);
   await openMain(page);
   await expect(editor(page)).toContainText("Bến Gió.a");
-  await button(bar(page), "Thử lại").click();
+  await button(bar(page), "Thử lại").press("Enter");
   await expect(bar(page)).toHaveCount(0);
+  // Thanh biến mất thì focus về vùng viết, gõ tiếp được ngay.
+  await expect(editor(page)).toBeFocused();
   await back(page);
   await expect(card(page)).toContainText(`${PLACE} · bản chính · đoạn 1`);
+});
+
+test("retrying from the hidden bar at the library focuses the card", async ({
+  page,
+}) => {
+  await open(page, "?save=error&hidden=1");
+  await button(bar(page), "Thử lại").press("Enter");
+  await expect(bar(page)).toHaveCount(0);
+  await expect(card(page).getByRole("button")).toBeFocused();
+});
+
+test("retrying saves the waiting text of every document", async ({ page }) => {
+  await open(page, "?save=error");
+  await openMain(page);
+  await editor(page).press("End");
+  await page.keyboard.type("a");
+  await back(page);
+  await button(page, "Mở Nước ròng").click();
+  await editor(page).press("End");
+  await page.keyboard.type("b");
+  await button(bar(page), "Thử lại").click();
+  await expect(save(page)).toContainText("Đã lưu trên máy");
+  // Điểm dời một lần, tới chỗ gõ sau cùng.
+  await expect(toast(page)).toHaveCount(1);
+  await expect(toast(page)).toContainText("dời sang v1 · đoạn 1");
+  await back(page);
+  const last = "Mùa gió chướng › Chương 2 · Nước ròng · bản chính · đoạn 1";
+  await expect(card(page)).toContainText(last);
+
+  // Chữ «a» đã thật sự lưu: gõ thêm rồi hoàn tác là về đúng bản đã lưu, không còn gì để lưu.
+  await openMain(page);
+  await expect(editor(page)).toContainText("Bến Gió.a");
+  await editor(page).press("End");
+  await page.keyboard.type("c");
+  await expect(save(page)).toHaveText("Đang sửa");
+  await page.keyboard.press("Control+z");
+  await expect(save(page)).toContainText("Đã lưu trên máy");
+  await back(page);
+  await expect(card(page)).toContainText(last);
 });
 
 test("first, loading and read-only situations say their own words", async ({
@@ -280,7 +321,13 @@ test("shows the default items in order and nothing the context lacks", async ({
     ]);
   await status(page, "?writing=0&frames=1&tabs=1");
   await expect(save(page)).toHaveText("Mọi thay đổi đã lưu");
-  await expect.poll(() => items(page)).toEqual(["language", "review"]);
+  await expect.poll(() => items(page)).toEqual([]);
+  // Đủ khung, tab và bật hết mục: ngoài vùng viết vẫn chỉ còn Lần sao lưu.
+  await status(page, "?writing=0&items=all");
+  await expect.poll(() => items(page)).toEqual(["backup"]);
+  await status(page, "?writing=0&items=all&backup=error");
+  await expect.poll(() => items(page)).toEqual([]);
+  await expect(button(page, BACKUP_ERROR)).toBeVisible();
 });
 
 test("the menu toggles items and Escape returns focus to it", async ({
@@ -324,6 +371,15 @@ test("retrying from the bar keeps focus on the save state", async ({
   await button(page, "Thử lại").press("Enter");
   await expect(save(page).getByRole("button")).toBeFocused();
   await expect(save(page)).toContainText("Đã lưu trên máy");
+});
+
+test("retrying from a hidden bar moves focus to the text above it", async ({
+  page,
+}) => {
+  await status(page, "?save=error&hidden=1");
+  await button(page, "Thử lại").press("Enter");
+  await expect(bar(page)).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
 });
 
 // Mọi phần đang thấy nằm trọn trong thanh, trên một hàng, không đè nhau.

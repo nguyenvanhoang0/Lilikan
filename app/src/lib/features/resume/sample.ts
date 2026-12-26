@@ -192,7 +192,8 @@ export class SampleResume {
   // Ổ đĩa mẫu còn lỗi cho tới khi bấm «Thử lại».
   #failing: boolean;
   #open: SampleVersion | null = null;
-  #pending: { version: SampleVersion; paragraph: number } | null = null;
+  // Chữ chờ lưu của từng bản và đoạn vừa sửa; bản gõ sau cùng đứng cuối.
+  readonly #pending = new Map<SampleVersion, number>();
   #timer: ReturnType<typeof setTimeout> | undefined;
   #notify: () => void = () => undefined;
   readonly #subscribe = createSubscriber((update) => {
@@ -335,11 +336,12 @@ export class SampleResume {
     clearTimeout(this.#timer);
     // Hoàn tác về đúng bản đã lưu trước khi hết nhịp đợi: không lưu, không dời điểm.
     if (sameContent(content, this.#open.saved)) {
-      this.#pending = null;
+      this.#pending.delete(this.#open);
       this.#set(this.#failing ? "error" : "saved");
       return;
     }
-    this.#pending = { version: this.#open, paragraph };
+    this.#pending.delete(this.#open);
+    this.#pending.set(this.#open, paragraph);
     this.#set(this.#failing ? "error" : "editing");
     this.#timer = setTimeout(() => void this.flush(), PARAMS.luu.tu_luu_lang);
   }
@@ -347,20 +349,23 @@ export class SampleResume {
   // Hết nhịp đợi, hoặc rời tài liệu khi còn chữ chưa lưu.
   async flush(): Promise<void> {
     clearTimeout(this.#timer);
-    const pending = this.#pending;
-    if (this.#failing || !pending) return;
-    this.#pending = null;
-    const { version, paragraph } = pending;
-    const { content } = version;
+    const saving = Array.from(this.#pending, ([version, paragraph]) => ({
+      version,
+      paragraph,
+      content: version.content,
+    }));
+    const last = saving.at(-1);
+    if (this.#failing || !last) return;
+    this.#pending.clear();
     this.#set("saving");
     await Promise.resolve();
-    version.saved = content;
+    for (const { version, content } of saving) version.saved = content;
     this.#savedAt = Date.now();
     this.#set("saved");
     this.#moveTo({
-      docId: version.docId,
-      versionId: version.versionId,
-      paragraph,
+      docId: last.version.docId,
+      versionId: last.version.versionId,
+      paragraph: last.paragraph,
       savedAt: this.#savedAt,
     });
   }

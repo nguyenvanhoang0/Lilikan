@@ -60,20 +60,22 @@ export interface StatusValues {
 
 type Shown = (values: StatusValues) => boolean;
 
-const writing: Shown = (values) => values.writing;
+const always: Shown = () => true;
 
+// Mọi mục trừ Lần sao lưu thuộc vùng viết: không viết thì ẩn hết (A0; Quyết định TL 25/12). Bảng này chỉ ghi
+// điều kiện riêng của từng mục.
 const CONDITIONS: Record<StatusItemId, Shown> = {
   edit_rights: ({ frames }) => frames > 1,
   main_version: ({ tabs }) => tabs > 1,
-  words: writing,
-  characters: writing,
-  paragraph: writing,
-  version: writing,
+  words: always,
+  characters: always,
+  paragraph: always,
+  version: always,
   language: ({ languages }) => languages > 1,
   review: ({ reviewCount }) => reviewCount > 0,
-  goal: (values) => values.writing && values.goal !== null && values.goal > 0,
-  ideas: () => true,
-  session: () => true,
+  goal: ({ goal }) => goal !== null && goal > 0,
+  ideas: always,
+  session: always,
   backup: ({ backupAt }) => backupAt !== null,
 };
 
@@ -86,6 +88,7 @@ export function visibleItems(
   return STATUS_ITEMS.filter(
     (id) =>
       enabled.has(id) &&
+      (values.writing || id === "backup") &&
       CONDITIONS[id](values) &&
       !(id === "backup" && backupError),
   );

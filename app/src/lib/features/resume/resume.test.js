@@ -115,13 +115,8 @@ test("hides an enabled item while it has nothing to say", () => {
   assert.deepEqual(missing({ languages: 1 }), ["language"]);
   assert.deepEqual(missing({ reviewCount: 0 }), ["review"]);
   assert.deepEqual(missing({ goal: null }), ["goal"]);
-  assert.deepEqual(missing({ writing: false }), [
-    "words",
-    "characters",
-    "paragraph",
-    "version",
-    "goal",
-  ]);
+  // Ngoài vùng viết chỉ còn Lần sao lưu (A0; Quyết định TL 25/12).
+  assert.deepEqual(shown({ writing: false }), ["backup"]);
 });
 
 test("keeps the default choice and replaces backup by its error", () => {
@@ -136,11 +131,13 @@ test("has a label, a name and a tip for every item", () => {
     assert.ok(messages[`resume.status.tip.${id}`]);
   }
   assert.equal(say(itemText("words", VALUES)), "1.500 tiếng");
-  assert.equal(say(itemText("goal", VALUES)), "Mục tiêu 75 %");
+  assert.equal(say(itemText("goal", VALUES)), "Độ dài 75 %");
   assert.equal(
     say(itemText("goal", { ...VALUES, words: 9000 })),
-    "Mục tiêu 100 %",
+    "Độ dài 100 %",
   );
+  assert.equal(messages["resume.status.name.goal"], "Độ dài chương dự kiến");
+  assert.equal(messages["resume.status.tip.goal"], "Độ dài chương dự kiến");
 });
 
 test("moves items into the overflow menu from the end", () => {

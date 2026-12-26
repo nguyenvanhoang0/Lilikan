@@ -128,7 +128,16 @@
     opened = null;
     place = null;
     await tick();
+    focusCard();
+  }
+
+  const focusCard = () =>
     screen?.querySelector<HTMLElement>("[data-resume-card] button")?.focus();
+
+  function leaveBar(): void {
+    const api = host?.docEditor();
+    if (api) api.editor.view.focus();
+    else focusCard();
   }
 
   function viewArchive(doc: OpenedDoc): void {
@@ -257,6 +266,7 @@
         onitem={(id) => showToast({ message: t(`resume.status.tip.${id}`) })}
         onretry={() => book.retry()}
         onbackup={() => showToast({ message: t("resume.status.tip.backup") })}
+        onleave={leaveBar}
       />
     </div>
   {/if}

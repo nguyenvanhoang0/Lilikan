@@ -14,13 +14,13 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | Hợp đồng | 35–74 | 631 |
-| 2 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 133–155 | 133–155 | 221 |
+| 2 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 121–143 | 121–143 | 221 |
 | 3 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | 3 · Thanh trạng thái | 31–44 | 194 |
 | 4 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | 2 · Kích thước | 21–30 | 130 |
 | 5 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 106–106 | 106–106 | 100 |
 | 6 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 115–115 | 115–115 | 62 |
 | 7 | `app/src/lib/ui/overlay/menu.ts` | dòng 3–18 | 3–18 | 136 |
-| 8 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4380–4408 | 4380–4408 | 759 |
+| 8 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4464–4492 | 4464–4492 | 759 |
 
 ## Mục tiêu
 
@@ -100,12 +100,12 @@
 
 ## Bàn giao
 
-- **Trạng thái:** chờ duyệt vòng 1, PR #777. Đã đọc 8/8. Đọc thêm: báo cáo mô phỏng #738; A24 `S_w` và lớp `.vt-*`, A0 `.sb`, `.si` (kích thước); props của `DocEditor`, `MenuButton`, `Floating`; `ToolRailSample.svelte`, `progress/sample.ts` (khuôn). Bản sao thiết kế: canvas `1798042426-8033`.
-- **Đã làm:** `#/p/resume` (thẻ, Mục lục, nơi mở tới có vùng viết thật và sáu dải) và `#/p/status-bar`. Quy tắc nằm ở hàm thuần, không đọc bộ mẫu: `resumeNotice`, `noticeMessage`, `movePoint` (`resume.ts`); `visibleItems`, `itemText`, `fitCount` (`status.ts`). Tham số xem ở đầu `ResumeSample.svelte` và `StatusBarSample.svelte`.
-- **Kiểm:** `resume.test.js` 7 ca, `resume.spec.js` 23 ca. Màn mới nên trên mã cũ mọi ca đều đỏ vì chưa có màn. Ca đo đã bắt được hai lỗi thật khi làm: ở 480 px trạng thái lưu bị ép, đè lên mục kế; nới chỗ chứa khi ⋯ còn focus thì các mục không trở lại (CI Windows đỏ ở `083bc31`, đã sửa). Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
-- **Cho phiếu nối lệnh:** thay `sample.ts`; dải nhận `EdResumeGetRes` qua `resumeNotice`. Nhãn của bản đã mất tra từ `lost_version_id`.
-- **Câu mới cần TL xem:** «Mở từ Mục lục luôn mở bản chính…» và «Điểm Viết tiếp trở lại như trước.» lấy từ A24; «Mục trên thanh trạng thái», «Mục chưa đủ chỗ» (tên hai nút menu) và các chú giải `resume.status.tip.*` là mới.
-- **Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.
+- **Trạng thái:** chờ duyệt vòng 2, PR #777. Đã đọc 8/8. Bản sao thiết kế: canvas `1798042426-8033`; vòng 2 đối chiếu lại A0 trên `main` 26/12.
+- **Đã làm:** `#/p/resume` (thẻ, Mục lục, nơi mở tới có vùng viết thật và sáu dải) và `#/p/status-bar`. Quy tắc ở hàm thuần: `resumeNotice`, `noticeMessage`, `movePoint` (`resume.ts`); `visibleItems`, `itemText`, `fitCount` (`status.ts`). Tham số xem ở đầu hai tệp `*Sample.svelte`.
+- **Vòng 2:** Quyết định TL 24/12 và 25/12 thay phần Hợp đồng tương ứng: nhãn «Độ dài chương dự kiến»; không viết thì ẩn mọi mục trừ Lần sao lưu; điểm đầu tiên im lặng. Hai mục Nên sửa: thanh biến mất khi giữ focus thì gọi `onleave`, nơi dùng đưa focus về vùng viết (chưa mở tài liệu thì về thẻ); chữ chờ lưu giữ riêng từng bản, «Thử lại» lưu hết, điểm dời một lần tới chỗ gõ sau cùng.
+- **Kiểm:** `resume.test.js` 7 ca, `resume.spec.js` 26 ca. Trên mã vòng 1: 2 ca đơn vị và 5 ca trình duyệt của phần đổi đỏ, nay xanh. Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
+- **Cho phiếu nối lệnh:** thay `sample.ts`; dải nhận `EdResumeGetRes` qua `resumeNotice`. Chữ chờ lưu phải theo từng Doc. Nhãn của bản đã mất tra từ `lost_version_id`; thiếu nhãn ở ca `archived`, `document_start` thì cần câu riêng, vì câu không tên hiện có chỉ đúng với `lost_version`.
+- **Tiêu hao:** 2 phiên; không đo được % hạn mức và ngữ cảnh.
 
 **Chỗ lệch bản sao**
 
@@ -123,8 +123,10 @@
 | Lưu lỗi | «Chưa lưu được · Thử lại» | Câu đủ kèm nút «Thử lại»; quá hẹp thì câu co bằng dấu ba chấm | Hợp đồng |
 | Chữ cỡ Gọn | 11,5 px | 12 px (`--font-size-label`) | Hợp đồng |
 | Bo góc thẻ | 12 px | 14 px (`--radius-panel`) | Token có sẵn |
+| Biểu tượng ở nơi mở tới | Có ở nhãn phiên bản, «Về Thư viện», câu «Mở từ Mục lục…» | Chỉ có chữ | Chữ đã đủ nghĩa; để lô nợ hình quyết |
+| Bề rộng vùng viết | Tối đa 680 px | Theo cột 760 px của trang | Dùng chung cột với thẻ và Mục lục; để lô nợ hình quyết |
+| Lưu chữ lần đầu khi máy chưa có điểm | Hiện thông báo dời điểm | Im lặng | Quyết định TL 25/12: chưa có điểm cũ để Hoàn tác trả về |
 
 **Câu hỏi cho TL**
 
-1. Lúc không viết, Quyền sửa, Bản chính, Ngôn ngữ, Số Ý tưởng, Thời gian phiên có ẩn không? Phiếu chỉ nêu năm mục ẩn; A0 thì ẩn mọi mục của vùng viết. Đang làm theo phiếu: năm mục đó ẩn, mục khác theo điều kiện riêng.
-2. Máy chưa có điểm mà lưu chữ đầu tiên thì có hiện «Điểm Viết tiếp… dời sang…» không? A24 có hiện. Đang làm: im lặng, vì chưa có điểm cũ để dời hay để Hoàn tác trả về.
+Không còn. Hai câu của vòng 1 đã chốt ở Quyết định TL 25/12.

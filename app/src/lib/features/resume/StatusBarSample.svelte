@@ -56,6 +56,8 @@
     return () => (retried = false);
   });
 
+  let heading = $state<HTMLElement>();
+
   const tell = (key: string) => showToast({ message: t(key) });
 </script>
 
@@ -64,7 +66,7 @@
 {:else}
   <div class="host" data-status-host>
     <div class="text">
-      <h1>{t("resume.status.label")}</h1>
+      <h1 tabindex="-1" bind:this={heading}>{t("resume.status.label")}</h1>
       <ViewStateNotice state={situation} />
       {#if writing}
         {#each SAMPLE_LINES as line (line)}<p>{line}</p>{/each}
@@ -85,6 +87,7 @@
       onitem={(id) => tell(`resume.status.tip.${id}`)}
       onretry={() => (retried = true)}
       onbackup={() => tell("resume.status.tip.backup")}
+      onleave={() => heading?.focus()}
     />
   </div>
 {/if}
@@ -102,6 +105,10 @@
     margin: 0 0 var(--space-4);
     font-size: var(--font-size-heading);
     line-height: var(--line-height-heading);
+  }
+
+  h1:focus {
+    outline: none;
   }
 
   p {

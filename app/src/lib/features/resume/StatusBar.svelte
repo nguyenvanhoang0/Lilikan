@@ -3,7 +3,7 @@
   không vào ⋯, và làm thanh đang ẩn hiện lại. Mọi giá trị và việc khi bấm nhận qua props.
 -->
 <script lang="ts">
-  import { tick } from "svelte";
+  import { tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import {
@@ -34,6 +34,8 @@
     onretry: () => void;
     // Mở Cài đặt › Dữ liệu.
     onbackup: () => void;
+    // Thanh vừa biến mất khi đang giữ focus: nơi dùng đưa focus về vùng viết.
+    onleave: () => void;
   }
 
   let {
@@ -49,6 +51,7 @@
     onitem,
     onretry,
     onbackup,
+    onleave,
   }: Props = $props();
 
   let bar = $state<HTMLElement>();
@@ -124,14 +127,19 @@
     return () => observer.disconnect();
   });
 
-  async function retry(): Promise<void> {
-    onretry();
-    await tick();
-    // «Thử lại» biến mất khi lưu được: chuyển focus sang mục trạng thái lưu cùng chỗ.
-    const doc = saveBlock?.ownerDocument;
-    if (doc?.activeElement === doc?.body)
-      saveBlock?.querySelector("button")?.focus();
-  }
+  // Lưu được thì «Thử lại», hoặc cả thanh đang ẩn, biến mất cùng focus. Chạy trước khi DOM đổi để biết thanh có
+  // đang giữ focus không, kể cả khi lần lưu lại xong trễ.
+  $effect.pre(() => {
+    void save;
+    void visible;
+    const doc = untrack(() => bar)?.ownerDocument;
+    if (!doc || !untrack(() => bar)?.contains(doc.activeElement)) return;
+    void tick().then(() => {
+      if (doc.activeElement !== doc.body) return;
+      if (bar) saveBlock?.querySelector("button")?.focus();
+      else onleave();
+    });
+  });
 </script>
 
 {#if visible}
@@ -157,7 +165,7 @@
           type="button"
           class="retry"
           disabled={readOnly}
-          onclick={() => void retry()}
+          onclick={onretry}
         >
           {t("resume.status.save.retry")}
         </button>
