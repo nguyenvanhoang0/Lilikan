@@ -293,13 +293,16 @@ fn read_genders(conn: &Connection, cards: &mut [ProfileCard]) -> Result<(), AppE
             |r| Ok((Uuid::from_bytes(r.get(0)?), r.get::<_, String>(1)?)),
         )?
         .collect::<rusqlite::Result<BTreeMap<_, _>>>()?;
+    use super::catalog::{Gender as CatalogGender, gender_from_code};
     for card in cards {
-        card.gender = match codes.get(&card.id).map(String::as_str) {
-            Some("male") => Some(Gender::Male),
-            Some("female") => Some(Gender::Female),
-            Some("other") => Some(Gender::Other),
-            _ => None,
-        };
+        card.gender = codes
+            .get(&card.id)
+            .and_then(|code| gender_from_code(code))
+            .map(|gender| match gender {
+                CatalogGender::Male => Gender::Male,
+                CatalogGender::Female => Gender::Female,
+                CatalogGender::Other => Gender::Other,
+            });
     }
     Ok(())
 }
@@ -489,7 +492,7 @@ mod tests {
             .story_id;
         set_wiki_level(&v, ScopeTarget::Story(story), ModuleLevel::Basic);
         initialize_scope(&v, story.0, 2).unwrap();
-        let ids = ["A", "B", "C", "D"].map(|title| {
+        let ids = ["A", "B", "C", "D", "E"].map(|title| {
             create_profile(
                 &v,
                 &NewProfile {
@@ -504,7 +507,7 @@ mod tests {
         });
         let opts = list_selectable_options(&v, story.0, "gender").unwrap();
         let extra = add_option(&v, story.0, "gender", "Custom", 4).unwrap();
-        for (&profile_id, option) in ids.iter().zip([opts[1].id, opts[0].id, extra]) {
+        for (&profile_id, option) in ids.iter().zip([opts[1].id, opts[0].id, extra, opts[2].id]) {
             v.write(DbFile::Workspace,|tx|{tx.execute("INSERT OR IGNORE INTO wiki_sections(profile_id,section_code) VALUES(?,'overview')",[profile_id.as_bytes()])?;Ok(())}).unwrap();
             set_attribute(
                 &v,
@@ -521,7 +524,7 @@ mod tests {
             .unwrap();
         }
         rename_option(&v, opts[0].id, "Renamed").unwrap();
-        merge_profiles(&v, OpId::new(), ids[3], ids[0], 6).unwrap();
+        merge_profiles(&v, OpId::new(), ids[4], ids[0], 6).unwrap();
         let result = v
             .read(DbFile::Workspace, |c| {
                 WikiReadProvider.profile_get(c, ProfileGetRequest { ids: ids.into() })
@@ -536,11 +539,14 @@ mod tests {
             .unwrap()
             .validate(&json!(result))
             .unwrap();
-        assert_eq!(result.profiles.len(), 4);
+        assert_eq!(result.profiles.len(), 5);
+        assert!(json!(result.profiles[2]).get("gender").is_none());
+        assert_eq!(result.profiles[3].gender, Some(Gender::Other));
         for (card, want) in result.profiles.iter().zip([
             json!("female"),
             json!("male"),
             json!(null),
+            json!("other"),
             json!("female"),
         ]) {
             assert_eq!(json!(card)["gender"], want);

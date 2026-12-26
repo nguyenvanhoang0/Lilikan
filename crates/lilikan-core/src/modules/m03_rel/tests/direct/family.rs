@@ -33,12 +33,15 @@ impl Family {
     }
     fn edge(&self, name: &str, a: usize, b: usize, variant: Option<&str>) -> Uuid {
         let id = Uuid::new_v4();
+        self.insert_edge(id, name, a, b, variant);
+        id
+    }
+    fn insert_edge(&self, id: Uuid, name: &str, a: usize, b: usize, variant: Option<&str>) {
         let ty = self.f.ty(name);
         self.f.vault.write(DbFile::Workspace,|tx|{
  create_object(tx,id,"rel_relation",Some(self.f.scope),1)?;
  tx.execute("INSERT INTO rel_relations(context_id,relation_id,type_id,source_id,source_kind,target_id,target_kind,variant,created_utc_ms) VALUES(?,?,?,?,'wiki_profile',?,'wiki_profile',?,1)",params![self.f.context.as_bytes(),id.as_bytes(),ty.as_bytes(),self.ids[a].as_bytes(),self.ids[b].as_bytes(),variant])?;
  Ok(())}).unwrap();
-        id
     }
     fn archive_edges(&self, ids: &[Uuid]) {
         self.f
@@ -335,6 +338,33 @@ fn both_sides() {
     assert_eq!(g.get(0, 3).role, Role::ParentSibling);
 }
 #[test]
+fn both_sides_missing_gender() {
+    maternal_order(None);
+}
+
+#[test]
+fn both_sides_other_gender() {
+    maternal_order(Some(Other));
+}
+
+fn maternal_order(gender: Option<Gender>) {
+    // Nghiệm thu P-M71 B1: hai hàng có thứ tự riêng dù cùng một đường bên ngoại.
+    let mut g = Family::example();
+    g.gender[1] = Some(Female);
+    g.gender[3] = gender;
+    g.age[1] = Some(40);
+    g.age[3] = Some(45);
+    g.terms(3, &[MaternalUncle, SeniorAuntOrUncle]);
+    g.terms(4, &[SeniorAuntOrUncle, MaternalUnclesWife]);
+    g.age[3] = Some(35);
+    g.terms(3, &[MaternalUncle, MaternalAuntYounger]);
+    g.terms(4, &[AuntsHusband, MaternalUnclesWife]);
+    g.age[3] = None;
+    g.terms(3, &[MaternalUncle, SeniorAuntOrUncle, MaternalAuntYounger]);
+    g.terms(4, &[SeniorAuntOrUncle, AuntsHusband, MaternalUnclesWife]);
+}
+
+#[test]
 fn parents_rank() {
     // Nghiệm thu P-M71 ca 6.
     let mut g = Family::example();
@@ -371,10 +401,24 @@ fn former() {
     let g = Family::example();
     let id = g.get(3, 4).via[0][0];
     assert!(!g.get(3, 4).former);
-    g.f.vault.write(DbFile::Workspace,|tx|{
- tx.execute("INSERT INTO rel_spans(span_id,context_id,relation_id,start_mode,end_mode,end_chapter_id) VALUES(?,?,?,'unknown','chapter',?)",params![Uuid::new_v4().as_bytes(),g.f.context.as_bytes(),id.as_bytes(),g.f.chapters[9].as_bytes()])?;Ok(())}).unwrap();
+    let add_span = |end: &str, chapter: Option<Uuid>| {
+        g.f.vault.write(DbFile::Workspace,|tx|{
+            tx.execute(
+                "INSERT INTO rel_spans(span_id,context_id,relation_id,start_mode,end_mode,end_chapter_id)
+                 VALUES(?,?,?,'unknown',?,?)",
+                params![Uuid::new_v4().as_bytes(),g.f.context.as_bytes(),id.as_bytes(),end,chapter.map(Uuid::into_bytes)])?;
+            Ok(())
+        }).unwrap();
+    };
+    add_span("chapter", Some(g.f.chapters[9]));
     assert!(g.get(3, 4).former);
     assert!(g.read(0).unwrap().iter().all(|k| k.profile_id != g.ids[4]));
+    let tree = g.tree(0);
+    assert!(tree.edges.contains(&id));
+    assert!(tree.nodes.contains(&(g.ids[4], -1)));
+    add_span("ongoing", None);
+    assert!(!g.get(3, 4).former);
+    g.terms(4, &[SeniorAuntOrUncle, YoungerUnclesWife]);
 }
 #[test]
 fn priority() {
@@ -482,6 +526,26 @@ fn generations() {
     g.spouse(0, 2);
     assert!(g.tree(0).nodes.contains(&(g.ids[2], 0)));
 }
+#[test]
+fn equal_paths_follow_edge_ids() {
+    // Nghiệm thu P-M71 ca 14: cùng hai bước, một đường tới ông bà, một tới anh em.
+    for reverse in [false, true] {
+        for (first, second, expected) in [(1, 2, -2), (2, 1, 0)] {
+            let g = Family::new();
+            let mut edges = [(first, 1, 0), (second, 2, 0), (3, 3, 1), (4, 2, 3)];
+            if reverse {
+                edges.reverse();
+            }
+            for (id, a, b) in edges {
+                g.insert_edge(Uuid::from_u128(id), "cha/mẹ của", a, b, None);
+            }
+            let tree = g.tree(0);
+            assert_eq!(tree.nodes.len(), 4);
+            assert!(tree.nodes.contains(&(g.ids[3], expected)));
+        }
+    }
+}
+
 #[test]
 fn unavailable() {
     // Nghiệm thu P-M71 ca 15.

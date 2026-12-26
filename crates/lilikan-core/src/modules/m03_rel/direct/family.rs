@@ -203,7 +203,7 @@ pub fn kinship<'a>(
             k.adopted &= path.iter().any(|l| l.adopted);
             k.former &= path.iter().any(|l| l.former);
             k.via.push(path.iter().map(|l| l.id).collect());
-            if matches!(role, Role::ParentSibling | Role::ParentSiblingSpouse)
+            if role == Role::ParentSibling
                 && graph.gender.get(&people[1]) != Some(&Some(Gender::Female))
             {
                 paternal.insert(profile_id);

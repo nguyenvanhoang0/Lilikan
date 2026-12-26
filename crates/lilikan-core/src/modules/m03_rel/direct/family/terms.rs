@@ -128,12 +128,11 @@ impl Graph {
 // Khi chỉ có bên ngoại, cậu đứng trước bác. Khi gộp hai bên,
 // bác đã xuất hiện ở hàng bên nội nên giữ vị trí đầu.
 pub(super) fn order(k: &mut Kin, paternal: bool) {
-    let order = match k.role {
-        Role::ParentSibling if !paternal => [MaternalUncle, SeniorAuntOrUncle, MaternalAuntYounger],
-        Role::ParentSiblingSpouse if !paternal => {
-            [MaternalUnclesWife, SeniorAuntOrUncle, AuntsHusband]
-        }
-        _ => return k.terms.sort(),
-    };
-    k.terms.sort_by_key(|t| order.iter().position(|v| v == t));
+    if k.role == Role::ParentSibling && !paternal {
+        let order = [MaternalUncle, SeniorAuntOrUncle, MaternalAuntYounger];
+        k.terms.sort_by_key(|t| order.iter().position(|v| v == t));
+    } else {
+        // Hàng phối ngẫu luôn theo thứ tự riêng: bác, thím, dượng, mợ.
+        k.terms.sort();
+    }
 }

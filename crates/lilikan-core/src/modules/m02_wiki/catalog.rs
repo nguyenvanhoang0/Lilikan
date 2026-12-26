@@ -278,10 +278,14 @@ pub fn profile_gender(conn: &Connection, profile_id: Uuid) -> Option<Gender> {
  AND op.option_id=unhex(replace(json_extract(a.value,'$'),'-',''))
  WHERE a.profile_id=?1 AND a.attribute_code='gender' AND d.builtin=1 AND d.value_kind='option'",
  [id.as_bytes()],|r|r.get::<_,Option<String>>(0)).ok()??;
+    gender_from_code(&code)
+}
+
+pub(super) fn gender_from_code(code: &str) -> Option<Gender> {
     defaults()
         .ok()?
         .gender_codes
         .iter()
         .zip([Gender::Male, Gender::Female, Gender::Other])
-        .find_map(|(key, gender)| (key == &code).then_some(gender))
+        .find_map(|(key, gender)| (key == code).then_some(gender))
 }
