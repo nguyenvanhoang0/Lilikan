@@ -555,3 +555,59 @@ fn m81_add_rejects_reused_operation() {
     );
     assert_eq!(get(&a, &id), before);
 }
+
+// P-M81 R1: bỏ qua phản hồi rồi gửi lại trong cùng phiên, kể cả khi lượt đầu giữ mục cũ.
+fn check_add_replay(first: &str, changed: &str, inserts: bool) {
+    use lilikan_core::foundation::n1_vault::storage::DbFile;
+    let (_root, a, s) = setup(ModuleLevel::Basic);
+    let id = create(&a, s, "Hạnh");
+    let snapshot = || {
+        let marks = a.state().session().unwrap().vault.read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT commit_seq, (SELECT count(*) FROM core_events WHERE event_kind='wiki.profile_changed'
+                 AND object_id=unhex(replace(?,'-',''))) FROM workspace_marks WHERE singleton=1",
+                [&id], |r| Ok((r.get::<_, i64>(0)?,r.get::<_, i64>(1)?)),
+            )?)
+        }).unwrap();
+        (get(&a, &id), marks)
+    };
+    a.call(
+        "wiki_section_add",
+        json!({"op_id":op(),"profile_id":id,"section_code":"personality"}),
+    );
+    let before = snapshot();
+    let req = json!({"op_id":op(),"profile_id":id,"section_code":first});
+    a.call("wiki_section_add", req.clone());
+    let after = snapshot();
+    if inserts {
+        assert_eq!(after.1.1, before.1.1 + 1);
+    } else {
+        assert_eq!(before, after);
+    }
+    assert_eq!(a.call("wiki_section_add", req.clone()), json!({}));
+    assert_eq!(snapshot(), after);
+    for change in [json!({"section_code":changed}), json!({"position":0})] {
+        let mut other = req.clone();
+        other
+            .as_object_mut()
+            .unwrap()
+            .extend(change.as_object().unwrap().clone());
+        assert_eq!(
+            a.invoke("wiki_section_add", other).unwrap_err()["code"],
+            "conflict.state"
+        );
+        assert_eq!(snapshot(), after);
+    }
+    a.call("wiki_section_add", req);
+    assert_eq!(snapshot(), after);
+}
+
+#[test]
+fn m81_r1_existing_then_new() {
+    check_add_replay("personality", "trail", false);
+}
+
+#[test]
+fn m81_r1_new_then_existing() {
+    check_add_replay("trail", "personality", true);
+}
