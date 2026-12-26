@@ -22,7 +22,7 @@ const commands = (page, name) =>
 const nameField = (page) => page.getByLabel("Tên cột mốc");
 
 async function open(page, query = "") {
-  await page.goto(`/#/p/journey${query}`);
+  await page.goto(`/#/p/journey-sample${query}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Hành trình viết",
   );
@@ -268,6 +268,8 @@ test.describe("situations", () => {
     await open(page, "?state=first");
     await expect(panel(page)).toContainText("Chưa có phiên được ghi.");
     await expect(button(panel(page), "Quay lại vùng viết")).toBeVisible();
+    await tab(page, "Cột mốc").click();
+    await expect(button(page, "Tạo cột mốc…")).toBeEnabled();
   });
 
   test("loading", async ({ page }) => {
@@ -293,7 +295,7 @@ test.describe("situations", () => {
     await page.keyboard.press("Escape");
     await expect(frame(page)).toBeVisible();
     await expect(tab(page, "Cột mốc")).toBeVisible();
-    await page.goto("/#/p/journey-goal?goals=1&state=read_only");
+    await page.goto("/#/p/journey-goal-sample?goals=1&state=read_only");
     await button(page, "Mục tiêu viết…").click();
     await expect(button(dialog(page), "Lưu")).toBeDisabled();
     await expect(button(dialog(page), "Bỏ mục tiêu")).toBeDisabled();
@@ -399,7 +401,7 @@ test.describe("layout", () => {
         if (name === "Cột mốc") await button(page, "Tạo cột mốc…").click();
         await check();
       }
-      await page.goto("/#/p/journey-goal?goals=1");
+      await page.goto("/#/p/journey-goal-sample?goals=1");
       await button(page, "Mục tiêu viết…").click();
       await check();
     });
@@ -439,7 +441,7 @@ test("Enter and Escape belong to the input method while composing", async ({
   await nameField(page).press("Enter");
   await expect(row(page, "Xong").first()).toContainText("23/11");
 
-  await page.goto("/#/p/journey-goal?goals=1");
+  await page.goto("/#/p/journey-goal-sample?goals=1");
   await button(page, "Mục tiêu viết…").click();
   const field = dialog(page).getByLabel("Số tiếng mỗi ngày");
   await field.fill("900");
@@ -453,7 +455,7 @@ test.describe("goal dialog", () => {
   const opener = (page) => button(page, "Mục tiêu viết…");
   const field = (page) => dialog(page).getByLabel("Số tiếng mỗi ngày");
   const openGoals = async (page, count) => {
-    await page.goto(`/#/p/journey-goal?goals=${count}`);
+    await page.goto(`/#/p/journey-goal-sample?goals=${count}`);
     await opener(page).click();
     await expect(dialog(page)).toBeVisible();
   };

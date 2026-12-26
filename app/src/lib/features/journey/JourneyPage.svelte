@@ -35,19 +35,26 @@
   import Stats from "./Stats.svelte";
 
   interface Props {
+    live?: {
+      visible: (sessions: JourneyData["sessions"]) => void;
+      change: (period: JourneyPeriodKey) => void;
+      loading: boolean;
+      busy: boolean;
+    };
     data: JourneyData;
     situation: ViewState;
     initialFilter?: JourneyFilter;
     now: () => number;
-    onaction: (action: MilestoneAction) => void;
+    onaction: (action: MilestoneAction) => void | Promise<boolean>;
     // Mở bản đã ghi, tài liệu, trang Tiến độ, Cài đặt.
-    onopen: (link: JourneyLink) => void;
+    onopen?: (link: JourneyLink) => void;
     onretry: () => void;
     // Quay lại vùng viết.
     onback: () => void;
   }
 
   let {
+    live,
     data,
     situation,
     initialFilter = DEFAULT_FILTER,
@@ -109,7 +116,11 @@
     }),
   );
 
-  const resetFilter = () => (filter = DEFAULT_FILTER);
+  function resetFilter() {
+    if (filter.period !== DEFAULT_FILTER.period)
+      live?.change(DEFAULT_FILTER.period);
+    filter = DEFAULT_FILTER;
+  }
 
   // Esc ở gốc trang quay lại vùng viết. Hộp, menu và form tự nhận Esc của mình; phím giữ lì không đóng tiếp trang sau
   // khi vừa đóng hộp.
@@ -144,12 +155,24 @@
 
 {#snippet content()}
   {#if tab === "sessions"}
-    {#if sessions.length === 0 && gaps.length === 0}
+    {#if live?.loading}<LoadingState />
+    {:else if situation === "first" || (live && !data.sessions.length)}
+      <EmptyState
+        title={t("journey.first.title")}
+        description={t("journey.first.text")}
+      >
+        {#snippet actions()}<Button
+            label={t(live ? "journey.return" : "journey.back")}
+            onclick={onback}
+          />{/snippet}
+      </EmptyState>
+    {:else if sessions.length === 0 && gaps.length === 0}
       {@render noMatch()}
     {:else}
       <!-- Đổi bộ lọc thì nạp lại từ 24 phiên đầu. -->
       {#key filter}
         <SessionList
+          onvisible={live?.visible}
           {data}
           lead={rangeSentence(
             periodRange(data.today, filter.period),
@@ -165,13 +188,16 @@
     <MilestoneList
       {data}
       scope={filter.scope}
-      readonly={situation === "read_only"}
+      live={!!live}
+      readonly={situation === "read_only" ||
+        situation === "off" ||
+        !!live?.busy}
       {now}
       {onaction}
       onscope={(scope: string) => (filter = { ...filter, scope })}
       onreset={resetFilter}
     />
-  {:else if tab === "progress"}
+  {:else if !live && onopen && tab === "progress"}
     {#if stages}
       <p>{progressLead}</p>
       <Stats
@@ -188,12 +214,12 @@
               : t("journey.progress.open_chapter", {
                   number: currentDoc.chapter_no,
                 })}
-            onclick={() => onopen({ kind: "doc", doc_id: currentDoc.doc_id })}
+            onclick={() => onopen?.({ kind: "doc", doc_id: currentDoc.doc_id })}
           />
         {/if}
         <Button
           label={t("journey.progress.open")}
-          onclick={() => onopen({ kind: "progress" })}
+          onclick={() => onopen?.({ kind: "progress" })}
         />
       </div>
     {:else}
@@ -205,7 +231,7 @@
     {/if}
   {:else if output.days.length === 0 && sessions.length === 0}
     {@render noMatch()}
-  {:else}
+  {:else if onopen}
     <OutputView
       lead={t("journey.output.lead", { scope: scopeName(data, filter.scope) })}
       {output}
@@ -221,7 +247,10 @@
       <p class="crumb">{t("journey.crumb", { story: data.story_title })}</p>
       <h1>{t("journey.title")}</h1>
     </div>
-    <Button label={t("journey.back")} onclick={onback}>
+    <Button
+      label={t(live ? "journey.return" : "journey.back")}
+      onclick={onback}
+    >
       {#snippet icon()}
         <svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
       {/snippet}
@@ -229,59 +258,56 @@
   </header>
   <Tabs
     label={t("journey.views")}
-    tabs={TABS.map((id) => ({ id, label: t(`journey.tab.${id}`) }))}
+    tabs={(live ? TABS.slice(0, 2) : TABS).map((id) => ({
+      id,
+      label: t(`journey.tab.${id}`),
+    }))}
     selected={tab}
     onselect={(id: string) => (tab = id as JourneyTab)}
   >
     {#snippet panel()}
       {#if situation === "off"}
-        <EmptyState
-          title={t("journey.off.title")}
-          description={t("journey.off.text")}
-        >
-          {#snippet actions()}
-            <Button
-              label={t("journey.off.action")}
-              onclick={() => onopen({ kind: "tools" })}
-            />
-          {/snippet}
-        </EmptyState>
-      {:else}
-        <div class="tools">
-          <Dropdown
-            label={t("journey.filter.scope")}
-            options={scopes}
-            value={filter.scope}
-            onchange={(scope: string) => (filter = { ...filter, scope })}
-          />
-          {#if hasPeriod}
-            <div class="period">
-              <span aria-hidden="true">{t("journey.filter.period")}</span>
-              <SegmentedControl
-                label={t("journey.filter.period")}
-                options={periods}
-                value={filter.period}
-                onchange={(period: JourneyPeriodKey) =>
-                  (filter = { ...filter, period })}
-              />
-            </div>
-          {/if}
-        </div>
-        <ViewStateNotice state={situation} {onretry} onreopen={onretry} />
-        {#if situation === "loading"}
-          <div aria-busy="true"><LoadingState /></div>
-        {:else if situation === "first"}
+        <p role="status">{t("loi.module.off")}</p>
+        {#if !live}
           <EmptyState
-            title={t("journey.first.title")}
-            description={t("journey.first.text")}
+            title={t("journey.off.title")}
+            description={t("journey.off.text")}
           >
             {#snippet actions()}
-              <Button label={t("journey.back")} onclick={onback} />
+              <Button
+                label={t("journey.off.action")}
+                onclick={() => onopen?.({ kind: "tools" })}
+              />
             {/snippet}
           </EmptyState>
-        {:else if readable}
-          {@render content()}
+        {/if}{/if}
+      <div class="tools">
+        <Dropdown
+          label={t("journey.filter.scope")}
+          options={scopes}
+          value={filter.scope}
+          onchange={(scope: string) => (filter = { ...filter, scope })}
+        />
+        {#if hasPeriod}
+          <div class="period">
+            <span aria-hidden="true">{t("journey.filter.period")}</span>
+            <SegmentedControl
+              label={t("journey.filter.period")}
+              options={periods}
+              value={filter.period}
+              onchange={(period: JourneyPeriodKey) => {
+                if (filter.period !== period) live?.change(period);
+                filter = { ...filter, period };
+              }}
+            />
+          </div>
         {/if}
+      </div>
+      <ViewStateNotice state={situation} {onretry} onreopen={onretry} />
+      {#if situation === "loading"}
+        <div aria-busy="true"><LoadingState /></div>
+      {:else if readable || situation === "first"}
+        {@render content()}
       {/if}
     {/snippet}
   </Tabs>

@@ -1,10 +1,10 @@
 // Quy tắc thuần của Hành trình viết (phiếu P-B72; A26 mục 2 và 4). Không đọc bộ mẫu, không giữ trạng thái, để phiếu
 // nối lệnh chỉ thay nguồn dữ liệu.
 import type { JourMilestone } from "../../types/gen/JourMilestone";
+import type { JourNote } from "../../types/gen/JourNote";
 import type { JourSession } from "../../types/gen/JourSession";
 
-// Mỗi lần nạp thêm 24 phiên: bằng mặc định của `lib.page_size` ở `danh_muc_ma.toml`. P-B49 (dự kiến) chốt tham số
-// riêng.
+// Mỗi lần nạp thêm 24 phiên: bằng mặc định của `lib.page_size` ở `danh_muc_ma.toml`.
 export const SESSION_BATCH = 24;
 
 // Kỳ là bảy ngày liền nhau, kỳ gần nhất kết thúc hôm nay.
@@ -47,6 +47,7 @@ export interface DayWords {
 
 // `JourSession` của lõi cộng những phần lõi chưa trả: số tiếng theo ngày và mốc của phiên.
 export interface JourneySession extends JourSession {
+  readonly notes?: readonly JourNote[];
   // Số tiếng viết thêm theo ngày của từng lượt gõ; phiên qua nửa đêm có hai ngày.
   readonly words: readonly DayWords[];
   readonly revision: {

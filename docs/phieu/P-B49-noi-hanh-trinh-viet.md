@@ -64,19 +64,19 @@ Trong app thật, ở trang «Mùa gió chướng», tác giả bấm «Hành tr
 ## Tiến độ
 
 - [x] Ca đỏ theo Nghiệm thu trên cầu mẫu
-- [ ] Phiên: đọc, lọc, tên tài liệu
-- [ ] Cột mốc: đọc, ghi, ghim
+- [x] Phiên: đọc, lọc, tên tài liệu
+- [x] Cột mốc: đọc, ghi, ghim
 - [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu, kiểm thân yêu cầu gửi đi; tải lại trang giữa các bước.
-- [ ] Phiên qua nửa đêm; `active_ms` trống; Doc đã xóa; Doc của Truyện khác khi chọn Tất cả.
-- [ ] 500 phiên: một lượt `jour_session_list`; số lượt `lib_doc_place_get` không vượt số Doc khác nhau đang hiện, số lượt `lib_story_get` không vượt số Truyện khác đang hiện.
-- [ ] Hết hạn chờ khi tạo cột mốc rồi gửi lại: một cột mốc.
-- [ ] Ẩn cột mốc đang ghim rồi Hoàn tác: còn ghim, đúng thứ tự.
-- [ ] Hành trình viết tắt; nhật ký không mở được; kho chỉ đọc; Truyện chưa có phiên.
-- [ ] Trong app thật không có nút, tab nào bấm mà không làm gì.
+- [x] Ca ở Mục tiêu, kiểm thân yêu cầu gửi đi; tải lại trang giữa các bước.
+- [x] Phiên qua nửa đêm; `active_ms` trống; Doc đã xóa; Doc của Truyện khác khi chọn Tất cả.
+- [x] 500 phiên: một lượt `jour_session_list`; số lượt `lib_doc_place_get` không vượt số Doc khác nhau đang hiện, số lượt `lib_story_get` không vượt số Truyện khác đang hiện.
+- [x] Hết hạn chờ khi tạo cột mốc rồi gửi lại: một cột mốc.
+- [x] Ẩn cột mốc đang ghim rồi Hoàn tác: còn ghim, đúng thứ tự.
+- [x] Hành trình viết tắt; nhật ký không mở được; kho chỉ đọc; Truyện chưa có phiên.
+- [x] Trong app thật không có nút, tab nào bấm mà không làm gì.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** viết vài phút trên Windows, rời Studio, mở Hành trình viết thấy phiên vừa rồi. (chờ người kiểm)
 

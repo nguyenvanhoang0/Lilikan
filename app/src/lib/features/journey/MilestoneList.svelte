@@ -1,5 +1,5 @@
 <!-- Mục Cột mốc (phiếu P-B72; A26 `.msf`, `.jr`): form tạo ngay đầu mục, ⋯ của từng hàng, và danh sách cột mốc đã ẩn ở
-     cuối. Mỗi việc ghi có thông báo kèm Hoàn tác. -->
+     cuối. Trong kho thật, tạo mới chỉ mời ẩn vì chưa có lệnh xóa. -->
 <script lang="ts">
   import { tick } from "svelte";
   import { t } from "../../i18n/translate";
@@ -22,19 +22,28 @@
   import RenameDialog from "./RenameDialog.svelte";
 
   interface Props {
+    live?: boolean;
     data: JourneyData;
     scope: string;
     readonly: boolean;
     // Giờ hiện tại của nguồn dữ liệu, để cột mốc mới có đúng ngày tạo.
     now: () => number;
-    onaction: (action: MilestoneAction) => void;
+    onaction: (action: MilestoneAction) => void | Promise<boolean>;
     // Cột mốc vừa tạo không thuộc Phạm vi đang chọn: đổi sang Phạm vi thấy được nó.
     onscope: (scope: string) => void;
     onreset: () => void;
   }
 
-  let { data, scope, readonly, now, onaction, onscope, onreset }: Props =
-    $props();
+  let {
+    live = false,
+    data,
+    scope,
+    readonly,
+    now,
+    onaction,
+    onscope,
+    onreset,
+  }: Props = $props();
 
   const id = $props.id();
   const shown = $derived(milestonesIn(data, scope, false));
@@ -87,13 +96,20 @@
     milestone_id: string,
     message: string,
   ): Promise<void> {
-    onaction(action);
+    if (readonly || (await onaction(action)) === false) return;
     await keepFocus(milestone_id);
+    if (live && action.kind === "create") {
+      showToast({
+        message: t("journey.created", { name: action.milestone.name }),
+      });
+      return;
+    }
     showToast({
       message,
       onundo: () => {
-        onaction(undo);
-        void keepFocus(milestone_id);
+        void Promise.resolve(onaction(undo)).then(() =>
+          keepFocus(milestone_id),
+        );
       },
     });
   }
@@ -113,7 +129,7 @@
   }
 
   async function create(): Promise<void> {
-    if (!creating) return;
+    if (!creating || readonly) return;
     const value = name.trim();
     if (!value) {
       blank = true;
@@ -295,6 +311,7 @@
       <div class="actions">
         <Button label={t("journey.cancel")} onclick={() => void closeForm()} />
         <Button
+          disabled={readonly}
           label={t("journey.milestones.save")}
           variant="primary"
           onclick={() => void create()}
