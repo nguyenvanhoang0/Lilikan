@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** hộp Tạo chương từ bản thảo ([P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md)), hộp Dời Chương của [P-E02](P-E02-tao-quyen-va-doi-chuong-that.md).
 - **Bản sửa của** Không có. Lượt duyệt #870: `draft-moves.ts` đếm Chương có loại `chapter`, còn lõi ghi loại `main`; và câu 2 về Quyển trống ở lại sau khi Hủy. TL đã đối chiếu: loại dựng sẵn của lõi là `main`, cầu mẫu ghi `chapter` nên mọi ca Playwright vẫn xanh. chủ dự án đồng ý 25/12 21:22. Sửa 26/12 (TL) theo mô phỏng #910, chủ dự án đồng ý 08:30: chỗ đặt hằng, thông báo khi đóng hộp, cách kiểm Quyển còn trống.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #910 đã duyệt 26/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #910 đã duyệt 26/12 · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** — ([P-E02](P-E02-tao-quyen-va-doi-chuong-that.md) đã gộp #870); **Mở khóa** —
 
 ## Mục lục đọc
@@ -52,21 +52,29 @@ Trong app thật, Truyện có mười hai Chương. Tác giả chọn «Tạo c
 
 ## Tiến độ
 
-- [ ] Ca đỏ: cầu mẫu trả `main`
-- [ ] Số Chương, Quyển còn lại
-- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+- [x] Ca đỏ: cầu mẫu trả `main`
+- [x] Số Chương, Quyển còn lại
+- [x] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đổi cầu mẫu sang `main` trước: ca đếm số của hộp Tạo chương đỏ, sửa xong thì xanh.
-- [ ] Truyện còn trống, đặt ở giữa, ở cuối, trong Quyển trống (chưa có chỗ chèn trước Chương 1): số báo trước bằng số sau khi tạo.
-- [ ] Hết hạn chờ rồi Hủy: có câu báo; hết hạn chờ nhưng lõi đã dời xong: không báo.
-- [ ] Hủy khi chưa tạo Quyển nào: không báo. Đọc lại lỗi: không báo.
+- [x] Đổi cầu mẫu sang `main` trước: ca đếm số của hộp Tạo chương đỏ, sửa xong thì xanh.
+- [x] Truyện còn trống, đặt ở giữa, ở cuối, trong Quyển trống (chưa có chỗ chèn trước Chương 1): số báo trước bằng số sau khi tạo.
+- [x] Hết hạn chờ rồi Hủy: có câu báo; hết hạn chờ nhưng lõi đã dời xong: không báo.
+- [x] Hủy khi chưa tạo Quyển nào: không báo. Đọc lại lỗi: không báo.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
-- [ ] **Người kiểm:** trên Windows, tạo Chương từ bản thảo vào giữa một Truyện có sẵn nhiều Chương, số báo trước đúng.
+- [ ] **Người kiểm:** trên Windows, tạo Chương từ bản thảo vào giữa một Truyện có sẵn nhiều Chương, số báo trước đúng. (chờ người kiểm)
 
 ## Không làm
 
 Vẽ danh sách rút gọn cho 3.000 Chương trong một chỗ chứa (chủ dự án chấp nhận 25/12).
 
 ## Bàn giao
+
+- **Đã đọc 6/6 mục bước + 11/11 mục phiếu** khi sửa góp ý. Lúc nhận đã đọc 12/12, 11/11 và ma-ts 1/1. Ngoài mục lục đã đối chiếu A21 §1, phiên bản và mẫu nợ hình, SO_HUU, danh mục, tham số, lỗi, lệnh. Tra volume.rs:91–106 để kiểm ID tạo, MoveSteps, ChapterPanel, undo-toast, Toast, shell/toast, router, story-reader, library-adapter và kiểu ID để kiểm thứ tự đóng, đọc kho, Hoàn tác và điều hướng. Xem móc IPC và bộ thử để tái hiện.
+- **Đã xong** draft-moves.ts và sample-commands.ts dùng MAIN_CHAPTER_KIND khi đếm, khởi tạo, tạo, dùng lại và đổi bản thảo. Không còn so kind_id với KIND.chapter. Khi mất phản hồi tạo Quyển, dùng op_id đối chiếu kho lúc đóng. Chỉ báo Quyển mới còn trống, không gửi lại hay xóa. Khi đổi đích thành công, cùng thông báo có Hoàn tác và Mở Quyển.
+- **Chỗ lệch bản sao** A21 mục 1 `1798123671-83e7` giữ hai bước và token. Thêm câu và nút Mở Quyển vào Toast theo hợp đồng. [Ảnh](../../app/tests/screenshots/P-E08) · [Nợ hình](../phat-trien/no-hinh/P-E08.md).
+- **Kiểm** Trong app, `node_modules/.bin/playwright test -c /tmp/pw.cjs live-structure.spec.js -g 'E08 B'` (Chromium hệ thống) đỏ B1 thiếu thông báo và hai ca B2 thiếu Hoàn tác. Sau sửa 6/6 xanh kể cả hết hạn trước ghi, đọc lỗi, Quyển dùng lại. Lượt live-structure đạt 41/41, sau đó nhóm 6 ca có thêm ca dùng lại. Đạt fmt, 5 bộ Python, 3 lệnh pnpm và Node 371/371.
+- **Còn mở** Clippy và cargo test thiếu glib-2.0.pc. Ca focus export-markdown.spec.js:416 cũng lỗi trên main c4cb8212. CI xem #935. Windows chờ người kiểm.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không có.

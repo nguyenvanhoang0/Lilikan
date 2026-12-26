@@ -82,9 +82,7 @@ interface CreatedVolume {
 }
 
 // Một hộp đang mở. `seen`: các Chương tác giả đang xem lúc gọi.
-export function moveSession(
-  port: MovePort,
-): (request: MoveRequest, seen: readonly Placed[]) => Promise<MoveOutcome> {
+export function moveSession(port: MovePort) {
   let createOp: OpId | null = null;
   let created: CreatedVolume | null = null;
   // Lượt dời chưa rõ kết quả; bấm lại cùng đích thì gửi lại cùng `op_id`.
@@ -146,17 +144,48 @@ export function moveSession(
       return { kind: "failed", error, volume_left: !removed };
     }
     pending = null;
+    // Dời thành công vào chính Quyển vừa tạo thì không còn Quyển trống cần kiểm khi đóng.
+    if (own) created = null;
     await port.refresh();
     return { kind: "done", undo: undoMove(port, chapter_id, origin, to, own) };
   }
 
-  return async (request, seen) => {
+  async function move(
+    request: MoveRequest,
+    seen: readonly Placed[],
+  ): Promise<MoveOutcome> {
     try {
       return await submit(request, seen);
     } catch (error) {
       return { kind: "failed", error, volume_left: false };
     }
-  };
+  }
+
+  async function close(failed: boolean): Promise<VolumeId | null> {
+    // n2_library/volume.rs: Quyển tạo mới có ID bằng op_id. Khi mất phản hồi,
+    // chỉ dùng mã này để tra kho, không gửi lại lệnh tạo lúc đóng.
+    const candidate: string | null = created?.owned ? created.id : createOp;
+    if (candidate === null) {
+      if (failed) await port.refresh();
+      return null;
+    }
+    // Hết hạn chờ không chứng minh lượt dời chưa ghi. Chỉ báo theo kho, không thử xóa lúc đóng.
+    const latest = await port.read().catch(() => null);
+    if (!latest) {
+      await port.refresh();
+      return null;
+    }
+    port.show(latest);
+    const id = latest.story.volumes.find(
+      (item) => item.volume_id === candidate,
+    )?.volume_id;
+    return id !== undefined &&
+      !latest.chapters.some((item) => item.volume_id === id)
+      ? id
+      : null;
+  }
+
+  return { submit: move, close };
 }
 
 function undoMove(
