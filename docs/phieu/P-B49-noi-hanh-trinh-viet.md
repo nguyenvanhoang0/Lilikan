@@ -63,7 +63,7 @@ Trong app thật, ở trang «Mùa gió chướng», tác giả bấm «Hành tr
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu trên cầu mẫu
+- [x] Ca đỏ theo Nghiệm thu trên cầu mẫu
 - [ ] Phiên: đọc, lọc, tên tài liệu
 - [ ] Cột mốc: đọc, ghi, ghim
 - [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
@@ -78,7 +78,7 @@ Trong app thật, ở trang «Mùa gió chướng», tác giả bấm «Hành tr
 - [ ] Hành trình viết tắt; nhật ký không mở được; kho chỉ đọc; Truyện chưa có phiên.
 - [ ] Trong app thật không có nút, tab nào bấm mà không làm gì.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
-- [ ] **Người kiểm:** viết vài phút trên Windows, rời Studio, mở Hành trình viết thấy phiên vừa rồi.
+- [ ] **Người kiểm:** viết vài phút trên Windows, rời Studio, mở Hành trình viết thấy phiên vừa rồi. (chờ người kiểm)
 
 ## Không làm
 
