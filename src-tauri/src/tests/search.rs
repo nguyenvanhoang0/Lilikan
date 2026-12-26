@@ -228,8 +228,15 @@ fn b54_close_during_index_write() {
             Ok(())
         })
         .unwrap();
+    let idle = std::env::var("B54_MODE").as_deref() == Ok("idle");
+    session.suppress54.store(idle, Ordering::Release);
     save_chapter(&app, target, &rev, "Bão tuyết");
-    held.recv_timeout(WAIT).unwrap();
+    if idle {
+        assert!(search_status(&session.vault).unwrap().updating);
+        assert!(held.try_recv().is_err());
+    } else {
+        held.recv_timeout(WAIT).unwrap();
+    }
     let soft = Duration::from_millis(
         crate::default_parameter("tim", "cho_dong_worker_tim").unwrap() as u64,
     );
@@ -237,11 +244,16 @@ fn b54_close_during_index_write() {
     let data = root.path().join("data");
     let id = id.as_str().unwrap();
     let path = data.join("vaults").join(id);
-    let vault = std::thread::scope(|scope| {
+    let (vault, elapsed) = std::thread::scope(|scope| {
         let (done, returned) = mpsc::channel();
         let state = &state;
         let stages = session.observe_search_close();
+        let mut retained = Some(session);
+        if idle {
+            drop(retained.take());
+        }
         let closing = scope.spawn(move || {
+            lilikan_core::foundation::n1_vault::storage::begin54();
             let start = Instant::now();
             state.close_vault();
             let closed = start.elapsed();
@@ -249,31 +261,44 @@ fn b54_close_during_index_write() {
             // Lấy thử khóa đúng một lần để chứng minh handle cuối đã nhả.
             drop(super::hold_vault_lock(&data, id));
             done.send((start, closed, start.elapsed())).unwrap();
-            Vault::open(&path).unwrap()
+            let reopened = Vault::open(&path).unwrap();
+            (reopened, start.elapsed())
         });
         let cancelled_at = stages.recv_timeout(WAIT).unwrap();
-        assert_eq!(
-            returned.recv_timeout(soft.saturating_sub(cancelled_at.elapsed())),
-            Err(mpsc::RecvTimeoutError::Timeout)
-        );
-        let held_for = cancelled_at.elapsed();
-        assert!(held_for >= soft);
-        drop(session);
-        resume.send(()).unwrap();
+        let held_for = if idle {
+            Duration::ZERO
+        } else {
+            assert_eq!(
+                returned.recv_timeout(soft.saturating_sub(cancelled_at.elapsed())),
+                Err(mpsc::RecvTimeoutError::Timeout)
+            );
+            drop(retained.take());
+            let held_for = cancelled_at.elapsed();
+            assert!(held_for >= soft);
+            resume.send(()).unwrap();
+            held_for
+        };
         let (start, closed, elapsed) = returned.recv_timeout(WAIT).unwrap();
         let cancelled = cancelled_at.duration_since(start);
         let journal = stages.recv_timeout(WAIT).unwrap().duration_since(start);
         let joined = stages.recv_timeout(WAIT).unwrap().duration_since(start);
         let released = cancelled + held_for;
-        let trace = format!(
-            "cancel={cancelled:?} release={released:?} journal={journal:?} joined={joined:?} closed={closed:?} lock={elapsed:?}"
+        let (reopened, reopen) = closing.join().unwrap();
+        let trace = lilikan_core::foundation::n1_vault::storage::read54(start);
+        eprintln!(
+            "B54_TRACE reopen={} cancel={} journal={} release={} joined={} closed={} lock={}{}",
+            reopen.as_micros(),
+            cancelled.as_micros(),
+            journal.as_micros(),
+            released.as_micros(),
+            joined.as_micros(),
+            closed.as_micros(),
+            elapsed.as_micros(),
+            trace
         );
-        assert!(released <= joined && joined <= closed, "{trace}");
-        assert!(
-            elapsed > soft && elapsed < Duration::from_millis(900),
-            "{trace}"
-        );
-        closing.join().unwrap()
+        assert!(released <= joined && joined <= closed);
+        assert!(idle || elapsed > soft);
+        (reopened, elapsed)
     });
     let hits: i64 = vault
         .read(DbFile::Index, |db| {
@@ -285,6 +310,7 @@ fn b54_close_during_index_write() {
         })
         .unwrap();
     assert_eq!((hits, cursor(&vault)), (0, before));
+    assert!(elapsed < Duration::from_millis(900));
 }
 
 // Nghiệm thu P-B54 ca 4: hồi quy b17, xanh trên mã cũ. Tiến trình con thử đúng một lần.

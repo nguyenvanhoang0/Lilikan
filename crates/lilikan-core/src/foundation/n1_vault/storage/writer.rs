@@ -34,7 +34,10 @@ pub(in crate::foundation) fn notify_on_next_enqueue(notification: Sender<()>) {
 
 pub(super) struct Writer {
     file: DbFile,
-    worker: Option<(Sender<WriteRequest>, JoinHandle<()>)>,
+    worker: Option<(
+        Sender<WriteRequest>,
+        JoinHandle<Option<(std::time::Instant, std::time::Instant)>>,
+    )>,
 }
 
 impl Writer {
@@ -48,11 +51,14 @@ impl Writer {
                     connection = match request.send((connection, release)) {
                         Ok(()) => match released.recv() {
                             Ok(connection) => connection,
-                            Err(_) => break,
+                            Err(_) => return None,
                         },
                         Err(SendError((connection, _))) => connection,
                     };
                 }
+                let at = std::time::Instant::now();
+                drop(connection);
+                Some((at, std::time::Instant::now()))
             })
             .map_err(|error| {
                 AppError::new("internal.bug").with_detail(format!("{}: {error}", file.name()))
@@ -98,8 +104,29 @@ impl Drop for Writer {
     fn drop(&mut self) {
         if let Some((requests, worker)) = self.worker.take() {
             // Đóng kết nối trước khi bên gọi dọn tệp, đặc biệt trên Windows.
+            super::trace54(match self.file {
+                DbFile::Workspace => "ws_begin",
+                DbFile::Journal => "jr_begin",
+                DbFile::Index => "ix_begin",
+                _ => "other_begin",
+            });
             drop(requests);
-            let _ = worker.join();
+            if let Ok(Some((before, after))) = worker.join() {
+                let (a, b) = match self.file {
+                    DbFile::Workspace => ("ws_close", "ws_end"),
+                    DbFile::Journal => ("jr_close", "jr_end"),
+                    DbFile::Index => ("ix_close", "ix_end"),
+                    _ => ("other_close", "other_end"),
+                };
+                super::trace_at54(a, before);
+                super::trace_at54(b, after);
+            }
+            super::trace54(match self.file {
+                DbFile::Workspace => "ws_join",
+                DbFile::Journal => "jr_join",
+                DbFile::Index => "ix_join",
+                _ => "other_join",
+            });
             #[cfg(test)]
             super::tests::reopen::writer_joined(self.file);
         }

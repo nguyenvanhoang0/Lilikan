@@ -63,9 +63,11 @@ impl Drop for VaultLease {
         {
             // Luồng Writer chỉ nhận/trả kết nối, không chạy mã của bên gọi.
             // Không hủy trạng thái gắn ngoài (có thể mở lại kho) dưới mutex.
+            trace54("vault_begin");
             let external = storage.detach_external();
             drop(slot);
             drop(external);
+            trace54("vault_end");
         }
     }
 }
@@ -76,7 +78,8 @@ impl Drop for ProcessLock {
     fn drop(&mut self) {
         // Nhả tường minh cả khi tiến trình con còn kế thừa mô tả tệp trên Unix.
         // Đóng File vẫn là đường dọn cuối nếu hệ điều hành báo lỗi.
-        let _ = fs2::FileExt::unlock(&self.0);
+        fs2::FileExt::unlock(&self.0).unwrap();
+        trace54("unlock");
     }
 }
 
@@ -868,5 +871,37 @@ impl From<rusqlite::Error> for AppError {
             _ => "db.integrity",
         };
         Self::new(code).with_detail(error.to_string())
+    }
+}
+
+static TARGET54: std::sync::OnceLock<std::thread::ThreadId> = std::sync::OnceLock::new();
+pub fn begin54() {
+    TARGET54.set(std::thread::current().id()).unwrap();
+}
+static TRACE54: std::sync::Mutex<Vec<(&'static str, std::time::Instant)>> =
+    std::sync::Mutex::new(Vec::new());
+pub fn trace54(label: &'static str) {
+    let now = std::time::Instant::now();
+    trace_at54(label, now);
+}
+fn trace_at54(label: &'static str, now: std::time::Instant) {
+    if TARGET54.get() != Some(&std::thread::current().id()) {
+        return;
+    }
+    TRACE54.lock().unwrap().push((label, now));
+}
+pub fn read54(start: std::time::Instant) -> String {
+    TRACE54
+        .lock()
+        .unwrap()
+        .iter()
+        .filter(|(_, t)| *t >= start)
+        .map(|(label, t)| format!(" {label}={}", t.duration_since(start).as_micros()))
+        .collect()
+}
+pub struct Mark54(pub &'static str);
+impl Drop for Mark54 {
+    fn drop(&mut self) {
+        trace54(self.0);
     }
 }
