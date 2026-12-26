@@ -54,6 +54,7 @@ impl WikiProvider<Transaction<'_>> for Story {
                     types: vec![],
                     names: vec![],
                     lifecycle: Lifecycle::Active,
+                    gender: None,
                     redirected_from: None,
                 })
                 .collect(),

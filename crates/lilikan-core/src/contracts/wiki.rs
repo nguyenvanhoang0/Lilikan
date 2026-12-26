@@ -88,9 +88,24 @@ pub mod v1 {
         Archived,
     }
 
+    /// Giới tính từ mã lựa chọn có sẵn của Wiki.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+    #[serde(rename_all = "lowercase")]
+    pub enum Gender {
+        /// Nam.
+        Male,
+        /// Nữ.
+        Female,
+        /// Khác.
+        Other,
+    }
+
     /// Thẻ hồ sơ sau khi đi theo chuyển hướng gộp, nếu có.
     #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
     pub struct ProfileCard {
+        /// Trống khi chưa xác định duy nhất một mã sau chuyển hướng.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        pub gender: Option<Gender>,
         /// ID hiện hành sau khi đi theo chuyển hướng.
         pub id: Uuid,
         /// Tiêu đề của hồ sơ hiện hành.

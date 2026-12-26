@@ -42,6 +42,7 @@ impl WikiProvider<Transaction<'_>> for Fixture {
                 types: vec![],
                 names: vec![],
                 lifecycle: Lifecycle::Active,
+                gender: None,
                 redirected_from: None,
             }],
             missing: vec![],

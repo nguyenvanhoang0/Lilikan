@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** `m03_rel`; tab Quan hệ và sơ đồ Phả hệ (8A-8).
 - **Bản sửa của** Không có. Phần còn lại của hàng 8A-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Trường Giới tính đã có ([P-M60](P-M60-gioi-tinh-cua-nhan-vat.md)); schema `wiki.v1` có trường `gender` từ 24/12, phiếu này làm phần bên cung cấp. Sửa 25/12 (TL) theo mô phỏng #805, chủ dự án đồng ý 08:26: nhiều đường quan hệ cho một người, vai khi chưa biết người ở giữa là cha hay mẹ, cờ `half` chỉ khi biết đủ cha mẹ, hôn nhân không có khoảng.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #805 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #805 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** — (`gender` đã có trong schema `wiki.v1`, 24/12); [P-M42](P-M42-quan-he-truc-tiep.md) đã gộp #535, [P-M60](P-M60-gioi-tinh-cua-nhan-vat.md) đã gộp #728; **Mở khóa** 8A-7, 8A-8 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M71`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M71`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,10 +17,10 @@
 | 2 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 19–60 | 19–60 | 136 |
 | 3 | `crates/lilikan-core/src/modules/m03_rel/direct/data.rs` | dòng 66–118 | 66–118 | 203 |
 | 4 | `crates/lilikan-core/src/modules/m03_rel/direct/places.rs` | dòng 60–235 | 60–235 | 624 |
-| 5 | `crates/lilikan-core/src/modules/m02_wiki/catalog.rs` | dòng 247–276 | 247–276 | 128 |
+| 5 | `crates/lilikan-core/src/modules/m02_wiki/catalog.rs` | dòng 247–276 | 247–276 | 116 |
 | 6 | `docs/thiet-ke/bang/A18-Quan-he-Wiki.dc.html` | dòng 1630–1661 | 1630–1661 | 591 |
 | 7 | `crates/lilikan-core/src/modules/m03_rel/catalog.rs` | dòng 88–130 | 88–130 | 126 |
-| 8 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 76–105 | 76–105 | 77 |
+| 8 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 76–106 | 76–106 | 80 |
 
 Hàng cuối là bản chạy thử của A18. Chỗ nào phiếu này khác bản chạy thử thì theo phiếu.
 
@@ -102,16 +102,16 @@ Tác giả chỉ ghi: ông Lạc là cha của Hải và Sơn; Hải là cha c�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Nạp họ, tính vai, chọn từ
-- [ ] Cây và đời, bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Nạp họ, tính vai, chọn từ
+- [x] Cây và đời, bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười sáu ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
-- [ ] Mỗi giá trị enum từ có ít nhất một ca ra đúng từ đó một mình.
-- [ ] `profile_get` trả đúng `gender` cho bốn hồ sơ: Nữ, đã đổi tên lựa chọn, lựa chọn tự thêm (trống), đã gộp (theo hồ sơ đích); kết quả đạt `wiki.v1.schema.json`.
-- [ ] Các ca của P-M42, P-M53 vẫn đạt.
+- [x] Mười sáu ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [x] Mỗi giá trị enum từ có ít nhất một ca ra đúng từ đó một mình.
+- [x] `profile_get` trả đúng `gender` cho bốn hồ sơ: Nữ, đã đổi tên lựa chọn, lựa chọn tự thêm (trống), đã gộp (theo hồ sơ đích); kết quả đạt `wiki.v1.schema.json`.
+- [x] Các ca của P-M42, P-M53 vẫn đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -119,3 +119,10 @@ Tác giả chỉ ghi: ông Lạc là cha của Hải và Sơn; Hải là cha c�
 Giao diện và khóa dịch (8A-8); lệnh Tauri (8A-7); kiểm chênh tuổi cha con (cần Lịch); thêm năm sinh vào hồ sơ.
 
 ## Bàn giao
+
+- **Đã đọc 6/6 mục bước + 8/8 mục phiếu**. Ngoài mục lục, đối chiếu hàng phối ngẫu và ô nghiệm thu CI theo báo cáo, phần cuối profile_gender để dùng chung ánh xạ, DDL rel_spans để dựng ca nhiều khoảng. Xem các đoạn bị góp ý trong terms.rs, family.rs, wiki_reader.rs, bộ thử và xung đột direct.rs.
+- **Đã xong** M3 tính vai, đường và đời khi đọc. Anh chị bên mẹ giữ thứ tự cậu, bác, dì. Phối ngẫu theo hàng riêng bác, thím, dượng, mợ. Cây giữ cạnh hôn nhân cũ, suy vai dừng tại đó. Đường ngắn bằng nhau lấy lần gặp đầu khi duyệt rộng theo ID cạnh. M2 dùng chung ánh xạ ở catalog.rs theo góp ý, một truy vấn giới tính mỗi lô. Thẻ giữ Other và bỏ trường khi chưa rõ. Giữ cả removal và family sau rebase.
+- **Kiểm** `cargo test -p lilikan-core both_sides` đỏ hai ca B1 trước sửa, trả mợ trước bác cho cả trống và Khác. Sau sửa `cargo test -p lilikan-core --lib family` đạt 25/25, gồm ca kề về tuổi, khoảng đóng kèm ongoing, đảo thứ tự chèn và thẻ Wiki. fmt, Clippy, SQLite, hợp đồng, ba check_*.py và ba lệnh pnpm đạt. Kết quả bộ Rust đầy đủ ghi ở PR.
+- **Còn mở** Chỉ gộp khi CI trên đầu nhánh đạt. Để trống ô CI theo B2, [lượt Windows B33 bị lỗi](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51886089090/job/160434591392).
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không còn. Các quyết định về cây, thứ tự và thẻ đã có ca kiểm.
