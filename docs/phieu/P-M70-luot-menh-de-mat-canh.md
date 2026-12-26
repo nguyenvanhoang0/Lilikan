@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `prop_turns`, `prop_propositions`; việc Cần xử lý `turn_orphaned`; [P-M64](P-M64-loc-menh-de-theo-chuong-dang-chua-canh.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md); màn Mệnh đề (8C-8).
 - **Bản sửa của** Không có. Hàng 8C-4 (MD-04) của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Sửa 25/12 (TL) theo mô phỏng #806, chủ dự án đồng ý 08:26: cảnh chưa có vị trí không bị coi là đứng trước, hàm tính lại cả mệnh đề, cổng Timeline và giờ trong Hợp đồng, đọc thiết lập ở N6. Sửa 25/12 (TL) theo mô phỏng #869, chủ dự án đồng ý 21:22: thêm hợp đồng báo cảnh vào Mục lục, nghĩa của «qua `none`», Timeline tắt, điểm bắt đầu theo Chương.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Schema, Cơ chế (N8, N10) · **Mô phỏng** #869 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Schema, Cơ chế (N8, N10) · **Mô phỏng** #869 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** [P-M66](P-M66-timeline-bao-canh-doi-cho.md) (điểm báo của cảnh) đã gộp #836; danh mục `[m06.prop] orphan_code` đã có (24/12); [P-M41](P-M41-menh-de-luot.md) đã gộp #605, [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp #684; **Mở khóa** 8C-6 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -107,16 +107,25 @@ Dời cảnh 20.3 sang Chương 21 rồi tắt Timeline: lượt hiện ở Chư
 - [x] Kế hoạch kèm DDL (phiên đầu chỉ nộp kế hoạch)
 - [x] Ca đỏ theo Bảng ca
 - [x] Migration, điểm nối, việc Cần xử lý
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Hai mươi mốt ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (trừ ca 14).
-- [ ] Các ca của P-M40, P-M41 vẫn đạt; chỉ đổi chỗ dựng `Turn` và thêm `now` ở lời gọi `update_turn`, `set_turn_hidden`.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Hai mươi mốt ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (trừ ca 14).
+- [x] Các ca của P-M40, P-M41 vẫn đạt; chỉ đổi chỗ dựng `Turn` và thêm `now` ở lời gọi `update_turn`, `set_turn_hidden`.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
 Tự chuyển lượt gắn Chương sang cảnh khi Chương được chia cảnh: app không biết cảnh nào có sự việc, nên lượt giữ gắn Chương và tác giả đổi bằng tay; lệnh Tauri (8C-7); giao diện và ô chọn ở hộp xóa (8C-8).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 tiếp tục, 15/15 mục phiếu, 1/1 Rust. Ngoài mục lục đọc điều kiện `read_chapters` ở N2 để khớp vòng đời Quyển, Chương, lời gọi P-M65 để đổi chữ ký, SO_HUU và mẫu PR để kiểm phạm vi và bàn giao.
+- **Đã xong** Migration 0003 giữ thứ tự tạo, người và điểm kết thúc. Hai hook tính từ hiện trạng, đồng bộ Chương lưu của lượt và điểm bắt đầu. N2 giữ một việc mỗi lượt. Khôi phục mệnh đề truyền cổng Timeline vào `set_archived`. N6 chỉ mở quyền đọc thiết lập.
+- **Điều kiện 1 đạt** `direct_transition` giữ cờ tự ẩn khi chuyển thẳng từ `scene_deleted` sang `scene_moved`, không mở việc, xóa cờ khi về `none`. Lượt hiện vẫn hiện và có việc. Cờ tác giả giữ nguyên.
+- **Điều kiện 2 đạt** `reads_once` dùng `archive_chapter` với cổng đếm. Doc hỏng không cản Lưu trữ. Kho lành đọc 0 lần khi không liên quan và đúng 1 lần cho hai lượt cùng thành `chapter_archived`. Ngắt hook thì đối chứng đỏ (0 thay vì 1).
+- **Kiểm** 20 ca bảng đỏ trên mã cũ với hook rỗng, ca 14 xanh hồi quy. 94/94 ca M6 đạt, gồm 23 ca mất cảnh. Rust fmt, Clippy và test toàn workspace đạt (2.742 qua, 7 bỏ qua). SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt. Máy thiếu sudo nên dùng Rust và thư viện Tauri trong thư mục tạm.
+- **Còn mở** Nối khi bật Timeline ở 8C-7, giao diện ở 8C-8. P-M67 chưa gộp trên nhánh nền nên P-M67 phụ trách lọc lượt mất cảnh.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không còn câu hỏi sau xác nhận kế hoạch.
