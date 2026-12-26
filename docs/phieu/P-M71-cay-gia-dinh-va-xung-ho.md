@@ -112,7 +112,7 @@ Tác giả chỉ ghi: ông Lạc là cha của Hải và Sơn; Hải là cha c�
 - [x] Mỗi giá trị enum từ có ít nhất một ca ra đúng từ đó một mình.
 - [x] `profile_get` trả đúng `gender` cho bốn hồ sơ: Nữ, đã đổi tên lựa chọn, lựa chọn tự thêm (trống), đã gộp (theo hồ sơ đích); kết quả đạt `wiki.v1.schema.json`.
 - [x] Các ca của P-M42, P-M53 vẫn đạt.
-- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -120,9 +120,9 @@ Giao diện và khóa dịch (8A-8); lệnh Tauri (8A-7); kiểm chênh tuổi c
 
 ## Bàn giao
 
-- **Đã đọc 12/12 mục bước + 8/8 mục phiếu**, thêm 1/1 Rust. Đọc thêm Bất biến đến Nghiệm thu để xác định đầu ra, SO_HUU và danh mục để kiểm làn và mã, mẫu PR để bàn giao. Tra chữ ký và bộ thử M2/M3 để dựng kho, các chỗ dựng ProfileCard để thêm trường. Xem cuối profile_gender để khớp điều kiện mã duy nhất, DDL rel_relations và archive_ops để dựng ca vòng và lưu trữ, schema và kiem_hop_dong.py phần profile_get để xử lý trường tùy chọn.
-- **Đã xong** M3 đọc cạnh đang dùng, theo chuyển hướng, tính vai, từ, cờ và đường cùng vai. Cây duyệt rộng theo ID cạnh. M2 đọc giới tính bằng một truy vấn mỗi lô. Không ghi kết quả suy ra.
-- **Kiểm** 16 ca, từng từ đứng riêng, bốn thẻ qua schema, hồi quy P-M42/P-M53 đạt. Nền chưa có hai hàm mới nên so với list_relations qua bộ chuyển tạm, chi tiết ở bình luận PR. quick_check quá 900 giây ở cargo test. Chạy riêng đủ 2.736 đạt, 7 bỏ qua. fmt, Clippy, SQLite, hợp đồng, ba check_*.py và ba lệnh pnpm đạt. Dùng môi trường có sẵn do setup_env.sh thiếu sudo.
-- **Còn mở** Lệnh và giao diện thuộc 8A-7, 8A-8.
-- **Tiêu hao** 1 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo.
-- **Câu hỏi cho chủ dự án** Giữ mẫu wiki.v1 như cũ và bỏ trường gender khi None theo schema và bộ kiểm tham chiếu có phù hợp không? Cây giữ cạnh hôn nhân cũ, phần suy vai dừng tại người phối ngẫu cũ. Nếu đường ngắn bằng nhau cho đời khác nhau, lấy đường gặp trước theo ID cạnh. Hai lựa chọn này có phù hợp không?
+- **Đã đọc 6/6 mục bước + 8/8 mục phiếu**. Ngoài mục lục, đối chiếu hàng phối ngẫu và ô nghiệm thu CI theo báo cáo, phần cuối profile_gender để dùng chung ánh xạ, DDL rel_spans để dựng ca nhiều khoảng. Xem các đoạn bị góp ý trong terms.rs, family.rs, wiki_reader.rs, bộ thử và xung đột direct.rs.
+- **Đã xong** M3 tính vai, đường và đời khi đọc. Anh chị bên mẹ giữ thứ tự cậu, bác, dì. Phối ngẫu theo hàng riêng bác, thím, dượng, mợ. Cây giữ cạnh hôn nhân cũ, suy vai dừng tại đó. Đường ngắn bằng nhau lấy lần gặp đầu khi duyệt rộng theo ID cạnh. M2 dùng chung ánh xạ ở catalog.rs theo góp ý, một truy vấn giới tính mỗi lô. Thẻ giữ Other và bỏ trường khi chưa rõ. Giữ cả removal và family sau rebase.
+- **Kiểm** `cargo test -p lilikan-core both_sides` đỏ hai ca B1 trước sửa, trả mợ trước bác cho cả trống và Khác. Sau sửa `cargo test -p lilikan-core --lib family` đạt 25/25, gồm ca kề về tuổi, khoảng đóng kèm ongoing, đảo thứ tự chèn và thẻ Wiki. fmt, Clippy, SQLite, hợp đồng, ba check_*.py và ba lệnh pnpm đạt. Kết quả bộ Rust đầy đủ ghi ở PR.
+- **Còn mở** Chỉ gộp khi CI trên đầu nhánh đạt. Để trống ô CI theo B2, [lượt Windows B33 bị lỗi](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/51886089090/job/160434591392).
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không còn. Các quyết định về cây, thứ tự và thẻ đã có ca kiểm.
