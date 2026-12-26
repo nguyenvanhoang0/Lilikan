@@ -59,12 +59,12 @@ Hiện nay lõi chỉ trả tên chính của hồ sơ đã gộp, trong khi d�
 ## Tiến độ
 
 - [x] Ca đỏ theo Bảng ca
-- [ ] Câu đọc và chú thích
+- [x] Câu đọc và chú thích
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Bảy ca của Bảng ca đạt; ca 1, 2, 3, 7 đỏ trước khi sửa.
+- [x] Bảy ca của Bảng ca đạt; ca 1, 2, 3, 7 đỏ trước khi sửa.
 - [ ] Bộ thử của P-M73 đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

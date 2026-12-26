@@ -24,7 +24,7 @@ use crate::common::{UtcMs, error::AppError};
 pub struct WikiOtherName {
     /// Chuỗi tên.
     pub text: String,
-    /// Là tên chính của một hồ sơ đã gộp vào hồ sơ này.
+    /// Là tên chính hoặc bí danh của một hồ sơ đã gộp vào hồ sơ này.
     pub merged: bool,
 }
 
@@ -211,6 +211,10 @@ pub(super) fn read_other_names(
            UNION ALL
            SELECT m.target, p.title, 1 FROM merged m JOIN wiki_profiles p ON p.profile_id = m.id
            JOIN objects o ON o.object_id = m.id WHERE o.lifecycle <> 'purged_stub'
+           UNION ALL
+           SELECT m.target, n.name_text, 1 FROM merged m JOIN wiki_names n ON n.profile_id = m.id
+           JOIN objects o ON o.object_id = m.id
+           WHERE n.review_code = 'confirmed' AND o.lifecycle <> 'purged_stub'
          )
          SELECT n.target, n.name_text, max(n.merged)
          FROM names n JOIN wiki_profiles p ON p.profile_id = n.target
