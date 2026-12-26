@@ -136,10 +136,13 @@ fn check_rows(
     let ids: HashSet<_> = rows.iter().map(|m| m.relation.id).collect();
     let mut choices = HashMap::new();
     let mut errors = HashMap::new();
+    // Lỗi nguồn được ưu tiên. Nếu chỉ còn ID lạ, xét reversed trước kept.
+    let mut foreign_field = None;
     for (field, list, reverse) in [("reversed", reversed, true), ("kept", kept, false)] {
         for id in list {
             if !ids.contains(&id) {
-                return Err(invalid(field).with_detail(id.to_string()));
+                foreign_field.get_or_insert(field);
+                continue;
             }
             if !choose || choices.insert(id, reverse).is_some() {
                 errors.entry(id).or_insert(field);
@@ -174,6 +177,9 @@ fn check_rows(
         return Err(error);
     }
     validate_conversion(tx, wiki, rows, target, existing)?;
+    if let Some(field) = foreign_field {
+        return Err(invalid(field));
+    }
     Ok(reverse)
 }
 
