@@ -66,7 +66,7 @@
       title={story.title}
       mode={story.mode}
       lists={storyView(store.lists, story)}
-      preview={story.mode === "own" ? previewApply(store.lists, story) : null}
+      preview={previewApply(store.lists, story)}
       disabled={state === "read_only" || state === "locked"}
       onchange={change}
       onapply={(mode: ApplyMode) =>

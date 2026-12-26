@@ -82,11 +82,23 @@
   }
 
   function save(next: string, keptBoth: boolean): void {
-    propose(
-      before
-        ? { kind: "edit", id: before.id, name: next, color, keptBoth }
-        : { kind: "add", name: next, color, keptBoth },
-    );
+    if (!before) {
+      propose({ kind: "add", name: next, color, keptBoth });
+      return;
+    }
+    // «Giữ cả hai» có thể trả đúng tên mục đang mang: khi đó không phải đổi tên, và cùng màu thì không đổi gì.
+    const renamed = next !== before.name;
+    if (!renamed && color === before.color) {
+      box.close();
+      return;
+    }
+    propose({
+      kind: "edit",
+      id: before.id,
+      name: next,
+      color,
+      keptBoth: keptBoth && renamed,
+    });
   }
 
   function submit(): void {

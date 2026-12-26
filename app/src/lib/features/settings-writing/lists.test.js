@@ -182,6 +182,13 @@ test("applying again links a kept item once the library has the same name", () =
     { kind: "add", name: "Đò ngang", color: "default", keptBoth: false },
     counter(),
   );
+  // Chưa có tên trùng thì áp lại không đổi gì; có rồi thì xem trước nêu mục sẽ nối.
+  assert.equal(previewApply(followed, followed.stories[2]), null);
+  assert.deepEqual(previewApply(added, added.stories[2]), {
+    linked: [{ list: "tag", name: "Đò ngang" }],
+    kept: [],
+    dropped: [],
+  });
   const copied = applyLibrary(added, "c", "copy", counter()).stories[2];
   assert.deepEqual(
     copied.items.tag.map((entry) => entry.name),

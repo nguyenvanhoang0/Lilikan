@@ -237,8 +237,12 @@ export function applyChange(
   };
 }
 
-// Truyện Bản riêng nhận bộ của Thư viện: mục nào nối, mục nào ở lại, mục nào bỏ.
-export function previewApply(data: ListsData, story: StoryLists): ApplyPreview {
+// Truyện nhận bộ của Thư viện: mục nào nối, mục nào ở lại, mục nào bỏ. `null` khi Truyện đang Tham chiếu mà không
+// có mục riêng nào trùng tên với Thư viện: áp lại không đổi gì.
+export function previewApply(
+  data: ListsData,
+  story: StoryLists,
+): ApplyPreview | null {
   const linked: { list: ListCode; name: string }[] = [];
   const kept: { list: ListCode; name: string; count: number }[] = [];
   const dropped: { list: ListCode; name: string }[] = [];
@@ -251,6 +255,7 @@ export function previewApply(data: ListsData, story: StoryLists): ApplyPreview {
       else dropped.push({ list, name: item.name });
     }
   }
+  if (story.mode === "reference" && linked.length === 0) return null;
   return { linked, kept, dropped };
 }
 

@@ -19,7 +19,7 @@
     title: string;
     mode: "reference" | "own";
     lists: ListsView;
-    // Kết quả nếu áp bộ của Thư viện; chỉ có khi Truyện đang có Bản riêng.
+    // Kết quả nếu áp bộ của Thư viện; rỗng khi Truyện đang Tham chiếu và không có mục trùng tên để nối.
     preview: ApplyPreview | null;
     disabled?: boolean;
     onchange: (list: ListCode, change: ListChange) => void;
@@ -96,6 +96,7 @@
 {#if dialog === "apply"}
   <ApplyDialog
     crumb={t("settings_writing.path.story", { story: title })}
+    current={mode}
     {preview}
     onclosed={applied}
   />

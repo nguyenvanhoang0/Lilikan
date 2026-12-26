@@ -1,5 +1,5 @@
-<!-- Chọn cách nhận bộ của Thư viện (phiếu P-B78, A22 mục 3). Truyện đang có Bản riêng thì xem trước mục nào nối, ở
-     lại hay bỏ. -->
+<!-- Chọn cách nhận bộ của Thư viện (phiếu P-B78, A22 mục 3). Có mục riêng cần nối, giữ hay bỏ thì qua
+     bước xem trước. -->
 <script lang="ts">
   import { untrack } from "svelte";
   import { t } from "../../i18n/translate";
@@ -12,14 +12,18 @@
 
   interface Props {
     crumb: string;
-    // Có giá trị khi Truyện đang có Bản riêng; rỗng thì áp ngay.
+    // Cách Truyện đang nhận bộ.
+    current: "reference" | "own";
+    // Rỗng thì áp ngay, không qua xem trước.
     preview: ApplyPreview | null;
     onclosed: (mode: ApplyMode | null) => void;
   }
 
-  let { crumb, preview, onclosed }: Props = $props();
+  let { crumb, current, preview, onclosed }: Props = $props();
 
-  let mode = $state<string>(untrack(() => (preview ? "copy" : "reference")));
+  let mode = $state<string>(
+    untrack(() => (current === "own" ? "copy" : "reference")),
+  );
   let previewing = $state(false);
   let result: ApplyMode | null = null;
   let box: SetDialogHandle;
@@ -120,7 +124,7 @@
         onclick={() => (previewing = true)}
       />
     {:else}
-      <!-- Truyện đang Tham chiếu mà chọn lại Tham chiếu thì không có gì để áp. -->
+      <!-- Đang Tham chiếu, không có mục trùng tên để nối mà chọn lại Tham chiếu thì không có gì để áp. -->
       <Button
         label={t("settings_writing.apply.confirm")}
         variant="primary"

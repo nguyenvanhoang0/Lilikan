@@ -91,10 +91,15 @@ Bộ định dạng vai trò (A14, còn chờ chốt mô hình), khối Vai trò
 
 - **Đã đọc:** 7/7. Đọc thêm khối mục 2, 3 của A22 bản HTML (cây khối, câu), và `wiki-usage/UsageDialog.svelte` để lấy cách trả focus khi hộp đóng.
 - **Đã xong:** hai màn mẫu `#/p/settings-writing` và `#/p/story-settings` chung một chỗ giữ dữ liệu. Có đủ bốn lựa chọn khi trùng tên, xem trước khi đổi, ẩn, gộp mục đang dùng, áp bộ và chuyển bản riêng; mọi thay đổi danh sách đều Hoàn tác được.
-- **Kiểm:** `lists.test.js` 8 ca, `settings-writing.spec.js` 26 ca. Màn mới nên chưa có mã cũ để chạy ca đỏ. Kết quả cả bộ ở thân PR.
+- **Kiểm:** `lists.test.js` 8 ca, `settings-writing.spec.js` 28 ca. Màn mới nên vòng 1 chưa có mã cũ để chạy ca đỏ. Kết quả cả bộ ở thân PR.
 - **Khác phiếu:** chỗ giữ chung là `sample-store.ts` dùng `createSubscriber` (như P-B66), không phải `sample.svelte.ts`: ESLint của app chưa đọc được `.svelte.ts`, và sửa cấu hình nằm ngoài phạm vi.
 - **Còn mở:** Người kiểm xem hình trên Windows. Trước khi nối lệnh, lõi cần cột màu của Nhãn loại (`wiki_type_catalog`), cờ ẩn của Loại cảnh (`tl_scene_types`), chỗ ghi Truyện đang Tham chiếu, và khóa thiết lập cho phông, cỡ, Tô vai trò.
-- **Tiêu hao:** 1 phiên; phiên tự động không xem được % hạn mức.
+- **Sửa sau vòng 1 (26/12):** theo Quyết định TL 25/12 và mục Nên sửa.
+  - Truyện đang Tham chiếu có mục riêng trùng tên với Thư viện: vẫn hiện hai dòng, không tự nối; «Áp bộ của Thư viện…» mở hộp xem trước, mục đó ở nhóm «Nối với mục cùng tên của Thư viện». Không trùng thì «Áp bộ» vẫn mờ.
+  - «Giữ cả hai» ra đúng tên và màu đang có thì đóng hộp, không báo; chỉ khác màu thì là đổi màu.
+  - Hai ca mới «a following story links a kept item…» và «keeping both closes quietly…» đỏ trên mã `467b2184` đã lấy `main`, xanh sau khi sửa (`playwright test settings-writing`).
+  - Ghi bốn chỗ lệch hình của vòng 1 ở bảng dưới, màu Xanh lam ở nợ hình.
+- **Tiêu hao:** 2 phiên; phiên tự động không xem được % hạn mức.
 
 **Chỗ lệch bản sao** (A22 `1798042426-8033`)
 
@@ -109,8 +114,13 @@ Bộ định dạng vai trò (A14, còn chờ chốt mô hình), khối Vai trò
 | Danh sách của Truyện | Một dòng tóm tắt, «Theo bộ của Thư viện» | Hiện chính bộ danh sách, «Tham chiếu Thư viện» | Phiếu |
 | Áp bộ khi có Bản riêng | Áp ngay | Xem trước ba nhóm mục | Phiếu |
 | Thẻ trên hồ sơ, Vai trò | Có | Không dựng | Phiếu |
+| Áp lại bộ khi đang Tham chiếu | Không có ca này | Có mục riêng trùng tên với Thư viện thì qua xem trước rồi nối | Quyết định TL 25/12 |
+| Thông báo sau «Áp thay đổi» | «Đã cập nhật … ở Thư viện và 2 Truyện tham chiếu.» | «Đã sửa ….» | Số Truyện đã nêu ở bước xem trước; câu dùng chung cho mục chưa dùng và Bản riêng |
+| Công tắc Tô vai trò | Có chữ «Tắt» hoặc «Bật» bên cạnh | Không có chữ | Dùng công tắc chung của app; để lô duyệt hình quyết |
+| Các hộp | Dòng đường dẫn trên tiêu đề, rộng 520 px | Dưới tiêu đề, rộng 480 px | Dùng khung `Dialog` chung, cỡ vừa; để lô duyệt hình quyết |
+| Thông báo sau khi gộp | «3 chỗ dùng chuyển sang» | «3 hồ sơ chuyển sang» (Loại cảnh: «cảnh») | Cùng đơn vị với danh sách và bước xem trước |
 
-**Câu hỏi cho TL:**
+**Câu hỏi cho TL** (đã trả lời 25/12: giữ câu chữ, đồng ý câu danh sách trống):
 
 1. Các câu mới ở hộp xem trước áp bộ (ba nhóm «Nối với mục cùng tên của Thư viện», «Ở lại Truyện này…», «Bỏ, vì chưa dùng ở đâu») và câu gộp do tôi viết, bản sao chưa có. TL duyệt câu chữ.
 2. Truyện Tham chiếu mà danh sách của Thư viện trống thì không có nút Thêm mục, nên tôi không dùng câu «Chọn Thêm mục để bắt đầu» mà ghi «Thư viện chưa có mục trong danh sách này.» Có đúng ý không?

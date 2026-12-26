@@ -327,6 +327,91 @@ test("applying the library to an own copy previews what stays and what goes", as
   await expect(row(page, "Đò ngang")).not.toContainText("Chỉ có ở");
 });
 
+test("a following story links a kept item once the library has its name", async ({
+  page,
+}) => {
+  await open(page);
+  await goStory(page, OWN_STORY);
+  await applyButton(page).click();
+  await dialog(page)
+    .getByRole("radio", { name: /^Tham chiếu/ })
+    .check({ force: true });
+  await inDialog(page, "Tiếp").click();
+  await inDialog(page, "Áp bộ").click();
+  await dialogGone(page);
+
+  // Chưa có tên trùng: chọn lại Tham chiếu thì không có gì để áp.
+  await applyButton(page).click();
+  await expect(inDialog(page, "Áp bộ")).toBeDisabled();
+  await inDialog(page, "Quay lại").click();
+  await dialogGone(page);
+
+  await goLibrary(page);
+  await addItem(page, "do ngang");
+  await goStory(page, OWN_STORY);
+  // Không tự nối: hai dòng cho tới khi tác giả áp lại.
+  await expect(row(page, "Đò ngang")).toContainText("Chỉ có ở Truyện này");
+  await expect(row(page, "do ngang")).toContainText("Chưa dùng");
+
+  await applyButton(page).click();
+  await expect(
+    dialog(page).getByRole("radio", { name: /^Tham chiếu/ }),
+  ).toBeChecked();
+  await inDialog(page, "Tiếp").click();
+  await expect(
+    dialog(page).locator("section").filter({ hasText: "Nối với mục cùng tên" }),
+  ).toContainText("do ngang · Thẻ Wiki");
+  await inDialog(page, "Áp bộ").click();
+  await dialogGone(page);
+  await expect(mode(page)).toHaveText("Tham chiếu Thư viện");
+  await expect(row(page, "Đò ngang")).toHaveCount(0);
+  await expect(row(page, "do ngang")).toContainText("2 hồ sơ");
+  await expect(row(page, "do ngang")).not.toContainText("Chỉ có ở");
+
+  await undo(page).click();
+  await expect(row(page, "Đò ngang")).toContainText("Chỉ có ở Truyện này");
+  await expect(row(page, "do ngang")).toContainText("Chưa dùng");
+});
+
+test("keeping both closes quietly when the item already has that name", async ({
+  page,
+}) => {
+  await open(page);
+  // Mục chưa dùng: «Địa danh ven sông» đổi thành «Bến sông (2)».
+  await edit(page, "Địa danh ven sông").click();
+  await nameField(page).fill("Bến sông (2)");
+  await inDialog(page, "Áp dụng").click();
+  await dialogGone(page);
+  // Mục đang dùng: «Nhân vật phụ» đổi thành «Bến sông (3)».
+  await edit(page, "Nhân vật phụ").click();
+  await nameField(page).fill("Bến sông (3)");
+  await inDialog(page, "Tiếp").click();
+  await inDialog(page, "Áp thay đổi").click();
+  await dialogGone(page);
+  const before = await names(page).allInnerTexts();
+
+  for (const name of ["Bến sông (2)", "Bến sông (3)"]) {
+    const last = await toast(page).innerText();
+    await edit(page, name).click();
+    await nameField(page).fill("Bến sông");
+    // Số trống kế tiếp của mục (3) là chính nó, vì (2) đã có mục khác giữ.
+    await inDialog(page, "Giữ cả hai").click();
+    await dialogGone(page);
+    await expect(edit(page, name)).toBeFocused();
+    expect(await names(page).allInnerTexts()).toEqual(before);
+    expect(await toast(page).innerText()).toBe(last);
+  }
+
+  // Tên giữ nguyên nhưng đổi màu: chỉ là đổi màu, không báo đổi tên.
+  await edit(page, "Bến sông (2)").click();
+  await nameField(page).fill("Bến sông");
+  await dialog(page).getByRole("radio", { name: "Tím" }).check({ force: true });
+  await inDialog(page, "Giữ cả hai").click();
+  await dialogGone(page);
+  await expect(row(page, "Bến sông (2)")).toContainText("Tím");
+  await expect(toast(page)).toContainText("Đã sửa Bến sông (2).");
+});
+
 test("each situation shows its own sentence", async ({ page }) => {
   const ADD_FIRST =
     "Chưa có mục trong danh sách này. Chọn Thêm mục để bắt đầu.";
