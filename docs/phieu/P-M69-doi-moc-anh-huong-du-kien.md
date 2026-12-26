@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `m07_moc`, việc Cần xử lý `moc_shift_impact`; khung Tại mốc của A5 (9-7).
 - **Bản sửa của** Không có. Phần còn lại của hàng 9-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); phần lịch sử đã xong ở [P-M58](P-M58-lich-su-thay-doi-du-kien.md). Chủ dự án đồng ý 24/12 21:31. Sửa 25/12 (TL) theo mô phỏng #820, chủ dự án đồng ý 08:26: cách biết cảnh nào thuộc Chương vừa Lưu trữ, việc đã bỏ qua mà hết lý do, cách xử lý khi Timeline tắt, việc nào đi theo khi gộp hồ sơ. Sửa 25/12 (TL) theo mô phỏng #895, chủ dự án đồng ý 21:22: lọc dữ kiện bị động tới trước khi đọc mạch kể, lô 500 Chương, nhật ký gộp giữ dạng mảng, Timeline tắt.
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #895 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #895 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** linhLan22
 - **Cần có trước** — ([P-M66](P-M66-timeline-bao-canh-doi-cho.md) (điểm báo của cảnh) đã gộp #836, [P-M63](P-M63-giu-ban-ghi-da-go.md) (bản ghi đã gỡ, cùng tệp) đã gộp #882; [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp #684); **Mở khóa** 9-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
