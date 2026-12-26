@@ -129,16 +129,29 @@ fn members(empty: bool, local: bool) {
     edit(v, "DELETE FROM tl_arc_members");
     link(&c, other);
     c.mention(Some(ch.0), None);
-    if local {
+    let local_chapter = if local {
         let extra = c.f.scene(c.key, "extra");
         link(&c, extra);
         edit(v, LANE);
         create_arc(v, c.f.context, OpId::new(), "extra", None, NOW).unwrap();
         let more = c.f.chapter(None);
         c.mention(Some(more.0), None);
-    }
+        Some(more.0)
+    } else {
+        None
+    };
     run(v, &p, &[(c.f.story.0, Take)]);
     assert_eq!(n(v, "tl_mentions"), i64::from(local));
+    if let Some(expected) = local_chapter {
+        let actual = v
+            .read(DbFile::Workspace, |db| {
+                Ok(db.query_row("SELECT chapter_id FROM tl_mentions", [], |r| {
+                    r.get(0).map(Uuid::from_bytes)
+                })?)
+            })
+            .unwrap();
+        assert_eq!(actual, expected);
+    }
     assert_eq!(n(v, "tl_arc_members"), i64::from(local) + i64::from(!empty));
     assert_eq!(
         n(
