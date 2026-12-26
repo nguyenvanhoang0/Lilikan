@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `lib_story_create`, bản chụp mặc định của Truyện; [17 §6.10](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) (dòng «Thêm là tạo-hoặc-mở lại»).
 - **Bản sửa của** Không có. Câu hỏi của lượt duyệt #866 ([P-C24](P-C24-truyen-moi-mac-dinh-ket-hop.md)): «Tạo Truyện» mở lại Truyện còn trống, nên Truyện đó giữ bản chụp cũ. chủ dự án đồng ý 25/12 21:22. Sửa 26/12 (TL) theo mô phỏng #901, chủ dự án đồng ý 08:30: so bản chụp theo cả nội dung, sao lưu tự động dùng chung phép kiểm trống, ca quy tắc riêng.
 
-- **Làn** C · **Bước** Đợt 3 (bước 2) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6) · **Mô phỏng** #901 đã duyệt 26/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** Đợt 3 (bước 2) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6) · **Mô phỏng** #901 đã duyệt 26/12 · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-C24](P-C24-truyen-moi-mac-dinh-ket-hop.md) đã gộp #866, [P-A29](P-A29-tao-hoac-mo-lai-muc-trong.md) đã gộp); **Mở khóa** ca «đổi mặc định rồi tạo Truyện» của [P-E04](P-E04-noi-bo-cong-cu.md)
 
 ## Mục lục đọc
@@ -81,7 +81,7 @@ Tác giả bấm Tạo Truyện, chưa viết gì, rồi vào «Mặc định ch
 
 - [x] Mười ca của Bảng ca đạt; ca 1, 2, 3, 10 đỏ trước khi sửa.
 - [x] Bộ thử của P-A29, P-C24 đạt; ca nào phải đổi kỳ vọng thì liệt kê ở PR kèm lý do.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #916, duyệt vòng 1 Đạt, CI xanh, gộp `b4ac406f` 26/12)
 
 ## Không làm
 

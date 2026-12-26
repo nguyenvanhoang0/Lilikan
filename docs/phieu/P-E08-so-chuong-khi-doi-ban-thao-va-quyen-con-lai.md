@@ -17,7 +17,7 @@
 | 2 | `app/src/lib/bridge/sample-commands.ts` | dòng 226–241 | 226–241 | 39 |
 | 3 | `app/src/lib/bridge/sample-commands.ts` | dòng 787–834 | 787–834 | 156 |
 | 4 | `app/src/lib/bridge/sample-commands.ts` | dòng 957–974 | 957–974 | 60 |
-| 5 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 156–164 | 156–164 | 28 |
+| 5 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 157–165 | 157–165 | 28 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 491–518 | 491–518 | 200 |
 | 7 | `app/src/lib/shell/toast.ts` | dòng 1–35 | 1–35 | 219 |
 | 8 | `app/tests/draft-move.spec.js` | dòng 600–645 | 600–645 | 225 |
