@@ -85,6 +85,8 @@ pub use turn_types::{
 };
 mod turn_read;
 pub use turn_read::list_turns;
+mod places;
+pub use places::{PropositionPlaces, set_orphan_hidden};
 mod turns;
 pub use turns::{add_profile_answer, create_turn, set_turn_hidden, update_turn};
 
@@ -421,6 +423,7 @@ pub fn remove_participant(
 /// Thiếu mệnh đề trả `notfound.object`, tắt tính năng trả `module.off`.
 pub fn set_archived(
     v: &Vault,
+    timeline: &impl for<'a> timeline::TimelineProvider<Transaction<'a>>,
     ctx: ContextId,
     op: &ArchiveOperation,
     archived: bool,
@@ -429,9 +432,15 @@ pub fn set_archived(
         enabled(tx, ctx)?;
         let p = read_one(tx, ctx, op.root_object_id)?;
         if archived {
-            archive::archive(tx, op, &[])
+            archive::archive(tx, op, &[])?;
+            crate::foundation::n2_library::review::close_turn_reviews(tx, ctx, p.id, op.now)
         } else {
-            archive::restore(tx, op, |tx, _| unique(tx, ctx, p.id, &p.question))
+            archive::restore(tx, op, |tx, _| unique(tx, ctx, p.id, &p.question))?;
+            PropositionPlaces {
+                timeline,
+                hide: None,
+            }
+            .recalculate(tx, ctx, Some(p.id), op.now)
         }
     })
 }

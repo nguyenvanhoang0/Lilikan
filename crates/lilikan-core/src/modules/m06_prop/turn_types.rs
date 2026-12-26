@@ -183,4 +183,6 @@ pub struct Turn {
     /// ID mệnh đề được ngụ ý và đáp án của nó.
     pub implication: Option<(Uuid, RecordedAnswer)>,
     pub hidden: bool,
+    pub orphan: String,
+    pub orphan_hidden: bool,
 }

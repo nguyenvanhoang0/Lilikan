@@ -105,8 +105,8 @@ Dời cảnh 20.3 sang Chương 21 rồi tắt Timeline: lượt hiện ở Chư
 ## Tiến độ
 
 - [x] Kế hoạch kèm DDL (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Migration, điểm nối, việc Cần xử lý
+- [x] Ca đỏ theo Bảng ca
+- [x] Migration, điểm nối, việc Cần xử lý
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu

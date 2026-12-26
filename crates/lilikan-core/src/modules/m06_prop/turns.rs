@@ -1,4 +1,4 @@
-//! Ghi lượt của mệnh đề (phiếu P-M41). Luật R01–R25 và lượt mất cảnh ở phiếu sau.
+//! Ghi lượt của mệnh đề (phiếu P-M41). Lượt mất cảnh theo P-M70.
 use super::turn_read::{NarrativeOrder, owned_turn, start_of, stored_turn};
 use super::*;
 
@@ -6,7 +6,11 @@ use super::*;
 const MAX_SAFE_INTEGER: i64 = (1_i64 << 53) - 1;
 
 /// Tính năng bật và mệnh đề còn hoạt động. Tách hai lỗi mà `change` của P-M40 gộp chung.
-fn writable(c: &Connection, ctx: ContextId, proposition: Uuid) -> Result<StoryId, AppError> {
+pub(super) fn writable(
+    c: &Connection,
+    ctx: ContextId,
+    proposition: Uuid,
+) -> Result<StoryId, AppError> {
     let story = enabled(c, ctx)?;
     let active = c
         .query_row(
@@ -456,12 +460,16 @@ pub fn create_turn(
     })
 }
 
-/// Ghi lại đủ bộ trường và kiểm như lúc tạo, giữ ID, cờ ẩn và `orphan_code`.
+/// Ghi lại đủ bộ trường và kiểm như lúc tạo, giữ ID, cờ tác giả và tính lại tình trạng mất cảnh.
 /// Chọn lại cùng đáp án thì giữ phiên bản đã nói. `sort` trống thì giữ số cũ.
 /// Khi Timeline tắt, gửi lại đúng cảnh đang lưu cũng được, đổi Chương thì bỏ cảnh.
 /// Bên gọi đổi Chương lúc Timeline tắt phải để trống `scene_id`, khi đó gửi lại cho cùng kết quả.
 /// Vẫn gửi cảnh đã bỏ thì trả `module.off`.
 /// Lỗi như `create_turn`, thêm `notfound.object` khi lượt không thuộc mệnh đề.
+#[allow(
+    clippy::too_many_arguments,
+    reason = "chữ ký P-M41 thêm giờ theo P-M70"
+)]
 pub fn update_turn(
     v: &Vault,
     wiki: &impl for<'a> wiki::WikiProvider<Transaction<'a>>,
@@ -470,6 +478,7 @@ pub fn update_turn(
     proposition: Uuid,
     id: Uuid,
     r: &TurnContent,
+    now: UtcMs,
 ) -> Result<(), AppError> {
     v.write(DbFile::Workspace, |tx| {
         let story = writable(tx, ctx, proposition)?;
@@ -482,7 +491,12 @@ pub fn update_turn(
             (ctx, proposition, id),
             Some(&old),
             r,
-        )
+        )?;
+        PropositionPlaces {
+            timeline,
+            hide: None,
+        }
+        .refresh_turn(tx, ctx, id, now)
     })
 }
 
@@ -494,17 +508,19 @@ pub fn set_turn_hidden(
     proposition: Uuid,
     id: Uuid,
     hidden: bool,
+    now: UtcMs,
 ) -> Result<(), AppError> {
     v.write(DbFile::Workspace, |tx| {
-        writable(tx, ctx, proposition)?;
-        owned_turn(tx, ctx, proposition, id)?;
+        let story = writable(tx, ctx, proposition)?;
+        let mut turn = owned_turn(tx, ctx, proposition, id)?;
         tx.execute(
             "UPDATE prop_turns
              SET hidden=?2
              WHERE turn_id=?1",
             params![id.as_bytes(), hidden],
         )?;
-        Ok(())
+        turn.hidden = hidden;
+        places::sync_visibility(tx, ctx, story, proposition, &turn, now)
     })
 }
 

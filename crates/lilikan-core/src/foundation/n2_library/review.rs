@@ -307,3 +307,70 @@ pub(crate) fn restore_shift_review(
     )?;
     Ok(())
 }
+
+/// Đồng bộ một việc của M6 trong giao dịch đã đổi lượt. Chỉ N2 ghi hàng đợi.
+pub(crate) struct TurnReview<'a> {
+    pub scope: Uuid,
+    pub context: ContextId,
+    pub proposition: Uuid,
+    pub turn: Uuid,
+    pub code: &'a str,
+    pub visible: bool,
+    pub enabled: bool,
+}
+
+/// Giữ ID qua các lần mở. Bỏ qua có hiệu lực đến khi mã đổi, kể cả qua none.
+pub(crate) fn sync_turn_review(
+    tx: &Transaction<'_>,
+    item: TurnReview<'_>,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let key = format!("turn:{}", item.turn);
+    let close = !item.visible || item.code == "none";
+    if close || !item.enabled {
+        tx.prepare_cached(
+            "UPDATE review_queue SET state='done', resolved_utc_ms=?2
+             WHERE source_part='m06_prop' AND item_kind='turn_orphaned' AND dedupe_key=?1
+             AND ((state='open' AND ?3)
+                  OR (state='dismissed' AND json_extract(payload,'$.orphan_code') IS NOT ?4))",
+        )?
+        .execute(params![key, now, close, item.code])?;
+        return Ok(());
+    }
+    let payload = json!({"turn_id": item.turn, "orphan_code": item.code});
+    tx.prepare_cached(
+        "INSERT INTO review_queue(item_id, scope_id, context_id, source_part, item_kind,
+                                  dedupe_key, target_id, target_kind, payload, created_utc_ms)
+         VALUES(?1, ?2, ?3, 'm06_prop', 'turn_orphaned', ?4, ?5, 'prop_proposition', ?6, ?7)
+         ON CONFLICT(source_part,dedupe_key) DO UPDATE
+         SET state='open', resolved_utc_ms=NULL, payload=excluded.payload
+         WHERE review_queue.state='done'
+            OR json_extract(review_queue.payload,'$.orphan_code') IS NOT ?8",
+    )?
+    .execute(params![
+        Uuid::new_v4().as_bytes(),
+        item.scope.as_bytes(),
+        item.context.to_bytes(),
+        key,
+        item.proposition.as_bytes(),
+        payload.to_string(),
+        now,
+        item.code
+    ])?;
+    Ok(())
+}
+
+/// Đóng các việc đang mở khi Lưu trữ mệnh đề, giữ các việc đã bỏ qua.
+pub(crate) fn close_turn_reviews(
+    tx: &Transaction<'_>,
+    ctx: ContextId,
+    id: Uuid,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    tx.execute(
+        "UPDATE review_queue SET state='done', resolved_utc_ms=?3 WHERE source_part='m06_prop'
+ AND item_kind='turn_orphaned' AND context_id=?1 AND target_id=?2 AND state='open'",
+        params![ctx.to_bytes(), id.as_bytes(), now],
+    )?;
+    Ok(())
+}
