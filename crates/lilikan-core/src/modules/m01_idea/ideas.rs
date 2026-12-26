@@ -574,3 +574,200 @@ fn decode(doc: &Value) -> String {
         .collect::<Vec<_>>()
         .join("\n")
 }
+
+// Lọc trên siêu dữ liệu trước khi mở Doc. Chỉ trang đầu cần tổng và tên thẻ.
+pub(super) fn read_page(
+    vault: &Vault,
+    conn: &Connection,
+    req: &super::commands::IdeaListReq,
+) -> Result<super::commands::IdeaListRes, AppError> {
+    use super::{commands as ipc, search, validate_code};
+    use crate::common::{id::ContextId, tag_name::normalized_name};
+    use rusqlite::OptionalExtension;
+    if req.limit == 0 {
+        return Err(invalid("limit", "invalid"));
+    }
+    if req.tag_id.is_some() && req.tag_name.is_some() {
+        return Err(invalid("tag_name", "invalid"));
+    }
+    if let Some(scope) = req.scope_id {
+        scope_target(conn, scope)?;
+    }
+    if let Some(code) = &req.lifecycle_code {
+        validate_code("lifecycle_code", code, |c| &c.lifecycle_code)?;
+    }
+    if let Some(code) = req.use_code.as_deref().filter(|c| *c != "none") {
+        validate_code("use_code", code, |c| &c.use_code)?;
+    }
+    let name = req.tag_name.as_deref().map(normalized_name);
+    let text = req.text.as_deref().map(str::trim).filter(|t| !t.is_empty());
+    let mut scoped = None;
+    let mut hits = HashSet::new();
+    if let Some(q) = text {
+        if let Some(scope) = req.scope_id {
+            scoped = Some(search::scoped_hits(vault, conn, scope, req.archived, q)?);
+        } else if !req.archived {
+            for (context, kind, id) in search::index_hits(vault, conn, None, q)? {
+                hits.insert((context, kind == "doc", id));
+            }
+        }
+    }
+    let first = req.cursor.is_none();
+    let library_id = if first {
+        conn.query_row(
+            "SELECT scope_id FROM scopes WHERE scope_kind='library'",
+            [],
+            |r| r.get(0).map(Uuid::from_bytes),
+        )
+        .optional()?
+    } else {
+        None
+    };
+    let mut tags = super::tags::page_tags(conn)?;
+    let mut names = std::collections::BTreeMap::new();
+    let mut stmt=conn.prepare(
+    "WITH counts AS (
+       SELECT idea_id,
+       count(DISTINCT CASE WHEN use_code='reference' THEN target_id END) AS refs,
+       count(DISTINCT CASE WHEN use_code='planned' THEN target_id END) AS planned,
+       count(DISTINCT CASE WHEN use_code='used' THEN target_id END) AS used
+       FROM idea_uses WHERE detached_utc_ms IS NULL GROUP BY idea_id
+     )
+     SELECT i.idea_id,i.title,i.body_doc_id,i.updated_utc_ms,o.owner_scope_id,
+            i.lifecycle_code,s.title,c.context_id,coalesce(u.refs,0),coalesce(u.planned,0),coalesce(u.used,0)
+     FROM ideas i JOIN objects o ON o.object_id=i.idea_id
+     LEFT JOIN counts u ON u.idea_id=i.idea_id
+     LEFT JOIN stories s ON s.story_id=o.owner_scope_id
+     LEFT JOIN objects parent ON parent.object_id=s.story_id
+     LEFT JOIN contexts c ON c.scope_id=o.owner_scope_id AND c.context_kind IN ('main','library')
+     WHERE ((?1 IS NULL AND (c.context_kind='library' OR (parent.lifecycle='active' AND parent.presence='present')))
+       OR o.owner_scope_id=?1 OR EXISTS (SELECT 1 FROM scope_shared_refs r WHERE r.using_scope_id=?1
+       AND r.object_id=i.idea_id AND r.object_kind='idea'))
+       AND o.presence='present' AND o.lifecycle=?2
+       AND (?3 IS NULL OR (i.updated_utc_ms,i.idea_id)<(?3,?4))
+     ORDER BY i.updated_utc_ms DESC,i.idea_id DESC")?;
+    let mut rows = stmt.query(params![
+        req.scope_id.map(|s| *s.as_bytes()),
+        if req.archived { "archived" } else { "active" },
+        req.cursor.as_ref().map(|c| c.updated_utc_ms),
+        req.cursor.as_ref().map(|c| *c.id.as_bytes())
+    ])?;
+    let mut items: Vec<ipc::IdeaSummary> = Vec::new();
+    let mut total = 0;
+    let mut next = None;
+    while let Some(row) = rows.next()? {
+        let id = Uuid::from_bytes(row.get(0)?);
+        let linked = tags.remove(&id).unwrap_or_default();
+        if first {
+            for tag in &linked {
+                names
+                    .entry(normalized_name(&tag.name))
+                    .or_insert_with(|| tag.name.clone());
+            }
+        }
+        let lifecycle_code: String = row.get(5)?;
+        let use_summary = ipc::IdeaUseSummary {
+            reference: row.get(8)?,
+            planned: row.get(9)?,
+            used: row.get(10)?,
+        };
+        let used = match req.use_code.as_deref() {
+            None => true,
+            Some("reference") => use_summary.reference > 0,
+            Some("planned") => use_summary.planned > 0,
+            Some("used") => use_summary.used > 0,
+            _ => use_summary.reference + use_summary.planned + use_summary.used == 0,
+        };
+        if !used
+            || req
+                .lifecycle_code
+                .as_ref()
+                .is_some_and(|c| c != &lifecycle_code)
+            || req
+                .tag_id
+                .is_some_and(|t| !linked.iter().any(|l| l.id == t))
+            || name
+                .as_ref()
+                .is_some_and(|n| !linked.iter().any(|t| normalized_name(&t.name) == *n))
+        {
+            continue;
+        }
+        let context = row.get::<_, Option<[u8; 16]>>(7)?.map(Uuid::from_bytes);
+        let doc = row.get::<_, Option<[u8; 16]>>(2)?.map(Uuid::from_bytes);
+        if text.is_some()
+            && !scoped.as_ref().map_or_else(
+                || {
+                    context.is_some_and(|c| {
+                        hits.contains(&(c, false, id))
+                            || doc.is_some_and(|d| hits.contains(&(c, true, d)))
+                    })
+                },
+                |ids| ids.contains(&id),
+            )
+        {
+            continue;
+        }
+        total += 1;
+        if items.len() == req.limit as usize {
+            if let Some(last) = items.last() {
+                next = Some(ipc::IdeaCursor {
+                    id: last.id,
+                    updated_utc_ms: last.updated_utc_ms,
+                });
+            }
+            if !first {
+                break;
+            }
+            continue;
+        }
+        let scope_id = Uuid::from_bytes(row.get(4)?);
+        let body = if let (Some(c), Some(d)) = (context, doc) {
+            decode(
+                &body::read(
+                    conn,
+                    DocTarget {
+                        context_id: ContextId(c),
+                        doc_id: DocId(d),
+                    },
+                )?
+                .content,
+            )
+        } else {
+            String::new()
+        };
+        let title: String = row.get(1)?;
+        let display_title = if title.is_empty() {
+            body.lines()
+                .next()
+                .unwrap_or_default()
+                .graphemes(true)
+                .take(DISPLAY_TITLE_LENGTH)
+                .collect()
+        } else {
+            title
+        };
+        items.push(ipc::IdeaSummary {
+            id,
+            scope_id,
+            display_title,
+            story_title: row.get(6)?,
+            updated_utc_ms: row.get(3)?,
+            lifecycle_code,
+            tags: linked.into_iter().map(Into::into).collect(),
+            use_summary,
+            excerpt: body.graphemes(true).take(200).collect(),
+            source: if req.scope_id.is_some_and(|s| s != scope_id) {
+                ipc::IdeaSource::Shared
+            } else {
+                ipc::IdeaSource::Owned
+            },
+        });
+    }
+    Ok(ipc::IdeaListRes {
+        items,
+        next,
+        total: first.then_some(total),
+        library_id,
+        tag_names: first.then(|| names.into_values().collect()),
+    })
+}

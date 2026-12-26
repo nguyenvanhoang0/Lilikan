@@ -8,7 +8,19 @@ export type IdeaListReq = {
 /**
  * Phạm vi Thư viện hoặc Truyện.
  */
-scope_id: string, 
+scope_id?: string, 
+/**
+ * Lọc vòng đời.
+ */
+lifecycle_code?: string, 
+/**
+ * Lọc lượt dùng, none là chưa dùng.
+ */
+use_code?: string, 
+/**
+ * Tên thẻ có dấu, không dùng cùng ID.
+ */
+tag_name?: string, 
 /**
  * ID thẻ.
  */

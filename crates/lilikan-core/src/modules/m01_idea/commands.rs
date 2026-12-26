@@ -1,5 +1,5 @@
 //! Hợp đồng IPC của Ý tưởng. Ca dùng M1 kiểm quyền ghi và xử lý gửi lại.
-use super::{CreateIdea, EditIdea, ListIdeas, ideas, uses};
+use super::{CreateIdea, EditIdea, ideas, uses};
 use crate::{
     common::{UtcMs, error::AppError, id::OpId},
     foundation::n1_vault::{
@@ -8,7 +8,7 @@ use crate::{
     },
 };
 use serde::{Deserialize, Serialize};
-use std::num::NonZeroU32;
+
 use ts_rs::TS;
 use uuid::Uuid;
 
@@ -86,6 +86,19 @@ pub enum IdeaSource {
 #[derive(Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct IdeaSummary {
+    /// Phạm vi sở hữu, kể cả ý Dùng chung.
+    pub scope_id: Uuid,
+    /// Tên Truyện, trống với Thư viện.
+    pub story_title: Option<String>,
+    /// Vòng đời của ý.
+    pub lifecycle_code: String,
+    /// Thẻ đã gắn.
+    pub tags: Vec<IdeaTag>,
+    /// Lượt dùng theo loại.
+    pub use_summary: IdeaUseSummary,
+    /// Đầu nội dung theo cụm tự vị.
+    pub excerpt: String,
+
     /// Định danh.
     pub id: Uuid,
     /// Tên hiển thị trong danh sách.
@@ -236,7 +249,17 @@ pub fn idea_get(vault: &Vault, req: IdeaGetReq) -> Result<IdeaGetRes, AppError> 
 #[ts(export)]
 pub struct IdeaListReq {
     /// Phạm vi Thư viện hoặc Truyện.
-    pub scope_id: Uuid,
+    #[ts(optional)]
+    pub scope_id: Option<Uuid>,
+    /// Lọc vòng đời.
+    #[ts(optional)]
+    pub lifecycle_code: Option<String>,
+    /// Lọc lượt dùng, none là chưa dùng.
+    #[ts(optional)]
+    pub use_code: Option<String>,
+    /// Tên thẻ có dấu, không dùng cùng ID.
+    #[ts(optional)]
+    pub tag_name: Option<String>,
     /// ID thẻ.
     #[ts(optional)]
     pub tag_id: Option<Uuid>,
@@ -256,39 +279,24 @@ pub struct IdeaListReq {
 #[derive(Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct IdeaListRes {
+    /// Khóa sau dòng cuối nếu còn trang.
+    pub next: Option<IdeaCursor>,
+    /// Tổng sau lọc ở trang đầu.
+    pub total: Option<u32>,
+    /// Thư viện của kho ở trang đầu.
+    pub library_id: Option<Uuid>,
+    /// Tên thẻ gộp ở trang đầu.
+    pub tag_names: Option<Vec<String>>,
+
     /// Trang kết quả.
     pub items: Vec<IdeaSummary>,
 }
 
 /// Liệt kê hoặc tìm ý. Giữ nguyên lỗi từ M1.
 pub fn idea_list(vault: &Vault, req: IdeaListReq) -> Result<IdeaListRes, AppError> {
-    let page = ListIdeas {
-        scope_id: req.scope_id,
-        tag_id: req.tag_id,
-        archived: req.archived,
-        cursor: req.cursor.map(|c| super::IdeaCursor {
-            id: c.id,
-            updated_utc_ms: c.updated_utc_ms,
-        }),
-        limit: NonZeroU32::new(req.limit).ok_or_else(|| super::invalid("limit", "invalid"))?,
-    };
-    let rows = match req.text.as_deref() {
-        None | Some("") => super::list_ideas(vault, page)?,
-        Some(text) => super::search_ideas(vault, page, text)?,
-    };
-    let items = rows
-        .into_iter()
-        .map(|row| IdeaSummary {
-            id: row.id,
-            display_title: row.display_title,
-            source: match row.source {
-                super::IdeaSource::Owned => IdeaSource::Owned,
-                super::IdeaSource::Shared => IdeaSource::Shared,
-            },
-            updated_utc_ms: row.updated_utc_ms,
-        })
-        .collect();
-    Ok(IdeaListRes { items })
+    vault.read(DbFile::Workspace, |conn| {
+        ideas::read_page(vault, conn, &req)
+    })
 }
 
 /// Yêu cầu đổi vòng đời ý.

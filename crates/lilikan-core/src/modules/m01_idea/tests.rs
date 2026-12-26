@@ -943,3 +943,143 @@ fn rejects_old_title_at_the_same_revision_and_keeps_the_committed_edit() {
 mod m17;
 pub(super) mod m26;
 mod package;
+
+// Nghiệm thu P-B46: đi qua cùng hợp đồng JSON với adapter.
+fn idea_page(vault: &Vault, mut filters: serde_json::Value) -> serde_json::Value {
+    filters["archived"] = false.into();
+    if filters.get("limit").is_none() {
+        filters["limit"] = 24.into();
+    }
+    let request = serde_json::from_value(filters).unwrap();
+    serde_json::to_value(commands::idea_list(vault, request).unwrap()).unwrap()
+}
+
+// Nghiệm thu P-B46: lọc riêng và kết hợp, phân trang trùng giờ, giữ dấu thẻ.
+#[test]
+fn idea_page_filters() {
+    use serde_json::json;
+    let (_dir, vault, library, story) = fixture();
+    let index = bind(&vault);
+    let id = create(
+        &vault,
+        story.0,
+        None,
+        &format!("Mái chèo {}", "a\u{301}".repeat(200)),
+    );
+    create(&vault, library, None, "Khác");
+    let tag = create_tag(&vault, OpId::new(), story.0, "Lá thư").unwrap();
+    link_tag(&vault, OpId::new(), id, tag.id, true, NOW).unwrap();
+    set_quick(&vault, ScopeTarget::Story(story), false);
+    catch_up(&index);
+    let first = idea_page(&vault, json!({"limit":1}));
+    assert_eq!(first["total"], 2);
+    assert_eq!(first["library_id"], json!(library));
+    assert_eq!(first["tag_names"], json!(["Lá thư"]));
+    let second = idea_page(&vault, json!({"cursor":first["next"]}));
+    assert_ne!(first["items"][0]["id"], second["items"][0]["id"]);
+    assert!(second["total"].is_null() && second["next"].is_null());
+    for (filters, count) in [
+        (json!({"lifecycle_code":"keep"}), 0),
+        (json!({"use_code":"used"}), 0),
+        (json!({"use_code":"none"}), 2),
+        (json!({"tag_name":"la thu"}), 0),
+        (json!({"tag_name":" LÁ  THƯ "}), 1),
+        (json!({"text":"la thu"}), 1),
+        (
+            json!({"tag_name":"Lá thư","lifecycle_code":"new","use_code":"none","text":"mai cheo"}),
+            1,
+        ),
+    ] {
+        let result = idea_page(&vault, filters.clone());
+        assert_eq!(result["total"], count, "{filters}");
+        if count == 1 {
+            let row = &result["items"][0];
+            assert_eq!(row["id"], json!(id));
+            assert_eq!(row["scope_id"], json!(story.0));
+            assert_eq!(row["tags"][0]["name"], "Lá thư");
+            assert_eq!(row["use_summary"]["used"], 0);
+            assert_eq!(
+                row["excerpt"],
+                format!("Mái chèo {}", "a\u{301}".repeat(191))
+            );
+        }
+    }
+}
+
+// Nghiệm thu P-B46: không được bỏ qua bộ lọc tên khi đã gửi ID.
+#[test]
+fn idea_page_rejects_both_tags() {
+    let (_dir, vault, library, _) = fixture();
+    let req = serde_json::from_value(serde_json::json!({
+        "scope_id":library,"limit":24,"archived":false,"tag_id":Uuid::new_v4(),"tag_name":"An"
+    }))
+    .unwrap();
+    assert_eq!(
+        commands::idea_list(&vault, req).err().unwrap().code,
+        "input.invalid"
+    );
+}
+
+// Nghiệm thu P-B46: cùng một ý Dùng chung chỉ có một dòng ở Mọi nơi.
+#[test]
+fn idea_page_shared() {
+    use serde_json::json;
+    let (_dir, vault, library, story) = fixture();
+    let id = create(&vault, library, Some("Chung"), BODY);
+    vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO scope_shared_refs VALUES (?1,?2,'idea',1)",
+                rusqlite::params![story.0.as_bytes(), id.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let scoped = idea_page(&vault, json!({"scope_id":story.0}));
+    assert_eq!(scoped["items"][0]["source"], "shared");
+    assert_eq!(scoped["items"][0]["scope_id"], json!(library));
+    assert_eq!(idea_page(&vault, json!({}))["total"], 1);
+}
+
+// Nghiệm thu P-B46: đếm SELECT khi chuẩn bị câu lệnh, không tính số hàng đọc.
+// Không gắn Doc để tách chi phí đọc nội dung khỏi chi phí của danh sách.
+#[test]
+fn idea_page_query_count() {
+    use rusqlite::hooks::{AuthAction, AuthContext, Authorization};
+    use std::sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    };
+    let (_dir, vault, library, _) = fixture();
+    let mut counts = Vec::new();
+    for (added, total) in [(50, 50), (4950, 5000)] {
+        vault
+            .write(DbFile::Workspace, |tx| {
+                for _ in 0..added {
+                    ideas::insert_idea(tx, Uuid::new_v4(), library, "An", None, NOW)?;
+                }
+                Ok(())
+            })
+            .unwrap();
+        let count = Arc::new(AtomicUsize::new(0));
+        let counter = count.clone();
+        let result = vault
+            .read(DbFile::Workspace, |conn| {
+                conn.authorizer(Some(move |ctx: AuthContext<'_>| {
+                    if matches!(ctx.action, AuthAction::Select) {
+                        counter.fetch_add(1, Ordering::Relaxed);
+                    }
+                    Authorization::Allow
+                }))?;
+                let req = serde_json::from_value(serde_json::json!({"archived":false,"limit":24}))
+                    .unwrap();
+                let rows = ideas::read_page(&vault, conn, &req)?;
+                Ok(serde_json::to_value(rows).unwrap())
+            })
+            .unwrap();
+        counts.push(count.load(Ordering::Relaxed));
+        assert_eq!(result["total"], total);
+    }
+    assert!(counts[0] > 0);
+    assert_eq!(counts[0], counts[1]);
+}

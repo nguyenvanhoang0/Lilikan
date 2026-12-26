@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** tab Ý tưởng của Thư viện; phiếu nối nơi dùng, Ghi ý nhanh và Duyệt nhanh (dự kiến).
 - **Bản sửa của** Không có. Phiếu nối của [P-B68](P-B68-trang-y-tuong.md). Mười lệnh `idea_*` đã có từ [P-B41](P-B41-lenh-tauri-y-tuong.md), chưa màn nào gọi; chủ dự án đồng ý 25/12 15:37. Sửa 25/12 (TL) theo mô phỏng #885, chủ dự án đồng ý 21:22: cờ tính năng và kho chỉ đọc lấy từ P-C26, tìm trên mọi phạm vi, tên thẻ gộp ở trang đầu, ý cũ không có Doc.
 
-- **Làn** B · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #885 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #885 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) #911, [P-B68](P-B68-trang-y-tuong.md) #774, [P-B41](P-B41-lenh-tauri-y-tuong.md), [P-B97](P-B97-xuat-markdown-that.md) #833 đã gộp); **Mở khóa** phiếu nối nơi dùng của ý tưởng (dự kiến)
 
 ## Mục lục đọc
@@ -64,23 +64,23 @@ Trong app thật, tác giả mở Thư viện › Ý tưởng, bấm «Ghi ý»,
 
 ## Tiến độ
 
-- [ ] Danh sách ở lõi và bộ thử
-- [ ] Ca đỏ của giao diện trên cầu mẫu
-- [ ] Danh sách, chi tiết, tự lưu, thẻ, Lưu trữ
+- [x] Danh sách ở lõi và bộ thử
+- [x] Ca đỏ của giao diện trên cầu mẫu
+- [x] Danh sách, chi tiết, tự lưu, thẻ, Lưu trữ
 - [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Ca ở Mục tiêu, kiểm thân yêu cầu gửi đi, tải lại trang giữa các bước.
-- [ ] Lõi: lọc từng loại và kết hợp; ý Dùng chung chỉ một dòng; 5.000 ý, đếm câu SQL như khi có 50 ý.
-- [ ] Gõ rồi đổi ngay sang ý khác, rồi rời màn: không mất chữ, không ghi nhầm ý.
-- [ ] Hai lượt lưu nối nhau: lượt sau dùng `revision_id` của lượt trước. `conflict.stale`: chữ còn, không ghi đè.
-- [ ] Hết hạn chờ khi Ghi ý rồi gửi lại: một ý.
-- [ ] Đang ghép Telex: không lưu nửa chữ, Enter không gửi hộp.
+- [x] Lõi: lọc từng loại và kết hợp; ý Dùng chung chỉ một dòng; 5.000 ý, đếm câu SQL như khi có 50 ý.
+- [x] Gõ rồi đổi ngay sang ý khác, rồi rời màn: không mất chữ, không ghi nhầm ý.
+- [x] Hai lượt lưu nối nhau: lượt sau dùng `revision_id` của lượt trước. `conflict.stale`: chữ còn, không ghi đè.
+- [x] Hết hạn chờ khi Ghi ý rồi gửi lại: một ý.
+- [x] Đang ghép Telex: không lưu nửa chữ, Enter không gửi hộp.
 - [ ] Ý tưởng tắt; kho chỉ đọc; kho chưa có ý; Truyện ở Lưu trữ.
 - [ ] Trong app thật không có nút nào bấm mà không làm gì.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
-- [ ] **Người kiểm:** ghi, sửa, lưu trữ một ý trên Windows bằng Unikey. Kho mới cần [P-C24](P-C24-truyen-moi-mac-dinh-ket-hop.md) gộp để Ý tưởng bật sẵn.
+- [ ] **Người kiểm:** ghi, sửa, lưu trữ một ý trên Windows bằng Unikey. (chờ người kiểm) Kho mới cần [P-C24](P-C24-truyen-moi-mac-dinh-ket-hop.md) gộp để Ý tưởng bật sẵn.
 
 ## Không làm
 

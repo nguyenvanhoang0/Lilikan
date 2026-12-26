@@ -23,6 +23,16 @@ import {
   libImageImport,
   libImageList,
   libImageRead,
+  ideaList,
+  ideaGet,
+  ideaCreate,
+  ideaUpdate,
+  ideaTagList,
+  ideaTagCreate,
+  ideaTagLink,
+  ideaLifecycleSet,
+  ideaArchive,
+  ideaRestore,
   libShelfList,
   libStoryCreate,
   libStoryGet,
@@ -54,6 +64,16 @@ export interface WritingCommands {
   readonly vaultExport: typeof vaultExport;
   readonly vaultJobStatus: typeof vaultJobStatus;
   readonly vaultJobCancel: typeof vaultJobCancel;
+  readonly ideaList: typeof ideaList;
+  readonly ideaGet: typeof ideaGet;
+  readonly ideaCreate: typeof ideaCreate;
+  readonly ideaUpdate: typeof ideaUpdate;
+  readonly ideaTagList: typeof ideaTagList;
+  readonly ideaTagCreate: typeof ideaTagCreate;
+  readonly ideaTagLink: typeof ideaTagLink;
+  readonly ideaLifecycleSet: typeof ideaLifecycleSet;
+  readonly ideaArchive: typeof ideaArchive;
+  readonly ideaRestore: typeof ideaRestore;
   readonly libShelfList: typeof libShelfList;
   readonly libStoryGet: typeof libStoryGet;
   readonly libStoryCreate: typeof libStoryCreate;
@@ -93,6 +113,16 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   vaultExport,
   vaultJobStatus,
   vaultJobCancel,
+  ideaList,
+  ideaGet,
+  ideaCreate,
+  ideaUpdate,
+  ideaTagList,
+  ideaTagCreate,
+  ideaTagLink,
+  ideaLifecycleSet,
+  ideaArchive,
+  ideaRestore,
   libShelfList,
   libStoryGet,
   libStoryCreate,

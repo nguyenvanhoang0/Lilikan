@@ -270,3 +270,19 @@ pub(super) fn copy_tags(
     }
     Ok(())
 }
+
+// Một lượt đọc cho cả trang, dùng cùng chuẩn tên với tạo thẻ.
+pub(super) fn page_tags(
+    conn: &Connection,
+) -> Result<std::collections::HashMap<Uuid, Vec<Tag>>, AppError> {
+    let mut result = std::collections::HashMap::new();
+    let mut stmt=conn.prepare("SELECT t.tag_id,t.name,l.idea_id FROM idea_tag_links l JOIN idea_tags t USING(tag_id) ORDER BY t.name,t.tag_id")?;
+    let mut rows = stmt.query([])?;
+    while let Some(row) = rows.next()? {
+        result
+            .entry(Uuid::from_bytes(row.get(2)?))
+            .or_insert_with(Vec::new)
+            .push(read_tag(row)?);
+    }
+    Ok(result)
+}

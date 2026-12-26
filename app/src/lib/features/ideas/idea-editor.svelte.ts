@@ -1,0 +1,104 @@
+// Mỗi lần mở ý giữ riêng bản đã đọc và lượt gửi đang chờ. Chỉ thay mốc sau khi lõi xác nhận.
+import type { AppCommands } from "../../bridge/app-commands";
+import { newOpId } from "../../bridge/commands";
+import { isAppError } from "../../bridge/gen/commands";
+import type { IdeaGetRes } from "../../types/gen/IdeaGetRes";
+import type { IdeaUpdateReq } from "../../types/gen/IdeaUpdateReq";
+import { t } from "../../i18n/translate";
+
+export function message(error: unknown) {
+  return t(isAppError(error) ? `loi.${error.code}` : "loi.internal.bug");
+}
+export class IdeaEditor {
+  data = $state.raw<IdeaGetRes>()!;
+  text = $state("");
+  error = $state("");
+  conflict = $state(false);
+  composing = $state(false);
+  private timer?: ReturnType<typeof setTimeout>;
+  private pending?: IdeaUpdateReq;
+  private saving?: Promise<boolean>;
+  private end?: () => void;
+  private composition?: Promise<void>;
+
+  constructor(
+    private commands: AppCommands,
+    data: IdeaGetRes,
+    private refresh: () => void,
+  ) {
+    this.data = data;
+    this.text = data.idea.body;
+  }
+  get dirty() {
+    return (
+      this.composing || !!this.pending || this.text !== this.data.idea.body
+    );
+  }
+  begin() {
+    clearTimeout(this.timer);
+    this.composing = true;
+    this.composition ??= new Promise((resolve) => {
+      this.end = resolve;
+    });
+  }
+  finish(value: string) {
+    this.composing = false;
+    this.composition = undefined;
+    this.input(value);
+    this.end?.();
+  }
+  input(value: string) {
+    this.text = value;
+    clearTimeout(this.timer);
+    if (!this.composing && !this.error)
+      this.timer = setTimeout(() => void this.flush(), 800);
+  }
+  async flush(retry = false): Promise<boolean> {
+    clearTimeout(this.timer);
+    if (this.composition) await this.composition;
+    if (this.saving) return this.saving;
+    if (this.conflict || (this.error && !retry)) return false;
+    if (!this.dirty) return true;
+    this.error = "";
+    this.saving = this.save();
+    try {
+      return await this.saving;
+    } finally {
+      this.saving = undefined;
+    }
+  }
+  private async save() {
+    while (this.dirty) {
+      if (this.composition) await this.composition;
+      const { idea } = this.data;
+      if (!idea.revision_id) return false;
+      const req = this.pending ?? {
+        idea_id: idea.id,
+        op_id: newOpId(),
+        expected_rev: idea.revision_id,
+        expected_title: idea.title,
+        title: idea.title,
+        body: this.text,
+      };
+      this.pending = req;
+      try {
+        const { revision_id } = await this.commands.ideaUpdate(req);
+        this.pending = undefined;
+        this.data = {
+          ...this.data,
+          idea: { ...idea, body: req.body, revision_id },
+        };
+        this.refresh();
+      } catch (error) {
+        const code = isAppError(error) ? error.code : undefined;
+        if (code === "module.off") this.commands.features.invalidate();
+        this.conflict = code === "conflict.stale" || code === "conflict.state";
+        if (code && code !== "op.timeout" && code !== "internal.bug")
+          this.pending = undefined;
+        this.error = this.conflict ? t("ideas.live.conflict") : message(error);
+        return false;
+      }
+    }
+    return true;
+  }
+}

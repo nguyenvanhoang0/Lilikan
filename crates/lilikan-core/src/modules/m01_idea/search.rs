@@ -176,50 +176,76 @@ pub fn search_ideas(
         return list_ideas(vault, request);
     }
     vault.read(DbFile::Workspace, |conn| {
-        let target = scope_target(conn, request.scope_id)?;
-        // Lưu trữ dùng lối liệt kê riêng, kể cả khi chỉ mục còn đoạn cũ.
-        if request.archived {
-            return Ok(Vec::new());
-        }
-        let Some(context_id) = root_context(conn, request.scope_id)? else { return Ok(Vec::new()); };
-        // N5 giới hạn theo đoạn, còn trang này giới hạn theo ý sau khi gộp và lọc.
-        let hits = search_query(vault, SearchQueryReq {
+        let ideas = scoped_hits(vault, conn, request.scope_id, request.archived, text)?;
+        collect_page(conn, request, Some(&ideas))
+    })
+}
+
+pub(super) fn scoped_hits(
+    vault: &Vault,
+    conn: &Connection,
+    scope_id: Uuid,
+    archived: bool,
+    text: &str,
+) -> Result<HashSet<Uuid>, AppError> {
+    let target = scope_target(conn, scope_id)?;
+    // Lưu trữ dùng lối liệt kê riêng, kể cả khi chỉ mục còn đoạn cũ.
+    if archived {
+        return Ok(HashSet::new());
+    }
+    let Some(context_id) = root_context(conn, scope_id)? else {
+        return Ok(HashSet::new());
+    };
+    // N5 giới hạn theo đoạn, còn trang này giới hạn theo ý sau khi gộp và lọc.
+    let hits = search_query(
+        vault,
+        SearchQueryReq {
             query: text,
             scope: SearchScope::Context(context_id),
             limit: NonZeroU32::MAX,
             doc_kinds: None,
-        })?.hits;
-        let mut ideas = HashSet::new();
-        let mut docs = HashSet::new();
-        for hit in hits {
-            match hit.source_kind.as_str() {
-                IDEA_KIND => { ideas.insert(hit.source_id); }
-                "doc" => { docs.insert(hit.source_id); }
-                _ => {}
+        },
+    )?
+    .hits;
+    let mut ideas = HashSet::new();
+    let mut docs = HashSet::new();
+    for hit in hits {
+        match hit.source_kind.as_str() {
+            IDEA_KIND => {
+                ideas.insert(hit.source_id);
             }
+            "doc" => {
+                docs.insert(hit.source_id);
+            }
+            _ => {}
         }
-        if !read_scope_features(conn, target)?
-            .get("idea.quick")
-            .is_some_and(|enabled| enabled.value)
-        {
-            ideas.extend(search_hidden_metadata(vault, conn, context_id, text.trim())?);
-        }
-        if !docs.is_empty() {
-            let mut statement = conn.prepare(
-                "SELECT i.idea_id, i.body_doc_id FROM ideas i JOIN objects o ON o.object_id = i.idea_id
+    }
+    if !read_scope_features(conn, target)?
+        .get("idea.quick")
+        .is_some_and(|enabled| enabled.value)
+    {
+        ideas.extend(search_hidden_metadata(
+            vault,
+            conn,
+            context_id,
+            text.trim(),
+        )?);
+    }
+    if !docs.is_empty() {
+        let mut statement = conn.prepare(
+            "SELECT i.idea_id, i.body_doc_id FROM ideas i JOIN objects o ON o.object_id = i.idea_id
                  WHERE o.owner_scope_id = ?1 AND i.body_doc_id IS NOT NULL",
-            )?;
-            for row in statement.query_map([request.scope_id.as_bytes()], |row| {
-                Ok((Uuid::from_bytes(row.get(0)?), Uuid::from_bytes(row.get(1)?)))
-            })? {
-                let (idea_id, body_doc) = row?;
-                if docs.contains(&body_doc) {
-                    ideas.insert(idea_id);
-                }
+        )?;
+        for row in statement.query_map([scope_id.as_bytes()], |row| {
+            Ok((Uuid::from_bytes(row.get(0)?), Uuid::from_bytes(row.get(1)?)))
+        })? {
+            let (idea_id, body_doc) = row?;
+            if docs.contains(&body_doc) {
+                ideas.insert(idea_id);
             }
         }
-        collect_page(conn, request, Some(&ideas))
-    })
+    }
+    Ok(ideas)
 }
 
 // Tìm chung của N5 bỏ nguồn mô-đun tắt. M1 vẫn đọc kết quả từ chính
@@ -230,6 +256,19 @@ fn search_hidden_metadata(
     context_id: ContextId,
     query: &str,
 ) -> Result<Vec<Uuid>, AppError> {
+    Ok(index_hits(vault, workspace, Some(context_id), query)?
+        .into_iter()
+        .map(|(_, _, id)| id)
+        .collect())
+}
+
+// Mọi nơi đọc một thế hệ chỉ mục. Đối chiếu ngữ cảnh chủ ở kho khi lọc trang.
+pub(super) fn index_hits(
+    vault: &Vault,
+    workspace: &Connection,
+    context_id: Option<ContextId>,
+    query: &str,
+) -> Result<Vec<(Uuid, String, Uuid)>, AppError> {
     let vault_id: Option<[u8; 16]> = workspace
         .query_row(
             "SELECT vault_id FROM vault_info WHERE singleton = 1",
@@ -252,21 +291,22 @@ fn search_hidden_metadata(
     let pattern = format!("{column}: \"{}\"", term.replace('"', "\"\""));
     vault.read(DbFile::Index, |index| {
         let mut query = index.prepare(
-            "SELECT DISTINCT s.source_id
+            "SELECT DISTINCT s.context_id,s.source_kind,s.source_id
              FROM search_postings JOIN search_sources s ON s.fts_rowid = search_postings.rowid
              JOIN search_meta m ON m.generation = s.generation AND m.singleton = 1
-             WHERE search_postings MATCH ?1 AND s.context_id = ?2 AND s.source_part = ?3
+             WHERE search_postings MATCH ?1 AND ((?2 IS NULL AND s.source_kind='doc' AND s.source_part='n3')
+             OR ((?2 IS NULL OR s.context_id=?2) AND s.source_part=?3))
                AND m.vault_id = ?4 AND m.analyzer_version = ?5",
         )?;
         let hits = query.query_map(
             params![
                 pattern,
-                context_id.to_bytes(),
+                context_id.map(|id|id.to_bytes()),
                 IDEA_PART,
                 vault_id,
                 analyzer_version
             ],
-            |row| row.get(0).map(Uuid::from_bytes),
+            |row| Ok((Uuid::from_bytes(row.get(0)?),row.get(1)?,Uuid::from_bytes(row.get(2)?))),
         )?;
         Ok(hits.collect::<rusqlite::Result<_>>()?)
     })
