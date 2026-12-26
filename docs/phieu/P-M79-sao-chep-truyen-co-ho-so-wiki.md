@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**23 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M79`; không mở cả tệp. Đọc đủ 23/23 mục trước khi sửa, ghi "Đã đọc 23/23" vào Bàn giao.
+**23 mục · khoảng 4.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M79`; không mở cả tệp. Đọc đủ 23/23 mục trước khi sửa, ghi "Đã đọc 23/23" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -30,7 +30,7 @@
 | 15 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 196–300 | 196–300 | 281 |
 | 16 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 274–331 | 274–331 | 177 |
 | 17 | `crates/lilikan-core/src/modules/m02_wiki/package/load/fields.rs` | dòng 215–318 | 215–318 | 325 |
-| 18 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 205–275 | 205–275 | 239 |
+| 18 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 219–302 | 219–302 | 325 |
 | 19 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 105–150 | 105–150 | 109 |
 | 20 | `crates/lilikan-core/src/foundation/n1_vault/import/parents.rs` | dòng 18–33 | 18–33 | 50 |
 | 21 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/copies.rs` | dòng 8–30 | 8–30 | 90 |
