@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**13 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E10`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E10`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -24,8 +24,8 @@
 | 9 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 176–195 | 176–195 | 354 |
 | 10 | `app/src/lib/bridge/app-commands.ts` | dòng 1–37 | 1–37 | 234 |
 | 11 | `app/src/lib/features/transfer/register.ts` | dòng 1–13 | 1–13 | 40 |
-| 12 | `app/src/app/App.svelte` | dòng 1186–1215 | 1186–1215 | 79 |
-| 13 | `app/src/lib/features/library/StoryPage.svelte` | dòng 30–75 | 30–75 | 166 |
+| 12 | `app/src/app/App.svelte` | dòng 1195–1231 | 1195–1231 | 94 |
+| 13 | `app/src/lib/features/library/StoryPage.svelte` | dòng 33–123 | 33–123 | 366 |
 
 ## Mục tiêu
 

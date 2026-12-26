@@ -32,7 +32,7 @@
 | 17 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 125–218 | 125–218 | 212 |
 | 18 | `crates/lilikan-core/src/modules/m02_wiki/tests/read_model.rs` | dòng 677–691 | 677–691 | 53 |
 | 19 | `src-tauri/src/tests/wiki.rs` | dòng 188–215 | 188–215 | 65 |
-| 20 | `app/src/lib/bridge/commands.ts` | dòng 45–90 | 45–90 | 151 |
+| 20 | `app/src/lib/bridge/commands.ts` | dòng 48–96 | 48–96 | 163 |
 | 21 | `app/src/lib/features/command-palette/CommandPaletteSample.svelte` | dòng 34–46 | 34–46 | 40 |
 
 
