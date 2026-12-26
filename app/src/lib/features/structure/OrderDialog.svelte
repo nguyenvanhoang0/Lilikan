@@ -38,8 +38,11 @@
     ondone,
   }: Props = $props();
 
-  // Bản tác giả đang xem; chỉ thay khi bấm «Xem trước lại».
-  let seen = $state.raw(untrack(() => structure));
+  // Bản tác giả đang xem. Vị trí kể đổi thì giữ bản cũ tới khi bấm «Xem trước lại».
+  let held = $state.raw(untrack(() => structure));
+  const seen = $derived(held.rev === structure.rev ? structure : held);
+  // Tên theo số mới của lượt vừa gửi: báo xong có thể chạy khi màn đã gỡ.
+  let sent = "";
   const plan = $derived(
     planMove(
       seen,
@@ -65,16 +68,15 @@
   primary={t("structure.order.submit")}
   ready={!plan.unchanged}
   stale={seen.rev !== structure.rev}
-  onrefresh={() => (seen = structure)}
-  onsubmit={() => onmove(plan.request)}
+  onrefresh={() => (held = structure)}
+  onsubmit={() => {
+    sent = chapterLabel(seen.kinds, chapter, plan.moved[0]?.to ?? null);
+    return onmove(plan.request);
+  }}
   {onclosed}
-  ondone={(outcome: MoveDone) =>
-    ondone(
-      outcome,
-      chapterLabel(seen.kinds, chapter, plan.moved[0]?.to ?? null),
-    )}
+  ondone={(outcome: MoveDone) => ondone(outcome, sent)}
 >
   {#snippet preview()}
-    <MovePreview {plan} kinds={seen.kinds} />
+    <MovePreview {plan} kinds={seen.kinds} marksRead={seen.marks_read} />
   {/snippet}
 </MoveSteps>

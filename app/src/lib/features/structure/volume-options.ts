@@ -10,11 +10,11 @@ export function volumeOptions(
   structure: Structure,
   use: "move" | "gather",
 ): ChoiceOption[] {
+  const counts = new Map<VolumeId | null, number>();
+  for (const { volume_id } of structure.chapters)
+    counts.set(volume_id, (counts.get(volume_id) ?? 0) + 1);
   const counted = (volume: VolumeId | null) =>
-    t("structure.count.chapters", {
-      count: structure.chapters.filter((item) => item.volume_id === volume)
-        .length,
-    });
+    t("structure.count.chapters", { count: counts.get(volume) ?? 0 });
   return [
     ...structure.volumes.map(({ volume_id }) => ({
       value: volume_id,
@@ -30,11 +30,15 @@ export function volumeOptions(
           },
         ]
       : []),
-    {
-      value: "new",
-      label: t("structure.volume.new"),
-      description: t(`structure.volume.new_hint_${use}`),
-    },
+    ...(structure.empty_volume_id === null
+      ? [
+          {
+            value: "new",
+            label: t("structure.volume.new"),
+            description: t(`structure.volume.new_hint_${use}`),
+          },
+        ]
+      : []),
   ];
 }
 

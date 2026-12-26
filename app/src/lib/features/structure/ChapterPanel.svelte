@@ -1,0 +1,279 @@
+<!-- Danh sách Chương nhúng được, cùng hai hộp Dời, Thứ tự kể và thông báo Hoàn tác (phiếu P-B79, P-E02). Trang mẫu và
+     trang thật dùng chung; việc ghi do `onmove` làm. -->
+<script lang="ts">
+  import { onMount, tick, type Snippet } from "svelte";
+  import { newOpId } from "../../bridge/commands";
+  import { t } from "../../i18n/translate";
+  import { showToast } from "../../shell/toast";
+  import type { ChapterId } from "../../types/gen/ChapterId";
+  import type { VolumeId } from "../../types/gen/VolumeId";
+  import ChapterRows from "./ChapterRows.svelte";
+  import { chapterLabel, rangeText } from "./labels";
+  import MoveDialog from "./MoveDialog.svelte";
+  import OrderDialog from "./OrderDialog.svelte";
+  import type { ChapterNumbers } from "./renumber";
+  import {
+    applyStage,
+    currentMark,
+    currentStage,
+    undoStage,
+    type Stage,
+    type StageCommand,
+  } from "./stages";
+  import type {
+    MoveDone,
+    MoveOutcome,
+    MoveRequest,
+    Structure,
+    StructureChapter,
+    UndoResult,
+  } from "./structure";
+  import { offerUndo } from "./undo-toast";
+
+  type Side = "before" | "after";
+  type Box =
+    | { kind: "move"; chapter: StructureChapter }
+    | {
+        kind: "order";
+        chapter: StructureChapter;
+        side: Side;
+        other: StructureChapter;
+      };
+
+  interface Props {
+    structure: Structure;
+    // `null`: các Chương ngoài Quyển.
+    volumeId: VolumeId | null;
+    numbers: ChapterNumbers;
+    // Tên danh sách và câu khi chưa có Chương, đã qua t().
+    label: string;
+    empty: string;
+    readOnly: boolean;
+    // Lên, Xuống và kéo thả.
+    ordering?: boolean;
+    pubEnabled?: boolean;
+    name?: Snippet<[StructureChapter]> | undefined;
+    onopen: (chapter: StructureChapter) => void;
+    onopenaside?: ((chapter: StructureChapter) => void) | undefined;
+    // Một hộp vừa mở và đang cho xem vị trí kể.
+    onpreview: () => void;
+    onmove: (request: MoveRequest) => Promise<MoveOutcome>;
+    // Hộp đã đóng, dù có ghi hay không.
+    onclosed?: (() => void) | undefined;
+    // Các lệnh của một lượt đổi nhãn, chạy lần lượt. Không truyền thì không có nút nhãn.
+    onstage?:
+      | ((id: ChapterId, commands: readonly StageCommand[]) => Promise<void>)
+      | undefined;
+    // Chương vừa dời không còn trong danh sách: đưa focus về tiêu đề khối.
+    onleft: () => void;
+  }
+
+  let {
+    structure,
+    volumeId,
+    numbers,
+    label,
+    empty,
+    readOnly,
+    ordering = true,
+    pubEnabled = false,
+    name,
+    onopen,
+    onopenaside,
+    onpreview,
+    onmove,
+    onclosed,
+    onstage,
+    onleft,
+  }: Props = $props();
+
+  let box = $state.raw<Box | null>(null);
+  let list = $state<{ focusChapter: (id: ChapterId) => boolean }>();
+
+  const chapters = $derived(
+    structure.chapters.filter((item) => item.volume_id === volumeId),
+  );
+  const volume = $derived(
+    structure.volumes.find((item) => item.volume_id === volumeId) ?? null,
+  );
+  const mainNumbers = $derived.by(() => {
+    const main = structure.kinds
+      .filter((kind) => kind.numbering === "main_seq")
+      .map((kind) => kind.kind_id);
+    return chapters.flatMap((item) => {
+      const number = numbers.get(item.chapter_id) ?? null;
+      return main.includes(item.kind_id) && number !== null ? [number] : [];
+    });
+  });
+
+  // Hoàn tác vẫn chạy khi đã rời màn, chỉ không còn chỗ để đưa focus tới.
+  let mounted = true;
+  onMount(() => () => (mounted = false));
+
+  async function open(next: Box): Promise<void> {
+    box = next;
+    await tick();
+    onpreview();
+  }
+
+  function closed(): void {
+    box = null;
+    onclosed?.();
+  }
+
+  // Focus theo Chương ở chỗ mới; Chương đã rời danh sách thì về tiêu đề khối.
+  async function focusChapter(chapterId: ChapterId): Promise<void> {
+    await tick();
+    if (mounted && !list?.focusChapter(chapterId)) onleft();
+  }
+
+  function announce(
+    outcome: MoveDone,
+    chapterId: ChapterId,
+    message: string,
+    undone: (result: UndoResult) => string,
+  ): void {
+    void focusChapter(chapterId);
+    offerUndo(outcome, message, undone, () => focusChapter(chapterId));
+  }
+
+  function moved(
+    { chapter_id, title }: StructureChapter,
+    outcome: MoveDone,
+    change: { volume: string; from: string; to: string },
+  ): void {
+    const { volume } = change;
+    announce(
+      outcome,
+      chapter_id,
+      t("structure.toast.moved", { title, volume, chapter: change.to }),
+      (result) =>
+        t(
+          result === "volume_removed"
+            ? "structure.toast.move_undone_new"
+            : result === "volume_kept"
+              ? "structure.toast.move_undone_kept"
+              : "structure.toast.move_undone",
+          { title, chapter: change.from, volume },
+        ),
+    );
+  }
+
+  async function setStage(
+    chapter: StructureChapter,
+    stage: Stage,
+  ): Promise<void> {
+    const send = onstage;
+    const command = applyStage(chapter, stage, newOpId);
+    if (!send || command?.kind !== "confirm") return;
+    const name = chapterLabel(
+      structure.kinds,
+      chapter,
+      numbers.get(chapter.chapter_id) ?? null,
+    );
+    const revisionNo = (revisionId: string | null | undefined) =>
+      chapter.revisions.find((item) => item.revision_id === revisionId)
+        ?.revision_no;
+    const text = (
+      key: string,
+      code: Stage,
+      revisionId: string | null | undefined,
+    ) => {
+      const revision = revisionNo(revisionId);
+      const values = { chapter: name, stage: t(`structure.stage.${code}`) };
+      return revision === undefined
+        ? t(`structure.toast.${key}`, values)
+        : t(`structure.toast.${key}_revision`, { ...values, revision });
+    };
+    await send(chapter.chapter_id, [command]);
+    const undo = async () => {
+      await send(chapter.chapter_id, undoStage(chapter, command, newOpId));
+      showToast({
+        message: text(
+          "stage_undone",
+          currentStage(chapter),
+          currentMark(chapter)?.revision_id,
+        ),
+      });
+    };
+    showToast({
+      message: text("stage", stage, command.revision_id),
+      onundo: () => void undo(),
+    });
+  }
+</script>
+
+{#if chapters.length === 0}
+  <p class="hint">{empty}</p>
+{:else}
+  {#if ordering && mainNumbers.length > 0}
+    <p class="hint">
+      {t(onstage ? "structure.page.hint" : "structure.page.hint_order", {
+        range: rangeText(mainNumbers),
+      })}
+    </p>
+  {/if}
+  <ChapterRows
+    bind:this={list}
+    {label}
+    {chapters}
+    {numbers}
+    kinds={structure.kinds}
+    {pubEnabled}
+    {readOnly}
+    {name}
+    {onopen}
+    {onopenaside}
+    onmove={(chapter: StructureChapter) => void open({ kind: "move", chapter })}
+    onorder={ordering
+      ? (chapter: StructureChapter, side: Side, other: StructureChapter) =>
+          void open({ kind: "order", chapter, side, other })
+      : undefined}
+    onstage={onstage
+      ? (chapter: StructureChapter, stage: Stage) =>
+          void setStage(chapter, stage)
+      : undefined}
+  />
+{/if}
+
+{#if box?.kind === "move"}
+  {@const { chapter } = box}
+  <MoveDialog
+    {structure}
+    {chapter}
+    {onmove}
+    onclosed={closed}
+    ondone={(
+      outcome: MoveDone,
+      change: { volume: string; from: string; to: string },
+    ) => moved(chapter, outcome, change)}
+  />
+{:else if box?.kind === "order" && volume}
+  {@const { chapter, side, other } = box}
+  <OrderDialog
+    {structure}
+    {volume}
+    {chapter}
+    {side}
+    {other}
+    {onmove}
+    onclosed={closed}
+    ondone={(outcome: MoveDone, to: string) =>
+      announce(
+        outcome,
+        chapter.chapter_id,
+        t("structure.toast.ordered", { title: chapter.title, chapter: to }),
+        () => t("structure.toast.order_undone"),
+      )}
+  />
+{/if}
+
+<style>
+  .hint {
+    margin: var(--space-1) 0 var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-secondary);
+  }
+</style>

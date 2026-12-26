@@ -37,8 +37,10 @@
   } from "../lib/features/library/draft-moves";
   import LibraryPage from "../lib/features/library/LibraryPage.svelte";
   import type { ShelfReturn } from "../lib/features/library/page-size";
+  import type { ChapterBlock } from "../lib/features/library/chapter-block";
   import StoryPage from "../lib/features/library/StoryPage.svelte";
   import VolumePage from "../lib/features/library/VolumePage.svelte";
+  import LiveChapters from "../lib/features/structure/LiveChapters.svelte";
   import type { AppError } from "../lib/types/gen/AppError";
   import type { ContextId } from "../lib/types/gen/ContextId";
   import type { DocId } from "../lib/types/gen/DocId";
@@ -260,6 +262,8 @@
   let shelfPage = $state(1);
   let shelfPageSize = $state<number | null>(null);
   let shelfReturn = $state<ShelfReturn | null>(null);
+  // Tăng khi Hoàn tác vừa đổi Truyện từ một trang đã rời, để trang đang hiện đọc lại (phiếu P-E02).
+  let storyVersion = $state(0);
 
   let searchPreferences = $state(initialSearch());
   let searchReturn = $state<Route>({ page: "library" });
@@ -1154,6 +1158,11 @@
   {/if}
 {/snippet}
 
+<!-- Trang Truyện và trang Quyển thuộc Thư viện, danh sách dời được thuộc cấu trúc: hai thư mục chỉ gặp nhau ở đây. -->
+{#snippet chapterList(block: ChapterBlock)}
+  <LiveChapters {library} {...block} />
+{/snippet}
+
 {#snippet page()}
   {#if route.page === "library"}
     {#if notice}
@@ -1198,6 +1207,9 @@
         (draftDialog = { kind: "chapter", draft, oncreated })}
       {creatingDraft}
       readOnly={vaultReadOnly}
+      {chapterList}
+      version={storyVersion}
+      onchanged={() => (storyVersion += 1)}
     />
   {:else if route.page === "volume"}
     <VolumePage
@@ -1206,11 +1218,15 @@
       volumeId={route.volumeId}
       storyHref={storyHref(route.storyId)}
       {docHref}
+      {openDoc}
       newDraft={(home: DraftHome) => void newDraft(home)}
       draftToChapter={(draft: DraftRef, oncreated: () => void) =>
         (draftDialog = { kind: "chapter", draft, oncreated })}
       {creatingDraft}
       readOnly={vaultReadOnly}
+      {chapterList}
+      version={storyVersion}
+      onchanged={() => (storyVersion += 1)}
     />
   {:else if route.page === "search"}
     <SearchPage

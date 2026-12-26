@@ -1,6 +1,7 @@
 <!-- Các dòng Chương của một Quyển: nhãn, menu ⋯, chuột phải và kéo thả (phiếu P-B79; A21 `.chr2`).
      Kéo bằng sự kiện con trỏ vì Tauri giữ kéo thả HTML5 của cửa sổ cho việc thả tệp. -->
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import { t } from "../../i18n/translate";
   import type { ChapterId } from "../../types/gen/ChapterId";
   import ContextMenu from "../../ui/overlay/ContextMenu.svelte";
@@ -22,15 +23,22 @@
     kinds: readonly ChapterKind[];
     pubEnabled: boolean;
     readOnly: boolean;
-    onopen: (id: ChapterId, pane: "main" | "aside") => void;
+    // Ô tên thay cho chữ thường, ví dụ liên kết kèm bút sửa.
+    name?: Snippet<[StructureChapter]> | undefined;
+    onopen: (chapter: StructureChapter) => void;
+    // Không truyền thì menu không có «Mở ở khung Phụ».
+    onopenaside?: ((chapter: StructureChapter) => void) | undefined;
     onmove: (chapter: StructureChapter) => void;
-    // Đặt `chapter` trước hoặc sau `other`; nơi dùng mở xem trước.
-    onorder: (
-      chapter: StructureChapter,
-      side: Side,
-      other: StructureChapter,
-    ) => void;
-    onstage: (chapter: StructureChapter, stage: Stage) => void;
+    // Đặt `chapter` trước hoặc sau `other`; nơi dùng mở xem trước. Không truyền thì không có Lên, Xuống và kéo thả.
+    onorder?:
+      | ((
+          chapter: StructureChapter,
+          side: Side,
+          other: StructureChapter,
+        ) => void)
+      | undefined;
+    // Không truyền thì không có nút nhãn.
+    onstage?: ((chapter: StructureChapter, stage: Stage) => void) | undefined;
   }
 
   let {
@@ -40,7 +48,9 @@
     kinds,
     pubEnabled,
     readOnly,
+    name,
     onopen,
+    onopenaside,
     onmove,
     onorder,
     onstage,
@@ -60,6 +70,8 @@
   // Chèn trước dòng thứ `drop`; bằng số dòng là sau dòng cuối. `null` là không có chỗ thả.
   let drop = $state<number | null>(null);
 
+  const showWords = $derived(chapters.some((item) => item.word_count !== null));
+
   const nameOf = (chapter: StructureChapter) =>
     chapterLabel(kinds, chapter, numbers.get(chapter.chapter_id) ?? null);
   const fullName = (chapter: StructureChapter) =>
@@ -76,39 +88,57 @@
     return button !== null && button !== undefined;
   }
 
-  function commands(chapter: StructureChapter | undefined): MenuItem[] {
-    const index = chapter ? chapters.indexOf(chapter) : -1;
+  // Theo mã: danh sách có thể vừa đọc lại trong lúc menu đang mở.
+  const indexOf = (chapter: StructureChapter | undefined) =>
+    chapters.findIndex((item) => item.chapter_id === chapter?.chapter_id);
+
+  function commands(index: number): MenuItem[] {
+    const unopenable = chapters[index]?.doc_id === null;
     return [
-      { id: "open", label: t("structure.row.open") },
-      { id: "open_aside", label: t("structure.row.open_aside") },
+      { id: "open", label: t("structure.row.open"), disabled: unopenable },
+      ...(onopenaside
+        ? [
+            {
+              id: "open_aside",
+              label: t("structure.row.open_aside"),
+              disabled: unopenable,
+            },
+          ]
+        : []),
       {
         id: "move",
         label: t("structure.row.move"),
         disabled: readOnly,
         separatorBefore: true,
       },
-      {
-        id: "up",
-        label: t("structure.row.up"),
-        disabled: readOnly || index <= 0,
-      },
-      {
-        id: "down",
-        label: t("structure.row.down"),
-        disabled: readOnly || index === chapters.length - 1,
-      },
+      ...(onorder
+        ? [
+            {
+              id: "up",
+              label: t("structure.row.up"),
+              disabled: readOnly || index <= 0,
+            },
+            {
+              id: "down",
+              label: t("structure.row.down"),
+              disabled: readOnly || index < 0 || index === chapters.length - 1,
+            },
+          ]
+        : []),
     ];
   }
 
   function run(command: string, chapter: StructureChapter): void {
-    const index = chapters.indexOf(chapter);
+    const index = indexOf(chapter);
+    if (index < 0) return;
     const previous = chapters[index - 1];
     const next = chapters[index + 1];
-    if (command === "open") onopen(chapter.chapter_id, "main");
-    else if (command === "open_aside") onopen(chapter.chapter_id, "aside");
+    if (command === "open") onopen(chapter);
+    else if (command === "open_aside") onopenaside?.(chapter);
     else if (command === "move") onmove(chapter);
-    else if (command === "up" && previous) onorder(chapter, "before", previous);
-    else if (command === "down" && next) onorder(chapter, "after", next);
+    else if (command === "up" && previous)
+      onorder?.(chapter, "before", previous);
+    else if (command === "down" && next) onorder?.(chapter, "after", next);
   }
 
   function rowOf(target: EventTarget | null): StructureChapter | undefined {
@@ -125,6 +155,11 @@
       const opens =
         event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey);
       if (!opens) return;
+    }
+    // Ô đang sửa tên giữ menu dán, chép của chính nó.
+    if (target.closest("input")) {
+      event.stopPropagation();
+      return;
     }
     const row = rowOf(target);
     // Đang ở trong menu đã mở thì không mở thêm menu nữa.
@@ -155,8 +190,9 @@
   }
 
   function onpointerdown(event: PointerEvent, index: number): void {
-    if (readOnly || event.button !== 0) return;
-    if ((event.target as Element).closest("button, [role=menu]")) return;
+    if (readOnly || !onorder || event.button !== 0) return;
+    if ((event.target as Element).closest("a, button, input, [role=menu]"))
+      return;
     drag = {
       pointer: event.pointerId,
       index,
@@ -190,8 +226,8 @@
     const first = chapters[0];
     // Hộp mở từ kéo thả: focus vào dòng trước để Hủy có chỗ về.
     focusChapter(chapter.chapter_id);
-    if (above) onorder(chapter, "after", above);
-    else if (first) onorder(chapter, "before", first);
+    if (above) onorder?.(chapter, "after", above);
+    else if (first) onorder?.(chapter, "before", first);
   }
 
   function stopDrag(): void {
@@ -237,37 +273,45 @@
     <li
       data-chapter={chapter.chapter_id}
       class:held={drag?.started && drag.index === index}
-      class:fixed={readOnly}
+      class:fixed={readOnly || !onorder}
       onpointerdown={(event) => onpointerdown(event, index)}
     >
       {#if drop === index}{@render insertion(index, false)}{/if}
       <span class="number">{number ?? "–"}</span>
       <span class="name">
-        <b>{chapter.title}</b>
-        <small>
-          {chapter.note}
-          {#if outdated}
-            · {t("structure.row.outdated", {
-              stage: t(`structure.stage.${currentStage(chapter)}`),
-              marked: outdated.revision_no,
-              latest: chapter.revisions.at(-1)?.revision_no ?? 0,
-            })}
-          {/if}
-        </small>
+        {#if name}{@render name(chapter)}{:else}<b>{chapter.title}</b>{/if}
+        {#if chapter.note || outdated}
+          <small>
+            {chapter.note}
+            {#if outdated}
+              · {t("structure.row.outdated", {
+                stage: t(`structure.stage.${currentStage(chapter)}`),
+                marked: outdated.revision_no,
+                latest: chapter.revisions.at(-1)?.revision_no ?? 0,
+              })}
+            {/if}
+          </small>
+        {/if}
       </span>
-      <span data-stage>
-        <StageButton
-          {chapter}
-          name={nameOf(chapter)}
-          {pubEnabled}
-          {readOnly}
-          onselect={(stage: Stage) => onstage(chapter, stage)}
-        />
-      </span>
-      <span class="words">{wordsText(chapter.word_count)}</span>
+      {#if onstage}
+        <span data-stage>
+          <StageButton
+            {chapter}
+            name={nameOf(chapter)}
+            {pubEnabled}
+            {readOnly}
+            onselect={(stage: Stage) => onstage(chapter, stage)}
+          />
+        </span>
+      {/if}
+      {#if showWords}
+        <span class="words">
+          {chapter.word_count === null ? "" : wordsText(chapter.word_count)}
+        </span>
+      {/if}
       <span data-more>
         <MenuButton
-          items={commands(chapter)}
+          items={commands(index)}
           label={t("structure.row.menu", { chapter: fullName(chapter) })}
           onselect={(id: string) => run(id, chapter)}
         >
@@ -285,7 +329,7 @@
 
 <ContextMenu
   target={list}
-  items={commands(contextRow)}
+  items={commands(indexOf(contextRow))}
   label={contextRow
     ? t("structure.row.menu", { chapter: fullName(contextRow) })
     : label}
@@ -305,9 +349,9 @@
   li {
     position: relative;
     display: grid;
-    grid-template-columns:
-      var(--space-6) minmax(0, 1fr) auto var(--space-8)
-      auto;
+    grid-template-columns: minmax(var(--space-6), max-content) minmax(0, 1fr);
+    grid-auto-columns: auto;
+    grid-auto-flow: column;
     align-items: center;
     gap: var(--space-3);
     /* A21 `.chr2`: dòng cao ít nhất 46 px. */
@@ -365,6 +409,7 @@
   }
 
   .words {
+    inline-size: var(--space-8);
     text-align: end;
     font-variant-numeric: tabular-nums;
   }
