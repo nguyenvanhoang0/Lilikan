@@ -82,9 +82,7 @@ interface CreatedVolume {
 }
 
 // Một hộp đang mở. `seen`: các Chương tác giả đang xem lúc gọi.
-export function moveSession(
-  port: MovePort,
-): (request: MoveRequest, seen: readonly Placed[]) => Promise<MoveOutcome> {
+export function moveSession(port: MovePort) {
   let createOp: OpId | null = null;
   let created: CreatedVolume | null = null;
   // Lượt dời chưa rõ kết quả; bấm lại cùng đích thì gửi lại cùng `op_id`.
@@ -146,17 +144,43 @@ export function moveSession(
       return { kind: "failed", error, volume_left: !removed };
     }
     pending = null;
+    // Dời thành công vào chính Quyển vừa tạo thì không còn Quyển trống cần kiểm khi đóng.
+    if (own) created = null;
     await port.refresh();
     return { kind: "done", undo: undoMove(port, chapter_id, origin, to, own) };
   }
 
-  return async (request, seen) => {
+  async function move(
+    request: MoveRequest,
+    seen: readonly Placed[],
+  ): Promise<MoveOutcome> {
     try {
       return await submit(request, seen);
     } catch (error) {
       return { kind: "failed", error, volume_left: false };
     }
-  };
+  }
+
+  async function close(failed: boolean): Promise<VolumeId | null> {
+    if (!created?.owned) {
+      if (failed) await port.refresh();
+      return null;
+    }
+    const { id } = created;
+    // Hết hạn chờ không chứng minh lượt dời chưa ghi. Chỉ báo theo kho, không thử xóa lúc đóng.
+    const latest = await port.read().catch(() => null);
+    if (!latest) {
+      await port.refresh();
+      return null;
+    }
+    port.show(latest);
+    return latest.story.volumes.some((item) => item.volume_id === id) &&
+      !latest.chapters.some((item) => item.volume_id === id)
+      ? id
+      : null;
+  }
+
+  return { submit: move, close };
 }
 
 function undoMove(

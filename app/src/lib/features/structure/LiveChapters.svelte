@@ -3,6 +3,8 @@
 <script lang="ts">
   import { onMount, untrack, type Snippet } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
+  import { navigate } from "../../../app/router";
+  import { showToast } from "../../shell/toast";
   import { t } from "../../i18n/translate";
   import type { Chapter } from "../../types/gen/Chapter";
   import type { ChapterId } from "../../types/gen/ChapterId";
@@ -180,7 +182,8 @@
     const commands = library;
     return {
       refresh,
-      submit: moveSession({
+      storyId: home.story_id,
+      ...moveSession({
         read,
         show,
         refresh,
@@ -190,6 +193,18 @@
           commands.deleteEmptyVolume(opId, home, id),
       }),
     };
+  }
+
+  async function closed(): Promise<void> {
+    const current = session;
+    const volumeId = await current.close(failed);
+    if (volumeId === null || !mounted || session !== current) return;
+    showToast({
+      message: t("structure.toast.empty_volume"),
+      viewLabel: t("structure.toast.open_volume"),
+      onview: () =>
+        navigate({ page: "volume", storyId: current.storyId, volumeId }),
+    });
   }
 
   let session = untrack(newSession);
@@ -229,10 +244,7 @@
   }}
   onpreview={opened}
   onmove={move}
-  onclosed={() => {
-    // Có thể lõi đã ghi trước khi báo lỗi: đọc lại để màn đúng với kho.
-    if (failed) void session.refresh();
-  }}
+  onclosed={() => void closed()}
   onleft={focusHeading}
 >
   {#snippet name({ chapter_id }: StructureChapter)}

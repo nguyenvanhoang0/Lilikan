@@ -544,6 +544,7 @@ test.describe("«+ Quyển mới…» in the move box", () => {
     expect((await stored(page)).volumes).toHaveLength(4);
   });
 
+  // Hồi quy xanh trên mã cũ: Hủy trước khi tạo, đọc lỗi và lượt dời đã ghi.
   const message = "Quyển vừa tạo vẫn còn trong Truyện, chưa có Chương nào.";
   for (const reason of ["timeout", "cleanup", "read", "cancel"])
     test(`E08 cancel after ${reason}`, async ({ page }) => {
@@ -576,8 +577,11 @@ test.describe("«+ Quyển mới…» in the move box", () => {
       }
       await expect(toast(page)).toContainText(message);
       const id = (await stored(page)).volumes.at(-1).volume_id;
+      expect(await calls(page, "libVolumeDelete")).toHaveLength(
+        reason === "cleanup" ? 1 : 0,
+      );
       await toast(page).getByRole("button", { name: "Mở Quyển" }).click();
-      await expect(page).toHaveURL(new RegExp("/volume/" + id + "$"));
+      await expect(page).toHaveURL(`${STORY_URL}/volume/${id}`);
     });
 
   test("cancelling after a timeout shows what the core has", async ({

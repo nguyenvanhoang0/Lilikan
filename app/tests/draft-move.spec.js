@@ -620,6 +620,7 @@ const LAYOUT = `
 // `shown`: dòng «Vị trí» ở bước xem trước, theo câu của A21.
 const PLACES = [
   {
+    // Hồi quy, xanh trên mã cũ.
     name: "an empty story",
     empty: true,
     volume: "Quyển 1",

@@ -53,17 +53,17 @@ Trong app thật, Truyện có mười hai Chương. Tác giả chọn «Tạo c
 ## Tiến độ
 
 - [x] Ca đỏ: cầu mẫu trả `main`
-- [ ] Số Chương, Quyển còn lại
+- [x] Số Chương, Quyển còn lại
 - [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đổi cầu mẫu sang `main` trước: ca đếm số của hộp Tạo chương đỏ, sửa xong thì xanh.
-- [ ] Truyện còn trống, đặt ở giữa, ở cuối, trong Quyển trống (chưa có chỗ chèn trước Chương 1): số báo trước bằng số sau khi tạo.
-- [ ] Hết hạn chờ rồi Hủy: có câu báo; hết hạn chờ nhưng lõi đã dời xong: không báo.
-- [ ] Hủy khi chưa tạo Quyển nào: không báo. Đọc lại lỗi: không báo.
+- [x] Đổi cầu mẫu sang `main` trước: ca đếm số của hộp Tạo chương đỏ, sửa xong thì xanh.
+- [x] Truyện còn trống, đặt ở giữa, ở cuối, trong Quyển trống (chưa có chỗ chèn trước Chương 1): số báo trước bằng số sau khi tạo.
+- [x] Hết hạn chờ rồi Hủy: có câu báo; hết hạn chờ nhưng lõi đã dời xong: không báo.
+- [x] Hủy khi chưa tạo Quyển nào: không báo. Đọc lại lỗi: không báo.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
-- [ ] **Người kiểm:** trên Windows, tạo Chương từ bản thảo vào giữa một Truyện có sẵn nhiều Chương, số báo trước đúng.
+- [ ] **Người kiểm:** trên Windows, tạo Chương từ bản thảo vào giữa một Truyện có sẵn nhiều Chương, số báo trước đúng. (chờ người kiểm)
 
 ## Không làm
 
