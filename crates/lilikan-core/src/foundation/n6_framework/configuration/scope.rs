@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::Value;
+use ts_rs::TS;
 use uuid::Uuid;
 
 use super::{
@@ -24,15 +25,17 @@ use crate::{
 };
 
 /// Yêu cầu cfg_scope_get tại Thư viện, Truyện hoặc Quyển.
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, TS)]
+#[ts(export)]
 pub struct CfgScopeGetReq {
     /// Đích dùng để giải các lớp và nhận giá trị ghi nhật ký.
     pub target: ScopeTarget,
 }
 
 /// Nguồn cung cấp giá trị đã chọn ở từng khóa.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, TS)]
 #[serde(tag = "kind", content = "target", rename_all = "snake_case")]
+#[ts(export)]
 pub enum ScopeSource {
     /// Mặc định của danh mục nghiệp vụ.
     Catalog,
@@ -45,7 +48,8 @@ pub enum ScopeSource {
 }
 
 /// Giá trị tại phạm vi và nơi cung cấp lựa chọn.
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize, TS)]
+#[ts(export)]
 pub struct Effective<T> {
     /// Giá trị sau khi áp các lớp và kiểm phụ thuộc.
     pub value: T,
@@ -54,7 +58,8 @@ pub struct Effective<T> {
 }
 
 /// Cấu hình theo từng khóa; mô-đun thiếu phụ thuộc có mức hiệu lực tắt.
-#[derive(Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Debug, PartialEq, Eq, Deserialize, Serialize, TS)]
+#[ts(export)]
 pub struct CfgScopeGetRes {
     /// Mức hiệu lực của mô-đun sau khi kiểm phụ thuộc.
     pub modules: BTreeMap<String, Effective<ModuleLevel>>,
@@ -127,7 +132,8 @@ pub(super) fn library_id(conn: &Connection) -> Result<LibraryId, AppError> {
 }
 
 /// Mức kiểm tra hiệu lực cùng phiên bản quy tắc trong danh mục.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, TS)]
+#[ts(export)]
 pub struct RulePreference {
     pub level: RuleLevel,
     pub version: i64,

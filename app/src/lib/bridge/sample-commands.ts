@@ -24,6 +24,7 @@ import {
 } from "./sample-backup";
 import type { AppError } from "../types/gen/AppError";
 import type { CfgDiagMarkReq } from "../types/gen/CfgDiagMarkReq";
+import type { CfgScopeGetRes } from "../types/gen/CfgScopeGetRes";
 import type { Chapter } from "../types/gen/Chapter";
 import type { ChapterId } from "../types/gen/ChapterId";
 import { ERROR_CODE, ERROR_RETRY, KIND } from "../types/gen/codes";
@@ -683,6 +684,7 @@ export function sampleCommands(
           stories: stories.slice(offset, end),
           total_stories: stories.length,
           library_context_id: SAMPLE_WORKSPACE.library_context_id,
+          library_id: SAMPLE_WORKSPACE.library_id,
         };
       }),
     libStoryGet: (req) =>
@@ -1115,6 +1117,106 @@ export function sampleCommands(
       }),
     // Bản mẫu không có nhật ký: nhận dấu rồi bỏ (P-B14).
     cfgActivityMark: (req) => once(req.op_id, () => ({ accepted: true })),
+    // Bản mẫu trả cấu hình hiệu lực theo mặc định `mix` của danh mục (P-C26).
+    cfgScopeGet: (req) =>
+      libraryRead(() => {
+        if (req.target.kind === "library") {
+          if (req.target.id !== SAMPLE_WORKSPACE.library_id)
+            fail("notfound.object");
+        } else if (req.target.kind === "story") {
+          findStory(req.target.id);
+        } else {
+          const exists = state.stories.some((story) =>
+            story.volumes.some((volume) => volume.volume_id === req.target.id),
+          );
+          if (!exists) fail("notfound.object");
+        }
+        const catalog = { kind: "catalog" as const };
+        const enabled = new Set([
+          "lib.core",
+          "ed.core",
+          "ver.core",
+          "search.all",
+          "idea.quick",
+          "wiki.prof",
+          "wiki.rel",
+          "tl.lin",
+        ]);
+        const featureKeys = [
+          "lib.core",
+          "lib.stat",
+          "ed.core",
+          "ed.multi",
+          "ver.core",
+          "ver.branch",
+          "search.all",
+          "idea.quick",
+          "idea.review",
+          "wiki.prof",
+          "wiki.cite",
+          "wiki.canon",
+          "wiki.rel",
+          "wiki.relx",
+          "wiki.place",
+          "wiki.stat",
+          "tl.lin",
+          "tl.multi",
+          "tl.series",
+          "search.scene",
+          "tl.world",
+          "tl.cal",
+          "tl.calx",
+          "tl.warp",
+          "wiki.prop",
+          "wiki.time",
+          "moc.know",
+          "tl.clue",
+          "search.state",
+          "jour.goal",
+          "lib.pub",
+          "jour.sched",
+          "lang.pair",
+          "lang.term",
+        ];
+        const basicModules = new Set([
+          "m01_idea",
+          "m02_wiki",
+          "m03_rel",
+          "m04_tl",
+        ]);
+        const moduleCodes = [
+          "m01_idea",
+          "m02_wiki",
+          "m03_rel",
+          "m04_tl",
+          "m05_cal",
+          "m06_prop",
+          "m07_moc",
+          "m08_journey",
+          "m09_pub",
+          "m10_tr",
+        ];
+        return {
+          modules: Object.fromEntries(
+            moduleCodes.map((code) => [
+              code,
+              {
+                value: basicModules.has(code) ? "basic" : "off",
+                source: catalog,
+              },
+            ]),
+          ),
+          features: Object.fromEntries(
+            featureKeys.map((key) => [
+              key,
+              { value: enabled.has(key), source: catalog },
+            ]),
+          ),
+          settings: {},
+          rules: {},
+          missing_dependencies: {},
+        } satisfies CfgScopeGetRes;
+      }),
     vaultChapterMarkdownGet: (req) =>
       attempt(() => {
         const doc = findDoc({
