@@ -255,13 +255,16 @@ pub(super) fn narrative(
             // Mỗi Doc chỉ giải nén một lần, kể cả khi các neo thuộc nhiều revision.
             let order = match orders.entry(doc_id) {
                 Entry::Occupied(entry) => entry.into_mut(),
-                Entry::Vacant(entry) => entry.insert(anchor::paragraph_order(
-                    tx,
-                    DocTarget {
-                        doc_id,
-                        context_id: q.context_id,
-                    },
-                )?),
+                Entry::Vacant(entry) => {
+                    breakpoint!("m4.narrative.doc");
+                    entry.insert(anchor::paragraph_order(
+                        tx,
+                        DocTarget {
+                            doc_id,
+                            context_id: q.context_id,
+                        },
+                    )?)
+                }
             };
             if let Some(&paragraph) = order.get(&r.get::<_, String>(6)?) {
                 position = Position::Located(r.get(3)?, doc_id, paragraph, r.get(7)?);

@@ -81,7 +81,7 @@ Hiện nay mỗi thao tác đọc và giải nén chữ của mọi Chương có
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca
 - [ ] Tách hai bước đọc, so theo Chương
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 

@@ -59,7 +59,19 @@ impl Log {
 
 impl SceneChangeHook for Log {
     fn apply(&self, tx: &Transaction<'_>, change: &SceneChange<'_>) -> Result<(), AppError> {
-        assert_eq!(read(tx, change.context_id), change.after);
+        let full = read(tx, change.context_id);
+        let projected: Vec<_> = full
+            .iter()
+            .filter(|unit| {
+                change
+                    .after
+                    .iter()
+                    .chain(change.before)
+                    .any(|other| other.chapter_id == unit.chapter_id)
+            })
+            .cloned()
+            .collect();
+        assert_eq!(projected, change.after);
         self.0.borrow_mut().push(Call {
             scenes: change.scenes.to_vec(),
             before: pairs(change.before),
@@ -160,19 +172,24 @@ fn range(revision_id: Uuid, start: i64, end: i64) -> AnchorRange {
     }
 }
 
-// Nghiệm thu P-M66 ca 1: gỡ neo rồi gắn sang Chương 21 là hai lời gọi.
+// Nghiệm thu P-M78 ca 4 và P-M66 ca 1: gỡ neo rồi gắn sang Chương 21 là hai lời gọi.
 #[test]
 fn unlink_then_attach_reports_each_step() {
     let c = Case::new();
-    let scene = c.f.scene(c.f.timeline(), "20.3");
+    let key = c.f.timeline();
+    let scene = c.f.scene(key, "20.3");
+    let left = c.f.scene(key, "left");
+    let right = c.f.scene(key, "right");
+    c.part(left, c.doc21, "p", Role::Prose);
+    c.part(right, c.doc21, "q", Role::Prose);
     let part = c.part(scene, c.doc20, "p", Role::Prose);
-    let at20 = vec![(Some(c.c20), Some(scene)), (Some(c.c21), None)];
-    let nowhere = vec![
-        (Some(c.c20), None),
-        (Some(c.c21), None),
-        (None, Some(scene)),
+    let at20 = vec![(Some(c.c20), Some(scene))];
+    let nowhere = vec![(Some(c.c20), None), (None, Some(scene))];
+    let at21 = vec![
+        (Some(c.c21), Some(left)),
+        (Some(c.c21), Some(scene)),
+        (Some(c.c21), Some(right)),
     ];
-    let at21 = vec![(Some(c.c20), None), (Some(c.c21), Some(scene))];
 
     c.wrap(&[&c.log], &[scene], |tx| {
         parts::unlink(tx, part, Role::Prose, NOW)
@@ -180,7 +197,7 @@ fn unlink_then_attach_reports_each_step() {
     .unwrap();
     c.wrap(&[&c.log], &[scene], |tx| {
         let (target, revision) = c.doc21;
-        parts::attach(tx, part, Role::Prose, target, &range(revision, 0, 2), NOW)
+        parts::attach(tx, part, Role::Prose, target, &range(revision, 1, 2), NOW)
     })
     .unwrap();
 
@@ -190,13 +207,17 @@ fn unlink_then_attach_reports_each_step() {
             Call {
                 scenes: vec![scene],
                 before: at20,
-                after: nowhere.clone(),
+                after: nowhere,
                 relocated: vec![moved(scene, Some(c.c20), None)],
                 now: NOW,
             },
             Call {
                 scenes: vec![scene],
-                before: nowhere,
+                before: vec![
+                    (Some(c.c21), Some(left)),
+                    (Some(c.c21), Some(right)),
+                    (None, Some(scene))
+                ],
                 after: at21,
                 relocated: vec![moved(scene, None, Some(c.c21))],
                 now: NOW,
@@ -213,8 +234,8 @@ fn archive_and_restore_report_once_even_when_resent() {
     let [first, scene] = ["20.1", "20.2"].map(|title| c.f.scene(key, title));
     c.part(first, c.doc20, "p", Role::Prose);
     c.part(scene, c.doc20, "q", Role::Prose);
-    let whole = c.units();
-    let without = vec![(Some(c.c20), Some(first)), (Some(c.c21), None)];
+    let whole = c.units()[..2].to_vec();
+    let without = vec![(Some(c.c20), Some(first))];
     let (vault, context) = (&c.f.vault, c.f.context);
     let hooks: &[&dyn SceneChangeHook] = &[&c.log];
 
@@ -259,11 +280,11 @@ fn move_reports_only_a_new_order() {
     let call = c.log.one();
     assert_eq!((call.now, &call.scenes), (21, &vec![b]));
     assert_eq!(
-        call.before[2..],
+        call.before[..],
         [(None, Some(a)), (None, Some(b)), (None, Some(last))]
     );
     assert_eq!(
-        call.after[2..],
+        call.after[..],
         [(None, Some(b)), (None, Some(a)), (None, Some(last))]
     );
     // Trống ở cả hai phía: đổi thứ tự nhưng không đổi Chương.
@@ -287,25 +308,16 @@ fn first_scene_replaces_the_chapter_unit() {
     })
     .unwrap();
     let call = c.log.one();
-    assert_eq!(
-        call.before,
-        [
-            (Some(c.c20), None),
-            (Some(c.c21), None),
-            (None, Some(scene))
-        ]
-    );
-    assert_eq!(
-        call.after,
-        [(Some(c.c20), Some(scene)), (Some(c.c21), None)]
-    );
+    assert_eq!(call.before, [(Some(c.c20), None), (None, Some(scene))]);
+    assert_eq!(call.after, [(Some(c.c20), Some(scene))]);
     assert_eq!(call.relocated, [moved(scene, None, Some(c.c20))]);
 }
 
-// Nghiệm thu P-M66 ca 5: phần khác lên đầu thì cảnh theo Chương của phần đó.
+// Nghiệm thu P-M78 ca 8 và P-M66 ca 5: phần khác lên đầu thì cảnh theo Chương của phần đó.
 #[test]
 fn reordering_parts_can_move_the_scene() {
     let c = Case::new();
+    c.f.chapter(None);
     let scene = c.f.scene(c.f.timeline(), "20.3");
     c.part(scene, c.doc20, "p", Role::Prose);
     let second = c.part(scene, c.doc21, "p", Role::Prose);
@@ -370,17 +382,10 @@ fn split_reports_both_scenes_once() {
     let created = call.scenes[1];
     assert_eq!(call.scenes, [scene, created]);
     assert_ne!(created, scene);
-    assert_eq!(
-        call.before,
-        [(Some(c.c20), Some(scene)), (Some(c.c21), None)]
-    );
+    assert_eq!(call.before, [(Some(c.c20), Some(scene))]);
     assert_eq!(
         call.after,
-        [
-            (Some(c.c20), Some(scene)),
-            (Some(c.c20), Some(created)),
-            (Some(c.c21), None)
-        ]
+        [(Some(c.c20), Some(scene)), (Some(c.c20), Some(created)),]
     );
     assert_eq!(call.relocated, [moved(created, None, Some(c.c20))]);
 }
@@ -394,14 +399,7 @@ fn removing_the_only_anchored_part_unplaces_the_scene() {
     c.wrap(&[&c.log], &[scene], |tx| parts::remove(tx, part))
         .unwrap();
     let call = c.log.one();
-    assert_eq!(
-        call.after,
-        [
-            (Some(c.c20), None),
-            (Some(c.c21), None),
-            (None, Some(scene))
-        ]
-    );
+    assert_eq!(call.after, [(Some(c.c20), None), (None, Some(scene))]);
     assert_eq!(call.relocated, [moved(scene, Some(c.c20), None)]);
 }
 
@@ -474,6 +472,7 @@ fn title(c: &Case, scene: Uuid) -> String {
 }
 
 // Nghiệm thu P-M66 ca 10: lỗi của điểm nối thứ hai hủy cả thao tác và phần đã ghi.
+// Nghiệm thu P-M78 ca 12: hồi quy, xanh trên mã cũ.
 #[test]
 fn second_hook_error_rolls_everything_back() {
     let c = Case::new();
@@ -525,6 +524,7 @@ fn second_hook_error_rolls_everything_back() {
 }
 
 // Nghiệm thu P-M66 ca 12 (hồi quy, xanh trên mã cũ): không điểm nối thì không đọc mạch kể.
+// Nghiệm thu P-M78 ca 12: hồi quy, xanh trên mã cũ.
 #[test]
 fn no_hooks_never_read_the_narrative() {
     let c = Case::new();
@@ -659,10 +659,343 @@ fn scene_from_selection_reports_once_and_rolls_back_with_the_hook() {
     let scene = create(op, &[&case.log]).unwrap();
     let call = case.log.one();
     assert_eq!(call.scenes, [scene]);
-    assert_eq!(call.before, before);
-    assert_eq!(call.after, case.units());
+    assert_eq!(call.before, before[..1]);
+    assert_eq!(call.after, case.units()[..1]);
     assert!(call.after.contains(&(Some(case.c20), Some(scene))));
 
     assert_eq!(create(op, &[&case.log]).unwrap(), scene);
     assert!(case.log.take().is_empty());
+}
+
+#[derive(Default)]
+struct Capture(RefCell<Vec<Snapshots>>);
+type Snapshots = (Vec<NarrativeUnit>, Vec<NarrativeUnit>);
+impl SceneChangeHook for Capture {
+    fn apply(&self, _: &Transaction<'_>, change: &SceneChange<'_>) -> Result<(), AppError> {
+        self.0
+            .borrow_mut()
+            .push((change.before.to_vec(), change.after.to_vec()));
+        Ok(())
+    }
+}
+fn reads(action: impl FnOnce()) -> usize {
+    let (_, hits) = with_breakpoints(&[], action).unwrap();
+    hits.get("m4.narrative.doc").copied().unwrap_or_default()
+}
+struct Story {
+    key: TimelineKey,
+    f: Fixture,
+    chapters: Vec<ChapterId>,
+    docs: Vec<(DocTarget, Uuid)>,
+    scenes: Vec<Uuid>,
+    log: Capture,
+}
+impl Story {
+    fn new(n: usize, count: usize) -> Self {
+        let f = Fixture::new();
+        let key = f.timeline();
+        let chapters: Vec<_> = (0..n).map(|_| f.chapter(None)).collect();
+        let docs: Vec<_> = chapters
+            .iter()
+            .enumerate()
+            .map(|(i, &c)| {
+                let doc = f.prose(c);
+                (
+                    doc,
+                    f.save_text(doc, &["p", "q", "r", &format!("extra{i}")]),
+                )
+            })
+            .collect();
+        let scenes = (0..count)
+            .map(|i| {
+                let s = f.scene(key, &format!("scene {i}"));
+                let (doc, rev) = docs[i % n];
+                f.link(s, doc, rev, ["p", "q", "r"][i / n], 0, Role::Prose);
+                s
+            })
+            .collect();
+        Self {
+            key,
+            f,
+            chapters,
+            docs,
+            scenes,
+            log: Capture::default(),
+        }
+    }
+    fn archive(&self, i: usize, op: OpId, restore: bool) -> Result<(), AppError> {
+        let action = if restore {
+            restore_scene_with_hooks
+        } else {
+            archive_scene_with_hooks
+        };
+        action(
+            &self.f.vault,
+            self.f.context,
+            self.scenes[i],
+            op,
+            NOW,
+            &[&self.log],
+        )
+        .map(|_| ())
+    }
+    fn damage(&self, i: usize) {
+        self.f.run(|tx|assert_eq!(tx.execute("UPDATE content_blobs SET payload=zeroblob(stored_bytes) WHERE content_key=(SELECT content_key FROM doc_revisions WHERE revision_id=?1)",[self.docs[i].1.as_bytes()]).unwrap(),1));
+    }
+    fn check(&self, before: &[NarrativeUnit], after: &[NarrativeUnit], group: Option<ChapterId>) {
+        let slice = |units: &[NarrativeUnit]| {
+            units
+                .iter()
+                .filter(|u| u.chapter_id == group)
+                .cloned()
+                .collect::<Vec<_>>()
+        };
+        let rest = |units: &[NarrativeUnit]| {
+            pairs(units)
+                .into_iter()
+                .filter(|p| p.0 != group)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(rest(before), rest(after));
+        assert_eq!(self.log.0.take(), [(slice(before), slice(after))]);
+    }
+}
+
+// Nghiệm thu P-M78 ca 1, 11: gửi lại giống hệt không cần đọc chữ.
+#[test]
+fn archive_and_restore_only_read_one_doc() {
+    let s = Story::new(3, 9);
+    for restore in [false, true] {
+        let before = s.f.units();
+        let op = OpId::new();
+        let count = reads(|| s.archive(7, op, restore).unwrap());
+        let after = s.f.units();
+        assert_eq!(count, 1);
+        s.check(&before, &after, Some(s.chapters[1]));
+        assert_eq!(reads(|| s.archive(7, op, restore).unwrap()), 0);
+        assert!(s.log.0.take().is_empty());
+    }
+}
+
+// Nghiệm thu P-M78 ca 2.
+#[test]
+fn unrelated_corruption_is_ignored() {
+    let s = Story::new(3, 9);
+    let before = s.f.units();
+    s.damage(0);
+    s.damage(2);
+    s.archive(7, OpId::new(), false).unwrap();
+    assert_eq!(
+        s.log.0.take(),
+        [(before[3..6].to_vec(), before[3..5].to_vec())]
+    );
+}
+
+// Nghiệm thu P-M78 ca 3: hồi quy, xanh trên mã cũ.
+#[test]
+fn touched_corruption_aborts_archive() {
+    let s = Story::new(3, 9);
+    s.damage(1);
+    let state = || {
+        s.f.run(|tx| {
+            tx.query_row(
+                "SELECT lifecycle FROM objects WHERE object_id=?1",
+                [s.scenes[7].as_bytes()],
+                |r| r.get::<_, String>(0),
+            )
+            .unwrap()
+        })
+    };
+    let expected = s.f.run(|tx| {
+        crate::foundation::n3_editor::anchor::paragraph_order(tx, s.docs[1].0).unwrap_err()
+    });
+    assert_eq!(
+        s.archive(7, OpId::new(), false).unwrap_err().code,
+        expected.code
+    );
+    assert_eq!(state(), "active");
+    assert!(s.log.0.take().is_empty());
+}
+
+// Nghiệm thu P-M78 ca 5.
+#[test]
+fn moving_unplaced_reads_no_docs() {
+    let s = Story::new(3, 9);
+    let key = s.key;
+    let [a, b] = ["a", "b"].map(|name| s.f.scene(key, name));
+    let before = s.f.units();
+    assert_eq!(
+        reads(|| move_scene_with_hooks(
+            &s.f.vault,
+            s.f.context,
+            b,
+            ScenePosition {
+                volume_id: None,
+                before_scene_id: Some(a)
+            },
+            NOW,
+            &[&s.log]
+        )
+        .unwrap()),
+        0
+    );
+    s.check(&before, &s.f.units(), None);
+}
+
+// Nghiệm thu P-M78 ca 6.
+#[test]
+fn plan_change_without_narrative_change_reads_one_doc() {
+    let s = Story::new(3, 9);
+    let before = s.f.units();
+    let count = reads(|| {
+        move_scene_with_hooks(
+            &s.f.vault,
+            s.f.context,
+            s.scenes[7],
+            ScenePosition {
+                volume_id: None,
+                before_scene_id: Some(s.scenes[1]),
+            },
+            NOW,
+            &[&s.log],
+        )
+        .unwrap()
+    });
+    assert_eq!(before, s.f.units());
+    assert!(s.log.0.take().is_empty());
+    assert_eq!(count, 1);
+}
+
+// Nghiệm thu P-M78 ca 7.
+#[test]
+fn plan_breaks_a_tie() {
+    let c = Case::new();
+    let key = c.f.timeline();
+    let [a, b] = ["a", "b"].map(|name| c.f.scene(key, name));
+    for scene in [a, b] {
+        c.part(scene, c.doc20, "p", Role::Prose);
+    }
+    c.move_before(b, Some(a), NOW);
+    let call = c.log.one();
+    assert_eq!(
+        call.before,
+        [(Some(c.c20), Some(a)), (Some(c.c20), Some(b))]
+    );
+    assert_eq!(call.after, [(Some(c.c20), Some(b)), (Some(c.c20), Some(a))]);
+}
+
+// Nghiệm thu P-M78 ca 10.
+#[test]
+fn last_scene_leaves_a_globally_indexed_chapter() {
+    let s = Story::new(3, 9);
+    for i in [1, 4] {
+        s.archive(i, OpId::new(), false).unwrap();
+    }
+    s.log.0.take();
+    let before = s.f.units();
+    s.archive(7, OpId::new(), false).unwrap();
+    let after = s.f.units();
+    assert_eq!(after[3].index.get(), 4);
+    assert_eq!(after[3].kind, NarrativeUnitKind::Chapter);
+    s.check(&before, &after, Some(s.chapters[1]));
+}
+
+// Nghiệm thu P-M78 ca 11: chuỗi giả ngẫu nhiên tái hiện được.
+#[test]
+fn projected_units_match_full_snapshots() {
+    let s = Story::new(12, 30);
+    let mut archived = [false; 30];
+    let mut seed = 78_u32;
+    let mut before = s.f.units();
+    for _ in 0..200 {
+        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+        let i = (seed as usize >> 8) % 30;
+        let op = OpId::new();
+        s.archive(i, op, archived[i]).unwrap();
+        let after = s.f.units();
+        s.check(&before, &after, Some(s.chapters[i % 12]));
+        assert_eq!(reads(|| s.archive(i, op, archived[i]).unwrap()), 0);
+        assert!(s.log.0.take().is_empty());
+        archived[i] = !archived[i];
+        before = after;
+    }
+}
+
+// Nghiệm thu P-M78 ca 9: phần đầu giữ nguyên khi tách chính nó hoặc phần sau.
+#[test]
+fn split_includes_unchanged_source_group() {
+    for other in [false, true] {
+        let c = Case::new();
+        c.f.chapter(None);
+        let scene = c.f.scene(c.f.timeline(), "source");
+        if other {
+            c.part(scene, c.doc20, "p", Role::Prose);
+        }
+        let (doc, rev) = if other { c.doc21 } else { c.doc20 };
+        let part = c.f.run(|tx| {
+            parts::append(
+                tx,
+                c.f.context,
+                scene,
+                None,
+                Some((Role::Prose, doc, range(rev, 0, 4))),
+                NOW,
+            )
+            .unwrap()
+        });
+        let log = Capture::default();
+        let mut created = None;
+        let count = reads(|| {
+            c.f.run(|tx| {
+                with_scene_hooks(
+                    tx,
+                    c.f.context,
+                    NOW,
+                    &[&log],
+                    |tx| {
+                        parts::split(
+                            tx,
+                            part,
+                            Role::Prose,
+                            range(rev, 2, 4).start,
+                            Some(parts::NewScene {
+                                op_id: OpId::new(),
+                                title: "split",
+                                position: ScenePosition {
+                                    volume_id: None,
+                                    before_scene_id: None,
+                                },
+                            }),
+                            NOW,
+                        )
+                    },
+                    |tx, second| {
+                        let id = tx.query_row(
+                            "SELECT scene_id FROM tl_scene_parts WHERE scene_part_id=?1",
+                            [second.part_id.as_bytes()],
+                            |r| r.get(0).map(Uuid::from_bytes),
+                        )?;
+                        created = Some(id);
+                        Ok(vec![scene, id])
+                    },
+                )
+                .unwrap();
+            });
+        });
+        let calls = log.0.take();
+        assert_eq!(calls.len(), 1);
+        let (before, after) = &calls[0];
+        assert_eq!(before[0], after[0]);
+        assert_eq!(
+            pairs(after),
+            [
+                (Some(c.c20), Some(scene)),
+                (
+                    Some(if other { c.c21 } else { c.c20 }),
+                    Some(created.unwrap())
+                )
+            ]
+        );
+        assert_eq!(count, if other { 2 } else { 1 });
+    }
 }
