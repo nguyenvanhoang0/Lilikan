@@ -4,7 +4,7 @@ import ProgressSample from "./ProgressSample.svelte";
 
 export default [
   {
-    id: "progress",
+    id: "progress-sample",
     place: "story",
     titleKey: "progress.title",
     order: 30,

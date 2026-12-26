@@ -8,7 +8,9 @@ import {
 
 const LANGUAGES = new Intl.DisplayNames("vi", { type: "language" });
 
-export const chapterName = (chapter: ProgressChapter): string =>
+export const chapterName = (
+  chapter: Pick<ProgressChapter, "chapter_no" | "title">,
+): string =>
   chapter.chapter_no === null
     ? chapter.title
     : t("progress.chapter", {

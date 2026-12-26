@@ -2,6 +2,13 @@
 // trên trình duyệt dùng bản mẫu `sample-commands.ts` cùng kiểu, nên Thư viện, Studio và khởi động đi chung
 // một đường mã. Chỉ gồm lệnh đã có ở adapter `src-tauri/` (Bàn giao P-B05); `cfgActivityMark` thêm ở P-B14.
 import {
+  pubStoryProgressGet,
+  pubTargetCreate,
+  pubRecordAdd,
+  pubRecordBind,
+  pubReadinessConfirm,
+  pubReadinessRevoke,
+  libProgressRevoke,
   cfgActivityMark,
   cfgDiagMark,
   cfgIncidentGet,
@@ -47,6 +54,14 @@ export function newOpId(): OpId {
 }
 
 export interface WritingCommands {
+  readonly pubStoryProgressGet: typeof pubStoryProgressGet;
+  readonly pubTargetCreate: typeof pubTargetCreate;
+  readonly pubRecordAdd: typeof pubRecordAdd;
+  readonly pubRecordBind: typeof pubRecordBind;
+  readonly pubReadinessConfirm: typeof pubReadinessConfirm;
+  readonly pubReadinessRevoke: typeof pubReadinessRevoke;
+  readonly libProgressRevoke: typeof libProgressRevoke;
+
   readonly vaultLastGet: typeof vaultLastGet;
   readonly vaultOpen: typeof vaultOpen;
   readonly vaultBackupAuto: typeof vaultBackupAuto;
@@ -119,6 +134,13 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   edResumeSet,
   cfgDiagMark,
   cfgIncidentGet,
+  pubStoryProgressGet,
+  pubTargetCreate,
+  pubRecordAdd,
+  pubRecordBind,
+  pubReadinessConfirm,
+  pubReadinessRevoke,
+  libProgressRevoke,
   cfgActivityMark,
   cfgScopeGet,
 };

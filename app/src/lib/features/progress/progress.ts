@@ -8,6 +8,7 @@ export type ProgressTab = "chapters" | "stock" | "records";
 
 export interface SavedRevision {
   readonly revision_id: string;
+  readonly pickable?: boolean;
   readonly version_no: number;
 }
 
@@ -22,7 +23,8 @@ export interface ProgressChapter {
   readonly title: string;
   readonly volume_id: string | null;
   // Mốc đã xác nhận trước khi tính Sẵn sàng đăng và Đã đăng.
-  readonly stage: Exclude<StageCode, "ready" | "published">;
+  readonly doc_id?: string | null;
+  readonly stage: null | Exclude<StageCode, "ready" | "published">;
   // Các bản đã lưu, cũ trước mới sau.
   readonly revisions: readonly SavedRevision[];
 }
@@ -56,6 +58,8 @@ export interface PublicationRecord {
   readonly language_tag: string;
   readonly record_kind: RecordKind;
   readonly replaces_publication_id: string | null;
+  readonly local_day?: number;
+  readonly tz_offset_min?: number;
   readonly published_utc_ms: number;
   readonly published_link: string | null;
   // `null` là lần đăng chưa gắn bản, hoặc lần gỡ.
@@ -63,6 +67,7 @@ export interface PublicationRecord {
 }
 
 export interface ProgressData {
+  readonly connected?: boolean;
   readonly story_title: string;
   // Ngôn ngữ mặc định của Truyện: nhãn chỉ xét lần đăng ở ngôn ngữ này.
   readonly language_tag: string;
@@ -120,9 +125,10 @@ const STAGE_AXES: readonly (readonly StageCode[])[] = [
 
 // Nhãn bị tắt thì lấy nhãn bật gần nhất phía trước trong cùng trục; không có thì để trống.
 export function shownStage(
-  stage: StageCode,
+  stage: StageCode | null,
   enabled: readonly StageCode[],
 ): StageCode | null {
+  if (!stage) return null;
   const axis = STAGE_AXES.find((codes) => codes.includes(stage)) ?? [];
   return (
     axis
@@ -208,12 +214,22 @@ export function applyAction(
 }
 
 // Mới trước cũ sau; cùng thời điểm thì lần ghi sau đứng trước.
+export function localDay(
+  ms: number,
+  offset = -new Date(ms).getTimezoneOffset(),
+) {
+  return Math.floor((ms + offset * 60000) / 86400000);
+}
 export function newestFirst(
   records: readonly PublicationRecord[],
 ): PublicationRecord[] {
   return records
     .toReversed()
-    .toSorted((a, b) => b.published_utc_ms - a.published_utc_ms);
+    .toSorted(
+      (a, b) =>
+        (b.local_day ?? localDay(b.published_utc_ms)) -
+        (a.local_day ?? localDay(a.published_utc_ms)),
+    );
 }
 
 export function latestRecord(
@@ -254,7 +270,7 @@ export function untargetedMark(
 }
 
 export interface ChapterStatus {
-  readonly stage: StageCode;
+  readonly stage: StageCode | null;
   // Lần đăng còn hiệu lực gần nhất trong các đích đang xét.
   readonly live: PublicationRecord | null;
   readonly ready: Readiness | null;

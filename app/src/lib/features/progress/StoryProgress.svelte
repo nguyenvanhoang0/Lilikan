@@ -1,0 +1,276 @@
+<script lang="ts">
+  import { onMount, untrack } from "svelte";
+  import { appCommands } from "../../bridge/app-commands";
+  import { newOpId } from "../../bridge/commands";
+  import { registerPendingProgress } from "../../workspace/pending-progress";
+  import { t } from "../../i18n/translate";
+  import type { FeatureViewProps } from "../../shell/registry";
+  import type { StoryId } from "../../types/gen/StoryId";
+  import type { ContextId } from "../../types/gen/ContextId";
+  import type { AppError } from "../../types/gen/AppError";
+  import type { PubStoryProgressGetRes } from "../../types/gen/PubStoryProgressGetRes";
+  import Dialog from "../../ui/overlay/Dialog.svelte";
+  import TextField from "../../ui/basic/TextField.svelte";
+  import Button from "../../ui/basic/Button.svelte";
+  import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import ProgressPage from "./ProgressPage.svelte";
+  import { prepare, attempt } from "./progress-write";
+  import type { ProgressAction, ProgressData } from "./progress";
+  let { params }: FeatureViewProps = $props();
+  const story = untrack(() => params.get("story")) as StoryId | null;
+  const app = appCommands();
+  const vault = app.vaultFolder();
+  let context: ContextId;
+  let data = $state.raw<PubStoryProgressGetRes>();
+  let page = $state<{ flush: () => void }>();
+  let adding = $state(false),
+    name = $state(""),
+    saving = $state(false),
+    addError = $state("");
+  let error = $state(""),
+    failed = $state(""),
+    waiting = $state(""),
+    retryable = $state(false);
+  let warned = false;
+  let disposed = false;
+  let loadingError = $state(false);
+  const queue: {
+    send: () => Promise<unknown>;
+    name: string;
+    done: () => void;
+  }[] = [];
+  let running: Promise<void> | undefined;
+  const view = $derived(
+    data
+      ? ({
+          ...data,
+          connected: true,
+          enabled_stages: [
+            "planned",
+            "writing",
+            "draft_done",
+            "edited",
+            "ready",
+            "published",
+          ],
+        } as ProgressData)
+      : null,
+  );
+  function describe(e: unknown) {
+    return t("loi." + ((e as AppError)?.code ?? "internal.bug"));
+  }
+  async function read() {
+    if (
+      !story ||
+      !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(story)
+    ) {
+      globalThis.location.hash = "#/library";
+      return;
+    }
+    if (!context)
+      context = (await app.libStoryGet({ story_id: story })).context_id;
+    const result = await app.pubStoryProgressGet({ context_id: context });
+    if (!disposed && vault === app.vaultFolder()) data = result;
+  }
+  async function load() {
+    loadingError = false;
+    try {
+      await read();
+    } catch (e) {
+      if (
+        !disposed &&
+        !context &&
+        ["notfound.object", "input.invalid"].includes((e as AppError).code)
+      )
+        globalThis.location.hash = "#/library";
+      else {
+        error = describe(e);
+        loadingError = true;
+      }
+    }
+  }
+  // Chỉ đầu hàng được gửi. Khi A chưa rõ kết quả, giữ cả yêu cầu A và việc B phía sau.
+  async function run(manual: boolean) {
+    while (queue.length) {
+      const work = queue[0];
+      let problem: unknown;
+      try {
+        if (app.vaultFolder() !== vault) throw new Error("Vault changed");
+        try {
+          await attempt(work.send);
+        } catch (e) {
+          if (manual || !(e as AppError).retry) throw e;
+          await attempt(work.send);
+        }
+      } catch (e) {
+        problem = e;
+      }
+      manual = false;
+      try {
+        await read();
+      } catch (e) {
+        loadingError = true;
+        error = describe(e);
+      }
+      work.done();
+      if (problem) {
+        page?.flush();
+        failed = work.name;
+        retryable = !!(problem as AppError).retry;
+        if (!retryable) queue.shift();
+        waiting = queue
+          .slice(retryable ? 1 : 0)
+          .map((w) => w.name)
+          .join(", ");
+        error = describe(problem);
+        if ((problem as AppError).code === "module.off")
+          app.features.invalidate();
+        return;
+      }
+      queue.shift();
+    }
+  }
+  function start(manual = false) {
+    running ??= run(manual).finally(() => {
+      running = undefined;
+    });
+    return running;
+  }
+  function capture(action: ProgressAction) {
+    const job = prepare(app, context, data!, action);
+    return () => enqueue(job);
+  }
+  function enqueue(job: ReturnType<typeof prepare>) {
+    warned = false;
+    return new Promise<void>((done) => {
+      queue.push({ ...job, done });
+      if (!error) void start();
+      else
+        waiting = queue
+          .slice(retryable ? 1 : 0)
+          .map((w) => w.name)
+          .join(", ");
+    });
+  }
+  async function drain(closing: boolean) {
+    page?.flush();
+    // onclose của thông báo đợi tác vụ Hoàn tác trong cùng lượt.
+    await Promise.resolve();
+    while (running) await running;
+    await creating;
+    if (!queue.length && !failed && !(adding && addError)) return true;
+    if (closing && warned) return true;
+    if (closing) warned = true;
+    return false;
+  }
+  function retry() {
+    error = "";
+    failed = "";
+    waiting = "";
+    warned = false;
+    if (loadingError)
+      void load().then(() => {
+        if (!loadingError && queue.length) void start(retryable);
+      });
+    else void start(retryable);
+  }
+  let creating: Promise<void> | undefined;
+  let lastTarget:
+    { name: string; op_id: ReturnType<typeof newOpId> } | undefined;
+  async function add() {
+    if (!story || saving || !name.trim()) return;
+    saving = true;
+    addError = "";
+    warned = false;
+    if (lastTarget?.name !== name.trim())
+      lastTarget = { name: name.trim(), op_id: newOpId() };
+    const req = { story_id: story, ...lastTarget };
+    const create = () => app.pubTargetCreate(req);
+    try {
+      try {
+        await attempt(create);
+      } catch (e) {
+        if (!(e as AppError).retry) throw e;
+        await attempt(create);
+      }
+      await read();
+      adding = false;
+      name = "";
+    } catch (e) {
+      addError = describe(e);
+    } finally {
+      saving = false;
+    }
+  }
+  onMount(() => {
+    void load();
+    const unregister = registerPendingProgress(drain);
+    return () => {
+      disposed = true;
+      unregister();
+    };
+  });
+</script>
+
+{#if error}
+  <div role="alert" class="warning">
+    <span>
+      {error}
+      {#if failed}{t("progress.failed", { name: failed })}{/if}
+      {#if waiting}{t("progress.waiting", { name: waiting })}{/if}
+    </span>
+    {#if retryable || loadingError}<Button
+        label={t("ui.basic.error_state.retry")}
+        onclick={retry}
+      />
+    {:else}<Button label={t("progress.continue")} onclick={retry} />{/if}
+  </div>
+{/if}
+{#if view && data}
+  <ProgressPage
+    bind:this={page}
+    data={view}
+    situation={!data.enabled
+      ? "off"
+      : app.readOnly() || !!error
+        ? "read_only"
+        : "normal"}
+    {capture}
+    onretry={retry}
+    onstory={() => (globalThis.location.hash = "#/story/" + story)}
+    onadd={() => (adding = true)}
+  />
+{:else if !error}<LoadingState />{/if}
+<Dialog bind:open={adding} title={t("progress.add_target")}>
+  <TextField label={t("progress.target_name")} bind:value={name} required />
+  {#if addError}<p role="alert">{addError}</p>{/if}
+  {#snippet footer()}
+    <Button
+      label={t("progress.dialog.cancel")}
+      disabled={saving}
+      onclick={() => {
+        adding = false;
+        addError = "";
+      }}
+    />
+    <Button
+      label={t("progress.add")}
+      disabled={saving || !name.trim()}
+      onclick={() => {
+        creating = add();
+      }}
+    />
+  {/snippet}
+</Dialog>
+
+<style>
+  .warning {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-control);
+    overflow-wrap: anywhere;
+  }
+</style>

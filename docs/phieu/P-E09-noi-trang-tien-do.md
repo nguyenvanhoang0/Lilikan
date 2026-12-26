@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện, đóng cửa sổ; Tiến độ của Truyện đang đăng.
 - **Bản sửa của** Không có. Phiếu nối của [P-B73](P-B73-trang-tien-do-va-ghi-lan-dang.md). Màn mẫu và mười lệnh `pub_*` đã có, app thật chưa có lối vào. Chủ dự án đồng ý viết 26/12 18:24.
 
-- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-B73](P-B73-trang-tien-do-va-ghi-lan-dang.md), [P-B55](P-B55-lenh-tauri-tien-do.md), [P-M62](P-M62-thu-hoi-moc-khong-dich.md), [P-M80](P-M80-lan-dang-ghi-sau-la-moi-nhat.md), [P-B97](P-B97-xuat-markdown-that.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -88,7 +88,7 @@ Truyện đăng kỳ «Mùa gió chướng» chưa ghi nơi đăng nào. Tác gi
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch: luồng gửi, đóng cửa sổ, đổi kho)
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch: luồng gửi, đóng cửa sổ, đổi kho)
 - [ ] Lệnh đọc và bộ thử
 - [ ] Ca đỏ của giao diện trên cầu mẫu
 - [ ] Nối màn, hàng gửi, cổng đóng, lối vào
@@ -107,7 +107,7 @@ Truyện đăng kỳ «Mùa gió chướng» chưa ghi nơi đăng nào. Tác gi
 - [ ] Kho chỉ đọc: xem được, mọi nút ghi mờ, kể cả «Thêm nơi đăng».
 - [ ] 3.000 Chương: ghi số đo lượt đọc ở Bàn giao; số câu SQL như khi có 5 Chương.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py`, `pnpm` (lint, check, build), Node và Playwright đạt; CI xanh.
-- [ ] **Người kiểm:** trên app Windows, ghi một lần đăng rồi đóng app ngay, mở lại.
+- [ ] **Người kiểm:** trên app Windows, ghi một lần đăng rồi đóng app ngay, mở lại. (chờ người kiểm)
 
 ## Không làm
 

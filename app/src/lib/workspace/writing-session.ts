@@ -1,3 +1,4 @@
+import { sendPendingProgress } from "./pending-progress";
 // Phiên viết một Doc ở khung chính (phiếu P-B10, 09 "Mở tài liệu và Viết tiếp"): nối vòng tự lưu của P-B05 và
 // ghi điểm Viết tiếp. Đổi Chương, rời trang và đóng cửa sổ đi qua một cổng kết phiên (17 §5.2, bất biến kết phiên):
 //   1. khóa vùng viết, lấy vị trí con trỏ, chốt `session_end` và chờ kết quả; chỉ khi thành công mới rời Doc;
@@ -148,7 +149,15 @@ async function closeWindow(): Promise<boolean> {
     cancelClose();
     return false;
   }
-  await Promise.all([sendPendingMeasures(), sendPendingMarks()]);
+  const [sent] = await Promise.all([
+    sendPendingProgress(true),
+    sendPendingMeasures(),
+    sendPendingMarks(),
+  ]);
+  if (!sent) {
+    cancelClose();
+    return false;
+  }
   // Giữ trạng thái đang đóng: cửa sổ sắp bị hủy, trừ khi thao tác đóng đã bị hủy trong lúc chờ (P-B13).
   return generation === closeGeneration;
 }
@@ -158,7 +167,15 @@ async function closeWindow(): Promise<boolean> {
 export async function discardAndClose(): Promise<boolean> {
   const generation = closeGeneration;
   activeSession?.dispose();
-  await Promise.all([sendPendingMeasures(), sendPendingMarks()]);
+  const [sent] = await Promise.all([
+    sendPendingProgress(true),
+    sendPendingMeasures(),
+    sendPendingMarks(),
+  ]);
+  if (!sent) {
+    cancelClose();
+    return false;
+  }
   return generation === closeGeneration;
 }
 
