@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `undo_merge` của M2; phiếu nối gộp hồ sơ (dự kiến).
 - **Bản sửa của** Không có. Câu hỏi của [P-M65](P-M65-gop-ho-so-chuyen-menh-de.md) (#860), người duyệt đã chạy lại. chủ dự án đồng ý 25/12 21:22: cho hoàn tác theo thứ tự ngược, đặt phép kiểm ở lõi để mọi chỗ gọi đều đúng. Sửa 26/12 (TL) theo mô phỏng #906, chủ dự án đồng ý 08:30: chốt cách biết lượt gộp nào sau, `detail` và thứ tự kiểm.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #906 đã duyệt 26/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #906 đã duyệt 26/12 · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md), [P-M65](P-M65-gop-ho-so-chuyen-menh-de.md) đã gộp); **Mở khóa** phiếu nối gộp hồ sơ (dự kiến)
 
 ## Mục lục đọc
@@ -69,7 +69,7 @@ Hiện nay hoàn tác lượt đầu trước vẫn chạy: Hạnh mất vai «b
 
 - [x] Tám ca của Bảng ca đạt; ca 1, 3, 7, 8 đỏ trước khi sửa.
 - [x] Bộ thử gộp hiện có đạt; ca nào đang hoàn tác lệch thứ tự thì liệt kê ở PR trước khi đổi.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #925, duyệt vòng 1 Đạt, CI xanh, gộp `5f19dfe` 26/12)
 
 ## Không làm
 
