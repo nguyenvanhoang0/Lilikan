@@ -84,9 +84,9 @@ Màn soạn hồ sơ; gộp hồ sơ (chờ [P-M65](P-M65-gop-ho-so-chuyen-menh-
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 15/15 mục phiếu, Rust 1/1, TS 1/1. Đọc thêm SO_HUU, danh mục, lỗi, mẫu PR để đối chiếu. Tra chữ ký và đoạn liên quan trong catalog, profile, section, value, definition, edit của M2 và bộ thử để nối lệnh, giữ tương thích. Tra core_events, ideas để nhận diện lượt gửi lại, package/capture, records, load và bộ thử Tauri để xác định dữ liệu đi theo gói.
-- **Đã xong** Mười lệnh và kiểu TS, ghi theo hồ sơ hoặc phạm vi. Cùng giao dịch kiểm tên, sắp thứ tự, xử lý tham chiếu, cập nhật hồ sơ và phát sự kiện khi thay đổi. Kiểm qua IPC, mở lại kho và phục hồi trường có giá trị.
-- **Kiểm** Có ca đỏ ở lõi và IPC. Bộ đầy đủ đạt cục bộ, cargo test 2.758 đạt, 7 bỏ qua. Sau khi bổ sung kiểm đổi mã mục lúc gửi lại, kiểm riêng 29/29 ca IPC Wiki, fmt và Clippy đạt. Các kiểm Python và ba lệnh pnpm đạt. setup_env thiếu sudo, dùng môi trường Lilikan sẵn có. quick_check hết giờ, đã kiểm riêng.
-- **Còn mở** Theo dõi CI trên PR #919. Không sửa bộ đóng gói.
-- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
-- **Câu hỏi cho chủ dự án** Gói hiện chỉ mang định nghĩa và tùy chọn gắn với giá trị. Đã tái hiện mất trường chưa dùng khi phục hồi. Có tách phiếu lưu toàn bộ từ điển không? Mục gốc nhận diện theo mã, phát hiện đổi sang mã chưa có bằng sự kiện còn lưu của lượt ghi. Nếu lượt đầu giữ mục đã có thì không có sự kiện để đối chiếu. Có cần phân biệt trường hợp này không? Mặc định vị trí từ 0, vượt cuối thì nối cuối. ID tùy chọn đầu dùng UUID v5 với tên là vị trí thập phân từ 0. «Vai trò» là trường lựa chọn tự tạo vì role có sẵn là chữ.
+- **Đã đọc 6/6 mục bước + 15/15 mục phiếu**. Đã đối chiếu báo cáo vòng 1, quyết định TL và góp ý theo dòng. Đọc thêm các đoạn trong storage/mod.rs, writer.rs và workspace_marks.rs để kiểm vòng đời kết nối, rollback và commit_seq. Tra core_events.rs, commands/fields.rs, adapter, trạng thái phiên và bộ thử Wiki để kiểm đường gọi IPC và số sự kiện.
+- **Đã xong** Mười lệnh Wiki và kiểu TS. Trong MHT-05/06, mỗi hồ sơ nhớ lượt thêm mục gần nhất trên kết nối ghi của kho, gồm op_id, mã mục và vị trí, kể cả khi mục đã có. Bảng tạm cùng giao dịch, không migration. Gửi lại đúng giữ nguyên trang, giờ sửa, số sự kiện và commit_seq. Đổi mã hoặc vị trí trả conflict.state. Lượt lỗi không thay thế lượt đã thành công. Sáu lệnh ghi theo hồ sơ trả module.off kèm wiki.prof khi tắt Wiki. Đã tách rõ các nhánh kiểm và SQL thêm tùy chọn.
+- **Kiểm** `cargo test -p lilikan --bin lilikan m81_r1_` đỏ 2/2 trước sửa vì cả hai thứ tự đều trả thành công khi đổi mã. Sau sửa xanh 2/2. IPC Wiki 32/32. Bộ đầy đủ đạt, cargo test 2.883 đạt, 7 bỏ qua. fmt, Clippy, hai bộ kiểm SQLite và hợp đồng, mọi tools/check_*.py và ba lệnh pnpm đạt.
+- **Còn mở** Theo TL và P-M34, phục hồi mục con, định nghĩa, giá trị và tùy chọn «Phụ» đã chọn. «Chính» chưa chọn và định nghĩa chưa dùng thuộc phiếu từ điển riêng. Dấu gửi lại chỉ tồn tại trong phiên theo MHT-06.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không còn câu hỏi về phạm vi sửa vòng 1.
