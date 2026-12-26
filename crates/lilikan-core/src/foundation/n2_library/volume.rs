@@ -479,7 +479,7 @@ fn archive_children(
     Ok(children)
 }
 
-pub(super) fn read_volumes(conn: &Connection, story_id: StoryId) -> Result<Vec<Volume>, AppError> {
+pub(crate) fn read_volumes(conn: &Connection, story_id: StoryId) -> Result<Vec<Volume>, AppError> {
     let mut stmt = conn.prepare(
         "SELECT v.volume_id, v.title, v.cover_asset_id FROM volumes v
          JOIN objects o ON o.object_id = v.volume_id

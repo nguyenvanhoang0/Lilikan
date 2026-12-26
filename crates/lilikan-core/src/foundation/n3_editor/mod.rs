@@ -676,8 +676,8 @@ fn creation_recorded(
 
 /// Đọc ngôn ngữ của chỗ chứa trong giao dịch tạo Doc. Kho cũ thiếu Thư viện
 /// hoặc thiết lập rỗng dùng mặc định danh mục. Giá trị sai kiểu trả `db.integrity`.
-pub(super) fn default_doc_language(
-    tx: &Transaction<'_>,
+pub(crate) fn default_doc_language(
+    tx: &Connection,
     context: ContextId,
     volume: Option<VolumeId>,
 ) -> Result<String, AppError> {
