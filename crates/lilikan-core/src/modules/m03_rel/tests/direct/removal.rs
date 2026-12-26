@@ -538,35 +538,103 @@ fn mentor_cycle_after_edit() {
     }
 }
 
-// Nghiệm thu P-M52: 23, chỉ rõ danh sách có lỗi.
+// Nghiệm thu P-M52: 23, kiểm cả trường, UUID và toàn bộ kho trước/sau.
+fn reject_direction(
+    f: &Fixture,
+    source: &Relation,
+    mode: RemovalMode,
+    field: &str,
+    blocked: Option<Uuid>,
+) {
+    let error = f.reject("input.invalid", || f.drop_type(source.type_id, mode));
+    assert_eq!(error.detail, blocked.map(|id| id.to_string()));
+    assert_issue(error, field, "invalid");
+}
+
 #[test]
 fn foreign_or_unneeded_direction() {
     let f = setup();
     let a = f.put("kết nghĩa", 0, 1);
     let b = f.put("bảo hộ", 1, 2);
-    for (r, name, id) in [
-        (&a, "bảo hộ", b.id),
-        (&a, "liên minh", a.id),
-        (&b, "kết nghĩa", b.id),
-    ] {
-        for (reversed, kept, field) in [(vec![id], vec![], "reversed"), (vec![], vec![id], "kept")]
-        {
-            assert_issue(
-                f.reject("input.invalid", || {
-                    f.drop_type(
-                        r.type_id,
-                        Convert {
-                            to: f.ty(name),
-                            reversed,
-                            kept,
-                        },
-                    )
-                }),
-                field,
-                "invalid",
-            );
+    for (reversed, kept) in [(vec![], vec![b.id]), (vec![b.id], vec![])] {
+        reject_direction(
+            &f,
+            &a,
+            Convert {
+                to: b.type_id,
+                reversed,
+                kept,
+            },
+            "kept",
+            Some(a.id),
+        );
+    }
+    for (r, to) in [(&a, f.ty("liên minh")), (&b, a.type_id)] {
+        for (reversed, kept, field) in [
+            (vec![r.id], vec![], "reversed"),
+            (vec![], vec![r.id], "kept"),
+        ] {
+            reject_direction(&f, r, Convert { to, reversed, kept }, field, Some(r.id));
         }
     }
+}
+
+#[test]
+fn foreign_only_direction_has_no_detail() {
+    let f = setup();
+    let a = f.put("kết nghĩa", 0, 1);
+    let b = f.put("bảo hộ", 1, 2);
+    for (reversed, kept, field) in [
+        (vec![], vec![a.id, b.id], "kept"),
+        (vec![b.id], vec![a.id], "reversed"),
+        (vec![b.id], vec![a.id, b.id], "reversed"),
+    ] {
+        reject_direction(
+            &f,
+            &a,
+            Convert {
+                to: b.type_id,
+                reversed,
+                kept,
+            },
+            field,
+            None,
+        );
+    }
+}
+
+fn two_missing_directions(same_time: bool) {
+    let f = setup();
+    let mut a = f.edge("kết nghĩa", 0, 1, vec![]);
+    let mut c = f.edge("kết nghĩa", 1, 2, vec![]);
+    // ID lớn được tạo trước để phân biệt hai tiêu chí sắp xếp.
+    if a.id < c.id {
+        std::mem::swap(&mut a.id, &mut c.id)
+    }
+    f.add(&a).unwrap();
+    create_relation(&f.vault, &f.wiki, &c, if same_time { 3 } else { 4 }).unwrap();
+    let b = f.put("bảo hộ", 2, 3);
+    reject_direction(
+        &f,
+        &a,
+        Convert {
+            to: b.type_id,
+            reversed: vec![b.id],
+            kept: vec![],
+        },
+        "kept",
+        Some(if same_time { c.id } else { a.id }),
+    );
+}
+
+#[test]
+fn foreign_direction_after_first_created_source() {
+    two_missing_directions(false)
+}
+
+#[test]
+fn foreign_direction_after_first_source_by_id_on_tie() {
+    two_missing_directions(true)
 }
 
 // Nghiệm thu P-M52: 24, tập biên bỏ qua thứ tự, ID, ghi chú và phần tử lặp.
