@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-25 17:50 (UTC+07:00)
 - **Ảnh hưởng đến** tổng hợp Tiến độ của [P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md), lệnh `pub_record_add`, codec `m09_pub`; phiếu nối màn Tiến độ (dự kiến).
-- **Bản sửa của** Không có. Câu hỏi của [P-B55](P-B55-lenh-tauri-tien-do.md) (#741): màn gửi 12 giờ trưa cho mọi ngày đã qua, nên hai lần đăng của cùng ngày trùng giờ và lõi chọn theo ID, tức là ngẫu nhiên. chủ dự án đồng ý 25/12 17:46: lấy lần ghi sau. Sửa 25/12 (TL) theo mô phỏng #884, chủ dự án đồng ý 21:22: thêm hàm chọn mốc «Đã đăng», phạm vi của lần ghi, kiểu và dấu của độ lệch, kiểm miền ở codec.
+- **Bản sửa của** Không có. Câu hỏi của [P-B55](P-B55-lenh-tauri-tien-do.md) (#741): màn gửi 12 giờ trưa cho mọi ngày đã qua, nên hai lần đăng của cùng ngày trùng giờ và lõi chọn theo ID, tức là ngẫu nhiên. chủ dự án đồng ý 25/12 17:46: lấy lần ghi sau. Sửa 25/12 (TL) theo mô phỏng #884, chủ dự án đồng ý 21:22: thêm hàm chọn mốc «Đã đăng», phạm vi của lần ghi, kiểu và dấu của độ lệch, kiểm miền ở codec. Sửa 26/12 (TL) theo báo cáo định kì #409 lượt 26/12 07:30, chủ dự án đồng ý 08:30: lần ghi tính chung cho mọi đích.
 
 - **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #884 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M36](P-M36-codec-goi-tien-do-dang-ky.md), [P-M39](P-M39-tien-do-trung-gio-dang.md), [P-B55](P-B55-lenh-tauri-tien-do.md) đã gộp); **Mở khóa** phiếu nối màn Tiến độ (dự kiến)
@@ -40,7 +40,7 @@ Hôm qua tác giả đăng Chương 3 bản v1, rồi thấy lỗi nên đăng l
 
 1. **Thứ tự lần đăng** trong cùng Chương, ngữ cảnh, ngôn ngữ, đích: **ngày đăng** giảm dần; cùng ngày thì **lần ghi** giảm dần; sau đó mới tới giờ đăng, độ sâu thay thế của P-M39, rồi ID. Ví dụ: ghi lúc 15:00 cho hôm nay, sau đó ghi thêm một lần cho cùng ngày này với giờ 12:00, thì lần ghi sau đứng trên.
 2. **Ngày đăng là ngày địa phương lúc tác giả chọn**, không đổi khi mang kho sang múi giờ khác. Vì vậy lưu độ lệch múi giờ của ngày đó cùng lần đăng (A1.2 #107).
-3. **Lần ghi tăng nghiêm ngặt.** Đồng hồ máy lùi hay hai lần ghi cùng mili giây thì lần ghi sau vẫn lớn hơn mọi lần đã có của cùng khóa ở Bất biến 1.
+3. **Lần ghi tăng nghiêm ngặt.** Đồng hồ máy lùi hay hai lần ghi cùng mili giây thì lần ghi sau vẫn lớn hơn mọi lần đã có của cùng Chương, ngữ cảnh, ngôn ngữ, **ở mọi đích**. Tính riêng từng đích thì khi đồng hồ lùi, mốc «Đã đăng» (Bất biến 6, không có đích) đứng ở bản cũ.
 4. **Hàng cũ không có lần ghi** đứng dưới hàng có lần ghi của cùng ngày; giữa chúng với nhau theo đúng thứ tự P-M39. Hàng cũ không có độ lệch thì ngày tính theo UTC.
 5. **Đi theo gói.** Hai giá trị mới có trong sao lưu, phục hồi, nhập, Sao chép. Gói cũ thiếu chúng vẫn nhập được; nhập lại gói cũ sau khi đã nhập không sinh khác biệt giả.
 6. **Một phép chọn dùng chung** cho bốn chỗ đọc như P-M39, **và** cho `confirm_latest_bound` (`records.rs`), hàm đặt mốc «Đã đăng» của N2. Hàm này hiện xếp riêng theo giờ đăng rồi ID; sót nó thì mốc đứng ở v1. Nó không lọc theo đích, vì mốc của N2 không có đích.
@@ -62,6 +62,7 @@ Hôm qua tác giả đăng Chương 3 bản v1, rồi thấy lỗi nên đăng l
 | 11 | Gửi lại `pub_record_add` cùng `op_id`; cùng `op_id` nhưng khác độ lệch | ID cũ, giờ ghi không đổi; `conflict.state` |
 | 12 | Độ lệch ngoài −840…840 phút; ngày mai | `input.invalid` (`tz_offset_min`, `published_utc_ms`), không ghi; gói mang độ lệch ngoài miền thì `io.unreadable` |
 | 13 | Migration trên kho có sẵn lần đăng | mọi hàng nguyên, đọc như ca 6 |
+| 14 | Đăng v1 lên đích A, đồng hồ lùi một giờ, đăng v2 lên đích B cùng ngày | mốc «Đã đăng» của N2 theo v2 |
 
 ## Phạm vi sửa
 
@@ -69,7 +70,7 @@ Hôm qua tác giả đăng Chương 3 bản v1, rồi thấy lỗi nên đăng l
 
 ## Hợp đồng
 
-- `pub_records` thêm `recorded_utc_ms INTEGER`, `tz_offset_min INTEGER`, cả hai trống được. Ghi mới luôn điền cả hai. `recorded_utc_ms` là số lớn hơn giữa `now` và (lớn nhất của cùng khóa, tính cả lần gỡ, chỉ hàng `edition_id` trống) + 1, cộng không tràn số.
+- `pub_records` thêm `recorded_utc_ms INTEGER`, `tz_offset_min INTEGER`, cả hai trống được. Ghi mới luôn điền cả hai. `recorded_utc_ms` là số lớn hơn giữa `now` và (lớn nhất của cùng Chương, ngữ cảnh, ngôn ngữ, ở mọi đích, tính cả lần gỡ, chỉ hàng `edition_id` trống) + 1, cộng không tràn số.
 - Migration chặn miền −840…840 bằng `CHECK` (trống được). Ngày địa phương tính bằng phép chia làm tròn xuống, đúng cả với giờ trước 1970.
 - `NewPublication`, `PubRecordAddReq` thêm `tz_offset_min` bắt buộc (phút cộng vào UTC để ra giờ địa phương, như `read_goal_progress`; UTC+07:00 là `+420`, **ngược dấu** `Date.getTimezoneOffset()` của JS), kiểu `i32`. Hiện chưa màn nào gọi `pub_record_add` nên không cần giữ dạng cũ.
 - `Publication`, `PubRecord` trả thêm `recorded_utc_ms`, `tz_offset_min` (trống được) để màn hiện đúng ngày.
@@ -91,7 +92,7 @@ Hôm qua tác giả đăng Chương 3 bản v1, rồi thấy lỗi nên đăng l
 
 ## Nghiệm thu
 
-- [ ] Mười ba ca của Bảng ca đạt; ca 1 (một trong hai thứ tự ID), 2, 4, 5, 7 đỏ trước khi sửa; ca 3, 6 là hồi quy.
+- [ ] Mười bốn ca của Bảng ca đạt; ca 1 (một trong hai thứ tự ID), 2, 4, 5, 7, 14 đỏ trước khi sửa; ca 3, 6 là hồi quy.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

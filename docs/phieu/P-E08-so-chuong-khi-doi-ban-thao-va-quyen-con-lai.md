@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-25 21:27 (UTC+07:00)
 - **Ảnh hưởng đến** hộp Tạo chương từ bản thảo ([P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md)), hộp Dời Chương của [P-E02](P-E02-tao-quyen-va-doi-chuong-that.md).
-- **Bản sửa của** Không có. Lượt duyệt #870: `draft-moves.ts` đếm Chương có loại `chapter`, còn lõi ghi loại `main`; và câu 2 về Quyển trống ở lại sau khi Hủy. TL đã đối chiếu: loại dựng sẵn của lõi là `main`, cầu mẫu ghi `chapter` nên mọi ca Playwright vẫn xanh. chủ dự án đồng ý 25/12 21:22.
+- **Bản sửa của** Không có. Lượt duyệt #870: `draft-moves.ts` đếm Chương có loại `chapter`, còn lõi ghi loại `main`; và câu 2 về Quyển trống ở lại sau khi Hủy. TL đã đối chiếu: loại dựng sẵn của lõi là `main`, cầu mẫu ghi `chapter` nên mọi ca Playwright vẫn xanh. chủ dự án đồng ý 25/12 21:22. Sửa 26/12 (TL) theo mô phỏng #910, chủ dự án đồng ý 08:30: chỗ đặt hằng, thông báo khi đóng hộp, cách kiểm Quyển còn trống.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #910 đã duyệt 26/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E02](P-E02-tao-quyen-va-doi-chuong-that.md) (#870, cùng `live-moves.ts`); **Mở khóa** —
 
 ## Mục lục đọc
 
-**6 mục · khoảng 700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E08`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**9 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E08`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,7 +19,11 @@
 | 4 | `app/src/lib/bridge/sample-commands.ts` | dòng 957–974 | 957–974 | 60 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 156–164 | 156–164 | 28 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 491–518 | 491–518 | 200 |
-TL thêm mục đọc `features/structure/live-moves.ts` khi P-E02 gộp.
+| 7 | `app/src/lib/shell/toast.ts` | dòng 1–35 | 1–35 | 219 |
+| 8 | `app/tests/draft-move.spec.js` | dòng 600–645 | 600–645 | 225 |
+| 9 | `app/tests/export-markdown.spec.js` | dòng 55–75 | 55–75 | 54 |
+
+TL thêm mục đọc `features/structure/live-moves.ts`, `LiveChapters.svelte` khi P-E02 gộp.
 
 ## Mục tiêu
 
@@ -35,10 +39,11 @@ Trong app thật, Truyện có mười hai Chương. Tác giả chọn «Tạo c
 
 ## Hợp đồng
 
-- **Loại Chương thường** là loại dựng sẵn `main` của lõi. Dùng một hằng có tên ở một chỗ, không dùng `KIND.chapter` (đó là loại **đối tượng**). Rà mọi chỗ khác so `kind_id` với `KIND.chapter` trong `app/`, sửa cùng, liệt kê ở Bàn giao.
+- **Loại Chương thường** là loại dựng sẵn `main` của lõi. Dùng một hằng `MAIN_CHAPTER_KIND` đặt ở `app/src/lib/bridge/` (để `bridge/` không import ngược `features/`), không thêm vào `danh_muc_ma.toml`; không dùng `KIND.chapter` (đó là loại **đối tượng**). Rà mọi chỗ khác so `kind_id` với `KIND.chapter` trong `app/`, sửa cùng, liệt kê ở Bàn giao.
 - **Cầu mẫu** trả `main` như lõi, ở mọi chỗ tạo và đánh số Chương. Dữ liệu thử ghi cứng `kind_id: "chapter"` trong `app/tests/` đổi theo.
-- **Quyển còn lại:** hộp đóng khi Quyển do hộp này tạo vẫn còn và chưa có Chương thì hiện thông báo. **Không** tự xóa, vì lượt dời hết hạn chờ có thể đã ghi. Chương đã vào Quyển đó thì không báo.
-- Lỗi khác hết hạn chờ mà Quyển còn lại (`volume_left`) cũng dùng câu này.
+- **Quyển còn lại:** hộp đóng khi Quyển do hộp này tạo vẫn còn và chưa có Chương thì hiện thông báo. **Không** tự xóa, vì lượt dời hết hạn chờ có thể đã ghi. Chương đã vào Quyển đó thì không báo. Lúc đóng hộp phải **đọc lại** từ kho, không dựa vào danh sách cũ trên màn; đọc lại cũng lỗi thì không báo, vì không chắc Quyển còn trống. Quyển đã có từ trước (`reused`) thì không báo.
+- Thông báo có nút mở Quyển, dùng địa chỉ sẵn có `#/story/<id>/volume/<id>` ở `router.ts`; không cần thêm prop cho trang.
+- Lỗi khác hết hạn chờ mà Quyển còn lại (`volume_left`) cũng dùng câu này khi đóng hộp; câu đã có trong hộp giữ nguyên.
 
 ## Miền hỗ trợ
 
@@ -54,9 +59,9 @@ Trong app thật, Truyện có mười hai Chương. Tác giả chọn «Tạo c
 ## Nghiệm thu
 
 - [ ] Đổi cầu mẫu sang `main` trước: ca đếm số của hộp Tạo chương đỏ, sửa xong thì xanh.
-- [ ] Đặt ở đầu, giữa, cuối, trong Quyển trống: số báo trước bằng số sau khi tạo.
+- [ ] Truyện còn trống, đặt ở giữa, ở cuối, trong Quyển trống (chưa có chỗ chèn trước Chương 1): số báo trước bằng số sau khi tạo.
 - [ ] Hết hạn chờ rồi Hủy: có câu báo; hết hạn chờ nhưng lõi đã dời xong: không báo.
-- [ ] Hủy khi chưa tạo Quyển nào: không báo.
+- [ ] Hủy khi chưa tạo Quyển nào: không báo. Đọc lại lỗi: không báo.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** trên Windows, tạo Chương từ bản thảo vào giữa một Truyện có sẵn nhiều Chương, số báo trước đúng.
 
