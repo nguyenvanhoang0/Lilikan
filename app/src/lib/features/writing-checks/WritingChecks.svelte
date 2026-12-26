@@ -1,0 +1,791 @@
+<!-- Mục Kiểm tra của cột công cụ (phiếu P-B98; A0 `.ck`). Chỉ hiện kết quả và gọi hàm truyền vào; nơi dùng đọc bài,
+     tính lại và tô chỗ trên trang. -->
+<script lang="ts">
+  import { tick } from "svelte";
+  import { t } from "../../i18n/translate";
+  import { showToast } from "../../shell/toast";
+  import type { ViewState } from "../../shell/view-state";
+  import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
+  import Checkbox from "../../ui/basic/Checkbox.svelte";
+  import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import {
+    CHECK_SECTIONS,
+    type CheckBook,
+    type CheckSectionId,
+  } from "./check-book";
+  import type { CheckReport, LengthFinding, RepeatFinding } from "./checks";
+  import CheckRow from "./CheckRow.svelte";
+  import CheckTotals from "./CheckTotals.svelte";
+  import {
+    formatNumber,
+    lengthText,
+    paragraphList,
+    repeatText,
+    scopeLabel,
+    scopesOf,
+    unitOf,
+    type RowText,
+    type WritingPlace,
+  } from "./labels";
+  import { limitsFor, type CheckLanguage } from "./limits";
+  import type { CheckRowData, TotalItem } from "./rows";
+  import {
+    candidateKey,
+    candidateRows,
+    entryKey,
+    mentionRows,
+    type WikiCandidate,
+    type WikiEntry,
+    type WikiNames,
+  } from "./wiki";
+
+  interface Props {
+    // Null khi chưa đọc xong bài.
+    report: CheckReport | null;
+    language: CheckLanguage | null;
+    place: WritingPlace;
+    situation: ViewState;
+    book: CheckBook;
+    // Null khi công cụ Wiki tắt hoặc bài không thuộc Truyện nào: ẩn mục Từ khóa Wiki.
+    wiki: WikiNames | null;
+    // Độ dài dự kiến của Chương.
+    goal?: number;
+    // Số việc của Chương này đang mở ở Cần xử lý.
+    reviewCount?: number;
+    // Trang chứa cột đã có dải báo tình trạng kho thì cột không vẽ lại.
+    showNotice?: boolean;
+    ongo: (key: string, paragraphNos: readonly number[]) => void;
+    onopen: (entry: WikiEntry) => void;
+    onlink: (candidate: WikiCandidate, entry: WikiEntry) => void;
+    onreview: () => void;
+  }
+
+  let {
+    report,
+    language,
+    place,
+    situation,
+    book,
+    wiki,
+    goal,
+    reviewCount = 0,
+    showNotice = true,
+    ongo,
+    onopen,
+    onlink,
+    onreview,
+  }: Props = $props();
+
+  // Số dòng hiện trước «Xem thêm»; chưa có trong `tham_so_mac_dinh.toml`.
+  const ROW_LIMIT = 5;
+  const WIKI_ROW_LIMIT = 6;
+
+  interface PlacedRow extends CheckRowData {
+    readonly paragraphNos: readonly number[];
+  }
+
+  interface Section {
+    readonly id: CheckSectionId;
+    readonly rows: readonly PlacedRow[];
+    readonly totals: readonly TotalItem[];
+    readonly note: string;
+  }
+
+  const id = $props.id();
+  let root = $state<HTMLElement>();
+  let arranging = $state(false);
+  let asking = $state<string>();
+  let dismissedOpen = $state(false);
+
+  const unit = $derived(unitOf(language));
+  const limits = $derived(language && limitsFor(language));
+  const canLink = $derived(
+    situation !== "read_only" && situation !== "busy" && situation !== "locked",
+  );
+  const available = $derived(
+    CHECK_SECTIONS.filter((section) =>
+      section === "wiki"
+        ? wiki !== null
+        : section === "totals" || limits !== null,
+    ),
+  );
+  const shownIds = $derived(
+    book.order.filter(
+      (section) =>
+        available.includes(section) &&
+        (arranging || !book.hidden.includes(section)),
+    ),
+  );
+  const sections = $derived(
+    report ? shownIds.map((section) => sectionOf(section, report)) : [],
+  );
+
+  function dismiss(
+    text: RowText,
+    detail: string,
+    row: Omit<Parameters<CheckBook["dismiss"]>[0], "title" | "detail">,
+  ): void {
+    const scope = scopeLabel(row.scope, place);
+    asking = undefined;
+    book.dismiss({
+      ...row,
+      title: text.title,
+      detail: t("writing_checks.dismissed.detail", { scope, detail }),
+    });
+    showToast({
+      message: t("writing_checks.toast.dismissed", {
+        title: text.title,
+        scope: scope.toLocaleLowerCase("vi"),
+      }),
+    });
+  }
+
+  function repeatRow(finding: RepeatFinding): PlacedRow {
+    const text = repeatText(finding, unit);
+    const detail = t("writing_checks.dismissed.paragraphs", {
+      paragraphs: paragraphList(finding.paragraphNos),
+    });
+    return {
+      ...text,
+      key: finding.key,
+      paragraphNos: finding.paragraphNos,
+      actions: [
+        {
+          label: t("writing_checks.dismiss"),
+          name: t("writing_checks.dismiss.name", {
+            title: text.title,
+          }),
+          run: () => undefined,
+        },
+      ],
+      question: t("writing_checks.dismiss.ask", { text: finding.text }),
+      scopes: scopesOf(place).map((scope) => ({
+        label: scopeLabel(scope, place),
+        name: scopeLabel(scope, place),
+        run: () =>
+          dismiss(text, detail, {
+            key: finding.key,
+            scope,
+            ...(scope === "here" && {
+              paragraphIds: [
+                ...new Set(
+                  finding.ranges.map(({ paragraphId }) => paragraphId),
+                ),
+              ],
+            }),
+          }),
+      })),
+    };
+  }
+
+  function lengthRow(finding: LengthFinding): PlacedRow {
+    const text = lengthText(finding, unit);
+    const paragraph = finding.paragraphNo;
+    return {
+      ...text,
+      key: finding.key,
+      paragraphNos: [paragraph],
+      actions: [
+        {
+          label: t("writing_checks.dismiss"),
+          name: t("writing_checks.dismiss.name_at", {
+            title: text.title,
+            paragraph,
+          }),
+          run: () =>
+            dismiss(
+              text,
+              t("writing_checks.dismissed.paragraphs", {
+                paragraphs: paragraph,
+              }),
+              { key: finding.key, scope: "here" },
+            ),
+        },
+      ],
+    };
+  }
+
+  function wikiRows(current: CheckReport, names: WikiNames): PlacedRow[] {
+    const dismissed = book.dismissed.map(({ key }) => key);
+    const pending = candidateRows(current, names).filter(
+      ({ candidate }) => !dismissed.includes(candidateKey(candidate.id)),
+    );
+    return [
+      ...pending.map(({ candidate, entry, match }): PlacedRow => {
+        const params = { text: candidate.text, name: entry.name };
+        const key = candidateKey(candidate.id);
+        const title = t("writing_checks.wiki.pending_title", params);
+        return {
+          key,
+          title: t("writing_checks.wiki.pending", params),
+          detail: t("writing_checks.wiki.pending_detail", {
+            kind: entry.kind,
+            paragraphs: match.paragraphNo,
+          }),
+          dot: "pending",
+          paragraphNos: [match.paragraphNo],
+          actions: [
+            {
+              label: t("writing_checks.wiki.link"),
+              name: t("writing_checks.wiki.link_name", params),
+              disabled: !canLink,
+              run: () => onlink(candidate, entry),
+            },
+            {
+              label: t("writing_checks.dismiss"),
+              name: t("writing_checks.dismiss.name", {
+                title: `“${candidate.text}”`,
+              }),
+              run: () =>
+                dismiss(
+                  { title, detail: "" },
+                  t("writing_checks.dismissed.wiki"),
+                  { key, scope: "doc" },
+                ),
+            },
+          ],
+        };
+      }),
+      ...mentionRows(current, names).map(({ entry, match }): PlacedRow => ({
+        key: entryKey(entry.id),
+        title: t("writing_checks.wiki.mention", {
+          name: entry.name,
+          count: match.ranges.length,
+        }),
+        detail: entry.kind,
+        dot: "entry",
+        paragraphNos: [match.paragraphNo],
+        actions: [
+          {
+            label: t("writing_checks.wiki.open"),
+            name: t("writing_checks.wiki.open_name", { name: entry.name }),
+            run: () => onopen(entry),
+          },
+        ],
+      })),
+    ];
+  }
+
+  function countTotals({ totals }: CheckReport): TotalItem[] {
+    return [
+      {
+        label: t(
+          language === "vi"
+            ? "writing_checks.totals.vi"
+            : "writing_checks.totals.word",
+        ),
+        value: formatNumber(totals.words),
+      },
+      {
+        label: t("writing_checks.totals.characters"),
+        value: formatNumber(totals.characters),
+      },
+      {
+        label: t("writing_checks.totals.sentences"),
+        value: t("writing_checks.totals.sentences_value", {
+          count: formatNumber(totals.sentences),
+        }),
+        unit: t("writing_checks.totals.estimate"),
+      },
+      {
+        label: t("writing_checks.totals.paragraphs"),
+        value: formatNumber(totals.paragraphs),
+      },
+    ];
+  }
+
+  function lengthTotals({ totals }: CheckReport): TotalItem[] {
+    const item = (name: string, value: number): TotalItem => ({
+      label: t(`writing_checks.totals.${name}`),
+      value: formatNumber(value),
+      unit,
+    });
+    return [
+      item("average_sentence", totals.averageSentence),
+      item("longest_sentence", totals.longestSentence),
+      item("average_paragraph", totals.averageParagraph),
+      item("longest_paragraph", totals.longestParagraph),
+    ];
+  }
+
+  function sectionOf(section: CheckSectionId, current: CheckReport): Section {
+    const base: Section = { id: section, rows: [], totals: [], note: "" };
+    if (current.totals.words === 0)
+      return {
+        ...base,
+        note: t(
+          section === "totals"
+            ? "writing_checks.empty"
+            : "writing_checks.empty.other",
+        ),
+      };
+    if (section === "totals")
+      return { ...base, totals: countTotals(current), note: goalNote() };
+    if (section === "wiki") {
+      const rows = wiki ? wikiRows(current, wiki) : [];
+      return {
+        ...base,
+        rows,
+        note: rows.length === 0 ? t("writing_checks.wiki.none") : "",
+      };
+    }
+    if (section === "repeat") {
+      const rows = current.repeats.map(repeatRow);
+      return {
+        ...base,
+        rows,
+        note:
+          rows.length === 0 && limits
+            ? t("writing_checks.repeat.none", {
+                count: limits.repeatCount,
+                window: limits.repeatWindow,
+                unit,
+              })
+            : "",
+      };
+    }
+    const rows = current.lengths.map(lengthRow);
+    return {
+      ...base,
+      rows,
+      totals: lengthTotals(current),
+      note:
+        rows.length === 0 && limits
+          ? t("writing_checks.length.none", {
+              sentence: limits.sentenceOver,
+              paragraph: limits.paragraphOver,
+              unit,
+            })
+          : "",
+    };
+  }
+
+  const goalPercent = $derived(
+    report && goal ? Math.round((report.totals.words / goal) * 100) : 0,
+  );
+
+  const goalNote = (): string =>
+    goal
+      ? t("writing_checks.totals.goal", {
+          goal: formatNumber(goal),
+          unit,
+          percent: goalPercent,
+        })
+      : "";
+
+  // Hàng đổi chỗ làm nút vừa bấm rời cây rồi vào lại, nên phải đặt lại focus.
+  async function move(
+    event: MouseEvent,
+    section: CheckSectionId,
+    step: -1 | 1,
+  ): Promise<void> {
+    const button = event.currentTarget;
+    book.move(section, step, shownIds);
+    await tick();
+    if (button instanceof HTMLElement) button.focus();
+  }
+
+  // Dòng đang giữ focus có thể đổi chỗ hoặc mất khi tính lại, bỏ qua, gắn hay báo lại: đưa focus về đúng dòng đó,
+  // không còn thì về dòng thế chỗ.
+  let held: { key: string; index: number } | undefined;
+  let restored: string | undefined;
+
+  const goButtons = () => [
+    ...(root?.querySelectorAll<HTMLElement>("[data-go]") ?? []),
+  ];
+  const keyOf = (element: Element | null | undefined) =>
+    element?.closest<HTMLElement>("[data-check-row]")?.dataset.checkRow;
+
+  $effect.pre(() => {
+    void [report, book.dismissed, wiki];
+    const active = root?.ownerDocument.activeElement;
+    const key = root?.contains(active ?? null) ? keyOf(active) : undefined;
+    held =
+      key === undefined
+        ? undefined
+        : { key, index: goButtons().findIndex((item) => keyOf(item) === key) };
+  });
+
+  $effect(() => {
+    void [report, book.dismissed, wiki];
+    const page = root?.ownerDocument;
+    if (!held || page?.activeElement !== page?.body) return;
+    const buttons = goButtons();
+    const key = restored ?? held.key;
+    restored = undefined;
+    const target =
+      buttons.find((item) => keyOf(item) === key) ??
+      buttons[Math.min(Math.max(held.index, 0), buttons.length - 1)] ??
+      root?.querySelector<HTMLElement>("[data-arrange]");
+    target?.focus();
+  });
+</script>
+
+<div class="checks" bind:this={root} data-writing-checks>
+  {#if showNotice}<ViewStateNotice state={situation} />{/if}
+  {#if situation === "loading" || !report}
+    <LoadingState />
+  {:else}
+    <div>
+      <button
+        type="button"
+        class="chip"
+        aria-pressed={arranging}
+        data-arrange
+        onclick={() => (arranging = !arranging)}
+      >
+        {t("writing_checks.arrange")}
+      </button>
+    </div>
+    <div class="sections">
+      {#each sections as section, index (section.id)}
+        {@const title = t(`writing_checks.section.${section.id}`)}
+        {@const hidden = book.hidden.includes(section.id)}
+        {@const limit = section.id === "wiki" ? WIKI_ROW_LIMIT : ROW_LIMIT}
+        {@const expanded = book.expanded.includes(section.id)}
+        {@const rows = expanded ? section.rows : section.rows.slice(0, limit)}
+        <section
+          aria-labelledby={`${id}-${section.id}`}
+          data-check-section={section.id}
+        >
+          <h3 id={`${id}-${section.id}`}>
+            <span>{title}</span>
+            {#if section.rows.length > 0}
+              <span
+                class="count"
+                class:info={section.id === "wiki"}
+                title={t(
+                  section.id === "wiki"
+                    ? "writing_checks.count.info"
+                    : "writing_checks.count.warn",
+                  { count: section.rows.length },
+                )}
+                data-section-count
+              >
+                {section.rows.length}
+              </span>
+            {/if}
+          </h3>
+          {#if arranging}
+            <div class="arrange">
+              <button
+                type="button"
+                class="step"
+                aria-label={t("writing_checks.arrange.up", { section: title })}
+                aria-disabled={index === 0}
+                onclick={(event) => void move(event, section.id, -1)}
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                class="step"
+                aria-label={t("writing_checks.arrange.down", {
+                  section: title,
+                })}
+                aria-disabled={index === sections.length - 1}
+                onclick={(event) => void move(event, section.id, 1)}
+              >
+                ↓
+              </button>
+              <Checkbox
+                label={t("writing_checks.arrange.show_section", {
+                  section: title,
+                })}
+                checked={!hidden}
+                onchange={(checked: boolean) =>
+                  book.setHidden(section.id, !checked)}
+              />
+            </div>
+          {/if}
+          {#if !hidden}
+            {#if section.totals.length > 0}
+              <CheckTotals items={section.totals} />
+            {/if}
+            {#if section.id === "totals" && goalPercent > 0}
+              <div class="bar" aria-hidden="true">
+                <i style:inline-size={`${Math.min(goalPercent, 100)}%`}></i>
+              </div>
+            {/if}
+            {#if section.note}<p>{section.note}</p>{/if}
+            {#if section.rows.length > 0}
+              <ul>
+                {#each rows as row (row.key)}
+                  <CheckRow
+                    {row}
+                    asking={asking === row.key}
+                    ongo={() => ongo(row.key, row.paragraphNos)}
+                    onask={(open: boolean) =>
+                      (asking = open ? row.key : undefined)}
+                  />
+                {/each}
+              </ul>
+            {/if}
+            {#if section.rows.length > limit}
+              <button
+                type="button"
+                class="more"
+                aria-expanded={expanded}
+                onclick={() => book.setExpanded(section.id, !expanded)}
+              >
+                {expanded
+                  ? t("writing_checks.less")
+                  : t("writing_checks.more", {
+                      count: section.rows.length - limit,
+                    })}
+              </button>
+            {/if}
+          {/if}
+        </section>
+      {/each}
+    </div>
+    {#if book.dismissed.length > 0}
+      <section data-check-dismissed>
+        <h3>
+          <button
+            type="button"
+            class="toggle"
+            aria-expanded={dismissedOpen}
+            onclick={() => (dismissedOpen = !dismissedOpen)}
+          >
+            <span class="caret" aria-hidden="true">▾</span>
+            {t("writing_checks.dismissed.title", {
+              count: book.dismissed.length,
+            })}
+          </button>
+        </h3>
+        {#if dismissedOpen}
+          <ul>
+            {#each book.dismissed as row (row.id)}
+              <CheckRow
+                row={{
+                  key: row.id,
+                  title: row.title,
+                  detail: row.detail,
+                  actions: [
+                    {
+                      label: t("writing_checks.dismissed.restore"),
+                      name: t("writing_checks.dismissed.restore_name", {
+                        title: row.title,
+                      }),
+                      run: () => {
+                        restored = row.key;
+                        book.restore(row.id);
+                        showToast({
+                          message: t("writing_checks.toast.restored", {
+                            title: row.title,
+                          }),
+                        });
+                      },
+                    },
+                  ],
+                }}
+              />
+            {/each}
+          </ul>
+        {/if}
+      </section>
+    {/if}
+    {#if place === "chapter" && reviewCount > 0}
+      <button type="button" class="review" onclick={onreview}>
+        <span>{t("writing_checks.review", { count: reviewCount })}</span>
+        <span aria-hidden="true">›</span>
+      </button>
+    {/if}
+    <p data-check-limits>
+      {#if limits && language}
+        {t("writing_checks.limits", {
+          repeat: limits.repeatCount,
+          window: limits.repeatWindow,
+          sentence: limits.sentenceOver,
+          paragraph: limits.paragraphOver,
+          unit,
+          language: t(`writing_checks.limits.${language}`),
+        })}
+      {:else}
+        {t("writing_checks.limits.none")}
+      {/if}
+    </p>
+  {/if}
+</div>
+
+<style>
+  .checks {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    font-family: var(--font-ui);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+    color: var(--color-text);
+  }
+
+  .sections {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  section {
+    min-inline-size: 0;
+  }
+
+  /* Khung rộng chia hai cột như A0. */
+  @container (min-width: 460px) {
+    .sections {
+      display: block;
+      columns: 2;
+      column-gap: var(--space-5);
+    }
+
+    .sections section {
+      break-inside: avoid;
+      margin-block-end: var(--space-4);
+    }
+  }
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--space-5);
+    margin: 0 0 var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: var(--label-tracking);
+    line-height: var(--line-height-label);
+    text-transform: uppercase;
+  }
+
+  .count {
+    flex: none;
+    box-sizing: border-box;
+    min-inline-size: calc(var(--space-4) + var(--space-1));
+    padding: var(--border-width) var(--space-1);
+    border: var(--border-width) solid var(--color-warm);
+    border-radius: var(--radius-pill);
+    color: var(--color-warm);
+    letter-spacing: 0;
+    text-align: center;
+  }
+
+  .count.info {
+    border-color: var(--color-line);
+    color: var(--color-text-muted);
+  }
+
+  p {
+    margin: var(--space-2) 0 0;
+    color: var(--color-text-muted);
+  }
+
+  .checks > p {
+    margin: 0;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  button {
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: var(--color-selected);
+  }
+
+  button:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+  }
+
+  .chip {
+    min-block-size: calc(var(--space-5) + var(--space-1));
+    padding-inline: var(--space-3);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-pill);
+    background: var(--color-paper);
+  }
+
+  .chip[aria-pressed="true"] {
+    border-color: var(--color-accent);
+    background: var(--color-selected);
+  }
+
+  .arrange {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+    margin-block-end: var(--space-1);
+  }
+
+  .step {
+    inline-size: var(--control-height);
+    block-size: var(--control-height);
+    border: var(--border-width) solid var(--color-line);
+    background: var(--color-paper);
+  }
+
+  .step[aria-disabled="true"] {
+    color: var(--color-text-muted);
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .bar {
+    block-size: var(--space-1);
+    margin-block-start: var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--color-line);
+    overflow: hidden;
+  }
+
+  .bar i {
+    display: block;
+    block-size: 100%;
+    background: var(--color-accent);
+  }
+
+  .more {
+    min-block-size: calc(var(--space-5) + var(--space-1));
+    padding-inline: var(--space-2);
+    color: var(--color-accent);
+    font-size: var(--font-size-label);
+  }
+
+  .toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    inline-size: 100%;
+    min-block-size: calc(var(--space-5) + var(--space-1));
+    padding: var(--space-1);
+    letter-spacing: inherit;
+    text-align: start;
+    text-transform: inherit;
+  }
+
+  .toggle[aria-expanded="false"] .caret {
+    transform: rotate(-90deg);
+  }
+
+  .review {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-block-size: calc(var(--space-6) + var(--space-1));
+    padding: var(--space-1) var(--space-3);
+    border: var(--border-width) solid var(--color-line);
+    text-align: start;
+  }
+</style>
