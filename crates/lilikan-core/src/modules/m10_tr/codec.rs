@@ -201,7 +201,25 @@ impl RestoreCodec for TrPackageCodec {
     ) -> Result<Option<bool>, AppError> {
         let sql = match record["kind"].as_str() {
             Some(TR_SOURCE_KIND) => {
-                "SELECT EXISTS(SELECT 1 FROM tr_sources WHERE source_binding_id=?1)"
+                let source = parse_record(record)?;
+                // Ngoài khóa chính, ux_tr_sources_active chỉ dành một nguồn
+                // hiệu lực cho mỗi phiên bản dịch trong cùng ngữ cảnh.
+                let present = db
+                    .prepare_cached(
+                        "SELECT EXISTS(SELECT 1 FROM tr_sources WHERE source_binding_id=?1)
+                         OR (?2=1 AND EXISTS(SELECT 1 FROM tr_sources
+                             WHERE context_id=?3 AND translated_version_id=?4 AND active=1))",
+                    )?
+                    .query_row(
+                        params![
+                            source.id.as_bytes(),
+                            source.active,
+                            source.context_id.as_bytes(),
+                            source.translated_version_id.as_bytes()
+                        ],
+                        |row| row.get(0),
+                    )?;
+                return Ok(Some(present));
             }
             Some(review::KIND) => "SELECT EXISTS(SELECT 1 FROM tr_reviews WHERE review_id=?1)",
             Some("tr_term") => "SELECT EXISTS(SELECT 1 FROM tr_terms WHERE term_id=?1)",
