@@ -88,7 +88,7 @@ Truyện đăng kỳ «Mùa gió chướng» chưa ghi nơi đăng nào. Tác gi
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch: luồng gửi, đóng cửa sổ, đổi kho)
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch: luồng gửi, đóng cửa sổ, đổi kho)
 - [ ] Lệnh đọc và bộ thử
 - [ ] Ca đỏ của giao diện trên cầu mẫu
 - [ ] Nối màn, hàng gửi, cổng đóng, lối vào
@@ -107,7 +107,7 @@ Truyện đăng kỳ «Mùa gió chướng» chưa ghi nơi đăng nào. Tác gi
 - [ ] Kho chỉ đọc: xem được, mọi nút ghi mờ, kể cả «Thêm nơi đăng».
 - [ ] 3.000 Chương: ghi số đo lượt đọc ở Bàn giao; số câu SQL như khi có 5 Chương.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py`, `pnpm` (lint, check, build), Node và Playwright đạt; CI xanh.
-- [ ] **Người kiểm:** trên app Windows, ghi một lần đăng rồi đóng app ngay, mở lại.
+- [ ] **Người kiểm:** trên app Windows, ghi một lần đăng rồi đóng app ngay, mở lại. (chờ người kiểm)
 
 ## Không làm
 
