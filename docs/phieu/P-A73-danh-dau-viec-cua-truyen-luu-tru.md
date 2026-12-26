@@ -52,7 +52,7 @@ Tác giả mở Cần xử lý, thấy một việc của «Mùa gió chướng�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca
 - [ ] Sửa `lib_review_resolve`, chú thích của hàm
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 

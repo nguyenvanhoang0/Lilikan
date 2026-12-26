@@ -890,4 +890,15 @@ fn review_queue_ipc() {
         app.invoke(resolve, req("dismissed")).unwrap_err()["code"],
         "conflict.stale"
     );
+    // Nghiệm thu P-A73: IPC giữ mã lỗi khi Truyện vào Lưu trữ sau lúc tải.
+    app.state().session().unwrap().vault.write(DbFile::Workspace, |tx| {
+        tx.execute_batch("INSERT INTO archive_ops(op_id,op_kind,root_object_id,requested_utc_ms)
+            SELECT randomblob(16),'archive',object_id,2 FROM objects WHERE kind='story';
+            UPDATE objects SET lifecycle='archived',archive_op_id=(SELECT op_id FROM archive_ops) WHERE kind='story'")?;
+        Ok(())
+    }).unwrap();
+    assert_eq!(
+        app.invoke(resolve, req("dismissed")).unwrap_err()["code"],
+        "notfound.archived"
+    );
 }
