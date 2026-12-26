@@ -110,6 +110,7 @@ impl ImportRun<'_> {
             let key = plan.module_receipt_key(name, kind, id);
             let parent = plan.child_parent(kind, id);
             let mut mapped = plan.remap_module(record, codec);
+            context.module_records.push(mapped.clone());
             if let Some(item) = self.committed.get(&key) {
                 item.require_copy_target(uuid(&mapped, "id"))?;
                 if let Some(parent) = parent {
@@ -200,6 +201,15 @@ impl ImportRun<'_> {
         // Chỉ codec biết thứ tự phụ thuộc. Biên nhận vẫn theo khóa nguồn.
         let mut ledger_count = 0;
         if !to_load.is_empty() {
+            context.package_chapters = self
+                .source
+                .package
+                .records
+                .iter()
+                .filter(|r| r["kind"] == "chapter")
+                .filter_map(|r| uuid(r, "id"))
+                .map(|id| plan.remap_object(id))
+                .collect();
             ensure_external_objects(tx, codec, &to_load, now)?;
             for record in &to_load {
                 let Some(local) = local_module_object(tx, record)? else {

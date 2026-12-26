@@ -307,3 +307,18 @@ pub(crate) fn restore_shift_review(
     )?;
     Ok(())
 }
+
+/// Đóng việc gắn lại sau khi M4 đã kiểm hết các Phần chung neo trong lô.
+/// Giữ ID và lịch sử. Lỗi ghi trả về giao dịch nhập để quay lui.
+pub(crate) fn close_anchor_relink(
+    tx: &Transaction<'_>,
+    anchor: Uuid,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    tx.execute(
+        "UPDATE review_queue SET state='done',resolved_utc_ms=?2 WHERE source_part='m04_tl'
+         AND item_kind='anchor_relink' AND dedupe_key=?1 AND state='open'",
+        params![format!("anchor:{anchor}"), now],
+    )?;
+    Ok(())
+}

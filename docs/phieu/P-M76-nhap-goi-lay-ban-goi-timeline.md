@@ -110,12 +110,12 @@ Hai máy cùng có «Mùa gió chướng». Ở máy, tác giả đổi tên c�
 
 - [x] Kế hoạch: bất biến → ca đỏ
 - [x] Ca đỏ theo Bảng ca
-- [ ] Lấy cho Truyện, cảnh, Arc; hòa giải Timeline và làn
+- [x] Lấy cho Truyện, cảnh, Arc; hòa giải Timeline và làn
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười chín ca của Bảng ca đạt; ca 1–8, 9 (Giữ), 10–12, 18, 19 đỏ trước khi sửa.
+- [x] Mười chín ca của Bảng ca đạt; ca 1–8, 9 (Giữ), 10–12, 18, 19 đỏ trước khi sửa.
 - [ ] Bộ thử gói của M4 (P-M35, P-M49, P-A62) đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

@@ -43,7 +43,7 @@ fn case_01_reopen() {
             &[(c.scene, choice), (c.arc, choice), (c.f.story.0, choice)],
         );
         drop(v);
-        let v = Vault::open(&root.join("workspace")).unwrap();
+        let v = Vault::open(root.join("workspace")).unwrap();
         for clause in [
             "tl_scenes WHERE title='local'",
             "tl_arcs WHERE title='local'",

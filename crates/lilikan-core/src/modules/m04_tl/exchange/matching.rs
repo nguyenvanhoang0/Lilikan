@@ -75,6 +75,9 @@ pub(super) fn compare_import(
     v: &Value,
     context: &ImportCompareContext,
 ) -> Result<ImportComparison> {
+    let mut mapped = v.clone();
+    incoming::normalize(db, &mut mapped)?;
+    let v = &mapped;
     // Theo mục 4 của TL: chạy phép so cũ trước để chọn Giữ không bao giờ sinh xung đột mới.
     if compare(db, v)? == Same {
         return Ok(Same);

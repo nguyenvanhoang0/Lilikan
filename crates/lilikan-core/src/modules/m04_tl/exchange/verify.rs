@@ -86,7 +86,14 @@ pub(super) fn verify(db: &Connection, rows: &[Value]) -> Result<()> {
             continue;
         }
         let ctx = id(v, "context_id")?;
-        let key = id(v, "id")?;
+        if incoming::purged_member(db, v)? {
+            continue;
+        }
+        let key = if shape.kind == "tl_timeline" {
+            incoming::timeline(db, v)?
+        } else {
+            id(v, "id")?
+        };
         if let Some(ch) = chapter(v)?
             && !placed(db, ctx, ch)?
         {
@@ -113,6 +120,18 @@ pub(super) fn verify(db: &Connection, rows: &[Value]) -> Result<()> {
         }
         if shape.kind == "tl_scene" {
             let scope = id(v, "owner_scope_id")?;
+            if !db.query_row(
+                "SELECT EXISTS(SELECT 1 FROM tl_scenes WHERE context_id=?1 AND scene_id=?2 AND
+                 timeline_id=?3)",
+                params![
+                    ctx.as_bytes(),
+                    key.as_bytes(),
+                    incoming::timeline(db, v)?.as_bytes()
+                ],
+                |r| r.get::<_, bool>(0),
+            )? {
+                return Err(bad("timeline_id"));
+            }
             if !db.query_row(
                 "SELECT EXISTS(SELECT 1 FROM tl_scenes s JOIN objects o ON
                  o.object_id=s.scene_id WHERE s.scene_id=?1 AND context_id=?2 AND

@@ -7,6 +7,7 @@ use crate::{
     foundation::{n1_vault::object_registry::create_object, n2_library::review},
 };
 use rusqlite::{params_from_iter, types::Value as Sql};
+use std::collections::BTreeSet;
 
 fn sql_value(v: &Value, k: &str) -> Result<Sql> {
     if v[k].is_null() {
@@ -19,7 +20,18 @@ fn sql_value(v: &Value, k: &str) -> Result<Sql> {
         Ok(Sql::Text(text(v, k)?.to_owned()))
     }
 }
-fn insert(tx: &Transaction, s: &Shape, v: &Value, keys: &[(&str, Uuid)], keep: bool) -> Result<()> {
+enum Write {
+    Insert,
+    Keep,
+    Update,
+}
+fn insert(
+    tx: &Transaction,
+    s: &Shape,
+    v: &Value,
+    keys: &[(&str, Uuid)],
+    mode: Write,
+) -> Result<()> {
     let mut names: Vec<_> = keys.iter().map(|(name, _)| *name).collect();
     let mut values: Vec<_> = keys
         .iter()
@@ -33,10 +45,21 @@ fn insert(tx: &Transaction, s: &Shape, v: &Value, keys: &[(&str, Uuid)], keep: b
         names.push(k);
         values.push(sql_value(v, k)?);
     }
-    let suffix = if keep {
-        " ON CONFLICT(scope_id,type_code) DO NOTHING"
-    } else {
-        ""
+    let suffix = match mode {
+        Write::Insert => String::new(),
+        Write::Keep => " ON CONFLICT(scope_id,type_code) DO NOTHING".to_owned(),
+        Write::Update => {
+            let assignments = s
+                .columns
+                .iter()
+                .map(|k| format!("{k}=excluded.{k}"))
+                .collect::<Vec<_>>()
+                .join(",");
+            format!(
+                " ON CONFLICT({},{}) DO UPDATE SET {assignments}",
+                keys[0].0, s.key
+            )
+        }
     };
     let query = format!(
         "INSERT INTO {} ({}) VALUES ({}){suffix}",
@@ -173,6 +196,8 @@ struct Group<'a> {
     scope: Uuid,
     context: Uuid,
     import: Option<&'a ImportLoadContext>,
+    needed: &'a mut BTreeSet<Uuid>,
+    replace: bool,
 }
 impl Group<'_> {
     fn local_doc(&self, d: Uuid) -> Result<()> {
@@ -212,7 +237,8 @@ impl Group<'_> {
         }
         Ok(Some((a, last)))
     }
-    fn relink(&self, scene: Uuid, a: Uuid) -> Result<()> {
+    fn relink(&mut self, scene: Uuid, a: Uuid) -> Result<()> {
+        self.needed.insert(a);
         if !has_review(self.tx, a)? {
             review::enqueue_anchor_relink(
                 self.tx,
@@ -234,7 +260,7 @@ impl Group<'_> {
             |r| r.get(0),
         )?)
     }
-    fn children(&self, v: &Value, scene: Uuid) -> Result<()> {
+    fn children(&mut self, v: &Value, scene: Uuid) -> Result<()> {
         for part in items(v, "parts")? {
             let mut row = part.clone();
             let p = id(part, "scene_part_id")?;
@@ -259,7 +285,7 @@ impl Group<'_> {
                     ("scene_id", scene),
                     ("scene_part_id", p),
                 ],
-                false,
+                Write::Insert,
             )?;
             for (role, change) in [(Role::Outline, outline), (Role::Prose, prose)] {
                 if let Some((a, last)) = change {
@@ -311,7 +337,7 @@ impl Group<'_> {
                     ("context_id", self.context),
                     ("issue_id", id(item, "issue_id")?),
                 ],
-                false,
+                Write::Insert,
             )?;
         }
         for item in items(v, "mentions")? {
@@ -337,7 +363,7 @@ impl Group<'_> {
                     ("scene_id", scene),
                     ("mention_id", key),
                 ],
-                false,
+                Write::Insert,
             )?;
         }
         Ok(())
@@ -349,9 +375,15 @@ impl Group<'_> {
             |r| r.get(0),
         )?)
     }
-    fn load(&self, s: &Shape, record: &Value) -> Result<()> {
+    fn load(&mut self, s: &Shape, record: &Value) -> Result<()> {
         let mut row = record.clone();
-        let key = id(record, "id")?;
+        if self.import.is_some() {
+            if incoming::purged_member(self.tx, record)? {
+                return Ok(());
+            }
+            incoming::normalize(self.tx, &mut row)?;
+        }
+        let key = id(&row, "id")?;
         if !self.tx.query_row(
             "SELECT EXISTS(SELECT 1 FROM contexts WHERE context_id=?1 AND scope_id=?2)",
             params![self.context.as_bytes(), self.scope.as_bytes()],
@@ -390,7 +422,7 @@ impl Group<'_> {
             ARC_KIND => {
                 ledger(self.tx, &row, self.scope, key, ARC_KIND)?;
                 // Kho có thể giữ Arc chưa đăng ký mà N1 không thấy khi so với gói.
-                if self.stored_arc(key)? {
+                if !self.replace && self.stored_arc(key)? {
                     return match matching::compare(self.tx, &row)? {
                         ImportComparison::Same => Ok(()),
                         _ => Err(AppError::new("conflict.state")
@@ -409,7 +441,11 @@ impl Group<'_> {
             s,
             &row,
             &[("context_id", self.context), (s.key, key)],
-            false,
+            if self.replace {
+                Write::Update
+            } else {
+                Write::Insert
+            },
         )?;
         if s.kind == "tl_scene" {
             self.children(&row, key)?;
@@ -422,11 +458,32 @@ pub(super) fn apply(
     rows: &[Value],
     import: Option<&ImportLoadContext>,
 ) -> Result<()> {
-    for row in rows {
+    batch(tx, rows, import, &BTreeSet::new())
+}
+pub(super) fn batch(
+    tx: &Transaction,
+    rows: &[Value],
+    import: Option<&ImportLoadContext>,
+    replace: &BTreeSet<Uuid>,
+) -> Result<()> {
+    let extra = match import {
+        Some(ctx) => incoming::prepare(tx, rows, ctx)?,
+        None => Vec::new(),
+    };
+    let mut old = BTreeSet::new();
+    let mut needed = BTreeSet::new();
+    for row in rows.iter().chain(&extra) {
         validate(row)?;
+        if row["kind"] == "tl_scene" && replace.contains(&id(row, "id")?) {
+            incoming::clear_scene(tx, id(row, "context_id")?, id(row, "id")?, &mut old)?;
+        }
     }
     for shape in RECORDS {
-        for row in rows.iter().filter(|v| v["kind"] == shape.kind) {
+        for row in rows
+            .iter()
+            .chain(&extra)
+            .filter(|v| v["kind"] == shape.kind)
+        {
             let scope = id(
                 row,
                 if shape.kind == "tl_scene" {
@@ -441,7 +498,13 @@ pub(super) fn apply(
                     shape,
                     row,
                     &[("scope_id", scope)],
-                    import.is_some() && row["builtin"] == 1,
+                    if import.is_some_and(|ctx| ctx.takes_incoming(scope)) {
+                        Write::Update
+                    } else if import.is_some() && row["builtin"] == 1 {
+                        Write::Keep
+                    } else {
+                        Write::Insert
+                    },
                 )?;
             } else {
                 Group {
@@ -449,9 +512,25 @@ pub(super) fn apply(
                     scope,
                     context: id(row, "context_id")?,
                     import,
+                    needed: &mut needed,
+                    replace: replace.contains(&id(row, "id")?)
+                        || (matches!(shape.kind, "tl_timeline" | "tl_lane")
+                            && import.is_some_and(|ctx| ctx.takes_incoming(scope))),
                 }
                 .load(shape, row)?;
             }
+        }
+    }
+    // Chỉ đóng sau khi mọi Phần mới đã được hòa giải, kể cả khi nhiều cảnh dùng chung neo.
+    for a in old.difference(&needed) {
+        if !tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM tl_scene_parts WHERE prose_anchor_id=?1 OR
+             outline_anchor_id=?1 UNION ALL SELECT 1 FROM tl_anchor_issues WHERE
+             original_anchor_id=?1 AND resolved_utc_ms IS NULL)",
+            [a.as_bytes()],
+            |r| r.get::<_, bool>(0),
+        )? {
+            review::close_anchor_relink(tx, *a, SystemClock::default().utc_now_ms()?)?;
         }
     }
     Ok(())
