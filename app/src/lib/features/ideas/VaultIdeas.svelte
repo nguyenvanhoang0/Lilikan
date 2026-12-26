@@ -88,7 +88,11 @@
       )
       .join(" · ") || t("ideas.detail.no_use");
   const writable = $derived(
-    !readonly && !editor?.data.idea.archived && !busy && !retry,
+    !readonly &&
+      !!editor?.data.idea.revision_id &&
+      !editor.data.idea.archived &&
+      !busy &&
+      !retry,
   );
   function failure(error: unknown, again?: () => void) {
     if (isAppError(error) && error.code === "module.off")
@@ -153,7 +157,7 @@
       void load();
     }, 200);
   }
-  async function open(id: string, discard = false) {
+  async function open(id: string, discard = false): Promise<void> {
     const current = ++selection;
     if (!discard && editor && !(await editor.flush())) return;
     if (current !== selection) return;
@@ -171,6 +175,17 @@
           : null;
       const result = await api.ideaTagList({ scope_id: data.idea.scope_id });
       if (current !== selection) return;
+      // Tác giả vẫn gõ được trong lúc chờ đọc ý kế tiếp. Chỉ thay cột sau
+      // khi cả phần gõ thêm đã được ghi lên đúng ý cũ.
+      if (!discard && editor) {
+        if (!(await editor.flush()) || current !== selection) return;
+        if (
+          editor.data.idea.id === id &&
+          editor.data.idea.revision_id !== data.idea.revision_id
+        ) {
+          return open(id, true);
+        }
+      }
       review = !!flags?.["idea.review"];
       quick = !!flags?.["idea.quick"];
       available = result.tags;
@@ -178,7 +193,7 @@
       await tick();
       heading?.focus();
     } catch (error) {
-      failure(error, () => void open(id, discard));
+      if (current === selection) failure(error, () => void open(id, discard));
     }
   }
   async function close() {
@@ -568,7 +583,7 @@
       </span>
       {#if idea.archived}<Button
           label={t("ideas.live.restore")}
-          disabled={readonly || busy || !!retry}
+          disabled={readonly || busy || !!retry || !idea.revision_id}
           onclick={() => restore(idea.id)}
         />
       {:else}<Button

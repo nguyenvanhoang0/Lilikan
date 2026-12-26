@@ -245,3 +245,50 @@ test("discards only after declining to stay on save failure", async ({
   await button(page, "Mở ý").first().click();
   await expect(editor(page)).toHaveValue(body);
 });
+
+test("does not lose input while a different detail is loading", async ({
+  page,
+}) => {
+  await start(page);
+  await capture(page);
+  await capture(page, "Hai");
+  await fault(page, { command: "ideaGet", hold: true });
+  await button(
+    page.locator("[data-idea-id]").filter({ hasText: body }),
+    "Mở ý",
+  ).click();
+  await expect
+    .poll(() => page.evaluate(() => window.lilikanSample.held.length))
+    .toBe(1);
+  await editor(page).fill("Hai vừa sửa");
+  await page.evaluate(() => window.lilikanSample.held.shift()());
+  await expect(editor(page)).toHaveValue(body);
+  await page.reload();
+  await expect(
+    page.locator("[data-idea-id]").filter({ hasText: "Hai vừa sửa" }),
+  ).toHaveCount(1);
+});
+test("a legacy idea without a body document is view only", async ({ page }) => {
+  await start(page);
+  await capture(page);
+  const [created] = await calls(page, "ideaCreate");
+  await button(page, "Đóng chi tiết").click();
+  await fault(page, {
+    command: "ideaGet",
+    patch: {
+      idea: {
+        id: created.op_id,
+        scope_id: created.scope_id,
+        title: "Ý cũ",
+        body: "",
+        revision_id: null,
+        lifecycle_code: "new",
+        archived: false,
+      },
+    },
+  });
+  await button(page, "Mở ý").click();
+  await expect(editor(page)).toHaveAttribute("readonly", "");
+  await expect(button(detail(page), "Thêm tag…")).toHaveCount(0);
+  await expect(button(detail(page), "Lưu trữ")).toBeDisabled();
+});
