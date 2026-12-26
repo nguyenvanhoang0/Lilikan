@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `undo_merge` của M2; phiếu nối gộp hồ sơ (dự kiến).
 - **Bản sửa của** Không có. Câu hỏi của [P-M65](P-M65-gop-ho-so-chuyen-menh-de.md) (#860), người duyệt đã chạy lại. chủ dự án đồng ý 25/12 21:22: cho hoàn tác theo thứ tự ngược, đặt phép kiểm ở lõi để mọi chỗ gọi đều đúng. Sửa 26/12 (TL) theo mô phỏng #906, chủ dự án đồng ý 08:30: chốt cách biết lượt gộp nào sau, `detail` và thứ tự kiểm.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #906 đã duyệt 26/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #906 đã duyệt 26/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md), [P-M65](P-M65-gop-ho-so-chuyen-menh-de.md) đã gộp); **Mở khóa** phiếu nối gộp hồ sơ (dự kiến)
 
 ## Mục lục đọc
