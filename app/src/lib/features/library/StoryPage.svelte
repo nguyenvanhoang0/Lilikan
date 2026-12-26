@@ -51,7 +51,11 @@
   import ChapterName from "./ChapterName.svelte";
   import { chapterCountText, volumeCountText, wordCountText } from "./counts";
 
+  import type { FeatureView } from "../../shell/registry";
+  import type { ScopeFeatures } from "../../bridge/scope-features";
   interface Props {
+    links?: readonly FeatureView[];
+    features?: ScopeFeatures;
     library: LibraryAdapter;
     storyId: StoryId;
     libraryHref: string;
@@ -73,6 +77,8 @@
   }
 
   let {
+    links = [],
+    features,
     library,
     storyId,
     libraryHref,
@@ -338,6 +344,13 @@
   {:else}
     {@const shown = loaded}
     {@const story = loaded.story}
+    {#each links as link (link.id)}
+      {#await link.feature ? features?.isEnabled({ kind: "story", id: storyId }, link.feature) : true then enabled}
+        {#if enabled}<a href={"#/p/" + link.id + "?story=" + storyId}>
+            {t(link.titleKey)}
+          </a>{/if}
+      {:catch}<!-- Không đưa ra lối ghi khi chưa xác định được quyền. -->{/await}
+    {/each}
     <header class="head">
       <CoverField
         {library}

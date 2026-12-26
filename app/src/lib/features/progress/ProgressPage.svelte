@@ -58,20 +58,24 @@
   };
 
   interface Props {
+    onadd?: () => void;
     data: ProgressData;
     situation: ViewState;
     initialFilter?: ProgressFilter;
     // Gửi một việc ghi; xong khi `data` đã có việc đó.
-    onsend: (action: ProgressAction) => Promise<void>;
+    capture?: (action: ProgressAction) => () => Promise<void>;
+    onsend?: (action: ProgressAction) => Promise<void>;
     onretry: () => void;
     // Về trang Truyện.
     onstory: () => void;
   }
 
   let {
+    onadd,
     data,
     situation,
     initialFilter = NO_FILTER,
+    capture,
     onsend,
     onretry,
     onstory,
@@ -176,7 +180,9 @@
           filter.target,
         );
         const label = shownStage(stage, view.enabled_stages);
-        const newest = chapter.revisions.at(-1)?.revision_id ?? null;
+        const newest =
+          chapter.revisions.findLast((r) => r.pickable !== false)
+            ?.revision_id ?? null;
         const number = versionNo(
           chapter,
           live
@@ -232,7 +238,11 @@
             volume: volumeName(chapter),
             where: languageName(view.language_tag),
           }),
-          label: label ? t(`progress.stage.${label}`) : null,
+          label: label
+            ? t(`progress.stage.${label}`)
+            : data.connected
+              ? t("progress.no_stage")
+              : null,
           tone: label === "published" || label === "ready" ? "accent" : "plain",
           pending: waiting.has(chapter.chapter_id),
           action: t("progress.open"),
@@ -315,9 +325,27 @@
                 target,
                 language: languageName(view.language_tag),
               }),
+              ...(data.connected &&
+              !view.targets.some(
+                (t) => t.target_id === ready.target_id && t.is_default,
+              )
+                ? [
+                    t("progress.default_only", {
+                      name: view.targets.find((t) => t.is_default)?.name ?? "",
+                    }),
+                  ]
+                : []),
             ],
             ...(publishing
-              ? { action: t("progress.record_command"), disabled: !canRecord }
+              ? {
+                  action: t("progress.record_command"),
+                  disabled:
+                    !canRecord ||
+                    (data.connected === true &&
+                      !view.targets.some(
+                        (t) => t.is_default && t.target_id === ready.target_id,
+                      )),
+                }
               : {}),
           },
           opens: {
@@ -406,7 +434,9 @@
             : t("progress.open_record"),
       actionDisabled:
         unbound &&
-        (!canRecord || !publishing || chapter.revisions.length === 0),
+        (!canRecord ||
+          !publishing ||
+          !chapter.revisions.some((r) => r.pickable !== false)),
       detail: unbound
         ? null
         : {
@@ -464,7 +494,8 @@
   // Hiện ngay, gửi khi thông báo đóng. Thông báo sau thay thông báo trước nên việc trước tự gửi đi, đúng thứ tự.
   function write(action: ProgressAction): void {
     // Giữ hàm gửi lúc ghi: thông báo có thể đóng sau khi màn đã gỡ.
-    const send = onsend;
+    const fallback = onsend;
+    const send = capture?.(action) ?? (() => fallback!(action));
     const drop = () => {
       pending = pending.filter((item) => item !== action);
     };
@@ -485,7 +516,7 @@
         if (!opener?.isConnected) heading?.focus();
       },
       onclose: () => {
-        if (!undone) void send(action).finally(drop);
+        if (!undone) void send().finally(drop);
       },
     });
   }
@@ -501,7 +532,7 @@
     return doc.activeElement;
   }
 
-  function flush(): void {
+  export function flush(): void {
     if (toast) dismissToast(toast);
   }
 
@@ -634,7 +665,14 @@
         label={t("progress.to_story", { story: data.story_title })}
         onclick={onstory}
       />
-      {#if publishing}
+      {#if publishing && onadd && !data.targets.length}
+        <span>{t("progress.no_target")}</span>
+        <Button
+          label={t("progress.add_target")}
+          disabled={readOnly}
+          onclick={onadd}
+        />
+      {:else if publishing}
         <Button
           label={t("progress.record_command")}
           variant="primary"
