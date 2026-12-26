@@ -20,8 +20,8 @@
 | 5 | `app/src/lib/features/settings-general/HelpGroup.svelte` | dòng 10–66 | 10–66 | 152 |
 | 6 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 36–71 | 36–71 | 118 |
 | 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 469–512 | 469–512 | 83 |
-| 8 | `app/src/app/App.svelte` | dòng 484–534 | 484–534 | 207 |
-| 9 | `app/src/app/App.svelte` | dòng 845–869 | 845–869 | 103 |
+| 8 | `app/src/app/App.svelte` | dòng 488–538 | 488–538 | 207 |
+| 9 | `app/src/app/App.svelte` | dòng 849–873 | 849–873 | 103 |
 | 10 | `app/src/app/router.ts` | dòng 16–57 | 16–57 | 300 |
 | 11 | `app/src/app/main.ts` | dòng 25–64 | 25–64 | 210 |
 | 12 | `app/src/lib/ui/token/appearance.ts` | dòng 1–38 | 1–38 | 147 |

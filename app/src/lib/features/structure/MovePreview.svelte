@@ -8,11 +8,12 @@
   interface Props {
     plan: MovePlan;
     kinds: readonly ChapterKind[];
+    marksRead: boolean;
     // Nơi đến, đã qua t(). Thứ tự kể không có dòng này: mọi Chương đổi số hiện ngay dưới «Đổi».
     destination?: string;
   }
 
-  let { plan, kinds, destination }: Props = $props();
+  let { plan, kinds, marksRead, destination }: Props = $props();
 
   let expanded = $state(false);
 
@@ -73,19 +74,25 @@
       </ul>
     {/if}
   {/if}
-  <p class="muted">
-    {keptText(
-      kinds,
-      [...plan.moved, ...plan.shifted],
-      destination ? "keep" : "keep_order",
-    )}
-  </p>
-  <p class="muted">
-    {review > 0
-      ? t("structure.preview.review", { count: review })
-      : t("structure.preview.review_none")}
-    {#if !destination}{t("structure.preview.anchors")}{/if}
-  </p>
+  {#if marksRead}
+    <p class="muted">
+      {keptText(
+        kinds,
+        [...plan.moved, ...plan.shifted],
+        destination ? "keep" : "keep_order",
+      )}
+    </p>
+  {/if}
+  {#if marksRead || !destination}
+    <p class="muted">
+      {#if marksRead}
+        {review > 0
+          ? t("structure.preview.review", { count: review })
+          : t("structure.preview.review_none")}
+      {/if}
+      {#if !destination}{t("structure.preview.anchors")}{/if}
+    </p>
+  {/if}
 </div>
 
 <style>

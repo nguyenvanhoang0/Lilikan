@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**14 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E06`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E06`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -25,7 +25,7 @@
 | 10 | `src-tauri/src/idea.rs` | dòng 1–92 | 1–92 | 218 |
 | 11 | `docs/phieu/P-B46-noi-trang-y-tuong.md` | dòng 33–55 | 33–55 | 679 |
 | 12 | `crates/lilikan-core/src/modules/m01_idea/tags.rs` | dòng 213–235 | 213–235 | 81 |
-| 13 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 43–100 | 43–100 | 167 |
+| 13 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 43–129 | 43–129 | 290 |
 | 14 | `app/src/lib/types/gen/TlViewGetRes.ts` | dòng 1–12 | 1–12 | 69 |
 
 

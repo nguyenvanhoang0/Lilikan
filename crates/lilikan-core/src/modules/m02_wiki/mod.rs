@@ -113,3 +113,23 @@ fn require_wiki_enabled(conn: &Connection, scope_id: Uuid) -> Result<(), AppErro
 
 #[cfg(test)]
 mod package_tests;
+
+/// Đọc theo lô tên đích Cần xử lý trong giao dịch của N2.
+pub struct WikiReviewNames;
+
+impl crate::foundation::n2_library::ReviewTargetNames for WikiReviewNames {
+    fn kind(&self) -> &str {
+        "wiki_profile"
+    }
+    fn titles(
+        &self,
+        conn: &rusqlite::Connection,
+        targets: &[crate::foundation::n2_library::ReviewTarget],
+    ) -> Result<crate::foundation::n2_library::ReviewTitles, crate::common::error::AppError> {
+        crate::foundation::n2_library::review_titles(
+            conn,
+            targets,
+            "SELECT ctx,id,title FROM targets JOIN wiki_profiles ON profile_id=id",
+        )
+    }
+}

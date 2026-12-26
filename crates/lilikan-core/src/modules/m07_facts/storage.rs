@@ -85,7 +85,7 @@ impl Fact {
 const BOUNDS: &str = "start_mode, start_chapter_id, start_scene_id,
     end_mode, end_chapter_id, end_scene_id";
 // Dòng chính với các chế độ biên mà M7 xếp được.
-const READABLE: &str = "line_id IS NULL AND start_mode IN ('chapter','scene','unknown')
+pub(super) const READABLE: &str = "line_id IS NULL AND start_mode IN ('chapter','scene','unknown')
     AND end_mode IN ('chapter','scene','unknown','ongoing')";
 
 /// Chuỗi giá trị theo mốc. Dữ kiện và giá trị của quan hệ cùng luật ghi, khác bảng.
@@ -353,30 +353,33 @@ impl Facts<'_, '_> {
         now: UtcMs,
     ) -> Result<Uuid, AppError> {
         let v = self.view(true)?;
-        self.chain(&v).record_span(value, start, end, now)
+        let id = self.chain(&v).record_span(value, start, end, now)?;
+        self.refresh(&v, now)?;
+        Ok(id)
     }
 
     /// Cắt các khoảng chắc chắn phủ mốc. Nhiều đầu trùng trả input.invalid để giữ căn cứ.
     /// Bên gọi phải hủy giao dịch khi có lỗi.
     pub fn record_from(&self, value: &str, start: Bound, now: UtcMs) -> Result<Uuid, AppError> {
         let v = self.view(true)?;
-        self.chain(&v).record_from(value, start, now)
+        let id = self.chain(&v).record_from(value, start, now)?;
+        self.refresh(&v, now)?;
+        Ok(id)
     }
 
     /// Đánh dấu gỡ, không xóa hàng và không kéo dài hàng trước. Gỡ lại giữ giờ của lần đầu.
     /// Sai đích trả notfound.object.
     pub fn remove_fact(&self, id: Uuid, now: UtcMs) -> Result<(), AppError> {
-        self.set_removed(id, Some(now))
+        self.set_removed(id, Some(now), now)
     }
 
     /// Trả đúng hàng đã gỡ, không sửa hàng khác kể cả khi hai giá trị phủ cùng chỗ.
     /// Lấy lại hàng đang dùng không ghi gì. Sai đích trả notfound.object.
-    // Giờ lấy lại chưa lưu ở đâu. Còn lại: P-M69 dùng để đóng việc cần xử lý.
-    pub fn restore_fact(&self, id: Uuid, _now: UtcMs) -> Result<(), AppError> {
-        self.set_removed(id, None)
+    pub fn restore_fact(&self, id: Uuid, now: UtcMs) -> Result<(), AppError> {
+        self.set_removed(id, None, now)
     }
 
-    fn set_removed(&self, id: Uuid, removed: Option<UtcMs>) -> Result<(), AppError> {
+    fn set_removed(&self, id: Uuid, removed: Option<UtcMs>, now: UtcMs) -> Result<(), AppError> {
         let v = self.view(true)?;
         let fact = Fact::load(
             self.tx,
@@ -393,6 +396,7 @@ impl Facts<'_, '_> {
                 "UPDATE moc_fact_states SET removed_utc_ms=? WHERE fact_id=?",
                 params![removed, id.as_bytes()],
             )?;
+            self.refresh(&v, now)?;
         }
         Ok(())
     }

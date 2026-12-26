@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** tổng hợp Tiến độ của [P-M37](P-M37-tien-do-dem-theo-muc-da-dat.md), lệnh `pub_record_add`, codec `m09_pub`; phiếu nối màn Tiến độ (dự kiến).
 - **Bản sửa của** Không có. Câu hỏi của [P-B55](P-B55-lenh-tauri-tien-do.md) (#741): màn gửi 12 giờ trưa cho mọi ngày đã qua, nên hai lần đăng của cùng ngày trùng giờ và lõi chọn theo ID, tức là ngẫu nhiên. chủ dự án đồng ý 25/12 17:46: lấy lần ghi sau. Sửa 25/12 (TL) theo mô phỏng #884, chủ dự án đồng ý 21:22: thêm hàm chọn mốc «Đã đăng», phạm vi của lần ghi, kiểu và dấu của độ lệch, kiểm miền ở codec. Sửa 26/12 (TL) theo báo cáo định kì #409 lượt 26/12 07:30, chủ dự án đồng ý 08:30: lần ghi tính chung cho mọi đích.
 
-- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #884 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #884 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M36](P-M36-codec-goi-tien-do-dang-ky.md), [P-M39](P-M39-tien-do-trung-gio-dang.md), [P-B55](P-B55-lenh-tauri-tien-do.md) đã gộp); **Mở khóa** phiếu nối màn Tiến độ (dự kiến)
 
 ## Mục lục đọc
@@ -85,18 +85,27 @@ Hôm qua tác giả đăng Chương 3 bản v1, rồi thấy lỗi nên đăng l
 
 ## Tiến độ
 
-- [ ] Kế hoạch: bất biến → ca đỏ, DDL
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Migration, ghi, thứ tự, codec
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: bất biến → ca đỏ, DDL
+- [x] Ca đỏ theo Bảng ca
+- [x] Migration, ghi, thứ tự, codec
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười bốn ca của Bảng ca đạt; ca 1 (một trong hai thứ tự ID), 2, 4, 5, 7, 14 đỏ trước khi sửa; ca 3, 6 là hồi quy.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Mười bốn ca của Bảng ca đạt; ca 1 (một trong hai thứ tự ID), 2, 4, 5, 7, 14 đỏ trước khi sửa; ca 3, 6 là hồi quy.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
 Nối màn Tiến độ; gỡ và đăng lại; lịch đăng.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 17/17 mục phiếu, tiếp tục 5/5, Rust 1/1, TS 1/1. Đọc thêm mẫu PR để điền, SO_HUU và danh mục để kiểm phạm vi, bộ thử M9 và adapter để dùng kho thật, codec.rs (Table::read) để giữ dạng gói cũ, activity.rs (ca đổi Doc) để xác định lỗi ngoài M9, setup_env.sh và quick_check.py để kiểm phụ thuộc và giới hạn thời gian.
+- **Đã xong** 14 ca. Migration 0002 giữ hàng cũ, sổ chủ sinh lại không đổi. Bốn chỗ đọc và N2 dùng chung thứ tự. Codec v1 giữ dữ liệu qua phục hồi, nhập, Sao chép. Đã sinh kiểu TS.
+  - Điều kiện 1 đạt. Tại i64::MAX, gửi lại giữ ID và giờ ghi, ghi mới trả conflict.state trước khi ghi, mốc N2 giữ nguyên.
+  - Điều kiện 2 đạt. Mở lại ở UTC giữ +420 và ngày 6, 5. Cùng ngày 6, 00:15 ghi sau đứng trước 00:30. Đổi A sang B, lùi một giờ, N2 trỏ đúng revision v2 và lấy now.
+- **Kiểm** Ca 1, 2, 4, 5, 7, 14 đỏ trên mã cũ. Ca 3, 6 hồi quy. M9 120/120, adapter 5/5. fmt, Clippy, SQLite, hợp đồng, mọi check_*.py, pnpm check, lint, format:check và node --test đạt. quick_check quá 900 giây ở cargo test, chạy đủ theo crate đạt (lõi 2.430, Tauri 307 chạy tuần tự, WebView2 không có ca Linux).
+- **Còn mở** Ca activity.rs:517 từng thiếu quãng Doc A khi chạy đồng thời, đạt khi chạy tuần tự. Không sửa ngoài phiếu.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không còn. TL đã chốt trường hợp chạm trần trên #920.

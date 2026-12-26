@@ -714,3 +714,139 @@ fn purged_source_leaves_no_name_behind() {
     );
     assert_eq!(row(&vault, STORY, FERRYMAN)["other_names"], json!([]));
 }
+
+fn merge_ferryman(vault: &Vault, alias: &str) -> Uuid {
+    create(vault, STORY, ELDER, "Ông Sáu");
+    create(vault, STORY, FERRYMAN, "Sáu lái đò");
+    add_alias(vault, OpId::new(), FERRYMAN, alias, 11).unwrap();
+    merge_profiles(vault, OpId::new(), FERRYMAN, ELDER, 12).unwrap()
+}
+
+#[test]
+fn m77_merged_alias_survives_reopen_until_undo() {
+    // Nghiệm thu P-M77 ca 1.
+    let (directory, vault) = vault();
+    let merge_id = merge_ferryman(&vault, "Tư Đò");
+    drop(vault);
+    let vault = directory.open();
+    assert_eq!(
+        row(&vault, STORY, ELDER)["other_names"],
+        json!([{"text": "Sáu lái đò", "merged": true}, {"text": "Tư Đò", "merged": true}])
+    );
+    undo_merge(&vault, merge_id, 13).unwrap();
+    assert_eq!(row(&vault, STORY, ELDER)["other_names"], json!([]));
+    assert_eq!(
+        row(&vault, STORY, FERRYMAN)["other_names"],
+        json!([{"text": "Tư Đò", "merged": false}])
+    );
+}
+
+fn insert_name(conn: &Connection, profile: Uuid, name: &str, review: &str) {
+    conn.execute(
+        "INSERT INTO wiki_names (name_id, profile_id, language_tag, name_text, name_role, review_code)
+         VALUES (?1, ?2, 'vi', ?3, 'nickname', ?4)",
+        params![Uuid::new_v4().as_bytes(), profile.as_bytes(), name, review],
+    )
+    .unwrap();
+}
+
+#[test]
+fn m77_aliases_follow_the_entire_chain() {
+    // Nghiệm thu P-M77 ca 2.
+    let (directory, vault) = vault();
+    for (id, title) in [(ELDER, "A"), (FERRYMAN, "B"), (THIRD, "C")] {
+        create(&vault, STORY, id, title);
+    }
+    // add_alias bỏ qua tên chỉ khác hoa thường với tên chính.
+    let conn = directory.workspace();
+    for (id, alias) in [(ELDER, "a"), (FERRYMAN, "b")] {
+        insert_name(&conn, id, alias, "confirmed");
+    }
+    merge_profiles(&vault, OpId::new(), ELDER, FERRYMAN, 12).unwrap();
+    merge_profiles(&vault, OpId::new(), FERRYMAN, THIRD, 13).unwrap();
+    assert_eq!(
+        row(&vault, STORY, THIRD)["other_names"],
+        json!([
+            {"text": "A", "merged": true}, {"text": "B", "merged": true},
+            {"text": "a", "merged": true}, {"text": "b", "merged": true}
+        ])
+    );
+}
+
+#[test]
+fn m77_merged_alias_wins_over_local_alias() {
+    // Nghiệm thu P-M77 ca 3.
+    let (_directory, vault) = vault();
+    merge_ferryman(&vault, "Tư Đò");
+    add_alias(&vault, OpId::new(), ELDER, "Tư Đò", 13).unwrap();
+    assert_eq!(
+        row(&vault, STORY, ELDER)["other_names"],
+        json!([{"text": "Sáu lái đò", "merged": true}, {"text": "Tư Đò", "merged": true}])
+    );
+}
+
+#[test]
+fn m77_target_title_and_unconfirmed_aliases_are_excluded() {
+    // Nghiệm thu P-M77 ca 4, 5 (hồi quy, xanh trên mã cũ).
+    let (directory, vault) = vault();
+    merge_ferryman(&vault, "Ông Sáu");
+    let conn = directory.workspace();
+    for (name, review) in [("Chưa duyệt", "pending"), ("Bị bỏ", "rejected")] {
+        insert_name(&conn, FERRYMAN, name, review);
+    }
+    assert_eq!(
+        row(&vault, STORY, ELDER)["other_names"],
+        json!([{"text": "Sáu lái đò", "merged": true}])
+    );
+}
+
+#[test]
+fn m77_purged_alias_is_hidden_even_before_names_are_cleared() {
+    // Nghiệm thu P-M77 ca 6 (hồi quy, xanh trên mã cũ).
+    for keep_names in [false, true] {
+        let (directory, vault) = vault();
+        merge_ferryman(&vault, "Tư Đò");
+        if keep_names {
+            directory
+                .workspace()
+                .execute(
+                    "UPDATE objects SET lifecycle = 'purged_stub' WHERE object_id = ?1",
+                    [FERRYMAN.as_bytes()],
+                )
+                .unwrap();
+        } else {
+            // archive_profile đi theo chuyển hướng, nên lưu trữ đúng nguồn qua N1.
+            use crate::foundation::n1_vault::{archive::archive, storage::DbFile};
+            let mut operation = ArchiveOperation {
+                op_id: OpId::new(),
+                root_object_id: FERRYMAN,
+                reason: None,
+                now: 30,
+            };
+            vault
+                .write(DbFile::Workspace, |tx| archive(tx, &operation, &[]))
+                .unwrap();
+            operation.op_id = OpId::new();
+            operation.now = 31;
+            purge_profile(&vault, &operation).unwrap();
+        }
+        assert_eq!(row(&vault, STORY, ELDER)["other_names"], json!([]));
+    }
+}
+
+#[test]
+fn m77_two_sources_share_one_alias() {
+    // Nghiệm thu P-M77 ca 7.
+    let (_directory, vault) = vault();
+    merge_ferryman(&vault, "Tư Đò");
+    create(&vault, STORY, THIRD, "B");
+    add_alias(&vault, OpId::new(), THIRD, "Tư Đò", 13).unwrap();
+    merge_profiles(&vault, OpId::new(), THIRD, ELDER, 14).unwrap();
+    assert_eq!(
+        row(&vault, STORY, ELDER)["other_names"],
+        json!([
+            {"text": "B", "merged": true}, {"text": "Sáu lái đò", "merged": true},
+            {"text": "Tư Đò", "merged": true}
+        ])
+    );
+}

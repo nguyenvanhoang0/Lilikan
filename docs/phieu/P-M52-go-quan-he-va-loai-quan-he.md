@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-23 10:00 (UTC+07:00)
 - **Ảnh hưởng đến** tab Quan hệ của hồ sơ, codec `m03_rel` (8A-6), lệnh Quan hệ (8A-7).
-- **Bản sửa của** Không có. Hàng 8A-2 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. Sửa 23/12 (TL) theo báo cáo định kì 10:30, chủ dự án đồng ý 14:01: quan hệ đã gỡ khi loại đổi hay vào Lưu trữ. Sửa 23/12 (TL) theo mô phỏng #690, chủ dự án đồng ý 22:07: cổng Wiki khi chuyển loại, kiểm nhóm sau khi khôi phục, quan hệ và hồ sơ đang Lưu trữ, khóa nhật ký có ngữ cảnh, kiểm theo lô. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: từ chối khi chuyển loại làm trùng cặp, nghĩa của `kept`.
+- **Bản sửa của** Không có. Hàng 8A-2 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. Sửa 23/12 (TL) theo báo cáo định kì 10:30, chủ dự án đồng ý 14:01: quan hệ đã gỡ khi loại đổi hay vào Lưu trữ. Sửa 23/12 (TL) theo mô phỏng #690, chủ dự án đồng ý 22:07: cổng Wiki khi chuyển loại, kiểm nhóm sau khi khôi phục, quan hệ và hồ sơ đang Lưu trữ, khóa nhật ký có ngữ cảnh, kiểm theo lô. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: từ chối khi chuyển loại làm trùng cặp, nghĩa của `kept`. Sửa vòng 1 theo quyết định TL 24/12, chủ dự án đồng ý 14:18, về cặp đang dùng, khoảng và khôi phục loại.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #690 đã duyệt 23/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #690 đã duyệt 23/12 · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** — ([P-M42](P-M42-quan-he-truc-tiep.md) đã gộp); **Mở khóa** 8A-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -34,8 +34,10 @@ Lão Lục là sư phụ của Hạnh; Hạnh kính trọng và sợ Lão Lục.
 3. **Chỉ gỡ theo thái độ của đúng cặp đó.** ID khác trong danh sách gỡ theo: `input.invalid` (`relation_ids`), không ghi gì.
 4. **Khôi phục kiểm cả nhóm.** Mọi quan hệ trong lượt được kiểm hai đầu, tối đa và vòng **sau khi** cả nhóm đã trở lại, trong cùng giao dịch; một quan hệ sai thì quay lui cả lượt. `archive::restore` gọi bộ kiểm **trước** khi đổi trạng thái, nên kiểm nhóm phải chạy sau khi `restore` trả về; làm theo khuôn `set_archived` sẽ để lọt vòng (đã chạy thử). Ví dụ: gỡ A→B và B→C của loại không vòng cùng loại, thêm C→A, khôi phục thì `cycle`. Loại của quan hệ đang Lưu trữ thì `input.invalid` (`type_id`), không ghi.
 5. **Xóa loại có hai cách.** *Chuyển* sang loại khác: giữ ID, hai đầu, ghi chú và khoảng; biến thể không có ở loại đích thì bỏ trống. Áp cho cả quan hệ đang Lưu trữ của loại, ghi vào `rel_type_changes`. *Gỡ cả*: loại là gốc, mọi quan hệ đang dùng của loại đi cùng. Cả hai đều đưa loại vào Lưu trữ, không xóa hẳn, kể cả loại mẫu; `seed` không gieo lại loại mẫu đang Lưu trữ.
-6. **Chuyển loại không đoán chiều.** Loại nguồn không hướng mà loại đích có hướng thì bên gọi quyết định chiều cho từng quan hệ, kể cả quan hệ đang Lưu trữ: `reversed` là đảo hai đầu, `kept` là giữ nguyên chiều. Mỗi quan hệ nằm ở **đúng một** danh sách; thiếu hoặc nằm ở cả hai thì `input.invalid`. Loại nguồn có hướng thì hai danh sách trống. Thái độ chỉ chuyển sang thái độ, quan hệ thường chỉ sang quan hệ thường. Loại đích đang Lưu trữ, sai loại hồ sơ, quá tối đa hoặc tạo vòng: từ chối cả lượt, lỗi nêu quan hệ đầu tiên bị vướng ở `detail`. **Trùng cặp cũng từ chối cả lượt:** loại đích đã có quan hệ, đang dùng hoặc đang Lưu trữ, giữa cùng hai đầu và cùng chiều (loại không hướng thì bất kể chiều), hoặc hai quan hệ trong lượt chuyển thành trùng nhau: `input.invalid` (`type_id`), lý do `duplicate_pair`, `detail` nêu cặp đầu tiên. Quan hệ đang Lưu trữ không kiểm tối đa và vòng lúc chuyển; lúc khôi phục mới kiểm.
-7. **Khôi phục loại** trả các quan hệ đã chuyển về loại cũ, đúng chiều và biến thể cũ, nếu từ đó chưa đổi loại lần nữa. Quan hệ đã đổi tiếp hoặc đã Lưu trữ thì để nguyên và đếm trong kết quả. Hồ sơ ở một đầu đang Lưu trữ **không** chặn việc chuyển hay khôi phục **loại**; vẫn chặn khi khôi phục **một quan hệ**, như nay.
+6. **Chuyển loại không đoán chiều.** Từ không hướng sang có hướng, mỗi quan hệ kể cả đang Lưu trữ phải thuộc đúng một danh sách `reversed` (đảo hai đầu) hoặc `kept` (giữ nguyên). Các trường hợp khác cả hai danh sách phải rỗng. ID lạ, lặp, sai danh sách hoặc thiếu chiều trả `input.invalid` tại danh sách sai, thiếu thì ghi `kept`. Thái độ chỉ chuyển sang thái độ, quan hệ thường chỉ sang quan hệ thường. Loại đích đang Lưu trữ, sai loại hồ sơ, quá tối đa hoặc tạo vòng thì từ chối cả lượt. Quan hệ đang Lưu trữ chỉ kiểm trùng, tối đa và vòng khi khôi phục.
+   - **Trùng cặp** chỉ xét hai quan hệ đang dùng cùng loại và ngữ cảnh, gồm cả hai quan hệ trong lô. Loại không hướng so cặp bất kể chiều. Thái độ so đúng chiều. Quan hệ thường có hướng so đúng chiều và cùng tập (đầu, cuối) của khoảng, bỏ qua thứ tự, phần tử lặp, `span_id`, `note` như P-M57 Bất biến 3. Tập rỗng là suốt Truyện. Khi chuyển loại hoặc khôi phục quan hệ, kiểm trùng trước kiểm đồ thị cho cùng cặp. Trùng trả `input.invalid` (`type_id`, `duplicate_pair`), không ghi.
+   - Lỗi chuyển và khôi phục loại ghi đúng UUID quan hệ nguồn đầu tiên vướng vào `detail`, theo giờ tạo rồi ID, kể cả khi các lỗi khác nhau. Khi chuyển, chỉ dùng lựa chọn thuộc loại nguồn để kiểm các quan hệ này trước. Chỉ khi mọi quan hệ nguồn hợp lệ mới báo ID ngoài loại bằng `input.invalid` ở danh sách chứa ID lạ, không có `detail`. Nếu cả hai danh sách đều có ID lạ thì báo `reversed` ([quyết định TL 25/12](https://github.com/nguyenvanhoang0/Lilikan/pull/753#issuecomment-8063239436)).
+7. **Khôi phục loại** trả mọi quan hệ còn ở loại đích về loại cũ, đúng chiều và biến thể cũ, giữ nguyên vòng đời kể cả đang Lưu trữ. Chỉ bỏ qua và đếm quan hệ còn ở loại khác sau lần chuyển tiếp. Kiểm tối đa và vòng theo lô trên nhóm đang dùng sau khi trả về, sai thì quay lui cả lượt. Hồ sơ ở một đầu đang Lưu trữ không chặn chuyển hay khôi phục loại, vẫn chặn khi khôi phục quan hệ.
 
 ## Bảng ca
 
@@ -58,8 +60,13 @@ Lão Lục là sư phụ của Hạnh; Hạnh kính trọng và sợ Lão Lục.
 | 15 | Loại có 3 cặp, một hồ sơ vào Lưu trữ; Gỡ cả loại rồi khôi phục loại | đủ 3 cặp trở lại; cặp có hồ sơ Lưu trữ vẫn ẩn ở `list_relations` |
 | 16 | Chuyển loại không hướng sang có hướng, một quan hệ đang Lưu trữ thiếu quyết định chiều | `input.invalid`, không ghi; `preview_type_removal` có nêu quan hệ đó |
 | 17 | Chuyển quan hệ thường sang loại thái độ, và ngược lại | `input.invalid` (`type_id`) ở cả hai chiều |
-| 18 | Như ca 5, nhưng quan hệ «yêu» có sẵn đang Lưu trữ; và loại không hướng, cặp có sẵn ghi ngược đầu | cả hai `duplicate_pair` |
+| 18 | Như ca 5, «yêu» có sẵn đang Lưu trữ. Thử thêm loại không hướng có cặp ghi ngược đầu | chuyển được, khôi phục «yêu» cũ trả `duplicate_pair`. Cặp ngược không hướng đang dùng chặn chuyển với `duplicate_pair` |
 | 19 | Một quan hệ nằm ở cả `reversed` lẫn `kept` | `input.invalid`, không ghi |
+| 20 | «Bảo hộ» có A→B và B→A đang dùng, chuyển sang «kết nghĩa» | `duplicate_pair` trong lô |
+| 21 | Ca 5, gỡ «thích» của cặp trùng rồi chuyển lại | chuyển được |
+| 22 | «Sư phụ của» A→B và B→C ở Chương 1–3, C→A ở Chương 5–7. Chuyển sang «bảo hộ», nới C→A thành 1–7, khôi phục loại | `input.invalid` (`cycle`), cả lượt không đổi. Sửa khoảng rồi khôi phục được |
+| 23 | Nguồn không hướng chỉ có a chuyển sang có hướng, b ngoài loại. Với `reversed=[]`, thử `kept=[b]` rồi `kept=[a,b]`. Thử thêm ID lạ ở cả hai danh sách, hai nguồn cùng vướng (khác và cùng giờ tạo), hoặc nguồn có hướng mà `kept` không rỗng | `input.invalid`, không ghi. Hai ví dụ đều báo `kept`, lần đầu `detail=a`, lần sau không có `detail`. Chỉ sai ID ngoài loại ở cả hai danh sách thì báo `reversed` không có `detail`. Có lỗi nguồn thì báo UUID đầu tiên theo giờ tạo rồi ID, kể cả lỗi `kept` khi nguồn có hướng |
+| 24 | Cùng A→B ở loại đích thường có hướng trong Chương 1–3, quan hệ chuyển tới ở Chương 8–10 | giữ cả hai |
 
 ## Phạm vi sửa
 
@@ -78,18 +85,25 @@ MHT-02, MHT-05, MHT-06. Một loại tới 2.000 cặp: đọc dữ liệu của
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Gỡ và khôi phục nhóm
-- [ ] Xóa, chuyển, khôi phục loại; Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Gỡ và khôi phục nhóm
+- [x] Xóa, chuyển, khôi phục loại; Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười chín ca của Bảng ca đạt; các ca mới đỏ trước khi sửa, trừ ca 9 là hồi quy.
-- [ ] Các ca đã có của P-M42 vẫn đạt.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] 24 ca của Bảng ca đạt, gồm ca 18 sửa và ca 20–24 theo [quyết định TL 24/12](https://github.com/nguyenvanhoang0/Lilikan/pull/753#issuecomment-8024774535). Ca 9 là hồi quy.
+- [x] Các ca đã có của P-M42 vẫn đạt.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #753, duyệt vòng 3 Đạt, CI xanh, gộp `e4758c8f` 26/12)
 
 ## Không làm
 
 Việc Cần đối chiếu cho mệnh đề dùng quan hệ (chờ điểm nối chung của N2); sửa tính chất của loại; giao diện.
 
 ## Bàn giao
+
+- **Đã đọc 6/6 mục bước + 9/9 mục phiếu**. Ngoài mục lục đọc báo cáo vòng 2, quyết định chủ dự án và TL 24–25/12, Bất biến 6, ca 23, `check_rows` và bộ thử liên quan để xác định thứ tự báo lỗi.
+- **Đã xong** Gỡ nhóm, chuyển và khôi phục loại theo N1. B2 áp dụng quyết định TL 25/12. Ưu tiên lỗi quan hệ nguồn theo giờ tạo rồi UUID. Nếu chỉ có ID ngoài loại, báo đúng danh sách, ưu tiên `reversed` khi cả hai sai và không trả `detail`. Không ghi khi bị từ chối.
+- **Kiểm** Trước sửa, `cargo test --locked -p lilikan-core --lib m03_rel::tests::direct::removal::foreign` có 4 ca đỏ vì trả UUID ngoài loại. Sau sửa, `cargo test --locked -p lilikan-core --lib m03_rel` đạt 102/102. Ca 23 so trường, lý do, UUID hoặc không có `detail` và toàn bộ kho trước/sau. Hai nguồn cùng thiếu chiều được thử với giờ khác nhau và bằng nhau. fmt, clippy, SQLite, hợp đồng, mọi check_*.py và pnpm check, lint, format:check đạt. quick_check đạt 6/7, cargo test vượt 900 giây. Kết quả chạy riêng và CI theo PR #753.
+- **Còn mở** Hà duyệt lại B2 và hồi quy. Kiểm lại số migration nếu P-M54 hoặc P-M55 gộp trước.
+- **Tiêu hao** Ba phiên. Không có số đo hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không còn.

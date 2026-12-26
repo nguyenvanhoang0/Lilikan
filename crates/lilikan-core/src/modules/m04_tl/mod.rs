@@ -131,3 +131,23 @@ fn require_linear_feature(conn: &Connection, target: ScopeTarget) -> Result<(), 
 
 #[cfg(test)]
 mod tests;
+
+/// Đọc theo lô tên đích Cần xử lý trong giao dịch của N2.
+pub struct TimelineReviewNames;
+
+impl crate::foundation::n2_library::ReviewTargetNames for TimelineReviewNames {
+    fn kind(&self) -> &str {
+        "tl_scene"
+    }
+    fn titles(
+        &self,
+        conn: &rusqlite::Connection,
+        targets: &[crate::foundation::n2_library::ReviewTarget],
+    ) -> Result<crate::foundation::n2_library::ReviewTitles, crate::common::error::AppError> {
+        crate::foundation::n2_library::review_titles(
+            conn,
+            targets,
+            "SELECT ctx,id,title FROM targets JOIN tl_scenes ON scene_id=id AND context_id=ctx",
+        )
+    }
+}

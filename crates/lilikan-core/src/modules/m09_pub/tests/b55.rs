@@ -146,6 +146,7 @@ fn publication_replay_compares_every_field() {
         scope,
         revisions: &revisions,
         published_utc_ms: 15,
+        tz_offset_min: 0,
         published_link: Some("https://example.com/1"),
     };
     let op = OpId::new();
@@ -217,6 +218,7 @@ fn publication_replay_after_binding_conflicts() {
         scope: f.scope(chapter, target, VI),
         revisions: &[],
         published_utc_ms: 15,
+        tz_offset_min: 0,
         published_link: None,
     };
     let op = OpId::new();
@@ -246,6 +248,7 @@ fn publication_keeps_the_entered_date_and_link() {
                 scope,
                 revisions: &[rev],
                 published_utc_ms,
+                tz_offset_min: 0,
                 published_link: link,
             },
             now,

@@ -589,6 +589,11 @@ chu = "m03_rel"
 dong_goi = "pham_vi"
 migration = "workspace/m03_rel/0001_khoi_tao.sql"
 
+[workspace.rel_type_changes]
+chu = "m03_rel"
+dong_goi = "pham_vi"
+migration = "workspace/m03_rel/0004_type_changes.sql"
+
 [workspace.rel_types]
 chu = "m03_rel"
 dong_goi = "pham_vi"

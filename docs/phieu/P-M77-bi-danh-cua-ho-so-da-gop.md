@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `m02_wiki`; danh sách và trang hồ sơ của [P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md) khi nối (P-B47, dự kiến).
 - **Bản sửa của** Không có. Câu 1 của lượt duyệt #835 ([P-M73](P-M73-lenh-doc-wiki-day-du.md)). Chủ dự án đồng ý 25/12 14:56. Sửa 25/12 (TL) theo mô phỏng #876, chủ dự án đồng ý 21:22: ca 6 đặt thẳng trạng thái đã xóa vĩnh viễn để bắt đúng điều kiện mới.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #876 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #876 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M73](P-M73-lenh-doc-wiki-day-du.md) đã gộp #835); **Mở khóa** P-B47 (dự kiến)
 
 ## Mục lục đọc
@@ -58,18 +58,26 @@ Hiện nay lõi chỉ trả tên chính của hồ sơ đã gộp, trong khi d�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Câu đọc và chú thích
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Câu đọc và chú thích
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Bảy ca của Bảng ca đạt; ca 1, 2, 3, 7 đỏ trước khi sửa.
-- [ ] Bộ thử của P-M73 đạt, không sửa kỳ vọng.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bảy ca của Bảng ca đạt; ca 1, 2, 3, 7 đỏ trước khi sửa.
+- [x] Bộ thử của P-M73 đạt, không sửa kỳ vọng.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
 Tên loại tự đặt của Thư viện trong danh sách theo Truyện (làm cùng phiếu tạo loại); đổi `wiki.v1`; giao diện.
 
 ## Bàn giao
+
+- Đã đọc 12/12 mục bước + 6/6 mục phiếu, Rust 1/1, TypeScript 1/1. Đọc thêm trong m02_wiki phần trợ giúp ở tests/read_model.rs và tests/lifecycle.rs, chữ ký mở kho và lifecycle.rs để dựng ca mở lại, gộp, xóa. Tra profile/names.rs vì add_alias bỏ qua tên chỉ khác hoa thường, profile.rs vì lưu trữ đi theo chuyển hướng. Đối chiếu #876, SO_HUU.toml, danh mục, mẫu PR và khung Bàn giao để kiểm quyết định, phạm vi và cách nộp. Tra setup_env.sh và quick_check.py để xử lý môi trường và thời hạn kiểm.
+- Đã xong ở `cd4da52b`. Một câu đọc theo lô trả cả bí danh đã xác nhận trên chuỗi gộp. Tên trùng giữ một lần và dấu đã gộp thắng. Hoàn tác trả bí danh về nguồn. Không lấy tên của nguồn đã xóa vĩnh viễn.
+- Kiểm đạt fmt, clippy, cargo test (2.725 đạt, 7 bỏ qua), kiem_tra.py, kiem_hop_dong.py, mọi tools/check_*.py và pnpm check, lint, format:check. CI 8/8 xanh ở commit mã. Tự kiểm đã đọc các quyết định trên phiếu và PR. Ca 1, 2, 3, 7 đỏ trên truy vấn cũ, ca 4–6 hồi quy xanh. Đã sửa tại read_other_names, đủ bảy ca và giữ nguyên kỳ vọng P-M73. Không thấy hành vi đã chốt còn thiếu.
+- Còn mở P-B47 cùng chạm read_model.rs. Bên gộp sau cập nhật main.
+- Tiêu hao 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án** Không có.
