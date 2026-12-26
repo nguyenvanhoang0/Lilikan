@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `lib_story_create`, bản chụp mặc định của Truyện; [17 §6.10](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) (dòng «Thêm là tạo-hoặc-mở lại»).
 - **Bản sửa của** Không có. Câu hỏi của lượt duyệt #866 ([P-C24](P-C24-truyen-moi-mac-dinh-ket-hop.md)): «Tạo Truyện» mở lại Truyện còn trống, nên Truyện đó giữ bản chụp cũ. chủ dự án đồng ý 25/12 21:22.
 
-- **Làn** C · **Bước** Đợt 3 (bước 2) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (bước 2) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-C24](P-C24-truyen-moi-mac-dinh-ket-hop.md) đã gộp #866, [P-A29](P-A29-tao-hoac-mo-lai-muc-trong.md) đã gộp); **Mở khóa** ca «đổi mặc định rồi tạo Truyện» của [P-E04](P-E04-noi-bo-cong-cu.md)
 
 ## Mục lục đọc
