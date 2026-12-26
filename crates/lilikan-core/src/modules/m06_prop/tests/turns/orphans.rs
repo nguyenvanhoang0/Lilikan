@@ -644,3 +644,19 @@ fn review_disabled_preserves_dismissal_and_creates_nothing() {
     f.chapter_change(0, false);
     assert_eq!(f.task(a), "done");
 }
+
+// Nghiệm thu P-M70 vòng 1: kiểm vị trí và tính lại dùng chung mạch kể.
+#[test]
+fn review_edit_reads_order_once() {
+    let (f, p, a, _) = sample();
+    f.lost(true);
+    let content = TurnContent {
+        scene_id: Some(f.s20_2),
+        ..f.witness(TurnSubject::Reader)
+    };
+    f.units_calls.set(0);
+    f.update(p, a, &content).unwrap();
+    assert_eq!(f.code(a), "none");
+    assert_eq!(f.task(a), "done");
+    assert_eq!(f.units_calls.get(), 1);
+}

@@ -169,9 +169,11 @@ impl<T: for<'a> timeline::TimelineProvider<Transaction<'a>>> PropositionPlaces<'
         tx: &Transaction,
         ctx: ContextId,
         id: Uuid,
+        order: &NarrativeOrder,
         now: UtcMs,
     ) -> Result<(), AppError> {
-        self.refresh(tx, ctx, Affected::Turn(id), now)
+        let rows = affected(tx, ctx, &Affected::Turn(id))?;
+        self.refresh_rows(tx, ctx, rows, order, now)
     }
     fn refresh(
         &self,
@@ -188,6 +190,17 @@ impl<T: for<'a> timeline::TimelineProvider<Transaction<'a>>> PropositionPlaces<'
         if order.scenes.is_none() && matches!(by, Affected::Scenes(_)) {
             return Ok(());
         }
+        self.refresh_rows(tx, ctx, rows, &order, now)
+    }
+
+    fn refresh_rows(
+        &self,
+        tx: &Transaction,
+        ctx: ContextId,
+        rows: Vec<Row>,
+        order: &NarrativeOrder,
+        now: UtcMs,
+    ) -> Result<(), AppError> {
         let active = active_chapters(tx, ctx)?;
         let story = StoryId(tx.query_row(
             "SELECT scope_id FROM contexts WHERE context_id=?1",
@@ -211,7 +224,7 @@ impl<T: for<'a> timeline::TimelineProvider<Transaction<'a>>> PropositionPlaces<'
         };
         let mut updated = HashSet::new();
         for mut row in rows {
-            let start = row.start.current(&order);
+            let start = row.start.current(order);
             if start.chapter != row.start.chapter && updated.insert(row.proposition) {
                 tx.prepare_cached(
                     "UPDATE prop_propositions SET start_chapter_id=?3
@@ -226,8 +239,8 @@ impl<T: for<'a> timeline::TimelineProvider<Transaction<'a>>> PropositionPlaces<'
             row.start = start;
             let Some(id) = row.turn else { continue };
             let stored = row.place.chapter;
-            row.place = row.place.current(&order);
-            let code = row.code(&order, &active);
+            row.place = row.place.current(order);
+            let code = row.code(order, &active);
             let hidden = code != "none"
                 && (row.orphan_hidden
                     || (code != row.old

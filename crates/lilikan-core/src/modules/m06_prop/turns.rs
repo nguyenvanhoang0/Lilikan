@@ -115,7 +115,7 @@ fn people<'a>(
     Ok(People { from, to })
 }
 
-/// Kiểm chỗ gắn, trả `scene_id` cần lưu.
+/// Trả cảnh cần lưu và mạch đã kiểm để sửa lượt không đọc mạch lần hai.
 fn location<'a>(
     tx: &Transaction<'a>,
     timeline: &impl timeline::TimelineProvider<Transaction<'a>>,
@@ -124,7 +124,7 @@ fn location<'a>(
     context_id: ContextId,
     previous: Option<&Turn>,
     r: &TurnContent,
-) -> Result<Option<Uuid>, AppError> {
+) -> Result<(Option<Uuid>, NarrativeOrder), AppError> {
     let order = NarrativeOrder::load(tx, timeline, context_id)?;
     // Timeline tắt chỉ nhận lại đúng cảnh đang lưu (Quyết định TL 23/12).
     if order.scenes.is_none()
@@ -172,13 +172,14 @@ fn location<'a>(
         }));
     }
     if order.scenes.is_some() {
-        return Ok(r.scene_id);
+        return Ok((r.scene_id, order));
     }
     // Timeline tắt: sửa trong cùng Chương giữ cảnh đã lưu để bật lại thì lượt về đúng chỗ
     // (Bất biến 6), đổi Chương thì cảnh cũ không còn đúng nên bỏ.
-    Ok(previous
+    let scene = previous
         .filter(|old| old.chapter == Some(r.chapter_id))
-        .and_then(|old| old.scene))
+        .and_then(|old| old.scene);
+    Ok((scene, order))
 }
 
 /// Mỗi cảnh, hoặc cả Chương khi không gắn cảnh, chỉ có một lượt của mệnh đề (MD-02).
@@ -291,10 +292,10 @@ fn save<'a>(
     (ctx, proposition, id): (ContextId, Uuid, Uuid),
     previous: Option<&Turn>,
     r: &TurnContent,
-) -> Result<(), AppError> {
+) -> Result<NarrativeOrder, AppError> {
     check_fields(r)?;
     let start = start_of(tx, ctx, proposition)?;
-    let scene = location(tx, timeline, story, start, ctx, previous, r)?;
+    let (scene, order) = location(tx, timeline, story, start, ctx, previous, r)?;
     let people = people(tx, wiki, story, r)?;
     // Lượt giữ câu đã nói: chọn lại cùng đáp án không nhảy sang phiên bản mới.
     let answer_version = r
@@ -397,7 +398,7 @@ fn save<'a>(
             ],
         )?;
     }
-    Ok(())
+    Ok(order)
 }
 
 /// Tạo lượt trong một giao dịch, `op` cũng là ID lượt.
@@ -483,7 +484,7 @@ pub fn update_turn(
     v.write(DbFile::Workspace, |tx| {
         let story = writable(tx, ctx, proposition)?;
         let old = owned_turn(tx, ctx, proposition, id)?;
-        save(
+        let order = save(
             tx,
             wiki,
             timeline,
@@ -496,7 +497,7 @@ pub fn update_turn(
             timeline,
             hide: None,
         }
-        .refresh_turn(tx, ctx, id, now)
+        .refresh_turn(tx, ctx, id, &order, now)
     })
 }
 
