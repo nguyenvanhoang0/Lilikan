@@ -105,6 +105,10 @@ import type { LibProgressGetReq } from "../../types/gen/LibProgressGetReq";
 import type { LibProgressGetRes } from "../../types/gen/LibProgressGetRes";
 import type { LibProgressRevokeReq } from "../../types/gen/LibProgressRevokeReq";
 import type { LibProgressRevokeRes } from "../../types/gen/LibProgressRevokeRes";
+import type { LibReviewListReq } from "../../types/gen/LibReviewListReq";
+import type { LibReviewListRes } from "../../types/gen/LibReviewListRes";
+import type { LibReviewResolveReq } from "../../types/gen/LibReviewResolveReq";
+import type { LibReviewResolveRes } from "../../types/gen/LibReviewResolveRes";
 import type { LibShelfListReq } from "../../types/gen/LibShelfListReq";
 import type { LibShelfListRes } from "../../types/gen/LibShelfListRes";
 import type { LibStoryCreateReq } from "../../types/gen/LibStoryCreateReq";
@@ -277,10 +281,6 @@ type JourGoalRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
 type JourGoalTargetSetReq = unknown; // Chờ ts-rs sinh kiểu.
 type JourGoalTargetSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageReadRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibReviewListReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibReviewListRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibReviewResolveReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibReviewResolveRes = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildRes = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcArchiveReq = unknown; // Chờ ts-rs sinh kiểu.

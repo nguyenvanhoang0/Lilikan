@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `n2_library`; màn Cần xử lý của [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md) khi nối (dự kiến).
 - **Bản sửa của** Không có. Hai lệnh `lib_review_list`, `lib_review_resolve` có trong danh mục từ đầu mà lõi chưa có ca dùng nào: các mô-đun đã ghi việc vào `review_queue` nhưng không ai đọc được. Thấy khi rà phiếu nối đợt 3; chủ dự án đồng ý 25/12 15:37. Sửa 25/12 (TL) theo mô phỏng #874, chủ dự án đồng ý 21:22: thêm chuyển `done` → `stale` cho Hoàn tác, tên cảnh tra kèm ngữ cảnh, thứ tự kiểm khi gửi lại, chốt các trường của lệnh đọc.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #874 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #874 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md) đã gộp #679); **Mở khóa** phiếu nối màn Cần xử lý (dự kiến)
 
 ## Mục lục đọc
@@ -75,14 +75,14 @@ Tác giả xóa một đoạn có neo cảnh và xóa vĩnh viễn một hồ s�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Đọc, đánh dấu, điểm nối tên
-- [ ] Hai lệnh ở adapter, bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Đọc, đánh dấu, điểm nối tên
+- [x] Hai lệnh ở adapter, bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười ba ca của Bảng ca đạt.
-- [ ] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
+- [x] Mười ba ca của Bảng ca đạt.
+- [x] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -90,3 +90,11 @@ Tác giả xóa một đoạn có neo cảnh và xóa vĩnh viễn một hồ s�
 Màn thật (phiếu nối sau); loại việc mới; đổi cách mở, đóng việc của mô-đun.
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 10/10 mục phiếu**, Rust 1/1, TS 1/1. Đọc thêm phần Bất biến, Bảng ca, Hợp đồng và phạm vi của phiếu để dựng ca. Tra SO_HUU, lỗi, tham số, DDL đối tượng, phạm vi, bảng tên và lưu trữ để ghép khóa. Đọc Vault::read để xác nhận ảnh chụp, helper kho N2, cấu hình, Harness và ca chỉ đọc để dựng dữ liệu. Đối chiếu mẫu PR và khung Bàn giao.
+- **Đã xong** ở `fcda5b42`. Hai lệnh đọc và đánh dấu qua Tauri. Phân trang theo thời gian giảm dần rồi ID tăng dần. Đếm trước lọc loại, chỉ trang đầu. Tra tên theo lô, phân biệt cùng một cảnh ở hai ngữ cảnh. Lỗi một nguồn chỉ làm trống tên của nguồn đó. Đánh dấu chỉ đổi hàng việc, gửi lại giữ mốc đóng.
+- **Kiểm** 13/13 ca và IPC thành công, lỗi của cả hai lệnh. Thêm 5.000 việc với một nguồn lỗi. Rust fmt, Clippy, test (2.741 đạt, 7 bỏ qua), SQLite, hợp đồng, mọi `tools/check_*.py`, pnpm check, lint, format:check và Node đạt. quick_check hết 900 giây ở cargo test, chạy trực tiếp đạt.
+- **Tự kiểm** Đã rà quyết định phiếu và PR. Mã cũ thiếu hai lệnh. Đối chiếu bổ sung sau triển khai bằng cùng 12 ca IPC trên hai bản, đỏ trên bản cũ và xanh trên bản mới. Ca 11 hồi quy xanh từ đầu. Kiểm trạng thái ở giao dịch N2, không vá riêng từng nguồn. Chưa thấy hành vi đã chốt bị bỏ sót.
+- **Còn mở** Màn thật thuộc phiếu nối sau. CI xem PR #915.
+- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Có giữ cách trả `notfound.object` khi đánh dấu việc không tồn tại hoặc thuộc Truyện đang Lưu trữ, và dùng chuỗi rỗng cho tên thiếu không?
