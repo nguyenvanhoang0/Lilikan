@@ -4,7 +4,7 @@
   import { onMount, untrack, type Snippet } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import { navigate } from "../../../app/router";
-  import { showToast } from "../../shell/toast";
+  import { currentToast, showToast } from "../../shell/toast";
   import { t } from "../../i18n/translate";
   import type { Chapter } from "../../types/gen/Chapter";
   import type { ChapterId } from "../../types/gen/ChapterId";
@@ -197,9 +197,20 @@
 
   async function closed(): Promise<void> {
     const current = session;
-    const volumeId = await current.close(failed);
-    if (volumeId === null || !mounted || session !== current) return;
+    // MoveSteps báo thành công ngay trước onclosed. Chỉ giữ Hoàn tác của lượt
+    // đó nếu thông báo chưa bị dùng, đóng hay thay trong lúc đọc kho.
+    const notice = currentToast();
+    const onundo = result === "done" ? notice?.onundo : undefined;
+    const volumeId = await current.close(result === "failed");
+    if (
+      volumeId === null ||
+      !mounted ||
+      session !== current ||
+      currentToast() !== notice
+    )
+      return;
     showToast({
+      ...(onundo ? { onundo } : {}),
       message: t("structure.toast.empty_volume"),
       viewLabel: t("structure.toast.open_volume"),
       onview: () =>
@@ -208,13 +219,13 @@
   }
 
   let session = untrack(newSession);
-  let failed = false;
+  let result: MoveOutcome["kind"] | null = null;
   let mounted = true;
   onMount(() => () => (mounted = false));
 
   function opened(): void {
     session = newSession();
-    failed = false;
+    result = null;
     withDrafts.clear();
     void readDrafts();
   }
@@ -223,10 +234,10 @@
     if (request.expected_rev !== rev) return { kind: "stale" };
     const { submit, refresh: readAgain } = session;
     const outcome = await submit(request, chapters);
-    failed = outcome.kind === "failed";
+    result = outcome.kind;
     if (outcome.kind === "stale") void readDrafts();
     // Trang đã gỡ thì không còn lượt đóng hộp nào để đọc lại.
-    if (failed && !mounted) void readAgain();
+    if (result === "failed" && !mounted) void readAgain();
     return outcome;
   }
 </script>
