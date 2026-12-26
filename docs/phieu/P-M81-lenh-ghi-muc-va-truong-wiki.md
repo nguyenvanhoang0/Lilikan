@@ -62,7 +62,7 @@ Qua lệnh thật: thêm mục «Tính cách và động cơ» vào hồ sơ H�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
+- [x] Ca đỏ theo Nghiệm thu
 - [ ] Lõi: chống trùng, vị trí, xóa giá trị, sự kiện
 - [ ] Mười lệnh ở adapter
 - [ ] Bộ kiểm đầy đủ, Bàn giao

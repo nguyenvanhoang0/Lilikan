@@ -223,6 +223,22 @@ fn backup_keeps_aliases() {
         "wiki_alias_add",
         json!({"op_id":op(),"profile_id":id,"text":"Hạnh Nhi"}),
     );
+    // Nghiệm thu P-M81: mục con và từ điển qua sao lưu.
+    a.call(
+        "wiki_section_add",
+        json!({"op_id":op(),"profile_id":id,"section_code":"personality"}),
+    );
+    a.call(
+        "wiki_section_create",
+        json!({"op_id":op(),"profile_id":id,"parent_code":"personality","name":"Nỗi sợ"}),
+    );
+    let def = a.call(
+        "wiki_definition_create",
+        json!({"op_id":op(),"scope_id":s,"name":"Vai trò","kind":"option","options":["Phụ"]}),
+    );
+    let query = json!({"scope_id":s,"attribute_code":def["attribute_code"]});
+    let options = a.call("wiki_option_list", query.clone());
+    assert_eq!(options["items"][0]["name"], "Phụ");
     let before = get(&a, &id);
     assert_eq!(before["aliases"][0]["text"], "Hạnh Nhi");
     assert_eq!(before["type_codes"], json!([]));
@@ -252,7 +268,269 @@ fn backup_keeps_aliases() {
     let result = finish(&target, job);
     assert_eq!(result["phase"], "done", "{result}");
     target.open_vault();
+    assert_eq!(target.call("wiki_option_list", query), options);
     let after = get(&target, &id);
     assert_eq!(after["type_codes"], json!([]));
     assert_eq!(after, before);
+}
+
+// Nghiệm thu P-M81: lỗi từ từng lệnh qua IPC.
+macro_rules! check_writes {
+ ($($cmd:ident),*) => {$(
+ #[test]
+ fn $cmd(){
+ let (_root,a,s)=setup(ModuleLevel::Off);
+ let name=stringify!($cmd);
+ let req=json!({"scope_id":s,"op_id":op(),"profile_id":op(),"attribute_id":op(),"section_code":"overview","parent_code":"overview","attribute_code":"gender","name":"An","hidden":true,"kind":"text","options":[]});
+ let err=a.invoke(name,req).unwrap_err();
+ let expected=if matches!(name,"wiki_definition_create"|"wiki_option_add") {"module.off"}else{"notfound.object"};
+ assert_eq!(err["code"],expected,"{err}");
+ }
+ )*};
+}
+check_writes!(
+    wiki_section_add,
+    wiki_section_create,
+    wiki_section_move,
+    wiki_section_hidden_set,
+    wiki_section_rename,
+    wiki_attribute_set,
+    wiki_definition_create,
+    wiki_option_add
+);
+
+#[test]
+fn m81_lists_when_off() {
+    let (_root, a, s) = setup(ModuleLevel::Basic);
+    cfg_module_set(
+        &a.state().session().unwrap().vault,
+        CfgModuleSetReq {
+            op_id: OpId::new(),
+            target: ScopeTarget::Story(StoryId(s)),
+            change: ModuleChange::Module {
+                module_code: "m02_wiki".into(),
+                level: ModuleLevel::Off.into(),
+            },
+        },
+        utc_now_ms().unwrap(),
+    )
+    .unwrap();
+    for cmd in ["wiki_definition_list", "wiki_option_list"] {
+        assert_eq!(
+            a.invoke(cmd, json!({"scope_id":op(),"attribute_code":"gender"}))
+                .unwrap_err()["code"],
+            "notfound.object"
+        );
+        assert!(
+            a.call(cmd, json!({"scope_id":s,"attribute_code":"gender"}))["items"]
+                .as_array()
+                .unwrap()
+                .len()
+                > 0
+        );
+    }
+}
+fn twice(a: &Harness, cmd: &str, req: Value) -> Value {
+    let first = a.call(cmd, req.clone());
+    assert_eq!(a.call(cmd, req), first);
+    first
+}
+#[test]
+fn m81_order_and_names() {
+    let (_root, a, s) = setup(ModuleLevel::Basic);
+    let id = create(&a, s, "Hạnh");
+    for parent in ["personality", "trail"] {
+        twice(
+            &a,
+            "wiki_section_add",
+            json!({"profile_id":id,"section_code":parent,"op_id":op()}),
+        );
+    }
+    let child =
+        |name: &str| json!({"profile_id":id,"parent_code":"personality","name":name,"op_id":op()});
+    let mut req = child("Nỗi sợ");
+    let code = twice(&a, "wiki_section_create", req.clone())["section_code"].clone();
+    req["name"] = json!("Khác");
+    for (r, err) in [
+        (req, "conflict.state"),
+        (child(" noi so "), "conflict.state"),
+        (child(" "), "input.invalid"),
+    ] {
+        assert_eq!(a.invoke("wiki_section_create", r).unwrap_err()["code"], err);
+    }
+    let second = a.call("wiki_section_create", child("Nhớ"))["section_code"].clone();
+    for (parent, pos, expected) in [
+        (None, Some(0), vec![second.clone(), code.clone()]),
+        (None, None, vec![code.clone(), second.clone()]),
+        (Some("trail"), None, vec![code.clone()]),
+    ] {
+        twice(
+            &a,
+            "wiki_section_move",
+            json!({"profile_id":id,"op_id":op(),"section_code":second,"parent_code":parent,"position":pos}),
+        );
+        let page = get(&a, &id);
+        let children: Vec<_> = page["sections"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|v| v["parent_code"] == "personality")
+            .map(|v| (&v["code"], &v["position"]))
+            .collect();
+        assert_eq!(children.len(), expected.len());
+        for (i, (c, p)) in children.into_iter().enumerate() {
+            assert_eq!(*c, expected[i]);
+            assert_eq!(*p, i);
+        }
+    }
+    twice(
+        &a,
+        "wiki_section_rename",
+        json!({"profile_id":id,"op_id":op(),"section_code":code,"name":"Sợ"}),
+    );
+    twice(
+        &a,
+        "wiki_section_hidden_set",
+        json!({"profile_id":id,"op_id":op(),"section_code":code,"hidden":true}),
+    );
+    assert_eq!(
+        a.invoke("wiki_section_create", child("so")).unwrap_err()["code"],
+        "conflict.state"
+    );
+    a.call(
+        "wiki_profile_archive",
+        json!({"profile_id":id,"op_id":op()}),
+    );
+    assert_eq!(
+        a.invoke("wiki_section_create", child("A")).unwrap_err()["code"],
+        "notfound.archived"
+    );
+}
+
+#[test]
+fn m81_fields() {
+    let (root, a, s) = setup(ModuleLevel::Basic);
+    let id = create(&a, s, "Hạnh");
+    let other = create(&a, s, "Ông Sáu");
+    twice(
+        &a,
+        "wiki_section_add",
+        json!({"profile_id":id,"section_code":"personality","op_id":op()}),
+    );
+    twice(
+        &a,
+        "wiki_section_create",
+        json!({"profile_id":id,"parent_code":"personality","name":"Nỗi sợ","op_id":op()}),
+    );
+    let def = |name: &str, kind: &str, options: Value| json!({"scope_id":s,"op_id":op(),"name":name,"kind":kind,"options":options});
+    let mut role = def("Vai trò", "option", json!(["Phụ"]));
+    let code = twice(&a, "wiki_definition_create", role.clone())["attribute_code"].clone();
+    role["options"] = json!(["Chính"]);
+    for r in [
+        role,
+        def("vai tro", "text", json!([])),
+        def("A", "option", json!(["Phụ", " phu "])),
+    ] {
+        assert_eq!(
+            a.invoke("wiki_definition_create", r).unwrap_err()["code"],
+            "conflict.state"
+        );
+    }
+    let mut option = json!({"scope_id":s,"op_id":op(),"attribute_code":code,"name":"Chính"});
+    let oid = twice(&a, "wiki_option_add", option.clone())["option_id"].clone();
+    assert_eq!(oid, option["op_id"]);
+    option["name"] = json!("Nền");
+    assert_eq!(
+        a.invoke("wiki_option_add", option).unwrap_err()["code"],
+        "conflict.state"
+    );
+    let attr = op();
+    let mut r = json!({"profile_id":id,"section_code":"personality","attribute_code":code,"attribute_id":attr,"op_id":op(),"value":{"kind":"option","id":oid}});
+    twice(&a, "wiki_attribute_set", r.clone());
+    for (name, kind, val) in [
+        ("Người thân", "ref", json!({"kind":"ref","targets":[other]})),
+        (
+            "Bài hát hay ngâm",
+            "text",
+            json!({"kind":"text","text":"Mưa"}),
+        ),
+    ] {
+        let field = a.call("wiki_definition_create", def(name, kind, json!([])));
+        twice(
+            &a,
+            "wiki_attribute_set",
+            json!({"profile_id":id,"section_code":"personality","attribute_code":field["attribute_code"],"attribute_id":op(),"op_id":op(),"value":val}),
+        );
+    }
+    drop(a);
+    let a = Harness::with_picker(&root.path().join("data"), Some(root.path().join("source")));
+    a.open_vault();
+    let fields = || {
+        get(&a, &id)["sections"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|v| v["code"] == "personality")
+            .unwrap()["fields"]
+            .clone()
+    };
+    assert_eq!(fields()[0]["value"]["name"], "Chính");
+    assert_eq!(fields()[1]["value"]["targets"][0]["title"], "Ông Sáu");
+    assert_eq!(fields()[2]["value"]["text"], "Mưa");
+    r["value"] = Value::Null;
+    r["op_id"] = json!(op());
+    twice(&a, "wiki_attribute_set", r);
+    assert_eq!(fields().as_array().unwrap().len(), 2);
+}
+
+// Nghiệm thu P-M81: xóa và đặt lại sau gộp không cho hoàn tác đè giá trị mới.
+#[test]
+fn m81_reference_after_merge() {
+    use lilikan_core::modules::m02_wiki::lifecycle::{count_ref_uses, merge_profiles, undo_merge};
+    let (_root, a, s) = setup(ModuleLevel::Basic);
+    let owner = create(&a, s, "Hạnh");
+    let from = Uuid::parse_str(&create(&a, s, "Ông Sáu")).unwrap();
+    let to = Uuid::parse_str(&create(&a, s, "Sáu")).unwrap();
+    let session = a.state().session().unwrap();
+    let v = &session.vault;
+    let field = a.call(
+        "wiki_definition_create",
+        json!({"op_id":op(),"scope_id":s,"name":"Người thân","kind":"ref","options":[]}),
+    );
+    a.call(
+        "wiki_section_add",
+        json!({"op_id":op(),"profile_id":owner,"section_code":"overview"}),
+    );
+    let attr = op();
+    let put = |value: Value| {
+        twice(
+            &a,
+            "wiki_attribute_set",
+            json!({"op_id":op(),"profile_id":owner,"attribute_id":attr,"attribute_code":field["attribute_code"],"section_code":"overview","value":value}),
+        )
+    };
+    put(json!({"kind":"ref","targets":[from]}));
+    let merge = merge_profiles(v, OpId::new(), from, to, utc_now_ms().unwrap()).unwrap();
+    assert_eq!(count_ref_uses(v, to).unwrap(), 1);
+    put(Value::Null);
+    assert_eq!(count_ref_uses(v, to).unwrap(), 0);
+    put(json!({"kind":"ref","targets":[to]}));
+    assert_eq!(count_ref_uses(v, to).unwrap(), 1);
+    assert_eq!(
+        undo_merge(v, merge, utc_now_ms().unwrap())
+            .unwrap_err()
+            .code,
+        "conflict.state"
+    );
+    a.call(
+        "wiki_section_add",
+        json!({"op_id":op(),"profile_id":from,"section_code":"personality"}),
+    );
+    assert!(
+        get(&a, &to.to_string())["sections"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v["code"] == "personality")
+    );
 }
