@@ -546,6 +546,89 @@ test.describe("«+ Quyển mới…» in the move box", () => {
 
   // Hồi quy xanh trên mã cũ: Hủy trước khi tạo, đọc lỗi và lượt dời đã ghi.
   const message = "Quyển vừa tạo vẫn còn trong Truyện, chưa có Chương nào.";
+  for (const mode of ["before", "after", "unreadable"])
+    test(`E08 B1 cancel a create timeout: ${mode}`, async ({ page }) => {
+      await seed(page, MIXED);
+      await open(page, volumeUrl(1));
+      await toNew(page);
+      await ipc(page).fail("libVolumeCreate", 1, "op.timeout", {
+        after: mode !== "before",
+      });
+      await submit(page);
+      await expect(inDialog(page, "Dời Chương")).toHaveAttribute(
+        "aria-busy",
+        "false",
+      );
+      const next = (await calls(page, "libStoryGet")).length + 1;
+      if (mode === "unreadable")
+        await ipc(page).fail("libStoryGet", next, "db.busy");
+      await inDialog(page, "Hủy").click();
+      await expect(dialog(page)).toHaveCount(0);
+      await expect
+        .poll(async () =>
+          (await ipc(page).calls()).some(
+            (c) =>
+              c.command === "libStoryGet" && c.callNumber === next && c.done,
+          ),
+        )
+        .toBe(true);
+      const creates = await calls(page, "libVolumeCreate");
+      expect(creates).toHaveLength(1);
+      expect(await calls(page, "libVolumeDelete")).toHaveLength(0);
+      expect(await calls(page, "libChapterMove")).toHaveLength(0);
+      const state = await stored(page);
+      expect(state.volumes).toHaveLength(mode === "before" ? 3 : 4);
+      if (mode !== "after") {
+        await expect(toast(page).filter({ hasText: message })).toHaveCount(0);
+        return;
+      }
+      const id = creates[0].op_id;
+      expect(state.volumes[3].volume_id).toBe(id);
+      expect(state.chapters.some((row) => row[2] === id)).toBe(false);
+      await expect(toast(page)).toContainText(message);
+      await toast(page).getByRole("button", { name: "Mở Quyển" }).click();
+      await expect(page).toHaveURL(`${STORY_URL}/volume/${id}`);
+    });
+
+  for (const action of ["undo", "open"])
+    test(`E08 B2 change destination after timeout: ${action}`, async ({
+      page,
+    }) => {
+      await seed(page, MIXED);
+      await open(page, volumeUrl(1));
+      const before = await stored(page);
+      await toNew(page);
+      await ipc(page).fail("libChapterMove", 1, "op.timeout");
+      await submit(page);
+      await inDialog(page, "Quay lại").click();
+      await pick(page, "Quyển", /^Quyển 2/);
+      await inDialog(page, "Tiếp").click();
+      await submit(page);
+      await expect(dialog(page)).toHaveCount(0);
+      const state = await stored(page);
+      expect(state.chapters[6]).toEqual(["Tên 2", 7, volumeId(2)]);
+      expect(state.volumes).toHaveLength(4);
+      await expect(toast(page)).toContainText(message);
+      const view = toast(page).getByRole("button", { name: "Mở Quyển" });
+      await expect(view).toBeVisible();
+      await expect(
+        toast(page).getByRole("button", { name: "Hoàn tác" }),
+      ).toBeVisible();
+      if (action === "undo") {
+        await undo(page);
+        await expect(toast(page)).toContainText("Đã hoàn tác.");
+        expect(await stored(page)).toEqual({
+          ...before,
+          volumes: state.volumes,
+        });
+      } else {
+        await view.click();
+        await expect(page).toHaveURL(
+          `${STORY_URL}/volume/${state.volumes[3].volume_id}`,
+        );
+      }
+    });
+
   for (const reason of ["timeout", "cleanup", "read", "cancel"])
     test(`E08 cancel after ${reason}`, async ({ page }) => {
       await seed(page, MIXED);
