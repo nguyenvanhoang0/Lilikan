@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `m02_wiki`; danh sách và trang hồ sơ của [P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md) khi nối (P-B47, dự kiến).
 - **Bản sửa của** Không có. Câu 1 của lượt duyệt #835 ([P-M73](P-M73-lenh-doc-wiki-day-du.md)). Chủ dự án đồng ý 25/12 14:56. Sửa 25/12 (TL) theo mô phỏng #876, chủ dự án đồng ý 21:22: ca 6 đặt thẳng trạng thái đã xóa vĩnh viễn để bắt đúng điều kiện mới.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #876 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #876 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M73](P-M73-lenh-doc-wiki-day-du.md) đã gộp #835); **Mở khóa** P-B47 (dự kiến)
 
 ## Mục lục đọc
