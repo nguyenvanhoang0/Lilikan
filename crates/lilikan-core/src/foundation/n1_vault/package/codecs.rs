@@ -6,7 +6,7 @@ use rusqlite::Connection;
 use serde_json::Value;
 use uuid::Uuid;
 
-use super::super::import::{ImportComparison, ImportConflict};
+use super::super::import::{ImportCompareContext, ImportComparison, ImportConflict};
 use super::manifest::{ExternalEndpoint, valid_codec_name};
 use crate::common::error::AppError;
 
@@ -222,6 +222,17 @@ pub trait RestoreCodec: Send + Sync {
             Err(error) if error.code == "io.unreadable" => Ok(ImportComparison::LegacyDifference),
             Err(error) => Err(error),
         }
+    }
+
+    /// So bản ghi đã ánh xạ với kho trước khi ghi cùng ngữ cảnh các Doc giữ bản máy.
+    /// Mặc định gọi `matches_existing` để codec không khai gì thêm giữ nguyên hành vi.
+    fn matches_existing_import(
+        &self,
+        db: &Connection,
+        record: &Value,
+        _context: &ImportCompareContext,
+    ) -> Result<ImportComparison, AppError> {
+        self.matches_existing(db, record)
     }
 
     /// Đọc lại dữ liệu đã nạp. Sai dấu vết hoặc thiếu trường bắt buộc trả `io.unreadable`.

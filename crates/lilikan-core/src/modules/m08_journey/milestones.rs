@@ -12,7 +12,11 @@ use crate::{
     foundation::n1_vault::storage::DbFile,
 };
 
-use super::{Journey, optional_uuid_column, require_changed, uuid_column};
+use super::{
+    Journey, optional_uuid_column,
+    pins::{self, PinKind},
+    require_changed, uuid_column,
+};
 
 /// Phạm vi cột mốc. Cột mốc cá nhân không mang ID Truyện.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -179,36 +183,13 @@ impl Journey<'_> {
             if hidden {
                 return Err(AppError::new("conflict.state").with_detail("Milestone is hidden"));
             }
-            if tx
-                .prepare("SELECT 1 FROM journey_pins WHERE pin_kind='milestone' AND target_id=?1")?
-                .exists([id.as_bytes()])?
-            {
-                return Ok(());
-            }
-            let last: i64 = tx.query_row(
-                "SELECT COALESCE(MAX(sort), -1) FROM journey_pins WHERE pin_kind='milestone'",
-                [],
-                |row| row.get(0),
-            )?;
-            let next = last.saturating_add(1);
-            super::check_number(next, "sort")?;
-            tx.execute(
-                "INSERT INTO journey_pins (pin_kind, target_id, sort) VALUES ('milestone', ?1, ?2)",
-                params![id.as_bytes(), next],
-            )?;
-            Ok(())
+            pins::append(tx, PinKind::Milestone, id)
         })
     }
 
     /// Gỡ ghim cột mốc, kể cả đã ẩn. Tính năng tắt trả `module.off`.
     pub fn unpin_milestone(&self, id: Uuid) -> Result<(), AppError> {
-        self.write(|tx| {
-            tx.execute(
-                "DELETE FROM journey_pins WHERE pin_kind = 'milestone' AND target_id = ?1",
-                [id.as_bytes()],
-            )?;
-            Ok(())
-        })
+        self.write(|tx| pins::remove(tx, PinKind::Milestone, id))
     }
 
     /// Đổi thứ tự một ghim đã có. Ghim thiếu trả `notfound.object`,
@@ -222,13 +203,7 @@ impl Journey<'_> {
         id: Uuid,
         sort: i64,
     ) -> Result<(), AppError> {
-        require_changed(
-            tx.execute(
-                "UPDATE journey_pins SET sort = ?2 WHERE pin_kind = 'milestone' AND target_id = ?1",
-                params![id.as_bytes(), sort],
-            )?,
-            "Milestone pin not found",
-        )
+        pins::set_sort(tx, PinKind::Milestone, id, sort)
     }
 
     /// Đọc ghim cột mốc đang hiện theo thứ tự ghim, dùng ID để phân xử khi bằng nhau.

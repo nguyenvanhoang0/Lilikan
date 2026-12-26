@@ -201,7 +201,7 @@ pub fn get_attribute(vault: &Vault, id: Uuid) -> Result<StoredAttribute, AppErro
     })
 }
 
-fn decode(
+pub(super) fn decode(
     conn: &Connection,
     id: Uuid,
     kind: ValueKind,

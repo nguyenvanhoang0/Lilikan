@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** `[kind]` của `danh_muc_ma.toml`, codec `m04_tl` của [P-M35](P-M35-codec-goi-timeline.md), màn [P-B70](P-B70-tab-timeline-va-cot-arc.md), lệnh `tl_arc_*` ở [P-B43](P-B43-lenh-tauri-timeline.md).
 - **Bản sửa của** Không có. Thiết kế nói xóa là đưa vào Lưu trữ, lõi chưa có cách bỏ Arc. Chủ dự án đồng ý mở phiếu 23/12 09:08. Sửa 23/12 (TL) theo báo cáo định kì 09:30, chủ dự án đồng ý 14:01: cảnh nào thuộc Quyển. Sửa 24/12 (TL) theo mô phỏng #713, chủ dự án đồng ý 08:26: và báo cáo định kì 06:30: Arc thành đối tượng của Lưu trữ chung thay cho cột riêng, nên cỡ M; kiểu trả về và thành viên đang Lưu trữ khi đọc theo Quyển.
 
-- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #713 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** [P-M35](P-M35-codec-goi-timeline.md) (codec phải coi Arc là đối tượng; [P-M20](P-M20-timeline-canh-du-kien-arc.md) đã gộp); **Mở khóa** P-B48 (dự kiến)
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #713 đã duyệt 24/12 · **Trạng thái** xong · **Nhận** Hope23232
+- **Cần có trước** [P-M35](P-M35-codec-goi-timeline.md) (codec phải coi Arc là đối tượng; [P-M20](P-M20-timeline-canh-du-kien-arc.md) đã gộp); **Mở khóa** phiếu nối tab Timeline và Arc (dự kiến)
 
 ## Mục lục đọc
 
@@ -19,7 +19,7 @@
 | 4 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 285–352 | 285–352 | 203 |
 | 5 | `crates/lilikan-core/src/modules/m04_tl/view.rs` | dòng 112–198 | 112–198 | 356 |
 | 6 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 217–260 | 217–260 | 255 |
-| 7 | `crates/lilikan-core/src/modules/m04_tl/mod.rs` | dòng 39–112 | 39–112 | 188 |
+| 7 | `crates/lilikan-core/src/modules/m04_tl/mod.rs` | dòng 40–113 | 40–113 | 188 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/object_registry.rs` | dòng 20–48 | 20–48 | 94 |
 | 9 | `crates/lilikan-core/src/modules/m04_tl/exchange/wire.rs` | dòng 64–110 | 64–110 | 82 |
 | 10 | `crates/lilikan-core/src/modules/m04_tl/exchange/wire.rs` | dòng 255–290 | 255–290 | 100 |
@@ -76,18 +76,32 @@ MHT-02, MHT-05, MHT-06, MHT-13. Ngoài miền: Arc trùng ID ở hai ngữ cản
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Đăng ký đối tượng, hàm ghi và đọc
-- [ ] Codec, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Đăng ký đối tượng, hàm ghi và đọc
+- [x] Codec, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười bốn ca của Bảng ca đạt, đỏ trước khi sửa.
-- [ ] Các ca Arc đã có của P-M20 vẫn đạt.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Mười bốn ca của Bảng ca đạt, đỏ trước khi sửa.
+- [x] Các ca Arc đã có của P-M20 vẫn đạt.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #818, duyệt vòng 1 Đạt, CI xanh ở `8a62746`, gộp `a135fc4` 25/12) (PR #818, duyệt vòng 1 Đạt, CI xanh ở `8a62746`, gộp `a135fc4` 25/12)
 
 ## Không làm
 
-Lệnh Tauri (TL thêm tên lệnh khi viết P-B48); xóa vĩnh viễn (N1 có `purge`, Timeline chưa có bộ dọn cho cả cảnh lẫn Arc: phiếu sau, theo KHO-06); thứ tự Arc; Arc tự nhận Chương chèn vào giữa.
+Lệnh Tauri (TL thêm tên lệnh khi viết phiếu nối tab Timeline và Arc; [P-B48](P-B48-noi-timeline-canh.md) không nhận phần Arc); xóa vĩnh viễn (N1 có `purge`, Timeline chưa có bộ dọn cho cả cảnh lẫn Arc: phiếu sau, theo KHO-06); thứ tự Arc; Arc tự nhận Chương chèn vào giữa.
 
 ## Bàn giao
+
+- Đã đọc: 10/10. Đọc thêm: `m04_tl/exchange/` (sửa codec), `n1_vault/archive.rs`, `package/`, `import/`, `rebuild/payload.rs` (N1 nhận dòng `objects` của mô-đun thế nào), các bộ thử `m04_tl`.
+- Đã xong: `archive_arc`, `restore_arc`, `list_volume_arcs`; `create_arc` đăng ký `tl_arc`; đọc Timeline ẩn Arc ở Lưu trữ; bản ghi `tl_arc` trong gói thêm `owner_scope_id`, `created_utc_ms`. Arc cũ chưa có dòng `objects` và gói cũ thiếu hai trường này vẫn dùng được.
+- Đổi hành vi nhập: N1 cấm đối tượng trong sổ nhận quyết định của cha, nên khi nhập, Arc khác bản máy hỏi riêng theo ID Arc, như cảnh, thay vì hỏi theo Truyện. Hai ca của P-M35 (`arc_title`, `local_arc`) sửa theo.
+- Ngoài phạm vi thư mục: `src-tauri/src/timeline.rs` và bộ thử `src-tauri/src/library.rs`, chỉ truyền thêm `now` vì chữ ký `create_arc` đổi. Không lệnh mới.
+- Kiểm: 19 ca mới (11 ở `tests/arc_archive.rs`, 8 ở `tests/exchange/arcs.rs`); fmt, clippy, `kiem_tra.py`, `kiem_hop_dong.py`, mọi `check_*.py` đạt. `cargo test`: Tauri đạt hết; lõi có 3 ca `n5_search::rebuild_faults` về tệp chỉ đọc đỏ vì máy chạy bằng root, chạy lại bằng người dùng thường thì đạt.
+- Còn mở: câu hỏi 1 dưới đây. Phiếu kế: nối tab Timeline và Arc (dự kiến).
+- Tiêu hao: 1 phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL:**
+
+1. **Nhập gói có Arc đang Lưu trữ thì bị từ chối** (`io.unreadable`, «Invalid reference from objects to archive_ops»), không ghi gì vào kho. Lỗi có sẵn ở N1, gói có cảnh đang Lưu trữ cũng vậy: dòng `objects` được ghi ở lô đầu, còn `archive_ops` bị hoãn tới sau lô mô-đun. Sao lưu rồi phục hồi (ca 8) không bị. Phiếu cấm sửa `n1_vault/` nên để lại; đề nghị một phiếu N1. **TL 25/12:** đã viết [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md).
+2. **Cảnh đã viết trong Chương đang Lưu trữ**: phiếu chưa nói có quay về Quyển dự kiến không. Đã chọn: không thuộc Quyển nào, cùng quy tắc với thứ tự kể ở `reader.rs`. **TL 25/12:** giữ.
+3. **Khi nhập, chỉ Sao chép riêng một Arc**: bản sao không có thành viên, vì thành viên đi theo quyết định của Truyện. Sao chép cả Truyện thì đủ thành viên. Giữ như vậy? **TL 25/12:** giữ; màn nhập gói ghi rõ «Arc sẽ không có thành viên» khi tác giả chọn cách này.

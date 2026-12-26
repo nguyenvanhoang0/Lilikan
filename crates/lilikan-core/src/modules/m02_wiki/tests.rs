@@ -14,10 +14,12 @@ use crate::{
     },
 };
 
+mod catalog;
 mod definition;
 mod lifecycle;
 mod migration;
 mod profile;
+mod read_model;
 mod section;
 mod value;
 mod wiki_reader;

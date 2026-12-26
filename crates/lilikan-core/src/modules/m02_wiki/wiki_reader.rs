@@ -19,7 +19,8 @@ use crate::{
 };
 
 use super::{
-    PROFILE_KIND, invalid, lifecycle::resolve_profile_in, profile::read_types, require_wiki_enabled,
+    PROFILE_KIND, invalid, lifecycle::resolve_profile_in, profile::read_types,
+    read_model::read_types_of, require_wiki_enabled,
 };
 
 // Giá trị của hợp đồng đọc wiki.v1.
@@ -383,16 +384,16 @@ pub fn list_profiles(
     } else {
         None
     };
+    let ids: Vec<_> = keys.iter().map(|(_, _, id)| *id).collect();
+    let mut types = read_types_of(conn, &ids)?;
     let items = keys
         .into_iter()
-        .map(|(_, title, id)| {
-            Ok(ProfileListItem {
-                id,
-                title,
-                types: read_types(conn, id)?,
-            })
+        .map(|(_, title, id)| ProfileListItem {
+            id,
+            title,
+            types: types.remove(&id).unwrap_or_default(),
         })
-        .collect::<Result<_, AppError>>()?;
+        .collect();
     Ok(ProfilePage { items, next })
 }
 

@@ -2,11 +2,11 @@
 use super::load::placed;
 use super::*;
 
-pub(super) fn has_review(db: &Connection, anchor: Uuid) -> Result<bool> {
+pub(super) fn has_review(db: &Connection, anchor: Uuid, history: bool) -> Result<bool> {
     Ok(db.query_row(
         "SELECT EXISTS(SELECT 1 FROM review_queue
-         WHERE source_part='m04_tl' AND item_kind='anchor_relink' AND dedupe_key=?1)",
-        [format!("anchor:{anchor}")],
+         WHERE source_part='m04_tl' AND item_kind='anchor_relink' AND dedupe_key=?1 AND (?2 OR state='open'))",
+        params![format!("anchor:{anchor}"),history],
         |r| r.get(0),
     )?)
 }
@@ -18,6 +18,7 @@ pub(super) fn verify_link(
     p: &Value,
     part: Uuid,
     role: &str,
+    history: bool,
 ) -> Result<()> {
     let field = format!("{role}_anchor_id");
     if p[&field].is_null() {
@@ -46,8 +47,15 @@ pub(super) fn verify_link(
     if actual == (Some(anchor.into_bytes()), Some(binding)) {
         return Ok(());
     }
-    if actual.0.is_none() && has_review(db, anchor)? {
-        return Ok(());
+    // So lượt cũ chấp nhận dấu vết đã xử lý. Sau khi vừa nạp một cặp
+    // bị xóa vì mất neo, việc của lần mất mới phải đang mở.
+    if actual.0.is_none() {
+        if has_review(db, anchor, history)? {
+            return Ok(());
+        }
+        if !history {
+            return Err(bad(&field));
+        }
     }
     let tracked: bool = db.query_row(
         "SELECT EXISTS(SELECT 1 FROM tl_anchor_issues
@@ -86,7 +94,14 @@ pub(super) fn verify(db: &Connection, rows: &[Value]) -> Result<()> {
             continue;
         }
         let ctx = id(v, "context_id")?;
-        let key = id(v, "id")?;
+        if incoming::purged_member(db, v)? {
+            continue;
+        }
+        let key = if shape.kind == "tl_timeline" {
+            incoming::timeline(db, v)?
+        } else {
+            id(v, "id")?
+        };
         if let Some(ch) = chapter(v)?
             && !placed(db, ctx, ch)?
         {
@@ -101,8 +116,30 @@ pub(super) fn verify(db: &Connection, rows: &[Value]) -> Result<()> {
         })? {
             return Err(bad(shape.kind));
         }
+        if shape.kind == ARC_KIND
+            && !db.query_row(
+                "SELECT EXISTS(SELECT 1 FROM objects WHERE object_id=?1 AND kind=?2
+                 AND owner_scope_id=?3)",
+                params![key.as_bytes(), ARC_KIND, id(v, "scope_id")?.as_bytes()],
+                |r| r.get::<_, bool>(0),
+            )?
+        {
+            return Err(bad("owner_scope_id"));
+        }
         if shape.kind == "tl_scene" {
             let scope = id(v, "owner_scope_id")?;
+            if !db.query_row(
+                "SELECT EXISTS(SELECT 1 FROM tl_scenes WHERE context_id=?1 AND scene_id=?2 AND
+                 timeline_id=?3)",
+                params![
+                    ctx.as_bytes(),
+                    key.as_bytes(),
+                    incoming::timeline(db, v)?.as_bytes()
+                ],
+                |r| r.get::<_, bool>(0),
+            )? {
+                return Err(bad("timeline_id"));
+            }
             if !db.query_row(
                 "SELECT EXISTS(SELECT 1 FROM tl_scenes s JOIN objects o ON
                  o.object_id=s.scene_id WHERE s.scene_id=?1 AND context_id=?2 AND
@@ -124,7 +161,7 @@ pub(super) fn verify(db: &Connection, rows: &[Value]) -> Result<()> {
                     |r|r.get(0).map(Uuid::from_bytes)
                 ).optional()?.ok_or_else(||bad("description"))?;
                 for role in ["outline", "prose"] {
-                    verify_link(db, ctx, key, p, part, role)?;
+                    verify_link(db, ctx, key, p, part, role, false)?;
                 }
             }
         }

@@ -297,7 +297,7 @@ class Component extends DCLogic {
           row({ key: 'ellipsis', label: 'Tự đổi “...” thành “…”', desc: 'Áp cả khi dán; hoàn tác được.', type: 'switch' }),
           row({ label: 'Kiểm chính tả', desc: 'Theo ngôn ngữ của đoạn. Tên đã duyệt trong Wiki không bị gạch.', type: 'checks', checks: [checkBtn('Tiếng Việt', 'spellVi'), checkBtn('English', 'spellEn'), checkBtn('Bỏ qua tên Wiki', 'wikiNames')] }),
           row({ key: 'unit', label: 'Đơn vị đếm', desc: 'Số tiếng đếm theo khoảng trắng; số ký tự hợp với tiếng Nhật, Trung.', type: 'seg', o: [['tieng', 'Số tiếng'], ['char', 'Số ký tự']] }),
-          row({ key: 'goal', label: 'Mục tiêu mặc định mỗi chương', desc: 'Hiện ở Kiểm tra; đặt riêng ở từng chương được.', type: 'step', min: 0, max: 10000, step: 250, fmt: (x) => x ? x.toLocaleString('vi-VN') + ' tiếng' : 'Không đặt' }),
+          row({ key: 'goal', label: 'Độ dài chương dự kiến', desc: 'Để ước lượng khi viết, hiện ở Kiểm tra; đặt riêng ở từng chương được. Mục tiêu viết mỗi ngày ở Hành trình viết.', type: 'step', min: 0, max: 10000, step: 250, fmt: (x) => x ? x.toLocaleString('vi-VN') + ' tiếng' : 'Không đặt' }),
         ].map(r => (r.label === 'Kiểm chính tả' ? Object.assign(r, { isChecks: true }) : r)) },
       ] },
       keys: { label: 'Phím tắt', sub: 'Danh mục, xung đột', lead: 'Phím do bộ gõ đang xử lý (Telex, VNI, IME Đông Á) luôn được ưu tiên. Lilikan báo trước khi gán phím dễ trùng.', blocks: () => [{ title: '', isKeys: true }] },

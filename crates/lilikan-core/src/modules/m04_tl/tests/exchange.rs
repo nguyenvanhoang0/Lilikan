@@ -40,6 +40,9 @@ struct Case {
 }
 impl Case {
     fn new() -> Self {
+        Self::before_timeline(|_, _| {})
+    }
+    fn before_timeline(snapshot: impl FnOnce(&Fixture, &TempDir)) -> Self {
         let f = Fixture::new();
         f.vault
             .write(DbFile::Workspace, |tx| {
@@ -52,9 +55,11 @@ impl Case {
                 Ok(())
             })
             .unwrap();
+        let dir = TempDir::new();
+        snapshot(&f, &dir);
         let key = f.timeline();
         let scene = f.scene(key, "first");
-        let arc = create_arc(&f.vault, f.context, OpId::new(), "arc", None).unwrap();
+        let arc = create_arc(&f.vault, f.context, OpId::new(), "arc", None, NOW).unwrap();
         add_arc_member(
             &f.vault,
             f.context,
@@ -65,7 +70,7 @@ impl Case {
         .unwrap();
         Self {
             f,
-            dir: TempDir::new(),
+            dir,
             key,
             scene,
             arc,
@@ -75,14 +80,17 @@ impl Case {
         self.f.vault.write(DbFile::Workspace, run).unwrap()
     }
     fn capture(&self, codec: &dyn PackageCodec) -> PathBuf {
+        Self::capture_from(&self.f, &self.dir, codec)
+    }
+    fn capture_from(f: &Fixture, dir: &TempDir, codec: &dyn PackageCodec) -> PathBuf {
         let mut codecs = CodecRegistry::default();
         codecs.register(codec).unwrap();
         capture_package(
-            &self.f.vault,
+            &f.vault,
             &CaptureRequest {
-                destination: &self.dir.0,
+                destination: &dir.0,
                 job_id: Uuid::new_v4(),
-                scope: PackageScope::Story(self.f.story.0),
+                scope: PackageScope::Story(f.story.0),
                 history: HistoryPolicy::Full,
                 policy_version: 1,
                 config_version: 1,
@@ -258,7 +266,7 @@ fn disabled() {
 #[test]
 fn two_arcs() {
     let c = Case::new();
-    let id = create_arc(&c.f.vault, c.f.context, OpId::new(), "other", None).unwrap();
+    let id = create_arc(&c.f.vault, c.f.context, OpId::new(), "other", None, NOW).unwrap();
     add_arc_member(
         &c.f.vault,
         c.f.context,
@@ -501,7 +509,8 @@ fn local_arc() {
         Ok(())
     })
     .unwrap();
-    import(&dest, &p, &[(c.f.story.0, ImportDecision::KeepLocal)]);
+    let keep = [c.f.story.0, c.arc].map(|id| (id, ImportDecision::KeepLocal));
+    import(&dest, &p, &keep);
     assert_eq!(
         count(&dest, "SELECT count(*) FROM tl_arcs WHERE title='local'"),
         1
@@ -597,6 +606,9 @@ fn absent_chapter() {
     );
     assert_eq!(count(&v, "SELECT count(*) FROM tl_mentions"), 1);
 }
+mod archived;
+mod arcs;
+mod kept_doc;
 mod reconcile;
 mod subjects;
 
@@ -672,4 +684,5 @@ impl RestoreCodec for Order {
         TimelineCodec.verify(db, rows)
     }
 }
+mod incoming;
 mod round_one;

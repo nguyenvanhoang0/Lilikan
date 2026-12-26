@@ -18,7 +18,7 @@ use crate::{
     common::{
         UtcMs,
         error::AppError,
-        id::{ChapterId, ContextId, OpId, StoryId, VolumeId},
+        id::{ChapterId, ContextId, DocId, OpId, StoryId, VolumeId},
     },
     foundation::n1_vault::{
         archive::{ArchiveOperation, archive, purge_empty_volume},
@@ -52,7 +52,7 @@ pub struct LibVolumeCreateRes {
     pub reused: bool,
 }
 
-/// Cách xử lý Chương khi bỏ một Quyển có nội dung.
+/// Cách xử lý Chương và bản thảo khi bỏ một Quyển có nội dung.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 #[ts(export)]
@@ -61,7 +61,7 @@ pub enum VolumeDeleteMode {
     Archive,
 }
 
-/// Lệnh xóa Quyển. Cách mặc định đưa Chương lên Truyện.
+/// Lệnh xóa Quyển. Cách mặc định đưa Chương và bản thảo lên Truyện.
 /// Ngữ cảnh rỗng chọn nhánh chính. Lưu trữ cả Quyển chỉ thực hiện từ nhánh chính.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -103,18 +103,7 @@ pub fn lib_volume_create(
                 reused: true,
             });
         }
-        let previous_key: Option<String> = tx.query_row(
-            "SELECT MAX(sort_key) FROM volumes WHERE story_id = ?1",
-            [req.story_id.to_bytes()],
-            |row| row.get(0),
-        )?;
-        let sort_key = sort_key_between(previous_key.as_deref(), None)?;
-        create_object(tx, volume_id.0, "volume", Some(req.story_id.0), now)?;
-        tx.execute(
-            "INSERT INTO volumes (volume_id, story_id, title, sort_key, created_utc_ms)
-                 VALUES (?1, ?2, '', ?3, ?4)",
-            params![volume_id.to_bytes(), req.story_id.to_bytes(), sort_key, now],
-        )?;
+        let sort_key = insert_volume(tx, volume_id, req.story_id, now)?;
         record_changes(
             tx,
             req.op_id,
@@ -137,7 +126,29 @@ pub fn lib_volume_create(
     })
 }
 
-/// Xóa Quyển rỗng qua N1, hoặc đưa Chương lên Truyện mà giữ nguyên khóa thứ tự.
+/// Tạo Quyển trống ở cuối danh sách, trả khóa thứ tự để bên gọi ghi lịch sử.
+pub(super) fn insert_volume(
+    tx: &Transaction<'_>,
+    volume_id: VolumeId,
+    story_id: StoryId,
+    now: UtcMs,
+) -> Result<String, AppError> {
+    let previous_key: Option<String> = tx.query_row(
+        "SELECT MAX(sort_key) FROM volumes WHERE story_id = ?1",
+        [story_id.to_bytes()],
+        |row| row.get(0),
+    )?;
+    let sort_key = sort_key_between(previous_key.as_deref(), None)?;
+    create_object(tx, volume_id.0, "volume", Some(story_id.0), now)?;
+    tx.execute(
+        "INSERT INTO volumes (volume_id, story_id, title, sort_key, created_utc_ms)
+         VALUES (?1, ?2, '', ?3, ?4)",
+        params![volume_id.to_bytes(), story_id.to_bytes(), sort_key, now],
+    )?;
+    Ok(sort_key)
+}
+
+/// Xóa Quyển rỗng qua N1, hoặc đưa Chương và bản thảo lên Truyện mà giữ nguyên khóa thứ tự.
 /// Lựa chọn Lưu trữ giữ nguyên vị trí đã lưu. Trả `notfound.*`, `input.invalid`
 /// với ID sai hoặc khác Truyện, và `conflict.state` với dữ liệu ngoài miền đã chốt.
 pub fn lib_volume_delete(
@@ -191,7 +202,7 @@ fn previous_delete(
         .query_row(
             "SELECT a.op_kind, a.root_object_id = ?2 AND o.owner_scope_id = ?3
                 AND ((a.op_kind = 'archive' AND s.op_kind = 'volume_archive' AND ?4)
-                  OR (a.op_kind = 'purge' AND s.op_kind = 'group_move'
+                  OR (a.op_kind = 'purge' AND s.op_kind = 'group_move' AND i.object_kind = 'volume'
                       AND coalesce(json_extract(i.after, '$.archive_requested'), 0) = ?4))
          FROM archive_ops a JOIN objects o ON o.object_id = a.root_object_id
          LEFT JOIN structure_ops s ON s.op_id = a.op_id
@@ -239,15 +250,6 @@ fn delete_volume(
     }
     require_volume(tx, req.story_id, req.volume_id)?;
     let volume_id = req.volume_id.to_bytes();
-    let has_docs = tx.query_row(
-        "SELECT EXISTS (SELECT 1 FROM doc_placements WHERE volume_id = ?1)",
-        [volume_id],
-        |row| row.get::<_, bool>(0),
-    )?;
-    if has_docs {
-        return Err(AppError::new("conflict.state").with_detail("Volume has direct Doc placements"));
-    }
-
     let operation = ArchiveOperation {
         op_id: req.op_id,
         root_object_id: req.volume_id.0,
@@ -264,6 +266,21 @@ fn delete_volume(
             Ok((
                 ContextId::from_bytes(row.get(0)?),
                 ChapterId::from_bytes(row.get(1)?),
+                row.get::<_, String>(2)?,
+                row.get::<_, bool>(3)?,
+            ))
+        })?
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut doc_stmt = tx.prepare(
+        "SELECT p.context_id, p.doc_id, p.sort_key, o.lifecycle != 'purged_stub'
+         FROM doc_placements p JOIN objects o ON o.object_id = p.doc_id
+         WHERE p.volume_id = ?1 ORDER BY p.context_id, p.sort_key, p.doc_id",
+    )?;
+    let doc_placements = doc_stmt
+        .query_map([volume_id], |row| {
+            Ok((
+                ContextId::from_bytes(row.get(0)?),
+                DocId::from_bytes(row.get(1)?),
                 row.get::<_, String>(2)?,
                 row.get::<_, bool>(3)?,
             ))
@@ -295,8 +312,12 @@ fn delete_volume(
     };
     let moved = move_placements(tx, &lifecycle, hooks)?;
 
-    // Cảnh dự kiến cũng làm Quyển có nội dung, dù Quyển chưa có Chương.
-    if archive_requested && (placements.iter().any(|entry| entry.3) || !moved.is_empty()) {
+    // Cảnh dự kiến hoặc bản thảo chưa xóa vĩnh viễn cũng làm Quyển có nội dung.
+    if archive_requested
+        && (placements.iter().any(|entry| entry.3)
+            || doc_placements.iter().any(|entry| entry.3)
+            || !moved.is_empty())
+    {
         let children = archive_children(tx, &operation)?;
         archive(tx, &operation, &children)?;
         let mut changes = vec![Change {
@@ -335,13 +356,20 @@ fn delete_volume(
         after: Some(json!({ "lifecycle": "purged_stub", "archive_requested": archive_requested })),
         neighbors: None,
     };
-    if !placements.is_empty() || !moved.is_empty() {
+    if !placements.is_empty() || !doc_placements.is_empty() || !moved.is_empty() {
         publish_move(tx, req.op_id, req.story_id, None, &volume_change, now)?;
     }
     let mut changes = vec![volume_change];
     changes.extend(placements.iter().map(|(context_id, chapter_id, sort_key, _)| Change {
         object_id: chapter_id.0,
         kind: "chapter",
+        before: Some(json!({ "context_id": context_id, "volume_id": req.volume_id, "sort_key": sort_key })),
+        after: Some(json!({ "context_id": context_id, "volume_id": null, "sort_key": sort_key })),
+        neighbors: None,
+    }));
+    changes.extend(doc_placements.iter().map(|(context_id, doc_id, sort_key, _)| Change {
+        object_id: doc_id.0,
+        kind: "doc",
         before: Some(json!({ "context_id": context_id, "volume_id": req.volume_id, "sort_key": sort_key })),
         after: Some(json!({ "context_id": context_id, "volume_id": null, "sort_key": sort_key })),
         neighbors: None,
@@ -353,6 +381,12 @@ fn delete_volume(
             [volume_id],
         )?;
     }
+    if !doc_placements.is_empty() {
+        tx.execute(
+            "UPDATE doc_placements SET volume_id = NULL WHERE volume_id = ?1",
+            [volume_id],
+        )?;
+    }
     // Dùng cùng dạng lượt bỏ nhóm cho Quyển rỗng để lưu ảnh chụp Quyển trước khi N1 xóa.
     record_changes(tx, req.op_id, context_id, "group_move", &changes, now)?;
 
@@ -361,14 +395,14 @@ fn delete_volume(
         &operation,
         |tx, _| {
             let empty = tx.query_row(
-                "SELECT NOT EXISTS (SELECT 1 FROM chapter_placements WHERE volume_id = ?1)",
+                "SELECT NOT EXISTS (SELECT 1 FROM chapter_placements WHERE volume_id = ?1)
+                    AND NOT EXISTS (SELECT 1 FROM doc_placements WHERE volume_id = ?1)",
                 [volume_id],
                 |row| row.get::<_, bool>(0),
             )?;
             if !empty {
-                return Err(
-                    AppError::new("conflict.state").with_detail("Volume still has chapters")
-                );
+                return Err(AppError::new("conflict.state")
+                    .with_detail("Volume still has chapters or drafts"));
             }
             Ok(())
         },
@@ -400,14 +434,49 @@ fn archive_children(
         return Err(AppError::new("conflict.state")
             .with_detail("Volume has chapters placed elsewhere in another context"));
     }
-    let mut stmt = tx.prepare(
+    // Không làm ẩn bản thảo đang đặt chỗ khác hoặc đang là Doc của Chương ở nhánh khác.
+    let shared_doc = tx.query_row(
+        "SELECT EXISTS (
+            SELECT 1 FROM doc_placements p
+            JOIN objects o ON o.object_id = p.doc_id
+            WHERE p.volume_id = ?1 AND o.lifecycle = 'active'
+              AND (
+                  EXISTS (
+                      SELECT 1 FROM doc_placements other
+                      WHERE other.doc_id = p.doc_id AND other.volume_id IS NOT ?1
+                  )
+                  OR EXISTS (
+                      SELECT 1 FROM chapter_docs cd
+                      WHERE cd.doc_id = p.doc_id AND cd.context_id != p.context_id
+                  )
+              )
+         )",
+        [volume_id],
+        |row| row.get::<_, bool>(0),
+    )?;
+    if shared_doc {
+        return Err(AppError::new("conflict.state")
+            .with_detail("Volume has drafts placed elsewhere in another context"));
+    }
+    let mut chapter_stmt = tx.prepare(
         "SELECT DISTINCT p.chapter_id FROM chapter_placements p
          JOIN objects o ON o.object_id = p.chapter_id
          WHERE p.volume_id = ?1 AND o.lifecycle != 'purged_stub' ORDER BY p.chapter_id",
     )?;
-    Ok(stmt
+    let mut children = chapter_stmt
         .query_map([volume_id], |row| row.get(0).map(Uuid::from_bytes))?
-        .collect::<Result<_, _>>()?)
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut doc_stmt = tx.prepare(
+        "SELECT DISTINCT p.doc_id FROM doc_placements p
+         JOIN objects o ON o.object_id = p.doc_id
+         WHERE p.volume_id = ?1 AND o.lifecycle != 'purged_stub' ORDER BY p.doc_id",
+    )?;
+    children.extend(
+        doc_stmt
+            .query_map([volume_id], |row| row.get(0).map(Uuid::from_bytes))?
+            .collect::<Result<Vec<_>, _>>()?,
+    );
+    Ok(children)
 }
 
 pub(super) fn read_volumes(conn: &Connection, story_id: StoryId) -> Result<Vec<Volume>, AppError> {

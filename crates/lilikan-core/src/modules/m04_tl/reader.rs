@@ -4,11 +4,14 @@ use super::{
     not_found, read_scope_features,
 };
 use crate::{
-    common::id::{ChapterId, DocId},
+    common::{
+        breakpoint::breakpoint,
+        id::{ChapterId, DocId},
+    },
     contracts::timeline::v1::*,
     foundation::n3_editor::{DocTarget, anchor},
 };
-use rusqlite::{Transaction, params};
+use rusqlite::{Connection, Transaction, params};
 use std::collections::{HashMap, HashSet, hash_map::Entry};
 use uuid::Uuid;
 
@@ -38,6 +41,35 @@ fn require_reader(tx: &Transaction, context: ContextId) -> Result<(), AppError> 
 }
 
 impl TimelineProvider<Transaction<'_>> for TimelineReadProvider {
+    fn scenes_of_chapters(
+        &self,
+        tx: &Transaction,
+        context: ContextId,
+        chapters: &[ChapterId],
+    ) -> Result<Vec<Uuid>, AppError> {
+        require_reader(tx, context)?;
+        let mut scenes = HashSet::new();
+        for batch in chapters.chunks(500) {
+            let ids = std::iter::repeat_n("?", batch.len())
+                .collect::<Vec<_>>()
+                .join(",");
+            // Lọc Chương sau khi chọn phần đầu, tránh nhận cả cảnh chỉ có phần sau ở đây.
+            let mut stmt=tx.prepare_cached(&format!("WITH prose AS (
+                SELECT scene_id,prose_anchor_id,row_number() OVER (PARTITION BY scene_id ORDER BY part_order,scene_part_id) AS n
+                FROM tl_scene_parts WHERE context_id=?1 AND prose_anchor_id IS NOT NULL)
+                SELECT p.scene_id FROM prose p JOIN text_anchors a ON a.anchor_id=p.prose_anchor_id
+                JOIN chapter_docs d ON d.context_id=?1 AND d.doc_id=a.doc_id AND d.role_code IN ('main','part')
+                WHERE p.n=1 AND d.chapter_id IN ({ids})"))?;
+            let values =
+                std::iter::once(context.to_bytes()).chain(batch.iter().map(|c| c.to_bytes()));
+            for id in stmt.query_map(rusqlite::params_from_iter(values), |r| {
+                r.get(0).map(Uuid::from_bytes)
+            })? {
+                scenes.insert(id?);
+            }
+        }
+        Ok(scenes.into_iter().collect())
+    }
     fn narrative_units(
         &self,
         tx: &Transaction,
@@ -171,7 +203,11 @@ enum Position {
 }
 type OrderedScene = (Position, String, Uuid);
 
-fn narrative(tx: &Transaction, q: NarrativeUnitsRequest) -> Result<Vec<NarrativeUnit>, AppError> {
+pub(super) fn narrative(
+    tx: &Connection,
+    q: NarrativeUnitsRequest,
+) -> Result<Vec<NarrativeUnit>, AppError> {
+    breakpoint!("m4.narrative.read");
     // Giữ cả vị trí bị ẩn để kiểm cận theo tư cách thành viên nhánh.
     let mut stmt = tx.prepare(
         "SELECT p.chapter_id,

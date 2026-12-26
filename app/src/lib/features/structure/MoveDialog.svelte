@@ -27,14 +27,15 @@
     // Chữ nơi đến và Quyển vừa tạo (nếu có), để báo sau khi ghi.
     ondone: (
       outcome: MoveDone,
-      change: { volume: string; created: boolean; from: string; to: string },
+      change: { volume: string; from: string; to: string },
     ) => void;
   }
 
   let { structure, chapter, onmove, onclosed, ondone }: Props = $props();
 
-  // Bản tác giả đang xem; chỉ thay khi bấm «Xem trước lại».
-  let seen = $state.raw(untrack(() => structure));
+  // Bản tác giả đang xem. Vị trí kể đổi thì giữ bản cũ tới khi bấm «Xem trước lại».
+  let held = $state.raw(untrack(() => structure));
+  const seen = $derived(held.rev === structure.rev ? structure : held);
   const id: ChapterId = untrack(() => chapter.chapter_id);
 
   // Mặc định sang Quyển kề trước, không có thì Quyển kề sau.
@@ -98,6 +99,8 @@
     return placeValue === "keep" ? "keep" : "end";
   });
   const plan = $derived(planMove(seen, [id], volume, place));
+  // Chữ của lượt vừa gửi: báo xong có thể chạy khi màn đã gỡ, lúc đó không đọc lại được props.
+  let sent = { volume: "", from: "", to: "" };
   const change = $derived(plan.moved[0]);
   const from = $derived(
     chapterLabel(seen.kinds, chapter, change?.from ?? null),
@@ -126,26 +129,29 @@
   primary={t("structure.move.submit")}
   ready={!plan.unchanged}
   stale={seen.rev !== structure.rev}
-  onrefresh={() => (seen = structure)}
-  onsubmit={() => onmove(plan.request)}
+  onrefresh={() => {
+    held = structure;
+    // Quyển mới của lượt trước đã có trong Truyện thì dùng lại nó.
+    if (volume === "new") volume = structure.empty_volume_id ?? volume;
+  }}
+  onsubmit={() => {
+    sent = { volume: volumeLabel(seen, volume), from, to };
+    return onmove(plan.request);
+  }}
   {onclosed}
-  ondone={(outcome: MoveDone) =>
-    ondone(outcome, {
-      volume: volumeLabel(seen, volume),
-      created: volume === "new",
-      from,
-      to,
-    })}
+  ondone={(outcome: MoveDone) => ondone(outcome, sent)}
 >
   {#snippet first()}
     <p class="lead">{t("structure.move.scope")}</p>
     <div class="field">
       <span>{t("structure.dialog.story")}</span>
       <span>
-        {t("structure.dialog.story_branch", {
-          story: seen.story_title,
-          branch: seen.branch_title,
-        })}
+        {seen.branch_title
+          ? t("structure.dialog.story_branch", {
+              story: seen.story_title,
+              branch: seen.branch_title,
+            })
+          : seen.story_title}
       </span>
     </div>
     <div class="field">
@@ -175,6 +181,11 @@
   {/snippet}
   {#snippet preview()}
     <p class="lead">{t("structure.move.lead")}</p>
-    <MovePreview {plan} kinds={seen.kinds} {destination} />
+    <MovePreview
+      {plan}
+      kinds={seen.kinds}
+      marksRead={seen.marks_read}
+      {destination}
+    />
   {/snippet}
 </MoveSteps>

@@ -29,7 +29,7 @@ Wiki đang tắt. Thuật ngữ vẫn dùng được; cột Hồ sơ Wiki và ph
 Chưa đọc được thuật ngữ.
 Kho đang bận. Thử lại sau giây lát.
 Thử lại
-Ghi tên, chức danh, cách gọi riêng của Truyện và cách dịch. Mục mới ở Đề xuất; khi duyệt mới vào gói ngữ cảnh gửi người dịch.
+Ghi tên, chức danh, cách gọi riêng của Truyện và cách dịch. Mục mới ở Đề xuất; khi duyệt mới được gợi ý cho gói gửi người dịch.
 Thêm thuật ngữ…
 Không có thuật ngữ khớp.
 Bỏ lọc
@@ -54,7 +54,7 @@ Ba trạng thái của thuật ngữ và sáu tình huống về tên giữa thu
 | Trạng thái | Nghĩa | Vào gợi ý, gói ngữ cảnh | Lệnh trên hàng |
 |---|---|---|---|
 | Đề xuất | Mục mới, kể cả mục thêm từ hồ sơ hay từ vùng chọn | Không | Duyệt, Từ chối; ⋯ Sửa…, Gắn hồ sơ… |
-| Đã duyệt | Tác giả đã duyệt đích danh | Có; thắng tên Wiki vai bản dịch khi gắn cùng hồ sơ | ⋯ Sửa…, Từ chối, Gắn / Bỏ gắn hồ sơ |
+| Đã duyệt | Tác giả đã duyệt đích danh | Được gợi ý cho gói; vào gói khi tác giả bấm «Cho vào gói» ở Chuẩn bị chương (A26 mục 2). Thắng tên Wiki vai bản dịch khi gắn cùng hồ sơ | ⋯ Sửa…, Từ chối, Gắn / Bỏ gắn hồ sơ |
 | Từ chối | Không dùng, giữ để khỏi đề xuất lại | Không | Đưa về đề xuất; ⋯ Sửa… |
 
 #### Tên giữa thuật ngữ và Wiki
@@ -133,7 +133,7 @@ Một lần bấm hoặc phím là một thao tác; tính từ vùng viết.
 |---|---|---|---|---|---|---|
 | Thuật ngữ bản dịch | A28 mục 1 | Thêm công cụ › Thuật ngữ bản dịch (khi lang.term bật) | Tab Soạn thảo | 2 | Quay lại vùng viết | Thêm mục vào menu Thêm công cụ của A0 |
 | Thêm vào thuật ngữ… | A28 hộp Thêm | Chuột phải vùng chọn trong bản gốc | Cửa sổ vừa | 2 | Trả vùng chọn | Thêm mục vào menu chuột phải của A0 |
-| Sửa thuật ngữ… từ gói | A26 mục 2 (Chuẩn bị chương) | Khung Phụ › Chuẩn bị chương | Tab Thuật ngữ | 1 | Về khung Phụ | A26 chưa có nút này; thêm khi ghép |
+| Sửa thuật ngữ… từ gói | A26 mục 2 (Chuẩn bị chương) | Khung Phụ › Chuẩn bị chương | Tab Thuật ngữ | 1 | Về khung Phụ | A26 đã có «Mở Thuật ngữ»; tab lọc theo tên dùng trong Chương |
 | Từ hồ sơ | A9, A15 (Tên theo ngôn ngữ) | Hồ sơ › Tên theo ngôn ngữ | Tab Thuật ngữ, lọc theo hồ sơ | 1 | Về hồ sơ | Cần chốt: lọc theo hồ sơ ở tab |
 
 ### 6 · Bảng tương tác

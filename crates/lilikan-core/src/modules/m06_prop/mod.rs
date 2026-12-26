@@ -37,6 +37,8 @@ pub struct Answer {
     pub text: String,
     pub version: i64,
     pub is_final: bool,
+    /// Hồ sơ mà đáp án lấy tên lúc thêm. Đổi tên hồ sơ không đổi `text`.
+    pub profile: Option<Uuid>,
 }
 
 /// Mệnh đề cùng các đáp án và vai hiện hành, không lưu Độc giả.
@@ -44,7 +46,9 @@ pub struct Answer {
 pub struct Proposition {
     pub id: Uuid,
     pub question: String,
-    pub chapter: ChapterId,
+    /// Chương hiện hành của điểm bắt đầu: Chương đang chứa cảnh bắt đầu, không có thì là
+    /// Chương đã lưu. Trống khi mệnh đề chỉ lưu cảnh và cảnh không ở Chương nào.
+    pub chapter: Option<ChapterId>,
     pub scene: Option<Uuid>,
     pub closed: bool,
     pub answers: Vec<Answer>,
@@ -56,6 +60,7 @@ pub struct Proposition {
 pub struct Filter {
     pub closed: Option<bool>,
     pub subject: Option<Uuid>,
+    /// So với Chương hiện hành, cùng giá trị với `Proposition::chapter`.
     pub chapter: Option<ChapterId>,
 }
 mod validation;
@@ -68,6 +73,20 @@ fn uuid(row: &rusqlite::Row<'_>, index: usize) -> rusqlite::Result<Uuid> {
 mod read;
 use read::read_one;
 pub use read::{get_proposition, list_propositions};
+
+mod merge;
+pub use merge::PropositionMerge;
+
+mod turn_types;
+use turn_types::ReactionRule;
+pub use turn_types::{
+    Implication, Reaction, Recipient, RecordedAnswer, SpokenAnswer, Turn, TurnContent, TurnKind,
+    TurnSubject,
+};
+mod turn_read;
+pub use turn_read::list_turns;
+mod turns;
+pub use turns::{add_profile_answer, create_turn, set_turn_hidden, update_turn};
 
 fn insert_answer(
     tx: &Transaction,
@@ -149,7 +168,7 @@ pub fn create_proposition(
             let mut expected = r.answers.clone();
             expected.sort();
             if p.question != r.question
-                || Some(p.chapter) != r.start_chapter_id
+                || p.chapter != r.start_chapter_id
                 || p.scene != r.start_scene_id
                 || texts != expected
                 || roles != p.participants
@@ -264,7 +283,7 @@ pub fn add_answer(
 ) -> Result<Uuid, AppError> {
     change(v, ctx, id, |tx, _| {
         if let Some(a) = read_one(tx, ctx, id)?.answers.iter().find(|a| a.id == op.0) {
-            return if a.text == text {
+            return if a.text == text && a.profile.is_none() {
                 Ok(a.id)
             } else {
                 Err(conflict(id))
@@ -296,8 +315,10 @@ pub fn revise_answer(
         if a.text != text {
             tx.execute(
                 "INSERT INTO prop_answers(context_id, proposition_id, answer_id, answer_version,
-                 answer_text, group_key, is_final, created_utc_ms) SELECT context_id,
-                 proposition_id, answer_id, answer_version+1, ?4, group_key, is_final, ?5
+                 answer_text, group_key, is_final, created_utc_ms, answer_profile_id,
+                 answer_profile_kind) SELECT context_id, proposition_id, answer_id,
+                 answer_version+1, ?4, group_key, is_final, ?5, answer_profile_id,
+                 answer_profile_kind
              FROM prop_answers
              WHERE context_id=?1
              AND proposition_id=?2

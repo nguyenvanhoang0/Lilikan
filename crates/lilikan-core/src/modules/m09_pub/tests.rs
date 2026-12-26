@@ -32,6 +32,40 @@ use crate::{
     },
 };
 
+// Các ca có trước P-B55 không xét gửi lại: mỗi lượt một `op_id` mới, ngày đăng là giờ ghi.
+fn create_target(vault: &Vault, story_id: StoryId, name: &str, now: i64) -> Result<Uuid, AppError> {
+    super::create_target(vault, OpId::new(), story_id, name, now)
+}
+
+fn confirm_readiness(
+    vault: &Vault,
+    scope: PublicationScope<'_>,
+    revision: PublishedRevision,
+    now: i64,
+) -> Result<Uuid, AppError> {
+    super::confirm_readiness(vault, OpId::new(), scope, revision, now)
+}
+
+fn record_publication(
+    vault: &Vault,
+    scope: PublicationScope<'_>,
+    revisions: &[PublishedRevision],
+    now: i64,
+) -> Result<Uuid, AppError> {
+    super::record_publication(
+        vault,
+        OpId::new(),
+        &NewPublication {
+            scope,
+            revisions,
+            published_utc_ms: now,
+            tz_offset_min: 0,
+            published_link: None,
+        },
+        now,
+    )
+}
+
 struct Fixture {
     editor: Editor,
     vault: Vault,
@@ -428,8 +462,8 @@ fn counts_the_latest_publication_kind_at_the_requested_target() {
         f.vault.write(DbFile::Workspace, |tx| {
             tx.execute(
                 "INSERT INTO pub_records (publication_id, context_id, chapter_id, target_id,
-                    language_tag, record_kind, replaces_publication_id, published_utc_ms, unbound)
-                 SELECT ?1, context_id, chapter_id, target_id, language_tag, ?2, publication_id, ?3, ?4
+                    language_tag, record_kind, replaces_publication_id, published_utc_ms, unbound, recorded_utc_ms, tz_offset_min)
+                 SELECT ?1, context_id, chapter_id, target_id, language_tag, ?2, publication_id, ?3, ?4, ?3, 0
                  FROM pub_records WHERE publication_id = ?5",
                 params![id.as_bytes(), kind, now, unbound, replaces.as_bytes()],
             )?;
@@ -595,6 +629,9 @@ fn reports_an_update_separately_and_keeps_the_published_revision() {
         vec![Publication {
             publication_id: publication,
             published_utc_ms: 20,
+            recorded_utc_ms: Some(20),
+            tz_offset_min: Some(0),
+            published_link: None,
             revisions: Some(vec![v2]),
         }]
     );
@@ -960,6 +997,9 @@ fn binds_exact_revisions_to_the_existing_publication_atomically() {
         vec![Publication {
             publication_id: publication,
             published_utc_ms: 20,
+            recorded_utc_ms: Some(20),
+            tz_offset_min: Some(0),
+            published_link: None,
             revisions: Some(revisions.to_vec()),
         }]
     );
@@ -1191,6 +1231,8 @@ fn p_a38_reports_pending_update_for_same_version_after_restore() {
     assert_eq!(summary.published, 1);
     assert_eq!(summary.pending_updates, [chapter]);
 }
+mod b55;
 mod b88;
 mod codec;
+mod m80;
 mod moved;

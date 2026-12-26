@@ -28,10 +28,14 @@ mod recovery;
 mod b88;
 mod journal;
 mod journey;
+mod publishing;
 mod translation;
 
 // Dấu thao tác editor cho nhật ký (P-B14).
 mod activity;
+
+// Đọc cấu hình hiệu lực và library_id cho màn (P-C26).
+mod configuration;
 
 // Đóng và đọc kết cục sự cố cửa sổ (P-B16).
 mod incident;
@@ -43,9 +47,14 @@ mod rename;
 mod drafts;
 
 mod idea;
+
+// Ảnh bìa: nhập, liệt kê và đọc ảnh (P-B58).
+mod image;
 mod package_jobs;
 mod search;
+mod timeline;
 mod wiki;
+mod wiki_defaults;
 pub(crate) use package_jobs::finish;
 
 #[cfg(windows)]
@@ -80,6 +89,11 @@ impl Harness {
     }
 
     fn invoke(&self, cmd: &str, req: Value) -> Result<Value, Value> {
+        self.invoke_raw(cmd, req)
+            .map(|response| response.deserialize().unwrap())
+    }
+
+    fn invoke_raw(&self, cmd: &str, req: Value) -> Result<tauri::ipc::InvokeResponseBody, Value> {
         get_ipc_response(
             &self.webview,
             InvokeRequest {
@@ -98,7 +112,6 @@ impl Harness {
                 invoke_key: INVOKE_KEY.into(),
             },
         )
-        .map(|response| response.deserialize().unwrap())
     }
 
     pub(crate) fn call(&self, cmd: &str, req: Value) -> Value {
@@ -830,4 +843,51 @@ fn b22_desktop_rejects_explorer_requests_for_other_vaults() {
         )
         .unwrap_err();
     assert_eq!(error["code"], json!("conflict.state"));
+}
+
+#[test]
+// Nghiệm thu P-A72: mỗi lệnh qua IPC thành công và giữ mã lỗi lõi.
+fn review_queue_ipc() {
+    use lilikan_core::foundation::n1_vault::storage::DbFile;
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = journal::start(root.path());
+    app.create_story(1);
+    let id = Uuid::new_v4();
+    app.state().session().unwrap().vault.write(DbFile::Workspace, |tx| {
+        tx.execute_batch(
+            "INSERT INTO objects(object_id,kind,owner_part,owner_scope_id,created_utc_ms,updated_utc_ms)
+             SELECT randomblob(16),'tl_scene','m04_tl',scope_id,1,1 FROM scopes WHERE scope_kind='story';
+             INSERT INTO tl_scenes(context_id,scene_id,title,created_utc_ms)
+             SELECT c.context_id,o.object_id,'Cảnh',1 FROM objects o
+             JOIN contexts c ON c.scope_id=o.owner_scope_id AND c.context_kind='main'
+             WHERE o.kind='tl_scene';"
+        )?;
+        tx.execute(
+            "INSERT INTO review_queue(item_id,scope_id,context_id,source_part,item_kind,dedupe_key,
+                                      target_id,target_kind,created_utc_ms)
+             SELECT ?1,c.scope_id,c.context_id,'m04_tl','anchor_relink','anchor',s.scene_id,'tl_scene',1
+             FROM tl_scenes s JOIN contexts c USING(context_id)",
+            [id.as_bytes()],
+        )?;
+        Ok(())
+    }).unwrap();
+    let list = "lib_review_list";
+    let resolve = "lib_review_resolve";
+    let page = app.call(list, json!({"state":"open","limit":24}));
+    assert_eq!(page["items"][0]["item_id"], json!(id));
+    assert_eq!(page["items"][0]["target_title"], "Cảnh");
+    assert_eq!(
+        app.invoke(list, json!({"state":"open","limit":0}))
+            .unwrap_err()["code"],
+        "input.invalid"
+    );
+    let req =
+        |state: &str| json!({"op_id":op(),"item_id":id,"expected_state":"open","state":state});
+    let closed = app.call(resolve, req("done"));
+    assert_eq!(closed["item"]["state"], "done");
+    assert_eq!(closed["item"]["target_title"], "Cảnh");
+    assert_eq!(
+        app.invoke(resolve, req("dismissed")).unwrap_err()["code"],
+        "conflict.stale"
+    );
 }

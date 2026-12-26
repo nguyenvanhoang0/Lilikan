@@ -264,3 +264,88 @@ fn imports_an_idea_into_its_existing_placeholder() {
         .unwrap();
     assert_eq!(receipt, "take_incoming");
 }
+
+fn import_with(
+    vault: &Vault,
+    path: &std::path::Path,
+    decisions: &[(Uuid, ImportDecision)],
+) -> Result<(), crate::common::error::AppError> {
+    let codecs = restore_codecs();
+    let staged = stage_import_package(vault, path, Uuid::new_v4(), &codecs)?;
+    let request = ImportRequest {
+        decisions: decisions.iter().copied().collect(),
+        ..ImportRequest::default()
+    };
+    vault_import(vault, staged, &codecs, &request).map(|_| ())
+}
+
+fn archive_state(vault: &Vault, id: Uuid) -> (String, Option<Uuid>) {
+    let object = vault.read_object(id).unwrap().unwrap();
+    (object.lifecycle, object.archive_op_id)
+}
+
+fn archive_counts(vault: &Vault) -> (i64, i64) {
+    vault
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT (SELECT count(*) FROM archive_ops), (SELECT count(*) FROM archive_op_items)",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )?)
+        })
+        .unwrap()
+}
+
+// Nghiệm thu P-A68 ca 2, 3, phần ý tưởng: gốc là mô-đun, con là Doc của phần nền.
+#[test]
+fn archived_idea_imports_and_copies_with_its_document() {
+    use super::super::super::{archive_idea, restore_idea};
+    use crate::foundation::n1_vault::archive::ArchiveOperation;
+
+    let operation = |root_object_id| ArchiveOperation {
+        op_id: OpId::new(),
+        root_object_id,
+        reason: None,
+        now: 31,
+    };
+    let active = ("active".to_owned(), None);
+    let (root, source, _, story) = fixture();
+    let idea = super::super::create(&source, story.0, Some("Ý cất đi"), "Nội dung nguồn");
+    let doc = body_doc(&source, idea);
+    let before = read_idea(&source, idea).unwrap();
+    let shelved = operation(idea);
+    archive_idea(&source, &shelved).unwrap();
+    let archived = ("archived".to_owned(), Some(shelved.op_id.0));
+    let path = backup(&source, &root.0, PackageScope::Story(story.0)).unwrap();
+
+    let (_dest, target, _, _) = fixture();
+    import_with(&target, &path, &[]).unwrap();
+    assert_eq!(archive_counts(&target), (1, 2));
+    assert_eq!(archive_state(&target, idea), archived);
+    assert_eq!(archive_state(&target, doc), archived);
+    restore_idea(&target, &operation(idea)).unwrap();
+    assert_eq!(archive_state(&target, doc), active);
+    assert_eq!(read_idea(&target, idea).unwrap().body, before.body);
+
+    import_with(&source, &path, &[(story.0, ImportDecision::Copy)]).unwrap();
+    assert_eq!(archive_counts(&source), (2, 4));
+    let copy = source
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT idea_id FROM ideas WHERE idea_id<>?1",
+                [idea.as_bytes()],
+                |row| row.get(0).map(Uuid::from_bytes),
+            )?)
+        })
+        .unwrap();
+    let copied_doc = body_doc(&source, copy);
+    let (lifecycle, copied_op) = archive_state(&source, copy);
+    assert_eq!(lifecycle, "archived");
+    assert_ne!(copied_op, archived.1);
+    assert_eq!(archive_state(&source, copied_doc).1, copied_op);
+    restore_idea(&source, &operation(copy)).unwrap();
+    assert_eq!(archive_state(&source, copied_doc), active);
+    assert_eq!(read_idea(&source, copy).unwrap().body, before.body);
+    assert_eq!(archive_state(&source, idea), archived);
+    assert_eq!(archive_state(&source, doc), archived);
+}
