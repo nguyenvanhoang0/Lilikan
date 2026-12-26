@@ -4,6 +4,8 @@ import { newOpId } from "../../bridge/commands";
 import type { OpId } from "../../types/gen/OpId";
 import type { PubStoryProgressGetRes } from "../../types/gen/PubStoryProgressGetRes";
 import type { ContextId } from "../../types/gen/ContextId";
+import { t } from "../../i18n/translate";
+import { chapterName } from "./labels";
 import { PARAMS } from "../../types/gen/params";
 import { chapterOfAction, type ProgressAction } from "./progress";
 
@@ -63,7 +65,14 @@ export function prepare(
       revisions: [{ doc_id, revision_id }],
     });
   };
-  return { send, name: chapter?.title ?? "" };
+  const name = chapter ? chapterName(chapter) : chapterOfAction(action);
+  return {
+    send,
+    name:
+      action.kind === "record" && action.record.published_link
+        ? t("progress.job", { name, link: action.record.published_link })
+        : name,
+  };
 }
 
 export async function attempt(send: () => Promise<unknown>) {
