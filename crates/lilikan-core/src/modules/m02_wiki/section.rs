@@ -143,6 +143,21 @@ pub(super) fn change(
                 if old.is_some() {
                     return Ok(false);
                 }
+                // MHT-06: trước lần ghi kế tiếp, mục vừa thêm vẫn còn trên trang.
+                // Nếu lượt này đã phát sự kiện mà mã chưa có thì bên gọi đã đổi mã.
+                if tx
+                    .prepare(
+                        "SELECT 1 FROM core_events WHERE object_id=? AND event_kind=?
+                     AND json_extract(payload,'$.op_id')=?",
+                    )?
+                    .exists(params![
+                        id.as_bytes(),
+                        super::profile::PROFILE_CHANGED,
+                        op.0.to_string()
+                    ])?
+                {
+                    return Err(conflict(code));
+                }
                 tx.execute(
                     "INSERT INTO wiki_sections(profile_id,section_code,position) VALUES(?,?,0)",
                     params![id.as_bytes(), code],

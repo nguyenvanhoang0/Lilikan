@@ -539,3 +539,19 @@ fn m81_reference_after_merge() {
             .any(|v| v["code"] == "personality")
     );
 }
+
+// Nghiệm thu P-M81: không dùng lại lượt thêm mục vừa ghi cho một mã khác.
+#[test]
+fn m81_add_rejects_reused_operation() {
+    let (_root, a, s) = setup(ModuleLevel::Basic);
+    let id = create(&a, s, "Hạnh");
+    let mut req = json!({"profile_id":id,"op_id":op(),"section_code":"personality"});
+    twice(&a, "wiki_section_add", req.clone());
+    let before = get(&a, &id);
+    req["section_code"] = json!("trail");
+    assert_eq!(
+        a.invoke("wiki_section_add", req).unwrap_err()["code"],
+        "conflict.state"
+    );
+    assert_eq!(get(&a, &id), before);
+}
