@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** cột công cụ của Soạn thảo ([P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md)); [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md), [P-B77](P-B77-cai-dat-giao-dien-phim-tat-tro-giup.md) (đổi nhãn); phiếu nối vào Soạn thảo thật (dự kiến).
 - **Bản sửa của** Không có. A1.2 #115, #118 (thiết kế 24/12, PR #804). Chủ dự án chốt 24/12 23:42: dùng ngưỡng của thiết kế, bật sẵn, chỉ hiện trong mục Kiểm tra. Sửa 25/12 (TL) theo mô phỏng #813, chủ dự án đồng ý 08:26: «Chỗ này» nhớ mọi lần lặp của cụm, vị trí tính trên chuỗi gốc, focus ở lại cột khi bấm dòng, đủ tệp trong Phạm vi. Sửa 25/12 (TL) theo mô phỏng #887, chủ dự án đồng ý 21:22: bốn chuỗi mẫu đổi nhãn thay vì hai, số câu liền mở đầu đọc từ tham số.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #887 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #887 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md), [P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md), [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md) đã gộp); **Mở khóa** phiếu nối Kiểm tra vào Soạn thảo thật (dự kiến)
 
 ## Mục lục đọc
@@ -96,7 +96,7 @@
 - [x] Ở 240 px và 420 px không cuộn ngang; đích bấm từ 24 px.
 - [x] Không còn chữ «Mục tiêu chương», «Kiểm tra · Có thể trùng» trong `settings-general`, `review-queue`.
 - [x] Ảnh chụp chủ đề Sáng và Tối; Bàn giao có «Chỗ lệch bản sao».
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (Trên máy đã đạt; CI xem ở PR.)
 - [ ] **Người kiểm:** xem hình trên Windows.
 
 ## Không làm
