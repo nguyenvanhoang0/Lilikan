@@ -73,7 +73,7 @@ Tác giả bấm Tạo Truyện, chưa viết gì, rồi vào «Mặc định ch
 ## Tiến độ
 
 - [x] Kế hoạch: bất biến → ca đỏ, danh sách chỗ gọi `has_story_overrides`
-- [ ] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca
 - [ ] Phép kiểm trống, chụp lại, 17 §6.10
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
