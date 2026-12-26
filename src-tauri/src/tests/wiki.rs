@@ -305,9 +305,7 @@ check_writes!(
     wiki_option_add
 );
 
-#[test]
-fn m81_lists_when_off() {
-    let (_root, a, s) = setup(ModuleLevel::Basic);
+fn disable_wiki(a: &Harness, s: Uuid) {
     cfg_module_set(
         &a.state().session().unwrap().vault,
         CfgModuleSetReq {
@@ -321,6 +319,37 @@ fn m81_lists_when_off() {
         utc_now_ms().unwrap(),
     )
     .unwrap();
+}
+
+// P-M81: dùng hồ sơ thật để kiểm lỗi tính năng tắt sau khi tìm được hồ sơ.
+#[test]
+fn m81_profile_writes_when_off() {
+    let (_root, a, s) = setup(ModuleLevel::Basic);
+    let id = create(&a, s, "Hạnh");
+    disable_wiki(&a, s);
+    for cmd in [
+        "wiki_section_add",
+        "wiki_section_create",
+        "wiki_section_move",
+        "wiki_section_rename",
+        "wiki_section_hidden_set",
+        "wiki_attribute_set",
+    ] {
+        let req = json!({
+            "op_id":op(), "profile_id":id, "section_code":"overview",
+            "parent_code":"overview", "name":"An", "hidden":true,
+            "attribute_id":op(), "attribute_code":"gender"
+        });
+        let err = a.invoke(cmd, req).unwrap_err();
+        assert_eq!(err["code"], "module.off", "{cmd} {err}");
+        assert_eq!(err["detail"], "wiki.prof", "{cmd} {err}");
+    }
+}
+
+#[test]
+fn m81_lists_when_off() {
+    let (_root, a, s) = setup(ModuleLevel::Basic);
+    disable_wiki(&a, s);
     for cmd in ["wiki_definition_list", "wiki_option_list"] {
         assert_eq!(
             a.invoke(cmd, json!({"scope_id":op(),"attribute_code":"gender"}))
