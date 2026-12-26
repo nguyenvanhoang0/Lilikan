@@ -74,7 +74,7 @@ Qua lệnh thật: thêm mục «Tính cách và động cơ» vào hồ sơ H�
 - [x] Xóa giá trị kiểu tham chiếu rồi đặt lại: `count_ref_uses` về đúng số; lượt gộp hồ sơ ghi trước đó xử lý như khi thay giá trị.
 - [x] Dời mục con lên đầu, xuống cuối, sang cha khác; thứ tự đọc lại đúng, không hai mục cùng vị trí trong một cha.
 - [x] Tên trống, tên trùng; hồ sơ ở Lưu trữ, đã gộp, Dùng chung; Wiki tắt.
-- [x] Sao lưu rồi phục hồi giữ mục con, trường tự đặt, tùy chọn.
+- [x] Theo P-M34, sao lưu rồi phục hồi giữ mục con, định nghĩa, giá trị và tùy chọn «Phụ» đang dùng. Tùy chọn «Chính» chưa chọn và định nghĩa chưa dùng thuộc phiếu từ điển riêng.
 - [x] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
