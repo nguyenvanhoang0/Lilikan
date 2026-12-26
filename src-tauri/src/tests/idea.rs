@@ -159,6 +159,8 @@ fn finds_title_and_tag_then_archives_and_restores() {
         json!({"op_id":op(),"idea_id":id,"tag_id":before["tags"][0]["id"],"linked":false}),
     );
     assert_eq!(get(&a, &id)["tags"], json!([]));
+    super::search::drained(&a.state().session().unwrap());
+    a.state().close_vault();
 }
 
 // Nghiệm thu P-B41: mỗi lệnh nhận riêng một đích không tồn tại.
