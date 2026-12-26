@@ -1,0 +1,771 @@
+<script lang="ts">
+  import { onMount, tick } from "svelte";
+  import { appCommands } from "../../bridge/app-commands";
+  import { newOpId } from "../../bridge/commands";
+  import { isAppError } from "../../bridge/gen/commands";
+  import { t } from "../../i18n/translate";
+  import { showToast } from "../../shell/toast";
+  import type { IdeaSummary } from "../../types/gen/IdeaSummary";
+  import type { IdeaCursor } from "../../types/gen/IdeaCursor";
+  import type { IdeaTag } from "../../types/gen/IdeaTag";
+  import type { IdeaCreateReq } from "../../types/gen/IdeaCreateReq";
+  import type { IdeaUseSummary } from "../../types/gen/IdeaUseSummary";
+  import type { Story } from "../../types/gen/Story";
+  import type { LibraryId } from "../../types/gen/LibraryId";
+  import Button from "../../ui/basic/Button.svelte";
+  import TextField from "../../ui/basic/TextField.svelte";
+  import Dropdown from "../../ui/overlay/Dropdown.svelte";
+  import Dialog from "../../ui/overlay/Dialog.svelte";
+  import MenuButton from "../../ui/overlay/MenuButton.svelte";
+  import {
+    DEFAULT_PAGE_SIZE,
+    LIFECYCLE_FILTERS,
+    USE_FILTERS,
+    USE_CODES,
+  } from "./ideas";
+  import { IdeaEditor, message } from "./idea-editor.svelte";
+  import TagNameDialog from "./TagNameDialog.svelte";
+
+  import type { FeatureViewProps } from "../../shell/registry";
+  let { onback }: FeatureViewProps = $props();
+  const api = appCommands();
+  const readonly = $derived(api.readOnly());
+  let stories = $state.raw<Story[]>([]),
+    library = $state<LibraryId | null>(null);
+  let scope = $state(""),
+    life = $state("all"),
+    use = $state("all"),
+    tag = $state(""),
+    typed = $state(""),
+    text = $state("");
+  let tags = $state.raw<string[]>([]),
+    items = $state.raw<IdeaSummary[]>([]),
+    next = $state.raw<IdeaCursor | null>(null);
+  let total = $state(0),
+    loading = $state(true),
+    problem = $state(""),
+    busy = $state(false);
+  let editor = $state.raw<IdeaEditor>(),
+    available = $state.raw<IdeaTag[]>([]),
+    review = $state(false),
+    quick = $state(false);
+  let capture = $state(false),
+    draft = $state(""),
+    destination = $state(""),
+    captureError = $state(""),
+    naming = $state(false);
+  let creating = $state.raw<IdeaCreateReq>();
+  let composing = false,
+    searching = false,
+    delay: ReturnType<typeof globalThis.setTimeout>,
+    generation = 0,
+    selection = 0;
+  let retry = $state.raw<() => void>();
+  let heading = $state<HTMLElement>();
+  const archived = $derived(life === "archived");
+  const choices = $derived([
+    ...(library
+      ? [{ value: library as string, label: t("ideas.live.library") }]
+      : []),
+    ...stories.map((s) => ({ value: s.story_id, label: s.title })),
+  ]);
+  const lifecycle = LIFECYCLE_FILTERS.map((value) => ({
+    value,
+    label: t(
+      value === "all"
+        ? "ideas.filter.lifecycle.all"
+        : "ideas.lifecycle." + value,
+    ),
+  }));
+  const uses = USE_FILTERS.map((value) => ({
+    value,
+    label: t(value === "all" ? "ideas.filter.use.all" : "ideas.use." + value),
+  }));
+  const summary = (counts: IdeaUseSummary) =>
+    USE_CODES.filter((k) => counts[k])
+      .map((k) =>
+        t("ideas.live.uses", { kind: t("ideas.use." + k), count: counts[k] }),
+      )
+      .join(" · ") || t("ideas.detail.no_use");
+  const writable = $derived(
+    !readonly && !editor?.data.idea.archived && !busy && !retry,
+  );
+  function failure(error: unknown, again?: () => void) {
+    if (isAppError(error) && error.code === "module.off")
+      api.features.invalidate();
+    problem = message(error);
+    retry = again;
+  }
+  async function init() {
+    try {
+      const all: Story[] = [];
+      for (;;) {
+        const res = await api.libShelfList({
+          offset: all.length,
+          limit: null,
+          sort: null,
+          title_filter: null,
+        });
+        library = res.library_id;
+        all.push(...res.stories);
+        if (!res.stories.length || all.length >= res.total_stories) break;
+      }
+      stories = all;
+      await load();
+    } catch (error) {
+      loading = false;
+      failure(error, () => void init());
+    }
+  }
+  async function load(cursor?: IdeaCursor) {
+    const current = ++generation;
+    loading = true;
+    try {
+      const res = await api.ideaList({
+        scope_id: scope || undefined,
+        archived,
+        limit: DEFAULT_PAGE_SIZE,
+        cursor,
+        lifecycle_code: archived || life === "all" ? undefined : life,
+        use_code: use === "all" ? undefined : use,
+        tag_name: tag || undefined,
+        text: archived ? undefined : text || undefined,
+      });
+      if (current !== generation) return;
+      if (!cursor) {
+        tags = res.tag_names ?? [];
+        total = res.total ?? 0;
+      }
+      items = cursor ? [...items, ...res.items] : res.items;
+      next = res.next;
+    } catch (error) {
+      if (current === generation) failure(error, () => void load(cursor));
+    } finally {
+      if (current === generation) loading = false;
+    }
+  }
+  function search(value: string) {
+    typed = value;
+    globalThis.clearTimeout(delay);
+    if (searching) return;
+    delay = globalThis.setTimeout(() => {
+      text = typed.trim();
+      void load();
+    }, 200);
+  }
+  async function open(id: string, discard = false) {
+    const current = ++selection;
+    if (!discard && editor && !(await editor.flush())) return;
+    if (current !== selection) return;
+    try {
+      const data = await api.ideaGet({ idea_id: id });
+      const target = stories.find((s) => s.story_id === data.idea.scope_id);
+      const flags =
+        target || data.idea.scope_id === library
+          ? await api.features.read(
+              target
+                ? { kind: "story", id: target.story_id }
+                : { kind: "library", id: library! },
+              ["idea.quick", "idea.review"],
+            )
+          : null;
+      const result = await api.ideaTagList({ scope_id: data.idea.scope_id });
+      if (current !== selection) return;
+      review = !!flags?.["idea.review"];
+      quick = !!flags?.["idea.quick"];
+      available = result.tags;
+      editor = new IdeaEditor(api, data, () => void load());
+      await tick();
+      heading?.focus();
+    } catch (error) {
+      failure(error, () => void open(id, discard));
+    }
+  }
+  async function close() {
+    const old = editor;
+    if (!old || !(await old.flush())) return;
+    selection++;
+    editor = undefined;
+    await tick();
+    globalThis.document
+      .querySelector<HTMLElement>(
+        '[data-idea-id="' + CSS.escape(old.data.idea.id) + '"] button',
+      )
+      ?.focus();
+  }
+  async function showCapture() {
+    if (editor && !(await editor.flush())) return;
+    destination = scope || library || choices[0]?.value || "";
+    draft = "";
+    captureError = "";
+    creating = undefined;
+    capture = true;
+  }
+  async function create() {
+    if (composing || busy || !draft.trim() || !destination) return;
+    busy = true;
+    const req = creating ?? {
+      scope_id: destination,
+      op_id: newOpId(),
+      body: draft,
+    };
+    creating = req;
+    try {
+      const { idea_id } = await api.ideaCreate(req);
+      capture = false;
+      creating = undefined;
+      life = use = "all";
+      tag = typed = text = "";
+      if (scope) scope = destination;
+      await Promise.all([load(), open(idea_id)]);
+    } catch (error) {
+      if (
+        isAppError(error) &&
+        error.code !== "op.timeout" &&
+        error.code !== "internal.bug"
+      )
+        creating = undefined;
+      if (isAppError(error) && error.code === "module.off")
+        api.features.invalidate();
+      captureError = message(error);
+    } finally {
+      busy = false;
+    }
+  }
+  async function change(
+    id: string,
+    action: () => Promise<unknown>,
+    after?: () => void,
+  ) {
+    if (busy || readonly) return;
+    busy = true;
+    try {
+      if (editor && !(await editor.flush())) return;
+      await action();
+      if (editor?.data.idea.id === id) {
+        if (after) editor = undefined;
+        else await open(id);
+      }
+      after?.();
+      await load();
+    } catch (error) {
+      failure(error, () => void change(id, action, after));
+    } finally {
+      busy = false;
+    }
+  }
+  function setLife(idea_id: string, lifecycle_code: string) {
+    const op_id = newOpId();
+    void change(idea_id, () =>
+      api.ideaLifecycleSet({ op_id, idea_id, lifecycle_code }),
+    );
+  }
+  function link(idea_id: string, tag_id: string, linked: boolean) {
+    const op_id = newOpId();
+    void change(idea_id, () =>
+      api.ideaTagLink({ op_id, idea_id, tag_id, linked }),
+    );
+  }
+  function addTag(name: string) {
+    if (!editor) return false;
+    const { id: idea_id, scope_id } = editor.data.idea;
+    const op_id = newOpId(),
+      linkId = newOpId();
+    void change(idea_id, async () => {
+      const { tag } = await api.ideaTagCreate({ op_id, scope_id, name });
+      await api.ideaTagLink({
+        idea_id,
+        op_id: linkId,
+        tag_id: tag.id,
+        linked: true,
+      });
+    });
+    return true;
+  }
+  function restore(idea_id: string) {
+    const op_id = newOpId();
+    void change(
+      idea_id,
+      () => api.ideaRestore({ idea_id, op_id }),
+      () => showToast({ message: t("ideas.live.restored") }),
+    );
+  }
+  function archive(idea_id: string) {
+    const op_id = newOpId();
+    void change(
+      idea_id,
+      () => api.ideaArchive({ idea_id, op_id }),
+      () =>
+        showToast({
+          message: t("ideas.live.archived"),
+          onundo: () => restore(idea_id),
+        }),
+    );
+  }
+  onMount(() => {
+    void init();
+    // Hủy trước khi đổi địa chỉ. hashchange đến quá muộn để giữ màn khi lưu lỗi.
+    const { navigation, location } = globalThis.window;
+    let leaving = false;
+    function leave(event: NavigateEvent) {
+      if (!editor?.dirty && !leaving) return;
+      if (!event.cancelable || !event.destination.sameDocument) return;
+      const { url, key } = event.destination;
+      if (url === location.href) return;
+      event.preventDefault();
+      if (leaving || !editor) return;
+      leaving = true;
+      const back = event.navigationType === "traverse";
+      void editor.flush().then((saved) => {
+        leaving = false;
+        if (!saved && globalThis.confirm(t("ideas.live.stay"))) return;
+        editor = undefined;
+        if (back) navigation.traverseTo(key);
+        else location.hash = new globalThis.URL(url).hash;
+      });
+    }
+    navigation.addEventListener("navigate", leave);
+    return () => {
+      globalThis.clearTimeout(delay);
+      generation++;
+      selection++;
+      navigation.removeEventListener("navigate", leave);
+    };
+  });
+</script>
+
+<div class="page">
+  <div class="main" data-ideas-main>
+    {#if problem}<div role="alert">
+        {problem}
+        {#if !choices.length}<Button
+            label={t("library.move.back")}
+            onclick={onback}
+          />{/if}
+        {#if retry}<Button
+            label={t("ideas.live.retry")}
+            onclick={() => {
+              const again = retry;
+              problem = "";
+              retry = undefined;
+              again?.();
+            }}
+          />{/if}
+      </div>{/if}
+    <div class="tools">
+      <div
+        class="search"
+        data-search
+        oncompositionstart={() => {
+          searching = true;
+          globalThis.clearTimeout(delay);
+        }}
+        oncompositionend={() => {
+          searching = false;
+          search(typed);
+        }}
+      >
+        <TextField
+          label={t("ideas.list.search")}
+          value={typed}
+          oninput={search}
+          disabled={archived}
+        />
+        {#if archived}<small>{t("ideas.live.disabled")}</small>{/if}
+      </div>
+      <Dropdown
+        label={t("ideas.filter.scope")}
+        options={[{ value: "", label: t("ideas.live.all") }, ...choices]}
+        value={scope}
+        onchange={(v: string) => {
+          scope = v;
+          tag = "";
+          void load();
+        }}
+      />
+      <Dropdown
+        label={t("ideas.filter.lifecycle")}
+        options={lifecycle}
+        value={life}
+        onchange={(v: string) => {
+          life = v;
+          tag = "";
+          void load();
+        }}
+      />
+      <Dropdown
+        label={t("ideas.filter.use")}
+        options={uses}
+        value={use}
+        onchange={(v: string) => {
+          use = v;
+          void load();
+        }}
+      />
+      <Dropdown
+        label={t("ideas.filter.tag")}
+        options={[
+          { value: "", label: t("ideas.filter.tag.all") },
+          ...tags.map((value) => ({ value, label: value })),
+        ]}
+        value={tag}
+        onchange={(v: string) => {
+          tag = v;
+          void load();
+        }}
+      />
+      <span class="end">
+        <Button
+          label={t("ideas.list.capture")}
+          variant="primary"
+          disabled={readonly || busy || !!retry || !choices.length}
+          onclick={() => void showCapture()}
+        />
+      </span>
+    </div>
+    {#if loading}<p role="status">{t("ideas.live.loading")}</p>{/if}
+    {#if items.length}
+      <div class="table">
+        <div class="row head" aria-hidden="true">
+          <span>{t("ideas.list.head_idea")}</span><span>
+            {t("ideas.list.head_tag")}
+          </span><span>{t("ideas.list.head_use")}</span>
+        </div>
+        <ul aria-label={t("ideas.list.label")}>
+          {#each items as row (row.id)}
+            <li
+              class="row"
+              class:current={row.id === editor?.data.idea.id}
+              data-idea-id={row.id}
+              aria-label={row.display_title}
+            >
+              <span class="name">
+                <b>{row.display_title}</b><small>{row.excerpt}</small>
+              </span>
+              <span>
+                {[
+                  ...row.tags.map((x) => x.name),
+                  row.story_title ?? t("ideas.live.library"),
+                ].join(" · ")}
+              </span>
+              <span>
+                {t(
+                  "ideas.lifecycle." +
+                    (archived ? "archived" : row.lifecycle_code),
+                )} · {summary(row.use_summary)}
+              </span>
+              <span class="open">
+                <Button
+                  label={t("ideas.list.open")}
+                  disabled={busy}
+                  onclick={() => void open(row.id)}
+                />
+              </span>
+            </li>
+          {/each}
+        </ul>
+      </div>
+      <div>
+        {t("ideas.live.count", { count: total })}
+        {#if next}<Button
+            label={t("ideas.live.more")}
+            disabled={loading}
+            onclick={() => {
+              if (next) void load(next);
+            }}
+          />{/if}
+      </div>
+    {:else if !loading && !problem}
+      <p>
+        {t(
+          scope || tag || life !== "all" || use !== "all" || text
+            ? "ideas.no_match.title"
+            : "ideas.first.title",
+        )}
+      </p>
+    {/if}
+  </div>
+  {#if editor}
+    {@const edit = editor}
+    {@const idea = edit.data.idea}
+    {@const free = available.filter(
+      (x) => !edit.data.tags.some((tag) => tag.id === x.id),
+    )}
+    <aside data-idea-detail aria-label={t("ideas.detail.label")}>
+      <div class="detail-head">
+        <div>
+          <h2 tabindex="-1" bind:this={heading}>
+            {idea.title || idea.body.split("\n")[0]}
+          </h2>
+          <small>{choices.find((c) => c.value === idea.scope_id)?.label}</small>
+        </div>
+        <Button
+          label={t("ideas.detail.close")}
+          disabled={busy}
+          onclick={() => void close()}
+        />
+      </div>
+      {#if idea.archived}<p>{t("ideas.detail.archived")}</p>{/if}
+      {#if !quick}<p>{t("loi.module.off")}</p>{/if}
+      {#if !idea.revision_id}<p>{t("ideas.live.legacy")}</p>{/if}
+      <label>
+        {t("ideas.detail.body")}
+        <textarea
+          rows="5"
+          readonly={readonly || idea.archived || !idea.revision_id || busy}
+          value={edit.text}
+          oncompositionstart={() => edit.begin()}
+          oncompositionend={(e) => edit.finish(e.currentTarget.value)}
+          oninput={(e) => edit.input(e.currentTarget.value)}
+          onblur={() => void edit.flush()}></textarea>
+      </label>
+      {#if edit.error}<div role="alert">
+          {edit.error}
+          {#if edit.conflict}<Button
+              label={t("ideas.live.latest")}
+              onclick={() => void open(idea.id, true)}
+            />
+          {:else}<Button
+              label={t("ideas.live.retry")}
+              onclick={() => void edit.flush(true)}
+            />{/if}
+        </div>{/if}
+      <Dropdown
+        label={t("ideas.filter.lifecycle")}
+        options={lifecycle.slice(1, -1)}
+        value={idea.lifecycle_code}
+        disabled={!review || !writable}
+        onchange={(v: string) => setLife(idea.id, v)}
+      />
+      {#if !review}<small>{t("ideas.live.review")}</small>{/if}
+      <b>{t("ideas.detail.tags")}</b>
+      {#each edit.data.tags as item (item.id)}
+        <div>
+          {item.name}
+          {#if writable}<Button
+              label={t("ideas.detail.remove_tag", { name: item.name })}
+              onclick={() => link(idea.id, item.id, false)}
+            />{/if}
+        </div>
+      {:else}<small>{t("ideas.detail.no_tag")}</small>{/each}
+      {#if writable}
+        <div>
+          <MenuButton
+            label={t("ideas.detail.add_tag")}
+            items={[
+              ...free.map((x) => ({ id: x.id, label: x.name })),
+              { id: "new", label: t("ideas.detail.new_tag") },
+            ]}
+            onselect={(id: string) => {
+              if (id === "new") naming = true;
+              else link(idea.id, id, true);
+            }}
+          />
+        </div>
+      {/if}
+      <b>{t("ideas.detail.uses")}</b><span>
+        {summary(edit.data.use_summary)}
+      </span>
+      {#if idea.archived}<Button
+          label={t("ideas.live.restore")}
+          disabled={readonly || busy || !!retry}
+          onclick={() => restore(idea.id)}
+        />
+      {:else}<Button
+          label={t("ideas.live.archive")}
+          disabled={!writable}
+          onclick={() => archive(idea.id)}
+        />{/if}
+    </aside>
+    <TagNameDialog
+      bind:open={naming}
+      title={t("ideas.tag_name.create_title", {
+        scope: choices.find((c) => c.value === idea.scope_id)?.label ?? "",
+      })}
+      submitLabel={t("ideas.tag_name.create")}
+      scope={choices.find((c) => c.value === idea.scope_id)?.label ?? ""}
+      onsubmit={addTag}
+    />
+  {/if}
+</div>
+<Dialog bind:open={capture} title={t("ideas.list.capture")} {busy}>
+  <label>
+    {t("ideas.detail.body")}<textarea
+      rows="5"
+      bind:value={draft}
+      readonly={busy || !!creating}
+      oncompositionstart={() => (composing = true)}
+      oncompositionend={() => (composing = false)}></textarea>
+  </label>
+  <Dropdown
+    label={t("ideas.live.scope")}
+    value={destination}
+    options={choices}
+    disabled={busy || !!creating}
+    onchange={(v: string) => (destination = v)}
+  />
+  {#if captureError}<p role="alert">{captureError}</p>{/if}
+  {#snippet footer()}<Button
+      label={t("ideas.live.cancel")}
+      disabled={busy}
+      onclick={() => (capture = false)}
+    />
+    <Button
+      label={t(captureError ? "ideas.live.retry" : "ideas.list.capture")}
+      variant="primary"
+      disabled={!draft.trim() || !destination || readonly}
+      {busy}
+      onclick={() => void create()}
+    />{/snippet}
+</Dialog>
+
+<style>
+  .page {
+    display: flex;
+    align-items: flex-start;
+    font-family: var(--font-ui);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+    color: var(--color-text);
+  }
+
+  .main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-inline-size: 0;
+  }
+
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-2);
+  }
+
+  .search {
+    flex: 1;
+    min-inline-size: calc(var(--space-8) * 2);
+  }
+
+  .end {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-inline-start: auto;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Bốn cột của `.tr4.i` ở A26. */
+  .row {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr)
+      calc(var(--space-7) + var(--space-6));
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: calc(var(--space-7) + var(--space-1));
+    box-sizing: border-box;
+    padding: var(--space-1) var(--space-2);
+    border-block-end: var(--border-width) solid var(--color-line);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .head {
+    min-block-size: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
+  }
+
+  .current {
+    background: var(--color-selected);
+  }
+
+  .name {
+    min-inline-size: 0;
+  }
+
+  .name b,
+  .name small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .name b {
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-strong);
+    line-height: var(--line-height-body);
+  }
+
+  .name small {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
+  }
+
+  .open {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  aside {
+    position: sticky;
+    inset-block-start: calc(var(--frame-height) + var(--space-2));
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--space-3);
+    box-sizing: border-box;
+    inline-size: calc(var(--space-8) * 5);
+    max-block-size: calc(100vh - var(--frame-height) - var(--space-4));
+    padding: var(--space-4) var(--space-3);
+    overflow-y: auto;
+    border-inline-start: var(--border-width) solid var(--color-line);
+    background: var(--color-bg);
+    overflow-wrap: anywhere;
+  }
+
+  /* Cột cuộn chứ không ép các khối con thấp lại. */
+  aside > * {
+    flex-shrink: 0;
+  }
+
+  .detail-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+  h2 {
+    margin: 0;
+    font-size: var(--font-size-heading);
+    display: -webkit-box;
+    line-clamp: 2;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  textarea {
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding: var(--space-2);
+    font: inherit;
+    color: inherit;
+    background: var(--color-bg);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-control);
+    resize: vertical;
+  }
+</style>

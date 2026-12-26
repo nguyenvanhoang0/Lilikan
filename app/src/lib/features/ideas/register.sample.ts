@@ -4,7 +4,7 @@ import IdeasSample from "./IdeasSample.svelte";
 
 export default [
   {
-    id: "ideas",
+    id: "ideas-sample",
     place: "library",
     titleKey: "ideas.title",
     order: 30,
