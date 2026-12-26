@@ -211,6 +211,7 @@ impl Case {
             id,
             turn,
             content,
+            4,
         )
         .unwrap();
     }
@@ -493,6 +494,7 @@ fn moves_everything_regardless_of_state() {
     f.answer(archived, FERRYMAN);
     set_archived(
         &f.v,
+        &TimelineReadProvider,
         f.ctx,
         &ArchiveOperation {
             op_id: OpId::new(),
@@ -507,7 +509,7 @@ fn moves_everything_regardless_of_state() {
     set_closed(&f.v, f.ctx, closed, true).unwrap();
     let hidden = f.proposition("Lượt tắt?", &[]);
     let turn = f.say(hidden, HANH, &[(FERRYMAN, Believe)]);
-    set_turn_hidden(&f.v, f.ctx, hidden, turn, true).unwrap();
+    set_turn_hidden(&f.v, f.ctx, hidden, turn, true, 4).unwrap();
     let main = f.ctx;
     f.ctx = ContextId::new();
     f.sql(

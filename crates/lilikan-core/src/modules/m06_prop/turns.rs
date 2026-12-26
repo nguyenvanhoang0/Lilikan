@@ -1,4 +1,4 @@
-//! Ghi lượt của mệnh đề (phiếu P-M41). Luật R01–R25 và lượt mất cảnh ở phiếu sau.
+//! Ghi lượt của mệnh đề (phiếu P-M41). Lượt mất cảnh theo P-M70.
 use super::turn_read::{NarrativeOrder, owned_turn, start_of, stored_turn};
 use super::*;
 
@@ -6,7 +6,11 @@ use super::*;
 const MAX_SAFE_INTEGER: i64 = (1_i64 << 53) - 1;
 
 /// Tính năng bật và mệnh đề còn hoạt động. Tách hai lỗi mà `change` của P-M40 gộp chung.
-fn writable(c: &Connection, ctx: ContextId, proposition: Uuid) -> Result<StoryId, AppError> {
+pub(super) fn writable(
+    c: &Connection,
+    ctx: ContextId,
+    proposition: Uuid,
+) -> Result<StoryId, AppError> {
     let story = enabled(c, ctx)?;
     let active = c
         .query_row(
@@ -111,7 +115,7 @@ fn people<'a>(
     Ok(People { from, to })
 }
 
-/// Kiểm chỗ gắn, trả `scene_id` cần lưu.
+/// Trả cảnh cần lưu và mạch đã kiểm để sửa lượt không đọc mạch lần hai.
 fn location<'a>(
     tx: &Transaction<'a>,
     timeline: &impl timeline::TimelineProvider<Transaction<'a>>,
@@ -120,7 +124,7 @@ fn location<'a>(
     context_id: ContextId,
     previous: Option<&Turn>,
     r: &TurnContent,
-) -> Result<Option<Uuid>, AppError> {
+) -> Result<(Option<Uuid>, NarrativeOrder), AppError> {
     let order = NarrativeOrder::load(tx, timeline, context_id)?;
     // Timeline tắt chỉ nhận lại đúng cảnh đang lưu (Quyết định TL 23/12).
     if order.scenes.is_none()
@@ -168,13 +172,14 @@ fn location<'a>(
         }));
     }
     if order.scenes.is_some() {
-        return Ok(r.scene_id);
+        return Ok((r.scene_id, order));
     }
     // Timeline tắt: sửa trong cùng Chương giữ cảnh đã lưu để bật lại thì lượt về đúng chỗ
     // (Bất biến 6), đổi Chương thì cảnh cũ không còn đúng nên bỏ.
-    Ok(previous
+    let scene = previous
         .filter(|old| old.chapter == Some(r.chapter_id))
-        .and_then(|old| old.scene))
+        .and_then(|old| old.scene);
+    Ok((scene, order))
 }
 
 /// Mỗi cảnh, hoặc cả Chương khi không gắn cảnh, chỉ có một lượt của mệnh đề (MD-02).
@@ -287,10 +292,10 @@ fn save<'a>(
     (ctx, proposition, id): (ContextId, Uuid, Uuid),
     previous: Option<&Turn>,
     r: &TurnContent,
-) -> Result<(), AppError> {
+) -> Result<NarrativeOrder, AppError> {
     check_fields(r)?;
     let start = start_of(tx, ctx, proposition)?;
-    let scene = location(tx, timeline, story, start, ctx, previous, r)?;
+    let (scene, order) = location(tx, timeline, story, start, ctx, previous, r)?;
     let people = people(tx, wiki, story, r)?;
     // Lượt giữ câu đã nói: chọn lại cùng đáp án không nhảy sang phiên bản mới.
     let answer_version = r
@@ -393,7 +398,7 @@ fn save<'a>(
             ],
         )?;
     }
-    Ok(())
+    Ok(order)
 }
 
 /// Tạo lượt trong một giao dịch, `op` cũng là ID lượt.
@@ -456,12 +461,16 @@ pub fn create_turn(
     })
 }
 
-/// Ghi lại đủ bộ trường và kiểm như lúc tạo, giữ ID, cờ ẩn và `orphan_code`.
+/// Ghi lại đủ bộ trường và kiểm như lúc tạo, giữ ID, cờ tác giả và tính lại tình trạng mất cảnh.
 /// Chọn lại cùng đáp án thì giữ phiên bản đã nói. `sort` trống thì giữ số cũ.
 /// Khi Timeline tắt, gửi lại đúng cảnh đang lưu cũng được, đổi Chương thì bỏ cảnh.
 /// Bên gọi đổi Chương lúc Timeline tắt phải để trống `scene_id`, khi đó gửi lại cho cùng kết quả.
 /// Vẫn gửi cảnh đã bỏ thì trả `module.off`.
 /// Lỗi như `create_turn`, thêm `notfound.object` khi lượt không thuộc mệnh đề.
+#[allow(
+    clippy::too_many_arguments,
+    reason = "chữ ký P-M41 thêm giờ theo P-M70"
+)]
 pub fn update_turn(
     v: &Vault,
     wiki: &impl for<'a> wiki::WikiProvider<Transaction<'a>>,
@@ -470,11 +479,12 @@ pub fn update_turn(
     proposition: Uuid,
     id: Uuid,
     r: &TurnContent,
+    now: UtcMs,
 ) -> Result<(), AppError> {
     v.write(DbFile::Workspace, |tx| {
         let story = writable(tx, ctx, proposition)?;
         let old = owned_turn(tx, ctx, proposition, id)?;
-        save(
+        let order = save(
             tx,
             wiki,
             timeline,
@@ -482,7 +492,12 @@ pub fn update_turn(
             (ctx, proposition, id),
             Some(&old),
             r,
-        )
+        )?;
+        PropositionPlaces {
+            timeline,
+            hide: None,
+        }
+        .refresh_turn(tx, ctx, id, &order, now)
     })
 }
 
@@ -494,17 +509,19 @@ pub fn set_turn_hidden(
     proposition: Uuid,
     id: Uuid,
     hidden: bool,
+    now: UtcMs,
 ) -> Result<(), AppError> {
     v.write(DbFile::Workspace, |tx| {
-        writable(tx, ctx, proposition)?;
-        owned_turn(tx, ctx, proposition, id)?;
+        let story = writable(tx, ctx, proposition)?;
+        let mut turn = owned_turn(tx, ctx, proposition, id)?;
         tx.execute(
             "UPDATE prop_turns
              SET hidden=?2
              WHERE turn_id=?1",
             params![id.as_bytes(), hidden],
         )?;
-        Ok(())
+        turn.hidden = hidden;
+        places::sync_visibility(tx, ctx, story, proposition, &turn, now)
     })
 }
 

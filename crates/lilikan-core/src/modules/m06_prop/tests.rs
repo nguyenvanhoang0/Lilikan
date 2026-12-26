@@ -245,6 +245,7 @@ impl Fixture {
     fn archive(&self, id: Uuid, archived: bool) -> Result<(), AppError> {
         set_archived(
             &self.vault,
+            self,
             self.context,
             &ArchiveOperation {
                 op_id: OpId::new(),
