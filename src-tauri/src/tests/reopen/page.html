@@ -28,6 +28,7 @@
   const op = () => crypto.randomUUID();
   const page = Number(sessionStorage.getItem("b17-page") ?? 0) + 1;
   const mode = window.testMode ?? "replacement-window";
+  const traceStartup = page === 1 && !mode.startsWith("replacement-");
   const generation = globalThis.__LILIKAN_ACTIVATION_GENERATION__ ?? 0;
   const holdsReady = mode.startsWith("startup-") || mode.startsWith("replacement-");
   const holdsActivation = ["unresponsive", "closing", "presenter-order", "presenter-visible"].includes(mode);
@@ -54,6 +55,7 @@
       await mark("ack");
     }
   });
+  if (traceStartup || (page === 1 && globalThis.measureInitialIpc)) await mark("ipc-ready");
   if (holdsReady) {
     globalThis.releaseActivationReady = async () => {
       await emit("lilikan://window-activation-ready", generation);
@@ -71,8 +73,10 @@
   });
 
   async function openVault() {
+    if (traceStartup) await mark("vault-open-started");
     const opened = await call("vault_open", { op_id: op(), vault_folder: null })
       .catch(({ code }) => code);
+    if (traceStartup) await mark("vault-open-replied");
     await call("cfg_diag_mark", {
       op_id: op(), observation: { kind: "ready", mark: "first_window" },
     });
@@ -98,6 +102,7 @@
     }
     else await emit("b17-test://error", `vault_open: ${JSON.stringify(opened)}`);
   }
+  if (page === 1 && mode !== "replacement-window") await mark("webview-loaded");
   if (mode === "replacement-window") await mark("replacement-page-ready");
   else await openVault();
 </script>

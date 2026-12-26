@@ -4,22 +4,22 @@
 - **Ảnh hưởng đến** job Lõi Rust (windows-latest) của mọi PR; quy tắc tạm ở `duyet-pr.md` §1 (18/12).
 - **Bản sửa của** [P-B37](P-B37-on-dinh-ca-hai-tien-trinh-reopen-tren-windows.md), [P-B35](P-B35-duong-thoat-sau-het-han-ghi-ket-cuc-cham-tren-windows.md); issue #232.
 
-- **Làn** B · **Bước** Đợt 2 (ổn định CI) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 2 (ổn định CI) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** —; **Mở khóa** gỡ quy tắc tạm ở `duyet-pr.md` §1
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B52`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B52`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B37-on-dinh-ca-hai-tien-trinh-reopen-tren-windows.md` | Bất biến | 41–54 | 809 |
 | 2 | `docs/phieu/P-B35-duong-thoat-sau-het-han-ghi-ket-cuc-cham-tren-windows.md` | Bàn giao | 118–138 | 581 |
-| 3 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–15 | 353 |
+| 3 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–16 | 471 |
 
 ## Mục tiêu
 
-Ba ngày 16–18/12, job Lõi Rust Windows đỏ trên main và trên ít nhất năm PR (#279, #323, #353, #354, #373) ở cùng nhóm ca: `b17_an_external_vault_holder_still_produces_vault_locked` (sẵn sàng đến khoảng 18,5 giây, hạn bộ thử 15 giây), `b33_native_close_latency` («native close test timed out» ở mẫu `close-busy`), `b34_5d`, `b34_5f` (A chưa `prepared` sau 15 giây), có lúc thêm `b35_release_slot…`. Sau phiếu: 30 lượt liền job Windows trên main không đỏ ở nhóm này.
+Ba ngày 16–18/12, job Lõi Rust Windows đỏ trên main và trên ít nhất năm PR (#279, #323, #353, #354, #373) ở cùng nhóm ca: `b17_an_external_vault_holder_still_produces_vault_locked` (sẵn sàng đến khoảng 18,5 giây, hạn bộ thử 15 giây), `b33_native_close_latency` («native close test timed out» ở mẫu `close-busy`), `b34_5d`, `b34_5f` (A chưa `prepared` sau 15 giây), có lúc thêm `b35_release_slot…`. Đưa bước làm ấm, nhật ký giai đoạn và hạn chờ của bộ thử vào `main`. Phần còn lại do [P-B89](P-B89-ca-thay-cua-so-va-duoi-thoat-tauri-windows.md) tiếp nhận.
 
 ## Bất biến
 
@@ -32,16 +32,23 @@ Ba ngày 16–18/12, job Lõi Rust Windows đỏ trên main và trên ít nhất
 
 | # | Ca | Được |
 |---|---|---|
-| 1 | Nhóm b17 chạy lặp 30 lượt trên Windows | 0 đỏ, hoặc mọi lượt đỏ có nhật ký giai đoạn và được phân loại |
+| 1 | Nhóm b17 chạy lặp 30 lượt trên Windows, gồm tiến trình giữ kho có giữ marker và lượt đối chứng | 0 đỏ, hoặc mọi lượt đỏ có nhật ký giai đoạn và được phân loại. Tách mở kho khỏi vào điểm giữ hoặc công bố `foreign-locked`. |
 | 2 | b33 `close-busy` 30 mẫu | như ca 1 |
 | 3 | b34_5d, b34_5f 30 lượt | như ca 1 |
 | 4 | b35 30 lượt | như ca 1 |
 | 5 | Tiến trình con thoát sớm (tiêm lỗi) | ca báo «thoát sớm», không «hết giờ» |
 | 6 | Khởi động chậm giả lập vượt hạn | ca báo «chậm khởi động» kèm số đo |
+| 7 | b37, gồm `b37_page_error_stops_startup_with_the_live_process_snapshot`, trong 30 job Windows | Ghi giai đoạn, lỗi trang gốc và ảnh chụp tiến trình. Phân biệt lỗi `a-error` khi A còn sống ở `spawned` với hết hạn khởi động. Báo TL nếu phải tách phiếu. |
 
 ## Phạm vi sửa
 
-`src-tauri/src/tests/` (reopen, incident) và tiện ích thử; `.github/workflows/kiem.yml` chỉ để thêm job lặp có điều kiện. Không sửa mã sản phẩm.
+`src-tauri/src/tests/` (reopen, incident) và tiện ích thử. `.github/workflows/kiem.yml` nối bước làm ấm vào job Rust Windows và thêm job lặp có điều kiện. Giữ `cargo test --no-fail-fast` khi tích hợp `main`. Phần mã sửa thuộc bộ thử.
+
+Hạn chờ fixture `prepared` và `READY` của B17, B33, B35 trên Windows là 25.000 ms, gồm tín hiệu trang đã mở kho hoặc nhận `vault.locked` của B17. Hạn `job-ready`, B34 và các hạn sản phẩm áp dụng như trước. Ghi thêm các mốc từ dựng WebView tới `prepared`. [Quyết định TL ngày 19/12](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7858906271)
+
+Đo riêng B34 lúc khởi động và lúc thay trang, B17 lúc mở kho ở tiến trình trợ giúp và sau xác nhận đóng, và ca tiêm `release-slot` sau `READY`. So sánh hai lượt cùng fixture có giữ và được phép công bố `foreign-locked`. B33 sau `before_exit` thuộc nhóm đuôi thoát, đo theo trần 5.000 ms đang có. B37 tiếp tục chạy trong nhóm đo, sửa lỗi công bố marker thuộc phiếu riêng [#518](https://github.com/nguyenvanhoang0/Lilikan/issues/518). [Chốt phạm vi đo](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7899230085)
+
+[P-B89](P-B89-ca-thay-cua-so-va-duoi-thoat-tauri-windows.md) tiếp nhận lỗi tải trang sau khi cài cửa sổ thay B34, đuôi thoát B33 và lỗi công bố marker B37 ở [#518](https://github.com/nguyenvanhoang0/Lilikan/issues/518). Các ca này vẫn chạy trong chuỗi P-B52. [Quyết định TL ngày 23/12](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7975608241)
 
 ## Hợp đồng
 
@@ -53,15 +60,15 @@ MHT-04, MHT-05; tải runner GitHub Windows ngoài miền sản phẩm nhưng tr
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
-- [ ] Nhật ký giai đoạn và phân loại
-- [ ] Sửa theo bằng chứng
+- [x] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
+- [x] Nhật ký giai đoạn và phân loại
+- [x] Sửa theo bằng chứng
 - [ ] 30 lượt Windows, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Sáu ca của Bảng ca đạt.
-- [ ] 30 lượt liền job Lõi Rust Windows trên nhánh của phiếu không đỏ ở nhóm b17, b33, b34, b35.
+- [ ] Bảy ca của Bảng ca đạt.
+- [ ] Sau khi tích hợp `main`, chạy một chuỗi 30 job Rust Windows và đạt ít nhất 29/30. Mọi lượt đỏ phải có nhật ký giai đoạn và thuộc phần chuyển sang [P-B89](P-B89-ca-thay-cua-so-va-duoi-thoat-tauri-windows.md). Thấp hơn 29/30 hoặc đỏ ở chặng khác thì ghi kết quả và báo TL. [Quyết định TL ngày 23/12](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7975608241)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -69,3 +76,11 @@ MHT-04, MHT-05; tải runner GitHub Windows ngoài miền sản phẩm nhưng tr
 Đổi hạn sản phẩm; điều tra ngoài nhóm ca trên.
 
 ## Bàn giao
+
+- **Đã đọc 5/5 mục Tiếp tục**, 12/12 mục Bắt đầu, 3/3 mục phiếu và 1/1 mục `ma-rust`. Đọc thêm job Tauri trong `kiem.yml` để đặt dấu bật đo sau bước làm ấm.
+- **Đã xong.** Đồng bộ `main` tại `bc2d16af`. Bật các mốc đo bằng dấu tạm ở tiêu đề PR cho một lượt toàn bộ Tauri Windows sau làm ấm. Dùng mốc IPC cho A ban đầu của các ca B34/B37 và giữ vệt mở kho B17 riêng. Giữ cổng `pham-vi` và nhãn `giữ-ci`. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8027607351)
+- **Kiểm.** Chuỗi 30 gần nhất đạt 21/30. Đợt chẩn đoán hẹp đạt 3/3 và CI thường đạt 7/7. Nhật ký toàn bộ Tauri và đối chiếu ca đỏ ghi trên PR #380. [Chẩn đoán hẹp](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8015668744)
+- **Còn mở.** Giữ PR nháp và tạm dừng chuỗi 30. Nghiệm thu cần ít nhất 29/30 và mọi lượt đỏ thuộc P-B89. Với đường giữ bộ ghi, mẫu thiếu bằng chứng vào điểm chờ vẫn chưa phân loại.
+- **Tiêu hao.** 11 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án.** Xem đối chiếu từ lượt toàn bộ Tauri trên PR #380 trước khi xét chuỗi 30. Cửa sổ thay sau lúc cài thuộc P-B89.

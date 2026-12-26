@@ -171,6 +171,19 @@ jobs:
         if: hashFiles('src-tauri/Cargo.toml') != ''
         shell: bash
         run: mkdir -p app/dist
+      - name: Làm ấm Tauri trên Windows
+        shell: pwsh
+        run: ./src-tauri/src/tests/warmup.ps1
+      - name: Bật mốc đo P-B52 cho bộ thử Tauri
+        if: >-
+          github.event_name == 'pull_request' && github.event.pull_request.draft &&
+          startsWith(github.head_ref, 'lam/P-B52-') &&
+          contains(github.event.pull_request.title, '[đo bộ Tauri Windows]')
+        shell: pwsh
+        run: |
+          'LILIKAN_MEASURE_TAURI=1' >> $env:GITHUB_ENV
+          'LILIKAN_B52_WRITER_TRACE=1' >> $env:GITHUB_ENV
+          Write-Host "B52_FULL commit=$env:GITHUB_SHA image=$env:ImageOS/$env:ImageVersion"
       - run: cargo test --no-fail-fast -p lilikan
       - name: Kiểu TypeScript sinh ra đã được commit
         if: ${{ !cancelled() }}
@@ -182,6 +195,72 @@ jobs:
             printf 'Generated TypeScript differs from the commit:\n%s\n' "$generated_status"
             exit 1
           fi
+
+  lap-tauri-windows:
+    name: ${{ contains(github.event.pull_request.title, '[đo hẹp Windows]') && 'Chẩn đoán Tauri Windows' || 'Lặp Tauri Windows' }} (${{ matrix.luot }})
+    needs: pham-vi
+    if: >-
+      !cancelled() && needs.pham-vi.outputs.rust != 'false' &&
+      github.event_name == 'pull_request' && github.event.pull_request.draft &&
+      startsWith(github.head_ref, 'lam/P-B52-') &&
+      (contains(github.event.pull_request.title, '[đo hẹp Windows]') ||
+      contains(github.event.pull_request.title, '[đo Windows]'))
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        luot: >-
+          ${{ fromJSON(contains(github.event.pull_request.title, '[đo hẹp Windows]') && '[1,2,3]' ||
+          '[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: tauri-windows
+          save-if: false
+      - name: Thư mục giao diện tối thiểu cho biên dịch Tauri
+        shell: bash
+        run: mkdir -p app/dist
+      - name: Làm ấm Tauri trên Windows
+        id: warmup
+        shell: pwsh
+        run: ./src-tauri/src/tests/warmup.ps1
+      - name: Đo bộ thử Rust sau làm ấm
+        if: ${{ !contains(github.event.pull_request.title, '[đo hẹp Windows]') }}
+        env:
+          LILIKAN_MEASURE_TAURI: '1'
+        run: |
+          Write-Host "B52_RUN luot=${{ matrix.luot }} commit=$env:GITHUB_SHA image=$env:ImageOS/$env:ImageVersion"
+          cargo test --no-fail-fast
+      - name: Đo A ban đầu của B34 và B37
+        if: contains(github.event.pull_request.title, '[đo hẹp Windows]')
+        env:
+          LILIKAN_MEASURE_TAURI: '1'
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          $failed = 0
+          foreach ($sample in 1..6) {
+            Write-Host "B52_PROBE phase=initial_a luot=${{ matrix.luot }} sample=$sample commit=$env:GITHUB_SHA image=$env:ImageOS/$env:ImageVersion"
+            cargo test -p lilikan --bin lilikan --no-fail-fast -- b34_5g_close_ack_invalidates_the_actual_queued_presenter b37_reports_missing_b_task_after_c_runs_first
+            if ($LASTEXITCODE -ne 0) { $failed++ }
+          }
+          if ($failed -gt 0) { exit 1 }
+      - name: Đo đường giữ bộ ghi của B33, B35 và B52
+        if: >-
+          ${{ !cancelled() && steps.warmup.outcome == 'success' &&
+          contains(github.event.pull_request.title, '[đo hẹp Windows]') }}
+        env:
+          LILIKAN_B52_WRITER_TRACE: '1'
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          $failed = 0
+          foreach ($sample in 1..2) {
+            Write-Host "B52_PROBE phase=writer luot=${{ matrix.luot }} sample=$sample commit=$env:GITHUB_SHA image=$env:ImageOS/$env:ImageVersion"
+            cargo test -p lilikan --bin lilikan --no-fail-fast -- b33_native_close_latency b35_release_slot_exits_on_the_confirmed_receipt b52_release_slot_reports_the_hold_after_recorder_confirmation
+            if ($LASTEXITCODE -ne 0) { $failed++ }
+          }
+          if ($failed -gt 0) { exit 1 }
 
   # Soạn sẵn cho P-B01: tự chạy khi app/package.json đã có. app/package.json phải có script `check` (svelte-check), `lint` (ESLint), `format:check` (Prettier) và `build`.
   giao-dien:

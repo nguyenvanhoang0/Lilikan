@@ -7,26 +7,27 @@ use std::{
     time::{Duration, Instant},
 };
 
-mod clock;
+pub(super) mod clock;
 mod fixture;
-mod job;
+pub(super) mod job;
 mod measure;
 mod page_error;
 mod process;
 mod process_test;
 mod replacement;
 mod replacement_fixture;
-mod wait;
+use super::incident::desktop_wait as wait;
+use wait::WINDOWS_WEBVIEW_STARTUP_LIMIT;
 
 use fixture::{
     Process, app_identifier, diagnostics, expect_foreground_or_attention, expect_secondary_exit,
-    launch, started, test_directory, wait_for,
+    launch, started, test_directory, wait_for, wait_for_phase, wait_for_vault_stage,
 };
 
 // Nghiệm thu P-B17, ca 1: A đã mở kho và dòng của A chưa có kết cục.
 #[test]
 fn b17_second_launch_does_not_start_a_recorder() {
-    let (_desktop, data, _a) = started("foreground");
+    let (_desktop, data, _a) = started("foreground", WINDOWS_WEBVIEW_STARTUP_LIMIT);
     wait_for("A committed an open diagnostics run", || {
         diagnostics(data.path()) == (1, None)
     });
@@ -49,7 +50,7 @@ fn b17_second_launch_does_not_start_a_recorder() {
 // Nghiệm thu P-B17, ca 2: khôi phục cửa sổ phóng to từ thanh tác vụ.
 #[test]
 fn b17_reopens_the_minimized_maximized_window() {
-    let (_desktop, data, _a) = started("maximized");
+    let (_desktop, data, _a) = started("maximized", WINDOWS_WEBVIEW_STARTUP_LIMIT);
     let b = launch(data.path(), "maximized", "b");
     expect_secondary_exit(&b, data.path(), "b");
     wait_for("A received the reopen request", || {
@@ -72,7 +73,7 @@ fn b17_second_launch_does_not_cancel_the_acknowledged_close() {
 }
 
 fn expect_close_with_pending_save(release_at: u64) {
-    let (_desktop, data, a) = started("closing");
+    let (_desktop, data, a) = started("closing", WINDOWS_WEBVIEW_STARTUP_LIMIT);
     wait_for(
         "the acknowledged close is holding the actual session_end IPC reply",
         || data.path().join("a-session-end-reply-held").is_file(),
@@ -105,11 +106,29 @@ fn expect_close_with_pending_save(release_at: u64) {
         closing.elapsed() >= Duration::from_secs(release_at)
     });
     a.allow_successful_exit();
-    fs::write(data.path().join("release-session-end"), []).unwrap();
-    wait_for("the save reply reaches the page", || replied.is_file());
-    wait_for("A exits after its acknowledged close finishes", || {
-        a.try_wait().is_some()
-    });
+    clock::publish(&data.path().join("release-session-end"));
+    let markers = [
+        "a-close-ack-received",
+        "a-session-end-reply-held",
+        "release-session-end",
+        "a-session-end-eval-requested",
+        "a-session-end-replied",
+        "a-close-finished-received",
+    ];
+    wait_for_phase(
+        data.path(),
+        "acknowledged-close",
+        "the save reply reaches the page",
+        &markers,
+        || replied.is_file(),
+    );
+    wait_for_phase(
+        data.path(),
+        "acknowledged-close",
+        "A exits after its acknowledged close finishes",
+        &markers,
+        || a.try_wait().is_some(),
+    );
     assert!(a.try_wait().unwrap().success());
 }
 
@@ -128,7 +147,7 @@ fn advance(data: &Path, millis: u64) -> bool {
 // Nghiệm thu P-B17, ca 4: tiến trình B thật; đồng hồ bắt đầu từ callback nhận tín hiệu của B.
 #[test]
 fn b17_second_launch_times_out_a_webview_that_holds_its_reply() {
-    let (_desktop, data, _a) = started("unresponsive");
+    let (_desktop, data, _a) = started("unresponsive", WINDOWS_WEBVIEW_STARTUP_LIMIT);
     wait_for("A has recovered from one renderer failure", || {
         data.path().join("a-page-2-reloaded-1").is_file()
     });
@@ -211,7 +230,7 @@ fn finish_close(data: &Path, a: &Process) {
 #[test]
 fn b17_close_ack_suppresses_queued_presentation() {
     for should_ack in [true, false] {
-        let (_desktop, data, a) = started("presenter-order");
+        let (_desktop, data, a) = started("presenter-order", WINDOWS_WEBVIEW_STARTUP_LIMIT);
         let data = data.path();
         launch_with_silent_webview(data, "presenter-order");
         wait_for("the presentation is queued", || {
@@ -261,7 +280,7 @@ fn expect_native_visibility(data: &Path, visible: bool) {
 // Windows thật: presenter modeless đã hiện nhưng vòng native vẫn xử lý được ACK và hủy hộp.
 #[test]
 fn b17_close_ack_hides_a_visible_native_incident() {
-    let (_desktop, data, a) = started("presenter-visible");
+    let (_desktop, data, a) = started("presenter-visible", WINDOWS_WEBVIEW_STARTUP_LIMIT);
     let data = data.path();
     launch_with_silent_webview(data, "presenter-visible");
     expect_native_visibility(data, true);
@@ -274,7 +293,7 @@ fn b17_close_ack_hides_a_visible_native_incident() {
 // Nghiệm thu P-B17, ca 6: hai tiến trình gửi tín hiệu tới cùng cửa sổ.
 #[test]
 fn b17_two_quick_launches_only_activate_the_primary() {
-    let (_desktop, data, _a) = started("quick");
+    let (_desktop, data, _a) = started("quick", WINDOWS_WEBVIEW_STARTUP_LIMIT);
     let b = launch(data.path(), "quick", "b");
     let first_launched = Instant::now();
     wait_for("space the two quick launches by 200 ms", || {
@@ -476,7 +495,7 @@ fn launch_before_ready(data: &Path, role: &str, receipt: usize) {
 // Ca 4b: READY trước hạn mở đường cho một ping và ACK hợp lệ hủy hạn.
 #[test]
 fn b17_keeps_the_first_launch_until_the_webview_can_listen() {
-    let (_desktop, data, _a) = started("startup-unready");
+    let (_desktop, data, _a) = started("startup-unready", WINDOWS_WEBVIEW_STARTUP_LIMIT);
     let data = data.path();
     launch_before_ready(data, "b", 1);
     expect_startup_activation(data, 1);
@@ -509,7 +528,7 @@ fn b17_keeps_the_first_launch_until_the_webview_can_listen() {
 // Ca 4a và 4c: B và C dùng chung hạn; READY sau hạn không khởi động lại lượt.
 #[test]
 fn b17_focuses_and_times_out_before_the_webview_is_ready() {
-    let (_desktop, data, _a) = started("startup-unready");
+    let (_desktop, data, _a) = started("startup-unready", WINDOWS_WEBVIEW_STARTUP_LIMIT);
     let data = data.path();
     launch_before_ready(data, "b", 1);
     expect_startup_activation(data, 1);
@@ -541,7 +560,7 @@ fn b17_resumes_a_launch_when_the_native_window_is_built() {
         ("startup-window-in-time", 1),
         ("startup-window-after-deadline", 0),
     ] {
-        let (_desktop, data, _a) = started(mode);
+        let (_desktop, data, _a) = started(mode, WINDOWS_WEBVIEW_STARTUP_LIMIT);
         let data = data.path();
         expect_startup_activation(data, timers);
         let incident = data.join("incident-open");
@@ -571,12 +590,8 @@ fn wait_until_idle(data: &Path) {
 fn b17_an_external_vault_holder_still_produces_vault_locked() {
     let (_desktop, data) = test_directory();
     let _holder = launch(data.path(), "foreign-holder", "foreign");
-    wait_for("the helper holds the vault before desktop startup", || {
-        data.path().join("foreign-locked").is_file()
-    });
+    wait_for_vault_stage(data.path(), "foreign-locked");
     let a = launch(data.path(), "locked-vault", "a");
-    wait_for("the desktop reports vault.locked", || {
-        data.path().join("a-vault-locked").is_file()
-    });
+    wait_for_vault_stage(data.path(), "a-vault-locked");
     assert!(a.try_wait().is_none());
 }
