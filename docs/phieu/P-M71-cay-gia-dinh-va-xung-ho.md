@@ -102,15 +102,15 @@ Tác giả chỉ ghi: ông Lạc là cha của Hải và Sơn; Hải là cha c�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Nạp họ, tính vai, chọn từ
+- [x] Ca đỏ theo Bảng ca
+- [x] Nạp họ, tính vai, chọn từ
 - [ ] Cây và đời, bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười sáu ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
-- [ ] Mỗi giá trị enum từ có ít nhất một ca ra đúng từ đó một mình.
-- [ ] `profile_get` trả đúng `gender` cho bốn hồ sơ: Nữ, đã đổi tên lựa chọn, lựa chọn tự thêm (trống), đã gộp (theo hồ sơ đích); kết quả đạt `wiki.v1.schema.json`.
+- [x] Mười sáu ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [x] Mỗi giá trị enum từ có ít nhất một ca ra đúng từ đó một mình.
+- [x] `profile_get` trả đúng `gender` cho bốn hồ sơ: Nữ, đã đổi tên lựa chọn, lựa chọn tự thêm (trống), đã gộp (theo hồ sơ đích); kết quả đạt `wiki.v1.schema.json`.
 - [ ] Các ca của P-M42, P-M53 vẫn đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
