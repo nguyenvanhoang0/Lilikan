@@ -349,3 +349,39 @@ fn archived_idea_imports_and_copies_with_its_document() {
     assert_eq!(archive_state(&source, idea), archived);
     assert_eq!(archive_state(&source, doc), archived);
 }
+
+// Nghiệm thu P-A71 ca 2, ngắt giữa dòng sổ và thân ý tưởng.
+#[test]
+fn a71_archived_idea() {
+    use super::super::super::archive_idea;
+    use crate::{
+        common::breakpoint::{is_breakpoint, with_breakpoints},
+        foundation::n1_vault::archive::ArchiveOperation,
+    };
+    let (root, source, _, story) = fixture();
+    let idea = super::super::create(&source, story.0, Some("Ý cất đi"), "Nội dung nguồn");
+    let doc = body_doc(&source, idea);
+    let op = ArchiveOperation {
+        op_id: OpId::new(),
+        root_object_id: idea,
+        reason: None,
+        now: 31,
+    };
+    archive_idea(&source, &op).unwrap();
+    let path = backup(&source, &root.0, PackageScope::Story(story.0)).unwrap();
+    let (_dest, target, _, _) = fixture();
+    let point = "import.after_batch_commit";
+    let (result, hits) = with_breakpoints(&[(point, std::num::NonZeroUsize::MIN)], || {
+        import_with(&target, &path, &[])
+    })
+    .unwrap();
+    assert!(is_breakpoint(&result.unwrap_err(), point));
+    assert_eq!(hits[point], 1);
+    import_with(&target, &path, &[]).unwrap();
+    assert_eq!(
+        archive_state(&target, idea),
+        ("archived".into(), Some(op.op_id.0))
+    );
+    assert_eq!(archive_state(&target, doc), archive_state(&target, idea));
+    assert_eq!(body_doc(&target, idea), doc);
+}

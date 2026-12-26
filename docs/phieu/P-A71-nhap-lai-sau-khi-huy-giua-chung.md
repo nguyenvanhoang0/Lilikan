@@ -88,7 +88,7 @@ Mô phỏng hủy đúng sau lô đầu rồi nhập bằng việc mới:
 ## Tiến độ
 
 - [x] Kế hoạch: bất biến → ca đỏ, căn cứ nhận mục dở
-- [ ] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca
 - [ ] Nhận mục dở ở so và ở nạp
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
