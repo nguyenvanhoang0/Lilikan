@@ -52,6 +52,7 @@ import { firstLine } from "../features/library/draft-text";
 import { DEFAULT_SHELF_PAGE_SIZE } from "../features/library/library-adapter";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import type { VaultLastTarget } from "../types/gen/VaultLastTarget";
+import type { JourMilestone } from "../types/gen/JourMilestone";
 import type { WritingCommands } from "./commands";
 
 type ErrorCode = keyof typeof ERROR_CODE;
@@ -91,6 +92,8 @@ interface SampleDoc {
 }
 
 interface SampleState {
+  milestones?: JourMilestone[];
+  pins?: string[];
   stories: SampleStory[];
   chapters: SampleChapter[];
   // Trống ở bản mẫu đã lưu trước P-B58.
@@ -642,7 +645,100 @@ export function sampleCommands(
         options.backup?.picker === "cancel" ? null : "D:\\Xuất\\Chương",
       ),
     ) as Promise<string | null>;
+  const milestones = (state.milestones ??= []);
+  const pins = (state.pins ??= []);
+  function milestone(id: string): JourMilestone {
+    const item = milestones.find((m) => m.milestone_id === id);
+    if (!item) fail("notfound.object");
+    return item;
+  }
   const commands: WritingCommands = {
+    jourSessionList: ({ from_day, through_day, filter }) =>
+      libraryRead(() => ({
+        sessions: SAMPLE_WORKSPACE.act_sessions
+          .filter(
+            (s) =>
+              !options.empty &&
+              s.session_kind === "writing" &&
+              s.ended_utc_ms !== null &&
+              s.local_day >= from_day &&
+              s.local_day <= through_day &&
+              (filter === "all" ||
+                ("story" in filter
+                  ? filter.story === s.scope_id
+                  : filter.standalone === s.doc_id)),
+          )
+          .map((s) => {
+            const spans = SAMPLE_WORKSPACE.act_spans.filter(
+              (span) => span.session_id === s.session_id,
+            );
+            return {
+              session_id: s.session_id,
+              doc_id: s.doc_id as DocId,
+              scope_id: s.scope_id,
+              local_day: s.local_day,
+              started_utc_ms: s.started_utc_ms,
+              ended_utc_ms: s.ended_utc_ms,
+              end_estimated: false,
+              active_ms: spans.length
+                ? spans.reduce((sum, span) => sum + span.measured_ms, 0)
+                : null,
+              targets: [],
+              note_count: 0,
+            };
+          }),
+      })),
+    jourNoteList: () => libraryRead(() => ({ notes: [] })),
+    jourMilestoneList: ({ filter }) =>
+      libraryRead(() => ({
+        milestones: milestones.filter(
+          (m) =>
+            filter === "all" ||
+            (filter === "personal"
+              ? m.scope === "personal"
+              : m.scope !== "personal" && m.scope.story === filter.story),
+        ),
+      })),
+    jourPinList: () =>
+      libraryRead(() => ({
+        pins: pins
+          .map((id, sort) => ({ milestone: milestone(id), sort }))
+          .filter((p) => !p.milestone.hidden),
+      })),
+    jourMilestoneCreate: ({ op_id, name, scope }) =>
+      once(op_id, () => {
+        milestones.push({
+          milestone_id: op_id,
+          name,
+          scope,
+          hidden: false,
+          reached_day: null,
+          created_utc_ms: Date.now(),
+        });
+        return { milestone_id: op_id };
+      }),
+    jourMilestoneRename: ({ op_id, milestone_id, name }) =>
+      once(op_id, () => {
+        milestone(milestone_id).name = name;
+        return {};
+      }),
+    jourMilestoneHiddenSet: ({ op_id, milestone_id, hidden }) =>
+      once(op_id, () => {
+        milestone(milestone_id).hidden = hidden;
+        return {};
+      }),
+    jourPinAdd: ({ op_id, milestone_id }) =>
+      once(op_id, () => {
+        milestone(milestone_id);
+        if (!pins.includes(milestone_id)) pins.push(milestone_id);
+        return {};
+      }),
+    jourPinRemove: ({ op_id, milestone_id }) =>
+      once(op_id, () => {
+        const i = pins.indexOf(milestone_id);
+        if (i >= 0) pins.splice(i, 1);
+        return {};
+      }),
     vaultLastGet: () =>
       Promise.resolve({
         last_opened: vaultTarget(),
@@ -1225,6 +1321,7 @@ export function sampleCommands(
         }
         const catalog = { kind: "catalog" as const };
         const enabled = new Set([
+          "jour.goal",
           "lib.core",
           "ed.core",
           "ver.core",

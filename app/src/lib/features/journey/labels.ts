@@ -2,6 +2,7 @@
 import { t } from "../../i18n/translate";
 import {
   scopeVolume,
+  localDay,
   sessionDoc,
   toMinutes,
   type DayRange,
@@ -40,11 +41,18 @@ export const rangeSentence = (range: DayRange, today: string): string =>
   });
 
 export function sessionTime(session: JourneySession, today: string): string {
+  // local_day chỉ dùng lọc. Ngày và giờ ở cả hai đầu cùng theo múi giờ đang xem.
+  const startDay = localDay(session.started_utc_ms);
   const start = new Date(session.started_utc_ms);
   const time = [start.getHours(), start.getMinutes()]
     .map((part) => String(part).padStart(2, "0"))
     .join(":");
-  return `${dayLabel(session.local_day, today)} · ${time}`;
+  const end = new Date(session.ended_utc_ms);
+  const date = localDay(session.ended_utc_ms);
+  const until = [end.getHours(), end.getMinutes()]
+    .map((n) => String(n).padStart(2, "0"))
+    .join(":");
+  return `${dayLabel(startDay, today)} · ${time}–${date === startDay ? "" : dayLabel(date, today) + " · "}${session.end_estimated ? "~" : ""}${until}`;
 }
 
 export const docTitle = (doc: JourneyDoc | undefined): string => {

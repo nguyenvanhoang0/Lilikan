@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện, màn Hành trình viết; phiếu nối Mục tiêu viết, Sản lượng (dự kiến).
 - **Bản sửa của** Không có. Phiếu nối của [P-B72](P-B72-hanh-trinh-viet.md). Mười bốn lệnh `jour_*` đã có từ [P-B44](P-B44-lenh-tauri-hanh-trinh-viet.md), chưa màn nào gọi; chủ dự án đồng ý 25/12 15:37. Sửa 25/12 (TL) theo mô phỏng #886, chủ dự án đồng ý 21:22: bấm hàng phiên, cách tìm Doc của Truyện khác, giờ kết thúc, nhiều ghi chú, chỗ để chữ.
 
-- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #886 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #886 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** — ([P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) #911, [P-B72](P-B72-hanh-trinh-viet.md) #831, [P-B44](P-B44-lenh-tauri-hanh-trinh-viet.md), [P-B97](P-B97-xuat-markdown-that.md) #833 đã gộp); **Mở khóa** phiếu nối Mục tiêu viết (dự kiến)
 
 ## Mục lục đọc
@@ -63,25 +63,33 @@ Trong app thật, ở trang «Mùa gió chướng», tác giả bấm «Hành tr
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu trên cầu mẫu
-- [ ] Phiên: đọc, lọc, tên tài liệu
-- [ ] Cột mốc: đọc, ghi, ghim
-- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu trên cầu mẫu
+- [x] Phiên: đọc, lọc, tên tài liệu
+- [x] Cột mốc: đọc, ghi, ghim
+- [x] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu, kiểm thân yêu cầu gửi đi; tải lại trang giữa các bước.
-- [ ] Phiên qua nửa đêm; `active_ms` trống; Doc đã xóa; Doc của Truyện khác khi chọn Tất cả.
-- [ ] 500 phiên: một lượt `jour_session_list`; số lượt `lib_doc_place_get` không vượt số Doc khác nhau đang hiện, số lượt `lib_story_get` không vượt số Truyện khác đang hiện.
-- [ ] Hết hạn chờ khi tạo cột mốc rồi gửi lại: một cột mốc.
-- [ ] Ẩn cột mốc đang ghim rồi Hoàn tác: còn ghim, đúng thứ tự.
-- [ ] Hành trình viết tắt; nhật ký không mở được; kho chỉ đọc; Truyện chưa có phiên.
-- [ ] Trong app thật không có nút, tab nào bấm mà không làm gì.
+- [x] Ca ở Mục tiêu, kiểm thân yêu cầu gửi đi; tải lại trang giữa các bước.
+- [x] Phiên qua nửa đêm; `active_ms` trống; Doc đã xóa; Doc của Truyện khác khi chọn Tất cả.
+- [x] 500 phiên: một lượt `jour_session_list`; số lượt `lib_doc_place_get` không vượt số Doc khác nhau đang hiện, số lượt `lib_story_get` không vượt số Truyện khác đang hiện.
+- [x] Hết hạn chờ khi tạo cột mốc rồi gửi lại: một cột mốc.
+- [x] Ẩn cột mốc đang ghim rồi Hoàn tác: còn ghim, đúng thứ tự.
+- [x] Hành trình viết tắt; nhật ký không mở được; kho chỉ đọc; Truyện chưa có phiên.
+- [x] Trong app thật không có nút, tab nào bấm mà không làm gì.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
-- [ ] **Người kiểm:** viết vài phút trên Windows, rời Studio, mở Hành trình viết thấy phiên vừa rồi.
+- [ ] **Người kiểm:** viết vài phút trên Windows, rời Studio, mở Hành trình viết thấy phiên vừa rồi. (chờ người kiểm)
 
 ## Không làm
 
 Mục tiêu viết ([P-M75](P-M75-luu-tru-va-ghim-muc-tieu.md), tên lệnh đã có, phiếu nối sau); Sản lượng, Tiến độ; ghi chú phiên từ màn này; tùy chọn nhật ký.
 
 ## Bàn giao
+
+- **Đã đọc 6/6 mục bước + 17/17 mục phiếu** trên nhánh PR. Đọc thêm báo cáo và quyết định trên #939, phần ánh xạ lỗi trong bridge/gen/commands.ts và loi.toml để phân biệt lỗi IPC, shell/toast.ts để đóng đúng thông báo, sample.ts để kiểm vòng đời dữ liệu thử và Bàn giao cũ để cập nhật.
+- **Đã xong** Trang Truyện mở Phiên và Cột mốc trên kho thật. Giữ 24 phiên mỗi lô theo lib.page_size. Lọc theo ngày đã ghi, hiển thị hai đầu phiên cùng múi giờ. Giữ yêu cầu và op_id khi mất phản hồi, chặn ghi tiếp trong lúc chờ. Rời trang đóng đúng thông báo Hoàn tác của trang.
+- **Chỗ lệch bản sao** A26 `1798123671-83e7`. Giữ đầu trang, bộ lọc, hàng ba cột và form P-B72 (464 thay 460 px theo token). Theo phiếu, chỉ hai mục, về Truyện, tên tài liệu không mở mốc, thêm giờ kết thúc và các dòng ghi chú. Không vẽ khoảng tắt, số tiếng hay Hoàn tác tạo. Có danh sách ẩn. [Ảnh](../../app/tests/fixtures/p-b49/) và [nợ hình](../phat-trien/no-hinh/P-B49.md).
+- **Kiểm** Từ app, `playwright test live-journey --fully-parallel -g 'lost reply|validation rejection|leaving the journal|display zone|500 sessions'` (máy này thêm `-c /tmp/pw.cjs` để dùng Chromium hệ thống). Tại 6556a9b4 đỏ A thiếu Thử lại, B Hoàn tác không gửi lệnh, C sai ngày. Ba ca kề bên xanh, gồm Doc đã xóa giữa hàng 24–25. Sau sửa đạt 6/6. SQLite, hợp đồng, tools/check_*.py, pnpm check, lint, format:check, 371 ca Node và 39 ca Playwright đạt.
+- **Còn mở** Máy thiếu cargo nên ba lệnh Rust không chạy được. Xem CI trên PR. Chờ người kiểm Windows.
+- **Tiêu hao** Hai phiên. Không có số liệu hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không có.

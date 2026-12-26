@@ -55,6 +55,7 @@
     library: LibraryAdapter;
     storyId: StoryId;
     libraryHref: string;
+    journeyHref: string;
     volumeHref: (volumeId: VolumeId) => string;
     docHref: (target: DocTarget) => string;
     openDoc: (target: DocTarget) => void;
@@ -76,6 +77,7 @@
     library,
     storyId,
     libraryHref,
+    journeyHref,
     volumeHref,
     docHref,
     openDoc,
@@ -376,6 +378,7 @@
           <p class="description">{story.story.description}</p>
         {/if}
         <div class="actions">
+          <a href={journeyHref}>{t("library.story.journey")}</a>
           <Button
             label={t("library.story.new_chapter")}
             variant="primary"

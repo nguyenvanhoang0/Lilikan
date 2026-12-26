@@ -1196,6 +1196,11 @@
   {:else if route.page === "story"}
     {@const storyId = route.storyId}
     <StoryPage
+      journeyHref={routeHref({
+        page: "feature",
+        id: "journey",
+        params: new URLSearchParams({ story: storyId }),
+      })}
       {library}
       {storyId}
       {libraryHref}
