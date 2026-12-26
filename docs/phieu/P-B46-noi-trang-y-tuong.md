@@ -64,7 +64,7 @@ Trong app thật, tác giả mở Thư viện › Ý tưởng, bấm «Ghi ý»,
 
 ## Tiến độ
 
-- [ ] Danh sách ở lõi và bộ thử
+- [x] Danh sách ở lõi và bộ thử
 - [ ] Ca đỏ của giao diện trên cầu mẫu
 - [ ] Danh sách, chi tiết, tự lưu, thẻ, Lưu trữ
 - [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
@@ -72,7 +72,7 @@ Trong app thật, tác giả mở Thư viện › Ý tưởng, bấm «Ghi ý»,
 ## Nghiệm thu
 
 - [ ] Ca ở Mục tiêu, kiểm thân yêu cầu gửi đi, tải lại trang giữa các bước.
-- [ ] Lõi: lọc từng loại và kết hợp; ý Dùng chung chỉ một dòng; 5.000 ý, đếm câu SQL như khi có 50 ý.
+- [x] Lõi: lọc từng loại và kết hợp; ý Dùng chung chỉ một dòng; 5.000 ý, đếm câu SQL như khi có 50 ý.
 - [ ] Gõ rồi đổi ngay sang ý khác, rồi rời màn: không mất chữ, không ghi nhầm ý.
 - [ ] Hai lượt lưu nối nhau: lượt sau dùng `revision_id` của lượt trước. `conflict.stale`: chữ còn, không ghi đè.
 - [ ] Hết hạn chờ khi Ghi ý rồi gửi lại: một ý.
@@ -80,7 +80,7 @@ Trong app thật, tác giả mở Thư viện › Ý tưởng, bấm «Ghi ý»,
 - [ ] Ý tưởng tắt; kho chỉ đọc; kho chưa có ý; Truyện ở Lưu trữ.
 - [ ] Trong app thật không có nút nào bấm mà không làm gì.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
-- [ ] **Người kiểm:** ghi, sửa, lưu trữ một ý trên Windows bằng Unikey. Kho mới cần [P-C24](P-C24-truyen-moi-mac-dinh-ket-hop.md) gộp để Ý tưởng bật sẵn.
+- [ ] **Người kiểm:** ghi, sửa, lưu trữ một ý trên Windows bằng Unikey. (chờ người kiểm) Kho mới cần [P-C24](P-C24-truyen-moi-mac-dinh-ket-hop.md) gộp để Ý tưởng bật sẵn.
 
 ## Không làm
 
