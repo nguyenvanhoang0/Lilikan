@@ -8,6 +8,7 @@ pub use codec::PubPackageCodec;
 mod progress;
 mod records;
 pub use progress::{confirm_untargeted, lib_progress_revoke};
+mod snapshot;
 mod summary;
 mod targets;
 

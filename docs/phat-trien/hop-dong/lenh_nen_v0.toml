@@ -160,6 +160,7 @@ pub_record_add = { loai = "mutation", buoc = 7, mo_ta = "Ghi lần đăng qua re
 pub_record_bind = { loai = "mutation", buoc = 7, mo_ta = "Gắn revision cho lần đăng chưa gắn bản qua bind_publication (dùng: B55, TL 20/12)" }
 pub_record_list = { loai = "query", buoc = 7, mo_ta = "Lần đăng của một Chương ở một đích qua list_publications (dùng: B55, TL 20/12, sửa 21/12)" }
 pub_progress_get = { loai = "query", buoc = 7, mo_ta = "Tiến độ theo nhánh, ngôn ngữ, đích qua summarize_progress: kho Chương chờ đăng (dùng: B55, TL 20/12)" }
+pub_story_progress_get = { loai = "query", buoc = 7, mo_ta = "Mọi dữ liệu của trang Tiến độ một Truyện trong một lượt đọc; Đăng kỳ tắt vẫn đọc được, kèm enabled = false (dùng: E09, TL 26/12)" }
 search_status = { loai = "query", buoc = 6, mo_ta = "Chỉ mục đang cập nhật, thế hệ, phiên bản bộ phân tích" }
 search_index_rebuild = { loai = "mutation", buoc = 6, mo_ta = "Dựng lại index.sqlite3 từ workspace.sqlite3 trong nền; trả job_id (17 §7.4 bước 5; P-T01, dùng: C13)" }
 cfg_scope_get = { loai = "query", buoc = 2, mo_ta = "Giá trị hiệu lực: mức mô-đun, tính năng, thiết lập, quy tắc tại một phạm vi (dùng: C26, E04, TL 25/12)" }

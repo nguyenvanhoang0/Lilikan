@@ -53,18 +53,18 @@ const ACTIVE_CHAPTERS: &str = "
 // số không âm, tương đương lấy sàn ngay cả trước 1970.
 pub(super) const ORDERED_PUBLICATIONS: &str = "
     scoped_publications AS (
-        SELECT publication_id, chapter_id, target_id, published_utc_ms, published_link,
+        SELECT publication_id, chapter_id, target_id, language_tag, published_utc_ms, published_link,
                record_kind, unbound, replaces_publication_id, recorded_utc_ms, tz_offset_min,
                published_utc_ms / 86400000 +
                (published_utc_ms % 86400000 + coalesce(tz_offset_min, 0) * 60000
                 + 2 * 86400000) / 86400000 - 2 AS local_day
         FROM pub_records
-        WHERE context_id = ?1 AND language_tag = ?2 AND (?3 IS NULL OR target_id = ?3) AND edition_id IS NULL
+        WHERE context_id = ?1 AND (?2 IS NULL OR language_tag = ?2) AND (?3 IS NULL OR target_id = ?3) AND edition_id IS NULL
           AND (?4 IS NULL OR chapter_id = ?4)
     ), same_time_replacements AS (
         SELECT child.publication_id AS child_id, parent.publication_id AS parent_id
         FROM scoped_publications child JOIN scoped_publications parent
-          ON parent.publication_id = child.replaces_publication_id
+          ON parent.publication_id = child.replaces_publication_id AND parent.language_tag = child.language_tag
          AND parent.target_id = child.target_id AND parent.chapter_id = child.chapter_id AND parent.published_utc_ms = child.published_utc_ms
     ), publication_predecessors(publication_id, predecessor_id) AS (
         SELECT child_id, parent_id FROM same_time_replacements
@@ -76,7 +76,7 @@ pub(super) const ORDERED_PUBLICATIONS: &str = "
         FROM publication_predecessors WHERE publication_id <> predecessor_id
         GROUP BY publication_id
     ), ordered_publications AS (
-        SELECT p.publication_id, p.chapter_id, p.published_utc_ms, p.published_link, p.record_kind, p.unbound,
+        SELECT p.publication_id, p.chapter_id, p.target_id, p.local_day, p.published_utc_ms, p.published_link, p.record_kind, p.unbound,
                p.recorded_utc_ms, p.tz_offset_min,
                row_number() OVER (ORDER BY p.local_day DESC, p.recorded_utc_ms DESC, p.published_utc_ms DESC,
                    coalesce(d.depth, 0) DESC, p.publication_id DESC) AS event_order
@@ -85,8 +85,8 @@ pub(super) const ORDERED_PUBLICATIONS: &str = "
 
 const LATEST_PUBLICATIONS: &str = "
     latest_publications AS (
-        SELECT publication_id, chapter_id, record_kind, unbound FROM ordered_publications
-        WHERE event_order IN (SELECT min(event_order) FROM ordered_publications GROUP BY chapter_id)
+        SELECT publication_id, chapter_id, target_id, record_kind, unbound FROM ordered_publications
+        WHERE event_order IN (SELECT min(event_order) FROM ordered_publications GROUP BY chapter_id, target_id)
     )";
 
 const CURRENT_READY: &str = "current_ready AS (
@@ -97,31 +97,6 @@ const CURRENT_READY: &str = "current_ready AS (
     WHERE context_id = ?1 AND language_tag = ?2
       AND stage_code = 'ready' AND revoked_utc_ms IS NULL
  )";
-
-// Mỗi Doc có lịch sử riêng. Chuyển UUID sang hex để SQL khôi phục đúng BLOB qua unhex.
-fn ready_history(
-    conn: &rusqlite::Connection,
-    context_id: ContextId,
-    language_tag: &str,
-) -> Result<String, AppError> {
-    let mut stmt = conn.prepare(&format!(
-        "WITH {CURRENT_READY} SELECT DISTINCT doc_id FROM current_ready WHERE rank = 1 AND doc_id IS NOT NULL"
-    ))?;
-    let docs = stmt.query_map(params![context_id.to_bytes(), language_tag], |row| {
-        row.get(0).map(DocId::from_bytes)
-    })?;
-    let mut pairs = Vec::new();
-    for doc in docs {
-        let doc = doc?;
-        let [current, earlier] =
-            crate::foundation::n4_versions::history_contexts(conn, context_id, doc)?;
-        pairs.push([doc.0.simple().to_string(), current.0.simple().to_string()]);
-        if earlier != current {
-            pairs.push([doc.0.simple().to_string(), earlier.0.simple().to_string()]);
-        }
-    }
-    Ok(serde_json::json!(pairs).to_string())
-}
 
 /// Đọc lịch sử đúng mốc ở đích, kể cả khi tính năng tắt hoặc Chương lưu trữ.
 /// Đích khác Truyện hay Chương ngoài nhánh trả `notfound.object`.
@@ -229,14 +204,41 @@ pub fn summarize_progress(
         // Chọn mốc hiện hành như N2, rồi mới lọc đích. Lọc đích trước có thể hồi sinh mốc cũ.
         // Dùng thứ tự ghi trong Workspace như N4 (A08-Q1). Dọn mốc kỹ thuật
         // có thể cắt chuỗi cha. Lần đăng từ gói có thể chưa qua kiểm của write_revisions.
-        let write_order = crate::foundation::n4_versions::revision_write_order(conn)?;
-        let history = ready_history(conn, context_id, language_tag)?;
-        let mut ready = conn.prepare(
+        let mut backlog = Vec::new();
+        let mut pending_updates = Vec::new();
+        for (item, initial) in ready_rows(conn, context_id, language_tag, Some(target_id))? {
+            if initial {
+                backlog.push(item.chapter_id);
+            } else {
+                pending_updates.push(item.chapter_id);
+            }
+        }
+        Ok(ProgressSummary { draft_done, edited, published, backlog, pending_updates, unbound_publications })
+    })
+}
+
+// Chung cho trang và thống kê. Lấy lịch sử của mọi Doc theo quy tắc history_contexts trong một lượt.
+pub(super) fn ready_rows(
+    conn: &rusqlite::Connection,
+    context_id: ContextId,
+    language_tag: &str,
+    target: Option<Uuid>,
+) -> Result<Vec<(super::snapshot::StoryReady, bool)>, AppError> {
+    let write_order = crate::foundation::n4_versions::revision_write_order(conn)?;
+
+    let mut ready = conn.prepare(
             &format!("WITH RECURSIVE {ORDERED_PUBLICATIONS}, {LATEST_PUBLICATIONS},
              active_chapters AS ({ACTIVE_CHAPTERS}), {CURRENT_READY},
              history(doc_id, context_id) AS MATERIALIZED (
-                SELECT unhex(json_extract(value, '$[0]')), unhex(json_extract(value, '$[1]'))
-                FROM json_each(?5)
+                SELECT doc_id, ?1 FROM current_ready WHERE rank=1
+                UNION
+                SELECT r.doc_id, library.context_id FROM current_ready r
+                JOIN contexts main ON main.context_id=?1 AND main.context_kind='main'
+                JOIN scopes story ON story.scope_id=main.scope_id AND story.scope_kind='story'
+                JOIN objects doc ON doc.object_id=r.doc_id AND doc.owner_scope_id=main.scope_id
+                JOIN doc_heads head ON head.context_id=?1 AND head.doc_id=r.doc_id
+                JOIN contexts library ON library.context_kind='library'
+                WHERE r.rank=1 AND NOT EXISTS (SELECT 1 FROM doc_heads old WHERE old.context_id=library.context_id AND old.doc_id=r.doc_id)
              )
              SELECT r.chapter_id, p.publication_id IS NULL,
                     COALESCE(p.record_kind IN ('publish', 'republish') AND p.unbound = 0 AND EXISTS (
@@ -254,30 +256,38 @@ pub fn summarize_progress(
                         JOIN pub_records prior USING (publication_id)
                         WHERE entry.doc_id = r.doc_id AND entry.revision_id = r.revision_id
                           AND prior.context_id = ?1 AND prior.chapter_id = r.chapter_id
-                          AND prior.language_tag = ?2 AND prior.target_id = ?3
+                          AND prior.language_tag = ?2 AND prior.target_id = pr.target_id
                           AND prior.record_kind IN ('publish', 'republish') AND prior.edition_id IS NULL
-                    ), 0)
+                    ), 0), r.progress_id, pr.target_id, r.revision_id
              FROM current_ready r JOIN pub_readiness pr USING (progress_id)
              JOIN active_chapters cp USING (chapter_id)
              JOIN doc_revisions candidate USING (revision_id)
              JOIN doc_versions candidate_version ON candidate_version.version_id = candidate.version_id
-             LEFT JOIN latest_publications p ON p.chapter_id = r.chapter_id
-             WHERE r.rank = 1 AND pr.target_id = ?3
+             LEFT JOIN latest_publications p ON p.chapter_id = r.chapter_id AND p.target_id = pr.target_id
+             WHERE r.rank = 1 AND (?3 IS NULL OR pr.target_id = ?3)
              ORDER BY cp.sort_key, r.chapter_id"),
         )?;
-        let mut backlog = Vec::new();
-        let mut pending_updates = Vec::new();
-        let mut rows = ready.query(params![
-            context_id.to_bytes(), language_tag, target_id.as_bytes(), rusqlite::types::Null, history
-        ])?;
-        while let Some(row) = rows.next()? {
-            let chapter = ChapterId::from_bytes(row.get(0)?);
-            if row.get::<_, bool>(1)? {
-                backlog.push(chapter);
-            } else if row.get::<_, bool>(2)? {
-                pending_updates.push(chapter);
-            }
+
+    let mut rows = ready.query(params![
+        context_id.to_bytes(),
+        language_tag,
+        target.map(|id| *id.as_bytes()),
+        rusqlite::types::Null
+    ])?;
+    let mut result = Vec::new();
+    while let Some(row) = rows.next()? {
+        let initial: bool = row.get(1)?;
+        if initial || row.get::<_, bool>(2)? {
+            result.push((
+                super::snapshot::StoryReady {
+                    chapter_id: ChapterId::from_bytes(row.get(0)?),
+                    progress_id: Uuid::from_bytes(row.get(3)?),
+                    target_id: Uuid::from_bytes(row.get(4)?),
+                    revision_id: Uuid::from_bytes(row.get(5)?),
+                },
+                initial,
+            ));
         }
-        Ok(ProgressSummary { draft_done, edited, published, backlog, pending_updates, unbound_publications })
-    })
+    }
+    Ok(result)
 }

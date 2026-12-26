@@ -85,3 +85,11 @@ pub(crate) fn pub_progress_get(
 ) -> Result<PubProgressGetRes, AppError> {
     commands::pub_progress_get(&state.session()?.vault, req)
 }
+
+#[tauri::command]
+pub(crate) fn pub_story_progress_get(
+    state: State<'_, AppState>,
+    req: PubStoryProgressGetReq,
+) -> Result<PubStoryProgressGetRes, AppError> {
+    commands::pub_story_progress_get(&state.session()?.vault, req)
+}

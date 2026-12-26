@@ -148,6 +148,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         publishing::pub_record_bind,
         publishing::pub_record_list,
         publishing::pub_progress_get,
+        publishing::pub_story_progress_get,
         translation::tr_source_set,
         translation::tr_source_list,
         library::lib_story_get,
