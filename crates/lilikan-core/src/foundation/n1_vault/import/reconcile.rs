@@ -10,7 +10,7 @@ use super::{
     super::object_registry::{ImportLocalState, read_object},
     ImportComparison, ImportDecision,
     parents::{self, Parent},
-    records::{CompareRows, Match, require_uuid, text, unreadable, uuid},
+    records::{CompareRows, Match, is_config_kind, require_uuid, text, unreadable, uuid},
 };
 use crate::{
     common::{
@@ -35,6 +35,13 @@ type RecordKey<'a> = (&'a str, Uuid);
 
 pub(super) type AcceptedHeads = BTreeMap<String, BTreeSet<Uuid>>;
 
+pub(super) struct KitDivergence {
+    pub(super) target_kind: &'static str,
+    pub(super) incoming_ids: BTreeSet<Uuid>,
+    pub(super) incoming_active: BTreeSet<Uuid>,
+    pub(super) has_row_change: bool,
+}
+
 #[derive(Clone, Copy)]
 pub(super) struct ImportRows<'a> {
     pub(super) core: &'a [Value],
@@ -52,6 +59,13 @@ pub(super) struct Reconciliation<'a> {
     source_kinds: BTreeMap<Uuid, &'a str>,
     version_source_targets: BTreeMap<(Uuid, Option<Uuid>), &'a str>,
     chapters: BTreeMap<Uuid, Uuid>,
+    volume_stories: BTreeMap<Uuid, Uuid>,
+    context_stories: BTreeMap<Uuid, Uuid>,
+    library_contexts: BTreeSet<Uuid>,
+    existing_config_owners: BTreeSet<Uuid>,
+    purged_config_owners: BTreeSet<Uuid>,
+    kit_divergences: BTreeMap<Uuid, KitDivergence>,
+    empty_incoming_kit_targets: Vec<(Uuid, &'static str)>,
     blocked_docs: BTreeSet<Uuid>,
     changed_heads: BTreeMap<Uuid, BTreeSet<Uuid>>,
     reused_heads: BTreeMap<(Uuid, Uuid), ReusedHead>,
@@ -92,6 +106,41 @@ impl<'a> Reconciliation<'a> {
             .iter()
             .filter(|record| record["kind"] == "chapter_doc")
             .filter_map(|record| Some((uuid(record, "doc_id")?, uuid(record, "chapter_id")?)))
+            .collect::<BTreeMap<_, _>>();
+        let volume_stories = records
+            .iter()
+            .filter(|record| record["kind"] == "volume")
+            .filter_map(|record| Some((uuid(record, "id")?, uuid(record, "story_id")?)))
+            .collect::<BTreeMap<_, _>>();
+        let story_scopes = records
+            .iter()
+            .filter(|record| record["kind"] == "story")
+            .filter_map(|record| uuid(record, "id"))
+            .collect::<BTreeSet<_>>();
+        let mut library_contexts = records
+            .iter()
+            .filter(|record| record["kind"] == "context" && record["context_kind"] == "library")
+            .filter_map(|record| uuid(record, "id"))
+            .collect::<BTreeSet<_>>();
+        if let Some(local_ctx) = db
+            .query_row(
+                "SELECT context_id FROM contexts WHERE context_kind = 'library'",
+                [],
+                |row| row.get::<_, [u8; 16]>(0),
+            )
+            .optional()?
+        {
+            library_contexts.insert(Uuid::from_bytes(local_ctx));
+        }
+        let context_stories = records
+            .iter()
+            .filter(|record| record["kind"] == "context" && record["context_kind"] != "library")
+            .filter_map(|record| {
+                let scope_id = uuid(record, "scope_id")?;
+                story_scopes
+                    .contains(&scope_id)
+                    .then_some((uuid(record, "id")?, scope_id))
+            })
             .collect::<BTreeMap<_, _>>();
         let source_records = records.iter().chain(source.modules.values().flatten());
         let ledger_kinds = object_kinds(records.iter());
@@ -165,6 +214,13 @@ impl<'a> Reconciliation<'a> {
             source_kinds,
             version_source_targets: records.iter().filter_map(version_source_target).collect(),
             chapters,
+            volume_stories,
+            context_stories,
+            library_contexts,
+            existing_config_owners: BTreeSet::new(),
+            purged_config_owners: BTreeSet::new(),
+            kit_divergences: BTreeMap::new(),
+            empty_incoming_kit_targets: Vec::new(),
             blocked_docs: BTreeSet::new(),
             changed_heads: BTreeMap::new(),
             reused_heads: BTreeMap::new(),
@@ -177,6 +233,115 @@ impl<'a> Reconciliation<'a> {
             child_parents,
             parent_kinds,
         };
+        let mut config_owners = BTreeSet::new();
+        let mut incoming_kits = BTreeMap::<Uuid, (&'static str, Vec<&Value>)>::new();
+        for record in records {
+            let Some(kind) = record["kind"].as_str() else {
+                continue;
+            };
+            if is_config_kind(kind)
+                && let Some((_, owner)) = plan.config_owner(record)
+            {
+                config_owners.insert(owner);
+                if kind == "kit_apply" {
+                    let target_kind = match record["target_kind"].as_str() {
+                        Some("story") => "story",
+                        Some("volume") => "volume",
+                        _ => continue,
+                    };
+                    incoming_kits
+                        .entry(owner)
+                        .or_insert_with(|| (target_kind, Vec::new()))
+                        .1
+                        .push(record);
+                }
+            }
+        }
+        for owner in config_owners {
+            match read_object(db, owner)?.and_then(|local| local.import_state()) {
+                Some(ImportLocalState::Present) => {
+                    plan.existing_config_owners.insert(owner);
+                }
+                Some(ImportLocalState::Purged) => {
+                    plan.purged_config_owners.insert(owner);
+                }
+                Some(ImportLocalState::Placeholder) | None => {}
+            }
+        }
+        let incoming_kit_targets: BTreeSet<Uuid> = incoming_kits.keys().copied().collect();
+        for (target_id, (target_kind, rows)) in incoming_kits {
+            if !plan.existing_config_owners.contains(&target_id) {
+                continue;
+            }
+            let incoming_edges = rows
+                .iter()
+                .filter_map(|row| {
+                    Some((
+                        uuid(row, "apply_id")?,
+                        uuid(row, "prev_apply_id"),
+                        !row["undone_utc_ms"].is_null(),
+                    ))
+                })
+                .collect::<Vec<_>>();
+            let incoming_ids = incoming_edges.iter().map(|(id, _, _)| *id).collect();
+            let incoming_active = active_kit_heads(&incoming_edges);
+            let mut stmt = db.prepare_cached(
+                "SELECT apply_id, prev_apply_id, undone_utc_ms IS NOT NULL
+                 FROM kit_applies WHERE target_id = ?1 AND target_kind = ?2",
+            )?;
+            let local_edges = stmt
+                .query_map(params![target_id.as_bytes(), target_kind], |row| {
+                    let id = Uuid::from_bytes(row.get(0)?);
+                    let prev = row.get::<_, Option<[u8; 16]>>(1)?.map(Uuid::from_bytes);
+                    let undone = row.get::<_, bool>(2)?;
+                    Ok((id, prev, undone))
+                })?
+                .collect::<Result<Vec<_>, _>>()?;
+            let local_active = active_kit_heads(&local_edges);
+            if local_active != incoming_active {
+                let mut has_row_change = false;
+                for row in rows {
+                    if probe.compare(db, row)?.state != Match::Same {
+                        has_row_change = true;
+                        break;
+                    }
+                }
+                plan.kit_divergences.insert(
+                    target_id,
+                    KitDivergence {
+                        target_kind,
+                        incoming_ids,
+                        incoming_active,
+                        has_row_change,
+                    },
+                );
+            }
+        }
+        // Gói chưa có dòng kit_apply nào cho Truyện/Quyển nhưng máy đang áp bộ công cụ (Quyết định TL 25/12 #848).
+        let kit_candidates = story_scopes
+            .iter()
+            .map(|id| (*id, "story"))
+            .chain(plan.volume_stories.keys().map(|id| (*id, "volume")));
+        for (target_id, target_kind) in kit_candidates {
+            if incoming_kit_targets.contains(&target_id) {
+                continue;
+            }
+            if read_object(db, target_id)?.and_then(|local| local.import_state())
+                != Some(ImportLocalState::Present)
+            {
+                continue;
+            }
+            let has_active_local_kit: bool = db.query_row(
+                "SELECT EXISTS(SELECT 1 FROM kit_applies
+                 WHERE target_id = ?1 AND target_kind = ?2 AND undone_utc_ms IS NULL)",
+                params![target_id.as_bytes(), target_kind],
+                |row| row.get(0),
+            )?;
+            if has_active_local_kit {
+                plan.empty_incoming_kit_targets
+                    .push((target_id, target_kind));
+            }
+        }
         for record in source.modules.values().flatten() {
             let id = require_uuid(record, "id")?;
             let kind = text(record, "kind")?;
@@ -630,6 +795,7 @@ impl<'a> Reconciliation<'a> {
             Some("doc") => self.doc_decision(uuid(original, "id")?),
             Some("chapter_placement") => self.decision_for_object(uuid(original, "chapter_id")?),
             Some("provenance") => self.doc_decision(uuid(original, "dest_object_id")?),
+            Some(kind) if is_config_kind(kind) => self.config_decision(original),
             _ => self
                 .decisions
                 .get(&record_key(
@@ -639,6 +805,81 @@ impl<'a> Reconciliation<'a> {
                 )?)
                 .copied(),
         }
+    }
+
+    pub(super) fn config_owner(&self, original: &Value) -> Option<(&'static str, Uuid)> {
+        match original["kind"].as_str()? {
+            "story_received_default" => Some(("story", uuid(original, "story_id")?)),
+            "scope_setting" | "module_preference" | "feature_override" | "policy_rule"
+            | "kit_apply" => match original["target_kind"].as_str()? {
+                "story" => Some(("story", uuid(original, "target_id")?)),
+                "volume" => Some(("volume", uuid(original, "target_id")?)),
+                _ => None,
+            },
+            "policy_exception" => {
+                let story = *self.context_stories.get(&uuid(original, "context_id")?)?;
+                Some(("story", story))
+            }
+            _ => None,
+        }
+    }
+
+    fn config_decision(&self, original: &Value) -> Option<ImportDecision> {
+        let (kind, owner) = self.config_owner(original)?;
+        self.config_owner_decision(kind, owner)
+    }
+
+    pub(super) fn config_owner_decision(&self, kind: &str, owner: Uuid) -> Option<ImportDecision> {
+        if self.purged_config_owners.contains(&owner) {
+            return None;
+        }
+        match kind {
+            "story" => self.decision_for_object(owner),
+            "volume" => self.decision_for_object(owner).or_else(|| {
+                self.volume_stories
+                    .get(&owner)
+                    .and_then(|story| self.decision_for_object(*story))
+            }),
+            _ => None,
+        }
+    }
+
+    pub(super) fn is_library_config(&self, original: &Value) -> bool {
+        match original["kind"].as_str() {
+            Some(
+                "scope_setting" | "module_preference" | "feature_override" | "policy_rule"
+                | "kit_apply",
+            ) => original["target_kind"] == "library",
+            Some("policy_exception") => {
+                uuid(original, "context_id").is_some_and(|ctx| self.library_contexts.contains(&ctx))
+            }
+            _ => false,
+        }
+    }
+
+    pub(super) fn empty_incoming_kit_targets(&self) -> &[(Uuid, &'static str)] {
+        &self.empty_incoming_kit_targets
+    }
+
+    pub(super) fn is_purged_config_owner(&self, original: &Value) -> bool {
+        self.config_owner(original)
+            .is_some_and(|(_, owner)| self.purged_config_owners.contains(&owner))
+    }
+
+    pub(super) fn existing_config_owner(&self, original: &Value) -> Option<Uuid> {
+        let (_, owner) = self.config_owner(original)?;
+        self.existing_config_owners
+            .contains(&owner)
+            .then_some(owner)
+    }
+
+    pub(super) fn kit_divergence(&self, record: &Value) -> Option<(Uuid, &KitDivergence)> {
+        if record["kind"] != "kit_apply" {
+            return None;
+        }
+        let target_id = uuid(record, "target_id")?;
+        let div = self.kit_divergences.get(&target_id)?;
+        Some((target_id, div))
     }
 
     fn decision_for_object(&self, id: Uuid) -> Option<ImportDecision> {
@@ -1057,4 +1298,14 @@ fn core_reference_kind<'a>(record: &'a Value, field: &str) -> Option<&'a str> {
 
 fn is_legacy_reference(field: &str) -> bool {
     field.ends_with("_id") || matches!(field, "reason_ref" | "source_ref" | "target_ref")
+}
+
+fn active_kit_heads(rows: &[(Uuid, Option<Uuid>, bool)]) -> BTreeSet<Uuid> {
+    let active: Vec<_> = rows.iter().filter(|(_, _, undone)| !*undone).collect();
+    let parents: BTreeSet<Uuid> = active.iter().filter_map(|(_, prev, _)| *prev).collect();
+    active
+        .iter()
+        .filter(|(id, _, _)| !parents.contains(id))
+        .map(|(id, _, _)| *id)
+        .collect()
 }

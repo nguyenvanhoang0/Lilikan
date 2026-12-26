@@ -175,6 +175,7 @@ pub fn vault_import_with_cancel(
         reusable_child_groups: BTreeSet::new(),
         module_ledger: BTreeMap::new(),
         purged_in_package,
+        undone_kit_targets: BTreeSet::new(),
     };
     let mut batches = source.module_records.iter();
     let mut first = true;
@@ -238,7 +239,13 @@ pub fn vault_import_with_cancel(
             import.created_objects = import
                 .committed
                 .iter()
-                .filter(|(key, item)| key.starts_with("object:") && item.changed())
+                // Chủ mới có thể chỉ có biên nhận story:/volume: (không có object: trong gói).
+                .filter(|(key, item)| {
+                    (key.starts_with("object:")
+                        || key.starts_with("story:")
+                        || key.starts_with("volume:"))
+                        && item.changed()
+                })
                 .filter_map(|(_, item)| item.target)
                 .collect();
             plan.compare_modules(
@@ -365,6 +372,7 @@ struct ImportRun<'a> {
     reusable_child_groups: BTreeSet<parents::Parent>,
     module_ledger: BTreeMap<Uuid, &'a Value>,
     purged_in_package: BTreeSet<Uuid>,
+    undone_kit_targets: BTreeSet<Uuid>,
 }
 
 impl<'a> ImportRun<'a> {
@@ -406,6 +414,9 @@ impl<'a> ImportRun<'a> {
                 count += 1;
             }
         }
+        let (kit_wrote, kit_count) = self.apply_empty_incoming_kits(tx, &plan, now)?;
+        changed |= kit_wrote;
+        count += kit_count;
         self.scope_id = target_scope(tx, source.package.manifest.scope, &plan)?;
         self.changed |= changed;
         if changed {
@@ -517,10 +528,13 @@ impl<'a> ImportRun<'a> {
                 .flatten()
                 .and_then(|obj| obj.import_state())
                 == Some(ImportLocalState::Purged);
+        let purged_config_owner =
+            !copied && records::is_config_kind(kind) && plan.is_purged_config_owner(original);
         let mut changed = false;
         let result = if state == Some(ImportLocalState::Purged)
             || purged_doc
             || asset_purged
+            || purged_config_owner
             || (external_purged_stub && state == Some(ImportLocalState::Present))
         {
             "keep_local"
@@ -635,8 +649,32 @@ impl<'a> ImportRun<'a> {
                 IDENTITY_CONFLICT
             }
         } else if comparison.state == Match::Same {
-            assets::publish_for(self.vault, tx, &record, assets)?;
-            "reuse"
+            if !copied
+                && let Some((_, div)) = plan.kit_divergence(&record)
+                && !div.has_row_change
+            {
+                match plan.record_decision(original) {
+                    Some(ImportDecision::TakeIncoming) => {
+                        if self.undo_divergent_kits(tx, plan, &record, now)? > 0 {
+                            changed = true;
+                            "take_incoming"
+                        } else {
+                            "reuse"
+                        }
+                    }
+                    Some(ImportDecision::KeepLocal) => "reuse",
+                    None if uuid(&record, "apply_id").is_some_and(|id| {
+                        div.incoming_active.is_empty() || div.incoming_active.contains(&id)
+                    }) =>
+                    {
+                        UNRESOLVED
+                    }
+                    _ => "reuse",
+                }
+            } else {
+                assets::publish_for(self.vault, tx, &record, assets)?;
+                "reuse"
+            }
         } else if let Some(local) = if copied {
             None
         } else {
@@ -672,12 +710,34 @@ impl<'a> ImportRun<'a> {
             }
         } else if plan.targets_local_library(original) && comparison.state != Match::New {
             "keep_local"
+        } else if plan.is_library_config(original) && comparison.state == Match::New {
+            // Gói không bao giờ thêm dòng cấu hình mới vào Thư viện ở máy (Quyết định TL 25/12 #848).
+            "keep_local"
         } else if comparison.state == Match::New
             && kind == "content_asset"
             && !content_exists(tx, text(&record, "content_key")?)?
         {
             // Nội dung của revision bỏ qua không kéo một tham chiếu ảnh mồ côi vào lô.
             "keep_local"
+        } else if comparison.state == Match::New
+            && !copied
+            && records::is_config_kind(kind)
+            && plan
+                .existing_config_owner(original)
+                .is_some_and(|owner| !self.created_objects.contains(&owner))
+        {
+            match plan.record_decision(original) {
+                Some(ImportDecision::TakeIncoming) => {
+                    records::replace(rows, &record)?;
+                    if kind == "kit_apply" {
+                        self.undo_divergent_kits(tx, plan, &record, now)?;
+                    }
+                    changed = true;
+                    "take_incoming"
+                }
+                Some(ImportDecision::KeepLocal) => "keep_local",
+                None | Some(ImportDecision::Copy) => UNRESOLVED,
+            }
         } else if comparison.state == Match::New {
             assets::publish_for(self.vault, tx, &record, assets)?;
             if kind == "doc_revision" {
@@ -693,6 +753,16 @@ impl<'a> ImportRun<'a> {
             records::load(tx, rows, &record, now)?;
             changed = true;
             if copied { "copy" } else { "take_incoming" }
+        } else if !copied
+            && records::is_config_kind(kind)
+            && plan.record_decision(original) == Some(ImportDecision::TakeIncoming)
+        {
+            records::replace(rows, &record)?;
+            if kind == "kit_apply" {
+                self.undo_divergent_kits(tx, plan, &record, now)?;
+            }
+            changed = true;
+            "take_incoming"
         } else if plan.record_decision(original) == Some(ImportDecision::KeepLocal) {
             "keep_local"
         } else {
@@ -708,6 +778,69 @@ impl<'a> ImportRun<'a> {
         self.parent_effects.observe(plan, original, &key, result);
         receipt_item(tx, self.staged.job_id, &key, result, target, Some(kind))?;
         Ok(Some(changed))
+    }
+
+    fn apply_empty_incoming_kits(
+        &mut self,
+        tx: &Transaction<'_>,
+        plan: &Reconciliation<'_>,
+        now: UtcMs,
+    ) -> Result<(bool, usize), AppError> {
+        let mut changed = false;
+        let mut count = 0;
+        for &(target_id, target_kind) in plan.empty_incoming_kit_targets() {
+            if self.created_objects.contains(&target_id) {
+                continue;
+            }
+            let key = format!(
+                "kit_apply:{}",
+                json!({ "target_id": target_id, "target_kind": target_kind })
+            );
+            if self.committed.contains_key(&key) {
+                continue;
+            }
+            let result = match plan.config_owner_decision(target_kind, target_id) {
+                Some(ImportDecision::Copy) => continue,
+                Some(ImportDecision::TakeIncoming) => {
+                    if records::undo_kit_applies(tx, target_id, target_kind, &BTreeSet::new(), now)?
+                        > 0
+                    {
+                        changed = true;
+                        "take_incoming"
+                    } else {
+                        "reuse"
+                    }
+                }
+                Some(ImportDecision::KeepLocal) => "keep_local",
+                None => UNRESOLVED,
+            };
+            receipt_item(
+                tx,
+                self.staged.job_id,
+                &key,
+                result,
+                Some(target_id),
+                Some("kit_apply"),
+            )?;
+            count += 1;
+        }
+        Ok((changed, count))
+    }
+
+    fn undo_divergent_kits(
+        &mut self,
+        tx: &Transaction<'_>,
+        plan: &Reconciliation<'_>,
+        record: &Value,
+        now: UtcMs,
+    ) -> Result<usize, AppError> {
+        let Some((target_id, div)) = plan.kit_divergence(record) else {
+            return Ok(0);
+        };
+        if !self.undone_kit_targets.insert(target_id) {
+            return Ok(0);
+        }
+        records::undo_kit_applies(tx, target_id, div.target_kind, &div.incoming_ids, now)
     }
 }
 

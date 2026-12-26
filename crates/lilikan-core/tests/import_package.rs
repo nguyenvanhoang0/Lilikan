@@ -42,6 +42,9 @@ mod reconciliation;
 #[path = "import_package/wiki.rs"]
 mod wiki;
 
+#[path = "import_package/config.rs"]
+mod config;
+
 struct TestDirectory(PathBuf);
 
 impl Drop for TestDirectory {

@@ -519,5 +519,6 @@ fn p_a43_copy_plan_distinguishes_an_object_from_a_revision() {
         })
         .unwrap();
 }
+mod config_resume;
 mod kept_doc_compare;
 mod story_copy;
