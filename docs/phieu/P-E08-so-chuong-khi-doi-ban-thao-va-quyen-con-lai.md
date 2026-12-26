@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** hộp Tạo chương từ bản thảo ([P-B60](P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md)), hộp Dời Chương của [P-E02](P-E02-tao-quyen-va-doi-chuong-that.md).
 - **Bản sửa của** Không có. Lượt duyệt #870: `draft-moves.ts` đếm Chương có loại `chapter`, còn lõi ghi loại `main`; và câu 2 về Quyển trống ở lại sau khi Hủy. TL đã đối chiếu: loại dựng sẵn của lõi là `main`, cầu mẫu ghi `chapter` nên mọi ca Playwright vẫn xanh. chủ dự án đồng ý 25/12 21:22. Sửa 26/12 (TL) theo mô phỏng #910, chủ dự án đồng ý 08:30: chỗ đặt hằng, thông báo khi đóng hộp, cách kiểm Quyển còn trống.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #910 đã duyệt 26/12 · **Trạng thái** cho_duyet · **Nhận** linhLan22
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #910 đã duyệt 26/12 · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** — ([P-E02](P-E02-tao-quyen-va-doi-chuong-that.md) đã gộp #870); **Mở khóa** —
 
 ## Mục lục đọc
@@ -63,6 +63,7 @@ Trong app thật, Truyện có mười hai Chương. Tác giả chọn «Tạo c
 - [x] Hết hạn chờ rồi Hủy: có câu báo; hết hạn chờ nhưng lõi đã dời xong: không báo.
 - [x] Hủy khi chưa tạo Quyển nào: không báo. Đọc lại lỗi: không báo.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
+  - Hà duyệt vòng 2 Đạt trên `907532a2`, CI xanh; gộp #935 ngày 26/12 theo lệnh chủ dự án 22:41. TL ghép thử cùng #939: Node 371/371, 126 ca Playwright đạt.
 - [ ] **Người kiểm:** trên Windows, tạo Chương từ bản thảo vào giữa một Truyện có sẵn nhiều Chương, số báo trước đúng. (chờ người kiểm)
 
 ## Không làm
