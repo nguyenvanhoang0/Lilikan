@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `n2_library`; màn Cần xử lý của [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md) khi nối (dự kiến).
 - **Bản sửa của** Không có. Hai lệnh `lib_review_list`, `lib_review_resolve` có trong danh mục từ đầu mà lõi chưa có ca dùng nào: các mô-đun đã ghi việc vào `review_queue` nhưng không ai đọc được. Thấy khi rà phiếu nối đợt 3; chủ dự án đồng ý 25/12 15:37. Sửa 25/12 (TL) theo mô phỏng #874, chủ dự án đồng ý 21:22: thêm chuyển `done` → `stale` cho Hoàn tác, tên cảnh tra kèm ngữ cảnh, thứ tự kiểm khi gửi lại, chốt các trường của lệnh đọc.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #874 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #874 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md) đã gộp #679); **Mở khóa** phiếu nối màn Cần xử lý (dự kiến)
 
 ## Mục lục đọc
@@ -83,7 +83,7 @@ Tác giả xóa một đoạn có neo cảnh và xóa vĩnh viễn một hồ s�
 
 - [x] Mười ba ca của Bảng ca đạt.
 - [x] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #915, duyệt vòng 1 Đạt, CI xanh, gộp `f1de2880` 26/12)
 
 ## Không làm
 
