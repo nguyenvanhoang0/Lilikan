@@ -103,23 +103,42 @@ pub(super) fn compare(
                 &|id, _| id,
             )?;
             copy_restrictions = plan.copy_restrictions(db, source)?;
-            plan.compare_modules(db, source, restore, |_, _| false)?;
-            let groups = plan.compare_child_groups(db, &mut probe, source, restore, |_| None)?;
+            let mut settled_modules = BTreeMap::new();
+            let mut settled_groups = BTreeMap::new();
+            plan.compare_modules(
+                db,
+                source,
+                restore,
+                |_, _| false,
+                Some(&mut settled_modules),
+            )?;
+            let groups = plan.compare_child_groups(
+                db,
+                &mut probe,
+                source,
+                restore,
+                |_| None,
+                Some(&mut settled_groups),
+            )?;
             for item in &mut matches {
                 if item.local_state == Some(ImportLocalState::Present)
                     && plan.module_comparison(item.id) == Some(super::ImportComparison::Different)
                 {
                     item.can_reuse = false;
                     item.conflict = Some(parents::module_conflict(item.id));
+                    item.settled_by_keeping = settled_modules.remove(&item.id).unwrap_or_default();
                     continue;
                 }
-                let Some((&parent, &same)) = groups.get_key_value(&(item.kind.as_str(), item.id))
+                let Some((&parent, &same)) = groups
+                    .iter()
+                    .find(|((kind, id), _)| *kind == item.kind.as_str() && *id == item.id)
                 else {
                     continue;
                 };
                 if !same {
                     item.can_reuse = false;
                     item.conflict = Some(child_conflict(parent));
+                    item.settled_by_keeping = settled_groups.remove(&parent).unwrap_or_default();
                 }
             }
         }
@@ -248,6 +267,7 @@ fn matches(db: &Connection, records: &[Value]) -> Result<Vec<ImportMatch>, AppEr
                     }),
                     using_stories: Vec::new(),
                     local_state: Some(ImportLocalState::Present),
+                    settled_by_keeping: Vec::new(),
                 });
             }
         } else if namespace(kind, &ledger_kinds) == OBJECTS {
@@ -267,6 +287,7 @@ fn matches(db: &Connection, records: &[Value]) -> Result<Vec<ImportMatch>, AppEr
                 conflict: None,
                 using_stories,
                 local_state: local.import_state(),
+                settled_by_keeping: Vec::new(),
             });
         }
     }

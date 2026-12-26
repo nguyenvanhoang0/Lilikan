@@ -600,6 +600,7 @@ fn absent_chapter() {
 }
 mod archived;
 mod arcs;
+mod kept_doc;
 mod reconcile;
 mod subjects;
 

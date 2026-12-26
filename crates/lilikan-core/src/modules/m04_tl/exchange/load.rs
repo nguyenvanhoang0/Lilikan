@@ -117,7 +117,7 @@ fn subject(tx: &Transaction, v: &mut Value, scope: Uuid, key: Uuid) -> Result<()
     Ok(())
 }
 
-fn last_live_binding(db: &Connection, anchor: Uuid, doc: Uuid) -> Result<Option<i64>> {
+pub(super) fn last_live_binding(db: &Connection, anchor: Uuid, doc: Uuid) -> Result<Option<i64>> {
     Ok(db.query_row(
         "SELECT max(binding_no) FROM anchor_revisions WHERE anchor_id=?1 AND doc_id=?2
          AND attachment_code<>'lost'",
