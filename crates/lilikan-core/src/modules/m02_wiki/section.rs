@@ -106,6 +106,46 @@ fn place(
     })
 }
 
+// MHT-05/06: một kết nối ghi cho mỗi kho. Chỉ cần nhớ lượt thêm gần nhất
+// của từng hồ sơ trong phiên, kể cả khi mục đã có. DDL tạm cùng giao dịch
+// nên lỗi hoặc ngắt trước commit sẽ trả lại lượt cũ. CREATE AS không tăng
+// total_changes nên giữ nguyên commit_seq khi hồ sơ không đổi.
+fn bind_add(
+    tx: &Connection,
+    profile: Uuid,
+    op: OpId,
+    code: &str,
+    position: Option<i64>,
+) -> Result<(), AppError> {
+    // Phần động của tên bảng chỉ gồm chữ số hex của UUID do lõi xác định.
+    let table = format!("wiki_section_add_{}", profile.simple());
+    if tx
+        .prepare("SELECT 1 FROM sqlite_temp_master WHERE type='table' AND name=?")?
+        .exists([&table])?
+    {
+        let (same_op, same_request): (bool, bool) = tx.query_row(
+            &format!("SELECT op_id=?1, section_code=?2 AND position IS ?3 FROM temp.{table}"),
+            params![op.0.as_bytes(), code, position],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )?;
+        if same_op {
+            return if same_request {
+                Ok(())
+            } else {
+                Err(conflict(code))
+            };
+        }
+        tx.execute(&format!("DROP TABLE temp.{table}"), [])?;
+    }
+    tx.execute(
+        &format!(
+            "CREATE TEMP TABLE {table} AS SELECT ?1 AS op_id, ?2 AS section_code, ?3 AS position"
+        ),
+        params![op.0.as_bytes(), code, position],
+    )?;
+    Ok(())
+}
+
 pub(super) fn change(
     vault: &Vault,
     op: OpId,
@@ -137,26 +177,12 @@ pub(super) fn change(
         };
         match action {
             Change::Add => {
+                bind_add(tx, id, op, code, position)?;
                 if !catalog()? {
                     return Err(invalid("section_code"));
                 }
                 if old.is_some() {
                     return Ok(false);
-                }
-                // MHT-06: trước lần ghi kế tiếp, mục vừa thêm vẫn còn trên trang.
-                // Nếu lượt này đã phát sự kiện mà mã chưa có thì bên gọi đã đổi mã.
-                if tx
-                    .prepare(
-                        "SELECT 1 FROM core_events WHERE object_id=? AND event_kind=?
-                     AND json_extract(payload,'$.op_id')=?",
-                    )?
-                    .exists(params![
-                        id.as_bytes(),
-                        super::profile::PROFILE_CHANGED,
-                        op.0.to_string()
-                    ])?
-                {
-                    return Err(conflict(code));
                 }
                 tx.execute(
                     "INSERT INTO wiki_sections(profile_id,section_code,position) VALUES(?,?,0)",

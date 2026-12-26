@@ -562,14 +562,20 @@ fn check_add_replay(first: &str, changed: &str, inserts: bool) {
     let (_root, a, s) = setup(ModuleLevel::Basic);
     let id = create(&a, s, "Hạnh");
     let snapshot = || {
-        let marks = a.state().session().unwrap().vault.read(DbFile::Workspace, |db| {
-            Ok(db.query_row(
-                "SELECT commit_seq, (SELECT count(*) FROM core_events WHERE event_kind='wiki.profile_changed'
-                 AND object_id=unhex(replace(?,'-',''))) FROM workspace_marks WHERE singleton=1",
-                [&id], |r| Ok((r.get::<_, i64>(0)?,r.get::<_, i64>(1)?)),
-            )?)
-        }).unwrap();
-        (get(&a, &id), marks)
+        let session = a.state().session().unwrap();
+        let (seq, events) = session
+            .vault
+            .read(DbFile::Workspace, |db| {
+                let sql = "SELECT commit_seq, (SELECT count(*) FROM core_events
+                       WHERE event_kind='wiki.profile_changed' AND object_id=?)
+                       FROM workspace_marks WHERE singleton=1";
+                let profile = Uuid::parse_str(&id).unwrap();
+                Ok(db.query_row(sql, [profile.as_bytes()], |r| {
+                    Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?))
+                })?)
+            })
+            .unwrap();
+        (get(&a, &id), seq, events)
     };
     a.call(
         "wiki_section_add",
@@ -580,24 +586,33 @@ fn check_add_replay(first: &str, changed: &str, inserts: bool) {
     a.call("wiki_section_add", req.clone());
     let after = snapshot();
     if inserts {
-        assert_eq!(after.1.1, before.1.1 + 1);
+        assert_eq!(after.2, before.2 + 1);
     } else {
         assert_eq!(before, after);
     }
     assert_eq!(a.call("wiki_section_add", req.clone()), json!({}));
     assert_eq!(snapshot(), after);
-    for change in [json!({"section_code":changed}), json!({"position":0})] {
-        let mut other = req.clone();
-        other
-            .as_object_mut()
-            .unwrap()
-            .extend(change.as_object().unwrap().clone());
+    let mut other = req.clone();
+    other["section_code"] = json!(changed);
+    let mut moved = req.clone();
+    moved["position"] = json!(0);
+    for different in [other.clone(), moved] {
         assert_eq!(
-            a.invoke("wiki_section_add", other).unwrap_err()["code"],
+            a.invoke("wiki_section_add", different).unwrap_err()["code"],
             "conflict.state"
         );
         assert_eq!(snapshot(), after);
     }
+    // Lượt khác bị hủy trước commit không được thay thế yêu cầu đã thành công.
+    let bad = json!({"profile_id":id,"op_id":op(),"section_code":""});
+    assert_eq!(
+        a.invoke("wiki_section_add", bad).unwrap_err()["code"],
+        "input.invalid"
+    );
+    assert_eq!(
+        a.invoke("wiki_section_add", other).unwrap_err()["code"],
+        "conflict.state"
+    );
     a.call("wiki_section_add", req);
     assert_eq!(snapshot(), after);
 }
