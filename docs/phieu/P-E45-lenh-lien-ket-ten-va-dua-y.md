@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E45`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E45`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/wiki.rs` | dòng 1–182 | 1–182 | 417 |
 | 2 | `src-tauri/src/editor.rs` | dòng 1–120 | 1–120 | 471 |
-| 3 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 58–75 | 58–75 | 268 |
-| 4 | `docs/phieu/P-M94-dua-y-tuong-vao-wiki.md` | dòng 58–78 | 58–78 | 298 |
+| 3 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 62–84 | 62–84 | 402 |
+| 4 | `docs/phieu/P-M94-dua-y-tuong-vao-wiki.md` | dòng 68–88 | 68–88 | 382 |
 
 ## Mục tiêu
 

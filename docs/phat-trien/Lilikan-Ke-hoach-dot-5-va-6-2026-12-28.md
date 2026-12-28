@@ -12,8 +12,8 @@ Cỡ và số phiếu là ước lượng. Phiếu viết khi hết chặn, sau 
 
 | Phiếu | Nội dung |
 |---|---|
-| [P-M93](../phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md) | Lõi: xác nhận tên trong bản văn trỏ tới hồ sơ Wiki |
-| [P-M94](../phieu/P-M94-dua-y-tuong-vao-wiki.md) | Lõi: đưa một ý tưởng vào hồ sơ Wiki |
+| [P-M93](../phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md) | Lõi: xác nhận tên trong bản văn trỏ tới hồ sơ Wiki (chờ [P-A79](../phieu/P-A79-neo-khi-chu-trich-lap.md)) |
+| [P-M94](../phieu/P-M94-dua-y-tuong-vao-wiki.md) | Lõi: đưa một ý tưởng vào hồ sơ Wiki (chờ [P-A80](../phieu/P-A80-luu-y-tuong-bao-cho-neo.md)) |
 | [P-C28](../phieu/P-C28-bo-do-kho-lon.md) | Bộ kho 20 triệu từ và bộ đo |
 
 ## 2. Đợt 5: đã viết, đang chờ phiếu trước

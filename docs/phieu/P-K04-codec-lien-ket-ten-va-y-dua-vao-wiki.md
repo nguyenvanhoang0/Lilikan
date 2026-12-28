@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K04`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K04`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 30–60 | 30–60 | 605 |
-| 2 | `docs/phieu/P-M94-dua-y-tuong-vao-wiki.md` | dòng 30–60 | 30–60 | 547 |
+| 1 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–64 | 32–64 | 766 |
+| 2 | `docs/phieu/P-M94-dua-y-tuong-vao-wiki.md` | dòng 34–70 | 34–70 | 708 |
 | 3 | `crates/lilikan-core/src/modules/m02_wiki/package/mod.rs` | dòng 1–120 | 1–120 | 300 |
 
 ## Mục tiêu

@@ -173,13 +173,15 @@ graph LR
 
 ## Đợt 5 · tính năng kết hợp và phát hành
 
-13 phiếu chưa xong.
+15 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
 | 0 | [P-C28](../phieu/P-C28-bo-do-kho-lon.md) | Bộ kho lớn mẫu và bộ đo: tìm kiếm, mở kho, mở Chương trên 20 triệu từ | — |
-| 0 | [P-M93](../phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md) | Xác nhận tên trong bản văn trỏ tới hồ sơ Wiki, liên kết đi theo khi sửa chữ | — |
-| 0 | [P-M94](../phieu/P-M94-dua-y-tuong-vao-wiki.md) | Đưa một ý tưởng vào hồ sơ Wiki, ghi một lần và giữ nguồn | — |
+| 0 | [P-A79](../phieu/P-A79-neo-khi-chu-trich-lap.md) | Neo theo đúng chữ khi chữ trích lặp trong cùng một đoạn (thêm 29/12) | — |
+| 0 | [P-A80](../phieu/P-A80-luu-y-tuong-bao-cho-neo.md) | Sửa ý tưởng thì neo trên nội dung ý được dò lại (thêm 29/12) | — |
+| 0 | [P-M93](../phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md) | Xác nhận tên trong bản văn trỏ tới hồ sơ Wiki, liên kết đi theo khi sửa chữ |P-A79 |
+| 0 | [P-M94](../phieu/P-M94-dua-y-tuong-vao-wiki.md) | Đưa một ý tưởng vào hồ sơ Wiki, ghi một lần và giữ nguồn |P-A80 |
 | 1 | [P-C29](../phieu/P-C29-dong-goi-cai-dat-windows.md) | Bộ cài Windows chạy được trên máy sạch | P-B52, P-B54 |
 | 1 | [P-K04](../phieu/P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) | Gói sao lưu mang liên kết tên trong bản văn và ý đã đưa vào Wiki | P-M93, P-M94, P-A75 |
 | 1 | [P-T23](../phieu/P-T23-thiet-ke-hop-dua-vao-wiki.md) | Thiết kế hộp «Đưa vào Wiki» trên canvas | P-M94 |
@@ -218,6 +220,8 @@ graph LR
   PK04[P-K04] --> PE45[P-E45]
   PK04[P-K04] --> PK05[P-K05]
   PK05[P-K05] --> PE48[P-E48]
+  PA79[P-A79] --> PM93[P-M93]
+  PA80[P-A80] --> PM94[P-M94]
   PM93[P-M93] --> PK04[P-K04]
   PM93[P-M93] --> PK05[P-K05]
   PM94[P-M94] --> PK04[P-K04]
