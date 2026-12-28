@@ -24,7 +24,7 @@ Cửa sổ thật tạo «Ai làm vỡ chậu cây?», thêm lượt chứng ki�
 
 ## Phạm vi sửa
 
-`src-tauri/src/proposition.rs` (mới), `main.rs`, bộ thử adapter; `crates/lilikan-core/src/modules/m06_prop/` chỉ thêm kiểu Req, Res; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`.
+`src-tauri/src/proposition.rs` (mới), `main.rs`, bộ thử adapter; `crates/lilikan-core/src/modules/m06_prop/` thêm kiểu Req, Res và hàm tạo trọn bộ ở Hợp đồng; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`.
 
 ## Hợp đồng
 
@@ -33,7 +33,7 @@ Cửa sổ thật tạo «Ai làm vỡ chậu cây?», thêm lượt chứng ki�
 - Đáp án và người: `prop_answer_add`, `prop_answer_revise`, `prop_answer_final_set`, `prop_participant_add`, `prop_participant_remove`.
 - Lượt: `prop_turn_list`, `prop_turn_create`, `prop_turn_update`, `prop_turn_hidden_set`, `prop_orphan_hidden_set`.
 - Bảng và điểm đóng: `prop_table_get`, `prop_closing_get`, `prop_close`, `prop_reopen`, `prop_closing_keep`, `prop_closing_restore` (Hoàn tác, theo `restore_closing` của P-M91).
-- Tạo mệnh đề kèm đáp án, người tham gia và lượt đầu trong **một** lệnh, một giao dịch. Trùng câu hỏi trả ID mệnh đề đã có.
+- Tạo mệnh đề kèm đáp án, người tham gia và lượt đầu trong **một** lệnh, một giao dịch: lõi có thêm một hàm tạo trọn bộ, tách phần làm việc trong giao dịch của `create_proposition` và `create_turn` (nay mỗi hàm tự mở giao dịch); hai hàm cũ giữ chữ ký và hành vi. Trùng câu hỏi: `conflict.state`, ID mệnh đề đã có ở `detail`, để màn mở mệnh đề đó.
 
 ## Miền hỗ trợ
 
@@ -49,7 +49,7 @@ Cửa sổ thật tạo «Ai làm vỡ chậu cây?», thêm lượt chứng ki�
 ## Nghiệm thu
 
 - [ ] Mỗi lệnh một ca qua IPC thật; gửi lại `op_id`; Wiki tắt, Timeline tắt.
-- [ ] Tạo hỏng giữa chừng: không có mệnh đề thiếu đáp án.
+- [ ] Tạo hỏng giữa chừng: không có mệnh đề thiếu đáp án. Lượt đầu sai: không có mệnh đề nào.
 - [ ] Bảng 100 người, 200 lượt: ghi thời gian và cỡ JSON.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

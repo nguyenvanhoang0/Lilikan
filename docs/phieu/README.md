@@ -383,7 +383,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) | Sự kiện của thế giới truyện, thứ tự trước sau và mốc gốc của Truyện | D | Đợt 4 (8B) | M | Cơ chế | Cơ chế (N5) | P-M46, P-M66 |
 | [P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) | Đóng mệnh đề tại một cảnh, gợi ý đóng và báo cần mở lại | D | Đợt 4 (8C) | M | Cơ chế | Cơ chế (N0), Schema | P-M67, P-M70 |
 | [P-M92](P-M92-hop-dong-doc-prop-v1.md) | Hợp đồng đọc Mệnh đề `prop.v1` và bên cung cấp thật | D | Đợt 4 (8C) | M | Thường | — | P-M64, P-M67, P-M59 |
-| [P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) | Xác nhận tên trong bản văn trỏ tới hồ sơ Wiki, liên kết đi theo khi sửa chữ | D | Đợt 5 (10) | M | Cơ chế | Cơ chế (N3) | P-A79, P-M33 |
+| [P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) | Xác nhận tên trong bản văn trỏ tới hồ sơ Wiki, liên kết đi theo khi sửa chữ | D | Đợt 5 (10) | M | Cơ chế | Cơ chế (N3), Schema | P-A79, P-M33 |
 | [P-M94](P-M94-dua-y-tuong-vao-wiki.md) | Đưa một ý tưởng vào hồ sơ Wiki, ghi một lần và giữ nguồn | D | Đợt 5 (10) | M | Cơ chế | Cơ chế (N0, N10), Schema | P-A80, P-M02, P-M19, P-M81 |
 | [P-M95](P-M95-so-tieng-theo-ngay.md) | Số tiếng và số phút viết theo từng ngày cho mục Sản lượng | D | Đợt 3 (7D) | M | Thường | — | P-M23, P-M29, P-B44 |
 | [P-M96](P-M96-codec-goi-thang-bac-va-ky-nang.md) | Gói sao lưu mang thang cấp bậc và cây kỹ năng | D | Đợt 4 (8A) | M | Cơ chế | Cơ chế (N10) | P-M84, P-M55 |

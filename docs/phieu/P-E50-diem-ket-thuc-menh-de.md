@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E50`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E50`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1496–1524 | 1496–1524 | 593 |
+| 1 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1496–1505 | 1496–1505 | 325 |
 | 2 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1555–1571 | 1555–1571 | 402 |
 | 3 | `docs/phieu/P-M91-dong-menh-de-va-goi-y-dong.md` | dòng 33–91 | 33–91 | 1.187 |
 | 4 | `docs/phieu/P-M91-dong-menh-de-va-goi-y-dong.md` | dòng 92–103 | 92–103 | 312 |
@@ -29,7 +29,7 @@
 
 ## Thiết kế
 
-A8 mục 3 (dòng 1496–1524) và mục 5 (dòng 1555–1571) ở `docs/thiet-ke/bang/A8-Menh-de.dc.html`. Bỏ các điều khiển chỉ của bản thử.
+A8 mục 3 (dòng 1496–1505) và mục 5 (dòng 1555–1571) ở `docs/thiet-ke/bang/A8-Menh-de.dc.html`. Bỏ các điều khiển chỉ của bản thử.
 
 ## Hợp đồng
 
