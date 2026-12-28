@@ -63,11 +63,39 @@ fn locations_02() {
     let (_, c, b, _) = setup(v);
     for (ctx, vol) in [(library_context(v), None), (c, None), (c, Some(b))] {
         let d = create_draft(v, ctx, vol, "A");
+        let resume = save_draft_with_resume(v, ctx, d, "Bản thảo giữ nguyên");
+        read_anchor(v, ctx, d);
         let old = draft_placement(v, ctx, d);
+        let snapshot = doc_snapshot(v, ctx, d);
+        let unchanged = || {
+            assert_eq!(doc_snapshot(v, ctx, d), snapshot);
+            assert_eq!(draft_placement(v, ctx, d), old);
+            let point = v.read(DbFile::Workspace, |db| {
+                Ok(db.query_row(
+                    "SELECT version_id,revision_id,scroll_ratio FROM local_resume_points
+                     WHERE doc_id=?1 AND context_id=?2 AND workspace_key='pane-draft' AND resume_kind='doc'",
+                    params![d.to_bytes(), ctx.to_bytes()],
+                    |r| Ok((
+                        r.get::<_, [u8; 16]>(0)?,
+                        r.get::<_, [u8; 16]>(1)?,
+                        r.get::<_, Option<f64>>(2)?,
+                    )),
+                )?)
+            }).unwrap();
+            assert_eq!(
+                point,
+                (
+                    resume.version_id.into_bytes(),
+                    resume.revision_id.into_bytes(),
+                    resume.scroll_ratio
+                )
+            );
+        };
         save(v, d.0).unwrap();
         assert_eq!(status(v, d.0), "archived");
+        unchanged();
         get(v, d.0, OpId::new(), true).unwrap();
-        assert_eq!(draft_placement(v, ctx, d), old);
+        unchanged();
     }
 }
 fn outside_case(ch: bool) {
@@ -463,7 +491,7 @@ fn names_11_13() {
         .iter()
         .find(|i| i["object_id"] == json!(h))
         .unwrap();
-    assert_eq!(ch["number"], 2);
+    assert_eq!(ch["number"], 1);
     assert_eq!(ch["volume"]["number"], 1);
     assert_eq!(page.counts.iter().map(|c| c.count).sum::<i64>(), 7);
     for (id, n) in ids.iter().zip(names.iter()) {
@@ -585,4 +613,170 @@ fn pages_12() {
     let one = count(1);
     assert!(one > 0);
     assert_eq!(one, count(200));
+}
+
+// B1: cùng Doc, dời trước lượt khôi phục vẫn hoàn tác được, dời sau thì không.
+fn undo_across_move(move_first: bool, when: i64, in_volume: bool) {
+    let t = TestVault::new();
+    let v = t.vault();
+    let (story_id, c, b, _) = setup(v);
+    let from_context_id = library_context(v);
+    let d = create_draft(v, from_context_id, None, "Bản thư viện");
+    let editor = Editor::new(v.clone());
+    let volume_id = in_volume.then_some(b);
+    let relocate = || {
+        lib_draft_move(
+            &editor,
+            LibDraftMoveReq {
+                op_id: OpId::new(),
+                doc_id: d,
+                from_context_id,
+                story_id,
+                volume_id,
+            },
+            when,
+        )
+        .unwrap();
+        assert_eq!(draft_placement(v, c, d).unwrap().0, volume_id);
+    };
+    if move_first {
+        relocate();
+    }
+    save(v, d.0).unwrap();
+    let r = OpId::new();
+    get(v, d.0, r, false).unwrap();
+    let undo = || put(v, &editor, d.0, OpId::new(), Some(r));
+    if move_first {
+        undo().unwrap();
+        assert_eq!(status(v, d.0), "archived");
+    } else {
+        relocate();
+        rejects(v, "conflict.state", undo);
+        assert_eq!(status(v, d.0), "active");
+    }
+}
+
+#[test]
+fn undo_after_library_move() {
+    undo_across_move(false, 13, true);
+}
+#[test]
+fn undo_after_move_same_time() {
+    undo_across_move(false, 12, false);
+}
+#[test]
+fn undo_after_move_clock_backwards() {
+    undo_across_move(false, 11, true);
+}
+#[test]
+fn undo_unchanged_after_earlier_move() {
+    undo_across_move(true, 12, true);
+}
+
+#[test]
+fn undo_after_conversion() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let (s, context_id, b, id) = setup(v);
+    save(v, id).unwrap();
+    group(v, s, b);
+    let r = OpId::new();
+    get(v, id, r, true).unwrap();
+    lib_draft_to_chapter(
+        v,
+        LibDraftToChapterReq {
+            op_id: OpId::new(),
+            context_id,
+            doc_id: DocId(id),
+            volume_id: None,
+            after_chapter_id: None,
+        },
+        12,
+    )
+    .unwrap();
+    rejects(v, "conflict.state", || {
+        put(v, &Editor::new(v.clone()), id, OpId::new(), Some(r))
+    });
+}
+
+#[test]
+fn replay_outside_flag() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let (s, _, b, id) = setup(v);
+    save(v, id).unwrap();
+    group(v, s, b);
+    let r = OpId::new();
+    get(v, id, r, true).unwrap();
+    let before = table_snapshot(v);
+    get(v, id, r, true).unwrap();
+    assert_eq!(before, table_snapshot(v));
+    rejects(v, "conflict.state", || get(v, id, r, false));
+}
+
+#[test]
+fn active_numbering() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let s = story(v);
+    let first = volume(v, s);
+    chapter(v, s, Some(first));
+    let second = volume(v, s);
+    let [a, b, c, d] = std::array::from_fn(|_| chapter(v, s, Some(second)));
+    save(v, a.0).unwrap();
+    group(v, s, first);
+    save(v, d.0).unwrap();
+    let number = || {
+        let page = list(v, json!({"limit":20}));
+        let item = page.items.iter().find(|i| i.object_id == d.0).unwrap();
+        (item.number, item.volume.as_ref().unwrap().number)
+    };
+    assert_eq!(number(), (Some(3), 1));
+    lib_chapter_move(
+        v,
+        LibChapterMoveReq {
+            op_id: OpId::new(),
+            story_id: s,
+            context_id: None,
+            chapter_id: b,
+            volume_id: Some(second),
+            before_chapter_id: None,
+        },
+        14,
+    )
+    .unwrap();
+    assert_eq!(number(), (Some(2), 1));
+    assert_eq!(status(v, c.0), "active");
+}
+
+#[test]
+fn failed_title_keeps_row() {
+    struct Broken;
+    impl ReviewTargetNames for Broken {
+        fn kind(&self) -> &str {
+            "wiki_profile"
+        }
+        fn titles(
+            &self,
+            _: &rusqlite::Connection,
+            targets: &[ReviewTarget],
+        ) -> Result<ReviewTitles, AppError> {
+            assert_eq!(targets.len(), 1);
+            Err(AppError::new("internal.bug"))
+        }
+    }
+    let t = TestVault::new();
+    let v = t.vault();
+    let s = story(v);
+    let id = modules(v, s)[0];
+    let page = vault_archive_list(
+        v,
+        serde_json::from_value(json!({"limit":10})).unwrap(),
+        &[&Broken],
+    )
+    .unwrap();
+    assert_eq!(page.items.len(), 1);
+    assert_eq!(page.items[0].object_id, id);
+    assert_eq!(page.items[0].title, "");
+    assert_eq!(page.counts[0].count, 1);
 }

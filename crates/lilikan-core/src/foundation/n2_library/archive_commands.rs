@@ -109,6 +109,9 @@ pub fn vault_archive(
             if recorded(tx, req.op_id)? {
                 return archive_with_undo(tx, &op, &[], req.undo_of_op_id);
             }
+            if let Some(undo) = req.undo_of_op_id {
+                require_unchanged_restore(tx, DocId(id), undo)?;
+            }
             let ctx = draft_context(tx, id)?;
             if editing {
                 return Err(AppError::new("conflict.edit_rights"));
@@ -147,6 +150,14 @@ pub fn vault_restore(
                 now,
             };
             if recorded(tx, req.op_id)? {
+                // Chỉ lượt thật sự đặt ngoài Quyển có biên nhận move chứng minh cờ đã bật.
+                if !req.outside_volume && tx.query_row(
+                    "SELECT EXISTS(SELECT 1 FROM structure_ops WHERE op_id=?1 AND op_kind='move')",
+                    [req.op_id.to_bytes()],
+                    |r| r.get::<_, bool>(0),
+                )? {
+                    return Err(conflict());
+                }
                 return restore(tx, &op, |_, _| Ok(()));
             }
             let ctx = draft_context(tx, id)?;
@@ -212,24 +223,45 @@ fn restore_position(
     };
     record_changes(tx, req.op_id, ctx, "move", &[change], now)
 }
+
+// Kiểm trước khi phân loại bản thảo: Doc vừa chuyển thành Chương đã đổi vị trí.
+// Lượt đặt ngoài Quyển cũng ghi move nhưng thuộc chính lượt khôi phục.
+// Với lượt dời độc lập, ưu tiên thứ tự sự kiện. Khi đã dọn sự kiện,
+// hai mốc thời gian bằng nhau không đủ để cho phép hoàn tác.
+fn require_unchanged_restore(tx: &Transaction<'_>, doc: DocId, undo: OpId) -> Result<(), AppError> {
+    let valid: bool = tx.query_row(
+        "SELECT EXISTS(
+          SELECT 1 FROM archive_ops a
+          WHERE a.op_id=?1 AND a.root_object_id=?2 AND a.op_kind='restore'
+            AND a.done_utc_ms IS NOT NULL
+            AND NOT EXISTS(SELECT 1 FROM archive_op_items i JOIN archive_ops b USING(op_id)
+                           WHERE i.object_id=?2 AND b.rowid>a.rowid)
+            AND NOT EXISTS(SELECT 1 FROM chapter_docs WHERE doc_id=?2)
+            AND NOT EXISTS(
+              SELECT 1 FROM structure_op_items i JOIN structure_ops s USING(op_id)
+              LEFT JOIN core_events restored ON restored.object_id=?2
+                AND restored.event_kind='object.restored' AND json_extract(restored.payload,'$.op_id')=?3
+              LEFT JOIN core_events moved ON moved.object_id=?2 AND moved.event_kind='structure.moved'
+                AND replace(json_extract(moved.payload,'$.op_id'),'-','')=lower(hex(s.op_id))
+              WHERE i.object_id=?2 AND i.object_kind='doc' AND s.op_kind='move'
+                AND NOT EXISTS(SELECT 1 FROM archive_ops r WHERE r.op_id=s.op_id AND r.op_kind='restore')
+                AND coalesce(moved.seq>restored.seq,s.recorded_utc_ms>=a.done_utc_ms)
+            ))",
+        params![undo.to_bytes(), doc.to_bytes(), undo.0.to_string()],
+        |r| r.get(0),
+    )?;
+    if !valid {
+        return Err(conflict());
+    }
+    Ok(())
+}
+
 fn undo_position(
     tx: &Transaction<'_>,
     ctx: ContextId,
     doc: DocId,
     undo: OpId,
 ) -> Result<(), AppError> {
-    // Giờ có thể trùng nhau. Không nhận lượt cũ sau một vòng Lưu trữ khác.
-    let valid: bool = tx.query_row(
-        "SELECT EXISTS(SELECT 1 FROM archive_ops a
-          WHERE op_id=?1 AND root_object_id=?2 AND op_kind='restore' AND done_utc_ms IS NOT NULL
-            AND NOT EXISTS(SELECT 1 FROM archive_op_items i JOIN archive_ops b USING(op_id)
-                           WHERE i.object_id=?2 AND b.rowid>a.rowid))",
-        params![undo.to_bytes(), doc.to_bytes()],
-        |r| r.get(0),
-    )?;
-    if !valid {
-        return Err(conflict());
-    }
     let moved = tx
         .query_row(
             "SELECT json_extract(i.before,'$.volume_id'),json_extract(i.after,'$.sort_key'),
