@@ -116,7 +116,7 @@ pub(super) struct Details {
 }
 
 impl Details {
-    fn sort(&mut self) {
+    pub(super) fn sort(&mut self) {
         self.types.sort();
         self.names.sort_by_key(|item| item.name_id);
         self.sections
