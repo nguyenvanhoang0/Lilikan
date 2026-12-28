@@ -51,7 +51,7 @@ Tác giả vừa nhập một gói thiếu hai hồ sơ Dùng chung, và trướ
 | Kiểm tra (`kt`) | `rule_hit`, `wiki_duplicate` | `rule_hit` luôn hiện; `wiki_duplicate` theo `wiki.prof` |
 | Wiki × Timeline (`wt`) | `moc_shift_impact`, `moc_unresolved` | `wiki.time` |
 | Gắn lại (`gl`) | `anchor_relink`, `turn_orphaned`, `idea_target_relink`, `route_merge_broken` | lần lượt `tl.lin`, `wiki.prop`, `idea.quick`; `route_merge_broken` luôn hiện |
-| Timeline (`tl`) | `scene_missing_time`, `calendar_link_hidden` | `tl.world`; `tl.cal` |
+| Timeline (`tl`) | `scene_missing_time`, `calendar_link_hidden` | Chỉ ẩn `scene_missing_time` khi cả `tl.world` và `tl.cal` cùng tắt. `calendar_link_hidden` theo `tl.cal` (chủ dự án 28/12). |
 | Xóa hồ sơ (`xh`) | `wiki_ref_purged` | `wiki.prof` |
 | Nhập gói (`ng`, mới) | `wiki_ref_outside_package`, `shared_ref_missing`, `asset_missing` | `wiki_ref_outside_package` theo `wiki.prof`; hai loại kia luôn hiện |
 | Gợi ý Wiki (`gy`, mới) | `wiki_candidate`, `wiki_chapter_review` | `wiki.prof` |
@@ -102,11 +102,11 @@ Gắn lại đoạn, điền giờ cho cảnh, các màn đích của Wiki và T
 
 ## Bàn giao
 
-- **Đã đọc 12/12 mục bước + 14/14 mục phiếu**, ma-ts 1/1. Đọc thêm A26, README thiết kế và mẫu nợ hình để đối chiếu khối, SO_HUU và mẫu PR để bàn giao. Xem #951 và trả lời TL, bảng lệnh/lỗi, tham số lưu. Mở thêm phần vẽ ReviewQueue/Row để dùng chung, App, StoryPage, registry, router, sample-commands, scope-features và autosave để xác định vòng nạp màn, giữ lệnh và hạn chờ.
-- **Đã xong** Lối từ Truyện, lọc trước khi phân trang, 18 loại và loại lạ, đi tới Chương, Doc, Quyển, ghi và Hoàn tác. Bộ lọc riêng từng Truyện, xóa khi đổi kho. Bản mẫu dùng `review-queue-sample`.
-- **Payload** Đối chiếu `n2_library/review.rs`, `m04_tl/exchange/incoming.rs` và SQL đọc đích ở `review_commands.rs`. Neo cảnh trống hoặc mảng chỗ gắn (ngữ cảnh, cảnh, phần cảnh, vai trò). Wiki có thuộc tính và hồ sơ đã xóa/ngoài gói, Dùng chung có đối tượng và loại, mốc có dữ kiện, thuộc tính, lý do, lượt có mã lượt và lý do mất cảnh. Chỉ đếm chỗ gắn nhận diện được. Loại còn lại chưa thấy nơi ghi số chỗ.
-- **Chỗ lệch bản sao** A26 `1798123671-83e7`. Theo phiếu, liên kết không số, bỏ lọc Quyển, Mọi tình trạng, hướng dẫn và hộp gắn lại. Cột cuối 144/192 thay 150/190 px theo token P-B81. [Ảnh](../../app/tests/screenshots/P-E10/) và [nợ hình](../phat-trien/no-hinh/P-E10.md).
-- **Kiểm** Rust fmt, clippy và test (2.996 đạt, 7 bỏ qua), SQLite 2.424, hợp đồng 556, tools/check_*, pnpm check, lint, format:check, build, Node 410 và Playwright P-E10 30 ca. Dùng Chromium hệ thống vì CDN trả 403, bộ công cụ workspace vì thiếu sudo. Ca giữ sau commit kiểm cùng op_id và phản hồi muộn. CI Linux bắt lỗi phép đo thẻ rỗng, đã sửa theo chiều rộng khả dụng, tối đa 620 px.
+- **Đã đọc 6/6 mục bước + 14/14 mục phiếu**. Xem thêm báo cáo và quyết định trên #971, LiveQueue, QueuePanel, Toast, bảng loại, phần đọc và vẽ hàng, App, hai màn mẫu và ca thử để lần theo tiêu điểm, thứ tự phản hồi và lối mở. Đối chiếu A26 và mẫu nợ hình để bổ sung ảnh.
+- **Đã xong** Từ Truyện mở Cần xử lý, lọc trước phân trang, 18 loại và loại lạ, mở đích, ghi và Hoàn tác. Giữ tiêu điểm Nguồn, về tiêu đề khi Thử lại, tìm hàng khôi phục theo ID. Giữ trang đang yêu cầu khi ghi xong, chờ đọc trước khi báo rỗng. Kho bận hiện đủ hai câu. Việc thiếu giờ chỉ ẩn khi cả hai công cụ Timeline tắt. Hai màn mẫu mở thẳng `review-queue-sample`.
+- **Payload** Đối chiếu nơi ghi và đọc đích ở N2, M4 và Tauri. Chỉ đếm chỗ gắn nhận diện được trong mảng neo cảnh. Wiki có thuộc tính và hồ sơ, mốc có dữ kiện, thuộc tính và lý do, lượt có mã và lý do mất cảnh. Dùng chung có mã và loại. Dịch loại đã biết, dùng câu chung cho loại lạ. Đích mất tên trống hiện «Đích không còn».
+- **Chỗ lệch bản sao** A26. Theo phiếu, liên kết không số, bỏ lọc Quyển, Mọi tình trạng, hướng dẫn và hộp gắn lại. Cột cuối 144/192 thay 150/190 px theo token P-B81. [Ảnh](../../app/tests/screenshots/P-E10/) và [nợ hình](../phat-trien/no-hinh/P-E10.md).
+- **Kiểm** `pnpm exec playwright test live-review -g 'keyboard source|busy retry|pending last|pending page|keyboard undo|missing targets|scene time'` trên Chromium hệ thống. Trước sửa 7 đỏ, ca tắt cả hai đạt. Sau sửa Playwright 72/72, Node 414/414. Đạt pnpm check, lint, format:check, build, Rust fmt, clippy, test (3.215 đạt, 7 bỏ qua), SQLite 2.428, hợp đồng 558 và mọi tools/check_*.py.
 - **Còn mở** Người kiểm Windows, duyệt hình và CI trên #971.
-- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
-- **Câu hỏi cho chủ dự án** Hai tham chiếu Dùng chung cùng trỏ Truyện có thể trùng chữ vì chỉ có ID và loại. Có cần bổ sung tên đối tượng thiếu ở hợp đồng sau này?
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không còn. Theo TL, nếu cần phân biệt hai đối tượng thiếu cùng loại thì tách phiếu lưu tên.
