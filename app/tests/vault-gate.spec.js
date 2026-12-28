@@ -735,3 +735,141 @@ test("B36 4c keeps both navigation controls visible with a long path at 360×600
     360,
   );
 });
+
+const PE14_VAULT_THEMES = [
+  { name: "sys-light", theme: "sys", colorScheme: "light", soft: "#3a4a42" },
+  { name: "sang", theme: "sang", colorScheme: "dark", soft: "#3a4a42" },
+  { name: "giay_am", theme: "giay_am", colorScheme: "light", soft: "#3d453a" },
+  { name: "nga", theme: "nga", colorScheme: "light", soft: "#3d4f43" },
+  { name: "dong_co", theme: "dong_co", colorScheme: "light", soft: "#3a4a41" },
+  { name: "dark", theme: "dark", colorScheme: "light", soft: "#cbd6ce" },
+  { name: "sys-dark", theme: "sys", colorScheme: "dark", soft: "#cbd6ce" },
+];
+
+async function resolveVaultColor(page, value) {
+  return page.evaluate((input) => {
+    const probe = document.createElement("span");
+    probe.style.color = input;
+    document.body.append(probe);
+    const computed = getComputedStyle(probe).color;
+    probe.remove();
+    return computed;
+  }, value);
+}
+
+test("P-E14 replaces the 4a L badge with LogoMark and styles body and link across six themes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await start(page, [cancelled], folder(recent));
+  const badge = page.locator("[data-vault-badge]");
+  const svg = badge.locator("svg");
+  await expect(svg).toHaveAttribute("viewBox", "0 0 64 64");
+  const badgeBox = await badge.boundingBox();
+  const svgBox = await svg.boundingBox();
+  expect([badgeBox.width, badgeBox.height]).toEqual([40, 40]);
+  expect([svgBox.width, svgBox.height]).toEqual([40, 40]);
+
+  for (const { name, theme, colorScheme, soft } of PE14_VAULT_THEMES) {
+    await page.emulateMedia({ colorScheme, forcedColors: "none" });
+    await page.locator("html").evaluate((root, value) => {
+      root.dataset.chuDe = value;
+    }, theme);
+    const [
+      expectedTile,
+      expectedInk,
+      expectedSoft,
+      expectedText,
+      expectedMuted,
+    ] = await Promise.all([
+      resolveVaultColor(page, "var(--color-logo-tile)"),
+      resolveVaultColor(page, "var(--color-logo-text)"),
+      resolveVaultColor(page, soft),
+      resolveVaultColor(page, "var(--color-text)"),
+      resolveVaultColor(page, "var(--color-text-muted)"),
+    ]);
+    const actual = await page.evaluate(() => {
+      const badgeEl = document.querySelector("[data-vault-badge]");
+      const spines = badgeEl.querySelector("svg path.spines");
+      const body = document.querySelector(
+        "main.vault-gate > p:not(.secondary)",
+      );
+      const footerEl = document.querySelector("main.vault-gate > p.secondary");
+      const heading = document.querySelector("#vault-gate-title");
+      const link = document.querySelector("main.vault-gate button.link");
+      return {
+        tileBg: getComputedStyle(badgeEl).backgroundColor,
+        spineFill: getComputedStyle(spines).fill,
+        bodyColor: getComputedStyle(body).color,
+        footerColor: getComputedStyle(footerEl).color,
+        headingColor: getComputedStyle(heading).color,
+        linkWeight: getComputedStyle(link).fontWeight,
+        linkDecoration: getComputedStyle(link).textDecorationLine,
+      };
+    });
+    expect(actual.tileBg, `${name} badge tile`).toBe(expectedTile);
+    expect(actual.spineFill, `${name} logo ink`).toBe(expectedInk);
+    expect(actual.bodyColor, `${name} body color`).toBe(expectedSoft);
+    expect(actual.footerColor, `${name} footer color`).toBe(expectedMuted);
+    expect(actual.headingColor, `${name} heading color`).toBe(expectedText);
+    expect(actual.linkWeight, `${name} link weight`).toBe("600");
+    expect(actual.linkDecoration, `${name} link underline`).toContain(
+      "underline",
+    );
+  }
+
+  await page.emulateMedia({ forcedColors: "active", colorScheme: "light" });
+  const forced = await svg.evaluate((node) => ({
+    spines: getComputedStyle(node.querySelector("path.spines")).fill,
+    dots: getComputedStyle(node.querySelector("path.dots")).fill,
+  }));
+  expect(forced.dots).toBe(forced.spines);
+});
+
+for (const [name, result, hasLink] of [
+  ["locked", error("vault.locked", true), true],
+  ["missing", opened(false), false],
+]) {
+  test(`P-E14 keeps error badge and styles body text and link on 4b/4c (${name})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await start(
+      page,
+      [result],
+      folder(recent),
+      folder(attempted, name === "locked"),
+    );
+    await page.emulateMedia({ colorScheme: "light", forcedColors: "none" });
+    await page.locator("html").evaluate((root) => {
+      root.dataset.chuDe = "sang";
+    });
+    const badge = page.locator("[data-vault-badge]");
+    await expect(badge).toHaveText("!");
+    await expect(badge.locator("svg")).toHaveCount(0);
+
+    const [expectedSoft, expectedMuted] = await Promise.all([
+      resolveVaultColor(page, "#3a4a42"),
+      resolveVaultColor(page, "var(--color-text-muted)"),
+    ]);
+    const actual = await page.evaluate(() => {
+      const body = document.querySelector(
+        "main.vault-gate > p:not(.secondary)",
+      );
+      const sub = document.querySelector("main.vault-gate > p.secondary");
+      const link = document.querySelector("main.vault-gate button.link");
+      return {
+        bodyColor: getComputedStyle(body).color,
+        subColor: getComputedStyle(sub).color,
+        linkWeight: link ? getComputedStyle(link).fontWeight : null,
+        linkDecoration: link ? getComputedStyle(link).textDecorationLine : null,
+      };
+    });
+    expect(actual.bodyColor).toBe(expectedSoft);
+    expect(actual.subColor).toBe(expectedMuted);
+    if (hasLink) {
+      expect(actual.linkWeight).toBe("600");
+      expect(actual.linkDecoration).toContain("underline");
+    }
+  });
+}

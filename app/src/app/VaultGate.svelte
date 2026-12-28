@@ -6,6 +6,7 @@
   import Button from "../lib/ui/basic/Button.svelte";
   import ErrorState from "../lib/ui/basic/ErrorState.svelte";
   import { showVaultFolder } from "../lib/bridge/vault";
+  import LogoMark from "./LogoMark.svelte";
 
   interface Props {
     screen: "closed" | "locked" | "missing";
@@ -99,7 +100,11 @@
     class:error={screen !== "closed"}
     aria-hidden="true"
   >
-    {screen === "closed" ? "L" : "!"}
+    {#if screen === "closed"}
+      <LogoMark size={40} />
+    {:else}
+      !
+    {/if}
   </span>
   <h1 id="vault-gate-title" bind:this={heading} tabindex="-1">
     {t(
@@ -283,8 +288,8 @@
     block-size: calc(var(--space-6) + var(--space-2));
     margin-block-end: var(--space-3);
     border-radius: var(--space-3);
-    background: var(--color-rail);
-    color: var(--color-rail-text);
+    background: var(--color-logo-tile);
+    color: var(--color-logo-text);
     font: var(--space-5) / 1 var(--font-writing);
   }
 
@@ -303,6 +308,7 @@
 
   p {
     margin: 0 0 calc(var(--space-2) + var(--space-1) / 2);
+    color: var(--color-text-soft);
   }
 
   .secondary {
@@ -329,6 +335,7 @@
     background: none;
     color: var(--color-accent);
     font: inherit;
+    font-weight: var(--font-weight-strong);
     text-decoration: underline;
     cursor: pointer;
   }
