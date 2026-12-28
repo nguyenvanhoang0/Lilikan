@@ -24,7 +24,7 @@ Vẽ mức **Chuyên sâu** của trang Tìm kiếm theo N5 (TK-05, TK-06, TK-07
 ## Việc cần vẽ
 
 - **Tìm cảnh (TK-06):** tiêu đề, tóm tắt, nội dung đã neo, Arc, góc nhìn, nhân vật, vật phẩm, địa điểm, sự kiện liên quan; kết quả gom theo cảnh, một đoạn thuộc hai cảnh vẫn là một kết quả; nhóm «Có liên kết ở cấp chương» khi chỉ khớp ở cấp Chương; Có mặt khác Được nhắc.
-- **Tìm theo quan hệ (TK-05):** nhân vật được nhắc ở Chương nào, vật phẩm thuộc về ai, ý tưởng đã dùng ở đâu (09 N5); nguồn là `rel.v1`. Ý tưởng chưa có hợp đồng đọc và đợt 4 không làm, nên «ý tưởng đã dùng ở đâu» chỉ vẽ chỗ trống, ghi **Cần chốt**; không chặn phiếu.
+- **Tìm theo quan hệ (TK-05):** nhân vật được nhắc ở Chương nào, vật phẩm thuộc về ai, ý tưởng đã dùng ở đâu (09 N5); nguồn là `rel.v1`. «Ý tưởng đã dùng ở đâu» vẽ theo dữ liệu thật của lệnh `idea_use_list` (nơi dùng, loại dùng, Truyện). Tìm ý tưởng xuyên kho qua hợp đồng đọc thì chưa có và đợt 4 không làm: phần đó ghi **Cần chốt**, không chặn phiếu.
 - **Trạng thái theo mốc (TK-07):** bốn cách hỏi (Tại một mốc, Có lúc trong khoảng, Suốt khoảng, Thay đổi trong khoảng); mỗi kết quả ghi hồ sơ, thuộc tính và giá trị, phần khoảng khớp, dòng thời gian, căn cứ. Nói rõ trục (thứ tự kể hay thời gian thế giới) và dòng thời gian đã chọn. `moc.v1` nay chỉ hỏi theo thứ tự kể; trục thời gian thế giới vẽ được nhưng ghi rõ chờ 9-4.
 - **Giới hạn tiết lộ:** áp trước khi đếm; màn ghi rõ khi số kết quả bị giới hạn. Mức tiết lộ của M7 để đợt sau (Kế hoạch đợt 4), nên chỉ vẽ chỗ báo «số kết quả bị giới hạn»; dữ liệu nối khi M7 bước 2 có. Mệnh đề (câu hỏi, đáp án, ngụ ý) tối thiểu tìm được và mở đúng trang Mệnh đề.
 - **Một bảng đối chiếu dữ liệu** với các hợp đồng đọc mới. Chỗ thiếu ghi dòng **Cần chốt**, không dừng chờ.

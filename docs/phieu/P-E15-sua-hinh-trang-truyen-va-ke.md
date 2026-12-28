@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-28 13:37 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện (kiểu Cột, Lưới), Kệ ở Thư viện.
-- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 13:32; tách từ kết quả [P-T22](P-T22-duyet-no-hinh-lo-1.md) (#976).
+- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 13:32; tách từ kết quả [P-T22](P-T22-duyet-no-hinh-lo-1.md) (#976). Sửa 28/12 (TL) theo mô phỏng #992, chủ dự án đồng ý 16:34: tên đọc của «Mở trang Quyển ›», cỡ chữ dưới bìa, tệp chữ thật.
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #992 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B20](P-B20-thu-vien-va-trang-truyen-theo-canvas-0912.md), [P-B57](P-B57-doi-ten-tai-cho.md), [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
 
-**7 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E15`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**11 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E15`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,6 +20,10 @@
 | 5 | `app/src/lib/features/library/StoryPage.svelte` | dòng 905–1009 | 905–1009 | 270 |
 | 6 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 478–530 | 478–530 | 118 |
 | 7 | `docs/thiet-ke/van-ban/A0-Trang-tong.md` | dòng 25–60 | 25–60 | 114 |
+| 8 | `app/src/lib/features/library/StoryPage.svelte` | dòng 641–647 | 641–647 | 13 |
+| 9 | `app/src/lib/features/library/StoryPage.svelte` | dòng 745–766 | 745–766 | 50 |
+| 10 | `app/src/lib/features/library/StoryPage.svelte` | dòng 892–897 | 892–897 | 12 |
+| 11 | `app/tests/library.spec.js` | dòng 135–146 | 135–146 | 66 |
 
 ## Mục tiêu
 
@@ -38,10 +42,10 @@ Sửa các dòng 11–16 của sổ nợ hình.
 
 | Dòng | Chốt |
 |---|---|
-| 11 | Hai lệnh lên ngay dưới tên Quyển, vẫn nằm trong phần gập (gập thì ẩn cả hai). Chữ hiện «Mở trang Quyển ›»; tên đọc cho trình đọc màn hình vẫn có tên Quyển. Lỗi tạo Chương hiện ngay dưới hai lệnh. Thứ tự Tab theo thứ tự nhìn. |
-| 12 | Đặt cỡ chữ thân `--font-size-body` cho cả trang, rồi chỉnh ba cỡ nêu trong sổ bằng token gần nhất (lệch tới 1 px được chấp nhận). Kiểm các khối khác của trang không bị nhỏ đi ngoài ý. |
+| 11 | Hai lệnh lên ngay dưới tên Quyển, vẫn nằm trong phần gập (gập thì ẩn cả hai). Chữ hiện «Mở trang Quyển ›»; tên đọc (`aria-label`) giữ khóa `library.story.open_volume` như nay («Mở trang Quyển 2 ›»), để không trùng tên đọc của bìa. Cả hai lệnh cỡ `--font-size-secondary`, đậm 600. Lỗi tạo Chương hiện ngay dưới hai lệnh. Thứ tự Tab theo thứ tự nhìn. |
+| 12 | Đặt cỡ chữ thân `--font-size-body` cho cả trang, rồi chỉnh ba cỡ nêu trong sổ bằng token gần nhất (lệch tới 1 px được chấp nhận). Tên dưới bìa dùng `--font-size-body`; bị cắt ở 1.440 px thì `--font-size-secondary`. Kiểm các khối khác của trang không bị nhỏ đi ngoài ý. |
 | 13 | Mũi tên ▾, ▸ vẽ bằng CSS hoặc `aria-hidden`; giữ `<details>`. Rê thì nền dòng `--color-bg-side`. |
-| 14 | Bóng theo `--shadow-rgb` của từng chủ đề, không ghi mã màu cứng. Tôn trọng «giảm chuyển động»: không thêm chuyển động. |
+| 14 | Bóng theo `--shadow-rgb` của từng chủ đề, không ghi mã màu cứng. Tôn trọng «giảm chuyển động»: không thêm chuyển động. Rê sáng thêm bằng `filter: brightness(1.06)` cho cả ảnh lẫn bìa chữ; chữ trên bìa vẫn đạt 4,5:1 ở sáu chủ đề. |
 | 15, 16 | Viền `--color-control-line`; thẻ Kệ khi rê thêm bóng như sổ. |
 | Thẻ Kệ | Chỉ sửa viền và bóng. Tên trên bìa, số Chương, tiến độ là phiếu riêng (B10-Q3). |
 
@@ -53,11 +57,11 @@ Sửa các dòng 11–16 của sổ nợ hình.
 | `--color-bg-side` (nền cột trái, dải trạng thái) | `#E9EEE9` | `#EFE9DB` | `#F2F4EC` | `#E4EEE3` | `#141C18` |
 ## Phạm vi sửa
 
-`StoryPage.svelte`, `LibraryPage.svelte` ở `app/src/lib/features/library/`, `app/src/lib/ui/token/tokens.css`, tệp chữ của Thư viện, `app/tests/library.spec.js`. PR #938, #971 cũng thêm liên kết ở đầu `StoryPage.svelte`: bên gộp sau lấy `main`. Không sửa sổ nợ hình (TL ghi kết quả khi đóng phiếu, tránh xung đột giữa năm phiếu).
+`StoryPage.svelte`, `LibraryPage.svelte` ở `app/src/lib/features/library/`, `app/src/lib/ui/token/tokens.css`, `app/src/lib/i18n/vi.json` (khối `library.story.*`), `app/tests/library.spec.js`. PR #938, #971 cũng thêm liên kết ở đầu `StoryPage.svelte`: bên gộp sau lấy `main`. Không sửa sổ nợ hình (TL ghi kết quả khi đóng phiếu, tránh xung đột giữa năm phiếu).
 
 ## Hợp đồng
 
-Không đổi lệnh, kiểu dữ liệu, danh mục, migration. Chữ mới thêm vào tệp chữ của màn đó, chỉ những câu nêu ở «Đã chốt».
+Không đổi lệnh, kiểu dữ liệu, danh mục, migration. Chữ mới thêm vào `app/src/lib/i18n/vi.json`, chỉ những câu nêu ở «Đã chốt».
 
 ## Miền hỗ trợ
 

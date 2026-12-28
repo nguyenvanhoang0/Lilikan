@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-28 14:31 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện (một liên kết), Thư viện › Timeline; [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) (tab Timeline trong Soạn thảo, sau này); [P-B48](P-B48-noi-timeline-canh.md) (cùng lệnh Timeline).
-- **Bản sửa của** Không có. Phiếu nối của [P-B70](P-B70-tab-timeline-va-cot-arc.md); lõi [P-M49](P-M49-luu-tru-arc.md), danh sách ở [P-E01](P-E01-danh-sach-timeline-that.md). Viết theo lệnh chủ dự án 28/12 14:26.
+- **Bản sửa của** Không có. Phiếu nối của [P-B70](P-B70-tab-timeline-va-cot-arc.md); lõi [P-M49](P-M49-luu-tru-arc.md), danh sách ở [P-E01](P-E01-danh-sach-timeline-that.md). Viết theo lệnh chủ dự án 28/12 14:26. Sửa 28/12 (TL) theo mô phỏng #1001, chủ dự án đồng ý 16:34: `tl_arc_save` trả phần thật sự thêm và gỡ, ID thành viên khi gửi lại, tên trống, PR cùng tệp.
 
-- **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1001 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B70](P-B70-tab-timeline-va-cot-arc.md), [P-B43](P-B43-lenh-tauri-timeline.md), [P-M49](P-M49-luu-tru-arc.md), [P-E01](P-E01-danh-sach-timeline-that.md), [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
 
-**14 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E19`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**20 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E19`; không mở cả tệp. Đọc đủ 20/20 mục trước khi sửa, ghi "Đã đọc 20/20" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -27,6 +27,12 @@
 | 12 | `app/src/lib/features/library/StoryPage.svelte` | dòng 370–390 | 370–390 | 34 |
 | 13 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 215–228 | 215–228 | 186 |
 | 14 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | dòng 35–74 | 35–74 | 631 |
+| 15 | `docs/phat-trien/sqlite/workspace/m04_tl/0001_khoi_tao.sql` | dòng 74–97 | 74–97 | 127 |
+| 16 | `crates/lilikan-core/src/modules/m04_tl/arc.rs` | dòng 368–399 | 368–399 | 123 |
+| 17 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 515–565 | 515–565 | 147 |
+| 18 | `app/src/lib/features/timeline/ArcDialog.svelte` | dòng 23–120 | 23–120 | 341 |
+| 19 | `app/src/lib/features/timeline/timeline.ts` | dòng 187–209 | 187–209 | 87 |
+| 20 | `app/src/lib/features/scene-forms/TimelineList.svelte` | dòng 43–81 | 43–81 | 163 |
 
 ## Mục tiêu
 
@@ -36,14 +42,15 @@ Trong app thật, tác giả mở «Timeline» từ trang «Mùa gió chướng�
 
 `app/src/lib/features/timeline/` (màn thật, `register.ts`, `vi.json`), `app/src/lib/features/scene-forms/` (`Timelines.svelte`: mở Timeline, và lỗi còn lại ở Hợp đồng), `app/src/lib/features/library/StoryPage.svelte`, `app/src/app/App.svelte` (một liên kết), `app/src/lib/i18n/vi.json`, `app/src/lib/bridge/`, cầu mẫu, `app/tests/`; `crates/lilikan-core/src/modules/m04_tl/` (`arc.rs`, `commands.rs`) và bộ thử, `src-tauri/src/timeline.rs`, `main.rs`, bộ thử adapter; kiểu và lệnh TS sinh lại; `docs/phat-trien/hop-dong/lenh_nen_v0.toml`: **chỉ** thêm dòng `tl_arc_save` (phiếu cho phép). Không migration.
 
-[P-B48](P-B48-noi-timeline-canh.md) cũng thêm lệnh ở `timeline.rs`; [P-E11](P-E11-gom-chuong-va-nhan-chuong.md), [P-E12](P-E12-thuat-ngu-ban-dich.md) cũng sửa trang Truyện: bên gộp sau lấy `main`.
+[P-B48](P-B48-noi-timeline-canh.md) cũng thêm lệnh ở `timeline.rs`; [P-E11](P-E11-gom-chuong-va-nhan-chuong.md), [P-E12](P-E12-thuat-ngu-ban-dich.md) cũng sửa trang Truyện; PR #938, #971 sửa `App.svelte`, `StoryPage.svelte`, #834 sửa `App.svelte`: bên gộp sau lấy `main`.
 
 ## Hợp đồng
 
 **Ba lệnh nối thêm**
 
 - `tl_arc_archive`, `tl_arc_restore` (đã có trong danh mục): `Req { op_id, context_id, arc_id }`, gọi `archive_arc`, `restore_arc`, như hai lệnh của cảnh.
-- `tl_arc_save` (`mutation`, mới): `Req { op_id, context_id, arc_id | null, title, color | null, add: [TlArcTarget], remove: [TlArcTarget] }`, `Res { arc_id }`. Một giao dịch cho cả tên, màu, phần thêm và phần gỡ, vì gọi lệnh lẻ cho dãy 200 Chương sẽ là 201 lượt ghi và có thể dở giữa chừng. Tạo mới thì `op_id` là ID Arc; gửi lại cùng nội dung trả ID cũ, khác tên hoặc màu thì `conflict.state`. Thêm thành viên đã có, gỡ thành viên không có: bỏ qua, không lỗi. Một đích lỗi thì không ghi gì. Dùng lại phép kiểm của `create_arc`, `update_arc`, `add_arc_member`; tối đa 3.000 đích một lượt.
+- `tl_arc_save` (`mutation`, mới): `Req { op_id, context_id, arc_id | null, title, color | null, add: [TlArcTarget], remove: [TlArcTarget] }`, `Res { arc_id, added: [TlArcTarget], removed: [TlArcTarget] }`, chỉ gồm phần lõi thật sự ghi ở lượt này. Một giao dịch cho cả tên, màu, phần thêm và phần gỡ, vì gọi lệnh lẻ cho dãy 200 Chương sẽ là 201 lượt ghi và có thể dở giữa chừng. Tạo mới thì `op_id` là ID Arc; gửi lại cùng nội dung trả ID cũ, khác tên hoặc màu thì `conflict.state`. Thêm thành viên đã có, gỡ thành viên không có: bỏ qua, không lỗi. Một đích lỗi thì không ghi gì. Dùng lại phép kiểm của `create_arc`, `update_arc`, `add_arc_member`; tối đa 3.000 đích một lượt, tính cả hai danh sách; một đích có ở cả hai thì `input.invalid`. `create_arc` không so nội dung khi trùng `op_id`, nên lệnh này phải tự so. Thành viên **đã có** thì bỏ qua trước khi kiểm đích, kể cả đích đang ở Lưu trữ. Khóa `color` bắt buộc có mặt như `tl_arc_update`. Tên trống: `input.invalid` khi tạo hoặc khi đổi thành trống; Arc cũ vốn trống tên thì vẫn sửa thành viên được.
+- **ID thành viên** dẫn xuất từ `op_id` và đích (UUID v5, thư viện đã có), vì `op_id` chỉ đủ cho một hàng. Nhờ vậy gửi lại cùng `op_id` vẫn nhận ra hàng do lượt đầu thêm và trả lại đúng `added`. `removed` của lượt gửi lại có thể trống: giao diện dùng phần gỡ đã gửi mà lần đọc trước lúc lưu có.
 
 **Màn**
 
@@ -52,11 +59,11 @@ Trong app thật, tác giả mở «Timeline» từ trang «Mùa gió chướng�
 - **Truyện chưa có Timeline:** vẫn hiện Chương theo Quyển, dựng từ `lib_story_get` và `lib_chapter_list`. Thêm cảnh dùng `tl_scene_create` (lõi tự tạo Timeline). Tạo Arc thì gọi `tl_timeline_create` trước, tên theo Truyện, giữ `op_id` qua các lần thử lại.
 - **Bảng:** `tl_view_get`; số Chương ghép từ `lib_chapter_list` theo `chapter_id`, Chương không khớp thì để trống số. Tên trống ghi nhãn như Thư viện. Không truyền `currentChapterId`.
 - **Hàm ghi thành bất đồng bộ.** Hộp ở lại tới khi lõi trả xong; đang gửi thì nút chính mờ; lỗi hiện trong hộp, giữ chữ và lựa chọn. Hết hạn chờ thì gửi lại cùng `op_id`. Màn mẫu dùng chung thành phần, trả lời ngay.
-- **Hoàn tác:** thêm cảnh → `tl_scene_archive`; sửa cảnh → `tl_scene_update` với cả ba trường cũ; xóa cảnh → `tl_scene_restore`; tạo Arc → `tl_arc_archive`; sửa Arc → `tl_arc_save` với tên, màu cũ, thêm lại phần đã gỡ và gỡ phần **thật sự** vừa thêm; xóa Arc → `tl_arc_restore`. Lõi từ chối thì báo một câu và đọc lại.
+- **Hoàn tác:** thêm cảnh → `tl_scene_archive`; sửa cảnh → `tl_scene_update` với cả ba trường cũ; xóa cảnh → `tl_scene_restore`; tạo Arc → `tl_arc_archive`; sửa Arc → `tl_arc_save` với tên, màu cũ, thêm lại `removed` và gỡ `added` của lần lưu đó, không suy từ lần đọc trước; xóa Arc → `tl_arc_restore`. Lõi từ chối thì báo một câu và đọc lại.
 - Đọc lại sau mỗi lượt ghi, giữ vị trí cuộn, Quyển đang lọc, Arc đang chọn và focus.
 - **Timeline tắt:** vẫn xem được, lệnh ghi mờ, dải báo của `ViewStateNotice`; không có nút mở công cụ cho tới khi [P-E04](P-E04-noi-bo-cong-cu.md) gộp. Kho chỉ đọc cũng vậy. Đọc trạng thái bằng `scope-features.ts`.
 - **Lối vào:** liên kết «Timeline» ở đầu trang Truyện, cạnh Hành trình viết, chỉ hiện khi `tl.lin` bật; và `onopentimeline` ở Thư viện › Timeline. Nút quay lại về đúng nơi đã mở.
-- **Sửa lỗi còn lại của [P-E01](P-E01-danh-sach-timeline-that.md):** tạo Timeline xong mà lượt đọc lại lỗi thì hộp đóng, danh sách báo lỗi kèm Thử lại; không mời Tạo lần nữa. Thêm ca thứ tự danh sách khi lẫn Timeline độc lập và của Truyện.
+- **Sửa lỗi còn lại của [P-E01](P-E01-danh-sach-timeline-that.md):** tạo Timeline xong mà lượt đọc lại lỗi thì hộp đóng, danh sách báo lỗi kèm Thử lại; không mời Tạo lần nữa, và không tự mở Timeline mới khi chưa đọc lại được. Thêm ca thứ tự danh sách khi lẫn Timeline độc lập và của Truyện.
 
 ## Thiết kế
 
@@ -80,6 +87,7 @@ Trong app thật, tác giả mở «Timeline» từ trang «Mùa gió chướng�
 - [ ] Ca ở Mục tiêu, kiểm cả thân yêu cầu gửi đi, tải lại trang giữa các bước.
 - [ ] Truyện chưa có Timeline: thấy Chương; thêm cảnh trước, tạo Arc trước; hết hạn chờ khi tạo Timeline rồi bấm lại: một Timeline.
 - [ ] Arc 200 Chương: một lượt gọi. Một đích không hợp lệ: không có Arc nào được tạo, hộp ở lại.
+- [ ] Tạo Arc 200 Chương hết hạn chờ khi lõi **đã** ghi, gửi lại: một Arc, `added` đủ 200, Hoàn tác đúng. Cùng `op_id` khác tên: `conflict.state`.
 - [ ] Sửa Arc thêm một Chương đã là thành viên rồi Hoàn tác: Chương đó vẫn là thành viên.
 - [ ] Arc có thành viên là cảnh đã viết, cảnh ở Timeline khác, Chương ở Lưu trữ: sửa tên không đụng tới chúng.
 - [ ] Sửa tên cảnh có loại, Arc có màu: loại, màu còn nguyên.
@@ -87,7 +95,7 @@ Trong app thật, tác giả mở «Timeline» từ trang «Mùa gió chướng�
 - [ ] Số Chương khớp trang Truyện, kể cả Ngoại truyện và Chương không số.
 - [ ] Timeline độc lập mở từ Thư viện; ID lạ; Timeline tắt; kho chỉ đọc; đọc lỗi rồi Thử lại.
 - [ ] 3.000 Chương: ghi số đo mở màn; mở cột Arc và gõ ở ô tìm không mất ký tự.
-- [ ] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter. Ca của P-B70, P-B71, P-E01, P-M49 đạt.
+- [ ] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter. Ca của P-B70, P-B71, P-E01, P-M49 đạt; `timeline.spec.js` đổi đường dẫn sang `timeline-sample`, `scene-forms.spec.js` ca mở Timeline nay vào màn thật nên thêm lệnh đọc vào cầu mẫu của ca.
 - [ ] Enter khi đang ghép Telex không gửi hộp; Esc đóng hộp, focus về nút đã mở.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** tạo cảnh, tạo và sửa Arc trên app Windows.
