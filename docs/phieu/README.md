@@ -313,7 +313,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) | Nhập gói: «Lấy bản gói» và «Giữ» chạy được với Timeline | D | Đợt 3 (3g) | M | Cơ chế | Cơ chế (N1) | P-A62, P-M35, P-M49 |
 | [P-M77](P-M77-bi-danh-cua-ho-so-da-gop.md) | Tên khác của hồ sơ gồm cả bí danh của hồ sơ đã gộp vào | D | Đợt 3 (7B) | S | Thường | — | P-M73 |
 | [P-M78](P-M78-bao-canh-chi-doc-chuong-bi-dong-toi.md) | Lời báo cảnh chỉ đọc chữ của Chương bị động tới | D | Đợt 4 (4-S) | S | Cơ chế | Cơ chế (N0, N10) | P-M66 |
-| [P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) | Sao chép Truyện mang theo hồ sơ Wiki, không ghi vào Truyện gốc | D | Đợt 3 (3g) | M | Cơ chế | Cơ chế (N1) | P-A75, P-M34, P-M48, P-A58 |
+| [P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) | Sao chép Truyện mang theo hồ sơ Wiki, không ghi vào Truyện gốc | D | Đợt 3 (3g) | M | Cơ chế | Cơ chế (N1) | P-M34, P-M48, P-A58 |
 | [P-M80](P-M80-lan-dang-ghi-sau-la-moi-nhat.md) | Hai lần đăng cùng ngày: lần ghi sau là mới nhất | D | Đợt 3 (7E) | S | Cơ chế | Cơ chế (N5) | P-M36, P-M39, P-B55 |
 | [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) | Lệnh ghi mục và trường của hồ sơ Wiki | D | Đợt 3 (7B) | M | Thường | — | P-B42, P-M73 |
 | [P-M82](P-M82-gop-ho-so-chuyen-gia-tri-quan-he.md) | Gộp hồ sơ giữ được giá trị theo mốc của quan hệ trùng | D | Đợt 4 (9) | S | Cơ chế | Cơ chế (N1) | P-M57, P-M68 |
