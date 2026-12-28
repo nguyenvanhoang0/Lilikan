@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Lưu trữ của [P-B80](P-B80-luu-tru-xoa-khoi-phuc.md); phiếu nối màn Lưu trữ (dự kiến).
 - **Bản sửa của** Không có. Phiếu nối của [P-B80](P-B80-luu-tru-xoa-khoi-phuc.md) chưa viết được: lõi có Lưu trữ, khôi phục Chương và khôi phục Quyển ([P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md), [P-A63](P-A63-hoan-tac-dat-chuong-ngoai-quyen.md), [P-A66](P-A66-xoa-quyen-con-ban-thao.md)) nhưng chưa có lệnh Tauri, chưa có danh sách mục ở Lưu trữ, và bản thảo chưa Lưu trữ riêng được. Chủ dự án đồng ý viết 26/12 18:24.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md), [P-A63](P-A63-hoan-tac-dat-chuong-ngoai-quyen.md), [P-A66](P-A66-xoa-quyen-con-ban-thao.md), [P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md) đã gộp); **Mở khóa** phiếu nối màn Lưu trữ (dự kiến)
 
 ## Mục lục đọc
@@ -99,14 +99,14 @@ Chủ dự án cho phép sửa tối thiểu `n1_vault/archive.rs` và bộ th�
 - [x] Ca đỏ theo Bảng ca
 - [x] Bản thảo: Lưu trữ, khôi phục, hoàn tác
 - [x] Danh sách, ba lệnh, bộ thử adapter
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [x] Mười lăm ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa trừ ca hồi quy (ghi rõ).
 - [x] Chèn lỗi giữa lượt khôi phục đặt ngoài Quyển: không gì đổi.
 - [x] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter; `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` đạt.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -114,4 +114,14 @@ Xóa vĩnh viễn (chờ chủ dự án chốt); Lưu trữ cả Truyện; Lưu 
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục tiếp tục, 12/12 mục phiếu, Rust 1/1, TypeScript 1/1. Đọc thêm phần sở hữu và ghi biên nhận N1, DDL liên quan, cách đánh số ở `chapter.rs`, quyền ở `editor.rs`, mẫu thử P-A66 và N5 để kiểm giao dịch, thứ tự, quyền và tìm kiếm. Đã rà quyết định trên [PR #933](https://github.com/nguyenvanhoang0/Lilikan/pull/933).
+
+**Đã xong** Ba lệnh, adapter, kiểu sinh. Điều kiện 1 dùng biên nhận N1 so loại, gốc và đích hoàn tác kể cả NULL. Mở lại kho rồi gửi lại giữ nguyên dữ liệu, đổi đích hoặc đổi giữa Lưu trữ thường và hoàn tác đều bị từ chối. Điều kiện 2 kiểm đủ dãy 1.000 ID, gốc và tổng trang đầu, số truy vấn bằng nhau cho 1 và 200 hàng. Theo TL 28/12, con trỏ giữ cả lượt và thứ tự gốc, Chương, bản thảo. Có số Chương, số Quyển, nhả quyền Chính và giữ chữ đã lưu.
+
+**Kiểm** 19 ca lõi và 4 ca IPC đạt, gồm lỗi giữa giao dịch. Hồi quy xanh ở N1 trước sửa gồm 2, 5, 6, 10, 14, 15. Đã thấy lỗi thật khi gửi lại, đặt ngoài, giữ quyền, thiếu lệnh, sai số và cắt trang. Bộ đầy đủ đạt trên `c1c79ada` (3.029 ca Rust đạt, 7 bỏ qua), CI 8/8. Kiểm tích hợp sau đồng bộ main ghi ở PR.
+
+**Còn mở** Nối màn và xóa vĩnh viễn thuộc phiếu khác.
+
+**Tiêu hao** 3 lượt phiên kể cả kế hoạch. Máy không cung cấp % hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án** Số đang tính theo vị trí còn giữ, gồm cả mục Lưu trữ, theo quy tắc đánh số của loại Chương. Có cần hiển thị số tại thời điểm Lưu trữ nếu thứ tự kể đã đổi sau đó không?
