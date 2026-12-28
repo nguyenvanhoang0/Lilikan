@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện, Soạn thảo
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): điểm Viết tiếp dời theo lần lưu. Sửa 23/12 (TL) theo mô phỏng #649, chủ dự án đồng ý 14:01: dựng theo thiết kế, phần lõi tách sang P-A61; mười hai mục của thanh; câu từng dải; Hoàn tác trả điểm cũ. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: thêm hai ca dự phòng lõi có trả, lỗi sao lưu luôn hiện, mục của vùng viết. Sửa 24/12 (TL) theo mô phỏng #738, chủ dự án đồng ý 14:18: bảng ghép kết quả của lõi với ca của dải, ca Chương đã vào Lưu trữ, câu và chỗ đứng của lỗi sao lưu, số dòng HTML.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #738 đã duyệt 24/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #738 đã duyệt 24/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
@@ -91,7 +91,8 @@
 - [x] Ca đo hình học: thanh 26 px ở cỡ Gọn, 34 px ở cỡ Vừa; đặt thanh trong chỗ chứa hẹp dần tới 480 px thì mục cuối dồn vào ⋯, không xuống hàng (đo theo chỗ chứa, không theo cửa sổ; A0 không có ⋯, ghi Chỗ lệch); không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [x] Đóng menu bằng Esc thì focus về nút đã mở.
 - [x] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  - Duyệt vòng 2 Đạt mã và hình trên `8dd6814b`, CI xanh; gộp #777 ngày 28/12 theo lệnh chủ dự án 07:18. TL ghép thử bốn PR: Node 410/410, 204 ca Playwright đạt.
 - [ ] **Người kiểm:** xem hình trên Windows.
 
 ## Không làm

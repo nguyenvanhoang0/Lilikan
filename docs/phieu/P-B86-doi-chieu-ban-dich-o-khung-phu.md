@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) (tab Đối chiếu)
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): khung theo P-B63, bỏ ngưỡng riêng. Sửa 23/12 (TL) theo mô phỏng #683, chủ dự án đồng ý 22:07: số của P-B63, cách so ngôn ngữ, các nút bỏ ở khung tạm, tình huống `off`. Sửa 24/12 (TL) theo mô phỏng #781, chủ dự án đồng ý 24/12 22:13: «Cần rà» theo đúng lõi, «Đánh dấu đã rà» là đổi mốc nguồn, màn mở ra một khung, hộp «Tạo bản dịch…», số đo thật ở 1.100 px.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #781 đã duyệt 24/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #781 đã duyệt 24/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
@@ -87,7 +87,8 @@
 - [x] Ca đo hình học (thanh điều hướng mở rộng, ± 1 px): 743 và 496 px ở cửa sổ 1.440 px; 560 và 339 px ở 1.100 px; thành tab con ở 1.080 px; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
 - [x] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  - Duyệt vòng 2 Đạt mã và hình trên `be92c297`, CI xanh; gộp #945 ngày 28/12 theo lệnh chủ dự án 07:18. TL ghép thử bốn PR: Node 410/410, 204 ca Playwright đạt.
 - [ ] **Người kiểm:** xem hình trên Windows.
 
 ## Không làm

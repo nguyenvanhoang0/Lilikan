@@ -17,8 +17,8 @@
 | 2 | `app/src/lib/features/review-queue/queue-state.ts` | dòng 1–12 | 1–12 | 70 |
 | 3 | `app/src/lib/features/review-queue/ReviewQueue.svelte` | dòng 26–175 | 26–175 | 558 |
 | 4 | `app/src/lib/features/review-queue/ReviewQueue.svelte` | dòng 175–325 | 175–325 | 475 |
-| 5 | `app/src/lib/features/review-queue/ReviewRow.svelte` | dòng 1–100 | 1–100 | 238 |
-| 6 | `app/src/lib/features/review-queue/vi.json` | dòng 1–73 | 1–73 | 402 |
+| 5 | `app/src/lib/features/review-queue/ReviewRow.svelte` | dòng 1–109 | 1–109 | 249 |
+| 6 | `app/src/lib/features/review-queue/vi.json` | dòng 1–74 | 1–74 | 408 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/review_commands.rs` | dòng 18–90 | 18–90 | 246 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/review_commands.rs` | dòng 192–264 | 192–264 | 213 |
 | 9 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 176–195 | 176–195 | 354 |
