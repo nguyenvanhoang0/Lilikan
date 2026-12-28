@@ -13,22 +13,22 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 234–310 | 234–310 | 186 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 453–556 | 453–556 | 427 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 234–310 | 234–310 | 242 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 453–556 | 453–556 | 415 |
 | 3 | `app/src/lib/workspace/writing-session.ts` | dòng 1–60 | 1–60 | 647 |
 | 4 | `app/src/lib/workspace/writing-session.ts` | dòng 180–300 | 180–300 | 613 |
-| 5 | `app/src/app/App.svelte` | dòng 500–585 | 500–585 | 335 |
-| 6 | `app/src/app/App.svelte` | dòng 965–981 | 965–981 | 40 |
-| 7 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 14–70 | 14–70 | 263 |
+| 5 | `app/src/app/App.svelte` | dòng 500–585 | 500–585 | 386 |
+| 6 | `app/src/app/App.svelte` | dòng 965–981 | 965–981 | 24 |
+| 7 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 14–70 | 14–70 | 258 |
 | 8 | `app/src/lib/features/studio-tabs/sources.ts` | dòng 1–15 | 1–15 | 110 |
 | 9 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 1–60 | 1–60 | 228 |
 | 10 | `src-tauri/src/editor.rs` | dòng 72–137 | 72–137 | 264 |
 | 11 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | dòng 45–80 | 45–80 | 750 |
 | 12 | `app/src/lib/workspace/writing-session.ts` | dòng 60–180 | 60–180 | 850 |
-| 13 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 166–198 | 166–198 | 205 |
+| 13 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 166–198 | 166–198 | 183 |
 | 14 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 28–80 | 28–80 | 192 |
-| 15 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 170–194 | 170–194 | 85 |
-| 16 | `app/src/app/App.svelte` | dòng 315–333 | 315–333 | 91 |
+| 15 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 170–194 | 170–194 | 94 |
+| 16 | `app/src/app/App.svelte` | dòng 315–333 | 315–333 | 56 |
 
 
 ## Mục tiêu

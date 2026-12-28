@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**21 mục · khoảng 5.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B47`; không mở cả tệp. Đọc đủ 21/21 mục trước khi sửa, ghi "Đã đọc 21/21" vào Bàn giao.
+**21 mục · khoảng 5.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B47`; không mở cả tệp. Đọc đủ 21/21 mục trước khi sửa, ghi "Đã đọc 21/21" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 168–300 | 168–300 | 389 |
-| 2 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 339–404 | 339–404 | 237 |
+| 2 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 339–404 | 339–404 | 302 |
 | 3 | `crates/lilikan-core/src/modules/m02_wiki/read_model.rs` | dòng 22–130 | 22–130 | 486 |
 | 4 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 1–115 | 1–115 | 415 |
 | 5 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 1–125 | 1–125 | 434 |
@@ -32,7 +32,7 @@
 | 17 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 125–218 | 125–218 | 212 |
 | 18 | `crates/lilikan-core/src/modules/m02_wiki/tests/read_model.rs` | dòng 677–691 | 677–691 | 53 |
 | 19 | `src-tauri/src/tests/wiki.rs` | dòng 188–215 | 188–215 | 65 |
-| 20 | `app/src/lib/bridge/commands.ts` | dòng 48–96 | 48–96 | 142 |
+| 20 | `app/src/lib/bridge/commands.ts` | dòng 48–96 | 48–96 | 163 |
 | 21 | `app/src/lib/features/command-palette/CommandPaletteSample.svelte` | dòng 34–46 | 34–46 | 40 |
 
 
