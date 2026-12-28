@@ -216,7 +216,7 @@ Quyết định 11/12 của chủ dự án: PR TL, và PR chỉ bổ sung tài l
 
 ### Gộp nhanh PR đã Đạt
 
-Chủ dự án đồng ý 24/12 16:37. Hai cách dưới đây chỉ bớt lượt CI lặp lại. PR vẫn cần kết luận **Đạt** ở commit cuối của người làm và chủ dự án nói rõ cho gộp. Trước khi gộp, đọc cả bình luận lẫn mục **Review** của PR, vì có người duyệt đăng kết luận ở Review.
+Chủ dự án đồng ý 24/12 16:37. Hai cách dưới đây chỉ bớt lượt CI lặp lại. PR vẫn cần kết luận **Đạt** ở commit cuối của người làm và chủ dự án nói rõ cho gộp (lệnh thường trực và ngưỡng: [lam-tu-dong.md](lam-tu-dong.md) mục 8). Trước khi gộp, đọc cả bình luận lẫn mục **Review** của PR, vì có người duyệt đăng kết luận ở Review.
 
 **Gộp theo đợt.** Dùng khi có từ hai PR mã đã Đạt trở lên; PR lệch `main` hay chưa có CI ở commit mới nhất vẫn vào đợt được.
 
