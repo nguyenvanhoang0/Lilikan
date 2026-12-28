@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `lich.v1` thật 8B-5, codec 8B-6, lệnh Lịch 8B-7, mốc theo sự kiện 9-4 (dự kiến); [P-M89](P-M89-gio-cua-canh.md) (ngưỡng nhảy thời gian).
 - **Bản sửa của** Không có. Hàng 8B-3 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Viết theo lệnh chủ dự án 28/12 14:26. Sửa 28/12 (TL) theo mô phỏng #996, chủ dự án đồng ý 16:34: ca 9 và 11, tham số Timeline khi gắn cảnh, chỉ giữ phút, đủ luật «trước truyện» và trái thứ tự.
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #996 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #996 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-M46](P-M46-lich-hu-cau-co-ban.md) (lịch, dòng chính) #730, [P-M66](P-M66-timeline-bao-canh-doi-cho.md) đã gộp); **Mở khóa** 8B-5, 8B-6 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
