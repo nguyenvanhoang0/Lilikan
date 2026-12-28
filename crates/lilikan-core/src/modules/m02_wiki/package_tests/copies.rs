@@ -50,7 +50,13 @@ fn hanh(f: &Fixture, s: Uuid) -> Uuid {
 fn check_pair(f: &Fixture, s: Uuid) {
     assert_eq!(hanh(f, s), H);
     assert_ne!(hanh(f, other(f, s)), H);
-    assert_eq!(f.count("SELECT count(*) FROM (SELECT owner_scope_id FROM objects WHERE kind='wiki_profile' GROUP BY owner_scope_id HAVING count(*)=2)"),2);
+    assert_eq!(
+        f.count(
+            "SELECT count(*) FROM (SELECT owner_scope_id FROM objects
+        WHERE kind='wiki_profile' GROUP BY owner_scope_id HAVING count(*)=2)"
+        ),
+        2
+    );
 }
 fn reopen(f: Fixture) -> Fixture {
     let Fixture { vault, root } = f;
@@ -62,13 +68,13 @@ fn reopen(f: Fixture) -> Fixture {
 }
 // Ca 1
 #[test]
-fn owners() {
+fn plain_profiles_belong_to_new_story() {
     let (f, s) = pair();
     copy(&f, s);
     check_pair(&reopen(f), s);
 }
 #[test]
-fn aliases() {
+fn editing_alias_after_reopen_leaves_original_unchanged() {
     let (f, s) = rich();
     copy(&f, s);
     let f = reopen(f);
@@ -91,7 +97,7 @@ fn aliases() {
 }
 // Ca 2
 #[test]
-fn shared() {
+fn only_local_reference_changes() {
     let (f, s) = pair();
     let l = f.library();
     let lamp = Uuid::new_v4();
@@ -115,17 +121,33 @@ fn shared() {
         ),
         lamp
     );
-    assert_eq!(f.count("SELECT count(*) FROM wiki_attribute_refs r JOIN wiki_attributes a USING(attribute_id) JOIN objects p ON p.object_id=a.profile_id JOIN objects q ON q.object_id=r.target_id WHERE p.owner_scope_id=q.owner_scope_id"),2);
+    assert_eq!(
+        f.count(
+            "SELECT count(*) FROM wiki_attribute_refs r
+        JOIN wiki_attributes a USING(attribute_id)
+        JOIN objects p ON p.object_id=a.profile_id JOIN objects q ON q.object_id=r.target_id
+        WHERE p.owner_scope_id=q.owner_scope_id"
+        ),
+        2
+    );
     assert_eq!(f.count("SELECT count(*) FROM scope_shared_refs"), 2);
 }
 // Ca 3
 #[test]
 fn catalogs() {
     let (f, s) = rich();
-    f.write(|tx|{
- tx.execute("INSERT INTO wiki_type_catalog(scope_id,type_code,name) VALUES(?1,'linh_thu','Linh thú')",[s.as_bytes()])?;
- tx.execute("INSERT INTO wiki_profile_types VALUES(?1,'linh_thu')",[H.as_bytes()])?;
- tx.execute("INSERT INTO wiki_sections(profile_id,section_code,parent_section_code) VALUES(?1,'child','appearance')",[H.as_bytes()])?;Ok(())});
+    f.write(|tx| {
+        tx.execute(
+                "INSERT INTO wiki_type_catalog(scope_id,type_code,name) VALUES(?1,'linh_thu','Linh thú')",
+                [s.as_bytes()])?;
+        tx.execute(
+                "INSERT INTO wiki_profile_types VALUES(?1,'linh_thu')",
+                [H.as_bytes()])?;
+        tx.execute(
+                "INSERT INTO wiki_sections(profile_id,section_code,parent_section_code) VALUES(?1,'child','appearance')",
+                [H.as_bytes()])?;
+        Ok(())
+    });
     copy(&f, s);
     let t = other(&f, s);
     let h = hanh(&f, t);
@@ -155,7 +177,7 @@ fn catalogs() {
 }
 // Ca 5
 #[test]
-fn empty() {
+fn empty_vault_receives_only_copy() {
     let (f, s) = rich();
     let g = Fixture::new();
     g.import_job(&f.capture(s, &WikiCodec), Some((s, Copy)), Uuid::new_v4())
@@ -166,7 +188,7 @@ fn empty() {
 }
 // Ca 6
 #[test]
-fn one() {
+fn copying_only_profile_reuses_scope_data() {
     let (f, s) = rich();
     let p = f.capture(s, &WikiCodec);
     let mut codecs = RestoreCodecRegistry::default();
@@ -200,11 +222,21 @@ fn one() {
     assert_eq!(f.count("SELECT count(*) FROM wiki_names"), 6);
 }
 fn snapshot(f: &Fixture, h: Uuid) -> Vec<Uuid> {
-    f.read(|db|db.prepare("SELECT name_id FROM wiki_names WHERE profile_id=?1 UNION ALL SELECT attribute_id FROM wiki_attributes WHERE profile_id=?1 UNION ALL SELECT tag_id FROM wiki_tag_links WHERE profile_id=?1 UNION ALL SELECT option_id FROM wiki_attribute_options JOIN objects ON scope_id=owner_scope_id WHERE object_id=?1 ORDER BY 1")?.query_map([h.as_bytes()],|r|r.get(0).map(Uuid::from_bytes))?.collect())
+    f.read(|db| {
+        db.prepare(
+            "SELECT name_id FROM wiki_names WHERE profile_id=?1
+             UNION ALL SELECT attribute_id FROM wiki_attributes WHERE profile_id=?1
+             UNION ALL SELECT tag_id FROM wiki_tag_links WHERE profile_id=?1
+             UNION ALL SELECT option_id FROM wiki_attribute_options JOIN objects
+               ON scope_id=owner_scope_id WHERE object_id=?1 ORDER BY 1",
+        )?
+        .query_map([h.as_bytes()], |r| r.get(0).map(Uuid::from_bytes))?
+        .collect()
+    })
 }
 // Ca 7
 #[test]
-fn resume() {
+fn resume_keeps_committed_ids() {
     let (f, s) = rich();
     let p = f.capture(s, &WikiCodec);
     let job = Uuid::new_v4();
@@ -241,13 +273,29 @@ fn resume() {
 }
 // Ca 8
 #[test]
-fn twice() {
+fn separate_jobs_create_disjoint_copies() {
     let (f, s) = rich();
     let p = f.capture(s, &WikiCodec);
     let before = snapshot(&f, H);
+    let mut seen = std::collections::BTreeSet::from([H]);
+    let mut children = before.clone();
     for _ in 0..2 {
         f.import_job(&p, Some((s, Copy)), Uuid::new_v4()).unwrap();
         assert_eq!(before, snapshot(&f, H));
+        let profiles: Vec<Uuid> = f.read(|db| {
+            db.prepare("SELECT profile_id FROM wiki_profiles WHERE title='Hạnh'")?
+                .query_map([], |r| r.get(0).map(Uuid::from_bytes))?
+                .collect()
+        });
+        let added = profiles
+            .into_iter()
+            .filter(|h| seen.insert(*h))
+            .collect::<Vec<_>>();
+        assert_eq!(added.len(), 1);
+        let ids = snapshot(&f, added[0]);
+        assert_eq!(ids.len(), 7);
+        assert!(ids.iter().all(|id| !children.contains(id)));
+        children.extend(ids);
     }
     assert_eq!(
         f.count("SELECT count(DISTINCT owner_scope_id) FROM objects WHERE kind='wiki_profile'"),
@@ -262,7 +310,7 @@ fn twice() {
 // Ca 9
 #[test]
 fn roundtrip() {
-    let (f, s) = pair();
+    let (f, s) = rich();
     copy(&f, s);
     check_pair(
         &Fixture::restore(
@@ -351,12 +399,24 @@ fn merges() {
         enable(&f, s);
         let x = Uuid::new_v4();
         let l = f.library();
-        f.write(|tx|{
- profile(tx,s,x,"X")?;ref_field(tx,s,x)?;
- let z=Uuid::new_v4();profile(tx,l,z,"Z")?;
- tx.execute("INSERT INTO wiki_attribute_defs(scope_id,attribute_code,name,value_kind,ref_kind,created_utc_ms) VALUES(?1,'contact','Liên hệ','ref','wiki_profile',1)",[l.as_bytes()])?;
- tx.execute("INSERT INTO wiki_attributes VALUES (?1,?2,'appearance','contact','[]',0,7)",params![Uuid::new_v4().as_bytes(),z.as_bytes()])?;
- tx.execute("INSERT INTO wiki_attribute_refs SELECT attribute_id,0,?1,'wiki_profile' FROM wiki_attributes WHERE profile_id=?2",params![x.as_bytes(),z.as_bytes()])?;Ok(())});
+        f.write(|tx| {
+            profile(tx, s, x, "X")?;
+            ref_field(tx, s, x)?;
+            let z = Uuid::new_v4();
+            profile(tx, l, z, "Z")?;
+            tx.execute(
+                "INSERT INTO wiki_attribute_defs(scope_id,attribute_code,name,value_kind,ref_kind,created_utc_ms)
+                 VALUES(?1,'contact','Liên hệ','ref','wiki_profile',1)",
+                [l.as_bytes()])?;
+            tx.execute(
+                "INSERT INTO wiki_attributes VALUES (?1,?2,'appearance','contact','[]',0,7)",
+                params![Uuid::new_v4().as_bytes(),z.as_bytes()])?;
+            tx.execute(
+                "INSERT INTO wiki_attribute_refs SELECT attribute_id,0,?1,'wiki_profile' FROM wiki_attributes
+                 WHERE profile_id=?2",
+                params![x.as_bytes(),z.as_bytes()])?;
+            Ok(())
+        });
         let old = merge_profiles(&f.vault, OpId::new(), x, Y, 8).unwrap();
         if purged {
             archive_profile(&f.vault, &op(Y, 9)).unwrap();
@@ -421,7 +481,7 @@ fn archived() {
 }
 // Ca 13
 #[test]
-fn times() {
+fn merge_times_survive_copy() {
     let (f, s) = pair();
     enable(&f, s);
     let x = Uuid::new_v4();
@@ -452,4 +512,36 @@ fn resume_plain() {
     assert_eq!(f.count("SELECT count(*) FROM wiki_profiles"), 4);
     run().unwrap();
     check_pair(&f, s);
+}
+
+// Ca kề 4. Khi chỉ chép nguồn đã gộp, hồ sơ giữ lại không có trong lô nạp.
+#[test]
+fn copied_merge_source_redirects_to_original_destination() {
+    let (f, s) = pair();
+    enable(&f, s);
+    let old = merge_profiles(&f.vault, OpId::new(), H, Y, 8).unwrap();
+    let path = f.capture(s, &WikiCodec);
+    f.import(&path, Some(Copy)).unwrap();
+    let new = id(
+        &f,
+        "SELECT merge_id FROM wiki_merges WHERE merge_id<>?1",
+        old,
+    );
+    assert_eq!(
+        id(
+            &f,
+            "SELECT to_profile_id FROM wiki_redirects WHERE merge_id=?1",
+            new
+        ),
+        Y
+    );
+    assert_ne!(
+        id(
+            &f,
+            "SELECT from_profile_id FROM wiki_redirects WHERE merge_id=?1",
+            new
+        ),
+        H
+    );
+    assert_eq!(f.count("SELECT count(*) FROM wiki_redirects"), 2);
 }
