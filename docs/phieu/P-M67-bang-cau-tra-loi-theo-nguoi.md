@@ -125,7 +125,7 @@ Mệnh đề «Ai làm vỡ chậu cây?», đáp án cuối là Anh thợ. Các
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch, kèm bảng tay của ca 1, 8, 12)
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch, kèm bảng tay của ca 1, 8, 12)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Phần luật thuần, hàm đọc
 - [ ] Bộ kiểm đầy đủ, Bàn giao
