@@ -53,6 +53,8 @@ import {
   vaultJobCancel,
   vaultJobStatus,
   vaultLastGet,
+  cfgLocalGet,
+  cfgLocalSet,
   vaultOpen,
 } from "./gen/commands";
 import { SEARCH_TAURI_COMMANDS } from "./search";
@@ -65,6 +67,8 @@ export function newOpId(): OpId {
 
 export interface WritingCommands {
   readonly vaultLastGet: typeof vaultLastGet;
+  readonly cfgLocalGet: typeof cfgLocalGet;
+  readonly cfgLocalSet: typeof cfgLocalSet;
   readonly vaultOpen: typeof vaultOpen;
   readonly vaultBackupAuto: typeof vaultBackupAuto;
   readonly vaultChapterMarkdownGet: typeof vaultChapterMarkdownGet;
@@ -121,6 +125,8 @@ export interface WritingCommands {
 export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   ...SEARCH_TAURI_COMMANDS,
   vaultLastGet,
+  cfgLocalGet,
+  cfgLocalSet,
   vaultOpen,
   vaultBackupAuto,
   vaultChapterMarkdownGet,

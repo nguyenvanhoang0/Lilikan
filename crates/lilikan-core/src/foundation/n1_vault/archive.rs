@@ -63,6 +63,17 @@ pub fn archive(
     request: &ArchiveOperation<'_>,
     child_ids: &[Uuid],
 ) -> Result<(), AppError> {
+    archive_with_undo(tx, request, child_ids, None)
+}
+
+/// Ghi đích hoàn tác ngay trên biên nhận. N2 kiểm tra vị trí trước khi gọi.
+/// Gửi lại khác đích trả `conflict.state`, kể cả đổi sang Lưu trữ thường.
+pub(in crate::foundation) fn archive_with_undo(
+    tx: &Transaction<'_>,
+    request: &ArchiveOperation<'_>,
+    child_ids: &[Uuid],
+    undo: Option<OpId>,
+) -> Result<(), AppError> {
     let mut ids = BTreeSet::from([request.root_object_id]);
     for child_id in child_ids {
         if !ids.insert(*child_id) {
@@ -70,6 +81,14 @@ pub fn archive(
         }
     }
     if already_done(tx, Action::Archive, request)? {
+        let same: bool = tx.query_row(
+            "SELECT undo_of_op_id IS ?2 FROM archive_ops WHERE op_id=?1",
+            params![request.op_id.to_bytes(), undo.map(|id| id.to_bytes())],
+            |r| r.get(0),
+        )?;
+        if !same {
+            return Err(conflict("Archive undo target changed"));
+        }
         let recorded = operation_items(tx, request.op_id)?;
         // Yêu cầu thử lại có thể còn các mục đã được bỏ qua. Lượt đã ghi
         // luôn giữ nguyên tập mục thực sự lưu trữ.
@@ -100,7 +119,7 @@ pub fn archive(
             return Err(conflict("Archive item is not present"));
         }
     }
-    record_operation(tx, Action::Archive, request, None, &items)
+    record_operation(tx, Action::Archive, request, undo, &items)
 }
 
 /// Khôi phục cả lượt của gốc, sau khi bên gọi kiểm phạm vi, quyền và khóa nghiệp vụ

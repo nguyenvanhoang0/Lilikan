@@ -209,3 +209,5 @@ mod direct;
 #[cfg(test)]
 mod tests;
 pub use direct::*;
+mod ranks;
+pub use ranks::*;

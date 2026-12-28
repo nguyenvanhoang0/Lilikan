@@ -112,6 +112,92 @@ fn endpoints(tx: &Transaction, r: &Relation, a: Uuid, b: Uuid) -> Result<(), App
     Ok(())
 }
 
+// Ảnh sau gộp gồm cả các cột của dữ liệu cũ. Không dùng vị trí kể vì nó có thể đổi.
+#[derive(Serialize, Deserialize, PartialEq)]
+struct HoldingImage {
+    id: Uuid,
+    context: Uuid,
+    system: Uuid,
+    rank: Option<String>,
+    sub_no: Option<i64>,
+    holder: Uuid,
+    kind: String,
+    mode: String,
+    chapter: Option<Uuid>,
+    scene: Option<Uuid>,
+    world: Option<f64>,
+}
+
+#[derive(Serialize, Deserialize)]
+struct MergeLog {
+    relations: Vec<Change>,
+    holdings: Vec<HoldingImage>,
+}
+
+fn holding_image(tx: &Transaction, id: Uuid) -> Result<HoldingImage, AppError> {
+    tx.query_row(
+        "SELECT context_id,system_id,rank_id,sub_no,holder_id,holder_kind,
+                from_mode,from_chapter_id,from_scene_id,from_world_min
+         FROM rel_rank_holdings WHERE holding_id=?",
+        [id.as_bytes()],
+        |r| {
+            Ok(HoldingImage {
+                id,
+                context: uuid(r, 0)?,
+                system: uuid(r, 1)?,
+                rank: r.get(2)?,
+                sub_no: r.get(3)?,
+                holder: uuid(r, 4)?,
+                kind: r.get(5)?,
+                mode: r.get(6)?,
+                chapter: r.get::<_, Option<[u8; 16]>>(7)?.map(Uuid::from_bytes),
+                scene: r.get::<_, Option<[u8; 16]>>(8)?.map(Uuid::from_bytes),
+                world: r.get(9)?,
+            })
+        },
+    )
+    .optional()?
+    .ok_or_else(conflict)
+}
+
+// Chỉ mục duy nhất của 0005 so đúng mốc trong từng nhánh và hệ. Khi trùng,
+// SQLite hủy riêng câu UPDATE, giữ cả hai hàng để đối chiếu hoặc hoàn tác.
+fn move_holding(tx: &Transaction, id: Uuid, from: Uuid, to: Uuid) -> Result<bool, AppError> {
+    match tx.execute(
+        "UPDATE rel_rank_holdings SET holder_id=? WHERE holding_id=? AND holder_id=?",
+        params![to.as_bytes(), id.as_bytes(), from.as_bytes()],
+    ) {
+        Ok(1) => Ok(true),
+        Ok(_) => Err(conflict()),
+        Err(rusqlite::Error::SqliteFailure(e, _))
+            if e.extended_code == rusqlite::ffi::SQLITE_CONSTRAINT_UNIQUE =>
+        {
+            Ok(false)
+        }
+        Err(e) => Err(e.into()),
+    }
+}
+
+fn merge_holdings(
+    tx: &Transaction,
+    op: &ProfileMerge,
+    review: &mut BTreeSet<Uuid>,
+) -> Result<Vec<HoldingImage>, AppError> {
+    let ids = tx.prepare(
+        "SELECT holding_id FROM rel_rank_holdings WHERE holder_id=? AND holder_kind='wiki_profile'
+         ORDER BY holding_id",
+    )?.query_map([op.source.as_bytes()], |row| uuid(row,0))?.collect::<Result<Vec<_>,_>>()?;
+    let mut moved = Vec::new();
+    for id in ids {
+        if move_holding(tx, id, op.source, op.destination)? {
+            moved.push(holding_image(tx, id)?);
+        } else {
+            review.insert(id);
+        }
+    }
+    Ok(moved)
+}
+
 impl ProfileMergeHook for RelationMerge<'_> {
     fn part(&self) -> &'static str {
         "m03_rel"
@@ -127,26 +213,24 @@ impl ProfileMergeHook for RelationMerge<'_> {
                 Ok((uuid(row, 0)?, uuid(row, 1)?, row.get::<_, bool>(2)?))
             })?
             .collect::<Result<Vec<_>, _>>()?;
-        if keys.is_empty() {
-            return Ok(MergePart {
-                duplicates: vec![],
-                log: Value::Null,
-                needs_review: vec![],
-            });
-        }
-        let types = self
-            .0
-            .profile_get(
-                tx,
-                ProfileGetRequest {
-                    ids: vec![op.destination],
-                },
-            )?
-            .profiles
-            .into_iter()
-            .find(|p| p.id == op.destination)
-            .ok_or_else(conflict)?
-            .types;
+        let mut review = BTreeSet::new();
+        let holdings = merge_holdings(tx, op, &mut review)?;
+        let types = if keys.is_empty() {
+            Vec::new()
+        } else {
+            self.0
+                .profile_get(
+                    tx,
+                    ProfileGetRequest {
+                        ids: vec![op.destination],
+                    },
+                )?
+                .profiles
+                .into_iter()
+                .find(|p| p.id == op.destination)
+                .ok_or_else(conflict)?
+                .types
+        };
         let mut changes = vec![];
         let mut archived_ids = BTreeSet::new();
         let mut duplicates = vec![];
@@ -193,7 +277,6 @@ impl ProfileMergeHook for RelationMerge<'_> {
                 after: r,
             });
         }
-        let mut review = BTreeSet::new();
         for change in &mut changes {
             let r = &change.after;
             change.archived |= archived_ids.contains(&r.id);
@@ -215,14 +298,46 @@ impl ProfileMergeHook for RelationMerge<'_> {
                 }
             }
         }
+        // Giữ nguyên dạng nhật ký P-M57 nếu chỉ có quan hệ.
+        let log = if !holdings.is_empty() {
+            serde_json::to_value(MergeLog {
+                relations: changes,
+                holdings,
+            })
+        } else if changes.is_empty() {
+            Ok(Value::Null)
+        } else {
+            serde_json::to_value(changes)
+        }
+        .map_err(|_| AppError::new("internal.bug"))?;
         Ok(MergePart {
             duplicates,
-            log: serde_json::to_value(changes).map_err(|_| AppError::new("internal.bug"))?,
+            log,
             needs_review: review.into_iter().collect(),
         })
     }
     fn undo(&self, tx: &Transaction, op: &ProfileMerge, log: &Value) -> Result<(), AppError> {
-        let changes: Vec<Change> = serde_json::from_value(log.clone()).map_err(|_| conflict())?;
+        let MergeLog {
+            relations: changes,
+            holdings,
+        } = if log.is_array() {
+            MergeLog {
+                relations: serde_json::from_value(log.clone()).map_err(|_| conflict())?,
+                holdings: Vec::new(),
+            }
+        } else {
+            serde_json::from_value(log.clone()).map_err(|_| conflict())?
+        };
+        for image in &holdings {
+            if image.holder != op.destination || holding_image(tx, image.id)? != *image {
+                return Err(conflict());
+            }
+        }
+        for image in holdings {
+            if !move_holding(tx, image.id, op.destination, op.source)? {
+                return Err(conflict());
+            }
+        }
         let mut restore = BTreeSet::new();
         for change in changes {
             let r = &change.after;

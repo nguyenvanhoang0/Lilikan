@@ -20,6 +20,7 @@ mod tests;
 mod timeline;
 mod translation;
 mod vault;
+mod version;
 mod wiki;
 mod window_recovery;
 
@@ -187,6 +188,9 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         library::lib_chapter_update,
         library::lib_doc_place_get,
         library::lib_draft_list,
+        library::vault_archive_list,
+        library::vault_archive,
+        library::vault_restore,
         library::lib_review_list,
         library::lib_review_resolve,
         library::lib_draft_move,
@@ -197,6 +201,11 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         editor::ed_doc_rename,
         editor::ed_resume_get,
         editor::ed_resume_set,
+        version::ver_list,
+        version::ver_create,
+        version::ver_set_main,
+        version::ver_restore,
+        version::ver_compare,
         search::search_query,
         search::search_status,
         search::search_target_resolve,

@@ -20,14 +20,35 @@
   } from "./shortcuts";
 
   interface Props {
+    live?: boolean;
     bindings: Bindings;
     disabled: boolean;
     onchange: (bindings: Bindings) => void;
   }
 
-  let { bindings, disabled, onchange }: Props = $props();
+  let { live = false, bindings, disabled, onchange }: Props = $props();
 
-  const FILTERS = ["all", "attention", ...COMMAND_GROUPS] as const;
+  const commands = $derived(
+    live
+      ? COMMANDS.filter((command) =>
+          [
+            "new_draft",
+            "undo",
+            "redo",
+            "bold",
+            "italic",
+            "find",
+            "replace",
+            "settings",
+          ].includes(command.id),
+        )
+      : COMMANDS,
+  );
+  const filters = $derived([
+    "all",
+    ...(live ? [] : ["attention"]),
+    ...COMMAND_GROUPS.filter((id) => commands.some((c) => c.group === id)),
+  ]);
   let query = $state("");
   let filter = $state<string>("all");
   let editing = $state<ShortcutCommand | null>(null);
@@ -43,7 +64,7 @@
     const needle = foldVi(query.trim());
     return COMMAND_GROUPS.map((group) => ({
       group,
-      commands: COMMANDS.filter(
+      commands: commands.filter(
         (command) =>
           command.group === group &&
           (filter === "all" ||
@@ -121,27 +142,27 @@
     </div>
     <Dropdown
       label={t("settings_general.keys.group_filter")}
-      options={FILTERS.map((value) => ({
+      options={filters.map((value) => ({
         value,
         label: t(`settings_general.keys.filter.${value}`),
       }))}
       bind:value={filter}
     />
     <span class="count">
-      {t("settings_general.keys.count", { count: COMMANDS.length })}
+      {t("settings_general.keys.count", { count: commands.length })}
     </span>
-    <Button
-      label={t("settings_general.keys.reset")}
-      disabled={disabled || !changed}
-      onclick={() => {
-        change(
-          DEFAULT_BINDINGS,
-          t("settings_general.keys.reset_done"),
-          () => void focusCommand(),
-        );
-        void focusCommand();
-      }}
-    />
+    {#if !live}<Button
+        label={t("settings_general.keys.reset")}
+        disabled={disabled || !changed}
+        onclick={() => {
+          change(
+            DEFAULT_BINDINGS,
+            t("settings_general.keys.reset_done"),
+            () => void focusCommand(),
+          );
+          void focusCommand();
+        }}
+      />{/if}
   </div>
 
   {#if groups.length === 0}
@@ -168,7 +189,7 @@
             </span>
           {/if}
           <span class="action">
-            {#if !command.fixed}
+            {#if !live && !command.fixed}
               <button
                 type="button"
                 aria-label={t("settings_general.keys.assign_to", {

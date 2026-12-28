@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** cách xem Cây kỹ năng (8A-8), codec `m03_rel` (8A-6).
 - **Bản sửa của** Không có. Phần cây kỹ năng của hàng 8A-4, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. Sửa 23/12 (TL) theo báo cáo định kì 13:30, chủ dự án đồng ý 14:01: điểm nối gộp hồ sơ. Sửa 24/12 (TL) theo mô phỏng #715, chủ dự án đồng ý 08:26: hình dạng `missing`, nghĩa của mốc `unknown`, người học, gửi lại, cây đang Lưu trữ, điều kiện cùng `mode`, bộ thử migration đúng tệp. Sửa 28/12 (TL) theo báo cáo 28/12 12:30, chủ dự án đồng ý 28/12 14:00: «cùng mốc» khi gộp hồ sơ gồm cả hai hàng `unknown`.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #715 đã duyệt 24/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M54](P-M54-thang-cap-bac.md) (cách xếp mốc, dãy migration); **Mở khóa** 8A-7 (Kế hoạch đợt 4)
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #715 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M54](P-M54-thang-cap-bac.md) đã gộp #752, migration `m03_rel` mới nhất là 0005); **Mở khóa** 8A-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M55`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**11 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M55`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,10 +17,13 @@
 | 2 | `docs/phat-trien/sqlite/workspace/m03_rel/0001_khoi_tao.sql` | dòng 153–198 | 153–198 | 242 |
 | 3 | `docs/phat-trien/sqlite/workspace/m03_rel/0003_direct_relations.sql` | dòng 88–118 | 88–118 | 141 |
 | 4 | `crates/lilikan-core/src/modules/m03_rel/direct/graph.rs` | dòng 47–94 | 47–94 | 154 |
-| 5 | `docs/phieu/P-M54-thang-cap-bac.md` | dòng 32–64 | 32–64 | 795 |
-| 6 | `crates/lilikan-core/src/modules/m03_rel/tests/migration.rs` | dòng 404–492 | 404–492 | 245 |
+| 5 | `docs/phieu/P-M54-thang-cap-bac.md` | dòng 32–64 | 32–64 | 921 |
+| 6 | `crates/lilikan-core/src/modules/m03_rel/tests/migration.rs` | dòng 404–492 | 404–492 | 247 |
 | 7 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 91–113 | 91–113 | 105 |
 | 8 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 70–110 | 70–110 | 120 |
+| 9 | `crates/lilikan-core/src/modules/m03_rel/tests/migration.rs` | dòng 495–559 | 495–559 | 152 |
+| 10 | `docs/phat-trien/sqlite/workspace/m03_rel/0005_rank_holdings.sql` | dòng 1–32 | 1–32 | 184 |
+| 11 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 137–200 | 137–200 | 196 |
 
 ## Mục tiêu
 
