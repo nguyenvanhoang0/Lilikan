@@ -1,0 +1,99 @@
+# P-E16 · Sửa hình Cài đặt › Dữ liệu: thẻ sao lưu nêu lý do lỗi, hộp Dựng lại bộ tệp
+
+- **Tạo lúc** 2026-12-28 13:37 (UTC+07:00)
+- **Ảnh hưởng đến** Cài đặt › Dữ liệu, dải trạng thái sao lưu, màn mất thư mục kho.
+- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 13:32; tách từ kết quả [P-T22](P-T22-duyet-no-hinh-lo-1.md) (#976).
+
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md), [P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md) đã gộp); **Mở khóa** —
+
+## Mục lục đọc
+
+**11 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E16`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phat-trien/Lilikan-No-hinh.md` | dòng 82–87 | 82–87 | 382 |
+| 2 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 70–86 | 70–86 | 162 |
+| 3 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 149–158 | 149–158 | 73 |
+| 4 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 100–140 | 100–140 | 137 |
+| 5 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 334–372 | 334–372 | 169 |
+| 6 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 545–605 | 545–605 | 103 |
+| 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 905–945 | 905–945 | 100 |
+| 8 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 1035–1110 | 1035–1110 | 165 |
+| 9 | `app/src/lib/features/settings/VaultFolderRecovery.svelte` | dòng 134–181 | 134–181 | 82 |
+| 10 | `app/src/lib/features/settings/backup-text.ts` | dòng 1–60 | 1–60 | 181 |
+| 11 | `app/src/app/TitleBar.svelte` | dòng 58–75 | 58–75 | 39 |
+
+## Mục tiêu
+
+Ổ đích đầy nên lượt sao lưu lỗi. Tác giả đóng thẻ việc nền, vẫn thấy ở thẻ sao lưu câu «Ổ đích đã đầy nên chưa sao lưu hoặc xuất được.» và nút chính «Thử lại». Thu cửa sổ còn 360 px, câu đó vẫn đọc được, không bị ép thành cột tám dòng.
+
+Sửa các dòng 29, 30, 31, 32, 34 của sổ nợ hình, cộng hai câu chủ dự án chốt 28/12 13:32. Dòng 33 ở P-E17.
+
+## Bất biến
+
+1. **Chỉ đổi hình.** Không đổi hành vi, dữ liệu, bàn phím, tên đọc cho trình đọc màn hình, trừ chỗ bảng dưới nói rõ. Ca thử cũ chỉ sửa khi nó đang so đúng con số hay chữ bị đổi; ghi từng ca ở PR.
+2. **Màu và cỡ qua token** ở `tokens.css`, không ghi mã màu trong màn. Token mới có đủ sáu chủ đề và dùng được ở Tương phản cao.
+3. **Giá trị lấy từ sổ nợ hình**, không cần mở canvas. Chỗ sổ ghi khác bảng «Đã chốt» dưới đây thì theo «Đã chốt».
+4. **Chữ vẫn đọc được:** chữ thường 4,5:1, viền điều khiển và vòng focus 3:1, ở cả sáu chủ đề (ca tương phản sẵn có).
+
+## Đã chốt
+
+| Dòng | Chốt |
+|---|---|
+| 29 | Câu lý do lấy từ `backupError` đang dùng cho thẻ việc nền. Màn giữ lỗi của lượt gần nhất theo từng phạm vi, kể cả khi đã đóng thẻ việc nền, tới lượt sao lưu kế tiếp của phạm vi đó. Mở lại app mà chỉ còn trạng thái `failed` thì không đoán lý do: ghi như nay. Vẫn nêu gói còn giữ. |
+| 30 | Dấu trạng thái vẽ bằng CSS: chấm đặc, chấm rỗng, ô vuông; chữ trạng thái luôn đi kèm nên không chỉ dựa vào màu. Dải ghi thêm lý do ngắn chỉ khi biết lý do. |
+| 31 | Dấu cách trước đoạn cuối phải còn (`white-space: pre` ở phần đầu hoặc cách tương đương). Tên dài vẫn cắt bằng «…». Đây là chỗ duy nhất được sửa ở `TitleBar.svelte`. |
+| 32 | Cột trái dùng `--color-bg-side`. Biểu tượng Dữ liệu hình trụ, cùng nét với các biểu tượng khác. |
+| 34 | **Khác canvas:** không điền sẵn thư mục cũ, vì hộp này mở khi thư mục cũ không còn thấy. Chưa chọn thì ghi «Chưa chọn thư mục», nút «Dựng lại» khóa như nay. Bỏ câu «Hỏi khi sao lưu» ở đây. |
+| Tiêu đề «Dữ liệu» | Đổi theo chuẩn chung của app: `--font-size-page-title`, phông giao diện, như Thư viện và Tìm kiếm. Tiêu đề các nhóm Cài đặt khác cùng kiểu thì đổi theo. |
+| 360 px | Thẻ sao lưu xếp dọc: dấu và chữ một hàng, nút xuống hàng dưới; cột chữ rộng ít nhất 200 px. |
+
+**Token dùng chung của năm phiếu sửa hình.** Phiếu nào gộp trước thì thêm token nó cần, đúng tên và giá trị này; phiếu sau lấy `main` và dùng lại, không đặt tên khác.
+
+| Token | Sáng, Theo hệ thống | Giấy ấm | Ngà | Đồng cỏ | Tối |
+|---|---|---|---|---|---|
+| `--color-control-line` (viền điều khiển) | `#77857D` | `#7A8274` | `#7A887D` | `#76857B` | `#8C9C92` |
+| `--color-bg-side` (nền cột trái, dải trạng thái) | `#E9EEE9` | `#EFE9DB` | `#F2F4EC` | `#E4EEE3` | `#141C18` |
+| `--color-error-text` | `#8A2A1D` | `#8A2A1D` | `#8A2A1D` | `#8A2A1D` | `#F4B3A6` |
+## Phạm vi sửa
+
+`app/src/lib/features/settings/`, `app/src/app/TitleBar.svelte` (dòng 31), `app/src/lib/ui/token/tokens.css`, tệp chữ của Cài đặt, `app/tests/backup-settings.spec.js`, `window-frame.spec.js`. PR #955 cũng sửa `SettingsPage.svelte`: bên gộp sau lấy `main`. Không sửa sổ nợ hình (TL ghi kết quả khi đóng phiếu, tránh xung đột giữa năm phiếu).
+
+## Hợp đồng
+
+Không đổi lệnh, kiểu dữ liệu, danh mục, migration. Chữ mới thêm vào tệp chữ của màn đó, chỉ những câu nêu ở «Đã chốt».
+
+## Miền hỗ trợ
+
+- Trong miền: sáu chủ đề, Tương phản cao của Windows; cửa sổ 1.440, 840 và 360 px.
+- Ngoài miền: máy khách không phải Windows; phóng chữ của trình duyệt quá 200%.
+
+## Tiến độ
+
+- [ ] Ca đỏ cho các dòng Rõ
+- [ ] Sửa theo bảng
+- [ ] Ảnh, bảng đo, bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Năm dòng của sổ và hai câu bổ sung đúng theo bảng Đã chốt.
+- [ ] Lỗi ổ đầy, mất ổ đích, không có quyền ghi: thẻ nêu đúng lý do, còn sau khi đóng thẻ việc nền, hết sau lượt sao lưu thành công.
+- [ ] Hai phạm vi cùng lỗi khác lý do: thẻ nêu lý do của phạm vi đang hiện, không lẫn.
+- [ ] Trình đọc màn hình đọc lý do một lần, không đọc lại mỗi lần vẽ.
+- [ ] Tiêu đề khung: «Cài đặt · Dữ liệu · Kho và sao lưu» đủ dấu cách, cả khi phần đầu bị cắt.
+- [ ] 360 px: chữ trong thẻ không quá bốn dòng với câu dài nhất, không cuộn ngang.
+- [ ] Bộ thử của P-B26, P-B36, P-B61 đạt.
+- [ ] Ảnh trước và sau ở 1.440 px của mỗi dòng trong bảng đặt ở thân PR, chủ đề Sáng; ba dòng Rõ nhất thêm chủ đề Tối. Không commit ảnh.
+- [ ] Bảng ở Bàn giao: mỗi dòng của sổ, giá trị đo được sau khi sửa (`getComputedStyle` hoặc kích thước hộp).
+- [ ] `pnpm` (check, lint, format:check, build), Node và Playwright đạt; CI xanh.
+- [ ] **Người kiểm:** xem trên app Windows.
+
+## Không làm
+
+Ghi lý do lỗi vào kho hay Rust; đổi luồng dựng lại, nối lại; thẻ việc nền (P-E17); Nhập và Xuất.
+
+## Bàn giao
+
+Điền trước khi mở PR.
