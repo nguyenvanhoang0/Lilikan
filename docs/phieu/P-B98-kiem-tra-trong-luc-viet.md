@@ -135,7 +135,7 @@ Chạy trên Doc thật; lõi và lệnh Tauri; phần chỉnh ngưỡng ở Cà
 
 **Câu hỏi cho TL**
 
-1. Kho chỉ đọc: phiếu chỉ nói «Gắn mờ», nên «Bỏ qua» vẫn bấm được (đang giữ trong bộ nhớ). Khi lưu điều bỏ qua vào kho thì có làm mờ không? (Người duyệt vòng 1 nghiêng về làm mờ; chờ chủ dự án chốt, không chặn gộp.)
+1. Kho chỉ đọc: phiếu chỉ nói «Gắn mờ», nên «Bỏ qua» vẫn bấm được (đang giữ trong bộ nhớ). Khi lưu điều bỏ qua vào kho thì có làm mờ không? **Trả lời (chủ dự án, 28/12 08:12):** có, làm mờ như «Gắn», kèm cùng câu giải thích. Phiếu nối Kiểm tra vào Soạn thảo thật làm việc này; màn mẫu giữ như nay.
 
 Câu 2 cũ (có thể phải bỏ qua hai lần khi từ lặp kéo dài quá 100 tiếng): người duyệt trả lời hợp đồng đã nêu, giữ như mã.
 
