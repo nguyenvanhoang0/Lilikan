@@ -2,26 +2,28 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** cột Kiểm tra của Soạn thảo; sao lưu.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1022](https://github.com/nguyenvanhoang0/Lilikan/pull/1022). Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1022](https://github.com/nguyenvanhoang0/Lilikan/pull/1022), vòng 2 [#1033](https://github.com/nguyenvanhoang0/Lilikan/pull/1033). PR #956 (P-A64) đang sửa `reconcile.rs`, `story_copy.rs`: ai gộp sau lấy `main`. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15.
 
-- **Làn** A · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #1022 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #1033 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B98](P-B98-kiem-tra-trong-luc-viet.md) đã gộp); **Mở khóa** [P-E27](P-E27-noi-kiem-tra-khi-viet.md)
 
 ## Mục lục đọc
 
-**9 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A78`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**11 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A78`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/writing-checks/check-book.ts` | dòng 1–60 | 1–60 | 225 |
 | 2 | `app/src/lib/features/writing-checks/checks.ts` | dòng 1–60 | 1–60 | 261 |
-| 3 | `docs/phieu/P-B98-kiem-tra-trong-luc-viet.md` | dòng 30–60 | 30–60 | 743 |
-| 4 | `app/src/lib/features/writing-checks/checks.ts` | dòng 170–310 | 170–310 | 486 |
-| 5 | `crates/lilikan-core/src/foundation/n3_editor/relocation.rs` | dòng 34–77 | 34–77 | 250 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/records.rs` | dòng 79–130 | 79–130 | 150 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1200–1219 | 1200–1219 | 81 |
-| 8 | `crates/lilikan-core/src/foundation/n1_vault/package/reader/identity.rs` | dòng 55–90 | 55–90 | 111 |
-| 9 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot/document_records.rs` | dòng 50–74 | 50–74 | 133 |
+| 3 | `app/src/lib/features/writing-checks/checks.ts` | dòng 170–310 | 170–310 | 486 |
+| 4 | `crates/lilikan-core/src/foundation/n3_editor/relocation.rs` | dòng 34–77 | 34–77 | 250 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/records.rs` | dòng 79–130 | 79–130 | 150 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1200–1219 | 1200–1219 | 81 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/package/reader/identity.rs` | dòng 55–90 | 55–90 | 111 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot/document_records.rs` | dòng 50–74 | 50–74 | 133 |
+| 9 | `crates/lilikan-core/src/foundation/n3_editor/rebuild_rows.rs` | dòng 7–25 | 7–25 | 85 |
+| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 684–755 | 684–755 | 259 |
+| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 452–488 | 452–488 | 149 |
 
 ## Mục tiêu
 
@@ -34,11 +36,11 @@ Tác giả bỏ qua «bỗng» ở Chương 12 với phạm vi «Chương này»
 ## Hợp đồng
 
 - Bảng mới một dòng mỗi điều bỏ qua: ID (là `op_id` của lệnh thêm), ngữ cảnh, phạm vi `here`, `doc`, `story`, Doc (có khi và chỉ khi phạm vi không phải `story`), khóa so, các ID đoạn xếp tăng dần, tiêu đề và chi tiết để hiện lại, giờ. **Không có cột mã quy tắc:** tiền tố của khóa đã phân loại. Lõi giữ nguyên chuỗi khóa do giao diện đưa (có thể chứa ID đoạn), không tính lại luật kiểm tra.
-- **Cùng một điều** là cùng ngữ cảnh, phạm vi, Doc, khóa **và** tập ID đoạn; bỏ qua lại thì trả dòng đang có. «gió» ở hai chỗ khác nhau với phạm vi `here` là hai dòng.
+- **Cùng một điều** là cùng ngữ cảnh, phạm vi, Doc, khóa **và** tập ID đoạn; bỏ qua lại thì trả dòng đang có. «gió» ở hai chỗ khác nhau với phạm vi `here` là hai dòng. Dòng `story` có Doc trống vẫn phải duy nhất: SQLite coi hai ô trống là khác nhau nên cần chỉ mục duy nhất riêng cho phạm vi này.
 - Giới hạn mới ở `[kiem_tra]`: khóa 500 ký tự, 200 ID đoạn, tiêu đề và chi tiết mỗi cái 500 ký tự; quá thì `input.invalid` nêu trường. 5.000 dòng mỗi Truyện là cỡ thử, không chặn; `list` không phân trang.
-- Lệnh `ed_check_dismissal_list`, `ed_check_dismissal_add`, `ed_check_dismissal_remove`; add và remove có `op_id`. `list` nhận Doc đang xem, trả dòng của Doc cộng dòng `story` cùng ngữ cảnh. Phạm vi `story` với bản thảo của Thư viện: `input.invalid`.
+- Lệnh `ed_check_dismissal_list`, `ed_check_dismissal_add`, `ed_check_dismissal_remove`; add và remove có `op_id`; gửi lại `op_id` của add mà khác nội dung: `conflict.state`. Gỡ điều đã gỡ: thành công, không ghi gì. `list` nhận Doc đang xem, trả dòng của Doc cộng dòng `story` cùng ngữ cảnh. Phạm vi `story` với bản thảo của Thư viện: `input.invalid`.
 - Doc hoặc Truyện bị Lưu trữ thì dòng còn. Dời bản thảo sang ngữ cảnh khác thì dòng của Doc đi theo (`move_doc_rows`).
-- Gói sao lưu mang theo cả dòng `story` (Doc trống). Sao chép cả Truyện đổi ID của dòng, ngữ cảnh, Doc; giữ nguyên chuỗi khóa và ID đoạn. Nhập gộp gặp điều đã có trong kho thì dùng lại dòng trong kho.
+- Gói sao lưu mang theo cả dòng `story` (Doc trống). Sao chép cả Truyện đổi ID của dòng, ngữ cảnh, Doc; giữ nguyên chuỗi khóa và ID đoạn. Luật sao chép tìm cha theo cả ngữ cảnh và Doc, nếu không dòng `story` giữ ID gốc. Nhập gộp gặp điều đã có trong kho thì dùng lại dòng trong kho; Doc ở hai bên khác nhau thì giữ bản kho, không nhận điều mới của gói cho Doc đó (như `doc_notes`).
 - Điều bỏ qua đi theo Doc: mọi phiên bản của cùng Doc cùng thấy; Doc khác (bản dịch riêng) thì không.
 
 ## Miền hỗ trợ
@@ -55,11 +57,12 @@ Tác giả bỏ qua «bỗng» ở Chương 12 với phạm vi «Chương này»
 ## Nghiệm thu
 
 - [ ] Ca ở Mục tiêu qua lệnh thật, gồm vòng sao lưu và phục hồi.
-- [ ] Gửi lại `op_id`; gỡ điều đã gỡ; kho chỉ đọc `vault.read_only`.
+- [ ] Gửi lại `op_id`, cùng và khác nội dung; gỡ điều đã gỡ. Kho chỉ đọc: thêm và gỡ trả `vault.read_only`, `list` vẫn đọc được.
+- [ ] Bỏ qua «bỗng» phạm vi `story` hai lần, khác `op_id`: một dòng.
 - [ ] Hai Truyện không thấy điều bỏ qua của nhau.
 - [ ] «gió» bỏ qua ở hai chỗ là hai dòng, gỡ một còn một; ID đoạn gửi khác thứ tự vẫn là một dòng.
 - [ ] Dòng `story` qua sao lưu, phục hồi; Sao chép cả Truyện rồi gỡ ở bản sao thì bản gốc còn.
-- [ ] Dời bản thảo sang Truyện khác: dòng đi theo. Hai kho cùng có một điều khác ID, nhập gộp: một dòng.
+- [ ] Dời bản thảo sang Truyện khác: dòng đi theo. Hai kho cùng Doc như nhau, cùng một điều khác ID, nhập gộp: một dòng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
