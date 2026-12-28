@@ -8,11 +8,12 @@
   import type { SoftwareLicense } from "./settings";
 
   interface Props {
+    live?: boolean;
     licenses: readonly SoftwareLicense[];
     onshortcuts: () => void;
   }
 
-  let { licenses, onshortcuts }: Props = $props();
+  let { live = false, licenses, onshortcuts }: Props = $props();
 
   type Reading = "guide" | "font_license" | "software_license";
 
@@ -21,7 +22,24 @@
 
   const text = (key: string) => t(`settings_general.help.${key}`);
 
+  let notices = $state<string | null>(null);
+  let failed = $state(false);
+  let generation = 0;
+  async function load() {
+    const id = ++generation;
+    failed = false;
+    notices = null;
+    try {
+      const response = await globalThis.fetch("/THIRD-PARTY-NOTICES.txt");
+      if (!response.ok) throw new Error("Cannot load notices");
+      const body = await response.text();
+      if (id === generation) notices = body;
+    } catch {
+      if (id === generation) failed = true;
+    }
+  }
   function read(next: Reading) {
+    if (live && next === "software_license") void load();
     reading = next;
     open = true;
   }
@@ -55,11 +73,15 @@
     tabindex="0"
   >
     {#if reading === "software_license"}
-      <ul>
-        {#each licenses as { name, license } (name)}
-          <li><strong>{name}</strong> · {license}</li>
-        {/each}
-      </ul>
+      {#if live}
+        {#if failed}<p>{text("failed")}</p>
+          <Button label={text("retry")} onclick={() => void load()} />
+        {:else if notices !== null}<div class="notices">{notices}</div>{/if}
+      {:else}<ul>
+          {#each licenses as { name, license } (name)}
+            <li><strong>{name}</strong> · {license}</li>
+          {/each}
+        </ul>{/if}
     {:else}
       {reading === "guide" ? text("guide.body") : fontLicense}
     {/if}
@@ -73,6 +95,10 @@
 </Dialog>
 
 <style>
+  .notices {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
   .crumb {
     margin: 0 0 var(--space-2);
     color: var(--color-text-muted);

@@ -64,21 +64,21 @@ Trong app thật, tác giả mở Cài đặt, đổi Chủ đề sang Ngà: mà
 
 - [x] Ca đỏ theo Nghiệm thu trên cầu mẫu
 - [x] Đọc, ghi, áp ba thiết lập; bản chép lúc khởi động
-- [ ] Khung Cài đặt chung, nhóm Dữ liệu, địa chỉ, Ctrl+,
+- [x] Khung Cài đặt chung, nhóm Dữ liệu, địa chỉ, Ctrl+,
 - [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu; tải lại trang thì khung hình đầu tiên đã có `data-chu-de="nga"`.
-- [ ] Kho A chủ đề Ngà, kho B Tối: mở B thì đổi sang Tối, về A lại Ngà.
-- [ ] `cfg_local_set` trả lỗi: màu và nút trở về giá trị cũ, có câu báo.
-- [ ] Đổi chủ đề ba lần liền khi lượt ghi đầu còn chờ: giá trị cuối trên màn và trong kho là một.
-- [ ] `localStorage` ném lỗi hoặc chứa chữ lạ: app mở bình thường.
-- [ ] Đang sao lưu, sang nhóm Giao diện, sang Thư viện rồi về: tiến độ còn, không chạy lại.
+- [x] Ca ở Mục tiêu; tải lại trang thì khung hình đầu tiên đã có `data-chu-de="nga"`.
+- [x] Kho A chủ đề Ngà, kho B Tối: mở B thì đổi sang Tối, về A lại Ngà.
+- [x] `cfg_local_set` trả lỗi: màu và nút trở về giá trị cũ, có câu báo.
+- [x] Đổi chủ đề ba lần liền khi lượt ghi đầu còn chờ: giá trị cuối trên màn và trong kho là một.
+- [x] `localStorage` ném lỗi hoặc chứa chữ lạ: app mở bình thường.
+- [x] Đang sao lưu, sang nhóm Giao diện, sang Thư viện rồi về: tiến độ còn, không chạy lại.
 - [ ] Dòng nhắc chọn nơi sao lưu mở đúng nhóm Dữ liệu; `backup-settings`, `backup-b28`, `drafts`, `settings-general`, `export-markdown` (`*.spec.js`) đạt, chỉ đổi đường vào khi cần.
-- [ ] Đổi cỡ trang ở Thư viện rồi mở Cài đặt, và ngược lại: khớp nhau.
-- [ ] Ô tìm không ra dòng nào đang ẩn. Mỗi phím trong danh sách có một ca nhấn thật.
-- [ ] Ctrl+, khi Chương còn chữ chưa lưu: lưu rồi mở; lưu lỗi thì ở lại.
+- [x] Đổi cỡ trang ở Thư viện rồi mở Cài đặt, và ngược lại: khớp nhau.
+- [x] Ô tìm không ra dòng nào đang ẩn. Mỗi phím trong danh sách có một ca nhấn thật.
+- [x] Ctrl+, khi Chương còn chữ chưa lưu: lưu rồi mở; lưu lỗi thì ở lại.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** trên Windows, đặt Tối, đóng, mở lại: không nháy trắng. (chờ người kiểm)
 

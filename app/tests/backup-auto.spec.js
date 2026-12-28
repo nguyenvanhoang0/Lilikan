@@ -177,6 +177,10 @@ test("ca 15, 18: a resumed chapter reports opened once it is editable, and a sec
     commands.indexOf("edDocOpen"),
   );
   await link(page, "Cài đặt").click();
+  await page
+    .locator("[data-settings-general] nav button")
+    .filter({ hasText: "Dữ liệu" })
+    .click();
   await button(page, "Phục hồi toàn Thư viện…").click();
   const dialog = page.getByRole("dialog");
   await button(dialog, "Tiếp").click();
@@ -211,6 +215,10 @@ test("ca 7: the library asks for a destination, and stops asking once one is cho
     key: SETTINGS_KEY,
   });
   await link(page, "Cài đặt").click();
+  await page
+    .locator("[data-settings-general] nav button")
+    .filter({ hasText: "Dữ liệu" })
+    .click();
   await button(page, "Đổi nơi lưu…").first().click();
   await expect(
     page.getByText(
@@ -274,6 +282,10 @@ for (const chosen of [true, false]) {
     await expect(page.getByText(text, { exact: true })).toBeVisible();
     await button(page, "Để sau, vẫn viết").click();
     await link(page, "Cài đặt").click();
+    await page
+      .locator("[data-settings-general] nav button")
+      .filter({ hasText: "Dữ liệu" })
+      .click();
     await expect(page.getByText(text, { exact: true })).toBeVisible();
   });
 }

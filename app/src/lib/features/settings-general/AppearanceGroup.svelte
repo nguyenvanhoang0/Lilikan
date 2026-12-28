@@ -17,13 +17,15 @@
   } from "./settings";
 
   interface Props {
+    visibleRows?: readonly string[];
     values: AppearanceValues;
     disabled: boolean;
     onchange: (values: AppearanceValues) => void;
   }
 
-  let { values, disabled, onchange }: Props = $props();
+  let { visibleRows, values, disabled, onchange }: Props = $props();
 
+  const shown = (id: string) => !visibleRows || visibleRows.includes(id);
   type Choice =
     | "scrollbar"
     | "navPosition"
@@ -64,64 +66,100 @@
   </SettingRow>
 {/snippet}
 
-<section class="block">
-  <h3>{text("block.theme")}</h3>
-  <SettingRow
-    id="theme"
-    label={text("theme")}
-    description={text("theme.description")}
-    explanation={text("theme.explanation")}
+{#if shown("theme") || shown("scrollbar") || shown("nav_position")}<section
+    class="block"
   >
-    <Dropdown
-      label={text("theme")}
-      options={THEMES.map((value) => ({
-        value,
-        label: text(`theme.${value}`),
-      }))}
-      value={values.theme}
-      {disabled}
-      onchange={(value: string) =>
-        set({ theme: THEMES.find((theme) => theme === value) ?? values.theme })}
-    />
-  </SettingRow>
-  {@render choice("scrollbar", "scrollbar", SCROLLBARS, true)}
-  {@render choice("nav_position", "navPosition", NAV_POSITIONS, false)}
-</section>
-
-<section class="block">
-  <h3>{text("block.library")}</h3>
-  {@render choice("library_view", "libraryView", LIBRARY_VIEWS, true)}
-  {@render choice("page_size", "pageSize", PAGE_SIZES, false)}
-</section>
-
-<section class="block">
-  <h3>{text("block.status")}</h3>
-  <SettingRow
-    id="status_items"
-    label={text("status_items")}
-    description={text("status_items.description")}
-    explanation={text("status_items.explanation")}
-    stacked
-  >
-    <div class="checks" role="group" aria-label={text("status_items")}>
-      {#each STATUS_ITEMS as item (item)}
-        <Checkbox
-          label={text(`status_items.${item}`)}
-          checked={values.statusItems[item]}
+    <h3>{text("block.theme")}</h3>
+    {#if shown("theme")}<SettingRow
+        id="theme"
+        label={text("theme")}
+        description={text("theme.description")}
+        explanation={text("theme.explanation")}
+      >
+        <Dropdown
+          label={text("theme")}
+          options={THEMES.map((value) => ({
+            value,
+            label: text(`theme.${value}`),
+          }))}
+          value={values.theme}
           {disabled}
-          onchange={(checked: boolean) =>
-            set({ statusItems: { ...values.statusItems, [item]: checked } })}
+          onchange={(value: string) =>
+            set({
+              theme: THEMES.find((theme) => theme === value) ?? values.theme,
+            })}
         />
-      {/each}
-    </div>
-  </SettingRow>
-</section>
+      </SettingRow>{/if}
+    {#if shown("scrollbar")}{@render choice(
+        "scrollbar",
+        "scrollbar",
+        SCROLLBARS,
+        true,
+      )}{/if}
+    {#if shown("nav_position")}{@render choice(
+        "nav_position",
+        "navPosition",
+        NAV_POSITIONS,
+        false,
+      )}{/if}
+  </section>{/if}
 
-<section class="block">
-  <h3>{text("block.frames")}</h3>
-  {@render choice("page_target", "pageTarget", PAGE_TARGETS, true)}
-  {@render choice("frame_gap", "frameGap", FRAME_GAPS, true)}
-</section>
+{#if shown("library_view") || shown("page_size")}<section class="block">
+    <h3>{text("block.library")}</h3>
+    {#if shown("library_view")}{@render choice(
+        "library_view",
+        "libraryView",
+        LIBRARY_VIEWS,
+        true,
+      )}{/if}
+    {#if shown("page_size")}{@render choice(
+        "page_size",
+        "pageSize",
+        PAGE_SIZES,
+        false,
+      )}{/if}
+  </section>{/if}
+
+{#if shown("status_items")}<section class="block">
+    <h3>{text("block.status")}</h3>
+    {#if shown("status_items")}<SettingRow
+        id="status_items"
+        label={text("status_items")}
+        description={text("status_items.description")}
+        explanation={text("status_items.explanation")}
+        stacked
+      >
+        <div class="checks" role="group" aria-label={text("status_items")}>
+          {#each STATUS_ITEMS as item (item)}
+            <Checkbox
+              label={text(`status_items.${item}`)}
+              checked={values.statusItems[item]}
+              {disabled}
+              onchange={(checked: boolean) =>
+                set({
+                  statusItems: { ...values.statusItems, [item]: checked },
+                })}
+            />
+          {/each}
+        </div>
+      </SettingRow>{/if}
+  </section>{/if}
+
+{#if shown("page_target") || shown("frame_gap")}<section class="block">
+    <h3>{text("block.frames")}</h3>
+    {#if shown("page_target")}{@render choice(
+        "page_target",
+        "pageTarget",
+        PAGE_TARGETS,
+        true,
+      )}{/if}
+    {#if shown("frame_gap")}{@render choice(
+        "frame_gap",
+        "frameGap",
+        FRAME_GAPS,
+        true,
+      )}{/if}
+  </section>{/if}
 
 <style>
   /* `SegmentedControl` chung khóa cả nhóm mà lựa chọn đang chọn vẫn đậm; mờ theo A22 `.seg`. */
