@@ -9,20 +9,20 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A74`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A74`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/archive.rs` | dòng 56–125 | 56–125 | 371 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/archive.rs` | dòng 206–245 | 206–245 | 134 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/archive.rs` | dòng 56–144 | 56–144 | 452 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/archive.rs` | dòng 225–264 | 225–264 | 134 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 136–215 | 136–215 | 214 |
-| 4 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 254–445 | 254–445 | 608 |
+| 4 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 254–445 | 254–445 | 613 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 454–500 | 454–500 | 149 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 417–480 | 417–480 | 278 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/review_commands.rs` | dòng 89–162 | 89–162 | 340 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/review_commands.rs` | dòng 192–264 | 192–264 | 213 |
 | 9 | `crates/lilikan-core/src/foundation/n2_library/draft_move.rs` | dòng 52–140 | 52–140 | 300 |
-| 10 | `crates/lilikan-core/src/foundation/n2_library/volume_lifecycle.rs` | dòng 82–99 | 82–99 | 112 |
+| 10 | `crates/lilikan-core/src/foundation/n2_library/volume_lifecycle.rs` | dòng 82–100 | 82–100 | 128 |
 | 11 | `app/src/lib/features/archive/archive.ts` | dòng 128–165 | 128–165 | 231 |
 | 12 | `docs/phieu/P-B80-luu-tru-xoa-khoi-phuc.md` | dòng 45–64 | 45–64 | 986 |
 
