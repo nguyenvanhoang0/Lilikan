@@ -34,7 +34,7 @@ test("captures in a story, edits, tags and restores across reloads", async ({
   page,
 }) => {
   await start(page);
-  await button(page, "Ghi ý").click();
+  await button(page, "Ghi ý").first().click();
   const dialog = page.getByRole("dialog");
   await expect(button(dialog, "Ghi ý")).toBeDisabled();
   await dialog.getByRole("combobox", { name: "Nơi chứa" }).click();
@@ -193,7 +193,7 @@ test("captures in the selected story and sets review state", async ({
   page,
 }) => {
   await start(page);
-  await button(page, "Ghi ý").click();
+  await button(page, "Ghi ý").first().click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: "Nơi chứa" }).click();
   await page.getByRole("option", { name: "Mùa gió chướng" }).first().click();
@@ -354,4 +354,139 @@ test("leaving the embedded library tab waits for a failed update", async ({
   await expect.poll(() => calls(page, "ideaUpdate")).toHaveLength(2);
   await page.getByRole("tab", { name: /Bản thảo/ }).click();
   await expect(detail(page)).toHaveCount(0);
+});
+
+test("B1 saves replacement after blank pause across reload", async ({
+  page,
+}) => {
+  await start(page);
+  await capture(page);
+  await page.clock.install();
+  await editor(page).fill("");
+  await page.clock.fastForward(1200);
+  await editor(page).fill("Viết lại hoàn toàn");
+  await page.clock.fastForward(2500);
+  expect
+    .soft((await calls(page, "ideaUpdate")).at(-1)?.body)
+    .toBe("Viết lại hoàn toàn");
+  await editor(page).blur();
+  await page.reload();
+  await button(page, "Mở ý").first().click();
+  await expect(editor(page)).toHaveValue("Viết lại hoàn toàn", {
+    timeout: 2000,
+  });
+});
+for (const code of ["db.busy", "op.timeout", "conflict.state"]) {
+  test("B1 edit then blur after " + code, async ({ page }) => {
+    await start(page);
+    await capture(page);
+    await fault(page, {
+      command: "ideaUpdate",
+      code,
+      after: code === "op.timeout",
+    });
+    await editor(page).fill("Một");
+    await editor(page).blur();
+    await expect(detail(page).getByRole("alert")).toBeVisible();
+    await editor(page).fill("Hai");
+    await editor(page).blur();
+    const updates = await calls(page, "ideaUpdate");
+    if (code === "conflict.state") {
+      expect(updates).toHaveLength(1);
+      await expect(editor(page)).toHaveValue("Hai");
+      return;
+    }
+    expect(updates.map((r) => r.body)).toEqual(
+      code === "op.timeout" ? ["Một", "Một", "Hai"] : ["Một", "Hai"],
+    );
+    if (code === "op.timeout") {
+      expect(updates[1]).toEqual(updates[0]);
+      expect(updates[2].expected_rev).toBe(updates[0].op_id);
+    }
+  });
+}
+
+test("undo waits for archive refresh and ignores unrelated draft errors", async ({
+  page,
+}) => {
+  await start(page);
+  await capture(page);
+  await capture(page, "Ý khác");
+  await fault(page, { command: "ideaList", hold: true });
+  await button(detail(page), "Lưu trữ").click();
+  await expect
+    .poll(() => page.evaluate(() => window.lilikanSample.held.length))
+    .toBe(1);
+  await expect.soft(button(page, "Hoàn tác")).toHaveCount(0, { timeout: 300 });
+  await page.evaluate(() => window.lilikanSample.held.shift()());
+  await button(page, "Mở ý").click();
+  await fault(page, { command: "ideaUpdate", code: "db.busy" });
+  await editor(page).fill("Bản nháp");
+  await editor(page).blur();
+  await expect(detail(page).getByRole("alert")).toBeVisible();
+  await button(page, "Hoàn tác").click();
+  await expect
+    .poll(() => calls(page, "ideaRestore"), { timeout: 2000 })
+    .toHaveLength(1);
+  await expect(editor(page)).toHaveValue("Bản nháp");
+});
+test("failed archive does not lock a different idea", async ({ page }) => {
+  await start(page);
+  await capture(page);
+  await capture(page, "Ý khác");
+  await fault(page, { command: "ideaArchive", code: "module.off" });
+  await button(detail(page), "Lưu trữ").click();
+  await expect(
+    page.locator("[data-ideas-main]").getByRole("alert"),
+  ).toBeVisible();
+  await button(
+    page.locator("[data-idea-id]").filter({ hasText: body }),
+    "Mở ý",
+  ).click();
+  await expect(editor(page)).toHaveValue(body);
+  await expect(button(detail(page), "Lưu trữ")).toBeEnabled({ timeout: 2000 });
+});
+test("filter supersedes failed cursor and autosave preserves expanded list", async ({
+  page,
+}) => {
+  await start(page);
+  await capture(page);
+  await page.evaluate(() => {
+    const data = JSON.parse(sessionStorage.getItem("lilikan.ideas"));
+    const [row] = data.rows;
+    data.rows = Array.from({ length: 26 }, (_, i) => ({
+      ...row,
+      idea: { ...row.idea, id: crypto.randomUUID(), body: row.idea.body + i },
+    }));
+    sessionStorage.setItem("lilikan.ideas", JSON.stringify(data));
+  });
+  await page.reload();
+  await expect(button(page, "Hiện thêm")).toBeVisible();
+  await fault(page, { command: "ideaList", code: "db.busy" });
+  await button(page, "Hiện thêm").click();
+  await expect(button(page, "Thử lại")).toBeVisible();
+  await page.locator("[data-search] input").fill("mai cheo");
+  await expect
+    .poll(async () => (await calls(page, "ideaList")).at(-1)?.text)
+    .toBe("mai cheo");
+  await expect.soft(button(page, "Thử lại")).toHaveCount(0, { timeout: 1000 });
+  await button(page, "Hiện thêm").click();
+  const rows = page.locator("[data-idea-id]");
+  await expect(rows).toHaveCount(26);
+  await button(rows.last(), "Mở ý").click();
+  await editor(page).fill(body + " mới");
+  await editor(page).blur();
+  await expect(rows.first()).toContainText("mới");
+  await expect(rows).toHaveCount(26, { timeout: 1500 });
+});
+test("A26 empty actions, reset and short use label", async ({ page }) => {
+  await start(page);
+  await expect(button(page, "Ghi ý")).toHaveCount(2);
+  await capture(page);
+  await page.locator("[data-search] input").fill("Không khớp");
+  await button(page, "Bỏ lọc").click();
+  await expect(page.locator("[data-search] input")).toBeFocused();
+  await expect(page.locator("[data-idea-id] > span").nth(2)).toContainText(
+    /Mới · Chưa gắn$/,
+  );
 });

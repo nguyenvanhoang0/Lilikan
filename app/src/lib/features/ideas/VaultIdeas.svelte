@@ -12,6 +12,7 @@
   import type { IdeaUseSummary } from "../../types/gen/IdeaUseSummary";
   import type { Story } from "../../types/gen/Story";
   import type { LibraryId } from "../../types/gen/LibraryId";
+  import EmptyState from "../../ui/basic/EmptyState.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import TextField from "../../ui/basic/TextField.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
@@ -46,7 +47,6 @@
     next = $state.raw<IdeaCursor | null>(null);
   let total = $state(0),
     loading = $state(true),
-    problem = $state(""),
     busy = $state(false);
   let editor = $state.raw<IdeaEditor>(),
     available = $state.raw<IdeaTag[]>([]),
@@ -63,7 +63,11 @@
     delay: ReturnType<typeof globalThis.setTimeout>,
     generation = 0,
     selection = 0;
-  let retry = $state.raw<() => void>();
+  type Failure = { target: string; problem: string; retry: () => void };
+  let failures = $state.raw<Failure[]>([]);
+  const locked = $derived(
+    failures.some((f) => f.target === editor?.data.idea.id),
+  );
   let heading = $state<HTMLElement>();
   const archived = $derived(life === "archived");
   const choices = $derived([
@@ -84,24 +88,27 @@
     value,
     label: t(value === "all" ? "ideas.filter.use.all" : "ideas.use." + value),
   }));
-  const summary = (counts: IdeaUseSummary) =>
+  const summary = (counts: IdeaUseSummary, short = false) =>
     USE_CODES.filter((k) => counts[k])
       .map((k) =>
         t("ideas.live.uses", { kind: t("ideas.use." + k), count: counts[k] }),
       )
-      .join(" · ") || t("ideas.detail.no_use");
+      .join(" · ") || t(short ? "ideas.use.none" : "ideas.detail.no_use");
   const writable = $derived(
     !readonly &&
       !!editor?.data.idea.revision_id &&
       !editor.data.idea.archived &&
       !busy &&
-      !retry,
+      !locked,
   );
-  function failure(error: unknown, again?: () => void) {
+  function failure(error: unknown, again: () => void, target: string) {
     if (isAppError(error) && error.code === "module.off")
       api.features.invalidate();
-    problem = message(error);
-    retry = again;
+    clearFailure(target);
+    failures = [...failures, { target, problem: message(error), retry: again }];
+  }
+  function clearFailure(target: string) {
+    failures = failures.filter((f) => f.target !== target);
   }
   async function init() {
     try {
@@ -121,24 +128,33 @@
       await load();
     } catch (error) {
       loading = false;
-      failure(error, () => void init());
+      failure(error, () => void init(), "init");
     }
   }
-  async function load(cursor?: IdeaCursor) {
+  async function load(cursor?: IdeaCursor, keep = 0) {
+    clearFailure("list");
     const current = ++generation;
     loading = true;
     try {
-      const res = await api.ideaList({
+      const request = {
         scope_id: scope || undefined,
         archived,
         limit: DEFAULT_PAGE_SIZE,
-        cursor,
+
         lifecycle_code: archived || life === "all" ? undefined : life,
         use_code: use === "all" ? undefined : use,
         tag_name: tag || undefined,
         text: archived ? undefined : text || undefined,
-      });
+      };
+      const res = await api.ideaList({ ...request, cursor });
       if (current !== generation) return;
+      // Sau tự lưu, đọc lại đủ các trang đã mở theo con trỏ mới.
+      while (res.next && res.items.length < keep) {
+        const page = await api.ideaList({ ...request, cursor: res.next });
+        if (current !== generation) return;
+        res.items.push(...page.items);
+        res.next = page.next;
+      }
       if (!cursor) {
         tags = res.tag_names ?? [];
         total = res.total ?? 0;
@@ -146,7 +162,8 @@
       items = cursor ? [...items, ...res.items] : res.items;
       next = res.next;
     } catch (error) {
-      if (current === generation) failure(error, () => void load(cursor));
+      if (current === generation)
+        failure(error, () => void load(cursor, keep), "list");
     } finally {
       if (current === generation) loading = false;
     }
@@ -161,6 +178,7 @@
     }, 200);
   }
   async function open(id: string, discard = false): Promise<void> {
+    clearFailure("open");
     const current = ++selection;
     if (!discard && editor && !(await editor.flush())) return;
     if (current !== selection) return;
@@ -192,11 +210,16 @@
       review = !!flags?.["idea.review"];
       quick = !!flags?.["idea.quick"];
       available = result.tags;
-      editor = new IdeaEditor(api, data, () => void load());
+      editor = new IdeaEditor(
+        api,
+        data,
+        () => void load(undefined, items.length),
+      );
       await tick();
       heading?.focus();
     } catch (error) {
-      if (current === selection) failure(error, () => void open(id, discard));
+      if (current === selection)
+        failure(error, () => void open(id, discard), "open");
     }
   }
   async function close() {
@@ -258,16 +281,16 @@
     if (busy || readonly) return;
     busy = true;
     try {
-      if (editor && !(await editor.flush())) return;
+      if (editor?.data.idea.id === id && !(await editor.flush())) return;
       await action();
       if (editor?.data.idea.id === id) {
         if (after) editor = undefined;
         else await open(id);
       }
-      after?.();
       await load();
+      after?.();
     } catch (error) {
-      failure(error, () => void change(id, action, after));
+      failure(error, () => void change(id, action, after), id);
     } finally {
       busy = false;
     }
@@ -346,24 +369,45 @@
   });
 </script>
 
+{#snippet captureButton()}
+  <Button
+    label={t("ideas.list.capture")}
+    variant="primary"
+    disabled={readonly || busy || !choices.length}
+    onclick={() => void showCapture()}
+  />
+{/snippet}
+{#snippet clearButton()}
+  <Button
+    label={t("ideas.no_match.clear")}
+    onclick={() => {
+      globalThis.clearTimeout(delay);
+      scope = tag = typed = text = "";
+      life = use = "all";
+      void load();
+      root.querySelector<HTMLElement>("[data-search] input")?.focus();
+    }}
+  />
+{/snippet}
 <div class="page" bind:this={root}>
   <div class="main" data-ideas-main>
-    {#if problem}<div role="alert">
-        {problem}
+    {#each failures as issue (issue.target)}
+      <div role="alert">
+        {issue.problem}
         {#if !embedded && !choices.length}<Button
             label={t("library.move.back")}
             onclick={onback}
           />{/if}
-        {#if retry}<Button
-            label={t("ideas.live.retry")}
-            onclick={() => {
-              const again = retry;
-              problem = "";
-              retry = undefined;
-              again?.();
-            }}
-          />{/if}
-      </div>{/if}
+        <Button
+          label={t("ideas.live.retry")}
+          disabled={busy}
+          onclick={() => {
+            clearFailure(issue.target);
+            issue.retry();
+          }}
+        />
+      </div>
+    {/each}
     <div class="tools">
       <div
         class="search"
@@ -427,12 +471,7 @@
         }}
       />
       <span class="end">
-        <Button
-          label={t("ideas.list.capture")}
-          variant="primary"
-          disabled={readonly || busy || !!retry || !choices.length}
-          onclick={() => void showCapture()}
-        />
+        {@render captureButton()}
       </span>
     </div>
     {#if loading}<p role="status">{t("ideas.live.loading")}</p>{/if}
@@ -464,7 +503,7 @@
                 {t(
                   "ideas.lifecycle." +
                     (archived ? "archived" : row.lifecycle_code),
-                )} · {summary(row.use_summary)}
+                )} · {summary(row.use_summary, true)}
               </span>
               <span class="open">
                 <Button
@@ -487,14 +526,20 @@
             }}
           />{/if}
       </div>
-    {:else if !loading && !problem}
-      <p>
-        {t(
-          scope || tag || life !== "all" || use !== "all" || text
-            ? "ideas.no_match.title"
-            : "ideas.first.title",
-        )}
-      </p>
+    {:else if !loading && !failures.length}
+      {#if scope || tag || life !== "all" || use !== "all" || text}
+        <EmptyState
+          title={t("ideas.no_match.title")}
+          description={t("ideas.no_match.description")}
+          actions={clearButton}
+        />
+      {:else}
+        <EmptyState
+          title={t("ideas.first.title")}
+          description={t("ideas.first.description")}
+          actions={captureButton}
+        />
+      {/if}
     {/if}
   </div>
   {#if editor}
@@ -580,7 +625,7 @@
       </span>
       {#if idea.archived}<Button
           label={t("ideas.live.restore")}
-          disabled={readonly || busy || !!retry || !idea.revision_id}
+          disabled={readonly || busy || locked || !idea.revision_id}
           onclick={() => restore(idea.id)}
         />
       {:else}<Button

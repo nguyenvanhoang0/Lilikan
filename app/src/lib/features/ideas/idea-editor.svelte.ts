@@ -50,8 +50,9 @@ export class IdeaEditor {
   input(value: string) {
     this.text = value;
     clearTimeout(this.timer);
-    if (!this.composing && !this.error)
-      this.timer = setTimeout(() => void this.flush(), 800);
+    if (this.composing || this.conflict) return;
+    this.error = "";
+    if (this.dirty) this.timer = setTimeout(() => void this.flush(), 800);
   }
   async flush(retry = false): Promise<boolean> {
     clearTimeout(this.timer);
@@ -72,6 +73,12 @@ export class IdeaEditor {
       if (this.composition) await this.composition;
       const { idea } = this.data;
       if (!idea.revision_id) return false;
+      // Nếu mất phản hồi, gửi lại lượt cũ trước khi xét bản nháp mới.
+      const draft = this.text;
+      if (!this.pending && !draft.trim()) {
+        this.error = t("loi.input.invalid");
+        return false;
+      }
       const req = this.pending ?? {
         idea_id: idea.id,
         op_id: newOpId(),
@@ -95,6 +102,7 @@ export class IdeaEditor {
         this.conflict = code === "conflict.stale" || code === "conflict.state";
         if (code && code !== "op.timeout" && code !== "internal.bug")
           this.pending = undefined;
+        if (!this.conflict && this.text !== draft) continue;
         this.error = this.conflict ? t("ideas.live.conflict") : message(error);
         return false;
       }
