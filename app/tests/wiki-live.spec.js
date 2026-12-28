@@ -384,6 +384,7 @@ for (const changeVault of [true, false]) {
       await expect(tab).toHaveAttribute("aria-selected", "true");
       await settings();
       if (changeVault) {
+        await page.getByRole("button", { name: /^Dữ liệu/ }).click();
         await button(page, "Phục hồi toàn Thư viện…").click();
         for (const name of ["Tiếp", "Phục hồi", "Mở kho mới"])
           await button(page.getByRole("dialog"), name).click();
