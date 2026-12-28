@@ -88,10 +88,10 @@ Thêm khóa thiết lập (TL); nhóm Soạn thảo; Thống kê sử dụng; da
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 16/16 mục phiếu, ma-ts 1/1, sửa góp ý 6/6 (dùng lại 5 mục trùng). Đọc thêm A22, B4, README thiết kế để đối chiếu khối. Tra SO_HUU, danh mục, hợp đồng, tham số, mẫu PR và nợ hình. Xem App, router, main, cầu mẫu, Dropdown, LibraryPage, SettingsPage, StudioPage, extensions và bộ thử để nối kho và kiểm phím. Tra keepOld vì lỗi focus, autosave và writing-session để dùng lại hạn IPC, library-adapter để lấy cỡ trang mặc định.
-- **Đã xong** Ba dòng Giao diện theo kho. Thư viện dùng chung cỡ trang. Giữ phiên Dữ liệu, lọc tìm kiếm, đọc giấy phép từ gói. Phím đã nhấn thật gồm Ctrl+N, Ctrl+phẩy, Ctrl+F, Ctrl+H, Ctrl+B, Ctrl+I, Ctrl+Z, Ctrl+Y.
-- **Kiểm** Rust fmt, clippy, test, SQLite, hợp đồng, ba check_*.py, pnpm check, lint, format:check, Node đạt. Playwright toàn bộ trước vòng sửa đạt 1.420/1.421 sau kiểm lại. Ca đỏ ban đầu dừng ở Ctrl+phẩy. `playwright test settings-recovery` trên e5f5ee43 đỏ 6 ca (B1 lấy giá trị kho A, B2 thiếu gửi lại hoặc kẹt), op.timeout xanh hồi quy. Ca kề hoàn tất muộn đỏ khi cầu mẫu ghi đè Tối bằng Ngà. Sau sửa đạt 9/9 ca của vòng này và 135/135 ca liên quan (gồm 9 ca trên).
+- **Đã đọc** 6/6 mục bước + 16/16 mục phiếu. Đọc thêm báo cáo vòng 2, quyết định TL và góp ý theo dòng trên #955. Xem `sample-commands.ts` (viaHook, once, wrapSampleCommands, cfgLocalSet) và `settings-recovery.spec.js` để xác định thời điểm chọn kho và tái hiện C1. Đối chiếu hợp đồng phiếu, A22 và B4 cho phần hình.
+- **Đã xong** Ba thiết lập theo kho, dùng chung cỡ trang với Thư viện, giữ phiên Dữ liệu và đọc giấy phép từ gói. Phím đã kiểm gồm Ctrl+N, Ctrl+phẩy, Ctrl+F, Ctrl+H, Ctrl+B, Ctrl+I, Ctrl+Z, Ctrl+Y. Mất phản hồi thì gửi lại một lần cùng op_id, sau đó đọc lại kho gốc. Cầu mẫu chốt đích trước điểm giữ lệnh và chỉ ghi lựa chọn mới nhất theo từng kho và khóa.
+- **Kiểm** `playwright test settings-recovery -g C1` đỏ 4/4 trước sửa trên c03f7981. Giữ cả hai lần gửi đến quá hạn, chọn Tối, nhả theo hai thứ tự thì kho sai thành Ngà. Sau sửa, 32/32 ca settings-recovery, live-settings và live-timelines đạt, gồm kiểm lại khi mở kho. Lệnh kiểm Rust, Python, pnpm, Node và CI được báo trên PR.
 - **Chỗ lệch bản sao** A22, B4 phiên bản 1798123671-83e7. Ẩn Soạn thảo, năm dòng chưa chạy và nút đổi phím theo hợp đồng. Dữ liệu dùng chung cột 272 px. [Ảnh](../../app/tests/screenshots/P-E03) và [nợ hình](../phat-trien/no-hinh/P-E03.md).
-- **Còn mở** Chờ kiểm Windows và CI. export-markdown.spec.js:416 mất focus sau «Giữ tệp cũ» trên Chromium 156, tái hiện trên main 61bde896.
-- **Tiêu hao** 1 phiên, có tiếp tục. Không có số đo hạn mức 5 giờ trước → sau và ngữ cảnh đỉnh.
-- **Câu hỏi cho chủ dự án** Tách lỗi focus thành phiếu riêng? Khi mất phản hồi, hiện gửi lại một lần cùng op_id rồi đọc lại kho. Có dùng ngân sách ba lần của vòng lưu bản thảo không?
+- **Còn mở** Người kiểm Windows xác nhận không nháy trắng khi mở lại. C1 chỉ tái hiện trên cầu mẫu. Lỗi focus khi giữ tệp cũ ở màn Xuất theo dõi riêng theo quyết định TL.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh đỉnh.
+- **Câu hỏi cho chủ dự án** Không có.
