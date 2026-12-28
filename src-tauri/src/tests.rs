@@ -30,6 +30,7 @@ mod journal;
 mod journey;
 mod publishing;
 mod translation;
+mod version;
 
 // Dấu thao tác editor cho nhật ký (P-B14).
 mod activity;
