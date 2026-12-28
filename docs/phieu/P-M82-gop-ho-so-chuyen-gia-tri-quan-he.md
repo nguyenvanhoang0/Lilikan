@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** điểm nối gộp hồ sơ, `m03_rel`, `m07_facts`; đọc quan hệ tại mốc của [P-M68](P-M68-quan-he-tai-moc.md); 9-7.
 - **Bản sửa của** Không có. Câu 1 của lượt duyệt #861, người duyệt đã chạy thử đúng ca. chủ dự án đồng ý 25/12 21:22. Bổ sung cho [P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md). Sửa 26/12 (TL) theo mô phỏng #903, chủ dự án đồng ý 08:30: M6 vào phạm vi, quan hệ được giữ, thế nào là khoảng chồng nhau, nhật ký khi bước một của M7 trống.
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #903 đã duyệt 26/12 · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #903 đã duyệt 26/12 · **Trạng thái** xong · **Nhận** Nam349256 (PR #932 gộp `2ec4c352`, 28/12)
 - **Cần có trước** — ([P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md) đã gộp #731, [P-M68](P-M68-quan-he-tai-moc.md) đã gộp #861); **Mở khóa** 9-7, phiếu nối gộp hồ sơ (dự kiến)
 
 ## Mục lục đọc
@@ -89,7 +89,7 @@ Hiện nay tra ra ô trống, không có lời báo nào; hàng giá trị còn 
 
 - [x] Mười hai ca của Bảng ca đạt; ca 1, 2, 3, 7, 8 đỏ trước khi sửa.
 - [x] Bộ thử gộp của M2, M3, M6, M7 đạt, không sửa kỳ vọng.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
