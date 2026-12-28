@@ -20,7 +20,7 @@ use crate::{
         },
         n2_library::{LibStoryCreateReq, lib_story_create},
         n3_editor::{DocTarget, body},
-        n4_versions::{VerCompareReq, ver_compare},
+        n4_versions::{ParagraphPair, VerCompareReq, VerCompareRes, ver_compare},
         n5_search::{
             SearchIndex, SearchProjection, SearchProjector, SearchProjectors, SearchQueryReq,
             SearchScope, SearchTarget, run_search_index, search_query, search_status,
@@ -746,7 +746,18 @@ fn preserves_paragraph_ids_when_inserting_and_deleting_lines() {
     );
     assert!(deletion.added.is_empty());
     assert!(deletion.changed.is_empty());
-    assert_eq!(compare(initial, deleted), Default::default());
+    assert_eq!(
+        compare(initial, deleted),
+        VerCompareRes {
+            unchanged: (0..2)
+                .map(|position| ParagraphPair {
+                    before_position: position,
+                    after_position: position
+                })
+                .collect(),
+            ..Default::default()
+        }
+    );
     let substitute = EditIdea {
         op_id: OpId::new(),
         expected_rev: deleted,
