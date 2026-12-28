@@ -161,7 +161,7 @@ test("covers the catalog, unknown kinds, targets and anchor payload", async ({
   };
   await open(page, [
     ...kinds,
-    { item_kind: "new_kind", target_presence: "missing" },
+    { item_kind: "new_kind", target_title: "", target_presence: "missing" },
     {
       item_kind: "anchor_relink",
       payload: [need, { ...need, scene_part_id: "other" }],
@@ -178,7 +178,7 @@ test("covers the catalog, unknown kinds, targets and anchor payload", async ({
     await expect(row).not.toContainText(kind);
   }
   await expect(rows(page).nth(kinds.length)).toContainText("Việc cần xem lại");
-  await expect(rows(page).nth(kinds.length)).toContainText("không còn");
+  await expect(rows(page).nth(kinds.length)).toContainText("Đích không còn");
   await expect(rows(page).last()).toContainText("2 chỗ");
   await expect(rows(page).last()).toContainText("Lưu trữ");
   await expect(rows(page).last()).not.toContainText("«»");
@@ -656,4 +656,109 @@ test("keeps page and source across a trip to the story, and clamps on filter", a
     null,
     null,
   ]);
+});
+
+test("keyboard source keeps focus through reload", async ({ page }) => {
+  const ipc = await open(page, ["note_open", "anchor_relink"]);
+  const source = page.getByRole("combobox", { name: "Nguồn", exact: true });
+  await ipc.hold(list, 2);
+  await source.press("Enter");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect.poll(() => ipc.held()).toHaveLength(1);
+  await expect(source).toBeFocused();
+  await ipc.release(list, 2);
+  await expect(rows(page)).toHaveCount(1);
+  await expect(source).toBeFocused();
+});
+test("busy retry focuses heading through loading", async ({ page }) => {
+  const ipc = await open(page, batch(1), {
+    faults: [
+      { command: list, code: "db.busy" },
+      { command: list, hold: true },
+    ],
+  });
+  await expect
+    .soft(page.getByRole("alert"))
+    .toContainText("Kho đang bận. Thử lại sau giây lát.");
+  await expect
+    .soft(page.getByRole("alert"))
+    .toContainText("Danh sách chưa đọc xong; chưa có gì bị đổi.");
+  await button(page, "Thử lại").press("Enter");
+  await expect.poll(() => ipc.held()).toHaveLength(1);
+  const h = page.locator(".queue h1");
+  await expect(h).toBeFocused();
+  await ipc.release(list, 2);
+  await expect(rows(page)).toHaveCount(1);
+  await expect(h).toBeFocused();
+});
+test("pending last row never announces an empty story", async ({ page }) => {
+  const ipc = await open(page, batch(25));
+  await button(page, "2").click();
+  await expect(rows(page)).toHaveCount(1);
+  await ipc.hold(resolve, 1);
+  await ipc.hold(list, 2);
+  await run(page, "Bỏ qua");
+  await expect.poll(() => ipc.held()).toHaveLength(1);
+  await expect(page.locator(".empty-card")).toHaveCount(0);
+  await ipc.release(resolve, 1);
+  await expect.poll(() => ipc.held()).toHaveLength(1);
+  await expect(page.locator(".empty-card")).toHaveCount(0);
+  await ipc.release(list, 2);
+  await expect(rows(page)).toHaveCount(24);
+});
+test("pending page survives a write completing first", async ({ page }) => {
+  const ipc = await open(page, batch(450));
+  await ipc.hold(resolve, 1);
+  await ipc.hold(list, 2);
+  await run(page, "Bỏ qua");
+  await button(page, "19").click();
+  await expect.poll(() => ipc.held()).toHaveLength(2);
+  await ipc.release(resolve, 1);
+  await expect(undo(page)).toBeVisible();
+  await ipc.release(list, 2);
+  await expect(rows(page).first()).toHaveAttribute("data-item-id", "item-433");
+});
+test("keyboard undo focuses restored middle row", async ({ page }) => {
+  await open(page, batch(3));
+  await run(page, "Bỏ qua", 1);
+  await undo(page).press("Enter");
+  await expect(rows(page)).toHaveCount(3);
+  await expect(menu(rows(page).nth(1))).toBeFocused();
+});
+test("missing targets omit story and shared references name known kinds", async ({
+  page,
+}) => {
+  await open(
+    page,
+    ["wiki_profile", "future"].map((object_kind) => ({
+      item_kind: "shared_ref_missing",
+      target_title: "",
+      target_presence: "missing",
+      payload: { object_kind },
+    })),
+  );
+  await expect(rows(page).first().locator("small")).toHaveText(
+    "Đích không còn",
+  );
+  await expect(rows(page).first()).toContainText("Thiếu hồ sơ Dùng chung");
+  await expect(rows(page).last()).toContainText("Thiếu đối tượng Dùng chung");
+});
+for (const off of [["tl.world"], ["tl.world", "tl.cal"]])
+  test("scene time with disabled " + off.join(","), async ({ page }) => {
+    await open(page, ["scene_missing_time", "note_open"], { off });
+    await expect(rows(page)).toHaveCount(off.length === 1 ? 2 : 1);
+  });
+test("keyboard undo respects focus moved during reload", async ({ page }) => {
+  const ipc = await open(page, batch(3));
+  await run(page, "Bỏ qua", 1);
+  await expect(undo(page)).toBeVisible();
+  await ipc.hold(list, 3);
+  await undo(page).press("Enter");
+  await expect.poll(() => ipc.held()).toHaveLength(1);
+  const source = page.getByRole("combobox", { name: "Nguồn", exact: true });
+  await source.focus();
+  await ipc.release(list, 3);
+  await expect(rows(page)).toHaveCount(3);
+  await expect(source).toBeFocused();
 });

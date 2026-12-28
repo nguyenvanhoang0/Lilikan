@@ -8,7 +8,7 @@ export const KINDS = [
   ["turn_orphaned", "gl", "wiki.prop"],
   ["idea_target_relink", "gl", "idea.quick"],
   ["route_merge_broken", "gl", null],
-  ["scene_missing_time", "tl", "tl.world"],
+  ["scene_missing_time", "tl", ["tl.world", "tl.cal"]],
   ["calendar_link_hidden", "tl", "tl.cal"],
   ["wiki_ref_purged", "xh", "wiki.prof"],
   ["wiki_ref_outside_package", "ng", "wiki.prof"],
@@ -22,6 +22,6 @@ export const KINDS = [
 export type Source = (typeof KINDS)[number][1];
 export const SOURCES = [...new Set(KINDS.map(([, source]) => source))];
 export const FEATURES = [
-  ...new Set(KINDS.flatMap(([, , key]) => (key ? [key] : []))),
+  ...new Set(KINDS.flatMap(([, , key]) => (key ? [key] : [])).flat()),
 ];
 export const kindOf = (name: string) => KINDS.find(([kind]) => kind === name);

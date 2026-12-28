@@ -1388,20 +1388,7 @@
     {/key}
   {:else if route.page === "feature"}
     {@const { id, params } = route}
-    {@const view = findFeatureView(
-      import.meta.env.DEV &&
-        id === "review-queue" &&
-        !params.has("story") &&
-        trail[0]?.page === "feature" &&
-        [
-          "archive",
-          "archive-actions",
-          "writing-checks",
-          "writing-checks-page",
-        ].includes(trail[0].id)
-        ? "review-queue-sample"
-        : id,
-    )}
+    {@const view = findFeatureView(id)}
     {#if view}
       {#key id}
         <FeatureFrame

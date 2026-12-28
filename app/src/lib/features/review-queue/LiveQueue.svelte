@@ -31,6 +31,9 @@
   let archived = $state(false);
   let problem = $state("");
   let loading = $state(true);
+  let busy = $state(false);
+  let filtering = $state(false);
+  let requestedPage: number | undefined;
   let reading = $state(false);
   let generation = 0;
   let active = true;
@@ -67,7 +70,7 @@
       observers.delete(id);
     };
   });
-  async function load(restart = true, page = view.page) {
+  async function load(restart = true, page = requestedPage ?? view.page) {
     const ticket = ++generation;
     reading = true;
     failed = false;
@@ -87,22 +90,30 @@
       const { code } = toAppError(error);
       if (!story && (code === "notfound.object" || code === "input.invalid"))
         return library();
+      busy = code === "db.busy";
       archived = code === "notfound.archived";
       problem = t(
-        archived ? "review_queue.error.archived" : "review_queue.error.read",
+        archived
+          ? "review_queue.error.archived"
+          : code === "db.busy"
+            ? "loi.db.busy"
+            : "review_queue.error.read",
       );
       failed = true;
     } finally {
       if (ticket === generation) {
         loading = false;
         reading = false;
+        filtering = false;
+        requestedPage = undefined;
       }
     }
   }
   function filterBy(change: Partial<ReviewFilter>) {
     view = { ...view, ...change, state: change.state || view.state };
     problem = "";
-    loading = true;
+    requestedPage = undefined;
+    filtering = true;
     void load();
   }
   async function clearFilter() {
@@ -144,13 +155,23 @@
     // Không để hàng vừa ghi ló lại khi lượt đọc có con trỏ còn chờ.
     if (error === "notfound.object" || (!error && state !== view.state))
       rows = rows.filter((row) => row.item_id !== id);
+    // Khi đóng thông báo Hoàn tác, Toast trả tiêu điểm về hàng kế bên.
+    // Nếu người dùng chuyển đi trong lúc đọc, giữ nguyên lựa chọn mới.
+    const before = root.ownerDocument.activeElement;
     await load();
+    if (!active) return;
+    const focused = root.ownerDocument.activeElement;
+    const restored = visible.findIndex((row) => row.item_id === id);
     if (
-      active &&
-      (root.ownerDocument.activeElement === root.ownerDocument.body ||
-        root.ownerDocument.activeElement === heading)
-    )
-      await focusRow(Math.max(index, 0));
+      focused === root.ownerDocument.body ||
+      focused === heading ||
+      (restored >= 0 &&
+        focused === before &&
+        root.contains(focused) &&
+        focused?.closest("[data-item-id]"))
+    ) {
+      await focusRow(restored >= 0 ? restored : Math.max(index, 0));
+    }
   }
 
   async function follow(row: LibReviewItem) {
@@ -215,21 +236,31 @@
   {filterBy}
   {clearFilter}
   openPage={(n: number) => {
-    if (!reading) void load(false, n);
+    if (!reading) {
+      requestedPage = n;
+      void load(false, n);
+    }
   }}
   onback={() => app.navigate({ page: "story", storyId })}
   onlibrary={library}
   retry={() => {
+    heading.focus();
     problem = "";
-    loading = true;
+    requestedPage = undefined;
+    filtering = true;
     void load();
   }}
   page={view.page}
   pages={list?.pages ?? 1}
   total={list?.total ?? 0}
+  refreshing={filtering ||
+    (!visible.length &&
+      !!list?.total &&
+      (reading || rows.some((row) => pending.has(row.item_id))))}
   hasRows={visible.length > 0}
   {problem}
   {failed}
+  {busy}
   {archived}
 >
   {#each visible as row (row.item_id)}

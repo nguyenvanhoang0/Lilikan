@@ -44,13 +44,27 @@ export function present(
     ).length;
     if (count) title = t("review_queue.row.parts", { title, count });
   }
+  if (
+    item_kind === "shared_ref_missing" &&
+    payload &&
+    typeof payload === "object" &&
+    !Array.isArray(payload)
+  ) {
+    const key = payload.object_kind;
+    if (key === "wiki_profile" || key === "idea" || key === "doc")
+      title = t(`review_queue.shared.${key}`);
+  }
   if (!kind && name) title = t("review_queue.row.named", { title, name });
   const subject =
-    target_presence === "missing" || target_presence === "archived"
-      ? t(`review_queue.row.${target_presence}`, {
-          title: name || row.story_title,
-        })
-      : (kind && name) || row.story_title;
+    target_presence === "missing" && !name
+      ? t("review_queue.row.gone")
+      : target_presence === "archived" && !name
+        ? t("review_queue.row.stored")
+        : target_presence === "missing" || target_presence === "archived"
+          ? t(`review_queue.row.${target_presence}`, {
+              title: name,
+            })
+          : (kind && name) || row.story_title;
   const action =
     target_presence === "active" && target_id && target_kind && !unreachable
       ? destinations.get(target_kind)

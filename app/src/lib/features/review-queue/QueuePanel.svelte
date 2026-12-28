@@ -36,9 +36,11 @@
     pages: number;
     total: number;
     hasRows: boolean;
+    refreshing?: boolean;
     problem?: string;
     archived?: boolean;
     failed?: boolean;
+    busy?: boolean;
     children: Snippet;
   }
   let {
@@ -61,9 +63,11 @@
     pages,
     total,
     hasRows,
+    refreshing = false,
     problem,
     archived,
     failed,
+    busy,
     children,
   }: Props = $props();
   const unread = $derived(situation === "busy" || situation === "locked");
@@ -85,6 +89,7 @@
   {#if problem}
     <Band tone="error">
       <p>{problem}</p>
+      {#if failed && busy}<p>{t("review_queue.error.unchanged")}</p>{/if}
       {#if archived}<Button
           label={t("review_queue.action.library")}
           onclick={onlibrary}
@@ -133,7 +138,7 @@
       </span>
     </div>
 
-    {#if hasRows}
+    {#if refreshing}<LoadingState />{:else if hasRows}
       <div class="table">
         <div class="columns" aria-hidden="true">
           <span>{t("review_queue.column.item")}</span>

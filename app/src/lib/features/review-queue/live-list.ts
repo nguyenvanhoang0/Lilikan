@@ -28,7 +28,10 @@ export async function readList(
   );
   const hidden = (name: string) => {
     const key = kindOf(name)?.[2];
-    return key ? !enabled[key] : false;
+    if (!key) return false;
+    return typeof key === "string"
+      ? !enabled[key]
+      : key.every((k) => !enabled[k]);
   };
   const belongs = (name: string) => !source || kindOf(name)?.[1] === source;
   const base = { scope_id: story, state, after: null };

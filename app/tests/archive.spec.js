@@ -667,7 +667,7 @@ test.describe("archive page", () => {
     await result
       .getByRole("button", { name: "Xem 30 việc trong Cần xử lý" })
       .click();
-    await expect(page).toHaveURL(/#\/p\/review-queue$/);
+    await expect(page).toHaveURL(/#\/p\/review-queue-sample$/);
   });
 });
 
