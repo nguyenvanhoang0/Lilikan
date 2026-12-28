@@ -19,19 +19,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - slot: 1
-            order: "idle parked held"
-          # Chạy thử 1 ô trước tới lúc in được bảng, rồi mới mở lại 5 ô còn lại (chỉ dẫn TL trên PR #982)
-          # - slot: 2
-          #   order: "held parked idle"
-          # - slot: 3
-          #   order: "parked held idle"
-          # - slot: 4
-          #   order: "parked idle held"
-          # - slot: 5
-          #   order: "idle held parked"
-          # - slot: 6
-          #   order: "held idle parked"
+          # Ô 1 đã đo ở run 52272727820 (commit 1698b206), không chạy lại (Quyết định TL trên PR #982)
+          # - slot: 1
+          #   order: "idle parked held"
+          - slot: 2
+            order: "held parked idle"
+          - slot: 3
+            order: "parked held idle"
+          - slot: 4
+            order: "parked idle held"
+          - slot: 5
+            order: "idle held parked"
+          - slot: 6
+            order: "held idle parked"
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/quiet-windows
