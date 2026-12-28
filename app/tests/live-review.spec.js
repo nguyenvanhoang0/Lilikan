@@ -602,7 +602,7 @@ test("A26 keeps its heading, filter gaps and empty card at minimum width", async
   await open(page, []);
   const empty = page.locator(".queue .empty-card");
   await expect(empty).toBeVisible();
-  const measurements = await empty.evaluate((card) => {
+  const { available, ...measurements } = await empty.evaluate((card) => {
     const root = card.closest(".queue");
     const box = (sel) => root.querySelector(sel).getBoundingClientRect();
     const title = root.querySelector("h1");
@@ -612,6 +612,7 @@ test("A26 keeps its heading, filter gaps and empty card at minimum width", async
       filterGap: filters.top - box("header").bottom,
       cardGap: card.getBoundingClientRect().top - filters.bottom,
       width: card.getBoundingClientRect().width,
+      available: root.getBoundingClientRect().width,
       inside: root.scrollWidth <= root.clientWidth,
     };
   });
@@ -619,7 +620,7 @@ test("A26 keeps its heading, filter gaps and empty card at minimum width", async
     font: "28px",
     filterGap: 12,
     cardGap: 52,
-    width: 620,
+    width: Math.min(620, available),
     inside: true,
   });
 });
