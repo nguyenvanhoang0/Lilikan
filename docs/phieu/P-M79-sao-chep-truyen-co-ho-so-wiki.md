@@ -102,8 +102,8 @@ Codec Wiki không khai `owner_scope_id` ở `reference_targets`, nên N1 đổi 
 
 ## Tiến độ
 
-- [ ] Kế hoạch: bất biến → ca đỏ
-- [ ] Ca đỏ theo Bảng ca
+- [x] Kế hoạch: bất biến → ca đỏ
+- [x] Ca đỏ theo Bảng ca
 - [ ] Khai tham chiếu, đổi ID con, nhật ký gộp
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
