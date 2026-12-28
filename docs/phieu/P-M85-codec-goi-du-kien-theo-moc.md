@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-26 18:32 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu và nhập gói của Truyện có dữ kiện theo mốc; lệnh và giao diện Wiki × Timeline 9-7 (dự kiến).
-- **Bản sửa của** Không có. Hàng 9-6 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), mục PK-04 của báo cáo rà soát (#521). Chủ dự án đồng ý viết 26/12 18:24. Dữ kiện không có dòng trong sổ đối tượng nên hiện nay sao lưu **vẫn báo xong mà không mang dữ kiện nào**. App chưa có lệnh ghi dữ kiện, vì vậy chưa ai mất dữ liệu; phiếu này phải gộp trước lệnh đó. Sửa 28/12 (TL) theo mô phỏng #948, chủ dự án đồng ý 28/12 07:37: cảnh đã xóa hẳn, phạm vi thay chuỗi, `import_child_present`, ca 15, 16.
+- **Bản sửa của** Không có. Hàng 9-6 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), mục PK-04 của báo cáo rà soát (#521). Chủ dự án đồng ý viết 26/12 18:24. Dữ kiện không có dòng trong sổ đối tượng nên hiện nay sao lưu **vẫn báo xong mà không mang dữ kiện nào**. App chưa có lệnh ghi dữ kiện, vì vậy chưa ai mất dữ liệu; phiếu này phải gộp trước lệnh đó. Sửa 28/12 (TL) theo mô phỏng #948, chủ dự án đồng ý 28/12 07:37: cảnh đã xóa hẳn, phạm vi thay chuỗi, `import_child_present`, ca 15, 16. Sửa 28/12 (TL) theo báo cáo 28/12 13:30, chủ dự án đồng ý 28/12 14:00: cách mang biên trỏ cảnh đã xóa vĩnh viễn, tên bảng theo DDL, nhật ký gộp có cả giá trị quan hệ.
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #948 đã duyệt 28/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M84](P-M84-codec-goi-quan-he.md) (giá trị theo mốc của quan hệ trỏ tới `rel_relation`); [P-M63](P-M63-giu-ban-ghi-da-go.md), [P-M68](P-M68-quan-he-tai-moc.md), [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md) đã gộp; **Mở khóa** 9-7 (Kế hoạch đợt 4)
+- **Cần có trước** [P-M84](P-M84-codec-goi-quan-he.md) (giá trị theo mốc của quan hệ trỏ tới `rel_relation`), [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) (`remap_merge_part`); [P-M63](P-M63-giu-ban-ghi-da-go.md), [P-M68](P-M68-quan-he-tai-moc.md), [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md) đã gộp; **Mở khóa** 9-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
 
@@ -19,7 +19,7 @@
 | 4 | `crates/lilikan-core/src/modules/m09_pub/codec/load.rs` | dòng 1–243 | 1–243 | 775 |
 | 5 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 28–140 | 28–140 | 355 |
 | 6 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 207–265 | 207–265 | 152 |
-| 7 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 163–276 | 163–276 | 350 |
+| 7 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 163–276 | 163–276 | 335 |
 | 8 | `docs/phat-trien/sqlite/workspace/m07_moc/0002_bo_sung_bien_va_dong.sql` | dòng 10–56 | 10–56 | 299 |
 | 9 | `docs/phat-trien/sqlite/workspace/m07_moc/0002_bo_sung_bien_va_dong.sql` | dòng 89–135 | 89–135 | 315 |
 | 10 | `src-tauri/src/backup.rs` | dòng 34–62 | 34–62 | 99 |
@@ -35,7 +35,7 @@
 
 1. **Chụp đủ hoặc báo lỗi, không bỏ lặng lẽ.** Bảng `moc_*` codec chưa mang mà có hàng: `io.unreadable`, `reason_key: "unsupported_table"`. Hàng ở chế độ biên M7 chưa đọc được (`anchor`, `world`, `event`) hoặc có `line_id`: `io.unreadable`, `field` là tên cột, `reason_key: "mode_not_supported"`.
 2. **Bản ghi đã gỡ đi theo**, giữ giờ gỡ: Lịch sử còn đủ và lấy lại được ở kho mới.
-3. **Mang cả bản ghi lỡ mạch.** Biên trỏ Chương, cảnh đang ở Lưu trữ vẫn đi; mở ra vẫn là «Cần đối chiếu» như kho cũ. Cảnh đã xóa vĩnh viễn hoặc ở ngoài gói thì dữ kiện vẫn đi, biên khai `external` như `wire.rs` của M4.
+3. **Mang cả bản ghi lỡ mạch.** Biên trỏ Chương, cảnh đang ở Lưu trữ vẫn đi; mở ra vẫn là «Cần đối chiếu» như kho cũ. Cảnh đã xóa vĩnh viễn hoặc ở ngoài gói thì dữ kiện vẫn đi, biên khai `external` theo Hợp đồng.
 4. **Hồ sơ hoặc quan hệ đã xóa vĩnh viễn** thì bản ghi theo mốc của nó không mang, ở cả hai bảng; không làm hỏng lượt sao lưu.
 5. **Quyết định theo cha.** Bản ghi của hồ sơ đi theo quyết định của hồ sơ, giá trị của quan hệ đi theo quan hệ: giữ bản máy thì giữ cả chuỗi của máy, lấy bản gói thì thay cả chuỗi **trong ngữ cảnh có trong gói**. Không trộn hai chuỗi, vì ghép từng khoảng sẽ tạo mâu thuẫn không ai viết.
 6. **Không phụ thuộc công tắc** `wiki.time`, `wiki.prof`, `tl.lin`. Không import mô-đun khác, không tự commit, giữ ID và thời điểm.
@@ -55,11 +55,11 @@
 | 9 | Như ca 8 với một quan hệ | chỉ giá trị của quan hệ đó đổi |
 | 10 | Chỉ dữ kiện khác nhau, hồ sơ giống nhau | xem trước báo khác ở nhóm con của hồ sơ; không ghi đè khi chưa chọn |
 | 11 | Sao chép Truyện | bản sao có ID mới, trỏ hồ sơ, Chương, cảnh, quan hệ của bản sao; bản gốc không đổi |
-| 12 | Gộp hồ sơ, sao lưu, phục hồi, hoàn tác gộp | dữ kiện về hồ sơ cũ |
+| 12 | Gộp hồ sơ, sao lưu, phục hồi, hoàn tác gộp | dữ kiện về hồ sơ cũ; giá trị mà [P-M82](P-M82-gop-ho-so-chuyen-gia-tri-quan-he.md) đã chuyển sang quan hệ giữ lại thì về quan hệ cũ |
 | 13 | Bản ghi sai: JSON hỏng, `value` là null, chế độ và cột lệch nhau | `io.unreadable` trước khi ghi |
 | 14 | Gói cũ không có thư mục `m07_moc` | như nay |
 | 15 | Biên ở cảnh đã xóa vĩnh viễn (bộ thử dựng) | sao lưu, phục hồi xong; dữ kiện còn, «Cần đối chiếu» |
-| 16 | Sao chép Truyện có hồ sơ đã gộp, hoàn tác gộp ở bản sao (cần [P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md); chưa gộp thì thử thẳng `remap_merge_part`) | dữ kiện về hồ sơ cũ của bản sao; Truyện gốc không đổi |
+| 16 | Sao chép Truyện có hồ sơ đã gộp, hoàn tác gộp ở bản sao (cần [P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md); chưa gộp thì thử thẳng `remap_merge_part`) | dữ kiện, giá trị quan hệ về đúng chỗ cũ của bản sao; Truyện gốc không đổi |
 
 ## Phạm vi sửa
 
@@ -68,12 +68,13 @@
 ## Hợp đồng
 
 - `pub struct FactPackageCodec;` tên `m07_moc`, `codec_version` 1.
-- `moc_fact_state`: `id` là `fact_id`, `profile_id`, các cột còn lại trừ `profile_kind`, `line_id` và cột của chế độ chưa mang. Cha `("profile_id", "wiki_profile")`.
-- `moc_relation_state`: `id` là `state_id`, `relation_id`, `value`, hai biên, `evidence_id`. Cha `("relation_id", "rel_relation")`.
-- `profile_kind` khác `wiki_profile`: `io.unreadable`. `removed_utc_ms` (migration 0003) phải có trong bản ghi.
+- Loại `moc_fact_state` (bảng `moc_fact_states`): `id` là `fact_id`, `profile_id`, các cột còn lại trừ `profile_kind`, `line_id` và cột của chế độ chưa mang. Cha `("profile_id", "wiki_profile")`.
+- Loại `moc_relation_state` (bảng `moc_relation_states`): `id` là `state_id`, `context_id`, `relation_id`, `value`, hai biên, `evidence_id`. Cha `("relation_id", "rel_relation")`.
+- `profile_kind` khác `wiki_profile`: `io.unreadable`. `removed_utc_ms` (migration 0003) phải có trong bản ghi của `moc_fact_state`; bảng giá trị quan hệ không có cột này.
 - Cài `import_child_present` theo mẫu M9 cho cả hai loại, và `remap_merge_part` của [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) cho phần nhật ký gộp của M7.
 - Hai loại khai cha ở cả `capture_parent` và `import_parent`, để N1 đưa dòng sổ của cha vào gói.
 - Tham chiếu: `context_id` → `context`, biên → `chapter`, `tl_scene`, `evidence_id` → `relation_evidence`; trống thì bỏ qua.
+- **Biên trỏ cảnh đã xóa vĩnh viễn hoặc ngoài gói:** bản ghi có thêm `start_external` hoặc `end_external` (`outside_package`, `purged_stub`, cùng giá trị với M4). Biên đó **không** khai tham chiếu `tl_scene` mà khai ở `external_objects`, để N1 dựng dòng giữ chỗ trong sổ đối tượng; khóa ngoại của `start_scene_id`, `end_scene_id` đứng nhờ dòng này. `wire.rs` của M4 chỉ nhận `external` cho hồ sơ, nên không chép nguyên phép kiểm của nó. Chương thì luôn phải có trong gói.
 - `load_import` xóa chuỗi cũ của cha có `takes_incoming` rồi chèn chuỗi của gói, theo từng **cặp** (cha, `context_id`) có trong lô, không lấy mọi ngữ cảnh của gói cho mọi cha. Cha được lấy bản gói mà gói **không có** bản ghi con nào thì N1 không gọi codec, nên chuỗi của máy ở lại; chấp nhận, vì gỡ chỉ đánh dấu nên gói trống nghĩa là bên kia chưa từng ghi. Có ca thử giữ hành vi này.
 - `matches_existing` so mọi cột đã mang.
 
@@ -98,7 +99,7 @@
 
 ## Không làm
 
-Lệnh và giao diện 9-7; gộp giá trị quan hệ trùng ([P-M82](P-M82-gop-ho-so-chuyen-gia-tri-quan-he.md)); sao lưu việc Cần xử lý.
+Lệnh và giao diện 9-7; luật gộp giá trị quan hệ trùng ([P-M82](P-M82-gop-ho-so-chuyen-gia-tri-quan-he.md) đã gộp, phiếu này chỉ mang nhật ký của nó); sao lưu việc Cần xử lý.
 
 ## Bàn giao
 
