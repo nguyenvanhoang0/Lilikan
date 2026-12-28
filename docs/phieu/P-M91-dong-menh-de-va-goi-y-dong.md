@@ -1,0 +1,115 @@
+# P-M91 · Đóng mệnh đề tại một cảnh, gợi ý đóng và báo cần mở lại
+
+- **Tạo lúc** 2026-12-28 21:55 (UTC+07:00)
+- **Ảnh hưởng đến** màn Mệnh đề ([P-E21](P-E21-man-menh-de.md)); codec [P-M86](P-M86-codec-goi-menh-de.md); lệnh Mệnh đề (8C-7).
+- **Bản sửa của** Không có. Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Phần chính của hàng 8C-3b, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md) (luật R21–R24 của A8). Điểm bắt đầu «Nền» và kiểm tra `prop.answer_conflict` tách ra, xem Không làm.
+
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Schema · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md), [P-M70](P-M70-luot-menh-de-mat-canh.md) đã gộp); **Mở khóa** «Nền» của mệnh đề (dự kiến)
+
+## Mục lục đọc
+
+**9 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M91`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/modules/m06_prop/answers.rs` | dòng 1–140 | 1–140 | 519 |
+| 2 | `crates/lilikan-core/src/modules/m06_prop/answers/load.rs` | dòng 1–126 | 1–126 | 485 |
+| 3 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 1–252 | 1–252 | 873 |
+| 4 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 242–280 | 242–280 | 170 |
+| 5 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 340–378 | 340–378 | 152 |
+| 6 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 14–75 | 14–75 | 179 |
+| 7 | `docs/phieu/P-M67-bang-cau-tra-loi-theo-nguoi.md` | dòng 36–88 | 36–88 | 1.371 |
+| 8 | `docs/phat-trien/sqlite/workspace/m06_prop/0001_khoi_tao.sql` | dòng 8–22 | 8–22 | 79 |
+| 9 | `docs/thiet-ke/van-ban/A8-Menh-de.md` | dòng 76–84 | 76–84 | 47 |
+
+## Mục tiêu
+
+«Ai làm vỡ chậu cây?» có đáp án cuối là Dũng. Tới cảnh 22.4, Lan, Minh, Độc giả đều Biết, Ông lão vẫn Tin sai: app chưa gợi ý, tác giả chọn đóng «Bỏ ngỏ» tại 22.4. Lượt thêm ở 23.1 không đổi bảng và được báo. Đổi đáp án cuối sang Minh thì mệnh đề báo «Cần mở lại», không tự mở.
+
+## Bất biến
+
+1. **Chỉ tác giả đóng.** App chỉ gợi ý. Đóng ghi chỗ đóng (cảnh, hoặc Chương khi chưa chia cảnh), kiểu đóng và tập đáp án cuối lúc đóng.
+2. **Thành viên** là người có hàng ở bảng của P-M67 tính **tới hết chỗ đang xét**, trừ người «không biết có câu hỏi». Độc giả tính theo tùy chọn, mặc định có tính.
+3. **Mức của mỗi người** đọc từ nhãn của ô (tin thật, không phải thể hiện):
+
+   | Nhãn | Mức |
+   |---|---|
+   | biết | đủ |
+   | đúng mà căn cứ sai | đủ; tùy chọn «chưa tính» thì chưa biết |
+   | biết một phần; nghi, đúng | một phần |
+   | tin sai; tin sai, tin cứng; nghi, sai | sai |
+   | chưa rõ; tin hoặc nghi, chưa xác định | chưa biết |
+
+4. **Gợi ý.** Chưa có đáp án cuối hoặc chưa có thành viên: không gợi ý. Mọi người ở mức đủ: gợi ý «sáng tỏ». Không ai sai hay chưa biết, có người một phần: «sáng tỏ một phần». Còn lại: đang mở, kèm danh sách người còn thiếu. Ví dụ ba người đủ, một người một phần → sáng tỏ một phần.
+5. **Kiểu đóng.** «Sáng tỏ», «sáng tỏ một phần» chỉ nhận khi đúng gợi ý tại chỗ đó; sai thì `input.invalid`, trường `kind`. «Bỏ ngỏ», «hết liên quan» nhận mọi lúc.
+6. **Sau chỗ đóng** (R23): lượt ở chỗ kể sau đó không tính vào bảng của mệnh đề, và ngụ ý của nó cũng không tác động mệnh đề khác. Lượt cùng chỗ với chỗ đóng vẫn tính. Lượt không tính được liệt kê ở trạng thái đóng.
+7. **Vị trí tính lại mỗi lần đọc.** Dời cảnh hay Chương thì trước, sau đổi theo thứ tự kể mới; không lưu thứ tự.
+8. **Cần mở lại** (R24) khi tập đáp án cuối hiện nay khác lúc đóng (so ID, không so chữ), hoặc chỗ đóng không còn vị trí kể (Lưu trữ, cảnh bị xóa). Chỗ đóng mất vị trí thì mọi lượt lại được tính. Không tự mở.
+9. **Mở lại** bỏ bản ghi đóng và tính lại mọi lượt. **Giữ đóng** chỉ thay tập đáp án cuối đã lưu bằng tập hiện nay.
+10. **Dữ liệu cũ:** mệnh đề đã đóng bằng `set_closed` không có chỗ đóng: là đã đóng, mọi lượt vẫn tính, không báo cần mở lại.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu, mở lại kho giữa các bước | như Mục tiêu |
+| 2 | Mọi người Biết tại 22.4; hỏi gợi ý tại 22.3 và 22.4 | đang mở; sáng tỏ |
+| 3 | Một người «Không phải Minh» đúng, còn lại Biết | sáng tỏ một phần |
+| 4 | Người duy nhất chưa biết là Độc giả; tùy chọn có tính, không tính | đang mở; sáng tỏ |
+| 5 | Một người đúng mà căn cứ sai; hai giá trị của tùy chọn | sáng tỏ; đang mở |
+| 6 | Người đang Giả vờ không biết nhưng tin thật là đúng | tính là đủ |
+| 7 | Bỏ hết đáp án cuối | không gợi ý; đóng «bỏ ngỏ» vẫn được |
+| 8 | Đóng «sáng tỏ» khi còn người Tin sai | `input.invalid` (`kind`), không ghi |
+| 9 | Đóng tại 22.4, có lượt ở 22.4 và 23.1 | chỉ 23.1 không tính và được liệt kê |
+| 10 | Lượt 23.1 của Q (đã đóng ở 22.4) ngụ ý P | bảng của P không đổi |
+| 11 | Ca 9, dời cảnh 23.1 lên trước 22.4; dời về | được tính; lại không tính |
+| 12 | Đổi đáp án cuối rồi đổi về như cũ | cần mở lại; hết báo |
+| 13 | Sửa chữ của đáp án cuối | không báo cần mở lại |
+| 14 | Lưu trữ Chương chứa chỗ đóng; khôi phục | cần mở lại, lượt sau lại tính; về như trước |
+| 15 | Giữ đóng sau ca 12; mở lại | hết báo; mọi lượt tính lại |
+| 16 | Đóng lại cùng chỗ, cùng kiểu; khác chỗ | không đổi giờ đóng; thay chỗ đóng |
+| 17 | Mệnh đề đóng trước phiếu này | Bất biến 10 |
+| 18 | Tắt `wiki.prop`; mệnh đề ở Lưu trữ | ghi `module.off`, `notfound.object`; đọc vẫn được |
+| 19 | Timeline tắt | chỗ đóng ở cảnh xét theo Chương chứa cảnh |
+| 20 | 200 lượt, 100 người | một lượt đọc; số câu SQL không tăng theo lượt hay người |
+| 21 | Sáu ca còn thiếu của P-M67 (báo cáo duyệt #987): bốn ý của Bất biến 10, đặt lại thể hiện ở Bất biến 7, lượt ẩn của mệnh đề nguồn | theo P-M67 |
+
+## Phạm vi sửa
+
+`docs/phat-trien/sqlite/workspace/m06_prop/` (một migration mới), `crates/lilikan-core/src/modules/m06_prop/` và bộ thử; `docs/phat-trien/sqlite/danh_muc_ma.toml`: một dòng mã kiểu đóng ở `[m06.prop]` (phiếu cho phép). Không lệnh Tauri, không giao diện.
+
+## Hợp đồng
+
+- Migration thêm bảng `prop_closings`, khóa chính `(context_id, proposition_id)` trỏ `prop_propositions`: `chapter_id`, `scene_id` + `scene_kind` (ít nhất một có giá trị), `kind_code`, `final_answers` (mảng JSON các `answer_id`, xếp tăng dần), `closed_utc_ms`. Không dựng lại bảng cũ. `prop_endpoints` để nguyên, không dùng.
+- `closed_reason` ghi `author` như nay. Mã kiểu đóng mới `closing_kind`: `resolved`, `partial`, `left_open`, `irrelevant`. App kiểm, DDL không `CHECK IN`.
+- `suggest_closing(tx, timeline, ctx, id, at, options)`, `options { count_reader, count_lucky }`, mặc định cả hai là `true`; tùy chọn do bên gọi đưa, không lưu.
+- `close_proposition(vault, timeline, ctx, id, at, kind, options, now)`, `reopen_proposition(…)`, `keep_closed(…)`; `closing_state(tx, timeline, ctx, id)` trả chỗ, kiểu, giờ, lượt không tính, lý do cần mở lại (`final_changed`, `place_lost`). `status` cập nhật cùng giao dịch. `set_closed(false)` cũng bỏ bản ghi đóng.
+- `answer_table` cắt lượt theo Bất biến 6; thêm hàm đọc tới một chỗ cho gợi ý, dùng chung phần chạy lượt, không viết luật lần hai.
+- [P-M86](P-M86-codec-goi-menh-de.md) phải mang bảng này: phiếu nào gộp sau thì thêm; ghi vào Bàn giao.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05, MHT-06; mệnh đề tới 200 lượt, 100 người.
+- **Ngoài miền:** mệnh đề lồng, phụ thuộc, lượng từ, Đánh giá (R25), vỏ bọc (R9), sự thật theo mốc (R18); người đã chết hay vắng mặt (R4).
+
+## Tiến độ
+
+- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch, kèm DDL)
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Migration, gợi ý, đóng và mở lại
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Hai mươi mốt ca của Bảng ca đạt; ca nào xanh sẵn ở ca 21 thì ghi rõ.
+- [ ] Các ca của P-M67, P-M70 vẫn đạt, không sửa kỳ vọng.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Điểm bắt đầu «Nền» (phải dựng lại `prop_propositions` và `prop_turns`, phiếu sau); kiểm tra `prop.answer_conflict` (chưa chốt thế nào là mâu thuẫn); lệnh Tauri (8C-7); giao diện.
+
+## Bàn giao
+
+Điền trước khi mở PR.

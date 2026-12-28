@@ -1,0 +1,83 @@
+# P-E23 · Hộp Gắn thời gian cho cảnh và Timeline theo thời gian thế giới
+
+- **Tạo lúc** 2026-12-28 21:55 (UTC+07:00)
+- **Ảnh hưởng đến** ⋯ › Gắn thời gian… của cảnh; việc Thiếu giờ ở Cần xử lý; phiếu nối lệnh lịch về sau.
+- **Bản sửa của** Không có. Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Nửa sau của hàng 8B-8, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Theo chốt của chủ dự án 28/12 16:34 về giờ của cảnh.
+
+- **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), [P-D07](P-D07-du-lieu-mau-dot-4.md), [P-B70](P-B70-tab-timeline-va-cot-arc.md) đã gộp); **Mở khóa** nối màn Lịch (dự kiến)
+
+## Mục lục đọc
+
+**7 mục · khoảng 6.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E23`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | dòng 35–74 | 35–74 | 631 |
+| 2 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 63–121 | 63–121 | 434 |
+| 3 | `docs/thiet-ke/van-ban/A16-Lich-hu-cau.md` | dòng 192–248 | 192–248 | 482 |
+| 4 | `docs/thiet-ke/bang/A16-Lich-hu-cau.dc.html` | dòng 1398–1456 | 1398–1456 | 2.345 |
+| 5 | `docs/thiet-ke/bang/A25-Timeline-va-thoi-gian.dc.html` | dòng 456–461 | 456–461 | 1.456 |
+| 6 | `docs/phieu/P-M89-gio-cua-canh.md` | dòng 42–84 | 42–84 | 1.130 |
+| 7 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 18–40 | 18–40 | 105 |
+
+## Mục tiêu
+
+Ở «Mùa gió chướng», cảnh «Đèn tắt bên sông» chưa có giờ. Tác giả mở Gắn thời gian…, nhập đầu theo lịch Âm dương, để trống cuối và đọc được «Cuối lấy từ đầu cảnh sau». Trên trục thời gian thế giới, cảnh hồi tưởng «Chuyện cũ trong quán» đứng trước cảnh kể liền trước nó, số thứ tự kể vẫn hiện trong chấm.
+
+## Phạm vi sửa
+
+`app/src/lib/features/world-time/` (mới), `app/tests/world-time.spec.js` (mới), một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không chạm `App.svelte`, `router.ts`, `vi.json` chung, các trang đang chạy lệnh thật, `src-tauri/`, `crates/`, `workspace.json`. Chỉ làm phần hình trên dữ liệu mẫu, không hiện trong app thật. Khung tạm: tài khoản nào cũng nhận, dựng từ bản sao thiết kế, phần hình vào nợ hình. Không sửa `features/timeline/`: màn đó mở hộp này ở phiếu nối.
+
+## Thiết kế
+
+A25 mục 1–2 cho hộp gọn; A16 mục 3–4 cho các ô nhập và trục (`docs/thiet-ke/bang/A16-Lich-hu-cau.dc.html` dòng 1398–1456). Chỉ vẽ hai cách nhập lõi nhận: phút thế giới và theo lịch. Các cách «sau cảnh… bao lâu», «ước lượng», «nhãn tự do», sai số, mạch cảnh, tuổi nhân vật, sự kiện lặp: không vẽ, ghi vào «Chỗ lệch bản sao».
+
+## Hợp đồng
+
+- **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `world-time` (`tab`), nhận `?scene=<id>` để mở thẳng hộp của một cảnh. Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `world_time.`.
+- **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm trong `sample.ts`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
+- **Hộp Gắn thời gian:** Đầu, Cuối. Mỗi mốc chọn «Thời gian thế giới» (mặc định) hoặc một lịch của Truyện; lịch chỉ có khi `tl.cal` bật, `tl.world` luôn được khi một trong hai bật. Thời gian thế giới nhập bằng ngày, giờ, phút tính từ mốc 0, chữ hiện «ngày 276, 10 giờ», không bắt tác giả đọc số phút. Theo lịch thì mỗi bậc một ô.
+- **Cuối để trống:** nói rõ kết quả: lấy đầu cảnh sau (nêu tên và giờ), hoặc vì sao không lấy được (cảnh sau chưa có giờ, sớm hơn, quá xa). Cuối trước đầu thì cảnh báo, vẫn cho lưu như lõi.
+- **Xóa giờ** là một nút trong hộp, có Hoàn tác. Có cuối thì phải có đầu.
+- **Trục thời gian thế giới:** chấm theo giờ đầu, số trong chấm là thứ tự kể; cảnh có cuối thì có thanh; cảnh trùng giờ xếp chồng và đếm được. Hiện theo thời gian thế giới hoặc theo một lịch. Khoảng cách đều hoặc theo tỉ lệ. Cảnh chưa có giờ nằm ở «Chưa đặt được lên trục», bấm là mở hộp.
+- Trục là vùng kéo hai chiều được, có nút phóng to, thu nhỏ; bàn phím ← → đi theo giờ, Enter mở hộp. Cùng dữ liệu có dạng danh sách cho trình đọc màn hình.
+- Quy đổi trong bản mẫu là bảng tính sẵn cho các mốc dùng tới, khớp `start_world_min` của P-D07; không viết lại bộ quy đổi của lõi. Giá trị nhập ngoài bảng thì mẫu báo «Bản mẫu chỉ có lịch Âm dương năm 1–3», ghi vào Bàn giao.
+- **Tình huống** (`?state=`): `first` (chưa cảnh nào có giờ), `loading`, `read_only`, `off` (tắt cả hai công tắc: xem được, không gắn được), `many` (3.000 cảnh). `?case=world_only`: lịch tắt, chỉ còn thời gian thế giới.
+
+## Điểm nối
+
+[P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) (đã gộp) → `app/src/lib/shell/`: `FeatureView` (`registry.ts`), `viewState(params)` (`view-state.ts`), `showToast` (`toast.ts`), `ViewStateNotice.svelte`. Chép `app/src/lib/shell/demo/` làm khuôn rồi đổi id, tiền tố khóa chữ. Bộ chọn có ô lọc, nhóm, chọn nhiều: `app/src/lib/ui/overlay/Picker.svelte`. Dữ liệu mẫu đợt 4: [P-D07](P-D07-du-lieu-mau-dot-4.md) (đã gộp #986).
+
+## Miền hỗ trợ
+
+- Trong miền: cửa sổ 1440 × 900 và 1.100 px; sáu chủ đề; chuột và bàn phím; Telex, VNI (đang ghép chữ thì Enter, Esc, mũi tên thuộc bộ gõ).
+- Ngoài miền: lệnh thật và lỗi thật của lõi; giữ trạng thái giữa hai lần mở; cảm ứng; kéo thả để đổi giờ.
+
+## Tiến độ
+
+- [ ] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
+- [ ] Màn và dữ liệu mẫu
+- [ ] Các tình huống, bàn phím, focus
+- [ ] Ảnh chụp, nợ hình, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím.
+- [ ] Bốn câu của «Cuối để trống» và cảnh báo cuối trước đầu hiện đúng cảnh.
+- [ ] `many`: kéo và phóng không giật thấy rõ, chỉ vẽ phần đang thấy; ghi số đo.
+- [ ] `world_only` không có dấu vết của lịch.
+- [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp. Không có nút nào bấm mà không làm gì.
+- [ ] Không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
+- [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR, không commit; Bàn giao có mục «Chỗ lệch bản sao».
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] **Người kiểm:** xem hình trên Windows.
+
+## Không làm
+
+Lệnh thật; cách nhập khác hai cách trên; kéo cảnh trên trục; nhánh, lượt lặp, du hành (A25 mục 5).
+
+## Bàn giao
+
+Điền trước khi mở PR.
