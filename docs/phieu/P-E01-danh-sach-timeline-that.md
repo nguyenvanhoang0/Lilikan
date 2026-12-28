@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện (nhóm Timeline); [P-B48](P-B48-noi-timeline-canh.md) (cùng thư mục giao diện); phiếu nối tab Timeline và Arc (dự kiến).
 - **Bản sửa của** Không có. Tách từ [P-B48](P-B48-noi-timeline-canh.md) theo mô phỏng #815, chủ dự án đồng ý 25/12 08:26: phần Thư viện không phải chờ khung Soạn thảo mới, và cần một lệnh đọc gộp để 500 Truyện không thành khoảng 1.000 lượt gọi. Sửa 25/12 (TL) theo mô phỏng #830, chủ dự án đồng ý 10:18: mỗi phạm vi tự xét Timeline bật hay tắt, bản mẫu giữ trạng thái tắt như cũ, đếm cảnh theo quy tắc rõ, hộp tạo chờ kết quả.
 
-- **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #830 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #830 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** — ([P-B43](P-B43-lenh-tauri-timeline.md), [P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md) đã gộp); **Mở khóa** phiếu nối tab Timeline và Arc (dự kiến)
 
 ## Mục lục đọc
@@ -68,18 +68,18 @@ Trong app thật, tác giả mở Thư viện › Timeline: thấy Timeline củ
 
 ## Tiến độ
 
-- [ ] Ca dùng đọc, hai lệnh và bộ thử adapter
+- [x] Ca dùng đọc, hai lệnh và bộ thử adapter
 - [x] Ca đỏ của giao diện trên cầu mẫu
 - [x] Nối danh sách và hộp tạo
-- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+- [x] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu; mở lại kho vẫn còn.
-- [ ] 500 Truyện: một lượt gọi lệnh khi mở màn; số câu lệnh SQL như khi có 5 Truyện (được bật tính năng `trace` của `rusqlite` cho bộ thử để đếm).
-- [ ] Số cảnh đúng khi có cảnh ở Lưu trữ; Truyện ở Lưu trữ không có trong cả hai danh sách.
+- [x] Ca ở Mục tiêu; mở lại kho vẫn còn.
+- [x] 500 Truyện: một lượt gọi lệnh khi mở màn; số câu lệnh SQL như khi có 5 Truyện (được bật tính năng `trace` của `rusqlite` cho bộ thử để đếm).
+- [x] Số cảnh đúng khi có cảnh ở Lưu trữ; Truyện ở Lưu trữ không có trong cả hai danh sách.
 - [x] Hết hạn chờ rồi gửi lại: một Timeline. Lưu lỗi: hộp còn tên đã gõ.
-- [ ] Timeline tắt ở Thư viện mà Truyện bật, và ngược lại; kho chỉ đọc; kho chưa có Truyện; `library_context_id` trống.
+- [x] Timeline tắt ở Thư viện mà Truyện bật, và ngược lại; kho chỉ đọc; kho chưa có Truyện; `library_context_id` trống.
 - [x] Enter khi đang ghép Telex không gửi hộp.
 - [x] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py`, `pnpm` (lint, check, build), Node và Playwright đạt; CI xanh.
@@ -90,3 +90,12 @@ Trong app thật, tác giả mở Thư viện › Timeline: thấy Timeline củ
 Cột cảnh ở Soạn thảo ([P-B48](P-B48-noi-timeline-canh.md)); số cảnh theo Chương; thẻ Timeline ở trang Truyện.
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 13/13 mục phiếu**, ma-rust và ma-ts mỗi bước 1/1. Đọc thêm A25 §3, phiên bản trong README thiết kế, mẫu nợ hình và phieu-viec.md để đối chiếu và bàn giao. Tra SO_HUU, danh mục, DDL, #830 cho phạm vi và hợp đồng. Xem storage/mod.rs để xác minh giao dịch, scene.rs và thử M3 để dựng Lưu trữ, LibraryGroups.svelte và cầu mẫu để kiểm tab và giữ lệnh.
+- **Đã xong** ở 8d6e16e0. Thư viện đọc một lượt, tô dòng sau khi tạo hoặc gặp Timeline có sẵn. Lỗi ghi giữ tên, gửi lại cùng ý định dùng lại mã thao tác. Màn mẫu ở `#/p/timelines-sample`.
+- **Kiểm** đạt 5 ca Rust P-E01, 7 ca Playwright mới và các ca hồi quy liên quan. Đã đo SQL ở 5 và 500 Truyện, kiểm 1.000 dòng ở 840 px. Đạt fmt, clippy, hai bộ kiểm đặc tả, mọi check_*.py, Node, pnpm check, lint, format:check và build. Chạy cargo test trực tiếp vì quick_check giới hạn 900 giây. Kết quả toàn bộ và CI xem [PR #954](https://github.com/nguyenvanhoang0/Lilikan/pull/954).
+- **Chỗ lệch bản sao** A25 §3 `1798123671-83e7`. Giữ khung P-B71, Truyện dùng dropdown theo quy tắc trên ba mục. Tạo thật thiếu Hoàn tác vì chưa có lệnh xóa. Mở chỉ tô dòng đến khi nối tab thật. [Ảnh Chromium](../../app/tests/screenshots/P-E01) · [Nợ hình](../phat-trien/no-hinh/P-E01.md).
+- **Còn mở** Người kiểm Windows sau P-C24, đối chiếu hình và phiếu nối tab Timeline, Arc.
+- **Tiêu hao** hạn mức 5 giờ không hiển thị trước → sau, 1 phiên, không có số đo đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án** Khi thiếu ngữ cảnh Thư viện, có cần câu riêng cho Độc lập? Hiện mờ lựa chọn và dùng câu tính năng tắt. Lỗi đọc trong tab dùng Thử lại tại chỗ vì tab không có đích quay lại.
