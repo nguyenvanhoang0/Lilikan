@@ -10,7 +10,7 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 
 ## Đợt 3 · nối màn vào kho thật
 
-45 phiếu chưa xong.
+49 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
@@ -20,6 +20,10 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 0 | [P-A78](../phieu/P-A78-luu-dieu-da-bo-qua-khi-kiem-tra.md) | Lưu điều tác giả đã bỏ qua ở cột Kiểm tra | — |
 | 0 | [P-A81](../phieu/P-A81-hoan-tac-khoi-phuc-quyen.md) | Hoàn tác được lượt khôi phục một Quyển (thêm 29/12) | — |
 | 0 | [P-A82](../phieu/P-A82-luu-chu-khi-quyen-vao-luu-tru.md) | Chữ đang gõ vẫn lưu được khi Quyển vào Lưu trữ (thêm 29/12) | — |
+| 0 | [P-A83](../phieu/P-A83-xem-truoc-khi-luu-tru.md) | Đọc trước số đi cùng khi lưu trữ (thêm 29/12) | — |
+| 0 | [P-E52](../phieu/P-E52-lenh-tauri-duyet-nhanh.md) | Lệnh Tauri của Duyệt nhanh (thêm 29/12) | — |
+| 0 | [P-K07](../phieu/P-K07-bai-viet-cua-muc-wiki.md) | Bài viết của từng mục hồ sơ Wiki, lõi (thêm 29/12) | — |
+| 1 | [P-K08](../phieu/P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) | Bài viết của mục: sao lưu, gộp, lệnh (thêm 29/12) | P-K07, P-A75 |
 | 0 | [P-B47](../phieu/P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) | Danh sách và trang hồ sơ Wiki trên kho thật (phần đọc) | — |
 | 0 | [P-B52](../phieu/P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) | Các ca Tauri b17, b33, b34 không đỏ chập chờn trên Windows | — |
 | 0 | [P-B54](../phieu/P-B54-vong-doi-worker-tim-kiem.md) | Vòng đời worker cập nhật chỉ mục Tìm kiếm của phiên | — |

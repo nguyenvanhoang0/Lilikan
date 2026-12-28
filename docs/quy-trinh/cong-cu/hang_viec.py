@@ -110,7 +110,7 @@ def review_state(name, pr):
     if not current:
         return "chờ duyệt", "vòng sau" if reports else "vòng 1"
     body = current[-1][1]
-    question = "còn câu hỏi cho chủ dự án" if re.search(r"[Cc]ần chủ dự án (trả lời|chọn|quyết)", body[:900]) else ""
+    question = "còn câu hỏi cho chủ dự án" if re.search(r"(?<!hông )[Cc]ần chủ dự án (trả lời|chọn|quyết)", body[:900]) else ""
     return verdict(body), question
 
 
