@@ -115,21 +115,19 @@ Lịch đăng; đổi tên, đổi mặc định, xóa nơi đăng; nhãn Chươ
 
 ## Bàn giao
 
-**Đã đọc** 12/12 mục bắt đầu, 5/5 tiếp tục, 15/15 mục phiếu, Rust và TypeScript mỗi phần 1/1. Đọc thêm A26 mục 1 và README thiết kế để đối chiếu khối, mẫu nợ hình, latest.rs và relocation.rs để giữ quy tắc bản lưu, bộ thử N2 để đếm SQL, rename.spec.js qua nhật ký CI để kiểm hàng Chương.
+**Đã đọc 6/6 mục bước + 15/15 mục phiếu**. Các bước trước đã đọc 12/12 mục bắt đầu, 5/5 tiếp tục, Rust và TypeScript mỗi phần 1/1. Đọc thêm A26 mục 1 và README thiết kế để so bố cục, mẫu nợ hình, latest.rs và relocation.rs để giữ quy tắc bản lưu, bộ thử N2 để đếm SQL và rename.spec.js để kiểm hàng Chương.
 
-**Đã xong** Truyện mở Tiến độ theo lib.pub. Một giao dịch đọc, dùng chung cách tính kho với summarize_progress. Ghi nối tiếp, đọc lại tại chỗ và chờ trước khi đổi kho.
+**Đã xong** Truyện mở Tiến độ theo lib.pub, đọc trong một giao dịch. Chỉ ghi và xác nhận ở đích mặc định. Bản đang đăng ở đó không thể xác nhận lại. Vẫn thu hồi được mốc cũ. Không gắn bản khác ngôn ngữ.
 
-1. Điều kiện 1 của #938. Mất cả hai phản hồi sau khi A đã ghi thì đọc lại, báo A chưa rõ kết quả và B chưa gửi. Thử lại giữ ID A. B chỉ đi một lần sau A, đúng ngữ cảnh cũ.
-2. Điều kiện 2. Đóng lần đầu ở lại Tiến độ, nêu cả hai việc. Đổi Truyện hay kho bị chặn. Đóng lần hai được phép sau cảnh báo.
+1. Hộp đang lưu giữ tên và ID. Chưa rõ kết quả thì khóa tên. Chỉ đọc lại khi việc ghi đã thành công mà tải lỗi.
+2. Chưa rõ A thì giữ ID A, nêu B chưa gửi, chặn đổi Truyện và kho. Đối chiếu đúng mốc hoặc lần đăng sau xung đột. Đọc lại có hạn chờ. Ghi lỗi thì đóng lần đầu ở lại, lần hai cho đóng.
 
-**Quyết định TL 28/12** Chỉ ghi và xác nhận ở nơi mặc định, vẫn thu hồi mốc cũ. Thêm nơi đăng chưa rõ kết quả thì khóa tên, giữ ID.
+**Kiểm** Trong app, `pnpm exec playwright test tests/story-progress.spec.js -g 'R1 ·|R2 ·'` trên mã cũ mất hộp khi Escape và ×, hai ca giữ đọc quá 18 giây chưa đóng. Sau sửa, 54/54 ca hai màn đạt qua các lượt. Rust fmt, Clippy, cargo test, SQLite, hợp đồng, tools/check_*.py, pnpm check, lint, format:check, build và Node đạt qua các lượt. Debug 5 và 3.000 Chương cùng 84 SELECT, 24 ms và 5,49 s.
 
-**Kiểm** Rust fmt, Clippy, cargo test gồm IPC, SQLite, hợp đồng, tools/check_*.py, pnpm check, lint, format:check, build, Node và Playwright hai màn đạt qua các lượt chạy. Đo debug khi máy bận, 5 và 3.000 Chương đều có mốc, cùng 84 SELECT theo authorizer, lần lượt 24 ms và 5,49 s. Sau quyết định TL, 10/10 ca P-E09 đạt ở UTC. Dùng Chromium hệ thống.
+**Chỗ lệch bản sao** A26 mục 1. Thêm lối vào cạnh Hành trình, hộp thêm nơi đăng và tên việc chờ theo phiếu. Hai dải dưới tab, nút sát phải. [Nợ hình](../phat-trien/no-hinh/P-E09.md).
 
-**Chỗ lệch bản sao** A26 mục 1 `1798123671-83e7` giữ đầu trang, tab, lọc, bảng, phân trang và hộp ghi. Thêm liên kết cạnh Hành trình, dải và hộp thêm nơi đăng, cảnh báo hai việc theo phiếu. [Nợ hình](../phat-trien/no-hinh/P-E09.md).
+**Còn mở** Người kiểm Windows, hai kho vật lý và đối chiếu các chủ đề còn lại.
 
-**Còn mở** Người kiểm Windows. Cầu mẫu kiểm cổng đổi kho, chưa đổi hai kho vật lý. Một số ca đỏ ban đầu dừng ở lệnh hoặc lối vào thiếu.
+**Tiêu hao** 3 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 
-**Tiêu hao** 2 phiên, có nối lại phiên mã. Không có số đo hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
-
-**Câu hỏi cho chủ dự án** Không có thêm. Dùng tệp nợ hình riêng theo quyết định 24/12 vì sổ chung đã đóng.
+**Câu hỏi cho chủ dự án** Không có thêm.
