@@ -24,7 +24,7 @@ Cửa sổ thật tạo lịch từ mẫu, đổi một ngày thành 20 giờ, g
 
 ## Phạm vi sửa
 
-`src-tauri/src/calendar.rs` (mới), `main.rs`, bộ thử adapter; `crates/lilikan-core/src/modules/m05_cal/` thêm kiểu Req, Res, hàm đặt lại bản chụp lịch và `op_id` cho `create_calendar`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`.
+`src-tauri/src/calendar.rs` (mới), `main.rs`; `library.rs`, `timeline.rs`, `import_export.rs` và tệp chứa lệnh bật tắt công cụ: chỉ để nối điểm nối nêu ở Hợp đồng; bộ thử adapter; `crates/lilikan-core/src/modules/m05_cal/` thêm kiểu Req, Res, hàm đặt lại bản chụp lịch và `op_id` cho `create_calendar`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`.
 
 ## Hợp đồng
 
@@ -35,6 +35,7 @@ Cửa sổ thật tạo lịch từ mẫu, đổi một ngày thành 20 giờ, g
 - Sự kiện và mốc gốc: `cal_event_*`, `cal_origin_get`, `cal_origin_set`; TL ghi đủ tên theo hàm của [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) khi mở phiếu.
 - `cal_rebuild` trả bản chụp mẫu, bậc, tên gọi trước đó; `cal_rebuild_undo` đặt lại đúng bản chụp trong một giao dịch, lịch đã đổi sau đó thì `conflict.state` (TL 29/12). Tên lịch, tên bậc trống: `input.invalid`, `required`.
 - `cal_convert` nhận tối đa 500 mốc hai chiều, để màn không tự quy đổi.
+- **Điểm nối của mô-đun:** đăng ký hai điểm nối và hàm xét lại giờ của [P-M89](P-M89-gio-cua-canh.md) ở mọi lệnh dời, Lưu trữ, khôi phục Chương, Quyển, cảnh; gọi hàm xét lại khi bật lại công tắc và sau khi nhập gói. Phiếu lệnh nào của M5, M6, M7 gộp trước thì dựng **một** danh sách điểm nối chung ở adapter, phiếu sau thêm vào đó.
 - Lỗi nhập trả đúng trường và lý do của lõi.
 
 ## Miền hỗ trợ
@@ -53,6 +54,7 @@ Cửa sổ thật tạo lịch từ mẫu, đổi một ngày thành 20 giờ, g
 - [ ] Mỗi lệnh một ca qua IPC thật; ca tính năng tắt theo hai công tắc `tl.world`, `tl.cal`.
 - [ ] Gửi lại lượt tạo lịch: một lịch.
 - [ ] Chỉnh số, dựng lại từ mẫu, hoàn tác: mọi bậc, tên gọi như trước.
+- [ ] Dời, Lưu trữ một Chương qua IPC thật: việc thiếu giờ ở Cần xử lý đổi theo; tắt rồi bật lại Timeline cũng vậy.
 - [ ] Số lẻ và số lớn đi qua JSON không đổi giá trị.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

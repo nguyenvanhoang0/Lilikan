@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** lệnh Lịch [P-E39](P-E39-lenh-tauri-lich.md).
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 8, 10, 11. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
 
 - **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M89](P-M89-gio-cua-canh.md); **Mở khóa** —
@@ -26,7 +26,8 @@ Mười cảnh của Truyện ghi giờ theo lịch Âm dương. Tác giả xem 
 1. Bỏ hay khôi phục lịch không đổi một phút thế giới nào và không đổi mốc đã nhập.
 2. Bỏ lịch ẩn liên kết của đúng các hàng đang trỏ tới nó; khôi phục chỉ hiện lại các hàng do lượt bỏ đó ẩn.
 3. Cả lượt trong một giao dịch, một sự kiện.
-4. Lịch đang Lưu trữ không nhận mốc `at` mới.
+4. Lịch đang Lưu trữ không nhận mốc `at` mới, không sửa số, đổi tên hay dựng lại được: `notfound.archived`. Ghi giờ của cảnh mà mốc giữ nguyên trỏ lịch ở Lưu trữ thì liên kết vẫn ẩn.
+5. **Một lịch mỗi Truyện:** Truyện đang có lịch khác thì khôi phục trả `conflict.state` kèm ID lịch đó.
 
 ## Bảng ca
 
@@ -39,6 +40,9 @@ Mười cảnh của Truyện ghi giờ theo lịch Âm dương. Tác giả xem 
 | 5 | Bỏ lịch không ai dùng | được, không hàng nào ẩn |
 | 6 | Gửi lại cùng `op_id` | một lượt |
 | 7 | 3.000 cảnh | một lượt ghi, số câu SQL không tăng theo số cảnh |
+| 8 | Bỏ lịch, tạo lịch mới, rồi khôi phục lịch cũ | `conflict.state` kèm ID lịch mới |
+| 9 | Sửa số, đổi tên, dựng lại lịch đang Lưu trữ | `notfound.archived` |
+| 10 | Lịch ở Lưu trữ, chỉ sửa giờ cuối của cảnh có đầu nhập theo lịch đó; khôi phục | lúc ở Lưu trữ vẫn hiện theo phút; sau đó hiện lại theo lịch |
 
 ## Phạm vi sửa
 
@@ -46,7 +50,7 @@ Mười cảnh của Truyện ghi giờ theo lịch Âm dương. Tác giả xem 
 
 ## Hợp đồng
 
-- `preview_calendar_removal(id)`: số cảnh, sự kiện, mốc gốc đang dùng, theo loại.
+- `preview_calendar_removal(id)`: số cảnh đang dùng. Sự kiện và mốc gốc chỉ có phút ([P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) Bất biến 2) nên không bị ảnh hưởng, không đếm.
 - `remove_calendar(op_id, id, seen)`, `restore_calendar(op_id, id)` qua Lưu trữ của N1.
 - `seen` là dấu trạng thái ở xem trước; đã đổi thì `conflict.stale`.
 - Đọc giờ của cảnh khi lịch đang Lưu trữ: trả phút, `shown_calendar_id` trống.

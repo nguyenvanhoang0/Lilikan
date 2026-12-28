@@ -24,12 +24,13 @@ Cửa sổ thật ghi «nghề của Ông Sáu là giữ đèn từ Chương 12�
 
 ## Phạm vi sửa
 
-`src-tauri/src/facts.rs` (mới), `main.rs`, bộ thử adapter; `crates/lilikan-core/src/modules/m07_facts/` thêm kiểu Req, Res và một hàm đọc cả lưới; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`.
+`src-tauri/src/facts.rs` (mới), `main.rs`; `library.rs`, `timeline.rs`, `import_export.rs` và tệp chứa lệnh bật tắt công cụ: chỉ để nối điểm nối nêu ở Hợp đồng; bộ thử adapter; `crates/lilikan-core/src/modules/m07_facts/` thêm kiểu Req, Res và một hàm đọc cả lưới; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`.
 
 ## Hợp đồng
 
 - Theo khuôn [P-B42](P-B42-lenh-tauri-wiki.md): adapter chỉ mở giao dịch, đổi kiểu, gọi hàm lõi; không SQL, không nghiệp vụ. Mutation có `op_id`, gửi lại cùng `op_id` trả kết quả cũ, khác nội dung `conflict.state`. Tính năng tắt: lệnh ghi `module.off`; lệnh đọc theo lõi. Kho chỉ đọc: `vault.read_only`.
 - Ghi: `moc_fact_record`, `moc_fact_update`, `moc_fact_remove`, `moc_fact_restore`, `moc_fact_undo` (hoàn tác lượt ghi). `update` và `undo` theo hàm của [P-K06](P-K06-sua-va-hoan-tac-du-kien-theo-moc.md).
+- **Điểm nối của mô-đun:** đăng ký `FactsShift` của [P-M69](P-M69-doi-moc-anh-huong-du-kien.md) ở mọi lệnh dời, Lưu trữ, khôi phục Chương, Quyển, cảnh; gọi hàm xét lại khi bật lại công tắc và sau khi nhập gói. Phiếu lệnh nào của M5, M6, M7 gộp trước thì dựng **một** danh sách điểm nối chung ở adapter, phiếu sau thêm vào đó.
 - Đọc: `moc_state_get`, `moc_history_list`, `moc_grid_get`.
 - `moc_grid_get`: tối đa 100 hồ sơ, 300 Chương mỗi lượt; trả các băng giá trị đã gộp, kèm «Chưa xác định», «Cần đối chiếu» và lý do, để màn không tự tính.
 - Kiểu giá trị theo từ điển trường của M2; sai kiểu `input.invalid` nêu trường.
@@ -48,6 +49,7 @@ Cửa sổ thật ghi «nghề của Ông Sáu là giữ đèn từ Chương 12�
 ## Nghiệm thu
 
 - [ ] Mỗi lệnh một ca qua IPC thật.
+- [ ] Dời, Lưu trữ Chương làm mốc qua IPC thật: việc của dữ kiện mở, đóng theo.
 - [ ] Lưới khớp `state_at` ở mọi ô, so bằng bộ thử.
 - [ ] 100 hồ sơ × 300 Chương: số câu SQL không tăng theo số ô; ghi số đo.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.

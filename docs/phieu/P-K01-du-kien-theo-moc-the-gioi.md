@@ -56,7 +56,7 @@ Trận lụt xảy ra ở phút 397.320, được kể ở Chương 9 (hồi tư
 
 - Biên nhận thêm `world` (phút) và `event` (ID sự kiện, trước hoặc sau).
 - Phải xong cùng lúc ba việc: đường đọc nhận hai dạng (`READABLE` nay bỏ qua lặng lẽ), `moc.v1` có dạng biên và lý do mới, codec [P-M85](P-M85-codec-goi-du-kien-theo-moc.md) mang được.
-- Giờ đọc qua `lich.v1`, không đọc bảng M5.
+- Giờ đọc qua `lich.v1` (`events_get` theo ID, `scene_times`), không đọc bảng M5. Sự kiện ở Lưu trữ nhận ra lúc đọc qua `lifecycle`: kết quả «không rõ», lý do riêng; việc Cần gắn lại tạo ở lượt xét lại kế tiếp, không đòi P-M90 báo.
 - **Cần chốt khi mở:** `moc.v1` thêm trường tùy chọn hay lên `v2`; TL quyết theo số bên đọc lúc đó.
 
 ## Miền hỗ trợ
