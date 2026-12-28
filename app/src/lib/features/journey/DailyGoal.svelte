@@ -13,6 +13,7 @@
   import { dayLabel, formatNumber, goalMessage, progressLabel } from "./labels";
   import {
     storyGoals,
+    scheduleTarget,
     SUGGESTED_TARGET,
     type JourneyGoal,
     type GoalChange,
@@ -158,9 +159,30 @@
         return;
       }
       await reloadAfterWrite();
+      // Hộp giữ số đã gõ nhưng chỉ tiêu hôm nay có thể đã đổi trong lúc mở.
+      // Khi lượt đọc bị thay thế, dùng chỉ tiêu đã biết tại ngày gửi.
+      const current = goals?.find((item) => item.goal_id === goal.goal_id);
+      const confirmed: GoalChange =
+        change.kind === "update"
+          ? {
+              kind: "update",
+              goal:
+                current && today === date
+                  ? current
+                  : scheduleTarget(
+                      previous.scheduled &&
+                        previous.scheduled.start_day <= date &&
+                        previous.state === "active"
+                        ? { ...previous, target: previous.scheduled.target }
+                        : previous,
+                      target,
+                      addDays(date, 1),
+                    ),
+            }
+          : change;
       if (alive)
         showUndo({
-          message: goalMessage(change, date),
+          message: goalMessage(confirmed, date),
           onundo: () => void undo(change, previous, date),
         });
     };
