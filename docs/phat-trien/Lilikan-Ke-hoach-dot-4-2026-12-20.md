@@ -19,8 +19,8 @@
 | [P-M47](../phieu/P-M47-trang-thai-theo-moc.md) | 9-2 · M7: ghi và tra trạng thái theo Chương, cảnh (Có giá trị, Chưa xác định, Cần đối chiếu, ô trống); biên theo neo để phiếu sau | đã gộp 22/12 #552 |
 | [P-M52](../phieu/P-M52-go-quan-he-va-loai-quan-he.md) | 8A-2 · M3: gỡ quan hệ, xóa hoặc chuyển loại, xem trước, khôi phục | đã gộp 26/12 #753 |
 | [P-M53](../phieu/P-M53-cay-noi-chon.md) | 8A-3, phần nơi chốn · M3: cây nằm trong, ai ở đâu | đã gộp 24/12 #724 |
-| [P-M54](../phieu/P-M54-thang-cap-bac.md) | 8A-4, phần thang bậc · M3: hệ, bậc lớn, bậc theo mốc | đã Đạt, còn phần gộp hồ sơ (#752) |
-| [P-M55](../phieu/P-M55-cay-ky-nang.md) | 8A-4, phần cây kỹ năng · M3: cây, điều kiện học, đã học và đã mất theo mốc | chờ P-M54 |
+| [P-M54](../phieu/P-M54-thang-cap-bac.md) | 8A-4, phần thang bậc · M3: hệ, bậc lớn, bậc theo mốc | đã gộp 28/12 #752 |
+| [P-M55](../phieu/P-M55-cay-ky-nang.md) | 8A-4, phần cây kỹ năng · M3: cây, điều kiện học, đã học và đã mất theo mốc | sẵn sàng (28/12) |
 | [P-M56](../phieu/P-M56-hop-dong-doc-rel-v1.md) | 8A-5 · hợp đồng `rel.v1` (TL đã viết) và bên cung cấp thật | đã gộp 24/12 #722 |
 | [P-M57](../phieu/P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md) | 8A-9 mở rộng · M2, M3, M7: gộp hồ sơ chuyển quan hệ và dữ kiện, hoàn tác | đã gộp 24/12 #731 |
 | [P-M58](../phieu/P-M58-lich-su-thay-doi-du-kien.md) | 9-3, phần lịch sử · M7: chuỗi bản ghi theo thứ tự kể | đã gộp 24/12 #729 |
@@ -29,11 +29,11 @@
 | [P-M60](../phieu/P-M60-gioi-tinh-cua-nhan-vat.md) | Trường Giới tính để trống được, đầu vào của xưng hô (8A-3) | đã gộp 24/12 #728 |
 | [P-A60](../phieu/P-A60-luu-tru-chuong-va-bao-mo-dun.md) | N2: Lưu trữ, khôi phục Chương và Quyển, báo mô-đun; đầu vào của 9-3 (phần dời mốc) và 8C-4 | đã gộp 23/12 #684 |
 | [P-D07](../phieu/P-D07-du-lieu-mau-dot-4.md) | 4-D · dữ liệu mẫu đợt 4 (Quan hệ, Lịch, Mệnh đề, Dữ kiện) | chờ P-M46 |
-| [P-D08](../phieu/P-D08-du-lieu-mau-the-gioi-dot-4.md) | 4-D · dữ liệu mẫu nơi chốn, cấp bậc, kỹ năng, giới tính (thêm 24/12) | chờ P-D07, P-M54, P-M55 |
+| [P-D08](../phieu/P-D08-du-lieu-mau-the-gioi-dot-4.md) | 4-D · dữ liệu mẫu nơi chốn, cấp bậc, kỹ năng, giới tính (thêm 24/12) | chờ P-D07, P-M55 |
 | [P-M65](../phieu/P-M65-gop-ho-so-chuyen-menh-de.md) | 8C-5 · M6: gộp hồ sơ chuyển người tham gia, người trong lượt, đáp án | đã gộp 25/12 #860 |
 | [P-M66](../phieu/P-M66-timeline-bao-canh-doi-cho.md) | 4-S · M4: báo mô-đun khi cảnh dời, Lưu trữ, khôi phục (thêm 24/12, còn thiếu trong kế hoạch) | xong (#836, 25/12) |
 | [P-M78](../phieu/P-M78-bao-canh-chi-doc-chuong-bi-dong-toi.md) | 4-S · M4: lời báo cảnh chỉ đọc Chương bị động tới (thêm 25/12); cần trước 8C-7, 9-7 | đã gộp 26/12 #926 |
-| [P-M67](../phieu/P-M67-bang-cau-tra-loi-theo-nguoi.md) | 8C-3, nửa đầu · M6: bảng câu trả lời theo người, xếp loại lời nói (R1–R3, R5–R7, R10, R12, R13, R15, R16, R20) | sẵn sàng (24/12) |
+| [P-M67](../phieu/P-M67-bang-cau-tra-loi-theo-nguoi.md) | 8C-3, nửa đầu · M6: bảng câu trả lời theo người, xếp loại lời nói (R1–R3, R5–R7, R10, R12, R13, R15, R16, R20) | đã gộp 28/12 #987 |
 | [P-M68](../phieu/P-M68-quan-he-tai-moc.md) | 9-5 · M7: quan hệ có hiệu lực tại mốc, giá trị của quan hệ theo mốc | đã gộp 25/12 #861 |
 | [P-M69](../phieu/P-M69-doi-moc-anh-huong-du-kien.md) | 9-3, phần còn lại · M7: báo dữ kiện bị ảnh hưởng khi dời Chương, cảnh | đã gộp 26/12 #924 |
 | [P-M70](../phieu/P-M70-luot-menh-de-mat-canh.md) | 8C-4 · M6: lượt mất cảnh; migration `m06_prop` kế tiếp | đã gộp 26/12 #922 |
@@ -67,7 +67,7 @@ Các phiếu còn lại chưa viết vì cần phiếu trước gộp hoặc TL 
 | 8C-1 | = P-M40 (đã viết) | M | — |
 | 8C-2 | Lượt: mỗi cảnh (Chương khi chưa chia cảnh) một lượt, loại lượt, người trong lượt, ngụ ý (R16); migration `m06_prop/0002`; Timeline tắt thì lượt theo Chương chứa cảnh, bật lại về cảnh (MD-02 phần dữ liệu) | M | Q1, P-M40, P-M22 |
 | 8C-3 | Luật R01–R25: bảng câu trả lời theo người, nói dối, tin sai, tin cứng, đúng mà căn cứ sai; điểm kết thúc (`prop_endpoints`); kiểm tra `prop.answer_conflict` Điểm bắt đầu «Nền» trước Chương đầu (A8 §4): phiếu này thêm migration cho `prop_propositions` (lựa chọn B1, chủ dự án chốt 21/12). | M | 8C-2 |
-| 8C-3b | Nửa sau của 8C-3 (tách 24/12): điểm kết thúc và gợi ý đóng (R21–R25), điểm bắt đầu «Nền» kèm migration, kiểm tra `prop.answer_conflict` | M | 8C-3 (P-M67), 8C-4 (P-M70) |
+| 8C-3b | Nửa sau của 8C-3 (tách 24/12): điểm kết thúc và gợi ý đóng (R21–R25), điểm bắt đầu «Nền» kèm migration, kiểm tra `prop.answer_conflict`; thêm sáu ca còn thiếu của P-M67 (báo cáo duyệt #987) | M | 8C-3 (P-M67), 8C-4 (P-M70) |
 | 8C-3c | Phần luật A8 chưa phiếu nào nhận: mệnh đề lồng (R8), vỏ bọc nhiều tầng (R9), phụ thuộc và Đánh giá (R11, R14), lời ghép (R17), sự thật theo mốc (R18), lượng từ (R19), nhóm người; P-M67 để ngoài miền. DDL chưa có bảng: thiết kế migration, thêm vào codec P-M86; quá cỡ M thì tách (thêm 28/12) | M | 8C-3 (P-M67), P-M86 |
 | 8C-4 | Lượt mất cảnh (MD-04): cảnh hoặc Chương bị xóa, Lưu trữ thì lượt nổi lên, `turn_orphaned`, thiết lập `prop.hide_orphans_on_delete`; điểm nối với M4, N2 theo khuôn `VolumeLifecycleHook` Ẩn lượt mất cảnh **không dùng `hidden`** (cờ của tác giả, P-M41): migration của 8C-4 thêm giá trị `orphan_code` `chapter_archived` và cột `orphan_hidden`; khôi phục Chương hoặc cảnh thì trả `orphan_code = 'none'`, bỏ `orphan_hidden`, giữ nguyên `hidden`. Cảnh dời Chương thì cập nhật `prop_turns.chapter_id` và `prop_propositions.start_chapter_id` của mệnh đề bắt đầu ở cảnh đó qua `tl.order_changed`; lượt bị dời ra trước điểm bắt đầu thì nhận `orphan_code = 'scene_moved'` và nổi lên như lượt mất cảnh (ca: dời cảnh 3.2, điểm bắt đầu, sang Chương 25 khi có lượt ở Chương 20: lượt nổi lên `scene_moved`; báo cáo định kì 08:30) (ca: dời cảnh 20.3 sang Chương 21 rồi tắt Timeline, lượt hiện ở Chương 21). | S | 8C-2 |
 | 8C-5 | Gộp hồ sơ (WIKI-15) gọi M6 chuyển người tham gia và người trong lượt Chuyển cả đáp án gắn hồ sơ (`answer_profile_id` của P-M41). | S | 8C-2 |

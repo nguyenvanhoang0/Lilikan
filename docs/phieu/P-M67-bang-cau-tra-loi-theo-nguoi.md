@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `m06_prop`; màn Mệnh đề (8C-8), mục Ai biết gì của hồ sơ.
 - **Bản sửa của** Không có. Nửa đầu của hàng 8C-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Điểm kết thúc, «Nền» và kiểm tra mâu thuẫn tách sang phiếu sau (8C-3b). Sửa 25/12 (TL) theo mô phỏng #793, chủ dự án đồng ý 08:26: «năm lời nói», tính ngụ ý theo hai bước, các biên của Bất biến 4, 7, 10. Sửa 28/12 (TL) theo báo cáo 28/12 06:30, chủ dự án đồng ý 28/12 07:37: chỉ biết «Không phải X» mà nói một đáp án khác là nói bừa, không phải nói dối (khác bản chạy thử A8); nêu rõ các lần đọc cho nhãn ngụ ý.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N11) · **Mô phỏng** #793 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N11) · **Mô phỏng** #793 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** — ([P-M41](P-M41-menh-de-luot.md) đã gộp #605); **Mở khóa** 8C-3b, 8C-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -138,6 +138,7 @@ Mệnh đề «Ai làm vỡ chậu cây?», đáp án cuối là Anh thợ. Các
 - [x] Mỗi hàng của bảng ở Bất biến 6 và mỗi ô của bảng ở Bất biến 9 có ít nhất một ca chạm tới; ghi bảng đối chiếu vào thân PR.
 - [x] Các ca của P-M40, P-M41 vẫn đạt, không sửa kỳ vọng.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp 28/12 15:43: PR #987 đã duyệt Đạt, CI xanh, bằng chứng ở Bàn giao và báo cáo duyệt.
 
 ## Không làm
 
@@ -151,3 +152,5 @@ Mệnh đề «Ai làm vỡ chậu cây?», đáp án cuối là Anh thợ. Các
 - **Còn mở** CI trên PR. Điểm kết thúc và kiểm tra mâu thuẫn thuộc 8C-3b.
 - **Tiêu hao** 2 phiên. Hệ thống không cung cấp % hạn mức 5 giờ trước → sau hoặc số đo ngữ cảnh cao nhất.
 - **Câu hỏi cho chủ dự án** Không có.
+
+**Đóng phiếu (TL, 28/12):** PR #987 đã gộp vào `main`, chủ dự án cho gộp 28/12 15:43. Báo cáo duyệt vòng 1 còn sáu chỗ thiếu ca thử (bốn ý của Bất biến 10, đặt lại thể hiện ở Bất biến 7, lượt ẩn của mệnh đề nguồn): thêm ở phiếu 8C-3b.
