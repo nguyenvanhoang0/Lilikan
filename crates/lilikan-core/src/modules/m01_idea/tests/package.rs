@@ -179,6 +179,7 @@ fn exchange_idea(vault: &Vault, scope: Uuid, title: Option<&str>, text: &str) ->
                         "content": [{ "type": "text", "text": text }]
                     }]
                 }),
+                &[],
                 3,
             )?;
             tx.execute(

@@ -4,7 +4,9 @@ use rusqlite::{Connection, Transaction};
 use serde_json::Value;
 use uuid::Uuid;
 
-use super::{DocTarget, DocWrite, Editor, SaveKind, n4_versions, read_context_scope};
+use super::{
+    DocTarget, DocWrite, Editor, SaveKind, anchor::AnchorSaveHook, n4_versions, read_context_scope,
+};
 use crate::common::{UtcMs, error::AppError, id::OpId};
 
 /// Mốc làm việc và cây Doc đọc từ cùng snapshot của bên gọi.
@@ -27,12 +29,15 @@ pub fn read(conn: &Connection, target: DocTarget) -> Result<BodyRevision, AppErr
 
 /// Ghi Doc body trong giao dịch của phần sở hữu sau khi phần đó đã kiểm quyền nghiệp vụ.
 /// Mốc cũ trả `conflict.stale`; dùng lại mã thao tác khác yêu cầu trả `conflict.state`.
+/// Nội dung đổi thì neo của Doc được dò và báo cho `hooks` trong cùng giao dịch; lỗi của điểm nối
+/// được trả nguyên để bên gọi quay lui. Danh sách là bắt buộc: chỉ truyền rỗng khi Doc chưa thể có neo.
 pub fn save(
     tx: &Transaction<'_>,
     target: DocTarget,
     op_id: OpId,
     expected_rev: Uuid,
     content: Value,
+    hooks: &[&dyn AnchorSaveHook],
     now: UtcMs,
 ) -> Result<Uuid, AppError> {
     require_body(tx, target)?;
@@ -46,7 +51,7 @@ pub fn save(
             content,
         },
         false,
-        &[],
+        hooks,
         || Ok(now),
     )?;
     Ok(result.revision_id)
